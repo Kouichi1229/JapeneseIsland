@@ -1,0 +1,10 @@
+node_modules/
+.next/
+out/
+.DS_Store
+materials/
+!materials/
+materials/*
+!materials/README.md
+
+.env*
