@@ -67,9 +67,22 @@ export default function Home() {
   const [followTraveler, setFollowTraveler] = useState(false);
   const [appearance, setAppearance] = useState<CharacterAppearance>(defaultAppearance);
   const [visited, setVisited] = useState<string[]>([]);
+  const [mobile, setMobile] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [virtualDirection, setVirtualDirection] = useState<string | null>(null);
   const { progress } = useProgress();
   const current = islands.find((island) => island.id === selected);
   const question = dailyQuestions[dailyIndex(today || localDate())];
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 767px)');
+    const updateMobile = () => setMobile(media.matches);
+    updateMobile();
+    media.addEventListener('change', updateMobile);
+    return () => media.removeEventListener('change', updateMobile);
+  }, []);
+
+  useEffect(() => { if (dailyOpen || customizerOpen) setVirtualDirection(null); }, [dailyOpen, customizerOpen]);
 
   useEffect(() => {
     const date = localDate();
@@ -146,7 +159,7 @@ export default function Home() {
   });
 
   return <main className="home-shell">
-    <header className="world-header">
+    <header className={`world-header ${mobileMenuOpen ? 'mobile-menu-open' : ''}`}>
       <div className="passport-hud">
         <div className="passport-avatar">🧭</div>
         <div className="passport-main"><strong>冒險者護照 <span>Lv.{level} · {title}</span></strong>
@@ -155,6 +168,7 @@ export default function Home() {
           {npcMessage && <div className="passport-npc-tip">🗣️ {npcMessage}</div>}
         </div>
       </div>
+      <button className="mobile-menu-toggle" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? '收起選單' : '☰ 導覽與工具'}</button>
       <div className="world-actions">
         <button className={`world-action ${followTraveler ? 'active' : ''}`} onClick={() => { if (followTraveler) setFocus([0, 0, 0]); setFollowTraveler(!followTraveler); }}>🎥 {followTraveler ? '跟隨小人中' : '上帝總覽中'}</button>
         <button className="world-action" onClick={() => setTheme(next[theme])}>🌅 日夜切換 · {labels[theme]}</button>
@@ -165,11 +179,17 @@ export default function Home() {
 
     <div className="world-layout">
       <section className={`panel world-map theme-${theme}`}>
-        {flat ? <div className="flat-island-grid">{islands.map((island) => <button className="panel flat-island-card" key={island.id} onClick={() => select(island.id)}>{island.name}<small>{island.landmarkName} · {island.season === 'spring' ? '🌸' : island.season === 'summer' ? '🌿' : island.season === 'autumn' ? '🍁' : '❄️'}</small><p>{island.subtitle}</p></button>)}</div> : <Canvas shadows dpr={[1, 1.35]} gl={{ alpha: true }} camera={{ position: [0, 30, 96], fov: 48 }}>
-          <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={dailyOpen || customizerOpen} followTraveler={followTraveler} />
+        {flat ? <div className="flat-island-grid">{islands.map((island) => <button className="panel flat-island-card" key={island.id} onClick={() => select(island.id)}>{island.name}<small>{island.landmarkName} · {island.season === 'spring' ? '🌸' : island.season === 'summer' ? '🌿' : island.season === 'autumn' ? '🍁' : '❄️'}</small><p>{island.subtitle}</p></button>)}</div> : <Canvas shadows dpr={mobile ? [1, 1] : [1, 1.35]} gl={{ alpha: true, powerPreference: mobile ? 'low-power' : 'high-performance' }} camera={{ position: mobile ? [0, 38, 114] : [0, 30, 96], fov: mobile ? 50 : 48 }}>
+          <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={dailyOpen || customizerOpen} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} />
         </Canvas>}
+        {mobile && !flat && !dailyOpen && !customizerOpen && <div className="mobile-dpad" aria-label="冒險者方向控制">
+          <button aria-label="向上" onPointerDown={() => setVirtualDirection('w')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↑</button>
+          <button aria-label="向左" onPointerDown={() => setVirtualDirection('a')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>←</button>
+          <button aria-label="向下" onPointerDown={() => setVirtualDirection('s')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↓</button>
+          <button aria-label="向右" onPointerDown={() => setVirtualDirection('d')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>→</button>
+        </div>}
       </section>
-      {current && <aside className="panel island-preview"><p className="eyebrow">{current.landmarkName}</p><h2>{current.name}</h2><p>{current.description}</p><p>{current.region === 'foundation' ? '基礎根基群島' : '語意與痛點群島'} · {completionByIsland[current.id] ?? 0}% 已點亮</p><Link href={`/island/${current.id}`}><button className="panel">登島學習 →</button></Link></aside>}
+      {current && <aside className="panel island-preview"><button className="preview-close" aria-label="關閉島嶼預覽" onClick={() => setSelected('')}>×</button><p className="eyebrow">{current.landmarkName}</p><h2>{current.name}</h2><p>{current.description}</p><p>{current.region === 'foundation' ? '基礎根基群島' : '語意與痛點群島'} · {completionByIsland[current.id] ?? 0}% 已點亮</p><Link href={`/island/${current.id}`}><button className="panel">登島學習 →</button></Link></aside>}
     </div>
     <h2>基礎根基群島</h2><div className="island-link-list">{islands.filter((island) => island.region === 'foundation').map((island) => <Link key={island.id} className="tag" href={`/island/${island.id}`}>{island.name}</Link>)}</div>
     <h2>語意與痛點群島</h2><div className="island-link-list">{islands.filter((island) => island.region === 'semantic').map((island) => <Link key={island.id} className="tag" href={`/island/${island.id}`}>{island.name}</Link>)}</div>

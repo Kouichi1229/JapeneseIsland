@@ -149,9 +149,9 @@ function SeasonalLandscaping({ season, radius }: { season: (typeof islands)[numb
   </>;
 }
 
-function SeasonalParticles({ season, radius, theme }: { season: (typeof islands)[number]['season']; radius: number; theme: WorldTheme }) {
+function SeasonalParticles({ season, radius, theme, mobile = false }: { season: (typeof islands)[number]['season']; radius: number; theme: WorldTheme; mobile?: boolean }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
-  const count = season === 'winter' ? 34 : 24;
+  const count = mobile ? (season === 'winter' ? 14 : 10) : season === 'winter' ? 34 : 24;
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const phases = useMemo(() => Array.from({ length: count }, (_, i) => ({
     phase: (i * 0.61803398875) % 1,
@@ -468,7 +468,7 @@ function MasteryCrown({ y }: { y: number }) {
   </group>;
 }
 
-function Island({ item, index, onTravel, theme, completion, dailyBottleVisible, onOpenBottle, npcConversation, onNpcSpeak, onPetInteract, modalOpen }: { item: (typeof islands)[number]; index: number; onTravel: (id: string) => void; theme: WorldTheme; completion: number; dailyBottleVisible: boolean; onOpenBottle: () => void; npcConversation: { islandId: string; line: string } | null; onNpcSpeak: (id: string) => void; onPetInteract: () => void; modalOpen: boolean }) {
+function Island({ item, index, onTravel, theme, completion, dailyBottleVisible, onOpenBottle, npcConversation, onNpcSpeak, onPetInteract, modalOpen, mobile = false }: { item: (typeof islands)[number]; index: number; onTravel: (id: string) => void; theme: WorldTheme; completion: number; dailyBottleVisible: boolean; onOpenBottle: () => void; npcConversation: { islandId: string; line: string } | null; onNpcSpeak: (id: string) => void; onPetInteract: () => void; modalOpen: boolean; mobile?: boolean }) {
   const root = useRef<THREE.Group>(null);
   const [hover, setHover] = useState(false);
   const [x, y, z] = item.position;
@@ -490,7 +490,7 @@ function Island({ item, index, onTravel, theme, completion, dailyBottleVisible, 
     <SeasonalLandscaping season={item.season} radius={radius} />
     {[[-radius * 0.67, 0.58, radius * 0.18], [radius * 0.67, 0.58, radius * 0.18]].map((position, i) => <Lantern key={`season-lantern-${i}`} position={position as [number, number, number]} night={theme === 'night' || mastered} pointLight={false} />)}
     <Landmark item={item} theme={theme} />
-    <SeasonalParticles season={item.season} radius={radius} theme={theme} />
+    <SeasonalParticles season={item.season} radius={radius} theme={theme} mobile={mobile} />
     {item.landmarkType === 'nara-pagoda' && <FallingLeaves />}
     {['kana-island', 'reason-island', 'adjective-island', 'onomatopoeia-island'].includes(item.id) && <Bunny phase={index} onInteract={onPetInteract} />}
     {hasGuide && <>
@@ -547,11 +547,12 @@ function Clouds({ theme }: { theme: WorldTheme }) {
   </group>)}</>;
 }
 
-function TwinkleStars() {
+function TwinkleStars({ mobile = false }: { mobile?: boolean }) {
   const points = useRef<THREE.Points>(null);
+  const count = mobile ? 280 : 620;
   const geometry = useMemo(() => {
-    const positions = new Float32Array(620 * 3);
-    for (let i = 0; i < 620; i++) {
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
       const a = Math.sin(i * 127.1) * 43758.5453;
       const b = Math.sin(i * 311.7 + 1.2) * 24634.6345;
       const u = (a - Math.floor(a)) * 2 - 1;
@@ -565,7 +566,7 @@ function TwinkleStars() {
     const result = new THREE.BufferGeometry();
     result.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     return result;
-  }, []);
+  }, [count]);
   useFrame(({ clock }) => { if (points.current) (points.current.material as THREE.PointsMaterial).opacity = 0.66 + (Math.sin(clock.elapsedTime * 1.7) + 1) * 0.14; });
   return <points ref={points} geometry={geometry}><pointsMaterial color="#e8f4ff" size={0.68} sizeAttenuation transparent opacity={0.78} depthWrite={false} /></points>;
 }
@@ -602,7 +603,7 @@ function Birds() {
   </group>)}</>;
 }
 
-function Ocean({ theme }: { theme: WorldTheme }) {
+function Ocean({ theme, mobile = false }: { theme: WorldTheme; mobile?: boolean }) {
   const ref = useRef<THREE.Mesh>(null);
   useFrame(({ clock }) => {
     const geometry = ref.current?.geometry as THREE.PlaneGeometry | undefined;
@@ -617,7 +618,7 @@ function Ocean({ theme }: { theme: WorldTheme }) {
     geometry.computeVertexNormals();
   });
   return <mesh ref={ref} rotation={[-Math.PI / 2, 0, 0]} position={[0, -3.2, 0]} receiveShadow>
-    <circleGeometry args={[160, 128]} />
+    <circleGeometry args={[160, mobile ? 48 : 128]} />
     <meshStandardMaterial color={theme === 'night' ? '#1e355a' : theme === 'sunset' ? '#d98c8b' : '#78c8d5'} metalness={theme === 'sunset' ? 0.24 : 0.16} roughness={theme === 'sunset' ? 0.25 : 0.3} />
   </mesh>;
 }
@@ -694,7 +695,7 @@ function Adventurer({ actor, moving, direction, appearance }: { actor: React.Mut
   </group>;
 }
 
-export default function WorldScene({ pick, focus, selectedIslandId, theme, autoCruise, onManualControl, onCruiseChange, completionByIsland, dailyBottleVisible, onOpenBottle, onNpcMessage, appearance, modalOpen, followTraveler }: {
+export default function WorldScene({ pick, focus, selectedIslandId, theme, autoCruise, onManualControl, onCruiseChange, completionByIsland, dailyBottleVisible, onOpenBottle, onNpcMessage, appearance, modalOpen, followTraveler, mobile = false, virtualDirection = null }: {
   pick: (id: string) => void;
   focus: [number, number, number] | null;
   selectedIslandId: string;
@@ -709,6 +710,8 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
   appearance: CharacterAppearance;
   modalOpen: boolean;
   followTraveler: boolean;
+  mobile?: boolean;
+  virtualDirection?: string | null;
 }) {
   const controls = useRef<Controls>(null);
   const destination = useRef(new THREE.Vector3());
@@ -795,7 +798,7 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
     const island = islandById.get(currentIsland.current)!;
     const base = islandCenter(currentIsland.current);
     const radius = island.radius ?? 3.5;
-    const input = new THREE.Vector2(Number(keys.current.has('d')) - Number(keys.current.has('a')), Number(keys.current.has('s')) - Number(keys.current.has('w')));
+    const input = new THREE.Vector2(Number(keys.current.has('d') || virtualDirection === 'd') - Number(keys.current.has('a') || virtualDirection === 'a'), Number(keys.current.has('s') || virtualDirection === 's') - Number(keys.current.has('w') || virtualDirection === 'w'));
     if (input.lengthSq()) {
       input.normalize();
       moving.current = true;
@@ -909,15 +912,15 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
     <ambientLight intensity={colors.ambient} />
     <directionalLight castShadow position={[-10, 20, 10]} intensity={colors.directional} color={theme === 'sunset' ? '#ffc08b' : '#fff4dc'} shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
     <OrbitControls ref={controls} enableDamping minDistance={8} maxDistance={130} onStart={() => { onCruiseChange(false); onManualControl(); }} />
-    <Ocean theme={theme} />
+    <Ocean theme={theme} mobile={mobile} />
     {islandBridges.map(([from, to]) => <IslandBridge key={`${from}-${to}`} from={from} to={to} />)}
     <TransferGate modalOpen={modalOpen} />
     <Clouds theme={theme} /><Birds />
     {[0, 1, 2].map((index) => <Boat key={index} index={index} theme={theme} />)}
     <CelestialBody theme={theme} />
-    {theme === 'night' && <TwinkleStars />}
+    {theme === 'night' && <TwinkleStars mobile={mobile} />}
     <SunsetReflection theme={theme} />
-    {islands.map((item, index) => <Island key={item.id} item={item} index={index} theme={theme} onTravel={moveToIsland} completion={completionByIsland[item.id] ?? 0} dailyBottleVisible={dailyBottleVisible} onOpenBottle={onOpenBottle} npcConversation={npcConversation} onNpcSpeak={(id) => { const lines = NPC_LINES[id] ?? []; if (!lines.length) return; const line = lines[Math.floor(Math.random() * lines.length)]; setNpcConversation({ islandId: id, line }); onNpcMessage(line); }} onPetInteract={() => { const line = ['わん！今日も一緒にがんばろう！', 'ぴょん！この島の句型カードをチェックしてね。', 'くんくん…今日の勉強、楽しんでいってね！'][Math.floor(Math.random() * 3)]; onNpcMessage(line); }} modalOpen={modalOpen} />)}
+    {islands.map((item, index) => <Island key={item.id} item={item} index={index} theme={theme} onTravel={moveToIsland} completion={completionByIsland[item.id] ?? 0} dailyBottleVisible={dailyBottleVisible} onOpenBottle={onOpenBottle} npcConversation={npcConversation} onNpcSpeak={(id) => { const lines = NPC_LINES[id] ?? []; if (!lines.length) return; const line = lines[Math.floor(Math.random() * lines.length)]; setNpcConversation({ islandId: id, line }); onNpcMessage(line); }} onPetInteract={() => { const line = ['わん！今日も一緒にがんばろう！', 'ぴょん！この島の句型カードをチェックしてね。', 'くんくん…今日の勉強、楽しんでいってね！'][Math.floor(Math.random() * 3)]; onNpcMessage(line); }} modalOpen={modalOpen} mobile={mobile} />)}
     <Adventurer actor={actor} moving={moving} direction={direction} appearance={appearance} />
     {teleport && <TeleportEffect key={teleport.key} position={teleport.position} />}
     <Html fullscreen zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}><div className="world-controls-hint" aria-live="polite">WASD／方向鍵：島間漫遊 · {islandById.get(locatedIslandId)?.name ?? '群島'} · {islandById.get(locatedIslandId)?.landmarkName ?? '探索中'}{nearLandmark && <b> · 按 Enter 或點擊開始學習</b>}</div></Html>
