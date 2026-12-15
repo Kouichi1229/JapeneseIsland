@@ -6,5 +6,6 @@ materials/
 !materials/
 materials/*
 !materials/README.md
+exam-studio/
 
 .env*

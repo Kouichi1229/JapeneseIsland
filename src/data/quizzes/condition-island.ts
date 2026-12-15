@@ -1,436 +1,180 @@
-import type {QuizItem} from "../../types";
+import type { QuizItem } from "../../types";
+
 export const quizzes: QuizItem[] = [
   {
-    "id": "condition-1-quiz",
+    "id": "condition-n5-1",
     "islandId": "condition-island",
     "grammarId": "condition-1",
     "type": "multiple-choice",
-    "question": "【N5 語境選擇】中文句意：到車站後請打電話。\n日文克漏句：\n駅に着い（　）、電話してください。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
+    "question": "【N5 語境辨析】\n中文句意：（日常對話・完成後再做）到車站之後，請馬上打電話給我喔。\n日文克漏句：\n駅に着い（　）、すぐ電話してくださいね。\n情境：朋友相約見面的日常對話（前接動詞た形詞幹，後句為請求表現）\n請選出接續與語氣皆正確的表現。",
     "options": [
-      "〜たら",
-      "〜ば",
-      "〜と",
-      "〜なら"
+      "たら",
+      "ば",
+      "と",
+      "なら"
     ],
     "correctAnswers": [
-      "〜たら"
+      "たら"
     ],
-    "explanation": "可表示假設條件或完成後發生的事情，適用範圍廣。 辨析重點：萬用條件：可表示假設條件或完成後發生的事情，適用範圍廣。",
+    "explanation": "正解是「たら」。\n① 破題線索：空格前為動詞た形詞幹「着い」，「Vた形＋ら」可用於表示「前項動作完成之後，接著做後項」，且後句可以接「〜てください」等請求或命令表現。\n② 干擾項比較：\n・「ば」須接在假定形「着けば」之後，不可接在「着い」後面。\n・「と」須接在辭書形「着くと」之後，且「〜と」後句原則上不可接「電話してください」等意志／請求表現。\n・「なら」須接在普通形「着くなら」之後，意為「如果要去／要到的話」，不適合表「抵達之後」。",
     "jlptLevel": "N5"
   },
   {
-    "id": "condition-4-quiz",
-    "islandId": "condition-island",
-    "grammarId": "condition-1",
-    "type": "multiple-choice",
-    "question": "【N5 語境選擇】中文句意：到車站後請打電話。\n日文克漏句：\n駅に着い（　）、電話してください。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜ば",
-      "〜と",
-      "〜なら",
-      "〜たら"
-    ],
-    "correctAnswers": [
-      "〜たら"
-    ],
-    "explanation": "可表示假設條件或完成後發生的事情，適用範圍廣。 辨析重點：萬用條件：可表示假設條件或完成後發生的事情，適用範圍廣。",
-    "jlptLevel": "N5"
-  },
-  {
-    "id": "condition-7-quiz",
-    "islandId": "condition-island",
-    "grammarId": "condition-1",
-    "type": "multiple-choice",
-    "question": "【N5 語境選擇】中文句意：到車站後請打電話。\n日文克漏句：\n駅に着い（　）、電話してください。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜と",
-      "〜なら",
-      "〜たら",
-      "〜ば"
-    ],
-    "correctAnswers": [
-      "〜たら"
-    ],
-    "explanation": "可表示假設條件或完成後發生的事情，適用範圍廣。 辨析重點：萬用條件：可表示假設條件或完成後發生的事情，適用範圍廣。",
-    "jlptLevel": "N5"
-  },
-  {
-    "id": "condition-supplement-1-quiz",
-    "islandId": "condition-island",
-    "grammarId": "condition-1",
-    "type": "multiple-choice",
-    "question": "【N5 語境選擇】中文句意：到車站後請打電話。\n日文克漏句：\n駅に着い（　）、電話してください。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜なら",
-      "〜たら",
-      "〜ば",
-      "〜と"
-    ],
-    "correctAnswers": [
-      "〜たら"
-    ],
-    "explanation": "可表示假設條件或完成後發生的事情，適用範圍廣。 辨析重點：萬用條件：可表示假設條件或完成後發生的事情，適用範圍廣。",
-    "jlptLevel": "N5"
-  },
-  {
-    "id": "condition-pdf-n1-1-pdf-mc",
-    "islandId": "condition-island",
-    "grammarId": "condition-2",
-    "type": "multiple-choice",
-    "question": "【N4 語境辨析】中文句意：到了春天櫻花就會開。\n日文例句：春になれば、桜が咲きます。\n情境：日常對話或正式語境\n請選出最符合本句語境的文法表現。",
-    "options": [
-      "〜と",
-      "〜たら",
-      "〜なら",
-      "〜ば"
-    ],
-    "correctAnswers": [
-      "〜ば"
-    ],
-    "explanation": "表示一般條件或自然結果；前後項主體與意志性有搭配限制。 辨析重點：一般條件：表示一般條件或自然結果；前後項主體與意志性有搭配限制。",
-    "jlptLevel": "N4"
-  },
-  {
-    "id": "condition-ocr-2-quiz",
+    "id": "condition-n5-2",
     "islandId": "condition-island",
     "grammarId": "condition-4",
     "type": "multiple-choice",
-    "question": "【N4 語境辨析】中文句意：按下這個按鈕，門就會開。\n日文例句：このボタンを押すと、ドアが開きます。\n情境：日常對話或正式語境\n請選出最符合本句語境的文法表現。",
+    "question": "【N4 語境辨析】\n中文句意：（機械必然反應）只要按下這個按鈕，找零就會自動掉出來。\n日文克漏句：\nこのボタンを押す（　）、お釣りが出てきます。\n情境：說明自動販賣機的操作方式（前接動詞辭書形，後句為必然發生的自然／機械結果）\n請選出接續與語感最精準的表現。",
     "options": [
-      "〜たら",
-      "〜なら",
-      "〜と",
-      "〜ば"
+      "と",
+      "たら",
+      "ば",
+      "なら"
     ],
     "correctAnswers": [
-      "〜と"
+      "と"
     ],
-    "explanation": "表示必然結果、習慣或發現；後項通常不接命令意志。 辨析重點：必然結果：表示必然結果、習慣或發現；後項通常不接命令意志。",
-    "jlptLevel": "N4"
+    "explanation": "正解是「と」。\n① 破題線索：空格前為動詞辭書形「押す」，且後句「お釣りが出てきます」是機械運作的必然結果，「V辞書形＋と」專門用於描述指路、機械操作或自然法則的「一……就必定……」。\n② 干擾項比較：\n・「たら」必須接在動詞た形「押したら」之後，不可接在「押す」後面。\n・「ば」必須接在假定形「押せば」之後，不可接在「押す」後面。\n・「なら」雖可接辭書形，但「押すなら」語氣為「如果你打算按的話（給建議）」，不適合說明自動販賣機的必然機制。",
+    "jlptLevel": "N5"
   },
   {
-    "id": "condition-ocr-4-quiz",
+    "id": "condition-n4-1",
     "islandId": "condition-island",
     "grammarId": "condition-2",
     "type": "multiple-choice",
-    "question": "【N4 語境辨析】中文句意：到了春天櫻花就會開。\n日文例句：春になれば、桜が咲きます。\n情境：日常對話或正式語境\n請選出最符合本句語境的文法表現。",
+    "question": "【N4 語境辨析】\n中文句意：（一般假設條件・鼓勵）只要每天練習一點點，一定會進步的喔。\n日文克漏句：\n毎日少しずつ練習すれ（　）、必ず上手になりますよ。\n情境：老師鼓勵學生的對話（前接動詞假定形「すれ」）\n請選出唯一符合接續的假設表現。",
     "options": [
-      "〜なら",
-      "〜ば",
-      "〜と",
-      "〜たら"
+      "ば",
+      "たら",
+      "と",
+      "なら"
     ],
     "correctAnswers": [
-      "〜ば"
+      "ば"
     ],
-    "explanation": "表示一般條件或自然結果；前後項主體與意志性有搭配限制。 辨析重點：一般條件：表示一般條件或自然結果；前後項主體與意志性有搭配限制。",
+    "explanation": "正解是「ば」。\n① 破題線索：空格前為サ變動詞「練習する」的假定形詞幹「練習すれ」，「〜ば」正是接在假定形之後，用來提出達成目標的假設條件。\n② 干擾項比較：\n・「たら」須接在た形「練習したら」之後。\n・「と」須接在辭書形「練習すると」之後。\n・「なら」須接在普通形「練習するなら」之後，皆不可接在「すれ」後面。",
     "jlptLevel": "N4"
   },
   {
-    "id": "condition-ocr-5-quiz",
-    "islandId": "condition-island",
-    "grammarId": "condition-4",
-    "type": "multiple-choice",
-    "question": "【N4 語境辨析】中文句意：按下這個按鈕，門就會開。\n日文例句：このボタンを押すと、ドアが開きます。\n情境：日常對話或正式語境\n請選出最符合本句語境的文法表現。",
-    "options": [
-      "〜と",
-      "〜ば",
-      "〜たら",
-      "〜なら"
-    ],
-    "correctAnswers": [
-      "〜と"
-    ],
-    "explanation": "表示必然結果、習慣或發現；後項通常不接命令意志。 辨析重點：必然結果：表示必然結果、習慣或發現；後項通常不接命令意志。",
-    "jlptLevel": "N4"
-  },
-  {
-    "id": "condition-island-choice-09",
+    "id": "condition-n4-2",
     "islandId": "condition-island",
     "grammarId": "condition-3",
     "type": "multiple-choice",
-    "question": "【N3 語境選擇】中文句意：如果要去京都，推薦秋天。\n日文克漏句：\n京都へ行く（　）、秋がおすすめです。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
+    "question": "【N3 語境辨析】\n中文句意：（承接話題給建議）如果你要去北海道的話，請務必吃吃看美味的海鮮蓋飯。\n日文克漏句：\n北海道へ行く（　）、ぜひおいしい海鮮丼を食べてみてください。\n情境：聽到朋友說要去北海道旅遊後給予行前建議（前接辭書形，後句為勸誘）\n請選出最符合語氣與接續的表現。",
     "options": [
-      "〜と",
-      "〜さえ〜ば",
-      "〜なら",
-      "〜ば"
+      "なら",
+      "たら",
+      "ば",
+      "と"
     ],
-    "correctAnswers": [
-      "〜なら"
-    ],
-    "explanation": "以對方提供的話題或假設為前提，常接建議。 辨析重點：話題前提：以對方提供的話題或假設為前提，常接建議。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "condition-island-choice-10",
-    "islandId": "condition-island",
-    "grammarId": "condition-3",
-    "type": "multiple-choice",
-    "question": "【N3 語境選擇】中文句意：如果要去京都，推薦秋天。\n日文克漏句：\n京都へ行く（　）、秋がおすすめです。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜さえ〜ば",
-      "〜なら",
-      "〜ば",
-      "〜と"
-    ],
-    "correctAnswers": [
-      "〜なら"
-    ],
-    "explanation": "以對方提供的話題或假設為前提，常接建議。 辨析重點：話題前提：以對方提供的話題或假設為前提，常接建議。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "condition-island-choice-11",
-    "islandId": "condition-island",
-    "grammarId": "condition-3",
-    "type": "multiple-choice",
-    "question": "【N3 語境選擇】中文句意：如果要去京都，推薦秋天。\n日文克漏句：\n京都へ行く（　）、秋がおすすめです。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜なら",
-      "〜ば",
-      "〜と",
-      "〜さえ〜ば"
-    ],
-    "correctAnswers": [
-      "〜なら"
-    ],
-    "explanation": "以對方提供的話題或假設為前提，常接建議。 辨析重點：話題前提：以對方提供的話題或假設為前提，常接建議。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "condition-island-choice-12",
-    "islandId": "condition-island",
-    "grammarId": "condition-3",
-    "type": "multiple-choice",
-    "question": "【N3 語境選擇】中文句意：如果要去京都，推薦秋天。\n日文克漏句：\n京都へ行く（　）、秋がおすすめです。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜ば",
-      "〜と",
-      "〜さえ〜ば",
-      "〜なら"
-    ],
-    "correctAnswers": [
-      "〜なら"
-    ],
-    "explanation": "以對方提供的話題或假設為前提，常接建議。 辨析重點：話題前提：以對方提供的話題或假設為前提，常接建議。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "condition-island-choice-13",
-    "islandId": "condition-island",
-    "grammarId": "condition-5",
-    "type": "multiple-choice",
-    "question": "【N2 語境辨析】中文句意：只要有時間，我就能幫忙了。\n日文例句：時間さえあれば、手伝えるのに。\n情境：日常對話或正式語境\n請選出最符合本句語境的文法表現。",
-    "options": [
-      "〜なら",
-      "〜さえ〜ば",
-      "〜ものなら",
-      "〜ないことには"
-    ],
-    "correctAnswers": [
-      "〜さえ〜ば"
-    ],
-    "explanation": "只要滿足最低條件即可，後項常接可能或願望。 辨析重點：最低必要條件：只要滿足最低條件即可，後項常接可能或願望。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "condition-island-choice-14",
-    "islandId": "condition-island",
-    "grammarId": "condition-supplement-1",
-    "type": "multiple-choice",
-    "question": "【N2 語境選擇】中文句意：如果可以的話，我想再重新做一次。\n日文克漏句：\nできる（　）、もう一度やり直したい。\n情境：中高級閱讀、新聞或正式溝通\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜ものなら",
-      "〜さえ〜ば",
-      "〜ないことには",
-      "〜なら"
-    ],
-    "correctAnswers": [
-      "〜ものなら"
-    ],
-    "explanation": "假設某事若真能實現，常帶難以實現或強烈願望的語氣。 辨析重點：後項常接願望、忠告或不利結果；不是一般中性的條件。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "condition-island-choice-15",
-    "islandId": "condition-island",
-    "grammarId": "condition-ocr-2",
-    "type": "multiple-choice",
-    "question": "【N2 語境選擇】中文句意：不先確認實物，就無法選出維修所需的零件。\n日文克漏句：\n現物を確認し（　）、修理に必要な部品を選べない。\n情境：說明處理問題之前的必要步驟。\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜さえ〜ば",
-      "〜ものなら",
-      "〜なら",
-      "〜ないことには"
-    ],
-    "correctAnswers": [
-      "〜ないことには"
-    ],
-    "explanation": "表示若不先滿足前面的條件，後面的事情便無法判斷或進行。 辨析重點：「なければ」是一般條件；「ないことには」強調缺少該條件就無從談起。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "condition-island-choice-16",
-    "islandId": "condition-island",
-    "grammarId": "condition-5",
-    "type": "multiple-choice",
-    "question": "【N2 語境辨析】中文句意：只要有時間，我就能幫忙了。\n日文例句：時間さえあれば、手伝えるのに。\n情境：日常對話或正式語境\n請選出最符合本句語境的文法表現。",
-    "options": [
-      "〜ないことには",
-      "〜なら",
-      "〜さえ〜ば",
-      "〜ものなら"
-    ],
-    "correctAnswers": [
-      "〜さえ〜ば"
-    ],
-    "explanation": "只要滿足最低條件即可，後項常接可能或願望。 辨析重點：最低必要條件：只要滿足最低條件即可，後項常接可能或願望。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "condition-island-choice-17",
-    "islandId": "condition-island",
-    "grammarId": "condition-6",
-    "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：若是為了孩子，什麼都願意做。\n日文克漏句：\n子どものため（　）、何でもする。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜とあれば",
-      "〜であれ",
-      "〜ないまでも",
-      "〜いかんで"
-    ],
-    "correctAnswers": [
-      "〜とあれば"
-    ],
-    "explanation": "若是特殊情況或目的，表示願意採取相應行動。 辨析重點：特殊前提：若是特殊情況或目的，表示願意採取相應行動。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "condition-island-choice-18",
-    "islandId": "condition-island",
-    "grammarId": "condition-7",
-    "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：無論理由為何，暴力都不可容許。\n日文克漏句：\n理由が何（　）、暴力は許されない。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜とあれば",
-      "〜ないまでも",
-      "〜いかんで",
-      "〜であれ"
-    ],
-    "correctAnswers": [
-      "〜であれ"
-    ],
-    "explanation": "不論是何種對象都成立，常用於正式論述。 辨析重點：不論條件：不論是何種對象都成立，常用於正式論述。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "condition-island-choice-19",
-    "islandId": "condition-island",
-    "grammarId": "condition-8",
-    "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：即使不每天，至少也想每週運動一次。\n日文克漏句：\n毎日で（　）、週に一度は運動したい。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜であれ",
-      "〜いかんで",
-      "〜ないまでも",
-      "〜とあれば"
-    ],
-    "correctAnswers": [
-      "〜ないまでも"
-    ],
-    "explanation": "即使不到某程度，至少也…；提出較低限度的要求。 辨析重點：最低限度：即使不到某程度，至少也…；提出較低限度的要求。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "condition-island-choice-20",
-    "islandId": "condition-island",
-    "grammarId": "condition-pdf-n1-1",
-    "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：視調查結果而定，可能有必要重新檢討計畫。\n日文克漏句：\n調査の結果（　）は、計画を見直す必要がある。\n情境：正式說明依據尚待確認的決策。\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜ないまでも",
-      "〜いかんで",
-      "〜とあれば",
-      "〜であれ"
-    ],
-    "correctAnswers": [
-      "〜いかんで"
-    ],
-    "explanation": "表示某項結果會依前面的內容而定，常用於考核、協商、調查等較正式情境。 辨析重點：「いかんで」明確把前項設定為判定依據；「次第で」也表示取決於，但較常用於一般可變條件。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "condition-3-fill",
-    "islandId": "condition-island",
-    "grammarId": "condition-3",
-    "type": "fill-in",
-    "question": "【N3 條件填空】如果要去京都，推薦秋天。\n京都へ行く（　）、秋がおすすめです。\n請輸入正確條件表現：",
     "correctAnswers": [
       "なら"
     ],
-    "explanation": "「なら」常以對方提到的話題或假設為前提，後接建議。",
+    "explanation": "正解是「なら」。\n① 破題線索：空格前為辭書形「行く」，且後句是「〜てみてください」的建議表現，「V辞書形＋なら」意為「既然打算去的話（在出發前給建議）」。\n② 干擾項比較：\n・「たら」須接た形「行ったら」（意為抵達之後），不可接在辭書形「行く」後面。\n・「ば」須接假定形「行けば」，不可接「行く」。\n・「と」雖可接辭書形，但「〜と」後句不可接「〜てください」等勸誘、建議或請求表現。",
+    "jlptLevel": "N4"
+  },
+  {
+    "id": "condition-n3-1",
+    "islandId": "condition-island",
+    "grammarId": "condition-1",
+    "type": "fill-in",
+    "question": "【N4 假設填空】\n中文句意：（未來假設邀約）明天如果放晴的話，我們一起去公園野餐吧。\n日文克漏句：\n明日もし晴れ（　）、一緒に公園へピクニックに行きましょう。\n情境：朋友間約定出遊（前接動詞「晴れる」た形詞幹）\n請填入正確的假設條件助動詞：",
+    "correctAnswers": [
+      "たら"
+    ],
+    "explanation": "正解是「たら」。針對未來尚未確定的單次假設事件「如果明天放晴的話（晴れたら）」，接續邀約「〜ましょう」最自然的就是「〜たら」。",
     "jlptLevel": "N3"
   },
   {
-    "id": "condition-6-fill",
+    "id": "condition-n3-2",
     "islandId": "condition-island",
-    "grammarId": "condition-6",
-    "type": "fill-in",
-    "question": "【N1 條件填空】若是為了孩子，什麼都願意做。\n子どものため（　）、何でもする。\n請輸入正確句型：",
-    "correctAnswers": [
-      "とあれば"
+    "grammarId": "condition-5",
+    "type": "multiple-choice",
+    "question": "【N2 語境辨析】\n中文句意：（唯一必要條件）只要身體健康的話，此外就別無所求了。\n日文克漏句：\n健康で（　）いれば、他に何も望むことはありません。\n情境：感性隨筆或人生感悟（強調滿足這一個條件就足夠）\n請選出構成「只要……就……」的關鍵助詞。",
+    "options": [
+      "さえ",
+      "しか",
+      "だけ",
+      "ばかり"
     ],
-    "explanation": "「名詞＋とあれば」表示若是特殊情況或目的，就會採取相應行動。",
-    "jlptLevel": "N1"
+    "correctAnswers": [
+      "さえ"
+    ],
+    "explanation": "正解是「さえ」。\n① 破題線索：與後方的假定形「いれば」呼應構成「〜さえ〜ば」，表示「只要滿足這唯一一個最低條件，其他都無所謂」。\n② 干擾項比較：\n・「しか」必須搭配否定表現（〜しかない），與肯定的「いれば」衝突。\n・「だけ」雖表「只」，但不與「ば」搭配形成「只要……就足夠」的強烈條件句型。\n・「ばかり」表示「淨是……／大約……」，無法構成條件句。",
+    "jlptLevel": "N3"
   },
   {
-    "id": "condition-supplement-1-fill",
+    "id": "condition-n2-1",
     "islandId": "condition-island",
-    "grammarId": "condition-supplement-1",
-    "type": "fill-in",
-    "question": "如果可以的話，我想再重新做一次。\n（　）、もう一度やり直したい。\n請輸入表示「如果能做到」的句型：",
-    "correctAnswers": [
-      "できるものなら"
+    "grammarId": "condition-ocr-2",
+    "type": "multiple-choice",
+    "question": "【N2 語境辨析】\n中文句意：（必要前提・不先做就不行）不實際去現場看看的話，就無法開出準確的估價單。\n日文克漏句：\n実際に現場を見てみ（　）、正確な見積もりを出すことはできません。\n情境：商務專案討論（前項為必要前提，後句為否定／無法達成）\n請選出最符合句意與邏輯的表現。",
+    "options": [
+      "ないことには",
+      "ないまでも",
+      "ようものなら",
+      "とあれば"
     ],
-    "explanation": "「可能形＋ものなら」用來提出難以實現或強烈期盼的假設。",
+    "correctAnswers": [
+      "ないことには"
+    ],
+    "explanation": "正解是「ないことには」。\n① 破題線索：後句為「〜ことはできません（無法做到）」，「Vない形＋ことには」表示「如果不先完成前項條件，後項就絕對無法成立」。\n② 干擾項比較：\n・「ないまでも」（N1）意為「雖然不到……的地步，但至少……」，與句意完全無關。\n・「ようものなら」（N1）須接動詞意向形（見てみようものなら），且表「如果膽敢……就會有慘重後果」。\n・「とあれば」（N1）須接普通形，意為「如果是為了……的話（再難也願意）」。",
     "jlptLevel": "N2"
   },
   {
+    "id": "condition-n2-2",
     "islandId": "condition-island",
-    "grammarId": "condition-pdf-n1-1",
-    "jlptLevel": "N1",
-    "id": "condition-pdf-n1-1-pdf-fill",
-    "type": "fill-in",
-    "question": "【N1 文法填空】視調查結果而定，會重新檢討計畫。\n調査の結果（　）、計画を見直します。\n請輸入正確表現：",
-    "correctAnswers": [
-      "いかんでは"
+    "grammarId": "condition-supplement-1",
+    "type": "multiple-choice",
+    "question": "【N2 語境辨析】\n中文句意：（強烈願望假設）如果真能讓時間倒流的話，真想再次回到那個時候重新來過。\n日文克漏句：\nもし時間を巻き戻せる（　）、もう一度あの頃に戻ってやり直したい。\n情境：深沉的內心獨白（前接動詞可能形，表達幾乎不可能實現的願望假設）\n請選出最能傳達「若真能如此該有多好」語感的表現。",
+    "options": [
+      "ものなら",
+      "ことには",
+      "とはいえ",
+      "であれ"
     ],
-    "explanation": "「いかんでは」表示後續判斷會依前面的結果而定。"
-  },
-  {
-    "id": "condition-ocr-1-quiz",
-    "islandId": "condition-island",
-    "grammarId": "condition-ocr-1",
-    "type": "fill-in",
-    "question": "【N1 文法填空】要是把個人資料洩漏出去，公司可能會失去信用。\n個人情報を外部に漏らそう（　）、会社の信用を失いかねない。\n請輸入正確句型：",
     "correctAnswers": [
       "ものなら"
     ],
-    "explanation": "「ものなら」也能表示難以實現的願望；「ようものなら」常帶警告和負面後果。 表示假設某事真的發生，便會造成嚴重或難以收拾的後果。",
+    "explanation": "正解是「ものなら」。\n① 破題線索：前接動詞可能形「巻き戻せる」，後句為說話者強烈的願望「やり直したい」，「V可能形＋ものなら」專用於表達「如果真的能做到（雖然現實很難）的話，真想……」。\n② 干擾項比較：\n・「ことには」須接在否定「ない」之後（ないことには）。\n・「とはいえ」（N1）是逆接讓步「雖說如此」，並非假設。\n・「であれ」（N1）須接名詞（誰であれ），表示「無論是誰／什麼」。",
+    "jlptLevel": "N2"
+  },
+  {
+    "id": "condition-n1-1",
+    "islandId": "condition-island",
+    "grammarId": "condition-6",
+    "type": "multiple-choice",
+    "question": "【N1 語境辨析】\n中文句意：（正式決心・特殊重大理由）既然是長年照顧我的恩師所託，無論多遠我也非趕過去不可。\n日文克漏句：\n長年お世話になった恩師の頼み（　）、どんなに遠くても駆けつけないわけにはいかない。\n情境：正式談話或人物故事（因特別重要的對象或條件而下定決心）\n請選出最符合情義與決心語氣的表現。",
+    "options": [
+      "とあれば",
+      "であれ",
+      "ないまでも",
+      "いかんで"
+    ],
+    "correctAnswers": [
+      "とあれば"
+    ],
+    "explanation": "正解是「とあれば」。\n① 破題線索：前接具體且重大的條件「恩師の頼み」，後句為「無論如何都要做到（駆けつけないわけにはいかない）」，「名詞＋とあれば」意為「如果是為了……／既然是……的話（當然義不容辭）」。\n② 干擾項比較：\n・「であれ」表示「無論是誰／任何事物（誰の頼みであれ）」，常搭配疑問詞，不適合針對特定唯一的「恩師の頼み」。\n・「ないまでも」須接動詞ない形去ない（言わないまでも）。\n・「いかんで」意為「視……情況而定」（結果いかんで），語意不合。",
     "jlptLevel": "N1"
   },
   {
-    "id": "condition-ocr-3-quiz",
+    "id": "condition-n1-2",
     "islandId": "condition-island",
-    "grammarId": "condition-ocr-3",
-    "type": "fill-in",
-    "question": "【N1 文法填空】不管他參不參加，會議都會照常開始。\n彼が参加しようが参加する（　）、会議は始める。\n請輸入正確句型：",
-    "correctAnswers": [
-      "まい"
+    "grammarId": "condition-ocr-1",
+    "type": "multiple-choice",
+    "question": "【N1 語境辨析】\n中文句意：（嚴厲警告・若膽敢……）萬一膽敢將這份機密情報洩漏給外界，將立刻成為懲戒解僱的對象。\n日文克漏句：\nこの機密情報を外部に漏らそ（　）、即座に懲戒解雇の対象となる。\n情境：企業保密規定宣達（前接動詞意向形「漏らそ」，後接嚴重後果）\n請選出接續與警告語氣皆正確的表現。",
+    "options": [
+      "うものなら",
+      "うが〜まいが",
+      "ないことには",
+      "とあれば"
     ],
-    "explanation": "「ても」承認前項成立再讓步；此句型把肯定與否定兩種可能並列，表示皆不影響。 表示無論某事做或不做，後項結果都不改變。",
+    "correctAnswers": [
+      "うものなら"
+    ],
+    "explanation": "正解是「うものなら」。\n① 破題線索：空格前為動詞「漏らす」的意向形詞幹「漏らそ」，構成「漏らそうものなら」，表示「一旦（不小心或膽敢）做了某事，就會招致極為嚴重的後果（懲戒解雇）」。\n② 干擾項比較：\n・「うが〜まいが」表示「無論做或不做都無所謂」，與「即座に懲戒解雇」的嚴厲警告完全矛盾。\n・「ないことには」須接ない形（漏らさないことには），不可接在「漏らそ」後。\n・「とあれば」須接名詞或普通形，不可接「漏らそ」。",
     "jlptLevel": "N1"
   }
 ];
-export default {quizzes};
+
+export default { quizzes };

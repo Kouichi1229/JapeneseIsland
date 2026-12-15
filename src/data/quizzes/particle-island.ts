@@ -1,401 +1,180 @@
-import type {QuizItem} from "../../types";
+import type { QuizItem } from "../../types";
+
 export const quizzes: QuizItem[] = [
   {
-    "id": "particle-1-quiz",
+    "id": "particle-n5-1",
     "islandId": "particle-island",
     "grammarId": "particle-1",
     "type": "multiple-choice",
-    "question": "【N5 語境辨析】中文句意：我是學生。\n日文例句：私は学生です。\n情境：日常或書面語境\n請選出最符合本句語境的文法表現。",
+    "question": "【N5 助詞辨析】\n中文句意：（主題對比）我喜歡咖啡，但是不太喜歡紅茶。\n日文克漏句：\n私はコーヒーは好きですが、紅茶（　）あまり好きではありません。\n情境：日常喜好詢問對話（前後兩項「咖啡」與「紅茶」形成鮮明對比）\n請選出最符合對比功能的助詞。",
     "options": [
       "は",
       "が",
-      "に／で",
-      "〜にとって"
+      "を",
+      "に"
     ],
     "correctAnswers": [
       "は"
     ],
-    "explanation": "提示主題或形成對比；不等同主語標記。 辨析重點：主題提示；依接續與上下文判斷語氣差異。",
+    "explanation": "正解是「は」。\n① 破題線索：雖然「好き」的對象平常使用助詞「が」，但當句子將「咖啡」與「紅茶」並列對比（「コーヒーは〜、紅茶は〜」）時，必須使用對比主題助詞「は」取代原本的「が」。\n② 干擾項比較：\n・「が」無法傳達前後兩者並列比較的「對比語氣」。\n・「を」用於他動詞的受詞，不可搭配形容動詞「好きだ」。\n・「に」表示對象或時間點，不與「好きだ」搭配。",
     "jlptLevel": "N5"
   },
   {
-    "id": "particle-4-quiz",
+    "id": "particle-n5-2",
     "islandId": "particle-island",
     "grammarId": "particle-2",
     "type": "multiple-choice",
-    "question": "【N5 語境辨析】中文句意：正在下雨。\n日文例句：雨が降っています。\n情境：日常或書面語境\n請選出最符合本句語境的文法表現。",
+    "question": "【N5 助詞辨析】\n中文句意：（新訊息・眼前自然現象）啊，請看！外面正在下雪喔。\n日文克漏句：\nあ、見てください！外で雪（　）降っていますよ。\n情境：在室內突然發現窗外下雪的驚喜對話（首次提及的自然現象）\n請選出正確標記主語的助詞。",
     "options": [
+      "が",
       "は",
-      "に／で",
-      "〜にとって",
-      "が"
+      "を",
+      "で"
     ],
     "correctAnswers": [
       "が"
     ],
-    "explanation": "標記主語、新訊息及能力、好惡對象等。 辨析重點：焦點主語；依接續與上下文判斷語氣差異。",
+    "explanation": "正解是「が」。\n① 破題線索：「あ、見てください！」顯示「下雪」是說話者剛剛發現、要傳達給聽者的新訊息或眼前自然現象，此時主語必須使用「が」。\n② 干擾項比較：\n・「は」用於已知主題或對比，不可用於「突然發現下雪」的新訊息描寫。\n・「を」用於他動詞受詞，而「降る」是自動詞。\n・「で」標記動作場所或手段，不能標記「雪」作為主語。",
     "jlptLevel": "N5"
   },
   {
-    "id": "particle-extra1-quiz",
+    "id": "particle-n4-1",
     "islandId": "particle-island",
     "grammarId": "particle-3",
     "type": "multiple-choice",
-    "question": "【N5 語境辨析】中文句意：在圖書館讀書。\n日文例句：図書館で勉強します。\n情境：日常或書面語境\n請選出最符合本句語境的文法表現。",
+    "question": "【N4 助詞辨析】\n中文句意：（動作發生場所）每天早上我都在車站前的咖啡廳邊看報紙邊喝咖啡。\n日文克漏句：\n毎朝、駅前のカフェ（　）新聞を読みながらコーヒーを飲みます。\n情境：日常習慣介紹（明確的動作行為發生場所）\n請選出正確標記動作場所的助詞。",
     "options": [
-      "が",
-      "〜にとって",
-      "に／で",
-      "は"
+      "で",
+      "に",
+      "へ",
+      "を"
     ],
-    "correctAnswers": [
-      "に／で"
-    ],
-    "explanation": "に標記存在位置、到達點；で標記動作場所或手段。 辨析重點：場所格；依接續與上下文判斷語氣差異。",
-    "jlptLevel": "N5"
-  },
-  {
-    "id": "particle-ocr-1-quiz",
-    "islandId": "particle-island",
-    "grammarId": "particle-1",
-    "type": "multiple-choice",
-    "question": "【N5 語境辨析】中文句意：我是學生。\n日文例句：私は学生です。\n情境：日常或書面語境\n請選出最符合本句語境的文法表現。",
-    "options": [
-      "〜にとって",
-      "は",
-      "が",
-      "に／で"
-    ],
-    "correctAnswers": [
-      "は"
-    ],
-    "explanation": "提示主題或形成對比；不等同主語標記。 辨析重點：主題提示；依接續與上下文判斷語氣差異。",
-    "jlptLevel": "N5"
-  },
-  {
-    "id": "particle-ocr-3-quiz",
-    "islandId": "particle-island",
-    "grammarId": "particle-extra1",
-    "type": "multiple-choice",
-    "question": "【N4 語境選擇】中文句意：對我而言，家人最重要。\n日文克漏句：\n私（　）、家族が一番大切です。\n情境：真實自然語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "は",
-      "が",
-      "に／で",
-      "〜にとって"
-    ],
-    "correctAnswers": [
-      "〜にとって"
-    ],
-    "explanation": "表示站在某人的立場評價。 辨析重點：立場觀點；由語境判斷表達重點。",
-    "jlptLevel": "N4"
-  },
-  {
-    "id": "particle-ocr-4-quiz",
-    "islandId": "particle-island",
-    "grammarId": "particle-extra1",
-    "type": "multiple-choice",
-    "question": "【N4 語境選擇】中文句意：對我而言，家人最重要。\n日文克漏句：\n私（　）、家族が一番大切です。\n情境：真實自然語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "が",
-      "に／で",
-      "〜にとって",
-      "は"
-    ],
-    "correctAnswers": [
-      "〜にとって"
-    ],
-    "explanation": "表示站在某人的立場評價。 辨析重點：立場觀點；由語境判斷表達重點。",
-    "jlptLevel": "N4"
-  },
-  {
-    "id": "particle-island-choice-07",
-    "islandId": "particle-island",
-    "grammarId": "particle-extra1",
-    "type": "multiple-choice",
-    "question": "【N4 語境選擇】中文句意：對我而言，家人最重要。\n日文克漏句：\n私（　）、家族が一番大切です。\n情境：真實自然語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "に／で",
-      "〜にとって",
-      "は",
-      "が"
-    ],
-    "correctAnswers": [
-      "〜にとって"
-    ],
-    "explanation": "表示站在某人的立場評價。 辨析重點：立場觀點；由語境判斷表達重點。",
-    "jlptLevel": "N4"
-  },
-  {
-    "id": "particle-island-choice-08",
-    "islandId": "particle-island",
-    "grammarId": "particle-extra1",
-    "type": "multiple-choice",
-    "question": "【N4 語境選擇】中文句意：對我而言，家人最重要。\n日文克漏句：\n私（　）、家族が一番大切です。\n情境：真實自然語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜にとって",
-      "は",
-      "が",
-      "に／で"
-    ],
-    "correctAnswers": [
-      "〜にとって"
-    ],
-    "explanation": "表示站在某人的立場評價。 辨析重點：立場觀點；由語境判斷表達重點。",
-    "jlptLevel": "N4"
-  },
-  {
-    "id": "particle-island-choice-09",
-    "islandId": "particle-island",
-    "grammarId": "particle-4",
-    "type": "multiple-choice",
-    "question": "【N3 語境選擇】中文句意：越讀越有趣。\n日文克漏句：\n読めば読む（　）面白い。\n情境：日常或書面語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜に関して",
-      "〜に沿って",
-      "〜ほど",
-      "〜にとって"
-    ],
-    "correctAnswers": [
-      "〜ほど"
-    ],
-    "explanation": "だけ限定範圍；ほど表示程度或比較基準。 辨析重點：限定與程度；依接續與上下文判斷語氣差異。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "particle-island-choice-10",
-    "islandId": "particle-island",
-    "grammarId": "particle-4",
-    "type": "multiple-choice",
-    "question": "【N3 語境選擇】中文句意：越讀越有趣。\n日文克漏句：\n読めば読む（　）面白い。\n情境：日常或書面語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜に沿って",
-      "〜ほど",
-      "〜にとって",
-      "〜に関して"
-    ],
-    "correctAnswers": [
-      "〜ほど"
-    ],
-    "explanation": "だけ限定範圍；ほど表示程度或比較基準。 辨析重點：限定與程度；依接續與上下文判斷語氣差異。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "particle-island-choice-11",
-    "islandId": "particle-island",
-    "grammarId": "particle-4",
-    "type": "multiple-choice",
-    "question": "【N3 語境選擇】中文句意：越讀越有趣。\n日文克漏句：\n読めば読む（　）面白い。\n情境：日常或書面語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜ほど",
-      "〜にとって",
-      "〜に関して",
-      "〜に沿って"
-    ],
-    "correctAnswers": [
-      "〜ほど"
-    ],
-    "explanation": "だけ限定範圍；ほど表示程度或比較基準。 辨析重點：限定與程度；依接續與上下文判斷語氣差異。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "particle-island-choice-12",
-    "islandId": "particle-island",
-    "grammarId": "particle-4",
-    "type": "multiple-choice",
-    "question": "【N3 語境選擇】中文句意：越讀越有趣。\n日文克漏句：\n読めば読む（　）面白い。\n情境：日常或書面語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜にとって",
-      "〜に関して",
-      "〜に沿って",
-      "〜ほど"
-    ],
-    "correctAnswers": [
-      "〜ほど"
-    ],
-    "explanation": "だけ限定範圍；ほど表示程度或比較基準。 辨析重點：限定與程度；依接續與上下文判斷語氣差異。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "particle-island-choice-13",
-    "islandId": "particle-island",
-    "grammarId": "particle-extra2",
-    "type": "multiple-choice",
-    "question": "【N2 語境選擇】中文句意：聽取了專家對環境問題的意見。\n日文克漏句：\n環境問題（　）、専門家の意見を聞いた。\n情境：真實自然語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜ほど",
-      "〜に関して",
-      "〜に沿って",
-      "〜を交えて"
-    ],
-    "correctAnswers": [
-      "〜に関して"
-    ],
-    "explanation": "正式地指出關聯主題，常用於書面及說明。 辨析重點：正式主題；由語境判斷表達重點。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "particle-island-choice-14",
-    "islandId": "particle-island",
-    "grammarId": "particle-ocr-2",
-    "type": "multiple-choice",
-    "question": "【N2 語境選擇】中文句意：依照參加者的希望，重新安排了研習日程。\n日文克漏句：\n参加者の希望（　）、研修の日程を組み直した。\n情境：說明安排如何遵循需求或計畫。\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜に沿って",
-      "〜に関して",
-      "〜を交えて",
-      "〜ほど"
-    ],
-    "correctAnswers": [
-      "〜に沿って"
-    ],
-    "explanation": "表示按照既定方針、計畫或沿著某條線路進行。 辨析重點：「に基づいて」強調根據資料或根據；「に沿って」強調不偏離既定方向。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "particle-island-choice-15",
-    "islandId": "particle-island",
-    "grammarId": "particle-ocr-3",
-    "type": "multiple-choice",
-    "question": "【N2 語境選擇】中文句意：邀請專家一起討論了地區防災計畫。\n日文克漏句：\n専門家（　）、地域の防災計画を話し合った。\n情境：描述會議中納入不同專業觀點。\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜に関して",
-      "〜に沿って",
-      "〜ほど",
-      "〜を交えて"
-    ],
-    "correctAnswers": [
-      "〜を交えて"
-    ],
-    "explanation": "表示把某人或某類意見也納入其中，一起進行活動或討論。 辨析重點：「とともに」偏向共同做事；「を交えて」特別凸顯參與者或意見混合其中。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "particle-island-choice-16",
-    "islandId": "particle-island",
-    "grammarId": "particle-extra2",
-    "type": "multiple-choice",
-    "question": "【N2 語境選擇】中文句意：聽取了專家對環境問題的意見。\n日文克漏句：\n環境問題（　）、専門家の意見を聞いた。\n情境：真實自然語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜を交えて",
-      "〜ほど",
-      "〜に関して",
-      "〜に沿って"
-    ],
-    "correctAnswers": [
-      "〜に関して"
-    ],
-    "explanation": "正式地指出關聯主題，常用於書面及說明。 辨析重點：正式主題；由語境判斷表達重點。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "particle-island-choice-17",
-    "islandId": "particle-island",
-    "grammarId": "particle-5",
-    "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：不顧周遭的擔心，他仍持續挑戰。\n日文克漏句：\n周囲の心配（　）、彼は挑戦を続けた。\n情境：日常或書面語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜をよそに",
-      "〜に即して",
-      "〜にあって",
-      "〜に則って"
-    ],
-    "correctAnswers": [
-      "〜をよそに"
-    ],
-    "explanation": "表示不顧周遭情況或期待，常帶批判語氣。 辨析重點：無視外界；依接續與上下文判斷語氣差異。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "particle-island-choice-18",
-    "islandId": "particle-island",
-    "grammarId": "particle-6",
-    "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：依照規則進行審查。\n日文克漏句：\n規則（　）審査する。\n情境：日常或書面語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜をよそに",
-      "〜にあって",
-      "〜に則って",
-      "〜に即して"
-    ],
-    "correctAnswers": [
-      "〜に即して"
-    ],
-    "explanation": "をもって表手段、界限或正式宣告；に即して表依據、符合準則。 辨析重點：正式書面；依接續與上下文判斷語氣差異。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "particle-island-choice-19",
-    "islandId": "particle-island",
-    "grammarId": "particle-ocr-1",
-    "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：即使在變化快速的時代，學習基礎的態度仍很重要。\n日文克漏句：\n変化の激しい時代（　）も、基礎を学ぶ姿勢は大切だ。\n情境：評論時強調特殊時代背景不影響原則。\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜に即して",
-      "〜に則って",
-      "〜にあって",
-      "〜をよそに"
-    ],
-    "correctAnswers": [
-      "〜にあって"
-    ],
-    "explanation": "表示在某種特殊環境或特定立場下，某種情況成立。 辨析重點：「において」主要標示場所或領域；「にあって」更突出該環境帶來的特殊處境。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "particle-island-choice-20",
-    "islandId": "particle-island",
-    "grammarId": "particle-ocr-4",
-    "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：審查會依照公開標準公平進行。\n日文克漏句：\n審査は公開された基準（　）、公平に行われる。\n情境：正式說明審查程序依循既定規則。\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜にあって",
-      "〜に則って",
-      "〜をよそに",
-      "〜に即して"
-    ],
-    "correctAnswers": [
-      "〜に則って"
-    ],
-    "explanation": "表示依照法規、規則或既定程序辦理。 辨析重點：「に即して」重視符合實際狀況或準則內容；「に則って」強調依循明確規範執行。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "particle-3-fill",
-    "islandId": "particle-island",
-    "grammarId": "particle-3",
-    "type": "fill-in",
-    "question": "【N5 助詞填空】我在圖書館讀書。\n図書館（　）勉強します。\n請輸入正確助詞：",
     "correctAnswers": [
       "で"
     ],
-    "explanation": "動作進行的場所用「で」標記。",
-    "jlptLevel": "N5"
+    "explanation": "正解是「で」。\n① 破題線索：後方動詞為具體的動作行為「新聞を読みながらコーヒーを飲みます」，表示動作發生的場所必須使用「で」。\n② 干擾項比較：\n・「に」用於靜態存在（います／あります）或移動的到達點，不可用於喝咖啡、看報紙等動態動作場所。\n・「へ」表示移動方向，不適用於定點動作場所。\n・「を」用於「公園を散歩する」等移動經過的空間，不適用於咖啡廳內喝咖啡。",
+    "jlptLevel": "N4"
   },
   {
-    "id": "particle-6-fill",
+    "id": "particle-n4-2",
     "islandId": "particle-island",
-    "grammarId": "particle-6",
-    "type": "fill-in",
-    "question": "【N1 助詞填空】依照規則進行審查。\n規則（　）審査する。\n請輸入正確表現：",
-    "correctAnswers": [
-      "に即して",
-      "にそくして"
+    "grammarId": "particle-extra1",
+    "type": "multiple-choice",
+    "question": "【N4 複合助詞辨析】\n中文句意：（從某立場評估）在日本的生活，對身為留學生的我而言成為了非常寶貴的經驗。\n日文克漏句：\n日本での生活は、留学生の私（　）とても貴重な経験になりました。\n情境：留學心得發表（站在「我」的立場進行價值評估）\n請選出最符合立場評估的表現。",
+    "options": [
+      "にとって",
+      "に対して",
+      "について",
+      "に沿って"
     ],
-    "explanation": "「に即して」表示依照規則、方針或實際情況。",
-    "jlptLevel": "N1"
+    "correctAnswers": [
+      "にとって"
+    ],
+    "explanation": "正解是「にとって」。\n① 破題線索：後句出現價值判斷「とても貴重な経験になりました（成為很寶貴的經驗）」，「名詞＋にとって」專門用來標示「站在某人／某群體的立場來看」。\n② 干擾項比較：\n・「に対して」表示動作、態度所朝向的對象（如：お客様に対して）。\n・「について」表示討論或思考的主題「關於……」。\n・「に沿って」（N2）表示沿著路線或依照方針。",
+    "jlptLevel": "N4"
   },
   {
-    "id": "particle-ocr-2-quiz",
+    "id": "particle-n3-1",
+    "islandId": "particle-island",
+    "grammarId": "particle-4",
+    "type": "fill-in",
+    "question": "【N3 程度助詞填空】\n中文句意：（程度極限比較）我想，應該沒有像他這麼溫柔親切的人了吧。\n日文克漏句：\n彼（　）優しく親切な人は、他にいないと思う。\n情境：日常稱讚他人的對話（與後方否定「他にいない」呼應，表示無人能及）\n請填入表示「像……這麼（程度）」的副助詞：",
+    "correctAnswers": [
+      "ほど"
+    ],
+    "explanation": "正解是「ほど」。「Aほど〜ない」是極為常見的比較句型，表示「沒有像 A 這麼……的了（A 是最高程度）」。",
+    "jlptLevel": "N3"
+  },
+  {
+    "id": "particle-n3-2",
+    "islandId": "particle-island",
+    "grammarId": "particle-4",
+    "type": "multiple-choice",
+    "question": "【N3 複合助詞辨析】\n中文句意：（盡所能之限度）為了在正式上場時不留下遺憾，現在就盡己所能地努力吧。\n日文克漏句：\n本番で後悔しないように、今できる（　）の努力をしよう。\n情境：比賽或考試前的自我激勵\n請選出表示「盡可能、所有能做到的限度」的副助詞。",
+    "options": [
+      "だけ",
+      "ほど",
+      "ばかり",
+      "しか"
+    ],
+    "correctAnswers": [
+      "だけ"
+    ],
+    "explanation": "正解是「だけ」。\n① 破題線索：「できる＋だけ」是固定搭配，表示「盡所能達到的極限範圍（做多少算多少）」，後方可用「〜の努力」修飾名詞。\n② 干擾項比較：\n・「ほど」表示「達到……的程度」，不與「できる」搭配成「今できるほどの努力」表盡力。\n・「ばかり」表示「淨是……／大約……」，語意不合。\n・「しか」必須與否定表現「〜ない」搭配使用。",
+    "jlptLevel": "N3"
+  },
+  {
+    "id": "particle-n2-1",
+    "islandId": "particle-island",
+    "grammarId": "particle-extra2",
+    "type": "multiple-choice",
+    "question": "【N2 複合助詞辨析】\n中文句意：（商務書信・關於……）關於新產品的規格，若有任何不清楚之處，歡迎隨時洽詢。\n日文克漏句：\n新製品の仕様（　）、ご不明な点がございましたらお気軽にお問い合わせください。\n情境：企業產品型錄或客服正式郵件\n請選出最適合正式商務「關於」的複合助詞。",
+    "options": [
+      "に関して",
+      "にとって",
+      "をよそに",
+      "を交えて"
+    ],
+    "correctAnswers": [
+      "に関して"
+    ],
+    "explanation": "正解是「に関して」。\n① 破題線索：商務郵件中指出討論或詢問的範圍「關於新產品規格」，「名詞＋に関して」比「について」更顯正式且涵蓋相關領域。\n② 干擾項比較：\n・「にとって」表示「對……立場而言」，無法搭配「お問い合わせください」。\n・「をよそに」（N1）表示「不顧周遭反對／擔心」，語意完全不符。\n・「を交えて」表示「夾雜著／邀請某人一同參與」（如：専門家を交えて）。",
+    "jlptLevel": "N2"
+  },
+  {
+    "id": "particle-n2-2",
     "islandId": "particle-island",
     "grammarId": "particle-ocr-2",
-    "type": "fill-in",
-    "question": "【N2 文法填空】依照參加者的希望，重新安排了研習日程。\n参加者の希望（　）、日程を組み直した。\n請輸入正確句型：",
+    "type": "multiple-choice",
+    "question": "【N2 複合助詞辨析】\n中文句意：（依照方針推進）本年度的預算，將依照事先訂定的基本方針進行分配。\n日文克漏句：\n今年度の予算は、あらかじめ定められた基本方針（　）配分される。\n情境：企業內部公告或政府新聞稿\n請選出表示「沿著、依照（方針／計畫）」的表現。",
+    "options": [
+      "に沿って",
+      "をよそに",
+      "にとって",
+      "を交えて"
+    ],
     "correctAnswers": [
       "に沿って"
     ],
-    "explanation": "「に基づいて」強調根據資料或根據；「に沿って」強調不偏離既定方向。 表示按照既定方針、計畫或沿著某條線路進行。",
+    "explanation": "正解是「に沿って」。\n① 破題線索：前接名詞「基本方針」，後句為「配分される（進行分配）」，「〜に沿って」意為「順著、依照（既定計畫、方針、路線）不偏離地執行」。\n② 干擾項比較：\n・「をよそに」（N1）意為「漠視、不顧」，與遵守方針完全相反。\n・「にとって」表示「對……而言」，無法說明預算分配的依據。\n・「を交えて」意為「夾雜著……／與……一同」，不接「基本方針」。",
     "jlptLevel": "N2"
+  },
+  {
+    "id": "particle-n1-1",
+    "islandId": "particle-island",
+    "grammarId": "particle-5",
+    "type": "multiple-choice",
+    "question": "【N1 複合助詞辨析】\n中文句意：（新聞批評・不顧外界反對）不顧居民們的強烈反對，市政府仍按原定計畫動工興建新道路。\n日文克漏句：\n住民たちの強い反対（　）、市は予定通り新しい道路の建設に着工した。\n情境：新聞報導公共建設爭議（帶有「漠視他人擔憂或反對、一意孤行」的批判語氣）\n請選出最精準的 N1 複合助詞。",
+    "options": [
+      "をよそに",
+      "をもって",
+      "に即して",
+      "に則って"
+    ],
+    "correctAnswers": [
+      "をよそに"
+    ],
+    "explanation": "正解是「をよそに」。\n① 破題線索：前項「住民たちの強い反対（居民強烈反對）」與後項「予定通り〜着工した（仍照計畫動工）」形成明顯對立，「名詞＋をよそに」專用於批判「完全不顧周遭的擔憂、期待或反對而自行其是」。\n② 干擾項比較：\n・「をもって」表示手段、方法或時間截止點（如：本日をもって）。\n・「に即して」表示「貼合事實／實情」（如：事実に即して）。\n・「に則って」表示「遵照規則／法律／傳統」（如：規則に則って），與「反對」搭配邏輯相反。",
+    "jlptLevel": "N1"
+  },
+  {
+    "id": "particle-n1-2",
+    "islandId": "particle-island",
+    "grammarId": "particle-6",
+    "type": "multiple-choice",
+    "question": "【N1 複合助詞辨析】\n中文句意：（正式結束公告・以此為止）非常抱歉，本店將於本月底結束營業。\n日文克漏句：\n誠に勝手ながら、当店は今月末（　）閉店させていただくことになりました。\n情境：店家門口張貼的正式歇業公告（標示時間截止點）\n請選出公告專用的正式表現。",
+    "options": [
+      "をもって",
+      "をよそに",
+      "にあって",
+      "に即して"
+    ],
+    "correctAnswers": [
+      "をもって"
+    ],
+    "explanation": "正解是「をもって」。\n① 破題線索：「時間名詞（今月末）＋をもって」是商務與官方公告中最正式的表達，意為「以……為止（正式畫下句點）」。\n② 干擾項比較：\n・「をよそに」意為「不顧外界反對」，不適用於閉店公告。\n・「にあって」意為「處於某種特殊時期或狀況之中」（如：戦時中にあって）。\n・「に即して」意為「符合實際情況」（如：現実に即して），不接時間截止點「今月末」。",
+    "jlptLevel": "N1"
   }
 ];
-export default {quizzes};
+
+export default { quizzes };

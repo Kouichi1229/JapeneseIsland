@@ -1,436 +1,180 @@
-import type {QuizItem} from "../../types";
+import type { QuizItem } from "../../types";
+
 export const quizzes: QuizItem[] = [
   {
-    "id": "conjecture-1-quiz",
+    "id": "conjecture-n5-1",
     "islandId": "conjecture-island",
     "grammarId": "conjecture-1",
     "type": "multiple-choice",
-    "question": "【N5 語境選擇】中文句意：根據天氣預報，聽說明天會下雪。\n日文克漏句：\n天気予報によると、明日は雪が降る（　）。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
+    "question": "【N5 語境辨析】\n中文句意：（眼前視覺直覺・樣態）啊，天空突然暗下來了。看起來馬上下雨的樣子呢。\n日文克漏句：\nあ、空が急に暗くなってきた。今にも雨が降り（　）ですね。\n情境：兩人走在路上抬頭看烏雲的日常對話（前接動詞ます形詞幹「降り」）\n請選出唯一符合接續的樣態推測表現。",
     "options": [
-      "〜そうだ",
-      "〜ようだ",
-      "〜らしい",
-      "〜みたいだ"
+      "そう",
+      "よう",
+      "らしい",
+      "みたい"
     ],
     "correctAnswers": [
-      "〜そうだ"
+      "そう"
     ],
-    "explanation": "樣態用法依眼前情況推測；傳聞用法轉述消息，接續形式不同。 辨析重點：樣態接ます形／形容詞語幹；傳聞接普通形，須依接續辨別。",
+    "explanation": "正解是「そう」。\n① 破題線索：空格前為動詞「降る」的ます形去ます「降り」，「Vます形去ます＋そうだ」表示從眼前外觀或徵兆直覺判斷「看起來快要……」。\n② 干擾項比較：\n・「よう」、「らしい」、「みたい」在接動詞時，都必須接在普通形「降る」之後，不可接在ます形詞幹「降り」後面。",
     "jlptLevel": "N5"
   },
   {
-    "id": "conjecture-5-quiz",
+    "id": "conjecture-n5-2",
     "islandId": "conjecture-island",
     "grammarId": "conjecture-1",
     "type": "multiple-choice",
-    "question": "【N5 語境選擇】中文句意：根據天氣預報，聽說明天會下雪。\n日文克漏句：\n天気予報によると、明日は雪が降る（　）。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
+    "question": "【N5 語境辨析】\n中文句意：（轉述消息・傳聞）根據早上的天氣預報，聽說明天全國都會下雪喔。\n日文克漏句：\n今朝の天気予報によると、明日は全国的に雪が降る（　）ですよ。\n情境：在客廳向家人轉述氣象新聞（有明確消息來源「〜によると」）\n請選出標準的「傳聞」表現。",
     "options": [
-      "〜ようだ",
-      "〜らしい",
-      "〜みたいだ",
-      "〜そうだ"
+      "そう",
+      "よう",
+      "に違いない",
+      "かのよう"
     ],
     "correctAnswers": [
-      "〜そうだ"
+      "そう"
     ],
-    "explanation": "樣態用法依眼前情況推測；傳聞用法轉述消息，接續形式不同。 辨析重點：樣態接ます形／形容詞語幹；傳聞接普通形，須依接續辨別。",
+    "explanation": "正解是「そう」。\n① 破題線索：句首有明確的傳聞來源「天気予報によると（根據天氣預報）」，「普通形＋そうだ」專用於客觀轉述聽來的消息。\n② 干擾項比較：\n・「よう」屬於說話者根據自身感官線索所做的主觀推斷，不適合直接搭配純粹轉述消息的「〜によると」。\n・「に違いない」（N2）表示說話者強烈的主觀確信（一定……），並非轉述。\n・「かのよう」（N2）意為「彷彿就像……一樣（實際並非如此）」，語意完全錯誤。",
     "jlptLevel": "N5"
   },
   {
-    "id": "conjecture-9-quiz",
+    "id": "conjecture-n4-1",
     "islandId": "conjecture-island",
     "grammarId": "conjecture-1",
-    "type": "multiple-choice",
-    "question": "【N5 語境選擇】中文句意：根據天氣預報，聽說明天會下雪。\n日文克漏句：\n天気予報によると、明日は雪が降る（　）。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜らしい",
-      "〜みたいだ",
-      "〜そうだ",
-      "〜ようだ"
-    ],
-    "correctAnswers": [
-      "〜そうだ"
-    ],
-    "explanation": "樣態用法依眼前情況推測；傳聞用法轉述消息，接續形式不同。 辨析重點：樣態接ます形／形容詞語幹；傳聞接普通形，須依接續辨別。",
-    "jlptLevel": "N5"
-  },
-  {
-    "id": "conjecture-supplement-1-quiz",
-    "islandId": "conjecture-island",
-    "grammarId": "conjecture-1",
-    "type": "multiple-choice",
-    "question": "【N5 語境選擇】中文句意：根據天氣預報，聽說明天會下雪。\n日文克漏句：\n天気予報によると、明日は雪が降る（　）。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜みたいだ",
-      "〜そうだ",
-      "〜ようだ",
-      "〜らしい"
-    ],
-    "correctAnswers": [
-      "〜そうだ"
-    ],
-    "explanation": "樣態用法依眼前情況推測；傳聞用法轉述消息，接續形式不同。 辨析重點：樣態接ます形／形容詞語幹；傳聞接普通形，須依接續辨別。",
-    "jlptLevel": "N5"
-  },
-  {
-    "id": "conjecture-ocr-2-quiz",
-    "islandId": "conjecture-island",
-    "grammarId": "conjecture-1",
-    "type": "multiple-choice",
-    "question": "【N4 語境選擇】中文句意：根據天氣預報，聽說明天會下雪。\n日文克漏句：\n天気予報によると、明日は雪が降る（　）。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜ようだ",
-      "〜らしい",
-      "〜みたいだ",
-      "〜そうだ"
-    ],
-    "correctAnswers": [
-      "〜そうだ"
-    ],
-    "explanation": "樣態用法依眼前情況推測；傳聞用法轉述消息，接續形式不同。 辨析重點：樣態接ます形／形容詞語幹；傳聞接普通形，須依接續辨別。",
-    "jlptLevel": "N4"
-  },
-  {
-    "id": "conjecture-ocr-4-quiz",
-    "islandId": "conjecture-island",
-    "grammarId": "conjecture-1",
-    "type": "multiple-choice",
-    "question": "【N4 語境選擇】中文句意：根據天氣預報，聽說明天會下雪。\n日文克漏句：\n天気予報によると、明日は雪が降る（　）。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜らしい",
-      "〜みたいだ",
-      "〜そうだ",
-      "〜ようだ"
-    ],
-    "correctAnswers": [
-      "〜そうだ"
-    ],
-    "explanation": "樣態用法依眼前情況推測；傳聞用法轉述消息，接續形式不同。 辨析重點：樣態接ます形／形容詞語幹；傳聞接普通形，須依接續辨別。",
-    "jlptLevel": "N4"
-  },
-  {
-    "id": "conjecture-island-choice-07",
-    "islandId": "conjecture-island",
-    "grammarId": "conjecture-1",
-    "type": "multiple-choice",
-    "question": "【N4 語境選擇】中文句意：根據天氣預報，聽說明天會下雪。\n日文克漏句：\n天気予報によると、明日は雪が降る（　）。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜みたいだ",
-      "〜そうだ",
-      "〜ようだ",
-      "〜らしい"
-    ],
-    "correctAnswers": [
-      "〜そうだ"
-    ],
-    "explanation": "樣態用法依眼前情況推測；傳聞用法轉述消息，接續形式不同。 辨析重點：樣態接ます形／形容詞語幹；傳聞接普通形，須依接續辨別。",
-    "jlptLevel": "N4"
-  },
-  {
-    "id": "conjecture-island-choice-08",
-    "islandId": "conjecture-island",
-    "grammarId": "conjecture-1",
-    "type": "multiple-choice",
-    "question": "【N4 語境選擇】中文句意：根據天氣預報，聽說明天會下雪。\n日文克漏句：\n天気予報によると、明日は雪が降る（　）。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜そうだ",
-      "〜ようだ",
-      "〜らしい",
-      "〜みたいだ"
-    ],
-    "correctAnswers": [
-      "〜そうだ"
-    ],
-    "explanation": "樣態用法依眼前情況推測；傳聞用法轉述消息，接續形式不同。 辨析重點：樣態接ます形／形容詞語幹；傳聞接普通形，須依接續辨別。",
-    "jlptLevel": "N4"
-  },
-  {
-    "id": "conjecture-island-choice-09",
-    "islandId": "conjecture-island",
-    "grammarId": "conjecture-3",
-    "type": "multiple-choice",
-    "question": "【N3 語境選擇】中文句意：路面濕了，看來下過雨。\n日文克漏句：\n道が濡れている。雨が降った（　）。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜みたいだ",
-      "〜に違いない",
-      "〜ようだ",
-      "〜らしい"
-    ],
-    "correctAnswers": [
-      "〜ようだ"
-    ],
-    "explanation": "根據線索推測，也可表示比喻；較正式。 辨析重點：線索推量：根據線索推測，也可表示比喻；較正式。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "conjecture-island-choice-10",
-    "islandId": "conjecture-island",
-    "grammarId": "conjecture-4",
-    "type": "multiple-choice",
-    "question": "【N3 語境選擇】中文句意：聽說他下個月要調職。\n日文克漏句：\n彼は来月、転勤する（　）。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜に違いない",
-      "〜らしい",
-      "〜ようだ",
-      "〜みたいだ"
-    ],
-    "correctAnswers": [
-      "〜らしい"
-    ],
-    "explanation": "可表示傳聞推測；名詞接續時也可表示典型特徵。 辨析重點：傳聞與典型：可表示傳聞推測；名詞接續時也可表示典型特徵。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "conjecture-island-choice-11",
-    "islandId": "conjecture-island",
-    "grammarId": "conjecture-5",
-    "type": "multiple-choice",
-    "question": "【N3 語境選擇】中文句意：這朵雲好像動物呢。\n日文克漏句：\nこの雲、動物（　）ね。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜みたいだ",
-      "〜ようだ",
-      "〜らしい",
-      "〜に違いない"
-    ],
-    "correctAnswers": [
-      "〜みたいだ"
-    ],
-    "explanation": "口語推測或比喻，語感比ようだ更隨意。 辨析重點：口語推測：口語推測或比喻，語感比ようだ更隨意。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "conjecture-island-choice-12",
-    "islandId": "conjecture-island",
-    "grammarId": "conjecture-3",
-    "type": "multiple-choice",
-    "question": "【N3 語境選擇】中文句意：路面濕了，看來下過雨。\n日文克漏句：\n道が濡れている。雨が降った（　）。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜らしい",
-      "〜みたいだ",
-      "〜に違いない",
-      "〜ようだ"
-    ],
-    "correctAnswers": [
-      "〜ようだ"
-    ],
-    "explanation": "根據線索推測，也可表示比喻；較正式。 辨析重點：線索推量：根據線索推測，也可表示比喻；較正式。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "conjecture-island-choice-13",
-    "islandId": "conjecture-island",
-    "grammarId": "conjecture-6",
-    "type": "multiple-choice",
-    "question": "【N2 語境選擇】中文句意：每天練習了，肯定進步了。\n日文克漏句：\n毎日練習したのだから、上達した（　）。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜かのようだ",
-      "〜に違いない",
-      "〜かねない",
-      "〜まい"
-    ],
-    "correctAnswers": [
-      "〜に違いない"
-    ],
-    "explanation": "根據判斷高度確信；比「だろう」確信更強。 辨析重點：強烈確信：根據判斷高度確信；比「だろう」確信更強。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "conjecture-island-choice-14",
-    "islandId": "conjecture-island",
-    "grammarId": "conjecture-supplement-1",
-    "type": "multiple-choice",
-    "question": "【N2 語境選擇】中文句意：再這樣下去，計畫可能會失敗。\n日文克漏句：\nこのままでは、計画が失敗し（　）。\n情境：中高級閱讀、新聞或正式溝通\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜かねない",
-      "〜に違いない",
-      "〜まい",
-      "〜かのようだ"
-    ],
-    "correctAnswers": [
-      "〜かねない"
-    ],
-    "explanation": "表示有可能發生不理想或令人擔憂的結果。 辨析重點：常用於正式提醒風險；通常不接正面結果。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "conjecture-island-choice-15",
-    "islandId": "conjecture-island",
-    "grammarId": "conjecture-ocr-3",
-    "type": "multiple-choice",
-    "question": "【N2 語境選擇】中文句意：我下定決心不再重蹈覆轍，於是記下了步驟。\n日文克漏句：\n同じ失敗を二度と繰り返す（　）と、手順を記録した。\n情境：表達說話者的堅定意志。\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜に違いない",
-      "〜かねない",
-      "〜かのようだ",
-      "〜まい"
-    ],
-    "correctAnswers": [
-      "〜まい"
-    ],
-    "explanation": "表示推測「大概不會……」或強烈意志「決不……」，須依上下文判讀。 辨析重點：「ないだろう」是一般否定推測；「まい」較凝練正式，也可表說話者的決意。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "conjecture-island-choice-16",
-    "islandId": "conjecture-island",
-    "grammarId": "conjecture-ocr-5",
-    "type": "multiple-choice",
-    "question": "【N2 語境辨析】中文句意：他彷彿什麼事都沒發生一樣，隔天起照常工作。\n日文例句：彼は何事もなかったかのように、翌日から普段どおり働いた。\n情境：描寫表面態度與先前事件形成落差。\n請選出最符合本句語境的文法表現。",
-    "options": [
-      "〜かねない",
-      "〜まい",
-      "〜かのようだ",
-      "〜に違いない"
-    ],
-    "correctAnswers": [
-      "〜かのようだ"
-    ],
-    "explanation": "描述外觀或態度彷彿某種情況，但說話者並未斷定那就是真實事實。 辨析重點：「ようだ」可表直接推量；「かのようだ」更明確帶有比喻或與事實有距離的描寫。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "conjecture-island-choice-17",
-    "islandId": "conjecture-island",
-    "grammarId": "conjecture-7",
-    "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：他有把事情想得過於悲觀的傾向。\n日文克漏句：\n彼は物事を悲観的に考える（　）。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜きらいがある",
-      "〜に難くない",
-      "〜んばかりだ",
-      "〜とばかりに"
-    ],
-    "correctAnswers": [
-      "〜きらいがある"
-    ],
-    "explanation": "指出某種令人擔憂的傾向，常用於正式評論。 辨析重點：負面傾向：指出某種令人擔憂的傾向，常用於正式評論。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "conjecture-island-choice-18",
-    "islandId": "conjecture-island",
-    "grammarId": "conjecture-8",
-    "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：災民的辛苦不難想像。\n日文克漏句：\n被災者の苦労は想像（　）。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜きらいがある",
-      "〜んばかりだ",
-      "〜とばかりに",
-      "〜に難くない"
-    ],
-    "correctAnswers": [
-      "〜に難くない"
-    ],
-    "explanation": "表示不難想像或推知，書面語。 辨析重點：書面推知：表示不難想像或推知，書面語。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "conjecture-island-choice-19",
-    "islandId": "conjecture-island",
-    "grammarId": "conjecture-9",
-    "type": "multiple-choice",
-    "question": "【N1 語境辨析】中文句意：她用一副幾乎要哭出來的表情看著這邊。\n日文例句：彼女は泣かんばかりの顔でこちらを見た。\n情境：敘事描寫\n請選出最符合本句語境的文法表現。",
-    "options": [
-      "〜に難くない",
-      "〜とばかりに",
-      "〜んばかりだ",
-      "〜きらいがある"
-    ],
-    "correctAnswers": [
-      "〜んばかりだ"
-    ],
-    "explanation": "形容某狀態彷彿就要發生，常以誇張方式描寫表情或動作。 辨析重點：「〜んばかり」是彷彿即將發生的比喻，不是根據證據做判斷。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "conjecture-island-choice-20",
-    "islandId": "conjecture-island",
-    "grammarId": "conjecture-ocr-1",
-    "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：他彷彿在說「夠了」，闔上資料後便起身離席。\n日文克漏句：\n彼は「もう十分だ」（　）、資料を閉じて席を立った。\n情境：從動作推測人物心中未說出的話。\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜んばかりだ",
-      "〜とばかりに",
-      "〜きらいがある",
-      "〜に難くない"
-    ],
-    "correctAnswers": [
-      "〜とばかりに"
-    ],
-    "explanation": "表示某人的態度或動作彷彿在說某句話，實際上不一定真的說出口。 辨析重點：「ように」泛指相似樣態；「とばかりに」常把未說出口的心情轉成一句明確的話。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "conjecture-4-fill",
-    "islandId": "conjecture-island",
-    "grammarId": "conjecture-4",
     "type": "fill-in",
-    "question": "【N3 推測填空】聽說他下個月要調職。\n彼は来月、転勤する（　）。\n請輸入表示傳聞的句尾：",
+    "question": "【N4 樣態填空】\n中文句意：（看起來快要……）跌倒的小孩，露出一副眼看就要哭出來的表情。\n日文克漏句：\n転んだ子供が、今にも泣き出し（　）な顔をしている。\n情境：日常觀察描寫（動詞ます形詞幹＋＿＿＋な＋名詞）\n請填入正確的樣態助動詞：",
+    "correctAnswers": [
+      "そう"
+    ],
+    "explanation": "正解是「そう」。動詞ます形去ます「泣き出し」加上「そう」再以「そうな＋名詞」修飾後方的「顔」，生動描寫「看起來馬上就要哭出來的臉」。",
+    "jlptLevel": "N4"
+  },
+  {
+    "id": "conjecture-n4-2",
+    "islandId": "conjecture-island",
+    "grammarId": "conjecture-4",
+    "type": "multiple-choice",
+    "question": "【N3 語境辨析】\n中文句意：（典型特質・很有……的樣子）今天萬里無雲，真是個很有春天氣息的溫暖日子呢。\n日文克漏句：\n今日は雲一つない青空で、本当に春（　）暖かい一日ですね。\n情境：散步時的讚嘆（名詞＋＿＿＋名詞／形容詞，表示充滿該事物的典型風格）\n請選出唯一符合接續與語感的表現。",
+    "options": [
+      "らしい",
+      "そうだ",
+      "ようだ",
+      "みたいだ"
+    ],
     "correctAnswers": [
       "らしい"
     ],
-    "explanation": "「らしい」可根據傳聞或線索表達推測。",
+    "explanation": "正解是「らしい」。\n① 破題線索：空格前為名詞「春」，後方直接修飾「暖かい一日」，「名詞＋らしい」表示「具備該名詞應有的典型特質（很有春天的樣子）」，且本身可像い形容詞一樣直接修飾名詞。\n② 干擾項比較：\n・「そうだ」不可直接接在名詞「春」後面，也不可直接修飾名詞。\n・「ようだ」接名詞時必須加「の」（春のようだ），且修飾名詞須用「のような」。\n・「みたいだ」接名詞修飾後方時必須加「な」（春みたいな），不可寫成「春みたいだ暖かい」。",
+    "jlptLevel": "N4"
+  },
+  {
+    "id": "conjecture-n3-1",
+    "islandId": "conjecture-island",
+    "grammarId": "conjecture-3",
+    "type": "multiple-choice",
+    "question": "【N3 語境辨析】\n中文句意：（依現場線索推論）從玄關沒有鞋子這一點看來，他似乎還沒回家。\n日文克漏句：\n玄関に靴がないところを見ると、まだ帰宅していない（　）。\n情境：回家後觀察玄關狀況所做的推理（前有推論依據「〜ところを見ると」）\n請選出最符合語氣與接續的表現。",
+    "options": [
+      "ようだ",
+      "そうだ",
+      "んばかりだ",
+      "に難くない"
+    ],
+    "correctAnswers": [
+      "ようだ"
+    ],
+    "explanation": "正解是「ようだ」。\n① 破題線索：「玄関に靴がないところを見ると（從玄關沒鞋子這點來看）」是說話者親眼觀察到的客觀線索，據此做出「似乎還沒回來」的判斷，最符合「〜ようだ」的用法。\n② 干擾項比較：\n・「そうだ」接在普通形「帰宅していない」後表示「聽別人說（傳聞）」，與親眼觀察線索「〜ところを見ると」矛盾。\n・「んばかりだ」（N1）須接動詞ない形去ない，且意為「簡直快要……」。\n・「に難くない」（N1）須接「想像する／理解する」等心理動詞辭書形。",
     "jlptLevel": "N3"
   },
   {
-    "id": "conjecture-7-fill",
+    "id": "conjecture-n3-2",
     "islandId": "conjecture-island",
-    "grammarId": "conjecture-7",
-    "type": "fill-in",
-    "question": "【N1 傾向表現填空】他有把事情想得過於悲觀的傾向。\n彼は物事を悲観的に考える（　）。\n請輸入正確句型：",
-    "correctAnswers": [
-      "きらいがある"
+    "grammarId": "conjecture-5",
+    "type": "multiple-choice",
+    "question": "【N3 語境辨析】\n中文句意：（口語比喻）哥哥總是關在房間裡只顧著看書，簡直就像個學者一樣呢。\n日文克漏句：\n兄はいつも部屋に閉じこもって本ばかり読んでいて、まるで学者（　）ですね。\n情境：家人之間輕鬆聊天的口語比喻（名詞直接接續＋ですね）\n請選出唯一接續正確的表現。",
+    "options": [
+      "みたい",
+      "よう",
+      "そう",
+      "かのよう"
     ],
-    "explanation": "「きらいがある」指出某種令人擔憂的傾向。",
-    "jlptLevel": "N1"
+    "correctAnswers": [
+      "みたい"
+    ],
+    "explanation": "正解是「みたい」。\n① 破題線索：空格前為單純名詞「学者」，且前有呼應比喻的副詞「まるで（簡直）」，「名詞＋みたいだ」是日語口語中不需加「の」就能直接接名詞的比喻／推測表現。\n② 干擾項比較：\n・「よう」接名詞時必須加「の」（学者のようですね），不可寫成「学者ようですね」。\n・「そう」不可直接接在名詞後面。\n・「かのよう」（N2）接名詞時須用「であるかのよう」，且屬於書面語，不合口語對話。",
+    "jlptLevel": "N3"
   },
   {
-    "id": "conjecture-supplement-1-fill",
+    "id": "conjecture-n2-1",
+    "islandId": "conjecture-island",
+    "grammarId": "conjecture-6",
+    "type": "multiple-choice",
+    "question": "【N2 語境辨析】\n中文句意：（高度確信）門也鎖著，燈也關著。犯人肯定還潛伏在這棟建築物內部。\n日文克漏句：\n鍵もかかっているし、電気も消えている。犯人はまだこの建物の内部に潜んでいる（　）。\n情境：推理小說或刑偵劇的斷定推理（依據充分證據做出高度確信）\n請選出最能表現「一定／毫無疑問」的表現。",
+    "options": [
+      "に違いない",
+      "かねない",
+      "きらいがある",
+      "まい"
+    ],
+    "correctAnswers": [
+      "に違いない"
+    ],
+    "explanation": "正解是「に違いない」。\n① 破題線索：根據前後兩項線索做出主觀但高度確信的推斷「一定還躲在裡面」，「普通形＋に違いない」最能傳達這種「毫無疑問是……」的語氣。\n② 干擾項比較：\n・「かねない」必須接在動詞ます形去ます（潜みかねない）之後，不可接在「潜んでいる」後。\n・「きらいがある」（N1）表示「有某種不好的傾向／毛病」，語意不符。\n・「まい」表示否定的推測或意志（「大概不會吧／絕不」），與句意相反。",
+    "jlptLevel": "N2"
+  },
+  {
+    "id": "conjecture-n2-2",
     "islandId": "conjecture-island",
     "grammarId": "conjecture-supplement-1",
-    "type": "fill-in",
-    "question": "再這樣下去，計畫可能會失敗。\nこのままでは、計画が失敗し（　）。\n請輸入表示負面可能性的句型：",
+    "type": "multiple-choice",
+    "question": "【N2 語境辨析】\n中文句意：（負面擔憂・搞不好會……）如果繼續這樣睡眠不足下去，開車時搞不好會打瞌睡而引發重大事故。\n日文克漏句：\nこのまま睡眠不足が続けば、運転中に居眠りをして重大な事故を起こし（　）。\n情境：交通安全宣導或上司提醒疲勞駕駛的風險（前接動詞ます形詞幹「起こし」）\n請選出接續與危機感皆正確的表現。",
+    "options": [
+      "かねない",
+      "に違いない",
+      "に難くない",
+      "んばかりだ"
+    ],
     "correctAnswers": [
       "かねない"
     ],
-    "explanation": "「動詞ます形去ます＋かねない」表示負面結果有可能發生。",
+    "explanation": "正解是「かねない」。\n① 破題線索：空格前為動詞「起こす」的ます形去ます「起こし」，「Vます形去ます＋かねない」專門用於警告「再這樣下去，很有可能會發生（某種壞事／事故）」。\n② 干擾項比較：\n・「に違いない」與「に難くない」（N1）都必須接在動詞辭書形「起こす」之後，不可接在「起こし」後面。\n・「んばかりだ」（N1）必須接在動詞ない形去ない（起こさんばかりだ）之後。",
     "jlptLevel": "N2"
   },
   {
-    "id": "conjecture-ocr-1-quiz",
+    "id": "conjecture-n1-1",
     "islandId": "conjecture-island",
-    "grammarId": "conjecture-ocr-1",
-    "type": "fill-in",
-    "question": "【N1 文法填空】他彷彿在說「夠了」，闔上資料後便起身離席。\n彼は「もう十分だ」（　）、資料を閉じて席を立った。\n請輸入正確句型：",
-    "correctAnswers": [
-      "とばかりに"
+    "grammarId": "conjecture-7",
+    "type": "multiple-choice",
+    "question": "【N1 語境辨析】\n中文句意：（評論批判・不良傾向）現代的教育制度有過度偏重填鴨式知識灌輸的傾向。\n日文克漏句：\n現代の教育制度は、知識の詰め込みばかりを重視しすぎる（　）。\n情境：教育評論文章（客觀指出某事物帶有負面傾向或毛病）\n請選出最符合批判評論語氣的表現。",
+    "options": [
+      "きらいがある",
+      "に難くない",
+      "んばかりだ",
+      "かのようだ"
     ],
-    "explanation": "「ように」泛指相似樣態；「とばかりに」常把未說出口的心情轉成一句明確的話。 表示某人的態度或動作彷彿在說某句話，實際上不一定真的說出口。",
+    "correctAnswers": [
+      "きらいがある"
+    ],
+    "explanation": "正解是「きらいがある」。\n① 破題線索：前項「重視しすぎる（過度偏重）」屬於負面評價，「V辞書形／名詞の＋きらいがある」正是 N1 評論常用語，表示「有……的不良傾向／毛病」。\n② 干擾項比較：\n・「に難くない」僅能搭配「想像する／理解する／推察する」等少數思考動詞，表示「不難想像／理解」。\n・「んばかりだ」須接在動詞ない形去ない之後，意為「簡直快要……」。\n・「かのようだ」意為「彷彿就像……一樣」，不用於陳述實際存在的制度弊病。",
     "jlptLevel": "N1"
   },
   {
-    "id": "conjecture-ocr-3-quiz",
+    "id": "conjecture-n1-2",
     "islandId": "conjecture-island",
-    "grammarId": "conjecture-ocr-3",
-    "type": "fill-in",
-    "question": "【N2 文法填空】我下定決心不再重蹈覆轍，於是記下了步驟。\n同じ失敗を二度と繰り返す（　）と、手順を記録した。\n請輸入正確句型：",
-    "correctAnswers": [
-      "まい"
+    "grammarId": "conjecture-8",
+    "type": "multiple-choice",
+    "question": "【N1 語境辨析】\n中文句意：（書面感同身受・不難想像）長年累積建立起來的信任在一瞬間付諸流水，他內心的懊悔不難想像。\n日文克漏句：\n長年かけて築き上げてきた信頼を一瞬で失った彼の悔しさは、想像する（　）。\n情境：新聞特寫或人物專訪結語（前接「想像する」等心理認知動詞）\n請選出最道地的 N1 書面搭配表現。",
+    "options": [
+      "に難くない",
+      "きらいがある",
+      "かねない",
+      "んばかりだ"
     ],
-    "explanation": "「ないだろう」是一般否定推測；「まい」較凝練正式，也可表說話者的決意。 表示推測「大概不會……」或強烈意志「決不……」，須依上下文判讀。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "conjecture-ocr-5-quiz",
-    "islandId": "conjecture-island",
-    "grammarId": "conjecture-ocr-5",
-    "type": "fill-in",
-    "question": "【N2 文法填空】他彷彿什麼事都沒發生一樣，隔天起照常工作。\n彼は何事もなかった（　）、翌日から働いた。\n請輸入正確句型：",
     "correctAnswers": [
-      "かのように"
+      "に難くない"
     ],
-    "explanation": "「ようだ」可表直接推量；「かのようだ」更明確帶有比喻或與事實有距離的描寫。 描述外觀或態度彷彿某種情況，但說話者並未斷定那就是真實事實。",
-    "jlptLevel": "N2"
+    "explanation": "正解是「に難くない」。\n① 破題線索：空格前為心理動詞「想像する」，「想像するに難くない（不難想像）」是 N1 最經典的書面慣用搭配，用來表示從常理推斷完全能體會對方的處境。\n② 干擾項比較：\n・「きらいがある」表示「有……的不良傾向」，與「不難想像」語意完全不合。\n・「かねない」（N2）須接ます形去ます（想像しかねない），且表負面擔憂。\n・「んばかりだ」須接ない形去ない，且表「簡直就要……」。",
+    "jlptLevel": "N1"
   }
 ];
-export default {quizzes};
+
+export default { quizzes };
