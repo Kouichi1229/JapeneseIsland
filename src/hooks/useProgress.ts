@@ -17,6 +17,7 @@ const initial: UserProgress = {
   completedQuizIds: [],
   incorrectQuizIds: [],
   earnedBadgeIslandIds: [],
+  visitedSpotIds: [],
   coins: 0,
   unlockedCosmetics: STARTER_COSMETIC_IDS,
   appearance: DEFAULT_APPEARANCE,
@@ -172,6 +173,21 @@ export function useProgress() {
     save((value) => ({ ...value, appearance }));
   }, [save]);
 
+  const visitSpot = useCallback((spotId: string): boolean => {
+    let newlyVisited = false;
+    save((value) => {
+      const existing = value.visitedSpotIds ?? [];
+      if (existing.includes(spotId)) return value;
+      newlyVisited = true;
+      return {
+        ...value,
+        visitedSpotIds: [...existing, spotId],
+        coins: value.coins + 10,
+      };
+    });
+    return newlyVisited;
+  }, [save]);
+
   const importProgress = useCallback((jsonOrCode: string) => {
     const parsed = decodeSaveCode(jsonOrCode);
     save(() => ({
@@ -194,6 +210,7 @@ export function useProgress() {
     markQuiz,
     claimDailyBottleReward,
     setAppearance,
+    visitSpot,
     importProgress,
     exportProgress,
     exportSaveCode,

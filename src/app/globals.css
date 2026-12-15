@@ -263,3 +263,16 @@ html[data-theme="night-sea"] .portal-bar i{background:linear-gradient(90deg,#B2A
 html[data-theme="night-sea"] .nuance-chip{background:#334155;color:#E2D9E5}
 html[data-theme="night-sea"] .eyebrow,
 html[data-theme="night-sea"] .quiz-number{color:#B2A3B5}
+
+/* === Sightseeing Stamp Book & Preview Spots === */
+.preview-spots{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+.preview-spot-chip{font-size:.78rem;padding:4px 8px;border-radius:8px;background:rgba(145,129,138,.12);border:1px solid rgba(195,186,170,.45)}
+.preview-spot-chip.done{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.4)}
+.stamp-pref-list{display:grid;gap:12px;margin-top:12px}
+.stamp-pref-card{padding:12px;border-radius:12px;border:1px solid rgba(195,186,170,.6);background:rgba(255,255,255,.35)}
+html[data-theme="night-sea"] .stamp-pref-card{background:rgba(15,23,42,.55);border-color:#334155}
+.stamp-pref-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.stamp-spots-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.stamp-spot-item{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:10px;border:1px dashed rgba(145,129,138,.45);font-size:.82rem}
+.stamp-spot-item.visited{border-style:solid;border-color:#16a34a;background:rgba(34,197,94,.12)}
+.stamp-spot-item small{font-size:.73rem;opacity:.85;line-height:1.35}

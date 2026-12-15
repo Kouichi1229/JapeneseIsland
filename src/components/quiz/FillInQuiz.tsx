@@ -3,13 +3,20 @@
 import { useState, type KeyboardEvent } from 'react';
 import type { QuizItem } from '../../types';
 
+function toHiragana(input: string): string {
+  return input
+    .normalize('NFKC')
+    .trim()
+    .replace(/[\u30A1-\u30F6]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0x60));
+}
+
 export default function FillInQuiz({ quiz, onAnswer }: { quiz: QuizItem; onAnswer: (ok: boolean) => void }) {
   const [value, setValue] = useState('');
   const [result, setResult] = useState<boolean | null>(null);
 
   const submit = () => {
-    const answer = value.normalize('NFKC').trim();
-    const ok = quiz.correctAnswers.some((x) => x.normalize('NFKC').trim() === answer);
+    const normalizedInput = toHiragana(value);
+    const ok = normalizedInput.length > 0 && quiz.correctAnswers.some((x) => toHiragana(x) === normalizedInput);
     setResult(ok);
     onAnswer(ok);
   };
@@ -19,7 +26,7 @@ export default function FillInQuiz({ quiz, onAnswer }: { quiz: QuizItem; onAnswe
       <input
         className="fillin-input"
         aria-label="填空答案"
-        placeholder="請輸入日文假名或句型..."
+        placeholder="請輸入日文（平／片假名皆可）..."
         value={value}
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => e.key === 'Enter' && submit()}

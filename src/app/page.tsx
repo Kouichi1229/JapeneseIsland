@@ -11,7 +11,7 @@ import {
   isHeadwearValue,
   isPetValue,
 } from '../data/cosmetics';
-import type { CharacterHeadwear, CharacterPet } from '../types';
+import type { CharacterHeadwear, CharacterPet, IslandSpot } from '../types';
 import { deterministicShuffle } from '../utils/shuffle';
 import WorldScene, { type WorldTheme } from '../components/world/WorldScene';
 
@@ -56,6 +56,8 @@ export default function Home() {
   const [npcMessage, setNpcMessage] = useState('');
   const [customizerOpen, setCustomizerOpen] = useState(false);
   const [portalOpen, setPortalOpen] = useState(false);
+  const [stampOpen, setStampOpen] = useState(false);
+  const [spotToast, setSpotToast] = useState('');
   const [followTraveler, setFollowTraveler] = useState(false);
   const [visited, setVisited] = useState<string[]>([]);
   const [mobile, setMobile] = useState(false);
@@ -70,9 +72,11 @@ export default function Home() {
     clearLastUnlocked,
     claimDailyBottleReward,
     setAppearance,
+    visitSpot,
     exportSaveCode,
     importProgress,
   } = useProgress();
+  const visitedSpotIds = progress.visitedSpotIds ?? [];
 
   const appearance = progress.appearance;
   const unlockedSet = useMemo(() => new Set(progress.unlockedCosmetics), [progress.unlockedCosmetics]);
@@ -102,8 +106,8 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (dailyOpen || customizerOpen || portalOpen) setVirtualDirection(null);
-  }, [dailyOpen, customizerOpen, portalOpen]);
+    if (dailyOpen || customizerOpen || portalOpen || stampOpen) setVirtualDirection(null);
+  }, [dailyOpen, customizerOpen, portalOpen, stampOpen]);
 
   useEffect(() => {
     const date = localDate();
@@ -142,6 +146,14 @@ export default function Home() {
       return nextVisited;
     });
   }, []);
+
+  const handleVisitSpot = useCallback((spot: IslandSpot) => {
+    const newly = visitSpot(spot.id);
+    if (newly) {
+      setSpotToast(`📸 打卡成功！${spot.name} · 獲得 +10 金幣！`);
+    }
+    setNpcMessage(`📍 ${spot.name}：${spot.description}`);
+  }, [visitSpot]);
 
   const openDaily = useCallback(() => {
     if (daily.claimedDate === today) {
@@ -232,6 +244,7 @@ export default function Home() {
             <button className="passport-daily-button" onClick={() => { select('particle-island'); openDaily(); }}>🧴 今日漂流瓶{!bottleAvailable && ' · 已領取'}</button>
             <button className="customizer-open-button" onClick={() => setCustomizerOpen(true)}>👕 裝扮小人 ({progress.unlockedCosmetics.length}/{COSMETIC_ITEMS.length})</button>
             <button className="portal-hud-button" onClick={() => setPortalOpen(true)}>⚡ 群島傳送門</button>
+            <button className="customizer-open-button" onClick={() => setStampOpen(true)}>📖 觀光手冊 ({visitedSpotIds.length}/42)</button>
           </div>
           {npcMessage && <div className="passport-npc-tip">🗣️ {npcMessage}</div>}
         </div>
@@ -247,20 +260,56 @@ export default function Home() {
 
     <div className="world-layout">
       <section className={`panel world-map theme-${theme}`}>
-        {flat ? <div className="flat-island-grid">{islands.map((island) => <button className="panel flat-island-card" key={island.id} onClick={() => select(island.id)}>{island.name}<small>{island.landmarkName} · {seasonIcon[island.season]}</small><p>{island.subtitle}</p></button>)}</div> : <Canvas shadows dpr={mobile ? [1, 1] : [1, 1.35]} gl={{ alpha: true, powerPreference: mobile ? 'low-power' : 'high-performance' }} camera={{ position: mobile ? [0, 44, 130] : [0, 36, 114], fov: mobile ? 50 : 48 }}>
-          <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={dailyOpen || customizerOpen || portalOpen} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} />
+        {flat ? <div className="flat-island-grid">{islands.map((island) => <button className="panel flat-island-card" key={island.id} onClick={() => select(island.id)}>{island.name}<small>{island.landmarkName} · {seasonIcon[island.season]}</small><p>{island.subtitle}</p></button>)}</div> : <Canvas shadows dpr={mobile ? [1, 1] : [1, 1.35]} gl={{ alpha: true, powerPreference: mobile ? 'low-power' : 'high-performance' }} camera={{ position: mobile ? [0, 72, 200] : [0, 62, 180], fov: mobile ? 50 : 48 }}>
+          <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} visitedSpotIds={visitedSpotIds} onVisitSpot={handleVisitSpot} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={dailyOpen || customizerOpen || portalOpen || stampOpen} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} />
         </Canvas>}
-        {mobile && !flat && !dailyOpen && !customizerOpen && !portalOpen && <div className="mobile-dpad" aria-label="冒險者方向控制">
+        {mobile && !flat && !dailyOpen && !customizerOpen && !portalOpen && !stampOpen && <div className="mobile-dpad" aria-label="冒險者方向控制">
           <button aria-label="向上" onPointerDown={() => setVirtualDirection('w')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↑</button>
           <button aria-label="向左" onPointerDown={() => setVirtualDirection('a')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>←</button>
           <button aria-label="向下" onPointerDown={() => setVirtualDirection('s')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↓</button>
           <button aria-label="向右" onPointerDown={() => setVirtualDirection('d')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>→</button>
         </div>}
       </section>
-      {current && <aside className="panel island-preview"><button className="preview-close" aria-label="關閉島嶼預覽" onClick={() => setSelected('')}>×</button><p className="eyebrow">{current.landmarkName}</p><h2>{current.name}</h2><p>{current.description}</p><p>{current.region === 'foundation' ? '基礎根基群島' : '語意與痛點群島'} · {completionByIsland[current.id] ?? 0}% 已點亮</p><Link href={`/island/${current.id}`}><button className="panel">登島學習 →</button></Link></aside>}
+      {current && <aside className="panel island-preview"><button className="preview-close" aria-label="關閉島嶼預覽" onClick={() => setSelected('')}>×</button><p className="eyebrow">{current.prefecture} · {current.landmarkName}</p><h2>{current.name}</h2><p>{current.description}</p><div className="preview-spots">{current.spots.map((s) => <span key={s.id} className={`preview-spot-chip ${visitedSpotIds.includes(s.id) ? 'done' : ''}`}>{visitedSpotIds.includes(s.id) ? '✅' : '📍'} {s.name}</span>)}</div><p>{current.region === 'foundation' ? '基礎根基群島' : '語意與痛點群島'} · {completionByIsland[current.id] ?? 0}% 已點亮</p><Link href={`/island/${current.id}`}><button className="panel">登島學習 →</button></Link></aside>}
     </div>
     <h2>基礎根基群島</h2><div className="island-link-list">{islands.filter((island) => island.region === 'foundation').map((island) => <Link key={island.id} className="tag" href={`/island/${island.id}`}>{island.name}</Link>)}</div>
     <h2>語意與痛點群島</h2><div className="island-link-list">{islands.filter((island) => island.region === 'semantic').map((island) => <Link key={island.id} className="tag" href={`/island/${island.id}`}>{island.name}</Link>)}</div>
+
+    {spotToast && <div className="unlock-toast" style={{ bottom: lastUnlocked ? 82 : 20 }} role="status">
+      <span>{spotToast}</span>
+      <div>
+        <button className="unlock-toast-btn" onClick={() => { setSpotToast(''); setStampOpen(true); }}>查看手冊</button>
+        <button className="unlock-toast-close" onClick={() => setSpotToast('')} aria-label="關閉通知">×</button>
+      </div>
+    </div>}
+
+    {stampOpen && <div className="daily-modal-backdrop" role="presentation" onClick={() => setStampOpen(false)}>
+      <section className="portal-modal panel" role="dialog" aria-modal="true" aria-labelledby="stamp-title" onClick={(event) => event.stopPropagation()}>
+        <button className="daily-modal-close" onClick={() => setStampOpen(false)} aria-label="關閉">×</button>
+        <p className="eyebrow">JAPAN SIGHTSEEING PASSPORT · {visitedSpotIds.length} / 42 景點</p>
+        <h2 id="stamp-title">📖 日本縣市觀光集章手冊</h2>
+        <p className="section-hint">在 3D 群島漫遊走近發光景點光圈（或直接點擊景點），即可打卡獲得 +10 金幣與紀念印章！</p>
+        <div className="stamp-pref-list">
+          {islands.map((island) => (
+            <div key={island.id} className="stamp-pref-card">
+              <div className="stamp-pref-head">
+                <strong>{seasonIcon[island.season]} {island.prefecture} — {island.name}</strong>
+                <button type="button" className="tag" onClick={() => { setStampOpen(false); select(island.id); }}>⚡ 前往</button>
+              </div>
+              <div className="stamp-spots-grid">
+                {island.spots.map((spot) => {
+                  const done = visitedSpotIds.includes(spot.id);
+                  return <div key={spot.id} className={`stamp-spot-item ${done ? 'visited' : ''}`}>
+                    <span>{done ? '✅' : '⬜'} <strong>{spot.name}</strong></span>
+                    <small>{spot.description}</small>
+                  </div>;
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>}
 
     {portalOpen && <div className="daily-modal-backdrop" role="presentation" onClick={() => setPortalOpen(false)}>
       <section className="portal-modal panel" role="dialog" aria-modal="true" aria-labelledby="portal-title" onClick={(event) => event.stopPropagation()}>
