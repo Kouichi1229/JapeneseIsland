@@ -32,22 +32,22 @@ function Face() {
   return <group>
     {[-1, 1].map((side) => (
       <group key={`eye-${side}`}>
-        <mesh position={[side * 0.14, -0.03, 0.405]} scale={[0.045, 0.065, 0.02]}>
+        <mesh position={[side * 0.13, -0.02, 0.415]} scale={[0.05, 0.068, 0.022]}>
           <sphereGeometry args={[1, 20, 16]} />
-          <meshStandardMaterial color={EYE} roughness={0.22} metalness={0.08} />
+          <meshStandardMaterial color={EYE} roughness={0.18} metalness={0.06} />
         </mesh>
-        <mesh position={[side * 0.14 - 0.012, -0.012, 0.422]}>
-          <sphereGeometry args={[0.015, 10, 10]} />
+        <mesh position={[side * 0.13 - 0.012, 0.0, 0.425]}>
+          <sphereGeometry args={[0.016, 10, 10]} />
           <meshBasicMaterial color="#ffffff" toneMapped={false} />
         </mesh>
-        <mesh position={[side * 0.22, -0.11, 0.375]} rotation={[0.26, side * 0.574, 0]}>
-          <circleGeometry args={[0.045, 20]} />
-          <meshBasicMaterial color={BLUSH} transparent opacity={0.72} depthWrite={false} toneMapped={false} />
+        <mesh position={[side * 0.225, -0.085, 0.366]} rotation={[0.22, side * 0.6, 0]}>
+          <circleGeometry args={[0.052, 20]} />
+          <meshBasicMaterial color={BLUSH} transparent opacity={0.7} depthWrite={false} toneMapped={false} />
         </mesh>
       </group>
     ))}
-    <mesh position={[0, -0.13, 0.405]} rotation={[0, 0, Math.PI]}>
-      <torusGeometry args={[0.04, 0.012, 8, 20, Math.PI]} />
+    <mesh position={[0, -0.145, 0.404]} rotation={[0, 0, Math.PI]}>
+      <torusGeometry args={[0.045, 0.011, 8, 20, Math.PI]} />
       <meshStandardMaterial color={MOUTH} roughness={0.5} />
     </mesh>
     {[-1, 1].map((side) => (
@@ -61,36 +61,34 @@ function Face() {
 
 function Hair({ style, color }: { style: CharacterHairstyle; color: string }) {
   return <group>
-    {/* 後腦與頭頂髮冠：半徑 0.44，中心 [0, 0.04, -0.04]，正面裁切露出臉頰 */}
-    <mesh position={[0, 0.04, -0.04]} castShadow>
-      <sphereGeometry args={[0.44, 32, 24, Math.PI * 0.806, Math.PI * 1.388, 0, Math.PI * 0.74]} />
+    {/* 頭頂與後腦髮殼：半球體往後上方傾斜，只包覆頭頂與後腦，正面與側臉完整露出 */}
+    <mesh position={[0, 0.085, -0.03]} rotation={[-0.38, 0, 0]} castShadow>
+      <sphereGeometry args={[0.435, 32, 32, 0, Math.PI * 2, 0, Math.PI * 0.58]} />
       <meshStandardMaterial color={color} roughness={0.72} flatShading />
     </mesh>
-    <mesh position={[0, 0.04, -0.04]} castShadow>
-      <sphereGeometry args={[0.44, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.31]} />
-      <meshStandardMaterial color={color} roughness={0.72} flatShading />
-    </mesh>
-    {/* 前額劉海：y 0.20~0.36、前緣 z≈0.41，最低點高於眼睛 0.23 */}
-    {[-0.24, -0.12, 0, 0.12, 0.24].map((x) => (
-      <mesh key={`bang-${x}`} position={[x, 0.28, 0.395 - Math.abs(x) * 0.06]} rotation={[0.08, 0, Math.PI + x * 0.55]} scale={[1, 1, 0.45]}>
-        <coneGeometry args={[0.068, 0.16, 5]} />
+    {/* 前額劉海：扁平圓弧貼合額頭，落在 y 0.22~0.38，不往下遮眼 */}
+    {[-0.24, -0.12, 0, 0.12, 0.24].map((x) => {
+      const z = Math.sqrt(Math.max(0.0001, HEAD_RADIUS * HEAD_RADIUS - 0.09 - x * x)) - 0.012;
+      return <mesh key={`bang-${x}`} position={[x, 0.3, z]} rotation={[0.12, -x * 1.1, 0]} scale={[0.082, 0.075, 0.05]}>
+        <sphereGeometry args={[1, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.6]} />
         <meshStandardMaterial color={color} roughness={0.72} flatShading />
-      </mesh>
-    ))}
+      </mesh>;
+    })}
+    {/* 鬢角：收在耳後，不覆蓋臉頰 */}
     {[-1, 1].map((side) => (
-      <mesh key={`side-${side}`} position={[side * 0.4, -0.03, 0.04]} rotation={[0.08, 0, side * 0.14]}>
-        <capsuleGeometry args={[0.07, 0.24, 3, 6]} />
+      <mesh key={`side-${side}`} position={[side * 0.365, -0.05, -0.14]} rotation={[0.08, 0, side * 0.12]}>
+        <capsuleGeometry args={[0.062, 0.22, 3, 6]} />
         <meshStandardMaterial color={color} roughness={0.72} flatShading />
       </mesh>
     ))}
     {style === 'bob' && <group>
-      <mesh position={[0, 0.0, -0.12]} scale={[1.04, 1.16, 0.86]}>
-        <sphereGeometry args={[0.4, 16, 12]} />
-        <meshStandardMaterial color={color} roughness={0.7} flatShading />
+      <mesh position={[0, -0.02, -0.03]} castShadow>
+        <sphereGeometry args={[0.45, 24, 20, Math.PI * 0.85, Math.PI * 1.3, 0, Math.PI * 0.72]} />
+        <meshStandardMaterial color={color} roughness={0.7} flatShading side={THREE.DoubleSide} />
       </mesh>
       {[-1, 1].map((side) => (
-        <mesh key={`bob-${side}`} position={[side * 0.35, -0.12, 0.0]} scale={[0.85, 1.2, 0.9]}>
-          <sphereGeometry args={[0.16, 10, 8]} />
+        <mesh key={`bob-${side}`} position={[side * 0.33, -0.15, -0.08]} rotation={[0, 0, side * 0.1]} scale={[0.8, 1.15, 0.9]}>
+          <sphereGeometry args={[0.17, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.75]} />
           <meshStandardMaterial color={color} roughness={0.7} flatShading />
         </mesh>
       ))}

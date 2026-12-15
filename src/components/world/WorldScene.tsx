@@ -9,6 +9,7 @@ import { islandBridges, islands } from '../../data/islands';
 import type { CharacterAppearance, IslandSpot } from '../../types';
 import CharacterModel from './CharacterModel';
 import SpotLandmarkMesh from './SpotLandmarkMesh';
+import { IslandPathwork } from './spotDistricts';
 import { shopByIslandId, type IslandShop } from '../../data/islandShops';
 
 export type WorldTheme = 'day' | 'sunset' | 'night';
@@ -130,14 +131,15 @@ const SEASON_STYLE = {
   winter: { grass: '#e7eff0', rim: '#a8c5d6', flower: '#f9fcff', icon: '❄️', label: '冬' },
 } as const;
 
-function treeLayout(radius: number) {
+function treeLayout(radius: number, spots: { offset: [number, number] }[] = []) {
   return Array.from({ length: 8 }, (_, index) => {
     const angle = index * Math.PI / 4 + Math.PI / 8;
-    const r = radius * 0.9;
+    const r = radius * 0.93;
     return { index, angle, x: Math.cos(angle) * r, z: Math.sin(angle) * r };
   }).filter((tree) => {
     const offset = Math.atan2(Math.sin(tree.angle - Math.PI / 2), Math.cos(tree.angle - Math.PI / 2));
-    return Math.abs(offset) > 0.42;
+    if (Math.abs(offset) <= 0.42) return false;
+    return spots.every((spot) => Math.hypot(tree.x - spot.offset[0], tree.z - spot.offset[1]) > 3.2);
   });
 }
 
@@ -145,27 +147,34 @@ function islandShopPosition(radius: number): [number, number] {
   return [radius * 0.52, -radius * 0.5];
 }
 
+function islandNpcPosition(radius: number): [number, number] {
+  return [0, radius * 0.5];
+}
+
 function blockedByProps(island: (typeof islands)[number], x: number, z: number) {
   const radius = island.radius ?? 3.5;
   const [bx, bz] = islandShopPosition(radius);
   if (Math.hypot(x - (island.position[0] + bx), z - (island.position[2] + bz)) < 0.68) return true;
-  for (const tree of treeLayout(radius)) {
+  for (const tree of treeLayout(radius, island.spots)) {
     if (Math.hypot(x - (island.position[0] + tree.x), z - (island.position[2] + tree.z)) < 0.52) return true;
   }
-  if (Math.hypot(x - island.position[0], z - (island.position[2] - radius * 0.38)) < radius * 0.2) return true;
+  if (Math.hypot(x - island.position[0], z - island.position[2]) < radius * 0.26) return true;
   return false;
 }
 
-function SeasonalLandscaping({ season, radius }: { season: (typeof islands)[number]['season']; radius: number }) {
+function SeasonalLandscaping({ season, radius, spots }: { season: (typeof islands)[number]['season']; radius: number; spots: { offset: [number, number] }[] }) {
   const style = SEASON_STYLE[season];
-  const trees = treeLayout(radius).map((tree) => ({ index: tree.index, position: [tree.x, 0.58, tree.z] as [number, number, number] }));
+  const trees = treeLayout(radius, spots).map((tree) => ({ index: tree.index, position: [tree.x, 0.58, tree.z] as [number, number, number] }));
   return <>
-    {season === 'winter' && <mesh position={[0, 0.61, 0]}><cylinderGeometry args={[radius * 0.91, radius * 0.91, 0.12, 12]} /><meshStandardMaterial color="#f4f9fb" roughness={0.98} flatShading /></mesh>}
+    {season === 'winter' && <mesh position={[0, 0.56, 0]}><cylinderGeometry args={[radius * 0.92, radius * 0.92, 0.02, 12]} /><meshStandardMaterial color="#f4f9fb" roughness={0.98} flatShading /></mesh>}
     {trees.map(({ index, position }) => <Tree key={index} position={position} scale={0.52 + (index % 3) * 0.07} sakura={season === 'spring'} maple={season === 'autumn'} snowy={season === 'winter'} />)}
     {Array.from({ length: 14 }, (_, i) => {
       const angle = i * 2.3999632297;
       const spread = radius * (0.25 + (i % 5) * 0.1);
-      return (<mesh key={`season-ground-${i}`} position={[Math.cos(angle) * spread, 0.57, Math.sin(angle) * spread]} rotation={[Math.PI / 2, 0, angle]} scale={season === 'winter' ? 0.16 : 0.11}>
+      const x = Math.cos(angle) * spread;
+      const z = Math.sin(angle) * spread;
+      if (spots.some((spot) => Math.hypot(x - spot.offset[0], z - spot.offset[1]) < 2.9)) return null;
+      return (<mesh key={`season-ground-${i}`} position={[x, 0.57, z]} rotation={[Math.PI / 2, 0, angle]} scale={season === 'winter' ? 0.16 : 0.11}>
         <dodecahedronGeometry args={[1, 0]} /><meshStandardMaterial color={season === 'winter' ? '#fff' : style.flower} roughness={0.88} flatShading />
       </mesh>);
     })}
@@ -497,19 +506,6 @@ function MasteryCrown({ y }: { y: number }) {
   </group>;
 }
 
-function StoneWalkway({ to }: { to: [number, number] }) {
-  const steps = 5;
-  return <group>
-    {Array.from({ length: steps }, (_, i) => {
-      const t = (i + 1) / (steps + 1);
-      return <mesh key={i} position={[to[0] * t, 0.56, to[1] * t]} receiveShadow>
-        <cylinderGeometry args={[0.32, 0.36, 0.06, 6]} />
-        <meshStandardMaterial color="#d6cfc2" flatShading roughness={0.95} />
-      </mesh>;
-    })}
-  </group>;
-}
-
 function Island({ item, index, onTravel, theme, completion, dailyBottleVisible, onOpenBottle, npcConversation, onNpcSpeak, onPetInteract, visitedSpotIds, onVisitSpot, modalOpen, shop, onOpenShop, mobile = false }: { item: (typeof islands)[number]; index: number; onTravel: (id: string) => void; theme: WorldTheme; completion: number; dailyBottleVisible: boolean; onOpenBottle: () => void; npcConversation: { islandId: string; line: string } | null; onNpcSpeak: (id: string) => void; onPetInteract: () => void; visitedSpotIds: string[]; onVisitSpot: (spot: IslandSpot) => void; modalOpen: boolean; shop?: IslandShop; onOpenShop: (id: string) => void; mobile?: boolean }) {
   const root = useRef<THREE.Group>(null);
   const [hover, setHover] = useState(false);
@@ -529,21 +525,19 @@ function Island({ item, index, onTravel, theme, completion, dailyBottleVisible, 
     <mesh position={[0, -radius * 0.27, 0]} castShadow receiveShadow><coneGeometry args={[radius * 1.12, radius * 0.86, 9, 3]} /><meshStandardMaterial color={item.season === 'winter' ? '#829cac' : item.season === 'autumn' ? '#92745a' : foundation ? '#98744f' : '#6d668c'} flatShading roughness={0.96} /></mesh>
     <mesh position={[0, 0.02, 0]} castShadow receiveShadow><cylinderGeometry args={[radius * 0.91, radius * 1.07, 0.72, 10, 2]} /><meshStandardMaterial color={item.season === 'winter' ? '#a8c1cc' : item.season === 'autumn' ? '#a38354' : foundation ? '#92785d' : '#77718f'} flatShading roughness={0.94} /></mesh>
     <mesh position={[0, 0.43, 0]} castShadow receiveShadow><cylinderGeometry args={[radius, radius, 0.24, 12]} /><meshStandardMaterial color={dimmed ? '#64716f' : seasonStyle.grass} flatShading roughness={0.94} emissive={mastered ? '#b48c32' : '#000000'} emissiveIntensity={mastered ? 0.16 : 0} /></mesh>
-    <SeasonalLandscaping season={item.season} radius={radius} />
-    {item.spots.map((spot) => <group key={spot.id}>
-      <StoneWalkway to={spot.offset} />
-      <SpotLandmarkMesh spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} />
-    </group>)}
-    {[[-radius * 0.67, 0.58, radius * 0.18], [radius * 0.67, 0.58, radius * 0.18]].map((position, i) => <Lantern key={`season-lantern-${i}`} position={position as [number, number, number]} night={theme === 'night' || mastered} pointLight={false} />)}
+    <SeasonalLandscaping season={item.season} radius={radius} spots={item.spots} />
+    <IslandPathwork radius={radius} spots={item.spots} />
+    {item.spots.map((spot) => <SpotLandmarkMesh key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} />)}
+    {[[-radius * 0.78, 0.58, -radius * 0.04], [radius * 0.78, 0.58, -radius * 0.04]].map((position, i) => <Lantern key={`season-lantern-${i}`} position={position as [number, number, number]} night={theme === 'night' || mastered} pointLight={false} />)}
     <Landmark item={item} theme={theme} />
     <SeasonalParticles season={item.season} radius={radius} theme={theme} mobile={mobile} />
     {item.landmarkType === 'nara-pagoda' && <FallingLeaves />}
     {['kana-island', 'reason-island', 'adjective-island', 'onomatopoeia-island'].includes(item.id) && <Bunny phase={index} onInteract={onPetInteract} />}
     {hasGuide && <>
-      <TownNpc position={[-radius * 0.48, 0.58, radius * 0.4]} kind={['kana-island', 'particle-island', 'keigo-island'].includes(item.id) ? 'miko' : 'villager'} onSpeak={() => onNpcSpeak(item.id)} />
-      {npcConversation?.islandId === item.id && <Html position={[-radius * 0.48, 2.45, radius * 0.4]} center distanceFactor={13} zIndexRange={[10, 0]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}><span className="npc-speech-bubble">{npcConversation.line}</span></Html>}
+      <TownNpc position={[0, 0.58, radius * 0.5]} kind={['kana-island', 'particle-island', 'keigo-island'].includes(item.id) ? 'miko' : 'villager'} onSpeak={() => onNpcSpeak(item.id)} />
+      {npcConversation?.islandId === item.id && <Html position={[0, 2.6, radius * 0.5]} center distanceFactor={13} zIndexRange={[10, 0]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}><span className="npc-speech-bubble">{npcConversation.line}</span></Html>}
     </>}
-    {dailyBottleVisible && item.id === 'particle-island' && <DailyBottle position={[radius * 0.56, 0.68, radius * 0.55]} onOpen={onOpenBottle} modalOpen={modalOpen} />}
+    {dailyBottleVisible && item.id === 'particle-island' && <DailyBottle position={[radius * 0.16, 0.68, radius * 0.52]} onOpen={onOpenBottle} modalOpen={modalOpen} />}
     {shop && <SouvenirShopBooth shop={shop} radius={radius} theme={theme} modalOpen={modalOpen} onOpen={() => onOpenShop(item.id)} />}
     {completion > 0 && completion < 100 && <group position={[radius * 0.66, 0.58, -radius * 0.12]}><mesh position={[0, 0.62, 0]}><cylinderGeometry args={[0.035, 0.045, 1.25, 5]} /><meshStandardMaterial color="#68462d" /></mesh><mesh position={[0.23, 0.96, 0]}><coneGeometry args={[0.27, 0.48, 3]} /><meshStandardMaterial color={seasonStyle.flower} roughness={0.8} flatShading /></mesh></group>}
     {mastered && <><MasteryCrown y={item.id === 'n1-challenge-island' ? 9.3 : 3.65} /><pointLight position={[0, 2.6, 0]} color="#ffda72" intensity={1.5} distance={radius * 1.6} />
@@ -562,7 +556,7 @@ function Island({ item, index, onTravel, theme, completion, dailyBottleVisible, 
 
 function Boat({ index, theme }: { index: number; theme: WorldTheme }) {
   const ref = useRef<THREE.Group>(null);
-  const paths = [[-18, 2, 17, 24], [12, -9, 23, 18], [2, 8, 31, 20]][index];
+  const paths = [[0, 0, 142, 132], [0, 0, 158, 150], [0, 0, 128, 140]][index];
   useFrame(({ clock }) => {
     if (!ref.current) return;
     const t = clock.elapsedTime * 0.12 + index * 2;
@@ -754,6 +748,74 @@ function Adventurer({ actor, moving, direction, appearance }: { actor: React.Mut
   </group>;
 }
 
+function Sailboat({ index, theme }: { index: number; theme: WorldTheme }) {
+  const ref = useRef<THREE.Group>(null);
+  const routes = [[0, 0, 168, 152], [0, 0, 148, 166], [0, 0, 176, 144], [0, 0, 136, 158], [0, 0, 186, 172]][index % 5];
+  useFrame(({ clock }) => {
+    if (!ref.current) return;
+    const t = clock.elapsedTime * 0.075 + index * 1.9;
+    ref.current.position.set(routes[0] + Math.cos(t) * routes[2], -2.86 + Math.sin(t * 2.2) * 0.07, routes[1] + Math.sin(t) * routes[3]);
+    ref.current.rotation.y = -t;
+    ref.current.rotation.z = Math.sin(t * 2.2) * 0.05;
+  });
+  return <group ref={ref} scale={1.1}>
+    <mesh><boxGeometry args={[1.1, 0.22, 0.44]} /><meshStandardMaterial color="#e9e2d2" roughness={0.8} /></mesh>
+    <mesh position={[0, 0.08, 0]}><boxGeometry args={[0.96, 0.12, 0.3]} /><meshStandardMaterial color={index % 2 ? '#b65345' : '#4a6f92'} roughness={0.8} /></mesh>
+    <mesh position={[0, 0.85, 0]}><cylinderGeometry args={[0.03, 0.035, 1.5, 5]} /><meshStandardMaterial color="#f4eee2" /></mesh>
+    <mesh position={[0.02, 0.92, 0.26]} rotation={[0, 0, 0.1]}><coneGeometry args={[0.34, 1.1, 3]} /><meshStandardMaterial color="#fffaf0" side={THREE.DoubleSide} flatShading /></mesh>
+    <mesh position={[0.02, 0.8, -0.24]} rotation={[0, 0, -0.08]}><coneGeometry args={[0.26, 0.8, 3]} /><meshStandardMaterial color="#f2e6d0" side={THREE.DoubleSide} flatShading /></mesh>
+    {theme === 'night' && <pointLight position={[0, 0.5, 0]} color="#ffd98a" intensity={0.25} distance={3} />}
+  </group>;
+}
+
+function ReefWaves({ position, scale = 1 }: { position: [number, number, number]; scale?: number }) {
+  const foam = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (!foam.current) return;
+    const p = (clock.elapsedTime * 0.4) % 1;
+    foam.current.scale.setScalar(0.6 + p * 1.5);
+    foam.current.children.forEach((child) => {
+      const material = (child as THREE.Mesh).material as THREE.MeshBasicMaterial;
+      material.opacity = 0.55 * (1 - p);
+    });
+  });
+  return <group position={position} scale={scale}>
+    <mesh position={[0, 0.35, 0]} castShadow><dodecahedronGeometry args={[0.75, 0]} /><meshStandardMaterial color="#6b6a63" roughness={0.98} flatShading /></mesh>
+    <mesh position={[0.4, 0.15, 0.25]}><dodecahedronGeometry args={[0.4, 0]} /><meshStandardMaterial color="#57564f" roughness={0.98} flatShading /></mesh>
+    <group ref={foam} position={[0, 0.06, 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.8, 1.05, 20]} /><meshBasicMaterial color="#f4fbff" transparent opacity={0.5} depthWrite={false} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}><ringGeometry args={[1.1, 1.25, 20]} /><meshBasicMaterial color="#e8f7ff" transparent opacity={0.35} depthWrite={false} /></mesh>
+    </group>
+  </group>;
+}
+
+function IsletLighthouse({ position, scale = 1, theme }: { position: [number, number, number]; scale?: number; theme: WorldTheme }) {
+  return <group position={position} scale={scale}>
+    <mesh position={[0, 0.9, 0]} castShadow><coneGeometry args={[2.6, 3.6, 7]} /><meshStandardMaterial color="#6b7d74" roughness={0.98} flatShading /></mesh>
+    <mesh position={[0, 2.5, 0]}><cylinderGeometry args={[0.42, 0.62, 2.2, 8]} /><meshStandardMaterial color="#f3ead8" roughness={0.9} flatShading /></mesh>
+    <mesh position={[0, 3.75, 0]}><cylinderGeometry args={[0.46, 0.46, 0.55, 8]} /><meshStandardMaterial color="#ffe9a6" emissive="#ffbf52" emissiveIntensity={theme === 'night' ? 2 : 0.7} /></mesh>
+    <mesh position={[0, 4.15, 0]}><coneGeometry args={[0.62, 0.5, 8]} /><meshStandardMaterial color="#d46d55" roughness={0.9} flatShading /></mesh>
+    {theme === 'night' && <pointLight position={[0, 3.8, 0]} color="#ffd46b" intensity={2.2} distance={20} />}
+  </group>;
+}
+
+function DistantRidge({ theme }: { theme: WorldTheme }) {
+  const ridges: [number, number, number, number][] = [
+    [-150, -170, 26, 16], [-60, -210, 34, 22], [40, -200, 30, 18],
+    [150, -160, 24, 14], [210, -40, 22, 12], [-210, 60, 20, 11],
+  ];
+  return <>
+    {ridges.map(([x, z, height, radius], i) => <mesh key={`ridge-${i}`} position={[x, -3.2 + height * 0.5, z]}>
+      <coneGeometry args={[radius, height, 6]} />
+      <meshStandardMaterial color={theme === 'night' ? '#2c3f63' : '#8fb3c4'} roughness={0.98} flatShading />
+    </mesh>)}
+    <group position={[0, -3.2, -228]}>
+      <mesh position={[0, 18, 0]}><coneGeometry args={[58, 40, 9]} /><meshStandardMaterial color={theme === 'night' ? '#31476d' : '#88a9bd'} roughness={0.98} flatShading /></mesh>
+      <mesh position={[0, 33.5, 0]}><coneGeometry args={[17, 13, 9]} /><meshStandardMaterial color="#f4f9fc" roughness={0.96} flatShading /></mesh>
+    </group>
+  </>;
+}
+
 export default function WorldScene({ pick, focus, selectedIslandId, theme, autoCruise, onManualControl, onCruiseChange, completionByIsland, dailyBottleVisible, onOpenBottle, onOpenPortal, onOpenShop, visitedSpotIds, onVisitSpot, onNpcMessage, appearance, modalOpen, followTraveler, mobile = false, virtualDirection = null }: {
   pick: (id: string) => void;
   focus: [number, number, number] | null;
@@ -919,15 +981,15 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
       }
     }
     const landmarkX = base.x;
-    const landmarkZ = base.z - radius * 0.38;
-    const atLandmark = Math.hypot(actor.current.x - landmarkX, actor.current.z - landmarkZ) < radius * 0.48;
+    const landmarkZ = base.z - radius * 0.3;
+    const atLandmark = Math.hypot(actor.current.x - landmarkX, actor.current.z - landmarkZ) < radius * 0.34;
     if (landmarkStatus.current !== atLandmark) {
       landmarkStatus.current = atLandmark;
       setNearLandmark(atLandmark);
     }
     const npcLines = NPC_LINES[currentIsland.current];
-    const npcX = base.x - radius * 0.48;
-    const npcZ = base.z + radius * 0.4;
+    const npcX = base.x + islandNpcPosition(radius)[0];
+    const npcZ = base.z + islandNpcPosition(radius)[1];
     const nearGuide = !!npcLines && Math.hypot(actor.current.x - npcX, actor.current.z - npcZ) < 1.85;
     if (nearGuide !== guideStatus.current) {
       guideStatus.current = nearGuide;
@@ -960,7 +1022,7 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
     for (const spot of island.spots) {
       const sx = base.x + spot.offset[0];
       const sz = base.z + spot.offset[1];
-      const nearSpot = Math.hypot(actor.current.x - sx, actor.current.z - sz) < 1.85;
+      const nearSpot = Math.hypot(actor.current.x - sx, actor.current.z - sz) < 2.7;
       if (nearSpot && !spotStatus.current[spot.id]) onVisitSpot(spot);
       spotStatus.current[spot.id] = nearSpot;
     }
@@ -976,7 +1038,7 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
     }
     if (!destinationIsland && !followTraveler) return;
     if (followTraveler && !autoCruise) {
-      destination.current.set(actor.current.x, actor.current.y + 14, actor.current.z + 23);
+      destination.current.set(actor.current.x, actor.current.y + 18, actor.current.z + 30);
       target.current.copy(actor.current);
       const alpha = 1 - Math.exp(-delta * 1.8);
       camera.position.lerp(destination.current, alpha);
@@ -986,7 +1048,7 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
     }
     if (!destinationIsland) return;
     const challenge = destinationIsland === islands.find((entry) => entry.id === 'n1-challenge-island')?.position;
-    destination.current.set(destinationIsland[0], destinationIsland[1] + (autoCruise ? 22 : challenge ? 25 : 16), destinationIsland[2] + (autoCruise ? 54 : challenge ? 32 : 38));
+    destination.current.set(destinationIsland[0], destinationIsland[1] + (autoCruise ? 26 : challenge ? 30 : 24), destinationIsland[2] + (autoCruise ? 64 : challenge ? 42 : 52));
     target.current.set(...destinationIsland);
     const alpha = 1 - Math.exp(-delta * (autoCruise ? 0.65 : 2.2));
     camera.position.lerp(destination.current, alpha);
@@ -995,7 +1057,7 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
   });
 
   return <>
-    <fog attach="fog" args={[theme === 'night' ? '#17213d' : theme === 'sunset' ? '#ed9a9d' : '#b8e4f0', 140, 340]} />
+    <fog attach="fog" args={[theme === 'night' ? '#17213d' : theme === 'sunset' ? '#ed9a9d' : '#d8eef5', 110, 260]} />
     <hemisphereLight args={[colors.sky, colors.ground, 1.7]} />
     <ambientLight intensity={colors.ambient} />
     <directionalLight castShadow position={[-10, 20, 10]} intensity={colors.directional} color={theme === 'sunset' ? '#ffc08b' : '#fff4dc'} shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
@@ -1005,6 +1067,10 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
     <TransferGate modalOpen={modalOpen} onOpenPortal={onOpenPortal} />
     <Clouds theme={theme} /><Birds />
     {[0, 1, 2].map((index) => <Boat key={index} index={index} theme={theme} />)}
+    {[0, 1, 2, 3, 4].map((index) => <Sailboat key={`sail-${index}`} index={index} theme={theme} />)}
+    {[[-58, -2.9, -46, 1.1], [64, -2.95, 34, 0.9], [-88, -2.9, 40, 1.3], [36, -2.95, -72, 1.0], [-20, -2.9, 78, 0.85]].map(([x, y, z, s], i) => <ReefWaves key={`reef-${i}`} position={[x, y, z]} scale={s} />)}
+    {[[-96, -3.1, 66, 1.2], [88, -3.1, -74, 1.0], [128, -3.1, 24, 1.4], [-134, -3.1, -10, 1.1]].map(([x, y, z, s], i) => <IsletLighthouse key={`islet-${i}`} position={[x, y, z]} scale={s} theme={theme} />)}
+    <DistantRidge theme={theme} />
     <CelestialBody theme={theme} />
     {theme === 'night' && <TwinkleStars mobile={mobile} />}
     <SunsetReflection theme={theme} />

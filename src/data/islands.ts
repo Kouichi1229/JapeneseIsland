@@ -8,16 +8,16 @@ export const islands: Island[] = [
     "subtitle": "假名與發音的第一座島",
     "description": "假名與發音的第一座島，由基礎一路連結進階用法。",
     "themeColor": "#7c9b72",
-    "radius": 7.0,
+    "radius": 10.5,
     "position": [-106, 0, 22],
     "landmarkType": "fushimi-torii",
     "landmarkName": "伏見稻荷・千本鳥居",
     "season": "spring",
     "prefecture": "京都府・伏見",
     "spots": [
-      { "id": "kana-spot-1", "name": "伏見稻荷大社（千本鳥居）", "description": "朱紅鳥居綿延山道，感受京都最經典的信仰起點。", "offset": [0, -4.1], "kind": "shrine" },
-      { "id": "kana-spot-2", "name": "宇治川派流（十石舟運河）", "description": "垂柳倒映運河水面，乘木舟悠遊伏見水鄉。", "offset": [-4.0, 2.9], "kind": "bridge" },
-      { "id": "kana-spot-3", "name": "月桂冠酒藏街", "description": "黑白町家木造酒窖林立，飄散清酒米香的歷史街道。", "offset": [4.0, 2.9], "kind": "market" }
+      { "id": "kana-spot-1", "name": "伏見稻荷大社（千本鳥居）", "description": "朱紅鳥居綿延山道，感受京都最經典的信仰起點。", "offset": [0, -6.15], "kind": "shrine" },
+      { "id": "kana-spot-2", "name": "宇治川派流（十石舟運河）", "description": "垂柳倒映運河水面，乘木舟悠遊伏見水鄉。", "offset": [-6.0, 4.35], "kind": "bridge" },
+      { "id": "kana-spot-3", "name": "月桂冠酒藏街", "description": "黑白町家木造酒窖林立，飄散清酒米香的歷史街道。", "offset": [6.0, 4.35], "kind": "market" }
     ]
   },
   {
@@ -27,16 +27,16 @@ export const islands: Island[] = [
     "subtitle": "從格助詞到複合助詞",
     "description": "從格助詞到複合助詞，由基礎一路連結進階用法。",
     "themeColor": "#7c9b72",
-    "radius": 7.0,
+    "radius": 10.5,
     "position": [-66, 1, 22],
     "landmarkType": "itsukushima",
     "landmarkName": "嚴島・海上大鳥居",
     "season": "summer",
     "prefecture": "廣島縣・宮島",
     "spots": [
-      { "id": "particle-spot-1", "name": "嚴島神社（海上大鳥居）", "description": "漲潮時矗立於瀨戶內海的朱紅神殿與大鳥居。", "offset": [0, -4.1], "kind": "shrine" },
-      { "id": "particle-spot-2", "name": "彌山山頂展望台", "description": "登高俯瞰瀨戶內海群島與海面航道的絕佳視野。", "offset": [-4.0, 2.9], "kind": "mountain" },
-      { "id": "particle-spot-3", "name": "表參道商店街（大飯勺地標）", "description": "展示巨大木製飯勺，楓葉饅頭與烤牡蠣飄香。", "offset": [4.0, 2.9], "kind": "market" }
+      { "id": "particle-spot-1", "name": "嚴島神社（海上大鳥居）", "description": "漲潮時矗立於瀨戶內海的朱紅神殿與大鳥居。", "offset": [0, -6.15], "kind": "shrine" },
+      { "id": "particle-spot-2", "name": "彌山山頂展望台", "description": "登高俯瞰瀨戶內海群島與海面航道的絕佳視野。", "offset": [-6.0, 4.35], "kind": "mountain" },
+      { "id": "particle-spot-3", "name": "表參道商店街（大飯勺地標）", "description": "展示巨大木製飯勺，楓葉饅頭與烤牡蠣飄香。", "offset": [6.0, 4.35], "kind": "market" }
     ]
   },
   {
@@ -46,16 +46,16 @@ export const islands: Island[] = [
     "subtitle": "動詞活用與句型",
     "description": "動詞活用與句型，由基礎一路連結進階用法。",
     "themeColor": "#7c9b72",
-    "radius": 7.0,
+    "radius": 10.5,
     "position": [-66, 2, -22],
     "landmarkType": "himeji-castle",
     "landmarkName": "姬路城・白鷺天守",
     "season": "spring",
     "prefecture": "兵庫縣・姬路",
     "spots": [
-      { "id": "verb-spot-1", "name": "姬路城（純白大天守閣）", "description": "宛如白鷺展翅的世界遺產名城，木造結構精密壯觀。", "offset": [0, -4.1], "kind": "castle" },
-      { "id": "verb-spot-2", "name": "好古園（池泉回遊庭園）", "description": "緊鄰姬路城西御屋敷跡的九座雅致江戶庭園。", "offset": [-4.0, 2.9], "kind": "garden" },
-      { "id": "verb-spot-3", "name": "書寫山圓教寺", "description": "隱身森林深處的千年古剎「西之比叡山」。", "offset": [4.0, 2.9], "kind": "shrine" }
+      { "id": "verb-spot-1", "name": "姬路城（純白大天守閣）", "description": "宛如白鷺展翅的世界遺產名城，木造結構精密壯觀。", "offset": [0, -6.15], "kind": "castle" },
+      { "id": "verb-spot-2", "name": "好古園（池泉回遊庭園）", "description": "緊鄰姬路城西御屋敷跡的九座雅致江戶庭園。", "offset": [-6.0, 4.35], "kind": "garden" },
+      { "id": "verb-spot-3", "name": "書寫山圓教寺", "description": "隱身森林深處的千年古剎「西之比叡山」。", "offset": [6.0, 4.35], "kind": "shrine" }
     ]
   },
   {
@@ -65,16 +65,16 @@ export const islands: Island[] = [
     "subtitle": "形容詞活用與表達",
     "description": "形容詞活用與表達，由基礎一路連結進階用法。",
     "themeColor": "#7c9b72",
-    "radius": 7.0,
+    "radius": 10.5,
     "position": [-106, 0, -22],
     "landmarkType": "furano-flower",
     "landmarkName": "富良野・彩虹花田",
     "season": "spring",
     "prefecture": "北海道・富良野",
     "spots": [
-      { "id": "adj-spot-1", "name": "富田農場（彩虹花田）", "description": "薰衣草與七彩花帶鋪滿丘陵的北海道夏日經典。", "offset": [0, -4.1], "kind": "garden" },
-      { "id": "adj-spot-2", "name": "森林精靈露台（小木屋）", "description": "林間木棧道串起溫暖燈火的手作工藝小木屋群。", "offset": [-4.0, 2.9], "kind": "market" },
-      { "id": "adj-spot-3", "name": "富良野風車牧場", "description": "迎著微風旋轉的白色風車與遼闊草原。", "offset": [4.0, 2.9], "kind": "tower" }
+      { "id": "adj-spot-1", "name": "富田農場（彩虹花田）", "description": "薰衣草與七彩花帶鋪滿丘陵的北海道夏日經典。", "offset": [0, -6.15], "kind": "garden" },
+      { "id": "adj-spot-2", "name": "森林精靈露台（小木屋）", "description": "林間木棧道串起溫暖燈火的手作工藝小木屋群。", "offset": [-6.0, 4.35], "kind": "market" },
+      { "id": "adj-spot-3", "name": "富良野風車牧場", "description": "迎著微風旋轉的白色風車與遼闊草原。", "offset": [6.0, 4.35], "kind": "tower" }
     ]
   },
   {
@@ -84,16 +84,16 @@ export const islands: Island[] = [
     "subtitle": "比較因果表達的語氣",
     "description": "比較因果表達的語氣，由基礎一路連結進階用法。",
     "themeColor": "#7866a8",
-    "radius": 7.0,
+    "radius": 10.5,
     "position": [69, 0, -49],
     "landmarkType": "kinkakuji",
     "landmarkName": "金閣寺・鏡湖池",
     "season": "autumn",
     "prefecture": "京都府・洛北",
     "spots": [
-      { "id": "reason-spot-1", "name": "金閣寺（鹿苑寺與鏡湖池）", "description": "金箔舍利殿倒映在平靜鏡湖池上的極致禪意。", "offset": [0, -4.1], "kind": "castle" },
-      { "id": "reason-spot-2", "name": "龍安寺（枯山水石庭）", "description": "白砂與十五塊岩石構成耐人尋味的靜謐石庭。", "offset": [-4.0, 2.9], "kind": "garden" },
-      { "id": "reason-spot-3", "name": "仁和寺（五重塔與櫻花林）", "description": "皇室淵源深厚的古刹與晚開的御室櫻名勝。", "offset": [4.0, 2.9], "kind": "tower" }
+      { "id": "reason-spot-1", "name": "金閣寺（鹿苑寺與鏡湖池）", "description": "金箔舍利殿倒映在平靜鏡湖池上的極致禪意。", "offset": [0, -6.15], "kind": "castle" },
+      { "id": "reason-spot-2", "name": "龍安寺（枯山水石庭）", "description": "白砂與十五塊岩石構成耐人尋味的靜謐石庭。", "offset": [-6.0, 4.35], "kind": "garden" },
+      { "id": "reason-spot-3", "name": "仁和寺（五重塔與櫻花林）", "description": "皇室淵源深厚的古刹與晚開的御室櫻名勝。", "offset": [6.0, 4.35], "kind": "tower" }
     ]
   },
   {
@@ -103,16 +103,16 @@ export const islands: Island[] = [
     "subtitle": "從口語轉折到書面讓步",
     "description": "從口語轉折到書面讓步，由基礎一路連結進階用法。",
     "themeColor": "#7866a8",
-    "radius": 7.0,
+    "radius": 10.5,
     "position": [95, 0, -19],
     "landmarkType": "nara-pagoda",
     "landmarkName": "奈良・五重塔紅葉庭園",
     "season": "autumn",
     "prefecture": "奈良縣・奈良市",
     "spots": [
-      { "id": "contrast-spot-1", "name": "興福寺（古都五重塔）", "description": "矗立於猿澤池畔的奈良象徵性木造五重塔。", "offset": [0, -4.1], "kind": "tower" },
-      { "id": "contrast-spot-2", "name": "奈良公園（梅花鹿與草坪）", "description": "自由漫步於綠意草坪上的野生梅花鹿群。", "offset": [-4.0, 2.9], "kind": "garden" },
-      { "id": "contrast-spot-3", "name": "東大寺（南大門與大佛殿）", "description": "氣勢磅礴的世界最大木造建築與盧舍那大佛。", "offset": [4.0, 2.9], "kind": "shrine" }
+      { "id": "contrast-spot-1", "name": "興福寺（古都五重塔）", "description": "矗立於猿澤池畔的奈良象徵性木造五重塔。", "offset": [0, -6.15], "kind": "tower" },
+      { "id": "contrast-spot-2", "name": "奈良公園（梅花鹿與草坪）", "description": "自由漫步於綠意草坪上的野生梅花鹿群。", "offset": [-6.0, 4.35], "kind": "garden" },
+      { "id": "contrast-spot-3", "name": "東大寺（南大門與大佛殿）", "description": "氣勢磅礴的世界最大木造建築與盧舍那大佛。", "offset": [6.0, 4.35], "kind": "shrine" }
     ]
   },
   {
@@ -122,16 +122,16 @@ export const islands: Island[] = [
     "subtitle": "事件先後與瞬間契機",
     "description": "事件先後與瞬間契機，由基礎一路連結進階用法。",
     "themeColor": "#7866a8",
-    "radius": 7.0,
+    "radius": 10.5,
     "position": [95, 0, 19],
     "landmarkType": "kawagoe-clock",
     "landmarkName": "川越・時之鐘",
     "season": "autumn",
     "prefecture": "埼玉縣・川越",
     "spots": [
-      { "id": "time-spot-1", "name": "川越時之鐘樓", "description": "自江戶時代傳承至今、每日敲響報時的木造鐘樓。", "offset": [0, -4.1], "kind": "tower" },
-      { "id": "time-spot-2", "name": "藏造黑瓦老街", "description": "保留小江戶風貌的厚重黑瓦土藏商家建築群。", "offset": [-4.0, 2.9], "kind": "market" },
-      { "id": "time-spot-3", "name": "川越冰川神社（風鈴迴廊）", "description": "夏季掛滿兩千個江戶風鈴的結緣神社迴廊。", "offset": [4.0, 2.9], "kind": "shrine" }
+      { "id": "time-spot-1", "name": "川越時之鐘樓", "description": "自江戶時代傳承至今、每日敲響報時的木造鐘樓。", "offset": [0, -6.15], "kind": "tower" },
+      { "id": "time-spot-2", "name": "藏造黑瓦老街", "description": "保留小江戶風貌的厚重黑瓦土藏商家建築群。", "offset": [-6.0, 4.35], "kind": "market" },
+      { "id": "time-spot-3", "name": "川越冰川神社（風鈴迴廊）", "description": "夏季掛滿兩千個江戶風鈴的結緣神社迴廊。", "offset": [6.0, 4.35], "kind": "shrine" }
     ]
   },
   {
@@ -141,16 +141,16 @@ export const islands: Island[] = [
     "subtitle": "條件句與假定表達",
     "description": "條件句與假定表達，由基礎一路連結進階用法。",
     "themeColor": "#7866a8",
-    "radius": 7.0,
+    "radius": 10.5,
     "position": [69, 0, 49],
     "landmarkType": "shirakawa-house",
     "landmarkName": "白川鄉・合掌村",
     "season": "winter",
     "prefecture": "岐阜縣・白川鄉",
     "spots": [
-      { "id": "condition-spot-1", "name": "白川鄉合掌村（茅草屋聚落）", "description": "陡峭三角茅草屋頂覆滿白雪的冬日童話村落。", "offset": [0, -4.1], "kind": "castle" },
-      { "id": "condition-spot-2", "name": "城山天守閣展望台", "description": "將整座合掌村聚落與雪山盡收眼底的高台視野。", "offset": [-4.0, 2.9], "kind": "mountain" },
-      { "id": "condition-spot-3", "name": "逢來橋（跨溪吊橋）", "description": "橫跨庄川清流、連接聚落與停車場的木造吊橋。", "offset": [4.0, 2.9], "kind": "bridge" }
+      { "id": "condition-spot-1", "name": "白川鄉合掌村（茅草屋聚落）", "description": "陡峭三角茅草屋頂覆滿白雪的冬日童話村落。", "offset": [0, -6.15], "kind": "castle" },
+      { "id": "condition-spot-2", "name": "城山天守閣展望台", "description": "將整座合掌村聚落與雪山盡收眼底的高台視野。", "offset": [-6.0, 4.35], "kind": "mountain" },
+      { "id": "condition-spot-3", "name": "逢來橋（跨溪吊橋）", "description": "橫跨庄川清流、連接聚落與停車場的木造吊橋。", "offset": [6.0, 4.35], "kind": "bridge" }
     ]
   },
   {
@@ -160,16 +160,16 @@ export const islands: Island[] = [
     "subtitle": "推量、樣態與傳聞",
     "description": "推量、樣態與傳聞，由基礎一路連結進階用法。",
     "themeColor": "#7866a8",
-    "radius": 7.0,
+    "radius": 10.5,
     "position": [32, 0, 55],
     "landmarkType": "fuji-tv",
     "landmarkName": "台場・富士電視台",
     "season": "summer",
     "prefecture": "東京都・台場",
     "spots": [
-      { "id": "conjecture-spot-1", "name": "富士電視台（球體展望室）", "description": "懸掛於銀灰建築中央的標誌性球體展望空間。", "offset": [0, -4.1], "kind": "museum" },
-      { "id": "conjecture-spot-2", "name": "台場海濱公園（自由女神像）", "description": "東京灣岸海風拂面與自由女神像合影的濱海公園。", "offset": [-4.0, 2.9], "kind": "tower" },
-      { "id": "conjecture-spot-3", "name": "彩虹大橋展望台", "description": "遠眺跨海彩虹大橋與東京港夜色的絕美視角。", "offset": [4.0, 2.9], "kind": "bridge" }
+      { "id": "conjecture-spot-1", "name": "富士電視台（球體展望室）", "description": "懸掛於銀灰建築中央的標誌性球體展望空間。", "offset": [0, -6.15], "kind": "museum" },
+      { "id": "conjecture-spot-2", "name": "台場海濱公園（自由女神像）", "description": "東京灣岸海風拂面與自由女神像合影的濱海公園。", "offset": [-6.0, 4.35], "kind": "tower" },
+      { "id": "conjecture-spot-3", "name": "彩虹大橋展望台", "description": "遠眺跨海彩虹大橋與東京港夜色的絕美視角。", "offset": [6.0, 4.35], "kind": "bridge" }
     ]
   },
   {
@@ -179,16 +179,16 @@ export const islands: Island[] = [
     "subtitle": "程度與強調表達",
     "description": "程度與強調表達，由基礎一路連結進階用法。",
     "themeColor": "#7866a8",
-    "radius": 7.0,
+    "radius": 10.5,
     "position": [-2, 0, 36],
     "landmarkType": "snow-corridor",
     "landmarkName": "立山黑部・雪之大谷",
     "season": "winter",
     "prefecture": "富山縣・立山黑部",
     "spots": [
-      { "id": "extent-spot-1", "name": "雪之大谷（巨型雪牆步道）", "description": "高達十數公尺的純白雪壁夾道，震撼視覺極限。", "offset": [0, -4.1], "kind": "mountain" },
-      { "id": "extent-spot-2", "name": "黑部水壩（觀光放水）", "description": "日本最高拱形水壩與氣勢磅礴的彩虹放水。", "offset": [-4.0, 2.9], "kind": "bridge" },
-      { "id": "extent-spot-3", "name": "室堂平（御庫裏池火山湖）", "description": "海拔 2400 公尺倒映立山群峰的湛藍火山口湖。", "offset": [4.0, 2.9], "kind": "lake" }
+      { "id": "extent-spot-1", "name": "雪之大谷（巨型雪牆步道）", "description": "高達十數公尺的純白雪壁夾道，震撼視覺極限。", "offset": [0, -6.15], "kind": "mountain" },
+      { "id": "extent-spot-2", "name": "黑部水壩（觀光放水）", "description": "日本最高拱形水壩與氣勢磅礴的彩虹放水。", "offset": [-6.0, 4.35], "kind": "bridge" },
+      { "id": "extent-spot-3", "name": "室堂平（御庫裏池火山湖）", "description": "海拔 2400 公尺倒映立山群峰的湛藍火山口湖。", "offset": [6.0, 4.35], "kind": "lake" }
     ]
   },
   {
@@ -198,16 +198,16 @@ export const islands: Island[] = [
     "subtitle": "視角、恩惠與動作主體",
     "description": "視角、恩惠與動作主體，由基礎一路連結進階用法。",
     "themeColor": "#7866a8",
-    "radius": 7.0,
+    "radius": 10.5,
     "position": [-14, 0, 0],
     "landmarkType": "arashiyama-bridge",
     "landmarkName": "嵐山・渡月橋竹林",
     "season": "summer",
     "prefecture": "京都府・嵐山",
     "spots": [
-      { "id": "voice-spot-1", "name": "嵐山渡月橋", "description": "橫跨桂川的典雅木欄長橋，四季山景如畫。", "offset": [0, -4.1], "kind": "bridge" },
-      { "id": "voice-spot-2", "name": "嵯峨野竹林小徑", "description": "高聳翠竹遮天蔽日、風吹沙沙作響的幽靜小徑。", "offset": [-4.0, 2.9], "kind": "garden" },
-      { "id": "voice-spot-3", "name": "天龍寺（曹源池庭園）", "description": "借景嵐山與龜山的室町時代世界遺產名園。", "offset": [4.0, 2.9], "kind": "shrine" }
+      { "id": "voice-spot-1", "name": "嵐山渡月橋", "description": "橫跨桂川的典雅木欄長橋，四季山景如畫。", "offset": [0, -6.15], "kind": "bridge" },
+      { "id": "voice-spot-2", "name": "嵯峨野竹林小徑", "description": "高聳翠竹遮天蔽日、風吹沙沙作響的幽靜小徑。", "offset": [-6.0, 4.35], "kind": "garden" },
+      { "id": "voice-spot-3", "name": "天龍寺（曹源池庭園）", "description": "借景嵐山與龜山的室町時代世界遺產名園。", "offset": [6.0, 4.35], "kind": "shrine" }
     ]
   },
   {
@@ -217,16 +217,16 @@ export const islands: Island[] = [
     "subtitle": "聲音、狀態與心情",
     "description": "聲音、狀態與心情，由基礎一路連結進階用法。",
     "themeColor": "#7866a8",
-    "radius": 7.0,
+    "radius": 10.5,
     "position": [-2, 0, -36],
     "landmarkType": "hakone-onsen",
     "landmarkName": "箱根・露天溫泉",
     "season": "autumn",
     "prefecture": "神奈川縣・箱根",
     "spots": [
-      { "id": "onoma-spot-1", "name": "箱根湯本（露天溫泉風呂）", "description": "氤氳熱氣中聆聽溪水潺潺的療癒溫泉名湯。", "offset": [0, -4.1], "kind": "onsen" },
-      { "id": "onoma-spot-2", "name": "蘆之湖（水上鳥居與海賊船）", "description": "箱根神社平和鳥居矗立湖畔，遠眺海賊船航行。", "offset": [-4.0, 2.9], "kind": "lake" },
-      { "id": "onoma-spot-3", "name": "大涌谷（地熱煙霧與黑玉子）", "description": "白煙裊裊升騰的火山地熱谷與名產黑雞蛋。", "offset": [4.0, 2.9], "kind": "mountain" }
+      { "id": "onoma-spot-1", "name": "箱根湯本（露天溫泉風呂）", "description": "氤氳熱氣中聆聽溪水潺潺的療癒溫泉名湯。", "offset": [0, -6.15], "kind": "onsen" },
+      { "id": "onoma-spot-2", "name": "蘆之湖（水上鳥居與海賊船）", "description": "箱根神社平和鳥居矗立湖畔，遠眺海賊船航行。", "offset": [-6.0, 4.35], "kind": "lake" },
+      { "id": "onoma-spot-3", "name": "大涌谷（地熱煙霧與黑玉子）", "description": "白煙裊裊升騰的火山地熱谷與名產黑雞蛋。", "offset": [6.0, 4.35], "kind": "mountain" }
     ]
   },
   {
@@ -236,16 +236,16 @@ export const islands: Island[] = [
     "subtitle": "敬語與正式表達",
     "description": "敬語與正式表達，由基礎一路連結進階用法。",
     "themeColor": "#7866a8",
-    "radius": 7.0,
+    "radius": 10.5,
     "position": [32, 0, -55],
     "landmarkType": "byodoin",
     "landmarkName": "宇治平等院・鳳凰堂",
     "season": "spring",
     "prefecture": "京都府・宇治",
     "spots": [
-      { "id": "keigo-spot-1", "name": "平等院鳳凰堂", "description": "印於日幣十圓上的平安時代極樂淨土建築典範。", "offset": [0, -4.1], "kind": "castle" },
-      { "id": "keigo-spot-2", "name": "宇治上神社（世界遺產古社）", "description": "日本現存最古老的神社本殿與湧泉桐原水。", "offset": [-4.0, 2.9], "kind": "shrine" },
-      { "id": "keigo-spot-3", "name": "宇治橋與抹茶茶室", "description": "宇治川畔品嚐正宗宇治抹茶與和菓子的優雅茶室。", "offset": [4.0, 2.9], "kind": "market" }
+      { "id": "keigo-spot-1", "name": "平等院鳳凰堂", "description": "印於日幣十圓上的平安時代極樂淨土建築典範。", "offset": [0, -6.15], "kind": "castle" },
+      { "id": "keigo-spot-2", "name": "宇治上神社（世界遺產古社）", "description": "日本現存最古老的神社本殿與湧泉桐原水。", "offset": [-6.0, 4.35], "kind": "shrine" },
+      { "id": "keigo-spot-3", "name": "宇治橋與抹茶茶室", "description": "宇治川畔品嚐正宗宇治抹茶與和菓子的優雅茶室。", "offset": [6.0, 4.35], "kind": "market" }
     ]
   },
   {
@@ -255,16 +255,16 @@ export const islands: Island[] = [
     "subtitle": "跨島辨析與高階挑戰",
     "description": "從 N5 到 N1 的全域混合句型試煉與進階挑戰。",
     "themeColor": "#7866a8",
-    "radius": 10.5,
+    "radius": 15.75,
     "position": [42, 12, 0],
     "landmarkType": "fuji-shrine",
     "landmarkName": "白雪富士山・雲端神社",
     "season": "winter",
     "prefecture": "靜岡縣・富士山聖地",
     "spots": [
-      { "id": "challenge-spot-1", "name": "富士山山頂（淺間大社奧宮）", "description": "日本最高峰雲端聖域，象徵制霸日語學習的最高榮耀。", "offset": [0, -6.0], "kind": "mountain" },
-      { "id": "challenge-spot-2", "name": "富士山本宮淺間大社（湧玉池）", "description": "富士雪水湧出清澈池水、千年櫻花環繞的總本宮。", "offset": [-5.5, 4.2], "kind": "shrine" },
-      { "id": "challenge-spot-3", "name": "白絲瀑布", "description": "數百道如絲絹般的雪融飛瀑從黑色火山岩壁垂落。", "offset": [5.5, 4.2], "kind": "lake" }
+      { "id": "challenge-spot-1", "name": "富士山山頂（淺間大社奧宮）", "description": "日本最高峰雲端聖域，象徵制霸日語學習的最高榮耀。", "offset": [0, -9.0], "kind": "mountain" },
+      { "id": "challenge-spot-2", "name": "富士山本宮淺間大社（湧玉池）", "description": "富士雪水湧出清澈池水、千年櫻花環繞的總本宮。", "offset": [-8.25, 6.3], "kind": "shrine" },
+      { "id": "challenge-spot-3", "name": "白絲瀑布", "description": "數百道如絲絹般的雪融飛瀑從黑色火山岩壁垂落。", "offset": [8.25, 6.3], "kind": "lake" }
     ]
   }
 ];
