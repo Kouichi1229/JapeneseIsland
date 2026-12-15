@@ -372,15 +372,17 @@ function Steam({ position }: { position: [number, number, number] }) {
   return <group ref={ref} position={position}>{[0, 1, 2].map((i) => <mesh key={i} position={[i * 0.16, i * 0.16, 0]} scale={0.25 + i * 0.04}><icosahedronGeometry args={[0.45, 1]} /><meshStandardMaterial color="#ffffff" transparent opacity={0.23 - i * 0.04} roughness={1} depthWrite={false} /></mesh>)}</group>;
 }
 
-function TransferGate({ modalOpen }: { modalOpen: boolean }) {
+function TransferGate({ modalOpen, onOpenPortal }: { modalOpen: boolean; onOpenPortal: () => void }) {
   const ring = useRef<THREE.Group>(null);
-  useFrame((_, delta) => { if (ring.current) ring.current.rotation.y += delta * 0.22; });
-  return <group position={[-12, 0.7, 3]}>
+  useFrame((_, delta) => { if (ring.current) ring.current.rotation.y += delta * 0.35; });
+  return <group position={[-23, 0.7, 7]} onClick={(e) => { e.stopPropagation(); onOpenPortal(); }}>
     <mesh position={[0, -0.44, 0]}><boxGeometry args={[3.4, 0.42, 2.2]} /><meshStandardMaterial color="#80573c" flatShading /></mesh>
     {[-1.35, 1.35].map((x) => <mesh key={x} position={[x, 0.45, -0.55]}><cylinderGeometry args={[0.11, 0.14, 1.7, 5]} /><meshStandardMaterial color="#9a6448" flatShading /></mesh>)}
     <group ref={ring} position={[0, 2.05, 0]}><mesh rotation={[0, 0, Math.PI / 2]}><torusGeometry args={[1.75, 0.09, 6, 32]} /><meshStandardMaterial color="#66e3ef" emissive="#24cde4" emissiveIntensity={1.6} /></mesh><mesh rotation={[0, 0, Math.PI / 2]}><torusGeometry args={[1.25, 0.035, 5, 28]} /><meshStandardMaterial color="#9ceeff" emissive="#43d5ff" emissiveIntensity={2} /></mesh></group>
-    <pointLight position={[0, 1.6, 0]} color="#56d8f2" intensity={2.2} distance={9} />
-    <Html position={[0, 4, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}><span className="portal-label">港口 · 群島傳送陣</span></Html>
+    <pointLight position={[0, 1.6, 0]} color="#56d8f2" intensity={2.4} distance={10} />
+    <Html position={[0, 4.1, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
+      <button type="button" className="portal-label portal-trigger" onClick={(e) => { e.stopPropagation(); onOpenPortal(); }}>⚡ 港口 · 群島傳送陣</button>
+    </Html>
   </group>;
 }
 
@@ -678,6 +680,9 @@ function Adventurer({ actor, moving, direction, appearance }: { actor: React.Mut
     {appearance.headwear === 'fox-mask' && <group position={[0, 1.11, 0.235]}><mesh><icosahedronGeometry args={[0.22, 0]} /><meshStandardMaterial color="#f4e8d7" roughness={0.9} flatShading /></mesh><mesh position={[-0.13, 0.17, 0]} rotation={[0, 0, -0.25]}><coneGeometry args={[0.09, 0.2, 4]} /><meshStandardMaterial color="#c94f40" /></mesh><mesh position={[0.13, 0.17, 0]} rotation={[0, 0, 0.25]}><coneGeometry args={[0.09, 0.2, 4]} /><meshStandardMaterial color="#c94f40" /></mesh></group>}
     {appearance.headwear === 'sakura-pin' && <group position={[0.21, 1.3, 0.04]}>{Array.from({ length: 5 }, (_, i) => <mesh key={i} position={[Math.cos(i * Math.PI * 2 / 5) * 0.09, Math.sin(i * Math.PI * 2 / 5) * 0.09, 0]}><dodecahedronGeometry args={[0.09, 0]} /><meshStandardMaterial color="#f29ab6" flatShading /></mesh>)}<mesh><sphereGeometry args={[0.055, 5, 4]} /><meshStandardMaterial color="#f7d267" /></mesh></group>}
     {appearance.headwear === 'samurai-topknot' && <group position={[0, 1.43, -0.02]}><mesh><sphereGeometry args={[0.16, 6, 5]} /><meshStandardMaterial color="#292733" flatShading /></mesh><mesh position={[0, 0.12, 0]}><cylinderGeometry args={[0.055, 0.09, 0.23, 5]} /><meshStandardMaterial color="#24212a" flatShading /></mesh></group>}
+    {appearance.headwear === 'gold-kabuto' && <group position={[0, 1.34, 0]}><mesh><sphereGeometry args={[0.27, 8, 5, 0, Math.PI * 2, 0, Math.PI * 0.62]} /><meshStandardMaterial color="#eab308" metalness={0.55} roughness={0.32} flatShading /></mesh><mesh position={[0, 0.18, 0.2]} rotation={[0, 0, 0.25]}><boxGeometry args={[0.38, 0.06, 0.04]} /><meshStandardMaterial color="#fde047" metalness={0.6} roughness={0.25} /></mesh><mesh position={[0, 0.18, 0.2]} rotation={[0, 0, -0.25]}><boxGeometry args={[0.38, 0.06, 0.04]} /><meshStandardMaterial color="#fde047" metalness={0.6} roughness={0.25} /></mesh></group>}
+    {appearance.headwear === 'ninja-hood' && <group position={[0, 1.12, 0]}><mesh><sphereGeometry args={[0.26, 8, 6]} /><meshStandardMaterial color="#1f2937" roughness={0.9} flatShading /></mesh><mesh position={[0, 0.03, 0.23]}><boxGeometry args={[0.28, 0.09, 0.06]} /><meshStandardMaterial color="#f2cfab" /></mesh></group>}
+    {appearance.headwear === 'fuji-crown' && <group position={[0, 1.38, 0]}><mesh><cylinderGeometry args={[0.21, 0.18, 0.14, 6]} /><meshStandardMaterial color="#38bdf8" metalness={0.4} roughness={0.35} flatShading /></mesh><mesh position={[0, 0.11, 0]}><coneGeometry args={[0.15, 0.16, 6]} /><meshStandardMaterial color="#ffffff" roughness={0.5} flatShading /></mesh></group>}
     <mesh position={[0, 0.7, -0.26]}><boxGeometry args={[0.3, 0.38, 0.16]} /><meshStandardMaterial color="#a65f49" flatShading /></mesh>
     {([-1, 1] as const).map((side) => <group key={`arm-${side}`} ref={side < 0 ? leftArm : rightArm} position={[side * 0.3, 0.83, 0]}>
       <mesh position={[0, -0.17, 0]}><capsuleGeometry args={[0.09, 0.28, 2, 5]} /><meshStandardMaterial color={appearance.shirtColor} roughness={0.82} flatShading /></mesh>
@@ -691,11 +696,12 @@ function Adventurer({ actor, moving, direction, appearance }: { actor: React.Mut
       {appearance.pet === 'shiba' && <><mesh position={[0, 0.28, 0]}><dodecahedronGeometry args={[0.3, 0]} /><meshStandardMaterial color="#d98d4e" flatShading /></mesh><mesh position={[0.18, 0.48, 0.05]}><icosahedronGeometry args={[0.2, 0]} /><meshStandardMaterial color="#df9858" flatShading /></mesh>{[-1, 1].map((side) => <mesh key={side} position={[0.18 + side * 0.13, 0.66, 0.04]} rotation={[0, 0, side * -0.25]}><coneGeometry args={[0.08, 0.24, 4]} /><meshStandardMaterial color="#b96e42" flatShading /></mesh>)}</>}
       {appearance.pet === 'rabbit' && <><mesh position={[0, 0.28, 0]}><dodecahedronGeometry args={[0.27, 0]} /><meshStandardMaterial color="#f4eee4" flatShading /></mesh><mesh position={[0.16, 0.47, 0.04]}><icosahedronGeometry args={[0.18, 0]} /><meshStandardMaterial color="#fff9f1" flatShading /></mesh>{[-1, 1].map((side) => <mesh key={side} position={[0.1 + side * 0.1, 0.72, 0]} rotation={[0, 0, side * -0.12]}><capsuleGeometry args={[0.055, 0.28, 2, 4]} /><meshStandardMaterial color="#f5e8e5" /></mesh>)}</>}
       {appearance.pet === 'seagull' && <><mesh position={[0, 0.39, 0]}><sphereGeometry args={[0.2, 7, 5]} /><meshStandardMaterial color="#f7f5ee" flatShading /></mesh><mesh position={[0.17, 0.46, 0.03]} rotation={[0, 0, -Math.PI / 2]}><coneGeometry args={[0.09, 0.2, 4]} /><meshStandardMaterial color="#e6a14b" /></mesh>{[-1, 1].map((side) => <mesh key={side} position={[side * 0.23, 0.43, 0]} rotation={[0, 0, side * 0.2]}><boxGeometry args={[0.34, 0.05, 0.16]} /><meshStandardMaterial color="#dfe7e5" /></mesh>)}</>}
+      {appearance.pet === 'kitsune' && <><mesh position={[0, 0.3, 0]}><dodecahedronGeometry args={[0.3, 0]} /><meshStandardMaterial color="#fff7ed" flatShading /></mesh><mesh position={[0.2, 0.5, 0.04]}><icosahedronGeometry args={[0.19, 0]} /><meshStandardMaterial color="#ffedd5" flatShading /></mesh>{[-1, 1].map((side) => <mesh key={side} position={[0.2 + side * 0.12, 0.68, 0.04]} rotation={[0, 0, side * -0.25]}><coneGeometry args={[0.08, 0.24, 4]} /><meshStandardMaterial color="#ea580c" flatShading /></mesh>)}{[-0.35, 0, 0.35].map((a, idx) => <mesh key={idx} position={[-0.28, 0.42, a * 0.4]} rotation={[a, 0, 0.7]}><coneGeometry args={[0.09, 0.45, 4]} /><meshStandardMaterial color="#fb923c" emissive="#f97316" emissiveIntensity={0.35} flatShading /></mesh>)}</>}
     </group>}
   </group>;
 }
 
-export default function WorldScene({ pick, focus, selectedIslandId, theme, autoCruise, onManualControl, onCruiseChange, completionByIsland, dailyBottleVisible, onOpenBottle, onNpcMessage, appearance, modalOpen, followTraveler, mobile = false, virtualDirection = null }: {
+export default function WorldScene({ pick, focus, selectedIslandId, theme, autoCruise, onManualControl, onCruiseChange, completionByIsland, dailyBottleVisible, onOpenBottle, onOpenPortal, onNpcMessage, appearance, modalOpen, followTraveler, mobile = false, virtualDirection = null }: {
   pick: (id: string) => void;
   focus: [number, number, number] | null;
   selectedIslandId: string;
@@ -706,6 +712,7 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
   completionByIsland: Record<string, number>;
   dailyBottleVisible: boolean;
   onOpenBottle: () => void;
+  onOpenPortal: () => void;
   onNpcMessage: (message: string) => void;
   appearance: CharacterAppearance;
   modalOpen: boolean;
@@ -726,6 +733,7 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
   const landmarkStatus = useRef(true);
   const guideStatus = useRef(false);
   const bottleStatus = useRef(false);
+  const portalStatus = useRef(false);
   const [teleport, setTeleport] = useState<{ key: number; position: [number, number, number] } | null>(null);
   const [nearLandmark, setNearLandmark] = useState(true);
   const [npcConversation, setNpcConversation] = useState<{ islandId: string; line: string } | null>(null);
@@ -876,6 +884,9 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
       if (touchingBottle && !bottleStatus.current) onOpenBottle();
       bottleStatus.current = touchingBottle;
     } else bottleStatus.current = false;
+    const nearPortal = Math.hypot(actor.current.x - (-23), actor.current.z - 7) < 2.6;
+    if (nearPortal && !portalStatus.current && !modalOpen) onOpenPortal();
+    portalStatus.current = nearPortal;
     if (!controls.current) return;
     let destinationIsland = focus;
     if (autoCruise) {
@@ -914,7 +925,7 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
     <OrbitControls ref={controls} enableDamping minDistance={8} maxDistance={130} onStart={() => { onCruiseChange(false); onManualControl(); }} />
     <Ocean theme={theme} mobile={mobile} />
     {islandBridges.map(([from, to]) => <IslandBridge key={`${from}-${to}`} from={from} to={to} />)}
-    <TransferGate modalOpen={modalOpen} />
+    <TransferGate modalOpen={modalOpen} onOpenPortal={onOpenPortal} />
     <Clouds theme={theme} /><Birds />
     {[0, 1, 2].map((index) => <Boat key={index} index={index} theme={theme} />)}
     <CelestialBody theme={theme} />

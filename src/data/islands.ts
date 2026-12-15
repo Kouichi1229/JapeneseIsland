@@ -1,4 +1,5 @@
-import type {Island} from "../types";
+import type { Island } from "../types";
+
 export const islands: Island[] = [
   {
     "id": "kana-island",
@@ -8,11 +9,7 @@ export const islands: Island[] = [
     "description": "假名與發音的第一座島，由基礎一路連結進階用法。",
     "themeColor": "#7c9b72",
     "radius": 3.5,
-    "position": [
-      -42,
-      0,
-      12
-    ],
+    "position": [-58, 0, 14],
     "landmarkType": "fushimi-torii",
     "landmarkName": "伏見稻荷・千本鳥居",
     "season": "spring"
@@ -25,11 +22,7 @@ export const islands: Island[] = [
     "description": "從格助詞到複合助詞，由基礎一路連結進階用法。",
     "themeColor": "#7c9b72",
     "radius": 3.5,
-    "position": [
-      -30,
-      1,
-      13
-    ],
+    "position": [-36, 1, 14],
     "landmarkType": "itsukushima",
     "landmarkName": "嚴島・海上大鳥居",
     "season": "summer"
@@ -42,11 +35,7 @@ export const islands: Island[] = [
     "description": "動詞活用與句型，由基礎一路連結進階用法。",
     "themeColor": "#7c9b72",
     "radius": 3.5,
-    "position": [
-      -28,
-      2,
-      -1
-    ],
+    "position": [-36, 2, -10],
     "landmarkType": "himeji-castle",
     "landmarkName": "姬路城・白鷺天守",
     "season": "spring"
@@ -59,11 +48,7 @@ export const islands: Island[] = [
     "description": "形容詞活用與表達，由基礎一路連結進階用法。",
     "themeColor": "#7c9b72",
     "radius": 3.5,
-    "position": [
-      -40,
-      0,
-      -4
-    ],
+    "position": [-58, 0, -10],
     "landmarkType": "furano-flower",
     "landmarkName": "富良野・彩虹花田",
     "season": "spring"
@@ -76,11 +61,7 @@ export const islands: Island[] = [
     "description": "比較因果表達的語氣，由基礎一路連結進階用法。",
     "themeColor": "#7866a8",
     "radius": 3.5,
-    "position": [
-      3,
-      0,
-      -13
-    ],
+    "position": [38, 0, -28],
     "landmarkType": "kinkakuji",
     "landmarkName": "金閣寺・鏡湖池",
     "season": "autumn"
@@ -93,11 +74,7 @@ export const islands: Island[] = [
     "description": "從口語轉折到書面讓步，由基礎一路連結進階用法。",
     "themeColor": "#7866a8",
     "radius": 3.5,
-    "position": [
-      15,
-      0,
-      -20
-    ],
+    "position": [52, 0, -11],
     "landmarkType": "nara-pagoda",
     "landmarkName": "奈良・五重塔紅葉庭園",
     "season": "autumn"
@@ -110,11 +87,7 @@ export const islands: Island[] = [
     "description": "事件先後與瞬間契機，由基礎一路連結進階用法。",
     "themeColor": "#7866a8",
     "radius": 3.5,
-    "position": [
-      27,
-      0,
-      -14
-    ],
+    "position": [52, 0, 11],
     "landmarkType": "kawagoe-clock",
     "landmarkName": "川越・時之鐘",
     "season": "autumn"
@@ -127,11 +100,7 @@ export const islands: Island[] = [
     "description": "條件句與假定表達，由基礎一路連結進階用法。",
     "themeColor": "#7866a8",
     "radius": 3.5,
-    "position": [
-      30,
-      0,
-      1
-    ],
+    "position": [38, 0, 28],
     "landmarkType": "shirakawa-house",
     "landmarkName": "白川鄉・合掌村",
     "season": "winter"
@@ -144,11 +113,7 @@ export const islands: Island[] = [
     "description": "推量、樣態與傳聞，由基礎一路連結進階用法。",
     "themeColor": "#7866a8",
     "radius": 3.5,
-    "position": [
-      22,
-      0,
-      15
-    ],
+    "position": [16, 0, 32],
     "landmarkType": "fuji-tv",
     "landmarkName": "台場・富士電視台（Hachitama 球體展望台）",
     "season": "summer"
@@ -161,11 +126,7 @@ export const islands: Island[] = [
     "description": "程度與強調表達，由基礎一路連結進階用法。",
     "themeColor": "#7866a8",
     "radius": 3.5,
-    "position": [
-      8,
-      0,
-      16
-    ],
+    "position": [-3, 0, 21],
     "landmarkType": "snow-corridor",
     "landmarkName": "立山黑部・雪之大谷",
     "season": "winter"
@@ -178,11 +139,7 @@ export const islands: Island[] = [
     "description": "視角、恩惠與動作主體，由基礎一路連結進階用法。",
     "themeColor": "#7866a8",
     "radius": 3.5,
-    "position": [
-      -3,
-      0,
-      6
-    ],
+    "position": [-10, 0, 0],
     "landmarkType": "arashiyama-bridge",
     "landmarkName": "嵐山・渡月橋竹林",
     "season": "summer"
@@ -195,11 +152,7 @@ export const islands: Island[] = [
     "description": "聲音、狀態與心情，由基礎一路連結進階用法。",
     "themeColor": "#7866a8",
     "radius": 3.5,
-    "position": [
-      -3,
-      0,
-      -8
-    ],
+    "position": [-3, 0, -21],
     "landmarkType": "hakone-onsen",
     "landmarkName": "箱根・露天溫泉",
     "season": "autumn"
@@ -212,11 +165,7 @@ export const islands: Island[] = [
     "description": "敬語與正式表達，由基礎一路連結進階用法。",
     "themeColor": "#7866a8",
     "radius": 3.5,
-    "position": [
-      10,
-      0,
-      -20
-    ],
+    "position": [16, 0, -32],
     "landmarkType": "byodoin",
     "landmarkName": "宇治平等院・鳳凰堂",
     "season": "spring"
@@ -229,11 +178,7 @@ export const islands: Island[] = [
     "description": "從 N5 到 N1 的全域混合句型試煉與進階挑戰。",
     "themeColor": "#7866a8",
     "radius": 6.4,
-    "position": [
-      14,
-      9,
-      -4
-    ],
+    "position": [22, 9, 0],
     "landmarkType": "fuji-shrine",
     "landmarkName": "白雪富士山・雲端神社",
     "season": "winter"
@@ -241,21 +186,22 @@ export const islands: Island[] = [
 ];
 
 export const islandBridges: [string, string][] = [
-  // 基礎群島：緊湊環線，島嶼之間留出清楚的海面。
+  // 基礎群島：寬敞方陣，島嶼之間留有 15 單位以上海面
   ["kana-island", "particle-island"],
   ["particle-island", "verb-island"],
   ["verb-island", "adjective-island"],
   ["adjective-island", "kana-island"],
-  // 單一主跨海橋銜接基礎聚落與語意聚落。
+  // 單一主跨海橋銜接基礎聚落與語意聚落（旁設港口傳送陣）
   ["particle-island", "voice-island"],
-  // 語意群島：依空間相鄰位置串成探索環，主峰位於群島中心。
-  ["reason-island", "contrast-island"],
-  ["contrast-island", "time-island"],
-  ["time-island", "condition-island"],
-  ["condition-island", "conjecture-island"],
-  ["conjecture-island", "extent-island"],
-  ["extent-island", "voice-island"],
-  ["voice-island", "onomatopoeia-island"],
-  ["onomatopoeia-island", "keigo-island"],
+  // 語意群島：依九邊形外環依序串連，中央為雲端試煉神殿
+  ["voice-island", "extent-island"],
+  ["extent-island", "conjecture-island"],
+  ["conjecture-island", "condition-island"],
+  ["condition-island", "time-island"],
+  ["time-island", "contrast-island"],
+  ["contrast-island", "reason-island"],
+  ["reason-island", "keigo-island"],
+  ["keigo-island", "onomatopoeia-island"],
+  ["onomatopoeia-island", "voice-island"],
   ["keigo-island", "n1-challenge-island"],
 ];

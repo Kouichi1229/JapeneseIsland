@@ -1,33 +1,201 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
-import type { UserProgress } from '../types';
 
-const initial: UserProgress = { completedGrammarIds: [], completedQuizIds: [], incorrectQuizIds: [], earnedBadgeIslandIds: [], updatedAt: new Date().toISOString() };
+import { useCallback, useEffect, useState } from 'react';
+import type { CharacterAppearance, UserProgress } from '../types';
+import {
+  DEFAULT_APPEARANCE,
+  ISLAND_TOTALS,
+  RARE_UNLOCK_ORDER,
+  STARTER_COSMETIC_IDS,
+  findCosmeticLabel,
+} from '../data/cosmetics';
+
+const STORAGE_KEY = 'jli-progress';
+
+const initial: UserProgress = {
+  completedGrammarIds: [],
+  completedQuizIds: [],
+  incorrectQuizIds: [],
+  earnedBadgeIslandIds: [],
+  coins: 0,
+  unlockedCosmetics: STARTER_COSMETIC_IDS,
+  appearance: DEFAULT_APPEARANCE,
+  dailyBottleCompletions: 0,
+  updatedAt: new Date().toISOString(),
+};
+
+function mergeUnlocked(list?: string[]): string[] {
+  return [...new Set([...STARTER_COSMETIC_IDS, ...(list ?? [])])];
+}
+
+function encodeSaveCode(data: UserProgress): string {
+  const json = JSON.stringify(data);
+  const bytes = new TextEncoder().encode(json);
+  let binary = '';
+  bytes.forEach((b) => { binary += String.fromCharCode(b); });
+  return 'JLI1-' + btoa(binary);
+}
+
+function decodeSaveCode(raw: string): Partial<UserProgress> {
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('JLI1-')) {
+    const binary = atob(trimmed.slice(5));
+    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes)) as Partial<UserProgress>;
+  }
+  return JSON.parse(trimmed) as Partial<UserProgress>;
+}
 
 export function useProgress() {
-  const [progress, set] = useState(initial);
+  const [progress, set] = useState<UserProgress>(initial);
+  const [lastUnlocked, setLastUnlocked] = useState<string | null>(null);
+
   useEffect(() => {
     try {
-      const stored = localStorage.getItem('jli-progress');
-      if (stored) set({ ...initial, ...JSON.parse(stored) });
-    } catch { /* use a clean local progress state if storage is unavailable */ }
+      const stored = localStorage.getItem(STORAGE_KEY);
+      const legacyLook = localStorage.getItem('jli-character');
+      if (stored) {
+        const parsed = JSON.parse(stored) as Partial<UserProgress>;
+        set({
+          ...initial,
+          ...parsed,
+          unlockedCosmetics: mergeUnlocked(parsed.unlockedCosmetics),
+          appearance: parsed.appearance ?? (legacyLook ? { ...DEFAULT_APPEARANCE, ...JSON.parse(legacyLook) } : DEFAULT_APPEARANCE),
+        });
+      } else if (legacyLook) {
+        set((curr) => ({ ...curr, appearance: { ...DEFAULT_APPEARANCE, ...JSON.parse(legacyLook) } }));
+      }
+    } catch {
+      /* fallback to clean local progress state */
+    }
   }, []);
-  const save = useCallback((update: (value: UserProgress) => UserProgress) => set((current) => {
-    const next = { ...update(current), updatedAt: new Date().toISOString() };
-    localStorage.setItem('jli-progress', JSON.stringify(next));
-    return next;
-  }), []);
+
+  const save = useCallback((update: (value: UserProgress) => UserProgress) => {
+    set((current) => {
+      const next = {
+        ...update(current),
+        unlockedCosmetics: mergeUnlocked(update(current).unlockedCosmetics),
+        updatedAt: new Date().toISOString(),
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        localStorage.setItem('jli-character', JSON.stringify(next.appearance));
+      } catch {
+        /* ignore quota errors */
+      }
+      return next;
+    });
+  }, []);
+
+  const markGrammar = useCallback((id: string) => {
+    save((value) => ({
+      ...value,
+      completedGrammarIds: [...new Set([...value.completedGrammarIds, id])],
+    }));
+  }, [save]);
+
+  const markQuiz = useCallback((id: string, correct: boolean, island: string) => {
+    let newlyUnlockedLabel: string | null = null;
+    save((value) => {
+      const alreadyCompleted = value.completedQuizIds.includes(id);
+      const nextCompleted = correct ? [...new Set([...value.completedQuizIds, id])] : value.completedQuizIds;
+      const nextIncorrect = correct
+        ? value.incorrectQuizIds.filter((entry) => entry !== id)
+        : [...new Set([...value.incorrectQuizIds, id])];
+
+      let nextUnlocked = mergeUnlocked(value.unlockedCosmetics);
+      let nextCoins = value.coins + (correct && !alreadyCompleted ? 15 : 0);
+      let nextBadges = value.earnedBadgeIslandIds;
+
+      if (correct && !alreadyCompleted) {
+        // Every 3 newly mastered quizzes unlocks a rare cosmetic
+        if (nextCompleted.length % 3 === 0) {
+          const nextItem = RARE_UNLOCK_ORDER.find((item) => !nextUnlocked.includes(item));
+          if (nextItem) {
+            nextUnlocked = [...nextUnlocked, nextItem];
+            newlyUnlockedLabel = findCosmeticLabel(nextItem);
+          }
+        }
+        // Check if entire island is mastered -> unlock exclusive Fuji Crown + island badge
+        const info = ISLAND_TOTALS[island];
+        if (info) {
+          const islandDoneCount = nextCompleted.filter((qId) => qId.startsWith(info.quizPrefix)).length;
+          if (islandDoneCount >= info.quizzes) {
+            nextBadges = [...new Set([...nextBadges, island])];
+            if (!nextUnlocked.includes('headwear:fuji-crown')) {
+              nextUnlocked = [...nextUnlocked, 'headwear:fuji-crown'];
+              newlyUnlockedLabel = findCosmeticLabel('headwear:fuji-crown');
+            }
+          }
+        }
+      }
+
+      if (correct && !nextBadges.includes(island) && value.earnedBadgeIslandIds.includes(island)) {
+        nextBadges = value.earnedBadgeIslandIds;
+      }
+
+      return {
+        ...value,
+        completedQuizIds: nextCompleted,
+        incorrectQuizIds: nextIncorrect,
+        earnedBadgeIslandIds: nextBadges,
+        coins: nextCoins,
+        unlockedCosmetics: nextUnlocked,
+      };
+    });
+    if (newlyUnlockedLabel) {
+      setLastUnlocked(newlyUnlockedLabel);
+    }
+  }, [save]);
+
+  const claimDailyBottleReward = useCallback(() => {
+    let unlockedLabel: string | null = null;
+    save((value) => {
+      const nextUnlocked = mergeUnlocked(value.unlockedCosmetics);
+      const nextItem = RARE_UNLOCK_ORDER.find((item) => !nextUnlocked.includes(item));
+      if (nextItem) {
+        nextUnlocked.push(nextItem);
+        unlockedLabel = findCosmeticLabel(nextItem);
+      }
+      return {
+        ...value,
+        coins: value.coins + 50,
+        dailyBottleCompletions: (value.dailyBottleCompletions ?? 0) + 1,
+        unlockedCosmetics: nextUnlocked,
+      };
+    });
+    if (unlockedLabel) setLastUnlocked(unlockedLabel);
+    return unlockedLabel;
+  }, [save]);
+
+  const setAppearance = useCallback((appearance: CharacterAppearance) => {
+    save((value) => ({ ...value, appearance }));
+  }, [save]);
+
+  const importProgress = useCallback((jsonOrCode: string) => {
+    const parsed = decodeSaveCode(jsonOrCode);
+    save(() => ({
+      ...initial,
+      ...parsed,
+      unlockedCosmetics: mergeUnlocked(parsed.unlockedCosmetics),
+      appearance: parsed.appearance ?? DEFAULT_APPEARANCE,
+    }));
+  }, [save]);
+
+  const exportProgress = useCallback(() => JSON.stringify(progress, null, 2), [progress]);
+  const exportSaveCode = useCallback(() => encodeSaveCode(progress), [progress]);
+  const clearLastUnlocked = useCallback(() => setLastUnlocked(null), []);
 
   return {
     progress,
-    markGrammar: (id: string) => save((value) => ({ ...value, completedGrammarIds: [...new Set([...value.completedGrammarIds, id])] })),
-    markQuiz: (id: string, correct: boolean, island: string) => save((value) => ({
-      ...value,
-      completedQuizIds: correct ? [...new Set([...value.completedQuizIds, id])] : value.completedQuizIds,
-      incorrectQuizIds: correct ? value.incorrectQuizIds.filter((entry) => entry !== id) : [...new Set([...value.incorrectQuizIds, id])],
-      earnedBadgeIslandIds: correct ? [...new Set([...value.earnedBadgeIslandIds, island])] : value.earnedBadgeIslandIds,
-    })),
-    importProgress: (json: string) => save(() => ({ ...initial, ...JSON.parse(json) })),
-    exportProgress: () => JSON.stringify(progress, null, 2),
+    lastUnlocked,
+    clearLastUnlocked,
+    markGrammar,
+    markQuiz,
+    claimDailyBottleReward,
+    setAppearance,
+    importProgress,
+    exportProgress,
+    exportSaveCode,
   };
 }

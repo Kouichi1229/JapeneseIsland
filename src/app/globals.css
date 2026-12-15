@@ -73,3 +73,60 @@
   .daily-option,.customizer-modal select,.shirt-swatch,.random-outfit-button,.customizer-done-button{min-height:44px}
 }
 @keyframes preview-sheet-in{from{transform:translateY(24px);opacity:.8}to{transform:translateY(0);opacity:1}}
+
+/* === Fast Travel Portal, Dual Tabs, Clean Quiz Cards & Cosmetic Studio === */
+.portal-trigger{cursor:pointer;border:1.5px solid #56d8f2;background:rgba(15,23,42,.88);color:#e0f7ff;padding:5px 12px;border-radius:999px;font-weight:700;font-size:.82rem;box-shadow:0 4px 14px rgba(36,205,228,.35);transition:transform .15s ease,background .15s ease}
+.portal-trigger:hover{transform:translateY(-2px) scale(1.04);background:#0f172a}
+.portal-hud-button{border:1px solid #38bdf8;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;padding:6px 12px;border-radius:999px;font-weight:700;font-size:.82rem;cursor:pointer}
+.portal-modal{max-width:780px;width:min(94vw,780px);max-height:84vh;overflow-y:auto;padding:24px;position:relative}
+.portal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;margin-top:14px}
+.portal-island-btn{text-align:left;padding:12px;border-radius:12px;border:1.5px solid rgba(100,116,139,.25);background:rgba(255,255,255,.85);cursor:pointer;transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease;display:flex;flex-direction:column;gap:5px}
+.portal-island-btn:hover,.portal-island-btn.active{transform:translateY(-2px);border-color:#0284c7;box-shadow:0 6px 16px rgba(2,132,199,.18)}
+.portal-island-top{display:flex;align-items:center;gap:6px;font-size:.94rem}
+.portal-island-top strong{flex:1;color:#1e293b}
+.portal-pct{font-size:.78rem;font-weight:700;color:#0369a1;background:#e0f2fe;padding:2px 7px;border-radius:999px}
+.portal-island-btn small{color:#64748b;font-size:.76rem}
+.portal-bar{height:5px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:2px}
+.portal-bar i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#6366f1);border-radius:999px}
+
+.unlock-toast{position:fixed;bottom:20px;right:20px;z-index:90;background:linear-gradient(135deg,#1e293b,#312e81);color:#fff;padding:12px 16px;border-radius:14px;box-shadow:0 12px 28px rgba(15,23,42,.35);display:flex;align-items:center;gap:12px;border:1px solid rgba(250,204,21,.45);max-width:92vw}
+.unlock-toast>div{display:flex;align-items:center;gap:8px}
+.unlock-toast-btn{background:#facc15;color:#1e293b;border:none;padding:5px 10px;border-radius:8px;font-weight:700;font-size:.82rem;cursor:pointer;text-decoration:none}
+.unlock-toast-close{background:transparent;border:none;color:#cbd5e1;font-size:1.1rem;cursor:pointer}
+
+.cosmetic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;margin-top:6px}
+.cosmetic-chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;font-size:.86rem;font-weight:600;text-align:left}
+.cosmetic-chip.selected{border-color:#4f46e5;background:#eef2ff;color:#312e81}
+.cosmetic-chip.locked,.shirt-swatch.locked{opacity:.58;cursor:not-allowed;background:#f1f5f9;border-style:dashed}
+.cosmetic-chip small{font-size:.7rem;color:#64748b;font-weight:400;line-height:1.25}
+.savecode-box{margin-top:12px;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0}
+.savecode-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.savecode-actions input{flex:1;min-width:160px;padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:.82rem}
+.savecode-notice{margin:6px 0 0;font-size:.8rem;color:#0f766e;font-weight:600}
+
+.island-tabs{display:flex;gap:10px;margin:18px 0 22px;flex-wrap:wrap}
+.island-tab{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:14px;border:1.5px solid #cbd5e1;background:#fff;font-size:.96rem;font-weight:700;color:#334155;cursor:pointer;transition:all .15s ease}
+.island-tab:hover{border-color:#6366f1;color:#312e81}
+.island-tab.active{background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;border-color:#4f46e5;box-shadow:0 6px 16px rgba(79,70,229,.25)}
+.tab-badge{font-size:.78rem;padding:2px 8px;border-radius:999px;background:rgba(15,23,42,.08)}
+.island-tab.active .tab-badge{background:rgba(255,255,255,.22);color:#fff}
+
+.quiz-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.quiz-mastered-pill{font-size:.76rem;font-weight:700;color:#15803d;background:#dcfce7;padding:3px 9px;border-radius:999px}
+.quiz-meta-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.quiz-pill{font-size:.82rem;padding:4px 10px;border-radius:999px;line-height:1.4}
+.quiz-pill.context{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.quiz-pill.zh{background:#e0f2fe;color:#075985;border:1px solid #bae6fd}
+.quiz-ja-sentence{font-size:1.32rem;font-weight:700;line-height:1.65;color:#0f172a;background:#f8fafc;border-left:4px solid #6366f1;padding:12px 16px;border-radius:10px;margin:8px 0 10px;white-space:pre-line}
+.quiz-instruction{font-size:.86rem;color:#64748b;margin:0 0 12px}
+.quiz-option{display:flex;align-items:center;gap:10px}
+.quiz-option .opt-letter{font-weight:700}
+.quiz-option .opt-text{font-size:1.05rem;font-weight:600}
+.quiz-option.is-correct{border-color:#16a34a!important;background:#dcfce7!important;color:#14532d!important}
+.quiz-option.is-wrong{border-color:#dc2626!important;background:#fee2e2!important;color:#7f1d1d!important}
+.quiz-feedback{margin-top:12px;padding:12px 14px;border-radius:10px;white-space:pre-line;line-height:1.65}
+.quiz-feedback.correct{background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d}
+.quiz-feedback.incorrect{background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d}
+.fillin-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.fillin-input{flex:1;min-width:200px;padding:10px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-size:1rem}
+.fillin-submit{padding:10px 16px;border-radius:10px;border:none;background:#4f46e5;color:#fff;font-weight:700;cursor:pointer}
