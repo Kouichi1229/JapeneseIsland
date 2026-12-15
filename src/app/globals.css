@@ -130,3 +130,136 @@
 .fillin-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .fillin-input{flex:1;min-width:200px;padding:10px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-size:1rem}
 .fillin-submit{padding:10px 16px;border-radius:10px;border:none;background:#4f46e5;color:#fff;font-weight:700;cursor:pointer}
+
+/* === Dual Theme System: Milk Tea Cream (Default) & Night Sea === */
+.site-nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:.85rem 4vw}
+.site-nav-links{display:flex;align-items:center;gap:22px;font-weight:700}
+.theme-pill-switch{display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:999px;border:1px solid #C3BAAA;background:#EBDCCB;box-shadow:0 2px 8px rgba(62,54,57,.08)}
+.theme-pill-btn{border:0;border-radius:999px;padding:6px 13px;font-size:.82rem;font-weight:750;background:transparent;color:#5C5357;transition:all .16s ease}
+.theme-pill-btn.active{background:#91818A;color:#FFFFFF;box-shadow:0 2px 8px rgba(145,129,138,.35)}
+
+html[data-theme="milk-tea"] body{background:linear-gradient(160deg,#FAF8D4 0%,#F5F0DF 100%);color:#2D2926;min-height:100vh}
+html[data-theme="milk-tea"] .site-nav{background:rgba(250,248,212,.82);backdrop-filter:blur(10px);border-bottom:1px solid #C3BAAA;color:#2D2926}
+html[data-theme="milk-tea"] .site-nav-links a:hover{color:#91818A}
+html[data-theme="milk-tea"] .panel,
+html[data-theme="milk-tea"] .comparison-section,
+html[data-theme="milk-tea"] .quiz-section,
+html[data-theme="milk-tea"] .grammar-card,
+html[data-theme="milk-tea"] .kana-chart-section,
+html[data-theme="milk-tea"] .portal-modal,
+html[data-theme="milk-tea"] .customizer-modal,
+html[data-theme="milk-tea"] .daily-modal{background:#EBDCCB;border:1px solid #C3BAAA;color:#2D2926;box-shadow:0 8px 24px rgba(62,54,57,.08)}
+html[data-theme="milk-tea"] .island-page{color:#2D2926}
+html[data-theme="milk-tea"] .island-heading h1,
+html[data-theme="milk-tea"] .comparison-section h2,
+html[data-theme="milk-tea"] .knowledge-section>h2,
+html[data-theme="milk-tea"] .quiz-section h2,
+html[data-theme="milk-tea"] .grammar-card-heading h3,
+html[data-theme="milk-tea"] .kana-chart-header h2{color:#2D2926}
+html[data-theme="milk-tea"] .eyebrow,
+html[data-theme="milk-tea"] .quiz-number,
+html[data-theme="milk-tea"] .connection-block b,
+html[data-theme="milk-tea"] .examples-list>b{color:#91818A}
+html[data-theme="milk-tea"] .section-hint,
+html[data-theme="milk-tea"] .kana-chart-header p,
+html[data-theme="milk-tea"] .example-context,
+html[data-theme="milk-tea"] .quiz-instruction,
+html[data-theme="milk-tea"] .origin-note,
+html[data-theme="milk-tea"] .origin-comparison p,
+html[data-theme="milk-tea"] .kana-chart-footnote{color:#5C5357}
+html[data-theme="milk-tea"] .tag{background:#EBDCCB;border:1px solid #C3BAAA;color:#3E3639;font-weight:700}
+html[data-theme="milk-tea"] .tag:hover{background:#B2A3B5;color:#FFFFFF;border-color:#91818A}
+html[data-theme="milk-tea"] .nuance-chip,
+html[data-theme="milk-tea"] .count-pill{background:#B2A3B5;color:#FFFFFF;font-weight:700}
+html[data-theme="milk-tea"] .related-link{background:#FAF8D4;border:1px solid #C3BAAA;color:#3E3639}
+html[data-theme="milk-tea"] .related-link:hover{background:#91818A;color:#FFFFFF;border-color:#91818A}
+html[data-theme="milk-tea"] .connection-block{background:#F5F0DF;border-left:4px solid #91818A;color:#2D2926}
+html[data-theme="milk-tea"] .example-row{background:#FAF8D4;border:1px solid #C3BAAA}
+html[data-theme="milk-tea"] .example-japanese{color:#2D2926}
+html[data-theme="milk-tea"] .example-chinese{color:#5C5357}
+html[data-theme="milk-tea"] .comparison-table th{color:#5C5357;border-bottom:1px solid #C3BAAA}
+html[data-theme="milk-tea"] .comparison-table td{border-bottom:1px solid #C3BAAA;color:#3E3639}
+html[data-theme="milk-tea"] .comparison-table th:first-child,
+html[data-theme="milk-tea"] .comparison-table td:first-child{background:#EBDCCB;color:#2D2926;box-shadow:2px 0 6px rgba(62,54,57,.08)}
+html[data-theme="milk-tea"] .comparison-table a:hover{color:#91818A}
+html[data-theme="milk-tea"] .level-filter,
+html[data-theme="milk-tea"] .kana-tab,
+html[data-theme="milk-tea"] .kana-mode,
+html[data-theme="milk-tea"] .island-tab{background:#FAF8D4;border:1.5px solid #C3BAAA;color:#3E3639}
+html[data-theme="milk-tea"] .level-filter.active,
+html[data-theme="milk-tea"] .kana-tab.active,
+html[data-theme="milk-tea"] .kana-mode.active,
+html[data-theme="milk-tea"] .island-tab.active{background:#91818A;border-color:#91818A;color:#FFFFFF;box-shadow:0 6px 16px rgba(145,129,138,.28)}
+html[data-theme="milk-tea"] .island-tab .tab-badge{background:#EBDCCB;color:#3E3639}
+html[data-theme="milk-tea"] .island-tab.active .tab-badge{background:rgba(255,255,255,.24);color:#FFFFFF}
+html[data-theme="milk-tea"] .quiz-card{background:#FAF8D4;border:1.5px solid #C3BAAA;color:#2D2926}
+html[data-theme="milk-tea"] .quiz-ja-sentence{background:#EBDCCB;border-left:4px solid #91818A;color:#2D2926}
+html[data-theme="milk-tea"] .quiz-option{background:#EBDCCB;border:1.5px solid #C3BAAA;color:#2D2926}
+html[data-theme="milk-tea"] .quiz-option:hover{background:#F5F0DF;border-color:#91818A}
+html[data-theme="milk-tea"] .quiz-option span,
+html[data-theme="milk-tea"] .quiz-option .opt-letter{color:#91818A}
+html[data-theme="milk-tea"] .quiz-pill.context{background:#EBDCCB;color:#3E3639;border:1px solid #C3BAAA}
+html[data-theme="milk-tea"] .quiz-pill.zh{background:#F5F0DF;color:#5C5357;border:1px solid #C3BAAA}
+html[data-theme="milk-tea"] .fillin-input,
+html[data-theme="milk-tea"] .quiz-card input{background:#FAF8D4;border:1.5px solid #C3BAAA;color:#2D2926}
+html[data-theme="milk-tea"] .fillin-submit,
+html[data-theme="milk-tea"] .portal-hud-button,
+html[data-theme="milk-tea"] .customizer-done-button,
+html[data-theme="milk-tea"] .passport-daily-button{background:#91818A;color:#FFFFFF;border-color:#91818A}
+html[data-theme="milk-tea"] .portal-bar i{background:linear-gradient(90deg,#B2A3B5,#91818A)}
+html[data-theme="milk-tea"] .portal-pct{background:#B2A3B5;color:#FFFFFF}
+html[data-theme="milk-tea"] .portal-island-btn{background:#FAF8D4;border-color:#C3BAAA;color:#2D2926}
+html[data-theme="milk-tea"] .portal-island-btn:hover,
+html[data-theme="milk-tea"] .portal-island-btn.active{border-color:#91818A;background:#F5F0DF}
+html[data-theme="milk-tea"] .portal-island-top strong{color:#2D2926}
+html[data-theme="milk-tea"] .portal-island-btn small{color:#5C5357}
+html[data-theme="milk-tea"] .kana-cell{background:#FAF8D4;border-color:#C3BAAA;color:#2D2926}
+html[data-theme="milk-tea"] .kana-cell:hover,
+html[data-theme="milk-tea"] .kana-cell.selected{background:#EBDCCB;border-color:#91818A}
+html[data-theme="milk-tea"] .kana-secondary{color:#91818A}
+html[data-theme="milk-tea"] .kana-origin-card,
+html[data-theme="milk-tea"] .origin-comparison section{background:#FAF8D4;border:1px solid #C3BAAA;color:#2D2926}
+html[data-theme="milk-tea"] .origin-comparison h4{color:#91818A}
+html[data-theme="milk-tea"] .learned-toggle{background:#FAF8D4;border-color:#C3BAAA;color:#3E3639}
+html[data-theme="milk-tea"] .learned-toggle.is-learned{background:#91818A;border-color:#91818A;color:#FFFFFF}
+html[data-theme="milk-tea"] .flat-island-card{background:#EBDCCB;color:#2D2926}
+html[data-theme="milk-tea"] .flat-island-card small{color:#5C5357}
+html[data-theme="milk-tea"] .world-action{background:#FAF8D4;border-color:#C3BAAA;color:#2D2926}
+html[data-theme="milk-tea"] .world-action.active{background:#91818A;color:#FFFFFF;border-color:#91818A}
+html[data-theme="milk-tea"] .passport-hud{background:linear-gradient(135deg,#EBDCCB,#F5F0DF);border-color:#C3BAAA;color:#2D2926}
+html[data-theme="milk-tea"] .passport-stats{color:#5C5357}
+html[data-theme="milk-tea"] .island-preview{background:#EBDCCB;border-color:#C3BAAA;color:#2D2926}
+html[data-theme="milk-tea"] .global-trial{background:linear-gradient(145deg,#EBDCCB,#F5F0DF);border:1.5px solid #C3BAAA;color:#2D2926}
+html[data-theme="milk-tea"] .global-trial-heading h2{color:#2D2926}
+html[data-theme="milk-tea"] .global-trial-heading p:last-child{color:#5C5357}
+html[data-theme="milk-tea"] .trial-play,
+html[data-theme="milk-tea"] .trial-results{background:#FAF8D4;border:1px solid #C3BAAA;color:#2D2926}
+html[data-theme="milk-tea"] .trial-play h3,
+html[data-theme="milk-tea"] .trial-progress-row,
+html[data-theme="milk-tea"] .trial-progress-row span{color:#2D2926}
+html[data-theme="milk-tea"] .trial-option{background:#EBDCCB;border-color:#C3BAAA;color:#2D2926}
+html[data-theme="milk-tea"] .trial-option>span{background:#B2A3B5;color:#FFFFFF}
+html[data-theme="milk-tea"] .trial-start,
+html[data-theme="milk-tea"] .trial-next{background:#91818A;color:#FFFFFF}
+html[data-theme="milk-tea"] .trial-progress-track{background:#EBDCCB}
+html[data-theme="milk-tea"] .trial-progress-track>div{background:linear-gradient(90deg,#B2A3B5,#91818A)}
+html[data-theme="milk-tea"] .trial-score{background:#EBDCCB;color:#2D2926}
+html[data-theme="milk-tea"] .trial-score strong,
+html[data-theme="milk-tea"] .trial-score b{color:#91818A}
+html[data-theme="milk-tea"] .trial-level-stats>div{background:#EBDCCB;border-color:#C3BAAA}
+
+/* Night Sea Theme */
+html[data-theme="night-sea"] body{background:#0F172A;color:#F1F5F9}
+html[data-theme="night-sea"] .site-nav{background:rgba(15,23,42,.9);border-bottom:1px solid #334155;color:#F1F5F9}
+html[data-theme="night-sea"] .theme-pill-switch{background:#1E293B;border-color:#475569}
+html[data-theme="night-sea"] .theme-pill-btn{color:#CBD5E1}
+html[data-theme="night-sea"] .theme-pill-btn.active{background:#B2A3B5;color:#0F172A}
+html[data-theme="night-sea"] .panel,
+html[data-theme="night-sea"] .comparison-section,
+html[data-theme="night-sea"] .quiz-section{background:#1E293B;border-color:#334155}
+html[data-theme="night-sea"] .island-tab.active{background:linear-gradient(135deg,#91818A,#B2A3B5);border-color:#B2A3B5;color:#FFFFFF}
+html[data-theme="night-sea"] .quiz-ja-sentence{background:#0F172A;border-left-color:#B2A3B5;color:#F8FAFC}
+html[data-theme="night-sea"] .portal-bar i{background:linear-gradient(90deg,#B2A3B5,#38BDF8)}
+html[data-theme="night-sea"] .nuance-chip{background:#334155;color:#E2D9E5}
+html[data-theme="night-sea"] .eyebrow,
+html[data-theme="night-sea"] .quiz-number{color:#B2A3B5}

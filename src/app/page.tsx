@@ -12,6 +12,7 @@ import {
   isPetValue,
 } from '../data/cosmetics';
 import type { CharacterHeadwear, CharacterPet } from '../types';
+import { deterministicShuffle } from '../utils/shuffle';
 import WorldScene, { type WorldTheme } from '../components/world/WorldScene';
 
 const labels: Record<WorldTheme, string> = { day: '晴朗白天', sunset: '橘紅黃昏', night: '星空夜晚' };
@@ -77,6 +78,20 @@ export default function Home() {
   const unlockedSet = useMemo(() => new Set(progress.unlockedCosmetics), [progress.unlockedCosmetics]);
   const current = islands.find((island) => island.id === selected);
   const question = dailyQuestions[dailyIndex(today || localDate())];
+
+  useEffect(() => {
+    try {
+      const savedSiteTheme = localStorage.getItem('jli-site-theme');
+      if (savedSiteTheme === 'night-sea') setTheme('night');
+      else if (savedSiteTheme === 'milk-tea') setTheme('day');
+    } catch { /* ignore */ }
+    const onThemeChange = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail;
+      setTheme(detail === 'night-sea' ? 'night' : 'day');
+    };
+    window.addEventListener('jli-theme-change', onThemeChange);
+    return () => window.removeEventListener('jli-theme-change', onThemeChange);
+  }, []);
 
   useEffect(() => {
     const media = window.matchMedia('(max-width: 767px)');
@@ -273,7 +288,7 @@ export default function Home() {
 
     {dailyOpen && <div className="daily-modal-backdrop" role="presentation" onClick={() => setDailyOpen(false)}><section className="daily-modal panel" role="dialog" aria-modal="true" aria-labelledby="daily-title" onClick={(event) => event.stopPropagation()}>
       <button className="daily-modal-close" onClick={() => setDailyOpen(false)} aria-label="關閉">×</button><p className="eyebrow">{today} · 每日限定</p><h2 id="daily-title">🧴 今日漂流瓶：N1/N2 一題挑戰</h2><p className="daily-prompt">{question.prompt}</p>
-      <div className="daily-options">{question.options.map((option) => <button key={option} className={`daily-option ${dailyAnswer === option ? (option === question.answer ? 'correct' : 'wrong') : ''}`} disabled={daily.claimedDate === today} onClick={() => answerDaily(option)}>{option}</button>)}</div>
+      <div className="daily-options">{deterministicShuffle(question.options, today || localDate()).map((option) => <button key={option} className={`daily-option ${dailyAnswer === option ? (option === question.answer ? 'correct' : 'wrong') : ''}`} disabled={daily.claimedDate === today} onClick={() => answerDaily(option)}>{option}</button>)}</div>
       {dailyFeedback && <p className={`daily-feedback ${dailyAnswer === question.answer ? 'success' : ''}`}>{dailyFeedback}</p>}
       <p className="daily-reward-note">答對可收集紀念章、獲得 50 EXP ＋ 50 金幣，並自動解鎖一件稀有裝扮配件！已收集 {daily.stamps} 枚。</p>
     </section></div>}

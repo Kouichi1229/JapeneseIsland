@@ -38,6 +38,7 @@ import FillInQuiz from '../../../components/quiz/FillInQuiz';
 import GrammarCard from '../../../components/island/GrammarCard';
 import KanaChart from '../../../components/island/KanaChart';
 import GlobalTrial from '../../../components/quiz/GlobalTrial';
+import { deterministicShuffle } from '../../../utils/shuffle';
 
 const grammarByIsland: Record<string, GrammarItem[]> = {
   'kana-island': kana.grammars, 'particle-island': particle.grammars, 'verb-island': verb.grammars, 'adjective-island': adjective.grammars,
@@ -229,7 +230,7 @@ export default function IslandPage() {
             ) : (
               <>
                 <div className="quiz-options">
-                  {q.options?.map((o, j) => {
+                  {deterministicShuffle(q.options ?? [], q.id).map((o, j) => {
                     const isPicked = pickedOption[q.id] === o;
                     const isRight = q.correctAnswers.includes(o);
                     const cls = fb
