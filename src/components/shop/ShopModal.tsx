@@ -62,7 +62,7 @@ export default function ShopModal({
 
   const buySouvenir = () => {
     if (souvenirOwned) {
-      setNotice('🎁 這件名產已經收藏在全國名產展示櫃中囉！');
+      setNotice('🎁 這件名產已經收藏在和風伴手禮圖鑑冊中囉！');
       return;
     }
     if (coins < shop.souvenir.price) {
@@ -70,7 +70,7 @@ export default function ShopModal({
       return;
     }
     if (onBuySouvenir(shop.souvenir.id, shop.souvenir.price)) {
-      setNotice(`🎉 已收藏「${shop.souvenir.chineseName}」！可至「裝扮小人與收藏櫃 → 🎁 全國名產展示櫃」查看例句卡。`);
+      setNotice(`🎉 已收藏「${shop.souvenir.chineseName}」！可至「裝扮小人與收藏櫃 → 🎁 和風伴手禮圖鑑冊」查看例句卡。`);
     } else {
       setNotice('⚠️ 購買未完成，請再試一次。');
     }
@@ -119,7 +119,7 @@ export default function ShopModal({
             <small>{shop.souvenir.exampleZh}</small>
           </div>
           <button type="button" className={`shop-buy ${souvenirOwned ? 'owned' : ''}`} onClick={buySouvenir} disabled={souvenirOwned}>
-            {souvenirOwned ? '🎁 已收入全國名產展示櫃' : `🛍️ 收藏名產（${shop.souvenir.price} 幣）`}
+            {souvenirOwned ? '🎁 已收入和風伴手禮圖鑑冊' : `🛍️ 收藏名產（${shop.souvenir.price} 幣）`}
           </button>
         </article>
       </div>

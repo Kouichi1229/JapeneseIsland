@@ -324,33 +324,66 @@ html[data-theme="night-sea"] .hair-color-chip{background:#1E293B;color:#E2E8F0;b
 html[data-theme="night-sea"] .hair-color-chip.selected{border-color:#B2A3B5;box-shadow:0 0 0 2px rgba(178,163,181,.3)}
 html[data-theme="night-sea"] .savecode-hint{color:#94A3B8}
 
-/* === Souvenir collection === */
+/* === Souvenir illustrated guide === */
 .souvenir-collection{margin-top:6px}
-.souvenir-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.souvenir-card{border:1px solid #C3BAAA;border-radius:14px;padding:12px;background:rgba(255,255,255,.4);display:flex;flex-direction:column;gap:6px}
-.souvenir-card.locked{opacity:.72;border-style:dashed}
-.souvenir-card.owned{background:linear-gradient(150deg,rgba(255,255,255,.6),rgba(235,220,203,.5));border-color:#B2A3B5}
-.souvenir-head{display:flex;align-items:center;gap:9px}
-.souvenir-emoji{font-size:1.6rem;line-height:1}
-.souvenir-head strong{display:block;font-size:.9rem;color:#2D2926}
-.souvenir-head small{font-size:.72rem;color:#5C5357}
-.souvenir-price{margin-left:auto;font-size:.72rem;font-weight:800;color:#91818A;white-space:nowrap}
-.souvenir-name{margin:0;font-size:1.05rem;font-weight:800;color:#3E3639}
-.souvenir-name span{font-size:.8rem;font-weight:600;color:#5C5357}
-.souvenir-romaji{margin:0;font-size:.72rem;letter-spacing:.05em;color:#91818A;text-transform:uppercase}
-.souvenir-desc{margin:0;font-size:.78rem;line-height:1.6;color:#5C5357}
-.souvenir-example{margin-top:auto;padding:8px 10px;border-radius:10px;background:rgba(250,248,212,.75);border:1px solid #C3BAAA}
-.souvenir-example p{margin:0;font-size:.82rem;font-weight:700;color:#2D2926}
-.souvenir-example small{font-size:.72rem;color:#5C5357}
-html[data-theme="night-sea"] .souvenir-card{background:rgba(30,41,59,.7);border-color:#475569}
-html[data-theme="night-sea"] .souvenir-card.owned{background:rgba(51,65,85,.7);border-color:#64748B}
-html[data-theme="night-sea"] .souvenir-head strong,
-html[data-theme="night-sea"] .souvenir-name,
+.souvenir-book-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:12px}
+.souvenir-book-head h3{margin:.15rem 0 .3rem;font-size:1.15rem;color:#3E3639}
+.souvenir-book-head .section-hint{margin:0;max-width:62ch}
+.souvenir-book-progress{flex:none;width:120px;display:grid;gap:5px;justify-items:end;text-align:right}
+.souvenir-book-progress strong{font-size:1.5rem;line-height:1;color:#B5473C}
+.souvenir-book-progress strong span{font-size:.8rem;color:#8B7A80}
+.souvenir-book-progress small{font-size:.68rem;color:#8B7A80;font-weight:800}
+.souvenir-progress-track{width:100%;height:7px;border-radius:999px;background:#e6ddce;overflow:hidden}
+.souvenir-progress-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#d96b5a,#e6b45c);transition:width .35s}
+.souvenir-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;align-items:start}
+.souvenir-card{position:relative;border:1px solid #d6c8b2;border-radius:16px;background:rgba(255,255,255,.5);overflow:hidden;transition:border-color .18s,box-shadow .18s,transform .18s}
+.souvenir-card:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(87,65,45,.14)}
+.souvenir-card.owned{border-color:#c99a92;background:linear-gradient(155deg,rgba(255,253,246,.85),rgba(248,232,220,.72))}
+.souvenir-card.locked{border-style:dashed;background:rgba(245,241,232,.6)}
+.souvenir-card.expanded{box-shadow:0 12px 26px rgba(87,65,45,.18);border-color:#b5473c}
+.souvenir-tile{display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;color:inherit}
+.souvenir-art{position:relative;aspect-ratio:1/1;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,#fffdf6,#f0e6d4 72%,#e5d7c0);border-bottom:1px solid rgba(182,164,138,.4);overflow:hidden}
+.souvenir-card.owned .souvenir-art{background:radial-gradient(circle at 50% 36%,#fffef8,#f8ead8 68%,#eed7bf)}
+.souvenir-card.locked .souvenir-art{background:radial-gradient(circle at 50% 40%,#f4f0e8,#e3dbcd 75%,#d8cebd)}
+.souvenir-art svg{width:88%;height:88%;display:block;filter:drop-shadow(0 3px 3px rgba(74,52,30,.18))}
+.souvenir-card.locked .souvenir-art svg{filter:grayscale(1) brightness(.42);opacity:.55}
+.souvenir-art-index{position:absolute;left:8px;top:7px;font-size:.62rem;font-weight:900;letter-spacing:.08em;color:#9c8b74;background:rgba(255,255,255,.65);border-radius:999px;padding:2px 6px}
+.souvenir-art-lock{position:absolute;inset:auto 8px 8px auto;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(58,52,46,.72);font-size:.9rem;color:#fff}
+.souvenir-stamp{position:absolute;right:8px;top:8px;display:grid;place-items:center;width:44px;height:44px;padding:2px;border:2px solid #c8323f;border-radius:7px;background:rgba(255,250,244,.78);color:#c8323f;font-size:.52rem;font-weight:900;line-height:1.05;letter-spacing:.02em;writing-mode:vertical-rl;transform:rotate(-12deg);box-shadow:inset 0 0 0 2px rgba(200,50,63,.28),0 2px 6px rgba(200,50,63,.2)}
+.souvenir-tile-body{display:grid;gap:3px;padding:9px 11px 11px}
+.souvenir-tile-body strong{font-size:.86rem;line-height:1.35;color:#2D2926}
+.souvenir-tile-body small{font-size:.7rem;color:#7a6a70;line-height:1.35}
+.souvenir-tile-hint{font-size:.66rem;font-weight:800;color:#9a8574;letter-spacing:.02em}
+.souvenir-tile-hint.owned{color:#b5473c}
+.souvenir-detail{display:grid;gap:6px;padding:10px 12px 13px;border-top:1px dashed #d6c8b2;background:rgba(255,252,244,.75);animation:souvenir-detail-in .22s ease}
+.souvenir-detail.locked{background:rgba(243,238,228,.9)}
+@keyframes souvenir-detail-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.souvenir-detail-jp{margin:0;font-size:1rem;font-weight:850;color:#3E3639}
+.souvenir-detail-jp span{font-size:.76rem;font-weight:650;color:#7a6a70}
+.souvenir-detail-romaji{margin:0;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:#a08c94}
+.souvenir-detail-desc{margin:0;font-size:.76rem;line-height:1.65;color:#5C5357}
+.souvenir-detail-locked-title{margin:0;font-size:.82rem;font-weight:850;color:#8a5a3b}
+.souvenir-example{padding:8px 10px;border-radius:10px;background:rgba(250,248,212,.8);border:1px solid #d6c8b2}
+.souvenir-example p{margin:0;font-size:.8rem;font-weight:750;color:#2D2926;line-height:1.55}
+.souvenir-example small{font-size:.7rem;color:#5C5357}
+.souvenir-detail-source{font-size:.66rem;color:#8a7a80}
+html[data-theme="night-sea"] .souvenir-book-head h3,
+html[data-theme="night-sea"] .souvenir-tile-body strong,
+html[data-theme="night-sea"] .souvenir-detail-jp,
 html[data-theme="night-sea"] .souvenir-example p{color:#F1F5F9}
-html[data-theme="night-sea"] .souvenir-head small,
-html[data-theme="night-sea"] .souvenir-desc,
+html[data-theme="night-sea"] .souvenir-book-head .section-hint,
+html[data-theme="night-sea"] .souvenir-tile-body small,
+html[data-theme="night-sea"] .souvenir-detail-desc,
 html[data-theme="night-sea"] .souvenir-example small{color:#CBD5E1}
-html[data-theme="night-sea"] .souvenir-example{background:rgba(15,23,42,.7);border-color:#475569}
+html[data-theme="night-sea"] .souvenir-card{background:rgba(30,41,59,.72);border-color:#475569}
+html[data-theme="night-sea"] .souvenir-card.owned{background:linear-gradient(155deg,rgba(51,65,85,.82),rgba(63,58,78,.75));border-color:#8f7a86}
+html[data-theme="night-sea"] .souvenir-card.locked{background:rgba(23,33,48,.7)}
+html[data-theme="night-sea"] .souvenir-art{background:radial-gradient(circle at 50% 38%,#2c3a50,#202c3e 72%,#182233)}
+html[data-theme="night-sea"] .souvenir-card.owned .souvenir-art{background:radial-gradient(circle at 50% 36%,#3b4b63,#2a374b 70%,#1d283a)}
+html[data-theme="night-sea"] .souvenir-detail{background:rgba(15,23,42,.78);border-color:#475569}
+html[data-theme="night-sea"] .souvenir-example{background:rgba(15,23,42,.8);border-color:#475569}
+html[data-theme="night-sea"] .souvenir-stamp{background:rgba(20,28,44,.8);color:#f08a93;border-color:#f08a93;box-shadow:inset 0 0 0 2px rgba(240,138,147,.3)}
+html[data-theme="night-sea"] .souvenir-progress-track{background:#334155}
 
 /* === Island souvenir shop modal === */
 .shop-modal{width:min(680px,100%);max-height:min(88vh,780px);overflow:auto}
@@ -432,3 +465,8 @@ html[data-theme="night-sea"] .verb-library-card dd{color:#F1F5F9}
 html[data-theme="night-sea"] .verb-library-card header span,
 html[data-theme="night-sea"] .verb-library-mnemonic{color:#94A3B8}
 html[data-theme="night-sea"] .verb-library-more{background:#1E293B;color:#E2E8F0;border-color:#475569}
+
+/* === Spot floating name tags === */
+.spot-name-tag{display:inline-block;padding:3px 8px;border:1px solid rgba(255,255,255,.85);border-radius:999px;background:rgba(255,253,240,.82);color:#35505c;font-size:10px;font-weight:800;white-space:nowrap;box-shadow:0 3px 10px rgba(24,54,74,.2);backdrop-filter:blur(6px)}
+.spot-name-tag.visited{background:rgba(255,246,204,.9);border-color:#f0c95a;color:#7a5a10}
+html[data-theme="night-sea"] .spot-name-tag{background:rgba(15,23,42,.82);color:#E2E8F0;border-color:#64748B}

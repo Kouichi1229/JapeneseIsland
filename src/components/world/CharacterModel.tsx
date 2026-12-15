@@ -21,39 +21,38 @@ export const HAIR_COLOR_HEX: Record<CharacterHairColor, string> = {
 
 const SKIN = '#f4cba7';
 const SKIN_SHADE = '#e3b28d';
-const EYE = '#1b1722';
-const MOUTH = '#c4605f';
-const BLUSH = '#f19aa9';
+const EYE = '#2B1E1A';
+const MOUTH = '#c8403f';
+const BLUSH = '#FF8FA3';
+const HEAD_CENTER_Y = 0.99;
+const HEAD_RADIUS = 0.42;
 
+// 所有五官座標皆以頭部中心 [0, 0, 0]、半徑 0.42、正面 +Z 為基準
 function Face() {
   return <group>
     {[-1, 1].map((side) => (
       <group key={`eye-${side}`}>
-        <mesh position={[side * 0.135, 1.0, 0.30]} scale={[1, 1.28, 0.55]}>
-          <sphereGeometry args={[0.075, 14, 12]} />
-          <meshStandardMaterial color={EYE} roughness={0.26} metalness={0.08} />
+        <mesh position={[side * 0.14, -0.03, 0.405]} scale={[0.045, 0.065, 0.02]}>
+          <sphereGeometry args={[1, 20, 16]} />
+          <meshStandardMaterial color={EYE} roughness={0.22} metalness={0.08} />
         </mesh>
-        <mesh position={[side * 0.135 - 0.026, 1.034, 0.337]} scale={[1, 1, 0.7]}>
-          <sphereGeometry args={[0.026, 8, 8]} />
+        <mesh position={[side * 0.14 - 0.012, -0.012, 0.422]}>
+          <sphereGeometry args={[0.015, 10, 10]} />
           <meshBasicMaterial color="#ffffff" toneMapped={false} />
         </mesh>
-        <mesh position={[side * 0.135 + 0.024, 0.976, 0.337]} scale={[1, 1, 0.7]}>
-          <sphereGeometry args={[0.012, 6, 6]} />
-          <meshBasicMaterial color="#ffffff" toneMapped={false} />
-        </mesh>
-        <mesh position={[side * 0.2, 0.9, 0.276]} scale={[1, 0.55, 0.3]}>
-          <sphereGeometry args={[0.078, 10, 8]} />
-          <meshStandardMaterial color={BLUSH} transparent opacity={0.55} roughness={0.9} depthWrite={false} />
+        <mesh position={[side * 0.22, -0.11, 0.375]} rotation={[0.26, side * 0.574, 0]}>
+          <circleGeometry args={[0.045, 20]} />
+          <meshBasicMaterial color={BLUSH} transparent opacity={0.72} depthWrite={false} toneMapped={false} />
         </mesh>
       </group>
     ))}
-    <mesh position={[0, 0.9, 0.322]} rotation={[0, 0, Math.PI]}>
-      <torusGeometry args={[0.046, 0.011, 6, 14, Math.PI]} />
-      <meshStandardMaterial color={MOUTH} roughness={0.55} />
+    <mesh position={[0, -0.13, 0.405]} rotation={[0, 0, Math.PI]}>
+      <torusGeometry args={[0.04, 0.012, 8, 20, Math.PI]} />
+      <meshStandardMaterial color={MOUTH} roughness={0.5} />
     </mesh>
     {[-1, 1].map((side) => (
-      <mesh key={`ear-${side}`} position={[side * 0.35, 0.99, 0]} scale={[0.55, 1, 0.8]}>
-        <sphereGeometry args={[0.07, 8, 8]} />
+      <mesh key={`ear-${side}`} position={[side * 0.41, -0.02, 0]}>
+        <sphereGeometry args={[0.09, 12, 10]} />
         <meshStandardMaterial color={SKIN_SHADE} roughness={0.85} />
       </mesh>
     ))}
@@ -62,39 +61,41 @@ function Face() {
 
 function Hair({ style, color }: { style: CharacterHairstyle; color: string }) {
   return <group>
-    <mesh position={[0, 0.99, -0.01]} scale={[1.02, 1.06, 1.02]}>
-      <sphereGeometry args={[0.368, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56]} />
+    {/* 後腦與頭頂髮冠：半徑 0.44，中心 [0, 0.04, -0.04]，正面裁切露出臉頰 */}
+    <mesh position={[0, 0.04, -0.04]} castShadow>
+      <sphereGeometry args={[0.44, 32, 24, Math.PI * 0.806, Math.PI * 1.388, 0, Math.PI * 0.74]} />
       <meshStandardMaterial color={color} roughness={0.72} flatShading />
     </mesh>
-    <mesh position={[0, 0.93, -0.15]} scale={[1, 1.12, 0.72]}>
-      <sphereGeometry args={[0.33, 12, 10]} />
+    <mesh position={[0, 0.04, -0.04]} castShadow>
+      <sphereGeometry args={[0.44, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.31]} />
       <meshStandardMaterial color={color} roughness={0.72} flatShading />
     </mesh>
-    {[-0.16, 0, 0.16].map((x) => (
-      <mesh key={`bang-${x}`} position={[x, 1.185 - Math.abs(x) * 0.35, 0.28]} rotation={[0.35, 0, x * 0.9]}>
-        <coneGeometry args={[0.085, 0.2, 4]} />
+    {/* 前額劉海：y 0.20~0.36、前緣 z≈0.41，最低點高於眼睛 0.23 */}
+    {[-0.24, -0.12, 0, 0.12, 0.24].map((x) => (
+      <mesh key={`bang-${x}`} position={[x, 0.28, 0.395 - Math.abs(x) * 0.06]} rotation={[0.08, 0, Math.PI + x * 0.55]} scale={[1, 1, 0.45]}>
+        <coneGeometry args={[0.068, 0.16, 5]} />
         <meshStandardMaterial color={color} roughness={0.72} flatShading />
       </mesh>
     ))}
     {[-1, 1].map((side) => (
-      <mesh key={`side-${side}`} position={[side * 0.3, 0.93, 0.1]} rotation={[0.1, 0, side * 0.12]}>
-        <capsuleGeometry args={[0.075, 0.2, 3, 5]} />
+      <mesh key={`side-${side}`} position={[side * 0.4, -0.03, 0.04]} rotation={[0.08, 0, side * 0.14]}>
+        <capsuleGeometry args={[0.07, 0.24, 3, 6]} />
         <meshStandardMaterial color={color} roughness={0.72} flatShading />
       </mesh>
     ))}
     {style === 'bob' && <group>
-      <mesh position={[0, 1.11, 0.285]} scale={[1.5, 0.42, 0.4]}>
-        <sphereGeometry args={[0.22, 10, 8]} />
+      <mesh position={[0, 0.0, -0.12]} scale={[1.04, 1.16, 0.86]}>
+        <sphereGeometry args={[0.4, 16, 12]} />
         <meshStandardMaterial color={color} roughness={0.7} flatShading />
       </mesh>
       {[-1, 1].map((side) => (
-        <mesh key={`bob-${side}`} position={[side * 0.32, 0.82, 0.02]} scale={[0.8, 1.25, 0.8]}>
+        <mesh key={`bob-${side}`} position={[side * 0.35, -0.12, 0.0]} scale={[0.85, 1.2, 0.9]}>
           <sphereGeometry args={[0.16, 10, 8]} />
           <meshStandardMaterial color={color} roughness={0.7} flatShading />
         </mesh>
       ))}
     </group>}
-    {style === 'ponytail' && <group position={[0, 1.2, -0.3]}>
+    {style === 'ponytail' && <group position={[0, 0.18, -0.42]}>
       <mesh rotation={[0.6, 0, 0]} position={[0, 0.02, -0.12]}>
         <capsuleGeometry args={[0.1, 0.34, 3, 6]} />
         <meshStandardMaterial color={color} roughness={0.7} flatShading />
@@ -105,7 +106,7 @@ function Hair({ style, color }: { style: CharacterHairstyle; color: string }) {
       </mesh>
     </group>}
     {style === 'double-bun' && [-1, 1].map((side) => (
-      <group key={`bun-${side}`} position={[side * 0.24, 1.28, -0.06]}>
+      <group key={`bun-${side}`} position={[side * 0.27, 0.34, -0.02]}>
         <mesh><sphereGeometry args={[0.115, 10, 8]} /><meshStandardMaterial color={color} roughness={0.7} flatShading /></mesh>
         <mesh position={[0, -0.08, 0.03]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[0.075, 0.022, 5, 10]} />
@@ -614,10 +615,12 @@ export default function CharacterModel({
     <group ref={inner}>
       <Outfit outfit={appearance.outfit} showTowel={appearance.headwear === 'none'} />
       <mesh position={[0, 0.72, 0]}><cylinderGeometry args={[0.07, 0.085, 0.1, 6]} /><meshStandardMaterial color={SKIN} roughness={0.82} /></mesh>
-      <mesh position={[0, 0.99, 0]} castShadow><sphereGeometry args={[0.36, 16, 12]} /><meshStandardMaterial color={SKIN} roughness={0.78} /></mesh>
-      <Face />
-      <Hair style={appearance.hairStyle} color={hairColor} />
-      <Headwear kind={appearance.headwear} />
+      <group position={[0, HEAD_CENTER_Y, 0]}>
+        <mesh castShadow><sphereGeometry args={[HEAD_RADIUS, 32, 32]} /><meshStandardMaterial color={SKIN} roughness={0.78} /></mesh>
+        <Face />
+        <Hair style={appearance.hairStyle} color={hairColor} />
+        <group scale={1.15}><group position={[0, -HEAD_CENTER_Y, 0]}><Headwear kind={appearance.headwear} /></group></group>
+      </group>
       {([-1, 1] as const).map((side) => (
         <group key={`arm-${side}`} ref={side < 0 ? leftArm : rightArm} position={[side * 0.235, 0.66, 0]}>
           <mesh position={[0, -0.13, 0]}><capsuleGeometry args={[0.075, 0.18, 3, 6]} /><meshStandardMaterial color={sleeve} roughness={0.86} flatShading /></mesh>
