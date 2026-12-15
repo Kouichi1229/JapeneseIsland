@@ -1,14 +1,19 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CharacterAppearance, UserProgress } from '../types';
 import {
+  COSMETIC_ITEMS,
   DEFAULT_APPEARANCE,
   ISLAND_TOTALS,
+  OUTFIT_ITEMS,
   RARE_UNLOCK_ORDER,
   STARTER_COSMETIC_IDS,
   findCosmeticLabel,
+  normalizeCosmeticId,
+  shirtColorForOutfit,
 } from '../data/cosmetics';
+import { SOUVENIR_IDS } from '../data/islandShops';
 
 const STORAGE_KEY = 'jli-progress';
 
@@ -20,13 +25,24 @@ const initial: UserProgress = {
   visitedSpotIds: [],
   coins: 0,
   unlockedCosmetics: STARTER_COSMETIC_IDS,
+  purchasedSouvenirIds: [],
   appearance: DEFAULT_APPEARANCE,
   dailyBottleCompletions: 0,
   updatedAt: new Date().toISOString(),
 };
 
 function mergeUnlocked(list?: string[]): string[] {
-  return [...new Set([...STARTER_COSMETIC_IDS, ...(list ?? [])])];
+  return [...new Set([...STARTER_COSMETIC_IDS, ...(list ?? []).map(normalizeCosmeticId)])];
+}
+
+function mergeAppearance(raw?: Partial<CharacterAppearance> | null): CharacterAppearance {
+  const merged = { ...DEFAULT_APPEARANCE, ...(raw ?? {}) };
+  if (!raw?.outfit) {
+    const legacy = OUTFIT_ITEMS.find((item) => item.shirtColor === raw?.shirtColor);
+    merged.outfit = legacy?.value ?? DEFAULT_APPEARANCE.outfit;
+  }
+  merged.shirtColor = shirtColorForOutfit(merged.outfit);
+  return merged;
 }
 
 function encodeSaveCode(data: UserProgress): string {
@@ -50,6 +66,11 @@ function decodeSaveCode(raw: string): Partial<UserProgress> {
 export function useProgress() {
   const [progress, set] = useState<UserProgress>(initial);
   const [lastUnlocked, setLastUnlocked] = useState<string | null>(null);
+  const progressRef = useRef<UserProgress>(initial);
+
+  useEffect(() => {
+    progressRef.current = progress;
+  }, [progress]);
 
   useEffect(() => {
     try {
@@ -61,10 +82,11 @@ export function useProgress() {
           ...initial,
           ...parsed,
           unlockedCosmetics: mergeUnlocked(parsed.unlockedCosmetics),
-          appearance: parsed.appearance ?? (legacyLook ? { ...DEFAULT_APPEARANCE, ...JSON.parse(legacyLook) } : DEFAULT_APPEARANCE),
+          purchasedSouvenirIds: parsed.purchasedSouvenirIds ?? [],
+          appearance: mergeAppearance(parsed.appearance ?? (legacyLook ? JSON.parse(legacyLook) : null)),
         });
       } else if (legacyLook) {
-        set((curr) => ({ ...curr, appearance: { ...DEFAULT_APPEARANCE, ...JSON.parse(legacyLook) } }));
+        set((curr) => ({ ...curr, appearance: mergeAppearance(JSON.parse(legacyLook)) }));
       }
     } catch {
       /* fallback to clean local progress state */
@@ -73,9 +95,12 @@ export function useProgress() {
 
   const save = useCallback((update: (value: UserProgress) => UserProgress) => {
     set((current) => {
+      const updated = update(current);
       const next = {
-        ...update(current),
-        unlockedCosmetics: mergeUnlocked(update(current).unlockedCosmetics),
+        ...updated,
+        unlockedCosmetics: mergeUnlocked(updated.unlockedCosmetics),
+        purchasedSouvenirIds: updated.purchasedSouvenirIds ?? [],
+        appearance: mergeAppearance(updated.appearance),
         updatedAt: new Date().toISOString(),
       };
       try {
@@ -105,7 +130,7 @@ export function useProgress() {
         : [...new Set([...value.incorrectQuizIds, id])];
 
       let nextUnlocked = mergeUnlocked(value.unlockedCosmetics);
-      let nextCoins = value.coins + (correct && !alreadyCompleted ? 15 : 0);
+      const nextCoins = value.coins + (correct && !alreadyCompleted ? 15 : 0);
       let nextBadges = value.earnedBadgeIslandIds;
 
       if (correct && !alreadyCompleted) {
@@ -173,6 +198,37 @@ export function useProgress() {
     save((value) => ({ ...value, appearance }));
   }, [save]);
 
+  const purchaseCosmetic = useCallback((id: string, price: number): boolean => {
+    if (!COSMETIC_ITEMS.some((item) => item.id === id)) return false;
+    const current = progressRef.current;
+    if (current.unlockedCosmetics.includes(id) || current.coins < price) return false;
+    save((value) => (value.unlockedCosmetics.includes(id) || value.coins < price
+      ? value
+      : {
+        ...value,
+        coins: value.coins - price,
+        unlockedCosmetics: [...value.unlockedCosmetics, id],
+      }));
+    return true;
+  }, [save]);
+
+  const purchaseSouvenir = useCallback((id: string, price: number): boolean => {
+    if (!SOUVENIR_IDS.includes(id)) return false;
+    const current = progressRef.current;
+    const owned = current.purchasedSouvenirIds ?? [];
+    if (owned.includes(id) || current.coins < price) return false;
+    save((value) => {
+      const existing = value.purchasedSouvenirIds ?? [];
+      if (existing.includes(id) || value.coins < price) return value;
+      return {
+        ...value,
+        coins: value.coins - price,
+        purchasedSouvenirIds: [...existing, id],
+      };
+    });
+    return true;
+  }, [save]);
+
   const visitSpot = useCallback((spotId: string): boolean => {
     let newlyVisited = false;
     save((value) => {
@@ -194,7 +250,8 @@ export function useProgress() {
       ...initial,
       ...parsed,
       unlockedCosmetics: mergeUnlocked(parsed.unlockedCosmetics),
-      appearance: parsed.appearance ?? DEFAULT_APPEARANCE,
+      purchasedSouvenirIds: parsed.purchasedSouvenirIds ?? [],
+      appearance: mergeAppearance(parsed.appearance),
     }));
   }, [save]);
 
@@ -210,6 +267,8 @@ export function useProgress() {
     markQuiz,
     claimDailyBottleReward,
     setAppearance,
+    purchaseCosmetic,
+    purchaseSouvenir,
     visitSpot,
     importProgress,
     exportProgress,

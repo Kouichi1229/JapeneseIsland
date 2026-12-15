@@ -1,0 +1,131 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import type { IslandShop } from '../../data/islandShops';
+import { islands } from '../../data/islands';
+
+export interface ShopModalProps {
+  shop: IslandShop | null;
+  coins: number;
+  unlockedSet: Set<string>;
+  purchasedSouvenirIds: string[];
+  onClose: () => void;
+  onBuyCosmetic: (id: string, price: number) => boolean;
+  onBuySouvenir: (id: string, price: number) => boolean;
+  onEquip: (kind: 'headwear' | 'outfit', value: string) => void;
+}
+
+export default function ShopModal({
+  shop,
+  coins,
+  unlockedSet,
+  purchasedSouvenirIds,
+  onClose,
+  onBuyCosmetic,
+  onBuySouvenir,
+  onEquip,
+}: ShopModalProps) {
+  const [notice, setNotice] = useState('');
+  const [equipped, setEquipped] = useState(false);
+
+  useEffect(() => {
+    setNotice('');
+    setEquipped(false);
+  }, [shop?.islandId]);
+
+  if (!shop) return null;
+
+  const island = islands.find((entry) => entry.id === shop.islandId);
+  const cosmeticOwned = unlockedSet.has(shop.cosmetic.id);
+  const souvenirOwned = purchasedSouvenirIds.includes(shop.souvenir.id);
+  const cosmeticKindLabel = shop.cosmetic.kind === 'headwear' ? '限定頭飾' : '限定服裝';
+
+  const buyCosmetic = () => {
+    if (cosmeticOwned) {
+      onEquip(shop.cosmetic.kind, shop.cosmetic.value);
+      setEquipped(true);
+      setNotice(`✅ 已穿戴「${shop.cosmetic.label}」，回到 3D 地圖就能看見！`);
+      return;
+    }
+    if (coins < shop.cosmetic.price) {
+      setNotice(`💸 金幣不足，還差 ${shop.cosmetic.price - coins} 枚。去答題、打卡或玩歌牌賺金幣吧！`);
+      return;
+    }
+    if (onBuyCosmetic(shop.cosmetic.id, shop.cosmetic.price)) {
+      onEquip(shop.cosmetic.kind, shop.cosmetic.value);
+      setEquipped(true);
+      setNotice(`🎉 購買成功！已自動解鎖並穿戴「${shop.cosmetic.label}」。`);
+    } else {
+      setNotice('⚠️ 購買未完成，請再試一次。');
+    }
+  };
+
+  const buySouvenir = () => {
+    if (souvenirOwned) {
+      setNotice('🎁 這件名產已經收藏在全國名產展示櫃中囉！');
+      return;
+    }
+    if (coins < shop.souvenir.price) {
+      setNotice(`💸 金幣不足，還差 ${shop.souvenir.price - coins} 枚。`);
+      return;
+    }
+    if (onBuySouvenir(shop.souvenir.id, shop.souvenir.price)) {
+      setNotice(`🎉 已收藏「${shop.souvenir.chineseName}」！可至「裝扮小人與收藏櫃 → 🎁 全國名產展示櫃」查看例句卡。`);
+    } else {
+      setNotice('⚠️ 購買未完成，請再試一次。');
+    }
+  };
+
+  return <div className="daily-modal-backdrop" role="presentation" onClick={onClose}>
+    <section className={`shop-modal panel shop-${shop.boothStyle}`} role="dialog" aria-modal="true" aria-labelledby="shop-title" onClick={(event) => event.stopPropagation()}>
+      <button className="daily-modal-close" onClick={onClose} aria-label="關閉">×</button>
+      <p className="eyebrow">LOCAL SOUVENIR SHOP · {shop.prefecture}</p>
+      <h2 id="shop-title">🏪 {shop.shopName}</h2>
+      <p className="shop-tagline">{shop.tagline}</p>
+      <div className="shop-meta">
+        <span>🏝️ {island?.name ?? shop.islandId}</span>
+        <span>🪙 {coins} 金幣</span>
+        <span>🎁 名產 {souvenirOwned ? '已收藏' : '未收藏'}</span>
+      </div>
+
+      <div className="shop-grid">
+        <article className="shop-item">
+          <div className="shop-item-head">
+            <span className="shop-item-icon">{shop.cosmetic.icon}</span>
+            <div>
+              <p className="shop-item-kind">👘 {cosmeticKindLabel}</p>
+              <h3>{shop.cosmetic.label}</h3>
+            </div>
+            <span className="shop-item-price">{cosmeticOwned ? '已解鎖' : `${shop.cosmetic.price} 幣`}</span>
+          </div>
+          <p className="shop-item-desc">{shop.cosmetic.description}</p>
+          <button type="button" className={`shop-buy ${cosmeticOwned ? 'owned' : ''}`} onClick={buyCosmetic}>
+            {cosmeticOwned ? (equipped ? '✅ 已穿戴' : '👕 立即穿戴') : `🛍️ 購買並穿戴（${shop.cosmetic.price} 幣）`}
+          </button>
+        </article>
+
+        <article className="shop-item">
+          <div className="shop-item-head">
+            <span className="shop-item-icon">{shop.souvenir.emoji}</span>
+            <div>
+              <p className="shop-item-kind">🎁 地方名產</p>
+              <h3>{shop.souvenir.name}<small>（{shop.souvenir.kana}）</small></h3>
+            </div>
+            <span className="shop-item-price">{souvenirOwned ? '已收藏' : `${shop.souvenir.price} 幣`}</span>
+          </div>
+          <p className="shop-item-desc">{shop.souvenir.description}</p>
+          <div className="shop-item-example">
+            <p>{shop.souvenir.exampleJa}</p>
+            <small>{shop.souvenir.exampleZh}</small>
+          </div>
+          <button type="button" className={`shop-buy ${souvenirOwned ? 'owned' : ''}`} onClick={buySouvenir} disabled={souvenirOwned}>
+            {souvenirOwned ? '🎁 已收入全國名產展示櫃' : `🛍️ 收藏名產（${shop.souvenir.price} 幣）`}
+          </button>
+        </article>
+      </div>
+
+      {notice && <p className="shop-notice" role="status">{notice}</p>}
+      <p className="shop-footnote">金幣可透過答題（每題 +15）、景點打卡（+10）、每日漂流瓶（+50）與歌牌道場獲得。</p>
+    </section>
+  </div>;
+}

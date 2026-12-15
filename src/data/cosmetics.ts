@@ -1,23 +1,91 @@
-import type { CharacterAppearance, CharacterHeadwear, CharacterPet } from '../types';
+import type {
+  CharacterAppearance,
+  CharacterHairColor,
+  CharacterHairstyle,
+  CharacterHeadwear,
+  CharacterOutfit,
+  CharacterPet,
+} from '../types';
+import { islandShops } from './islandShops';
 
 export interface CosmeticItem {
   id: string;
-  category: 'headwear' | 'shirt' | 'pet';
+  category: 'headwear' | 'outfit' | 'pet';
   value: string;
   label: string;
   icon: string;
   unlockHint: string;
   starter?: boolean;
+  shopIslandId?: string;
 }
 
+export interface HairStyleOption {
+  value: CharacterHairstyle;
+  label: string;
+  icon: string;
+}
+
+export interface HairColorOption {
+  value: CharacterHairColor;
+  label: string;
+  hex: string;
+}
+
+export interface OutfitOption {
+  value: CharacterOutfit;
+  id: string;
+  label: string;
+  icon: string;
+  unlockHint: string;
+  shirtColor: string;
+  starter?: boolean;
+}
+
+export const HAIRSTYLE_OPTIONS: HairStyleOption[] = [
+  { value: 'short', label: '日系清爽短髮', icon: '✂️' },
+  { value: 'bob', label: '妹妹頭齊劉海', icon: '💇' },
+  { value: 'ponytail', label: '元氣高馬尾', icon: '🎀' },
+  { value: 'double-bun', label: '雙丸子頭', icon: '🍡' },
+];
+
+export const HAIR_COLOR_OPTIONS: HairColorOption[] = [
+  { value: 'chestnut', label: '栗子棕', hex: '#6b4226' },
+  { value: 'charcoal', label: '炭黑', hex: '#23212b' },
+  { value: 'milk-tea', label: '奶茶金', hex: '#c9a06a' },
+  { value: 'sakura', label: '櫻花粉', hex: '#f0a8bd' },
+];
+
+export const OUTFIT_ITEMS: OutfitOption[] = [
+  { value: 'indigo-haori', id: 'outfit:indigo-haori', label: '靛藍和風外套', icon: '👘', unlockHint: '初始服裝', shirtColor: '#334b78', starter: true },
+  { value: 'matcha-cape', id: 'outfit:matcha-cape', label: '抹茶綠書生披風', icon: '🍵', unlockHint: '初始服裝', shirtColor: '#668b58', starter: true },
+  { value: 'furisode', id: 'outfit:furisode', label: '櫻花粉振袖和服', icon: '🌸', unlockHint: '初始服裝', shirtColor: '#e79db5', starter: true },
+  { value: 'miko', id: 'outfit:miko', label: '巫女紅白服', icon: '⛩️', unlockHint: '累計答對 12 題或完成每日漂流瓶', shirtColor: '#b9433c' },
+  { value: 'sunset-hoodie', id: 'outfit:sunset-hoodie', label: '夕陽橘連帽衛衣', icon: '🌅', unlockHint: '累計答對 27 題或完成每日漂流瓶', shirtColor: '#df824d' },
+  { value: 'ninja', id: 'outfit:ninja', label: '夜空黑忍者裝', icon: '🥷', unlockHint: '累計答對 30 題或完成每日漂流瓶', shirtColor: '#25283b' },
+];
+
 export const DEFAULT_APPEARANCE: CharacterAppearance = {
-  headwear: 'straw-hat',
+  headwear: 'none',
+  hairStyle: 'short',
+  hairColor: 'chestnut',
+  outfit: 'indigo-haori',
   shirtColor: '#334b78',
   pet: 'rabbit',
 };
 
+const SHOP_COSMETIC_ITEMS: CosmeticItem[] = islandShops.map((shop) => ({
+  id: shop.cosmetic.id,
+  category: shop.cosmetic.kind,
+  value: shop.cosmetic.value,
+  label: shop.cosmetic.label,
+  icon: shop.cosmetic.icon,
+  unlockHint: `至${shop.prefecture}的「${shop.shopName}」以 ${shop.cosmetic.price} 金幣購買`,
+  shopIslandId: shop.islandId,
+}));
+
 export const COSMETIC_ITEMS: CosmeticItem[] = [
   // Headwear
+  { id: 'headwear:none', category: 'headwear', value: 'none', label: '不戴頭飾', icon: '➖', unlockHint: '初始選項', starter: true },
   { id: 'headwear:straw-hat', category: 'headwear', value: 'straw-hat', label: '草帽', icon: '👒', unlockHint: '初始配件', starter: true },
   { id: 'headwear:headband', category: 'headwear', value: 'headband', label: '和風頭帶', icon: '🎀', unlockHint: '初始配件', starter: true },
   { id: 'headwear:fox-mask', category: 'headwear', value: 'fox-mask', label: '狐狸面具', icon: '🦊', unlockHint: '累計答對 3 題或完成每日漂流瓶' },
@@ -27,13 +95,16 @@ export const COSMETIC_ITEMS: CosmeticItem[] = [
   { id: 'headwear:gold-kabuto', category: 'headwear', value: 'gold-kabuto', label: '黃金武士兜', icon: '🪖', unlockHint: '累計答對 21 題或完成每日漂流瓶' },
   { id: 'headwear:fuji-crown', category: 'headwear', value: 'fuji-crown', label: '富士山皇冠', icon: '👑', unlockHint: '制霸任一座島嶼全部測驗即可解鎖！' },
 
-  // Shirts
-  { id: 'shirt:#334b78', category: 'shirt', value: '#334b78', label: '靛藍和服', icon: '👘', unlockHint: '初始配件', starter: true },
-  { id: 'shirt:#668b58', category: 'shirt', value: '#668b58', label: '抹茶綠', icon: '🍵', unlockHint: '初始配件', starter: true },
-  { id: 'shirt:#e79db5', category: 'shirt', value: '#e79db5', label: '櫻花粉', icon: '🌸', unlockHint: '初始配件', starter: true },
-  { id: 'shirt:#b9433c', category: 'shirt', value: '#b9433c', label: '巫女紅白服', icon: '⛩️', unlockHint: '累計答對 12 題或完成每日漂流瓶' },
-  { id: 'shirt:#df824d', category: 'shirt', value: '#df824d', label: '夕陽橘', icon: '🌅', unlockHint: '累計答對 27 題或完成每日漂流瓶' },
-  { id: 'shirt:#25283b', category: 'shirt', value: '#25283b', label: '夜空黑', icon: '🌌', unlockHint: '累計答對 30 題或完成每日漂流瓶' },
+  // Outfits
+  ...OUTFIT_ITEMS.map((outfit) => ({
+    id: outfit.id,
+    category: 'outfit' as const,
+    value: outfit.value,
+    label: outfit.label,
+    icon: outfit.icon,
+    unlockHint: outfit.unlockHint,
+    starter: outfit.starter,
+  })),
 
   // Pets
   { id: 'pet:none', category: 'pet', value: 'none', label: '無', icon: '➖', unlockHint: '初始設定', starter: true },
@@ -41,7 +112,31 @@ export const COSMETIC_ITEMS: CosmeticItem[] = [
   { id: 'pet:shiba', category: 'pet', value: 'shiba', label: '柴犬', icon: '🐕', unlockHint: '初始夥伴', starter: true },
   { id: 'pet:seagull', category: 'pet', value: 'seagull', label: '小海鷗', icon: '🕊️', unlockHint: '累計答對 18 題或完成每日漂流瓶' },
   { id: 'pet:kitsune', category: 'pet', value: 'kitsune', label: '九尾狐跟班', icon: '🦊', unlockHint: '累計答對 24 題或完成每日漂流瓶' },
+
+  // 14 座島嶼限定裝扮（商店購買解鎖）
+  ...SHOP_COSMETIC_ITEMS,
 ];
+
+const LEGACY_SHIRT_TO_OUTFIT: Record<string, string> = {
+  'shirt:#334b78': 'outfit:indigo-haori',
+  'shirt:#668b58': 'outfit:matcha-cape',
+  'shirt:#e79db5': 'outfit:furisode',
+  'shirt:#b9433c': 'outfit:miko',
+  'shirt:#df824d': 'outfit:sunset-hoodie',
+  'shirt:#25283b': 'outfit:ninja',
+};
+
+export function normalizeCosmeticId(id: string): string {
+  return LEGACY_SHIRT_TO_OUTFIT[id] ?? id;
+}
+
+export function cosmeticIdForOutfit(outfit: CharacterOutfit): string {
+  return `outfit:${outfit}`;
+}
+
+export function cosmeticIdForHeadwear(headwear: CharacterHeadwear): string {
+  return `headwear:${headwear}`;
+}
 
 export const STARTER_COSMETIC_IDS = COSMETIC_ITEMS.filter((item) => item.starter).map((item) => item.id);
 
@@ -49,13 +144,13 @@ export const RARE_UNLOCK_ORDER: string[] = [
   'headwear:fox-mask',
   'headwear:sakura-pin',
   'headwear:samurai-topknot',
-  'shirt:#b9433c',
+  'outfit:miko',
   'headwear:ninja-hood',
   'pet:seagull',
   'headwear:gold-kabuto',
   'pet:kitsune',
-  'shirt:#df824d',
-  'shirt:#25283b',
+  'outfit:sunset-hoodie',
+  'outfit:ninja',
   'headwear:fuji-crown',
 ];
 
@@ -73,7 +168,7 @@ export const ISLAND_TOTALS: Record<string, { grammar: number; quizzes: number; q
   'voice-island': { grammar: 12, quizzes: 10, quizPrefix: 'voice-' },
   'onomatopoeia-island': { grammar: 16, quizzes: 10, quizPrefix: 'onoma-' },
   'keigo-island': { grammar: 11, quizzes: 10, quizPrefix: 'keigo-' },
-  'n1-challenge-island': { grammar: 11, quizzes: 10, quizPrefix: 'challenge-' },
+  'n1-challenge-island': { grammar: 11, quizzes: 60, quizPrefix: 'challenge-' },
 };
 
 export function findCosmeticLabel(id: string): string {
@@ -83,9 +178,26 @@ export function findCosmeticLabel(id: string): string {
 }
 
 export function isHeadwearValue(val: string): val is CharacterHeadwear {
-  return ['straw-hat', 'headband', 'fox-mask', 'sakura-pin', 'samurai-topknot', 'gold-kabuto', 'ninja-hood', 'fuji-crown'].includes(val);
+  return COSMETIC_ITEMS.some((item) => item.category === 'headwear' && item.value === val);
 }
 
 export function isPetValue(val: string): val is CharacterPet {
   return ['none', 'shiba', 'rabbit', 'seagull', 'kitsune'].includes(val);
+}
+
+export function isHairstyleValue(val: string): val is CharacterHairstyle {
+  return HAIRSTYLE_OPTIONS.some((item) => item.value === val);
+}
+
+export function isHairColorValue(val: string): val is CharacterHairColor {
+  return HAIR_COLOR_OPTIONS.some((item) => item.value === val);
+}
+
+export function isOutfitValue(val: string): val is CharacterOutfit {
+  return OUTFIT_ITEMS.some((item) => item.value === val)
+    || islandShops.some((shop) => shop.cosmetic.kind === 'outfit' && shop.cosmetic.value === val);
+}
+
+export function shirtColorForOutfit(outfit: CharacterOutfit): string {
+  return OUTFIT_ITEMS.find((item) => item.value === outfit)?.shirtColor ?? '#334b78';
 }

@@ -276,3 +276,159 @@ html[data-theme="night-sea"] .stamp-pref-card{background:rgba(15,23,42,.55);bord
 .stamp-spot-item{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:10px;border:1px dashed rgba(145,129,138,.45);font-size:.82rem}
 .stamp-spot-item.visited{border-style:solid;border-color:#16a34a;background:rgba(34,197,94,.12)}
 .stamp-spot-item small{font-size:.73rem;opacity:.85;line-height:1.35}
+
+/* === Open Data Attribution Footer === */
+.site-footer{margin-top:52px;padding:26px 5vw 44px;border-top:1px solid rgba(145,129,138,.32);font-size:.82rem;color:#5C5357}
+.site-footer-inner{max-width:1080px;margin:0 auto;display:grid;gap:14px}
+.site-footer strong{font-size:.95rem;color:#3E3639}
+.site-footer p{margin:4px 0 0;line-height:1.7}
+.license-box{background:rgba(255,255,255,.42);border:1px solid #C3BAAA;border-radius:14px;padding:12px 15px}
+.license-box summary{cursor:pointer;font-weight:800;color:#3E3639}
+.license-box ul{margin:10px 0 8px;padding-left:20px;line-height:1.8}
+.license-box a{text-decoration:underline;font-weight:700}
+html[data-theme="night-sea"] .site-footer{color:#CBD5E1;border-top-color:#334155}
+html[data-theme="night-sea"] .site-footer strong,
+html[data-theme="night-sea"] .license-box summary{color:#F1F5F9}
+html[data-theme="night-sea"] .license-box{background:rgba(15,23,42,.6);border-color:#334155}
+
+/* === Shop entry buttons === */
+.preview-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.preview-shop-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid #C3BAAA;background:#FAF8D4;color:#3E3639;border-radius:12px;padding:10px 14px;font-weight:800;font-size:.86rem;transition:all .16s ease}
+.preview-shop-button:hover{background:#91818A;color:#FFFFFF;border-color:#91818A}
+.island-heading .preview-shop-button{margin-top:10px}
+html[data-theme="night-sea"] .preview-shop-button{background:#1E293B;color:#E2E8F0;border-color:#475569}
+html[data-theme="night-sea"] .preview-shop-button:hover{background:#B2A3B5;color:#0F172A;border-color:#B2A3B5}
+
+/* === 360° character preview stage === */
+.character-stage{position:relative;height:220px;margin:4px 0 12px;border-radius:16px;overflow:hidden;border:1px solid #C3BAAA;background:radial-gradient(circle at 50% 22%,#fdf7e8,#e8dbc6 70%,#dccbb2);touch-action:none;cursor:grab;box-shadow:inset 0 1px 0 #fff8}
+.character-stage:active{cursor:grabbing}
+.character-stage canvas{touch-action:none;display:block}
+.character-stage-hint{position:absolute;left:8px;bottom:8px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.8);color:#3E3639;font-size:.7rem;font-weight:750;pointer-events:none;box-shadow:0 2px 8px #3e363922}
+html[data-theme="night-sea"] .character-stage{background:radial-gradient(circle at 50% 22%,#26344f,#18233a 70%,#111a2c);border-color:#3b4a63}
+html[data-theme="night-sea"] .character-stage-hint{background:rgba(15,23,42,.82);color:#E2E8F0}
+
+/* === Customizer additions === */
+.customizer-meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 10px;font-size:.79rem;font-weight:750;color:#5C5357}
+.customizer-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.customizer-tab{border:1.5px solid #C3BAAA;background:#FAF8D4;color:#3E3639;border-radius:999px;padding:8px 14px;font-weight:800;font-size:.8rem;transition:all .15s ease}
+.customizer-tab.active{background:#91818A;color:#FFFFFF;border-color:#91818A;box-shadow:0 4px 12px rgba(145,129,138,.26)}
+.hair-color-row{display:flex;flex-wrap:wrap;gap:8px}
+.hair-color-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;border:1.5px solid #C3BAAA;background:#FAF8D4;color:#3E3639;font-weight:750;font-size:.8rem}
+.hair-color-chip i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px #0003}
+.hair-color-chip.selected{border-color:#91818A;box-shadow:0 0 0 2px rgba(145,129,138,.28)}
+.savecode-hint{margin:6px 0 0;font-size:.73rem;color:#64748B;line-height:1.5}
+html[data-theme="night-sea"] .customizer-meta{color:#CBD5E1}
+html[data-theme="night-sea"] .customizer-tab{background:#1E293B;border-color:#475569;color:#E2E8F0}
+html[data-theme="night-sea"] .customizer-tab.active{background:#B2A3B5;color:#0F172A;border-color:#B2A3B5}
+html[data-theme="night-sea"] .hair-color-chip{background:#1E293B;color:#E2E8F0;border-color:#475569}
+html[data-theme="night-sea"] .hair-color-chip.selected{border-color:#B2A3B5;box-shadow:0 0 0 2px rgba(178,163,181,.3)}
+html[data-theme="night-sea"] .savecode-hint{color:#94A3B8}
+
+/* === Souvenir collection === */
+.souvenir-collection{margin-top:6px}
+.souvenir-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.souvenir-card{border:1px solid #C3BAAA;border-radius:14px;padding:12px;background:rgba(255,255,255,.4);display:flex;flex-direction:column;gap:6px}
+.souvenir-card.locked{opacity:.72;border-style:dashed}
+.souvenir-card.owned{background:linear-gradient(150deg,rgba(255,255,255,.6),rgba(235,220,203,.5));border-color:#B2A3B5}
+.souvenir-head{display:flex;align-items:center;gap:9px}
+.souvenir-emoji{font-size:1.6rem;line-height:1}
+.souvenir-head strong{display:block;font-size:.9rem;color:#2D2926}
+.souvenir-head small{font-size:.72rem;color:#5C5357}
+.souvenir-price{margin-left:auto;font-size:.72rem;font-weight:800;color:#91818A;white-space:nowrap}
+.souvenir-name{margin:0;font-size:1.05rem;font-weight:800;color:#3E3639}
+.souvenir-name span{font-size:.8rem;font-weight:600;color:#5C5357}
+.souvenir-romaji{margin:0;font-size:.72rem;letter-spacing:.05em;color:#91818A;text-transform:uppercase}
+.souvenir-desc{margin:0;font-size:.78rem;line-height:1.6;color:#5C5357}
+.souvenir-example{margin-top:auto;padding:8px 10px;border-radius:10px;background:rgba(250,248,212,.75);border:1px solid #C3BAAA}
+.souvenir-example p{margin:0;font-size:.82rem;font-weight:700;color:#2D2926}
+.souvenir-example small{font-size:.72rem;color:#5C5357}
+html[data-theme="night-sea"] .souvenir-card{background:rgba(30,41,59,.7);border-color:#475569}
+html[data-theme="night-sea"] .souvenir-card.owned{background:rgba(51,65,85,.7);border-color:#64748B}
+html[data-theme="night-sea"] .souvenir-head strong,
+html[data-theme="night-sea"] .souvenir-name,
+html[data-theme="night-sea"] .souvenir-example p{color:#F1F5F9}
+html[data-theme="night-sea"] .souvenir-head small,
+html[data-theme="night-sea"] .souvenir-desc,
+html[data-theme="night-sea"] .souvenir-example small{color:#CBD5E1}
+html[data-theme="night-sea"] .souvenir-example{background:rgba(15,23,42,.7);border-color:#475569}
+
+/* === Island souvenir shop modal === */
+.shop-modal{width:min(680px,100%);max-height:min(88vh,780px);overflow:auto}
+.shop-tagline{margin:.3rem 0 .7rem;color:#5C5357;line-height:1.7;font-size:.88rem}
+.shop-meta{display:flex;flex-wrap:wrap;gap:10px;font-size:.78rem;font-weight:750;color:#5C5357;margin-bottom:12px}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.shop-item{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:14px;border:1px solid #C3BAAA;background:rgba(255,255,255,.42)}
+.shop-item-head{display:flex;align-items:flex-start;gap:10px}
+.shop-item-icon{font-size:1.9rem;line-height:1}
+.shop-item-kind{margin:0;font-size:.7rem;letter-spacing:.08em;color:#91818A;font-weight:800}
+.shop-item-head h3{margin:2px 0 0;font-size:1rem;color:#2D2926}
+.shop-item-head h3 small{font-size:.75rem;color:#5C5357;font-weight:600}
+.shop-item-price{margin-left:auto;padding:3px 9px;border-radius:999px;background:#B2A3B5;color:#FFFFFF;font-size:.72rem;font-weight:800;white-space:nowrap}
+.shop-item-desc{margin:0;font-size:.8rem;line-height:1.65;color:#5C5357}
+.shop-item-example{padding:8px 10px;border-radius:10px;background:rgba(250,248,212,.7);border:1px solid #C3BAAA}
+.shop-item-example p{margin:0;font-size:.82rem;font-weight:700;color:#2D2926}
+.shop-item-example small{font-size:.72rem;color:#5C5357}
+.shop-buy{margin-top:auto;border:0;border-radius:999px;padding:10px 14px;background:#91818A;color:#FFFFFF;font-weight:850;font-size:.84rem;transition:all .16s ease}
+.shop-buy:hover:not(:disabled){background:#7c6d76}
+.shop-buy.owned{background:#B2A3B5}
+.shop-buy:disabled{opacity:.8;cursor:default}
+.shop-notice{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.35);color:#166534;font-size:.82rem;font-weight:700}
+.shop-footnote{margin:10px 0 0;font-size:.73rem;color:#64748B}
+.shop-snow .shop-item{background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(226,238,246,.5))}
+.shop-shrine .shop-item{background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(244,234,217,.5))}
+html[data-theme="night-sea"] .shop-tagline,
+html[data-theme="night-sea"] .shop-meta,
+html[data-theme="night-sea"] .shop-item-desc,
+html[data-theme="night-sea"] .shop-footnote{color:#CBD5E1}
+html[data-theme="night-sea"] .shop-item{background:rgba(30,41,59,.72);border-color:#475569}
+html[data-theme="night-sea"] .shop-item-head h3,
+html[data-theme="night-sea"] .shop-item-example p{color:#F1F5F9}
+html[data-theme="night-sea"] .shop-item-head h3 small,
+html[data-theme="night-sea"] .shop-item-example small{color:#CBD5E1}
+html[data-theme="night-sea"] .shop-item-example{background:rgba(15,23,42,.7);border-color:#475569}
+html[data-theme="night-sea"] .shop-notice{background:rgba(34,197,94,.18);color:#BBF7D0;border-color:rgba(74,222,128,.4)}
+
+/* === 3D booth floating sign === */
+.shop-booth-sign{display:grid;gap:2px;justify-items:center;padding:6px 12px;border-radius:999px;border:1px solid #f6d78a;background:linear-gradient(135deg,#fff6dc,#f5d47e);color:#5a3a12;font-size:12px;font-weight:900;white-space:nowrap;box-shadow:0 0 16px #ffd67a99,0 6px 14px #6b4a2244;cursor:pointer}
+.shop-booth-sign small{font-size:9px;font-weight:700;color:#7c5a28;letter-spacing:.02em}
+.shop-booth-sign:hover{transform:scale(1.06)}
+html[data-theme="night-sea"] .shop-booth-sign{background:linear-gradient(135deg,#3a2f1f,#6b5426);color:#ffe6a8;border-color:#c9a54a;box-shadow:0 0 18px #ffcf6677}
+html[data-theme="night-sea"] .shop-booth-sign small{color:#e7c987}
+
+@media(max-width:700px){
+  .character-stage{height:200px}
+  .shop-grid{grid-template-columns:1fr}
+  .souvenir-grid{grid-template-columns:1fr}
+  .shop-modal{width:100%;max-width:560px;padding:18px 14px calc(16px + env(safe-area-inset-bottom))}
+}
+
+/* === Daily bottle prompt with line breaks === */
+.daily-prompt{white-space:pre-line;line-height:1.8}
+.origin-reading{margin:6px 0 0;font-size:.8rem;color:#5C5357;line-height:1.6}
+html[data-theme="night-sea"] .origin-reading{color:#CBD5E1}
+
+/* === Verb conjugation library === */
+.verb-library{margin-top:18px}
+.verb-library summary{cursor:pointer;font-weight:800;font-size:.95rem}
+.verb-library-hint{margin:10px 0 14px;font-size:.78rem;line-height:1.6;color:#5C5357}
+.verb-library-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.verb-library-card{border:1px solid #C3BAAA;border-radius:12px;padding:12px;background:rgba(255,255,255,.45);display:flex;flex-direction:column;gap:7px}
+.verb-library-card header{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.verb-library-card header strong{font-size:1.02rem;color:#2D2926}
+.verb-library-card header span{font-size:.75rem;color:#5C5357}
+.verb-library-card header em{margin-left:auto;font-style:normal;font-size:.66rem;font-weight:800;color:#91818A}
+.verb-library-meaning{margin:0;font-size:.78rem;line-height:1.5;color:#5C5357}
+.verb-library-card dl{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin:0}
+.verb-library-card dl div{display:flex;gap:5px;font-size:.78rem}
+.verb-library-card dt{color:#91818A;font-weight:800}
+.verb-library-card dd{margin:0;color:#3E3639;font-weight:600}
+.verb-library-mnemonic{margin:0;font-size:.72rem;line-height:1.5;color:#7C6D76}
+.verb-library-more{margin-top:12px;border:1.5px solid #C3BAAA;background:#FAF8D4;color:#3E3639;border-radius:999px;padding:9px 16px;font-weight:800;font-size:.8rem}
+html[data-theme="night-sea"] .verb-library-hint,
+html[data-theme="night-sea"] .verb-library-meaning{color:#CBD5E1}
+html[data-theme="night-sea"] .verb-library-card{background:rgba(30,41,59,.7);border-color:#475569}
+html[data-theme="night-sea"] .verb-library-card header strong,
+html[data-theme="night-sea"] .verb-library-card dd{color:#F1F5F9}
+html[data-theme="night-sea"] .verb-library-card header span,
+html[data-theme="night-sea"] .verb-library-mnemonic{color:#94A3B8}
+html[data-theme="night-sea"] .verb-library-more{background:#1E293B;color:#E2E8F0;border-color:#475569}
