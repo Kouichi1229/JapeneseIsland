@@ -212,7 +212,7 @@ export default function CharacterCustomizerModal({
 
       <div className="customizer-tabs" role="tablist">
         <button type="button" role="tab" aria-selected={tab === 'wardrobe'} className={`customizer-tab ${tab === 'wardrobe' ? 'active' : ''}`} onClick={() => setTab('wardrobe')}>🎒 衣櫃與配件</button>
-        <button type="button" role="tab" aria-selected={tab === 'souvenirs'} className={`customizer-tab ${tab === 'souvenirs' ? 'active' : ''}`} onClick={() => setTab('souvenirs')}>🎁 全國名產展示櫃（{purchasedSouvenirs.length} / {islandShops.length}）</button>
+        <button type="button" role="tab" aria-selected={tab === 'souvenirs'} className={`customizer-tab ${tab === 'souvenirs' ? 'active' : ''}`} onClick={() => setTab('souvenirs')}>🎁 和風伴手禮圖鑑冊（{purchasedSouvenirs.length} / {islandShops.length}）</button>
       </div>
 
       {tab === 'wardrobe' ? <>

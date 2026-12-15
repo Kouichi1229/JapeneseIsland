@@ -8,6 +8,7 @@ import type { OrbitControls as Controls } from 'three-stdlib';
 import { islandBridges, islands } from '../../data/islands';
 import type { CharacterAppearance, IslandSpot } from '../../types';
 import CharacterModel from './CharacterModel';
+import SpotLandmarkMesh from './SpotLandmarkMesh';
 import { shopByIslandId, type IslandShop } from '../../data/islandShops';
 
 export type WorldTheme = 'day' | 'sunset' | 'night';
@@ -224,15 +225,6 @@ function Torii({ position = [0, 0.5, -1.4] as [number, number, number], scale = 
   </group>;
 }
 
-function Pavilion({ position, scale = 1 }: { position: [number, number, number]; scale?: number }) {
-  return <group position={position} scale={scale}>
-    <mesh position={[0, 0.46, 0]}><boxGeometry args={[1.45, 0.16, 1.15]} /><meshStandardMaterial color="#8c6246" flatShading /></mesh>
-    {[-0.54, 0.54].flatMap((x) => [-0.4, 0.4].map((z) => <mesh key={`${x}-${z}`} position={[x, 0.98, z]}><cylinderGeometry args={[0.07, 0.09, 0.94, 5]} /><meshStandardMaterial color="#9d4538" flatShading /></mesh>))}
-    <mesh position={[0, 1.47, 0]}><coneGeometry args={[1.12, 0.62, 4]} /><meshStandardMaterial color="#344d4a" flatShading /></mesh>
-    <mesh position={[0, 1.81, 0]}><coneGeometry args={[0.27, 0.3, 4]} /><meshStandardMaterial color="#d9ae69" flatShading /></mesh>
-  </group>;
-}
-
 function Roof({ position, width, color = '#263e59' }: { position: [number, number, number]; width: number; color?: string }) {
   return <mesh position={position} rotation={[0, Math.PI / 4, 0]} castShadow><coneGeometry args={[width * 0.78, 0.42, 4]} /><meshStandardMaterial color={color} roughness={0.78} flatShading /></mesh>;
 }
@@ -293,7 +285,12 @@ function Landmark({ item, theme }: { item: (typeof islands)[number]; theme: Worl
       <mesh position={[0, 3.3, 0]} rotation={[Math.PI / 2, 0.05, 0]}><torusGeometry args={[2.15, 0.48, 7, 28]} /><meshStandardMaterial color="#f6fbff" roughness={0.96} flatShading /></mesh>
       {Array.from({ length: 7 }, (_, i) => <mesh key={i} position={[0, 0.66 + i * 0.12, 2.6 - i * 0.34]} castShadow><boxGeometry args={[0.56, 0.12, 0.35]} /><meshStandardMaterial color="#c4b99e" roughness={0.94} /></mesh>)}
       {[0, 1, 2, 3].map((i) => <Torii key={i} position={[-0.95 + i * 0.62, 1.03 + i * 0.11, 2.12 - i * 0.44]} scale={0.37 + i * 0.035} />)}
-      <Pavilion position={[0, 7.15, -0.1]} scale={0.58} />
+      <group position={[0, 7.15, -0.1]} scale={0.58}>
+        <mesh position={[0, 0.3, 0]}><boxGeometry args={[1, 0.6, 0.9]} /><meshStandardMaterial color="#f6ecd6" roughness={0.9} flatShading /></mesh>
+        <mesh position={[0, 0.74, 0]} rotation={[0, Math.PI / 4, 0]} scale={[1.15, 1, 0.95]}><coneGeometry args={[0.5, 0.28, 4]} /><meshStandardMaterial color="#b83f32" roughness={0.85} flatShading /></mesh>
+        <mesh position={[0, 0.95, 0]}><cylinderGeometry args={[0.03, 0.04, 0.18, 5]} /><meshStandardMaterial color="#d9b45a" metalness={0.5} roughness={0.4} /></mesh>
+        <mesh position={[0, 0.38, 0.46]}><boxGeometry args={[0.28, 0.34, 0.02]} /><meshStandardMaterial color="#5a4032" /></mesh>
+      </group>
       <GlowingHalo position={[0, 8.75, 0]} />
       <ShimmerLight position={[0, 7.4, 0]} color="#ffdf8a" base={1.15} />
     </group>;
@@ -374,7 +371,13 @@ function Landmark({ item, theme }: { item: (typeof islands)[number]; theme: Worl
       <mesh position={[0, 0.72, 0]} scale={[1.45, 0.19, 1.08]}><dodecahedronGeometry args={[1.25, 1]} /><meshStandardMaterial color="#73b8bd" roughness={0.28} metalness={0.12} /></mesh>
       {Array.from({ length: 9 }, (_, i) => { const a = i * Math.PI * 2 / 9; return <mesh key={i} position={[Math.cos(a) * 1.72, 0.69, Math.sin(a) * 1.25]}><dodecahedronGeometry args={[0.35 + (i % 2) * 0.08, 0]} /><meshStandardMaterial color="#817d72" roughness={0.98} flatShading /></mesh>; })}
       <Steam position={[-0.35, 1.35, 0]} /><Steam position={[0.46, 1.42, 0.1]} />
-      <Pavilion position={[1.85, 0.58, -1.35]} scale={0.66} />
+      <group position={[1.85, 0.58, -1.35]} scale={0.66}>
+        <mesh position={[0, 0.38, 0]}><boxGeometry args={[1.15, 0.76, 0.9]} /><meshStandardMaterial color="#8a6246" roughness={0.95} flatShading /></mesh>
+        <mesh position={[0, 0.86, 0]}><boxGeometry args={[1.4, 0.12, 1.08]} /><meshStandardMaterial color="#3f4a4c" roughness={0.9} flatShading /></mesh>
+        <mesh position={[0, 0.44, 0.47]}><boxGeometry args={[0.3, 0.5, 0.03]} /><meshStandardMaterial color="#3f6fa8" roughness={0.9} /></mesh>
+        <mesh position={[-0.42, 0.52, 0.47]}><boxGeometry args={[0.16, 0.3, 0.02]} /><meshStandardMaterial color="#f6efe0" emissive="#ffcf7a" emissiveIntensity={0.4} /></mesh>
+        <mesh position={[0.42, 0.52, 0.47]}><boxGeometry args={[0.16, 0.3, 0.02]} /><meshStandardMaterial color="#f6efe0" emissive="#ffcf7a" emissiveIntensity={0.4} /></mesh>
+      </group>
       <Lantern position={[-2.1, 0.58, -1.2]} night={theme === 'night'} />
     </group>;
     case 'byodoin': return <group>
@@ -507,58 +510,6 @@ function StoneWalkway({ to }: { to: [number, number] }) {
   </group>;
 }
 
-function SpotLandmark({ spot, visited, onVisit }: { spot: IslandSpot; visited: boolean; onVisit: () => void }) {
-  const ringRef = useRef<THREE.Mesh>(null);
-  useFrame(({ clock }) => {
-    if (ringRef.current) {
-      const s = 1 + Math.sin(clock.elapsedTime * 2.5) * 0.08;
-      ringRef.current.scale.set(s, s, 1);
-    }
-  });
-  const [sx, sz] = spot.offset;
-  return <group position={[sx, 0.57, sz]} onClick={(e) => { e.stopPropagation(); onVisit(); }}>
-    <mesh ref={ringRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
-      <ringGeometry args={[0.72, 0.94, 24]} />
-      <meshBasicMaterial color={visited ? '#facc15' : '#38bdf8'} transparent opacity={0.85} side={THREE.DoubleSide} />
-    </mesh>
-    {spot.kind === 'shrine' && <group>
-      <mesh position={[-0.3, 0.35, 0]}><cylinderGeometry args={[0.05, 0.06, 0.7, 6]} /><meshStandardMaterial color="#c94335" /></mesh>
-      <mesh position={[0.3, 0.35, 0]}><cylinderGeometry args={[0.05, 0.06, 0.7, 6]} /><meshStandardMaterial color="#c94335" /></mesh>
-      <mesh position={[0, 0.68, 0]}><boxGeometry args={[0.92, 0.1, 0.14]} /><meshStandardMaterial color="#c94335" /></mesh>
-    </group>}
-    {spot.kind === 'tower' && <group>
-      <mesh position={[0, 0.32, 0]}><boxGeometry args={[0.52, 0.64, 0.52]} /><meshStandardMaterial color="#78563c" flatShading /></mesh>
-      <mesh position={[0, 0.78, 0]}><coneGeometry args={[0.48, 0.4, 4]} /><meshStandardMaterial color="#4a3931" flatShading /></mesh>
-    </group>}
-    {spot.kind === 'castle' && <group>
-      <mesh position={[0, 0.28, 0]}><boxGeometry args={[0.75, 0.5, 0.6]} /><meshStandardMaterial color="#f5f1e6" flatShading /></mesh>
-      <mesh position={[0, 0.65, 0]}><coneGeometry args={[0.58, 0.35, 4]} /><meshStandardMaterial color="#475569" flatShading /></mesh>
-    </group>}
-    {spot.kind === 'bridge' && <group>
-      <mesh position={[0, 0.2, 0]}><boxGeometry args={[0.95, 0.12, 0.42]} /><meshStandardMaterial color="#a1623b" flatShading /></mesh>
-      {[-0.38, 0.38].map((x) => <mesh key={x} position={[x, 0.34, 0]}><boxGeometry args={[0.08, 0.24, 0.42]} /><meshStandardMaterial color="#b9382c" /></mesh>)}
-    </group>}
-    {spot.kind === 'garden' && <group>
-      <mesh position={[-0.22, 0.22, 0]}><dodecahedronGeometry args={[0.25, 0]} /><meshStandardMaterial color="#65a30d" flatShading /></mesh>
-      <mesh position={[0.22, 0.18, 0.12]}><icosahedronGeometry args={[0.2, 0]} /><meshStandardMaterial color="#f472b6" flatShading /></mesh>
-    </group>}
-    {spot.kind === 'market' && <group>
-      <mesh position={[0, 0.25, 0]}><boxGeometry args={[0.72, 0.45, 0.52]} /><meshStandardMaterial color="#e7d3b0" flatShading /></mesh>
-      <mesh position={[0, 0.55, 0]}><boxGeometry args={[0.84, 0.12, 0.62]} /><meshStandardMaterial color="#b45309" /></mesh>
-    </group>}
-    {spot.kind === 'mountain' && <mesh position={[0, 0.4, 0]}><coneGeometry args={[0.56, 0.85, 6]} /><meshStandardMaterial color="#cbd5e1" flatShading /></mesh>}
-    {spot.kind === 'onsen' && <group>
-      <mesh position={[0, 0.12, 0]}><cylinderGeometry args={[0.55, 0.6, 0.22, 8]} /><meshStandardMaterial color="#64748b" flatShading /></mesh>
-      <mesh position={[0, 0.24, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.45, 12]} /><meshStandardMaterial color="#7dd3fc" /></mesh>
-    </group>}
-    {spot.kind === 'lake' && <mesh position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.62, 16]} /><meshStandardMaterial color="#38bdf8" roughness={0.2} /></mesh>}
-    {spot.kind === 'museum' && <group>
-      <mesh position={[0, 0.3, 0]}><boxGeometry args={[0.72, 0.55, 0.52]} /><meshStandardMaterial color="#94a3b8" flatShading /></mesh>
-      <mesh position={[0, 0.55, 0.18]}><sphereGeometry args={[0.24, 10, 8]} /><meshStandardMaterial color="#e2e8f0" metalness={0.3} roughness={0.3} /></mesh>
-    </group>}
-  </group>;
-}
-
 function Island({ item, index, onTravel, theme, completion, dailyBottleVisible, onOpenBottle, npcConversation, onNpcSpeak, onPetInteract, visitedSpotIds, onVisitSpot, modalOpen, shop, onOpenShop, mobile = false }: { item: (typeof islands)[number]; index: number; onTravel: (id: string) => void; theme: WorldTheme; completion: number; dailyBottleVisible: boolean; onOpenBottle: () => void; npcConversation: { islandId: string; line: string } | null; onNpcSpeak: (id: string) => void; onPetInteract: () => void; visitedSpotIds: string[]; onVisitSpot: (spot: IslandSpot) => void; modalOpen: boolean; shop?: IslandShop; onOpenShop: (id: string) => void; mobile?: boolean }) {
   const root = useRef<THREE.Group>(null);
   const [hover, setHover] = useState(false);
@@ -581,7 +532,7 @@ function Island({ item, index, onTravel, theme, completion, dailyBottleVisible, 
     <SeasonalLandscaping season={item.season} radius={radius} />
     {item.spots.map((spot) => <group key={spot.id}>
       <StoneWalkway to={spot.offset} />
-      <SpotLandmark spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} />
+      <SpotLandmarkMesh spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} />
     </group>)}
     {[[-radius * 0.67, 0.58, radius * 0.18], [radius * 0.67, 0.58, radius * 0.18]].map((position, i) => <Lantern key={`season-lantern-${i}`} position={position as [number, number, number]} night={theme === 'night' || mastered} pointLight={false} />)}
     <Landmark item={item} theme={theme} />

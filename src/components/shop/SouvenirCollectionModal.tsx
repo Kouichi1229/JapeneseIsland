@@ -1,33 +1,64 @@
 'use client';
 
+import { useState } from 'react';
 import { islandShops } from '../../data/islandShops';
 import { islands } from '../../data/islands';
+import SouvenirArtwork from './SouvenirArtworks';
 
 export default function SouvenirCollectionModal({ purchasedIds }: { purchasedIds: string[] }) {
   const owned = new Set(purchasedIds);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const progress = Math.round((owned.size / islandShops.length) * 100);
+
   return <section className="souvenir-collection">
-    <p className="section-hint">走訪 14 座島嶼的 🏪 特產店，收集地方名產。每件名產都附日文漢字、假名讀音、中文介紹與道地旅遊例句。</p>
-    <div className="souvenir-grid">{islandShops.map((shop) => {
+    <div className="souvenir-book-head">
+      <div>
+        <p className="eyebrow">JAPANESE SOUVENIR ILLUSTRATED GUIDE</p>
+        <h3>🎁 和風伴手禮插畫圖鑑冊</h3>
+        <p className="section-hint">走訪 14 座島嶼的 🏪 特產店，收集地方名產。未收藏時只看得見剪影與縣市提示；收藏後會點亮彩色插畫，蓋上紅色「御買上済」紀念章，點擊卡片即可展開日文單字、假名讀音與旅遊例句。</p>
+      </div>
+      <div className="souvenir-book-progress" aria-label={`已收藏 ${owned.size} / ${islandShops.length}`}>
+        <strong>{owned.size}<span> / {islandShops.length}</span></strong>
+        <div className="souvenir-progress-track"><i style={{ width: `${progress}%` }} /></div>
+        <small>{progress}% 完成</small>
+      </div>
+    </div>
+
+    <div className="souvenir-grid">{islandShops.map((shop, index) => {
       const island = islands.find((entry) => entry.id === shop.islandId);
       const got = owned.has(shop.souvenir.id);
-      return <article key={shop.souvenir.id} className={`souvenir-card ${got ? 'owned' : 'locked'}`}>
-        <div className="souvenir-head">
-          <span className="souvenir-emoji">{got ? shop.souvenir.emoji : '🔒'}</span>
-          <div>
-            <strong>{got ? shop.souvenir.chineseName : '尚未收藏'}</strong>
-            <small>{island?.name ?? shop.islandId} · {shop.prefecture}</small>
+      const expanded = expandedId === shop.souvenir.id;
+      return <article key={shop.souvenir.id} className={`souvenir-card ${got ? 'owned' : 'locked'} ${expanded ? 'expanded' : ''}`}>
+        <button type="button" className="souvenir-tile" aria-expanded={expanded} onClick={() => setExpandedId(expanded ? null : shop.souvenir.id)}>
+          <div className="souvenir-art">
+            <SouvenirArtwork id={shop.souvenir.id} />
+            <span className="souvenir-art-index">{String(index + 1).padStart(2, '0')}</span>
+            {got
+              ? <span className="souvenir-stamp">御買上済</span>
+              : <span className="souvenir-art-lock" aria-hidden="true">🔒</span>}
           </div>
-          <span className="souvenir-price">{got ? '已收藏' : `${shop.souvenir.price} 幣`}</span>
-        </div>
-        {got ? <>
-          <p className="souvenir-name">{shop.souvenir.name}<span>（{shop.souvenir.kana}）</span></p>
-          <p className="souvenir-romaji">{shop.souvenir.romaji}</p>
-          <p className="souvenir-desc">{shop.souvenir.description}</p>
-          <div className="souvenir-example">
-            <p>{shop.souvenir.exampleJa}</p>
-            <small>{shop.souvenir.exampleZh}</small>
+          <div className="souvenir-tile-body">
+            <strong>{got ? shop.souvenir.chineseName : '？？？'}</strong>
+            <small>{got ? `${shop.souvenir.name}（${shop.souvenir.kana}）` : `${shop.prefecture} · ${island?.name ?? ''}`}</small>
+            <span className={`souvenir-tile-hint ${got ? 'owned' : ''}`}>{got ? '已收藏 · 點擊看單字與例句' : `尚未收藏 · ${shop.souvenir.price} 幣`}</span>
           </div>
-        </> : <p className="souvenir-desc">前往「{shop.shopName}」以 {shop.souvenir.price} 金幣購買，即可解鎖這件地方名產。</p>}
+        </button>
+        {expanded && <div className={`souvenir-detail ${got ? '' : 'locked'}`}>
+          {got ? <>
+            <p className="souvenir-detail-jp">{shop.souvenir.name}<span>（{shop.souvenir.kana}）</span></p>
+            <p className="souvenir-detail-romaji">{shop.souvenir.romaji}</p>
+            <p className="souvenir-detail-desc">{shop.souvenir.description}</p>
+            <div className="souvenir-example">
+              <p>{shop.souvenir.exampleJa}</p>
+              <small>{shop.souvenir.exampleZh}</small>
+            </div>
+            <small className="souvenir-detail-source">🏪 {shop.shopName} · {shop.prefecture}</small>
+          </> : <>
+            <p className="souvenir-detail-locked-title">🔒 這件名產還藏在 {shop.prefecture}</p>
+            <p className="souvenir-detail-desc">前往島上的「{shop.shopName}」，以 {shop.souvenir.price} 金幣收藏後，就能點亮彩色插畫，並蓋上「御買上済」旅遊紀念章。</p>
+            <small className="souvenir-detail-source">🏝️ {island?.name ?? shop.islandId} · {shop.prefecture}</small>
+          </>}
+        </div>}
       </article>;
     })}</div>
   </section>;
