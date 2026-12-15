@@ -1,3 +1,5 @@
+import { KANA_ORIGIN_READINGS, type KanaKanjiReading } from './kanaKanjiReadings';
+
 export const kanaChartData = {
   "basicKanaOrigins": [
     {
@@ -1420,3 +1422,15 @@ export const kanaChartData = {
   ]
 } as const;
 export type KanaOrigin = (typeof kanaChartData.basicKanaOrigins)[number];
+
+
+export function kanjiReadingOf(kanji: string): KanaKanjiReading | null {
+  return KANA_ORIGIN_READINGS[kanji] ?? null;
+}
+
+export function kanaOriginReadings(origin: KanaOrigin) {
+  return {
+    hiragana: kanjiReadingOf(origin.hiraganaOrigin),
+    katakana: kanjiReadingOf(origin.katakanaOrigin),
+  };
+}

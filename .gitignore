@@ -9,3 +9,4 @@ materials/*
 exam-studio/
 
 .env*
+tsconfig.tsbuildinfo

@@ -38,6 +38,10 @@ import FillInQuiz from '../../../components/quiz/FillInQuiz';
 import GrammarCard from '../../../components/island/GrammarCard';
 import KanaChart from '../../../components/island/KanaChart';
 import GlobalTrial from '../../../components/quiz/GlobalTrial';
+import ShopModal from '../../../components/shop/ShopModal';
+import { findIslandShop } from '../../../data/islandShops';
+import verbKarutaData from '../../../data/verbKarutaData';
+import { isHeadwearValue, isOutfitValue } from '../../../data/cosmetics';
 import { deterministicShuffle } from '../../../utils/shuffle';
 
 const grammarByIsland: Record<string, GrammarItem[]> = {
@@ -100,7 +104,19 @@ export default function IslandPage() {
   const [level, setLevel] = useState('all');
   const [pickedOption, setPickedOption] = useState<Record<string, string>>({});
   const [feedback, setFeedback] = useState<Record<string, { ok: boolean; text: string }>>({});
-  const { progress, lastUnlocked, clearLastUnlocked, markQuiz } = useProgress();
+  const {
+    progress,
+    lastUnlocked,
+    clearLastUnlocked,
+    markQuiz,
+    setAppearance,
+    purchaseCosmetic,
+    purchaseSouvenir,
+  } = useProgress();
+  const [shopOpen, setShopOpen] = useState(false);
+  const [visibleVerbCount, setVisibleVerbCount] = useState(24);
+  const shop = findIslandShop(islandId);
+  const unlockedSet = new Set(progress.unlockedCosmetics);
 
   const grammars = (grammarByIsland[islandId] || []).filter((x) => x.islandId === islandId);
   const quizzes = (quizzesByIsland[islandId] || []).filter((x) => x.islandId === islandId);
@@ -158,6 +174,7 @@ export default function IslandPage() {
       <p className="eyebrow">{island.region.toUpperCase()} ARCHIPELAGO · {island.landmarkName}</p>
       <h1>{island.name}</h1>
       <p>{island.description}</p>
+      {shop && <button type="button" className="preview-shop-button" onClick={() => setShopOpen(true)}>🏪 逛當地名產店 · {shop.shopName}</button>}
     </header>
 
     <nav className="island-tabs" aria-label="島嶼模式切換">
@@ -256,5 +273,49 @@ export default function IslandPage() {
         })}
       </section>
     </>}
+
+      {islandId === 'verb-island' && (
+        <details className="verb-library panel">
+          <summary>📚 動詞活用資料庫（{verbKarutaData.length} 組・由開源資料轉換）</summary>
+          <p className="verb-library-hint">資料來源：jkindrix/japanese-language-data（MIT License）。每張卡含辭書形、動詞類別、ます形／て形／た形／ない形與情境記憶句，可作為歌牌道場的練習底稿。</p>
+          <div className="verb-library-grid">
+            {verbKarutaData.slice(0, visibleVerbCount).map((verb) => (
+              <article key={verb.id} className="verb-library-card">
+                <header>
+                  <strong>{verb.dictionary}</strong>
+                  <span>{verb.reading}</span>
+                  <em>{verb.groupLabel}</em>
+                </header>
+                <p className="verb-library-meaning">{verb.meaningZh}｜{verb.scenarioZh}</p>
+                <dl>
+                  <div><dt>ます</dt><dd>{verb.forms.polite}</dd></div>
+                  <div><dt>て</dt><dd>{verb.forms.te}</dd></div>
+                  <div><dt>た</dt><dd>{verb.forms.ta}</dd></div>
+                  <div><dt>ない</dt><dd>{verb.forms.nai}</dd></div>
+                </dl>
+                <p className="verb-library-mnemonic">{verb.mnemonic}</p>
+              </article>
+            ))}
+          </div>
+          {visibleVerbCount < verbKarutaData.length && (
+            <button type="button" className="verb-library-more" onClick={() => setVisibleVerbCount((count) => count + 24)}>
+              顯示更多（尚有 {verbKarutaData.length - visibleVerbCount} 組）
+            </button>
+          )}
+        </details>
+      )}
+    <ShopModal
+      shop={shopOpen ? shop ?? null : null}
+      coins={progress.coins}
+      unlockedSet={unlockedSet}
+      purchasedSouvenirIds={progress.purchasedSouvenirIds ?? []}
+      onClose={() => setShopOpen(false)}
+      onBuyCosmetic={purchaseCosmetic}
+      onBuySouvenir={purchaseSouvenir}
+      onEquip={(kind, value) => {
+        if (kind === 'headwear' && isHeadwearValue(value)) setAppearance({ ...progress.appearance, headwear: value });
+        if (kind === 'outfit' && isOutfitValue(value)) setAppearance({ ...progress.appearance, outfit: value });
+      }}
+    />
   </main>;
 }

@@ -9,11 +9,15 @@ import {
   COSMETIC_ITEMS,
   ISLAND_TOTALS,
   isHeadwearValue,
-  isPetValue,
+  isOutfitValue,
 } from '../data/cosmetics';
-import type { CharacterHeadwear, CharacterPet, IslandSpot } from '../types';
+import type { IslandSpot } from '../types';
 import { deterministicShuffle } from '../utils/shuffle';
 import WorldScene, { type WorldTheme } from '../components/world/WorldScene';
+import CharacterCustomizerModal from '../components/world/CharacterCustomizerModal';
+import ShopModal from '../components/shop/ShopModal';
+import { findIslandShop } from '../data/islandShops';
+import qChallenge from '../data/quizzes/n1-challenge-island';
 
 const labels: Record<WorldTheme, string> = { day: '晴朗白天', sunset: '橘紅黃昏', night: '星空夜晚' };
 const next: Record<WorldTheme, WorldTheme> = { day: 'sunset', sunset: 'night', night: 'day' };
@@ -22,12 +26,14 @@ type DailyState = { lastOpenedDate: string; streak: number; claimedDate: string;
 type DailyQuestion = { prompt: string; options: string[]; answer: string; explanation: string };
 const emptyDaily: DailyState = { lastOpenedDate: '', streak: 0, claimedDate: '', exp: 0, stamps: 0 };
 
-const dailyQuestions: DailyQuestion[] = [
-  { prompt: '公司決定依照新的安全規範重新檢查設備。請選出最自然的 N1 表現。\n新しい安全基準（　）設備を再点検する。', options: ['に即して', 'をよそに', 'ばかりに', 'とはいえ'], answer: 'に即して', explanation: '「〜に即して」表示依據某項方針、事實或規範採取行動。' },
-  { prompt: '周圍的人都在擔心，他卻不顧大家的反對繼續前進。\n周囲の反対（　）、彼は計画を進めた。', options: ['をよそに', 'に応じて', 'からには', 'に限って'], answer: 'をよそに', explanation: '「〜をよそに」表示不顧他人的擔憂、忠告或期待。' },
-  { prompt: '正因為準備不足，才造成了這次失誤。\n準備不足だった（　）、今回のミスにつながった。', options: ['ゆえに', 'ものの', 'ながらも', 'とあれば'], answer: 'ゆえに', explanation: '「〜ゆえに」是較正式的原因表現，意為「正因為……」。' },
-  { prompt: '雖然結果還沒有公布，但從現場氣氛看來，似乎已經決定了。\n結果はまだ発表されていないが、現場の様子からすると、決定した（　）。', options: ['に違いない', 'にすぎない', 'に先立ち', 'を問わず'], answer: 'に違いない', explanation: '「〜に違いない」表示說話者根據線索做出強烈推斷。' },
-];
+const dailyQuestions: DailyQuestion[] = qChallenge.quizzes
+  .filter((quiz) => quiz.type === 'multiple-choice' && quiz.options?.length === 4)
+  .map((quiz) => ({
+    prompt: quiz.question,
+    options: quiz.options ?? [],
+    answer: quiz.correctAnswers[0],
+    explanation: quiz.explanation,
+  }));
 
 const seasonIcon = { spring: '🌸', summer: '🌿', autumn: '🍁', winter: '❄️' } as const;
 
@@ -63,8 +69,7 @@ export default function Home() {
   const [mobile, setMobile] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [virtualDirection, setVirtualDirection] = useState<string | null>(null);
-  const [saveInput, setSaveInput] = useState('');
-  const [saveNotice, setSaveNotice] = useState('');
+  const [shopIslandId, setShopIslandId] = useState<string | null>(null);
 
   const {
     progress,
@@ -72,6 +77,8 @@ export default function Home() {
     clearLastUnlocked,
     claimDailyBottleReward,
     setAppearance,
+    purchaseCosmetic,
+    purchaseSouvenir,
     visitSpot,
     exportSaveCode,
     importProgress,
@@ -81,6 +88,7 @@ export default function Home() {
   const appearance = progress.appearance;
   const unlockedSet = useMemo(() => new Set(progress.unlockedCosmetics), [progress.unlockedCosmetics]);
   const current = islands.find((island) => island.id === selected);
+  const shop = shopIslandId ? findIslandShop(shopIslandId) ?? null : null;
   const question = dailyQuestions[dailyIndex(today || localDate())];
 
   useEffect(() => {
@@ -106,8 +114,8 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (dailyOpen || customizerOpen || portalOpen || stampOpen) setVirtualDirection(null);
-  }, [dailyOpen, customizerOpen, portalOpen, stampOpen]);
+    if (dailyOpen || customizerOpen || portalOpen || stampOpen || shopIslandId) setVirtualDirection(null);
+  }, [dailyOpen, customizerOpen, portalOpen, stampOpen, shopIslandId]);
 
   useEffect(() => {
     const date = localDate();
@@ -186,44 +194,9 @@ export default function Home() {
   const litIslands = Object.values(completionByIsland).filter((value) => value >= 100).length;
   const bottleAvailable = daily.claimedDate !== today;
 
-  const headwearItems = COSMETIC_ITEMS.filter((item) => item.category === 'headwear');
-  const shirtItems = COSMETIC_ITEMS.filter((item) => item.category === 'shirt');
-  const petItems = COSMETIC_ITEMS.filter((item) => item.category === 'pet');
-
-  const randomOutfit = () => {
-    const unlockedHeads = headwearItems.filter((item) => unlockedSet.has(item.id));
-    const unlockedShirts = shirtItems.filter((item) => unlockedSet.has(item.id));
-    const unlockedPets = petItems.filter((item) => unlockedSet.has(item.id));
-    const pickHead = unlockedHeads[Math.floor(Math.random() * unlockedHeads.length)]?.value ?? 'straw-hat';
-    const pickShirt = unlockedShirts[Math.floor(Math.random() * unlockedShirts.length)]?.value ?? '#334b78';
-    const pickPet = unlockedPets[Math.floor(Math.random() * unlockedPets.length)]?.value ?? 'rabbit';
-    setAppearance({
-      headwear: isHeadwearValue(pickHead) ? pickHead : 'straw-hat',
-      shirtColor: pickShirt,
-      pet: isPetValue(pickPet) ? pickPet : 'rabbit',
-    });
-  };
-
-  const copySaveCode = async () => {
-    try {
-      const code = exportSaveCode();
-      await navigator.clipboard.writeText(code);
-      setSaveNotice('✅ 已複製存檔代碼到剪貼簿！');
-    } catch {
-      setSaveInput(exportSaveCode());
-      setSaveNotice('📋 已將存檔代碼顯示在下方欄位，請手動全選複製。');
-    }
-  };
-
-  const applySaveCode = () => {
-    if (!saveInput.trim()) return;
-    try {
-      importProgress(saveInput);
-      setSaveNotice('🎉 存檔代碼匯入成功！進度與裝扮已還原。');
-      setSaveInput('');
-    } catch {
-      setSaveNotice('❌ 存檔代碼格式無效，請確認完整貼上。');
-    }
+  const equipShopCosmetic = (kind: 'headwear' | 'outfit', value: string) => {
+    if (kind === 'headwear' && isHeadwearValue(value)) setAppearance({ ...appearance, headwear: value });
+    if (kind === 'outfit' && isOutfitValue(value)) setAppearance({ ...appearance, outfit: value });
   };
 
   return <main className="home-shell">
@@ -261,16 +234,16 @@ export default function Home() {
     <div className="world-layout">
       <section className={`panel world-map theme-${theme}`}>
         {flat ? <div className="flat-island-grid">{islands.map((island) => <button className="panel flat-island-card" key={island.id} onClick={() => select(island.id)}>{island.name}<small>{island.landmarkName} · {seasonIcon[island.season]}</small><p>{island.subtitle}</p></button>)}</div> : <Canvas shadows dpr={mobile ? [1, 1] : [1, 1.35]} gl={{ alpha: true, powerPreference: mobile ? 'low-power' : 'high-performance' }} camera={{ position: mobile ? [0, 72, 200] : [0, 62, 180], fov: mobile ? 50 : 48 }}>
-          <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} visitedSpotIds={visitedSpotIds} onVisitSpot={handleVisitSpot} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={dailyOpen || customizerOpen || portalOpen || stampOpen} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} />
+          <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} onOpenShop={setShopIslandId} visitedSpotIds={visitedSpotIds} onVisitSpot={handleVisitSpot} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={dailyOpen || customizerOpen || portalOpen || stampOpen || Boolean(shopIslandId)} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} />
         </Canvas>}
-        {mobile && !flat && !dailyOpen && !customizerOpen && !portalOpen && !stampOpen && <div className="mobile-dpad" aria-label="冒險者方向控制">
+        {mobile && !flat && !dailyOpen && !customizerOpen && !portalOpen && !stampOpen && !shopIslandId && <div className="mobile-dpad" aria-label="冒險者方向控制">
           <button aria-label="向上" onPointerDown={() => setVirtualDirection('w')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↑</button>
           <button aria-label="向左" onPointerDown={() => setVirtualDirection('a')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>←</button>
           <button aria-label="向下" onPointerDown={() => setVirtualDirection('s')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↓</button>
           <button aria-label="向右" onPointerDown={() => setVirtualDirection('d')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>→</button>
         </div>}
       </section>
-      {current && <aside className="panel island-preview"><button className="preview-close" aria-label="關閉島嶼預覽" onClick={() => setSelected('')}>×</button><p className="eyebrow">{current.prefecture} · {current.landmarkName}</p><h2>{current.name}</h2><p>{current.description}</p><div className="preview-spots">{current.spots.map((s) => <span key={s.id} className={`preview-spot-chip ${visitedSpotIds.includes(s.id) ? 'done' : ''}`}>{visitedSpotIds.includes(s.id) ? '✅' : '📍'} {s.name}</span>)}</div><p>{current.region === 'foundation' ? '基礎根基群島' : '語意與痛點群島'} · {completionByIsland[current.id] ?? 0}% 已點亮</p><Link href={`/island/${current.id}`}><button className="panel">登島學習 →</button></Link></aside>}
+      {current && <aside className="panel island-preview"><button className="preview-close" aria-label="關閉島嶼預覽" onClick={() => setSelected('')}>×</button><p className="eyebrow">{current.prefecture} · {current.landmarkName}</p><h2>{current.name}</h2><p>{current.description}</p><div className="preview-spots">{current.spots.map((s) => <span key={s.id} className={`preview-spot-chip ${visitedSpotIds.includes(s.id) ? 'done' : ''}`}>{visitedSpotIds.includes(s.id) ? '✅' : '📍'} {s.name}</span>)}</div><p>{current.region === 'foundation' ? '基礎根基群島' : '語意與痛點群島'} · {completionByIsland[current.id] ?? 0}% 已點亮</p><div className="preview-actions"><Link href={`/island/${current.id}`}><button className="panel">登島學習 →</button></Link><button type="button" className="preview-shop-button" onClick={() => setShopIslandId(current.id)}>🏪 逛當地名產店</button></div></aside>}
     </div>
     <h2>基礎根基群島</h2><div className="island-link-list">{islands.filter((island) => island.region === 'foundation').map((island) => <Link key={island.id} className="tag" href={`/island/${island.id}`}>{island.name}</Link>)}</div>
     <h2>語意與痛點群島</h2><div className="island-link-list">{islands.filter((island) => island.region === 'semantic').map((island) => <Link key={island.id} className="tag" href={`/island/${island.id}`}>{island.name}</Link>)}</div>
@@ -336,53 +309,32 @@ export default function Home() {
     </div>}
 
     {dailyOpen && <div className="daily-modal-backdrop" role="presentation" onClick={() => setDailyOpen(false)}><section className="daily-modal panel" role="dialog" aria-modal="true" aria-labelledby="daily-title" onClick={(event) => event.stopPropagation()}>
-      <button className="daily-modal-close" onClick={() => setDailyOpen(false)} aria-label="關閉">×</button><p className="eyebrow">{today} · 每日限定</p><h2 id="daily-title">🧴 今日漂流瓶：N1/N2 一題挑戰</h2><p className="daily-prompt">{question.prompt}</p>
+      <button className="daily-modal-close" onClick={() => setDailyOpen(false)} aria-label="關閉">×</button><p className="eyebrow">{today} · 每日限定</p><h2 id="daily-title">🧴 今日漂流瓶：N5～N1 一題挑戰</h2><p className="daily-prompt">{question.prompt}</p>
       <div className="daily-options">{deterministicShuffle(question.options, today || localDate()).map((option) => <button key={option} className={`daily-option ${dailyAnswer === option ? (option === question.answer ? 'correct' : 'wrong') : ''}`} disabled={daily.claimedDate === today} onClick={() => answerDaily(option)}>{option}</button>)}</div>
       {dailyFeedback && <p className={`daily-feedback ${dailyAnswer === question.answer ? 'success' : ''}`}>{dailyFeedback}</p>}
       <p className="daily-reward-note">答對可收集紀念章、獲得 50 EXP ＋ 50 金幣，並自動解鎖一件稀有裝扮配件！已收集 {daily.stamps} 枚。</p>
     </section></div>}
 
-    {customizerOpen && <div className="daily-modal-backdrop customizer-backdrop" role="presentation" onClick={() => setCustomizerOpen(false)}><section className="customizer-modal panel" role="dialog" aria-modal="true" aria-labelledby="customizer-title" onClick={(event) => event.stopPropagation()}>
-      <button className="daily-modal-close" onClick={() => setCustomizerOpen(false)} aria-label="關閉">×</button><p className="eyebrow">ADVENTURER STUDIO · 免登入自動存檔</p><h2 id="customizer-title">👕 裝扮小人與收藏櫃</h2>
-      <div className="customizer-preview"><span>🧑🏻‍🌾</span><b>預覽已即時套用於 3D 地圖 · 🪙 {progress.coins} 金幣</b>{appearance.pet !== 'none' && <i>{appearance.pet === 'shiba' ? '🐕' : appearance.pet === 'rabbit' ? '🐇' : appearance.pet === 'kitsune' ? '🦊' : '🕊️'}</i>}</div>
+    <CharacterCustomizerModal
+      open={customizerOpen}
+      onClose={() => setCustomizerOpen(false)}
+      progress={progress}
+      appearance={appearance}
+      unlockedSet={unlockedSet}
+      onAppearanceChange={setAppearance}
+      exportSaveCode={exportSaveCode}
+      importProgress={importProgress}
+    />
 
-      <fieldset><legend>頭飾／髮型（答對 3 題或制霸島嶼解鎖）</legend>
-        <div className="cosmetic-grid">{headwearItems.map((item) => {
-          const unlocked = unlockedSet.has(item.id);
-          const selectedItem = appearance.headwear === item.value;
-          return <button key={item.id} disabled={!unlocked} title={item.unlockHint} className={`cosmetic-chip ${selectedItem ? 'selected' : ''} ${!unlocked ? 'locked' : ''}`} onClick={() => isHeadwearValue(item.value) && setAppearance({ ...appearance, headwear: item.value })}>
-            <span>{unlocked ? item.icon : '🔒'} {item.label}</span>
-            {!unlocked && <small>{item.unlockHint}</small>}
-          </button>;
-        })}</div>
-      </fieldset>
-
-      <fieldset><legend>上衣配色</legend><div className="shirt-swatches">{shirtItems.map((item) => {
-        const unlocked = unlockedSet.has(item.id);
-        return <button key={item.id} disabled={!unlocked} title={item.unlockHint} className={`shirt-swatch ${appearance.shirtColor === item.value ? 'selected' : ''} ${!unlocked ? 'locked' : ''}`} onClick={() => setAppearance({ ...appearance, shirtColor: item.value })}><i style={{ background: item.value }} />{unlocked ? item.label : `🔒 ${item.label}`}</button>;
-      })}</div></fieldset>
-
-      <fieldset><legend>隨身小跟班</legend>
-        <div className="cosmetic-grid">{petItems.map((item) => {
-          const unlocked = unlockedSet.has(item.id);
-          const selectedItem = appearance.pet === item.value;
-          return <button key={item.id} disabled={!unlocked} title={item.unlockHint} className={`cosmetic-chip ${selectedItem ? 'selected' : ''} ${!unlocked ? 'locked' : ''}`} onClick={() => isPetValue(item.value) && setAppearance({ ...appearance, pet: item.value })}>
-            <span>{unlocked ? item.icon : '🔒'} {item.label}</span>
-            {!unlocked && <small>{item.unlockHint}</small>}
-          </button>;
-        })}</div>
-      </fieldset>
-
-      <div className="savecode-box">
-        <div className="savecode-actions">
-          <button type="button" className="tag" onClick={copySaveCode}>📋 複製存檔代碼</button>
-          <input value={saveInput} onChange={(e) => setSaveInput(e.target.value)} placeholder="貼上 JLI1-... 存檔代碼還原進度" aria-label="存檔代碼" />
-          <button type="button" className="tag" onClick={applySaveCode}>📥 匯入</button>
-        </div>
-        {saveNotice && <p className="savecode-notice">{saveNotice}</p>}
-      </div>
-
-      <div className="customizer-footer"><button className="random-outfit-button" onClick={randomOutfit}>🎲 隨機搭配（已解鎖）</button><button className="customizer-done-button" onClick={() => setCustomizerOpen(false)}>完成</button></div>
-    </section></div>}
+    <ShopModal
+      shop={shop}
+      coins={progress.coins}
+      unlockedSet={unlockedSet}
+      purchasedSouvenirIds={progress.purchasedSouvenirIds ?? []}
+      onClose={() => setShopIslandId(null)}
+      onBuyCosmetic={purchaseCosmetic}
+      onBuySouvenir={purchaseSouvenir}
+      onEquip={equipShopCosmetic}
+    />
   </main>;
 }

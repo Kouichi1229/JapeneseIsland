@@ -20,6 +20,32 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <ThemeSwitcher />
         </nav>
         {children}
+        <footer className="site-footer">
+          <div className="site-footer-inner">
+            <div>
+              <strong>Japanese Learning Islands · 日語學習群島</strong>
+              <p>以語意主題群島串連 N5～N1 的日語學習平台。學習進度、金幣、名產收藏與穿搭解鎖皆儲存在你的瀏覽器（localStorage）與 JLI1- 存檔代碼中。</p>
+            </div>
+            <details className="license-box">
+              <summary>📜 開源資料來源與授權宣告（Open Data Attribution）</summary>
+              <ul>
+                <li>
+                  <a href="https://github.com/jkindrix/japanese-language-data" target="_blank" rel="noreferrer noopener">jkindrix/japanese-language-data</a>
+                  {' '}— MIT License：動詞與形容詞活用表，用於《動詞歌牌道場》題庫。
+                </li>
+                <li>
+                  <a href="https://github.com/evanclan/OpenJLPT" target="_blank" rel="noreferrer noopener">evanclan/OpenJLPT</a>
+                  {' '}— CC BY-SA 4.0：JLPT N5～N1 單字、漢字與例句資料集，用於全域試煉與每日漂流瓶題庫。
+                </li>
+                <li>
+                  <a href="https://github.com/AnchorI/jlpt-kanji-dictionary" target="_blank" rel="noreferrer noopener">AnchorI/jlpt-kanji-dictionary</a>
+                  {' '}— MIT License：漢字音讀・訓讀字典，用於五十音字源卡與難讀漢字題。
+                </li>
+              </ul>
+              <p>本平台僅將上述資料轉換為繁體中文學習用教材，並依原授權標示來源；OpenJLPT 之衍生內容同樣以 CC BY-SA 4.0 授權分享。</p>
+            </details>
+          </div>
+        </footer>
       </body>
     </html>
   );
