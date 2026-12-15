@@ -1,412 +1,181 @@
-import type {QuizItem} from "../../types";
+import type { QuizItem } from "../../types";
+
 export const quizzes: QuizItem[] = [
   {
-    "id": "n1-challenge-1-quiz",
+    "id": "challenge-n5-1",
     "islandId": "n1-challenge-island",
     "grammarId": "n1-challenge-5",
     "type": "multiple-choice",
-    "question": "【N5 語境選擇】中文句意：因為沒有時間，搭計程車去吧。\n日文克漏句：\n時間がない（　）、タクシーで行こう。\n情境：跨級別語氣辨析\n請選出此處最符合句意與接續的文法句型。",
+    "question": "【N5 綜合語境辨析】\n中文句意：（日常主觀理由＋催促）外頭已經開始下起大雨了，今天我們搭計程車回去吧。\n日文克漏句：\n外は大雨が降り出した（　）、今日はタクシーで帰ろうよ。\n情境：朋友之間在下雨天商量回家方式（普通形＋語氣強烈的主觀提議「〜ようよ」）\n請選出最自然的口語原因助詞。",
     "options": [
-      "〜から",
-      "〜のに",
-      "〜一方で",
-      "〜ばかりに"
+      "から",
+      "のに",
+      "ゆえに",
+      "ばかりに"
     ],
     "correctAnswers": [
-      "〜から"
+      "から"
     ],
-    "explanation": "直接說明主觀理由，可接意志、請求或判斷。 辨析重點：口語理由；與高階正式句型比較語域及說話者立場。",
+    "explanation": "正解是「から」。\n① 破題線索：句尾為口語邀約「帰ろうよ」，說話者根據當下情況提出主觀建議，最自然的就是「普通形＋から」。\n② 干擾項比較：\n・「のに」表示「明明……卻……」的逆接遺憾，與因果提議矛盾。\n・「ゆえに」（N1）為硬派文言因果，絕不用於「〜帰ろうよ」的隨性口語。\n・「ばかりに」（N2）表示「只因為……而招致後悔結果」，語氣不合。",
     "jlptLevel": "N5"
   },
   {
-    "id": "n1-challenge-4-quiz",
-    "islandId": "n1-challenge-island",
-    "grammarId": "n1-challenge-5",
-    "type": "multiple-choice",
-    "question": "【N5 語境選擇】中文句意：因為沒有時間，搭計程車去吧。\n日文克漏句：\n時間がない（　）、タクシーで行こう。\n情境：跨級別語氣辨析\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜のに",
-      "〜一方で",
-      "〜ばかりに",
-      "〜から"
-    ],
-    "correctAnswers": [
-      "〜から"
-    ],
-    "explanation": "直接說明主觀理由，可接意志、請求或判斷。 辨析重點：口語理由；與高階正式句型比較語域及說話者立場。",
-    "jlptLevel": "N5"
-  },
-  {
-    "id": "n1-challenge-7-quiz",
-    "islandId": "n1-challenge-island",
-    "grammarId": "n1-challenge-5",
-    "type": "multiple-choice",
-    "question": "【N5 語境選擇】中文句意：因為沒有時間，搭計程車去吧。\n日文克漏句：\n時間がない（　）、タクシーで行こう。\n情境：跨級別語氣辨析\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜一方で",
-      "〜ばかりに",
-      "〜から",
-      "〜のに"
-    ],
-    "correctAnswers": [
-      "〜から"
-    ],
-    "explanation": "直接說明主觀理由，可接意志、請求或判斷。 辨析重點：口語理由；與高階正式句型比較語域及說話者立場。",
-    "jlptLevel": "N5"
-  },
-  {
-    "id": "n1-challenge-supplement-1-quiz",
-    "islandId": "n1-challenge-island",
-    "grammarId": "n1-challenge-5",
-    "type": "multiple-choice",
-    "question": "【N5 語境選擇】中文句意：因為沒有時間，搭計程車去吧。\n日文克漏句：\n時間がない（　）、タクシーで行こう。\n情境：跨級別語氣辨析\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜ばかりに",
-      "〜から",
-      "〜のに",
-      "〜一方で"
-    ],
-    "correctAnswers": [
-      "〜から"
-    ],
-    "explanation": "直接說明主觀理由，可接意志、請求或判斷。 辨析重點：口語理由；與高階正式句型比較語域及說話者立場。",
-    "jlptLevel": "N5"
-  },
-  {
-    "id": "n1-challenge-ocr-1-quiz",
+    "id": "challenge-n4-1",
     "islandId": "n1-challenge-island",
     "grammarId": "n1-challenge-7",
     "type": "multiple-choice",
-    "question": "【N4 語境選擇】中文句意：明明解釋了很多次，卻沒傳達到。\n日文克漏句：\n何度も説明した（　）、伝わらなかった。\n情境：跨級別語氣辨析\n請選出此處最符合句意與接續的文法句型。",
+    "question": "【N4 綜合語境辨析】\n中文句意：（不滿遺憾・明明……卻……）明明把鬧鐘設在六點了，結果還是睡過頭了。\n日文克漏句：\n目覚まし時計を6時にセットしておいた（　）、やっぱり寝坊してしまった。\n情境：起床後發現遲到的懊惱自責（對「準備萬全卻仍失敗」感到不滿）\n請選出最符合遺憾轉折語氣的表現。",
     "options": [
-      "〜から",
-      "〜一方で",
-      "〜ばかりに",
-      "〜のに"
+      "のに",
+      "から",
+      "一方で",
+      "ばかりに"
     ],
     "correctAnswers": [
-      "〜のに"
+      "のに"
     ],
-    "explanation": "表示結果違反預期，常含遺憾或不滿。 辨析重點：預期落差；與高階正式句型比較語域及說話者立場。",
+    "explanation": "正解是「のに」。\n① 破題線索：前項為準備動作「セットしておいた（事先設好鬧鐘）」，後項卻是失敗結果「寝坊してしまった（睡過頭了）」，「〜のに」專用於表達預期落空的懊惱與無奈。\n② 干擾項比較：\n・「から」表原因理由，變成「因為設了鬧鐘所以睡過頭」，邏輯不通。\n・「一方で」（N3）用於客觀對比兩面特性（如：便利的同時也有缺點），不帶懊惱。\n・「ばかりに」（N2）表「只因做了前項才導致壞結果」，語意變成「只因設了鬧鐘才睡過頭」，邏輯錯誤。",
     "jlptLevel": "N4"
   },
   {
-    "id": "n1-challenge-island-choice-06",
-    "islandId": "n1-challenge-island",
-    "grammarId": "n1-challenge-7",
-    "type": "multiple-choice",
-    "question": "【N4 語境選擇】中文句意：明明解釋了很多次，卻沒傳達到。\n日文克漏句：\n何度も説明した（　）、伝わらなかった。\n情境：跨級別語氣辨析\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜一方で",
-      "〜ばかりに",
-      "〜のに",
-      "〜から"
-    ],
-    "correctAnswers": [
-      "〜のに"
-    ],
-    "explanation": "表示結果違反預期，常含遺憾或不滿。 辨析重點：預期落差；與高階正式句型比較語域及說話者立場。",
-    "jlptLevel": "N4"
-  },
-  {
-    "id": "n1-challenge-island-choice-07",
-    "islandId": "n1-challenge-island",
-    "grammarId": "n1-challenge-7",
-    "type": "multiple-choice",
-    "question": "【N4 語境選擇】中文句意：明明解釋了很多次，卻沒傳達到。\n日文克漏句：\n何度も説明した（　）、伝わらなかった。\n情境：跨級別語氣辨析\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜ばかりに",
-      "〜のに",
-      "〜から",
-      "〜一方で"
-    ],
-    "correctAnswers": [
-      "〜のに"
-    ],
-    "explanation": "表示結果違反預期，常含遺憾或不滿。 辨析重點：預期落差；與高階正式句型比較語域及說話者立場。",
-    "jlptLevel": "N4"
-  },
-  {
-    "id": "n1-challenge-island-choice-08",
-    "islandId": "n1-challenge-island",
-    "grammarId": "n1-challenge-7",
-    "type": "multiple-choice",
-    "question": "【N4 語境選擇】中文句意：明明解釋了很多次，卻沒傳達到。\n日文克漏句：\n何度も説明した（　）、伝わらなかった。\n情境：跨級別語氣辨析\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜のに",
-      "〜から",
-      "〜一方で",
-      "〜ばかりに"
-    ],
-    "correctAnswers": [
-      "〜のに"
-    ],
-    "explanation": "表示結果違反預期，常含遺憾或不滿。 辨析重點：預期落差；與高階正式句型比較語域及說話者立場。",
-    "jlptLevel": "N4"
-  },
-  {
-    "id": "n1-challenge-island-choice-09",
+    "id": "challenge-n3-1",
     "islandId": "n1-challenge-island",
     "grammarId": "n1-challenge-6",
     "type": "multiple-choice",
-    "question": "【N3 語境選擇】中文句意：一方面變得方便，另一方面也有失去的事物。\n日文克漏句：\n便利になる（　）、失われるものもある。\n情境：跨級別語氣辨析\n請選出此處最符合句意與接續的文法句型。",
+    "question": "【N3 綜合語境辨析】\n中文句意：（雙面客觀對比・另一方面）AI 技術大幅提升了工作效率，但另一方面，也引發了部分工作可能被取代的擔憂。\n日文克漏句：\nAI技術は業務の効率を大きく向上させる（　）、一部の仕事が奪われるという懸念も生じている。\n情境：科技評論文章客觀分析新技術的利弊兩面\n請選出表示「一方面……，另一方面……」的表現。",
     "options": [
-      "〜のに",
-      "〜に越したことはない",
-      "〜一方で",
-      "〜ばかりに"
+      "一方で",
+      "ばかりに",
+      "ゆえに",
+      "を問わず"
     ],
-    "correctAnswers": [
-      "〜一方で"
-    ],
-    "explanation": "在呈現某一面向時，並列另一面向或相反情況。 辨析重點：雙面並列；與高階正式句型比較語域及說話者立場。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "n1-challenge-island-choice-10",
-    "islandId": "n1-challenge-island",
-    "grammarId": "n1-challenge-6",
-    "type": "multiple-choice",
-    "question": "【N3 語境選擇】中文句意：一方面變得方便，另一方面也有失去的事物。\n日文克漏句：\n便利になる（　）、失われるものもある。\n情境：跨級別語氣辨析\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜に越したことはない",
-      "〜一方で",
-      "〜ばかりに",
-      "〜のに"
-    ],
-    "correctAnswers": [
-      "〜一方で"
-    ],
-    "explanation": "在呈現某一面向時，並列另一面向或相反情況。 辨析重點：雙面並列；與高階正式句型比較語域及說話者立場。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "n1-challenge-island-choice-11",
-    "islandId": "n1-challenge-island",
-    "grammarId": "n1-challenge-6",
-    "type": "multiple-choice",
-    "question": "【N3 語境選擇】中文句意：一方面變得方便，另一方面也有失去的事物。\n日文克漏句：\n便利になる（　）、失われるものもある。\n情境：跨級別語氣辨析\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜一方で",
-      "〜ばかりに",
-      "〜のに",
-      "〜に越したことはない"
-    ],
-    "correctAnswers": [
-      "〜一方で"
-    ],
-    "explanation": "在呈現某一面向時，並列另一面向或相反情況。 辨析重點：雙面並列；與高階正式句型比較語域及說話者立場。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "n1-challenge-island-choice-12",
-    "islandId": "n1-challenge-island",
-    "grammarId": "n1-challenge-6",
-    "type": "multiple-choice",
-    "question": "【N3 語境選擇】中文句意：一方面變得方便，另一方面也有失去的事物。\n日文克漏句：\n便利になる（　）、失われるものもある。\n情境：跨級別語氣辨析\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜ばかりに",
-      "〜のに",
-      "〜に越したことはない",
-      "〜一方で"
-    ],
-    "correctAnswers": [
-      "〜一方で"
-    ],
-    "explanation": "在呈現某一面向時，並列另一面向或相反情況。 辨析重點：雙面並列；與高階正式句型比較語域及說話者立場。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "n1-challenge-island-choice-13",
-    "islandId": "n1-challenge-island",
-    "grammarId": "n1-challenge-4",
-    "type": "multiple-choice",
-    "question": "【N2 語境選擇】中文句意：只因多說了一句就被誤會。\n日文克漏句：\n一言多く言った（　）、誤解された。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜を問わず",
-      "〜ばかりに",
-      "〜に越したことはない",
-      "〜をよそに"
-    ],
-    "correctAnswers": [
-      "〜ばかりに"
-    ],
-    "explanation": "只因某原因造成不理想結果，含後悔或遺憾。 辨析重點：負面因果：只因某原因造成不理想結果，含後悔或遺憾。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "n1-challenge-island-choice-14",
-    "islandId": "n1-challenge-island",
-    "grammarId": "n1-challenge-ocr-1",
-    "type": "multiple-choice",
-    "question": "【N2 語境選擇】中文句意：以防萬一，出發前確認預約內容總是比較妥當。\n日文克漏句：\n念のため、出発前に予約内容を確認する（　）。\n情境：提出謹慎但不強制的建議。\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜に越したことはない",
-      "〜ばかりに",
-      "〜をよそに",
-      "〜を問わず"
-    ],
-    "correctAnswers": [
-      "〜に越したことはない"
-    ],
-    "explanation": "表示某做法當然更好，常用於提供不強迫的建議或預防措施。 辨析重點：「べきだ」語氣較強、帶義務；「に越したことはない」表示條件允許時採取更理想。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "n1-challenge-island-choice-15",
-    "islandId": "n1-challenge-island",
-    "grammarId": "n1-challenge-4",
-    "type": "multiple-choice",
-    "question": "【N2 語境選擇】中文句意：只因多說了一句就被誤會。\n日文克漏句：\n一言多く言った（　）、誤解された。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜に越したことはない",
-      "〜をよそに",
-      "〜を問わず",
-      "〜ばかりに"
-    ],
-    "correctAnswers": [
-      "〜ばかりに"
-    ],
-    "explanation": "只因某原因造成不理想結果，含後悔或遺憾。 辨析重點：負面因果：只因某原因造成不理想結果，含後悔或遺憾。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "n1-challenge-island-choice-16",
-    "islandId": "n1-challenge-island",
-    "grammarId": "n1-challenge-ocr-1",
-    "type": "multiple-choice",
-    "question": "【N2 語境選擇】中文句意：以防萬一，出發前確認預約內容總是比較妥當。\n日文克漏句：\n念のため、出発前に予約内容を確認する（　）。\n情境：提出謹慎但不強制的建議。\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜をよそに",
-      "〜を問わず",
-      "〜に越したことはない",
-      "〜ばかりに"
-    ],
-    "correctAnswers": [
-      "〜に越したことはない"
-    ],
-    "explanation": "表示某做法當然更好，常用於提供不強迫的建議或預防措施。 辨析重點：「べきだ」語氣較強、帶義務；「に越したことはない」表示條件允許時採取更理想。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "n1-challenge-island-choice-17",
-    "islandId": "n1-challenge-island",
-    "grammarId": "n1-challenge-1",
-    "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：不顧周遭擔心，他繼續挑戰。\n日文克漏句：\n周囲の心配（　）、彼は挑戦を続けた。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜をよそに",
-      "〜を問わず",
-      "〜ゆえに",
-      "〜にほかならない"
-    ],
-    "correctAnswers": [
-      "〜をよそに"
-    ],
-    "explanation": "不顧周圍人的擔憂或期待而行動，常含批判。 辨析重點：漠視外界：不顧周圍人的擔憂或期待而行動，常含批判。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "n1-challenge-island-choice-18",
-    "islandId": "n1-challenge-island",
-    "grammarId": "n1-challenge-2",
-    "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：不論年齡，任何人都能參加。\n日文克漏句：\n年齢（　）、どなたでも参加できます。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜をよそに",
-      "〜ゆえに",
-      "〜にほかならない",
-      "〜を問わず"
-    ],
-    "correctAnswers": [
-      "〜を問わず"
-    ],
-    "explanation": "不論某分類、條件或差異，皆適用；不含漠視態度。 辨析重點：條件無差別：不論某分類、條件或差異，皆適用；不含漠視態度。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "n1-challenge-island-choice-19",
-    "islandId": "n1-challenge-island",
-    "grammarId": "n1-challenge-3",
-    "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：正因年輕，才不怕失敗。\n日文克漏句：\n若さ（　）、失敗を恐れなかった。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜を問わず",
-      "〜にほかならない",
-      "〜ゆえに",
-      "〜をよそに"
-    ],
-    "correctAnswers": [
-      "〜ゆえに"
-    ],
-    "explanation": "表示原因或理由，正式書面語；可陳述正負結果。 辨析重點：正式因果：表示原因或理由，正式書面語；可陳述正負結果。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "n1-challenge-island-choice-20",
-    "islandId": "n1-challenge-island",
-    "grammarId": "n1-challenge-8",
-    "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：成功的關鍵正是努力。\n日文克漏句：\n成功の鍵は努力（　）。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜ゆえに",
-      "〜にほかならない",
-      "〜をよそに",
-      "〜を問わず"
-    ],
-    "correctAnswers": [
-      "〜にほかならない"
-    ],
-    "explanation": "強調某事正是其本質、原因或真相。 辨析重點：強調斷定：強調某事正是其本質、原因或真相。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "n1-challenge-3-fill",
-    "islandId": "n1-challenge-island",
-    "grammarId": "n1-challenge-3",
-    "type": "fill-in",
-    "question": "【N1 原因填空】正因為年輕，才不害怕失敗。\n若さ（　）、失敗を恐れなかった。\n請輸入正式原因句型：",
-    "correctAnswers": [
-      "ゆえに"
-    ],
-    "explanation": "「ゆえに」是正式書面語的原因表現。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "n1-challenge-6-fill",
-    "islandId": "n1-challenge-island",
-    "grammarId": "n1-challenge-6",
-    "type": "fill-in",
-    "question": "【N3 對比填空】一方面生活變得方便，另一方面也有失去的事物。\n便利になる（　）、失われるものもある。\n請輸入表示「另一方面」的表現：",
     "correctAnswers": [
       "一方で"
     ],
-    "explanation": "「一方で」可並列兩個不同面向或相反情況。",
+    "explanation": "正解是「一方で」。\n① 破題線索：前句說明正面優點（效率提升），後句說明負面隱憂（工作被奪），「普通形＋一方で」最適合在評論中客觀並列同一事物的正反兩面。\n② 干擾項比較：\n・「ばかりに」（N2）表示「只因為……就導致壞結果」，並非雙面客觀對比。\n・「ゆえに」（N1）表示原因「正因為……所以……」，邏輯不合。\n・「を問わず」（N1）須接名詞，意為「無論……都……」。",
     "jlptLevel": "N3"
   },
   {
-    "id": "n1-challenge-supplement-1-fill",
+    "id": "challenge-n2-1",
     "islandId": "n1-challenge-island",
-    "grammarId": "n1-challenge-supplement-1",
-    "type": "fill-in",
-    "question": "她不顧周遭反對，繼續進行研究。\n彼女は周囲の反対（　）、研究を続けた。\n請輸入表示「不把阻礙放在眼裡」的句型：",
-    "correctAnswers": [
-      "をものともせず"
+    "grammarId": "n1-challenge-4",
+    "type": "multiple-choice",
+    "question": "【N2 綜合語境辨析】\n中文句意：（懊悔因果・只因一時……）只因為在出發前說了一句多餘的話，讓整趟旅行的氣氛都變僵了。\n日文克漏句：\n出発前に余計な一言を言った（　）、旅行全体の空気が重くなってしまった。\n情境：事後懊惱檢討（前項小失誤直接引發後項不愉快的「〜てしまった」結果）\n請選出最能傳達悔恨語氣的表現。",
+    "options": [
+      "ばかりに",
+      "一方で",
+      "に越したことはない",
+      "をよそに"
     ],
-    "explanation": "「をものともせず」表示不畏困難或反對而持續行動。",
+    "correctAnswers": [
+      "ばかりに"
+    ],
+    "explanation": "正解是「ばかりに」。\n① 破題線索：「余計な一言を言った（說了一句多餘的話）」是導火線，「空気が重くなってしまった（氣氛變沉重了）」是令人後悔的後果，「〜ばかりに」精準表達「早知道不說就好了」的痛悔。\n② 干擾項比較：\n・「一方で」用於並列兩件事實的對比，不表因果。\n・「に越したことはない」意為「……是再好不過的（建議）」，語意與接續皆錯。\n・「をよそに」（N1）須接名詞，意為「不顧他人擔憂或反對」。",
+    "jlptLevel": "N2"
+  },
+  {
+    "id": "challenge-n2-2",
+    "islandId": "n1-challenge-island",
+    "grammarId": "n1-challenge-ocr-1",
+    "type": "multiple-choice",
+    "question": "【N2 綜合語境辨析】\n中文句意：（最佳建議・還是……最好）雖然不必過度擔心，但出國旅行前還是先買好旅遊保險最保險。\n日文克漏句：\n過度に心配する必要はないが、海外旅行の前には保険に入っておく（　）。\n情境：給旅伴的實用忠告（提出「這樣做最穩妥、最理想」的建議）\n請選出最符合「沒有比這更好的了」語氣的表現。",
+    "options": [
+      "に越したことはない",
+      "にほかならない",
+      "をよそに",
+      "ざるを得ない"
+    ],
+    "correctAnswers": [
+      "に越したことはない"
+    ],
+    "explanation": "正解是「に越したことはない」。\n① 破題線索：句意為「雖然不是絕對必要，但事前投保是最理想、最穩妥的做法」，「V辞書形／ない形＋に越したことはない」專門用於提出務實的預防性建議。\n② 干擾項比較：\n・「にほかならない」（N1）表示「無非就是……、正是……」，用於斷定本質原因，不可接在建議句。\n・「をよそに」（N1）須接名詞，表「不顧外界」。\n・「ざるを得ない」（N1）須接ない形去ない，表「不得不」。",
+    "jlptLevel": "N2"
+  },
+  {
+    "id": "challenge-n1-1",
+    "islandId": "n1-challenge-island",
+    "grammarId": "n1-challenge-1",
+    "type": "multiple-choice",
+    "question": "【N1 跨島高階辨析】\n中文句意：（漠視外界擔憂）不顧父母反對與周邊親友的擔憂，他毅然辭去穩定工作前往海外創業。\n日文克漏句：\n両親の反対や周囲の心配（　）、彼は安定した仕事を辞めて海外での起業に踏み切った。\n情境：人物專訪描寫主角一意孤行或特立獨行的決斷\n請選出精準表達「完全不顧外界反應」的 N1 複合助詞。",
+    "options": [
+      "をよそに",
+      "を問わず",
+      "なくして",
+      "ゆえに"
+    ],
+    "correctAnswers": [
+      "をよそに"
+    ],
+    "explanation": "正解是「をよそに」。\n① 破題線索：前項「両親の反対や周囲の心配（父母的反對與周遭擔心）」對主角的決定毫無影響，主角仍徑自行動，「名詞＋をよそに」精準傳達「將外界的擔憂、反對或期待置若罔聞」的語感。\n② 干擾項比較：\n・「を問わず」表示「不論條件差異皆適用（如：年齢を問わず）」，與「不顧反對」語意完全不同。\n・「なくして」表示「如果沒有……就無法（如：努力なくして成功はない）」。\n・「ゆえに」表示原因「正因為……所以……」，邏輯完全相反。",
     "jlptLevel": "N1"
   },
   {
-    "id": "n1-challenge-ocr-2-quiz",
+    "id": "challenge-n1-2",
     "islandId": "n1-challenge-island",
-    "grammarId": "n1-challenge-ocr-2",
-    "type": "fill-in",
-    "question": "【N1 文法填空】沒有市民的合作，這個地區的防災體系就無法成立。\n市民の協力（　）、防災体制は成り立たない。\n請輸入正確句型：",
-    "correctAnswers": [
+    "grammarId": "n1-challenge-2",
+    "type": "multiple-choice",
+    "question": "【N1 跨島高階辨析】\n中文句意：（無差別條件）這場市民馬拉松大賽，無論國籍、性別或年齡，任何人都能報名參加。\n日文克漏句：\nこの市民マラソン大会は、国籍や性別、年齢（　）、どなたでも応募できます。\n情境：活動官方報名簡章（列舉分類名詞＋「任何人都能參加」）\n請選出表示「不問條件、一視同仁」的 N1 表現。",
+    "options": [
+      "を問わず",
+      "をよそに",
+      "をものともせず",
       "なくして"
     ],
-    "explanation": "「なしに」可表未做某事；「なくしては」更直接強調前項是後項不可缺的條件。 表示若沒有前項，後項便無法成立或達成。",
+    "correctAnswers": [
+      "を問わず"
+    ],
+    "explanation": "正解是「を問わず」。\n① 破題線索：前接分類名詞「国籍や性別、年齢」，後接「どなたでも応募できます（任何人都能報名）」，「名詞＋を問わず」專用於招募與規定，意為「不論（年齡、經驗、性別）皆可」。\n② 干擾項比較：\n・「をよそに」帶有「不顧他人擔憂／反對」的負面或特立獨行語感。\n・「をものともせず」意為「不畏懼艱難／惡劣條件（如：逆境をものともせず）」，不用於中性報名資格。\n・「なくして」意為「沒有……就無法……」。",
+    "jlptLevel": "N1"
+  },
+  {
+    "id": "challenge-n1-3",
+    "islandId": "n1-challenge-island",
+    "grammarId": "n1-challenge-8",
+    "type": "multiple-choice",
+    "question": "【N1 跨島高階辨析】\n中文句意：（社論斷定・無非就是……）這次的危機，無非就是長年以來過度依賴單一市場的結果。\n日文克漏句：\n今回の経営危機は、長年単一の市場に過度に依存してきた結果（　）。\n情境：財經社論剖析企業危機的根本原因（名詞「結果」後強硬斷定本質）\n請選出最具斷定力道的 N1 句尾表現。",
+    "options": [
+      "にほかならない",
+      "をよそに",
+      "をものともせず",
+      "なくしては"
+    ],
+    "correctAnswers": [
+      "にほかならない"
+    ],
+    "explanation": "正解是「にほかならない」。\n① 破題線索：名詞「結果」位於句尾，作者明確斷定這場危機的本質「正是／無非就是」過度依賴單一市場，「名詞＋にほかならない」是 N1 社論中最常見的強調斷定句型。\n② 干擾項比較：\n・「をよそに」、「をものともせず」、「なくしては」皆為連接前後句的句中副詞性表現，無法置於句尾作為斷定結句。",
+    "jlptLevel": "N1"
+  },
+  {
+    "id": "challenge-n1-4",
+    "islandId": "n1-challenge-island",
+    "grammarId": "n1-challenge-ocr-2",
+    "type": "multiple-choice",
+    "question": "【N1 跨島高階辨析】\n中文句意：（不可或缺的前提・若沒有……就無法）若沒有全體團隊成員的齊心協力，這項大型專案絕不可能成功。\n日文克漏句：\nチーム全員の団結力（　）、この大型プロジェクトの成功はあり得なかった。\n情境：專案慶功宴致詞（強調前項為後項成功的絕對必要條件，後接強烈否定「あり得なかった」）\n請選出最符合「沒有……就絕無可能」的 N1 表現。",
+    "options": [
+      "なくしては",
+      "をよそに",
+      "を問わず",
+      "にほかならない"
+    ],
+    "correctAnswers": [
+      "なくしては"
+    ],
+    "explanation": "正解是「なくしては」。\n① 破題線索：後句出現強烈否定「成功はあり得なかった（不可能成功）」，「名詞＋なくしては＋否定」表示「若缺少了……，後項就絕對無法實現」。\n② 干擾項比較：\n・「をよそに」表示「漠視外界」，與感謝團隊團結完全相反。\n・「を問わず」表示「無論……都……」，後句通常為肯定「誰でもできる」。\n・「にほかならない」多用於句尾斷定「無非就是……」，不可接在句中搭配「あり得なかった」。",
+    "jlptLevel": "N1"
+  },
+  {
+    "id": "challenge-n1-5",
+    "islandId": "n1-challenge-island",
+    "grammarId": "n1-challenge-supplement-1",
+    "type": "fill-in",
+    "question": "【N1 高階挑戰填空】\n中文句意：（不畏艱難・勇敢克服）那位登山家不畏嚴酷的暴風雪，終於成功登上了頂峰。\n日文克漏句：\nその登山家は激しい吹雪（　）、ついに山頂への登頂に成功した。\n情境：人物傳記讚揚主角無懼惡劣環境（名詞「激しい吹雪」後接「不畏懼、毫不在意」）\n請填入表示「不顧／無懼於某種艱難阻礙」的 N1 複合表現：",
+    "correctAnswers": [
+      "をものともせず",
+      "をものともせずに"
+    ],
+    "explanation": "正解是「をものともせず」或「をものともせずに」。用於讚揚某人不把嚴酷的環境、傷痛或困難放在眼裡，依然勇敢達成目標。",
     "jlptLevel": "N1"
   }
 ];
-export default {quizzes};
+
+export default { quizzes };

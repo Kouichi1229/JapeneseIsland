@@ -1,448 +1,180 @@
-import type {QuizItem} from "../../types";
+import type { QuizItem } from "../../types";
+
 export const quizzes: QuizItem[] = [
   {
-    "id": "onomatopoeia-1-quiz",
+    "id": "onoma-n5-1",
     "islandId": "onomatopoeia-island",
     "grammarId": "onomatopoeia-extra1",
     "type": "multiple-choice",
-    "question": "【N5 語境選擇】中文句意：一想到明天的旅行就興奮不已。\n日文克漏句：\n明日の旅行を考えると（　）する。\n情境：真實自然語境\n請選出此處最符合句意與接續的文法句型。",
+    "question": "【N5 擬態詞辨析】\n中文句意：（期待興奮的心情）明天終於要去期待已久的迪士尼樂園了，心裡興奮得不得了。\n日文克漏句：\n明日はいよいよ楽しみにしていた旅行なので、朝からずっと（　）している。\n情境：出發旅行前一天充滿期待的心情描寫\n請選出形容「因期待而心情雀躍」的擬態詞。",
     "options": [
       "わくわく",
-      "ぐっすり",
-      "うっかり",
-      "すっきり"
+      "へとへと",
+      "うろうろ",
+      "うやむや"
     ],
     "correctAnswers": [
       "わくわく"
     ],
-    "explanation": "因期待或興奮而心情雀躍。 辨析重點：期待雀躍；由語境判斷表達重點。",
+    "explanation": "正解是「わくわく」。\n① 破題線索：句中有「楽しみにしていた旅行（期待已久的旅行）」，「わくわくする」專門形容對即將到來的好事感到興奮、雀躍不已。\n② 干擾項比較：\n・「へとへと」（N2）形容「精疲力盡、累癱了」，與期待相反。\n・「うろうろ」（N2）形容「漫無目的地徘徊、東張西望」。\n・「うやむや」（N1）形容「含糊其辭、不了了之」。",
     "jlptLevel": "N5"
   },
   {
-    "id": "onomatopoeia-4-quiz",
-    "islandId": "onomatopoeia-island",
-    "grammarId": "onomatopoeia-extra1",
-    "type": "multiple-choice",
-    "question": "【N5 語境選擇】中文句意：一想到明天的旅行就興奮不已。\n日文克漏句：\n明日の旅行を考えると（　）する。\n情境：真實自然語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "ぐっすり",
-      "うっかり",
-      "すっきり",
-      "わくわく"
-    ],
-    "correctAnswers": [
-      "わくわく"
-    ],
-    "explanation": "因期待或興奮而心情雀躍。 辨析重點：期待雀躍；由語境判斷表達重點。",
-    "jlptLevel": "N5"
-  },
-  {
-    "id": "onomatopoeia-extra1-quiz",
-    "islandId": "onomatopoeia-island",
-    "grammarId": "onomatopoeia-extra1",
-    "type": "multiple-choice",
-    "question": "【N5 語境選擇】中文句意：一想到明天的旅行就興奮不已。\n日文克漏句：\n明日の旅行を考えると（　）する。\n情境：真實自然語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "うっかり",
-      "すっきり",
-      "わくわく",
-      "ぐっすり"
-    ],
-    "correctAnswers": [
-      "わくわく"
-    ],
-    "explanation": "因期待或興奮而心情雀躍。 辨析重點：期待雀躍；由語境判斷表達重點。",
-    "jlptLevel": "N5"
-  },
-  {
-    "id": "onomatopoeia-supplement-1-quiz",
-    "islandId": "onomatopoeia-island",
-    "grammarId": "onomatopoeia-extra1",
-    "type": "multiple-choice",
-    "question": "【N5 語境選擇】中文句意：一想到明天的旅行就興奮不已。\n日文克漏句：\n明日の旅行を考えると（　）する。\n情境：真實自然語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "すっきり",
-      "わくわく",
-      "ぐっすり",
-      "うっかり"
-    ],
-    "correctAnswers": [
-      "わくわく"
-    ],
-    "explanation": "因期待或興奮而心情雀躍。 辨析重點：期待雀躍；由語境判斷表達重點。",
-    "jlptLevel": "N5"
-  },
-  {
-    "id": "onomatopoeia-ocr-2-quiz",
+    "id": "onoma-n4-1",
     "islandId": "onomatopoeia-island",
     "grammarId": "onomatopoeia-1",
     "type": "multiple-choice",
-    "question": "【N4 語境選擇】中文句意：昨晚睡得很熟。\n日文克漏句：\n昨夜は（　）眠れた。\n情境：日常或書面語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "うっかり",
-      "すっきり",
-      "わくわく",
-      "ぐっすり"
-    ],
-    "correctAnswers": [
-      "ぐっすり"
-    ],
-    "explanation": "形容睡得深沉；常與眠る、寝る搭配。 辨析重點：深沉狀態；依接續與上下文判斷語氣差異。",
-    "jlptLevel": "N4"
-  },
-  {
-    "id": "onomatopoeia-ocr-4-quiz",
-    "islandId": "onomatopoeia-island",
-    "grammarId": "onomatopoeia-1",
-    "type": "multiple-choice",
-    "question": "【N4 語境選擇】中文句意：昨晚睡得很熟。\n日文克漏句：\n昨夜は（　）眠れた。\n情境：日常或書面語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "すっきり",
-      "わくわく",
-      "ぐっすり",
-      "うっかり"
-    ],
-    "correctAnswers": [
-      "ぐっすり"
-    ],
-    "explanation": "形容睡得深沉；常與眠る、寝る搭配。 辨析重點：深沉狀態；依接續與上下文判斷語氣差異。",
-    "jlptLevel": "N4"
-  },
-  {
-    "id": "onomatopoeia-ocr-6-quiz",
-    "islandId": "onomatopoeia-island",
-    "grammarId": "onomatopoeia-1",
-    "type": "multiple-choice",
-    "question": "【N4 語境選擇】中文句意：昨晚睡得很熟。\n日文克漏句：\n昨夜は（　）眠れた。\n情境：日常或書面語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "わくわく",
-      "ぐっすり",
-      "うっかり",
-      "すっきり"
-    ],
-    "correctAnswers": [
-      "ぐっすり"
-    ],
-    "explanation": "形容睡得深沉；常與眠る、寝る搭配。 辨析重點：深沉狀態；依接續與上下文判斷語氣差異。",
-    "jlptLevel": "N4"
-  },
-  {
-    "id": "onomatopoeia-ocr-7-quiz",
-    "islandId": "onomatopoeia-island",
-    "grammarId": "onomatopoeia-1",
-    "type": "multiple-choice",
-    "question": "【N4 語境選擇】中文句意：昨晚睡得很熟。\n日文克漏句：\n昨夜は（　）眠れた。\n情境：日常或書面語境\n請選出此處最符合句意與接續的文法句型。",
+    "question": "【N4 擬態詞辨析】\n中文句意：（熟睡・一覺到天亮）因為昨天爬山太累了，昨晚睡得非常沉，直到早上都沒醒來。\n日文克漏句：\n昨日は山登りで疲れていたせいか、朝まで（　）眠ってしまった。\n情境：日常分享昨晚睡眠品質極佳（搭配動詞「眠る」）\n請選出形容「熟睡、沉睡」的擬態詞。",
     "options": [
       "ぐっすり",
-      "うっかり",
       "すっきり",
-      "わくわく"
+      "うっかり",
+      "くすくす"
     ],
     "correctAnswers": [
       "ぐっすり"
     ],
-    "explanation": "形容睡得深沉；常與眠る、寝る搭配。 辨析重點：深沉狀態；依接續與上下文判斷語氣差異。",
+    "explanation": "正解是「ぐっすり」。\n① 破題線索：搭配動詞「眠る（睡覺）」，「ぐっすり眠る」是固定搭配，形容毫無中斷地熟睡、沉睡。\n② 干擾項比較：\n・「すっきり」形容「清爽、舒暢、疑惑消除」（多接する／起きる）。\n・「うっかり」形容「一時疏忽、不小心忘記」。\n・「くすくす」形容「竊笑、偷笑（くすくす笑う）」。",
     "jlptLevel": "N4"
   },
   {
-    "id": "onomatopoeia-island-choice-09",
+    "id": "onoma-n3-1",
     "islandId": "onomatopoeia-island",
     "grammarId": "onomatopoeia-2",
     "type": "multiple-choice",
-    "question": "【N3 語境選擇】中文句意：一時疏忽忘了帶傘。\n日文克漏句：\n（　）傘を忘れてしまった。\n情境：日常或書面語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "ぐっすり",
-      "しみじみ",
-      "うっかり",
-      "すっきり"
-    ],
-    "correctAnswers": [
-      "うっかり"
-    ],
-    "explanation": "因疏忽而做錯或忘記，常伴負面結果。 辨析重點：無心疏忽；依接續與上下文判斷語氣差異。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "onomatopoeia-island-choice-10",
-    "islandId": "onomatopoeia-island",
-    "grammarId": "onomatopoeia-3",
-    "type": "multiple-choice",
-    "question": "【N3 語境選擇】中文句意：聽完說明後，心情舒暢多了。\n日文克漏句：\n説明を聞いて、気分が（　）した。\n情境：日常或書面語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "しみじみ",
-      "すっきり",
-      "うっかり",
-      "ぐっすり"
-    ],
-    "correctAnswers": [
-      "すっきり"
-    ],
-    "explanation": "形容清爽、整潔或疑惑消除。 辨析重點：清爽明快；依接續與上下文判斷語氣差異。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "onomatopoeia-island-choice-11",
-    "islandId": "onomatopoeia-island",
-    "grammarId": "onomatopoeia-2",
-    "type": "multiple-choice",
-    "question": "【N3 語境選擇】中文句意：一時疏忽忘了帶傘。\n日文克漏句：\n（　）傘を忘れてしまった。\n情境：日常或書面語境\n請選出此處最符合句意與接續的文法句型。",
+    "question": "【N3 擬態詞辨析】\n中文句意：（一時疏忽大意）出門太匆忙，不小心忘了鎖玄關的門。\n日文克漏句：\n急いで家を出たので、（　）玄関の鍵を閉め忘れてしまった。\n情境：出門後才發現忘記鎖門的懊惱（搭配「忘れてしまった」）\n請選出形容「一時大意、不小心」的副詞。",
     "options": [
       "うっかり",
-      "すっきり",
-      "ぐっすり",
+      "てきぱき",
+      "こつこつ",
       "しみじみ"
     ],
     "correctAnswers": [
       "うっかり"
     ],
-    "explanation": "因疏忽而做錯或忘記，常伴負面結果。 辨析重點：無心疏忽；依接續與上下文判斷語氣差異。",
+    "explanation": "正解是「うっかり」。\n① 破題線索：後接「閉め忘れてしまった（忘了鎖門）」，「うっかり」專用於形容因分心或大意而不小心犯錯、遺漏。\n② 干擾項比較：\n・「てきぱき」形容「做事俐落有效率」，與忘東忘西相反。\n・「こつこつ」形容「腳踏實地、一點一滴累積努力」。\n・「しみじみ」形容「深切地、由衷地感受到」。",
     "jlptLevel": "N3"
   },
   {
-    "id": "onomatopoeia-island-choice-12",
+    "id": "onoma-n3-2",
     "islandId": "onomatopoeia-island",
     "grammarId": "onomatopoeia-3",
-    "type": "multiple-choice",
-    "question": "【N3 語境選擇】中文句意：聽完說明後，心情舒暢多了。\n日文克漏句：\n説明を聞いて、気分が（　）した。\n情境：日常或書面語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "うっかり",
-      "ぐっすり",
-      "しみじみ",
-      "すっきり"
-    ],
+    "type": "fill-in",
+    "question": "【N3 擬態詞填空】\n中文句意：（清爽舒暢）向老師問清楚疑問之後，原本鬱悶的心情頓時舒暢多了。\n日文克漏句：\n先生に疑問を質問して解決したら、気分が（　）した。\n情境：疑惑解開後感到神清氣爽（搭配「気分が＿＿した」）\n請填入表示「舒暢、神清氣爽」的 4 字平假名擬態詞：",
     "correctAnswers": [
       "すっきり"
     ],
-    "explanation": "形容清爽、整潔或疑惑消除。 辨析重點：清爽明快；依接續與上下文判斷語氣差異。",
+    "explanation": "正解是「すっきり」。「気分がすっきりする」表示煩惱消除、心情或身體感到清爽舒暢。",
     "jlptLevel": "N3"
   },
   {
-    "id": "onomatopoeia-island-choice-13",
+    "id": "onoma-n2-1",
     "islandId": "onomatopoeia-island",
     "grammarId": "onomatopoeia-4",
     "type": "multiple-choice",
-    "question": "【N2 語境選擇】中文句意：離開故鄉後，深切感受到家人的重要。\n日文克漏句：\n故郷を離れて、家族の大切さを（　）感じた。\n情境：日常或書面語境\n請選出此處最符合句意與接續的文法句型。",
+    "question": "【N2 擬態詞辨析】\n中文句意：（深切體會・由衷感慨）深夜一個人聽著懷舊的老歌，心中由衷感受到歲月的流逝。\n日文克漏句：\n深夜に一人で昔の曲を聴いていると、時の流れを（　）と感じる。\n情境：感性隨筆描寫深夜懷舊的深刻感慨（搭配「感じる」）\n請選出形容「由衷地、深切地體會」的擬態詞。",
     "options": [
-      "てきぱき",
       "しみじみ",
-      "こつこつ",
+      "すんなり",
+      "てきぱき",
       "じわじわ"
     ],
     "correctAnswers": [
       "しみじみ"
     ],
-    "explanation": "深切體會、感慨，常搭配實際經驗。 辨析重點：深切感受；依接續與上下文判斷語氣差異。",
+    "explanation": "正解是「しみじみ」。\n① 破題線索：後接心理感受動詞「感じる（感受到）」，且描寫安靜懷舊的深刻情緒，「しみじみ（と）感じる」是固定高頻搭配，意為「深深地、發自內心地體會到」。\n② 干擾項比較：\n・「すんなり」（N1）形容「事情毫無阻礙地順利進行或被接受」。\n・「てきぱき」形容「動作俐落、條理分明」。\n・「じわじわ」形容「緩慢但持續地滲透或逼近」（如：物價上漲）。",
     "jlptLevel": "N2"
   },
   {
-    "id": "onomatopoeia-island-choice-14",
+    "id": "onoma-n2-2",
+    "islandId": "onomatopoeia-island",
+    "grammarId": "onomatopoeia-ocr-3",
+    "type": "multiple-choice",
+    "question": "【N2 擬態詞辨析】\n中文句意：（辦事俐落有效率）新來的秘書非常能幹，無論多繁雜的業務都能俐落地處理完畢。\n日文克漏句：\n新しい秘書はとても有能で、どんな複雑な業務も（　）とこなしてくれる。\n情境：職場讚賞同事工作效率極高（搭配動詞「こなす」）\n請選出形容「乾淨俐落、有條不紊」的擬態詞。",
+    "options": [
+      "てきぱき",
+      "そわそわ",
+      "うろうろ",
+      "くすくす"
+    ],
+    "correctAnswers": [
+      "てきぱき"
+    ],
+    "explanation": "正解是「てきぱき」。\n① 破題線索：主語「有能な秘書（能幹的秘書）」與動詞「こなす（妥善處理）」，需要表達「迅速、有條理且毫不含糊」的「てきぱき（と）」。\n② 干擾項比較：\n・「そわそわ」形容「坐立不安、心神不寧」。\n・「うろうろ」形容「茫然徘徊」。\n・「くすくす」形容「壓低聲音竊笑」。",
+    "jlptLevel": "N2"
+  },
+  {
+    "id": "onoma-n2-3",
     "islandId": "onomatopoeia-island",
     "grammarId": "onomatopoeia-ocr-1",
     "type": "multiple-choice",
-    "question": "【N2 語境選擇】中文句意：他每天踏實地背單字，半年內大幅增加了詞彙量。\n日文克漏句：\n彼は毎日（　）単語を覚え、半年で語彙を大きく増やした。\n情境：描寫穩定且有計畫的學習習慣。\n請選出此處最符合句意與接續的文法句型。",
+    "question": "【N2 擬態詞辨析】\n中文句意：（默默耕耘・一點一滴）他不張揚地每天一點一滴持續累積努力，終於考上了第一志願。\n日文克漏句：\n彼は毎日（　）と地道に努力を続け、ついに第一志望の大学に合格した。\n情境：肯定長期踏實累積的努力（與「地道に」「続け」呼應）\n請選出形容「默默地、踏實不懈」的擬態詞。",
     "options": [
       "こつこつ",
-      "しみじみ",
-      "じわじわ",
-      "てきぱき"
+      "にんまり",
+      "へとへと",
+      "うやむや"
     ],
     "correctAnswers": [
       "こつこつ"
     ],
-    "explanation": "描述不急不躁、持續累積的努力或工作方式。 辨析重點：「じわじわ」多描述狀態逐漸變化；「こつこつ」常帶有意識地踏實持續之感。",
+    "explanation": "正解是「こつこつ」。\n① 破題線索：與「地道に努力を続け（踏實持續努力）」呼應，「こつこつ（と）」專門形容不求速成、每天一點一滴紮實累積。\n② 干擾項比較：\n・「にんまり」形容「暗自得意地微笑」。\n・「へとへと」形容「筋疲力盡」。\n・「うやむや」（N1）形容「含糊帶過、不了了之」。",
     "jlptLevel": "N2"
   },
   {
-    "id": "onomatopoeia-island-choice-15",
-    "islandId": "onomatopoeia-island",
-    "grammarId": "onomatopoeia-ocr-2",
-    "type": "multiple-choice",
-    "question": "【N2 語境選擇】中文句意：新制度的效果也逐漸擴展到第一線。\n日文克漏句：\n新しい制度の効果が、現場にも（　）広がってきた。\n情境：說明政策影響不是立即出現，而是逐步擴大。\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "しみじみ",
-      "こつこつ",
-      "てきぱき",
-      "じわじわ"
-    ],
-    "correctAnswers": [
-      "じわじわ"
-    ],
-    "explanation": "描述變化速度不快但逐步擴大或明顯化。 辨析重點：「こつこつ」通常指有意識的努力；「じわじわ」常描寫影響或變化自然地持續擴展。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "onomatopoeia-island-choice-16",
-    "islandId": "onomatopoeia-island",
-    "grammarId": "onomatopoeia-ocr-3",
-    "type": "multiple-choice",
-    "question": "【N2 語境選擇】中文句意：櫃台人員俐落地回答問題，沒有讓隊伍停滯。\n日文克漏句：\n受付の職員は質問に（　）答え、列を滞らせなかった。\n情境：稱讚工作人員應對快速有效率。\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "こつこつ",
-      "じわじわ",
-      "てきぱき",
-      "しみじみ"
-    ],
-    "correctAnswers": [
-      "てきぱき"
-    ],
-    "explanation": "描述動作或處理事情敏捷、有條理且效率高。 辨析重點：「きっちり」重視精確完整；「てきぱき」重視行動迅速、處置俐落。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "onomatopoeia-island-choice-17",
+    "id": "onoma-n1-1",
     "islandId": "onomatopoeia-island",
     "grammarId": "onomatopoeia-5",
     "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：當時的景象歷歷在目。\n日文克漏句：\n当時の光景が（　）思い出される。\n情境：日常或書面語境\n請選出此處最符合句意與接續的文法句型。",
+    "question": "【N1 擬態詞辨析】\n中文句意：（歷歷在目・鮮明重現）即使過了十年，災難發生當時的慘痛景象依然歷歷在目地浮現在眼前。\n日文克漏句：\n十年経った今でも、当時の悲惨な光景が（　）目の前に浮かんでくる。\n情境：回憶過往重大事件的書面敘述（搭配「目の前に浮かぶ／思い出される」）\n請選出形容「鮮明、生動如在眼前」的 N1 擬態詞。",
     "options": [
       "まざまざと",
       "すんなり",
-      "うやむや",
-      "しみじみ"
+      "うやむやに",
+      "しみじみと"
     ],
     "correctAnswers": [
       "まざまざと"
     ],
-    "explanation": "鮮明而具體地呈現於眼前或記憶中。 辨析重點：鮮明再現；依接續與上下文判斷語氣差異。",
+    "explanation": "正解是「まざまざと」。\n① 破題線索：描寫十年前的畫面「目の前に浮かんでくる（清晰浮現眼前）」，「まざまざと」專用於形容記憶、事實或慘狀鮮明具體地重現，常搭配「思い出す／見せつけられる」。\n② 干擾項比較：\n・「すんなり」形容「過程順暢無阻」。\n・「うやむやに」形容「含糊其辭、不了了之」。\n・「しみじみと」形容「內心深沉的感慨」，不形容視覺畫面的鮮明再現。",
     "jlptLevel": "N1"
   },
   {
-    "id": "onomatopoeia-island-choice-18",
+    "id": "onoma-n1-2",
     "islandId": "onomatopoeia-island",
     "grammarId": "onomatopoeia-6",
     "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：談判順利地達成了共識。\n日文克漏句：\n交渉は（　）まとまった。\n情境：日常或書面語境\n請選出此處最符合句意與接續的文法句型。",
+    "question": "【N1 擬態詞辨析】\n中文句意：（毫無阻礙・出乎意料地順利）原本以為會遭到股東強烈反對，沒想到提案竟然意外順利地獲得通過。\n日文克漏句：\n株主からの強い反対を予想していたが、提案は意外にも（　）可決された。\n情境：財經／企業會議報導（與「強い反対を予想していたが」形成轉折，順利通過）\n請選出形容「毫無阻礙、乾脆順利」的 N1 擬態詞。",
     "options": [
+      "すんなり",
       "まざまざと",
-      "うやむや",
-      "しみじみ",
-      "すんなり"
+      "うやむやに",
+      "じわじわと"
     ],
     "correctAnswers": [
       "すんなり"
     ],
-    "explanation": "毫無阻礙、順利地進行或被接受。 辨析重點：順暢無阻；依接續與上下文判斷語氣差異。",
+    "explanation": "正解是「すんなり」。\n① 破題線索：原本預期會卡關反對，結果卻出乎意料地「可決された（獲得通過）」，「すんなり（と）」專指原本以為困難之事卻毫無阻力地順暢進行或被接受。\n② 干擾項比較：\n・「まざまざと」形容「景象或實力鮮明呈現」。\n・「うやむやに」意為「含糊帶過、沒結論」，與「可決された（正式通過）」矛盾。\n・「じわじわと」形容「緩慢漸進」，不帶「乾脆順利通過」的語感。",
     "jlptLevel": "N1"
   },
   {
-    "id": "onomatopoeia-island-choice-19",
+    "id": "onoma-n1-3",
     "islandId": "onomatopoeia-island",
     "grammarId": "onomatopoeia-supplement-1",
     "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：不應該讓問題一直含糊不清就結束討論。\n日文克漏句：\n問題を（　）にしたまま、議論を終えるべきではない。\n情境：中高級閱讀、新聞或正式溝通\n請選出此處最符合句意與接續的文法句型。",
+    "question": "【N1 擬態詞辨析】\n中文句意：（含糊帶過・不了了之）公司高層企圖把這次的帳目醜聞含糊帶過、不了了之，引發輿論強烈批判。\n日文克漏句：\n経営陣が今回の不正問題を（　）にしようとしていることに、世論の批判が集まっている。\n情境：新聞社論批判組織掩蓋問題（搭配「＿＿にする」表示刻意模糊焦點）\n請選出形容「含糊不清、不了了之」的 N1 表現。",
     "options": [
-      "すんなり",
-      "しみじみ",
       "うやむや",
-      "まざまざと"
-    ],
-    "correctAnswers": [
-      "うやむや"
-    ],
-    "explanation": "形容事情含糊不清，也可指刻意不把問題說明白。 辨析重點：多與「にする」「になる」搭配，常帶批評或未解決的語氣。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "onomatopoeia-island-choice-20",
-    "islandId": "onomatopoeia-island",
-    "grammarId": "onomatopoeia-5",
-    "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：當時的景象歷歷在目。\n日文克漏句：\n当時の光景が（　）思い出される。\n情境：日常或書面語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "しみじみ",
-      "まざまざと",
       "すんなり",
-      "うやむや"
-    ],
-    "correctAnswers": [
-      "まざまざと"
-    ],
-    "explanation": "鮮明而具體地呈現於眼前或記憶中。 辨析重點：鮮明再現；依接續與上下文判斷語氣差異。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "onomatopoeia-3-fill",
-    "islandId": "onomatopoeia-island",
-    "grammarId": "onomatopoeia-3",
-    "type": "fill-in",
-    "question": "【N3 擬態詞填空】聽完說明後，心情舒暢多了。\n説明を聞いて、気分が（　）した。\n請輸入表示「舒暢」的擬態詞：",
-    "correctAnswers": [
+      "てきぱき",
       "すっきり"
     ],
-    "explanation": "「すっきりする」表示清爽、舒暢或疑惑消除。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "onomatopoeia-6-fill",
-    "islandId": "onomatopoeia-island",
-    "grammarId": "onomatopoeia-6",
-    "type": "fill-in",
-    "question": "【N1 擬態詞填空】談判順利地達成了共識。\n交渉は（　）まとまった。\n請輸入表示「毫無阻礙地」的副詞：",
-    "correctAnswers": [
-      "すんなり"
-    ],
-    "explanation": "「すんなり」表示順利、毫無阻礙地進行。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "onomatopoeia-supplement-1-fill",
-    "islandId": "onomatopoeia-island",
-    "grammarId": "onomatopoeia-supplement-1",
-    "type": "fill-in",
-    "question": "不應該讓問題一直含糊不清就結束討論。\n問題を（　）にしたまま、議論を終えるべきではない。\n請輸入表示「含糊不清」的詞：",
     "correctAnswers": [
       "うやむや"
     ],
-    "explanation": "「うやむやにする」表示刻意讓事情含糊、不予釐清。",
+    "explanation": "正解是「うやむや」。\n① 破題線索：針對「不正問題（醜聞弊案）」卻遭輿論批判，可知經營階層試圖「うやむやにする（刻意含糊帶過、不給明確交代）」，這是 N1 新聞極高頻詞彙。\n② 干擾項比較：\n・「すんなり」是副詞「順利地」，不接「〜にする」。\n・「てきぱき」形容做事俐落，與掩蓋弊案相反。\n・「すっきり」形容清爽明確，與「含糊不清」完全相反。",
     "jlptLevel": "N1"
-  },
-  {
-    "id": "onomatopoeia-ocr-1-quiz",
-    "islandId": "onomatopoeia-island",
-    "grammarId": "onomatopoeia-ocr-1",
-    "type": "fill-in",
-    "question": "【N2 文法填空】他每天踏實地背單字，半年內大幅增加了詞彙量。\n彼は毎日（　）単語を覚えた。\n請輸入正確句型：",
-    "correctAnswers": [
-      "こつこつ"
-    ],
-    "explanation": "「じわじわ」多描述狀態逐漸變化；「こつこつ」常帶有意識地踏實持續之感。 描述不急不躁、持續累積的努力或工作方式。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "onomatopoeia-ocr-3-quiz",
-    "islandId": "onomatopoeia-island",
-    "grammarId": "onomatopoeia-ocr-3",
-    "type": "fill-in",
-    "question": "【N2 文法填空】櫃台人員俐落地回答問題，沒有讓隊伍停滯。\n受付の職員は質問に（　）答えた。\n請輸入正確句型：",
-    "correctAnswers": [
-      "てきぱき"
-    ],
-    "explanation": "「きっちり」重視精確完整；「てきぱき」重視行動迅速、處置俐落。 描述動作或處理事情敏捷、有條理且效率高。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "onomatopoeia-ocr-5-quiz",
-    "islandId": "onomatopoeia-island",
-    "grammarId": "onomatopoeia-ocr-5",
-    "type": "fill-in",
-    "question": "【N2 文法填空】等待放榜時，他坐立難安地反覆查看手機。\n合格発表を待つ間、彼は（　）していた。\n請輸入正確句型：",
-    "correctAnswers": [
-      "そわそわ"
-    ],
-    "explanation": "「もじもじ」常因害羞而動作扭捏；「そわそわ」著重內心不安或期待讓人坐立難安。 描述因期待、擔心或緊張而無法安定下來的樣子。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "onomatopoeia-ocr-8-quiz",
-    "islandId": "onomatopoeia-island",
-    "grammarId": "onomatopoeia-ocr-8",
-    "type": "fill-in",
-    "question": "【N2 文法填空】走了很久的山路，到旅館時已經筋疲力盡。\n山道を長時間歩き、宿に着いたころには（　）だった。\n請輸入正確句型：",
-    "correctAnswers": [
-      "へとへと"
-    ],
-    "explanation": "「疲れた」是一般疲勞；「へとへと」程度更強，常指活動後筋疲力盡。 形容體力或精神消耗到非常疲憊的狀態。",
-    "jlptLevel": "N2"
   }
 ];
-export default {quizzes};
+
+export default { quizzes };

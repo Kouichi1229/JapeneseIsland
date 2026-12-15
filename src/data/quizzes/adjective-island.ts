@@ -1,388 +1,163 @@
-import type {QuizItem} from "../../types";
+import type { QuizItem } from "../../types";
+
 export const quizzes: QuizItem[] = [
   {
-    "id": "adjective-1-quiz",
+    "id": "adj-n5-1",
     "islandId": "adjective-island",
     "grammarId": "adjective-1",
     "type": "multiple-choice",
-    "question": "【N5 活用辨析】日文例句：この店の料理はおいしいです。\n中文句意：這家店的料理很好吃。\n情境：日常對話或正式語境\n例句中的關鍵表現屬於哪一類？",
+    "question": "【N5 い形容詞否定辨析】\n中文句意：（現在否定）這家店的拉麵一點也不辣。\n日文克漏句：\nこの店のラーメンは、ぜんぜん（　）です。\n情境：向不敢吃辣的朋友推薦餐廳（い形容詞「辛い」的禮貌現在否定形）\n請選出正確的活用變化。",
     "options": [
-      "い形容詞現在",
-      "な形容詞現在",
-      "い形容詞過去",
-      "〜く／〜に"
+      "辛くない",
+      "辛ではない",
+      "辛くなかった",
+      "辛いじゃない"
     ],
     "correctAnswers": [
-      "い形容詞現在"
+      "辛くない"
     ],
-    "explanation": "い形容詞直接活用；「いい」的否定為「よくない」。 辨析重點：直接活用：い形容詞直接活用；「いい」的否定為「よくない」。",
+    "explanation": "正解是「辛くない」。\n① 破題線索：い形容詞「辛い」的現在否定形，必須將字尾「い」改為「くない」（辛くないです／辛くありません）。\n② 干擾項比較：\n・「辛ではない」是な形容詞或名詞的否定接法，不可用於い形容詞。\n・「辛くなかった」是過去否定形（當時不辣），與現在的「ぜんぜん〜です」時態不合。\n・「辛いじゃない」是口語反問語氣，不能直接接「です」當一般否定陳述。",
     "jlptLevel": "N5"
   },
   {
-    "id": "adjective-4-quiz",
+    "id": "adj-n5-2",
     "islandId": "adjective-island",
     "grammarId": "adjective-2",
     "type": "multiple-choice",
-    "question": "【N5 活用辨析】日文例句：この町は静かで、住みやすい。\n中文句意：這個城鎮安靜又宜居。\n情境：日常對話或正式語境\n例句中的關鍵表現屬於哪一類？",
+    "question": "【N5 な形容詞修飾名詞辨析】\n中文句意：（な形容詞修飾名詞）京都是一座既安靜又美麗的城市。\n日文克漏句：\n京都は（　）町です。\n情境：旅遊簡介描述城市印象（な形容詞「静かだ」直接修飾後方名詞「町」）\n請選出唯一正確的名詞修飾形態。",
     "options": [
-      "い形容詞現在",
-      "い形容詞過去",
-      "〜く／〜に",
-      "な形容詞現在"
+      "静かな",
+      "静かの",
+      "静かに",
+      "静かく"
     ],
     "correctAnswers": [
-      "な形容詞現在"
+      "静かな"
     ],
-    "explanation": "名詞述語與修飾名詞時使用な；口語否定常說じゃない。 辨析重點：な形容詞活用：名詞述語與修飾名詞時使用な；口語否定常說じゃない。",
+    "explanation": "正解是「静かな」。\n① 破題線索：「静か（だ）」屬於な形容詞，修飾後方名詞「町」時，必須保留「な」（静かな町）。\n② 干擾項比較：\n・「静かの」為錯誤接續（「の」用於名詞修飾名詞，な形容詞不可用「の」）。\n・「静かに」是連用形（副詞化），只能修飾動詞（例：静かに話す），不可修飾名詞「町」。\n・「静かく」是將な形容詞誤套用い形容詞副詞化規則的錯誤變化。",
     "jlptLevel": "N5"
   },
   {
-    "id": "adjective-7-quiz",
+    "id": "adj-n5-3",
     "islandId": "adjective-island",
     "grammarId": "adjective-3",
     "type": "multiple-choice",
-    "question": "【N5 活用辨析】日文例句：昨日見た映画は面白かった。\n中文句意：昨天看的電影很有趣。\n情境：日常對話或正式語境\n例句中的關鍵表現屬於哪一類？",
+    "question": "【N5 い形容詞過去否定辨析】\n中文句意：（過去否定）昨天的考試一點也不難。\n日文克漏句：\n昨日の試験は、あまり（　）です。\n情境：考完試隔天和同學討論難度（い形容詞「難しい」的過去否定形）\n請選出正確的時態活用。",
     "options": [
-      "な形容詞現在",
-      "〜く／〜に",
-      "い形容詞過去",
-      "い形容詞現在"
+      "難しくなかった",
+      "難しくない",
+      "難しかった",
+      "難しではなかった"
     ],
     "correctAnswers": [
-      "い形容詞過去"
+      "難しくなかった"
     ],
-    "explanation": "去い加かった表示過去；いい→よかった。 辨析重點：過去狀態：去い加かった表示過去；いい→よかった。",
+    "explanation": "正解是「難しくなかった」。\n① 破題線索：句首為過去時間「昨日の試験（昨天的考試）」，且搭配「あまり〜ない（不太……）」，い形容詞過去否定須把「い」改為「くなかった」。\n② 干擾項比較：\n・「難しくない」是現在否定形，與「昨日の試験」時態不符。\n・「難しかった」是過去肯定形（很難），與「あまり」及中文句意「一點也不難」相反。\n・「難しではなかった」是錯誤混用な形容詞過去否定的形態。",
     "jlptLevel": "N5"
   },
   {
-    "id": "adjective-island-choice-04",
-    "islandId": "adjective-island",
-    "grammarId": "adjective-1",
-    "type": "multiple-choice",
-    "question": "【N5 活用辨析】日文例句：この店の料理はおいしいです。\n中文句意：這家店的料理很好吃。\n情境：日常對話或正式語境\n例句中的關鍵表現屬於哪一類？",
-    "options": [
-      "〜く／〜に",
-      "い形容詞現在",
-      "な形容詞現在",
-      "い形容詞過去"
-    ],
-    "correctAnswers": [
-      "い形容詞現在"
-    ],
-    "explanation": "い形容詞直接活用；「いい」的否定為「よくない」。 辨析重點：直接活用：い形容詞直接活用；「いい」的否定為「よくない」。",
-    "jlptLevel": "N5"
-  },
-  {
-    "id": "adjective-island-choice-05",
+    "id": "adj-n4-1",
     "islandId": "adjective-island",
     "grammarId": "adjective-4",
     "type": "multiple-choice",
-    "question": "【N4 語境辨析】中文句意：請把字寫大一點。\n日文例句：字を大きく書いてください。\n情境：日常對話或正式語境\n請選出最符合本句語境的文法表現。",
+    "question": "【N4 形容詞副詞化辨析】\n中文句意：（修飾動詞）因為時間很趕，請再把字寫快一點。\n日文克漏句：\n時間がないので、もう少し（　）書いてください。\n情境：考試或填寫資料時的催促（將い形容詞「速い」副詞化來修飾動詞「書いて」）\n請選出正確的副詞化形態。",
     "options": [
-      "い形容詞現在",
-      "な形容詞現在",
-      "い形容詞過去",
-      "〜く／〜に"
+      "速く",
+      "速いに",
+      "速くな",
+      "速い"
     ],
     "correctAnswers": [
-      "〜く／〜に"
+      "速く"
     ],
-    "explanation": "修飾動詞時，い形容詞用く、な形容詞用に。 辨析重點：狀態修飾：修飾動詞時，い形容詞用く、な形容詞用に。",
+    "explanation": "正解是「速く」。\n① 破題線索：修飾後方動詞「書いてください（請寫）」，い形容詞「速い」須將字尾「い」改為「く」（速く）變成副詞用法。\n② 干擾項比較：\n・「速いに」是誤將な形容詞副詞化規則（＋に）套用到い形容詞上。\n・「速くな」文法不存在。\n・「速い」是終止／連體形，不能直接修飾動詞「書く」。",
     "jlptLevel": "N4"
   },
   {
-    "id": "adjective-island-choice-06",
+    "id": "adj-n4-2",
     "islandId": "adjective-island",
     "grammarId": "adjective-4",
-    "type": "multiple-choice",
-    "question": "【N4 語境辨析】中文句意：請把字寫大一點。\n日文例句：字を大きく書いてください。\n情境：日常對話或正式語境\n請選出最符合本句語境的文法表現。",
-    "options": [
-      "な形容詞現在",
-      "い形容詞過去",
-      "〜く／〜に",
-      "い形容詞現在"
-    ],
-    "correctAnswers": [
-      "〜く／〜に"
-    ],
-    "explanation": "修飾動詞時，い形容詞用く、な形容詞用に。 辨析重點：狀態修飾：修飾動詞時，い形容詞用く、な形容詞用に。",
-    "jlptLevel": "N4"
-  },
-  {
-    "id": "adjective-island-choice-07",
-    "islandId": "adjective-island",
-    "grammarId": "adjective-4",
-    "type": "multiple-choice",
-    "question": "【N4 語境辨析】中文句意：請把字寫大一點。\n日文例句：字を大きく書いてください。\n情境：日常對話或正式語境\n請選出最符合本句語境的文法表現。",
-    "options": [
-      "い形容詞過去",
-      "〜く／〜に",
-      "い形容詞現在",
-      "な形容詞現在"
-    ],
-    "correctAnswers": [
-      "〜く／〜に"
-    ],
-    "explanation": "修飾動詞時，い形容詞用く、な形容詞用に。 辨析重點：狀態修飾：修飾動詞時，い形容詞用く、な形容詞用に。",
-    "jlptLevel": "N4"
-  },
-  {
-    "id": "adjective-island-choice-08",
-    "islandId": "adjective-island",
-    "grammarId": "adjective-4",
-    "type": "multiple-choice",
-    "question": "【N4 語境辨析】中文句意：請把字寫大一點。\n日文例句：字を大きく書いてください。\n情境：日常對話或正式語境\n請選出最符合本句語境的文法表現。",
-    "options": [
-      "〜く／〜に",
-      "い形容詞現在",
-      "な形容詞現在",
-      "い形容詞過去"
-    ],
-    "correctAnswers": [
-      "〜く／〜に"
-    ],
-    "explanation": "修飾動詞時，い形容詞用く、な形容詞用に。 辨析重點：狀態修飾：修飾動詞時，い形容詞用く、な形容詞用に。",
-    "jlptLevel": "N4"
-  },
-  {
-    "id": "adjective-island-choice-09",
-    "islandId": "adjective-island",
-    "grammarId": "adjective-5",
-    "type": "multiple-choice",
-    "question": "【N3 語境辨析】中文句意：這座山高一千公尺。\n日文例句：この山の高さは千メートルです。\n情境：日常對話或正式語境\n請選出最符合本句語境的文法表現。",
-    "options": [
-      "〜み",
-      "い形容詞現在",
-      "〜さ",
-      "〜く／〜に"
-    ],
-    "correctAnswers": [
-      "〜さ"
-    ],
-    "explanation": "將性質轉為可衡量的程度或特質名詞。 辨析重點：程度名詞化：將性質轉為可衡量的程度或特質名詞。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "adjective-island-choice-10",
-    "islandId": "adjective-island",
-    "grammarId": "adjective-5",
-    "type": "multiple-choice",
-    "question": "【N3 語境辨析】中文句意：這座山高一千公尺。\n日文例句：この山の高さは千メートルです。\n情境：日常對話或正式語境\n請選出最符合本句語境的文法表現。",
-    "options": [
-      "い形容詞現在",
-      "〜さ",
-      "〜く／〜に",
-      "〜み"
-    ],
-    "correctAnswers": [
-      "〜さ"
-    ],
-    "explanation": "將性質轉為可衡量的程度或特質名詞。 辨析重點：程度名詞化：將性質轉為可衡量的程度或特質名詞。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "adjective-island-choice-11",
-    "islandId": "adjective-island",
-    "grammarId": "adjective-5",
-    "type": "multiple-choice",
-    "question": "【N3 語境辨析】中文句意：這座山高一千公尺。\n日文例句：この山の高さは千メートルです。\n情境：日常對話或正式語境\n請選出最符合本句語境的文法表現。",
-    "options": [
-      "〜さ",
-      "〜く／〜に",
-      "〜み",
-      "い形容詞現在"
-    ],
-    "correctAnswers": [
-      "〜さ"
-    ],
-    "explanation": "將性質轉為可衡量的程度或特質名詞。 辨析重點：程度名詞化：將性質轉為可衡量的程度或特質名詞。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "adjective-island-choice-12",
-    "islandId": "adjective-island",
-    "grammarId": "adjective-5",
-    "type": "multiple-choice",
-    "question": "【N3 語境辨析】中文句意：這座山高一千公尺。\n日文例句：この山の高さは千メートルです。\n情境：日常對話或正式語境\n請選出最符合本句語境的文法表現。",
-    "options": [
-      "〜く／〜に",
-      "〜み",
-      "い形容詞現在",
-      "〜さ"
-    ],
-    "correctAnswers": [
-      "〜さ"
-    ],
-    "explanation": "將性質轉為可衡量的程度或特質名詞。 辨析重點：程度名詞化：將性質轉為可衡量的程度或特質名詞。",
-    "jlptLevel": "N3"
-  },
-  {
-    "id": "adjective-island-choice-13",
-    "islandId": "adjective-island",
-    "grammarId": "adjective-6",
-    "type": "multiple-choice",
-    "question": "【N2 語境辨析】中文句意：他的談話很有深度。\n日文例句：彼の話には深みがある。\n情境：日常對話或正式語境\n請選出最符合本句語境的文法表現。",
-    "options": [
-      "〜極まりない",
-      "〜み",
-      "〜さ",
-      "〜にたえない"
-    ],
-    "correctAnswers": [
-      "〜み"
-    ],
-    "explanation": "形成感受、特質名詞，不能像〜さ般自由套用。 辨析重點：感受名詞化：形成感受、特質名詞，不能像〜さ般自由套用。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "adjective-island-choice-14",
-    "islandId": "adjective-island",
-    "grammarId": "adjective-6",
-    "type": "multiple-choice",
-    "question": "【N2 語境辨析】中文句意：他的談話很有深度。\n日文例句：彼の話には深みがある。\n情境：日常對話或正式語境\n請選出最符合本句語境的文法表現。",
-    "options": [
-      "〜み",
-      "〜さ",
-      "〜にたえない",
-      "〜極まりない"
-    ],
-    "correctAnswers": [
-      "〜み"
-    ],
-    "explanation": "形成感受、特質名詞，不能像〜さ般自由套用。 辨析重點：感受名詞化：形成感受、特質名詞，不能像〜さ般自由套用。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "adjective-island-choice-15",
-    "islandId": "adjective-island",
-    "grammarId": "adjective-6",
-    "type": "multiple-choice",
-    "question": "【N2 語境辨析】中文句意：他的談話很有深度。\n日文例句：彼の話には深みがある。\n情境：日常對話或正式語境\n請選出最符合本句語境的文法表現。",
-    "options": [
-      "〜さ",
-      "〜にたえない",
-      "〜極まりない",
-      "〜み"
-    ],
-    "correctAnswers": [
-      "〜み"
-    ],
-    "explanation": "形成感受、特質名詞，不能像〜さ般自由套用。 辨析重點：感受名詞化：形成感受、特質名詞，不能像〜さ般自由套用。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "adjective-island-choice-16",
-    "islandId": "adjective-island",
-    "grammarId": "adjective-6",
-    "type": "multiple-choice",
-    "question": "【N2 語境辨析】中文句意：他的談話很有深度。\n日文例句：彼の話には深みがある。\n情境：日常對話或正式語境\n請選出最符合本句語境的文法表現。",
-    "options": [
-      "〜にたえない",
-      "〜極まりない",
-      "〜み",
-      "〜さ"
-    ],
-    "correctAnswers": [
-      "〜み"
-    ],
-    "explanation": "形成感受、特質名詞，不能像〜さ般自由套用。 辨析重點：感受名詞化：形成感受、特質名詞，不能像〜さ般自由套用。",
-    "jlptLevel": "N2"
-  },
-  {
-    "id": "adjective-island-choice-17",
-    "islandId": "adjective-island",
-    "grammarId": "adjective-7",
-    "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：那段影像殘酷得令人不忍卒睹。\n日文克漏句：\nその映像は見る（　）ほど残酷だった。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜にたえない",
-      "〜極まりない",
-      "〜み",
-      "〜さ"
-    ],
-    "correctAnswers": [
-      "〜にたえない"
-    ],
-    "explanation": "表示不堪、不值得（看／聽），或感情深切難以抑制；依搭配判斷。 辨析重點：書面強烈評價：表示不堪、不值得（看／聽），或感情深切難以抑制；依搭配判斷。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "adjective-island-choice-18",
-    "islandId": "adjective-island",
-    "grammarId": "adjective-8",
-    "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：那種處理方式極其不負責任。\n日文克漏句：\nその対応は無責任（　）。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜にたえない",
-      "〜み",
-      "〜さ",
-      "〜極まりない"
-    ],
-    "correctAnswers": [
-      "〜極まりない"
-    ],
-    "explanation": "表示程度極端，常表負面評價，語氣正式。 辨析重點：強烈批評：表示程度極端，常表負面評價，語氣正式。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "adjective-island-choice-19",
-    "islandId": "adjective-island",
-    "grammarId": "adjective-7",
-    "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：那段影像殘酷得令人不忍卒睹。\n日文克漏句：\nその映像は見る（　）ほど残酷だった。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜み",
-      "〜さ",
-      "〜にたえない",
-      "〜極まりない"
-    ],
-    "correctAnswers": [
-      "〜にたえない"
-    ],
-    "explanation": "表示不堪、不值得（看／聽），或感情深切難以抑制；依搭配判斷。 辨析重點：書面強烈評價：表示不堪、不值得（看／聽），或感情深切難以抑制；依搭配判斷。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "adjective-island-choice-20",
-    "islandId": "adjective-island",
-    "grammarId": "adjective-8",
-    "type": "multiple-choice",
-    "question": "【N1 語境選擇】中文句意：那種處理方式極其不負責任。\n日文克漏句：\nその対応は無責任（　）。\n情境：日常對話或正式語境\n請選出此處最符合句意與接續的文法句型。",
-    "options": [
-      "〜さ",
-      "〜極まりない",
-      "〜にたえない",
-      "〜み"
-    ],
-    "correctAnswers": [
-      "〜極まりない"
-    ],
-    "explanation": "表示程度極端，常表負面評價，語氣正式。 辨析重點：強烈批評：表示程度極端，常表負面評價，語氣正式。",
-    "jlptLevel": "N1"
-  },
-  {
-    "id": "adjective-3-fill",
-    "islandId": "adjective-island",
-    "grammarId": "adjective-3",
     "type": "fill-in",
-    "question": "【N5 形容詞填空】昨天看的電影很有趣。\n昨日見た映画は（　）。\n請輸入「面白い」的過去形：",
+    "question": "【N4 な形容詞副詞化填空】\n中文句意：（修飾動詞）為了讓大家都聽懂，請用更簡單明瞭的方式說明。\n日文克漏句：\nみんなにわかるように、もっと（　）説明してください。\n情境：會議上請報告者簡化說明（請將な形容詞「簡単（かんたん）」改為修飾動詞「説明する」的副詞形態）\n請填入正確形態（漢字或平假名皆可）：",
     "correctAnswers": [
-      "面白かった"
+      "簡単に",
+      "かんたんに"
     ],
-    "explanation": "い形容詞「面白い」改為過去形時，將「い」變成「かった」。",
-    "jlptLevel": "N5"
+    "explanation": "正解是「簡単に」。な形容詞修飾後方動詞「説明してください」時，詞幹後須加上助詞「に」使其副詞化。",
+    "jlptLevel": "N4"
   },
   {
-    "id": "adjective-6-fill",
+    "id": "adj-n3-1",
+    "islandId": "adjective-island",
+    "grammarId": "adjective-5",
+    "type": "multiple-choice",
+    "question": "【N3 形容詞名詞化辨析】\n中文句意：（客觀程度・名詞化）我想測量一下這座山的高度。\n日文克漏句：\nこの山の（　）を測ってみたいと思います。\n情境：地理課討論如何量測山峰海拔（強調客觀可量測的物理尺度「高度」）\n請選出最準確的名詞化形態。",
+    "options": [
+      "高さ",
+      "高み",
+      "高いこと",
+      "高く"
+    ],
+    "correctAnswers": [
+      "高さ"
+    ],
+    "explanation": "正解是「高さ」。\n① 破題線索：搭配動詞「測る（測量）」，強調客觀可量化的物理程度（高度、長度、重量），い形容詞須去い＋「さ」（高さ）。\n② 干擾項比較：\n・「高み」（N2）偏重抽象境界或情感餘韻（如「高みを目指す」追求更高境界），不可用來接「測る（測量數值）」。\n・「高いこと」意為「很高這件事」，不能作為「測量」的對象。\n・「高く」是副詞形，不能接助詞「を」。",
+    "jlptLevel": "N3"
+  },
+  {
+    "id": "adj-n2-1",
     "islandId": "adjective-island",
     "grammarId": "adjective-6",
-    "type": "fill-in",
-    "question": "【N2 名詞化填空】他的談話很有深度。\n彼の話には（　）がある。\n請輸入表示「深度」的詞：",
+    "type": "multiple-choice",
+    "question": "【N2 形容詞名詞化辨析】\n中文句意：（內在質感・抽象深度）這部電影的故事雖然簡單，卻有著令人難以忘懷的深刻內涵（深度）。\n日文克漏句：\nこの映画は単純なストーリーでありながら、忘れられない（　）がある。\n情境：影評文章讚賞作品具備濃厚的情感厚度與內涵（強調抽象精神層面的「深度」）\n請選出最符合抽象質感語氣的名詞化表現。",
+    "options": [
+      "深み",
+      "深さ",
+      "深く",
+      "深いさ"
+    ],
     "correctAnswers": [
       "深み"
     ],
-    "explanation": "「深い」的名詞形「深み」表示深度或深厚感。",
+    "explanation": "正解是「深み」。\n① 破題線索：形容電影故事具備抽象的情感厚度、韻味或內涵時，須使用「い形容詞去い＋み（深み）」，表示無法用尺測量的內在質感。\n② 干擾項比較：\n・「深さ」主要用於客觀可測量的物理深度（例：海の深さ、傷の深さ）。\n・「深く」是副詞形，無法接主語助詞「が」。\n・「深いさ」未去掉字尾「い」，接續文法錯誤。",
     "jlptLevel": "N2"
+  },
+  {
+    "id": "adj-n1-1",
+    "islandId": "adjective-island",
+    "grammarId": "adjective-7",
+    "type": "multiple-choice",
+    "question": "【N1 書面感情形容辨析】\n中文句意：（遺憾至極・令人痛心）身為代表國家的人卻做出這種醜聞，實在令人感到無比遺憾（不勝遺憾）。\n日文克漏句：\n国の代表ともあろう者がこのような不祥事を起こすとは、実に遺憾（　）。\n情境：政府或機構首長發表嚴正聲明（名詞「遺憾」＋表示「極度感到……」的 N1 句尾）\n請選出最符合正式聲明語氣的 N1 表現。",
+    "options": [
+      "にたえない",
+      "の至りだ",
+      "みがある",
+      "くはない"
+    ],
+    "correctAnswers": [
+      "にたえない"
+    ],
+    "explanation": "正解是「にたえない」。\n① 破題線索：前接負面情感名詞「遺憾（或悲しみ・同情・後悔）」，「名詞＋にたえない」表示「情感強烈到無法忍受（不勝遺憾／痛心至極）」，是新聞聲明高頻句型。\n② 干擾項比較：\n・「の至りだ」雖也接名詞表極致，但「の至り」多用於「光栄／感激／感謝／恐縮」等正面敬意或謝罪，很少說「遺憾の至りだ」。\n・「みがある」不可接在漢語名詞「遺憾」後面。\n・「くはない」為錯誤形態。",
+    "jlptLevel": "N1"
+  },
+  {
+    "id": "adj-n1-2",
+    "islandId": "adjective-island",
+    "grammarId": "adjective-8",
+    "type": "multiple-choice",
+    "question": "【N1 極致評價辨析】\n中文句意：（極度危險・不可取）在視線極差的暴風雨中強行開車上山，簡直是危險至極的行為。\n日文克漏句：\n視界の悪い嵐の中で無理に車で山へ入るのは、危険（　）行為だ。\n情境：安全宣導評論嚴厲警告（な形容詞語幹「危険」＋修飾後方名詞「行為」）\n請選出表示「極其……、達於極點」的 N1 表現。",
+    "options": [
+      "極まりない",
+      "にたえない",
+      "さがある",
+      "くない"
+    ],
+    "correctAnswers": [
+      "極まりない"
+    ],
+    "explanation": "正解是「極まりない」。\n① 破題線索：空格前為な形容詞語幹「危険」，後接名詞「行為だ」，「な形容詞語幹＋極まりない」表示「極其……、到了極點」。\n② 干擾項比較：\n・「にたえない」不可接在な形容詞語幹後直接修飾「行為」（且語意為「不勝……／不堪……」）。\n・「さがある」文法與語意皆不自然。\n・「くない」為い形容詞否定，不可接な形容詞「危険」。",
+    "jlptLevel": "N1"
   }
 ];
-export default {quizzes};
+
+export default { quizzes };

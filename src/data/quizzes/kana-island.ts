@@ -1,388 +1,162 @@
-import type {QuizItem} from "../../types";
+import type { QuizItem } from "../../types";
+
 export const quizzes: QuizItem[] = [
-{
-  "id": "kana-romaji-kyou",
-  "islandId": "kana-island",
-  "grammarId": "kana-1",
-  "type": "multiple-choice",
-  "question": "【N5 假名辨識】請輸入平假名：片假名「ア」對應哪一個平假名？",
-  "options": [
-    "あ",
-    "お",
-    "い",
-    "う"
-  ],
-  "correctAnswers": [
-    "あ"
-  ],
-  "explanation": "正解是「あ」。此題檢查katakana-to-hiragana，辨清假名、長音、促音與常見外來語讀寫。",
-  "jlptLevel": "N5"
-},
-{
-  "id": "kana-quality-02",
-  "islandId": "kana-island",
-  "grammarId": "kana-3",
-  "type": "multiple-choice",
-  "question": "【N5 假名辨識】「きょう（今天）」的 Hepburn 羅馬拼音是？",
-  "options": [
-    "kyou",
-    "kiyou",
-    "kyo",
-    "kyu"
-  ],
-  "correctAnswers": [
-    "kyou"
-  ],
-  "explanation": "正解是「kyou」。此題檢查romaji，辨清假名、長音、促音與常見外來語讀寫。",
-  "jlptLevel": "N5"
-},
-{
-  "id": "kana-quality-03",
-  "islandId": "kana-island",
-  "grammarId": "kana-1",
-  "type": "multiple-choice",
-  "question": "【N5 假名辨識】哪個平假名表示鼻音拍「ん」？",
-  "options": [
-    "ん",
-    "し",
-    "つ",
-    "ち"
-  ],
-  "correctAnswers": [
-    "ん"
-  ],
-  "explanation": "正解是「ん」。此題檢查hiragana-choice，辨清假名、長音、促音與常見外來語讀寫。",
-  "jlptLevel": "N5"
-},
-{
-  "id": "kana-quality-04",
-  "islandId": "kana-island",
-  "grammarId": "kana-2",
-  "type": "multiple-choice",
-  "question": "【N5 假名辨識】句子「水を飲む」中，助詞「を」通常讀作哪個音？",
-  "options": [
-    "o",
-    "wa",
-    "e",
-    "wo"
-  ],
-  "correctAnswers": [
-    "o"
-  ],
-  "explanation": "正解是「o」。此題檢查romaji，辨清假名、長音、促音與常見外來語讀寫。",
-  "jlptLevel": "N5"
-},
-{
-  "id": "kana-quality-05",
-  "islandId": "kana-island",
-  "grammarId": "kana-5",
-  "type": "multiple-choice",
-  "question": "【N4 假名辨識】「がっこう（學校）」的羅馬拼音應保留促音小つ，哪項正確？",
-  "options": [
-    "gakkou",
-    "gakou",
-    "gakkouu",
-    "gatsukou"
-  ],
-  "correctAnswers": [
-    "gakkou"
-  ],
-  "explanation": "正解是「gakkou」。此題檢查romaji，辨清假名、長音、促音與常見外來語讀寫。",
-  "jlptLevel": "N4"
-},
-{
-  "id": "kana-quality-06",
-  "islandId": "kana-island",
-  "grammarId": "kana-2",
-  "type": "multiple-choice",
-  "question": "【N4 假名辨識】請選出平假名「ぬ」對應的片假名。",
-  "options": [
-    "ヌ",
-    "ネ",
-    "メ",
-    "ス"
-  ],
-  "correctAnswers": [
-    "ヌ"
-  ],
-  "explanation": "正解是「ヌ」。此題檢查katakana，辨清假名、長音、促音與常見外來語讀寫。",
-  "jlptLevel": "N4"
-},
-{
-  "id": "kana-quality-07",
-  "islandId": "kana-island",
-  "grammarId": "kana-3",
-  "type": "multiple-choice",
-  "question": "【N4 假名辨識】拗音「ちゃ」的羅馬拼音是哪一項？",
-  "options": [
-    "cha",
-    "chiya",
-    "tya",
-    "chu"
-  ],
-  "correctAnswers": [
-    "cha"
-  ],
-  "explanation": "正解是「cha」。此題檢查romaji，辨清假名、長音、促音與常見外來語讀寫。",
-  "jlptLevel": "N4"
-},
-{
-  "id": "kana-quality-08",
-  "islandId": "kana-island",
-  "grammarId": "kana-5",
-  "type": "multiple-choice",
-  "question": "【N4 假名辨識】片假名「キット」轉成平假名是哪一項？",
-  "options": [
-    "きっと",
-    "きと",
-    "きつと",
-    "きゅっと"
-  ],
-  "correctAnswers": [
-    "きっと"
-  ],
-  "explanation": "正解是「きっと」。此題檢查hiragana，辨清假名、長音、促音與常見外來語讀寫。",
-  "jlptLevel": "N4"
-},
-{
-  "id": "kana-quality-09",
-  "islandId": "kana-island",
-  "grammarId": "kana-3",
-  "type": "multiple-choice",
-  "question": "【N3 假名辨識】旅行「りょこう」開頭的拗音「りょ」應拼作？",
-  "options": [
-    "ryo",
-    "riyo",
-    "ryu",
-    "ryou"
-  ],
-  "correctAnswers": [
-    "ryo"
-  ],
-  "explanation": "正解是「ryo」。此題檢查romaji，辨清假名、長音、促音與常見外來語讀寫。",
-  "jlptLevel": "N3"
-},
-{
-  "id": "kana-quality-10",
-  "islandId": "kana-island",
-  "grammarId": "kana-2",
-  "type": "multiple-choice",
-  "question": "【N3 假名辨識】片假名「シ」對應哪個平假名？",
-  "options": [
-    "し",
-    "つ",
-    "ち",
-    "じ"
-  ],
-  "correctAnswers": [
-    "し"
-  ],
-  "explanation": "正解是「し」。此題檢查hiragana，辨清假名、長音、促音與常見外來語讀寫。",
-  "jlptLevel": "N3"
-},
-{
-  "id": "kana-quality-11",
-  "islandId": "kana-island",
-  "grammarId": "kana-5",
-  "type": "multiple-choice",
-  "question": "【N3 假名辨識】「きって（郵票）」的促音羅馬拼音是哪一項？",
-  "options": [
-    "kitte",
-    "kite",
-    "kiite",
-    "kitye"
-  ],
-  "correctAnswers": [
-    "kitte"
-  ],
-  "explanation": "正解是「kitte」。此題檢查romaji，辨清假名、長音、促音與常見外來語讀寫。",
-  "jlptLevel": "N3"
-},
-{
-  "id": "kana-quality-12",
-  "islandId": "kana-island",
-  "grammarId": "kana-6",
-  "type": "multiple-choice",
-  "question": "【N3 假名辨識】片假名「ホテル」的中文意思是哪一項？",
-  "options": [
-    "飯店",
-    "醫院",
-    "學校",
-    "車站"
-  ],
-  "correctAnswers": [
-    "飯店"
-  ],
-  "explanation": "正解是「飯店」。此題檢查meaning，辨清假名、長音、促音與常見外來語讀寫。",
-  "jlptLevel": "N3"
-},
-{
-  "id": "kana-quality-13",
-  "islandId": "kana-island",
-  "grammarId": "kana-2",
-  "type": "multiple-choice",
-  "question": "【N2 假名辨識】片假名「ヅ」對應哪個平假名？",
-  "options": [
-    "づ",
-    "ず",
-    "つ",
-    "ぬ"
-  ],
-  "correctAnswers": [
-    "づ"
-  ],
-  "explanation": "正解是「づ」。此題檢查hiragana，辨清假名、長音、促音與常見外來語讀寫。",
-  "jlptLevel": "N2"
-},
-{
-  "id": "kana-quality-14",
-  "islandId": "kana-island",
-  "grammarId": "kana-4",
-  "type": "multiple-choice",
-  "question": "【N2 假名辨識】長音詞「コーヒー」按長音展開拼寫，哪項正確？",
-  "options": [
-    "koohii",
-    "kohii",
-    "koohi",
-    "kouhi"
-  ],
-  "correctAnswers": [
-    "koohii"
-  ],
-  "explanation": "正解是「koohii」。此題檢查romaji，辨清假名、長音、促音與常見外來語讀寫。",
-  "jlptLevel": "N2"
-},
-{
-  "id": "kana-quality-15",
-  "islandId": "kana-island",
-  "grammarId": "kana-6",
-  "type": "multiple-choice",
-  "question": "【N2 假名辨識】片假名「スーパー」的中文意思是哪一項？",
-  "options": [
-    "超市",
-    "車站",
-    "餐廳",
-    "旅館"
-  ],
-  "correctAnswers": [
-    "超市"
-  ],
-  "explanation": "正解是「超市」。此題檢查meaning，辨清假名、長音、促音與常見外來語讀寫。",
-  "jlptLevel": "N2"
-},
-{
-  "id": "kana-quality-16",
-  "islandId": "kana-island",
-  "grammarId": "kana-4",
-  "type": "multiple-choice",
-  "question": "【N2 假名辨識】「きゅうり（小黃瓜）」的羅馬拼音是哪一項？",
-  "options": [
-    "kyuuri",
-    "kyuri",
-    "kiyuri",
-    "kuryi"
-  ],
-  "correctAnswers": [
-    "kyuuri"
-  ],
-  "explanation": "正解是「kyuuri」。此題檢查romaji，辨清假名、長音、促音與常見外來語讀寫。",
-  "jlptLevel": "N2"
-},
-{
-  "id": "kana-quality-17",
-  "islandId": "kana-island",
-  "grammarId": "kana-6",
-  "type": "multiple-choice",
-  "question": "【N1 假名辨識】片假名「ティッシュ」的常見 Hepburn 拼寫是哪一項？",
-  "options": [
-    "tisshu",
-    "tishu",
-    "tisyu",
-    "teisshu"
-  ],
-  "correctAnswers": [
-    "tisshu"
-  ],
-  "explanation": "正解是「tisshu」。此題檢查romaji，辨清假名、長音、促音與常見外來語讀寫。",
-  "jlptLevel": "N1"
-},
-{
-  "id": "kana-quality-18",
-  "islandId": "kana-island",
-  "grammarId": "kana-8",
-  "type": "multiple-choice",
-  "question": "【N1 假名辨識】片假名「ツヅク」轉寫為平假名時，哪項正確？",
-  "options": [
-    "つづく",
-    "つずく",
-    "すづく",
-    "つつく"
-  ],
-  "correctAnswers": [
-    "つづく"
-  ],
-  "explanation": "正解是「つづく」。此題檢查hiragana，辨清假名、長音、促音與常見外來語讀寫。",
-  "jlptLevel": "N1"
-},
-{
-  "id": "kana-quality-19",
-  "islandId": "kana-island",
-  "grammarId": "kana-5",
-  "type": "multiple-choice",
-  "question": "【N1 假名辨識】「しゅっちょう（出差）」的促音與拗音拼寫是哪一項？",
-  "options": [
-    "shutchou",
-    "shuchou",
-    "shutyou",
-    "shuccyou"
-  ],
-  "correctAnswers": [
-    "shutchou"
-  ],
-  "explanation": "正解是「shutchou」。此題檢查romaji，辨清假名、長音、促音與常見外來語讀寫。",
-  "jlptLevel": "N1"
-},
-{
-  "id": "kana-quality-20",
-  "islandId": "kana-island",
-  "grammarId": "kana-8",
-  "type": "multiple-choice",
-  "question": "【N1 假名辨識】片假名「キャンセル」轉為平假名是哪一項？",
-  "options": [
-    "きゃんせる",
-    "きやんせる",
-    "きゅんせる",
-    "きゃんぜる"
-  ],
-  "correctAnswers": [
-    "きゃんせる"
-  ],
-  "explanation": "正解是「きゃんせる」。此題檢查hiragana，辨清假名、長音、促音與常見外來語讀寫。",
-  "jlptLevel": "N1"
-},
-{
-  "id": "kana-convert-kata-to-hira",
-  "islandId": "kana-island",
-  "grammarId": "kana-1",
-  "type": "fill-in",
-  "question": "請輸入平假名：片假名「ア」對應的平假名是？",
-  "correctAnswers": [
-    "あ"
-  ],
-  "explanation": "「ア」與平假名「あ」代表相同的 /a/ 音。",
-  "jlptLevel": "pre-jlpt"
-},
-{
-  "id": "kana-convert-hira-to-kata",
-  "islandId": "kana-island",
-  "grammarId": "kana-1",
-  "type": "fill-in",
-  "question": "請輸入片假名：平假名「ぬ」對應的片假名是？",
-  "correctAnswers": [
-    "ヌ"
-  ],
-  "explanation": "平假名「ぬ」與片假名「ヌ」代表相同的 /nu/ 音。",
-  "jlptLevel": "pre-jlpt"
-}
+  {
+    "id": "kana-pre-1",
+    "islandId": "kana-island",
+    "grammarId": "kana-1",
+    "type": "multiple-choice",
+    "question": "【基礎假名辨識】\n中文提示：（平假名與片假名對應）請選出與片假名「ケ」讀音相同的平假名。\n情境：認讀餐廳菜單與車站看板上的基本假名對應\n請注意區分字形相近的假名。",
+    "options": [
+      "け",
+      "く",
+      "き",
+      "た"
+    ],
+    "correctAnswers": [
+      "け"
+    ],
+    "explanation": "正解是「け（ke）」。\n① 破題線索：片假名「ケ」讀作 ke，對應的平假名為「け」。\n② 干擾項比較：\n・「く（ku）」對應的片假名為「ク」，字形雖相似但少了一橫。\n・「き（ki）」對應的片假名為「キ」。\n・「た（ta）」對應的片假名為「タ」。",
+    "jlptLevel": "pre-jlpt"
+  },
+  {
+    "id": "kana-n5-1",
+    "islandId": "kana-island",
+    "grammarId": "kana-2",
+    "type": "multiple-choice",
+    "question": "【N5 濁音・半濁音辨析】\n中文句意：（平假名發音與詞義）「パン（麵包）」的「パ」是半濁音（p 音），下列哪一個單字開頭同樣是「半濁音」？\n情境：區分清音、濁音（゛）與半濁音（゜）的發音符號\n請選出含有半濁音開頭的單字。",
+    "options": [
+      "ぴかぴか（閃閃發亮）",
+      "ばなな（香蕉）",
+      "ひこうき（飛機）",
+      "だいがく（大學）"
+    ],
+    "correctAnswers": [
+      "ぴかぴか（閃閃發亮）"
+    ],
+    "explanation": "正解是「ぴかぴか（閃閃發亮）」。\n① 破題線索：半濁音僅出現在「は行」假名右上角加上小圓圈（゜），即「ぱ・ぴ・ぷ・ぺ・ぽ（p 音）」。\n② 干擾項比較：\n・「ばなな」開頭「ば（ba）」是濁音（゛）。\n・「ひこうき」開頭「ひ（hi）」是清音。\n・「だいがく」開頭「だ（da）」是濁音（゛）。",
+    "jlptLevel": "N5"
+  },
+  {
+    "id": "kana-n5-2",
+    "islandId": "kana-island",
+    "grammarId": "kana-3",
+    "type": "multiple-choice",
+    "question": "【N5 拗音與長音辨析】\n中文句意：（正確拼寫）「今天」的日文「きょう」是由拗音加上長音組成，請問「旅行」的平假名拼寫哪一個才正確？\n情境：日常寫日記或傳訊息時容易把小「ゅ」寫成大「ゆ」\n請選出正確的拗音拼寫。",
+    "options": [
+      "りょこう",
+      "りよこう",
+      "りょうこう",
+      "ろこう"
+    ],
+    "correctAnswers": [
+      "りょこう"
+    ],
+    "explanation": "正解是「りょこう（ryokou）」。\n① 破題線索：「旅（りょ）」是「り＋小ょ」合起來讀作一拍的拗音 ryo，「行（こう）」為お段長音。\n② 干擾項比較：\n・「りよこう」把小「ょ」誤寫成大「よ」，變成兩拍「ri-yo」。\n・「りょうこう」的「りょう」讀作 ryou，常用於「良好／領」，並非「旅行」。\n・「ろこう」漏掉了拗音「りょ」。",
+    "jlptLevel": "N5"
+  },
+  {
+    "id": "kana-n5-3",
+    "islandId": "kana-island",
+    "grammarId": "kana-4",
+    "type": "multiple-choice",
+    "question": "【N5 長音規則辨析】\n中文句意：（お段長音規則）「老師（先生）」的長音是用「い」延長，而「哥哥（お兄さん）」是用「い」；那麼「姊姊」的長音拼寫哪一個才正確？\n情境：稱呼家人時必須區分長音與短音\n請選出「姊姊」的正確平假名。",
+    "options": [
+      "おねえさん",
+      "おねいさん",
+      "おねさん",
+      "おねあさん"
+    ],
+    "correctAnswers": [
+      "おねえさん"
+    ],
+    "explanation": "正解是「おねえさん」。\n① 破題線索：和語名詞「お姉さん（おねえさん）」屬於え段音「ね」接「え」延長的長音（え段長音通常接「い」，但おねえさん、ええ等少數詞彙用「え」延長）。\n② 干擾項比較：\n・「おねいさん」誤套了一般漢語「え段＋い」的規則。\n・「おねさん」漏掉了長音，少了一拍。\n・「おねあさん」並非日語長音規則。",
+    "jlptLevel": "N5"
+  },
+  {
+    "id": "kana-n4-1",
+    "islandId": "kana-island",
+    "grammarId": "kana-5",
+    "type": "multiple-choice",
+    "question": "【N4 促音辨析】\n中文句意：（有無促音導致詞義完全不同）在郵局想買「郵票」，如果少了一個小「っ」意思就會變成完全不同的詞，請問「郵票」是哪一個？\n情境：在郵局櫃檯購買郵票的實用對話\n請選出正確的促音單字。",
+    "options": [
+      "きって",
+      "きて",
+      "きいて",
+      "きっで"
+    ],
+    "correctAnswers": [
+      "きって"
+    ],
+    "explanation": "正解是「きって（切手＝郵票）」。\n① 破題線索：中間的促音「っ」必須停頓一拍，「きって」才是郵票。\n② 干擾項比較：\n・「きて」是「来る」的て形（請來／來了），沒有促音。\n・「きいて」是「聞く」的て形（請聽／聽了），長音而非促音。\n・「きっで」的「で」為濁音，促音後一般不接濁音「で」。",
+    "jlptLevel": "N4"
+  },
+  {
+    "id": "kana-n4-2",
+    "islandId": "kana-island",
+    "grammarId": "kana-5",
+    "type": "fill-in",
+    "question": "【N4 促音與長音填空】\n中文句意：（片假名外來語）「足球」的日文片假名包含促音「ッ」與長音「ー」，請拼寫出來。\n日文克漏句：\n休日に公園で友達と（　）をしました。\n情境：和朋友約在公園踢足球\n請輸入「足球（soccer）」的完整片假名：",
+    "correctAnswers": [
+      "サッカー"
+    ],
+    "explanation": "正解是「サッカー（soccer）」。包含促音「ッ」與字尾長音「ー」，不可寫成「サカー」或「サッカ」。",
+    "jlptLevel": "N4"
+  },
+  {
+    "id": "kana-n3-1",
+    "islandId": "kana-island",
+    "grammarId": "kana-6",
+    "type": "multiple-choice",
+    "question": "【N3 片假名外來語辨析】\n中文句意：（職場常見外來語）「因為下週的行程（schedule）很滿，請先確認會議時間。」\n日文克漏句：\n来週の（　）が詰まっているので、早めに会議の時間を調整しましょう。\n情境：辦公室調整會議時間的對話\n請選出「schedule（行程表）」的正確片假名拼寫。",
+    "options": [
+      "スケジュール",
+      "スケージュル",
+      "スゲジュール",
+      "スケジュル"
+    ],
+    "correctAnswers": [
+      "スケジュール"
+    ],
+    "explanation": "正解是「スケジュール（schedule）」。\n① 破題線索：長音符號「ー」位於「ジュ」之後（su-ke-juu-ru）。\n② 干擾項比較：\n・「スケージュル」把長音位置放錯在「ケ」後面。\n・「スゲジュール」誤將清音「ケ」寫成濁音「ゲ」。\n・「スケジュル」遺漏了長音符號「ー」。",
+    "jlptLevel": "N3"
+  },
+  {
+    "id": "kana-n2-1",
+    "islandId": "kana-island",
+    "grammarId": "kana-8",
+    "type": "multiple-choice",
+    "question": "【N2 送假名（送り仮名）辨析】\n中文句意：（公文標準寫法）「預計下個月實施大規模的系統維護。」\n日文克漏句：\n来月、大規模なシステムメンテナンスを（　）予定です。\n情境：企業正式公告（漢字「行う」的現代公文標準送假名寫法）\n請選出唯一符合現代日本公文規範的送假名。",
+    "options": [
+      "行う（おこなう）",
+      "行なう（おこなう）",
+      "行おう（おこなう）",
+      "行いう（おこなう）"
+    ],
+    "correctAnswers": [
+      "行う（おこなう）"
+    ],
+    "explanation": "正解是「行う（おこなう）」。\n① 破題線索：根據日本內閣告示的現代《送り仮名の付け方》，「行う（舉行、實施）」的標準送假名為「行う」（省略「な」）。\n② 干擾項比較：\n・「行なう」雖為舊式或部分文學作品偶爾保留的寫法，但在現代公文與 JLPT 考試規範中以「行う」為標準。\n・「行おう」是意向形（行おう），不接「予定」。\n・「行いう」為不存在的錯誤送假名。",
+    "jlptLevel": "N2"
+  },
+  {
+    "id": "kana-n1-1",
+    "islandId": "kana-island",
+    "grammarId": "kana-extra1",
+    "type": "multiple-choice",
+    "question": "【N1 難讀漢字讀音辨析】\n中文句意：（新聞高頻詞彙）「這棟建築物的結構相當脆弱，必須盡快進行耐震補強。」\n日文克漏句：\nこの建物は構造が（　）であるため、早急な耐震補強が必要だ。\n情境：防災新聞報導建築安全（請選出漢字「脆弱」的正確平假名讀音）\n請注意避免受中文讀音干擾而誤判清濁音或長音。",
+    "options": [
+      "ぜいじゃく",
+      "せいきゃく",
+      "ぜいきゃく",
+      "せいじゃく"
+    ],
+    "correctAnswers": [
+      "ぜいじゃく"
+    ],
+    "explanation": "正解是「ぜいじゃく（脆弱）」。\n① 破題線索：「脆」在此讀作濁音「ぜい」，「弱」讀作濁音「じゃく」，合為「ぜいじゃく」。\n② 干擾項比較：\n・「せいきゃく」與「ぜいきゃく」誤把「弱」讀成「きゃく」。\n・「せいじゃく」誤把「脆」讀成清音「せい」（「せいじゃく」為「静寂」之讀音）。",
+    "jlptLevel": "N1"
+  }
 ];
-export default {quizzes};
+
+export default { quizzes };
