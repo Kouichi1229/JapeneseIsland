@@ -17,6 +17,7 @@ import WorldScene, { type WorldTheme } from '../components/world/WorldScene';
 import IslandWalkScene from '../components/world/IslandWalkScene';
 import CharacterCustomizerModal from '../components/world/CharacterCustomizerModal';
 import ShopModal from '../components/shop/ShopModal';
+import OrientationHint from '../components/ui/OrientationHint';
 import { findIslandShop } from '../data/islandShops';
 import qChallenge from '../data/quizzes/n1-challenge-island';
 
@@ -70,6 +71,7 @@ export default function Home() {
   const [mobile, setMobile] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [virtualDirection, setVirtualDirection] = useState<string | null>(null);
+  const [walkActionSignal, setWalkActionSignal] = useState(0);
   const [shopIslandId, setShopIslandId] = useState<string | null>(null);
   const [walkIslandId, setWalkIslandId] = useState<string | null>(null);
   const [walkFade, setWalkFade] = useState<'idle' | 'enter' | 'leave'>('idle');
@@ -112,7 +114,7 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    const media = window.matchMedia('(max-width: 767px)');
+    const media = window.matchMedia('(max-width: 767px), (pointer: coarse) and (max-height: 520px)');
     const updateMobile = () => setMobile(media.matches);
     updateMobile();
     media.addEventListener('change', updateMobile);
@@ -303,6 +305,7 @@ export default function Home() {
           modalOpen={dailyOpen || customizerOpen || portalOpen || stampOpen || Boolean(shopIslandId)}
           mobile={mobile}
           virtualDirection={virtualDirection}
+          actionSignal={walkActionSignal}
           onBack={exitWalk}
         />
       </Canvas>
@@ -326,6 +329,8 @@ export default function Home() {
         <button aria-label="向下" onPointerDown={() => setVirtualDirection('s')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↓</button>
         <button aria-label="向右" onPointerDown={() => setVirtualDirection('d')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>→</button>
       </div>}
+      {mobile && <button type="button" className="mobile-action" aria-label="互動或前往最近的景點" onClick={() => setWalkActionSignal((value) => value + 1)}>⭕<span>互動</span></button>}
+      <OrientationHint className="orientation-hint-walk" />
     </section>}
 
     {walkFade !== 'idle' && <div className={`walk-fade ${walkFade}`} aria-hidden="true" />}

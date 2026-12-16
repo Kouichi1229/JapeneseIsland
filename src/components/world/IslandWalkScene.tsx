@@ -200,6 +200,7 @@ export default function IslandWalkScene({
   modalOpen,
   mobile = false,
   virtualDirection = null,
+  actionSignal = 0,
   onBack,
 }: {
   island: Island;
@@ -213,6 +214,7 @@ export default function IslandWalkScene({
   modalOpen: boolean;
   mobile?: boolean;
   virtualDirection?: string | null;
+  actionSignal?: number;
   onBack: () => void;
 }) {
   const radius = island.radius ?? 3.5;
@@ -222,6 +224,7 @@ export default function IslandWalkScene({
   }, [radius]);
 
   const actor = useRef(spawn.clone());
+  const handledActionSignal = useRef(0);
   const moving = useRef(false);
   const direction = useRef(Math.PI);
   const keys = useRef(new Set<string>());
@@ -247,6 +250,23 @@ export default function IslandWalkScene({
   const walkToSpot = useCallback((spot: IslandSpot) => {
     walkTo(spot.offset[0] * SCALE, spot.offset[1] * SCALE);
   }, [walkTo]);
+
+  useEffect(() => {
+    if (!actionSignal || actionSignal === handledActionSignal.current) return;
+    handledActionSignal.current = actionSignal;
+    const localX = actor.current.x / SCALE;
+    const localZ = actor.current.z / SCALE;
+    const nearest = island.spots.reduce<{ spot: IslandSpot; distance: number } | null>((best, spot) => {
+      const distance = Math.hypot(localX - spot.offset[0], localZ - spot.offset[1]);
+      return !best || distance < best.distance ? { spot, distance } : best;
+    }, null);
+    if (!nearest) {
+      onNpcMessage('這一帶沒有可互動的景點，再走一段路看看吧！');
+      return;
+    }
+    walkToSpot(nearest.spot);
+    onNpcMessage(`🎯 前往最近的景點：${nearest.spot.name}`);
+  }, [actionSignal, island.spots, onNpcMessage, walkToSpot]);
 
   // 進場時把鏡頭放到角色身後斜上方
   useEffect(() => {

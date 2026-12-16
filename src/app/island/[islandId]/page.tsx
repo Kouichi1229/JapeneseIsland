@@ -39,6 +39,7 @@ import GrammarCard from '../../../components/island/GrammarCard';
 import KanaChart from '../../../components/island/KanaChart';
 import GlobalTrial from '../../../components/quiz/GlobalTrial';
 import ShopModal from '../../../components/shop/ShopModal';
+import VerbKarutaGame from '../../../components/games/VerbKarutaGame';
 import { findIslandShop } from '../../../data/islandShops';
 import verbKarutaData from '../../../data/verbKarutaData';
 import { isHeadwearValue, isOutfitValue } from '../../../data/cosmetics';
@@ -100,7 +101,7 @@ function parseQuestionParts(raw: string) {
 export default function IslandPage() {
   const { islandId } = useParams<{ islandId: string }>();
   const island = islands.find((x) => x.id === islandId);
-  const [tab, setTab] = useState<'learn' | 'quiz'>('learn');
+  const [tab, setTab] = useState<'learn' | 'quiz' | 'karuta'>('learn');
   const [level, setLevel] = useState('all');
   const [pickedOption, setPickedOption] = useState<Record<string, string>>({});
   const [feedback, setFeedback] = useState<Record<string, { ok: boolean; text: string }>>({});
@@ -112,6 +113,7 @@ export default function IslandPage() {
     setAppearance,
     purchaseCosmetic,
     purchaseSouvenir,
+    addCoins,
   } = useProgress();
   const [shopOpen, setShopOpen] = useState(false);
   const [visibleVerbCount, setVisibleVerbCount] = useState(24);
@@ -159,7 +161,9 @@ export default function IslandPage() {
 
   if (!island) return <main className="island-page"><Link href="/">← 回地圖</Link><h1>找不到島嶼</h1></main>;
 
-  return <main className="island-page">
+  const isKarutaMode = islandId === 'verb-island' && tab === 'karuta';
+
+  return <main className={`island-page ${isKarutaMode ? 'karuta-mode' : ''}`}>
     {lastUnlocked && <div className="unlock-toast" role="status">
       <span>🎉 獲得新裝扮配件：<strong>{lastUnlocked}</strong>！（已自動儲存）</span>
       <div>
@@ -186,9 +190,13 @@ export default function IslandPage() {
         🎯 實戰隨堂測驗（挑戰區）
         <span className="tab-badge">{masteredCount}/{quizzes.length}</span>
       </button>
+      {islandId === 'verb-island' && <button type="button" className={`island-tab ${tab === 'karuta' ? 'active' : ''}`} onClick={() => setTab('karuta')}>
+        🎴 歌牌道場（動詞變形搶牌）
+        <span className="tab-badge">10 題</span>
+      </button>}
     </nav>
 
-    {tab === 'learn' ? <>
+    {tab === 'learn' && <>
       {islandId === 'kana-island' && <KanaChart />}
       <div className="level-filters">
         {[['all', '全部程度'], ['base', '基礎 N5–N4'], ['mid', '進階 N3–N2'], ['N1', '衝刺 N1']].map(([v, t]) =>
@@ -216,7 +224,9 @@ export default function IslandPage() {
         <h2>句型知識卡 <span className="count-pill">{visible.length}</span></h2>
         {visible.map((g) => <GrammarCard key={g.id} grammar={g} islands={islands} allGrammar={allGrammarItems} />)}
       </section>
-    </> : <>
+    </>}
+
+    {tab === 'quiz' && <>
       {islandId === 'n1-challenge-island' && <GlobalTrial />}
       <section className="quiz-section">
         <div className="quiz-header-row">
@@ -274,7 +284,9 @@ export default function IslandPage() {
       </section>
     </>}
 
-      {islandId === 'verb-island' && (
+    {tab === 'karuta' && islandId === 'verb-island' && <VerbKarutaGame onEarnCoins={addCoins} />}
+
+      {islandId === 'verb-island' && tab !== 'karuta' && (
         <details className="verb-library panel">
           <summary>📚 動詞活用資料庫（{verbKarutaData.length} 組・由開源資料轉換）</summary>
           <p className="verb-library-hint">資料來源：jkindrix/japanese-language-data（MIT License）。每張卡含辭書形、動詞類別、ます形／て形／た形／ない形與情境記憶句，可作為歌牌道場的練習底稿。</p>

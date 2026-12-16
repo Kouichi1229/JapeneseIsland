@@ -79,8 +79,14 @@ export default function ShopModal({
   return <div className="daily-modal-backdrop" role="presentation" onClick={onClose}>
     <section className={`shop-modal panel shop-${shop.boothStyle}`} role="dialog" aria-modal="true" aria-labelledby="shop-title" onClick={(event) => event.stopPropagation()}>
       <button className="daily-modal-close" onClick={onClose} aria-label="關閉">×</button>
-      <p className="eyebrow">LOCAL SOUVENIR SHOP · {shop.prefecture}</p>
-      <h2 id="shop-title">🏪 {shop.shopName}</h2>
+      <div className="shop-title-row">
+        <img className="shopkeeper-avatar pixel-art" src="/images/karuta/shopkeeper.png" alt="商店老闆娘" />
+        <div className="shop-title-copy">
+          <p className="eyebrow">LOCAL SOUVENIR SHOP · {shop.prefecture}</p>
+          <h2 id="shop-title">🏪 {shop.shopName}</h2>
+          <p className="shopkeeper-greeting">いらっしゃいませ！今天想帶點什麼伴手禮呢？</p>
+        </div>
+      </div>
       <p className="shop-tagline">{shop.tagline}</p>
       <div className="shop-meta">
         <span>🏝️ {island?.name ?? shop.islandId}</span>

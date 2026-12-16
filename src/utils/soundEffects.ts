@@ -1,0 +1,116 @@
+let context: AudioContext | null = null;
+let soundEnabled = true;
+
+function getContext(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
+  const AudioCtor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AudioCtor) return null;
+  if (!context) context = new AudioCtor();
+  if (context.state === 'suspended') void context.resume();
+  return context;
+}
+
+export function setSoundEnabled(enabled: boolean) {
+  soundEnabled = enabled;
+}
+
+export function isSoundEnabled() {
+  return soundEnabled;
+}
+
+interface ToneOptions {
+  frequency: number;
+  duration: number;
+  type?: OscillatorType;
+  gain?: number;
+  delay?: number;
+  endFrequency?: number;
+}
+
+function tone({ frequency, duration, type = 'sine', gain = 0.12, delay = 0, endFrequency }: ToneOptions) {
+  const ctx = getContext();
+  if (!ctx) return;
+  const start = ctx.currentTime + delay;
+  const oscillator = ctx.createOscillator();
+  const volume = ctx.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, start);
+  if (endFrequency) oscillator.frequency.exponentialRampToValueAtTime(Math.max(40, endFrequency), start + duration);
+  volume.gain.setValueAtTime(0.0001, start);
+  volume.gain.exponentialRampToValueAtTime(gain, start + 0.012);
+  volume.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  oscillator.connect(volume).connect(ctx.destination);
+  oscillator.start(start);
+  oscillator.stop(start + duration + 0.02);
+}
+
+function noiseBurst(duration: number, gain: number, delay = 0, filterFrequency = 900) {
+  const ctx = getContext();
+  if (!ctx) return;
+  const sampleCount = Math.max(1, Math.floor(ctx.sampleRate * duration));
+  const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let index = 0; index < sampleCount; index += 1) {
+    data[index] = (Math.random() * 2 - 1) * (1 - index / sampleCount);
+  }
+  const source = ctx.createBufferSource();
+  const filter = ctx.createBiquadFilter();
+  const volume = ctx.createGain();
+  const start = ctx.currentTime + delay;
+  source.buffer = buffer;
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(filterFrequency, start);
+  volume.gain.setValueAtTime(gain, start);
+  volume.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  source.connect(filter).connect(volume).connect(ctx.destination);
+  source.start(start);
+}
+
+const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.0];
+
+export function playKarutaHit(combo = 1) {
+  if (!soundEnabled) return;
+  const lift = Math.min(5, Math.max(0, combo - 1));
+  noiseBurst(0.07, 0.22, 0, 2600);
+  tone({ frequency: 1180 + lift * 36, duration: 0.09, type: 'triangle', gain: 0.18 });
+  [0, 1, 2].forEach((step) => {
+    tone({
+      frequency: PENTATONIC[Math.min(PENTATONIC.length - 1, step + lift)] * 2,
+      duration: 0.22,
+      type: 'sine',
+      gain: 0.085,
+      delay: 0.04 + step * 0.045,
+    });
+  });
+}
+
+export function playKarutaMiss() {
+  if (!soundEnabled) return;
+  noiseBurst(0.28, 0.34, 0, 420);
+  tone({ frequency: 138, duration: 0.3, type: 'sine', gain: 0.24, endFrequency: 58 });
+  tone({ frequency: 196, duration: 0.2, type: 'triangle', gain: 0.12, delay: 0.02, endFrequency: 92 });
+}
+
+export function playKarutaStart() {
+  if (!soundEnabled) return;
+  [523.25, 659.25, 783.99].forEach((frequency, index) => {
+    tone({ frequency, duration: 0.24, type: 'triangle', gain: 0.1, delay: index * 0.08 });
+  });
+  noiseBurst(0.05, 0.16, 0.28, 3200);
+}
+
+export function playKarutaVictory() {
+  if (!soundEnabled) return;
+  [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
+    tone({ frequency, duration: 0.42, type: 'sine', gain: 0.1, delay: index * 0.09 });
+    tone({ frequency: frequency * 2, duration: 0.3, type: 'triangle', gain: 0.04, delay: index * 0.09 + 0.02 });
+  });
+  noiseBurst(0.6, 0.12, 0.32, 5200);
+}
+
+export function playKarutaFinish() {
+  if (!soundEnabled) return;
+  [392, 523.25, 659.25].forEach((frequency, index) => {
+    tone({ frequency, duration: 0.36, type: 'sine', gain: 0.09, delay: index * 0.11 });
+  });
+}
