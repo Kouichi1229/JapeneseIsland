@@ -1541,6 +1541,33 @@ html[data-theme="milk-tea"] .bgm-capsule button{color:#2D2926}
 .karaoke-custom-form{display:grid;grid-template-columns:minmax(140px,.6fr) minmax(200px,1.4fr) auto;gap:6px}
 .karaoke-custom-form select,.karaoke-custom-form input{padding:7px 10px;border:1px solid rgba(255,255,255,.22);border-radius:10px;background:rgba(0,0,0,.3);color:#f4ecff;font-size:.68rem}
 .karaoke-custom-form button{padding:7px 12px;border:0;border-radius:10px;background:linear-gradient(135deg,#9fe6ff,#8f6bff);color:#101026;font-size:.68rem;font-weight:900}
+.karaoke-line-progress{position:relative;height:6px;margin:6px 0 2px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+.karaoke-line-progress>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ffd166,#ff9ad8);transition:width .15s linear}
+.karaoke-line-progress.is-gold{background:rgba(255,209,102,.25);box-shadow:0 0 14px rgba(255,209,102,.75)}
+.karaoke-line-progress.is-gold>i{background:linear-gradient(90deg,#ffe9a8,#ffb347);box-shadow:0 0 18px rgba(255,209,102,.9)}
+.karaoke-control-deck.is-gold{border-color:rgba(255,209,102,.75);box-shadow:0 0 28px rgba(255,209,102,.28)}
+.karaoke-hit-grade{display:inline-block;font-size:.8rem;font-weight:900;letter-spacing:.14em;animation:karaoke-grade-pop .5s ease}
+.karaoke-hit-grade.perfect{color:#ffe08a;text-shadow:0 0 16px rgba(255,209,102,.8)}
+.karaoke-hit-grade.good{color:#9fe6ff;text-shadow:0 0 14px rgba(159,230,255,.6)}
+@keyframes karaoke-grade-pop{0%{opacity:0;transform:scale(.6)}40%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
+.karaoke-voice-panel{display:grid;gap:8px;width:100%}
+.karaoke-voice-cue{display:grid;gap:3px;justify-items:center;padding:10px 12px;border:1px dashed rgba(255,154,216,.45);border-radius:14px;background:rgba(255,154,216,.08);text-align:center}
+.karaoke-voice-cue.phase-follow{border-color:#ffd166;background:linear-gradient(135deg,rgba(255,209,102,.2),rgba(255,154,216,.16));box-shadow:0 0 24px rgba(255,209,102,.25);animation:karaoke-cue-glow 1.4s ease-in-out infinite}
+.karaoke-voice-cue strong{font-size:.9rem;color:#fff}
+.karaoke-voice-cue.phase-follow strong{font-size:1.1rem;color:#ffe9a8}
+.karaoke-voice-cue .is-clear{font-size:1.05rem;color:#8ee6b0}
+.karaoke-voice-cue span{font-size:.68rem;color:#d5ccef}
+.karaoke-voice-sub{margin:0;font-size:.68rem;color:#ffe4b8}
+.karaoke-voice-line{margin:2px 0 4px;font-size:1.1rem;font-weight:900;color:#fff;line-height:1.8}
+.karaoke-voice-line rt{font-size:.4em;color:#c9b6ff}
+.karaoke-countdown{position:relative;width:min(320px,100%);height:14px;border-radius:999px;background:rgba(0,0,0,.35);overflow:hidden}
+.karaoke-countdown>i{position:absolute;inset:0;width:100%;border-radius:999px;background:linear-gradient(90deg,#8ee6b0,#ffd166,#ff7a7a);transition:width .1s linear}
+.karaoke-countdown>span{position:relative;display:block;font-size:.6rem;font-weight:900;line-height:14px;color:#1c1030}
+.karaoke-voice-actions{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.karaoke-skip{padding:7px 14px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(255,255,255,.08);color:#f0e9ff;font-size:.7rem;font-weight:800}
+.karaoke-skip:hover{background:rgba(255,255,255,.18)}
+.karaoke-voice-score{font-size:.64rem;font-weight:800;color:#c9b6ff}
+@keyframes karaoke-cue-glow{0%,100%{box-shadow:0 0 18px rgba(255,209,102,.2)}50%{box-shadow:0 0 30px rgba(255,209,102,.45)}}
 
 @media(max-width:767px){
   .karaoke-game{padding:0;place-items:stretch}
