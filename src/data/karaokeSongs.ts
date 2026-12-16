@@ -507,17 +507,31 @@ export function findKaraokeSong(id: string) {
 
 export type FuriganaSegment = { text: string; ruby?: string };
 
-/** 將「漢字(ふりがな)」字串解析為 <ruby> 片段 */
+/**
+ * 將「漢字(ふりがな)」字串解析為 <ruby> 片段。
+ * 逐段比對「漢字(讀音)」、非漢字片段與無讀音漢字，避免把後面的漢字連同讀音一起吞掉；
+ * 若資料誤把讀音重複寫在括號後方（例如 風(かぜ)かぜ），也會自動去除重複的平假名。
+ */
 export function parseFurigana(source: string): FuriganaSegment[] {
   const segments: FuriganaSegment[] = [];
-  const pattern = /([\u4e00-\u9fff々]+)\(([ぁ-んァ-ヶー]+)\)|([^()]+)/g;
+  const pattern = /([\u4e00-\u9fff々]+)\(([ぁ-んァ-ヶー]+)\)|([^()\u4e00-\u9fff々]+)|([\u4e00-\u9fff々]+)/g;
   let match: RegExpExecArray | null;
+  let lastReading: string | null = null;
   while ((match = pattern.exec(source)) !== null) {
     if (match[1] && match[2]) {
       segments.push({ text: match[1], ruby: match[2] });
-    } else if (match[3]) {
-      segments.push({ text: match[3] });
+      lastReading = match[2];
+      continue;
     }
+    let text = match[3] ?? match[4] ?? '';
+    if (!text) continue;
+    if (lastReading) {
+      const leading = text.match(/^\s*/)?.[0] ?? '';
+      const rest = text.slice(leading.length);
+      if (rest.startsWith(lastReading)) text = leading + rest.slice(lastReading.length);
+      lastReading = null;
+    }
+    if (text) segments.push({ text });
   }
   return segments;
 }

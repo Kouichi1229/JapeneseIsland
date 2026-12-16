@@ -147,6 +147,7 @@ export default function KaraokeGame({
   const [result, setResult] = useState<{ accuracy: number; title: string; coins: number; songId: string } | null>(null);
   const [records, setRecords] = useState<KaraokeRecordMap>({});
   const [tapFlash, setTapFlash] = useState(0);
+  const [hitFeedback, setHitFeedback] = useState<{ id: number; grade: 'PERFECT' | 'GOOD'; points: number } | null>(null);
 
   const lineRef = useRef(0);
   const progressRef = useRef(0);
@@ -154,7 +155,10 @@ export default function KaraokeGame({
   const matchedRef = useRef<Record<number, Set<number>>>({});
   const sungRef = useRef<Set<number>>(new Set());
   const beatHitsRef = useRef<Set<string>>(new Set());
-  const statsRef = useRef({ wordsHit: 0, beatsHit: 0 });
+  const statsRef = useRef({ wordsHit: 0, beatsHit: 0, perfect: 0, good: 0 });
+  const lyricsRef = useRef<HTMLDivElement | null>(null);
+  const activeLyricRef = useRef<HTMLDivElement | null>(null);
+  const feedbackId = useRef(1);
   const finishedRef = useRef(false);
   const finishRef = useRef<() => void>(() => undefined);
   const evaluateRef = useRef<(text: string) => void>(() => undefined);
@@ -175,6 +179,17 @@ export default function KaraokeGame({
     backingRef.current?.stop();
     setDucked(false);
   }, [setDucked]);
+
+  // 目前演唱句切換時，自動把該句平滑捲動到歌詞視窗正中央
+  useEffect(() => {
+    if (screen !== 'play') return;
+    const node = activeLyricRef.current;
+    if (!node) return;
+    const timer = window.setTimeout(() => {
+      node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 40);
+    return () => window.clearTimeout(timer);
+  }, [lineIndex, screen]);
 
   const pushNotice = useCallback((message: string, duration = 2600) => {
     setNotice(message);
@@ -386,10 +401,12 @@ export default function KaraokeGame({
     setBursts([]);
     setExpanded(null);
     setTranscript('');
+    setHitFeedback(null);
+    if (lyricsRef.current) lyricsRef.current.scrollTop = 0;
     matchedRef.current = {};
     sungRef.current = new Set();
     beatHitsRef.current = new Set();
-    statsRef.current = { wordsHit: 0, beatsHit: 0 };
+    statsRef.current = { wordsHit: 0, beatsHit: 0, perfect: 0, good: 0 };
     lineRef.current = 0;
     progressRef.current = 0;
     finishedRef.current = false;
@@ -407,9 +424,18 @@ export default function KaraokeGame({
     if (distance <= 0.46 && !beatHitsRef.current.has(key)) {
       beatHitsRef.current.add(key);
       statsRef.current.beatsHit += 1;
+      const perfect = distance <= 0.2;
+      if (perfect) statsRef.current.perfect += 1;
+      else statsRef.current.good += 1;
+      const feedback = { id: feedbackId.current++, grade: perfect ? 'PERFECT' as const : 'GOOD' as const, points: perfect ? 100 : 60 };
+      setHitFeedback(feedback);
+      timers.current.push(window.setTimeout(() => {
+        setHitFeedback((current) => (current && current.id === feedback.id ? null : current));
+      }, 900));
       setTapFlash((value) => value + 1);
       setCombo((value) => value + 1);
       playBeatHit(combo + 1);
+      if (perfect) playKaraokeNote(5);
       const wordIndex = ((nearest % line.words.length) + line.words.length) % line.words.length;
       const current = matchedRef.current[index] ?? new Set<number>();
       current.add(wordIndex);
@@ -444,6 +470,7 @@ export default function KaraokeGame({
     setCombo(0);
     setBursts([]);
     setNotice('');
+    setHitFeedback(null);
     finishedRef.current = false;
   }, []);
 
@@ -453,7 +480,11 @@ export default function KaraokeGame({
   ));
 
   const currentLine = song?.lines[lineIndex] ?? null;
-  const beatPhase = currentLine ? Math.min(currentLine.beats, Math.floor(lineProgress * currentLine.beats)) : 0;
+  const rawBeat = currentLine ? lineProgress * currentLine.beats : 0;
+  const beatFraction = rawBeat - Math.floor(rawBeat);
+  const beatCount = currentLine ? Math.min(currentLine.beats, Math.floor(rawBeat) + 1) : 0;
+  const inHitZone = Boolean(currentLine) && beatFraction >= 0.6;
+  const perfectZone = Boolean(currentLine) && beatFraction >= 0.8;
 
   return <div className="karaoke-game" role="dialog" aria-modal="true" aria-label="音痴救星・和風卡拉 OK">
     <div className="karaoke-game-inner">
@@ -466,6 +497,30 @@ export default function KaraokeGame({
       </header>
 
       {screen === 'library' && <div className="karaoke-library">
+        <div className="karaoke-guide" aria-label="卡拉 OK 玩法說明">
+          <article className="karaoke-guide-card mic">
+            <span className="karaoke-guide-icon">🎤</span>
+            <div>
+              <h3>麥克風朗讀模式</h3>
+              <ul>
+                <li>跟著<strong>黃色高亮歌詞</strong>，用平常說話的語氣把日文唸出來。</li>
+                <li><strong>完全不看音準</strong>，系統只比對發音字詞，唸對整句自動加分。</li>
+                <li>唸對的假名會變金色並冒出 ♪ 音符。</li>
+              </ul>
+            </div>
+          </article>
+          <article className="karaoke-guide-card rhythm">
+            <span className="karaoke-guide-icon">🥁</span>
+            <div>
+              <h3>靜音節奏模式</h3>
+              <ul>
+                <li>不方便開口時使用，不需要麥克風。</li>
+                <li>看下方<strong>節拍準心</strong>：光點滑進 <strong>HIT!</strong> 圈、亮起綠／金色時，按下「拍子鍵」或<strong>空白鍵</strong>。</li>
+                <li>PERFECT +100、GOOD +60，連續命中累積 COMBO。</li>
+              </ul>
+            </div>
+          </article>
+        </div>
         <div className="karaoke-mode-row">
           <button
             type="button"
@@ -558,35 +613,50 @@ export default function KaraokeGame({
           </div>
           <span>第 {lineIndex + 1} / {song.lines.length} 句 · COMBO {combo}</span>
         </div>
+        <p className="karaoke-mode-reminder">{mode === 'rhythm'
+          ? '🥁 等光點滑進 HIT! 圈再按空白鍵／點擊畫面'
+          : '🎤 跟著黃色高亮歌詞，用平常說話的語氣唸出日文即可'}</p>
 
-        <div className="karaoke-lyrics" onClick={tapBeat}>
-          {song.lines.map((entry, index) => <LyricsLine
+        <div className="karaoke-lyrics" ref={lyricsRef} onClick={tapBeat}>
+          {song.lines.map((entry, index) => <div
             key={`${song.id}-${index}`}
-            song={song}
-            index={index}
-            active={index === lineIndex}
-            progress={lineProgress}
-            showFurigana={showFurigana}
-            matched={matchedWords[index] ?? []}
-            sung={sungLines.includes(index)}
-            expanded={expanded}
-            onToggleCapsule={(key) => setExpanded((value) => value === key ? null : key)}
-            bursts={bursts}
-          />)}
+            ref={index === lineIndex ? activeLyricRef : undefined}
+            className="karaoke-line-wrap"
+          >
+            <LyricsLine
+              song={song}
+              index={index}
+              active={index === lineIndex}
+              progress={lineProgress}
+              showFurigana={showFurigana}
+              matched={matchedWords[index] ?? []}
+              sung={sungLines.includes(index)}
+              expanded={expanded}
+              onToggleCapsule={(key) => setExpanded((value) => value === key ? null : key)}
+              bursts={bursts}
+            />
+          </div>)}
         </div>
 
         <div className="karaoke-control-deck">
           {mode === 'rhythm' ? <>
-            <div className="karaoke-beat-dots">
-              {Array.from({ length: currentLine.beats }, (_, index) => <span
-                key={index}
-                className={index === beatPhase ? 'now' : index < beatPhase ? 'done' : ''}
-              />)}
+            <div className={`karaoke-timing-bar ${inHitZone ? 'is-hot' : ''} ${perfectZone ? 'is-perfect' : ''}`}>
+              <div className="karaoke-timing-track">
+                <span className="karaoke-timing-marker" style={{ left: `${beatFraction * 100}%` }} />
+                <span className="karaoke-timing-ring">HIT!</span>
+              </div>
+              <div className="karaoke-timing-meta">
+                <span>BEAT {beatCount} / {currentLine.beats}</span>
+                <span className={inHitZone ? 'now' : ''}>{perfectZone ? '✨ 就是現在！PERFECT 區' : inHitZone ? '✨ 就是現在！按空白鍵或點擊' : '等光點滑進 HIT! 圈再按'}</span>
+              </div>
+              {hitFeedback && <p key={hitFeedback.id} className={`karaoke-hit-feedback ${hitFeedback.grade.toLowerCase()}`}>
+                {hitFeedback.grade}! +{hitFeedback.points}
+              </p>}
             </div>
             <button type="button" className="karaoke-tap-button" onClick={tapBeat} key={tapFlash}>
               🥁 點這裡打拍子（或按空白鍵）
             </button>
-            <p className="karaoke-hint">跟著高亮歌詞的字打拍子，不用管音準，拍準就得分！</p>
+            <p className="karaoke-hint">光點滑進 HIT! 圈、亮起綠／金色時按下拍子鍵，PERFECT +100、GOOD +60。</p>
           </> : <>
             <div className={`karaoke-mic ${micStatus === 'listening' ? 'listening' : ''}`}>
               <span className="karaoke-mic-icon">🎤</span>
@@ -610,6 +680,7 @@ export default function KaraokeGame({
         <div className="karaoke-result-stats">
           <span>🎵 過關句數 {sungLines.length} / {song?.lines.length ?? 0}</span>
           <span>{mode === 'voice' ? '🔤 唸對單字' : '🥁 命中拍點'} {mode === 'voice' ? `${statsRef.current.wordsHit} / ${totalWords}` : `${statsRef.current.beatsHit} / ${totalBeats}`}</span>
+          {mode === 'rhythm' && <span>✨ PERFECT {statsRef.current.perfect} · 👍 GOOD {statsRef.current.good}</span>}
           <span>🔥 最高 COMBO {combo}</span>
         </div>
         <div className="karaoke-result-actions">

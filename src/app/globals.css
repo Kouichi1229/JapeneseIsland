@@ -1487,3 +1487,30 @@ html[data-theme="milk-tea"] .bgm-capsule button{color:#2D2926}
 }
 /* 卡拉 OK 覆蓋層需允許觸控捲動（外層 walk-shell 設定了 touch-action:none） */
 .karaoke-game,.karaoke-game-inner,.karaoke-lyrics{touch-action:auto}
+
+/* === 卡拉 OK：玩法引導、節拍準心與自動捲動 === */
+.karaoke-guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:14px}
+.karaoke-guide-card{display:flex;gap:10px;padding:12px 14px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:rgba(255,255,255,.05)}
+.karaoke-guide-card.mic{border-left:4px solid #ffd166}
+.karaoke-guide-card.rhythm{border-left:4px solid #8dffb9}
+.karaoke-guide-icon{font-size:26px;line-height:1.1;flex:none}
+.karaoke-guide-card h3{margin:0 0 4px;font-size:.86rem;color:#fff}
+.karaoke-guide-card ul{margin:0;padding-left:16px;display:grid;gap:3px}
+.karaoke-guide-card li{font-size:.68rem;line-height:1.6;color:#cfc4ef}
+.karaoke-guide-card strong{color:#ffe9a8}
+.karaoke-mode-reminder{margin:0;padding:6px 10px;border-radius:10px;background:rgba(255,209,102,.12);color:#ffe9b8;font-size:.7rem;font-weight:800;text-align:center}
+.karaoke-line-wrap{scroll-margin:14px}
+.karaoke-lyrics{scroll-behavior:smooth}
+.karaoke-timing-bar{position:relative;width:100%;display:grid;gap:4px;padding:8px 10px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.05)}
+.karaoke-timing-track{position:relative;height:46px;border-radius:999px;background:linear-gradient(90deg,rgba(143,107,255,.14),rgba(255,154,216,.14));overflow:hidden}
+.karaoke-timing-marker{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#fff,#ffd166 55%,#ff9ad8);box-shadow:0 0 14px rgba(255,209,102,.9);transition:left .1s linear}
+.karaoke-timing-ring{position:absolute;right:7px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:44px;height:44px;border:2px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(255,255,255,.06);color:#fff;font-size:9px;font-weight:900;letter-spacing:.04em}
+.karaoke-timing-bar.is-hot .karaoke-timing-ring{border-color:#7dffb0;background:radial-gradient(circle,#c9ffdd,#5df2a0);color:#0b3d22;box-shadow:0 0 22px rgba(93,242,160,.85);animation:karaoke-hit-ring .5s ease-in-out infinite alternate}
+@keyframes karaoke-hit-ring{from{transform:translateY(-50%) scale(1)}to{transform:translateY(-50%) scale(1.12)}}
+.karaoke-timing-meta{display:flex;justify-content:space-between;gap:8px;font-size:.62rem;color:#b9aee0}
+.karaoke-timing-meta .now{color:#8dffb9;font-weight:900}
+.karaoke-hit-feedback{position:absolute;right:12px;top:-8px;font-size:1rem;font-weight:900;letter-spacing:.04em;pointer-events:none;animation:karaoke-hit-float .9s ease-out forwards;text-shadow:0 0 16px currentColor}
+.karaoke-hit-feedback.perfect{color:#ffe066}
+.karaoke-hit-feedback.good{color:#8dffb9}
+@keyframes karaoke-hit-float{0%{opacity:0;transform:translateY(8px) scale(.8)}25%{opacity:1}100%{opacity:0;transform:translateY(-26px) scale(1.1)}}
+.karaoke-timing-bar.is-perfect .karaoke-timing-ring{border-color:#ffe066;background:radial-gradient(circle,#fff3b0,#ffc94a);color:#4a3206;box-shadow:0 0 26px rgba(255,209,102,.95)}
