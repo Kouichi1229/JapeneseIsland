@@ -7,6 +7,8 @@ import * as THREE from 'three';
 import type { OrbitControls as Controls } from 'three-stdlib';
 import type { CharacterAppearance, CharacterPose, Island, IslandSpot } from '../../types';
 import CharacterModel from './CharacterModel';
+import EasterEggCast from './EasterEggNpc';
+import NpcSpeechBubble from './NpcSpeechBubble';
 import { Birds, Clouds, Ocean, SkyDome, type WorldTheme } from './WorldScene';
 import { NIGHT_AMBER, NIGHT_FOG } from './nightLighting';
 import { playDangoChime } from '../../utils/soundEffects';
@@ -24,6 +26,13 @@ const WALK_OUTER = 13.4;
 const CORNER_RADIUS = 9;
 const BRIDGES = [-45, -27, -9, 9, 27, 45];
 const SPAWN = { x: 10.6, z: 40 };
+/** 隨機彩蛋角色的候選站位：沿河堤步道與景點旁 */
+const CANAL_EGG_SLOTS = [
+  { x: 9.6, z: 44.2 },
+  { x: -9.8, z: 16.4 },
+  { x: 9.8, z: -9.4 },
+  { x: -9.6, z: -33.5 },
+];
 
 export type CanalPose = CharacterPose;
 
@@ -645,185 +654,7 @@ function TouristNpc({ index, near }: { index: number; near: boolean }) {
       <capsuleGeometry args={[0.06, 0.28, 3, 6]} />
       <meshStandardMaterial color={roamer.body} flatShading />
     </mesh>
-    {near && <Html position={[0, 2.05, 0]} center distanceFactor={13} zIndexRange={[12, 0]} style={{ pointerEvents: 'none' }}>
-      <span className="canal-npc-bubble">👋 {roamer.line}</span>
-    </Html>}
-  </group>;
-}
-
-type EasterEgg = { id: string; kind: 'cat' | 'tiger' | 'detective'; x: number; z: number; line: string };
-
-const EASTER_EGGS: EasterEgg[] = [
-  { id: 'egg-cat', kind: 'cat', x: 9.1, z: 44.2, line: 'ぼくもどら焼きが大好きだよ！（我也最喜歡銅鑼燒了！）' },
-  { id: 'egg-tiger', kind: 'tiger', x: -10.3, z: 16.4, line: 'いっしょに日本語をがんばろう！（一起加油學日文吧！）' },
-  { id: 'egg-detective', kind: 'detective', x: 0.6, z: -9.4, line: '真実はいつもひとつ！日本語のニュアンスも奥が深いね。' },
-];
-
-function EasterEggNpc({ egg, near }: { egg: EasterEgg; near: boolean }) {
-  const group = useRef<THREE.Group>(null);
-  const propeller = useRef<THREE.Group>(null);
-  const arm = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
-    const time = clock.elapsedTime;
-    if (group.current) group.current.position.y = WALK_Y + Math.sin(time * 1.8 + egg.x) * 0.025;
-    if (propeller.current) propeller.current.rotation.y = time * 9;
-    if (arm.current) arm.current.rotation.z = near ? -2.0 + Math.sin(time * 7) * 0.35 : -0.2;
-  });
-  const waveArm = <group ref={arm} position={[0.26, 0.82, 0]}>
-    <mesh position={[0, 0.16, 0]}>
-      <capsuleGeometry args={[0.055, 0.26, 3, 6]} />
-      <meshStandardMaterial color={egg.kind === 'cat' ? '#4f8fe8' : egg.kind === 'tiger' ? '#e89a3c' : '#23305c'} flatShading />
-    </mesh>
-  </group>;
-  return <group ref={group} position={[egg.x, WALK_Y, egg.z]}>
-    {egg.kind === 'cat' && <>
-      <mesh position={[0, 0.52, 0]} castShadow scale={[1, 0.94, 1]}>
-        <sphereGeometry args={[0.42, 16, 14]} />
-        <meshStandardMaterial color="#4f8fe8" roughness={0.55} metalness={0.12} flatShading />
-      </mesh>
-      <mesh position={[0, 0.46, 0.26]} scale={[0.66, 0.7, 0.5]}>
-        <sphereGeometry args={[0.34, 14, 12]} />
-        <meshStandardMaterial color="#f4f9ff" roughness={0.7} flatShading />
-      </mesh>
-      <mesh position={[0, 1.02, 0]} castShadow>
-        <sphereGeometry args={[0.36, 16, 14]} />
-        <meshStandardMaterial color="#5b9bf0" roughness={0.5} flatShading />
-      </mesh>
-      <mesh position={[0, 0.98, 0.26]} scale={[0.8, 0.8, 0.45]}>
-        <sphereGeometry args={[0.26, 14, 12]} />
-        <meshStandardMaterial color="#ffffff" roughness={0.7} flatShading />
-      </mesh>
-      {[-0.12, 0.12].map((x) => <mesh key={x} position={[x, 1.05, 0.42]}>
-        <sphereGeometry args={[0.045, 8, 6]} />
-        <meshStandardMaterial color="#1f2433" />
-      </mesh>)}
-      <mesh position={[0, 0.94, 0.46]}>
-        <sphereGeometry args={[0.05, 8, 6]} />
-        <meshStandardMaterial color="#d94a4a" />
-      </mesh>
-      <mesh position={[0, 0.78, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.29, 0.045, 6, 20]} />
-        <meshStandardMaterial color="#d93a3a" roughness={0.6} />
-      </mesh>
-      <mesh position={[0, 0.66, 0.28]}>
-        <sphereGeometry args={[0.1, 10, 8]} />
-        <meshStandardMaterial color="#f6cf5a" metalness={0.7} roughness={0.25} emissive="#a97a17" emissiveIntensity={0.4} />
-      </mesh>
-      <mesh position={[0, 1.38, 0]}>
-        <cylinderGeometry args={[0.015, 0.015, 0.16, 5]} />
-        <meshStandardMaterial color="#8a8f9e" metalness={0.6} roughness={0.4} />
-      </mesh>
-      <group ref={propeller} position={[0, 1.5, 0]}>
-        <mesh rotation={[0, 0, 0]}><boxGeometry args={[0.44, 0.02, 0.07]} /><meshStandardMaterial color="#f2d35c" /></mesh>
-        <mesh rotation={[0, Math.PI / 2, 0]}><boxGeometry args={[0.44, 0.02, 0.07]} /><meshStandardMaterial color="#f2d35c" /></mesh>
-      </group>
-      <group position={[0.5, 0.36, 0.24]}>
-        <mesh rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.13, 0.13, 0.05, 14]} />
-          <meshStandardMaterial color="#a9712f" roughness={0.7} />
-        </mesh>
-        <mesh position={[0, 0.06, 0]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.13, 0.13, 0.04, 14]} />
-          <meshStandardMaterial color="#8f5a22" roughness={0.75} />
-        </mesh>
-        <mesh position={[0, 0.03, 0]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.11, 0.11, 0.03, 14]} />
-          <meshStandardMaterial color="#7a2f2a" roughness={0.6} />
-        </mesh>
-      </group>
-      {waveArm}
-    </>}
-    {egg.kind === 'tiger' && <>
-      <mesh position={[0, 0.56, 0]} castShadow>
-        <capsuleGeometry args={[0.26, 0.4, 4, 10]} />
-        <meshStandardMaterial color="#f2b04a" roughness={0.85} flatShading />
-      </mesh>
-      <mesh position={[0, 0.54, 0.2]} scale={[0.75, 0.8, 0.4]}>
-        <sphereGeometry args={[0.24, 12, 10]} />
-        <meshStandardMaterial color="#f8ecd0" roughness={0.85} flatShading />
-      </mesh>
-      <mesh position={[0, 0.62, 0.02]}>
-        <cylinderGeometry args={[0.28, 0.3, 0.42, 12]} />
-        <meshStandardMaterial color="#d94a4a" roughness={0.85} flatShading />
-      </mesh>
-      <mesh position={[0, 0.62, 0.26]}>
-        <boxGeometry args={[0.1, 0.36, 0.02]} />
-        <meshStandardMaterial color="#f8f4ea" roughness={0.9} />
-      </mesh>
-      {[-0.13, 0.13].map((x) => <mesh key={`stripe-${x}`} position={[x, 0.66, 0.22]} rotation={[0, 0, x > 0 ? -0.4 : 0.4]}>
-        <boxGeometry args={[0.05, 0.16, 0.02]} />
-        <meshStandardMaterial color="#3a2a1e" />
-      </mesh>)}
-      <mesh position={[0, 1.06, 0]} castShadow>
-        <sphereGeometry args={[0.3, 16, 14]} />
-        <meshStandardMaterial color="#f6c25c" roughness={0.8} flatShading />
-      </mesh>
-      {[-0.24, 0.24].map((x) => <group key={`ear-${x}`} position={[x, 1.3, -0.02]}>
-        <mesh rotation={[0, 0, x > 0 ? -0.3 : 0.3]}>
-          <sphereGeometry args={[0.11, 10, 8]} />
-          <meshStandardMaterial color="#f2b04a" roughness={0.85} flatShading />
-        </mesh>
-        <mesh position={[0, 0, 0.05]} scale={[0.6, 0.6, 0.4]}>
-          <sphereGeometry args={[0.08, 8, 6]} />
-          <meshStandardMaterial color="#f8ecd0" />
-        </mesh>
-      </group>)}
-      {[-0.1, 0.1].map((x) => <mesh key={`eye-${x}`} position={[x, 1.1, 0.28]}>
-        <sphereGeometry args={[0.035, 8, 6]} />
-        <meshStandardMaterial color="#2b1e1a" />
-      </mesh>)}
-      <mesh position={[0, 1.0, 0.29]}>
-        <sphereGeometry args={[0.045, 8, 6]} />
-        <meshStandardMaterial color="#2b1e1a" />
-      </mesh>
-      <mesh position={[0, 0.42, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.26, 0.04, 6, 18]} />
-        <meshStandardMaterial color="#d94a4a" />
-      </mesh>
-      {waveArm}
-    </>}
-    {egg.kind === 'detective' && <>
-      <mesh position={[0, 0.56, 0]} castShadow>
-        <boxGeometry args={[0.5, 0.62, 0.34]} />
-        <meshStandardMaterial color="#23305c" roughness={0.8} flatShading />
-      </mesh>
-      <mesh position={[0, 0.58, 0.18]}>
-        <boxGeometry args={[0.3, 0.44, 0.04]} />
-        <meshStandardMaterial color="#f4f7ff" roughness={0.85} />
-      </mesh>
-      <mesh position={[0, 0.92, 0.19]}>
-        <boxGeometry args={[0.24, 0.14, 0.06]} />
-        <meshStandardMaterial color="#d93a3a" roughness={0.7} />
-      </mesh>
-      {[-0.1, 0.1].map((x) => <mesh key={`bow-${x}`} position={[x, 0.92, 0.21]} rotation={[0, 0, x > 0 ? 0.6 : -0.6]}>
-        <coneGeometry args={[0.07, 0.14, 4]} />
-        <meshStandardMaterial color="#c62828" roughness={0.7} flatShading />
-      </mesh>)}
-      <mesh position={[0, 1.3, 0]} castShadow>
-        <sphereGeometry args={[0.29, 16, 14]} />
-        <meshStandardMaterial color="#f4cba7" roughness={0.8} />
-      </mesh>
-      <mesh position={[0, 1.4, -0.02]}>
-        <sphereGeometry args={[0.31, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62]} />
-        <meshStandardMaterial color="#1f1c28" roughness={0.8} flatShading />
-      </mesh>
-      <mesh position={[0.06, 1.66, -0.04]} rotation={[0.3, 0, 0.25]}>
-        <cylinderGeometry args={[0.012, 0.012, 0.22, 5]} />
-        <meshStandardMaterial color="#1f1c28" />
-      </mesh>
-      {[-0.12, 0.12].map((x) => <mesh key={`glass-${x}`} position={[x, 1.32, 0.27]} rotation={[0, 0, 0]}>
-        <torusGeometry args={[0.085, 0.014, 6, 18]} />
-        <meshStandardMaterial color="#e8eef8" metalness={0.6} roughness={0.25} />
-      </mesh>)}
-      <mesh position={[0, 1.32, 0.28]}>
-        <boxGeometry args={[0.08, 0.012, 0.012]} />
-        <meshStandardMaterial color="#c9d2e0" />
-      </mesh>
-      {waveArm}
-    </>}
-    {near && <Html position={[0, 2.0, 0]} center distanceFactor={12} zIndexRange={[12, 0]} style={{ pointerEvents: 'none' }}>
-      <span className="canal-npc-bubble easter">{egg.line}</span>
-    </Html>}
+    {near && <NpcSpeechBubble tone="light" distanceFactor={13}>👋 {roamer.line}</NpcSpeechBubble>}
   </group>;
 }
 
@@ -1523,10 +1354,6 @@ export default function CanalIslandWalkScene({
       const distance = Math.hypot(actor.current.x - pose.x, actor.current.z - pose.z);
       if (distance < 2.1) candidates.push({ id: `roam-${index}`, line: `👋 ${roamer.line}`, distance });
     });
-    EASTER_EGGS.forEach((egg) => {
-      const distance = Math.hypot(actor.current.x - egg.x, actor.current.z - egg.z);
-      if (distance < 2.2) candidates.push({ id: egg.id, line: egg.line, distance });
-    });
     candidates.sort((left, right) => left.distance - right.distance);
     const nearest = candidates[0] ?? null;
     if ((nearest?.id ?? null) !== nearNpcRef.current) {
@@ -1642,7 +1469,7 @@ export default function CanalIslandWalkScene({
       showLabel={showLabels}
     />)}
     {ROAMERS.map((_, index) => <TouristNpc key={`roamer-${index}`} index={index} near={nearNpc === `roam-${index}`} />)}
-    {EASTER_EGGS.map((egg) => <EasterEggNpc key={egg.id} egg={egg} near={nearNpc === egg.id} />)}
+    <EasterEggCast islandId={island.id} slots={CANAL_EGG_SLOTS} player={actor} groundY={WALK_Y} onNpcMessage={onNpcMessage} bubbleDistance={2.2} distanceFactor={12} />
     {showLabels && spotPoints.map((point) => <SpotHalo
       key={point.id}
       spot={point.spot}
