@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { Canvas } from '@react-three/fiber';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import brandIcon from './icon.png';
 import { islands } from '../data/islands';
 import { useProgress } from '../hooks/useProgress';
 import {
@@ -340,8 +342,14 @@ export default function Home() {
 
     <header className={`world-header ${mobileMenuOpen ? 'mobile-menu-open' : ''}`}>
       <div className="passport-hud">
-        <div className="passport-avatar">🧭</div>
-        <div className="passport-main"><strong>冒險者護照 <span>Lv.{level} · {title}</span></strong>
+        <Image src={brandIcon} alt="太陽島品牌標誌" className="passport-avatar passport-brand-logo" priority />
+        <div className="passport-main">
+          <strong className="passport-brand-line">
+            <span className="passport-brand-name">太陽島</span>
+            <span className="passport-brand-kana" lang="ja">たいようとう</span>
+            <span className="passport-brand-tagline">陪你日語旅行成長</span>
+          </strong>
+          <div className="passport-level">冒險者護照 <span>Lv.{level} · {title}</span></div>
           <div className="passport-stats"><span>🔥 連續 {daily.streak} 天</span><span>🪙 {progress.coins} 金幣</span><span>🏝️ 制霸 {litIslands} / {islands.filter((island) => !island.hidden).length}</span></div>
           <div className="passport-actions">
             <button className="passport-daily-button" onClick={() => { select('particle-island'); openDaily(); }}>🧴 今日漂流瓶{!bottleAvailable && ' · 已領取'}</button>

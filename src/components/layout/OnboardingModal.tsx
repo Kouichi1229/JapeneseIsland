@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Image from 'next/image';
+import brandIcon from '../../app/icon.png';
 
 type OnboardingStep = {
   icon: string;
@@ -84,7 +86,13 @@ export default function OnboardingModal({ open, onClose }: { open: boolean; onCl
       <button className="onboarding-skip" type="button" onClick={onClose}>跳過導覽 ✕</button>
 
       <header className="onboarding-head">
-        <span className="onboarding-badge">JLI 旅人手札</span>
+        <span className="onboarding-brand">
+          <Image src={brandIcon} alt="太陽島品牌標誌" className="onboarding-brand-logo" />
+          <span className="onboarding-brand-copy">
+            <strong>太陽島 <em lang="ja">たいようとう</em></strong>
+            <small>陪你日語旅行成長</small>
+          </span>
+        </span>
         <span className="onboarding-step-count">第 {step + 1} / {STEPS.length} 步</span>
       </header>
 

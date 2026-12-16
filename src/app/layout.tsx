@@ -4,8 +4,12 @@ import ThemeSwitcher from '../components/layout/ThemeSwitcher';
 import { BgmProvider } from '../components/audio/BgmManager';
 
 export const metadata = {
-  title: 'Japanese Learning Islands',
-  description: '日語學習群島',
+  title: {
+    default: '太陽島｜陪你日語旅行成長',
+    template: '%s｜太陽島',
+  },
+  description:
+    '打破檢定等級壁壘的 3D 日語學習群島！結合 N5～N1 語意光譜比較、日本縣市觀光打卡、和風歌牌道場與卡拉 OK，陪你輕鬆日語旅行成長。',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -14,6 +18,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <BgmProvider>
         <nav className="site-nav">
+          <Link href="/" className="site-nav-brand" aria-label="太陽島｜陪你日語旅行成長">
+            <strong>太陽島 <span lang="ja">たいようとう</span></strong>
+            <small>陪你日語旅行成長</small>
+          </Link>
           <div className="site-nav-links">
             <Link href="/">群島地圖</Link>
             <Link href="/review">錯題複習本</Link>
@@ -25,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="site-footer">
           <div className="site-footer-inner">
             <div>
-              <strong>Japanese Learning Islands · 日語學習群島</strong>
+              <strong>太陽島 · たいようとう｜陪你日語旅行成長</strong>
               <p>以語意主題群島串連 N5～N1 的日語學習平台。學習進度、金幣、名產收藏與穿搭解鎖皆儲存在你的瀏覽器（localStorage）與 JLI1- 存檔代碼中。</p>
             </div>
             <details className="license-box">
