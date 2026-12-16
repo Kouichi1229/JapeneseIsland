@@ -12,6 +12,10 @@
  * 每首教學片段皆從頭到尾連續、不跳句。換成其他版本時可用「歌詞時間軸微調」校正。
  *
  * 歌詞寫法：漢字(ふりがな) — 主文字只保留漢字，讀音只放在括號內，嚴禁漢字與假名重複並排。
+ *
+ * 譜面契約（下落式單字音 Game）：每句 words 只放 1～2 個重音核心詞——
+ * 持續 < 4.5 秒的短句放 1 個，長句最多 2 個，且兩詞在該句假名讀音中的位置
+ * 換算成時間後必須相隔 ≥ 1.8 秒，避免卡片連環轟炸。文法說明放 capsules。
  */
 
 export type KaraokeEra = '1980s' | '1990s' | '2000s' | '2010s' | '2020s' | '2024-2026';
@@ -119,7 +123,6 @@ export const karaokeSongs: KaraokeSong[] = [
         zh: '任身軀隨著時間洪流而去',
         beats: 4,
         words: [
-          { jp: '時', kana: 'とき', meaningZh: '時間' },
           { jp: '流れ', kana: 'ながれ', meaningZh: '流逝、潮流' },
           { jp: '身', kana: 'み', meaningZh: '身體、自身' },
         ],
@@ -151,7 +154,6 @@ export const karaokeSongs: KaraokeSong[] = [
         zh: '僅有一次的人生，就連那一切',
         beats: 3,
         words: [
-          { jp: '一度', kana: 'いちど', meaningZh: '一次' },
           { jp: '人生', kana: 'じんせい', meaningZh: '人生' },
           { jp: 'さえ', kana: 'さえ', meaningZh: '就連〜都' },
         ],
@@ -184,7 +186,6 @@ export const karaokeSongs: KaraokeSong[] = [
         beats: 4,
         words: [
           { jp: 'お願い', kana: 'おねがい', meaningZh: '拜託、請求' },
-          { jp: 'そば', kana: 'そば', meaningZh: '身邊' },
           { jp: '置いて', kana: 'おいて', meaningZh: '放置、留下' },
         ],
         capsules: [
@@ -253,7 +254,6 @@ export const karaokeSongs: KaraokeSong[] = [
         words: [
           { jp: 'タバコ', kana: 'たばこ', meaningZh: '香菸' },
           { jp: 'フレーバー', kana: 'ふれーばー', meaningZh: '氣味、風味' },
-          { jp: 'がした', kana: 'がした', meaningZh: '有〜的味道' },
         ],
         capsules: [
           { term: '〜がする', reading: 'がする', level: 'N4', explanation: '味道、聲音、感覺用「がする」：「タバコの味がした」＝有菸味。' },
@@ -267,7 +267,6 @@ export const karaokeSongs: KaraokeSong[] = [
         zh: '苦澀又讓人心痛的香氣',
         beats: 4,
         words: [
-          { jp: '苦くて', kana: 'にがくて', meaningZh: '苦（て形）' },
           { jp: 'せつない', kana: 'せつない', meaningZh: '心酸、難受' },
           { jp: '香り', kana: 'かおり', meaningZh: '香氣' },
         ],
@@ -365,6 +364,7 @@ export const karaokeSongs: KaraokeSong[] = [
         zh: '喃喃地說了聲謝謝',
         beats: 3,
         words: [
+          { jp: 'ありがとう', kana: 'ありがとう', meaningZh: '謝謝' },
           { jp: 'つぶやいた', kana: 'つぶやいた', meaningZh: '喃喃自語' },
         ],
         capsules: [
@@ -379,8 +379,7 @@ export const karaokeSongs: KaraokeSong[] = [
         zh: '總是在我的心裡',
         beats: 3,
         words: [
-          { jp: '胸', kana: 'むね', meaningZh: '胸口、心中' },
-          { jp: '中', kana: 'なか', meaningZh: '裡面' },
+          { jp: '胸の中', kana: 'むねのなか', meaningZh: '心中、內心' },
         ],
         capsules: [
           { term: '〜の中', reading: 'のなか', level: 'N5', explanation: '「胸の中」＝心中。中文說「心裡」，日文常用「胸の中」。' },
@@ -507,9 +506,7 @@ export const karaokeSongs: KaraokeSong[] = [
         beats: 4,
         words: [
           { jp: '傷つく', kana: 'きずつく', meaningZh: '受傷' },
-          { jp: 'ことなど', kana: 'ことなど', meaningZh: '之類的事' },
           { jp: 'ありはしない', kana: 'ありはしない', meaningZh: '不可能有' },
-          { jp: 'わかっている', kana: 'わかっている', meaningZh: '明白、知道' },
         ],
         capsules: [
           { term: '〜ことなど', reading: 'ことなど', level: 'N4', explanation: '「など」把前面的內容輕描淡寫：「傷つくことなど」＝受傷這種事（之類的）。' },
@@ -526,7 +523,6 @@ export const karaokeSongs: KaraokeSong[] = [
         beats: 2,
         words: [
           { jp: '悲しみ', kana: 'かなしみ', meaningZh: '悲傷' },
-          { jp: 'さえ', kana: 'さえ', meaningZh: '甚至〜' },
         ],
         capsules: [
           { term: '〜さえ', reading: 'さえ', level: 'N4', explanation: '舉出極端例子「連〜都」：「悲しみさえ」＝連悲傷都（愛著）。' },
@@ -541,7 +537,6 @@ export const karaokeSongs: KaraokeSong[] = [
         beats: 2,
         words: [
           { jp: '苦しみ', kana: 'くるしみ', meaningZh: '痛苦' },
-          { jp: 'さえ', kana: 'さえ', meaningZh: '甚至〜' },
         ],
         capsules: [
           { term: 'あの〜', reading: 'あの', level: 'N5', explanation: '「あの＋名詞」指說話者與聽者都知道的過去事物：「あの日」＝那一天。' },
@@ -556,7 +551,6 @@ export const karaokeSongs: KaraokeSong[] = [
         beats: 3,
         words: [
           { jp: 'すべて', kana: 'すべて', meaningZh: '全部' },
-          { jp: '愛してた', kana: 'あいしてた', meaningZh: '愛著（過去）' },
           { jp: 'あなたとともに', kana: 'あなたとともに', meaningZh: '與你一起' },
         ],
         capsules: [
@@ -572,10 +566,7 @@ export const karaokeSongs: KaraokeSong[] = [
         zh: '留在心裡、怎麼也散不去的，那苦澀的檸檬氣味',
         beats: 3,
         words: [
-          { jp: '胸', kana: 'むね', meaningZh: '胸口、心中' },
-          { jp: '残り', kana: 'のこり', meaningZh: '留下' },
           { jp: '離れない', kana: 'はなれない', meaningZh: '不分離' },
-          { jp: '苦い', kana: 'にがい', meaningZh: '苦的' },
           { jp: '匂い', kana: 'におい', meaningZh: '氣味' },
         ],
         capsules: [
@@ -591,7 +582,6 @@ export const karaokeSongs: KaraokeSong[] = [
         zh: '在雨停之前我回不去',
         beats: 4,
         words: [
-          { jp: '雨', kana: 'あめ', meaningZh: '雨' },
           { jp: '降り止む', kana: 'ふりやむ', meaningZh: '停雨' },
           { jp: '帰れない', kana: 'かえれない', meaningZh: '回不去' },
         ],
@@ -675,8 +665,6 @@ export const karaokeSongs: KaraokeSong[] = [
         zh: '那是天空仍藍的那個夏天',
         beats: 4,
         words: [
-          { jp: '空', kana: 'そら', meaningZh: '天空' },
-          { jp: '青い', kana: 'あおい', meaningZh: '藍的' },
           { jp: '夏', kana: 'なつ', meaningZh: '夏天' },
         ],
         capsules: [
@@ -691,8 +679,6 @@ export const karaokeSongs: KaraokeSong[] = [
         zh: '能笑著說「好懷念」的那段夏日戀情',
         beats: 4,
         words: [
-          { jp: '懐かしい', kana: 'なつかしい', meaningZh: '懷念' },
-          { jp: '笑えた', kana: 'わらえた', meaningZh: '能笑出來' },
           { jp: '恋', kana: 'こい', meaningZh: '戀情' },
         ],
         capsules: [
@@ -707,7 +693,6 @@ export const karaokeSongs: KaraokeSong[] = [
         zh: '說著「不要再離開我」',
         beats: 3,
         words: [
-          { jp: 'もう', kana: 'もう', meaningZh: '已經、不要再' },
           { jp: '離れない', kana: 'はなれない', meaningZh: '不分開' },
         ],
         capsules: [
@@ -722,9 +707,7 @@ export const karaokeSongs: KaraokeSong[] = [
         zh: '用快哭出來的眼睛凝視著的你',
         beats: 3,
         words: [
-          { jp: '泣きそう', kana: 'なきそう', meaningZh: '快哭了' },
           { jp: '見つめる', kana: 'みつめる', meaningZh: '凝視' },
-          { jp: '君', kana: 'きみ', meaningZh: '你' },
         ],
         capsules: [
           { term: '〜そう', reading: 'そう', level: 'N4', explanation: '動詞ます形去ます＋そう＝看起來快要〜：「泣きそう」＝快要哭。' },
@@ -738,9 +721,7 @@ export const karaokeSongs: KaraokeSong[] = [
         zh: '以雲朵般的溫柔，輕輕地、緊緊地',
         beats: 4,
         words: [
-          { jp: '雲', kana: 'くも', meaningZh: '雲' },
           { jp: '優しさ', kana: 'やさしさ', meaningZh: '溫柔' },
-          { jp: 'そっと', kana: 'そっと', meaningZh: '輕輕地' },
         ],
         capsules: [
           { term: '〜のような', reading: 'のような', level: 'N4', explanation: '比喻「像〜一樣的」：「雲のような優しさ」＝雲一般的溫柔。' },
@@ -792,7 +773,6 @@ export const karaokeSongs: KaraokeSong[] = [
         zh: '說到底就是模稜兩可呢',
         beats: 2,
         words: [
-          { jp: '大体', kana: 'だいたい', meaningZh: '大致上、說到底' },
           { jp: '曖昧', kana: 'あいまい', meaningZh: '曖昧、模糊' },
         ],
         capsules: [
@@ -808,7 +788,6 @@ export const karaokeSongs: KaraokeSong[] = [
         beats: 2,
         words: [
           { jp: '存在証明', kana: 'そんざいしょうめい', meaningZh: '存在的證明' },
-          { jp: 'なんて', kana: 'なんて', meaningZh: '之類的（輕視）' },
         ],
         capsules: [
           { term: '〜なんて', reading: 'なんて', level: 'N3', explanation: '把前面的內容當成「這種東西」，帶輕視或感嘆：「なんて要らない」＝那種東西不需要。' },
@@ -823,7 +802,6 @@ export const karaokeSongs: KaraokeSong[] = [
         beats: 3,
         words: [
           { jp: '教えて', kana: 'おしえて', meaningZh: '教、告訴' },
-          { jp: 'くれないか', kana: 'くれないか', meaningZh: '能不能為我〜' },
         ],
         capsules: [
           { term: '〜てくれないか', reading: 'てくれないか', level: 'N4', explanation: '請對方為自己做某事的柔軟問法，比「〜てください」更客氣、更像請求。' },
@@ -839,7 +817,6 @@ export const karaokeSongs: KaraokeSong[] = [
         words: [
           { jp: '何十回', kana: 'なんじゅっかい', meaningZh: '幾十次' },
           { jp: '過ごしたって', kana: 'すごしたって', meaningZh: '就算度過了' },
-          { jp: '得られぬ', kana: 'えられぬ', meaningZh: '得不到（書面否定）' },
         ],
         capsules: [
           { term: '〜たって', reading: 'たって', level: 'N3', explanation: '口語的「〜ても」：即使〜也〜。「過ごしたって」＝就算度過了。' },
@@ -855,7 +832,6 @@ export const karaokeSongs: KaraokeSong[] = [
         beats: 3,
         words: [
           { jp: '並べて', kana: 'ならべて', meaningZh: '排列' },
-          { jp: 'みて', kana: 'みて', meaningZh: '試試看' },
         ],
         capsules: [
           { term: '〜てみる', reading: 'てみる', level: 'N4', explanation: '嘗試做某事：「並べてみて」＝排排看。' },
@@ -871,7 +847,6 @@ export const karaokeSongs: KaraokeSong[] = [
         words: [
           { jp: '何十回', kana: 'なんじゅっかい', meaningZh: '幾十次' },
           { jp: '過ごしたって', kana: 'すごしたって', meaningZh: '就算度過了' },
-          { jp: '得られぬ', kana: 'えられぬ', meaningZh: '得不到（書面否定）' },
         ],
         capsules: [
           { term: '〜たって', reading: 'たって', level: 'N3', explanation: '口語的「〜ても」：即使〜也〜。「過ごしたって」＝就算度過了。' },
