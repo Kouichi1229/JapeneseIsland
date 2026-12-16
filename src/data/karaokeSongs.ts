@@ -5,9 +5,11 @@
  * 搭配精準的 YouTube 秒數時間軸、漢字振假名、自然中文翻譯與文法膠囊。
  * 完整歌詞請點「▶ 原曲 MV」回到 YouTube 原曲觀賞，本平台不重製整首歌詞。
  *
- * 時間軸來源：官方 MV 的日文字幕時間碼（マリーゴールド／晩餐歌／時の流れに身をまかせ），
- * 以及 LRCLIB 同步歌詞（First Love／涙そうそう／Lemon）。內建影片皆挑選與時間軸
- * 同版本音源的官方 MV 或歌詞影片；換成其他版本時可用「歌詞時間軸微調」校正。
+ * 時間軸來源：以 LRCLIB 同步歌詞（同一母帶版本）逐句核對，並依內建影片實際人聲校正。
+ * 《Lemon》依實測影片 5Sg7_xDxUv8 的人聲，前導句「きっともうこれ以上…」落在 0:59.5，
+ * 後續副歌整段平移對齊；《マリーゴールド》採官方 MV（0xSiBpUdW4E，片長 322 秒）字幕時間碼；
+ * 《晩餐歌》與官方 MV（oZpYEEcvu5I，片長 220 秒）同版本。《涙そうそう》補齊主歌最後兩句，
+ * 每首教學片段皆從頭到尾連續、不跳句。換成其他版本時可用「歌詞時間軸微調」校正。
  *
  * 歌詞寫法：漢字(ふりがな) — 主文字只保留漢字，讀音只放在括號內，嚴禁漢字與假名重複並排。
  */
@@ -107,11 +109,11 @@ export const karaokeSongs: KaraokeSong[] = [
     videoId: 'HVKDoXYB8ew',
     videoTitle: '時の流れに身をまかせ（歌詞付き）',
     channel: 'Asahi’s Diary',
-    segmentLabel: '副歌段（約 0:52 起）',
+    segmentLabel: '副歌段（約 0:53 起）',
     lines: [
       {
-        startTime: 52,
-        endTime: 60.5,
+        startTime: 53,
+        endTime: 60.2,
         jp: '時(とき)の流(なが)れに身(み)をまかせ',
         kana: 'ときのながれにみをまかせ',
         zh: '任身軀隨著時間洪流而去',
@@ -127,8 +129,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 60.5,
-        endTime: 68.4,
+        startTime: 60.6,
+        endTime: 67,
         jp: 'あなたの色(いろ)に染(そ)められ',
         kana: 'あなたのいろにそめられ',
         zh: '被染上你的顏色',
@@ -142,8 +144,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 68.4,
-        endTime: 72.9,
+        startTime: 67.1,
+        endTime: 72.4,
         jp: '一度(いちど)の人生(じんせい)それさえ',
         kana: 'いちどのじんせいそれさえ',
         zh: '僅有一次的人生，就連那一切',
@@ -158,8 +160,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 72.9,
-        endTime: 80,
+        startTime: 72.6,
+        endTime: 80.2,
         jp: '捨(す)てることもかまわない',
         kana: 'すてることもかまわない',
         zh: '就算捨棄也無所謂',
@@ -174,8 +176,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 80,
-        endTime: 87.2,
+        startTime: 80.6,
+        endTime: 87.9,
         jp: 'だから お願(ねが)い そばに置(お)いてね',
         kana: 'だからおねがいそばにおいてね',
         zh: '所以拜託，把我留在你身邊',
@@ -190,8 +192,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 87.2,
-        endTime: 94.5,
+        startTime: 88.5,
+        endTime: 95.8,
         jp: '今(いま)はあなたしか愛(あい)せない',
         kana: 'いまはあなたしかあいせない',
         zh: '現在的我只能愛你',
@@ -227,8 +229,8 @@ export const karaokeSongs: KaraokeSong[] = [
     segmentLabel: '第一段主歌（約 0:22 起）',
     lines: [
       {
-        startTime: 22.2,
-        endTime: 27,
+        startTime: 21.6,
+        endTime: 26.8,
         jp: '最後(さいご)のキスは',
         kana: 'さいごのきすは',
         zh: '最後的那個吻',
@@ -243,13 +245,14 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 27,
-        endTime: 32.5,
+        endTime: 31.6,
         jp: 'タバコのフレーバーがした',
         kana: 'たばこのふれーばーがした',
         zh: '帶著香菸的味道',
         beats: 3,
         words: [
           { jp: 'タバコ', kana: 'たばこ', meaningZh: '香菸' },
+          { jp: 'フレーバー', kana: 'ふれーばー', meaningZh: '氣味、風味' },
           { jp: 'がした', kana: 'がした', meaningZh: '有〜的味道' },
         ],
         capsules: [
@@ -257,8 +260,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 32.5,
-        endTime: 43.5,
+        startTime: 31.9,
+        endTime: 38.8,
         jp: '苦(にが)くてせつない香(かお)り',
         kana: 'にがくてせつないかおり',
         zh: '苦澀又讓人心痛的香氣',
@@ -273,8 +276,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 43.5,
-        endTime: 48.9,
+        startTime: 43.1,
+        endTime: 48,
         jp: '明日(あした)の今頃(いまごろ)には',
         kana: 'あしたのいまごろには',
         zh: '到了明天的這個時刻',
@@ -288,8 +291,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 48.9,
-        endTime: 54.4,
+        startTime: 48.4,
+        endTime: 53.3,
         jp: 'あなたはどこにいるんだろう',
         kana: 'あなたはどこにいるんだろう',
         zh: '你現在會在什麼地方呢',
@@ -303,8 +306,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 54.4,
-        endTime: 65.2,
+        startTime: 53.6,
+        endTime: 60,
         jp: '誰(だれ)を想(おも)ってるんだろう',
         kana: 'だれをおもってるんだろう',
         zh: '心裡正想著誰呢',
@@ -337,11 +340,11 @@ export const karaokeSongs: KaraokeSong[] = [
     videoId: '5TR1wJCimyk',
     videoTitle: '夏川りみ「涙そうそう」Music Video',
     channel: '夏川りみ',
-    segmentLabel: '第一段主歌（約 0:28 起）',
+    segmentLabel: '第一段主歌（約 0:29 起）',
     lines: [
       {
         startTime: 28.8,
-        endTime: 35.1,
+        endTime: 34.8,
         jp: '古(ふる)いアルバムめくり',
         kana: 'ふるいあるばむめくり',
         zh: '翻著舊相簿',
@@ -356,7 +359,7 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 35.1,
-        endTime: 41.4,
+        endTime: 41.1,
         jp: 'ありがとうってつぶやいた',
         kana: 'ありがとうってつぶやいた',
         zh: '喃喃地說了聲謝謝',
@@ -370,7 +373,7 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 41.4,
-        endTime: 47.7,
+        endTime: 47.4,
         jp: 'いつもいつも胸(むね)の中(なか)',
         kana: 'いつもいつもむねのなか',
         zh: '總是在我的心裡',
@@ -385,7 +388,7 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 47.7,
-        endTime: 54.4,
+        endTime: 54.1,
         jp: '励(はげ)ましてくれる人(ひと)よ',
         kana: 'はげましてくれるひとよ',
         zh: '總是鼓勵著我的人啊',
@@ -400,7 +403,7 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 54.4,
-        endTime: 62.2,
+        endTime: 61.9,
         jp: '晴(は)れ渡(わた)る日(ひ)も 雨(あめ)の日(ひ)も',
         kana: 'はれわたるひもあめのひも',
         zh: '無論晴空萬里的日子，還是下雨天',
@@ -415,7 +418,7 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 62.2,
-        endTime: 67.1,
+        endTime: 67,
         jp: '浮(う)かぶあの笑顔(えがお)',
         kana: 'うかぶあのえがお',
         zh: '腦海浮現的那個笑容',
@@ -430,7 +433,7 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 67.1,
-        endTime: 74.5,
+        endTime: 74.3,
         jp: '想(おも)い出(で)遠(とお)くあせても',
         kana: 'おもいでとおくあせても',
         zh: '即使回憶遠去、漸漸褪色',
@@ -441,6 +444,36 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
         capsules: [
           { term: '〜ても', reading: 'ても', level: 'N4', explanation: '讓歩「即使〜也〜」：「あせても」＝即使褪色也…。' },
+        ],
+      },
+      {
+        startTime: 74.5,
+        endTime: 80.6,
+        jp: 'おもかげ探(さが)して',
+        kana: 'おもかげさがして',
+        zh: '追尋著你的面容',
+        beats: 3,
+        words: [
+          { jp: 'おもかげ', kana: 'おもかげ', meaningZh: '面容、身影' },
+          { jp: '探して', kana: 'さがして', meaningZh: '尋找（て形）' },
+        ],
+        capsules: [
+          { term: '〜て', reading: 'て', level: 'N5', explanation: 'て形把前後動作串起來：「おもかげ探して」＝追尋著面容（然後…）。' },
+        ],
+      },
+      {
+        startTime: 80.9,
+        endTime: 88.2,
+        jp: 'よみがえる日(ひ)は涙(なみだ)そうそう',
+        kana: 'よみがえるひはなみだそうそう',
+        zh: '記憶甦醒的日子總是淚流不止',
+        beats: 4,
+        words: [
+          { jp: 'よみがえる', kana: 'よみがえる', meaningZh: '甦醒、重現' },
+          { jp: '涙', kana: 'なみだ', meaningZh: '眼淚' },
+        ],
+        capsules: [
+          { term: '涙そうそう', reading: 'なみだそうそう', level: 'N3', explanation: '沖繩方言，「眼淚簌簌落下」的樣子；「そうそう」在這裡不是「そうです」的推測用法。' },
         ],
       },
     ],
@@ -463,11 +496,30 @@ export const karaokeSongs: KaraokeSong[] = [
     videoId: '5Sg7_xDxUv8',
     videoTitle: '【歌詞付き】Lemon - 米津玄師',
     channel: 'music【歌詞付き】',
-    segmentLabel: '副歌段（約 0:58 起）',
+    segmentLabel: '副歌前導＋副歌段（約 0:59 起）',
     lines: [
       {
-        startTime: 58.5,
-        endTime: 61.4,
+        startTime: 59.5,
+        endTime: 69.9,
+        jp: 'きっともうこれ以上(いじょう) 傷(きず)つくことなど ありはしないとわかっている',
+        kana: 'きっともうこれいじょうきずつくことなどありはしないとわかっている',
+        zh: '一定明白著，再也不會受到比這更多的傷害了',
+        beats: 4,
+        words: [
+          { jp: '傷つく', kana: 'きずつく', meaningZh: '受傷' },
+          { jp: 'ことなど', kana: 'ことなど', meaningZh: '之類的事' },
+          { jp: 'ありはしない', kana: 'ありはしない', meaningZh: '不可能有' },
+          { jp: 'わかっている', kana: 'わかっている', meaningZh: '明白、知道' },
+        ],
+        capsules: [
+          { term: '〜ことなど', reading: 'ことなど', level: 'N4', explanation: '「など」把前面的內容輕描淡寫：「傷つくことなど」＝受傷這種事（之類的）。' },
+          { term: '〜はしない', reading: 'はしない', level: 'N3', explanation: '強調否定的說法：「ありはしない」＝絕對不會有，比「ない」語氣更強。' },
+          { term: '〜とわかっている', reading: 'とわかっている', level: 'N4', explanation: '「と」引用前面的內容＋「わかっている」＝心裡明白〜。' },
+        ],
+      },
+      {
+        startTime: 70.1,
+        endTime: 72.7,
         jp: 'あの日(ひ)の悲(かな)しみさえ',
         kana: 'あのひのかなしみさえ',
         zh: '甚至那一天的悲傷',
@@ -481,8 +533,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 61.4,
-        endTime: 64.1,
+        startTime: 72.9,
+        endTime: 75.3,
         jp: 'あの日(ひ)の苦(くる)しみさえ',
         kana: 'あのひのくるしみさえ',
         zh: '甚至那一天的痛苦',
@@ -496,54 +548,44 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 64.1,
-        endTime: 69.8,
-        jp: 'そのすべてを愛(あい)してた',
-        kana: 'そのすべてをあいしてた',
-        zh: '那一切我都愛著',
+        startTime: 75.5,
+        endTime: 80.9,
+        jp: 'そのすべてを愛(あい)してた あなたとともに',
+        kana: 'そのすべてをあいしてたあなたとともに',
+        zh: '那一切我都愛著，與你一起',
         beats: 3,
         words: [
           { jp: 'すべて', kana: 'すべて', meaningZh: '全部' },
           { jp: '愛してた', kana: 'あいしてた', meaningZh: '愛著（過去）' },
+          { jp: 'あなたとともに', kana: 'あなたとともに', meaningZh: '與你一起' },
         ],
         capsules: [
           { term: '〜ていた', reading: 'ていた', level: 'N4', explanation: '過去持續的狀態：「愛してた」＝當時一直愛著。' },
+          { term: '〜とともに', reading: 'とともに', level: 'N3', explanation: '「與〜一起」的書面說法，比「と一緒に」更抒情。' },
         ],
       },
       {
-        startTime: 69.8,
-        endTime: 72.7,
-        jp: '胸(むね)に残(のこ)り離(はな)れない',
-        kana: 'むねにのこりはなれない',
-        zh: '留在心裡，怎麼也散不去',
+        startTime: 81.1,
+        endTime: 86.6,
+        jp: '胸(むね)に残(のこ)り離(はな)れない 苦(にが)いレモンの匂(にお)い',
+        kana: 'むねにのこりはなれないにがいれもんのにおい',
+        zh: '留在心裡、怎麼也散不去的，那苦澀的檸檬氣味',
         beats: 3,
         words: [
           { jp: '胸', kana: 'むね', meaningZh: '胸口、心中' },
-          { jp: '残る', kana: 'のこる', meaningZh: '留下' },
+          { jp: '残り', kana: 'のこり', meaningZh: '留下' },
           { jp: '離れない', kana: 'はなれない', meaningZh: '不分離' },
-        ],
-        capsules: [
-          { term: '残る', reading: 'のこる', level: 'N3', explanation: '自動詞「残る」＝留下、殘留；他動詞是「残す」。這裡用自動詞，表示味道自己留在心裡。' },
-        ],
-      },
-      {
-        startTime: 72.7,
-        endTime: 75.7,
-        jp: '苦(にが)いレモンの匂(にお)い',
-        kana: 'にがいれもんのにおい',
-        zh: '苦澀的檸檬氣味',
-        beats: 2,
-        words: [
           { jp: '苦い', kana: 'にがい', meaningZh: '苦的' },
           { jp: '匂い', kana: 'におい', meaningZh: '氣味' },
         ],
         capsules: [
+          { term: '残る', reading: 'のこる', level: 'N3', explanation: '自動詞「残る」＝留下、殘留；他動詞是「残す」。這裡用自動詞，表示味道自己留在心裡。' },
           { term: '〜の匂い', reading: 'のにおい', level: 'N5', explanation: '「名詞＋の＋匂い」表示某物的氣味：「レモンの匂い」＝檸檬的味道。' },
         ],
       },
       {
-        startTime: 75.7,
-        endTime: 81.2,
+        startTime: 86.8,
+        endTime: 92.2,
         jp: '雨(あめ)が降(ふ)り止(や)むまでは帰(かえ)れない',
         kana: 'あめがふりやむまではかえれない',
         zh: '在雨停之前我回不去',
@@ -559,8 +601,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 81.2,
-        endTime: 87.5,
+        startTime: 92.4,
+        endTime: 98,
         jp: '今(いま)でもあなたはわたしの光(ひかり)',
         kana: 'いまでもあなたはわたしのひかり',
         zh: '直到現在，你仍是我的光',
@@ -593,13 +635,13 @@ export const karaokeSongs: KaraokeSong[] = [
     videoId: '0xSiBpUdW4E',
     videoTitle: 'あいみょん - マリーゴールド【OFFICIAL MUSIC VIDEO】',
     channel: 'あいみょん',
-    segmentLabel: '副歌段（約 1:08 起）',
+    segmentLabel: '副歌段（約 1:03 起）',
     lines: [
       {
-        startTime: 68.4,
-        endTime: 72.3,
-        jp: '麦(むぎ)わら帽子(ぼうし)の君(きみ)が',
-        kana: 'むぎわらぼうしのきみが',
+        startTime: 63.6,
+        endTime: 68.9,
+        jp: '麦(むぎ)わらの帽子(ぼうし)の君(きみ)が',
+        kana: 'むぎわらのぼうしのきみが',
         zh: '戴著麥稈帽的你',
         beats: 4,
         words: [
@@ -607,17 +649,18 @@ export const karaokeSongs: KaraokeSong[] = [
           { jp: '君', kana: 'きみ', meaningZh: '你' },
         ],
         capsules: [
-          { term: '〜の', reading: 'の', level: 'N5', explanation: '「麦わら帽子の君」＝戴著麥稈帽的你，用の把特徵連起來。' },
+          { term: '〜の', reading: 'の', level: 'N5', explanation: '「麦わらの帽子の君」＝戴著麥稈帽的你，用の把特徵連起來。' },
         ],
       },
       {
-        startTime: 72.3,
-        endTime: 75.9,
-        jp: 'マリーゴールドに似(に)てる',
-        kana: 'まりーごーるどににてる',
+        startTime: 69.3,
+        endTime: 74.1,
+        jp: '揺(ゆ)れたマリーゴールドに似(に)てる',
+        kana: 'ゆれたまりーごーるどににてる',
         zh: '像搖曳的萬壽菊',
         beats: 4,
         words: [
+          { jp: '揺れた', kana: 'ゆれた', meaningZh: '搖曳' },
           { jp: '似てる', kana: 'にてる', meaningZh: '相似' },
         ],
         capsules: [
@@ -625,11 +668,11 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 76.0,
-        endTime: 81.8,
-        jp: '空(そら)がまだ青(あお)い夏(なつ)のこと',
-        kana: 'そらがまだあおいなつのこと',
-        zh: '天空仍藍的那個夏天',
+        startTime: 74.4,
+        endTime: 78.1,
+        jp: 'あれは空(そら)がまだ青(あお)い夏(なつ)のこと',
+        kana: 'あれはそらがまだあおいなつのこと',
+        zh: '那是天空仍藍的那個夏天',
         beats: 4,
         words: [
           { jp: '空', kana: 'そら', meaningZh: '天空' },
@@ -641,28 +684,30 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 81.8,
-        endTime: 86.5,
-        jp: '懐(なつ)かしいと笑(わら)えた',
-        kana: 'なつかしいとわらえた',
-        zh: '能笑著說「好懷念」',
+        startTime: 78.4,
+        endTime: 82.7,
+        jp: '懐(なつ)かしいと笑(わら)えたあの日(ひ)の恋(こい)',
+        kana: 'なつかしいとわらえたあのひのこい',
+        zh: '能笑著說「好懷念」的那段夏日戀情',
         beats: 4,
         words: [
           { jp: '懐かしい', kana: 'なつかしい', meaningZh: '懷念' },
           { jp: '笑えた', kana: 'わらえた', meaningZh: '能笑出來' },
+          { jp: '恋', kana: 'こい', meaningZh: '戀情' },
         ],
         capsules: [
           { term: '〜と', reading: 'と', level: 'N5', explanation: '引用說的內容：「懐かしいと笑う」＝笑著說好懷念。' },
         ],
       },
       {
-        startTime: 86.5,
-        endTime: 90.8,
-        jp: '離(はな)れないでと',
-        kana: 'はなれないでと',
-        zh: '說著「不要離開我」',
+        startTime: 83,
+        endTime: 87.2,
+        jp: '「もう離(はな)れないで」と',
+        kana: 'もうはなれないでと',
+        zh: '說著「不要再離開我」',
         beats: 3,
         words: [
+          { jp: 'もう', kana: 'もう', meaningZh: '已經、不要再' },
           { jp: '離れない', kana: 'はなれない', meaningZh: '不分開' },
         ],
         capsules: [
@@ -670,8 +715,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 90.8,
-        endTime: 94.0,
+        startTime: 87.5,
+        endTime: 91.6,
         jp: '泣(な)きそうな目(め)で見(み)つめる君(きみ)を',
         kana: 'なきそうなめでみつめるきみを',
         zh: '用快哭出來的眼睛凝視著的你',
@@ -679,39 +724,42 @@ export const karaokeSongs: KaraokeSong[] = [
         words: [
           { jp: '泣きそう', kana: 'なきそう', meaningZh: '快哭了' },
           { jp: '見つめる', kana: 'みつめる', meaningZh: '凝視' },
+          { jp: '君', kana: 'きみ', meaningZh: '你' },
         ],
         capsules: [
           { term: '〜そう', reading: 'そう', level: 'N4', explanation: '動詞ます形去ます＋そう＝看起來快要〜：「泣きそう」＝快要哭。' },
         ],
       },
       {
-        startTime: 94.0,
-        endTime: 98.6,
-        jp: '雲(くも)のような優(やさ)しさで',
-        kana: 'くものようなやさしさで',
-        zh: '以雲朵般的溫柔',
+        startTime: 91.9,
+        endTime: 96.3,
+        jp: '雲(くも)のような優(やさ)しさでそっとぎゅっと',
+        kana: 'くものようなやさしさでそっとぎゅっと',
+        zh: '以雲朵般的溫柔，輕輕地、緊緊地',
         beats: 4,
         words: [
           { jp: '雲', kana: 'くも', meaningZh: '雲' },
           { jp: '優しさ', kana: 'やさしさ', meaningZh: '溫柔' },
+          { jp: 'そっと', kana: 'そっと', meaningZh: '輕輕地' },
         ],
         capsules: [
           { term: '〜のような', reading: 'のような', level: 'N4', explanation: '比喻「像〜一樣的」：「雲のような優しさ」＝雲一般的溫柔。' },
         ],
       },
       {
-        startTime: 98.6,
-        endTime: 108.3,
-        jp: 'そっとぎゅっと抱(だ)きしめて',
-        kana: 'そっとぎゅっとだきしめて',
-        zh: '輕輕地、緊緊地抱住我',
+        startTime: 96.6,
+        endTime: 103,
+        jp: '抱(だ)きしめて 抱(だ)きしめて 離(はな)さない',
+        kana: 'だきしめてだきしめてはなさない',
+        zh: '抱住我、抱住我，不放開',
         beats: 4,
         words: [
-          { jp: 'そっと', kana: 'そっと', meaningZh: '輕輕地' },
           { jp: '抱きしめて', kana: 'だきしめて', meaningZh: '緊緊抱住' },
+          { jp: '離さない', kana: 'はなさない', meaningZh: '不放開' },
         ],
         capsules: [
           { term: '〜て', reading: 'て', level: 'N5', explanation: 'て形放在句尾是柔軟的請求：「抱きしめて」＝抱住我。' },
+          { term: '〜ない', reading: 'ない', level: 'N5', explanation: '否定形：「離さない」＝不放開。' },
         ],
       },
     ],
@@ -737,8 +785,8 @@ export const karaokeSongs: KaraokeSong[] = [
     segmentLabel: '副歌段（約 0:37 起）',
     lines: [
       {
-        startTime: 37.7,
-        endTime: 39.6,
+        startTime: 37.1,
+        endTime: 39.4,
         jp: '大体(だいたい)曖昧(あいまい)なんだよね',
         kana: 'だいたいあいまいなんだよね',
         zh: '說到底就是模稜兩可呢',
@@ -753,7 +801,7 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 39.6,
-        endTime: 42.2,
+        endTime: 42,
         jp: '愛(あい)の存在証明(そんざいしょうめい)なんて',
         kana: 'あいのそんざいしょうめいなんて',
         zh: '什麼愛的存在證明',
@@ -767,8 +815,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 42.3,
-        endTime: 46.4,
+        startTime: 42.1,
+        endTime: 46.2,
         jp: '君(きみ)が教(おし)えてくれないか',
         kana: 'きみがおしえてくれないか',
         zh: '你能不能告訴我呢',
@@ -783,40 +831,28 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 46.4,
-        endTime: 51.5,
-        jp: '何十回(なんじゅっかい)の夜(よる)を過(す)ごしたって',
-        kana: 'なんじゅっかいのよるをすごしたって',
-        zh: '就算一起度過幾十個夜晚',
+        endTime: 51.4,
+        jp: '何十回(なんじゅっかい)の夜(よる)を過(す)ごしたって得(え)られぬような',
+        kana: 'なんじゅっかいのよるをすごしたってえられぬような',
+        zh: '就算一起度過幾十個夜晚，也像怎麼都得不到的',
         beats: 4,
         words: [
           { jp: '何十回', kana: 'なんじゅっかい', meaningZh: '幾十次' },
-          { jp: '過ごす', kana: 'すごす', meaningZh: '度過' },
-        ],
-        capsules: [
-          { term: '〜たって', reading: 'たって', level: 'N3', explanation: '口語的「〜ても」：即使〜也〜。「過ごしたって」＝就算度過了。' },
-        ],
-      },
-      {
-        startTime: 51.5,
-        endTime: 55.6,
-        jp: '得(え)られぬような',
-        kana: 'えられぬような',
-        zh: '彷彿怎麼也得不到的',
-        beats: 2,
-        words: [
+          { jp: '過ごしたって', kana: 'すごしたって', meaningZh: '就算度過了' },
           { jp: '得られぬ', kana: 'えられぬ', meaningZh: '得不到（書面否定）' },
         ],
         capsules: [
+          { term: '〜たって', reading: 'たって', level: 'N3', explanation: '口語的「〜ても」：即使〜也〜。「過ごしたって」＝就算度過了。' },
           { term: '〜ぬ', reading: 'ぬ', level: 'N3', explanation: '「ない」的書面／歌詞形：「得られぬ」＝得不到，語氣更文藝。' },
         ],
       },
       {
-        startTime: 55.6,
-        endTime: 60.6,
+        startTime: 51.6,
+        endTime: 55.5,
         jp: '愛(あい)してるを並(なら)べてみて',
         kana: 'あいしてるをならべてみて',
         zh: '把「我愛你」一句句排出來看看',
-        beats: 4,
+        beats: 3,
         words: [
           { jp: '並べて', kana: 'ならべて', meaningZh: '排列' },
           { jp: 'みて', kana: 'みて', meaningZh: '試試看' },
@@ -826,8 +862,24 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
+        startTime: 55.7,
+        endTime: 60.4,
+        jp: '何十回(なんじゅっかい)の夜(よる)を過(す)ごしたって得(え)られぬような',
+        kana: 'なんじゅっかいのよるをすごしたってえられぬような',
+        zh: '就算一起度過幾十個夜晚，也像怎麼都得不到的',
+        beats: 4,
+        words: [
+          { jp: '何十回', kana: 'なんじゅっかい', meaningZh: '幾十次' },
+          { jp: '過ごしたって', kana: 'すごしたって', meaningZh: '就算度過了' },
+          { jp: '得られぬ', kana: 'えられぬ', meaningZh: '得不到（書面否定）' },
+        ],
+        capsules: [
+          { term: '〜たって', reading: 'たって', level: 'N3', explanation: '口語的「〜ても」：即使〜也〜。「過ごしたって」＝就算度過了。' },
+        ],
+      },
+      {
         startTime: 60.6,
-        endTime: 65.6,
+        endTime: 66,
         jp: '最高(さいこう)のフルコースを頂戴(ちょうだい)',
         kana: 'さいこうのふるこーすをちょうだい',
         zh: '請給我最棒的全套饗宴',
@@ -857,7 +909,8 @@ export type FuriganaSegment = { text: string; ruby?: string };
  */
 export function parseFurigana(source: string): FuriganaSegment[] {
   const segments: FuriganaSegment[] = [];
-  const pattern = /([\u4e00-\u9fff々]+)\(([^)]+)\)|([^()]+)|\([^)]*\)/g;
+  // 中間的純文字分支必須停在「漢字＋括號」之前，否則「の流(なが)」的流會被吞掉、讀音遺失
+  const pattern = /([\u4e00-\u9fff々]+)\(([^)]+)\)|((?:(?![\u4e00-\u9fff々]+\()[^()])+)|\([^)]*\)/g;
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(source)) !== null) {
     if (match[1] && match[2]) {
