@@ -9,6 +9,7 @@ import { islandBridges, islands } from '../../data/islands';
 import type { CharacterAppearance, IslandSpot } from '../../types';
 import CharacterModel from './CharacterModel';
 import SpotLandmarkMesh from './SpotLandmarkMesh';
+import { ShirakawaVillage } from './ShirakawaVillage';
 import { IslandPathwork } from './spotDistricts';
 import { shopByIslandId, type IslandShop } from '../../data/islandShops';
 import {
@@ -332,11 +333,9 @@ function JaggedSnowCap() {
 function Landmark({ item, theme }: { item: (typeof islands)[number]; theme: WorldTheme }) {
   const radius = item.radius ?? 3.5;
   const night = theme === 'night';
-  const warm = night ? '#ffe9c4' : '#f5d891';
   const windowEmissive = night ? NIGHT_AMBER : '#000000';
   const windowIntensity = night ? NIGHT_AMBER_INTENSITY : 0;
   const vermilion = '#b83f32';
-  const roof = '#263e59';
   switch (item.landmarkType) {
     case 'fuji-shrine': return <group>
       <mesh position={[0, 3.85, 0]} castShadow><coneGeometry args={[3.05, 7.1, 12, 5]} /><meshStandardMaterial color="#405a83" roughness={0.95} flatShading /></mesh>
@@ -396,10 +395,7 @@ function Landmark({ item, theme }: { item: (typeof islands)[number]; theme: Worl
       <mesh position={[0, 1.25, 0.57]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.3, 0.3, 0.1, 16]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#bc9b5f'} metalness={0.5} roughness={0.48} emissive={windowEmissive} emissiveIntensity={windowIntensity} /></mesh>
       {[-1, 1].map((side) => <group key={side} position={[side * 1.3, 0.58, -0.8]}><mesh position={[0, 0.45, 0]}><boxGeometry args={[1.25, 0.9, 1]} /><meshStandardMaterial color="#403837" roughness={1} /></mesh><mesh position={[0, 0.46, 0.51]}><boxGeometry args={[0.72, 0.34, 0.02]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#2f2828'} emissive={windowEmissive} emissiveIntensity={windowIntensity} /></mesh><Roof position={[0, 1.05, 0]} width={0.95} color="#242d35" /></group>)}
     </group>;
-    case 'shirakawa-house': return <group>
-      {[-1, 0, 1].map((i) => <group key={i} position={[i * 1.65, 0.58, i === 0 ? -0.8 : 0.5]}><mesh position={[0, 0.42, 0]}><boxGeometry args={[1.12, 0.82, 1.1]} /><meshStandardMaterial color="#775c47" roughness={0.98} /></mesh><mesh position={[0, 1.2, 0]} rotation={[Math.PI / 2, 0, 0]}><coneGeometry args={[1.02, 1.55, 4]} /><meshStandardMaterial color="#b8a582" roughness={1} flatShading /></mesh><mesh position={[0, 0.42, 0.57]}><boxGeometry args={[0.25, 0.31, 0.035]} /><meshStandardMaterial color={warm} emissive={night ? NIGHT_AMBER : '#ffbd55'} emissiveIntensity={night ? NIGHT_AMBER_INTENSITY : 0.4} /></mesh></group>)}
-      {Array.from({ length: 10 }, (_, i) => <mesh key={i} position={[(i % 5 - 2) * 0.82, 2.05 + (i % 3) * 0.12, Math.floor(i / 5) * 1.35 - 0.7]}><icosahedronGeometry args={[0.12, 0]} /><meshStandardMaterial color="#fffdf8" roughness={0.95} /></mesh>)}
-    </group>;
+    case 'shirakawa-house': return <ShirakawaVillage night={night} snowy={item.season === 'winter'} />;
     case 'fuji-tv': return <group>
       {/* Fuji TV's distinctive silver frame and spherical Hachitama observatory */}
       {[-1.25, 1.25].flatMap((x) => [-0.62, 0.62].map((z) => <mesh key={`frame-${x}-${z}`} position={[x, 2.28, z]}><boxGeometry args={[0.13, 3.55, 0.13]} /><meshStandardMaterial color="#aeb9bf" metalness={0.62} roughness={0.34} /></mesh>))}
