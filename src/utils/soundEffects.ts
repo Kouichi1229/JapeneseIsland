@@ -192,6 +192,33 @@ export function playBeatHit(combo = 1) {
   tone({ frequency: 880 + lift * 60, duration: 0.09, type: 'square', gain: 0.05 });
 }
 
+/** 下落式單字音 Game：擊中單字卡的清脆打擊音（PERFECT 帶金屬泛音，GREAT 為柔和木音） */
+export function playWordHit(combo = 1, perfect = true) {
+  if (!soundEnabled) return;
+  const lift = Math.min(6, Math.max(0, combo - 1));
+  const base = perfect ? 1046.5 + lift * 28 : 783.99 + lift * 18;
+  noiseBurst(perfect ? 0.045 : 0.03, perfect ? 0.14 : 0.09, 0, perfect ? 4200 : 2200);
+  tone({ frequency: base, duration: 0.11, type: perfect ? 'triangle' : 'sine', gain: perfect ? 0.16 : 0.11 });
+  tone({ frequency: base * 1.5, duration: 0.09, type: 'sine', gain: perfect ? 0.07 : 0.04, delay: 0.012 });
+  if (perfect) tone({ frequency: base * 2, duration: 0.16, type: 'sine', gain: 0.03, delay: 0.03 });
+}
+
+/** 下落式單字音 Game：漏接單字卡的短促低音 */
+export function playWordMiss() {
+  if (!soundEnabled) return;
+  tone({ frequency: 196, duration: 0.16, type: 'sine', gain: 0.1, endFrequency: 110 });
+  noiseBurst(0.08, 0.06, 0, 700);
+}
+
+/** 下落式單字音 Game：整句單字全數擊中的行內獎勵音 */
+export function playLineCleared() {
+  if (!soundEnabled) return;
+  [659.25, 880, 1046.5, 1318.51].forEach((frequency, index) => {
+    tone({ frequency, duration: 0.24, type: 'triangle', gain: 0.075, delay: index * 0.06 });
+    tone({ frequency: frequency * 2, duration: 0.14, type: 'sine', gain: 0.022, delay: index * 0.06 + 0.01 });
+  });
+}
+
 /** 卡拉 OK 結算：紅白歌唱舞台的勝利號角 */
 export function playKaraokeVictory() {
   if (!soundEnabled) return;
