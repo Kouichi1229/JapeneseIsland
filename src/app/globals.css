@@ -1451,13 +1451,42 @@ html[data-theme="milk-tea"] .bgm-capsule button{color:#2D2926}
 .karaoke-capsule>button small{font-size:.56rem;color:#8fd6ee}
 .karaoke-capsule p{flex-basis:100%;margin:5px 0 0;padding:8px 10px;border-radius:10px;background:rgba(143,107,255,.16);color:#e2d8ff;font-size:.68rem;line-height:1.6}
 .karaoke-control-deck{display:grid;gap:7px;justify-items:center;padding:10px 12px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(255,255,255,.05)}
-.karaoke-beat-dots{display:flex;gap:7px}
-.karaoke-beat-dots span{width:13px;height:13px;border-radius:50%;background:rgba(255,255,255,.18);transition:background .12s ease,transform .12s ease,box-shadow .12s ease}
-.karaoke-beat-dots span.done{background:#8f6bff}
-.karaoke-beat-dots span.now{background:#ffd166;transform:scale(1.35);box-shadow:0 0 16px rgba(255,209,102,.8)}
-.karaoke-tap-button{padding:12px 22px;border:1px solid #ffd166;border-radius:999px;background:linear-gradient(135deg,#ff9ad8,#8f6bff);color:#fff;font-size:.9rem;font-weight:900;box-shadow:0 10px 26px rgba(143,107,255,.45);animation:karaoke-tap-pulse 1.6s ease-in-out infinite}
-.karaoke-tap-button:active{transform:scale(.96)}
-@keyframes karaoke-tap-pulse{0%,100%{box-shadow:0 10px 26px rgba(143,107,255,.4)}50%{box-shadow:0 10px 30px rgba(255,154,216,.6)}}
+/* === 下落式歌詞單字音 Game（3-Lane Falling Word Rhythm） === */
+.karaoke-falling-deck{gap:9px;justify-items:stretch;padding:12px}
+.karaoke-falling-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.karaoke-falling-head strong{font-size:.86rem;font-weight:900;color:#ffe9a8;letter-spacing:.04em}
+.karaoke-falling-head span{font-size:.62rem;font-weight:800;color:#b9aee0;letter-spacing:.04em}
+.karaoke-falling-notes{position:relative;height:260px;border:1px solid rgba(255,255,255,.16);border-radius:14px;overflow:hidden;touch-action:manipulation;background-color:#1a1030;background-image:linear-gradient(180deg,rgba(255,209,102,.1),rgba(143,107,255,.06) 55%,rgba(159,230,255,.08)),linear-gradient(90deg,transparent 33.2%,rgba(255,255,255,.1) 33.2%,rgba(255,255,255,.1) calc(33.2% + 1px),transparent calc(33.2% + 1px),transparent 66.5%,rgba(255,255,255,.1) 66.5%,rgba(255,255,255,.1) calc(66.5% + 1px),transparent calc(66.5% + 1px))}
+.karaoke-falling-note{position:absolute;top:0;left:calc((var(--lane) + .5) * 33.3333%);width:calc(33.3333% - 12px);min-height:52px;display:grid;place-content:center;justify-items:center;gap:1px;padding:6px;border:1px solid rgba(255,209,102,.85);border-radius:12px;background:linear-gradient(150deg,#fff4cf,#ffd166 58%,#ffb347);color:#3a2a0d;text-align:center;opacity:0;pointer-events:none;will-change:transform,opacity;transition:opacity .16s linear,scale .18s ease;box-shadow:0 8px 20px rgba(255,179,71,.3),inset 0 0 0 1px rgba(255,255,255,.4)}
+.karaoke-falling-note b{max-width:100%;font-size:.9rem;font-weight:900;line-height:1.15;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.karaoke-falling-note small{max-width:100%;font-size:.56rem;font-weight:800;letter-spacing:.04em;color:#8a5b12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.karaoke-falling-note.lane-0{border-color:rgba(255,154,216,.9);background:linear-gradient(150deg,#ffe6f6,#ffb3e0 58%,#ff9ad8);box-shadow:0 8px 20px rgba(255,154,216,.32),inset 0 0 0 1px rgba(255,255,255,.45)}
+.karaoke-falling-note.lane-0 small{color:#8a2f66}
+.karaoke-falling-note.lane-2{border-color:rgba(159,230,255,.9);background:linear-gradient(150deg,#e6f8ff,#a8e4ff 58%,#9fe6ff);box-shadow:0 8px 20px rgba(159,230,255,.32),inset 0 0 0 1px rgba(255,255,255,.45)}
+.karaoke-falling-note.lane-2 small{color:#1f5f7a}
+.karaoke-falling-note.hit{opacity:0!important;scale:1.45;transition:opacity .3s ease,scale .3s ease}
+.karaoke-falling-note.miss{opacity:.45!important;filter:grayscale(.65)}
+.karaoke-falling-hitline{position:absolute;left:6px;right:6px;bottom:0;height:3px;border-radius:999px;background:linear-gradient(90deg,transparent,#ffd166,#ff9ad8,#9fe6ff,transparent);box-shadow:0 0 18px rgba(255,209,102,.85);animation:karaoke-hitline-pulse 1.4s ease-in-out infinite}
+@keyframes karaoke-hitline-pulse{0%,100%{opacity:.68}50%{opacity:1}}
+.karaoke-hit-burst{position:absolute;left:50%;bottom:0;width:140px;height:140px;margin:0 0 -70px -70px;border-radius:50%;pointer-events:none;animation:karaoke-hit-burst .5s ease-out forwards}
+.karaoke-hit-burst.perfect{background:radial-gradient(circle,rgba(255,233,168,.95),rgba(255,209,102,.4) 45%,transparent 70%);box-shadow:0 0 42px rgba(255,209,102,.85)}
+.karaoke-hit-burst.great{background:radial-gradient(circle,rgba(159,230,255,.8),rgba(255,154,216,.35) 50%,transparent 72%);box-shadow:0 0 34px rgba(159,230,255,.75)}
+@keyframes karaoke-hit-burst{0%{opacity:0;scale:.35}30%{opacity:1}100%{opacity:0;scale:1.5}}
+.karaoke-falling-notes .karaoke-hit-grade{position:absolute;left:50%;top:64%;transform:translate(-50%,-50%);font-size:1rem;pointer-events:none;z-index:2}
+.karaoke-falling-combo{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);display:grid;justify-items:center;pointer-events:none;z-index:2;animation:karaoke-combo-pop .45s ease}
+.karaoke-falling-combo b{font-size:2.2rem;font-weight:900;line-height:1;background:linear-gradient(90deg,#ffe9a8,#ff9ad8);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 24px rgba(255,209,102,.55)}
+.karaoke-falling-combo span{font-size:.58rem;font-weight:900;letter-spacing:.24em;color:#ffe9a8}
+@keyframes karaoke-combo-pop{0%{opacity:0;scale:.7}40%{opacity:1;scale:1.18}100%{opacity:1;scale:1}}
+.karaoke-falling-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.karaoke-lane-button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border:1px solid rgba(255,255,255,.24);border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.05));color:#f4ecff;font-weight:900;touch-action:manipulation;user-select:none;transition:background .1s ease,transform .1s ease,border-color .1s ease}
+.karaoke-lane-button b{font-size:.9rem;letter-spacing:.08em}
+.karaoke-lane-button span{font-size:.58rem;font-weight:800;opacity:.6}
+.karaoke-lane-button:hover{background:rgba(255,255,255,.2)}
+.karaoke-lane-button:active{transform:scale(.96);border-color:#ffd166;background:linear-gradient(180deg,#ffe9a8,#ffc94a);color:#3a2a0d}
+.karaoke-lane-button.is-pulse{animation:karaoke-lane-flash .32s ease}
+@keyframes karaoke-lane-flash{0%{border-color:#ffd166;box-shadow:0 0 0 0 rgba(255,209,102,.7)}100%{box-shadow:0 0 0 14px rgba(255,209,102,0)}}
+.karaoke-line.sung{border-color:rgba(255,209,102,.7);background:linear-gradient(135deg,rgba(255,209,102,.16),rgba(255,154,216,.1));box-shadow:0 0 26px rgba(255,209,102,.32);animation:karaoke-line-clear .9s ease}
+@keyframes karaoke-line-clear{0%{box-shadow:0 0 0 rgba(255,209,102,0)}45%{box-shadow:0 0 38px rgba(255,209,102,.65)}100%{box-shadow:0 0 26px rgba(255,209,102,.32)}}
 .karaoke-hint{margin:0;font-size:.66rem;line-height:1.6;color:#b9aee0;text-align:center}
 .karaoke-mic{display:flex;align-items:center;gap:10px;width:100%}
 .karaoke-mic-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:50%;background:rgba(255,255,255,.1);font-size:20px}
@@ -1529,11 +1558,6 @@ html[data-theme="milk-tea"] .bgm-capsule button{color:#2D2926}
 .karaoke-source-toggles button.is-on{border-color:#ffd166;background:linear-gradient(135deg,#ffd166,#ffb347);color:#3a2a0d}
 .karaoke-source-note{margin:8px 0 0;font-size:.6rem;line-height:1.6;color:#a99ecb}
 .karaoke-now-actions button.is-on{border-color:#ffd166;background:linear-gradient(135deg,#ffd166,#ffb347);color:#3a2a0d}
-.karaoke-rhythm-lane{position:relative;width:min(520px,100%);height:42px;margin-bottom:2px}
-.karaoke-lane-track{position:absolute;left:0;right:0;top:50%;height:8px;transform:translateY(-50%);border-radius:999px;background:linear-gradient(90deg,rgba(143,107,255,.14),rgba(255,209,102,.38))}
-.karaoke-lane-dot{position:absolute;top:50%;left:0;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#fff8d6,#ffd166 60%,#ff9f43);box-shadow:0 0 16px rgba(255,209,102,.9)}
-.karaoke-lane-ring{position:absolute;left:50%;top:50%;width:32px;height:32px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.7);box-shadow:inset 0 0 18px rgba(255,255,255,.32),0 0 18px rgba(255,209,102,.35)}
-.karaoke-lane-caption{position:absolute;right:0;top:0;font-size:.55rem;font-weight:900;letter-spacing:.12em;color:#9f92c8}
 .karaoke-click-hint{margin-top:2px}
 .karaoke-custom-card{display:grid;gap:8px;margin-top:14px;padding:12px 14px;border:1px dashed rgba(159,230,255,.45);border-radius:16px;background:rgba(159,230,255,.06)}
 .karaoke-custom-copy b{font-size:.8rem;color:#bfeaff}
@@ -1548,7 +1572,8 @@ html[data-theme="milk-tea"] .bgm-capsule button{color:#2D2926}
 .karaoke-control-deck.is-gold{border-color:rgba(255,209,102,.75);box-shadow:0 0 28px rgba(255,209,102,.28)}
 .karaoke-hit-grade{display:inline-block;font-size:.8rem;font-weight:900;letter-spacing:.14em;animation:karaoke-grade-pop .5s ease}
 .karaoke-hit-grade.perfect{color:#ffe08a;text-shadow:0 0 16px rgba(255,209,102,.8)}
-.karaoke-hit-grade.good{color:#9fe6ff;text-shadow:0 0 14px rgba(159,230,255,.6)}
+.karaoke-hit-grade.great{color:#9fe6ff;text-shadow:0 0 14px rgba(159,230,255,.6)}
+.karaoke-hit-grade.miss{color:#ffb4b4;text-shadow:0 0 12px rgba(255,120,120,.5)}
 @keyframes karaoke-grade-pop{0%{opacity:0;transform:scale(.6)}40%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
 .karaoke-voice-panel{display:grid;gap:8px;width:100%}
 .karaoke-voice-cue{display:grid;gap:3px;justify-items:center;padding:10px 12px;border:1px dashed rgba(255,154,216,.45);border-radius:14px;background:rgba(255,154,216,.08);text-align:center}
@@ -1575,6 +1600,11 @@ html[data-theme="milk-tea"] .bgm-capsule button{color:#2D2926}
   .karaoke-header h2{font-size:1.15rem}
   .karaoke-line-text{font-size:1.05rem;line-height:2}
   .karaoke-lyrics{max-height:40vh}
+  .karaoke-falling-notes{height:210px}
+  .karaoke-falling-note b{font-size:.78rem}
+  .karaoke-falling-note small{font-size:.5rem}
+  .karaoke-falling-note{width:calc(33.3333% - 8px);min-height:46px;padding:4px}
+  .karaoke-falling-combo b{font-size:1.7rem}
   .karaoke-filter.furigana{margin-left:0}
   .karaoke-song-grid{grid-template-columns:1fr}
   .karaoke-result-score{font-size:3.2rem}
@@ -1587,11 +1617,13 @@ html[data-theme="milk-tea"] .bgm-capsule button{color:#2D2926}
 /* 卡拉 OK 覆蓋層需允許觸控捲動（外層 walk-shell 設定了 touch-action:none） */
 .karaoke-game,.karaoke-game-inner,.karaoke-lyrics{touch-action:auto}
 
-/* === 品牌識別：太陽島｜陪你日語旅行成長 === */
-.site-nav-brand{display:inline-flex;flex-direction:column;gap:1px;line-height:1.2}
-.site-nav-brand strong{display:inline-flex;align-items:baseline;gap:6px;font-size:15px;letter-spacing:.05em}
-.site-nav-brand strong span{font-size:10px;font-weight:700;letter-spacing:.14em;opacity:.72}
-.site-nav-brand small{font-size:10px;font-weight:700;letter-spacing:.08em;opacity:.72}
+/* === 品牌識別：太陽島ポカポカ｜陪你日語旅行成長 === */
+.site-nav-brand{display:inline-flex;align-items:center;gap:9px;line-height:1.15}
+.site-nav-badge{width:34px;height:34px;flex:none;border-radius:11px;object-fit:cover;border:1px solid rgba(226,197,143,.9);background:#f6dfaa;box-shadow:0 3px 10px rgba(120,90,40,.22)}
+.site-nav-brand-copy{display:grid;gap:1px;min-width:0}
+.site-nav-brand-copy strong{font-size:15px;font-weight:900;letter-spacing:.04em;white-space:nowrap}
+.site-nav-brand-copy small{font-size:9.5px;font-weight:700;letter-spacing:.1em;opacity:.72;white-space:nowrap}
+html[data-theme="night-sea"] .site-nav-badge{border-color:#475569;background:#1e293b}
 
 .passport-hud>.passport-brand-logo{object-fit:cover;border:1px solid #e2c58f;background:#f6dfaa;box-shadow:0 4px 12px rgba(120,90,40,.18)}
 .passport-main>strong.passport-brand-line{align-items:baseline;gap:8px}
@@ -1603,17 +1635,15 @@ html[data-theme="milk-tea"] .bgm-capsule button{color:#2D2926}
 
 .onboarding-brand{display:inline-flex;align-items:center;gap:8px;min-width:0}
 .onboarding-brand-logo{width:34px;height:34px;flex:none;border-radius:10px;object-fit:cover;border:1px solid #d9c7a8;background:#f6dfaa;box-shadow:0 3px 9px rgba(120,90,50,.18)}
-.onboarding-brand-copy{display:grid;gap:1px;line-height:1.15;min-width:0}
-.onboarding-brand-copy strong{font-size:13px;font-weight:900;color:#3b332b;letter-spacing:.06em;white-space:nowrap}
-.onboarding-brand-copy strong em{font-style:normal;font-size:9px;font-weight:800;color:#a3763f;letter-spacing:.14em}
+.onboarding-brand-copy{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;line-height:1.15;min-width:0}
+.onboarding-brand-copy strong{flex-basis:100%;font-size:13px;font-weight:900;color:#3b332b;letter-spacing:.06em;white-space:nowrap}
 .onboarding-brand-copy small{font-size:9px;font-weight:800;color:#8a7a66;letter-spacing:.06em;white-space:nowrap}
 
 html[data-theme="night-sea"] .onboarding-brand-copy strong{color:#f1f5f9}
-html[data-theme="night-sea"] .onboarding-brand-copy strong em{color:#c4b5fd}
 html[data-theme="night-sea"] .onboarding-brand-copy small{color:#94a3b8}
 
 @media(max-width:480px){
-  .site-nav-brand strong{font-size:13px}
+  .site-nav-brand-copy strong{font-size:13px}
   .passport-main>strong.passport-brand-line .passport-brand-name{font-size:14px}
   .passport-main>strong.passport-brand-line .passport-brand-tagline{font-size:10px}
   .passport-level,.passport-level span{font-size:11px}

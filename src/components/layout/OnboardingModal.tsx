@@ -87,9 +87,10 @@ export default function OnboardingModal({ open, onClose }: { open: boolean; onCl
 
       <header className="onboarding-head">
         <span className="onboarding-brand">
-          <Image src={brandIcon} alt="太陽島品牌標誌" className="onboarding-brand-logo" />
+          <Image src={brandIcon} alt="太陽島ポカポカ品牌徽章" className="onboarding-brand-logo" />
           <span className="onboarding-brand-copy">
-            <strong>太陽島 <em lang="ja">たいようとう</em></strong>
+            <strong>太陽島ポカポカ</strong>
+            <small lang="ja">ポカポカ太陽島</small>
             <small>陪你日語旅行成長</small>
           </span>
         </span>

@@ -33,10 +33,12 @@ import {
 } from '../../utils/karaokeIsland';
 import { startKaraokeBacking, type KaraokeBacking } from '../../utils/karaokeAudio';
 import {
-  playBeatHit,
   playKaraokeNote,
   playKaraokeVictory,
+  playLineCleared,
   playUiClick,
+  playWordHit,
+  playWordMiss,
 } from '../../utils/soundEffects';
 import { useBgm } from '../audio/BgmManager';
 
@@ -215,6 +217,52 @@ type NoteBurst = { id: number; line: number; word: number; char: string };
 
 const NOTE_CHARS = ['♪', '♫', '♬', '🎵'];
 
+/** 下落式單字音 Game：3 軌道、提前 1.8 秒落下 */
+const LANE_COUNT = 3;
+const LANE_KEYS = ['D', 'F', 'J'];
+const FALL_SECONDS = 1.8;
+const PERFECT_WINDOW = 0.16;
+const GREAT_WINDOW = 0.42;
+/** 超過判定窗但仍在這段時間內視為漏接，更久以前的卡片（跳段／切模式）直接略過 */
+const MISS_GRACE = 1;
+
+type FallingNote = {
+  id: string;
+  lineIndex: number;
+  wordIndex: number;
+  lane: number;
+  hitTime: number;
+  jp: string;
+  kana: string;
+};
+
+type NoteResult = 'hit' | 'miss' | 'skip';
+type HitGrade = { id: number; label: '✨ PERFECT!' | '🎵 GREAT!' | 'MISS'; tone: 'perfect' | 'great' | 'miss' };
+
+/** 依歌詞時間軸把每句的關鍵單字排成 3 軌道譜面 */
+function buildChart(song: KaraokeSong | null): FallingNote[] {
+  if (!song) return [];
+  const notes: FallingNote[] = [];
+  song.lines.forEach((line, lineIndex) => {
+    const count = line.words.length;
+    if (!count) return;
+    const span = Math.max(0.8, line.endTime - line.startTime);
+    const step = span / count;
+    line.words.forEach((word, wordIndex) => {
+      notes.push({
+        id: `${lineIndex}-${wordIndex}`,
+        lineIndex,
+        wordIndex,
+        lane: (lineIndex * 2 + wordIndex) % LANE_COUNT,
+        hitTime: line.startTime + step * (wordIndex + 0.5),
+        jp: word.jp,
+        kana: word.kana,
+      });
+    });
+  });
+  return notes;
+}
+
 function LyricsLine({
   line,
   index,
@@ -349,22 +397,25 @@ export default function KaraokeGame({
   const [speechSupported, setSpeechSupported] = useState(false);
   const [result, setResult] = useState<{ accuracy: number; title: string; coins: number; songId: string } | null>(null);
   const [records, setRecords] = useState<KaraokeRecordMap>({});
-  const [tapFlash, setTapFlash] = useState(0);
   const [sourcePanelOpen, setSourcePanelOpen] = useState(false);
   const [voicePhase, setVoicePhase] = useState<VoicePhase>('idle');
   const [voiceLineIndex, setVoiceLineIndex] = useState(0);
   const [followRemain, setFollowRemain] = useState(FOLLOW_SECONDS);
   const [voiceScore, setVoiceScore] = useState(0);
-  const [hitGrade, setHitGrade] = useState<{ id: number; label: 'PERFECT' | 'GOOD'; tone: 'perfect' | 'good' } | null>(null);
+  const [noteResults, setNoteResults] = useState<Record<string, NoteResult>>({});
+  const [hitGrade, setHitGrade] = useState<HitGrade | null>(null);
+  const [lanePulse, setLanePulse] = useState<{ lane: number; id: number } | null>(null);
 
   const playerRef = useRef<YouTubePlayer | null>(null);
   const playerHostRef = useRef<HTMLDivElement | null>(null);
   const activeLineRef = useRef<HTMLElement>(null);
-  const beatDotRef = useRef<HTMLSpanElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const noteRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const comboRef = useRef(0);
-  const beatHitsRef = useRef<Set<string>>(new Set());
   const matchedRef = useRef<Record<number, Set<number>>>({});
-  const statsRef = useRef({ wordsHit: 0, beatsHit: 0 });
+  const noteResultsRef = useRef<Record<string, NoteResult>>({});
+  const chartRef = useRef<FallingNote[]>([]);
+  const statsRef = useRef({ wordsHit: 0 });
   const activeIndexRef = useRef(-1);
   const offsetRef = useRef(0);
   const fallbackRef = useRef(false);
@@ -383,7 +434,7 @@ export default function KaraokeGame({
   const advanceVoiceRef = useRef<() => void>(() => undefined);
   const timeoutVoiceRef = useRef<() => void>(() => undefined);
   const voiceAdvanceTimerRef = useRef<number | null>(null);
-  const lastTapRef = useRef(0);
+  const hitLaneRef = useRef<(lane: number) => void>(() => undefined);
 
   useEffect(() => {
     setSpeechSupported(Boolean(getSpeechCtor()));
@@ -468,14 +519,16 @@ export default function KaraokeGame({
   }, []);
 
   const totalWords = song ? song.lines.reduce((sum, line) => sum + line.words.length, 0) : 0;
-  const totalBeats = song ? song.lines.reduce((sum, line) => sum + line.beats, 0) : 0;
+  const chart = useMemo(() => buildChart(song), [song]);
+
+  useEffect(() => {
+    chartRef.current = chart;
+  }, [chart]);
 
   const finishSong = useCallback(() => {
     if (!song || finishedRef.current) return;
     finishedRef.current = true;
-    const accuracy = modeRef.current === 'voice'
-      ? Math.round((statsRef.current.wordsHit / Math.max(1, totalWords)) * 100)
-      : Math.round((statsRef.current.beatsHit / Math.max(1, totalBeats)) * 100);
+    const accuracy = Math.round((statsRef.current.wordsHit / Math.max(1, totalWords)) * 100);
     const clamped = Math.max(0, Math.min(100, accuracy));
     const coins = karaokeCoins(clamped);
     const title = karaokeTitle(clamped, song.year);
@@ -493,7 +546,7 @@ export default function KaraokeGame({
     backingRef.current = null;
     clockRef.current = { base: clockRef.current.base, startedAt: 0, running: false };
     playKaraokeVictory();
-  }, [onEarnCoins, song, totalBeats, totalWords]);
+  }, [onEarnCoins, song, totalWords]);
 
   useEffect(() => {
     finishRef.current = finishSong;
@@ -574,6 +627,27 @@ export default function KaraokeGame({
           }
         }
       } else {
+        // 漏接判定：單字卡越過判定線仍未打擊；跳段或切換模式造成的舊卡片直接略過
+        const missed: string[] = [];
+        let skipped = false;
+        for (const note of chartRef.current) {
+          if (noteResultsRef.current[note.id]) continue;
+          const delta = adjusted - note.hitTime;
+          if (delta <= GREAT_WINDOW) continue;
+          if (delta <= MISS_GRACE) {
+            missed.push(note.id);
+          } else {
+            noteResultsRef.current[note.id] = 'skip';
+            skipped = true;
+          }
+        }
+        if (skipped) setNoteResults({ ...noteResultsRef.current });
+        if (missed.length) {
+          missed.forEach((id) => { noteResultsRef.current[id] = 'miss'; });
+          setNoteResults({ ...noteResultsRef.current });
+          resetCombo();
+          playWordMiss();
+        }
         const lastLine = lines[lines.length - 1];
         if (!finishedRef.current && adjusted > lastLine.endTime + 2) finishRef.current();
       }
@@ -581,7 +655,7 @@ export default function KaraokeGame({
     poll();
     const timer = window.setInterval(poll, 150);
     return () => window.clearInterval(timer);
-  }, [readTime, screen, song]);
+  }, [readTime, resetCombo, screen, song]);
 
   // 目前歌詞自動置中捲動（MARUMARU 核心體驗）
   useEffect(() => {
@@ -589,24 +663,29 @@ export default function KaraokeGame({
     activeLineRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [activeIndex]);
 
-  // 節拍準心光點：以 requestAnimationFrame 平滑滑入判定圈
+  // 下落式單字卡：以 requestAnimationFrame 依歌曲時間平滑下墜，擊中後凍結在判定線播放光爆
   useEffect(() => {
-    if (screen !== 'play' || !song) return;
+    if (screen !== 'play' || mode !== 'rhythm' || !song) return;
     let raf = 0;
+    let travel = 220;
+    let frame = 0;
     const tick = () => {
-      const line = activeIndexRef.current >= 0 ? song.lines[activeIndexRef.current] : null;
-      const dot = beatDotRef.current;
-      if (line && dot) {
-        const beatDuration = (line.endTime - line.startTime) / Math.max(1, line.beats);
-        const phase = (readTime() + offsetRef.current - line.startTime) / beatDuration;
-        const fraction = phase - Math.floor(phase);
-        dot.style.left = `${clamp(fraction) * 50}%`;
+      if (frame % 20 === 0) travel = Math.max(120, (stageRef.current?.clientHeight ?? 240) - 26);
+      frame += 1;
+      const now = readTime() + offsetRef.current;
+      for (const note of chartRef.current) {
+        const element = noteRefs.current[note.id];
+        if (!element || element.dataset.result === 'hit') continue;
+        const remain = note.hitTime - now;
+        const y = (1 - remain / FALL_SECONDS) * travel;
+        element.style.transform = `translate3d(-50%, ${y}px, 0)`;
+        element.style.opacity = remain > FALL_SECONDS || remain < -0.45 ? '0' : '1';
       }
       raf = window.requestAnimationFrame(tick);
     };
     raf = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(raf);
-  }, [readTime, screen, song]);
+  }, [mode, readTime, screen, song]);
 
   // 練唱時淡出舞廳 BGM，避免與原曲重疊
   useEffect(() => {
@@ -800,8 +879,10 @@ export default function KaraokeGame({
     setSourcePanelOpen(false);
     comboRef.current = 0;
     matchedRef.current = {};
-    beatHitsRef.current = new Set();
-    statsRef.current = { wordsHit: 0, beatsHit: 0 };
+    noteResultsRef.current = {};
+    setNoteResults({});
+    setLanePulse(null);
+    statsRef.current = { wordsHit: 0 };
     activeIndexRef.current = -1;
     finishedRef.current = false;
     clockRef.current = {
@@ -849,6 +930,14 @@ export default function KaraokeGame({
       pushNotice(`🎧 重新示範「${line.jp.replace(/\([^)]*\)/g, '')}」`, 1800);
       return;
     }
+    // 重播段落：重置譜面，讓這一句的單字卡重新落下
+    noteResultsRef.current = {};
+    setNoteResults({});
+    matchedRef.current = {};
+    setMatchedWords({});
+    statsRef.current = { wordsHit: 0 };
+    resetCombo();
+    setHitGrade(null);
     if (fallbackRef.current) {
       clockRef.current = { base: line.startTime - offsetRef.current, startedAt: performance.now(), running: true };
     } else {
@@ -864,7 +953,7 @@ export default function KaraokeGame({
     setActiveIndex(index);
     setLineProgress(0);
     pushNotice(`⏪ 重播「${line.jp.replace(/\([^)]*\)/g, '')}」`, 1800);
-  }, [pushNotice, song]);
+  }, [pushNotice, resetCombo, song]);
 
   const playVoiceLine = useCallback((index: number) => {
     const currentSong = songRef.current;
@@ -969,6 +1058,14 @@ export default function KaraokeGame({
     setVoicePhase('idle');
     setTranscript('');
     setVoiceScore(0);
+    // 切回下落式音遊：重新洗牌譜面，從目前這句開始
+    noteResultsRef.current = {};
+    setNoteResults({});
+    matchedRef.current = {};
+    setMatchedWords({});
+    statsRef.current = { wordsHit: 0 };
+    resetCombo();
+    setHitGrade(null);
     const currentSong = songRef.current;
     const line = currentSong?.lines[voiceLineIndexRef.current];
     if (!line) return;
@@ -987,58 +1084,55 @@ export default function KaraokeGame({
         /* ignore */
       }
     }
-  }, [playVoiceLine, readTime]);
+  }, [playVoiceLine, readTime, resetCombo]);
 
-  const tapBeat = useCallback(() => {
-    if (screen !== 'play' || !song || mode !== 'rhythm') return;
-    const index = activeIndexRef.current;
-    const line = song.lines[index];
-    if (!line) {
-      pushNotice('🎬 先按播放，讓節拍準心開始跑吧！', 1800);
+  const hitLane = useCallback((lane: number) => {
+    if (screen !== 'play' || !song || modeRef.current !== 'rhythm') return;
+    const now = readTime() + offsetRef.current;
+    let target: FallingNote | null = null;
+    let closest = Number.POSITIVE_INFINITY;
+    for (const note of chartRef.current) {
+      if (note.lane !== lane || noteResultsRef.current[note.id]) continue;
+      const delta = Math.abs(note.hitTime - now);
+      if (delta <= GREAT_WINDOW && delta < closest) {
+        closest = delta;
+        target = note;
+      }
+    }
+    if (!target) {
+      setHitGrade({ id: noteId.current++, label: 'MISS', tone: 'miss' });
+      resetCombo();
+      playWordMiss();
       return;
     }
-    const now = performance.now();
-    if (now - lastTapRef.current < 180) return;
-    const beatDuration = (line.endTime - line.startTime) / Math.max(1, line.beats);
-    const phase = (readTime() + offsetRef.current - line.startTime) / beatDuration;
-    const nearest = Math.round(phase);
-    const distance = Math.abs(phase - nearest);
-    const key = `${index}:${nearest}`;
-    const wordCount = Math.max(1, line.words.length);
-    const markWord = (wordIndex: number) => {
-      const current = matchedRef.current[index] ?? new Set<number>();
-      current.add(wordIndex);
-      matchedRef.current[index] = current;
-      setMatchedWords((previous) => ({ ...previous, [index]: [...current] }));
-    };
-    const perfect = distance <= 0.3
-      && nearest >= 0
-      && nearest <= line.beats
-      && !beatHitsRef.current.has(key);
-    if (perfect) {
-      lastTapRef.current = now;
-      beatHitsRef.current.add(key);
-      statsRef.current.beatsHit += 1;
-      setTapFlash((value) => value + 1);
-      setHitGrade({ id: noteId.current++, label: 'PERFECT', tone: 'perfect' });
-      playBeatHit(bumpCombo());
-      const wordIndex = ((nearest % wordCount) + wordCount) % wordCount;
-      markWord(wordIndex);
-      spawnBursts(index, wordIndex, 1);
-    } else if (phase >= 0 && phase <= line.beats) {
-      lastTapRef.current = now;
-      statsRef.current.beatsHit += 1;
-      setTapFlash((value) => value + 1);
-      setHitGrade({ id: noteId.current++, label: 'GOOD', tone: 'good' });
-      playBeatHit(bumpCombo());
-      const wordIndex = Math.min(wordCount - 1, Math.max(0, Math.floor(phase) % wordCount));
-      markWord(wordIndex);
-      spawnBursts(index, wordIndex, 1);
-    } else {
-      resetCombo();
-      pushNotice('🥁 高亮歌詞還沒開始，等這句亮起來再拍～', 1500);
+    const perfect = closest <= PERFECT_WINDOW;
+    const hit = target;
+    noteResultsRef.current[hit.id] = 'hit';
+    setNoteResults({ ...noteResultsRef.current });
+    const words = matchedRef.current[hit.lineIndex] ?? new Set<number>();
+    words.add(hit.wordIndex);
+    matchedRef.current[hit.lineIndex] = words;
+    setMatchedWords((previous) => ({ ...previous, [hit.lineIndex]: [...words] }));
+    statsRef.current.wordsHit += 1;
+    const nextCombo = bumpCombo();
+    setHitGrade({
+      id: noteId.current++,
+      label: perfect ? '✨ PERFECT!' : '🎵 GREAT!',
+      tone: perfect ? 'perfect' : 'great',
+    });
+    setLanePulse({ lane, id: noteId.current++ });
+    playWordHit(nextCombo, perfect);
+    spawnBursts(hit.lineIndex, hit.wordIndex, perfect ? 3 : 2);
+    const line = song.lines[hit.lineIndex];
+    if (line && words.size >= line.words.length) {
+      playLineCleared();
+      pushNotice(`✨ 整句全數擊中！「${line.jp.replace(/\([^)]*\)/g, '')}」發光獎勵`, 2000);
     }
-  }, [bumpCombo, mode, pushNotice, readTime, resetCombo, screen, song, spawnBursts]);
+  }, [bumpCombo, pushNotice, readTime, resetCombo, screen, song, spawnBursts]);
+
+  useEffect(() => {
+    hitLaneRef.current = hitLane;
+  }, [hitLane]);
 
   useEffect(() => {
     if (screen !== 'play') return;
@@ -1046,15 +1140,28 @@ export default function KaraokeGame({
       const target = event.target as HTMLElement | null;
       const tag = target?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (event.code === 'Space') {
-        event.preventDefault();
-        tapBeat();
+      if (modeRef.current === 'rhythm') {
+        const key = event.key.toLowerCase();
+        const lane = key === 'd' || key === '1' ? 0
+          : key === 'f' || key === '2' ? 1
+            : key === 'j' || key === '3' ? 2
+              : -1;
+        if (lane >= 0) {
+          event.preventDefault();
+          hitLaneRef.current(lane);
+          return;
+        }
+        if (event.code === 'Space') {
+          event.preventDefault();
+          hitLaneRef.current(1);
+          return;
+        }
       }
       if (event.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose, screen, tapBeat]);
+  }, [onClose, screen]);
 
   const stopSong = useCallback(() => {
     playUiClick();
@@ -1075,6 +1182,10 @@ export default function KaraokeGame({
     voicePhaseRef.current = 'idle';
     setVoiceScore(0);
     setFollowRemain(FOLLOW_SECONDS);
+    setNoteResults({});
+    noteResultsRef.current = {};
+    setHitGrade(null);
+    setLanePulse(null);
     finishedRef.current = false;
   }, []);
 
@@ -1175,7 +1286,6 @@ export default function KaraokeGame({
     && (levelFilter === 'all' || entry.level === levelFilter)
   ));
 
-  const currentLine = song && activeIndex >= 0 ? song.lines[activeIndex] : null;
   const voiceLine = song ? song.lines[Math.min(voiceLineIndex, song.lines.length - 1)] ?? null : null;
   const playing = fallback ? !backingPaused : playerState === 1;
   const segmentProgress = song
@@ -1218,8 +1328,8 @@ export default function KaraokeGame({
             className={`karaoke-mode-btn ${mode === 'rhythm' ? 'active' : ''}`}
             onClick={() => switchMode('rhythm')}
           >
-            <b>🥁 模式 B：跟著節奏打拍子</b>
-            <span>靜音也能玩：光點滑進節拍準心時按空白鍵或拍子鍵，累積連擊。</span>
+            <b>🎶 模式 B：下落式歌詞單字音 Game</b>
+            <span>靜音也能玩：關鍵單字卡提前 1.8 秒落下，按 D／F／J 或 1／2／3（手機點軌道）打擊，累積 COMBO。</span>
           </button>
         </div>
 
@@ -1262,7 +1372,7 @@ export default function KaraokeGame({
               <p className="karaoke-song-desc">{entry.description}</p>
               <div className="karaoke-song-actions">
                 <button type="button" className="karaoke-start" onClick={() => startSong(entry, mode)}>
-                  {mode === 'voice' ? '🎤 跟著原唱唸歌詞' : '🥁 跟著節奏打拍子'}
+                  {mode === 'voice' ? '🎤 跟著原唱唸歌詞' : '🎶 下落單字音 Game'}
                 </button>
                 <a
                   className="karaoke-youtube"
@@ -1303,11 +1413,11 @@ export default function KaraokeGame({
         <div className="karaoke-now-playing">
           <div>
             <strong>{song.title}<small>／{song.artist}</small></strong>
-            <span>{song.segmentLabel} · {song.levelLabel} · {mode === 'voice' ? '🎤 跟著原唱唸' : '🥁 節奏打拍'}</span>
+            <span>{song.segmentLabel} · {song.levelLabel} · {mode === 'voice' ? '🎤 跟著原唱唸' : '🎶 下落單字音'}</span>
           </div>
           <div className="karaoke-now-actions">
             <button type="button" className={mode === 'voice' ? 'is-on' : ''} onClick={() => switchMode('voice')} disabled={!speechSupported}>🎤 朗讀</button>
-            <button type="button" className={mode === 'rhythm' ? 'is-on' : ''} onClick={() => switchMode('rhythm')}>🥁 節奏</button>
+            <button type="button" className={mode === 'rhythm' ? 'is-on' : ''} onClick={() => switchMode('rhythm')}>🎶 音遊</button>
             <button type="button" onClick={togglePlayback}>{playing ? '⏸ 暫停' : '▶ 播放'}</button>
             <button type="button" onClick={() => setShowFurigana((value) => !value)}>{showFurigana ? '🔤 隱藏假名' : '🔤 顯示假名'}</button>
             <button type="button" onClick={stopSong}>⏹ 停止練唱</button>
@@ -1404,25 +1514,58 @@ export default function KaraokeGame({
           </div>
         </div>
 
-        <div className={`karaoke-control-deck ${mode === 'rhythm' && lineProgress >= 0.8 ? 'is-gold' : ''}`}>
+        <div className={`karaoke-control-deck karaoke-falling-deck ${mode === 'rhythm' && combo >= 5 ? 'is-gold' : ''}`}>
           {mode === 'rhythm' ? <>
-            <div className="karaoke-rhythm-lane" aria-hidden="true">
-              <span className="karaoke-lane-track" />
-              <span className="karaoke-lane-dot" ref={beatDotRef} />
-              <span className="karaoke-lane-ring" />
-              <span className="karaoke-lane-caption">拍點</span>
+            <div className="karaoke-falling-head">
+              <strong>🎶 下落式歌詞單字音 Game</strong>
+              <span>D / F / J 或 1 / 2 / 3 · 手機直接點軌道</span>
             </div>
-            <div className="karaoke-beat-dots">
-              {Array.from({ length: currentLine?.beats ?? 4 }, (_, index) => <span
-                key={index}
-                className={index === Math.min((currentLine?.beats ?? 4) - 1, Math.floor(lineProgress * (currentLine?.beats ?? 4))) ? 'now' : ''}
-              />)}
+            <div className="karaoke-falling">
+              <div
+                className="karaoke-falling-notes"
+                ref={stageRef}
+                onPointerDown={(event) => {
+                  const rect = event.currentTarget.getBoundingClientRect();
+                  const lane = Math.floor(((event.clientX - rect.left) / Math.max(1, rect.width)) * LANE_COUNT);
+                  hitLane(Math.min(LANE_COUNT - 1, Math.max(0, lane)));
+                }}
+              >
+                {chart.map((note) => {
+                  const state = noteResults[note.id];
+                  return <div
+                    key={note.id}
+                    ref={(element) => { noteRefs.current[note.id] = element; }}
+                    data-result={state ?? ''}
+                    className={`karaoke-falling-note lane-${note.lane} ${state ?? ''}`}
+                    style={{ '--lane': note.lane } as CSSProperties}
+                  >
+                    <b>{note.jp}</b>
+                    <small>{note.kana}</small>
+                  </div>;
+                })}
+                <span className="karaoke-falling-hitline" aria-hidden="true" />
+                {hitGrade && hitGrade.tone !== 'miss' && <span
+                  key={`burst-${hitGrade.id}`}
+                  className={`karaoke-hit-burst ${hitGrade.tone}`}
+                  aria-hidden="true"
+                />}
+                {hitGrade && <span key={hitGrade.id} className={`karaoke-hit-grade ${hitGrade.tone}`}>{hitGrade.label}</span>}
+                {combo >= 2 && <div key={`combo-${combo}`} className="karaoke-falling-combo"><b>{combo}</b><span>COMBO</span></div>}
+              </div>
+              <div className="karaoke-falling-buttons">
+                {LANE_KEYS.map((key, lane) => <button
+                  key={`${key}-${lanePulse?.lane === lane ? lanePulse.id : 'idle'}`}
+                  type="button"
+                  className={`karaoke-lane-button ${lanePulse?.lane === lane ? 'is-pulse' : ''}`}
+                  onClick={() => hitLane(lane)}
+                  aria-label={`第 ${lane + 1} 軌，按鍵 ${key}`}
+                >
+                  <b>{key}</b>
+                  <span>{lane + 1}</span>
+                </button>)}
+              </div>
             </div>
-            {hitGrade && <span key={hitGrade.id} className={`karaoke-hit-grade ${hitGrade.tone}`}>{hitGrade.label}</span>}
-            <button type="button" className="karaoke-tap-button" onClick={tapBeat} key={tapFlash}>
-              🥁 點這裡打拍子（或按空白鍵）
-            </button>
-            <p className="karaoke-hint">高亮歌詞期間按下都算 GOOD，光點正中判定圈是 PERFECT；句內進度條快到底時會轉金色。</p>
+            <p className="karaoke-hint">單字卡落到發光判定線時按下對應軌道：PERFECT 金色光爆、GREAT 粉藍光圈。擊中後上方歌詞立刻鍍金，整句全中觸發整行發光獎勵。</p>
           </> : <>
             <div className="karaoke-voice-panel">
               <div className={`karaoke-mic ${micStatus === 'listening' ? 'listening' : ''}`}>
@@ -1457,8 +1600,8 @@ export default function KaraokeGame({
                 <button type="button" className="karaoke-skip" onClick={skipVoiceLine}>⏭ 跳過此句</button>
                 <span className="karaoke-voice-score">發音吻合度 {Math.round(voiceScore * 100)}% · 65% 即過關</span>
               </div>
-              {micStatus === 'denied' && <p className="karaoke-hint">請允許麥克風權限，或改用 🥁 節奏打拍模式。</p>}
-              {micStatus === 'unsupported' && <p className="karaoke-hint">此瀏覽器不支援語音辨識，已為你保留節奏模式。</p>}
+              {micStatus === 'denied' && <p className="karaoke-hint">請允許麥克風權限，或改用 🎶 下落單字音 Game。</p>}
+              {micStatus === 'unsupported' && <p className="karaoke-hint">此瀏覽器不支援語音辨識，已為你保留 🎶 下落單字音 Game。</p>}
             </div>
           </>}
         </div>
@@ -1469,12 +1612,12 @@ export default function KaraokeGame({
       {screen === 'result' && result && <div className="karaoke-result">
         <p className="eyebrow">RESULT · 紅白歌合戰舞台</p>
         <div className="karaoke-result-score">{result.accuracy}<small>%</small></div>
-        <p className="karaoke-result-label">{mode === 'voice' ? '發音單字命中率' : '節拍命中率'}</p>
+        <p className="karaoke-result-label">{mode === 'voice' ? '發音單字命中率' : '下落單字命中率'}</p>
         <h3 className="karaoke-result-title">{result.title}</h3>
         <p className="karaoke-result-coins">🪙 獲得 {result.coins} 金幣（已寫入 localStorage 存檔）</p>
         <div className="karaoke-result-stats">
           <span>🎵 過關句數 {Object.values(matchedWords).filter((words) => words.length > 0).length} / {song?.lines.length ?? 0}</span>
-          <span>{mode === 'voice' ? '🔤 唸對單字' : '🥁 命中拍點'} {mode === 'voice' ? `${statsRef.current.wordsHit} / ${totalWords}` : `${statsRef.current.beatsHit} / ${totalBeats}`}</span>
+          <span>{mode === 'voice' ? '🔤 唸對單字' : '🎶 擊中單字卡'} {statsRef.current.wordsHit} / {totalWords}</span>
           <span>🔥 最高 COMBO {maxCombo}</span>
         </div>
         <div className="karaoke-result-actions">

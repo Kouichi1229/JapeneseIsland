@@ -342,11 +342,11 @@ export default function Home() {
 
     <header className={`world-header ${mobileMenuOpen ? 'mobile-menu-open' : ''}`}>
       <div className="passport-hud">
-        <Image src={brandIcon} alt="太陽島品牌標誌" className="passport-avatar passport-brand-logo" priority />
+        <Image src={brandIcon} alt="太陽島ポカポカ品牌徽章" className="passport-avatar passport-brand-logo" priority />
         <div className="passport-main">
           <strong className="passport-brand-line">
-            <span className="passport-brand-name">太陽島</span>
-            <span className="passport-brand-kana" lang="ja">たいようとう</span>
+            <span className="passport-brand-name">太陽島ポカポカ</span>
+            <span className="passport-brand-kana" lang="ja">ポカポカ太陽島</span>
             <span className="passport-brand-tagline">陪你日語旅行成長</span>
           </strong>
           <div className="passport-level">冒險者護照 <span>Lv.{level} · {title}</span></div>

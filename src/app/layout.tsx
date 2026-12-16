@@ -1,12 +1,14 @@
 import './globals.css';
 import Link from 'next/link';
+import Image from 'next/image';
 import ThemeSwitcher from '../components/layout/ThemeSwitcher';
 import { BgmProvider } from '../components/audio/BgmManager';
+import brandIcon from './icon.png';
 
 export const metadata = {
   title: {
-    default: '太陽島｜陪你日語旅行成長',
-    template: '%s｜太陽島',
+    default: '太陽島ポカポカ｜陪你日語旅行成長',
+    template: '%s｜太陽島ポカポカ',
   },
   description:
     '打破檢定等級壁壘的 3D 日語學習群島！結合 N5～N1 語意光譜比較、日本縣市觀光打卡、和風歌牌道場與卡拉 OK，陪你輕鬆日語旅行成長。',
@@ -18,9 +20,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <BgmProvider>
         <nav className="site-nav">
-          <Link href="/" className="site-nav-brand" aria-label="太陽島｜陪你日語旅行成長">
-            <strong>太陽島 <span lang="ja">たいようとう</span></strong>
-            <small>陪你日語旅行成長</small>
+          <Link href="/" className="site-nav-brand" aria-label="太陽島ポカポカ｜陪你日語旅行成長">
+            <Image src={brandIcon} alt="太陽島ポカポカ品牌徽章" className="site-nav-badge" priority />
+            <span className="site-nav-brand-copy">
+              <strong>太陽島ポカポカ</strong>
+              <small lang="ja">ポカポカ太陽島</small>
+              <small>陪你日語旅行成長</small>
+            </span>
           </Link>
           <div className="site-nav-links">
             <Link href="/">群島地圖</Link>
@@ -33,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="site-footer">
           <div className="site-footer-inner">
             <div>
-              <strong>太陽島 · たいようとう｜陪你日語旅行成長</strong>
+              <strong>太陽島ポカポカ · ポカポカ太陽島｜陪你日語旅行成長</strong>
               <p>以語意主題群島串連 N5～N1 的日語學習平台。學習進度、金幣、名產收藏與穿搭解鎖皆儲存在你的瀏覽器（localStorage）與 JLI1- 存檔代碼中。</p>
             </div>
             <details className="license-box">
