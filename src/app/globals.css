@@ -698,7 +698,7 @@ html[data-theme="night-sea"] .review-japanese{background:rgba(15,25,43,.55);box-
 
 .review-red-note{display:grid;grid-template-rows:0fr;opacity:0;margin-top:0;transition:grid-template-rows .4s cubic-bezier(.22,.61,.36,1),opacity .3s ease,margin-top .3s ease}
 .review-red-note.is-open{grid-template-rows:1fr;opacity:1;margin-top:16px}
-.review-red-note-inner{overflow:hidden}
+.review-red-note-inner{overflow:hidden;min-height:0}
 .review-red-note-paper{position:relative;padding:18px 20px 20px;border:1.5px solid rgba(196,72,84,.38);border-radius:16px 16px 16px 4px;background:linear-gradient(160deg,rgba(255,246,240,.92),rgba(255,236,236,.82));color:#9f2f3c;transform:rotate(-.35deg);box-shadow:0 10px 22px rgba(120,40,50,.12)}
 .review-red-note-paper::before{content:'';position:absolute;top:-9px;left:22px;width:78px;height:18px;background:rgba(214,120,120,.28);transform:rotate(-4deg);clip-path:polygon(3% 0,97% 4%,100% 50%,97% 96%,3% 100%,0 50%)}
 .review-red-note-title{margin:0 0 10px;font-family:var(--hand-font);font-size:1rem;letter-spacing:.05em;color:#b33644}
@@ -717,7 +717,7 @@ html[data-theme="night-sea"] .review-red-note-answer{color:#ff9dac;border-top-co
 
 .review-mastery{margin-top:20px;padding:16px 18px;border-radius:16px;border:1.5px solid var(--success);background:var(--success-bg);text-align:center;animation:mastery-in .4s ease .15s both}
 .review-mastery p{margin:0 0 10px;font-size:.84rem;font-weight:700;color:var(--ink-soft)}
-.review-mastery-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border:0;border-radius:999px;background:var(--success);color:var(--success-ink);font-family:inherit;font-size:.9rem;font-weight:900;box-shadow:0 4px 0 rgba(20,80,50,.25);transition:.16s}
+.review-mastery-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%;padding:12px 22px;line-height:1.45;border:0;border-radius:999px;background:var(--success);color:var(--success-ink);font-family:inherit;font-size:.9rem;font-weight:900;box-shadow:0 4px 0 rgba(20,80,50,.25);transition:.16s}
 .review-mastery-btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
 @keyframes mastery-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
@@ -760,7 +760,8 @@ html[data-theme="night-sea"] .review-red-note-answer{color:#ff9dac;border-top-co
 @media(max-width:420px){
   .notebook{grid-template-columns:24px minmax(0,1fr)}
   .notebook-ring{width:16px;height:9px}
-  .notebook-tapes{padding-right:72px}
+  .notebook-tapes{padding-right:84px}
+  .hanamaru-stamp{width:80px;right:2px}
   .review-question-meta{gap:6px}
   .review-option{padding:12px 13px;font-size:.94rem}
   .review-fill-submit{flex:1 1 100%}
