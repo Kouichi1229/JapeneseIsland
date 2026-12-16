@@ -1559,3 +1559,37 @@ html[data-theme="milk-tea"] .bgm-capsule button{color:#2D2926}
 }
 /* 卡拉 OK 覆蓋層需允許觸控捲動（外層 walk-shell 設定了 touch-action:none） */
 .karaoke-game,.karaoke-game-inner,.karaoke-lyrics{touch-action:auto}
+
+/* === 品牌識別：太陽島｜陪你日語旅行成長 === */
+.site-nav-brand{display:inline-flex;flex-direction:column;gap:1px;line-height:1.2}
+.site-nav-brand strong{display:inline-flex;align-items:baseline;gap:6px;font-size:15px;letter-spacing:.05em}
+.site-nav-brand strong span{font-size:10px;font-weight:700;letter-spacing:.14em;opacity:.72}
+.site-nav-brand small{font-size:10px;font-weight:700;letter-spacing:.08em;opacity:.72}
+
+.passport-hud>.passport-brand-logo{object-fit:cover;border:1px solid #e2c58f;background:#f6dfaa;box-shadow:0 4px 12px rgba(120,90,40,.18)}
+.passport-main>strong.passport-brand-line{align-items:baseline;gap:8px}
+.passport-main>strong.passport-brand-line .passport-brand-name{font-size:16px;font-weight:900;color:#2f4b52;letter-spacing:.06em}
+.passport-main>strong.passport-brand-line .passport-brand-kana{font-size:10px;font-weight:800;color:#8b6424;letter-spacing:.16em}
+.passport-main>strong.passport-brand-line .passport-brand-tagline{font-size:11px;font-weight:800;color:#5f7a74;letter-spacing:.06em}
+.passport-level{font-size:12px;font-weight:800;color:#3c4e4b}
+.passport-level span{font-size:12px;font-weight:700;color:#8b6424}
+
+.onboarding-brand{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.onboarding-brand-logo{width:34px;height:34px;flex:none;border-radius:10px;object-fit:cover;border:1px solid #d9c7a8;background:#f6dfaa;box-shadow:0 3px 9px rgba(120,90,50,.18)}
+.onboarding-brand-copy{display:grid;gap:1px;line-height:1.15;min-width:0}
+.onboarding-brand-copy strong{font-size:13px;font-weight:900;color:#3b332b;letter-spacing:.06em;white-space:nowrap}
+.onboarding-brand-copy strong em{font-style:normal;font-size:9px;font-weight:800;color:#a3763f;letter-spacing:.14em}
+.onboarding-brand-copy small{font-size:9px;font-weight:800;color:#8a7a66;letter-spacing:.06em;white-space:nowrap}
+
+html[data-theme="night-sea"] .onboarding-brand-copy strong{color:#f1f5f9}
+html[data-theme="night-sea"] .onboarding-brand-copy strong em{color:#c4b5fd}
+html[data-theme="night-sea"] .onboarding-brand-copy small{color:#94a3b8}
+
+@media(max-width:480px){
+  .site-nav-brand strong{font-size:13px}
+  .passport-main>strong.passport-brand-line .passport-brand-name{font-size:14px}
+  .passport-main>strong.passport-brand-line .passport-brand-tagline{font-size:10px}
+  .passport-level,.passport-level span{font-size:11px}
+  .onboarding-brand-logo{width:28px;height:28px;border-radius:9px}
+  .onboarding-brand-copy strong{font-size:12px}
+}
