@@ -1478,6 +1478,59 @@ html[data-theme="milk-tea"] .bgm-capsule button{color:#2D2926}
 .karaoke-result-actions button:not(.karaoke-start){padding:8px 14px;border:1px solid rgba(255,255,255,.24);border-radius:999px;background:rgba(255,255,255,.08);color:#f0e9ff;font-size:.74rem;font-weight:800}
 .karaoke-result-actions button:not(.karaoke-start):hover{background:rgba(255,255,255,.18)}
 
+/* === MARUMARU YouTube 同步播放器 === */
+.karaoke-song-artist{margin:0;font-size:.7rem;font-weight:800;color:#ffd9f2}
+.karaoke-line{cursor:pointer}
+.karaoke-line:hover{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.07)}
+.karaoke-line-head{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.karaoke-line-time{font-size:.6rem;font-weight:800;letter-spacing:.06em;color:#9fe6ff}
+.karaoke-line-now{padding:1px 6px;border-radius:999px;background:#ffd166;color:#3a2a0d;font-size:.54rem;font-weight:900;letter-spacing:.1em}
+.karaoke-capsule-level{padding:0 4px;border-radius:4px;background:rgba(255,255,255,.18);font-size:.5rem;font-weight:900}
+.karaoke-capsule-level.level-n5{background:#2f6b4f;color:#d9ffe9}
+.karaoke-capsule-level.level-n4{background:#2f5270;color:#d9efff}
+.karaoke-capsule-level.level-n3{background:#6b3a6a;color:#ffd9f7}
+.karaoke-player-layout{display:grid;grid-template-columns:minmax(300px,.95fr) minmax(320px,1.05fr);gap:14px;align-items:start}
+.karaoke-player-column{display:grid;gap:8px;min-width:0}
+.karaoke-lyrics-column{display:grid;gap:8px;min-width:0}
+.karaoke-yt-frame{position:relative;width:100%;aspect-ratio:16/9;border:1px solid rgba(255,255,255,.18);border-radius:16px;overflow:hidden;background:#05040c;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.karaoke-yt-host,.karaoke-yt-target{position:absolute;inset:0;width:100%;height:100%}
+.karaoke-yt-host iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.karaoke-yt-placeholder{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;padding:12px;background:linear-gradient(160deg,#241a44,#120c26);color:#c9b6ff;font-size:.72rem;text-align:center}
+.karaoke-yt-placeholder span{font-size:2rem}
+.karaoke-yt-frame.has-error .karaoke-yt-placeholder{background:linear-gradient(160deg,#3a1f2c,#1a0f1a);color:#ffd6d6}
+.karaoke-yt-error{position:absolute;left:0;right:0;bottom:0;margin:0;padding:7px 10px;background:rgba(120,20,40,.82);color:#ffd6d6;font-size:.64rem;line-height:1.5;text-align:center}
+.karaoke-player-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.64rem;color:#c0b4e4}
+.karaoke-source-badge{padding:2px 8px;border-radius:999px;background:rgba(159,230,255,.16);color:#bfeaff;font-weight:900}
+.karaoke-source-badge.custom{background:rgba(255,209,102,.2);color:#ffe9b0}
+.karaoke-player-status{font-weight:800;color:#e6ddff}
+.karaoke-player-meta .karaoke-youtube{margin-left:auto}
+.karaoke-source-panel{padding:8px 11px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:rgba(255,255,255,.04)}
+.karaoke-source-panel summary{cursor:pointer;font-size:.7rem;font-weight:900;color:#ffd9f2}
+.karaoke-source-form{display:flex;gap:6px;margin-top:8px}
+.karaoke-source-form input{flex:1;min-width:0;padding:7px 10px;border:1px solid rgba(255,255,255,.22);border-radius:10px;background:rgba(0,0,0,.3);color:#f4ecff;font-size:.68rem}
+.karaoke-source-form button{padding:7px 12px;border:0;border-radius:10px;background:linear-gradient(135deg,#ffd166,#ffb347);color:#3a2a0d;font-size:.68rem;font-weight:900}
+.karaoke-source-error{margin:6px 0 0;color:#ffb4b4;font-size:.64rem;font-weight:800;line-height:1.5}
+.karaoke-offset-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;color:#c9b6ff;font-size:.64rem}
+.karaoke-offset-row b{color:#ffe9b0}
+.karaoke-offset-row button,.karaoke-source-toggles button{padding:4px 9px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.08);color:#f0e9ff;font-size:.62rem;font-weight:800}
+.karaoke-offset-row button:hover,.karaoke-source-toggles button:hover{background:rgba(255,255,255,.18)}
+.karaoke-source-toggles{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.karaoke-source-toggles button.is-on{border-color:#ffd166;background:linear-gradient(135deg,#ffd166,#ffb347);color:#3a2a0d}
+.karaoke-source-note{margin:8px 0 0;font-size:.6rem;line-height:1.6;color:#a99ecb}
+.karaoke-now-actions button.is-on{border-color:#ffd166;background:linear-gradient(135deg,#ffd166,#ffb347);color:#3a2a0d}
+.karaoke-rhythm-lane{position:relative;width:min(520px,100%);height:42px;margin-bottom:2px}
+.karaoke-lane-track{position:absolute;left:0;right:0;top:50%;height:8px;transform:translateY(-50%);border-radius:999px;background:linear-gradient(90deg,rgba(143,107,255,.14),rgba(255,209,102,.38))}
+.karaoke-lane-dot{position:absolute;top:50%;left:0;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#fff8d6,#ffd166 60%,#ff9f43);box-shadow:0 0 16px rgba(255,209,102,.9)}
+.karaoke-lane-ring{position:absolute;left:50%;top:50%;width:32px;height:32px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.7);box-shadow:inset 0 0 18px rgba(255,255,255,.32),0 0 18px rgba(255,209,102,.35)}
+.karaoke-lane-caption{position:absolute;right:0;top:0;font-size:.55rem;font-weight:900;letter-spacing:.12em;color:#9f92c8}
+.karaoke-click-hint{margin-top:2px}
+.karaoke-custom-card{display:grid;gap:8px;margin-top:14px;padding:12px 14px;border:1px dashed rgba(159,230,255,.45);border-radius:16px;background:rgba(159,230,255,.06)}
+.karaoke-custom-copy b{font-size:.8rem;color:#bfeaff}
+.karaoke-custom-copy p{margin:3px 0 0;font-size:.66rem;line-height:1.6;color:#b9c7e0}
+.karaoke-custom-form{display:grid;grid-template-columns:minmax(140px,.6fr) minmax(200px,1.4fr) auto;gap:6px}
+.karaoke-custom-form select,.karaoke-custom-form input{padding:7px 10px;border:1px solid rgba(255,255,255,.22);border-radius:10px;background:rgba(0,0,0,.3);color:#f4ecff;font-size:.68rem}
+.karaoke-custom-form button{padding:7px 12px;border:0;border-radius:10px;background:linear-gradient(135deg,#9fe6ff,#8f6bff);color:#101026;font-size:.68rem;font-weight:900}
+
 @media(max-width:767px){
   .karaoke-game{padding:0;place-items:stretch}
   .karaoke-game-inner{width:100%;max-height:100vh;height:100%;border-radius:0;padding:14px 13px 22px}
@@ -1487,6 +1540,11 @@ html[data-theme="milk-tea"] .bgm-capsule button{color:#2D2926}
   .karaoke-filter.furigana{margin-left:0}
   .karaoke-song-grid{grid-template-columns:1fr}
   .karaoke-result-score{font-size:3.2rem}
+  .karaoke-player-layout{grid-template-columns:1fr}
+  .karaoke-yt-frame{aspect-ratio:16/10}
+  .karaoke-lyrics-column .karaoke-lyrics{max-height:34vh}
+  .karaoke-custom-form{grid-template-columns:1fr}
+  .karaoke-player-meta .karaoke-youtube{margin-left:0}
 }
 /* 卡拉 OK 覆蓋層需允許觸控捲動（外層 walk-shell 設定了 touch-action:none） */
 .karaoke-game,.karaoke-game-inner,.karaoke-lyrics{touch-action:auto}
