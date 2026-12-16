@@ -11,6 +11,14 @@ import CharacterModel from './CharacterModel';
 import SpotLandmarkMesh from './SpotLandmarkMesh';
 import { IslandPathwork } from './spotDistricts';
 import { shopByIslandId, type IslandShop } from '../../data/islandShops';
+import {
+  SEASON_STYLE,
+  islandNpcPosition,
+  islandShopPosition,
+  islandSpawnPoint,
+  resolveIslandPosition,
+  treeLayout,
+} from './islandLayout';
 
 export type WorldTheme = 'day' | 'sunset' | 'night';
 
@@ -122,44 +130,6 @@ function Tree({ position, scale = 1, sakura = false, maple = false, snowy = fals
       <mesh position={[0, 1.05, 0]}><coneGeometry args={[0.34, 0.6, 5]} /><meshStandardMaterial color={snowy ? '#f8fcff' : '#67965b'} flatShading /></mesh>
     </>}
   </group>;
-}
-
-const SEASON_STYLE = {
-  spring: { grass: '#9bbf83', rim: '#d7b3b4', flower: '#edacc0', icon: '🌸', label: '春' },
-  summer: { grass: '#69a95d', rim: '#79c0bd', flower: '#f3d35d', icon: '🌿', label: '夏' },
-  autumn: { grass: '#bd9b55', rim: '#d28b50', flower: '#d95f38', icon: '🍁', label: '秋' },
-  winter: { grass: '#e7eff0', rim: '#a8c5d6', flower: '#f9fcff', icon: '❄️', label: '冬' },
-} as const;
-
-function treeLayout(radius: number, spots: { offset: [number, number] }[] = []) {
-  return Array.from({ length: 8 }, (_, index) => {
-    const angle = index * Math.PI / 4 + Math.PI / 8;
-    const r = radius * 0.93;
-    return { index, angle, x: Math.cos(angle) * r, z: Math.sin(angle) * r };
-  }).filter((tree) => {
-    const offset = Math.atan2(Math.sin(tree.angle - Math.PI / 2), Math.cos(tree.angle - Math.PI / 2));
-    if (Math.abs(offset) <= 0.42) return false;
-    return spots.every((spot) => Math.hypot(tree.x - spot.offset[0], tree.z - spot.offset[1]) > 3.2);
-  });
-}
-
-function islandShopPosition(radius: number): [number, number] {
-  return [radius * 0.52, -radius * 0.5];
-}
-
-function islandNpcPosition(radius: number): [number, number] {
-  return [0, radius * 0.5];
-}
-
-function blockedByProps(island: (typeof islands)[number], x: number, z: number) {
-  const radius = island.radius ?? 3.5;
-  const [bx, bz] = islandShopPosition(radius);
-  if (Math.hypot(x - (island.position[0] + bx), z - (island.position[2] + bz)) < 0.68) return true;
-  for (const tree of treeLayout(radius, island.spots)) {
-    if (Math.hypot(x - (island.position[0] + tree.x), z - (island.position[2] + tree.z)) < 0.52) return true;
-  }
-  if (Math.hypot(x - island.position[0], z - island.position[2]) < radius * 0.26) return true;
-  return false;
 }
 
 function SeasonalLandscaping({ season, radius, spots }: { season: (typeof islands)[number]['season']; radius: number; spots: { offset: [number, number] }[] }) {
@@ -468,7 +438,7 @@ function Bunny({ phase, onInteract }: { phase: number; onInteract: () => void })
   </group>;
 }
 
-const NPC_LINES: Record<string, string[]> = {
+export const NPC_LINES: Record<string, string[]> = {
   'kana-island': ['こんにちは！五十音は「行」より一音ずつ声に出すと覚えやすいよ。', '「は・へ・を」は助詞のときと読み方が変わるから要注意！'],
   'particle-island': ['いらっしゃい！場所の動作なら「で」、到着点なら「に」が基本だよ。', '助詞は文の主役や視点を決める小さな道しるべです。'],
   'reason-island': ['いらっしゃい！「から」は主觀、「ので」は較委婉的理由表達。', '「ゆえに」は書面語；「ばかりに」常帶有後悔的語氣喔。'],
@@ -506,20 +476,50 @@ function MasteryCrown({ y }: { y: number }) {
   </group>;
 }
 
-function Island({ item, index, onTravel, theme, completion, dailyBottleVisible, onOpenBottle, npcConversation, onNpcSpeak, onPetInteract, visitedSpotIds, onVisitSpot, modalOpen, shop, onOpenShop, mobile = false }: { item: (typeof islands)[number]; index: number; onTravel: (id: string) => void; theme: WorldTheme; completion: number; dailyBottleVisible: boolean; onOpenBottle: () => void; npcConversation: { islandId: string; line: string } | null; onNpcSpeak: (id: string) => void; onPetInteract: () => void; visitedSpotIds: string[]; onVisitSpot: (spot: IslandSpot) => void; modalOpen: boolean; shop?: IslandShop; onOpenShop: (id: string) => void; mobile?: boolean }) {
+export type IslandViewProps = {
+  item: (typeof islands)[number];
+  index?: number;
+  onTravel: (id: string) => void;
+  theme: WorldTheme;
+  completion?: number;
+  dailyBottleVisible?: boolean;
+  onOpenBottle?: () => void;
+  npcConversation?: { islandId: string; line: string } | null;
+  onNpcSpeak?: (id: string) => void;
+  onPetInteract?: () => void;
+  visitedSpotIds?: string[];
+  onVisitSpot: (spot: IslandSpot) => void;
+  modalOpen?: boolean;
+  shop?: IslandShop;
+  onOpenShop?: (id: string) => void;
+  mobile?: boolean;
+  /** 觀光模式：把整座島搬到原點、關閉漂浮動畫 */
+  positionOverride?: [number, number, number];
+  float?: boolean;
+  showLabel?: boolean;
+  onGroundClick?: (x: number, z: number) => void;
+  onEnterWalk?: (id: string) => void;
+};
+
+export function IslandView({ item, index = 0, onTravel, theme, completion = 0, dailyBottleVisible = false, onOpenBottle, npcConversation = null, onNpcSpeak, onPetInteract, visitedSpotIds = [], onVisitSpot, modalOpen = false, shop, onOpenShop, mobile = false, positionOverride, float = true, showLabel = true, onGroundClick, onEnterWalk }: IslandViewProps) {
   const root = useRef<THREE.Group>(null);
   const [hover, setHover] = useState(false);
-  const [x, y, z] = item.position;
+  const [x, y, z] = positionOverride ?? item.position;
   const radius = item.radius ?? 3.5;
   const foundation = item.region === 'foundation';
   const seasonStyle = SEASON_STYLE[item.season];
   const mastered = completion >= 100;
   const dimmed = completion === 0;
   const hasGuide = Object.prototype.hasOwnProperty.call(NPC_LINES, item.id);
-  useFrame(({ clock }) => { if (root.current) root.current.position.y = y + Math.sin(clock.elapsedTime * 0.8 + index) * 0.13; });
+  useFrame(({ clock }) => { if (root.current) root.current.position.y = y + (float ? Math.sin(clock.elapsedTime * 0.8 + index) * 0.13 : 0); });
   const grand = item.id === 'n1-challenge-island';
-  return <group ref={root} position={[x, y, z]} scale={[1, 0.94 + (index % 3) * 0.07, 1]}
-    onClick={(event) => { event.stopPropagation(); onTravel(item.id); }}
+  return <group ref={root} position={[x, y, z]} scale={float ? [1, 0.94 + (index % 3) * 0.07, 1] : [1, 1, 1]}
+    onClick={(event) => {
+      event.stopPropagation();
+      if (onGroundClick) { onGroundClick(event.point.x, event.point.z); return; }
+      onTravel(item.id);
+    }}
+    onDoubleClick={(event) => { event.stopPropagation(); onEnterWalk?.(item.id); }}
     onPointerOver={(event) => { event.stopPropagation(); setHover(true); document.body.style.cursor = 'pointer'; }}
     onPointerOut={() => { setHover(false); document.body.style.cursor = 'auto'; }}>
     <mesh position={[0, -radius * 0.27, 0]} castShadow receiveShadow><coneGeometry args={[radius * 1.12, radius * 0.86, 9, 3]} /><meshStandardMaterial color={item.season === 'winter' ? '#829cac' : item.season === 'autumn' ? '#92745a' : foundation ? '#98744f' : '#6d668c'} flatShading roughness={0.96} /></mesh>
@@ -532,24 +532,24 @@ function Island({ item, index, onTravel, theme, completion, dailyBottleVisible, 
     <Landmark item={item} theme={theme} />
     <SeasonalParticles season={item.season} radius={radius} theme={theme} mobile={mobile} />
     {item.landmarkType === 'nara-pagoda' && <FallingLeaves />}
-    {['kana-island', 'reason-island', 'adjective-island', 'onomatopoeia-island'].includes(item.id) && <Bunny phase={index} onInteract={onPetInteract} />}
+    {['kana-island', 'reason-island', 'adjective-island', 'onomatopoeia-island'].includes(item.id) && <Bunny phase={index} onInteract={() => onPetInteract?.()} />}
     {hasGuide && <>
-      <TownNpc position={[0, 0.58, radius * 0.5]} kind={['kana-island', 'particle-island', 'keigo-island'].includes(item.id) ? 'miko' : 'villager'} onSpeak={() => onNpcSpeak(item.id)} />
+      <TownNpc position={[0, 0.58, radius * 0.5]} kind={['kana-island', 'particle-island', 'keigo-island'].includes(item.id) ? 'miko' : 'villager'} onSpeak={() => onNpcSpeak?.(item.id)} />
       {npcConversation?.islandId === item.id && <Html position={[0, 2.6, radius * 0.5]} center distanceFactor={13} zIndexRange={[10, 0]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}><span className="npc-speech-bubble">{npcConversation.line}</span></Html>}
     </>}
-    {dailyBottleVisible && item.id === 'particle-island' && <DailyBottle position={[radius * 0.16, 0.68, radius * 0.52]} onOpen={onOpenBottle} modalOpen={modalOpen} />}
-    {shop && <SouvenirShopBooth shop={shop} radius={radius} theme={theme} modalOpen={modalOpen} onOpen={() => onOpenShop(item.id)} />}
+    {dailyBottleVisible && item.id === 'particle-island' && <DailyBottle position={[radius * 0.16, 0.68, radius * 0.52]} onOpen={() => onOpenBottle?.()} modalOpen={modalOpen} />}
+    {shop && <SouvenirShopBooth shop={shop} radius={radius} theme={theme} modalOpen={modalOpen} onOpen={() => onOpenShop?.(item.id)} />}
     {completion > 0 && completion < 100 && <group position={[radius * 0.66, 0.58, -radius * 0.12]}><mesh position={[0, 0.62, 0]}><cylinderGeometry args={[0.035, 0.045, 1.25, 5]} /><meshStandardMaterial color="#68462d" /></mesh><mesh position={[0.23, 0.96, 0]}><coneGeometry args={[0.27, 0.48, 3]} /><meshStandardMaterial color={seasonStyle.flower} roughness={0.8} flatShading /></mesh></group>}
     {mastered && <><MasteryCrown y={item.id === 'n1-challenge-island' ? 9.3 : 3.65} /><pointLight position={[0, 2.6, 0]} color="#ffda72" intensity={1.5} distance={radius * 1.6} />
       <mesh position={[-0.8, 0.59, -0.48]}><boxGeometry args={[0.28, 0.3, 0.06]} /><meshStandardMaterial color="#ffe59a" emissive="#ffc44d" emissiveIntensity={2.2} /></mesh>
       <mesh position={[0.8, 0.59, -0.48]}><boxGeometry args={[0.28, 0.3, 0.06]} /><meshStandardMaterial color="#ffe59a" emissive="#ffc44d" emissiveIntensity={2.2} /></mesh>
     </>}
     {!mastered && theme === 'night' && <><mesh position={[-0.8, 0.59, -0.48]}><boxGeometry args={[0.26, 0.28, 0.06]} /><meshStandardMaterial color="#b8bdad" emissive="#ffcf68" emissiveIntensity={dimmed ? 0.1 : 1} /></mesh><mesh position={[0.8, 0.59, -0.48]}><boxGeometry args={[0.26, 0.28, 0.06]} /><meshStandardMaterial color="#b8bdad" emissive="#ffcf68" emissiveIntensity={dimmed ? 0.1 : 1} /></mesh></>}
-    <Html position={[0, grand ? 12.2 : item.landmarkType === 'fuji-tv' ? 7.2 : 4.2, 0]} center distanceFactor={grand ? 24 : 18} zIndexRange={[10, 0]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
+    {showLabel && <Html position={[0, grand ? 12.2 : item.landmarkType === 'fuji-tv' ? 7.2 : 4.2, 0]} center distanceFactor={grand ? 24 : 18} zIndexRange={[10, 0]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
       <button className={`island-float-label ${grand ? 'challenge-island-label' : ''} ${hover ? 'island-float-label-active' : ''}`} onClick={(event) => { event.stopPropagation(); onTravel(item.id); }}>
         <span className="island-label-title">{mastered ? '👑 ' : ''}{grand ? 'N1～N5 綜合試煉神殿' : item.name}<i className={`season-badge season-${item.season}`} title={`${seasonStyle.label}季`}>{seasonStyle.icon}</i></span><small>{item.prefecture} · {item.landmarkName}{completion > 0 ? ` · ${completion}%` : ''}</small>
       </button>
-    </Html>
+    </Html>}
     {hover && <pointLight position={[0, 1.5, 0]} color="#ffe1a1" intensity={1} distance={4} />}
   </group>;
 }
@@ -573,7 +573,7 @@ function Boat({ index, theme }: { index: number; theme: WorldTheme }) {
   </group>;
 }
 
-function Clouds({ theme }: { theme: WorldTheme }) {
+export function Clouds({ theme }: { theme: WorldTheme }) {
   const refs = useRef<(THREE.Group | null)[]>([]);
   useFrame(({ clock }) => refs.current.forEach((group, index) => {
     if (group) {
@@ -622,7 +622,7 @@ function CelestialBody({ theme }: { theme: WorldTheme }) {
   </group>;
 }
 
-function Birds() {
+export function Birds() {
   const flocks = useRef<(THREE.Group | null)[]>([]);
   const wings = useRef<(THREE.Group | null)[]>([]);
   useFrame(({ clock }) => {
@@ -644,7 +644,7 @@ function Birds() {
   </group>)}</>;
 }
 
-function Ocean({ theme, mobile = false }: { theme: WorldTheme; mobile?: boolean }) {
+export function Ocean({ theme, mobile = false, y = -3.2 }: { theme: WorldTheme; mobile?: boolean; y?: number }) {
   const ref = useRef<THREE.Mesh>(null);
   useFrame(({ clock }) => {
     const geometry = ref.current?.geometry as THREE.PlaneGeometry | undefined;
@@ -658,7 +658,7 @@ function Ocean({ theme, mobile = false }: { theme: WorldTheme; mobile?: boolean 
     positions.needsUpdate = true;
     geometry.computeVertexNormals();
   });
-  return <mesh ref={ref} rotation={[-Math.PI / 2, 0, 0]} position={[0, -3.2, 0]} receiveShadow>
+  return <mesh ref={ref} rotation={[-Math.PI / 2, 0, 0]} position={[0, y, 0]} receiveShadow>
     <circleGeometry args={[260, mobile ? 48 : 128]} />
     <meshStandardMaterial color={theme === 'night' ? '#1e355a' : theme === 'sunset' ? '#d98c8b' : '#78c8d5'} metalness={theme === 'sunset' ? 0.24 : 0.16} roughness={theme === 'sunset' ? 0.25 : 0.3} />
   </mesh>;
@@ -730,7 +730,7 @@ function SouvenirShopBooth({ shop, radius, theme, modalOpen, onOpen }: { shop: I
   </group>;
 }
 
-function Adventurer({ actor, moving, direction, appearance }: { actor: React.MutableRefObject<THREE.Vector3>; moving: React.MutableRefObject<boolean>; direction: React.MutableRefObject<number>; appearance: CharacterAppearance }) {
+export function Adventurer({ actor, moving, direction, appearance }: { actor: React.MutableRefObject<THREE.Vector3>; moving: React.MutableRefObject<boolean>; direction: React.MutableRefObject<number>; appearance: CharacterAppearance }) {
   const root = useRef<THREE.Group>(null);
   const state = useRef({ moving: false });
   useFrame(({ clock }) => {
@@ -816,7 +816,7 @@ function DistantRidge({ theme }: { theme: WorldTheme }) {
   </>;
 }
 
-export default function WorldScene({ pick, focus, selectedIslandId, theme, autoCruise, onManualControl, onCruiseChange, completionByIsland, dailyBottleVisible, onOpenBottle, onOpenPortal, onOpenShop, visitedSpotIds, onVisitSpot, onNpcMessage, appearance, modalOpen, followTraveler, mobile = false, virtualDirection = null }: {
+export default function WorldScene({ pick, focus, selectedIslandId, theme, autoCruise, onManualControl, onCruiseChange, completionByIsland, dailyBottleVisible, onOpenBottle, onOpenPortal, onOpenShop, visitedSpotIds, onVisitSpot, onNpcMessage, appearance, modalOpen, followTraveler, mobile = false, virtualDirection = null, onEnterWalk }: {
   pick: (id: string) => void;
   focus: [number, number, number] | null;
   selectedIslandId: string;
@@ -837,6 +837,7 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
   followTraveler: boolean;
   mobile?: boolean;
   virtualDirection?: string | null;
+  onEnterWalk?: (id: string) => void;
 }) {
   const controls = useRef<Controls>(null);
   const destination = useRef(new THREE.Vector3());
@@ -844,7 +845,11 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
   const cruiseIndex = useRef(0);
   const cruiseElapsed = useRef(0);
   const currentIsland = useRef(islands[0].id);
-  const actor = useRef(islandCenter(islands[0].id));
+  const actor = useRef((() => {
+    const first = islands[0];
+    const [spawnX, spawnZ] = islandSpawnPoint(first.radius ?? 3.5);
+    return new THREE.Vector3(first.position[0] + spawnX, first.position[1] + 0.56, first.position[2] + spawnZ);
+  })());
   const moving = useRef(false);
   const direction = useRef(0);
   const keys = useRef(new Set<string>());
@@ -865,8 +870,8 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
     const island = islandById.get(targetId);
     if (!island) return;
     const center = islandCenter(targetId);
-    actor.current.copy(center);
-    actor.current.y += 0.12;
+    const [spawnX, spawnZ] = islandSpawnPoint(island.radius ?? 3.5);
+    actor.current.set(center.x + spawnX, island.position[1] + 0.56, center.z + spawnZ);
     currentIsland.current = targetId;
     setLocatedIslandId(targetId);
     keys.current.clear();
@@ -937,13 +942,14 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
       const nextZ = previousZ + input.y * delta * 4.2;
       const targetIsland = islandAt(nextX, nextZ);
       if (targetIsland) {
-        if (blockedByProps(targetIsland, nextX, nextZ)) {
-          actor.current.x = previousX;
-          actor.current.z = previousZ;
-        } else {
-          actor.current.set(nextX, targetIsland.position[1] + 0.56, nextZ);
-        }
-        if (targetIsland.id !== currentIsland.current && !blockedByProps(targetIsland, nextX, nextZ)) {
+        const resolved = resolveIslandPosition(
+          targetIsland,
+          nextX - targetIsland.position[0],
+          nextZ - targetIsland.position[2],
+          { clampToShore: false, move: { x: input.x, z: input.y } },
+        );
+        actor.current.set(targetIsland.position[0] + resolved.x, targetIsland.position[1] + 0.56, targetIsland.position[2] + resolved.z);
+        if (targetIsland.id !== currentIsland.current) {
           currentIsland.current = targetIsland.id;
           setLocatedIslandId(targetIsland.id);
           setNpcConversation(null);
@@ -965,8 +971,9 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
       }
     } else {
       moving.current = false;
-      const strollX = base.x + Math.sin(clock.elapsedTime * 0.22) * 0.5;
-      const strollZ = base.z + Math.cos(clock.elapsedTime * 0.22) * 0.5;
+      const [homeX, homeZ] = islandSpawnPoint(radius);
+      const strollX = base.x + homeX + Math.sin(clock.elapsedTime * 0.22) * 0.5;
+      const strollZ = base.z + homeZ + Math.cos(clock.elapsedTime * 0.22) * 0.5;
       const nextX = THREE.MathUtils.damp(actor.current.x, strollX, 0.45, delta);
       const nextZ = THREE.MathUtils.damp(actor.current.z, strollZ, 0.45, delta);
       const strollIsland = islandAt(nextX, nextZ);
@@ -1074,7 +1081,7 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
     <CelestialBody theme={theme} />
     {theme === 'night' && <TwinkleStars mobile={mobile} />}
     <SunsetReflection theme={theme} />
-    {islands.map((item, index) => <Island key={item.id} item={item} index={index} theme={theme} onTravel={moveToIsland} completion={completionByIsland[item.id] ?? 0} dailyBottleVisible={dailyBottleVisible} onOpenBottle={onOpenBottle} npcConversation={npcConversation} onNpcSpeak={(id) => { const lines = NPC_LINES[id] ?? []; if (!lines.length) return; const line = lines[Math.floor(Math.random() * lines.length)]; setNpcConversation({ islandId: id, line }); onNpcMessage(line); }} onPetInteract={() => { const line = ['わん！今日も一緒にがんばろう！', 'ぴょん！この島の句型カードをチェックしてね。', 'くんくん…今日の勉強、楽しんでいってね！'][Math.floor(Math.random() * 3)]; onNpcMessage(line); }} visitedSpotIds={visitedSpotIds} onVisitSpot={onVisitSpot} modalOpen={modalOpen} shop={shopByIslandId[item.id]} onOpenShop={onOpenShop} mobile={mobile} />)}
+    {islands.map((item, index) => <IslandView key={item.id} item={item} index={index} theme={theme} onTravel={moveToIsland} onEnterWalk={onEnterWalk} completion={completionByIsland[item.id] ?? 0} dailyBottleVisible={dailyBottleVisible} onOpenBottle={onOpenBottle} npcConversation={npcConversation} onNpcSpeak={(id) => { const lines = NPC_LINES[id] ?? []; if (!lines.length) return; const line = lines[Math.floor(Math.random() * lines.length)]; setNpcConversation({ islandId: id, line }); onNpcMessage(line); }} onPetInteract={() => { const line = ['わん！今日も一緒にがんばろう！', 'ぴょん！この島の句型カードをチェックしてね。', 'くんくん…今日の勉強、楽しんでいってね！'][Math.floor(Math.random() * 3)]; onNpcMessage(line); }} visitedSpotIds={visitedSpotIds} onVisitSpot={onVisitSpot} modalOpen={modalOpen} shop={shopByIslandId[item.id]} onOpenShop={onOpenShop} mobile={mobile} />)}
     <Adventurer actor={actor} moving={moving} direction={direction} appearance={appearance} />
     {teleport && <TeleportEffect key={teleport.key} position={teleport.position} />}
     <Html fullscreen zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}><div className="world-controls-hint" aria-live="polite">WASD／方向鍵：島間漫遊 · {islandById.get(locatedIslandId)?.name ?? '群島'} · {islandById.get(locatedIslandId)?.landmarkName ?? '探索中'}{nearLandmark && <b> · 按 Enter 或點擊開始學習</b>}</div></Html>

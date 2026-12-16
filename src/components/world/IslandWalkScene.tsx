@@ -1,0 +1,317 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Html, OrbitControls } from '@react-three/drei';
+import { useFrame, useThree } from '@react-three/fiber';
+import * as THREE from 'three';
+import type { OrbitControls as Controls } from 'three-stdlib';
+import type { CharacterAppearance, Island, IslandSpot } from '../../types';
+import { shopByIslandId } from '../../data/islandShops';
+import { Adventurer, Birds, Clouds, IslandView, NPC_LINES, Ocean, type WorldTheme } from './WorldScene';
+import { islandShopPosition, islandSpawnPoint, resolveIslandPosition } from './islandLayout';
+
+/** 單島觀光箱庭：地形放大倍率 */
+const SCALE = 1.5;
+/** 草地表面高度（島嶼本地座標 0.55）換算到觀光場景的世界座標 */
+const GROUND_Y = 0.56 * SCALE;
+
+const THEME_COLORS: Record<WorldTheme, { sky: string; ground: string; ambient: number; directional: number; fog: string }> = {
+  day: { sky: '#e5faff', ground: '#a4b990', ambient: 0.65, directional: 2.5, fog: '#d8eef5' },
+  sunset: { sky: '#ffe0b4', ground: '#a37972', ambient: 0.5, directional: 1.4, fog: '#ed9a9d' },
+  night: { sky: '#8da4e0', ground: '#2d365c', ambient: 0.25, directional: 0.8, fog: '#17213d' },
+};
+
+function ClickRipple({ position }: { position: [number, number, number] }) {
+  const group = useRef<THREE.Group>(null);
+  const started = useRef<number | null>(null);
+  useFrame(({ clock }) => {
+    if (!group.current) return;
+    if (started.current === null) started.current = clock.elapsedTime;
+    const progress = Math.min(1, (clock.elapsedTime - started.current) / 0.8);
+    group.current.visible = progress < 1;
+    group.current.scale.setScalar(0.45 + progress * 2.3);
+    group.current.children.forEach((child) => {
+      const material = (child as THREE.Mesh).material as THREE.MeshBasicMaterial;
+      material.opacity = 0.75 * (1 - progress);
+    });
+  });
+  return <group ref={group} position={position}>
+    <mesh rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.34, 0.46, 30]} /><meshBasicMaterial color="#8ceaff" transparent opacity={0.75} depthWrite={false} toneMapped={false} /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.14, 0.2, 22]} /><meshBasicMaterial color="#fff3b0" transparent opacity={0.75} depthWrite={false} toneMapped={false} /></mesh>
+  </group>;
+}
+
+/** 覆蓋全島的透明點擊層：草地、石板路、建築旁的空地都能點擊自動走過去 */
+function GroundClickCatcher({ radius, onClick }: { radius: number; onClick: (x: number, z: number) => void }) {
+  return <mesh
+    position={[0, GROUND_Y + 0.015, 0]}
+    rotation={[-Math.PI / 2, 0, 0]}
+    onClick={(event) => { event.stopPropagation(); onClick(event.point.x, event.point.z); }}
+    onPointerOver={() => { document.body.style.cursor = 'crosshair'; }}
+    onPointerOut={() => { document.body.style.cursor = 'auto'; }}
+  >
+    <circleGeometry args={[radius * SCALE * 1.02, 40]} />
+    <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+  </mesh>;
+}
+
+function EntrancePlaza({ z, theme }: { z: number; theme: WorldTheme }) {
+  return <group position={[0, GROUND_Y + 0.01, z]}>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]} receiveShadow>
+      <circleGeometry args={[3.3, 30]} />
+      <meshStandardMaterial color={theme === 'night' ? '#9aa6b8' : '#dcd5c6'} roughness={0.96} flatShading />
+    </mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, 0]}>
+      <ringGeometry args={[3.12, 3.32, 34]} />
+      <meshStandardMaterial color={theme === 'night' ? '#7c8798' : '#b9ae9b'} roughness={0.9} />
+    </mesh>
+    <group position={[0, 0, -3.05]}>
+      {[-0.95, 0.95].map((x) => <mesh key={x} position={[x, 0.95, 0]} castShadow>
+        <cylinderGeometry args={[0.11, 0.13, 1.9, 6]} />
+        <meshStandardMaterial color="#c2452f" roughness={0.85} flatShading />
+      </mesh>)}
+      <mesh position={[0, 1.92, 0]} castShadow><boxGeometry args={[2.55, 0.2, 0.34]} /><meshStandardMaterial color="#8c3327" roughness={0.85} flatShading /></mesh>
+      <mesh position={[0, 1.68, 0]}><boxGeometry args={[1.95, 0.12, 0.26]} /><meshStandardMaterial color="#e26d51" roughness={0.85} flatShading /></mesh>
+    </group>
+    <Html position={[0, 0.14, 3.1]} center distanceFactor={26} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
+      <span className="walk-plaza-tag">⛩️ 入口廣場</span>
+    </Html>
+  </group>;
+}
+
+export default function IslandWalkScene({
+  island,
+  theme,
+  appearance,
+  completion = 0,
+  visitedSpotIds,
+  onVisitSpot,
+  onOpenShop,
+  onNpcMessage,
+  modalOpen,
+  mobile = false,
+  virtualDirection = null,
+  onBack,
+}: {
+  island: Island;
+  theme: WorldTheme;
+  appearance: CharacterAppearance;
+  completion?: number;
+  visitedSpotIds: string[];
+  onVisitSpot: (spot: IslandSpot) => void;
+  onOpenShop: (islandId: string) => void;
+  onNpcMessage: (message: string) => void;
+  modalOpen: boolean;
+  mobile?: boolean;
+  virtualDirection?: string | null;
+  onBack: () => void;
+}) {
+  const radius = island.radius ?? 3.5;
+  const spawn = useMemo(() => {
+    const [x, z] = islandSpawnPoint(radius);
+    return new THREE.Vector3(x * SCALE, GROUND_Y, z * SCALE);
+  }, [radius]);
+
+  const actor = useRef(spawn.clone());
+  const moving = useRef(false);
+  const direction = useRef(Math.PI);
+  const keys = useRef(new Set<string>());
+  const walkTarget = useRef<THREE.Vector3 | null>(null);
+  const spotStatus = useRef<Record<string, boolean>>({});
+  const shopStatus = useRef(false);
+  const guideStatus = useRef(false);
+  const controls = useRef<Controls>(null);
+  const followTarget = useRef(new THREE.Vector3(spawn.x, spawn.y + 0.95, spawn.z));
+  const rippleKey = useRef(0);
+
+  const [ripple, setRipple] = useState<{ key: number; position: [number, number, number] } | null>(null);
+  const [npcConversation, setNpcConversation] = useState<{ islandId: string; line: string } | null>(null);
+  const { camera } = useThree();
+  const shop = shopByIslandId[island.id];
+
+  const walkTo = useCallback((worldX: number, worldZ: number) => {
+    const resolved = resolveIslandPosition(island, worldX / SCALE, worldZ / SCALE, { includeSpots: true });
+    walkTarget.current = new THREE.Vector3(resolved.x * SCALE, GROUND_Y, resolved.z * SCALE);
+    setRipple({ key: ++rippleKey.current, position: [resolved.x * SCALE, GROUND_Y + 0.02, resolved.z * SCALE] });
+  }, [island]);
+
+  const walkToSpot = useCallback((spot: IslandSpot) => {
+    walkTo(spot.offset[0] * SCALE, spot.offset[1] * SCALE);
+  }, [walkTo]);
+
+  // 進場時把鏡頭放到角色身後斜上方
+  useEffect(() => {
+    camera.position.set(spawn.x, spawn.y + 6.9, spawn.z + 11.8);
+    camera.lookAt(spawn.x, spawn.y + 1.05, spawn.z);
+    followTarget.current.set(spawn.x, spawn.y + 1.05, spawn.z);
+    if (controls.current) {
+      controls.current.target.copy(followTarget.current);
+      controls.current.update();
+    }
+  }, [camera, spawn]);
+
+  useEffect(() => {
+    const movementKeys: Record<string, string> = { w: 'w', a: 'a', s: 's', d: 'd', ArrowUp: 'w', ArrowLeft: 'a', ArrowDown: 's', ArrowRight: 'd' };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { onBack(); return; }
+      if (modalOpen) return;
+      const targetElement = event.target as HTMLElement | null;
+      if (targetElement?.tagName === 'INPUT' || targetElement?.tagName === 'TEXTAREA') return;
+      const key = movementKeys[event.key.length === 1 ? event.key.toLowerCase() : event.key];
+      if (!key) return;
+      event.preventDefault();
+      keys.current.add(key);
+    };
+    const onKeyUp = (event: KeyboardEvent) => {
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      const normalized = key.startsWith('Arrow') ? movementKeys[key] : key;
+      if (normalized) keys.current.delete(normalized);
+    };
+    const onBlur = () => keys.current.clear();
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+    };
+  }, [modalOpen, onBack]);
+
+  useFrame(({ camera: frameCamera }, delta) => {
+    const input = new THREE.Vector2(
+      Number(keys.current.has('d') || virtualDirection === 'd') - Number(keys.current.has('a') || virtualDirection === 'a'),
+      Number(keys.current.has('s') || virtualDirection === 's') - Number(keys.current.has('w') || virtualDirection === 'w'),
+    );
+
+    let moveX = 0;
+    let moveZ = 0;
+    let running = false;
+    if (input.lengthSq() && !modalOpen) {
+      input.normalize();
+      walkTarget.current = null;
+      moveX = input.x;
+      moveZ = input.y;
+    } else if (walkTarget.current && !modalOpen) {
+      const dx = walkTarget.current.x - actor.current.x;
+      const dz = walkTarget.current.z - actor.current.z;
+      const distance = Math.hypot(dx, dz);
+      if (distance > 0.16) {
+        moveX = dx / distance;
+        moveZ = dz / distance;
+        running = true;
+      } else {
+        walkTarget.current = null;
+      }
+    }
+
+    if (moveX || moveZ) {
+      const speed = running ? 6.2 : 4.8;
+      const resolved = resolveIslandPosition(
+        island,
+        (actor.current.x + moveX * speed * delta) / SCALE,
+        (actor.current.z + moveZ * speed * delta) / SCALE,
+        { includeSpots: true, move: { x: moveX * speed * delta / SCALE, z: moveZ * speed * delta / SCALE } },
+      );
+      actor.current.set(resolved.x * SCALE, GROUND_Y, resolved.z * SCALE);
+      direction.current = Math.atan2(moveX, moveZ);
+      moving.current = true;
+    } else {
+      moving.current = false;
+    }
+
+    const localX = actor.current.x / SCALE;
+    const localZ = actor.current.z / SCALE;
+
+    for (const spot of island.spots) {
+      const nearSpot = Math.hypot(localX - spot.offset[0], localZ - spot.offset[1]) < 2.7;
+      if (nearSpot && !spotStatus.current[spot.id]) onVisitSpot(spot);
+      spotStatus.current[spot.id] = nearSpot;
+    }
+
+    if (shop) {
+      const [shopX, shopZ] = islandShopPosition(radius);
+      const nearShop = Math.hypot(localX - shopX, localZ - shopZ) < 1.35;
+      if (nearShop && !shopStatus.current && !modalOpen) onOpenShop(island.id);
+      shopStatus.current = nearShop;
+    } else shopStatus.current = false;
+
+    const npcLines = NPC_LINES[island.id];
+    const nearGuide = !!npcLines && Math.hypot(localX, localZ - radius * 0.5) < 1.9;
+    if (nearGuide !== guideStatus.current) {
+      guideStatus.current = nearGuide;
+      if (nearGuide && npcLines) {
+        const line = npcLines[Math.floor(Math.random() * npcLines.length)];
+        setNpcConversation({ islandId: island.id, line });
+        onNpcMessage(line);
+      } else {
+        setNpcConversation(null);
+        onNpcMessage('');
+      }
+    }
+
+    const current = controls.current;
+    if (!current) return;
+    const desired = new THREE.Vector3(actor.current.x, actor.current.y + 1.05, actor.current.z);
+    const smoothing = 1 - Math.exp(-delta * 6.5);
+    const next = followTarget.current.clone().lerp(desired, smoothing);
+    const shift = next.clone().sub(followTarget.current);
+    frameCamera.position.add(shift);
+    current.target.add(shift);
+    followTarget.current.copy(next);
+    current.update();
+  });
+
+  const colors = THEME_COLORS[theme];
+
+  return <>
+    <fog attach="fog" args={[colors.fog, 42, 190]} />
+    <hemisphereLight args={[colors.sky, colors.ground, 1.75]} />
+    <ambientLight intensity={colors.ambient} />
+    <directionalLight castShadow position={[-12, 24, 12]} intensity={colors.directional} color={theme === 'sunset' ? '#ffc08b' : '#fff4dc'} shadow-mapSize-width={mobile ? 1024 : 2048} shadow-mapSize-height={mobile ? 1024 : 2048} shadow-camera-left={-26} shadow-camera-right={26} shadow-camera-top={26} shadow-camera-bottom={-26} />
+    <Ocean theme={theme} mobile={mobile} y={-13} />
+    <Clouds theme={theme} />
+    <Birds />
+    <OrbitControls
+      ref={controls}
+      enableDamping
+      dampingFactor={0.12}
+      enablePan={false}
+      minDistance={4.2}
+      maxDistance={30}
+      minPolarAngle={0.25}
+      maxPolarAngle={Math.PI * 0.45}
+    />
+    <group scale={SCALE}>
+      <IslandView
+        item={island}
+        theme={theme}
+        completion={completion}
+        onTravel={() => undefined}
+        visitedSpotIds={visitedSpotIds}
+        onVisitSpot={walkToSpot}
+        npcConversation={npcConversation}
+        onNpcSpeak={(id) => {
+          const lines = NPC_LINES[id] ?? [];
+          if (!lines.length) return;
+          const line = lines[Math.floor(Math.random() * lines.length)];
+          setNpcConversation({ islandId: id, line });
+          onNpcMessage(line);
+        }}
+        onPetInteract={() => onNpcMessage(['わん！一緒に島を散歩しよう！', 'ぴょん！景色がきれいだね。', 'くんくん…いい匂いがするよ！'][Math.floor(Math.random() * 3)])}
+        modalOpen={modalOpen}
+        shop={shop}
+        onOpenShop={onOpenShop}
+        mobile={mobile}
+        positionOverride={[0, 0, 0]}
+        float={false}
+        showLabel={false}
+        onGroundClick={walkTo}
+      />
+    </group>
+    <GroundClickCatcher radius={radius} onClick={walkTo} />
+    <EntrancePlaza z={spawn.z} theme={theme} />
+    <Adventurer actor={actor} moving={moving} direction={direction} appearance={appearance} />
+    {ripple && <ClickRipple key={ripple.key} position={ripple.position} />}
+  </>;
+}

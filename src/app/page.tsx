@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Canvas } from '@react-three/fiber';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { islands } from '../data/islands';
 import { useProgress } from '../hooks/useProgress';
 import {
@@ -14,6 +14,7 @@ import {
 import type { IslandSpot } from '../types';
 import { deterministicShuffle } from '../utils/shuffle';
 import WorldScene, { type WorldTheme } from '../components/world/WorldScene';
+import IslandWalkScene from '../components/world/IslandWalkScene';
 import CharacterCustomizerModal from '../components/world/CharacterCustomizerModal';
 import ShopModal from '../components/shop/ShopModal';
 import { findIslandShop } from '../data/islandShops';
@@ -70,6 +71,9 @@ export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [virtualDirection, setVirtualDirection] = useState<string | null>(null);
   const [shopIslandId, setShopIslandId] = useState<string | null>(null);
+  const [walkIslandId, setWalkIslandId] = useState<string | null>(null);
+  const [walkFade, setWalkFade] = useState<'idle' | 'enter' | 'leave'>('idle');
+  const walkTimers = useRef<number[]>([]);
 
   const {
     progress,
@@ -89,6 +93,8 @@ export default function Home() {
   const unlockedSet = useMemo(() => new Set(progress.unlockedCosmetics), [progress.unlockedCosmetics]);
   const current = islands.find((island) => island.id === selected);
   const shop = shopIslandId ? findIslandShop(shopIslandId) ?? null : null;
+  const walkIsland = walkIslandId ? islands.find((island) => island.id === walkIslandId) ?? null : null;
+  const walkVisitedCount = walkIsland ? walkIsland.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length : 0;
   const question = dailyQuestions[dailyIndex(today || localDate())];
 
   useEffect(() => {
@@ -154,6 +160,40 @@ export default function Home() {
       return nextVisited;
     });
   }, []);
+
+  const clearWalkTimers = useCallback(() => {
+    walkTimers.current.forEach((timer) => window.clearTimeout(timer));
+    walkTimers.current = [];
+  }, []);
+
+  const enterWalk = useCallback((id: string) => {
+    clearWalkTimers();
+    setSelected(id);
+    setCruise(false);
+    setFollowTraveler(false);
+    setWalkFade('enter');
+    walkTimers.current.push(window.setTimeout(() => {
+      setWalkIslandId(id);
+      setWalkFade('leave');
+      walkTimers.current.push(window.setTimeout(() => setWalkFade('idle'), 400));
+    }, 320));
+  }, [clearWalkTimers]);
+
+  const exitWalk = useCallback(() => {
+    clearWalkTimers();
+    setWalkFade('enter');
+    walkTimers.current.push(window.setTimeout(() => {
+      setWalkIslandId(null);
+      setWalkFade('leave');
+      walkTimers.current.push(window.setTimeout(() => setWalkFade('idle'), 400));
+    }, 320));
+  }, [clearWalkTimers]);
+
+  useEffect(() => () => clearWalkTimers(), [clearWalkTimers]);
+
+  useEffect(() => {
+    if (walkIslandId) setVirtualDirection(null);
+  }, [walkIslandId]);
 
   const handleVisitSpot = useCallback((spot: IslandSpot) => {
     const newly = visitSpot(spot.id);
@@ -233,20 +273,62 @@ export default function Home() {
 
     <div className="world-layout">
       <section className={`panel world-map theme-${theme}`}>
-        {flat ? <div className="flat-island-grid">{islands.map((island) => <button className="panel flat-island-card" key={island.id} onClick={() => select(island.id)}>{island.name}<small>{island.landmarkName} · {seasonIcon[island.season]}</small><p>{island.subtitle}</p></button>)}</div> : <Canvas shadows dpr={mobile ? [1, 1] : [1, 1.35]} gl={{ alpha: true, powerPreference: mobile ? 'low-power' : 'high-performance' }} camera={{ position: mobile ? [0, 72, 200] : [0, 62, 180], fov: mobile ? 50 : 48 }}>
-          <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} onOpenShop={setShopIslandId} visitedSpotIds={visitedSpotIds} onVisitSpot={handleVisitSpot} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={dailyOpen || customizerOpen || portalOpen || stampOpen || Boolean(shopIslandId)} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} />
+        {flat ? <div className="flat-island-grid">{islands.map((island) => <button className="panel flat-island-card" key={island.id} onClick={() => select(island.id)}>{island.name}<small>{island.landmarkName} · {seasonIcon[island.season]}</small><p>{island.subtitle}</p></button>)}</div> : walkIsland ? <div className="world-map-sleep">🚶 正在 {walkIsland.name} 觀光漫遊中…</div> : <Canvas shadows dpr={mobile ? [1, 1] : [1, 1.35]} gl={{ alpha: true, powerPreference: mobile ? 'low-power' : 'high-performance' }} camera={{ position: mobile ? [0, 72, 200] : [0, 62, 180], fov: mobile ? 50 : 48 }}>
+          <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} onOpenShop={setShopIslandId} visitedSpotIds={visitedSpotIds} onVisitSpot={handleVisitSpot} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={dailyOpen || customizerOpen || portalOpen || stampOpen || Boolean(shopIslandId)} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} onEnterWalk={enterWalk} />
         </Canvas>}
-        {mobile && !flat && !dailyOpen && !customizerOpen && !portalOpen && !stampOpen && !shopIslandId && <div className="mobile-dpad" aria-label="冒險者方向控制">
+        {mobile && !flat && !walkIsland && !dailyOpen && !customizerOpen && !portalOpen && !stampOpen && !shopIslandId && <div className="mobile-dpad" aria-label="冒險者方向控制">
           <button aria-label="向上" onPointerDown={() => setVirtualDirection('w')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↑</button>
           <button aria-label="向左" onPointerDown={() => setVirtualDirection('a')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>←</button>
           <button aria-label="向下" onPointerDown={() => setVirtualDirection('s')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↓</button>
           <button aria-label="向右" onPointerDown={() => setVirtualDirection('d')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>→</button>
         </div>}
       </section>
-      {current && <aside className="panel island-preview"><button className="preview-close" aria-label="關閉島嶼預覽" onClick={() => setSelected('')}>×</button><p className="eyebrow">{current.prefecture} · {current.landmarkName}</p><h2>{current.name}</h2><p>{current.description}</p><div className="preview-spots">{current.spots.map((s) => <span key={s.id} className={`preview-spot-chip ${visitedSpotIds.includes(s.id) ? 'done' : ''}`}>{visitedSpotIds.includes(s.id) ? '✅' : '📍'} {s.name}</span>)}</div><p>{current.region === 'foundation' ? '基礎根基群島' : '語意與痛點群島'} · {completionByIsland[current.id] ?? 0}% 已點亮</p><div className="preview-actions"><Link href={`/island/${current.id}`}><button className="panel">登島學習 →</button></Link><button type="button" className="preview-shop-button" onClick={() => setShopIslandId(current.id)}>🏪 逛當地名產店</button></div></aside>}
+      {current && <aside className="panel island-preview"><button className="preview-close" aria-label="關閉島嶼預覽" onClick={() => setSelected('')}>×</button><p className="eyebrow">{current.prefecture} · {current.landmarkName}</p><h2>{current.name}</h2><p>{current.description}</p><div className="preview-spots">{current.spots.map((s) => <span key={s.id} className={`preview-spot-chip ${visitedSpotIds.includes(s.id) ? 'done' : ''}`}>{visitedSpotIds.includes(s.id) ? '✅' : '📍'} {s.name}</span>)}</div><p>{current.region === 'foundation' ? '基礎根基群島' : '語意與痛點群島'} · {completionByIsland[current.id] ?? 0}% 已點亮</p><div className="preview-actions"><button type="button" className="preview-walk-button" onClick={() => enterWalk(current.id)}>🚶 登島觀光漫遊</button><Link href={`/island/${current.id}`}><button className="panel">📖 開始學習（文法／測驗）</button></Link><button type="button" className="preview-shop-button" onClick={() => setShopIslandId(current.id)}>🏪 逛特產店</button></div></aside>}
     </div>
     <h2>基礎根基群島</h2><div className="island-link-list">{islands.filter((island) => island.region === 'foundation').map((island) => <Link key={island.id} className="tag" href={`/island/${island.id}`}>{island.name}</Link>)}</div>
     <h2>語意與痛點群島</h2><div className="island-link-list">{islands.filter((island) => island.region === 'semantic').map((island) => <Link key={island.id} className="tag" href={`/island/${island.id}`}>{island.name}</Link>)}</div>
+
+    {walkIsland && <section className={`walk-shell theme-${theme}`} aria-label={`${walkIsland.name} 觀光漫遊`}>
+      <Canvas shadows dpr={mobile ? [1, 1] : [1, 1.4]} gl={{ alpha: true, powerPreference: mobile ? 'low-power' : 'high-performance' }} camera={{ position: [0, 7, 12], fov: 46 }}>
+        <IslandWalkScene
+          key={walkIsland.id}
+          island={walkIsland}
+          theme={theme}
+          appearance={appearance}
+          completion={completionByIsland[walkIsland.id] ?? 0}
+          visitedSpotIds={visitedSpotIds}
+          onVisitSpot={handleVisitSpot}
+          onOpenShop={setShopIslandId}
+          onNpcMessage={setNpcMessage}
+          modalOpen={dailyOpen || customizerOpen || portalOpen || stampOpen || Boolean(shopIslandId)}
+          mobile={mobile}
+          virtualDirection={virtualDirection}
+          onBack={exitWalk}
+        />
+      </Canvas>
+      <div className="walk-hud">
+        <p className="eyebrow">🚶 登島觀光漫遊 · {seasonIcon[walkIsland.season]} {walkIsland.landmarkName}</p>
+        <h2>{walkIsland.prefecture}｜{walkIsland.name}</h2>
+        <p className="walk-progress">📍 景點打卡 <b>{walkVisitedCount}</b> / {walkIsland.spots.length} · 完成度 {completionByIsland[walkIsland.id] ?? 0}%</p>
+        <div className="walk-progress-bar"><i style={{ width: `${Math.round((walkVisitedCount / walkIsland.spots.length) * 100)}%` }} /></div>
+        <div className="walk-spot-chips">{walkIsland.spots.map((spot) => <span key={spot.id} className={`walk-spot-chip ${visitedSpotIds.includes(spot.id) ? 'done' : ''}`}>{visitedSpotIds.includes(spot.id) ? '✅' : '📍'} {spot.name}</span>)}</div>
+        <div className="walk-hud-actions">
+          <button type="button" className="walk-back-button" onClick={exitWalk}>🗺️ 返回群島總覽</button>
+          <button type="button" className="walk-shop-button" onClick={() => setShopIslandId(walkIsland.id)}>🏪 特產店</button>
+          <Link className="walk-learn-link" href={`/island/${walkIsland.id}`}>📖 開始學習</Link>
+        </div>
+        {npcMessage && <p className="walk-npc-tip">🗣️ {npcMessage}</p>}
+      </div>
+      <p className="walk-hint">⌨️ WASD／方向鍵移動 · 🖱️ 點擊草地、石板路或景點光圈自動走過去 · 拖曳滑鼠微調鏡頭</p>
+      {mobile && <div className="mobile-dpad" aria-label="觀光漫遊方向控制">
+        <button aria-label="向上" onPointerDown={() => setVirtualDirection('w')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↑</button>
+        <button aria-label="向左" onPointerDown={() => setVirtualDirection('a')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>←</button>
+        <button aria-label="向下" onPointerDown={() => setVirtualDirection('s')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↓</button>
+        <button aria-label="向右" onPointerDown={() => setVirtualDirection('d')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>→</button>
+      </div>}
+    </section>}
+
+    {walkFade !== 'idle' && <div className={`walk-fade ${walkFade}`} aria-hidden="true" />}
 
     {spotToast && <div className="unlock-toast" style={{ bottom: lastUnlocked ? 82 : 20 }} role="status">
       <span>{spotToast}</span>
