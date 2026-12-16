@@ -1,1 +1,366 @@
-'use client';import {useRef} from 'react';import Link from 'next/link';import {islands} from '../../data/islands';import {useProgress} from '../../hooks/useProgress';export default function Progress(){const {progress,exportProgress,importProgress}=useProgress();const input=useRef<HTMLInputElement>(null);const save=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportProgress()],{type:'application/json'}));a.download='jli-progress.json';a.click()};return <main style={{padding:32}}><h1>學習進度</h1><p>掌握 {progress.completedGrammarIds.length} 個句型 · 完成 {progress.completedQuizIds.length} 題 · 錯題 {progress.incorrectQuizIds.length} 題 · 島章 {progress.earnedBadgeIslandIds.length}</p><section className="panel">{islands.map(i=><p key={i.id}>{i.name} — {progress.earnedBadgeIslandIds.includes(i.id)?'已獲島章':'未獲島章'} <Link href={'/island/'+i.id}>前往</Link></p>)}</section><button className="panel" onClick={save}>匯出 JSON</button><button className="panel" onClick={()=>input.current?.click()}>匯入 JSON</button><input hidden ref={input} type="file" accept="application/json" onChange={async e=>{const f=e.target.files?.[0];if(f)try{importProgress(await f.text())}catch{alert('JSON 格式無效')}}}/></main>}
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import Link from 'next/link';
+import { islands } from '../../data/islands';
+import { ISLAND_TOTALS } from '../../data/cosmetics';
+import { useProgress } from '../../hooks/useProgress';
+import type { Island, IslandSeason } from '../../types';
+
+const SEASON_EMOJI: Record<IslandSeason, string> = {
+  spring: '🌸',
+  summer: '🌿',
+  autumn: '🍁',
+  winter: '❄️',
+};
+
+const REGION_GROUPS = [
+  { key: 'foundation', label: '基礎聚落', kana: 'きそ', note: '五十音、助詞、動詞與形容詞的起點四島。' },
+  { key: 'semantic', label: '語意群島', kana: 'いみ', note: '因果、逆接、時間、敬語一路到 N1 試煉的語感航線。' },
+  { key: 'secret', label: '特別秘境與舞台島', kana: 'ひみつ', note: '無橋可達，只能透過港口傳送陣前往的舞台。' },
+] as const;
+
+const ADVENTURER_TITLES = [
+  { min: 16, title: '太陽島制霸大師', note: '十六枚島章全數到齊，整片群島為你亮起。' },
+  { min: 12, title: '御朱印收藏家', note: '護照已蓋滿大半，朱紅成了旅程的底色。' },
+  { min: 8, title: '語感旅行家', note: '語感與風景同步累積，旅行節奏越來越順。' },
+  { min: 4, title: '跳島練習生', note: '開始有自己的航線，下一座島就在前方。' },
+  { min: 0, title: '群島見習生', note: '剛蓋下第一枚足跡，十六座島正等你啟程。' },
+];
+
+function seasonEmoji(island: Island): string {
+  return island.id === 'karaoke-island' ? '🎤' : SEASON_EMOJI[island.season];
+}
+
+function formatSavedAt(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '尚未存檔';
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+export default function ProgressPage() {
+  const { progress, exportProgress, exportSaveCode, importProgress } = useProgress();
+  const [mounted, setMounted] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [pasteCode, setPasteCode] = useState('');
+  const [notice, setNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => setMounted(true), []);
+
+  const visitedSpots = useMemo(() => new Set(progress.visitedSpotIds ?? []), [progress.visitedSpotIds]);
+  const earnedBadges = useMemo(() => new Set(progress.earnedBadgeIslandIds), [progress.earnedBadgeIslandIds]);
+
+  const stats = useMemo(() => {
+    const rows = islands.map((island) => {
+      const totals = ISLAND_TOTALS[island.id];
+      const grammarPrefix = `${island.id.replace(/-island$/, '')}-`;
+      const grammarDone = totals
+        ? Math.min(totals.grammar, progress.completedGrammarIds.filter((id) => id.startsWith(grammarPrefix)).length)
+        : 0;
+      const quizDone = totals
+        ? Math.min(totals.quizzes, progress.completedQuizIds.filter((id) => id.startsWith(totals.quizPrefix)).length)
+        : 0;
+      const spotDone = island.spots.filter((spot) => visitedSpots.has(spot.id)).length;
+      const percent = totals
+        ? Math.min(100, Math.floor(((grammarDone / totals.grammar) + (quizDone / totals.quizzes)) * 50))
+        : Math.round((spotDone / island.spots.length) * 100);
+      const stamped = earnedBadges.has(island.id) || (!totals && spotDone === island.spots.length);
+      return { island, totals, grammarDone, quizDone, spotDone, percent, stamped };
+    });
+
+    const grammarTotal = rows.reduce((sum, row) => sum + (row.totals?.grammar ?? 0), 0);
+    const quizTotal = rows.reduce((sum, row) => sum + (row.totals?.quizzes ?? 0), 0);
+    const grammarDone = rows.reduce((sum, row) => sum + row.grammarDone, 0);
+    const quizDone = rows.reduce((sum, row) => sum + row.quizDone, 0);
+    const stampedCount = rows.filter((row) => row.stamped).length;
+
+    return { rows, grammarTotal, quizTotal, grammarDone, quizDone, stampedCount };
+  }, [earnedBadges, progress.completedGrammarIds, progress.completedQuizIds, visitedSpots]);
+
+  const correctCount = progress.completedQuizIds.length;
+  const attemptedCount = correctCount + progress.incorrectQuizIds.length;
+  const accuracy = attemptedCount > 0 ? Math.round((correctCount / attemptedCount) * 100) : 0;
+  const grammarPercent = stats.grammarTotal > 0 ? Math.round((stats.grammarDone / stats.grammarTotal) * 100) : 0;
+  const quizPercent = stats.quizTotal > 0 ? Math.round((correctCount / stats.quizTotal) * 100) : 0;
+
+  const title = ADVENTURER_TITLES.find((tier) => stats.stampedCount >= tier.min) ?? ADVENTURER_TITLES[ADVENTURER_TITLES.length - 1];
+  const nextTitle = ADVENTURER_TITLES.find((tier) => tier.min > stats.stampedCount);
+
+  const groups = REGION_GROUPS.map((group) => {
+    const rows = stats.rows.filter((row) => row.island.region === group.key);
+    return { ...group, rows, stamped: rows.filter((row) => row.stamped).length };
+  });
+
+  const saveCode = useMemo(() => exportSaveCode(), [exportSaveCode]);
+
+  const copySaveCode = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(saveCode);
+      setCopied(true);
+      setNotice({ kind: 'ok', text: '已複製存檔代碼，貼到新裝置就能接續旅程。' });
+      window.setTimeout(() => setCopied(false), 2400);
+    } catch {
+      setNotice({ kind: 'err', text: '瀏覽器阻擋了剪貼簿，請長按上方代碼手動複製。' });
+    }
+  }, [saveCode]);
+
+  const applySaveCode = useCallback(() => {
+    const code = pasteCode.trim();
+    if (!code) {
+      setNotice({ kind: 'err', text: '請先貼上 JLI1- 開頭的存檔代碼。' });
+      return;
+    }
+    try {
+      importProgress(code);
+      setPasteCode('');
+      setNotice({ kind: 'ok', text: '存檔已套用，護照、金幣與島章都回來了。' });
+    } catch {
+      setNotice({ kind: 'err', text: '存檔代碼無法解析，請確認是否完整複製。' });
+    }
+  }, [importProgress, pasteCode]);
+
+  const downloadJson = useCallback(() => {
+    const blob = new Blob([exportProgress()], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `jli-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setNotice({ kind: 'ok', text: '已匯出 JSON 備份檔，請收進雲端或相簿保存。' });
+  }, [exportProgress]);
+
+  const importJsonFile = useCallback(async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      importProgress(await file.text());
+      setNotice({ kind: 'ok', text: `已匯入 ${file.name}，進度已完整還原。` });
+    } catch {
+      setNotice({ kind: 'err', text: 'JSON 格式無效，請確認檔案來自本網站的匯出。' });
+    }
+  }, [importProgress]);
+
+  return (
+    <main className="progress-shell">
+      <header className="progress-hero">
+        <div className="progress-hero-copy-block">
+          <p className="progress-eyebrow">ADVENTURER PASSPORT · 冒険者パスポート</p>
+          <h1>冒險者護照・戰績總覽</h1>
+          <p className="progress-hero-copy">
+            每一次開口、每一道測驗，都會在這本護照裡留下一枚朱紅島章。翻開頁面，看看自己走過哪幾座島，還差哪一片風景。
+          </p>
+          <div className="progress-hero-chips">
+            <span className="progress-title-chip">🏅 {title.title}</span>
+            <span className="progress-chip">🪙 {progress.coins} 金幣</span>
+            <span className="progress-chip">🕒 存檔 {mounted ? formatSavedAt(progress.updatedAt) : '—'}</span>
+          </div>
+        </div>
+        <div className="progress-hero-stamp" aria-hidden="true">
+          <span>御朱印</span>
+          <b>{stats.stampedCount}</b>
+          <small>／ 16 島</small>
+        </div>
+      </header>
+
+      <section className="progress-stats grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" aria-label="冒險者戰績總覽">
+        <article className="passport-stat">
+          <div className="passport-stat-top">
+            <span className="passport-stat-icon" aria-hidden="true">📖</span>
+            <span className="passport-stat-label">掌握句型數</span>
+          </div>
+          <p className="passport-stat-value"><b>{stats.grammarDone}</b><span>／ {stats.grammarTotal} 句型</span></p>
+          <div className="passport-stat-track" role="presentation"><i style={{ width: `${grammarPercent}%` }} /></div>
+          <p className="passport-stat-note">句型圖鑑已點亮 {grammarPercent}%，全群島共 {stats.grammarTotal} 個句型。</p>
+        </article>
+
+        <article className="passport-stat">
+          <div className="passport-stat-top">
+            <span className="passport-stat-icon" aria-hidden="true">🎯</span>
+            <span className="passport-stat-label">完成測驗題數</span>
+          </div>
+          <p className="passport-stat-value"><b>{correctCount}</b><span>題答對</span></p>
+          <div className="passport-stat-track" role="presentation"><i style={{ width: `${Math.min(100, quizPercent)}%` }} /></div>
+          <p className="passport-stat-note">正確率 <b className="passport-stat-em">{accuracy}%</b> · 全群島共 {stats.quizTotal} 題可挑戰。</p>
+        </article>
+
+        <article className="passport-stat">
+          <div className="passport-stat-top">
+            <span className="passport-stat-icon" aria-hidden="true">📝</span>
+            <span className="passport-stat-label">待複習錯題</span>
+          </div>
+          <p className="passport-stat-value"><b>{progress.incorrectQuizIds.length}</b><span>題待複習</span></p>
+          <Link href="/review" className="passport-stat-link">前往筆記本複習 →</Link>
+          <p className="passport-stat-note">練錯的題目會自動收進錯題複習本，翻一頁就能重新練習。</p>
+        </article>
+
+        <article className="passport-stat">
+          <div className="passport-stat-top">
+            <span className="passport-stat-icon" aria-hidden="true">🏅</span>
+            <span className="passport-stat-label">收集島章進度</span>
+          </div>
+          <p className="passport-stat-value"><b>{stats.stampedCount}</b><span>／ {islands.length} 座</span></p>
+          <div className="passport-stat-dots" role="presentation">
+            {stats.rows.map((row) => (
+              <i key={row.island.id} className={row.stamped ? 'is-on' : ''} />
+            ))}
+          </div>
+          <p className="passport-stat-note">
+            目前稱號「{title.title}」{nextTitle ? ` · 再 ${nextTitle.min - stats.stampedCount} 枚晉升「${nextTitle.title}」` : ' · 群島全數制霸！'}
+          </p>
+        </article>
+      </section>
+
+      <section className="stamp-wall" aria-label="十六島御朱印集章牆">
+        <div className="stamp-wall-head">
+          <div>
+            <p className="progress-eyebrow">GOSHUIN STAMP RALLY · 御朱印ラリー</p>
+            <h2>十六島・御朱印集章牆</h2>
+            <p className="progress-section-copy">
+              完成一座島的全部測驗即可蓋上島章；秘境島則以景點打卡集滿。點開卡片就能回到島上繼續旅程。
+            </p>
+          </div>
+          <div className="stamp-wall-total">
+            <span aria-hidden="true">🏅</span>
+            <b>{stats.stampedCount}</b>
+            <span>／ {islands.length} 枚</span>
+          </div>
+        </div>
+
+        {groups.map((group) => (
+          <div className="stamp-group" key={group.key}>
+            <div className="stamp-group-head">
+              <h3>
+                {group.label}
+                <small lang="ja">{group.kana}</small>
+              </h3>
+              <span className="stamp-group-count">{group.stamped} / {group.rows.length} 枚</span>
+            </div>
+            <p className="stamp-group-note">{group.note}</p>
+
+            <div className="stamp-grid grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {group.rows.map((row) => (
+                <article
+                  key={row.island.id}
+                  className={`stamp-card ${row.stamped ? 'is-earned' : ''}`}
+                  style={{ '--island-accent': row.island.themeColor } as CSSProperties}
+                >
+                  {row.stamped && (
+                    <span className="stamp-seal" role="img" aria-label="已獲得島章">
+                      <b>島章</b>
+                      <small>達成</small>
+                    </span>
+                  )}
+
+                  <header className="stamp-card-head">
+                    <span className="stamp-season" aria-hidden="true">{seasonEmoji(row.island)}</span>
+                    <div className="stamp-card-title">
+                      <h4>{row.island.name}</h4>
+                      <p>{row.island.prefecture}</p>
+                    </div>
+                  </header>
+
+                  <p className="stamp-card-sub">{row.island.subtitle}</p>
+
+                  <div className="stamp-card-tags">
+                    <span className="stamp-chip">📍 {row.island.landmarkName}</span>
+                  </div>
+
+                  <div className="stamp-card-progress">
+                    <div className="stamp-progress-row">
+                      <span>
+                        {row.totals
+                          ? `句型 ${row.grammarDone}/${row.totals.grammar} · 測驗 ${row.quizDone}/${row.totals.quizzes}`
+                          : `景點打卡 ${row.spotDone}/${row.island.spots.length}`}
+                      </span>
+                      <b>{row.percent}%</b>
+                    </div>
+                    <div className="stamp-track" role="presentation"><i style={{ width: `${row.percent}%` }} /></div>
+                  </div>
+
+                  <footer className="stamp-card-foot">
+                    <span className={`stamp-state ${row.stamped ? 'is-stamped' : ''}`}>
+                      {row.stamped ? '🏅 御朱印已收集' : '尚未蓋章'}
+                    </span>
+                    <Link href={`/island/${row.island.id}`} className="stamp-enter">
+                      {row.island.hidden ? '🗺️ 前往觀光 →' : '📖 進入學習 →'}
+                    </Link>
+                  </footer>
+                </article>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section className="save-card" aria-label="冒險存檔與跨裝置備份">
+        <div className="save-card-head">
+          <div>
+            <p className="progress-eyebrow">SAVE FILE · 冒険の記録</p>
+            <h2>冒險存檔與跨裝置備份</h2>
+            <p className="progress-section-copy">
+              換手機、清快取或想搬去另一台裝置時，用短代碼或 JSON 檔案把整段旅程帶著走；存檔包含句型、島章、金幣、名產與穿搭。
+            </p>
+          </div>
+          <span className="save-updated">🕒 最後存檔 {mounted ? formatSavedAt(progress.updatedAt) : '—'}</span>
+        </div>
+
+        <div className="save-grid">
+          <div className="save-panel">
+            <h3>🔑 短代碼存檔</h3>
+            <p className="save-hint">複製 <b>JLI1-</b> 開頭的代碼，貼到新裝置的欄位就能完整還原進度。</p>
+            <textarea
+              className="save-code-box"
+              readOnly
+              rows={3}
+              value={saveCode}
+              aria-label="目前的存檔代碼"
+              onFocus={(event) => event.currentTarget.select()}
+            />
+            <div className="save-actions">
+              <button type="button" className="save-button primary" onClick={copySaveCode}>
+                {copied ? '✅ 已複製存檔代碼' : '📋 複製存檔代碼'}
+              </button>
+            </div>
+            <label className="save-paste">
+              <span>貼上存檔代碼</span>
+              <textarea
+                className="save-code-box"
+                rows={2}
+                value={pasteCode}
+                placeholder="JLI1-…"
+                onChange={(event) => setPasteCode(event.target.value)}
+              />
+            </label>
+            <div className="save-actions">
+              <button type="button" className="save-button" onClick={applySaveCode}>⬇️ 套用存檔代碼</button>
+            </div>
+          </div>
+
+          <div className="save-panel">
+            <h3>🗂️ JSON 檔案備份</h3>
+            <p className="save-hint">想留一份離線備份，就匯出 JSON；之後用匯入把進度搬回來。</p>
+            <div className="save-actions">
+              <button type="button" className="save-button" onClick={downloadJson}>⬇️ 匯出 JSON</button>
+              <button type="button" className="save-button ghost" onClick={() => fileInput.current?.click()}>⬆️ 匯入 JSON</button>
+            </div>
+            <input
+              hidden
+              ref={fileInput}
+              type="file"
+              accept="application/json,.json"
+              onChange={async (event) => {
+                await importJsonFile(event.target.files?.[0]);
+                event.target.value = '';
+              }}
+            />
+            <p className="save-warning">⚠️ 匯入會覆蓋這台裝置目前的進度，建議先匯出或複製存檔代碼再操作。</p>
+          </div>
+        </div>
+
+        {notice && <p className={`save-notice ${notice.kind}`} role="status">{notice.text}</p>}
+      </section>
+    </main>
+  );
+}
