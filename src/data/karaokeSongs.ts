@@ -5,9 +5,11 @@
  * 搭配精準的 YouTube 秒數時間軸、漢字振假名、自然中文翻譯與文法膠囊。
  * 完整歌詞請點「▶ 原曲 MV」回到 YouTube 原曲觀賞，本平台不重製整首歌詞。
  *
- * 時間軸來源：官方 MV 的日文字幕時間碼（マリーゴールド／晩餐歌／時の流れに身をまかせ），
- * 以及 LRCLIB 同步歌詞（First Love／涙そうそう／Lemon）。內建影片皆挑選與時間軸
- * 同版本音源的官方 MV 或歌詞影片；換成其他版本時可用「歌詞時間軸微調」校正。
+ * 時間軸來源：官方 MV 的日文字幕時間碼（晩餐歌／時の流れに身をまかせ），以及與官方 MV
+ * 同版本音源（5:22）的 LRCLIB 同步歌詞（マリーゴールド／First Love／涙そうそう／Lemon）。
+ * 內建影片皆挑選與時間軸同版本音源的官方 MV 或歌詞影片；換成其他版本時可用
+ * 「歌詞時間軸微調」校正。相鄰兩句務必首尾相接（前句 endTime = 後句 startTime），
+ * 朗讀模式才能逐句煞停、不偷唱下一句。
  *
  * 歌詞寫法：漢字(ふりがな) — 主文字只保留漢字，讀音只放在括號內，嚴禁漢字與假名重複並排。
  */
@@ -593,11 +595,11 @@ export const karaokeSongs: KaraokeSong[] = [
     videoId: '0xSiBpUdW4E',
     videoTitle: 'あいみょん - マリーゴールド【OFFICIAL MUSIC VIDEO】',
     channel: 'あいみょん',
-    segmentLabel: '副歌段（約 1:08 起）',
+    segmentLabel: '副歌段（約 1:04 起）',
     lines: [
       {
-        startTime: 68.4,
-        endTime: 72.3,
+        startTime: 63.6,
+        endTime: 69.3,
         jp: '麦(むぎ)わら帽子(ぼうし)の君(きみ)が',
         kana: 'むぎわらぼうしのきみが',
         zh: '戴著麥稈帽的你',
@@ -611,8 +613,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 72.3,
-        endTime: 75.9,
+        startTime: 69.3,
+        endTime: 74.4,
         jp: 'マリーゴールドに似(に)てる',
         kana: 'まりーごーるどににてる',
         zh: '像搖曳的萬壽菊',
@@ -625,8 +627,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 76.0,
-        endTime: 81.8,
+        startTime: 74.4,
+        endTime: 78.4,
         jp: '空(そら)がまだ青(あお)い夏(なつ)のこと',
         kana: 'そらがまだあおいなつのこと',
         zh: '天空仍藍的那個夏天',
@@ -641,8 +643,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 81.8,
-        endTime: 86.5,
+        startTime: 78.4,
+        endTime: 83.0,
         jp: '懐(なつ)かしいと笑(わら)えた',
         kana: 'なつかしいとわらえた',
         zh: '能笑著說「好懷念」',
@@ -656,8 +658,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 86.5,
-        endTime: 90.8,
+        startTime: 83.0,
+        endTime: 87.5,
         jp: '離(はな)れないでと',
         kana: 'はなれないでと',
         zh: '說著「不要離開我」',
@@ -670,8 +672,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 90.8,
-        endTime: 94.0,
+        startTime: 87.5,
+        endTime: 91.9,
         jp: '泣(な)きそうな目(め)で見(み)つめる君(きみ)を',
         kana: 'なきそうなめでみつめるきみを',
         zh: '用快哭出來的眼睛凝視著的你',
@@ -685,8 +687,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 94.0,
-        endTime: 98.6,
+        startTime: 91.9,
+        endTime: 95.1,
         jp: '雲(くも)のような優(やさ)しさで',
         kana: 'くものようなやさしさで',
         zh: '以雲朵般的溫柔',
@@ -700,8 +702,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 98.6,
-        endTime: 108.3,
+        startTime: 95.1,
+        endTime: 103.2,
         jp: 'そっとぎゅっと抱(だ)きしめて',
         kana: 'そっとぎゅっとだきしめて',
         zh: '輕輕地、緊緊地抱住我',

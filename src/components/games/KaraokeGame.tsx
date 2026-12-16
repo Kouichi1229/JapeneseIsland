@@ -139,6 +139,13 @@ function getSpeechCtor(): (new () => SpeechRecognitionLike) | null {
 
 const VOICE_PASS_THRESHOLD = 0.65;
 const FOLLOW_SECONDS = 5;
+/** 朗讀模式切句時的定位領先量：0 = 精準從本句第一個字開始 */
+const VOICE_CUE_LEAD = 0;
+/** 朗讀模式提早煞車的緩衝秒數：唱到 endTime 前 0.25 秒就暫停，避免尾音滑進下一句 */
+const VOICE_BRAKE_SECONDS = 0.25;
+/** 朗讀模式時間輪詢間隔（毫秒）：需高頻才能準時煞車 */
+const VOICE_POLL_MS = 50;
+const RHYTHM_POLL_MS = 150;
 
 function clamp(value: number, min = 0, max = 1) {
   return Math.min(max, Math.max(min, value));
@@ -383,6 +390,8 @@ export default function KaraokeGame({
   const advanceVoiceRef = useRef<() => void>(() => undefined);
   const timeoutVoiceRef = useRef<() => void>(() => undefined);
   const voiceAdvanceTimerRef = useRef<number | null>(null);
+  /** 同一句只煞車一次；換句（cue）時才解鎖，避免重複觸發暫停或誤跳下一句 */
+  const hasPausedForCurrentLineRef = useRef(false);
   const lastTapRef = useRef(0);
 
   useEffect(() => {
@@ -540,7 +549,7 @@ export default function KaraokeGame({
     evaluateRef.current = evaluateTranscript;
   }, [evaluateTranscript]);
 
-  // 150ms 時間軸輪詢：高亮目前歌詞、更新漸層填色、偵測段落結束
+  // 朗讀模式 50ms、節奏模式 150ms 時間軸輪詢：高亮目前歌詞、更新漸層填色、偵測段落結束
   useEffect(() => {
     if (screen !== 'play' || !song) return;
     const lines = song.lines;
@@ -561,16 +570,29 @@ export default function KaraokeGame({
         : 0;
       setLineProgress((previous) => (Math.abs(previous - progress) > 0.01 ? progress : previous));
       if (modeRef.current === 'voice') {
-        if (voicePhaseRef.current === 'demo' && line && adjusted >= line.endTime - 0.05) {
-          voicePhaseRef.current = 'follow';
-          setVoicePhase('follow');
-          setTranscript('');
-          setVoiceScore(0);
-          setFollowRemain(FOLLOW_SECONDS);
-          if (fallbackRef.current) {
-            setBackingPaused(true);
-          } else {
-            try { playerRef.current?.pauseVideo(); } catch { /* ignore */ }
+        const phase = voicePhaseRef.current;
+        if (line && phase === 'demo' && !hasPausedForCurrentLineRef.current) {
+          // 提早 0.25 秒煞車：原唱唱完本句最後一個字就停住，不會偷唱後面的歌詞
+          if (adjusted >= line.endTime - VOICE_BRAKE_SECONDS) {
+            hasPausedForCurrentLineRef.current = true;
+            voicePhaseRef.current = 'follow';
+            setVoicePhase('follow');
+            setTranscript('');
+            setVoiceScore(0);
+            setFollowRemain(FOLLOW_SECONDS);
+            if (fallbackRef.current) {
+              setBackingPaused(true);
+            } else {
+              try { playerRef.current?.pauseVideo(); } catch { /* ignore */ }
+            }
+          }
+        } else if (!fallbackRef.current && (phase === 'follow' || phase === 'cleared')) {
+          // 跟讀／過關期間原唱必須完全靜止，暫停指令偶爾會被播放器吃掉，這裡補刀
+          const player = playerRef.current;
+          try {
+            if (player && player.getPlayerState() === 1) player.pauseVideo();
+          } catch {
+            /* player not ready yet */
           }
         }
       } else {
@@ -579,9 +601,9 @@ export default function KaraokeGame({
       }
     };
     poll();
-    const timer = window.setInterval(poll, 150);
+    const timer = window.setInterval(poll, mode === 'voice' ? VOICE_POLL_MS : RHYTHM_POLL_MS);
     return () => window.clearInterval(timer);
-  }, [readTime, screen, song]);
+  }, [mode, readTime, screen, song]);
 
   // 目前歌詞自動置中捲動（MARUMARU 核心體驗）
   useEffect(() => {
@@ -670,7 +692,7 @@ export default function KaraokeGame({
               const first = songRef.current?.lines[0];
               try {
                 if (first) {
-                  const lead = modeRef.current === 'voice' ? 0.4 : LEAD_IN_SECONDS;
+                  const lead = modeRef.current === 'voice' ? VOICE_CUE_LEAD : LEAD_IN_SECONDS;
                   created?.seekTo(Math.max(0, first.startTime - offsetRef.current - lead), true);
                 }
                 created?.setVolume(100);
@@ -691,7 +713,7 @@ export default function KaraokeGame({
               setFallback(true);
               setBackingPaused(false);
               const first = songRef.current?.lines[0];
-              clockRef.current = { base: first ? Math.max(0, first.startTime - offsetRef.current - (modeRef.current === 'voice' ? 0.4 : LEAD_IN_SECONDS)) : 0, startedAt: 0, running: false };
+              clockRef.current = { base: first ? Math.max(0, first.startTime - offsetRef.current - (modeRef.current === 'voice' ? VOICE_CUE_LEAD : LEAD_IN_SECONDS)) : 0, startedAt: 0, running: false };
             },
           },
         });
@@ -702,7 +724,7 @@ export default function KaraokeGame({
         setVideoFailed(true);
         setFallback(true);
         const first = songRef.current?.lines[0];
-        clockRef.current = { base: first ? Math.max(0, first.startTime - offsetRef.current - (modeRef.current === 'voice' ? 0.4 : LEAD_IN_SECONDS)) : 0, startedAt: 0, running: false };
+        clockRef.current = { base: first ? Math.max(0, first.startTime - offsetRef.current - (modeRef.current === 'voice' ? VOICE_CUE_LEAD : LEAD_IN_SECONDS)) : 0, startedAt: 0, running: false };
       });
 
     return () => {
@@ -804,11 +826,30 @@ export default function KaraokeGame({
     statsRef.current = { wordsHit: 0, beatsHit: 0 };
     activeIndexRef.current = -1;
     finishedRef.current = false;
+    hasPausedForCurrentLineRef.current = false;
     clockRef.current = {
-      base: Math.max(0, nextSong.lines[0].startTime - storedOffset - (nextMode === 'voice' ? 0.4 : LEAD_IN_SECONDS)),
+      base: Math.max(0, nextSong.lines[0].startTime - storedOffset - (nextMode === 'voice' ? VOICE_CUE_LEAD : LEAD_IN_SECONDS)),
       startedAt: 0,
       running: false,
     };
+  }, []);
+
+  /** 朗讀模式切句：強制把原唱精準定位到本句開頭再播放，避免連續播放累積時間誤差 */
+  const cueVoiceLine = useCallback((line: KaraokeLine) => {
+    hasPausedForCurrentLineRef.current = false;
+    const startAt = Math.max(0, line.startTime - offsetRef.current - VOICE_CUE_LEAD);
+    if (fallbackRef.current) {
+      clockRef.current = { base: startAt, startedAt: performance.now(), running: true };
+      setBackingPaused(false);
+      return;
+    }
+    const player = playerRef.current;
+    try {
+      player?.seekTo(startAt, true);
+      player?.playVideo();
+    } catch {
+      /* player not ready yet */
+    }
   }, []);
 
   const seekToLine = useCallback((index: number) => {
@@ -831,21 +872,7 @@ export default function KaraokeGame({
       activeIndexRef.current = index;
       setActiveIndex(index);
       setLineProgress(0);
-      if (fallbackRef.current) {
-        clockRef.current = {
-          base: Math.max(0, line.startTime - offsetRef.current - 0.4),
-          startedAt: performance.now(),
-          running: true,
-        };
-        setBackingPaused(false);
-      } else {
-        try {
-          playerRef.current?.seekTo(Math.max(0, line.startTime - offsetRef.current - 0.4), true);
-          playerRef.current?.playVideo();
-        } catch {
-          /* ignore */
-        }
-      }
+      cueVoiceLine(line);
       pushNotice(`🎧 重新示範「${line.jp.replace(/\([^)]*\)/g, '')}」`, 1800);
       return;
     }
@@ -864,7 +891,7 @@ export default function KaraokeGame({
     setActiveIndex(index);
     setLineProgress(0);
     pushNotice(`⏪ 重播「${line.jp.replace(/\([^)]*\)/g, '')}」`, 1800);
-  }, [pushNotice, song]);
+  }, [cueVoiceLine, pushNotice, song]);
 
   const playVoiceLine = useCallback((index: number) => {
     const currentSong = songRef.current;
@@ -884,23 +911,8 @@ export default function KaraokeGame({
     activeIndexRef.current = index;
     setActiveIndex(index);
     setLineProgress(0);
-    if (fallbackRef.current) {
-      clockRef.current = {
-        base: Math.max(0, line.startTime - offsetRef.current - 0.4),
-        startedAt: performance.now(),
-        running: true,
-      };
-      setBackingPaused(false);
-    } else {
-      const player = playerRef.current;
-      try {
-        player?.seekTo(Math.max(0, line.startTime - offsetRef.current - 0.4), true);
-        player?.playVideo();
-      } catch {
-        /* player not ready yet */
-      }
-    }
-  }, []);
+    cueVoiceLine(line);
+  }, [cueVoiceLine]);
 
   const advanceVoice = useCallback(() => {
     const currentSong = songRef.current;
@@ -1076,6 +1088,7 @@ export default function KaraokeGame({
     setVoiceScore(0);
     setFollowRemain(FOLLOW_SECONDS);
     finishedRef.current = false;
+    hasPausedForCurrentLineRef.current = false;
   }, []);
 
   const applyCustomVideo = useCallback((event: FormEvent) => {
