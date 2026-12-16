@@ -18,11 +18,15 @@ import IslandWalkScene from '../components/world/IslandWalkScene';
 import CharacterCustomizerModal from '../components/world/CharacterCustomizerModal';
 import ShopModal from '../components/shop/ShopModal';
 import OrientationHint from '../components/ui/OrientationHint';
+import ChangelogModal from '../components/ui/ChangelogModal';
 import { findIslandShop } from '../data/islandShops';
+import { LATEST_CHANGELOG_VERSION } from '../data/changelog';
 import qChallenge from '../data/quizzes/n1-challenge-island';
 
 const labels: Record<WorldTheme, string> = { day: '晴朗白天', sunset: '橘紅黃昏', night: '星空夜晚' };
+const themeIcons: Record<WorldTheme, string> = { day: '☀️', sunset: '🌅', night: '🌙' };
 const next: Record<WorldTheme, WorldTheme> = { day: 'sunset', sunset: 'night', night: 'day' };
+type NavFilter = 'all' | 'foundation' | 'semantic';
 
 type DailyState = { lastOpenedDate: string; streak: number; claimedDate: string; exp: number; stamps: number };
 type DailyQuestion = { prompt: string; options: string[]; answer: string; explanation: string };
@@ -70,6 +74,10 @@ export default function Home() {
   const [visited, setVisited] = useState<string[]>([]);
   const [mobile, setMobile] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [navCollapsed, setNavCollapsed] = useState(false);
+  const [navFilter, setNavFilter] = useState<NavFilter>('all');
+  const [changelogOpen, setChangelogOpen] = useState(false);
+  const [hasUnseenChangelog, setHasUnseenChangelog] = useState(false);
   const [virtualDirection, setVirtualDirection] = useState<string | null>(null);
   const [walkActionSignal, setWalkActionSignal] = useState(0);
   const [shopIslandId, setShopIslandId] = useState<string | null>(null);
@@ -94,6 +102,9 @@ export default function Home() {
   const appearance = progress.appearance;
   const unlockedSet = useMemo(() => new Set(progress.unlockedCosmetics), [progress.unlockedCosmetics]);
   const current = islands.find((island) => island.id === selected);
+  const navIslands = navFilter === 'all' ? islands : islands.filter((island) => island.region === navFilter);
+  const foundationCount = islands.filter((island) => island.region === 'foundation').length;
+  const semanticCount = islands.filter((island) => island.region === 'semantic').length;
   const shop = shopIslandId ? findIslandShop(shopIslandId) ?? null : null;
   const walkIsland = walkIslandId ? islands.find((island) => island.id === walkIslandId) ?? null : null;
   const walkVisitedCount = walkIsland ? walkIsland.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length : 0;
@@ -114,6 +125,14 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    try {
+      setHasUnseenChangelog(localStorage.getItem('jli-last-seen-version') !== LATEST_CHANGELOG_VERSION);
+    } catch {
+      setHasUnseenChangelog(true);
+    }
+  }, []);
+
+  useEffect(() => {
     const media = window.matchMedia('(max-width: 767px), (pointer: coarse) and (max-height: 520px)');
     const updateMobile = () => setMobile(media.matches);
     updateMobile();
@@ -122,8 +141,8 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (dailyOpen || customizerOpen || portalOpen || stampOpen || shopIslandId) setVirtualDirection(null);
-  }, [dailyOpen, customizerOpen, portalOpen, stampOpen, shopIslandId]);
+    if (dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || shopIslandId) setVirtualDirection(null);
+  }, [dailyOpen, customizerOpen, portalOpen, stampOpen, changelogOpen, shopIslandId]);
 
   useEffect(() => {
     const date = localDate();
@@ -161,6 +180,12 @@ export default function Home() {
       try { localStorage.setItem('jli-visited-islands', JSON.stringify(nextVisited)); } catch { /* ignore */ }
       return nextVisited;
     });
+  }, []);
+
+  const openChangelog = useCallback(() => {
+    setChangelogOpen(true);
+    setHasUnseenChangelog(false);
+    try { localStorage.setItem('jli-last-seen-version', LATEST_CHANGELOG_VERSION); } catch { /* ignore */ }
   }, []);
 
   const clearWalkTimers = useCallback(() => {
@@ -264,21 +289,27 @@ export default function Home() {
           {npcMessage && <div className="passport-npc-tip">🗣️ {npcMessage}</div>}
         </div>
       </div>
-      <button className="mobile-menu-toggle" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? '收起選單' : '☰ 導覽與工具'}</button>
-      <div className="world-actions">
-        <button className={`world-action ${followTraveler ? 'active' : ''}`} onClick={() => { if (followTraveler) setFocus([0, 0, 0]); setFollowTraveler(!followTraveler); }}>🎥 {followTraveler ? '跟隨小人中' : '上帝總覽中'}</button>
-        <button className="world-action" onClick={() => setTheme(next[theme])}>🌅 日夜切換 · {labels[theme]}</button>
-        <button className={`world-action ${cruise ? 'active' : ''}`} onClick={() => { setCruise(!cruise); if (!cruise) setFocus(null); }}>🎬 自動巡航導覽：{cruise ? '開啟中' : '關閉'}</button>
-        <button className="world-action" onClick={() => setFlat(!flat)}>{flat ? '返回 3D 地圖' : '切換 2D 群島總覽'}</button>
+      <div className="world-toolbar">
+        <button className="toolbar-settings-toggle" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? '✕ 收起設定' : '⚙️ 檢視設定'}</button>
+        <div className="world-actions" role="group" aria-label="3D 地圖檢視工具">
+          <button className={`world-action ${followTraveler ? 'active' : ''}`} onClick={() => { if (followTraveler) setFocus([0, 0, 0]); setFollowTraveler(!followTraveler); }}>🎥 {followTraveler ? '跟隨小人' : '上帝視角'}</button>
+          <button className="world-action" onClick={() => setTheme(next[theme])}>{themeIcons[theme]} {labels[theme]}</button>
+          <button className={`world-action ${cruise ? 'active' : ''}`} onClick={() => { setCruise(!cruise); if (!cruise) setFocus(null); }}>🧭 {cruise ? '巡航中' : '自動巡航'}</button>
+          <button className="world-action" onClick={() => setFlat(!flat)}>{flat ? '🗺️ 3D 地圖' : '📋 2D 列表'}</button>
+        </div>
+        <button className="world-changelog-button" aria-label="開啟更新日誌" onClick={openChangelog}>
+          🔔
+          {hasUnseenChangelog && <span className="changelog-dot" aria-label="有新的更新" />}
+        </button>
       </div>
     </header>
 
     <div className="world-layout">
       <section className={`panel world-map theme-${theme}`}>
         {flat ? <div className="flat-island-grid">{islands.map((island) => <button className="panel flat-island-card" key={island.id} onClick={() => select(island.id)}>{island.name}<small>{island.landmarkName} · {seasonIcon[island.season]}</small><p>{island.subtitle}</p></button>)}</div> : walkIsland ? <div className="world-map-sleep">🚶 正在 {walkIsland.name} 觀光漫遊中…</div> : <Canvas shadows dpr={[1, 1.5]} gl={{ alpha: true, powerPreference: mobile ? 'low-power' : 'high-performance' }} camera={{ position: mobile ? [0, 72, 200] : [0, 62, 180], fov: mobile ? 50 : 48 }}>
-          <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} onOpenShop={setShopIslandId} visitedSpotIds={visitedSpotIds} onVisitSpot={handleVisitSpot} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={dailyOpen || customizerOpen || portalOpen || stampOpen || Boolean(shopIslandId)} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} onEnterWalk={enterWalk} />
+          <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} onOpenShop={setShopIslandId} visitedSpotIds={visitedSpotIds} onVisitSpot={handleVisitSpot} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || Boolean(shopIslandId)} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} onEnterWalk={enterWalk} />
         </Canvas>}
-        {mobile && !flat && !walkIsland && !dailyOpen && !customizerOpen && !portalOpen && !stampOpen && !shopIslandId && <div className="mobile-dpad" aria-label="冒險者方向控制">
+        {mobile && !flat && !walkIsland && !dailyOpen && !customizerOpen && !portalOpen && !stampOpen && !changelogOpen && !shopIslandId && <div className="mobile-dpad" aria-label="冒險者方向控制">
           <button aria-label="向上" onPointerDown={() => setVirtualDirection('w')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↑</button>
           <button aria-label="向左" onPointerDown={() => setVirtualDirection('a')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>←</button>
           <button aria-label="向下" onPointerDown={() => setVirtualDirection('s')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↓</button>
@@ -287,8 +318,32 @@ export default function Home() {
       </section>
       {current && <aside className="panel island-preview"><button className="preview-close" aria-label="關閉島嶼預覽" onClick={() => setSelected('')}>×</button><p className="eyebrow">{current.prefecture} · {current.landmarkName}</p><h2>{current.name}</h2><p>{current.description}</p><div className="preview-spots">{current.spots.map((s) => <span key={s.id} className={`preview-spot-chip ${visitedSpotIds.includes(s.id) ? 'done' : ''}`}>{visitedSpotIds.includes(s.id) ? '✅' : '📍'} {s.name}</span>)}</div><p>{current.region === 'foundation' ? '基礎根基群島' : '語意與痛點群島'} · {completionByIsland[current.id] ?? 0}% 已點亮</p><div className="preview-actions"><button type="button" className="preview-walk-button" onClick={() => enterWalk(current.id)}>🚶 登島觀光漫遊</button><Link href={`/island/${current.id}`}><button className="panel">📖 開始學習（文法／測驗）</button></Link><button type="button" className="preview-shop-button" onClick={() => setShopIslandId(current.id)}>🏪 逛特產店</button></div></aside>}
     </div>
-    <h2>基礎根基群島</h2><div className="island-link-list">{islands.filter((island) => island.region === 'foundation').map((island) => <Link key={island.id} className="tag" href={`/island/${island.id}`}>{island.name}</Link>)}</div>
-    <h2>語意與痛點群島</h2><div className="island-link-list">{islands.filter((island) => island.region === 'semantic').map((island) => <Link key={island.id} className="tag" href={`/island/${island.id}`}>{island.name}</Link>)}</div>
+    <nav className={`island-quick-nav ${navCollapsed ? 'is-collapsed' : ''}`} aria-label="群島快速導覽">
+      {navCollapsed ? (
+        <button className="quick-nav-expand" onClick={() => setNavCollapsed(false)}>🗺️ 群島捷徑</button>
+      ) : (
+        <div className="quick-nav-bar">
+          <div className="quick-nav-filters" role="group" aria-label="群島分類">
+            <button className={`quick-nav-filter ${navFilter === 'all' ? 'active' : ''}`} onClick={() => setNavFilter('all')}>全部 ({islands.length})</button>
+            <button className={`quick-nav-filter ${navFilter === 'foundation' ? 'active' : ''}`} onClick={() => setNavFilter('foundation')}>🌱 基礎 {foundationCount}</button>
+            <button className={`quick-nav-filter ${navFilter === 'semantic' ? 'active' : ''}`} onClick={() => setNavFilter('semantic')}>🌸 語意 {semanticCount}</button>
+          </div>
+          <div className="quick-nav-scroll">
+            {navIslands.map((island) => (
+              <button
+                key={island.id}
+                className={`quick-nav-chip ${selected === island.id ? 'active' : ''}`}
+                onClick={() => select(island.id)}
+              >
+                <span aria-hidden="true">{seasonIcon[island.season]}</span>
+                {island.name}
+              </button>
+            ))}
+          </div>
+          <button className="quick-nav-collapse" onClick={() => setNavCollapsed(true)} aria-label="隱藏群島快速導覽">🔽 <span>隱藏導覽</span></button>
+        </div>
+      )}
+    </nav>
 
     {walkIsland && <section className={`walk-shell theme-${theme}`} aria-label={`${walkIsland.name} 觀光漫遊`}>
       <Canvas shadows dpr={[1, 1.5]} gl={{ alpha: true, powerPreference: mobile ? 'low-power' : 'high-performance' }} camera={{ position: [0, 7, 12], fov: 46 }}>
@@ -302,7 +357,7 @@ export default function Home() {
           onVisitSpot={handleVisitSpot}
           onOpenShop={setShopIslandId}
           onNpcMessage={setNpcMessage}
-          modalOpen={dailyOpen || customizerOpen || portalOpen || stampOpen || Boolean(shopIslandId)}
+          modalOpen={dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || Boolean(shopIslandId)}
           mobile={mobile}
           virtualDirection={virtualDirection}
           actionSignal={walkActionSignal}
@@ -401,6 +456,8 @@ export default function Home() {
       {dailyFeedback && <p className={`daily-feedback ${dailyAnswer === question.answer ? 'success' : ''}`}>{dailyFeedback}</p>}
       <p className="daily-reward-note">答對可收集紀念章、獲得 50 EXP ＋ 50 金幣，並自動解鎖一件稀有裝扮配件！已收集 {daily.stamps} 枚。</p>
     </section></div>}
+
+    <ChangelogModal open={changelogOpen} onClose={() => setChangelogOpen(false)} />
 
     <CharacterCustomizerModal
       open={customizerOpen}
