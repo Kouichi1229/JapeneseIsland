@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useBgm } from '../audio/BgmManager';
 import {
   KARUTA_SPEEDS,
   buildKarutaRounds,
@@ -148,15 +149,13 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
   const [score, setScore] = useState(0);
   const [mistakes, setMistakes] = useState<Mistake[]>([]);
   const [earned, setEarned] = useState(0);
-  const [bgmOn, setBgmOn] = useState(true);
-  const [sfxOn, setSfxOn] = useState(true);
+  const { bgmOn, sfxOn, toggleBgm, toggleSfx, setScene } = useBgm();
   const [opponentMood, setOpponentMood] = useState<OpponentMood>('idle');
   const [cardEffect, setCardEffect] = useState<{ index: number; type: 'hit' | 'miss' | 'reveal' } | null>(null);
 
   const dojoRef = useRef<HTMLElement | null>(null);
   const advanceTimer = useRef<number | null>(null);
   const stunTimer = useRef<number | null>(null);
-  const bgmRef = useRef<HTMLAudioElement | null>(null);
   const finishedRef = useRef(false);
   const correctRef = useRef(0);
   const mistakesRef = useRef<Mistake[]>([]);
@@ -174,19 +173,12 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
 
   useEffect(() => () => {
     clearTimers();
-    bgmRef.current?.pause();
-  }, [clearTimers]);
+    setScene('islands');
+  }, [clearTimers, setScene]);
 
   useEffect(() => {
     setSoundEnabled(sfxOn);
   }, [sfxOn]);
-
-  useEffect(() => {
-    const audio = bgmRef.current;
-    if (!audio) return;
-    if (bgmOn && phase === 'playing' && !paused) void audio.play().catch(() => undefined);
-    else audio.pause();
-  }, [bgmOn, phase, paused]);
 
   useEffect(() => {
     if (phase === 'playing') setTimeLeft(KARUTA_SPEEDS[difficulty]);
@@ -205,7 +197,8 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
     setPaused(false);
     if (perfect) playKarutaVictory();
     else playKarutaFinish();
-  }, [onEarnCoins, rounds.length]);
+    setScene('islands');
+  }, [onEarnCoins, rounds.length, setScene]);
 
   const resolveRound = useCallback((outcome: Outcome, chosen?: string) => {
     if (locked || !round || phase !== 'playing') return;
@@ -273,18 +266,6 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
     return () => window.clearTimeout(timer);
   }, [locked, paused, phase, resolveRound, round, speed, timeLeft]);
 
-  const startBgm = useCallback(() => {
-    if (typeof window === 'undefined') return;
-    if (!bgmRef.current) {
-      const audio = new Audio('/audio/bgm/dojo-bgm.mp3');
-      audio.loop = true;
-      audio.volume = 0.32;
-      bgmRef.current = audio;
-    }
-    bgmRef.current.currentTime = 0;
-    if (bgmOn) void bgmRef.current.play().catch(() => undefined);
-  }, [bgmOn]);
-
   const startGame = useCallback((mode: KarutaDifficulty, override?: KarutaRound[]) => {
     clearTimers();
     const list = override ?? buildKarutaRounds(mode);
@@ -310,9 +291,9 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
     setCardEffect(null);
     setPhase('playing');
     playKarutaStart();
-    startBgm();
+    setScene('dojo');
     window.requestAnimationFrame(() => dojoRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
-  }, [clearTimers, startBgm]);
+  }, [clearTimers, setScene]);
 
   const resetToReady = useCallback(() => {
     clearTimers();
@@ -332,11 +313,8 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
     setEarned(0);
     setOpponentMood('idle');
     setCardEffect(null);
-    if (bgmRef.current) {
-      bgmRef.current.pause();
-      bgmRef.current.currentTime = 0;
-    }
-  }, [clearTimers]);
+    setScene('islands');
+  }, [clearTimers, setScene]);
 
   const pickCard = (card: string) => {
     if (locked || paused || !round) return;
@@ -372,10 +350,10 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
       </div>}
       {phase === 'playing' && speed <= 0 && <div className="karuta-timer-practice">🧘 無時間限制 · 慢慢看</div>}
       <div className="karuta-controls">
-        <button type="button" className={bgmOn ? 'is-on' : ''} onClick={() => setBgmOn((value) => !value)} aria-pressed={bgmOn}>
+        <button type="button" className={bgmOn ? 'is-on' : ''} onClick={toggleBgm} aria-pressed={bgmOn}>
           {bgmOn ? '🎵 BGM 開' : '🔇 BGM 關'}
         </button>
-        <button type="button" className={sfxOn ? 'is-on' : ''} onClick={() => setSfxOn((value) => !value)} aria-pressed={sfxOn}>
+        <button type="button" className={sfxOn ? 'is-on' : ''} onClick={toggleSfx} aria-pressed={sfxOn}>
           {sfxOn ? '🔊 音效 開' : '🔇 音效 關'}
         </button>
         {phase === 'playing' && <button type="button" className="karuta-pause-button" onClick={() => setPaused((value) => !value)}>

@@ -1,5 +1,5 @@
 export type JLPTLevel = 'pre-jlpt' | 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
-export type LandmarkType = 'fuji-shrine' | 'fushimi-torii' | 'itsukushima' | 'himeji-castle' | 'furano-flower' | 'kinkakuji' | 'nara-pagoda' | 'kawagoe-clock' | 'shirakawa-house' | 'fuji-tv' | 'snow-corridor' | 'arashiyama-bridge' | 'hakone-onsen' | 'byodoin' | 'canal';
+export type LandmarkType = 'fuji-shrine' | 'fushimi-torii' | 'itsukushima' | 'himeji-castle' | 'furano-flower' | 'kinkakuji' | 'nara-pagoda' | 'kawagoe-clock' | 'shirakawa-house' | 'fuji-tv' | 'snow-corridor' | 'arashiyama-bridge' | 'hakone-onsen' | 'byodoin' | 'canal' | 'energy-dome';
 export type IslandSeason = 'spring' | 'summer' | 'autumn' | 'winter';
 export type CharacterHeadwear =
   | 'none'
@@ -70,6 +70,8 @@ export interface Island {
   spots: IslandSpot[];
   /** 無橋樑的海外秘境：只能透過港口傳送陣前往 */
   hidden?: boolean;
+  /** 預設開放的無橋島嶼（不需要秘境通行證） */
+  alwaysUnlocked?: boolean;
   shape?: 'round' | 'canal';
   /** 長型運河島的實際尺寸（寬, 長） */
   size?: [number, number];

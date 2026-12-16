@@ -1,0 +1,52 @@
+export const KARAOKE_ISLAND_ID = 'karaoke-island';
+export const KARAOKE_RECORD_KEY = 'jli-karaoke-records';
+
+export type KaraokeRecord = {
+  accuracy: number;
+  title: string;
+  coins: number;
+  playedAt: string;
+};
+
+export type KaraokeRecordMap = Record<string, KaraokeRecord>;
+
+export function readKaraokeRecords(): KaraokeRecordMap {
+  try {
+    const raw = localStorage.getItem(KARAOKE_RECORD_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as KaraokeRecordMap;
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+/** 只保留最高分紀錄，並寫回 localStorage */
+export function saveKaraokeRecord(songId: string, record: KaraokeRecord): KaraokeRecordMap {
+  const current = readKaraokeRecords();
+  const previous = current[songId];
+  const next = { ...current, [songId]: previous && previous.accuracy >= record.accuracy ? previous : record };
+  try {
+    localStorage.setItem(KARAOKE_RECORD_KEY, JSON.stringify(next));
+  } catch {
+    /* ignore quota errors */
+  }
+  return next;
+}
+
+/** 依準確度與年代頒發歌姬／歌王稱號 */
+export function karaokeTitle(accuracy: number, year: number): string {
+  if (accuracy >= 92) {
+    if (year >= 2020) return '令和 J-POP 歌姬／歌王';
+    if (year >= 2000) return '平成國民金曲歌姬／歌王';
+    return '昭和演歌之星';
+  }
+  if (accuracy >= 78) return '紅白歌合戰新人賞';
+  if (accuracy >= 60) return '卡拉 OK 人氣歌手';
+  if (accuracy >= 40) return '音痴救星・練習生';
+  return '勇敢開唱的音痴勇者';
+}
+
+export function karaokeCoins(accuracy: number): number {
+  return Math.max(5, Math.min(30, Math.round(accuracy / 4)));
+}

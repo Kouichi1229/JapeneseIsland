@@ -288,6 +288,27 @@ export const islands: Island[] = [
       { "id": "canal-spot-2", "name": "夏・水燈川床", "description": "夏夜水燈順流而下，川床平台與垂柳映照河面。", "offset": [-6.0, 4.35], "kind": "lake" },
       { "id": "canal-spot-3", "name": "冬・雪燈籠神社", "description": "銀白雪堤上的雪燈籠與小神社，靜靜點亮冬日運河。", "offset": [6.0, 4.35], "kind": "shrine" }
     ]
+  },
+  {
+    "id": "karaoke-island",
+    "name": "演歌與 J-POP 歌姬・歌王島",
+    "region": "secret",
+    "subtitle": "高空能量巨蛋裡的紅白歌唱舞台",
+    "description": "懸浮於東京澀谷高空 18 層的能量防護罩巨蛋，內部是華麗的室內 Disco 舞廳：鏡球、雷射光束、紅白歌合戰主舞台與巨型金色麥克風。無橋可達，只能透過港口傳送陣前往，預設直接開放。",
+    "themeColor": "#c96fd0",
+    "radius": 11.5,
+    "position": [0, 18, 104],
+    "landmarkType": "energy-dome",
+    "landmarkName": "澀谷天空巨蛋・能量防護罩",
+    "season": "summer",
+    "prefecture": "東京都・澀谷",
+    "hidden": true,
+    "alwaysUnlocked": true,
+    "spots": [
+      { "id": "karaoke-spot-1", "name": "紅白歌合戰主舞台", "description": "巨型金色麥克風雕塑與 DJ 音響塔，走近可開啟卡拉 OK 練唱。", "offset": [0, -6.15], "kind": "museum" },
+      { "id": "karaoke-spot-2", "name": "鏡球 LED 舞池", "description": "多色方格發光舞池與自轉銀色鏡球，雷射光束灑滿全場。", "offset": [-6.0, 4.35], "kind": "tower" },
+      { "id": "karaoke-spot-3", "name": "澀谷天空 DJ 吧台", "description": "霓虹吧台與音響塔，播放著昭和演歌到令和 J-POP 的混音歌單。", "offset": [6.0, 4.35], "kind": "market" }
+    ]
   }
 ];
 

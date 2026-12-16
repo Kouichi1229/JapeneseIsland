@@ -35,6 +35,8 @@ export default function CanalIslandWalk({
   actionSignal = 0,
   onAction,
   onBack,
+  onToggleTheme,
+  onSetNight,
 }: {
   island: Island;
   theme: WorldTheme;
@@ -48,6 +50,8 @@ export default function CanalIslandWalk({
   actionSignal?: number;
   onAction?: () => void;
   onBack: () => void;
+  onToggleTheme?: () => void;
+  onSetNight?: () => void;
 }) {
   const [photoMode, setPhotoMode] = useState(false);
   const [pose, setPose] = useState<CanalPose>('peace');
@@ -63,6 +67,7 @@ export default function CanalIslandWalk({
   }, []);
 
   const launchFirework = useCallback(() => {
+    if (theme !== 'night') onSetNight?.();
     const id = nextId.current++;
     const burst: CanalFirework = {
       id,
@@ -75,14 +80,14 @@ export default function CanalIslandWalk({
     timers.current.push(window.setTimeout(() => setNotice(''), 3200));
     playFireworkSound();
     timers.current.push(window.setTimeout(() => setBursts((current) => current.filter((item) => item.id !== id)), 2800));
-  }, []);
+  }, [onSetNight, theme]);
 
   const removeBurst = useCallback((id: number) => {
     setBursts((current) => current.filter((item) => item.id !== id));
   }, []);
 
   const handleDango = useCallback(() => {
-    setNotice('🍡 三色糰子 GET！擺個姿勢拍照打卡上傳吧～');
+    setNotice('🍡 屋台美食 GET！擺個姿勢拍照打卡上傳吧～');
     timers.current.push(window.setTimeout(() => setNotice(''), 4200));
   }, []);
 
@@ -121,12 +126,26 @@ export default function CanalIslandWalk({
         <button type="button" className="walk-back-button" onClick={onBack}>🗺️ 返回群島總覽</button>
         <button type="button" className="walk-shop-button" onClick={togglePhoto}>📸 網美拍照模式</button>
       </div>
+      <div className="canal-control-row" role="group" aria-label="運河島燈光與煙火控制">
+        <button
+          type="button"
+          className={`canal-theme-toggle ${theme === 'night' ? 'is-night' : ''}`}
+          onPointerDown={(event) => { event.preventDefault(); onToggleTheme?.(); }}
+          aria-label={theme === 'night' ? '切換為白天' : '切換為夜晚'}
+        >
+          {theme === 'night' ? '☀️ 白天' : '🌙 夜晚'}
+        </button>
+        <button
+          type="button"
+          className="canal-firework-button canal-firework-inline"
+          onPointerDown={(event) => { event.preventDefault(); launchFirework(); }}
+          aria-label="施放和風煙火"
+        >
+          <b>🎆</b><span>施放和風煙火</span>
+        </button>
+      </div>
       {notice && <p className="walk-npc-tip">{notice}</p>}
     </div>}
-
-    {!photoMode && <button type="button" className="canal-firework-button" onClick={launchFirework} aria-label="施放和風煙火">
-      <b>🎆</b><span>施放和風煙火</span>
-    </button>}
 
     {photoMode && <div className="canal-photo-bar">
       <div className="canal-photo-title">
