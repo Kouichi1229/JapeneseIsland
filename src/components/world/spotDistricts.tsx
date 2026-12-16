@@ -4,6 +4,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { NIGHT_AMBER, NIGHT_AMBER_INTENSITY, useNightMode } from './nightLighting';
+import { ShirakawaHouse } from './ShirakawaVillage';
 
 type Vec3 = [number, number, number];
 
@@ -263,14 +264,7 @@ function CastleKeep({ position = [0, 0, 0], rotation = 0, scale = 1, body = '#f2
 
 function GasshoHouse({ position, rotation = 0, scale = 1 }: { position: Vec3; rotation?: number; scale?: number }) {
   const night = useNightMode();
-  return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
-    <mesh position={[0, 0.4, 0]} castShadow><boxGeometry args={[0.85, 0.8, 0.72]} /><meshStandardMaterial color="#7a5c42" roughness={0.96} flatShading /></mesh>
-    <mesh position={[0, 0.42, 0.366]}><boxGeometry args={[0.3, 0.36, 0.03]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#ffd77a'} emissive={night ? NIGHT_AMBER : '#ffb84a'} emissiveIntensity={night ? NIGHT_AMBER_INTENSITY : 0.9} /></mesh>
-    {[-1, 1].map((side) => <mesh key={`roof-${side}`} position={[side * 0.33, 1.04, 0]} rotation={[0, 0, side * 0.62]} castShadow>
-      <boxGeometry args={[0.95, 0.05, 0.88]} /><meshStandardMaterial color="#b8a582" roughness={0.98} flatShading />
-    </mesh>)}
-    <mesh position={[0, 1.4, 0]}><boxGeometry args={[0.52, 0.04, 0.82]} /><meshStandardMaterial color={C.snow} roughness={0.95} /></mesh>
-  </group>;
+  return <ShirakawaHouse position={position} rotation={rotation} scale={scale * 0.8} width={1.05} depth={1.3} wallHeight={0.58} night={night} snowy />;
 }
 
 function SteamPuffs({ position = [0, 0.2, 0], scale = 1 }: { position?: Vec3; scale?: number }) {
