@@ -1,0 +1,107 @@
+import type { Island, IslandSeason } from '../../types';
+
+export const SEASON_STYLE = {
+  spring: { grass: '#9bbf83', rim: '#d7b3b4', flower: '#edacc0', icon: '🌸', label: '春' },
+  summer: { grass: '#69a95d', rim: '#79c0bd', flower: '#f3d35d', icon: '🌿', label: '夏' },
+  autumn: { grass: '#bd9b55', rim: '#d28b50', flower: '#d95f38', icon: '🍁', label: '秋' },
+  winter: { grass: '#e7eff0', rim: '#a8c5d6', flower: '#f9fcff', icon: '❄️', label: '冬' },
+} as const satisfies Record<IslandSeason, { grass: string; rim: string; flower: string; icon: string; label: string }>;
+
+export const ACTOR_RADIUS = 0.28;
+
+/** 環島樹木配置（+Z 方向保留為入口廣場，不種樹） */
+export function treeLayout(radius: number, spots: { offset: [number, number] }[] = []) {
+  return Array.from({ length: 8 }, (_, index) => {
+    const angle = index * Math.PI / 4 + Math.PI / 8;
+    const r = radius * 0.93;
+    return { index, angle, x: Math.cos(angle) * r, z: Math.sin(angle) * r };
+  }).filter((tree) => {
+    const offset = Math.atan2(Math.sin(tree.angle - Math.PI / 2), Math.cos(tree.angle - Math.PI / 2));
+    if (Math.abs(offset) <= 0.42) return false;
+    return spots.every((spot) => Math.hypot(tree.x - spot.offset[0], tree.z - spot.offset[1]) > 3.2);
+  });
+}
+
+export function islandShopPosition(radius: number): [number, number] {
+  return [radius * 0.52, -radius * 0.5];
+}
+
+export function islandNpcPosition(radius: number): [number, number] {
+  return [0, radius * 0.5];
+}
+
+/** 入口廣場：位於 +Z 方向、遠離中央地標與環島樹木的開闊空地 */
+export function islandSpawnPoint(radius: number): [number, number] {
+  return [0, radius * 0.62];
+}
+
+export type IslandObstacle = { x: number; z: number; radius: number };
+
+/**
+ * 島上不可穿越的物件（中央地標、樹木、特產店，必要時含景點街區）。
+ * 碰撞半徑刻意收得很小，只阻擋實體牆面，避免小人被卡在島中央。
+ */
+export function islandObstacles(island: Island, includeSpots = false): IslandObstacle[] {
+  const radius = island.radius ?? 3.5;
+  const obstacles: IslandObstacle[] = [];
+  const [shopX, shopZ] = islandShopPosition(radius);
+  obstacles.push({ x: shopX, z: shopZ, radius: 0.42 });
+  for (const tree of treeLayout(radius, island.spots)) obstacles.push({ x: tree.x, z: tree.z, radius: 0.26 });
+  obstacles.push({ x: 0, z: 0, radius: Math.max(1.05, radius * 0.15) });
+  if (includeSpots) {
+    for (const spot of island.spots) obstacles.push({ x: spot.offset[0], z: spot.offset[1], radius: 1.05 });
+  }
+  return obstacles;
+}
+
+/**
+ * 防卡死滑動推開：若目標點落在障礙物內，沿徑向推到表面（可自然沿牆滑行），
+ * 並將座標夾在島緣之內。永遠回傳一個合法可站立的位置。
+ * 傳入 move（本幀移動方向）時，正面撞牆會改為沿障礙物切線滑動，避免頂死在建築正前方。
+ */
+export function resolveIslandPosition(
+  island: Island,
+  x: number,
+  z: number,
+  { includeSpots = false, clampToShore = true, move }: { includeSpots?: boolean; clampToShore?: boolean; move?: { x: number; z: number } } = {},
+) {
+  const radius = island.radius ?? 3.5;
+  const step = move ? Math.hypot(move.x, move.z) : 0;
+  let px = x;
+  let pz = z;
+  for (const obstacle of islandObstacles(island, includeSpots)) {
+    const dx = px - obstacle.x;
+    const dz = pz - obstacle.z;
+    const min = obstacle.radius + ACTOR_RADIUS;
+    const distance = Math.hypot(dx, dz);
+    if (distance >= min) continue;
+    const nx = distance > 1e-4 ? dx / distance : 0;
+    const nz = distance > 1e-4 ? dz / distance : 1;
+    let tx = -nz;
+    let tz = nx;
+    if (move) {
+      const along = move.x * tx + move.z * tz;
+      if (Math.abs(along) > 1e-3) {
+        if (along < 0) { tx = -tx; tz = -tz; }
+      } else if (tx < 0 || (Math.abs(tx) < 1e-6 && tz < 0)) {
+        // 正面頂住：固定往同一側繞行，下一幀就會自然沿著弧線滑開
+        tx = -tx;
+        tz = -tz;
+      }
+      px = obstacle.x + nx * min + tx * step;
+      pz = obstacle.z + nz * min + tz * step;
+    } else {
+      px = obstacle.x + nx * min;
+      pz = obstacle.z + nz * min;
+    }
+  }
+  if (clampToShore) {
+    const distance = Math.hypot(px, pz);
+    const limit = radius * 0.92;
+    if (distance > limit) {
+      px = (px / distance) * limit;
+      pz = (pz / distance) * limit;
+    }
+  }
+  return { x: px, z: pz };
+}
