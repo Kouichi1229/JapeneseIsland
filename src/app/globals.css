@@ -1503,7 +1503,18 @@ html[data-theme="milk-tea"] .bgm-capsule button{color:#2D2926}
 .karaoke-source-badge{padding:2px 8px;border-radius:999px;background:rgba(159,230,255,.16);color:#bfeaff;font-weight:900}
 .karaoke-source-badge.custom{background:rgba(255,209,102,.2);color:#ffe9b0}
 .karaoke-player-status{font-weight:800;color:#e6ddff}
+.karaoke-player-channel{color:#9f92c8;font-weight:700}
 .karaoke-player-meta .karaoke-youtube{margin-left:auto}
+.karaoke-sync-bar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:7px 9px;border:1px solid rgba(255,209,102,.38);border-radius:12px;background:rgba(255,209,102,.1)}
+.karaoke-sync-label{font-size:.62rem;font-weight:900;letter-spacing:.04em;color:#ffe9b0}
+.karaoke-sync-bar button{padding:4px 8px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.08);color:#f0e9ff;font-size:.6rem;font-weight:800;line-height:1.2}
+.karaoke-sync-bar button:hover{background:rgba(255,255,255,.18)}
+.karaoke-sync-value{padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.35);color:#ffe9b0;font-size:.62rem;font-weight:900;font-variant-numeric:tabular-nums}
+.karaoke-sync-reset{border-color:rgba(255,255,255,.3)!important}
+.karaoke-word ruby{ruby-align:center}
+.karaoke-word rt{font-size:.56em;font-weight:700;color:#9f92c8;letter-spacing:0}
+.karaoke-word.is-gold rt{color:#7a5712}
+.karaoke-capsule-reading{display:block;margin-bottom:3px;font-size:.58rem;font-weight:800;color:#8fd6ee;letter-spacing:.04em}
 .karaoke-source-panel{padding:8px 11px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:rgba(255,255,255,.04)}
 .karaoke-source-panel summary{cursor:pointer;font-size:.7rem;font-weight:900;color:#ffd9f2}
 .karaoke-source-form{display:flex;gap:6px;margin-top:8px}
