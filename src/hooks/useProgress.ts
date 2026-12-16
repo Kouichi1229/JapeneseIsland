@@ -229,6 +229,11 @@ export function useProgress() {
     return true;
   }, [save]);
 
+  const addCoins = useCallback((amount: number) => {
+    if (!Number.isFinite(amount) || amount <= 0) return;
+    save((value) => ({ ...value, coins: value.coins + Math.round(amount) }));
+  }, [save]);
+
   const visitSpot = useCallback((spotId: string): boolean => {
     let newlyVisited = false;
     save((value) => {
@@ -269,6 +274,7 @@ export function useProgress() {
     setAppearance,
     purchaseCosmetic,
     purchaseSouvenir,
+    addCoins,
     visitSpot,
     importProgress,
     exportProgress,

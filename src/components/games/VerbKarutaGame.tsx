@@ -1,0 +1,500 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import {
+  KARUTA_SPEEDS,
+  buildKarutaRounds,
+  buildRevengeRounds,
+  formatPromptJa,
+  type KarutaDifficulty,
+  type KarutaRound,
+} from '../../data/verbKarutaQuestions';
+import {
+  playKarutaFinish,
+  playKarutaHit,
+  playKarutaMiss,
+  playKarutaStart,
+  playKarutaVictory,
+  setSoundEnabled,
+} from '../../utils/soundEffects';
+import OrientationHint from '../ui/OrientationHint';
+
+type Phase = 'ready' | 'playing' | 'reflect';
+type Outcome = 'correct' | 'wrong' | 'timeout';
+type OpponentMood = 'idle' | 'surprised' | 'gloat';
+
+interface Feedback {
+  outcome: Outcome;
+  title: string;
+  detail: string;
+  formula: string;
+}
+
+interface Mistake {
+  round: KarutaRound;
+  chosen?: string;
+}
+
+interface Opponent {
+  name: string;
+  title: string;
+  image: string;
+  speed: number;
+  tagline: string;
+}
+
+const OPPONENTS: Record<KarutaDifficulty, Opponent> = {
+  beginner: {
+    name: '見習小狸貓',
+    title: '入門鍛造',
+    image: '/images/karuta/tanuki.png',
+    speed: KARUTA_SPEEDS.beginner,
+    tagline: '一起從五段音便開始練拍！',
+  },
+  advanced: {
+    name: '鍛造狐狸巫女',
+    title: '進階鍛造',
+    image: '/images/karuta/kitsune.png',
+    speed: KARUTA_SPEEDS.advanced,
+    tagline: '高階活用連拍，慢一秒就搶不到囉。',
+  },
+};
+
+const CARD_ACCENTS = ['#b83b3b', '#6b4a7a', '#2f6b55', '#b8862f', '#2f5f86', '#a64b6d'];
+const CARD_MOTIFS = ['松', '竹', '梅', '櫻', '月', '楓'];
+
+function KarutaCard({
+  label,
+  index,
+  state,
+  disabled,
+  onPick,
+}: {
+  label: string;
+  index: number;
+  state: string;
+  disabled: boolean;
+  onPick: () => void;
+}) {
+  const accent = CARD_ACCENTS[index % CARD_ACCENTS.length];
+  const motif = CARD_MOTIFS[index % CARD_MOTIFS.length];
+  return <button
+    type="button"
+    className={`karuta-card ${state}`.trim()}
+    style={{ '--kc-band': accent } as CSSProperties}
+    onClick={onPick}
+    disabled={disabled}
+    aria-label={`花札：${label}`}
+  >
+    <svg className="karuta-card-art" viewBox="0 0 180 240" preserveAspectRatio="none" aria-hidden="true">
+      <rect className="kc-face" x="4" y="4" width="172" height="232" rx="11" />
+      <rect className="kc-inner" x="13" y="13" width="154" height="214" rx="7" />
+      <rect className="kc-band" x="23" y="21" width="32" height="96" rx="4" />
+      <rect className="kc-band-line" x="29" y="28" width="20" height="82" rx="2" />
+      <circle className="kc-moon" cx="133" cy="48" r="20" />
+      <path className="kc-branch" d="M120 196 C132 168 138 142 128 112 C144 126 156 148 158 174" />
+      <path className="kc-branch" d="M131 158 C116 150 106 136 104 120" />
+      <g className="kc-leaves">
+        <ellipse cx="105" cy="118" rx="9" ry="5" transform="rotate(-28 105 118)" />
+        <ellipse cx="120" cy="136" rx="10" ry="5" transform="rotate(-18 120 136)" />
+        <ellipse cx="140" cy="150" rx="10" ry="5" transform="rotate(-12 140 150)" />
+        <ellipse cx="152" cy="176" rx="9" ry="5" transform="rotate(18 152 176)" />
+        <ellipse cx="121" cy="175" rx="9" ry="5" transform="rotate(-46 121 175)" />
+      </g>
+      <g className="kc-petals">
+        <circle cx="48" cy="154" r="5" />
+        <circle cx="59" cy="164" r="4" />
+        <circle cx="40" cy="168" r="4" />
+        <circle cx="53" cy="178" r="3.4" />
+      </g>
+      <text className="kc-motif" x="39" y="69" textAnchor="middle">{motif}</text>
+      <text className="kc-seal" x="150" y="218" textAnchor="middle">花</text>
+    </svg>
+    <span className="karuta-card-label">{label}</span>
+  </button>;
+}
+
+export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: number) => void }) {
+  const [phase, setPhase] = useState<Phase>('ready');
+  const [difficulty, setDifficulty] = useState<KarutaDifficulty>('beginner');
+  const [rounds, setRounds] = useState<KarutaRound[]>([]);
+  const [roundIndex, setRoundIndex] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(KARUTA_SPEEDS.beginner);
+  const [locked, setLocked] = useState(false);
+  const [stunned, setStunned] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [combo, setCombo] = useState(0);
+  const [maxCombo, setMaxCombo] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [score, setScore] = useState(0);
+  const [mistakes, setMistakes] = useState<Mistake[]>([]);
+  const [earned, setEarned] = useState(0);
+  const [bgmOn, setBgmOn] = useState(true);
+  const [sfxOn, setSfxOn] = useState(true);
+  const [opponentMood, setOpponentMood] = useState<OpponentMood>('idle');
+  const [cardEffect, setCardEffect] = useState<{ index: number; type: 'hit' | 'miss' | 'reveal' } | null>(null);
+
+  const dojoRef = useRef<HTMLElement | null>(null);
+  const advanceTimer = useRef<number | null>(null);
+  const stunTimer = useRef<number | null>(null);
+  const bgmRef = useRef<HTMLAudioElement | null>(null);
+  const finishedRef = useRef(false);
+  const correctRef = useRef(0);
+  const mistakesRef = useRef<Mistake[]>([]);
+
+  const round = rounds[roundIndex] ?? null;
+  const opponent = OPPONENTS[difficulty];
+  const speed = KARUTA_SPEEDS[difficulty];
+
+  const clearTimers = useCallback(() => {
+    if (advanceTimer.current !== null) window.clearTimeout(advanceTimer.current);
+    if (stunTimer.current !== null) window.clearTimeout(stunTimer.current);
+    advanceTimer.current = null;
+    stunTimer.current = null;
+  }, []);
+
+  useEffect(() => () => {
+    clearTimers();
+    bgmRef.current?.pause();
+  }, [clearTimers]);
+
+  useEffect(() => {
+    setSoundEnabled(sfxOn);
+  }, [sfxOn]);
+
+  useEffect(() => {
+    const audio = bgmRef.current;
+    if (!audio) return;
+    if (bgmOn && phase === 'playing' && !paused) void audio.play().catch(() => undefined);
+    else audio.pause();
+  }, [bgmOn, phase, paused]);
+
+  useEffect(() => {
+    if (phase === 'playing') setTimeLeft(KARUTA_SPEEDS[difficulty]);
+  }, [difficulty, phase, roundIndex]);
+
+  const finishGame = useCallback(() => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    const total = rounds.length;
+    const correct = correctRef.current;
+    const perfect = total > 0 && correct === total;
+    const reward = correct * 10 + (perfect ? 50 : 0);
+    setEarned(reward);
+    if (reward > 0) onEarnCoins(reward);
+    setPhase('reflect');
+    setPaused(false);
+    if (perfect) playKarutaVictory();
+    else playKarutaFinish();
+  }, [onEarnCoins, rounds.length]);
+
+  const resolveRound = useCallback((outcome: Outcome, chosen?: string) => {
+    if (locked || !round || phase !== 'playing') return;
+    setLocked(true);
+    setSelected(chosen ?? null);
+    const answerIndex = round.cards.indexOf(round.answer);
+
+    if (outcome === 'correct') {
+      const nextCombo = combo + 1;
+      correctRef.current += 1;
+      setCorrectCount(correctRef.current);
+      setCombo(nextCombo);
+      setMaxCombo((value) => Math.max(value, nextCombo));
+      setScore((value) => value + 10 + nextCombo * 2);
+      setCardEffect({ index: answerIndex, type: 'hit' });
+      setOpponentMood('surprised');
+      setFeedback({
+        outcome,
+        title: nextCombo > 1 ? `💥 搶到了！ ${nextCombo} COMBO` : '💥 搶到了！',
+        detail: '漂亮的一拍，這張花札歸你。',
+        formula: `📜 鍛造秘訣：${round.form.formula}`,
+      });
+      playKarutaHit(nextCombo);
+    } else {
+      const mistake = { round, chosen };
+      mistakesRef.current = [...mistakesRef.current.filter((entry) => entry.round.id !== round.id), mistake];
+      setMistakes(mistakesRef.current);
+      setCombo(0);
+      setOpponentMood(outcome === 'timeout' ? 'gloat' : 'surprised');
+      setCardEffect({
+        index: chosen ? round.cards.indexOf(chosen) : answerIndex,
+        type: outcome === 'timeout' ? 'reveal' : 'miss',
+      });
+      setFeedback({
+        outcome,
+        title: outcome === 'timeout' ? `⏱️ 被${opponent.name}搶走了！` : '❌ 拍錯了，手有點麻…',
+        detail: `正解：${round.answer}`,
+        formula: `📜 鍛造秘訣：${round.form.formula}`,
+      });
+      playKarutaMiss();
+      setStunned(true);
+      stunTimer.current = window.setTimeout(() => setStunned(false), 800);
+    }
+
+    const delay = outcome === 'correct' ? 1000 : 1500;
+    advanceTimer.current = window.setTimeout(() => {
+      setLocked(false);
+      setFeedback(null);
+      setCardEffect(null);
+      setOpponentMood('idle');
+      if (roundIndex + 1 >= rounds.length) finishGame();
+      else setRoundIndex((value) => value + 1);
+    }, delay);
+  }, [combo, finishGame, locked, opponent.name, phase, round, roundIndex, rounds.length]);
+
+  useEffect(() => {
+    if (phase !== 'playing' || paused || locked || !round) return;
+    if (timeLeft <= 0) {
+      resolveRound('timeout');
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setTimeLeft((value) => Math.max(0, Math.round((value - 0.1) * 10) / 10));
+    }, 100);
+    return () => window.clearTimeout(timer);
+  }, [locked, paused, phase, resolveRound, round, timeLeft]);
+
+  const startBgm = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    if (!bgmRef.current) {
+      const audio = new Audio('/audio/bgm/dojo-bgm.mp3');
+      audio.loop = true;
+      audio.volume = 0.32;
+      bgmRef.current = audio;
+    }
+    bgmRef.current.currentTime = 0;
+    if (bgmOn) void bgmRef.current.play().catch(() => undefined);
+  }, [bgmOn]);
+
+  const startGame = useCallback((mode: KarutaDifficulty, override?: KarutaRound[]) => {
+    clearTimers();
+    const list = override ?? buildKarutaRounds(mode);
+    finishedRef.current = false;
+    correctRef.current = 0;
+    mistakesRef.current = [];
+    setDifficulty(mode);
+    setRounds(list);
+    setRoundIndex(0);
+    setTimeLeft(KARUTA_SPEEDS[mode]);
+    setLocked(false);
+    setStunned(false);
+    setPaused(false);
+    setSelected(null);
+    setFeedback(null);
+    setCombo(0);
+    setMaxCombo(0);
+    setCorrectCount(0);
+    setScore(0);
+    setMistakes([]);
+    setEarned(0);
+    setOpponentMood('idle');
+    setCardEffect(null);
+    setPhase('playing');
+    playKarutaStart();
+    startBgm();
+    window.requestAnimationFrame(() => dojoRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+  }, [clearTimers, startBgm]);
+
+  const resetToReady = useCallback(() => {
+    clearTimers();
+    finishedRef.current = false;
+    correctRef.current = 0;
+    mistakesRef.current = [];
+    setPhase('ready');
+    setPaused(false);
+    setLocked(false);
+    setStunned(false);
+    setRounds([]);
+    setRoundIndex(0);
+    setSelected(null);
+    setFeedback(null);
+    setMistakes([]);
+    setCorrectCount(0);
+    setEarned(0);
+    setOpponentMood('idle');
+    setCardEffect(null);
+    if (bgmRef.current) {
+      bgmRef.current.pause();
+      bgmRef.current.currentTime = 0;
+    }
+  }, [clearTimers]);
+
+  const pickCard = (card: string) => {
+    if (locked || paused || !round) return;
+    if (card === round.answer) resolveRound('correct', card);
+    else resolveRound('wrong', card);
+  };
+
+  const cardState = (card: string, index: number) => {
+    const states: string[] = [];
+    if (feedback && card === round?.answer) states.push('is-answer');
+    if (feedback && selected === card && card !== round?.answer) states.push('is-wrong');
+    if (cardEffect?.index === index) states.push(`is-${cardEffect.type}`);
+    return states.join(' ');
+  };
+
+  const accuracy = rounds.length ? Math.round((correctCount / rounds.length) * 100) : 0;
+  const rating = accuracy === 100 ? '完勝！歌牌之神' : accuracy >= 80 ? '優秀的鍛造師' : accuracy >= 60 ? '合格的道場弟子' : '再回道場練一拍';
+  const timerPercent = Math.max(0, Math.min(100, (timeLeft / speed) * 100));
+
+  return <section ref={dojoRef} className={`karuta-dojo phase-${phase}`} aria-label="和風歌牌道場">
+    <div className="karuta-bg" aria-hidden="true" />
+    <header className="karuta-topbar">
+      <div className={`karuta-opponent mood-${opponentMood}`}>
+        <img className="pixel-art" src={opponent.image} alt={opponent.name} />
+        <div>
+          <strong>{opponent.name}</strong>
+          <span>{opponent.title} · {opponent.speed}s 搶牌</span>
+        </div>
+      </div>
+      {phase === 'playing' && <div className="karuta-timer" aria-label={`剩餘 ${timeLeft.toFixed(1)} 秒`}>
+        <div className="karuta-timer-track"><i style={{ width: `${timerPercent}%` }} /></div>
+        <span>{timeLeft.toFixed(1)}s</span>
+      </div>}
+      <div className="karuta-controls">
+        <button type="button" className={bgmOn ? 'is-on' : ''} onClick={() => setBgmOn((value) => !value)} aria-pressed={bgmOn}>
+          {bgmOn ? '🎵 BGM 開' : '🔇 BGM 關'}
+        </button>
+        <button type="button" className={sfxOn ? 'is-on' : ''} onClick={() => setSfxOn((value) => !value)} aria-pressed={sfxOn}>
+          {sfxOn ? '🔊 音效 開' : '🔇 音效 關'}
+        </button>
+        {phase === 'playing' && <button type="button" className="karuta-pause-button" onClick={() => setPaused((value) => !value)}>
+          {paused ? '▶ 繼續' : '⏸ 暫停'}
+        </button>}
+      </div>
+    </header>
+
+    {phase === 'ready' && <div className="karuta-ready">
+      <div className="karuta-scroll">
+        <span className="karuta-scroll-roller top" aria-hidden="true" />
+        <span className="karuta-scroll-roller bottom" aria-hidden="true" />
+        <p className="karuta-eyebrow">VERB FORGING DOJO · 動詞鍛造島 第三道場</p>
+        <h2>🎴 和風歌牌道場</h2>
+        <p className="karuta-lead">看情境與動詞原形 → 在對手搶走前拍下正確花札 → 連擊賺金幣！</p>
+        <ul className="karuta-rules">
+          <li><b>🎭 情境出題</b>：每局隨機抽 10 組日本生活情境，題幹會明確標示「禮貌形」或「普通形」。</li>
+          <li><b>🃏 六張花札</b>：牌桌只有 1 張正解，其餘 5 張是五段音便、動詞分類等容易混淆的錯誤變形。</li>
+          <li><b>⏱️ 對手搶牌</b>：小狸貓 6.5 秒、狐狸巫女 4.5 秒；時間到或拍錯都會被搶走。</li>
+          <li><b>🔥 連擊回饋</b>：連續搶對會升調拍卡音，戰後自動覆盤失誤動詞。</li>
+          <li><b>🪙 金幣獎勵</b>：每搶對 1 張 +10 金幣；10 題全對再 +50 金幣，直接存入存檔。</li>
+        </ul>
+        <div className="karuta-difficulty-grid" role="radiogroup" aria-label="選擇對戰難度">
+          {(Object.keys(OPPONENTS) as KarutaDifficulty[]).map((mode) => {
+            const option = OPPONENTS[mode];
+            return <button
+              type="button"
+              role="radio"
+              aria-checked={difficulty === mode}
+              key={mode}
+              className={`karuta-difficulty ${difficulty === mode ? 'is-selected' : ''}`}
+              onClick={() => setDifficulty(mode)}
+            >
+              <img className="pixel-art" src={option.image} alt="" aria-hidden="true" />
+              <span className="karuta-difficulty-copy">
+                <strong>{mode === 'beginner' ? '🌱 入門鍛造' : '🔥 進階鍛造'} · {option.name}</strong>
+                <small>{option.tagline}</small>
+                <em>每題 {option.speed} 秒 · {mode === 'beginner' ? 'ます／て／ない／た／可能形' : '意向／命令／使役／被動／使役被動／ざるを得ない／まい'}</em>
+              </span>
+            </button>;
+          })}
+        </div>
+        <button type="button" className="karuta-start" onClick={() => startGame(difficulty)}>🎴 開始對決</button>
+        <p className="karuta-ready-foot">BGM 於按下開始後循環播放；右上角可獨立開關 BGM 與合成音效。</p>
+      </div>
+    </div>}
+
+    {phase === 'playing' && round && <div className={`karuta-play ${stunned ? 'is-stunned' : ''}`}>
+      <div className="karuta-theater">
+        <img className="karuta-master pixel-art" src="/images/karuta/master.png" alt="道場師傅小管家" />
+        <div className="karuta-theater-copy">
+          <p className="karuta-scenario">🎭 {round.entry.scenarioZh}</p>
+          <p className="karuta-npc-line">{formatPromptJa(round)}</p>
+          <p className="karuta-instruction">{round.form.instructionZh}</p>
+        </div>
+        <div className="karuta-dictionary">
+          <span>動詞原形</span>
+          <strong>{round.entry.dictionary}</strong>
+          <small>{round.entry.reading}</small>
+          <em>{round.entry.groupLabel}</em>
+        </div>
+      </div>
+
+      <div className={`karuta-table ${stunned ? 'is-stunned' : ''}`}>
+        <div className="karuta-table-head">
+          <span>第 {roundIndex + 1} / {rounds.length} 回合 · {round.form.label}</span>
+          <span className={`karuta-combo ${combo > 1 ? 'is-hot' : ''}`}>🔥 COMBO {combo}</span>
+        </div>
+        <div className="karuta-card-grid">
+          {round.cards.map((card, index) => <KarutaCard
+            key={`${round.id}-${card}`}
+            label={card}
+            index={index}
+            state={cardState(card, index)}
+            disabled={locked || paused}
+            onPick={() => pickCard(card)}
+          />)}
+        </div>
+        {paused && <div className="karuta-pause-overlay" role="status">
+          <div>
+            <h3>⏸ 暫停中</h3>
+            <p>深呼吸，準備好再繼續搶牌。</p>
+            <button type="button" onClick={() => setPaused(false)}>▶ 繼續對決</button>
+          </div>
+        </div>}
+      </div>
+
+      <div className={`karuta-feedback ${feedback?.outcome ?? 'is-idle'}`} aria-live="polite">
+        {feedback ? <>
+          <strong>{feedback.title}</strong>
+          <p>{feedback.detail}</p>
+          <small>{feedback.formula}</small>
+        </> : <p>👆 讀情境、看原形，在對手搶走前拍下正確花札！</p>}
+      </div>
+      <p className="karuta-scoreline">得分 {score} · 搶對 {correctCount} / {rounds.length} · 最大連擊 {maxCombo}</p>
+    </div>}
+
+    {phase === 'reflect' && <div className="karuta-reflect">
+      <div className="karuta-result-card">
+        <p className="karuta-eyebrow">RESULT · {opponent.title}</p>
+        <h2>{rating}</h2>
+        <p className="karuta-result-lead">{accuracy}% 搶牌成功率 · 對手：{opponent.name}</p>
+        <div className="karuta-result-stats">
+          <div><strong>{score}</strong><span>得分</span></div>
+          <div><strong>{correctCount}/{rounds.length}</strong><span>搶對牌數</span></div>
+          <div><strong>{maxCombo}</strong><span>最大連擊</span></div>
+          <div><strong>+{earned}</strong><span>獲得金幣</span></div>
+        </div>
+
+        {mistakes.length > 0 ? <section className="karuta-mistakes">
+          <h3>📜 本局失誤動詞覆盤清單</h3>
+          <p className="karuta-mistakes-hint">這些牌被對手搶走或拍錯了，記住變化公式，下一局復仇！</p>
+          {mistakes.map((mistake) => <article key={mistake.round.id} className="karuta-mistake-card">
+            <header>
+              <strong>{mistake.round.entry.dictionary}</strong>
+              <span>{mistake.round.entry.reading}</span>
+              <em>{mistake.round.form.short}</em>
+            </header>
+            <p className="karuta-mistake-answer">正解：<b>{mistake.round.answer}</b>{mistake.chosen && mistake.chosen !== mistake.round.answer && <span>你的牌：{mistake.chosen}</span>}</p>
+            <p className="karuta-mistake-formula">🧪 {mistake.round.form.formula}</p>
+            <p className="karuta-mistake-mnemonic">💡 {mistake.round.entry.mnemonic}</p>
+          </article>)}
+        </section> : <div className="karuta-perfect">
+          <strong>✨ 零失誤完勝！</strong>
+          <p>每一張花札都精準命中，連狐狸巫女都佩服你的拍牌速度。</p>
+        </div>}
+
+        <div className="karuta-result-actions">
+          {mistakes.length > 0 && <button type="button" className="karuta-revenge" onClick={() => startGame(difficulty, buildRevengeRounds(mistakes.map((mistake) => mistake.round)))}>
+            ⚔️ 針對這 {mistakes.length} 個失誤動詞再戰一局
+          </button>}
+          <button type="button" onClick={() => startGame(difficulty)}>🔁 再挑戰一局</button>
+          <button type="button" onClick={resetToReady}>📜 回道場規則</button>
+        </div>
+      </div>
+    </div>}
+
+    <OrientationHint className="karuta-orientation-hint" />
+  </section>;
+}
