@@ -1,6 +1,6 @@
-import verbKarutaData, { type VerbKarutaEntry } from './verbKarutaData';
+import verbKarutaData, { getVerbExamplePhrase, type VerbKarutaEntry } from './verbKarutaData';
 
-export type KarutaDifficulty = 'beginner' | 'advanced';
+export type KarutaDifficulty = 'beginner' | 'advanced' | 'practice';
 export type KarutaFormKey =
   | 'polite'
   | 'te'
@@ -19,8 +19,7 @@ export interface KarutaFormMeta {
   key: KarutaFormKey;
   label: string;
   short: string;
-  instructionZh: string;
-  promptJa: string;
+  targetZh: string;
   formula: string;
 }
 
@@ -36,85 +35,73 @@ const FORMS: Record<KarutaFormKey, Omit<KarutaFormMeta, 'key'>> = {
   polite: {
     label: 'ます形（禮貌形）',
     short: 'ます形',
-    instructionZh: '【禮貌形（ます形）：向店員、長輩客氣回應】',
-    promptJa: '{verb}——お客さまに、ていねいに伝えると？',
+    targetZh: '請變成：「{meaning}」（ます形）',
     formula: '五段：語尾 u 段 → i 段＋ます；一段：去る＋ます；する→します',
   },
   te: {
     label: 'て形（普通形）',
     short: 'て形',
-    instructionZh: '【普通形（て形）：對朋友說明動作先後或請求】',
-    promptJa: '{verb}——友だちに、動作の続きを伝えると？',
+    targetZh: '請變成：「{meaning}」（て形）',
     formula: '五段音便：く→いて／ぐ→いで／う・つ・る→って／む・ぶ・ぬ→んで／す→して',
   },
   nai: {
     label: 'ない形（普通形）',
     short: 'ない形',
-    instructionZh: '【普通形（ない形）：口語婉拒、否定】',
-    promptJa: '{verb}——やんわり断ると？',
+    targetZh: '請變成：「{negative}」（ない形）',
     formula: '五段：語尾 u 段 → a 段＋ない；一段：去る＋ない；来る→来ない',
   },
   ta: {
     label: 'た形（普通形）',
     short: 'た形',
-    instructionZh: '【普通形（た形）：描述已發生的事】',
-    promptJa: '{verb}——きのうの出来事として話すと？',
+    targetZh: '請變成：「{meaning}了」（た形）',
     formula: '五段音便：く→いた／ぐ→いだ／う・つ・る→った／む・ぶ・ぬ→んだ／す→した',
   },
   potential: {
     label: '可能形',
     short: '可能形',
-    instructionZh: '【可能形：表達「能夠…」】',
-    promptJa: '{verb}——「できる」と言いたいときは？',
+    targetZh: '請變成：「能{meaning}」（可能形）',
     formula: '五段：語尾 u 段 → e 段＋る；一段：去る＋られる；する→できる',
   },
   volitional: {
     label: '意向形',
     short: '意向形',
-    instructionZh: '【意向形：表達「一起…吧／我要…」】',
-    promptJa: '{verb}——「〜しよう」と誘うときは？',
+    targetZh: '請變成：「{meaning}」的意向形（〜吧）',
     formula: '五段：語尾 u 段 → o 段＋う；一段：去る＋よう；する→しよう',
   },
   imperative: {
     label: '命令形',
     short: '命令形',
-    instructionZh: '【命令形：上司或教練的強烈命令】',
-    promptJa: '{verb}——部下に強く命じるときは？',
+    targetZh: '請變成：「{meaning}」的命令形',
     formula: '五段：語尾 u 段 → e 段；一段：去る＋ろ；する→しろ／来る→来い',
   },
   causative: {
     label: '使役形',
     short: '使役形',
-    instructionZh: '【使役形：讓／叫某人做…】',
-    promptJa: '{verb}——相手に「〜させる」ときは？',
+    targetZh: '請變成：「{meaning}」的使役形',
     formula: '五段：語尾 u 段 → a 段＋せる；一段：去る＋させる；する→させる',
   },
   passive: {
     label: '被動形',
     short: '被動形',
-    instructionZh: '【被動形：被某人…】',
-    promptJa: '{verb}——「〜される」と言うときは？',
+    targetZh: '請變成：「{meaning}」的被動形',
     formula: '五段：語尾 u 段 → a 段＋れる；一段：去る＋られる；する→される',
   },
   causativePassive: {
     label: '使役被動形',
     short: '使役被動',
-    instructionZh: '【使役被動形：被迫做…】',
-    promptJa: '{verb}——「いやでも〜させられる」と言うときは？',
+    targetZh: '請變成：「{meaning}」的使役被動形',
     formula: '五段：a 段＋せられる；一段：去る＋させられる；する→させられる',
   },
   zaru: {
     label: '〜ざるを得ない',
     short: 'ざるを得ない',
-    instructionZh: '【〜ざるを得ない：無奈不得不…】',
-    promptJa: '{verb}——「どうしても〜しなければならない」ときは？',
+    targetZh: '請變成：「{meaning}」的ざるを得ない形',
     formula: 'ない形語幹＋ざるを得ない（する→せざるを得ない）',
   },
   mai: {
     label: '〜まい',
     short: 'まい',
-    instructionZh: '【〜まい：強烈否定「絕不／不會…」】',
-    promptJa: '{verb}——「絶対に〜しない」と強く言うときは？',
+    targetZh: '請變成：「{meaning}」的まい形（強烈否定）',
     formula: '五段：辞書形＋まい；一段：去る＋まい；する→するまい',
   },
 };
@@ -126,7 +113,7 @@ export const KARUTA_FORMS: Record<KarutaFormKey, KarutaFormMeta> = Object.fromEn
 export const BEGINNER_FORM_KEYS: KarutaFormKey[] = ['polite', 'te', 'nai', 'ta', 'potential'];
 export const ADVANCED_FORM_KEYS: KarutaFormKey[] = ['volitional', 'imperative', 'causative', 'passive', 'causativePassive', 'zaru', 'mai'];
 
-export const KARUTA_SPEEDS: Record<KarutaDifficulty, number> = { beginner: 6.5, advanced: 4.5 };
+export const KARUTA_SPEEDS: Record<KarutaDifficulty, number> = { beginner: 10, advanced: 7, practice: 0 };
 
 const GODAN_ROWS = {
   a: 'わかがさたなばまら',
@@ -234,7 +221,7 @@ export function buildKarutaRound(entry: VerbKarutaEntry, formKey: KarutaFormKey,
 }
 
 export function buildKarutaRounds(difficulty: KarutaDifficulty, count = 10, source: VerbKarutaEntry[] = verbKarutaData): KarutaRound[] {
-  const keys = difficulty === 'beginner' ? BEGINNER_FORM_KEYS : ADVANCED_FORM_KEYS;
+  const keys = difficulty === 'advanced' ? ADVANCED_FORM_KEYS : BEGINNER_FORM_KEYS;
   const entries = shuffle(source).slice(0, count);
   return entries.map((entry, index) => {
     const formKey = keys[Math.floor(Math.random() * keys.length)];
@@ -246,6 +233,69 @@ export function buildRevengeRounds(rounds: KarutaRound[]): KarutaRound[] {
   return rounds.map((round, index) => ({ ...round, id: `${round.id}-revenge-${index}` }));
 }
 
-export function formatPromptJa(round: KarutaRound) {
-  return round.form.promptJa.replace('{verb}', round.entry.dictionary);
+export function formatTargetZh(round: KarutaRound) {
+  const meaning = round.entry.meaningZh.split(/[、，]/)[0];
+  const negative = meaning.startsWith('不') ? `並非${meaning}` : `不${meaning}`;
+  return round.form.targetZh.replace('{meaning}', meaning).replace('{negative}', negative);
+}
+
+export function formatExampleJa(round: KarutaRound, listener: string) {
+  const phrase = getVerbExamplePhrase(round.entry);
+  return `「${phrase}（　）」と${listener}に伝えてください。`;
+}
+
+export function formatMistakeTip(round: KarutaRound) {
+  const { dictionary, group } = round.entry;
+  const { answer } = round;
+  const form = round.form.key;
+
+  if (group === 'kuru') {
+    return `不規則動詞「来る」：来る → ${answer}`;
+  }
+  if (group === 'suru') {
+    if (dictionary === 'する') return `サ變「する」：する → ${answer}`;
+    const stem = dictionary.slice(0, -2);
+    const suffix = answer.slice(stem.length);
+    return `サ變「${dictionary}」：する → ${suffix} → ${answer}`;
+  }
+  if (group === 'ichidan') {
+    const stem = dictionary.slice(0, -1);
+    const suffix = answer.slice(stem.length);
+    return `一段動詞「${dictionary}」：去掉「る」＋「${suffix}」→ ${answer}`;
+  }
+
+  const last = dictionary.slice(-1);
+  if (form === 'te') {
+    const ending = ['いて', 'いで', 'って', 'んで', 'して'].find((value) => answer.endsWith(value)) ?? answer.slice(-2);
+    return `五段動詞「${dictionary}」：語尾「${last}」→「${ending}」→ ${answer}`;
+  }
+  if (form === 'ta') {
+    const ending = ['いた', 'いだ', 'った', 'んだ', 'した'].find((value) => answer.endsWith(value)) ?? answer.slice(-2);
+    return `五段動詞「${dictionary}」：語尾「${last}」→「${ending}」→ ${answer}`;
+  }
+  if (form === 'nai') {
+    return `五段動詞「${dictionary}」：語尾「${last}」→「${answer.slice(-3, -2)}」＋ない → ${answer}`;
+  }
+  if (form === 'potential') {
+    return `五段動詞「${dictionary}」：語尾「${last}」→「${answer.slice(-2, -1)}」＋る → ${answer}`;
+  }
+  if (form === 'volitional') {
+    return `五段動詞「${dictionary}」：語尾「${last}」→「${answer.slice(-2, -1)}」＋う → ${answer}`;
+  }
+  if (form === 'imperative') {
+    return `五段動詞「${dictionary}」：語尾「${last}」→「${answer.slice(-1)}」→ ${answer}`;
+  }
+  if (form === 'causative') {
+    return `五段動詞「${dictionary}」：語尾「${last}」→「${answer.slice(-3, -2)}」＋せる → ${answer}`;
+  }
+  if (form === 'passive') {
+    return `五段動詞「${dictionary}」：語尾「${last}」→「${answer.slice(-3, -2)}」＋れる → ${answer}`;
+  }
+  if (form === 'causativePassive') {
+    return `五段動詞「${dictionary}」：語尾「${last}」→「${answer.slice(-5, -4)}」＋せられる → ${answer}`;
+  }
+  if (form === 'zaru') {
+    return `五段動詞「${dictionary}」：語尾「${last}」→「${answer.slice(-7, -6)}」＋ざるを得ない → ${answer}`;
+  }
+  return `五段動詞「${dictionary}」：辞書形＋まい → ${answer}`;
 }

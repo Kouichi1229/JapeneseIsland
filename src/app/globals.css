@@ -802,6 +802,7 @@ html[data-theme="night-sea"] .shopkeeper-greeting{color:#CBD5E1}
 .karuta-timer-track{flex:1;height:10px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
 .karuta-timer-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#f3c65c,#e26a4a);transition:width .1s linear}
 .karuta-timer span{font-size:.9rem;font-weight:900;font-variant-numeric:tabular-nums;color:#ffe6a8;min-width:42px;text-align:right}
+.karuta-timer-practice{display:flex;align-items:center;justify-content:center;flex:1 1 180px;min-width:140px;padding:7px 12px;border-radius:999px;background:rgba(120,200,160,.15);border:1px solid rgba(160,230,190,.4);color:#d8ffe8;font-size:.8rem;font-weight:900}
 .karuta-controls{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
 .karuta-controls button{border:1px solid rgba(255,230,168,.4);border-radius:999px;padding:8px 11px;background:rgba(15,25,23,.55);color:#f3e9d6;font-size:.74rem;font-weight:800;transition:.15s}
 .karuta-controls button.is-on{background:rgba(242,211,145,.22);border-color:#f2d391;color:#fff3cf}
@@ -819,7 +820,7 @@ html[data-theme="night-sea"] .shopkeeper-greeting{color:#CBD5E1}
 .karuta-rules{display:grid;gap:8px;margin:0 0 18px;padding:0;list-style:none}
 .karuta-rules li{padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.42);border:1px solid rgba(185,159,114,.5);font-size:.82rem;line-height:1.6;color:#4a3a2c}
 .karuta-rules b{color:#8a3b2e}
-.karuta-difficulty-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.karuta-difficulty-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .karuta-difficulty{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;border:2px solid #c9b18a;background:rgba(255,255,255,.45);text-align:left;color:#3a2f26;transition:.16s}
 .karuta-difficulty.is-selected{border-color:#8a3b2e;background:#fff7e6;box-shadow:0 0 0 3px rgba(138,59,46,.15)}
 .karuta-difficulty img{width:56px;height:56px;border-radius:12px;object-fit:cover;border:2px solid #c9b18a;flex:none}
@@ -834,8 +835,11 @@ html[data-theme="night-sea"] .shopkeeper-greeting{color:#CBD5E1}
 .karuta-play{display:grid;gap:12px}
 .karuta-theater{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,rgba(255,249,230,.96),rgba(236,226,203,.94));color:#33291f;border:1px solid #c9b18a;box-shadow:0 12px 28px rgba(0,0,0,.22)}
 .karuta-master{width:64px;height:64px;border-radius:16px;object-fit:cover;border:2px solid #b99f72;background:#fff;flex:none;box-shadow:0 4px 12px rgba(90,70,40,.2)}
-.karuta-theater-copy{min-width:0;display:grid;gap:4px}
-.karuta-scenario{margin:0;font-size:.76rem;font-weight:800;color:#8a5a3b}
+.karuta-theater-copy{min-width:0;display:grid;gap:3px}
+.karuta-scenario{margin:0;font-size:.7rem;font-weight:800;color:#8a5a3b}
+.karuta-target{margin:0;font-size:clamp(1.15rem,2.8vw,1.5rem);font-weight:900;line-height:1.35;color:#8a2f2f;letter-spacing:.02em}
+.karuta-sentence{margin:0;font-size:clamp(1rem,2.2vw,1.22rem);font-weight:900;line-height:1.5;color:#2f261e}
+.karuta-origin{margin:0;font-size:.7rem;font-weight:800;line-height:1.4;color:#6b5a48}
 .karuta-npc-line{margin:0;font-size:clamp(.95rem,2.4vw,1.15rem);font-weight:900;line-height:1.55;color:#2f261e}
 .karuta-instruction{margin:0;font-size:.78rem;font-weight:800;color:#8a3b2e}
 .karuta-dictionary{display:grid;justify-items:center;gap:1px;padding:8px 12px;border-radius:14px;background:#fff8e8;border:1px solid #c9b18a;min-width:110px}
@@ -868,7 +872,7 @@ html[data-theme="night-sea"] .shopkeeper-greeting{color:#CBD5E1}
 .kc-petals{fill:#c4586b;opacity:.8}
 .kc-motif{font-size:25px;font-weight:900;fill:#fff7e6;font-family:serif}
 .kc-seal{font-size:12px;font-weight:900;fill:var(--kc-band)}
-.karuta-card-label{position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%);display:grid;place-items:center;min-height:34%;padding:7px 4px;border-radius:9px;background:var(--karuta-label-bg);color:var(--karuta-label-ink);font-size:clamp(.85rem,1.8vw,1.18rem);font-weight:900;line-height:1.25;word-break:break-word;text-align:center;box-shadow:0 2px 8px rgba(40,30,20,.18);border:1px solid rgba(120,95,65,.35)}
+.karuta-card-label{position:absolute;left:7%;right:7%;top:50%;transform:translateY(-50%);display:grid;place-items:center;min-height:36%;padding:7px 4px;border-radius:9px;background:var(--karuta-label-bg);color:var(--karuta-label-ink);font-size:clamp(1rem,2.2vw,1.4rem);font-weight:900;line-height:1.2;letter-spacing:.01em;word-break:break-word;text-align:center;box-shadow:0 2px 8px rgba(40,30,20,.18);border:1px solid rgba(120,95,65,.35)}
 .karuta-card.is-answer{filter:drop-shadow(0 0 18px #ffe08a) drop-shadow(0 0 30px #ffb84d);z-index:3}
 .karuta-card.is-hit{animation:karuta-card-hit .55s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes karuta-card-hit{0%{transform:scale(1)}35%{transform:translateY(-18px) scale(1.09) rotate(-2deg)}70%{transform:translateY(-6px) scale(1.03)}100%{transform:none}}
@@ -909,7 +913,7 @@ html[data-theme="night-sea"] .shopkeeper-greeting{color:#CBD5E1}
 .karuta-mistake-answer{margin:2px 0;font-size:.8rem;color:#3a2f26}
 .karuta-mistake-answer b{color:#8a2f2f;font-size:.95rem}
 .karuta-mistake-answer span{margin-left:10px;color:#8a7a66;font-size:.72rem}
-.karuta-mistake-formula{margin:2px 0;font-size:.72rem;color:#5c4a38;line-height:1.5}
+.karuta-mistake-formula{margin:2px 0;font-size:.76rem;font-weight:800;color:#5c4a38;line-height:1.5}
 .karuta-mistake-mnemonic{margin:2px 0 0;font-size:.72rem;color:#6b5a48;line-height:1.5}
 .karuta-perfect{padding:14px;border-radius:14px;background:rgba(255,246,204,.7);border:1px solid #d9b95c;text-align:center}
 .karuta-perfect strong{display:block;font-size:1.05rem;color:#7a5a10;margin-bottom:4px}
@@ -961,6 +965,10 @@ html[data-theme="night-sea"] .karuta-difficulty-copy small,
 html[data-theme="night-sea"] .karuta-difficulty-copy em{color:#94A3B8}
 html[data-theme="night-sea"] .karuta-theater{background:linear-gradient(135deg,rgba(30,41,59,.97),rgba(20,30,46,.95));border-color:#475569;color:#E2E8F0}
 html[data-theme="night-sea"] .karuta-scenario{color:#B2A3B5}
+html[data-theme="night-sea"] .karuta-target{color:#ffb3bf}
+html[data-theme="night-sea"] .karuta-sentence{color:#F1F5F9}
+html[data-theme="night-sea"] .karuta-origin{color:#CBD5E1}
+html[data-theme="night-sea"] .karuta-timer-practice{background:rgba(80,160,120,.2);border-color:#4a7c62;color:#d8ffe8}
 html[data-theme="night-sea"] .karuta-npc-line{color:#F1F5F9}
 html[data-theme="night-sea"] .karuta-instruction{color:#ffb3bf}
 html[data-theme="night-sea"] .karuta-dictionary{background:rgba(15,23,42,.8);border-color:#475569}
@@ -997,6 +1005,10 @@ html[data-theme="milk-tea"] .karuta-opponent span{color:#6b5a48}
 html[data-theme="milk-tea"] .karuta-controls button{background:#FAF8D4;border-color:#C3BAAA;color:#3E3639}
 html[data-theme="milk-tea"] .karuta-controls button.is-on{background:#91818A;border-color:#91818A;color:#fff}
 html[data-theme="milk-tea"] .karuta-timer span{color:#5c2a22}
+html[data-theme="milk-tea"] .karuta-target{color:#8a2f2f}
+html[data-theme="milk-tea"] .karuta-sentence{color:#2f261e}
+html[data-theme="milk-tea"] .karuta-origin{color:#6b5a48}
+html[data-theme="milk-tea"] .karuta-timer-practice{background:#EAF5EA;border-color:#A9C9A9;color:#2F5F45}
 html[data-theme="milk-tea"] .karuta-table-head{color:#3a2f26;text-shadow:0 1px 2px rgba(255,255,255,.5)}
 html[data-theme="milk-tea"] .karuta-combo{color:#8a3b2e}
 html[data-theme="milk-tea"] .karuta-feedback{background:rgba(255,252,244,.8);border-color:#C3BAAA;color:#3a2f26}
@@ -1051,11 +1063,15 @@ html[data-theme="milk-tea"] .karuta-scoreline{color:#6b5a48}
   .karuta-timer{flex-basis:110px;min-width:90px}
   .karuta-timer-track{height:7px}
   .karuta-timer span{font-size:.74rem;min-width:34px}
+  .karuta-timer-practice{flex-basis:110px;min-width:90px;padding:4px 8px;font-size:.64rem}
   .karuta-controls button{padding:5px 8px;font-size:.64rem}
   .karuta-play{gap:6px}
   .karuta-theater{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:6px 8px;border-radius:12px}
   .karuta-master{width:42px;height:42px;border-radius:10px}
-  .karuta-scenario{font-size:.64rem}
+  .karuta-scenario{font-size:.62rem}
+  .karuta-target{font-size:1.08rem;line-height:1.3}
+  .karuta-sentence{font-size:.9rem;line-height:1.35}
+  .karuta-origin{font-size:.6rem}
   .karuta-npc-line{font-size:.8rem;line-height:1.35}
   .karuta-instruction{font-size:.66rem}
   .karuta-dictionary{grid-column:auto;display:grid;min-width:84px;padding:4px 8px}
@@ -1065,7 +1081,7 @@ html[data-theme="milk-tea"] .karuta-scoreline{color:#6b5a48}
   .karuta-table-head{font-size:.62rem;margin-bottom:4px}
   .karuta-card-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .karuta-card{aspect-ratio:auto;height:clamp(72px,calc((100dvh - 215px)/2),118px);border-radius:10px}
-  .karuta-card-label{font-size:.74rem;padding:3px 2px;border-radius:6px;min-height:48%}
+  .karuta-card-label{font-size:.92rem;padding:3px 2px;border-radius:6px;min-height:52%}
   .karuta-feedback{min-height:0;padding:5px 9px;border-radius:10px}
   .karuta-feedback strong{font-size:.74rem}
   .karuta-feedback p{font-size:.68rem}
