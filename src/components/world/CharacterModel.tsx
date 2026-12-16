@@ -10,6 +10,7 @@ import type {
   CharacterHeadwear,
   CharacterOutfit,
   CharacterPet,
+  CharacterPose,
 } from '../../types';
 
 export const HAIR_COLOR_HEX: Record<CharacterHairColor, string> = {
@@ -562,6 +563,8 @@ export interface CharacterModelProps {
   stateRef?: React.MutableRefObject<{ moving: boolean }>;
   /** 觀光 NPC 打招呼：舉起右手揮手 */
   wave?: boolean;
+  /** 拍照模式姿勢：比耶、舉雙手、坐在河堤 */
+  pose?: CharacterPose;
   showPet?: boolean;
   scale?: number;
   position?: [number, number, number];
@@ -574,6 +577,7 @@ export default function CharacterModel({
   celebrate = 0,
   stateRef,
   wave = false,
+  pose = 'none',
   showPet = true,
   scale = 1,
   position = [0, 0, 0],
@@ -598,17 +602,25 @@ export default function CharacterModel({
     const isMoving = stateRef?.current.moving ?? moving;
     if (inner.current) {
       const hop = celebrating ? Math.sin((elapsed / 0.95) * Math.PI) * 0.3 : 0;
-      inner.current.position.y = hop + (isMoving ? Math.abs(Math.sin(t * 9)) * 0.04 : Math.sin(t * 1.8) * 0.02);
+      const idleBob = isMoving ? Math.abs(Math.sin(t * 9)) * 0.04 : Math.sin(t * 1.8) * 0.02;
+      inner.current.position.y = (pose === 'sit' ? -0.17 : hop + idleBob);
       inner.current.rotation.y = celebrating ? (elapsed / 0.95) * Math.PI * 2 : 0;
     }
-    const swing = isMoving ? Math.sin(t * 9) * 0.62 : Math.sin(t * 1.6) * 0.05;
-    if (leftArm.current) leftArm.current.rotation.x = swing;
+    const swing = isMoving && pose === 'none' ? Math.sin(t * 9) * 0.62 : Math.sin(t * 1.6) * 0.05;
+    if (leftArm.current) leftArm.current.rotation.x = pose === 'none' ? swing : 0;
     if (rightArm.current) {
-      rightArm.current.rotation.x = -swing;
-      rightArm.current.rotation.z = wave ? -2.05 + Math.sin(t * 9) * 0.36 : 0;
+      rightArm.current.rotation.x = pose === 'none' ? -swing : 0;
+      if (pose === 'cheer') rightArm.current.rotation.z = -2.25 - Math.sin(t * 4) * 0.08;
+      else if (pose === 'peace') rightArm.current.rotation.z = -2.15 + Math.sin(t * 5) * 0.1;
+      else rightArm.current.rotation.z = wave ? -2.05 + Math.sin(t * 9) * 0.36 : 0;
     }
-    if (leftLeg.current) leftLeg.current.rotation.x = -swing * 0.8;
-    if (rightLeg.current) rightLeg.current.rotation.x = swing * 0.8;
+    if (leftArm.current) {
+      if (pose === 'cheer') leftArm.current.rotation.z = 2.25 + Math.sin(t * 4) * 0.08;
+      else if (pose === 'sit') leftArm.current.rotation.z = -0.45;
+      else leftArm.current.rotation.z = 0;
+    }
+    if (leftLeg.current) leftLeg.current.rotation.x = pose === 'sit' ? -1.4 : -swing * 0.8;
+    if (rightLeg.current) rightLeg.current.rotation.x = pose === 'sit' ? -1.35 : swing * 0.8;
   });
 
   const hairColor = HAIR_COLOR_HEX[appearance.hairColor] ?? HAIR_COLOR_HEX.chestnut;

@@ -1,5 +1,5 @@
 export type JLPTLevel = 'pre-jlpt' | 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
-export type LandmarkType = 'fuji-shrine' | 'fushimi-torii' | 'itsukushima' | 'himeji-castle' | 'furano-flower' | 'kinkakuji' | 'nara-pagoda' | 'kawagoe-clock' | 'shirakawa-house' | 'fuji-tv' | 'snow-corridor' | 'arashiyama-bridge' | 'hakone-onsen' | 'byodoin';
+export type LandmarkType = 'fuji-shrine' | 'fushimi-torii' | 'itsukushima' | 'himeji-castle' | 'furano-flower' | 'kinkakuji' | 'nara-pagoda' | 'kawagoe-clock' | 'shirakawa-house' | 'fuji-tv' | 'snow-corridor' | 'arashiyama-bridge' | 'hakone-onsen' | 'byodoin' | 'canal';
 export type IslandSeason = 'spring' | 'summer' | 'autumn' | 'winter';
 export type CharacterHeadwear =
   | 'none'
@@ -36,6 +36,8 @@ export type CharacterOutfit =
   | 'shirakawa-cloak'
   | 'hakone-yukata';
 export type CharacterPet = 'none' | 'shiba' | 'rabbit' | 'seagull' | 'kitsune';
+/** 網美拍照模式的角色姿勢 */
+export type CharacterPose = 'none' | 'peace' | 'cheer' | 'sit';
 export type SpotKind = 'shrine' | 'tower' | 'bridge' | 'garden' | 'market' | 'mountain' | 'onsen' | 'castle' | 'lake' | 'museum';
 export interface IslandSpot {
   id: string;
@@ -55,7 +57,7 @@ export interface CharacterAppearance {
 export interface Island {
   id: string;
   name: string;
-  region: 'foundation' | 'semantic';
+  region: 'foundation' | 'semantic' | 'secret';
   subtitle: string;
   description: string;
   themeColor: string;
@@ -66,6 +68,11 @@ export interface Island {
   season: IslandSeason;
   prefecture: string;
   spots: IslandSpot[];
+  /** 無橋樑的海外秘境：只能透過港口傳送陣前往 */
+  hidden?: boolean;
+  shape?: 'round' | 'canal';
+  /** 長型運河島的實際尺寸（寬, 長） */
+  size?: [number, number];
 }
 export interface GrammarExample { japanese: string; chinese: string; context?: string }
 export interface GrammarItem { id: string; islandId: string; pattern: string; jlptLevel: JLPTLevel; connection: string; nuanceTags: string[]; explanationZh: string; comparisonNote: string; restrictions?: string; examples: GrammarExample[]; relatedIds: string[] }

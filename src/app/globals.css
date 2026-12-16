@@ -1214,3 +1214,121 @@ html[data-theme="night-sea"] .changelog-action:hover{background:#c4b6c7}
   .world-controls-hint{top:8px;max-width:calc(100% - 16px);font-size:10px;padding:4px 9px}
   .changelog-modal{width:100%;max-width:560px;max-height:85dvh;padding:22px 17px calc(18px + env(safe-area-inset-bottom));border-radius:18px}
 }
+
+/* === Onboarding Guide: 日系旅遊手札風 4 步導覽 === */
+.onboarding-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;background:rgba(20,28,38,.55);backdrop-filter:blur(8px)}
+.onboarding-card{position:relative;width:min(480px,100%);max-height:min(88vh,720px);overflow-y:auto;padding:24px 24px 20px;border-radius:22px;border:1px solid #d9c7a8;background:repeating-linear-gradient(0deg,rgba(0,0,0,.018) 0 1px,transparent 1px 26px),linear-gradient(155deg,#fffaf0 0%,#f7efdd 58%,#f1e8d6 100%);color:#3b3630;box-shadow:0 28px 80px rgba(16,24,34,.42),inset 0 1px rgba(255,255,255,.8)}
+.onboarding-tape{position:absolute;top:-12px;left:50%;width:96px;height:24px;transform:translateX(-50%) rotate(-2.5deg);background:linear-gradient(90deg,rgba(241,196,156,.85),rgba(230,175,131,.78));border-left:1px dashed rgba(255,255,255,.6);border-right:1px dashed rgba(255,255,255,.6);box-shadow:0 4px 10px rgba(90,60,30,.16)}
+.onboarding-skip{position:absolute;right:14px;top:13px;border:0;border-radius:999px;padding:5px 10px;background:rgba(120,100,80,.12);color:#6a5a49;font-size:11px;font-weight:800}
+.onboarding-skip:hover{background:rgba(120,100,80,.2)}
+.onboarding-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 84px 6px 0}
+.onboarding-badge{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;background:#ead9bd;color:#7a5a33;font-size:10px;font-weight:900;letter-spacing:.14em}
+.onboarding-step-count{font-size:11px;font-weight:800;color:#8a7a66}
+.onboarding-illustration{position:relative;display:grid;place-items:center;width:100%;height:108px;margin:10px 0 6px;border-radius:16px;border:1px dashed #d6c3a2;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.85),rgba(247,235,213,.55) 65%,rgba(240,226,201,.35));overflow:hidden}
+.onboarding-illustration-icon{font-size:54px;filter:drop-shadow(0 6px 12px rgba(120,90,50,.22))}
+.onboarding-stamp{position:absolute;right:12px;bottom:10px;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:2px solid rgba(196,79,63,.55);color:rgba(196,79,63,.8);font-family:'Yomogi','Klee One',cursive;font-size:13px;font-weight:800;transform:rotate(-12deg);letter-spacing:.05em}
+.onboarding-kicker{margin:12px 0 2px;font-size:10px;font-weight:900;letter-spacing:.18em;color:#a3763f}
+.onboarding-card h2{margin:0 0 8px;font-family:'Klee One','Yomogi',cursive;font-size:clamp(1.25rem,4.4vw,1.6rem);line-height:1.35;color:#3b332b}
+.onboarding-body{margin:0 0 12px;font-size:.9rem;line-height:1.8;color:#5a5047}
+.onboarding-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;list-style:none}
+.onboarding-chips li{padding:5px 9px;border-radius:999px;border:1px solid #dcc9a8;background:rgba(255,255,255,.7);color:#6b5a43;font-size:11px;font-weight:750}
+.onboarding-dots{display:flex;justify-content:center;gap:7px;margin:2px 0 14px}
+.onboarding-dot{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:#d6c5a8;transition:transform .16s ease,background .16s ease,width .16s ease}
+.onboarding-dot.active{width:22px;border-radius:999px;background:#b8844f}
+.onboarding-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.onboarding-ghost{border:1px solid #cdb995;border-radius:999px;padding:9px 14px;background:transparent;color:#6b5a43;font-size:.82rem;font-weight:800}
+.onboarding-ghost:disabled{opacity:.35;cursor:not-allowed}
+.onboarding-primary{border:0;border-radius:999px;padding:11px 18px;background:linear-gradient(135deg,#c98a4f,#a9622f);color:#fff8ee;font-size:.86rem;font-weight:900;box-shadow:0 8px 18px rgba(169,98,47,.28)}
+.onboarding-primary:hover{transform:translateY(-1px)}
+html[data-theme="night-sea"] .onboarding-card{border-color:#475569;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 26px),linear-gradient(155deg,#1e293b,#0f172a);color:#e2e8f0;box-shadow:0 28px 80px rgba(0,0,0,.6)}
+html[data-theme="night-sea"] .onboarding-card h2{color:#f1f5f9}
+html[data-theme="night-sea"] .onboarding-body{color:#cbd5e1}
+html[data-theme="night-sea"] .onboarding-badge{background:#334155;color:#c4b5fd}
+html[data-theme="night-sea"] .onboarding-step-count{color:#94a3b8}
+html[data-theme="night-sea"] .onboarding-illustration{border-color:#475569;background:radial-gradient(circle at 30% 30%,rgba(51,65,85,.85),rgba(15,23,42,.6))}
+html[data-theme="night-sea"] .onboarding-kicker{color:#c4b5fd}
+html[data-theme="night-sea"] .onboarding-chips li{background:rgba(30,41,59,.8);border-color:#475569;color:#cbd5e1}
+html[data-theme="night-sea"] .onboarding-dot{background:#475569}
+html[data-theme="night-sea"] .onboarding-dot.active{background:#c4b5fd}
+html[data-theme="night-sea"] .onboarding-ghost{border-color:#475569;color:#cbd5e1}
+html[data-theme="night-sea"] .onboarding-skip{background:rgba(148,163,184,.18);color:#cbd5e1}
+html[data-theme="night-sea"] .onboarding-primary{background:linear-gradient(135deg,#c4b5fd,#8b7bd8);color:#0f172a;box-shadow:0 8px 18px rgba(139,123,216,.3)}
+
+/* === 無橋秘境：3 選 1 解鎖進度 === */
+.secret-conditions{display:grid;gap:8px;margin:10px 0}
+.secret-lock-title{margin:0 0 2px;font-size:.8rem;font-weight:900;color:#9a5a3f}
+.secret-condition{padding:8px 10px;border:1px solid #d9c7a8;border-radius:11px;background:rgba(255,255,255,.62)}
+.secret-condition>span{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;font-size:.76rem;font-weight:850;color:#5c4c3c}
+.secret-condition em{font-style:normal;font-size:.66rem;font-weight:650;color:#8a7a66}
+.secret-condition.done{border-color:#8fc9a2;background:rgba(226,246,232,.75)}
+.secret-condition.done>span{color:#2f6b47}
+.secret-bar{height:5px;margin-top:6px;border-radius:999px;background:rgba(120,100,80,.18);overflow:hidden}
+.secret-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#e3a45a,#c96a8b);transition:width .3s ease}
+.secret-condition.done .secret-bar i{background:linear-gradient(90deg,#7cc79a,#4d9e72)}
+.secret-unlock-button{align-self:start;border:0;border-radius:999px;padding:8px 13px;background:linear-gradient(135deg,#e0a15c,#bf6a3c);color:#fff8ee;font-size:.76rem;font-weight:900;box-shadow:0 6px 14px rgba(191,106,60,.25)}
+.secret-travel-button{border:0;border-radius:999px;padding:8px 13px;background:linear-gradient(135deg,#66d7e8,#3b8fd0);color:#062a3a;font-size:.76rem;font-weight:900;box-shadow:0 6px 14px rgba(59,143,208,.28)}
+.portal-island-btn.secret{grid-column:1/-1;border-style:dashed;border-color:#d9a86a;background:linear-gradient(135deg,rgba(255,250,240,.96),rgba(250,238,246,.92))}
+.portal-island-btn.secret.locked{border-color:#c8b79c;background:linear-gradient(135deg,rgba(252,248,240,.94),rgba(240,236,230,.9))}
+.portal-island-btn.secret.unlocked{border-color:#8fcfd8;background:linear-gradient(135deg,rgba(240,253,255,.96),rgba(246,240,255,.92));box-shadow:0 8px 20px rgba(59,143,208,.16)}
+.portal-island-btn.secret .portal-island-top strong{color:#5b4636}
+.portal-island-btn.secret .portal-pct{background:#f6e3c8;color:#8a5a2c}
+.portal-island-btn.secret.unlocked .portal-pct{background:#d9f3f8;color:#1f6a80}
+.preview-secret{margin-top:10px;padding:10px;border:1px dashed #d9b98a;border-radius:13px;background:rgba(255,251,241,.75)}
+.secret-unlock-toast{background:linear-gradient(135deg,#2f4858,#4d3b5f);border-color:rgba(255,183,209,.5)}
+html[data-theme="night-sea"] .secret-lock-title{color:#f0b9a0}
+html[data-theme="night-sea"] .secret-condition{background:rgba(15,23,42,.6);border-color:#475569}
+html[data-theme="night-sea"] .secret-condition>span{color:#cbd5e1}
+html[data-theme="night-sea"] .secret-condition em{color:#94a3b8}
+html[data-theme="night-sea"] .secret-condition.done{background:rgba(20,50,40,.6);border-color:#3f7a5c}
+html[data-theme="night-sea"] .secret-condition.done>span{color:#a7e3bd}
+html[data-theme="night-sea"] .secret-bar{background:#334155}
+html[data-theme="night-sea"] .portal-island-btn.secret{background:linear-gradient(135deg,#1e293b,#0f172a);border-color:#475569}
+html[data-theme="night-sea"] .portal-island-btn.secret .portal-island-top strong{color:#f1f5f9}
+html[data-theme="night-sea"] .portal-island-btn.secret .portal-pct{background:#334155;color:#e2e8f0}
+html[data-theme="night-sea"] .preview-secret{background:rgba(15,23,42,.55);border-color:#475569}
+html[data-theme="milk-tea"] .preview-secret{background:rgba(255,251,241,.8)}
+
+/* === 四季彩・網美運河長島（秘境觀光模式） === */
+.canal-walk-shell{background:#0b1b26}
+.canal-hud{max-width:min(370px,calc(100vw - 28px))}
+.canal-firework-button{position:absolute;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:22;display:inline-flex;align-items:center;gap:8px;padding:11px 17px;border:1px solid #ffd8a8;border-radius:999px;background:linear-gradient(135deg,rgba(52,26,64,.94),rgba(22,30,56,.94));color:#fff3d6;font-size:14px;font-weight:900;line-height:1;box-shadow:0 12px 28px rgba(0,0,0,.45),0 0 24px rgba(255,168,96,.35);backdrop-filter:blur(8px);transition:transform .15s ease,box-shadow .15s ease}
+.canal-firework-button b{font-size:20px;line-height:1;animation:canal-firework-pulse 1.9s ease-in-out infinite}
+.canal-firework-button:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 16px 34px rgba(0,0,0,.5),0 0 30px rgba(255,168,96,.5)}
+.canal-firework-button:active{transform:scale(.95)}
+@keyframes canal-firework-pulse{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.14) rotate(-6deg)}}
+.canal-photo-bar{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:26;display:grid;gap:8px;width:min(560px,calc(100vw - 24px));padding:12px 14px;border:1px solid rgba(255,255,255,.28);border-radius:18px;background:rgba(12,20,32,.74);color:#f1f5f9;backdrop-filter:blur(14px);box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.canal-photo-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.canal-photo-title strong{font-size:.86rem}
+.canal-photo-title span{font-size:.66rem;color:#cbd5e1}
+.canal-pose-row{display:flex;gap:6px}
+.canal-pose-btn{flex:1 1 0;display:grid;place-items:center;gap:2px;padding:8px 4px;border:1px solid rgba(255,255,255,.24);border-radius:12px;background:rgba(255,255,255,.08);color:#e2e8f0;font-size:10px;font-weight:800;line-height:1.3;transition:background .15s ease,border-color .15s ease,box-shadow .15s ease}
+.canal-pose-btn b{font-size:21px;line-height:1}
+.canal-pose-btn.active{border-color:#ffd6a5;background:linear-gradient(135deg,rgba(255,183,120,.38),rgba(255,140,180,.32));color:#fff7e8;box-shadow:0 0 18px rgba(255,183,120,.4)}
+.canal-photo-exit{justify-self:end;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 13px;background:rgba(255,255,255,.12);color:#f1f5f9;font-size:.74rem;font-weight:850}
+.canal-photo-exit:hover{background:rgba(255,255,255,.2)}
+.canal-yatai-sign{display:inline-block;padding:5px 10px;border:1px solid #ffd9a3;border-radius:999px;background:rgba(255,248,228,.94);color:#6b4a1f;font-size:10px;font-weight:900;white-space:nowrap;box-shadow:0 4px 14px rgba(90,50,20,.25);transition:transform .15s ease,box-shadow .15s ease}
+.canal-yatai-sign.active{background:#fff2c9;box-shadow:0 0 18px rgba(255,205,120,.8)}
+.canal-yatai-prompt{display:inline-block;padding:7px 12px;border:1px solid #ffcf7a;border-radius:999px;background:linear-gradient(135deg,#fff3cf,#ffdca1);color:#6a4310;font-size:11px;font-weight:900;white-space:nowrap;box-shadow:0 8px 20px rgba(255,170,60,.35);animation:canal-prompt-pop .5s ease}
+@keyframes canal-prompt-pop{from{transform:scale(.8);opacity:.4}to{transform:scale(1);opacity:1}}
+.canal-spot-label{display:inline-block;padding:4px 9px;border:1px solid #ffe2a8;border-radius:999px;background:rgba(255,251,235,.94);color:#6d4f1f;font-size:10px;font-weight:900;white-space:nowrap;box-shadow:0 4px 12px rgba(90,60,20,.24)}
+.canal-spot-label.visited{border-color:#a7e3bd;background:rgba(233,251,240,.95);color:#276b45}
+.canal-walk-hint{display:flex;align-items:center;gap:8px;pointer-events:auto}
+.canal-walk-hint span{flex:1 1 auto}
+.canal-walk-hint button{flex:none;width:22px;height:22px;border:0;border-radius:50%;background:rgba(0,0,0,.08);color:inherit;font-size:.95rem;line-height:1}
+html[data-theme="night-sea"] .canal-walk-hint{background:rgba(15,23,42,.85);color:#e2e8f0;border-color:#64748b}
+@media(max-width:767px){
+  .canal-firework-button{right:10px;bottom:calc(84px + env(safe-area-inset-bottom));padding:9px 13px;font-size:12px;gap:6px}
+  .canal-firework-button b{font-size:17px}
+  .canal-photo-bar{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));transform:none;width:auto;padding:10px 11px}
+  .canal-photo-title span{display:none}
+  .canal-pose-btn{padding:7px 2px;font-size:9px}
+  .canal-pose-btn b{font-size:18px}
+  .canal-walk-hint{bottom:calc(78px + env(safe-area-inset-bottom))}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .canal-firework-button{right:8px;bottom:calc(66px + env(safe-area-inset-bottom));padding:8px 11px;font-size:11px}
+  .canal-photo-bar{padding:8px 10px;gap:5px;bottom:calc(8px + env(safe-area-inset-bottom))}
+  .canal-photo-title{display:none}
+  .canal-walk-hint{display:none}
+}
+.preview-walk-button:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.25)}

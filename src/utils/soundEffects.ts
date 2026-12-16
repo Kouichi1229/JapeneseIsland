@@ -114,3 +114,21 @@ export function playKarutaFinish() {
     tone({ frequency, duration: 0.36, type: 'sine', gain: 0.09, delay: index * 0.11 });
   });
 }
+
+/** 和風煙火：咻——砰！的雙段音效 */
+export function playFireworkSound() {
+  if (!soundEnabled) return;
+  tone({ frequency: 640, duration: 0.55, type: 'sawtooth', gain: 0.045, endFrequency: 1900 });
+  noiseBurst(0.5, 0.09, 0, 2400);
+  tone({ frequency: 158, duration: 0.5, type: 'sine', gain: 0.24, delay: 0.52, endFrequency: 46 });
+  noiseBurst(0.62, 0.26, 0.52, 720);
+  tone({ frequency: 920, duration: 0.26, type: 'triangle', gain: 0.05, delay: 0.54 });
+}
+
+/** 屋台買三色糰子的可愛音效 */
+export function playDangoChime() {
+  if (!soundEnabled) return;
+  [659.25, 783.99, 1046.5].forEach((frequency, index) => {
+    tone({ frequency, duration: 0.18, type: 'triangle', gain: 0.09, delay: index * 0.07 });
+  });
+}
