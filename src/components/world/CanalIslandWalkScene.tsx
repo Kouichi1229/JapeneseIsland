@@ -35,11 +35,58 @@ export type CanalFirework = {
   shape: CanalFireworkShape;
 };
 
-const YATAI = [
-  { x: 11.9, z: 47, side: 1, color: '#c94f3f', name: '章魚燒' },
-  { x: -11.9, z: 37, side: -1, color: '#3f6fa8', name: '蘋果糖' },
-  { x: 11.9, z: 31, side: 1, color: '#7a4a8f', name: '刨冰' },
-  { x: -11.9, z: 27.5, side: -1, color: '#c07a3a', name: '撈金魚' },
+type YataiStall = {
+  id: 'dango' | 'takoyaki' | 'apple' | 'yakisoba';
+  x: number;
+  z: number;
+  side: number;
+  color: string;
+  name: string;
+  emoji: string;
+  line: string;
+};
+
+const YATAI: YataiStall[] = [
+  {
+    id: 'dango',
+    x: 11.9,
+    z: 47,
+    side: 1,
+    color: '#e8849a',
+    name: '糰子',
+    emoji: '🍡',
+    line: '🍡 三色花見糰子（醬油・紅豆・抹茶）一串 300 円，今天免費請你吃！',
+  },
+  {
+    id: 'takoyaki',
+    x: -11.9,
+    z: 37,
+    side: -1,
+    color: '#c94f3f',
+    name: '章魚燒',
+    emoji: '🐙',
+    line: '🐙 現烤明石章魚燒！小心燙，熱騰騰最好吃～',
+  },
+  {
+    id: 'apple',
+    x: 11.9,
+    z: 31,
+    side: 1,
+    color: '#b8362f',
+    name: '蘋果糖',
+    emoji: '🍎',
+    line: '🍎 亮晶晶祭典蘋果糖，咬下去卡滋一聲！',
+  },
+  {
+    id: 'yakisoba',
+    x: -11.9,
+    z: 27.5,
+    side: -1,
+    color: '#b06a2c',
+    name: '炒麵',
+    emoji: '🍜',
+    line: '🍜 鐵板醬汁日式炒麵，加紅薑與海苔超對味！',
+  },
 ];
 
 const SPOT_POINTS = [
@@ -484,17 +531,311 @@ function SnowLanterns({ theme }: { theme: WorldTheme }) {
   </group>)}</>;
 }
 
-function Yatai({ x, z, side, color, theme, active, onBuy, showLabel }: {
+/** 春天河段：朱紅春日燈籠（石座＋朱紅木柱＋六角和紙燈箱＋黑瓦頂蓋） */
+function KasugaLanterns({ theme }: { theme: WorldTheme }) {
+  const night = theme === 'night';
+  const rows = [29, 34.5, 39.5, 44.5, 49];
+  return <>{[-1, 1].map((side) => rows.map((z, index) => <group key={`kasuga-${side}-${z}`} position={[side * 12.9, WALK_Y, z]}>
+    <mesh position={[0, 0.12, 0]} castShadow>
+      <cylinderGeometry args={[0.3, 0.36, 0.24, 6]} />
+      <meshStandardMaterial color="#b6b0a2" roughness={0.96} flatShading />
+    </mesh>
+    <mesh position={[0, 0.72, 0]} castShadow>
+      <boxGeometry args={[0.16, 1.02, 0.16]} />
+      <meshStandardMaterial color="#b8402f" roughness={0.85} flatShading />
+    </mesh>
+    <mesh position={[0, 1.25, 0]}>
+      <boxGeometry args={[0.46, 0.08, 0.46]} />
+      <meshStandardMaterial color="#8f3025" roughness={0.9} flatShading />
+    </mesh>
+    <mesh position={[0, 1.54, 0]}>
+      <cylinderGeometry args={[0.29, 0.29, 0.52, 6]} />
+      <meshStandardMaterial color={night ? '#ffe4b0' : '#f6ecd6'} emissive={NIGHT_AMBER} emissiveIntensity={night ? 2.3 : 0.12} roughness={0.86} flatShading />
+    </mesh>
+    <mesh position={[0, 1.88, 0]} rotation={[0, Math.PI / 6, 0]}>
+      <coneGeometry args={[0.44, 0.26, 6]} />
+      <meshStandardMaterial color="#2f2b2c" roughness={0.9} flatShading />
+    </mesh>
+    {night && side === 1 && index === 0 && <pointLight position={[0, 1.58, 0]} color={NIGHT_AMBER} intensity={0.9} distance={5} decay={2} />}
+  </group>))}</>;
+}
+
+/** 夏・秋・冬三河段：黑色鑄鐵燈柱＋暖白玻璃燈罩的一般復古和風路燈 */
+function RetroStreetLamps({ theme }: { theme: WorldTheme }) {
+  const night = theme === 'night';
+  const rows = [22, 14, 6, -2, -10, -18, -26, -34, -42, -50];
+  return <>{[-1, 1].map((side) => rows.map((z, index) => <group key={`lamp-${side}-${z}`} position={[side * 12.2, WALK_Y, z]}>
+    <mesh position={[0, 0.12, 0]}>
+      <cylinderGeometry args={[0.2, 0.26, 0.24, 8]} />
+      <meshStandardMaterial color="#2b2b2e" roughness={0.7} metalness={0.35} />
+    </mesh>
+    <mesh position={[0, 1.36, 0]} castShadow>
+      <cylinderGeometry args={[0.055, 0.075, 2.5, 6]} />
+      <meshStandardMaterial color="#26262a" roughness={0.6} metalness={0.42} />
+    </mesh>
+    <mesh position={[0, 2.66, 0]}>
+      <sphereGeometry args={[0.2, 12, 10]} />
+      <meshStandardMaterial color={night ? '#ffe9c4' : '#f4efe0'} emissive={NIGHT_AMBER} emissiveIntensity={night ? 2.1 : 0.1} roughness={0.5} />
+    </mesh>
+    <mesh position={[0, 2.9, 0]}>
+      <coneGeometry args={[0.17, 0.18, 8]} />
+      <meshStandardMaterial color="#26262a" roughness={0.7} metalness={0.4} />
+    </mesh>
+    {night && index % 5 === 0 && <pointLight position={[0, 2.6, 0]} color={NIGHT_AMBER} intensity={0.55} distance={4.6} decay={2} />}
+  </group>))}</>;
+}
+
+type Roamer = {
   x: number;
-  z: number;
-  side: number;
-  color: string;
+  z0: number;
+  amp: number;
+  speed: number;
+  phase: number;
+  body: string;
+  hair: string;
+  line: string;
+};
+
+const ROAMERS: Roamer[] = [
+  { x: -10.4, z0: 20, amp: 9, speed: 0.1, phase: 0.4, body: '#f2a7b8', hair: '#2b2330', line: 'こんにちは！この運河、どこを撮っても絵になるね！' },
+  { x: 10.5, z0: -6, amp: 11, speed: 0.08, phase: 1.7, body: '#7fb6e8', hair: '#33283d', line: '写真を撮りながら、のんびり歩くのが最高！' },
+  { x: -10.6, z0: -30, amp: 7, speed: 0.12, phase: 3.1, body: '#f6d38a', hair: '#3a2c24', line: '冬の雪灯籠、とってもきれいだよ！' },
+  { x: 10.6, z0: 36, amp: 6, speed: 0.09, phase: 2.2, body: '#a4f0b8', hair: '#2b2330', line: '屋台の匂いにつられちゃった…何を買おうかな？' },
+  { x: -10.2, z0: 2, amp: 12, speed: 0.07, phase: 4.4, body: '#c9a8f2', hair: '#2b2330', line: '桜も紅葉も雪も、同じ川で見られるなんて不思議！' },
+];
+
+function roamerPose(index: number, time: number) {
+  const roamer = ROAMERS[index];
+  return { x: roamer.x, z: roamer.z0 + Math.sin(time * roamer.speed + roamer.phase) * roamer.amp };
+}
+
+function TouristNpc({ index, near }: { index: number; near: boolean }) {
+  const roamer = ROAMERS[index];
+  const group = useRef<THREE.Group>(null);
+  const arm = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (!group.current) return;
+    const time = clock.elapsedTime;
+    const pose = roamerPose(index, time);
+    group.current.position.set(pose.x, WALK_Y + Math.abs(Math.sin(time * 6 + index)) * 0.03, pose.z);
+    const heading = Math.cos(time * roamer.speed + roamer.phase) >= 0 ? 0 : Math.PI;
+    group.current.rotation.y = heading;
+    if (arm.current) arm.current.rotation.z = near ? -2.05 + Math.sin(time * 8) * 0.35 : -0.2;
+  });
+  return <group ref={group}>
+    <mesh position={[0, 0.62, 0]} castShadow>
+      <capsuleGeometry args={[0.2, 0.42, 4, 8]} />
+      <meshStandardMaterial color={roamer.body} roughness={0.85} flatShading />
+    </mesh>
+    <mesh position={[0, 1.22, 0]} castShadow>
+      <sphereGeometry args={[0.25, 14, 12]} />
+      <meshStandardMaterial color="#f4cba7" roughness={0.8} />
+    </mesh>
+    <mesh position={[0, 1.3, -0.02]}>
+      <sphereGeometry args={[0.26, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.6]} />
+      <meshStandardMaterial color={roamer.hair} roughness={0.85} flatShading />
+    </mesh>
+    <group ref={arm} position={[0.24, 0.85, 0]}>
+      <mesh position={[0, 0.18, 0]}>
+        <capsuleGeometry args={[0.06, 0.28, 3, 6]} />
+        <meshStandardMaterial color={roamer.body} flatShading />
+      </mesh>
+    </group>
+    <mesh position={[-0.24, 0.72, 0]} rotation={[0, 0, 0.4]}>
+      <capsuleGeometry args={[0.06, 0.28, 3, 6]} />
+      <meshStandardMaterial color={roamer.body} flatShading />
+    </mesh>
+    {near && <Html position={[0, 2.05, 0]} center distanceFactor={13} zIndexRange={[12, 0]} style={{ pointerEvents: 'none' }}>
+      <span className="canal-npc-bubble">👋 {roamer.line}</span>
+    </Html>}
+  </group>;
+}
+
+type EasterEgg = { id: string; kind: 'cat' | 'tiger' | 'detective'; x: number; z: number; line: string };
+
+const EASTER_EGGS: EasterEgg[] = [
+  { id: 'egg-cat', kind: 'cat', x: 9.1, z: 44.2, line: 'ぼくもどら焼きが大好きだよ！（我也最喜歡銅鑼燒了！）' },
+  { id: 'egg-tiger', kind: 'tiger', x: -10.3, z: 16.4, line: 'いっしょに日本語をがんばろう！（一起加油學日文吧！）' },
+  { id: 'egg-detective', kind: 'detective', x: 0.6, z: -9.4, line: '真実はいつもひとつ！日本語のニュアンスも奥が深いね。' },
+];
+
+function EasterEggNpc({ egg, near }: { egg: EasterEgg; near: boolean }) {
+  const group = useRef<THREE.Group>(null);
+  const propeller = useRef<THREE.Group>(null);
+  const arm = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    const time = clock.elapsedTime;
+    if (group.current) group.current.position.y = WALK_Y + Math.sin(time * 1.8 + egg.x) * 0.025;
+    if (propeller.current) propeller.current.rotation.y = time * 9;
+    if (arm.current) arm.current.rotation.z = near ? -2.0 + Math.sin(time * 7) * 0.35 : -0.2;
+  });
+  const waveArm = <group ref={arm} position={[0.26, 0.82, 0]}>
+    <mesh position={[0, 0.16, 0]}>
+      <capsuleGeometry args={[0.055, 0.26, 3, 6]} />
+      <meshStandardMaterial color={egg.kind === 'cat' ? '#4f8fe8' : egg.kind === 'tiger' ? '#e89a3c' : '#23305c'} flatShading />
+    </mesh>
+  </group>;
+  return <group ref={group} position={[egg.x, WALK_Y, egg.z]}>
+    {egg.kind === 'cat' && <>
+      <mesh position={[0, 0.52, 0]} castShadow scale={[1, 0.94, 1]}>
+        <sphereGeometry args={[0.42, 16, 14]} />
+        <meshStandardMaterial color="#4f8fe8" roughness={0.55} metalness={0.12} flatShading />
+      </mesh>
+      <mesh position={[0, 0.46, 0.26]} scale={[0.66, 0.7, 0.5]}>
+        <sphereGeometry args={[0.34, 14, 12]} />
+        <meshStandardMaterial color="#f4f9ff" roughness={0.7} flatShading />
+      </mesh>
+      <mesh position={[0, 1.02, 0]} castShadow>
+        <sphereGeometry args={[0.36, 16, 14]} />
+        <meshStandardMaterial color="#5b9bf0" roughness={0.5} flatShading />
+      </mesh>
+      <mesh position={[0, 0.98, 0.26]} scale={[0.8, 0.8, 0.45]}>
+        <sphereGeometry args={[0.26, 14, 12]} />
+        <meshStandardMaterial color="#ffffff" roughness={0.7} flatShading />
+      </mesh>
+      {[-0.12, 0.12].map((x) => <mesh key={x} position={[x, 1.05, 0.42]}>
+        <sphereGeometry args={[0.045, 8, 6]} />
+        <meshStandardMaterial color="#1f2433" />
+      </mesh>)}
+      <mesh position={[0, 0.94, 0.46]}>
+        <sphereGeometry args={[0.05, 8, 6]} />
+        <meshStandardMaterial color="#d94a4a" />
+      </mesh>
+      <mesh position={[0, 0.78, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.29, 0.045, 6, 20]} />
+        <meshStandardMaterial color="#d93a3a" roughness={0.6} />
+      </mesh>
+      <mesh position={[0, 0.66, 0.28]}>
+        <sphereGeometry args={[0.1, 10, 8]} />
+        <meshStandardMaterial color="#f6cf5a" metalness={0.7} roughness={0.25} emissive="#a97a17" emissiveIntensity={0.4} />
+      </mesh>
+      <mesh position={[0, 1.38, 0]}>
+        <cylinderGeometry args={[0.015, 0.015, 0.16, 5]} />
+        <meshStandardMaterial color="#8a8f9e" metalness={0.6} roughness={0.4} />
+      </mesh>
+      <group ref={propeller} position={[0, 1.5, 0]}>
+        <mesh rotation={[0, 0, 0]}><boxGeometry args={[0.44, 0.02, 0.07]} /><meshStandardMaterial color="#f2d35c" /></mesh>
+        <mesh rotation={[0, Math.PI / 2, 0]}><boxGeometry args={[0.44, 0.02, 0.07]} /><meshStandardMaterial color="#f2d35c" /></mesh>
+      </group>
+      <group position={[0.5, 0.36, 0.24]}>
+        <mesh rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.13, 0.13, 0.05, 14]} />
+          <meshStandardMaterial color="#a9712f" roughness={0.7} />
+        </mesh>
+        <mesh position={[0, 0.06, 0]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.13, 0.13, 0.04, 14]} />
+          <meshStandardMaterial color="#8f5a22" roughness={0.75} />
+        </mesh>
+        <mesh position={[0, 0.03, 0]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.11, 0.11, 0.03, 14]} />
+          <meshStandardMaterial color="#7a2f2a" roughness={0.6} />
+        </mesh>
+      </group>
+      {waveArm}
+    </>}
+    {egg.kind === 'tiger' && <>
+      <mesh position={[0, 0.56, 0]} castShadow>
+        <capsuleGeometry args={[0.26, 0.4, 4, 10]} />
+        <meshStandardMaterial color="#f2b04a" roughness={0.85} flatShading />
+      </mesh>
+      <mesh position={[0, 0.54, 0.2]} scale={[0.75, 0.8, 0.4]}>
+        <sphereGeometry args={[0.24, 12, 10]} />
+        <meshStandardMaterial color="#f8ecd0" roughness={0.85} flatShading />
+      </mesh>
+      <mesh position={[0, 0.62, 0.02]}>
+        <cylinderGeometry args={[0.28, 0.3, 0.42, 12]} />
+        <meshStandardMaterial color="#d94a4a" roughness={0.85} flatShading />
+      </mesh>
+      <mesh position={[0, 0.62, 0.26]}>
+        <boxGeometry args={[0.1, 0.36, 0.02]} />
+        <meshStandardMaterial color="#f8f4ea" roughness={0.9} />
+      </mesh>
+      {[-0.13, 0.13].map((x) => <mesh key={`stripe-${x}`} position={[x, 0.66, 0.22]} rotation={[0, 0, x > 0 ? -0.4 : 0.4]}>
+        <boxGeometry args={[0.05, 0.16, 0.02]} />
+        <meshStandardMaterial color="#3a2a1e" />
+      </mesh>)}
+      <mesh position={[0, 1.06, 0]} castShadow>
+        <sphereGeometry args={[0.3, 16, 14]} />
+        <meshStandardMaterial color="#f6c25c" roughness={0.8} flatShading />
+      </mesh>
+      {[-0.24, 0.24].map((x) => <group key={`ear-${x}`} position={[x, 1.3, -0.02]}>
+        <mesh rotation={[0, 0, x > 0 ? -0.3 : 0.3]}>
+          <sphereGeometry args={[0.11, 10, 8]} />
+          <meshStandardMaterial color="#f2b04a" roughness={0.85} flatShading />
+        </mesh>
+        <mesh position={[0, 0, 0.05]} scale={[0.6, 0.6, 0.4]}>
+          <sphereGeometry args={[0.08, 8, 6]} />
+          <meshStandardMaterial color="#f8ecd0" />
+        </mesh>
+      </group>)}
+      {[-0.1, 0.1].map((x) => <mesh key={`eye-${x}`} position={[x, 1.1, 0.28]}>
+        <sphereGeometry args={[0.035, 8, 6]} />
+        <meshStandardMaterial color="#2b1e1a" />
+      </mesh>)}
+      <mesh position={[0, 1.0, 0.29]}>
+        <sphereGeometry args={[0.045, 8, 6]} />
+        <meshStandardMaterial color="#2b1e1a" />
+      </mesh>
+      <mesh position={[0, 0.42, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.26, 0.04, 6, 18]} />
+        <meshStandardMaterial color="#d94a4a" />
+      </mesh>
+      {waveArm}
+    </>}
+    {egg.kind === 'detective' && <>
+      <mesh position={[0, 0.56, 0]} castShadow>
+        <boxGeometry args={[0.5, 0.62, 0.34]} />
+        <meshStandardMaterial color="#23305c" roughness={0.8} flatShading />
+      </mesh>
+      <mesh position={[0, 0.58, 0.18]}>
+        <boxGeometry args={[0.3, 0.44, 0.04]} />
+        <meshStandardMaterial color="#f4f7ff" roughness={0.85} />
+      </mesh>
+      <mesh position={[0, 0.92, 0.19]}>
+        <boxGeometry args={[0.24, 0.14, 0.06]} />
+        <meshStandardMaterial color="#d93a3a" roughness={0.7} />
+      </mesh>
+      {[-0.1, 0.1].map((x) => <mesh key={`bow-${x}`} position={[x, 0.92, 0.21]} rotation={[0, 0, x > 0 ? 0.6 : -0.6]}>
+        <coneGeometry args={[0.07, 0.14, 4]} />
+        <meshStandardMaterial color="#c62828" roughness={0.7} flatShading />
+      </mesh>)}
+      <mesh position={[0, 1.3, 0]} castShadow>
+        <sphereGeometry args={[0.29, 16, 14]} />
+        <meshStandardMaterial color="#f4cba7" roughness={0.8} />
+      </mesh>
+      <mesh position={[0, 1.4, -0.02]}>
+        <sphereGeometry args={[0.31, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62]} />
+        <meshStandardMaterial color="#1f1c28" roughness={0.8} flatShading />
+      </mesh>
+      <mesh position={[0.06, 1.66, -0.04]} rotation={[0.3, 0, 0.25]}>
+        <cylinderGeometry args={[0.012, 0.012, 0.22, 5]} />
+        <meshStandardMaterial color="#1f1c28" />
+      </mesh>
+      {[-0.12, 0.12].map((x) => <mesh key={`glass-${x}`} position={[x, 1.32, 0.27]} rotation={[0, 0, 0]}>
+        <torusGeometry args={[0.085, 0.014, 6, 18]} />
+        <meshStandardMaterial color="#e8eef8" metalness={0.6} roughness={0.25} />
+      </mesh>)}
+      <mesh position={[0, 1.32, 0.28]}>
+        <boxGeometry args={[0.08, 0.012, 0.012]} />
+        <meshStandardMaterial color="#c9d2e0" />
+      </mesh>
+      {waveArm}
+    </>}
+    {near && <Html position={[0, 2.0, 0]} center distanceFactor={12} zIndexRange={[12, 0]} style={{ pointerEvents: 'none' }}>
+      <span className="canal-npc-bubble easter">{egg.line}</span>
+    </Html>}
+  </group>;
+}
+
+function Yatai({ stall, theme, active, onBuy, showLabel }: {
+  stall: YataiStall;
   theme: WorldTheme;
   active: boolean;
   onBuy: () => void;
   showLabel: boolean;
 }) {
   const night = theme === 'night';
+  const { x, z, side, color } = stall;
   return <group position={[x, WALK_Y, z]} rotation={[0, side > 0 ? -Math.PI / 2 : Math.PI / 2, 0]}>
     <mesh position={[0, 0.55, 0]} castShadow>
       <boxGeometry args={[2.4, 1.1, 1.0]} />
@@ -520,22 +861,43 @@ function Yatai({ x, z, side, color, theme, active, onBuy, showLabel }: {
       <sphereGeometry args={[0.16, 8, 6]} />
       <meshStandardMaterial color={night ? '#ffe9c4' : '#fff0c8'} emissive={NIGHT_AMBER} emissiveIntensity={night ? 1.9 : 0.4} />
     </mesh>)}
-    <mesh position={[0, 1.27, 0.2]}>
-      <cylinderGeometry args={[0.24, 0.24, 0.07, 10]} />
-      <meshStandardMaterial color="#f6ead2" roughness={0.8} />
-    </mesh>
-    {[[-0.09, '#f6b8c8'], [0, '#fff3e0'], [0.09, '#b7d8a0']].map(([dx, tone]) => <mesh key={String(dx)} position={[Number(dx), 1.34, 0.2]}>
-      <sphereGeometry args={[0.075, 8, 6]} />
-      <meshStandardMaterial color={String(tone)} roughness={0.75} />
-    </mesh>)}
+    {stall.id === 'dango' && <group position={[0, 1.27, 0.2]}>
+      <mesh><cylinderGeometry args={[0.24, 0.24, 0.07, 10]} /><meshStandardMaterial color="#f6ead2" roughness={0.8} /></mesh>
+      {[[-0.09, '#f6b8c8'], [0, '#fff3e0'], [0.09, '#b7d8a0']].map(([dx, tone]) => <mesh key={String(dx)} position={[Number(dx), 0.07, 0]}>
+        <sphereGeometry args={[0.075, 8, 6]} />
+        <meshStandardMaterial color={String(tone)} roughness={0.75} />
+      </mesh>)}
+    </group>}
+    {stall.id === 'takoyaki' && <group position={[0, 1.27, 0.2]}>
+      <mesh><boxGeometry args={[0.5, 0.06, 0.34]} /><meshStandardMaterial color="#5c3f2c" roughness={0.9} /></mesh>
+      {[[-0.13, -0.07], [0, -0.07], [0.13, -0.07], [-0.07, 0.07], [0.07, 0.07]].map(([dx, dz]) => <mesh key={`${dx}-${dz}`} position={[dx, 0.07, dz]}>
+        <sphereGeometry args={[0.07, 8, 6]} />
+        <meshStandardMaterial color="#c98a45" roughness={0.8} />
+      </mesh>)}
+    </group>}
+    {stall.id === 'apple' && <group position={[0, 1.27, 0.2]}>
+      <mesh><cylinderGeometry args={[0.2, 0.2, 0.06, 10]} /><meshStandardMaterial color="#f6ead2" roughness={0.8} /></mesh>
+      {[-0.1, 0.1].map((dx) => <group key={dx} position={[dx, 0.16, 0]}>
+        <mesh><cylinderGeometry args={[0.015, 0.015, 0.2, 5]} /><meshStandardMaterial color="#c9a06a" /></mesh>
+        <mesh position={[0, 0.15, 0]}><sphereGeometry args={[0.1, 10, 8]} /><meshStandardMaterial color="#d93a2b" roughness={0.35} metalness={0.2} emissive="#7a1a12" emissiveIntensity={0.35} /></mesh>
+      </group>)}
+    </group>}
+    {stall.id === 'yakisoba' && <group position={[0, 1.27, 0.2]}>
+      <mesh><cylinderGeometry args={[0.26, 0.26, 0.06, 12]} /><meshStandardMaterial color="#4a4a4f" roughness={0.7} metalness={0.4} /></mesh>
+      <mesh position={[0, 0.06, 0]} scale={[1, 0.3, 1]}><sphereGeometry args={[0.22, 10, 8]} /><meshStandardMaterial color="#9c6a35" roughness={0.85} /></mesh>
+      {[-0.08, 0.02, 0.1].map((dx) => <mesh key={dx} position={[dx, 0.11, 0.03]}>
+        <boxGeometry args={[0.05, 0.015, 0.05]} />
+        <meshStandardMaterial color="#5f9a4e" />
+      </mesh>)}
+    </group>}
     <Html position={[0, 2.72, 0]} center distanceFactor={16} zIndexRange={[10, 0]} style={{ pointerEvents: showLabel ? 'auto' : 'none' }}>
       <button type="button" className={`canal-yatai-sign ${active ? 'active' : ''}`} onClick={(event) => { event.stopPropagation(); onBuy(); }}>
-        🍡 三色糰子屋台
+        {stall.emoji} {stall.name}屋台
       </button>
     </Html>
     {active && showLabel && <Html position={[0, 3.3, 0]} center distanceFactor={13} zIndexRange={[11, 0]}>
       <button type="button" className="canal-yatai-prompt" onClick={(event) => { event.stopPropagation(); onBuy(); }}>
-        🍡 買串三色糰子（免費）
+        {stall.emoji} 靠近互動：{stall.name}（免費）
       </button>
     </Html>}
   </group>;
@@ -887,10 +1249,79 @@ function CanalAdventurer({ actor, moving, direction, appearance, pose, celebrate
     state.current.moving = moving.current;
     root.current.position.copy(actor.current);
     root.current.position.y += moving.current ? Math.abs(Math.sin(time * 11)) * 0.04 : 0;
+    if (pose === 'cheer' && !moving.current) root.current.position.y += Math.abs(Math.sin(time * 4.4)) * 0.14;
     root.current.rotation.y = moving.current ? direction.current : Math.sin(time * 0.3) * 0.2;
   });
   return <group ref={root}>
-    <CharacterModel appearance={appearance} stateRef={state} pose={pose} celebrate={celebrate} />
+    <group rotation={[0, 0, pose === 'peace' ? 0.07 : 0]}>
+      <CharacterModel appearance={appearance} stateRef={state} pose={pose} celebrate={celebrate} />
+    </group>
+    {pose === 'peace' && <group position={[0.46, 1.34, 0.08]}>
+      {/* 發光金色 ✌️ 勝利小徽章 */}
+      <mesh>
+        <sphereGeometry args={[0.12, 12, 10]} />
+        <meshStandardMaterial color="#ffe08a" emissive="#ffc23c" emissiveIntensity={2.2} metalness={0.7} roughness={0.25} toneMapped={false} />
+      </mesh>
+      <mesh position={[0, 0.02, 0.06]} rotation={[0, 0, 0.42]}>
+        <boxGeometry args={[0.035, 0.16, 0.02]} />
+        <meshStandardMaterial color="#fff3c4" emissive="#ffd35c" emissiveIntensity={2.6} toneMapped={false} />
+      </mesh>
+      <mesh position={[0, 0.02, 0.06]} rotation={[0, 0, -0.42]}>
+        <boxGeometry args={[0.035, 0.16, 0.02]} />
+        <meshStandardMaterial color="#fff3c4" emissive="#ffd35c" emissiveIntensity={2.6} toneMapped={false} />
+      </mesh>
+      <Html position={[0, 0.3, 0]} center distanceFactor={9} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
+        <span className="canal-pose-face">^ ^</span>
+      </Html>
+    </group>}
+    {pose === 'cheer' && <group position={[0, 1.26, 0.26]}>
+      {[-0.14, 0.14].map((x) => <mesh key={x} position={[x, 0, 0]}>
+        <octahedronGeometry args={[0.07, 0]} />
+        <meshStandardMaterial color="#fff3a8" emissive="#ffd34a" emissiveIntensity={2.4} toneMapped={false} />
+      </mesh>)}
+      <Html position={[0, 0.32, 0]} center distanceFactor={9} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
+        <span className="canal-pose-face">★ ★</span>
+      </Html>
+    </group>}
+    {pose === 'sit' && <group position={[0.82, 0.02, 0.2]}>
+      {/* 和風野餐墊＋抹茶壺＋三色糰子 */}
+      <mesh rotation={[-Math.PI / 2, 0, 0.12]} position={[0, 0.02, 0]}>
+        <planeGeometry args={[1.45, 1.0]} />
+        <meshStandardMaterial color="#f4e7cf" roughness={0.95} side={THREE.DoubleSide} />
+      </mesh>
+      {[-0.36, 0.36].map((dx) => [-0.24, 0.24].map((dz) => <mesh key={`${dx}-${dz}`} rotation={[-Math.PI / 2, 0, 0.12]} position={[dx, 0.026, dz]}>
+        <planeGeometry args={[0.28, 0.24]} />
+        <meshStandardMaterial color="#d96f6f" roughness={0.95} side={THREE.DoubleSide} />
+      </mesh>))}
+      <group position={[-0.34, 0.1, -0.18]}>
+        <mesh position={[0, 0.11, 0]}>
+          <cylinderGeometry args={[0.11, 0.13, 0.22, 10]} />
+          <meshStandardMaterial color="#5f8f6b" roughness={0.7} />
+        </mesh>
+        <mesh position={[0, 0.23, 0]}>
+          <cylinderGeometry args={[0.09, 0.09, 0.03, 10]} />
+          <meshStandardMaterial color="#4a7a56" roughness={0.7} />
+        </mesh>
+        <mesh position={[0.15, 0.16, 0]} rotation={[0, 0, -0.9]}>
+          <cylinderGeometry args={[0.025, 0.03, 0.16, 6]} />
+          <meshStandardMaterial color="#5f8f6b" roughness={0.7} />
+        </mesh>
+        <mesh position={[0.11, 0.2, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.08, 0.018, 5, 14]} />
+          <meshStandardMaterial color="#4a7a56" roughness={0.7} />
+        </mesh>
+      </group>
+      <group position={[0.3, 0.06, 0.14]}>
+        <mesh>
+          <cylinderGeometry args={[0.17, 0.17, 0.035, 12]} />
+          <meshStandardMaterial color="#f6ead2" roughness={0.85} />
+        </mesh>
+        {[[-0.06, '#f6b8c8'], [0, '#fff3e0'], [0.06, '#b7d8a0']].map(([dx, tone]) => <mesh key={String(dx)} position={[Number(dx), 0.06, 0]}>
+          <sphereGeometry args={[0.06, 8, 6]} />
+          <meshStandardMaterial color={String(tone)} roughness={0.8} />
+        </mesh>)}
+      </group>
+    </group>}
   </group>;
 }
 
@@ -942,10 +1373,12 @@ export default function CanalIslandWalkScene({
   const followTarget = useRef(new THREE.Vector3(SPAWN.x, WALK_Y + 1.1, SPAWN.z));
   const skyView = useRef<{ until: number; offset: THREE.Vector3 | null }>({ until: 0, offset: null });
   const rippleKey = useRef(0);
-  const nearYataiRef = useRef(false);
+  const nearYataiRef = useRef<number | null>(null);
   const [ripple, setRipple] = useState<{ key: number; position: [number, number, number] } | null>(null);
   const [celebrate, setCelebrate] = useState(0);
   const [activeStall, setActiveStall] = useState<number | null>(null);
+  const [nearNpc, setNearNpc] = useState<string | null>(null);
+  const nearNpcRef = useRef<string | null>(null);
   const { camera } = useThree();
 
   const spotPoints = useMemo<SpotPoint[]>(() => SPOT_POINTS.flatMap((point) => {
@@ -953,10 +1386,10 @@ export default function CanalIslandWalkScene({
     return spot ? [{ ...point, spot }] : [];
   }), [island.spots]);
 
-  const buyDango = useCallback(() => {
+  const buyYatai = useCallback((stall: YataiStall) => {
     setCelebrate((value) => value + 1);
     playDangoChime();
-    onNpcMessage('🍡 買到一串三色糰子！小人開心地擺出享用動作～');
+    onNpcMessage(stall.line);
     onDango?.();
   }, [onDango, onNpcMessage]);
 
@@ -967,8 +1400,8 @@ export default function CanalIslandWalkScene({
   }, []);
 
   const doAction = useCallback(() => {
-    if (nearYataiRef.current) {
-      buyDango();
+    if (nearYataiRef.current !== null) {
+      buyYatai(YATAI[nearYataiRef.current]);
       return;
     }
     let nearest: SpotPoint | null = null;
@@ -984,7 +1417,7 @@ export default function CanalIslandWalkScene({
       walkTo(nearest.x, nearest.z);
       onNpcMessage(`🎯 前往最近的景點：${nearest.spot.name}`);
     }
-  }, [buyDango, onNpcMessage, spotPoints, walkTo]);
+  }, [buyYatai, onNpcMessage, spotPoints, walkTo]);
 
   useEffect(() => {
     if (!actionSignal || actionSignal === handledActionSignal.current) return;
@@ -1042,7 +1475,7 @@ export default function CanalIslandWalkScene({
     };
   }, [doAction, modalOpen, onBack]);
 
-  useFrame(({ camera: frameCamera }, delta) => {
+  useFrame(({ camera: frameCamera, clock }, delta) => {
     const input = new THREE.Vector2(
       Number(keys.current.has('d') || virtualDirection === 'd') - Number(keys.current.has('a') || virtualDirection === 'a'),
       Number(keys.current.has('s') || virtualDirection === 's') - Number(keys.current.has('w') || virtualDirection === 'w'),
@@ -1084,12 +1517,30 @@ export default function CanalIslandWalkScene({
       spotStatus.current[point.id] = nearSpot;
     }
 
+    const candidates: { id: string; line: string; distance: number }[] = [];
+    ROAMERS.forEach((roamer, index) => {
+      const pose = roamerPose(index, clock.elapsedTime);
+      const distance = Math.hypot(actor.current.x - pose.x, actor.current.z - pose.z);
+      if (distance < 2.1) candidates.push({ id: `roam-${index}`, line: `👋 ${roamer.line}`, distance });
+    });
+    EASTER_EGGS.forEach((egg) => {
+      const distance = Math.hypot(actor.current.x - egg.x, actor.current.z - egg.z);
+      if (distance < 2.2) candidates.push({ id: egg.id, line: egg.line, distance });
+    });
+    candidates.sort((left, right) => left.distance - right.distance);
+    const nearest = candidates[0] ?? null;
+    if ((nearest?.id ?? null) !== nearNpcRef.current) {
+      nearNpcRef.current = nearest?.id ?? null;
+      setNearNpc(nearest?.id ?? null);
+      if (nearest) onNpcMessage(nearest.line);
+    }
+
     let stallIndex: number | null = null;
     YATAI.forEach((stall, index) => {
       if (Math.hypot(actor.current.x - stall.x, actor.current.z - stall.z) < 2.7) stallIndex = index;
     });
-    if ((stallIndex !== null) !== nearYataiRef.current) {
-      nearYataiRef.current = stallIndex !== null;
+    if (stallIndex !== nearYataiRef.current) {
+      nearYataiRef.current = stallIndex;
       setActiveStall(stallIndex);
     }
 
@@ -1177,20 +1628,21 @@ export default function CanalIslandWalkScene({
     <Kawadoko />
     <TeaSeats theme={theme} />
     <SnowLanterns theme={theme} />
+    <KasugaLanterns theme={theme} />
+    <RetroStreetLamps theme={theme} />
     <FloatingLanterns theme={theme} mobile={mobile} />
     <DuckFamily />
     <SeasonParticles theme={theme} mobile={mobile} />
     {YATAI.map((stall, index) => <Yatai
-      key={`${stall.x}-${stall.z}`}
-      x={stall.x}
-      z={stall.z}
-      side={stall.side}
-      color={stall.color}
+      key={stall.id}
+      stall={stall}
       theme={theme}
       active={activeStall === index}
-      onBuy={buyDango}
+      onBuy={() => buyYatai(stall)}
       showLabel={showLabels}
     />)}
+    {ROAMERS.map((_, index) => <TouristNpc key={`roamer-${index}`} index={index} near={nearNpc === `roam-${index}`} />)}
+    {EASTER_EGGS.map((egg) => <EasterEggNpc key={egg.id} egg={egg} near={nearNpc === egg.id} />)}
     {showLabels && spotPoints.map((point) => <SpotHalo
       key={point.id}
       spot={point.spot}

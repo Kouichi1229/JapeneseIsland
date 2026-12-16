@@ -10,6 +10,11 @@ function getContext(): AudioContext | null {
   return context;
 }
 
+/** 供合成伴奏（卡拉 OK）共用同一個 AudioContext，避免多個音訊上下文互相搶佔 */
+export function getAudioContext(): AudioContext | null {
+  return getContext();
+}
+
 export function setSoundEnabled(enabled: boolean) {
   soundEnabled = enabled;
 }
@@ -131,4 +136,68 @@ export function playDangoChime() {
   [659.25, 783.99, 1046.5].forEach((frequency, index) => {
     tone({ frequency, duration: 0.18, type: 'triangle', gain: 0.09, delay: index * 0.07 });
   });
+}
+
+
+/** 點擊 3D 島嶼／開啟預覽卡：清脆木琴雙音（C5 → G5 柔和泛音） */
+export function playIslandTap() {
+  if (!soundEnabled) return;
+  tone({ frequency: 523.25, duration: 0.16, type: 'sine', gain: 0.1 });
+  tone({ frequency: 523.25, duration: 0.12, type: 'triangle', gain: 0.05, delay: 0.01 });
+  tone({ frequency: 783.99, duration: 0.26, type: 'sine', gain: 0.08, delay: 0.07 });
+  tone({ frequency: 1567.98, duration: 0.18, type: 'sine', gain: 0.026, delay: 0.08 });
+}
+
+/** 港口傳送／登島漫遊切換：輕快的風鈴上揚滑音 */
+export function playPortalWarp() {
+  if (!soundEnabled) return;
+  [659.25, 830.61, 987.77, 1318.51].forEach((frequency, index) => {
+    tone({ frequency, duration: 0.3, type: 'sine', gain: 0.075, delay: index * 0.075 });
+    tone({ frequency: frequency * 2, duration: 0.2, type: 'triangle', gain: 0.022, delay: index * 0.075 + 0.01 });
+  });
+  tone({ frequency: 392, duration: 0.45, type: 'sine', gain: 0.045, delay: 0.18, endFrequency: 1568 });
+}
+
+/** 景點打卡／獲得金幣：相機快門＋金幣雙音叮噹 */
+export function playSpotCheckIn() {
+  if (!soundEnabled) return;
+  noiseBurst(0.05, 0.2, 0, 4200);
+  noiseBurst(0.035, 0.12, 0.055, 3000);
+  tone({ frequency: 1046.5, duration: 0.14, type: 'triangle', gain: 0.09, delay: 0.09 });
+  tone({ frequency: 1318.51, duration: 0.22, type: 'sine', gain: 0.08, delay: 0.16 });
+  tone({ frequency: 2093, duration: 0.16, type: 'sine', gain: 0.03, delay: 0.17 });
+}
+
+/** 按鈕點擊／分頁切換：極輕柔的木質按鍵聲 */
+export function playUiClick() {
+  if (!soundEnabled) return;
+  noiseBurst(0.025, 0.07, 0, 2400);
+  tone({ frequency: 640, duration: 0.06, type: 'triangle', gain: 0.045, endFrequency: 420 });
+}
+
+/** 卡拉 OK：唸對歌詞的清脆音符 */
+export function playKaraokeNote(step = 0) {
+  if (!soundEnabled) return;
+  const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+  const frequency = scale[Math.min(scale.length - 1, Math.max(0, step % scale.length))];
+  tone({ frequency, duration: 0.24, type: 'sine', gain: 0.1 });
+  tone({ frequency: frequency * 2, duration: 0.16, type: 'triangle', gain: 0.03, delay: 0.01 });
+}
+
+/** 卡拉 OK 節奏模式：打拍子回饋 */
+export function playBeatHit(combo = 1) {
+  if (!soundEnabled) return;
+  const lift = Math.min(4, Math.max(0, combo - 1));
+  noiseBurst(0.03, 0.1, 0, 2600);
+  tone({ frequency: 880 + lift * 60, duration: 0.09, type: 'square', gain: 0.05 });
+}
+
+/** 卡拉 OK 結算：紅白歌唱舞台的勝利號角 */
+export function playKaraokeVictory() {
+  if (!soundEnabled) return;
+  [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((frequency, index) => {
+    tone({ frequency, duration: 0.4, type: 'triangle', gain: 0.08, delay: index * 0.1 });
+    tone({ frequency: frequency * 2, duration: 0.24, type: 'sine', gain: 0.025, delay: index * 0.1 + 0.02 });
+  });
+  noiseBurst(0.5, 0.08, 0.45, 6000);
 }

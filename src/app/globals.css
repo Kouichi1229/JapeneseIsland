@@ -1332,3 +1332,158 @@ html[data-theme="night-sea"] .canal-walk-hint{background:rgba(15,23,42,.85);colo
   .canal-walk-hint{display:none}
 }
 .preview-walk-button:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.25)}
+
+/* === 全域 BGM 與音效控制膠囊 === */
+.bgm-capsule{display:inline-flex;align-items:center;gap:2px;flex:none;padding:3px;border:1px solid #698296;border-radius:999px;background:#ffffffd9;box-shadow:0 3px 10px #24495b14}
+.bgm-capsule button{border:0;border-radius:999px;padding:6px 9px;background:transparent;color:#3a4c5a;font-size:11px;font-weight:800;line-height:1;white-space:nowrap;transition:background .16s ease,color .16s ease}
+.bgm-capsule button:hover{background:#e6f0f4}
+.bgm-capsule button.is-on{background:linear-gradient(135deg,#ffd166,#ffb347);color:#3a2a0d;box-shadow:0 2px 8px #ffb34755}
+.bgm-capsule-divider{width:1px;height:14px;background:#c4d2da}
+.world-bgm-capsule{margin-left:auto}
+html[data-theme="night-sea"] .bgm-capsule{background:rgba(15,23,42,.74);border-color:#475569}
+html[data-theme="night-sea"] .bgm-capsule button{color:#e2e8f0}
+html[data-theme="night-sea"] .bgm-capsule button:hover{background:rgba(148,163,184,.2)}
+html[data-theme="milk-tea"] .bgm-capsule{background:#FAF8D4;border-color:#C3BAAA}
+html[data-theme="milk-tea"] .bgm-capsule button{color:#2D2926}
+@media(max-width:900px){.world-bgm-capsule{order:9}}
+
+/* === 運河島左上控制面板：日夜切換與煙火 === */
+.canal-control-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
+.canal-theme-toggle{display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border:1px solid #b7a27a;border-radius:999px;background:#fffaf0;color:#4a3a1e;font-size:11px;font-weight:900;line-height:1;box-shadow:0 4px 12px #4a3a1e22;transition:transform .15s ease,background .15s ease}
+.canal-theme-toggle:hover{transform:translateY(-1px)}
+.canal-theme-toggle.is-night{background:linear-gradient(135deg,#2a3358,#1c2747);color:#ffe9b8;border-color:#7f8fc4}
+.canal-firework-inline{position:static;right:auto;bottom:auto;padding:8px 13px;font-size:12px;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,.25),0 0 16px rgba(255,168,96,.25)}
+.canal-firework-inline b{font-size:16px}
+.canal-firework-inline:hover{transform:translateY(-1px)}
+.canal-npc-bubble{display:inline-block;max-width:240px;padding:7px 11px;border:1px solid #fff;border-radius:13px;background:rgba(255,251,236,.95);color:#3f3527;font-size:11px;font-weight:800;line-height:1.5;white-space:normal;box-shadow:0 6px 18px #293b4d42}
+.canal-npc-bubble.easter{border-color:#ffd98a;background:rgba(255,248,225,.97);color:#5a3c12}
+.canal-pose-face{display:inline-block;padding:1px 5px;border-radius:8px;background:rgba(255,255,255,.82);color:#c2417a;font-size:12px;font-weight:900;letter-spacing:.14em;white-space:nowrap;box-shadow:0 2px 8px #00000022}
+
+/* === 歌姬・歌王島：室內舞廳漫遊 === */
+.karaoke-walk-shell{background:radial-gradient(circle at 50% 20%,#241743 0%,#0d0920 58%,#060411 100%)}
+.karaoke-hud{max-width:min(380px,calc(100vw - 28px))}
+.karaoke-open-button{border:0;border-radius:999px;padding:9px 15px;background:linear-gradient(135deg,#ff7ad0,#8f6bff);color:#fff8ff;font-size:12px;font-weight:900;line-height:1;box-shadow:0 8px 22px rgba(143,107,255,.45)}
+.karaoke-open-button:hover{filter:brightness(1.08)}
+.karaoke-stage-label{display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:6px 12px;border:1px solid #ffd35c;border-radius:999px;background:rgba(30,18,52,.92);color:#ffe9b0;font-size:11px;font-weight:900;white-space:nowrap;box-shadow:0 0 22px rgba(255,211,92,.45)}
+.karaoke-stage-label small{font-size:9px;font-weight:700;color:#c9b6ff}
+.karaoke-stage-prompt{padding:8px 14px;border:1px solid #ffe08a;border-radius:999px;background:linear-gradient(135deg,#fff3cf,#ffd35c);color:#5a3c0a;font-size:12px;font-weight:900;white-space:nowrap;box-shadow:0 8px 22px rgba(255,211,92,.5);animation:canal-prompt-pop .4s ease}
+.karaoke-spot-label{display:inline-block;padding:4px 9px;border:1px solid #e2c8ff;border-radius:999px;background:rgba(24,16,42,.9);color:#e6d6ff;font-size:10px;font-weight:900;white-space:nowrap;box-shadow:0 4px 12px #00000055}
+.karaoke-spot-label.visited{border-color:#8ee6b0;color:#b9f7d0}
+.karaoke-npc-bubble{display:inline-block;max-width:220px;padding:7px 11px;border:1px solid #ff9ad8;border-radius:13px;background:rgba(28,18,48,.94);color:#ffe4f7;font-size:11px;font-weight:800;line-height:1.5;white-space:normal;box-shadow:0 6px 18px #00000066}
+.karaoke-walk-hint{pointer-events:auto}
+
+/* === 卡拉 OK 遊戲 === */
+.karaoke-game{position:fixed;inset:0;z-index:72;display:grid;place-items:center;padding:14px;background:radial-gradient(circle at 50% 0%,rgba(72,32,110,.92),rgba(6,4,17,.97) 62%);backdrop-filter:blur(6px);overflow:auto}
+.karaoke-game-inner{position:relative;width:min(1000px,100%);max-height:calc(100vh - 28px);overflow:auto;padding:20px 22px 24px;border:1px solid rgba(255,154,216,.35);border-radius:24px;background:linear-gradient(160deg,#1b1233 0%,#120c26 52%,#0c0819 100%);color:#f4ecff;box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 48px rgba(255,90,190,.18)}
+.karaoke-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}
+.karaoke-header h2{margin:.15rem 0 0;font-size:1.5rem;background:linear-gradient(90deg,#ffd166,#ff9ad8,#b39dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.karaoke-header .eyebrow{color:#c9b6ff;font-size:.68rem;letter-spacing:.12em}
+.karaoke-close{flex:none;width:38px;height:38px;border:1px solid rgba(255,255,255,.24);border-radius:50%;background:rgba(255,255,255,.08);color:#f4ecff;font-size:24px;line-height:1}
+.karaoke-close:hover{background:rgba(255,255,255,.18)}
+.karaoke-mode-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:14px}
+.karaoke-mode-btn{display:grid;gap:4px;padding:12px 14px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:rgba(255,255,255,.05);color:#e6ddff;text-align:left;line-height:1.5}
+.karaoke-mode-btn b{font-size:.86rem}
+.karaoke-mode-btn span{font-size:.7rem;color:#b9aee0}
+.karaoke-mode-btn.active{border-color:#ffd166;background:linear-gradient(135deg,rgba(255,209,102,.2),rgba(255,154,216,.16));box-shadow:0 0 20px rgba(255,209,102,.22)}
+.karaoke-mode-btn:disabled{opacity:.5;cursor:not-allowed}
+.karaoke-filter-group{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.karaoke-filters{display:flex;flex-wrap:wrap;gap:6px}
+.karaoke-filter{padding:6px 11px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(255,255,255,.05);color:#ded3ff;font-size:11px;font-weight:800;line-height:1.2}
+.karaoke-filter:hover{background:rgba(255,255,255,.12)}
+.karaoke-filter.active{border-color:#ffd166;background:linear-gradient(135deg,#ffd166,#ffb347);color:#3a2a0d}
+.karaoke-filter.furigana{margin-left:auto}
+.karaoke-song-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.karaoke-song-card{display:grid;gap:6px;padding:14px;border:1px solid rgba(255,255,255,.14);border-left:4px solid var(--song-accent,#ff9ad8);border-radius:16px;background:linear-gradient(150deg,rgba(255,255,255,.08),rgba(255,255,255,.03))}
+.karaoke-song-top{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:900}
+.karaoke-song-year{padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff3d6}
+.karaoke-song-level{padding:2px 7px;border-radius:999px;background:#4c3d72;color:#fff}
+.karaoke-song-level.level-n5{background:#2f6b4f;color:#d9ffe9}
+.karaoke-song-level.level-n4{background:#2f5270;color:#d9efff}
+.karaoke-song-level.level-n3{background:#6b3a6a;color:#ffd9f7}
+.karaoke-song-best{margin-left:auto;padding:2px 7px;border-radius:999px;background:rgba(255,209,102,.22);color:#ffe9a8}
+.karaoke-song-card h3{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:2px 0 0;font-size:1.05rem;color:#fff}
+.karaoke-song-card h3 small{font-size:.62rem;font-weight:700;color:#c9b6ff}
+.karaoke-song-style{margin:0;font-size:.66rem;color:#b9aee0;letter-spacing:.04em}
+.karaoke-song-desc{margin:0;font-size:.72rem;line-height:1.6;color:#d5ccef}
+.karaoke-song-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.karaoke-start{padding:8px 13px;border:0;border-radius:999px;background:linear-gradient(135deg,#ff9ad8,#b39dff);color:#241036;font-size:11px;font-weight:900;line-height:1.2;box-shadow:0 6px 18px rgba(179,157,255,.35)}
+.karaoke-start:hover{filter:brightness(1.08)}
+.karaoke-youtube{font-size:10px;font-weight:800;color:#9fe6ff;text-decoration:none;border-bottom:1px dotted #9fe6ff}
+.karaoke-youtube:hover{color:#d6f6ff}
+.karaoke-empty{padding:16px;border-radius:14px;background:rgba(255,255,255,.06);color:#cfc4ef;font-size:.8rem}
+.karaoke-copyright{margin:14px 0 0;font-size:.66rem;line-height:1.6;color:#9c90c4}
+
+.karaoke-stage{display:grid;gap:12px}
+.karaoke-now-playing{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 13px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:rgba(255,255,255,.05)}
+.karaoke-now-playing strong{display:block;font-size:1rem;color:#fff}
+.karaoke-now-playing span{font-size:.68rem;color:#c9b6ff}
+.karaoke-now-actions{display:flex;gap:6px;flex-wrap:wrap}
+.karaoke-now-actions button{padding:6px 11px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.08);color:#f0e9ff;font-size:10px;font-weight:800}
+.karaoke-now-actions button:hover{background:rgba(255,255,255,.18)}
+.karaoke-progress{display:grid;gap:5px}
+.karaoke-progress-track{height:8px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.karaoke-progress-track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ffd166,#ff9ad8,#8f6bff);transition:width .12s linear}
+.karaoke-progress span{font-size:.66rem;color:#c0b4e4;letter-spacing:.06em}
+.karaoke-lyrics{display:grid;gap:8px;max-height:44vh;overflow:auto;padding:6px 4px 6px 2px;scrollbar-width:thin}
+.karaoke-line{padding:10px 12px;border:1px solid transparent;border-radius:14px;background:rgba(255,255,255,.03);transition:background .2s ease,border-color .2s ease}
+.karaoke-line.active{border-color:rgba(255,209,102,.55);background:linear-gradient(135deg,rgba(255,209,102,.14),rgba(255,154,216,.1));box-shadow:0 0 24px rgba(255,209,102,.16)}
+.karaoke-line.sung{border-color:rgba(142,230,176,.4)}
+.karaoke-line-text{font-size:1.28rem;font-weight:900;line-height:2.1;letter-spacing:.03em;background-image:linear-gradient(90deg,#ffd166 0%,#ffd166 var(--karaoke-fill,0%),#efe8ff var(--karaoke-fill,0%),#efe8ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.karaoke-line:not(.active):not(.sung) .karaoke-line-text{background-image:none;color:#c9c0e0}
+.karaoke-line.sung .karaoke-line-text{background-image:linear-gradient(90deg,#ffd166,#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent}
+.karaoke-line-text ruby{ruby-align:center}
+.karaoke-line-text rt{font-size:.4em;font-weight:700;color:#b9a5ff;letter-spacing:0}
+.karaoke-line-zh{margin:2px 0 4px;font-size:.72rem;line-height:1.6;color:#bfb2df}
+.karaoke-word-row{position:relative;display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}
+.karaoke-word{display:inline-flex;align-items:baseline;gap:4px;padding:2px 8px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.05);color:#d8cff2;font-size:.7rem;font-weight:800;transition:background .2s ease,color .2s ease,box-shadow .2s ease}
+.karaoke-word small{font-size:.58rem;font-weight:700;color:#9f92c8}
+.karaoke-word.is-gold{border-color:#ffd166;background:linear-gradient(135deg,#ffe9a8,#ffc94a);color:#4a3206;box-shadow:0 0 16px rgba(255,209,102,.55)}
+.karaoke-word.is-gold small{color:#7a5712}
+.karaoke-note-burst{position:absolute;top:-2px;font-size:1rem;color:#ffe08a;animation:karaoke-note-float 1.5s ease-out forwards;pointer-events:none}
+@keyframes karaoke-note-float{0%{opacity:0;transform:translateY(6px) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translateY(-30px) scale(1.15)}}
+.karaoke-capsule-row{display:flex;flex-wrap:wrap;gap:5px}
+.karaoke-capsule{max-width:100%}
+.karaoke-capsule>button{display:inline-flex;align-items:baseline;gap:4px;padding:2px 9px;border:1px dashed rgba(159,230,255,.5);border-radius:999px;background:rgba(159,230,255,.08);color:#bfeaff;font-size:.64rem;font-weight:800}
+.karaoke-capsule>button b{font-weight:900}
+.karaoke-capsule>button small{font-size:.56rem;color:#8fd6ee}
+.karaoke-capsule p{flex-basis:100%;margin:5px 0 0;padding:8px 10px;border-radius:10px;background:rgba(143,107,255,.16);color:#e2d8ff;font-size:.68rem;line-height:1.6}
+.karaoke-control-deck{display:grid;gap:7px;justify-items:center;padding:10px 12px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(255,255,255,.05)}
+.karaoke-beat-dots{display:flex;gap:7px}
+.karaoke-beat-dots span{width:13px;height:13px;border-radius:50%;background:rgba(255,255,255,.18);transition:background .12s ease,transform .12s ease,box-shadow .12s ease}
+.karaoke-beat-dots span.done{background:#8f6bff}
+.karaoke-beat-dots span.now{background:#ffd166;transform:scale(1.35);box-shadow:0 0 16px rgba(255,209,102,.8)}
+.karaoke-tap-button{padding:12px 22px;border:1px solid #ffd166;border-radius:999px;background:linear-gradient(135deg,#ff9ad8,#8f6bff);color:#fff;font-size:.9rem;font-weight:900;box-shadow:0 10px 26px rgba(143,107,255,.45);animation:karaoke-tap-pulse 1.6s ease-in-out infinite}
+.karaoke-tap-button:active{transform:scale(.96)}
+@keyframes karaoke-tap-pulse{0%,100%{box-shadow:0 10px 26px rgba(143,107,255,.4)}50%{box-shadow:0 10px 30px rgba(255,154,216,.6)}}
+.karaoke-hint{margin:0;font-size:.66rem;line-height:1.6;color:#b9aee0;text-align:center}
+.karaoke-mic{display:flex;align-items:center;gap:10px;width:100%}
+.karaoke-mic-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:50%;background:rgba(255,255,255,.1);font-size:20px}
+.karaoke-mic.listening .karaoke-mic-icon{background:rgba(255,154,216,.28);box-shadow:0 0 0 0 rgba(255,154,216,.5);animation:karaoke-mic-pulse 1.5s ease-out infinite}
+@keyframes karaoke-mic-pulse{0%{box-shadow:0 0 0 0 rgba(255,154,216,.5)}100%{box-shadow:0 0 0 16px rgba(255,154,216,0)}}
+.karaoke-mic strong{display:block;font-size:.78rem;color:#fff}
+.karaoke-mic small{display:block;font-size:.66rem;line-height:1.5;color:#c2b6e2;word-break:break-all}
+.karaoke-notice{margin:0;padding:8px 12px;border-radius:12px;background:rgba(255,209,102,.16);color:#ffe9b0;font-size:.72rem;font-weight:800;text-align:center;animation:canal-prompt-pop .3s ease}
+.karaoke-result{display:grid;justify-items:center;gap:8px;padding:12px 0 4px;text-align:center}
+.karaoke-result-score{font-size:4rem;font-weight:900;line-height:1;background:linear-gradient(90deg,#ffd166,#ff9ad8,#b39dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.karaoke-result-score small{font-size:1.5rem}
+.karaoke-result-label{margin:0;font-size:.72rem;letter-spacing:.16em;color:#c9b6ff}
+.karaoke-result-title{margin:2px 0 0;font-size:1.3rem;color:#fff;text-shadow:0 0 22px rgba(255,209,102,.55)}
+.karaoke-result-coins{margin:0;font-size:.8rem;font-weight:900;color:#ffe9a8}
+.karaoke-result-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;font-size:.7rem;color:#d3c9ee}
+.karaoke-result-stats span{padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.08)}
+.karaoke-result-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
+.karaoke-result-actions button:not(.karaoke-start){padding:8px 14px;border:1px solid rgba(255,255,255,.24);border-radius:999px;background:rgba(255,255,255,.08);color:#f0e9ff;font-size:.74rem;font-weight:800}
+.karaoke-result-actions button:not(.karaoke-start):hover{background:rgba(255,255,255,.18)}
+
+@media(max-width:767px){
+  .karaoke-game{padding:0;place-items:stretch}
+  .karaoke-game-inner{width:100%;max-height:100vh;height:100%;border-radius:0;padding:14px 13px 22px}
+  .karaoke-header h2{font-size:1.15rem}
+  .karaoke-line-text{font-size:1.05rem;line-height:2}
+  .karaoke-lyrics{max-height:40vh}
+  .karaoke-filter.furigana{margin-left:0}
+  .karaoke-song-grid{grid-template-columns:1fr}
+  .karaoke-result-score{font-size:3.2rem}
+}
+/* 卡拉 OK 覆蓋層需允許觸控捲動（外層 walk-shell 設定了 touch-action:none） */
+.karaoke-game,.karaoke-game-inner,.karaoke-lyrics{touch-action:auto}

@@ -1,0 +1,260 @@
+'use client';
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { playUiClick, setSoundEnabled } from '../../utils/soundEffects';
+
+/** 分區背景音樂場景：一般群島／運河島／歌姬島舞廳／歌牌道場 */
+export type BgmScene = 'islands' | 'canal' | 'karaoke' | 'dojo';
+
+const TRACKS: Record<BgmScene, string> = {
+  islands: '/audio/bgm/island-country.mp3',
+  canal: '/audio/bgm/canal-breeze.mp3',
+  karaoke: '/audio/bgm/karaoke-lounge.mp3',
+  dojo: '/audio/bgm/dojo-bgm.mp3',
+};
+
+const FALLBACK_TRACK = TRACKS.islands;
+const BGM_STORAGE_KEY = 'jli-bgm-on';
+const SFX_STORAGE_KEY = 'jli-sfx-on';
+const BASE_VOLUME = 0.32;
+const FADE_IN = 800;
+const FADE_OUT = 620;
+
+type BgmContextValue = {
+  scene: BgmScene;
+  setScene: (scene: BgmScene) => void;
+  ducked: boolean;
+  setDucked: (value: boolean) => void;
+  bgmOn: boolean;
+  sfxOn: boolean;
+  toggleBgm: () => void;
+  toggleSfx: () => void;
+  started: boolean;
+};
+
+const fallbackValue: BgmContextValue = {
+  scene: 'islands',
+  setScene: () => undefined,
+  ducked: false,
+  setDucked: () => undefined,
+  bgmOn: true,
+  sfxOn: true,
+  toggleBgm: () => undefined,
+  toggleSfx: () => undefined,
+  started: false,
+};
+
+const BgmContext = createContext<BgmContextValue>(fallbackValue);
+
+export const useBgm = () => useContext(BgmContext);
+
+function readStoredFlag(key: string, fallback: boolean) {
+  try {
+    const stored = localStorage.getItem(key);
+    return stored === null ? fallback : stored === '1';
+  } catch {
+    return fallback;
+  }
+}
+
+export function BgmProvider({ children }: { children: ReactNode }) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const fadeFrame = useRef<number | null>(null);
+  const pauseTimer = useRef<number | null>(null);
+  const switchToken = useRef(0);
+  const srcRef = useRef<string>('');
+  const fallbackUsed = useRef(false);
+  const [scene, setScene] = useState<BgmScene>('islands');
+  const [ducked, setDucked] = useState(false);
+  const [bgmOn, setBgmOn] = useState(true);
+  const [sfxOn, setSfxOn] = useState(true);
+  const [started, setStarted] = useState(false);
+
+  useEffect(() => {
+    const storedBgm = readStoredFlag(BGM_STORAGE_KEY, true);
+    const storedSfx = readStoredFlag(SFX_STORAGE_KEY, true);
+    setBgmOn(storedBgm);
+    setSfxOn(storedSfx);
+    setSoundEnabled(storedSfx);
+  }, []);
+
+  useEffect(() => {
+    setSoundEnabled(sfxOn);
+    try {
+      localStorage.setItem(SFX_STORAGE_KEY, sfxOn ? '1' : '0');
+    } catch {
+      /* ignore quota errors */
+    }
+  }, [sfxOn]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(BGM_STORAGE_KEY, bgmOn ? '1' : '0');
+    } catch {
+      /* ignore quota errors */
+    }
+  }, [bgmOn]);
+
+  useEffect(() => {
+    const unlock = () => setStarted(true);
+    window.addEventListener('pointerdown', unlock, { once: true });
+    window.addEventListener('keydown', unlock, { once: true });
+    window.addEventListener('touchstart', unlock, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+      window.removeEventListener('touchstart', unlock);
+    };
+  }, []);
+
+  const fadeTo = useCallback((target: number, duration: number, onDone?: () => void) => {
+    const audio = audioRef.current;
+    if (!audio) {
+      onDone?.();
+      return;
+    }
+    if (fadeFrame.current !== null) window.cancelAnimationFrame(fadeFrame.current);
+    const from = audio.volume;
+    const startedAt = performance.now();
+    const step = (now: number) => {
+      const progress = duration <= 0 ? 1 : Math.min(1, (now - startedAt) / duration);
+      audio.volume = Math.min(1, Math.max(0, from + (target - from) * progress));
+      if (progress < 1) {
+        fadeFrame.current = window.requestAnimationFrame(step);
+      } else {
+        fadeFrame.current = null;
+        onDone?.();
+      }
+    };
+    fadeFrame.current = window.requestAnimationFrame(step);
+  }, []);
+
+  // 單一 <audio> 實例：依場景按需換曲，切換時 0.8 秒淡出／淡入
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (pauseTimer.current !== null) {
+      window.clearTimeout(pauseTimer.current);
+      pauseTimer.current = null;
+    }
+    const target = TRACKS[scene];
+    const shouldPlay = started && bgmOn && !ducked;
+
+    if (!started) {
+      if (srcRef.current !== target) {
+        audio.src = target;
+        srcRef.current = target;
+      }
+      return;
+    }
+
+    if (!shouldPlay) {
+      fadeTo(0, FADE_OUT, () => {
+        if (pauseTimer.current !== null) window.clearTimeout(pauseTimer.current);
+        pauseTimer.current = window.setTimeout(() => {
+          const node = audioRef.current;
+          if (node && (!bgmOn || ducked)) node.pause();
+        }, 40);
+      });
+      return;
+    }
+
+    if (srcRef.current === target) {
+      void audio.play().catch(() => undefined);
+      fadeTo(BASE_VOLUME, FADE_IN);
+      return;
+    }
+
+    const token = ++switchToken.current;
+    fadeTo(0, FADE_OUT, () => {
+      if (token !== switchToken.current) return;
+      audio.src = target;
+      srcRef.current = target;
+      fallbackUsed.current = false;
+      audio.load();
+      audio.volume = 0;
+      void audio.play().catch(() => undefined);
+      fadeTo(BASE_VOLUME, FADE_IN);
+    });
+  }, [bgmOn, ducked, fadeTo, scene, started]);
+
+  useEffect(() => () => {
+    if (fadeFrame.current !== null) window.cancelAnimationFrame(fadeFrame.current);
+    if (pauseTimer.current !== null) window.clearTimeout(pauseTimer.current);
+  }, []);
+
+  const handleError = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio || fallbackUsed.current || srcRef.current === FALLBACK_TRACK) return;
+    fallbackUsed.current = true;
+    audio.src = FALLBACK_TRACK;
+    srcRef.current = FALLBACK_TRACK;
+    audio.load();
+    if (started && bgmOn && !ducked) {
+      audio.volume = 0;
+      void audio.play().catch(() => undefined);
+      fadeTo(BASE_VOLUME, FADE_IN);
+    }
+  }, [bgmOn, ducked, fadeTo, started]);
+
+  const toggleBgm = useCallback(() => {
+    playUiClick();
+    setBgmOn((value) => !value);
+  }, []);
+
+  const toggleSfx = useCallback(() => {
+    setSfxOn((value) => {
+      setSoundEnabled(!value);
+      if (!value) playUiClick();
+      return !value;
+    });
+  }, []);
+
+  const value = useMemo<BgmContextValue>(() => ({
+    scene,
+    setScene,
+    ducked,
+    setDucked,
+    bgmOn,
+    sfxOn,
+    toggleBgm,
+    toggleSfx,
+    started,
+  }), [bgmOn, ducked, scene, sfxOn, started, toggleBgm, toggleSfx]);
+
+  return <BgmContext.Provider value={value}>
+    <audio ref={audioRef} loop preload="none" onError={handleError} aria-hidden="true" />
+    {children}
+  </BgmContext.Provider>;
+}
+
+/** 首頁右上角的 [ 🎵 BGM | 🔊 音效 ] 控制膠囊 */
+export function BgmControls({ className = '' }: { className?: string }) {
+  const { bgmOn, sfxOn, toggleBgm, toggleSfx } = useBgm();
+  return <div className={`bgm-capsule ${className}`} role="group" aria-label="背景音樂與音效控制">
+    <button
+      type="button"
+      className={bgmOn ? 'is-on' : ''}
+      aria-pressed={bgmOn}
+      onClick={toggleBgm}
+      title={bgmOn ? '關閉背景音樂' : '開啟背景音樂'}
+    >🎵 BGM {bgmOn ? '開' : '關'}</button>
+    <span className="bgm-capsule-divider" aria-hidden="true" />
+    <button
+      type="button"
+      className={sfxOn ? 'is-on' : ''}
+      aria-pressed={sfxOn}
+      onClick={toggleSfx}
+      title={sfxOn ? '關閉互動音效' : '開啟互動音效'}
+    >🔊 音效 {sfxOn ? '開' : '關'}</button>
+  </div>;
+}

@@ -1,6 +1,7 @@
 import './globals.css';
 import Link from 'next/link';
 import ThemeSwitcher from '../components/layout/ThemeSwitcher';
+import { BgmProvider } from '../components/audio/BgmManager';
 
 export const metadata = {
   title: 'Japanese Learning Islands',
@@ -11,6 +12,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="zh-Hant" data-theme="milk-tea">
       <body>
+        <BgmProvider>
         <nav className="site-nav">
           <div className="site-nav-links">
             <Link href="/">群島地圖</Link>
@@ -46,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </details>
           </div>
         </footer>
+        </BgmProvider>
       </body>
     </html>
   );

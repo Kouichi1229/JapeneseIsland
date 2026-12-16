@@ -11,7 +11,7 @@ import {
   isHeadwearValue,
   isOutfitValue,
 } from '../data/cosmetics';
-import type { IslandSpot } from '../types';
+import type { Island, IslandSpot } from '../types';
 import { deterministicShuffle } from '../utils/shuffle';
 import WorldScene, { type WorldTheme } from '../components/world/WorldScene';
 import IslandWalkScene from '../components/world/IslandWalkScene';
@@ -21,6 +21,10 @@ import OrientationHint from '../components/ui/OrientationHint';
 import ChangelogModal from '../components/ui/ChangelogModal';
 import OnboardingModal from '../components/layout/OnboardingModal';
 import CanalIslandWalk from '../components/world/CanalIslandWalk';
+import KaraokeIslandWalk from '../components/world/KaraokeIslandWalk';
+import { BgmControls, useBgm } from '../components/audio/BgmManager';
+import { KARAOKE_ISLAND_ID } from '../utils/karaokeIsland';
+import { playPortalWarp, playSpotCheckIn, playUiClick } from '../utils/soundEffects';
 import {
   SECRET_ISLAND_ID,
   canalUnlockStatus,
@@ -107,10 +111,16 @@ export default function Home() {
     purchaseCosmetic,
     purchaseSouvenir,
     visitSpot,
+    addCoins,
     exportSaveCode,
     importProgress,
   } = useProgress();
   const visitedSpotIds = progress.visitedSpotIds ?? [];
+  const { setScene } = useBgm();
+  const isIslandLocked = useCallback(
+    (island: Island) => Boolean(island.hidden) && !island.alwaysUnlocked && !secretUnlocked,
+    [secretUnlocked],
+  );
 
   const appearance = progress.appearance;
   const secretStatus = useMemo(() => canalUnlockStatus(progress), [progress]);
@@ -232,6 +242,7 @@ export default function Home() {
   }, []);
 
   const enterWalk = useCallback((id: string) => {
+    playPortalWarp();
     clearWalkTimers();
     setSelected(id);
     setCruise(false);
@@ -260,9 +271,17 @@ export default function Home() {
     if (walkIslandId) setVirtualDirection(null);
   }, [walkIslandId]);
 
+  useEffect(() => {
+    if (walkIslandId === SECRET_ISLAND_ID) setScene('canal');
+    else if (walkIslandId === KARAOKE_ISLAND_ID) setScene('karaoke');
+    else setScene('islands');
+    return () => setScene('islands');
+  }, [setScene, walkIslandId]);
+
   const handleVisitSpot = useCallback((spot: IslandSpot) => {
     const newly = visitSpot(spot.id);
     if (newly) {
+      playSpotCheckIn();
       setSpotToast(`📸 打卡成功！${spot.name} · 獲得 +10 金幣！`);
     }
     setNpcMessage(`📍 ${spot.name}：${spot.description}`);
@@ -335,6 +354,7 @@ export default function Home() {
       </div>
       <div className="world-toolbar">
         <button className="toolbar-settings-toggle" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? '✕ 收起設定' : '⚙️ 檢視設定'}</button>
+        <BgmControls className="world-bgm-capsule" />
         <div className="world-actions" role="group" aria-label="3D 地圖檢視工具">
           <button className="world-action onboarding-button" onClick={() => setOnboardingOpen(true)}>❓ 玩法導覽</button>
           <button className={`world-action ${followTraveler ? 'active' : ''}`} onClick={() => { if (followTraveler) setFocus([0, 0, 0]); setFollowTraveler(!followTraveler); }}>🎥 {followTraveler ? '跟隨小人' : '上帝視角'}</button>
@@ -364,10 +384,10 @@ export default function Home() {
       {current && <aside className="panel island-preview">
         <button className="preview-close" aria-label="關閉島嶼預覽" onClick={() => setSelected('')}>×</button>
         <p className="eyebrow">{current.prefecture} · {current.landmarkName}</p>
-        <h2>{current.hidden ? (secretUnlocked ? '✨ ' : '🔒 ') : ''}{current.name}</h2>
+        <h2>{current.hidden ? (isIslandLocked(current) ? '🔒 ' : '✨ ') : ''}{current.name}</h2>
         <p>{current.description}</p>
         <div className="preview-spots">{current.spots.map((s) => <span key={s.id} className={`preview-spot-chip ${visitedSpotIds.includes(s.id) ? 'done' : ''}`}>{visitedSpotIds.includes(s.id) ? '✅' : '📍'} {s.name}</span>)}</div>
-        {current.hidden && !secretUnlocked && <div className="secret-conditions preview-secret">
+        {isIslandLocked(current) && <div className="secret-conditions preview-secret">
           <p className="secret-lock-title">🔒 秘境航道尚未開啟（達成任一條件即可）</p>
           {secretStatus.conditions.map((condition) => <div key={condition.id} className={`secret-condition ${condition.done ? 'done' : ''}`}>
             <span>{condition.done ? '✅' : '⬜'} {condition.label}<em>{condition.hint}</em></span>
@@ -377,7 +397,7 @@ export default function Home() {
         </div>}
         <p>{current.region === 'foundation' ? '基礎根基群島' : current.region === 'secret' ? '🌸 海外秘境 · 無橋島嶼' : '語意與痛點群島'} · {completionByIsland[current.id] ?? 0}% 已點亮</p>
         <div className="preview-actions">
-          <button type="button" className="preview-walk-button" disabled={Boolean(current.hidden) && !secretUnlocked} onClick={() => enterWalk(current.id)}>{current.hidden && !secretUnlocked ? '🔒 尚未解鎖秘境' : '🚶 登島觀光漫遊'}</button>
+          <button type="button" className="preview-walk-button" disabled={isIslandLocked(current)} onClick={() => enterWalk(current.id)}>{isIslandLocked(current) ? '🔒 尚未解鎖秘境' : current.id === KARAOKE_ISLAND_ID ? '🎤 登島進入 Disco 舞廳' : '🚶 登島觀光漫遊'}</button>
           {!current.hidden && <Link href={`/island/${current.id}`}><button className="panel">📖 開始學習（文法／測驗）</button></Link>}
           {!current.hidden && <button type="button" className="preview-shop-button" onClick={() => setShopIslandId(current.id)}>🏪 逛特產店</button>}
         </div>
@@ -410,7 +430,7 @@ export default function Home() {
       )}
     </nav>
 
-    {walkIsland && walkIsland.id !== SECRET_ISLAND_ID && <section className={`walk-shell theme-${theme}`} aria-label={`${walkIsland.name} 觀光漫遊`}>
+    {walkIsland && walkIsland.id !== SECRET_ISLAND_ID && walkIsland.id !== KARAOKE_ISLAND_ID && <section className={`walk-shell theme-${theme}`} aria-label={`${walkIsland.name} 觀光漫遊`}>
       <Canvas shadows dpr={[1, 1.5]} gl={{ alpha: true, powerPreference: mobile ? 'low-power' : 'high-performance' }} camera={{ position: [0, 7, 12], fov: 46 }}>
         <IslandWalkScene
           key={walkIsland.id}
@@ -466,6 +486,23 @@ export default function Home() {
       actionSignal={walkActionSignal}
       onAction={() => setWalkActionSignal((value) => value + 1)}
       onBack={exitWalk}
+      onToggleTheme={() => setTheme(theme === 'night' ? 'day' : 'night')}
+      onSetNight={() => setTheme('night')}
+    />}
+
+    {walkIsland?.id === KARAOKE_ISLAND_ID && <KaraokeIslandWalk
+      island={walkIsland}
+      appearance={appearance}
+      visitedSpotIds={visitedSpotIds}
+      onVisitSpot={handleVisitSpot}
+      onNpcMessage={setNpcMessage}
+      modalOpen={dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || onboardingOpen || Boolean(shopIslandId)}
+      mobile={mobile}
+      virtualDirection={virtualDirection}
+      actionSignal={walkActionSignal}
+      onAction={() => setWalkActionSignal((value) => value + 1)}
+      onBack={exitWalk}
+      onEarnCoins={addCoins}
     />}
 
     {walkFade !== 'idle' && <div className={`walk-fade ${walkFade}`} aria-hidden="true" />}
@@ -517,14 +554,15 @@ export default function Home() {
             const pct = completionByIsland[island.id] ?? 0;
             const active = selected === island.id;
             if (island.hidden) {
-              const locked = !secretUnlocked;
-              return <div key={island.id} className={`portal-island-btn secret ${locked ? 'locked' : 'unlocked'} ${active ? 'active' : ''}`}>
+              const locked = isIslandLocked(island);
+              const karaoke = island.id === KARAOKE_ISLAND_ID;
+              return <div key={island.id} className={`portal-island-btn secret ${locked ? 'locked' : 'unlocked'} ${karaoke ? 'karaoke' : ''} ${active ? 'active' : ''}`}>
                 <div className="portal-island-top">
-                  <span className="portal-season">{locked ? '🔒' : '✨'}</span>
+                  <span className="portal-season">{locked ? '🔒' : karaoke ? '🎤' : '✨'}</span>
                   <strong>{island.name}</strong>
                   <span className="portal-pct">{locked ? '秘境' : '已解鎖'}</span>
                 </div>
-                <small>{locked ? '無橋海外水域 · 達成任一條件即可開啟航道' : '⚡ 傳送陣已連線，可傳送前往四季運河'}</small>
+                <small>{locked ? '無橋海外水域 · 達成任一條件即可開啟航道' : karaoke ? '⚡ 高空座標 y=18 · 預設開放的傳送航道' : '⚡ 傳送陣已連線，可傳送前往四季運河'}</small>
                 {locked && <div className="secret-conditions">
                   {secretStatus.conditions.map((condition) => <div key={condition.id} className={`secret-condition ${condition.done ? 'done' : ''}`}>
                     <span>{condition.done ? '✅' : '⬜'} {condition.label}<em>{condition.hint}</em></span>
@@ -533,7 +571,7 @@ export default function Home() {
                 </div>}
                 {locked
                   ? <button type="button" className="secret-unlock-button" onClick={openQuickUnlock}>🧴 前往快速解鎖</button>
-                  : <button type="button" className="secret-travel-button" onClick={() => { setPortalOpen(false); select(island.id); enterWalk(island.id); }}>⚡ 傳送前往秘境</button>}
+                  : <button type="button" className="secret-travel-button" onClick={() => { setPortalOpen(false); playUiClick(); select(island.id); enterWalk(island.id); }}>{karaoke ? '⚡ 傳送前往歌姬島' : '⚡ 傳送前往秘境'}</button>}
               </div>;
             }
             return <button key={island.id} className={`portal-island-btn ${active ? 'active' : ''}`} onClick={() => { setPortalOpen(false); select(island.id); }}>
