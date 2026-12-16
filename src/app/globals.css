@@ -1650,3 +1650,204 @@ html[data-theme="night-sea"] .onboarding-brand-copy small{color:#94a3b8}
   .onboarding-brand-logo{width:28px;height:28px;border-radius:9px}
   .onboarding-brand-copy strong{font-size:12px}
 }
+
+/* === Adventurer Passport · 學習進度（護照與戰績儀表板） === */
+.progress-shell{
+  --pp-hand:'Klee One','Yomogi','Hiragino Maru Gothic ProN','Yu Gothic','Noto Sans TC',cursive;
+  --pp-paper:#FBF6E7;
+  --pp-paper-2:#F3EAD6;
+  --pp-surface:rgba(255,255,255,.66);
+  --pp-line:rgba(178,152,112,.42);
+  --pp-line-strong:rgba(163,134,92,.7);
+  --pp-ink:#332C25;
+  --pp-ink-soft:#6E6155;
+  --pp-ink-faint:#97896F;
+  --pp-accent:#A6512F;
+  --pp-accent-2:#C1663F;
+  --pp-accent-soft:rgba(166,81,47,.3);
+  --pp-accent-wash:rgba(166,81,47,.08);
+  --pp-gold:#C1912F;
+  --pp-gold-soft:rgba(193,145,47,.18);
+  --pp-seal:#C0392B;
+  --pp-seal-glow:rgba(192,57,43,.22);
+  --pp-track:rgba(178,152,112,.26);
+  --pp-chip-bg:rgba(255,255,255,.55);
+  --pp-button-bg:linear-gradient(135deg,#FFFDF7,#F6EAD2);
+  --pp-earned-bg:linear-gradient(160deg,#FFFCF2,#F8EDD6);
+  --pp-earned-border:#D8B45E;
+  --pp-hero-bg:radial-gradient(120% 130% at 100% 0%,rgba(216,180,94,.28),transparent 58%),linear-gradient(155deg,#FFFDF4,#F6EBD4);
+  --pp-pattern:repeating-linear-gradient(45deg,rgba(168,144,105,.07) 0 1px,transparent 1px 11px);
+  --pp-shadow:0 14px 34px rgba(96,72,36,.12);
+  --pp-shadow-soft:0 8px 22px rgba(96,72,36,.09);
+  max-width:1120px;
+  margin:0 auto;
+  padding:30px 5vw 90px;
+  color:var(--pp-ink);
+  font-family:'Noto Sans TC','Hiragino Sans','Yu Gothic',sans-serif;
+}
+html[data-theme="night-sea"] .progress-shell{
+  --pp-paper:#0E1828;
+  --pp-paper-2:#111C2E;
+  --pp-surface:rgba(30,41,59,.78);
+  --pp-line:rgba(112,137,178,.36);
+  --pp-line-strong:rgba(148,178,224,.5);
+  --pp-ink:#EAF1FB;
+  --pp-ink-soft:#A9B8D1;
+  --pp-ink-faint:#7D8DA8;
+  --pp-accent:#F2A08C;
+  --pp-accent-2:#FFC2AE;
+  --pp-accent-soft:rgba(242,160,140,.36);
+  --pp-accent-wash:rgba(242,160,140,.1);
+  --pp-gold:#E8C87A;
+  --pp-gold-soft:rgba(232,200,122,.16);
+  --pp-seal:#FF6B7A;
+  --pp-seal-glow:rgba(255,107,122,.3);
+  --pp-track:rgba(148,178,224,.18);
+  --pp-chip-bg:rgba(15,25,43,.55);
+  --pp-button-bg:linear-gradient(135deg,rgba(30,43,68,.9),rgba(22,32,54,.9));
+  --pp-earned-bg:radial-gradient(120% 120% at 100% 0%,rgba(255,107,122,.18),transparent 55%),linear-gradient(160deg,#1C2A42,#141E34);
+  --pp-earned-border:#C9A45E;
+  --pp-hero-bg:radial-gradient(120% 130% at 100% 0%,rgba(232,200,122,.16),transparent 58%),linear-gradient(155deg,#16223A,#101A2C);
+  --pp-pattern:repeating-linear-gradient(45deg,rgba(148,178,224,.05) 0 1px,transparent 1px 11px);
+  --pp-shadow:0 16px 38px rgba(2,8,20,.45);
+  --pp-shadow-soft:0 10px 24px rgba(2,8,20,.35);
+}
+
+.progress-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:26px;padding:26px 28px;margin-bottom:22px;border-radius:26px;border:1px solid var(--pp-line);background:var(--pp-hero-bg);box-shadow:var(--pp-shadow);overflow:hidden}
+.progress-hero::after{content:'';position:absolute;inset:0;background-image:var(--pp-pattern);pointer-events:none}
+.progress-hero-copy-block{position:relative;z-index:1;min-width:0}
+.progress-eyebrow{margin:0;font-size:.68rem;letter-spacing:.24em;font-weight:800;color:var(--pp-accent)}
+.progress-hero h1{margin:.35rem 0 .55rem;font-family:var(--pp-hand);font-size:clamp(1.75rem,4.4vw,2.75rem);line-height:1.2;letter-spacing:.02em;color:var(--pp-ink)}
+.progress-hero-copy{margin:0;max-width:640px;font-size:.92rem;line-height:1.85;color:var(--pp-ink-soft)}
+.progress-hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.progress-title-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:999px;border:1px solid var(--pp-earned-border);background:linear-gradient(135deg,rgba(232,200,122,.34),rgba(216,180,94,.16));color:var(--pp-accent);font-size:.75rem;font-weight:900;letter-spacing:.04em;box-shadow:0 3px 10px var(--pp-gold-soft)}
+.progress-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;border:1px solid var(--pp-line);background:var(--pp-chip-bg);color:var(--pp-ink-soft);font-size:.74rem;font-weight:800;letter-spacing:.02em}
+.progress-hero-stamp{position:relative;z-index:1;flex:none;width:122px;height:122px;border-radius:50%;display:grid;place-content:center;text-align:center;gap:1px;color:var(--pp-seal);border:2px solid var(--pp-seal);background:radial-gradient(circle at 50% 35%,var(--pp-seal-glow),transparent 72%);box-shadow:inset 0 0 0 4px transparent,inset 0 0 0 5px var(--pp-seal-glow),0 8px 20px var(--pp-seal-glow);transform:rotate(-8deg);font-family:var(--pp-hand)}
+.progress-hero-stamp span{font-size:.64rem;letter-spacing:.3em;font-weight:800}
+.progress-hero-stamp b{font-size:2.05rem;line-height:1;font-weight:900}
+.progress-hero-stamp small{font-size:.58rem;letter-spacing:.12em;font-weight:800}
+
+.progress-stats{margin:22px 0 8px}
+.passport-stat{position:relative;display:flex;flex-direction:column;gap:9px;padding:15px 15px 14px;border-radius:20px;border:1px solid var(--pp-line);background:linear-gradient(160deg,var(--pp-surface),var(--pp-paper-2));box-shadow:var(--pp-shadow-soft);overflow:hidden;transition:transform .18s ease,box-shadow .18s ease}
+.passport-stat:hover{transform:translateY(-2px);box-shadow:var(--pp-shadow)}
+.passport-stat::before{content:'';position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--pp-gold),var(--pp-accent) 60%,transparent)}
+.passport-stat-top{display:flex;align-items:center;gap:8px}
+.passport-stat-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;font-size:17px;line-height:1;background:var(--pp-gold-soft);border:1px solid var(--pp-line);box-shadow:inset 0 1px rgba(255,255,255,.5)}
+.passport-stat-label{font-size:.74rem;font-weight:800;letter-spacing:.05em;color:var(--pp-ink-soft)}
+.passport-stat-value{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px;margin:2px 0 0;font-family:var(--pp-hand);line-height:1.1}
+.passport-stat-value b{font-size:clamp(1.65rem,4vw,2.1rem);color:var(--pp-accent);letter-spacing:.01em}
+.passport-stat-value span{font-size:.74rem;font-weight:800;color:var(--pp-ink-faint)}
+.passport-stat-track{height:6px;border-radius:99px;background:var(--pp-track);overflow:hidden}
+.passport-stat-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pp-gold),var(--pp-accent));transition:width .45s ease}
+.passport-stat-note{margin:0;font-size:.7rem;line-height:1.6;font-weight:650;color:var(--pp-ink-faint)}
+.passport-stat-em{color:var(--pp-accent);font-weight:900}
+.passport-stat-link{align-self:flex-start;display:inline-flex;align-items:center;gap:3px;padding:5px 10px;border-radius:999px;border:1px solid var(--pp-accent-soft);background:var(--pp-accent-wash);color:var(--pp-accent);font-size:.72rem;font-weight:900;transition:background .16s ease,color .16s ease,border-color .16s ease,transform .16s ease}
+.passport-stat-link:hover{background:var(--pp-accent);color:#FFFDF8;border-color:transparent;transform:translateY(-1px)}
+.passport-stat-dots{display:flex;flex-wrap:wrap;gap:4px}
+.passport-stat-dots i{width:7px;height:7px;border-radius:50%;background:var(--pp-track);box-shadow:inset 0 0 0 1px var(--pp-line)}
+.passport-stat-dots i.is-on{background:var(--pp-seal);box-shadow:0 0 0 2px var(--pp-seal-glow)}
+
+.stamp-wall{margin-top:30px}
+.stamp-wall-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:0 2px 6px}
+.stamp-wall-head h2{margin:.3rem 0 .4rem;font-family:var(--pp-hand);font-size:clamp(1.4rem,3.4vw,2rem);letter-spacing:.02em;color:var(--pp-ink)}
+.progress-section-copy{margin:0;max-width:680px;font-size:.84rem;line-height:1.8;color:var(--pp-ink-soft)}
+.stamp-wall-total{display:inline-flex;align-items:baseline;gap:5px;padding:8px 16px;border-radius:999px;border:1px solid var(--pp-line-strong);background:var(--pp-surface);font-size:.78rem;font-weight:800;color:var(--pp-ink-soft);box-shadow:var(--pp-shadow-soft)}
+.stamp-wall-total b{font-family:var(--pp-hand);font-size:1.35rem;color:var(--pp-accent)}
+.stamp-group{margin-top:26px}
+.stamp-group-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stamp-group-head h3{display:flex;align-items:center;gap:8px;margin:0;font-family:var(--pp-hand);font-size:1.15rem;letter-spacing:.04em;color:var(--pp-ink)}
+.stamp-group-head h3::before{content:'';width:4px;height:18px;border-radius:99px;background:linear-gradient(180deg,var(--pp-seal),var(--pp-gold))}
+.stamp-group-head h3 small{font-size:.64rem;letter-spacing:.22em;font-weight:800;color:var(--pp-ink-faint)}
+.stamp-group-count{font-size:.72rem;font-weight:800;letter-spacing:.06em;color:var(--pp-ink-faint);padding:4px 10px;border-radius:999px;border:1px dashed var(--pp-line-strong)}
+.stamp-group-note{margin:6px 0 14px;font-size:.76rem;line-height:1.6;color:var(--pp-ink-faint)}
+
+.stamp-card{position:relative;display:flex;flex-direction:column;gap:10px;padding:16px 16px 14px;border-radius:20px;border:1.5px solid var(--pp-line);background:linear-gradient(165deg,var(--pp-surface),var(--pp-paper-2));box-shadow:var(--pp-shadow-soft);overflow:hidden;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.stamp-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--island-accent,#B2A3B5),transparent 78%);opacity:.7}
+.stamp-card:hover{transform:translateY(-3px);box-shadow:var(--pp-shadow);border-color:var(--pp-line-strong)}
+.stamp-card.is-earned{border-color:var(--pp-earned-border);background:var(--pp-earned-bg);box-shadow:0 12px 30px var(--pp-gold-soft),var(--pp-shadow-soft)}
+.stamp-card.is-earned::before{background:linear-gradient(180deg,var(--pp-seal),var(--pp-gold) 70%,transparent);opacity:.95}
+.stamp-card-head{display:flex;align-items:center;gap:10px;min-height:40px;padding-right:68px}
+.stamp-season{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:12px;font-size:17px;line-height:1;background:var(--pp-gold-soft);border:1px solid var(--pp-line);box-shadow:inset 0 1px rgba(255,255,255,.5)}
+.stamp-card-title{min-width:0}
+.stamp-card-title h4{margin:0;font-family:var(--pp-hand);font-size:1rem;line-height:1.35;letter-spacing:.01em;overflow-wrap:anywhere;color:var(--pp-ink)}
+.stamp-card-title p{margin:2px 0 0;font-size:.68rem;font-weight:800;letter-spacing:.04em;color:var(--pp-ink-faint)}
+.stamp-card-sub{margin:0;min-height:2.6em;font-size:.79rem;line-height:1.65;color:var(--pp-ink-soft)}
+.stamp-card-tags{display:flex;flex-wrap:wrap;gap:5px}
+.stamp-chip{max-width:100%;padding:3px 9px;border-radius:999px;border:1px solid var(--pp-line);background:var(--pp-chip-bg);font-size:.66rem;font-weight:800;color:var(--pp-ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stamp-card-progress{margin-top:auto}
+.stamp-progress-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:5px;font-size:.68rem;font-weight:800;color:var(--pp-ink-faint)}
+.stamp-progress-row b{font-size:.74rem;color:var(--pp-accent)}
+.stamp-track{height:5px;border-radius:99px;background:var(--pp-track);overflow:hidden}
+.stamp-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pp-gold),var(--pp-accent));transition:width .45s ease}
+.stamp-card.is-earned .stamp-track i{background:linear-gradient(90deg,var(--pp-seal),var(--pp-gold))}
+.stamp-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:2px}
+.stamp-state{font-size:.66rem;font-weight:800;letter-spacing:.04em;color:var(--pp-ink-faint)}
+.stamp-state.is-stamped{color:var(--pp-seal)}
+.stamp-enter{display:inline-flex;align-items:center;gap:4px;padding:7px 13px;border-radius:999px;border:1px solid var(--pp-accent-soft);background:var(--pp-button-bg);color:var(--pp-accent);font-size:.74rem;font-weight:900;white-space:nowrap;box-shadow:0 3px 10px var(--pp-accent-wash);transition:transform .16s ease,background .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease}
+.stamp-enter:hover{background:linear-gradient(135deg,var(--pp-accent),var(--pp-accent-2));color:#FFFDF8;border-color:transparent;transform:translateY(-1px);box-shadow:0 6px 16px var(--pp-accent-soft)}
+.stamp-enter:focus-visible{outline:2px solid var(--pp-accent);outline-offset:3px}
+
+.stamp-seal{position:absolute;top:11px;right:11px;z-index:2;width:58px;height:58px;border-radius:50%;display:grid;place-content:center;text-align:center;gap:1px;color:#FFF7F2;background:radial-gradient(circle at 34% 26%,#E05A4C,#B62B22 74%);border:1px solid rgba(255,255,255,.5);box-shadow:0 6px 14px var(--pp-seal-glow),inset 0 0 0 2px rgba(255,255,255,.55),inset 0 0 0 5px rgba(255,255,255,.16);transform:rotate(-9deg);font-family:var(--pp-hand);animation:stamp-seal-pop .5s cubic-bezier(.34,1.56,.64,1) both}
+.stamp-seal b{font-size:.92rem;font-weight:900;line-height:1.05;letter-spacing:.04em}
+.stamp-seal small{font-size:.48rem;font-weight:800;letter-spacing:.18em;opacity:.92}
+@keyframes stamp-seal-pop{0%{opacity:0;transform:rotate(-9deg) scale(.55)}60%{opacity:1;transform:rotate(-9deg) scale(1.08)}100%{opacity:1;transform:rotate(-9deg) scale(1)}}
+
+.save-card{margin-top:34px;padding:24px;border-radius:26px;border:1px solid var(--pp-line);background:var(--pp-hero-bg);box-shadow:var(--pp-shadow)}
+.save-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.save-card-head h2{margin:.3rem 0 .4rem;font-family:var(--pp-hand);font-size:clamp(1.3rem,3vw,1.8rem);color:var(--pp-ink)}
+.save-updated{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;border:1px dashed var(--pp-line-strong);font-size:.7rem;font-weight:800;color:var(--pp-ink-faint);white-space:nowrap}
+.save-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-top:18px}
+.save-panel{display:flex;flex-direction:column;padding:16px;border-radius:18px;border:1px solid var(--pp-line);background:var(--pp-surface);box-shadow:inset 0 1px rgba(255,255,255,.35)}
+.save-panel h3{margin:0 0 6px;font-family:var(--pp-hand);font-size:1rem;letter-spacing:.02em;color:var(--pp-ink)}
+.save-hint{margin:0 0 10px;font-size:.76rem;line-height:1.7;color:var(--pp-ink-soft)}
+.save-hint b{color:var(--pp-accent)}
+.save-code-box{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--pp-line);background:var(--pp-paper);color:var(--pp-ink);font-family:ui-monospace,SFMono-Regular,Menlo,'Courier New',monospace;font-size:.7rem;line-height:1.6;resize:vertical;word-break:break-all}
+.save-code-box::placeholder{color:var(--pp-ink-faint);opacity:.85}
+.save-code-box:focus{outline:2px solid var(--pp-accent-soft);outline-offset:2px;border-color:var(--pp-line-strong)}
+.save-paste{display:block;margin-top:12px}
+.save-paste>span{display:block;margin-bottom:6px;font-size:.72rem;font-weight:800;letter-spacing:.04em;color:var(--pp-ink-soft)}
+.save-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.save-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 15px;border-radius:999px;border:1px solid var(--pp-line-strong);background:var(--pp-button-bg);color:var(--pp-ink);font-size:.76rem;font-weight:900;letter-spacing:.02em;transition:transform .16s ease,box-shadow .16s ease,background .16s ease,color .16s ease}
+.save-button:hover{transform:translateY(-1px);border-color:var(--pp-accent-soft);color:var(--pp-accent);box-shadow:0 6px 16px var(--pp-accent-wash)}
+.save-button.primary{background:linear-gradient(135deg,var(--pp-accent),var(--pp-accent-2));border-color:transparent;color:#FFFDF8;box-shadow:0 6px 16px var(--pp-accent-soft)}
+.save-button.primary:hover{color:#FFFDF8;box-shadow:0 9px 20px var(--pp-accent-soft)}
+.save-button.ghost{background:transparent}
+.save-button:focus-visible{outline:2px solid var(--pp-accent);outline-offset:3px}
+.save-warning{margin:12px 0 0;padding:9px 12px;border-radius:12px;border:1px dashed var(--pp-line-strong);background:var(--pp-chip-bg);font-size:.7rem;line-height:1.7;color:var(--pp-ink-soft)}
+.save-notice{margin:16px 0 0;padding:10px 14px;border-radius:12px;font-size:.78rem;font-weight:800;line-height:1.6}
+.save-notice.ok{border:1px solid rgba(47,122,82,.35);background:rgba(47,122,82,.12);color:#2F7A52}
+.save-notice.err{border:1px solid rgba(184,68,76,.35);background:rgba(184,68,76,.12);color:#B8444C}
+html[data-theme="night-sea"] .save-notice.ok{border-color:rgba(126,226,168,.4);background:rgba(74,222,128,.14);color:#7EE2A8}
+html[data-theme="night-sea"] .save-notice.err{border-color:rgba(255,154,165,.4);background:rgba(248,113,113,.16);color:#FF9AA5}
+
+@media(max-width:900px){
+  .progress-hero{flex-direction:column;align-items:flex-start;padding:22px}
+  .progress-hero-stamp{width:98px;height:98px;align-self:flex-end;margin-top:-6px}
+  .progress-hero-stamp b{font-size:1.7rem}
+}
+@media(max-width:640px){
+  .progress-shell{padding:20px 14px 70px}
+  .progress-hero{padding:18px 16px;border-radius:20px;gap:16px}
+  .progress-hero h1{font-size:clamp(1.5rem,6.4vw,2rem)}
+  .progress-hero-copy{font-size:.85rem;line-height:1.8}
+  .progress-hero-stamp{width:84px;height:84px;align-self:flex-start}
+  .progress-hero-stamp b{font-size:1.45rem}
+  .progress-hero-stamp span{font-size:.55rem;letter-spacing:.22em}
+  .progress-title-chip,.progress-chip{font-size:.68rem;padding:5px 10px}
+  .passport-stat{padding:12px 12px 11px;border-radius:16px;gap:7px}
+  .passport-stat-icon{width:28px;height:28px;border-radius:9px;font-size:14px}
+  .passport-stat-label{font-size:.66rem}
+  .passport-stat-value b{font-size:1.5rem}
+  .passport-stat-value span{font-size:.64rem}
+  .passport-stat-note{font-size:.63rem}
+  .passport-stat-link{font-size:.64rem;padding:4px 8px}
+  .passport-stat-dots i{width:6px;height:6px}
+  .stamp-wall-head{align-items:flex-start}
+  .stamp-card-head{padding-right:56px}
+  .stamp-seal{width:50px;height:50px;top:9px;right:9px}
+  .stamp-seal b{font-size:.8rem}
+  .stamp-seal small{font-size:.42rem}
+  .save-card{padding:16px;border-radius:20px}
+  .save-grid{grid-template-columns:1fr}
+  .save-updated{font-size:.64rem;padding:5px 10px}
+}
