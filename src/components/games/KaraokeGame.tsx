@@ -42,6 +42,7 @@ import { useBgm } from '../audio/BgmManager';
 
 type Screen = 'library' | 'play' | 'result';
 type PlayMode = 'voice' | 'rhythm';
+type VoicePhase = 'idle' | 'demo' | 'follow' | 'cleared';
 type PlayerStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 type SpeechResultLike = { isFinal: boolean; length: number; [index: number]: { transcript: string } };
@@ -136,8 +137,53 @@ function getSpeechCtor(): (new () => SpeechRecognitionLike) | null {
   return scope.SpeechRecognition ?? scope.webkitSpeechRecognition ?? null;
 }
 
+const VOICE_PASS_THRESHOLD = 0.65;
+const FOLLOW_SECONDS = 5;
+
 function clamp(value: number, min = 0, max = 1) {
   return Math.min(max, Math.max(min, value));
+}
+
+function levenshtein(a: string, b: string) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= a.length; i += 1) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      current[j] = Math.min(current[j - 1] + 1, previous[j] + 1, previous[j - 1] + cost);
+    }
+    previous = current;
+  }
+  return previous[b.length];
+}
+
+/** 平假名模糊比對：0～1，容忍漏字、增字與同音誤判 */
+function hiraganaSimilarity(heard: string, expected: string) {
+  if (!heard || !expected) return 0;
+  if (heard === expected || heard.includes(expected)) return 1;
+  if (expected.includes(heard)) return heard.length / expected.length;
+  let best = 1 - levenshtein(heard, expected) / Math.max(heard.length, expected.length);
+  const target = expected.length;
+  for (let start = 0; start + target <= heard.length; start += 1) {
+    best = Math.max(best, 1 - levenshtein(heard.slice(start, start + target), expected) / target);
+  }
+  return Math.max(0, best);
+}
+
+/** 把辨識結果中的正確漢字換成該句振假名，讓漢字輸出也能比對讀音 */
+function normalizeHeard(raw: string, line: KaraokeLine) {
+  let text = raw.replace(/[。、！？!?,.・\s「」『』]/g, '');
+  const pairs = parseFurigana(line.jp)
+    .filter((segment) => Boolean(segment.ruby))
+    .map((segment) => ({ jp: segment.text, kana: segment.ruby as string }));
+  pairs.sort((a, b) => b.jp.length - a.jp.length);
+  for (const pair of pairs) {
+    text = text.split(pair.jp).join(pair.kana);
+  }
+  return toHiragana(text);
 }
 
 function formatTime(seconds: number) {
@@ -218,6 +264,12 @@ function LyricsLine({
         ? <ruby key={segmentIndex}>{segment.text}<rt>{segment.ruby}</rt></ruby>
         : <span key={segmentIndex}>{segment.text}</span>)}
     </div>
+    {active && <div
+      className={`karaoke-line-progress ${progress >= 0.8 ? 'is-gold' : ''}`}
+      aria-hidden="true"
+    >
+      <i style={{ width: `${Math.round(clamp(progress) * 100)}%` }} />
+    </div>}
     <p className="karaoke-line-zh">{line.zh}</p>
     <div className="karaoke-word-row">
       {line.words.map((word, wordIndex) => {
@@ -299,6 +351,11 @@ export default function KaraokeGame({
   const [records, setRecords] = useState<KaraokeRecordMap>({});
   const [tapFlash, setTapFlash] = useState(0);
   const [sourcePanelOpen, setSourcePanelOpen] = useState(false);
+  const [voicePhase, setVoicePhase] = useState<VoicePhase>('idle');
+  const [voiceLineIndex, setVoiceLineIndex] = useState(0);
+  const [followRemain, setFollowRemain] = useState(FOLLOW_SECONDS);
+  const [voiceScore, setVoiceScore] = useState(0);
+  const [hitGrade, setHitGrade] = useState<{ id: number; label: 'PERFECT' | 'GOOD'; tone: 'perfect' | 'good' } | null>(null);
 
   const playerRef = useRef<YouTubePlayer | null>(null);
   const playerHostRef = useRef<HTMLDivElement | null>(null);
@@ -321,6 +378,12 @@ export default function KaraokeGame({
   const modeRef = useRef<PlayMode>('rhythm');
   const noteId = useRef(1);
   const timers = useRef<number[]>([]);
+  const voicePhaseRef = useRef<VoicePhase>('idle');
+  const voiceLineIndexRef = useRef(0);
+  const advanceVoiceRef = useRef<() => void>(() => undefined);
+  const timeoutVoiceRef = useRef<() => void>(() => undefined);
+  const voiceAdvanceTimerRef = useRef<number | null>(null);
+  const lastTapRef = useRef(0);
 
   useEffect(() => {
     setSpeechSupported(Boolean(getSpeechCtor()));
@@ -437,42 +500,41 @@ export default function KaraokeGame({
   }, [finishSong]);
 
   const evaluateTranscript = useCallback((raw: string) => {
-    if (!song) return;
-    const index = activeIndexRef.current;
+    if (!song || modeRef.current !== 'voice') return;
+    if (voicePhaseRef.current !== 'follow') return;
+    const index = voiceLineIndexRef.current;
     const line = song.lines[index];
     if (!line) return;
-    const heard = toHiragana(raw);
     const heardRaw = raw.replace(/[。、！？!?,.・\s「」『』]/g, '');
-    if (!heard && !heardRaw) return;
-    const current = matchedRef.current[index] ?? new Set<number>();
-    let gained = false;
+    if (!heardRaw) return;
     const plainLine = line.jp.replace(/\([^)]*\)/g, '').replace(/\s/g, '');
-    if (heardRaw.includes(plainLine)) {
-      line.words.forEach((_, wordIndex) => {
-        if (current.has(wordIndex)) return;
-        current.add(wordIndex);
-        statsRef.current.wordsHit += 1;
-        gained = true;
-      });
-    } else {
-      line.words.forEach((word, wordIndex) => {
-        if (current.has(wordIndex)) return;
-        // 語音辨識可能回傳漢字或假名，兩種寫法都比對一次
-        if (heard.includes(toHiragana(word.kana)) || heardRaw.includes(word.jp)) {
-          current.add(wordIndex);
-          statsRef.current.wordsHit += 1;
-          gained = true;
-        }
-      });
-    }
-    if (!gained) return;
+    const score = Math.max(
+      hiraganaSimilarity(normalizeHeard(raw, line), line.kana),
+      hiraganaSimilarity(heardRaw, plainLine),
+    );
+    setVoiceScore(score);
+    if (score < VOICE_PASS_THRESHOLD) return;
+    const current = matchedRef.current[index] ?? new Set<number>();
+    line.words.forEach((_, wordIndex) => {
+      if (current.has(wordIndex)) return;
+      current.add(wordIndex);
+      statsRef.current.wordsHit += 1;
+    });
     matchedRef.current[index] = current;
-    const nextList = [...current];
-    setMatchedWords((previous) => ({ ...previous, [index]: nextList }));
-    playKaraokeNote(nextList.length - 1);
+    setMatchedWords((previous) => ({ ...previous, [index]: [...current] }));
+    voicePhaseRef.current = 'cleared';
+    setVoicePhase('cleared');
+    playKaraokeNote(Math.max(0, line.words.length - 1));
     bumpCombo();
-    spawnBursts(index, nextList.length - 1, 2);
-  }, [bumpCombo, song, spawnBursts]);
+    spawnBursts(index, Math.max(0, line.words.length - 1), 3);
+    pushNotice('✨ 發音超標準！', 1400);
+    if (voiceAdvanceTimerRef.current !== null) window.clearTimeout(voiceAdvanceTimerRef.current);
+    voiceAdvanceTimerRef.current = window.setTimeout(() => {
+      voiceAdvanceTimerRef.current = null;
+      advanceVoiceRef.current();
+    }, 1400);
+    timers.current.push(voiceAdvanceTimerRef.current);
+  }, [bumpCombo, pushNotice, song, spawnBursts]);
 
   useEffect(() => {
     evaluateRef.current = evaluateTranscript;
@@ -486,7 +548,9 @@ export default function KaraokeGame({
       const time = readTime();
       setCurrentTime(time);
       const adjusted = time + offsetRef.current;
-      const index = resolveLineIndex(lines, adjusted);
+      const index = modeRef.current === 'voice'
+        ? voiceLineIndexRef.current
+        : resolveLineIndex(lines, adjusted);
       if (index !== activeIndexRef.current) {
         activeIndexRef.current = index;
         setActiveIndex(index);
@@ -496,8 +560,23 @@ export default function KaraokeGame({
         ? clamp((adjusted - line.startTime) / Math.max(0.2, line.endTime - line.startTime))
         : 0;
       setLineProgress((previous) => (Math.abs(previous - progress) > 0.01 ? progress : previous));
-      const lastLine = lines[lines.length - 1];
-      if (!finishedRef.current && adjusted > lastLine.endTime + 2) finishRef.current();
+      if (modeRef.current === 'voice') {
+        if (voicePhaseRef.current === 'demo' && line && adjusted >= line.endTime - 0.05) {
+          voicePhaseRef.current = 'follow';
+          setVoicePhase('follow');
+          setTranscript('');
+          setVoiceScore(0);
+          setFollowRemain(FOLLOW_SECONDS);
+          if (fallbackRef.current) {
+            setBackingPaused(true);
+          } else {
+            try { playerRef.current?.pauseVideo(); } catch { /* ignore */ }
+          }
+        }
+      } else {
+        const lastLine = lines[lines.length - 1];
+        if (!finishedRef.current && adjusted > lastLine.endTime + 2) finishRef.current();
+      }
     };
     poll();
     const timer = window.setInterval(poll, 150);
@@ -590,7 +669,10 @@ export default function KaraokeGame({
               setPlayerStatus('ready');
               const first = songRef.current?.lines[0];
               try {
-                if (first) created?.seekTo(Math.max(0, first.startTime - offsetRef.current - LEAD_IN_SECONDS), true);
+                if (first) {
+                  const lead = modeRef.current === 'voice' ? 0.4 : LEAD_IN_SECONDS;
+                  created?.seekTo(Math.max(0, first.startTime - offsetRef.current - lead), true);
+                }
                 created?.setVolume(100);
                 created?.playVideo();
               } catch {
@@ -609,7 +691,7 @@ export default function KaraokeGame({
               setFallback(true);
               setBackingPaused(false);
               const first = songRef.current?.lines[0];
-              clockRef.current = { base: first ? Math.max(0, first.startTime - offsetRef.current - LEAD_IN_SECONDS) : 0, startedAt: 0, running: false };
+              clockRef.current = { base: first ? Math.max(0, first.startTime - offsetRef.current - (modeRef.current === 'voice' ? 0.4 : LEAD_IN_SECONDS)) : 0, startedAt: 0, running: false };
             },
           },
         });
@@ -620,7 +702,7 @@ export default function KaraokeGame({
         setVideoFailed(true);
         setFallback(true);
         const first = songRef.current?.lines[0];
-        clockRef.current = { base: first ? Math.max(0, first.startTime - offsetRef.current - LEAD_IN_SECONDS) : 0, startedAt: 0, running: false };
+        clockRef.current = { base: first ? Math.max(0, first.startTime - offsetRef.current - (modeRef.current === 'voice' ? 0.4 : LEAD_IN_SECONDS)) : 0, startedAt: 0, running: false };
       });
 
     return () => {
@@ -683,9 +765,13 @@ export default function KaraokeGame({
 
   const startSong = useCallback((nextSong: KaraokeSong, nextMode: PlayMode, customVideo?: string) => {
     playUiClick();
+    timers.current.forEach((timer) => window.clearTimeout(timer));
+    timers.current = [];
+    voiceAdvanceTimerRef.current = null;
     setSong(nextSong);
     setVideoId(customVideo ?? nextSong.videoId);
     setVideoSource(customVideo ? 'custom' : 'official');
+    modeRef.current = nextMode;
     setMode(nextMode);
     setScreen('play');
     setResult(null);
@@ -696,6 +782,13 @@ export default function KaraokeGame({
     setBursts([]);
     setExpanded(null);
     setTranscript('');
+    setVoicePhase(nextMode === 'voice' ? 'demo' : 'idle');
+    voicePhaseRef.current = nextMode === 'voice' ? 'demo' : 'idle';
+    voiceLineIndexRef.current = 0;
+    setVoiceLineIndex(0);
+    setFollowRemain(FOLLOW_SECONDS);
+    setVoiceScore(0);
+    setHitGrade(null);
     setFallback(false);
     setBackingPaused(false);
     const storedOffset = readKaraokeOffset(nextSong.id);
@@ -712,7 +805,7 @@ export default function KaraokeGame({
     activeIndexRef.current = -1;
     finishedRef.current = false;
     clockRef.current = {
-      base: Math.max(0, nextSong.lines[0].startTime - storedOffset - LEAD_IN_SECONDS),
+      base: Math.max(0, nextSong.lines[0].startTime - storedOffset - (nextMode === 'voice' ? 0.4 : LEAD_IN_SECONDS)),
       startedAt: 0,
       running: false,
     };
@@ -723,6 +816,39 @@ export default function KaraokeGame({
     const line = song.lines[index];
     if (!line) return;
     playUiClick();
+    if (modeRef.current === 'voice') {
+      if (voiceAdvanceTimerRef.current !== null) {
+        window.clearTimeout(voiceAdvanceTimerRef.current);
+        voiceAdvanceTimerRef.current = null;
+      }
+      voiceLineIndexRef.current = index;
+      setVoiceLineIndex(index);
+      voicePhaseRef.current = 'demo';
+      setVoicePhase('demo');
+      setTranscript('');
+      setVoiceScore(0);
+      setFollowRemain(FOLLOW_SECONDS);
+      activeIndexRef.current = index;
+      setActiveIndex(index);
+      setLineProgress(0);
+      if (fallbackRef.current) {
+        clockRef.current = {
+          base: Math.max(0, line.startTime - offsetRef.current - 0.4),
+          startedAt: performance.now(),
+          running: true,
+        };
+        setBackingPaused(false);
+      } else {
+        try {
+          playerRef.current?.seekTo(Math.max(0, line.startTime - offsetRef.current - 0.4), true);
+          playerRef.current?.playVideo();
+        } catch {
+          /* ignore */
+        }
+      }
+      pushNotice(`🎧 重新示範「${line.jp.replace(/\([^)]*\)/g, '')}」`, 1800);
+      return;
+    }
     if (fallbackRef.current) {
       clockRef.current = { base: line.startTime - offsetRef.current, startedAt: performance.now(), running: true };
     } else {
@@ -740,6 +866,129 @@ export default function KaraokeGame({
     pushNotice(`⏪ 重播「${line.jp.replace(/\([^)]*\)/g, '')}」`, 1800);
   }, [pushNotice, song]);
 
+  const playVoiceLine = useCallback((index: number) => {
+    const currentSong = songRef.current;
+    const line = currentSong?.lines[index];
+    if (!line) return;
+    if (voiceAdvanceTimerRef.current !== null) {
+      window.clearTimeout(voiceAdvanceTimerRef.current);
+      voiceAdvanceTimerRef.current = null;
+    }
+    voiceLineIndexRef.current = index;
+    setVoiceLineIndex(index);
+    voicePhaseRef.current = 'demo';
+    setVoicePhase('demo');
+    setTranscript('');
+    setVoiceScore(0);
+    setFollowRemain(FOLLOW_SECONDS);
+    activeIndexRef.current = index;
+    setActiveIndex(index);
+    setLineProgress(0);
+    if (fallbackRef.current) {
+      clockRef.current = {
+        base: Math.max(0, line.startTime - offsetRef.current - 0.4),
+        startedAt: performance.now(),
+        running: true,
+      };
+      setBackingPaused(false);
+    } else {
+      const player = playerRef.current;
+      try {
+        player?.seekTo(Math.max(0, line.startTime - offsetRef.current - 0.4), true);
+        player?.playVideo();
+      } catch {
+        /* player not ready yet */
+      }
+    }
+  }, []);
+
+  const advanceVoice = useCallback(() => {
+    const currentSong = songRef.current;
+    if (!currentSong) return;
+    const next = voiceLineIndexRef.current + 1;
+    if (next >= currentSong.lines.length) {
+      finishRef.current();
+      return;
+    }
+    playVoiceLine(next);
+  }, [playVoiceLine]);
+
+  useEffect(() => {
+    advanceVoiceRef.current = advanceVoice;
+  }, [advanceVoice]);
+
+  const timeoutVoice = useCallback(() => {
+    if (voicePhaseRef.current !== 'follow') return;
+    pushNotice('⏰ 時間到，先聽下一句示範～', 1800);
+    advanceVoice();
+  }, [advanceVoice, pushNotice]);
+
+  useEffect(() => {
+    timeoutVoiceRef.current = timeoutVoice;
+  }, [timeoutVoice]);
+
+  // 跟讀 5 秒倒數；時間到自動接下一句示範
+  useEffect(() => {
+    if (screen !== 'play' || mode !== 'voice' || voicePhase !== 'follow') return;
+    setFollowRemain(FOLLOW_SECONDS);
+    const startedAt = performance.now();
+    const timer = window.setInterval(() => {
+      const remain = Math.max(0, FOLLOW_SECONDS - (performance.now() - startedAt) / 1000);
+      setFollowRemain(remain);
+      if (remain <= 0) {
+        window.clearInterval(timer);
+        timeoutVoiceRef.current();
+      }
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [mode, screen, voiceLineIndex, voicePhase]);
+
+  const skipVoiceLine = useCallback(() => {
+    if (modeRef.current !== 'voice') return;
+    playUiClick();
+    advanceVoiceRef.current();
+  }, []);
+
+  const switchMode = useCallback((next: PlayMode) => {
+    playUiClick();
+    if (next === modeRef.current) return;
+    modeRef.current = next;
+    setMode(next);
+    if (next === 'voice') {
+      const currentSong = songRef.current;
+      if (!currentSong) return;
+      const detected = resolveLineIndex(currentSong.lines, readTime() + offsetRef.current);
+      playVoiceLine(detected >= 0 ? detected : 0);
+      return;
+    }
+    if (voiceAdvanceTimerRef.current !== null) {
+      window.clearTimeout(voiceAdvanceTimerRef.current);
+      voiceAdvanceTimerRef.current = null;
+    }
+    voicePhaseRef.current = 'idle';
+    setVoicePhase('idle');
+    setTranscript('');
+    setVoiceScore(0);
+    const currentSong = songRef.current;
+    const line = currentSong?.lines[voiceLineIndexRef.current];
+    if (!line) return;
+    if (fallbackRef.current) {
+      clockRef.current = {
+        base: Math.max(0, line.startTime - offsetRef.current),
+        startedAt: performance.now(),
+        running: true,
+      };
+      setBackingPaused(false);
+    } else {
+      try {
+        playerRef.current?.seekTo(Math.max(0, line.startTime - offsetRef.current), true);
+        playerRef.current?.playVideo();
+      } catch {
+        /* ignore */
+      }
+    }
+  }, [playVoiceLine, readTime]);
+
   const tapBeat = useCallback(() => {
     if (screen !== 'play' || !song || mode !== 'rhythm') return;
     const index = activeIndexRef.current;
@@ -748,25 +997,46 @@ export default function KaraokeGame({
       pushNotice('🎬 先按播放，讓節拍準心開始跑吧！', 1800);
       return;
     }
+    const now = performance.now();
+    if (now - lastTapRef.current < 180) return;
     const beatDuration = (line.endTime - line.startTime) / Math.max(1, line.beats);
     const phase = (readTime() + offsetRef.current - line.startTime) / beatDuration;
     const nearest = Math.round(phase);
     const distance = Math.abs(phase - nearest);
     const key = `${index}:${nearest}`;
-    if (distance <= 0.3 && nearest >= 0 && nearest <= line.beats && !beatHitsRef.current.has(key)) {
-      beatHitsRef.current.add(key);
-      statsRef.current.beatsHit += 1;
-      setTapFlash((value) => value + 1);
-      playBeatHit(bumpCombo());
-      const wordIndex = ((nearest % line.words.length) + line.words.length) % line.words.length;
+    const wordCount = Math.max(1, line.words.length);
+    const markWord = (wordIndex: number) => {
       const current = matchedRef.current[index] ?? new Set<number>();
       current.add(wordIndex);
       matchedRef.current[index] = current;
       setMatchedWords((previous) => ({ ...previous, [index]: [...current] }));
+    };
+    const perfect = distance <= 0.3
+      && nearest >= 0
+      && nearest <= line.beats
+      && !beatHitsRef.current.has(key);
+    if (perfect) {
+      lastTapRef.current = now;
+      beatHitsRef.current.add(key);
+      statsRef.current.beatsHit += 1;
+      setTapFlash((value) => value + 1);
+      setHitGrade({ id: noteId.current++, label: 'PERFECT', tone: 'perfect' });
+      playBeatHit(bumpCombo());
+      const wordIndex = ((nearest % wordCount) + wordCount) % wordCount;
+      markWord(wordIndex);
+      spawnBursts(index, wordIndex, 1);
+    } else if (phase >= 0 && phase <= line.beats) {
+      lastTapRef.current = now;
+      statsRef.current.beatsHit += 1;
+      setTapFlash((value) => value + 1);
+      setHitGrade({ id: noteId.current++, label: 'GOOD', tone: 'good' });
+      playBeatHit(bumpCombo());
+      const wordIndex = Math.min(wordCount - 1, Math.max(0, Math.floor(phase) % wordCount));
+      markWord(wordIndex);
       spawnBursts(index, wordIndex, 1);
     } else {
       resetCombo();
-      pushNotice('🥁 差一點點！光點滑進準心時再拍～', 1500);
+      pushNotice('🥁 高亮歌詞還沒開始，等這句亮起來再拍～', 1500);
     }
   }, [bumpCombo, mode, pushNotice, readTime, resetCombo, screen, song, spawnBursts]);
 
@@ -788,6 +1058,9 @@ export default function KaraokeGame({
 
   const stopSong = useCallback(() => {
     playUiClick();
+    timers.current.forEach((timer) => window.clearTimeout(timer));
+    timers.current = [];
+    voiceAdvanceTimerRef.current = null;
     setScreen('library');
     setSong(null);
     setVideoId('');
@@ -797,6 +1070,11 @@ export default function KaraokeGame({
     setNotice('');
     setFallback(false);
     setBackingPaused(false);
+    setTranscript('');
+    setVoicePhase('idle');
+    voicePhaseRef.current = 'idle';
+    setVoiceScore(0);
+    setFollowRemain(FOLLOW_SECONDS);
     finishedRef.current = false;
   }, []);
 
@@ -871,6 +1149,10 @@ export default function KaraokeGame({
   }, [applyOffset, pushNotice, readTime, song]);
 
   const togglePlayback = useCallback(() => {
+    if (modeRef.current === 'voice' && (voicePhaseRef.current === 'follow' || voicePhaseRef.current === 'cleared')) {
+      playVoiceLine(voiceLineIndexRef.current);
+      return;
+    }
     if (fallback) {
       setBackingPaused((value) => !value);
       return;
@@ -886,7 +1168,7 @@ export default function KaraokeGame({
     } catch {
       /* ignore */
     }
-  }, [fallback, pushNotice]);
+  }, [fallback, playVoiceLine, pushNotice]);
 
   const filteredSongs = karaokeSongs.filter((entry) => (
     (eraFilter === 'all' || entry.era === eraFilter)
@@ -894,6 +1176,7 @@ export default function KaraokeGame({
   ));
 
   const currentLine = song && activeIndex >= 0 ? song.lines[activeIndex] : null;
+  const voiceLine = song ? song.lines[Math.min(voiceLineIndex, song.lines.length - 1)] ?? null : null;
   const playing = fallback ? !backingPaused : playerState === 1;
   const segmentProgress = song
     ? clamp((currentTime + offset - song.lines[0].startTime)
@@ -924,7 +1207,7 @@ export default function KaraokeGame({
           <button
             type="button"
             className={`karaoke-mode-btn ${mode === 'voice' ? 'active' : ''}`}
-            onClick={() => setMode('voice')}
+            onClick={() => switchMode('voice')}
             disabled={!speechSupported}
           >
             <b>🎤 模式 A：跟著原唱唸歌詞</b>
@@ -933,7 +1216,7 @@ export default function KaraokeGame({
           <button
             type="button"
             className={`karaoke-mode-btn ${mode === 'rhythm' ? 'active' : ''}`}
-            onClick={() => setMode('rhythm')}
+            onClick={() => switchMode('rhythm')}
           >
             <b>🥁 模式 B：跟著節奏打拍子</b>
             <span>靜音也能玩：光點滑進節拍準心時按空白鍵或拍子鍵，累積連擊。</span>
@@ -1023,8 +1306,8 @@ export default function KaraokeGame({
             <span>{song.segmentLabel} · {song.levelLabel} · {mode === 'voice' ? '🎤 跟著原唱唸' : '🥁 節奏打拍'}</span>
           </div>
           <div className="karaoke-now-actions">
-            <button type="button" className={mode === 'voice' ? 'is-on' : ''} onClick={() => { playUiClick(); setMode('voice'); }} disabled={!speechSupported}>🎤 朗讀</button>
-            <button type="button" className={mode === 'rhythm' ? 'is-on' : ''} onClick={() => { playUiClick(); setMode('rhythm'); }}>🥁 節奏</button>
+            <button type="button" className={mode === 'voice' ? 'is-on' : ''} onClick={() => switchMode('voice')} disabled={!speechSupported}>🎤 朗讀</button>
+            <button type="button" className={mode === 'rhythm' ? 'is-on' : ''} onClick={() => switchMode('rhythm')}>🥁 節奏</button>
             <button type="button" onClick={togglePlayback}>{playing ? '⏸ 暫停' : '▶ 播放'}</button>
             <button type="button" onClick={() => setShowFurigana((value) => !value)}>{showFurigana ? '🔤 隱藏假名' : '🔤 顯示假名'}</button>
             <button type="button" onClick={stopSong}>⏹ 停止練唱</button>
@@ -1121,7 +1404,7 @@ export default function KaraokeGame({
           </div>
         </div>
 
-        <div className="karaoke-control-deck">
+        <div className={`karaoke-control-deck ${mode === 'rhythm' && lineProgress >= 0.8 ? 'is-gold' : ''}`}>
           {mode === 'rhythm' ? <>
             <div className="karaoke-rhythm-lane" aria-hidden="true">
               <span className="karaoke-lane-track" />
@@ -1135,20 +1418,48 @@ export default function KaraokeGame({
                 className={index === Math.min((currentLine?.beats ?? 4) - 1, Math.floor(lineProgress * (currentLine?.beats ?? 4))) ? 'now' : ''}
               />)}
             </div>
+            {hitGrade && <span key={hitGrade.id} className={`karaoke-hit-grade ${hitGrade.tone}`}>{hitGrade.label}</span>}
             <button type="button" className="karaoke-tap-button" onClick={tapBeat} key={tapFlash}>
               🥁 點這裡打拍子（或按空白鍵）
             </button>
-            <p className="karaoke-hint">光點滑進中央判定圈的瞬間按下拍子鍵；不用管音準，拍準就得分！</p>
+            <p className="karaoke-hint">高亮歌詞期間按下都算 GOOD，光點正中判定圈是 PERFECT；句內進度條快到底時會轉金色。</p>
           </> : <>
-            <div className={`karaoke-mic ${micStatus === 'listening' ? 'listening' : ''}`}>
-              <span className="karaoke-mic-icon">🎤</span>
-              <div>
-                <strong>{micStatus === 'listening' ? '正在聆聽你的日文…' : micStatus === 'denied' ? '麥克風未授權' : micStatus === 'unsupported' ? '此瀏覽器不支援語音辨識' : '準備中…'}</strong>
-                <small>{transcript ? `辨識到：${transcript}` : '跟著原唱把目前高亮的日文唸出來，唸對的單字會變金色。'}</small>
+            <div className="karaoke-voice-panel">
+              <div className={`karaoke-mic ${micStatus === 'listening' ? 'listening' : ''}`}>
+                <span className="karaoke-mic-icon">🎤</span>
+                <div>
+                  <strong>{micStatus === 'listening' ? (voicePhase === 'follow' ? '🎙️ 正在聽你唸…' : '🎧 正在聽原唱示範…') : micStatus === 'denied' ? '麥克風未授權' : micStatus === 'unsupported' ? '此瀏覽器不支援語音辨識' : '準備中…'}</strong>
+                  <small>{transcript ? `辨識到：${transcript}` : voicePhase === 'follow' ? '用正常說話語氣唸出這句日文，慢一點也沒關係。' : '先聽原唱示範，這句播完就換你唸。'}</small>
+                </div>
               </div>
+              <div className={`karaoke-voice-cue phase-${voicePhase}`}>
+                {voicePhase === 'demo' && <>
+                  <strong>🎧 原唱示範中</strong>
+                  <span>仔細聽這一句，播放結束會自動暫停，換你跟著唸。</span>
+                </>}
+                {voicePhase === 'follow' && voiceLine && <>
+                  <strong className="karaoke-voice-title">🎙️ 輪到你唸囉！</strong>
+                  <p className="karaoke-voice-sub">（用正常說話語氣唸出這句日文）</p>
+                  <p className="karaoke-voice-line">
+                    {parseFurigana(voiceLine.jp).map((segment, segmentIndex) => segment.ruby && showFurigana
+                      ? <ruby key={segmentIndex}>{segment.text}<rt>{segment.ruby}</rt></ruby>
+                      : <span key={segmentIndex}>{segment.text}</span>)}
+                  </p>
+                  <div className="karaoke-countdown" role="timer" aria-label={`剩餘 ${Math.ceil(followRemain)} 秒`}>
+                    <i style={{ width: `${Math.round(clamp(followRemain / FOLLOW_SECONDS) * 100)}%` }} />
+                    <span>{Math.ceil(followRemain)}s</span>
+                  </div>
+                </>}
+                {voicePhase === 'cleared' && <strong className="karaoke-voice-title is-clear">✨ 發音超標準！</strong>}
+                {voicePhase === 'idle' && <strong>🎤 朗讀模式</strong>}
+              </div>
+              <div className="karaoke-voice-actions">
+                <button type="button" className="karaoke-skip" onClick={skipVoiceLine}>⏭ 跳過此句</button>
+                <span className="karaoke-voice-score">發音吻合度 {Math.round(voiceScore * 100)}% · 65% 即過關</span>
+              </div>
+              {micStatus === 'denied' && <p className="karaoke-hint">請允許麥克風權限，或改用 🥁 節奏打拍模式。</p>}
+              {micStatus === 'unsupported' && <p className="karaoke-hint">此瀏覽器不支援語音辨識，已為你保留節奏模式。</p>}
             </div>
-            {micStatus === 'denied' && <p className="karaoke-hint">請允許麥克風權限，或改用 🥁 節奏打拍模式。</p>}
-            {micStatus === 'unsupported' && <p className="karaoke-hint">此瀏覽器不支援語音辨識，已為你保留節奏模式。</p>}
           </>}
         </div>
         {notice && <p className="karaoke-notice">{notice}</p>}
