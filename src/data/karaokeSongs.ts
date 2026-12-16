@@ -1,9 +1,15 @@
 /**
  * 演歌與 J-POP 歌姬・歌王島曲庫（MARUMARU 風 YouTube 同步播放器）。
  *
- * 每首歌只收錄副歌段落中「最短的教學切片」：一句 5～15 字的關鍵詞，
+ * 每首歌只收錄副歌／主歌段落中「最短的教學切片」：一句 5～15 字的關鍵詞，
  * 搭配精準的 YouTube 秒數時間軸、漢字振假名、自然中文翻譯與文法膠囊。
- * 完整歌詞請點「▶ 官方 MV」回到 YouTube 原曲觀賞，本平台不重製整首歌詞。
+ * 完整歌詞請點「▶ 原曲 MV」回到 YouTube 原曲觀賞，本平台不重製整首歌詞。
+ *
+ * 時間軸來源：官方 MV 的日文字幕時間碼（マリーゴールド／晩餐歌／時の流れに身をまかせ），
+ * 以及 LRCLIB 同步歌詞（First Love／涙そうそう／Lemon）。內建影片皆挑選與時間軸
+ * 同版本音源的官方 MV 或歌詞影片；換成其他版本時可用「歌詞時間軸微調」校正。
+ *
+ * 歌詞寫法：漢字(ふりがな) — 主文字只保留漢字，讀音只放在括號內，嚴禁漢字與假名重複並排。
  */
 
 export type KaraokeEra = '1980s' | '1990s' | '2000s' | '2010s' | '2020s' | '2024-2026';
@@ -56,7 +62,7 @@ export interface KaraokeSong {
   tempo: number;
   accent: string;
   description: string;
-  /** 真實官方 YouTube Video ID */
+  /** 真實可嵌入的 YouTube Video ID（時間軸即以此影片為準） */
   videoId: string;
   videoTitle: string;
   channel: string;
@@ -98,14 +104,14 @@ export const karaokeSongs: KaraokeSong[] = [
     tempo: 76,
     accent: '#d4738a',
     description: '鄧麗君傳唱全亞洲的昭和代表作。長音多、語速慢，是第一次跟著原唱開口的最佳暖身曲。',
-    videoId: 'dK2_FkT_qIs',
-    videoTitle: '時の流れに身をまかせ / テレサ・テン',
-    channel: 'Nori Chan',
-    segmentLabel: '副歌段（約 1:30 起）',
+    videoId: 'HVKDoXYB8ew',
+    videoTitle: '時の流れに身をまかせ（歌詞付き）',
+    channel: 'Asahi’s Diary',
+    segmentLabel: '副歌段（約 0:52 起）',
     lines: [
       {
-        startTime: 90,
-        endTime: 97,
+        startTime: 52,
+        endTime: 60.5,
         jp: '時(とき)の流(なが)れに身(み)をまかせ',
         kana: 'ときのながれにみをまかせ',
         zh: '任身軀隨著時間洪流而去',
@@ -121,8 +127,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 97,
-        endTime: 104,
+        startTime: 60.5,
+        endTime: 68.4,
         jp: 'あなたの色(いろ)に染(そ)められ',
         kana: 'あなたのいろにそめられ',
         zh: '被染上你的顏色',
@@ -136,12 +142,12 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 104,
-        endTime: 111,
+        startTime: 68.4,
+        endTime: 72.9,
         jp: '一度(いちど)の人生(じんせい)それさえ',
         kana: 'いちどのじんせいそれさえ',
         zh: '僅有一次的人生，就連那一切',
-        beats: 4,
+        beats: 3,
         words: [
           { jp: '一度', kana: 'いちど', meaningZh: '一次' },
           { jp: '人生', kana: 'じんせい', meaningZh: '人生' },
@@ -152,8 +158,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 111,
-        endTime: 118,
+        startTime: 72.9,
+        endTime: 80,
         jp: '捨(す)てることもかまわない',
         kana: 'すてることもかまわない',
         zh: '就算捨棄也無所謂',
@@ -168,8 +174,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 118,
-        endTime: 125,
+        startTime: 80,
+        endTime: 87.2,
         jp: 'だから お願(ねが)い そばに置(お)いてね',
         kana: 'だからおねがいそばにおいてね',
         zh: '所以拜託，把我留在你身邊',
@@ -184,8 +190,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 125,
-        endTime: 132,
+        startTime: 87.2,
+        endTime: 94.5,
         jp: '今(いま)はあなたしか愛(あい)せない',
         kana: 'いまはあなたしかあいせない',
         zh: '現在的我只能愛你',
@@ -218,15 +224,15 @@ export const karaokeSongs: KaraokeSong[] = [
     videoId: 'o1sUaVJUeB0',
     videoTitle: '宇多田ヒカル - First Love',
     channel: 'HikaruUtadaVEVO',
-    segmentLabel: '第一段主歌（約 0:26 起）',
+    segmentLabel: '第一段主歌（約 0:22 起）',
     lines: [
       {
-        startTime: 26,
-        endTime: 33,
+        startTime: 22.2,
+        endTime: 27,
         jp: '最後(さいご)のキスは',
         kana: 'さいごのきすは',
         zh: '最後的那個吻',
-        beats: 4,
+        beats: 3,
         words: [
           { jp: '最後', kana: 'さいご', meaningZh: '最後' },
           { jp: 'キス', kana: 'きす', meaningZh: '吻' },
@@ -236,12 +242,12 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 33,
-        endTime: 40,
-        jp: 'タバコのflavor(フレーバー)がした',
+        startTime: 27,
+        endTime: 32.5,
+        jp: 'タバコのフレーバーがした',
         kana: 'たばこのふれーばーがした',
         zh: '帶著香菸的味道',
-        beats: 4,
+        beats: 3,
         words: [
           { jp: 'タバコ', kana: 'たばこ', meaningZh: '香菸' },
           { jp: 'がした', kana: 'がした', meaningZh: '有〜的味道' },
@@ -251,8 +257,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 40,
-        endTime: 47,
+        startTime: 32.5,
+        endTime: 43.5,
         jp: '苦(にが)くてせつない香(かお)り',
         kana: 'にがくてせつないかおり',
         zh: '苦澀又讓人心痛的香氣',
@@ -267,12 +273,12 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 48,
-        endTime: 55,
+        startTime: 43.5,
+        endTime: 48.9,
         jp: '明日(あした)の今頃(いまごろ)には',
         kana: 'あしたのいまごろには',
         zh: '到了明天的這個時刻',
-        beats: 4,
+        beats: 3,
         words: [
           { jp: '明日', kana: 'あした', meaningZh: '明天' },
           { jp: '今頃', kana: 'いまごろ', meaningZh: '這個時間、這時候' },
@@ -282,8 +288,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 55,
-        endTime: 63,
+        startTime: 48.9,
+        endTime: 54.4,
         jp: 'あなたはどこにいるんだろう',
         kana: 'あなたはどこにいるんだろう',
         zh: '你現在會在什麼地方呢',
@@ -297,8 +303,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 63,
-        endTime: 71,
+        startTime: 54.4,
+        endTime: 65.2,
         jp: '誰(だれ)を想(おも)ってるんだろう',
         kana: 'だれをおもってるんだろう',
         zh: '心裡正想著誰呢',
@@ -331,15 +337,15 @@ export const karaokeSongs: KaraokeSong[] = [
     videoId: '5TR1wJCimyk',
     videoTitle: '夏川りみ「涙そうそう」Music Video',
     channel: '夏川りみ',
-    segmentLabel: '第一段主歌（約 0:24 起）',
+    segmentLabel: '第一段主歌（約 0:28 起）',
     lines: [
       {
-        startTime: 24,
-        endTime: 30,
+        startTime: 28.8,
+        endTime: 35.1,
         jp: '古(ふる)いアルバムめくり',
         kana: 'ふるいあるばむめくり',
         zh: '翻著舊相簿',
-        beats: 4,
+        beats: 3,
         words: [
           { jp: '古い', kana: 'ふるい', meaningZh: '舊的' },
           { jp: 'めくる', kana: 'めくる', meaningZh: '翻（頁）' },
@@ -349,12 +355,12 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 30,
-        endTime: 36,
+        startTime: 35.1,
+        endTime: 41.4,
         jp: 'ありがとうってつぶやいた',
         kana: 'ありがとうってつぶやいた',
         zh: '喃喃地說了聲謝謝',
-        beats: 4,
+        beats: 3,
         words: [
           { jp: 'つぶやいた', kana: 'つぶやいた', meaningZh: '喃喃自語' },
         ],
@@ -363,12 +369,12 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 37,
-        endTime: 43,
+        startTime: 41.4,
+        endTime: 47.7,
         jp: 'いつもいつも胸(むね)の中(なか)',
         kana: 'いつもいつもむねのなか',
         zh: '總是在我的心裡',
-        beats: 4,
+        beats: 3,
         words: [
           { jp: '胸', kana: 'むね', meaningZh: '胸口、心中' },
           { jp: '中', kana: 'なか', meaningZh: '裡面' },
@@ -378,12 +384,12 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 43,
-        endTime: 50,
+        startTime: 47.7,
+        endTime: 54.4,
         jp: '励(はげ)ましてくれる人(ひと)よ',
         kana: 'はげましてくれるひとよ',
         zh: '總是鼓勵著我的人啊',
-        beats: 4,
+        beats: 3,
         words: [
           { jp: '励まして', kana: 'はげまして', meaningZh: '鼓勵（て形）' },
           { jp: 'くれる', kana: 'くれる', meaningZh: '為我〜' },
@@ -393,48 +399,48 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 50,
-        endTime: 56,
-        jp: '晴(は)れた日(ひ)は',
-        kana: 'はれたひは',
-        zh: '晴朗的日子裡',
+        startTime: 54.4,
+        endTime: 62.2,
+        jp: '晴(は)れ渡(わた)る日(ひ)も 雨(あめ)の日(ひ)も',
+        kana: 'はれわたるひもあめのひも',
+        zh: '無論晴空萬里的日子，還是下雨天',
         beats: 4,
         words: [
-          { jp: '晴れた', kana: 'はれた', meaningZh: '放晴了' },
-          { jp: '日', kana: 'ひ', meaningZh: '日子' },
+          { jp: '晴れ渡る', kana: 'はれわたる', meaningZh: '晴空萬里' },
+          { jp: '雨', kana: 'あめ', meaningZh: '雨' },
         ],
         capsules: [
-          { term: '〜た日', reading: 'たひ', level: 'N5', explanation: '動詞た形修飾名詞：「晴れた日」＝放晴的日子。' },
+          { term: '〜も〜も', reading: 'もも', level: 'N4', explanation: '「AもBも」＝A 也好 B 也好，全部並列舉出：「晴れ渡る日も雨の日も」＝晴天雨天都…。' },
         ],
       },
       {
-        startTime: 56,
-        endTime: 62,
-        jp: '空(そら)を見上(みあ)げて',
-        kana: 'そらをみあげて',
-        zh: '抬頭仰望天空',
-        beats: 4,
+        startTime: 62.2,
+        endTime: 67.1,
+        jp: '浮(う)かぶあの笑顔(えがお)',
+        kana: 'うかぶあのえがお',
+        zh: '腦海浮現的那個笑容',
+        beats: 3,
         words: [
-          { jp: '空', kana: 'そら', meaningZh: '天空' },
-          { jp: '見上げて', kana: 'みあげて', meaningZh: '仰望（て形）' },
-        ],
-        capsules: [
-          { term: '〜を', reading: 'を', level: 'N5', explanation: '他動詞的對象用を：「空を見上げる」＝仰望天空。' },
-        ],
-      },
-      {
-        startTime: 62,
-        endTime: 70,
-        jp: '思(おも)い出(だ)す あなたの笑顔(えがお)',
-        kana: 'おもいだすあなたのえがお',
-        zh: '就想起你的笑容',
-        beats: 4,
-        words: [
-          { jp: '思い出す', kana: 'おもいだす', meaningZh: '想起' },
+          { jp: '浮かぶ', kana: 'うかぶ', meaningZh: '浮現' },
           { jp: '笑顔', kana: 'えがお', meaningZh: '笑容' },
         ],
         capsules: [
-          { term: '思い出す', reading: 'おもいだす', level: 'N4', explanation: '「思う」＋「出す」的複合動詞，表示把記憶「拿出來」＝想起。' },
+          { term: '浮かぶ', reading: 'うかぶ', level: 'N3', explanation: '自動詞「浮かぶ」＝浮起、浮現。回憶、點子自然出現在腦海時常用。' },
+        ],
+      },
+      {
+        startTime: 67.1,
+        endTime: 74.5,
+        jp: '想(おも)い出(で)遠(とお)くあせても',
+        kana: 'おもいでとおくあせても',
+        zh: '即使回憶遠去、漸漸褪色',
+        beats: 4,
+        words: [
+          { jp: '思い出', kana: 'おもいで', meaningZh: '回憶' },
+          { jp: 'あせても', kana: 'あせても', meaningZh: '即使褪色' },
+        ],
+        capsules: [
+          { term: '〜ても', reading: 'ても', level: 'N4', explanation: '讓歩「即使〜也〜」：「あせても」＝即使褪色也…。' },
         ],
       },
     ],
@@ -453,19 +459,80 @@ export const karaokeSongs: KaraokeSong[] = [
     styleLabel: '2010s 抒情神曲',
     tempo: 87,
     accent: '#ffd166',
-    description: '日劇《法醫女王》主題曲，日本串流時代的代表作。副歌句子短、重複高，適合練「〜まで」「〜たび」。',
-    videoId: 'SX_ViT4Ra7k',
-    videoTitle: '米津玄師 Kenshi Yonezu - Lemon',
-    channel: 'Kenshi Yonezu 米津玄師',
-    segmentLabel: '副歌段（約 1:20 起）',
+    description: '日劇《法醫女王》主題曲，日本串流時代的代表作。副歌句子短、重複高，適合練「〜さえ」「〜までは」。',
+    videoId: '5Sg7_xDxUv8',
+    videoTitle: '【歌詞付き】Lemon - 米津玄師',
+    channel: 'music【歌詞付き】',
+    segmentLabel: '副歌段（約 0:58 起）',
     lines: [
       {
-        startTime: 80,
-        endTime: 88,
+        startTime: 58.5,
+        endTime: 61.4,
+        jp: 'あの日(ひ)の悲(かな)しみさえ',
+        kana: 'あのひのかなしみさえ',
+        zh: '甚至那一天的悲傷',
+        beats: 2,
+        words: [
+          { jp: '悲しみ', kana: 'かなしみ', meaningZh: '悲傷' },
+          { jp: 'さえ', kana: 'さえ', meaningZh: '甚至〜' },
+        ],
+        capsules: [
+          { term: '〜さえ', reading: 'さえ', level: 'N4', explanation: '舉出極端例子「連〜都」：「悲しみさえ」＝連悲傷都（愛著）。' },
+        ],
+      },
+      {
+        startTime: 61.4,
+        endTime: 64.1,
+        jp: 'あの日(ひ)の苦(くる)しみさえ',
+        kana: 'あのひのくるしみさえ',
+        zh: '甚至那一天的痛苦',
+        beats: 2,
+        words: [
+          { jp: '苦しみ', kana: 'くるしみ', meaningZh: '痛苦' },
+          { jp: 'さえ', kana: 'さえ', meaningZh: '甚至〜' },
+        ],
+        capsules: [
+          { term: 'あの〜', reading: 'あの', level: 'N5', explanation: '「あの＋名詞」指說話者與聽者都知道的過去事物：「あの日」＝那一天。' },
+        ],
+      },
+      {
+        startTime: 64.1,
+        endTime: 69.8,
+        jp: 'そのすべてを愛(あい)してた',
+        kana: 'そのすべてをあいしてた',
+        zh: '那一切我都愛著',
+        beats: 3,
+        words: [
+          { jp: 'すべて', kana: 'すべて', meaningZh: '全部' },
+          { jp: '愛してた', kana: 'あいしてた', meaningZh: '愛著（過去）' },
+        ],
+        capsules: [
+          { term: '〜ていた', reading: 'ていた', level: 'N4', explanation: '過去持續的狀態：「愛してた」＝當時一直愛著。' },
+        ],
+      },
+      {
+        startTime: 69.8,
+        endTime: 72.7,
+        jp: '胸(むね)に残(のこ)り離(はな)れない',
+        kana: 'むねにのこりはなれない',
+        zh: '留在心裡，怎麼也散不去',
+        beats: 3,
+        words: [
+          { jp: '胸', kana: 'むね', meaningZh: '胸口、心中' },
+          { jp: '残る', kana: 'のこる', meaningZh: '留下' },
+          { jp: '離れない', kana: 'はなれない', meaningZh: '不分離' },
+        ],
+        capsules: [
+          { term: '残る', reading: 'のこる', level: 'N3', explanation: '自動詞「残る」＝留下、殘留；他動詞是「残す」。這裡用自動詞，表示味道自己留在心裡。' },
+        ],
+      },
+      {
+        startTime: 72.7,
+        endTime: 75.7,
         jp: '苦(にが)いレモンの匂(にお)い',
         kana: 'にがいれもんのにおい',
         zh: '苦澀的檸檬氣味',
-        beats: 4,
+        beats: 2,
         words: [
           { jp: '苦い', kana: 'にがい', meaningZh: '苦的' },
           { jp: '匂い', kana: 'におい', meaningZh: '氣味' },
@@ -475,8 +542,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 88,
-        endTime: 96,
+        startTime: 75.7,
+        endTime: 81.2,
         jp: '雨(あめ)が降(ふ)り止(や)むまでは帰(かえ)れない',
         kana: 'あめがふりやむまではかえれない',
         zh: '在雨停之前我回不去',
@@ -492,8 +559,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 96,
-        endTime: 104,
+        startTime: 81.2,
+        endTime: 87.5,
         jp: '今(いま)でもあなたはわたしの光(ひかり)',
         kana: 'いまでもあなたはわたしのひかり',
         zh: '直到現在，你仍是我的光',
@@ -504,55 +571,6 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
         capsules: [
           { term: '今でも', reading: 'いまでも', level: 'N4', explanation: '「今＋でも」＝即使現在也〜，常用來表達持續不變的感情。' },
-        ],
-      },
-      {
-        startTime: 104,
-        endTime: 112,
-        jp: '暗闇(くらやみ)であなたの背(せ)をなぞった',
-        kana: 'くらやみであなたのせをなぞった',
-        zh: '在黑暗中描摹著你的背影',
-        beats: 4,
-        words: [
-          { jp: '暗闇', kana: 'くらやみ', meaningZh: '黑暗' },
-          { jp: '背', kana: 'せ', meaningZh: '背、背影' },
-          { jp: 'なぞった', kana: 'なぞった', meaningZh: '描摹、沿著描' },
-        ],
-        capsules: [
-          { term: '〜で', reading: 'で', level: 'N5', explanation: '表示動作進行的場所：「暗闇で」＝在黑暗中。' },
-        ],
-      },
-      {
-        startTime: 112,
-        endTime: 120,
-        jp: 'その輪郭(りんかく)を鮮明(せんめい)に覚(おぼ)えている',
-        kana: 'そのりんかくをせんめいにおぼえている',
-        zh: '那個輪廓，我記得清清楚楚',
-        beats: 4,
-        words: [
-          { jp: '輪郭', kana: 'りんかく', meaningZh: '輪廓' },
-          { jp: '鮮明', kana: 'せんめい', meaningZh: '鮮明、清晰' },
-          { jp: '覚えている', kana: 'おぼえている', meaningZh: '記得' },
-        ],
-        capsules: [
-          { term: '〜ている', reading: 'ている', level: 'N4', explanation: '表示狀態持續：「覚えている」＝（一直）記著。' },
-        ],
-      },
-      {
-        startTime: 120,
-        endTime: 128,
-        jp: '受(う)け止(と)めきれないものと出会(であ)うたび',
-        kana: 'うけとめきれないものとであうたび',
-        zh: '每當遇見無法完全承受的事物',
-        beats: 4,
-        words: [
-          { jp: '受け止める', kana: 'うけとめる', meaningZh: '接住、承受' },
-          { jp: '出会う', kana: 'であう', meaningZh: '遇見' },
-          { jp: 'たび', kana: 'たび', meaningZh: '每當〜' },
-        ],
-        capsules: [
-          { term: '〜たび', reading: 'たび', level: 'N3', explanation: '「動詞辞書形＋たび（に）」＝每當〜就〜，帶有反覆累積的語感。' },
-          { term: '〜きれない', reading: 'きれない', level: 'N3', explanation: '複合動詞「〜切れる」的否定：無法完全做完，「受け止めきれない」＝承受不完。' },
         ],
       },
     ],
@@ -571,7 +589,7 @@ export const karaokeSongs: KaraokeSong[] = [
     styleLabel: '2018 夏日抒情（2020s 長紅）',
     tempo: 100,
     accent: '#ff9f43',
-    description: '婚禮與夏日播放清單的定番曲。副歌旋律好記，時間軸取自官方 MV，點歌詞就能反覆重聽。',
+    description: '婚禮與夏日播放清單的定番曲。時間軸取自官方 MV 的日文字幕，點歌詞就能反覆重聽。',
     videoId: '0xSiBpUdW4E',
     videoTitle: 'あいみょん - マリーゴールド【OFFICIAL MUSIC VIDEO】',
     channel: 'あいみょん',
@@ -608,7 +626,7 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 75.2,
-        endTime: 78,
+        endTime: 81,
         jp: '空(そら)がまだ青(あお)い夏(なつ)のこと',
         kana: 'そらがまだあおいなつのこと',
         zh: '天空仍藍的那個夏天',
@@ -623,8 +641,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 78,
-        endTime: 81,
+        startTime: 81,
+        endTime: 85.7,
         jp: '懐(なつ)かしいと笑(わら)えた',
         kana: 'なつかしいとわらえた',
         zh: '能笑著說「好懷念」',
@@ -643,7 +661,7 @@ export const karaokeSongs: KaraokeSong[] = [
         jp: '離(はな)れないでと',
         kana: 'はなれないでと',
         zh: '說著「不要離開我」',
-        beats: 4,
+        beats: 3,
         words: [
           { jp: '離れない', kana: 'はなれない', meaningZh: '不分開' },
         ],
@@ -657,7 +675,7 @@ export const karaokeSongs: KaraokeSong[] = [
         jp: '泣(な)きそうな目(め)で見(み)つめる君(きみ)を',
         kana: 'なきそうなめでみつめるきみを',
         zh: '用快哭出來的眼睛凝視著的你',
-        beats: 4,
+        beats: 3,
         words: [
           { jp: '泣きそう', kana: 'なきそう', meaningZh: '快哭了' },
           { jp: '見つめる', kana: 'みつめる', meaningZh: '凝視' },
@@ -784,7 +802,7 @@ export const karaokeSongs: KaraokeSong[] = [
         jp: '得(え)られぬような',
         kana: 'えられぬような',
         zh: '彷彿怎麼也得不到的',
-        beats: 3,
+        beats: 2,
         words: [
           { jp: '得られぬ', kana: 'えられぬ', meaningZh: '得不到（書面否定）' },
         ],
@@ -832,10 +850,14 @@ export function findKaraokeSong(id: string) {
 
 export type FuriganaSegment = { text: string; ruby?: string };
 
-/** 將「漢字(ふりがな)」字串解析為 <ruby> 片段 */
+/**
+ * 將「漢字(ふりがな)」字串解析為 <ruby> 片段。
+ * 只有緊接在漢字後面的括號才會被視為讀音；其他括號內容一律丟棄，
+ * 避免出現「漢字＋假名」重複並排的錯誤（例如 flavor(フレーバー)）。
+ */
 export function parseFurigana(source: string): FuriganaSegment[] {
   const segments: FuriganaSegment[] = [];
-  const pattern = /([\u4e00-\u9fff々]+)\(([ぁ-んァ-ヶー]+)\)|([^()]+)/g;
+  const pattern = /([\u4e00-\u9fff々]+)\(([^)]+)\)|([^()]+)|\([^)]*\)/g;
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(source)) !== null) {
     if (match[1] && match[2]) {

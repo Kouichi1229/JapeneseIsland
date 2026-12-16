@@ -1,5 +1,42 @@
 export const KARAOKE_ISLAND_ID = 'karaoke-island';
 export const KARAOKE_RECORD_KEY = 'jli-karaoke-records';
+export const KARAOKE_OFFSET_KEY = 'jli-karaoke-offsets';
+
+export type KaraokeOffsetMap = Record<string, number>;
+
+/** 讀取每首歌的歌詞時間軸個人校準值（秒） */
+export function readKaraokeOffsets(): KaraokeOffsetMap {
+  try {
+    const raw = localStorage.getItem(KARAOKE_OFFSET_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as KaraokeOffsetMap;
+    if (!parsed || typeof parsed !== 'object') return {};
+    const cleaned: KaraokeOffsetMap = {};
+    Object.entries(parsed).forEach(([key, value]) => {
+      if (typeof value === 'number' && Number.isFinite(value)) cleaned[key] = value;
+    });
+    return cleaned;
+  } catch {
+    return {};
+  }
+}
+
+export function readKaraokeOffset(songId: string): number {
+  return readKaraokeOffsets()[songId] ?? 0;
+}
+
+/** 記住單曲的時間軸偏移，換裝置／重開瀏覽器仍會保留 */
+export function saveKaraokeOffset(songId: string, offset: number): KaraokeOffsetMap {
+  const next = { ...readKaraokeOffsets() };
+  if (offset === 0) delete next[songId];
+  else next[songId] = Number(offset.toFixed(1));
+  try {
+    localStorage.setItem(KARAOKE_OFFSET_KEY, JSON.stringify(next));
+  } catch {
+    /* ignore quota errors */
+  }
+  return next;
+}
 
 export type KaraokeRecord = {
   accuracy: number;

@@ -25,7 +25,9 @@ import {
 import {
   karaokeCoins,
   karaokeTitle,
+  readKaraokeOffset,
   readKaraokeRecords,
+  saveKaraokeOffset,
   saveKaraokeRecord,
   type KaraokeRecordMap,
 } from '../../utils/karaokeIsland';
@@ -90,6 +92,8 @@ declare global {
 }
 
 const YOUTUBE_API_SRC = 'https://www.youtube.com/iframe_api';
+/** 進場後先播前奏，第一句歌詞前 2 秒開始，讓玩家有準備時間 */
+const LEAD_IN_SECONDS = 2;
 let youTubeApiPromise: Promise<YouTubeApi> | null = null;
 
 /** 載入（或重用）YouTube IFrame Player API */
@@ -139,6 +143,11 @@ function clamp(value: number, min = 0, max = 1) {
 function formatTime(seconds: number) {
   const safe = Math.max(0, Math.round(seconds));
   return `${Math.floor(safe / 60)}:${String(safe % 60).padStart(2, '0')}`;
+}
+
+function formatOffset(seconds: number) {
+  const rounded = Number(seconds.toFixed(1));
+  return `${rounded > 0 ? '+' : ''}${rounded.toFixed(1)}s`;
 }
 
 /** 依秒數找出目前歌詞行；超過最後一句時停在最後一句 */
@@ -211,12 +220,18 @@ function LyricsLine({
     </div>
     <p className="karaoke-line-zh">{line.zh}</p>
     <div className="karaoke-word-row">
-      {line.words.map((word, wordIndex) => <span
-        key={`${word.jp}-${wordIndex}`}
-        className={`karaoke-word ${matched.includes(wordIndex) ? 'is-gold' : ''}`}
-      >
-        {matched.includes(wordIndex) ? '✨ ' : ''}{word.jp}<small>{word.kana}</small>
-      </span>)}
+      {line.words.map((word, wordIndex) => {
+        const showReading = toHiragana(word.jp) !== word.kana;
+        return <span
+          key={`${word.jp}-${wordIndex}`}
+          className={`karaoke-word ${matched.includes(wordIndex) ? 'is-gold' : ''}`}
+        >
+          {matched.includes(wordIndex) ? '✨ ' : ''}
+          {showReading
+            ? <ruby>{word.jp}<rt>{word.kana}</rt></ruby>
+            : word.jp}
+        </span>;
+      })}
       {bursts.filter((burst) => burst.line === index).map((burst) => <span
         key={burst.id}
         className="karaoke-note-burst"
@@ -229,9 +244,12 @@ function LyricsLine({
         return <div key={key} className={`karaoke-capsule ${expanded === key ? 'open' : ''}`}>
           <button type="button" onClick={(event) => { event.stopPropagation(); onToggleCapsule(key); }}>
             <span className={`karaoke-capsule-level level-${capsule.level.toLowerCase()}`}>{capsule.level}</span>
-            <b>{capsule.term}</b><small>{capsule.reading}</small>
+            <b>{capsule.term}</b>
           </button>
-          {expanded === key && <p>{capsule.explanation}</p>}
+          {expanded === key && <p>
+            <span className="karaoke-capsule-reading">読み：{capsule.reading}</span>
+            {capsule.explanation}
+          </p>}
         </div>;
       })}
     </div>
@@ -479,7 +497,7 @@ export default function KaraokeGame({
         : 0;
       setLineProgress((previous) => (Math.abs(previous - progress) > 0.01 ? progress : previous));
       const lastLine = lines[lines.length - 1];
-      if (!finishedRef.current && adjusted > lastLine.endTime + 1.5) finishRef.current();
+      if (!finishedRef.current && adjusted > lastLine.endTime + 2) finishRef.current();
     };
     poll();
     const timer = window.setInterval(poll, 150);
@@ -572,7 +590,7 @@ export default function KaraokeGame({
               setPlayerStatus('ready');
               const first = songRef.current?.lines[0];
               try {
-                if (first) created?.seekTo(Math.max(0, first.startTime - 1.5), true);
+                if (first) created?.seekTo(Math.max(0, first.startTime - offsetRef.current - LEAD_IN_SECONDS), true);
                 created?.setVolume(100);
                 created?.playVideo();
               } catch {
@@ -591,7 +609,7 @@ export default function KaraokeGame({
               setFallback(true);
               setBackingPaused(false);
               const first = songRef.current?.lines[0];
-              clockRef.current = { base: first ? Math.max(0, first.startTime - 1.5) : 0, startedAt: 0, running: false };
+              clockRef.current = { base: first ? Math.max(0, first.startTime - offsetRef.current - LEAD_IN_SECONDS) : 0, startedAt: 0, running: false };
             },
           },
         });
@@ -602,7 +620,7 @@ export default function KaraokeGame({
         setVideoFailed(true);
         setFallback(true);
         const first = songRef.current?.lines[0];
-        clockRef.current = { base: first ? Math.max(0, first.startTime - 1.5) : 0, startedAt: 0, running: false };
+        clockRef.current = { base: first ? Math.max(0, first.startTime - offsetRef.current - LEAD_IN_SECONDS) : 0, startedAt: 0, running: false };
       });
 
     return () => {
@@ -680,7 +698,9 @@ export default function KaraokeGame({
     setTranscript('');
     setFallback(false);
     setBackingPaused(false);
-    setOffset(0);
+    const storedOffset = readKaraokeOffset(nextSong.id);
+    offsetRef.current = storedOffset;
+    setOffset(storedOffset);
     setCustomInput('');
     setCustomError('');
     setVideoFailed(false);
@@ -692,7 +712,7 @@ export default function KaraokeGame({
     activeIndexRef.current = -1;
     finishedRef.current = false;
     clockRef.current = {
-      base: Math.max(0, nextSong.lines[0].startTime - 1.5),
+      base: Math.max(0, nextSong.lines[0].startTime - storedOffset - LEAD_IN_SECONDS),
       startedAt: 0,
       running: false,
     };
@@ -812,7 +832,7 @@ export default function KaraokeGame({
     if (!fallback) {
       const first = song?.lines[0];
       const current = readTime();
-      const startAt = current > 0 ? current : Math.max(0, (first?.startTime ?? 0) - 1.5);
+      const startAt = current > 0 ? current : Math.max(0, (first?.startTime ?? 0) - offsetRef.current - LEAD_IN_SECONDS);
       clockRef.current = { base: startAt, startedAt: 0, running: false };
       setFallback(true);
       setBackingPaused(false);
@@ -831,14 +851,24 @@ export default function KaraokeGame({
     }
   }, [fallback, pushNotice, readTime, song]);
 
+  const applyOffset = useCallback((next: number) => {
+    const rounded = Number(next.toFixed(1));
+    offsetRef.current = rounded;
+    setOffset(rounded);
+    if (songRef.current) saveKaraokeOffset(songRef.current.id, rounded);
+  }, []);
+
+  const nudgeOffset = useCallback((delta: number) => {
+    applyOffset(offsetRef.current + delta);
+  }, [applyOffset]);
+
   const alignToFirstLine = useCallback(() => {
     if (!song) return;
     const current = readTime();
     const nextOffset = Number((song.lines[0].startTime - current).toFixed(1));
-    offsetRef.current = nextOffset;
-    setOffset(nextOffset);
+    applyOffset(nextOffset);
     pushNotice(`🎯 已用目前播放時間對齊第一句（校正 ${nextOffset >= 0 ? '+' : ''}${nextOffset.toFixed(1)} 秒）`, 2600);
-  }, [pushNotice, readTime, song]);
+  }, [applyOffset, pushNotice, readTime, song]);
 
   const togglePlayback = useCallback(() => {
     if (fallback) {
@@ -956,7 +986,7 @@ export default function KaraokeGame({
                   href={`https://www.youtube.com/watch?v=${entry.videoId}`}
                   target="_blank"
                   rel="noreferrer noopener"
-                >▶ 官方 MV</a>
+                >▶ 原曲 MV</a>
               </div>
             </article>;
           })}
@@ -983,7 +1013,7 @@ export default function KaraokeGame({
           {libraryError && <p className="karaoke-source-error">{libraryError}</p>}
         </div>
 
-        <p className="karaoke-copyright">※ 曲庫以官方 YouTube 原曲同步播放，歌詞僅節錄副歌關鍵詞作為教學切片（不重製完整歌詞）；完整歌詞請點「▶ 官方 MV」回 YouTube 觀賞。</p>
+        <p className="karaoke-copyright">※ 曲庫以官方 YouTube 原曲同步播放，歌詞僅節錄副歌關鍵詞作為教學切片（不重製完整歌詞）；完整歌詞請點「▶ 原曲 MV」回 YouTube 觀賞。</p>
       </div>}
 
       {screen === 'play' && song && <div className="karaoke-stage">
@@ -1013,15 +1043,26 @@ export default function KaraokeGame({
             </div>
             <div className="karaoke-player-meta">
               <span className={`karaoke-source-badge ${videoSource === 'custom' ? 'custom' : ''}`}>
-                {videoSource === 'custom' ? '🔗 自訂影片' : '▶ 官方 MV'}
+                {videoSource === 'custom' ? '🔗 自訂影片' : '▶ 內建 MV'}
               </span>
               <span className="karaoke-player-status">{statusText}</span>
+              <span className="karaoke-player-channel">{song.channel}</span>
               <a
                 className="karaoke-youtube"
                 href={`https://www.youtube.com/watch?v=${videoId}`}
                 target="_blank"
                 rel="noreferrer noopener"
               >在 YouTube 開啟</a>
+            </div>
+
+            <div className="karaoke-sync-bar" role="group" aria-label="歌詞時間軸微調">
+              <span className="karaoke-sync-label">⏱️ 歌詞時間軸微調</span>
+              <button type="button" onClick={() => nudgeOffset(-1)} title="讓歌詞提前 1 秒出現">⏪ 歌詞提前 1s</button>
+              <button type="button" onClick={() => nudgeOffset(-0.2)} title="讓歌詞提前 0.2 秒出現">⏪ -0.2s</button>
+              <output className="karaoke-sync-value" aria-live="polite">偏移: {formatOffset(offset)}</output>
+              <button type="button" onClick={() => nudgeOffset(0.2)} title="讓歌詞延後 0.2 秒出現">+0.2s ⏩</button>
+              <button type="button" onClick={() => nudgeOffset(1)} title="讓歌詞延後 1 秒出現">歌詞延後 1s ⏩</button>
+              <button type="button" className="karaoke-sync-reset" onClick={() => applyOffset(0)} title="偏移歸零" aria-label="偏移歸零">↺</button>
             </div>
 
             <details
@@ -1040,14 +1081,6 @@ export default function KaraokeGame({
                 <button type="submit">套用</button>
               </form>
               {customError && <p className="karaoke-source-error">{customError}</p>}
-              <div className="karaoke-offset-row">
-                <span>時間軸校正 <b>{offset > 0 ? '+' : ''}{offset.toFixed(1)}s</b></span>
-                <button type="button" onClick={() => setOffset((value) => Number((value - 5).toFixed(1)))}>−5s</button>
-                <button type="button" onClick={() => setOffset((value) => Number((value - 0.5).toFixed(1)))}>−0.5s</button>
-                <button type="button" onClick={() => setOffset(0)}>歸零</button>
-                <button type="button" onClick={() => setOffset((value) => Number((value + 0.5).toFixed(1)))}>+0.5s</button>
-                <button type="button" onClick={() => setOffset((value) => Number((value + 5).toFixed(1)))}>+5s</button>
-              </div>
               <div className="karaoke-source-toggles">
                 <button type="button" onClick={() => seekToLine(0)}>⏪ 回到教學段開頭</button>
                 <button type="button" onClick={alignToFirstLine}>🎯 以目前播放時間對齊第一句</button>
@@ -1055,7 +1088,7 @@ export default function KaraokeGame({
                   🎹 內建旋律導唱 {fallback ? '開' : '關'}
                 </button>
               </div>
-              <p className="karaoke-source-note">時間軸以官方 MV 標記；換成其他版本或翻唱時，播到副歌第一句的瞬間按「🎯 對齊第一句」，全部歌詞會一起校正。</p>
+              <p className="karaoke-source-note">時間軸以內建影片的官方字幕／同步歌詞標記；換成其他版本或翻唱時，播到副歌第一句的瞬間按「🎯 對齊第一句」，或用上方「歌詞時間軸微調」逐格校正，校準值會自動記住。</p>
             </details>
           </div>
 
