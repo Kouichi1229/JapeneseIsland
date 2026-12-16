@@ -560,6 +560,8 @@ export interface CharacterModelProps {
   moving?: boolean;
   celebrate?: number;
   stateRef?: React.MutableRefObject<{ moving: boolean }>;
+  /** 觀光 NPC 打招呼：舉起右手揮手 */
+  wave?: boolean;
   showPet?: boolean;
   scale?: number;
   position?: [number, number, number];
@@ -571,6 +573,7 @@ export default function CharacterModel({
   moving = false,
   celebrate = 0,
   stateRef,
+  wave = false,
   showPet = true,
   scale = 1,
   position = [0, 0, 0],
@@ -600,7 +603,10 @@ export default function CharacterModel({
     }
     const swing = isMoving ? Math.sin(t * 9) * 0.62 : Math.sin(t * 1.6) * 0.05;
     if (leftArm.current) leftArm.current.rotation.x = swing;
-    if (rightArm.current) rightArm.current.rotation.x = -swing;
+    if (rightArm.current) {
+      rightArm.current.rotation.x = -swing;
+      rightArm.current.rotation.z = wave ? -2.05 + Math.sin(t * 9) * 0.36 : 0;
+    }
     if (leftLeg.current) leftLeg.current.rotation.x = -swing * 0.8;
     if (rightLeg.current) rightLeg.current.rotation.x = swing * 0.8;
   });

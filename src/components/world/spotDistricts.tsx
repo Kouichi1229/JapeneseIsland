@@ -1,8 +1,9 @@
 'use client';
 
-import { useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { NIGHT_AMBER, NIGHT_AMBER_INTENSITY, useNightMode } from './nightLighting';
 
 type Vec3 = [number, number, number];
 
@@ -33,6 +34,8 @@ function Machiya({ position, rotation = 0, width = 0.9, height = 1.05, depth = 0
   position: Vec3; rotation?: number; width?: number; height?: number; depth?: number;
   body?: string; roof?: string; noren?: string; lantern?: boolean; glow?: boolean; kura?: boolean;
 }) {
+  const night = useNightMode();
+  const lit = glow || night;
   return <group position={position} rotation={[0, rotation, 0]}>
     <mesh position={[0, height * 0.5, 0]} castShadow receiveShadow>
       <boxGeometry args={[width, height, depth]} />
@@ -44,7 +47,7 @@ function Machiya({ position, rotation = 0, width = 0.9, height = 1.05, depth = 0
     </mesh>}
     {[-1, 0, 1].map((i) => <mesh key={`lattice-${i}`} position={[i * width * 0.26, height * 0.47, depth * 0.5 + 0.012]}>
       <boxGeometry args={[width * 0.14, height * 0.42, 0.02]} />
-      <meshStandardMaterial color={glow ? '#ffd77a' : C.woodDark} emissive={glow ? '#ffb84a' : '#000000'} emissiveIntensity={glow ? 1.1 : 0} roughness={0.9} />
+      <meshStandardMaterial color={lit ? '#ffe9c4' : C.woodDark} emissive={night ? NIGHT_AMBER : glow ? '#ffb84a' : '#000000'} emissiveIntensity={night ? NIGHT_AMBER_INTENSITY : glow ? 1.1 : 0} roughness={0.9} />
     </mesh>)}
     <mesh position={[0, height * 0.74, depth * 0.5 + 0.022]}>
       <boxGeometry args={[width * 0.56, height * 0.26, 0.015]} />
@@ -52,7 +55,7 @@ function Machiya({ position, rotation = 0, width = 0.9, height = 1.05, depth = 0
     </mesh>
     <GableRoof position={[0, height, 0]} width={width * 1.16} depth={depth * 1.22} height={height * 0.34} color={roof} />
     {lantern && [-1, 1].map((side) => <group key={`lantern-${side}`} position={[side * width * 0.46, height * 0.6, depth * 0.52]}>
-      <mesh><cylinderGeometry args={[0.055, 0.055, 0.16, 8]} /><meshStandardMaterial color="#d94f3d" emissive="#ff6b4a" emissiveIntensity={1.2} roughness={0.7} /></mesh>
+      <mesh><cylinderGeometry args={[0.055, 0.055, 0.16, 8]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#d94f3d'} emissive={night ? NIGHT_AMBER : '#ff6b4a'} emissiveIntensity={night ? NIGHT_AMBER_INTENSITY : 1.2} roughness={0.7} /></mesh>
       <mesh position={[0, 0.1, 0]}><cylinderGeometry args={[0.03, 0.03, 0.04, 6]} /><meshStandardMaterial color={C.woodDark} /></mesh>
     </group>)}
   </group>;
@@ -121,22 +124,64 @@ function PineTree({ position, scale = 1, color = C.greenDark }: { position: Vec3
   </group>;
 }
 
-function Bamboo({ position, height = 2.4, lean = 0 }: { position: Vec3; height?: number; lean?: number }) {
-  return <group position={position} rotation={[0, 0, lean]}>
-    <mesh position={[0, height / 2, 0]} castShadow><cylinderGeometry args={[0.045, 0.055, height, 5]} /><meshStandardMaterial color={C.bamboo} roughness={0.9} flatShading /></mesh>
-    {[0.35, 0.6, 0.85].map((t) => <mesh key={`node-${t}`} position={[0, height * t, 0]}><cylinderGeometry args={[0.062, 0.062, 0.04, 6]} /><meshStandardMaterial color={C.greenDark} /></mesh>)}
-    {[0.55, 0.72, 0.9].map((t, i) => <group key={`leaf-${t}`} position={[0, height * t, 0]} rotation={[0, i * 2.1, 0.6]}>
-      <mesh position={[0.16, 0, 0]} rotation={[0, 0, -0.5]} scale={[1, 0.4, 0.5]}><coneGeometry args={[0.16, 0.5, 4]} /><meshStandardMaterial color={i % 2 ? C.bamboo : C.greenDark} roughness={0.9} flatShading /></mesh>
-    </group>)}
-  </group>;
+type BambooStalk = { x: number; z: number; height: number; lean: number };
+
+/** 竹林：24 根竹子壓成 3 個 InstancedMesh，取代上百個獨立 mesh */
+function BambooGrove({ stalks }: { stalks: BambooStalk[] }) {
+  const trunk = useRef<THREE.InstancedMesh>(null);
+  const node = useRef<THREE.InstancedMesh>(null);
+  const leaf = useRef<THREE.InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const dummy = new THREE.Object3D();
+    const along = (stalk: BambooStalk, t: number) => ({
+      x: -Math.sin(stalk.lean) * stalk.height * t,
+      y: Math.cos(stalk.lean) * stalk.height * t,
+    });
+    stalks.forEach((stalk, i) => {
+      const mid = along(stalk, 0.5);
+      dummy.position.set(stalk.x + mid.x, mid.y, stalk.z);
+      dummy.rotation.set(0, 0, stalk.lean);
+      dummy.scale.set(1, stalk.height, 1);
+      dummy.updateMatrix();
+      trunk.current?.setMatrixAt(i, dummy.matrix);
+      [0.35, 0.6, 0.85].forEach((t, j) => {
+        const point = along(stalk, t);
+        dummy.position.set(stalk.x + point.x, point.y, stalk.z);
+        dummy.rotation.set(0, 0, stalk.lean);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        node.current?.setMatrixAt(i * 3 + j, dummy.matrix);
+        dummy.rotation.set(0, j * 2.1, 0.6 + stalk.lean);
+        dummy.scale.set(1, 0.4, 0.5);
+        dummy.updateMatrix();
+        leaf.current?.setMatrixAt(i * 3 + j, dummy.matrix);
+      });
+    });
+    for (const mesh of [trunk.current, node.current, leaf.current]) {
+      if (mesh) { mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere(); }
+    }
+  }, [stalks]);
+  const total = stalks.length;
+  return <>
+    <instancedMesh ref={trunk} args={[undefined, undefined, total]} frustumCulled={false}>
+      <cylinderGeometry args={[0.045, 0.055, 1, 5]} /><meshStandardMaterial color={C.bamboo} roughness={0.9} flatShading />
+    </instancedMesh>
+    <instancedMesh ref={node} args={[undefined, undefined, total * 3]} frustumCulled={false}>
+      <cylinderGeometry args={[0.062, 0.062, 0.04, 6]} /><meshStandardMaterial color={C.greenDark} />
+    </instancedMesh>
+    <instancedMesh ref={leaf} args={[undefined, undefined, total * 3]} frustumCulled={false}>
+      <coneGeometry args={[0.16, 0.5, 4]} /><meshStandardMaterial color={C.bamboo} roughness={0.9} flatShading />
+    </instancedMesh>
+  </>;
 }
 
 function StoneLantern({ position, scale = 1 }: { position: Vec3; scale?: number }) {
+  const night = useNightMode();
   return <group position={position} scale={scale}>
     <mesh position={[0, 0.1, 0]}><cylinderGeometry args={[0.09, 0.13, 0.2, 6]} /><meshStandardMaterial color={C.stoneDark} flatShading /></mesh>
     <mesh position={[0, 0.4, 0]}><cylinderGeometry args={[0.055, 0.07, 0.4, 6]} /><meshStandardMaterial color={C.stoneMid} flatShading /></mesh>
     <mesh position={[0, 0.66, 0]}><boxGeometry args={[0.24, 0.2, 0.24]} /><meshStandardMaterial color={C.stone} flatShading /></mesh>
-    <mesh position={[0, 0.66, 0]}><boxGeometry args={[0.17, 0.13, 0.26]} /><meshStandardMaterial color="#ffe2a1" emissive="#ffcb67" emissiveIntensity={0.6} /></mesh>
+    <mesh position={[0, 0.66, 0]}><boxGeometry args={[0.17, 0.13, 0.26]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#ffe2a1'} emissive={night ? NIGHT_AMBER : '#ffcb67'} emissiveIntensity={night ? NIGHT_AMBER_INTENSITY : 0.6} /></mesh>
     <mesh position={[0, 0.83, 0]}><coneGeometry args={[0.21, 0.16, 4]} /><meshStandardMaterial color={C.stoneDark} flatShading /></mesh>
   </group>;
 }
@@ -174,10 +219,14 @@ function RockGarden({ position = [0, 0, 0], rotation = 0 }: { position?: Vec3; r
 function ShrineHall({ position, rotation = 0, scale = 1, body = C.plaster, roof = C.vermilionDark, width = 1.1, height = 0.8, depth = 0.9 }: {
   position: Vec3; rotation?: number; scale?: number; body?: string; roof?: string; width?: number; height?: number; depth?: number;
 }) {
+  const night = useNightMode();
   return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
     <mesh position={[0, 0.09, 0]} receiveShadow><boxGeometry args={[width * 1.24, 0.18, depth * 1.24]} /><meshStandardMaterial color={C.stone} roughness={0.96} flatShading /></mesh>
     <mesh position={[0, 0.18 + height / 2, 0]} castShadow><boxGeometry args={[width, height, depth]} /><meshStandardMaterial color={body} roughness={0.9} flatShading /></mesh>
-    <mesh position={[0, 0.18 + height * 0.55, depth / 2 + 0.008]}><boxGeometry args={[width * 0.36, height * 0.58, 0.02]} /><meshStandardMaterial color="#4a3c34" /></mesh>
+    <mesh position={[0, 0.18 + height * 0.55, depth / 2 + 0.008]}><boxGeometry args={[width * 0.36, height * 0.58, 0.02]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#4a3c34'} emissive={night ? NIGHT_AMBER : '#000000'} emissiveIntensity={night ? NIGHT_AMBER_INTENSITY : 0} /></mesh>
+    {[-1, 1].map((side) => <mesh key={`lantern-${side}`} position={[side * width * 0.34, 0.18 + height * 0.72, depth / 2 + 0.1]}>
+      <cylinderGeometry args={[0.055, 0.055, 0.14, 8]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#d94f3d'} emissive={night ? NIGHT_AMBER : '#ff6b4a'} emissiveIntensity={night ? NIGHT_AMBER_INTENSITY : 1.1} />
+    </mesh>)}
     <GableRoof position={[0, 0.18 + height, 0]} width={width * 1.3} depth={depth * 1.32} height={height * 0.42} color={roof} />
     {[-1, 1].map((side) => <mesh key={`post-${side}`} position={[side * width * 0.42, 0.18 + height * 0.5, depth / 2 + 0.04]}>
       <cylinderGeometry args={[0.035, 0.035, height * 0.9, 5]} /><meshStandardMaterial color={C.vermilion} roughness={0.85} />
@@ -213,9 +262,10 @@ function CastleKeep({ position = [0, 0, 0], rotation = 0, scale = 1, body = '#f2
 }
 
 function GasshoHouse({ position, rotation = 0, scale = 1 }: { position: Vec3; rotation?: number; scale?: number }) {
+  const night = useNightMode();
   return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
     <mesh position={[0, 0.4, 0]} castShadow><boxGeometry args={[0.85, 0.8, 0.72]} /><meshStandardMaterial color="#7a5c42" roughness={0.96} flatShading /></mesh>
-    <mesh position={[0, 0.42, 0.366]}><boxGeometry args={[0.3, 0.36, 0.03]} /><meshStandardMaterial color="#ffd77a" emissive="#ffb84a" emissiveIntensity={0.9} /></mesh>
+    <mesh position={[0, 0.42, 0.366]}><boxGeometry args={[0.3, 0.36, 0.03]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#ffd77a'} emissive={night ? NIGHT_AMBER : '#ffb84a'} emissiveIntensity={night ? NIGHT_AMBER_INTENSITY : 0.9} /></mesh>
     {[-1, 1].map((side) => <mesh key={`roof-${side}`} position={[side * 0.33, 1.04, 0]} rotation={[0, 0, side * 0.62]} castShadow>
       <boxGeometry args={[0.95, 0.05, 0.88]} /><meshStandardMaterial color="#b8a582" roughness={0.98} flatShading />
     </mesh>)}
@@ -271,8 +321,8 @@ function LibertyStatue({ position = [0, 0, 0], rotation = 0, scale = 1 }: { posi
     })}
     <mesh position={[0.3, 1.42, 0]} rotation={[0, 0, -0.5]}><cylinderGeometry args={[0.035, 0.045, 0.5, 5]} /><meshStandardMaterial color="#9ac7b7" roughness={0.72} /></mesh>
     <mesh position={[0.49, 1.7, 0]}><cylinderGeometry args={[0.04, 0.05, 0.16, 6]} /><meshStandardMaterial color={C.gold} metalness={0.6} roughness={0.3} /></mesh>
-    <mesh position={[0.49, 1.85, 0]}><icosahedronGeometry args={[0.075, 0]} /><meshStandardMaterial color="#ffd45e" emissive="#ffb52e" emissiveIntensity={1.8} metalness={0.5} /></mesh>
-    <pointLight position={[0.49, 1.85, 0]} color="#ffcf6a" intensity={0.8} distance={3} />
+    <mesh position={[0.49, 1.85, 0]}><icosahedronGeometry args={[0.075, 0]} /><meshStandardMaterial color="#ffd45e" emissive="#ffb52e" emissiveIntensity={2.2} metalness={0.5} /></mesh>
+    <mesh position={[0.49, 1.85, 0]} scale={3.4}><sphereGeometry args={[0.075, 8, 6]} /><meshBasicMaterial color="#ffcf6a" transparent opacity={0.28} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></mesh>
     <mesh position={[-0.26, 1.12, 0.02]} rotation={[0, 0, 0.3]}><boxGeometry args={[0.24, 0.36, 0.06]} /><meshStandardMaterial color="#a9d3c2" roughness={0.7} /></mesh>
   </group>;
 }
@@ -287,12 +337,11 @@ function RainbowBridge({ position = [0, 0, 0], rotation = 0, span = 3.6 }: { pos
     </group>)}
     <mesh position={[0, 0.95, 0]} castShadow><boxGeometry args={[span, 0.12, 0.55]} /><meshStandardMaterial color="#dfe3e6" roughness={0.7} flatShading /></mesh>
     {['#e2554f', '#f0a13e', '#f2d24e', '#6fbf74', '#5b9bd5', '#9b7bc4'].map((color) => <mesh key={`light-${color}`} position={[0, 0.86, 0.3]}>
-      <boxGeometry args={[span * 0.96, 0.035, 0.045]} /><meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.45} />
+      <boxGeometry args={[span * 0.96, 0.035, 0.045]} /><meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.1} />
     </mesh>)}
     {[-0.14, 0.14].map((z) => <mesh key={`cable-${z}`} position={[0, 1.62, z]} rotation={[0, 0, Math.PI / 2]}>
       <cylinderGeometry args={[0.018, 0.018, span * 0.56, 4]} /><meshStandardMaterial color="#f4f2ec" />
     </mesh>)}
-    <pointLight position={[0, 1.1, 0]} color="#ffd9a0" intensity={0.6} distance={4} />
   </group>;
 }
 
@@ -338,15 +387,37 @@ function SnowWalls({ position = [0, 0, 0], rotation = 0 }: { position?: Vec3; ro
   </group>;
 }
 
+const FLOWER_BANDS = ['#9b72b0', '#f3c74f', '#d95b5e', '#88b8d3', '#f3dfaa'];
+const FLOWER_ROWS = [-0.85, -0.4, 0.05, 0.5, 0.95];
+
+/** 薰衣草／花田：25 朵花壓成 1 個 InstancedMesh（逐實例顏色） */
 function FlowerField({ position = [0, 0, 0], rotation = 0 }: { position?: Vec3; rotation?: number }) {
-  const bands = ['#9b72b0', '#f3c74f', '#d95b5e', '#88b8d3', '#f3dfaa'];
+  const petals = useRef<THREE.InstancedMesh>(null);
+  useLayoutEffect(() => {
+    if (!petals.current) return;
+    const dummy = new THREE.Object3D();
+    FLOWER_BANDS.forEach((color, row) => {
+      FLOWER_ROWS.forEach((z, column) => {
+        const index = row * FLOWER_ROWS.length + column;
+        dummy.position.set(-1.6 + row * 0.8, 0.15, z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.setScalar(1);
+        dummy.updateMatrix();
+        petals.current?.setMatrixAt(index, dummy.matrix);
+        petals.current?.setColorAt(index, new THREE.Color(color));
+      });
+    });
+    petals.current.instanceMatrix.needsUpdate = true;
+    if (petals.current.instanceColor) petals.current.instanceColor.needsUpdate = true;
+    petals.current.computeBoundingSphere();
+  }, []);
   return <group position={position} rotation={[0, rotation, 0]}>
-    {bands.map((color, row) => <group key={`band-${color}`} position={[-1.6 + row * 0.8, 0.03, 0]}>
-      <mesh scale={[0.62, 0.06, 2.3]} receiveShadow><boxGeometry args={[1, 1, 1]} /><meshStandardMaterial color={color} roughness={1} flatShading /></mesh>
-      {[-0.85, -0.4, 0.05, 0.5, 0.95].map((z) => <mesh key={`flower-${z}`} position={[0, 0.12, z]}>
-        <dodecahedronGeometry args={[0.12, 0]} /><meshStandardMaterial color={color} roughness={0.86} flatShading />
-      </mesh>)}
-    </group>)}
+    {FLOWER_BANDS.map((color, row) => <mesh key={`band-${color}`} position={[-1.6 + row * 0.8, 0.03, 0]} scale={[0.62, 0.06, 2.3]} receiveShadow>
+      <boxGeometry args={[1, 1, 1]} /><meshStandardMaterial color={color} roughness={1} flatShading />
+    </mesh>)}
+    <instancedMesh ref={petals} args={[undefined, undefined, FLOWER_BANDS.length * FLOWER_ROWS.length]} frustumCulled={false}>
+      <dodecahedronGeometry args={[0.12, 0]} /><meshStandardMaterial roughness={0.86} flatShading />
+    </instancedMesh>
   </group>;
 }
 
@@ -392,12 +463,14 @@ function SuspensionBridge({ position = [0, 0, 0], rotation = 0, span = 3.2 }: { 
 }
 
 function MarketStall({ position, rotation = 0, awning = C.vermilion }: { position: Vec3; rotation?: number; awning?: string }) {
+  const night = useNightMode();
   return <group position={position} rotation={[0, rotation, 0]}>
     <mesh position={[0, 0.5, 0]} castShadow><boxGeometry args={[0.9, 0.16, 0.55]} /><meshStandardMaterial color={C.wood} roughness={0.92} flatShading /></mesh>
     {[-1, 1].map((side) => <mesh key={`leg-${side}`} position={[side * 0.4, 0.25, 0.2]}><boxGeometry args={[0.06, 0.5, 0.06]} /><meshStandardMaterial color={C.woodDark} /></mesh>)}
     <mesh position={[0, 0.86, 0]} rotation={[0.18, 0, 0]}><boxGeometry args={[1.0, 0.05, 0.68]} /><meshStandardMaterial color={awning} roughness={0.9} flatShading /></mesh>
     <mesh position={[0, 0.6, 0]}><boxGeometry args={[0.72, 0.1, 0.42]} /><meshStandardMaterial color={C.woodLight} roughness={0.9} /></mesh>
     {[-0.24, 0, 0.24].map((x, i) => <mesh key={`goods-${i}`} position={[x, 0.7, 0]}><boxGeometry args={[0.14, 0.12, 0.14]} /><meshStandardMaterial color={['#e8c26a', '#d96f5f', '#7fa9c9'][i]} roughness={0.8} flatShading /></mesh>)}
+    <mesh position={[0.34, 0.74, 0.24]}><cylinderGeometry args={[0.05, 0.05, 0.13, 8]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#d94f3d'} emissive={night ? NIGHT_AMBER : '#ff6b4a'} emissiveIntensity={night ? NIGHT_AMBER_INTENSITY : 1.1} /></mesh>
   </group>;
 }
 
@@ -416,10 +489,11 @@ function Deer({ position, rotation = 0, scale = 1 }: { position: Vec3; rotation?
 }
 
 function TeaHouse({ position, rotation = 0, scale = 1 }: { position: Vec3; rotation?: number; scale?: number }) {
+  const night = useNightMode();
   return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
     <mesh position={[0, 0.12, 0]} receiveShadow><boxGeometry args={[1.2, 0.24, 1.0]} /><meshStandardMaterial color={C.wood} roughness={0.94} flatShading /></mesh>
     <mesh position={[0, 0.62, 0]} castShadow><boxGeometry args={[1.0, 0.76, 0.86]} /><meshStandardMaterial color={C.plaster} roughness={0.92} flatShading /></mesh>
-    <mesh position={[0, 0.56, 0.44]}><boxGeometry args={[0.7, 0.5, 0.02]} /><meshStandardMaterial color="#6b5a4a" roughness={0.9} /></mesh>
+    <mesh position={[0, 0.56, 0.44]}><boxGeometry args={[0.7, 0.5, 0.02]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#6b5a4a'} emissive={night ? NIGHT_AMBER : '#000000'} emissiveIntensity={night ? NIGHT_AMBER_INTENSITY : 0} roughness={0.9} /></mesh>
     <GableRoof position={[0, 1.0, 0]} width={1.24} depth={1.04} height={0.34} color="#3f4a44" />
     <mesh position={[0.34, 0.72, 0.46]}><cylinderGeometry args={[0.1, 0.08, 0.1, 8]} /><meshStandardMaterial color="#5b8a4a" roughness={0.7} /></mesh>
   </group>;
@@ -901,7 +975,7 @@ export function SpotDistrict({ id }: { id: string }) {
       return <group>
         <DistrictGround radius={2.6} tone="#c9c7b0" />
         <mesh position={[0, 0.03, 0]} receiveShadow><boxGeometry args={[1.1, 0.06, 4.6]} /><meshStandardMaterial color="#cfc7b5" roughness={0.98} flatShading /></mesh>
-        {[-1.15, -0.85, 0.85, 1.15].flatMap((x) => [-1.8, -1.1, -0.4, 0.4, 1.1, 1.8].map((z) => <Bamboo key={`bamboo-${x}-${z}`} position={[x, 0, z]} height={2.2 + ((z * 3) % 5) * 0.14} lean={x * 0.1} />))}
+        <BambooGrove stalks={[-1.15, -0.85, 0.85, 1.15].flatMap((x) => [-1.8, -1.1, -0.4, 0.4, 1.1, 1.8].map((z) => ({ x, z, height: 2.2 + ((z * 3) % 5) * 0.14, lean: x * 0.1 })))} />
         <StoneLantern position={[0, 0, 2.0]} scale={0.8} />
       </group>;
     case 'voice-spot-3':
@@ -1049,7 +1123,7 @@ export function WindingStreet({ to, seed = 0 }: { to: [number, number]; seed?: n
   </group>;
 }
 
-export function IslandPathwork({ radius, spots }: { radius: number; spots: { offset: [number, number] }[] }) {
+export function IslandPathwork({ radius, spots, naturalSpotIds }: { radius: number; spots: { id?: string; offset: [number, number] }[]; naturalSpotIds?: Set<string> }) {
   const pondX = radius * 0.7;
   const pondZ = -radius * 0.42;
   const gardenX = -radius * 0.7;
@@ -1099,6 +1173,7 @@ export function IslandPathwork({ radius, spots }: { radius: number; spots: { off
       </group>;
     })}
     {spots.map((spot, i) => {
+      if (spot.id && naturalSpotIds?.has(spot.id)) return null;
       const t = 0.62;
       return <StoneLantern key={`street-lamp-${i}`} position={[spot.offset[0] * t + (i % 2 ? 0.7 : -0.7), 0.56, spot.offset[1] * t]} scale={0.75} />;
     })}
