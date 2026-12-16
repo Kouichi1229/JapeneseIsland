@@ -19,6 +19,16 @@ import CharacterCustomizerModal from '../components/world/CharacterCustomizerMod
 import ShopModal from '../components/shop/ShopModal';
 import OrientationHint from '../components/ui/OrientationHint';
 import ChangelogModal from '../components/ui/ChangelogModal';
+import OnboardingModal from '../components/layout/OnboardingModal';
+import CanalIslandWalk from '../components/world/CanalIslandWalk';
+import {
+  SECRET_ISLAND_ID,
+  canalUnlockStatus,
+  readOnboardingDone,
+  readSecretIslandUnlocked,
+  writeOnboardingDone,
+  writeSecretIslandUnlocked,
+} from '../utils/canalIsland';
 import { findIslandShop } from '../data/islandShops';
 import { LATEST_CHANGELOG_VERSION } from '../data/changelog';
 import qChallenge from '../data/quizzes/n1-challenge-island';
@@ -83,6 +93,9 @@ export default function Home() {
   const [shopIslandId, setShopIslandId] = useState<string | null>(null);
   const [walkIslandId, setWalkIslandId] = useState<string | null>(null);
   const [walkFade, setWalkFade] = useState<'idle' | 'enter' | 'leave'>('idle');
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [secretUnlocked, setSecretUnlocked] = useState(false);
+  const [secretToast, setSecretToast] = useState('');
   const walkTimers = useRef<number[]>([]);
 
   const {
@@ -100,6 +113,8 @@ export default function Home() {
   const visitedSpotIds = progress.visitedSpotIds ?? [];
 
   const appearance = progress.appearance;
+  const secretStatus = useMemo(() => canalUnlockStatus(progress), [progress]);
+  const totalSpots = useMemo(() => islands.reduce((sum, island) => sum + island.spots.length, 0), [islands]);
   const unlockedSet = useMemo(() => new Set(progress.unlockedCosmetics), [progress.unlockedCosmetics]);
   const current = islands.find((island) => island.id === selected);
   const navIslands = navFilter === 'all' ? islands : islands.filter((island) => island.region === navFilter);
@@ -123,6 +138,24 @@ export default function Home() {
     window.addEventListener('jli-theme-change', onThemeChange);
     return () => window.removeEventListener('jli-theme-change', onThemeChange);
   }, []);
+
+  useEffect(() => {
+    if (!readOnboardingDone()) setOnboardingOpen(true);
+    setSecretUnlocked(readSecretIslandUnlocked());
+  }, []);
+
+  useEffect(() => {
+    if (secretUnlocked || !secretStatus.unlocked) return;
+    setSecretUnlocked(true);
+    writeSecretIslandUnlocked();
+    setSecretToast('✨ 秘境航道已開啟！獲得「四季彩・網美運河島」通行證');
+  }, [secretStatus.unlocked, secretUnlocked]);
+
+  useEffect(() => {
+    if (!secretToast) return;
+    const timer = window.setTimeout(() => setSecretToast(''), 9000);
+    return () => window.clearTimeout(timer);
+  }, [secretToast]);
 
   useEffect(() => {
     try {
@@ -188,6 +221,11 @@ export default function Home() {
     try { localStorage.setItem('jli-last-seen-version', LATEST_CHANGELOG_VERSION); } catch { /* ignore */ }
   }, []);
 
+  const closeOnboarding = useCallback(() => {
+    setOnboardingOpen(false);
+    writeOnboardingDone();
+  }, []);
+
   const clearWalkTimers = useCallback(() => {
     walkTimers.current.forEach((timer) => window.clearTimeout(timer));
     walkTimers.current = [];
@@ -240,6 +278,12 @@ export default function Home() {
     setDailyOpen(true);
   }, [daily.claimedDate, today]);
 
+  const openQuickUnlock = useCallback(() => {
+    setPortalOpen(false);
+    openDaily();
+  }, [openDaily]);
+
+
   const answerDaily = (answer: string) => {
     setDailyAnswer(answer);
     if (answer === question.answer) {
@@ -279,12 +323,12 @@ export default function Home() {
       <div className="passport-hud">
         <div className="passport-avatar">🧭</div>
         <div className="passport-main"><strong>冒險者護照 <span>Lv.{level} · {title}</span></strong>
-          <div className="passport-stats"><span>🔥 連續 {daily.streak} 天</span><span>🪙 {progress.coins} 金幣</span><span>🏝️ 制霸 {litIslands} / 14</span></div>
+          <div className="passport-stats"><span>🔥 連續 {daily.streak} 天</span><span>🪙 {progress.coins} 金幣</span><span>🏝️ 制霸 {litIslands} / {islands.filter((island) => !island.hidden).length}</span></div>
           <div className="passport-actions">
             <button className="passport-daily-button" onClick={() => { select('particle-island'); openDaily(); }}>🧴 今日漂流瓶{!bottleAvailable && ' · 已領取'}</button>
             <button className="customizer-open-button" onClick={() => setCustomizerOpen(true)}>👕 裝扮小人 ({progress.unlockedCosmetics.length}/{COSMETIC_ITEMS.length})</button>
             <button className="portal-hud-button" onClick={() => setPortalOpen(true)}>⚡ 群島傳送門</button>
-            <button className="customizer-open-button" onClick={() => setStampOpen(true)}>📖 觀光手冊 ({visitedSpotIds.length}/42)</button>
+            <button className="customizer-open-button" onClick={() => setStampOpen(true)}>📖 觀光手冊 ({visitedSpotIds.length}/{totalSpots})</button>
           </div>
           {npcMessage && <div className="passport-npc-tip">🗣️ {npcMessage}</div>}
         </div>
@@ -292,6 +336,7 @@ export default function Home() {
       <div className="world-toolbar">
         <button className="toolbar-settings-toggle" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? '✕ 收起設定' : '⚙️ 檢視設定'}</button>
         <div className="world-actions" role="group" aria-label="3D 地圖檢視工具">
+          <button className="world-action onboarding-button" onClick={() => setOnboardingOpen(true)}>❓ 玩法導覽</button>
           <button className={`world-action ${followTraveler ? 'active' : ''}`} onClick={() => { if (followTraveler) setFocus([0, 0, 0]); setFollowTraveler(!followTraveler); }}>🎥 {followTraveler ? '跟隨小人' : '上帝視角'}</button>
           <button className="world-action" onClick={() => setTheme(next[theme])}>{themeIcons[theme]} {labels[theme]}</button>
           <button className={`world-action ${cruise ? 'active' : ''}`} onClick={() => { setCruise(!cruise); if (!cruise) setFocus(null); }}>🧭 {cruise ? '巡航中' : '自動巡航'}</button>
@@ -307,7 +352,7 @@ export default function Home() {
     <div className="world-layout">
       <section className={`panel world-map theme-${theme}`}>
         {flat ? <div className="flat-island-grid">{islands.map((island) => <button className="panel flat-island-card" key={island.id} onClick={() => select(island.id)}>{island.name}<small>{island.landmarkName} · {seasonIcon[island.season]}</small><p>{island.subtitle}</p></button>)}</div> : walkIsland ? <div className="world-map-sleep">🚶 正在 {walkIsland.name} 觀光漫遊中…</div> : <Canvas shadows dpr={[1, 1.5]} gl={{ alpha: true, powerPreference: mobile ? 'low-power' : 'high-performance' }} camera={{ position: mobile ? [0, 72, 200] : [0, 62, 180], fov: mobile ? 50 : 48 }}>
-          <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} onOpenShop={setShopIslandId} visitedSpotIds={visitedSpotIds} onVisitSpot={handleVisitSpot} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || Boolean(shopIslandId)} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} onEnterWalk={enterWalk} />
+          <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} onOpenShop={setShopIslandId} visitedSpotIds={visitedSpotIds} onVisitSpot={handleVisitSpot} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || onboardingOpen || Boolean(shopIslandId)} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} onEnterWalk={enterWalk} secretUnlocked={secretUnlocked} />
         </Canvas>}
         {mobile && !flat && !walkIsland && !dailyOpen && !customizerOpen && !portalOpen && !stampOpen && !changelogOpen && !shopIslandId && <div className="mobile-dpad" aria-label="冒險者方向控制">
           <button aria-label="向上" onPointerDown={() => setVirtualDirection('w')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↑</button>
@@ -316,7 +361,27 @@ export default function Home() {
           <button aria-label="向右" onPointerDown={() => setVirtualDirection('d')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>→</button>
         </div>}
       </section>
-      {current && <aside className="panel island-preview"><button className="preview-close" aria-label="關閉島嶼預覽" onClick={() => setSelected('')}>×</button><p className="eyebrow">{current.prefecture} · {current.landmarkName}</p><h2>{current.name}</h2><p>{current.description}</p><div className="preview-spots">{current.spots.map((s) => <span key={s.id} className={`preview-spot-chip ${visitedSpotIds.includes(s.id) ? 'done' : ''}`}>{visitedSpotIds.includes(s.id) ? '✅' : '📍'} {s.name}</span>)}</div><p>{current.region === 'foundation' ? '基礎根基群島' : '語意與痛點群島'} · {completionByIsland[current.id] ?? 0}% 已點亮</p><div className="preview-actions"><button type="button" className="preview-walk-button" onClick={() => enterWalk(current.id)}>🚶 登島觀光漫遊</button><Link href={`/island/${current.id}`}><button className="panel">📖 開始學習（文法／測驗）</button></Link><button type="button" className="preview-shop-button" onClick={() => setShopIslandId(current.id)}>🏪 逛特產店</button></div></aside>}
+      {current && <aside className="panel island-preview">
+        <button className="preview-close" aria-label="關閉島嶼預覽" onClick={() => setSelected('')}>×</button>
+        <p className="eyebrow">{current.prefecture} · {current.landmarkName}</p>
+        <h2>{current.hidden ? (secretUnlocked ? '✨ ' : '🔒 ') : ''}{current.name}</h2>
+        <p>{current.description}</p>
+        <div className="preview-spots">{current.spots.map((s) => <span key={s.id} className={`preview-spot-chip ${visitedSpotIds.includes(s.id) ? 'done' : ''}`}>{visitedSpotIds.includes(s.id) ? '✅' : '📍'} {s.name}</span>)}</div>
+        {current.hidden && !secretUnlocked && <div className="secret-conditions preview-secret">
+          <p className="secret-lock-title">🔒 秘境航道尚未開啟（達成任一條件即可）</p>
+          {secretStatus.conditions.map((condition) => <div key={condition.id} className={`secret-condition ${condition.done ? 'done' : ''}`}>
+            <span>{condition.done ? '✅' : '⬜'} {condition.label}<em>{condition.hint}</em></span>
+            <div className="secret-bar"><i style={{ width: `${Math.min(100, Math.round((condition.current / condition.target) * 100))}%` }} /></div>
+          </div>)}
+          <button type="button" className="secret-unlock-button" onClick={openQuickUnlock}>🧴 前往快速解鎖</button>
+        </div>}
+        <p>{current.region === 'foundation' ? '基礎根基群島' : current.region === 'secret' ? '🌸 海外秘境 · 無橋島嶼' : '語意與痛點群島'} · {completionByIsland[current.id] ?? 0}% 已點亮</p>
+        <div className="preview-actions">
+          <button type="button" className="preview-walk-button" disabled={Boolean(current.hidden) && !secretUnlocked} onClick={() => enterWalk(current.id)}>{current.hidden && !secretUnlocked ? '🔒 尚未解鎖秘境' : '🚶 登島觀光漫遊'}</button>
+          {!current.hidden && <Link href={`/island/${current.id}`}><button className="panel">📖 開始學習（文法／測驗）</button></Link>}
+          {!current.hidden && <button type="button" className="preview-shop-button" onClick={() => setShopIslandId(current.id)}>🏪 逛特產店</button>}
+        </div>
+      </aside>}
     </div>
     <nav className={`island-quick-nav ${navCollapsed ? 'is-collapsed' : ''}`} aria-label="群島快速導覽">
       {navCollapsed ? (
@@ -345,7 +410,7 @@ export default function Home() {
       )}
     </nav>
 
-    {walkIsland && <section className={`walk-shell theme-${theme}`} aria-label={`${walkIsland.name} 觀光漫遊`}>
+    {walkIsland && walkIsland.id !== SECRET_ISLAND_ID && <section className={`walk-shell theme-${theme}`} aria-label={`${walkIsland.name} 觀光漫遊`}>
       <Canvas shadows dpr={[1, 1.5]} gl={{ alpha: true, powerPreference: mobile ? 'low-power' : 'high-performance' }} camera={{ position: [0, 7, 12], fov: 46 }}>
         <IslandWalkScene
           key={walkIsland.id}
@@ -357,7 +422,7 @@ export default function Home() {
           onVisitSpot={handleVisitSpot}
           onOpenShop={setShopIslandId}
           onNpcMessage={setNpcMessage}
-          modalOpen={dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || Boolean(shopIslandId)}
+          modalOpen={dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || onboardingOpen || Boolean(shopIslandId)}
           mobile={mobile}
           virtualDirection={virtualDirection}
           actionSignal={walkActionSignal}
@@ -388,6 +453,21 @@ export default function Home() {
       <OrientationHint className="orientation-hint-walk" />
     </section>}
 
+    {walkIsland?.id === SECRET_ISLAND_ID && <CanalIslandWalk
+      island={walkIsland}
+      theme={theme}
+      appearance={appearance}
+      visitedSpotIds={visitedSpotIds}
+      onVisitSpot={handleVisitSpot}
+      onNpcMessage={setNpcMessage}
+      modalOpen={dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || onboardingOpen || Boolean(shopIslandId)}
+      mobile={mobile}
+      virtualDirection={virtualDirection}
+      actionSignal={walkActionSignal}
+      onAction={() => setWalkActionSignal((value) => value + 1)}
+      onBack={exitWalk}
+    />}
+
     {walkFade !== 'idle' && <div className={`walk-fade ${walkFade}`} aria-hidden="true" />}
 
     {spotToast && <div className="unlock-toast" style={{ bottom: lastUnlocked ? 82 : 20 }} role="status">
@@ -401,7 +481,7 @@ export default function Home() {
     {stampOpen && <div className="daily-modal-backdrop" role="presentation" onClick={() => setStampOpen(false)}>
       <section className="portal-modal panel" role="dialog" aria-modal="true" aria-labelledby="stamp-title" onClick={(event) => event.stopPropagation()}>
         <button className="daily-modal-close" onClick={() => setStampOpen(false)} aria-label="關閉">×</button>
-        <p className="eyebrow">JAPAN SIGHTSEEING PASSPORT · {visitedSpotIds.length} / 42 景點</p>
+        <p className="eyebrow">JAPAN SIGHTSEEING PASSPORT · {visitedSpotIds.length} / {totalSpots} 景點</p>
         <h2 id="stamp-title">📖 日本縣市觀光集章手冊</h2>
         <p className="section-hint">在 3D 群島漫遊走近發光景點光圈（或直接點擊景點），即可打卡獲得 +10 金幣與紀念印章！</p>
         <div className="stamp-pref-list">
@@ -436,6 +516,26 @@ export default function Home() {
           {islands.map((island) => {
             const pct = completionByIsland[island.id] ?? 0;
             const active = selected === island.id;
+            if (island.hidden) {
+              const locked = !secretUnlocked;
+              return <div key={island.id} className={`portal-island-btn secret ${locked ? 'locked' : 'unlocked'} ${active ? 'active' : ''}`}>
+                <div className="portal-island-top">
+                  <span className="portal-season">{locked ? '🔒' : '✨'}</span>
+                  <strong>{island.name}</strong>
+                  <span className="portal-pct">{locked ? '秘境' : '已解鎖'}</span>
+                </div>
+                <small>{locked ? '無橋海外水域 · 達成任一條件即可開啟航道' : '⚡ 傳送陣已連線，可傳送前往四季運河'}</small>
+                {locked && <div className="secret-conditions">
+                  {secretStatus.conditions.map((condition) => <div key={condition.id} className={`secret-condition ${condition.done ? 'done' : ''}`}>
+                    <span>{condition.done ? '✅' : '⬜'} {condition.label}<em>{condition.hint}</em></span>
+                    <div className="secret-bar"><i style={{ width: `${Math.min(100, Math.round((condition.current / condition.target) * 100))}%` }} /></div>
+                  </div>)}
+                </div>}
+                {locked
+                  ? <button type="button" className="secret-unlock-button" onClick={openQuickUnlock}>🧴 前往快速解鎖</button>
+                  : <button type="button" className="secret-travel-button" onClick={() => { setPortalOpen(false); select(island.id); enterWalk(island.id); }}>⚡ 傳送前往秘境</button>}
+              </div>;
+            }
             return <button key={island.id} className={`portal-island-btn ${active ? 'active' : ''}`} onClick={() => { setPortalOpen(false); select(island.id); }}>
               <div className="portal-island-top">
                 <span className="portal-season">{seasonIcon[island.season]}</span>
@@ -457,7 +557,17 @@ export default function Home() {
       <p className="daily-reward-note">答對可收集紀念章、獲得 50 EXP ＋ 50 金幣，並自動解鎖一件稀有裝扮配件！已收集 {daily.stamps} 枚。</p>
     </section></div>}
 
+    {secretToast && <div className="unlock-toast secret-unlock-toast" role="status">
+      <span>{secretToast}</span>
+      <div>
+        <button className="unlock-toast-btn" onClick={() => { setSecretToast(''); setPortalOpen(true); }}>查看傳送門</button>
+        <button className="unlock-toast-close" onClick={() => setSecretToast('')} aria-label="關閉通知">×</button>
+      </div>
+    </div>}
+
     <ChangelogModal open={changelogOpen} onClose={() => setChangelogOpen(false)} />
+
+    <OnboardingModal open={onboardingOpen} onClose={closeOnboarding} />
 
     <CharacterCustomizerModal
       open={customizerOpen}

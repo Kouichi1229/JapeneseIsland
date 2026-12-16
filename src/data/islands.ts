@@ -266,6 +266,28 @@ export const islands: Island[] = [
       { "id": "challenge-spot-2", "name": "富士山本宮淺間大社（湧玉池）", "description": "富士雪水湧出清澈池水、千年櫻花環繞的總本宮。", "offset": [-8.25, 6.3], "kind": "shrine" },
       { "id": "challenge-spot-3", "name": "白絲瀑布", "description": "數百道如絲絹般的雪融飛瀑從黑色火山岩壁垂落。", "offset": [8.25, 6.3], "kind": "lake" }
     ]
+  },
+  {
+    "id": "photogenic-canal-island",
+    "name": "四季彩・網美運河長島",
+    "region": "secret",
+    "subtitle": "同一條河川上的春夏秋冬",
+    "description": "獨立海外的無橋秘境。狹長運河貫穿全島，春櫻、夏燈、秋楓、冬雪依序在兩岸綠草堤防展開，還能施放和風煙火與切換網美拍照姿勢。",
+    "themeColor": "#c98fa8",
+    "radius": 13,
+    "position": [0, 6, -152],
+    "landmarkType": "canal",
+    "landmarkName": "川越風・四季彩運河",
+    "season": "spring",
+    "prefecture": "埼玉縣・川越",
+    "hidden": true,
+    "shape": "canal",
+    "size": [36, 120],
+    "spots": [
+      { "id": "canal-spot-1", "name": "春・櫻吹雪河堤", "description": "染井吉野櫻低垂水面，屋台飄出三色糰子的甜香。", "offset": [0, -6.15], "kind": "garden" },
+      { "id": "canal-spot-2", "name": "夏・水燈川床", "description": "夏夜水燈順流而下，川床平台與垂柳映照河面。", "offset": [-6.0, 4.35], "kind": "lake" },
+      { "id": "canal-spot-3", "name": "冬・雪燈籠神社", "description": "銀白雪堤上的雪燈籠與小神社，靜靜點亮冬日運河。", "offset": [6.0, 4.35], "kind": "shrine" }
+    ]
   }
 ];
 
