@@ -5,7 +5,9 @@ import {
   KARUTA_SPEEDS,
   buildKarutaRounds,
   buildRevengeRounds,
-  formatPromptJa,
+  formatExampleJa,
+  formatMistakeTip,
+  formatTargetZh,
   type KarutaDifficulty,
   type KarutaRound,
 } from '../../data/verbKarutaQuestions';
@@ -58,7 +60,22 @@ const OPPONENTS: Record<KarutaDifficulty, Opponent> = {
     speed: KARUTA_SPEEDS.advanced,
     tagline: '高階活用連拍，慢一秒就搶不到囉。',
   },
+  practice: {
+    name: '道場師傅',
+    title: '無限時修行',
+    image: '/images/karuta/master.png',
+    speed: KARUTA_SPEEDS.practice,
+    tagline: '沒有倒數計時，先看懂規則再慢慢搶牌。',
+  },
 };
+
+const DIFFICULTY_INFO: Record<KarutaDifficulty, { label: string; formsHint: string; speedLabel: string }> = {
+  beginner: { label: '🌱 入門鍛造', formsHint: 'ます／て／ない／た／可能形', speedLabel: '每題 10 秒' },
+  advanced: { label: '🔥 進階鍛造', formsHint: '意向／命令／使役／被動／使役被動／ざるを得ない／まい', speedLabel: '每題 7 秒' },
+  practice: { label: '🧘 無限時修行', formsHint: 'ます／て／ない／た／可能形', speedLabel: '無時間限制' },
+};
+
+const LISTENERS = ['友だち', '店員さん', '先生', '家族'];
 
 const CARD_ACCENTS = ['#b83b3b', '#6b4a7a', '#2f6b55', '#b8862f', '#2f5f86', '#a64b6d'];
 const CARD_MOTIFS = ['松', '竹', '梅', '櫻', '月', '楓'];
@@ -209,7 +226,7 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
         outcome,
         title: nextCombo > 1 ? `💥 搶到了！ ${nextCombo} COMBO` : '💥 搶到了！',
         detail: '漂亮的一拍，這張花札歸你。',
-        formula: `📜 鍛造秘訣：${round.form.formula}`,
+        formula: `📜 鍛造秘訣：${formatMistakeTip(round)}`,
       });
       playKarutaHit(nextCombo);
     } else {
@@ -226,7 +243,7 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
         outcome,
         title: outcome === 'timeout' ? `⏱️ 被${opponent.name}搶走了！` : '❌ 拍錯了，手有點麻…',
         detail: `正解：${round.answer}`,
-        formula: `📜 鍛造秘訣：${round.form.formula}`,
+        formula: `📜 鍛造秘訣：${formatMistakeTip(round)}`,
       });
       playKarutaMiss();
       setStunned(true);
@@ -245,7 +262,7 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
   }, [combo, finishGame, locked, opponent.name, phase, round, roundIndex, rounds.length]);
 
   useEffect(() => {
-    if (phase !== 'playing' || paused || locked || !round) return;
+    if (phase !== 'playing' || paused || locked || !round || speed <= 0) return;
     if (timeLeft <= 0) {
       resolveRound('timeout');
       return;
@@ -254,7 +271,7 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
       setTimeLeft((value) => Math.max(0, Math.round((value - 0.1) * 10) / 10));
     }, 100);
     return () => window.clearTimeout(timer);
-  }, [locked, paused, phase, resolveRound, round, timeLeft]);
+  }, [locked, paused, phase, resolveRound, round, speed, timeLeft]);
 
   const startBgm = useCallback(() => {
     if (typeof window === 'undefined') return;
@@ -337,7 +354,7 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
 
   const accuracy = rounds.length ? Math.round((correctCount / rounds.length) * 100) : 0;
   const rating = accuracy === 100 ? '完勝！歌牌之神' : accuracy >= 80 ? '優秀的鍛造師' : accuracy >= 60 ? '合格的道場弟子' : '再回道場練一拍';
-  const timerPercent = Math.max(0, Math.min(100, (timeLeft / speed) * 100));
+  const timerPercent = speed > 0 ? Math.max(0, Math.min(100, (timeLeft / speed) * 100)) : 0;
 
   return <section ref={dojoRef} className={`karuta-dojo phase-${phase}`} aria-label="和風歌牌道場">
     <div className="karuta-bg" aria-hidden="true" />
@@ -346,13 +363,14 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
         <img className="pixel-art" src={opponent.image} alt={opponent.name} />
         <div>
           <strong>{opponent.name}</strong>
-          <span>{opponent.title} · {opponent.speed}s 搶牌</span>
+          <span>{opponent.title} · {opponent.speed > 0 ? `${opponent.speed}s 搶牌` : '無時間限制'}</span>
         </div>
       </div>
-      {phase === 'playing' && <div className="karuta-timer" aria-label={`剩餘 ${timeLeft.toFixed(1)} 秒`}>
+      {phase === 'playing' && speed > 0 && <div className="karuta-timer" aria-label={`剩餘 ${timeLeft.toFixed(1)} 秒`}>
         <div className="karuta-timer-track"><i style={{ width: `${timerPercent}%` }} /></div>
         <span>{timeLeft.toFixed(1)}s</span>
       </div>}
+      {phase === 'playing' && speed <= 0 && <div className="karuta-timer-practice">🧘 無時間限制 · 慢慢看</div>}
       <div className="karuta-controls">
         <button type="button" className={bgmOn ? 'is-on' : ''} onClick={() => setBgmOn((value) => !value)} aria-pressed={bgmOn}>
           {bgmOn ? '🎵 BGM 開' : '🔇 BGM 關'}
@@ -372,11 +390,11 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
         <span className="karuta-scroll-roller bottom" aria-hidden="true" />
         <p className="karuta-eyebrow">VERB FORGING DOJO · 動詞鍛造島 第三道場</p>
         <h2>🎴 和風歌牌道場</h2>
-        <p className="karuta-lead">看情境與動詞原形 → 在對手搶走前拍下正確花札 → 連擊賺金幣！</p>
+        <p className="karuta-lead">看大字中文目標與日文填空 → 在對手搶走前拍下正確花札 → 連擊賺金幣！</p>
         <ul className="karuta-rules">
-          <li><b>🎭 情境出題</b>：每局隨機抽 10 組日本生活情境，題幹會明確標示「禮貌形」或「普通形」。</li>
+          <li><b>🎭 情境出題</b>：每局隨機抽 10 組日本生活情境；先看大字中文目標，再讀日文填空。</li>
           <li><b>🃏 六張花札</b>：牌桌只有 1 張正解，其餘 5 張是五段音便、動詞分類等容易混淆的錯誤變形。</li>
-          <li><b>⏱️ 對手搶牌</b>：小狸貓 6.5 秒、狐狸巫女 4.5 秒；時間到或拍錯都會被搶走。</li>
+          <li><b>⏱️ 對手搶牌</b>：小狸貓 10 秒、狐狸巫女 7 秒；修行模式沒有倒數，可以慢慢看。</li>
           <li><b>🔥 連擊回饋</b>：連續搶對會升調拍卡音，戰後自動覆盤失誤動詞。</li>
           <li><b>🪙 金幣獎勵</b>：每搶對 1 張 +10 金幣；10 題全對再 +50 金幣，直接存入存檔。</li>
         </ul>
@@ -393,9 +411,9 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
             >
               <img className="pixel-art" src={option.image} alt="" aria-hidden="true" />
               <span className="karuta-difficulty-copy">
-                <strong>{mode === 'beginner' ? '🌱 入門鍛造' : '🔥 進階鍛造'} · {option.name}</strong>
+                <strong>{DIFFICULTY_INFO[mode].label} · {option.name}</strong>
                 <small>{option.tagline}</small>
-                <em>每題 {option.speed} 秒 · {mode === 'beginner' ? 'ます／て／ない／た／可能形' : '意向／命令／使役／被動／使役被動／ざるを得ない／まい'}</em>
+                <em>{DIFFICULTY_INFO[mode].speedLabel} · {DIFFICULTY_INFO[mode].formsHint}</em>
               </span>
             </button>;
           })}
@@ -410,8 +428,9 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
         <img className="karuta-master pixel-art" src="/images/karuta/master.png" alt="道場師傅小管家" />
         <div className="karuta-theater-copy">
           <p className="karuta-scenario">🎭 {round.entry.scenarioZh}</p>
-          <p className="karuta-npc-line">{formatPromptJa(round)}</p>
-          <p className="karuta-instruction">{round.form.instructionZh}</p>
+          <p className="karuta-target">{formatTargetZh(round)}</p>
+          <p className="karuta-sentence">{formatExampleJa(round, LISTENERS[roundIndex % LISTENERS.length])}</p>
+          <p className="karuta-origin">原形：{round.entry.dictionary}（{round.entry.reading}）・{round.entry.meaningZh}</p>
         </div>
         <div className="karuta-dictionary">
           <span>動詞原形</span>
@@ -477,8 +496,7 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
               <em>{mistake.round.form.short}</em>
             </header>
             <p className="karuta-mistake-answer">正解：<b>{mistake.round.answer}</b>{mistake.chosen && mistake.chosen !== mistake.round.answer && <span>你的牌：{mistake.chosen}</span>}</p>
-            <p className="karuta-mistake-formula">🧪 {mistake.round.form.formula}</p>
-            <p className="karuta-mistake-mnemonic">💡 {mistake.round.entry.mnemonic}</p>
+            <p className="karuta-mistake-formula">🧪 {formatMistakeTip(mistake.round)}</p>
           </article>)}
         </section> : <div className="karuta-perfect">
           <strong>✨ 零失誤完勝！</strong>
