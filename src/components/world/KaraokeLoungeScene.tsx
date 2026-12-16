@@ -7,6 +7,8 @@ import * as THREE from 'three';
 import type { OrbitControls as Controls } from 'three-stdlib';
 import type { CharacterAppearance, Island, IslandSpot } from '../../types';
 import CharacterModel from './CharacterModel';
+import EasterEggCast from './EasterEggNpc';
+import NpcSpeechBubble from './NpcSpeechBubble';
 import { NIGHT_AMBER } from './nightLighting';
 
 const ROOM_RADIUS = 13;
@@ -21,6 +23,13 @@ const SPOT_POINTS: { id: string; x: number; z: number }[] = [
 ];
 
 const DANCE_COLORS = ['#ff6ec7', '#6a8dff', '#ffd35c', '#6ef2d0', '#c884ff', '#ff8a5c'];
+
+/** 隨機彩蛋角色站位：舞池外圈與舞台兩側 */
+const KARAOKE_EGG_SLOTS = [
+  { x: -8.4, z: -3.4 },
+  { x: 8.4, z: -3.4 },
+  { x: 0, z: 5.4 },
+];
 
 const NPC_STYLES = [
   { body: '#ff8fb8', hair: '#2b2330', x: -4.4, z: 1.6, line: 'この曲、ノリノリだね！いっしょに歌おうよ！' },
@@ -328,9 +337,7 @@ function DancingNpc({ index, showBubble }: { index: number; showBubble: boolean 
       <capsuleGeometry args={[0.06, 0.26, 3, 6]} />
       <meshStandardMaterial color={style.body} flatShading />
     </mesh>
-    {showBubble && <Html position={[0, 1.8, 0]} center distanceFactor={12} zIndexRange={[12, 0]} style={{ pointerEvents: 'none' }}>
-      <span className="karaoke-npc-bubble">{style.line}</span>
-    </Html>}
+    {showBubble && <NpcSpeechBubble tone="karaoke" distanceFactor={12}>{style.line}</NpcSpeechBubble>}
   </group>;
 }
 
@@ -590,6 +597,7 @@ export default function KaraokeLoungeScene({
     <Stage onOpenKaraoke={onOpenKaraoke} showLabel={showLabels} />
     <DjBooth />
     {NPC_STYLES.map((_, index) => <DancingNpc key={index} index={index} showBubble={nearNpc === index} />)}
+    <EasterEggCast islandId={island.id} slots={KARAOKE_EGG_SLOTS} player={actor} groundY={0.06} onNpcMessage={onNpcMessage} bubbleDistance={2.2} distanceFactor={10} />
     {showLabels && spotPoints.map((point) => <SpotHalo
       key={point.id}
       spot={point.spot}

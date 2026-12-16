@@ -8,6 +8,7 @@ import type { OrbitControls as Controls } from 'three-stdlib';
 import { islandBridges, islands } from '../../data/islands';
 import type { CharacterAppearance, IslandSpot } from '../../types';
 import CharacterModel from './CharacterModel';
+import NpcSpeechBubble from './NpcSpeechBubble';
 import SpotLandmarkMesh from './SpotLandmarkMesh';
 import { ShirakawaVillage } from './ShirakawaVillage';
 import { IslandPathwork } from './spotDistricts';
@@ -754,7 +755,7 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
     {['kana-island', 'reason-island', 'adjective-island', 'onomatopoeia-island'].includes(item.id) && <Bunny phase={index} onInteract={() => onPetInteract?.()} />}
     {hasGuide && <>
       <TownNpc position={[0, 0.58, radius * 0.5]} kind={['kana-island', 'particle-island', 'keigo-island'].includes(item.id) ? 'miko' : 'villager'} onSpeak={() => onNpcSpeak?.(item.id)} />
-      {npcConversation?.islandId === item.id && <Html position={[0, 2.6, radius * 0.5]} center distanceFactor={13} zIndexRange={[10, 0]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}><span className="npc-speech-bubble">{npcConversation.line}</span></Html>}
+      {npcConversation?.islandId === item.id && <NpcSpeechBubble position={[0.6, 2.6, radius * 0.5]} distanceFactor={13}>{npcConversation.line}</NpcSpeechBubble>}
     </>}
     {dailyBottleVisible && item.id === 'particle-island' && <DailyBottle position={[radius * 0.16, 0.68, radius * 0.52]} onOpen={() => onOpenBottle?.()} modalOpen={modalOpen} />}
     {shop && <SouvenirShopBooth shop={shop} radius={radius} theme={theme} modalOpen={modalOpen} onOpen={() => onOpenShop?.(item.id)} />}

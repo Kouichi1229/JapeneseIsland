@@ -8,6 +8,8 @@ import type { OrbitControls as Controls } from 'three-stdlib';
 import type { CharacterAppearance, Island, IslandSpot } from '../../types';
 import { shopByIslandId } from '../../data/islandShops';
 import CharacterModel from './CharacterModel';
+import EasterEggCast, { easterEggSlotsForIsland } from './EasterEggNpc';
+import NpcSpeechBubble from './NpcSpeechBubble';
 import { Adventurer, Birds, Clouds, IslandView, NPC_LINES, Ocean, SkyDome, TourBalloons, type WorldTheme } from './WorldScene';
 import { NIGHT_FOG } from './nightLighting';
 import { islandShopPosition, islandSpawnPoint, resolveIslandPosition } from './islandLayout';
@@ -177,9 +179,7 @@ function TouristNpc({ island, index, player }: { island: Island; index: number; 
     <mesh ref={camera} position={[0, 0.86, 0.3]} visible={false}>
       <boxGeometry args={[0.16, 0.11, 0.08]} /><meshStandardMaterial color="#2f3439" roughness={0.5} />
     </mesh>
-    {bubble && <Html position={[0, 1.78, 0]} center distanceFactor={12} zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
-      <span className="npc-speech-bubble tourist-bubble">{bubble}</span>
-    </Html>}
+    {bubble && <NpcSpeechBubble tone="tourist" distanceFactor={12}>{bubble}</NpcSpeechBubble>}
   </group>;
 }
 
@@ -240,6 +240,7 @@ export default function IslandWalkScene({
   const [npcConversation, setNpcConversation] = useState<{ islandId: string; line: string } | null>(null);
   const { camera } = useThree();
   const shop = shopByIslandId[island.id];
+  const eggSlots = useMemo(() => easterEggSlotsForIsland(island, SCALE), [island]);
 
   const walkTo = useCallback((worldX: number, worldZ: number) => {
     const resolved = resolveIslandPosition(island, worldX / SCALE, worldZ / SCALE, { includeSpots: true });
@@ -443,6 +444,7 @@ export default function IslandWalkScene({
       />
     </group>
     <TouristNpcs island={island} player={actor} mobile={mobile} />
+    <EasterEggCast islandId={island.id} slots={eggSlots} player={actor} groundY={GROUND_Y} onNpcMessage={onNpcMessage} distanceFactor={12} />
     <GroundClickCatcher radius={radius} onClick={walkTo} />
     <EntrancePlaza z={spawn.z} theme={theme} />
     <Adventurer actor={actor} moving={moving} direction={direction} appearance={appearance} />
