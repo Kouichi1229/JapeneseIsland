@@ -1,13 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Html, OrbitControls } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { OrbitControls as Controls } from 'three-stdlib';
 import type { CharacterAppearance, Island, IslandSpot } from '../../types';
 import { shopByIslandId } from '../../data/islandShops';
-import { Adventurer, Birds, Clouds, IslandView, NPC_LINES, Ocean, type WorldTheme } from './WorldScene';
+import CharacterModel from './CharacterModel';
+import { Adventurer, Birds, Clouds, IslandView, NPC_LINES, Ocean, SkyDome, TourBalloons, type WorldTheme } from './WorldScene';
+import { NIGHT_FOG } from './nightLighting';
 import { islandShopPosition, islandSpawnPoint, resolveIslandPosition } from './islandLayout';
 
 /** 單島觀光箱庭：地形放大倍率 */
@@ -18,7 +20,7 @@ const GROUND_Y = 0.56 * SCALE;
 const THEME_COLORS: Record<WorldTheme, { sky: string; ground: string; ambient: number; directional: number; fog: string }> = {
   day: { sky: '#e5faff', ground: '#a4b990', ambient: 0.65, directional: 2.5, fog: '#d8eef5' },
   sunset: { sky: '#ffe0b4', ground: '#a37972', ambient: 0.5, directional: 1.4, fog: '#ed9a9d' },
-  night: { sky: '#8da4e0', ground: '#2d365c', ambient: 0.25, directional: 0.8, fog: '#17213d' },
+  night: { sky: '#8da4e0', ground: '#2d365c', ambient: 0.25, directional: 0.8, fog: NIGHT_FOG },
 };
 
 function ClickRipple({ position }: { position: [number, number, number] }) {
@@ -77,6 +79,113 @@ function EntrancePlaza({ z, theme }: { z: number; theme: WorldTheme }) {
       <span className="walk-plaza-tag">⛩️ 入口廣場</span>
     </Html>
   </group>;
+}
+
+/** 觀光 NPC 的隨機日文觀光招呼語 */
+export const TOURIST_LINES = [
+  'こんにちは！いい天気ですね！',
+  'ここの名物、もう買いましたか？',
+  '富士山がすごく綺麗！',
+  '写真、撮ってもいいですか？',
+  'この島、歩くだけでも楽しいね！',
+  'おすすめの甘味はありますか？',
+];
+
+/** 3～5 位不同和服／休閒服的 Q 版觀光客（複用輕量角色模型） */
+const TOURIST_LOOKS: CharacterAppearance[] = [
+  { headwear: 'none', hairStyle: 'bob', hairColor: 'charcoal', outfit: 'furisode', shirtColor: '#f6a8bf', pet: 'none' },
+  { headwear: 'straw-hat', hairStyle: 'short', hairColor: 'chestnut', outfit: 'indigo-haori', shirtColor: '#4a6fa8', pet: 'none' },
+  { headwear: 'sakura-pin', hairStyle: 'ponytail', hairColor: 'milk-tea', outfit: 'matcha-cape', shirtColor: '#7fa96b', pet: 'none' },
+  { headwear: 'none', hairStyle: 'double-bun', hairColor: 'sakura', outfit: 'sunset-hoodie', shirtColor: '#e88a52', pet: 'none' },
+  { headwear: 'headband', hairStyle: 'short', hairColor: 'charcoal', outfit: 'hakone-yukata', shirtColor: '#6b8fbf', pet: 'none' },
+];
+
+function TouristNpc({ island, index, player }: { island: Island; index: number; player: React.MutableRefObject<THREE.Vector3> }) {
+  const root = useRef<THREE.Group>(null);
+  const camera = useRef<THREE.Mesh>(null);
+  const model = useRef<THREE.Group>(null);
+  const look = TOURIST_LOOKS[index % TOURIST_LOOKS.length];
+  const state = useRef({ moving: false });
+  const [bubble, setBubble] = useState<string | null>(null);
+  const [waving, setWaving] = useState(false);
+  const greeting = useRef(false);
+
+  const route = useMemo(() => {
+    const radius = island.radius ?? 3.5;
+    const stops = island.spots.map((spot) => new THREE.Vector3(spot.offset[0] * 0.74 * SCALE, GROUND_Y, spot.offset[1] * 0.74 * SCALE));
+    stops.push(new THREE.Vector3(0, GROUND_Y, radius * 0.55 * SCALE));
+    stops.push(new THREE.Vector3(-radius * 0.45 * SCALE, GROUND_Y, -radius * 0.2 * SCALE));
+    return stops;
+  }, [island]);
+
+  const position = useRef(route[index % route.length].clone());
+  const waypoint = useRef((index + 1) % route.length);
+  const pause = useRef(index * 0.6);
+  const yaw = useRef(index * 1.7);
+
+  useLayoutEffect(() => {
+    model.current?.traverse((child) => {
+      if ((child as THREE.Mesh).isMesh) child.castShadow = false;
+    });
+  });
+
+  useFrame((_, delta) => {
+    const npc = root.current;
+    if (!npc) return;
+    const target = route[waypoint.current];
+    const dx = target.x - position.current.x;
+    const dz = target.z - position.current.z;
+    const distance = Math.hypot(dx, dz);
+    const playerDistance = Math.hypot(player.current.x - position.current.x, player.current.z - position.current.z);
+    const near = playerDistance < 2.5;
+
+    if (near !== greeting.current) {
+      greeting.current = near;
+      setWaving(near);
+      setBubble(near ? TOURIST_LINES[(index + Math.floor(Math.random() * TOURIST_LINES.length)) % TOURIST_LINES.length] : null);
+    }
+
+    if (near) {
+      // 玩家靠近：停下腳步、轉身面向玩家揮手打招呼
+      state.current.moving = false;
+      yaw.current = THREE.MathUtils.damp(yaw.current, Math.atan2(player.current.x - position.current.x, player.current.z - position.current.z), 7, delta);
+    } else if (pause.current > 0) {
+      // 停在景點前拍照
+      pause.current -= delta;
+      state.current.moving = false;
+    } else if (distance > 0.24) {
+      const speed = 1.1;
+      position.current.x += (dx / distance) * speed * delta;
+      position.current.z += (dz / distance) * speed * delta;
+      yaw.current = THREE.MathUtils.damp(yaw.current, Math.atan2(dx, dz), 5, delta);
+      state.current.moving = true;
+    } else {
+      pause.current = 2.2 + (index % 3) * 0.8;
+      waypoint.current = (waypoint.current + 1) % route.length;
+      state.current.moving = false;
+    }
+
+    npc.position.copy(position.current);
+    npc.rotation.y = yaw.current;
+    if (camera.current) camera.current.visible = pause.current > 0;
+  });
+
+  return <group ref={root}>
+    <group ref={model} scale={0.82}>
+      <CharacterModel appearance={look} stateRef={state} wave={waving} showPet={false} />
+    </group>
+    <mesh ref={camera} position={[0, 0.86, 0.3]} visible={false}>
+      <boxGeometry args={[0.16, 0.11, 0.08]} /><meshStandardMaterial color="#2f3439" roughness={0.5} />
+    </mesh>
+    {bubble && <Html position={[0, 1.78, 0]} center distanceFactor={12} zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
+      <span className="npc-speech-bubble tourist-bubble">{bubble}</span>
+    </Html>}
+  </group>;
+}
+
+function TouristNpcs({ island, player, mobile = false }: { island: Island; player: React.MutableRefObject<THREE.Vector3>; mobile?: boolean }) {
+  const count = mobile ? 3 : 4;
+  return <>{Array.from({ length: count }, (_, index) => <TouristNpc key={`tourist-${index}`} island={island} index={index} player={player} />)}</>;
 }
 
 export default function IslandWalkScene({
@@ -266,11 +375,14 @@ export default function IslandWalkScene({
 
   return <>
     <fog attach="fog" args={[colors.fog, 42, 190]} />
+    <SkyDome theme={theme} />
     <hemisphereLight args={[colors.sky, colors.ground, 1.75]} />
     <ambientLight intensity={colors.ambient} />
-    <directionalLight castShadow position={[-12, 24, 12]} intensity={colors.directional} color={theme === 'sunset' ? '#ffc08b' : '#fff4dc'} shadow-mapSize-width={mobile ? 1024 : 2048} shadow-mapSize-height={mobile ? 1024 : 2048} shadow-camera-left={-26} shadow-camera-right={26} shadow-camera-top={26} shadow-camera-bottom={-26} />
+    {/* 全場景唯一的投影光源：太陽／月亮 */}
+    <directionalLight castShadow position={[-12, 24, 12]} intensity={colors.directional} color={theme === 'night' ? '#cfe0ff' : theme === 'sunset' ? '#ffc08b' : '#fff4dc'} shadow-mapSize-width={mobile ? 1024 : 2048} shadow-mapSize-height={mobile ? 1024 : 2048} shadow-camera-left={-26} shadow-camera-right={26} shadow-camera-top={26} shadow-camera-bottom={-26} />
     <Ocean theme={theme} mobile={mobile} y={-13} />
     <Clouds theme={theme} />
+    <TourBalloons theme={theme} mobile={mobile} height={13.5} spread={0.38} scale={0.95} />
     <Birds />
     <OrbitControls
       ref={controls}
@@ -307,8 +419,10 @@ export default function IslandWalkScene({
         float={false}
         showLabel={false}
         onGroundClick={walkTo}
+        nightGlow
       />
     </group>
+    <TouristNpcs island={island} player={actor} mobile={mobile} />
     <GroundClickCatcher radius={radius} onClick={walkTo} />
     <EntrancePlaza z={spawn.z} theme={theme} />
     <Adventurer actor={actor} moving={moving} direction={direction} appearance={appearance} />

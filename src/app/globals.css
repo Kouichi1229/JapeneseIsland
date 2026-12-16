@@ -517,3 +517,6 @@ html[data-theme="night-sea"] .walk-hint{background:rgba(15,23,42,.82);color:#E2E
 .walk-shell.theme-day{background:linear-gradient(180deg,#4ca6dc 0%,#8bcee8 32%,#d9edf0 66%,#fff0df 100%)}
 .walk-shell.theme-sunset{background:linear-gradient(180deg,#55466f 0%,#a85c78 32%,#e88778 56%,#f2ad76 78%,#f7d7a0 100%)}
 .walk-shell.theme-night{background:linear-gradient(180deg,#080f27 0%,#111a38 44%,#1b2949 76%,#334261 100%)}
+
+/* 觀光客 NPC 招呼氣泡 */
+.tourist-bubble{border-color:#ffd98a;background:rgba(255,250,232,.96);color:#4a3a20;box-shadow:0 6px 20px rgba(255,183,77,.28)}

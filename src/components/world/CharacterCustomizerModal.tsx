@@ -83,7 +83,7 @@ function PreviewStage({ appearance, celebrate }: { appearance: CharacterAppearan
     onPointerCancel={stop}
     onPointerLeave={stop}
   >
-    <Canvas shadows dpr={[1, 1.6]} camera={{ position: [0, 1.05, 2.9], fov: 34 }} gl={{ alpha: true, antialias: true }}>
+    <Canvas shadows dpr={[1, 1.5]} camera={{ position: [0, 1.05, 2.9], fov: 34 }} gl={{ alpha: true, antialias: true }}>
       <CameraLook />
       <ambientLight intensity={1.15} />
       <hemisphereLight args={['#fff6e6', '#9db39a', 1.2]} />
