@@ -1622,6 +1622,53 @@ html[data-theme="milk-tea"] .bgm-capsule button{color:#2D2926}
 /* 卡拉 OK 覆蓋層需允許觸控捲動（外層 walk-shell 設定了 touch-action:none） */
 .karaoke-game,.karaoke-game-inner,.karaoke-lyrics{touch-action:auto}
 
+/* === 手機單屏掌機控制台：按下開始後收合歌單與微調面板，一屏免滑動 === */
+.karaoke-game-inner.is-mobile-play{display:flex;flex-direction:column;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;padding:8px 10px 10px;overflow:hidden}
+.karaoke-mobile-stage{display:flex;flex:1;min-height:0;flex-direction:column;gap:6px}
+.karaoke-mobile-toolbar{display:flex;flex:none;align-items:center;gap:6px}
+.karaoke-mobile-chip{padding:5px 10px;border:1px solid rgba(255,255,255,.24);border-radius:999px;background:rgba(255,255,255,.08);color:#f0e9ff;font-size:11px;font-weight:900;line-height:1.1;white-space:nowrap;touch-action:manipulation}
+.karaoke-mobile-chip.is-on{border-color:#ffd166;background:linear-gradient(135deg,#ffd166,#ffb347);color:#3a2a0d}
+.karaoke-mobile-modes{display:flex;gap:4px;margin-left:auto}
+.karaoke-mobile-modes button{padding:5px 9px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.06);color:#ded3ff;font-size:10px;font-weight:900;line-height:1.1;white-space:nowrap;touch-action:manipulation}
+.karaoke-mobile-modes button.is-on{border-color:#ffd166;background:linear-gradient(135deg,#ffd166,#ffb347);color:#3a2a0d}
+.karaoke-mobile-modes button:disabled{opacity:.45}
+.karaoke-mobile-close{flex:none;width:30px;height:30px;border:1px solid rgba(255,255,255,.24);border-radius:50%;background:rgba(255,255,255,.08);color:#f4ecff;font-size:19px;line-height:1}
+.karaoke-mobile-drawer{display:grid;flex:none;gap:6px;padding:7px 8px;border:1px solid rgba(255,209,102,.4);border-radius:12px;background:rgba(255,209,102,.1)}
+.karaoke-mobile-drawer .karaoke-sync-bar{padding:0;border:0;background:transparent}
+.karaoke-mobile-drawer .karaoke-source-toggles{margin-top:0}
+.karaoke-mobile-console{display:flex;flex:1;min-height:0;flex-direction:column;gap:6px;overflow:hidden}
+.karaoke-mobile-guide{flex:none;margin:0;padding:6px 10px;border:1px solid #ffd166;border-radius:10px;background:linear-gradient(135deg,#ffe9a8,#ffc94a);color:#3a2a0d;font-size:11px;font-weight:900;line-height:1.35;text-align:center;animation:karaoke-guide-pulse 1.6s ease-in-out infinite}
+@keyframes karaoke-guide-pulse{0%,100%{box-shadow:0 0 0 rgba(255,209,102,.15)}50%{box-shadow:0 0 18px rgba(255,209,102,.8)}}
+.karaoke-mobile-top{display:flex;flex:none;align-items:stretch;gap:8px;height:7rem}
+.karaoke-mobile-video{width:46%;flex:none;height:7rem;aspect-ratio:auto;border-radius:12px}
+.karaoke-mobile-play-overlay{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:2px;border:0;background:rgba(6,4,17,.55);color:#fff3d6;font-size:11px;font-weight:900;animation:karaoke-guide-pulse 1.6s ease-in-out infinite}
+.karaoke-mobile-play-overlay span{font-size:26px}
+.karaoke-mobile-hud{display:flex;min-width:0;flex:1;flex-direction:column;justify-content:space-between;gap:4px}
+.karaoke-mobile-hud-title{display:grid;min-width:0;gap:1px}
+.karaoke-mobile-hud-title strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;font-size:13px}
+.karaoke-mobile-hud-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c9b6ff;font-size:9.5px;font-weight:800}
+.karaoke-mobile-stats{display:flex;flex-wrap:wrap;gap:5px;font-size:10px;font-weight:900;color:#ffe9a8}
+.karaoke-mobile-stats span{padding:2px 7px;border-radius:999px;background:rgba(255,209,102,.16)}
+.karaoke-mobile-hud-actions{display:flex;flex-wrap:wrap;gap:5px}
+.karaoke-mobile-hud-actions button{padding:5px 10px;border:1px solid rgba(255,255,255,.24);border-radius:999px;background:rgba(255,255,255,.08);color:#f0e9ff;font-size:10.5px;font-weight:900;line-height:1.1;touch-action:manipulation;user-select:none}
+.karaoke-mobile-hud-actions button.is-stop{border-color:rgba(255,154,165,.5);color:#ffd0d6}
+.karaoke-mobile-focus{display:grid;flex:none;gap:1px;height:100px;padding:6px 10px;border:1px solid rgba(255,209,102,.4);border-radius:12px;background:linear-gradient(90deg,rgba(255,209,102,.16),rgba(255,154,216,.1));overflow:hidden}
+.karaoke-mobile-focus-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:9px;font-weight:900;letter-spacing:.06em;color:#c9b6ff}
+.karaoke-mobile-current{display:-webkit-box;margin:0;overflow:hidden;font-size:1.15rem;font-weight:900;line-height:1.35;letter-spacing:.02em;background-image:linear-gradient(90deg,#ffd166 0%,#ffd166 var(--karaoke-fill,0%),#fff4d6 var(--karaoke-fill,0%),#fff4d6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.karaoke-mobile-current rt{font-size:.4em;font-weight:700;color:#ffd166;letter-spacing:0}
+.karaoke-mobile-zh{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;font-weight:800;color:#cbbdf0}
+.karaoke-mobile-next{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:700;color:#8f84b5}
+.karaoke-mobile-bottom{display:flex;flex:1;min-height:0;flex-direction:column;overflow:hidden}
+.karaoke-falling-mobile{display:flex;flex:1;min-height:0;flex-direction:column;gap:6px}
+.karaoke-falling-mobile .karaoke-falling-notes{flex:1;min-height:0;height:auto}
+.karaoke-falling-mobile .karaoke-falling-buttons{margin-top:0}
+.karaoke-falling-mobile .karaoke-lane-button{min-height:56px}
+.karaoke-falling-mobile .karaoke-falling-note b{font-size:.95rem}
+.karaoke-falling-mobile .karaoke-falling-note small{font-size:.6rem}
+.karaoke-mobile-bottom .karaoke-voice-panel.is-compact{gap:6px;overflow:auto}
+.karaoke-mobile-bottom .karaoke-voice-panel.is-compact .karaoke-voice-line{margin:0;font-size:1rem;line-height:1.6}
+.karaoke-mobile-toast{position:fixed;right:12px;bottom:14px;left:12px;z-index:5;pointer-events:none}
+
 /* === 品牌識別：太陽島ポカポカ｜陪你日語旅行成長 === */
 .site-nav-brand{display:inline-flex;align-items:center;gap:9px;line-height:1.15}
 .site-nav-badge{width:34px;height:34px;flex:none;border-radius:11px;object-fit:cover;border:1px solid rgba(226,197,143,.9);background:#f6dfaa;box-shadow:0 3px 10px rgba(120,90,40,.22)}
