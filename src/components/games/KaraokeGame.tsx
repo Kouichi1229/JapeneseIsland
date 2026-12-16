@@ -99,6 +99,8 @@ declare global {
 const YOUTUBE_API_SRC = 'https://www.youtube.com/iframe_api';
 /** 進場後先播前奏，第一句歌詞前 2 秒開始，讓玩家有準備時間 */
 const LEAD_IN_SECONDS = 2;
+/** 朗讀模式要從句首精準示範，不套用音遊的前奏緩衝 */
+const leadInFor = (playMode: PlayMode) => (playMode === 'voice' ? 0 : LEAD_IN_SECONDS);
 let youTubeApiPromise: Promise<YouTubeApi> | null = null;
 
 /** 載入（或重用）YouTube IFrame Player API */
@@ -227,10 +229,13 @@ const NOTE_CHARS = ['♪', '♫', '♬', '🎵'];
 const LANE_COUNT = 3;
 const LANE_KEYS = ['D', 'F', 'J'];
 const FALL_SECONDS = 1.8;
-const PERFECT_WINDOW = 0.16;
-const GREAT_WINDOW = 0.42;
+const PERFECT_WINDOW = 0.18;
+const GREAT_WINDOW = 0.45;
+/** 同一句兩張卡的最小間隔，避免連環轟炸 */
+const MIN_NOTE_GAP = 1.8;
 /** 超過判定窗但仍在這段時間內視為漏接，更久以前的卡片（跳段／切模式）直接略過 */
 const MISS_GRACE = 1;
+const KANJI_PATTERN = /[\u4e00-\u9fff々]/;
 
 type FallingNote = {
   id: string;
@@ -245,22 +250,52 @@ type FallingNote = {
 type NoteResult = 'hit' | 'miss' | 'skip';
 type HitGrade = { id: number; label: '✨ PERFECT!' | '🎵 GREAT!' | 'MISS'; tone: 'perfect' | 'great' | 'miss' };
 
-/** 依歌詞時間軸把每句的關鍵單字排成 3 軌道譜面 */
+/** 單字在該句平假名讀音中的音節位置（0～1），用來把卡片落點對到原唱真正唱出那個字的拍點 */
+function wordKanaRatio(lineKana: string, wordKana: string) {
+  const kana = toHiragana(lineKana);
+  const target = toHiragana(wordKana);
+  if (!kana || !target) return null;
+  let index = kana.indexOf(target);
+  let span = target.length;
+  if (index < 0) {
+    // 「麦わら帽子」這種合併詞在歌詞讀音裡夾了「の」，先去掉の再找一次
+    const compact = target.replace(/の/g, '');
+    index = kana.indexOf(compact);
+    span = compact.length;
+  }
+  if (index < 0) {
+    index = kana.indexOf(target[0]);
+    span = target.length;
+  }
+  if (index < 0) return null;
+  return clamp((index + (span - 1) / 2) / kana.length, 0.04, 0.96);
+}
+
+/**
+ * 依歌詞時間軸把每句的核心單字排成 3 軌道譜面。
+ * 每句最多 2 張卡（歌詞資料已精選），落點依假名音節比例計算，
+ * 玩家設定的 timeOffset 在讀取播放時間時統一套用（readTime() + offset）。
+ */
 function buildChart(song: KaraokeSong | null): FallingNote[] {
   if (!song) return [];
   const notes: FallingNote[] = [];
   song.lines.forEach((line, lineIndex) => {
-    const count = line.words.length;
-    if (!count) return;
+    const core = line.words.slice(0, 2);
+    if (!core.length) return;
     const span = Math.max(0.8, line.endTime - line.startTime);
-    const step = span / count;
-    line.words.forEach((word, wordIndex) => {
+    core.forEach((word, wordIndex) => {
+      const ratio = wordKanaRatio(line.kana, word.kana) ?? (wordIndex + 0.5) / core.length;
+      let hitTime = clamp(line.startTime + ratio * span, line.startTime + 0.15, line.endTime - 0.15);
+      const previous = wordIndex > 0 ? notes[notes.length - 1] : null;
+      if (previous && hitTime - previous.hitTime < MIN_NOTE_GAP) {
+        hitTime = Math.min(line.endTime - 0.15, previous.hitTime + MIN_NOTE_GAP);
+      }
       notes.push({
         id: `${lineIndex}-${wordIndex}`,
         lineIndex,
         wordIndex,
         lane: (lineIndex * 2 + wordIndex) % LANE_COUNT,
-        hitTime: line.startTime + step * (wordIndex + 0.5),
+        hitTime,
         jp: word.jp,
         kana: word.kana,
       });
@@ -800,7 +835,7 @@ export default function KaraokeGame({
               const first = current?.lines[lineIndex] ?? current?.lines[0];
               try {
                 if (first) {
-                  const target = Math.max(0, first.startTime - offsetRef.current - LEAD_IN_SECONDS);
+                  const target = Math.max(0, first.startTime - offsetRef.current - leadInFor(modeRef.current));
                   created?.seekTo(target, true);
                   if (modeRef.current === 'voice') {
                     voiceSeekRef.current = { index: lineIndex, target, requestedAt: performance.now(), attempts: 0 };
@@ -824,7 +859,7 @@ export default function KaraokeGame({
               setFallback(true);
               setBackingPaused(false);
               const first = songRef.current?.lines[0];
-              clockRef.current = { base: first ? Math.max(0, first.startTime - offsetRef.current - LEAD_IN_SECONDS) : 0, startedAt: 0, running: false };
+              clockRef.current = { base: first ? Math.max(0, first.startTime - offsetRef.current - leadInFor(modeRef.current)) : 0, startedAt: 0, running: false };
             },
           },
         });
@@ -835,7 +870,7 @@ export default function KaraokeGame({
         setVideoFailed(true);
         setFallback(true);
         const first = songRef.current?.lines[0];
-        clockRef.current = { base: first ? Math.max(0, first.startTime - offsetRef.current - LEAD_IN_SECONDS) : 0, startedAt: 0, running: false };
+        clockRef.current = { base: first ? Math.max(0, first.startTime - offsetRef.current - leadInFor(modeRef.current)) : 0, startedAt: 0, running: false };
       });
 
     return () => {
@@ -941,7 +976,7 @@ export default function KaraokeGame({
     activeIndexRef.current = -1;
     finishedRef.current = false;
     clockRef.current = {
-      base: Math.max(0, nextSong.lines[0].startTime - storedOffset - LEAD_IN_SECONDS),
+      base: Math.max(0, nextSong.lines[0].startTime - storedOffset - leadInFor(nextMode)),
       startedAt: 0,
       running: false,
     };
@@ -1319,6 +1354,7 @@ export default function KaraokeGame({
   ));
 
   const voiceLine = song ? song.lines[Math.min(voiceLineIndex, song.lines.length - 1)] ?? null : null;
+  const singingLine = song && activeIndex >= 0 ? song.lines[activeIndex] ?? null : null;
   const playing = fallback ? !backingPaused : playerState === 1;
   const segmentProgress = song
     ? clamp((currentTime + offset - song.lines[0].startTime)
@@ -1361,7 +1397,7 @@ export default function KaraokeGame({
             onClick={() => switchMode('rhythm')}
           >
             <b>🎶 模式 B：下落式歌詞單字音 Game</b>
-            <span>靜音也能玩：關鍵單字卡提前 1.8 秒落下，按 D／F／J 或 1／2／3（手機點軌道）打擊，累積 COMBO。</span>
+            <span>靜音也能玩：每句精選 1～2 個核心單字卡，提前 1.8 秒落下，按 D／F／J 或 1／2／3（手機點軌道）打擊，累積 COMBO。</span>
           </button>
         </div>
 
@@ -1552,6 +1588,17 @@ export default function KaraokeGame({
               <strong>🎶 下落式歌詞單字音 Game</strong>
               <span>D / F / J 或 1 / 2 / 3 · 手機直接點軌道</span>
             </div>
+            <div className="karaoke-falling-subtitle" aria-live="polite">
+              <span className="karaoke-falling-subtitle-tag">♪ 現在演唱</span>
+              <p>
+                {singingLine
+                  ? parseFurigana(singingLine.jp).map((segment, segmentIndex) => segment.ruby && showFurigana
+                    ? <ruby key={segmentIndex}>{segment.text}<rt>{segment.ruby}</rt></ruby>
+                    : <span key={segmentIndex}>{segment.text}</span>)
+                  : <span className="karaoke-falling-subtitle-idle">準備中…下一句即將進場</span>}
+              </p>
+              {singingLine && <small>{singingLine.zh}</small>}
+            </div>
             <div className="karaoke-falling">
               <div
                 className="karaoke-falling-notes"
@@ -1564,15 +1611,16 @@ export default function KaraokeGame({
               >
                 {chart.map((note) => {
                   const state = noteResults[note.id];
+                  const hasKanji = KANJI_PATTERN.test(note.jp);
                   return <div
                     key={note.id}
                     ref={(element) => { noteRefs.current[note.id] = element; }}
                     data-result={state ?? ''}
-                    className={`karaoke-falling-note lane-${note.lane} ${state ?? ''}`}
+                    className={`karaoke-falling-note lane-${note.lane} ${hasKanji ? '' : 'is-kana-only'} ${state ?? ''}`}
                     style={{ '--lane': note.lane } as CSSProperties}
                   >
                     <b>{note.jp}</b>
-                    <small>{note.kana}</small>
+                    {hasKanji && <small>{note.kana}</small>}
                   </div>;
                 })}
                 <span className="karaoke-falling-hitline" aria-hidden="true" />
@@ -1597,7 +1645,7 @@ export default function KaraokeGame({
                 </button>)}
               </div>
             </div>
-            <p className="karaoke-hint">單字卡落到發光判定線時按下對應軌道：PERFECT 金色光爆、GREAT 粉藍光圈。擊中後上方歌詞立刻鍍金，整句全中觸發整行發光獎勵。</p>
+            <p className="karaoke-hint">每句只精選 1～2 個重音核心詞。卡片落到發光判定線時按下對應軌道：PERFECT（±0.18 秒）金色光爆、GREAT（±0.45 秒）粉藍光圈；軌道上方的字幕條會同步顯示目前演唱的句子。擊中後歌詞立刻鍍金，整句全中觸發發光獎勵。</p>
           </> : <>
             <div className="karaoke-voice-panel">
               <div className={`karaoke-mic ${micStatus === 'listening' ? 'listening' : ''}`}>
