@@ -4,7 +4,7 @@
  *   npm run verify:culture
  *
  * 驗證範圍：
- * 1. 47 都道府縣與 8 地方完整性、region 對應一致
+ * 1. 47 都道府縣與 8 地方完整性、region 對應一致，以及道廳所在地／面積／人口／祭典擴充欄位
  * 2. 47 筆輪廓向量：獨立 viewBox、路徑落於框內、比例合理（東京／香川等小縣）
  * 3. 特產店島嶼 ID 全部可在既有 islandShops registry 解析
  * 4. 神社／工藝／題庫資料契約（slot 對齊 headwear/outfit/pet、獎勵道具存在且為活動限定）
@@ -131,7 +131,21 @@ for (const prefecture of PREFECTURES) {
   check(`${prefecture.id} 有名稱`, prefecture.nameJa.length > 0 && prefecture.nameZh.length > 0);
   check(`${prefecture.id} 至少一個景點`, prefecture.famousSpots.length > 0);
   check(`${prefecture.id} 有標籤`, prefecture.tags.length >= 1);
+  check(`${prefecture.id} 有道廳／縣廳所在地`, prefecture.capitalJa.length > 0 && prefecture.capitalZh.length > 0, prefecture.capitalJa);
+  check(`${prefecture.id} 面積合理`, Number.isFinite(prefecture.areaKm2) && prefecture.areaKm2 >= 1800 && prefecture.areaKm2 <= 84000, prefecture.areaKm2);
+  check(`${prefecture.id} 人口格式為「約 N 萬人」`, /^約 [0-9,]+ 萬人$/.test(prefecture.populationApprox), prefecture.populationApprox);
+  check(`${prefecture.id} 至少一個祭典`, prefecture.festivals.length >= 1);
+  for (const festival of prefecture.festivals) {
+    check(`${prefecture.id} 祭典有名稱與中文`, festival.nameJa.length > 0 && festival.nameZh.length > 0, festival.nameJa);
+    check(`${prefecture.id} 祭典讀音為平假名`, /^[ぁ-んー]+$/.test(festival.reading), festival.reading);
+    check(`${prefecture.id} 祭典有說明`, festival.descriptionZh.length > 0, festival.nameJa);
+  }
 }
+
+const prefecturesByArea = [...PREFECTURES].sort((a, b) => a.areaKm2 - b.areaKm2);
+check("面積最小為香川縣", prefecturesByArea[0].id === "kagawa", prefecturesByArea[0].id);
+check("面積最大為北海道", prefecturesByArea[prefecturesByArea.length - 1].id === "hokkaido", prefecturesByArea[prefecturesByArea.length - 1].id);
+check("道廳所在地不重複", new Set(PREFECTURES.map((p) => p.capitalJa)).size === 47);
 
 // ---------------------------------------------------------------- shapes
 section("2. 輪廓向量與獨立 viewBox");

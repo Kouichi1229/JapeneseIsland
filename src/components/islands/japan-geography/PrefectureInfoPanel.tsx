@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { findIslandShop } from "@/data/islandShops";
 import { getRegion, getSpecialtyShopIslandIds } from "@/features/culture/selectors";
@@ -12,8 +13,20 @@ export interface PrefectureInfoPanelProps {
   onClose: () => void;
 }
 
+type InfoTabId = "basic" | "food" | "culture";
+
+/** 新增 Tab 只需在陣列插入一項並在下方面板加一個分支。 */
+const INFO_TABS: Array<{ id: InfoTabId; icon: string; label: string }> = [
+  { id: "basic", icon: "🏛️", label: "基本情報" },
+  { id: "food", icon: "🍱", label: "美食與名勝" },
+  { id: "culture", icon: "🎎", label: "祭典與文化" },
+];
+
 /**
  * 縣市探索資訊卡。
+ *
+ * 資訊改以 Tab 分頁呈現（基本情報／美食與名勝／祭典與文化），避免卡片縱向過長；
+ * 切換縣市時自動回到「基本情報」，讓玩家先看到道廳、面積與人口。
  *
  * 「前往特產店」只在兩個條件同時成立時出現（PRD §7.1）：
  * 1. `hasSpecialtyShop` 為 true
@@ -21,6 +34,12 @@ export interface PrefectureInfoPanelProps {
  * 京都府有 4 間店，因此以 PREFECTURE_SHOP_ISLAND_IDS 列出所有已驗證分店。
  */
 export default function PrefectureInfoPanel({ prefecture, explored, onClose }: PrefectureInfoPanelProps) {
+  const [tab, setTab] = useState<InfoTabId>("basic");
+
+  useEffect(() => {
+    setTab("basic");
+  }, [prefecture?.id]);
+
   if (!prefecture) {
     return <aside className="geo-info-panel geo-info-empty" aria-live="polite">
       <h2>縣市探索資訊卡</h2>
@@ -48,31 +67,92 @@ export default function PrefectureInfoPanel({ prefecture, explored, onClose }: P
     <p className="geo-info-zh">{prefecture.nameZh}</p>
     <p className="geo-info-explored">{explored ? "✓ 已探索，已記錄到地理護照" : "尚未探索：本次點擊會記錄至地理護照"}</p>
 
-    <dl className="geo-info-facts">
-      <div>
-        <dt>代表美食</dt>
-        <dd>
-          {prefecture.specialtyFood
-            ? <>{prefecture.specialtyFood.nameJa}（{prefecture.specialtyFood.reading}）<span>{prefecture.specialtyFood.nameZh}</span><em>{prefecture.specialtyFood.descriptionZh}</em></>
-            : <span className="geo-info-muted">資料整理中</span>}
-        </dd>
-      </div>
-      <div>
-        <dt>名勝</dt>
-        <dd>
-          <ul>
-            {prefecture.famousSpots.slice(0, 3).map((spot) => <li key={spot.nameJa}>
-              <strong>{spot.nameJa}</strong>（{spot.reading}）
-              <span>{spot.nameZh}・{spot.descriptionZh}</span>
-            </li>)}
-          </ul>
-        </dd>
-      </div>
-      <div>
-        <dt>關鍵字</dt>
-        <dd className="geo-info-tags">{prefecture.tags.map((tag) => <span key={tag}>{tag}</span>)}</dd>
-      </div>
-    </dl>
+    <div className="geo-info-tabs" role="tablist" aria-label="縣市資訊分類">
+      {INFO_TABS.map((item) => <button
+        key={item.id}
+        type="button"
+        role="tab"
+        id={`geo-info-tab-${item.id}`}
+        aria-selected={tab === item.id}
+        aria-controls={`geo-info-panel-${item.id}`}
+        className={`geo-info-tab ${tab === item.id ? "active" : ""}`}
+        onClick={() => setTab(item.id)}
+      >
+        <span aria-hidden="true">{item.icon}</span>{item.label}
+      </button>)}
+    </div>
+
+    <div
+      className="geo-info-tab-body"
+      role="tabpanel"
+      id={`geo-info-panel-${tab}`}
+      aria-labelledby={`geo-info-tab-${tab}`}
+    >
+      {tab === "basic" && <dl className="geo-info-facts">
+        <div>
+          <dt>道廳／縣廳所在地</dt>
+          <dd>{prefecture.capitalJa}<span>{prefecture.capitalZh}</span></dd>
+        </div>
+        <div className="geo-info-fact-pair">
+          <div>
+            <dt>面積</dt>
+            <dd>約 {prefecture.areaKm2.toLocaleString("en-US")} km²</dd>
+          </div>
+          <div>
+            <dt>人口</dt>
+            <dd>{prefecture.populationApprox}</dd>
+          </div>
+        </div>
+        <div>
+          <dt>關鍵字</dt>
+          <dd className="geo-info-tags">{prefecture.tags.map((tag) => <span key={tag}>{tag}</span>)}</dd>
+        </div>
+      </dl>}
+
+      {tab === "food" && <dl className="geo-info-facts">
+        <div>
+          <dt>代表美食</dt>
+          <dd>
+            {prefecture.specialtyFood
+              ? <>{prefecture.specialtyFood.nameJa}（{prefecture.specialtyFood.reading}）<span>{prefecture.specialtyFood.nameZh}</span><em>{prefecture.specialtyFood.descriptionZh}</em></>
+              : <span className="geo-info-muted">資料整理中</span>}
+          </dd>
+        </div>
+        <div>
+          <dt>名勝</dt>
+          <dd>
+            <ul>
+              {prefecture.famousSpots.slice(0, 3).map((spot) => <li key={spot.nameJa}>
+                <strong>{spot.nameJa}</strong>（{spot.reading}）
+                <span>{spot.nameZh}・{spot.descriptionZh}</span>
+              </li>)}
+            </ul>
+          </dd>
+        </div>
+      </dl>}
+
+      {tab === "culture" && <dl className="geo-info-facts">
+        <div>
+          <dt>代表祭典／活動</dt>
+          <dd>
+            <ul className="geo-info-festivals">
+              {prefecture.festivals.map((festival) => <li key={festival.nameJa}>
+                <strong>{festival.nameJa}</strong>（{festival.reading}）
+                <span>{festival.nameZh}・{festival.descriptionZh}</span>
+              </li>)}
+            </ul>
+          </dd>
+        </div>
+        {prefecture.silhouetteHintZh && <div>
+          <dt>輪廓小知識</dt>
+          <dd>{prefecture.silhouetteHintZh}<em>{prefecture.silhouetteHintJa}</em></dd>
+        </div>}
+        <div>
+          <dt>地方</dt>
+          <dd>{region?.nameJa}・{region?.nameZh}</dd>
+        </div>
+      </dl>}
+    </div>
 
     {primaryShop && shopIslandIds.length > 0 && <div className="geo-info-shop">
       <p>🏪 這座縣市有 {shopIslandIds.length} 間既有特產店</p>

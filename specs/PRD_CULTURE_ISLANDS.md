@@ -191,6 +191,10 @@ export interface LocalizedName {
   nameZh: string;
 }
 
+export interface PrefectureFestival extends LocalizedName {
+  descriptionZh: string;
+}
+
 export interface PrefectureCultureItem {
   id: PrefectureId;
   nameJa: string;
@@ -198,6 +202,14 @@ export interface PrefectureCultureItem {
   nameZh: string;
   regionId: JapanRegionId;
   coordinates3D: Coordinates3D;
+  /** 道廳／縣廳所在地，例如「青森市」「札幌市」。 */
+  capitalJa: string;
+  capitalZh: string;
+  /** 面積（約略平方公里）與大約人口，例如「約 120 萬人」。 */
+  areaKm2: number;
+  populationApprox: string;
+  /** 當地代表祭典／活動（1～3 項），供資訊卡「祭典與文化」分頁使用。 */
+  festivals: PrefectureFestival[];
   hasSpecialtyShop: boolean;
   specialtyShopId?: string;
   specialtyFood?: LocalizedName & { descriptionZh: string };
@@ -652,7 +664,8 @@ UI 只使用 useCultureProgress()，不得直接操作 passport／wardrobe Store
 石燈籠	Cylinder + Box	250 triangles
 櫻花樹	低面數樹幹與葉團	500 triangles
 富士山／山體	Cone 或低面數 mesh	300 triangles
-微縮地形	合併 mesh	8,000 triangles
+微縮地形	平面 ShapeGeometry（47 縣）＋合併深色底板	8,000 triangles
+全像投影底座／光束	Cylinder + Ring + Box 低面數組合	1,500 triangles
 單島場景	靜態幾何優先	目標 25,000 triangles
 
 以上為效能預算目標，不是美術品質保證。重複物件使用 InstancedMesh 或合併幾何，避免每個花瓣、marker 都建立獨立高成本 mesh。
@@ -715,11 +728,12 @@ return ${d[Math.floor(n / 10)]}十${n % 10 ? d[n % 10] : ""};
 
 7.1 A 島：日本地理觀光島
 
-場景： 中央微縮日本列島地形台，八大地方分色；47 縣市 marker；精選縣市上方可放富士山、東京鐵塔、鳥居、雪人等低面數地標。地圖需標示「學習用示意地圖」，不可宣稱行政界線或座標精準。
-探索： 點擊 marker 顯示日文名稱、讀音、中文名稱、地方、美食、景點。只有 hasSpecialtyShop 為 true 且 specialtyShopId 能在既有 registry 查到時，才顯示「前往特產店」。
+場景： 中央為博物館全像投影（Hologram Projection）風格的地形台——低面數圓形底座（台座、發光環、旋轉刻度、投影光束、和風燈籠柱、極座標網格），八大地方分色的 47 縣列島懸浮在底座上方 4.6 單位，帶微幅上下漂浮、半透明發光邊緣與掃描圓盤；精選縣市上方可放富士山、東京鐵塔、鳥居、雪人等低面數地標，底座旁有觀賞者剪影作為尺度參考。地圖需標示「學習用示意地圖」，不可宣稱行政界線或座標精準。
+探索： 點擊 marker 顯示日文名稱、讀音、中文名稱、地方、美食、景點。資訊卡以 Tab 分頁呈現（基本情報：道廳／面積／人口；美食與名勝；祭典與文化），切換縣市時自動回到「基本情報」，新增分頁只需在 INFO_TABS 陣列插入一項。只有 hasSpecialtyShop 為 true 且 specialtyShopId 能在既有 registry 查到時，才顯示「前往特產店」。
 挑戰一 & 二（旅遊願望與方位線索問答）：
 • 題型一：閱讀旅行願望，例如「寒いところで温泉に入って、カニが食べたいです」，選北海道。
 • 題型二：方位線索，例如「四国の北東にあり、うどんで有名な県は？」選香川縣。
+• 每輪固定 5 題；答完最後一題顯示「挑戰結算」（本輪答對題數、本輪最高連勝、歷史最佳連勝、御朱印解鎖狀態），提供「再挑戰一次」與「返回島嶼」兩個出口，不無限循環。
 • 答題後顯示正誤與解釋；答錯 streak 歸零，可重試。
 • 連續答對 3 題解鎖地理達人限定御朱印；重玩不得重複新增護照紀錄。
 • 題庫正式上線至少 10 題。

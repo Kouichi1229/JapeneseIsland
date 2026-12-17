@@ -145,13 +145,17 @@ function getSpeechCtor(): (new () => SpeechRecognitionLike) | null {
 }
 
 const VOICE_PASS_THRESHOLD = 0.65;
-const FOLLOW_SECONDS = 5;
+/** 跟讀最短秒數；長句會依歌詞長度自動加長（見 followSecondsFor） */
+const FOLLOW_SECONDS = 6;
+const FOLLOW_MAX_SECONDS = 11;
+/** 尾音容許時間：句尾多留一點原唱尾韻，不讓最後一個音被硬切 */
+const VOICE_TAIL_SECONDS = 0.3;
 /** 朗讀模式定位鎖：seekTo 後等播放器真的落在目標秒數，才開始判斷句尾 */
 const VOICE_SEEK_TOLERANCE = 0.45;
 const VOICE_SEEK_RETRY_MS = 1200;
 const VOICE_SEEK_MAX_ATTEMPTS = 3;
-/** 朗讀模式煞車餘裕：句尾前 0.15 秒就在同一動畫幀暫停，確保原唱不偷唱下一句 */
-const VOICE_BRAKE_MARGIN = 0.15;
+/** 朗讀模式煞車點：句尾（含尾音餘裕）後才暫停，讓最後一個音自然收尾 */
+const VOICE_BRAKE_MARGIN = -VOICE_TAIL_SECONDS;
 /** getCurrentTime() 與插值預測值的容許誤差；超過即重新校準基準點（seek／緩衝／掉幀） */
 const SMOOTH_RECALIBRATE_SECONDS = 0.15;
 /** 原始秒數取樣間隔：兩次取樣之間純靠插值，避免每幀都呼叫 iframe API */
@@ -159,6 +163,12 @@ const SMOOTH_RAW_POLL_MS = 120;
 
 function clamp(value: number, min = 0, max = 1) {
   return Math.min(max, Math.max(min, value));
+}
+
+/** 跟讀秒數隨句子長度增加，長句可從容唱完尾音；短句至少 6 秒。 */
+function followSecondsFor(line?: KaraokeLine | null) {
+  const span = line ? line.endTime - line.startTime : 0;
+  return clamp(span + 3, FOLLOW_SECONDS, FOLLOW_MAX_SECONDS);
 }
 
 function levenshtein(a: string, b: string) {
@@ -237,11 +247,11 @@ const LANE_COUNT = 3;
 const LANE_KEYS = ['D', 'F', 'J'];
 const FALL_SECONDS = 1.8;
 const PERFECT_WINDOW = 0.18;
-const GREAT_WINDOW = 0.45;
+const GREAT_WINDOW = 0.6;
 /** 同一句兩張卡的最小間隔，避免連環轟炸 */
 const MIN_NOTE_GAP = 1.8;
 /** 超過判定窗但仍在這段時間內視為漏接，更久以前的卡片（跳段／切模式）直接略過 */
-const MISS_GRACE = 1;
+const MISS_GRACE = 1.4;
 const KANJI_PATTERN = /[\u4e00-\u9fff々]/;
 
 type FallingNote = {
@@ -490,6 +500,7 @@ function VoiceCuePanel({
   voiceLine,
   showFurigana,
   followRemain,
+  followTotal,
   voiceScore,
   onSkip,
   compact = false,
@@ -500,6 +511,7 @@ function VoiceCuePanel({
   voiceLine: KaraokeLine | null;
   showFurigana: boolean;
   followRemain: number;
+  followTotal: number;
   voiceScore: number;
   onSkip: () => void;
   compact?: boolean;
@@ -522,7 +534,7 @@ function VoiceCuePanel({
         <p className="karaoke-voice-sub">（用正常說話語氣唸出這句日文）</p>
         <p className="karaoke-voice-line"><FuriganaText line={voiceLine} showFurigana={showFurigana} /></p>
         <div className="karaoke-countdown" role="timer" aria-label={`剩餘 ${Math.ceil(followRemain)} 秒`}>
-          <i style={{ width: `${Math.round(clamp(followRemain / FOLLOW_SECONDS) * 100)}%` }} />
+          <i style={{ width: `${Math.round(clamp(followRemain / Math.max(1, followTotal)) * 100)}%` }} />
           <span>{Math.ceil(followRemain)}s</span>
         </div>
       </>}
@@ -583,6 +595,7 @@ export default function KaraokeGame({
   const [voicePhase, setVoicePhase] = useState<VoicePhase>('idle');
   const [voiceLineIndex, setVoiceLineIndex] = useState(0);
   const [followRemain, setFollowRemain] = useState(FOLLOW_SECONDS);
+  const [followTotal, setFollowTotal] = useState(FOLLOW_SECONDS);
   const [voiceScore, setVoiceScore] = useState(0);
   const [noteResults, setNoteResults] = useState<Record<string, NoteResult>>({});
   const [hitGrade, setHitGrade] = useState<HitGrade | null>(null);
@@ -935,11 +948,13 @@ export default function KaraokeGame({
         }
         if (voicePhaseRef.current === 'demo' && line && adjusted >= line.endTime - VOICE_BRAKE_MARGIN) {
           // 後備煞車：主煞車在 60FPS 動畫幀裡，這裡只防止分頁被瀏覽器凍結時漏停
+          const total = followSecondsFor(line);
           voicePhaseRef.current = 'follow';
           setVoicePhase('follow');
           setTranscript('');
           setVoiceScore(0);
-          setFollowRemain(FOLLOW_SECONDS);
+          setFollowTotal(total);
+          setFollowRemain(total);
           if (fallbackRef.current) {
             setBackingPaused(true);
           } else {
@@ -969,7 +984,7 @@ export default function KaraokeGame({
           playWordMiss();
         }
         const lastLine = lines[lines.length - 1];
-        if (!finishedRef.current && adjusted > lastLine.endTime + 2) finishRef.current();
+        if (!finishedRef.current && adjusted > lastLine.endTime + 3) finishRef.current();
       }
     };
     poll();
@@ -1028,11 +1043,13 @@ export default function KaraokeGame({
       const line = lines[voiceLineIndexRef.current];
       if (!line) return;
       if (live + offsetRef.current < line.endTime - VOICE_BRAKE_MARGIN) return;
+      const total = followSecondsFor(line);
       voicePhaseRef.current = 'follow';
       setVoicePhase('follow');
       setTranscript('');
       setVoiceScore(0);
-      setFollowRemain(FOLLOW_SECONDS);
+      setFollowTotal(total);
+      setFollowRemain(total);
       if (fallbackRef.current) {
         setBackingPaused(true);
       } else {
@@ -1381,10 +1398,10 @@ export default function KaraokeGame({
   // 跟讀 5 秒倒數；時間到自動接下一句示範
   useEffect(() => {
     if (screen !== 'play' || mode !== 'voice' || voicePhase !== 'follow') return;
-    setFollowRemain(FOLLOW_SECONDS);
+    setFollowRemain(followTotal);
     const startedAt = performance.now();
     const timer = window.setInterval(() => {
-      const remain = Math.max(0, FOLLOW_SECONDS - (performance.now() - startedAt) / 1000);
+      const remain = Math.max(0, followTotal - (performance.now() - startedAt) / 1000);
       setFollowRemain(remain);
       if (remain <= 0) {
         window.clearInterval(timer);
@@ -1392,7 +1409,7 @@ export default function KaraokeGame({
       }
     }, 100);
     return () => window.clearInterval(timer);
-  }, [mode, screen, voiceLineIndex, voicePhase]);
+  }, [followTotal, mode, screen, voiceLineIndex, voicePhase]);
 
   const skipVoiceLine = useCallback(() => {
     if (modeRef.current !== 'voice') return;
@@ -1552,6 +1569,7 @@ export default function KaraokeGame({
     setVoicePhase('idle');
     voicePhaseRef.current = 'idle';
     setVoiceScore(0);
+    setFollowTotal(FOLLOW_SECONDS);
     setFollowRemain(FOLLOW_SECONDS);
     setNoteResults({});
     noteResultsRef.current = {};
@@ -1912,6 +1930,7 @@ export default function KaraokeGame({
               voiceLine={voiceLine}
               showFurigana={showFurigana}
               followRemain={followRemain}
+              followTotal={followTotal}
               voiceScore={voiceScore}
               onSkip={skipVoiceLine}
               compact
@@ -2062,6 +2081,7 @@ export default function KaraokeGame({
               voiceLine={voiceLine}
               showFurigana={showFurigana}
               followRemain={followRemain}
+              followTotal={followTotal}
               voiceScore={voiceScore}
               onSkip={skipVoiceLine}
             />
