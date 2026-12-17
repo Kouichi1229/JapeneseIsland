@@ -13,7 +13,8 @@ import {
   SHRINE_PLATEAU_Y,
   SHRINE_STAIR_END_Z,
   SHRINE_STAIR_START_Z,
-  shrineTerrainHeight,
+  SHRINE_TERRACES,
+  getShrineTerrainHeight,
 } from './islandLayout';
 
 const HOLO_CYAN = '#67e8f9';
@@ -31,9 +32,9 @@ interface TerrainGeometry {
  */
 export function GeographyHologramLandmark({ walkMode }: { walkMode: boolean }) {
   const layout = useMemo(() => getMiniatureMapLayout(), []);
-  const mapScale = walkMode ? 0.3 : 0.16;
+  const mapScale = walkMode ? 0.2 : 0.16;
   const baseRadius = walkMode ? 3.2 : 2.35;
-  const floatHeight = walkMode ? 2.2 : 2.0;
+  const floatHeight = 2.2;
 
   const terrain = useMemo<TerrainGeometry>(() => {
     const regionPositions = new Map<JapanRegionId, number[]>();
@@ -66,7 +67,7 @@ export function GeographyHologramLandmark({ walkMode }: { walkMode: boolean }) {
 
       const edges = new THREE.EdgesGeometry(geometry, 1);
       const edgePositions = edges.getAttribute('position').array as ArrayLike<number>;
-      tint.set(REGION_COLORS[prefecture.regionId]).lerp(holo, 0.32);
+      tint.set(REGION_COLORS[prefecture.regionId]).lerp(holo, 0.12);
       for (let index = 0; index < edgePositions.length; index += 3) {
         outlinePositions.push(edgePositions[index], edgePositions[index + 1], edgePositions[index + 2]);
         outlineColors.push(tint.r, tint.g, tint.b);
@@ -95,17 +96,15 @@ export function GeographyHologramLandmark({ walkMode }: { walkMode: boolean }) {
   }, [layout]);
 
   const materials = useMemo(() => {
-    const regionMaterials = {} as Record<JapanRegionId, THREE.MeshStandardMaterial>;
+    const regionMaterials = {} as Record<JapanRegionId, THREE.MeshBasicMaterial>;
     for (const regionId of JAPAN_REGION_IDS) {
-      regionMaterials[regionId] = new THREE.MeshStandardMaterial({
-        color: REGION_COLORS[regionId],
-        emissive: REGION_COLORS[regionId],
-        emissiveIntensity: 0.52,
-        roughness: 0.34,
-        metalness: 0.18,
-        transparent: true,
-        opacity: 0.92,
+      regionMaterials[regionId] = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(REGION_COLORS[regionId]).multiplyScalar(0.9),
+        transparent: false,
+        opacity: 1,
         side: THREE.DoubleSide,
+        depthWrite: true,
+        toneMapped: false,
       });
     }
     return regionMaterials;
@@ -128,7 +127,6 @@ export function GeographyHologramLandmark({ walkMode }: { walkMode: boolean }) {
   const markerRef = useRef<THREE.InstancedMesh>(null);
   const floatRef = useRef<THREE.Group>(null);
   const ringRef = useRef<THREE.Group>(null);
-  const scanRef = useRef<THREE.Mesh>(null);
 
   useLayoutEffect(() => {
     const mesh = markerRef.current;
@@ -136,7 +134,7 @@ export function GeographyHologramLandmark({ walkMode }: { walkMode: boolean }) {
     const dummy = new THREE.Object3D();
     const tint = new THREE.Color();
     markers.forEach((marker, index) => {
-      dummy.position.set(marker.x, 0.55, marker.z);
+      dummy.position.set(marker.x, 0.42, marker.z);
       dummy.rotation.set(0, 0, 0);
       dummy.scale.setScalar(1);
       dummy.updateMatrix();
@@ -152,31 +150,24 @@ export function GeographyHologramLandmark({ walkMode }: { walkMode: boolean }) {
   useFrame(({ clock }, delta) => {
     if (floatRef.current) floatRef.current.position.y = floatHeight + Math.sin(clock.elapsedTime * 0.6) * 0.12;
     if (ringRef.current) ringRef.current.rotation.y += delta * 0.18;
-    if (scanRef.current) {
-      const phase = (clock.elapsedTime * 0.13) % 1;
-      scanRef.current.position.y = 0.52 + phase * (floatHeight + 1.5);
-      const material = scanRef.current.material as THREE.MeshBasicMaterial;
-      material.opacity = 0.05 + Math.sin(phase * Math.PI) * 0.06;
-    }
   });
 
   return <group position={[0, ISLAND_SURFACE_Y, 0]}>
     <HologramBase radius={baseRadius} floatHeight={floatHeight} ringRef={ringRef} />
-    <ScanDisc radius={baseRadius} scanRef={scanRef} />
 
-    <group ref={floatRef} position={[0, floatHeight, 0]} scale={mapScale} rotation={[walkMode ? 0.38 : 0, 0, 0]}>
+    <group ref={floatRef} position={[0, floatHeight, 0]} scale={mapScale} rotation={[walkMode ? 0.25 : 0, 0, 0]}>
       {terrain.regionGeometries.map((entry) => (
         <mesh key={entry.regionId} geometry={entry.geometry} material={materials[entry.regionId]} position={[0, 0.03, 0]} />
       ))}
       <mesh geometry={terrain.allGeometry} position={[0, -0.12, 0]}>
-        <meshBasicMaterial color="#0b2b33" transparent opacity={0.62} side={THREE.DoubleSide} depthWrite={false} />
+        <meshBasicMaterial color="#0b2b33" transparent opacity={0.72} side={THREE.DoubleSide} depthWrite={false} />
       </mesh>
       <lineSegments geometry={terrain.outlineGeometry} position={[0, 0.045, 0]}>
-        <lineBasicMaterial vertexColors transparent opacity={0.62} depthWrite={false} blending={THREE.AdditiveBlending} />
+        <lineBasicMaterial vertexColors transparent opacity={0.55} depthWrite={false} />
       </lineSegments>
       <instancedMesh ref={markerRef} args={[undefined, undefined, markers.length]} frustumCulled={false}>
-        <coneGeometry args={[0.34, 0.95, 6]} />
-        <meshStandardMaterial color="#ffffff" emissive={HOLO_CYAN} emissiveIntensity={0.4} roughness={0.35} metalness={0.16} toneMapped={false} />
+        <coneGeometry args={[0.3, 0.8, 6]} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={0.95} toneMapped={false} />
       </instancedMesh>
     </group>
 
@@ -197,8 +188,16 @@ function HologramBase({ radius, floatHeight, ringRef }: { radius: number; floatH
 
   return <group>
     <mesh position={[0, -0.06, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-      <circleGeometry args={[radius * 1.28, 40]} />
-      <meshStandardMaterial color="#071018" roughness={0.96} metalness={0.05} />
+      <circleGeometry args={[radius * 1.42, 48]} />
+      <meshStandardMaterial color="#06141c" roughness={0.96} metalness={0.05} />
+    </mesh>
+    <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <ringGeometry args={[radius * 1.34, radius * 1.4, 64]} />
+      <meshBasicMaterial color={HOLO_CYAN} transparent opacity={0.38} side={THREE.DoubleSide} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+    </mesh>
+    <mesh position={[0, 0.015, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <ringGeometry args={[radius * 1.18, radius * 1.21, 64]} />
+      <meshBasicMaterial color={HOLO_CYAN} transparent opacity={0.22} side={THREE.DoubleSide} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
     </mesh>
     <mesh position={[0, 0.2, 0]} castShadow receiveShadow>
       <cylinderGeometry args={[radius * 0.97, radius * 1.05, 0.4, 36, 1]} />
@@ -210,11 +209,11 @@ function HologramBase({ radius, floatHeight, ringRef }: { radius: number; floatH
     </mesh>
     <mesh position={[0, 0.38, 0]}>
       <cylinderGeometry args={[radius * 1.015, radius * 1.05, 0.1, 36, 1]} />
-      <meshStandardMaterial color="#6b4a2f" roughness={0.72} metalness={0.28} />
+      <meshStandardMaterial color="#1b3a44" emissive={HOLO_CYAN} emissiveIntensity={0.35} roughness={0.4} metalness={0.5} />
     </mesh>
     <mesh position={[0, 0.445, 0]} rotation={[-Math.PI / 2, 0, 0]}>
       <ringGeometry args={[radius * 1.005, radius * 1.045, 56]} />
-      <meshBasicMaterial color="#f0c36b" transparent opacity={0.78} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} />
+      <meshBasicMaterial color={HOLO_CYAN} transparent opacity={0.88} side={THREE.DoubleSide} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
     </mesh>
 
     <mesh position={[0, 0.47, 0]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -234,8 +233,8 @@ function HologramBase({ radius, floatHeight, ringRef }: { radius: number; floatH
     </group>
 
     <mesh position={[0, 0.5 + (floatHeight - 0.5) / 2, 0]}>
-      <cylinderGeometry args={[radius * 0.52, radius * 0.8, floatHeight - 0.5, 32, 1, true]} />
-      <meshBasicMaterial color={HOLO_CYAN} transparent opacity={0.055} side={THREE.DoubleSide} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+      <cylinderGeometry args={[0.07, 0.11, floatHeight - 0.5, 12, 1, true]} />
+      <meshBasicMaterial color={HOLO_CYAN} transparent opacity={0.24} side={THREE.DoubleSide} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
     </mesh>
 
     {[0, 1, 2, 3].map((index) => {
@@ -258,13 +257,6 @@ function HologramBase({ radius, floatHeight, ringRef }: { radius: number; floatH
   </group>;
 }
 
-function ScanDisc({ radius, scanRef }: { radius: number; scanRef: React.RefObject<THREE.Mesh> }) {
-  return <mesh ref={scanRef} rotation={[-Math.PI / 2, 0, 0]}>
-    <circleGeometry args={[radius * 0.86, 40]} />
-    <meshBasicMaterial color={HOLO_CYAN} transparent opacity={0.08} side={THREE.DoubleSide} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
-  </mesh>;
-}
-
 interface TreeInstance {
   x: number;
   y: number;
@@ -284,7 +276,7 @@ interface LanternInstance {
 /**
  * 神社島戶外場景：
  * 入口大鳥居 → InstancedMesh 森林參道與石燈籠 → 石階 → 山頂拜殿。
- * 山丘高度與 islandLayout.shrineTerrainHeight 共用，角色可以真的走上階梯。
+ * 山丘高度與 islandLayout.getShrineTerrainHeight 共用，角色可以真的走上階梯。
  */
 export function ShrineLandmark({ walkMode, night }: { walkMode: boolean; night: boolean }) {
   const treeRefs = {
@@ -313,7 +305,7 @@ export function ShrineLandmark({ walkMode, night }: { walkMode: boolean; night: 
         const x = side * (2.55 + layer * 1.05 + jitter);
         items.push({
           x,
-          y: shrineTerrainHeight(x, z),
+          y: getShrineTerrainHeight(x, z),
           z,
           scale: 0.74 + ((row * 7 + column * 13) % 11) / 24,
           rotation: (row * 1.7 + column * 0.9) % Math.PI,
@@ -331,7 +323,7 @@ export function ShrineLandmark({ walkMode, night }: { walkMode: boolean; night: 
       const z = 6.5 - row * 0.95;
       for (const side of [-1, 1]) {
         const x = side * 2.15;
-        items.push({ x, y: shrineTerrainHeight(x, z), z, scale: 0.9 });
+        items.push({ x, y: getShrineTerrainHeight(x, z), z, scale: 0.9 });
       }
     }
     return items;
@@ -410,9 +402,9 @@ export function ShrineLandmark({ walkMode, night }: { walkMode: boolean; night: 
   const stairLength = Math.hypot(SHRINE_PLATEAU_Y - ISLAND_SURFACE_Y, SHRINE_STAIR_START_Z - SHRINE_STAIR_END_Z);
   const stairMidZ = (SHRINE_STAIR_START_Z + SHRINE_STAIR_END_Z) / 2;
 
-  return <group position={[0, ISLAND_SURFACE_Y, 0]}>
+  return <>
     {/* 入口大鳥居 */}
-    <group position={[0, 0, 5.25]}>
+    <group position={[0, ISLAND_SURFACE_Y, 5.25]}>
       {[-1.9, 1.9].map((x) => <mesh key={x} position={[x, 1.55, 0]} castShadow>
         <cylinderGeometry args={[0.22, 0.27, 3.1, 8]} />
         <meshStandardMaterial color="#c2452f" roughness={0.86} flatShading />
@@ -422,15 +414,14 @@ export function ShrineLandmark({ walkMode, night }: { walkMode: boolean; night: 
       <mesh position={[0, 3.02, 0]}><boxGeometry args={[1.1, 0.34, 0.18]} /><meshStandardMaterial color="#2f3439" roughness={0.7} /></mesh>
     </group>
 
-    {/* 山丘與山頂平台 */}
-    {[
-      { radius: 5.6, top: 5.0, height: 0.5, y: 0.25, color: '#5b7a4e' },
-      { radius: 5.0, top: 4.7, height: 0.5, y: 0.75, color: '#648a55' },
-      { radius: 4.7, top: 4.4, height: 0.44, y: 1.22, color: '#6f9860' },
-    ].map((tier, index) => <mesh key={`shrine-tier-${index}`} position={[0, tier.y, SHRINE_MOUND_Z]} castShadow receiveShadow>
-      <cylinderGeometry args={[tier.top, tier.radius, tier.height, 10]} />
-      <meshStandardMaterial color={tier.color} roughness={0.98} flatShading />
-    </mesh>)}
+    {/* 山丘與山頂平台：與 getShrineTerrainHeight 共用同一組高度常數 */}
+    {SHRINE_TERRACES.map((tier, index) => {
+      const height = tier.topY - tier.bottomY;
+      return <mesh key={`shrine-tier-${index}`} position={[0, (tier.topY + tier.bottomY) / 2, SHRINE_MOUND_Z]} castShadow receiveShadow>
+        <cylinderGeometry args={[tier.topRadius, tier.bottomRadius, height, 10]} />
+        <meshStandardMaterial color={tier.color} roughness={0.98} flatShading />
+      </mesh>;
+    })}
 
     {/* 石階參道 */}
     <instancedMesh ref={stairRef} args={[undefined, undefined, stepCount]} castShadow receiveShadow frustumCulled={false}>
@@ -476,8 +467,8 @@ export function ShrineLandmark({ walkMode, night }: { walkMode: boolean; night: 
 
     {/* 山頂拜殿：屋頂、賽錢箱、鈴緒、注連繩 */}
     <group position={[0, SHRINE_PLATEAU_Y, SHRINE_MOUND_Z]}>
-      <mesh position={[0, 0.11, 0]} receiveShadow>
-        <boxGeometry args={[4.8, 0.22, 3.8]} />
+      <mesh position={[0, -0.2, 0]} receiveShadow>
+        <boxGeometry args={[4.8, 0.8, 3.8]} />
         <meshStandardMaterial color="#b9b09c" roughness={0.98} flatShading />
       </mesh>
       <mesh position={[0, 0.28, 0.9]} castShadow>
@@ -559,7 +550,7 @@ export function ShrineLandmark({ walkMode, night }: { walkMode: boolean; night: 
         <mesh position={[0, 0.7, 0]}><boxGeometry args={[0.22, 0.22, 0.22]} /><meshStandardMaterial color="#ffe9bd" emissive="#ffb347" emissiveIntensity={night ? 1.6 : 0.8} /></mesh>
       </group>)}
     </group>
-  </group>;
+  </>;
 }
 
 function GabledRoof({ width, depth, rise, y, color }: { width: number; depth: number; rise: number; y: number; color: string }) {

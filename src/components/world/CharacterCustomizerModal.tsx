@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
@@ -143,6 +143,10 @@ export default function CharacterCustomizerModal({
   const [celebrate, setCelebrate] = useState(0);
   const [saveInput, setSaveInput] = useState('');
   const [saveNotice, setSaveNotice] = useState('');
+  const unlockedIds = useMemo(
+    () => new Set([...unlockedSet, ...progress.unlockedCosmetics]),
+    [unlockedSet, progress.unlockedCosmetics],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -185,9 +189,9 @@ export default function CharacterCustomizerModal({
 
   const randomOutfit = () => {
     const pick = <T,>(items: T[]): T | undefined => items[Math.floor(Math.random() * items.length)];
-    const heads = headwearItems.filter((item) => unlockedSet.has(item.id));
-    const outfits = outfitItems.filter((item) => unlockedSet.has(item.id));
-    const pets = petItems.filter((item) => unlockedSet.has(item.id));
+    const heads = headwearItems.filter((item) => unlockedIds.has(item.id));
+    const outfits = outfitItems.filter((item) => unlockedIds.has(item.id));
+    const pets = petItems.filter((item) => unlockedIds.has(item.id));
     const head = pick(heads)?.value ?? 'none';
     const outfit = pick(outfits)?.value ?? 'indigo-haori';
     const pet = pick(pets)?.value ?? 'rabbit';
@@ -250,14 +254,15 @@ export default function CharacterCustomizerModal({
         <fieldset>
           <legend>頭飾（答對題目、制霸島嶼或至各島商店解鎖）</legend>
           <div className="cosmetic-grid">{headwearItems.map((item) => {
-            const unlocked = unlockedSet.has(item.id);
+            const unlocked = unlockedIds.has(item.id);
             return <button
               key={item.id}
               type="button"
+              data-event-limited={item.eventLimited ? 'true' : undefined}
               disabled={!unlocked}
               title={item.unlockHint}
               className={`cosmetic-chip ${appearance.headwear === item.value ? 'selected' : ''} ${unlocked ? '' : 'locked'}`}
-              onClick={() => isHeadwearValue(item.value) && update({ ...appearance, headwear: item.value })}
+              onClick={() => unlocked && isHeadwearValue(item.value) && update({ ...appearance, headwear: item.value })}
             >
               <span>{unlocked ? item.icon : '🔒'} {item.label}</span>
               {!unlocked && <small>{item.unlockHint}</small>}
@@ -268,15 +273,16 @@ export default function CharacterCustomizerModal({
         <fieldset>
           <legend>服裝（多層次立體剪裁，正面與背部皆有細節）</legend>
           <div className="cosmetic-grid">{outfitItems.map((item) => {
-            const unlocked = unlockedSet.has(item.id);
+            const unlocked = unlockedIds.has(item.id);
             const base = OUTFIT_ITEMS.find((outfit) => outfit.value === item.value);
             return <button
               key={item.id}
               type="button"
+              data-event-limited={item.eventLimited ? 'true' : undefined}
               disabled={!unlocked}
               title={item.unlockHint}
               className={`cosmetic-chip ${appearance.outfit === item.value ? 'selected' : ''} ${unlocked ? '' : 'locked'}`}
-              onClick={() => isOutfitValue(item.value) && update({ ...appearance, outfit: item.value })}
+              onClick={() => unlocked && isOutfitValue(item.value) && update({ ...appearance, outfit: item.value })}
             >
               <span>{unlocked ? item.icon : '🔒'} {item.label}</span>
               {base && <small>{base.unlockHint}</small>}
@@ -288,14 +294,15 @@ export default function CharacterCustomizerModal({
         <fieldset>
           <legend>隨身小跟班</legend>
           <div className="cosmetic-grid">{petItems.map((item) => {
-            const unlocked = unlockedSet.has(item.id);
+            const unlocked = unlockedIds.has(item.id);
             return <button
               key={item.id}
               type="button"
+              data-event-limited={item.eventLimited ? 'true' : undefined}
               disabled={!unlocked}
               title={item.unlockHint}
               className={`cosmetic-chip ${appearance.pet === item.value ? 'selected' : ''} ${unlocked ? '' : 'locked'}`}
-              onClick={() => isPetValue(item.value) && update({ ...appearance, pet: item.value })}
+              onClick={() => unlocked && isPetValue(item.value) && update({ ...appearance, pet: item.value })}
             >
               <span>{unlocked ? item.icon : '🔒'} {item.label}</span>
               {!unlocked && <small>{item.unlockHint}</small>}
