@@ -1,12 +1,38 @@
+export type ChangelogLink = {
+  /** 按鈕前的項目名稱，例如「🏯 日本地理觀光島」。 */
+  label: string;
+  href: string;
+};
+
 export type ChangelogEntry = {
   version: string;
   date: string;
   title: string;
   highlights: string[];
+  /** 單一「前往體驗」連結；多個項目請改用 links。 */
   actionLink?: string;
+  /** 逐項「前往體驗 →」按鈕，對應 highlights 的每個項目。 */
+  links?: ChangelogLink[];
 };
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
+  {
+    version: 'v2.0',
+    date: '2026-12-17',
+    title: '🏯 三座日本文化探索島嶼正式開放 × 進度護照升級',
+    highlights: [
+      '🏯 日本地理觀光島（japan-geography）：3D 博物館全像投影日本列島、47 都道府縣分頁情報卡（道廳、面積、人口、美食與祭典）、旅遊方位挑戰與職人級「看輪廓猜縣市」剪影問答。',
+      '⛩️ 神社與御朱印島（shrine-goshuin）：森系石階參道與山頂拜殿、手水禮儀與 3D 賽錢箱節奏投幣參拜體驗、收錄伏見稻荷・出雲大社・伊勢神宮等八座名社原創令和御朱印收藏。',
+      '🎋 和風職人體驗島（traditional-crafts）：竹林茶室（3D 茶筅 W 字刷茶）、木造染坊（3D 手拉橡皮筋絞染與控時浸染）、町家菓子屋（3D 揉圓與三角棒雕刻練切），完成可免費解鎖 3 款限定 Q 版 3D 穿搭配件！',
+      '📖 進度護照與互動體驗升級：進度護照新增「文化御朱印集章牆」支援放大檢視；跨裝置備份介面中文字型與體驗細節優化。',
+    ],
+    links: [
+      { label: '🏯 日本地理觀光島', href: '/island/japan-geography' },
+      { label: '⛩️ 神社與御朱印島', href: '/island/shrine-goshuin' },
+      { label: '🎋 和風職人體驗島', href: '/island/traditional-crafts' },
+      { label: '📖 進度護照', href: '/progress' },
+    ],
+  },
   {
     version: 'v1.9',
     date: '2026-12-17',

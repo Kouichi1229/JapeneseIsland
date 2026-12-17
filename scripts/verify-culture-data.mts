@@ -28,6 +28,15 @@ import {
   getSanpaiSteps,
   isSanpaiVariantException,
 } from "@/data/culture/shrineRituals";
+import {
+  SANPAI_RHYTHM_MAX_HALF,
+  SANPAI_RHYTHM_PERIOD_MS,
+  createSanpaiRhythmState,
+  isRhythmHit,
+  resolveRhythmAttempt,
+  rhythmCursorAt,
+  rhythmZoneBounds,
+} from "@/features/culture/shrine/sanpaiRhythm";
 import { COSMETIC_ITEMS, EVENT_LIMITED_COSMETIC_IDS, isHeadwearValue, isOutfitValue, isPetValue } from "@/data/cosmetics";
 import { findIslandShop } from "@/data/islandShops";
 import { islands, islandBridges } from "@/data/islands";
@@ -504,6 +513,30 @@ check("出雲大社被標記為例外", isSanpaiVariantException("izumo-taisha")
 check("一般神社不誤標例外", !isSanpaiVariantException("ise-jingu") && !isSanpaiVariantException());
 check("例外神社 ID 都存在於八社", Object.keys(SHRINE_RITUAL_VARIANTS).every((id) => SHRINES.some((shrine) => shrine.id === id)));
 check("例外說明非空", Object.values(SHRINE_RITUAL_VARIANTS).every((variant) => variant.noteZh.length > 0 && variant.summaryZh.length > 0));
+
+// ---------------------------------------------------------------- sanpai rhythm
+section("12b. 賽錢節奏判定條");
+check("游標起點在軌道底部", rhythmCursorAt(0) === 0, rhythmCursorAt(0));
+check("游標半週期抵達頂部", rhythmCursorAt(SANPAI_RHYTHM_PERIOD_MS / 2) === 1, rhythmCursorAt(SANPAI_RHYTHM_PERIOD_MS / 2));
+check("游標整週期回到原點", Math.abs(rhythmCursorAt(SANPAI_RHYTHM_PERIOD_MS)) < 1e-9);
+check("游標永遠落在 0～1",
+  Array.from({ length: 61 }, (_, index) => rhythmCursorAt(index * 137)).every((value) => value >= 0 && value <= 1));
+const baseRhythm = createSanpaiRhythmState();
+const baseZone = rhythmZoneBounds(baseRhythm.half);
+check("綠色區間以軌道中央為中心", baseZone.from < 0.5 && baseZone.to > 0.5, baseZone);
+check("區間內算命中", isRhythmHit(0.5, baseRhythm.half));
+check("區間外不算命中", !isRhythmHit(0.02, baseRhythm.half) && !isRhythmHit(0.98, baseRhythm.half));
+const firstMiss = resolveRhythmAttempt(baseRhythm, 0);
+check("第一次失誤不會放寬", !firstMiss.hit && !firstMiss.widened && firstMiss.state.missStreak === 1, firstMiss.state);
+const secondMiss = resolveRhythmAttempt(firstMiss.state, 0);
+check("連續兩次失誤自動放寬", secondMiss.widened && secondMiss.state.half > firstMiss.state.half, secondMiss.state);
+check("放寬後連續失誤歸零", secondMiss.state.missStreak === 0, secondMiss.state.missStreak);
+let widenState = createSanpaiRhythmState();
+for (let index = 0; index < 60; index += 1) widenState = resolveRhythmAttempt(widenState, 0).state;
+check("區間放寬有上限", widenState.half <= SANPAI_RHYTHM_MAX_HALF + 1e-9, widenState.half);
+const hitAttempt = resolveRhythmAttempt({ ...createSanpaiRhythmState(), missStreak: 1 }, 0.5);
+check("命中後連續失誤歸零並累計命中",
+  hitAttempt.hit && hitAttempt.state.missStreak === 0 && hitAttempt.state.hits === 1, hitAttempt.state);
 
 // ---------------------------------------------------------------- goshuin svg
 section("13. 八神社御朱印 SVG");

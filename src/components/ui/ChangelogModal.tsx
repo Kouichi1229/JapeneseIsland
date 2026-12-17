@@ -41,6 +41,16 @@ export default function ChangelogModal({ open, onClose }: Props) {
                   前往體驗 →
                 </Link>
               )}
+              {entry.links && entry.links.length > 0 && (
+                <div className="changelog-actions">
+                  {entry.links.map((link) => (
+                    <Link className="changelog-action" href={link.href} onClick={onClose} key={link.href}>
+                      <span className="changelog-action-label">{link.label}</span>
+                      前往體驗 →
+                    </Link>
+                  ))}
+                </div>
+              )}
             </article>
           ))}
         </div>
