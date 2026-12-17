@@ -315,16 +315,16 @@ export const islands: Island[] = [
     "name": "日本地理觀光島",
     "region": "culture",
     "subtitle": "八大地方與 47 都道府縣的微縮列島",
-    "description": "中央是一座微縮日本列島地形台，八大地方分色、47 縣市 marker 可點選。從旅遊願望與方位線索認識日本地理，再挑戰輪廓剪影猜謎；地圖為學習用示意圖。",
+    "description": "中央是大型博物館全像投影底座，半透明發光的微縮日本列島懸浮在玩家頭頂，八大地方分色、47 縣市 marker 清楚可辨。從旅遊願望與方位線索認識日本地理，再挑戰輪廓剪影猜謎；地圖為學習用示意圖。",
     "themeColor": "#5b9bb5",
     "radius": 11.5,
     "position": [-40, 0, 34],
     "landmarkType": "japan-map",
-    "landmarkName": "微縮日本列島・地理地形台",
+    "landmarkName": "博物館全像投影・懸浮日本列島",
     "season": "spring",
     "prefecture": "日本全国・學習用示意地圖",
     "spots": [
-      { "id": "geo-spot-1", "name": "微縮日本列島地形台", "description": "八大地方分色的低面數列島，轉動視角就能比較各地方的位置。", "offset": [0, -6.15], "kind": "garden" },
+      { "id": "geo-spot-1", "name": "博物館全像投影底座", "description": "發光圓環與和風燈籠柱環繞，八大地方分色的列島懸浮在頭頂緩緩漂浮。", "offset": [0, -6.15], "kind": "garden" },
       { "id": "geo-spot-2", "name": "47 都道府縣 Marker 環", "description": "點擊任一 marker 查看日文名稱、讀音、地方、美食與名勝。", "offset": [-6.0, 4.35], "kind": "museum" },
       { "id": "geo-spot-3", "name": "輪廓剪影道場", "description": "只靠外形猜縣市，職人困難模式還會隨機旋轉輪廓。", "offset": [6.0, 4.35], "kind": "tower" }
     ]
@@ -334,16 +334,16 @@ export const islands: Island[] = [
     "name": "神社與御朱印島",
     "region": "culture",
     "subtitle": "參道禮儀與八座名社的御朱印護照",
-    "description": "沿著入口鳥居、手水舍、拜殿走到社務所，練習一般神社常見的參拜禮儀；八座名社圖鑑可收藏遊戲原創 SVG 御朱印。流程與御朱印皆為學習示意，實際規範依各神社公告。",
+    "description": "穿過朱紅大鳥居，走進深淺綠森林夾道的石燈籠參道，再沿石階登上山頂拜殿；依序練習手水、賽錢、鈴緒與二拜二拍手一拜。八座名社圖鑑可收藏遊戲原創 SVG 御朱印，流程與御朱印皆為學習示意。",
     "themeColor": "#b4553f",
     "radius": 11.5,
     "position": [-40, 0, -34],
     "landmarkType": "shrine-goshuin",
-    "landmarkName": "參道鳥居・御朱印社務所",
+    "landmarkName": "森系參道・山頂拜殿",
     "season": "spring",
     "prefecture": "日本全国・八座名社",
     "spots": [
-      { "id": "shrine-spot-1", "name": "入口鳥居與參道", "description": "穿過朱紅鳥居前先一禮，沿參道兩側走向手水舍。", "offset": [0, -6.15], "kind": "shrine" },
+      { "id": "shrine-spot-1", "name": "入口大鳥居與森林參道", "description": "穿過朱紅大鳥居前先一禮，沿石燈籠與森林夾道的參道往前走。", "offset": [0, -6.15], "kind": "shrine" },
       { "id": "shrine-spot-2", "name": "手水舍", "description": "依序潔淨左手、右手、漱口，最後立起勺子。", "offset": [-6.0, 4.35], "kind": "garden" },
       { "id": "shrine-spot-3", "name": "拜殿與社務所", "description": "賽錢、搖鈴與二拜二拍手一拜，再到社務所收藏御朱印。", "offset": [6.0, 4.35], "kind": "museum" }
     ]

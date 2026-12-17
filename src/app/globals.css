@@ -1866,6 +1866,8 @@ html[data-theme="night-sea"] .progress-shell{
 .save-button.ghost{background:transparent}
 .save-button:focus-visible{outline:2px solid var(--pp-accent);outline-offset:3px}
 .save-warning{margin:12px 0 0;padding:9px 12px;border-radius:12px;border:1px dashed var(--pp-line-strong);background:var(--pp-chip-bg);font-size:.7rem;line-height:1.7;color:var(--pp-ink-soft)}
+/* 繁中「檔」等缺字在粗體時仍要使用黑體；避免逐字 fallback 到系統明朝體。 */
+.save-warning,.save-hint,.save-notice,.save-updated,.save-paste>span,.save-button,.save-card b,.save-card strong,b,strong,.font-bold,.font-semibold{font-family:var(--font-sans)}
 .save-notice{margin:16px 0 0;padding:10px 14px;border-radius:12px;font-size:.78rem;font-weight:800;line-height:1.6}
 .save-notice.ok{border:1px solid rgba(47,122,82,.35);background:rgba(47,122,82,.12);color:#2F7A52}
 .save-notice.err{border:1px solid rgba(184,68,76,.35);background:rgba(184,68,76,.12);color:#B8444C}

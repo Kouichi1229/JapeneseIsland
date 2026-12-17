@@ -12,6 +12,7 @@ import NpcSpeechBubble from './NpcSpeechBubble';
 import SpotLandmarkMesh from './SpotLandmarkMesh';
 import { ShirakawaVillage } from './ShirakawaVillage';
 import { IslandPathwork } from './spotDistricts';
+import { GeographyHologramLandmark, ShrineLandmark } from './CultureLandmarks';
 import { shopByIslandId, type IslandShop } from '../../data/islandShops';
 import { playIslandTap, playPortalWarp } from '../../utils/soundEffects';
 import {
@@ -25,6 +26,7 @@ import {
 } from './nightLighting';
 import {
   SEASON_STYLE,
+  islandGroundHeight,
   islandNpcPosition,
   islandShopPosition,
   islandSpawnPoint,
@@ -350,7 +352,7 @@ function DomeLightBeams({ radius }: { radius: number }) {
   </group>;
 }
 
-function Landmark({ item, theme }: { item: (typeof islands)[number]; theme: WorldTheme }) {
+function Landmark({ item, theme, walkMode = false }: { item: (typeof islands)[number]; theme: WorldTheme; walkMode?: boolean }) {
   const radius = item.radius ?? 3.5;
   const night = theme === 'night';
   const windowEmissive = night ? NIGHT_AMBER : '#000000';
@@ -523,41 +525,8 @@ function Landmark({ item, theme }: { item: (typeof islands)[number]; theme: Worl
       <DomeLightBeams radius={radius} />
       <GlowOrb position={[0, radius * 0.5, 0]} color="#ff9ad8" size={0.5} />
     </group>;
-    case 'japan-map': return <group scale={Math.max(1, radius / 6.4)}>
-      {/* 日本地理觀光島：木座上的微縮列島與迷你鳥居 */}
-      <mesh position={[0, 0.62, 0]} castShadow><cylinderGeometry args={[2.5, 2.75, 0.5, 8]} /><meshStandardMaterial color="#d8c19b" roughness={0.9} flatShading /></mesh>
-      {[
-        { position: [-0.95, 1.24, -0.6] as [number, number, number], radius: 0.52, height: 0.78, color: '#7fb2d9' },
-        { position: [-0.3, 1.16, -0.1] as [number, number, number], radius: 0.42, height: 0.6, color: '#84c2a3' },
-        { position: [0.28, 1.22, 0.34] as [number, number, number], radius: 0.5, height: 0.72, color: '#f0c368' },
-        { position: [0.95, 1.1, 0.82] as [number, number, number], radius: 0.36, height: 0.5, color: '#c58bd4' },
-      ].map((island) => <mesh key={`geo-islet-${island.color}`} position={island.position} castShadow>
-        <coneGeometry args={[island.radius, island.height, 6]} />
-        <meshStandardMaterial color={island.color} roughness={0.9} flatShading />
-      </mesh>)}
-      <mesh position={[0.28, 1.72, 0.34]}><coneGeometry args={[0.16, 0.22, 6]} /><meshStandardMaterial color="#f4f8ff" roughness={0.9} flatShading /></mesh>
-      <Torii position={[-0.6, 0.88, 0.62]} scale={0.42} />
-    </group>;
-    case 'shrine-goshuin': return <group scale={Math.max(1, radius / 6.2)}>
-      {/* 神社與御朱印島：參道鳥居、拜殿與櫻花石燈籠 */}
-      <mesh position={[0, 0.62, 0]} castShadow><boxGeometry args={[5.4, 0.28, 4.6]} /><meshStandardMaterial color="#d9cbb2" roughness={1} flatShading /></mesh>
-      <mesh position={[0, 0.78, 0]}><boxGeometry args={[1.1, 0.06, 4.2]} /><meshStandardMaterial color="#ece5d6" roughness={1} /></mesh>
-      <Torii position={[0, 0.86, 1.75]} scale={0.62} />
-      <group position={[0, 0.82, -0.7]}>
-        <mesh position={[0, 0.34, 0]}><boxGeometry args={[2.3, 0.68, 1.7]} /><meshStandardMaterial color="#f0e7d6" roughness={0.95} /></mesh>
-        <mesh position={[0, 0.76, 0]} rotation={[0.05, 0, 0]}><boxGeometry args={[2.9, 0.16, 2.1]} /><meshStandardMaterial color="#4a5a52" roughness={0.95} flatShading /></mesh>
-        <mesh position={[0, 0.32, 0.95]}><boxGeometry args={[0.9, 0.34, 0.34]} /><meshStandardMaterial color="#5b3f2c" roughness={0.9} /></mesh>
-        <mesh position={[0, 0.62, 0.9]}><sphereGeometry args={[0.13, 8, 6]} /><meshStandardMaterial color="#d4a94a" metalness={0.6} roughness={0.3} /></mesh>
-      </group>
-      {[[-2.1, -1.4], [2.1, -1.4]].map(([x, z]) => <group key={`shrine-tree-${x}`} position={[x, 0.78, z]}>
-        <mesh position={[0, 0.28, 0]}><cylinderGeometry args={[0.07, 0.1, 0.56, 5]} /><meshStandardMaterial color="#6d4c3d" roughness={1} /></mesh>
-        <mesh position={[0, 0.72, 0]}><icosahedronGeometry args={[0.34, 0]} /><meshStandardMaterial color="#f2b6c6" roughness={0.95} flatShading /></mesh>
-      </group>)}
-      {[[-1.7, 1.4], [1.7, 1.4]].map(([x, z]) => <group key={`shrine-lantern-${x}`} position={[x, 0.78, z]}>
-        <mesh position={[0, 0.14, 0]}><cylinderGeometry args={[0.07, 0.09, 0.28, 6]} /><meshStandardMaterial color="#b7b3a8" roughness={1} /></mesh>
-        <mesh position={[0, 0.32, 0]}><boxGeometry args={[0.14, 0.14, 0.14]} /><meshStandardMaterial color="#ffe9bd" emissive="#ffb347" emissiveIntensity={1.1} /></mesh>
-      </group>)}
-    </group>;
+    case 'japan-map': return <GeographyHologramLandmark walkMode={walkMode} />;
+    case 'shrine-goshuin': return <ShrineLandmark walkMode={walkMode} night={night} />;
     case 'craft-workshops': return <group scale={Math.max(1, radius / 6.2)}>
       {/* 和風職人體驗島：竹林茶室、木造染坊與町家菓子屋 */}
       <mesh position={[0, 0.6, 0]} castShadow><boxGeometry args={[6.2, 0.26, 5.2]} /><meshStandardMaterial color="#cdd6b2" roughness={1} flatShading /></mesh>
@@ -756,9 +725,11 @@ export type IslandViewProps = {
   nightGlow?: boolean;
   /** 無橋秘境尚未取得通行證 */
   locked?: boolean;
+  /** 單島觀光模式：文化島地標使用可步行的戶外場景版本 */
+  walkMode?: boolean;
 };
 
-export function IslandView({ item, index = 0, onTravel, theme, completion = 0, dailyBottleVisible = false, onOpenBottle, npcConversation = null, onNpcSpeak, onPetInteract, visitedSpotIds = [], onVisitSpot, modalOpen = false, shop, onOpenShop, mobile = false, positionOverride, float = true, showLabel = true, onGroundClick, onEnterWalk, nightGlow = false, locked = false }: IslandViewProps) {
+export function IslandView({ item, index = 0, onTravel, theme, completion = 0, dailyBottleVisible = false, onOpenBottle, npcConversation = null, onNpcSpeak, onPetInteract, visitedSpotIds = [], onVisitSpot, modalOpen = false, shop, onOpenShop, mobile = false, positionOverride, float = true, showLabel = true, onGroundClick, onEnterWalk, nightGlow = false, locked = false, walkMode = false }: IslandViewProps) {
   const root = useRef<THREE.Group>(null);
   const [hover, setHover] = useState(false);
   const [x, y, z] = positionOverride ?? item.position;
@@ -789,13 +760,13 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
     onDoubleClick={(event) => { event.stopPropagation(); onEnterWalk?.(item.id); }}
     onPointerOver={(event) => { event.stopPropagation(); setHover(true); document.body.style.cursor = 'pointer'; }}
     onPointerOut={() => { setHover(false); document.body.style.cursor = 'auto'; }}>
-    <mesh position={[0, -radius * 0.27, 0]} castShadow receiveShadow><coneGeometry args={[radius * 1.12, radius * 0.86, 9, 3]} /><meshStandardMaterial color={item.season === 'winter' ? '#829cac' : item.season === 'autumn' ? '#92745a' : foundation ? '#98744f' : '#6d668c'} flatShading roughness={0.96} /></mesh>
+    {item.landmarkType !== 'japan-map' && <mesh position={[0, -radius * 0.27, 0]} castShadow receiveShadow><coneGeometry args={[radius * 1.12, radius * 0.86, 9, 3]} /><meshStandardMaterial color={item.season === 'winter' ? '#829cac' : item.season === 'autumn' ? '#92745a' : foundation ? '#98744f' : '#6d668c'} flatShading roughness={0.96} /></mesh>}
     <mesh position={[0, 0.02, 0]} castShadow receiveShadow><cylinderGeometry args={[radius * 0.91, radius * 1.07, 0.72, 10, 2]} /><meshStandardMaterial color={item.season === 'winter' ? '#a8c1cc' : item.season === 'autumn' ? '#a38354' : foundation ? '#92785d' : '#77718f'} flatShading roughness={0.94} /></mesh>
     <mesh position={[0, 0.43, 0]} castShadow receiveShadow><cylinderGeometry args={[radius, radius, 0.24, 12]} /><meshStandardMaterial color={dimmed ? '#64716f' : groundTint} flatShading roughness={0.94} emissive={mastered ? '#b48c32' : natural && night ? '#3d5a86' : '#000000'} emissiveIntensity={mastered ? 0.16 : natural && night ? 0.24 : 0} /></mesh>
     {item.hidden && item.landmarkType !== 'energy-dome' && <SecretCloudHalo radius={radius} unlocked={!locked} />}
     {item.landmarkType !== 'energy-dome' && <SeasonalLandscaping season={item.season} radius={radius} spots={item.spots} night={night} />}
-    <IslandPathwork radius={radius} spots={item.spots} naturalSpotIds={natural ? naturalSpotSet : NATURAL_SPOT_IDS} />
-    {item.spots.map((spot) => <SpotLandmarkMesh key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} />)}
+    {item.landmarkType !== 'shrine-goshuin' && item.landmarkType !== 'japan-map' && <IslandPathwork radius={radius} spots={item.spots} naturalSpotIds={natural ? naturalSpotSet : NATURAL_SPOT_IDS} />}
+    {item.spots.map((spot) => <SpotLandmarkMesh key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])} />)}
     {!natural && item.landmarkType !== 'energy-dome' && [[-radius * 0.78, 0.58, -radius * 0.04], [radius * 0.78, 0.58, -radius * 0.04]].map((position, i) => <Lantern key={`season-lantern-${i}`} position={position as [number, number, number]} night={night || mastered} />)}
     {natural && night && <Fireflies position={[0, 0.62, 0]} radius={radius * 0.7} count={mobile ? 12 : 22} />}
     {night && item.spots.filter((spot) => isNaturalSpot(spot.id)).map((spot) => <Fireflies key={`firefly-${spot.id}`} position={[spot.offset[0], 0.6, spot.offset[1]]} radius={2.1} count={10} />)}
@@ -803,7 +774,7 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
       <pointLight position={[0, 2.4, radius * 0.32]} color={NIGHT_AMBER} intensity={2.6} distance={radius * 1.6} decay={1.7} />
       {shopSpot && <pointLight position={[shopSpot[0], 1.35, shopSpot[1]]} color={NIGHT_AMBER} intensity={1.8} distance={radius * 0.9} decay={1.7} />}
     </>}
-    <Landmark item={item} theme={theme} />
+    <Landmark item={item} theme={theme} walkMode={walkMode} />
     {item.landmarkType !== 'energy-dome' && <SeasonalParticles season={item.season} radius={radius} theme={theme} mobile={mobile} />}
     {item.landmarkType === 'nara-pagoda' && <FallingLeaves />}
     {['kana-island', 'reason-island', 'adjective-island', 'onomatopoeia-island'].includes(item.id) && <Bunny phase={index} onInteract={() => onPetInteract?.()} />}
@@ -819,7 +790,7 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
       <mesh position={[0.8, 0.59, -0.48]}><boxGeometry args={[0.28, 0.3, 0.06]} /><meshStandardMaterial color="#ffe59a" emissive="#ffc44d" emissiveIntensity={2.2} /></mesh>
     </>}
     {!mastered && theme === 'night' && <><mesh position={[-0.8, 0.59, -0.48]}><boxGeometry args={[0.26, 0.28, 0.06]} /><meshStandardMaterial color="#b8bdad" emissive="#ffcf68" emissiveIntensity={dimmed ? 0.1 : 1} /></mesh><mesh position={[0.8, 0.59, -0.48]}><boxGeometry args={[0.26, 0.28, 0.06]} /><meshStandardMaterial color="#b8bdad" emissive="#ffcf68" emissiveIntensity={dimmed ? 0.1 : 1} /></mesh></>}
-    {showLabel && <Html position={[0, grand ? 12.2 : item.landmarkType === 'energy-dome' ? 13.4 : item.landmarkType === 'fuji-tv' ? 7.2 : 4.2, 0]} center distanceFactor={grand ? 24 : 18} zIndexRange={[10, 0]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
+    {showLabel && <Html position={[0, grand ? 12.2 : item.landmarkType === 'energy-dome' ? 13.4 : item.landmarkType === 'fuji-tv' ? 7.2 : item.landmarkType === 'shrine-goshuin' ? 6.6 : item.landmarkType === 'japan-map' ? 5.1 : 4.2, 0]} center distanceFactor={grand ? 24 : 18} zIndexRange={[10, 0]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
       <button className={`island-float-label ${grand ? 'challenge-island-label' : ''} ${hover ? 'island-float-label-active' : ''}`} onClick={(event) => { event.stopPropagation(); onTravel(item.id); }}>
         <span className="island-label-title">{mastered ? '👑 ' : ''}{item.hidden ? (locked ? '🔒 ' : '✨ ') : ''}{grand ? 'N1～N5 綜合試煉神殿' : item.name}<i className={`season-badge season-${item.season}`} title={`${seasonStyle.label}季`}>{seasonStyle.icon}</i></span><small>{item.prefecture} · {item.landmarkName}{completion > 0 ? ` · ${completion}%` : ''}</small>
       </button>

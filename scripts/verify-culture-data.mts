@@ -28,7 +28,7 @@ import {
   getSanpaiSteps,
   isSanpaiVariantException,
 } from "@/data/culture/shrineRituals";
-import { COSMETIC_ITEMS, EVENT_LIMITED_COSMETIC_IDS } from "@/data/cosmetics";
+import { COSMETIC_ITEMS, EVENT_LIMITED_COSMETIC_IDS, isHeadwearValue, isOutfitValue, isPetValue } from "@/data/cosmetics";
 import { findIslandShop } from "@/data/islandShops";
 import { islands, islandBridges } from "@/data/islands";
 import { CRAFT_WORKSHOPS } from "@/data/culture/craftWorkshops";
@@ -247,6 +247,14 @@ for (const craft of CRAFTS) {
   check(`${craft.id} 獎勵道具存在`, Boolean(item), craft.reward.avatarItemId);
   check(`${craft.id} 獎勵道具分類與 slot 一致`, item?.category === craft.reward.slot, item?.category);
   check(`${craft.id} 獎勵道具為活動限定`, item?.eventLimited === true);
+  const valueAccepted = item
+    ? item.category === "headwear"
+      ? isHeadwearValue(item.value)
+      : item.category === "outfit"
+        ? isOutfitValue(item.value)
+        : isPetValue(item.value)
+    : false;
+  check(`${craft.id} 獎勵道具 value 可被換裝台辨識`, valueAccepted, item?.value);
   check(`${craft.id} 有步驟`, craft.steps.length > 0);
   check(`${craft.id} 有語彙`, craft.vocabulary.length >= 3);
 }

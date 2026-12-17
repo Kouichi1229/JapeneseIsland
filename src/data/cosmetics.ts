@@ -194,7 +194,7 @@ export function isHeadwearValue(val: string): val is CharacterHeadwear {
 }
 
 export function isPetValue(val: string): val is CharacterPet {
-  return ['none', 'shiba', 'rabbit', 'seagull', 'kitsune', 'matcha-bowl'].includes(val);
+  return COSMETIC_ITEMS.some((item) => item.category === 'pet' && item.value === val);
 }
 
 export function isHairstyleValue(val: string): val is CharacterHairstyle {
@@ -206,7 +206,7 @@ export function isHairColorValue(val: string): val is CharacterHairColor {
 }
 
 export function isOutfitValue(val: string): val is CharacterOutfit {
-  return OUTFIT_ITEMS.some((item) => item.value === val)
+  return COSMETIC_ITEMS.some((item) => item.category === 'outfit' && item.value === val)
     || islandShops.some((shop) => shop.cosmetic.kind === 'outfit' && shop.cosmetic.value === val);
 }
 
