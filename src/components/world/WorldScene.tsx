@@ -13,6 +13,7 @@ import SpotLandmarkMesh from './SpotLandmarkMesh';
 import { ShirakawaVillage } from './ShirakawaVillage';
 import { IslandPathwork } from './spotDistricts';
 import { GeographyHologramLandmark, ShrineLandmark } from './CultureLandmarks';
+import { CraftWorkshopLandmark } from './craftWorkshopModels';
 import { shopByIslandId, type IslandShop } from '../../data/islandShops';
 import { playIslandTap, playPortalWarp } from '../../utils/soundEffects';
 import {
@@ -529,22 +530,7 @@ function Landmark({ item, theme, walkMode = false }: { item: (typeof islands)[nu
     case 'shrine-goshuin': return <ShrineLandmark walkMode={walkMode} night={night} />;
     case 'craft-workshops': return <group scale={Math.max(1, radius / 6.2)}>
       {/* 和風職人體驗島：竹林茶室、木造染坊與町家菓子屋 */}
-      <mesh position={[0, 0.6, 0]} castShadow><boxGeometry args={[6.2, 0.26, 5.2]} /><meshStandardMaterial color="#cdd6b2" roughness={1} flatShading /></mesh>
-      <mesh position={[0, 0.75, 0]}><boxGeometry args={[5.4, 0.06, 1.1]} /><meshStandardMaterial color="#e6dfcd" roughness={1} /></mesh>
-      {[
-        { position: [-1.95, 0.78, 1.35] as [number, number, number], roof: '#b99356', wall: '#f1e7d5' },
-        { position: [0, 0.78, -1.55] as [number, number, number], roof: '#3f4a46', wall: '#f1e7d5' },
-        { position: [1.95, 0.78, 1.35] as [number, number, number], roof: '#3f4a46', wall: '#5c3f2b' },
-      ].map((house) => <group key={`craft-house-${house.wall}-${house.position[2]}`} position={house.position}>
-        <mesh position={[0, 0.3, 0]}><boxGeometry args={[1.5, 0.6, 1.3]} /><meshStandardMaterial color={house.wall} roughness={0.95} flatShading /></mesh>
-        <mesh position={[0, 0.68, 0]} rotation={[0.04, 0, 0]}><boxGeometry args={[1.8, 0.16, 1.6]} /><meshStandardMaterial color={house.roof} roughness={0.95} flatShading /></mesh>
-      </group>)}
-      {[-2.7, -1.2, 0.9, 2.5].map((x) => <group key={`craft-bamboo-${x}`} position={[x, 0.78, 2.3]}>
-        <mesh position={[0, 0.42, 0]}><cylinderGeometry args={[0.05, 0.07, 0.84, 5]} /><meshStandardMaterial color="#7fae63" roughness={0.85} flatShading /></mesh>
-        <mesh position={[0, 0.95, 0]}><icosahedronGeometry args={[0.26, 0]} /><meshStandardMaterial color="#a8cc86" roughness={0.9} flatShading /></mesh>
-      </group>)}
-      <mesh position={[1.95, 1.32, 1.75]}><boxGeometry args={[0.7, 0.18, 0.06]} /><meshStandardMaterial color="#d4a94a" metalness={0.5} roughness={0.35} /></mesh>
-      <mesh position={[0, 0.95, -0.95]}><boxGeometry args={[1.5, 0.16, 0.1]} /><meshStandardMaterial color="#2f5d8a" roughness={0.85} /></mesh>
+      <CraftWorkshopLandmark night={night} />
     </group>;
     case 'canal': return <group scale={Math.max(1, radius / 6)}>
       {/* 四季彩運河島：狹長藍色水道、和風小木橋與四季樹影 */}
@@ -790,7 +776,7 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
       <mesh position={[0.8, 0.59, -0.48]}><boxGeometry args={[0.28, 0.3, 0.06]} /><meshStandardMaterial color="#ffe59a" emissive="#ffc44d" emissiveIntensity={2.2} /></mesh>
     </>}
     {!mastered && theme === 'night' && <><mesh position={[-0.8, 0.59, -0.48]}><boxGeometry args={[0.26, 0.28, 0.06]} /><meshStandardMaterial color="#b8bdad" emissive="#ffcf68" emissiveIntensity={dimmed ? 0.1 : 1} /></mesh><mesh position={[0.8, 0.59, -0.48]}><boxGeometry args={[0.26, 0.28, 0.06]} /><meshStandardMaterial color="#b8bdad" emissive="#ffcf68" emissiveIntensity={dimmed ? 0.1 : 1} /></mesh></>}
-    {showLabel && <Html position={[0, grand ? 12.2 : item.landmarkType === 'energy-dome' ? 13.4 : item.landmarkType === 'fuji-tv' ? 7.2 : item.landmarkType === 'shrine-goshuin' ? 6.6 : item.landmarkType === 'japan-map' ? 5.1 : 4.2, 0]} center distanceFactor={grand ? 24 : 18} zIndexRange={[10, 0]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
+    {showLabel && <Html position={[0, grand ? 12.2 : item.landmarkType === 'energy-dome' ? 13.4 : item.landmarkType === 'fuji-tv' ? 7.2 : item.landmarkType === 'shrine-goshuin' ? 6.6 : item.landmarkType === 'japan-map' ? 5.1 : item.landmarkType === 'craft-workshops' ? 5.4 : 4.2, 0]} center distanceFactor={grand ? 24 : 18} zIndexRange={[10, 0]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
       <button className={`island-float-label ${grand ? 'challenge-island-label' : ''} ${hover ? 'island-float-label-active' : ''}`} onClick={(event) => { event.stopPropagation(); onTravel(item.id); }}>
         <span className="island-label-title">{mastered ? '👑 ' : ''}{item.hidden ? (locked ? '🔒 ' : '✨ ') : ''}{grand ? 'N1～N5 綜合試煉神殿' : item.name}<i className={`season-badge season-${item.season}`} title={`${seasonStyle.label}季`}>{seasonStyle.icon}</i></span><small>{item.prefecture} · {item.landmarkName}{completion > 0 ? ` · ${completion}%` : ''}</small>
       </button>
