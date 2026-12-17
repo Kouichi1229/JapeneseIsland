@@ -34,7 +34,7 @@ import qvoice from '../../../data/quizzes/voice-island';
 import qonoma from '../../../data/quizzes/onomatopoeia-island';
 import qkeigo from '../../../data/quizzes/keigo-island';
 import qchallenge from '../../../data/quizzes/n1-challenge-island';
-import FillInQuiz from '../../../components/quiz/FillInQuiz';
+import QuizFlashcard from '../../../components/quiz/QuizFlashcard';
 import GrammarCard from '../../../components/island/GrammarCard';
 import KanaChart from '../../../components/island/KanaChart';
 import GlobalTrial from '../../../components/quiz/GlobalTrial';
@@ -43,7 +43,6 @@ import VerbKarutaGame from '../../../components/games/VerbKarutaGame';
 import { findIslandShop } from '../../../data/islandShops';
 import verbKarutaData from '../../../data/verbKarutaData';
 import { isHeadwearValue, isOutfitValue } from '../../../data/cosmetics';
-import { deterministicShuffle } from '../../../utils/shuffle';
 import dynamic from 'next/dynamic';
 
 // 地理島自帶 3D 場景（three.js）；以動態載入避免其他 16 座島嶼一起下載 three bundle。
@@ -80,50 +79,11 @@ const quizzesByIsland: Record<string, QuizItem[]> = {
 
 const allGrammarItems = Object.values(grammarByIsland).flat();
 
-function parseQuestionParts(raw: string) {
-  const lines = raw.split('\n').map((l) => l.trim()).filter(Boolean);
-  let titleTag = '';
-  let zhHint = '';
-  let contextHint = '';
-  let instruction = '';
-  const jaLines: string[] = [];
-  let expectJaNext = false;
-
-  for (const line of lines) {
-    if (line.startsWith('【') && line.endsWith('】')) {
-      titleTag = line;
-    } else if (line.startsWith('中文句意：') || line.startsWith('中文提示：')) {
-      zhHint = line.replace(/^中文(句意|提示)：/, '');
-    } else if (line.startsWith('情境：') || line.startsWith('日文語境：')) {
-      contextHint = line.replace(/^(情境|日文語境)：/, '');
-    } else if (line === '日文克漏句：') {
-      expectJaNext = true;
-    } else if (line.startsWith('請選出') || line.startsWith('請填入') || line.startsWith('請注意') || line.startsWith('請輸入')) {
-      instruction = line;
-    } else if (expectJaNext) {
-      jaLines.push(line);
-      expectJaNext = false;
-    } else {
-      jaLines.push(line);
-    }
-  }
-
-  return {
-    titleTag,
-    zhHint,
-    contextHint,
-    jaSentence: jaLines.join('\n'),
-    instruction,
-  };
-}
-
 export default function IslandPage() {
   const { islandId } = useParams<{ islandId: string }>();
   const island = islands.find((x) => x.id === islandId);
   const [tab, setTab] = useState<'learn' | 'quiz' | 'karuta'>('learn');
   const [level, setLevel] = useState('all');
-  const [pickedOption, setPickedOption] = useState<Record<string, string>>({});
-  const [feedback, setFeedback] = useState<Record<string, { ok: boolean; text: string }>>({});
   const {
     progress,
     lastUnlocked,
@@ -166,16 +126,18 @@ export default function IslandPage() {
     return () => clearTimeout(timer);
   }, [islandId]);
 
-  const answer = (q: QuizItem, ok: boolean, chosen?: string) => {
-    if (chosen) setPickedOption((prev) => ({ ...prev, [q.id]: chosen }));
-    setFeedback((prev) => ({
-      ...prev,
-      [q.id]: {
-        ok,
-        text: ok ? q.explanation : `正解：${q.correctAnswers.join('／')}\n${q.explanation}`,
-      },
-    }));
+  const answer = (q: QuizItem, ok: boolean) => {
     markQuiz(q.id, ok, islandId);
+  };
+
+  const focusQuizCard = (targetIndex: number) => {
+    const target = quizzes[targetIndex] ? document.getElementById(`quiz-card-${quizzes[targetIndex].id}`) : null;
+    const fallback = document.getElementById('quiz-section');
+    const element = target ?? fallback;
+    if (!element) return;
+    element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    element.classList.add('flashcard-focus');
+    window.setTimeout(() => element.classList.remove('flashcard-focus'), 1500);
   };
 
   if (!island) return <main className="island-page"><Link href="/">← 回地圖</Link><h1>找不到島嶼</h1></main>;
@@ -252,59 +214,28 @@ export default function IslandPage() {
 
     {tab === 'quiz' && <>
       {islandId === 'n1-challenge-island' && <GlobalTrial />}
-      <section className="quiz-section">
+      <section className="quiz-section" id="quiz-section">
         <div className="quiz-header-row">
-          <h2>實戰隨堂測驗 <span className="count-pill">{masteredCount} / {quizzes.length} 已掌握</span></h2>
-          <p className="section-hint">每答對 3 題自動解鎖稀有裝扮配件；制霸整座島可獲得富士山皇冠！</p>
+          <div>
+            <h2>實戰隨堂測驗 <span className="count-pill">{masteredCount} / {quizzes.length} 已掌握</span></h2>
+            <p className="section-hint">和風字卡挑戰：答對會蓋上朱紅印章，答錯會翻到背面複習。每答對 3 題自動解鎖稀有裝扮配件；制霸整座島可獲得富士山皇冠！</p>
+          </div>
+          <div className="flashcard-deck-meter" aria-hidden="true">
+            <span style={{ width: `${quizzes.length ? (masteredCount / quizzes.length) * 100 : 0}%` }} />
+          </div>
         </div>
 
-        {quizzes.map((q, i) => {
-          const parts = parseQuestionParts(q.question);
-          const fb = feedback[q.id];
-          const done = progress.completedQuizIds.includes(q.id);
-          return <article className={`quiz-card ${done ? 'quiz-done' : ''}`} key={q.id}>
-            <div className="quiz-card-top">
-              <span className="quiz-number">QUESTION {i + 1} · {q.jlptLevel}</span>
-              {done && <span className="quiz-mastered-pill">✓ 已掌握</span>}
-            </div>
-
-            <div className="quiz-meta-pills">
-              {parts.contextHint && <span className="quiz-pill context">🎭 {parts.contextHint}</span>}
-              {parts.zhHint && <span className="quiz-pill zh">💬 {parts.zhHint}</span>}
-            </div>
-
-            {parts.jaSentence && <div className="quiz-ja-sentence">{parts.jaSentence}</div>}
-            {parts.instruction && <p className="quiz-instruction">{parts.instruction}</p>}
-
-            {q.type === 'fill-in' ? (
-              <FillInQuiz quiz={q} onAnswer={(ok) => answer(q, ok)} />
-            ) : (
-              <>
-                <div className="quiz-options">
-                  {deterministicShuffle(q.options ?? [], q.id).map((o, j) => {
-                    const isPicked = pickedOption[q.id] === o;
-                    const isRight = q.correctAnswers.includes(o);
-                    const cls = fb
-                      ? isRight
-                        ? 'quiz-option is-correct'
-                        : isPicked
-                          ? 'quiz-option is-wrong'
-                          : 'quiz-option'
-                      : 'quiz-option';
-                    return <button key={o} className={cls} onClick={() => answer(q, isRight, o)}>
-                      <span className="opt-letter">{String.fromCharCode(65 + j)}</span>
-                      <span className="opt-text">{o}</span>
-                    </button>;
-                  })}
-                </div>
-                {fb && <div className={`quiz-feedback ${fb.ok ? 'correct' : 'incorrect'}`}>
-                  <strong>{fb.ok ? '⭕ 答對了！' : '❌ 再確認一下！'}</strong>
-                  <p>{fb.text}</p>
-                </div>}
-              </>
-            )}
-          </article>;
-        })}
+        {quizzes.map((q, i) => <QuizFlashcard
+          key={q.id}
+          quiz={q}
+          index={i}
+          total={quizzes.length}
+          mastered={progress.completedQuizIds.includes(q.id)}
+          onAnswer={(ok) => answer(q, ok)}
+          onNext={() => focusQuizCard(i + 1)}
+          nextLabel={i + 1 >= quizzes.length ? '回到本島測驗開頭' : '下一張字卡'}
+          backNextLabel={i + 1 >= quizzes.length ? '回到本島測驗開頭' : '記住了，下一張'}
+        />)}
       </section>
     </>}
 

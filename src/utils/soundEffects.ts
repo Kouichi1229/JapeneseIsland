@@ -130,6 +130,16 @@ export function playFireworkSound() {
   tone({ frequency: 920, duration: 0.26, type: 'triangle', gain: 0.05, delay: 0.54 });
 }
 
+/** 答對蓋章：紙張拍擊的低頻＋清脆印章落下的金屬 tick */
+export function playStampSound() {
+  if (!soundEnabled) return;
+  noiseBurst(0.045, 0.3, 0, 3400);
+  tone({ frequency: 152, duration: 0.16, type: 'sine', gain: 0.22, endFrequency: 62 });
+  tone({ frequency: 1240, duration: 0.05, type: 'triangle', gain: 0.12 });
+  tone({ frequency: 1860, duration: 0.09, type: 'sine', gain: 0.055, delay: 0.012 });
+  tone({ frequency: 523.25, duration: 0.26, type: 'triangle', gain: 0.07, delay: 0.09 });
+}
+
 /** 屋台買三色糰子的可愛音效 */
 export function playDangoChime() {
   if (!soundEnabled) return;

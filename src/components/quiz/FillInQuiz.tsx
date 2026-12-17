@@ -10,15 +10,26 @@ function toHiragana(input: string): string {
     .replace(/[\u30A1-\u30F6]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0x60));
 }
 
-export default function FillInQuiz({ quiz, onAnswer }: { quiz: QuizItem; onAnswer: (ok: boolean) => void }) {
+export default function FillInQuiz({
+  quiz,
+  onAnswer,
+  showFeedback = true,
+  disabled = false,
+}: {
+  quiz: QuizItem;
+  onAnswer: (ok: boolean, value?: string) => void;
+  showFeedback?: boolean;
+  disabled?: boolean;
+}) {
   const [value, setValue] = useState('');
   const [result, setResult] = useState<boolean | null>(null);
 
   const submit = () => {
+    if (disabled) return;
     const normalizedInput = toHiragana(value);
     const ok = normalizedInput.length > 0 && quiz.correctAnswers.some((x) => toHiragana(x) === normalizedInput);
     setResult(ok);
-    onAnswer(ok);
+    onAnswer(ok, value);
   };
 
   return <div className="fillin-box">
@@ -28,12 +39,13 @@ export default function FillInQuiz({ quiz, onAnswer }: { quiz: QuizItem; onAnswe
         aria-label="填空答案"
         placeholder="請輸入日文（平／片假名皆可）..."
         value={value}
+        disabled={disabled}
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => e.key === 'Enter' && submit()}
       />
-      <button type="button" className="fillin-submit" onClick={submit}>送出答案</button>
+      <button type="button" className="fillin-submit" onClick={submit} disabled={disabled}>送出答案</button>
     </div>
-    {result !== null && (
+    {showFeedback && result !== null && (
       <div role="status" className={`quiz-feedback ${result ? 'correct' : 'incorrect'}`}>
         <strong>{result ? '⭕ 答對了！' : `❌ 正解：${quiz.correctAnswers.join('／')}`}</strong>
         <p>{quiz.explanation}</p>

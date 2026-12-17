@@ -41,6 +41,65 @@ function clothOutline(fold: IndigoFoldType): string {
     : "M 46 44 L 194 36 L 198 158 L 50 166 Z";
 }
 
+function clothBasePoints(fold: IndigoFoldType): Point[] {
+  return fold === "triangle"
+    ? [{ x: 42, y: 168 }, { x: 120, y: 32 }, { x: 198, y: 168 }]
+    : [{ x: 46, y: 44 }, { x: 194, y: 36 }, { x: 198, y: 158 }, { x: 50, y: 166 }];
+}
+
+function smoothClosedPath(points: Point[]): string {
+  if (points.length < 3) return "";
+  const mid = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  const start = mid(points[points.length - 1], points[0]);
+  let d = `M ${start.x.toFixed(2)} ${start.y.toFixed(2)}`;
+  for (let index = 0; index < points.length; index += 1) {
+    const current = points[index];
+    const nextMid = mid(current, points[(index + 1) % points.length]);
+    d += ` Q ${current.x.toFixed(2)} ${current.y.toFixed(2)} ${nextMid.x.toFixed(2)} ${nextMid.y.toFixed(2)}`;
+  }
+  return `${d} Z`;
+}
+
+/**
+ * 依玩家實際綁上的橡皮筋位置，把布塊輪廓往內拉出凹陷。
+ * 橡皮筋越靠近布邊、拉得越緊，凹陷越明顯；同一份輸入必定產生相同路徑。
+ */
+function buildPinchedClothPath(fold: IndigoFoldType, bands: IndigoBand[]): string {
+  const base = clothBasePoints(fold);
+  const centers = bands.map((band) => ({ x: band.x * CLOTH_VIEW.w, y: band.y * CLOTH_VIEW.h, tension: band.tension }));
+  const samples: Point[] = [];
+  const perEdge = 10;
+  for (let edge = 0; edge < base.length; edge += 1) {
+    const from = base[edge];
+    const to = base[(edge + 1) % base.length];
+    for (let step = 0; step < perEdge; step += 1) {
+      const ratio = step / perEdge;
+      const point = { x: from.x + (to.x - from.x) * ratio, y: from.y + (to.y - from.y) * ratio };
+      let nearest: { x: number; y: number; tension: number } | null = null;
+      let nearestDistance = 52;
+      for (const center of centers) {
+        const distance = Math.hypot(center.x - point.x, center.y - point.y);
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearest = center;
+        }
+      }
+      if (nearest) {
+        const falloff = 1 - nearestDistance / 52;
+        const pull = falloff * falloff * (8 + nearest.tension * 12);
+        const length = Math.max(0.001, Math.hypot(nearest.x - point.x, nearest.y - point.y));
+        samples.push({
+          x: point.x + ((nearest.x - point.x) / length) * pull,
+          y: point.y + ((nearest.y - point.y) / length) * pull,
+        });
+      } else {
+        samples.push(point);
+      }
+    }
+  }
+  return smoothClosedPath(samples);
+}
+
 export interface IndigoDyeGameProps {
   craft: CraftDefinition;
   onFinished: () => void;
@@ -85,7 +144,7 @@ export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps)
   }, [step]);
 
   const finishDye = useCallback(() => {
-    if (!foldType) return;
+    if (!foldType || step !== "dye") return;
     const elapsed = dyeMsRef.current;
     const level = classifyIndigoDye(elapsed);
     if (!level) {
@@ -101,7 +160,7 @@ export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps)
     setNotice(null);
     setStep("reveal");
     playKarutaVictory();
-  }, [bands, foldType]);
+  }, [bands, foldType, step]);
 
   useEffect(() => {
     if (step !== "dye" || dyeMs < INDIGO_MAX_DYE_MS) return;
@@ -199,6 +258,7 @@ export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps)
   };
 
   const dyeProgress = indigoDyeProgress(dyeMs);
+  const pinchedCloth = foldType ? buildPinchedClothPath(foldType, bands) : "";
   const clothTop = mixHex("#f8fbfd", "#0f2544", dyeProgress);
   const clothBottom = mixHex("#dfeaf2", "#22486f", dyeProgress);
   const liveLevel = classifyIndigoDye(dyeMs);
@@ -258,7 +318,7 @@ export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps)
             </radialGradient>
           </defs>
           <path
-            d={clothOutline(foldType)}
+            d={pinchedCloth || clothOutline(foldType)}
             fill="url(#indigo-cloth)"
             stroke="#9fb6c8"
             strokeWidth="2"
@@ -358,7 +418,7 @@ export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps)
           >
             <g transform="translate(0 -22)">
               <path
-                d={clothOutline(foldType)}
+                d={pinchedCloth || clothOutline(foldType)}
                 fill="url(#indigo-dye-cloth)"
                 stroke="#7d97ab"
                 strokeWidth="2"
@@ -366,7 +426,7 @@ export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps)
               />
               {bands.map((band, index) => <TieBand key={`dye-band-${index}`} band={band} />)}
               <path
-                d={clothOutline(foldType)}
+                d={pinchedCloth || clothOutline(foldType)}
                 fill="#ffffff"
                 opacity={0.16 * dyeProgress}
                 pointerEvents="none"
@@ -418,18 +478,34 @@ export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps)
 function TieBand({ band }: { band: IndigoBand }) {
   const cx = band.x * CLOTH_VIEW.w;
   const cy = band.y * CLOTH_VIEW.h;
-  const width = 64;
+  const width = 44 + band.tension * 26;
+  const height = 7 + band.tension * 3;
   return <g transform={`translate(${cx} ${cy}) rotate(${band.angle})`} pointerEvents="none">
     <g className="indigo-tied-band">
-      <ellipse cx="0" cy="0" rx={18 + band.tension * 10} ry={12 + band.tension * 5} fill="url(#indigo-pinch)" />
-      <g stroke="#7f8f9b" strokeWidth="0.9" opacity="0.55" fill="none">
+      <ellipse cx="0" cy="0" rx={20 + band.tension * 12} ry={13 + band.tension * 7} fill="url(#indigo-pinch)" />
+      <ellipse
+        className="indigo-dent-ring"
+        cx="0"
+        cy="0"
+        rx={17 + band.tension * 9}
+        ry={10 + band.tension * 5}
+        fill="none"
+        stroke="#6d7d8a"
+        strokeWidth="1.1"
+        opacity={0.22 + band.tension * 0.24}
+        strokeDasharray="2 3"
+      />
+      <g stroke="#7f8f9b" strokeWidth="0.9" opacity={0.35 + band.tension * 0.3} fill="none">
         <path d={`M ${-width / 2} -2 q 9 -7 18 0`} />
         <path d={`M ${-width / 2} 3 q 9 7 18 0`} />
         <path d={`M ${width / 2} -2 q -9 -7 -18 0`} />
         <path d={`M ${width / 2} 3 q -9 7 -18 0`} />
+        <path d="M -14 -9 q 6 4 12 0" />
+        <path d="M -14 9 q 6 -4 12 0" />
       </g>
-      <rect x={-width / 2} y={-4.5} width={width} height={9} rx={4.5} fill="url(#indigo-rubber)" stroke="#6b4a2c" strokeWidth="0.8" />
-      <rect x={-width / 2 + 3} y={-2.8} width={width - 6} height={2} rx={1} fill="#ffffff66" />
+      <path d="M -18 -10 q 18 -6 36 0" fill="none" stroke="#ffffff" strokeWidth="1" opacity="0.45" />
+      <rect x={-width / 2} y={-height / 2} width={width} height={height} rx={height / 2} fill="url(#indigo-rubber)" stroke="#6b4a2c" strokeWidth="0.8" />
+      <rect x={-width / 2 + 3} y={-height / 2 + 1.7} width={width - 6} height={Math.max(1.4, height * 0.22)} rx={1} fill="#ffffff66" />
     </g>
   </g>;
 }
