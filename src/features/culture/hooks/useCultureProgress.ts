@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useProgress } from "@/hooks/useProgress";
-import { CRAFT_BY_ID } from "@/data/culture/crafts";
 import { SHRINE_BY_ID } from "@/data/culture/shrines";
 import { GEOGRAPHY_MASTER_GOSHUIN_ID, GEOGRAPHY_MASTER_STREAK_TARGET } from "../constants";
 import { toReiwaLabel } from "../date/japaneseEra";
 import { createAvatarWardrobeAdapter, isKnownCosmeticId } from "../adapters/avatarWardrobeAdapter";
+import { completeCraftWithStore } from "../crafts/craftCompletion";
 import { createPassportAdapter } from "../adapters/passportAdapter";
 import { createDefaultCultureProgress, loadCultureProgress, saveCultureProgress, getBrowserStorage } from "../persistence/cultureStorage";
 import type { CultureProgress, CultureProgressActions, CultureProgressView, GoshuinRecord, PrefectureId } from "../types";
@@ -132,24 +132,15 @@ export function useCultureProgress(options: UseCultureProgressOptions = {}): Cul
     return writeGoshuin(GEOGRAPHY_MASTER_GOSHUIN_ID, "地理達人", "geography-master");
   }, [writeGoshuin]);
 
-  const completeCraft = useCallback(async (craftId: string) => {
-    const craft = CRAFT_BY_ID[craftId];
-    if (!craft) return { ok: false, reason: "unknown-craft" };
-    const { avatarItemId } = craft.reward;
-    if (progressRef.current.completedCraftIds.includes(craft.id)) {
-      return { ok: true, rewardItemId: avatarItemId, reason: "already-completed" };
-    }
-    if (!wardrobe.hasItem(avatarItemId)) return { ok: false, reason: "missing-avatar-item" };
-    const unlocked = await wardrobe.unlockItem(avatarItemId);
-    if (!unlocked.ok) return { ok: false, reason: unlocked.reason };
-
-    save((value) => ({
+  const completeCraft = useCallback((craftId: string) => completeCraftWithStore(craftId, {
+    getCompletedCraftIds: () => progressRef.current.completedCraftIds,
+    wardrobe,
+    markCraftCompleted: (completedId, rewardId) => save((value) => ({
       ...value,
-      completedCraftIds: appendUnique(value.completedCraftIds, craft.id),
-      unlockedRewardIds: appendUnique(value.unlockedRewardIds, craft.reward.id),
-    }));
-    return { ok: true, rewardItemId: avatarItemId };
-  }, [save, wardrobe]);
+      completedCraftIds: appendUnique(value.completedCraftIds, completedId),
+      unlockedRewardIds: appendUnique(value.unlockedRewardIds, rewardId),
+    })),
+  }), [save, wardrobe]);
 
   const recordGeographyAnswer = useCallback((isCorrect: boolean) => {
     geographyStreakRef.current = isCorrect ? geographyStreakRef.current + 1 : 0;

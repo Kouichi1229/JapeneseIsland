@@ -234,6 +234,17 @@ export default function Home() {
     } catch { /* ignore */ }
   }, []);
 
+  // 工藝島的「前往換裝台」以 /?customize=1 深連結直接開啟既有換裝台 Modal。
+  useEffect(() => {
+    try {
+      if (new URLSearchParams(window.location.search).get('customize') !== '1') return;
+      setCustomizerOpen(true);
+      const url = new URL(window.location.href);
+      url.searchParams.delete('customize');
+      window.history.replaceState(null, '', `${url.pathname}${url.hash}`);
+    } catch { /* ignore */ }
+  }, []);
+
   const select = useCallback((id: string) => {
     setSelected(id);
     setFocus(islands.find((island) => island.id === id)?.position ?? null);

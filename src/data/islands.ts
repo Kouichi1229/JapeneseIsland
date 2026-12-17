@@ -347,6 +347,25 @@ export const islands: Island[] = [
       { "id": "shrine-spot-2", "name": "手水舍", "description": "依序潔淨左手、右手、漱口，最後立起勺子。", "offset": [-6.0, 4.35], "kind": "garden" },
       { "id": "shrine-spot-3", "name": "拜殿與社務所", "description": "賽錢、搖鈴與二拜二拍手一拜，再到社務所收藏御朱印。", "offset": [6.0, 4.35], "kind": "museum" }
     ]
+  },
+  {
+    "id": "traditional-crafts",
+    "name": "和風職人體驗島",
+    "region": "culture",
+    "subtitle": "抹茶、藍染與練切和菓子的手作工坊",
+    "description": "三棟低面數工坊沿著石板路排開：竹林茶室、木造染坊與町家菓子屋。完成抹茶點茶、藍染與練切和菓子後，可免費解鎖既有換裝台的對應配件；流程為學習示意，實際工法依各流派。",
+    "themeColor": "#8a9e6b",
+    "radius": 11.5,
+    "position": [-40, 0, -68],
+    "landmarkType": "craft-workshops",
+    "landmarkName": "竹林茶室・藍染工坊・菓子屋",
+    "season": "autumn",
+    "prefecture": "日本全国・和風職人",
+    "spots": [
+      { "id": "craft-spot-1", "name": "竹林茶室", "description": "竹影搖曳的數寄屋茶室，刷一碗抹茶練習點茶。", "offset": [0, -6.15], "kind": "garden" },
+      { "id": "craft-spot-2", "name": "木造染坊", "description": "藍染甕與晾布架並排，摺布綁橡皮筋後浸染出對稱花紋。", "offset": [-6.0, 4.35], "kind": "market" },
+      { "id": "craft-spot-3", "name": "町家菓子屋", "description": "格子拉門與暖簾後，玻璃櫃陳列著四季練切和菓子。", "offset": [6.0, 4.35], "kind": "museum" }
+    ]
   }
 ];
 
@@ -361,6 +380,7 @@ export const islandBridges: [string, string][] = [
   // 文化群島：從助詞航道島分歧前往地理觀光島，再延伸至神社與御朱印島
   ["particle-island", "japan-geography"],
   ["japan-geography", "shrine-goshuin"],
+  ["shrine-goshuin", "traditional-crafts"],
   // 語意群島：九邊形外環依序串連，中央為富士山雲端試煉神殿
   ["voice-island", "extent-island"],
   ["extent-island", "conjecture-island"],

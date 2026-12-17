@@ -58,6 +58,12 @@ const ShrineIslandPage = dynamic(
   { ssr: false, loading: () => <main className="island-page"><p>正在載入神社與御朱印島…</p></main> },
 );
 
+// 和風職人體驗島（傳統工藝）也自帶 three.js 工坊場景，同樣以 ssr:false 動態載入。
+const CraftsIslandPage = dynamic(
+  () => import('../../../components/islands/traditional-crafts/CraftsIslandPage'),
+  { ssr: false, loading: () => <main className="island-page"><p>正在載入和風職人體驗島…</p></main> },
+);
+
 const grammarByIsland: Record<string, GrammarItem[]> = {
   'kana-island': kana.grammars, 'particle-island': particle.grammars, 'verb-island': verb.grammars, 'adjective-island': adjective.grammars,
   'reason-island': reason.grammars, 'contrast-island': contrast.grammars, 'time-island': time.grammars, 'condition-island': condition.grammars,
@@ -177,6 +183,7 @@ export default function IslandPage() {
   // 文化島沿用既有動態路由，不建立平行的 /islands/* app tree（見 EXISTING_SYSTEM_AUDIT.md §2）。
   if (islandId === 'japan-geography') return <GeographyIslandPage island={island} />;
   if (islandId === 'shrine-goshuin') return <ShrineIslandPage island={island} />;
+  if (islandId === 'traditional-crafts') return <CraftsIslandPage island={island} />;
 
   const isKarutaMode = islandId === 'verb-island' && tab === 'karuta';
 
