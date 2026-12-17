@@ -135,43 +135,37 @@ export const CRAFT_IDS = [
   "wagashi",
 ] as const satisfies readonly CraftId[];
 
-/** 工藝獎勵 slot 白名單（PRD §4.1、§7.3）。 */
+/** 工藝獎勵 slot 白名單：對齊既有換裝台的三個槽位。 */
 export const CRAFT_REWARD_SLOTS = [
-  "head",
-  "neck",
-  "handheld",
+  "headwear",
+  "outfit",
+  "pet",
 ] as const satisfies readonly CraftRewardSlot[];
 
 /**
  * 都道府縣輪廓向量來源與授權。
  *
- * 授權為 GFDL（GNU Free Documentation License），**不是 MIT、不是 CC0**：
- * 上游 README「ライセンス」段落明示本 SVG 以 Wikipedia「日本地図.svg」為基礎並以 GFDL 授權。
- * 上游 repository 內沒有 LICENSE 檔，README 也未指定 GFDL 版本，
- * 因此 PR 1B 匯入前必須與維護者確認條款，並固定實際採用的 commit。
- * 詳見 docs/cultural-islands/EXISTING_SYSTEM_AUDIT.md §10。
+ * 來源為 Natural Earth 10m Admin 1 – States, Provinces（**Public Domain**），
+ * 經 scripts/generate-prefecture-shapes.mjs 簡化後產生 prefectureShapes.ts。
+ * 未採用 geolonia/japanese-prefectures：該專案為 GFDL 且 repository 內無 LICENSE 檔，
+ * 授權條件不明確（見 EXISTING_SYSTEM_AUDIT.md §10）。
  */
 export const PREFECTURE_SHAPE_SOURCE = {
-  repository: "geolonia/japanese-prefectures",
-  repositoryUrl: "https://github.com/geolonia/japanese-prefectures",
-  file: "map-full.svg",
-  /** 稽核時（2026-12-17）觀測到的上游 HEAD；PR 1B 匯入時必須替換為實際固定的 commit。 */
-  auditedCommit: "90c5b4b8260de058d3db61b3cb8bfb6f67a81f9a",
-  upstreamDataUrl: "https://ja.wikipedia.org/wiki/ファイル:日本地図.svg",
-  licenseId: "GFDL",
-  licenseUrl: "https://www.gnu.org/licenses/fdl-1.3.html",
-  licenseVersionNoteZh:
-    "上游 README 僅標示 GFDL，未指定版本，且 repository 無 LICENSE 檔；匯入前需確認條款版本。",
-  upstreamNoticeJa:
-    "この SVG データは、Wikipedia の日本地図.svg をベースにしており、ライセンスは GFDL とします。",
+  dataset: "Natural Earth 10m Admin 1 – States, Provinces",
+  datasetUrl: "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+  repositoryUrl: "https://github.com/nvkelso/natural-earth-vector",
+  sourceFile: "geojson/ne_10m_admin_1_states_provinces.geojson",
+  licenseId: "Public Domain",
+  licenseUrl: "https://www.naturalearthdata.com/about/terms-of-use/",
+  generator: "scripts/generate-prefecture-shapes.mjs",
 } as const;
 
 /**
- * 每筆 PrefectureShape.sourceAttribution 的組版範本。
- * `{commit}` 由 PR 1B 以實際固定版本替換；保留 GFDL 與原典標示，不可改標 MIT。
+ * 每筆 PrefectureShape.sourceAttribution 使用的組版字串。
+ * 保留來源與授權標示；此資料為 Public Domain，不得標成 MIT 或 GFDL。
  */
-export const PREFECTURE_SHAPE_ATTRIBUTION_TEMPLATE =
-  "地図データ：geolonia/japanese-prefectures（map-full.svg @ {commit}）／原典：Wikipedia「日本地図.svg」／ライセンス：GFDL（GNU Free Documentation License、MIT ではありません）";
+export const PREFECTURE_SHAPE_ATTRIBUTION =
+  "Natural Earth 10m Admin 1 – States, Provinces（Public Domain）を簡略化して生成";
 
 /** 微縮地圖必須標示為學習用示意圖，不得宣稱行政界線或座標精準（PRD §7.1）。 */
 export const MAP_DISCLAIMER_ZH = "學習用示意地圖";

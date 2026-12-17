@@ -94,8 +94,8 @@ export interface PrefectureCultureItem {
   hasSpecialtyShop: boolean;
   /**
    * 既有特產店 registry（src/data/islandShops.ts）的 key 是「島嶼 ID」而非縣市 ID，
-   * 因此本欄位必須填島嶼 ID（例：`kana-island`），不可填 `kyoto` 這類縣市 ID。
-   * 詳見 docs/cultural-islands/EXISTING_SYSTEM_AUDIT.md §4.4（G-05）。
+   * 因此本欄位填島嶼 ID（例：`kana-island`），不可填 `kyoto` 這類縣市 ID。
+   * 多店縣市（京都府 4 間）的完整清單見 PREFECTURE_SHOP_ISLAND_IDS。
    */
   specialtyShopId?: string;
   specialtyFood?: LocalizedName & { descriptionZh: string };
@@ -151,7 +151,11 @@ export interface ShrineCultureItem {
 
 export type CraftId = "matcha" | "indigo" | "wagashi";
 
-export type CraftRewardSlot = "head" | "neck" | "handheld";
+/**
+ * 工藝獎勵槽位，對齊既有 360° 換裝台的三個槽位（見 EXISTING_SYSTEM_AUDIT.md §6）。
+ * 既有換裝台沒有 neck / handheld，因此不採用 PRD 初稿的 head / neck / handheld。
+ */
+export type CraftRewardSlot = "headwear" | "outfit" | "pet";
 
 export interface CraftReward {
   id: string;
@@ -200,4 +204,49 @@ export interface GeographyQuestion {
   choices: PrefectureId[];
   answer: PrefectureId;
   explanationZh: string;
+}
+
+/** 御朱印寫入參數（由 UI 產生日期與 SVG 後交給 PassportAdapter）。 */
+export interface GoshuinInput {
+  id: string;
+  title: string;
+  collectedAtISO: string;
+  /** UI 產生的 SVG 標記；不持久化（御朱印由 goshuinStyle 決定性重繪），僅在提供時檢查非空。 */
+  imageSvg?: string;
+  source: GoshuinSource;
+}
+
+/** 成功可附帶 idempotent 原因（already-collected / already-unlocked）。 */
+export type AdapterResult = { ok: true; reason?: string } | { ok: false; reason: string };
+
+/** 御朱印護照介面；實作包裝既有 `jli-progress`（`useProgress`），不建立第二套收藏。 */
+export interface PassportAdapter {
+  hasGoshuin(id: string): boolean;
+  addGoshuin(input: GoshuinInput): Promise<AdapterResult>;
+  getGoshuinRecords(): GoshuinRecord[];
+}
+
+/** 換裝台介面；實作包裝既有 `useProgress` 的 `unlockedCosmetics` 與免費解鎖方法。 */
+export interface AvatarWardrobeAdapter {
+  isUnlocked(itemId: string): boolean;
+  hasItem(itemId: string): boolean;
+  unlockItem(itemId: string): Promise<AdapterResult>;
+  getUnlockedItemIds(): string[];
+}
+
+/** 文化進度寫入動作（PRD §5.3）。 */
+export interface CultureProgressActions {
+  markPrefectureExplored(id: PrefectureId): void;
+  markShrineVisited(id: string): void;
+  collectGoshuin(shrineId: string): Promise<{ ok: boolean; reason?: string }>;
+  completeCraft(craftId: CraftId): Promise<{ ok: boolean; rewardItemId?: string; reason?: string }>;
+  recordGeographyAnswer(isCorrect: boolean): void;
+  recordSilhouetteAnswer(isCorrect: boolean): void;
+}
+
+/** 文化進度唯讀檢視（PRD §5.3）。 */
+export interface CultureProgressView extends CultureProgress {
+  isGoshuinCollected(shrineId: string): boolean;
+  isCraftCompleted(craftId: CraftId): boolean;
+  isRewardUnlocked(itemId: string): boolean;
 }

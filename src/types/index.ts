@@ -22,7 +22,9 @@ export type CharacterHeadwear =
   | 'snow-beanie'
   | 'bamboo-hat'
   | 'eboshi'
-  | 'fuji-goraiko-crown';
+  | 'fuji-goraiko-crown'
+  // 文化島工藝獎勵（活動限定）
+  | 'sakura-wagashi';
 export type CharacterHairstyle = 'short' | 'bob' | 'ponytail' | 'double-bun';
 export type CharacterHairColor = 'chestnut' | 'charcoal' | 'milk-tea' | 'sakura';
 export type CharacterOutfit =
@@ -34,8 +36,10 @@ export type CharacterOutfit =
   | 'ninja'
   | 'gold-haori'
   | 'shirakawa-cloak'
-  | 'hakone-yukata';
-export type CharacterPet = 'none' | 'shiba' | 'rabbit' | 'seagull' | 'kitsune';
+  | 'hakone-yukata'
+  // 文化島工藝獎勵（活動限定）
+  | 'indigo-dye-haori';
+export type CharacterPet = 'none' | 'shiba' | 'rabbit' | 'seagull' | 'kitsune' | 'matcha-bowl';
 /** 網美拍照模式的角色姿勢 */
 export type CharacterPose = 'none' | 'peace' | 'cheer' | 'sit';
 export type SpotKind = 'shrine' | 'tower' | 'bridge' | 'garden' | 'market' | 'mountain' | 'onsen' | 'castle' | 'lake' | 'museum';
@@ -80,6 +84,8 @@ export interface GrammarExample { japanese: string; chinese: string; context?: s
 export interface GrammarItem { id: string; islandId: string; pattern: string; jlptLevel: JLPTLevel; connection: string; nuanceTags: string[]; explanationZh: string; comparisonNote: string; restrictions?: string; examples: GrammarExample[]; relatedIds: string[] }
 export interface QuizItem { id: string; islandId: string; grammarId: string; type: 'multiple-choice' | 'fill-in'; question: string; options?: string[]; correctAnswers: string[]; explanation: string; jlptLevel: JLPTLevel }
 export interface UserProgress {
+  /** 文化島御朱印（神社 + 地理達人）。選用欄位，舊存檔缺欄位時視為空陣列。 */
+  culturalGoshuin?: import('../features/culture/types').GoshuinRecord[];
   completedGrammarIds: string[];
   completedQuizIds: string[];
   incorrectQuizIds: string[];

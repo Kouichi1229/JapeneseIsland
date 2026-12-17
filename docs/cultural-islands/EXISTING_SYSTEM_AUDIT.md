@@ -633,6 +633,8 @@ export const CULTURE_STORAGE_KEY = "jli-culture-progress";
 
 **本 PR 決議：** 先採 **選項 A（GFDL）**，並在 `constants.ts` 的 `PREFECTURE_SHAPE_SOURCE` 明確標示 `licenseId: "GFDL"`（**不得標 MIT**），同時把「GFDL 版本未指定、repo 無 LICENSE 檔」列為 PR 1B 待確認事項；若維護者要求純 MIT/CC0，才切換 B 或 C，且必須在 PR 1B 前更新 PRD §4.7 與本文件。
 
+> **PR 1B 補充決議（2026-12-17，取代上表選項 A）：** 維護者要求避開「GFDL 但 repo 無 LICENSE 檔」的授權風險，因此改用 **選項 B 的實作變體：Natural Earth 10m Admin 1（Public Domain）**。實際作法、轉換規則與已知限制見 `docs/cultural-islands/IMPLEMENTATION_NOTES.md`；`constants.ts` 的 `PREFECTURE_SHAPE_SOURCE` 已改為 `licenseId: "Public Domain"`，`prefectureShapes.ts` 每筆資料都帶 `sourceAttribution`。本節 §10.1–§10.3 的 geolonia 實測紀錄保留為歷史依據（未採用其資料）。
+
 ---
 
 ## 11. 其他既有資產（供文化島重用評估）
