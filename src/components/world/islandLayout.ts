@@ -9,6 +9,36 @@ export const SEASON_STYLE = {
 
 export const ACTOR_RADIUS = 0.28;
 
+/** 島嶼草地表面高度（島嶼本地座標）。 */
+export const ISLAND_SURFACE_Y = 0.56;
+
+/** 神社島山頂平台與石階參道的共用幾何常數（場景與碰撞高度共用）。 */
+export const SHRINE_PLATEAU_Y = 2.0;
+export const SHRINE_MOUND_Z = -3.6;
+export const SHRINE_PLATEAU_RADIUS = 4.4;
+export const SHRINE_STAIR_START_Z = 3.8;
+export const SHRINE_STAIR_END_Z = 0.8;
+export const SHRINE_STAIR_HALF_WIDTH = 1.9;
+
+/** 神社島階梯山丘高度：中央石階為連續斜坡，兩側為三層低面數台地。 */
+export function shrineTerrainHeight(x: number, z: number): number {
+  if (Math.abs(x) <= SHRINE_STAIR_HALF_WIDTH && z >= SHRINE_STAIR_END_Z && z <= SHRINE_STAIR_START_Z) {
+    const t = (SHRINE_STAIR_START_Z - z) / (SHRINE_STAIR_START_Z - SHRINE_STAIR_END_Z);
+    return ISLAND_SURFACE_Y + (SHRINE_PLATEAU_Y - ISLAND_SURFACE_Y) * Math.min(1, Math.max(0, t));
+  }
+  const radius = Math.hypot(x, z - SHRINE_MOUND_Z);
+  if (radius <= SHRINE_PLATEAU_RADIUS) return SHRINE_PLATEAU_Y;
+  if (radius <= 4.7) return 1.56;
+  if (radius <= 5.0) return 1.06;
+  return ISLAND_SURFACE_Y;
+}
+
+/** 玩家實際站立高度（世界座標需再乘上觀光場景的 SCALE）。 */
+export function islandGroundHeight(island: Island, x: number, z: number): number {
+  if (island.landmarkType === 'shrine-goshuin') return shrineTerrainHeight(x, z);
+  return ISLAND_SURFACE_Y;
+}
+
 /** 環島樹木配置（+Z 方向保留為入口廣場，不種樹） */
 export function treeLayout(radius: number, spots: { offset: [number, number] }[] = []) {
   return Array.from({ length: 8 }, (_, index) => {
@@ -47,7 +77,15 @@ export function islandObstacles(island: Island, includeSpots = false): IslandObs
   const [shopX, shopZ] = islandShopPosition(radius);
   obstacles.push({ x: shopX, z: shopZ, radius: 0.42 });
   for (const tree of treeLayout(radius, island.spots)) obstacles.push({ x: tree.x, z: tree.z, radius: 0.26 });
-  obstacles.push({ x: 0, z: 0, radius: Math.max(1.05, radius * 0.15) });
+  if (island.landmarkType === 'shrine-goshuin') {
+    // 中央改為可步行的石階山丘；只阻擋山頂拜殿本體，讓角色能走上階梯參拜。
+    obstacles.push({ x: 0, z: SHRINE_MOUND_Z, radius: 2.35 });
+  } else if (island.landmarkType === 'japan-map') {
+    // 大型全像投影底座：角色可沿底座外圍仰望懸浮列島。
+    obstacles.push({ x: 0, z: 0, radius: 3.2 });
+  } else {
+    obstacles.push({ x: 0, z: 0, radius: Math.max(1.05, radius * 0.15) });
+  }
   if (includeSpots) {
     for (const spot of island.spots) obstacles.push({ x: spot.offset[0], z: spot.offset[1], radius: 1.05 });
   }

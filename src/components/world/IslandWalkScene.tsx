@@ -12,7 +12,7 @@ import EasterEggCast, { easterEggSlotsForIsland } from './EasterEggNpc';
 import NpcSpeechBubble from './NpcSpeechBubble';
 import { Adventurer, Birds, Clouds, IslandView, NPC_LINES, Ocean, SkyDome, TourBalloons, type WorldTheme } from './WorldScene';
 import { NIGHT_FOG } from './nightLighting';
-import { islandShopPosition, islandSpawnPoint, resolveIslandPosition } from './islandLayout';
+import { islandGroundHeight, islandShopPosition, islandSpawnPoint, resolveIslandPosition } from './islandLayout';
 
 /** 單島觀光箱庭：地形放大倍率 */
 const SCALE = 1.5;
@@ -59,7 +59,7 @@ function GroundClickCatcher({ radius, onClick }: { radius: number; onClick: (x: 
   </mesh>;
 }
 
-function EntrancePlaza({ z, theme }: { z: number; theme: WorldTheme }) {
+function EntrancePlaza({ z, theme, showTorii = true }: { z: number; theme: WorldTheme; showTorii?: boolean }) {
   return <group position={[0, GROUND_Y + 0.01, z]}>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]} receiveShadow>
       <circleGeometry args={[3.3, 30]} />
@@ -69,14 +69,14 @@ function EntrancePlaza({ z, theme }: { z: number; theme: WorldTheme }) {
       <ringGeometry args={[3.12, 3.32, 34]} />
       <meshStandardMaterial color={theme === 'night' ? '#7c8798' : '#b9ae9b'} roughness={0.9} />
     </mesh>
-    <group position={[0, 0, -3.05]}>
+    {showTorii && <group position={[0, 0, -3.05]}>
       {[-0.95, 0.95].map((x) => <mesh key={x} position={[x, 0.95, 0]} castShadow>
         <cylinderGeometry args={[0.11, 0.13, 1.9, 6]} />
         <meshStandardMaterial color="#c2452f" roughness={0.85} flatShading />
       </mesh>)}
       <mesh position={[0, 1.92, 0]} castShadow><boxGeometry args={[2.55, 0.2, 0.34]} /><meshStandardMaterial color="#8c3327" roughness={0.85} flatShading /></mesh>
       <mesh position={[0, 1.68, 0]}><boxGeometry args={[1.95, 0.12, 0.26]} /><meshStandardMaterial color="#e26d51" roughness={0.85} flatShading /></mesh>
-    </group>
+    </group>}
     <Html position={[0, 0.14, 3.1]} center distanceFactor={26} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
       <span className="walk-plaza-tag">⛩️ 入口廣場</span>
     </Html>
@@ -114,9 +114,18 @@ function TouristNpc({ island, index, player }: { island: Island; index: number; 
 
   const route = useMemo(() => {
     const radius = island.radius ?? 3.5;
-    const stops = island.spots.map((spot) => new THREE.Vector3(spot.offset[0] * 0.74 * SCALE, GROUND_Y, spot.offset[1] * 0.74 * SCALE));
-    stops.push(new THREE.Vector3(0, GROUND_Y, radius * 0.55 * SCALE));
-    stops.push(new THREE.Vector3(-radius * 0.45 * SCALE, GROUND_Y, -radius * 0.2 * SCALE));
+    const groundAt = (x: number, z: number) => islandGroundHeight(island, x / SCALE, z / SCALE) * SCALE;
+    const stops = island.spots.map((spot) => {
+      const x = spot.offset[0] * 0.74 * SCALE;
+      const z = spot.offset[1] * 0.74 * SCALE;
+      return new THREE.Vector3(x, groundAt(x, z), z);
+    });
+    const outerX = 0;
+    const outerZ = radius * 0.55 * SCALE;
+    const sideX = -radius * 0.45 * SCALE;
+    const sideZ = -radius * 0.2 * SCALE;
+    stops.push(new THREE.Vector3(outerX, groundAt(outerX, outerZ), outerZ));
+    stops.push(new THREE.Vector3(sideX, groundAt(sideX, sideZ), sideZ));
     return stops;
   }, [island]);
 
@@ -167,6 +176,7 @@ function TouristNpc({ island, index, player }: { island: Island; index: number; 
       state.current.moving = false;
     }
 
+    position.current.y = islandGroundHeight(island, position.current.x / SCALE, position.current.z / SCALE) * SCALE;
     npc.position.copy(position.current);
     npc.rotation.y = yaw.current;
     if (camera.current) camera.current.visible = pause.current > 0;
@@ -220,8 +230,8 @@ export default function IslandWalkScene({
   const radius = island.radius ?? 3.5;
   const spawn = useMemo(() => {
     const [x, z] = islandSpawnPoint(radius);
-    return new THREE.Vector3(x * SCALE, GROUND_Y, z * SCALE);
-  }, [radius]);
+    return new THREE.Vector3(x * SCALE, islandGroundHeight(island, x, z) * SCALE, z * SCALE);
+  }, [island, radius]);
 
   const actor = useRef(spawn.clone());
   const handledActionSignal = useRef(0);
@@ -244,8 +254,9 @@ export default function IslandWalkScene({
 
   const walkTo = useCallback((worldX: number, worldZ: number) => {
     const resolved = resolveIslandPosition(island, worldX / SCALE, worldZ / SCALE, { includeSpots: true });
-    walkTarget.current = new THREE.Vector3(resolved.x * SCALE, GROUND_Y, resolved.z * SCALE);
-    setRipple({ key: ++rippleKey.current, position: [resolved.x * SCALE, GROUND_Y + 0.02, resolved.z * SCALE] });
+    const y = islandGroundHeight(island, resolved.x, resolved.z) * SCALE;
+    walkTarget.current = new THREE.Vector3(resolved.x * SCALE, y, resolved.z * SCALE);
+    setRipple({ key: ++rippleKey.current, position: [resolved.x * SCALE, y + 0.02, resolved.z * SCALE] });
   }, [island]);
 
   const walkToSpot = useCallback((spot: IslandSpot) => {
@@ -343,7 +354,7 @@ export default function IslandWalkScene({
         (actor.current.z + moveZ * speed * delta) / SCALE,
         { includeSpots: true, move: { x: moveX * speed * delta / SCALE, z: moveZ * speed * delta / SCALE } },
       );
-      actor.current.set(resolved.x * SCALE, GROUND_Y, resolved.z * SCALE);
+      actor.current.set(resolved.x * SCALE, islandGroundHeight(island, resolved.x, resolved.z) * SCALE, resolved.z * SCALE);
       direction.current = Math.atan2(moveX, moveZ);
       moving.current = true;
     } else {
@@ -441,12 +452,13 @@ export default function IslandWalkScene({
         showLabel={false}
         onGroundClick={walkTo}
         nightGlow
+        walkMode
       />
     </group>
     <TouristNpcs island={island} player={actor} mobile={mobile} />
     <EasterEggCast islandId={island.id} slots={eggSlots} player={actor} groundY={GROUND_Y} onNpcMessage={onNpcMessage} distanceFactor={12} />
     <GroundClickCatcher radius={radius} onClick={walkTo} />
-    <EntrancePlaza z={spawn.z} theme={theme} />
+    <EntrancePlaza z={spawn.z} theme={theme} showTorii={island.landmarkType !== 'shrine-goshuin'} />
     <Adventurer actor={actor} moving={moving} direction={direction} appearance={appearance} />
     {ripple && <ClickRipple key={ripple.key} position={ripple.position} />}
   </>;
