@@ -67,7 +67,7 @@ export default function PrefectureInfoPanel({ prefecture, explored, onClose }: P
     <p className="geo-info-zh">{prefecture.nameZh}</p>
     <p className="geo-info-explored">{explored ? "✓ 已探索，已記錄到地理護照" : "尚未探索：本次點擊會記錄至地理護照"}</p>
 
-    <div className="geo-info-tabs" role="tablist" aria-label="縣市資訊分類">
+    <div className="geo-info-tabs grid grid-cols-3" role="tablist" aria-label="縣市資訊分類">
       {INFO_TABS.map((item) => <button
         key={item.id}
         type="button"
@@ -75,7 +75,7 @@ export default function PrefectureInfoPanel({ prefecture, explored, onClose }: P
         id={`geo-info-tab-${item.id}`}
         aria-selected={tab === item.id}
         aria-controls={`geo-info-panel-${item.id}`}
-        className={`geo-info-tab ${tab === item.id ? "active" : ""}`}
+        className={`geo-info-tab min-w-0 px-1.5 text-xs whitespace-nowrap ${tab === item.id ? "active" : ""}`}
         onClick={() => setTab(item.id)}
       >
         <span aria-hidden="true">{item.icon}</span>{item.label}
