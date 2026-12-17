@@ -9,7 +9,7 @@ import { useCultureProgress } from "@/features/culture/hooks/useCultureProgress"
 import { GOSHUIN_DISCLAIMER_ZH, GEOGRAPHY_MASTER_GOSHUIN_ID } from "@/features/culture/constants";
 import { SHRINE_BY_ID } from "@/data/culture/shrines";
 import type { ShrineStationId } from "@/data/culture/shrineRituals";
-import { playUiClick } from "@/utils/soundEffects";
+import { playDangoChime, playUiClick } from "@/utils/soundEffects";
 import ShrineIslandScene from "./ShrineIslandScene";
 import ShrineApproach from "./ShrineApproach";
 import ShrineSelector from "./ShrineSelector";
@@ -23,6 +23,7 @@ const DEFAULT_SHRINE_ID = "fushimi-inari";
  *
  * 3D 參道場景只佔自己的容器，圖鑑、參拜流程與御朱印預覽都是 DOM Modal；
  * 任一 Modal 開啟時停用 render loop。BGM 沿用既有 BgmManager 的 islands 曲目。
+ * 御朱印採「先參拜、後蓋章」：visitedShrineIds 沒有這座神社時，社務所不會頒發御朱印。
  */
 export default function ShrineIslandPage({ island }: { island: Island }) {
   const mobile = useMobileViewport();
@@ -31,7 +32,6 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
 
   const [selectedShrineId, setSelectedShrineId] = useState(DEFAULT_SHRINE_ID);
   const [station, setStation] = useState<ShrineStationId>("torii");
-  const [ritualCompleted, setRitualCompleted] = useState(false);
   const [ritualOpen, setRitualOpen] = useState(false);
   const [previewShrineId, setPreviewShrineId] = useState<string | null>(null);
 
@@ -48,10 +48,19 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
   const collectedCount = shrines.filter((shrine) => collectedIds.has(shrine.id)).length;
   const geographyMasterCollected = culture.isGoshuinCollected(GEOGRAPHY_MASTER_GOSHUIN_ID);
   const selectedRecord = culture.collectedGoshuin.find((record) => record.shrineId === selectedShrine.id);
+  const selectedRitualDone = culture.visitedShrineIds.includes(selectedShrine.id);
   const previewShrine = previewShrineId ? SHRINE_BY_ID[previewShrineId] : undefined;
   const previewRecord = previewShrineId
     ? culture.collectedGoshuin.find((record) => record.shrineId === previewShrineId)
     : undefined;
+
+  const startRitualFor = useCallback((shrineId: string) => {
+    setSelectedShrineId(shrineId);
+    setStation("torii");
+    setPreviewShrineId(null);
+    setRitualOpen(true);
+    playUiClick();
+  }, []);
 
   const handleSelectStation = useCallback((next: ShrineStationId) => {
     playUiClick();
@@ -62,26 +71,33 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
   const handleShrineSelect = useCallback((id: string) => {
     setSelectedShrineId(id);
     setStation("torii");
-    setRitualCompleted(false);
     playUiClick();
   }, []);
 
   const handleRitualFinished = useCallback(() => {
     culture.markShrineVisited(selectedShrine.id);
-    setRitualCompleted(true);
+    playDangoChime();
   }, [culture, selectedShrine.id]);
 
   // 社務所只在該社御朱印入手後才打勾，避免「參拜完成」被誤讀成「已收藏」。
   const completedStations = useMemo<ShrineStationId[]>(() => {
-    const stations: ShrineStationId[] = ritualCompleted ? ["torii", "temizuya", "haiden"] : [];
+    const stations: ShrineStationId[] = selectedRitualDone ? ["torii", "temizuya", "haiden"] : [];
     if (selectedRecord) stations.push("shamusho");
     return stations;
-  }, [ritualCompleted, selectedRecord]);
+  }, [selectedRitualDone, selectedRecord]);
 
   const openPreview = useCallback((id: string) => {
     setPreviewShrineId(id);
     playUiClick();
   }, []);
+
+  const handleCollect = useCallback(async (shrineId: string) => {
+    if (!culture.visitedShrineIds.includes(shrineId)) {
+      startRitualFor(shrineId);
+      return { ok: false, reason: "ritual-required" };
+    }
+    return culture.collectGoshuin(shrineId);
+  }, [culture, startRitualFor]);
 
   const modalOpen = ritualOpen || Boolean(previewShrineId);
 
@@ -117,6 +133,7 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
         <ShrineApproach
           currentStation={station}
           completedStations={completedStations}
+          ritualCompleted={selectedRitualDone}
           onSelect={handleSelectStation}
         />
 
@@ -131,10 +148,12 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
           <p className="shrine-selected-etiquette">⛩️ {selectedShrine.etiquetteNoteZh}</p>
           {selectedRecord
             ? <p className="shrine-selected-collected">✓ 已收藏（{selectedRecord.eraLabel}）</p>
-            : <p className="shrine-selected-collected is-empty">尚未收藏這座神社的御朱印</p>}
+            : selectedRitualDone
+              ? <p className="shrine-selected-collected is-ready">🖋️ 參拜完成，社務所已蓋章，可收藏御朱印</p>
+              : <p className="shrine-selected-collected is-empty">尚未參拜，社務所不會頒發御朱印</p>}
           <div className="shrine-selected-actions">
-            <button type="button" className="shrine-primary-button" onClick={() => setRitualOpen(true)}>
-              🙏 開始參拜禮儀
+            <button type="button" className="shrine-primary-button" onClick={() => startRitualFor(selectedShrine.id)}>
+              {selectedRitualDone ? "🙏 再次參拜祈願" : "🙏 開始參拜祈願"}
             </button>
             <button type="button" className="shrine-ghost-button" onClick={() => openPreview(selectedShrine.id)}>
               🔍 查看御朱印
@@ -145,8 +164,8 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
     </div>
 
     <p className="shrine-flow-hint">
-      參拜流程：鳥居前一禮 → 手水舍（左手 → 右手 → 漱口 → 立起勺子）→ 拜殿（賽錢 → 搖鈴 → 二拜 → 二拍手 → 許願 → 一拜）→ 社務所收藏御朱印。
-      出雲大社等神社的拍手次數不同，流程中會另外提示。
+      參拜流程：鳥居前一禮 → 手水舍（左手 → 右手 → 漱口 → 立起勺子）→ 拜殿（投賽錢 → 搖鈴 → 二拜 → 二拍手 → 許願 → 一拜）→ 社務所蓋章頒發御朱印。
+      出雲大社等神社的拍手次數不同，流程中會另外提示；御朱印必須完成參拜禮儀後才能收藏。
     </p>
 
     <ShrineSelector
@@ -170,8 +189,10 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
     {previewShrine && <GoshuinPreview
       shrine={previewShrine}
       collectedRecord={previewRecord}
+      visitedShrineIds={culture.visitedShrineIds}
       onClose={() => setPreviewShrineId(null)}
-      onCollect={() => culture.collectGoshuin(previewShrine.id)}
+      onStartRitual={() => startRitualFor(previewShrine.id)}
+      onCollect={() => handleCollect(previewShrine.id)}
     />}
   </main>;
 }

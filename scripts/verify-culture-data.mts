@@ -74,7 +74,8 @@ import { createAvatarWardrobeAdapter } from "@/features/culture/adapters/avatarW
 import { createPassportAdapter } from "@/features/culture/adapters/passportAdapter";
 import { createDefaultCultureProgress, migrateCultureProgress } from "@/features/culture/persistence/cultureMigration";
 import { loadCultureProgress, saveCultureProgress, type CultureStorageLike } from "@/features/culture/persistence/cultureStorage";
-import { buildGoshuinScene, isValidGoshuinStyle, serializeGoshuinScene } from "@/features/culture/svg/goshuinScene";
+import { buildGoshuinScene, GOSHUIN_LAYOUT, GOSHUIN_SEAL_TEXT_FILL, isValidGoshuinStyle, serializeGoshuinScene } from "@/features/culture/svg/goshuinScene";
+import { getGoshuinGateState, isShrineRitualCompleted } from "@/features/culture/shrineRitualGate";
 import { getGoshuinDisplayItem } from "@/features/culture/selectors";
 import type { CultureProgress, GoshuinRecord } from "@/features/culture/types";
 import {
@@ -485,12 +486,58 @@ check("例外說明非空", Object.values(SHRINE_RITUAL_VARIANTS).every((variant
 // ---------------------------------------------------------------- goshuin svg
 section("13. 八神社御朱印 SVG");
 const goshuinSerials = new Set<string>();
+
+interface Box { left: number; right: number; top: number; bottom: number }
+function textBox(primitive: { x: number; y: number; text: string; size: number }): Box {
+  const halfWidth = (primitive.size * 0.62 * Array.from(primitive.text).length) / 2;
+  return {
+    left: primitive.x - halfWidth,
+    right: primitive.x + halfWidth,
+    top: primitive.y - primitive.size * 0.9,
+    bottom: primitive.y + primitive.size * 0.25,
+  };
+}
+function boxesOverlap(a: Box, b: Box): boolean {
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+}
+const stampBox: Box = {
+  left: GOSHUIN_LAYOUT.stamp.cx - GOSHUIN_LAYOUT.stamp.size / 2,
+  right: GOSHUIN_LAYOUT.stamp.cx + GOSHUIN_LAYOUT.stamp.size / 2,
+  top: GOSHUIN_LAYOUT.stamp.cy - GOSHUIN_LAYOUT.stamp.size / 2,
+  bottom: GOSHUIN_LAYOUT.stamp.cy + GOSHUIN_LAYOUT.stamp.size / 2,
+};
+const cornerSealBox: Box = {
+  left: GOSHUIN_LAYOUT.cornerSeal.x - GOSHUIN_LAYOUT.cornerSeal.size / 2,
+  right: GOSHUIN_LAYOUT.cornerSeal.x + GOSHUIN_LAYOUT.cornerSeal.size / 2,
+  top: GOSHUIN_LAYOUT.cornerSeal.y - GOSHUIN_LAYOUT.cornerSeal.size / 2,
+  bottom: GOSHUIN_LAYOUT.cornerSeal.y + GOSHUIN_LAYOUT.cornerSeal.size / 2,
+};
+
+check("紅印縮小並落在內框內", stampBox.left > 18 && stampBox.right < 222 && stampBox.top > 18 && stampBox.bottom < 302, stampBox);
+check("左下朱印落在內框內", cornerSealBox.left > 18 && cornerSealBox.right < 222 && cornerSealBox.top > 18 && cornerSealBox.bottom < 302, cornerSealBox);
+check("直書題字欄與紅印左右分開", GOSHUIN_LAYOUT.calligraphyX + 18 < stampBox.left, { calligraphyX: GOSHUIN_LAYOUT.calligraphyX, stampLeft: stampBox.left });
+check("令和日期欄與紅印左右分開", GOSHUIN_LAYOUT.dateX - 8 > stampBox.right, { dateX: GOSHUIN_LAYOUT.dateX, stampRight: stampBox.right });
+check("直書題字欄在左下朱印上方留白", GOSHUIN_LAYOUT.calligraphyTop + 7 * 28 + 8 < cornerSealBox.top, { calligraphyBottom: GOSHUIN_LAYOUT.calligraphyTop + 7 * 28 + 8, sealTop: cornerSealBox.top });
+
 for (const shrine of SHRINES) {
   check(`${shrine.id} 樣式合法`, isValidGoshuinStyle(shrine.goshuinStyle));
   const scene = buildGoshuinScene(shrine.goshuinStyle, "令和八年十二月十七日", { title: shrine.nameJa });
   check(`${shrine.id} 有固定 viewBox`, scene.viewBox === "0 0 240 320", scene.viewBox);
   check(`${shrine.id} 圖元數量合理`, scene.primitives.length >= 10, scene.primitives.length);
   check(`${shrine.id} 印形有實際幾何`, scene.primitives.some((primitive) => primitive.kind === "path" || primitive.kind === "circle" || primitive.kind === "rect"));
+
+  const layoutTexts = scene.primitives.filter((primitive) => primitive.kind === "text" && primitive.fill !== GOSHUIN_SEAL_TEXT_FILL);
+  check(`${shrine.id} 題字/日期不壓紅印`,
+    layoutTexts.every((primitive) => primitive.kind !== "text" || !boxesOverlap(textBox(primitive), stampBox)),
+    layoutTexts.filter((primitive) => primitive.kind === "text" && boxesOverlap(textBox(primitive), stampBox)));
+  check(`${shrine.id} 題字/日期不壓左下朱印`,
+    layoutTexts.every((primitive) => primitive.kind !== "text" || !boxesOverlap(textBox(primitive), cornerSealBox)),
+    layoutTexts.filter((primitive) => primitive.kind === "text" && boxesOverlap(textBox(primitive), cornerSealBox)));
+
+  const compactScene = buildGoshuinScene(shrine.goshuinStyle, "令和八年十二月十七日", { title: shrine.nameJa, compact: true });
+  const compactTexts = compactScene.primitives.filter((primitive) => primitive.kind === "text" && primitive.fill !== GOSHUIN_SEAL_TEXT_FILL);
+  check(`${shrine.id} 縮圖版題字/日期不壓紅印`,
+    compactTexts.every((primitive) => primitive.kind !== "text" || !boxesOverlap(textBox(primitive), stampBox)));
 
   const svg = serializeGoshuinScene(scene);
   check(`${shrine.id} 可獨立輸出 SVG`, svg.startsWith("<svg ") && svg.endsWith("</svg>"));
@@ -803,6 +850,24 @@ check("授予被拒時不標記完成", rejectedMarks === 0, rejectedMarks);
 
 const unknownCraft = await completeCraftWithStore("origami", craftStore);
 check("未知工藝不發獎", unknownCraft.ok === false && unknownCraft.reason === "unknown-craft", unknownCraft);
+
+// ---------------------------------------------------------------- goshuin gate
+section("17. 御朱印參拜門檻");
+check("未參拜時神社不列入已完成", !isShrineRitualCompleted([], "ise-jingu"));
+check("參拜後神社列入已完成", isShrineRitualCompleted(["ise-jingu"], "ise-jingu"));
+check("只參拜別社不算完成", !isShrineRitualCompleted(["asakusa"], "ise-jingu"));
+for (const shrine of SHRINES) {
+  check(`${shrine.id} 未參拜時為 ritual-required`,
+    getGoshuinGateState({ shrineId: shrine.id, collected: false, visitedShrineIds: [] }) === "ritual-required");
+  check(`${shrine.id} 參拜後為 ready`,
+    getGoshuinGateState({ shrineId: shrine.id, collected: false, visitedShrineIds: [shrine.id] }) === "ready");
+  check(`${shrine.id} 已收藏時為 collected`,
+    getGoshuinGateState({ shrineId: shrine.id, collected: true, visitedShrineIds: [] }) === "collected");
+  check(`${shrine.id} 別社參拜不影響本社`,
+    getGoshuinGateState({ shrineId: shrine.id, collected: false, visitedShrineIds: SHRINES.filter((entry) => entry.id !== shrine.id).map((entry) => entry.id) }) === "ritual-required");
+}
+check("未知神社 ID 未參拜仍為 ritual-required",
+  getGoshuinGateState({ shrineId: "no-such-shrine", collected: false, visitedShrineIds: [] }) === "ritual-required");
 
 console.log(`\n${failures === 0 ? "PASS" : "FAIL"}: ${checks - failures}/${checks} checks passed`);
 if (failures > 0) process.exit(1);

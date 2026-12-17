@@ -168,6 +168,32 @@ export function playSpotCheckIn() {
   tone({ frequency: 2093, duration: 0.16, type: 'sine', gain: 0.03, delay: 0.17 });
 }
 
+/** 神社參拜：五円投入賽錢箱的金屬叮噹＋木箱共鳴 */
+export function playCoinDrop() {
+  if (!soundEnabled) return;
+  noiseBurst(0.04, 0.16, 0, 5200);
+  tone({ frequency: 1760, duration: 0.1, type: 'triangle', gain: 0.11 });
+  tone({ frequency: 2637, duration: 0.16, type: 'sine', gain: 0.07, delay: 0.03 });
+  tone({ frequency: 1046.5, duration: 0.2, type: 'sine', gain: 0.08, delay: 0.12 });
+  noiseBurst(0.18, 0.09, 0.14, 820);
+}
+
+/** 神社參拜：搖響鈴緒的清脆鈴聲 */
+export function playSuzuBell() {
+  if (!soundEnabled) return;
+  noiseBurst(0.2, 0.07, 0, 6200);
+  [1568, 2093, 2637, 3136].forEach((frequency, index) => {
+    tone({
+      frequency,
+      duration: 0.46 - index * 0.06,
+      type: 'sine',
+      gain: 0.055 - index * 0.008,
+      delay: index * 0.022,
+    });
+  });
+  tone({ frequency: 392, duration: 0.26, type: 'triangle', gain: 0.05, delay: 0.02 });
+}
+
 /** 按鈕點擊／分頁切換：極輕柔的木質按鍵聲 */
 export function playUiClick() {
   if (!soundEnabled) return;

@@ -8,6 +8,7 @@ import { toReiwaLabel } from "../date/japaneseEra";
 import { createAvatarWardrobeAdapter, isKnownCosmeticId } from "../adapters/avatarWardrobeAdapter";
 import { completeCraftWithStore } from "../crafts/craftCompletion";
 import { createPassportAdapter } from "../adapters/passportAdapter";
+import { isShrineRitualCompleted } from "../shrineRitualGate";
 import { createDefaultCultureProgress, loadCultureProgress, saveCultureProgress, getBrowserStorage } from "../persistence/cultureStorage";
 import type { CultureProgress, CultureProgressActions, CultureProgressView, GoshuinRecord, PrefectureId } from "../types";
 
@@ -121,6 +122,10 @@ export function useCultureProgress(options: UseCultureProgressOptions = {}): Cul
   const collectGoshuin = useCallback((shrineId: string) => {
     const shrine = SHRINE_BY_ID[shrineId];
     if (!shrine) return Promise.resolve({ ok: false, reason: "unknown-shrine" });
+    // 資料層再擋一次：沒完成參拜禮儀就不得寫入護照（UI 也會鎖住收藏按鈕）。
+    if (!isShrineRitualCompleted(progressRef.current.visitedShrineIds, shrineId)) {
+      return Promise.resolve({ ok: false, reason: "ritual-required" });
+    }
     return writeGoshuin(shrineId, shrine.nameZh, "culture-island");
   }, [writeGoshuin]);
 
