@@ -20,6 +20,14 @@ import { PREFECTURE_SHAPES } from "@/data/culture/prefectureShapes";
 import { SHRINES } from "@/data/culture/shrines";
 import { CRAFTS } from "@/data/culture/crafts";
 import { GEOGRAPHY_QUESTIONS } from "@/data/culture/geographyQuiz";
+import {
+  DEFAULT_SANPAI_VARIANT,
+  SHRINE_RITUAL_VARIANTS,
+  SHRINE_STATIONS,
+  TEMIZU_STEPS,
+  getSanpaiSteps,
+  isSanpaiVariantException,
+} from "@/data/culture/shrineRituals";
 import { COSMETIC_ITEMS } from "@/data/cosmetics";
 import { findIslandShop } from "@/data/islandShops";
 import { CRAFT_REWARD_SLOTS, CULTURE_STORAGE_KEY, GEOGRAPHY_MASTER_GOSHUIN_ID, GOSHUIN_STAMP_SHAPES, PREFECTURE_IDS } from "@/features/culture/constants";
@@ -28,6 +36,8 @@ import { createAvatarWardrobeAdapter } from "@/features/culture/adapters/avatarW
 import { createPassportAdapter } from "@/features/culture/adapters/passportAdapter";
 import { createDefaultCultureProgress, migrateCultureProgress } from "@/features/culture/persistence/cultureMigration";
 import { loadCultureProgress, saveCultureProgress, type CultureStorageLike } from "@/features/culture/persistence/cultureStorage";
+import { buildGoshuinScene, isValidGoshuinStyle, serializeGoshuinScene } from "@/features/culture/svg/goshuinScene";
+import { getGoshuinDisplayItem } from "@/features/culture/selectors";
 import type { CultureProgress, GoshuinRecord } from "@/features/culture/types";
 import {
   expandViewBoxForRotation,
@@ -196,6 +206,8 @@ check("2019-05-01 為令和元年", toReiwaLabel(new Date("2019-04-30T15:00:00Z"
 check("2020-01-01 為令和二年", toReiwaLabel(new Date("2020-01-01T03:00:00Z")) === "令和二年一月一日", toReiwaLabel(new Date("2020-01-01T03:00:00Z")));
 check("2026-12-17 為令和八年", toReiwaLabel(new Date("2026-12-17T03:00:00Z")) === "令和八年十二月十七日", toReiwaLabel(new Date("2026-12-17T03:00:00Z")));
 check("跨時區以東京日為準", toReiwaLabel(new Date("2025-12-31T16:00:00Z")) === "令和八年一月一日", toReiwaLabel(new Date("2025-12-31T16:00:00Z")));
+check("東京 23:59 仍為 12/17", toReiwaLabel(new Date("2026-12-17T14:59:59Z")) === "令和八年十二月十七日", toReiwaLabel(new Date("2026-12-17T14:59:59Z")));
+check("東京跨日 00:00 為 12/18", toReiwaLabel(new Date("2026-12-17T15:00:00Z")) === "令和八年十二月十八日", toReiwaLabel(new Date("2026-12-17T15:00:00Z")));
 
 // ---------------------------------------------------------------- adapters
 section("8. Adapter 冪等性");
@@ -379,6 +391,148 @@ for (const shape of PREFECTURE_SHAPES) {
     });
   }
 }
+
+// ---------------------------------------------------------------- shrine rituals
+section("12. 神社參拜流程資料");
+check("參道 4 個站點", SHRINE_STATIONS.length === 4, SHRINE_STATIONS.length);
+check("站點順序 torii→temizuya→haiden→shamusho",
+  SHRINE_STATIONS.map((station) => station.id).join(",") === "torii,temizuya,haiden,shamusho",
+  SHRINE_STATIONS.map((station) => station.id));
+SHRINE_STATIONS.forEach((station, index) => {
+  check(`${station.id} 排序為 ${index + 1}`, station.order === index + 1, station.order);
+  check(`${station.id} 有中日文說明`, station.nameJa.length > 0 && station.nameZh.length > 0 && station.descriptionZh.length > 0);
+});
+
+check("手水 4 個步驟", TEMIZU_STEPS.length === 4, TEMIZU_STEPS.length);
+check("手水順序 左手→右手→漱口→立起勺子",
+  TEMIZU_STEPS.map((step) => step.id).join(",") === "left-hand,right-hand,rinse-mouth,stand-ladle",
+  TEMIZU_STEPS.map((step) => step.id));
+TEMIZU_STEPS.forEach((step, index) => check(`手水 ${step.id} 排序為 ${index + 1}`, step.order === index + 1, step.order));
+
+const generalSteps = getSanpaiSteps(DEFAULT_SANPAI_VARIANT);
+check("一般流程共 6 個步驟", generalSteps.length === 6, generalSteps.map((step) => step.key));
+check("一般流程先賽錢再搖鈴", generalSteps[0]?.action === "coin" && generalSteps[1]?.action === "bell", generalSteps.map((step) => step.action));
+check("一般流程為二拜", generalSteps.find((step) => step.key === "bow-before")?.count === 2);
+check("一般流程為二拍手", generalSteps.find((step) => step.action === "clap")?.count === 2);
+check("一般流程為一拜", generalSteps.find((step) => step.key === "bow-after")?.count === 1);
+check("一般流程順序為 賽錢→鈴→拜→拍手→許願→拜",
+  generalSteps.map((step) => step.action).join(",") === "coin,bell,bow,clap,wish,bow",
+  generalSteps.map((step) => step.action));
+check("每個參拜步驟都有中日文說明",
+  generalSteps.every((step) => step.titleJa.length > 0 && step.titleZh.length > 0 && step.instructionZh.length > 0));
+
+const izumoVariant = SHRINE_RITUAL_VARIANTS["izumo-taisha"];
+check("出雲大社為四拍手", izumoVariant?.clapCount === 4, izumoVariant?.clapCount);
+const izumoSteps = izumoVariant ? getSanpaiSteps(izumoVariant) : [];
+check("出雲流程拍手步驟為 4 次", izumoSteps.find((step) => step.action === "clap")?.count === 4);
+check("出雲大社被標記為例外", isSanpaiVariantException("izumo-taisha"));
+check("一般神社不誤標例外", !isSanpaiVariantException("ise-jingu") && !isSanpaiVariantException());
+check("例外神社 ID 都存在於八社", Object.keys(SHRINE_RITUAL_VARIANTS).every((id) => SHRINES.some((shrine) => shrine.id === id)));
+check("例外說明非空", Object.values(SHRINE_RITUAL_VARIANTS).every((variant) => variant.noteZh.length > 0 && variant.summaryZh.length > 0));
+
+// ---------------------------------------------------------------- goshuin svg
+section("13. 八神社御朱印 SVG");
+const goshuinSerials = new Set<string>();
+for (const shrine of SHRINES) {
+  check(`${shrine.id} 樣式合法`, isValidGoshuinStyle(shrine.goshuinStyle));
+  const scene = buildGoshuinScene(shrine.goshuinStyle, "令和八年十二月十七日", { title: shrine.nameJa });
+  check(`${shrine.id} 有固定 viewBox`, scene.viewBox === "0 0 240 320", scene.viewBox);
+  check(`${shrine.id} 圖元數量合理`, scene.primitives.length >= 10, scene.primitives.length);
+  check(`${shrine.id} 印形有實際幾何`, scene.primitives.some((primitive) => primitive.kind === "path" || primitive.kind === "circle" || primitive.kind === "rect"));
+
+  const svg = serializeGoshuinScene(scene);
+  check(`${shrine.id} 可獨立輸出 SVG`, svg.startsWith("<svg ") && svg.endsWith("</svg>"));
+  check(`${shrine.id} 含 viewBox 與尺寸`, svg.includes('viewBox="0 0 240 320"') && svg.includes('width="240"') && svg.includes('height="320"'));
+  check(`${shrine.id} 不含 script 標籤`, !/<script/i.test(svg));
+  check(`${shrine.id} 不含事件屬性`, !/\son[a-z]+\s*=/i.test(svg));
+  check(`${shrine.id} 不含 javascript:`, !/javascript:/i.test(svg));
+  check(`${shrine.id} 不含 dangerously 注入痕跡`, !/<foreignObject/i.test(svg) && !/<iframe/i.test(svg));
+  check(`${shrine.id} 逐字輸出毛筆題字`,
+    Array.from(shrine.goshuinStyle.calligraphyText).every((char) => svg.includes(`>${char}</text>`)));
+  check(`${shrine.id} 包含令和日期`, svg.includes(">令<") && svg.includes(">八<"));
+  goshuinSerials.add(svg);
+}
+check("八神社 SVG 互不相同", goshuinSerials.size === SHRINES.length, goshuinSerials.size);
+
+const escapedSvg = serializeGoshuinScene(buildGoshuinScene(
+  SHRINES[0].goshuinStyle,
+  "令和八年十二月十七日",
+  { title: '<script>alert("x")</script>' },
+));
+check("標題中的標籤會被轉義", escapedSvg.includes("&lt;script&gt;") && !escapedSvg.includes("<script>alert"), escapedSvg.slice(0, 120));
+
+assertThrows("非法顏色會被拒絕", () => buildGoshuinScene(
+  { ...SHRINES[0].goshuinStyle, primaryColor: "red" as never },
+  "令和八年十二月十七日",
+  { title: "x" },
+));
+assertThrows("未知印章形狀會被拒絕", () => buildGoshuinScene(
+  { ...SHRINES[0].goshuinStyle, stampShape: "dragon" as never },
+  "令和八年十二月十七日",
+  { title: "x" },
+));
+assertThrows("空白題字會被拒絕", () => buildGoshuinScene(
+  { ...SHRINES[0].goshuinStyle, calligraphyText: "" },
+  "令和八年十二月十七日",
+  { title: "x" },
+));
+
+// ---------------------------------------------------------------- shrine collection idempotency
+section("14. 八神社收藏冪等性");
+const shrineRecords: GoshuinRecord[] = [];
+let shrineWrites = 0;
+const shrinePassport = createPassportAdapter({
+  getGoshuinRecords: () => shrineRecords,
+  hasGoshuin: (id) => shrineRecords.some((record) => record.shrineId === id),
+  addGoshuinRecord: (record) => {
+    shrineWrites += 1;
+    shrineRecords.push(record);
+    return true;
+  },
+});
+for (const shrine of SHRINES) {
+  const result = await shrinePassport.addGoshuin({
+    id: shrine.id,
+    title: shrine.nameZh,
+    collectedAtISO: "2026-12-17T03:00:00.000Z",
+    source: "culture-island",
+  });
+  check(`${shrine.id} 收藏成功`, result.ok === true, result);
+}
+check("八神社共 8 筆紀錄", shrineRecords.length === 8, shrineRecords.length);
+check("每筆都寫入令和日期", shrineRecords.every((record) => /^令和/.test(record.eraLabel)), shrineRecords.map((record) => record.eraLabel));
+check("每筆設計版本為 1", shrineRecords.every((record) => record.designVersion === 1));
+check("地理達人未佔用八社額度", shrineRecords.every((record) => record.shrineId !== GEOGRAPHY_MASTER_GOSHUIN_ID));
+
+for (const shrine of SHRINES) {
+  const again = await shrinePassport.addGoshuin({
+    id: shrine.id,
+    title: shrine.nameZh,
+    collectedAtISO: "2026-12-18T03:00:00.000Z",
+    source: "culture-island",
+  });
+  check(`${shrine.id} 重複收藏回報 already-collected`, again.ok === true && again.reason === "already-collected", again);
+}
+check("重複收藏不新增紀錄", shrineRecords.length === 8 && shrineWrites === 8, { records: shrineRecords.length, writes: shrineWrites });
+
+const masterRecord = await shrinePassport.addGoshuin({
+  id: GEOGRAPHY_MASTER_GOSHUIN_ID,
+  title: "地理達人",
+  collectedAtISO: "2026-12-17T03:00:00.000Z",
+  source: "geography-master",
+});
+check("地理達人御朱印可獨立收藏", masterRecord.ok === true, masterRecord);
+check("地理達人成為第 9 筆（不佔用八社）", shrineRecords.length === 9, shrineRecords.length);
+
+for (const shrine of SHRINES) {
+  const display = getGoshuinDisplayItem(shrine.id);
+  check(`${shrine.id} 圖鑑資料可解析`, display?.source === "culture-island"
+    && display.style.stampShape === shrine.goshuinStyle.stampShape
+    && display.title === shrine.nameJa);
+}
+const masterDisplay = getGoshuinDisplayItem(GEOGRAPHY_MASTER_GOSHUIN_ID);
+check("地理達人圖鑑資料可解析", masterDisplay?.source === "geography-master" && isValidGoshuinStyle(masterDisplay.style));
+check("未知御朱印 ID 回傳 undefined", getGoshuinDisplayItem("no-such-goshuin") === undefined);
 
 console.log(`\n${failures === 0 ? "PASS" : "FAIL"}: ${checks - failures}/${checks} checks passed`);
 if (failures > 0) process.exit(1);

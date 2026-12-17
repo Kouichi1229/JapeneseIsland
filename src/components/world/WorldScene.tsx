@@ -538,6 +538,26 @@ function Landmark({ item, theme }: { item: (typeof islands)[number]; theme: Worl
       <mesh position={[0.28, 1.72, 0.34]}><coneGeometry args={[0.16, 0.22, 6]} /><meshStandardMaterial color="#f4f8ff" roughness={0.9} flatShading /></mesh>
       <Torii position={[-0.6, 0.88, 0.62]} scale={0.42} />
     </group>;
+    case 'shrine-goshuin': return <group scale={Math.max(1, radius / 6.2)}>
+      {/* 神社與御朱印島：參道鳥居、拜殿與櫻花石燈籠 */}
+      <mesh position={[0, 0.62, 0]} castShadow><boxGeometry args={[5.4, 0.28, 4.6]} /><meshStandardMaterial color="#d9cbb2" roughness={1} flatShading /></mesh>
+      <mesh position={[0, 0.78, 0]}><boxGeometry args={[1.1, 0.06, 4.2]} /><meshStandardMaterial color="#ece5d6" roughness={1} /></mesh>
+      <Torii position={[0, 0.86, 1.75]} scale={0.62} />
+      <group position={[0, 0.82, -0.7]}>
+        <mesh position={[0, 0.34, 0]}><boxGeometry args={[2.3, 0.68, 1.7]} /><meshStandardMaterial color="#f0e7d6" roughness={0.95} /></mesh>
+        <mesh position={[0, 0.76, 0]} rotation={[0.05, 0, 0]}><boxGeometry args={[2.9, 0.16, 2.1]} /><meshStandardMaterial color="#4a5a52" roughness={0.95} flatShading /></mesh>
+        <mesh position={[0, 0.32, 0.95]}><boxGeometry args={[0.9, 0.34, 0.34]} /><meshStandardMaterial color="#5b3f2c" roughness={0.9} /></mesh>
+        <mesh position={[0, 0.62, 0.9]}><sphereGeometry args={[0.13, 8, 6]} /><meshStandardMaterial color="#d4a94a" metalness={0.6} roughness={0.3} /></mesh>
+      </group>
+      {[[-2.1, -1.4], [2.1, -1.4]].map(([x, z]) => <group key={`shrine-tree-${x}`} position={[x, 0.78, z]}>
+        <mesh position={[0, 0.28, 0]}><cylinderGeometry args={[0.07, 0.1, 0.56, 5]} /><meshStandardMaterial color="#6d4c3d" roughness={1} /></mesh>
+        <mesh position={[0, 0.72, 0]}><icosahedronGeometry args={[0.34, 0]} /><meshStandardMaterial color="#f2b6c6" roughness={0.95} flatShading /></mesh>
+      </group>)}
+      {[[-1.7, 1.4], [1.7, 1.4]].map(([x, z]) => <group key={`shrine-lantern-${x}`} position={[x, 0.78, z]}>
+        <mesh position={[0, 0.14, 0]}><cylinderGeometry args={[0.07, 0.09, 0.28, 6]} /><meshStandardMaterial color="#b7b3a8" roughness={1} /></mesh>
+        <mesh position={[0, 0.32, 0]}><boxGeometry args={[0.14, 0.14, 0.14]} /><meshStandardMaterial color="#ffe9bd" emissive="#ffb347" emissiveIntensity={1.1} /></mesh>
+      </group>)}
+    </group>;
     case 'canal': return <group scale={Math.max(1, radius / 6)}>
       {/* 四季彩運河島：狹長藍色水道、和風小木橋與四季樹影 */}
       <mesh position={[0, 0.63, 0]}><boxGeometry args={[1.7, 0.08, 8.6]} /><meshStandardMaterial color="#5fb7cd" roughness={0.2} metalness={0.35} /></mesh>

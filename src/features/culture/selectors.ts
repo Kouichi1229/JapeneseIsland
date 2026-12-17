@@ -4,11 +4,15 @@ import { PREFECTURE_SHAPES } from "@/data/culture/prefectureShapes";
 import { SHRINES, SHRINE_BY_ID } from "@/data/culture/shrines";
 import { CRAFTS, CRAFT_BY_ID } from "@/data/culture/crafts";
 import { GEOGRAPHY_QUESTIONS, GEOGRAPHY_QUESTION_BY_ID } from "@/data/culture/geographyQuiz";
+import { GEOGRAPHY_MASTER_GOSHUIN_STYLE, GEOGRAPHY_MASTER_GOSHUIN_TITLE } from "@/data/culture/goshuinStyles";
 import { findIslandShop } from "@/data/islandShops";
+import { GEOGRAPHY_MASTER_GOSHUIN_ID } from "./constants";
 import type {
   CraftDefinition,
   CraftId,
   GeographyQuestion,
+  GoshuinSource,
+  GoshuinSvgStyle,
   JapanRegionId,
   PrefectureCultureItem,
   PrefectureId,
@@ -86,4 +90,34 @@ export function getSpecialtyShopIslandIds(id: PrefectureId): string[] {
 
 export function hasValidSpecialtyShop(id: PrefectureId): boolean {
   return getSpecialtyShopIslandIds(id).length > 0;
+}
+
+/** 御朱印顯示資料：八座神社或地理達人（獨立 ID／source）。 */
+export interface GoshuinDisplayItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  source: GoshuinSource;
+  style: GoshuinSvgStyle;
+}
+
+export function getGoshuinDisplayItem(id: string): GoshuinDisplayItem | undefined {
+  if (id === GEOGRAPHY_MASTER_GOSHUIN_ID) {
+    return {
+      id,
+      title: GEOGRAPHY_MASTER_GOSHUIN_TITLE,
+      subtitle: "連續答對地理問答 3 題的紀念御朱印",
+      source: "geography-master",
+      style: GEOGRAPHY_MASTER_GOSHUIN_STYLE,
+    };
+  }
+  const shrine = SHRINE_BY_ID[id];
+  if (!shrine) return undefined;
+  return {
+    id: shrine.id,
+    title: shrine.nameJa,
+    subtitle: `${shrine.locationJa}・${shrine.blessings.join("・")}`,
+    source: "culture-island",
+    style: shrine.goshuinStyle,
+  };
 }

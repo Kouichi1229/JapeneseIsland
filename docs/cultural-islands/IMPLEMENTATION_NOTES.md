@@ -181,3 +181,54 @@ npm run build            # 9/9 靜態頁
 | 地理島入口 | 可能暗示獨立 route | 既有 `/island/[islandId]` 動態路由 | 遵循 `EXISTING_SYSTEM_AUDIT.md`，不建立平行 app tree |
 | 主世界「制霸」分母 | 全部非隱藏島 | 只計有 `ISLAND_TOTALS` 的島 | 地理島以景點打卡／文化進度呈現，不參與文法測驗制霸 |
 | 手機資訊卡 | 未指定 | 選取後自動捲到資訊卡 | 手機為單欄，避免點擊後誤以為沒反應 |
+
+## 8. PR 3 實作紀錄（Shrine Island・Ritual Learning・Goshuin Passport）
+
+### 8.1 路由、島嶼註冊與 BGM
+
+- 於 `src/data/islands.ts` 註冊 `shrine-goshuin`（`region: "culture"`、`landmarkType: "shrine-goshuin"`、座標 `[-40, 0, -34]`），並新增跨海橋 `japan-geography → shrine-goshuin`；主世界沿用既有 `WorldScene` 的 landmark switch 新增低面數鳥居、拜殿與櫻花石燈籠。
+- 頁面沿用既有 `/island/[islandId]` 動態路由：`page.tsx` 以 `next/dynamic({ ssr: false })` 載入 `ShrineIslandPage`，不建立 `src/app/islands/*` 平行 tree。
+- 不新增任何音檔：BGM 由既有 `BgmManager` 的 `islands` 場景播放；手水、拍手、搖鈴、蓋章皆呼叫 `src/utils/soundEffects.ts` 既有函式（`playIslandTap`、`playKarutaHit`、`playUiClick`、`playKarutaVictory`、`playDangoChime`）。
+
+### 8.2 參道 3D 場景（`ShrineIslandScene`）
+
+- 共用 `MeshStandardMaterial`（`flatShading`、`opacity 0` 的隱形點擊材質）與低面數幾何體（`box`／`cylinder`／`cone`／`icosahedron`／`sphere`），縱向動線：入口鳥居 → 手水舍 → 拜殿（賽錢箱、鈴緒、注連繩）→ 社務所；兩側櫻花樹、石燈籠與境內玉垣。
+- 點擊站點用 raycast 命中隱形 `mesh`，呼叫 `onSelectStation` 同步右側參道面板；`OrbitControls` 限制俯仰角與距離，`canvasDpr` / `canvasGl` 沿用既有品質設定。
+- Modal（參拜流程、御朱印預覽）開啟時 `active=false`，`Canvas` 切換為 `frameloop="never"` 並關閉 `OrbitControls`，避免背景持續渲染。
+
+### 8.3 參拜禮儀流程（`TemizuSequence` / `SanpaiSequence`）
+
+- 站點資料集中在 `src/data/culture/shrineRituals.ts`：`SHRINE_STATIONS`（4 站）、`TEMIZU_STEPS`（左手 → 右手 → 漱口 → 立起勺子）、`SHRINE_RITUAL_VARIANTS` 與 `getSanpaiSteps()`（賽錢 → 搖鈴 → 二拜 → 二拍手 → 許願 → 一拜）。
+- 出雲大社以 `clapCount: 4` 覆寫並帶 `noteZh`；`isSanpaiVariantException()` 讓 UI 顯示例外提示，預設流程明示「一般神社常見流程」。
+- 順序錯誤不阻斷：由神職人員 NPC 提示「現在先做哪一步」，按鈕維持可重試；賽錢 5 円標註「ご縁」諧音趣味，並聲明非強制、不保證願望實現。
+
+### 8.4 御朱印 SVG 與令和日期
+
+- `buildGoshuinScene()` 產生白名單化的純資料場景（`rect`／`path`／`circle`／`text`），顏色須為 `#RRGGBB`、`stampShape` 僅限 `GOSHUIN_STAMP_SHAPES`，未知值直接丟 `RangeError`；`serializeGoshuinScene()` 自行轉義 `& < > " '`，全程不使用 `dangerouslySetInnerHTML`。
+- `GoshuinSvg` 以 React 元素渲染同一份場景；字體採 `"Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif`，未自託管字型時由系統明朝體 fallback。
+- 日期一律經 `toReiwaLabel()`（`Intl.DateTimeFormat("ja-JP-u-ca-japanese")` + `Asia/Tokyo`）：`2019-04-30T15:00:00Z` → 令和元年五月一日、`2026-12-17` → 令和八年十二月十七日、早於令和 → 「令和以前」。
+- 御朱印畫面固定標示「遊戲原創示意，非神社官方授與品」。
+
+### 8.5 護照整合與 `/progress` 集章牆
+
+- 收藏走 `useCultureProgress().collectGoshuin(shrineId)` → `passportAdapter.addGoshuin()`；以 `shrineId` 去重，重複收藏回 `already-collected` 且不寫入第二筆，寫入失敗時按鈕顯示可重試訊息。
+- `selectors.ts` 新增 `getGoshuinDisplayItem()`，同時解析八社與 PR 2 的 `geography-master-goshuin`（`source` 明確區分 `culture-island` / `geography-master`，不偽裝成神社御朱印）。
+- `/progress` 新增「文化御朱印收藏」牆：獨立預覽每枚 SVG、顯示令和收藏日期，點擊可放大檢視；原 18 島集章牆不受影響。
+
+### 8.6 驗證
+
+```bash
+npx tsc --noEmit         # 0 error
+npm run verify:culture   # PASS: 1877/1877 checks passed
+npm run build            # 9/9 靜態頁；/island/[islandId] First Load JS 71.2 kB
+```
+
+新增驗證（§12–§14）：參道與手水順序、一般／出雲拍手次數、例外標記、八社 SVG 的 viewBox／逐字題字／無 `script`／無事件屬性／無 `foreignObject`、八份 SVG 互不相同、惡意標題轉義、非法顏色與印形被拒、八社逐筆收藏與重複收藏冪等（8 次寫入後維持 8 筆，地理達人另計第 9 筆）。
+
+### 8.7 與 PRD 的偏差
+
+| 項目 | PRD 原文 | 實作 | 理由 |
+| :--- | :--- | :--- | :--- |
+| 頁面路徑 | `src/app/islands/shrine-goshuin/page.tsx` | 既有 `/island/[islandId]` 動態路由 + `dynamic({ ssr: false })` | 遵循 `EXISTING_SYSTEM_AUDIT.md` §2，不建立平行 app tree |
+| 測試檔 | `src/tests/culture/*.test.ts` | `scripts/verify-culture-data.mts`（`npm run verify:culture`） | 專案沒有 test runner，沿用 PR 2 的驗證腳本 |
+| 音效 | 未指定 | 重用 `soundEffects.ts` 既有合成音 | 不新增外部音檔，符合音效規範 |
