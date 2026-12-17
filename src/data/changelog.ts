@@ -8,6 +8,18 @@ export type ChangelogEntry = {
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: 'v1.9',
+    date: '2026-12-17',
+    title: '🎤 卡拉 OK 60FPS 同步引擎 × 全曲庫換氣斷點校準',
+    highlights: [
+      '播放引擎升級為 60FPS 本地時間插值：以 getCurrentTime() 為基準點、performance.now() 逐幀外推，徹底消除 YouTube API 250～500ms 更新延遲造成的慢半拍。',
+      '朗讀模式精準煞車：抵達句尾前 0.15 秒就在同一個動畫幀暫停原唱，全曲庫都不再偷唱下一句。',
+      '音遊模式單字卡改以「單字起始字元索引比例」對齊發聲起點並提前 0.2 秒，卡片不再等歌手唱完才落到判定線。',
+      '6 首歌曲逐句審查換氣斷點：Lemon 副歌五句改用實測秒數，其餘曲目收緊至下一句前 0.4 秒（快語速連唱句保留自然間隔）。',
+    ],
+    actionLink: '/',
+  },
+  {
     version: 'v1.8',
     date: '2026-12-16',
     title: '🐾 全島隨機 8 大動畫致敬彩蛋 × NPC 氣泡排版修復',
