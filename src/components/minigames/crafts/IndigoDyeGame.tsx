@@ -1,29 +1,45 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import type { CraftDefinition } from "@/features/culture/types";
 import {
   INDIGO_DYE_DEEP_MS,
   INDIGO_DYE_LIGHT_MS,
   INDIGO_FOLDS,
+  INDIGO_MAX_BANDS,
+  INDIGO_MAX_DYE_MS,
   INDIGO_MIN_DYE_MS,
-  buildIndigoPattern,
+  buildIndigoPatternFromBands,
   classifyIndigoDye,
   getIndigoFold,
+  indigoDyeProgress,
+  type IndigoBand,
   type IndigoDyeLevel,
   type IndigoFoldType,
   type IndigoPattern,
 } from "@/features/culture/crafts/indigoDye";
 import { playDangoChime, playIslandTap, playKarutaVictory, playUiClick } from "@/utils/soundEffects";
+import { CraftBurstLayer, useCraftFeedback } from "./craftFeedback";
+import { clamp, mixHex, svgPoint, type CraftPoint as Point } from "./craftMath";
 
 type IndigoStep = "fold" | "tie" | "dye" | "reveal";
 
-const MAX_DYE_MS = 8000;
+const CLOTH_VIEW = { w: 240, h: 200 };
+const DYE_VIEW = { w: 240, h: 260 };
+const TIE_MIN_DISTANCE = 24;
+const DYE_IMMERSE_OFFSET = 0.5;
 
 const LEVEL_LABEL: Record<IndigoDyeLevel, string> = {
   light: "淺藍（藍が浅い）",
   deep: "深藍（藍が濃い）",
 };
+
+function clothOutline(fold: IndigoFoldType): string {
+  return fold === "triangle"
+    ? "M 42 168 L 120 32 L 198 168 Z"
+    : "M 46 44 L 194 36 L 198 158 L 50 166 Z";
+}
 
 export interface IndigoDyeGameProps {
   craft: CraftDefinition;
@@ -31,90 +47,161 @@ export interface IndigoDyeGameProps {
 }
 
 export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps) {
+  const { bursts, burst } = useCraftFeedback();
   const [step, setStep] = useState<IndigoStep>("fold");
   const [foldType, setFoldType] = useState<IndigoFoldType | null>(null);
-  const [bands, setBands] = useState(0);
-  const [dyeing, setDyeing] = useState(false);
-  const [dyeMs, setDyeMs] = useState(0);
-  const [pattern, setPattern] = useState<IndigoPattern | null>(null);
+  const [bands, setBands] = useState<IndigoBand[]>([]);
+  const [drag, setDrag] = useState<{ start: Point; current: Point } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [dyeMs, setDyeMs] = useState(0);
+  const [clothOffset, setClothOffset] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const [pattern, setPattern] = useState<IndigoPattern | null>(null);
+
   const dyeMsRef = useRef(0);
+  const offsetRef = useRef(0);
+  const draggingRef = useRef(false);
+  const immersedRef = useRef(false);
+  const dragStartYRef = useRef(0);
+  const dragRef = useRef<{ start: Point; current: Point } | null>(null);
 
   const fold = foldType ? getIndigoFold(foldType) : null;
 
   useEffect(() => {
-    if (!dyeing) return;
+    if (step !== "dye") return;
     let frame = 0;
     let last = performance.now();
     const loop = (now: number) => {
       const delta = now - last;
       last = now;
-      dyeMsRef.current = Math.min(MAX_DYE_MS, dyeMsRef.current + delta);
-      setDyeMs(dyeMsRef.current);
+      if (draggingRef.current && offsetRef.current >= DYE_IMMERSE_OFFSET && dyeMsRef.current < INDIGO_MAX_DYE_MS) {
+        dyeMsRef.current = Math.min(INDIGO_MAX_DYE_MS, dyeMsRef.current + delta);
+        setDyeMs(dyeMsRef.current);
+      }
       frame = requestAnimationFrame(loop);
     };
     frame = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(frame);
-  }, [dyeing]);
+  }, [step]);
 
-  const stopDye = useCallback(() => {
-    setDyeing(false);
+  const finishDye = useCallback(() => {
     if (!foldType) return;
     const elapsed = dyeMsRef.current;
     const level = classifyIndigoDye(elapsed);
     if (!level) {
-      setNotice(`只浸了 ${(elapsed / 1000).toFixed(1)} 秒，布還沒吃色（至少要 ${INDIGO_MIN_DYE_MS / 1000} 秒）。再試一次。`);
       dyeMsRef.current = 0;
+      offsetRef.current = 0;
+      immersedRef.current = false;
       setDyeMs(0);
+      setClothOffset(0);
+      setNotice(`只浸了 ${(elapsed / 1000).toFixed(1)} 秒，布還沒吃色（至少要 ${INDIGO_MIN_DYE_MS / 1000} 秒）。再拉進染缸一次。`);
       return;
     }
-    setPattern(buildIndigoPattern(foldType, elapsed, bands));
-    setStep("reveal");
+    setPattern(buildIndigoPatternFromBands(foldType, elapsed, bands));
     setNotice(null);
+    setStep("reveal");
     playKarutaVictory();
   }, [bands, foldType]);
 
   useEffect(() => {
-    if (!dyeing || dyeMs < MAX_DYE_MS) return;
-    stopDye();
-  }, [dyeing, dyeMs, stopDye]);
+    if (step !== "dye" || dyeMs < INDIGO_MAX_DYE_MS) return;
+    finishDye();
+  }, [dyeMs, finishDye, step]);
 
   const chooseFold = (next: IndigoFoldType) => {
     setFoldType(next);
-    setBands(0);
+    setBands([]);
+    setDrag(null);
     setStep("tie");
     setNotice(null);
     playUiClick();
   };
 
-  const tieBand = () => {
-    if (!fold) return;
-    setBands((current) => {
-      const next = Math.min(fold.bandCount, current + 1);
-      if (next >= fold.bandCount) {
-        setNotice("橡皮筋綁好了，可以放進染缸。");
-        playDangoChime();
-      } else {
-        playUiClick();
-      }
-      return next;
-    });
-  };
-
-  const toggleDye = () => {
-    if (dyeing) {
-      stopDye();
-      return;
-    }
-    dyeMsRef.current = 0;
-    setDyeMs(0);
-    setNotice(null);
-    setDyeing(true);
+  const handleTieDown = (event: ReactPointerEvent<SVGPathElement>) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const point = svgPoint(event, CLOTH_VIEW);
+    dragRef.current = { start: point, current: point };
+    setDrag(dragRef.current);
     playIslandTap();
   };
 
+  const handleTieMove = (event: ReactPointerEvent<SVGPathElement>) => {
+    const current = dragRef.current;
+    if (!current) return;
+    dragRef.current = { start: current.start, current: svgPoint(event, CLOTH_VIEW) };
+    setDrag(dragRef.current);
+  };
+
+  const handleTieUp = (event: ReactPointerEvent<SVGPathElement>) => {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    const dragState = dragRef.current;
+    dragRef.current = null;
+    if (!dragState) return;
+    const { start, current } = dragState;
+    const dx = current.x - start.x;
+    const dy = current.y - start.y;
+    const distance = Math.hypot(dx, dy);
+    setDrag(null);
+    if (distance < TIE_MIN_DISTANCE) {
+      setNotice("再拉長一點，橡皮筋才會緊緊箍住布。");
+      return;
+    }
+    if (bands.length >= INDIGO_MAX_BANDS) {
+      setNotice(`最多綁 ${INDIGO_MAX_BANDS} 條橡皮筋，這樣就夠了。`);
+      return;
+    }
+    const mid = { x: (start.x + current.x) / 2, y: (start.y + current.y) / 2 };
+    const band: IndigoBand = {
+      x: clamp(mid.x / CLOTH_VIEW.w, 0.24, 0.76),
+      y: clamp(mid.y / CLOTH_VIEW.h, 0.24, 0.76),
+      angle: Math.round((Math.atan2(dy, dx) * 180) / Math.PI),
+      tension: Math.round(clamp((distance - TIE_MIN_DISTANCE) / 110, 0.25, 1) * 100) / 100,
+    };
+    setBands([...bands, band]);
+    setNotice(null);
+    burst("ギュッ！", { x: band.x * 100, y: band.y * 100, tone: "ink", hapticMs: 30 });
+    playDangoChime();
+  };
+
+  const handleDyeDown = (event: ReactPointerEvent<SVGGElement>) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragStartYRef.current = svgPoint(event, DYE_VIEW).y;
+    draggingRef.current = true;
+    setDragging(true);
+    setNotice(null);
+    playIslandTap();
+  };
+
+  const handleDyeMove = (event: ReactPointerEvent<SVGGElement>) => {
+    if (!draggingRef.current) return;
+    const point = svgPoint(event, DYE_VIEW);
+    const next = clamp((point.y - dragStartYRef.current) / 90, 0, 1);
+    offsetRef.current = next;
+    setClothOffset(next);
+    if (next >= DYE_IMMERSE_OFFSET && !immersedRef.current) {
+      immersedRef.current = true;
+      burst("ジャブン…", { x: 50, y: 64, tone: "ink", hapticMs: 25 });
+    } else if (next < DYE_IMMERSE_OFFSET && immersedRef.current) {
+      immersedRef.current = false;
+    }
+  };
+
+  const handleDyeUp = (event: ReactPointerEvent<SVGGElement>) => {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    if (!draggingRef.current) return;
+    draggingRef.current = false;
+    setDragging(false);
+    finishDye();
+  };
+
+  const dyeProgress = indigoDyeProgress(dyeMs);
+  const clothTop = mixHex("#f8fbfd", "#0f2544", dyeProgress);
+  const clothBottom = mixHex("#dfeaf2", "#22486f", dyeProgress);
   const liveLevel = classifyIndigoDye(dyeMs);
-  const tied = fold ? bands >= fold.bandCount : false;
 
   return <div className="indigo-game">
     <ol className="craft-step-track" aria-label="藍染步驟">
@@ -141,49 +228,164 @@ export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps)
       </div>
     </div>}
 
-    {step === "tie" && fold && <div className="craft-step-panel">
-      <p className="craft-step-copy">用橡皮筋把摺好的布綁緊，綁幾圈會影響花紋的留白。<span className="craft-ja">輪ゴムで縛ります。</span></p>
-      <div className="indigo-cloth" aria-hidden="true">
-        {Array.from({ length: fold.bandCount }, (_, index) => <span
-          key={index}
-          className={`indigo-band ${index < bands ? "is-tied" : ""}`}
-          style={{ top: `${18 + index * (64 / Math.max(1, fold.bandCount - 1))}%` }}
-        />)}
+    {step === "tie" && fold && foldType && <div className="craft-step-panel">
+      <p className="craft-step-copy">
+        用手指或滑鼠從布的一側拉到另一側：拉得越長，橡皮筋越細越緊。放開就「ギュッ！」箍住布。
+        <span className="craft-ja">輪ゴムで縛ります。</span>
+      </p>
+      <div className="craft-stage">
+        <svg
+          viewBox={`0 0 ${CLOTH_VIEW.w} ${CLOTH_VIEW.h}`}
+          className="indigo-cloth-svg touch-none"
+          role="application"
+          aria-label="綁橡皮筋畫布：從布的一側拖曳到另一側"
+        >
+          <defs>
+            <linearGradient id="indigo-cloth" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fbfdff" />
+              <stop offset="55%" stopColor="#e9f1f7" />
+              <stop offset="100%" stopColor="#d6e3ed" />
+            </linearGradient>
+            <linearGradient id="indigo-rubber" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#e6b077" />
+              <stop offset="45%" stopColor="#b9803f" />
+              <stop offset="100%" stopColor="#7c5127" />
+            </linearGradient>
+            <radialGradient id="indigo-pinch" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#3a4a58" stopOpacity="0.42" />
+              <stop offset="65%" stopColor="#5a6b78" stopOpacity="0.18" />
+              <stop offset="100%" stopColor="#7f8f9b" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <path
+            d={clothOutline(foldType)}
+            fill="url(#indigo-cloth)"
+            stroke="#9fb6c8"
+            strokeWidth="2"
+            className="indigo-cloth-hit"
+            onPointerDown={handleTieDown}
+            onPointerMove={handleTieMove}
+            onPointerUp={handleTieUp}
+            onPointerCancel={handleTieUp}
+          />
+          {foldType === "triangle"
+            ? <g pointerEvents="none" stroke="#b7c9d8" strokeWidth="1" strokeDasharray="4 4" opacity="0.8">
+              <path d="M 120 32 L 120 168" />
+              <path d="M 60 120 L 180 120" />
+              <path d="M 81 100 L 159 100" />
+            </g>
+            : <g pointerEvents="none" stroke="#b7c9d8" strokeWidth="1" strokeDasharray="4 4" opacity="0.8">
+              {[0, 1, 2, 3].map((index) => <path key={index} d={`M ${52 + index * 36} 40 L ${52 + index * 36} 162`} />)}
+            </g>}
+          {bands.map((band, index) => <TieBand key={`band-${index}`} band={band} />)}
+          {drag && <ElasticGuide start={drag.start} current={drag.current} />}
+        </svg>
+        <CraftBurstLayer bursts={bursts} />
       </div>
-      <p className="craft-note">已綁 {bands} / {fold.bandCount} 圈</p>
+      <p className="craft-note">已綁 {bands.length} / {INDIGO_MAX_BANDS} 條・每條的位置與角度都會影響展開後的防染白紋</p>
       <div className="craft-button-row">
-        <button type="button" className="craft-primary-button" onClick={tieBand} disabled={tied}>
-          {tied ? "✅ 橡皮筋已綁好" : "🪢 綁上橡皮筋（縛る）"}
-        </button>
-        <button type="button" className="craft-secondary-button" onClick={() => { setStep("dye"); playUiClick(); }} disabled={!tied}>
-          進入染缸 →
-        </button>
+        <button
+          type="button"
+          className="craft-primary-button"
+          onClick={() => { setStep("dye"); setNotice(null); playUiClick(); }}
+          disabled={bands.length === 0}
+        >綁好了，下一步（染缸へ）</button>
+        <button
+          type="button"
+          className="craft-secondary-button"
+          onClick={() => { setBands([]); setNotice(null); playUiClick(); }}
+          disabled={bands.length === 0}
+        >全部拆掉重綁</button>
       </div>
+      {notice && <p className="craft-notice" role="status">{notice}</p>}
     </div>}
 
-    {step === "dye" && fold && <div className="craft-step-panel">
+    {step === "dye" && fold && foldType && <div className="craft-step-panel">
       <p className="craft-step-copy">
-        點一下放進染缸、再點一下取出。浸 {INDIGO_DYE_LIGHT_MS / 1000} 秒是淺藍、{INDIGO_DYE_DEEP_MS / 1000} 秒是深藍。
+        按住布塊往下拖進染缸，並維持按壓：顏色會從水色漸變成濃紺。放開即決定深淺（最長 {INDIGO_MAX_DYE_MS / 1000} 秒）。
         <span className="craft-ja">藍に浸します。</span>
       </p>
-      <div className="indigo-vat-row">
-        <div className={`indigo-vat ${dyeing ? "is-dyeing" : ""}`} aria-hidden="true">
-          <span className="indigo-vat-liquid" style={{ background: liveLevel === "deep" ? "#1d3f63" : liveLevel === "light" ? "#7aa9c9" : "#bcd7e8" }} />
-          <span className="indigo-vat-cloth" style={{ background: liveLevel === "deep" ? "#2f5d8a" : liveLevel === "light" ? "#9cc3dd" : "#eef4f8" }} />
-        </div>
-        <div className="indigo-dye-meta">
-          <p className="indigo-timer">浸染 {(dyeMs / 1000).toFixed(1)} 秒</p>
-          <p className="indigo-level">{liveLevel ? LEVEL_LABEL[liveLevel] : "還沒吃色"}</p>
-          <div className="indigo-dye-marks" aria-hidden="true">
-            <span style={{ left: `${(INDIGO_DYE_LIGHT_MS / MAX_DYE_MS) * 100}%` }}>3s</span>
-            <span style={{ left: `${(INDIGO_DYE_DEEP_MS / MAX_DYE_MS) * 100}%` }}>6s</span>
-            <i style={{ width: `${Math.min(100, (dyeMs / MAX_DYE_MS) * 100)}%` }} />
-          </div>
+      <div className="craft-stage">
+        <svg
+          viewBox={`0 0 ${DYE_VIEW.w} ${DYE_VIEW.h}`}
+          className="indigo-vat-svg touch-none"
+          role="application"
+          aria-label="藍染缸：按住布塊往下拖並維持按壓"
+        >
+          <defs>
+            <radialGradient id="indigo-vat-liquid" cx="50%" cy="38%" r="62%">
+              <stop offset="0%" stopColor="#2f6b9a" />
+              <stop offset="55%" stopColor="#1d4a75" />
+              <stop offset="100%" stopColor="#0f2745" />
+            </radialGradient>
+            <radialGradient id="indigo-vat-rim" cx="50%" cy="50%" r="50%">
+              <stop offset="72%" stopColor="#5c3f2b" />
+              <stop offset="100%" stopColor="#3a2618" />
+            </radialGradient>
+            <linearGradient id="indigo-dye-cloth" x1="0" y1="0" x2="0.4" y2="1">
+              <stop offset="0%" stopColor={clothTop} />
+              <stop offset="100%" stopColor={clothBottom} />
+            </linearGradient>
+            <filter id="indigo-cloth-shadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#0b1c2e" floodOpacity="0.35" />
+            </filter>
+          </defs>
+          <ellipse cx="120" cy="198" rx="110" ry="58" fill="url(#indigo-vat-rim)" />
+          <ellipse cx="120" cy="192" rx="98" ry="50" fill="url(#indigo-vat-liquid)" />
+          <g className="indigo-vat-waves" pointerEvents="none">
+            <path d="M -80 188 q 40 -10 80 0 t 80 0 t 80 0 t 80 0 v 70 h -320 z" fill="#4f8fc0" opacity="0.4" />
+            <path d="M -80 196 q 40 10 80 0 t 80 0 t 80 0 t 80 0 v 64 h -320 z" fill="#2b5f8f" opacity="0.5" />
+          </g>
+          <ellipse cx="120" cy="192" rx="98" ry="50" fill="none" stroke="#9cc9e8" strokeWidth="1.6" opacity="0.5" />
+          {clothOffset >= DYE_IMMERSE_OFFSET && <ellipse
+            className="indigo-vat-ripple"
+            cx="120"
+            cy="192"
+            rx="54"
+            ry="18"
+            fill="none"
+            stroke="#cfe9ff"
+            strokeWidth="2"
+            opacity="0.55"
+          />}
+          <g
+            transform={`translate(0 ${clothOffset * 105})`}
+            className={`indigo-dye-cloth ${dragging ? "is-dragging" : ""}`}
+            onPointerDown={handleDyeDown}
+            onPointerMove={handleDyeMove}
+            onPointerUp={handleDyeUp}
+            onPointerCancel={handleDyeUp}
+          >
+            <g transform="translate(0 -22)">
+              <path
+                d={clothOutline(foldType)}
+                fill="url(#indigo-dye-cloth)"
+                stroke="#7d97ab"
+                strokeWidth="2"
+                filter="url(#indigo-cloth-shadow)"
+              />
+              {bands.map((band, index) => <TieBand key={`dye-band-${index}`} band={band} />)}
+              <path
+                d={clothOutline(foldType)}
+                fill="#ffffff"
+                opacity={0.16 * dyeProgress}
+                pointerEvents="none"
+              />
+            </g>
+          </g>
+        </svg>
+        <CraftBurstLayer bursts={bursts} />
+      </div>
+      <div className="indigo-dye-meta">
+        <p className="indigo-timer">浸染 {(dyeMs / 1000).toFixed(1)} 秒</p>
+        <p className="indigo-level">{liveLevel ? LEVEL_LABEL[liveLevel] : "還沒吃色（布を浸す）"}</p>
+        <div className="indigo-dye-marks" aria-hidden="true">
+          <span style={{ left: `${(INDIGO_DYE_LIGHT_MS / INDIGO_MAX_DYE_MS) * 100}%` }}>{INDIGO_DYE_LIGHT_MS / 1000}s</span>
+          <span style={{ left: `${(INDIGO_DYE_DEEP_MS / INDIGO_MAX_DYE_MS) * 100}%` }}>{INDIGO_DYE_DEEP_MS / 1000}s</span>
+          <i style={{ width: `${Math.min(100, dyeProgress * 100)}%` }} />
         </div>
       </div>
-      <button type="button" className={`craft-primary-button ${dyeing ? "is-active" : ""}`} onClick={toggleDye}>
-        {dyeing ? "✋ 取出晾乾（引き上げる）" : "🫧 放入染缸（浸す）"}
-      </button>
+      <p className="craft-note">{dragging ? "維持按壓中…放開即取出" : "按住布塊往下拖進染缸"}</p>
       {notice && <p className="craft-notice" role="status">{notice}</p>}
     </div>}
 
@@ -197,7 +399,7 @@ export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps)
         <dl className="indigo-facts">
           <div><dt>折法</dt><dd>{fold.nameJa}・{fold.nameZh}</dd></div>
           <div><dt>染色</dt><dd>{LEVEL_LABEL[pattern.dyeLevel]}</dd></div>
-          <div><dt>橡皮筋</dt><dd>{pattern.bandCount} 圈</dd></div>
+          <div><dt>橡皮筋</dt><dd>{pattern.bandCount} 條</dd></div>
           <div><dt>花紋種子</dt><dd>{pattern.seed}</dd></div>
         </dl>
       </div>
@@ -211,6 +413,47 @@ export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps)
       </button>
     </div>}
   </div>;
+}
+
+function TieBand({ band }: { band: IndigoBand }) {
+  const cx = band.x * CLOTH_VIEW.w;
+  const cy = band.y * CLOTH_VIEW.h;
+  const width = 64;
+  return <g transform={`translate(${cx} ${cy}) rotate(${band.angle})`} pointerEvents="none">
+    <g className="indigo-tied-band">
+      <ellipse cx="0" cy="0" rx={18 + band.tension * 10} ry={12 + band.tension * 5} fill="url(#indigo-pinch)" />
+      <g stroke="#7f8f9b" strokeWidth="0.9" opacity="0.55" fill="none">
+        <path d={`M ${-width / 2} -2 q 9 -7 18 0`} />
+        <path d={`M ${-width / 2} 3 q 9 7 18 0`} />
+        <path d={`M ${width / 2} -2 q -9 -7 -18 0`} />
+        <path d={`M ${width / 2} 3 q -9 7 -18 0`} />
+      </g>
+      <rect x={-width / 2} y={-4.5} width={width} height={9} rx={4.5} fill="url(#indigo-rubber)" stroke="#6b4a2c" strokeWidth="0.8" />
+      <rect x={-width / 2 + 3} y={-2.8} width={width - 6} height={2} rx={1} fill="#ffffff66" />
+    </g>
+  </g>;
+}
+
+function ElasticGuide({ start, current }: { start: Point; current: Point }) {
+  const dx = current.x - start.x;
+  const dy = current.y - start.y;
+  const distance = Math.hypot(dx, dy);
+  const thickness = clamp(9 - distance / 16, 2, 9);
+  const normalX = distance > 0 ? -dy / distance : 0;
+  const normalY = distance > 0 ? dx / distance : 0;
+  const sag = clamp(distance / 12, 0, 9);
+  const mid = {
+    x: (start.x + current.x) / 2 + normalX * sag,
+    y: (start.y + current.y) / 2 + normalY * sag,
+  };
+  const d = `M ${start.x} ${start.y} Q ${mid.x} ${mid.y} ${current.x} ${current.y}`;
+  return <g pointerEvents="none">
+    <path d={d} fill="none" stroke="#6b4a2c" strokeWidth={thickness + 1.5} strokeLinecap="round" opacity="0.35" />
+    <path d={d} fill="none" stroke="#b9803f" strokeWidth={thickness} strokeLinecap="round" opacity="0.95" />
+    <path d={d} fill="none" stroke="#f0d6b4" strokeWidth={Math.max(1, thickness * 0.32)} strokeLinecap="round" opacity="0.9" />
+    <circle cx={start.x} cy={start.y} r={4.5} fill="#8a5a30" />
+    <circle cx={current.x} cy={current.y} r={4.5} fill="#8a5a30" />
+  </g>;
 }
 
 function FoldDiagram({ fold }: { fold: IndigoFoldType }) {
@@ -232,24 +475,57 @@ function FoldDiagram({ fold }: { fold: IndigoFoldType }) {
 }
 
 function IndigoPatternSvg({ pattern }: { pattern: IndigoPattern }) {
+  const deep = pattern.dyeLevel === "deep";
   return <svg
     viewBox={pattern.viewBox}
     className="indigo-pattern-svg"
     role="img"
     aria-label={`藍染花紋：${pattern.foldType}、${pattern.dyeLevel}`}
   >
-    <rect x="0" y="0" width="200" height="200" fill="#f7fafc" />
-    {pattern.shapes.map((shape, index) => shape.kind === "circle"
-      ? <circle
-        key={`band-${index}`}
-        cx={shape.cx}
-        cy={shape.cy}
-        r={shape.r}
-        fill={shape.fill}
-        stroke={shape.stroke}
-        strokeWidth={shape.strokeWidth}
-        opacity={shape.opacity}
-      />
-      : <path key={`motif-${index}`} d={shape.d} fill={shape.fill} opacity={shape.opacity} />)}
+    <defs>
+      <linearGradient id="indigo-fabric" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor={deep ? "#2f5d8a" : "#6d9bbd"} />
+        <stop offset="55%" stopColor={deep ? "#1d3f63" : "#527ea8"} />
+        <stop offset="100%" stopColor={deep ? "#0d1f38" : "#3f6b96"} />
+      </linearGradient>
+      <radialGradient id="indigo-resist" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stopColor="#ffffff" stopOpacity="0.98" />
+        <stop offset="70%" stopColor="#f4f9fd" stopOpacity="0.92" />
+        <stop offset="100%" stopColor="#e2eef8" stopOpacity="0.55" />
+      </radialGradient>
+      <pattern id="indigo-weave" width="6" height="6" patternUnits="userSpaceOnUse">
+        <path d="M 0 3 H 6 M 3 0 V 6" stroke="#ffffff" strokeWidth="0.35" opacity="0.1" />
+      </pattern>
+      <filter id="indigo-resist-shadow" x="-25%" y="-25%" width="150%" height="150%">
+        <feDropShadow dx="0.6" dy="1" stdDeviation="0.9" floodColor="#0b1c2e" floodOpacity="0.5" />
+      </filter>
+    </defs>
+    <rect x="0" y="0" width="200" height="200" fill="url(#indigo-fabric)" />
+    <rect x="0" y="0" width="200" height="200" fill="url(#indigo-weave)" />
+    <g filter="url(#indigo-resist-shadow)">
+      {pattern.shapes.map((shape, index) => {
+        const fill = shape.role === "resist" ? "url(#indigo-resist)" : shape.fill;
+        return shape.kind === "circle"
+          ? <circle
+            key={`band-${index}`}
+            cx={shape.cx}
+            cy={shape.cy}
+            r={shape.r}
+            fill={fill}
+            stroke={shape.stroke}
+            strokeWidth={shape.strokeWidth}
+            opacity={shape.opacity}
+          />
+          : <path
+            key={`motif-${index}`}
+            d={shape.d}
+            fill={fill}
+            opacity={shape.opacity}
+            stroke={shape.role === "motif" ? (deep ? "#0a1b30" : "#2f5d8a") : undefined}
+            strokeWidth={shape.role === "motif" ? 0.5 : undefined}
+            strokeOpacity={shape.role === "motif" ? 0.45 : undefined}
+          />;
+      })}
+    </g>
   </svg>;
 }

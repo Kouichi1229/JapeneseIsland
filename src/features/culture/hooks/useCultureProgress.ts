@@ -66,11 +66,25 @@ export function useCultureProgress(options: UseCultureProgressOptions = {}): Cul
     addGoshuinRecord: (record) => collectCulturalGoshuin(record),
   }), [userProgress.culturalGoshuin, collectCulturalGoshuin]);
 
+  const unlockedCosmeticsRef = useRef<string[]>(userProgress.unlockedCosmetics ?? []);
+
+  useEffect(() => {
+    unlockedCosmeticsRef.current = userProgress.unlockedCosmetics ?? [];
+  }, [userProgress.unlockedCosmetics]);
+
   const wardrobe = useMemo(() => createAvatarWardrobeAdapter({
-    getUnlockedItemIds: () => userProgress.unlockedCosmetics,
+    // grantCosmetic 會同步寫入，但 userProgress 要到下次 render 才更新；
+    // 用 ref 讓 unlockItem 的「授予後再確認」讀到最新清單。
+    getUnlockedItemIds: () => unlockedCosmeticsRef.current,
     hasItem: (itemId) => isKnownCosmeticId(itemId),
-    grantItem: (itemId) => grantCosmetic(itemId),
-  }), [userProgress.unlockedCosmetics, grantCosmetic]);
+    grantItem: (itemId) => {
+      if (!grantCosmetic(itemId)) return false;
+      if (!unlockedCosmeticsRef.current.includes(itemId)) {
+        unlockedCosmeticsRef.current = [...unlockedCosmeticsRef.current, itemId];
+      }
+      return true;
+    },
+  }), [grantCosmetic]);
 
   const writeGoshuin = useCallback(async (
     id: string,

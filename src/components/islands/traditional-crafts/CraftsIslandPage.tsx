@@ -125,8 +125,8 @@ export default function CraftsIslandPage({ island }: { island: Island }) {
     />
 
     <p className="crafts-flow-hint">
-      竹林茶室：加粉 → 注熱水 → 刷茶維持綠色區間 5 秒；木造染坊：摺布 → 綁橡皮筋 → 浸染 3 秒淺藍／6 秒深藍；
-      町家菓子屋：選四季 → 沿虛線塑形 → 壓紋 → 加金箔。手機可改用節奏按鈕與節點點選完成。
+      竹林茶室：篩抹茶粉 → 按住注熱水 → 手指快速刷茶（速度＋方向折返）；木造染坊：摺布 → 拖曳綁橡皮筋 → 按住拖入染缸控時浸染；
+      町家菓子屋：選四季 → 畫圈揉捏 → 三角棒壓紋 → 點綴金箔。手機直向觸控可直接操作，互動區不會帶動頁面捲動。
     </p>
 
     {activeCraft && activeCraft.id === "matcha" && <MatchaWorkshop
@@ -153,15 +153,15 @@ export default function CraftsIslandPage({ island }: { island: Island }) {
 const STEP_LABELS: Record<string, string> = {
   "add-powder": "放入抹茶粉",
   "pour-water": "注入熱水",
-  whisk: "刷茶 5 秒",
+  whisk: "刷茶（茶筅）",
   "fold-fabric": "選擇摺法",
   "tie-rubber-band": "綁橡皮筋",
-  "dye-fabric": "浸染 3／6 秒",
+  "dye-fabric": "控時浸染",
   "reveal-pattern": "展開花紋",
   "choose-season": "選擇季節",
-  "shape-dough": "塑形",
-  "press-pattern": "壓紋",
-  "add-decoration": "加金箔",
+  "shape-dough": "揉捏塑形",
+  "press-pattern": "三角棒壓紋",
+  "add-decoration": "點綴金箔",
 };
 
 function stepLabel(craftId: CraftId, step: string): string {

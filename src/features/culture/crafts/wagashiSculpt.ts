@@ -1,8 +1,11 @@
 /**
  * 練切和菓子小遊戲的純邏輯。
  *
- * 四季主題各自有固定的虛線塑形軌跡、壓紋圖樣與金箔位置；
- * 軌跡可用滑鼠沿線拖曳，也可直接點選節點（手機替代操作）。
+ * 塑形改為「繞中心揉捏」：累計指標繞行角度，麵團隨進度從不規則收斂成正圓。
+ * 壓紋改為「三角棒由中心向外劃過」：每道凹痕吸附到五瓣之一，最多 5 道。
+ * 金箔由玩家自由落點，最多 3 片。
+ *
+ * 所有幾何皆為決定性計算，四季主題共用同一份程式，驗證腳本可直接驅動。
  */
 
 export type WagashiSeasonId = "spring" | "summer" | "autumn" | "winter";
@@ -26,13 +29,23 @@ export interface WagashiSeason {
   petalColor: string;
   accentColor: string;
   vocabulary: { ja: string; reading: string; zh: string };
-  /** 200×200 座標系中的虛線塑形軌跡節點（依序連成花瓣輪廓）。 */
+  /** 200×200 座標系中的參考輪廓節點（作為麵團不規則形狀的靈感來源）。 */
   targetPoints: WagashiPoint[];
   stampPatterns: WagashiStampPattern[];
+  /** 建議金箔落點（玩家仍可自由點擊其他位置）。 */
   goldFlakes: WagashiPoint[];
 }
 
 export const WAGASHI_GOLD_TARGET = 3;
+/** 完成塑形需要繞中心累計的圈數。 */
+export const WAGASHI_KNEAD_TURNS = 2.25;
+/** 壓紋道數＝花瓣數。 */
+export const WAGASHI_PRESS_TARGET = 5;
+/** 由中心向外至少要劃過這個比例（0–1）才算一道凹痕。 */
+export const WAGASHI_PRESS_MIN_LENGTH = 0.3;
+export const WAGASHI_DOUGH_RADIUS = 56;
+export const WAGASHI_CENTER: WagashiPoint = { x: 100, y: 100 };
+export const WAGASHI_PETAL_BASE_ANGLE = -90;
 
 export const WAGASHI_SEASONS: WagashiSeason[] = [
   {
@@ -115,70 +128,181 @@ export function getWagashiSeason(seasonId: WagashiSeasonId): WagashiSeason {
   return season;
 }
 
+export interface WagashiPressStroke {
+  /** 0–4 的花瓣槽位。 */
+  slot: number;
+  /** 該槽位的角度（度）。 */
+  angle: number;
+  /** 0–1 由中心向外的劃痕長度。 */
+  length: number;
+}
+
 export interface WagashiState {
   seasonId: WagashiSeasonId;
-  /** 已塑形的軌跡節點索引（依操作順序記錄，重複點擊不重複計算）。 */
-  traced: number[];
-  pressedPatternId: string | null;
-  goldCount: number;
+  /** 累計繞行角度（弧度，含正負號）。 */
+  kneadAngle: number;
+  /** 累計繞行圈數（取絕對值）。 */
+  kneadTurns: number;
+  pressStrokes: WagashiPressStroke[];
+  goldPlacements: WagashiPoint[];
 }
 
 export function createWagashiState(seasonId: WagashiSeasonId): WagashiState {
   getWagashiSeason(seasonId);
-  return { seasonId, traced: [], pressedPatternId: null, goldCount: 0 };
+  return { seasonId, kneadAngle: 0, kneadTurns: 0, pressStrokes: [], goldPlacements: [] };
 }
 
-export function traceWagashiPoint(state: WagashiState, index: number): WagashiState {
-  const season = getWagashiSeason(state.seasonId);
-  if (!Number.isInteger(index) || index < 0 || index >= season.targetPoints.length) return state;
-  if (state.traced.includes(index)) return state;
-  return { ...state, traced: [...state.traced, index] };
+function round(value: number, digits = 2): number {
+  const factor = 10 ** digits;
+  return Math.round(value * factor) / factor;
 }
 
-/** 滑鼠拖曳：回傳最近的未塑形節點索引（超出容許距離回 null）。 */
-export function findWagashiPointNear(
-  state: WagashiState,
-  point: WagashiPoint,
-  radius = 16,
-): number | null {
-  const season = getWagashiSeason(state.seasonId);
-  let bestIndex: number | null = null;
-  let bestDistance = Number.POSITIVE_INFINITY;
-  for (let index = 0; index < season.targetPoints.length; index += 1) {
-    if (state.traced.includes(index)) continue;
-    const target = season.targetPoints[index];
-    const distance = Math.hypot(target.x - point.x, target.y - point.y);
-    if (distance <= radius && distance < bestDistance) {
-      bestIndex = index;
-      bestDistance = distance;
-    }
-  }
-  return bestIndex;
+function normalizeDegrees(degrees: number): number {
+  return ((degrees % 360) + 360) % 360;
 }
 
-export function pressWagashiPattern(state: WagashiState, patternId: string): WagashiState {
-  const season = getWagashiSeason(state.seasonId);
-  if (!season.stampPatterns.some((pattern) => pattern.id === patternId)) return state;
-  return { ...state, pressedPatternId: patternId };
+/** 累計揉捏角度；單次位移夾在 ±0.55 弧度，避免指標跳點造成瞬間完成。 */
+export function accumulateWagashiKnead(state: WagashiState, deltaRadians: number): WagashiState {
+  if (!Number.isFinite(deltaRadians)) return state;
+  const delta = Math.max(-0.55, Math.min(0.55, deltaRadians));
+  const kneadAngle = state.kneadAngle + delta;
+  return {
+    ...state,
+    kneadAngle: round(kneadAngle, 4),
+    kneadTurns: round(Math.abs(kneadAngle) / (Math.PI * 2), 4),
+  };
 }
 
-export function addWagashiGold(state: WagashiState): WagashiState {
-  if (state.goldCount >= WAGASHI_GOLD_TARGET) return state;
-  return { ...state, goldCount: state.goldCount + 1 };
+export function wagashiKneadProgress(state: WagashiState): number {
+  return Math.min(1, state.kneadTurns / WAGASHI_KNEAD_TURNS);
 }
 
 export function isWagashiShaped(state: WagashiState): boolean {
-  return state.traced.length === getWagashiSeason(state.seasonId).targetPoints.length;
+  return state.kneadTurns >= WAGASHI_KNEAD_TURNS;
+}
+
+export function getWagashiPetalAngles(): number[] {
+  const step = 360 / WAGASHI_PRESS_TARGET;
+  return Array.from({ length: WAGASHI_PRESS_TARGET }, (_, slot) => WAGASHI_PETAL_BASE_ANGLE + step * slot);
+}
+
+/** 找出最接近且尚未使用的花瓣槽位；全滿時回傳 null。 */
+export function findWagashiPressSlot(angleDeg: number, usedSlots: number[]): number | null {
+  if (!Number.isFinite(angleDeg)) return null;
+  const step = 360 / WAGASHI_PRESS_TARGET;
+  const base = normalizeDegrees(WAGASHI_PETAL_BASE_ANGLE);
+  const index = Math.round(normalizeDegrees(angleDeg - base) / step) % WAGASHI_PRESS_TARGET;
+  const isFree = (slot: number) => !usedSlots.includes(slot);
+  if (isFree(index)) return index;
+  for (let offset = 1; offset < WAGASHI_PRESS_TARGET; offset += 1) {
+    const left = (index - offset + WAGASHI_PRESS_TARGET) % WAGASHI_PRESS_TARGET;
+    const right = (index + offset) % WAGASHI_PRESS_TARGET;
+    if (isFree(left)) return left;
+    if (isFree(right)) return right;
+  }
+  return null;
+}
+
+/** 三角棒由中心向外劃出一道凹痕；未塑形、太短或已滿 5 道都會被忽略。 */
+export function addWagashiPress(state: WagashiState, angleDeg: number, length: number): WagashiState {
+  if (!isWagashiShaped(state)) return state;
+  if (state.pressStrokes.length >= WAGASHI_PRESS_TARGET) return state;
+  if (!Number.isFinite(length) || length < WAGASHI_PRESS_MIN_LENGTH) return state;
+  const slot = findWagashiPressSlot(angleDeg, state.pressStrokes.map((stroke) => stroke.slot));
+  if (slot === null) return state;
+  const step = 360 / WAGASHI_PRESS_TARGET;
+  return {
+    ...state,
+    pressStrokes: [
+      ...state.pressStrokes,
+      {
+        slot,
+        angle: round(WAGASHI_PETAL_BASE_ANGLE + step * slot, 2),
+        length: round(Math.min(1, Math.max(WAGASHI_PRESS_MIN_LENGTH, length)), 3),
+      },
+    ],
+  };
+}
+
+export function wagashiPressProgress(state: WagashiState): number {
+  return Math.min(1, state.pressStrokes.length / WAGASHI_PRESS_TARGET);
+}
+
+/** 把金箔夾到菓子表面；超出菓子範圍的落點會被夾回內圈。 */
+export function placeWagashiGold(state: WagashiState, point: WagashiPoint): WagashiState {
+  if (state.goldPlacements.length >= WAGASHI_GOLD_TARGET) return state;
+  if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) return state;
+  const maxRadius = WAGASHI_DOUGH_RADIUS - 8;
+  const dx = point.x - WAGASHI_CENTER.x;
+  const dy = point.y - WAGASHI_CENTER.y;
+  const distance = Math.hypot(dx, dy);
+  const scale = distance > maxRadius ? maxRadius / distance : 1;
+  return {
+    ...state,
+    goldPlacements: [
+      ...state.goldPlacements,
+      { x: round(WAGASHI_CENTER.x + dx * scale, 2), y: round(WAGASHI_CENTER.y + dy * scale, 2) },
+    ],
+  };
+}
+
+/** 鍵盤／備援操作：依序落在季節建議位置。 */
+export function addWagashiGold(state: WagashiState): WagashiState {
+  if (state.goldPlacements.length >= WAGASHI_GOLD_TARGET) return state;
+  const season = getWagashiSeason(state.seasonId);
+  const fallback = season.goldFlakes[state.goldPlacements.length] ?? WAGASHI_CENTER;
+  return placeWagashiGold(state, fallback);
 }
 
 export function isWagashiComplete(state: WagashiState): boolean {
   return isWagashiShaped(state)
-    && Boolean(state.pressedPatternId)
-    && state.goldCount >= WAGASHI_GOLD_TARGET;
+    && state.pressStrokes.length >= WAGASHI_PRESS_TARGET
+    && state.goldPlacements.length >= WAGASHI_GOLD_TARGET;
 }
 
-/** 塑形進度 0–1，供 UI 顯示。 */
-export function wagashiShapeProgress(state: WagashiState): number {
-  const total = getWagashiSeason(state.seasonId).targetPoints.length;
-  return Math.min(1, state.traced.length / total);
+function hashSeed(text: string): number {
+  let hash = 2166136261;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function smoothClosedPath(points: WagashiPoint[]): string {
+  const total = points.length;
+  const mid = (a: WagashiPoint, b: WagashiPoint): WagashiPoint => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  const start = mid(points[total - 1], points[0]);
+  let d = `M ${round(start.x)} ${round(start.y)}`;
+  for (let index = 0; index < total; index += 1) {
+    const current = points[index];
+    const nextMid = mid(current, points[(index + 1) % total]);
+    d += ` Q ${round(current.x)} ${round(current.y)} ${round(nextMid.x)} ${round(nextMid.y)}`;
+  }
+  return `${d} Z`;
+}
+
+/**
+ * 依揉捏進度產生麵團輪廓：progress 0 為不規則麵團，1 為正圓。
+ * 形狀由季節 ID 決定，四季各自不同但完全決定性。
+ */
+export function buildWagashiDoughPath(seasonId: WagashiSeasonId, progress: number): string {
+  getWagashiSeason(seasonId);
+  const clamped = Math.min(1, Math.max(0, Number.isFinite(progress) ? progress : 0));
+  const seed = hashSeed(seasonId);
+  const lobes = 3 + (seed % 3);
+  const phase = ((seed >>> 3) % 360) * (Math.PI / 180);
+  const steps = 24;
+  const points: WagashiPoint[] = [];
+  for (let index = 0; index < steps; index += 1) {
+    const angle = (index / steps) * Math.PI * 2;
+    const irregular = Math.sin(angle * lobes + phase) * 0.16
+      + Math.sin(angle * (lobes + 2) + phase * 1.7) * 0.07;
+    const radius = WAGASHI_DOUGH_RADIUS * (1 + irregular * (1 - clamped));
+    points.push({
+      x: WAGASHI_CENTER.x + Math.cos(angle) * radius,
+      y: WAGASHI_CENTER.y + Math.sin(angle) * radius,
+    });
+  }
+  return smoothClosedPath(points);
 }

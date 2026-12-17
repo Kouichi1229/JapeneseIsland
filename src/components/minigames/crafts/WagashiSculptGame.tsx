@@ -1,28 +1,65 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import type { CraftDefinition } from "@/features/culture/types";
 import {
   WAGASHI_GOLD_TARGET,
+  WAGASHI_KNEAD_TURNS,
+  WAGASHI_PRESS_MIN_LENGTH,
+  WAGASHI_PRESS_TARGET,
   WAGASHI_SEASONS,
-  addWagashiGold,
+  accumulateWagashiKnead,
+  addWagashiPress,
+  buildWagashiDoughPath,
   createWagashiState,
-  findWagashiPointNear,
+  getWagashiPetalAngles,
   getWagashiSeason,
   isWagashiComplete,
   isWagashiShaped,
-  pressWagashiPattern,
-  traceWagashiPoint,
-  wagashiShapeProgress,
+  placeWagashiGold,
+  wagashiKneadProgress,
+  type WagashiSeason,
   type WagashiSeasonId,
   type WagashiState,
 } from "@/features/culture/crafts/wagashiSculpt";
-import { playDangoChime, playIslandTap, playKarutaVictory, playUiClick } from "@/utils/soundEffects";
+import { playBeatHit, playDangoChime, playIslandTap, playKarutaVictory, playUiClick } from "@/utils/soundEffects";
+import { CraftBurstLayer, useCraftFeedback } from "./craftFeedback";
+import { clamp, mixHex, svgPoint, toPercent, type CraftPoint as Point } from "./craftMath";
 
 type WagashiStep = "season" | "shape" | "press" | "gold" | "done";
 
-const STEP_LABELS = ["① 選季節", "② 塑形", "③ 壓紋", "④ 金箔", "⑤ 完成"];
+const WAGASHI_VIEW = { w: 200, h: 200 };
+const PRESS_START_RADIUS = 32;
+
+const STEP_LABELS = ["① 選季節", "② 揉捏塑形", "③ 三角棒壓紋", "④ 點綴金箔", "⑤ 完成"];
+const STEP_ORDER: WagashiStep[] = ["season", "shape", "press", "gold", "done"];
+
+function angleOf(point: Point): number {
+  return (Math.atan2(point.y - 100, point.x - 100) * 180) / Math.PI;
+}
+
+function shortestAngleDelta(current: number, previous: number): number {
+  let delta = current - previous;
+  while (delta > 180) delta -= 360;
+  while (delta < -180) delta += 360;
+  return delta;
+}
+
+function groovePath(angleDeg: number, length: number): string {
+  const radians = (angleDeg * Math.PI) / 180;
+  const inner = 5;
+  const outer = 5 + clamp(length, 0, 1) * 49;
+  const sweep = 0.16;
+  const midRadius = (inner + outer) / 2;
+  const x1 = 100 + Math.cos(radians) * inner;
+  const y1 = 100 + Math.sin(radians) * inner;
+  const cx = 100 + Math.cos(radians + sweep) * midRadius;
+  const cy = 100 + Math.sin(radians + sweep) * midRadius;
+  const x2 = 100 + Math.cos(radians) * outer;
+  const y2 = 100 + Math.sin(radians) * outer;
+  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} Q ${cx.toFixed(2)} ${cy.toFixed(2)} ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+}
 
 export interface WagashiSculptGameProps {
   craft: CraftDefinition;
@@ -30,68 +67,164 @@ export interface WagashiSculptGameProps {
 }
 
 export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGameProps) {
+  const { bursts, burst } = useCraftFeedback();
   const [step, setStep] = useState<WagashiStep>("season");
   const [state, setState] = useState<WagashiState | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [kneadPoint, setKneadPoint] = useState<Point | null>(null);
+  const [pressPreview, setPressPreview] = useState<{ angle: number; length: number } | null>(null);
+
+  const kneadingRef = useRef(false);
+  const lastAngleRef = useRef(0);
+  const kneadBurstRef = useRef(0);
+  const pressingRef = useRef(false);
+  const pressPreviewRef = useRef<{ angle: number; length: number } | null>(null);
+  const lastGoldPointRef = useRef<Point | null>(null);
 
   const season = state ? getWagashiSeason(state.seasonId) : null;
+  const kneadProgress = state ? wagashiKneadProgress(state) : 0;
 
   useEffect(() => {
-    if (!state) return;
-    if (step === "shape" && isWagashiShaped(state)) {
-      setStep("press");
-      playDangoChime();
-    }
-  }, [state, step]);
+    if (!state || step !== "shape") return;
+    const milestone = Math.floor(state.kneadTurns * 2);
+    if (milestone <= kneadBurstRef.current) return;
+    kneadBurstRef.current = milestone;
+    burst("コロコロ…", { x: 50, y: 48, tone: "ink", hapticMs: 18 });
+    playBeatHit(1 + Math.min(3, milestone));
+  }, [burst, state, step]);
 
   useEffect(() => {
-    if (!state) return;
-    if (step === "gold" && isWagashiComplete(state)) {
-      setStep("done");
-      playKarutaVictory();
-    }
-  }, [state, step]);
+    if (!state || step !== "shape" || !isWagashiShaped(state)) return;
+    setStep("press");
+    burst("まんまる！", { x: 50, y: 46, tone: "ink", hapticMs: 30 });
+    playDangoChime();
+  }, [burst, state, step]);
+
+  useEffect(() => {
+    if (!state || step !== "gold" || !isWagashiComplete(state)) return;
+    setStep("done");
+    burst("キラキラ！", { x: 50, y: 38, tone: "gold", hapticMs: 30 });
+    playKarutaVictory();
+  }, [burst, state, step]);
 
   const chooseSeason = (seasonId: WagashiSeasonId) => {
     setState(createWagashiState(seasonId));
     setStep("shape");
     setNotice(null);
+    kneadBurstRef.current = 0;
     playIslandTap();
   };
 
-  const traceIndex = useCallback((index: number | null) => {
-    if (index === null) return;
-    setState((current) => (current ? traceWagashiPoint(current, index) : current));
-    playUiClick();
-  }, []);
-
-  const handlePointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
-    if (event.pointerType === "mouse" && event.buttons === 0) return;
-    if (!state) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const point = {
-      x: ((event.clientX - rect.left) / rect.width) * 200,
-      y: ((event.clientY - rect.top) / rect.height) * 200,
-    };
-    traceIndex(findWagashiPointNear(state, point));
+  const handleKneadDown = (event: ReactPointerEvent<SVGSVGElement>) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const point = svgPoint(event, WAGASHI_VIEW);
+    kneadingRef.current = true;
+    lastAngleRef.current = angleOf(point);
+    setKneadPoint(point);
+    playIslandTap();
   };
 
-  const pressPattern = (patternId: string) => {
-    setState((current) => (current ? pressWagashiPattern(current, patternId) : current));
-    setNotice("壓紋完成，接著撒上金箔。");
+  const handleKneadMove = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (!kneadingRef.current) return;
+    const point = svgPoint(event, WAGASHI_VIEW);
+    setKneadPoint(point);
+    const current = angleOf(point);
+    const delta = shortestAngleDelta(current, lastAngleRef.current);
+    lastAngleRef.current = current;
+    const radians = (delta * Math.PI) / 180;
+    setState((value) => (value ? accumulateWagashiKnead(value, radians) : value));
+  };
+
+  const handleKneadUp = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    kneadingRef.current = false;
+  };
+
+  const handlePressDown = (event: ReactPointerEvent<SVGSVGElement>) => {
+    const point = svgPoint(event, WAGASHI_VIEW);
+    const distance = Math.hypot(point.x - 100, point.y - 100);
+    if (distance > PRESS_START_RADIUS) {
+      setNotice("請從和菓子的中心往外劃，像用三角棒壓出花瓣。");
+      return;
+    }
+    event.currentTarget.setPointerCapture(event.pointerId);
+    pressingRef.current = true;
+    pressPreviewRef.current = { angle: angleOf(point), length: 0 };
+    setPressPreview(pressPreviewRef.current);
+    setNotice(null);
+    playIslandTap();
+  };
+
+  const handlePressMove = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (!pressingRef.current) return;
+    const point = svgPoint(event, WAGASHI_VIEW);
+    const angle = angleOf(point);
+    const length = clamp(Math.hypot(point.x - 100, point.y - 100) / 56, 0, 1);
+    pressPreviewRef.current = { angle, length };
+    setPressPreview({ angle, length });
+  };
+
+  const handlePressUp = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    pressingRef.current = false;
+    const preview = pressPreviewRef.current;
+    pressPreviewRef.current = null;
+    setPressPreview(null);
+    if (!preview || preview.length < WAGASHI_PRESS_MIN_LENGTH) return;
+    setState((value) => (value ? addWagashiPress(value, preview.angle, preview.length) : value));
+    const percent = toPercent(
+      { x: 100 + Math.cos((preview.angle * Math.PI) / 180) * preview.length * 56, y: 100 + Math.sin((preview.angle * Math.PI) / 180) * preview.length * 56 },
+      WAGASHI_VIEW,
+    );
+    burst("スーッ…", { x: percent.x, y: percent.y, tone: "ink", hapticMs: 30 });
     playUiClick();
   };
 
-  const addGold = () => {
-    setState((current) => (current ? addWagashiGold(current) : current));
-    playUiClick();
+  const handleGoldDown = (event: ReactPointerEvent<SVGSVGElement>) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const point = svgPoint(event, WAGASHI_VIEW);
+    lastGoldPointRef.current = point;
+    placeGold(point);
   };
+
+  const handleGoldMove = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (event.buttons === 0 && event.pointerType === "mouse") return;
+    const point = svgPoint(event, WAGASHI_VIEW);
+    const last = lastGoldPointRef.current;
+    if (last && Math.hypot(point.x - last.x, point.y - last.y) < 16) return;
+    lastGoldPointRef.current = point;
+    placeGold(point);
+  };
+
+  const handleGoldUp = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    lastGoldPointRef.current = null;
+  };
+
+  const placeGold = (point: Point) => {
+    if (!state || state.goldPlacements.length >= WAGASHI_GOLD_TARGET) return;
+    setState((value) => {
+      if (!value || value.goldPlacements.length >= WAGASHI_GOLD_TARGET) return value;
+      return placeWagashiGold(value, point);
+    });
+    const percent = toPercent(point, WAGASHI_VIEW);
+    burst("キラッ！", { x: percent.x, y: percent.y, tone: "gold", hapticMs: 25 });
+    playDangoChime();
+  };
+
+  const stepIndex = STEP_ORDER.indexOf(step);
 
   return <div className="wagashi-game">
     <ol className="craft-step-track" aria-label="和菓子步驟">
       {STEP_LABELS.map((label, index) => <li
         key={label}
-        className={index === ["season", "shape", "press", "gold", "done"].indexOf(step) ? "is-current" : ["season", "shape", "press", "gold", "done"].indexOf(step) > index ? "is-done" : ""}
+        className={index === stepIndex ? "is-current" : stepIndex > index ? "is-done" : ""}
       >{label}</li>)}
     </ol>
 
@@ -115,56 +248,106 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
 
     {step === "shape" && season && state && <div className="craft-step-panel">
       <p className="craft-step-copy">
-        沿著虛線軌跡塑形：用滑鼠沿線拖曳，或直接點選虛線上的節點（手機替代操作）。
-        <span className="craft-ja">生地を丸めて形を作ります。</span>
+        按住麵團繞著中心畫圈揉捏：累計繞行角度，不規則的麵團就會漸漸收斂成飽滿的圓球。
+        <span className="craft-ja">生地を丸めます。</span>
       </p>
-      <WagashiCanvas
-        season={season}
-        state={state}
-        interactive="shape"
-        onPointerMove={handlePointerMove}
-        onTrace={traceIndex}
-      />
-      <p className="craft-note">塑形進度 {state.traced.length} / {season.targetPoints.length}（{Math.round(wagashiShapeProgress(state) * 100)}%）</p>
+      <div className="craft-stage">
+        <WagashiCanvas
+          season={season}
+          state={state}
+          mode="shape"
+          doughPath={buildWagashiDoughPath(state.seasonId, kneadProgress)}
+          kneadPoint={kneadPoint}
+          handlers={{
+            onPointerDown: handleKneadDown,
+            onPointerMove: handleKneadMove,
+            onPointerUp: handleKneadUp,
+            onPointerCancel: handleKneadUp,
+          }}
+        />
+        <CraftBurstLayer bursts={bursts} />
+      </div>
+      <div className="matcha-progress">
+        <div className="matcha-progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(kneadProgress * 100)}>
+          <span style={{ width: `${kneadProgress * 100}%` }} />
+        </div>
+        <p className="matcha-progress-label">揉捏 {Math.round(kneadProgress * 100)}%（目標繞行 {WAGASHI_KNEAD_TURNS} 圈）</p>
+      </div>
     </div>}
 
     {step === "press" && season && state && <div className="craft-step-panel">
-      <p className="craft-step-copy">選一個壓紋圖樣，把季節感壓進菓子表面。<span className="craft-ja">模様を押します。</span></p>
-      <WagashiCanvas season={season} state={state} interactive="press" />
-      <div className="wagashi-stamp-grid">
-        {season.stampPatterns.map((pattern) => <button
-          key={pattern.id}
-          type="button"
-          className={`wagashi-stamp-card ${state.pressedPatternId === pattern.id ? "is-selected" : ""}`}
-          onClick={() => pressPattern(pattern.id)}
-        >
-          <strong>{pattern.nameJa}</strong>
-          <span>{pattern.nameZh}</span>
-        </button>)}
+      <p className="craft-step-copy">
+        從和菓子中心往外滑動，用三角棒壓出立體花瓣（{state.pressStrokes.length} / {WAGASHI_PRESS_TARGET} 道）。
+        <span className="craft-ja">三角棒で模様を押します。</span>
+      </p>
+      <div className="craft-stage">
+        <WagashiCanvas
+          season={season}
+          state={state}
+          mode="press"
+          pressPreview={pressPreview}
+          handlers={{
+            onPointerDown: handlePressDown,
+            onPointerMove: handlePressMove,
+            onPointerUp: handlePressUp,
+            onPointerCancel: handlePressUp,
+          }}
+        />
+        <CraftBurstLayer bursts={bursts} />
       </div>
-      <button
-        type="button"
-        className="craft-secondary-button"
-        disabled={!state.pressedPatternId}
-        onClick={() => { setStep("gold"); setNotice(null); playUiClick(); }}
-      >下一步：加金箔 →</button>
+      <div className="wagashi-slot-row" aria-hidden="true">
+        {getWagashiPetalAngles().map((angle, index) => <span
+          key={angle}
+          className={`wagashi-slot ${state.pressStrokes.some((stroke) => stroke.slot === index) ? "is-done" : ""}`}
+        >{index + 1}</span>)}
+      </div>
+      <div className="craft-button-row">
+        <button
+          type="button"
+          className="craft-primary-button"
+          disabled={state.pressStrokes.length < WAGASHI_PRESS_TARGET}
+          onClick={() => { setStep("gold"); setNotice(null); playUiClick(); }}
+        >花瓣壓好了，點金箔 →</button>
+        <button
+          type="button"
+          className="craft-secondary-button"
+          disabled={state.pressStrokes.length === 0}
+          onClick={() => { setState((value) => (value ? { ...value, pressStrokes: [] } : value)); playUiClick(); }}
+        >重壓花紋</button>
+      </div>
+      {notice && <p className="craft-notice" role="status">{notice}</p>}
     </div>}
 
     {step === "gold" && season && state && <div className="craft-step-panel">
-      <p className="craft-step-copy">用竹鑷子夾起金箔點綴，點一下加一片（共 {WAGASHI_GOLD_TARGET} 片）。<span className="craft-ja">金箔を飾ります。</span></p>
-      <WagashiCanvas season={season} state={state} interactive="gold" onGold={addGold} />
-      <p className="craft-note">金箔 {state.goldCount} / {WAGASHI_GOLD_TARGET}</p>
-      <button type="button" className="craft-secondary-button" onClick={addGold} disabled={state.goldCount >= WAGASHI_GOLD_TARGET}>
-        ✨ 撒上金箔（金箔を飾る）
-      </button>
-      {notice && <p className="craft-notice" role="status">{notice}</p>}
+      <p className="craft-step-copy">
+        用竹鑷子夾起金箔，點擊或拖曳放到喜歡的位置（{state.goldPlacements.length} / {WAGASHI_GOLD_TARGET} 片）。
+        <span className="craft-ja">金箔を飾ります。</span>
+      </p>
+      <div className="craft-stage">
+        <WagashiCanvas
+          season={season}
+          state={state}
+          mode="gold"
+          handlers={{
+            onPointerDown: handleGoldDown,
+            onPointerMove: handleGoldMove,
+            onPointerUp: handleGoldUp,
+            onPointerCancel: handleGoldUp,
+          }}
+        />
+        <CraftBurstLayer bursts={bursts} />
+      </div>
+      <p className="craft-note">金箔越靠近菓子中心越亮；拖曳可連續撒上多片。</p>
     </div>}
 
     {step === "done" && season && state && <div className="craft-step-panel">
       <p className="craft-step-copy">
         {season.nameZh}練切完成！「<span className="craft-ja">{season.vocabulary.ja}</span>」（{season.vocabulary.reading}）就是這款菓子的季節主題。
       </p>
-      <WagashiCanvas season={season} state={state} interactive="done" />
+      <div className="craft-stage">
+        <WagashiCanvas season={season} state={state} mode="done" />
+        <CraftBurstLayer bursts={bursts} />
+      </div>
       <ul className="craft-word-list">
         {craft.vocabulary.map((word) => <li key={word.ja}>
           <strong>{word.ja}</strong><small>{word.reading}</small><span>{word.zh}</span>
@@ -177,123 +360,172 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
   </div>;
 }
 
-interface WagashiCanvasProps {
-  season: ReturnType<typeof getWagashiSeason>;
-  state: WagashiState;
-  interactive: "shape" | "press" | "gold" | "done";
+interface CanvasHandlers {
+  onPointerDown?: (event: ReactPointerEvent<SVGSVGElement>) => void;
   onPointerMove?: (event: ReactPointerEvent<SVGSVGElement>) => void;
-  onTrace?: (index: number) => void;
-  onGold?: () => void;
+  onPointerUp?: (event: ReactPointerEvent<SVGSVGElement>) => void;
+  onPointerCancel?: (event: ReactPointerEvent<SVGSVGElement>) => void;
 }
 
-function WagashiCanvas({ season, state, interactive, onPointerMove, onTrace, onGold }: WagashiCanvasProps) {
-  const guide = season.targetPoints.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`).join(" ") + " Z";
-  const stamp = season.stampPatterns.find((pattern) => pattern.id === state.pressedPatternId);
-  const center = { x: 100, y: 100 };
+interface WagashiCanvasProps {
+  season: WagashiSeason;
+  state: WagashiState;
+  mode: "shape" | "press" | "gold" | "done";
+  doughPath?: string;
+  kneadPoint?: Point | null;
+  pressPreview?: { angle: number; length: number } | null;
+  handlers?: CanvasHandlers;
+}
 
-  return <div className="wagashi-stage">
-    <svg
-      viewBox="0 0 200 200"
-      className="wagashi-svg"
-      role="application"
-      aria-label={`${season.nameZh}練切塑形畫布`}
-      onPointerMove={interactive === "shape" ? onPointerMove : undefined}
-      onPointerDown={interactive === "shape" ? onPointerMove : undefined}
-    >
-      <circle cx={100} cy={100} r="86" fill="#fbf6ee" stroke="#e2d4bd" strokeWidth="2" />
-      <path
-        d={guide}
-        fill={season.petalColor}
-        fillOpacity={0.55}
-        stroke={season.accentColor}
-        strokeWidth="2"
-        strokeDasharray="6 5"
+function WagashiCanvas({ season, state, mode, doughPath, kneadPoint, pressPreview, handlers }: WagashiCanvasProps) {
+  const interactive = mode !== "done";
+  const showPetals = mode !== "shape";
+  const remainingSlots = getWagashiPetalAngles().filter((_, index) => (
+    !state.pressStrokes.some((stroke) => stroke.slot === index)
+  ));
+
+  return <svg
+    viewBox={`0 0 ${WAGASHI_VIEW.w} ${WAGASHI_VIEW.h}`}
+    className={`wagashi-svg touch-none ${interactive ? "is-interactive" : ""}`}
+    role="application"
+    aria-label={`${season.nameZh}練切${mode === "shape" ? "塑形" : mode === "press" ? "壓紋" : mode === "gold" ? "點金箔" : "完成"}畫布`}
+    {...handlers}
+  >
+    <defs>
+      <radialGradient id="wagashi-skin" cx="40%" cy="34%" r="70%">
+        <stop offset="0%" stopColor={mixHex(season.petalColor, season.accentColor, 0.45)} stopOpacity="0.94" />
+        <stop offset="42%" stopColor={season.petalColor} stopOpacity="0.92" />
+        <stop offset="80%" stopColor="#fffaf2" stopOpacity="0.94" />
+        <stop offset="100%" stopColor="#ffffff" stopOpacity="0.98" />
+      </radialGradient>
+      <radialGradient id="wagashi-highlight" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stopColor="#ffffff" stopOpacity="0.72" />
+        <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id="wagashi-gold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#fff0b8" />
+        <stop offset="45%" stopColor="#e3c257" />
+        <stop offset="100%" stopColor="#a87f22" />
+      </linearGradient>
+      <linearGradient id="wagashi-wood" x1="0" y1="0" x2="0.8" y2="1">
+        <stop offset="0%" stopColor="#d8b183" />
+        <stop offset="55%" stopColor="#b8854f" />
+        <stop offset="100%" stopColor="#93633a" />
+      </linearGradient>
+      <radialGradient id="wagashi-wood-inner" cx="46%" cy="42%" r="60%">
+        <stop offset="0%" stopColor="#e6c69c" />
+        <stop offset="100%" stopColor="#bd8b58" />
+      </radialGradient>
+      <filter id="wagashi-soft-shadow" x="-30%" y="-30%" width="160%" height="160%">
+        <feDropShadow dx="0" dy="5" stdDeviation="4" floodColor="#6b4a2c" floodOpacity="0.35" />
+      </filter>
+      <filter id="wagashi-plate-shadow" x="-30%" y="-30%" width="160%" height="160%">
+        <feDropShadow dx="0" dy="6" stdDeviation="5" floodColor="#2f1c0c" floodOpacity="0.35" />
+      </filter>
+    </defs>
+
+    {mode === "done" && <g>
+      <ellipse cx="100" cy="112" rx="88" ry="60" fill="#2f1c0c" opacity="0.22" />
+      <ellipse cx="100" cy="104" rx="88" ry="58" fill="url(#wagashi-wood)" filter="url(#wagashi-plate-shadow)" />
+      <ellipse cx="100" cy="102" rx="74" ry="47" fill="url(#wagashi-wood-inner)" />
+      <ellipse cx="100" cy="102" rx="74" ry="47" fill="none" stroke="#8a5c31" strokeWidth="1" opacity="0.5" />
+    </g>}
+
+    <ellipse cx="100" cy={mode === "done" ? 104 : 112} rx="52" ry="13" fill="#5b3a1e" opacity="0.16" />
+
+    {mode === "shape"
+      ? <path
+        d={doughPath ?? buildWagashiDoughPath(season.id, 0)}
+        fill="url(#wagashi-skin)"
+        stroke="#ecd9bf"
+        strokeWidth="1.4"
+        filter="url(#wagashi-soft-shadow)"
       />
-      {state.traced.length > 0 && <path
-        d={`${state.traced.map((index, order) => `${order === 0 ? "M" : "L"} ${season.targetPoints[index].x} ${season.targetPoints[index].y}`).join(" ")}`}
+      : <circle cx="100" cy="100" r="56" fill="url(#wagashi-skin)" stroke="#f1e3cd" strokeWidth="1.4" filter="url(#wagashi-soft-shadow)" />}
+
+    <ellipse cx="82" cy="80" rx="24" ry="15" fill="url(#wagashi-highlight)" opacity={mode === "shape" ? 0.5 : 0.62} />
+    <ellipse cx="118" cy="120" rx="20" ry="10" fill="#7a4a2a" opacity="0.08" />
+
+    {mode === "shape" && <g pointerEvents="none">
+      <circle
+        cx="100"
+        cy="100"
+        r="70"
         fill="none"
         stroke={season.accentColor}
-        strokeWidth="3"
-        strokeLinecap="round"
-      />}
+        strokeWidth="2"
+        strokeDasharray="6 9"
+        opacity="0.3"
+        transform={`rotate(${((state.kneadAngle * 180) / Math.PI) % 360} 100 100)`}
+      />
+      {kneadPoint && <g>
+        <circle cx={kneadPoint.x} cy={kneadPoint.y} r="11" fill="#ffffff" opacity="0.35" />
+        <circle cx={kneadPoint.x} cy={kneadPoint.y} r="5.5" fill={season.accentColor} opacity="0.8" />
+      </g>}
+    </g>}
 
-      {interactive === "shape" && season.targetPoints.map((point, index) => {
-        const done = state.traced.includes(index);
-        return <g key={`target-${index}`}>
-          <circle
-            cx={point.x}
-            cy={point.y}
-            r={done ? 5 : 7}
-            fill={done ? season.accentColor : "#ffffff"}
-            stroke={season.accentColor}
-            strokeWidth="2"
-            role="button"
-            tabIndex={0}
-            aria-label={`塑形節點 ${index + 1}${done ? "（已完成）" : ""}`}
-            onClick={() => onTrace?.(index)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                onTrace?.(index);
-              }
-            }}
-          />
+    {showPetals && <g>
+      {state.pressStrokes.map((stroke, index) => {
+        const d = groovePath(stroke.angle, stroke.length);
+        return <g key={`groove-${index}`}>
+          <path d={d} fill="none" stroke="#6d3b22" strokeWidth="7.5" strokeLinecap="round" opacity="0.2" />
+          <path d={d} fill="none" stroke="#8a4a2c" strokeWidth="3.4" strokeLinecap="round" opacity="0.36" />
+          <path d={d} fill="none" stroke="#fff8ef" strokeWidth="1.5" strokeLinecap="round" opacity="0.55" transform="translate(1.4 -1.4)" />
         </g>;
       })}
+    </g>}
 
-      {stamp && <g opacity="0.9">
-        <circle cx={center.x} cy={center.y} r="26" fill="none" stroke={season.accentColor} strokeWidth="2.5" strokeDasharray="3 4" />
-        <path
-          d={`M ${center.x} ${center.y - 18} L ${center.x + 16} ${center.y + 12} L ${center.x - 16} ${center.y + 12} Z`}
-          fill="none"
-          stroke={season.accentColor}
-          strokeWidth="2"
-        />
-        <circle cx={center.x} cy={center.y} r="5" fill={season.accentColor} />
-      </g>}
-
-      {(interactive === "gold" || interactive === "done") && season.goldFlakes.map((flake, index) => {
-        const placed = index < state.goldCount;
-        if (placed) {
-          return <g key={`flake-${index}`}>
-            <rect
-              x={flake.x - 4}
-              y={flake.y - 4}
-              width="8"
-              height="8"
-              transform={`rotate(20 ${flake.x} ${flake.y})`}
-              fill="#e5bf62"
-              stroke="#b8912f"
-              strokeWidth="0.8"
-            />
-          </g>;
-        }
-        if (interactive !== "gold") return null;
-        return <circle
-          key={`flake-slot-${index}`}
-          cx={flake.x}
-          cy={flake.y}
-          r={9}
-          fill="#ffffff66"
+    {mode === "press" && <g pointerEvents="none">
+      {remainingSlots.map((angle) => {
+        const radians = (angle * Math.PI) / 180;
+        return <line
+          key={`guide-${angle}`}
+          x1={100 + Math.cos(radians) * 12}
+          y1={100 + Math.sin(radians) * 12}
+          x2={100 + Math.cos(radians) * 48}
+          y2={100 + Math.sin(radians) * 48}
           stroke={season.accentColor}
           strokeWidth="1.4"
-          strokeDasharray="2 3"
-          role="button"
-          tabIndex={0}
-          aria-label={`加上第 ${state.goldCount + 1} 片金箔`}
-          onClick={onGold}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              onGold?.();
-            }
-          }}
+          strokeDasharray="3 5"
+          opacity="0.35"
         />;
       })}
-    </svg>
-    <p className="wagashi-stage-caption">
-      {stamp ? `壓紋：${stamp.nameJa}（${stamp.nameZh}）` : "尚未壓紋"}
-      {state.goldCount > 0 ? `・金箔 ${state.goldCount} 片` : ""}
-    </p>
-  </div>;
+      {pressPreview && <g>
+        <path d={groovePath(pressPreview.angle, pressPreview.length)} fill="none" stroke="#6d3b22" strokeWidth="5" strokeLinecap="round" opacity="0.28" />
+        <path d={groovePath(pressPreview.angle, pressPreview.length)} fill="none" stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" opacity="0.5" />
+      </g>}
+    </g>}
+
+    {(mode === "gold" || mode === "done") && <g>
+      {state.goldPlacements.map((flake, index) => <g
+        key={`gold-${index}`}
+        transform={`translate(${flake.x} ${flake.y}) rotate(${(index * 37) % 90 - 45})`}
+      >
+        <rect x="-5" y="-5" width="10" height="10" rx="1" fill="url(#wagashi-gold)" stroke="#b8912f" strokeWidth="0.5" />
+        <path d="M -3 -3 L 3 -1 L 1 3 L -2 2 Z" fill="#fff6cf" opacity="0.75" />
+      </g>)}
+    </g>}
+
+    {mode === "gold" && <g pointerEvents="none">
+      {season.goldFlakes.map((flake, index) => {
+        if (index < state.goldPlacements.length) return null;
+        return <circle
+          key={`gold-hint-${index}`}
+          cx={flake.x}
+          cy={flake.y}
+          r="8"
+          fill="#ffffff66"
+          stroke={season.accentColor}
+          strokeWidth="1.2"
+          strokeDasharray="2 3"
+          opacity="0.75"
+        />;
+      })}
+    </g>}
+
+    {mode === "done" && <g pointerEvents="none">
+      <path d="M 132 70 l 3 8 l 8 3 l -8 3 l -3 8 l -3 -8 l -8 -3 l 8 -3 z" fill="#fff3c2" opacity="0.85" />
+      <path d="M 66 118 l 2 5 l 5 2 l -5 2 l -2 5 l -2 -5 l -5 -2 l 5 -2 z" fill="#fff3c2" opacity="0.7" />
+    </g>}
+  </svg>;
 }
