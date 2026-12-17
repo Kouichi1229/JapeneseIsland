@@ -7,6 +7,7 @@ import KaraokeLoungeScene from './KaraokeLoungeScene';
 import KaraokeGame from '../games/KaraokeGame';
 import OrientationHint from '../ui/OrientationHint';
 import { playUiClick } from '../../utils/soundEffects';
+import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
 
 export default function KaraokeIslandWalk({
   island,
@@ -47,8 +48,9 @@ export default function KaraokeIslandWalk({
   return <section className="walk-shell karaoke-walk-shell" aria-label={`${island.name} 室內 Disco 舞廳漫遊`}>
     <Canvas
       shadows
-      dpr={[1, 1.5]}
-      gl={{ alpha: true, powerPreference: mobile ? 'low-power' : 'high-performance' }}
+      frameloop={gameOpen || modalOpen ? 'never' : 'always'}
+      dpr={canvasDpr(mobile)}
+      gl={canvasGl(mobile)}
       camera={{ position: [0, 7.5, 17], fov: 48 }}
     >
       <KaraokeLoungeScene

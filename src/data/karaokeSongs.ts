@@ -6,8 +6,9 @@
  * 完整歌詞請點「▶ 原曲 MV」回到 YouTube 原曲觀賞，本平台不重製整首歌詞。
  *
  * 時間軸來源：以 LRCLIB 同步歌詞（同一母帶版本）逐句核對，並依內建影片實際人聲校正。
- * 《Lemon》依實測影片 5Sg7_xDxUv8 的人聲，前導句「きっともうこれ以上…」落在 0:59.5，
- * 後續副歌整段平移對齊；《マリーゴールド》採官方 MV（0xSiBpUdW4E，片長 322 秒）字幕時間碼；
+ * 《Lemon》依實測影片 5Sg7_xDxUv8 的人聲，人聲第一句「あの日の悲しみさえ…」落在 1:05.0，
+ * 略過 0:59 前的「きっともうこれ以上…」前導句，副歌整段依此對齊；
+ * 《マリーゴールド》採官方 MV（0xSiBpUdW4E，片長 322 秒）字幕時間碼；
  * 《晩餐歌》與官方 MV（oZpYEEcvu5I，片長 220 秒）同版本。《涙そうそう》補齊主歌最後兩句，
  * 每首教學片段皆從頭到尾連續、不跳句。換成其他版本時可用「歌詞時間軸微調」校正。
  *
@@ -74,6 +75,8 @@ export interface KaraokeSong {
   channel: string;
   /** 教學片段所在的段落說明 */
   segmentLabel: string;
+  /** 進場緩衝：從第一句歌詞往前幾秒開始播放（預設 2 秒） */
+  leadInSeconds?: number;
   lines: KaraokeLine[];
 }
 
@@ -495,56 +498,28 @@ export const karaokeSongs: KaraokeSong[] = [
     videoId: '5Sg7_xDxUv8',
     videoTitle: '【歌詞付き】Lemon - 米津玄師',
     channel: 'music【歌詞付き】',
-    segmentLabel: '副歌前導＋副歌段（約 0:59 起）',
+    segmentLabel: '副歌段（約 1:05 起）',
+    leadInSeconds: 1.5,
     lines: [
       {
-        startTime: 59.5,
-        endTime: 69.9,
-        jp: 'きっともうこれ以上(いじょう) 傷(きず)つくことなど ありはしないとわかっている',
-        kana: 'きっともうこれいじょうきずつくことなどありはしないとわかっている',
-        zh: '一定明白著，再也不會受到比這更多的傷害了',
+        startTime: 65,
+        endTime: 70.4,
+        jp: 'あの日(ひ)の悲(かな)しみさえ あの日(ひ)の苦(くる)しみさえ',
+        kana: 'あのひのかなしみさえあのひのくるしみさえ',
+        zh: '甚至那一天的悲傷，甚至那一天的痛苦',
         beats: 4,
         words: [
-          { jp: '傷つく', kana: 'きずつく', meaningZh: '受傷' },
-          { jp: 'ありはしない', kana: 'ありはしない', meaningZh: '不可能有' },
-        ],
-        capsules: [
-          { term: '〜ことなど', reading: 'ことなど', level: 'N4', explanation: '「など」把前面的內容輕描淡寫：「傷つくことなど」＝受傷這種事（之類的）。' },
-          { term: '〜はしない', reading: 'はしない', level: 'N3', explanation: '強調否定的說法：「ありはしない」＝絕對不會有，比「ない」語氣更強。' },
-          { term: '〜とわかっている', reading: 'とわかっている', level: 'N4', explanation: '「と」引用前面的內容＋「わかっている」＝心裡明白〜。' },
-        ],
-      },
-      {
-        startTime: 70.1,
-        endTime: 72.7,
-        jp: 'あの日(ひ)の悲(かな)しみさえ',
-        kana: 'あのひのかなしみさえ',
-        zh: '甚至那一天的悲傷',
-        beats: 2,
-        words: [
           { jp: '悲しみ', kana: 'かなしみ', meaningZh: '悲傷' },
-        ],
-        capsules: [
-          { term: '〜さえ', reading: 'さえ', level: 'N4', explanation: '舉出極端例子「連〜都」：「悲しみさえ」＝連悲傷都（愛著）。' },
-        ],
-      },
-      {
-        startTime: 72.9,
-        endTime: 75.3,
-        jp: 'あの日(ひ)の苦(くる)しみさえ',
-        kana: 'あのひのくるしみさえ',
-        zh: '甚至那一天的痛苦',
-        beats: 2,
-        words: [
           { jp: '苦しみ', kana: 'くるしみ', meaningZh: '痛苦' },
         ],
         capsules: [
+          { term: '〜さえ', reading: 'さえ', level: 'N4', explanation: '舉出極端例子「連〜都」：「悲しみさえ」＝連悲傷都（愛著）。' },
           { term: 'あの〜', reading: 'あの', level: 'N5', explanation: '「あの＋名詞」指說話者與聽者都知道的過去事物：「あの日」＝那一天。' },
         ],
       },
       {
-        startTime: 75.5,
-        endTime: 80.9,
+        startTime: 70.6,
+        endTime: 76.1,
         jp: 'そのすべてを愛(あい)してた あなたとともに',
         kana: 'そのすべてをあいしてたあなたとともに',
         zh: '那一切我都愛著，與你一起',
@@ -559,8 +534,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 81.1,
-        endTime: 86.6,
+        startTime: 76.3,
+        endTime: 81.9,
         jp: '胸(むね)に残(のこ)り離(はな)れない 苦(にが)いレモンの匂(にお)い',
         kana: 'むねにのこりはなれないにがいれもんのにおい',
         zh: '留在心裡、怎麼也散不去的，那苦澀的檸檬氣味',
@@ -575,8 +550,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 86.8,
-        endTime: 92.2,
+        startTime: 82.1,
+        endTime: 87.7,
         jp: '雨(あめ)が降(ふ)り止(や)むまでは帰(かえ)れない',
         kana: 'あめがふりやむまではかえれない',
         zh: '在雨停之前我回不去',
@@ -591,8 +566,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 92.4,
-        endTime: 98,
+        startTime: 87.9,
+        endTime: 93.5,
         jp: '今(いま)でもあなたはわたしの光(ひかり)',
         kana: 'いまでもあなたはわたしのひかり',
         zh: '直到現在，你仍是我的光',

@@ -7,6 +7,7 @@ import type { WorldTheme } from './WorldScene';
 import CanalIslandWalkScene, { type CanalFirework, type CanalFireworkShape, type CanalPose } from './CanalIslandWalkScene';
 import OrientationHint from '../ui/OrientationHint';
 import { playFireworkSound } from '../../utils/soundEffects';
+import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
 
 const PALETTES = [
   ['#ffd166', '#ff8fab', '#ff5d73'],
@@ -95,7 +96,7 @@ export default function CanalIslandWalk({
   const visitedCount = island.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length;
 
   return <section className={`walk-shell canal-walk-shell theme-${theme} ${photoMode ? 'photo-mode' : ''}`} aria-label={`${island.name} 運河觀光漫遊`}>
-    <Canvas shadows dpr={[1, 1.5]} gl={{ alpha: true, powerPreference: mobile ? 'low-power' : 'high-performance' }} camera={{ position: [16, 9, 55], fov: 46 }}>
+    <Canvas shadows frameloop={modalOpen ? 'never' : 'always'} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} camera={{ position: [16, 9, 55], fov: 46 }}>
       <CanalIslandWalkScene
         island={island}
         theme={theme}

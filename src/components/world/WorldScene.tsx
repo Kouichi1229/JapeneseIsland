@@ -968,9 +968,15 @@ export function Birds() {
 
 export function Ocean({ theme, mobile = false, y = -3.2 }: { theme: WorldTheme; mobile?: boolean; y?: number }) {
   const ref = useRef<THREE.Mesh>(null);
+  const frame = useRef(0);
   useFrame(({ clock }) => {
     const geometry = ref.current?.geometry as THREE.PlaneGeometry | undefined;
     if (!geometry) return;
+    if (mobile) {
+      // 手機端每 2 幀才重算海面頂點（約 30 FPS），大幅降低長時間漫遊的發熱
+      frame.current = (frame.current + 1) % 2;
+      if (frame.current !== 0) return;
+    }
     const positions = geometry.attributes.position;
     for (let i = 0; i < positions.count; i++) {
       const x = positions.getX(i);

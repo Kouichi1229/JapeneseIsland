@@ -20,6 +20,8 @@ import {
 import { islandShops } from '../../data/islandShops';
 import CharacterModel from './CharacterModel';
 import SouvenirCollectionModal from '../shop/SouvenirCollectionModal';
+import { useMobileViewport } from '../../hooks/useMobileViewport';
+import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
 
 function CameraLook() {
   const { camera } = useThree();
@@ -50,7 +52,7 @@ function Turntable({
   return <group ref={group}>{children}</group>;
 }
 
-function PreviewStage({ appearance, celebrate }: { appearance: CharacterAppearance; celebrate: number }) {
+function PreviewStage({ appearance, celebrate, mobile }: { appearance: CharacterAppearance; celebrate: number; mobile: boolean }) {
   const spin = useRef({ current: 0, target: 0, idle: 0 });
   const dragging = useRef(false);
   const lastX = useRef(0);
@@ -83,7 +85,7 @@ function PreviewStage({ appearance, celebrate }: { appearance: CharacterAppearan
     onPointerCancel={stop}
     onPointerLeave={stop}
   >
-    <Canvas shadows dpr={[1, 1.5]} camera={{ position: [0, 1.05, 2.9], fov: 34 }} gl={{ alpha: true, antialias: true }}>
+    <Canvas shadows dpr={canvasDpr(mobile)} camera={{ position: [0, 1.05, 2.9], fov: 34 }} gl={canvasGl(mobile)}>
       <CameraLook />
       <ambientLight intensity={1.15} />
       <hemisphereLight args={['#fff6e6', '#9db39a', 1.2]} />
@@ -136,6 +138,7 @@ export default function CharacterCustomizerModal({
   exportSaveCode,
   importProgress,
 }: CharacterCustomizerModalProps) {
+  const mobile = useMobileViewport();
   const [tab, setTab] = useState<'wardrobe' | 'souvenirs'>('wardrobe');
   const [celebrate, setCelebrate] = useState(0);
   const [saveInput, setSaveInput] = useState('');
@@ -202,7 +205,7 @@ export default function CharacterCustomizerModal({
       <p className="eyebrow">ADVENTURER STUDIO · 免登入自動存檔</p>
       <h2 id="customizer-title">👕 裝扮小人與收藏櫃</h2>
 
-      <PreviewStage appearance={appearance} celebrate={celebrate} />
+      <PreviewStage appearance={appearance} celebrate={celebrate} mobile={mobile} />
 
       <div className="customizer-meta">
         <span>🪙 {progress.coins} 金幣</span>
