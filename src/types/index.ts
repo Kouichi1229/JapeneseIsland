@@ -86,6 +86,10 @@ export interface QuizItem { id: string; islandId: string; grammarId: string; typ
 export interface UserProgress {
   /** 文化島御朱印（神社 + 地理達人）。選用欄位，舊存檔缺欄位時視為空陣列。 */
   culturalGoshuin?: import('../features/culture/types').GoshuinRecord[];
+  /** 社務所請領的御守 ID；舊存檔缺欄位時視為空陣列。 */
+  purchasedOmamoriIds: string[];
+  /** 繪馬掛所上屬於玩家的願望；舊存檔缺欄位時視為空陣列。 */
+  emaWishes: import('../features/culture/types').EmaWish[];
   completedGrammarIds: string[];
   completedQuizIds: string[];
   incorrectQuizIds: string[];

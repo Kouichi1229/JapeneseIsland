@@ -39,6 +39,16 @@ import {
 } from "@/features/culture/shrine/sanpaiRhythm";
 import { COSMETIC_ITEMS, EVENT_LIMITED_COSMETIC_IDS, isHeadwearValue, isOutfitValue, isPetValue } from "@/data/cosmetics";
 import { findIslandShop } from "@/data/islandShops";
+import { OMAMORI_BY_ID, OMAMORI_IDS, OMAMORI_ITEMS } from "@/data/culture/omamori";
+import { EMA_MOTIF_OPTIONS, EMA_WISH_TEMPLATES } from "@/data/culture/emaWishes";
+import {
+  EMA_WISH_LIMIT,
+  EMA_WISH_MAX_LENGTH,
+  createEmaWish,
+  normalizeEmaWish,
+  sanitizeEmaWishes,
+  sanitizeOmamoriIds,
+} from "@/features/culture/keepsakes";
 import { islands, islandBridges } from "@/data/islands";
 import { CRAFT_WORKSHOPS } from "@/data/culture/craftWorkshops";
 import { completeCraftWithStore, type CraftCompletionStore } from "@/features/culture/crafts/craftCompletion";
@@ -1029,6 +1039,113 @@ for (const shrine of SHRINES) {
 }
 check("未知神社 ID 未參拜仍為 ritual-required",
   getGoshuinGateState({ shrineId: "no-such-shrine", collected: false, visitedShrineIds: [] }) === "ritual-required");
+
+// ---------------------------------------------------------------- omamori & ema
+section("18. 社務所御守與繪馬彩蛋");
+check("5 款御守", OMAMORI_ITEMS.length === 5, OMAMORI_ITEMS.length);
+check("御守 ID 不重複", new Set(OMAMORI_IDS).size === OMAMORI_ITEMS.length);
+check("御守 ID 全部可解析", OMAMORI_IDS.every((id) => Boolean(OMAMORI_BY_ID[id])));
+check("未知御守 ID 不可解析", OMAMORI_BY_ID["omamori:dragon"] === undefined);
+for (const item of OMAMORI_ITEMS) {
+  check(`${item.id} 使用 omamori: 前綴`, item.id.startsWith("omamori:"));
+  check(`${item.id} 讀音為平假名`, /^[ぁ-んー]+$/.test(item.reading), item.reading);
+  check(`${item.id} 有中日文名稱與祈願`, item.nameJa.length > 0 && item.nameZh.length > 0 && item.blessingZh.length > 0);
+  check(`${item.id} 有文化解說`, item.descriptionZh.length >= 20, item.descriptionZh.length);
+  check(`${item.id} 價格為正整數`, Number.isInteger(item.price) && item.price > 0 && item.price <= 500, item.price);
+  check(`${item.id} 三個顏色皆為 hex`, /^#[0-9a-fA-F]{6}$/.test(item.primaryColor)
+    && /^#[0-9a-fA-F]{6}$/.test(item.secondaryColor)
+    && /^#[0-9a-fA-F]{6}$/.test(item.accentColor));
+  check(`${item.id} 圖紋主題有效`, ["study", "matchmaking", "traffic", "exam", "fortune"].includes(item.motif), item.motif);
+}
+check("御守價格不是全部相同", new Set(OMAMORI_ITEMS.map((item) => item.price)).size > 1);
+check("御守圖紋至少 5 種", new Set(OMAMORI_ITEMS.map((item) => item.motif)).size === 5);
+
+const validOmamori = sanitizeOmamoriIds(
+  [OMAMORI_IDS[0], OMAMORI_IDS[0], "omamori:dragon", 42, OMAMORI_IDS[1], null],
+  OMAMORI_IDS,
+);
+check("御守收藏去重並剔除未知 ID", validOmamori.join(",") === [OMAMORI_IDS[0], OMAMORI_IDS[1]].join(","), validOmamori);
+check("非陣列的御守收藏回退空陣列", sanitizeOmamoriIds("omamori:gakugyo", OMAMORI_IDS).length === 0);
+check("御守收藏數量有上限",
+  sanitizeOmamoriIds([...OMAMORI_IDS, ...OMAMORI_IDS], OMAMORI_IDS, 2).length === 2);
+
+check("4 種繪馬圖案", EMA_MOTIF_OPTIONS.length === 4, EMA_MOTIF_OPTIONS.length);
+check("繪馬圖案 ID 不重複", new Set(EMA_MOTIF_OPTIONS.map((option) => option.id)).size === 4);
+check("繪馬圖案為鳥居／狐狸／櫻花／達摩",
+  EMA_MOTIF_OPTIONS.map((option) => option.id).join(",") === "torii,fox,sakura,daruma",
+  EMA_MOTIF_OPTIONS.map((option) => option.id));
+for (const option of EMA_MOTIF_OPTIONS) {
+  check(`${option.id} 有中日文名稱`, option.nameJa.length > 0 && option.nameZh.length > 0);
+  check(`${option.id} 有圖示`, option.emoji.length > 0);
+}
+
+check("至少 4 個日語祈願範本", EMA_WISH_TEMPLATES.length >= 4, EMA_WISH_TEMPLATES.length);
+check("祈願範本 ID 不重複", new Set(EMA_WISH_TEMPLATES.map((template) => template.id)).size === EMA_WISH_TEMPLATES.length);
+check("祈願範本包含「日本語が上手になりますように」",
+  EMA_WISH_TEMPLATES.some((template) => template.ja === "日本語が上手になりますように"));
+for (const template of EMA_WISH_TEMPLATES) {
+  check(`${template.id} 範本含日語假名`, /[ぁ-ん]/.test(template.ja), template.ja);
+  check(`${template.id} 範本有中文翻譯`, template.zh.length > 0, template.zh);
+}
+
+const validWish = createEmaWish({
+  id: "ema-test-1",
+  motif: "fox",
+  text: "  日本語が上手になりますように  ",
+  createdAtISO: "2026-12-17T03:00:00.000Z",
+});
+check("合法繪馬可建立", Boolean(validWish), validWish);
+check("繪馬文字會去除前後空白", validWish?.text === "日本語が上手になりますように", validWish?.text);
+check("空白願望會被拒絕", normalizeEmaWish({ id: "ema-empty", motif: "torii", text: "   ", createdAtISO: "2026-12-17T03:00:00.000Z" }) === null);
+check("過長願望會被拒絕", normalizeEmaWish({
+  id: "ema-long",
+  motif: "torii",
+  text: "あ".repeat(EMA_WISH_MAX_LENGTH + 1),
+  createdAtISO: "2026-12-17T03:00:00.000Z",
+}) === null);
+check("上限長度願望可建立", Boolean(normalizeEmaWish({
+  id: "ema-max",
+  motif: "sakura",
+  text: "あ".repeat(EMA_WISH_MAX_LENGTH),
+  createdAtISO: "2026-12-17T03:00:00.000Z",
+})));
+check("未知繪馬圖案會被拒絕", normalizeEmaWish({
+  id: "ema-bad-motif",
+  motif: "dragon" as never,
+  text: "夢が叶いますように",
+  createdAtISO: "2026-12-17T03:00:00.000Z",
+}) === null);
+check("壞日期會被拒絕", normalizeEmaWish({
+  id: "ema-bad-date",
+  motif: "torii",
+  text: "夢が叶いますように",
+  createdAtISO: "not-a-date",
+}) === null);
+check("缺 id 會被拒絕", normalizeEmaWish({
+  id: "",
+  motif: "torii",
+  text: "夢が叶いますように",
+  createdAtISO: "2026-12-17T03:00:00.000Z",
+}) === null);
+
+const wishList = sanitizeEmaWishes([
+  validWish,
+  { ...validWish, text: "重複 ID 應被剔除" },
+  { id: "ema-test-2", motif: "sakura", text: "合格できますように", createdAtISO: "2026-12-18T03:00:00.000Z" },
+  null,
+  { id: "ema-test-3", motif: "dragon", text: "x", createdAtISO: "2026-12-18T03:00:00.000Z" },
+]);
+check("繪馬清單去重並剔除壞資料", wishList.length === 2, wishList.length);
+check("繪馬清單保留第一筆重複 ID", wishList[0]?.text === "日本語が上手になりますように", wishList[0]?.text);
+check("非陣列繪馬清單回退空陣列", sanitizeEmaWishes("not-array").length === 0);
+check("繪馬清單數量有上限", sanitizeEmaWishes(
+  Array.from({ length: EMA_WISH_LIMIT + 5 }, (_, index) => ({
+    id: `ema-cap-${index}`,
+    motif: "torii",
+    text: `願望 ${index}`,
+    createdAtISO: "2026-12-17T03:00:00.000Z",
+  })),
+).length === EMA_WISH_LIMIT);
 
 console.log(`\n${failures === 0 ? "PASS" : "FAIL"}: ${checks - failures}/${checks} checks passed`);
 if (failures > 0) process.exit(1);

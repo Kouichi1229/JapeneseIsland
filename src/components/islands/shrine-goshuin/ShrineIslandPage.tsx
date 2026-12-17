@@ -5,16 +5,20 @@ import Link from "next/link";
 import type { Island } from "@/types";
 import { useBgm } from "@/components/audio/BgmManager";
 import { useMobileViewport } from "@/hooks/useMobileViewport";
+import { useProgress } from "@/hooks/useProgress";
 import { useCultureProgress } from "@/features/culture/hooks/useCultureProgress";
 import { GOSHUIN_DISCLAIMER_ZH, GEOGRAPHY_MASTER_GOSHUIN_ID } from "@/features/culture/constants";
 import { SHRINE_BY_ID } from "@/data/culture/shrines";
 import type { ShrineStationId } from "@/data/culture/shrineRituals";
+import { OMAMORI_ITEMS } from "@/data/culture/omamori";
 import { playDangoChime, playUiClick } from "@/utils/soundEffects";
 import ShrineIslandScene from "./ShrineIslandScene";
 import ShrineApproach from "./ShrineApproach";
 import ShrineSelector from "./ShrineSelector";
 import ShrineRitualFlow from "./ShrineRitualFlow";
 import GoshuinPreview from "./GoshuinPreview";
+import OmamoriShopModal from "./OmamoriShopModal";
+import EmaWishModal from "./EmaWishModal";
 
 const DEFAULT_SHRINE_ID = "fushimi-inari";
 
@@ -28,12 +32,16 @@ const DEFAULT_SHRINE_ID = "fushimi-inari";
 export default function ShrineIslandPage({ island }: { island: Island }) {
   const mobile = useMobileViewport();
   const culture = useCultureProgress();
+  const userProgress = useProgress();
   const { setScene } = useBgm();
 
   const [selectedShrineId, setSelectedShrineId] = useState(DEFAULT_SHRINE_ID);
   const [station, setStation] = useState<ShrineStationId>("torii");
   const [ritualOpen, setRitualOpen] = useState(false);
   const [previewShrineId, setPreviewShrineId] = useState<string | null>(null);
+  const [omamoriOpen, setOmamoriOpen] = useState(false);
+  const [emaOpen, setEmaOpen] = useState(false);
+  const [emaViewId, setEmaViewId] = useState<string | null>(null);
 
   useEffect(() => {
     setScene("islands");
@@ -65,8 +73,12 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
   const handleSelectStation = useCallback((next: ShrineStationId) => {
     playUiClick();
     setStation(next);
-    if (next === "shamusho") setPreviewShrineId(selectedShrineId);
-  }, [selectedShrineId]);
+    if (next === "shamusho") {
+      // 神社島的社務所直接開啟御守授與處，御朱印從 Modal 內的按鈕進入。
+      setPreviewShrineId(null);
+      setOmamoriOpen(true);
+    }
+  }, []);
 
   const handleShrineSelect = useCallback((id: string) => {
     setSelectedShrineId(id);
@@ -91,6 +103,24 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
     playUiClick();
   }, []);
 
+  const openOmamori = useCallback(() => {
+    setOmamoriOpen(true);
+    setPreviewShrineId(null);
+    playUiClick();
+  }, []);
+
+  const openEmaRack = useCallback(() => {
+    setEmaViewId(null);
+    setEmaOpen(true);
+    playUiClick();
+  }, []);
+
+  const openEmaWish = useCallback((wishId: string) => {
+    setEmaViewId(wishId);
+    setEmaOpen(true);
+    playUiClick();
+  }, []);
+
   const handleCollect = useCallback(async (shrineId: string) => {
     if (!culture.visitedShrineIds.includes(shrineId)) {
       startRitualFor(shrineId);
@@ -99,7 +129,7 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
     return culture.collectGoshuin(shrineId);
   }, [culture, startRitualFor]);
 
-  const modalOpen = ritualOpen || Boolean(previewShrineId);
+  const modalOpen = ritualOpen || Boolean(previewShrineId) || omamoriOpen || emaOpen;
 
   return <main className="island-page shrine-island-page">
     <Link href="/" className="back-link">← 返回群島地圖</Link>
@@ -115,9 +145,15 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
       <div className="shrine-island-stats">
         <span>🖋️ 已收藏御朱印 <b>{collectedCount}</b> / {shrines.length}</span>
         <span>🚶 已參拜神社 <b>{culture.visitedShrineIds.length}</b></span>
+        <span>🧿 已請領御守 <b>{userProgress.progress.purchasedOmamoriIds.length}</b> / {OMAMORI_ITEMS.length}</span>
+        <span>🎋 已掛繪馬 <b>{userProgress.progress.emaWishes.length}</b></span>
         {geographyMasterCollected
           ? <span className="shrine-master-badge">🏅 地理達人御朱印已收藏</span>
           : <span className="shrine-master-hint">地理達人御朱印請到地理島挑戰</span>}
+      </div>
+      <div className="shrine-quick-actions">
+        <button type="button" className="preview-shop-button" onClick={openOmamori}>🧿 社務所・御守授與處</button>
+        <button type="button" className="preview-shop-button" onClick={openEmaRack}>🎋 繪馬掛所許願</button>
       </div>
     </header>
 
@@ -127,6 +163,9 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
         active={!modalOpen}
         selectedStation={station}
         onSelectStation={handleSelectStation}
+        emaWishes={userProgress.progress.emaWishes}
+        onOpenEmaRack={openEmaRack}
+        onOpenEmaWish={openEmaWish}
       />
 
       <div className="shrine-side">
@@ -158,13 +197,20 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
             <button type="button" className="shrine-ghost-button" onClick={() => openPreview(selectedShrine.id)}>
               🔍 查看御朱印
             </button>
+            <button type="button" className="shrine-ghost-button" onClick={openOmamori}>
+              🧿 御守授與處
+            </button>
+            <button type="button" className="shrine-ghost-button" onClick={openEmaRack}>
+              🎋 繪馬掛所
+            </button>
           </div>
         </section>
       </div>
     </div>
 
     <p className="shrine-flow-hint">
-      參拜流程：鳥居前一禮 → 手水舍（左手 → 右手 → 漱口 → 立起勺子）→ 拜殿（投賽錢 → 搖鈴 → 二拜 → 二拍手 → 許願 → 一拜）→ 社務所蓋章頒發御朱印。
+      參拜流程：鳥居前一禮 → 手水舍（3D 竹勺：淋左手 → 淋右手 → 漱口 → 立起勺柄）→ 拜殿（投賽錢 → 搖鈴 → 二拜 → 二拍手 → 許願 → 一拜）→ 社務所蓋章頒發御朱印。
+      社務所同時是御守授與處；拜殿旁的繪馬掛所可以寫下願望，掛上後會出現在 3D 繪馬架。
       出雲大社等神社的拍手次數不同，流程中會另外提示；御朱印必須完成參拜禮儀後才能收藏。
     </p>
 
@@ -193,6 +239,28 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
       onClose={() => setPreviewShrineId(null)}
       onStartRitual={() => startRitualFor(previewShrine.id)}
       onCollect={() => handleCollect(previewShrine.id)}
+    />}
+
+    {omamoriOpen && <OmamoriShopModal
+      coins={userProgress.progress.coins}
+      ownedIds={userProgress.progress.purchasedOmamoriIds}
+      ritualCompleted={selectedRitualDone}
+      onClose={() => setOmamoriOpen(false)}
+      onPurchase={userProgress.purchaseOmamori}
+      onOpenGoshuin={() => {
+        setOmamoriOpen(false);
+        openPreview(selectedShrine.id);
+      }}
+    />}
+
+    {emaOpen && <EmaWishModal
+      wishes={userProgress.progress.emaWishes}
+      initialWishId={emaViewId}
+      onClose={() => {
+        setEmaOpen(false);
+        setEmaViewId(null);
+      }}
+      onSubmit={userProgress.addEmaWish}
     />}
   </main>;
 }

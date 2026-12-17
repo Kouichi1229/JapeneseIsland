@@ -1,12 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   SHRINE_NPC_NAME_ZH,
   TEMIZU_STEPS,
   type TemizuStepId,
 } from "@/data/culture/shrineRituals";
-import { playBeatHit, playDangoChime, playIslandTap, playUiClick } from "@/utils/soundEffects";
+import { useMobileViewport } from "@/hooks/useMobileViewport";
+import {
+  playBeatHit,
+  playDangoChime,
+  playIslandTap,
+  playUiClick,
+  playWaterPour,
+} from "@/utils/soundEffects";
+import Temizu3DStage, { type TemizuPourEvent } from "./Temizu3DStage";
 
 export interface TemizuSequenceProps {
   onComplete: () => void;
@@ -16,10 +24,10 @@ function playTemizuStep(id: TemizuStepId) {
   switch (id) {
     case "left-hand":
     case "right-hand":
-      playUiClick();
+      playBeatHit(2);
       break;
     case "rinse-mouth":
-      playBeatHit(2);
+      playBeatHit(3);
       break;
     case "stand-ladle":
       playIslandTap();
@@ -32,36 +40,63 @@ function playTemizuStep(id: TemizuStepId) {
 /**
  * 手水舍順序練習：左手 → 右手 → 漱口 → 立起勺子。
  *
+ * 3D 竹勺可拖曳到發光的手掌／掌心，也可以直接點擊水勺或下方步驟；
  * 點錯步驟只由神職人員 NPC 提示正確順序，已完成的步驟保留，可無限重試。
  */
 export default function TemizuSequence({ onComplete }: TemizuSequenceProps) {
+  const mobile = useMobileViewport();
   const [done, setDone] = useState<TemizuStepId[]>([]);
   const [hint, setHint] = useState<string | null>(null);
   const [mistakes, setMistakes] = useState(0);
+  const [pourEvent, setPourEvent] = useState<TemizuPourEvent | null>(null);
+  const pourKeyRef = useRef(0);
 
   const complete = done.length === TEMIZU_STEPS.length;
   const current = TEMIZU_STEPS[Math.min(done.length, TEMIZU_STEPS.length - 1)];
 
-  const act = (id: TemizuStepId) => {
+  const act = useCallback((id: TemizuStepId) => {
     if (complete) return;
     if (id !== current.id) {
       setMistakes((value) => value + 1);
       setHint(`${SHRINE_NPC_NAME_ZH}：別急，現在先「${current.nameZh}」——${current.instructionZh}`);
+      playUiClick();
+      pourKeyRef.current += 1;
+      setPourEvent({ key: pourKeyRef.current, stepId: id, result: "wrong" });
       return;
     }
+    playWaterPour();
     playTemizuStep(id);
+    pourKeyRef.current += 1;
+    setPourEvent({ key: pourKeyRef.current, stepId: id, result: "success" });
     const next = [...done, id];
     setDone(next);
     setHint(null);
     if (next.length === TEMIZU_STEPS.length) playDangoChime();
-  };
+  }, [complete, current.id, current.instructionZh, current.nameZh, done]);
 
   return <section className="shrine-ritual-panel" aria-label="手水舍順序練習">
     <header className="shrine-ritual-head">
       <p className="eyebrow">TEMIZU · 手水舎</p>
-      <h3>手水舍：依序潔淨身心</h3>
-      <p className="shrine-ritual-copy">用同一把勺子依序完成四個動作。順序不對沒關係，神職人員會親切提醒。</p>
+      <h3>手水舍：用 3D 竹勺依序潔淨身心</h3>
+      <p className="shrine-ritual-copy">拖曳水盤上方的竹製柄杓，依序淋左手、淋右手、倒水入掌漱口，最後立起勺柄。也可以直接點擊發光的手掌或下方步驟。</p>
     </header>
+
+    <div className="temizu-stage-wrap">
+      <Temizu3DStage
+        mobile={mobile}
+        currentStepId={complete ? null : current.id}
+        pourEvent={pourEvent}
+        onAct={act}
+      />
+      <div className="temizu-hud" aria-live="polite">
+        <p className="temizu-hud-step">{complete ? "✓ 手水完成" : `步驟 ${current.order}／4・${current.nameJa}`}</p>
+        <p className="temizu-hud-instruction">{complete ? "身心已潔淨，前往拜殿。" : current.instructionZh}</p>
+        <p className="temizu-hud-tip">🖱️ 拖曳或點擊竹勺；手機可直接觸控拖曳。</p>
+      </div>
+      <span className={`temizu-drag-badge ${complete ? "is-hidden" : ""}`} aria-hidden="true">
+        {mobile ? "👆 拖曳竹勺" : "🖱️ 拖曳竹勺"}
+      </span>
+    </div>
 
     <ol className="shrine-temizu-steps">
       {TEMIZU_STEPS.map((step) => {
@@ -85,7 +120,7 @@ export default function TemizuSequence({ onComplete }: TemizuSequenceProps) {
     </ol>
 
     {hint && <p className="shrine-npc-hint" role="status">💬 {hint}</p>}
-    {!hint && !complete && <p className="shrine-npc-hint is-quiet">💬 {SHRINE_NPC_NAME_ZH}：現在請「{current.nameZh}」。</p>}
+    {!hint && !complete && <p className="shrine-npc-hint is-quiet">💬 {SHRINE_NPC_NAME_ZH}：現在請「{current.nameZh}」，水勺會引導你。</p>}
     {complete && <div className="shrine-ritual-done" role="status">
       <strong>✨ 手水完成</strong>
       <p>身心已潔淨，接著沿參道走向拜殿。{mistakes > 0 ? `（途中修正了 ${mistakes} 次順序，沒有扣任何進度。）` : ""}</p>
