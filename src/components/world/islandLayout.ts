@@ -11,6 +11,8 @@ export const ACTOR_RADIUS = 0.28;
 
 /** 島嶼草地表面高度（島嶼本地座標）。 */
 export const ISLAND_SURFACE_Y = 0.56;
+/** 地理島全像投影在觀光模式中的懸浮高度（島嶼區域座標）。 */
+export const GEOGRAPHY_HOLOGRAM_FLOAT_HEIGHT = 3.0;
 
 /** 神社島山頂平台與石階參道的共用幾何常數（場景與碰撞高度共用）。 */
 export const SHRINE_PLATEAU_Y = 2.0;

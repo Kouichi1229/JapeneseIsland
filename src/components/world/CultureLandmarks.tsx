@@ -14,6 +14,7 @@ import {
   SHRINE_STAIR_END_Z,
   SHRINE_STAIR_START_Z,
   SHRINE_TERRACES,
+  GEOGRAPHY_HOLOGRAM_FLOAT_HEIGHT,
   getShrineTerrainHeight,
 } from './islandLayout';
 
@@ -32,9 +33,9 @@ interface TerrainGeometry {
  */
 export function GeographyHologramLandmark({ walkMode }: { walkMode: boolean }) {
   const layout = useMemo(() => getMiniatureMapLayout(), []);
-  const mapScale = walkMode ? 0.2 : 0.16;
-  const baseRadius = walkMode ? 3.2 : 2.35;
-  const floatHeight = 2.2;
+  const mapScale = walkMode ? 0.27 : 0.16;
+  const baseRadius = walkMode ? 3.4 : 2.35;
+  const floatHeight = walkMode ? GEOGRAPHY_HOLOGRAM_FLOAT_HEIGHT : 2.0;
 
   const terrain = useMemo<TerrainGeometry>(() => {
     const regionPositions = new Map<JapanRegionId, number[]>();
@@ -155,7 +156,7 @@ export function GeographyHologramLandmark({ walkMode }: { walkMode: boolean }) {
   return <group position={[0, ISLAND_SURFACE_Y, 0]}>
     <HologramBase radius={baseRadius} floatHeight={floatHeight} ringRef={ringRef} />
 
-    <group ref={floatRef} position={[0, floatHeight, 0]} scale={mapScale} rotation={[walkMode ? 0.25 : 0, 0, 0]}>
+    <group ref={floatRef} position={[0, floatHeight, 0]} scale={mapScale} rotation={[walkMode ? 0.42 : 0, 0, 0]}>
       {terrain.regionGeometries.map((entry) => (
         <mesh key={entry.regionId} geometry={entry.geometry} material={materials[entry.regionId]} position={[0, 0.03, 0]} />
       ))}
@@ -163,7 +164,7 @@ export function GeographyHologramLandmark({ walkMode }: { walkMode: boolean }) {
         <meshBasicMaterial color="#0b2b33" transparent opacity={0.72} side={THREE.DoubleSide} depthWrite={false} />
       </mesh>
       <lineSegments geometry={terrain.outlineGeometry} position={[0, 0.045, 0]}>
-        <lineBasicMaterial vertexColors transparent opacity={0.55} depthWrite={false} />
+        <lineBasicMaterial vertexColors transparent opacity={0.72} depthWrite={false} blending={THREE.AdditiveBlending} />
       </lineSegments>
       <instancedMesh ref={markerRef} args={[undefined, undefined, markers.length]} frustumCulled={false}>
         <coneGeometry args={[0.3, 0.8, 6]} />
