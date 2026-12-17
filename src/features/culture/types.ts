@@ -1,0 +1,203 @@
+/**
+ * 文化探索三島嶼（地理／神社／工藝）跨模組型別契約。
+ * 對應 specs/PRD_CULTURE_ISLANDS.md §4.1、§4.6、§5.2、§5.4。
+ *
+ * 本檔只包含型別，不含執行期程式碼，不得匯入 React、Store 或瀏覽器 API。
+ */
+
+export type JapanRegionId =
+  | "hokkaido"
+  | "tohoku"
+  | "kanto"
+  | "chubu"
+  | "kinki"
+  | "chugoku"
+  | "shikoku"
+  | "kyushu-okinawa";
+
+export type PrefectureId =
+  | "hokkaido"
+  | "aomori"
+  | "iwate"
+  | "miyagi"
+  | "akita"
+  | "yamagata"
+  | "fukushima"
+  | "ibaraki"
+  | "tochigi"
+  | "gunma"
+  | "saitama"
+  | "chiba"
+  | "tokyo"
+  | "kanagawa"
+  | "niigata"
+  | "toyama"
+  | "ishikawa"
+  | "fukui"
+  | "yamanashi"
+  | "nagano"
+  | "gifu"
+  | "shizuoka"
+  | "aichi"
+  | "mie"
+  | "shiga"
+  | "kyoto"
+  | "osaka"
+  | "hyogo"
+  | "nara"
+  | "wakayama"
+  | "tottori"
+  | "shimane"
+  | "okayama"
+  | "hiroshima"
+  | "yamaguchi"
+  | "tokushima"
+  | "kagawa"
+  | "ehime"
+  | "kochi"
+  | "fukuoka"
+  | "saga"
+  | "nagasaki"
+  | "kumamoto"
+  | "oita"
+  | "miyazaki"
+  | "kagoshima"
+  | "okinawa";
+
+export interface Region {
+  id: JapanRegionId;
+  nameJa: string;
+  nameZh: string;
+  prefectureIds: PrefectureId[];
+}
+
+export interface Coordinates3D {
+  /** 微縮地圖相對座標，不是經緯度。 */
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface LocalizedName {
+  nameJa: string;
+  reading: string;
+  nameZh: string;
+}
+
+export interface PrefectureCultureItem {
+  id: PrefectureId;
+  nameJa: string;
+  reading: string;
+  nameZh: string;
+  regionId: JapanRegionId;
+  coordinates3D: Coordinates3D;
+  hasSpecialtyShop: boolean;
+  /**
+   * 既有特產店 registry（src/data/islandShops.ts）的 key 是「島嶼 ID」而非縣市 ID，
+   * 因此本欄位必須填島嶼 ID（例：`kana-island`），不可填 `kyoto` 這類縣市 ID。
+   * 詳見 docs/cultural-islands/EXISTING_SYSTEM_AUDIT.md §4.4（G-05）。
+   */
+  specialtyShopId?: string;
+  specialtyFood?: LocalizedName & { descriptionZh: string };
+  famousSpots: Array<LocalizedName & { quizHintJa: string; descriptionZh: string }>;
+  /** 輪廓聯想提示（例如：北海道像「エイ（魟魚）」、千葉像「チーバくん」），無明確聯想可省略。 */
+  silhouetteHintJa?: string;
+  silhouetteHintZh?: string;
+  tags: string[];
+}
+
+export interface PrefectureShape {
+  prefectureId: PrefectureId;
+  /** 該縣市獨立的 SVG viewBox ("minX minY width height")，確保小面積縣市可自動置中放大。 */
+  viewBox: string;
+  /** 單一或多重 SVG <path d="..."> 字串（含離島如沖繩、長崎、鹿兒島等）。 */
+  svgPaths: string[];
+  sourceAttribution: string;
+}
+
+export type GoshuinStampShape =
+  | "fox"
+  | "torii"
+  | "sakura"
+  | "wave"
+  | "crest"
+  | "shimenawa"
+  | "circle"
+  | "square";
+
+export interface GoshuinSvgStyle {
+  stampShape: GoshuinStampShape;
+  primaryColor: `#${string}`;
+  secondaryColor: `#${string}`;
+  calligraphyText: string;
+  sealText: string;
+  motif: string;
+}
+
+export interface ShrineCultureItem {
+  id: string;
+  prefectureId: PrefectureId;
+  nameJa: string;
+  reading: string;
+  nameZh: string;
+  locationJa: string;
+  locationZh: string;
+  blessings: string[];
+  triviaZh: string;
+  etiquetteNoteZh: string;
+  goshuinStyle: GoshuinSvgStyle;
+  isOriginalIllustration: true;
+}
+
+export type CraftId = "matcha" | "indigo" | "wagashi";
+
+export type CraftRewardSlot = "head" | "neck" | "handheld";
+
+export interface CraftReward {
+  id: string;
+  slot: CraftRewardSlot;
+  nameJa: string;
+  nameZh: string;
+  avatarItemId: string;
+}
+
+export interface CraftDefinition {
+  id: CraftId;
+  nameJa: string;
+  nameZh: string;
+  workshopNameZh: string;
+  vocabulary: Array<{ ja: string; reading: string; zh: string }>;
+  steps: string[];
+  reward: CraftReward;
+}
+
+/** 御朱印寫入來源；地理達人御朱印不得偽裝成八座神社之一（PRD §5.4 第 8 點）。 */
+export type GoshuinSource = "culture-island" | "geography-master";
+
+export interface GoshuinRecord {
+  shrineId: string;
+  collectedAtISO: string;
+  eraLabel: string;
+  designVersion: 1;
+}
+
+export interface CultureProgress {
+  schemaVersion: 1;
+  exploredPrefectureIds: PrefectureId[];
+  visitedShrineIds: string[];
+  collectedGoshuin: GoshuinRecord[];
+  completedCraftIds: CraftId[];
+  unlockedRewardIds: string[];
+  geographyQuizBestStreak: number;
+  silhouetteQuizBestStreak: number;
+  geographyMasterGoshuinUnlocked: boolean;
+}
+
+export interface GeographyQuestion {
+  id: string;
+  promptJa: string;
+  promptZh: string;
+  choices: PrefectureId[];
+  answer: PrefectureId;
+  explanationZh: string;
+}
