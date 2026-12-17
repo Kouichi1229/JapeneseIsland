@@ -1,0 +1,171 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import type { Island } from "@/types";
+import { useBgm } from "@/components/audio/BgmManager";
+import { useMobileViewport } from "@/hooks/useMobileViewport";
+import { useCultureProgress } from "@/features/culture/hooks/useCultureProgress";
+import { CRAFT_BY_ID, CRAFTS } from "@/data/culture/crafts";
+import { getCraftWorkshop } from "@/data/culture/craftWorkshops";
+import type { CraftId } from "@/features/culture/types";
+import { playIslandTap, playUiClick } from "@/utils/soundEffects";
+import CraftsIslandScene from "./CraftsIslandScene";
+import CraftWorkshopSelector from "./CraftWorkshopSelector";
+import MatchaWorkshop from "./MatchaWorkshop";
+import IndigoWorkshop from "./IndigoWorkshop";
+import WagashiWorkshop from "./WagashiWorkshop";
+
+/**
+ * 和風職人體驗島頁面（掛在既有 /island/traditional-crafts 動態路由下）。
+ *
+ * 3D 工坊場景只佔自己的容器；三種工藝都是 2D Modal，開啟時停用 render loop。
+ * BGM 沿用既有 BgmManager 的 islands 曲目，音效全部呼叫 soundEffects 的合成音。
+ */
+export default function CraftsIslandPage({ island }: { island: Island }) {
+  const mobile = useMobileViewport();
+  const culture = useCultureProgress();
+  const { setScene } = useBgm();
+  const [selectedCraftId, setSelectedCraftId] = useState<CraftId>("matcha");
+  const [activeCraftId, setActiveCraftId] = useState<CraftId | null>(null);
+
+  useEffect(() => {
+    setScene("islands");
+  }, [setScene]);
+
+  const handleSelect = useCallback((craftId: CraftId) => {
+    setSelectedCraftId(craftId);
+    playUiClick();
+  }, []);
+
+  const handleOpen = useCallback((craftId: CraftId) => {
+    setSelectedCraftId(craftId);
+    setActiveCraftId(craftId);
+    playIslandTap();
+  }, []);
+
+  const handleComplete = useCallback(
+    (craftId: CraftId) => culture.completeCraft(craftId),
+    [culture],
+  );
+
+  const selectedCraft = CRAFT_BY_ID[selectedCraftId];
+  const selectedWorkshop = getCraftWorkshop(selectedCraftId);
+  const activeCraft = activeCraftId ? CRAFT_BY_ID[activeCraftId] : null;
+  const completedCount = CRAFTS.filter((craft) => culture.isCraftCompleted(craft.id)).length;
+  const unlockedCount = CRAFTS.filter((craft) => culture.isRewardUnlocked(craft.reward.avatarItemId)).length;
+
+  return <main className="island-page crafts-island-page">
+    <Link href="/" className="back-link">← 返回群島地圖</Link>
+
+    <header className="island-heading crafts-island-heading">
+      <p className="eyebrow">CULTURE ARCHIPELAGO · {island.landmarkName}</p>
+      <h1>{island.name}</h1>
+      <p>{island.description}</p>
+      <div className="crafts-island-badges">
+        <span className="crafts-disclaimer-badge">🖌️ 手作流程為學習示意・實際工法依各流派</span>
+        <span className="crafts-disclaimer-badge is-free">🎁 完成工藝免費解鎖配件</span>
+      </div>
+      <div className="crafts-island-stats">
+        <span>🧵 已完成工藝 <b>{completedCount}</b> / {CRAFTS.length}</span>
+        <span>🎁 已解鎖配件 <b>{unlockedCount}</b> / {CRAFTS.length}</span>
+        <Link href="/?customize=1" className="crafts-wardrobe-link">👕 前往換裝台</Link>
+      </div>
+    </header>
+
+    <div className="crafts-stage">
+      <CraftsIslandScene
+        mobile={mobile}
+        active={!activeCraftId}
+        selectedCraftId={selectedCraftId}
+        onSelectCraft={handleSelect}
+      />
+
+      {selectedCraft && selectedWorkshop && <section className="craft-selected-panel" aria-label="目前選擇的工坊">
+        <p className="eyebrow">NOW SELECTED</p>
+        <h2>{selectedWorkshop.buildingZh}</h2>
+        <p className="craft-selected-reading">{selectedWorkshop.buildingJa}・{selectedCraft.nameJa}（{selectedCraft.nameZh}）</p>
+        <p className="craft-selected-blurb">{selectedWorkshop.blurbZh}</p>
+
+        <ol className="craft-selected-steps">
+          {selectedCraft.steps.map((step, index) => <li key={step}>
+            <span>{index + 1}</span>
+            {stepLabel(selectedCraft.id, step)}
+          </li>)}
+        </ol>
+
+        <ul className="craft-word-list">
+          {selectedCraft.vocabulary.map((word) => <li key={word.ja}>
+            <strong>{word.ja}</strong><small>{word.reading}</small><span>{word.zh}</span>
+          </li>)}
+        </ul>
+
+        <p className={`craft-selected-reward ${culture.isRewardUnlocked(selectedCraft.reward.avatarItemId) ? "is-unlocked" : ""}`}>
+          {culture.isRewardUnlocked(selectedCraft.reward.avatarItemId) ? "✓ 已解鎖：" : "完成解鎖："}
+          {selectedCraft.reward.nameZh}（{selectedCraft.reward.slot}）
+        </p>
+
+        <div className="craft-selected-actions">
+          <button type="button" className="craft-primary-button" onClick={() => handleOpen(selectedCraft.id)}>
+            {culture.isCraftCompleted(selectedCraft.id) ? "🖌️ 再玩一次" : "🖌️ 進入工坊"}
+          </button>
+          <Link href="/?customize=1" className="craft-ghost-button">前往換裝台</Link>
+        </div>
+      </section>}
+    </div>
+
+    <CraftWorkshopSelector
+      selectedCraftId={selectedCraftId}
+      completedCraftIds={culture.completedCraftIds}
+      unlockedRewardIds={CRAFTS
+        .filter((craft) => culture.isRewardUnlocked(craft.reward.avatarItemId))
+        .map((craft) => craft.reward.avatarItemId)}
+      onSelect={handleSelect}
+      onOpen={handleOpen}
+    />
+
+    <p className="crafts-flow-hint">
+      竹林茶室：加粉 → 注熱水 → 刷茶維持綠色區間 5 秒；木造染坊：摺布 → 綁橡皮筋 → 浸染 3 秒淺藍／6 秒深藍；
+      町家菓子屋：選四季 → 沿虛線塑形 → 壓紋 → 加金箔。手機可改用節奏按鈕與節點點選完成。
+    </p>
+
+    {activeCraft && activeCraft.id === "matcha" && <MatchaWorkshop
+      craft={activeCraft}
+      completed={culture.isCraftCompleted(activeCraft.id)}
+      onClose={() => setActiveCraftId(null)}
+      onComplete={() => handleComplete(activeCraft.id)}
+    />}
+    {activeCraft && activeCraft.id === "indigo" && <IndigoWorkshop
+      craft={activeCraft}
+      completed={culture.isCraftCompleted(activeCraft.id)}
+      onClose={() => setActiveCraftId(null)}
+      onComplete={() => handleComplete(activeCraft.id)}
+    />}
+    {activeCraft && activeCraft.id === "wagashi" && <WagashiWorkshop
+      craft={activeCraft}
+      completed={culture.isCraftCompleted(activeCraft.id)}
+      onClose={() => setActiveCraftId(null)}
+      onComplete={() => handleComplete(activeCraft.id)}
+    />}
+  </main>;
+}
+
+const STEP_LABELS: Record<string, string> = {
+  "add-powder": "放入抹茶粉",
+  "pour-water": "注入熱水",
+  whisk: "刷茶 5 秒",
+  "fold-fabric": "選擇摺法",
+  "tie-rubber-band": "綁橡皮筋",
+  "dye-fabric": "浸染 3／6 秒",
+  "reveal-pattern": "展開花紋",
+  "choose-season": "選擇季節",
+  "shape-dough": "塑形",
+  "press-pattern": "壓紋",
+  "add-decoration": "加金箔",
+};
+
+function stepLabel(craftId: CraftId, step: string): string {
+  const label = STEP_LABELS[step];
+  if (label) return label;
+  return craftId === "matcha" ? "刷茶" : craftId === "indigo" ? "浸染" : "塑形";
+}

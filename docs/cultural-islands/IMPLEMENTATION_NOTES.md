@@ -232,3 +232,51 @@ npm run build            # 9/9 靜態頁；/island/[islandId] First Load JS 71.2
 | 頁面路徑 | `src/app/islands/shrine-goshuin/page.tsx` | 既有 `/island/[islandId]` 動態路由 + `dynamic({ ssr: false })` | 遵循 `EXISTING_SYSTEM_AUDIT.md` §2，不建立平行 app tree |
 | 測試檔 | `src/tests/culture/*.test.ts` | `scripts/verify-culture-data.mts`（`npm run verify:culture`） | 專案沒有 test runner，沿用 PR 2 的驗證腳本 |
 | 音效 | 未指定 | 重用 `soundEffects.ts` 既有合成音 | 不新增外部音檔，符合音效規範 |
+
+## 9. PR 4 實作紀錄（Traditional Craft Island・Minigames・Avatar Rewards）
+
+### 9.1 路由、島嶼註冊與音效
+
+- `src/data/islands.ts` 新增 `traditional-crafts`（`region: "culture"`、`landmarkType: "craft-workshops"`、座標 `[-40, 0, -68]`），並新增跨海橋 `shrine-goshuin → traditional-crafts`；主世界 `WorldScene` 的 landmark switch 新增低面數竹林茶室、染坊與町家菓子屋。
+- 頁面沿用既有 `/island/[islandId]` 動態路由：`page.tsx` 以 `next/dynamic({ ssr: false })` 載入 `CraftsIslandPage`，不建立 `src/app/islands/*` 平行 tree；`/island/[islandId]` 首屏 JS 維持 71.3 kB。
+- 不新增任何音檔：BGM 由既有 `BgmManager` 的 `islands` 場景播放；加粉、注水、綁橡皮筋、壓紋、完成等回饋全部呼叫 `src/utils/soundEffects.ts` 既有函式（`playIslandTap`、`playUiClick`、`playDangoChime`、`playBeatHit`、`playKarutaVictory`）。
+
+### 9.2 Low-Poly 工坊場景（`CraftsIslandScene`）
+
+- 三棟工坊：竹林茶室（石基、木柱、茅草錐頂、竹叢與茶碗）、木造染坊（染甕、晾布架與三色藍布）、町家菓子屋（格子拉門、暖簾、招牌與練切展示櫃）。
+- 模組層級共用材質、低面數幾何；點擊以 `opacity 0` 的隱形命中柱體 raycast，`OrbitControls` 限制俯仰角與距離；任一工坊 Modal 開啟時 `active=false`，`Canvas` 切換 `frameloop="never"`。
+- 工坊位置與名稱集中在 `src/data/culture/craftWorkshops.ts`，3D 場景與 2D 入口卡共用同一份資料。
+
+### 9.3 三種工藝小遊戲（滑鼠＋觸控替代）
+
+- 純邏輯抽到 `src/features/culture/crafts/`，React 只負責渲染與輸入；驗證腳本直接驅動同一份函式。
+- `MatchaWhiskGame`：加粉 → 注熱水 → 刷茶。力道閒置時指數回落到基線 0.35（低於綠色區間 0.45–0.78），因此必須維持約 0.4–1.0 秒一次的節奏；累計綠色區間 5 秒完成。滑鼠可按住上下刷動，手機可用「節奏點擊」按鈕或鍵盤 Space／Enter。
+- `IndigoDyeGame`：三角折／蛇腹折 → 綁橡皮筋（依折法 3／4 圈）→ 點一下浸染、再點一下取出（<1.2 秒視為沒吃色，3 秒淺藍、6 秒深藍）→ 展開 SVG。花紋由 `buildIndigoPattern()` 產生，種子取自「折法 + 量化後的染色深淺 + 橡皮筋數」，同輸入必得同圖案。
+- `WagashiSculptGame`：四季主題（春櫻／夏花火／秋楓／冬雪）→ 沿虛線軌跡塑形（滑鼠拖曳命中最近節點，或直接點選節點）→ 選壓紋 → 點金箔位置或按鈕撒滿 3 片 → 完成。四季的節點、壓紋與金箔位置全部資料化。
+
+### 9.4 換裝台免費解鎖與冪等
+
+- `completeCraftWithStore()`（`src/features/culture/crafts/craftCompletion.ts`）是唯一完成流程：`useCultureProgress().completeCraft()` 與驗證腳本共用它。
+- 流程：未知工藝 → `unknown-craft`；已完成 → `already-completed`（不重複授予）；配件不在 `COSMETIC_ITEMS` → `missing-avatar-item`；Adapter 授予失敗 → `grant-rejected`；成功才寫入 `completedCraftIds`／`unlockedRewardIds`。
+- 授予走既有 `useProgress().grantCosmetic()`（僅接受 `eventLimited` 道具，不扣金幣、不繞過金幣經濟）；對應 `matcha → pet:matcha-bowl`、`indigo → outfit:indigo-dye-haori`、`wagashi → headwear:sakura-wagashi`。
+- `CraftRewardToast` 只在 Adapter 回報成功時顯示「已解鎖」，並提供「前往換裝台」按鈕；按鈕以 `/?customize=1` 深連結直接開啟既有 360° 換裝台 Modal（首頁讀取後立即清除 query）。失敗時顯示原因並可重試，不會誤顯示領獎成功。
+
+### 9.5 驗證
+
+```bash
+npx tsc --noEmit         # 0 error
+npm run verify:culture   # PASS: 1987/1987 checks passed
+npm run build            # 9/9 靜態頁；/island/[islandId] First Load JS 71.3 kB
+```
+
+新增驗證（§15–§16）：工藝島註冊與跨海橋、三棟工坊資料；抹茶綠色區間邊界、閒置不累計、穩定節奏可完成、亂刷太快／太慢不完成；藍染 3／6 秒分級、相同輸入逐位元相同、不同折法／深淺不同、三角折旋轉 180° 與蛇腹折上下鏡射對稱、座標落在畫布內；和菓子四季節點、拖曳命中、重複點擊不重複計算、壓紋與金箔上限；`completeCraftWithStore` 三種工藝首次解鎖、重複完成不重複授予、配件不存在／授予被拒不標記完成。
+
+### 9.6 與 PRD 的偏差
+
+| 項目 | PRD 原文 | 實作 | 理由 |
+| :--- | :--- | :--- | :--- |
+| 頁面路徑 | `src/app/islands/traditional-crafts/page.tsx` | 既有 `/island/[islandId]` 動態路由 + `dynamic({ ssr: false })` | 遵循 `EXISTING_SYSTEM_AUDIT.md` §2，不建立平行 app tree |
+| 獎勵配件 ID | `avatar_prop_matcha_bowl`／`avatar_accessory_indigo_scarf`／`avatar_head_sakura_wagashi` | `pet:matcha-bowl`／`outfit:indigo-dye-haori`／`headwear:sakura-wagashi` | PR 1B 已對齊既有換裝台 registry 與三個槽位 |
+| 測試檔 | `src/tests/culture/*.test.ts` | `scripts/verify-culture-data.mts`（`npm run verify:culture`） | 專案沒有 test runner，沿用 PR 2／PR 3 的驗證腳本 |
+| 藍染圖案輸入 | foldType + dyeDuration | foldType + 量化後的深淺（3 秒／6 秒）＋橡皮筋數 | 避免 3001ms 與 3002ms 產生不同圖案，重播仍可重現 |
+| 抹茶力道 | 按住或上下刷動維持綠色區間 | 上下刷動／節奏點擊皆為脈衝，力道會回落到基線 | 純加成模型會一路飽和到上限，無法穩定停在區間 |

@@ -28,8 +28,46 @@ import {
   getSanpaiSteps,
   isSanpaiVariantException,
 } from "@/data/culture/shrineRituals";
-import { COSMETIC_ITEMS } from "@/data/cosmetics";
+import { COSMETIC_ITEMS, EVENT_LIMITED_COSMETIC_IDS } from "@/data/cosmetics";
 import { findIslandShop } from "@/data/islandShops";
+import { islands, islandBridges } from "@/data/islands";
+import { CRAFT_WORKSHOPS } from "@/data/culture/craftWorkshops";
+import { completeCraftWithStore, type CraftCompletionStore } from "@/features/culture/crafts/craftCompletion";
+import {
+  MATCHA_RHYTHM_FORCE,
+  MATCHA_WHISK_TARGET_MS,
+  MATCHA_WHISK_ZONE,
+  createWhiskState,
+  isInWhiskZone,
+  isWhiskComplete,
+  strokeWhisk,
+  tickWhisk,
+  whiskProgress,
+  whiskRemainingMs,
+  type WhiskState,
+} from "@/features/culture/crafts/matchaWhisk";
+import {
+  INDIGO_DYE_DEEP_MS,
+  INDIGO_DYE_LIGHT_MS,
+  INDIGO_FOLDS,
+  INDIGO_MIN_DYE_MS,
+  buildIndigoPattern,
+  classifyIndigoDye,
+  getIndigoFold,
+  type IndigoFoldType,
+} from "@/features/culture/crafts/indigoDye";
+import {
+  WAGASHI_GOLD_TARGET,
+  WAGASHI_SEASONS,
+  addWagashiGold,
+  createWagashiState,
+  findWagashiPointNear,
+  isWagashiComplete,
+  isWagashiShaped,
+  pressWagashiPattern,
+  traceWagashiPoint,
+} from "@/features/culture/crafts/wagashiSculpt";
+import type { CraftId } from "@/features/culture/types";
 import { CRAFT_REWARD_SLOTS, CULTURE_STORAGE_KEY, GEOGRAPHY_MASTER_GOSHUIN_ID, GOSHUIN_STAMP_SHAPES, PREFECTURE_IDS } from "@/features/culture/constants";
 import { toReiwaLabel } from "@/features/culture/date/japaneseEra";
 import { createAvatarWardrobeAdapter } from "@/features/culture/adapters/avatarWardrobeAdapter";
@@ -533,6 +571,224 @@ for (const shrine of SHRINES) {
 const masterDisplay = getGoshuinDisplayItem(GEOGRAPHY_MASTER_GOSHUIN_ID);
 check("地理達人圖鑑資料可解析", masterDisplay?.source === "geography-master" && isValidGoshuinStyle(masterDisplay.style));
 check("未知御朱印 ID 回傳 undefined", getGoshuinDisplayItem("no-such-goshuin") === undefined);
+
+
+// ---------------------------------------------------------------- craft island & minigames
+section("15. 工藝島註冊與小遊戲邏輯");
+const craftIsland = islands.find((island) => island.id === "traditional-crafts");
+check("工藝島已註冊", Boolean(craftIsland), "traditional-crafts");
+check("工藝島屬於文化群島", craftIsland?.region === "culture", craftIsland?.region);
+check("工藝島 landmarkType 為 craft-workshops", craftIsland?.landmarkType === "craft-workshops", craftIsland?.landmarkType);
+check("工藝島有 3 個景點", craftIsland?.spots.length === 3, craftIsland?.spots.length);
+check("工藝島有跨海橋", islandBridges.some(([from, to]) => from === "traditional-crafts" || to === "traditional-crafts"));
+check("三棟工坊資料", CRAFT_WORKSHOPS.length === 3, CRAFT_WORKSHOPS.length);
+check("工坊 craftId 不重複", new Set(CRAFT_WORKSHOPS.map((workshop) => workshop.craftId)).size === 3);
+for (const workshop of CRAFT_WORKSHOPS) {
+  check(`${workshop.craftId} 工坊對應既有工藝`, CRAFTS.some((craft) => craft.id === workshop.craftId));
+  check(`${workshop.craftId} 工坊座標有效`, workshop.position.every((value) => Number.isFinite(value)));
+  check(`${workshop.craftId} 工坊有中日文名稱`, workshop.buildingZh.length > 0 && workshop.buildingJa.length > 0);
+}
+
+// 抹茶：力道維持綠色區間累計 5 秒
+check("綠色區間合法", MATCHA_WHISK_ZONE.min > 0 && MATCHA_WHISK_ZONE.max < 1 && MATCHA_WHISK_ZONE.min < MATCHA_WHISK_ZONE.max);
+check("目標時間為 5 秒", MATCHA_WHISK_TARGET_MS === 5000, MATCHA_WHISK_TARGET_MS);
+function simulateWhisk(intervalMs: number, durationMs: number, frameMs = 16): WhiskState {
+  let state = createWhiskState();
+  let nextTap = intervalMs;
+  for (let elapsed = 0; elapsed < durationMs; elapsed += frameMs) {
+    if (elapsed >= nextTap) {
+      state = strokeWhisk(state, MATCHA_RHYTHM_FORCE);
+      nextTap += intervalMs;
+    }
+    state = tickWhisk(state, frameMs);
+  }
+  return state;
+}
+const idleWhisk = simulateWhisk(Number.POSITIVE_INFINITY, 3000);
+check("不刷茶不會累計", idleWhisk.inZoneMs === 0, idleWhisk);
+check("閒置力道回落到基線以下", !isInWhiskZone(idleWhisk.force), idleWhisk.force);
+const steadyWhisk = simulateWhisk(600, 12000);
+check("穩定節奏可完成刷茶", isWhiskComplete(steadyWhisk), steadyWhisk);
+check("完成時進度為 100%", whiskProgress(steadyWhisk) === 1);
+check("完成時剩餘時間歸零", whiskRemainingMs(steadyWhisk) === 0);
+const fastWhisk = simulateWhisk(80, 8000);
+check("亂刷太快不會完成", !isWhiskComplete(fastWhisk), fastWhisk);
+const slowWhisk = simulateWhisk(1500, 8000);
+check("節奏太慢不會完成", !isWhiskComplete(slowWhisk), slowWhisk);
+check("節奏點擊提供正向力道", MATCHA_RHYTHM_FORCE > 0 && MATCHA_RHYTHM_FORCE < MATCHA_WHISK_ZONE.max);
+check("單次刷動提高力道", strokeWhisk(createWhiskState(), 0.5).force > createWhiskState().force);
+
+// 藍染：折法、染色深淺與決定性
+check("兩種折法", INDIGO_FOLDS.length === 2, INDIGO_FOLDS.length);
+check("折法 ID 不重複", new Set(INDIGO_FOLDS.map((fold) => fold.id)).size === 2);
+check("3 秒為淺藍", classifyIndigoDye(INDIGO_DYE_LIGHT_MS) === "light");
+check("5999ms 仍為淺藍", classifyIndigoDye(INDIGO_DYE_DEEP_MS - 1) === "light");
+check("6 秒為深藍", classifyIndigoDye(INDIGO_DYE_DEEP_MS) === "deep");
+check("過短的浸染回傳 null", classifyIndigoDye(INDIGO_MIN_DYE_MS - 1) === null);
+check("未知折法丟 RangeError", (() => {
+  try {
+    getIndigoFold("origami" as IndigoFoldType);
+    return false;
+  } catch {
+    return true;
+  }
+})());
+
+const trianglePattern = buildIndigoPattern("triangle", INDIGO_DYE_LIGHT_MS);
+const triangleAgain = buildIndigoPattern("triangle", INDIGO_DYE_LIGHT_MS);
+check("相同藍染輸入產生相同圖案", JSON.stringify(trianglePattern) === JSON.stringify(triangleAgain));
+check("同一深淺的不同毫秒數仍為相同圖案",
+  JSON.stringify(buildIndigoPattern("triangle", 3200)) === JSON.stringify(buildIndigoPattern("triangle", 4100)));
+check("不同折法產生不同圖案",
+  JSON.stringify(buildIndigoPattern("accordion", INDIGO_DYE_LIGHT_MS)) !== JSON.stringify(trianglePattern));
+check("不同深淺產生不同圖案",
+  JSON.stringify(buildIndigoPattern("triangle", INDIGO_DYE_DEEP_MS)) !== JSON.stringify(trianglePattern));
+check("橡皮筋數被折法上限夾住", buildIndigoPattern("triangle", INDIGO_DYE_LIGHT_MS, 99).bandCount === getIndigoFold("triangle").bandCount);
+
+function pathPoints(d: string): Array<[number, number]> {
+  const numbers = d.match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
+  const points: Array<[number, number]> = [];
+  for (let index = 0; index + 1 < numbers.length; index += 2) points.push([numbers[index], numbers[index + 1]]);
+  return points.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
+function pointSetsMatch(left: Array<[number, number]>, right: Array<[number, number]>): boolean {
+  if (left.length !== right.length) return false;
+  return left.every(([x, y], index) => Math.abs(x - right[index][0]) < 0.25 && Math.abs(y - right[index][1]) < 0.25);
+}
+function assertSymmetry(label: string, foldType: IndigoFoldType, transform: (point: [number, number]) => [number, number]) {
+  const pattern = buildIndigoPattern(foldType, INDIGO_DYE_LIGHT_MS);
+  const motifPoints = pattern.shapes
+    .filter((shape) => shape.kind === "path" && shape.d)
+    .map((shape) => pathPoints(shape.d as string));
+  const transformed = motifPoints.map((points) => points.map(transform).sort((a, b) => a[0] - b[0] || a[1] - b[1]));
+  const matched = transformed.every((points) => motifPoints.some((candidate) => pointSetsMatch(points, candidate)));
+  check(label, matched && motifPoints.length > 0, motifPoints.length);
+  const inBounds = motifPoints.every((points) => points.every(([x, y]) => x >= 0 && x <= 200 && y >= 0 && y <= 200));
+  check(`${label}：所有座標落在 200×200 畫布內`, inBounds);
+}
+assertSymmetry("三角折旋轉 180° 仍對稱", "triangle", ([x, y]) => [200 - x, 200 - y]);
+assertSymmetry("蛇腹折上下鏡射仍對稱", "accordion", ([x, y]) => [x, 200 - y]);
+check("藍染形狀有綁染圈數", trianglePattern.shapes.filter((shape) => shape.kind === "circle").length === trianglePattern.bandCount);
+
+// 和菓子：四季、塑形、壓紋、金箔
+check("四季主題", WAGASHI_SEASONS.length === 4, WAGASHI_SEASONS.length);
+check("季節 ID 不重複", new Set(WAGASHI_SEASONS.map((season) => season.id)).size === 4);
+check("四季軌跡互不相同", new Set(WAGASHI_SEASONS.map((season) => JSON.stringify(season.targetPoints))).size === 4);
+for (const season of WAGASHI_SEASONS) {
+  check(`${season.id} 至少 5 個塑形節點`, season.targetPoints.length >= 5, season.targetPoints.length);
+  check(`${season.id} 節點落在畫布內`, season.targetPoints.every((point) => point.x > 0 && point.x < 200 && point.y > 0 && point.y < 200));
+  check(`${season.id} 至少 2 種壓紋`, season.stampPatterns.length >= 2, season.stampPatterns.length);
+  check(`${season.id} 有 ${WAGASHI_GOLD_TARGET} 片金箔位置`, season.goldFlakes.length === WAGASHI_GOLD_TARGET);
+  check(`${season.id} 有日語詞彙`, season.vocabulary.ja.length > 0 && season.vocabulary.reading.length > 0);
+}
+let wagashiState = createWagashiState("spring");
+const springSeason = WAGASHI_SEASONS[0];
+check("塑形前未完成", !isWagashiShaped(wagashiState));
+check("點擊節點可塑形", traceWagashiPoint(wagashiState, 0).traced.length === 1);
+check("重複點擊同一節點不重複計算", traceWagashiPoint(traceWagashiPoint(wagashiState, 0), 0).traced.length === 1);
+check("無效節點索引被忽略", traceWagashiPoint(wagashiState, 99).traced.length === 0);
+check("鄰近節點可被滑鼠拖曳命中", findWagashiPointNear(wagashiState, { x: springSeason.targetPoints[0].x + 3, y: springSeason.targetPoints[0].y - 2 }) === 0);
+check("遠離節點不會誤判", findWagashiPointNear(wagashiState, { x: 5, y: 195 }) === null);
+for (let index = 0; index < springSeason.targetPoints.length; index += 1) {
+  wagashiState = traceWagashiPoint(wagashiState, index);
+}
+check("沿完整軌跡塑形完成", isWagashiShaped(wagashiState));
+check("未壓紋不算完成", !isWagashiComplete(wagashiState));
+check("無效壓紋被忽略", pressWagashiPattern(wagashiState, "no-such-pattern").pressedPatternId === null);
+wagashiState = pressWagashiPattern(wagashiState, springSeason.stampPatterns[0].id);
+check("壓紋後仍缺金箔", !isWagashiComplete(wagashiState));
+for (let index = 0; index < WAGASHI_GOLD_TARGET + 2; index += 1) {
+  wagashiState = addWagashiGold(wagashiState);
+}
+check("金箔數量上限", wagashiState.goldCount === WAGASHI_GOLD_TARGET, wagashiState.goldCount);
+check("四季主題完成", isWagashiComplete(wagashiState));
+
+// ---------------------------------------------------------------- craft rewards
+section("16. 工藝獎勵解鎖冪等性");
+const REQUIRED_CRAFT_REWARDS: Record<string, { itemId: string; slot: string }> = {
+  matcha: { itemId: "pet:matcha-bowl", slot: "pet" },
+  indigo: { itemId: "outfit:indigo-dye-haori", slot: "outfit" },
+  wagashi: { itemId: "headwear:sakura-wagashi", slot: "headwear" },
+};
+for (const craft of CRAFTS) {
+  const required = REQUIRED_CRAFT_REWARDS[craft.id];
+  check(`${craft.id} 對應指定配件 ID`, craft.reward.avatarItemId === required?.itemId, craft.reward.avatarItemId);
+  check(`${craft.id} 對應指定槽位`, craft.reward.slot === required?.slot, craft.reward.slot);
+  check(`${craft.id} 配件為活動限定免費解鎖`, EVENT_LIMITED_COSMETIC_IDS.includes(craft.reward.avatarItemId));
+}
+
+const completedCrafts: CraftId[] = [];
+const rewardedIds: string[] = [];
+const grantedItems = new Set<string>();
+let grantCalls = 0;
+const craftWardrobe = createAvatarWardrobeAdapter({
+  getUnlockedItemIds: () => [...grantedItems],
+  hasItem: (itemId) => COSMETIC_ITEMS.some((item) => item.id === itemId),
+  grantItem: (itemId) => {
+    grantCalls += 1;
+    grantedItems.add(itemId);
+    return true;
+  },
+});
+const craftStore: CraftCompletionStore = {
+  getCompletedCraftIds: () => completedCrafts,
+  markCraftCompleted: (craftId, rewardId) => {
+    completedCrafts.push(craftId);
+    rewardedIds.push(rewardId);
+  },
+  wardrobe: craftWardrobe,
+};
+
+for (const craft of CRAFTS) {
+  const first = await completeCraftWithStore(craft.id, craftStore);
+  check(`${craft.id} 首次完成解鎖成功`, first.ok === true && first.rewardItemId === craft.reward.avatarItemId, first);
+  check(`${craft.id} 配件寫入衣櫃`, grantedItems.has(craft.reward.avatarItemId));
+  check(`${craft.id} 獎勵 ID 已記錄`, rewardedIds.includes(craft.reward.id));
+}
+check("三種工藝共解鎖 3 件配件", grantedItems.size === 3, grantedItems.size);
+check("三種工藝共授予 3 次", grantCalls === 3, grantCalls);
+check("已完成清單 3 筆", completedCrafts.length === 3, completedCrafts.length);
+
+for (const craft of CRAFTS) {
+  const again = await completeCraftWithStore(craft.id, craftStore);
+  check(`${craft.id} 重複完成回報 already-completed`, again.ok === true && again.reason === "already-completed", again);
+}
+check("重複完成不重複授予", grantCalls === 3, grantCalls);
+check("重複完成不重複記錄", completedCrafts.length === 3 && rewardedIds.length === 3, { completedCrafts: completedCrafts.length, rewardedIds: rewardedIds.length });
+check("重複完成不會產生重複配件", new Set(grantedItems).size === 3);
+
+const missingStore: CraftCompletionStore = {
+  getCompletedCraftIds: () => [],
+  markCraftCompleted: () => {
+    throw new Error("missing item must not mark craft completed");
+  },
+  wardrobe: createAvatarWardrobeAdapter({
+    getUnlockedItemIds: () => [],
+    hasItem: () => false,
+    grantItem: () => true,
+  }),
+};
+const missingItem = await completeCraftWithStore("matcha", missingStore);
+check("配件不存在時不發獎", missingItem.ok === false && missingItem.reason === "missing-avatar-item", missingItem);
+
+let rejectedMarks = 0;
+const rejectedStore: CraftCompletionStore = {
+  getCompletedCraftIds: () => [],
+  markCraftCompleted: () => {
+    rejectedMarks += 1;
+  },
+  wardrobe: createAvatarWardrobeAdapter({
+    getUnlockedItemIds: () => [],
+    hasItem: (itemId) => COSMETIC_ITEMS.some((item) => item.id === itemId),
+    grantItem: () => false,
+  }),
+};
+const rejected = await completeCraftWithStore("indigo", rejectedStore);
+check("授予被拒時不發獎", rejected.ok === false && rejected.reason === "grant-rejected", rejected);
+check("授予被拒時不標記完成", rejectedMarks === 0, rejectedMarks);
+
+const unknownCraft = await completeCraftWithStore("origami", craftStore);
+check("未知工藝不發獎", unknownCraft.ok === false && unknownCraft.reason === "unknown-craft", unknownCraft);
 
 console.log(`\n${failures === 0 ? "PASS" : "FAIL"}: ${checks - failures}/${checks} checks passed`);
 if (failures > 0) process.exit(1);
