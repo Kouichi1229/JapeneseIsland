@@ -1,8 +1,12 @@
 /**
  * 藍染小遊戲的純邏輯與決定性花紋產生器。
  *
- * 花紋只由「折法 + 染色深淺 + 橡皮筋數」決定（染色時間先量化成淺藍／深藍），
+ * 花紋只由「折法 + 染色深淺 + 實際綁上的橡皮筋（位置／角度／緊度）」決定，
  * 相同輸入必定產生逐位元相同的 SVG 形狀陣列，方便驗證與重播。
+ *
+ * 防染白紋（resist）會依折法鏡射成對：
+ * - 三角折：繞畫布中心旋轉 180° 對稱
+ * - 蛇腹折：上下鏡射對稱
  */
 
 export type IndigoFoldType = "triangle" | "accordion";
@@ -33,11 +37,15 @@ export const INDIGO_FOLDS: IndigoFoldDefinition[] = [
   },
 ];
 
-export const INDIGO_DYE_LIGHT_MS = 3000;
-export const INDIGO_DYE_DEEP_MS = 6000;
-/** 低於此秒數視為沒有浸染，必須重試。 */
-export const INDIGO_MIN_DYE_MS = 1200;
+export const INDIGO_DYE_LIGHT_MS = 2000;
+export const INDIGO_DYE_DEEP_MS = 4200;
+/** 低於此毫秒數視為沒有浸染，必須重試。 */
+export const INDIGO_MIN_DYE_MS = 800;
+/** 浸染手感上限：拖入染缸後最多累積 5 秒，超過即為最深的濃紺。 */
+export const INDIGO_MAX_DYE_MS = 5000;
 export const INDIGO_CANVAS_SIZE = 200;
+/** 玩家單次體驗最多可綁 3 條橡皮筋。 */
+export const INDIGO_MAX_BANDS = 3;
 
 export function getIndigoFold(foldType: IndigoFoldType): IndigoFoldDefinition {
   const fold = INDIGO_FOLDS.find((entry) => entry.id === foldType);
@@ -50,10 +58,28 @@ export function classifyIndigoDye(durationMs: number): IndigoDyeLevel | null {
   return durationMs >= INDIGO_DYE_DEEP_MS ? "deep" : "light";
 }
 
-/** 染色深淺的標準時長：花紋種子用它，避免 3001ms 與 3002ms 產生不同圖案。 */
+/** 染色深淺的標準時長：花紋種子用它，避免 2001ms 與 2002ms 產生不同圖案。 */
 export function canonicalDyeMs(level: IndigoDyeLevel): number {
   return level === "deep" ? INDIGO_DYE_DEEP_MS : INDIGO_DYE_LIGHT_MS;
 }
+
+/** 0–1 的浸染進度，供布料顏色即時漸變。 */
+export function indigoDyeProgress(durationMs: number): number {
+  if (!Number.isFinite(durationMs)) return 0;
+  return Math.min(1, Math.max(0, durationMs / INDIGO_MAX_DYE_MS));
+}
+
+export interface IndigoBand {
+  /** 布塊上的相對位置（0–1）。 */
+  x: number;
+  y: number;
+  /** 橡皮筋方向（度）。 */
+  angle: number;
+  /** 0–1，拉得越緊防染白紋越大。 */
+  tension: number;
+}
+
+export type IndigoShapeRole = "motif" | "resist" | "core";
 
 export interface IndigoPatternShape {
   kind: "path" | "circle";
@@ -65,12 +91,15 @@ export interface IndigoPatternShape {
   stroke?: string;
   strokeWidth?: number;
   opacity?: number;
+  fillRule?: "nonzero" | "evenodd";
+  role?: IndigoShapeRole;
 }
 
 export interface IndigoPattern {
   foldType: IndigoFoldType;
   dyeLevel: IndigoDyeLevel;
   bandCount: number;
+  bands: IndigoBand[];
   seed: number;
   viewBox: string;
   symmetry: "radial-180" | "mirror-horizontal";
@@ -111,17 +140,105 @@ function polar(cx: number, cy: number, radius: number, degrees: number): [number
   return [round(cx + Math.cos(radians) * radius), round(cy + Math.sin(radians) * radius)];
 }
 
-function bandShapes(bandCount: number, color: string): IndigoPatternShape[] {
-  return Array.from({ length: bandCount }, (_, index) => ({
+/** 把橡皮筋座標夾在畫布安全區內，確保防染白紋不會被裁切。 */
+const BAND_POSITION_MIN = 0.24;
+const BAND_POSITION_MAX = 0.76;
+
+function clampBand(band: IndigoBand): IndigoBand {
+  const clamp = (value: number, min: number, max: number, fallback: number) => (
+    Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback
+  );
+  const angle = Number.isFinite(band.angle) ? (((band.angle % 360) + 540) % 360) - 180 : 0;
+  return {
+    x: round(clamp(band.x, BAND_POSITION_MIN, BAND_POSITION_MAX, 0.5)),
+    y: round(clamp(band.y, BAND_POSITION_MIN, BAND_POSITION_MAX, 0.5)),
+    angle: round(angle),
+    tension: round(clamp(band.tension, 0.15, 1, 0.6)),
+  };
+}
+
+export function clampIndigoBands(bands: IndigoBand[], maxBands: number = INDIGO_MAX_BANDS): IndigoBand[] {
+  const limit = Math.max(1, Math.trunc(maxBands));
+  return bands.filter((band) => band && Number.isFinite(band.x) && Number.isFinite(band.y))
+    .slice(0, limit)
+    .map(clampBand);
+}
+
+/** 依折法產生對稱排列的預設橡皮筋（供決定性花紋與驗證使用）。 */
+export function defaultIndigoBands(foldType: IndigoFoldType, count?: number): IndigoBand[] {
+  const fold = getIndigoFold(foldType);
+  const total = Math.max(1, Math.trunc(count ?? fold.bandCount));
+  const spread = foldType === "triangle" ? 0.34 : 0.5;
+  const offsets = total <= 1
+    ? [0]
+    : Array.from({ length: total }, (_, index) => round(-spread / 2 + (spread / (total - 1)) * index));
+  return offsets.map((offset, index) => (foldType === "triangle"
+    ? { x: 0.5 + offset, y: 0.5 + offset, angle: 32, tension: 0.6 }
+    : { x: 0.5, y: 0.5 + offset, angle: -14 + index * 4, tension: 0.6 }));
+}
+
+function bandKey(bands: IndigoBand[]): string {
+  return bands
+    .map((band) => `${band.x}:${band.y}:${band.angle}:${band.tension}`)
+    .join("|");
+}
+
+function bandShapes(bands: IndigoBand[]): IndigoPatternShape[] {
+  // 每條橡皮筋的白色結心（circle 數量 = 綁染圈數）。
+  return bands.map((band) => ({
     kind: "circle" as const,
-    cx: INDIGO_CANVAS_SIZE / 2,
-    cy: INDIGO_CANVAS_SIZE / 2,
-    r: round(22 + index * 17),
-    fill: "none",
-    stroke: color,
-    strokeWidth: 1.6,
-    opacity: 0.75,
+    cx: round(band.x * INDIGO_CANVAS_SIZE),
+    cy: round(band.y * INDIGO_CANVAS_SIZE),
+    r: round(4 + band.tension * 5),
+    fill: "#ffffff",
+    opacity: 0.95,
+    role: "core" as const,
   }));
+}
+
+function mirrorPoint(foldType: IndigoFoldType, x: number, y: number): [number, number] {
+  return foldType === "triangle"
+    ? [round(INDIGO_CANVAS_SIZE - x), round(INDIGO_CANVAS_SIZE - y)]
+    : [x, round(INDIGO_CANVAS_SIZE - y)];
+}
+
+function starPoints(cx: number, cy: number, outer: number, inner: number, spikes: number, angleDeg: number, wobble: number): number[] {
+  const points: number[] = [];
+  const total = spikes * 2;
+  for (let index = 0; index < total; index += 1) {
+    const radius = (index % 2 === 0 ? outer : inner) * (1 + wobble * Math.sin(index * 2.1));
+    const angle = ((angleDeg + (index * 180) / spikes) * Math.PI) / 180;
+    points.push(round(cx + Math.cos(angle) * radius), round(cy + Math.sin(angle) * radius));
+  }
+  return points;
+}
+
+function polygonPath(points: number[]): string {
+  let d = "";
+  for (let index = 0; index < points.length; index += 2) {
+    d += `${index === 0 ? "M" : "L"} ${points[index]} ${points[index + 1]} `;
+  }
+  return `${d.trim()} Z`;
+}
+
+function resistShapes(foldType: IndigoFoldType, bands: IndigoBand[], color: string): IndigoPatternShape[] {
+  const shapes: IndigoPatternShape[] = [];
+  bands.forEach((band, index) => {
+    const cx = band.x * INDIGO_CANVAS_SIZE;
+    const cy = band.y * INDIGO_CANVAS_SIZE;
+    const outer = 13 + band.tension * 15;
+    const inner = outer * 0.52;
+    const wobble = 0.05 + (index % 3) * 0.014;
+    const points = starPoints(cx, cy, outer, inner, 8, band.angle, wobble);
+    const mirrored: number[] = [];
+    for (let cursor = 0; cursor < points.length; cursor += 2) {
+      const [mx, my] = mirrorPoint(foldType, points[cursor], points[cursor + 1]);
+      mirrored.push(mx, my);
+    }
+    shapes.push({ kind: "path", d: polygonPath(points), fill: color, opacity: 0.94, role: "resist" });
+    shapes.push({ kind: "path", d: polygonPath(mirrored), fill: color, opacity: 0.94, role: "resist" });
+  });
+  return shapes;
 }
 
 function triangleShapes(seed: number, palette: (typeof PALETTE)["light"]): IndigoPatternShape[] {
@@ -134,7 +251,7 @@ function triangleShapes(seed: number, palette: (typeof PALETTE)["light"]): Indig
     // 半圈內的參數會複製到對側，保證旋轉 180° 後形狀與配色都對稱。
     const slot = index % half;
     const wobble = 0.72 + ((seed >>> slot) & 3) * 0.08;
-    const outer = round((56 + ((seed >>> (slot + 8)) & 7) * 1.5) * wobble);
+    const outer = round((72 + ((seed >>> (slot + 8)) & 7) * 2) * wobble);
     const start = (index * 360) / wedges;
     const end = ((index + 1) * 360) / wedges;
     const mid = (start + end) / 2;
@@ -146,6 +263,7 @@ function triangleShapes(seed: number, palette: (typeof PALETTE)["light"]): Indig
       d: `M 100 100 L ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey} Z`,
       fill: slot % 2 === 0 ? palette.base : palette.light,
       opacity: 0.92,
+      role: "motif",
     });
   }
   return shapes;
@@ -173,14 +291,42 @@ function accordionShapes(seed: number, palette: (typeof PALETTE)["light"]): Indi
         d: `M 26 ${y0} Q 100 ${control} 174 ${y0} L 174 ${y1} Q 100 ${round(control + sign * wave * 2)} 26 ${y1} Z`,
         fill,
         opacity: 0.9,
+        role: "motif",
       });
     }
   }
   return shapes;
 }
 
+function composeIndigoPattern(
+  foldType: IndigoFoldType,
+  durationMs: number,
+  bands: IndigoBand[],
+  maxBands: number,
+): IndigoPattern {
+  const dyeLevel: IndigoDyeLevel = classifyIndigoDye(durationMs) ?? "light";
+  const safeBands = clampIndigoBands(bands, maxBands);
+  const palette = PALETTE[dyeLevel];
+  const seed = hashSeed(`${foldType}:${dyeLevel}:${bandKey(safeBands)}`);
+  const motif = foldType === "triangle" ? triangleShapes(seed, palette) : accordionShapes(seed, palette);
+  return {
+    foldType,
+    dyeLevel,
+    bandCount: safeBands.length,
+    bands: safeBands,
+    seed,
+    viewBox: `0 0 ${INDIGO_CANVAS_SIZE} ${INDIGO_CANVAS_SIZE}`,
+    symmetry: foldType === "triangle" ? "radial-180" : "mirror-horizontal",
+    shapes: [
+      ...motif,
+      ...resistShapes(foldType, safeBands, palette.band),
+      ...bandShapes(safeBands),
+    ],
+  };
+}
+
 /**
- * 產生決定性對稱花紋。染色時間先量化成淺藍（3 秒）／深藍（6 秒）再取種子。
+ * 產生決定性對稱花紋。未指定橡皮筋時，依折法均勻排列出對稱的預設位置。
  */
 export function buildIndigoPattern(
   foldType: IndigoFoldType,
@@ -188,18 +334,14 @@ export function buildIndigoPattern(
   bandCount: number = getIndigoFold(foldType).bandCount,
 ): IndigoPattern {
   const fold = getIndigoFold(foldType);
-  const dyeLevel: IndigoDyeLevel = classifyIndigoDye(durationMs) ?? "light";
-  const bands = Math.min(fold.bandCount, Math.max(1, Math.trunc(bandCount)));
-  const palette = PALETTE[dyeLevel];
-  const seed = hashSeed(`${foldType}:${dyeLevel}:${bands}`);
-  const motif = foldType === "triangle" ? triangleShapes(seed, palette) : accordionShapes(seed, palette);
-  return {
-    foldType,
-    dyeLevel,
-    bandCount: bands,
-    seed,
-    viewBox: `0 0 ${INDIGO_CANVAS_SIZE} ${INDIGO_CANVAS_SIZE}`,
-    symmetry: foldType === "triangle" ? "radial-180" : "mirror-horizontal",
-    shapes: [...motif, ...bandShapes(bands, palette.band)],
-  };
+  return composeIndigoPattern(foldType, durationMs, defaultIndigoBands(foldType, bandCount), fold.bandCount);
+}
+
+/** 依玩家實際綁上的橡皮筋（1–3 條）產生展開後的防染花紋。 */
+export function buildIndigoPatternFromBands(
+  foldType: IndigoFoldType,
+  durationMs: number,
+  bands: IndigoBand[],
+): IndigoPattern {
+  return composeIndigoPattern(foldType, durationMs, bands, INDIGO_MAX_BANDS);
 }

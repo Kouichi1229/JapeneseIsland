@@ -34,38 +34,52 @@ import { islands, islandBridges } from "@/data/islands";
 import { CRAFT_WORKSHOPS } from "@/data/culture/craftWorkshops";
 import { completeCraftWithStore, type CraftCompletionStore } from "@/features/culture/crafts/craftCompletion";
 import {
-  MATCHA_RHYTHM_FORCE,
-  MATCHA_WHISK_TARGET_MS,
-  MATCHA_WHISK_ZONE,
-  createWhiskState,
-  isInWhiskZone,
-  isWhiskComplete,
-  strokeWhisk,
-  tickWhisk,
-  whiskProgress,
-  whiskRemainingMs,
-  type WhiskState,
+  MATCHA_WHISK_MIN_SPEED,
+  MATCHA_WHISK_TARGET_STROKES,
+  createWhiskMotion,
+  isWhiskMotionComplete,
+  sampleWhiskMotion,
+  whiskMotionIntensity,
+  whiskMotionProgress,
+  type WhiskMotionState,
 } from "@/features/culture/crafts/matchaWhisk";
 import {
   INDIGO_DYE_DEEP_MS,
   INDIGO_DYE_LIGHT_MS,
   INDIGO_FOLDS,
+  INDIGO_MAX_BANDS,
+  INDIGO_MAX_DYE_MS,
   INDIGO_MIN_DYE_MS,
   buildIndigoPattern,
+  buildIndigoPatternFromBands,
+  clampIndigoBands,
   classifyIndigoDye,
+  defaultIndigoBands,
   getIndigoFold,
+  indigoDyeProgress,
+  type IndigoBand,
   type IndigoFoldType,
+  type IndigoPattern,
 } from "@/features/culture/crafts/indigoDye";
 import {
+  WAGASHI_DOUGH_RADIUS,
   WAGASHI_GOLD_TARGET,
+  WAGASHI_KNEAD_TURNS,
+  WAGASHI_PRESS_MIN_LENGTH,
+  WAGASHI_PRESS_TARGET,
   WAGASHI_SEASONS,
+  accumulateWagashiKnead,
   addWagashiGold,
+  addWagashiPress,
+  buildWagashiDoughPath,
   createWagashiState,
-  findWagashiPointNear,
+  findWagashiPressSlot,
+  getWagashiPetalAngles,
   isWagashiComplete,
   isWagashiShaped,
-  pressWagashiPattern,
-  traceWagashiPoint,
+  placeWagashiGold,
+  wagashiKneadProgress,
+  wagashiPressProgress,
 } from "@/features/culture/crafts/wagashiSculpt";
 import type { CraftId } from "@/features/culture/types";
 import { CRAFT_REWARD_SLOTS, CULTURE_STORAGE_KEY, GEOGRAPHY_MASTER_GOSHUIN_ID, GOSHUIN_STAMP_SHAPES, PREFECTURE_IDS } from "@/features/culture/constants";
@@ -650,42 +664,77 @@ for (const workshop of CRAFT_WORKSHOPS) {
   check(`${workshop.craftId} 工坊有中日文名稱`, workshop.buildingZh.length > 0 && workshop.buildingJa.length > 0);
 }
 
-// 抹茶：力道維持綠色區間累計 5 秒
-check("綠色區間合法", MATCHA_WHISK_ZONE.min > 0 && MATCHA_WHISK_ZONE.max < 1 && MATCHA_WHISK_ZONE.min < MATCHA_WHISK_ZONE.max);
-check("目標時間為 5 秒", MATCHA_WHISK_TARGET_MS === 5000, MATCHA_WHISK_TARGET_MS);
-function simulateWhisk(intervalMs: number, durationMs: number, frameMs = 16): WhiskState {
-  let state = createWhiskState();
-  let nextTap = intervalMs;
-  for (let elapsed = 0; elapsed < durationMs; elapsed += frameMs) {
-    if (elapsed >= nextTap) {
-      state = strokeWhisk(state, MATCHA_RHYTHM_FORCE);
-      nextTap += intervalMs;
-    }
-    state = tickWhisk(state, frameMs);
-  }
-  return state;
-}
-const idleWhisk = simulateWhisk(Number.POSITIVE_INFINITY, 3000);
-check("不刷茶不會累計", idleWhisk.inZoneMs === 0, idleWhisk);
-check("閒置力道回落到基線以下", !isInWhiskZone(idleWhisk.force), idleWhisk.force);
-const steadyWhisk = simulateWhisk(600, 12000);
-check("穩定節奏可完成刷茶", isWhiskComplete(steadyWhisk), steadyWhisk);
-check("完成時進度為 100%", whiskProgress(steadyWhisk) === 1);
-check("完成時剩餘時間歸零", whiskRemainingMs(steadyWhisk) === 0);
-const fastWhisk = simulateWhisk(80, 8000);
-check("亂刷太快不會完成", !isWhiskComplete(fastWhisk), fastWhisk);
-const slowWhisk = simulateWhisk(1500, 8000);
-check("節奏太慢不會完成", !isWhiskComplete(slowWhisk), slowWhisk);
-check("節奏點擊提供正向力道", MATCHA_RHYTHM_FORCE > 0 && MATCHA_RHYTHM_FORCE < MATCHA_WHISK_ZONE.max);
-check("單次刷動提高力道", strokeWhisk(createWhiskState(), 0.5).force > createWhiskState().force);
+// 抹茶：速度＋方向折返判定（不靠計時）
+check("有效折返目標為正整數", Number.isInteger(MATCHA_WHISK_TARGET_STROKES) && MATCHA_WHISK_TARGET_STROKES > 0, MATCHA_WHISK_TARGET_STROKES);
+check("最小有效速度為正", MATCHA_WHISK_MIN_SPEED > 0, MATCHA_WHISK_MIN_SPEED);
 
-// 藍染：折法、染色深淺與決定性
+function oscillateWhisk(cycles: number, halfWidth = 40, stepMs = 90): WhiskMotionState {
+  let motion = createWhiskMotion();
+  let t = 0;
+  for (let cycle = 0; cycle < cycles; cycle += 1) {
+    motion = sampleWhiskMotion(motion, { x: 100 - halfWidth, y: 100, t });
+    t += stepMs;
+    motion = sampleWhiskMotion(motion, { x: 100 + halfWidth, y: 100, t });
+    t += stepMs;
+  }
+  return motion;
+}
+
+const idleWhisk = (() => {
+  let motion = createWhiskMotion();
+  for (let t = 0; t < 2000; t += 40) motion = sampleWhiskMotion(motion, { x: 100, y: 100, t });
+  return motion;
+})();
+check("按住不動不會累計折返", idleWhisk.strokes === 0, idleWhisk.strokes);
+const singleSweep = (() => {
+  let motion = createWhiskMotion();
+  for (let t = 0; t <= 400; t += 40) motion = sampleWhiskMotion(motion, { x: 20 + t / 2, y: 100, t });
+  return motion;
+})();
+check("單向刷動不算折返", singleSweep.strokes === 0, singleSweep.strokes);
+const tinyWhisk = (() => {
+  let motion = createWhiskMotion();
+  let t = 0;
+  for (let cycle = 0; cycle < 20; cycle += 1) {
+    motion = sampleWhiskMotion(motion, { x: 99, y: 100, t });
+    t += 200;
+    motion = sampleWhiskMotion(motion, { x: 101, y: 100, t });
+    t += 200;
+  }
+  return motion;
+})();
+check("位移太小不算有效刷動", tinyWhisk.strokes === 0, tinyWhisk.strokes);
+const yWhisk = (() => {
+  let motion = createWhiskMotion();
+  let t = 0;
+  for (let cycle = 0; cycle < 4; cycle += 1) {
+    motion = sampleWhiskMotion(motion, { x: 100, y: 40, t });
+    t += 80;
+    motion = sampleWhiskMotion(motion, { x: 100, y: 160, t });
+    t += 80;
+  }
+  return motion;
+})();
+check("Y 軸折返同樣有效", yWhisk.strokes > 0, yWhisk.strokes);
+const steadyWhisk = oscillateWhisk(20);
+check("快速來回刷動可累積折返", steadyWhisk.strokes > 0, steadyWhisk.strokes);
+check("穩定刷動可完成點茶", isWhiskMotionComplete(steadyWhisk), steadyWhisk.strokes);
+check("完成時進度為 100%", whiskMotionProgress(steadyWhisk) === 1);
+check("刷動強度介於 0–1", whiskMotionIntensity(steadyWhisk) >= 0 && whiskMotionIntensity(steadyWhisk) <= 1);
+const briefWhisk = oscillateWhisk(2);
+check("短暫刷動尚未完成", !isWhiskMotionComplete(briefWhisk), briefWhisk.strokes);
+
+// 藍染：折法、染色深淺、橡皮筋位置與決定性
 check("兩種折法", INDIGO_FOLDS.length === 2, INDIGO_FOLDS.length);
 check("折法 ID 不重複", new Set(INDIGO_FOLDS.map((fold) => fold.id)).size === 2);
-check("3 秒為淺藍", classifyIndigoDye(INDIGO_DYE_LIGHT_MS) === "light");
-check("5999ms 仍為淺藍", classifyIndigoDye(INDIGO_DYE_DEEP_MS - 1) === "light");
-check("6 秒為深藍", classifyIndigoDye(INDIGO_DYE_DEEP_MS) === "deep");
+check("淺藍門檻晚於最低浸染時間", INDIGO_DYE_LIGHT_MS > INDIGO_MIN_DYE_MS);
+check("深藍門檻晚於淺藍", INDIGO_DYE_DEEP_MS > INDIGO_DYE_LIGHT_MS);
+check("浸染手感上限為 5 秒", INDIGO_MAX_DYE_MS === 5000, INDIGO_MAX_DYE_MS);
+check("淺藍時長判定為淺藍", classifyIndigoDye(INDIGO_DYE_LIGHT_MS) === "light");
+check("深藍前一刻仍為淺藍", classifyIndigoDye(INDIGO_DYE_DEEP_MS - 1) === "light");
+check("深藍時長判定為深藍", classifyIndigoDye(INDIGO_DYE_DEEP_MS) === "deep");
 check("過短的浸染回傳 null", classifyIndigoDye(INDIGO_MIN_DYE_MS - 1) === null);
+check("浸染進度介於 0–1", indigoDyeProgress(0) === 0 && indigoDyeProgress(INDIGO_MAX_DYE_MS) === 1 && indigoDyeProgress(999999) === 1);
 check("未知折法丟 RangeError", (() => {
   try {
     getIndigoFold("origami" as IndigoFoldType);
@@ -699,12 +748,13 @@ const trianglePattern = buildIndigoPattern("triangle", INDIGO_DYE_LIGHT_MS);
 const triangleAgain = buildIndigoPattern("triangle", INDIGO_DYE_LIGHT_MS);
 check("相同藍染輸入產生相同圖案", JSON.stringify(trianglePattern) === JSON.stringify(triangleAgain));
 check("同一深淺的不同毫秒數仍為相同圖案",
-  JSON.stringify(buildIndigoPattern("triangle", 3200)) === JSON.stringify(buildIndigoPattern("triangle", 4100)));
+  JSON.stringify(buildIndigoPattern("triangle", INDIGO_DYE_LIGHT_MS + 200)) === JSON.stringify(trianglePattern));
 check("不同折法產生不同圖案",
   JSON.stringify(buildIndigoPattern("accordion", INDIGO_DYE_LIGHT_MS)) !== JSON.stringify(trianglePattern));
 check("不同深淺產生不同圖案",
   JSON.stringify(buildIndigoPattern("triangle", INDIGO_DYE_DEEP_MS)) !== JSON.stringify(trianglePattern));
 check("橡皮筋數被折法上限夾住", buildIndigoPattern("triangle", INDIGO_DYE_LIGHT_MS, 99).bandCount === getIndigoFold("triangle").bandCount);
+check("預設橡皮筋數量等於折法上限", defaultIndigoBands("triangle").length === getIndigoFold("triangle").bandCount);
 
 function pathPoints(d: string): Array<[number, number]> {
   const numbers = d.match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
@@ -716,8 +766,11 @@ function pointSetsMatch(left: Array<[number, number]>, right: Array<[number, num
   if (left.length !== right.length) return false;
   return left.every(([x, y], index) => Math.abs(x - right[index][0]) < 0.25 && Math.abs(y - right[index][1]) < 0.25);
 }
-function assertSymmetry(label: string, foldType: IndigoFoldType, transform: (point: [number, number]) => [number, number]) {
-  const pattern = buildIndigoPattern(foldType, INDIGO_DYE_LIGHT_MS);
+function assertPatternSymmetry(
+  label: string,
+  pattern: IndigoPattern,
+  transform: (point: [number, number]) => [number, number],
+) {
   const motifPoints = pattern.shapes
     .filter((shape) => shape.kind === "path" && shape.d)
     .map((shape) => pathPoints(shape.d as string));
@@ -727,42 +780,109 @@ function assertSymmetry(label: string, foldType: IndigoFoldType, transform: (poi
   const inBounds = motifPoints.every((points) => points.every(([x, y]) => x >= 0 && x <= 200 && y >= 0 && y <= 200));
   check(`${label}：所有座標落在 200×200 畫布內`, inBounds);
 }
+function assertSymmetry(label: string, foldType: IndigoFoldType, transform: (point: [number, number]) => [number, number]) {
+  assertPatternSymmetry(label, buildIndigoPattern(foldType, INDIGO_DYE_LIGHT_MS), transform);
+}
 assertSymmetry("三角折旋轉 180° 仍對稱", "triangle", ([x, y]) => [200 - x, 200 - y]);
 assertSymmetry("蛇腹折上下鏡射仍對稱", "accordion", ([x, y]) => [x, 200 - y]);
 check("藍染形狀有綁染圈數", trianglePattern.shapes.filter((shape) => shape.kind === "circle").length === trianglePattern.bandCount);
 
-// 和菓子：四季、塑形、壓紋、金箔
+const customBands: IndigoBand[] = [
+  { x: 0.34, y: 0.62, angle: 18, tension: 0.7 },
+  { x: 0.66, y: 0.4, angle: -12, tension: 0.45 },
+];
+const customPattern = buildIndigoPatternFromBands("triangle", INDIGO_DYE_LIGHT_MS, customBands);
+check("自訂橡皮筋數反映在花紋", customPattern.bandCount === 2, customPattern.bandCount);
+check("每條橡皮筋都有白色結心", customPattern.shapes.filter((shape) => shape.kind === "circle").length === 2);
+check("每條橡皮筋產生一對對稱防染白紋", customPattern.shapes.filter((shape) => shape.role === "resist").length === 4);
+check("相同橡皮筋輸入產生相同花紋",
+  JSON.stringify(customPattern) === JSON.stringify(buildIndigoPatternFromBands("triangle", INDIGO_DYE_LIGHT_MS, customBands)));
+check("不同橡皮筋位置產生不同花紋",
+  JSON.stringify(customPattern) !== JSON.stringify(buildIndigoPatternFromBands("triangle", INDIGO_DYE_LIGHT_MS, [customBands[0]])));
+assertPatternSymmetry("自訂橡皮筋花紋仍對稱", customPattern, ([x, y]) => [200 - x, 200 - y]);
+const accordionCustom = buildIndigoPatternFromBands("accordion", INDIGO_DYE_DEEP_MS, customBands);
+assertPatternSymmetry("蛇腹折自訂橡皮筋仍上下對稱", accordionCustom, ([x, y]) => [x, 200 - y]);
+check("橡皮筋最多保留 3 條",
+  clampIndigoBands(Array.from({ length: 5 }, (_, index) => ({ x: 0.3 + index * 0.05, y: 0.5, angle: 0, tension: 0.6 }))).length === INDIGO_MAX_BANDS);
+const clampedBand = clampIndigoBands([{ x: -5, y: 9, angle: 400, tension: 2 }])[0];
+check("橡皮筋位置被夾在畫布安全區", clampedBand.x >= 0.24 && clampedBand.x <= 0.76 && clampedBand.y >= 0.24 && clampedBand.y <= 0.76, clampedBand);
+check("橡皮筋緊度被夾在 0.15–1", clampedBand.tension >= 0.15 && clampedBand.tension <= 1, clampedBand.tension);
+
+// 和菓子：四季、揉捏、三角棒壓紋、金箔
 check("四季主題", WAGASHI_SEASONS.length === 4, WAGASHI_SEASONS.length);
 check("季節 ID 不重複", new Set(WAGASHI_SEASONS.map((season) => season.id)).size === 4);
 check("四季軌跡互不相同", new Set(WAGASHI_SEASONS.map((season) => JSON.stringify(season.targetPoints))).size === 4);
 for (const season of WAGASHI_SEASONS) {
-  check(`${season.id} 至少 5 個塑形節點`, season.targetPoints.length >= 5, season.targetPoints.length);
+  check(`${season.id} 至少 5 個參考節點`, season.targetPoints.length >= 5, season.targetPoints.length);
   check(`${season.id} 節點落在畫布內`, season.targetPoints.every((point) => point.x > 0 && point.x < 200 && point.y > 0 && point.y < 200));
   check(`${season.id} 至少 2 種壓紋`, season.stampPatterns.length >= 2, season.stampPatterns.length);
   check(`${season.id} 有 ${WAGASHI_GOLD_TARGET} 片金箔位置`, season.goldFlakes.length === WAGASHI_GOLD_TARGET);
   check(`${season.id} 有日語詞彙`, season.vocabulary.ja.length > 0 && season.vocabulary.reading.length > 0);
 }
-let wagashiState = createWagashiState("spring");
-const springSeason = WAGASHI_SEASONS[0];
-check("塑形前未完成", !isWagashiShaped(wagashiState));
-check("點擊節點可塑形", traceWagashiPoint(wagashiState, 0).traced.length === 1);
-check("重複點擊同一節點不重複計算", traceWagashiPoint(traceWagashiPoint(wagashiState, 0), 0).traced.length === 1);
-check("無效節點索引被忽略", traceWagashiPoint(wagashiState, 99).traced.length === 0);
-check("鄰近節點可被滑鼠拖曳命中", findWagashiPointNear(wagashiState, { x: springSeason.targetPoints[0].x + 3, y: springSeason.targetPoints[0].y - 2 }) === 0);
-check("遠離節點不會誤判", findWagashiPointNear(wagashiState, { x: 5, y: 195 }) === null);
-for (let index = 0; index < springSeason.targetPoints.length; index += 1) {
-  wagashiState = traceWagashiPoint(wagashiState, index);
+
+const freshWagashi = createWagashiState("spring");
+check("初始未塑形", !isWagashiShaped(freshWagashi));
+check("初始揉捏進度為 0", wagashiKneadProgress(freshWagashi) === 0);
+check("單次揉捏會累計角度", accumulateWagashiKnead(freshWagashi, 0.4).kneadAngle > 0);
+check("反向揉捏會抵銷角度",
+  Math.abs(accumulateWagashiKnead(accumulateWagashiKnead(freshWagashi, 0.4), -0.4).kneadAngle) < 1e-6);
+check("單次揉捏角度被夾住", accumulateWagashiKnead(freshWagashi, 5).kneadAngle <= 0.5501);
+
+let wagashiState = freshWagashi;
+for (let index = 0; index < 60; index += 1) wagashiState = accumulateWagashiKnead(wagashiState, 0.5);
+check("持續揉捏可塑形成圓球", isWagashiShaped(wagashiState));
+check("塑形後揉捏進度為 100%", wagashiKneadProgress(wagashiState) === 1);
+check("繞行圈數達到目標", wagashiState.kneadTurns >= WAGASHI_KNEAD_TURNS, wagashiState.kneadTurns);
+check("未塑形時不能壓紋", addWagashiPress(freshWagashi, 0, 1).pressStrokes.length === 0);
+check("太短的劃痕不算", addWagashiPress(wagashiState, 0, WAGASHI_PRESS_MIN_LENGTH - 0.01).pressStrokes.length === 0);
+
+let pressedState = addWagashiPress(wagashiState, 0, 0.9);
+check("由中心向外劃可壓出凹痕", pressedState.pressStrokes.length === 1, pressedState.pressStrokes.length);
+check("凹痕吸附到最近花瓣槽位", pressedState.pressStrokes[0].slot === findWagashiPressSlot(0, []), pressedState.pressStrokes[0]);
+const duplicatePress = addWagashiPress(pressedState, 0, 0.9);
+check("同一角度重複壓紋會換到空槽",
+  duplicatePress.pressStrokes.length === 2 && duplicatePress.pressStrokes[1].slot !== pressedState.pressStrokes[0].slot,
+  duplicatePress.pressStrokes);
+check("花瓣槽位數量等於壓紋目標", getWagashiPetalAngles().length === WAGASHI_PRESS_TARGET);
+
+let petalState = wagashiState;
+for (const angle of getWagashiPetalAngles()) petalState = addWagashiPress(petalState, angle, 0.85);
+check("五瓣全數壓出", petalState.pressStrokes.length === WAGASHI_PRESS_TARGET, petalState.pressStrokes.length);
+check("壓滿後進度為 100%", wagashiPressProgress(petalState) === 1);
+check("第六道凹痕被忽略", addWagashiPress(petalState, 45, 0.9).pressStrokes.length === WAGASHI_PRESS_TARGET);
+check("五個槽位互不重複", new Set(petalState.pressStrokes.map((stroke) => stroke.slot)).size === WAGASHI_PRESS_TARGET);
+
+const goldOnce = placeWagashiGold(petalState, { x: 120, y: 80 });
+check("金箔可自由落點", goldOnce.goldPlacements.length === 1, goldOnce.goldPlacements.length);
+const goldClamped = placeWagashiGold(petalState, { x: 400, y: 100 });
+check("超出菓子的金箔落點被夾回內圈",
+  Math.hypot(goldClamped.goldPlacements[0].x - 100, goldClamped.goldPlacements[0].y - 100) <= WAGASHI_DOUGH_RADIUS - 7.9,
+  goldClamped.goldPlacements[0]);
+let goldState = goldOnce;
+for (let index = 0; index < WAGASHI_GOLD_TARGET + 2; index += 1) goldState = addWagashiGold(goldState);
+check("金箔數量上限", goldState.goldPlacements.length === WAGASHI_GOLD_TARGET, goldState.goldPlacements.length);
+check("四季主題完成", isWagashiComplete(goldState));
+check("缺金箔不算完成", !isWagashiComplete(petalState));
+
+const doughStart = buildWagashiDoughPath("spring", 0);
+const doughDone = buildWagashiDoughPath("spring", 1);
+check("麵團路徑具決定性", doughStart === buildWagashiDoughPath("spring", 0));
+check("揉捏後麵團形狀改變", doughStart !== doughDone);
+function pathRadii(d: string): number[] {
+  const numbers = d.match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
+  const radii: number[] = [];
+  for (let index = 0; index + 1 < numbers.length; index += 2) {
+    radii.push(Math.hypot(numbers[index] - 100, numbers[index + 1] - 100));
+  }
+  return radii;
 }
-check("沿完整軌跡塑形完成", isWagashiShaped(wagashiState));
-check("未壓紋不算完成", !isWagashiComplete(wagashiState));
-check("無效壓紋被忽略", pressWagashiPattern(wagashiState, "no-such-pattern").pressedPatternId === null);
-wagashiState = pressWagashiPattern(wagashiState, springSeason.stampPatterns[0].id);
-check("壓紋後仍缺金箔", !isWagashiComplete(wagashiState));
-for (let index = 0; index < WAGASHI_GOLD_TARGET + 2; index += 1) {
-  wagashiState = addWagashiGold(wagashiState);
-}
-check("金箔數量上限", wagashiState.goldCount === WAGASHI_GOLD_TARGET, wagashiState.goldCount);
-check("四季主題完成", isWagashiComplete(wagashiState));
+const startRadii = pathRadii(doughStart);
+const doneRadii = pathRadii(doughDone);
+check("初始麵團是不規則形狀", Math.max(...startRadii) - Math.min(...startRadii) > 6, Math.max(...startRadii) - Math.min(...startRadii));
+check("揉捏完成後輪廓接近正圓",
+  doneRadii.every((radius) => Math.abs(radius - WAGASHI_DOUGH_RADIUS) < 3),
+  Math.max(...doneRadii.map((radius) => Math.abs(radius - WAGASHI_DOUGH_RADIUS))));
+check("不同季節麵團形狀不同", buildWagashiDoughPath("spring", 0) !== buildWagashiDoughPath("autumn", 0));
 
 // ---------------------------------------------------------------- craft rewards
 section("16. 工藝獎勵解鎖冪等性");
