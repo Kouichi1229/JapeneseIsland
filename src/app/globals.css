@@ -2008,3 +2008,156 @@ html[data-theme="night-sea"] .geo-scene{background:linear-gradient(180deg,#12263
 .geo-silhouette-status{margin-top:12px}
 @media(max-width:900px){.geo-stage{grid-template-columns:1fr}.geo-scene{height:360px}}
 @media(max-width:520px){.geo-scene{height:320px}.geo-quiz-options,.geo-silhouette-options{grid-template-columns:1fr}.geo-quiz-modal{padding:20px 16px}.geo-silhouette-svg{max-height:200px}.geo-region-button{font-size:.74rem;padding:6px 9px;min-height:36px}}
+
+/* ── 神社與御朱印島（PR 3） ───────────────────────────────────────── */
+.shrine-island-page{--shrine-surface:#1e1a18;--shrine-surface-2:#141110;--shrine-border:#4b3d37;--shrine-text:#f4ece2;--shrine-muted:#b9a998;--shrine-accent:#e6a866}
+html[data-theme="milk-tea"] .shrine-island-page{--shrine-surface:#F1E4D3;--shrine-surface-2:#F8F1E4;--shrine-border:#C7B7A4;--shrine-text:#2D2926;--shrine-muted:#5C5357;--shrine-accent:#9C5B3C}
+.shrine-island-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.shrine-disclaimer-badge{padding:5px 12px;border-radius:999px;background:#7a2f22;color:#ffe9dc;font-size:.74rem;font-weight:800}
+.shrine-disclaimer-badge.is-original{background:#33473c;color:#e8f5e9}
+html[data-theme="milk-tea"] .shrine-disclaimer-badge{background:#F5D9B8;color:#7A4A16}
+html[data-theme="milk-tea"] .shrine-disclaimer-badge.is-original{background:#E4EFE2;color:#3C5A3E}
+.shrine-island-stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:.82rem;color:var(--shrine-muted)}
+.shrine-island-stats b{color:var(--shrine-text)}
+.shrine-master-badge{padding:3px 10px;border-radius:999px;background:#f6d365;color:#5c3d06;font-weight:900}
+.shrine-master-hint{padding:3px 10px;border-radius:999px;border:1px dashed var(--shrine-border);color:var(--shrine-muted)}
+.shrine-stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start;margin-top:16px}
+.shrine-scene{position:relative;height:480px;border-radius:20px;overflow:hidden;border:1px solid var(--shrine-border);background:linear-gradient(180deg,#f3ece1,#dcd0bd)}
+html[data-theme="night-sea"] .shrine-scene{background:linear-gradient(180deg,#2a2320,#141110)}
+.shrine-scene canvas{display:block;touch-action:none}
+.shrine-scene-hint{position:absolute;left:10px;bottom:8px;margin:0;padding:5px 10px;border-radius:999px;background:#241b18d9;color:#f7ead9;font-size:.68rem;line-height:1.5;max-width:calc(100% - 20px);pointer-events:none}
+.shrine-side{display:grid;gap:14px}
+.shrine-approach{background:var(--shrine-surface);border:1px solid var(--shrine-border);border-radius:18px;padding:14px;color:var(--shrine-text)}
+.shrine-approach-title{margin:0 0 10px;font-weight:900;font-size:.86rem;letter-spacing:.04em}
+.shrine-approach ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.shrine-approach-step{display:flex;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--shrine-border);background:var(--shrine-surface-2);color:var(--shrine-text);min-height:52px}
+.shrine-approach-step:hover{border-color:var(--shrine-accent)}
+.shrine-approach-step.is-current{border-color:var(--shrine-accent);box-shadow:0 0 0 2px #e6a86655}
+.shrine-approach-step.is-done{opacity:.92}
+.shrine-approach-index{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--shrine-accent);color:#2a1b12;font-weight:900;font-size:.76rem}
+.shrine-approach-step.is-done .shrine-approach-index{background:#4c9a63;color:#fff}
+.shrine-approach-body{display:grid;gap:2px;font-size:.76rem;color:var(--shrine-muted);line-height:1.55}
+.shrine-approach-body strong{color:var(--shrine-text);font-size:.9rem;display:flex;align-items:baseline;gap:6px}
+.shrine-approach-body strong small{font-weight:600;color:var(--shrine-muted);font-size:.72rem}
+.shrine-approach-note{margin:10px 0 0;font-size:.7rem;color:var(--shrine-muted)}
+.shrine-selected-panel{background:var(--shrine-surface);border:1px solid var(--shrine-border);border-radius:18px;padding:16px;color:var(--shrine-text)}
+.shrine-selected-panel h2{margin:.1rem 0 .2rem;font-size:1.5rem}
+.shrine-selected-reading{margin:0 0 10px;font-size:.78rem;color:var(--shrine-muted)}
+.shrine-selected-trivia{margin:10px 0 0;font-size:.8rem;line-height:1.7;color:var(--shrine-muted)}
+.shrine-selected-etiquette{margin:8px 0 0;font-size:.76rem;line-height:1.65;color:var(--shrine-muted)}
+.shrine-selected-collected{margin:10px 0 0;font-size:.78rem;font-weight:800;color:#7ddc9b}
+.shrine-selected-collected.is-empty{color:var(--shrine-muted);font-weight:700}
+html[data-theme="milk-tea"] .shrine-selected-collected{color:#2F7A48}
+.shrine-selected-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.shrine-primary-button{border:0;border-radius:999px;padding:10px 16px;background:#b4553f;color:#fff5ec;font-weight:850;font-size:.84rem;min-height:42px}
+.shrine-primary-button:hover{background:#c7644c}
+.shrine-primary-button:disabled{background:#8c7b72;color:#e6ddd5;cursor:not-allowed}
+.shrine-ghost-button{border:1px solid var(--shrine-border);border-radius:999px;padding:9px 14px;background:transparent;color:var(--shrine-text);font-weight:800;font-size:.8rem;min-height:42px}
+.shrine-ghost-button:hover{border-color:var(--shrine-accent);color:var(--shrine-accent)}
+.shrine-flow-hint{margin:12px 0 0;font-size:.78rem;line-height:1.75;color:var(--shrine-muted)}
+.shrine-catalog{margin-top:26px}
+.shrine-catalog-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.shrine-catalog-head h2{margin:.2rem 0;font-size:1.4rem;color:var(--shrine-text)}
+.shrine-catalog-copy{margin:0;max-width:640px;font-size:.82rem;line-height:1.75;color:var(--shrine-muted)}
+.shrine-catalog-count{font-size:.78rem;font-weight:800;color:var(--shrine-muted);padding:6px 12px;border-radius:999px;border:1px dashed var(--shrine-border)}
+.shrine-catalog-count b{color:var(--shrine-text)}
+.shrine-catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:14px}
+.shrine-card{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;border:1px solid var(--shrine-border);background:var(--shrine-surface);color:var(--shrine-text)}
+.shrine-card.is-selected{border-color:var(--shrine-accent);box-shadow:0 0 0 2px #e6a86655}
+.shrine-card.is-collected{background:linear-gradient(160deg,var(--shrine-surface),#3a2b24)}
+html[data-theme="milk-tea"] .shrine-card.is-collected{background:linear-gradient(160deg,#F8F1E4,#F3E2C8)}
+.shrine-card header{display:flex;align-items:center;gap:10px}
+.shrine-card header h3{margin:0;font-size:1.02rem}
+.shrine-card header p{margin:0;font-size:.72rem;color:var(--shrine-muted)}
+.shrine-card-seal{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#b4553f;color:#fff2e6;font-weight:900;font-size:.82rem;flex:none}
+.shrine-card-badge{margin-left:auto;font-size:.68rem;font-weight:900;padding:3px 8px;border-radius:999px;background:#f6d365;color:#5c3d06;white-space:nowrap}
+.shrine-card-zh{margin:0;font-size:.76rem;color:var(--shrine-muted)}
+.shrine-card-tags{display:flex;flex-wrap:wrap;gap:6px}
+.shrine-card-tags span{padding:2px 9px;border-radius:999px;background:var(--shrine-surface-2);border:1px solid var(--shrine-border);font-size:.7rem;color:var(--shrine-muted)}
+.shrine-card-trivia{margin:0;font-size:.76rem;line-height:1.65;color:var(--shrine-muted)}
+.shrine-card footer{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.shrine-ritual-modal{width:min(680px,100%);max-height:min(92vh,820px);overflow-y:auto}
+.shrine-goshuin-modal{width:min(720px,100%);max-height:min(92vh,860px);overflow-y:auto}
+.shrine-flow-progress{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.shrine-flow-progress span{padding:4px 10px;border-radius:999px;border:1px solid #c3d8d4;background:#f4fbf8;color:#5c6b70;font-size:.72rem;font-weight:800}
+.shrine-flow-progress span.is-current{background:#226b70;border-color:#226b70;color:#f2ffff}
+.shrine-flow-progress span.is-done{background:#dff5e4;border-color:#8fcf9f;color:#285d38}
+.shrine-exception-note{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#fff4cf;color:#6f501b;font-size:.82rem;line-height:1.65}
+.shrine-ritual-panel{margin-top:8px;color:#263844}
+.shrine-ritual-head h3{margin:.1rem 0 .4rem;color:#33474a}
+.shrine-ritual-copy{margin:0 0 12px;font-size:.84rem;line-height:1.75;color:#5c6b70}
+.shrine-temizu-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.shrine-temizu-step{display:flex;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid #c3d8d4;background:#fff;color:#344e4c;min-height:56px}
+.shrine-temizu-step:hover{border-color:#488e7a;background:#eef8f3}
+.shrine-temizu-step.is-current{border-color:#226b70;box-shadow:0 0 0 2px #226b7033}
+.shrine-temizu-step.is-done{background:#e3f6e8;border-color:#8fcf9f;color:#2c5c3b}
+.shrine-step-index{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;background:#226b70;color:#f2ffff;font-weight:900;font-size:.78rem}
+.shrine-temizu-step.is-done .shrine-step-index{background:#4da36a}
+.shrine-step-body{display:grid;gap:2px}
+.shrine-step-body strong{font-size:.94rem}
+.shrine-step-body small{font-size:.74rem;color:#6b7d7d;line-height:1.6}
+.shrine-npc-hint{margin:12px 0 0;padding:9px 12px;border-radius:10px;background:#fff7dd;color:#6b5320;font-size:.82rem;line-height:1.65}
+.shrine-npc-hint.is-quiet{background:#f2f7f4;color:#5c6b70}
+.shrine-ritual-done{margin-top:12px;padding:14px;border-radius:14px;background:#e7f6ec;color:#2b5b3b}
+.shrine-ritual-done p{margin:.4rem 0 0;font-size:.82rem;line-height:1.7}
+.shrine-ritual-note{margin:10px 0 0;font-size:.76rem;color:#6b7d7d;line-height:1.6}
+.shrine-ritual-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.shrine-sanpai-progress{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0}
+.shrine-sanpai-progress li{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;border:1px solid #c3d8d4;background:#fff;color:#6b7d7d;font-size:.72rem;font-weight:800}
+.shrine-sanpai-progress li span{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#c3d8d4;color:#fff;font-size:.66rem}
+.shrine-sanpai-progress li.is-current{border-color:#226b70;color:#1f4d4f;background:#e4f5ef}
+.shrine-sanpai-progress li.is-current span{background:#226b70}
+.shrine-sanpai-progress li.is-done{background:#e3f6e8;border-color:#8fcf9f;color:#2c5c3b}
+.shrine-sanpai-progress li.is-done span{background:#4da36a}
+.shrine-current-step{padding:12px 14px;border-radius:12px;background:#f3faf7;border:1px solid #c3d8d4;color:#344e4c}
+.shrine-current-title{margin:0 0 4px;font-weight:900;font-size:.98rem}
+.shrine-current-step p{margin:0;font-size:.8rem;line-height:1.65;color:#5c6b70}
+.shrine-current-counter{margin-top:6px !important;font-weight:800;color:#1f4d4f !important}
+.shrine-coin-choice{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.shrine-coin-button{border:0;border-radius:999px;padding:9px 14px;background:#c9a227;color:#3d2c00;font-weight:900;font-size:.82rem;min-height:42px}
+.shrine-action-palette{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:12px}
+.shrine-action-button{display:grid;gap:2px;place-items:center;padding:10px 8px;border-radius:12px;border:1px solid #c3d8d4;background:#fff;color:#344e4c;min-height:56px}
+.shrine-action-button strong{font-size:.86rem}
+.shrine-action-button small{font-size:.7rem;color:#7a8b8b}
+.shrine-action-button.is-next{border-color:#226b70;background:#e4f5ef;box-shadow:0 0 0 2px #226b7033}
+.daily-modal .shrine-primary-button{background:#226b70;color:#f2ffff}
+.daily-modal .shrine-primary-button:hover{background:#2b7f85}
+.daily-modal .shrine-ghost-button{color:#3b4a3f;border-color:#98b3ae}
+.daily-modal .shrine-ghost-button:hover{border-color:#226b70;color:#226b70}
+.shrine-goshuin-reading{margin:0 0 12px;color:#6b7d7d;font-size:.82rem}
+.shrine-goshuin-figure{display:grid;place-items:center;padding:14px;border-radius:16px;background:#fcf7ec;border:1px solid #e2d4bd}
+.shrine-goshuin-figure .goshuin-svg{width:100%;max-width:280px;height:auto}
+.goshuin-svg{display:block;width:100%;height:auto}
+.goshuin-svg-fallback{padding:12px;border-radius:12px;background:#fde7e4;color:#7a2e26;font-size:.82rem}
+.shrine-goshuin-date{margin:10px 0 0;font-size:.78rem;color:#5c6b70}
+.shrine-goshuin-disclaimer{margin:8px 0 12px;padding:7px 11px;border-radius:999px;background:#fde7e4;color:#7a2e26;font-size:.74rem;font-weight:800;display:inline-block}
+.shrine-goshuin-facts{display:grid;gap:10px;margin:0 0 14px}
+.shrine-goshuin-facts dt{font-size:.72rem;letter-spacing:.08em;color:#226b70;font-weight:800}
+.shrine-goshuin-facts dd{margin:2px 0 0;font-size:.82rem;line-height:1.65;color:#3f5654}
+.shrine-collect-block{display:grid;gap:8px}
+.shrine-collect-error{padding:10px 12px;border-radius:10px;background:#fde7e4;color:#7a2e26;font-size:.8rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.shrine-collect-error p{margin:0}
+.shrine-collected-status{padding:12px 14px;border-radius:12px;background:#e3f6e8;color:#2c5c3b}
+.shrine-collected-status p{margin:.3rem 0 0;font-size:.78rem}
+.shrine-collected-note{color:#4c7d5c}
+.japanese-date-label{font-weight:800}
+.goshuin-wall{margin-top:30px}
+.goshuin-wall-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.goshuin-wall-card{display:grid;gap:8px;padding:10px;border-radius:16px;border:1.5px solid var(--pp-line);background:var(--pp-surface);box-shadow:var(--pp-shadow-soft);color:var(--pp-ink);text-align:center;transition:transform .16s ease,box-shadow .16s ease}
+.goshuin-wall-card:hover{transform:translateY(-3px);box-shadow:var(--pp-shadow)}
+.goshuin-wall-card .goshuin-svg{width:100%;max-width:150px;margin:0 auto;border-radius:8px}
+.goshuin-wall-card.is-master{border-color:var(--pp-gold)}
+.goshuin-wall-meta{display:grid;gap:2px}
+.goshuin-wall-meta strong{font-size:.84rem}
+.goshuin-wall-meta small{font-size:.68rem;color:var(--pp-ink-faint)}
+.goshuin-wall-empty{margin:14px 0 0;padding:16px;border-radius:14px;border:1px dashed var(--pp-line-strong);font-size:.82rem;line-height:1.8;color:var(--pp-ink-soft)}
+.goshuin-wall-empty a{color:var(--pp-accent);font-weight:800;text-decoration:underline}
+.goshuin-wall-disclaimer{margin:12px 0 0;font-size:.72rem;color:var(--pp-ink-faint)}
+.goshuin-zoom-modal{width:min(600px,100%);max-height:min(92vh,860px);overflow-y:auto}
+.goshuin-zoom-sub{margin:0 0 12px;font-size:.82rem;color:#6b7d7d}
+.goshuin-zoom-figure{display:grid;place-items:center;padding:14px;border-radius:16px;background:#fcf7ec;border:1px solid #e2d4bd}
+.goshuin-zoom-figure .goshuin-svg{width:100%;max-width:300px;height:auto}
+.goshuin-zoom-date{margin:10px 0 0;font-size:.8rem;color:#5c6b70}
+.goshuin-zoom-disclaimer{margin:8px 0 0;font-size:.74rem;color:#7a2e26;font-weight:800}
+@media(max-width:900px){.shrine-stage{grid-template-columns:1fr}.shrine-scene{height:380px}}
+@media(max-width:520px){.shrine-scene{height:320px}.shrine-catalog-grid{grid-template-columns:1fr}.shrine-action-palette{grid-template-columns:repeat(3,minmax(0,1fr))}.goshuin-wall-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shrine-selected-actions .shrine-primary-button,.shrine-selected-actions .shrine-ghost-button{flex:1 1 100%}}

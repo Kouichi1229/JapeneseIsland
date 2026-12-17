@@ -1,0 +1,177 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import type { Island } from "@/types";
+import { useBgm } from "@/components/audio/BgmManager";
+import { useMobileViewport } from "@/hooks/useMobileViewport";
+import { useCultureProgress } from "@/features/culture/hooks/useCultureProgress";
+import { GOSHUIN_DISCLAIMER_ZH, GEOGRAPHY_MASTER_GOSHUIN_ID } from "@/features/culture/constants";
+import { SHRINE_BY_ID } from "@/data/culture/shrines";
+import type { ShrineStationId } from "@/data/culture/shrineRituals";
+import { playUiClick } from "@/utils/soundEffects";
+import ShrineIslandScene from "./ShrineIslandScene";
+import ShrineApproach from "./ShrineApproach";
+import ShrineSelector from "./ShrineSelector";
+import ShrineRitualFlow from "./ShrineRitualFlow";
+import GoshuinPreview from "./GoshuinPreview";
+
+const DEFAULT_SHRINE_ID = "fushimi-inari";
+
+/**
+ * 神社與御朱印島頁面（掛在既有 /island/shrine-goshuin 動態路由下）。
+ *
+ * 3D 參道場景只佔自己的容器，圖鑑、參拜流程與御朱印預覽都是 DOM Modal；
+ * 任一 Modal 開啟時停用 render loop。BGM 沿用既有 BgmManager 的 islands 曲目。
+ */
+export default function ShrineIslandPage({ island }: { island: Island }) {
+  const mobile = useMobileViewport();
+  const culture = useCultureProgress();
+  const { setScene } = useBgm();
+
+  const [selectedShrineId, setSelectedShrineId] = useState(DEFAULT_SHRINE_ID);
+  const [station, setStation] = useState<ShrineStationId>("torii");
+  const [ritualCompleted, setRitualCompleted] = useState(false);
+  const [ritualOpen, setRitualOpen] = useState(false);
+  const [previewShrineId, setPreviewShrineId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setScene("islands");
+  }, [setScene]);
+
+  const selectedShrine = SHRINE_BY_ID[selectedShrineId] ?? SHRINE_BY_ID[DEFAULT_SHRINE_ID];
+  const shrines = useMemo(() => Object.values(SHRINE_BY_ID), []);
+  const collectedIds = useMemo(
+    () => new Set(culture.collectedGoshuin.map((record) => record.shrineId)),
+    [culture.collectedGoshuin],
+  );
+  const collectedCount = shrines.filter((shrine) => collectedIds.has(shrine.id)).length;
+  const geographyMasterCollected = culture.isGoshuinCollected(GEOGRAPHY_MASTER_GOSHUIN_ID);
+  const selectedRecord = culture.collectedGoshuin.find((record) => record.shrineId === selectedShrine.id);
+  const previewShrine = previewShrineId ? SHRINE_BY_ID[previewShrineId] : undefined;
+  const previewRecord = previewShrineId
+    ? culture.collectedGoshuin.find((record) => record.shrineId === previewShrineId)
+    : undefined;
+
+  const handleSelectStation = useCallback((next: ShrineStationId) => {
+    playUiClick();
+    setStation(next);
+    if (next === "shamusho") setPreviewShrineId(selectedShrineId);
+  }, [selectedShrineId]);
+
+  const handleShrineSelect = useCallback((id: string) => {
+    setSelectedShrineId(id);
+    setStation("torii");
+    setRitualCompleted(false);
+    playUiClick();
+  }, []);
+
+  const handleRitualFinished = useCallback(() => {
+    culture.markShrineVisited(selectedShrine.id);
+    setRitualCompleted(true);
+  }, [culture, selectedShrine.id]);
+
+  // 社務所只在該社御朱印入手後才打勾，避免「參拜完成」被誤讀成「已收藏」。
+  const completedStations = useMemo<ShrineStationId[]>(() => {
+    const stations: ShrineStationId[] = ritualCompleted ? ["torii", "temizuya", "haiden"] : [];
+    if (selectedRecord) stations.push("shamusho");
+    return stations;
+  }, [ritualCompleted, selectedRecord]);
+
+  const openPreview = useCallback((id: string) => {
+    setPreviewShrineId(id);
+    playUiClick();
+  }, []);
+
+  const modalOpen = ritualOpen || Boolean(previewShrineId);
+
+  return <main className="island-page shrine-island-page">
+    <Link href="/" className="back-link">← 返回群島地圖</Link>
+
+    <header className="island-heading shrine-island-heading">
+      <p className="eyebrow">CULTURE ARCHIPELAGO · {island.landmarkName}</p>
+      <h1>{island.name}</h1>
+      <p>{island.description}</p>
+      <div className="shrine-island-badges">
+        <span className="shrine-disclaimer-badge">⛩️ 一般神社常見流程・例外神社另標示</span>
+        <span className="shrine-disclaimer-badge is-original">🖋️ {GOSHUIN_DISCLAIMER_ZH}</span>
+      </div>
+      <div className="shrine-island-stats">
+        <span>🖋️ 已收藏御朱印 <b>{collectedCount}</b> / {shrines.length}</span>
+        <span>🚶 已參拜神社 <b>{culture.visitedShrineIds.length}</b></span>
+        {geographyMasterCollected
+          ? <span className="shrine-master-badge">🏅 地理達人御朱印已收藏</span>
+          : <span className="shrine-master-hint">地理達人御朱印請到地理島挑戰</span>}
+      </div>
+    </header>
+
+    <div className="shrine-stage">
+      <ShrineIslandScene
+        mobile={mobile}
+        active={!modalOpen}
+        selectedStation={station}
+        onSelectStation={handleSelectStation}
+      />
+
+      <div className="shrine-side">
+        <ShrineApproach
+          currentStation={station}
+          completedStations={completedStations}
+          onSelect={handleSelectStation}
+        />
+
+        <section className="shrine-selected-panel" aria-label="目前選擇的神社">
+          <p className="eyebrow">NOW SELECTED</p>
+          <h2>{selectedShrine.nameJa}</h2>
+          <p className="shrine-selected-reading">{selectedShrine.reading}・{selectedShrine.locationZh}</p>
+          <div className="shrine-card-tags">
+            {selectedShrine.blessings.map((blessing) => <span key={blessing}>{blessing}</span>)}
+          </div>
+          <p className="shrine-selected-trivia">{selectedShrine.triviaZh}</p>
+          <p className="shrine-selected-etiquette">⛩️ {selectedShrine.etiquetteNoteZh}</p>
+          {selectedRecord
+            ? <p className="shrine-selected-collected">✓ 已收藏（{selectedRecord.eraLabel}）</p>
+            : <p className="shrine-selected-collected is-empty">尚未收藏這座神社的御朱印</p>}
+          <div className="shrine-selected-actions">
+            <button type="button" className="shrine-primary-button" onClick={() => setRitualOpen(true)}>
+              🙏 開始參拜禮儀
+            </button>
+            <button type="button" className="shrine-ghost-button" onClick={() => openPreview(selectedShrine.id)}>
+              🔍 查看御朱印
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <p className="shrine-flow-hint">
+      參拜流程：鳥居前一禮 → 手水舍（左手 → 右手 → 漱口 → 立起勺子）→ 拜殿（賽錢 → 搖鈴 → 二拜 → 二拍手 → 許願 → 一拜）→ 社務所收藏御朱印。
+      出雲大社等神社的拍手次數不同，流程中會另外提示。
+    </p>
+
+    <ShrineSelector
+      shrines={shrines}
+      selectedId={selectedShrineId}
+      collectedIds={collectedIds}
+      onSelect={handleShrineSelect}
+      onPreview={openPreview}
+    />
+
+    {ritualOpen && <ShrineRitualFlow
+      shrine={selectedShrine}
+      onClose={() => setRitualOpen(false)}
+      onFinished={handleRitualFinished}
+      onOpenGoshuin={() => {
+        setRitualOpen(false);
+        openPreview(selectedShrine.id);
+      }}
+    />}
+
+    {previewShrine && <GoshuinPreview
+      shrine={previewShrine}
+      collectedRecord={previewRecord}
+      onClose={() => setPreviewShrineId(null)}
+      onCollect={() => culture.collectGoshuin(previewShrine.id)}
+    />}
+  </main>;
+}

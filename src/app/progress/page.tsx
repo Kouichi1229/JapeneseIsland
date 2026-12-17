@@ -6,6 +6,10 @@ import { islands } from '../../data/islands';
 import { ISLAND_TOTALS } from '../../data/cosmetics';
 import { useProgress } from '../../hooks/useProgress';
 import type { Island, IslandSeason } from '../../types';
+import GoshuinSvg from '../../components/culture/GoshuinSvg';
+import JapaneseDateLabel from '../../components/culture/JapaneseDateLabel';
+import { getGoshuinDisplayItem } from '../../features/culture/selectors';
+import { GOSHUIN_DISCLAIMER_ZH } from '../../features/culture/constants';
 
 const SEASON_EMOJI: Record<IslandSeason, string> = {
   spring: '🌸',
@@ -46,12 +50,21 @@ export default function ProgressPage() {
   const [copied, setCopied] = useState(false);
   const [pasteCode, setPasteCode] = useState('');
   const [notice, setNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+  const [zoomGoshuinId, setZoomGoshuinId] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => setMounted(true), []);
 
   const visitedSpots = useMemo(() => new Set(progress.visitedSpotIds ?? []), [progress.visitedSpotIds]);
   const earnedBadges = useMemo(() => new Set(progress.earnedBadgeIslandIds), [progress.earnedBadgeIslandIds]);
+
+  const goshuinEntries = useMemo(() => (progress.culturalGoshuin ?? []).flatMap((record) => {
+    const display = getGoshuinDisplayItem(record.shrineId);
+    return display ? [{ record, display }] : [];
+  }).sort((a, b) => a.record.collectedAtISO.localeCompare(b.record.collectedAtISO)), [progress.culturalGoshuin]);
+  const zoomEntry = zoomGoshuinId
+    ? goshuinEntries.find((entry) => entry.record.shrineId === zoomGoshuinId)
+    : undefined;
 
   const stats = useMemo(() => {
     const rows = islands.map((island) => {
@@ -295,6 +308,48 @@ export default function ProgressPage() {
         ))}
       </section>
 
+      <section className="goshuin-wall" aria-label="文化御朱印收藏">
+        <div className="stamp-wall-head">
+          <div>
+            <p className="progress-eyebrow">CULTURE GOSHUIN · 文化御朱印</p>
+            <h2>文化御朱印收藏</h2>
+            <p className="progress-section-copy">
+              神社島八座名社的御朱印與地理達人御朱印都收在這本護照；點擊卡片可放大檢視原創 SVG 與令和日期。
+            </p>
+          </div>
+          <div className="stamp-wall-total">
+            <span aria-hidden="true">🖋️</span>
+            <b>{goshuinEntries.length}</b>
+            <span>枚</span>
+          </div>
+        </div>
+
+        {goshuinEntries.length === 0
+          ? <p className="goshuin-wall-empty">
+              還沒有文化御朱印。前往 <Link href="/island/shrine-goshuin">神社與御朱印島</Link> 完成參拜，
+              或到 <Link href="/island/japan-geography">日本地理觀光島</Link> 連續答對 3 題。
+            </p>
+          : <div className="goshuin-wall-grid">
+            {goshuinEntries.map(({ record, display }) => (
+              <button
+                type="button"
+                key={record.shrineId}
+                className={`goshuin-wall-card ${display.source === 'geography-master' ? 'is-master' : ''}`}
+                onClick={() => setZoomGoshuinId(record.shrineId)}
+                aria-label={`放大檢視 ${display.title} 御朱印`}
+              >
+                <GoshuinSvg style={display.style} eraLabel={record.eraLabel} title={display.title} compact />
+                <span className="goshuin-wall-meta">
+                  <strong>{display.title}</strong>
+                  <small>{record.eraLabel}</small>
+                </span>
+              </button>
+            ))}
+          </div>}
+
+        <p className="goshuin-wall-disclaimer">⚠️ {GOSHUIN_DISCLAIMER_ZH}</p>
+      </section>
+
       <section className="save-card" aria-label="冒險存檔與跨裝置備份">
         <div className="save-card-head">
           <div>
@@ -362,6 +417,32 @@ export default function ProgressPage() {
 
         {notice && <p className={`save-notice ${notice.kind}`} role="status">{notice.text}</p>}
       </section>
+
+      {zoomEntry && <div className="daily-modal-backdrop" role="presentation" onClick={() => setZoomGoshuinId(null)}>
+        <section
+          className="daily-modal goshuin-zoom-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="goshuin-zoom-title"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <button type="button" className="daily-modal-close" onClick={() => setZoomGoshuinId(null)} aria-label="關閉御朱印檢視">×</button>
+          <p className="eyebrow">GOSHUIN · 御朱印</p>
+          <h2 id="goshuin-zoom-title">{zoomEntry.display.title}</h2>
+          <p className="goshuin-zoom-sub">{zoomEntry.display.subtitle}</p>
+          <div className="goshuin-zoom-figure">
+            <GoshuinSvg
+              style={zoomEntry.display.style}
+              eraLabel={zoomEntry.record.eraLabel}
+              title={zoomEntry.display.title}
+            />
+          </div>
+          <p className="goshuin-zoom-date">
+            收藏日期：<JapaneseDateLabel date={zoomEntry.record.collectedAtISO} />（{zoomEntry.record.eraLabel}）
+          </p>
+          <p className="goshuin-zoom-disclaimer">⚠️ {GOSHUIN_DISCLAIMER_ZH}</p>
+        </section>
+      </div>}
     </main>
   );
 }

@@ -52,6 +52,12 @@ const GeographyIslandPage = dynamic(
   { ssr: false, loading: () => <main className="island-page"><p>正在載入日本地理觀光島…</p></main> },
 );
 
+// 神社與御朱印島同樣自帶 three.js 參道場景，沿用同一套動態載入策略。
+const ShrineIslandPage = dynamic(
+  () => import('../../../components/islands/shrine-goshuin/ShrineIslandPage'),
+  { ssr: false, loading: () => <main className="island-page"><p>正在載入神社與御朱印島…</p></main> },
+);
+
 const grammarByIsland: Record<string, GrammarItem[]> = {
   'kana-island': kana.grammars, 'particle-island': particle.grammars, 'verb-island': verb.grammars, 'adjective-island': adjective.grammars,
   'reason-island': reason.grammars, 'contrast-island': contrast.grammars, 'time-island': time.grammars, 'condition-island': condition.grammars,
@@ -170,6 +176,7 @@ export default function IslandPage() {
 
   // 文化島沿用既有動態路由，不建立平行的 /islands/* app tree（見 EXISTING_SYSTEM_AUDIT.md §2）。
   if (islandId === 'japan-geography') return <GeographyIslandPage island={island} />;
+  if (islandId === 'shrine-goshuin') return <ShrineIslandPage island={island} />;
 
   const isKarutaMode = islandId === 'verb-island' && tab === 'karuta';
 
