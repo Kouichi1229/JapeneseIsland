@@ -3,6 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { kanaChartData, type KanaOrigin } from '../../data/kanaChartData';
 import { KANA_ORIGIN_READINGS } from '../../data/kanaKanjiReadings';
+import {
+  playKanaPronunciation,
+  primeKanaAudio,
+  stopKanaAudio,
+  type KanaAudioError,
+} from '../../utils/kanaAudio';
 
 function OriginReadings({ kanji }: { kanji: string }) {
   const r = KANA_ORIGIN_READINGS[kanji];
@@ -26,132 +32,11 @@ const tabs: { id: Group; label: string }[] = [
   { id: 'yoon', label: '拗音（きゃ～りょ）' },
 ];
 
-// は／へ／を 當助詞時唸 wa／e／o，直接朗讀單字會被念成本音，故改用假名拼讀。
-const SPOKEN_TEXT: Record<string, string> = { は: 'はあ', へ: 'へえ', を: 'おー' };
-
-const MUTED_HINT = '請確認手機側邊未開啟靜音模式';
-
-function googleTtsUrl(text: string) {
-  return `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ja&q=${encodeURIComponent(text)}`;
-}
-
-// iOS Safari 與 LINE 內建瀏覽器只允許在使用者手勢中、且由同一個元素連續播放，
-// 因此在模組層級共用一顆 <audio>，點擊當下同步設定 src 並 play()。
-let sharedAudio: HTMLAudioElement | null = null;
-
-function getSharedAudio(): HTMLAudioElement | null {
-  if (typeof window === 'undefined') return null;
-  if (!sharedAudio) {
-    sharedAudio = new Audio();
-    sharedAudio.preload = 'auto';
-    sharedAudio.setAttribute('playsinline', '');
-  }
-  return sharedAudio;
-}
-
-function isBlocked(error: unknown) {
-  return error instanceof DOMException && error.name === 'NotAllowedError';
-}
-
-function playStream(text: string, onBlocked: () => void) {
-  const audio = getSharedAudio();
-  if (!audio) return;
-  audio.onerror = null;
-  audio.onended = null;
-  audio.src = googleTtsUrl(text);
-  const played = audio.play();
-  if (played) played.catch((error) => { if (isBlocked(error)) onBlocked(); });
-}
-
-function pickJapaneseVoice(voices: SpeechSynthesisVoice[]) {
-  const japanese = voices.filter((voice) => voice.lang === 'ja-JP');
-  return (
-    japanese.find((voice) => /nanami|kyoko|o-ren|google|natural|premium|enhanced/i.test(voice.name)) ??
-    japanese[0] ??
-    null
-  );
-}
-
-function speakWithSynthesis(text: string, onFail: () => void) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
-    onFail();
-    return;
-  }
-  const synth = window.speechSynthesis;
-  let finished = false;
-  const fail = () => {
-    if (finished) return;
-    finished = true;
-    onFail();
-  };
-
-  const speakNow = () => {
-    const voice = pickJapaneseVoice(synth.getVoices());
-    if (!voice) {
-      fail();
-      return;
-    }
-    // 先清空佇列，否則部分手機會卡在上一句。
-    synth.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'ja-JP';
-    utterance.voice = voice;
-    utterance.rate = text.length === 1 ? 0.65 : 0.72;
-    utterance.onerror = fail;
-    synth.speak(utterance);
-  };
-
-  // 手機首次呼叫時 getVoices() 可能還是空的，等 voiceschanged 一次再判斷。
-  if (synth.getVoices().length === 0) {
-    const handleVoicesChanged = () => {
-      window.clearTimeout(timer);
-      synth.removeEventListener('voiceschanged', handleVoicesChanged);
-      speakNow();
-    };
-    const timer = window.setTimeout(() => {
-      synth.removeEventListener('voiceschanged', handleVoicesChanged);
-      speakNow();
-    }, 400);
-    synth.addEventListener('voiceschanged', handleVoicesChanged);
-    return;
-  }
-  speakNow();
-}
-
-function speakKana(kana: string, romaji: string, onBlocked: () => void) {
-  const audio = getSharedAudio();
-  const text = SPOKEN_TEXT[kana] ?? kana;
-  if (!audio) {
-    speakWithSynthesis(text, () => playStream(text, onBlocked));
-    return;
-  }
-
-  let resolved = false;
-  const fallback = () => {
-    if (resolved) return;
-    resolved = true;
-    audio.onerror = null;
-    audio.onended = null;
-    // 第一層：裝置內建日語語音包；第二層：Google 日語語音串流（同一顆 audio 元素）。
-    speakWithSynthesis(text, () => playStream(text, onBlocked));
-  };
-
-  audio.pause();
-  audio.onerror = fallback;
-  audio.src = `/audio/kana/${encodeURIComponent(romaji)}.mp3`;
-  const played = audio.play();
-  if (played) {
-    played.catch((error) => {
-      if (isBlocked(error)) {
-        resolved = true;
-        audio.onerror = null;
-        onBlocked();
-        return;
-      }
-      fallback();
-    });
-  }
-}
+const HINTS: Record<KanaAudioError, string> = {
+  blocked: '🔇 瀏覽器阻擋了發音播放，請關閉手機靜音模式後再點一次',
+  'no-voice': '🔇 此裝置沒有日語語音包，暫以提示音代替發音',
+  'file-error': '🔇 發音檔播放失敗，請確認網路後再點一次',
+};
 
 export default function KanaChart() {
   const [group, G] = useState<Group>('seion');
@@ -159,13 +44,21 @@ export default function KanaChart() {
   const [selected, S] = useState('あ');
   const [playing, setPlaying] = useState<string | null>(null);
   const [hint, setHint] = useState<string | null>(null);
-  const playingTimer = useRef<number | null>(null);
   const hintTimer = useRef<number | null>(null);
 
-  useEffect(() => () => {
-    if (playingTimer.current) window.clearTimeout(playingTimer.current);
+  const showHint = useCallback((message: string) => {
+    setHint(message);
     if (hintTimer.current) window.clearTimeout(hintTimer.current);
+    hintTimer.current = window.setTimeout(() => setHint(null), 5000);
   }, []);
+
+  useEffect(
+    () => () => {
+      if (hintTimer.current) window.clearTimeout(hintTimer.current);
+      stopKanaAudio();
+    },
+    [],
+  );
 
   const rows: Row[] = useMemo(() => {
     if (group === 'seion')
@@ -209,17 +102,22 @@ export default function KanaChart() {
       ) || '';
   const origin: KanaOrigin | undefined = kanaChartData.basicKanaOrigins.find((x) => x.hiragana === base);
 
-  const play = useCallback((target: Cell) => {
-    setPlaying(target.hiragana);
-    if (playingTimer.current) window.clearTimeout(playingTimer.current);
-    playingTimer.current = window.setTimeout(() => setPlaying(null), 1200);
-    // 必須在點擊事件中同步呼叫，iOS 才會允許發聲。
-    speakKana(target.hiragana, target.romaji, () => {
-      setHint(MUTED_HINT);
-      if (hintTimer.current) window.clearTimeout(hintTimer.current);
-      hintTimer.current = window.setTimeout(() => setHint(null), 5000);
-    });
-  }, []);
+  const play = useCallback(
+    (target: Cell) => {
+      // 音波只在音訊真正開始播放時出現，避免「有動畫卻沒聲音」。
+      setPlaying(null);
+      playKanaPronunciation(target.hiragana, target.romaji, {
+        onStart: () => setPlaying(target.hiragana),
+        onEnd: () => setPlaying((current) => (current === target.hiragana ? null : current)),
+        onError: (reason) => {
+          setPlaying(null);
+          showHint(HINTS[reason]);
+        },
+        onFallback: () => showHint(HINTS['no-voice']),
+      });
+    },
+    [showHint],
+  );
 
   return (
     <section className="kana-chart-section">
@@ -272,6 +170,9 @@ export default function KanaChart() {
                       .join(' ')}
                     key={i}
                     aria-label={`${c.hiragana} ${c.romaji}`}
+                    onPointerEnter={() => primeKanaAudio(c.romaji)}
+                    onFocus={() => primeKanaAudio(c.romaji)}
+                    onTouchStart={() => primeKanaAudio(c.romaji)}
                     onClick={() => {
                       S(c.hiragana);
                       play(c);
@@ -334,7 +235,7 @@ export default function KanaChart() {
       </div>
       <p className="kana-chart-footnote">古代假名存在異體字與字形差異，字源卡採常見字母來源說明。</p>
       <p className="kana-audio-hint" role="status" aria-live="polite" hidden={!hint}>
-        🔇 {hint}
+        {hint}
       </p>
     </section>
   );
