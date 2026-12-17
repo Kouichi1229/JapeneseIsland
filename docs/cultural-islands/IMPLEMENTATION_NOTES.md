@@ -135,3 +135,49 @@ npm run build            # 9/9 靜態頁，路由表與 PR 1A 相同
 3. 建立御朱印 SVG 元件（`goshuinStyle` → 決定性 SVG），接上 `collectGoshuin`。
 4. 建立工藝步驟 UI，完成後呼叫 `completeCraft`。
 5. 在 `src/app/layout.tsx` 的 `<details className="license-box">` 加入 Natural Earth 授權條目。
+
+## 7. PR 2 實作紀錄（Geography Island・Quiz・Silhouette）
+
+### 7.1 路由與入口
+
+- 沿用既有 `src/app/island/[islandId]/page.tsx`，以 `if (islandId === 'japan-geography')` 分流到 `GeographyIslandPage`；**沒有**建立 `src/app/islands/...` 平行路由（見 `EXISTING_SYSTEM_AUDIT.md` §2）。
+- 地理島以 `next/dynamic({ ssr: false })` 載入，避免 three.js 被打包進其他 16 座島的 route bundle（`/island/[islandId]` 首屏 JS 維持 71.1 kB）。
+- 註冊：`src/data/islands.ts` 新增 `region: 'culture'`、`landmarkType: 'japan-map'`，並加一條 `particle-island → japan-geography` 橋；`src/types/index.ts` 擴充 `LandmarkType` 與 `Island.region` union。
+- 主世界：`WorldScene` 新增 `japan-map` 地標（木座 + 4 座分色小島 + 迷你鳥居）；首頁導覽新增「🏯 文化」篩選；`/progress` 新增「文化探索群島」分組。
+
+### 7.2 微縮地圖幾何（不新增 runtime 依賴）
+
+- `src/features/culture/svg/prefectureGeometry.ts`：把既有 `prefectureShapes.ts` 的 path 字串解析成環（`parsePathRings`），提供 `parseViewBox`、`rotatePoint`、`expandViewBoxForRotation`、`viewBoxCenter`。純函式、無 DOM 依賴，供 3D 與驗證腳本共用。
+- `miniatureGeometry.ts`：以單一仿射換算（`VIEWBOX_SCALE`）把 47 縣投影到 `24 × 28` 的世界座標，保留每個縣的 `viewBox` 比例；marker 取「環的面積加權質心」，並保證落在自身 bounds 內（驗證腳本會逐縣檢查）。
+- `JapanMiniatureMap`：每個縣一個 `ShapeGeometry`（0.28 世界單位厚），八大地方共用 8 個 `MeshStandardMaterial`（模組層級、不隨元件重建），選取／聚焦時只切換 material 參考，不新增材質。
+- 幾何預算：47 縣共 4,000 餘頂點（上限 8,000），47 個 marker 各為 6 面錐體 + 環 + 透明命中球（手機加大點擊區）；`raycaster` 只對 marker 命中球與「點海面取消選取」的平面生效，不攔截 2D UI。
+
+### 7.3 縣市資訊卡與特產店
+
+- `PrefectureInfoPanel` 顯示日文名／讀音／中文名／八大地方／代表美食／名勝／關鍵字，掛載時呼叫 `markPrefectureExplored`。
+- 「前往特產店」按鈕同時要求 `hasSpecialtyShop` 為 true **且** `specialtyShopId` 能通過 `findIslandShop()`；京都府多店以 `getSpecialtyShopIslandIds()` 列出並逐筆驗證。
+- 傳送流程沿用既有商店：`/?shop=<islandId>` 深連結，由首頁 `useEffect` 讀取後開啟 `ShopModal` 並立即清除 query，不新增第二套商店 registry。
+
+### 7.4 雙模式挑戰
+
+- `GeographyQuiz`：題庫依 `specs/GUIDELINES.md` 重寫為「決定性線索 + 同級干擾項 + 逐項比較詳解」；連續答對 3 題呼叫 `recordGeographyAnswer`（更新 streak）與 `collectGeographyMasterGoshuin`（寫入 `geography-master-goshuin`）。
+- 御朱印冪等：`useCultureProgress` 以 `shrineId` 去重，重複達標只回 `already-collected`，`jli-progress.culturalGoshuin` 永遠只有一筆。
+- `SilhouetteQuiz`：以各縣獨立 `viewBox` 渲染純色 SVG；職人模式 0°–360° 隨機旋轉，外接框由 `expandViewBoxForRotation()` 依「旋轉後四角」重算並加 2% padding，`preserveAspectRatio` 保持完整不裁切；答對顯示 `silhouetteHintJa` 形狀聯想。
+
+### 7.5 驗證
+
+```bash
+npm run verify:culture   # PASS: 1712/1712 checks passed
+npx tsc --noEmit         # 0 error
+npm run build            # 9/9 靜態頁
+```
+
+新增驗證：47 縣地形與 marker（唯一、落在自身 bounds、最密間距 > 0.3）、地形頂點預算、47 縣 × 10 個角度（0/15/45/90/137/180/225/270/315/359）旋轉後所有頂點仍在 viewBox 內、0°/360° 保持原 viewBox。
+
+### 7.6 與 PRD 的偏差
+
+| 項目 | PRD 原文 | 實作 | 理由 |
+| :--- | :--- | :--- | :--- |
+| 地理島入口 | 可能暗示獨立 route | 既有 `/island/[islandId]` 動態路由 | 遵循 `EXISTING_SYSTEM_AUDIT.md`，不建立平行 app tree |
+| 主世界「制霸」分母 | 全部非隱藏島 | 只計有 `ISLAND_TOTALS` 的島 | 地理島以景點打卡／文化進度呈現，不參與文法測驗制霸 |
+| 手機資訊卡 | 未指定 | 選取後自動捲到資訊卡 | 手機為單欄，避免點擊後誤以為沒反應 |

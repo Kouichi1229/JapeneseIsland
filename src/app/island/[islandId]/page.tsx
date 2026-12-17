@@ -44,6 +44,13 @@ import { findIslandShop } from '../../../data/islandShops';
 import verbKarutaData from '../../../data/verbKarutaData';
 import { isHeadwearValue, isOutfitValue } from '../../../data/cosmetics';
 import { deterministicShuffle } from '../../../utils/shuffle';
+import dynamic from 'next/dynamic';
+
+// 地理島自帶 3D 場景（three.js）；以動態載入避免其他 16 座島嶼一起下載 three bundle。
+const GeographyIslandPage = dynamic(
+  () => import('../../../components/islands/japan-geography/GeographyIslandPage'),
+  { ssr: false, loading: () => <main className="island-page"><p>正在載入日本地理觀光島…</p></main> },
+);
 
 const grammarByIsland: Record<string, GrammarItem[]> = {
   'kana-island': kana.grammars, 'particle-island': particle.grammars, 'verb-island': verb.grammars, 'adjective-island': adjective.grammars,
@@ -160,6 +167,9 @@ export default function IslandPage() {
   };
 
   if (!island) return <main className="island-page"><Link href="/">← 回地圖</Link><h1>找不到島嶼</h1></main>;
+
+  // 文化島沿用既有動態路由，不建立平行的 /islands/* app tree（見 EXISTING_SYSTEM_AUDIT.md §2）。
+  if (islandId === 'japan-geography') return <GeographyIslandPage island={island} />;
 
   const isKarutaMode = islandId === 'verb-island' && tab === 'karuta';
 

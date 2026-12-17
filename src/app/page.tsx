@@ -44,7 +44,7 @@ import qChallenge from '../data/quizzes/n1-challenge-island';
 const labels: Record<WorldTheme, string> = { day: '晴朗白天', sunset: '橘紅黃昏', night: '星空夜晚' };
 const themeIcons: Record<WorldTheme, string> = { day: '☀️', sunset: '🌅', night: '🌙' };
 const next: Record<WorldTheme, WorldTheme> = { day: 'sunset', sunset: 'night', night: 'day' };
-type NavFilter = 'all' | 'foundation' | 'semantic';
+type NavFilter = 'all' | 'foundation' | 'semantic' | 'culture';
 
 type DailyState = { lastOpenedDate: string; streak: number; claimedDate: string; exp: number; stamps: number };
 type DailyQuestion = { prompt: string; options: string[]; answer: string; explanation: string };
@@ -135,6 +135,7 @@ export default function Home() {
   const navIslands = navFilter === 'all' ? islands : islands.filter((island) => island.region === navFilter);
   const foundationCount = islands.filter((island) => island.region === 'foundation').length;
   const semanticCount = islands.filter((island) => island.region === 'semantic').length;
+  const cultureCount = islands.filter((island) => island.region === 'culture').length;
   const shop = shopIslandId ? findIslandShop(shopIslandId) ?? null : null;
   const walkIsland = walkIslandId ? islands.find((island) => island.id === walkIslandId) ?? null : null;
   const walkVisitedCount = walkIsland ? walkIsland.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length : 0;
@@ -219,6 +220,19 @@ export default function Home() {
     const percent = value >= 100 ? 100 : (value === 0 && visited.includes(island.id) ? 1 : value);
     return [island.id, Math.min(100, percent)];
   })), [progress.completedGrammarIds, progress.completedQuizIds, visited]);
+
+  // 地理島資訊卡的「前往特產店」以 /?shop=<islandId> 深連結開啟既有 ShopModal，
+  // 不新增第二套商店 registry；讀取後立即清掉 query，重新整理不會重複彈窗。
+  useEffect(() => {
+    try {
+      const shopId = new URLSearchParams(window.location.search).get('shop');
+      if (!shopId || !findIslandShop(shopId)) return;
+      setShopIslandId(shopId);
+      const url = new URL(window.location.href);
+      url.searchParams.delete('shop');
+      window.history.replaceState(null, '', `${url.pathname}${url.hash}`);
+    } catch { /* ignore */ }
+  }, []);
 
   const select = useCallback((id: string) => {
     setSelected(id);
@@ -354,7 +368,7 @@ export default function Home() {
             <span className="passport-brand-tagline">陪你日語旅行成長</span>
           </strong>
           <div className="passport-level">冒險者護照 <span>Lv.{level} · {title}</span></div>
-          <div className="passport-stats"><span>🔥 連續 {daily.streak} 天</span><span>🪙 {progress.coins} 金幣</span><span>🏝️ 制霸 {litIslands} / {islands.filter((island) => !island.hidden).length}</span></div>
+          <div className="passport-stats"><span>🔥 連續 {daily.streak} 天</span><span>🪙 {progress.coins} 金幣</span><span>🏝️ 制霸 {litIslands} / {islands.filter((island) => !island.hidden && ISLAND_TOTALS[island.id]).length}</span></div>
           <div className="passport-actions">
             <button className="passport-daily-button" onClick={() => { select('particle-island'); openDaily(); }}>🧴 今日漂流瓶{!bottleAvailable && ' · 已領取'}</button>
             <button className="customizer-open-button" onClick={() => setCustomizerOpen(true)}>👕 裝扮小人 ({progress.unlockedCosmetics.length}/{COSMETIC_ITEMS.length})</button>
@@ -407,7 +421,7 @@ export default function Home() {
           </div>)}
           <button type="button" className="secret-unlock-button" onClick={openQuickUnlock}>🧴 前往快速解鎖</button>
         </div>}
-        <p>{current.region === 'foundation' ? '基礎根基群島' : current.region === 'secret' ? '🌸 海外秘境 · 無橋島嶼' : '語意與痛點群島'} · {completionByIsland[current.id] ?? 0}% 已點亮</p>
+        <p>{current.region === 'foundation' ? '基礎根基群島' : current.region === 'secret' ? '🌸 海外秘境 · 無橋島嶼' : current.region === 'culture' ? '🏯 文化探索群島 · 地理／神社／工藝' : '語意與痛點群島'} · {completionByIsland[current.id] ?? 0}% 已點亮</p>
         <div className="preview-actions">
           <button type="button" className="preview-walk-button" disabled={isIslandLocked(current)} onClick={() => enterWalk(current.id)}>{isIslandLocked(current) ? '🔒 尚未解鎖秘境' : current.id === KARAOKE_ISLAND_ID ? '🎤 登島進入 Disco 舞廳' : '🚶 登島觀光漫遊'}</button>
           {!current.hidden && <Link href={`/island/${current.id}`}><button className="panel">📖 開始學習（文法／測驗）</button></Link>}
@@ -424,6 +438,7 @@ export default function Home() {
             <button className={`quick-nav-filter ${navFilter === 'all' ? 'active' : ''}`} onClick={() => setNavFilter('all')}>全部 ({islands.length})</button>
             <button className={`quick-nav-filter ${navFilter === 'foundation' ? 'active' : ''}`} onClick={() => setNavFilter('foundation')}>🌱 基礎 {foundationCount}</button>
             <button className={`quick-nav-filter ${navFilter === 'semantic' ? 'active' : ''}`} onClick={() => setNavFilter('semantic')}>🌸 語意 {semanticCount}</button>
+            {cultureCount > 0 && <button className={`quick-nav-filter ${navFilter === 'culture' ? 'active' : ''}`} onClick={() => setNavFilter('culture')}>🏯 文化 {cultureCount}</button>}
           </div>
           <div className="quick-nav-scroll">
             {navIslands.map((island) => (

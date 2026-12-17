@@ -18,14 +18,15 @@ const REGION_GROUPS = [
   { key: 'foundation', label: '基礎聚落', kana: 'きそ', note: '五十音、助詞、動詞與形容詞的起點四島。' },
   { key: 'semantic', label: '語意群島', kana: 'いみ', note: '因果、逆接、時間、敬語一路到 N1 試煉的語感航線。' },
   { key: 'secret', label: '特別秘境與舞台島', kana: 'ひみつ', note: '無橋可達，只能透過港口傳送陣前往的舞台。' },
+  { key: 'culture', label: '文化探索群島', kana: 'ぶんか', note: '地理、神社與工藝三座文化島，從風景走進生活文化。' },
 ] as const;
 
 const ADVENTURER_TITLES = [
-  { min: 16, title: '太陽島制霸大師', note: '十六枚島章全數到齊，整片群島為你亮起。' },
+  { min: 16, title: '太陽島制霸大師', note: '島章幾乎全數到齊，整片群島為你亮起。' },
   { min: 12, title: '御朱印收藏家', note: '護照已蓋滿大半，朱紅成了旅程的底色。' },
   { min: 8, title: '語感旅行家', note: '語感與風景同步累積，旅行節奏越來越順。' },
   { min: 4, title: '跳島練習生', note: '開始有自己的航線，下一座島就在前方。' },
-  { min: 0, title: '群島見習生', note: '剛蓋下第一枚足跡，十六座島正等你啟程。' },
+  { min: 0, title: '群島見習生', note: '剛蓋下第一枚足跡，整片群島正等你啟程。' },
 ];
 
 function seasonEmoji(island: Island): string {
@@ -160,7 +161,7 @@ export default function ProgressPage() {
         <div className="progress-hero-stamp" aria-hidden="true">
           <span>御朱印</span>
           <b>{stats.stampedCount}</b>
-          <small>／ 16 島</small>
+          <small>／ {islands.length} 島</small>
         </div>
       </header>
 
@@ -212,11 +213,11 @@ export default function ProgressPage() {
         </article>
       </section>
 
-      <section className="stamp-wall" aria-label="十六島御朱印集章牆">
+      <section className="stamp-wall" aria-label={`${islands.length} 島御朱印集章牆`}>
         <div className="stamp-wall-head">
           <div>
             <p className="progress-eyebrow">GOSHUIN STAMP RALLY · 御朱印ラリー</p>
-            <h2>十六島・御朱印集章牆</h2>
+            <h2>{islands.length} 島・御朱印集章牆</h2>
             <p className="progress-section-copy">
               完成一座島的全部測驗即可蓋上島章；秘境島則以景點打卡集滿。點開卡片就能回到島上繼續旅程。
             </p>

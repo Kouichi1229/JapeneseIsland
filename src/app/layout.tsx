@@ -57,6 +57,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   <a href="https://github.com/AnchorI/jlpt-kanji-dictionary" target="_blank" rel="noreferrer noopener">AnchorI/jlpt-kanji-dictionary</a>
                   {' '}— MIT License：漢字音讀・訓讀字典，用於五十音字源卡與難讀漢字題。
                 </li>
+                <li>
+                  <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noreferrer noopener">Natural Earth 10m Admin 1 – States, Provinces</a>
+                  {' '}— Public Domain（公有領域）：日本 47 都道府縣輪廓向量，經簡化與獨立 viewBox 轉換後用於《日本地理觀光島》微縮地圖與輪廓剪影猜謎。此資料為學習用示意圖，不是精確行政界線。
+                </li>
               </ul>
               <p>本平台僅將上述資料轉換為繁體中文學習用教材，並依原授權標示來源；OpenJLPT 之衍生內容同樣以 CC BY-SA 4.0 授權分享。</p>
             </details>

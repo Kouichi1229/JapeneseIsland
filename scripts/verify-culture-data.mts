@@ -11,6 +11,8 @@
  * 5. 令和年號邊界（2019-04-30 之前不得轉令和）
  * 6. Adapter 冪等性與錯誤回報
  * 7. 文化進度持久化與遷移容錯（壞 JSON／未知版本不崩潰）
+ * 8. 微縮地圖佈局（47 縣市地形、marker 唯一且落在自身範圍內）
+ * 9. 輪廓剪影旋轉外接框（0°–360° 旋轉後所有頂點仍在 viewBox 內）
  */
 import { PREFECTURES, PREFECTURE_SHOP_ISLAND_IDS } from "@/data/culture/prefectures";
 import { JAPAN_REGIONS } from "@/data/culture/regions";
@@ -27,6 +29,14 @@ import { createPassportAdapter } from "@/features/culture/adapters/passportAdapt
 import { createDefaultCultureProgress, migrateCultureProgress } from "@/features/culture/persistence/cultureMigration";
 import { loadCultureProgress, saveCultureProgress, type CultureStorageLike } from "@/features/culture/persistence/cultureStorage";
 import type { CultureProgress, GoshuinRecord } from "@/features/culture/types";
+import {
+  expandViewBoxForRotation,
+  parsePathRings,
+  parseViewBox,
+  rotatePoint,
+  viewBoxCenter,
+} from "@/features/culture/svg/prefectureGeometry";
+import { MINIATURE_MAP_WIDTH, getMiniatureMapLayout } from "@/components/islands/japan-geography/miniatureGeometry";
 
 let failures = 0;
 let checks = 0;
@@ -303,6 +313,72 @@ check("只寫入文化進度 key", storage.writes.every((key) => key === CULTURE
 const reloaded = loadCultureProgress(storage);
 check("讀回內容一致", JSON.stringify(reloaded.progress) === JSON.stringify(roundtrip), reloaded.progress);
 check("讀回無診斷", reloaded.diagnostics.length === 0, reloaded.diagnostics);
+
+// ---------------------------------------------------------------- miniature map
+section("10. 微縮地圖佈局");
+const layout = getMiniatureMapLayout();
+check("47 個縣市地形", layout.prefectures.length === 47, layout.prefectures.length);
+check("地圖寬度等於設定值", Math.abs(layout.width - MINIATURE_MAP_WIDTH) < 1e-9, layout.width);
+check("地圖深度為正", layout.depth > 0, layout.depth);
+check("縮放比例為正", layout.scale > 0, layout.scale);
+const markerKeys = new Set<string>();
+let terrainVertices = 0;
+let minMarkerDistance = Infinity;
+const markerList = layout.prefectures.map((prefecture) => ({ id: prefecture.id, ...prefecture.marker }));
+for (const prefecture of layout.prefectures) {
+  const { marker, bounds } = prefecture;
+  check(`${prefecture.id} marker 座標有限`, Number.isFinite(marker.x) && Number.isFinite(marker.z));
+  check(`${prefecture.id} marker 落在自身範圍內`, marker.x >= bounds.minX - 1e-6
+    && marker.x <= bounds.maxX + 1e-6
+    && marker.z >= bounds.minZ - 1e-6
+    && marker.z <= bounds.maxZ + 1e-6, { marker, bounds });
+  check(`${prefecture.id} 至少一個環`, prefecture.rings.length >= 1);
+  terrainVertices += prefecture.rings.reduce((sum, ring) => sum + ring.length, 0);
+  markerKeys.add(`${marker.x.toFixed(3)},${marker.z.toFixed(3)}`);
+}
+check("47 個 marker 位置互不重疊", markerKeys.size === 47, markerKeys.size);
+for (let i = 0; i < markerList.length; i += 1) {
+  for (let j = i + 1; j < markerList.length; j += 1) {
+    const distance = Math.hypot(markerList[i].x - markerList[j].x, markerList[i].z - markerList[j].z);
+    if (distance < minMarkerDistance) minMarkerDistance = distance;
+  }
+}
+check("最密集 marker 間距仍大於 0.3 世界單位", minMarkerDistance > 0.3, minMarkerDistance);
+check("微縮地形頂點數在 8,000 預算內", terrainVertices <= 8000, terrainVertices);
+
+// ---------------------------------------------------------------- silhouette rotation
+section("11. 輪廓剪影旋轉外接框");
+const rotationAngles = [0, 15, 45, 90, 137, 180, 225, 270, 315, 359];
+for (const shape of PREFECTURE_SHAPES) {
+  const viewBox = parseViewBox(shape.viewBox);
+  check(`${shape.prefectureId} viewBox 可解析`, Boolean(viewBox), shape.viewBox);
+  if (!viewBox) continue;
+  const center = viewBoxCenter(viewBox);
+  const points = shape.svgPaths.flatMap((path) => parsePathRings(path).flat());
+  check(`${shape.prefectureId} 路徑可解析為頂點`, points.length >= 3, points.length);
+  check(`${shape.prefectureId} 0° 保持原 viewBox`, expandViewBoxForRotation(shape.viewBox, 0) === shape.viewBox);
+  check(`${shape.prefectureId} 360° 等同 0°`, expandViewBoxForRotation(shape.viewBox, 360) === shape.viewBox);
+
+  for (const angle of rotationAngles) {
+    const expanded = parseViewBox(expandViewBoxForRotation(shape.viewBox, angle));
+    if (!expanded) {
+      check(`${shape.prefectureId} ${angle}° 外接框可解析`, false);
+      continue;
+    }
+    const epsilon = 1e-6;
+    const inside = points.every((point) => {
+      const rotated = rotatePoint(point, center, angle);
+      return rotated.x >= expanded.minX - epsilon
+        && rotated.x <= expanded.minX + expanded.width + epsilon
+        && rotated.y >= expanded.minY - epsilon
+        && rotated.y <= expanded.minY + expanded.height + epsilon;
+    });
+    check(`${shape.prefectureId} ${angle}° 旋轉後不裁切`, inside, {
+      viewBox: shape.viewBox,
+      expanded: expandViewBoxForRotation(shape.viewBox, angle),
+    });
+  }
+}
 
 console.log(`\n${failures === 0 ? "PASS" : "FAIL"}: ${checks - failures}/${checks} checks passed`);
 if (failures > 0) process.exit(1);

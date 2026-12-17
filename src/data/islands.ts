@@ -309,6 +309,25 @@ export const islands: Island[] = [
       { "id": "karaoke-spot-2", "name": "鏡球 LED 舞池", "description": "多色方格發光舞池與自轉銀色鏡球，雷射光束灑滿全場。", "offset": [-6.0, 4.35], "kind": "tower" },
       { "id": "karaoke-spot-3", "name": "澀谷天空 DJ 吧台", "description": "霓虹吧台與音響塔，播放著昭和演歌到令和 J-POP 的混音歌單。", "offset": [6.0, 4.35], "kind": "market" }
     ]
+  },
+  {
+    "id": "japan-geography",
+    "name": "日本地理觀光島",
+    "region": "culture",
+    "subtitle": "八大地方與 47 都道府縣的微縮列島",
+    "description": "中央是一座微縮日本列島地形台，八大地方分色、47 縣市 marker 可點選。從旅遊願望與方位線索認識日本地理，再挑戰輪廓剪影猜謎；地圖為學習用示意圖。",
+    "themeColor": "#5b9bb5",
+    "radius": 11.5,
+    "position": [-40, 0, 34],
+    "landmarkType": "japan-map",
+    "landmarkName": "微縮日本列島・地理地形台",
+    "season": "spring",
+    "prefecture": "日本全国・學習用示意地圖",
+    "spots": [
+      { "id": "geo-spot-1", "name": "微縮日本列島地形台", "description": "八大地方分色的低面數列島，轉動視角就能比較各地方的位置。", "offset": [0, -6.15], "kind": "garden" },
+      { "id": "geo-spot-2", "name": "47 都道府縣 Marker 環", "description": "點擊任一 marker 查看日文名稱、讀音、地方、美食與名勝。", "offset": [-6.0, 4.35], "kind": "museum" },
+      { "id": "geo-spot-3", "name": "輪廓剪影道場", "description": "只靠外形猜縣市，職人困難模式還會隨機旋轉輪廓。", "offset": [6.0, 4.35], "kind": "tower" }
+    ]
   }
 ];
 
@@ -320,6 +339,8 @@ export const islandBridges: [string, string][] = [
   ["adjective-island", "kana-island"],
   // 單一主跨海橋銜接基礎聚落與語意聚落（中點旁設港口傳送陣）
   ["particle-island", "voice-island"],
+  // 文化群島：從助詞航道島分歧前往地理觀光島
+  ["particle-island", "japan-geography"],
   // 語意群島：九邊形外環依序串連，中央為富士山雲端試煉神殿
   ["voice-island", "extent-island"],
   ["extent-island", "conjecture-island"],

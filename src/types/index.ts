@@ -1,5 +1,5 @@
 export type JLPTLevel = 'pre-jlpt' | 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
-export type LandmarkType = 'fuji-shrine' | 'fushimi-torii' | 'itsukushima' | 'himeji-castle' | 'furano-flower' | 'kinkakuji' | 'nara-pagoda' | 'kawagoe-clock' | 'shirakawa-house' | 'fuji-tv' | 'snow-corridor' | 'arashiyama-bridge' | 'hakone-onsen' | 'byodoin' | 'canal' | 'energy-dome';
+export type LandmarkType = 'fuji-shrine' | 'fushimi-torii' | 'itsukushima' | 'himeji-castle' | 'furano-flower' | 'kinkakuji' | 'nara-pagoda' | 'kawagoe-clock' | 'shirakawa-house' | 'fuji-tv' | 'snow-corridor' | 'arashiyama-bridge' | 'hakone-onsen' | 'byodoin' | 'canal' | 'energy-dome' | 'japan-map';
 export type IslandSeason = 'spring' | 'summer' | 'autumn' | 'winter';
 export type CharacterHeadwear =
   | 'none'
@@ -61,7 +61,7 @@ export interface CharacterAppearance {
 export interface Island {
   id: string;
   name: string;
-  region: 'foundation' | 'semantic' | 'secret';
+  region: 'foundation' | 'semantic' | 'secret' | 'culture';
   subtitle: string;
   description: string;
   themeColor: string;
