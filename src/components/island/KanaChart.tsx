@@ -9,6 +9,7 @@ import {
   stopKanaAudio,
   type KanaAudioError,
 } from '../../utils/kanaAudio';
+import KanaWritingPractice from './KanaWritingPractice';
 
 function OriginReadings({ kanji }: { kanji: string }) {
   const r = KANA_ORIGIN_READINGS[kanji];
@@ -32,6 +33,11 @@ const tabs: { id: Group; label: string }[] = [
   { id: 'yoon', label: '拗音（きゃ～りょ）' },
 ];
 
+const PRACTICE_SEION = new Set([
+  ...kanaChartData.seionRows.flatMap((row) => row.map((item) => item.hiragana)),
+  'ん',
+]);
+
 const HINTS: Record<KanaAudioError, string> = {
   blocked: '🔇 瀏覽器阻擋了發音播放，請關閉手機靜音模式後再點一次',
   'no-voice': '🔇 此裝置沒有日語語音包，暫以提示音代替發音',
@@ -44,6 +50,8 @@ export default function KanaChart() {
   const [selected, S] = useState('あ');
   const [playing, setPlaying] = useState<string | null>(null);
   const [hint, setHint] = useState<string | null>(null);
+  const [panel, setPanel] = useState<'chart' | 'practice'>('chart');
+  const [practiceKana, setPracticeKana] = useState('あ');
   const hintTimer = useRef<number | null>(null);
 
   const showHint = useCallback((message: string) => {
@@ -129,6 +137,32 @@ export default function KanaChart() {
         </div>
         <span className="count-pill">清音 46 音</span>
       </div>
+      <div className="kana-view-tabs" role="tablist" aria-label="五十音學習模式">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={panel === 'chart'}
+          className={panel === 'chart' ? 'active' : ''}
+          onClick={() => setPanel('chart')}
+        >
+          📖 五十音總表
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={panel === 'practice'}
+          className={panel === 'practice' ? 'active' : ''}
+          onClick={() => {
+            setPracticeKana((value) => (PRACTICE_SEION.has(value) ? value : 'あ'));
+            setPanel('practice');
+          }}
+        >
+          ✍️ 字帖練習
+        </button>
+      </div>
+      {panel === 'practice' ? (
+        <KanaWritingPractice kana={practiceKana} onSelectKana={setPracticeKana} />
+      ) : (<>
       <div className="kana-tab-row">
         {tabs.map((t) => (
           <button
@@ -228,15 +262,28 @@ export default function KanaChart() {
               拗音由「{cell.hiragana[0]}」與小字「{cell.hiragana[1]}」合讀一拍。
             </p>
           )}
-          <button className="tag" onClick={() => cell && play(cell)}>
-            🔊 聽發音
-          </button>
+          <div className="kana-origin-actions">
+            <button className="tag" onClick={() => cell && play(cell)}>
+              🔊 聽發音
+            </button>
+            <button
+              className="tag"
+              onClick={() => {
+                const target = cell && PRACTICE_SEION.has(cell.hiragana) ? cell.hiragana : PRACTICE_SEION.has(base) ? base : 'あ';
+                setPracticeKana(target);
+                setPanel('practice');
+              }}
+            >
+              ✍️ 練習手寫
+            </button>
+          </div>
         </aside>
       </div>
       <p className="kana-chart-footnote">古代假名存在異體字與字形差異，字源卡採常見字母來源說明。</p>
       <p className="kana-audio-hint" role="status" aria-live="polite" hidden={!hint}>
         {hint}
       </p>
+      </>)}
     </section>
   );
 }
