@@ -7,6 +7,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import brandIcon from './icon.png';
 import { islands } from '../data/islands';
 import { useProgress } from '../hooks/useProgress';
+import { useMobileViewport } from '../hooks/useMobileViewport';
+import { canvasDpr, canvasGl } from '../utils/canvasQuality';
 import {
   COSMETIC_ITEMS,
   ISLAND_TOTALS,
@@ -88,7 +90,8 @@ export default function Home() {
   const [spotToast, setSpotToast] = useState('');
   const [followTraveler, setFollowTraveler] = useState(false);
   const [visited, setVisited] = useState<string[]>([]);
-  const [mobile, setMobile] = useState(false);
+  const mobile = useMobileViewport();
+  const [pageHidden, setPageHidden] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [navCollapsed, setNavCollapsed] = useState(false);
   const [navFilter, setNavFilter] = useState<NavFilter>('all');
@@ -136,6 +139,8 @@ export default function Home() {
   const walkIsland = walkIslandId ? islands.find((island) => island.id === walkIslandId) ?? null : null;
   const walkVisitedCount = walkIsland ? walkIsland.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length : 0;
   const question = dailyQuestions[dailyIndex(today || localDate())];
+  const overlayOpen = dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || onboardingOpen || Boolean(shopIslandId);
+  const worldFrameloop = overlayOpen || pageHidden ? 'never' : 'always';
 
   useEffect(() => {
     try {
@@ -178,16 +183,15 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    const media = window.matchMedia('(max-width: 767px), (pointer: coarse) and (max-height: 520px)');
-    const updateMobile = () => setMobile(media.matches);
-    updateMobile();
-    media.addEventListener('change', updateMobile);
-    return () => media.removeEventListener('change', updateMobile);
+    const updateVisibility = () => setPageHidden(document.hidden);
+    updateVisibility();
+    document.addEventListener('visibilitychange', updateVisibility);
+    return () => document.removeEventListener('visibilitychange', updateVisibility);
   }, []);
 
   useEffect(() => {
-    if (dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || shopIslandId) setVirtualDirection(null);
-  }, [dailyOpen, customizerOpen, portalOpen, stampOpen, changelogOpen, shopIslandId]);
+    if (overlayOpen) setVirtualDirection(null);
+  }, [overlayOpen]);
 
   useEffect(() => {
     const date = localDate();
@@ -379,10 +383,10 @@ export default function Home() {
 
     <div className="world-layout">
       <section className={`panel world-map theme-${theme}`}>
-        {flat ? <div className="flat-island-grid">{islands.map((island) => <button className="panel flat-island-card" key={island.id} onClick={() => select(island.id)}>{island.name}<small>{island.landmarkName} · {seasonIcon[island.season]}</small><p>{island.subtitle}</p></button>)}</div> : walkIsland ? <div className="world-map-sleep">🚶 正在 {walkIsland.name} 觀光漫遊中…</div> : <Canvas shadows dpr={[1, 1.5]} gl={{ alpha: true, powerPreference: mobile ? 'low-power' : 'high-performance' }} camera={{ position: mobile ? [0, 72, 200] : [0, 62, 180], fov: mobile ? 50 : 48 }}>
-          <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} onOpenShop={setShopIslandId} visitedSpotIds={visitedSpotIds} onVisitSpot={handleVisitSpot} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || onboardingOpen || Boolean(shopIslandId)} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} onEnterWalk={enterWalk} secretUnlocked={secretUnlocked} />
+        {flat ? <div className="flat-island-grid">{islands.map((island) => <button className="panel flat-island-card" key={island.id} onClick={() => select(island.id)}>{island.name}<small>{island.landmarkName} · {seasonIcon[island.season]}</small><p>{island.subtitle}</p></button>)}</div> : walkIsland ? <div className="world-map-sleep">🚶 正在 {walkIsland.name} 觀光漫遊中…</div> : <Canvas shadows frameloop={worldFrameloop} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} camera={{ position: mobile ? [0, 72, 200] : [0, 62, 180], fov: mobile ? 50 : 48 }}>
+          <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} onOpenShop={setShopIslandId} visitedSpotIds={visitedSpotIds} onVisitSpot={handleVisitSpot} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={overlayOpen} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} onEnterWalk={enterWalk} secretUnlocked={secretUnlocked} />
         </Canvas>}
-        {mobile && !flat && !walkIsland && !dailyOpen && !customizerOpen && !portalOpen && !stampOpen && !changelogOpen && !shopIslandId && <div className="mobile-dpad" aria-label="冒險者方向控制">
+        {mobile && !flat && !walkIsland && !overlayOpen && <div className="mobile-dpad" aria-label="冒險者方向控制">
           <button aria-label="向上" onPointerDown={() => setVirtualDirection('w')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↑</button>
           <button aria-label="向左" onPointerDown={() => setVirtualDirection('a')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>←</button>
           <button aria-label="向下" onPointerDown={() => setVirtualDirection('s')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↓</button>
@@ -439,7 +443,7 @@ export default function Home() {
     </nav>
 
     {walkIsland && walkIsland.id !== SECRET_ISLAND_ID && walkIsland.id !== KARAOKE_ISLAND_ID && <section className={`walk-shell theme-${theme}`} aria-label={`${walkIsland.name} 觀光漫遊`}>
-      <Canvas shadows dpr={[1, 1.5]} gl={{ alpha: true, powerPreference: mobile ? 'low-power' : 'high-performance' }} camera={{ position: [0, 7, 12], fov: 46 }}>
+      <Canvas shadows frameloop={overlayOpen ? 'never' : 'always'} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} camera={{ position: [0, 7, 12], fov: 46 }}>
         <IslandWalkScene
           key={walkIsland.id}
           island={walkIsland}
@@ -450,7 +454,7 @@ export default function Home() {
           onVisitSpot={handleVisitSpot}
           onOpenShop={setShopIslandId}
           onNpcMessage={setNpcMessage}
-          modalOpen={dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || onboardingOpen || Boolean(shopIslandId)}
+          modalOpen={overlayOpen}
           mobile={mobile}
           virtualDirection={virtualDirection}
           actionSignal={walkActionSignal}
@@ -488,7 +492,7 @@ export default function Home() {
       visitedSpotIds={visitedSpotIds}
       onVisitSpot={handleVisitSpot}
       onNpcMessage={setNpcMessage}
-      modalOpen={dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || onboardingOpen || Boolean(shopIslandId)}
+      modalOpen={overlayOpen}
       mobile={mobile}
       virtualDirection={virtualDirection}
       actionSignal={walkActionSignal}
@@ -504,7 +508,7 @@ export default function Home() {
       visitedSpotIds={visitedSpotIds}
       onVisitSpot={handleVisitSpot}
       onNpcMessage={setNpcMessage}
-      modalOpen={dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || onboardingOpen || Boolean(shopIslandId)}
+      modalOpen={overlayOpen}
       mobile={mobile}
       virtualDirection={virtualDirection}
       actionSignal={walkActionSignal}

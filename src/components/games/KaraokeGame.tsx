@@ -100,8 +100,8 @@ declare global {
 const YOUTUBE_API_SRC = 'https://www.youtube.com/iframe_api';
 /** 進場後先播前奏，第一句歌詞前 2 秒開始，讓玩家有準備時間 */
 const LEAD_IN_SECONDS = 2;
-/** 朗讀模式要從句首精準示範，不套用音遊的前奏緩衝 */
-const leadInFor = (playMode: PlayMode) => (playMode === 'voice' ? 0 : LEAD_IN_SECONDS);
+/** 朗讀模式要從句首精準示範，不套用音遊的前奏緩衝；歌曲可用 leadInSeconds 覆寫 */
+const leadInFor = (playMode: PlayMode, songLeadIn?: number) => (playMode === 'voice' ? 0 : songLeadIn ?? LEAD_IN_SECONDS);
 let youTubeApiPromise: Promise<YouTubeApi> | null = null;
 
 /** 載入（或重用）YouTube IFrame Player API */
@@ -1051,7 +1051,7 @@ export default function KaraokeGame({
               const first = current?.lines[lineIndex] ?? current?.lines[0];
               try {
                 if (first) {
-                  const target = Math.max(0, first.startTime - offsetRef.current - leadInFor(modeRef.current));
+                  const target = Math.max(0, first.startTime - offsetRef.current - leadInFor(modeRef.current, current?.leadInSeconds));
                   created?.seekTo(target, true);
                   if (modeRef.current === 'voice') {
                     voiceSeekRef.current = { index: lineIndex, target, requestedAt: performance.now(), attempts: 0 };
@@ -1076,7 +1076,7 @@ export default function KaraokeGame({
               setFallback(true);
               setBackingPaused(false);
               const first = songRef.current?.lines[0];
-              clockRef.current = { base: first ? Math.max(0, first.startTime - offsetRef.current - leadInFor(modeRef.current)) : 0, startedAt: 0, running: false };
+              clockRef.current = { base: first ? Math.max(0, first.startTime - offsetRef.current - leadInFor(modeRef.current, songRef.current?.leadInSeconds)) : 0, startedAt: 0, running: false };
             },
           },
         });
@@ -1087,7 +1087,7 @@ export default function KaraokeGame({
         setVideoFailed(true);
         setFallback(true);
         const first = songRef.current?.lines[0];
-        clockRef.current = { base: first ? Math.max(0, first.startTime - offsetRef.current - leadInFor(modeRef.current)) : 0, startedAt: 0, running: false };
+        clockRef.current = { base: first ? Math.max(0, first.startTime - offsetRef.current - leadInFor(modeRef.current, songRef.current?.leadInSeconds)) : 0, startedAt: 0, running: false };
       });
 
     return () => {
@@ -1198,7 +1198,7 @@ export default function KaraokeGame({
     activeIndexRef.current = -1;
     finishedRef.current = false;
     clockRef.current = {
-      base: Math.max(0, nextSong.lines[0].startTime - storedOffset - leadInFor(resolvedMode)),
+      base: Math.max(0, nextSong.lines[0].startTime - storedOffset - leadInFor(resolvedMode, nextSong.leadInSeconds)),
       startedAt: 0,
       running: false,
     };
@@ -1525,7 +1525,7 @@ export default function KaraokeGame({
     if (!fallback) {
       const first = song?.lines[0];
       const current = readTime();
-      const startAt = current > 0 ? current : Math.max(0, (first?.startTime ?? 0) - offsetRef.current - LEAD_IN_SECONDS);
+      const startAt = current > 0 ? current : Math.max(0, (first?.startTime ?? 0) - offsetRef.current - (song?.leadInSeconds ?? LEAD_IN_SECONDS));
       clockRef.current = { base: startAt, startedAt: 0, running: false };
       setFallback(true);
       setBackingPaused(false);
