@@ -188,6 +188,16 @@ export function playCoinDrop() {
   noiseBurst(0.18, 0.09, 0.14, 820);
 }
 
+/** 手水舍：竹勺舀水與水柱落在掌心的清澈水聲 */
+export function playWaterPour() {
+  if (!soundEnabled) return;
+  noiseBurst(0.16, 0.14, 0, 2400);
+  noiseBurst(0.24, 0.1, 0.06, 1500);
+  tone({ frequency: 1320, duration: 0.18, type: 'sine', gain: 0.05, endFrequency: 720 });
+  tone({ frequency: 880, duration: 0.26, type: 'sine', gain: 0.045, delay: 0.05, endFrequency: 520 });
+  tone({ frequency: 1760, duration: 0.12, type: 'triangle', gain: 0.03, delay: 0.03 });
+}
+
 /** 神社參拜：搖響鈴緒的清脆鈴聲 */
 export function playSuzuBell() {
   if (!soundEnabled) return;

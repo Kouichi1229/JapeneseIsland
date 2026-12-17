@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CharacterAppearance, UserProgress } from '../types';
-import type { GoshuinRecord } from '../features/culture/types';
+import type { EmaWish, GoshuinRecord } from '../features/culture/types';
+import { OMAMORI_BY_ID, OMAMORI_IDS } from '../data/culture/omamori';
+import { EMA_WISH_LIMIT, normalizeEmaWish, sanitizeEmaWishes, sanitizeOmamoriIds } from '../features/culture/keepsakes';
 import {
   COSMETIC_ITEMS,
   DEFAULT_APPEARANCE,
@@ -27,6 +29,8 @@ const initial: UserProgress = {
   coins: 0,
   unlockedCosmetics: STARTER_COSMETIC_IDS,
   purchasedSouvenirIds: [],
+  purchasedOmamoriIds: [],
+  emaWishes: [],
   appearance: DEFAULT_APPEARANCE,
   dailyBottleCompletions: 0,
   culturalGoshuin: [],
@@ -73,6 +77,8 @@ function normalizeProgress(parsed: Partial<UserProgress>): UserProgress {
     ...parsed,
     unlockedCosmetics: mergeUnlocked(parsed.unlockedCosmetics),
     purchasedSouvenirIds: parsed.purchasedSouvenirIds ?? [],
+    purchasedOmamoriIds: sanitizeOmamoriIds(parsed.purchasedOmamoriIds, OMAMORI_IDS),
+    emaWishes: sanitizeEmaWishes(parsed.emaWishes),
     culturalGoshuin: parsed.culturalGoshuin ?? [],
     appearance: mergeAppearance(parsed.appearance),
   };
@@ -250,6 +256,41 @@ export function useProgress() {
     return true;
   }, [save]);
 
+  /** 社務所請領御守：以資料層價格扣金幣，未知 ID 或已持有時拒絕。 */
+  const purchaseOmamori = useCallback((id: string): boolean => {
+    const item = OMAMORI_BY_ID[id];
+    if (!item) return false;
+    const current = progressRef.current;
+    const owned = current.purchasedOmamoriIds ?? [];
+    if (owned.includes(id) || current.coins < item.price) return false;
+    save((value) => {
+      const existing = value.purchasedOmamoriIds ?? [];
+      if (existing.includes(id) || value.coins < item.price) return value;
+      return {
+        ...value,
+        coins: value.coins - item.price,
+        purchasedOmamoriIds: [...existing, id],
+      };
+    });
+    return true;
+  }, [save]);
+
+  /** 掛上繪馬：以 id 冪等，達到上限或資料無效時拒絕。 */
+  const addEmaWish = useCallback((wish: EmaWish): boolean => {
+    const normalized = normalizeEmaWish(wish);
+    if (!normalized) return false;
+    const current = progressRef.current;
+    const existing = current.emaWishes ?? [];
+    if (existing.some((entry) => entry.id === normalized.id)) return true;
+    if (existing.length >= EMA_WISH_LIMIT) return false;
+    save((value) => {
+      const list = value.emaWishes ?? [];
+      if (list.some((entry) => entry.id === normalized.id) || list.length >= EMA_WISH_LIMIT) return value;
+      return { ...value, emaWishes: [...list, normalized] };
+    });
+    return true;
+  }, [save]);
+
   const addCoins = useCallback((amount: number) => {
     if (!Number.isFinite(amount) || amount <= 0) return;
     save((value) => ({ ...value, coins: value.coins + Math.round(amount) }));
@@ -300,6 +341,8 @@ export function useProgress() {
       ...parsed,
       unlockedCosmetics: mergeUnlocked(parsed.unlockedCosmetics),
       purchasedSouvenirIds: parsed.purchasedSouvenirIds ?? [],
+      purchasedOmamoriIds: sanitizeOmamoriIds(parsed.purchasedOmamoriIds, OMAMORI_IDS),
+      emaWishes: sanitizeEmaWishes(parsed.emaWishes),
       culturalGoshuin: parsed.culturalGoshuin ?? [],
       appearance: mergeAppearance(parsed.appearance),
     }));
@@ -321,6 +364,8 @@ export function useProgress() {
     grantCosmetic,
     collectCulturalGoshuin,
     purchaseSouvenir,
+    purchaseOmamori,
+    addEmaWish,
     addCoins,
     visitSpot,
     importProgress,

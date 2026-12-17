@@ -200,6 +200,36 @@ export interface GoshuinRecord {
   designVersion: 1;
 }
 
+/** 繪馬圖案：鳥居、狐狸、櫻花、達摩。 */
+export type EmaMotif = "torii" | "fox" | "sakura" | "daruma";
+
+/** 玩家掛在繪馬架上的願望（寫入既有 `jli-progress`）。 */
+export interface EmaWish {
+  id: string;
+  motif: EmaMotif;
+  /** 玩家輸入的日語或中文願望，1–80 字。 */
+  text: string;
+  createdAtISO: string;
+}
+
+/** 御守錦袋的圖紋主題，對應原創 SVG 插畫。 */
+export type OmamoriMotif = "study" | "matchmaking" | "traffic" | "exam" | "fortune";
+
+/** 社務所御守資料；皆為遊戲原創示意，不是真實授與品。 */
+export interface OmamoriItem {
+  id: string;
+  nameJa: string;
+  reading: string;
+  nameZh: string;
+  blessingZh: string;
+  price: number;
+  descriptionZh: string;
+  motif: OmamoriMotif;
+  primaryColor: `#${string}`;
+  secondaryColor: `#${string}`;
+  accentColor: `#${string}`;
+}
+
 export interface CultureProgress {
   schemaVersion: 1;
   exploredPrefectureIds: PrefectureId[];
