@@ -150,6 +150,12 @@ const FOLLOW_SECONDS = 5;
 const VOICE_SEEK_TOLERANCE = 0.45;
 const VOICE_SEEK_RETRY_MS = 1200;
 const VOICE_SEEK_MAX_ATTEMPTS = 3;
+/** 朗讀模式煞車餘裕：句尾前 0.15 秒就在同一動畫幀暫停，確保原唱不偷唱下一句 */
+const VOICE_BRAKE_MARGIN = 0.15;
+/** getCurrentTime() 與插值預測值的容許誤差；超過即重新校準基準點（seek／緩衝／掉幀） */
+const SMOOTH_RECALIBRATE_SECONDS = 0.15;
+/** 原始秒數取樣間隔：兩次取樣之間純靠插值，避免每幀都呼叫 iframe API */
+const SMOOTH_RAW_POLL_MS = 120;
 
 function clamp(value: number, min = 0, max = 1) {
   return Math.min(max, Math.max(min, value));
@@ -251,30 +257,32 @@ type FallingNote = {
 type NoteResult = 'hit' | 'miss' | 'skip';
 type HitGrade = { id: number; label: '✨ PERFECT!' | '🎵 GREAT!' | 'MISS'; tone: 'perfect' | 'great' | 'miss' };
 
-/** 單字在該句平假名讀音中的音節位置（0～1），用來把卡片落點對到原唱真正唱出那個字的拍點 */
-function wordKanaRatio(lineKana: string, wordKana: string) {
+/**
+ * 單字在該句平假名讀音中的「起始字元索引比例」（startCharIndex / totalKanaLength），
+ * 用來把卡片落點對到歌手剛唱出該字第一個音節的瞬間，而不是字尾或字中。
+ */
+function wordKanaStartRatio(lineKana: string, wordKana: string) {
   const kana = toHiragana(lineKana);
   const target = toHiragana(wordKana);
   if (!kana || !target) return null;
   let index = kana.indexOf(target);
-  let span = target.length;
   if (index < 0) {
     // 「麦わら帽子」這種合併詞在歌詞讀音裡夾了「の」，先去掉の再找一次
     const compact = target.replace(/の/g, '');
     index = kana.indexOf(compact);
-    span = compact.length;
   }
-  if (index < 0) {
-    index = kana.indexOf(target[0]);
-    span = target.length;
-  }
+  if (index < 0) index = kana.indexOf(target[0]);
   if (index < 0) return null;
-  return clamp((index + (span - 1) / 2) / kana.length, 0.04, 0.96);
+  return clamp(index / kana.length, 0, 1);
 }
+
+/** 單字卡提前量：卡片要在歌手「開口」那一刻落到判定線，而不是唱完才掉下來 */
+const HIT_LEAD_SECONDS = 0.2;
 
 /**
  * 依歌詞時間軸把每句的核心單字排成 3 軌道譜面。
- * 每句最多 2 張卡（歌詞資料已精選），落點依假名音節比例計算，
+ * 每句最多 2 張卡（歌詞資料已精選），落點以單字在整句假名中的起始字元比例計算，
+ * 再提前 0.2 秒對齊歌手開口的第一個音節；
  * 玩家設定的 timeOffset 在讀取播放時間時統一套用（readTime() + offset）。
  */
 function buildChart(song: KaraokeSong | null): FallingNote[] {
@@ -285,8 +293,9 @@ function buildChart(song: KaraokeSong | null): FallingNote[] {
     if (!core.length) return;
     const span = Math.max(0.8, line.endTime - line.startTime);
     core.forEach((word, wordIndex) => {
-      const ratio = wordKanaRatio(line.kana, word.kana) ?? (wordIndex + 0.5) / core.length;
-      let hitTime = clamp(line.startTime + ratio * span, line.startTime + 0.15, line.endTime - 0.15);
+      const ratio = wordKanaStartRatio(line.kana, word.kana) ?? wordIndex / core.length;
+      const onset = line.startTime + ratio * span - HIT_LEAD_SECONDS;
+      let hitTime = clamp(onset, line.startTime, line.endTime - 0.15);
       const previous = wordIndex > 0 ? notes[notes.length - 1] : null;
       if (previous && hitTime - previous.hitTime < MIN_NOTE_GAP) {
         hitTime = Math.min(line.endTime - 0.15, previous.hitTime + MIN_NOTE_GAP);
@@ -603,6 +612,8 @@ export default function KaraokeGame({
   const offsetRef = useRef(0);
   const fallbackRef = useRef(false);
   const clockRef = useRef({ base: 0, startedAt: 0, running: false });
+  /** 60FPS 本地插值時鐘：以最後一次 getCurrentTime() 為基準點，用 performance.now() 逐幀外推 */
+  const smoothClockRef = useRef({ baseVideoTime: 0, basePerfNow: 0, lastRawAt: 0, calibrated: false });
   const finishedRef = useRef(false);
   const finishRef = useRef<() => void>(() => undefined);
   const evaluateRef = useRef<(text: string) => void>(() => undefined);
@@ -680,9 +691,14 @@ export default function KaraokeGame({
   }, []);
 
   /**
-   * 只有在「音樂真的在播」時才回傳歌曲秒數：YouTube 必須回報 PLAYING 且秒數 > 0，
-   * 內建導唱則必須時鐘正在跑。其餘狀態（UNSTARTED／PAUSED／BUFFERING／尚未就緒）
-   * 一律回傳 null，讓節奏、歌詞推進與 MISS 判定完全停擺。
+   * 60FPS 高頻本地時間插值：只有「音樂真的在播」時才回傳歌曲秒數。
+   * YouTube IFrame 的 getCurrentTime() 每 250～500ms 才更新一次，直接依賴它會讓
+   * 暫停煞車慢半拍、下落卡片遲緩。因此播放中以最後一次原始秒數為基準點
+   * （baseVideoTime／basePerfNow），用 performance.now() 逐幀外推：
+   * smoothTime = baseVideoTime + (performance.now() - basePerfNow) / 1000，
+   * 原始值每 120ms 取樣一次，誤差 > 0.15s（seek／緩衝／掉幀）才重新校準基準點。
+   * 未播放（UNSTARTED／PAUSED／BUFFERING／未就緒）一律回傳 null，
+   * 讓節奏、歌詞推進與 MISS 判定完全停擺。
    */
   const readLiveTime = useCallback((): number | null => {
     if (fallbackRef.current) {
@@ -692,14 +708,37 @@ export default function KaraokeGame({
       return clock.base + (performance.now() - clock.startedAt) / 1000;
     }
     const player = playerRef.current;
-    if (!player || playerStateRef.current !== 1) return null;
-    try {
-      const value = player.getCurrentTime();
-      if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return null;
-      return value;
-    } catch {
+    if (!player || playerStateRef.current !== 1) {
+      smoothClockRef.current.calibrated = false;
       return null;
     }
+    const now = performance.now();
+    const smooth = smoothClockRef.current;
+    if (smooth.calibrated && now - smooth.lastRawAt < SMOOTH_RAW_POLL_MS) {
+      return smooth.baseVideoTime + (now - smooth.basePerfNow) / 1000;
+    }
+    let raw: number;
+    try {
+      raw = player.getCurrentTime();
+    } catch {
+      smooth.calibrated = false;
+      return null;
+    }
+    if (typeof raw !== 'number' || !Number.isFinite(raw) || raw <= 0) return null;
+    smooth.lastRawAt = now;
+    if (!smooth.calibrated) {
+      smooth.baseVideoTime = raw;
+      smooth.basePerfNow = now;
+      smooth.calibrated = true;
+      return raw;
+    }
+    const predicted = smooth.baseVideoTime + (now - smooth.basePerfNow) / 1000;
+    if (Math.abs(raw - predicted) > SMOOTH_RECALIBRATE_SECONDS) {
+      smooth.baseVideoTime = raw;
+      smooth.basePerfNow = now;
+      return raw;
+    }
+    return predicted;
   }, []);
 
   useEffect(() => {
@@ -894,7 +933,8 @@ export default function KaraokeGame({
           }
           voiceSeekRef.current = null;
         }
-        if (voicePhaseRef.current === 'demo' && line && adjusted >= line.endTime - 0.05) {
+        if (voicePhaseRef.current === 'demo' && line && adjusted >= line.endTime - VOICE_BRAKE_MARGIN) {
+          // 後備煞車：主煞車在 60FPS 動畫幀裡，這裡只防止分頁被瀏覽器凍結時漏停
           voicePhaseRef.current = 'follow';
           setVoicePhase('follow');
           setTranscript('');
@@ -968,6 +1008,36 @@ export default function KaraokeGame({
         element.style.opacity = remain > FALL_SECONDS || remain < -0.45 ? '0' : '1';
       }
       raf = window.requestAnimationFrame(tick);
+    };
+    raf = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(raf);
+  }, [mode, readLiveTime, screen, song]);
+
+  // 朗讀模式精準煞車：逐幀以插值時間判斷，抵達句尾前 0.15 秒立刻在同一動畫幀暫停原唱
+  useEffect(() => {
+    if (screen !== 'play' || mode !== 'voice' || !song) return;
+    const lines = song.lines;
+    let raf = 0;
+    const tick = () => {
+      raf = window.requestAnimationFrame(tick);
+      if (voicePhaseRef.current !== 'demo') return;
+      // 換句定位尚未落點：先不判斷句尾，避免定位前的殘值誤觸煞車
+      if (voiceSeekRef.current) return;
+      const live = readLiveTime();
+      if (live === null) return;
+      const line = lines[voiceLineIndexRef.current];
+      if (!line) return;
+      if (live + offsetRef.current < line.endTime - VOICE_BRAKE_MARGIN) return;
+      voicePhaseRef.current = 'follow';
+      setVoicePhase('follow');
+      setTranscript('');
+      setVoiceScore(0);
+      setFollowRemain(FOLLOW_SECONDS);
+      if (fallbackRef.current) {
+        setBackingPaused(true);
+      } else {
+        try { playerRef.current?.pauseVideo(); } catch { /* ignore */ }
+      }
     };
     raf = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(raf);

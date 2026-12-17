@@ -12,6 +12,11 @@
  * 《晩餐歌》與官方 MV（oZpYEEcvu5I，片長 220 秒）同版本。《涙そうそう》補齊主歌最後兩句，
  * 每首教學片段皆從頭到尾連續、不跳句。換成其他版本時可用「歌詞時間軸微調」校正。
  *
+ * 換氣斷點校準（v1.9）：每句 endTime 收緊至下一句 startTime 前 0.4 秒，只收緊、不延後下一句起點；
+ * 句內語速（秒／假名）高於該曲中位數的「拖長句」優先收緊。原本即為快語速連唱的句子
+ * （如《晩餐歌》16 分音符段落）保留 0.1～0.3 秒的自然間隔，播放引擎另有 0.15 秒煞車餘裕。
+ * 《Lemon》副歌五句改用實測換氣點：65.0–68.8、69.0–72.3、72.5–76.2、76.4–80.2、80.5–85.0。
+ *
  * 歌詞寫法：漢字(ふりがな) — 主文字只保留漢字，讀音只放在括號內，嚴禁漢字與假名重複並排。
  *
  * 譜面契約（下落式單字音 Game）：每句 words 只放 1～2 個重音核心詞——
@@ -136,7 +141,7 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 60.6,
-        endTime: 67,
+        endTime: 66.7,
         jp: 'あなたの色(いろ)に染(そ)められ',
         kana: 'あなたのいろにそめられ',
         zh: '被染上你的顏色',
@@ -234,7 +239,7 @@ export const karaokeSongs: KaraokeSong[] = [
     lines: [
       {
         startTime: 21.6,
-        endTime: 26.8,
+        endTime: 26.6,
         jp: '最後(さいご)のキスは',
         kana: 'さいごのきすは',
         zh: '最後的那個吻',
@@ -405,7 +410,7 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 54.4,
-        endTime: 61.9,
+        endTime: 61.8,
         jp: '晴(は)れ渡(わた)る日(ひ)も 雨(あめ)の日(ひ)も',
         kana: 'はれわたるひもあめのひも',
         zh: '無論晴空萬里的日子，還是下雨天',
@@ -435,7 +440,7 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 67.1,
-        endTime: 74.3,
+        endTime: 74.1,
         jp: '想(おも)い出(で)遠(とお)くあせても',
         kana: 'おもいでとおくあせても',
         zh: '即使回憶遠去、漸漸褪色',
@@ -450,7 +455,7 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 74.5,
-        endTime: 80.6,
+        endTime: 80.5,
         jp: 'おもかげ探(さが)して',
         kana: 'おもかげさがして',
         zh: '追尋著你的面容',
@@ -503,7 +508,7 @@ export const karaokeSongs: KaraokeSong[] = [
     lines: [
       {
         startTime: 65,
-        endTime: 70.4,
+        endTime: 68.8,
         jp: 'あの日(ひ)の悲(かな)しみさえ あの日(ひ)の苦(くる)しみさえ',
         kana: 'あのひのかなしみさえあのひのくるしみさえ',
         zh: '甚至那一天的悲傷，甚至那一天的痛苦',
@@ -518,8 +523,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 70.6,
-        endTime: 76.1,
+        startTime: 69,
+        endTime: 72.3,
         jp: 'そのすべてを愛(あい)してた あなたとともに',
         kana: 'そのすべてをあいしてたあなたとともに',
         zh: '那一切我都愛著，與你一起',
@@ -534,8 +539,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 76.3,
-        endTime: 81.9,
+        startTime: 72.5,
+        endTime: 76.2,
         jp: '胸(むね)に残(のこ)り離(はな)れない 苦(にが)いレモンの匂(にお)い',
         kana: 'むねにのこりはなれないにがいれもんのにおい',
         zh: '留在心裡、怎麼也散不去的，那苦澀的檸檬氣味',
@@ -550,8 +555,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 82.1,
-        endTime: 87.7,
+        startTime: 76.4,
+        endTime: 80.2,
         jp: '雨(あめ)が降(ふ)り止(や)むまでは帰(かえ)れない',
         kana: 'あめがふりやむまではかえれない',
         zh: '在雨停之前我回不去',
@@ -566,8 +571,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 87.9,
-        endTime: 93.5,
+        startTime: 80.5,
+        endTime: 85,
         jp: '今(いま)でもあなたはわたしの光(ひかり)',
         kana: 'いまでもあなたはわたしのひかり',
         zh: '直到現在，你仍是我的光',
@@ -619,7 +624,7 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 69.3,
-        endTime: 74.1,
+        endTime: 74,
         jp: '揺(ゆ)れたマリーゴールドに似(に)てる',
         kana: 'ゆれたまりーごーるどににてる',
         zh: '像搖曳的萬壽菊',
@@ -662,7 +667,7 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 83,
-        endTime: 87.2,
+        endTime: 87.1,
         jp: '「もう離(はな)れないで」と',
         kana: 'もうはなれないでと',
         zh: '說著「不要再離開我」',
@@ -770,7 +775,7 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 42.1,
-        endTime: 46.2,
+        endTime: 46,
         jp: '君(きみ)が教(おし)えてくれないか',
         kana: 'きみがおしえてくれないか',
         zh: '你能不能告訴我呢',
@@ -800,7 +805,7 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 51.6,
-        endTime: 55.5,
+        endTime: 55.3,
         jp: '愛(あい)してるを並(なら)べてみて',
         kana: 'あいしてるをならべてみて',
         zh: '把「我愛你」一句句排出來看看',
