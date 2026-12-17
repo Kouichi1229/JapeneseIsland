@@ -65,6 +65,33 @@ function decodeSaveCode(raw: string): Partial<UserProgress> {
   return JSON.parse(trimmed) as Partial<UserProgress>;
 }
 
+const PROGRESS_EVENT = 'jli-progress-updated';
+
+function normalizeProgress(parsed: Partial<UserProgress>): UserProgress {
+  return {
+    ...initial,
+    ...parsed,
+    unlockedCosmetics: mergeUnlocked(parsed.unlockedCosmetics),
+    purchasedSouvenirIds: parsed.purchasedSouvenirIds ?? [],
+    culturalGoshuin: parsed.culturalGoshuin ?? [],
+    appearance: mergeAppearance(parsed.appearance),
+  };
+}
+
+function readStoredProgress(): UserProgress | null {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    const legacyLook = localStorage.getItem('jli-character');
+    if (stored) return normalizeProgress(JSON.parse(stored) as Partial<UserProgress>);
+    if (legacyLook) {
+      return normalizeProgress({ appearance: mergeAppearance(JSON.parse(legacyLook)) });
+    }
+  } catch {
+    /* fallback to clean local progress state */
+  }
+  return null;
+}
+
 export function useProgress() {
   const [progress, set] = useState<UserProgress>(initial);
   const [lastUnlocked, setLastUnlocked] = useState<string | null>(null);
@@ -75,46 +102,35 @@ export function useProgress() {
   }, [progress]);
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      const legacyLook = localStorage.getItem('jli-character');
-      if (stored) {
-        const parsed = JSON.parse(stored) as Partial<UserProgress>;
-        set({
-          ...initial,
-          ...parsed,
-          unlockedCosmetics: mergeUnlocked(parsed.unlockedCosmetics),
-          purchasedSouvenirIds: parsed.purchasedSouvenirIds ?? [],
-          culturalGoshuin: parsed.culturalGoshuin ?? [],
-          appearance: mergeAppearance(parsed.appearance ?? (legacyLook ? JSON.parse(legacyLook) : null)),
-        });
-      } else if (legacyLook) {
-        set((curr) => ({ ...curr, appearance: mergeAppearance(JSON.parse(legacyLook)) }));
-      }
-    } catch {
-      /* fallback to clean local progress state */
-    }
+    const sync = () => {
+      const stored = readStoredProgress();
+      if (!stored) return;
+      progressRef.current = stored;
+      set(stored);
+    };
+    sync();
+    window.addEventListener('storage', sync);
+    window.addEventListener(PROGRESS_EVENT, sync);
+    return () => {
+      window.removeEventListener('storage', sync);
+      window.removeEventListener(PROGRESS_EVENT, sync);
+    };
   }, []);
 
   const save = useCallback((update: (value: UserProgress) => UserProgress) => {
-    set((current) => {
-      const updated = update(current);
-      const next = {
-        ...updated,
-        unlockedCosmetics: mergeUnlocked(updated.unlockedCosmetics),
-        purchasedSouvenirIds: updated.purchasedSouvenirIds ?? [],
-        culturalGoshuin: updated.culturalGoshuin ?? [],
-        appearance: mergeAppearance(updated.appearance),
-        updatedAt: new Date().toISOString(),
-      };
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-        localStorage.setItem('jli-character', JSON.stringify(next.appearance));
-      } catch {
-        /* ignore quota errors */
-      }
-      return next;
-    });
+    const next = normalizeProgress(update(progressRef.current));
+    next.updatedAt = new Date().toISOString();
+    progressRef.current = next;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      localStorage.setItem('jli-character', JSON.stringify(next.appearance));
+    } catch {
+      /* ignore quota errors */
+    }
+    set(next);
+    // 同一分頁可能有另一個 useProgress 實例（例如文化島與首頁換裝台），
+    // storage 事件不會在來源分頁觸發，因此用自訂事件同步。
+    window.dispatchEvent(new Event(PROGRESS_EVENT));
   }, []);
 
   const markGrammar = useCallback((id: string) => {

@@ -11,31 +11,47 @@ export const ACTOR_RADIUS = 0.28;
 
 /** 島嶼草地表面高度（島嶼本地座標）。 */
 export const ISLAND_SURFACE_Y = 0.56;
+/** 地理島全像投影在觀光模式中的懸浮高度（島嶼區域座標）。 */
+export const GEOGRAPHY_HOLOGRAM_FLOAT_HEIGHT = 3.0;
 
 /** 神社島山頂平台與石階參道的共用幾何常數（場景與碰撞高度共用）。 */
 export const SHRINE_PLATEAU_Y = 2.0;
 export const SHRINE_MOUND_Z = -3.6;
 export const SHRINE_PLATEAU_RADIUS = 4.4;
+export const SHRINE_TERRACE_1_Y = 1.06;
+export const SHRINE_TERRACE_1_RADIUS = 5.0;
+export const SHRINE_TERRACE_2_Y = 1.56;
+export const SHRINE_TERRACE_2_RADIUS = 4.7;
 export const SHRINE_STAIR_START_Z = 3.8;
 export const SHRINE_STAIR_END_Z = 0.8;
 export const SHRINE_STAIR_HALF_WIDTH = 1.9;
 
+/** 山丘三層台地的共用資料：高度函式與實際圓柱幾何都由此產生，避免樹木／石燈籠浮空。 */
+export const SHRINE_TERRACES = [
+  { bottomRadius: 5.6, topRadius: SHRINE_TERRACE_1_RADIUS, bottomY: ISLAND_SURFACE_Y, topY: SHRINE_TERRACE_1_Y, color: '#5b7a4e' },
+  { bottomRadius: SHRINE_TERRACE_1_RADIUS, topRadius: SHRINE_TERRACE_2_RADIUS, bottomY: SHRINE_TERRACE_1_Y, topY: SHRINE_TERRACE_2_Y, color: '#648a55' },
+  { bottomRadius: SHRINE_TERRACE_2_RADIUS, topRadius: SHRINE_PLATEAU_RADIUS, bottomY: SHRINE_TERRACE_2_Y, topY: SHRINE_PLATEAU_Y, color: '#6f9860' },
+] as const;
+
 /** 神社島階梯山丘高度：中央石階為連續斜坡，兩側為三層低面數台地。 */
-export function shrineTerrainHeight(x: number, z: number): number {
+export function getShrineTerrainHeight(x: number, z: number): number {
   if (Math.abs(x) <= SHRINE_STAIR_HALF_WIDTH && z >= SHRINE_STAIR_END_Z && z <= SHRINE_STAIR_START_Z) {
     const t = (SHRINE_STAIR_START_Z - z) / (SHRINE_STAIR_START_Z - SHRINE_STAIR_END_Z);
     return ISLAND_SURFACE_Y + (SHRINE_PLATEAU_Y - ISLAND_SURFACE_Y) * Math.min(1, Math.max(0, t));
   }
   const radius = Math.hypot(x, z - SHRINE_MOUND_Z);
   if (radius <= SHRINE_PLATEAU_RADIUS) return SHRINE_PLATEAU_Y;
-  if (radius <= 4.7) return 1.56;
-  if (radius <= 5.0) return 1.06;
+  if (radius <= SHRINE_TERRACE_2_RADIUS) return SHRINE_TERRACE_2_Y;
+  if (radius <= SHRINE_TERRACE_1_RADIUS) return SHRINE_TERRACE_1_Y;
   return ISLAND_SURFACE_Y;
 }
 
+/** 舊名稱保留給既有呼叫端；新程式碼請使用 getShrineTerrainHeight。 */
+export const shrineTerrainHeight = getShrineTerrainHeight;
+
 /** 玩家實際站立高度（世界座標需再乘上觀光場景的 SCALE）。 */
 export function islandGroundHeight(island: Island, x: number, z: number): number {
-  if (island.landmarkType === 'shrine-goshuin') return shrineTerrainHeight(x, z);
+  if (island.landmarkType === 'shrine-goshuin') return getShrineTerrainHeight(x, z);
   return ISLAND_SURFACE_Y;
 }
 
@@ -78,8 +94,8 @@ export function islandObstacles(island: Island, includeSpots = false): IslandObs
   obstacles.push({ x: shopX, z: shopZ, radius: 0.42 });
   for (const tree of treeLayout(radius, island.spots)) obstacles.push({ x: tree.x, z: tree.z, radius: 0.26 });
   if (island.landmarkType === 'shrine-goshuin') {
-    // 中央改為可步行的石階山丘；只阻擋山頂拜殿本體，讓角色能走上階梯參拜。
-    obstacles.push({ x: 0, z: SHRINE_MOUND_Z, radius: 2.35 });
+    // 中央改為可步行的石階山丘；只阻擋山頂拜殿本體，讓角色能走到賽錢箱前參拜。
+    obstacles.push({ x: 0, z: SHRINE_MOUND_Z, radius: 1.75 });
   } else if (island.landmarkType === 'japan-map') {
     // 大型全像投影底座：角色可沿底座外圍仰望懸浮列島。
     obstacles.push({ x: 0, z: 0, radius: 3.2 });

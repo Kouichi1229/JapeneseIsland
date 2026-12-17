@@ -12,7 +12,7 @@ import EasterEggCast, { easterEggSlotsForIsland } from './EasterEggNpc';
 import NpcSpeechBubble from './NpcSpeechBubble';
 import { Adventurer, Birds, Clouds, IslandView, NPC_LINES, Ocean, SkyDome, TourBalloons, type WorldTheme } from './WorldScene';
 import { NIGHT_FOG } from './nightLighting';
-import { islandGroundHeight, islandShopPosition, islandSpawnPoint, resolveIslandPosition } from './islandLayout';
+import { GEOGRAPHY_HOLOGRAM_FLOAT_HEIGHT, ISLAND_SURFACE_Y, islandGroundHeight, islandShopPosition, islandSpawnPoint, resolveIslandPosition } from './islandLayout';
 
 /** 單島觀光箱庭：地形放大倍率 */
 const SCALE = 1.5;
@@ -233,6 +233,18 @@ export default function IslandWalkScene({
     return new THREE.Vector3(x * SCALE, islandGroundHeight(island, x, z) * SCALE, z * SCALE);
   }, [island, radius]);
 
+  const isHologramIsland = island.landmarkType === 'japan-map';
+  const hologramFocus = useMemo(
+    () => new THREE.Vector3(0, (ISLAND_SURFACE_Y + GEOGRAPHY_HOLOGRAM_FLOAT_HEIGHT) * SCALE, 0),
+    [],
+  );
+  const initialFocus = useMemo(
+    () => isHologramIsland ? hologramFocus : new THREE.Vector3(spawn.x, spawn.y + 1.05, spawn.z),
+    [hologramFocus, isHologramIsland, spawn],
+  );
+  const cameraHeight = isHologramIsland ? 8.8 : 6.9;
+  const cameraDistance = isHologramIsland ? 14.5 : 11.8;
+
   const actor = useRef(spawn.clone());
   const handledActionSignal = useRef(0);
   const moving = useRef(false);
@@ -243,7 +255,7 @@ export default function IslandWalkScene({
   const shopStatus = useRef(false);
   const guideStatus = useRef(false);
   const controls = useRef<Controls>(null);
-  const followTarget = useRef(new THREE.Vector3(spawn.x, spawn.y + 0.95, spawn.z));
+  const followTarget = useRef(initialFocus.clone());
   const rippleKey = useRef(0);
 
   const [ripple, setRipple] = useState<{ key: number; position: [number, number, number] } | null>(null);
@@ -282,14 +294,14 @@ export default function IslandWalkScene({
 
   // 進場時把鏡頭放到角色身後斜上方
   useEffect(() => {
-    camera.position.set(spawn.x, spawn.y + 6.9, spawn.z + 11.8);
-    camera.lookAt(spawn.x, spawn.y + 1.05, spawn.z);
-    followTarget.current.set(spawn.x, spawn.y + 1.05, spawn.z);
+    camera.position.set(spawn.x, spawn.y + cameraHeight, spawn.z + cameraDistance);
+    camera.lookAt(initialFocus);
+    followTarget.current.copy(initialFocus);
     if (controls.current) {
       controls.current.target.copy(followTarget.current);
       controls.current.update();
     }
-  }, [camera, spawn]);
+  }, [camera, spawn, cameraHeight, cameraDistance, initialFocus]);
 
   useEffect(() => {
     const movementKeys: Record<string, string> = { w: 'w', a: 'a', s: 's', d: 'd', ArrowUp: 'w', ArrowLeft: 'a', ArrowDown: 's', ArrowRight: 'd' };
@@ -393,7 +405,7 @@ export default function IslandWalkScene({
 
     const current = controls.current;
     if (!current) return;
-    const desired = new THREE.Vector3(actor.current.x, actor.current.y + 1.05, actor.current.z);
+    const desired = isHologramIsland ? hologramFocus : new THREE.Vector3(actor.current.x, actor.current.y + 1.05, actor.current.z);
     const smoothing = 1 - Math.exp(-delta * 6.5);
     const next = followTarget.current.clone().lerp(desired, smoothing);
     const shift = next.clone().sub(followTarget.current);
