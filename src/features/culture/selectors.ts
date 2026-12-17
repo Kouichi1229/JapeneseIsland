@@ -1,0 +1,89 @@
+import { PREFECTURES, PREFECTURE_BY_ID, PREFECTURE_SHOP_ISLAND_IDS } from "@/data/culture/prefectures";
+import { JAPAN_REGIONS, REGION_BY_ID } from "@/data/culture/regions";
+import { PREFECTURE_SHAPES } from "@/data/culture/prefectureShapes";
+import { SHRINES, SHRINE_BY_ID } from "@/data/culture/shrines";
+import { CRAFTS, CRAFT_BY_ID } from "@/data/culture/crafts";
+import { GEOGRAPHY_QUESTIONS, GEOGRAPHY_QUESTION_BY_ID } from "@/data/culture/geographyQuiz";
+import { findIslandShop } from "@/data/islandShops";
+import type {
+  CraftDefinition,
+  CraftId,
+  GeographyQuestion,
+  JapanRegionId,
+  PrefectureCultureItem,
+  PrefectureId,
+  PrefectureShape,
+  Region,
+  ShrineCultureItem,
+} from "./types";
+
+export { PREFECTURES, PREFECTURE_BY_ID, PREFECTURE_SHOP_ISLAND_IDS };
+export { JAPAN_REGIONS, REGION_BY_ID };
+export { PREFECTURE_SHAPES };
+export { SHRINES, SHRINE_BY_ID };
+export { CRAFTS, CRAFT_BY_ID };
+export { GEOGRAPHY_QUESTIONS, GEOGRAPHY_QUESTION_BY_ID };
+
+const PREFECTURE_ID_SET = new Set<string>(PREFECTURES.map((prefecture) => prefecture.id));
+const REGION_ID_SET = new Set<string>(JAPAN_REGIONS.map((region) => region.id));
+
+export function isPrefectureId(value: string): value is PrefectureId {
+  return PREFECTURE_ID_SET.has(value);
+}
+
+export function isRegionId(value: string): value is JapanRegionId {
+  return REGION_ID_SET.has(value);
+}
+
+export function getPrefecture(id: string): PrefectureCultureItem | undefined {
+  return PREFECTURE_BY_ID[id];
+}
+
+export function getRegion(id: string): Region | undefined {
+  return REGION_BY_ID[id];
+}
+
+export function getPrefecturesByRegion(regionId: JapanRegionId): PrefectureCultureItem[] {
+  const region = REGION_BY_ID[regionId];
+  if (!region) return [];
+  return region.prefectureIds
+    .map((prefectureId) => PREFECTURE_BY_ID[prefectureId])
+    .filter((prefecture): prefecture is PrefectureCultureItem => Boolean(prefecture));
+}
+
+export function getPrefectureShape(id: string): PrefectureShape | undefined {
+  return PREFECTURE_SHAPES.find((shape) => shape.prefectureId === id);
+}
+
+export function getShrine(id: string): ShrineCultureItem | undefined {
+  return SHRINE_BY_ID[id];
+}
+
+export function getShrinesByPrefecture(id: PrefectureId): ShrineCultureItem[] {
+  return SHRINES.filter((shrine) => shrine.prefectureId === id);
+}
+
+export function getCraft(id: string): CraftDefinition | undefined {
+  return CRAFT_BY_ID[id];
+}
+
+export function isCraftId(value: string): value is CraftId {
+  return value === "matcha" || value === "indigo" || value === "wagashi";
+}
+
+export function getGeographyQuestion(id: string): GeographyQuestion | undefined {
+  return GEOGRAPHY_QUESTION_BY_ID[id];
+}
+
+/**
+ * 該縣市實際可用的特產店島嶼 ID（以既有 islandShops registry 驗證存在）。
+ * 只回傳 `findIslandShop` 查得到的 key，避免資訊卡出現無效傳送連結。
+ */
+export function getSpecialtyShopIslandIds(id: PrefectureId): string[] {
+  const candidates = PREFECTURE_SHOP_ISLAND_IDS[id] ?? [];
+  return candidates.filter((islandId) => Boolean(findIslandShop(islandId)));
+}
+
+export function hasValidSpecialtyShop(id: PrefectureId): boolean {
+  return getSpecialtyShopIslandIds(id).length > 0;
+}

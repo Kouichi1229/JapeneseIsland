@@ -17,6 +17,8 @@ export interface CosmeticItem {
   unlockHint: string;
   starter?: boolean;
   shopIslandId?: string;
+  /** 活動限定：只能透過文化島工藝完成免費解鎖，不可用金幣購買。 */
+  eventLimited?: boolean;
 }
 
 export interface HairStyleOption {
@@ -115,7 +117,17 @@ export const COSMETIC_ITEMS: CosmeticItem[] = [
 
   // 14 座島嶼限定裝扮（商店購買解鎖）
   ...SHOP_COSMETIC_ITEMS,
+
+  // 文化島工藝獎勵（活動限定，完成工藝後免費解鎖，不可用金幣購買）
+  { id: 'headwear:sakura-wagashi', category: 'headwear', value: 'sakura-wagashi', label: '櫻花練切髮飾', icon: '🌸', unlockHint: '完成町家菓子屋的練切和菓子體驗', eventLimited: true },
+  { id: 'outfit:indigo-dye-haori', category: 'outfit', value: 'indigo-dye-haori', label: '手作藍染羽織', icon: '🌀', unlockHint: '完成木造染坊的藍染體驗', eventLimited: true },
+  { id: 'pet:matcha-bowl', category: 'pet', value: 'matcha-bowl', label: '抹茶茶碗小精靈', icon: '🍵', unlockHint: '完成竹林茶室的抹茶點茶體驗', eventLimited: true },
 ];
+
+/** 活動限定配件 ID：只能由文化島工藝免費解鎖，`purchaseCosmetic` 會拒絕購買。 */
+export const EVENT_LIMITED_COSMETIC_IDS = COSMETIC_ITEMS
+  .filter((item) => item.eventLimited)
+  .map((item) => item.id);
 
 const LEGACY_SHIRT_TO_OUTFIT: Record<string, string> = {
   'shirt:#334b78': 'outfit:indigo-haori',
@@ -182,7 +194,7 @@ export function isHeadwearValue(val: string): val is CharacterHeadwear {
 }
 
 export function isPetValue(val: string): val is CharacterPet {
-  return ['none', 'shiba', 'rabbit', 'seagull', 'kitsune'].includes(val);
+  return ['none', 'shiba', 'rabbit', 'seagull', 'kitsune', 'matcha-bowl'].includes(val);
 }
 
 export function isHairstyleValue(val: string): val is CharacterHairstyle {

@@ -250,6 +250,14 @@ function Headwear({ kind }: { kind: CharacterHeadwear }) {
           return <mesh key={i} position={[Math.cos(angle) * 0.24, 0.09, Math.sin(angle) * 0.24]}><sphereGeometry args={[0.03, 6, 5]} /><meshStandardMaterial color="#ffe38a" emissive="#f7c948" emissiveIntensity={0.8} /></mesh>;
         })}
       </group>;
+    case 'sakura-wagashi':
+      return <group position={[-0.27, 1.2, 0.1]} rotation={[0.2, 0, -0.2]}>
+        {[0, 1, 2, 3, 4].map((i) => <mesh key={i} position={[Math.cos(i * Math.PI * 0.4) * 0.08, Math.sin(i * Math.PI * 0.4) * 0.08, 0]} scale={[1, 0.7, 0.55]}>
+          <sphereGeometry args={[0.07, 7, 6]} /><meshStandardMaterial color="#f7c3d2" roughness={0.62} flatShading />
+        </mesh>)}
+        <mesh><sphereGeometry args={[0.042, 6, 5]} /><meshStandardMaterial color="#f3dd8e" roughness={0.6} /></mesh>
+        <mesh position={[0.08, -0.09, -0.01]} rotation={[0, 0, -0.6]}><boxGeometry args={[0.09, 0.03, 0.012]} /><meshStandardMaterial color="#8aa86a" roughness={0.8} /></mesh>
+      </group>;
     default:
       return null;
   }
@@ -257,6 +265,11 @@ function Headwear({ kind }: { kind: CharacterHeadwear }) {
 
 function ArmDetails({ outfit }: { outfit: CharacterOutfit }) {
   switch (outfit) {
+    case 'indigo-dye-haori':
+      return <mesh position={[0, -0.2, 0]}>
+        <cylinderGeometry args={[0.09, 0.086, 0.07, 8]} />
+        <meshStandardMaterial color="#cfe0f2" roughness={0.8} />
+      </mesh>;
     case 'indigo-haori':
       return <mesh position={[0, -0.2, 0]}>
         <cylinderGeometry args={[0.088, 0.082, 0.07, 8]} />
@@ -315,6 +328,19 @@ function ArmDetails({ outfit }: { outfit: CharacterOutfit }) {
 
 function Outfit({ outfit, showTowel }: { outfit: CharacterOutfit; showTowel: boolean }) {
   switch (outfit) {
+    case 'indigo-dye-haori':
+      return <group>
+        <mesh position={[0, 0.52, 0]} castShadow><boxGeometry args={[0.31, 0.4, 0.25]} /><meshStandardMaterial color="#f4f1e8" roughness={0.9} flatShading /></mesh>
+        {[-1, 1].map((side) => <mesh key={`dye-front-${side}`} position={[side * 0.135, 0.5, 0.14]} castShadow>
+          <boxGeometry args={[0.13, 0.46, 0.035]} /><meshStandardMaterial color="#26406b" roughness={0.84} flatShading />
+        </mesh>)}
+        <mesh position={[0, 0.5, -0.14]} castShadow><boxGeometry args={[0.35, 0.46, 0.035]} /><meshStandardMaterial color="#26406b" roughness={0.84} flatShading /></mesh>
+        {[0.62, 0.5, 0.38].map((y, index) => <mesh key={`dye-pattern-${index}`} position={[0, y, -0.162]} rotation={[0, 0, Math.PI / 4]}>
+          <boxGeometry args={[0.05, 0.05, 0.008]} /><meshStandardMaterial color="#cfe0f2" roughness={0.7} />
+        </mesh>)}
+        <mesh position={[0, 0.375, 0]}><boxGeometry args={[0.36, 0.065, 0.28]} /><meshStandardMaterial color="#1f3457" roughness={0.8} /></mesh>
+        <mesh position={[0, 0.29, 0]}><boxGeometry args={[0.3, 0.2, 0.23]} /><meshStandardMaterial color="#39404f" roughness={0.9} flatShading /></mesh>
+      </group>;
     case 'indigo-haori':
       return <group>
         <mesh position={[0, 0.52, 0]} castShadow><boxGeometry args={[0.3, 0.4, 0.24]} /><meshStandardMaterial color="#f6f3ec" roughness={0.9} flatShading /></mesh>
@@ -524,11 +550,20 @@ function PetCompanion({ pet }: { pet: CharacterPet }) {
         </mesh>)}
       </group>
     </group>}
+    {pet === 'matcha-bowl' && <group>
+      <mesh position={[0, 0.22, 0]}><cylinderGeometry args={[0.26, 0.2, 0.22, 12]} /><meshStandardMaterial color="#e8ddc4" roughness={0.86} flatShading /></mesh>
+      <mesh position={[0, 0.335, 0]}><cylinderGeometry args={[0.235, 0.235, 0.03, 12]} /><meshStandardMaterial color="#6f9e57" roughness={0.68} flatShading /></mesh>
+      <mesh position={[0, 0.38, 0]} scale={[1, 0.55, 1]}><sphereGeometry args={[0.19, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.5]} /><meshStandardMaterial color="#8fbf74" roughness={0.6} flatShading /></mesh>
+      <BeadEyes y={0.46} z={0.13} spread={0.07} size={0.028} />
+      <mesh position={[0.11, 0.52, 0]}><sphereGeometry args={[0.035, 6, 5]} /><meshStandardMaterial color="#f7fbff" roughness={0.45} transparent opacity={0.9} /></mesh>
+      <mesh position={[-0.08, 0.56, 0]}><sphereGeometry args={[0.026, 6, 5]} /><meshStandardMaterial color="#f7fbff" roughness={0.45} transparent opacity={0.85} /></mesh>
+    </group>}
   </group>;
 }
 
 function sleeveColor(outfit: CharacterOutfit) {
   switch (outfit) {
+    case 'indigo-dye-haori': return '#26406b';
     case 'indigo-haori': return '#2f4468';
     case 'sunset-hoodie': return '#e07a3f';
     case 'matcha-cape': return '#f1e8cf';

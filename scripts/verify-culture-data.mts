@@ -1,0 +1,308 @@
+/**
+ * 文化島資料與契約驗證腳本（專案目前無測試框架，以 `npx tsx` 執行）。
+ *
+ *   npm run verify:culture
+ *
+ * 驗證範圍：
+ * 1. 47 都道府縣與 8 地方完整性、region 對應一致
+ * 2. 47 筆輪廓向量：獨立 viewBox、路徑落於框內、比例合理（東京／香川等小縣）
+ * 3. 特產店島嶼 ID 全部可在既有 islandShops registry 解析
+ * 4. 神社／工藝／題庫資料契約（slot 對齊 headwear/outfit/pet、獎勵道具存在且為活動限定）
+ * 5. 令和年號邊界（2019-04-30 之前不得轉令和）
+ * 6. Adapter 冪等性與錯誤回報
+ * 7. 文化進度持久化與遷移容錯（壞 JSON／未知版本不崩潰）
+ */
+import { PREFECTURES, PREFECTURE_SHOP_ISLAND_IDS } from "@/data/culture/prefectures";
+import { JAPAN_REGIONS } from "@/data/culture/regions";
+import { PREFECTURE_SHAPES } from "@/data/culture/prefectureShapes";
+import { SHRINES } from "@/data/culture/shrines";
+import { CRAFTS } from "@/data/culture/crafts";
+import { GEOGRAPHY_QUESTIONS } from "@/data/culture/geographyQuiz";
+import { COSMETIC_ITEMS } from "@/data/cosmetics";
+import { findIslandShop } from "@/data/islandShops";
+import { CRAFT_REWARD_SLOTS, CULTURE_STORAGE_KEY, GEOGRAPHY_MASTER_GOSHUIN_ID, GOSHUIN_STAMP_SHAPES, PREFECTURE_IDS } from "@/features/culture/constants";
+import { toReiwaLabel } from "@/features/culture/date/japaneseEra";
+import { createAvatarWardrobeAdapter } from "@/features/culture/adapters/avatarWardrobeAdapter";
+import { createPassportAdapter } from "@/features/culture/adapters/passportAdapter";
+import { createDefaultCultureProgress, migrateCultureProgress } from "@/features/culture/persistence/cultureMigration";
+import { loadCultureProgress, saveCultureProgress, type CultureStorageLike } from "@/features/culture/persistence/cultureStorage";
+import type { CultureProgress, GoshuinRecord } from "@/features/culture/types";
+
+let failures = 0;
+let checks = 0;
+
+function check(label: string, condition: boolean, detail?: unknown) {
+  checks += 1;
+  if (condition) return;
+  failures += 1;
+  console.error(`  ✗ ${label}${detail === undefined ? "" : ` → ${JSON.stringify(detail)}`}`);
+}
+
+function section(title: string) {
+  console.log(`\n${title}`);
+}
+
+function assertThrows(label: string, fn: () => unknown) {
+  try {
+    fn();
+    check(label, false, "expected throw");
+  } catch {
+    check(label, true);
+  }
+}
+
+// ---------------------------------------------------------------- datasets
+section("1. 都道府縣與地方");
+check("47 都道府縣", PREFECTURES.length === 47, PREFECTURES.length);
+check("ID 不重複", new Set(PREFECTURES.map((p) => p.id)).size === 47);
+check("ID 與 constants 白名單一致", PREFECTURE_IDS.length === 47
+  && PREFECTURE_IDS.every((id) => PREFECTURES.some((p) => p.id === id)));
+check("8 地方", JAPAN_REGIONS.length === 8, JAPAN_REGIONS.length);
+
+const regionUnion = JAPAN_REGIONS.flatMap((region) => region.prefectureIds);
+check("地方涵蓋 47 縣且不重複", regionUnion.length === 47 && new Set(regionUnion).size === 47, regionUnion.length);
+for (const region of JAPAN_REGIONS) {
+  for (const prefectureId of region.prefectureIds) {
+    const prefecture = PREFECTURES.find((p) => p.id === prefectureId);
+    check(`${prefectureId} 存在於 PREFECTURES`, Boolean(prefecture));
+    check(`${prefectureId} 的 regionId 與地方一致`, prefecture?.regionId === region.id, prefecture?.regionId);
+  }
+}
+for (const prefecture of PREFECTURES) {
+  check(`${prefecture.id} 有讀音`, /^[ぁ-んー]+$/.test(prefecture.reading), prefecture.reading);
+  check(`${prefecture.id} 有名稱`, prefecture.nameJa.length > 0 && prefecture.nameZh.length > 0);
+  check(`${prefecture.id} 至少一個景點`, prefecture.famousSpots.length > 0);
+  check(`${prefecture.id} 有標籤`, prefecture.tags.length >= 1);
+}
+
+// ---------------------------------------------------------------- shapes
+section("2. 輪廓向量與獨立 viewBox");
+check("47 筆輪廓", PREFECTURE_SHAPES.length === 47, PREFECTURE_SHAPES.length);
+check("輪廓與縣市一對一", new Set(PREFECTURE_SHAPES.map((s) => s.prefectureId)).size === 47
+  && PREFECTURE_SHAPES.every((shape) => PREFECTURES.some((p) => p.id === shape.prefectureId)));
+check("viewBox 皆不共用同一框", new Set(PREFECTURE_SHAPES.map((s) => s.viewBox)).size === 47);
+
+for (const shape of PREFECTURE_SHAPES) {
+  const parts = shape.viewBox.split(/\s+/).map(Number);
+  check(`${shape.prefectureId} viewBox 有 4 個數值`, parts.length === 4 && parts.every(Number.isFinite), shape.viewBox);
+  const [minX, minY, width, height] = parts;
+  check(`${shape.prefectureId} viewBox 尺寸為正`, width > 0 && height > 0, shape.viewBox);
+  check(`${shape.prefectureId} 有路徑`, shape.svgPaths.length > 0);
+  check(`${shape.prefectureId} 標示來源授權`, /Public Domain/.test(shape.sourceAttribution), shape.sourceAttribution);
+
+  for (const path of shape.svgPaths) {
+    check(`${shape.prefectureId} 路徑以 M 開頭`, path.startsWith("M ") && path.endsWith(" Z"));
+    const numbers = path.match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
+    check(`${shape.prefectureId} 路徑有座標對`, numbers.length % 2 === 0 && numbers.length >= 6);
+    for (let i = 0; i < numbers.length; i += 2) {
+      const x = numbers[i];
+      const y = numbers[i + 1];
+      if (x < minX - 0.01 || x > minX + width + 0.01 || y < minY - 0.01 || y > minY + height + 0.01) {
+        check(`${shape.prefectureId} 座標落在 viewBox 內`, false, { x, y, viewBox: shape.viewBox });
+        break;
+      }
+    }
+  }
+
+  const aspect = width / height;
+  check(`${shape.prefectureId} 長寬比合理`, aspect > 0.3 && aspect < 3.5, aspect);
+}
+
+for (const small of ["tokyo", "kagawa", "osaka"]) {
+  const shape = PREFECTURE_SHAPES.find((entry) => entry.prefectureId === small);
+  const width = Number(shape?.viewBox.split(/\s+/)[2]);
+  check(`${small} 為獨立放大的框（寬 < 2）`, width > 0 && width < 2, shape?.viewBox);
+}
+const hokkaidoWidth = Number(PREFECTURE_SHAPES.find((s) => s.prefectureId === "hokkaido")?.viewBox.split(/\s+/)[2]);
+const kagawaWidth = Number(PREFECTURE_SHAPES.find((s) => s.prefectureId === "kagawa")?.viewBox.split(/\s+/)[2]);
+check("小縣框明顯小於大縣框（各自縮放）", hokkaidoWidth / kagawaWidth > 3, { hokkaidoWidth, kagawaWidth });
+
+// ---------------------------------------------------------------- shops
+section("3. 特產店島嶼 ID");
+const shopPrefectures = PREFECTURES.filter((p) => p.hasSpecialtyShop);
+check("11 個縣市有特產店", shopPrefectures.length === 11, shopPrefectures.length);
+for (const prefecture of shopPrefectures) {
+  check(`${prefecture.id} 有 specialtyShopId`, Boolean(prefecture.specialtyShopId));
+  check(`${prefecture.id} 的商店 ID 可解析`, Boolean(findIslandShop(prefecture.specialtyShopId ?? "")), prefecture.specialtyShopId);
+  check(`${prefecture.id} 商店 ID 不是縣市 ID`, !PREFECTURE_IDS.includes((prefecture.specialtyShopId ?? "") as never));
+}
+for (const [prefectureId, islandIds] of Object.entries(PREFECTURE_SHOP_ISLAND_IDS)) {
+  for (const islandId of islandIds ?? []) {
+    check(`${prefectureId} → ${islandId} 可解析`, Boolean(findIslandShop(islandId)));
+  }
+}
+check("京都府列出 4 間店", (PREFECTURE_SHOP_ISLAND_IDS.kyoto ?? []).length === 4);
+const shopIslandIdSet = new Set(Object.values(PREFECTURE_SHOP_ISLAND_IDS).flat());
+check("共 14 間店全部列出", shopIslandIdSet.size === 14, shopIslandIdSet.size);
+
+// ---------------------------------------------------------------- shrines
+section("4. 神社與御朱印");
+check("8 座神社", SHRINES.length === 8, SHRINES.length);
+check("神社 ID 不重複", new Set(SHRINES.map((s) => s.id)).size === 8);
+check("神社 ID 不與地理達人御朱印衝突", !SHRINES.some((s) => s.id === GEOGRAPHY_MASTER_GOSHUIN_ID));
+for (const shrine of SHRINES) {
+  check(`${shrine.id} 縣市有效`, PREFECTURES.some((p) => p.id === shrine.prefectureId), shrine.prefectureId);
+  check(`${shrine.id} 印形合法`, (GOSHUIN_STAMP_SHAPES as readonly string[]).includes(shrine.goshuinStyle.stampShape), shrine.goshuinStyle.stampShape);
+  check(`${shrine.id} 顏色為 hex`, /^#[0-9a-fA-F]{6}$/.test(shrine.goshuinStyle.primaryColor)
+    && /^#[0-9a-fA-F]{6}$/.test(shrine.goshuinStyle.secondaryColor));
+  check(`${shrine.id} 標示原創插畫`, shrine.isOriginalIllustration === true);
+  check(`${shrine.id} 有禮儀說明`, shrine.etiquetteNoteZh.length > 0);
+}
+
+// ---------------------------------------------------------------- crafts
+section("5. 工藝與獎勵");
+check("3 種工藝", CRAFTS.length === 3, CRAFTS.length);
+check("工藝 ID 不重複", new Set(CRAFTS.map((c) => c.id)).size === 3);
+check("slot 白名單為 headwear/outfit/pet", CRAFT_REWARD_SLOTS.join(",") === "headwear,outfit,pet");
+for (const craft of CRAFTS) {
+  check(`${craft.id} slot 合法`, (CRAFT_REWARD_SLOTS as readonly string[]).includes(craft.reward.slot), craft.reward.slot);
+  const item = COSMETIC_ITEMS.find((entry) => entry.id === craft.reward.avatarItemId);
+  check(`${craft.id} 獎勵道具存在`, Boolean(item), craft.reward.avatarItemId);
+  check(`${craft.id} 獎勵道具分類與 slot 一致`, item?.category === craft.reward.slot, item?.category);
+  check(`${craft.id} 獎勵道具為活動限定`, item?.eventLimited === true);
+  check(`${craft.id} 有步驟`, craft.steps.length > 0);
+  check(`${craft.id} 有語彙`, craft.vocabulary.length >= 3);
+}
+check("獎勵 ID 不重複", new Set(CRAFTS.map((c) => c.reward.id)).size === 3);
+
+// ---------------------------------------------------------------- quiz
+section("6. 地理題庫");
+check("至少 10 題", GEOGRAPHY_QUESTIONS.length >= 10, GEOGRAPHY_QUESTIONS.length);
+check("題目 ID 不重複", new Set(GEOGRAPHY_QUESTIONS.map((q) => q.id)).size === GEOGRAPHY_QUESTIONS.length);
+check("題幹不重複", new Set(GEOGRAPHY_QUESTIONS.map((q) => q.promptJa)).size === GEOGRAPHY_QUESTIONS.length);
+for (const question of GEOGRAPHY_QUESTIONS) {
+  check(`${question.id} 有 4 個選項`, question.choices.length === 4);
+  check(`${question.id} 選項不重複`, new Set(question.choices).size === 4);
+  check(`${question.id} 答案在選項內`, question.choices.includes(question.answer), question.answer);
+  check(`${question.id} 選項皆為有效縣市`, question.choices.every((id) => PREFECTURES.some((p) => p.id === id)));
+  check(`${question.id} 有詳解`, question.explanationZh.length > 0);
+  check(`${question.id} 有日文題幹`, question.promptJa.length > 0);
+}
+
+// ---------------------------------------------------------------- era
+section("7. 令和年號邊界");
+assertThrows("2019-04-30 不可轉令和", () => toReiwaLabel(new Date("2019-04-30T14:59:59Z")));
+check("2019-05-01 為令和元年", toReiwaLabel(new Date("2019-04-30T15:00:00Z")) === "令和元年五月一日", toReiwaLabel(new Date("2019-04-30T15:00:00Z")));
+check("2020-01-01 為令和二年", toReiwaLabel(new Date("2020-01-01T03:00:00Z")) === "令和二年一月一日", toReiwaLabel(new Date("2020-01-01T03:00:00Z")));
+check("2026-12-17 為令和八年", toReiwaLabel(new Date("2026-12-17T03:00:00Z")) === "令和八年十二月十七日", toReiwaLabel(new Date("2026-12-17T03:00:00Z")));
+check("跨時區以東京日為準", toReiwaLabel(new Date("2025-12-31T16:00:00Z")) === "令和八年一月一日", toReiwaLabel(new Date("2025-12-31T16:00:00Z")));
+
+// ---------------------------------------------------------------- adapters
+section("8. Adapter 冪等性");
+const goshuinRecords: GoshuinRecord[] = [];
+let writes = 0;
+const passport = createPassportAdapter({
+  getGoshuinRecords: () => goshuinRecords,
+  hasGoshuin: (id) => goshuinRecords.some((record) => record.shrineId === id),
+  addGoshuinRecord: (record) => {
+    writes += 1;
+    goshuinRecords.push(record);
+    return true;
+  },
+});
+
+const first = await passport.addGoshuin({ id: "ise-jingu", title: "伊勢神宮", collectedAtISO: "2026-12-17T03:00:00.000Z", source: "culture-island" });
+check("首次收藏成功", first.ok === true);
+const second = await passport.addGoshuin({ id: "ise-jingu", title: "伊勢神宮", collectedAtISO: "2026-12-18T03:00:00.000Z", source: "culture-island" });
+check("重複收藏回報 already-collected", second.ok === true && second.reason === "already-collected", second);
+check("重複收藏不重複寫入", writes === 1 && goshuinRecords.length === 1, writes);
+check("收藏寫入令和標籤", goshuinRecords[0]?.eraLabel === "令和八年十二月十七日", goshuinRecords[0]?.eraLabel);
+
+const unknown = await passport.addGoshuin({ id: "no-such-shrine", title: "?", collectedAtISO: "2026-12-17T03:00:00.000Z", source: "culture-island" });
+check("未知神社被拒絕", unknown.ok === false && unknown.reason === "unknown-shrine", unknown);
+const mismatch = await passport.addGoshuin({ id: "ise-jingu", title: "地理達人", collectedAtISO: "2026-12-17T03:00:00.000Z", source: "geography-master" });
+check("地理達人 ID 不符被拒絕", mismatch.ok === false && mismatch.reason === "geography-master-id-mismatch", mismatch);
+const preReiwa = await passport.addGoshuin({ id: "shimogamo", title: "下鴨神社", collectedAtISO: "2019-04-30T03:00:00.000Z", source: "culture-island" });
+check("令和以前不可發行御朱印", preReiwa.ok === false && preReiwa.reason === "before-reiwa", preReiwa);
+const master = await passport.addGoshuin({ id: GEOGRAPHY_MASTER_GOSHUIN_ID, title: "地理達人", collectedAtISO: "2026-12-17T03:00:00.000Z", source: "geography-master" });
+check("地理達人御朱印可發行", master.ok === true, master);
+check("護照共 2 筆（神社 + 地理達人）", passport.getGoshuinRecords().length === 2, passport.getGoshuinRecords().length);
+
+const unlocked = new Set<string>();
+let grants = 0;
+const wardrobe = createAvatarWardrobeAdapter({
+  getUnlockedItemIds: () => [...unlocked],
+  hasItem: (itemId) => COSMETIC_ITEMS.some((item) => item.id === itemId),
+  grantItem: (itemId) => {
+    grants += 1;
+    unlocked.add(itemId);
+    return true;
+  },
+});
+const unlockFirst = await wardrobe.unlockItem("pet:matcha-bowl");
+check("免費解鎖成功", unlockFirst.ok === true);
+const unlockAgain = await wardrobe.unlockItem("pet:matcha-bowl");
+check("重複解鎖回報 already-unlocked", unlockAgain.ok === true && unlockAgain.reason === "already-unlocked", unlockAgain);
+check("重複解鎖不重複授予", grants === 1, grants);
+const unlockUnknown = await wardrobe.unlockItem("pet:dragon");
+check("未知道具被拒絕", unlockUnknown.ok === false && unlockUnknown.reason === "unknown-item", unlockUnknown);
+
+const rejectingPassport = createPassportAdapter({
+  getGoshuinRecords: () => [],
+  hasGoshuin: () => false,
+  addGoshuinRecord: () => false,
+});
+const writeFailed = await rejectingPassport.addGoshuin({ id: "asakusa", title: "淺草神社", collectedAtISO: "2026-12-17T03:00:00.000Z", source: "culture-island" });
+check("寫入失敗回報 write-failed", writeFailed.ok === false && writeFailed.reason === "write-failed", writeFailed);
+
+const rejectingWardrobe = createAvatarWardrobeAdapter({
+  getUnlockedItemIds: () => [],
+  hasItem: (itemId) => COSMETIC_ITEMS.some((item) => item.id === itemId),
+  grantItem: () => false,
+});
+const grantRejected = await rejectingWardrobe.unlockItem("outfit:indigo-dye-haori");
+check("授予失敗回報 grant-rejected", grantRejected.ok === false && grantRejected.reason === "grant-rejected", grantRejected);
+
+// ---------------------------------------------------------------- persistence
+section("9. 持久化與遷移");
+const [cultureKeyExpected, passportKey] = ["jli-culture-progress", "jli-progress"];
+const cultureKey = String(CULTURE_STORAGE_KEY);
+check("文化進度 key 與既有 passport key 分離", cultureKey === cultureKeyExpected && cultureKey !== passportKey, cultureKey);
+
+class MemoryStorage implements CultureStorageLike {
+  map = new Map<string, string>();
+  writes: string[] = [];
+  getItem(key: string) { return this.map.get(key) ?? null; }
+  setItem(key: string, value: string) { this.writes.push(key); this.map.set(key, value); }
+}
+
+const storage = new MemoryStorage();
+check("無資料回傳預設", loadCultureProgress(storage).diagnostics.includes("empty"));
+storage.map.set(CULTURE_STORAGE_KEY, "{not json");
+check("壞 JSON 回退預設", loadCultureProgress(storage).diagnostics.includes("bad-json"));
+storage.map.set(CULTURE_STORAGE_KEY, JSON.stringify({ schemaVersion: 99, exploredPrefectureIds: ["tokyo"] }));
+const unknownVersion = loadCultureProgress(storage);
+check("未知版本回退預設並診斷", unknownVersion.progress.exploredPrefectureIds.length === 0
+  && unknownVersion.diagnostics.some((d) => d.startsWith("unsupported-schema-version")));
+
+const legacy = migrateCultureProgress({
+  exploredPrefectureIds: ["tokyo", "nowhere", 42],
+  completedCraftIds: ["matcha", "bogus"],
+  collectedGoshuin: [
+    { shrineId: "ise-jingu", collectedAtISO: "2026-01-02T00:00:00.000Z", eraLabel: "令和八年一月二日", designVersion: 1 },
+    { shrineId: "ise-jingu", collectedAtISO: "2026-01-03T00:00:00.000Z", eraLabel: "令和八年一月三日", designVersion: 1 },
+    { shrineId: "bad-date", collectedAtISO: "not-a-date", eraLabel: "x", designVersion: 1 },
+    null,
+  ],
+  geographyQuizBestStreak: -3,
+});
+check("舊資料保留合法縣市", legacy.progress.exploredPrefectureIds.join(",") === "tokyo", legacy.progress.exploredPrefectureIds);
+check("舊資料保留合法工藝", legacy.progress.completedCraftIds.join(",") === "matcha", legacy.progress.completedCraftIds);
+check("御朱印去重並剔除壞資料", legacy.progress.collectedGoshuin.length === 1, legacy.progress.collectedGoshuin.length);
+check("負數 streak 歸零", legacy.progress.geographyQuizBestStreak === 0);
+check("缺 schemaVersion 有診斷", legacy.diagnostics.some((d) => d.startsWith("missing-schema-version")));
+
+const roundtrip: CultureProgress = {
+  ...createDefaultCultureProgress(),
+  exploredPrefectureIds: ["tokyo", "kyoto"],
+  completedCraftIds: ["indigo"],
+  collectedGoshuin: [{ shrineId: "ise-jingu", collectedAtISO: "2026-01-02T00:00:00.000Z", eraLabel: "令和八年一月二日", designVersion: 1 }],
+};
+check("寫入成功", saveCultureProgress(storage, roundtrip) === true);
+check("只寫入文化進度 key", storage.writes.every((key) => key === CULTURE_STORAGE_KEY), storage.writes);
+const reloaded = loadCultureProgress(storage);
+check("讀回內容一致", JSON.stringify(reloaded.progress) === JSON.stringify(roundtrip), reloaded.progress);
+check("讀回無診斷", reloaded.diagnostics.length === 0, reloaded.diagnostics);
+
+console.log(`\n${failures === 0 ? "PASS" : "FAIL"}: ${checks - failures}/${checks} checks passed`);
+if (failures > 0) process.exit(1);

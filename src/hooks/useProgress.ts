@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CharacterAppearance, UserProgress } from '../types';
+import type { GoshuinRecord } from '../features/culture/types';
 import {
   COSMETIC_ITEMS,
   DEFAULT_APPEARANCE,
@@ -28,6 +29,7 @@ const initial: UserProgress = {
   purchasedSouvenirIds: [],
   appearance: DEFAULT_APPEARANCE,
   dailyBottleCompletions: 0,
+  culturalGoshuin: [],
   updatedAt: new Date().toISOString(),
 };
 
@@ -83,6 +85,7 @@ export function useProgress() {
           ...parsed,
           unlockedCosmetics: mergeUnlocked(parsed.unlockedCosmetics),
           purchasedSouvenirIds: parsed.purchasedSouvenirIds ?? [],
+          culturalGoshuin: parsed.culturalGoshuin ?? [],
           appearance: mergeAppearance(parsed.appearance ?? (legacyLook ? JSON.parse(legacyLook) : null)),
         });
       } else if (legacyLook) {
@@ -100,6 +103,7 @@ export function useProgress() {
         ...updated,
         unlockedCosmetics: mergeUnlocked(updated.unlockedCosmetics),
         purchasedSouvenirIds: updated.purchasedSouvenirIds ?? [],
+        culturalGoshuin: updated.culturalGoshuin ?? [],
         appearance: mergeAppearance(updated.appearance),
         updatedAt: new Date().toISOString(),
       };
@@ -199,7 +203,8 @@ export function useProgress() {
   }, [save]);
 
   const purchaseCosmetic = useCallback((id: string, price: number): boolean => {
-    if (!COSMETIC_ITEMS.some((item) => item.id === id)) return false;
+    const item = COSMETIC_ITEMS.find((entry) => entry.id === id);
+    if (!item || item.eventLimited) return false;
     const current = progressRef.current;
     if (current.unlockedCosmetics.includes(id) || current.coins < price) return false;
     save((value) => (value.unlockedCosmetics.includes(id) || value.coins < price
@@ -249,6 +254,29 @@ export function useProgress() {
     return newlyVisited;
   }, [save]);
 
+  /** 免費解鎖活動限定配件（工藝獎勵用）：不扣金幣、冪等，非活動限定道具一律拒絕。 */
+  const grantCosmetic = useCallback((id: string): boolean => {
+    const item = COSMETIC_ITEMS.find((entry) => entry.id === id);
+    if (!item || !item.eventLimited) return false;
+    if (progressRef.current.unlockedCosmetics.includes(id)) return true;
+    save((value) => (value.unlockedCosmetics.includes(id)
+      ? value
+      : { ...value, unlockedCosmetics: [...value.unlockedCosmetics, id] }));
+    return true;
+  }, [save]);
+
+  /** 寫入文化島御朱印（冪等：同 shrineId 不重複寫入），成功才回傳 true。 */
+  const collectCulturalGoshuin = useCallback((record: GoshuinRecord): boolean => {
+    if (!record.shrineId) return false;
+    if ((progressRef.current.culturalGoshuin ?? []).some((entry) => entry.shrineId === record.shrineId)) return true;
+    save((value) => {
+      const existing = value.culturalGoshuin ?? [];
+      if (existing.some((entry) => entry.shrineId === record.shrineId)) return value;
+      return { ...value, culturalGoshuin: [...existing, record] };
+    });
+    return true;
+  }, [save]);
+
   const importProgress = useCallback((jsonOrCode: string) => {
     const parsed = decodeSaveCode(jsonOrCode);
     save(() => ({
@@ -256,6 +284,7 @@ export function useProgress() {
       ...parsed,
       unlockedCosmetics: mergeUnlocked(parsed.unlockedCosmetics),
       purchasedSouvenirIds: parsed.purchasedSouvenirIds ?? [],
+      culturalGoshuin: parsed.culturalGoshuin ?? [],
       appearance: mergeAppearance(parsed.appearance),
     }));
   }, [save]);
@@ -273,6 +302,8 @@ export function useProgress() {
     claimDailyBottleReward,
     setAppearance,
     purchaseCosmetic,
+    grantCosmetic,
+    collectCulturalGoshuin,
     purchaseSouvenir,
     addCoins,
     visitSpot,
