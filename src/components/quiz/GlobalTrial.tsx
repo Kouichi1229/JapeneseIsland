@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import type { QuizItem } from '../../types';
 import { islands } from '../../data/islands';
 import { useProgress } from '../../hooks/useProgress';
+import QuizFlashcard from './QuizFlashcard';
 import qKana from '../../data/quizzes/kana-island';
 import qParticle from '../../data/quizzes/particle-island';
 import qVerb from '../../data/quizzes/verb-island';
@@ -70,7 +71,6 @@ function drawQuestions(): TrialQuestion[] {
 export default function GlobalTrial() {
   const [questions, setQuestions] = useState<TrialQuestion[]>([]);
   const [index, setIndex] = useState(0);
-  const [selected, setSelected] = useState<string | null>(null);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [started, setStarted] = useState(false);
   const { markQuiz } = useProgress();
@@ -86,15 +86,12 @@ export default function GlobalTrial() {
   const start = () => {
     setQuestions(drawQuestions());
     setIndex(0);
-    setSelected(null);
     setAttempts([]);
     setStarted(true);
   };
 
-  const choose = (choice: string) => {
-    if (!current || selected !== null) return;
-    const correct = current.item.correctAnswers.includes(choice);
-    setSelected(choice);
+  const recordAnswer = (correct: boolean) => {
+    if (!current) return;
     setAttempts((previous) => [...previous, { question: current, correct }]);
     markQuiz(current.item.id, correct, current.item.islandId);
   };
@@ -105,11 +102,9 @@ export default function GlobalTrial() {
       return;
     }
     setIndex((previous) => previous + 1);
-    setSelected(null);
   };
 
   const islandName = current ? islands.find((island) => island.id === current.item.islandId)?.name ?? '未知島嶼' : '';
-  const isCorrect = current && selected !== null && current.item.correctAnswers.includes(selected);
 
   return <section className="global-trial">
     <div className="global-trial-heading">
@@ -122,20 +117,21 @@ export default function GlobalTrial() {
     {started && current && <div className="trial-play">
       <div className="trial-progress-row"><strong>第 {index + 1} / 15 題</strong><span>來自：{islandName} · {current.item.jlptLevel}</span></div>
       <div className="trial-progress-track"><div style={{ width: `${((index + 1) / 15) * 100}%` }} /></div>
-      <h3>{current.item.question}</h3>
-      <div className="trial-options">{current.options.map((option, optionIndex) => {
-        const isAnswer = current.item.correctAnswers.includes(option);
-        const chosen = selected === option;
-        const resultClass = selected === null ? '' : isAnswer ? 'correct' : chosen ? 'incorrect' : 'muted';
-        return <button key={`${option}-${optionIndex}`} className={`trial-option ${resultClass}`} disabled={selected !== null} onClick={() => choose(option)}>
-          <span>{String.fromCharCode(65 + optionIndex)}</span>{option}
-        </button>;
-      })}</div>
-      {selected !== null && <div className={`trial-feedback ${isCorrect ? 'correct' : 'incorrect'}`}>
-        <strong>{isCorrect ? '答對了！' : `答錯了，正解：${current.item.correctAnswers.join('／')}`}</strong>
-        <p>{current.item.explanation}</p>
-        <button className="trial-next" onClick={next}>{index === 14 ? '查看成績單' : '下一題 →'}</button>
-      </div>}
+      <QuizFlashcard
+        key={current.item.id}
+        quiz={current.item}
+        options={current.options}
+        index={index}
+        total={15}
+        variant="trial"
+        sourceLabel={islandName}
+        allowRetry={false}
+        showCoinReward={false}
+        onAnswer={(correct) => recordAnswer(correct)}
+        onNext={next}
+        nextLabel={index === 14 ? '查看成績單' : '下一題'}
+        backNextLabel={index === 14 ? '查看成績單' : '記住了，下一題'}
+      />
     </div>}
 
     {!started && attempts.length === 15 && <div className="trial-results">

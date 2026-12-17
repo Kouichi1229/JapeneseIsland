@@ -55,6 +55,26 @@ function buildFoamBubbles(): FoamBubble[] {
 
 const FOAM_BUBBLES = buildFoamBubbles();
 
+function buildFineFoamBubbles(): FoamBubble[] {
+  let seed = 778899;
+  const random = () => {
+    seed = (seed * 1103515245 + 12345) >>> 0;
+    return seed / 4294967296;
+  };
+  return Array.from({ length: 86 }, () => {
+    const angle = random() * Math.PI * 2;
+    const radius = Math.sqrt(random()) * 72;
+    return {
+      x: 100 + Math.cos(angle) * radius,
+      y: 100 + Math.sin(angle) * radius,
+      r: 1.1 + random() * 2.3,
+      order: random(),
+    };
+  }).sort((a, b) => a.order - b.order);
+}
+
+const FINE_FOAM_BUBBLES = buildFineFoamBubbles();
+
 export interface MatchaWhiskGameProps {
   craft: CraftDefinition;
   onFinished: () => void;
@@ -213,6 +233,7 @@ export default function MatchaWhiskGame({ craft, onFinished }: MatchaWhiskGamePr
   const teaCenter = mixHex("#2e4a1c", "#a9d878", progress);
   const teaEdge = mixHex("#1c3112", "#c6e39b", progress);
   const foamCount = Math.floor(progress * FOAM_BUBBLES.length);
+  const fineFoamCount = Math.floor(Math.max(0, progress - 0.18) / 0.82 * FINE_FOAM_BUBBLES.length);
 
   return <div className="matcha-game">
     <ol className="craft-step-track" aria-label="抹茶點茶步驟">
@@ -315,6 +336,7 @@ export default function MatchaWhiskGame({ craft, onFinished }: MatchaWhiskGamePr
             <ellipse cx="76" cy="72" rx="34" ry="22" fill="#ffffff" opacity={0.12 + 0.14 * (1 - progress)} />
             <g clipPath="url(#matcha-tea-clip)">
               <circle cx="100" cy="100" r={18 + progress * 62} fill="url(#matcha-foam)" opacity={0.15 + progress * 0.8} />
+              <circle className="matcha-foam-sheen" cx="100" cy="100" r={10 + progress * 60} fill="url(#matcha-foam-sheen)" opacity={Math.max(0, progress - 0.1)} />
               {FOAM_BUBBLES.slice(0, foamCount).map((bubble, index) => <circle
                 key={`bubble-${index}`}
                 cx={bubble.x}
@@ -324,6 +346,14 @@ export default function MatchaWhiskGame({ craft, onFinished }: MatchaWhiskGamePr
                 stroke="#ffffff"
                 strokeWidth="0.5"
                 opacity="0.88"
+              />)}
+              {FINE_FOAM_BUBBLES.slice(0, fineFoamCount).map((bubble, index) => <circle
+                key={`fine-bubble-${index}`}
+                cx={bubble.x}
+                cy={bubble.y}
+                r={bubble.r}
+                fill="url(#matcha-fine-bubble)"
+                opacity="0.82"
               />)}
             </g>
             <circle cx="100" cy="100" r="78" fill="none" stroke="#8a744f" strokeWidth="1.4" opacity="0.45" />
@@ -355,6 +385,7 @@ export default function MatchaWhiskGame({ craft, onFinished }: MatchaWhiskGamePr
             <circle cx="100" cy="100" r="78" fill="url(#matcha-tea)" />
             <g clipPath="url(#matcha-tea-clip)">
               <circle cx="100" cy="100" r="78" fill="url(#matcha-foam)" opacity="0.9" />
+              <circle className="matcha-foam-sheen" cx="100" cy="100" r="70" fill="url(#matcha-foam-sheen)" opacity="0.9" />
               {FOAM_BUBBLES.map((bubble, index) => <circle
                 key={`done-bubble-${index}`}
                 cx={bubble.x}
@@ -364,6 +395,14 @@ export default function MatchaWhiskGame({ craft, onFinished }: MatchaWhiskGamePr
                 stroke="#ffffff"
                 strokeWidth="0.5"
                 opacity="0.9"
+              />)}
+              {FINE_FOAM_BUBBLES.map((bubble, index) => <circle
+                key={`done-fine-bubble-${index}`}
+                cx={bubble.x}
+                cy={bubble.y}
+                r={bubble.r}
+                fill="url(#matcha-fine-bubble)"
+                opacity="0.84"
               />)}
             </g>
             <circle cx="100" cy="100" r="78" fill="none" stroke="#8a744f" strokeWidth="1.4" opacity="0.45" />
@@ -404,6 +443,16 @@ function MatchaDefs({ teaCenter, teaEdge }: { teaCenter: string; teaEdge: string
       <stop offset="0%" stopColor="#ffffff" />
       <stop offset="60%" stopColor="#f2fbe0" />
       <stop offset="100%" stopColor="#cfe7ac" />
+    </radialGradient>
+    <radialGradient id="matcha-fine-bubble" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stopColor="#ffffff" stopOpacity="0.98" />
+      <stop offset="55%" stopColor="#eaf8cf" stopOpacity="0.9" />
+      <stop offset="100%" stopColor="#b9d98d" stopOpacity="0.55" />
+    </radialGradient>
+    <radialGradient id="matcha-foam-sheen" cx="38%" cy="30%" r="62%">
+      <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
+      <stop offset="55%" stopColor="#dff4bd" stopOpacity="0.22" />
+      <stop offset="100%" stopColor="#a9d878" stopOpacity="0" />
     </radialGradient>
     <linearGradient id="chasen-bamboo" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stopColor="#b98d4e" />

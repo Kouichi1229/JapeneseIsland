@@ -61,6 +61,28 @@ function groovePath(angleDeg: number, length: number): string {
   return `M ${x1.toFixed(2)} ${y1.toFixed(2)} Q ${cx.toFixed(2)} ${cy.toFixed(2)} ${x2.toFixed(2)} ${y2.toFixed(2)}`;
 }
 
+function polarPoint(radius: number, degrees: number): Point {
+  const radians = (degrees * Math.PI) / 180;
+  return { x: 100 + Math.cos(radians) * radius, y: 100 + Math.sin(radians) * radius };
+}
+
+/** 三角棒壓出的立體花瓣輪廓：由中心向外張開的飽滿水滴形。 */
+function petalPath(angleDeg: number, length: number): string {
+  const ratio = clamp(length, 0, 1);
+  const inner = 8;
+  const outer = 12 + ratio * 44;
+  const halfSpread = 13 + ratio * 9;
+  const shoulder = (inner + outer) * 0.56;
+  const baseLeft = polarPoint(inner, angleDeg - 5);
+  const baseRight = polarPoint(inner, angleDeg + 5);
+  const shoulderLeft = polarPoint(shoulder, angleDeg - halfSpread);
+  const shoulderRight = polarPoint(shoulder, angleDeg + halfSpread);
+  const tip = polarPoint(outer, angleDeg);
+  return `M ${baseLeft.x.toFixed(2)} ${baseLeft.y.toFixed(2)}`
+    + ` Q ${shoulderLeft.x.toFixed(2)} ${shoulderLeft.y.toFixed(2)} ${tip.x.toFixed(2)} ${tip.y.toFixed(2)}`
+    + ` Q ${shoulderRight.x.toFixed(2)} ${shoulderRight.y.toFixed(2)} ${baseRight.x.toFixed(2)} ${baseRight.y.toFixed(2)} Z`;
+}
+
 export interface WagashiSculptGameProps {
   craft: CraftDefinition;
   onFinished: () => void;
@@ -73,6 +95,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
   const [notice, setNotice] = useState<string | null>(null);
   const [kneadPoint, setKneadPoint] = useState<Point | null>(null);
   const [pressPreview, setPressPreview] = useState<{ angle: number; length: number } | null>(null);
+  const [pressPoint, setPressPoint] = useState<Point | null>(null);
 
   const kneadingRef = useRef(false);
   const lastAngleRef = useRef(0);
@@ -153,6 +176,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
     pressingRef.current = true;
     pressPreviewRef.current = { angle: angleOf(point), length: 0 };
     setPressPreview(pressPreviewRef.current);
+    setPressPoint(point);
     setNotice(null);
     playIslandTap();
   };
@@ -164,6 +188,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
     const length = clamp(Math.hypot(point.x - 100, point.y - 100) / 56, 0, 1);
     pressPreviewRef.current = { angle, length };
     setPressPreview({ angle, length });
+    setPressPoint(point);
   };
 
   const handlePressUp = (event: ReactPointerEvent<SVGSVGElement>) => {
@@ -174,6 +199,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
     const preview = pressPreviewRef.current;
     pressPreviewRef.current = null;
     setPressPreview(null);
+    setPressPoint(null);
     if (!preview || preview.length < WAGASHI_PRESS_MIN_LENGTH) return;
     setState((value) => (value ? addWagashiPress(value, preview.angle, preview.length) : value));
     const percent = toPercent(
@@ -286,6 +312,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
           state={state}
           mode="press"
           pressPreview={pressPreview}
+          pressPoint={pressPoint}
           handlers={{
             onPointerDown: handlePressDown,
             onPointerMove: handlePressMove,
@@ -374,10 +401,11 @@ interface WagashiCanvasProps {
   doughPath?: string;
   kneadPoint?: Point | null;
   pressPreview?: { angle: number; length: number } | null;
+  pressPoint?: Point | null;
   handlers?: CanvasHandlers;
 }
 
-function WagashiCanvas({ season, state, mode, doughPath, kneadPoint, pressPreview, handlers }: WagashiCanvasProps) {
+function WagashiCanvas({ season, state, mode, doughPath, kneadPoint, pressPreview, pressPoint, handlers }: WagashiCanvasProps) {
   const interactive = mode !== "done";
   const showPetals = mode !== "shape";
   const remainingSlots = getWagashiPetalAngles().filter((_, index) => (
@@ -393,11 +421,26 @@ function WagashiCanvas({ season, state, mode, doughPath, kneadPoint, pressPrevie
   >
     <defs>
       <radialGradient id="wagashi-skin" cx="40%" cy="34%" r="70%">
-        <stop offset="0%" stopColor={mixHex(season.petalColor, season.accentColor, 0.45)} stopOpacity="0.94" />
-        <stop offset="42%" stopColor={season.petalColor} stopOpacity="0.92" />
-        <stop offset="80%" stopColor="#fffaf2" stopOpacity="0.94" />
+        <stop offset="0%" stopColor={mixHex(season.petalColor, season.accentColor, 0.55)} stopOpacity="0.8" />
+        <stop offset="44%" stopColor={season.petalColor} stopOpacity="0.86" />
+        <stop offset="78%" stopColor="#fffaf2" stopOpacity="0.92" />
         <stop offset="100%" stopColor="#ffffff" stopOpacity="0.98" />
       </radialGradient>
+      <radialGradient id="wagashi-filling" cx="50%" cy="50%" r="58%">
+        <stop offset="0%" stopColor={mixHex(season.accentColor, "#6d2f1f", 0.5)} stopOpacity="0.62" />
+        <stop offset="52%" stopColor={season.accentColor} stopOpacity="0.34" />
+        <stop offset="100%" stopColor={season.petalColor} stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id="wagashi-groove" x1="0" y1="0" x2="0.9" y2="1">
+        <stop offset="0%" stopColor="#fff3e6" stopOpacity="0.9" />
+        <stop offset="46%" stopColor={mixHex(season.accentColor, "#ffffff", 0.28)} stopOpacity="0.5" />
+        <stop offset="100%" stopColor={mixHex(season.accentColor, "#4a1f10", 0.38)} stopOpacity="0.58" />
+      </linearGradient>
+      <linearGradient id="wagashi-bamboo" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#f3dda6" />
+        <stop offset="50%" stopColor="#d9b26a" />
+        <stop offset="100%" stopColor="#a97b3f" />
+      </linearGradient>
       <radialGradient id="wagashi-highlight" cx="50%" cy="50%" r="50%">
         <stop offset="0%" stopColor="#ffffff" stopOpacity="0.72" />
         <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
@@ -434,14 +477,20 @@ function WagashiCanvas({ season, state, mode, doughPath, kneadPoint, pressPrevie
     <ellipse cx="100" cy={mode === "done" ? 104 : 112} rx="52" ry="13" fill="#5b3a1e" opacity="0.16" />
 
     {mode === "shape"
-      ? <path
-        d={doughPath ?? buildWagashiDoughPath(season.id, 0)}
-        fill="url(#wagashi-skin)"
-        stroke="#ecd9bf"
-        strokeWidth="1.4"
-        filter="url(#wagashi-soft-shadow)"
-      />
-      : <circle cx="100" cy="100" r="56" fill="url(#wagashi-skin)" stroke="#f1e3cd" strokeWidth="1.4" filter="url(#wagashi-soft-shadow)" />}
+      ? <g>
+        <path d={doughPath ?? buildWagashiDoughPath(season.id, 0)} fill="url(#wagashi-filling)" opacity="0.7" />
+        <path
+          d={doughPath ?? buildWagashiDoughPath(season.id, 0)}
+          fill="url(#wagashi-skin)"
+          stroke="#ecd9bf"
+          strokeWidth="1.4"
+          filter="url(#wagashi-soft-shadow)"
+        />
+      </g>
+      : <g>
+        <circle cx="100" cy="100" r="44" fill="url(#wagashi-filling)" opacity={mode === "done" ? 0.85 : 0.7} />
+        <circle cx="100" cy="100" r="56" fill="url(#wagashi-skin)" stroke="#f1e3cd" strokeWidth="1.4" filter="url(#wagashi-soft-shadow)" />
+      </g>}
 
     <ellipse cx="82" cy="80" rx="24" ry="15" fill="url(#wagashi-highlight)" opacity={mode === "shape" ? 0.5 : 0.62} />
     <ellipse cx="118" cy="120" rx="20" ry="10" fill="#7a4a2a" opacity="0.08" />
@@ -466,11 +515,13 @@ function WagashiCanvas({ season, state, mode, doughPath, kneadPoint, pressPrevie
 
     {showPetals && <g>
       {state.pressStrokes.map((stroke, index) => {
-        const d = groovePath(stroke.angle, stroke.length);
+        const d = petalPath(stroke.angle, stroke.length);
+        const crease = groovePath(stroke.angle, stroke.length);
         return <g key={`groove-${index}`}>
-          <path d={d} fill="none" stroke="#6d3b22" strokeWidth="7.5" strokeLinecap="round" opacity="0.2" />
-          <path d={d} fill="none" stroke="#8a4a2c" strokeWidth="3.4" strokeLinecap="round" opacity="0.36" />
-          <path d={d} fill="none" stroke="#fff8ef" strokeWidth="1.5" strokeLinecap="round" opacity="0.55" transform="translate(1.4 -1.4)" />
+          <path d={d} fill="#5a2d17" opacity="0.2" transform="translate(1.8 2.6)" />
+          <path d={d} fill="url(#wagashi-groove)" opacity="0.72" />
+          <path d={crease} fill="none" stroke="#6d3b22" strokeWidth="2.2" strokeLinecap="round" opacity="0.42" />
+          <path d={crease} fill="none" stroke="#fff8ef" strokeWidth="1.1" strokeLinecap="round" opacity="0.6" transform="translate(1.2 -1.2)" />
         </g>;
       })}
     </g>}
@@ -491,9 +542,11 @@ function WagashiCanvas({ season, state, mode, doughPath, kneadPoint, pressPrevie
         />;
       })}
       {pressPreview && <g>
+        <path d={petalPath(pressPreview.angle, pressPreview.length)} fill="url(#wagashi-groove)" opacity="0.4" />
         <path d={groovePath(pressPreview.angle, pressPreview.length)} fill="none" stroke="#6d3b22" strokeWidth="5" strokeLinecap="round" opacity="0.28" />
         <path d={groovePath(pressPreview.angle, pressPreview.length)} fill="none" stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" opacity="0.5" />
       </g>}
+      {pressPoint && <PressTool point={pressPoint} angle={pressPreview?.angle ?? 0} />}
     </g>}
 
     {(mode === "gold" || mode === "done") && <g>
@@ -528,4 +581,18 @@ function WagashiCanvas({ season, state, mode, doughPath, kneadPoint, pressPrevie
       <path d="M 66 118 l 2 5 l 5 2 l -5 2 l -2 5 l -2 -5 l -5 -2 l 5 -2 z" fill="#fff3c2" opacity="0.7" />
     </g>}
   </svg>;
+}
+
+function PressTool({ point, angle }: { point: Point; angle: number }) {
+  return <g
+    transform={`translate(${point.x.toFixed(2)} ${point.y.toFixed(2)}) rotate(${angle.toFixed(1)})`}
+    className="wagashi-press-tool"
+    pointerEvents="none"
+  >
+    <path d="M 0 0 L 12 -7 L 52 -5 L 52 5 L 12 7 Z" fill="url(#wagashi-bamboo)" stroke="#8a6532" strokeWidth="1" />
+    <path d="M 0 0 L 12 -7 L 12 7 Z" fill="#f6e6bd" opacity="0.9" />
+    <path d="M 15 -3 L 48 -3" stroke="#fff8e8" strokeWidth="1.2" opacity="0.6" />
+    <path d="M 15 3 L 48 3" stroke="#8a6532" strokeWidth="0.8" opacity="0.4" />
+    <circle cx="0" cy="0" r="2.4" fill="#6d4a24" />
+  </g>;
 }
