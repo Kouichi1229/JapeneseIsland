@@ -523,6 +523,21 @@ function Landmark({ item, theme }: { item: (typeof islands)[number]; theme: Worl
       <DomeLightBeams radius={radius} />
       <GlowOrb position={[0, radius * 0.5, 0]} color="#ff9ad8" size={0.5} />
     </group>;
+    case 'japan-map': return <group scale={Math.max(1, radius / 6.4)}>
+      {/* 日本地理觀光島：木座上的微縮列島與迷你鳥居 */}
+      <mesh position={[0, 0.62, 0]} castShadow><cylinderGeometry args={[2.5, 2.75, 0.5, 8]} /><meshStandardMaterial color="#d8c19b" roughness={0.9} flatShading /></mesh>
+      {[
+        { position: [-0.95, 1.24, -0.6] as [number, number, number], radius: 0.52, height: 0.78, color: '#7fb2d9' },
+        { position: [-0.3, 1.16, -0.1] as [number, number, number], radius: 0.42, height: 0.6, color: '#84c2a3' },
+        { position: [0.28, 1.22, 0.34] as [number, number, number], radius: 0.5, height: 0.72, color: '#f0c368' },
+        { position: [0.95, 1.1, 0.82] as [number, number, number], radius: 0.36, height: 0.5, color: '#c58bd4' },
+      ].map((island) => <mesh key={`geo-islet-${island.color}`} position={island.position} castShadow>
+        <coneGeometry args={[island.radius, island.height, 6]} />
+        <meshStandardMaterial color={island.color} roughness={0.9} flatShading />
+      </mesh>)}
+      <mesh position={[0.28, 1.72, 0.34]}><coneGeometry args={[0.16, 0.22, 6]} /><meshStandardMaterial color="#f4f8ff" roughness={0.9} flatShading /></mesh>
+      <Torii position={[-0.6, 0.88, 0.62]} scale={0.42} />
+    </group>;
     case 'canal': return <group scale={Math.max(1, radius / 6)}>
       {/* 四季彩運河島：狹長藍色水道、和風小木橋與四季樹影 */}
       <mesh position={[0, 0.63, 0]}><boxGeometry args={[1.7, 0.08, 8.6]} /><meshStandardMaterial color="#5fb7cd" roughness={0.2} metalness={0.35} /></mesh>

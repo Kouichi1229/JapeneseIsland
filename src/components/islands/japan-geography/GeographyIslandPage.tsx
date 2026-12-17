@@ -1,0 +1,131 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import type { Island } from "@/types";
+import { useMobileViewport } from "@/hooks/useMobileViewport";
+import { useCultureProgress } from "@/features/culture/hooks/useCultureProgress";
+import { GEOGRAPHY_MASTER_GOSHUIN_ID, MAP_DISCLAIMER_ZH } from "@/features/culture/constants";
+import { PREFECTURES, PREFECTURE_BY_ID, getRegion } from "@/features/culture/selectors";
+import type { JapanRegionId, PrefectureId } from "@/features/culture/types";
+import GeographyIslandScene from "./GeographyIslandScene";
+import RegionSelector from "./RegionSelector";
+import PrefectureInfoPanel from "./PrefectureInfoPanel";
+import GeographyQuiz from "@/components/minigames/geography/GeographyQuiz";
+import SilhouetteQuiz from "@/components/minigames/geography/SilhouetteQuiz";
+
+/**
+ * 日本地理觀光島頁面（掛在既有 /island/japan-geography 動態路由下）。
+ *
+ * 3D 場景與 2D 資訊卡分離：Canvas 只佔自己的容器，資訊卡、地區選單與 Modal 都是
+ * 一般 DOM，因此手機不會被 WebGL 圖層攔截點擊。
+ */
+export default function GeographyIslandPage({ island }: { island: Island }) {
+  const mobile = useMobileViewport();
+  const culture = useCultureProgress();
+  const [focusRegion, setFocusRegion] = useState<JapanRegionId | null>(null);
+  const [selectedId, setSelectedId] = useState<PrefectureId | null>(null);
+  const [quizOpen, setQuizOpen] = useState(false);
+  const [silhouetteOpen, setSilhouetteOpen] = useState(false);
+  const infoPanelRef = useRef<HTMLDivElement>(null);
+
+  const { markPrefectureExplored } = culture;
+  useEffect(() => {
+    if (selectedId) markPrefectureExplored(selectedId);
+  }, [selectedId, markPrefectureExplored]);
+
+  // 手機為單欄排版，資訊卡在場景下方；選取後自動捲到卡片，避免以為沒有反應。
+  useEffect(() => {
+    if (!selectedId || !mobile) return;
+    infoPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [selectedId, mobile]);
+
+  const selected = selectedId ? PREFECTURE_BY_ID[selectedId] ?? null : null;
+  const exploredSet = new Set(culture.exploredPrefectureIds);
+  const masterUnlocked = culture.geographyMasterGoshuinUnlocked
+    || culture.isGoshuinCollected(GEOGRAPHY_MASTER_GOSHUIN_ID);
+  const selectedRegion = selected ? getRegion(selected.regionId) : undefined;
+
+  const handleSelect = (id: PrefectureId | null) => {
+    setSelectedId(id);
+  };
+
+  const handleChipSelect = (id: PrefectureId) => {
+    setSelectedId(id);
+    const region = PREFECTURE_BY_ID[id]?.regionId;
+    if (region) setFocusRegion(region);
+  };
+
+  return <main className="island-page geo-island-page">
+    <Link href="/" className="back-link">← 返回群島地圖</Link>
+
+    <header className="island-heading geo-island-heading">
+      <p className="eyebrow">CULTURE ARCHIPELAGO · {island.landmarkName}</p>
+      <h1>{island.name}</h1>
+      <p>{island.description}</p>
+      <p className="geo-disclaimer-badge">⚠️ {MAP_DISCLAIMER_ZH}</p>
+      <div className="geo-island-stats">
+        <span>🧭 已探索 <b>{culture.exploredPrefectureIds.length}</b> / {PREFECTURES.length} 縣市</span>
+        <span>🔥 問答最佳連續 <b>{culture.geographyQuizBestStreak}</b> 題</span>
+        <span>🗾 剪影最佳連續 <b>{culture.silhouetteQuizBestStreak}</b> 題</span>
+        {masterUnlocked
+          ? <span className="geo-master-badge">🏅 地理達人御朱印已收藏</span>
+          : <span className="geo-master-hint">連續答對 3 題可解鎖地理達人御朱印</span>}
+      </div>
+    </header>
+
+    <div className="geo-challenge-launchers">
+      <button type="button" className="geo-launch-button" onClick={() => setQuizOpen(true)}>
+        🧭 旅遊願望與方位問答
+        <small>連續答對 3 題解鎖地理達人御朱印</small>
+      </button>
+      <button type="button" className="geo-launch-button" onClick={() => setSilhouetteOpen(true)}>
+        🗾 輪廓剪影猜謎
+        <small>一般模式／職人困難模式（隨機旋轉）</small>
+      </button>
+    </div>
+
+    <RegionSelector
+      focusRegion={focusRegion}
+      onFocus={setFocusRegion}
+      selectedId={selectedId}
+      onSelect={handleChipSelect}
+      exploredIds={culture.exploredPrefectureIds}
+    />
+
+    <div className="geo-stage">
+      <GeographyIslandScene
+        focusRegion={focusRegion}
+        selectedId={selectedId}
+        onSelect={handleSelect}
+        mobile={mobile}
+        active={!quizOpen && !silhouetteOpen}
+      />
+      <div ref={infoPanelRef}>
+        <PrefectureInfoPanel
+          prefecture={selected}
+          explored={selected ? exploredSet.has(selected.id) : false}
+          onClose={() => setSelectedId(null)}
+        />
+      </div>
+    </div>
+
+    {selected && selectedRegion && <p className="geo-selection-hint">
+      目前選取：{selectedRegion.nameJa}・{selected.nameJa}。可拖曳旋轉、滾輪或雙指縮放；點擊空白海面可取消選取。
+    </p>}
+
+    {quizOpen && <GeographyQuiz
+      onClose={() => setQuizOpen(false)}
+      onRecordAnswer={culture.recordGeographyAnswer}
+      onCollectMasterGoshuin={culture.collectGeographyMasterGoshuin}
+      bestStreak={culture.geographyQuizBestStreak}
+      masterUnlocked={masterUnlocked}
+    />}
+
+    {silhouetteOpen && <SilhouetteQuiz
+      onClose={() => setSilhouetteOpen(false)}
+      onRecordAnswer={culture.recordSilhouetteAnswer}
+      bestStreak={culture.silhouetteQuizBestStreak}
+    />}
+  </main>;
+}
