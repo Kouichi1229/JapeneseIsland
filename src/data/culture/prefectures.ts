@@ -17,6 +17,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     silhouetteHintJa: "エイ（マンタ）が泳いでいるような形をしています。",
     silhouetteHintZh: "輪廓像一隻正在游泳的魟魚（鬼蝠魟）。",
     tags: ["雪景", "溫泉", "海鮮"],
+    capitalJa: "札幌市", capitalZh: "札幌市",
+    areaKm2: 83424, populationApprox: "約 510 萬人",
+    festivals: [
+      { nameJa: "さっぽろ雪まつり", reading: "さっぽろゆきまつり", nameZh: "札幌雪祭", descriptionZh: "大通公園一帶林立大型雪像與冰雕。" },
+      { nameJa: "よさこいソーラン祭り", reading: "よさこいそーらんまつり", nameZh: "夜來索朗祭", descriptionZh: "札幌街頭的大型舞蹈隊伍遊行。" },
+    ],
   },
   {
     id: "aomori", nameJa: "青森県", reading: "あおもりけん", nameZh: "青森縣",
@@ -24,6 +30,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "弘前城", reading: "ひろさきじょう", nameZh: "弘前城", quizHintJa: "桜の名所として知られています。", descriptionZh: "以春季櫻花景觀聞名。" }],
     tags: ["蘋果", "祭典", "櫻花"],
+    capitalJa: "青森市", capitalZh: "青森市",
+    areaKm2: 9646, populationApprox: "約 120 萬人",
+    festivals: [
+      { nameJa: "青森ねぶた祭", reading: "あおもりねぶたまつり", nameZh: "青森睡魔祭", descriptionZh: "大型燈籠山車在夏夜遊行，是東北三大祭之一。" },
+      { nameJa: "弘前ねぷたまつり", reading: "ひろさきねぷたまつり", nameZh: "弘前睡魔祭", descriptionZh: "扇形燈籠繪畫與太鼓隊伍繞行弘前市街。" },
+    ],
   },
   {
     id: "iwate", nameJa: "岩手県", reading: "いわてけん", nameZh: "岩手縣",
@@ -31,6 +43,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "中尊寺金色堂", reading: "ちゅうそんじこんじきどう", nameZh: "中尊寺金色堂", quizHintJa: "金色に輝く阿弥陀堂で知られています。", descriptionZh: "以金色阿彌陀堂聞名的平安時代建築。" }],
     tags: ["世界遺產", "山岳", "蕎麥"],
+    capitalJa: "盛岡市", capitalZh: "盛岡市",
+    areaKm2: 15275, populationApprox: "約 116 萬人",
+    festivals: [
+      { nameJa: "盛岡さんさ踊り", reading: "もりおかさんさおどり", nameZh: "盛岡三颯舞", descriptionZh: "萬人太鼓與舞蹈隊伍的夏日祭典。" },
+      { nameJa: "チャグチャグ馬コ", reading: "ちゃぐちゃぐうまこ", nameZh: "查古查古馬子", descriptionZh: "裝飾鈴鐺的馬匹列隊遊行。" },
+    ],
   },
   {
     id: "miyagi", nameJa: "宮城県", reading: "みやぎけん", nameZh: "宮城縣",
@@ -38,6 +56,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "松島", reading: "まつしま", nameZh: "松島", quizHintJa: "多くの島々が浮かぶ景勝地です。", descriptionZh: "以群島海景聞名。" }],
     tags: ["仙台", "海景", "牛舌"],
+    capitalJa: "仙台市", capitalZh: "仙台市",
+    areaKm2: 7282, populationApprox: "約 230 萬人",
+    festivals: [
+      { nameJa: "仙台七夕まつり", reading: "せんだいたなばたまつり", nameZh: "仙台七夕祭", descriptionZh: "商店街掛滿大型七夕彩飾與紙鶴。" },
+      { nameJa: "青葉まつり", reading: "あおばまつり", nameZh: "青葉祭", descriptionZh: "重現伊達政宗時代的時代行列。" },
+    ],
   },
   {
     id: "akita", nameJa: "秋田県", reading: "あきたけん", nameZh: "秋田縣",
@@ -45,6 +69,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "角館武家屋敷通り", reading: "かくのだてぶけやしきどおり", nameZh: "角館武家屋敷通", quizHintJa: "黒板塀の武家屋敷が続きます。", descriptionZh: "保存完整的武家屋敷街道。" }],
     tags: ["武家屋敷", "秋田犬", "米"],
+    capitalJa: "秋田市", capitalZh: "秋田市",
+    areaKm2: 11638, populationApprox: "約 94 萬人",
+    festivals: [
+      { nameJa: "秋田竿燈まつり", reading: "あきたかんとうまつり", nameZh: "秋田竿燈祭", descriptionZh: "以竹竿撐起燈籠的平衡技藝，東北三大祭之一。" },
+      { nameJa: "男鹿のなまはげ", reading: "おがのなまはげ", nameZh: "男鹿生剝鬼", descriptionZh: "除夕夜扮鬼巡村的傳統行事。" },
+    ],
   },
   {
     id: "yamagata", nameJa: "山形県", reading: "やまがたけん", nameZh: "山形縣",
@@ -52,6 +82,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "蔵王の樹氷", reading: "ざおうのじゅひょう", nameZh: "藏王樹冰", quizHintJa: "冬に雪と霧が木を包みます。", descriptionZh: "冬季霧冰覆蓋樹木的奇景。" }],
     tags: ["樹冰", "櫻桃", "溫泉"],
+    capitalJa: "山形市", capitalZh: "山形市",
+    areaKm2: 9323, populationApprox: "約 104 萬人",
+    festivals: [
+      { nameJa: "山形花笠まつり", reading: "やまがたはながさまつり", nameZh: "山形花笠祭", descriptionZh: "花笠舞者隨囃子列隊遊行。" },
+      { nameJa: "上杉雪灯篭まつり", reading: "うえすぎゆきとうろうまつり", nameZh: "上杉雪燈籠祭", descriptionZh: "雪燈籠點亮米澤的冬季夜晚。" },
+    ],
   },
   {
     id: "fukushima", nameJa: "福島県", reading: "ふくしまけん", nameZh: "福島縣",
@@ -59,6 +95,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "鶴ヶ城", reading: "つるがじょう", nameZh: "鶴城", quizHintJa: "戊辰戦争を耐えた名城です。", descriptionZh: "以戊辰戰爭歷史聞名的名城。" }],
     tags: ["城堡", "溫泉", "水果"],
+    capitalJa: "福島市", capitalZh: "福島市",
+    areaKm2: 13784, populationApprox: "約 180 萬人",
+    festivals: [
+      { nameJa: "相馬野馬追", reading: "そうまのまうまい", nameZh: "相馬野馬追", descriptionZh: "甲冑武將與馬匹奔馳的傳統祭典。" },
+      { nameJa: "福島わらじまつり", reading: "ふくしまわらじまつり", nameZh: "福島草鞋祭", descriptionZh: "巨大草鞋遊行，祈求無病息災。" },
+    ],
   },
   {
     id: "ibaraki", nameJa: "茨城県", reading: "いばらきけん", nameZh: "茨城縣",
@@ -66,6 +108,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "偕楽園", reading: "かいらくえん", nameZh: "偕樂園", quizHintJa: "梅の名所として知られる庭園です。", descriptionZh: "以梅花聞名的日本庭園。" }],
     tags: ["梅花", "湖", "農業"],
+    capitalJa: "水戸市", capitalZh: "水戶市",
+    areaKm2: 6097, populationApprox: "約 285 萬人",
+    festivals: [
+      { nameJa: "水戸黄門まつり", reading: "みとこうもんまつり", nameZh: "水戶黃門祭", descriptionZh: "以水戶藩歷史為主題的夏季祭典。" },
+      { nameJa: "土浦全国花火競技大会", reading: "つちうらぜんこくはなびきょうぎたいかい", nameZh: "土浦全國花火競技大會", descriptionZh: "日本知名花火師同場競技的盛會。" },
+    ],
   },
   {
     id: "tochigi", nameJa: "栃木県", reading: "とちぎけん", nameZh: "栃木縣",
@@ -73,6 +121,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "日光東照宮", reading: "にっこうとうしょうぐう", nameZh: "日光東照宮", quizHintJa: "華やかな彫刻で知られる神社です。", descriptionZh: "以華麗雕刻聞名的世界遺產神社。" }],
     tags: ["世界遺產", "溫泉", "草莓"],
+    capitalJa: "宇都宮市", capitalZh: "宇都宮市",
+    areaKm2: 6408, populationApprox: "約 192 萬人",
+    festivals: [
+      { nameJa: "日光東照宮春季例大祭", reading: "にっこうとうしょうぐうしゅんきれいたいさい", nameZh: "日光東照宮春季例大祭", descriptionZh: "千人武者行列重現江戶時代隊伍。" },
+      { nameJa: "宇都宮餃子祭り", reading: "うつのみやぎょうざまつり", nameZh: "宇都宮餃子祭", descriptionZh: "集結在地餃子名店的美食活動。" },
+    ],
   },
   {
     id: "gunma", nameJa: "群馬県", reading: "ぐんまけん", nameZh: "群馬縣",
@@ -80,6 +134,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "草津温泉", reading: "くさつおんせん", nameZh: "草津溫泉", quizHintJa: "湯畑を中心に広がる名湯です。", descriptionZh: "以湯畑為中心的知名溫泉。" }],
     tags: ["溫泉", "山岳", "蒟蒻"],
+    capitalJa: "前橋市", capitalZh: "前橋市",
+    areaKm2: 6362, populationApprox: "約 190 萬人",
+    festivals: [
+      { nameJa: "前橋まつり", reading: "まえばしまつり", nameZh: "前橋祭", descriptionZh: "山車與神輿在市區遊行的秋季祭典。" },
+      { nameJa: "高崎だるま市", reading: "たかさきだるまいち", nameZh: "高崎達摩市", descriptionZh: "年初販售達摩的傳統市集。" },
+    ],
   },
   {
     id: "saitama", nameJa: "埼玉県", reading: "さいたまけん", nameZh: "埼玉縣",
@@ -88,6 +148,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     specialtyFood: { nameJa: "いも恋", reading: "いもこい", nameZh: "川越紫薯銅鑼燒", descriptionZh: "以紫薯與紅豆餡製成的川越名物。" },
     famousSpots: [{ nameJa: "川越の時之鐘", reading: "かわごえのときのかね", nameZh: "川越時之鐘", quizHintJa: "江戸の面影を残す蔵造りの町並みです。", descriptionZh: "保留江戶風情的藏造老街。" }],
     tags: ["小江戶", "祭典", "盆栽"],
+    capitalJa: "さいたま市", capitalZh: "埼玉市",
+    areaKm2: 3798, populationApprox: "約 730 萬人",
+    festivals: [
+      { nameJa: "秩父夜祭", reading: "ちちぶよまつり", nameZh: "秩父夜祭", descriptionZh: "冬季山車與煙火並列的國家重要無形民俗文化財。" },
+      { nameJa: "川越まつり", reading: "かわごえまつり", nameZh: "川越祭", descriptionZh: "藏造老街的山車曳行，關東三大祭之一。" },
+    ],
   },
   {
     id: "chiba", nameJa: "千葉県", reading: "ちばけん", nameZh: "千葉縣",
@@ -97,6 +163,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     silhouetteHintJa: "千葉県の形はマスコットの「チーバくん」に似ていると言われます。",
     silhouetteHintZh: "輪廓常被說像千葉縣吉祥物「チーバくん」。",
     tags: ["機場", "海景", "花生"],
+    capitalJa: "千葉市", capitalZh: "千葉市",
+    areaKm2: 5157, populationApprox: "約 630 萬人",
+    festivals: [
+      { nameJa: "成田山節分祭", reading: "なりたさんせつぶんさい", nameZh: "成田山節分祭", descriptionZh: "節分當天舉行撒豆與追儺式。" },
+      { nameJa: "千葉の親子三代夏祭り", reading: "ちばのおやこさんだいなつまつり", nameZh: "千葉親子三代夏祭", descriptionZh: "市民踴與太鼓的夏日活動。" },
+    ],
   },
   {
     id: "tokyo", nameJa: "東京都", reading: "とうきょうと", nameZh: "東京都",
@@ -107,6 +179,13 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     silhouetteHintJa: "東西に細長く、南の海に多くの島々があります。",
     silhouetteHintZh: "本土呈東西狹長形，南方海域包含許多離島。",
     tags: ["都會", "博物館", "動漫"],
+    capitalJa: "新宿区", capitalZh: "新宿區",
+    areaKm2: 2194, populationApprox: "約 1,400 萬人",
+    festivals: [
+      { nameJa: "神田祭", reading: "かんだまつり", nameZh: "神田祭", descriptionZh: "江戶三大祭之一，神輿與山車巡行。" },
+      { nameJa: "三社祭", reading: "さんじゃまつり", nameZh: "三社祭", descriptionZh: "淺草神社的春季大祭。" },
+      { nameJa: "高円寺阿波おどり", reading: "こうえんじあわおどり", nameZh: "高圓寺阿波舞", descriptionZh: "東京規模最大的阿波舞祭。" },
+    ],
   },
   {
     id: "kanagawa", nameJa: "神奈川県", reading: "かながわけん", nameZh: "神奈川縣",
@@ -115,6 +194,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     specialtyFood: { nameJa: "しらす丼", reading: "しらすどん", nameZh: "吻仔魚丼", descriptionZh: "湘南沿岸常見的海鮮丼。" },
     famousSpots: [{ nameJa: "鎌倉大仏", reading: "かまくらだいぶつ", nameZh: "鎌倉大佛", quizHintJa: "鎌倉にある大きな仏像です。", descriptionZh: "鎌倉具代表性的佛像。" }],
     tags: ["鎌倉", "湘南", "港灣"],
+    capitalJa: "横浜市", capitalZh: "橫濱市",
+    areaKm2: 2416, populationApprox: "約 920 萬人",
+    festivals: [
+      { nameJa: "横浜開港祭", reading: "よこはまかいこうさい", nameZh: "橫濱開港祭", descriptionZh: "慶祝開港的港灣煙火與活動。" },
+      { nameJa: "鎌倉まつり", reading: "かまくらまつり", nameZh: "鎌倉祭", descriptionZh: "鶴岡八幡宮的流鏑馬與時代行列。" },
+    ],
   },
   {
     id: "niigata", nameJa: "新潟県", reading: "にいがたけん", nameZh: "新潟縣",
@@ -122,6 +207,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "佐渡島", reading: "さどがしま", nameZh: "佐渡島", quizHintJa: "金山と自然が残る離島です。", descriptionZh: "保留金山遺跡與自然景觀的離島。" }],
     tags: ["米", "雪", "離島"],
+    capitalJa: "新潟市", capitalZh: "新潟市",
+    areaKm2: 12584, populationApprox: "約 215 萬人",
+    festivals: [
+      { nameJa: "長岡大花火大会", reading: "ながおかだいはなびたいかい", nameZh: "長岡大花火大會", descriptionZh: "以三尺玉與鳳凰煙火聞名。" },
+      { nameJa: "にいがた総おどり", reading: "にいがたそうおどり", nameZh: "新潟總舞", descriptionZh: "市民組隊在市區跳舞的祭典。" },
+    ],
   },
   {
     id: "toyama", nameJa: "富山県", reading: "とやまけん", nameZh: "富山縣",
@@ -130,6 +221,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     specialtyFood: { nameJa: "ます寿司", reading: "ますずし", nameZh: "鱒魚壽司", descriptionZh: "以醋飯與鱒魚壓製的富山名物。" },
     famousSpots: [{ nameJa: "立山黒部アルペンルート", reading: "たてやまくろべアルペンルート", nameZh: "立山黑部阿爾卑斯路線", quizHintJa: "雪の大谷で知られる山岳ルートです。", descriptionZh: "以雪之大谷聞名的山岳觀光路線。" }],
     tags: ["山岳", "雪壁", "海鮮"],
+    capitalJa: "富山市", capitalZh: "富山市",
+    areaKm2: 4248, populationApprox: "約 102 萬人",
+    festivals: [
+      { nameJa: "高岡御車山祭", reading: "たかおかみくるまやままつり", nameZh: "高岡御車山祭", descriptionZh: "華麗山車巡行的國家重要無形文化財。" },
+      { nameJa: "おわら風の盆", reading: "おわらかぜのぼん", nameZh: "越中八尾風之盆", descriptionZh: "胡弓與三味線伴奏的盆舞。" },
+    ],
   },
   {
     id: "ishikawa", nameJa: "石川県", reading: "いしかわけん", nameZh: "石川縣",
@@ -137,6 +234,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "兼六園", reading: "けんろくえん", nameZh: "兼六園", quizHintJa: "日本三名園の一つです。", descriptionZh: "日本三名園之一。" }],
     tags: ["庭園", "金箔", "工藝"],
+    capitalJa: "金沢市", capitalZh: "金澤市",
+    areaKm2: 4186, populationApprox: "約 112 萬人",
+    festivals: [
+      { nameJa: "金沢百万石まつり", reading: "かなざわひゃくまんごくまつり", nameZh: "金澤百萬石祭", descriptionZh: "重現前田利家入城的時代行列。" },
+      { nameJa: "能登のあばれ祭", reading: "のとのあばれまつり", nameZh: "能登暴祭", descriptionZh: "扛著神輿與巨大火把的豪邁祭典。" },
+    ],
   },
   {
     id: "fukui", nameJa: "福井県", reading: "ふくいけん", nameZh: "福井縣",
@@ -144,6 +247,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "東尋坊", reading: "とうじんぼう", nameZh: "東尋坊", quizHintJa: "荒々しい岩壁が続く海岸です。", descriptionZh: "以柱狀岩壁海岸聞名。" }],
     tags: ["海岸", "恐龍", "眼鏡"],
+    capitalJa: "福井市", capitalZh: "福井市",
+    areaKm2: 4190, populationApprox: "約 75 萬人",
+    festivals: [
+      { nameJa: "福井フェニックスまつり", reading: "ふくいふぇにっくすまつり", nameZh: "福井鳳凰祭", descriptionZh: "以鳳凰為主題的市民祭典。" },
+      { nameJa: "三国祭", reading: "みくにまつり", nameZh: "三國祭", descriptionZh: "巨大武者人形山車在港町遊行。" },
+    ],
   },
   {
     id: "yamanashi", nameJa: "山梨県", reading: "やまなしけん", nameZh: "山梨縣",
@@ -151,6 +260,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "富士山", reading: "ふじさん", nameZh: "富士山", quizHintJa: "日本で一番高い山です。", descriptionZh: "山梨與靜岡交界的日本代表性名山。" }],
     tags: ["富士山", "葡萄", "湖泊"],
+    capitalJa: "甲府市", capitalZh: "甲府市",
+    areaKm2: 4465, populationApprox: "約 80 萬人",
+    festivals: [
+      { nameJa: "甲府信玄公祭り", reading: "こうふしんげんこうまつり", nameZh: "甲府信玄公祭", descriptionZh: "重現武田信玄時代的甲州軍團行列。" },
+      { nameJa: "吉田の火祭り", reading: "よしだのひまつり", nameZh: "吉田火祭", descriptionZh: "富士山麓點燃巨大火把的夏季祭典。" },
+    ],
   },
   {
     id: "nagano", nameJa: "長野県", reading: "ながのけん", nameZh: "長野縣",
@@ -158,6 +273,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "善光寺", reading: "ぜんこうじ", nameZh: "善光寺", quizHintJa: "長野市にある有名なお寺です。", descriptionZh: "長野市的重要佛教寺院。" }],
     tags: ["山岳", "滑雪", "蕎麥"],
+    capitalJa: "長野市", capitalZh: "長野市",
+    areaKm2: 13562, populationApprox: "約 200 萬人",
+    festivals: [
+      { nameJa: "長野びんずる祭り", reading: "ながのびんずるまつり", nameZh: "長野盆舞祭", descriptionZh: "市民身著浴衣跳盆舞的夏日祭典。" },
+      { nameJa: "御柱祭", reading: "おんばしらまつり", nameZh: "御柱祭", descriptionZh: "諏訪大社每六年一次曳引巨木的祭典。" },
+    ],
   },
   {
     id: "gifu", nameJa: "岐阜県", reading: "ぎふけん", nameZh: "岐阜縣",
@@ -166,6 +287,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     specialtyFood: { nameJa: "飛騨牛", reading: "ひだぎゅう", nameZh: "飛驒牛", descriptionZh: "岐阜代表性的和牛品牌。" },
     famousSpots: [{ nameJa: "白川郷", reading: "しらかわごう", nameZh: "白川鄉", quizHintJa: "合掌造りの集落が残ります。", descriptionZh: "保留合掌造聚落的世界遺產。" }],
     tags: ["合掌造", "雪景", "溫泉"],
+    capitalJa: "岐阜市", capitalZh: "岐阜市",
+    areaKm2: 10621, populationApprox: "約 195 萬人",
+    festivals: [
+      { nameJa: "高山祭", reading: "たかやままつり", nameZh: "高山祭", descriptionZh: "屋台山車與機關人偶的春祭與秋祭。" },
+      { nameJa: "郡上おどり", reading: "ぐじょうおどり", nameZh: "郡上舞", descriptionZh: "連續數夜通宵跳舞的盆舞。" },
+    ],
   },
   {
     id: "shizuoka", nameJa: "静岡県", reading: "しずおかけん", nameZh: "靜岡縣",
@@ -174,6 +301,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     specialtyFood: { nameJa: "富士宮やきそば", reading: "ふじみややきそば", nameZh: "富士宮炒麵", descriptionZh: "靜岡富士宮市的在地麵食。" },
     famousSpots: [{ nameJa: "三保松原", reading: "みほのまつばら", nameZh: "三保松原", quizHintJa: "富士山を望む松林で知られています。", descriptionZh: "可眺望富士山的海岸松林。" }],
     tags: ["富士山", "茶", "溫泉"],
+    capitalJa: "静岡市", capitalZh: "靜岡市",
+    areaKm2: 7777, populationApprox: "約 360 萬人",
+    festivals: [
+      { nameJa: "静岡まつり", reading: "しずおかまつり", nameZh: "靜岡祭", descriptionZh: "以駿府城為舞台的時代行列。" },
+      { nameJa: "浜松まつり", reading: "はままつまつり", nameZh: "濱松祭", descriptionZh: "放風箏與街頭屋台的市民祭典。" },
+    ],
   },
   {
     id: "aichi", nameJa: "愛知県", reading: "あいちけん", nameZh: "愛知縣",
@@ -181,6 +314,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "名古屋城", reading: "なごやじょう", nameZh: "名古屋城", quizHintJa: "金のしゃちほこで知られる城です。", descriptionZh: "以金鯱聞名的城堡。" }],
     tags: ["工業", "城堡", "味噌"],
+    capitalJa: "名古屋市", capitalZh: "名古屋市",
+    areaKm2: 5173, populationApprox: "約 750 萬人",
+    festivals: [
+      { nameJa: "名古屋まつり", reading: "なごやまつり", nameZh: "名古屋祭", descriptionZh: "織田信長等武將行列在市區遊行。" },
+      { nameJa: "尾張津島天王祭", reading: "おわりつしまてんのうまつり", nameZh: "尾張津島天王祭", descriptionZh: "河面點亮燈籠船的祭典。" },
+    ],
   },
   {
     id: "mie", nameJa: "三重県", reading: "みえけん", nameZh: "三重縣",
@@ -188,6 +327,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "伊勢神宮", reading: "いせじんぐう", nameZh: "伊勢神宮", quizHintJa: "多くの参拝者が訪れる神社です。", descriptionZh: "吸引眾多參拜者的重要神社。" }],
     tags: ["神社", "珍珠", "海景"],
+    capitalJa: "津市", capitalZh: "津市",
+    areaKm2: 5774, populationApprox: "約 175 萬人",
+    festivals: [
+      { nameJa: "津まつり", reading: "つまつり", nameZh: "津祭", descriptionZh: "安濃津城的時代行列與市民踴。" },
+      { nameJa: "熊野大花火大会", reading: "くまのだいはなびたいかい", nameZh: "熊野大花火大會", descriptionZh: "在世界遺產海岸施放海上煙火。" },
+    ],
   },
   {
     id: "shiga", nameJa: "滋賀県", reading: "しがけん", nameZh: "滋賀縣",
@@ -195,6 +340,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "琵琶湖", reading: "びわこ", nameZh: "琵琶湖", quizHintJa: "日本で一番大きい湖です。", descriptionZh: "日本面積最大的湖泊。" }],
     tags: ["湖泊", "古城", "近江牛"],
+    capitalJa: "大津市", capitalZh: "大津市",
+    areaKm2: 4017, populationApprox: "約 140 萬人",
+    festivals: [
+      { nameJa: "大津祭", reading: "おおつまつり", nameZh: "大津祭", descriptionZh: "湖國十三祭之一，機關人偶山車巡行。" },
+      { nameJa: "長浜曳山まつり", reading: "ながはまひきやままつり", nameZh: "長濱曳山祭", descriptionZh: "兒童演出歌舞伎的曳山祭典。" },
+    ],
   },
   {
     id: "kyoto", nameJa: "京都府", reading: "きょうとふ", nameZh: "京都府",
@@ -203,6 +354,13 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     specialtyFood: { nameJa: "八つ橋", reading: "やつはし", nameZh: "八橋", descriptionZh: "京都具代表性的和菓子。" },
     famousSpots: [{ nameJa: "清水寺", reading: "きよみずでら", nameZh: "清水寺", quizHintJa: "清水の舞台で有名です。", descriptionZh: "以清水舞台聞名的寺院。" }],
     tags: ["寺社", "和菓子", "傳統街區"],
+    capitalJa: "京都市", capitalZh: "京都市",
+    areaKm2: 4612, populationApprox: "約 255 萬人",
+    festivals: [
+      { nameJa: "祇園祭", reading: "ぎおんまつり", nameZh: "祇園祭", descriptionZh: "日本三大祭之一，山鉾巡行與宵山。" },
+      { nameJa: "時代祭", reading: "じだいまつり", nameZh: "時代祭", descriptionZh: "以各時代服裝組成的時代行列。" },
+      { nameJa: "葵祭", reading: "あおいまつり", nameZh: "葵祭", descriptionZh: "賀茂神社的王朝風遊行。" },
+    ],
   },
   {
     id: "osaka", nameJa: "大阪府", reading: "おおさかふ", nameZh: "大阪府",
@@ -210,6 +368,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "大阪城", reading: "おおさかじょう", nameZh: "大阪城", quizHintJa: "豊臣秀吉が築いた城です。", descriptionZh: "豐臣秀吉建造的城堡。" }],
     tags: ["美食", "商業", "城堡"],
+    capitalJa: "大阪市", capitalZh: "大阪市",
+    areaKm2: 1905, populationApprox: "約 880 萬人",
+    festivals: [
+      { nameJa: "天神祭", reading: "てんじんまつり", nameZh: "天神祭", descriptionZh: "日本三大祭之一，船渡御與奉納花火。" },
+      { nameJa: "岸和田だんじり祭", reading: "きしわだだんじりまつり", nameZh: "岸和田地車祭", descriptionZh: "地車高速轉彎的豪邁遊行。" },
+    ],
   },
   {
     id: "hyogo", nameJa: "兵庫県", reading: "ひょうごけん", nameZh: "兵庫縣",
@@ -218,6 +382,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     specialtyFood: { nameJa: "玉椿", reading: "たまつばき", nameZh: "玉椿和菓子", descriptionZh: "姬路具代表性的山茶花造型和菓子。" },
     famousSpots: [{ nameJa: "姫路城", reading: "ひめじじょう", nameZh: "姬路城", quizHintJa: "白い天守で知られる世界遺産です。", descriptionZh: "以白色天守聞名的世界遺產。" }],
     tags: ["世界遺產", "港灣", "溫泉"],
+    capitalJa: "神戸市", capitalZh: "神戶市",
+    areaKm2: 8401, populationApprox: "約 540 萬人",
+    festivals: [
+      { nameJa: "神戸まつり", reading: "こうべまつり", nameZh: "神戶祭", descriptionZh: "花車與舞蹈隊伍在市區遊行。" },
+      { nameJa: "姫路お城まつり", reading: "ひめじおしろまつり", nameZh: "姬路城祭", descriptionZh: "以姬路城為舞台的時代行列。" },
+    ],
   },
   {
     id: "nara", nameJa: "奈良県", reading: "ならけん", nameZh: "奈良縣",
@@ -226,6 +396,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     specialtyFood: { nameJa: "柿の葉寿司", reading: "かきのはずし", nameZh: "柿葉壽司", descriptionZh: "以柿葉包裹的奈良鄉土壽司。" },
     famousSpots: [{ nameJa: "東大寺", reading: "とうだいじ", nameZh: "東大寺", quizHintJa: "大きな仏像が安置されています。", descriptionZh: "安置大佛的歷史寺院。" }],
     tags: ["古都", "小鹿", "神社"],
+    capitalJa: "奈良市", capitalZh: "奈良市",
+    areaKm2: 3691, populationApprox: "約 130 萬人",
+    festivals: [
+      { nameJa: "若草山焼き", reading: "わかくさやまやき", nameZh: "若草山燒山", descriptionZh: "冬季點燃整座山坡的傳統行事。" },
+      { nameJa: "春日若宮おん祭", reading: "かすがわかみやおんまつり", nameZh: "春日若宮御祭", descriptionZh: "平安時代以來的傳統祭禮。" },
+    ],
   },
   {
     id: "wakayama", nameJa: "和歌山県", reading: "わかやまけん", nameZh: "和歌山縣",
@@ -233,6 +409,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "高野山", reading: "こうやさん", nameZh: "高野山", quizHintJa: "山の上に広がる寺院群です。", descriptionZh: "山上的寺院群與世界遺產。" }],
     tags: ["寺院", "梅", "溫泉"],
+    capitalJa: "和歌山市", capitalZh: "和歌山市",
+    areaKm2: 4725, populationApprox: "約 90 萬人",
+    festivals: [
+      { nameJa: "和歌祭", reading: "わかまつり", nameZh: "和歌祭", descriptionZh: "紀州東照宮的華麗時代行列。" },
+      { nameJa: "那智の火祭", reading: "なちのひまつり", nameZh: "那智火祭", descriptionZh: "巨大火把繞行熊野那智大社。" },
+    ],
   },
   {
     id: "tottori", nameJa: "鳥取県", reading: "とっとりけん", nameZh: "鳥取縣",
@@ -240,6 +422,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "鳥取砂丘", reading: "とっとりさきゅう", nameZh: "鳥取砂丘", quizHintJa: "広い砂丘が広がる海岸です。", descriptionZh: "日本規模最大的砂丘。" }],
     tags: ["砂丘", "梨", "海岸"],
+    capitalJa: "鳥取市", capitalZh: "鳥取市",
+    areaKm2: 3507, populationApprox: "約 54 萬人",
+    festivals: [
+      { nameJa: "鳥取しゃんしゃん祭", reading: "とっとりしゃんしゃんまつり", nameZh: "鳥取鏘鏘祭", descriptionZh: "數千把傘舞同時旋轉的祭典。" },
+      { nameJa: "因幡の傘踊り", reading: "いなばのかさおどり", nameZh: "因幡傘舞", descriptionZh: "以彩繪紙傘起舞的傳統舞蹈。" },
+    ],
   },
   {
     id: "shimane", nameJa: "島根県", reading: "しまねけん", nameZh: "島根縣",
@@ -247,6 +435,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "出雲大社", reading: "いずもおおやしろ", nameZh: "出雲大社", quizHintJa: "縁結びの神様で知られています。", descriptionZh: "以結緣信仰聞名的神社。" }],
     tags: ["神社", "結緣", "離島"],
+    capitalJa: "松江市", capitalZh: "松江市",
+    areaKm2: 6708, populationApprox: "約 66 萬人",
+    festivals: [
+      { nameJa: "松江水郷祭", reading: "まつえすいごうさい", nameZh: "松江水鄉祭", descriptionZh: "宍道湖上的湖上煙火。" },
+      { nameJa: "神在祭", reading: "かみありさい", nameZh: "神在祭", descriptionZh: "舊曆十月眾神聚集出雲的祭禮。" },
+    ],
   },
   {
     id: "okayama", nameJa: "岡山県", reading: "おかやまけん", nameZh: "岡山縣",
@@ -254,6 +448,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "後楽園", reading: "こうらくえん", nameZh: "後樂園", quizHintJa: "岡山城のそばにある大名庭園です。", descriptionZh: "岡山城旁的大名庭園。" }],
     tags: ["庭園", "桃", "牛仔褲"],
+    capitalJa: "岡山市", capitalZh: "岡山市",
+    areaKm2: 7114, populationApprox: "約 186 萬人",
+    festivals: [
+      { nameJa: "岡山桃太郎まつり", reading: "おかやまももたろうまつり", nameZh: "岡山桃太郎祭", descriptionZh: "以桃太郎傳說為主題的市民祭。" },
+      { nameJa: "西大寺会陽", reading: "さいだいじえよう", nameZh: "西大寺會陽", descriptionZh: "爭奪寶木的裸祭。" },
+    ],
   },
   {
     id: "hiroshima", nameJa: "広島県", reading: "ひろしまけん", nameZh: "廣島縣",
@@ -262,6 +462,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     specialtyFood: { nameJa: "広島風お好み焼き", reading: "ひろしまふうおこのみやき", nameZh: "廣島風大阪燒", descriptionZh: "以分層方式製作的廣島代表料理。" },
     famousSpots: [{ nameJa: "厳島神社", reading: "いつくしまじんじゃ", nameZh: "嚴島神社", quizHintJa: "海に浮かぶような大鳥居で有名です。", descriptionZh: "以海上鳥居景觀聞名。" }],
     tags: ["和平紀念", "瀨戶內海", "牡蠣"],
+    capitalJa: "広島市", capitalZh: "廣島市",
+    areaKm2: 8479, populationApprox: "約 275 萬人",
+    festivals: [
+      { nameJa: "宮島の管絃祭", reading: "みやじまのかんげんさい", nameZh: "宮島管絃祭", descriptionZh: "雅樂船繞行嚴島神社的祭典。" },
+      { nameJa: "とうかさん大祭", reading: "とうかさんたいさい", nameZh: "とうかさん大祭", descriptionZh: "圓隆寺的夏季祭典，浴衣風俗由此開始。" },
+    ],
   },
   {
     id: "yamaguchi", nameJa: "山口県", reading: "やまぐちけん", nameZh: "山口縣",
@@ -269,6 +475,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "錦帯橋", reading: "きんたいきょう", nameZh: "錦帶橋", quizHintJa: "木造の五連アーチ橋です。", descriptionZh: "木造五連拱橋。" }],
     tags: ["橋", "河豚", "海岸"],
+    capitalJa: "山口市", capitalZh: "山口市",
+    areaKm2: 6112, populationApprox: "約 130 萬人",
+    festivals: [
+      { nameJa: "山口七夕ちょうちんまつり", reading: "やまぐちたなばたちょうちんまつり", nameZh: "山口七夕燈籠祭", descriptionZh: "商店街懸掛數萬盞紅白燈籠。" },
+      { nameJa: "柳井金魚ちょうちん祭り", reading: "やないきんぎょちょうちんまつり", nameZh: "柳井金魚燈籠祭", descriptionZh: "金魚造型燈籠妝點白壁老街。" },
+    ],
   },
   {
     id: "tokushima", nameJa: "徳島県", reading: "とくしまけん", nameZh: "德島縣",
@@ -276,6 +488,11 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "鳴門の渦潮", reading: "なるとのうずしお", nameZh: "鳴門渦潮", quizHintJa: "海の渦が有名です。", descriptionZh: "以海峽渦潮聞名。" }],
     tags: ["渦潮", "阿波舞", "山岳"],
+    capitalJa: "徳島市", capitalZh: "德島市",
+    areaKm2: 4147, populationApprox: "約 70 萬人",
+    festivals: [
+      { nameJa: "阿波おどり", reading: "あわおどり", nameZh: "阿波舞", descriptionZh: "以連隊形式起舞的日本代表性盆舞。" },
+    ],
   },
   {
     id: "kagawa", nameJa: "香川県", reading: "かがわけん", nameZh: "香川縣",
@@ -285,6 +502,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     silhouetteHintJa: "日本で一番面積が小さい県で、半月のような形です。",
     silhouetteHintZh: "日本面積最小的縣，輪廓呈半月形並伴隨瀨戶內海小島。",
     tags: ["烏龍麵", "庭園", "瀨戶內海"],
+    capitalJa: "高松市", capitalZh: "高松市",
+    areaKm2: 1877, populationApprox: "約 94 萬人",
+    festivals: [
+      { nameJa: "高松まつり", reading: "たかまつまつり", nameZh: "高松祭", descriptionZh: "花火與阿波舞連的夏季祭典。" },
+      { nameJa: "金刀比羅宮例大祭", reading: "ことひらぐうれいたいさい", nameZh: "金刀比羅宮例大祭", descriptionZh: "讚岐金毘羅的秋季例祭。" },
+    ],
   },
   {
     id: "ehime", nameJa: "愛媛県", reading: "えひめけん", nameZh: "愛媛縣",
@@ -292,6 +515,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "道後温泉", reading: "どうごおんせん", nameZh: "道後溫泉", quizHintJa: "古い歴史を持つ温泉です。", descriptionZh: "歷史悠久的知名溫泉。" }],
     tags: ["溫泉", "橘子", "海景"],
+    capitalJa: "松山市", capitalZh: "松山市",
+    areaKm2: 5676, populationApprox: "約 130 萬人",
+    festivals: [
+      { nameJa: "松山秋祭り", reading: "まつやまあきまつり", nameZh: "松山秋祭", descriptionZh: "神輿與太鼓台的秋季祭典。" },
+      { nameJa: "宇和島牛鬼まつり", reading: "うわじまうしおにまつり", nameZh: "宇和島牛鬼祭", descriptionZh: "巨大牛鬼在街上遊行。" },
+    ],
   },
   {
     id: "kochi", nameJa: "高知県", reading: "こうちけん", nameZh: "高知縣",
@@ -299,6 +528,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "桂浜", reading: "かつらはま", nameZh: "桂濱", quizHintJa: "太平洋を望む浜辺です。", descriptionZh: "面向太平洋的海濱。" }],
     tags: ["海景", "鰹魚", "坂本龍馬"],
+    capitalJa: "高知市", capitalZh: "高知市",
+    areaKm2: 7104, populationApprox: "約 68 萬人",
+    festivals: [
+      { nameJa: "よさこい祭り", reading: "よさこいまつり", nameZh: "夜來祭", descriptionZh: "鳴子響遍高知市區的舞蹈祭典。" },
+      { nameJa: "土佐の日曜市", reading: "とさのにちよういち", nameZh: "土佐週日市集", descriptionZh: "全長超過一公里的歷史市集。" },
+    ],
   },
   {
     id: "fukuoka", nameJa: "福岡県", reading: "ふくおかけん", nameZh: "福岡縣",
@@ -306,6 +541,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "太宰府天満宮", reading: "だざいふてんまんぐう", nameZh: "太宰府天滿宮", quizHintJa: "学問の神様で知られています。", descriptionZh: "以學問之神聞名的神社。" }],
     tags: ["美食", "屋台", "港灣"],
+    capitalJa: "福岡市", capitalZh: "福岡市",
+    areaKm2: 4987, populationApprox: "約 510 萬人",
+    festivals: [
+      { nameJa: "博多祇園山笠", reading: "はかたぎおんやまかさ", nameZh: "博多祇園山笠", descriptionZh: "扛著山笠疾走的夏季祭典。" },
+      { nameJa: "博多どんたく", reading: "はかたどんたく", nameZh: "博多咚打鼓", descriptionZh: "連假期間市民盛大遊行。" },
+    ],
   },
   {
     id: "saga", nameJa: "佐賀県", reading: "さがけん", nameZh: "佐賀縣",
@@ -313,6 +554,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "吉野ヶ里遺跡", reading: "よしのがりいせき", nameZh: "吉野里遺跡", quizHintJa: "弥生時代の遺跡です。", descriptionZh: "彌生時代的大型聚落遺跡。" }],
     tags: ["遺跡", "陶瓷", "農業"],
+    capitalJa: "佐賀市", capitalZh: "佐賀市",
+    areaKm2: 2441, populationApprox: "約 80 萬人",
+    festivals: [
+      { nameJa: "唐津くんち", reading: "からつくんち", nameZh: "唐津宮日祭", descriptionZh: "曳山在唐津市街巡行的秋季祭典。" },
+      { nameJa: "佐賀城下ひなまつり", reading: "さがじょうかひなまつり", nameZh: "佐賀城下雛祭", descriptionZh: "展示傳統雛人形的春季活動。" },
+    ],
   },
   {
     id: "nagasaki", nameJa: "長崎県", reading: "ながさきけん", nameZh: "長崎縣",
@@ -320,6 +567,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "軍艦島", reading: "ぐんかんじま", nameZh: "軍艦島", quizHintJa: "海上の炭鉱跡で知られています。", descriptionZh: "海上炭礦遺跡與世界遺產。" }],
     tags: ["離島", "歷史", "海景"],
+    capitalJa: "長崎市", capitalZh: "長崎市",
+    areaKm2: 4131, populationApprox: "約 130 萬人",
+    festivals: [
+      { nameJa: "長崎くんち", reading: "ながさきくんち", nameZh: "長崎宮日祭", descriptionZh: "諏訪神社的秋季大祭。" },
+      { nameJa: "精霊流し", reading: "しょうろうながし", nameZh: "精靈流", descriptionZh: "以船形燈籠送別祖先的盂蘭盆行事。" },
+    ],
   },
   {
     id: "kumamoto", nameJa: "熊本県", reading: "くまもとけん", nameZh: "熊本縣",
@@ -327,6 +580,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "熊本城", reading: "くまもとじょう", nameZh: "熊本城", quizHintJa: "黒い天守で知られる城です。", descriptionZh: "以黑色天守聞名的城堡。" }],
     tags: ["城堡", "火山", "吉祥物"],
+    capitalJa: "熊本市", capitalZh: "熊本市",
+    areaKm2: 7409, populationApprox: "約 173 萬人",
+    festivals: [
+      { nameJa: "山鹿灯籠まつり", reading: "やまがとうろうまつり", nameZh: "山鹿燈籠祭", descriptionZh: "頭頂金燈籠的千人舞蹈。" },
+      { nameJa: "藤崎八旛宮秋季例大祭", reading: "ふじさきはちまんぐうしゅうきれいたいさい", nameZh: "藤崎八旛宮秋季例大祭", descriptionZh: "隨兵馬與飾馬遊行的秋季祭典。" },
+    ],
   },
   {
     id: "oita", nameJa: "大分県", reading: "おおいたけん", nameZh: "大分縣",
@@ -334,6 +593,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "別府温泉", reading: "べっぷおんせん", nameZh: "別府溫泉", quizHintJa: "湯けむりが立ちのぼる温泉地です。", descriptionZh: "以溫泉煙霧聞名的溫泉地。" }],
     tags: ["溫泉", "地獄", "海景"],
+    capitalJa: "大分市", capitalZh: "大分市",
+    areaKm2: 6341, populationApprox: "約 110 萬人",
+    festivals: [
+      { nameJa: "大分七夕まつり", reading: "おおいたたなばたまつり", nameZh: "大分七夕祭", descriptionZh: "市中心遊行與大型七夕裝飾。" },
+      { nameJa: "日田祇園祭", reading: "ひたぎおんまつり", nameZh: "日田祇園祭", descriptionZh: "山鉾在隈町老街曳行的祭典。" },
+    ],
   },
   {
     id: "miyazaki", nameJa: "宮崎県", reading: "みやざきけん", nameZh: "宮崎縣",
@@ -341,6 +606,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "高千穂峡", reading: "たかちほきょう", nameZh: "高千穗峽", quizHintJa: "断崖と滝が続く渓谷です。", descriptionZh: "以斷崖與瀑布聞名的溪谷。" }],
     tags: ["溪谷", "芒果", "神話"],
+    capitalJa: "宮崎市", capitalZh: "宮崎市",
+    areaKm2: 7735, populationApprox: "約 105 萬人",
+    festivals: [
+      { nameJa: "宮崎神宮大祭", reading: "みやざきじんぐうたいさい", nameZh: "宮崎神宮大祭", descriptionZh: "神輿與飾馬列隊的秋季祭典。" },
+      { nameJa: "高千穂の夜神楽", reading: "たかちほのよかぐら", nameZh: "高千穗夜神樂", descriptionZh: "通宵演出神話舞蹈的傳統行事。" },
+    ],
   },
   {
     id: "kagoshima", nameJa: "鹿児島県", reading: "かごしまけん", nameZh: "鹿兒島縣",
@@ -348,6 +619,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "桜島", reading: "さくらじま", nameZh: "櫻島", quizHintJa: "海の向こうにそびえる火山です。", descriptionZh: "隔海相望的活火山。" }],
     tags: ["火山", "離島", "芋"],
+    capitalJa: "鹿児島市", capitalZh: "鹿兒島市",
+    areaKm2: 9186, populationApprox: "約 156 萬人",
+    festivals: [
+      { nameJa: "おはら祭", reading: "おはらまつり", nameZh: "小原祭", descriptionZh: "南九州最大規模的舞蹈祭典。" },
+      { nameJa: "六月灯", reading: "ろくがつどう", nameZh: "六月燈", descriptionZh: "寺院境內點亮燈籠的夏季行事。" },
+    ],
   },
   {
     id: "okinawa", nameJa: "沖縄県", reading: "おきなわけん", nameZh: "沖繩縣",
@@ -355,6 +632,12 @@ export const PREFECTURES: PrefectureCultureItem[] = [
     hasSpecialtyShop: false,
     famousSpots: [{ nameJa: "首里城", reading: "しゅりじょう", nameZh: "首里城", quizHintJa: "琉球王国と関係の深い城です。", descriptionZh: "與琉球王國歷史密切相關的城堡。" }],
     tags: ["琉球文化", "海島", "傳統音樂"],
+    capitalJa: "那覇市", capitalZh: "那霸市",
+    areaKm2: 2281, populationApprox: "約 147 萬人",
+    festivals: [
+      { nameJa: "那覇大綱挽まつり", reading: "なはおおつなひきまつり", nameZh: "那霸大拔河祭", descriptionZh: "金氏世界紀錄級的巨大拔河。" },
+      { nameJa: "沖縄のエイサー", reading: "おきなわのえいさー", nameZh: "沖繩艾薩舞", descriptionZh: "盂蘭盆期間的太鼓舞與街頭遊行。" },
+    ],
   },
 ];
 

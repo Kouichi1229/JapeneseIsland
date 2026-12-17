@@ -84,6 +84,11 @@ export interface LocalizedName {
   nameZh: string;
 }
 
+/** 縣市代表祭典／活動；reading 為平假名讀音，供朗讀與假名標註使用。 */
+export interface PrefectureFestival extends LocalizedName {
+  descriptionZh: string;
+}
+
 export interface PrefectureCultureItem {
   id: PrefectureId;
   nameJa: string;
@@ -91,6 +96,16 @@ export interface PrefectureCultureItem {
   nameZh: string;
   regionId: JapanRegionId;
   coordinates3D: Coordinates3D;
+  /** 道廳／縣廳所在地（日文），例如「青森市」「札幌市」。 */
+  capitalJa: string;
+  /** 道廳／縣廳所在地（繁中）。 */
+  capitalZh: string;
+  /** 面積（約略平方公里）。 */
+  areaKm2: number;
+  /** 大約人口，例如「約 120 萬人」。 */
+  populationApprox: string;
+  /** 當地代表祭典／活動（1～3 項）。 */
+  festivals: PrefectureFestival[];
   hasSpecialtyShop: boolean;
   /**
    * 既有特產店 registry（src/data/islandShops.ts）的 key 是「島嶼 ID」而非縣市 ID，

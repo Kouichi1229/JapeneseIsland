@@ -28,11 +28,12 @@ export default function GeographyIslandScene({ focusRegion, selectedId, onSelect
       frameloop={active ? "always" : "never"}
       dpr={canvasDpr(mobile)}
       gl={canvasGl(mobile)}
-      camera={{ position: mobile ? [0, 21, 29] : [0, 18, 24], fov: mobile ? 54 : 46 }}
+      camera={{ position: mobile ? [0, 15, 37] : [0, 13, 31], fov: mobile ? 52 : 46 }}
     >
-      <ambientLight intensity={0.9} />
-      <hemisphereLight args={["#eaf6ff", "#c9b79a", 0.7]} />
-      <directionalLight position={[14, 22, 10]} intensity={1.2} />
+      <ambientLight intensity={0.55} />
+      <hemisphereLight args={["#dff8ff", "#1a2b3a", 0.55]} />
+      <directionalLight position={[12, 26, 8]} intensity={0.75} />
+      <pointLight position={[0, 7.5, 0]} intensity={1} distance={38} color="#67e8f9" />
       <JapanMiniatureMap
         focusRegion={focusRegion}
         selectedId={selectedId}
@@ -44,11 +45,11 @@ export default function GeographyIslandScene({ focusRegion, selectedId, onSelect
         enableDamping
         dampingFactor={0.08}
         enablePan={false}
-        minDistance={14}
-        maxDistance={64}
-        minPolarAngle={0.18}
-        maxPolarAngle={Math.PI / 2.05}
-        target={[0, 0, 0]}
+        minDistance={16}
+        maxDistance={80}
+        minPolarAngle={0.25}
+        maxPolarAngle={Math.PI / 2 + 0.18}
+        target={[0, 4.7, 0]}
       />
     </Canvas>
     <p className="geo-scene-disclaimer">⚠️ {MAP_DISCLAIMER_ZH}：縣界、位置與離島取捨皆經簡化，不可作為行政界線或測量依據。</p>
