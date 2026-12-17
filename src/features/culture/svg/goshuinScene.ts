@@ -20,6 +20,23 @@ export const GOSHUIN_HEIGHT = 320;
 /** 自託管或系統字體 fallback，不依賴外部 CDN。 */
 export const GOSHUIN_FONT_STACK = '"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Songti TC",serif';
 
+/** 蓋在紅印上的文字色；驗證腳本用它區分「印面文字」與「版面文字」。 */
+export const GOSHUIN_SEAL_TEXT_FILL = "#FFF6E8";
+
+/**
+ * 版面骨架：毛筆題字走左側直書、令和日期走右側直書、紅印縮小後落在右下留白，
+ * 左下角再壓一枚小朱印。三方彼此留出明確間距，不再互相壓線。
+ */
+export const GOSHUIN_LAYOUT = {
+  calligraphyX: 70,
+  calligraphyTop: 54,
+  dateX: 200,
+  dateTop: 62,
+  stamp: { cx: 146, cy: 236, size: 78 },
+  cornerSeal: { x: 42, y: 286, size: 30 },
+  footerY: 296,
+} as const;
+
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 const round = (value: number) => Number(value.toFixed(2));
 
@@ -192,21 +209,34 @@ function stampGeometry(style: GoshuinSvgStyle, cx: number, cy: number, size: num
   }
 }
 
-function sealTextPrimitives(style: GoshuinSvgStyle, cx: number, cy: number): GoshuinPrimitive[] {
+function sealTextPrimitives(style: GoshuinSvgStyle, cx: number, cy: number, stampSize: number): GoshuinPrimitive[] {
   const text = Array.from(style.sealText).slice(0, 4).join("");
-  const size = text.length >= 3 ? 20 : 26;
+  const size = Math.round(stampSize * (text.length >= 3 ? 0.19 : 0.24));
   return [{
     kind: "text",
     x: cx,
     y: round(cy + size * 0.34),
     text,
     size,
-    fill: "#FFF6E8",
+    fill: GOSHUIN_SEAL_TEXT_FILL,
     anchor: "middle",
     weight: 700,
     spacing: text.length > 2 ? 1 : 3,
     font: GOSHUIN_FONT_STACK,
   }];
+}
+
+/** 左下角小朱印：兩字以內的社名略稱，外框與印面文字都留在印章內。 */
+function cornerSealPrimitives(style: GoshuinSvgStyle): GoshuinPrimitive[] {
+  const { x, y, size } = GOSHUIN_LAYOUT.cornerSeal;
+  const chars = Array.from(style.sealText).slice(0, 2).join("");
+  const gap = round(size * 0.42);
+  const startY = round(y - ((chars.length - 1) * gap) / 2 + size * 0.12);
+  return [
+    { kind: "rect", x: x - size / 2, y: y - size / 2, width: size, height: size, rx: 5, fill: style.primaryColor, opacity: 0.92 },
+    { kind: "rect", x: x - size / 2 + 3, y: y - size / 2 + 3, width: size - 6, height: size - 6, rx: 3, fill: "none", stroke: GOSHUIN_SEAL_TEXT_FILL, strokeWidth: 1, opacity: 0.7 },
+    ...verticalText(x, startY, chars, size * 0.4, gap, GOSHUIN_SEAL_TEXT_FILL, 0.95),
+  ];
 }
 
 /** 產生決定性御朱印場景；相同 style + 日期永遠得到相同結果。 */
@@ -228,15 +258,23 @@ export function buildGoshuinScene(
 
   const calligraphy = Array.from(style.calligraphyText).slice(0, 8).join("");
   const calligraphySize = calligraphy.length > 5 ? 26 : 32;
-  const calligraphyGap = calligraphy.length > 5 ? 30 : 36;
-  const calligraphyTop = 46;
-  primitives.push(...verticalText(120, calligraphyTop, calligraphy, calligraphySize, calligraphyGap, ink));
+  const calligraphyGap = calligraphy.length > 5 ? 28 : 34;
+  const calligraphyBottom = GOSHUIN_LAYOUT.calligraphyTop + Math.max(0, calligraphy.length - 1) * calligraphyGap;
+  primitives.push(...verticalText(
+    GOSHUIN_LAYOUT.calligraphyX,
+    GOSHUIN_LAYOUT.calligraphyTop,
+    calligraphy,
+    calligraphySize,
+    calligraphyGap,
+    ink,
+  ));
 
   if (!options.compact) {
-    const brushEnd = calligraphyTop + calligraphy.length * calligraphyGap;
+    // 題字下方的小收筆，留在左側直書欄內，不橫越紅印。
+    const brushY = round(calligraphyBottom + calligraphySize * 0.72);
     primitives.push({
       kind: "path",
-      d: `M 96 ${round(brushEnd + 4)} Q 120 ${round(brushEnd + 10)} 144 ${round(brushEnd + 2)}`,
+      d: `M ${GOSHUIN_LAYOUT.calligraphyX - 15} ${brushY} Q ${GOSHUIN_LAYOUT.calligraphyX} ${round(brushY + 6)} ${GOSHUIN_LAYOUT.calligraphyX + 15} ${round(brushY - 2)}`,
       fill: "none",
       stroke: style.secondaryColor,
       strokeWidth: 3,
@@ -244,17 +282,31 @@ export function buildGoshuinScene(
     });
   }
 
-  const stampCenterY = options.compact ? 214 : 208;
-  primitives.push(...stampGeometry(style, 120, stampCenterY, 104));
-  primitives.push(...sealTextPrimitives(style, 120, stampCenterY));
+  const { stamp } = GOSHUIN_LAYOUT;
+  // 紅印外圈的淡色光暈當作背景浮水印，不與任何文字重疊。
+  primitives.push({
+    kind: "circle",
+    cx: stamp.cx,
+    cy: stamp.cy,
+    r: round(stamp.size * 0.58),
+    fill: style.primaryColor,
+    opacity: 0.07,
+  });
+  primitives.push(...stampGeometry(style, stamp.cx, stamp.cy, stamp.size).map((primitive) => (
+    primitive.kind !== "text" && primitive.fill === style.primaryColor
+      ? { ...primitive, opacity: 0.94 }
+      : primitive
+  )));
+  primitives.push(...sealTextPrimitives(style, stamp.cx, stamp.cy, stamp.size));
+  primitives.push(...cornerSealPrimitives(style));
 
-  primitives.push(...verticalText(196, 66, eraLabel, 11, 14, ink, 0.86));
+  primitives.push(...verticalText(GOSHUIN_LAYOUT.dateX, GOSHUIN_LAYOUT.dateTop, eraLabel, 11, 13.5, ink, 0.86));
 
   if (!options.compact) {
     primitives.push({
       kind: "text",
       x: 120,
-      y: 306,
+      y: GOSHUIN_LAYOUT.footerY,
       text: "ゲームオリジナル",
       size: 8.5,
       fill: style.secondaryColor,

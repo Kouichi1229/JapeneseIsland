@@ -5,18 +5,29 @@ import GoshuinSvg from "@/components/culture/GoshuinSvg";
 import JapaneseDateLabel from "@/components/culture/JapaneseDateLabel";
 import { GOSHUIN_DISCLAIMER_ZH } from "@/features/culture/constants";
 import { toReiwaLabel } from "@/features/culture/date/japaneseEra";
+import { GOSHUIN_GATE_MESSAGES_ZH, getGoshuinGateState, isShrineRitualCompleted } from "@/features/culture/shrineRitualGate";
 import type { GoshuinRecord, ShrineCultureItem } from "@/features/culture/types";
 import GoshuinCollectionButton from "./GoshuinCollectionButton";
 
 export interface GoshuinPreviewProps {
   shrine: ShrineCultureItem;
   collectedRecord?: GoshuinRecord;
+  /** 已完成參拜禮儀的神社；未完成時社務所不蓋章。 */
+  visitedShrineIds: readonly string[];
   onClose: () => void;
+  onStartRitual: () => void;
   onCollect: () => Promise<{ ok: boolean; reason?: string }>;
 }
 
-/** 御朱印放大檢視：安全 SVG 預覽、令和日期、文化說明與收藏按鈕。 */
-export default function GoshuinPreview({ shrine, collectedRecord, onClose, onCollect }: GoshuinPreviewProps) {
+/** 御朱印放大檢視：安全 SVG 預覽、令和日期、文化說明與（參拜後的）收藏按鈕。 */
+export default function GoshuinPreview({
+  shrine,
+  collectedRecord,
+  visitedShrineIds,
+  onClose,
+  onStartRitual,
+  onCollect,
+}: GoshuinPreviewProps) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -34,6 +45,14 @@ export default function GoshuinPreview({ shrine, collectedRecord, onClose, onCol
     }
   }, [collectedRecord]);
 
+  const ritualCompleted = isShrineRitualCompleted(visitedShrineIds, shrine.id);
+  const gate = getGoshuinGateState({
+    shrineId: shrine.id,
+    collected: Boolean(collectedRecord),
+    visitedShrineIds,
+  });
+  const stamped = gate === "ready" || gate === "collected";
+
   return <div className="daily-modal-backdrop" role="presentation" onClick={onClose}>
     <section
       className="daily-modal shrine-goshuin-modal"
@@ -47,18 +66,24 @@ export default function GoshuinPreview({ shrine, collectedRecord, onClose, onCol
       <h2 id="shrine-goshuin-title">{shrine.nameJa}</h2>
       <p className="shrine-goshuin-reading">{shrine.reading}・{shrine.locationZh}</p>
 
-      <div className="shrine-goshuin-figure">
+      <div className={`shrine-goshuin-figure ${stamped ? "is-stamped" : "is-blank"}`}>
         <GoshuinSvg
           style={shrine.goshuinStyle}
           eraLabel={previewEraLabel}
           title={shrine.nameJa}
         />
+        {!stamped && <span className="shrine-goshuin-blank-note" aria-hidden="true">尚未蓋章</span>}
       </div>
 
       <p className="shrine-goshuin-date">
         {collectedRecord
           ? <>收藏日期：<JapaneseDateLabel date={collectedRecord.collectedAtISO} /></>
           : <>今日日期：<JapaneseDateLabel date={new Date()} /></>}
+      </p>
+
+      <p className={`shrine-goshuin-gate ${gate}`} role="status">
+        {gate === "collected" ? "✓ " : gate === "ready" ? "🖋️ " : "🔒 "}
+        {GOSHUIN_GATE_MESSAGES_ZH[gate]}
       </p>
 
       <p className="shrine-goshuin-disclaimer" role="note">⚠️ {GOSHUIN_DISCLAIMER_ZH}</p>
@@ -87,6 +112,8 @@ export default function GoshuinPreview({ shrine, collectedRecord, onClose, onCol
         collected={Boolean(collectedRecord)}
         collectedEraLabel={collectedRecord?.eraLabel}
         collectedAtISO={collectedRecord?.collectedAtISO}
+        locked={!ritualCompleted && !collectedRecord}
+        onStartRitual={onStartRitual}
         onCollect={onCollect}
       />
     </section>

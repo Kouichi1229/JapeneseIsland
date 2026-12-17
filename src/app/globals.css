@@ -2146,6 +2146,46 @@ html[data-theme="milk-tea"] .shrine-card.is-collected{background:linear-gradient
 .shrine-action-button strong{font-size:.86rem}
 .shrine-action-button small{font-size:.7rem;color:#7a8b8b}
 .shrine-action-button.is-next{border-color:#226b70;background:#e4f5ef;box-shadow:0 0 0 2px #226b7033}
+.shrine-action-button:disabled{opacity:.55;cursor:not-allowed}
+.shrine-approach-strip{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,#20362b,#2f4a38);border:1px solid #3f5c48}
+html[data-theme="milk-tea"] .shrine-approach-strip{background:linear-gradient(90deg,#E8EFE1,#D8E4CE);border-color:#C3D2BC}
+.shrine-strip-torii{font-size:1.3rem;filter:drop-shadow(0 2px 3px #0006)}
+.shrine-strip-lane{flex:1;display:flex;justify-content:space-around;align-items:center;height:16px;border-top:2px dashed #e6a86699;border-bottom:2px dashed #e6a86699}
+.shrine-strip-lane i{width:7px;height:7px;border-radius:50%;background:#ffcf8a;box-shadow:0 0 8px 2px #ffb76588}
+.shrine-strip-hall{font-size:1.2rem}
+.shrine-approach-step.is-locked{opacity:.72;border-style:dashed}
+.shrine-approach-step.is-locked:hover{border-color:var(--shrine-border)}
+.shrine-approach-step.is-locked .shrine-approach-index{background:#6b5b52;color:#f0e6dc;font-size:.7rem}
+.shrine-selected-collected.is-ready{color:#f0c66a}
+html[data-theme="milk-tea"] .shrine-selected-collected.is-ready{color:#8A5A12}
+.shrine-collect-locked{display:grid;gap:8px;justify-items:start;padding:12px 14px;border-radius:12px;background:#fff4cf;color:#6f501b}
+.shrine-collect-locked p{margin:0;font-size:.82rem;line-height:1.7}
+.shrine-collect-locked p:first-child{font-weight:900;font-size:.9rem}
+.shrine-goshuin-figure{position:relative}
+.shrine-goshuin-figure.is-blank .goshuin-svg{opacity:.32;filter:grayscale(.6)}
+.shrine-goshuin-blank-note{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:4px 12px;border-radius:999px;background:#7a2e26;color:#ffe9dc;font-size:.72rem;font-weight:900;white-space:nowrap}
+.shrine-goshuin-gate{margin:10px 0 0;padding:9px 12px;border-radius:10px;font-size:.8rem;line-height:1.65;background:#f2f7f4;color:#4a5f5c}
+.shrine-goshuin-gate.ready{background:#e7f6ec;color:#2b5b3b;font-weight:800}
+.shrine-goshuin-gate.ritual-required{background:#fff4cf;color:#6f501b;font-weight:800}
+.shrine-goshuin-gate.collected{background:#e3f6e8;color:#2c5c3b;font-weight:800}
+.shrine-sanpai-stage{display:flex;align-items:flex-end;justify-content:center;gap:26px;margin:2px 0 12px;padding:14px;border-radius:14px;background:linear-gradient(180deg,#eef6f0,#dbe9df);border:1px solid #c3d8d4;min-height:118px}
+.shrine-saisen-box{position:relative;width:110px;height:64px;border-radius:6px;background:linear-gradient(180deg,#7b5637,#5b3f2c);border:2px solid #4a3224;display:grid;place-items:center}
+.shrine-saisen-slot{width:76%;height:10px;border-radius:4px;background:#2c1d14;box-shadow:inset 0 2px 4px #0008}
+.shrine-saisen-box.is-active{box-shadow:0 0 0 3px #c9a22766}
+.shrine-coin-toss{position:absolute;left:50%;top:-42px;margin-left:-11px;font-size:1.4rem;animation:shrine-coin-toss .62s cubic-bezier(.4,0,.9,.6) forwards;pointer-events:none}
+@keyframes shrine-coin-toss{0%{transform:translateY(0) rotateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(56px) rotateY(540deg) scale(.7);opacity:0}}
+.shrine-sanpai-actor{font-size:2.2rem;line-height:1;display:inline-block;filter:drop-shadow(0 3px 4px #0002)}
+.shrine-sanpai-actor.is-bow{animation:shrine-bow .5s ease-out}
+.shrine-sanpai-actor.is-clap,.shrine-sanpai-actor.is-coin{animation:shrine-clap .42s ease-out}
+.shrine-sanpai-actor.is-bell{animation:shrine-bell .5s ease-out}
+.shrine-sanpai-actor.is-wish{animation:shrine-wish .7s ease-in-out}
+@keyframes shrine-bow{0%{transform:translateY(0) rotate(0)}55%{transform:translateY(6px) rotate(14deg)}100%{transform:translateY(0) rotate(0)}}
+@keyframes shrine-clap{0%{transform:scale(1)}45%{transform:scale(1.22) rotate(-4deg)}100%{transform:scale(1)}}
+@keyframes shrine-bell{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+@keyframes shrine-wish{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.08);opacity:.85}}
+.shrine-rhythm-track{display:flex;gap:6px;margin-top:8px}
+.shrine-rhythm-track span{flex:1;height:6px;border-radius:999px;background:#c3d8d4;transition:background .15s ease}
+.shrine-rhythm-track span.is-hit{background:#4da36a;box-shadow:0 0 6px #4da36a99}
 .daily-modal .shrine-primary-button{background:#226b70;color:#f2ffff}
 .daily-modal .shrine-primary-button:hover{background:#2b7f85}
 .daily-modal .shrine-ghost-button{color:#3b4a3f;border-color:#98b3ae}
