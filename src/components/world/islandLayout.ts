@@ -570,6 +570,153 @@ function odaibaObstacles(): IslandObstacle[] {
   return obstacles;
 }
 
+/* ------------------------------------------------------------------ *
+ * 靜岡・富士山島（N1～N5 綜合試煉神殿）：
+ * 中央是雲霧環繞的富士山，左前方是富士山本宮淺間大社（朱紅本殿、明神大鳥居、
+ * 石燈籠參道與湧玉池），右前方是白絲瀑布的弧形熔岩峭壁與翡翠碧潭，
+ * 左後方是三保松原的松林與駿河灣海岸線。場景幾何（WorldScene）與碰撞箱共用此區常數。
+ * ------------------------------------------------------------------ */
+
+/** 富士山山體與山腰雲帶：雲霧以多團半透明浮雲取代原本的實體白色圓環。 */
+export const FUJI_VOLCANO = {
+  radius: 3.05,
+  height: 7.1,
+  /** 山腰雲帶的中心高度、環繞半徑與雲團數量。 */
+  cloudY: 3.4,
+  cloudRadius: 2.45,
+  cloudCount: 11,
+} as const;
+
+/**
+ * 富士山本宮淺間大社：本地 +Z 朝向入口廣場，玩家登島後即可看見明神大鳥居、
+ * 石燈籠參道與本殿正面；穿過鳥居後停在本殿前的賽錢箱。
+ */
+export const FUJI_ASAMA_SHRINE = {
+  x: -8.25,
+  z: 6.3,
+  yaw: 0,
+  /** 明神大鳥居：總高 3.55，約為角色身高（1.45）的 2.4 倍。 */
+  torii: { localZ: 3.45, halfWidth: 1.55, height: 3.55 },
+  /** 本殿基壇中心與屋身半寬／半深（面寬 3.2、進深 2.2）。 */
+  hall: { localZ: -0.95, halfWidth: 1.6, halfDepth: 1.1 },
+  /** 石燈籠參道：三對燈籠沿本殿正前方等距排列。 */
+  lanternZ: [2.45, 1.45, 0.45],
+  lanternX: 1.42,
+  /** 湧玉池：本殿左側的雪融靈泉與紅色和風小拱橋。 */
+  pond: { localX: -2.55, localZ: 0.75, radius: 1.35 },
+} as const;
+
+/** 淺間大社本地座標（+Z 朝島心）轉世界座標：場景群組與碰撞箱共用同一組旋轉公式。 */
+export function fujiShrinePoint(localX: number, localZ: number): { x: number; z: number } {
+  const { x, z, yaw } = FUJI_ASAMA_SHRINE;
+  return {
+    x: x + localX * Math.cos(yaw) + localZ * Math.sin(yaw),
+    z: z - localX * Math.sin(yaw) + localZ * Math.cos(yaw),
+  };
+}
+
+/**
+ * 白絲瀑布：半圓弧熔岩峭壁在本地 +Z 側，開口朝西南迎向入口廣場與島心，
+ * 十餘道絲絹水簾沿著岩壁內側落入翡翠碧潭。岩壁再以 X／Z 不等比放大成寬闊的弧面。
+ */
+export const FUJI_SHIRAITO_FALLS = {
+  x: 8.25,
+  z: 6.3,
+  yaw: (3 * Math.PI) / 4,
+  /** 岩壁底／頂半徑與高度：上窄下寬，形成微微前傾的熔岩崖面。 */
+  cliffRadius: 2.8,
+  cliffTopRadius: 2.5,
+  cliffHeight: 2.5,
+  /** 弧壁總張角（弧度）與水簾數量、懸掛半徑。 */
+  cliffSpan: 3.6,
+  streams: 14,
+  streamRadius: 2.5,
+  /** 岩壁與碧潭的橢圓比例：讓弧形崖面比深度更寬，氣勢更接近真實白絲瀑布。 */
+  cliffScaleX: 1.24,
+  cliffScaleZ: 0.92,
+  /** 翡翠碧潭：圓心略往岩壁方向偏移，潭面前緣正對打卡點。 */
+  pool: { localZ: 0.85, radius: 2.15 },
+} as const;
+
+/** 白絲瀑布本地座標轉世界座標（本地 +Z 朝島外）。 */
+export function fujiFallsPoint(localX: number, localZ: number): { x: number; z: number } {
+  const { x, z, yaw } = FUJI_SHIRAITO_FALLS;
+  return {
+    x: x + localX * Math.cos(yaw) + localZ * Math.sin(yaw),
+    z: z - localX * Math.sin(yaw) + localZ * Math.cos(yaw),
+  };
+}
+
+/** 富士山山頂奧宮：位於山體後方，與 challenge-spot-1 打卡點共用座標。 */
+export const FUJI_SUMMIT_OKUMIYA = { x: 0, z: -9, radius: 0.95 } as const;
+
+/** 三保松原：左後方的松林、砂濱與駿河灣海岸線，正對富士山遠景。 */
+export const FUJI_MIHO_MATSUBARA = {
+  /** 砂濱與海岸線的環形帶（以島心為圓心的極座標角度）。 */
+  beach: { innerRadius: 11.3, outerRadius: 14.4, thetaStart: Math.PI * 0.52, thetaLength: Math.PI * 0.44 },
+  surf: { innerRadius: 14.2, outerRadius: 15.1 },
+  /** 九棵黑松沿著砂濱內緣排成一列，樹高錯落。 */
+  pines: Array.from({ length: 9 }, (_, index) => {
+    const angle = Math.PI * (0.56 + index * 0.045);
+    const distance = 10.7 + (index % 3) * 1.05;
+    return {
+      x: Math.cos(angle) * distance,
+      z: -Math.sin(angle) * distance,
+      scale: 0.86 + (index % 4) * 0.13,
+      lean: Math.sin(index * 2.1) * 0.12,
+    };
+  }),
+  /** 環島樹木的排除區：砂濱與海面上不再長出通用環島樹種。 */
+  treeAvoid: Array.from({ length: 3 }, (_, index) => {
+    const angle = Math.PI * (0.56 + index * 0.18);
+    return { x: Math.cos(angle) * 13, z: -Math.sin(angle) * 13, radius: 3.6 };
+  }),
+} as const;
+
+/**
+ * 富士山島碰撞：富士山本體、淺間大社本殿與大鳥居雙柱、石燈籠、湧玉池、
+ * 白絲瀑布弧形岩壁與碧潭、山頂奧宮，以及三保松原的松樹。
+ * 參道、砂濱與潭畔觀景處全程可步行。
+ */
+function fujiIslandObstacles(): IslandObstacle[] {
+  // 山麓石階前緣仍可站立：碰撞半徑略小於圓錐在地面高度的實際半徑。
+  const obstacles: IslandObstacle[] = [{ x: 0, z: 0, radius: FUJI_VOLCANO.radius - 0.3 }];
+
+  const shrine = FUJI_ASAMA_SHRINE;
+  for (const localX of [-0.78, 0.78]) {
+    const point = fujiShrinePoint(localX, shrine.hall.localZ);
+    obstacles.push({ x: point.x, z: point.z, radius: 1.08 });
+  }
+  for (const side of [-1, 1]) {
+    const point = fujiShrinePoint(side * shrine.torii.halfWidth, shrine.torii.localZ);
+    obstacles.push({ x: point.x, z: point.z, radius: 0.3 });
+  }
+  for (const localZ of shrine.lanternZ) {
+    for (const side of [-1, 1]) {
+      const point = fujiShrinePoint(side * shrine.lanternX, localZ);
+      obstacles.push({ x: point.x, z: point.z, radius: 0.2 });
+    }
+  }
+  const pond = fujiShrinePoint(shrine.pond.localX, shrine.pond.localZ);
+  obstacles.push({ x: pond.x, z: pond.z, radius: shrine.pond.radius + 0.12 });
+
+  const falls = FUJI_SHIRAITO_FALLS;
+  const wallSteps = 12;
+  for (let index = 0; index <= wallSteps; index += 1) {
+    const theta = -falls.cliffSpan / 2 + (falls.cliffSpan * index) / wallSteps;
+    const radius = falls.cliffRadius - 0.18;
+    const local = { x: Math.sin(theta) * radius * falls.cliffScaleX, z: Math.cos(theta) * radius * falls.cliffScaleZ };
+    const point = fujiFallsPoint(local.x, local.z);
+    obstacles.push({ x: point.x, z: point.z, radius: 0.46 });
+  }
+  const pool = fujiFallsPoint(0, falls.pool.localZ);
+  obstacles.push({ x: pool.x, z: pool.z, radius: falls.pool.radius * falls.cliffScaleZ });
+
+  obstacles.push({ x: FUJI_SUMMIT_OKUMIYA.x, z: FUJI_SUMMIT_OKUMIYA.z, radius: FUJI_SUMMIT_OKUMIYA.radius });
+  for (const pine of FUJI_MIHO_MATSUBARA.pines) obstacles.push({ x: pine.x, z: pine.z, radius: 0.34 });
+  return obstacles;
+}
+
 /**
  * 廣島宮島・彌山：山體、正面石階與山頂木造瞭望台共用同一組幾何常數。
  * 場景網格（WorldScene 的 MiyajimaMountain）與角色／NPC 的站立高度都由此產生，
@@ -1085,6 +1232,10 @@ export function islandObstacles(island: Island, includeSpots = false, walkMode =
   } else if (island.id === 'keigo-island') {
     // 鼓門、兼六園、東茶屋街與 21 世紀美術館各自獨立；中央十字步道保持開闊可步行。
     for (const obstacle of kanazawaObstacles()) obstacles.push(obstacle);
+  } else if (island.landmarkType === 'fuji-shrine') {
+    // 富士山、淺間大社本殿與明神大鳥居、湧玉池、白絲瀑布弧形岩壁與碧潭、三保松原松樹各自獨立；
+    // 石燈籠參道、砂濱與潭畔觀景處保持可步行。
+    for (const obstacle of fujiIslandObstacles()) obstacles.push(obstacle);
   } else {
     obstacles.push({ x: 0, z: 0, radius: Math.max(1.05, radius * 0.15) });
   }
