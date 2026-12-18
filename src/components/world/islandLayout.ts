@@ -325,26 +325,52 @@ export function getFukuiTerrainHeight(x: number, z: number): number {
 
 /* ------------------------------------------------------------------ *
  * 大分・別府地獄溫泉島（授受與使役被動島）：
- * 入口紅鳥居（+Z）、別府海地獄（-Z）、湯布院金鱗湖（-X）與九重夢大吊橋（+X）
- * 分據島嶼四個方位；橋面高度、池畔木造觀景台與碰撞箱共用此區常數。
+ * 入口紅鳥居（+Z）、別府海地獄（西北）、湯布院金鱗湖（西）與九重夢大吊橋（東北）
+ * 分據島嶼四方；湖面、泉池、吊橋橋面與兩端緩坡山丘的高度與碰撞箱共用此區常數。
  * ------------------------------------------------------------------ */
 export const BEPPU_TORII = { x: 0, z: 5.0 } as const;
-export const BEPPU_POOL = { x: 0, z: -5.6, radius: 1.75 } as const;
-export const BEPPU_KINRIN_LAKE = { x: -5.6, z: 0, radius: 1.15 } as const;
 
+/** 湯布院・金鱗湖：西側寬闊的不規則藍綠湖泊。 */
+export const BEPPU_KINRIN_LAKE = {
+  x: -5.4,
+  z: 1.5,
+  /** 湖面基準半徑（實際湖形為不規則弧形）。 */
+  radius: 2.75,
+  /** 含岸邊淺灘的最大半徑：碰撞箱與楓樹環都以此為準。 */
+  shoreRadius: 3.15,
+} as const;
+
+/** 湖中偏岸的深灰色石造鳥居（柱腳浸在水中）。 */
+export const BEPPU_KINRIN_TORII = { x: -4.8, z: 0.9, scale: 0.9 } as const;
+
+/** 別府・海地獄：西北側的乳白蒂芬妮藍火山岩泉池。 */
+export const BEPPU_POOL = { x: -3.8, z: -5.9, radius: 2.3 } as const;
+
+/** 九重夢大吊橋：跨越深藍溪谷，兩端各接一座緩坡小山丘。 */
 export const BEPPU_BRIDGE = {
-  x: 5.7,
-  z: 0,
+  x: 5.4,
+  z: -2.0,
   /** 橋面總長（X 向）。 */
-  length: 2.6,
-  /** 橋面淨寬（Z 向）：角色肩寬約 0.56，淨寬 1.8 為其 3.2 倍，遠超過 2.5 倍門檻。 */
-  deckWidth: 1.8,
-  /** 橋面兩端離地高度。 */
-  endLift: 0.1,
+  length: 4.4,
+  /** 橋面淨寬（Z 向）：角色肩寬約 0.56，淨寬 1.9 為其 3.4 倍。 */
+  deckWidth: 1.9,
+  /** 橋面兩端離地高度：同時是兩端山丘的丘頂高度。 */
+  endLift: 0.85,
   /** 橋面中央拱高（相對兩端）。 */
-  arch: 0.46,
+  arch: 0.5,
   plankThickness: 0.08,
-  towerHeight: 2.0,
+  /** 橋塔總高（相對島面）。 */
+  towerHeight: 2.6,
+  /** 橋頭山丘的緩坡半徑。 */
+  hillRadius: 1.6,
+} as const;
+
+/** 橋下深藍溪流帶：沿 Z 軸貫穿兩座橋頭山丘之間。 */
+export const BEPPU_STREAM = {
+  x: BEPPU_BRIDGE.x,
+  halfWidth: 0.9,
+  startZ: 2.4,
+  endZ: -5.8,
 } as const;
 
 /** 九重夢大吊橋橋面中心線高度（相對島面，t=0／1 為兩端）。 */
@@ -353,40 +379,80 @@ export function beppuBridgeDeckY(t: number): number {
   return BEPPU_BRIDGE.endLift + Math.sin(Math.PI * clamped) * BEPPU_BRIDGE.arch;
 }
 
-export const BEPPU_DECK = {
-  x: 0,
-  z: -2.6,
-  halfWidth: 2.2,
-  halfDepth: 0.75,
-  topY: ISLAND_SURFACE_Y + 0.16,
-  stairHalfWidth: 1.0,
-  stairStartZ: -0.95,
-  stairEndZ: -1.85,
-} as const;
+/** 橋頭山丘的緩坡高度：丘頂與橋面端點等高，向外以餘弦曲線降回島面。 */
+export function beppuBridgeHillHeight(distance: number): number {
+  const { hillRadius, endLift, plankThickness } = BEPPU_BRIDGE;
+  if (distance >= hillRadius) return ISLAND_SURFACE_Y;
+  const ratio = Math.max(0, distance) / hillRadius;
+  const top = ISLAND_SURFACE_Y + endLift + plankThickness / 2;
+  return ISLAND_SURFACE_Y + (top - ISLAND_SURFACE_Y) * 0.5 * (1 + Math.cos(Math.PI * ratio));
+}
+
+/** 金鱗湖岸的楓樹環：以湖心為圓心的極座標，東側留出湖畔觀景入口。 */
+export const BEPPU_KINRIN_MAPLES = [0.85, 1.45, 2.05, 2.65, 3.25, 3.85, 4.45, 5.05, 5.5].map((angle, index) => {
+  const distance = BEPPU_KINRIN_LAKE.shoreRadius + (index % 2 ? 0.32 : 0.62);
+  return {
+    x: BEPPU_KINRIN_LAKE.x + Math.cos(angle) * distance,
+    z: BEPPU_KINRIN_LAKE.z + Math.sin(angle) * distance,
+    scale: 0.92 + (index % 3) * 0.14,
+  };
+});
+
+/** 吊橋兩端山丘上的楓樹與松樹：樹根高度由 getBeppuTerrainHeight 決定。 */
+export const BEPPU_BRIDGE_TREES = (() => {
+  const halfLength = BEPPU_BRIDGE.length / 2;
+  const tree = (side: -1 | 1, dx: number, dz: number, kind: 'maple' | 'pine', scale: number) => ({
+    x: BEPPU_BRIDGE.x + side * halfLength + dx,
+    z: BEPPU_BRIDGE.z + dz,
+    kind,
+    scale,
+  });
+  return [
+    // 西側橋頭：楓樹與松樹落在山丘西坡，中央步道保持淨空。
+    tree(-1, -0.5, 0.8, 'maple', 1.04),
+    tree(-1, -0.9, -0.3, 'pine', 0.94),
+    tree(-1, -0.35, -1.0, 'maple', 0.86),
+    // 東側橋頭：同樣沿山坡錯落，讓吊橋兩端都被秋色包圍。
+    tree(1, 0.5, 0.8, 'maple', 1.0),
+    tree(1, 0.9, -0.3, 'pine', 0.92),
+    tree(1, 0.35, -1.0, 'maple', 0.84),
+  ] as const;
+})();
+
+/** 三大景點的打卡觀景點：都在水面外的可站立地面上，吊橋則取橋面中央。 */
+export const BEPPU_KINRIN_SPOT: [number, number] = [-1.95, 0.53];
+export const BEPPU_POOL_SPOT: [number, number] = [-2.1, -3.25];
+export const BEPPU_BRIDGE_SPOT: [number, number] = [BEPPU_BRIDGE.x, BEPPU_BRIDGE.z];
+
+/** 特產店改站入口廣場右側的乾地，避開橋下溪流與溫泉池。 */
+export const BEPPU_SHOP_POSITION: [number, number] = [6.4, 4.6];
 
 export const BEPPU_OBSTACLES = [
-  { x: BEPPU_POOL.x, z: BEPPU_POOL.z, radius: 1.85 },
-  { x: BEPPU_KINRIN_LAKE.x, z: BEPPU_KINRIN_LAKE.z, radius: 1.25 },
+  // 泉池與湖泊皆不可踏入，碰撞半徑略大於水面。
+  { x: BEPPU_POOL.x, z: BEPPU_POOL.z, radius: BEPPU_POOL.radius + 0.25 },
+  { x: BEPPU_KINRIN_LAKE.x, z: BEPPU_KINRIN_LAKE.z, radius: BEPPU_KINRIN_LAKE.shoreRadius },
   // 吊橋只阻擋四根橋塔立柱，橋面全程保持淨空可通行。
   ...[-1, 1].flatMap((side) => [-1, 1].map((lane) => ({
     x: BEPPU_BRIDGE.x + (side * BEPPU_BRIDGE.length) / 2,
-    z: BEPPU_BRIDGE.z + lane * (BEPPU_BRIDGE.deckWidth / 2 + 0.1),
-    radius: 0.14,
+    z: BEPPU_BRIDGE.z + lane * (BEPPU_BRIDGE.deckWidth / 2 + 0.06),
+    radius: 0.16,
   }))),
+  // 湖畔楓樹與橋頭樹木不可穿越。
+  ...BEPPU_KINRIN_MAPLES.map((tree) => ({ x: tree.x, z: tree.z, radius: 0.26 })),
+  ...BEPPU_BRIDGE_TREES.map((tree) => ({ x: tree.x, z: tree.z, radius: 0.26 })),
 ];
 
-/** 溫泉島站立高度：池畔木造觀景台、前方斜坡與吊橋橋面皆與場景幾何完全同源。 */
+/** 溫泉島站立高度：吊橋橋面與兩端緩坡山丘皆與場景幾何完全同源。 */
 export function getBeppuTerrainHeight(x: number, z: number): number {
-  const { x: cx, z: cz, halfWidth, halfDepth, topY, stairHalfWidth, stairStartZ, stairEndZ } = BEPPU_DECK;
-  if (Math.abs(x - cx) <= stairHalfWidth && z >= stairEndZ && z <= stairStartZ) {
-    const t = (stairStartZ - z) / (stairStartZ - stairEndZ);
-    return ISLAND_SURFACE_Y + (topY - ISLAND_SURFACE_Y) * Math.min(1, Math.max(0, t));
+  const { x: cx, z: cz, length, deckWidth, plankThickness } = BEPPU_BRIDGE;
+  const halfLength = length / 2;
+  if (Math.abs(x - cx) <= halfLength && Math.abs(z - cz) <= deckWidth / 2) {
+    const t = (x - (cx - halfLength)) / length;
+    return ISLAND_SURFACE_Y + beppuBridgeDeckY(t) + plankThickness / 2;
   }
-  if (Math.abs(x - cx) <= halfWidth && z >= cz - halfDepth && z <= cz + halfDepth) return topY;
-  const halfLength = BEPPU_BRIDGE.length / 2;
-  if (Math.abs(x - BEPPU_BRIDGE.x) <= halfLength && Math.abs(z - BEPPU_BRIDGE.z) <= BEPPU_BRIDGE.deckWidth / 2) {
-    const t = (x - (BEPPU_BRIDGE.x - halfLength)) / BEPPU_BRIDGE.length;
-    return ISLAND_SURFACE_Y + beppuBridgeDeckY(t) + BEPPU_BRIDGE.plankThickness / 2;
+  for (const side of [-1, 1]) {
+    const distance = Math.hypot(x - (cx + side * halfLength), z - cz);
+    if (distance < BEPPU_BRIDGE.hillRadius) return beppuBridgeHillHeight(distance);
   }
   return ISLAND_SURFACE_Y;
 }
@@ -826,9 +892,9 @@ const THEMED_SPOT_OFFSETS: Record<string, Record<string, [number, number]>> = {
     'reason-spot-3': FUKUI_EIHEIJI_POSITION,
   },
   'voice-island': {
-    'voice-spot-1': [BEPPU_POOL.x, BEPPU_POOL.z],
-    'voice-spot-2': [BEPPU_KINRIN_LAKE.x, BEPPU_KINRIN_LAKE.z],
-    'voice-spot-3': [BEPPU_BRIDGE.x, BEPPU_BRIDGE.z],
+    'voice-spot-1': BEPPU_POOL_SPOT,
+    'voice-spot-2': BEPPU_KINRIN_SPOT,
+    'voice-spot-3': BEPPU_BRIDGE_SPOT,
   },
   // 金澤：三大打卡點分據左後方兼六園、右前方東茶屋街與右後方 21 世紀美術館。
   'keigo-island': {
@@ -913,6 +979,8 @@ export function islandShopPosition(radius: number, island?: Island): [number, nu
   if (island?.id === 'reason-island') return [FUKUI_SHOP_POSITION[0], FUKUI_SHOP_POSITION[1]];
   // 金澤島右後方是 21 世紀美術館，特產店改站左前方的空地。
   if (island?.id === 'keigo-island') return [KANAZAWA_SHOP_POSITION[0], KANAZAWA_SHOP_POSITION[1]];
+  // 別府島右後方是九重夢吊橋的溪谷，特產店改站入口廣場右側。
+  if (island?.id === 'voice-island') return [BEPPU_SHOP_POSITION[0], BEPPU_SHOP_POSITION[1]];
   return [radius * 0.52, -radius * 0.5];
 }
 
@@ -1031,8 +1099,9 @@ export function islandObstacles(island: Island, includeSpots = false, walkMode =
   }
   if (includeSpots) {
     for (const spot of resolveIslandSpots(island)) {
-      // 九重夢大吊橋的橋面本身就是通行路徑，只保留橋塔碰撞，不額外阻擋打卡點中心。
-      if (island.id === 'voice-island' && spot.id === 'voice-spot-3') continue;
+      // 別府島的打卡點都在湖畔／泉池畔的觀景處與吊橋橋面，實體地標已有碰撞，
+      // 不再額外阻擋，讓角色能走到岸邊完成打卡。
+      if (island.id === 'voice-island') continue;
       // 台場與金澤的打卡點位於木棧道、橋面與池畔，實體地標已有碰撞，不再額外阻擋通行動線。
       if (island.id === 'conjecture-island' || island.id === 'keigo-island') continue;
       obstacles.push({ x: spot.offset[0], z: spot.offset[1], radius: 1.05 });
