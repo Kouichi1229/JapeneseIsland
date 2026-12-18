@@ -12,6 +12,7 @@ import CharacterModel from './CharacterModel';
 import EasterEggCast, { easterEggSlotsForIsland } from './EasterEggNpc';
 import NpcSpeechBubble from './NpcSpeechBubble';
 import ShrineWalkFacilities from './ShrineWalkFacilities';
+import KawagoeShrineFacilities from './KawagoeShrineFacilities';
 import { Adventurer, Birds, Clouds, IslandView, NPC_LINES, Ocean, SkyDome, TourBalloons, type WorldTheme } from './WorldScene';
 import { NIGHT_FOG } from './nightLighting';
 import {
@@ -32,6 +33,15 @@ const THEME_COLORS: Record<WorldTheme, { sky: string; ground: string; ambient: n
   day: { sky: '#e5faff', ground: '#a4b990', ambient: 0.65, directional: 2.5, fog: '#d8eef5' },
   sunset: { sky: '#ffe0b4', ground: '#a37972', ambient: 0.5, directional: 1.4, fog: '#ed9a9d' },
   night: { sky: '#8da4e0', ground: '#2d365c', ambient: 0.25, directional: 0.8, fog: NIGHT_FOG },
+};
+
+/** 職人島入口的質樸石造鳥居材質（模組層級共用，避免每次 render 重建）。 */
+const STONE_TORII_MATERIALS = {
+  base: new THREE.MeshStandardMaterial({ color: '#8f8c82', roughness: 0.98, flatShading: true }),
+  pillar: new THREE.MeshStandardMaterial({ color: '#a5a196', roughness: 0.98, flatShading: true }),
+  kasagi: new THREE.MeshStandardMaterial({ color: '#918d83', roughness: 0.98, flatShading: true }),
+  nuki: new THREE.MeshStandardMaterial({ color: '#b0aca1', roughness: 0.98, flatShading: true }),
+  plaque: new THREE.MeshStandardMaterial({ color: '#77746c', roughness: 0.98, flatShading: true }),
 };
 
 function ClickRipple({ position }: { position: [number, number, number] }) {
@@ -68,7 +78,7 @@ function GroundClickCatcher({ radius, onClick }: { radius: number; onClick: (x: 
   </mesh>;
 }
 
-function EntrancePlaza({ z, theme, showTorii = true }: { z: number; theme: WorldTheme; showTorii?: boolean }) {
+function EntrancePlaza({ z, theme, showTorii = true, stoneTorii = false }: { z: number; theme: WorldTheme; showTorii?: boolean; stoneTorii?: boolean }) {
   return <group position={[0, GROUND_Y + 0.01, z]}>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]} receiveShadow>
       <circleGeometry args={[3.3, 30]} />
@@ -78,14 +88,34 @@ function EntrancePlaza({ z, theme, showTorii = true }: { z: number; theme: World
       <ringGeometry args={[3.12, 3.32, 34]} />
       <meshStandardMaterial color={theme === 'night' ? '#7c8798' : '#b9ae9b'} roughness={0.9} />
     </mesh>
-    {showTorii && <group position={[0, 0, -3.05]}>
-      {[-0.95, 0.95].map((x) => <mesh key={x} position={[x, 0.95, 0]} castShadow>
-        <cylinderGeometry args={[0.11, 0.13, 1.9, 6]} />
-        <meshStandardMaterial color="#c2452f" roughness={0.85} flatShading />
-      </mesh>)}
-      <mesh position={[0, 1.92, 0]} castShadow><boxGeometry args={[2.55, 0.2, 0.34]} /><meshStandardMaterial color="#8c3327" roughness={0.85} flatShading /></mesh>
-      <mesh position={[0, 1.68, 0]}><boxGeometry args={[1.95, 0.12, 0.26]} /><meshStandardMaterial color="#e26d51" roughness={0.85} flatShading /></mesh>
-    </group>}
+    {showTorii && (stoneTorii
+      ? <group position={[0, 0, -3.05]}>
+        {[-0.95, 0.95].map((x) => <group key={`stone-post-${x}`} position={[x, 0, 0]}>
+          <mesh position={[0, 0.09, 0]} material={STONE_TORII_MATERIALS.base}>
+            <boxGeometry args={[0.38, 0.18, 0.38]} />
+          </mesh>
+          <mesh position={[0, 0.98, 0]} castShadow material={STONE_TORII_MATERIALS.pillar}>
+            <cylinderGeometry args={[0.13, 0.17, 1.82, 6]} />
+          </mesh>
+        </group>)}
+        <mesh position={[0, 1.94, 0]} castShadow material={STONE_TORII_MATERIALS.kasagi}>
+          <boxGeometry args={[2.7, 0.22, 0.4]} />
+        </mesh>
+        <mesh position={[0, 1.71, 0]} material={STONE_TORII_MATERIALS.nuki}>
+          <boxGeometry args={[2.06, 0.13, 0.28]} />
+        </mesh>
+        <mesh position={[0, 2.03, 0]} material={STONE_TORII_MATERIALS.plaque}>
+          <boxGeometry args={[0.44, 0.3, 0.14]} />
+        </mesh>
+      </group>
+      : <group position={[0, 0, -3.05]}>
+        {[-0.95, 0.95].map((x) => <mesh key={x} position={[x, 0.95, 0]} castShadow>
+          <cylinderGeometry args={[0.11, 0.13, 1.9, 6]} />
+          <meshStandardMaterial color="#c2452f" roughness={0.85} flatShading />
+        </mesh>)}
+        <mesh position={[0, 1.92, 0]} castShadow><boxGeometry args={[2.55, 0.2, 0.34]} /><meshStandardMaterial color="#8c3327" roughness={0.85} flatShading /></mesh>
+        <mesh position={[0, 1.68, 0]}><boxGeometry args={[1.95, 0.12, 0.26]} /><meshStandardMaterial color="#e26d51" roughness={0.85} flatShading /></mesh>
+      </group>)}
     <Html position={[0, 0.14, 3.1]} center distanceFactor={26} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
       <span className="walk-plaza-tag">⛩️ 入口廣場</span>
     </Html>
@@ -501,10 +531,11 @@ export default function IslandWalkScene({
         onOpenOmamori={onOpenOmamori}
       />
     )}
+    {island.landmarkType === 'kawagoe-clock' && <KawagoeShrineFacilities scale={SCALE} />}
     <TouristNpcs island={island} player={actor} mobile={mobile} />
     <EasterEggCast islandId={island.id} slots={eggSlots} player={actor} groundY={GROUND_Y} onNpcMessage={onNpcMessage} distanceFactor={12} />
     <GroundClickCatcher radius={radius} onClick={walkTo} />
-    <EntrancePlaza z={spawn.z} theme={theme} showTorii={island.landmarkType !== 'shrine-goshuin'} />
+    <EntrancePlaza z={spawn.z} theme={theme} showTorii={island.landmarkType !== 'shrine-goshuin'} stoneTorii={island.landmarkType === 'craft-workshops'} />
     <Adventurer actor={actor} moving={moving} direction={direction} appearance={appearance} />
     {ripple && <ClickRipple key={ripple.key} position={ripple.position} />}
   </>;
