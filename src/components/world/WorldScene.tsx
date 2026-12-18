@@ -1934,8 +1934,8 @@ function FukuiSpotProp({ spotId, night }: { spotId: string; night: boolean }) {
 
 /* ------------------------------------------------------------------ *
  * 石川・金澤（敬語與正式書面島）
- * 入口正前方是金澤車站鼓門，左後方是兼六園，右前方是東茶屋街，
- * 右後方是 21 世紀美術館；四區之間以雪白石板步道串連。
+ * 入口正前方是金澤車站鼓門，左前方是兼六園，右後方是東茶屋街，
+ * 左後方是 21 世紀美術館；四區之間以雪白石板步道串連。
  * ------------------------------------------------------------------ */
 
 /** 雪白石板步道：由入口廣場放射到三大景區，讓中央不再是一片空白。 */
@@ -1957,9 +1957,9 @@ function KanazawaSnowPath({ from, to, width = 1.6 }: { from: [number, number]; t
 function KanazawaSnowPaths() {
   const paths: { from: [number, number]; to: [number, number]; width: number }[] = [
     { from: [0, 6.6], to: [0, 1.3], width: 2.2 },
-    { from: [0, 1.3], to: [-4.9, -2.2], width: 1.7 },
-    { from: [0, 1.3], to: [4.2, 3.7], width: 1.7 },
-    { from: [0, 1.3], to: [2.0, -2.3], width: 1.7 },
+    { from: [0, 1.3], to: [-3.3, 1.5], width: 1.7 },
+    { from: [0, 1.3], to: [3.6, 2.6], width: 1.7 },
+    { from: [0, 1.3], to: [-0.8, -0.6], width: 1.7 },
   ];
   return <>{paths.map((path, index) => <KanazawaSnowPath key={`kanazawa-path-${index}`} {...path} />)}</>;
 }
@@ -2050,7 +2050,7 @@ function KanazawaTsuzumiGate({ night }: { night: boolean }) {
   </group>;
 }
 
-/** 兼六園：霞ヶ池、内橋亭、徽軫燈籠與唐崎松雪吊，整體移到左後方並彼此拉開距離。 */
+/** 兼六園：霞ヶ池、内橋亭、徽軫燈籠與唐崎松雪吊，整體推進到左前方並略微放大池面。 */
 function KenrokuenGarden({ night }: { night: boolean }) {
   const { x, z, pondRadius, lantern, pine } = KANAZAWA_KENROKUEN;
   return <group>
@@ -2356,11 +2356,11 @@ function Landmark({ item, theme, walkMode = false }: { item: (typeof islands)[nu
     case 'kenrokuen': return <group>
       {/* 入口正前方：金澤車站鼓門（つづみもん） */}
       <KanazawaTsuzumiGate night={night} />
-      {/* 左後方：兼六園的霞ヶ池、内橋亭、徽軫燈籠與唐崎松雪吊 */}
+      {/* 左前方：兼六園的霞ヶ池、内橋亭、徽軫燈籠與唐崎松雪吊 */}
       <KenrokuenGarden night={night} />
-      {/* 右前方：東茶屋街的雙層木格柵町家、垂枝櫻與紅白燈籠 */}
+      {/* 右後方：東茶屋街的雙層木格柵町家、垂枝櫻與紅白燈籠 */}
       <HigashiChayaStreet night={night} />
-      {/* 右後方：21 世紀美術館與彩色玻璃環 */}
+      {/* 左後方：21 世紀美術館與彩色玻璃環 */}
       <Kanazawa21CMuseum night={night} />
       {/* 串連四大景區的雪白石板步道 */}
       <KanazawaSnowPaths />

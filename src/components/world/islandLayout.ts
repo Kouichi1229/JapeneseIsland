@@ -128,60 +128,60 @@ export const KANAZAWA_TSUZUMI_GATE = {
   roofHalfDepth: 0.8,
 } as const;
 
-/** 左後方兼六園：霞ヶ池與内橋亭置中，徽軫燈籠、唐崎松雪吊各自退開一段距離。 */
+/** 左前方（西側中部）兼六園：霞ヶ池與内橋亭置中，徽軫燈籠、唐崎松雪吊各自退開一段距離。 */
 export const KANAZAWA_KENROKUEN = {
-  x: -4.9,
-  z: -4.5,
-  pondRadius: 2.0,
-  lantern: [-2.45, -3.25] as [number, number],
-  pine: [-7.1, -5.9] as [number, number],
+  x: -5.6,
+  z: 1.2,
+  pondRadius: 2.25,
+  lantern: [-3.35, 2.85] as [number, number],
+  pine: [-7.5, -0.9] as [number, number],
 } as const;
 
-/** 右前方東茶屋街：三棟雙層木格柵町家排成一列，門前垂枝櫻與紅白燈籠步道。 */
+/** 右後方（東北側邊緣）東茶屋街：三棟雙層木格柵町家排成一列，門前垂枝櫻與紅白燈籠步道。 */
 export const KANAZAWA_HIGASHI_CHAYA = {
   houses: [
-    { x: 3.2, z: 4.35 },
-    { x: 5.0, z: 4.5 },
-    { x: 6.8, z: 4.65 },
+    { x: 3.9, z: 0.8 },
+    { x: 5.7, z: 0.65 },
+    { x: 7.5, z: 0.5 },
   ],
   halfWidth: 0.82,
   halfDepth: 0.78,
   height: 2.35,
   cherries: [
-    { x: 2.2, z: 5.7, scale: 0.85 },
-    { x: 7.2, z: 5.6, scale: 0.8 },
+    { x: 2.7, z: 3.2, scale: 0.85 },
+    { x: 8.5, z: 2.0, scale: 0.8 },
   ],
   lanterns: [
-    { x: 2.2, z: 2.9 },
-    { x: 2.95, z: 3.55 },
-    { x: 3.7, z: 4.2 },
+    { x: 4.1, z: 1.9 },
+    { x: 4.9, z: 1.6 },
+    { x: 5.7, z: 1.3 },
   ],
 } as const;
 
-/** 右後方金澤 21 世紀美術館：純白幾何方塊與三原色玻璃環《Colour Activity House》。 */
+/** 左後方（北側偏西）金澤 21 世紀美術館：純白幾何方塊與三原色玻璃環《Colour Activity House》。 */
 export const KANAZAWA_21C = {
-  x: 5.6,
-  z: -5.0,
+  x: -5.6,
+  z: -5.6,
   halfWidth: 1.7,
   halfDepth: 1.15,
   height: 1.0,
-  wing: { x: 7.6, z: -2.6, halfWidth: 0.85, halfDepth: 0.75, height: 0.72 },
+  wing: { x: -4.6, z: -3.9, halfWidth: 0.85, halfDepth: 0.75, height: 0.72 },
   colourHouse: {
-    x: 2.2,
-    z: -2.8,
+    x: -1.6,
+    z: -2.5,
     height: 1.9,
-    /** 由內而外三段彩色玻璃弧牆，開口一致朝向島心，玩家可直接走進環中。 */
+    /** 由內而外三段彩色玻璃弧牆；整組隨美術館搬到島嶼左後方，開口同步轉向島心。 */
     rings: [
-      { radius: 0.85, start: 0.0, span: 3.4, color: '#f2c53d' },
-      { radius: 1.3, start: 1.1, span: 3.5, color: '#35c1e0' },
-      { radius: 1.75, start: 2.2, span: 3.2, color: '#e0408f' },
+      { radius: 0.85, start: Math.PI, span: 3.4, color: '#f2c53d' },
+      { radius: 1.3, start: Math.PI + 1.1, span: 3.5, color: '#35c1e0' },
+      { radius: 1.75, start: Math.PI + 2.2, span: 3.2, color: '#e0408f' },
     ],
   },
 } as const;
 
-/** 特產店與導覽巫女改站左前方的空地，讓鼓門中央軸線與四大景點動線保持淨空。 */
-export const KANAZAWA_SHOP_POSITION: [number, number] = [-6.8, 2.6];
-export const KANAZAWA_GUIDE_POSITION: [number, number] = [-3.4, 4.4];
+/** 特產店改站入口廣場左前方（鼓門左側外側草地），導覽巫女站到鼓門右側，兩側對稱迎賓。 */
+export const KANAZAWA_SHOP_POSITION: [number, number] = [-3.6, 6.4];
+export const KANAZAWA_GUIDE_POSITION: [number, number] = [3.3, 4.5];
 
 /** 彩色玻璃環的碰撞取樣點：與場景中的三段玻璃弧牆共用同一組角度與半徑。 */
 export function kanazawaColourHouseWalls(): IslandObstacle[] {
@@ -896,10 +896,10 @@ const THEMED_SPOT_OFFSETS: Record<string, Record<string, [number, number]>> = {
     'voice-spot-2': BEPPU_KINRIN_SPOT,
     'voice-spot-3': BEPPU_BRIDGE_SPOT,
   },
-  // 金澤：三大打卡點分據左後方兼六園、右前方東茶屋街與右後方 21 世紀美術館。
+  // 金澤：三大打卡點分據左前方兼六園、右後方東茶屋街與左後方 21 世紀美術館。
   'keigo-island': {
-    'keigo-spot-1': [-3.1, -2.7],
-    'keigo-spot-2': [5.0, 5.9],
+    'keigo-spot-1': [-2.95, 2.35],
+    'keigo-spot-2': [4.9, 2.5],
     'keigo-spot-3': [KANAZAWA_21C.colourHouse.x, KANAZAWA_21C.colourHouse.z],
   },
   // 台場：富士電視台、海濱公園自由女神與彩虹大橋展望台。

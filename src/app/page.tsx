@@ -119,6 +119,48 @@ export default function Home() {
   const [walkEmaViewId, setWalkEmaViewId] = useState<string | null>(null);
   const [secretToast, setSecretToast] = useState('');
   const walkTimers = useRef<number[]>([]);
+  const quickNavScrollRef = useRef<HTMLDivElement | null>(null);
+  const [quickNavEdge, setQuickNavEdge] = useState({ start: false, end: false });
+
+  const syncQuickNavEdges = useCallback(() => {
+    const el = quickNavScrollRef.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    setQuickNavEdge({ start: el.scrollLeft <= 2, end: max <= 2 || el.scrollLeft >= max - 2 });
+  }, []);
+
+  const scrollQuickNav = useCallback((direction: -1 | 1) => {
+    const el = quickNavScrollRef.current;
+    if (!el) return;
+    el.scrollBy({ left: direction * Math.max(180, el.clientWidth * 0.72), behavior: 'smooth' });
+  }, []);
+
+  useEffect(() => {
+    const el = quickNavScrollRef.current;
+    if (!el) return;
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      const max = el.scrollWidth - el.clientWidth;
+      if (max <= 0) return;
+      const target = Math.min(max, Math.max(0, el.scrollLeft + event.deltaY));
+      if (target === el.scrollLeft) return;
+      event.preventDefault();
+      // 滾輪需要即時跟手，暫時關閉 scroll-behavior:smooth，箭頭仍保留平滑捲動。
+      const previousBehavior = el.style.scrollBehavior;
+      el.style.scrollBehavior = 'auto';
+      el.scrollLeft = target;
+      el.style.scrollBehavior = previousBehavior;
+      syncQuickNavEdges();
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    syncQuickNavEdges();
+    const onResize = () => syncQuickNavEdges();
+    window.addEventListener('resize', onResize);
+    return () => {
+      el.removeEventListener('wheel', onWheel);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [syncQuickNavEdges, navCollapsed, navFilter]);
 
   const {
     progress,
@@ -531,14 +573,25 @@ export default function Home() {
       {navCollapsed ? (
         <button className="quick-nav-expand" onClick={() => setNavCollapsed(false)}>🗺️ 群島捷徑</button>
       ) : (
-        <div className="quick-nav-bar">
-          <div className="quick-nav-filters" role="group" aria-label="群島分類">
+        <div className="quick-nav-bar max-[767px]:flex-wrap">
+          <div className="quick-nav-filters max-[767px]:!basis-full max-[767px]:!border-r-0" role="group" aria-label="群島分類">
             <button className={`quick-nav-filter ${navFilter === 'all' ? 'active' : ''}`} onClick={() => setNavFilter('all')}>全部 ({islands.length})</button>
             <button className={`quick-nav-filter ${navFilter === 'foundation' ? 'active' : ''}`} onClick={() => setNavFilter('foundation')}>🌱 基礎 {foundationCount}</button>
             <button className={`quick-nav-filter ${navFilter === 'semantic' ? 'active' : ''}`} onClick={() => setNavFilter('semantic')}>🌸 語意 {semanticCount}</button>
             {cultureCount > 0 && <button className={`quick-nav-filter ${navFilter === 'culture' ? 'active' : ''}`} onClick={() => setNavFilter('culture')}>🏯 文化 {cultureCount}</button>}
           </div>
-          <div className="quick-nav-scroll">
+          <button
+            type="button"
+            className="quick-nav-collapse shrink-0 !px-0 w-8 justify-center disabled:opacity-40 disabled:cursor-default"
+            aria-label="向左捲動島嶼列表"
+            disabled={quickNavEdge.start}
+            onClick={() => scrollQuickNav(-1)}
+          >◀</button>
+          <div
+            ref={quickNavScrollRef}
+            className="quick-nav-scroll flex flex-nowrap overflow-x-auto scroll-smooth !pr-4"
+            onScroll={syncQuickNavEdges}
+          >
             {navIslands.map((island) => (
               <button
                 key={island.id}
@@ -549,8 +602,16 @@ export default function Home() {
                 {island.name}
               </button>
             ))}
+            <span aria-hidden="true" className="block w-4 shrink-0" />
           </div>
-          <button className="quick-nav-collapse" onClick={() => setNavCollapsed(true)} aria-label="隱藏群島快速導覽">🔽 <span>隱藏導覽</span></button>
+          <button
+            type="button"
+            className="quick-nav-collapse shrink-0 !px-0 w-8 justify-center disabled:opacity-40 disabled:cursor-default"
+            aria-label="向右捲動島嶼列表"
+            disabled={quickNavEdge.end}
+            onClick={() => scrollQuickNav(1)}
+          >▶</button>
+          <button className="quick-nav-collapse shrink-0" onClick={() => setNavCollapsed(true)} aria-label="隱藏群島快速導覽">🔽 <span>隱藏導覽</span></button>
         </div>
       )}
     </nav>
