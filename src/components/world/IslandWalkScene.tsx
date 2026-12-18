@@ -238,6 +238,18 @@ function TouristNpc({ island, index, player }: { island: Island; index: number; 
         return new THREE.Vector3(x, groundAt(x, z), z);
       });
     }
+    if (island.id === 'keigo-island') {
+      // 金澤島：觀光客沿中央十字步道繞行鼓門、兼六園、東茶屋街與 21 世紀美術館，不穿越建築。
+      const loop: [number, number][] = [
+        [0, 6.0], [0, 2.6], [-2.6, 0.6], [-3.4, -1.6], [-2.4, 0.2],
+        [0, 1.0], [2.6, 2.4], [3.6, 3.4], [2.2, 1.6], [0, 2.0],
+      ];
+      return loop.map(([localX, localZ]) => {
+        const x = localX * SCALE;
+        const z = localZ * SCALE;
+        return new THREE.Vector3(x, groundAt(x, z), z);
+      });
+    }
     const stops = resolveIslandSpots(island).map((spot) => {
       const x = spot.offset[0] * 0.74 * SCALE;
       const z = spot.offset[1] * 0.74 * SCALE;

@@ -239,20 +239,20 @@ export const islands: Island[] = [
     "id": "keigo-island",
     "name": "敬語與正式書面島",
     "region": "semantic",
-    "subtitle": "金澤・兼六園雪吊庭園",
-    "description": "走進金澤武家禮法與茶道文化，在兼六園的雪吊松、徽軫燈籠與霞ヶ池水榭之間，練習尊敬語、謙讓語與正式書面表達。",
+    "subtitle": "金澤・鼓門與茶屋街的四季散策",
+    "description": "穿過金澤車站朱紅鼓門，走進武家禮法與茶道文化：左後方是兼六園的霞ヶ池水榭、徽軫燈籠與雪吊松，右前方是東茶屋街的木格柵町家，右後方則是純白的 21 世紀美術館與彩色玻璃環。四區之間留著開闊雪白步道，練習尊敬語、謙讓語與正式書面表達。",
     "themeColor": "#7866a8",
     "radius": 10.5,
     "position": [32, 0, -55],
     "landmarkType": "kenrokuen",
-    "landmarkName": "金澤・兼六園雪吊庭園",
+    "landmarkName": "金澤・鼓門／兼六園／東茶屋街／21 世紀美術館",
     "season": "winter",
     "prefecture": "石川縣・金澤",
     "hasShrine": false,
     "spots": [
-      { "id": "keigo-spot-1", "name": "徽軫燈籠（ことじとうろう）", "description": "霞ヶ池畔的兩腳石燈籠，形似琴柱「徽軫」，是兼六園最著名的象徵。", "offset": [0, -6.15], "kind": "garden" },
-      { "id": "keigo-spot-2", "name": "唐崎松・雪吊り", "description": "由第十三代藩主自琵琶湖唐崎松取種培育，冬季以放射狀雪吊守護枝幹。", "offset": [-6.0, 4.35], "kind": "garden" },
-      { "id": "keigo-spot-3", "name": "霞ヶ池・内橋亭", "description": "廣闊池面與木造水榭相映，是兼六園迴遊式庭園最經典的借景。", "offset": [6.0, 4.35], "kind": "lake" }
+      { "id": "keigo-spot-1", "name": "兼六園・徽軫燈籠與雪吊", "description": "霞ヶ池畔的兩腳石燈籠形似琴柱「徽軫」，一旁的唐崎松以放射狀雪吊守護枝幹。", "offset": [-3.1, -2.7], "kind": "garden" },
+      { "id": "keigo-spot-2", "name": "東茶屋街・木格柵老街", "description": "雙層木格柵（木虫籠）町家沿著石板路排開，垂枝櫻與紅白燈籠點亮江戶風情。", "offset": [5.0, 5.9], "kind": "market" },
+      { "id": "keigo-spot-3", "name": "21 世紀美術館・彩色玻璃環", "description": "純白幾何美術館前的《Colour Activity House》，以黃、青藍、洋紅三段玻璃弧牆圍成迷宮。", "offset": [2.2, -2.8], "kind": "museum" }
     ]
   },
   {
