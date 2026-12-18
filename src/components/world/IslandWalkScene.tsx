@@ -612,7 +612,7 @@ export default function IslandWalkScene({
       distanceFactor={12}
     />
     <GroundClickCatcher radius={radius} onClick={walkTo} />
-    <EntrancePlaza z={spawn.z} theme={theme} showTorii={Boolean(island.hasShrine) && island.landmarkType !== 'shrine-goshuin'} stoneTorii={island.landmarkType === 'craft-workshops'} />
+    <EntrancePlaza z={spawn.z} theme={theme} showTorii={Boolean(island.hasShrine) && !['shrine-goshuin', 'arashiyama-bridge'].includes(island.landmarkType)} stoneTorii={island.landmarkType === 'craft-workshops'} />
     <Adventurer actor={actor} moving={moving} direction={direction} appearance={appearance} />
     {ripple && <ClickRipple key={ripple.key} position={ripple.position} />}
   </>;
