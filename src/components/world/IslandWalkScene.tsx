@@ -73,18 +73,18 @@ function ClickRipple({ position }: { position: [number, number, number] }) {
   </group>;
 }
 
-/** 登島漫遊限定的白煙雲團：別府海地獄與金鱗湖的蒸氣在角色身邊緩緩升起。 */
+/** 登島漫遊限定的白煙雲團：別府海地獄與金鱗湖的蒸氣在角色身邊層層升起。 */
 function OnsenSteamDrift({ position, scale = 1 }: { position: [number, number, number]; scale?: number }) {
   const group = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     if (!group.current) return;
-    group.current.position.y = position[1] + (clock.elapsedTime % 4) * 0.2;
+    group.current.position.y = position[1] + (clock.elapsedTime % 4) * 0.22;
     group.current.rotation.y = clock.elapsedTime * 0.18;
   });
   return <group ref={group} position={position} scale={scale}>
-    {[0, 1, 2, 3].map((index) => <mesh key={index} position={[Math.cos(index * 1.7) * 0.28, index * 0.16, Math.sin(index * 1.7) * 0.28]} scale={0.28 + index * 0.06}>
+    {[0, 1, 2, 3, 4, 5].map((index) => <mesh key={index} position={[Math.cos(index * 1.7) * (0.24 + index * 0.04), index * 0.15, Math.sin(index * 1.7) * (0.24 + index * 0.04)]} scale={0.3 + index * 0.07}>
       <icosahedronGeometry args={[0.45, 1]} />
-      <meshStandardMaterial color="#ffffff" transparent opacity={0.16 - index * 0.025} roughness={1} depthWrite={false} />
+      <meshStandardMaterial color="#ffffff" transparent opacity={0.2 - index * 0.022} roughness={1} depthWrite={false} />
     </mesh>)}
   </group>;
 }
@@ -652,8 +652,13 @@ export default function IslandWalkScene({
         />
       )}
       {island.id === 'voice-island' && <>
-        <OnsenSteamDrift position={[BEPPU_POOL.x, 1.05, BEPPU_POOL.z]} scale={1.45} />
-        <OnsenSteamDrift position={[BEPPU_KINRIN_LAKE.x, 0.85, BEPPU_KINRIN_LAKE.z]} scale={0.9} />
+        {/* 海地獄：泉池中央與兩側持續升起濃密白煙 */}
+        <OnsenSteamDrift position={[BEPPU_POOL.x, 1.05, BEPPU_POOL.z]} scale={1.75} />
+        <OnsenSteamDrift position={[BEPPU_POOL.x + 0.95, 0.92, BEPPU_POOL.z + 0.55]} scale={1.3} />
+        <OnsenSteamDrift position={[BEPPU_POOL.x - 0.85, 1.0, BEPPU_POOL.z - 0.45]} scale={1.4} />
+        {/* 金鱗湖：貼著湖面的晨霧與淡淡水氣 */}
+        <OnsenSteamDrift position={[BEPPU_KINRIN_LAKE.x, 0.82, BEPPU_KINRIN_LAKE.z]} scale={1.15} />
+        <OnsenSteamDrift position={[BEPPU_KINRIN_LAKE.x + 1.25, 0.74, BEPPU_KINRIN_LAKE.z - 0.75]} scale={0.95} />
       </>}
       {island.id === 'reason-island' && <TojinboSeaSpray position={[FUKUI_TOJINBO_POSITION[0], 0.9, FUKUI_TOJINBO_POSITION[1]]} />}
       {island.id === 'conjecture-island' && <OdaibaBayBreeze position={[ODAIBA_BAY.x + 0.4, 0.78, ODAIBA_BAY.z + 2.1]} />}
