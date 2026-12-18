@@ -14,6 +14,7 @@ export const islands: Island[] = [
     "landmarkName": "京都・二年坂／三年坂",
     "season": "spring",
     "prefecture": "京都府・東山",
+    "hasShrine": true,
     "spots": [
       { "id": "kana-spot-1", "name": "伏見稻荷大社（千本鳥居）", "description": "朱紅鳥居綿延山道，感受京都最經典的信仰起點。", "offset": [0, -8.3], "kind": "shrine" },
       { "id": "kana-spot-2", "name": "二年坂・三年坂（產寧坂）", "description": "石板坡道與木造町家層層相疊，是京都最具代表性的散步道。", "offset": [-2.0, 0.9], "kind": "market" },
@@ -33,9 +34,10 @@ export const islands: Island[] = [
     "landmarkName": "嚴島・海上大鳥居",
     "season": "summer",
     "prefecture": "廣島縣・宮島",
+    "hasShrine": true,
     "spots": [
       { "id": "particle-spot-1", "name": "嚴島神社（海上大鳥居）", "description": "漲潮時矗立於瀨戶內海的朱紅神殿與大鳥居。", "offset": [0, -6.15], "kind": "shrine" },
-      { "id": "particle-spot-2", "name": "彌山山頂展望台", "description": "登高俯瞰瀨戶內海群島與海面航道的絕佳視野。", "offset": [-6.0, 4.35], "kind": "mountain" },
+      { "id": "particle-spot-2", "name": "彌山山頂展望台", "description": "登高俯瞰瀨戶內海群島與海面航道的絕佳視野。", "offset": [-5.2, 3.7], "kind": "mountain" },
       { "id": "particle-spot-3", "name": "表參道商店街（大飯勺地標）", "description": "展示巨大木製飯勺，楓葉饅頭與烤牡蠣飄香。", "offset": [6.0, 4.35], "kind": "market" }
     ]
   },
@@ -128,6 +130,7 @@ export const islands: Island[] = [
     "landmarkName": "川越・時之鐘",
     "season": "autumn",
     "prefecture": "埼玉縣・川越",
+    "hasShrine": true,
     "spots": [
       { "id": "time-spot-1", "name": "川越時之鐘樓", "description": "自江戶時代傳承至今、每日敲響報時的木造鐘樓。", "offset": [0, -6.15], "kind": "tower" },
       { "id": "time-spot-2", "name": "藏造黑瓦老街", "description": "保留小江戶風貌的厚重黑瓦土藏商家建築群。", "offset": [-6.0, 4.35], "kind": "market" },
@@ -223,6 +226,7 @@ export const islands: Island[] = [
     "landmarkName": "箱根・露天溫泉",
     "season": "autumn",
     "prefecture": "神奈川縣・箱根",
+    "hasShrine": true,
     "spots": [
       { "id": "onoma-spot-1", "name": "箱根湯本（露天溫泉風呂）", "description": "氤氳熱氣中聆聽溪水潺潺的療癒溫泉名湯。", "offset": [0, -6.15], "kind": "onsen" },
       { "id": "onoma-spot-2", "name": "蘆之湖（水上鳥居與海賊船）", "description": "箱根神社平和鳥居矗立湖畔，遠眺海賊船航行。", "offset": [-6.0, 4.35], "kind": "lake" },
@@ -242,6 +246,7 @@ export const islands: Island[] = [
     "landmarkName": "宇治平等院・鳳凰堂",
     "season": "spring",
     "prefecture": "京都府・宇治",
+    "hasShrine": true,
     "spots": [
       { "id": "keigo-spot-1", "name": "平等院鳳凰堂", "description": "印於日幣十圓上的平安時代極樂淨土建築典範。", "offset": [0, -6.15], "kind": "castle" },
       { "id": "keigo-spot-2", "name": "宇治上神社（世界遺產古社）", "description": "日本現存最古老的神社本殿與湧泉桐原水。", "offset": [-6.0, 4.35], "kind": "shrine" },
@@ -261,6 +266,7 @@ export const islands: Island[] = [
     "landmarkName": "白雪富士山・雲端神社",
     "season": "winter",
     "prefecture": "靜岡縣・富士山聖地",
+    "hasShrine": true,
     "spots": [
       { "id": "challenge-spot-1", "name": "富士山山頂（淺間大社奧宮）", "description": "日本最高峰雲端聖域，象徵制霸日語學習的最高榮耀。", "offset": [0, -9.0], "kind": "mountain" },
       { "id": "challenge-spot-2", "name": "富士山本宮淺間大社（湧玉池）", "description": "富士雪水湧出清澈池水、千年櫻花環繞的總本宮。", "offset": [-8.25, 6.3], "kind": "shrine" },
@@ -280,6 +286,7 @@ export const islands: Island[] = [
     "landmarkName": "川越風・四季彩運河",
     "season": "spring",
     "prefecture": "埼玉縣・川越",
+    "hasShrine": true,
     "hidden": true,
     "shape": "canal",
     "size": [36, 120],
@@ -342,6 +349,7 @@ export const islands: Island[] = [
     "landmarkName": "森系參道・山頂拜殿",
     "season": "spring",
     "prefecture": "日本全国・八座名社",
+    "hasShrine": true,
     "spots": [
       { "id": "shrine-spot-1", "name": "入口大鳥居與森林參道", "description": "穿過朱紅大鳥居前先一禮，沿石燈籠與森林夾道的參道往前走。", "offset": [0, -6.15], "kind": "shrine" },
       { "id": "shrine-spot-2", "name": "手水舍", "description": "依序潔淨左手、右手、漱口，最後立起勺子。", "offset": [-6.0, 4.35], "kind": "garden" },

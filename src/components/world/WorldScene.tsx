@@ -27,7 +27,17 @@ import {
 } from './nightLighting';
 import {
   ISLAND_SURFACE_Y,
+  KYOTO_SLOPE_PORTAL_OFFSET,
+  MIYAJIMA_BASE_RADIUS,
+  MIYAJIMA_LOOKOUT_RADIUS,
+  MIYAJIMA_OFFSET,
+  MIYAJIMA_STAIR_HALF_WIDTH,
+  MIYAJIMA_STAIR_OUTSET,
+  MIYAJIMA_STAIR_STEPS,
+  MIYAJIMA_SUMMIT_RADIUS,
+  MIYAJIMA_SUMMIT_Y,
   SEASON_STYLE,
+  getMiyajimaTerrainHeight,
   islandGroundHeight,
   islandNpcPosition,
   islandShopPosition,
@@ -374,7 +384,7 @@ function Landmark({ item, theme, walkMode = false }: { item: (typeof islands)[nu
           <meshStandardMaterial color="#c4b99e" roughness={0.94} />
         </mesh>;
       })}
-      <Torii position={[0, 0.56, 3.55]} scale={0.95} />
+      {item.hasShrine && <Torii position={[0, 0.56, 3.55]} scale={0.95} />}
       <group position={[0, 7.15, -0.1]} scale={0.58}>
         <mesh position={[0, 0.3, 0]}><boxGeometry args={[1, 0.6, 0.9]} /><meshStandardMaterial color="#f6ecd6" roughness={0.9} flatShading /></mesh>
         <mesh position={[0, 0.74, 0]} rotation={[0, Math.PI / 4, 0]} scale={[1.15, 1, 0.95]}><coneGeometry args={[0.5, 0.28, 4]} /><meshStandardMaterial color="#b83f32" roughness={0.85} flatShading /></mesh>
@@ -451,7 +461,8 @@ function Landmark({ item, theme, walkMode = false }: { item: (typeof islands)[nu
       <mesh position={[0, 0.62, 0]}><boxGeometry args={[1.9, 0.12, 4.1]} /><meshStandardMaterial color="#87939b" roughness={0.92} /></mesh>
       <mesh position={[0, 1.05, -2]}><boxGeometry args={[0.15, 1.4, 0.15]} /><meshStandardMaterial color="#555c61" /></mesh>
       <mesh position={[0, 1.84, -2]}><boxGeometry args={[0.85, 0.15, 0.15]} /><meshStandardMaterial color="#555c61" /></mesh>
-      <Torii position={[0, 0.62, 2.3]} scale={0.58} />
+      {/* 立山黑部沒有神社，入口不再擺放紅色鳥居 */}
+      {item.hasShrine && <Torii position={[0, 0.62, 2.3]} scale={0.58} />}
     </group>;
     case 'arashiyama-bridge': return <group>
       <mesh position={[0, 0.65, 0.1]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[1.5, 1.5, 0.1, 20]} /><meshStandardMaterial color="#75c6cf" transparent opacity={0.72} roughness={0.24} /></mesh>
@@ -563,10 +574,160 @@ function Landmark({ item, theme, walkMode = false }: { item: (typeof islands)[nu
   }
 }
 
+/**
+ * 廣島宮島・彌山：放大約 2 倍的山體、正面石階、環山斜坡與山頂木造瞭望台。
+ * 山體半徑、階高與平台高度全部取自 islandLayout 的 MIYAJIMA_* 常數，
+ * 角色與 NPC 的站立高度則由 getMiyajimaTerrainHeight 回傳，兩者同源不穿模。
+ */
+function MiyajimaMountain({ night, onVisit }: { night: boolean; onVisit: () => void }) {
+  const [cx, cz] = MIYAJIMA_OFFSET;
+  const rise = MIYAJIMA_SUMMIT_Y - ISLAND_SURFACE_Y;
+  const stairSpan = MIYAJIMA_BASE_RADIUS - MIYAJIMA_SUMMIT_RADIUS;
+  const stepDepth = stairSpan / MIYAJIMA_STAIR_STEPS;
+  const stepRise = rise / MIYAJIMA_STAIR_STEPS;
+  const stairOuter = MIYAJIMA_BASE_RADIUS + MIYAJIMA_STAIR_OUTSET;
+  const stairInner = MIYAJIMA_SUMMIT_RADIUS + MIYAJIMA_STAIR_OUTSET;
+  const trees = useMemo(() => {
+    const items: { x: number; z: number; y: number; scale: number }[] = [];
+    for (let index = 0; index < 10; index += 1) {
+      const angle = 0.9 + index * 0.6283;
+      const distance = MIYAJIMA_BASE_RADIUS * (0.46 + (index % 3) * 0.14);
+      const x = Math.cos(angle) * distance;
+      const z = Math.sin(angle) * distance;
+      // 石階走廊與山頂平台一律不種樹，避免松樹從階梯中間或瞭望台長出來。
+      if (z > -0.35 && Math.abs(x) < MIYAJIMA_STAIR_HALF_WIDTH + 0.9) continue;
+      if (Math.hypot(x, z) < MIYAJIMA_SUMMIT_RADIUS + 0.3) continue;
+      items.push({ x, z, y: getMiyajimaTerrainHeight(cx + x, cz + z) - ISLAND_SURFACE_Y, scale: 0.5 + (index % 3) * 0.07 });
+    }
+    return items;
+  }, [cx, cz]);
+  return <group position={[cx, ISLAND_SURFACE_Y, cz]} onClick={(event) => { event.stopPropagation(); onVisit(); }}
+    onPointerOver={() => { document.body.style.cursor = 'pointer'; }} onPointerOut={() => { document.body.style.cursor = 'auto'; }}>
+    {/* 山體：截頭圓錐的側面斜率與 getMiyajimaTerrainHeight 完全一致，山腳貼齊地面 */}
+    <mesh position={[0, rise / 2, 0]} castShadow receiveShadow>
+      <cylinderGeometry args={[MIYAJIMA_SUMMIT_RADIUS - 0.04, MIYAJIMA_BASE_RADIUS - 0.04, rise, 9, 1]} />
+      <meshStandardMaterial color="#4f7a4f" roughness={0.96} flatShading />
+    </mesh>
+    <mesh position={[0, 0.015, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <circleGeometry args={[MIYAJIMA_BASE_RADIUS + 0.2, 20]} />
+      <meshStandardMaterial color="#6a9459" roughness={0.98} flatShading />
+    </mesh>
+    {trees.map((tree, index) => <Tree key={`miyajima-tree-${index}`} position={[tree.x, tree.y, tree.z]} scale={tree.scale} />)}
+    {/*
+      正面石階：整條走廊沿 +Z 外推 MIYAJIMA_STAIR_OUTSET，
+      每一階的踏面都完整落在山體多邊形之外，山壁不會從階梯中間穿出來。
+    */}
+    {Array.from({ length: MIYAJIMA_STAIR_STEPS }, (_, index) => {
+      const outer = stairOuter - index * stepDepth;
+      const inner = outer - stepDepth;
+      const topY = (index + 1) * stepRise;
+      const height = stepRise + 0.55;
+      return <group key={`miyajima-step-${index}`}>
+        <mesh position={[0, topY - height / 2, (outer + inner) / 2]} castShadow receiveShadow>
+          <boxGeometry args={[MIYAJIMA_STAIR_HALF_WIDTH * 2 + 0.12, height, stepDepth + 0.02]} />
+          <meshStandardMaterial color={index % 2 ? '#d5cebd' : '#c7c0ae'} roughness={0.96} flatShading />
+        </mesh>
+        {[-1, 1].map((side) => <mesh key={`miyajima-step-wall-${side}`} position={[side * (MIYAJIMA_STAIR_HALF_WIDTH + 0.1), topY - 0.12, (outer + inner) / 2]} castShadow>
+          <boxGeometry args={[0.12, 0.26, stepDepth + 0.02]} />
+          <meshStandardMaterial color="#8d8779" roughness={0.98} flatShading />
+        </mesh>)}
+      </group>;
+    })}
+    {/* 石階口與山頂平台之間的頂部平台，避免最後一階與山頂之間出現缺口 */}
+    <mesh position={[0, rise - 0.3, (stairInner + MIYAJIMA_SUMMIT_RADIUS) / 2]} castShadow receiveShadow>
+      <boxGeometry args={[MIYAJIMA_STAIR_HALF_WIDTH * 2 + 0.12, 0.6, stairInner - MIYAJIMA_SUMMIT_RADIUS + 0.3]} />
+      <meshStandardMaterial color="#c7c0ae" roughness={0.96} flatShading />
+    </mesh>
+    {/* 山頂平台與木造瞭望台 */}
+    <mesh position={[0, rise + 0.02, 0]} receiveShadow>
+      <cylinderGeometry args={[MIYAJIMA_LOOKOUT_RADIUS, MIYAJIMA_LOOKOUT_RADIUS, 0.1, 14]} />
+      <meshStandardMaterial color="#b3854f" roughness={0.92} flatShading />
+    </mesh>
+    {Array.from({ length: 12 }, (_, index) => {
+      const angle = (index / 12) * Math.PI * 2;
+      return <mesh key={`lookout-post-${index}`} position={[Math.cos(angle) * (MIYAJIMA_LOOKOUT_RADIUS - 0.08), rise + 0.28, Math.sin(angle) * (MIYAJIMA_LOOKOUT_RADIUS - 0.08)]} castShadow>
+        <boxGeometry args={[0.06, 0.44, 0.06]} />
+        <meshStandardMaterial color="#7d5a38" roughness={0.94} flatShading />
+      </mesh>;
+    })}
+    {[rise + 0.5, rise + 0.34].map((y) => <mesh key={`lookout-rail-${y}`} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}>
+      <torusGeometry args={[MIYAJIMA_LOOKOUT_RADIUS - 0.08, 0.035, 5, 26]} />
+      <meshStandardMaterial color="#8f6a44" roughness={0.9} flatShading />
+    </mesh>)}
+    <group position={[0, rise + 0.06, -0.5]}>
+      {[-0.3, 0.3].map((x) => [-0.22, 0.22].map((z) => <mesh key={`hut-post-${x}-${z}`} position={[x, 0.42, z]} castShadow>
+        <boxGeometry args={[0.07, 0.84, 0.07]} />
+        <meshStandardMaterial color="#6d4d31" roughness={0.94} flatShading />
+      </mesh>))}
+      <mesh position={[0, 0.9, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+        <coneGeometry args={[0.66, 0.34, 4]} />
+        <meshStandardMaterial color="#4b3a2c" roughness={0.9} flatShading />
+      </mesh>
+      <mesh position={[0, 0.62, 0]}>
+        <boxGeometry args={[0.56, 0.4, 0.02]} />
+        <meshStandardMaterial color={night ? '#ffe9c4' : '#e9dcc2'} emissive={night ? NIGHT_AMBER : '#000000'} emissiveIntensity={night ? NIGHT_AMBER_INTENSITY : 0} />
+      </mesh>
+    </group>
+    {[-0.56, 0.56].map((x) => <Lantern key={`miyajima-lantern-${x}`} position={[x, rise + 0.06, 0.56]} night={night} />)}
+    {night && <pointLight position={[0, rise + 1.2, 0]} color={NIGHT_AMBER} intensity={1.8} distance={6} decay={1.8} />}
+  </group>;
+}
+
+/** 彌山山頂展望台的景點光球與打卡標籤（位於瞭望台上方）。 */
+function MiyajimaSummitMarker({ spot, visited, onVisit }: { spot: IslandSpot; visited: boolean; onVisit: () => void }) {
+  const marker = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => { if (marker.current) marker.current.position.y = MIYAJIMA_SUMMIT_Y + 1.95 + Math.sin(clock.elapsedTime * 1.9) * 0.08; });
+  return <group position={[MIYAJIMA_OFFSET[0], 0, MIYAJIMA_OFFSET[1]]} onClick={(event) => { event.stopPropagation(); onVisit(); }}>
+    <group ref={marker} position={[0, MIYAJIMA_SUMMIT_Y + 1.95, 0]}>
+      <mesh>
+        <sphereGeometry args={[0.12, 12, 10]} />
+        <meshBasicMaterial color={visited ? '#facc15' : '#38bdf8'} toneMapped={false} />
+      </mesh>
+      <mesh rotation={[0, 0, Math.PI / 4]}>
+        <torusGeometry args={[0.19, 0.025, 5, 16]} />
+        <meshBasicMaterial color={visited ? '#fde68a' : '#bae6fd'} transparent opacity={0.9} toneMapped={false} />
+      </mesh>
+      <Html position={[0, 0.38, 0]} center distanceFactor={17} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
+        <span className={`spot-name-tag ${visited ? 'visited' : ''}`}>📸 {visited ? '✓ ' : ''}{spot.name}</span>
+      </Html>
+    </group>
+  </group>;
+}
+
 function Steam({ position }: { position: [number, number, number] }) {
   const ref = useRef<THREE.Group>(null);
   useFrame(({ clock }) => { if (ref.current) { ref.current.position.y = position[1] + (clock.elapsedTime % 3) * 0.2; ref.current.position.x = position[0] + Math.sin(clock.elapsedTime * 0.7 + position[0]) * 0.12; } });
   return <group ref={ref} position={position}>{[0, 1, 2].map((i) => <mesh key={i} position={[i * 0.16, i * 0.16, 0]} scale={0.25 + i * 0.04}><icosahedronGeometry args={[0.45, 1]} /><meshStandardMaterial color="#ffffff" transparent opacity={0.23 - i * 0.04} roughness={1} depthWrite={false} /></mesh>)}</group>;
+}
+
+function KyotoSlopePortal({ modalOpen, onEnter }: { modalOpen: boolean; onEnter: () => void }) {
+  const halo = useRef<THREE.Group>(null);
+  useFrame(({ clock }, delta) => {
+    if (!halo.current) return;
+    halo.current.rotation.y += delta * 0.6;
+    halo.current.position.y = 1.15 + Math.sin(clock.elapsedTime * 1.6) * 0.06;
+  });
+  return <group position={[KYOTO_SLOPE_PORTAL_OFFSET[0], 0.58, KYOTO_SLOPE_PORTAL_OFFSET[1]]}
+    onClick={(event) => { event.stopPropagation(); playPortalWarp(); onEnter(); }}
+    onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
+    onPointerOut={() => { document.body.style.cursor = 'auto'; }}>
+    <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <ringGeometry args={[0.72, 0.95, 36]} />
+      <meshBasicMaterial color="#ffd9a0" transparent opacity={0.62} depthWrite={false} toneMapped={false} />
+    </mesh>
+    <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <circleGeometry args={[0.72, 32]} />
+      <meshBasicMaterial color="#ffb35c" transparent opacity={0.22} depthWrite={false} toneMapped={false} />
+    </mesh>
+    <group ref={halo} position={[0, 1.15, 0]}>
+      <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.86, 0.055, 6, 40]} /><meshStandardMaterial color="#ffe6b0" emissive="#ffab3d" emissiveIntensity={2.2} toneMapped={false} /></mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.62, 0.03, 5, 32]} /><meshStandardMaterial color="#fff6d8" emissive="#ffd27a" emissiveIntensity={1.6} toneMapped={false} /></mesh>
+    </group>
+    <GlowOrb position={[0, 1.15, 0]} color="#ffc46b" size={0.46} />
+    <Html position={[0, 2.45, 0]} center distanceFactor={17} zIndexRange={[10, 0]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
+      <button type="button" className="portal-label portal-trigger" onClick={(event) => { event.stopPropagation(); playPortalWarp(); onEnter(); }}>⛩️ 進入二年坂・三年坂老街</button>
+    </Html>
+  </group>;
 }
 
 function TransferGate({ modalOpen, onOpenPortal }: { modalOpen: boolean; onOpenPortal: () => void }) {
@@ -716,6 +877,8 @@ export type IslandViewProps = {
   showLabel?: boolean;
   onGroundClick?: (x: number, z: number) => void;
   onEnterWalk?: (id: string) => void;
+  /** 走入京都島的傳送光圈時，切換到二年坂・三年坂獨立沙盒場景 */
+  onEnterKyotoSlope?: () => void;
   /** 觀光模式：在特產店與主建築旁保留 2 盞柔和暖光點光源 */
   nightGlow?: boolean;
   /** 無橋秘境尚未取得通行證 */
@@ -724,7 +887,7 @@ export type IslandViewProps = {
   walkMode?: boolean;
 };
 
-export function IslandView({ item, index = 0, onTravel, theme, completion = 0, dailyBottleVisible = false, onOpenBottle, npcConversation = null, onNpcSpeak, onPetInteract, visitedSpotIds = [], onVisitSpot, modalOpen = false, shop, onOpenShop, mobile = false, positionOverride, float = true, showLabel = true, onGroundClick, onEnterWalk, nightGlow = false, locked = false, walkMode = false }: IslandViewProps) {
+export function IslandView({ item, index = 0, onTravel, theme, completion = 0, dailyBottleVisible = false, onOpenBottle, npcConversation = null, onNpcSpeak, onPetInteract, visitedSpotIds = [], onVisitSpot, modalOpen = false, shop, onOpenShop, mobile = false, positionOverride, float = true, showLabel = true, onGroundClick, onEnterWalk, onEnterKyotoSlope, nightGlow = false, locked = false, walkMode = false }: IslandViewProps) {
   const root = useRef<THREE.Group>(null);
   const [hover, setHover] = useState(false);
   const [x, y, z] = positionOverride ?? item.position;
@@ -744,6 +907,9 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
   }, [night, seasonStyle.grass]);
   useFrame(({ clock }) => { if (root.current) root.current.position.y = y + (float ? Math.sin(clock.elapsedTime * 0.8 + index) * 0.13 : 0); });
   const grand = item.id === 'n1-challenge-island';
+  // 只有真的有神社地標的島嶼才會在入口廣場旁立紅色鳥居；
+  // 地標本身已自帶鳥居的島嶼（京都千本鳥居、宮島海上大鳥居、富士淺間、神社島）不重複擺放。
+  const entranceTorii = Boolean(item.hasShrine) && !['fushimi-torii', 'itsukushima', 'fuji-shrine', 'shrine-goshuin'].includes(item.landmarkType);
   return <NightModeContext.Provider value={night && !natural}>
   <group ref={root} position={[x, y, z]} scale={float ? [1, 0.94 + (index % 3) * 0.07, 1] : [1, 1, 1]}
     onClick={(event) => {
@@ -755,13 +921,18 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
     onDoubleClick={(event) => { event.stopPropagation(); onEnterWalk?.(item.id); }}
     onPointerOver={(event) => { event.stopPropagation(); setHover(true); document.body.style.cursor = 'pointer'; }}
     onPointerOut={() => { setHover(false); document.body.style.cursor = 'auto'; }}>
-    {item.landmarkType !== 'japan-map' && <mesh position={[0, -radius * 0.27, 0]} castShadow receiveShadow><coneGeometry args={[radius * 1.12, radius * 0.86, 9, 3]} /><meshStandardMaterial color={item.season === 'winter' ? '#829cac' : item.season === 'autumn' ? '#92745a' : foundation ? '#98744f' : '#6d668c'} flatShading roughness={0.96} /></mesh>}
+    {/* 島體基座：草地直接鋪在岩層圓柱上，中央不再有多餘的低面數錐體山丘 */}
     <mesh position={[0, 0.02, 0]} castShadow receiveShadow><cylinderGeometry args={[radius * 0.91, radius * 1.07, 0.72, 10, 2]} /><meshStandardMaterial color={item.season === 'winter' ? '#a8c1cc' : item.season === 'autumn' ? '#a38354' : foundation ? '#92785d' : '#77718f'} flatShading roughness={0.94} /></mesh>
     <mesh position={[0, 0.43, 0]} castShadow receiveShadow><cylinderGeometry args={[radius, radius, 0.24, 12]} /><meshStandardMaterial color={dimmed ? '#64716f' : groundTint} flatShading roughness={0.94} emissive={mastered ? '#b48c32' : natural && night ? '#3d5a86' : '#000000'} emissiveIntensity={mastered ? 0.16 : natural && night ? 0.24 : 0} /></mesh>
     {item.hidden && item.landmarkType !== 'energy-dome' && <SecretCloudHalo radius={radius} unlocked={!locked} />}
     {item.landmarkType !== 'energy-dome' && <SeasonalLandscaping season={item.season} radius={radius} spots={item.spots} night={night} />}
     {item.landmarkType !== 'shrine-goshuin' && item.landmarkType !== 'japan-map' && <IslandPathwork radius={radius} spots={item.spots} naturalSpotIds={natural ? naturalSpotSet : NATURAL_SPOT_IDS} />}
-    {item.spots.map((spot) => <SpotLandmarkMesh key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} groundY={item.id === 'kana-island' ? ISLAND_SURFACE_Y : islandGroundHeight(item, spot.offset[0], spot.offset[1])} />)}
+    {item.spots.map((spot) => spot.id === 'particle-spot-2'
+      ? <group key={spot.id}>
+        <MiyajimaMountain night={night} onVisit={() => onVisitSpot(spot)} />
+        <MiyajimaSummitMarker spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} />
+      </group>
+      : <SpotLandmarkMesh key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} groundY={item.id === 'kana-island' ? ISLAND_SURFACE_Y : islandGroundHeight(item, spot.offset[0], spot.offset[1])} />)}
     {!natural && item.landmarkType !== 'energy-dome' && [[-radius * 0.78, 0.58, -radius * 0.04], [radius * 0.78, 0.58, -radius * 0.04]].map((position, i) => <Lantern key={`season-lantern-${i}`} position={position as [number, number, number]} night={night || mastered} />)}
     {natural && night && <Fireflies position={[0, 0.62, 0]} radius={radius * 0.7} count={mobile ? 12 : 22} />}
     {night && item.spots.filter((spot) => isNaturalSpot(spot.id)).map((spot) => <Fireflies key={`firefly-${spot.id}`} position={[spot.offset[0], 0.6, spot.offset[1]]} radius={2.1} count={10} />)}
@@ -770,6 +941,9 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
       {shopSpot && <pointLight position={[shopSpot[0], 1.35, shopSpot[1]]} color={NIGHT_AMBER} intensity={1.8} distance={radius * 0.9} decay={1.7} />}
     </>}
     <Landmark item={item} theme={theme} walkMode={walkMode} />
+    {!walkMode && entranceTorii && <Torii position={[0, 0.58, radius * 0.72]} scale={1.05} />}
+    {/* 傳送光圈只在「登島觀光漫遊」的京都島內出現：先逛千本鳥居與十石舟，再走進光圈進入二年坂沙盒 */}
+    {walkMode && item.id === 'kana-island' && onEnterKyotoSlope && <KyotoSlopePortal modalOpen={modalOpen} onEnter={onEnterKyotoSlope} />}
     {item.landmarkType !== 'energy-dome' && <SeasonalParticles season={item.season} radius={radius} theme={theme} mobile={mobile} />}
     {item.landmarkType === 'nara-pagoda' && <FallingLeaves />}
     {['kana-island', 'reason-island', 'adjective-island', 'onomatopoeia-island'].includes(item.id) && <Bunny phase={index} onInteract={() => onPetInteract?.()} />}
@@ -1164,7 +1338,7 @@ function DistantRidge({ theme }: { theme: WorldTheme }) {
   </>;
 }
 
-export default function WorldScene({ pick, focus, selectedIslandId, theme, autoCruise, onManualControl, onCruiseChange, completionByIsland, dailyBottleVisible, onOpenBottle, onOpenPortal, onOpenShop, visitedSpotIds, onVisitSpot, onNpcMessage, appearance, modalOpen, followTraveler, mobile = false, virtualDirection = null, onEnterWalk, secretUnlocked = false }: {
+export default function WorldScene({ pick, focus, selectedIslandId, theme, autoCruise, onManualControl, onCruiseChange, completionByIsland, dailyBottleVisible, onOpenBottle, onOpenPortal, onOpenShop, visitedSpotIds, onVisitSpot, onNpcMessage, appearance, modalOpen, followTraveler, mobile = false, virtualDirection = null, onEnterWalk, onEnterKyotoSlope, secretUnlocked = false }: {
   pick: (id: string) => void;
   focus: [number, number, number] | null;
   selectedIslandId: string;
@@ -1186,6 +1360,8 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
   mobile?: boolean;
   virtualDirection?: string | null;
   onEnterWalk?: (id: string) => void;
+  /** 京都島傳送光圈：進入二年坂・三年坂獨立沙盒 */
+  onEnterKyotoSlope?: () => void;
   secretUnlocked?: boolean;
 }) {
   const controls = useRef<Controls>(null);
@@ -1441,7 +1617,7 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
     <CelestialBody theme={theme} />
     {theme === 'night' && <TwinkleStars mobile={mobile} />}
     <SunsetReflection theme={theme} />
-    {islands.map((item, index) => <IslandView key={item.id} item={item} index={index} theme={theme} onTravel={moveToIsland} onEnterWalk={onEnterWalk} completion={completionByIsland[item.id] ?? 0} dailyBottleVisible={dailyBottleVisible} onOpenBottle={onOpenBottle} npcConversation={npcConversation} onNpcSpeak={(id) => { const lines = NPC_LINES[id] ?? []; if (!lines.length) return; const line = lines[Math.floor(Math.random() * lines.length)]; setNpcConversation({ islandId: id, line }); onNpcMessage(line); }} onPetInteract={() => { const line = ['わん！今日も一緒にがんばろう！', 'ぴょん！この島の句型カードをチェックしてね。', 'くんくん…今日の勉強、楽しんでいってね！'][Math.floor(Math.random() * 3)]; onNpcMessage(line); }} visitedSpotIds={visitedSpotIds} onVisitSpot={onVisitSpot} modalOpen={modalOpen} shop={shopByIslandId[item.id]} onOpenShop={onOpenShop} mobile={mobile} locked={Boolean(item.hidden) && !item.alwaysUnlocked && !secretUnlocked} />)}
+    {islands.map((item, index) => <IslandView key={item.id} item={item} index={index} theme={theme} onTravel={moveToIsland} onEnterWalk={onEnterWalk} onEnterKyotoSlope={onEnterKyotoSlope} completion={completionByIsland[item.id] ?? 0} dailyBottleVisible={dailyBottleVisible} onOpenBottle={onOpenBottle} npcConversation={npcConversation} onNpcSpeak={(id) => { const lines = NPC_LINES[id] ?? []; if (!lines.length) return; const line = lines[Math.floor(Math.random() * lines.length)]; setNpcConversation({ islandId: id, line }); onNpcMessage(line); }} onPetInteract={() => { const line = ['わん！今日も一緒にがんばろう！', 'ぴょん！この島の句型カードをチェックしてね。', 'くんくん…今日の勉強、楽しんでいってね！'][Math.floor(Math.random() * 3)]; onNpcMessage(line); }} visitedSpotIds={visitedSpotIds} onVisitSpot={onVisitSpot} modalOpen={modalOpen} shop={shopByIslandId[item.id]} onOpenShop={onOpenShop} mobile={mobile} locked={Boolean(item.hidden) && !item.alwaysUnlocked && !secretUnlocked} />)}
     <Adventurer actor={actor} moving={moving} direction={direction} appearance={appearance} />
     {teleport && <TeleportEffect key={teleport.key} position={teleport.position} />}
     <Html fullscreen zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}><div className="world-controls-hint" aria-live="polite">WASD／方向鍵：島間漫遊 · {islandById.get(locatedIslandId)?.name ?? '群島'} · {islandById.get(locatedIslandId)?.landmarkName ?? '探索中'}{nearLandmark && <b> · 按 Enter 或點擊開始學習</b>}</div></Html>

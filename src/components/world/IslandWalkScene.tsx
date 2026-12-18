@@ -13,13 +13,12 @@ import EasterEggCast, { easterEggSlotsForIsland } from './EasterEggNpc';
 import NpcSpeechBubble from './NpcSpeechBubble';
 import ShrineWalkFacilities from './ShrineWalkFacilities';
 import KawagoeShrineFacilities from './KawagoeShrineFacilities';
-import KyotoNinenzakaScene from './KyotoNinenzaka';
 import { Adventurer, Birds, Clouds, IslandView, NPC_LINES, Ocean, SkyDome, TourBalloons, type WorldTheme } from './WorldScene';
 import { NIGHT_FOG } from './nightLighting';
 import {
   GEOGRAPHY_HOLOGRAM_FLOAT_HEIGHT,
   ISLAND_SURFACE_Y,
-  getKyotoSlopeHeight,
+  KYOTO_SLOPE_PORTAL_OFFSET,
   islandGroundHeight,
   islandShopPosition,
   islandSpawnPoint,
@@ -268,6 +267,7 @@ export default function IslandWalkScene({
   onOpenEmaWish,
   onOpenOmikuji,
   onOpenOmamori,
+  onEnterKyotoSlope,
 }: {
   island: Island;
   theme: WorldTheme;
@@ -288,13 +288,14 @@ export default function IslandWalkScene({
   onOpenEmaWish?: (wishId: string) => void;
   onOpenOmikuji?: () => void;
   onOpenOmamori?: () => void;
+  /** 在京都島內走進「二年坂・三年坂」傳送光圈時，切換到獨立沙盒場景 */
+  onEnterKyotoSlope?: () => void;
 }) {
   const radius = island.radius ?? 3.5;
-  const isKyoto = island.id === 'kana-island';
   const spawn = useMemo(() => {
-    const [x, z] = isKyoto ? [0, 7.4] : islandSpawnPoint(radius);
+    const [x, z] = islandSpawnPoint(radius);
     return new THREE.Vector3(x * SCALE, islandGroundHeight(island, x, z) * SCALE, z * SCALE);
-  }, [island, isKyoto, radius]);
+  }, [island, radius]);
 
   const isHologramIsland = island.landmarkType === 'japan-map';
   const hologramFocus = useMemo(
@@ -305,8 +306,8 @@ export default function IslandWalkScene({
     () => isHologramIsland ? hologramFocus : new THREE.Vector3(spawn.x, spawn.y + 1.05, spawn.z),
     [hologramFocus, isHologramIsland, spawn],
   );
-  const cameraHeight = isHologramIsland ? 8.8 : isKyoto ? 4.2 : 6.9;
-  const cameraDistance = isHologramIsland ? 14.5 : isKyoto ? 9.2 : 11.8;
+  const cameraHeight = isHologramIsland ? 8.8 : 6.9;
+  const cameraDistance = isHologramIsland ? 14.5 : 11.8;
 
   const actor = useRef(spawn.clone());
   const handledActionSignal = useRef(0);
@@ -317,6 +318,8 @@ export default function IslandWalkScene({
   const spotStatus = useRef<Record<string, boolean>>({});
   const shopStatus = useRef(false);
   const guideStatus = useRef(false);
+  const kyotoPortalStatus = useRef(false);
+  const isKyotoPortalIsland = island.id === 'kana-island';
   const controls = useRef<Controls>(null);
   const followTarget = useRef(initialFocus.clone());
   const rippleKey = useRef(0);
@@ -328,11 +331,11 @@ export default function IslandWalkScene({
   const eggSlots = useMemo(() => easterEggSlotsForIsland(island, SCALE), [island]);
 
   const walkTo = useCallback((worldX: number, worldZ: number) => {
-    const resolved = resolveIslandPosition(island, worldX / SCALE, worldZ / SCALE, { includeSpots: true, walkMode: isKyoto });
+    const resolved = resolveIslandPosition(island, worldX / SCALE, worldZ / SCALE, { includeSpots: true });
     const y = islandGroundHeight(island, resolved.x, resolved.z) * SCALE;
     walkTarget.current = new THREE.Vector3(resolved.x * SCALE, y, resolved.z * SCALE);
     setRipple({ key: ++rippleKey.current, position: [resolved.x * SCALE, y + 0.02, resolved.z * SCALE] });
-  }, [island, isKyoto]);
+  }, [island]);
 
   const walkToSpot = useCallback((spot: IslandSpot) => {
     walkTo(spot.offset[0] * SCALE, spot.offset[1] * SCALE);
@@ -427,7 +430,7 @@ export default function IslandWalkScene({
         island,
         (actor.current.x + moveX * speed * delta) / SCALE,
         (actor.current.z + moveZ * speed * delta) / SCALE,
-        { includeSpots: true, walkMode: isKyoto, move: { x: moveX * speed * delta / SCALE, z: moveZ * speed * delta / SCALE } },
+        { includeSpots: true, move: { x: moveX * speed * delta / SCALE, z: moveZ * speed * delta / SCALE } },
       );
       actor.current.set(resolved.x * SCALE, islandGroundHeight(island, resolved.x, resolved.z) * SCALE, resolved.z * SCALE);
       direction.current = Math.atan2(moveX, moveZ);
@@ -443,6 +446,12 @@ export default function IslandWalkScene({
       const nearSpot = Math.hypot(localX - spot.offset[0], localZ - spot.offset[1]) < 2.7;
       if (nearSpot && !spotStatus.current[spot.id]) onVisitSpot(spot);
       spotStatus.current[spot.id] = nearSpot;
+    }
+
+    if (isKyotoPortalIsland && onEnterKyotoSlope) {
+      const nearPortal = Math.hypot(localX - KYOTO_SLOPE_PORTAL_OFFSET[0], localZ - KYOTO_SLOPE_PORTAL_OFFSET[1]) < 0.95;
+      if (nearPortal && !kyotoPortalStatus.current && !modalOpen) onEnterKyotoSlope();
+      kyotoPortalStatus.current = nearPortal;
     }
 
     if (shop) {
@@ -502,17 +511,7 @@ export default function IslandWalkScene({
       maxPolarAngle={Math.PI * 0.45}
     />
     <group scale={SCALE}>
-      {isKyoto ? (
-        <KyotoNinenzakaScene
-          island={island}
-          theme={theme}
-          visitedSpotIds={visitedSpotIds}
-          onWalkToSpot={walkToSpot}
-          onWalkTo={walkTo}
-          mobile={mobile}
-          scale={SCALE}
-        />
-      ) : (
+      {(
         <IslandView
           item={island}
           theme={theme}
@@ -539,6 +538,7 @@ export default function IslandWalkScene({
           onGroundClick={walkTo}
           nightGlow
           walkMode
+          onEnterKyotoSlope={onEnterKyotoSlope}
         />
       )}
     </group>
@@ -562,12 +562,12 @@ export default function IslandWalkScene({
       slots={eggSlots}
       player={actor}
       groundY={GROUND_Y}
-      groundHeight={isKyoto ? (x, z) => getKyotoSlopeHeight(x / SCALE, z / SCALE) * SCALE : undefined}
+      groundHeight={undefined}
       onNpcMessage={onNpcMessage}
       distanceFactor={12}
     />
-    {!isKyoto && <GroundClickCatcher radius={radius} onClick={walkTo} />}
-    {!isKyoto && <EntrancePlaza z={spawn.z} theme={theme} showTorii={island.landmarkType !== 'shrine-goshuin'} stoneTorii={island.landmarkType === 'craft-workshops'} />}
+    <GroundClickCatcher radius={radius} onClick={walkTo} />
+    <EntrancePlaza z={spawn.z} theme={theme} showTorii={Boolean(island.hasShrine) && island.landmarkType !== 'shrine-goshuin'} stoneTorii={island.landmarkType === 'craft-workshops'} />
     <Adventurer actor={actor} moving={moving} direction={direction} appearance={appearance} />
     {ripple && <ClickRipple key={ripple.key} position={ripple.position} />}
   </>;

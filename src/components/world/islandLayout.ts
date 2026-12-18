@@ -109,6 +109,55 @@ export function getCraftsTerrainHeight(x: number, z: number): number {
 }
 
 /**
+ * 廣島宮島・彌山：山體、正面石階與山頂木造瞭望台共用同一組幾何常數。
+ * 場景網格（WorldScene 的 MiyajimaMountain）與角色／NPC 的站立高度都由此產生，
+ * 因此山腳一定貼齊地面、每一階都與山頂平台嚴密接合。
+ */
+export const MIYAJIMA_OFFSET: [number, number] = [-5.2, 3.7];
+/** 山腳半徑：比原本低面數小山丘（1.3）大約 1.7 倍，同時不壓到環島的淡藍色邊界線。 */
+export const MIYAJIMA_BASE_RADIUS = 2.25;
+export const MIYAJIMA_SUMMIT_RADIUS = 1.05;
+/** 山頂平台表面高度（島嶼本地座標）。 */
+export const MIYAJIMA_SUMMIT_Y = ISLAND_SURFACE_Y + 2.15;
+export const MIYAJIMA_LOOKOUT_RADIUS = 0.92;
+/** 正面石階的階數與寬度（+Z 面，正對島嶼入口）。 */
+export const MIYAJIMA_STAIR_STEPS = 9;
+export const MIYAJIMA_STAIR_HALF_WIDTH = 0.7;
+/**
+ * 石階走廊整體沿 +Z 外推的距離。外推後每一階的踏面都完全落在山體多邊形之外，
+ * 山壁不會再從石階中間穿出來，同時階高仍與 getMiyajimaTerrainHeight 完全一致。
+ */
+export const MIYAJIMA_STAIR_OUTSET = 0.32;
+
+/**
+ * 彌山站立高度：山頂平台為平面、正面石階為逐階台階、其餘山腰為連續斜坡。
+ * 三種地形共用同一份高度資料，角色沿斜坡或石階上山都不會穿模或浮空。
+ */
+export function getMiyajimaTerrainHeight(x: number, z: number): number {
+  const dx = x - MIYAJIMA_OFFSET[0];
+  const dz = z - MIYAJIMA_OFFSET[1];
+  const distance = Math.hypot(dx, dz);
+  const rise = MIYAJIMA_SUMMIT_Y - ISLAND_SURFACE_Y;
+  const stairOuter = MIYAJIMA_BASE_RADIUS + MIYAJIMA_STAIR_OUTSET;
+  const stairInner = MIYAJIMA_SUMMIT_RADIUS + MIYAJIMA_STAIR_OUTSET;
+  if (Math.abs(dx) <= MIYAJIMA_STAIR_HALF_WIDTH && dz > 0) {
+    if (dz >= stairOuter) return ISLAND_SURFACE_Y;
+    // 石階口到山頂之間是與山頂同高的平台，角色不會在最後一階與山頂之間掉下去。
+    if (dz <= stairInner) return MIYAJIMA_SUMMIT_Y;
+    const t = (stairOuter - dz) / (stairOuter - stairInner);
+    const step = Math.min(MIYAJIMA_STAIR_STEPS - 1, Math.floor(t * MIYAJIMA_STAIR_STEPS));
+    return ISLAND_SURFACE_Y + rise * ((step + 1) / MIYAJIMA_STAIR_STEPS);
+  }
+  if (distance >= MIYAJIMA_BASE_RADIUS) return ISLAND_SURFACE_Y;
+  if (distance <= MIYAJIMA_SUMMIT_RADIUS) return MIYAJIMA_SUMMIT_Y;
+  const t = (MIYAJIMA_BASE_RADIUS - distance) / (MIYAJIMA_BASE_RADIUS - MIYAJIMA_SUMMIT_RADIUS);
+  return ISLAND_SURFACE_Y + rise * t;
+}
+
+/** 京都島內「二年坂・三年坂」地標旁的傳送光圈位置（島嶼本地座標）。 */
+export const KYOTO_SLOPE_PORTAL_OFFSET: [number, number] = [-2, 3.1];
+
+/**
  * 京都二年坂・三年坂：整座島化為由前（+Z）向後（-Z）階梯式抬升的東山町家坡道。
  * 幾何與角色物理共用同一份 KYOTO_TERRAIN_SEGMENTS，避免踏板高度與碰撞高度不一致。
  */
@@ -262,7 +311,8 @@ export function kawagoeCorridorPosts(): { x: number; z: number }[] {
 
 /** 玩家實際站立高度（世界座標需再乘上觀光場景的 SCALE）。 */
 export function islandGroundHeight(island: Island, x: number, z: number): number {
-  if (island.id === 'kana-island') return getKyotoSlopeHeight(x, z);
+  // 京都島在大世界與登島漫遊維持平整的圓形造景；二年坂・三年坂的階梯地形只存在於獨立沙盒。
+  if (island.id === 'particle-island') return getMiyajimaTerrainHeight(x, z);
   if (island.landmarkType === 'shrine-goshuin') return getShrineTerrainHeight(x, z);
   if (island.landmarkType === 'craft-workshops') return getCraftsTerrainHeight(x, z);
   return ISLAND_SURFACE_Y;
@@ -340,6 +390,10 @@ export function islandObstacles(island: Island, includeSpots = false, walkMode =
     // 風鈴迴廊立柱與鯛魚籤箱不可穿越；廊下通道保持暢通。
     for (const post of kawagoeCorridorPosts()) obstacles.push({ x: post.x, z: post.z, radius: 0.14 });
     for (const box of KAWAGOE_TAI_BOXES) obstacles.push({ x: box.x, z: box.z, radius: 0.5 });
+  }
+  if (island.id === 'particle-island') {
+    // 彌山山腰斜坡與正面石階全程可步行，只阻擋山頂瞭望台的小屋本體。
+    obstacles.push({ x: MIYAJIMA_OFFSET[0], z: MIYAJIMA_OFFSET[1] - 0.55, radius: 0.5 });
   }
   if (includeSpots) {
     for (const spot of island.spots) obstacles.push({ x: spot.offset[0], z: spot.offset[1], radius: 1.05 });

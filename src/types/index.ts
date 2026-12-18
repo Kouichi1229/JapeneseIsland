@@ -72,6 +72,8 @@ export interface Island {
   season: IslandSeason;
   prefecture: string;
   spots: IslandSpot[];
+  /** 島上是否真的有神社／鳥居地標；只有 true 的島嶼才會在入口廣場立紅色鳥居。 */
+  hasShrine?: boolean;
   /** 無橋樑的海外秘境：只能透過港口傳送陣前往 */
   hidden?: boolean;
   /** 預設開放的無橋島嶼（不需要秘境通行證） */
