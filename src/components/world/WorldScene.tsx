@@ -728,7 +728,7 @@ function YukitsuriPine({ position, night }: { position: [number, number, number]
 
 /* ------------------------------------------------------------------ *
  * 福井・勝山恐龍王國（原因與理由島）
- * 銀色橢圓巨蛋、藍色玻璃入口長廊、立體暴龍與東尋坊柱狀節理岩場；座標與 islandLayout 的
+ * 銀色橢圓巨蛋、藍色玻璃入口長廊、立體暴龍與東尋坊柱狀節理岩場；三大地標拉開成三角形；座標與 islandLayout 的
  * FUKUI_MUSEUM／FUKUI_TREX_POSITION／FUKUI_TOJINBO_POSITION 共用。
  * ------------------------------------------------------------------ */
 
@@ -1179,7 +1179,21 @@ function SuspensionBridge({ night = false }: { night?: boolean }) {
   </group>;
 }
 
-/** 原因與理由島：銀色巨蛋、入口玻璃長廊、博物館門口的巨獸暴龍與化石挖掘區；東尋坊只保留臨海的 reason-spot-2 一座。 */
+/** 博物館門前的石砌前庭：把玻璃長廊出口與中央廣場接成一條寬敞的步行軸線。 */
+function MuseumForecourt() {
+  return <group position={[FUKUI_MUSEUM.x, ISLAND_SURFACE_Y, FUKUI_MUSEUM.stairStartZ + 1.4]}>
+    <mesh position={[0, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <circleGeometry args={[2.3, 24]} />
+      <meshStandardMaterial color="#c8c3b4" roughness={0.98} flatShading />
+    </mesh>
+    <mesh position={[0, 0.022, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <ringGeometry args={[2.12, 2.3, 24]} />
+      <meshStandardMaterial color="#a8a294" roughness={0.98} flatShading />
+    </mesh>
+  </group>;
+}
+
+/** 原因與理由島：銀色巨蛋博物館（正後方）、玻璃長廊前庭、右後方的巨獸暴龍與左前方的東尋坊。 */
 function FukuiDinosaurLandmark({ night }: { night: boolean }) {
   const platformHeight = FUKUI_MUSEUM.platformY - ISLAND_SURFACE_Y;
   const rampRun = FUKUI_MUSEUM.stairStartZ - FUKUI_MUSEUM.stairEndZ;
@@ -1202,7 +1216,8 @@ function FukuiDinosaurLandmark({ night }: { night: boolean }) {
       <DinosaurMuseumDome night={night} />
     </group>
     <MuseumEntranceCorridor night={night} />
-    <Tyrannosaurus position={[FUKUI_TREX_POSITION[0], ISLAND_SURFACE_Y, FUKUI_TREX_POSITION[1]]} rotation={-0.41} scale={FUKUI_TREX_SCALE} night={night} />
+    <MuseumForecourt />
+    <Tyrannosaurus position={[FUKUI_TREX_POSITION[0], ISLAND_SURFACE_Y, FUKUI_TREX_POSITION[1]]} rotation={-0.25} scale={FUKUI_TREX_SCALE} night={night} />
   </group>;
 }
 

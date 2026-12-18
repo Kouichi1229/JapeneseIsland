@@ -109,12 +109,16 @@ export function getCraftsTerrainHeight(x: number, z: number): number {
 }
 
 /* ------------------------------------------------------------------ *
- * 福井・勝山恐龍島（原因與理由島）：銀色巨蛋博物館、入口藍色玻璃長廊與斜坡。
- * 場景幾何（WorldScene 的 FukuiDinosaurLandmark）與角色站立高度、碰撞箱共用此區常數。
+ * 福井・勝山恐龍島（原因與理由島）：三大地標拉開成三角形佈局。
+ * 博物館（銀色巨蛋＋玻璃長廊）退到島嶼正後方，東尋坊在左前方海崖，
+ * 永平寺在右後方；場景幾何（WorldScene）與站立高度、碰撞箱共用此區常數。
  * ------------------------------------------------------------------ */
+/** 博物館巨蛋中心退到島嶼正後方（+Z 為入口廣場方向）。 */
+const FUKUI_MUSEUM_Z = -5.2;
+
 export const FUKUI_MUSEUM = {
   x: 0,
-  z: -1.1,
+  z: FUKUI_MUSEUM_Z,
   /** 博物館基座半徑：比巨蛋底面再大一圈，四周留出可站立的平台。 */
   radius: 2.95,
   /** 銀色巨蛋水平半徑（X 向）＝原本 1.35 的 1.6 倍；穹頂淨高 2.0，總高約為原本的 2.1 倍。 */
@@ -125,10 +129,10 @@ export const FUKUI_MUSEUM = {
   /** 巨蛋底部的金屬裙板高度（貼齊平台）。 */
   drumHeight: 0.12,
   platformY: ISLAND_SURFACE_Y + 0.46,
-  /** 入口長廊半寬、斜坡起訖（地面 → 巨蛋正門平台）與玻璃頂高度。 */
+  /** 入口長廊半寬、斜坡起訖（以巨蛋中心往 +Z 延伸，出口正對中央廣場）與玻璃頂高度。 */
   stairHalfWidth: 1.15,
-  stairStartZ: 4.15,
-  stairEndZ: 1.5,
+  stairStartZ: FUKUI_MUSEUM_Z + 5.25,
+  stairEndZ: FUKUI_MUSEUM_Z + 2.6,
   corridorHeight: 1.05,
   /** 「DINOSAUR MUSEUM」招牌門面的立柱高度與看板中心高度（看板下緣高於角色身高）。 */
   signPostHeight: 2.5,
@@ -136,16 +140,23 @@ export const FUKUI_MUSEUM = {
 } as const;
 
 /** 博物館打卡點：巨蛋入口左側的化石挖掘廣場，與 reason-spot-1 的化石坑模型共用座標。 */
-export const FUKUI_MUSEUM_SPOT: [number, number] = [-3.1, 4.7];
+export const FUKUI_MUSEUM_SPOT: [number, number] = [-3.4, 1.6];
 
-/** 博物館門口的巨獸暴龍：模型本體高 1.57，放大 3 倍後約 4.7，為角色身高（約 1.45）的 3.2 倍。 */
-export const FUKUI_TREX_POSITION: [number, number] = [3.0, 2.4];
+/** 博物館右側（島嶼右後方）的巨獸暴龍：模型本體高 1.57，放大 3 倍後約 4.7，為角色身高（約 1.45）的 3.2 倍。 */
+export const FUKUI_TREX_POSITION: [number, number] = [4.3, -3.4];
 export const FUKUI_TREX_SCALE = 3;
 /** 暴龍碰撞圓：涵蓋放大後的軀幹，尾部在頭頂高度不影響行走。 */
 export const FUKUI_TREX_RADIUS = 1.5;
 
-/** 全島唯一一座臨海東尋坊：與 reason-spot-2 打卡點共用同一座標。 */
-export const FUKUI_TOJINBO_POSITION: [number, number] = [-6.0, 4.35];
+/** 左前方臨海的東尋坊：與 reason-spot-2 打卡點共用同一座標，與博物館長廊隔著整片中央廣場。 */
+export const FUKUI_TOJINBO_POSITION: [number, number] = [-7.4, 2.4];
+
+/** 右後方杉木環抱的大本山永平寺：與 reason-spot-3 打卡點共用同一座標。 */
+export const FUKUI_EIHEIJI_POSITION: [number, number] = [6.4, -0.6];
+
+/** 特產店與導覽 NPC：改站在入口廣場兩側，讓中央軸線與博物館動線保持淨空。 */
+export const FUKUI_SHOP_POSITION: [number, number] = [6.6, 4.4];
+export const FUKUI_GUIDE_POSITION: [number, number] = [-2.0, 5.2];
 
 /** 東尋坊柱狀節理岩場的碰撞圓（相對岩場中心，與場景中的六角岩柱位置一致）。 */
 export const FUKUI_TOJINBO_ROCKS: { x: number; z: number; radius: number }[] = [
@@ -583,6 +594,7 @@ const THEMED_SPOT_OFFSETS: Record<string, Record<string, [number, number]>> = {
   'reason-island': {
     'reason-spot-1': FUKUI_MUSEUM_SPOT,
     'reason-spot-2': FUKUI_TOJINBO_POSITION,
+    'reason-spot-3': FUKUI_EIHEIJI_POSITION,
   },
   'voice-island': {
     'voice-spot-1': [BEPPU_POOL.x, BEPPU_POOL.z],
@@ -655,11 +667,14 @@ export function treeLayout(radius: number, spots: { offset: [number, number] }[]
 
 export function islandShopPosition(radius: number, island?: Island): [number, number] {
   if (island?.id === 'kana-island') return [KANA_SHOP.x, KANA_SHOP.z];
+  // 福井島的博物館退到正後方後，特產店改站入口廣場右側，避免壓到暴龍與博物館平台。
+  if (island?.id === 'reason-island') return [FUKUI_SHOP_POSITION[0], FUKUI_SHOP_POSITION[1]];
   return [radius * 0.52, -radius * 0.5];
 }
 
 export function islandNpcPosition(radius: number, island?: Island): [number, number] {
   if (island?.id === 'kana-island') return [KANA_GUIDE.x, KANA_GUIDE.z];
+  if (island?.id === 'reason-island') return [FUKUI_GUIDE_POSITION[0], FUKUI_GUIDE_POSITION[1]];
   return [0, radius * 0.5];
 }
 

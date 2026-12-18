@@ -206,10 +206,10 @@ function TouristNpc({ island, index, player }: { island: Island; index: number; 
       const z = spot.offset[1] * 0.74 * SCALE;
       return new THREE.Vector3(x, groundAt(x, z), z);
     });
-    // 福井島的博物館長廊與暴龍佔住島心，觀光客改走正門前的廣場，不穿過斜坡廊道。
+    // 福井島的博物館退到正後方，觀光客在東尋坊與永平寺之間改走博物館前庭，不穿越玻璃長廊的門柱。
     if (island.id === 'reason-island') {
-      const frontZ = 5.6 * SCALE;
-      stops.splice(2, 0, new THREE.Vector3(0, groundAt(0, frontZ), frontZ));
+      const forecourtZ = 3.2 * SCALE;
+      stops.splice(2, 0, new THREE.Vector3(0, groundAt(0, forecourtZ), forecourtZ));
     }
     const outerX = 0;
     const outerZ = radius * 0.55 * SCALE;
