@@ -27,6 +27,17 @@ import {
 } from './nightLighting';
 import {
   ISLAND_SURFACE_Y,
+  KANA_CENTER_PLAZA_RADIUS,
+  KANA_CHERRY_TREES,
+  KANA_FOX_STATUES,
+  KANA_MACHIYA,
+  KANA_PAGODA,
+  KANA_PATHS,
+  KANA_SHRINE_HALL,
+  KANA_STONE_LANTERNS,
+  KANA_TORII,
+  KANA_TORII_FORECOURT_RADIUS,
+  KANA_TORII_TUNNEL,
   KYOTO_SLOPE_PORTAL_OFFSET,
   MIYAJIMA_BASE_RADIUS,
   MIYAJIMA_LOOKOUT_RADIUS,
@@ -42,7 +53,9 @@ import {
   islandNpcPosition,
   islandShopPosition,
   islandSpawnPoint,
+  kanaToriiPlacements,
   resolveIslandPosition,
+  resolveIslandSpots,
   treeLayout,
 } from './islandLayout';
 
@@ -275,6 +288,301 @@ function Torii({ position = [0, 0.5, -1.4] as [number, number, number], scale = 
   </group>;
 }
 
+/* ------------------------------------------------------------------ *
+ * 京都島（五十音初心島）：東北千本鳥居、西北八坂塔、西南町家老街
+ * 所有座標來自 islandLayout 的 KANA_* 常數，與碰撞箱、打卡點共用同一份資料。
+ * ------------------------------------------------------------------ */
+
+/** 京都島共用材質：鳥居、町家、五重塔與石燈籠不重複建立 GPU 材質。 */
+const KANA_MATERIALS = {
+  vermilion: new THREE.MeshStandardMaterial({ color: '#b83f32', roughness: 0.82, flatShading: true }),
+  vermilionDark: new THREE.MeshStandardMaterial({ color: '#8c3327', roughness: 0.84, flatShading: true }),
+  path: new THREE.MeshStandardMaterial({ color: '#c3b9a5', roughness: 0.98, flatShading: true }),
+  stone: new THREE.MeshStandardMaterial({ color: '#b3ac9b', roughness: 0.98, flatShading: true }),
+  stoneDark: new THREE.MeshStandardMaterial({ color: '#8a8578', roughness: 0.98, flatShading: true }),
+  stoneLight: new THREE.MeshStandardMaterial({ color: '#cdc6b6', roughness: 0.96, flatShading: true }),
+  plaster: new THREE.MeshStandardMaterial({ color: '#f0e8d6', roughness: 0.94, flatShading: true }),
+  wood: new THREE.MeshStandardMaterial({ color: '#6a472f', roughness: 0.92, flatShading: true }),
+  woodDark: new THREE.MeshStandardMaterial({ color: '#3d2a21', roughness: 0.94, flatShading: true }),
+  tile: new THREE.MeshStandardMaterial({ color: '#3f4852', roughness: 0.9, flatShading: true }),
+  tileDark: new THREE.MeshStandardMaterial({ color: '#2b323a', roughness: 0.9, flatShading: true }),
+  gold: new THREE.MeshStandardMaterial({ color: '#c9a24a', roughness: 0.45, metalness: 0.4, flatShading: true }),
+  trunk: new THREE.MeshStandardMaterial({ color: '#5b4033', roughness: 0.96, flatShading: true }),
+  blossom: new THREE.MeshStandardMaterial({ color: '#f6b8c8', roughness: 0.9, flatShading: true }),
+  blossomLight: new THREE.MeshStandardMaterial({ color: '#ffd6e2', roughness: 0.9, flatShading: true }),
+  fox: new THREE.MeshStandardMaterial({ color: '#efe9dd', roughness: 0.94, flatShading: true }),
+  foxBib: new THREE.MeshStandardMaterial({ color: '#c8453a', roughness: 0.9, flatShading: true }),
+} as const;
+
+const KANA_NOREN: Record<string, THREE.MeshStandardMaterial> = {
+  cream: new THREE.MeshStandardMaterial({ color: '#e7dcc4', roughness: 0.94, flatShading: true }),
+  indigo: new THREE.MeshStandardMaterial({ color: '#2e4a6a', roughness: 0.92, flatShading: true }),
+  red: new THREE.MeshStandardMaterial({ color: '#b3453a', roughness: 0.92, flatShading: true }),
+};
+
+type BlockTransform = {
+  position: [number, number, number];
+  scale: [number, number, number];
+  rotation?: [number, number, number];
+};
+
+/** 大量重複的方塊（10 座鳥居的柱子與橫樑）以單一 InstancedMesh 繪製。 */
+function InstancedBlocks({ blocks, material, castShadow = true }: { blocks: BlockTransform[]; material: THREE.Material; castShadow?: boolean }) {
+  const mesh = useRef<THREE.InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const target = mesh.current;
+    if (!target) return;
+    const dummy = new THREE.Object3D();
+    blocks.forEach((block, index) => {
+      dummy.position.set(block.position[0], block.position[1], block.position[2]);
+      const rotation = block.rotation ?? [0, 0, 0];
+      dummy.rotation.set(rotation[0], rotation[1], rotation[2], 'YXZ');
+      dummy.scale.set(block.scale[0], block.scale[1], block.scale[2]);
+      dummy.updateMatrix();
+      target.setMatrixAt(index, dummy.matrix);
+    });
+    target.instanceMatrix.needsUpdate = true;
+    target.computeBoundingSphere();
+  }, [blocks]);
+  if (!blocks.length) return null;
+  return <instancedMesh ref={mesh} args={[undefined, undefined, blocks.length]} material={material} castShadow={castShadow} frustumCulled={false}>
+    <boxGeometry args={[1, 1, 1]} />
+  </instancedMesh>;
+}
+
+/** 中央圓環、三條放射步道與千本鳥居參道石板。 */
+function KanaStonePaths() {
+  const blocks = useMemo<BlockTransform[]>(() => {
+    const items: BlockTransform[] = KANA_PATHS.map(({ from, to, width }) => {
+      const dx = to[0] - from[0];
+      const dz = to[1] - from[1];
+      const length = Math.hypot(dx, dz);
+      return {
+        position: [(from[0] + to[0]) / 2, 0.02, (from[1] + to[1]) / 2],
+        scale: [width, 0.04, length + width],
+        rotation: [0, Math.atan2(dx, dz), 0],
+      };
+    });
+    const [startX, startZ] = KANA_TORII_TUNNEL.start;
+    const [endX, endZ] = KANA_TORII_TUNNEL.end;
+    const length = Math.hypot(endX - startX, endZ - startZ);
+    const dirX = (endX - startX) / length;
+    const dirZ = (endZ - startZ) / length;
+    const span = length + 1.6;
+    items.push({
+      position: [startX + (dirX * span) / 2, 0.02, startZ + (dirZ * span) / 2],
+      scale: [KANA_TORII_TUNNEL.pathHalfWidth * 2, 0.04, span],
+      rotation: [0, Math.atan2(dirX, dirZ), 0],
+    });
+    return items;
+  }, []);
+  return <>
+    <InstancedBlocks blocks={blocks} material={KANA_MATERIALS.path} castShadow={false} />
+    <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} material={KANA_MATERIALS.path} receiveShadow>
+      <circleGeometry args={[KANA_CENTER_PLAZA_RADIUS, 28]} />
+    </mesh>
+    <mesh position={[KANA_TORII_TUNNEL.start[0], 0.02, KANA_TORII_TUNNEL.start[1]]} rotation={[-Math.PI / 2, 0, 0]} material={KANA_MATERIALS.path} receiveShadow>
+      <circleGeometry args={[KANA_TORII_FORECOURT_RADIUS, 24]} />
+    </mesh>
+  </>;
+}
+
+/** 東北區：10 座放大後的朱紅鳥居連綿成可穿行的隧道，中央完全淨空。 */
+function KanaToriiTunnel() {
+  const { pillars, kasagi, nuki } = useMemo(() => {
+    const pillarBlocks: BlockTransform[] = [];
+    const kasagiBlocks: BlockTransform[] = [];
+    const nukiBlocks: BlockTransform[] = [];
+    const beamWidth = KANA_TORII.pillarOffset * 2 + KANA_TORII.pillarWidth + KANA_TORII.kasagiOverhang * 2;
+    for (const torii of kanaToriiPlacements()) {
+      const offsetX = Math.cos(torii.yaw) * KANA_TORII.pillarOffset;
+      const offsetZ = -Math.sin(torii.yaw) * KANA_TORII.pillarOffset;
+      for (const side of [-1, 1]) {
+        pillarBlocks.push({
+          position: [torii.x + offsetX * side, KANA_TORII.pillarHeight / 2, torii.z + offsetZ * side],
+          scale: [KANA_TORII.pillarWidth, KANA_TORII.pillarHeight, KANA_TORII.pillarWidth],
+          rotation: [0, torii.yaw, 0],
+        });
+      }
+      kasagiBlocks.push({
+        position: [torii.x, KANA_TORII.pillarHeight + KANA_TORII.kasagiHeight / 2, torii.z],
+        scale: [beamWidth, KANA_TORII.kasagiHeight, KANA_TORII.kasagiDepth],
+        rotation: [0, torii.yaw, 0],
+      });
+      nukiBlocks.push({
+        position: [torii.x, KANA_TORII.nukiY, torii.z],
+        scale: [beamWidth - 0.5, KANA_TORII.nukiHeight, KANA_TORII.kasagiDepth * 0.8],
+        rotation: [0, torii.yaw, 0],
+      });
+    }
+    return { pillars: pillarBlocks, kasagi: kasagiBlocks, nuki: nukiBlocks };
+  }, []);
+  return <>
+    <InstancedBlocks blocks={pillars} material={KANA_MATERIALS.vermilion} />
+    <InstancedBlocks blocks={kasagi} material={KANA_MATERIALS.vermilionDark} />
+    <InstancedBlocks blocks={nuki} material={KANA_MATERIALS.vermilion} />
+  </>;
+}
+
+/** 稻荷狐狸石像：白石材、紅圍兜，坐在小石座上。 */
+function KanaFoxStatue({ x, z, yaw }: { x: number; z: number; yaw: number }) {
+  return <group position={[x, 0, z]} rotation={[0, yaw, 0]}>
+    <mesh position={[0, 0.09, 0]} material={KANA_MATERIALS.stoneDark} receiveShadow><boxGeometry args={[0.44, 0.18, 0.56]} /></mesh>
+    <mesh position={[0, 0.4, 0]} material={KANA_MATERIALS.fox} castShadow><cylinderGeometry args={[0.15, 0.2, 0.46, 6]} /></mesh>
+    <mesh position={[0, 0.72, 0.03]} material={KANA_MATERIALS.fox} castShadow><icosahedronGeometry args={[0.18, 0]} /></mesh>
+    <mesh position={[0, 0.68, 0.17]} material={KANA_MATERIALS.foxBib}><boxGeometry args={[0.22, 0.18, 0.06]} /></mesh>
+    <mesh position={[0, 0.72, 0.2]} rotation={[Math.PI / 2, 0, 0]} material={KANA_MATERIALS.fox}><coneGeometry args={[0.07, 0.2, 5]} /></mesh>
+    {[-1, 1].map((side) => <mesh key={`fox-ear-${side}`} position={[side * 0.1, 0.92, 0.02]} material={KANA_MATERIALS.fox}><coneGeometry args={[0.05, 0.16, 4]} /></mesh>)}
+    <mesh position={[0, 0.52, -0.19]} rotation={[-0.7, 0, 0]} material={KANA_MATERIALS.fox} castShadow><coneGeometry args={[0.09, 0.4, 5]} /></mesh>
+  </group>;
+}
+
+/** 東北區：參道終點的拜殿（本體不可穿越）。 */
+function KanaShrineHall({ night }: { night: boolean }) {
+  const { x, z, width, depth, yaw } = KANA_SHRINE_HALL;
+  const halfWidth = width / 2;
+  const halfDepth = depth / 2;
+  return <group position={[x, 0, z]} rotation={[0, yaw, 0]}>
+    <mesh position={[0, 0.12, 0]} material={KANA_MATERIALS.stone} castShadow receiveShadow><boxGeometry args={[width + 0.44, 0.24, depth + 0.44]} /></mesh>
+    <mesh position={[0, 0.27, 0]} material={KANA_MATERIALS.stoneLight} receiveShadow><boxGeometry args={[width + 0.2, 0.08, depth + 0.2]} /></mesh>
+    <mesh position={[0, 0.84, 0]} material={KANA_MATERIALS.plaster} castShadow receiveShadow><boxGeometry args={[width, 1.02, depth]} /></mesh>
+    {[-1, 1].map((side) => <mesh key={`hall-post-${side}`} position={[side * halfWidth, 0.84, halfDepth]} material={KANA_MATERIALS.vermilion} castShadow>
+      <boxGeometry args={[0.1, 1.02, 0.1]} />
+    </mesh>)}
+    {[0.28, 0.62].map((ratio) => <mesh key={`hall-slat-${ratio}`} position={[-halfWidth + width * ratio, 0.7, halfDepth + 0.01]} material={KANA_MATERIALS.woodDark}>
+      <boxGeometry args={[0.05, 0.72, 0.03]} />
+    </mesh>)}
+    <mesh position={[0, 1.48, depth * 0.22]} rotation={[0.4, 0, 0]} material={KANA_MATERIALS.tile} castShadow><boxGeometry args={[width + 0.72, 0.1, depth * 0.62 + 0.52]} /></mesh>
+    <mesh position={[0, 1.48, -depth * 0.22]} rotation={[-0.4, 0, 0]} material={KANA_MATERIALS.tile} castShadow><boxGeometry args={[width + 0.72, 0.1, depth * 0.62 + 0.52]} /></mesh>
+    <mesh position={[0, 1.74, 0]} material={KANA_MATERIALS.tileDark} castShadow><boxGeometry args={[width + 0.82, 0.12, 0.18]} /></mesh>
+    <mesh position={[0, 1.16, halfDepth + 0.02]} material={KANA_MATERIALS.vermilion}><boxGeometry args={[width * 0.84, 0.1, 0.06]} /></mesh>
+    <mesh position={[0, 1.02, halfDepth + 0.04]} material={KANA_MATERIALS.woodDark}><boxGeometry args={[0.46, 0.2, 0.04]} /></mesh>
+    <mesh position={[0, 0.4, halfDepth + 0.2]} material={KANA_MATERIALS.woodDark}><boxGeometry args={[0.7, 0.26, 0.28]} /></mesh>
+    {[-1, 1].map((side) => <group key={`hall-lantern-${side}`} position={[side * (halfWidth + 0.26), 0.5, halfDepth + 0.3]}>
+      <mesh position={[0, 0.22, 0]} material={KANA_MATERIALS.stone}><cylinderGeometry args={[0.09, 0.12, 0.44, 5]} /></mesh>
+      <mesh position={[0, 0.56, 0]}><boxGeometry args={[0.2, 0.2, 0.2]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#d9cfb8'} emissive={night ? NIGHT_AMBER : '#000000'} emissiveIntensity={night ? NIGHT_AMBER_INTENSITY : 0} flatShading /></mesh>
+      <mesh position={[0, 0.72, 0]} material={KANA_MATERIALS.stoneDark}><coneGeometry args={[0.16, 0.12, 4]} /></mesh>
+    </group>)}
+  </group>;
+}
+
+/** 西北區：八坂塔（法觀寺）五重塔。 */
+function KanaYasakaPagoda({ night }: { night: boolean }) {
+  const { x, z } = KANA_PAGODA;
+  const tiers = useMemo(() => Array.from({ length: 5 }, (_, index) => ({
+    width: 1.7 - index * 0.24,
+    y: 0.3 + index * 0.5,
+  })), []);
+  const topY = 0.3 + 5 * 0.5;
+  return <group position={[x, 0, z]}>
+    <mesh position={[0, 0.15, 0]} material={KANA_MATERIALS.stoneDark} castShadow receiveShadow><boxGeometry args={[2.2, 0.3, 2.2]} /></mesh>
+    <mesh position={[0, 0.3, 0]} material={KANA_MATERIALS.stone} receiveShadow><boxGeometry args={[2.0, 0.06, 2.0]} /></mesh>
+    {tiers.map((tier, index) => <group key={`pagoda-tier-${index}`} position={[0, tier.y, 0]}>
+      <mesh position={[0, 0.22, 0]} material={KANA_MATERIALS.woodDark} castShadow receiveShadow><boxGeometry args={[tier.width, 0.44, tier.width]} /></mesh>
+      <mesh position={[0, 0.24, tier.width / 2 + 0.01]} material={KANA_MATERIALS.plaster}><boxGeometry args={[tier.width * 0.32, 0.22, 0.03]} /></mesh>
+      <mesh position={[0, 0.5, 0]} rotation={[0, Math.PI / 4, 0]} material={KANA_MATERIALS.tile} castShadow>
+        <coneGeometry args={[tier.width * 1.02, 0.26, 4]} />
+      </mesh>
+      <mesh position={[0, 0.64, 0]} material={KANA_MATERIALS.tileDark}><boxGeometry args={[0.24, 0.06, 0.24]} /></mesh>
+    </group>)}
+    <mesh position={[0, topY + 0.3, 0]} material={KANA_MATERIALS.gold} castShadow><cylinderGeometry args={[0.035, 0.035, 0.7, 5]} /></mesh>
+    {[0.12, 0.28, 0.44].map((offset) => <mesh key={`sorin-${offset}`} position={[0, topY + offset, 0]} rotation={[Math.PI / 2, 0, 0]} material={KANA_MATERIALS.gold}>
+      <torusGeometry args={[0.11, 0.022, 4, 12]} />
+    </mesh>)}
+    {night && <mesh position={[0, 0.9, 0]}><boxGeometry args={[0.24, 0.3, 0.03]} /><meshStandardMaterial color="#ffe9c4" emissive={NIGHT_AMBER} emissiveIntensity={NIGHT_AMBER_INTENSITY} /></mesh>}
+  </group>;
+}
+
+/** 西南區：白牆黑瓦的町家老街，正面朝 +X 面向中央步道。 */
+function KanaMachiya({ house, night }: { house: (typeof KANA_MACHIYA)[number]; night: boolean }) {
+  const halfWidth = house.halfWidth;
+  const halfDepth = house.halfDepth;
+  const body = house.palette === 'cream' ? KANA_MATERIALS.plaster : KANA_MATERIALS.woodDark;
+  return <group position={[house.x, 0, house.z]} rotation={[0, Math.PI / 2, 0]}>
+    <mesh position={[0, 0.08, 0]} material={KANA_MATERIALS.stoneDark} receiveShadow castShadow><boxGeometry args={[halfWidth * 2 + 0.12, 0.16, halfDepth * 2 + 0.12]} /></mesh>
+    <mesh position={[0, 0.66, 0]} material={body} castShadow receiveShadow><boxGeometry args={[halfWidth * 2, 1, halfDepth * 2]} /></mesh>
+    <mesh position={[0, 1.54, 0]} material={KANA_MATERIALS.plaster} castShadow receiveShadow><boxGeometry args={[halfWidth * 1.9, 0.76, halfDepth * 1.92]} /></mesh>
+    <mesh position={[0, 1.54, halfDepth * 0.96 + 0.01]} material={KANA_MATERIALS.woodDark}><boxGeometry args={[halfWidth * 1.1, 0.5, 0.03]} /></mesh>
+    <mesh position={[0, 2.06, halfDepth * 0.5]} rotation={[0.42, 0, 0]} material={KANA_MATERIALS.tile} castShadow><boxGeometry args={[halfWidth * 2 + 0.2, 0.08, halfDepth * 1.1 + 0.3]} /></mesh>
+    <mesh position={[0, 2.06, -halfDepth * 0.5]} rotation={[-0.42, 0, 0]} material={KANA_MATERIALS.tile} castShadow><boxGeometry args={[halfWidth * 2 + 0.2, 0.08, halfDepth * 1.1 + 0.3]} /></mesh>
+    <mesh position={[0, 2.26, 0]} material={KANA_MATERIALS.tileDark} castShadow><boxGeometry args={[halfWidth * 2 + 0.16, 0.1, 0.14]} /></mesh>
+    <mesh position={[0, 0.62, halfDepth + 0.02]} material={KANA_MATERIALS.woodDark}><boxGeometry args={[halfWidth * 1.4, 0.72, 0.04]} /></mesh>
+    {[-0.42, 0, 0.42].map((offset) => <mesh key={`noren-${offset}`} position={[offset, 0.66, halfDepth + 0.05]} material={KANA_NOREN[house.palette]}>
+      <boxGeometry args={[0.3, 0.52, 0.02]} />
+    </mesh>)}
+    <mesh position={[0, 1.16, halfDepth + 0.06]} material={KANA_MATERIALS.wood}><boxGeometry args={[halfWidth * 1.6, 0.05, 0.05]} /></mesh>
+    <mesh position={[halfWidth * 0.82, 1.02, halfDepth + 0.16]}>
+      <cylinderGeometry args={[0.11, 0.11, 0.24, 8]} />
+      <meshStandardMaterial color={night ? '#ffe9c4' : '#efe2c6'} emissive={night ? NIGHT_AMBER : '#000000'} emissiveIntensity={night ? NIGHT_AMBER_INTENSITY : 0} flatShading />
+    </mesh>
+  </group>;
+}
+
+/** 八坂塔周圍的櫻花樹。 */
+function KanaCherryTree({ x, z, scale }: { x: number; z: number; scale: number }) {
+  return <group position={[x, 0, z]} scale={scale}>
+    <mesh position={[0, 0.7, 0]} material={KANA_MATERIALS.trunk} castShadow><cylinderGeometry args={[0.1, 0.16, 1.4, 5]} /></mesh>
+    {[
+      { position: [0, 1.6, 0] as [number, number, number], size: 0.62, light: false },
+      { position: [0.38, 1.92, 0.1] as [number, number, number], size: 0.42, light: true },
+      { position: [-0.32, 1.8, -0.22] as [number, number, number], size: 0.4, light: false },
+      { position: [0.06, 2.2, -0.08] as [number, number, number], size: 0.34, light: true },
+    ].map((blossom, index) => <mesh key={`blossom-${index}`} position={blossom.position} material={blossom.light ? KANA_MATERIALS.blossomLight : KANA_MATERIALS.blossom} castShadow={index === 0}>
+      <icosahedronGeometry args={[blossom.size, 0]} />
+    </mesh>)}
+  </group>;
+}
+
+/** 石燈籠：步道與八坂塔前的點景，全部落在通行路線之外。 */
+function KanaStoneLantern({ x, z, night }: { x: number; z: number; night: boolean }) {
+  return <group position={[x, 0, z]}>
+    <mesh position={[0, 0.11, 0]} material={KANA_MATERIALS.stoneDark} receiveShadow><cylinderGeometry args={[0.17, 0.2, 0.22, 6]} /></mesh>
+    <mesh position={[0, 0.42, 0]} material={KANA_MATERIALS.stone}><cylinderGeometry args={[0.08, 0.11, 0.4, 5] } /></mesh>
+    <mesh position={[0, 0.68, 0]} material={KANA_MATERIALS.stoneLight}><boxGeometry args={[0.3, 0.18, 0.3]} /></mesh>
+    <mesh position={[0, 0.69, 0]}><boxGeometry args={[0.19, 0.15, 0.19]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#d9cfb8'} emissive={night ? NIGHT_AMBER : '#000000'} emissiveIntensity={night ? NIGHT_AMBER_INTENSITY : 0} flatShading /></mesh>
+    <mesh position={[0, 0.84, 0]} material={KANA_MATERIALS.stoneDark}><coneGeometry args={[0.22, 0.14, 4]} /></mesh>
+  </group>;
+}
+
+/** 京都島三大景點分區的完整場景（大世界與登島漫遊共用）。 */
+function KanaIslandScenery({ night }: { night: boolean }) {
+  return <group position={[0, ISLAND_SURFACE_Y, 0]}>
+    <KanaStonePaths />
+    <KanaToriiTunnel />
+    <KanaShrineHall night={night} />
+    {KANA_FOX_STATUES.map((fox, index) => <KanaFoxStatue key={`kana-fox-${index}`} x={fox.x} z={fox.z} yaw={fox.yaw} />)}
+    <KanaYasakaPagoda night={night} />
+    {KANA_MACHIYA.map((house, index) => <KanaMachiya key={`kana-machiya-${index}`} house={house} night={night} />)}
+    {KANA_CHERRY_TREES.map((tree, index) => <KanaCherryTree key={`kana-cherry-${index}`} x={tree.x} z={tree.z} scale={tree.scale} />)}
+    {KANA_STONE_LANTERNS.map((lantern, index) => <KanaStoneLantern key={`kana-lantern-${index}`} x={lantern.x} z={lantern.z} night={night} />)}
+  </group>;
+}
+
+/** 京都島的打卡光圈：地面光環 + 浮空標記，比通用街區標記更貼近可步行的空地。 */
+function KanaSpotMarker({ spot, visited, onVisit }: { spot: IslandSpot; visited: boolean; onVisit: () => void }) {
+  const marker = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => { if (marker.current) marker.current.position.y = 1.5 + Math.sin(clock.elapsedTime * 1.9 + spot.offset[0]) * 0.07; });
+  const color = visited ? '#facc15' : '#38bdf8';
+  return <group
+    position={[spot.offset[0], ISLAND_SURFACE_Y, spot.offset[1]]}
+    onClick={(event) => { event.stopPropagation(); onVisit(); }}
+    onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
+    onPointerOut={() => { document.body.style.cursor = 'auto'; }}
+  >
+    <mesh position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <ringGeometry args={[0.52, 0.72, 26]} />
+      <meshBasicMaterial color={color} transparent opacity={0.55} depthWrite={false} toneMapped={false} />
+    </mesh>
+    <group ref={marker}>
+      <mesh><sphereGeometry args={[0.11, 12, 10]} /><meshBasicMaterial color={color} toneMapped={false} /></mesh>
+      <mesh rotation={[0, 0, Math.PI / 4]}><torusGeometry args={[0.18, 0.024, 5, 16]} /><meshBasicMaterial color={visited ? '#fde68a' : '#bae6fd'} transparent opacity={0.9} toneMapped={false} /></mesh>
+      <Html position={[0, 0.36, 0]} center distanceFactor={16} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
+        <span className={`spot-name-tag ${visited ? 'visited' : ''}`}>📸 {visited ? '✓ ' : ''}{spot.name}</span>
+      </Html>
+    </group>
+  </group>;
+}
+
 function Roof({ position, width, color = '#263e59' }: { position: [number, number, number]; width: number; color?: string }) {
   return <mesh position={position} rotation={[0, Math.PI / 4, 0]} castShadow><coneGeometry args={[width * 0.78, 0.42, 4]} /><meshStandardMaterial color={color} roughness={0.78} flatShading /></mesh>;
 }
@@ -437,12 +745,7 @@ function Landmark({ item, theme, walkMode = false }: { item: (typeof islands)[nu
       <GlowingHalo position={[0, 8.75, 0]} />
       <GlowOrb position={[0, 7.4, 0]} color="#ffdf8a" size={0.46} />
     </group>;
-    case 'fushimi-torii': return <group>
-      {Array.from({ length: 7 }, (_, i) => <Torii key={i} position={[0, 0.58, -2.35 + i * 0.7]} scale={0.78 - i * 0.045} />)}
-      {Array.from({ length: 4 }, (_, i) => <mesh key={i} position={[0, 0.51 + i * 0.06, 1.5 - i * 0.58]}><boxGeometry args={[1.2 - i * 0.1, 0.1, 0.48]} /><meshStandardMaterial color="#a69a82" roughness={1} /></mesh>)}
-      {[-1, 1].map((side) => <mesh key={`torii-lamp-${side}`} position={[side * 1.05, 0.86, 1.4]}><boxGeometry args={[0.18, 0.26, 0.18]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#d9cbb2'} emissive={windowEmissive} emissiveIntensity={windowIntensity} flatShading /></mesh>)}
-      {[-1, 1].map((side) => <group key={side} position={[side * 1.75, 0.58, 1.55]}><mesh position={[0, 0.25, 0]}><icosahedronGeometry args={[0.34, 0]} /><meshStandardMaterial color="#f4eee5" flatShading /></mesh><mesh position={[0, 0.53, 0]}><coneGeometry args={[0.21, 0.35, 5]} /><meshStandardMaterial color="#f6f0e7" /></mesh></group>)}
-    </group>;
+    case 'fushimi-torii': return <KanaIslandScenery night={night} />;
     case 'itsukushima': return <group>
       <mesh position={[0, 0.7, -0.4]}><cylinderGeometry args={[2.4, 2.4, 0.12, 24]} /><meshStandardMaterial color="#77c9c5" transparent opacity={0.68} roughness={0.22} metalness={0.12} /></mesh>
       <Torii position={[0, 0.58, -0.4]} scale={1.68} />
@@ -974,7 +1277,10 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
   const hasGuide = Object.prototype.hasOwnProperty.call(NPC_LINES, item.id);
   const night = theme === 'night';
   const natural = isNaturalIsland(item.id);
-  const shopSpot = shop ? islandShopPosition(radius) : null;
+  const shopSpot = shop ? islandShopPosition(radius, item) : null;
+  // 京都島的打卡點改用島上三大景點分區的實際座標，與碰撞箱、步道共用同一份資料。
+  const spots = useMemo(() => resolveIslandSpots(item), [item]);
+  const [guideX, guideZ] = islandNpcPosition(radius, item);
   const naturalSpotSet = useMemo(() => new Set(item.spots.map((spot) => spot.id)), [item.spots]);
   const groundTint = useMemo(() => {
     if (!night) return seasonStyle.grass;
@@ -1000,14 +1306,16 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
     <mesh position={[0, 0.02, 0]} castShadow receiveShadow><cylinderGeometry args={[radius * 0.91, radius * 1.07, 0.72, 10, 2]} /><meshStandardMaterial color={item.season === 'winter' ? '#a8c1cc' : item.season === 'autumn' ? '#a38354' : foundation ? '#92785d' : '#77718f'} flatShading roughness={0.94} /></mesh>
     <mesh position={[0, 0.43, 0]} castShadow receiveShadow><cylinderGeometry args={[radius, radius, 0.24, 12]} /><meshStandardMaterial color={dimmed ? '#64716f' : groundTint} flatShading roughness={0.94} emissive={mastered ? '#b48c32' : natural && night ? '#3d5a86' : '#000000'} emissiveIntensity={mastered ? 0.16 : natural && night ? 0.24 : 0} /></mesh>
     {item.hidden && item.landmarkType !== 'energy-dome' && <SecretCloudHalo radius={radius} unlocked={!locked} />}
-    {item.landmarkType !== 'energy-dome' && <SeasonalLandscaping season={item.season} radius={radius} spots={item.spots} night={night} />}
-    {item.landmarkType !== 'shrine-goshuin' && item.landmarkType !== 'japan-map' && <IslandPathwork radius={radius} spots={item.spots} naturalSpotIds={natural ? naturalSpotSet : NATURAL_SPOT_IDS} />}
-    {item.spots.map((spot) => spot.id === 'particle-spot-2'
+    {item.landmarkType !== 'energy-dome' && <SeasonalLandscaping season={item.season} radius={radius} spots={spots} night={night} />}
+    {item.landmarkType !== 'shrine-goshuin' && item.landmarkType !== 'japan-map' && item.id !== 'kana-island' && <IslandPathwork radius={radius} spots={spots} naturalSpotIds={natural ? naturalSpotSet : NATURAL_SPOT_IDS} />}
+    {spots.map((spot) => spot.id === 'particle-spot-2'
       ? <group key={spot.id}>
         <MiyajimaMountain night={night} onVisit={() => onVisitSpot(spot)} />
         <MiyajimaSummitMarker spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} />
       </group>
-      : <SpotLandmarkMesh key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} groundY={item.id === 'kana-island' ? ISLAND_SURFACE_Y : islandGroundHeight(item, spot.offset[0], spot.offset[1])} />)}
+      : item.id === 'kana-island'
+        ? <KanaSpotMarker key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} />
+        : <SpotLandmarkMesh key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])} />)}
     {!natural && item.landmarkType !== 'energy-dome' && [[-radius * 0.78, 0.58, -radius * 0.04], [radius * 0.78, 0.58, -radius * 0.04]].map((position, i) => <Lantern key={`season-lantern-${i}`} position={position as [number, number, number]} night={night || mastered} />)}
     {natural && night && <Fireflies position={[0, 0.62, 0]} radius={radius * 0.7} count={mobile ? 12 : 22} />}
     {night && item.spots.filter((spot) => isNaturalSpot(spot.id)).map((spot) => <Fireflies key={`firefly-${spot.id}`} position={[spot.offset[0], 0.6, spot.offset[1]]} radius={2.1} count={10} />)}
@@ -1023,11 +1331,11 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
     {item.landmarkType === 'nara-pagoda' && <FallingLeaves />}
     {['kana-island', 'reason-island', 'adjective-island', 'onomatopoeia-island'].includes(item.id) && <Bunny phase={index} onInteract={() => onPetInteract?.()} />}
     {hasGuide && <>
-      <TownNpc position={[0, 0.58, radius * 0.5]} kind={['kana-island', 'particle-island', 'keigo-island'].includes(item.id) ? 'miko' : 'villager'} onSpeak={() => onNpcSpeak?.(item.id)} />
-      {npcConversation?.islandId === item.id && <NpcSpeechBubble position={[0.6, 2.6, radius * 0.5]} distanceFactor={13}>{npcConversation.line}</NpcSpeechBubble>}
+      <TownNpc position={[guideX, 0.58, guideZ]} kind={['kana-island', 'particle-island', 'keigo-island'].includes(item.id) ? 'miko' : 'villager'} onSpeak={() => onNpcSpeak?.(item.id)} />
+      {npcConversation?.islandId === item.id && <NpcSpeechBubble position={[guideX + 0.6, 2.6, guideZ]} distanceFactor={13}>{npcConversation.line}</NpcSpeechBubble>}
     </>}
     {dailyBottleVisible && item.id === 'particle-island' && <DailyBottle position={[radius * 0.16, 0.68, radius * 0.52]} onOpen={() => onOpenBottle?.()} modalOpen={modalOpen} />}
-    {shop && <SouvenirShopBooth shop={shop} radius={radius} theme={theme} modalOpen={modalOpen} onOpen={() => onOpenShop?.(item.id)} />}
+    {shop && shopSpot && <SouvenirShopBooth shop={shop} position={shopSpot} theme={theme} modalOpen={modalOpen} onOpen={() => onOpenShop?.(item.id)} />}
     {completion > 0 && completion < 100 && <group position={[radius * 0.66, 0.58, -radius * 0.12]}><mesh position={[0, 0.62, 0]}><cylinderGeometry args={[0.035, 0.045, 1.25, 5]} /><meshStandardMaterial color="#68462d" /></mesh><mesh position={[0.23, 0.96, 0]}><coneGeometry args={[0.27, 0.48, 3]} /><meshStandardMaterial color={seasonStyle.flower} roughness={0.8} flatShading /></mesh></group>}
     {mastered && <><MasteryCrown y={item.id === 'n1-challenge-island' ? 9.3 : 3.65} /><GlowOrb position={[0, 2.6, 0]} color="#ffda72" size={0.5} />
       <mesh position={[-0.8, 0.59, -0.48]}><boxGeometry args={[0.28, 0.3, 0.06]} /><meshStandardMaterial color="#ffe59a" emissive="#ffc44d" emissiveIntensity={2.2} /></mesh>
@@ -1286,11 +1594,11 @@ function TeleportEffect({ position }: { position: [number, number, number] }) {
   </group>;
 }
 
-function SouvenirShopBooth({ shop, radius, theme, modalOpen, onOpen }: { shop: IslandShop; radius: number; theme: WorldTheme; modalOpen: boolean; onOpen: () => void }) {
+function SouvenirShopBooth({ shop, position, theme, modalOpen, onOpen }: { shop: IslandShop; position: [number, number]; theme: WorldTheme; modalOpen: boolean; onOpen: () => void }) {
   const sign = useRef<THREE.Group>(null);
   const night = theme === 'night';
   useFrame(({ clock }) => { if (sign.current) sign.current.position.y = 1.66 + Math.sin(clock.elapsedTime * 1.8) * 0.045; });
-  const [bx, bz] = islandShopPosition(radius);
+  const [bx, bz] = position;
   const shrine = shop.boothStyle === 'shrine';
   const snow = shop.boothStyle === 'snow';
   return <group
@@ -1602,8 +1910,9 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
       setNearLandmark(atLandmark);
     }
     const npcLines = NPC_LINES[currentIsland.current];
-    const npcX = base.x + islandNpcPosition(radius)[0];
-    const npcZ = base.z + islandNpcPosition(radius)[1];
+    const [guideOffsetX, guideOffsetZ] = islandNpcPosition(radius, island);
+    const npcX = base.x + guideOffsetX;
+    const npcZ = base.z + guideOffsetZ;
     const nearGuide = !!npcLines && Math.hypot(actor.current.x - npcX, actor.current.z - npcZ) < 1.85;
     if (nearGuide !== guideStatus.current) {
       guideStatus.current = nearGuide;
@@ -1625,7 +1934,7 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
     } else bottleStatus.current = false;
     const islandShop = shopByIslandId[currentIsland.current];
     if (islandShop) {
-      const [shopX, shopZ] = islandShopPosition(radius);
+      const [shopX, shopZ] = islandShopPosition(radius, island);
       const nearShop = Math.hypot(actor.current.x - (base.x + shopX), actor.current.z - (base.z + shopZ)) < 1.35;
       if (nearShop && !shopStatus.current && !modalOpen) onOpenShop(currentIsland.current);
       shopStatus.current = nearShop;
@@ -1633,7 +1942,7 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
     const nearPortal = Math.hypot(actor.current.x - (-40), actor.current.z - 11) < 3.0;
     if (nearPortal && !portalStatus.current && !modalOpen) onOpenPortal();
     portalStatus.current = nearPortal;
-    for (const spot of island.spots) {
+    for (const spot of resolveIslandSpots(island)) {
       const sx = base.x + spot.offset[0];
       const sz = base.z + spot.offset[1];
       const nearSpot = Math.hypot(actor.current.x - sx, actor.current.z - sz) < 2.7;
