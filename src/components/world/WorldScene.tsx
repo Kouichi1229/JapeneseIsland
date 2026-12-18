@@ -30,10 +30,12 @@ import {
   BEPPU_DECK,
   BEPPU_KINRIN_LAKE,
   BEPPU_POOL,
+  BEPPU_TORII,
   FUKUI_MUSEUM,
   FUKUI_TOJINBO_POSITION,
   FUKUI_TOJINBO_ROCKS,
   FUKUI_TREX_POSITION,
+  FUKUI_TREX_SCALE,
   ISLAND_SURFACE_Y,
   KANA_CENTER_PLAZA_RADIUS,
   KANA_CHERRY_TREES,
@@ -56,6 +58,7 @@ import {
   MIYAJIMA_SUMMIT_RADIUS,
   MIYAJIMA_SUMMIT_Y,
   SEASON_STYLE,
+  beppuBridgeDeckY,
   getMiyajimaTerrainHeight,
   islandGroundHeight,
   islandNpcPosition,
@@ -735,7 +738,7 @@ const TOJINBO_LOCAL_ROCKS = FUKUI_TOJINBO_ROCKS.map((rock) => ({
   radius: rock.radius,
 }));
 
-/** 低面數暴龍：綠色身體、長尾、大頭與小前肢，站在草地上面向入口。 */
+/** 低面數暴龍：綠色身體、長尾、大頭與小前肢，站在草地上面向入口。腳掌底面貼齊 y=0。 */
 function Tyrannosaurus({ position, rotation = 0, scale = 1, night = false }: { position: [number, number, number]; rotation?: number; scale?: number; night?: boolean }) {
   const body = '#4f8f3f';
   const dark = '#356b2f';
@@ -743,7 +746,7 @@ function Tyrannosaurus({ position, rotation = 0, scale = 1, night = false }: { p
   return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
     {[-1, 1].map((side) => <group key={`leg-${side}`} position={[side * 0.24, 0, 0.06]}>
       <mesh position={[0, 0.37, 0]} castShadow><cylinderGeometry args={[0.1, 0.13, 0.54, 5]} /><meshStandardMaterial color={dark} roughness={0.92} flatShading /></mesh>
-      <mesh position={[0, 0.08, 0.1]} castShadow><boxGeometry args={[0.22, 0.12, 0.34]} /><meshStandardMaterial color={body} roughness={0.92} flatShading /></mesh>
+      <mesh position={[0, 0.06, 0.1]} castShadow><boxGeometry args={[0.22, 0.12, 0.34]} /><meshStandardMaterial color={body} roughness={0.92} flatShading /></mesh>
     </group>)}
     <mesh position={[0, 0.82, -0.06]} scale={[0.42, 0.5, 0.62]} castShadow>
       <icosahedronGeometry args={[1, 1]} />
@@ -961,55 +964,96 @@ function KinrinLake({ radius = 1.0, night = false }: { radius?: number; night?: 
   </group>;
 }
 
-/** 九重夢大吊橋：兩座橋塔、下垂主纜與木板橋面，下方為溪谷岩塊。 */
-function SuspensionBridge({ scale = 1, night = false }: { scale?: number; night?: boolean }) {
-  const deck = useMemo(() => Array.from({ length: 9 }, (_, index) => {
-    const t = index / 8;
-    return { x: -1.3 + 2.6 * t, y: 0.52 - Math.sin(Math.PI * t) * 0.12 };
-  }), []);
-  const cables = useMemo(() => [-0.34, 0.34].map((z) => {
-    const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-1.3, 1.98, z),
-      new THREE.Vector3(-0.65, 1.2, z),
-      new THREE.Vector3(0, 0.72, z),
-      new THREE.Vector3(0.65, 1.2, z),
-      new THREE.Vector3(1.3, 1.98, z),
-    ]);
-    return new THREE.TubeGeometry(curve, 20, 0.018, 4, false);
-  }), []);
-  return <group scale={scale}>
+/** 吊橋的木板、主纜、吊索與溪谷岩塊：全部由 BEPPU_BRIDGE 常數推算，與行走高度同源。 */
+const BEPPU_BRIDGE_PARTS = (() => {
+  const { length, deckWidth, plankThickness, towerHeight } = BEPPU_BRIDGE;
+  const halfLength = length / 2;
+  const halfWidth = deckWidth / 2;
+  const towerZ = halfWidth + 0.1;
+  const cableTopY = towerHeight - 0.02;
+  const cableMidY = beppuBridgeDeckY(0.5) + 0.2;
+  const cableY = (x: number) => cableMidY + (cableTopY - cableMidY) * (x / halfLength) ** 2;
+  const deckTopY = (x: number) => beppuBridgeDeckY((x + halfLength) / length) + plankThickness / 2;
+  return {
+    halfLength,
+    deckWidth,
+    plankThickness,
+    towerHeight,
+    towerZ,
+    cableTopY,
+    planks: Array.from({ length: 9 }, (_, index) => ({
+      x: -halfLength + length * (index / 8),
+      y: beppuBridgeDeckY(index / 8),
+    })),
+    cables: [-towerZ, towerZ].map((z) => new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3(
+        [-halfLength, -halfLength / 2, 0, halfLength / 2, halfLength].map((x) => new THREE.Vector3(x, cableY(x), z)),
+      ),
+      24,
+      0.02,
+      4,
+      false,
+    )),
+    hangers: [-0.65, 0, 0.65].flatMap((x) => [-towerZ, towerZ].map((z) => {
+      const top = cableY(x);
+      const bottom = deckTopY(x);
+      return { x, z, y: (top + bottom) / 2, height: top - bottom };
+    })),
+    rocks: Array.from({ length: 8 }, (_, index) => {
+      const angle = (index / 8) * Math.PI * 2;
+      return {
+        x: Math.cos(angle) * (halfLength + 0.75),
+        z: Math.sin(angle) * (halfWidth + 0.65),
+        size: 0.28 + (index % 2) * 0.08,
+      };
+    }),
+  };
+})();
+
+/** 九重夢大吊橋：兩對橋塔、下垂主纜與寬敞木板橋面；橋面高度與 islandLayout 的行走高度共用。 */
+function SuspensionBridge({ night = false }: { night?: boolean }) {
+  const { halfLength, deckWidth, plankThickness, towerHeight, towerZ, cableTopY, planks, cables, hangers, rocks } = BEPPU_BRIDGE_PARTS;
+  return <group>
     <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-      <circleGeometry args={[1.7, 10]} />
+      <circleGeometry args={[2.3, 12]} />
       <meshStandardMaterial color="#2c5c63" roughness={0.3} metalness={0.15} />
     </mesh>
-    {Array.from({ length: 6 }, (_, index) => {
-      const angle = (index / 6) * Math.PI * 2;
-      return <mesh key={`gorge-rock-${index}`} position={[Math.cos(angle) * 1.25, 0.16, Math.sin(angle) * 0.85]}>
-        <dodecahedronGeometry args={[0.28 + (index % 2) * 0.08, 0]} />
-        <meshStandardMaterial color={index % 2 ? '#5d6366' : '#6d7274'} roughness={0.98} flatShading />
-      </mesh>;
-    })}
-    {deck.map((point, index) => <mesh key={`plank-${index}`} position={[point.x, point.y, 0]} castShadow>
-      <boxGeometry args={[0.34, 0.08, 0.74]} />
+    {rocks.map((rock, index) => <mesh key={`gorge-rock-${index}`} position={[rock.x, 0.14, rock.z]}>
+      <dodecahedronGeometry args={[rock.size, 0]} />
+      <meshStandardMaterial color={index % 2 ? '#5d6366' : '#6d7274'} roughness={0.98} flatShading />
+    </mesh>)}
+    {planks.map((point, index) => <mesh key={`plank-${index}`} position={[point.x, point.y, 0]} castShadow>
+      <boxGeometry args={[0.34, plankThickness, deckWidth]} />
       <meshStandardMaterial color={index % 2 ? '#9a6a45' : '#b07a50'} roughness={0.94} flatShading />
     </mesh>)}
-    {[-1.3, 1.3].map((x) => <group key={`tower-${x}`} position={[x, 0, 0]}>
-      <mesh position={[0, 1.0, 0]} castShadow><boxGeometry args={[0.12, 2.0, 0.12]} /><meshStandardMaterial color="#c9a85c" metalness={0.35} roughness={0.55} flatShading /></mesh>
-      <mesh position={[0, 1.98, 0]}><boxGeometry args={[0.18, 0.12, 0.86]} /><meshStandardMaterial color="#d9b45a" metalness={0.35} roughness={0.55} flatShading /></mesh>
-      <mesh position={[0, 0.12, 0]}><boxGeometry args={[0.24, 0.24, 0.34]} /><meshStandardMaterial color="#8f8a7e" roughness={0.98} flatShading /></mesh>
+    {[-halfLength, halfLength].map((x) => <group key={`tower-${x}`} position={[x, 0, 0]}>
+      {[-towerZ, towerZ].map((z) => <group key={`post-${z}`} position={[0, 0, z]}>
+        <mesh position={[0, towerHeight / 2, 0]} castShadow>
+          <boxGeometry args={[0.12, towerHeight, 0.12]} />
+          <meshStandardMaterial color="#c9a85c" metalness={0.35} roughness={0.55} flatShading />
+        </mesh>
+        <mesh position={[0, 0.09, 0]}>
+          <boxGeometry args={[0.24, 0.18, 0.24]} />
+          <meshStandardMaterial color="#8f8a7e" roughness={0.98} flatShading />
+        </mesh>
+      </group>)}
+      <mesh position={[0, cableTopY, 0]}>
+        <boxGeometry args={[0.18, 0.12, deckWidth + 0.4]} />
+        <meshStandardMaterial color="#d9b45a" metalness={0.35} roughness={0.55} flatShading />
+      </mesh>
     </group>)}
     {cables.map((geometry, index) => <mesh key={`cable-${index}`} geometry={geometry}>
       <meshStandardMaterial color="#e2c987" metalness={0.35} roughness={0.55} />
     </mesh>)}
-    {[-0.65, 0, 0.65].map((x, index) => [-0.34, 0.34].map((z) => <mesh key={`hanger-${x}-${z}`} position={[x, index === 1 ? 0.84 : 0.98, z]}>
-      <cylinderGeometry args={[0.008, 0.008, index === 1 ? 0.3 : 0.34, 3]} />
+    {hangers.map((hanger, index) => <mesh key={`hanger-${index}`} position={[hanger.x, hanger.y, hanger.z]}>
+      <cylinderGeometry args={[0.008, 0.008, hanger.height, 3]} />
       <meshStandardMaterial color="#d9c07a" metalness={0.3} roughness={0.6} />
-    </mesh>))}
-    {night && <mesh position={[0, 1.98, 0]}><sphereGeometry args={[0.07, 6, 5]} /><meshStandardMaterial color="#ffe9c4" emissive={NIGHT_AMBER} emissiveIntensity={NIGHT_AMBER_INTENSITY} /></mesh>}
+    </mesh>)}
+    {night && <mesh position={[0, cableTopY + 0.08, 0]}><sphereGeometry args={[0.07, 6, 5]} /><meshStandardMaterial color="#ffe9c4" emissive={NIGHT_AMBER} emissiveIntensity={NIGHT_AMBER_INTENSITY} /></mesh>}
   </group>;
 }
 
-/** 原因與理由島：銀色巨蛋、暴龍、東尋坊岩場與化石挖掘區。 */
+/** 原因與理由島：銀色巨蛋、博物館門口的巨獸暴龍與化石挖掘區；東尋坊只保留臨海的 reason-spot-2 一座。 */
 function FukuiDinosaurLandmark({ night }: { night: boolean }) {
   const platformHeight = FUKUI_MUSEUM.platformY - ISLAND_SURFACE_Y;
   const rampRun = FUKUI_MUSEUM.stairStartZ - FUKUI_MUSEUM.stairEndZ;
@@ -1027,17 +1071,14 @@ function FukuiDinosaurLandmark({ night }: { night: boolean }) {
     <group position={[FUKUI_MUSEUM.x, FUKUI_MUSEUM.platformY, FUKUI_MUSEUM.z]}>
       <DinosaurMuseumDome night={night} />
     </group>
-    <Tyrannosaurus position={[FUKUI_TREX_POSITION[0], ISLAND_SURFACE_Y, FUKUI_TREX_POSITION[1]]} rotation={-0.41} scale={1.05} night={night} />
-    <group position={[FUKUI_TOJINBO_POSITION[0], ISLAND_SURFACE_Y, FUKUI_TOJINBO_POSITION[1]]}>
-      <TojinboCliffs scale={1.05} rotation={0.4} />
-    </group>
-    <group position={[FUKUI_TREX_POSITION[0] + 1.1, ISLAND_SURFACE_Y, FUKUI_TREX_POSITION[1] - 1.1]}>
+    <Tyrannosaurus position={[FUKUI_TREX_POSITION[0], ISLAND_SURFACE_Y, FUKUI_TREX_POSITION[1]]} rotation={-0.41} scale={FUKUI_TREX_SCALE} night={night} />
+    <group position={[FUKUI_MUSEUM.x - 2.6, ISLAND_SURFACE_Y, FUKUI_MUSEUM.z + 2.9]}>
       <FossilDig scale={0.62} />
     </group>
   </group>;
 }
 
-/** 授受與使役被動島：海地獄池、金鱗湖水上鳥居、九重夢吊橋與池畔觀景台。 */
+/** 授受與使役被動島：入口紅鳥居（+Z）、海地獄（-Z）、金鱗湖（-X）與九重夢大吊橋（+X）分據四方。 */
 function BeppuJigokuLandmark({ night }: { night: boolean }) {
   const deckHeight = BEPPU_DECK.topY - ISLAND_SURFACE_Y;
   const rampRun = BEPPU_DECK.stairStartZ - BEPPU_DECK.stairEndZ;
@@ -1062,21 +1103,21 @@ function BeppuJigokuLandmark({ night }: { night: boolean }) {
         <meshStandardMaterial color="#9a6a45" roughness={0.94} flatShading />
       </mesh>
     </group>)}
+    <Torii position={[BEPPU_TORII.x, ISLAND_SURFACE_Y, BEPPU_TORII.z]} scale={1.05} />
     <group position={[BEPPU_POOL.x, ISLAND_SURFACE_Y, BEPPU_POOL.z]}>
       <JigokuPool night={night} />
     </group>
-    <Torii position={[BEPPU_POOL.x, ISLAND_SURFACE_Y, 0.72]} scale={0.6} />
     <group position={[BEPPU_KINRIN_LAKE.x, ISLAND_SURFACE_Y, BEPPU_KINRIN_LAKE.z]}>
       <KinrinLake radius={BEPPU_KINRIN_LAKE.radius} night={night} />
     </group>
     <group position={[BEPPU_BRIDGE.x, ISLAND_SURFACE_Y, BEPPU_BRIDGE.z]}>
-      <SuspensionBridge scale={0.95} night={night} />
+      <SuspensionBridge night={night} />
     </group>
   </group>;
 }
 
 /** 以島嶼主題小模型取代原本京都景點街區的打卡點。 */
-function ThemedSpotMarker({ spot, visited, onVisit, groundY, children }: { spot: IslandSpot; visited: boolean; onVisit: () => void; groundY: number; children: ReactNode }) {
+function ThemedSpotMarker({ spot, visited, onVisit, groundY, children }: { spot: IslandSpot; visited: boolean; onVisit: () => void; groundY: number; children?: ReactNode }) {
   const marker = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     if (marker.current) marker.current.position.y = 2.9 + Math.sin(clock.elapsedTime * 1.9 + spot.offset[0]) * 0.08;
@@ -1096,17 +1137,8 @@ function ThemedSpotMarker({ spot, visited, onVisit, groundY, children }: { spot:
 function FukuiSpotProp({ spotId, night }: { spotId: string; night: boolean }) {
   switch (spotId) {
     case 'reason-spot-1': return <FossilDig scale={0.92} />;
-    case 'reason-spot-2': return <TojinboCliffs scale={0.72} rotation={0.35} />;
+    case 'reason-spot-2': return <TojinboCliffs scale={1.05} rotation={0.4} />;
     case 'reason-spot-3': return <EiheijiTemple scale={0.76} night={night} />;
-    default: return null;
-  }
-}
-
-function BeppuSpotProp({ spotId, night }: { spotId: string; night: boolean }) {
-  switch (spotId) {
-    case 'voice-spot-1': return <JigokuPool scale={0.62} night={night} />;
-    case 'voice-spot-2': return <KinrinLake radius={0.86} night={night} />;
-    case 'voice-spot-3': return <SuspensionBridge scale={0.56} night={night} />;
     default: return null;
   }
 }
@@ -1674,8 +1706,8 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
   useFrame(({ clock }) => { if (root.current) root.current.position.y = y + (float ? Math.sin(clock.elapsedTime * 0.8 + index) * 0.13 : 0); });
   const grand = item.id === 'n1-challenge-island';
   // 只有真的有神社地標的島嶼才會在入口廣場旁立紅色鳥居；
-  // 地標本身已自帶鳥居的島嶼（京都千本鳥居、宮島海上大鳥居、富士淺間、神社島）不重複擺放。
-  const entranceTorii = Boolean(item.hasShrine) && !['fushimi-torii', 'itsukushima', 'fuji-shrine', 'shrine-goshuin'].includes(item.landmarkType);
+  // 地標本身已自帶鳥居的島嶼（京都千本鳥居、宮島海上大鳥居、富士淺間、神社島、別府入口鳥居）不重複擺放。
+  const entranceTorii = Boolean(item.hasShrine) && !['fushimi-torii', 'itsukushima', 'fuji-shrine', 'shrine-goshuin', 'arashiyama-bridge'].includes(item.landmarkType);
   return <NightModeContext.Provider value={night && !natural}>
   <group ref={root} position={[x, y, z]} scale={float ? [1, 0.94 + (index % 3) * 0.07, 1] : [1, 1, 1]}
     onClick={(event) => {
@@ -1709,9 +1741,8 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
         </ThemedSpotMarker>;
       }
       if (item.id === 'voice-island') {
-        return <ThemedSpotMarker key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])}>
-          <BeppuSpotProp spotId={spot.id} night={night} />
-        </ThemedSpotMarker>;
+        // 海地獄、金鱗湖與九重夢大吊橋各只有一座，實體模型由島嶼地標提供，打卡點僅標示位置。
+        return <ThemedSpotMarker key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])} />;
       }
       return <SpotLandmarkMesh key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])} />;
     })}
