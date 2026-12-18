@@ -2,7 +2,7 @@
 
 import { JAPAN_REGIONS, getPrefecturesByRegion } from "@/features/culture/selectors";
 import type { JapanRegionId, PrefectureId } from "@/features/culture/types";
-import { REGION_COLORS } from "./regionPalette";
+import { REGION_PASTEL_COLORS } from "./regionPalette";
 
 export interface RegionSelectorProps {
   focusRegion: JapanRegionId | null;
@@ -41,7 +41,7 @@ export default function RegionSelector({ focusRegion, onFocus, selectedId, onSel
         aria-pressed={focusRegion === region.id}
         onClick={() => onFocus(focusRegion === region.id ? null : region.id)}
       >
-        <i style={{ background: REGION_COLORS[region.id] }} aria-hidden="true" />
+        <i style={{ background: REGION_PASTEL_COLORS[region.id] }} aria-hidden="true" />
         {region.nameJa}
         <small>{region.prefectureIds.length}</small>
       </button>)}
@@ -55,7 +55,7 @@ export default function RegionSelector({ focusRegion, onFocus, selectedId, onSel
         aria-pressed={selectedId === prefecture.id}
         onClick={() => onSelect(prefecture.id)}
       >
-        <i style={{ background: REGION_COLORS[prefecture.regionId] }} aria-hidden="true" />
+        <i style={{ background: REGION_PASTEL_COLORS[prefecture.regionId] }} aria-hidden="true" />
         {prefecture.nameJa}
         {exploredSet.has(prefecture.id) && <span aria-label="已探索">✓</span>}
       </button>)}
