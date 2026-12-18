@@ -728,7 +728,7 @@ function YukitsuriPine({ position, night }: { position: [number, number, number]
 
 /* ------------------------------------------------------------------ *
  * 福井・勝山恐龍王國（原因與理由島）
- * 銀色橢圓巨蛋、立體暴龍與東尋坊柱狀節理岩場；座標與 islandLayout 的
+ * 銀色橢圓巨蛋、藍色玻璃入口長廊、立體暴龍與東尋坊柱狀節理岩場；座標與 islandLayout 的
  * FUKUI_MUSEUM／FUKUI_TREX_POSITION／FUKUI_TOJINBO_POSITION 共用。
  * ------------------------------------------------------------------ */
 
@@ -818,37 +818,163 @@ function TojinboCliffs({ scale = 1, rotation = 0 }: { scale?: number; rotation?:
   </group>;
 }
 
-/** 銀色橢圓巨蛋：低面數半球體、金屬環與深藍玻璃入口。 */
+/** 「DINOSAUR MUSEUM」招牌貼圖：以 CanvasTexture 快取，整頁只建立一次。 */
+let museumSignTexture: THREE.CanvasTexture | null = null;
+function getMuseumSignTexture(): THREE.CanvasTexture | null {
+  if (museumSignTexture) return museumSignTexture;
+  if (typeof document === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = 640;
+  canvas.height = 132;
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+  context.fillStyle = '#0f2c44';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.strokeStyle = '#8fd3f0';
+  context.lineWidth = 5;
+  context.strokeRect(6, 6, canvas.width - 12, canvas.height - 12);
+  context.fillStyle = '#f2fbff';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.font = 'bold 48px "Helvetica Neue", Arial, sans-serif';
+  context.fillText('DINOSAUR MUSEUM', canvas.width / 2, 62);
+  context.fillStyle = '#8fd3f0';
+  context.fillRect(canvas.width / 2 - 110, 100, 220, 4);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  museumSignTexture = texture;
+  return texture;
+}
+
+/** 銀色巨蛋：飽滿高大的半橢球穹頂、金屬環肋、頂部採光冠與藍色玻璃正門。 */
 function DinosaurMuseumDome({ night }: { night: boolean }) {
+  const { domeRadius: radius, domeHeight: height, domeDepthRatio: depth, drumHeight } = FUKUI_MUSEUM;
+  const shellScale: [number, number, number] = [1, height / radius, depth];
+  const rings = [0.3, 0.64].map((t) => ({
+    y: drumHeight + height * t,
+    radius: radius * Math.sqrt(1 - t * t) * 0.995,
+  }));
   return <group>
-    <mesh position={[0, 0.06, 0]} castShadow receiveShadow>
-      <cylinderGeometry args={[1.4, 1.46, 0.12, 24]} />
+    {/* 貼合金屬裙板：穹頂與平台之間的收邊 */}
+    <mesh position={[0, drumHeight / 2, 0]} castShadow receiveShadow>
+      <cylinderGeometry args={[radius * 1.045, radius * 1.075, drumHeight, 32]} />
       <meshStandardMaterial color="#9aa7ad" metalness={0.55} roughness={0.34} flatShading />
     </mesh>
-    <mesh position={[0, 0.12, 0]} scale={[1, 0.62, 0.78]} castShadow>
-      <sphereGeometry args={[1.35, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
-      <meshStandardMaterial color="#c7d2d8" metalness={0.58} roughness={0.26} flatShading emissive={night ? '#3f7f9c' : '#000000'} emissiveIntensity={night ? 0.5 : 0} />
+    {/* 銀色半橢球穹頂本體 */}
+    <mesh position={[0, drumHeight, 0]} scale={shellScale} castShadow receiveShadow>
+      <sphereGeometry args={[radius, 28, 18, 0, Math.PI * 2, 0, Math.PI / 2]} />
+      <meshStandardMaterial color="#c7d2d8" metalness={0.58} roughness={0.26} flatShading emissive={night ? '#3f7f9c' : '#000000'} emissiveIntensity={night ? 0.45 : 0} />
     </mesh>
-    <mesh position={[0, 0.12, 0]} scale={[1, 0.62, 0.78]}>
-      <sphereGeometry args={[1.36, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2]} />
-      <meshBasicMaterial color="#eaf7ff" wireframe transparent opacity={0.16} toneMapped={false} />
+    {/* 板片接縫：夜間透出淡藍色網格 */}
+    <mesh position={[0, drumHeight, 0]} scale={shellScale}>
+      <sphereGeometry args={[radius * 1.002, 22, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
+      <meshBasicMaterial color="#eaf7ff" wireframe transparent opacity={night ? 0.24 : 0.14} toneMapped={false} />
     </mesh>
-    <mesh position={[0, 0.13, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1, 0.78, 1]}>
-      <torusGeometry args={[1.36, 0.03, 4, 28]} />
+    {/* 環繞穹頂的金屬環肋 */}
+    {rings.map((ring) => <mesh key={ring.y} position={[0, ring.y, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1, depth, 1]}>
+      <torusGeometry args={[ring.radius, 0.045, 6, 40]} />
       <meshStandardMaterial color="#d7e1e5" metalness={0.62} roughness={0.28} />
+    </mesh>)}
+    {/* 頂部採光冠與夜間航空障礙燈 */}
+    <mesh position={[0, drumHeight + height - 0.04, 0]}>
+      <cylinderGeometry args={[0.2, 0.27, 0.14, 16]} />
+      <meshStandardMaterial color="#e4edf0" metalness={0.6} roughness={0.3} flatShading />
     </mesh>
-    <mesh position={[0, 0.35, 1.0]} rotation={[0.08, 0, 0]}>
-      <boxGeometry args={[0.78, 0.55, 0.08]} />
-      <meshStandardMaterial color="#2f5f86" emissive={night ? '#5fb8d8' : '#173a52'} emissiveIntensity={night ? 0.9 : 0.25} roughness={0.35} metalness={0.2} />
+    <mesh position={[0, drumHeight + height + 0.08, 0]}>
+      <sphereGeometry args={[0.12, 12, 9]} />
+      <meshStandardMaterial color="#eef8ff" metalness={0.4} roughness={0.25} emissive={night ? '#6fd0f2' : '#000000'} emissiveIntensity={night ? 1.4 : 0} />
     </mesh>
-    <mesh position={[0, 0.68, 0.96]} rotation={[0.18, 0, 0]}>
-      <boxGeometry args={[1.05, 0.08, 0.5]} />
-      <meshStandardMaterial color="#dbe4e7" metalness={0.55} roughness={0.3} flatShading />
+    {/* 正門：藍色玻璃門與銀色門框 */}
+    <group position={[0, 0, radius * depth * 0.985]}>
+      <mesh position={[0, 0.5, 0]} castShadow>
+        <boxGeometry args={[1.62, 1, 0.12]} />
+        <meshStandardMaterial color="#a9b6bd" metalness={0.55} roughness={0.34} flatShading />
+      </mesh>
+      <mesh position={[0, 0.48, 0.07]}>
+        <boxGeometry args={[1.28, 0.8, 0.06]} />
+        <meshStandardMaterial color="#2f6f9c" emissive={night ? '#5fb8d8' : '#123a52'} emissiveIntensity={night ? 0.95 : 0.25} metalness={0.2} roughness={0.3} />
+      </mesh>
+      <mesh position={[0, 0.48, 0.11]}>
+        <boxGeometry args={[0.05, 0.8, 0.02]} />
+        <meshStandardMaterial color="#dbe4e7" metalness={0.6} roughness={0.3} />
+      </mesh>
+    </group>
+  </group>;
+}
+
+/** 入口藍色玻璃採光長廊：與斜坡同坡度銜接巨蛋正門，並在廊道口立「DINOSAUR MUSEUM」招牌門面。 */
+function MuseumEntranceCorridor({ night }: { night: boolean }) {
+  const { x, z, platformY, stairHalfWidth, stairStartZ, stairEndZ, corridorHeight, signPostHeight, signBoardY } = FUKUI_MUSEUM;
+  const { domeRadius, domeDepthRatio } = FUKUI_MUSEUM;
+  const run = stairStartZ - stairEndZ;
+  const rise = platformY - ISLAND_SURFACE_Y;
+  const slope = Math.atan2(rise, run);
+  const length = Math.hypot(run, rise);
+  const domeFrontZ = z + domeRadius * domeDepthRatio * 0.985;
+  const porchNear = domeFrontZ - 0.2;
+  const porchFar = stairEndZ + 0.18;
+  const signTexture = useMemo(() => getMuseumSignTexture(), []);
+  const glassProps = {
+    color: '#3f93c9',
+    transparent: true,
+    metalness: 0.2,
+    roughness: 0.12,
+    emissive: night ? '#3d9fd6' : '#0f3450',
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  } as const;
+  return <group position={[x, 0, 0]}>
+    {/* 斜坡上的玻璃廊道：金屬縱樑、橫肋、扶手與藍色玻璃採光頂 */}
+    <group position={[0, ISLAND_SURFACE_Y + rise / 2, (stairStartZ + stairEndZ) / 2]} rotation={[slope, 0, 0]}>
+      <mesh position={[0, corridorHeight, 0]}>
+        <boxGeometry args={[stairHalfWidth * 2 + 0.14, 0.05, length]} />
+        <meshStandardMaterial {...glassProps} opacity={0.55} emissiveIntensity={night ? 0.9 : 0.24} />
+      </mesh>
+      {[-1, 1].map((side) => <group key={`side-${side}`}>
+        <mesh position={[side * stairHalfWidth, corridorHeight, 0]}>
+          <boxGeometry args={[0.09, 0.1, length]} />
+          <meshStandardMaterial color="#d7e1e5" metalness={0.6} roughness={0.28} flatShading />
+        </mesh>
+        <mesh position={[side * stairHalfWidth, 0.92, 0]}>
+          <boxGeometry args={[0.05, 0.05, length]} />
+          <meshStandardMaterial color="#cfd9dd" metalness={0.6} roughness={0.3} flatShading />
+        </mesh>
+      </group>)}
+      {Array.from({ length: 5 }, (_, index) => <mesh key={`rib-${index}`} position={[0, corridorHeight, -length / 2 + (length / 4) * index]}>
+        <boxGeometry args={[stairHalfWidth * 2 + 0.2, 0.09, 0.06]} />
+        <meshStandardMaterial color="#c2ced3" metalness={0.55} roughness={0.32} flatShading />
+      </mesh>)}
+    </group>
+    {/* 垂直鋼柱：柱腳沿斜坡落地，柱頂撐起玻璃頂 */}
+    {[0, 0.25, 0.5, 0.75, 1].map((t) => {
+      const z = stairStartZ + (stairEndZ - stairStartZ) * t;
+      const base = ISLAND_SURFACE_Y + rise * t;
+      return [-1, 1].map((side) => <mesh key={`post-${t}-${side}`} position={[side * stairHalfWidth, base + corridorHeight / 2, z]} castShadow>
+        <boxGeometry args={[0.08, corridorHeight, 0.08]} />
+        <meshStandardMaterial color="#cfd9dd" metalness={0.55} roughness={0.3} flatShading />
+      </mesh>);
+    })}
+    {/* 巨蛋正門前的門廊採光罩：與斜坡玻璃頂銜接，後緣收進穹頂 */}
+    <mesh position={[0, platformY + corridorHeight, (porchNear + porchFar) / 2]}>
+      <boxGeometry args={[stairHalfWidth * 2 + 0.14, 0.05, porchFar - porchNear]} />
+      <meshStandardMaterial {...glassProps} opacity={0.55} emissiveIntensity={night ? 0.9 : 0.24} />
     </mesh>
-    <mesh position={[0, 0.98, -0.05]}>
-      <sphereGeometry args={[0.08, 8, 6]} />
-      <meshStandardMaterial color="#e8eef0" metalness={0.65} roughness={0.28} emissive={night ? '#5fb8d8' : '#000000'} emissiveIntensity={night ? 0.8 : 0} />
-    </mesh>
+    {/* 「DINOSAUR MUSEUM」招牌門面 */}
+    <group position={[0, 0, stairStartZ + 0.22]}>
+      {[-1, 1].map((side) => <mesh key={`sign-post-${side}`} position={[side * (stairHalfWidth + 0.3), signPostHeight / 2, 0]} castShadow>
+        <boxGeometry args={[0.12, signPostHeight, 0.12]} />
+        <meshStandardMaterial color="#b9c4c9" metalness={0.6} roughness={0.3} flatShading />
+      </mesh>)}
+      <mesh position={[0, signBoardY, 0]} castShadow>
+        <boxGeometry args={[(stairHalfWidth + 0.42) * 2, 0.7, 0.1]} />
+        <meshStandardMaterial color="#123a56" metalness={0.35} roughness={0.42} />
+      </mesh>
+      {signTexture && <mesh position={[0, signBoardY, 0.056]}>
+        <planeGeometry args={[3, 0.62]} />
+        <meshStandardMaterial map={signTexture} emissiveMap={signTexture} emissive={night ? '#ffffff' : '#000000'} emissiveIntensity={night ? 0.5 : 0} roughness={0.5} metalness={0.08} toneMapped={false} />
+      </mesh>}
+    </group>
   </group>;
 }
 
@@ -1053,7 +1179,7 @@ function SuspensionBridge({ night = false }: { night?: boolean }) {
   </group>;
 }
 
-/** 原因與理由島：銀色巨蛋、博物館門口的巨獸暴龍與化石挖掘區；東尋坊只保留臨海的 reason-spot-2 一座。 */
+/** 原因與理由島：銀色巨蛋、入口玻璃長廊、博物館門口的巨獸暴龍與化石挖掘區；東尋坊只保留臨海的 reason-spot-2 一座。 */
 function FukuiDinosaurLandmark({ night }: { night: boolean }) {
   const platformHeight = FUKUI_MUSEUM.platformY - ISLAND_SURFACE_Y;
   const rampRun = FUKUI_MUSEUM.stairStartZ - FUKUI_MUSEUM.stairEndZ;
@@ -1061,8 +1187,12 @@ function FukuiDinosaurLandmark({ night }: { night: boolean }) {
   const rampAngle = Math.atan2(platformHeight, rampRun);
   return <group>
     <mesh position={[FUKUI_MUSEUM.x, ISLAND_SURFACE_Y + platformHeight / 2, FUKUI_MUSEUM.z]} receiveShadow castShadow>
-      <cylinderGeometry args={[FUKUI_MUSEUM.radius, FUKUI_MUSEUM.radius, platformHeight, 24]} />
+      <cylinderGeometry args={[FUKUI_MUSEUM.radius, FUKUI_MUSEUM.radius, platformHeight, 32]} />
       <meshStandardMaterial color="#b7c0c4" roughness={0.9} flatShading />
+    </mesh>
+    <mesh position={[FUKUI_MUSEUM.x, FUKUI_MUSEUM.platformY, FUKUI_MUSEUM.z]} rotation={[-Math.PI / 2, 0, 0]}>
+      <torusGeometry args={[FUKUI_MUSEUM.radius, 0.035, 6, 40]} />
+      <meshStandardMaterial color="#cfd8db" metalness={0.5} roughness={0.35} />
     </mesh>
     <mesh position={[FUKUI_MUSEUM.x, ISLAND_SURFACE_Y + platformHeight / 2, (FUKUI_MUSEUM.stairStartZ + FUKUI_MUSEUM.stairEndZ) / 2]} rotation={[rampAngle, 0, 0]} receiveShadow>
       <boxGeometry args={[FUKUI_MUSEUM.stairHalfWidth * 2, 0.06, rampLength]} />
@@ -1071,10 +1201,8 @@ function FukuiDinosaurLandmark({ night }: { night: boolean }) {
     <group position={[FUKUI_MUSEUM.x, FUKUI_MUSEUM.platformY, FUKUI_MUSEUM.z]}>
       <DinosaurMuseumDome night={night} />
     </group>
+    <MuseumEntranceCorridor night={night} />
     <Tyrannosaurus position={[FUKUI_TREX_POSITION[0], ISLAND_SURFACE_Y, FUKUI_TREX_POSITION[1]]} rotation={-0.41} scale={FUKUI_TREX_SCALE} night={night} />
-    <group position={[FUKUI_MUSEUM.x - 2.6, ISLAND_SURFACE_Y, FUKUI_MUSEUM.z + 2.9]}>
-      <FossilDig scale={0.62} />
-    </group>
   </group>;
 }
 
