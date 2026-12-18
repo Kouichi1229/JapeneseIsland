@@ -30,6 +30,7 @@ import ChangelogModal from '../components/ui/ChangelogModal';
 import OnboardingModal from '../components/layout/OnboardingModal';
 import CanalIslandWalk from '../components/world/CanalIslandWalk';
 import KaraokeIslandWalk from '../components/world/KaraokeIslandWalk';
+import KyotoSlopeSandbox from '../components/world/KyotoSlopeSandbox';
 import { BgmControls, useBgm } from '../components/audio/BgmManager';
 import { KARAOKE_ISLAND_ID } from '../utils/karaokeIsland';
 import { playPortalWarp, playSpotCheckIn, playUiClick } from '../utils/soundEffects';
@@ -110,6 +111,7 @@ export default function Home() {
   const [walkActionSignal, setWalkActionSignal] = useState(0);
   const [shopIslandId, setShopIslandId] = useState<string | null>(null);
   const [walkIslandId, setWalkIslandId] = useState<string | null>(null);
+  const [kyotoSandboxOpen, setKyotoSandboxOpen] = useState(false);
   const [walkFade, setWalkFade] = useState<'idle' | 'enter' | 'leave'>('idle');
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [secretUnlocked, setSecretUnlocked] = useState(false);
@@ -319,6 +321,36 @@ export default function Home() {
     }, 320));
   }, [clearWalkTimers]);
 
+  const enterKyotoSandbox = useCallback(() => {
+    playPortalWarp();
+    clearWalkTimers();
+    setWalkShrineModal(null);
+    setWalkEmaViewId(null);
+    setSelected('kana-island');
+    setCruise(false);
+    setFollowTraveler(false);
+    // 先卸載京都島漫遊場景，避免兩個場景同時接收鍵盤事件
+    setWalkIslandId(null);
+    setWalkFade('enter');
+    walkTimers.current.push(window.setTimeout(() => {
+      setKyotoSandboxOpen(true);
+      setWalkFade('leave');
+      walkTimers.current.push(window.setTimeout(() => setWalkFade('idle'), 400));
+    }, 320));
+  }, [clearWalkTimers]);
+
+  const exitKyotoSandbox = useCallback(() => {
+    clearWalkTimers();
+    setWalkFade('enter');
+    walkTimers.current.push(window.setTimeout(() => {
+      setKyotoSandboxOpen(false);
+      // 回到大世界時把鏡頭與冒險者留在京都島
+      setFocus(islands.find((island) => island.id === 'kana-island')?.position ?? null);
+      setWalkFade('leave');
+      walkTimers.current.push(window.setTimeout(() => setWalkFade('idle'), 400));
+    }, 320));
+  }, [clearWalkTimers]);
+
   useEffect(() => () => clearWalkTimers(), [clearWalkTimers]);
 
   useEffect(() => {
@@ -463,10 +495,10 @@ export default function Home() {
 
     <div className="world-layout">
       <section className={`panel world-map theme-${theme}`}>
-        {flat ? <div className="flat-island-grid">{islands.map((island) => <button className="panel flat-island-card" key={island.id} onClick={() => select(island.id)}>{island.name}<small>{island.landmarkName} · {seasonIcon[island.season]}</small><p>{island.subtitle}</p></button>)}</div> : walkIsland ? <div className="world-map-sleep">🚶 正在 {walkIsland.name} 觀光漫遊中…</div> : <Canvas shadows frameloop={worldFrameloop} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} camera={{ position: mobile ? [0, 72, 200] : [0, 62, 180], fov: mobile ? 50 : 48 }}>
-          <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} onOpenShop={setShopIslandId} visitedSpotIds={visitedSpotIds} onVisitSpot={handleVisitSpot} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={overlayOpen} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} onEnterWalk={enterWalk} secretUnlocked={secretUnlocked} />
+        {flat ? <div className="flat-island-grid">{islands.map((island) => <button className="panel flat-island-card" key={island.id} onClick={() => select(island.id)}>{island.name}<small>{island.landmarkName} · {seasonIcon[island.season]}</small><p>{island.subtitle}</p></button>)}</div> : walkIsland || kyotoSandboxOpen ? <div className="world-map-sleep">{walkIsland ? `🚶 正在 ${walkIsland.name} 觀光漫遊中…` : '⛩️ 正在二年坂・三年坂老街漫步中…'}</div> : <Canvas shadows frameloop={worldFrameloop} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} camera={{ position: mobile ? [0, 72, 200] : [0, 62, 180], fov: mobile ? 50 : 48 }}>
+          <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} onOpenShop={setShopIslandId} visitedSpotIds={visitedSpotIds} onVisitSpot={handleVisitSpot} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={overlayOpen} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} onEnterWalk={enterWalk} onEnterKyotoSlope={enterKyotoSandbox} secretUnlocked={secretUnlocked} />
         </Canvas>}
-        {mobile && !flat && !walkIsland && !overlayOpen && <div className="mobile-dpad" aria-label="冒險者方向控制">
+        {mobile && !flat && !walkIsland && !kyotoSandboxOpen && !overlayOpen && <div className="mobile-dpad" aria-label="冒險者方向控制">
           <button aria-label="向上" onPointerDown={() => setVirtualDirection('w')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↑</button>
           <button aria-label="向左" onPointerDown={() => setVirtualDirection('a')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>←</button>
           <button aria-label="向下" onPointerDown={() => setVirtualDirection('s')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↓</button>
@@ -546,6 +578,7 @@ export default function Home() {
           onOpenEmaWish={openWalkEmaWish}
           onOpenOmikuji={openWalkOmikuji}
           onOpenOmamori={openWalkOmamori}
+          onEnterKyotoSlope={enterKyotoSandbox}
         />
       </Canvas>
       <div className="walk-hud">
@@ -606,6 +639,18 @@ export default function Home() {
       onAction={() => setWalkActionSignal((value) => value + 1)}
       onBack={exitWalk}
       onEarnCoins={addCoins}
+    />}
+
+    {kyotoSandboxOpen && <KyotoSlopeSandbox
+      island={islands.find((island) => island.id === 'kana-island') ?? islands[0]}
+      theme={theme}
+      appearance={appearance}
+      visitedSpotIds={visitedSpotIds}
+      onVisitSpot={handleVisitSpot}
+      onNpcMessage={setNpcMessage}
+      modalOpen={overlayOpen}
+      mobile={mobile}
+      onBack={exitKyotoSandbox}
     />}
 
     {walkFade !== 'idle' && <div className={`walk-fade ${walkFade}`} aria-hidden="true" />}
