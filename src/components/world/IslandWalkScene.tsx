@@ -13,11 +13,13 @@ import EasterEggCast, { easterEggSlotsForIsland } from './EasterEggNpc';
 import NpcSpeechBubble from './NpcSpeechBubble';
 import ShrineWalkFacilities from './ShrineWalkFacilities';
 import KawagoeShrineFacilities from './KawagoeShrineFacilities';
+import KyotoNinenzakaScene from './KyotoNinenzaka';
 import { Adventurer, Birds, Clouds, IslandView, NPC_LINES, Ocean, SkyDome, TourBalloons, type WorldTheme } from './WorldScene';
 import { NIGHT_FOG } from './nightLighting';
 import {
   GEOGRAPHY_HOLOGRAM_FLOAT_HEIGHT,
   ISLAND_SURFACE_Y,
+  getKyotoSlopeHeight,
   islandGroundHeight,
   islandShopPosition,
   islandSpawnPoint,
@@ -154,6 +156,15 @@ function TouristNpc({ island, index, player }: { island: Island; index: number; 
   const route = useMemo(() => {
     const radius = island.radius ?? 3.5;
     const groundAt = (x: number, z: number) => islandGroundHeight(island, x / SCALE, z / SCALE) * SCALE;
+    if (island.id === 'kana-island') {
+      // 京都坡道：觀光客沿中央石階上下走，不會穿進兩側町家。
+      return [7.4, 4.2, 1.0, -2.2, -5.6, -7.8].map((localZ, index) => {
+        const localX = index % 2 === 0 ? -0.85 : 0.85;
+        const x = localX * SCALE;
+        const z = localZ * SCALE;
+        return new THREE.Vector3(x, groundAt(x, z), z);
+      });
+    }
     const stops = island.spots.map((spot) => {
       const x = spot.offset[0] * 0.74 * SCALE;
       const z = spot.offset[1] * 0.74 * SCALE;
@@ -279,10 +290,11 @@ export default function IslandWalkScene({
   onOpenOmamori?: () => void;
 }) {
   const radius = island.radius ?? 3.5;
+  const isKyoto = island.id === 'kana-island';
   const spawn = useMemo(() => {
-    const [x, z] = islandSpawnPoint(radius);
+    const [x, z] = isKyoto ? [0, 7.4] : islandSpawnPoint(radius);
     return new THREE.Vector3(x * SCALE, islandGroundHeight(island, x, z) * SCALE, z * SCALE);
-  }, [island, radius]);
+  }, [island, isKyoto, radius]);
 
   const isHologramIsland = island.landmarkType === 'japan-map';
   const hologramFocus = useMemo(
@@ -293,8 +305,8 @@ export default function IslandWalkScene({
     () => isHologramIsland ? hologramFocus : new THREE.Vector3(spawn.x, spawn.y + 1.05, spawn.z),
     [hologramFocus, isHologramIsland, spawn],
   );
-  const cameraHeight = isHologramIsland ? 8.8 : 6.9;
-  const cameraDistance = isHologramIsland ? 14.5 : 11.8;
+  const cameraHeight = isHologramIsland ? 8.8 : isKyoto ? 4.2 : 6.9;
+  const cameraDistance = isHologramIsland ? 14.5 : isKyoto ? 9.2 : 11.8;
 
   const actor = useRef(spawn.clone());
   const handledActionSignal = useRef(0);
@@ -316,11 +328,11 @@ export default function IslandWalkScene({
   const eggSlots = useMemo(() => easterEggSlotsForIsland(island, SCALE), [island]);
 
   const walkTo = useCallback((worldX: number, worldZ: number) => {
-    const resolved = resolveIslandPosition(island, worldX / SCALE, worldZ / SCALE, { includeSpots: true });
+    const resolved = resolveIslandPosition(island, worldX / SCALE, worldZ / SCALE, { includeSpots: true, walkMode: isKyoto });
     const y = islandGroundHeight(island, resolved.x, resolved.z) * SCALE;
     walkTarget.current = new THREE.Vector3(resolved.x * SCALE, y, resolved.z * SCALE);
     setRipple({ key: ++rippleKey.current, position: [resolved.x * SCALE, y + 0.02, resolved.z * SCALE] });
-  }, [island]);
+  }, [island, isKyoto]);
 
   const walkToSpot = useCallback((spot: IslandSpot) => {
     walkTo(spot.offset[0] * SCALE, spot.offset[1] * SCALE);
@@ -415,7 +427,7 @@ export default function IslandWalkScene({
         island,
         (actor.current.x + moveX * speed * delta) / SCALE,
         (actor.current.z + moveZ * speed * delta) / SCALE,
-        { includeSpots: true, move: { x: moveX * speed * delta / SCALE, z: moveZ * speed * delta / SCALE } },
+        { includeSpots: true, walkMode: isKyoto, move: { x: moveX * speed * delta / SCALE, z: moveZ * speed * delta / SCALE } },
       );
       actor.current.set(resolved.x * SCALE, islandGroundHeight(island, resolved.x, resolved.z) * SCALE, resolved.z * SCALE);
       direction.current = Math.atan2(moveX, moveZ);
@@ -490,33 +502,45 @@ export default function IslandWalkScene({
       maxPolarAngle={Math.PI * 0.45}
     />
     <group scale={SCALE}>
-      <IslandView
-        item={island}
-        theme={theme}
-        completion={completion}
-        onTravel={() => undefined}
-        visitedSpotIds={visitedSpotIds}
-        onVisitSpot={walkToSpot}
-        npcConversation={npcConversation}
-        onNpcSpeak={(id) => {
-          const lines = NPC_LINES[id] ?? [];
-          if (!lines.length) return;
-          const line = lines[Math.floor(Math.random() * lines.length)];
-          setNpcConversation({ islandId: id, line });
-          onNpcMessage(line);
-        }}
-        onPetInteract={() => onNpcMessage(['わん！一緒に島を散歩しよう！', 'ぴょん！景色がきれいだね。', 'くんくん…いい匂いがするよ！'][Math.floor(Math.random() * 3)])}
-        modalOpen={modalOpen}
-        shop={shop}
-        onOpenShop={onOpenShop}
-        mobile={mobile}
-        positionOverride={[0, 0, 0]}
-        float={false}
-        showLabel={false}
-        onGroundClick={walkTo}
-        nightGlow
-        walkMode
-      />
+      {isKyoto ? (
+        <KyotoNinenzakaScene
+          island={island}
+          theme={theme}
+          visitedSpotIds={visitedSpotIds}
+          onWalkToSpot={walkToSpot}
+          onWalkTo={walkTo}
+          mobile={mobile}
+          scale={SCALE}
+        />
+      ) : (
+        <IslandView
+          item={island}
+          theme={theme}
+          completion={completion}
+          onTravel={() => undefined}
+          visitedSpotIds={visitedSpotIds}
+          onVisitSpot={walkToSpot}
+          npcConversation={npcConversation}
+          onNpcSpeak={(id) => {
+            const lines = NPC_LINES[id] ?? [];
+            if (!lines.length) return;
+            const line = lines[Math.floor(Math.random() * lines.length)];
+            setNpcConversation({ islandId: id, line });
+            onNpcMessage(line);
+          }}
+          onPetInteract={() => onNpcMessage(['わん！一緒に島を散歩しよう！', 'ぴょん！景色がきれいだね。', 'くんくん…いい匂いがするよ！'][Math.floor(Math.random() * 3)])}
+          modalOpen={modalOpen}
+          shop={shop}
+          onOpenShop={onOpenShop}
+          mobile={mobile}
+          positionOverride={[0, 0, 0]}
+          float={false}
+          showLabel={false}
+          onGroundClick={walkTo}
+          nightGlow
+          walkMode
+        />
+      )}
     </group>
     {island.landmarkType === 'shrine-goshuin' && onOpenEmaRack && onOpenOmikuji && onOpenOmamori && (
       <ShrineWalkFacilities
@@ -533,9 +557,17 @@ export default function IslandWalkScene({
     )}
     {island.landmarkType === 'kawagoe-clock' && <KawagoeShrineFacilities scale={SCALE} />}
     <TouristNpcs island={island} player={actor} mobile={mobile} />
-    <EasterEggCast islandId={island.id} slots={eggSlots} player={actor} groundY={GROUND_Y} onNpcMessage={onNpcMessage} distanceFactor={12} />
-    <GroundClickCatcher radius={radius} onClick={walkTo} />
-    <EntrancePlaza z={spawn.z} theme={theme} showTorii={island.landmarkType !== 'shrine-goshuin'} stoneTorii={island.landmarkType === 'craft-workshops'} />
+    <EasterEggCast
+      islandId={island.id}
+      slots={eggSlots}
+      player={actor}
+      groundY={GROUND_Y}
+      groundHeight={isKyoto ? (x, z) => getKyotoSlopeHeight(x / SCALE, z / SCALE) * SCALE : undefined}
+      onNpcMessage={onNpcMessage}
+      distanceFactor={12}
+    />
+    {!isKyoto && <GroundClickCatcher radius={radius} onClick={walkTo} />}
+    {!isKyoto && <EntrancePlaza z={spawn.z} theme={theme} showTorii={island.landmarkType !== 'shrine-goshuin'} stoneTorii={island.landmarkType === 'craft-workshops'} />}
     <Adventurer actor={actor} moving={moving} direction={direction} appearance={appearance} />
     {ripple && <ClickRipple key={ripple.key} position={ripple.position} />}
   </>;

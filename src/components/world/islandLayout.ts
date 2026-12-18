@@ -87,6 +87,136 @@ export function getCraftsTerrainHeight(x: number, z: number): number {
   return ISLAND_SURFACE_Y;
 }
 
+/**
+ * 京都二年坂・三年坂：整座島化為由前（+Z）向後（-Z）階梯式抬升的東山町家坡道。
+ * 幾何與角色物理共用同一份 KYOTO_TERRAIN_SEGMENTS，避免踏板高度與碰撞高度不一致。
+ */
+export const KYOTO_TERRAIN_FRONT_Z = 9.4;
+export const KYOTO_TERRAIN_BACK_Z = -9.4;
+export const KYOTO_STAIR_START_Z = 6.4;
+export const KYOTO_STEP_DEPTH = 0.7;
+export const KYOTO_STEP_RISE = 0.15;
+export const KYOTO_STREET_HALF_WIDTH = 2.0;
+export const KYOTO_BUILDING_FRONT_X = 2.6;
+/** 町家石垣必須向下延伸到此高度，從任何視角都不會看到懸空的地基。 */
+export const KYOTO_FOUNDATION_BOTTOM_Y = -1.0;
+export const KYOTO_LANDING_1_TOP_Y = 1.61;
+export const KYOTO_LANDING_2_TOP_Y = 2.51;
+export const KYOTO_TOP_PLATEAU_Y = 3.11;
+/** 島緣保留 0.2 的安全距離，角色不會走到沒有地形支撐的邊緣。 */
+export const KYOTO_WALK_MIN_Z = -9.2;
+export const KYOTO_WALK_MAX_Z = 9.2;
+
+export type KyotoTerrainSegment = {
+  zStart: number;
+  zEnd: number;
+  topY: number;
+  kind: 'plaza' | 'step' | 'landing' | 'plateau';
+};
+
+const KYOTO_FLIGHTS = [
+  { startZ: KYOTO_STAIR_START_Z, steps: 7, baseY: ISLAND_SURFACE_Y },
+  { startZ: 0.3, steps: 6, baseY: KYOTO_LANDING_1_TOP_Y },
+  { startZ: -5.1, steps: 4, baseY: KYOTO_LANDING_2_TOP_Y },
+] as const;
+
+function buildKyotoTerrainSegments(): KyotoTerrainSegment[] {
+  const segments: KyotoTerrainSegment[] = [
+    { zStart: KYOTO_TERRAIN_FRONT_Z, zEnd: KYOTO_STAIR_START_Z, topY: ISLAND_SURFACE_Y, kind: 'plaza' },
+  ];
+  const addFlight = (flight: (typeof KYOTO_FLIGHTS)[number]) => {
+    for (let index = 0; index < flight.steps; index += 1) {
+      const zStart = flight.startZ - index * KYOTO_STEP_DEPTH;
+      segments.push({
+        zStart,
+        zEnd: zStart - KYOTO_STEP_DEPTH,
+        topY: flight.baseY + (index + 1) * KYOTO_STEP_RISE,
+        kind: 'step',
+      });
+    }
+  };
+  addFlight(KYOTO_FLIGHTS[0]);
+  segments.push({ zStart: 1.5, zEnd: 0.3, topY: KYOTO_LANDING_1_TOP_Y, kind: 'landing' });
+  addFlight(KYOTO_FLIGHTS[1]);
+  segments.push({ zStart: -3.9, zEnd: -5.1, topY: KYOTO_LANDING_2_TOP_Y, kind: 'landing' });
+  addFlight(KYOTO_FLIGHTS[2]);
+  segments.push({ zStart: -7.9, zEnd: KYOTO_TERRAIN_BACK_Z, topY: KYOTO_TOP_PLATEAU_Y, kind: 'plateau' });
+  return segments;
+}
+
+/** 由前低到後高的完整階梯剖面；場景幾何與 getKyotoSlopeHeight 都由此產生。 */
+export const KYOTO_TERRAIN_SEGMENTS = buildKyotoTerrainSegments();
+
+/**
+ * 京都坡道統一高度函式：前方入口廣場最低，沿 -Z 方向經三段石階與兩處平台抵達山頂。
+ * 所有角色、NPC、樹木、街燈與建築地基都必須用此函式取得站立高度。
+ */
+export function getKyotoSlopeHeight(x: number, z: number): number {
+  for (const segment of KYOTO_TERRAIN_SEGMENTS) {
+    if (z <= segment.zStart && z >= segment.zEnd) return segment.topY;
+  }
+  return z > KYOTO_TERRAIN_FRONT_Z ? ISLAND_SURFACE_Y : KYOTO_TOP_PLATEAU_Y;
+}
+
+export type KyotoMachiyaPalette = 'red' | 'indigo' | 'cream' | 'dark';
+
+export type KyotoMachiya = {
+  id: string;
+  side: -1 | 1;
+  z: number;
+  width: number;
+  depth: number;
+  floors: 2 | 3;
+  palette: KyotoMachiyaPalette;
+  /** 店門口是否擺放三把並排和傘 */
+  wagasa?: boolean;
+};
+
+/** 沿坡道兩側錯落排列的十棟町家（x 由深度與街道前緣推算）。 */
+export const KYOTO_MACHIYA: KyotoMachiya[] = [
+  { id: 'kyoto-left-1', side: -1, z: 6.1, width: 3.0, depth: 2.4, floors: 2, palette: 'red', wagasa: true },
+  { id: 'kyoto-left-2', side: -1, z: 2.6, width: 3.2, depth: 2.6, floors: 2, palette: 'indigo' },
+  { id: 'kyoto-left-3', side: -1, z: -0.9, width: 2.8, depth: 2.4, floors: 3, palette: 'dark' },
+  { id: 'kyoto-left-4', side: -1, z: -4.3, width: 3.2, depth: 2.6, floors: 2, palette: 'cream', wagasa: true },
+  { id: 'kyoto-left-5', side: -1, z: -7.7, width: 2.6, depth: 2.4, floors: 2, palette: 'red' },
+  { id: 'kyoto-right-1', side: 1, z: 4.7, width: 3.0, depth: 2.4, floors: 2, palette: 'cream' },
+  { id: 'kyoto-right-2', side: 1, z: 1.2, width: 3.2, depth: 2.6, floors: 2, palette: 'red', wagasa: true },
+  { id: 'kyoto-right-3', side: 1, z: -2.3, width: 2.8, depth: 2.4, floors: 3, palette: 'indigo' },
+  { id: 'kyoto-right-4', side: 1, z: -5.7, width: 3.2, depth: 2.6, floors: 2, palette: 'dark' },
+  { id: 'kyoto-right-5', side: 1, z: -8.3, width: 2.2, depth: 2.2, floors: 2, palette: 'cream' },
+];
+
+export function kyotoMachiyaX(machiya: KyotoMachiya): number {
+  return machiya.side * (KYOTO_BUILDING_FRONT_X + machiya.depth / 2);
+}
+
+/** 坡道中段與山頂的垂枝櫻花樹（樹根高度由 getKyotoSlopeHeight 決定）。 */
+export const KYOTO_CHERRY_TREES = [
+  { x: -3.3, z: 0.9, scale: 0.95 },
+  { x: 3.3, z: -0.6, scale: 1.0 },
+  { x: -2.4, z: -9.0, scale: 1.1 },
+  { x: 2.4, z: -9.0, scale: 1.1 },
+];
+
+/** 山頂小型神社與鳥居：角色可走到鳥居前，拜殿本體不可穿越。 */
+export const KYOTO_SHRINE_POSITION = { x: 0, z: -8.6, radius: 1.15 } as const;
+
+/** 入口石燈籠一對，與街燈共同框住坡道起點。 */
+export const KYOTO_STONE_LANTERNS = [
+  { x: -2.2, z: 6.7 },
+  { x: 2.2, z: 6.7 },
+];
+
+/** 沿街暖黃復古街燈（x 落在街道邊緣，不擋住中央動線）。 */
+export const KYOTO_STREET_LAMPS = [
+  { x: -2.35, z: 5.4 },
+  { x: 2.35, z: 3.2 },
+  { x: -2.35, z: -0.2 },
+  { x: 2.35, z: -3.4 },
+  { x: -2.35, z: -6.6 },
+  { x: 2.35, z: -7.7 },
+];
+
 /** 川越島冰川神社前的江戶風鈴迴廊與鯛魚籤箱（島嶼本地座標）。 */
 export const KAWAGOE_CORRIDOR = {
   x: 5.9,
@@ -111,6 +241,7 @@ export function kawagoeCorridorPosts(): { x: number; z: number }[] {
 
 /** 玩家實際站立高度（世界座標需再乘上觀光場景的 SCALE）。 */
 export function islandGroundHeight(island: Island, x: number, z: number): number {
+  if (island.id === 'kana-island') return getKyotoSlopeHeight(x, z);
   if (island.landmarkType === 'shrine-goshuin') return getShrineTerrainHeight(x, z);
   if (island.landmarkType === 'craft-workshops') return getCraftsTerrainHeight(x, z);
   return ISLAND_SURFACE_Y;
@@ -148,9 +279,23 @@ export type IslandObstacle = { x: number; z: number; radius: number };
  * 島上不可穿越的物件（中央地標、樹木、特產店，必要時含景點街區）。
  * 碰撞半徑刻意收得很小，只阻擋實體牆面，避免小人被卡在島中央。
  */
-export function islandObstacles(island: Island, includeSpots = false): IslandObstacle[] {
+export function islandObstacles(island: Island, includeSpots = false, walkMode = false): IslandObstacle[] {
   const radius = island.radius ?? 3.5;
   const obstacles: IslandObstacle[] = [];
+  if (island.id === 'kana-island' && walkMode) {
+    // 町家以兩顆碰撞圓覆蓋正面牆體，角色可貼近店門口但不會走進屋內。
+    for (const machiya of KYOTO_MACHIYA) {
+      const x = kyotoMachiyaX(machiya);
+      for (const offset of [-machiya.width * 0.28, machiya.width * 0.28]) {
+        obstacles.push({ x, z: machiya.z + offset, radius: machiya.depth * 0.52 });
+      }
+    }
+    for (const tree of KYOTO_CHERRY_TREES) obstacles.push({ x: tree.x, z: tree.z, radius: 0.3 });
+    for (const lamp of KYOTO_STREET_LAMPS) obstacles.push({ x: lamp.x, z: lamp.z, radius: 0.12 });
+    for (const lantern of KYOTO_STONE_LANTERNS) obstacles.push({ x: lantern.x, z: lantern.z, radius: 0.22 });
+    obstacles.push({ x: KYOTO_SHRINE_POSITION.x, z: KYOTO_SHRINE_POSITION.z, radius: KYOTO_SHRINE_POSITION.radius });
+    return obstacles;
+  }
   const [shopX, shopZ] = islandShopPosition(radius);
   obstacles.push({ x: shopX, z: shopZ, radius: 0.42 });
   for (const tree of treeLayout(radius, island.spots)) obstacles.push({ x: tree.x, z: tree.z, radius: 0.26 });
@@ -190,13 +335,13 @@ export function resolveIslandPosition(
   island: Island,
   x: number,
   z: number,
-  { includeSpots = false, clampToShore = true, move }: { includeSpots?: boolean; clampToShore?: boolean; move?: { x: number; z: number } } = {},
+  { includeSpots = false, clampToShore = true, move, walkMode = false }: { includeSpots?: boolean; clampToShore?: boolean; move?: { x: number; z: number }; walkMode?: boolean } = {},
 ) {
   const radius = island.radius ?? 3.5;
   const step = move ? Math.hypot(move.x, move.z) : 0;
   let px = x;
   let pz = z;
-  for (const obstacle of islandObstacles(island, includeSpots)) {
+  for (const obstacle of islandObstacles(island, includeSpots, walkMode)) {
     const dx = px - obstacle.x;
     const dz = pz - obstacle.z;
     const min = obstacle.radius + ACTOR_RADIUS;
@@ -229,6 +374,9 @@ export function resolveIslandPosition(
       px = (px / distance) * limit;
       pz = (pz / distance) * limit;
     }
+  }
+  if (island.id === 'kana-island' && walkMode) {
+    pz = Math.max(KYOTO_WALK_MIN_Z, Math.min(KYOTO_WALK_MAX_Z, pz));
   }
   return { x: px, z: pz };
 }
