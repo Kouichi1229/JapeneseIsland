@@ -42,7 +42,7 @@ export default function RegionSelector({ focusRegion, onFocus, selectedId, onSel
         onClick={() => onFocus(focusRegion === region.id ? null : region.id)}
       >
         <i style={{ background: REGION_PASTEL_COLORS[region.id] }} aria-hidden="true" />
-        {region.nameJa}
+        <span lang="ja" className="font-jp">{region.nameJa}</span>
         <small>{region.prefectureIds.length}</small>
       </button>)}
     </div>
@@ -56,7 +56,7 @@ export default function RegionSelector({ focusRegion, onFocus, selectedId, onSel
         onClick={() => onSelect(prefecture.id)}
       >
         <i style={{ background: REGION_PASTEL_COLORS[prefecture.regionId] }} aria-hidden="true" />
-        {prefecture.nameJa}
+        <span lang="ja" className="font-jp">{prefecture.nameJa}</span>
         {exploredSet.has(prefecture.id) && <span aria-label="已探索">✓</span>}
       </button>)}
     </div>

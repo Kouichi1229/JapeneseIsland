@@ -407,7 +407,7 @@ export default function KanaWritingPractice({ kana, onSelectKana }: KanaWritingP
       <div className="kana-writing-body">
         <div className="kana-writing-stage">
           <div className="kana-writing-kana">
-            <strong>{displayKana}</strong>
+            <strong lang="ja" className="font-jp">{displayKana}</strong>
             <span>{current.romaji}</span>
             {isDone && <em className="kana-writing-check">✓ 已完成</em>}
           </div>
@@ -448,7 +448,7 @@ export default function KanaWritingPractice({ kana, onSelectKana }: KanaWritingP
                   onFocus={() => primeKanaAudio(item.romaji)}
                   onClick={() => onSelectKana(item.hiragana)}
                 >
-                  <strong>{item[script]}</strong>
+                  <strong lang="ja" className="font-jp">{item[script]}</strong>
                   <small>{item.romaji}</small>
                   {doneKeys.includes(key) && <i aria-hidden="true">✓</i>}
                 </button>

@@ -62,7 +62,7 @@ export default function ShrineApproach({
             <span className="shrine-approach-body">
               <strong>
                 <span aria-hidden="true">{STATION_ICONS[station.id]}</span>
-                {station.nameJa}
+                <span lang="ja" className="font-jp">{station.nameJa}</span>
                 <small>{station.nameZh}</small>
               </strong>
               <span>{locked ? "完成參拜禮儀後，社務所才會蓋章頒發御朱印。" : station.cueZh}</span>

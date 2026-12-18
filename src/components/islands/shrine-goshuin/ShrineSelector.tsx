@@ -32,8 +32,8 @@ export default function ShrineSelector({ shrines, selectedId, collectedIds, onSe
           <header>
             <span className="shrine-card-seal" aria-hidden="true">{collected ? "朱" : "印"}</span>
             <div>
-              <h3>{shrine.nameJa}</h3>
-              <p>{shrine.reading}</p>
+              <h3 lang="ja" className="font-jp">{shrine.nameJa}</h3>
+              <p lang="ja" className="font-jp">{shrine.reading}</p>
             </div>
             {collected && <span className="shrine-card-badge">✓ 已收藏</span>}
           </header>

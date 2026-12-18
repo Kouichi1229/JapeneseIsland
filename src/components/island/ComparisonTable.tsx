@@ -88,10 +88,10 @@ export default function ComparisonTable({ grammars }: { grammars: GrammarItem[] 
           <span className={`jlpt-badge jlpt-${levelTone[active.jlptLevel]}`}>{active.jlptLevel}</span>
         </div>
         <p className="tone-scene-role">{scene.role}</p>
-        <h3 className="tone-pattern">{active.pattern}</h3>
+        <h3 className="tone-pattern font-jp" lang="ja">{active.pattern}</h3>
         {example
           ? <>
-            <p className="tone-example">{example.japanese}</p>
+            <p className="tone-example font-jp" lang="ja">{example.japanese}</p>
             <p className="tone-example-zh">{example.chinese}</p>
           </>
           : <p className="tone-example tone-example-connection">{active.connection}</p>}
@@ -125,7 +125,7 @@ export default function ComparisonTable({ grammars }: { grammars: GrammarItem[] 
           aria-pressed={index === activeIndex}
         >
           <span className="tone-tick-dot" aria-hidden="true" />
-          <span className="tone-tick-pattern">{grammar.pattern}</span>
+          <span className="tone-tick-pattern font-jp" lang="ja">{grammar.pattern}</span>
           <span className="tone-tick-level">{grammar.jlptLevel}</span>
         </button>)}
       </div>
@@ -150,7 +150,7 @@ export default function ComparisonTable({ grammars }: { grammars: GrammarItem[] 
             tabIndex={0}
             aria-current={isActive ? 'true' : undefined}
           >
-            <td><a href={`#${grammar.id}`}>{grammar.pattern}</a></td>
+            <td><a href={`#${grammar.id}`} lang="ja" className="font-jp">{grammar.pattern}</a></td>
             <td><span className={`jlpt-badge jlpt-${levelTone[grammar.jlptLevel]}`}>{grammar.jlptLevel}</span></td>
             <td>{grammar.nuanceTags.map((tag) => <span className="nuance-chip" key={tag}>{tag}</span>)}</td>
             <td>{grammar.comparisonNote}</td>

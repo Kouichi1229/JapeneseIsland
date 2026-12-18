@@ -59,7 +59,7 @@ export default function ShrineRitualFlow({ shrine, onClose, onFinished, onOpenGo
     >
       <button type="button" className="daily-modal-close" onClick={onClose} aria-label="關閉參拜流程">×</button>
       <p className="eyebrow">SHRINE ETIQUETTE · 参拝の作法</p>
-      <h2 id="shrine-ritual-title">{shrine.nameJa}・參拜練習</h2>
+      <h2 id="shrine-ritual-title"><span lang="ja" className="font-jp">{shrine.nameJa}</span>・參拜練習</h2>
 
       <div className="shrine-flow-progress" aria-label="參拜流程進度">
         {PHASE_LABELS.map((entry, index) => <span
@@ -75,7 +75,7 @@ export default function ShrineRitualFlow({ shrine, onClose, onFinished, onOpenGo
 
       {phase === "torii" && <section className="shrine-ritual-panel" aria-label="鳥居禮儀">
         <header className="shrine-ritual-head">
-          <h3>{TORII_ETIQUETTE.titleJa}</h3>
+          <h3 lang="ja" className="font-jp">{TORII_ETIQUETTE.titleJa}</h3>
           <p className="shrine-ritual-copy">{TORII_ETIQUETTE.bodyZh}</p>
         </header>
         <p className="shrine-npc-hint">💬 {SHRINE_NPC_NAME_ZH}：先輕輕一禮，再從參道側邊走進去。</p>
@@ -104,7 +104,7 @@ export default function ShrineRitualFlow({ shrine, onClose, onFinished, onOpenGo
 
       {phase === "done" && <section className="shrine-ritual-panel" aria-label="參拜完成">
         <div className="shrine-ritual-done" role="status">
-          <strong>🎉 {shrine.nameJa}・參拜完成</strong>
+          <strong>🎉 <span lang="ja" className="font-jp">{shrine.nameJa}</span>・參拜完成</strong>
           <p>{variant.summaryZh}已完成，已記錄為造訪過的神社（不會宣稱你真的到訪）。</p>
           <p className="shrine-ritual-note">社務所可以收藏這座神社的遊戲原創御朱印；御朱印不是神社官方授與品。</p>
           <div className="shrine-ritual-actions">

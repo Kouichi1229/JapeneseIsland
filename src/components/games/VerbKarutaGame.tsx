@@ -128,7 +128,7 @@ function KarutaCard({
       <text className="kc-motif" x="39" y="69" textAnchor="middle">{motif}</text>
       <text className="kc-seal" x="150" y="218" textAnchor="middle">花</text>
     </svg>
-    <span className="karuta-card-label">{label}</span>
+    <span className="karuta-card-label font-jp" lang="ja">{label}</span>
   </button>;
 }
 
@@ -407,13 +407,13 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
         <div className="karuta-theater-copy">
           <p className="karuta-scenario">🎭 {round.entry.scenarioZh}</p>
           <p className="karuta-target">{formatTargetZh(round)}</p>
-          <p className="karuta-sentence">{formatExampleJa(round, LISTENERS[roundIndex % LISTENERS.length])}</p>
-          <p className="karuta-origin">原形：{round.entry.dictionary}（{round.entry.reading}）・{round.entry.meaningZh}</p>
+          <p className="karuta-sentence font-jp" lang="ja">{formatExampleJa(round, LISTENERS[roundIndex % LISTENERS.length])}</p>
+          <p className="karuta-origin">原形：<span className="font-jp" lang="ja">{round.entry.dictionary}（{round.entry.reading}）</span>・{round.entry.meaningZh}</p>
         </div>
         <div className="karuta-dictionary">
           <span>動詞原形</span>
-          <strong>{round.entry.dictionary}</strong>
-          <small>{round.entry.reading}</small>
+          <strong lang="ja" className="font-jp">{round.entry.dictionary}</strong>
+          <small lang="ja" className="font-jp">{round.entry.reading}</small>
           <em>{round.entry.groupLabel}</em>
         </div>
       </div>
@@ -469,11 +469,11 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
           <p className="karuta-mistakes-hint">這些牌被對手搶走或拍錯了，記住變化公式，下一局復仇！</p>
           {mistakes.map((mistake) => <article key={mistake.round.id} className="karuta-mistake-card">
             <header>
-              <strong>{mistake.round.entry.dictionary}</strong>
-              <span>{mistake.round.entry.reading}</span>
+              <strong lang="ja" className="font-jp">{mistake.round.entry.dictionary}</strong>
+              <span lang="ja" className="font-jp">{mistake.round.entry.reading}</span>
               <em>{mistake.round.form.short}</em>
             </header>
-            <p className="karuta-mistake-answer">正解：<b>{mistake.round.answer}</b>{mistake.chosen && mistake.chosen !== mistake.round.answer && <span>你的牌：{mistake.chosen}</span>}</p>
+            <p className="karuta-mistake-answer">正解：<b lang="ja" className="font-jp">{mistake.round.answer}</b>{mistake.chosen && mistake.chosen !== mistake.round.answer && <span>你的牌：<span lang="ja" className="font-jp">{mistake.chosen}</span></span>}</p>
             <p className="karuta-mistake-formula">🧪 {formatMistakeTip(mistake.round)}</p>
           </article>)}
         </section> : <div className="karuta-perfect">

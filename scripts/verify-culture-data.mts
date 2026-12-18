@@ -63,6 +63,13 @@ import {
 } from "@/features/culture/keepsakes";
 import { islands, islandBridges } from "@/data/islands";
 import { CRAFT_WORKSHOPS } from "@/data/culture/craftWorkshops";
+import {
+  CRAFTS_PLATFORMS,
+  CRAFTS_PLATFORM_Y,
+  ISLAND_SURFACE_Y,
+  craftsPlatformStair,
+  getCraftsTerrainHeight,
+} from "@/components/world/islandLayout";
 import { completeCraftWithStore, type CraftCompletionStore } from "@/features/culture/crafts/craftCompletion";
 import {
   MATCHA_WHISK_MIN_SPEED,
@@ -729,8 +736,63 @@ const hasCultureBridge = (left: string, right: string) => cultureBridges
 check("文化群島木橋不跨越到文法島", cultureBridges.every(([from, to]) => cultureIslandIds.has(from) && cultureIslandIds.has(to)), cultureBridges);
 check("地理島與神社島以木橋相連", hasCultureBridge("japan-geography", "shrine-goshuin"), cultureBridges);
 check("神社島與職人島以木橋相連", hasCultureBridge("shrine-goshuin", "traditional-crafts"), cultureBridges);
+check("文化群島恰好兩座木橋", cultureBridges.length === 2, cultureBridges);
+check("文化群島不與舊群島以木橋相連", islandBridges.every(([from, to]) => cultureIslandIds.has(from) === cultureIslandIds.has(to)));
+
+// 文化三島必須位於獨立海域：與所有非文化島保持安全距離，木橋也不得穿過任何舊島。
+function pointToSegmentDistance(px: number, pz: number, ax: number, az: number, bx: number, bz: number) {
+  const dx = bx - ax;
+  const dz = bz - az;
+  const lengthSquared = dx * dx + dz * dz;
+  const t = lengthSquared === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / lengthSquared));
+  return Math.hypot(px - (ax + dx * t), pz - (az + dz * t));
+}
+
+const cultureIslands = islands.filter((island) => cultureIslandIds.has(island.id));
+const otherIslands = islands.filter((island) => !cultureIslandIds.has(island.id));
+for (const island of cultureIslands) {
+  const radius = island.radius ?? 3.5;
+  const clearance = otherIslands.reduce((min, other) => Math.min(
+    min,
+    Math.hypot(island.position[0] - other.position[0], island.position[2] - other.position[2])
+      - radius - (other.radius ?? 3.5),
+  ), Infinity);
+  check(`${island.id} 與舊群島保持安全距離`, clearance >= 10, clearance);
+}
+for (const [from, to] of cultureBridges) {
+  const a = islands.find((island) => island.id === from);
+  const b = islands.find((island) => island.id === to);
+  if (!a || !b) {
+    check(`文化木橋 ${from}-${to} 端點存在`, false);
+    continue;
+  }
+  const clearance = otherIslands.reduce((min, other) => Math.min(
+    min,
+    pointToSegmentDistance(other.position[0], other.position[2], a.position[0], a.position[2], b.position[0], b.position[2])
+      - (other.radius ?? 3.5),
+  ), Infinity);
+  check(`文化木橋 ${from}-${to} 不穿過舊島`, clearance >= 8, clearance);
+}
 
 check("工坊 craftId 不重複", new Set(CRAFT_WORKSHOPS.map((workshop) => workshop.craftId)).size === 3);
+check("職人島三座獨立平台", CRAFTS_PLATFORMS.length === 3, CRAFTS_PLATFORMS.length);
+for (const platform of CRAFTS_PLATFORMS) {
+  check(`${platform.craftId} 平台位於職人島內`, Math.hypot(platform.x, platform.z) + Math.max(platform.halfWidth, platform.halfDepth) <= (craftIsland?.radius ?? 11.5) * 0.95);
+  check(`${platform.craftId} 平台高度正確`, getCraftsTerrainHeight(platform.x, platform.z) === CRAFTS_PLATFORM_Y);
+  const stair = craftsPlatformStair(platform);
+  const stairMid = (stair.start + stair.end) / 2;
+  const stairHeight = getCraftsTerrainHeight(platform.x, stairMid);
+  check(`${platform.craftId} 石階銜接平台`, stairHeight > ISLAND_SURFACE_Y && stairHeight < CRAFTS_PLATFORM_Y);
+}
+for (let i = 0; i < CRAFTS_PLATFORMS.length; i += 1) {
+  for (let j = i + 1; j < CRAFTS_PLATFORMS.length; j += 1) {
+    const a = CRAFTS_PLATFORMS[i];
+    const b = CRAFTS_PLATFORMS[j];
+    const xGap = Math.abs(a.x - b.x) - (a.halfWidth + b.halfWidth);
+    const zGap = Math.abs(a.z - b.z) - (a.halfDepth + b.halfDepth);
+    check(`${a.craftId} 與 ${b.craftId} 平台不重疊`, Math.max(xGap, zGap) >= 0.5, { xGap, zGap });
+  }
+}
 for (const workshop of CRAFT_WORKSHOPS) {
   check(`${workshop.craftId} 工坊對應既有工藝`, CRAFTS.some((craft) => craft.id === workshop.craftId));
   check(`${workshop.craftId} 工坊座標有效`, workshop.position.every((value) => Number.isFinite(value)));

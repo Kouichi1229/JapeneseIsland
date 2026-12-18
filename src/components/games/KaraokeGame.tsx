@@ -385,7 +385,8 @@ function LyricsLine({
         const showReading = toHiragana(word.jp) !== word.kana;
         return <span
           key={`${word.jp}-${wordIndex}`}
-          className={`karaoke-word ${matched.includes(wordIndex) ? 'is-gold' : ''}`}
+          className={`karaoke-word font-jp ${matched.includes(wordIndex) ? 'is-gold' : ''}`}
+          lang="ja"
         >
           {matched.includes(wordIndex) ? '✨ ' : ''}
           {showReading
@@ -405,10 +406,10 @@ function LyricsLine({
         return <div key={key} className={`karaoke-capsule ${expanded === key ? 'open' : ''}`}>
           <button type="button" onClick={(event) => { event.stopPropagation(); onToggleCapsule(key); }}>
             <span className={`karaoke-capsule-level level-${capsule.level.toLowerCase()}`}>{capsule.level}</span>
-            <b>{capsule.term}</b>
+            <b lang="ja" className="font-jp">{capsule.term}</b>
           </button>
           {expanded === key && <p>
-            <span className="karaoke-capsule-reading">読み：{capsule.reading}</span>
+            <span className="karaoke-capsule-reading">読み：<span className="font-jp" lang="ja">{capsule.reading}</span></span>
             {capsule.explanation}
           </p>}
         </div>;
@@ -465,8 +466,8 @@ function FallingBoard({
           className={`karaoke-falling-note lane-${note.lane} ${hasKanji ? '' : 'is-kana-only'} ${state ?? ''}`}
           style={{ '--lane': note.lane } as CSSProperties}
         >
-          <b>{note.jp}</b>
-          {hasKanji && <small>{note.kana}</small>}
+          <b lang="ja" className="font-jp">{note.jp}</b>
+          {hasKanji && <small lang="ja" className="font-jp">{note.kana}</small>}
         </div>;
       })}
       <span className="karaoke-falling-hitline" aria-hidden="true" />

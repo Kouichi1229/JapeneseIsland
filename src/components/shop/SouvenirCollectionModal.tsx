@@ -39,17 +39,17 @@ export default function SouvenirCollectionModal({ purchasedIds }: { purchasedIds
           </div>
           <div className="souvenir-tile-body">
             <strong>{got ? shop.souvenir.chineseName : '？？？'}</strong>
-            <small>{got ? `${shop.souvenir.name}（${shop.souvenir.kana}）` : `${shop.prefecture} · ${island?.name ?? ''}`}</small>
+            <small>{got ? <span lang="ja" className="font-jp">{shop.souvenir.name}（{shop.souvenir.kana}）</span> : `${shop.prefecture} · ${island?.name ?? ''}`}</small>
             <span className={`souvenir-tile-hint ${got ? 'owned' : ''}`}>{got ? '已收藏 · 點擊看單字與例句' : `尚未收藏 · ${shop.souvenir.price} 幣`}</span>
           </div>
         </button>
         {expanded && <div className={`souvenir-detail ${got ? '' : 'locked'}`}>
           {got ? <>
-            <p className="souvenir-detail-jp">{shop.souvenir.name}<span>（{shop.souvenir.kana}）</span></p>
+            <p className="souvenir-detail-jp font-jp" lang="ja">{shop.souvenir.name}<span>（{shop.souvenir.kana}）</span></p>
             <p className="souvenir-detail-romaji">{shop.souvenir.romaji}</p>
             <p className="souvenir-detail-desc">{shop.souvenir.description}</p>
             <div className="souvenir-example">
-              <p>{shop.souvenir.exampleJa}</p>
+              <p className="font-jp" lang="ja">{shop.souvenir.exampleJa}</p>
               <small>{shop.souvenir.exampleZh}</small>
             </div>
             <small className="souvenir-detail-source">🏪 {shop.shopName} · {shop.prefecture}</small>

@@ -41,14 +41,14 @@ export default function VerbWarmupGuide() {
               <span className="verb-classify-index">①</span>
               <div>
                 <strong>不規則</strong>
-                <p><b>する、来る</b> 直接背誦，不套用五段／一段規則。</p>
+                <p><b lang="ja" className="font-jp">する、来る</b> 直接背誦，不套用五段／一段規則。</p>
               </div>
             </li>
             <li>
               <span className="verb-classify-index">②</span>
               <div>
                 <strong>一段動詞</strong>
-                <p>語尾前的音是 <b>い段或え段＋る</b>（例：見る、食べる）。</p>
+                <p>語尾前的音是 <b>い段或え段＋る</b>（例：<span lang="ja" className="font-jp">見る、食べる</span>）。</p>
               </div>
             </li>
             <li>
@@ -70,7 +70,7 @@ export default function VerbWarmupGuide() {
           <div className="verb-false-ichidan-badges">
             {FALSE_ICHIDAN.map((verb) => <span key={verb}>{verb}</span>)}
           </div>
-          <p className="verb-warmup-note">記憶鉤：<b>帰・切・知・走・入・要・喋</b> ── 都是「い段音＋る」卻要照五段變化。</p>
+          <p className="verb-warmup-note">記憶鉤：<b lang="ja" className="font-jp">帰・切・知・走・入・要・喋</b> ── 都是「い段音＋る」卻要照五段變化。</p>
         </article>
 
         <article className="verb-warmup-card">
@@ -81,13 +81,13 @@ export default function VerbWarmupGuide() {
           <div className="verb-godan-map" role="table" aria-label="五段動詞變化地圖">
             {GODAN_ROWS.map(({ row, kana, use }) => <div className="verb-godan-row" role="row" key={row}>
               <b role="cell">{row}</b>
-              <span role="cell" className="verb-godan-kana">{kana}</span>
+              <span role="cell" className="verb-godan-kana font-jp" lang="ja">{kana}</span>
               <em role="cell">{use}</em>
             </div>)}
           </div>
           <div className="verb-te-mnemonic" aria-label="て形音便口訣">
             {TE_MNEMONIC.map(({ ending, change }) => <span className="verb-te-chip" key={ending}>
-              <b>{ending}</b>{change}
+              <b lang="ja" className="font-jp">{ending}</b>{change}
             </span>)}
           </div>
         </article>

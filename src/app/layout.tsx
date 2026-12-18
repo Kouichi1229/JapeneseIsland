@@ -2,6 +2,7 @@ import './globals.css';
 import Link from 'next/link';
 import Image from 'next/image';
 import ThemeSwitcher from '../components/layout/ThemeSwitcher';
+import SupportNav from '../components/layout/SupportNav';
 import { BgmProvider } from '../components/audio/BgmManager';
 import brandIcon from './icon.png';
 
@@ -16,15 +17,15 @@ export const metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-Hant" data-theme="milk-tea">
+    <html lang="zh-Hant" data-theme="milk-tea" className="font-tc">
       <body>
         <BgmProvider>
         <nav className="site-nav">
           <Link href="/" className="site-nav-brand" aria-label="太陽島ポカポカ｜陪你日語旅行成長">
             <Image src={brandIcon} alt="太陽島ポカポカ品牌徽章" className="site-nav-badge" priority />
             <span className="site-nav-brand-copy">
-              <strong>太陽島ポカポカ</strong>
-              <small lang="ja">ポカポカ太陽島</small>
+              <strong lang="ja" className="font-jp">太陽島ポカポカ</strong>
+              <small lang="ja" className="font-jp">ポカポカ太陽島</small>
               <small>陪你日語旅行成長</small>
             </span>
           </Link>
@@ -33,13 +34,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/review">錯題複習本</Link>
             <Link href="/progress">學習進度</Link>
           </div>
-          <ThemeSwitcher />
+          <div className="site-nav-tools">
+            <SupportNav />
+            <ThemeSwitcher />
+          </div>
         </nav>
         {children}
         <footer className="site-footer">
           <div className="site-footer-inner">
             <div>
-              <strong>太陽島ポカポカ · ポカポカ太陽島｜陪你日語旅行成長</strong>
+              <strong><span lang="ja" className="font-jp">太陽島ポカポカ · ポカポカ太陽島</span>｜陪你日語旅行成長</strong>
               <p>以語意主題群島串連 N5～N1 的日語學習平台。學習進度、金幣、名產收藏與穿搭解鎖皆儲存在你的瀏覽器（localStorage）與 JLI1- 存檔代碼中。</p>
             </div>
             <details className="license-box">

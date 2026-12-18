@@ -92,10 +92,10 @@ export default function OmamoriShopModal({
             </div>
             <div className="omamori-card-body">
               <header>
-                <h3>{item.nameJa}</h3>
+                <h3 lang="ja" className="font-jp">{item.nameJa}</h3>
                 <span className="omamori-price">{got ? "已收藏" : `${item.price} 幣`}</span>
               </header>
-              <p className="omamori-reading">{item.reading}</p>
+              <p className="omamori-reading font-jp" lang="ja">{item.reading}</p>
               <p className="omamori-name-zh">{item.nameZh}・<span>{item.blessingZh}</span></p>
               <p className="omamori-desc">{item.descriptionZh}</p>
               <button
@@ -119,8 +119,8 @@ export default function OmamoriShopModal({
           ? <p className="omamori-empty">還沒有御守。請領後會保存在這台裝置的護照進度中。</p>
           : <ul>
             {OMAMORI_ITEMS.filter((item) => owned.has(item.id)).map((item) => <li key={item.id}>
-              <span className="omamori-chip">{item.nameJa}</span>
-              <small>{item.blessingZh}・{item.reading}</small>
+              <span className="omamori-chip" lang="ja">{item.nameJa}</span>
+              <small>{item.blessingZh}・<span lang="ja" className="font-jp">{item.reading}</span></small>
             </li>)}
           </ul>}
       </div>

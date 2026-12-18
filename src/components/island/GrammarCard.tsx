@@ -183,7 +183,7 @@ export default function GrammarCard({ grammar, islands, allGrammar }: { grammar:
             <span>習得</span>
             <small>MASTERED</small>
           </span>}
-          <header className="grammar-card-heading"><h3>{grammar.pattern}</h3><span className={`jlpt-badge jlpt-${levelTone[grammar.jlptLevel]}`}>{grammar.jlptLevel}</span></header>
+          <header className="grammar-card-heading"><h3 lang="ja" className="font-jp">{grammar.pattern}</h3><span className={`jlpt-badge jlpt-${levelTone[grammar.jlptLevel]}`}>{grammar.jlptLevel}</span></header>
           <div className="grammar-tags">{grammar.nuanceTags.map((tag) => <span className="nuance-chip" key={tag}>{tag}</span>)}</div>
           <div className="connection-block"><b>接續方式</b><p>{grammar.connection}</p></div>
           <p className="grammar-explanation">{grammar.explanationZh}</p>
@@ -195,7 +195,8 @@ export default function GrammarCard({ grammar, islands, allGrammar }: { grammar:
               {keyword && keywordStart >= 0
                 ? <button
                   type="button"
-                  className={`example-japanese example-reveal ${revealed ? 'is-revealed' : ''}`}
+                  className={`example-japanese example-reveal font-jp ${revealed ? 'is-revealed' : ''}`}
+                  lang="ja"
                   onClick={() => toggleExample(index)}
                   aria-pressed={revealed}
                   aria-label={revealed ? '點擊遮住例句關鍵字' : '點擊揭曉例句關鍵字'}
@@ -209,13 +210,13 @@ export default function GrammarCard({ grammar, islands, allGrammar }: { grammar:
                     </>}
                   <span className="example-reveal-tag" aria-hidden="true">{revealed ? '遮回' : '點擊揭曉'}</span>
                 </button>
-                : <p className="example-japanese">{example.japanese}</p>}
+                : <p className="example-japanese font-jp" lang="ja">{example.japanese}</p>}
               <p className="example-chinese">{example.chinese}</p>
               {example.context && <p className="example-context">{example.context}</p>}
             </div>;
           })}
           <InteractiveWidget grammar={grammar} />
-          {related.length > 0 && <footer className="related-knowledge"><b>關聯知識</b><div>{related.map((item) => <Link className="related-link" key={item.id} href={`/island/${item.islandId}#${item.id}`}>{item.islandId === grammar.islandId ? '同島近義：' : '前置基礎：'}{islands.find((island) => island.id === item.islandId)?.name} · {item.pattern}</Link>)}</div></footer>}
+          {related.length > 0 && <footer className="related-knowledge"><b>關聯知識</b><div>{related.map((item) => <Link className="related-link" key={item.id} href={`/island/${item.islandId}#${item.id}`}>{item.islandId === grammar.islandId ? '同島近義：' : '前置基礎：'}{islands.find((island) => island.id === item.islandId)?.name} · <span lang="ja" className="font-jp">{item.pattern}</span></Link>)}</div></footer>}
           <div className="grammar-challenge-row">
             <button
               type="button"
@@ -240,7 +241,7 @@ export default function GrammarCard({ grammar, islands, allGrammar }: { grammar:
               <p className="grammar-quiz-kicker">QUICK CHECK · 二選一</p>
               <button type="button" className="grammar-quiz-close" onClick={closeChallenge} tabIndex={flipped ? 0 : -1} aria-label="關閉挑戰">×</button>
             </header>
-            <h4 className="grammar-quiz-question">{quiz.question}</h4>
+            <h4 className="grammar-quiz-question">{renderJapaneseSegments(quiz.question)}</h4>
             <div className="grammar-quiz-options">
               {quiz.options.map((option, index) => {
                 const state = selectedIndex === null
@@ -259,7 +260,7 @@ export default function GrammarCard({ grammar, islands, allGrammar }: { grammar:
                   tabIndex={flipped ? 0 : -1}
                 >
                   <span className="grammar-quiz-letter">{index === 0 ? 'A' : 'B'}</span>
-                  <span className="grammar-quiz-option-text">{option}</span>
+                  <span className="grammar-quiz-option-text font-jp" lang="ja">{option}</span>
                 </button>;
               })}
             </div>
@@ -277,6 +278,12 @@ export default function GrammarCard({ grammar, islands, allGrammar }: { grammar:
     </div>
     <span className="sr-only" role="status">{learned ? `${grammar.pattern} 已習得` : ''}</span>
   </article>;
+}
+
+function renderJapaneseSegments(text: string) {
+  return text.split(/(「[^」]*」)/g).map((part, index) => part.startsWith('「')
+    ? <span key={index} lang="ja" className="font-jp">{part}</span>
+    : part);
 }
 
 function StampIcon() {

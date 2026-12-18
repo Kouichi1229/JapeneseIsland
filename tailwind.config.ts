@@ -5,6 +5,8 @@ import type {Config} from 'tailwindcss';
  * 避免落到系統預設明朝體。字型鏈與 globals.css 的 --font-sans / --font-hand 保持同步。
  */
 const CJK_SANS = [
+  'JLI TC Hei Hint',
+  'JLI TC Hei Glyph',
   'Noto Sans TC',
   'PingFang TC',
   'Microsoft JhengHei',
@@ -14,6 +16,22 @@ const CJK_SANS = [
   'Hiragino Sans',
   'Yu Gothic',
   'Hiragino Kaku Gothic ProN',
+  'system-ui',
+  'Arial',
+  'sans-serif',
+];
+
+const JP_SANS = [
+  'Noto Sans JP',
+  'Hiragino Kaku Gothic ProN',
+  'Yu Gothic',
+  'Hiragino Sans',
+  'JLI TC Hei Hint',
+  'JLI TC Hei Glyph',
+  'Noto Sans TC',
+  'PingFang TC',
+  'Microsoft JhengHei',
+  'Noto Sans CJK JP',
   'system-ui',
   'Arial',
   'sans-serif',
@@ -36,6 +54,6 @@ const HAND_FONT = [
 
 export default {
   content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
-  theme: { extend: { fontFamily: { sans: CJK_SANS, hand: HAND_FONT } } },
+  theme: { extend: { fontFamily: { sans: CJK_SANS, tc: CJK_SANS, jp: JP_SANS, hand: HAND_FONT } } },
   plugins: [],
 } satisfies Config;

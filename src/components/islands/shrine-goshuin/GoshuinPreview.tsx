@@ -63,8 +63,8 @@ export default function GoshuinPreview({
     >
       <button type="button" className="daily-modal-close" onClick={onClose} aria-label="關閉御朱印預覽">×</button>
       <p className="eyebrow">GOSHUIN · 御朱印</p>
-      <h2 id="shrine-goshuin-title">{shrine.nameJa}</h2>
-      <p className="shrine-goshuin-reading">{shrine.reading}・{shrine.locationZh}</p>
+      <h2 id="shrine-goshuin-title" lang="ja" className="font-jp">{shrine.nameJa}</h2>
+      <p className="shrine-goshuin-reading"><span lang="ja" className="font-jp">{shrine.reading}</span>・{shrine.locationZh}</p>
 
       <div className={`shrine-goshuin-figure ${stamped ? "is-stamped" : "is-blank"}`}>
         <GoshuinSvg

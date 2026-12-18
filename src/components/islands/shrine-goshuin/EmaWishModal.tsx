@@ -109,7 +109,7 @@ export default function EmaWishModal({ wishes, initialWishId = null, onClose, on
         </div>
         <div className="ema-view-body">
           <p className="ema-view-label">
-            {EMA_MOTIF_OPTIONS.find((option) => option.id === viewingWish.motif)?.nameJa ?? viewingWish.motif}繪馬
+            <span lang="ja" className="font-jp">{EMA_MOTIF_OPTIONS.find((option) => option.id === viewingWish.motif)?.nameJa ?? viewingWish.motif}</span>繪馬
           </p>
           <p className="ema-view-text">{viewingWish.text}</p>
           <p className="ema-view-date">掛上日期：<JapaneseDateLabel date={viewingWish.createdAtISO} /></p>
@@ -135,7 +135,7 @@ export default function EmaWishModal({ wishes, initialWishId = null, onClose, on
               }}
             >
               <EmaPlaqueSvg motif={option.id} className="ema-motif-svg" />
-              <span>{option.emoji} {option.nameJa}</span>
+              <span>{option.emoji} <span lang="ja" className="font-jp">{option.nameJa}</span></span>
               <small>{option.nameZh}</small>
             </button>)}
           </div>
@@ -164,7 +164,7 @@ export default function EmaWishModal({ wishes, initialWishId = null, onClose, on
                 setText(template.ja);
               }}
             >
-              <span>{template.ja}</span>
+              <span lang="ja" className="font-jp">{template.ja}</span>
               <small>{template.zh}</small>
             </button>)}
           </div>

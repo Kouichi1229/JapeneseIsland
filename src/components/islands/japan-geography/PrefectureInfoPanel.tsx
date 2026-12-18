@@ -59,11 +59,11 @@ export default function PrefectureInfoPanel({ prefecture, explored, onClose }: P
     <button type="button" className="geo-info-close" onClick={onClose} aria-label="關閉縣市資訊卡">×</button>
     <p className="geo-info-region" style={{ borderColor: regionColor }}>
       <i style={{ background: regionColor }} aria-hidden="true" />
-      {region?.nameJa ?? prefecture.regionId}
+      <span lang="ja" className="font-jp">{region?.nameJa ?? prefecture.regionId}</span>
       <small>{region?.nameZh}</small>
     </p>
-    <h2>{prefecture.nameJa}</h2>
-    <p className="geo-info-reading">{prefecture.reading}</p>
+    <h2 lang="ja" className="font-jp">{prefecture.nameJa}</h2>
+    <p className="geo-info-reading font-jp" lang="ja">{prefecture.reading}</p>
     <p className="geo-info-zh">{prefecture.nameZh}</p>
     <p className="geo-info-explored">{explored ? "✓ 已探索，已記錄到地理護照" : "尚未探索：本次點擊會記錄至地理護照"}</p>
 
@@ -91,7 +91,7 @@ export default function PrefectureInfoPanel({ prefecture, explored, onClose }: P
       {tab === "basic" && <dl className="geo-info-facts">
         <div>
           <dt>道廳／縣廳所在地</dt>
-          <dd>{prefecture.capitalJa}<span>{prefecture.capitalZh}</span></dd>
+          <dd><span lang="ja" className="font-jp">{prefecture.capitalJa}</span><span>{prefecture.capitalZh}</span></dd>
         </div>
         <div className="geo-info-fact-pair">
           <div>
@@ -114,7 +114,7 @@ export default function PrefectureInfoPanel({ prefecture, explored, onClose }: P
           <dt>代表美食</dt>
           <dd>
             {prefecture.specialtyFood
-              ? <>{prefecture.specialtyFood.nameJa}（{prefecture.specialtyFood.reading}）<span>{prefecture.specialtyFood.nameZh}</span><em>{prefecture.specialtyFood.descriptionZh}</em></>
+              ? <><span lang="ja" className="font-jp">{prefecture.specialtyFood.nameJa}（{prefecture.specialtyFood.reading}）</span><span>{prefecture.specialtyFood.nameZh}</span><em>{prefecture.specialtyFood.descriptionZh}</em></>
               : <span className="geo-info-muted">資料整理中</span>}
           </dd>
         </div>
@@ -123,7 +123,7 @@ export default function PrefectureInfoPanel({ prefecture, explored, onClose }: P
           <dd>
             <ul>
               {prefecture.famousSpots.slice(0, 3).map((spot) => <li key={spot.nameJa}>
-                <strong>{spot.nameJa}</strong>（{spot.reading}）
+                <strong lang="ja" className="font-jp">{spot.nameJa}</strong>（<span lang="ja" className="font-jp">{spot.reading}</span>）
                 <span>{spot.nameZh}・{spot.descriptionZh}</span>
               </li>)}
             </ul>
@@ -137,7 +137,7 @@ export default function PrefectureInfoPanel({ prefecture, explored, onClose }: P
           <dd>
             <ul className="geo-info-festivals">
               {prefecture.festivals.map((festival) => <li key={festival.nameJa}>
-                <strong>{festival.nameJa}</strong>（{festival.reading}）
+                <strong lang="ja" className="font-jp">{festival.nameJa}</strong>（<span lang="ja" className="font-jp">{festival.reading}</span>）
                 <span>{festival.nameZh}・{festival.descriptionZh}</span>
               </li>)}
             </ul>
@@ -145,11 +145,11 @@ export default function PrefectureInfoPanel({ prefecture, explored, onClose }: P
         </div>
         {prefecture.silhouetteHintZh && <div>
           <dt>輪廓小知識</dt>
-          <dd>{prefecture.silhouetteHintZh}<em>{prefecture.silhouetteHintJa}</em></dd>
+          <dd>{prefecture.silhouetteHintZh}<em lang="ja" className="font-jp">{prefecture.silhouetteHintJa}</em></dd>
         </div>}
         <div>
           <dt>地方</dt>
-          <dd>{region?.nameJa}・{region?.nameZh}</dd>
+          <dd><span lang="ja" className="font-jp">{region?.nameJa}</span>・{region?.nameZh}</dd>
         </div>
       </dl>}
     </div>

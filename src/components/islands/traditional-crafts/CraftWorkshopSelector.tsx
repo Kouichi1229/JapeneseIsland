@@ -50,7 +50,7 @@ export default function CraftWorkshopSelector({
             <span className="craft-workshop-icon" aria-hidden="true">{CRAFT_ICON[craft.id]}</span>
             <div>
               <h3>{workshop.buildingZh}</h3>
-              <p>{workshop.buildingJa}・{craft.nameJa}</p>
+              <p><span lang="ja" className="font-jp">{workshop.buildingJa}・{craft.nameJa}</span></p>
             </div>
             {completed && <span className="craft-completed-pill">✓ 已完成</span>}
           </header>
@@ -59,7 +59,7 @@ export default function CraftWorkshopSelector({
 
           <ul className="craft-workshop-vocab" aria-label={`${craft.nameZh}日語詞彙`}>
             {craft.vocabulary.slice(0, 3).map((word) => <li key={word.ja}>
-              <strong>{word.ja}</strong><small>{word.reading}</small>
+              <strong lang="ja" className="font-jp">{word.ja}</strong><small lang="ja" className="font-jp">{word.reading}</small>
             </li>)}
           </ul>
 

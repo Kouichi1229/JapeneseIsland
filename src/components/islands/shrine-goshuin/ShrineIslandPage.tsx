@@ -178,8 +178,8 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
 
         <section className="shrine-selected-panel" aria-label="目前選擇的神社">
           <p className="eyebrow">NOW SELECTED</p>
-          <h2>{selectedShrine.nameJa}</h2>
-          <p className="shrine-selected-reading">{selectedShrine.reading}・{selectedShrine.locationZh}</p>
+          <h2 lang="ja" className="font-jp">{selectedShrine.nameJa}</h2>
+          <p className="shrine-selected-reading"><span lang="ja" className="font-jp">{selectedShrine.reading}</span>・{selectedShrine.locationZh}</p>
           <div className="shrine-card-tags">
             {selectedShrine.blessings.map((blessing) => <span key={blessing}>{blessing}</span>)}
           </div>

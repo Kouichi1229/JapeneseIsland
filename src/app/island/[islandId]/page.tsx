@@ -254,16 +254,16 @@ export default function IslandPage() {
             {verbKarutaData.slice(0, visibleVerbCount).map((verb) => (
               <article key={verb.id} className="verb-library-card">
                 <header>
-                  <strong>{verb.dictionary}</strong>
-                  <span>{verb.reading}</span>
+                  <strong lang="ja" className="font-jp">{verb.dictionary}</strong>
+                  <span lang="ja" className="font-jp">{verb.reading}</span>
                   <em>{verb.groupLabel}</em>
                 </header>
                 <p className="verb-library-meaning">{verb.meaningZh}｜{verb.scenarioZh}</p>
                 <dl>
-                  <div><dt>ます</dt><dd>{verb.forms.polite}</dd></div>
-                  <div><dt>て</dt><dd>{verb.forms.te}</dd></div>
-                  <div><dt>た</dt><dd>{verb.forms.ta}</dd></div>
-                  <div><dt>ない</dt><dd>{verb.forms.nai}</dd></div>
+                  <div><dt>ます</dt><dd lang="ja" className="font-jp">{verb.forms.polite}</dd></div>
+                  <div><dt>て</dt><dd lang="ja" className="font-jp">{verb.forms.te}</dd></div>
+                  <div><dt>た</dt><dd lang="ja" className="font-jp">{verb.forms.ta}</dd></div>
+                  <div><dt>ない</dt><dd lang="ja" className="font-jp">{verb.forms.nai}</dd></div>
                 </dl>
                 <p className="verb-library-mnemonic">{verb.mnemonic}</p>
               </article>

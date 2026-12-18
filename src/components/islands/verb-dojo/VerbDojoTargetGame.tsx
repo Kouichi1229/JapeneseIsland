@@ -210,6 +210,7 @@ export default function VerbDojoTargetGame({
           key={option}
           type="button"
           className={`verb-dojo-option ${state}`}
+          lang="ja"
           disabled={locked || cleared}
           onClick={() => answer(option)}
         >

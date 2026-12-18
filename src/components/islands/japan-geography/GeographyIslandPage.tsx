@@ -111,7 +111,7 @@ export default function GeographyIslandPage({ island }: { island: Island }) {
     </div>
 
     {selected && selectedRegion && <p className="geo-selection-hint">
-      目前選取：{selectedRegion.nameJa}・{selected.nameJa}。可拖曳旋轉、滾輪或雙指縮放；點擊空白海面可取消選取。
+      目前選取：<span lang="ja" className="font-jp">{selectedRegion.nameJa}・{selected.nameJa}</span>。可拖曳旋轉、滾輪或雙指縮放；點擊空白海面可取消選取。
     </p>}
 
     {quizOpen && <GeographyQuiz

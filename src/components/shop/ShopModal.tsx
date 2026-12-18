@@ -84,7 +84,7 @@ export default function ShopModal({
         <div className="shop-title-copy">
           <p className="eyebrow">LOCAL SOUVENIR SHOP · {shop.prefecture}</p>
           <h2 id="shop-title">🏪 {shop.shopName}</h2>
-          <p className="shopkeeper-greeting">いらっしゃいませ！今天想帶點什麼伴手禮呢？</p>
+          <p className="shopkeeper-greeting"><span lang="ja" className="font-jp">いらっしゃいませ！</span>今天想帶點什麼伴手禮呢？</p>
         </div>
       </div>
       <p className="shop-tagline">{shop.tagline}</p>
@@ -115,13 +115,13 @@ export default function ShopModal({
             <span className="shop-item-icon">{shop.souvenir.emoji}</span>
             <div>
               <p className="shop-item-kind">🎁 地方名產</p>
-              <h3>{shop.souvenir.name}<small>（{shop.souvenir.kana}）</small></h3>
+              <h3 lang="ja" className="font-jp">{shop.souvenir.name}<small>（{shop.souvenir.kana}）</small></h3>
             </div>
             <span className="shop-item-price">{souvenirOwned ? '已收藏' : `${shop.souvenir.price} 幣`}</span>
           </div>
           <p className="shop-item-desc">{shop.souvenir.description}</p>
           <div className="shop-item-example">
-            <p>{shop.souvenir.exampleJa}</p>
+            <p className="font-jp" lang="ja">{shop.souvenir.exampleJa}</p>
             <small>{shop.souvenir.exampleZh}</small>
           </div>
           <button type="button" className={`shop-buy ${souvenirOwned ? 'owned' : ''}`} onClick={buySouvenir} disabled={souvenirOwned}>

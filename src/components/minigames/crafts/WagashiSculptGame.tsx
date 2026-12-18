@@ -265,7 +265,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
           onClick={() => chooseSeason(entry.id)}
         >
           <span className="wagashi-season-swatch" aria-hidden="true" />
-          <strong>{entry.nameJa}</strong>
+          <strong lang="ja" className="font-jp">{entry.nameJa}</strong>
           <span>{entry.nameZh}</span>
           <small>{entry.motifZh}</small>
         </button>)}
@@ -369,7 +369,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
 
     {step === "done" && season && state && <div className="craft-step-panel">
       <p className="craft-step-copy">
-        {season.nameZh}練切完成！「<span className="craft-ja">{season.vocabulary.ja}</span>」（{season.vocabulary.reading}）就是這款菓子的季節主題。
+        {season.nameZh}練切完成！「<span className="craft-ja font-jp" lang="ja">{season.vocabulary.ja}</span>」（<span className="font-jp" lang="ja">{season.vocabulary.reading}</span>）就是這款菓子的季節主題。
       </p>
       <div className="craft-stage">
         <WagashiCanvas season={season} state={state} mode="done" />
@@ -377,7 +377,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
       </div>
       <ul className="craft-word-list">
         {craft.vocabulary.map((word) => <li key={word.ja}>
-          <strong>{word.ja}</strong><small>{word.reading}</small><span>{word.zh}</span>
+          <strong lang="ja" className="font-jp">{word.ja}</strong><small lang="ja" className="font-jp">{word.reading}</small><span>{word.zh}</span>
         </li>)}
       </ul>
       <button type="button" className="craft-primary-button" onClick={() => { playUiClick(); onFinished(); }}>

@@ -412,7 +412,7 @@ export default function MatchaWhiskGame({ craft, onFinished }: MatchaWhiskGamePr
       </div>
       <ul className="craft-word-list">
         {craft.vocabulary.map((word) => <li key={word.ja}>
-          <strong>{word.ja}</strong><small>{word.reading}</small><span>{word.zh}</span>
+          <strong lang="ja" className="font-jp">{word.ja}</strong><small lang="ja" className="font-jp">{word.reading}</small><span>{word.zh}</span>
         </li>)}
       </ul>
       <button type="button" className="craft-primary-button" onClick={() => { playUiClick(); onFinished(); }}>
