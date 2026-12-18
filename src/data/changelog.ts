@@ -17,6 +17,21 @@ export type ChangelogEntry = {
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: 'v2.2',
+    date: '2026-12-18',
+    title: '🎮 教學互動三大升級 × 翻牌蓋章・語氣調音台・微物理沙盒',
+    highlights: [
+      '🃏 知識卡翻牌蓋章挑戰：例句關鍵詞先遮罩再揭曉，3D 翻牌二選一隨堂測驗搭配 Web Audio 蓋章音效，答對立刻蓋上「習得印章」並推進島嶼進度。',
+      '🎚️ 同島語氣光譜調音台：比較表升級為可拖曳的互動滑桿與動態情境氣泡，從 N5 日常口語一路感受 N1 書面敬語的語氣轉變，表格列同步高亮。',
+      '🧪 三大痛點島微物理沙盒：助詞 は／が 聚光燈舞台、授受動詞恩惠方向視角器，以及擬聲擬態詞 Q 彈觸覺按鈕（支援手機震動回饋）。',
+    ],
+    links: [
+      { label: '🪐 助詞航道島', href: '/island/particle-island' },
+      { label: '🧠 原因與理由島', href: '/island/reason-island' },
+      { label: '🎵 擬聲擬態詞島', href: '/island/onomatopoeia-island' },
+    ],
+  },
+  {
     version: 'v2.1',
     date: '2026-12-17',
     title: '⛩️ 神社島三大升級 × 3D 竹勺手水・御守授與・繪馬許願',

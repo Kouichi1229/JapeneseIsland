@@ -36,6 +36,7 @@ import qkeigo from '../../../data/quizzes/keigo-island';
 import qchallenge from '../../../data/quizzes/n1-challenge-island';
 import QuizFlashcard from '../../../components/quiz/QuizFlashcard';
 import GrammarCard from '../../../components/island/GrammarCard';
+import ComparisonTable from '../../../components/island/ComparisonTable';
 import KanaChart from '../../../components/island/KanaChart';
 import GlobalTrial from '../../../components/quiz/GlobalTrial';
 import ShopModal from '../../../components/shop/ShopModal';
@@ -190,21 +191,7 @@ export default function IslandPage() {
         )}
       </div>
 
-      <section className="comparison-section">
-        <h2>同島語氣光譜比較</h2>
-        <p className="section-hint">由基礎到進階並列比較，掌握句型之間的差異。</p>
-        <div className="comparison-scroll">
-          <table className="comparison-table">
-            <thead><tr><th>句型</th><th>級別</th><th>語氣標籤</th><th>差異重點</th></tr></thead>
-            <tbody>{visible.map((g) => <tr key={g.id}>
-              <td><a href={`#${g.id}`}>{g.pattern}</a></td>
-              <td><span className={`jlpt-badge jlpt-${g.jlptLevel.toLowerCase()}`}>{g.jlptLevel}</span></td>
-              <td>{g.nuanceTags.map((t) => <span className="nuance-chip" key={t}>{t}</span>)}</td>
-              <td>{g.comparisonNote}</td>
-            </tr>)}</tbody>
-          </table>
-        </div>
-      </section>
+      <ComparisonTable grammars={visible} />
 
       <section className="knowledge-section">
         <h2>句型知識卡 <span className="count-pill">{visible.length}</span></h2>
