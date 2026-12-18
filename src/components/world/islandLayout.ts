@@ -109,21 +109,37 @@ export function getCraftsTerrainHeight(x: number, z: number): number {
 }
 
 /* ------------------------------------------------------------------ *
- * 福井・勝山恐龍島（原因與理由島）：銀色巨蛋博物館前的低矮石台與斜坡。
+ * 福井・勝山恐龍島（原因與理由島）：銀色巨蛋博物館、入口藍色玻璃長廊與斜坡。
  * 場景幾何（WorldScene 的 FukuiDinosaurLandmark）與角色站立高度、碰撞箱共用此區常數。
  * ------------------------------------------------------------------ */
 export const FUKUI_MUSEUM = {
   x: 0,
   z: -1.1,
-  radius: 2.55,
-  platformY: ISLAND_SURFACE_Y + 0.22,
-  stairHalfWidth: 1.25,
-  stairStartZ: 2.7,
-  stairEndZ: 1.3,
+  /** 博物館基座半徑：比巨蛋底面再大一圈，四周留出可站立的平台。 */
+  radius: 2.95,
+  /** 銀色巨蛋水平半徑（X 向）＝原本 1.35 的 1.6 倍；穹頂淨高 2.0，總高約為原本的 2.1 倍。 */
+  domeRadius: 2.16,
+  domeHeight: 2,
+  /** 巨蛋前後略扁的橢圓比例（Z 向半徑）。 */
+  domeDepthRatio: 0.78,
+  /** 巨蛋底部的金屬裙板高度（貼齊平台）。 */
+  drumHeight: 0.12,
+  platformY: ISLAND_SURFACE_Y + 0.46,
+  /** 入口長廊半寬、斜坡起訖（地面 → 巨蛋正門平台）與玻璃頂高度。 */
+  stairHalfWidth: 1.15,
+  stairStartZ: 4.15,
+  stairEndZ: 1.5,
+  corridorHeight: 1.05,
+  /** 「DINOSAUR MUSEUM」招牌門面的立柱高度與看板中心高度（看板下緣高於角色身高）。 */
+  signPostHeight: 2.5,
+  signBoardY: 2.15,
 } as const;
 
+/** 博物館打卡點：巨蛋入口左側的化石挖掘廣場，與 reason-spot-1 的化石坑模型共用座標。 */
+export const FUKUI_MUSEUM_SPOT: [number, number] = [-3.1, 4.7];
+
 /** 博物館門口的巨獸暴龍：模型本體高 1.57，放大 3 倍後約 4.7，為角色身高（約 1.45）的 3.2 倍。 */
-export const FUKUI_TREX_POSITION: [number, number] = [2.8, 3.0];
+export const FUKUI_TREX_POSITION: [number, number] = [3.0, 2.4];
 export const FUKUI_TREX_SCALE = 3;
 /** 暴龍碰撞圓：涵蓋放大後的軀幹，尾部在頭頂高度不影響行走。 */
 export const FUKUI_TREX_RADIUS = 1.5;
@@ -138,13 +154,38 @@ export const FUKUI_TOJINBO_ROCKS: { x: number; z: number; radius: number }[] = [
   { x: FUKUI_TOJINBO_POSITION[0] + 0.8, z: FUKUI_TOJINBO_POSITION[1] - 0.75, radius: 0.55 },
 ];
 
+/**
+ * 銀色巨蛋的碰撞圓：以三顆圓近似「金屬裙板外緣再外擴角色半徑」的橢圓，
+ * 讓角色能站到巨蛋正門前的門廊，又不會踩進裙板或穿過穹頂。
+ */
+function fukuiDomeObstacles(): { x: number; z: number; radius: number }[] {
+  const { x, z, domeRadius } = FUKUI_MUSEUM;
+  const halfWidth = domeRadius * 1.075 + ACTOR_RADIUS;
+  const radius = halfWidth * 0.807;
+  const offset = halfWidth - radius;
+  return [-offset, 0, offset].map((dx) => ({ x: x + dx, z, radius }));
+}
+
+/** 入口長廊兩側鋼柱與招牌門柱的碰撞圓：沿斜坡取樣，廊道中央保持通行。 */
+function fukuiCorridorObstacles(): { x: number; z: number; radius: number }[] {
+  const { x, stairHalfWidth, stairStartZ, stairEndZ } = FUKUI_MUSEUM;
+  const obstacles: { x: number; z: number; radius: number }[] = [];
+  for (const t of [0.25, 0.5, 0.75]) {
+    const z = stairStartZ + (stairEndZ - stairStartZ) * t;
+    for (const side of [-1, 1]) obstacles.push({ x: x + side * stairHalfWidth, z, radius: 0.1 });
+  }
+  for (const side of [-1, 1]) obstacles.push({ x: x + side * (stairHalfWidth + 0.3), z: stairStartZ + 0.22, radius: 0.16 });
+  return obstacles;
+}
+
 export const FUKUI_OBSTACLES = [
-  { x: FUKUI_MUSEUM.x, z: FUKUI_MUSEUM.z, radius: 1.65 },
+  ...fukuiDomeObstacles(),
+  ...fukuiCorridorObstacles(),
   { x: FUKUI_TREX_POSITION[0], z: FUKUI_TREX_POSITION[1], radius: FUKUI_TREX_RADIUS },
   ...FUKUI_TOJINBO_ROCKS,
 ];
 
-/** 恐龍島站立高度：博物館石台為平面，正面斜坡與 getFukuiTerrainHeight 完全同源。 */
+/** 恐龍島站立高度：博物館平台為平面，正面的藍色玻璃長廊斜坡與場景幾何完全同源。 */
 export function getFukuiTerrainHeight(x: number, z: number): number {
   const { x: cx, z: cz, radius, platformY, stairHalfWidth, stairStartZ, stairEndZ } = FUKUI_MUSEUM;
   if (Math.abs(x - cx) <= stairHalfWidth && z >= stairEndZ && z <= stairStartZ) {
@@ -540,6 +581,7 @@ export const KANA_SPOT_OFFSETS: Record<string, [number, number]> = {
 /** 福井／大分兩島的打卡點改用島上唯一實體景點的座標，與碰撞箱、地形高度共用同一份資料。 */
 const THEMED_SPOT_OFFSETS: Record<string, Record<string, [number, number]>> = {
   'reason-island': {
+    'reason-spot-1': FUKUI_MUSEUM_SPOT,
     'reason-spot-2': FUKUI_TOJINBO_POSITION,
   },
   'voice-island': {

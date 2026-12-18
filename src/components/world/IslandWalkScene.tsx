@@ -201,11 +201,16 @@ function TouristNpc({ island, index, player }: { island: Island; index: number; 
         return new THREE.Vector3(x, groundAt(x, z), z);
       });
     }
-    const stops = island.spots.map((spot) => {
+    const stops = resolveIslandSpots(island).map((spot) => {
       const x = spot.offset[0] * 0.74 * SCALE;
       const z = spot.offset[1] * 0.74 * SCALE;
       return new THREE.Vector3(x, groundAt(x, z), z);
     });
+    // 福井島的博物館長廊與暴龍佔住島心，觀光客改走正門前的廣場，不穿過斜坡廊道。
+    if (island.id === 'reason-island') {
+      const frontZ = 5.6 * SCALE;
+      stops.splice(2, 0, new THREE.Vector3(0, groundAt(0, frontZ), frontZ));
+    }
     const outerX = 0;
     const outerZ = radius * 0.55 * SCALE;
     const sideX = -radius * 0.45 * SCALE;
