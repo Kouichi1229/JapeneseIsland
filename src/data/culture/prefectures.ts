@@ -231,7 +231,7 @@ export const PREFECTURES: PrefectureCultureItem[] = [
   {
     id: "ishikawa", nameJa: "石川県", reading: "いしかわけん", nameZh: "石川縣",
     regionId: "chubu", coordinates3D: { x: 0.5, y: 0, z: 0.5 },
-    hasSpecialtyShop: false,
+    hasSpecialtyShop: true, specialtyShopId: "keigo-island",
     famousSpots: [{ nameJa: "兼六園", reading: "けんろくえん", nameZh: "兼六園", quizHintJa: "日本三名園の一つです。", descriptionZh: "日本三名園之一。" }],
     tags: ["庭園", "金箔", "工藝"],
     capitalJa: "金沢市", capitalZh: "金澤市",
@@ -641,7 +641,7 @@ export const PREFECTURES: PrefectureCultureItem[] = [
   },
 ];
 
-/** 都道府縣 → 既有特產店島嶼 ID（京都府有 4 間店全部列出；其餘各 1 間）。 */
+/** 都道府縣 → 既有特產店島嶼 ID（京都府有 3 間店全部列出；其餘各 1 間）。 */
 export const PREFECTURE_SHOP_ISLAND_IDS: Partial<Record<PrefectureId, string[]>> = {
   hokkaido: ["adjective-island"],
   saitama: ["time-island"],
@@ -650,7 +650,8 @@ export const PREFECTURE_SHOP_ISLAND_IDS: Partial<Record<PrefectureId, string[]>>
   toyama: ["extent-island"],
   gifu: ["condition-island"],
   shizuoka: ["n1-challenge-island"],
-  kyoto: ["kana-island", "reason-island", "voice-island", "keigo-island"],
+  ishikawa: ["keigo-island"],
+  kyoto: ["kana-island", "reason-island", "voice-island"],
   hyogo: ["verb-island"],
   nara: ["contrast-island"],
   hiroshima: ["particle-island"],

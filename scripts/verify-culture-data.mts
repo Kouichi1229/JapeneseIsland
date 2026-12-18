@@ -245,7 +245,7 @@ check("小縣框明顯小於大縣框（各自縮放）", hokkaidoWidth / kagawa
 // ---------------------------------------------------------------- shops
 section("3. 特產店島嶼 ID");
 const shopPrefectures = PREFECTURES.filter((p) => p.hasSpecialtyShop);
-check("11 個縣市有特產店", shopPrefectures.length === 11, shopPrefectures.length);
+check("12 個縣市有特產店", shopPrefectures.length === 12, shopPrefectures.length);
 for (const prefecture of shopPrefectures) {
   check(`${prefecture.id} 有 specialtyShopId`, Boolean(prefecture.specialtyShopId));
   check(`${prefecture.id} 的商店 ID 可解析`, Boolean(findIslandShop(prefecture.specialtyShopId ?? "")), prefecture.specialtyShopId);
@@ -256,7 +256,8 @@ for (const [prefectureId, islandIds] of Object.entries(PREFECTURE_SHOP_ISLAND_ID
     check(`${prefectureId} → ${islandId} 可解析`, Boolean(findIslandShop(islandId)));
   }
 }
-check("京都府列出 4 間店", (PREFECTURE_SHOP_ISLAND_IDS.kyoto ?? []).length === 4);
+check("京都府列出 3 間店", (PREFECTURE_SHOP_ISLAND_IDS.kyoto ?? []).length === 3);
+check("石川縣列出 1 間店", (PREFECTURE_SHOP_ISLAND_IDS.ishikawa ?? []).length === 1);
 const shopIslandIdSet = new Set(Object.values(PREFECTURE_SHOP_ISLAND_IDS).flat());
 check("共 14 間店全部列出", shopIslandIdSet.size === 14, shopIslandIdSet.size);
 

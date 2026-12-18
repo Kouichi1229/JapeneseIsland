@@ -237,20 +237,20 @@ export const islands: Island[] = [
     "id": "keigo-island",
     "name": "敬語與正式書面島",
     "region": "semantic",
-    "subtitle": "敬語與正式表達",
-    "description": "敬語與正式表達，由基礎一路連結進階用法。",
+    "subtitle": "金澤・兼六園雪吊庭園",
+    "description": "走進金澤武家禮法與茶道文化，在兼六園的雪吊松、徽軫燈籠與霞ヶ池水榭之間，練習尊敬語、謙讓語與正式書面表達。",
     "themeColor": "#7866a8",
     "radius": 10.5,
     "position": [32, 0, -55],
-    "landmarkType": "byodoin",
-    "landmarkName": "宇治平等院・鳳凰堂",
-    "season": "spring",
-    "prefecture": "京都府・宇治",
-    "hasShrine": true,
+    "landmarkType": "kenrokuen",
+    "landmarkName": "金澤・兼六園雪吊庭園",
+    "season": "winter",
+    "prefecture": "石川縣・金澤",
+    "hasShrine": false,
     "spots": [
-      { "id": "keigo-spot-1", "name": "平等院鳳凰堂", "description": "印於日幣十圓上的平安時代極樂淨土建築典範。", "offset": [0, -6.15], "kind": "castle" },
-      { "id": "keigo-spot-2", "name": "宇治上神社（世界遺產古社）", "description": "日本現存最古老的神社本殿與湧泉桐原水。", "offset": [-6.0, 4.35], "kind": "shrine" },
-      { "id": "keigo-spot-3", "name": "宇治橋與抹茶茶室", "description": "宇治川畔品嚐正宗宇治抹茶與和菓子的優雅茶室。", "offset": [6.0, 4.35], "kind": "market" }
+      { "id": "keigo-spot-1", "name": "徽軫燈籠（ことじとうろう）", "description": "霞ヶ池畔的兩腳石燈籠，形似琴柱「徽軫」，是兼六園最著名的象徵。", "offset": [0, -6.15], "kind": "garden" },
+      { "id": "keigo-spot-2", "name": "唐崎松・雪吊り", "description": "由第十三代藩主自琵琶湖唐崎松取種培育，冬季以放射狀雪吊守護枝幹。", "offset": [-6.0, 4.35], "kind": "garden" },
+      { "id": "keigo-spot-3", "name": "霞ヶ池・内橋亭", "description": "廣闊池面與木造水榭相映，是兼六園迴遊式庭園最經典的借景。", "offset": [6.0, 4.35], "kind": "lake" }
     ]
   },
   {

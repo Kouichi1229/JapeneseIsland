@@ -152,16 +152,17 @@ export default function SouvenirArtwork({ id }: { id: string }) {
       </svg>;
     case 'souvenir:uji-gyokuro':
       return <svg {...SVG_PROPS}>
-        <rect x="34" y="32" width="52" height="68" rx="9" fill="#3f6b4a" stroke="#2b4d35" strokeWidth="3" />
-        <rect x="34" y="48" width="52" height="22" fill="#f2e8cf" />
-        <text x="60" y="63" textAnchor="middle" fontSize="11" fontWeight="900" fill="#3f6b4a">宇治玉露</text>
-        <rect x="40" y="20" width="40" height="14" rx="4" fill="#c9a24d" stroke="#a07f32" strokeWidth="2" />
-        <path d="M34 84 Q60 96 86 84" stroke="#2b4d35" strokeWidth="3" fill="none" />
-        <circle cx="94" cy="86" r="16" fill="#eef6e8" stroke="#9bbf8a" strokeWidth="2" />
-        <ellipse cx="94" cy="82" rx="11" ry="4" fill="#8fbf6a" />
-        <path d="M86 74 Q90 66 98 68" stroke="#c9e0b0" strokeWidth="2" fill="none" />
-        <path d="M22 44 Q30 34 40 40 Q30 50 22 44 Z" fill="#7fae63" />
-        <path d="M22 58 Q32 50 40 58 Q30 66 22 58 Z" fill="#5f8f4a" />
+        <rect x="34" y="32" width="52" height="68" rx="9" fill="#6b4a32" stroke="#4a3121" strokeWidth="3" />
+        <rect x="34" y="48" width="52" height="22" fill="#f4e6c8" />
+        <text x="60" y="63" textAnchor="middle" fontSize="11" fontWeight="900" fill="#6b4a32">加賀棒茶</text>
+        <rect x="40" y="20" width="40" height="14" rx="4" fill="#d9b45a" stroke="#a07f32" strokeWidth="2" />
+        <path d="M34 84 Q60 96 86 84" stroke="#4a3121" strokeWidth="3" fill="none" />
+        <circle cx="94" cy="86" r="16" fill="#f7efdc" stroke="#d9b45a" strokeWidth="2" />
+        <ellipse cx="94" cy="82" rx="11" ry="4" fill="#e8c26a" />
+        <path d="M86 74 Q90 66 98 68" stroke="#d9b45a" strokeWidth="2" fill="none" />
+        <rect x="88" y="78" width="12" height="8" rx="2" fill="#f4d16b" stroke="#c9a24d" strokeWidth="1.5" />
+        <path d="M22 44 Q30 34 40 40 Q30 50 22 44 Z" fill="#c9a85c" />
+        <path d="M22 58 Q32 50 40 58 Q30 66 22 58 Z" fill="#b8933f" />
       </svg>;
     case 'souvenir:fuji-yokan':
       return <svg {...SVG_PROPS}>
