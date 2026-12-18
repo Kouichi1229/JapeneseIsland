@@ -23,6 +23,8 @@ import {
   ISLAND_SURFACE_Y,
   KANA_TOURIST_ROUTE,
   KYOTO_SLOPE_PORTAL_OFFSET,
+  ODAIBA_BAY,
+  ODAIBA_BRIDGE,
   islandGroundHeight,
   islandNpcPosition,
   islandShopPosition,
@@ -99,6 +101,22 @@ function TojinboSeaSpray({ position }: { position: [number, number, number] }) {
     {[0, 1, 2, 3, 4].map((index) => <mesh key={index} position={[index * 0.22, index * 0.08, Math.sin(index) * 0.2]} scale={0.2 + index * 0.04}>
       <icosahedronGeometry args={[0.4, 1]} />
       <meshStandardMaterial color="#e8f7fb" transparent opacity={0.18 - index * 0.025} roughness={1} depthWrite={false} />
+    </mesh>)}
+  </group>;
+}
+
+/** 御台場海濱公園的東京灣浪花水霧：貼著沙灘邊緣緩緩推移。 */
+function OdaibaBayBreeze({ position }: { position: [number, number, number] }) {
+  const group = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (!group.current) return;
+    group.current.position.z = position[2] + Math.sin(clock.elapsedTime * 0.55) * 0.35;
+    group.current.position.y = position[1] + Math.sin(clock.elapsedTime * 0.9) * 0.05;
+  });
+  return <group ref={group} position={position}>
+    {[0, 1, 2, 3].map((index) => <mesh key={index} position={[Math.cos(index * 1.9) * 0.5, index * 0.05, Math.sin(index * 1.9) * 0.5]} scale={0.16 + index * 0.03}>
+      <icosahedronGeometry args={[0.42, 1]} />
+      <meshStandardMaterial color="#f0fbff" transparent opacity={0.14 - index * 0.02} roughness={1} depthWrite={false} />
     </mesh>)}
   </group>;
 }
@@ -357,6 +375,8 @@ export default function IslandWalkScene({
   const direction = useRef(Math.PI);
   const keys = useRef(new Set<string>());
   const walkTarget = useRef<THREE.Vector3 | null>(null);
+  /** 彩虹大橋只有中央引道可上橋：點擊橋面時先走到引道口，再走上橋。 */
+  const walkVia = useRef<THREE.Vector3 | null>(null);
   const spotStatus = useRef<Record<string, boolean>>({});
   const shopStatus = useRef(false);
   const guideStatus = useRef(false);
@@ -377,7 +397,18 @@ export default function IslandWalkScene({
   const walkTo = useCallback((worldX: number, worldZ: number) => {
     const resolved = resolveIslandPosition(island, worldX / SCALE, worldZ / SCALE, { includeSpots: true });
     const y = islandGroundHeight(island, resolved.x, resolved.z) * SCALE;
-    walkTarget.current = new THREE.Vector3(resolved.x * SCALE, y, resolved.z * SCALE);
+    const target = new THREE.Vector3(resolved.x * SCALE, y, resolved.z * SCALE);
+    const actorLocal = { x: actor.current.x / SCALE, z: actor.current.z / SCALE };
+    const onBridge = (point: { x: number; z: number }) =>
+      Math.abs(point.z - ODAIBA_BRIDGE.z) <= ODAIBA_BRIDGE.halfWidth && point.x > ODAIBA_BRIDGE.rampEndX;
+    if (island.id === 'conjecture-island' && onBridge(resolved) && !onBridge(actorLocal)) {
+      const approachX = ODAIBA_BRIDGE.rampStartX - 0.8;
+      walkVia.current = target;
+      walkTarget.current = new THREE.Vector3(approachX * SCALE, islandGroundHeight(island, approachX, ODAIBA_BRIDGE.z) * SCALE, ODAIBA_BRIDGE.z * SCALE);
+    } else {
+      walkVia.current = null;
+      walkTarget.current = target;
+    }
     setRipple({ key: ++rippleKey.current, position: [resolved.x * SCALE, y + 0.02, resolved.z * SCALE] });
   }, [island]);
 
@@ -463,6 +494,9 @@ export default function IslandWalkScene({
         moveX = dx / distance;
         moveZ = dz / distance;
         running = true;
+      } else if (walkVia.current) {
+        walkTarget.current = walkVia.current;
+        walkVia.current = null;
       } else {
         walkTarget.current = null;
       }
@@ -591,6 +625,7 @@ export default function IslandWalkScene({
         <OnsenSteamDrift position={[BEPPU_KINRIN_LAKE.x, 0.85, BEPPU_KINRIN_LAKE.z]} scale={0.9} />
       </>}
       {island.id === 'reason-island' && <TojinboSeaSpray position={[FUKUI_TOJINBO_POSITION[0], 0.9, FUKUI_TOJINBO_POSITION[1]]} />}
+      {island.id === 'conjecture-island' && <OdaibaBayBreeze position={[ODAIBA_BAY.x + 0.4, 0.78, ODAIBA_BAY.z + 2.1]} />}
     </group>
     {island.landmarkType === 'shrine-goshuin' && onOpenEmaRack && onOpenOmikuji && onOpenOmamori && (
       <ShrineWalkFacilities

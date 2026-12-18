@@ -275,6 +275,119 @@ export function getBeppuTerrainHeight(x: number, z: number): number {
   return ISLAND_SURFACE_Y;
 }
 
+/* ------------------------------------------------------------------ *
+ * 東京・台場（推測與傳聞島）：御台場海濱公園、自由女神與彩虹大橋。
+ * 左半區是海濱公園木棧道觀景台與東京灣沙灘，右半區是跨海彩虹大橋，
+ * 正後方保留富士電視台球體展望室；站立高度與碰撞箱共用此區常數。
+ * ------------------------------------------------------------------ */
+export const ODAIBA_BAY = { x: -8.5, z: -0.8, sandRadius: 3.3, waterRadius: 2.75 } as const;
+
+/** 御台場海濱公園木棧道：抬高 0.44 的觀景平台，前方斜坡銜接入口廣場。 */
+export const ODAIBA_BOARDWALK = {
+  x: -6.0,
+  z: 0.8,
+  halfWidth: 2.35,
+  halfDepth: 1.9,
+  y: ISLAND_SURFACE_Y + 0.44,
+  stairHalfWidth: 1.25,
+  stairStartZ: 3.85,
+  stairEndZ: 2.7,
+} as const;
+
+/** 自由女神像基座中心（站在木棧道甲板上，面向入口廣場）。 */
+export const ODAIBA_LIBERTY = { x: -7.05, z: 0.3, rotation: 0.34 } as const;
+
+/** 彩虹大橋：引道斜坡、橋面、兩座 H 型主塔與錨碇端。 */
+export const ODAIBA_BRIDGE = {
+  /** 橋面中心線（Z 向）。 */
+  z: -1.9,
+  halfWidth: 0.95,
+  /** 引道斜坡起訖（X 向）：從中央廣場走上橋面。 */
+  rampStartX: 2.2,
+  rampEndX: 3.5,
+  /** 橋體幾何延伸到島緣的錨碇端。 */
+  modelEndX: 10.35,
+  deckY: ISLAND_SURFACE_Y + 0.94,
+  /** 主塔塔頂：低於富士電視台球體（球心 4.82、下緣 3.94）。 */
+  towerTopY: 3.9,
+  towers: [4.4, 8.2] as const,
+} as const;
+
+/** 台場站立高度：海濱木棧道、彩虹大橋引道與橋面皆與場景幾何完全同源。 */
+export function getOdaibaTerrainHeight(x: number, z: number): number {
+  const deck = ODAIBA_BOARDWALK;
+  if (Math.abs(x - deck.x) <= deck.stairHalfWidth && z >= deck.stairEndZ && z <= deck.stairStartZ) {
+    const t = (deck.stairStartZ - z) / (deck.stairStartZ - deck.stairEndZ);
+    return ISLAND_SURFACE_Y + (deck.y - ISLAND_SURFACE_Y) * Math.min(1, Math.max(0, t));
+  }
+  if (Math.abs(x - deck.x) <= deck.halfWidth && z >= deck.z - deck.halfDepth && z <= deck.z + deck.halfDepth) return deck.y;
+  const bridge = ODAIBA_BRIDGE;
+  if (Math.abs(z - bridge.z) <= bridge.halfWidth && x >= bridge.rampStartX && x <= bridge.modelEndX) {
+    if (x <= bridge.rampEndX) {
+      const t = (x - bridge.rampStartX) / (bridge.rampEndX - bridge.rampStartX);
+      return ISLAND_SURFACE_Y + (bridge.deckY - ISLAND_SURFACE_Y) * Math.min(1, Math.max(0, t));
+    }
+    return bridge.deckY;
+  }
+  return ISLAND_SURFACE_Y;
+}
+
+/** 彩虹大橋主纜高度：橋塔處最高、跨中下垂、錨碇端回到橋面（拋物線近似）。 */
+export function odaibaBridgeCableY(x: number): number {
+  const bridge = ODAIBA_BRIDGE;
+  const [towerA, towerB] = bridge.towers;
+  const mid = (towerA + towerB) / 2;
+  const sag = bridge.deckY + 0.46;
+  const anchor = bridge.deckY + 0.16;
+  const curve = (t: number) => Math.pow(Math.min(1, Math.max(0, t)), 1.7);
+  if (x <= towerA) return anchor + (bridge.towerTopY - anchor) * curve((x - bridge.rampStartX) / (towerA - bridge.rampStartX));
+  if (x <= mid) return sag + (bridge.towerTopY - sag) * curve((mid - x) / (mid - towerA));
+  if (x <= towerB) return sag + (bridge.towerTopY - sag) * curve((x - mid) / (towerB - mid));
+  return anchor + (bridge.towerTopY - anchor) * curve((bridge.modelEndX - x) / (bridge.modelEndX - towerB));
+}
+
+/** 沿線段配置護欄立柱的碰撞圓（入口與引道保持淨空）。 */
+function railingObstacles(from: [number, number], to: [number, number], radius = 0.12): IslandObstacle[] {
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const steps = Math.max(1, Math.ceil(length / 0.75));
+  return Array.from({ length: steps + 1 }, (_, index) => {
+    const t = index / steps;
+    return { x: from[0] + (to[0] - from[0]) * t, z: from[1] + (to[1] - from[1]) * t, radius };
+  });
+}
+
+/**
+ * 台場碰撞：富士電視台本體、自由女神基座、灣岸水面，
+ * 木棧道海側護欄與彩虹大橋兩側護欄（角色只能由中央引道走上橋面）。
+ */
+function odaibaObstacles(): IslandObstacle[] {
+  const deck = ODAIBA_BOARDWALK;
+  const bridge = ODAIBA_BRIDGE;
+  const left = deck.x - deck.halfWidth;
+  const right = deck.x + deck.halfWidth;
+  const back = deck.z - deck.halfDepth;
+  const front = deck.z + deck.halfDepth;
+  const gap = deck.stairHalfWidth;
+  const obstacles: IslandObstacle[] = [
+    { x: 0, z: -4.6, radius: 1.62 },
+    { x: ODAIBA_LIBERTY.x, z: ODAIBA_LIBERTY.z, radius: 0.66 },
+    // 露出於木棧道後方的灣岸水面，避免角色走進海裡。
+    { x: ODAIBA_BAY.x - 0.2, z: ODAIBA_BAY.z - 1.8, radius: 1.3 },
+  ];
+  obstacles.push(...railingObstacles([left, back], [left, front], 0.22));
+  obstacles.push(...railingObstacles([left, back], [right, back], 0.22));
+  obstacles.push(...railingObstacles([left, front], [deck.x - gap, front], 0.22));
+  obstacles.push(...railingObstacles([deck.x + gap, front], [right, front], 0.22));
+  // 橋面護欄加厚：0.28 的碰撞圓讓角色無法從側面「翻」上 0.94 高的橋面，只能走中央引道。
+  obstacles.push(...railingObstacles([bridge.rampStartX, bridge.z - bridge.halfWidth], [bridge.modelEndX, bridge.z - bridge.halfWidth], 0.28));
+  obstacles.push(...railingObstacles([bridge.rampStartX, bridge.z + bridge.halfWidth], [bridge.modelEndX, bridge.z + bridge.halfWidth], 0.28));
+  obstacles.push(...railingObstacles([bridge.modelEndX - 0.06, bridge.z - bridge.halfWidth], [bridge.modelEndX - 0.06, bridge.z + bridge.halfWidth], 0.28));
+  for (const towerX of bridge.towers) {
+    for (const side of [-1, 1]) obstacles.push({ x: towerX, z: bridge.z + side * (bridge.halfWidth - 0.16), radius: 0.16 });
+  }
+  return obstacles;
+}
+
 /**
  * 廣島宮島・彌山：山體、正面石階與山頂木造瞭望台共用同一組幾何常數。
  * 場景網格（WorldScene 的 MiyajimaMountain）與角色／NPC 的站立高度都由此產生，
@@ -601,6 +714,18 @@ const THEMED_SPOT_OFFSETS: Record<string, Record<string, [number, number]>> = {
     'voice-spot-2': [BEPPU_KINRIN_LAKE.x, BEPPU_KINRIN_LAKE.z],
     'voice-spot-3': [BEPPU_BRIDGE.x, BEPPU_BRIDGE.z],
   },
+  // 金澤：徽軫燈籠、唐崎松雪吊與霞ヶ池各自只有一處，打卡點貼齊池畔實景。
+  'keigo-island': {
+    'keigo-spot-1': [2.35, 0.95],
+    'keigo-spot-2': [-2.45, -1.35],
+    'keigo-spot-3': [1.5, 2.65],
+  },
+  // 台場：富士電視台、海濱公園自由女神與彩虹大橋展望台。
+  'conjecture-island': {
+    'conjecture-spot-1': [0, -2.6],
+    'conjecture-spot-2': [-6.1, 2.1],
+    'conjecture-spot-3': [9.2, ODAIBA_BRIDGE.z],
+  },
 };
 
 /** 京都島與福井／大分兩島的打卡點改用島上實際景點座標；其餘島嶼直接回傳原始資料。 */
@@ -647,6 +772,7 @@ export function islandGroundHeight(island: Island, x: number, z: number): number
   if (island.id === 'particle-island') return getMiyajimaTerrainHeight(x, z);
   if (island.id === 'reason-island') return getFukuiTerrainHeight(x, z);
   if (island.id === 'voice-island') return getBeppuTerrainHeight(x, z);
+  if (island.id === 'conjecture-island') return getOdaibaTerrainHeight(x, z);
   if (island.landmarkType === 'shrine-goshuin') return getShrineTerrainHeight(x, z);
   if (island.landmarkType === 'craft-workshops') return getCraftsTerrainHeight(x, z);
   return ISLAND_SURFACE_Y;
@@ -765,6 +891,14 @@ export function islandObstacles(island: Island, includeSpots = false, walkMode =
   } else if (island.id === 'voice-island') {
     // 海地獄池與金鱗湖不可踏入；吊橋只阻擋兩座橋塔，池畔觀景台保持可步行。
     for (const obstacle of BEPPU_OBSTACLES) obstacles.push(obstacle);
+  } else if (island.id === 'conjecture-island') {
+    // 富士電視台、自由女神基座、木棧道護欄與彩虹大橋橋塔各自獨立，橋面與甲板保持可步行。
+    for (const obstacle of odaibaObstacles()) obstacles.push(obstacle);
+  } else if (island.id === 'keigo-island') {
+    // 霞ヶ池不可踏入；徽軫燈籠與唐崎松各自獨立，池畔草地保持開闊可步行。
+    obstacles.push({ x: 0, z: 0, radius: 2.12 });
+    obstacles.push({ x: 2.35, z: 0.95, radius: 0.42 });
+    obstacles.push({ x: -2.45, z: -1.35, radius: 0.45 });
   } else {
     obstacles.push({ x: 0, z: 0, radius: Math.max(1.05, radius * 0.15) });
   }
@@ -781,6 +915,8 @@ export function islandObstacles(island: Island, includeSpots = false, walkMode =
     for (const spot of resolveIslandSpots(island)) {
       // 九重夢大吊橋的橋面本身就是通行路徑，只保留橋塔碰撞，不額外阻擋打卡點中心。
       if (island.id === 'voice-island' && spot.id === 'voice-spot-3') continue;
+      // 台場與金澤的打卡點位於木棧道、橋面與池畔，實體地標已有碰撞，不再額外阻擋通行動線。
+      if (island.id === 'conjecture-island' || island.id === 'keigo-island') continue;
       obstacles.push({ x: spot.offset[0], z: spot.offset[1], radius: 1.05 });
     }
   }
