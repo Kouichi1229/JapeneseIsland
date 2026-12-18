@@ -89,13 +89,14 @@ export const islands: Island[] = [
     "radius": 10.5,
     "position": [69, 0, -49],
     "landmarkType": "kinkakuji",
-    "landmarkName": "金閣寺・鏡湖池",
+    "landmarkName": "福井縣立恐龍博物館・銀色巨蛋",
     "season": "autumn",
-    "prefecture": "京都府・洛北",
+    "prefecture": "福井縣・勝山恐龍王國",
+    "hasShrine": false,
     "spots": [
-      { "id": "reason-spot-1", "name": "金閣寺（鹿苑寺與鏡湖池）", "description": "金箔舍利殿倒映在平靜鏡湖池上的極致禪意。", "offset": [0, -6.15], "kind": "castle" },
-      { "id": "reason-spot-2", "name": "龍安寺（枯山水石庭）", "description": "白砂與十五塊岩石構成耐人尋味的靜謐石庭。", "offset": [-6.0, 4.35], "kind": "garden" },
-      { "id": "reason-spot-3", "name": "仁和寺（五重塔與櫻花林）", "description": "皇室淵源深厚的古刹與晚開的御室櫻名勝。", "offset": [6.0, 4.35], "kind": "tower" }
+      { "id": "reason-spot-1", "name": "福井縣立恐龍博物館（巨大暴龍雕像與銀色巨蛋）", "description": "銀色巨蛋與等身暴龍雕像矗立的恐龍王國，完整化石與復原標本一次看盡。", "offset": [0, -6.15], "kind": "museum" },
+      { "id": "reason-spot-2", "name": "東尋坊（日本海柱狀節理斷崖）", "description": "日本海怒濤拍打的五角、六角柱狀節理斷崖，氣勢磅礴。", "offset": [-6.0, 4.35], "kind": "mountain" },
+      { "id": "reason-spot-3", "name": "大本山永平寺（杉木古剎）", "description": "深雪杉林環抱的曹洞宗大本山，靜謐伽藍與迴廊古意盎然。", "offset": [6.0, 4.35], "kind": "shrine" }
     ]
   },
   {
@@ -204,13 +205,14 @@ export const islands: Island[] = [
     "radius": 10.5,
     "position": [-14, 0, 0],
     "landmarkType": "arashiyama-bridge",
-    "landmarkName": "嵐山・渡月橋竹林",
+    "landmarkName": "別府・海地獄溫泉",
     "season": "summer",
-    "prefecture": "京都府・嵐山",
+    "prefecture": "大分縣・別府地獄溫泉",
+    "hasShrine": true,
     "spots": [
-      { "id": "voice-spot-1", "name": "嵐山渡月橋", "description": "橫跨桂川的典雅木欄長橋，四季山景如畫。", "offset": [0, -6.15], "kind": "bridge" },
-      { "id": "voice-spot-2", "name": "嵯峨野竹林小徑", "description": "高聳翠竹遮天蔽日、風吹沙沙作響的幽靜小徑。", "offset": [-6.0, 4.35], "kind": "garden" },
-      { "id": "voice-spot-3", "name": "天龍寺（曹源池庭園）", "description": "借景嵐山與龜山的室町時代世界遺產名園。", "offset": [6.0, 4.35], "kind": "shrine" }
+      { "id": "voice-spot-1", "name": "別府海地獄（鈷藍色溫泉與白煙）", "description": "鈷藍色泉池終年白煙裊裊，是別府地獄巡禮最具代表性的名所。", "offset": [0, -6.15], "kind": "onsen" },
+      { "id": "voice-spot-2", "name": "湯布院・金鱗湖（晨霧與水上鳥居）", "description": "晨霧瀰漫的金鱗湖，湖畔水上鳥居與由布岳倒影相映成趣。", "offset": [-6.0, 4.35], "kind": "lake" },
+      { "id": "voice-spot-3", "name": "九重夢大吊橋（溪谷天空步道）", "description": "橫跨鳴子川溪谷的日本最高人行吊橋，可遠眺九重連山。", "offset": [6.0, 4.35], "kind": "bridge" }
     ]
   },
   {

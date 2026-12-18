@@ -108,6 +108,84 @@ export function getCraftsTerrainHeight(x: number, z: number): number {
   return ISLAND_SURFACE_Y;
 }
 
+/* ------------------------------------------------------------------ *
+ * 福井・勝山恐龍島（原因與理由島）：銀色巨蛋博物館前的低矮石台與斜坡。
+ * 場景幾何（WorldScene 的 FukuiDinosaurLandmark）與角色站立高度、碰撞箱共用此區常數。
+ * ------------------------------------------------------------------ */
+export const FUKUI_MUSEUM = {
+  x: 0,
+  z: -1.1,
+  radius: 2.55,
+  platformY: ISLAND_SURFACE_Y + 0.22,
+  stairHalfWidth: 1.25,
+  stairStartZ: 2.7,
+  stairEndZ: 1.3,
+} as const;
+
+export const FUKUI_TREX_POSITION: [number, number] = [2.0, 1.9];
+export const FUKUI_TOJINBO_POSITION: [number, number] = [-3.8, -1.9];
+
+/** 東尋坊柱狀節理岩場的碰撞圓（與場景中的六角岩柱位置一致）。 */
+export const FUKUI_TOJINBO_ROCKS: { x: number; z: number; radius: number }[] = [
+  { x: -3.8, z: -1.9, radius: 0.7 },
+  { x: -4.7, z: -1.2, radius: 0.55 },
+  { x: -3.1, z: -2.7, radius: 0.5 },
+];
+
+export const FUKUI_OBSTACLES = [
+  { x: FUKUI_MUSEUM.x, z: FUKUI_MUSEUM.z, radius: 1.65 },
+  { x: FUKUI_TREX_POSITION[0], z: FUKUI_TREX_POSITION[1], radius: 0.55 },
+  ...FUKUI_TOJINBO_ROCKS,
+];
+
+/** 恐龍島站立高度：博物館石台為平面，正面斜坡與 getFukuiTerrainHeight 完全同源。 */
+export function getFukuiTerrainHeight(x: number, z: number): number {
+  const { x: cx, z: cz, radius, platformY, stairHalfWidth, stairStartZ, stairEndZ } = FUKUI_MUSEUM;
+  if (Math.abs(x - cx) <= stairHalfWidth && z >= stairEndZ && z <= stairStartZ) {
+    const t = (stairStartZ - z) / (stairStartZ - stairEndZ);
+    return ISLAND_SURFACE_Y + (platformY - ISLAND_SURFACE_Y) * Math.min(1, Math.max(0, t));
+  }
+  if (Math.hypot(x - cx, z - cz) <= radius) return platformY;
+  return ISLAND_SURFACE_Y;
+}
+
+/* ------------------------------------------------------------------ *
+ * 大分・別府地獄溫泉島（授受與使役被動島）：海地獄池、金鱗湖與溪谷吊橋。
+ * 池畔木造觀景台讓角色能走到蒸氣前；地形高度與碰撞箱共用此區常數。
+ * ------------------------------------------------------------------ */
+export const BEPPU_POOL = { x: 0, z: -1.2, radius: 1.75 } as const;
+export const BEPPU_KINRIN_LAKE = { x: 3.4, z: 1.4, radius: 1.0 } as const;
+export const BEPPU_BRIDGE = { x: -3.8, z: -1.8 } as const;
+
+export const BEPPU_DECK = {
+  x: 0,
+  z: 2.1,
+  halfWidth: 2.2,
+  halfDepth: 0.75,
+  topY: ISLAND_SURFACE_Y + 0.16,
+  stairHalfWidth: 1.0,
+  stairStartZ: 3.75,
+  stairEndZ: 2.85,
+} as const;
+
+export const BEPPU_OBSTACLES = [
+  { x: BEPPU_POOL.x, z: BEPPU_POOL.z, radius: 1.85 },
+  { x: BEPPU_KINRIN_LAKE.x, z: BEPPU_KINRIN_LAKE.z, radius: 1.1 },
+  { x: BEPPU_BRIDGE.x - 1.25, z: BEPPU_BRIDGE.z, radius: 0.28 },
+  { x: BEPPU_BRIDGE.x + 1.25, z: BEPPU_BRIDGE.z, radius: 0.28 },
+];
+
+/** 溫泉島站立高度：池畔木造觀景台為平面，前方斜坡與場景幾何完全同源。 */
+export function getBeppuTerrainHeight(x: number, z: number): number {
+  const { x: cx, z: cz, halfWidth, halfDepth, topY, stairHalfWidth, stairStartZ, stairEndZ } = BEPPU_DECK;
+  if (Math.abs(x - cx) <= stairHalfWidth && z >= stairEndZ && z <= stairStartZ) {
+    const t = (stairStartZ - z) / (stairStartZ - stairEndZ);
+    return ISLAND_SURFACE_Y + (topY - ISLAND_SURFACE_Y) * Math.min(1, Math.max(0, t));
+  }
+  if (Math.abs(x - cx) <= halfWidth && z >= cz - halfDepth && z <= cz + halfDepth) return topY;
+  return ISLAND_SURFACE_Y;
+}
+
 /**
  * 廣島宮島・彌山：山體、正面石階與山頂木造瞭望台共用同一組幾何常數。
  * 場景網格（WorldScene 的 MiyajimaMountain）與角色／NPC 的站立高度都由此產生，
@@ -457,6 +535,8 @@ export function kawagoeCorridorPosts(): { x: number; z: number }[] {
 export function islandGroundHeight(island: Island, x: number, z: number): number {
   // 京都島在大世界與登島漫遊維持平整的圓形造景；二年坂・三年坂的階梯地形只存在於獨立沙盒。
   if (island.id === 'particle-island') return getMiyajimaTerrainHeight(x, z);
+  if (island.id === 'reason-island') return getFukuiTerrainHeight(x, z);
+  if (island.id === 'voice-island') return getBeppuTerrainHeight(x, z);
   if (island.landmarkType === 'shrine-goshuin') return getShrineTerrainHeight(x, z);
   if (island.landmarkType === 'craft-workshops') return getCraftsTerrainHeight(x, z);
   return ISLAND_SURFACE_Y;
@@ -566,6 +646,12 @@ export function islandObstacles(island: Island, includeSpots = false, walkMode =
   } else if (island.landmarkType === 'craft-workshops') {
     // 石階與基壇保持可步行，只阻擋三棟工坊本體，讓角色能走到店門口。
     for (const workshop of CRAFTS_WORKSHOP_OBSTACLES) obstacles.push(workshop);
+  } else if (island.id === 'reason-island') {
+    // 博物館巨蛋、暴龍雕像與東尋坊岩柱各自獨立，平台與斜坡保持可步行。
+    for (const obstacle of FUKUI_OBSTACLES) obstacles.push(obstacle);
+  } else if (island.id === 'voice-island') {
+    // 海地獄池與金鱗湖不可踏入；吊橋只阻擋兩座橋塔，池畔觀景台保持可步行。
+    for (const obstacle of BEPPU_OBSTACLES) obstacles.push(obstacle);
   } else {
     obstacles.push({ x: 0, z: 0, radius: Math.max(1.05, radius * 0.15) });
   }
