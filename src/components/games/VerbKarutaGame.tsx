@@ -334,7 +334,7 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
   const rating = accuracy === 100 ? '完勝！歌牌之神' : accuracy >= 80 ? '優秀的鍛造師' : accuracy >= 60 ? '合格的道場弟子' : '再回道場練一拍';
   const timerPercent = speed > 0 ? Math.max(0, Math.min(100, (timeLeft / speed) * 100)) : 0;
 
-  return <section ref={dojoRef} className={`karuta-dojo phase-${phase}`} aria-label="和風歌牌道場">
+  return <section ref={dojoRef} id="karuta-dojo" className={`karuta-dojo phase-${phase}`} aria-label="和風歌牌道場">
     <div className="karuta-bg" aria-hidden="true" />
     <header className="karuta-topbar">
       <div className={`karuta-opponent mood-${opponentMood}`}>
