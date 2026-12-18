@@ -85,6 +85,7 @@ export type InteractiveWidgetType =
   | 'particle-spotlight'
   | 'giving-arrows'
   | 'onomatopoeia-tactile'
+  | 'causative-passive-theater'
   | 'none';
 export interface GrammarQuickCheck {
   question: string;
@@ -93,7 +94,7 @@ export interface GrammarQuickCheck {
   correctIndex: 0 | 1;
   hint?: string;
 }
-export interface GrammarItem { id: string; islandId: string; pattern: string; jlptLevel: JLPTLevel; connection: string; nuanceTags: string[]; explanationZh: string; comparisonNote: string; restrictions?: string; examples: GrammarExample[]; relatedIds: string[]; interactiveType?: InteractiveWidgetType; quickCheck?: GrammarQuickCheck }
+export interface GrammarItem { id: string; islandId: string; pattern: string; jlptLevel: JLPTLevel; connection: string; nuanceTags: string[]; explanationZh: string; comparisonNote: string; restrictions?: string; examples: GrammarExample[]; relatedIds: string[]; interactiveType?: InteractiveWidgetType; quickCheck?: GrammarQuickCheck; disableQuiz?: boolean }
 export interface QuizItem { id: string; islandId: string; grammarId: string; type: 'multiple-choice' | 'fill-in'; question: string; options?: string[]; correctAnswers: string[]; explanation: string; jlptLevel: JLPTLevel }
 export interface UserProgress {
   /** 文化島御朱印（神社 + 地理達人）。選用欄位，舊存檔缺欄位時視為空陣列。 */
