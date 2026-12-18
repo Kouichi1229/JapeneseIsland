@@ -377,8 +377,7 @@ export const islandBridges: [string, string][] = [
   ["adjective-island", "kana-island"],
   // 單一主跨海橋銜接基礎聚落與語意聚落（中點旁設港口傳送陣）
   ["particle-island", "voice-island"],
-  // 文化群島：從助詞航道島分歧前往地理觀光島，再延伸至神社與御朱印島
-  ["particle-island", "japan-geography"],
+  // 文化群島：獨立於文法群島之外，僅在地理島 ↔ 神社島 ↔ 職人島之間彼此串聯
   ["japan-geography", "shrine-goshuin"],
   ["shrine-goshuin", "traditional-crafts"],
   // 語意群島：九邊形外環依序串連，中央為富士山雲端試煉神殿

@@ -67,6 +67,9 @@ const dailyQuestions: DailyQuestion[] = qChallenge.quizzes
 
 const seasonIcon = { spring: '🌸', summer: '🌿', autumn: '🍁', winter: '❄️' } as const;
 
+/** 地理島改由縣市資訊卡傳送、職人島沒有特產店，因此外部畫面不再顯示特產店入口。 */
+const ISLANDS_WITHOUT_EXTERNAL_SHOP = new Set(['japan-geography', 'traditional-crafts']);
+
 function localDate(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
@@ -488,7 +491,7 @@ export default function Home() {
         <div className="preview-actions">
           <button type="button" className="preview-walk-button" disabled={isIslandLocked(current)} onClick={() => enterWalk(current.id)}>{isIslandLocked(current) ? '🔒 尚未解鎖秘境' : current.id === KARAOKE_ISLAND_ID ? '🎤 登島進入 Disco 舞廳' : '🚶 登島觀光漫遊'}</button>
           {!current.hidden && <Link href={`/island/${current.id}`}><button className="panel">📖 開始學習（文法／測驗）</button></Link>}
-          {!current.hidden && <button type="button" className="preview-shop-button" onClick={() => setShopIslandId(current.id)}>🏪 逛特產店</button>}
+          {!current.hidden && !ISLANDS_WITHOUT_EXTERNAL_SHOP.has(current.id) && <button type="button" className="preview-shop-button" onClick={() => setShopIslandId(current.id)}>🏪 逛特產店</button>}
         </div>
       </aside>}
     </div>
@@ -555,7 +558,9 @@ export default function Home() {
           <button type="button" className="walk-back-button" onClick={exitWalk}>🗺️ 返回群島總覽</button>
           {walkIsland.id === 'shrine-goshuin'
             ? <button type="button" className="walk-shop-button walk-shamusho-button" onClick={openWalkOmamori} title="御守授與處" aria-label="社務所・御守授與處">⛩️ 社務所</button>
-            : <button type="button" className="walk-shop-button" onClick={() => setShopIslandId(walkIsland.id)}>🏪 特產店</button>}
+            : ISLANDS_WITHOUT_EXTERNAL_SHOP.has(walkIsland.id)
+              ? null
+              : <button type="button" className="walk-shop-button" onClick={() => setShopIslandId(walkIsland.id)}>🏪 特產店</button>}
           <Link className="walk-learn-link" href={`/island/${walkIsland.id}`}>📖 開始學習</Link>
         </div>
         {npcMessage && <p className="walk-npc-tip">🗣️ {npcMessage}</p>}

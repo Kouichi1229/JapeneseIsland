@@ -142,15 +142,15 @@ npm run build            # 9/9 靜態頁，路由表與 PR 1A 相同
 
 - 沿用既有 `src/app/island/[islandId]/page.tsx`，以 `if (islandId === 'japan-geography')` 分流到 `GeographyIslandPage`；**沒有**建立 `src/app/islands/...` 平行路由（見 `EXISTING_SYSTEM_AUDIT.md` §2）。
 - 地理島以 `next/dynamic({ ssr: false })` 載入，避免 three.js 被打包進其他 16 座島的 route bundle（`/island/[islandId]` 首屏 JS 維持 71.1 kB）。
-- 註冊：`src/data/islands.ts` 新增 `region: 'culture'`、`landmarkType: 'japan-map'`，並加一條 `particle-island → japan-geography` 橋；`src/types/index.ts` 擴充 `LandmarkType` 與 `Island.region` union。
+- 註冊：`src/data/islands.ts` 新增 `region: 'culture'`、`landmarkType: 'japan-map'`；文化三島只在彼此之間以木橋串聯（地理島 ↔ 神社島 ↔ 職人島），不與任何文法島相連；`src/types/index.ts` 擴充 `LandmarkType` 與 `Island.region` union。
 - 主世界：`WorldScene` 新增 `japan-map` 地標（木座 + 4 座分色小島 + 迷你鳥居）；首頁導覽新增「🏯 文化」篩選；`/progress` 新增「文化探索群島」分組。
 
 ### 7.2 微縮地圖幾何（不新增 runtime 依賴）
 
 - `src/features/culture/svg/prefectureGeometry.ts`：把既有 `prefectureShapes.ts` 的 path 字串解析成環（`parsePathRings`），提供 `parseViewBox`、`rotatePoint`、`expandViewBoxForRotation`、`viewBoxCenter`。純函式、無 DOM 依賴，供 3D 與驗證腳本共用。
 - `miniatureGeometry.ts`：以單一仿射換算（`VIEWBOX_SCALE`）把 47 縣投影到 `24 × 28` 的世界座標，保留每個縣的 `viewBox` 比例；marker 取「環的面積加權質心」，並保證落在自身 bounds 內（驗證腳本會逐縣檢查）。
-- `JapanMiniatureMap`：每個縣一個 `ShapeGeometry`（0.28 世界單位厚），八大地方共用 8 個 `MeshStandardMaterial`（模組層級、不隨元件重建），選取／聚焦時只切換 material 參考，不新增材質。
-- 幾何預算：47 縣共 4,000 餘頂點（上限 8,000），47 個 marker 各為 6 面錐體 + 環 + 透明命中球（手機加大點擊區）；`raycaster` 只對 marker 命中球與「點海面取消選取」的平面生效，不攔截 2D UI。
+- `JapanMiniatureMap`（「開始學習」頁）：明亮白天版地圖，每個縣一個平面 `ShapeGeometry` 疊在淺藍海洋上，八大地方共用 8 個粉彩 `MeshStandardMaterial`（不隨元件重建），選取／聚焦時只切換 material 參考；縣界合併成單一 `LineSegments`。外部 3D 島嶼的全像投影仍由 `CultureLandmarks` 獨立繪製。
+- 幾何預算：47 縣共 4,000 餘頂點（上限 8,000），47 個 marker 各為低面數大頭針（圓球針頭 + 金屬針 + 地面陰影 + 透明命中球），針頭材質與幾何為模組層級共用；`raycaster` 只對 marker 命中球與「點海面取消選取」的平面生效，不攔截 2D UI。
 
 ### 7.3 縣市資訊卡與特產店
 

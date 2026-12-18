@@ -720,6 +720,16 @@ check("工藝島 landmarkType 為 craft-workshops", craftIsland?.landmarkType ==
 check("工藝島有 3 個景點", craftIsland?.spots.length === 3, craftIsland?.spots.length);
 check("工藝島有跨海橋", islandBridges.some(([from, to]) => from === "traditional-crafts" || to === "traditional-crafts"));
 check("三棟工坊資料", CRAFT_WORKSHOPS.length === 3, CRAFT_WORKSHOPS.length);
+
+// 文化群島必須獨立於文法群島：木橋只能出現在文化島彼此之間（地理 ↔ 神社 ↔ 職人）。
+const cultureIslandIds = new Set(islands.filter((island) => island.region === "culture").map((island) => island.id));
+const cultureBridges = islandBridges.filter(([from, to]) => cultureIslandIds.has(from) || cultureIslandIds.has(to));
+const hasCultureBridge = (left: string, right: string) => cultureBridges
+  .some(([from, to]) => (from === left && to === right) || (from === right && to === left));
+check("文化群島木橋不跨越到文法島", cultureBridges.every(([from, to]) => cultureIslandIds.has(from) && cultureIslandIds.has(to)), cultureBridges);
+check("地理島與神社島以木橋相連", hasCultureBridge("japan-geography", "shrine-goshuin"), cultureBridges);
+check("神社島與職人島以木橋相連", hasCultureBridge("shrine-goshuin", "traditional-crafts"), cultureBridges);
+
 check("工坊 craftId 不重複", new Set(CRAFT_WORKSHOPS.map((workshop) => workshop.craftId)).size === 3);
 for (const workshop of CRAFT_WORKSHOPS) {
   check(`${workshop.craftId} 工坊對應既有工藝`, CRAFTS.some((craft) => craft.id === workshop.craftId));
