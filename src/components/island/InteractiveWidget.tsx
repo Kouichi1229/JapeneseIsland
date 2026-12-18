@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GrammarItem, InteractiveWidgetType } from '../../types';
+import CatComicPanel from './CatComicPanel';
 
 type ResolvedType = Exclude<InteractiveWidgetType, 'none'>;
 
@@ -339,25 +340,56 @@ function resolveOnomaMood(word: string): OnomaMood {
 function OnomatopoeiaTactile({ grammar }: { grammar: GrammarItem }) {
   const mood = useMemo(() => resolveOnomaMood(grammar.pattern), [grammar.pattern]);
   const [taps, setTaps] = useState(0);
+  const [pressed, setPressed] = useState(false);
+  const [active, setActive] = useState(false);
+  const timerRef = useRef<number | null>(null);
   const meta = ONOMA_MOODS[mood];
+
+  const activate = () => {
+    setActive(true);
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+  };
+
+  const scheduleIdle = () => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setActive(false), 1400);
+  };
+
+  const release = () => {
+    setPressed(false);
+    scheduleIdle();
+  };
+
+  useEffect(() => () => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+  }, []);
 
   const tap = () => {
     setTaps((value) => value + 1);
+    activate();
+    scheduleIdle();
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
       try { navigator.vibrate(50); } catch { /* 未取得手勢前部分瀏覽器會拒絕震動 */ }
     }
   };
 
   return <>
-    <button
-      type="button"
-      className={`onoma-button onoma-${mood}`}
-      onClick={tap}
-      aria-label={`點擊感受「${grammar.pattern}」的語感`}
-    >
-      <span key={taps} className={`onoma-word ${taps > 0 ? 'is-tapped' : ''}`}>{grammar.pattern}</span>
-      <span className="onoma-tap-hint">👆 點我感受語感</span>
-    </button>
+    <div className="onoma-playground">
+      <CatComicPanel word={grammar.pattern} active={pressed || active} />
+      <button
+        type="button"
+        className={`onoma-button onoma-${mood}`}
+        onClick={tap}
+        onPointerDown={() => { setPressed(true); activate(); }}
+        onPointerUp={release}
+        onPointerLeave={() => { if (pressed) release(); }}
+        onPointerCancel={release}
+        aria-label={`點擊感受「${grammar.pattern}」的語感`}
+      >
+        <span key={taps} className={`onoma-word ${taps > 0 ? 'is-tapped' : ''}`}>{grammar.pattern}</span>
+        <span className="onoma-tap-hint">👆 點我感受語感</span>
+      </button>
+    </div>
     <div className="onoma-meta">
       <span className="onoma-mood">{meta.label}</span>
       <span className="onoma-count">{taps > 0 ? `已感受 ${taps} 次` : '點擊觸發彈性動畫'}</span>
