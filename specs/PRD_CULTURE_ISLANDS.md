@@ -1018,3 +1018,67 @@ PR 1A 必須確認：
 5. 重新整理或重新進入網站後，進度仍存在，舊島嶼、護照與衣櫃資料完整。
 最終工程原則： 三座文化島嶼是既有太陽島世界的擴充，不是平行系統。跨系統資料交換必須經 Adapter；靜態內容必須資料化；完成狀態必須可測試、可持久化、可冪等重試。
 
+---
+
+## 13. 擴充規格：和風職人體驗島 3D 互動工坊升級（v2.0 體驗強化）
+
+> **背景與目標：** 既有第 7.3 節之職人島小遊戲採用純 2D 俯視畫面，互動與完成後的立體展示感不足。本節規範在不更動 `CRAFTS` 資料契約、日語詞彙教學、獎勵解鎖（`avatarWardrobeAdapter`）與單元測試的前提下，將三項工藝升級為 **3D 互動工坊（Three.js / React Three Fiber）**，導入類似《愛里的心動料理（愛里のわくわく★クッキング）》之「斜角立體特寫、動作節奏特效、3D 成品 360° 鑑賞展示台」體驗。
+
+### 13.1 共通 3D 互動與效能規範（沿用第 6 節預算）
+*   **局部 Canvas 隔離：** 僅在開啟該工坊 Modal 時動態掛載輕量 `<Canvas>`（低面數幾何、共計 < 6,000 triangles，關閉即時高解析陰影），關閉 Modal 時必須完整 `dispose` 幾何與材質，避免累積 GPU 記憶體。
+*   **跨裝置統一操作：** 互動區必須同時支援滑鼠拖曳與手機直向觸控（`Pointer Events` + `touch-action: none`），3D 旋轉鑑賞與工藝操作手勢不得衝突（操作步驟中鎖定鏡頭，進入「完成鑑賞」步驟後自動解鎖 OrbitControls 360° 旋轉）。
+*   **低效能降級（Fallback）：** 若 WebGL 初始化失敗或處於低效能模式，可回退至既有 2D 互動模式完成領獎，確保不阻斷學習與換裝解鎖流程。
+
+---
+
+### 13.2 抹茶點茶 3D 升級規格（`MatchaWhiskGame.tsx`）
+*   **目標檔案：** `src/components/minigames/crafts/MatchaWhiskGame.tsx`、`src/components/islands/traditional-crafts/MatchaWorkshop.tsx`
+*   **3D 場景與鏡頭：**
+    *   採用 **45° 斜角特寫視角** 俯瞰和風木桌上的一隻立體樂燒黑茶碗（Low-Poly 車削幾何）與竹製茶筅（Chasen）。
+*   **三階段立體互動流程：**
+    1.  **篩粉（`add-powder`）**：茶篩在茶碗上方左右晃動，觸發綠色抹茶粉粒子（`InstancedMesh` / Points）飄落碗底形成粉堆。
+    2.  **注熱水（`pour-water`）**：3D 湯杓傾斜倒入熱水，碗內綠色茶湯液面上升，並升起半透明白色熱氣粒子。
+    3.  **料理節奏刷茶（`whisk`）**：
+        *   保留既有「移動速度與 X／Y 方向折返次數」判定邏輯（不看計時）。
+        *   玩家按住指標快速來回刷動時，3D 茶筅同步前後傾斜高速擺動，碗內液面產生波紋，**立體翡翠色綿密泡沫層隨完成度（0% → 100%）逐漸長高覆蓋茶湯**。
+        *   節奏達標時在茶碗周圍彈出漫畫風日文擬聲詞特效（`シャカシャカ！`、`ふわふわ！`）。
+*   **完成特寫（`completed`）**：鏡頭自動拉近並緩慢環繞茶碗一圈，展示表面綿密茶沫與和風茶托，允許玩家手動拖曳旋轉欣賞並領取「手作抹茶碗」。
+
+---
+
+### 13.3 練切和菓子 3D 升級規格（`WagashiSculptGame.tsx`）
+*   **目標檔案：** `src/components/minigames/crafts/WagashiSculptGame.tsx`、`src/components/islands/traditional-crafts/WagashiWorkshop.tsx`
+*   **3D 場景與鏡頭：**
+    *   木製和菓子作業台中央放置一顆高細分度立體練切麵團（`SphereGeometry` 壓扁變形），鏡頭採 **35° 俯視特寫**。
+*   **四階段立體捏塑流程：**
+    1.  **選季節（`choose-season`）**：春櫻（粉白漸層）、夏花火（水藍白漸層）、秋楓（橙紅漸層）、冬雪（純白淡藍漸層），即時切換 3D 麵團頂點漸層著色（Vertex Colors）。
+    2.  **畫圈揉捏（`shape-dough`）**：沿用既有累計繞行角度判定，3D 麵團隨揉捏進度從不規則起伏平滑收斂為飽滿圓潤的扁球體，木台同步旋轉。
+    3.  **三角棒立體壓紋（`press-pattern`）**：玩家從中心向外滑動壓出最多 5 道花瓣溝槽時，**動態修改 3D 網格頂點高度（Vertex Displacement）**，在和菓子表面真實壓出立體凹痕與花瓣稜線，並顯示立體木製三角棒沿路徑滑過。
+    4.  **點綴金箔（`add-decoration`）**：點擊或拖曳將 3 片立體金色薄片（帶微弱金屬反光材質）精準貼合在 3D 和菓子表面曲面法線上。
+*   **360° 和風漆器展示台（`completed`）**：完成後自動盛裝於和風黑漆木盤上，解鎖全角度 **360° 自由旋轉與縮放鑑賞**，讓玩家多角度欣賞親手壓出的花瓣立體陰影與金箔光澤。
+
+---
+
+### 13.4 藍染體驗 3D 升級規格（`IndigoDyeGame.tsx`）
+*   **目標檔案：** `src/components/minigames/crafts/IndigoDyeGame.tsx`、`src/components/islands/traditional-crafts/IndigoWorkshop.tsx`
+*   **3D 場景與鏡頭：**
+    *   染坊木地板上設置一座立體木箍大染缸（內含深靛藍染液面）與後方竹製晾布架。
+*   **四階段沉浸染布流程：**
+    1.  **摺布（`fold-fabric`）**：3D 白布塊隨選擇呈現「三角折（立體三角柱）」或「蛇腹折（手風琴波浪褶皺）」幾何造型。
+    2.  **綁橡皮筋（`tie-rubber-band`）**：沿用既有 1–3 條橡皮筋拖曳位置、角度與緊度參數，在 3D 摺疊布塊對應位置束上立體橡皮筋環並產生局部向內緊縮變形。
+    3.  **按住浸入 3D 染缸（`dye-fabric`）**：
+        *   玩家按住布塊往下拖入 3D 染缸液面下，觸發靛藍色液面波紋擴散；按住 0–5 秒期間（2 秒淺藍、4.2 秒深藍），布塊材質顏色即時由純白漸變為深靛藍。
+    4.  **展開並掛上 3D 晾布架飄動（`reveal-pattern`）**：
+        *   保留既有 deterministic 對稱花紋演算法（`foldType + dyeLevel + 橡皮筋陣列`），將生成的 SVG／Canvas 花紋輸出為 `CanvasTexture`。
+        *   拆開橡皮筋後，鏡頭拉遠至染坊竹架，**將這塊帶有玩家專屬花紋的藍染方巾掛上 3D 竹竿，並以簡易正弦波頂點動畫（Wind Sway）隨微風輕輕飄動**，同時支援拖曳旋轉檢視布料正反面與花紋細節。
+
+---
+
+### 13.5 職人島 3D 升級 PR 拆解（PR 5A / 5B / 5C）
+為避免單一 PR 修改量過大導致錯誤，必須拆分為三個獨立小 PR 依序合併：
+*   **PR 5A（抹茶 3D 料理特寫版）**：僅修改 `MatchaWhiskGame.tsx` 與 `MatchaWorkshop.tsx`。
+*   **PR 5B（和菓子 3D 立體壓紋＋360° 展示台）**：僅修改 `WagashiSculptGame.tsx` 與 `WagashiWorkshop.tsx`。
+*   **PR 5C（藍染 3D 染缸浸染＋竹架飄動展示）**：僅修改 `IndigoDyeGame.tsx` 與 `IndigoWorkshop.tsx`。
+*   **驗收標準**：每個 PR 合併前皆須通過 `npx tsc --noEmit`、`npm run test`（確保 `craftUnlocks.test.ts` 零回歸）與 `npm run build`。
+
+
