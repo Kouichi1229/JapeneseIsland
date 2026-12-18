@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-const WISH_BOX_URL = 'https://marshmallow-qa.com';
-const KOFI_URL = 'https://ko-fi.com';
+const WISH_BOX_URL = 'https://marshmallow-qa.com/hj134jvlr0nbzp3';
+const KOFI_URL = 'https://ko-fi.com/cyrus_japneseisland';
 
 /**
  * Header 右側的許願箱與贊助入口。
