@@ -364,8 +364,16 @@ function Landmark({ item, theme, walkMode = false }: { item: (typeof islands)[nu
       <mesh position={[0, 3.85, 0]} castShadow><coneGeometry args={[3.05, 7.1, 12, 5]} /><meshStandardMaterial color="#405a83" roughness={0.95} flatShading /></mesh>
       <JaggedSnowCap />
       <mesh position={[0, 3.3, 0]} rotation={[Math.PI / 2, 0.05, 0]}><torusGeometry args={[2.15, 0.48, 7, 28]} /><meshStandardMaterial color="#f6fbff" roughness={0.96} flatShading /></mesh>
-      {Array.from({ length: 7 }, (_, i) => <mesh key={i} position={[0, 0.66 + i * 0.12, 2.6 - i * 0.34]} castShadow><boxGeometry args={[0.56, 0.12, 0.35]} /><meshStandardMaterial color="#c4b99e" roughness={0.94} /></mesh>)}
-      {[0, 1, 2, 3].map((i) => <Torii key={i} position={[-0.95 + i * 0.62, 1.03 + i * 0.11, 2.12 - i * 0.44]} scale={0.37 + i * 0.035} />)}
+      {/* 山麓參道石階：沿圓錐表面高度配置，不再埋入山體 */}
+      {Array.from({ length: 7 }, (_, i) => {
+        const y = 0.66 + i * 0.18;
+        const surfaceZ = 3.05 * (7.4 - y) / 7.1;
+        return <mesh key={`fuji-step-${i}`} position={[0, y, surfaceZ + 0.12]} castShadow>
+          <boxGeometry args={[0.56, 0.12, 0.35]} />
+          <meshStandardMaterial color="#c4b99e" roughness={0.94} />
+        </mesh>;
+      })}
+      <Torii position={[0, 0.56, 3.55]} scale={0.95} />
       <group position={[0, 7.15, -0.1]} scale={0.58}>
         <mesh position={[0, 0.3, 0]}><boxGeometry args={[1, 0.6, 0.9]} /><meshStandardMaterial color="#f6ecd6" roughness={0.9} flatShading /></mesh>
         <mesh position={[0, 0.74, 0]} rotation={[0, Math.PI / 4, 0]} scale={[1.15, 1, 0.95]}><coneGeometry args={[0.5, 0.28, 4]} /><meshStandardMaterial color="#b83f32" roughness={0.85} flatShading /></mesh>
@@ -528,10 +536,10 @@ function Landmark({ item, theme, walkMode = false }: { item: (typeof islands)[nu
     </group>;
     case 'japan-map': return <GeographyHologramLandmark walkMode={walkMode} />;
     case 'shrine-goshuin': return <ShrineLandmark walkMode={walkMode} night={night} />;
-    case 'craft-workshops': return <group scale={Math.max(1, radius / 6.2)}>
-      {/* 和風職人體驗島：竹林茶室、木造染坊與町家菓子屋 */}
-      <CraftWorkshopLandmark night={night} />
-    </group>;
+    case 'craft-workshops':
+      // 石基壇與石階高度由 islandLayout.getCraftsTerrainHeight 決定，地標不再額外縮放，
+      // 讓角色走上去的 Y 座標與實際幾何完全一致。
+      return <CraftWorkshopLandmark night={night} />;
     case 'canal': return <group scale={Math.max(1, radius / 6)}>
       {/* 四季彩運河島：狹長藍色水道、和風小木橋與四季樹影 */}
       <mesh position={[0, 0.63, 0]}><boxGeometry args={[1.7, 0.08, 8.6]} /><meshStandardMaterial color="#5fb7cd" roughness={0.2} metalness={0.35} /></mesh>
@@ -776,7 +784,7 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
       <mesh position={[0.8, 0.59, -0.48]}><boxGeometry args={[0.28, 0.3, 0.06]} /><meshStandardMaterial color="#ffe59a" emissive="#ffc44d" emissiveIntensity={2.2} /></mesh>
     </>}
     {!mastered && theme === 'night' && <><mesh position={[-0.8, 0.59, -0.48]}><boxGeometry args={[0.26, 0.28, 0.06]} /><meshStandardMaterial color="#b8bdad" emissive="#ffcf68" emissiveIntensity={dimmed ? 0.1 : 1} /></mesh><mesh position={[0.8, 0.59, -0.48]}><boxGeometry args={[0.26, 0.28, 0.06]} /><meshStandardMaterial color="#b8bdad" emissive="#ffcf68" emissiveIntensity={dimmed ? 0.1 : 1} /></mesh></>}
-    {showLabel && <Html position={[0, grand ? 12.2 : item.landmarkType === 'energy-dome' ? 13.4 : item.landmarkType === 'fuji-tv' ? 7.2 : item.landmarkType === 'shrine-goshuin' ? 6.6 : item.landmarkType === 'japan-map' ? 5.1 : item.landmarkType === 'craft-workshops' ? 5.4 : 4.2, 0]} center distanceFactor={grand ? 24 : 18} zIndexRange={[10, 0]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
+    {showLabel && <Html position={[0, grand ? 12.2 : item.landmarkType === 'energy-dome' ? 13.4 : item.landmarkType === 'fuji-tv' ? 7.2 : item.landmarkType === 'shrine-goshuin' ? 6.6 : item.landmarkType === 'japan-map' ? 5.1 : item.landmarkType === 'craft-workshops' ? 4.4 : 4.2, 0]} center distanceFactor={grand ? 24 : 18} zIndexRange={[10, 0]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
       <button className={`island-float-label ${grand ? 'challenge-island-label' : ''} ${hover ? 'island-float-label-active' : ''}`} onClick={(event) => { event.stopPropagation(); onTravel(item.id); }}>
         <span className="island-label-title">{mastered ? '👑 ' : ''}{item.hidden ? (locked ? '🔒 ' : '✨ ') : ''}{grand ? 'N1～N5 綜合試煉神殿' : item.name}<i className={`season-badge season-${item.season}`} title={`${seasonStyle.label}季`}>{seasonStyle.icon}</i></span><small>{item.prefecture} · {item.landmarkName}{completion > 0 ? ` · ${completion}%` : ''}</small>
       </button>

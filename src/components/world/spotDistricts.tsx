@@ -856,8 +856,8 @@ export function SpotDistrict({ id }: { id: string }) {
         <ToriiGate position={[0, 0, 2.1]} scale={0.75} />
         <ShrineHall position={[0, 0, -1.0]} scale={0.85} body="#f6ecd6" roof={C.vermilionDark} />
         <ChimeCorridor position={[0, 0, 0.6]} />
-        <PineTree position={[-1.8, 0, -1.6]} scale={0.9} />
-        <PineTree position={[1.8, 0, -1.6]} scale={0.9} />
+        <StoneLantern position={[-1.75, 0, -1.7]} scale={0.85} />
+        <StoneLantern position={[1.75, 0, -1.7]} scale={0.85} />
       </group>;
     case 'condition-spot-1':
       return <group>

@@ -54,9 +54,65 @@ export function getShrineTerrainHeight(x: number, z: number): number {
 /** 舊名稱保留給既有呼叫端；新程式碼請使用 getShrineTerrainHeight。 */
 export const shrineTerrainHeight = getShrineTerrainHeight;
 
+/** 職人島三棟工坊共用石基壇與前方石階的幾何常數（場景與碰撞高度共用）。 */
+export const CRAFTS_PLATEAU_Y = ISLAND_SURFACE_Y + 0.7;
+export const CRAFTS_PLATEAU_HALF_WIDTH = 3.6;
+export const CRAFTS_PLATEAU_MIN_Z = -2.7;
+export const CRAFTS_PLATEAU_MAX_Z = 2.7;
+export const CRAFTS_PLATEAU_CENTER_Z = (CRAFTS_PLATEAU_MIN_Z + CRAFTS_PLATEAU_MAX_Z) / 2;
+export const CRAFTS_STAIR_HALF_WIDTH = 1.5;
+export const CRAFTS_STAIR_START_Z = 3.9;
+export const CRAFTS_STAIR_END_Z = CRAFTS_PLATEAU_MAX_Z;
+export const CRAFTS_STAIR_STEPS = 8;
+
+/** 三棟工坊本體（不可穿越）；半徑收在牆面，讓角色能站到店門口。 */
+export const CRAFTS_WORKSHOP_OBSTACLES = [
+  { x: -1.9, z: CRAFTS_PLATEAU_CENTER_Z + 1.25, radius: 1.3 },
+  { x: 0, z: CRAFTS_PLATEAU_CENTER_Z - 1.5, radius: 1.55 },
+  { x: 1.9, z: CRAFTS_PLATEAU_CENTER_Z + 1.25, radius: 1.3 },
+] as const;
+
+/**
+ * 職人島地形高度：前方石階為連續斜坡，三棟工坊所在的石基壇為平面。
+ * 角色沿石階走上平台時 Y 座標隨坡度平滑抬升，不會再穿模進台階。
+ */
+export function getCraftsTerrainHeight(x: number, z: number): number {
+  if (Math.abs(x) <= CRAFTS_STAIR_HALF_WIDTH && z >= CRAFTS_STAIR_END_Z && z <= CRAFTS_STAIR_START_Z) {
+    const t = (CRAFTS_STAIR_START_Z - z) / (CRAFTS_STAIR_START_Z - CRAFTS_STAIR_END_Z);
+    return ISLAND_SURFACE_Y + (CRAFTS_PLATEAU_Y - ISLAND_SURFACE_Y) * Math.min(1, Math.max(0, t));
+  }
+  if (Math.abs(x) <= CRAFTS_PLATEAU_HALF_WIDTH && z >= CRAFTS_PLATEAU_MIN_Z && z <= CRAFTS_PLATEAU_MAX_Z) {
+    return CRAFTS_PLATEAU_Y;
+  }
+  return ISLAND_SURFACE_Y;
+}
+
+/** 川越島冰川神社前的江戶風鈴迴廊與鯛魚籤箱（島嶼本地座標）。 */
+export const KAWAGOE_CORRIDOR = {
+  x: 5.9,
+  z: 1.45,
+  length: 7.2,
+  halfWidth: 1.05,
+  bays: 6,
+} as const;
+export const KAWAGOE_TAI_BOXES = [
+  { x: 4.35, z: 2.95, rotation: -0.22 },
+  { x: 7.25, z: 2.95, rotation: 0.22 },
+] as const;
+
+/** 風鈴迴廊柱位（場景與碰撞共用）。 */
+export function kawagoeCorridorPosts(): { x: number; z: number }[] {
+  const { x, z, length, halfWidth, bays } = KAWAGOE_CORRIDOR;
+  return Array.from({ length: bays + 1 }, (_, index) => {
+    const postX = x - length / 2 + (length / bays) * index;
+    return [{ x: postX, z: z - halfWidth }, { x: postX, z: z + halfWidth }];
+  }).flat();
+}
+
 /** 玩家實際站立高度（世界座標需再乘上觀光場景的 SCALE）。 */
 export function islandGroundHeight(island: Island, x: number, z: number): number {
   if (island.landmarkType === 'shrine-goshuin') return getShrineTerrainHeight(x, z);
+  if (island.landmarkType === 'craft-workshops') return getCraftsTerrainHeight(x, z);
   return ISLAND_SURFACE_Y;
 }
 
@@ -108,8 +164,16 @@ export function islandObstacles(island: Island, includeSpots = false): IslandObs
   } else if (island.landmarkType === 'japan-map') {
     // 大型全像投影底座：角色可沿底座外圍仰望懸浮列島。
     obstacles.push({ x: 0, z: 0, radius: 3.2 });
+  } else if (island.landmarkType === 'craft-workshops') {
+    // 石階與基壇保持可步行，只阻擋三棟工坊本體，讓角色能走到店門口。
+    for (const workshop of CRAFTS_WORKSHOP_OBSTACLES) obstacles.push(workshop);
   } else {
     obstacles.push({ x: 0, z: 0, radius: Math.max(1.05, radius * 0.15) });
+  }
+  if (island.landmarkType === 'kawagoe-clock') {
+    // 風鈴迴廊立柱與鯛魚籤箱不可穿越；廊下通道保持暢通。
+    for (const post of kawagoeCorridorPosts()) obstacles.push({ x: post.x, z: post.z, radius: 0.14 });
+    for (const box of KAWAGOE_TAI_BOXES) obstacles.push({ x: box.x, z: box.z, radius: 0.5 });
   }
   if (includeSpots) {
     for (const spot of island.spots) obstacles.push({ x: spot.offset[0], z: spot.offset[1], radius: 1.05 });
