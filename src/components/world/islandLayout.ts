@@ -33,6 +33,11 @@ export const SHRINE_TERRACES = [
   { bottomRadius: SHRINE_TERRACE_2_RADIUS, topRadius: SHRINE_PLATEAU_RADIUS, bottomY: SHRINE_TERRACE_2_Y, topY: SHRINE_PLATEAU_Y, color: '#6f9860' },
 ] as const;
 
+/** 外部 3D 神社島的繪馬掛所與籤詩亭位置（島嶼本地座標）。 */
+export const SHRINE_EMA_RACK_POSITION: [number, number] = [5.9, 0.6];
+export const SHRINE_OMIKUJI_POSITION: [number, number] = [-5.9, 0.6];
+export const SHRINE_SHAMUSHO_POSITION: [number, number] = [6, 4.35];
+
 /** 神社島階梯山丘高度：中央石階為連續斜坡，兩側為三層低面數台地。 */
 export function getShrineTerrainHeight(x: number, z: number): number {
   if (Math.abs(x) <= SHRINE_STAIR_HALF_WIDTH && z >= SHRINE_STAIR_END_Z && z <= SHRINE_STAIR_START_Z) {
@@ -96,6 +101,10 @@ export function islandObstacles(island: Island, includeSpots = false): IslandObs
   if (island.landmarkType === 'shrine-goshuin') {
     // 中央改為可步行的石階山丘；只阻擋山頂拜殿本體，讓角色能走到賽錢箱前參拜。
     obstacles.push({ x: 0, z: SHRINE_MOUND_Z, radius: 1.75 });
+    // 外部 3D 島嶼的繪馬掛所與籤詩亭本體不可穿越，光圈仍留在外圍可踩。
+    obstacles.push({ x: SHRINE_EMA_RACK_POSITION[0], z: SHRINE_EMA_RACK_POSITION[1], radius: 0.7 });
+    obstacles.push({ x: SHRINE_OMIKUJI_POSITION[0], z: SHRINE_OMIKUJI_POSITION[1], radius: 0.8 });
+    obstacles.push({ x: SHRINE_SHAMUSHO_POSITION[0], z: SHRINE_SHAMUSHO_POSITION[1], radius: 0.75 });
   } else if (island.landmarkType === 'japan-map') {
     // 大型全像投影底座：角色可沿底座外圍仰望懸浮列島。
     obstacles.push({ x: 0, z: 0, radius: 3.2 });

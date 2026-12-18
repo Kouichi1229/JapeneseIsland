@@ -212,6 +212,16 @@ export interface EmaWish {
   createdAtISO: string;
 }
 
+/** 日本神籤運勢等級；由大吉到凶共六種。 */
+export type OmikujiFortuneId = "daikichi" | "chukichi" | "shokichi" | "kichi" | "suekichi" | "kyo";
+
+/** 玩家綁在神社綁籤架上的白色紙籤（寫入既有 `jli-progress`）。 */
+export interface OmikujiTie {
+  id: string;
+  fortune: OmikujiFortuneId;
+  createdAtISO: string;
+}
+
 /** 御守錦袋的圖紋主題，對應原創 SVG 插畫。 */
 export type OmamoriMotif = "study" | "matchmaking" | "traffic" | "exam" | "fortune";
 

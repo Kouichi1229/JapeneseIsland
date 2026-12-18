@@ -2811,3 +2811,69 @@ html[data-theme="night-sea"] .flashcard-quiz .fillin-submit{background:linear-gr
 .kana-writing-hint{margin:0;font-size:.78rem;line-height:1.6;color:#a9bccd;min-height:2.4em}
 @media(max-width:800px){.kana-writing-body{grid-template-columns:1fr}.kana-writing-stage{max-width:100%}.kana-writing-picker{grid-template-columns:repeat(7,minmax(0,1fr));max-height:210px}}
 @media(max-width:480px){.kana-writing{padding:13px}.kana-writing-head h3{font-size:1.15rem}.kana-writing-picker{grid-template-columns:repeat(6,minmax(0,1fr))}.kana-writing-actions button{font-size:.75rem;padding:7px 9px}}
+
+/* 外部 3D 神社島互動設施標籤（繪馬掛所／籤詩亭／綁籤架／社務所） */
+.shrine-walk-label{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border:1px solid #d9c8a6;border-radius:999px;background:#fffdf4;color:#5b4a30;font-size:11px;font-weight:900;white-space:nowrap;box-shadow:0 4px 14px #18364a33}
+.shrine-walk-label.is-ema{background:#fff7e0;border-color:#e0b96a;color:#6b4a1f}
+.shrine-walk-label.is-omikuji{background:#eefaff;border-color:#8fd3ea;color:#1f5a70}
+.shrine-walk-label.is-tie{background:#ffffff;border-color:#d7c9b4;color:#5c4b38;font-size:10px}
+.shrine-walk-label.is-shamusho{background:#fff2ea;border-color:#d98f6c;color:#7a3220}
+html[data-theme="night-sea"] .shrine-walk-label{background:rgba(15,23,42,.9);border-color:#475569;color:#e2e8f0}
+.walk-shamusho-button{background:linear-gradient(135deg,#fff6e0,#ffe7cc);border-color:#e0b96a;color:#7a4a12}
+.walk-shamusho-button:hover{background:linear-gradient(135deg,#ffe9bf,#ffd6a8)}
+html[data-theme="night-sea"] .walk-shamusho-button{background:#1E293B;border-color:#475569;color:#FDE68A}
+
+/* 籤詩亭 Modal */
+.omikuji-modal{width:min(720px,100%);max-height:min(92vh,920px);overflow-y:auto}
+.omikuji-copy{margin:0 0 12px;font-size:.84rem;line-height:1.7;color:#4b5b60}
+.omikuji-meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;font-size:.76rem;color:#5c6b70}
+.omikuji-meta span{padding:5px 10px;border:1px solid #d8e4e0;border-radius:999px;background:#f7fbfa}
+.omikuji-meta .is-free{border-color:#7fcbb8;background:#e9fbf5;color:#0f766e;font-weight:900}
+.omikuji-draw-row{display:flex;align-items:center;gap:14px;margin:0 0 12px;padding:12px 14px;border:1px solid #cfe3dd;border-radius:16px;background:linear-gradient(135deg,#f2fbf8,#fff8e6)}
+.omikuji-cup{position:relative;flex:0 0 76px;height:82px;display:grid;place-items:center;filter:drop-shadow(0 6px 10px #1b3b3533)}
+.omikuji-cup-body{font-size:2.7rem;line-height:1;transform:rotate(-6deg)}
+.omikuji-cup-stick{position:absolute;top:6px;width:4px;height:26px;border-radius:3px;background:#e9d8ad;box-shadow:0 0 0 1px #c9b183 inset}
+.omikuji-cup-stick:nth-child(2){left:28px;transform:rotate(-14deg)}
+.omikuji-cup-stick:nth-child(3){left:37px;transform:rotate(4deg)}
+.omikuji-cup-stick:nth-child(4){left:46px;transform:rotate(17deg)}
+.omikuji-cup.is-shaking{animation:omikuji-shake .18s ease-in-out infinite}
+.omikuji-draw-button{flex:1}
+.omikuji-shaking-note{margin:0 0 12px;text-align:center;font-size:.78rem;font-weight:800;color:#1f6b62}
+.omikuji-result{margin:0 0 14px;padding:14px 16px;border:2px solid #e3cda2;border-radius:18px;background:linear-gradient(160deg,#fffdf6,#fdf3df);text-align:center}
+.omikuji-result.is-unlucky{border-color:#a9b6c8;background:linear-gradient(160deg,#f8fafc,#eef2f7)}
+.omikuji-result-label{margin:0;font-size:2.5rem;font-weight:900;letter-spacing:.12em;line-height:1.1}
+.omikuji-result-label-zh{margin:2px 0 10px;font-size:.74rem;font-weight:800;color:#7a6a52;letter-spacing:.08em}
+.omikuji-poem-ja{margin:0;font-size:1rem;font-weight:900;color:#3c4b50}
+.omikuji-poem-zh{margin:2px 0 10px;font-size:.78rem;color:#6a7478}
+.omikuji-study{padding:10px 12px;border-radius:12px;background:#ffffffb8;border:1px dashed #cbdcd6;text-align:left}
+.omikuji-study-title{margin:0 0 4px;font-size:.74rem;font-weight:900;color:#1f6b62}
+.omikuji-study-ja{margin:0;font-size:.8rem;line-height:1.65;color:#3c4b50}
+.omikuji-study-zh{margin:3px 0 0;font-size:.74rem;line-height:1.6;color:#6a7478}
+.omikuji-unlucky-tip{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#eef6ff;color:#3b5a72;font-size:.76rem;line-height:1.6}
+.omikuji-result-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.omikuji-tied-note{margin:10px 0 0;font-size:.76rem;font-weight:800;color:#0f766e}
+.omikuji-notice{margin:0 0 12px;padding:8px 10px;border-radius:10px;background:#fff4e0;color:#7a4a12;font-size:.78rem;font-weight:800}
+.omikuji-tie-anim{position:relative;height:76px;margin:12px auto 0;width:130px}
+.omikuji-tie-strip{position:absolute;left:50%;top:0;width:14px;height:58px;margin-left:-7px;border-radius:3px;background:linear-gradient(180deg,#fffdf6,#efe6d2);box-shadow:0 2px 6px #0000001f;transform-origin:top center;animation:omikuji-fold .95s ease-in forwards}
+.omikuji-tie-knot{position:absolute;left:50%;top:44px;width:22px;height:14px;margin-left:-11px;border:3px solid #f7f2e5;border-radius:50%;background:#fffdf6;box-shadow:0 2px 8px #00000026;animation:omikuji-knot .95s ease-out forwards}
+.omikuji-tie-anim.tied .omikuji-tie-strip{animation:none;opacity:0}
+.omikuji-tie-anim.tied .omikuji-tie-knot{animation:none}
+.omikuji-tie-list{margin:0 0 12px;padding:10px 12px;border:1px solid #e0e7e4;border-radius:14px;background:#fbfdfc}
+.omikuji-tie-list h3{margin:0 0 8px;font-size:.82rem;color:#3c4b50}
+.omikuji-tie-list ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.omikuji-tie-list li{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid #e2dccd;border-radius:999px;background:#fff}
+.omikuji-tie-list small{font-size:.66rem;color:#7a858a}
+.omikuji-tie-chip{font-size:.72rem;font-weight:900;color:#4a3a2c}
+.omikuji-tie-chip.is-kyo,.omikuji-tie-chip.is-suekichi{color:#556070}
+.omikuji-disclaimer{margin:0;font-size:.7rem;line-height:1.6;color:#7a858a}
+@keyframes omikuji-shake{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-2px,1px) rotate(-4deg)}50%{transform:translate(2px,-1px) rotate(4deg)}75%{transform:translate(-1px,-1px) rotate(-2deg)}}
+@keyframes omikuji-fold{0%{transform:rotate(0) scaleY(1);opacity:1}55%{transform:rotate(24deg) scaleY(.62);opacity:1}100%{transform:rotate(48deg) scaleY(.2);opacity:0}}
+@keyframes omikuji-knot{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.25);opacity:1}100%{transform:scale(1);opacity:1}}
+@media (max-width:640px){
+  .omikuji-draw-row{flex-direction:column;align-items:stretch;text-align:center}
+  .omikuji-cup{margin:0 auto}
+  .omikuji-result-label{font-size:2rem}
+}
+.shrine-walk-label{cursor:pointer;font-family:inherit}
+.shrine-walk-label:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.shrine-walk-label.is-tie{cursor:default}
