@@ -1,4 +1,4 @@
-import type { Island, IslandSeason } from '../../types';
+import type { Island, IslandSeason, IslandSpot } from '../../types';
 
 export const SEASON_STYLE = {
   spring: { grass: '#9bbf83', rim: '#d7b3b4', flower: '#edacc0', icon: '🌸', label: '春' },
@@ -154,8 +154,11 @@ export function getMiyajimaTerrainHeight(x: number, z: number): number {
   return ISLAND_SURFACE_Y + rise * t;
 }
 
-/** 京都島內「二年坂・三年坂」地標旁的傳送光圈位置（島嶼本地座標）。 */
-export const KYOTO_SLOPE_PORTAL_OFFSET: [number, number] = [-2, 3.1];
+/**
+ * 京都島內「二年坂・三年坂」地標旁的傳送光圈位置（島嶼本地座標）：
+ * 位於西南町家老街的入口前方，與老街、八坂塔步道保持安全距離。
+ */
+export const KYOTO_SLOPE_PORTAL_OFFSET: [number, number] = [-7.6, 4.5];
 
 /**
  * 京都二年坂・三年坂：整座島化為由前（+Z）向後（-Z）階梯式抬升的東山町家坡道。
@@ -287,6 +290,147 @@ export const KYOTO_STREET_LAMPS = [
   { x: 2.35, z: -7.7 },
 ];
 
+/* ------------------------------------------------------------------ *
+ * 京都島（五十音初心島）：三大景點分區
+ * 場景網格（WorldScene 的 KanaIslandScenery）、NPC 動線與碰撞都共用此區常數，
+ * 因此鳥居柱、町家牆面、五重塔與步道永遠對齊，不會互相穿模。
+ * ------------------------------------------------------------------ */
+
+/** 島中央石板圓環：步道由此放射到三大景點，並以 +Z 入口廣場為起點。 */
+export const KANA_CENTER_PLAZA_RADIUS = 1.9;
+
+/** 東北區：伏見稻荷大社・千本鳥居的參道隧道。 */
+export const KANA_TORII_TUNNEL = {
+  start: [3.2, 4.6] as [number, number],
+  end: [6, -3.2] as [number, number],
+  count: 10,
+  /** 兩側柱子內側淨寬，遠大於角色碰撞直徑（0.56）。 */
+  opening: 1.8,
+  /** 參道石板半寬。 */
+  pathHalfWidth: 1.15,
+} as const;
+
+/** 鳥居構件尺寸：總高 1.98，約為登島角色身高的 2.1 倍。 */
+export const KANA_TORII = {
+  pillarHeight: 1.78,
+  pillarWidth: 0.16,
+  pillarOffset: KANA_TORII_TUNNEL.opening / 2 + 0.08,
+  kasagiHeight: 0.2,
+  kasagiDepth: 0.4,
+  kasagiOverhang: 0.22,
+  nukiY: 1.32,
+  nukiHeight: 0.12,
+} as const;
+
+export type KanaToriiPlacement = { x: number; z: number; yaw: number };
+
+/** 沿參道等距排列的鳥居（場景與碰撞共用同一份座標）。 */
+export function kanaToriiPlacements(): KanaToriiPlacement[] {
+  const [startX, startZ] = KANA_TORII_TUNNEL.start;
+  const [endX, endZ] = KANA_TORII_TUNNEL.end;
+  const yaw = Math.atan2(endX - startX, endZ - startZ);
+  return Array.from({ length: KANA_TORII_TUNNEL.count }, (_, index) => {
+    const t = index / (KANA_TORII_TUNNEL.count - 1);
+    return { x: startX + (endX - startX) * t, z: startZ + (endZ - startZ) * t, yaw };
+  });
+}
+
+/** 第一座鳥居前的石板前庭：串接中央步道與參道。 */
+export const KANA_TORII_FORECOURT_RADIUS = 1.7;
+
+/** 參道沿線座標：t=0 為第一座鳥居、t=1 為最後一座，lateral 為右手法向量位移。 */
+export function kanaTunnelPoint(t: number, lateral = 0): { x: number; z: number } {
+  const [startX, startZ] = KANA_TORII_TUNNEL.start;
+  const [endX, endZ] = KANA_TORII_TUNNEL.end;
+  const dx = endX - startX;
+  const dz = endZ - startZ;
+  const length = Math.hypot(dx, dz);
+  return {
+    x: startX + dx * t + (dz / length) * lateral,
+    z: startZ + dz * t - (dx / length) * lateral,
+  };
+}
+
+const KANA_TUNNEL_YAW = Math.atan2(
+  KANA_TORII_TUNNEL.end[0] - KANA_TORII_TUNNEL.start[0],
+  KANA_TORII_TUNNEL.end[1] - KANA_TORII_TUNNEL.start[1],
+);
+
+/** 參道終點打卡空地的左右一對狐狸石像（面向打卡光圈）。 */
+const KANA_COURTYARD_T = 1.115;
+export const KANA_FOX_STATUES: { x: number; z: number; yaw: number }[] = [1.35, -1.35].map((lateral) => ({
+  ...kanaTunnelPoint(KANA_COURTYARD_T, lateral),
+  yaw: lateral > 0 ? KANA_TUNNEL_YAW - Math.PI / 2 : KANA_TUNNEL_YAW + Math.PI / 2,
+}));
+
+/** 東北區：參道終點的拜殿本體（不可穿越）。 */
+export const KANA_SHRINE_HALL = { x: 3.3, z: -5.3, width: 2.0, depth: 1.4, yaw: 0.91 } as const;
+
+/** 西北區：八坂塔（法觀寺）五重塔。 */
+export const KANA_PAGODA = { x: -5, z: -5.4, baseHalfWidth: 1.1 } as const;
+
+/** 西南區：白牆黑瓦的町家老街，正面朝 +X 面向中央步道。 */
+export const KANA_MACHIYA = [
+  { x: -7.9, z: 2.55, halfWidth: 0.68, halfDepth: 0.7, palette: 'cream' },
+  { x: -7.9, z: 0.85, halfWidth: 0.68, halfDepth: 0.7, palette: 'indigo' },
+  { x: -7.9, z: -0.85, halfWidth: 0.68, halfDepth: 0.7, palette: 'red' },
+  { x: -7.9, z: -2.55, halfWidth: 0.68, halfDepth: 0.7, palette: 'cream' },
+] as const;
+
+/** 八坂塔周圍的櫻花樹。 */
+export const KANA_CHERRY_TREES = [
+  { x: -7.9, z: -4.9, scale: 1.05 },
+  { x: -2.6, z: -6.6, scale: 0.95 },
+];
+
+/** 步道與八坂塔前的石燈籠（全部落在步道外側，不擋通行）。 */
+export const KANA_STONE_LANTERNS = [
+  { ...kanaTunnelPoint(0.14, -1.9) },
+  { ...kanaTunnelPoint(0.62, -1.9) },
+  { x: -3.2, z: -3.4 },
+  { x: -6.4, z: -3.6 },
+];
+
+/** 三大景點之間的石板步道（由中央圓環放射）。 */
+export const KANA_PATHS = [
+  { from: [0, 0], to: [0, 6.2], width: 1.1 },
+  { from: [0, 0], to: [1.8, 5.4], width: 0.9 },
+  { from: [0, 0], to: [-5.4, 1.6], width: 1 },
+  { from: [0, 0], to: [-4.4, -2.6], width: 1 },
+] as const;
+
+/** 觀光客 NPC 的導覽動線：入口廣場 → 町家老街 → 八坂塔 → 千本鳥居隧道。 */
+export const KANA_TOURIST_ROUTE: [number, number][] = [
+  [0, 6],
+  [0, 1.2],
+  [-4.6, 1.8],
+  [-4.2, -2.2],
+  [0, -0.4],
+  [3.2, 4.4],
+  [5.6, -2.2],
+  [0.2, 0.6],
+];
+
+/** 特產店與導覽巫女的站位（皆在步道旁的空地）。 */
+export const KANA_SHOP = { x: 7.6, z: 3 } as const;
+export const KANA_GUIDE = { x: -1.2, z: 5.2 } as const;
+
+/** 三大打卡點座標：鳥居隧道終點、町家老街入口、八坂塔前。 */
+export const KANA_SPOT_OFFSETS: Record<string, [number, number]> = {
+  'kana-spot-1': [6.2, -4.1],
+  'kana-spot-2': [-5.4, 1.6],
+  'kana-spot-3': [-4.4, -2.6],
+};
+
+/** 京都島的打卡點改用島上實際景點座標；其餘島嶼直接回傳原始資料。 */
+export function resolveIslandSpots(island: Island): IslandSpot[] {
+  if (island.id !== 'kana-island') return island.spots;
+  return island.spots.map((spot) => {
+    const offset = KANA_SPOT_OFFSETS[spot.id];
+    return offset ? { ...spot, offset: [offset[0], offset[1]] as [number, number] } : spot;
+  });
+}
+
 /** 川越島冰川神社前的江戶風鈴迴廊與鯛魚籤箱（島嶼本地座標）。 */
 export const KAWAGOE_CORRIDOR = {
   x: 5.9,
@@ -331,11 +475,13 @@ export function treeLayout(radius: number, spots: { offset: [number, number] }[]
   });
 }
 
-export function islandShopPosition(radius: number): [number, number] {
+export function islandShopPosition(radius: number, island?: Island): [number, number] {
+  if (island?.id === 'kana-island') return [KANA_SHOP.x, KANA_SHOP.z];
   return [radius * 0.52, -radius * 0.5];
 }
 
-export function islandNpcPosition(radius: number): [number, number] {
+export function islandNpcPosition(radius: number, island?: Island): [number, number] {
+  if (island?.id === 'kana-island') return [KANA_GUIDE.x, KANA_GUIDE.z];
   return [0, radius * 0.5];
 }
 
@@ -347,27 +493,64 @@ export function islandSpawnPoint(radius: number): [number, number] {
 export type IslandObstacle = { x: number; z: number; radius: number };
 
 /**
+ * 京都島三大景點分區的實體碰撞：鳥居左右柱、町家牆面、五重塔、拜殿、狐狸石像與石燈籠。
+ * 鳥居隧道中央完全淨空，角色可從第一座走到最後一座。
+ */
+function kanaIslandObstacles(island: Island, includeSpots: boolean): IslandObstacle[] {
+  const radius = island.radius ?? 3.5;
+  const obstacles: IslandObstacle[] = [];
+  for (const torii of kanaToriiPlacements()) {
+    const offsetX = Math.cos(torii.yaw) * KANA_TORII.pillarOffset;
+    const offsetZ = -Math.sin(torii.yaw) * KANA_TORII.pillarOffset;
+    obstacles.push({ x: torii.x + offsetX, z: torii.z + offsetZ, radius: 0.12 });
+    obstacles.push({ x: torii.x - offsetX, z: torii.z - offsetZ, radius: 0.12 });
+  }
+  for (const fox of KANA_FOX_STATUES) obstacles.push({ x: fox.x, z: fox.z, radius: 0.34 });
+  obstacles.push({ x: KANA_SHRINE_HALL.x, z: KANA_SHRINE_HALL.z, radius: 1.15 });
+  obstacles.push({ x: KANA_PAGODA.x, z: KANA_PAGODA.z, radius: 1.5 });
+  for (const house of KANA_MACHIYA) {
+    // 每棟町家用兩顆碰撞圓覆蓋牆體，角色可貼近店門口但不會走進屋內。
+    for (const offset of [-house.halfWidth * 0.55, house.halfWidth * 0.55]) {
+      obstacles.push({ x: house.x, z: house.z + offset, radius: house.halfDepth + 0.05 });
+    }
+  }
+  for (const tree of KANA_CHERRY_TREES) obstacles.push({ x: tree.x, z: tree.z, radius: 0.3 });
+  for (const lantern of KANA_STONE_LANTERNS) obstacles.push({ x: lantern.x, z: lantern.z, radius: 0.22 });
+  for (const tree of treeLayout(radius, resolveIslandSpots(island))) obstacles.push({ x: tree.x, z: tree.z, radius: 0.26 });
+  const [shopX, shopZ] = islandShopPosition(radius, island);
+  obstacles.push({ x: shopX, z: shopZ, radius: 0.45 });
+  if (includeSpots) {
+    for (const spot of resolveIslandSpots(island)) obstacles.push({ x: spot.offset[0], z: spot.offset[1], radius: 0.8 });
+  }
+  return obstacles;
+}
+
+/**
  * 島上不可穿越的物件（中央地標、樹木、特產店，必要時含景點街區）。
  * 碰撞半徑刻意收得很小，只阻擋實體牆面，避免小人被卡在島中央。
  */
 export function islandObstacles(island: Island, includeSpots = false, walkMode = false): IslandObstacle[] {
   const radius = island.radius ?? 3.5;
   const obstacles: IslandObstacle[] = [];
-  if (island.id === 'kana-island' && walkMode) {
-    // 町家以兩顆碰撞圓覆蓋正面牆體，角色可貼近店門口但不會走進屋內。
-    for (const machiya of KYOTO_MACHIYA) {
-      const x = kyotoMachiyaX(machiya);
-      for (const offset of [-machiya.width * 0.28, machiya.width * 0.28]) {
-        obstacles.push({ x, z: machiya.z + offset, radius: machiya.depth * 0.52 });
+  if (island.id === 'kana-island') {
+    // 二年坂・三年坂獨立沙盒沿用坡道町家的碰撞（沙盒幾何來自 KYOTO_MACHIYA）。
+    if (walkMode) {
+      for (const machiya of KYOTO_MACHIYA) {
+        const x = kyotoMachiyaX(machiya);
+        for (const offset of [-machiya.width * 0.28, machiya.width * 0.28]) {
+          obstacles.push({ x, z: machiya.z + offset, radius: machiya.depth * 0.52 });
+        }
       }
+      for (const tree of KYOTO_CHERRY_TREES) obstacles.push({ x: tree.x, z: tree.z, radius: 0.3 });
+      for (const lamp of KYOTO_STREET_LAMPS) obstacles.push({ x: lamp.x, z: lamp.z, radius: 0.12 });
+      for (const lantern of KYOTO_STONE_LANTERNS) obstacles.push({ x: lantern.x, z: lantern.z, radius: 0.22 });
+      obstacles.push({ x: KYOTO_SHRINE_POSITION.x, z: KYOTO_SHRINE_POSITION.z, radius: KYOTO_SHRINE_POSITION.radius });
+      return obstacles;
     }
-    for (const tree of KYOTO_CHERRY_TREES) obstacles.push({ x: tree.x, z: tree.z, radius: 0.3 });
-    for (const lamp of KYOTO_STREET_LAMPS) obstacles.push({ x: lamp.x, z: lamp.z, radius: 0.12 });
-    for (const lantern of KYOTO_STONE_LANTERNS) obstacles.push({ x: lantern.x, z: lantern.z, radius: 0.22 });
-    obstacles.push({ x: KYOTO_SHRINE_POSITION.x, z: KYOTO_SHRINE_POSITION.z, radius: KYOTO_SHRINE_POSITION.radius });
-    return obstacles;
+    // 大世界與登島漫遊：三大景點分區的實體碰撞。
+    return kanaIslandObstacles(island, includeSpots);
   }
-  const [shopX, shopZ] = islandShopPosition(radius);
+  const [shopX, shopZ] = islandShopPosition(radius, island);
   obstacles.push({ x: shopX, z: shopZ, radius: 0.42 });
   for (const tree of treeLayout(radius, island.spots)) obstacles.push({ x: tree.x, z: tree.z, radius: 0.26 });
   if (island.landmarkType === 'shrine-goshuin') {

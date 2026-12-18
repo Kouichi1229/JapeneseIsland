@@ -18,11 +18,14 @@ import { NIGHT_FOG } from './nightLighting';
 import {
   GEOGRAPHY_HOLOGRAM_FLOAT_HEIGHT,
   ISLAND_SURFACE_Y,
+  KANA_TOURIST_ROUTE,
   KYOTO_SLOPE_PORTAL_OFFSET,
   islandGroundHeight,
+  islandNpcPosition,
   islandShopPosition,
   islandSpawnPoint,
   resolveIslandPosition,
+  resolveIslandSpots,
 } from './islandLayout';
 
 /** 單島觀光箱庭：地形放大倍率 */
@@ -156,9 +159,8 @@ function TouristNpc({ island, index, player }: { island: Island; index: number; 
     const radius = island.radius ?? 3.5;
     const groundAt = (x: number, z: number) => islandGroundHeight(island, x / SCALE, z / SCALE) * SCALE;
     if (island.id === 'kana-island') {
-      // 京都坡道：觀光客沿中央石階上下走，不會穿進兩側町家。
-      return [7.4, 4.2, 1.0, -2.2, -5.6, -7.8].map((localZ, index) => {
-        const localX = index % 2 === 0 ? -0.85 : 0.85;
+      // 京都島：觀光客沿三大景點的石板步道走一圈，並實際穿過千本鳥居隧道。
+      return KANA_TOURIST_ROUTE.map(([localX, localZ]) => {
         const x = localX * SCALE;
         const z = localZ * SCALE;
         return new THREE.Vector3(x, groundAt(x, z), z);
@@ -328,6 +330,8 @@ export default function IslandWalkScene({
   const [npcConversation, setNpcConversation] = useState<{ islandId: string; line: string } | null>(null);
   const { camera } = useThree();
   const shop = shopByIslandId[island.id];
+  // 京都島的打卡點改用三大景點分區的實際座標，與碰撞箱、步道共用同一份資料。
+  const spots = useMemo(() => resolveIslandSpots(island), [island]);
   const eggSlots = useMemo(() => easterEggSlotsForIsland(island, SCALE), [island]);
 
   const walkTo = useCallback((worldX: number, worldZ: number) => {
@@ -346,7 +350,7 @@ export default function IslandWalkScene({
     handledActionSignal.current = actionSignal;
     const localX = actor.current.x / SCALE;
     const localZ = actor.current.z / SCALE;
-    const nearest = island.spots.reduce<{ spot: IslandSpot; distance: number } | null>((best, spot) => {
+    const nearest = spots.reduce<{ spot: IslandSpot; distance: number } | null>((best, spot) => {
       const distance = Math.hypot(localX - spot.offset[0], localZ - spot.offset[1]);
       return !best || distance < best.distance ? { spot, distance } : best;
     }, null);
@@ -356,7 +360,7 @@ export default function IslandWalkScene({
     }
     walkToSpot(nearest.spot);
     onNpcMessage(`🎯 前往最近的景點：${nearest.spot.name}`);
-  }, [actionSignal, island.spots, onNpcMessage, walkToSpot]);
+  }, [actionSignal, spots, onNpcMessage, walkToSpot]);
 
   // 進場時把鏡頭放到角色身後斜上方
   useEffect(() => {
@@ -442,7 +446,7 @@ export default function IslandWalkScene({
     const localX = actor.current.x / SCALE;
     const localZ = actor.current.z / SCALE;
 
-    for (const spot of island.spots) {
+    for (const spot of spots) {
       const nearSpot = Math.hypot(localX - spot.offset[0], localZ - spot.offset[1]) < 2.7;
       if (nearSpot && !spotStatus.current[spot.id]) onVisitSpot(spot);
       spotStatus.current[spot.id] = nearSpot;
@@ -455,14 +459,15 @@ export default function IslandWalkScene({
     }
 
     if (shop) {
-      const [shopX, shopZ] = islandShopPosition(radius);
+      const [shopX, shopZ] = islandShopPosition(radius, island);
       const nearShop = Math.hypot(localX - shopX, localZ - shopZ) < 1.35;
       if (nearShop && !shopStatus.current && !modalOpen) onOpenShop(island.id);
       shopStatus.current = nearShop;
     } else shopStatus.current = false;
 
     const npcLines = NPC_LINES[island.id];
-    const nearGuide = !!npcLines && Math.hypot(localX, localZ - radius * 0.5) < 1.9;
+    const [guideX, guideZ] = islandNpcPosition(radius, island);
+    const nearGuide = !!npcLines && Math.hypot(localX - guideX, localZ - guideZ) < 1.9;
     if (nearGuide !== guideStatus.current) {
       guideStatus.current = nearGuide;
       if (nearGuide && npcLines) {
