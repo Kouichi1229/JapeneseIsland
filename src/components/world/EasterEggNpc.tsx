@@ -485,6 +485,7 @@ export default function EasterEggCast({
   slots,
   player,
   groundY = 0,
+  groundHeight,
   onNpcMessage,
   bubbleDistance = 2.4,
   distanceFactor = 12,
@@ -493,6 +494,8 @@ export default function EasterEggCast({
   slots: EasterEggSlot[];
   player: React.MutableRefObject<THREE.Vector3>;
   groundY?: number;
+  /** 斜坡島嶼用：依角色所在座標取得實際站立高度。 */
+  groundHeight?: (x: number, z: number) => number;
   onNpcMessage?: (message: string) => void;
   bubbleDistance?: number;
   distanceFactor?: number;
@@ -524,14 +527,17 @@ export default function EasterEggCast({
 
   if (!slots.length) return null;
 
-  return <>{cast.map((character, index) => <EasterEggNpc
-    key={`${islandId}-${character.id}`}
-    character={character}
-    slot={slots[index % slots.length]}
-    groundY={groundY}
-    near={nearId === character.id}
-    distanceFactor={distanceFactor}
-  />)}</>;
+  return <>{cast.map((character, index) => {
+    const slot = slots[index % slots.length];
+    return <EasterEggNpc
+      key={`${islandId}-${character.id}`}
+      character={character}
+      slot={slot}
+      groundY={groundHeight ? groundHeight(slot.x, slot.z) : groundY}
+      near={nearId === character.id}
+      distanceFactor={distanceFactor}
+    />;
+  })}</>;
 }
 
 /** 學習島：優先在景點旁安排站位，不足時補上入口廣場兩側 */

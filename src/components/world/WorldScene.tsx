@@ -26,6 +26,7 @@ import {
   isNaturalSpot,
 } from './nightLighting';
 import {
+  ISLAND_SURFACE_Y,
   SEASON_STYLE,
   islandGroundHeight,
   islandNpcPosition,
@@ -760,7 +761,7 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
     {item.hidden && item.landmarkType !== 'energy-dome' && <SecretCloudHalo radius={radius} unlocked={!locked} />}
     {item.landmarkType !== 'energy-dome' && <SeasonalLandscaping season={item.season} radius={radius} spots={item.spots} night={night} />}
     {item.landmarkType !== 'shrine-goshuin' && item.landmarkType !== 'japan-map' && <IslandPathwork radius={radius} spots={item.spots} naturalSpotIds={natural ? naturalSpotSet : NATURAL_SPOT_IDS} />}
-    {item.spots.map((spot) => <SpotLandmarkMesh key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])} />)}
+    {item.spots.map((spot) => <SpotLandmarkMesh key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} groundY={item.id === 'kana-island' ? ISLAND_SURFACE_Y : islandGroundHeight(item, spot.offset[0], spot.offset[1])} />)}
     {!natural && item.landmarkType !== 'energy-dome' && [[-radius * 0.78, 0.58, -radius * 0.04], [radius * 0.78, 0.58, -radius * 0.04]].map((position, i) => <Lantern key={`season-lantern-${i}`} position={position as [number, number, number]} night={night || mastered} />)}
     {natural && night && <Fireflies position={[0, 0.62, 0]} radius={radius * 0.7} count={mobile ? 12 : 22} />}
     {night && item.spots.filter((spot) => isNaturalSpot(spot.id)).map((spot) => <Fireflies key={`firefly-${spot.id}`} position={[spot.offset[0], 0.6, spot.offset[1]]} radius={2.1} count={10} />)}

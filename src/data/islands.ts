@@ -6,18 +6,18 @@ export const islands: Island[] = [
     "name": "五十音初心島",
     "region": "foundation",
     "subtitle": "假名與發音的第一座島",
-    "description": "假名與發音的第一座島，由基礎一路連結進階用法。",
+    "description": "沿著二年坂、三年坂的石板坡道穿過層疊町家，一路爬上東山。",
     "themeColor": "#7c9b72",
     "radius": 10.5,
     "position": [-106, 0, 22],
     "landmarkType": "fushimi-torii",
-    "landmarkName": "伏見稻荷・千本鳥居",
+    "landmarkName": "京都・二年坂／三年坂",
     "season": "spring",
-    "prefecture": "京都府・伏見",
+    "prefecture": "京都府・東山",
     "spots": [
-      { "id": "kana-spot-1", "name": "伏見稻荷大社（千本鳥居）", "description": "朱紅鳥居綿延山道，感受京都最經典的信仰起點。", "offset": [0, -6.15], "kind": "shrine" },
-      { "id": "kana-spot-2", "name": "宇治川派流（十石舟運河）", "description": "垂柳倒映運河水面，乘木舟悠遊伏見水鄉。", "offset": [-6.0, 4.35], "kind": "bridge" },
-      { "id": "kana-spot-3", "name": "月桂冠酒藏街", "description": "黑白町家木造酒窖林立，飄散清酒米香的歷史街道。", "offset": [6.0, 4.35], "kind": "market" }
+      { "id": "kana-spot-1", "name": "伏見稻荷大社（千本鳥居）", "description": "朱紅鳥居綿延山道，感受京都最經典的信仰起點。", "offset": [0, -8.3], "kind": "shrine" },
+      { "id": "kana-spot-2", "name": "二年坂・三年坂（產寧坂）", "description": "石板坡道與木造町家層層相疊，是京都最具代表性的散步道。", "offset": [-2.0, 0.9], "kind": "market" },
+      { "id": "kana-spot-3", "name": "八坂塔（法觀寺）", "description": "矗立於東山斜坡的五重塔，從三年坂仰望最為壯觀。", "offset": [2.0, -3.0], "kind": "tower" }
     ]
   },
   {
