@@ -1,0 +1,225 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useMobileViewport } from '../../../hooks/useMobileViewport';
+import {
+  DOJO_MODE_LABELS,
+  buildDojoQuestion,
+  type DojoMode,
+  type DojoQuestion,
+} from './dojoQuestions';
+import VerbDojoScene, { type DojoShot } from './VerbDojoScene';
+
+interface Feedback {
+  kind: 'correct' | 'miss';
+  text: string;
+}
+
+const HIT_IMPACT_MS = 600;
+const SHOT_SETTLE_MS = 1450;
+const MISS_TIP_MS = 1000;
+const MISS_SETTLE_MS = 1600;
+
+export default function VerbDojoTargetGame({
+  onEarnCoins,
+  onGoKaruta,
+}: {
+  onEarnCoins: (amount: number) => void;
+  onGoKaruta: () => void;
+}) {
+  const mobile = useMobileViewport();
+  const [mode, setMode] = useState<DojoMode>('sound');
+  const [question, setQuestion] = useState<DojoQuestion>(() => buildDojoQuestion('sound'));
+  const [hp, setHp] = useState(100);
+  const [combo, setCombo] = useState(0);
+  const [fireMode, setFireMode] = useState(false);
+  const [cleared, setCleared] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [shot, setShot] = useState<DojoShot | null>(null);
+  const [impactKey, setImpactKey] = useState(0);
+
+  const timers = useRef<number[]>([]);
+  const lockedRef = useRef(false);
+  const clearedRef = useRef(false);
+  const rewardedRef = useRef(false);
+  const shotIdRef = useRef(1);
+
+  const clearTimers = useCallback(() => {
+    timers.current.forEach((timer) => window.clearTimeout(timer));
+    timers.current = [];
+  }, []);
+
+  useEffect(() => () => clearTimers(), [clearTimers]);
+
+  const schedule = useCallback((callback: () => void, delay: number) => {
+    const timer = window.setTimeout(() => {
+      timers.current = timers.current.filter((entry) => entry !== timer);
+      callback();
+    }, delay);
+    timers.current.push(timer);
+  }, []);
+
+  const resetRun = useCallback((nextMode: DojoMode) => {
+    clearTimers();
+    lockedRef.current = false;
+    clearedRef.current = false;
+    rewardedRef.current = false;
+    setMode(nextMode);
+    setQuestion(buildDojoQuestion(nextMode));
+    setHp(100);
+    setCombo(0);
+    setFireMode(false);
+    setCleared(false);
+    setLocked(false);
+    setSelected(null);
+    setFeedback(null);
+    setShot(null);
+  }, [clearTimers]);
+
+  const answer = useCallback((option: string) => {
+    if (lockedRef.current || clearedRef.current) return;
+    lockedRef.current = true;
+    setLocked(true);
+    setSelected(option);
+
+    const correct = option === question.correctSuffix;
+    const shotId = shotIdRef.current++;
+
+    if (correct) {
+      const damage = fireMode ? 25 : 15;
+      const nextHp = Math.max(0, hp - damage);
+      const nextCombo = combo + 1;
+      const entersFire = nextCombo >= 3;
+      setFeedback({
+        kind: 'correct',
+        text: entersFire
+          ? `💥 命中！連續 ${nextCombo} 題，紙飛機進入火焰狀態！ -${damage} HP`
+          : `💥 命中！ -${damage} HP`,
+      });
+      setShot({ id: shotId, kind: 'hit', fire: fireMode, start: performance.now() });
+
+      schedule(() => {
+        setHp(nextHp);
+        setImpactKey((key) => key + 1);
+        setCombo(nextCombo);
+        setFireMode(entersFire);
+      }, HIT_IMPACT_MS);
+
+      schedule(() => {
+        if (nextHp <= 0) {
+          clearedRef.current = true;
+          setCleared(true);
+          setShot(null);
+          if (!rewardedRef.current) {
+            rewardedRef.current = true;
+            onEarnCoins(15);
+          }
+          return;
+        }
+        setQuestion(buildDojoQuestion(mode, question.entry.dictionary));
+        setShot(null);
+        setSelected(null);
+        setFeedback(null);
+        lockedRef.current = false;
+        setLocked(false);
+      }, SHOT_SETTLE_MS);
+      return;
+    }
+
+    setCombo(0);
+    setFireMode(false);
+    setFeedback(null);
+    setShot({ id: shotId, kind: 'miss', fire: false, start: performance.now() });
+
+    schedule(() => {
+      setFeedback({ kind: 'miss', text: `${question.tip}　正確：${question.answer}` });
+    }, MISS_TIP_MS);
+
+    schedule(() => {
+      setShot(null);
+      setSelected(null);
+      lockedRef.current = false;
+      setLocked(false);
+    }, MISS_SETTLE_MS);
+  }, [combo, fireMode, hp, mode, onEarnCoins, question, schedule]);
+
+  const hudQuestion = {
+    dictionary: question.entry.dictionary,
+    reading: question.entry.reading,
+    meaning: question.entry.meaningZh.split(/[、，]/)[0],
+    formLabel: question.formLabel,
+  };
+
+  return <section className="verb-dojo-section" aria-label="3D 和風紙飛機動詞靶場">
+    <header className="verb-dojo-head">
+      <div>
+        <p className="verb-dojo-eyebrow">WARM WASHI DOJO · 3D TARGET RANGE</p>
+        <h2>3D 和風紙飛機動詞靶場</h2>
+        <p className="verb-dojo-lead">選出正確的變化字尾，讓摺紙飛機命中道場木偶。連續答對 3 題會點燃火焰紙飛機，傷害提升至 -25 HP。</p>
+      </div>
+      <div className="verb-dojo-stats" aria-label="目前戰況">
+        <span className="verb-dojo-hp-chip">HP {hp} / 100</span>
+        <span className={`verb-dojo-combo ${fireMode ? 'is-fire' : ''}`}>🔥 COMBO {combo}</span>
+      </div>
+    </header>
+
+    <div className="verb-dojo-mode-row" role="tablist" aria-label="練習模式">
+      {(Object.keys(DOJO_MODE_LABELS) as DojoMode[]).map((key) => <button
+        key={key}
+        type="button"
+        role="tab"
+        aria-selected={mode === key}
+        className={`verb-dojo-mode ${mode === key ? 'active' : ''}`}
+        onClick={() => resetRun(key)}
+      >
+        {DOJO_MODE_LABELS[key]}
+      </button>)}
+      <button type="button" className="verb-dojo-reset" onClick={() => resetRun(mode)}>↻ 重新開始</button>
+    </div>
+
+    <div className="verb-dojo-stage">
+      <VerbDojoScene
+        mobile={mobile}
+        shot={shot}
+        impactKey={impactKey}
+        hp={hp}
+        fireMode={fireMode}
+        question={hudQuestion}
+      />
+      {cleared && <div className="verb-dojo-clear" role="dialog" aria-label="道場通關獎勵">
+        <div className="verb-dojo-clear-card">
+          <p className="verb-dojo-clear-kicker">道場突破</p>
+          <h3>木偶靶 HP 歸零！</h3>
+          <p>通關獎勵 <b>+15 金幣</b> 已存入現有存檔。</p>
+          <div className="verb-dojo-clear-actions">
+            <button type="button" className="verb-dojo-karuta-link" onClick={onGoKaruta}>前往【和風歌牌道場】實戰 →</button>
+            <button type="button" className="verb-dojo-clear-retry" onClick={() => resetRun(mode)}>再練一次</button>
+          </div>
+        </div>
+      </div>}
+    </div>
+
+    <div className="verb-dojo-options" role="group" aria-label="變化字尾選項">
+      {question.options.map((option) => {
+        const state = selected === option
+          ? option === question.correctSuffix ? 'is-correct' : 'is-wrong'
+          : '';
+        return <button
+          key={option}
+          type="button"
+          className={`verb-dojo-option ${state}`}
+          disabled={locked || cleared}
+          onClick={() => answer(option)}
+        >
+          {option}
+        </button>;
+      })}
+    </div>
+
+    <div className={`verb-dojo-feedback ${feedback?.kind ?? 'idle'}`} role="status" aria-live="polite">
+      {feedback?.text ?? (locked ? '紙飛機出發中…' : '選擇正確字尾，讓紙飛機命中木偶靶！')}
+    </div>
+  </section>;
+}

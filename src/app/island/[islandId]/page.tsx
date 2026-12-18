@@ -41,6 +41,7 @@ import KanaChart from '../../../components/island/KanaChart';
 import GlobalTrial from '../../../components/quiz/GlobalTrial';
 import ShopModal from '../../../components/shop/ShopModal';
 import VerbKarutaGame from '../../../components/games/VerbKarutaGame';
+import VerbWarmupGuide from '../../../components/islands/verb-dojo/VerbWarmupGuide';
 import { findIslandShop } from '../../../data/islandShops';
 import verbKarutaData from '../../../data/verbKarutaData';
 import { isHeadwearValue, isOutfitValue } from '../../../data/cosmetics';
@@ -62,6 +63,12 @@ const ShrineIslandPage = dynamic(
 const CraftsIslandPage = dynamic(
   () => import('../../../components/islands/traditional-crafts/CraftsIslandPage'),
   { ssr: false, loading: () => <main className="island-page"><p>正在載入和風職人體驗島…</p></main> },
+);
+
+// 動詞島的 3D 紙飛機靶場同樣使用 three.js，只有進入動詞島教學區才載入。
+const VerbDojoTargetGame = dynamic(
+  () => import('../../../components/islands/verb-dojo/VerbDojoTargetGame'),
+  { ssr: false, loading: () => <section className="verb-dojo-section"><p>正在載入 3D 動詞靶場…</p></section> },
 );
 
 const grammarByIsland: Record<string, GrammarItem[]> = {
@@ -141,6 +148,13 @@ export default function IslandPage() {
     window.setTimeout(() => element.classList.remove('flashcard-focus'), 1500);
   };
 
+  const openKarutaDojo = () => {
+    setTab('karuta');
+    window.setTimeout(() => {
+      document.getElementById('karuta-dojo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 180);
+  };
+
   if (!island) return <main className="island-page"><Link href="/">← 回地圖</Link><h1>找不到島嶼</h1></main>;
 
   // 文化島沿用既有動態路由，不建立平行的 /islands/* app tree（見 EXISTING_SYSTEM_AUDIT.md §2）。
@@ -184,6 +198,10 @@ export default function IslandPage() {
     </nav>
 
     {tab === 'learn' && <>
+      {islandId === 'verb-island' && <>
+        <VerbWarmupGuide />
+        <VerbDojoTargetGame onEarnCoins={addCoins} onGoKaruta={openKarutaDojo} />
+      </>}
       {islandId === 'kana-island' && <KanaChart />}
       <div className="level-filters">
         {[['all', '全部程度'], ['base', '基礎 N5–N4'], ['mid', '進階 N3–N2'], ['N1', '衝刺 N1']].map(([v, t]) =>
