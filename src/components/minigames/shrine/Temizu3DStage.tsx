@@ -31,20 +31,20 @@ export interface Temizu3DStageProps {
 const STEP_ORDER: TemizuStepId[] = ["left-hand", "right-hand", "rinse-mouth", "stand-ladle"];
 
 const TARGETS: Record<TemizuStepId, { position: [number, number, number]; label: string; labelOffset: [number, number, number] }> = {
-  "left-hand": { position: [-1.02, 1.02, 0.6], label: "① 淋左手", labelOffset: [-0.08, 0.42, 0] },
-  "right-hand": { position: [1.02, 1.02, 0.6], label: "② 淋右手", labelOffset: [0.08, 0.42, 0] },
-  "rinse-mouth": { position: [0, 1.16, 0.96], label: "③ 漱口", labelOffset: [0, -0.2, 0] },
-  "stand-ladle": { position: [0, 1.56, 0.12], label: "④ 立起勺柄", labelOffset: [0, 0.5, 0] },
+  "left-hand": { position: [-0.82, 0.86, 0.5], label: "① 淋左手", labelOffset: [-0.1, 0.56, 0] },
+  "right-hand": { position: [0.82, 0.86, 0.5], label: "② 淋右手", labelOffset: [0.1, 0.56, 0] },
+  "rinse-mouth": { position: [0, 0.9, 0.82], label: "③ 漱口", labelOffset: [0, 0.62, 0] },
+  "stand-ladle": { position: [0.55, 1.14, 1.02], label: "④ 立起勺柄", labelOffset: [0, 0.46, 0] },
 };
 
 const LADLE_REST_POSITION: [number, number, number] = [0.62, 1.3, 1.26];
 const LADLE_REST_ROTATION: [number, number, number] = [0.16, -0.4, -0.5];
 
 const LADLE_POSES: Record<TemizuStepId, { position: [number, number, number]; rotation: [number, number, number] }> = {
-  "left-hand": { position: [-0.9, 1.2, 0.74], rotation: [0.12, 0, 0.62] },
-  "right-hand": { position: [0.9, 1.2, 0.74], rotation: [0.12, Math.PI, -0.62] },
-  "rinse-mouth": { position: [0, 1.34, 1.0], rotation: [-0.62, 0, -0.24] },
-  "stand-ladle": { position: [0, 1.66, 0.2], rotation: [0, 0, -Math.PI / 2] },
+  "left-hand": { position: [-0.72, 1.06, 0.62], rotation: [0.12, 0, 0.62] },
+  "right-hand": { position: [0.72, 1.06, 0.62], rotation: [0.12, Math.PI, -0.62] },
+  "rinse-mouth": { position: [0, 1.16, 0.86], rotation: [-0.62, 0, -0.24] },
+  "stand-ladle": { position: [0.55, 1.12, 1.0], rotation: [0, 0, Math.PI / 2] },
 };
 
 const POUR_MS = 900;
@@ -71,67 +71,49 @@ const MATERIALS = {
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   }),
-  skin: new THREE.MeshStandardMaterial({
-    color: "#f2cbaa",
-    roughness: 0.92,
-    flatShading: true,
-    transparent: true,
-    opacity: 0.94,
-  }),
-  ring: new THREE.MeshBasicMaterial({
-    color: "#9fe7ff",
-    transparent: true,
-    opacity: 0.2,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  }),
 };
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
-function HandTarget({ stepId, active }: { stepId: TemizuStepId; active: boolean }) {
-  const ring = useRef<THREE.Mesh>(null);
-  const material = useMemo(() => MATERIALS.ring.clone(), []);
-  useEffect(() => () => material.dispose(), [material]);
+/**
+ * 步驟引導：以發光藍色水波紋光環標示落水位置，不再出現手掌或腳丫模型。
+ * 目前步驟的光環會加速擴散並加亮，並在上方顯示單一步驟標示牌。
+ */
+function StepBeacon({ stepId, active }: { stepId: TemizuStepId; active: boolean }) {
   const target = TARGETS[stepId];
-  const isStand = stepId === "stand-ladle";
+  const rings = [useRef<THREE.Mesh>(null), useRef<THREE.Mesh>(null)];
+  const materials = useMemo(() => [0, 1].map(() => new THREE.MeshBasicMaterial({
+    color: "#8fdcff",
+    transparent: true,
+    opacity: 0.2,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  })), []);
+
+  useEffect(() => () => materials.forEach((material) => material.dispose()), [materials]);
 
   useFrame((state) => {
-    if (!ring.current) return;
     const time = state.clock.elapsedTime;
-    ring.current.scale.setScalar(active ? 1 + Math.sin(time * 3.2) * 0.09 : 1);
-    material.opacity = active ? 0.5 + Math.sin(time * 3.2) * 0.18 : 0.16;
+    rings.forEach((ring, index) => {
+      const mesh = ring.current;
+      if (!mesh) return;
+      const speed = active ? 0.8 : 0.34;
+      const phase = (time * speed + index * 0.5) % 1;
+      mesh.scale.setScalar(0.7 + phase * (active ? 0.9 : 0.45));
+      materials[index].opacity = (1 - phase) * (active ? 0.68 : 0.2);
+    });
   });
 
   return <group position={target.position}>
-    <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} material={material}>
-      <ringGeometry args={[isStand ? 0.22 : 0.3, isStand ? 0.29 : 0.37, 28]} />
-    </mesh>
-    {isStand
-      ? <mesh position={[0, 0.02, 0]} material={MATERIALS.bambooDark}>
-        <cylinderGeometry args={[0.07, 0.07, 0.2, 8]} />
-      </mesh>
-      : <group position={[0, -0.02, 0]} rotation={[Math.PI / 2.6, 0, 0]}>
-        <mesh material={MATERIALS.skin}>
-          <sphereGeometry args={[0.17, 12, 9]} />
-        </mesh>
-        {[-0.09, -0.03, 0.03, 0.09].map((x, index) => <mesh
-          key={`finger-${stepId}-${x}`}
-          position={[x, 0.17 + (index === 0 || index === 3 ? -0.02 : 0.02), 0]}
-          material={MATERIALS.skin}
-        >
-          <capsuleGeometry args={[0.03, 0.12, 4, 7]} />
-        </mesh>)}
-        <mesh position={[-0.16, 0, 0]} rotation={[0, 0, 0.7]} material={MATERIALS.skin}>
-          <capsuleGeometry args={[0.033, 0.1, 4, 7]} />
-        </mesh>
-      </group>}
-    <Html position={target.labelOffset} center distanceFactor={7} style={{ pointerEvents: "none" }}>
-      <span className={`temizu-3d-label ${active ? "is-active" : ""}`}>{target.label}</span>
-    </Html>
+    {rings.map((ring, index) => <mesh key={`temizu-beacon-${stepId}-${index}`} ref={ring} rotation={[-Math.PI / 2, 0, 0]} material={materials[index]}>
+      <ringGeometry args={index === 0 ? [0.27, 0.33, 32] : [0.15, 0.19, 24]} />
+    </mesh>)}
+    {active && <Html position={target.labelOffset} center distanceFactor={7} style={{ pointerEvents: "none" }}>
+      <span className="temizu-3d-label is-active">{target.label}</span>
+    </Html>}
   </group>;
 }
 
@@ -152,6 +134,37 @@ function WaterSurface() {
   });
 
   return <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.79, 0.05]} geometry={geometry} material={MATERIALS.water} />;
+}
+
+/** 水面上持續擴散的發光藍色波紋，讓手水舍保持乾淨、道地的水面層次。 */
+function WaterRipples() {
+  const rings = [useRef<THREE.Mesh>(null), useRef<THREE.Mesh>(null), useRef<THREE.Mesh>(null)];
+  const materials = useMemo(() => [0, 1, 2].map(() => new THREE.MeshBasicMaterial({
+    color: "#a9e6ff",
+    transparent: true,
+    opacity: 0,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  })), []);
+
+  useEffect(() => () => materials.forEach((material) => material.dispose()), [materials]);
+
+  useFrame((state) => {
+    rings.forEach((ring, index) => {
+      const mesh = ring.current;
+      if (!mesh) return;
+      const phase = (state.clock.elapsedTime * 0.2 + index / 3) % 1;
+      mesh.scale.setScalar(0.55 + phase * 2.1);
+      materials[index].opacity = (1 - phase) * 0.24;
+    });
+  });
+
+  return <group position={[0, 0.815, 0.05]}>
+    {rings.map((ring, index) => <mesh key={`temizu-water-ripple-${index}`} ref={ring} rotation={[-Math.PI / 2, 0, 0]} material={materials[index]}>
+      <ringGeometry args={[0.22, 0.26, 40]} />
+    </mesh>)}
+  </group>;
 }
 
 function BambooSpout() {
@@ -226,6 +239,7 @@ function Chozubachi() {
       <boxGeometry args={[0.12, 0.62, 1.5]} />
     </mesh>)}
     <WaterSurface />
+    <WaterRipples />
     <BambooSpout />
     {/* 勺架：讓玩家知道水勺平常放在哪裡 */}
     <mesh position={[0.55, 1.18, 1.02]} rotation={[0, 0, Math.PI / 2]} material={MATERIALS.bambooDark}>
@@ -307,13 +321,13 @@ function Ladle({ currentStepId, pourEvent, pointerWorldRef, draggingRef }: {
       <torusGeometry args={[0.148, 0.016, 6, 18]} />
     </mesh>
     {/* 長柄 */}
-    <mesh position={[0.82, 0.02, 0]} rotation={[0, 0, Math.PI / 2]} material={MATERIALS.bamboo}>
-      <cylinderGeometry args={[0.034, 0.038, 1.44, 7]} />
+    <mesh position={[0.56, 0.02, 0]} rotation={[0, 0, Math.PI / 2]} material={MATERIALS.bamboo}>
+      <cylinderGeometry args={[0.034, 0.038, 1.0, 7]} />
     </mesh>
-    {[0.48, 0.92, 1.32].map((x) => <mesh key={`ladle-joint-${x}`} position={[x, 0.02, 0]} rotation={[0, 0, Math.PI / 2]} material={MATERIALS.bambooJoint}>
+    {[0.3, 0.58, 0.86].map((x) => <mesh key={`ladle-joint-${x}`} position={[x, 0.02, 0]} rotation={[0, 0, Math.PI / 2]} material={MATERIALS.bambooJoint}>
       <cylinderGeometry args={[0.046, 0.046, 0.07, 7]} />
     </mesh>)}
-    <mesh position={[1.52, 0.02, 0]} material={MATERIALS.bambooDark}>
+    <mesh position={[1.06, 0.02, 0]} material={MATERIALS.bambooDark}>
       <sphereGeometry args={[0.048, 8, 6]} />
     </mesh>
   </group>;
@@ -322,6 +336,13 @@ function Ladle({ currentStepId, pourEvent, pointerWorldRef, draggingRef }: {
 function WaterPour({ pourEvent }: { pourEvent: TemizuPourEvent | null }) {
   const points = useRef<THREE.Points>(null);
   const stream = useRef<THREE.Mesh>(null);
+  const streamMaterial = useMemo(() => new THREE.MeshBasicMaterial({
+    color: "#a9e6ff",
+    transparent: true,
+    opacity: 0.55,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  }), []);
   const startRef = useRef<{ start: number; stepId: TemizuStepId } | null>(null);
   const { geometry, material, seeds } = useMemo(() => {
     const positions = new Float32Array(26 * 3);
@@ -349,7 +370,8 @@ function WaterPour({ pourEvent }: { pourEvent: TemizuPourEvent | null }) {
   useEffect(() => () => {
     geometry.dispose();
     material.dispose();
-  }, [geometry, material]);
+    streamMaterial.dispose();
+  }, [geometry, material, streamMaterial]);
 
   useEffect(() => {
     if (pourEvent?.result === "success") startRef.current = { start: performance.now(), stepId: pourEvent.stepId };
@@ -373,14 +395,16 @@ function WaterPour({ pourEvent }: { pourEvent: TemizuPourEvent | null }) {
     }
     mesh.visible = true;
     const target = TARGETS[start.stepId].position;
-    const anchorY = target[1] + 0.46;
+    const stand = start.stepId === "stand-ladle";
+    const anchorY = target[1] + (stand ? 0.06 : 0.46);
+    const fall = stand ? 0.14 : 0.72;
     const attribute = geometry.getAttribute("position") as THREE.BufferAttribute;
     seeds.forEach((seed, index) => {
       const local = (progress * 1.7 + seed.phase) % 1;
       attribute.setXYZ(
         index,
         target[0] + seed.x * (1 - local * 0.4),
-        anchorY - local * 0.72,
+        anchorY - local * fall,
         target[2] + seed.z * (1 - local * 0.4),
       );
     });
@@ -390,8 +414,8 @@ function WaterPour({ pourEvent }: { pourEvent: TemizuPourEvent | null }) {
     const streamMesh = stream.current;
     if (streamMesh) {
       streamMesh.visible = true;
-      streamMesh.position.set(target[0], anchorY - 0.36, target[2]);
-      const stretch = Math.sin(Math.PI * Math.min(1, progress * 1.4)) * 0.9;
+      streamMesh.position.set(target[0], anchorY - fall / 2, target[2]);
+      const stretch = Math.sin(Math.PI * Math.min(1, progress * 1.4)) * (fall / 0.72) * 0.9;
       streamMesh.scale.set(1, Math.max(0.05, stretch), 1);
       (streamMesh.material as THREE.MeshBasicMaterial).opacity = Math.max(0, 0.45 * (1 - progress));
     }
@@ -399,7 +423,7 @@ function WaterPour({ pourEvent }: { pourEvent: TemizuPourEvent | null }) {
 
   return <group>
     <points ref={points} geometry={geometry} material={material} visible={false} />
-    <mesh ref={stream} material={MATERIALS.waterStream} visible={false}>
+    <mesh ref={stream} material={streamMaterial} visible={false}>
       <cylinderGeometry args={[0.025, 0.045, 0.72, 7]} />
     </mesh>
   </group>;
@@ -436,11 +460,11 @@ function SplashRings({ pourEvent }: { pourEvent: TemizuPourEvent | null }) {
       const stand = start.stepId === "stand-ladle";
       mesh.position.set(
         target[0],
-        stand ? 1.16 - index * 0.18 : target[1] - 0.05,
+        stand ? 1.14 - index * 0.12 : 0.84,
         target[2],
       );
-      mesh.scale.setScalar(0.25 + local * (stand ? 0.65 : 0.95));
-      materials[index].opacity = (1 - local) * 0.65;
+      mesh.scale.setScalar(0.22 + local * (stand ? 0.6 : 1.05));
+      materials[index].opacity = (1 - local) * 0.7;
     });
   });
 
@@ -575,7 +599,7 @@ export default function Temizu3DStage({ mobile, currentStepId, pourEvent, onAct 
       <pointLight position={[0, 2.4, 1.6]} intensity={6} distance={7} decay={2} color="#d7f4ff" />
 
       <Chozubachi />
-      {STEP_ORDER.map((id) => <HandTarget key={id} stepId={id} active={id === currentStepId} />)}
+      {STEP_ORDER.map((id) => <StepBeacon key={id} stepId={id} active={id === currentStepId} />)}
       <Ladle
         currentStepId={currentStepId}
         pourEvent={pourEvent}

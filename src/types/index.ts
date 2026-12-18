@@ -90,6 +90,10 @@ export interface UserProgress {
   purchasedOmamoriIds: string[];
   /** 繪馬掛所上屬於玩家的願望；舊存檔缺欄位時視為空陣列。 */
   emaWishes: import('../features/culture/types').EmaWish[];
+  /** 綁在神社綁籤架上的白色紙籤；舊存檔缺欄位時視為空陣列。 */
+  omikujiTies: import('../features/culture/types').OmikujiTie[];
+  /** 每日免費抽籤的最後使用日期（YYYY-MM-DD）；空字串代表今天還沒用過。 */
+  omikujiLastFreeDate: string;
   completedGrammarIds: string[];
   completedQuizIds: string[];
   incorrectQuizIds: string[];

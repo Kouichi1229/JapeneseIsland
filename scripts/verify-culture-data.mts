@@ -42,12 +42,24 @@ import { findIslandShop } from "@/data/islandShops";
 import { OMAMORI_BY_ID, OMAMORI_IDS, OMAMORI_ITEMS } from "@/data/culture/omamori";
 import { EMA_MOTIF_OPTIONS, EMA_WISH_TEMPLATES } from "@/data/culture/emaWishes";
 import {
+  OMIKUJI_COST,
+  OMIKUJI_FORTUNES,
+  OMIKUJI_FORTUNE_IDS,
+  OMIKUJI_UNLUCKY_IDS,
+  drawOmikuji,
+  isOmikujiFortuneId,
+  omikujiDateKey,
+} from "@/data/culture/omikuji";
+import {
   EMA_WISH_LIMIT,
   EMA_WISH_MAX_LENGTH,
   createEmaWish,
   normalizeEmaWish,
   sanitizeEmaWishes,
   sanitizeOmamoriIds,
+  normalizeOmikujiTie,
+  sanitizeOmikujiDate,
+  sanitizeOmikujiTies,
 } from "@/features/culture/keepsakes";
 import { islands, islandBridges } from "@/data/islands";
 import { CRAFT_WORKSHOPS } from "@/data/culture/craftWorkshops";
@@ -1146,6 +1158,53 @@ check("繪馬清單數量有上限", sanitizeEmaWishes(
     createdAtISO: "2026-12-17T03:00:00.000Z",
   })),
 ).length === EMA_WISH_LIMIT);
+
+// ---------------------------------------------------------------- 籤詩亭
+check("六種日本神籤", OMIKUJI_FORTUNES.length === 6, OMIKUJI_FORTUNES.length);
+check("神籤 ID 不重複", new Set(OMIKUJI_FORTUNE_IDS).size === 6);
+check("神籤依序為大吉／中吉／小吉／吉／末吉／凶",
+  OMIKUJI_FORTUNES.map((fortune) => fortune.labelJa).join(",") === "大吉,中吉,小吉,吉,末吉,凶",
+  OMIKUJI_FORTUNES.map((fortune) => fortune.labelJa));
+check("神籤權重合計 100", OMIKUJI_FORTUNES.reduce((sum, fortune) => sum + fortune.weight, 0) === 100);
+for (const fortune of OMIKUJI_FORTUNES) {
+  check(`${fortune.id} 有日文籤詩`, /[ぁ-ん]/.test(fortune.poemJa), fortune.poemJa);
+  check(`${fortune.id} 有學習運勢小語`, fortune.studyJa.length > 0 && fortune.studyZh.length > 0);
+  check(`${fortune.id} 有代表色`, /^#[0-9a-fA-F]{6}$/.test(fortune.color), fortune.color);
+}
+check("末吉與凶會提示可綁籤", OMIKUJI_UNLUCKY_IDS.includes("suekichi") && OMIKUJI_UNLUCKY_IDS.includes("kyo"));
+check("抽籤費用為正數", OMIKUJI_COST > 0, OMIKUJI_COST);
+check("亂數 0 抽出大吉", drawOmikuji(() => 0).id === "daikichi", drawOmikuji(() => 0).id);
+check("亂數接近 1 抽出凶", drawOmikuji(() => 0.999).id === "kyo", drawOmikuji(() => 0.999).id);
+check("未知神籤 ID 會被拒絕", !isOmikujiFortuneId("chudaiichi"));
+check("本機日期 key 為 YYYY-MM-DD", /^\d{4}-\d{2}-\d{2}$/.test(omikujiDateKey(new Date(2026, 11, 18))), omikujiDateKey(new Date(2026, 11, 18)));
+
+const validTie = normalizeOmikujiTie({ id: "omikuji-test-1", fortune: "suekichi", createdAtISO: "2026-12-18T03:00:00.000Z" });
+check("合法綁籤可建立", Boolean(validTie), validTie);
+check("未知運勢的綁籤會被拒絕", normalizeOmikujiTie({ id: "omikuji-bad", fortune: "chudaiichi", createdAtISO: "2026-12-18T03:00:00.000Z" }) === null);
+check("壞日期的綁籤會被拒絕", normalizeOmikujiTie({ id: "omikuji-bad-date", fortune: "kyo", createdAtISO: "not-a-date" }) === null);
+check("缺 id 的綁籤會被拒絕", normalizeOmikujiTie({ id: "", fortune: "kyo", createdAtISO: "2026-12-18T03:00:00.000Z" }) === null);
+
+const tieList = sanitizeOmikujiTies([
+  validTie,
+  { ...validTie, fortune: "daikichi" },
+  { id: "omikuji-test-2", fortune: "kyo", createdAtISO: "2026-12-18T04:00:00.000Z" },
+  null,
+  { id: "omikuji-test-3", fortune: "unknown", createdAtISO: "2026-12-18T04:00:00.000Z" },
+]);
+check("綁籤清單去重並剔除壞資料", tieList.length === 2, tieList.length);
+check("綁籤清單保留第一筆重複 ID", tieList[0]?.fortune === "suekichi", tieList[0]?.fortune);
+check("非陣列綁籤清單回退空陣列", sanitizeOmikujiTies("not-array").length === 0);
+check("綁籤清單數量有上限", sanitizeOmikujiTies(
+  Array.from({ length: 30 }, (_, index) => ({
+    id: `omikuji-cap-${index}`,
+    fortune: "kichi",
+    createdAtISO: "2026-12-18T03:00:00.000Z",
+  })),
+  8,
+).length === 8);
+check("合法每日日期會保留", sanitizeOmikujiDate("2026-12-18") === "2026-12-18");
+check("非法每日日期會清空", sanitizeOmikujiDate("2026/12/18") === "");
+
 
 console.log(`\n${failures === 0 ? "PASS" : "FAIL"}: ${checks - failures}/${checks} checks passed`);
 if (failures > 0) process.exit(1);

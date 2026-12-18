@@ -40,7 +40,7 @@ function playTemizuStep(id: TemizuStepId) {
 /**
  * 手水舍順序練習：左手 → 右手 → 漱口 → 立起勺子。
  *
- * 3D 竹勺可拖曳到發光的手掌／掌心，也可以直接點擊水勺或下方步驟；
+ * 3D 竹勺可拖曳到發光的藍色水波光環，也可以直接點擊水勺或下方步驟；
  * 點錯步驟只由神職人員 NPC 提示正確順序，已完成的步驟保留，可無限重試。
  */
 export default function TemizuSequence({ onComplete }: TemizuSequenceProps) {
@@ -78,7 +78,7 @@ export default function TemizuSequence({ onComplete }: TemizuSequenceProps) {
     <header className="shrine-ritual-head">
       <p className="eyebrow">TEMIZU · 手水舎</p>
       <h3>手水舍：用 3D 竹勺依序潔淨身心</h3>
-      <p className="shrine-ritual-copy">拖曳水盤上方的竹製柄杓，依序淋左手、淋右手、倒水入掌漱口，最後立起勺柄。也可以直接點擊發光的手掌或下方步驟。</p>
+      <p className="shrine-ritual-copy">拖曳水盤上方的竹製柄杓，依序淋左手、淋右手、漱口，最後立起勺柄。水面上的藍色水波光環與步驟標示牌會引導落水位置，也可以直接點擊下方步驟。</p>
     </header>
 
     <div className="temizu-stage-wrap">

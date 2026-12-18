@@ -6,13 +6,22 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { OrbitControls as Controls } from 'three-stdlib';
 import type { CharacterAppearance, Island, IslandSpot } from '../../types';
+import type { EmaWish, OmikujiTie } from '../../features/culture/types';
 import { shopByIslandId } from '../../data/islandShops';
 import CharacterModel from './CharacterModel';
 import EasterEggCast, { easterEggSlotsForIsland } from './EasterEggNpc';
 import NpcSpeechBubble from './NpcSpeechBubble';
+import ShrineWalkFacilities from './ShrineWalkFacilities';
 import { Adventurer, Birds, Clouds, IslandView, NPC_LINES, Ocean, SkyDome, TourBalloons, type WorldTheme } from './WorldScene';
 import { NIGHT_FOG } from './nightLighting';
-import { GEOGRAPHY_HOLOGRAM_FLOAT_HEIGHT, ISLAND_SURFACE_Y, islandGroundHeight, islandShopPosition, islandSpawnPoint, resolveIslandPosition } from './islandLayout';
+import {
+  GEOGRAPHY_HOLOGRAM_FLOAT_HEIGHT,
+  ISLAND_SURFACE_Y,
+  islandGroundHeight,
+  islandShopPosition,
+  islandSpawnPoint,
+  resolveIslandPosition,
+} from './islandLayout';
 
 /** 單島觀光箱庭：地形放大倍率 */
 const SCALE = 1.5;
@@ -212,6 +221,12 @@ export default function IslandWalkScene({
   virtualDirection = null,
   actionSignal = 0,
   onBack,
+  emaWishes = [],
+  omikujiTies = [],
+  onOpenEmaRack,
+  onOpenEmaWish,
+  onOpenOmikuji,
+  onOpenOmamori,
 }: {
   island: Island;
   theme: WorldTheme;
@@ -226,6 +241,12 @@ export default function IslandWalkScene({
   virtualDirection?: string | null;
   actionSignal?: number;
   onBack: () => void;
+  emaWishes?: EmaWish[];
+  omikujiTies?: OmikujiTie[];
+  onOpenEmaRack?: () => void;
+  onOpenEmaWish?: (wishId: string) => void;
+  onOpenOmikuji?: () => void;
+  onOpenOmamori?: () => void;
 }) {
   const radius = island.radius ?? 3.5;
   const spawn = useMemo(() => {
@@ -467,6 +488,19 @@ export default function IslandWalkScene({
         walkMode
       />
     </group>
+    {island.landmarkType === 'shrine-goshuin' && onOpenEmaRack && onOpenOmikuji && onOpenOmamori && (
+      <ShrineWalkFacilities
+        scale={SCALE}
+        actor={actor}
+        emaWishes={emaWishes}
+        omikujiTies={omikujiTies}
+        modalOpen={modalOpen}
+        onOpenEmaRack={onOpenEmaRack}
+        onOpenEmaWish={onOpenEmaWish ?? (() => undefined)}
+        onOpenOmikuji={onOpenOmikuji}
+        onOpenOmamori={onOpenOmamori}
+      />
+    )}
     <TouristNpcs island={island} player={actor} mobile={mobile} />
     <EasterEggCast islandId={island.id} slots={eggSlots} player={actor} groundY={GROUND_Y} onNpcMessage={onNpcMessage} distanceFactor={12} />
     <GroundClickCatcher radius={radius} onClick={walkTo} />

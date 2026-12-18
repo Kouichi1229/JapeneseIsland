@@ -1,5 +1,6 @@
 import { EMA_MOTIF_IDS } from "@/data/culture/emaWishes";
-import type { EmaMotif, EmaWish } from "./types";
+import { isOmikujiFortuneId } from "@/data/culture/omikuji";
+import type { EmaMotif, EmaWish, OmikujiTie } from "./types";
 
 /**
  * 神社島紀念品（御守、繪馬）的純資料正規化。
@@ -10,6 +11,7 @@ import type { EmaMotif, EmaWish } from "./types";
 
 export const EMA_WISH_MAX_LENGTH = 80;
 export const EMA_WISH_LIMIT = 24;
+export const OMIKUJI_TIE_LIMIT = 24;
 export const OMAMORI_LIMIT = 32;
 
 const EMA_MOTIF_SET = new Set<string>(EMA_MOTIF_IDS);
@@ -67,6 +69,40 @@ export function sanitizeOmamoriIds(
     if (ids.length >= limit) break;
   }
   return ids;
+}
+
+/** 正規化單筆綁籤紀錄；未知運勢或壞日期一律視為無效。 */
+export function normalizeOmikujiTie(value: unknown): OmikujiTie | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Partial<OmikujiTie>;
+  if (typeof record.id !== "string" || !record.id.trim()) return null;
+  if (!isOmikujiFortuneId(record.fortune)) return null;
+  if (typeof record.createdAtISO !== "string" || Number.isNaN(Date.parse(record.createdAtISO))) return null;
+  return {
+    id: record.id.trim().slice(0, 64),
+    fortune: record.fortune,
+    createdAtISO: record.createdAtISO,
+  };
+}
+
+/** 去重、剔除無效綁籤並限制數量（預設 24 張）。 */
+export function sanitizeOmikujiTies(value: unknown, limit = OMIKUJI_TIE_LIMIT): OmikujiTie[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  const ties: OmikujiTie[] = [];
+  for (const entry of value) {
+    const tie = normalizeOmikujiTie(entry);
+    if (!tie || seen.has(tie.id)) continue;
+    seen.add(tie.id);
+    ties.push(tie);
+    if (ties.length >= limit) break;
+  }
+  return ties;
+}
+
+/** 只接受 YYYY-MM-DD 格式的每日免費抽籤日期。 */
+export function sanitizeOmikujiDate(value: unknown): string {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : "";
 }
 
 /** 由 UI 產生繪馬前的統一入口，確保寫入的資料一定通過正規化。 */

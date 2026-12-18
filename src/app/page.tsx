@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Canvas } from '@react-three/fiber';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -21,6 +22,9 @@ import WorldScene, { type WorldTheme } from '../components/world/WorldScene';
 import IslandWalkScene from '../components/world/IslandWalkScene';
 import CharacterCustomizerModal from '../components/world/CharacterCustomizerModal';
 import ShopModal from '../components/shop/ShopModal';
+import OmamoriShopModal from '../components/islands/shrine-goshuin/OmamoriShopModal';
+import EmaWishModal from '../components/islands/shrine-goshuin/EmaWishModal';
+import OmikujiModal from '../components/islands/shrine-goshuin/OmikujiModal';
 import OrientationHint from '../components/ui/OrientationHint';
 import ChangelogModal from '../components/ui/ChangelogModal';
 import OnboardingModal from '../components/layout/OnboardingModal';
@@ -38,6 +42,8 @@ import {
   writeSecretIslandUnlocked,
 } from '../utils/canalIsland';
 import { findIslandShop } from '../data/islandShops';
+import { OMIKUJI_COST } from '../data/culture/omikuji';
+import { useCultureProgress } from '../features/culture/hooks/useCultureProgress';
 import { LATEST_CHANGELOG_VERSION } from '../data/changelog';
 import qChallenge from '../data/quizzes/n1-challenge-island';
 
@@ -104,6 +110,8 @@ export default function Home() {
   const [walkFade, setWalkFade] = useState<'idle' | 'enter' | 'leave'>('idle');
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [secretUnlocked, setSecretUnlocked] = useState(false);
+  const [walkShrineModal, setWalkShrineModal] = useState<'omamori' | 'ema' | 'omikuji' | null>(null);
+  const [walkEmaViewId, setWalkEmaViewId] = useState<string | null>(null);
   const [secretToast, setSecretToast] = useState('');
   const walkTimers = useRef<number[]>([]);
 
@@ -115,6 +123,11 @@ export default function Home() {
     setAppearance,
     purchaseCosmetic,
     purchaseSouvenir,
+    purchaseOmamori,
+    addEmaWish,
+    addOmikujiTie,
+    spendCoins,
+    markOmikujiFreeDraw,
     visitSpot,
     addCoins,
     exportSaveCode,
@@ -122,6 +135,8 @@ export default function Home() {
   } = useProgress();
   const visitedSpotIds = progress.visitedSpotIds ?? [];
   const { setScene } = useBgm();
+  const router = useRouter();
+  const culture = useCultureProgress();
   const isIslandLocked = useCallback(
     (island: Island) => Boolean(island.hidden) && !island.alwaysUnlocked && !secretUnlocked,
     [secretUnlocked],
@@ -140,7 +155,8 @@ export default function Home() {
   const walkIsland = walkIslandId ? islands.find((island) => island.id === walkIslandId) ?? null : null;
   const walkVisitedCount = walkIsland ? walkIsland.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length : 0;
   const question = dailyQuestions[dailyIndex(today || localDate())];
-  const overlayOpen = dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || onboardingOpen || Boolean(shopIslandId);
+  const overlayOpen = dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || onboardingOpen || Boolean(shopIslandId) || Boolean(walkShrineModal);
+  const omikujiCanFreeDraw = progress.omikujiLastFreeDate !== localDate();
   const worldFrameloop = overlayOpen || pageHidden ? 'never' : 'always';
 
   useEffect(() => {
@@ -275,6 +291,8 @@ export default function Home() {
   const enterWalk = useCallback((id: string) => {
     playPortalWarp();
     clearWalkTimers();
+    setWalkShrineModal(null);
+    setWalkEmaViewId(null);
     setSelected(id);
     setCruise(false);
     setFollowTraveler(false);
@@ -288,6 +306,8 @@ export default function Home() {
 
   const exitWalk = useCallback(() => {
     clearWalkTimers();
+    setWalkShrineModal(null);
+    setWalkEmaViewId(null);
     setWalkFade('enter');
     walkTimers.current.push(window.setTimeout(() => {
       setWalkIslandId(null);
@@ -317,6 +337,38 @@ export default function Home() {
     }
     setNpcMessage(`📍 ${spot.name}：${spot.description}`);
   }, [visitSpot]);
+
+  const openWalkOmamori = useCallback(() => {
+    setWalkEmaViewId(null);
+    setWalkShrineModal('omamori');
+    playUiClick();
+  }, []);
+
+  const openWalkEmaRack = useCallback(() => {
+    setWalkEmaViewId(null);
+    setWalkShrineModal('ema');
+    playUiClick();
+  }, []);
+
+  const openWalkEmaWish = useCallback((wishId: string) => {
+    setWalkEmaViewId(wishId);
+    setWalkShrineModal('ema');
+    playUiClick();
+  }, []);
+
+  const openWalkOmikuji = useCallback(() => {
+    setWalkShrineModal('omikuji');
+    playUiClick();
+  }, []);
+
+  const handleOmikujiDraw = useCallback((): boolean => {
+    const todayKey = localDate();
+    if (progress.omikujiLastFreeDate !== todayKey) {
+      markOmikujiFreeDraw(todayKey);
+      return true;
+    }
+    return spendCoins(OMIKUJI_COST);
+  }, [markOmikujiFreeDraw, progress.omikujiLastFreeDate, spendCoins]);
 
   const openDaily = useCallback(() => {
     if (daily.claimedDate === today) {
@@ -485,6 +537,12 @@ export default function Home() {
           virtualDirection={virtualDirection}
           actionSignal={walkActionSignal}
           onBack={exitWalk}
+          emaWishes={progress.emaWishes}
+          omikujiTies={progress.omikujiTies}
+          onOpenEmaRack={openWalkEmaRack}
+          onOpenEmaWish={openWalkEmaWish}
+          onOpenOmikuji={openWalkOmikuji}
+          onOpenOmamori={openWalkOmamori}
         />
       </Canvas>
       <div className="walk-hud">
@@ -495,7 +553,9 @@ export default function Home() {
         <div className="walk-spot-chips">{walkIsland.spots.map((spot) => <span key={spot.id} className={`walk-spot-chip ${visitedSpotIds.includes(spot.id) ? 'done' : ''}`}>{visitedSpotIds.includes(spot.id) ? '✅' : '📍'} {spot.name}</span>)}</div>
         <div className="walk-hud-actions">
           <button type="button" className="walk-back-button" onClick={exitWalk}>🗺️ 返回群島總覽</button>
-          <button type="button" className="walk-shop-button" onClick={() => setShopIslandId(walkIsland.id)}>🏪 特產店</button>
+          {walkIsland.id === 'shrine-goshuin'
+            ? <button type="button" className="walk-shop-button walk-shamusho-button" onClick={openWalkOmamori} title="御守授與處" aria-label="社務所・御守授與處">⛩️ 社務所</button>
+            : <button type="button" className="walk-shop-button" onClick={() => setShopIslandId(walkIsland.id)}>🏪 特產店</button>}
           <Link className="walk-learn-link" href={`/island/${walkIsland.id}`}>📖 開始學習</Link>
         </div>
         {npcMessage && <p className="walk-npc-tip">🗣️ {npcMessage}</p>}
@@ -666,5 +726,36 @@ export default function Home() {
       onBuySouvenir={purchaseSouvenir}
       onEquip={equipShopCosmetic}
     />
+
+    {walkShrineModal === 'omamori' && <OmamoriShopModal
+      coins={progress.coins}
+      ownedIds={progress.purchasedOmamoriIds}
+      ritualCompleted={culture.visitedShrineIds.length > 0}
+      onClose={() => setWalkShrineModal(null)}
+      onPurchase={purchaseOmamori}
+      onOpenGoshuin={() => {
+        setWalkShrineModal(null);
+        router.push('/island/shrine-goshuin');
+      }}
+    />}
+
+    {walkShrineModal === 'ema' && <EmaWishModal
+      wishes={progress.emaWishes}
+      initialWishId={walkEmaViewId}
+      onClose={() => {
+        setWalkShrineModal(null);
+        setWalkEmaViewId(null);
+      }}
+      onSubmit={addEmaWish}
+    />}
+
+    {walkShrineModal === 'omikuji' && <OmikujiModal
+      coins={progress.coins}
+      canFreeDraw={omikujiCanFreeDraw}
+      ties={progress.omikujiTies}
+      onClose={() => setWalkShrineModal(null)}
+      onDraw={handleOmikujiDraw}
+      onTie={addOmikujiTie}
+    />}
   </main>;
 }

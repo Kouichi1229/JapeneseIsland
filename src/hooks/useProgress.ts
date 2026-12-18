@@ -2,9 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CharacterAppearance, UserProgress } from '../types';
-import type { EmaWish, GoshuinRecord } from '../features/culture/types';
+import type { EmaWish, GoshuinRecord, OmikujiTie } from '../features/culture/types';
 import { OMAMORI_BY_ID, OMAMORI_IDS } from '../data/culture/omamori';
-import { EMA_WISH_LIMIT, normalizeEmaWish, sanitizeEmaWishes, sanitizeOmamoriIds } from '../features/culture/keepsakes';
+import {
+  EMA_WISH_LIMIT,
+  OMIKUJI_TIE_LIMIT,
+  normalizeEmaWish,
+  normalizeOmikujiTie,
+  sanitizeEmaWishes,
+  sanitizeOmamoriIds,
+  sanitizeOmikujiDate,
+  sanitizeOmikujiTies,
+} from '../features/culture/keepsakes';
 import {
   COSMETIC_ITEMS,
   DEFAULT_APPEARANCE,
@@ -31,6 +40,8 @@ const initial: UserProgress = {
   purchasedSouvenirIds: [],
   purchasedOmamoriIds: [],
   emaWishes: [],
+  omikujiTies: [],
+  omikujiLastFreeDate: '',
   appearance: DEFAULT_APPEARANCE,
   dailyBottleCompletions: 0,
   culturalGoshuin: [],
@@ -79,6 +90,8 @@ function normalizeProgress(parsed: Partial<UserProgress>): UserProgress {
     purchasedSouvenirIds: parsed.purchasedSouvenirIds ?? [],
     purchasedOmamoriIds: sanitizeOmamoriIds(parsed.purchasedOmamoriIds, OMAMORI_IDS),
     emaWishes: sanitizeEmaWishes(parsed.emaWishes),
+    omikujiTies: sanitizeOmikujiTies(parsed.omikujiTies),
+    omikujiLastFreeDate: sanitizeOmikujiDate(parsed.omikujiLastFreeDate),
     culturalGoshuin: parsed.culturalGoshuin ?? [],
     appearance: mergeAppearance(parsed.appearance),
   };
@@ -296,6 +309,38 @@ export function useProgress() {
     save((value) => ({ ...value, coins: value.coins + Math.round(amount) }));
   }, [save]);
 
+  /** 扣除金幣；金額無效或不足時不寫入。 */
+  const spendCoins = useCallback((amount: number): boolean => {
+    if (!Number.isFinite(amount) || amount <= 0) return false;
+    const cost = Math.round(amount);
+    if (progressRef.current.coins < cost) return false;
+    save((value) => (value.coins < cost ? value : { ...value, coins: value.coins - cost }));
+    return true;
+  }, [save]);
+
+  /** 記錄每日免費抽籤已使用；日期格式不合法時不寫入。 */
+  const markOmikujiFreeDraw = useCallback((date: string) => {
+    const key = sanitizeOmikujiDate(date);
+    if (!key) return;
+    save((value) => ({ ...value, omikujiLastFreeDate: key }));
+  }, [save]);
+
+  /** 綁上白色紙籤：以 id 冪等，達到上限或資料無效時拒絕。 */
+  const addOmikujiTie = useCallback((tie: OmikujiTie): boolean => {
+    const normalized = normalizeOmikujiTie(tie);
+    if (!normalized) return false;
+    const current = progressRef.current;
+    const existing = current.omikujiTies ?? [];
+    if (existing.some((entry) => entry.id === normalized.id)) return true;
+    if (existing.length >= OMIKUJI_TIE_LIMIT) return false;
+    save((value) => {
+      const list = value.omikujiTies ?? [];
+      if (list.some((entry) => entry.id === normalized.id) || list.length >= OMIKUJI_TIE_LIMIT) return value;
+      return { ...value, omikujiTies: [...list, normalized] };
+    });
+    return true;
+  }, [save]);
+
   const visitSpot = useCallback((spotId: string): boolean => {
     let newlyVisited = false;
     save((value) => {
@@ -343,6 +388,8 @@ export function useProgress() {
       purchasedSouvenirIds: parsed.purchasedSouvenirIds ?? [],
       purchasedOmamoriIds: sanitizeOmamoriIds(parsed.purchasedOmamoriIds, OMAMORI_IDS),
       emaWishes: sanitizeEmaWishes(parsed.emaWishes),
+      omikujiTies: sanitizeOmikujiTies(parsed.omikujiTies),
+      omikujiLastFreeDate: sanitizeOmikujiDate(parsed.omikujiLastFreeDate),
       culturalGoshuin: parsed.culturalGoshuin ?? [],
       appearance: mergeAppearance(parsed.appearance),
     }));
@@ -367,6 +414,9 @@ export function useProgress() {
     purchaseOmamori,
     addEmaWish,
     addCoins,
+    spendCoins,
+    markOmikujiFreeDraw,
+    addOmikujiTie,
     visitSpot,
     importProgress,
     exportProgress,
