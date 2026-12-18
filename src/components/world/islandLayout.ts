@@ -109,6 +109,122 @@ export function getCraftsTerrainHeight(x: number, z: number): number {
 }
 
 /* ------------------------------------------------------------------ *
+ * 石川・金澤（敬語與正式書面島）：四大名景分據島嶼四方，中央留出開闊雪白步道。
+ * 入口正前方是鼓門、左後方是兼六園、右前方是東茶屋街、右後方是 21 世紀美術館；
+ * 場景幾何（WorldScene）與站立高度、碰撞箱共用此區常數。
+ * ------------------------------------------------------------------ */
+
+/** 金澤車站鼓門：兩側交織木柱撐起寬大微彎的木格柵屋頂，中央通道全程淨空。 */
+export const KANAZAWA_TSUZUMI_GATE = {
+  x: 0,
+  /** 立於入口廣場內側，玩家登島後第一個穿過的迎賓大門。 */
+  z: 5.15,
+  /** 左右柱群中心與島嶼中線的距離：中央淨寬 2.3，約角色肩寬的 4 倍。 */
+  halfWidth: 1.95,
+  columnRadius: 0.34,
+  /** 柱群總高（屋頂底面高度）。 */
+  height: 3.5,
+  roofHalfWidth: 2.8,
+  roofHalfDepth: 0.8,
+} as const;
+
+/** 左後方兼六園：霞ヶ池與内橋亭置中，徽軫燈籠、唐崎松雪吊各自退開一段距離。 */
+export const KANAZAWA_KENROKUEN = {
+  x: -4.9,
+  z: -4.5,
+  pondRadius: 2.0,
+  lantern: [-2.45, -3.25] as [number, number],
+  pine: [-7.1, -5.9] as [number, number],
+} as const;
+
+/** 右前方東茶屋街：三棟雙層木格柵町家排成一列，門前垂枝櫻與紅白燈籠步道。 */
+export const KANAZAWA_HIGASHI_CHAYA = {
+  houses: [
+    { x: 3.2, z: 4.35 },
+    { x: 5.0, z: 4.5 },
+    { x: 6.8, z: 4.65 },
+  ],
+  halfWidth: 0.82,
+  halfDepth: 0.78,
+  height: 2.35,
+  cherries: [
+    { x: 2.2, z: 5.7, scale: 0.85 },
+    { x: 7.2, z: 5.6, scale: 0.8 },
+  ],
+  lanterns: [
+    { x: 2.2, z: 2.9 },
+    { x: 2.95, z: 3.55 },
+    { x: 3.7, z: 4.2 },
+  ],
+} as const;
+
+/** 右後方金澤 21 世紀美術館：純白幾何方塊與三原色玻璃環《Colour Activity House》。 */
+export const KANAZAWA_21C = {
+  x: 5.6,
+  z: -5.0,
+  halfWidth: 1.7,
+  halfDepth: 1.15,
+  height: 1.0,
+  wing: { x: 7.6, z: -2.6, halfWidth: 0.85, halfDepth: 0.75, height: 0.72 },
+  colourHouse: {
+    x: 2.2,
+    z: -2.8,
+    height: 1.9,
+    /** 由內而外三段彩色玻璃弧牆，開口一致朝向島心，玩家可直接走進環中。 */
+    rings: [
+      { radius: 0.85, start: 0.0, span: 3.4, color: '#f2c53d' },
+      { radius: 1.3, start: 1.1, span: 3.5, color: '#35c1e0' },
+      { radius: 1.75, start: 2.2, span: 3.2, color: '#e0408f' },
+    ],
+  },
+} as const;
+
+/** 特產店與導覽巫女改站左前方的空地，讓鼓門中央軸線與四大景點動線保持淨空。 */
+export const KANAZAWA_SHOP_POSITION: [number, number] = [-6.8, 2.6];
+export const KANAZAWA_GUIDE_POSITION: [number, number] = [-3.4, 4.4];
+
+/** 彩色玻璃環的碰撞取樣點：與場景中的三段玻璃弧牆共用同一組角度與半徑。 */
+export function kanazawaColourHouseWalls(): IslandObstacle[] {
+  const { x, z, rings } = KANAZAWA_21C.colourHouse;
+  const walls: IslandObstacle[] = [];
+  for (const ring of rings) {
+    const steps = Math.max(2, Math.ceil((ring.radius * ring.span) / 0.4));
+    for (let i = 0; i <= steps; i += 1) {
+      const theta = ring.start + (ring.span * i) / steps;
+      walls.push({ x: x + Math.sin(theta) * ring.radius, z: z + Math.cos(theta) * ring.radius, radius: 0.14 });
+    }
+  }
+  return walls;
+}
+
+/**
+ * 金澤碰撞：鼓門兩側柱群、霞ヶ池、徽軫燈籠、雪吊松、東茶屋街町家牆面、
+ * 垂枝櫻與燈籠，以及 21 世紀美術館的白色方塊與彩色玻璃弧牆。
+ */
+function kanazawaObstacles(): IslandObstacle[] {
+  const obstacles: IslandObstacle[] = [];
+  const gate = KANAZAWA_TSUZUMI_GATE;
+  for (const side of [-1, 1]) obstacles.push({ x: gate.x + side * gate.halfWidth, z: gate.z, radius: 0.5 });
+
+  obstacles.push({ x: KANAZAWA_KENROKUEN.x, z: KANAZAWA_KENROKUEN.z, radius: KANAZAWA_KENROKUEN.pondRadius + 0.08 });
+  obstacles.push({ x: KANAZAWA_KENROKUEN.lantern[0], z: KANAZAWA_KENROKUEN.lantern[1], radius: 0.32 });
+  obstacles.push({ x: KANAZAWA_KENROKUEN.pine[0], z: KANAZAWA_KENROKUEN.pine[1], radius: 0.45 });
+
+  const chaya = KANAZAWA_HIGASHI_CHAYA;
+  for (const house of chaya.houses) {
+    for (const offset of [-0.42, 0.42]) obstacles.push({ x: house.x + offset, z: house.z, radius: chaya.halfDepth + 0.05 });
+  }
+  for (const cherry of chaya.cherries) obstacles.push({ x: cherry.x, z: cherry.z, radius: 0.3 });
+  for (const lantern of chaya.lanterns) obstacles.push({ x: lantern.x, z: lantern.z, radius: 0.18 });
+
+  const museum = KANAZAWA_21C;
+  for (const offset of [-0.85, 0, 0.85]) obstacles.push({ x: museum.x + offset, z: museum.z, radius: 1.05 });
+  obstacles.push({ x: museum.wing.x, z: museum.wing.z, radius: 0.95 });
+  obstacles.push(...kanazawaColourHouseWalls());
+  return obstacles;
+}
+
+/* ------------------------------------------------------------------ *
  * 福井・勝山恐龍島（原因與理由島）：三大地標拉開成三角形佈局。
  * 博物館（銀色巨蛋＋玻璃長廊）退到島嶼正後方，東尋坊在左前方海崖，
  * 永平寺在右後方；場景幾何（WorldScene）與站立高度、碰撞箱共用此區常數。
@@ -714,11 +830,11 @@ const THEMED_SPOT_OFFSETS: Record<string, Record<string, [number, number]>> = {
     'voice-spot-2': [BEPPU_KINRIN_LAKE.x, BEPPU_KINRIN_LAKE.z],
     'voice-spot-3': [BEPPU_BRIDGE.x, BEPPU_BRIDGE.z],
   },
-  // 金澤：徽軫燈籠、唐崎松雪吊與霞ヶ池各自只有一處，打卡點貼齊池畔實景。
+  // 金澤：三大打卡點分據左後方兼六園、右前方東茶屋街與右後方 21 世紀美術館。
   'keigo-island': {
-    'keigo-spot-1': [2.35, 0.95],
-    'keigo-spot-2': [-2.45, -1.35],
-    'keigo-spot-3': [1.5, 2.65],
+    'keigo-spot-1': [-3.1, -2.7],
+    'keigo-spot-2': [5.0, 5.9],
+    'keigo-spot-3': [KANAZAWA_21C.colourHouse.x, KANAZAWA_21C.colourHouse.z],
   },
   // 台場：富士電視台、海濱公園自由女神與彩虹大橋展望台。
   'conjecture-island': {
@@ -795,12 +911,16 @@ export function islandShopPosition(radius: number, island?: Island): [number, nu
   if (island?.id === 'kana-island') return [KANA_SHOP.x, KANA_SHOP.z];
   // 福井島的博物館退到正後方後，特產店改站入口廣場右側，避免壓到暴龍與博物館平台。
   if (island?.id === 'reason-island') return [FUKUI_SHOP_POSITION[0], FUKUI_SHOP_POSITION[1]];
+  // 金澤島右後方是 21 世紀美術館，特產店改站左前方的空地。
+  if (island?.id === 'keigo-island') return [KANAZAWA_SHOP_POSITION[0], KANAZAWA_SHOP_POSITION[1]];
   return [radius * 0.52, -radius * 0.5];
 }
 
 export function islandNpcPosition(radius: number, island?: Island): [number, number] {
   if (island?.id === 'kana-island') return [KANA_GUIDE.x, KANA_GUIDE.z];
   if (island?.id === 'reason-island') return [FUKUI_GUIDE_POSITION[0], FUKUI_GUIDE_POSITION[1]];
+  // 金澤島的導覽巫女站到鼓門左側，不擋住中央迎賓通道。
+  if (island?.id === 'keigo-island') return [KANAZAWA_GUIDE_POSITION[0], KANAZAWA_GUIDE_POSITION[1]];
   return [0, radius * 0.5];
 }
 
@@ -895,10 +1015,8 @@ export function islandObstacles(island: Island, includeSpots = false, walkMode =
     // 富士電視台、自由女神基座、木棧道護欄與彩虹大橋橋塔各自獨立，橋面與甲板保持可步行。
     for (const obstacle of odaibaObstacles()) obstacles.push(obstacle);
   } else if (island.id === 'keigo-island') {
-    // 霞ヶ池不可踏入；徽軫燈籠與唐崎松各自獨立，池畔草地保持開闊可步行。
-    obstacles.push({ x: 0, z: 0, radius: 2.12 });
-    obstacles.push({ x: 2.35, z: 0.95, radius: 0.42 });
-    obstacles.push({ x: -2.45, z: -1.35, radius: 0.45 });
+    // 鼓門、兼六園、東茶屋街與 21 世紀美術館各自獨立；中央十字步道保持開闊可步行。
+    for (const obstacle of kanazawaObstacles()) obstacles.push(obstacle);
   } else {
     obstacles.push({ x: 0, z: 0, radius: Math.max(1.05, radius * 0.15) });
   }
