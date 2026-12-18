@@ -3249,3 +3249,78 @@ html[data-theme="milk-tea"] .theater-danmaku{background:#FDE2E4;border-color:#B4
   .theater-cry,.theater-danmaku{opacity:1}
   .theater-causative-passive .theater-wave{opacity:.6}
 }
+
+/* ===== v2.1 擬聲島：虎斑貓日常漫畫分鏡 ===== */
+.onoma-playground{display:grid;grid-template-columns:clamp(128px,26%,208px) minmax(0,1fr);gap:12px;align-items:stretch}
+.onoma-playground .onoma-button{height:100%;min-height:0;padding:14px 10px}
+.cat-comic{position:relative;aspect-ratio:1/1;border:3px solid #3d352e;border-radius:10px;background:#f7f0e4;overflow:hidden;box-shadow:3px 3px 0 rgba(61,53,46,.18)}
+.cat-comic svg{display:block;width:100%;height:100%}
+.cat-comic-kana{position:absolute;right:5px;top:5px;z-index:2;padding:2px 5px;border:1.5px solid #3d352e;border-radius:4px;background:#f7f0e4;color:#3d352e;font-size:.56rem;font-weight:900;letter-spacing:.02em;line-height:1.2}
+.cat-comic.is-active .cat-comic-kana{background:#3d352e;color:#f7f0e4}
+.comic-text{font-family:var(--font-hand),serif;font-weight:900;fill:#3d352e}
+.cat-comic [class*="fx-"]{opacity:0}
+.cat-comic.is-active [class*="fx-"]{opacity:1}
+.cat-comic.is-active .comic-fade{opacity:.55}
+.fx-delay{animation-delay:.45s!important}
+@keyframes comic-twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+.cat-comic.is-active .fx-sparkle{animation:comic-twinkle 1.1s ease-in-out infinite}
+@keyframes comic-float{0%,100%{transform:translateY(0);opacity:.3}50%{transform:translateY(-8px);opacity:1}}
+.cat-comic.is-active .fx-heart{animation:comic-float 1.8s ease-in-out infinite}
+@keyframes comic-sweat{0%{transform:translateY(-4px);opacity:0}30%{opacity:1}100%{transform:translateY(12px);opacity:0}}
+.cat-comic.is-active .fx-sweat{animation:comic-sweat 1.4s ease-in infinite}
+@keyframes comic-zzz{0%{opacity:0;transform:translateY(6px)}30%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+.cat-comic.is-active .fx-zzz{animation:comic-zzz 2.2s ease-in-out infinite}
+@keyframes comic-pop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
+.cat-comic.is-active .fx-question,.cat-comic.is-active .fx-exclaim{animation:comic-pop .7s ease-out both;transform-origin:center}
+@keyframes comic-stamp{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
+.cat-comic.is-active .fx-stamp{animation:comic-stamp .6s ease-out both;transform-origin:center}
+@keyframes comic-speed{0%,100%{opacity:.2}50%{opacity:.9}}
+.cat-comic.is-active .fx-speed{animation:comic-speed .3s linear infinite}
+@keyframes comic-steam{0%{opacity:0;transform:translateY(4px)}40%{opacity:.7}100%{opacity:0;transform:translateY(-10px)}}
+.cat-comic.is-active .fx-steam{animation:comic-steam 1.8s ease-in-out infinite}
+@keyframes comic-ghost{0%,100%{transform:translateY(0);opacity:.75}50%{transform:translateY(-8px);opacity:1}}
+.cat-comic.is-active .fx-ghost{animation:comic-ghost 2s ease-in-out infinite}
+@keyframes comic-smoke{0%{opacity:0;transform:translate(0,4px) scale(.9)}50%{opacity:.7}100%{opacity:0;transform:translate(6px,-8px) scale(1.1)}}
+.cat-comic.is-active .fx-smoke{animation:comic-smoke 2.4s ease-in-out infinite}
+@keyframes comic-sound{0%,100%{opacity:.2}50%{opacity:.9}}
+.cat-comic.is-active .fx-sound{animation:comic-sound .8s ease-in-out infinite}
+@keyframes comic-pen{0%{transform:translateY(-4px) rotate(0);opacity:.4}40%{opacity:1}100%{transform:translateY(16px) rotate(24deg);opacity:.2}}
+.cat-comic.is-active .fx-pen{animation:comic-pen 1.4s ease-in infinite}
+@keyframes comic-rain{0%{transform:translateY(-4px);opacity:.2}50%{opacity:.8}100%{transform:translateY(8px);opacity:0}}
+.cat-comic.is-active .fx-rain{animation:comic-rain 1s linear infinite}
+@keyframes comic-ripple{0%{transform:scale(.7);opacity:.5}100%{transform:scale(1.25);opacity:0}}
+.cat-comic.is-active .fx-ripple{animation:comic-ripple 2.4s ease-out infinite;transform-origin:center}
+@keyframes comic-liquid{0%{stroke-dashoffset:40;opacity:.3}50%{opacity:1}100%{stroke-dashoffset:0;opacity:.7}}
+.cat-comic.is-active .fx-liquid{animation:comic-liquid 1.2s ease-out both}
+@keyframes comic-bubble{0%,100%{transform:scale(.85);opacity:.4}50%{transform:scale(1.08);opacity:1}}
+.cat-comic.is-active .fx-bubble{animation:comic-bubble 1.8s ease-in-out infinite;transform-origin:center}
+@keyframes comic-memory{0%{opacity:0;transform:scale(.9)}18%{opacity:1;transform:scale(1.03)}32%{transform:scale(1)}100%{opacity:1;transform:scale(1)}}
+.cat-comic.is-active .fx-memory{animation:comic-memory .7s ease-out both;transform-origin:center}
+@keyframes comic-fluff{0%,100%{opacity:.4;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+.cat-comic.is-active .fx-fluff{animation:comic-fluff 1.2s ease-in-out infinite;transform-origin:center}
+@keyframes cat-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.cat-comic.is-active .cat-bounce{animation:cat-bounce .8s ease-in-out infinite}
+@keyframes cat-wobble{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.cat-comic.is-active .cat-wobble{animation:cat-wobble .35s ease-in-out infinite;transform-origin:center}
+@keyframes cat-pace{0%{transform:translateX(-10px)}100%{transform:translateX(10px)}}
+.cat-comic.is-active .cat-pace{animation:cat-pace 1.4s ease-in-out infinite alternate}
+@keyframes cat-tremble{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
+.cat-comic.is-active .cat-tremble{animation:cat-tremble .16s linear infinite}
+@keyframes cat-shake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-1.5px) rotate(-1deg)}75%{transform:translateX(1.5px) rotate(1deg)}}
+.cat-comic.is-active .cat-shake{animation:cat-shake .18s linear infinite}
+@keyframes cat-puddle{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.94) scaleX(1.02)}}
+.cat-comic.is-active .cat-puddle{animation:cat-puddle 2s ease-in-out infinite;transform-origin:center bottom}
+.cat-comic[data-scene="じわじわ"] .comic-stage{transition:transform .5s ease}
+.cat-comic[data-scene="じわじわ"].is-active .comic-stage{transform:scale(1.04);transform-origin:center}
+@media(max-width:640px){
+  .onoma-playground{grid-template-columns:128px minmax(0,1fr);gap:8px}
+  .onoma-playground .onoma-button{padding:10px 8px;min-height:112px}
+  .onoma-playground .onoma-word{font-size:1.35rem}
+  .onoma-playground .onoma-tap-hint{font-size:.62rem}
+  .cat-comic-kana{right:3px;top:3px;padding:1px 4px;font-size:.5rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .cat-comic [class*="fx-"],.cat-comic .cat-bounce,.cat-comic .cat-wobble,.cat-comic .cat-pace,.cat-comic .cat-tremble,.cat-comic .cat-shake,.cat-comic .cat-puddle{animation:none!important}
+  .cat-comic [class*="fx-"]{opacity:1}
+  .cat-comic[data-scene="じわじわ"].is-active .comic-stage{transform:none}
+}
