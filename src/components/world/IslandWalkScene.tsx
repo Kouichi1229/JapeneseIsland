@@ -689,7 +689,8 @@ export default function IslandWalkScene({
       distanceFactor={12}
     />
     <GroundClickCatcher radius={radius} onClick={walkTo} />
-    <EntrancePlaza z={spawn.z} theme={theme} showTorii={Boolean(island.hasShrine) && !['shrine-goshuin', 'arashiyama-bridge'].includes(island.landmarkType)} stoneTorii={island.landmarkType === 'craft-workshops'} stoneRing={island.id === 'reason-island'} />
+    {/* 富士山島的兩座大鳥居分別位於淺間大社參道與富士山登山口，入口廣場不再重複立小鳥居。 */}
+    <EntrancePlaza z={spawn.z} theme={theme} showTorii={Boolean(island.hasShrine) && !['shrine-goshuin', 'arashiyama-bridge', 'fuji-shrine'].includes(island.landmarkType)} stoneTorii={island.landmarkType === 'craft-workshops'} stoneRing={island.id === 'reason-island'} />
     <Adventurer actor={actor} moving={moving} direction={direction} appearance={appearance} />
     {ripple && <ClickRipple key={ripple.key} position={ripple.position} />}
   </>;
