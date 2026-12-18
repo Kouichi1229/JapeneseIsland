@@ -75,6 +75,7 @@ export const DEFAULT_APPEARANCE: CharacterAppearance = {
   pet: 'rabbit',
 };
 
+/** 商店限定飾品的顯示名稱與簡介以 islandShops 為單一來源；id／value 必須維持不變以相容舊存檔。 */
 const SHOP_COSMETIC_ITEMS: CosmeticItem[] = islandShops.map((shop) => ({
   id: shop.cosmetic.id,
   category: shop.cosmetic.kind,

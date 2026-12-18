@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Html, OrbitControls } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -26,6 +26,14 @@ import {
   isNaturalSpot,
 } from './nightLighting';
 import {
+  BEPPU_BRIDGE,
+  BEPPU_DECK,
+  BEPPU_KINRIN_LAKE,
+  BEPPU_POOL,
+  FUKUI_MUSEUM,
+  FUKUI_TOJINBO_POSITION,
+  FUKUI_TOJINBO_ROCKS,
+  FUKUI_TREX_POSITION,
   ISLAND_SURFACE_Y,
   KANA_CENTER_PLAZA_RADIUS,
   KANA_CHERRY_TREES,
@@ -715,6 +723,394 @@ function YukitsuriPine({ position, night }: { position: [number, number, number]
   </group>;
 }
 
+/* ------------------------------------------------------------------ *
+ * 福井・勝山恐龍王國（原因與理由島）
+ * 銀色橢圓巨蛋、立體暴龍與東尋坊柱狀節理岩場；座標與 islandLayout 的
+ * FUKUI_MUSEUM／FUKUI_TREX_POSITION／FUKUI_TOJINBO_POSITION 共用。
+ * ------------------------------------------------------------------ */
+
+const TOJINBO_LOCAL_ROCKS = FUKUI_TOJINBO_ROCKS.map((rock) => ({
+  x: rock.x - FUKUI_TOJINBO_POSITION[0],
+  z: rock.z - FUKUI_TOJINBO_POSITION[1],
+  radius: rock.radius,
+}));
+
+/** 低面數暴龍：綠色身體、長尾、大頭與小前肢，站在草地上面向入口。 */
+function Tyrannosaurus({ position, rotation = 0, scale = 1, night = false }: { position: [number, number, number]; rotation?: number; scale?: number; night?: boolean }) {
+  const body = '#4f8f3f';
+  const dark = '#356b2f';
+  const belly = '#8dbb63';
+  return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
+    {[-1, 1].map((side) => <group key={`leg-${side}`} position={[side * 0.24, 0, 0.06]}>
+      <mesh position={[0, 0.37, 0]} castShadow><cylinderGeometry args={[0.1, 0.13, 0.54, 5]} /><meshStandardMaterial color={dark} roughness={0.92} flatShading /></mesh>
+      <mesh position={[0, 0.08, 0.1]} castShadow><boxGeometry args={[0.22, 0.12, 0.34]} /><meshStandardMaterial color={body} roughness={0.92} flatShading /></mesh>
+    </group>)}
+    <mesh position={[0, 0.82, -0.06]} scale={[0.42, 0.5, 0.62]} castShadow>
+      <icosahedronGeometry args={[1, 1]} />
+      <meshStandardMaterial color={body} roughness={0.9} flatShading />
+    </mesh>
+    <mesh position={[0, 0.72, 0.16]} scale={[0.3, 0.3, 0.4]}>
+      <icosahedronGeometry args={[1, 0]} />
+      <meshStandardMaterial color={belly} roughness={0.95} flatShading />
+    </mesh>
+    <mesh position={[0, 0.79, -0.9]} rotation={[-Math.PI / 2, 0, 0]} castShadow>
+      <coneGeometry args={[0.23, 1.15, 6]} />
+      <meshStandardMaterial color={dark} roughness={0.92} flatShading />
+    </mesh>
+    <mesh position={[0, 1.16, 0.36]} rotation={[0.5, 0, 0]} castShadow>
+      <cylinderGeometry args={[0.14, 0.2, 0.56, 5]} />
+      <meshStandardMaterial color={body} roughness={0.92} flatShading />
+    </mesh>
+    <group position={[0, 1.42, 0.62]}>
+      <mesh castShadow><boxGeometry args={[0.34, 0.3, 0.52]} /><meshStandardMaterial color={body} roughness={0.9} flatShading /></mesh>
+      <mesh position={[0, -0.09, 0.3]} castShadow><boxGeometry args={[0.3, 0.16, 0.34]} /><meshStandardMaterial color={dark} roughness={0.92} flatShading /></mesh>
+      {[-0.09, 0, 0.09].map((x) => <mesh key={`tooth-${x}`} position={[x, -0.15, 0.45]}>
+        <coneGeometry args={[0.028, 0.09, 4]} />
+        <meshStandardMaterial color="#f3ecd9" roughness={0.85} flatShading />
+      </mesh>)}
+      {[-0.16, 0.16].map((x) => <mesh key={`eye-${x}`} position={[x, 0.06, 0.18]}>
+        <sphereGeometry args={[0.042, 6, 5]} />
+        <meshStandardMaterial color="#f6d24a" emissive={night ? '#ffb020' : '#000000'} emissiveIntensity={night ? 1.6 : 0} roughness={0.5} />
+      </mesh>)}
+    </group>
+    {[-1, 1].map((side) => <mesh key={`arm-${side}`} position={[side * 0.34, 0.96, 0.26]} rotation={[0.8, 0, side * 0.4]}>
+      <cylinderGeometry args={[0.04, 0.055, 0.28, 4]} />
+      <meshStandardMaterial color={dark} roughness={0.92} flatShading />
+    </mesh>)}
+    {[-0.28, -0.04, 0.2].map((z, index) => <mesh key={`spike-${z}`} position={[0, 1.28 - index * 0.04, z]} rotation={[-0.3, 0, 0]}>
+      <coneGeometry args={[0.07, 0.2, 4]} />
+      <meshStandardMaterial color={dark} roughness={0.9} flatShading />
+    </mesh>)}
+  </group>;
+}
+
+/** 東尋坊：日本海柱狀節理斷崖，以六角柱玄武岩與白色浪花組成。 */
+function TojinboCliffs({ scale = 1, rotation = 0 }: { scale?: number; rotation?: number }) {
+  const columns = useMemo(() => TOJINBO_LOCAL_ROCKS.flatMap((rock, index) => Array.from({ length: 3 }, (_, i) => {
+    const angle = (i / 3) * Math.PI * 2 + index * 1.3;
+    return {
+      x: rock.x + Math.cos(angle) * rock.radius * 0.42,
+      z: rock.z + Math.sin(angle) * rock.radius * 0.42,
+      height: 0.55 + ((index + i) % 3) * 0.18,
+      radius: 0.14 + (i % 2) * 0.035,
+      rotation: angle,
+    };
+  })), []);
+  return <group scale={scale} rotation={[0, rotation, 0]}>
+    <mesh position={[0, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <circleGeometry args={[1.65, 14]} />
+      <meshStandardMaterial color="#1d4f66" roughness={0.2} metalness={0.28} />
+    </mesh>
+    {columns.map((column, index) => <mesh key={`basalt-${index}`} position={[column.x, column.height / 2, column.z]} rotation={[0, column.rotation, 0]} castShadow>
+      <cylinderGeometry args={[column.radius, column.radius * 1.08, column.height, 6]} />
+      <meshStandardMaterial color={index % 3 === 0 ? '#6d7274' : index % 3 === 1 ? '#7c8182' : '#5d6366'} roughness={0.98} flatShading />
+    </mesh>)}
+    {Array.from({ length: 8 }, (_, index) => {
+      const angle = (index / 8) * Math.PI * 2;
+      return <mesh key={`foam-${index}`} position={[Math.cos(angle) * 1.45, 0.04, Math.sin(angle) * 1.45]}>
+        <icosahedronGeometry args={[0.075 + (index % 3) * 0.02, 0]} />
+        <meshStandardMaterial color="#e9f8fc" transparent opacity={0.72} roughness={1} depthWrite={false} />
+      </mesh>;
+    })}
+  </group>;
+}
+
+/** 銀色橢圓巨蛋：低面數半球體、金屬環與深藍玻璃入口。 */
+function DinosaurMuseumDome({ night }: { night: boolean }) {
+  return <group>
+    <mesh position={[0, 0.06, 0]} castShadow receiveShadow>
+      <cylinderGeometry args={[1.4, 1.46, 0.12, 24]} />
+      <meshStandardMaterial color="#9aa7ad" metalness={0.55} roughness={0.34} flatShading />
+    </mesh>
+    <mesh position={[0, 0.12, 0]} scale={[1, 0.62, 0.78]} castShadow>
+      <sphereGeometry args={[1.35, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
+      <meshStandardMaterial color="#c7d2d8" metalness={0.58} roughness={0.26} flatShading emissive={night ? '#3f7f9c' : '#000000'} emissiveIntensity={night ? 0.5 : 0} />
+    </mesh>
+    <mesh position={[0, 0.12, 0]} scale={[1, 0.62, 0.78]}>
+      <sphereGeometry args={[1.36, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2]} />
+      <meshBasicMaterial color="#eaf7ff" wireframe transparent opacity={0.16} toneMapped={false} />
+    </mesh>
+    <mesh position={[0, 0.13, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1, 0.78, 1]}>
+      <torusGeometry args={[1.36, 0.03, 4, 28]} />
+      <meshStandardMaterial color="#d7e1e5" metalness={0.62} roughness={0.28} />
+    </mesh>
+    <mesh position={[0, 0.35, 1.0]} rotation={[0.08, 0, 0]}>
+      <boxGeometry args={[0.78, 0.55, 0.08]} />
+      <meshStandardMaterial color="#2f5f86" emissive={night ? '#5fb8d8' : '#173a52'} emissiveIntensity={night ? 0.9 : 0.25} roughness={0.35} metalness={0.2} />
+    </mesh>
+    <mesh position={[0, 0.68, 0.96]} rotation={[0.18, 0, 0]}>
+      <boxGeometry args={[1.05, 0.08, 0.5]} />
+      <meshStandardMaterial color="#dbe4e7" metalness={0.55} roughness={0.3} flatShading />
+    </mesh>
+    <mesh position={[0, 0.98, -0.05]}>
+      <sphereGeometry args={[0.08, 8, 6]} />
+      <meshStandardMaterial color="#e8eef0" metalness={0.65} roughness={0.28} emissive={night ? '#5fb8d8' : '#000000'} emissiveIntensity={night ? 0.8 : 0} />
+    </mesh>
+  </group>;
+}
+
+/** 化石挖掘坑：砂地、白色骨骼與解說牌。 */
+function FossilDig({ scale = 1 }: { scale?: number }) {
+  return <group scale={scale}>
+    <mesh position={[0, 0.015, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <circleGeometry args={[0.95, 10]} />
+      <meshStandardMaterial color="#cbbd9a" roughness={1} flatShading />
+    </mesh>
+    {[[-0.3, 0.1, 0.55], [0.26, -0.2, 0.4], [0.05, 0.35, 0.62]].map(([x, z, rot], index) => <mesh key={`bone-${index}`} position={[x, 0.06, z]} rotation={[0, rot, Math.PI / 2]}>
+      <cylinderGeometry args={[0.045, 0.055, 0.34, 5]} />
+      <meshStandardMaterial color="#efe9d8" roughness={0.9} flatShading />
+    </mesh>)}
+    <mesh position={[0.7, 0.3, 0.4]}><boxGeometry args={[0.42, 0.5, 0.06]} /><meshStandardMaterial color="#f0e8d6" roughness={0.94} flatShading /></mesh>
+    <mesh position={[0.7, 0.34, 0.435]}><boxGeometry args={[0.32, 0.16, 0.02]} /><meshStandardMaterial color="#7a5a3e" roughness={0.9} /></mesh>
+  </group>;
+}
+
+/** 大本山永平寺：杉木環抱的木造伽藍與石階。 */
+function EiheijiTemple({ scale = 1, night = false }: { scale?: number; night?: boolean }) {
+  return <group scale={scale}>
+    <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <circleGeometry args={[1.15, 10]} />
+      <meshStandardMaterial color="#c8c2b4" roughness={1} flatShading />
+    </mesh>
+    <mesh position={[0, 0.32, -0.05]} castShadow>
+      <boxGeometry args={[1.2, 0.62, 0.9]} />
+      <meshStandardMaterial color="#7a5a3f" roughness={0.94} flatShading />
+    </mesh>
+    <mesh position={[0, 0.69, -0.05]} rotation={[0, Math.PI / 4, 0]} scale={[1.25, 1, 1]}>
+      <coneGeometry args={[0.72, 0.32, 4]} />
+      <meshStandardMaterial color="#2f3a3a" roughness={0.9} flatShading />
+    </mesh>
+    <mesh position={[0, 0.35, 0.42]}><boxGeometry args={[0.42, 0.44, 0.04]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#3d2f24'} emissive={night ? NIGHT_AMBER : '#000000'} emissiveIntensity={night ? NIGHT_AMBER_INTENSITY : 0} roughness={0.9} /></mesh>
+    {[-1, 1].map((side) => <mesh key={`step-${side}`} position={[side * 0.3, 0.07, 0.65]}>
+      <boxGeometry args={[0.5, 0.1, 0.3]} />
+      <meshStandardMaterial color="#b3ac9b" roughness={0.98} flatShading />
+    </mesh>)}
+    {[-0.9, 0.9].map((x) => <group key={`cedar-${x}`} position={[x, 0, -0.2]}>
+      <mesh position={[0, 0.62, 0]}><cylinderGeometry args={[0.045, 0.065, 1.24, 5]} /><meshStandardMaterial color="#5b4033" roughness={0.96} /></mesh>
+      <mesh position={[0, 1.28, 0]}><coneGeometry args={[0.38, 0.95, 6]} /><meshStandardMaterial color="#3f6b4a" roughness={0.95} flatShading /></mesh>
+      <mesh position={[0, 1.65, 0]}><coneGeometry args={[0.26, 0.65, 6]} /><meshStandardMaterial color="#4d7d55" roughness={0.95} flatShading /></mesh>
+    </group>)}
+    {[-1, 1].map((side) => <mesh key={`lantern-${side}`} position={[side * 1.15, 0.18, 0.55]}>
+      <boxGeometry args={[0.18, 0.36, 0.18]} />
+      <meshStandardMaterial color="#a7a196" roughness={0.96} flatShading emissive={night ? NIGHT_AMBER : '#000000'} emissiveIntensity={night ? 0.4 : 0} />
+    </mesh>)}
+  </group>;
+}
+
+/** 海地獄：鈷藍色泉池、石砌池緣、白煙與池畔岩塊。 */
+function JigokuPool({ scale = 1, night = false }: { scale?: number; night?: boolean }) {
+  return <group scale={scale}>
+    <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <ringGeometry args={[1.52, 1.86, 24]} />
+      <meshStandardMaterial color="#8f8a7e" roughness={0.98} flatShading />
+    </mesh>
+    <mesh position={[0, 0.035, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <circleGeometry args={[1.56, 24]} />
+      <meshStandardMaterial color="#1e63c8" emissive={night ? '#0b3c8f' : '#0b2f6f'} emissiveIntensity={night ? 0.95 : 0.35} roughness={0.14} metalness={0.18} />
+    </mesh>
+    <mesh position={[0, 0.045, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <circleGeometry args={[1.12, 20]} />
+      <meshBasicMaterial color="#6fa8ff" transparent opacity={0.22} toneMapped={false} />
+    </mesh>
+    {Array.from({ length: 10 }, (_, index) => {
+      const angle = (index / 10) * Math.PI * 2;
+      return <mesh key={`rim-rock-${index}`} position={[Math.cos(angle) * 1.92, 0.08, Math.sin(angle) * 1.92]}>
+        <dodecahedronGeometry args={[0.12 + (index % 3) * 0.035, 0]} />
+        <meshStandardMaterial color={index % 2 ? '#7d786f' : '#9a958b'} roughness={0.98} flatShading />
+      </mesh>;
+    })}
+    <Steam position={[-0.55, 0.55, 0.1]} />
+    <Steam position={[0.5, 0.7, -0.2]} />
+    <Steam position={[0, 0.85, 0.55]} />
+    <Steam position={[-0.1, 0.6, -0.72]} />
+  </group>;
+}
+
+/** 金鱗湖水上鳥居：木造鳥居與湖面倒影。 */
+function WaterTorii({ position = [0, 0, 0] as [number, number, number], scale = 1, rotation = 0 }: { position?: [number, number, number]; scale?: number; rotation?: number }) {
+  return <group position={position} scale={scale} rotation={[0, rotation, 0]}>
+    <mesh position={[0, 0.04, 0]}><boxGeometry args={[0.95, 0.08, 0.5]} /><meshStandardMaterial color="#6b4a32" roughness={0.95} flatShading /></mesh>
+    {[-0.32, 0.32].map((x) => <mesh key={`post-${x}`} position={[x, 0.62, 0]}>
+      <cylinderGeometry args={[0.055, 0.07, 1.15, 5]} />
+      <meshStandardMaterial color="#8a5a3a" roughness={0.95} flatShading />
+    </mesh>)}
+    <mesh position={[0, 1.22, 0]}><boxGeometry args={[1.0, 0.12, 0.2]} /><meshStandardMaterial color="#6b4a32" roughness={0.95} flatShading /></mesh>
+    <mesh position={[0, 1.07, 0]}><boxGeometry args={[0.72, 0.08, 0.16]} /><meshStandardMaterial color="#9a6a45" roughness={0.95} flatShading /></mesh>
+  </group>;
+}
+
+/** 金鱗湖：晨霧、木棧橋與水上鳥居。 */
+function KinrinLake({ radius = 1.0, night = false }: { radius?: number; night?: boolean }) {
+  return <group>
+    <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <ringGeometry args={[radius * 0.88, radius * 1.14, 20]} />
+      <meshStandardMaterial color="#8a8a7c" roughness={0.98} flatShading />
+    </mesh>
+    <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <circleGeometry args={[radius, 20]} />
+      <meshStandardMaterial color="#4f9aa8" emissive={night ? '#1f5f6f' : '#123f4f'} emissiveIntensity={night ? 0.7 : 0.2} roughness={0.16} metalness={0.2} />
+    </mesh>
+    <mesh position={[0, 0.08, radius * 0.72]}><boxGeometry args={[0.5, 0.06, radius * 0.72]} /><meshStandardMaterial color="#9a6a45" roughness={0.94} flatShading /></mesh>
+    <WaterTorii position={[0, 0.03, radius * 0.15]} scale={0.62} />
+    {[-1, 1].map((side) => <mesh key={`lake-rock-${side}`} position={[side * radius * 0.9, 0.07, -radius * 0.55]}>
+      <dodecahedronGeometry args={[0.12, 0]} />
+      <meshStandardMaterial color="#7d786f" roughness={0.98} flatShading />
+    </mesh>)}
+    <Steam position={[-radius * 0.35, 0.45, -radius * 0.2]} />
+    <Steam position={[radius * 0.3, 0.55, radius * 0.1]} />
+  </group>;
+}
+
+/** 九重夢大吊橋：兩座橋塔、下垂主纜與木板橋面，下方為溪谷岩塊。 */
+function SuspensionBridge({ scale = 1, night = false }: { scale?: number; night?: boolean }) {
+  const deck = useMemo(() => Array.from({ length: 9 }, (_, index) => {
+    const t = index / 8;
+    return { x: -1.3 + 2.6 * t, y: 0.52 - Math.sin(Math.PI * t) * 0.12 };
+  }), []);
+  const cables = useMemo(() => [-0.34, 0.34].map((z) => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-1.3, 1.98, z),
+      new THREE.Vector3(-0.65, 1.2, z),
+      new THREE.Vector3(0, 0.72, z),
+      new THREE.Vector3(0.65, 1.2, z),
+      new THREE.Vector3(1.3, 1.98, z),
+    ]);
+    return new THREE.TubeGeometry(curve, 20, 0.018, 4, false);
+  }), []);
+  return <group scale={scale}>
+    <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <circleGeometry args={[1.7, 10]} />
+      <meshStandardMaterial color="#2c5c63" roughness={0.3} metalness={0.15} />
+    </mesh>
+    {Array.from({ length: 6 }, (_, index) => {
+      const angle = (index / 6) * Math.PI * 2;
+      return <mesh key={`gorge-rock-${index}`} position={[Math.cos(angle) * 1.25, 0.16, Math.sin(angle) * 0.85]}>
+        <dodecahedronGeometry args={[0.28 + (index % 2) * 0.08, 0]} />
+        <meshStandardMaterial color={index % 2 ? '#5d6366' : '#6d7274'} roughness={0.98} flatShading />
+      </mesh>;
+    })}
+    {deck.map((point, index) => <mesh key={`plank-${index}`} position={[point.x, point.y, 0]} castShadow>
+      <boxGeometry args={[0.34, 0.08, 0.74]} />
+      <meshStandardMaterial color={index % 2 ? '#9a6a45' : '#b07a50'} roughness={0.94} flatShading />
+    </mesh>)}
+    {[-1.3, 1.3].map((x) => <group key={`tower-${x}`} position={[x, 0, 0]}>
+      <mesh position={[0, 1.0, 0]} castShadow><boxGeometry args={[0.12, 2.0, 0.12]} /><meshStandardMaterial color="#c9a85c" metalness={0.35} roughness={0.55} flatShading /></mesh>
+      <mesh position={[0, 1.98, 0]}><boxGeometry args={[0.18, 0.12, 0.86]} /><meshStandardMaterial color="#d9b45a" metalness={0.35} roughness={0.55} flatShading /></mesh>
+      <mesh position={[0, 0.12, 0]}><boxGeometry args={[0.24, 0.24, 0.34]} /><meshStandardMaterial color="#8f8a7e" roughness={0.98} flatShading /></mesh>
+    </group>)}
+    {cables.map((geometry, index) => <mesh key={`cable-${index}`} geometry={geometry}>
+      <meshStandardMaterial color="#e2c987" metalness={0.35} roughness={0.55} />
+    </mesh>)}
+    {[-0.65, 0, 0.65].map((x, index) => [-0.34, 0.34].map((z) => <mesh key={`hanger-${x}-${z}`} position={[x, index === 1 ? 0.84 : 0.98, z]}>
+      <cylinderGeometry args={[0.008, 0.008, index === 1 ? 0.3 : 0.34, 3]} />
+      <meshStandardMaterial color="#d9c07a" metalness={0.3} roughness={0.6} />
+    </mesh>))}
+    {night && <mesh position={[0, 1.98, 0]}><sphereGeometry args={[0.07, 6, 5]} /><meshStandardMaterial color="#ffe9c4" emissive={NIGHT_AMBER} emissiveIntensity={NIGHT_AMBER_INTENSITY} /></mesh>}
+  </group>;
+}
+
+/** 原因與理由島：銀色巨蛋、暴龍、東尋坊岩場與化石挖掘區。 */
+function FukuiDinosaurLandmark({ night }: { night: boolean }) {
+  const platformHeight = FUKUI_MUSEUM.platformY - ISLAND_SURFACE_Y;
+  const rampRun = FUKUI_MUSEUM.stairStartZ - FUKUI_MUSEUM.stairEndZ;
+  const rampLength = Math.hypot(rampRun, platformHeight);
+  const rampAngle = Math.atan2(platformHeight, rampRun);
+  return <group>
+    <mesh position={[FUKUI_MUSEUM.x, ISLAND_SURFACE_Y + platformHeight / 2, FUKUI_MUSEUM.z]} receiveShadow castShadow>
+      <cylinderGeometry args={[FUKUI_MUSEUM.radius, FUKUI_MUSEUM.radius, platformHeight, 24]} />
+      <meshStandardMaterial color="#b7c0c4" roughness={0.9} flatShading />
+    </mesh>
+    <mesh position={[FUKUI_MUSEUM.x, ISLAND_SURFACE_Y + platformHeight / 2, (FUKUI_MUSEUM.stairStartZ + FUKUI_MUSEUM.stairEndZ) / 2]} rotation={[rampAngle, 0, 0]} receiveShadow>
+      <boxGeometry args={[FUKUI_MUSEUM.stairHalfWidth * 2, 0.06, rampLength]} />
+      <meshStandardMaterial color="#c9d0d2" roughness={0.92} flatShading />
+    </mesh>
+    <group position={[FUKUI_MUSEUM.x, FUKUI_MUSEUM.platformY, FUKUI_MUSEUM.z]}>
+      <DinosaurMuseumDome night={night} />
+    </group>
+    <Tyrannosaurus position={[FUKUI_TREX_POSITION[0], ISLAND_SURFACE_Y, FUKUI_TREX_POSITION[1]]} rotation={-0.41} scale={1.05} night={night} />
+    <group position={[FUKUI_TOJINBO_POSITION[0], ISLAND_SURFACE_Y, FUKUI_TOJINBO_POSITION[1]]}>
+      <TojinboCliffs scale={1.05} rotation={0.4} />
+    </group>
+    <group position={[FUKUI_TREX_POSITION[0] + 1.1, ISLAND_SURFACE_Y, FUKUI_TREX_POSITION[1] - 1.1]}>
+      <FossilDig scale={0.62} />
+    </group>
+  </group>;
+}
+
+/** 授受與使役被動島：海地獄池、金鱗湖水上鳥居、九重夢吊橋與池畔觀景台。 */
+function BeppuJigokuLandmark({ night }: { night: boolean }) {
+  const deckHeight = BEPPU_DECK.topY - ISLAND_SURFACE_Y;
+  const rampRun = BEPPU_DECK.stairStartZ - BEPPU_DECK.stairEndZ;
+  const rampLength = Math.hypot(rampRun, deckHeight);
+  const rampAngle = Math.atan2(deckHeight, rampRun);
+  return <group>
+    <mesh position={[BEPPU_DECK.x, ISLAND_SURFACE_Y + deckHeight / 2, BEPPU_DECK.z]} receiveShadow castShadow>
+      <boxGeometry args={[BEPPU_DECK.halfWidth * 2, deckHeight, BEPPU_DECK.halfDepth * 2]} />
+      <meshStandardMaterial color="#a9744b" roughness={0.92} flatShading />
+    </mesh>
+    <mesh position={[BEPPU_DECK.x, ISLAND_SURFACE_Y + deckHeight / 2, (BEPPU_DECK.stairStartZ + BEPPU_DECK.stairEndZ) / 2]} rotation={[rampAngle, 0, 0]} receiveShadow>
+      <boxGeometry args={[BEPPU_DECK.stairHalfWidth * 2, 0.06, rampLength]} />
+      <meshStandardMaterial color="#bd8759" roughness={0.92} flatShading />
+    </mesh>
+    {[-1, 1].map((side) => <group key={`deck-rail-${side}`}>
+      {[-0.7, 0.7].map((offset) => <mesh key={`post-${offset}`} position={[side * (BEPPU_DECK.halfWidth - 0.12), deckHeight + 0.3, BEPPU_DECK.z + offset * BEPPU_DECK.halfDepth]}>
+        <boxGeometry args={[0.06, 0.6, 0.06]} />
+        <meshStandardMaterial color="#7a5236" roughness={0.94} flatShading />
+      </mesh>)}
+      <mesh position={[side * (BEPPU_DECK.halfWidth - 0.12), deckHeight + 0.56, BEPPU_DECK.z]}>
+        <boxGeometry args={[0.05, 0.05, BEPPU_DECK.halfDepth * 2 - 0.12]} />
+        <meshStandardMaterial color="#9a6a45" roughness={0.94} flatShading />
+      </mesh>
+    </group>)}
+    <group position={[BEPPU_POOL.x, ISLAND_SURFACE_Y, BEPPU_POOL.z]}>
+      <JigokuPool night={night} />
+    </group>
+    <Torii position={[BEPPU_POOL.x, ISLAND_SURFACE_Y, 0.72]} scale={0.6} />
+    <group position={[BEPPU_KINRIN_LAKE.x, ISLAND_SURFACE_Y, BEPPU_KINRIN_LAKE.z]}>
+      <KinrinLake radius={BEPPU_KINRIN_LAKE.radius} night={night} />
+    </group>
+    <group position={[BEPPU_BRIDGE.x, ISLAND_SURFACE_Y, BEPPU_BRIDGE.z]}>
+      <SuspensionBridge scale={0.95} night={night} />
+    </group>
+  </group>;
+}
+
+/** 以島嶼主題小模型取代原本京都景點街區的打卡點。 */
+function ThemedSpotMarker({ spot, visited, onVisit, groundY, children }: { spot: IslandSpot; visited: boolean; onVisit: () => void; groundY: number; children: ReactNode }) {
+  const marker = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (marker.current) marker.current.position.y = 2.9 + Math.sin(clock.elapsedTime * 1.9 + spot.offset[0]) * 0.08;
+  });
+  return <group position={[spot.offset[0], groundY, spot.offset[1]]} onClick={(event) => { event.stopPropagation(); onVisit(); }}>
+    {children}
+    <group ref={marker} position={[0, 2.9, 0]}>
+      <mesh><sphereGeometry args={[0.12, 12, 10]} /><meshBasicMaterial color={visited ? '#facc15' : '#38bdf8'} toneMapped={false} /></mesh>
+      <mesh rotation={[0, 0, Math.PI / 4]}><torusGeometry args={[0.19, 0.025, 5, 16]} /><meshBasicMaterial color={visited ? '#fde68a' : '#bae6fd'} transparent opacity={0.9} toneMapped={false} /></mesh>
+      <Html position={[0, 0.38, 0]} center distanceFactor={17} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
+        <span className={`spot-name-tag ${visited ? 'visited' : ''}`}>📸 {visited ? '✓ ' : ''}{spot.name}</span>
+      </Html>
+    </group>
+  </group>;
+}
+
+function FukuiSpotProp({ spotId, night }: { spotId: string; night: boolean }) {
+  switch (spotId) {
+    case 'reason-spot-1': return <FossilDig scale={0.92} />;
+    case 'reason-spot-2': return <TojinboCliffs scale={0.72} rotation={0.35} />;
+    case 'reason-spot-3': return <EiheijiTemple scale={0.76} night={night} />;
+    default: return null;
+  }
+}
+
+function BeppuSpotProp({ spotId, night }: { spotId: string; night: boolean }) {
+  switch (spotId) {
+    case 'voice-spot-1': return <JigokuPool scale={0.62} night={night} />;
+    case 'voice-spot-2': return <KinrinLake radius={0.86} night={night} />;
+    case 'voice-spot-3': return <SuspensionBridge scale={0.56} night={night} />;
+    default: return null;
+  }
+}
+
 function Landmark({ item, theme, walkMode = false }: { item: (typeof islands)[number]; theme: WorldTheme; walkMode?: boolean }) {
   const radius = item.radius ?? 3.5;
   const night = theme === 'night';
@@ -763,13 +1159,7 @@ function Landmark({ item, theme, walkMode = false }: { item: (typeof islands)[nu
       <group position={[1.3, 0.58, -1.45]}><mesh position={[0, 0.46, 0]}><boxGeometry args={[1.35, 0.92, 1.1]} /><meshStandardMaterial color="#d9a77b" roughness={0.94} /></mesh><mesh position={[0, 0.5, 0.57]}><boxGeometry args={[0.34, 0.3, 0.02]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#5b4a3a'} emissive={windowEmissive} emissiveIntensity={windowIntensity} /></mesh><Roof position={[0, 1.12, 0]} width={1.08} color="#674b4b" /></group>
       <Windmill />
     </group>;
-    case 'kinkakuji': return <group>
-      <mesh position={[1.05, 0.64, 1.15]} scale={[1.15, 0.09, 0.68]}><cylinderGeometry args={[1, 1, 1, 20]} /><meshStandardMaterial color="#64b9be" metalness={0.24} roughness={0.22} transparent opacity={0.78} /></mesh>
-      {[0, 1, 2].map((i) => <group key={i} position={[0, 0.61 + i * 0.66, -0.2]}><mesh position={[0, 0.32, 0]}><boxGeometry args={[1.9 - i * 0.42, 0.64, 1.45 - i * 0.34]} /><meshStandardMaterial color="#d9ae42" metalness={0.68} roughness={0.28} flatShading /></mesh><Roof position={[0, 0.67, 0]} width={1.38 - i * 0.28} color="#54433c" /></group>)}
-      {[0, 1, 2].flatMap((tier) => [-1, 0, 1].map((slot) => <mesh key={`kinkaku-win-${tier}-${slot}`} position={[slot * 0.56, 0.93 + tier * 0.66, (1.45 - tier * 0.34) / 2 + 0.02]}><boxGeometry args={[0.3, 0.26, 0.02]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#7a5a2e'} emissive={windowEmissive} emissiveIntensity={windowIntensity} /></mesh>))}
-      <mesh position={[0, 2.83, 0]}><coneGeometry args={[0.16, 0.4, 5]} /><meshStandardMaterial color="#f4d16b" emissive="#f0c13e" emissiveIntensity={0.7} metalness={0.6} /></mesh>
-      <mesh position={[0.95, 1.35, 1.1]}><sphereGeometry args={[0.1, 6, 5]} /><meshStandardMaterial color="#ffdf75" emissive="#e5b32e" emissiveIntensity={1.4} /></mesh>
-    </group>;
+    case 'kinkakuji': return <FukuiDinosaurLandmark night={night} />;
     case 'nara-pagoda': return <group>
       {[0, 1, 2, 3, 4].map((i) => <group key={i} position={[0, 0.62 + i * 0.61, 0]}><mesh position={[0, 0.27, 0]}><boxGeometry args={[0.55 - i * 0.055, 0.56, 0.55 - i * 0.055]} /><meshStandardMaterial color="#8c493b" roughness={0.9} flatShading /></mesh><mesh position={[0, 0.56, 0]}><cylinderGeometry args={[1.18 - i * 0.17, 0.84 - i * 0.13, 0.13, 4]} /><meshStandardMaterial color="#3d3433" roughness={0.82} flatShading /></mesh></group>)}
       {[0, 1, 2, 3, 4].map((tier) => <mesh key={`pagoda-win-${tier}`} position={[0, 0.9 + tier * 0.61, (0.55 - tier * 0.055) / 2 + 0.02]}><boxGeometry args={[0.22, 0.26, 0.02]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#4a2f26'} emissive={windowEmissive} emissiveIntensity={windowIntensity} /></mesh>)}
@@ -810,12 +1200,7 @@ function Landmark({ item, theme, walkMode = false }: { item: (typeof islands)[nu
       {/* 立山黑部沒有神社，入口不再擺放紅色鳥居 */}
       {item.hasShrine && <Torii position={[0, 0.62, 2.3]} scale={0.58} />}
     </group>;
-    case 'arashiyama-bridge': return <group>
-      <mesh position={[0, 0.65, 0.1]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[1.5, 1.5, 0.1, 20]} /><meshStandardMaterial color="#75c6cf" transparent opacity={0.72} roughness={0.24} /></mesh>
-      <mesh position={[0, 1.05, 0]} rotation={[0, 0, Math.PI / 2]}><torusGeometry args={[1.32, 0.12, 6, 18, Math.PI]} /><meshStandardMaterial color="#9c5440" roughness={0.88} flatShading /></mesh>
-      <mesh position={[0, 1.03, 0]}><boxGeometry args={[2.75, 0.15, 0.5]} /><meshStandardMaterial color="#a35c43" roughness={0.88} /></mesh>
-      {Array.from({ length: 9 }, (_, i) => <group key={i} position={[-2.35 + (i % 3) * 2.35, 0.58, -1.65 + Math.floor(i / 3) * 1.65]}><mesh position={[0, 1.08, 0]}><cylinderGeometry args={[0.055, 0.07, 2.15, 5]} /><meshStandardMaterial color="#668b53" roughness={0.92} /></mesh><mesh position={[0, 1.45, 0]}><cylinderGeometry args={[0.27, 0.36, 1.05, 6]} /><meshStandardMaterial color="#6d9d61" flatShading /></mesh></group>)}
-    </group>;
+    case 'arashiyama-bridge': return <BeppuJigokuLandmark night={night} />;
     case 'hakone-onsen': return <group>
       <mesh position={[0, 0.72, 0]} scale={[1.45, 0.19, 1.08]}><dodecahedronGeometry args={[1.25, 1]} /><meshStandardMaterial color="#73b8bd" roughness={0.28} metalness={0.12} /></mesh>
       {Array.from({ length: 9 }, (_, i) => { const a = i * Math.PI * 2 / 9; return <mesh key={i} position={[Math.cos(a) * 1.72, 0.69, Math.sin(a) * 1.25]}><dodecahedronGeometry args={[0.35 + (i % 2) * 0.08, 0]} /><meshStandardMaterial color="#817d72" roughness={0.98} flatShading /></mesh>; })}
@@ -1308,14 +1693,28 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
     {item.hidden && item.landmarkType !== 'energy-dome' && <SecretCloudHalo radius={radius} unlocked={!locked} />}
     {item.landmarkType !== 'energy-dome' && <SeasonalLandscaping season={item.season} radius={radius} spots={spots} night={night} />}
     {item.landmarkType !== 'shrine-goshuin' && item.landmarkType !== 'japan-map' && item.id !== 'kana-island' && <IslandPathwork radius={radius} spots={spots} naturalSpotIds={natural ? naturalSpotSet : NATURAL_SPOT_IDS} />}
-    {spots.map((spot) => spot.id === 'particle-spot-2'
-      ? <group key={spot.id}>
-        <MiyajimaMountain night={night} onVisit={() => onVisitSpot(spot)} />
-        <MiyajimaSummitMarker spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} />
-      </group>
-      : item.id === 'kana-island'
-        ? <KanaSpotMarker key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} />
-        : <SpotLandmarkMesh key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])} />)}
+    {spots.map((spot) => {
+      if (spot.id === 'particle-spot-2') {
+        return <group key={spot.id}>
+          <MiyajimaMountain night={night} onVisit={() => onVisitSpot(spot)} />
+          <MiyajimaSummitMarker spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} />
+        </group>;
+      }
+      if (item.id === 'kana-island') {
+        return <KanaSpotMarker key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} />;
+      }
+      if (item.id === 'reason-island') {
+        return <ThemedSpotMarker key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])}>
+          <FukuiSpotProp spotId={spot.id} night={night} />
+        </ThemedSpotMarker>;
+      }
+      if (item.id === 'voice-island') {
+        return <ThemedSpotMarker key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])}>
+          <BeppuSpotProp spotId={spot.id} night={night} />
+        </ThemedSpotMarker>;
+      }
+      return <SpotLandmarkMesh key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])} />;
+    })}
     {!natural && item.landmarkType !== 'energy-dome' && [[-radius * 0.78, 0.58, -radius * 0.04], [radius * 0.78, 0.58, -radius * 0.04]].map((position, i) => <Lantern key={`season-lantern-${i}`} position={position as [number, number, number]} night={night || mastered} />)}
     {natural && night && <Fireflies position={[0, 0.62, 0]} radius={radius * 0.7} count={mobile ? 12 : 22} />}
     {night && item.spots.filter((spot) => isNaturalSpot(spot.id)).map((spot) => <Fireflies key={`firefly-${spot.id}`} position={[spot.offset[0], 0.6, spot.offset[1]]} radius={2.1} count={10} />)}
