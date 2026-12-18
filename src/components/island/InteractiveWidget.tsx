@@ -64,10 +64,10 @@ function ParticleSpotlight({ pattern }: { pattern: string }) {
   return <>
     <div className="particle-toggle" role="group" aria-label="切換助詞視角">
       <button type="button" className={isHa ? 'is-active' : ''} onClick={() => setMode('ha')} aria-pressed={isHa}>
-        <b>は</b><span>主題廣角光</span>
+        <b lang="ja" className="font-jp">は</b><span>主題廣角光</span>
       </button>
       <button type="button" className={!isHa ? 'is-active' : ''} onClick={() => setMode('ga')} aria-pressed={!isHa}>
-        <b>が</b><span>焦點聚光燈</span>
+        <b lang="ja" className="font-jp">が</b><span>焦點聚光燈</span>
       </button>
     </div>
     <div className={`particle-stage ${isHa ? 'is-ha' : 'is-ga'}`}>
@@ -80,7 +80,7 @@ function ParticleSpotlight({ pattern }: { pattern: string }) {
         <circle cx="36.5" cy="16" r="1.7" fill="#0f172a" />
       </svg>
       <div className="particle-stage-copy">
-        <p className="particle-sentence">田中さん<span>{isHa ? 'は' : 'が'}</span>先生です。</p>
+        <p className="particle-sentence font-jp" lang="ja">田中さん<span>{isHa ? 'は' : 'が'}</span>先生です。</p>
         <span className="particle-light-label">{isHa ? '廣角光・照亮整個話題' : '聚光燈・鎖定新資訊焦點'}</span>
       </div>
     </div>
@@ -136,15 +136,15 @@ function GivingArrows({ pattern }: { pattern: string }) {
         className={verb === key ? 'is-active' : ''}
         onClick={() => setVerb(key)}
         aria-pressed={verb === key}
-      >{GIVING_VIEWS[key].label}</button>)}
+      ><span lang="ja" className="font-jp">{GIVING_VIEWS[key].label}</span></button>)}
     </div>
     <div className={`giving-stage ${isOut ? 'is-out' : 'is-in'}`} role="img" aria-label={view.caption}>
-      <div className="giving-node giving-me"><span>私</span><small>我</small></div>
+      <div className="giving-node giving-me"><span lang="ja" className="font-jp">私</span><small>我</small></div>
       <div className="giving-track">
         <span className="giving-arrow" aria-hidden="true" />
         <span className="giving-gift" aria-hidden="true"><GiftIcon /></span>
       </div>
-      <div className="giving-node giving-other"><span>相手</span><small>對方</small></div>
+      <div className="giving-node giving-other"><span lang="ja" className="font-jp">相手</span><small>對方</small></div>
     </div>
     <p className="giving-caption">{view.caption}</p>
     <p className="interactive-explain">{view.explanation}</p>
@@ -229,29 +229,29 @@ function CausativePassiveTheater({ pattern }: { pattern: string }) {
         ? <div className="theater-solo">
           <TheaterFace mood="happy" role="child" />
           <PepperIcon />
-          <span className="theater-solo-label">子供・自己決定</span>
+          <span className="theater-solo-label"><span lang="ja" className="font-jp">子供</span>・自己決定</span>
         </div>
         : <>
           <div className="theater-actor">
             <TheaterFace mood={scene === 'passive' ? 'stern' : 'smug'} role={scene === 'passive' ? 'teacher' : 'mama'} />
-            <span className="theater-actor-label">{scene === 'passive' ? '先生' : 'ママ'}</span>
+            <span className="theater-actor-label" lang="ja">{scene === 'passive' ? '先生' : 'ママ'}</span>
           </div>
           <div className="theater-action" aria-hidden="true">
             {(scene === 'causative' || scene === 'causative-passive') && <span className="theater-wave" />}
             {scene === 'passive' && <BoltIcon />}
           </div>
           <div className="theater-actor theater-receiver">
-            {scene === 'causative-passive' && <span className="theater-danmaku">食べたくない…</span>}
+            {scene === 'causative-passive' && <span className="theater-danmaku" lang="ja">食べたくない…</span>}
             <div className="theater-face-stack">
               <TheaterFace mood={scene === 'passive' ? 'shocked' : 'worried'} role={scene === 'passive' ? 'student' : 'child'} />
               {scene === 'causative-passive' && <span className="theater-cry"><TheaterFace mood="crying" role="child" /></span>}
             </div>
-            <span className="theater-actor-label">{scene === 'passive' ? '学生' : '子供'}</span>
+            <span className="theater-actor-label" lang="ja">{scene === 'passive' ? '学生' : '子供'}</span>
             {scene === 'causative' && <span className="theater-sweat" aria-hidden="true" />}
           </div>
         </>}
     </div>
-    <p className="theater-sentence">{view.sentence}</p>
+    <p className="theater-sentence font-jp" lang="ja">{view.sentence}</p>
     <p className="theater-translation">{view.translation}</p>
     <p className="interactive-explain">{view.explanation}</p>
   </>;
@@ -386,7 +386,7 @@ function OnomatopoeiaTactile({ grammar }: { grammar: GrammarItem }) {
         onPointerCancel={release}
         aria-label={`點擊感受「${grammar.pattern}」的語感`}
       >
-        <span key={taps} className={`onoma-word ${taps > 0 ? 'is-tapped' : ''}`}>{grammar.pattern}</span>
+        <span key={taps} className={`onoma-word font-jp ${taps > 0 ? 'is-tapped' : ''}`} lang="ja">{grammar.pattern}</span>
         <span className="onoma-tap-hint">👆 點我感受語感</span>
       </button>
     </div>

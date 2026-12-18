@@ -13,6 +13,7 @@ import {
   MATERIALS,
   StoneLantern,
   WagashiShop,
+  CraftGardenPlatform,
 } from "../../world/craftWorkshopModels";
 
 export interface CraftsIslandSceneProps {
@@ -40,16 +41,16 @@ const PATH_SLABS = [
     width: 1.45,
     depth: 1.24,
   })),
-  ...Array.from({ length: 7 }, (_, index) => ({
-    x: -2.4 - index * 1.55,
-    z: 2.1 + (index % 2 === 0 ? 0.12 : -0.1),
+  ...Array.from({ length: 6 }, (_, index) => ({
+    x: -2.6 - index * 1.2,
+    z: 5.4 + (index % 2 === 0 ? 0.1 : -0.1),
     rot: 0.5 + ((index % 3) - 1) * 0.08,
     width: 1.16,
     depth: 1.08,
   })),
-  ...Array.from({ length: 7 }, (_, index) => ({
-    x: 2.4 + index * 1.55,
-    z: 2.1 + (index % 2 === 0 ? -0.12 : 0.1),
+  ...Array.from({ length: 6 }, (_, index) => ({
+    x: 2.6 + index * 1.2,
+    z: 5.4 + (index % 2 === 0 ? -0.1 : 0.1),
     rot: -0.5 + ((index % 3) - 1) * 0.08,
     width: 1.16,
     depth: 1.08,
@@ -92,11 +93,18 @@ function SelectedMarker({ position }: { position: [number, number, number] }) {
 
 export default function CraftsIslandScene({ mobile, active, selectedCraftId, onSelectCraft }: CraftsIslandSceneProps) {
   const camera = useMemo(() => ({
-    position: (mobile ? [0, 15, 31] : [0, 13, 27]) as [number, number, number],
+    position: (mobile ? [0, 16, 34] : [0, 14, 30]) as [number, number, number],
     fov: mobile ? 56 : 46,
   }), [mobile]);
 
   const selectedWorkshop = CRAFT_WORKSHOPS.find((workshop) => workshop.craftId === selectedCraftId);
+
+  const platformSizes: Record<CraftId, { width: number; depth: number }> = {
+    matcha: { width: 6.2, depth: 5.2 },
+    indigo: { width: 7.2, depth: 5.8 },
+    wagashi: { width: 6.4, depth: 5.2 },
+  };
+  const platformHeight = 0.45;
 
   return <div className={`crafts-scene ${mobile ? "is-mobile" : ""}`}>
     <Canvas
@@ -127,19 +135,33 @@ export default function CraftsIslandScene({ mobile, active, selectedCraftId, onS
       <StoneLantern position={[2.1, 0, 4.4]} scale={0.9} />
       <StoneLantern position={[-2.3, 0, -1.6]} scale={0.85} />
 
-      <BambooTeaHouse position={[-7.5, 0, 2]} />
-      <IndigoWorkshop position={[0, 0, -8]} />
-      <WagashiShop position={[7.5, 0, 2]} />
+      {CRAFT_WORKSHOPS.map((workshop) => {
+        const size = platformSizes[workshop.craftId];
+        return <CraftGardenPlatform
+          key={`platform-${workshop.craftId}`}
+          position={[workshop.position[0], 0, workshop.position[2]]}
+          width={size.width}
+          depth={size.depth}
+          height={platformHeight}
+          lanternScale={0.9}
+        >
+          <group position={[0, platformHeight, 0]}>
+            {workshop.craftId === "matcha" && <BambooTeaHouse position={[0, 0, 0]} />}
+            {workshop.craftId === "indigo" && <IndigoWorkshop position={[0, 0, 0]} rackPosition={[2.0, 0, 2.2]} />}
+            {workshop.craftId === "wagashi" && <WagashiShop position={[0, 0, 0]} />}
+          </group>
+        </CraftGardenPlatform>;
+      })}
 
       {CRAFT_WORKSHOPS.map((workshop) => <WorkshopHitArea
         key={`hit-${workshop.craftId}`}
         craftId={workshop.craftId}
-        position={[workshop.position[0], 1.8, workshop.position[2]]}
+        position={[workshop.position[0], platformHeight + 1.8, workshop.position[2]]}
         radius={3.4}
         onSelect={onSelectCraft}
       />)}
 
-      {selectedWorkshop && <SelectedMarker position={[selectedWorkshop.position[0], 0, selectedWorkshop.position[2]]} />}
+      {selectedWorkshop && <SelectedMarker position={[selectedWorkshop.position[0], platformHeight, selectedWorkshop.position[2]]} />}
 
       <OrbitControls
         makeDefault
@@ -150,7 +172,7 @@ export default function CraftsIslandScene({ mobile, active, selectedCraftId, onS
         maxDistance={48}
         minPolarAngle={0.4}
         maxPolarAngle={Math.PI / 2.2}
-        target={[0, 1.4, -2]}
+        target={[0, 1.8, -2]}
       />
     </Canvas>
     <p className="crafts-scene-hint">🖱️ 拖曳旋轉視角，點擊竹林茶室、木造染坊或町家菓子屋進入工坊。</p>

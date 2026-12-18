@@ -191,7 +191,7 @@ function HanamaruStamp() {
 function JapaneseSentence({ text }: { text: string }) {
   const parts = text.split(/(（[\s　]*）)/g);
   return (
-    <p className="review-japanese">
+    <p className="review-japanese font-jp" lang="ja">
       {parts.map((part, index) => (
         /^（[\s　]*）$/.test(part)
           ? <span className="review-cloze" key={index}>{part}</span>
@@ -515,7 +515,7 @@ export default function ReviewPage() {
                         disabled={attempt.solved}
                       >
                         <span className="review-option-key">{OPTION_KEYS[index] ?? index + 1}</span>
-                        <span className="review-option-text">{option}</span>
+                        <span className="review-option-text font-jp" lang="ja">{option}</span>
                         {correct && <span className="review-option-mark">✓</span>}
                         {wrong && <span className="review-option-mark">×</span>}
                       </button>
@@ -569,7 +569,7 @@ export default function ReviewPage() {
                   <div className="review-red-note-paper">
                     <h3 className="review-red-note-title">✍️ 老師的紅筆解析</h3>
                     <ExplanationBody text={current.explanation} />
-                    <p className="review-red-note-answer">正解：{current.correctAnswers.join(' ／ ')}</p>
+                    <p className="review-red-note-answer">正解：<span className="font-jp" lang="ja">{current.correctAnswers.join(' ／ ')}</span></p>
                   </div>
                 </div>
               </div>

@@ -1,19 +1,16 @@
 'use client';
 
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import {
-  CRAFTS_PLATEAU_CENTER_Z,
-  CRAFTS_PLATEAU_HALF_WIDTH,
-  CRAFTS_PLATEAU_MAX_Z,
-  CRAFTS_PLATEAU_MIN_Z,
-  CRAFTS_PLATEAU_Y,
-  CRAFTS_STAIR_END_Z,
-  CRAFTS_STAIR_HALF_WIDTH,
-  CRAFTS_STAIR_START_Z,
-  CRAFTS_STAIR_STEPS,
+  CRAFTS_PLATFORM_STAIR_HALF_WIDTH,
+  CRAFTS_PLATFORM_STAIR_LENGTH,
+  CRAFTS_PLATFORM_STAIR_STEPS,
+  CRAFTS_PLATFORM_Y,
+  CRAFTS_PLATFORMS,
   ISLAND_SURFACE_Y,
+  craftsPlatformStair,
 } from './islandLayout';
 
 export const MATERIALS = {
@@ -580,102 +577,114 @@ export function WagashiShop({ position, night = false }: { position: [number, nu
 }
 
 
-/** 主群島地標用的石板小徑（中央參道＋左右工坊門前支道）。 */
-const LANDMARK_SLABS: Array<{ x: number; z: number; width: number; depth: number; rot: number }> = [
-  { x: 0, z: 2.45, width: 1.08, depth: 0.48, rot: 0.02 },
-  { x: -0.05, z: 1.92, width: 1.04, depth: 0.48, rot: -0.03 },
-  { x: 0.04, z: 1.39, width: 1.08, depth: 0.48, rot: 0.02 },
-  { x: -0.03, z: 0.86, width: 1.0, depth: 0.48, rot: -0.02 },
-  { x: 0.05, z: 0.33, width: 1.04, depth: 0.48, rot: 0.03 },
-  { x: 0, z: -0.2, width: 1.0, depth: 0.48, rot: 0 },
-  { x: -1.3, z: 2.32, width: 1.15, depth: 0.42, rot: 0.34 },
-  { x: -2.1, z: 2.42, width: 1.1, depth: 0.42, rot: 0.14 },
-  { x: 1.3, z: 2.32, width: 1.15, depth: 0.42, rot: -0.34 },
-  { x: 2.1, z: 2.42, width: 1.1, depth: 0.42, rot: -0.14 },
-];
-
 /** 三棟工坊在石基壇上的縮放倍率（以角色身高為基準，維持可直接走到店門口的比例）。 */
 const LANDMARK_WORKSHOP_SCALE = 0.5;
 
+export interface CraftGardenPlatformProps {
+  position: [number, number, number];
+  width: number;
+  depth: number;
+  height: number;
+  stairLength?: number;
+  stairWidth?: number;
+  stairSteps?: number;
+  lanternScale?: number;
+  children?: React.ReactNode;
+}
+
+/**
+ * 和風石砌庭園平台：獨立石基壇、前方小石階與兩側石燈籠步道。
+ * `position` 的 y 為地面高度，平台頂面高度為 `height`。
+ */
+export function CraftGardenPlatform({
+  position,
+  width,
+  depth,
+  height,
+  stairLength = CRAFTS_PLATFORM_STAIR_LENGTH,
+  stairWidth = CRAFTS_PLATFORM_STAIR_HALF_WIDTH * 2,
+  stairSteps = CRAFTS_PLATFORM_STAIR_STEPS,
+  lanternScale = 0.5,
+  children,
+}: CraftGardenPlatformProps) {
+  const stairDepth = stairLength / stairSteps;
+  const stairRise = height / stairSteps;
+  const baseBottom = -0.06;
+  const baseTop = height - 0.03;
+  const front = depth / 2;
+
+  return <group position={position}>
+    <mesh position={[0, (baseBottom + baseTop) / 2, 0]} castShadow receiveShadow material={MATERIALS.stoneDark}>
+      <boxGeometry args={[width, baseTop - baseBottom, depth]} />
+    </mesh>
+    <mesh position={[0, height - 0.02, 0]} material={MATERIALS.stone}>
+      <boxGeometry args={[width - 0.3, 0.03, depth - 0.3]} />
+    </mesh>
+
+    {Array.from({ length: stairSteps }, (_, index) => {
+      const stepHeight = (index + 1) * stairRise;
+      return <mesh
+        key={`garden-step-${index}`}
+        position={[0, stepHeight / 2 - 0.02, front + stairLength - (index + 0.5) * stairDepth]}
+        castShadow
+        receiveShadow
+        material={MATERIALS.path}
+      >
+        <boxGeometry args={[stairWidth, stepHeight, stairDepth]} />
+      </mesh>;
+    })}
+
+    {[-1, 1].map((side) => <StoneLantern
+      key={`garden-lantern-${side}`}
+      position={[side * (stairWidth / 2 + 0.55), 0, front + stairLength * 0.55]}
+      scale={lanternScale}
+    />)}
+
+    {Array.from({ length: 3 }, (_, index) => <mesh
+      key={`garden-slab-${index}`}
+      position={[0, 0.03, front + stairLength + 0.38 + index * 0.55]}
+      rotation={[0, (index % 2 === 0 ? -1 : 1) * 0.04, 0]}
+      receiveShadow
+      material={index % 2 === 0 ? MATERIALS.pathDark : MATERIALS.path}
+    >
+      <boxGeometry args={[1.15, 0.08, 0.46]} />
+    </mesh>)}
+
+    {children}
+  </group>;
+}
+
 /**
  * 主群島（玩家實際行走）的「和風職人體驗島」地標：
- * 三棟工坊立於石基壇上，前方以石階步道銜接低處地面；
+ * 左、中、右三座獨立石砌平台各自配備石階與石燈籠步道，
  * 平台高度與 islandLayout.getCraftsTerrainHeight 共用同一組常數，角色能真的走上石階。
  */
 export function CraftWorkshopLandmark({ night = false }: { night?: boolean }) {
-  const stairRef = useRef<THREE.InstancedMesh>(null);
-  const stairDepth = (CRAFTS_STAIR_START_Z - CRAFTS_STAIR_END_Z) / CRAFTS_STAIR_STEPS;
-  const stairRise = (CRAFTS_PLATEAU_Y - ISLAND_SURFACE_Y) / CRAFTS_STAIR_STEPS;
-
-  useLayoutEffect(() => {
-    const mesh = stairRef.current;
-    if (!mesh) return;
-    const dummy = new THREE.Object3D();
-    for (let index = 0; index < CRAFTS_STAIR_STEPS; index += 1) {
-      // 踏板頂面對齊地形斜坡在該階中央的高度，讓角色鞋底只會誤差半階、不會穿進台階。
-      const height = (index + 0.5) * stairRise;
-      dummy.position.set(0, ISLAND_SURFACE_Y + height / 2, CRAFTS_STAIR_START_Z - (index + 0.5) * stairDepth);
-      dummy.rotation.set(0, 0, 0);
-      dummy.scale.set(1, height, 1);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(index, dummy.matrix);
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.computeBoundingSphere();
-  }, [stairDepth, stairRise]);
-
-  const stairAngle = Math.atan2(CRAFTS_PLATEAU_Y - ISLAND_SURFACE_Y, CRAFTS_STAIR_START_Z - CRAFTS_STAIR_END_Z);
-  const stairLength = Math.hypot(CRAFTS_PLATEAU_Y - ISLAND_SURFACE_Y, CRAFTS_STAIR_START_Z - CRAFTS_STAIR_END_Z);
-  const stairMidZ = (CRAFTS_STAIR_START_Z + CRAFTS_STAIR_END_Z) / 2;
-  const baseBottom = ISLAND_SURFACE_Y - 0.06;
-  const baseTop = CRAFTS_PLATEAU_Y - 0.03;
+  const platformHeight = CRAFTS_PLATFORM_Y - ISLAND_SURFACE_Y;
 
   return <group>
-    {/* 石基壇：頂面與 getCraftsTerrainHeight 的平台高度一致 */}
-    <mesh position={[0, (baseBottom + baseTop) / 2, CRAFTS_PLATEAU_CENTER_Z]} castShadow receiveShadow material={MATERIALS.stoneDark}>
-      <boxGeometry args={[CRAFTS_PLATEAU_HALF_WIDTH * 2, baseTop - baseBottom, CRAFTS_PLATEAU_MAX_Z - CRAFTS_PLATEAU_MIN_Z]} />
-    </mesh>
-
-    <group position={[0, 0, CRAFTS_PLATEAU_CENTER_Z]}>
-      <mesh position={[0, CRAFTS_PLATEAU_Y - 0.02, 0]} material={MATERIALS.stone}>
-        <boxGeometry args={[CRAFTS_PLATEAU_HALF_WIDTH * 2 - 0.3, 0.03, CRAFTS_PLATEAU_MAX_Z - CRAFTS_PLATEAU_MIN_Z - 0.3]} />
-      </mesh>
-
-      {LANDMARK_SLABS.map((slab, index) => <mesh
-        key={`craft-landmark-slab-${index}`}
-        position={[slab.x, CRAFTS_PLATEAU_Y - 0.015, slab.z]}
-        rotation={[0, slab.rot, 0]}
-        material={index % 3 === 0 ? MATERIALS.pathDark : MATERIALS.path}
+    {CRAFTS_PLATFORMS.map((platform) => {
+      const stair = craftsPlatformStair(platform);
+      return <CraftGardenPlatform
+        key={`craft-platform-${platform.craftId}`}
+        position={[platform.x, ISLAND_SURFACE_Y, platform.z]}
+        width={platform.halfWidth * 2}
+        depth={platform.halfDepth * 2}
+        height={platformHeight}
+        lanternScale={0.5}
       >
-        <boxGeometry args={[slab.width, 0.03, slab.depth]} />
-      </mesh>)}
+        <group position={[0, platformHeight + 0.01, 0]} scale={LANDMARK_WORKSHOP_SCALE}>
+          {platform.craftId === 'matcha' && <BambooTeaHouse position={[0, 0, 0]} night={night} />}
+          {platform.craftId === 'indigo' && <IndigoWorkshop position={[0, 0, 0]} night={night} rackPosition={[2.9, 0, 3.1]} />}
+          {platform.craftId === 'wagashi' && <WagashiShop position={[0, 0, 0]} night={night} />}
+        </group>
 
-      <group position={[-1.9, CRAFTS_PLATEAU_Y + 0.01, 1.25]} scale={LANDMARK_WORKSHOP_SCALE}>
-        <BambooTeaHouse position={[0, 0, 0]} night={night} />
-      </group>
-      <group position={[0, CRAFTS_PLATEAU_Y + 0.01, -1.5]} scale={LANDMARK_WORKSHOP_SCALE}>
-        <IndigoWorkshop position={[0, 0, 0]} night={night} rackPosition={[2.9, 0, 3.3]} />
-      </group>
-      <group position={[1.9, CRAFTS_PLATEAU_Y + 0.01, 1.25]} scale={LANDMARK_WORKSHOP_SCALE}>
-        <WagashiShop position={[0, 0, 0]} night={night} />
-      </group>
-
-      <StoneLantern position={[-2.9, CRAFTS_PLATEAU_Y, 2.35]} scale={0.5} />
-    </group>
-
-    {/* 石階步道：八階實體石階，與地形高度斜坡同步 */}
-    <instancedMesh ref={stairRef} args={[undefined, undefined, CRAFTS_STAIR_STEPS]} castShadow receiveShadow frustumCulled={false}>
-      <boxGeometry args={[CRAFTS_STAIR_HALF_WIDTH * 2, 1, stairDepth]} />
-      <meshStandardMaterial color="#c9c1ae" roughness={0.98} flatShading />
-    </instancedMesh>
-    {[-1, 1].map((side) => <mesh
-      key={`craft-stair-rail-${side}`}
-      position={[side * (CRAFTS_STAIR_HALF_WIDTH + 0.14), ISLAND_SURFACE_Y + (CRAFTS_PLATEAU_Y - ISLAND_SURFACE_Y) / 2 + 0.12, stairMidZ]}
-      rotation={[stairAngle, 0, 0]}
-      castShadow
-      material={MATERIALS.stoneDark}
-    >
-      <boxGeometry args={[0.2, 0.26, stairLength]} />
-    </mesh>)}
+        {/* 平台上的小石燈籠，與前方石階步道形成完整參道。 */}
+        <StoneLantern position={[platform.halfWidth - 0.55, platformHeight, -platform.halfDepth + 0.55]} scale={0.38} />
+        <mesh position={[0, platformHeight - 0.015, stair.end - platform.z - 0.55]} material={MATERIALS.pathDark}>
+          <boxGeometry args={[1.2, 0.03, 0.42]} />
+        </mesh>
+      </CraftGardenPlatform>;
+    })}
   </group>;
 }

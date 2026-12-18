@@ -283,11 +283,11 @@ function TargetHud({ hp, fireMode, question }: { hp: number; fireMode: boolean; 
         <span className="dojo-plaque-kicker">動詞鍛造題目</span>
         <div className="dojo-plaque-main">
           <span className="dojo-plaque-bracket">【</span>
-          <b>{question.dictionary}</b>
+          <b lang="ja" className="font-jp">{question.dictionary}</b>
           <span>→ {question.formLabel}</span>
           <span className="dojo-plaque-bracket">】</span>
         </div>
-        <small>{question.reading}・{question.meaning}</small>
+        <small><span lang="ja" className="font-jp">{question.reading}</span>・{question.meaning}</small>
       </div>
       {fireMode && <div className="dojo-fire-badge">🔥 火焰紙飛機 · 傷害 -25</div>}
     </div>

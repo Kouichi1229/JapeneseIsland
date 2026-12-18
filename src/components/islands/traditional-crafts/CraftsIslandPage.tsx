@@ -84,7 +84,7 @@ export default function CraftsIslandPage({ island }: { island: Island }) {
       {selectedCraft && selectedWorkshop && <section className="craft-selected-panel" aria-label="目前選擇的工坊">
         <p className="eyebrow">NOW SELECTED</p>
         <h2>{selectedWorkshop.buildingZh}</h2>
-        <p className="craft-selected-reading">{selectedWorkshop.buildingJa}・{selectedCraft.nameJa}（{selectedCraft.nameZh}）</p>
+        <p className="craft-selected-reading"><span lang="ja" className="font-jp">{selectedWorkshop.buildingJa}・{selectedCraft.nameJa}</span>（{selectedCraft.nameZh}）</p>
         <p className="craft-selected-blurb">{selectedWorkshop.blurbZh}</p>
 
         <ol className="craft-selected-steps">
@@ -96,7 +96,7 @@ export default function CraftsIslandPage({ island }: { island: Island }) {
 
         <ul className="craft-word-list">
           {selectedCraft.vocabulary.map((word) => <li key={word.ja}>
-            <strong>{word.ja}</strong><small>{word.reading}</small><span>{word.zh}</span>
+            <strong lang="ja" className="font-jp">{word.ja}</strong><small lang="ja" className="font-jp">{word.reading}</small><span>{word.zh}</span>
           </li>)}
         </ul>
 

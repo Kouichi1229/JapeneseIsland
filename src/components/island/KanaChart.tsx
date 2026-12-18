@@ -16,7 +16,7 @@ function OriginReadings({ kanji }: { kanji: string }) {
   if (!r) return null;
   return (
     <p className="origin-reading">
-      音讀：{r.on.length ? r.on.join('、') : '（無）'}　訓讀：{r.kun.length ? r.kun.join('、') : '（無）'}
+      音讀：<span lang="ja" className="font-jp">{r.on.length ? r.on.join('、') : '（無）'}</span>　訓讀：<span lang="ja" className="font-jp">{r.kun.length ? r.kun.join('、') : '（無）'}</span>
       {r.zh ? `　字義：${r.zh}` : ''}
     </p>
   );
@@ -212,10 +212,10 @@ export default function KanaChart() {
                       play(c);
                     }}
                   >
-                    <strong className="kana-primary">
+                    <strong className="kana-primary font-jp" lang="ja">
                       {mode === 'katakana' ? c.katakana : mode === 'hiragana' ? c.hiragana : c.hiragana}
                     </strong>
-                    {mode === 'both' && <span className="kana-secondary">{c.katakana}</span>}
+                    {mode === 'both' && <span className="kana-secondary font-jp" lang="ja">{c.katakana}</span>}
                     <small>{c.romaji}</small>
                     {playing === c.hiragana && (
                       <span className="kana-wave" aria-hidden="true">
@@ -233,7 +233,7 @@ export default function KanaChart() {
         </div>
         <aside className="kana-origin-card">
           <p className="eyebrow">KANJI ORIGIN MEMORY</p>
-          <h3>
+          <h3 lang="ja" className="font-jp">
             {cell?.hiragana} ↔ {cell?.katakana}
           </h3>
           <p>{cell?.romaji}</p>
@@ -242,7 +242,7 @@ export default function KanaChart() {
               <section>
                 <h4>平假名演變</h4>
                 <p className="origin-formula">
-                  「{origin.hiraganaOrigin}」草書 → <b>{origin.hiragana}</b>
+                  「<span lang="ja" className="font-jp">{origin.hiraganaOrigin}</span>」草書 → <b lang="ja" className="font-jp">{origin.hiragana}</b>
                 </p>
                 <p>{origin.hiraganaMnemonic}</p>
                 <OriginReadings kanji={origin.hiraganaOrigin} />
@@ -250,7 +250,7 @@ export default function KanaChart() {
               <section>
                 <h4>片假名演變</h4>
                 <p className="origin-formula">
-                  「{origin.katakanaOrigin}」省畫 → <b>{origin.katakana}</b>
+                  「<span lang="ja" className="font-jp">{origin.katakanaOrigin}</span>」省畫 → <b lang="ja" className="font-jp">{origin.katakana}</b>
                 </p>
                 <p>{origin.katakanaMnemonic}</p>
                 <OriginReadings kanji={origin.katakanaOrigin} />

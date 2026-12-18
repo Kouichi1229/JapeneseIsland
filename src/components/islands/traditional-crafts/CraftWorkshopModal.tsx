@@ -30,12 +30,12 @@ export default function CraftWorkshopModal({ craft, onClose, children }: CraftWo
       onClick={(event) => event.stopPropagation()}
     >
       <button type="button" className="daily-modal-close" onClick={onClose} aria-label="關閉工坊">×</button>
-      <p className="eyebrow">{craft.workshopNameZh} · {craft.nameJa}</p>
+      <p className="eyebrow">{craft.workshopNameZh} · <span lang="ja" className="font-jp">{craft.nameJa}</span></p>
       <h2 id="craft-modal-title">{craft.nameZh}</h2>
       <ul className="craft-vocab-row" aria-label="本次工藝的日語詞彙">
         {craft.vocabulary.map((word) => <li key={word.ja}>
-          <strong>{word.ja}</strong>
-          <small>{word.reading}</small>
+          <strong lang="ja" className="font-jp">{word.ja}</strong>
+          <small lang="ja" className="font-jp">{word.reading}</small>
           <span>{word.zh}</span>
         </li>)}
       </ul>

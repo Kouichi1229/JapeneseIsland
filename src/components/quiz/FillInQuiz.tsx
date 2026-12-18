@@ -47,7 +47,7 @@ export default function FillInQuiz({
     </div>
     {showFeedback && result !== null && (
       <div role="status" className={`quiz-feedback ${result ? 'correct' : 'incorrect'}`}>
-        <strong>{result ? '⭕ 答對了！' : `❌ 正解：${quiz.correctAnswers.join('／')}`}</strong>
+        <strong>{result ? '⭕ 答對了！' : <span>❌ 正解：<span className="font-jp" lang="ja">{quiz.correctAnswers.join('／')}</span></span>}</strong>
         <p>{quiz.explanation}</p>
       </div>
     )}

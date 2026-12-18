@@ -409,7 +409,7 @@ export default function SanpaiSequence({ shrineId, shrineName, onComplete }: San
     return <section className="shrine-ritual-panel" aria-label="參拜完成">
       <div className="shrine-ritual-done" role="status">
         <strong>🙏 參拜完成</strong>
-        <p>{shrineName}・{variant.summaryZh}。剛剛的賽錢箱投幣、搖鈴、鞠躬與拍手都在同一個 3D 拜殿完成。</p>
+        <p><span lang="ja" className="font-jp">{shrineName}</span>・{variant.summaryZh}。剛剛的賽錢箱投幣、搖鈴、鞠躬與拍手都在同一個 3D 拜殿完成。</p>
         <p>{mistakes > 0 ? `過程中修正了 ${mistakes} 次動作，沒有扣任何進度。` : "動作非常順暢。"}</p>
         <p className="shrine-ritual-note">社務所已收到你的參拜，接下來可以領取這座神社的遊戲原創御朱印。</p>
         <div className="shrine-ritual-actions">
@@ -426,7 +426,7 @@ export default function SanpaiSequence({ shrineId, shrineName, onComplete }: San
   return <section className="shrine-ritual-panel sanpai-panel" aria-label="3D 拜殿參拜">
     <header className="shrine-ritual-head">
       <p className="eyebrow">SANPAI 3D · 参拝</p>
-      <h3>{shrineName}・{variant.summaryZh}</h3>
+      <h3><span lang="ja" className="font-jp">{shrineName}</span>・{variant.summaryZh}</h3>
       <p className="shrine-ritual-copy">
         在同一個 3D 拜殿完成賽錢、搖鈴、鞠躬、拍手與許願；這是一般神社常見流程的練習，實際作法請依現場公告。
       </p>
@@ -465,7 +465,7 @@ export default function SanpaiSequence({ shrineId, shrineName, onComplete }: San
       />
 
       {current && <div className="sanpai-hud">
-        <p className="sanpai-hud-step">{current.titleJa}・{current.titleZh}</p>
+        <p className="sanpai-hud-step"><span lang="ja" className="font-jp">{current.titleJa}</span>・{current.titleZh}</p>
         <p className="sanpai-hud-instruction">{current.instructionZh}</p>
         {current.count > 1 && <p className="sanpai-hud-counter">
           節拍 <b>{taps}</b> / {current.count}
@@ -494,7 +494,7 @@ export default function SanpaiSequence({ shrineId, shrineName, onComplete }: San
         </button>
       </div>}
 
-      {cheerKey !== null && <p key={cheerKey} className="sanpai-calligraphy" aria-live="polite">
+      {cheerKey !== null && <p key={cheerKey} className="sanpai-calligraphy font-jp" lang="ja" aria-live="polite">
         ご縁がありますように！
       </p>}
 
@@ -508,7 +508,7 @@ export default function SanpaiSequence({ shrineId, shrineName, onComplete }: San
     <div className="sanpai-controls" role="group" aria-label="參拜動作">
       {current?.action === "coin" && <>
         <button type="button" className="shrine-primary-button" onClick={attemptCoin} disabled={coinLocked}>
-          🪙 投入五円（ご縁）
+          🪙 投入<span lang="ja" className="font-jp">五円（ご縁）</span>
         </button>
         <button type="button" className="shrine-ghost-button" onClick={skipCoin} disabled={coinLocked}>
           不投錢，直接繼續

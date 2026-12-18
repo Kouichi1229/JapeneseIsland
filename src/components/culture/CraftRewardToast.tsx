@@ -35,7 +35,7 @@ export default function CraftRewardToast({ craft, result, onClose, onRetry }: Cr
     <h3>{result.ok ? craft.reward.nameZh : "獎勵解鎖失敗"}</h3>
     {result.ok ? <>
       <p className="craft-reward-body">
-        <strong>{craft.reward.nameJa}</strong>（{SLOT_LABEL[craft.reward.slot]}・{craft.reward.avatarItemId}）
+        <strong lang="ja" className="font-jp">{craft.reward.nameJa}</strong>（{SLOT_LABEL[craft.reward.slot]}・{craft.reward.avatarItemId}）
         {alreadyCompleted ? "已在衣櫃中，這次不重複發獎。" : "已免費解鎖到既有換裝台，不需金幣。"}
       </p>
       <div className="craft-reward-actions">

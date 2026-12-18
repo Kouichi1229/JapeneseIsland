@@ -54,35 +54,56 @@ export function getShrineTerrainHeight(x: number, z: number): number {
 /** 舊名稱保留給既有呼叫端；新程式碼請使用 getShrineTerrainHeight。 */
 export const shrineTerrainHeight = getShrineTerrainHeight;
 
-/** 職人島三棟工坊共用石基壇與前方石階的幾何常數（場景與碰撞高度共用）。 */
-export const CRAFTS_PLATEAU_Y = ISLAND_SURFACE_Y + 0.7;
-export const CRAFTS_PLATEAU_HALF_WIDTH = 3.6;
-export const CRAFTS_PLATEAU_MIN_Z = -2.7;
-export const CRAFTS_PLATEAU_MAX_Z = 2.7;
-export const CRAFTS_PLATEAU_CENTER_Z = (CRAFTS_PLATEAU_MIN_Z + CRAFTS_PLATEAU_MAX_Z) / 2;
-export const CRAFTS_STAIR_HALF_WIDTH = 1.5;
-export const CRAFTS_STAIR_START_Z = 3.9;
-export const CRAFTS_STAIR_END_Z = CRAFTS_PLATEAU_MAX_Z;
-export const CRAFTS_STAIR_STEPS = 8;
+/** 職人島三棟工坊各自獨立石砌庭園平台與前方石階的幾何常數（場景與碰撞高度共用）。 */
+export const CRAFTS_PLATFORM_Y = ISLAND_SURFACE_Y + 0.7;
+export const CRAFTS_PLATFORM_STAIR_LENGTH = 1.9;
+export const CRAFTS_PLATFORM_STAIR_HALF_WIDTH = 1.15;
+export const CRAFTS_PLATFORM_STAIR_STEPS = 7;
 
-/** 三棟工坊本體（不可穿越）；半徑收在牆面，讓角色能站到店門口。 */
-export const CRAFTS_WORKSHOP_OBSTACLES = [
-  { x: -1.9, z: CRAFTS_PLATEAU_CENTER_Z + 1.25, radius: 1.3 },
-  { x: 0, z: CRAFTS_PLATEAU_CENTER_Z - 1.5, radius: 1.55 },
-  { x: 1.9, z: CRAFTS_PLATEAU_CENTER_Z + 1.25, radius: 1.3 },
-] as const;
+export type CraftsPlatform = {
+  craftId: 'matcha' | 'indigo' | 'wagashi';
+  x: number;
+  z: number;
+  halfWidth: number;
+  halfDepth: number;
+};
 
 /**
- * 職人島地形高度：前方石階為連續斜坡，三棟工坊所在的石基壇為平面。
- * 角色沿石階走上平台時 Y 座標隨坡度平滑抬升，不會再穿模進台階。
+ * 左、中、右三座獨立平台：茶室在左、染坊置中後退、菓子屋在右，
+ * 彼此保留充足間距，讓竹林、暖簾與曬布架都不會被鄰棟遮擋。
+ */
+export const CRAFTS_PLATFORMS: readonly CraftsPlatform[] = [
+  { craftId: 'matcha', x: -6.1, z: 1.9, halfWidth: 2.35, halfDepth: 2.05 },
+  { craftId: 'indigo', x: 0, z: -4.7, halfWidth: 2.55, halfDepth: 2.25 },
+  { craftId: 'wagashi', x: 6.1, z: 1.9, halfWidth: 2.35, halfDepth: 2.05 },
+] as const;
+
+export function craftsPlatformStair(p: CraftsPlatform) {
+  const end = p.z + p.halfDepth;
+  return { start: end + CRAFTS_PLATFORM_STAIR_LENGTH, end };
+}
+
+/** 三棟工坊本體（不可穿越）；半徑收在牆面，讓角色能站到店門口。 */
+export const CRAFTS_WORKSHOP_OBSTACLES = CRAFTS_PLATFORMS.map((platform) => ({
+  x: platform.x,
+  z: platform.z,
+  radius: platform.craftId === 'indigo' ? 1.55 : 1.35,
+}));
+
+/**
+ * 職人島地形高度：每座平台前方各有獨立石階，角色沿石階走上平台時
+ * Y 座標隨坡度平滑抬升；平台內部為平面，平台外回到島面高度。
  */
 export function getCraftsTerrainHeight(x: number, z: number): number {
-  if (Math.abs(x) <= CRAFTS_STAIR_HALF_WIDTH && z >= CRAFTS_STAIR_END_Z && z <= CRAFTS_STAIR_START_Z) {
-    const t = (CRAFTS_STAIR_START_Z - z) / (CRAFTS_STAIR_START_Z - CRAFTS_STAIR_END_Z);
-    return ISLAND_SURFACE_Y + (CRAFTS_PLATEAU_Y - ISLAND_SURFACE_Y) * Math.min(1, Math.max(0, t));
-  }
-  if (Math.abs(x) <= CRAFTS_PLATEAU_HALF_WIDTH && z >= CRAFTS_PLATEAU_MIN_Z && z <= CRAFTS_PLATEAU_MAX_Z) {
-    return CRAFTS_PLATEAU_Y;
+  for (const platform of CRAFTS_PLATFORMS) {
+    const stair = craftsPlatformStair(platform);
+    if (Math.abs(x - platform.x) <= CRAFTS_PLATFORM_STAIR_HALF_WIDTH && z >= stair.end && z <= stair.start) {
+      const t = (stair.start - z) / (stair.start - stair.end);
+      return ISLAND_SURFACE_Y + (CRAFTS_PLATFORM_Y - ISLAND_SURFACE_Y) * Math.min(1, Math.max(0, t));
+    }
+    if (Math.abs(x - platform.x) <= platform.halfWidth && z >= platform.z - platform.halfDepth && z <= platform.z + platform.halfDepth) {
+      return CRAFTS_PLATFORM_Y;
+    }
   }
   return ISLAND_SURFACE_Y;
 }

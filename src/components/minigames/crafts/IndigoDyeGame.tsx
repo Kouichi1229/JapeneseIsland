@@ -281,7 +281,7 @@ export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps)
           onClick={() => chooseFold(entry.id)}
         >
           <FoldDiagram fold={entry.id} />
-          <strong>{entry.nameJa}</strong>
+          <strong lang="ja" className="font-jp">{entry.nameJa}</strong>
           <span>{entry.nameZh}</span>
           <small>{entry.descriptionZh}</small>
         </button>)}
@@ -457,7 +457,7 @@ export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps)
       <div className="indigo-reveal">
         <IndigoPatternSvg pattern={pattern} />
         <dl className="indigo-facts">
-          <div><dt>折法</dt><dd>{fold.nameJa}・{fold.nameZh}</dd></div>
+          <div><dt>折法</dt><dd><span lang="ja" className="font-jp">{fold.nameJa}</span>・{fold.nameZh}</dd></div>
           <div><dt>染色</dt><dd>{LEVEL_LABEL[pattern.dyeLevel]}</dd></div>
           <div><dt>橡皮筋</dt><dd>{pattern.bandCount} 條</dd></div>
           <div><dt>花紋種子</dt><dd>{pattern.seed}</dd></div>
@@ -465,7 +465,7 @@ export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps)
       </div>
       <ul className="craft-word-list">
         {craft.vocabulary.map((word) => <li key={word.ja}>
-          <strong>{word.ja}</strong><small>{word.reading}</small><span>{word.zh}</span>
+          <strong lang="ja" className="font-jp">{word.ja}</strong><small lang="ja" className="font-jp">{word.reading}</small><span>{word.zh}</span>
         </li>)}
       </ul>
       <button type="button" className="craft-primary-button" onClick={() => { playUiClick(); onFinished(); }}>

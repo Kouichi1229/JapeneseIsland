@@ -37,7 +37,7 @@ export default function CatComicPanel({ word, active }: { word: string; active: 
       <rect width="200" height="200" fill={active ? '#f3e7d3' : '#f8f2e7'} />
       <g className="comic-stage"><Scene scene={scene} active={active} /></g>
     </svg>
-    <span className="cat-comic-kana">{KATAKANA[scene]}</span>
+    <span className="cat-comic-kana font-jp" lang="ja">{KATAKANA[scene]}</span>
   </div>;
 }
 

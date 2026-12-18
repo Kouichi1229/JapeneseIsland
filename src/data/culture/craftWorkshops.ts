@@ -21,7 +21,7 @@ export const CRAFT_WORKSHOPS: CraftWorkshopDefinition[] = [
     buildingJa: "竹林の茶室",
     buildingZh: "竹林茶室",
     blurbZh: "穿過搖曳竹林的數寄屋茶室，在榻榻米上刷一碗抹茶。",
-    position: [-7.5, 0, 2],
+    position: [-8.6, 0, 1.8],
     accent: "#7fae63",
   },
   {
@@ -29,7 +29,7 @@ export const CRAFT_WORKSHOPS: CraftWorkshopDefinition[] = [
     buildingJa: "藍染の染め場",
     buildingZh: "木造染坊",
     blurbZh: "木樑下排著藍染甕，晾布架上垂著深淺不一的藍。",
-    position: [0, 0, -8],
+    position: [0, 0, -8.4],
     accent: "#2f5d8a",
   },
   {
@@ -37,7 +37,7 @@ export const CRAFT_WORKSHOPS: CraftWorkshopDefinition[] = [
     buildingJa: "和菓子の町家",
     buildingZh: "町家菓子屋",
     blurbZh: "格子上拉門的町家，玻璃櫃裡陳列著四季練切。",
-    position: [7.5, 0, 2],
+    position: [8.6, 0, 1.8],
     accent: "#c9738f",
   },
 ];

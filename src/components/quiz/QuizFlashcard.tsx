@@ -171,7 +171,7 @@ export default function QuizFlashcard({
               <p className="flashcard-kicker">FLASHCARD {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</p>
               <div className="flashcard-badges">
                 <span className={`jlpt-badge jlpt-${LEVEL_TONE[quiz.jlptLevel] ?? 'n5'}`}>{quiz.jlptLevel}</span>
-                {parts.titleTag && <span className="flashcard-title-tag">{parts.titleTag.replace(/[【】]/g, '')}</span>}
+                {parts.titleTag && <span className="flashcard-title-tag font-jp" lang="ja">{parts.titleTag.replace(/[【】]/g, '')}</span>}
                 {mastered && <span className="quiz-mastered-pill">✓ 已掌握</span>}
                 {sourceLabel && <span className="flashcard-source">{sourceLabel}</span>}
               </div>
@@ -184,7 +184,7 @@ export default function QuizFlashcard({
                 aria-pressed={showFurigana}
                 disabled={phase === 'wrong'}
                 title="切換假名標註"
-              >ふりがな</button>}
+              ><span lang="ja" className="font-jp">ふりがな</span></button>}
               <button
                 type="button"
                 className={`flashcard-audio ${speaking ? 'is-speaking' : ''}`}
@@ -236,7 +236,7 @@ export default function QuizFlashcard({
                   onClick={() => handleAnswer(isAnswer, choice)}
                 >
                   <span className="flashcard-option-letter">{String.fromCharCode(65 + optionIndex)}</span>
-                  <span className="flashcard-option-text">{choice}</span>
+                  <span className="flashcard-option-text font-jp" lang="ja">{choice}</span>
                   {phase !== 'front' && isAnswer && <span className="flashcard-option-mark" aria-hidden="true">✓</span>}
                   {phase !== 'front' && isChosen && !isAnswer && <span className="flashcard-option-mark" aria-hidden="true">×</span>}
                 </button>;
@@ -288,7 +288,7 @@ export default function QuizFlashcard({
 
           <div className="flashcard-back-answer">
             <span>正確答案</span>
-            <strong>{correctAnswerText}</strong>
+            <strong className="font-jp" lang="ja">{correctAnswerText}</strong>
             {selected && !quiz.correctAnswers.includes(selected) && <small>你的選擇：{selected}</small>}
           </div>
 
@@ -306,7 +306,7 @@ export default function QuizFlashcard({
               {comparisons.length > 0
                 ? <ul className="flashcard-compare-list">
                   {comparisons.map((entry, compareIndex) => <li key={`${entry.option}-${compareIndex}`}>
-                    {entry.option && <span className="flashcard-compare-chip">{entry.option}</span>}
+                    {entry.option && <span className="flashcard-compare-chip font-jp" lang="ja">{entry.option}</span>}
                     <span>{entry.reason}</span>
                   </li>)}
                 </ul>

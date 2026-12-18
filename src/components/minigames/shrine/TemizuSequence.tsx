@@ -89,7 +89,7 @@ export default function TemizuSequence({ onComplete }: TemizuSequenceProps) {
         onAct={act}
       />
       <div className="temizu-hud" aria-live="polite">
-        <p className="temizu-hud-step">{complete ? "✓ 手水完成" : `步驟 ${current.order}／4・${current.nameJa}`}</p>
+        <p className="temizu-hud-step">{complete ? "✓ 手水完成" : <>步驟 {current.order}／4・<span className="font-jp" lang="ja">{current.nameJa}</span></>}</p>
         <p className="temizu-hud-instruction">{complete ? "身心已潔淨，前往拜殿。" : current.instructionZh}</p>
         <p className="temizu-hud-tip">🖱️ 拖曳或點擊竹勺；手機可直接觸控拖曳。</p>
       </div>
@@ -111,7 +111,7 @@ export default function TemizuSequence({ onComplete }: TemizuSequenceProps) {
           >
             <span className="shrine-step-index">{isDone ? "✓" : step.order}</span>
             <span className="shrine-step-body">
-              <strong>{step.nameJa}</strong>
+              <strong lang="ja" className="font-jp">{step.nameJa}</strong>
               <small>{step.nameZh}・{step.instructionZh}</small>
             </span>
           </button>

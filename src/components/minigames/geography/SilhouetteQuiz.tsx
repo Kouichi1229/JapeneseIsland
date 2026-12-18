@@ -161,17 +161,17 @@ export default function SilhouetteQuiz({ onClose, onRecordAnswer, bestStreak }: 
             disabled={answered}
             onClick={() => choose(prefecture.id)}
           >
-            <span>{prefecture.nameJa}</span>
-            <small>{prefecture.reading}</small>
+            <span lang="ja" className="font-jp">{prefecture.nameJa}</span>
+            <small lang="ja" className="font-jp">{prefecture.reading}</small>
           </button>;
         })}
       </div>
 
       {answered && <div className={`geo-quiz-feedback ${correct ? "correct" : "incorrect"}`}>
         <strong>{correct ? "⭕ 答對了！" : "❌ 再確認一下！"}</strong>
-        <p>正解：{question.nameJa}（{question.reading}）・{region?.nameJa}／{question.nameZh}</p>
+        <p>正解：<span lang="ja" className="font-jp">{question.nameJa}（{question.reading}）・{region?.nameJa}</span>／{question.nameZh}</p>
         {question.silhouetteHintJa
-          ? <p className="geo-silhouette-hint">💡 {question.silhouetteHintJa}{question.silhouetteHintZh ? `（${question.silhouetteHintZh}）` : ""}</p>
+          ? <p className="geo-silhouette-hint">💡 <span lang="ja" className="font-jp">{question.silhouetteHintJa}</span>{question.silhouetteHintZh ? `（${question.silhouetteHintZh}）` : ""}</p>
           : <p className="geo-silhouette-hint geo-info-muted">這個縣市的輪廓沒有收錄趣味聯想，記住它的外形吧。</p>}
       </div>}
 

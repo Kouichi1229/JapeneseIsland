@@ -178,7 +178,7 @@ export default function GeographyQuiz({
           />)}
         </div>
 
-        <p className="geo-quiz-prompt-ja">{question.promptJa}</p>
+        <p className="geo-quiz-prompt-ja font-jp" lang="ja">{question.promptJa}</p>
         <p className="geo-quiz-prompt-zh">{question.promptZh}</p>
 
         <div className="geo-quiz-options" role="group" aria-label="選項">
@@ -194,8 +194,8 @@ export default function GeographyQuiz({
               disabled={answered}
               onClick={() => choose(id)}
             >
-              <span>{prefecture?.nameJa ?? id}</span>
-              <small>{prefecture?.reading}</small>
+              <span lang="ja" className="font-jp">{prefecture?.nameJa ?? id}</span>
+              <small lang="ja" className="font-jp">{prefecture?.reading}</small>
             </button>;
           })}
         </div>
@@ -203,7 +203,7 @@ export default function GeographyQuiz({
         {answered && <div className={`geo-quiz-feedback ${correct ? "correct" : "incorrect"}`}>
           <strong>{correct ? "⭕ 答對了！" : "❌ 再確認一下！"}</strong>
           <p>
-            正解：{answerPrefecture?.nameJa}（{answerPrefecture?.reading}）・{answerRegion?.nameJa}
+            正解：<span lang="ja" className="font-jp">{answerPrefecture?.nameJa}（{answerPrefecture?.reading}）・{answerRegion?.nameJa}</span>
             {answerPrefecture?.nameZh ? `／${answerPrefecture.nameZh}` : ""}
           </p>
           <p className="geo-quiz-explanation">{question.explanationZh}</p>
