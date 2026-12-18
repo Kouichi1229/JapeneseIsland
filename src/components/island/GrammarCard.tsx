@@ -1,21 +1,244 @@
 'use client';
+
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { GrammarItem, Island } from '../../types';
 import { useProgress } from '../../hooks/useProgress';
+import { deterministicShuffle } from '../../utils/shuffle';
+import { playKarutaMiss, playStampSound } from '../../utils/soundEffects';
+import InteractiveWidget from './InteractiveWidget';
 
 const levelTone: Record<string, string> = { 'pre-jlpt': 'pre', N5: 'n5', N4: 'n4', N3: 'n3', N2: 'n2', N1: 'n1' };
+
+const PARTICLE_TOKENS = new Set(['は', 'が', 'に', 'で', 'を', 'も', 'と', 'へ', 'や', 'の']);
+
+interface QuizView {
+  question: string;
+  options: [string, string];
+  correctIndex: 0 | 1;
+  hint?: string;
+}
+
+function hashString(text: string): number {
+  let hash = 0;
+  for (let index = 0; index < text.length; index += 1) {
+    hash = (hash * 31 + text.charCodeAt(index)) >>> 0;
+  }
+  return hash;
+}
+
+function stripTildes(pattern: string): string {
+  return pattern.replace(/[〜~～]/g, '').trim();
+}
+
+/** 從句型（如「〜だけ／〜ほど」）取出可出現在例句中的關鍵字，長字優先。 */
+function patternKeywords(pattern: string): string[] {
+  const tokens = pattern
+    .replace(/[（(][^）)]*[）)]/g, ' ')
+    .split(/[／/・、，,\s：:＋+]+/u)
+    .map((part) => stripTildes(part))
+    .filter(Boolean);
+  return [...new Set(tokens)].sort((a, b) => b.length - a.length);
+}
+
+function findKeyword(sentence: string, pattern: string): string | null {
+  const tokens = patternKeywords(pattern);
+  const particleOnly = tokens.length > 0 && tokens.every((token) => PARTICLE_TOKENS.has(token));
+  for (const token of tokens) {
+    const usable = token.length >= 2
+      || (particleOnly && PARTICLE_TOKENS.has(token))
+      || stripTildes(pattern) === token;
+    if (usable && sentence.includes(token)) return token;
+  }
+  return null;
+}
+
+function blankSentence(sentence: string, keyword: string): string {
+  return sentence.replace(keyword, '＿＿＿');
+}
+
+function buildQuiz(grammar: GrammarItem, siblings: GrammarItem[]): QuizView {
+  if (grammar.quickCheck) return grammar.quickCheck;
+
+  const example = grammar.examples[0];
+  const keyword = example ? findKeyword(example.japanese, grammar.pattern) : null;
+  const question = example
+    ? keyword
+      ? `例句填空：「${blankSentence(example.japanese, keyword)}」空格中應填入哪個句型？`
+      : `例句「${example.japanese}」最適合哪個句型？`
+    : `接續方式「${grammar.connection}」對應哪個句型？`;
+
+  const pool = siblings.filter((item) => item.id !== grammar.id && item.pattern !== grammar.pattern);
+  const sameLevel = pool.filter((item) => item.jlptLevel === grammar.jlptLevel);
+  const candidates = sameLevel.length > 0 ? sameLevel : pool;
+  const distractor = candidates.length > 0 ? deterministicShuffle(candidates, grammar.id)[0].pattern : '其他句型';
+  const correctIndex = (hashString(grammar.id) % 2) as 0 | 1;
+  const options: [string, string] = correctIndex === 0
+    ? [grammar.pattern, distractor]
+    : [distractor, grammar.pattern];
+
+  return {
+    question,
+    options,
+    correctIndex,
+    hint: example?.chinese ? `中譯：${example.chinese}` : grammar.comparisonNote,
+  };
+}
 
 export default function GrammarCard({ grammar, islands, allGrammar }: { grammar: GrammarItem; islands: Island[]; allGrammar: GrammarItem[] }) {
   const related = grammar.relatedIds.map((id) => allGrammar.find((item) => item.id === id)).filter((item): item is GrammarItem => !!item);
   const { progress, markGrammar } = useProgress();
   const learned = progress.completedGrammarIds.includes(grammar.id);
-  return <article className="grammar-card panel" id={grammar.id}>
-    <header className="grammar-card-heading"><h3>{grammar.pattern}</h3><span className={`jlpt-badge jlpt-${levelTone[grammar.jlptLevel]}`}>{grammar.jlptLevel}</span></header>
-    <div className="grammar-tags">{grammar.nuanceTags.map((tag) => <span className="nuance-chip" key={tag}>{tag}</span>)}</div>
-    <div className="connection-block"><b>接續方式</b><p>{grammar.connection}</p></div>
-    <p className="grammar-explanation">{grammar.explanationZh}</p>
-    {grammar.examples.map((example) => <div className="example-row" key={example.japanese}><p className="example-japanese">{example.japanese}</p><p className="example-chinese">{example.chinese}</p><p className="example-context">{example.context}</p></div>)}
-    {related.length > 0 && <footer className="related-knowledge"><b>關聯知識</b><div>{related.map((item) => <Link className="related-link" key={item.id} href={`/island/${item.islandId}#${item.id}`}>{item.islandId === grammar.islandId ? '同島近義：' : '前置基礎：'}{islands.find((island) => island.id === item.islandId)?.name} · {item.pattern}</Link>)}</div></footer>}
-    <button className={`learned-toggle ${learned ? 'is-learned' : ''}`} onClick={() => markGrammar(grammar.id)}>{learned ? '✓ 已學會' : '標記為已學會'}</button>
+  const [flipped, setFlipped] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [wrong, setWrong] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+  const [stampKey, setStampKey] = useState(0);
+  const [revealedExamples, setRevealedExamples] = useState<Record<number, boolean>>({});
+
+  const siblings = useMemo(
+    () => allGrammar.filter((item) => item.islandId === grammar.islandId),
+    [allGrammar, grammar.islandId],
+  );
+  const quiz = useMemo(() => buildQuiz(grammar, siblings), [grammar, siblings]);
+
+  const openChallenge = () => {
+    setSelectedIndex(null);
+    setWrong(false);
+    setShowHint(false);
+    setFlipped(true);
+  };
+
+  const closeChallenge = () => {
+    setFlipped(false);
+    setSelectedIndex(null);
+    setWrong(false);
+    setShowHint(false);
+  };
+
+  const choose = (index: 0 | 1) => {
+    if (!flipped) return;
+    setSelectedIndex(index);
+    if (index === quiz.correctIndex) {
+      setWrong(false);
+      setStampKey((key) => key + 1);
+      setFlipped(false);
+      markGrammar(grammar.id);
+      playStampSound();
+    } else {
+      setWrong(true);
+      setShowHint(true);
+      playKarutaMiss();
+    }
+  };
+
+  const toggleExample = (index: number) => {
+    setRevealedExamples((current) => ({ ...current, [index]: !current[index] }));
+  };
+
+  return <article className={`grammar-card panel ${learned ? 'is-learned' : ''}`} id={grammar.id}>
+    <div className="grammar-flip-viewport">
+      <div className={`grammar-flip-inner ${flipped ? 'is-flipped' : ''}`}>
+        <section className="grammar-flip-face grammar-flip-front" aria-hidden={flipped}>
+          {learned && <span className="grammar-mastery-stamp" key={stampKey} role="status" aria-label="已習得">
+            <span>習得</span>
+            <small>MASTERED</small>
+          </span>}
+          <header className="grammar-card-heading"><h3>{grammar.pattern}</h3><span className={`jlpt-badge jlpt-${levelTone[grammar.jlptLevel]}`}>{grammar.jlptLevel}</span></header>
+          <div className="grammar-tags">{grammar.nuanceTags.map((tag) => <span className="nuance-chip" key={tag}>{tag}</span>)}</div>
+          <div className="connection-block"><b>接續方式</b><p>{grammar.connection}</p></div>
+          <p className="grammar-explanation">{grammar.explanationZh}</p>
+          {grammar.examples.map((example, index) => {
+            const keyword = findKeyword(example.japanese, grammar.pattern);
+            const revealed = !keyword || !!revealedExamples[index];
+            const keywordStart = keyword ? example.japanese.indexOf(keyword) : -1;
+            return <div className="example-row" key={`${example.japanese}-${index}`}>
+              {keyword && keywordStart >= 0
+                ? <button
+                  type="button"
+                  className={`example-japanese example-reveal ${revealed ? 'is-revealed' : ''}`}
+                  onClick={() => toggleExample(index)}
+                  aria-pressed={revealed}
+                  aria-label={revealed ? '點擊遮住例句關鍵字' : '點擊揭曉例句關鍵字'}
+                >
+                  {revealed
+                    ? example.japanese
+                    : <>
+                      {example.japanese.slice(0, keywordStart)}
+                      <span className="example-blank" aria-hidden="true">{keyword}</span>
+                      {example.japanese.slice(keywordStart + keyword.length)}
+                    </>}
+                  <span className="example-reveal-tag" aria-hidden="true">{revealed ? '遮回' : '點擊揭曉'}</span>
+                </button>
+                : <p className="example-japanese">{example.japanese}</p>}
+              <p className="example-chinese">{example.chinese}</p>
+              {example.context && <p className="example-context">{example.context}</p>}
+            </div>;
+          })}
+          <InteractiveWidget grammar={grammar} />
+          {related.length > 0 && <footer className="related-knowledge"><b>關聯知識</b><div>{related.map((item) => <Link className="related-link" key={item.id} href={`/island/${item.islandId}#${item.id}`}>{item.islandId === grammar.islandId ? '同島近義：' : '前置基礎：'}{islands.find((island) => island.id === item.islandId)?.name} · {item.pattern}</Link>)}</div></footer>}
+          <div className="grammar-challenge-row">
+            <button
+              type="button"
+              className={`learned-toggle challenge-stamp-button ${learned ? 'is-learned' : ''}`}
+              onClick={openChallenge}
+              tabIndex={flipped ? -1 : 0}
+            >
+              <StampIcon />
+              {learned ? '✓ 已習得 · 再挑戰' : '挑戰蓋章'}
+            </button>
+            <span className="grammar-challenge-note">二選一情境題，答對就蓋上習得印章</span>
+          </div>
+        </section>
+
+        <section className="grammar-flip-face grammar-flip-back" aria-hidden={!flipped}>
+          <div className="grammar-quiz">
+            <header className="grammar-quiz-head">
+              <p className="grammar-quiz-kicker">QUICK CHECK · 二選一</p>
+              <button type="button" className="grammar-quiz-close" onClick={closeChallenge} tabIndex={flipped ? 0 : -1} aria-label="關閉挑戰">×</button>
+            </header>
+            <h4 className="grammar-quiz-question">{quiz.question}</h4>
+            <div className="grammar-quiz-options">
+              {quiz.options.map((option, index) => {
+                const state = selectedIndex === null
+                  ? ''
+                  : index === quiz.correctIndex
+                    ? 'is-correct'
+                    : index === selectedIndex
+                      ? 'is-wrong'
+                      : 'is-muted';
+                return <button
+                  key={`${option}-${index}`}
+                  type="button"
+                  className={`grammar-quiz-option ${state}`}
+                  onClick={() => choose(index as 0 | 1)}
+                  disabled={!flipped}
+                  tabIndex={flipped ? 0 : -1}
+                >
+                  <span className="grammar-quiz-letter">{index === 0 ? 'A' : 'B'}</span>
+                  <span className="grammar-quiz-option-text">{option}</span>
+                </button>;
+              })}
+            </div>
+            {wrong && <p className="grammar-quiz-feedback" role="status">還差一點！再選一次，或看看提示。</p>}
+            {showHint && quiz.hint && <p className="grammar-quiz-hint">💡 {quiz.hint}</p>}
+            <footer className="grammar-quiz-actions">
+              <button type="button" className="grammar-quiz-hint-btn" onClick={() => setShowHint((value) => !value)} tabIndex={flipped ? 0 : -1}>
+                {showHint ? '收起提示' : '需要提示？'}
+              </button>
+              <button type="button" className="grammar-quiz-back-btn" onClick={closeChallenge} tabIndex={flipped ? 0 : -1}>先回正面</button>
+            </footer>
+          </div>
+        </section>
+      </div>
+    </div>
+    <span className="sr-only" role="status">{learned ? `${grammar.pattern} 已習得` : ''}</span>
   </article>;
+}
+
+function StampIcon() {
+  return <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+    <path d="M9 3.5h6l-1 5.2h2.4a2.1 2.1 0 0 1 2.1 2.1v1.4H5.5v-1.4a2.1 2.1 0 0 1 2.1-2.1H10z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+    <path d="M5 14.6h14v2.2a1.7 1.7 0 0 1-1.7 1.7H6.7A1.7 1.7 0 0 1 5 16.8z" fill="currentColor" />
+  </svg>;
 }
