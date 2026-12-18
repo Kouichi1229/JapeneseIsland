@@ -187,6 +187,46 @@ function StoneLantern({ position, scale = 1 }: { position: Vec3; scale?: number 
   </group>;
 }
 
+/** 兼六園徽軫燈籠：兩腳石燈籠，形似琴柱「徽軫」。 */
+function KotojiLantern({ position, rotation = 0, scale = 1 }: { position: Vec3; rotation?: number; scale?: number }) {
+  const night = useNightMode();
+  return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
+    {[-1, 1].map((side) => <mesh key={side} position={[side * 0.19, side > 0 ? 0.25 : 0.3, 0]} rotation={[0, 0, side * 0.16]}>
+      <cylinderGeometry args={[0.05, 0.07, side > 0 ? 0.5 : 0.6, 6]} />
+      <meshStandardMaterial color={side > 0 ? C.stoneMid : C.stoneDark} roughness={0.96} flatShading />
+    </mesh>)}
+    <mesh position={[0, 0.63, 0]}><cylinderGeometry args={[0.23, 0.25, 0.26, 6]} /><meshStandardMaterial color={C.stone} roughness={0.95} flatShading /></mesh>
+    <mesh position={[0, 0.63, 0]}><cylinderGeometry args={[0.15, 0.17, 0.18, 6]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#d9cfb8'} emissive={night ? NIGHT_AMBER : '#ffcf7a'} emissiveIntensity={night ? NIGHT_AMBER_INTENSITY : 0.3} /></mesh>
+    <mesh position={[0, 0.83, 0]} rotation={[0, Math.PI / 6, 0]}><cylinderGeometry args={[0.46, 0.4, 0.1, 6]} /><meshStandardMaterial color={C.stoneDark} roughness={0.95} flatShading /></mesh>
+    <mesh position={[0, 0.93, 0]}><sphereGeometry args={[0.08, 6, 5]} /><meshStandardMaterial color={C.stoneDark} roughness={0.95} /></mesh>
+  </group>;
+}
+
+/** 兼六園唐崎松雪吊：翠綠松樹上的放射狀木柱與金色草繩圓錐。 */
+function YukitsuriPine({ position, scale = 1 }: { position: Vec3; scale?: number }) {
+  const night = useNightMode();
+  const topY = 2.55;
+  const ringY = 1.05;
+  const ringR = 0.92;
+  const ropes = Array.from({ length: 10 }, (_, index) => {
+    const angle = (index / 10) * Math.PI * 2;
+    return { angle, x: ringR / 2, y: (topY + ringY) / 2, tilt: Math.atan2(-ringR, ringY - topY), length: Math.hypot(ringR, topY - ringY) };
+  });
+  return <group position={position} scale={scale}>
+    <PineTree position={[0, 0, 0]} />
+    <mesh position={[0, 1.7, 0]}><cylinderGeometry args={[0.035, 0.05, 2.4, 5]} /><meshStandardMaterial color={C.woodDark} roughness={0.95} /></mesh>
+    <mesh position={[0, 2.92, 0]}><sphereGeometry args={[0.07, 6, 5]} /><meshStandardMaterial color={C.gold} metalness={0.35} roughness={0.5} /></mesh>
+    {ropes.map(({ angle, x, y, tilt, length }, index) => <group key={index} rotation={[0, angle, 0]}>
+      <mesh position={[x, y, 0]} rotation={[0, 0, tilt]}>
+        <cylinderGeometry args={[0.013, 0.013, length, 4]} />
+        <meshStandardMaterial color={C.gold} emissive={night ? '#3a2c10' : '#000000'} emissiveIntensity={night ? 0.35 : 0} roughness={0.9} />
+      </mesh>
+    </group>)}
+    <mesh position={[0, 1.8, 0]}><coneGeometry args={[0.94, 2.05, 10, 1, true]} /><meshStandardMaterial color={C.gold} transparent opacity={0.16} side={THREE.DoubleSide} roughness={0.92} flatShading /></mesh>
+    <mesh position={[0, 0.78, 0]} rotation={[-Math.PI / 2, 0, 0]}><torusGeometry args={[0.9, 0.02, 4, 28]} /><meshStandardMaterial color={C.gold} roughness={0.9} /></mesh>
+  </group>;
+}
+
 function Pond({ position = [0, 0, 0], radius = 1.2, color = C.water }: { position?: Vec3; radius?: number; color?: string }) {
   return <group position={position}>
     <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
@@ -1016,44 +1056,52 @@ export function SpotDistrict({ id }: { id: string }) {
       </group>;
     case 'keigo-spot-1':
       return <group>
-        <DistrictGround radius={2.6} tone="#cfc7b8" />
-        <Pond position={[0, 0, 1.0]} radius={1.25} color="#67b8be" />
-        <group position={[0, 0, -0.9]}>
-          <mesh position={[0, 0.32, 0]} castShadow><boxGeometry args={[0.8, 0.64, 0.7]} /><meshStandardMaterial color="#b54a3c" roughness={0.9} flatShading /></mesh>
-          <GableRoof position={[0, 0.64, 0]} width={1.1} depth={0.92} height={0.34} color="#3c4846" />
-          {[-1, 1].map((side) => <group key={`wing-${side}`} position={[side * 1.05, 0, 0.25]}>
-            <mesh position={[0, 0.24, 0]} castShadow><boxGeometry args={[1.2, 0.48, 0.55]} /><meshStandardMaterial color="#c85a45" roughness={0.9} flatShading /></mesh>
-            <GableRoof position={[0, 0.48, 0]} width={1.3} depth={0.68} height={0.22} color="#3c4846" />
-          </group>)}
-          <mesh position={[0, 1.0, 0]}><boxGeometry args={[0.3, 0.08, 0.08]} /><meshStandardMaterial color={C.gold} metalness={0.6} roughness={0.3} /></mesh>
-          {[-0.12, 0.12].map((x) => <mesh key={`phoenix-${x}`} position={[x, 1.12, 0]}>
-            <sphereGeometry args={[0.06, 6, 5]} /><meshStandardMaterial color={C.gold} metalness={0.6} roughness={0.3} />
-          </mesh>)}
-        </group>
-        <PineTree position={[-1.9, 0, -1.5]} scale={0.95} />
-        <SakuraTree position={[1.9, 0, -1.5]} scale={0.8} />
+        <DistrictGround radius={2.6} tone="#e8eef1" />
+        <Pond position={[0, 0, 0.7]} radius={1.15} color="#6fb7c4" />
+        <KotojiLantern position={[1.15, 0, 0.7]} rotation={-0.5} scale={1.35} />
+        <PineTree position={[-1.7, 0, -1.3]} scale={0.9} />
+        <StoneLantern position={[-1.6, 0, 1.1]} scale={0.8} />
+        <SakuraTree position={[1.7, 0, -1.4]} scale={0.7} color={C.pinkPale} />
       </group>;
     case 'keigo-spot-2':
       return <group>
-        <DistrictGround radius={2.5} tone="#d3cbb8" />
-        <ShrineHall position={[0, 0, -0.9]} scale={0.9} body="#e9dfc8" roof="#5c6b52" width={1.3} height={0.85} />
-        <ToriiGate position={[0, 0, 2.0]} scale={0.8} />
-        <Pond position={[-1.35, 0, 0.8]} radius={0.55} color="#5fc2d8" />
-        <StoneLantern position={[1.6, 0, 0.9]} scale={0.85} />
-        <SakuraTree position={[1.8, 0, -1.6]} scale={0.85} />
-        <PineTree position={[-1.8, 0, -1.7]} scale={0.85} />
+        <DistrictGround radius={2.6} tone="#e8eef1" />
+        <YukitsuriPine position={[0, 0, -0.35]} scale={1.15} />
+        <StoneLantern position={[1.7, 0, 1.3]} scale={0.85} />
+        <StoneLantern position={[-1.7, 0, 1.3]} scale={0.85} />
+        <mesh position={[0, 0.03, 1.4]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <circleGeometry args={[0.5, 6]} />
+          <meshStandardMaterial color={C.stoneMid} roughness={0.98} flatShading />
+        </mesh>
       </group>;
     case 'keigo-spot-3':
       return <group>
-        <DistrictGround radius={2.6} tone="#d3cbb8" />
-        <mesh position={[0, 0.01, 1.5]}><boxGeometry args={[4.4, 0.05, 1.2]} /><meshStandardMaterial color="#5aa8c0" roughness={0.18} metalness={0.2} /></mesh>
-        <mesh position={[0, 0.4, 1.5]} castShadow><boxGeometry args={[4.2, 0.1, 0.6]} /><meshStandardMaterial color="#a46b45" roughness={0.92} flatShading /></mesh>
-        {[-1, 1].map((side) => <mesh key={`rail-${side}`} position={[0, 0.7, 1.5 + side * 0.26]}>
-          <boxGeometry args={[4.2, 0.05, 0.05]} /><meshStandardMaterial color="#b9815a" roughness={0.9} />
+        <DistrictGround radius={2.6} tone="#e8eef1" />
+        <Pond position={[0, 0, 0.35]} radius={1.55} color="#6fb7c4" />
+        <group position={[0, 0, -0.45]}>
+          <mesh position={[0, 0.06, 0]} castShadow><boxGeometry args={[1.05, 0.12, 0.92]} /><meshStandardMaterial color={C.woodLight} roughness={0.92} flatShading /></mesh>
+          {[-0.42, 0.42].flatMap((x) => [-0.34, 0.34].map((z) => <mesh key={`tei-post-${x}-${z}`} position={[x, 0.37, z]}>
+            <cylinderGeometry args={[0.045, 0.055, 0.6, 5]} />
+            <meshStandardMaterial color={C.wood} roughness={0.94} flatShading />
+          </mesh>))}
+          <mesh position={[0, 0.69, 0]} castShadow><boxGeometry args={[1.28, 0.08, 1.08]} /><meshStandardMaterial color={C.roof} roughness={0.86} flatShading /></mesh>
+          <mesh position={[0, 0.75, 0]} rotation={[0, Math.PI / 4, 0]}><coneGeometry args={[0.94, 0.34, 4]} /><meshStandardMaterial color={C.roof} roughness={0.82} flatShading /></mesh>
+          <mesh position={[0, 0.95, 0]}><sphereGeometry args={[0.07, 6, 5]} /><meshStandardMaterial color={C.gold} metalness={0.5} roughness={0.45} /></mesh>
+        </group>
+        {Array.from({ length: 5 }, (_, index) => <mesh key={`tei-bridge-${index}`} position={[0, 0.04, 0.08 + index * 0.24]}>
+          <boxGeometry args={[0.62, 0.06, 0.22]} />
+          <meshStandardMaterial color={index % 2 ? C.wood : C.woodLight} roughness={0.94} flatShading />
         </mesh>)}
-        <TeaHouse position={[-1.2, 0, -1.1]} rotation={0.5} scale={0.95} />
-        <Machiya position={[1.4, 0, -1.2]} rotation={-0.6} width={1.0} height={0.95} body="#e6d8bd" roof="#4a5a4c" noren="#5b8a4a" />
-        <SakuraTree position={[1.9, 0, 0.5]} scale={0.7} />
+        {[-0.36, 0.36].map((x) => <mesh key={`tei-rail-${x}`} position={[x, 0.15, 0.56]}>
+          <boxGeometry args={[0.045, 0.05, 1.1]} />
+          <meshStandardMaterial color={C.woodDark} roughness={0.92} />
+        </mesh>)}
+        {[-0.36, 0.36].flatMap((x) => [0.08, 0.56, 1.04].map((z) => <mesh key={`tei-railpost-${x}-${z}`} position={[x, 0.1, z]}>
+          <boxGeometry args={[0.045, 0.22, 0.045]} />
+          <meshStandardMaterial color={C.woodDark} roughness={0.92} />
+        </mesh>))}
+        <PineTree position={[-1.8, 0, -1.5]} scale={0.8} />
+        <StoneLantern position={[1.7, 0, 1.2]} scale={0.8} />
       </group>;
     case 'challenge-spot-1':
       return <group>

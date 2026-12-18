@@ -364,6 +364,49 @@ function DomeLightBeams({ radius }: { radius: number }) {
   </group>;
 }
 
+/** 兼六園徽軫燈籠：兩腳石燈籠，因形似琴柱「徽軫」而得名。 */
+function KotojiLantern({ position, rotation = 0, night }: { position: [number, number, number]; rotation?: number; night: boolean }) {
+  return <group position={position} rotation={[0, rotation, 0]} scale={1.45}>
+    {[-1, 1].map((side) => <mesh key={side} position={[side * 0.19, side > 0 ? 0.25 : 0.3, 0]} rotation={[0, 0, side * 0.16]}>
+      <cylinderGeometry args={[0.05, 0.07, side > 0 ? 0.5 : 0.6, 6]} />
+      <meshStandardMaterial color={side > 0 ? '#9a958a' : '#8f8a7e'} roughness={0.96} flatShading />
+    </mesh>)}
+    <mesh position={[0, 0.63, 0]}><cylinderGeometry args={[0.23, 0.25, 0.26, 6]} /><meshStandardMaterial color="#a7a196" roughness={0.95} flatShading /></mesh>
+    <mesh position={[0, 0.63, 0]}><cylinderGeometry args={[0.15, 0.17, 0.18, 6]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#d9cfb8'} emissive={night ? NIGHT_AMBER : '#ffcf7a'} emissiveIntensity={night ? NIGHT_AMBER_INTENSITY : 0.3} /></mesh>
+    <mesh position={[0, 0.83, 0]} rotation={[0, Math.PI / 6, 0]}><cylinderGeometry args={[0.46, 0.4, 0.1, 6]} /><meshStandardMaterial color="#8f8a7e" roughness={0.95} flatShading /></mesh>
+    <mesh position={[0, 0.93, 0]}><sphereGeometry args={[0.08, 6, 5]} /><meshStandardMaterial color="#8f8a7e" roughness={0.95} /></mesh>
+  </group>;
+}
+
+/** 兼六園唐崎松雪吊：翠綠松樹上以放射狀木柱與金色草繩架起圓錐防雪結構。 */
+function YukitsuriPine({ position, night }: { position: [number, number, number]; night: boolean }) {
+  const topY = 2.55;
+  const ringY = 1.05;
+  const ringR = 0.92;
+  const ropes = useMemo(() => Array.from({ length: 10 }, (_, index) => {
+    const angle = (index / 10) * Math.PI * 2;
+    return { angle, x: ringR / 2, y: (topY + ringY) / 2, tilt: Math.atan2(-ringR, ringY - topY), length: Math.hypot(ringR, topY - ringY) };
+  }), []);
+  return <group position={position}>
+    <mesh position={[0, 0.02, 0]}><dodecahedronGeometry args={[0.48, 0]} /><meshStandardMaterial color="#8f8a7e" roughness={0.98} flatShading /></mesh>
+    <mesh position={[0, 0.24, 0]}><cylinderGeometry args={[0.08, 0.14, 0.5, 5]} /><meshStandardMaterial color="#6b4a32" roughness={0.95} /></mesh>
+    {[[0.62, 0.62, 0.62], [0.98, 0.46, 0.5], [1.3, 0.3, 0.4]].map(([y, r, h], index) => <mesh key={index} position={[0, y, 0]}>
+      <coneGeometry args={[r, h, 6]} />
+      <meshStandardMaterial color={index % 2 ? '#4f7d4e' : '#5f8f58'} flatShading />
+    </mesh>)}
+    <mesh position={[0, 1.7, 0]}><cylinderGeometry args={[0.035, 0.05, 2.4, 5]} /><meshStandardMaterial color="#8a6a45" roughness={0.95} /></mesh>
+    <mesh position={[0, 2.92, 0]}><sphereGeometry args={[0.07, 6, 5]} /><meshStandardMaterial color="#d9b45a" metalness={0.35} roughness={0.5} /></mesh>
+    {ropes.map(({ angle, x, y, tilt, length }, index) => <group key={index} rotation={[0, angle, 0]}>
+      <mesh position={[x, y, 0]} rotation={[0, 0, tilt]}>
+        <cylinderGeometry args={[0.013, 0.013, length, 4]} />
+        <meshStandardMaterial color="#c9a85c" emissive={night ? '#3a2c10' : '#000000'} emissiveIntensity={night ? 0.35 : 0} roughness={0.9} />
+      </mesh>
+    </group>)}
+    <mesh position={[0, 1.8, 0]}><coneGeometry args={[0.94, 2.05, 10, 1, true]} /><meshStandardMaterial color="#d9b45a" transparent opacity={0.16} side={THREE.DoubleSide} roughness={0.92} flatShading /></mesh>
+    <mesh position={[0, 0.78, 0]} rotation={[-Math.PI / 2, 0, 0]}><torusGeometry args={[0.9, 0.02, 4, 28]} /><meshStandardMaterial color="#c9a85c" roughness={0.9} /></mesh>
+  </group>;
+}
+
 function Landmark({ item, theme, walkMode = false }: { item: (typeof islands)[number]; theme: WorldTheme; walkMode?: boolean }) {
   const radius = item.radius ?? 3.5;
   const night = theme === 'night';
@@ -482,15 +525,47 @@ function Landmark({ item, theme, walkMode = false }: { item: (typeof islands)[nu
       </group>
       <Lantern position={[-2.1, 0.58, -1.2]} night={theme === 'night'} />
     </group>;
-    case 'byodoin': return <group>
-      <mesh position={[0, 0.63, 0.25]}><boxGeometry args={[1.35, 0.75, 1.1]} /><meshStandardMaterial color="#a84537" roughness={0.88} flatShading /></mesh>
-      <mesh position={[0, 0.64, 0.81]}><boxGeometry args={[0.82, 0.4, 0.02]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#7d3227'} emissive={windowEmissive} emissiveIntensity={windowIntensity} /></mesh>
-      {[-1, 1].map((side) => <group key={side} position={[side * 1.55, 0.64, 0]}><mesh position={[0, 0.28, 0]}><boxGeometry args={[1.75, 0.48, 0.82]} /><meshStandardMaterial color="#b94e3c" roughness={0.9} /></mesh><Roof position={[0, 0.66, 0]} width={1.35} color="#3c4846" /></group>)}
-      <Roof position={[0, 1.35, 0.25]} width={1.16} color="#364542" />
-      <mesh position={[0, 1.88, 0.25]}><sphereGeometry args={[0.12, 6, 5]} /><meshStandardMaterial color="#e8bc58" metalness={0.5} /></mesh>
-      <GlowOrb position={[0, 2.2, 0]} color="#ffd76d" size={0.26} />
-      {Array.from({ length: 7 }, (_, i) => <mesh key={i} position={[-2.1 + i * 0.7, 0.61, 2.05]} rotation={[0, 0, (i % 2 ? 1 : -1) * 0.035]}><boxGeometry args={[0.5, 0.035, 0.04]} /><meshStandardMaterial color="#eee7d5" roughness={1} /></mesh>)}
-      {[-1, 1].map((side) => <mesh key={side} position={[side * 2.25, 0.74, 1.25]}><icosahedronGeometry args={[0.42, 0]} /><meshStandardMaterial color="#637d62" roughness={1} flatShading /></mesh>)}
+    case 'kenrokuen': return <group>
+      {/* 霞ヶ池：淺藍池水與石砌池緣 */}
+      <mesh position={[0, 0.595, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[1.5, 28]} />
+        <meshStandardMaterial color="#6fb7c4" roughness={0.18} metalness={0.16} transparent opacity={0.92} />
+      </mesh>
+      <mesh position={[0, 0.605, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[1.46, 1.66, 28]} />
+        <meshStandardMaterial color="#9b958a" roughness={0.96} flatShading />
+      </mesh>
+      {[0.4, 2.2, 3.7, 5.1].map((angle, index) => <mesh key={`pond-rock-${index}`} position={[Math.cos(angle) * 1.55, 0.6, Math.sin(angle) * 1.55]}>
+        <dodecahedronGeometry args={[0.18 + (index % 2) * 0.06, 0]} />
+        <meshStandardMaterial color={index % 2 ? '#8f8a7e' : '#a7a196'} roughness={0.98} flatShading />
+      </mesh>)}
+      {/* 内橋亭：霞ヶ池上的木造水榭 */}
+      <group position={[0, 0.6, -0.15]}>
+        <mesh position={[0, 0.06, 0]} castShadow><boxGeometry args={[1.05, 0.12, 0.92]} /><meshStandardMaterial color="#9a6a45" roughness={0.92} flatShading /></mesh>
+        {[-0.42, 0.42].flatMap((x) => [-0.34, 0.34].map((z) => <mesh key={`tei-post-${x}-${z}`} position={[x, 0.37, z]}>
+          <cylinderGeometry args={[0.045, 0.055, 0.6, 5]} />
+          <meshStandardMaterial color="#7a5236" roughness={0.94} flatShading />
+        </mesh>))}
+        <mesh position={[0, 0.69, 0]} castShadow><boxGeometry args={[1.28, 0.08, 1.08]} /><meshStandardMaterial color="#3f4f4a" roughness={0.86} flatShading /></mesh>
+        <mesh position={[0, 0.75, 0]} rotation={[0, Math.PI / 4, 0]}><coneGeometry args={[0.94, 0.34, 4]} /><meshStandardMaterial color="#33433f" roughness={0.82} flatShading /></mesh>
+        <mesh position={[0, 0.95, 0]}><sphereGeometry args={[0.07, 6, 5]} /><meshStandardMaterial color="#d9b45a" metalness={0.5} roughness={0.45} /></mesh>
+        <mesh position={[0, 0.42, 0.47]}><boxGeometry args={[0.3, 0.22, 0.02]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#efe2c6'} emissive={windowEmissive} emissiveIntensity={windowIntensity} /></mesh>
+      </group>
+      {/* 木橋：從水榭通往霞ヶ池畔 */}
+      {Array.from({ length: 5 }, (_, index) => <mesh key={`tei-bridge-${index}`} position={[0, 0.615, 0.38 + index * 0.24]}>
+        <boxGeometry args={[0.62, 0.06, 0.22]} />
+        <meshStandardMaterial color={index % 2 ? '#a9744b' : '#bd8759'} roughness={0.94} flatShading />
+      </mesh>)}
+      {[-0.36, 0.36].map((x) => <mesh key={`tei-rail-${x}`} position={[x, 0.72, 0.86]}>
+        <boxGeometry args={[0.045, 0.05, 1.1]} />
+        <meshStandardMaterial color="#8a5a3a" roughness={0.92} />
+      </mesh>)}
+      {[-0.36, 0.36].flatMap((x) => [0.38, 0.86, 1.34].map((z) => <mesh key={`tei-railpost-${x}-${z}`} position={[x, 0.67, z]}>
+        <boxGeometry args={[0.045, 0.22, 0.045]} />
+        <meshStandardMaterial color="#7a4f34" roughness={0.92} />
+      </mesh>))}
+      <KotojiLantern position={[1.25, 0.58, 0.45]} rotation={-0.6} night={night} />
+      <YukitsuriPine position={[-1.0, 0.6, -0.62]} night={night} />
     </group>;
     case 'energy-dome': return <group>
       {/* 高空能量防護罩巨蛋：半透明玻璃穹頂＋淡紫粉金霓虹經緯線 */}
