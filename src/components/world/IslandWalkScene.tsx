@@ -135,16 +135,35 @@ function GroundClickCatcher({ radius, onClick }: { radius: number; onClick: (x: 
   </mesh>;
 }
 
-function EntrancePlaza({ z, theme, showTorii = true, stoneTorii = false }: { z: number; theme: WorldTheme; showTorii?: boolean; stoneTorii?: boolean }) {
+function EntrancePlaza({ z, theme, showTorii = true, stoneTorii = false, stoneRing = false }: { z: number; theme: WorldTheme; showTorii?: boolean; stoneTorii?: boolean; stoneRing?: boolean }) {
+  const tagZ = stoneRing ? 2.52 : 3.1;
   return <group position={[0, GROUND_Y + 0.01, z]}>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]} receiveShadow>
-      <circleGeometry args={[3.3, 30]} />
-      <meshStandardMaterial color={theme === 'night' ? '#9aa6b8' : '#dcd5c6'} roughness={0.96} flatShading />
-    </mesh>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, 0]}>
-      <ringGeometry args={[3.12, 3.32, 34]} />
-      <meshStandardMaterial color={theme === 'night' ? '#7c8798' : '#b9ae9b'} roughness={0.9} />
-    </mesh>
+    {stoneRing
+      ? <>
+        {/* 福井島：只留一圈淺色石板外框，中央保留黃褐色地面，避免大面積灰白水泥感 */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]}>
+          <circleGeometry args={[2.42, 40]} />
+          <meshStandardMaterial color={theme === 'night' ? '#8a8570' : '#d3c19b'} transparent opacity={theme === 'night' ? 0.14 : 0.2} depthWrite={false} roughness={1} />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]} receiveShadow>
+          <ringGeometry args={[2.42, 2.68, 48]} />
+          <meshStandardMaterial color={theme === 'night' ? '#7f8574' : '#c9b78e'} roughness={0.98} flatShading />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 0]}>
+          <ringGeometry args={[2.2, 2.26, 48]} />
+          <meshStandardMaterial color={theme === 'night' ? '#8f9585' : '#ddceac'} roughness={0.96} />
+        </mesh>
+      </>
+      : <>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]} receiveShadow>
+          <circleGeometry args={[3.3, 30]} />
+          <meshStandardMaterial color={theme === 'night' ? '#9aa6b8' : '#dcd5c6'} roughness={0.96} flatShading />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, 0]}>
+          <ringGeometry args={[3.12, 3.32, 34]} />
+          <meshStandardMaterial color={theme === 'night' ? '#7c8798' : '#b9ae9b'} roughness={0.9} />
+        </mesh>
+      </>}
     {showTorii && (stoneTorii
       ? <group position={[0, 0, -3.05]}>
         {[-0.95, 0.95].map((x) => <group key={`stone-post-${x}`} position={[x, 0, 0]}>
@@ -173,7 +192,7 @@ function EntrancePlaza({ z, theme, showTorii = true, stoneTorii = false }: { z: 
         <mesh position={[0, 1.92, 0]} castShadow><boxGeometry args={[2.55, 0.2, 0.34]} /><meshStandardMaterial color="#8c3327" roughness={0.85} flatShading /></mesh>
         <mesh position={[0, 1.68, 0]}><boxGeometry args={[1.95, 0.12, 0.26]} /><meshStandardMaterial color="#e26d51" roughness={0.85} flatShading /></mesh>
       </group>)}
-    <Html position={[0, 0.14, 3.1]} center distanceFactor={26} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
+    <Html position={[0, 0.14, tagZ]} center distanceFactor={26} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
       <span className="walk-plaza-tag">⛩️ 入口廣場</span>
     </Html>
   </group>;
@@ -652,7 +671,7 @@ export default function IslandWalkScene({
       distanceFactor={12}
     />
     <GroundClickCatcher radius={radius} onClick={walkTo} />
-    <EntrancePlaza z={spawn.z} theme={theme} showTorii={Boolean(island.hasShrine) && !['shrine-goshuin', 'arashiyama-bridge'].includes(island.landmarkType)} stoneTorii={island.landmarkType === 'craft-workshops'} />
+    <EntrancePlaza z={spawn.z} theme={theme} showTorii={Boolean(island.hasShrine) && !['shrine-goshuin', 'arashiyama-bridge'].includes(island.landmarkType)} stoneTorii={island.landmarkType === 'craft-workshops'} stoneRing={island.id === 'reason-island'} />
     <Adventurer actor={actor} moving={moving} direction={direction} appearance={appearance} />
     {ripple && <ClickRipple key={ripple.key} position={ripple.position} />}
   </>;
