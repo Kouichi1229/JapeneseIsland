@@ -54,7 +54,14 @@ function findKeyword(sentence: string, pattern: string): string | null {
 }
 
 function blankSentence(sentence: string, keyword: string): string {
-  return sentence.replace(keyword, '＿＿＿');
+  return sentence.replace(keyword, '＿＿');
+}
+
+const QUIZ_NOTE_MAX = 42;
+
+function truncateQuizNote(text: string, max = QUIZ_NOTE_MAX): string {
+  const trimmed = text.trim();
+  return trimmed.length > max ? `${trimmed.slice(0, max)}...` : trimmed;
 }
 
 function buildQuiz(grammar: GrammarItem, siblings: GrammarItem[]): QuizView {
@@ -62,26 +69,46 @@ function buildQuiz(grammar: GrammarItem, siblings: GrammarItem[]): QuizView {
 
   const example = grammar.examples[0];
   const keyword = example ? findKeyword(example.japanese, grammar.pattern) : null;
-  const question = example
-    ? keyword
-      ? `例句填空：「${blankSentence(example.japanese, keyword)}」空格中應填入哪個句型？`
-      : `例句「${example.japanese}」最適合哪個句型？`
-    : `接續方式「${grammar.connection}」對應哪個句型？`;
+  const correctIndex = (hashString(grammar.id) % 2) as 0 | 1;
 
-  const pool = siblings.filter((item) => item.id !== grammar.id && item.pattern !== grammar.pattern);
+  if (example && keyword) {
+    const pool = siblings.filter((item) => item.id !== grammar.id && item.pattern !== grammar.pattern);
+    const sameLevel = pool.filter((item) => item.jlptLevel === grammar.jlptLevel);
+    const candidates = sameLevel.length > 0 ? sameLevel : pool;
+    const distractor = candidates.length > 0 ? deterministicShuffle(candidates, grammar.id)[0].pattern : '其他句型';
+    const options: [string, string] = correctIndex === 0
+      ? [grammar.pattern, distractor]
+      : [distractor, grammar.pattern];
+
+    return {
+      question: `例句填空：「${blankSentence(example.japanese, keyword)}」空格中應填入哪個句型？`,
+      options,
+      correctIndex,
+      hint: example.chinese ? `中譯：${example.chinese}` : grammar.comparisonNote,
+    };
+  }
+
+  // 概念卡（如「五段動詞」）無法從例句挖空，改考核心用法與差異重點。
+  const correct = truncateQuizNote(grammar.comparisonNote || grammar.explanationZh || grammar.connection);
+  const pool = siblings.filter((item) =>
+    item.id !== grammar.id
+    && item.comparisonNote.trim().length > 0
+    && truncateQuizNote(item.comparisonNote) !== correct,
+  );
   const sameLevel = pool.filter((item) => item.jlptLevel === grammar.jlptLevel);
   const candidates = sameLevel.length > 0 ? sameLevel : pool;
-  const distractor = candidates.length > 0 ? deterministicShuffle(candidates, grammar.id)[0].pattern : '其他句型';
-  const correctIndex = (hashString(grammar.id) % 2) as 0 | 1;
+  const distractor = candidates.length > 0
+    ? truncateQuizNote(deterministicShuffle(candidates, grammar.id)[0].comparisonNote)
+    : '其他句型的用法與差異重點';
   const options: [string, string] = correctIndex === 0
-    ? [grammar.pattern, distractor]
-    : [distractor, grammar.pattern];
+    ? [correct, distractor]
+    : [distractor, correct];
 
   return {
-    question,
+    question: `「${grammar.pattern}」的核心用法或差異重點是？`,
     options,
     correctIndex,
-    hint: example?.chinese ? `中譯：${example.chinese}` : grammar.comparisonNote,
+    hint: example?.chinese ? `例句中譯：${example.chinese}` : `接續方式：${grammar.connection}`,
   };
 }
 
@@ -116,20 +143,32 @@ export default function GrammarCard({ grammar, islands, allGrammar }: { grammar:
     setShowHint(false);
   };
 
+  const stamp = () => {
+    setStampKey((key) => key + 1);
+    setFlipped(false);
+    markGrammar(grammar.id);
+    playStampSound();
+  };
+
   const choose = (index: 0 | 1) => {
     if (!flipped) return;
     setSelectedIndex(index);
     if (index === quiz.correctIndex) {
       setWrong(false);
-      setStampKey((key) => key + 1);
-      setFlipped(false);
-      markGrammar(grammar.id);
-      playStampSound();
+      stamp();
     } else {
       setWrong(true);
       setShowHint(true);
       playKarutaMiss();
     }
+  };
+
+  const handleChallenge = () => {
+    if (grammar.disableQuiz) {
+      stamp();
+      return;
+    }
+    openChallenge();
   };
 
   const toggleExample = (index: number) => {
@@ -181,13 +220,17 @@ export default function GrammarCard({ grammar, islands, allGrammar }: { grammar:
             <button
               type="button"
               className={`learned-toggle challenge-stamp-button ${learned ? 'is-learned' : ''}`}
-              onClick={openChallenge}
+              onClick={handleChallenge}
               tabIndex={flipped ? -1 : 0}
             >
               <StampIcon />
-              {learned ? '✓ 已習得 · 再挑戰' : '挑戰蓋章'}
+              {grammar.disableQuiz
+                ? (learned ? '✓ 已習得 · 再蓋章' : '直接蓋章習得')
+                : (learned ? '✓ 已習得 · 再挑戰' : '挑戰蓋章')}
             </button>
-            <span className="grammar-challenge-note">二選一情境題，答對就蓋上習得印章</span>
+            <span className="grammar-challenge-note">
+              {grammar.disableQuiz ? '概念卡免測驗，點擊直接蓋章存檔' : '二選一情境題，答對就蓋上習得印章'}
+            </span>
           </div>
         </section>
 

@@ -22,6 +22,9 @@ export function resolveInteractiveType(grammar: GrammarItem): ResolvedType | nul
   if (grammar.islandId === 'particle-island' && tokens.some((token) => PARTICLE_TOKENS.has(token))) {
     return 'particle-spotlight';
   }
+  if (grammar.islandId === 'voice-island' && /使役|受身|られる|させる/.test(grammar.pattern)) {
+    return 'causative-passive-theater';
+  }
   if (grammar.islandId === 'voice-island' && /あげる|くれる|もらう/.test(grammar.pattern)) {
     return 'giving-arrows';
   }
@@ -33,6 +36,7 @@ const WIDGET_TITLES: Record<ResolvedType, string> = {
   'particle-spotlight': '助詞聚光燈',
   'giving-arrows': '授受視角方向器',
   'onomatopoeia-tactile': '擬聲擬態觸覺按鈕',
+  'causative-passive-theater': '使役受身小劇場',
 };
 
 export default function InteractiveWidget({ grammar }: { grammar: GrammarItem }) {
@@ -47,6 +51,7 @@ export default function InteractiveWidget({ grammar }: { grammar: GrammarItem })
     {type === 'particle-spotlight' && <ParticleSpotlight pattern={grammar.pattern} />}
     {type === 'giving-arrows' && <GivingArrows pattern={grammar.pattern} />}
     {type === 'onomatopoeia-tactile' && <OnomatopoeiaTactile grammar={grammar} />}
+    {type === 'causative-passive-theater' && <CausativePassiveTheater pattern={grammar.pattern} />}
   </section>;
 }
 
@@ -143,6 +148,174 @@ function GivingArrows({ pattern }: { pattern: string }) {
     <p className="giving-caption">{view.caption}</p>
     <p className="interactive-explain">{view.explanation}</p>
   </>;
+}
+
+type TheaterScene = 'active' | 'causative' | 'passive' | 'causative-passive';
+type FaceMood = 'happy' | 'worried' | 'shocked' | 'crying' | 'stern' | 'smug';
+type FaceRole = 'mama' | 'child' | 'teacher' | 'student';
+
+const THEATER_SCENES: Record<TheaterScene, {
+  label: string;
+  sentence: string;
+  translation: string;
+  explanation: string;
+}> = {
+  active: {
+    label: '主動形（自願）',
+    sentence: 'ピーマンを食べる',
+    translation: '我自己吃青椒。',
+    explanation: '「食べる」是主動形：動作由自己發動，吃不吃由我決定，語氣中性、沒有外力壓迫。',
+  },
+  causative: {
+    label: '使役形（媽媽逼迫）',
+    sentence: 'ママが子供にピーマンを食べさせる',
+    translation: '媽媽讓小孩吃青椒。',
+    explanation: '「食べさせる」是使役形：媽媽是發出指令的人，小孩被要求行動；金色指令波代表上對下的使役力量。',
+  },
+  passive: {
+    label: '受身形（被老師罵）',
+    sentence: '先生に叱られる',
+    translation: '被老師責罵。',
+    explanation: '「叱られる」是受身形：老師發出動作，學生承受結果；紅色閃電代表突然落到自己身上的外力。',
+  },
+  'causative-passive': {
+    label: '使役受身（被迫受害）',
+    sentence: 'ピーマンを食べさせられる',
+    translation: '被迫吃青椒。',
+    explanation: '「食べさせられる」是使役受身：先被命令，再被迫承受，兩段力量疊加，帶有「我根本不想」的受害語感。',
+  },
+};
+
+const THEATER_ORDER: TheaterScene[] = ['active', 'causative', 'passive', 'causative-passive'];
+
+const FACE_ROLES: Record<FaceRole, { skin: string; hair: string; accent: string }> = {
+  mama: { skin: '#F7D9B8', hair: '#5B3A29', accent: '#F59E0B' },
+  child: { skin: '#FBE3C8', hair: '#3F2A1D', accent: '#34D399' },
+  teacher: { skin: '#F3D3AE', hair: '#4B5563', accent: '#EF4444' },
+  student: { skin: '#FBE3C8', hair: '#2F3B52', accent: '#60A5FA' },
+};
+
+function resolveTheaterScene(pattern: string): TheaterScene {
+  if (/使役受身/.test(pattern)) return 'causative-passive';
+  if (/使役|させる/.test(pattern)) return 'causative';
+  if (/受身|られる/.test(pattern)) return 'passive';
+  return 'active';
+}
+
+function CausativePassiveTheater({ pattern }: { pattern: string }) {
+  const [scene, setScene] = useState<TheaterScene>(() => resolveTheaterScene(pattern));
+  const [playKey, setPlayKey] = useState(0);
+  const view = THEATER_SCENES[scene];
+
+  const play = (next: TheaterScene) => {
+    setScene(next);
+    setPlayKey((key) => key + 1);
+  };
+
+  return <>
+    <div className="theater-toggle" role="group" aria-label="切換使役受身情境">
+      {THEATER_ORDER.map((key) => <button
+        key={key}
+        type="button"
+        className={scene === key ? 'is-active' : ''}
+        onClick={() => play(key)}
+        aria-pressed={scene === key}
+      >{THEATER_SCENES[key].label}</button>)}
+    </div>
+    <div className={`theater-stage theater-${scene}`} key={`${scene}-${playKey}`} role="img" aria-label={`${view.label}：${view.sentence}`}>
+      <span className="theater-bg" aria-hidden="true" />
+      {scene === 'active'
+        ? <div className="theater-solo">
+          <TheaterFace mood="happy" role="child" />
+          <PepperIcon />
+          <span className="theater-solo-label">子供・自己決定</span>
+        </div>
+        : <>
+          <div className="theater-actor">
+            <TheaterFace mood={scene === 'passive' ? 'stern' : 'smug'} role={scene === 'passive' ? 'teacher' : 'mama'} />
+            <span className="theater-actor-label">{scene === 'passive' ? '先生' : 'ママ'}</span>
+          </div>
+          <div className="theater-action" aria-hidden="true">
+            {(scene === 'causative' || scene === 'causative-passive') && <span className="theater-wave" />}
+            {scene === 'passive' && <BoltIcon />}
+          </div>
+          <div className="theater-actor theater-receiver">
+            {scene === 'causative-passive' && <span className="theater-danmaku">食べたくない…</span>}
+            <div className="theater-face-stack">
+              <TheaterFace mood={scene === 'passive' ? 'shocked' : 'worried'} role={scene === 'passive' ? 'student' : 'child'} />
+              {scene === 'causative-passive' && <span className="theater-cry"><TheaterFace mood="crying" role="child" /></span>}
+            </div>
+            <span className="theater-actor-label">{scene === 'passive' ? '学生' : '子供'}</span>
+            {scene === 'causative' && <span className="theater-sweat" aria-hidden="true" />}
+          </div>
+        </>}
+    </div>
+    <p className="theater-sentence">{view.sentence}</p>
+    <p className="theater-translation">{view.translation}</p>
+    <p className="interactive-explain">{view.explanation}</p>
+  </>;
+}
+
+function TheaterFace({ mood, role }: { mood: FaceMood; role: FaceRole }) {
+  const palette = FACE_ROLES[role];
+  return <svg viewBox="0 0 64 64" className={`theater-face theater-face-${mood}`} aria-hidden="true" focusable="false">
+    <circle cx="32" cy="36" r="19" fill={palette.skin} />
+    <path d="M13 34c0-12 8.5-20 19-20s19 8 19 20c-4-7-10-10-19-10s-15 3-19 10z" fill={palette.hair} />
+    {role === 'mama' && <circle cx="49" cy="16" r="6" fill={palette.hair} />}
+    {role === 'teacher' && <>
+      <rect x="18" y="30" width="12" height="9" rx="3" fill="none" stroke="#1F2937" strokeWidth="1.6" />
+      <rect x="34" y="30" width="12" height="9" rx="3" fill="none" stroke="#1F2937" strokeWidth="1.6" />
+      <path d="M30 34h4" stroke="#1F2937" strokeWidth="1.4" />
+    </>}
+    {role === 'student' && <path d="M14 28c5-5 11-6 18-6s13 1 18 6" fill="none" stroke={palette.accent} strokeWidth="3" strokeLinecap="round" />}
+    {mood === 'happy' && <>
+      <path d="M22 34q3-4 6 0M36 34q3-4 6 0" fill="none" stroke="#1F2937" strokeWidth="2" strokeLinecap="round" />
+      <path d="M25 42q7 6 14 0" fill="none" stroke="#1F2937" strokeWidth="2" strokeLinecap="round" />
+    </>}
+    {mood === 'worried' && <>
+      <path d="M21 33l6 2M43 33l-6 2" fill="none" stroke="#1F2937" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="25" cy="37" r="1.8" fill="#1F2937" />
+      <circle cx="39" cy="37" r="1.8" fill="#1F2937" />
+      <path d="M28 45q4-2 8 0" fill="none" stroke="#1F2937" strokeWidth="2" strokeLinecap="round" />
+    </>}
+    {mood === 'shocked' && <>
+      <circle cx="25" cy="35" r="3.4" fill="#fff" stroke="#1F2937" strokeWidth="1.4" />
+      <circle cx="39" cy="35" r="3.4" fill="#fff" stroke="#1F2937" strokeWidth="1.4" />
+      <circle cx="25" cy="35" r="1.4" fill="#1F2937" />
+      <circle cx="39" cy="35" r="1.4" fill="#1F2937" />
+      <ellipse cx="32" cy="45" rx="4" ry="5" fill="#1F2937" />
+    </>}
+    {mood === 'crying' && <>
+      <path d="M21 34l7 3M43 34l-7 3" fill="none" stroke="#1F2937" strokeWidth="2" strokeLinecap="round" />
+      <path d="M26 46q6-5 12 0" fill="none" stroke="#1F2937" strokeWidth="2" strokeLinecap="round" />
+      <path d="M22 36c-2 5-1 8 1 8s3-3 1-8" fill="#7DD3FC" />
+      <path d="M42 36c-2 5-1 8 1 8s3-3 1-8" fill="#7DD3FC" />
+    </>}
+    {mood === 'stern' && <>
+      <path d="M21 32l7 2M43 32l-7 2" fill="none" stroke="#1F2937" strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="25" cy="37" r="1.6" fill="#1F2937" />
+      <circle cx="39" cy="37" r="1.6" fill="#1F2937" />
+      <path d="M27 45h10" fill="none" stroke="#1F2937" strokeWidth="2" strokeLinecap="round" />
+    </>}
+    {mood === 'smug' && <>
+      <path d="M21 32q3-3 6 0M37 34q3-3 6 0" fill="none" stroke="#1F2937" strokeWidth="2" strokeLinecap="round" />
+      <path d="M27 44q5 4 10-1" fill="none" stroke="#1F2937" strokeWidth="2" strokeLinecap="round" />
+    </>}
+  </svg>;
+}
+
+function BoltIcon() {
+  return <svg viewBox="0 0 32 48" className="theater-bolt" aria-hidden="true" focusable="false">
+    <path d="M20 2 6 26h9l-3 20 16-27h-9z" fill="currentColor" />
+  </svg>;
+}
+
+function PepperIcon() {
+  return <svg viewBox="0 0 32 32" className="theater-pepper" aria-hidden="true" focusable="false">
+    <path d="M16 9c7 0 11 5 11 11 0 6-5 10-11 10S5 26 5 20C5 14 9 9 16 9z" fill="#4ADE80" />
+    <path d="M16 9c0-3 2-5 5-5-1 3-2 4-5 5z" fill="#22C55E" />
+    <path d="M16 9c-1-2-2-3-4-4 0 3 1 4 4 4z" fill="#16A34A" />
+  </svg>;
 }
 
 type OnomaMood = 'soft' | 'pulse' | 'move' | 'droop' | 'bounce';
