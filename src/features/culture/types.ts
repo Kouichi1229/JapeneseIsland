@@ -108,9 +108,9 @@ export interface PrefectureCultureItem {
   festivals: PrefectureFestival[];
   hasSpecialtyShop: boolean;
   /**
-   * 既有特產店 registry（src/data/islandShops.ts）的 key 是「島嶼 ID」而非縣市 ID，
+   * 主題學習島 registry（src/data/islands.ts）的 key 是「島嶼 ID」而非縣市 ID，
    * 因此本欄位填島嶼 ID（例：`kana-island`），不可填 `kyoto` 這類縣市 ID。
-   * 多店縣市（京都府 4 間）的完整清單見 PREFECTURE_SHOP_ISLAND_IDS。
+   * 單一縣市對應多座島嶼的完整清單見 PREFECTURE_SHOP_ISLAND_IDS（例：北海道）。
    */
   specialtyShopId?: string;
   specialtyFood?: LocalizedName & { descriptionZh: string };
@@ -118,6 +118,12 @@ export interface PrefectureCultureItem {
   /** 輪廓聯想提示（例如：北海道像「エイ（魟魚）」、千葉像「チーバくん」），無明確聯想可省略。 */
   silhouetteHintJa?: string;
   silhouetteHintZh?: string;
+  /** 相鄰都道府縣 ID 清單（無陸地相鄰如北海道、沖繩則為空陣列 []），供「鄰縣方位推理題」自動出題使用。 */
+  neighbors?: PrefectureId[];
+  /** 簡短地理方位線索（繁中），供地圖點擊測驗「方位與線索」題型使用。 */
+  locationHintZh?: string;
+  /** 簡短地理方位線索（日文），與 locationHintZh 對應。 */
+  locationHintJa?: string;
   tags: string[];
 }
 

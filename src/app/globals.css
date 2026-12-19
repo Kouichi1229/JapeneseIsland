@@ -3903,3 +3903,136 @@ html[data-theme="night-sea"] .pwa-guide-steps li{background:#1e293b;color:#e2e8f
 @media(max-width:767px) and (orientation:portrait){
   .craft-modal > .daily-modal-close{top:calc(12px + env(safe-area-inset-top))}
 }
+
+/* ===================================================================== */
+/* === 地理島 §14.5：縣市資訊卡排版、字體階層與手機底部抽屜 ============= */
+/* ===================================================================== */
+.geo-scene-column{display:grid;gap:8px;min-width:0}
+.geo-map-attribution{margin:0;padding:0 2px;font-size:.68rem;line-height:1.6;color:var(--geo-muted);letter-spacing:.01em;overflow-wrap:anywhere}
+.geo-credits-button{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:12px;padding:9px 14px;border-radius:999px;border:1px solid var(--geo-border);background:var(--geo-surface);color:var(--geo-text);font-size:.78rem;font-weight:800}
+.geo-credits-button:hover{border-color:var(--geo-accent)}
+.geo-credits-modal{position:relative;width:min(640px,100%);max-height:88dvh;overflow-y:auto;background:var(--geo-surface);color:var(--geo-text);border:1px solid var(--geo-border);border-radius:22px;padding:22px}
+.geo-credits-modal h2{margin:0 0 6px;font-size:1.25rem;color:var(--geo-text)}
+.geo-credits-lead{margin:0 0 14px;font-size:.82rem;line-height:1.7;color:var(--geo-muted)}
+.geo-credits-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.geo-credits-list li{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid var(--geo-border)}
+.geo-credits-list a{font-weight:800;font-size:.86rem;color:#166579;text-decoration:underline;overflow-wrap:anywhere}
+.geo-credits-list strong{display:block;margin-top:3px;font-size:.72rem;color:var(--geo-muted)}
+.geo-credits-list p{margin:4px 0 0;font-size:.78rem;line-height:1.65;color:var(--geo-muted)}
+.geo-credits-note{margin:14px 0 0;font-size:.74rem;line-height:1.65;color:var(--geo-muted)}
+.geo-credits-close{position:absolute;right:12px;top:10px;min-width:44px;min-height:44px;border:0;border-radius:50%;background:transparent;color:var(--geo-muted);font-size:24px;line-height:1}
+
+/* 資訊卡本體：日繁雙語無襯線字體堆疊（規格 §14.5 第 2 點） */
+.geo-info-panel{font-family:'Noto Sans JP','Noto Sans TC','Hiragino Sans','Hiragino Kaku Gothic ProN','PingFang TC','Yu Gothic',system-ui,sans-serif}
+.geo-info-panel h2{margin:.1rem 0 .25rem;line-height:1.35;color:var(--geo-text)}
+.geo-name-inline{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .45rem;min-width:0}
+.geo-name-ja{white-space:nowrap;font-size:1.5rem;font-weight:800;letter-spacing:.04em;color:var(--geo-text)}
+.geo-name-item{white-space:nowrap;font-size:.95rem;font-weight:800;letter-spacing:.01em;color:var(--geo-text)}
+.geo-name-reading{font-size:.62rem;font-weight:500;letter-spacing:.03em;color:#B45309}
+.geo-name-ja .geo-name-reading{font-size:.78rem}
+html[data-theme="night-sea"] .geo-name-reading{color:#FCD34D}
+.geo-name-zh{font-size:.8rem;font-weight:700;color:var(--geo-muted)}
+/* 覆蓋舊版 dd span / li span 的 display:block，避免中文譯名被拆到下一行 */
+.geo-info-facts dd .geo-name-inline,
+.geo-info-item-card .geo-name-inline{display:inline-flex}
+.geo-info-facts dd .geo-name-zh,
+.geo-info-item-card .geo-name-zh{display:inline-block;font-size:.8rem}
+.geo-info-facts dt{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--geo-muted)}
+.geo-info-facts dd{font-size:.9rem;line-height:1.7;color:var(--geo-text)}
+.geo-info-item-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.geo-info-item-card{display:grid;gap:4px;padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid var(--geo-border)}
+.geo-info-item-card p{margin:0;font-size:.78rem;line-height:1.7;color:var(--geo-muted)}
+.geo-info-hint-card{padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.45);border:1px dashed var(--geo-border)}
+.geo-info-hint-card p{margin:0;font-size:.8rem;line-height:1.7;color:var(--geo-muted)}
+.geo-info-hint-card p+p{margin-top:5px}
+html[data-theme="night-sea"] .geo-info-item-card{background:rgba(255,255,255,.06)}
+html[data-theme="night-sea"] .geo-info-hint-card{background:rgba(255,255,255,.04)}
+html[data-theme="night-sea"] .geo-credits-list li{background:rgba(255,255,255,.06)}
+html[data-theme="night-sea"] .geo-credits-list a{color:#7DD3FC}
+.geo-info-islands{margin-top:14px;padding-top:12px;border-top:1px dashed var(--geo-border)}
+.geo-info-islands>p{margin:0 0 8px;font-size:.8rem;font-weight:800;color:var(--geo-text)}
+.geo-info-island-links{display:grid;gap:8px}
+.geo-island-link{display:grid;gap:2px;min-height:44px;padding:11px 14px;border-radius:14px;background:#166579;color:#EDFCFF;font-weight:800;font-size:.82rem;line-height:1.5;text-align:left}
+.geo-island-link:hover{background:#1C7C93}
+.geo-island-link small{font-weight:600;opacity:.85;font-size:.7rem}
+.geo-info-sheet-handle{display:none}
+
+@media(max-width:767px){
+  .geo-info-panel:not(.geo-info-empty){
+    position:fixed;left:0;right:0;bottom:0;z-index:90;margin:0;
+    max-height:65vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    border-radius:22px 22px 0 0;border-bottom:0;
+    padding:20px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow:0 -16px 44px rgba(0,0,0,.38);
+    animation:geo-sheet-in .24s ease-out;
+  }
+  .geo-info-sheet-handle{display:block;position:absolute;left:50%;top:8px;width:46px;height:5px;margin-left:-23px;border-radius:999px;background:var(--geo-border)}
+  .geo-info-close{top:6px;right:8px;min-width:44px;min-height:44px;font-size:26px}
+  .geo-info-tab{min-height:44px}
+  .geo-island-link{min-height:48px}
+  .geo-credits-modal{max-height:88dvh;padding:20px 16px}
+  .geo-credits-list li{padding:11px 12px}
+}
+@keyframes geo-sheet-in{from{transform:translateY(28px);opacity:0}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.geo-info-panel:not(.geo-info-empty){animation:none}}
+
+/* ===================================================================== */
+/* === 動詞鍛造島小遊戲：手機直向單屏鎖定（§14 前置體驗優化） ========== */
+/* ===================================================================== */
+.karuta-rules-accordion{margin:0 0 12px}
+.karuta-rules-accordion>summary,
+.verb-dojo-rules-accordion>summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px dashed #C9B18A;background:rgba(255,252,242,.7);color:#8A3B2E;font-size:.78rem;font-weight:900;cursor:pointer;list-style:none;user-select:none}
+.karuta-rules-accordion>summary::-webkit-details-marker,
+.verb-dojo-rules-accordion>summary::-webkit-details-marker{display:none}
+.karuta-rules-accordion[open]>summary,
+.verb-dojo-rules-accordion[open]>summary{margin-bottom:8px}
+.verb-dojo-rules-accordion{margin:2px 0 0}
+.verb-dojo-rules-accordion .verb-dojo-lead{margin-top:6px}
+html[data-theme="night-sea"] .karuta-rules-accordion>summary,
+html[data-theme="night-sea"] .verb-dojo-rules-accordion>summary{background:rgba(15,23,42,.6);border-color:#475569;color:#FCD34D}
+
+@media(max-width:767px) and (orientation:portrait){
+  /* 歌牌道場：直向鎖定為單屏，規則收合後開始按鈕固定可見 */
+  body:has(.island-page.karuta-mode) .site-nav{display:none}
+  .island-page.karuta-mode{padding:6px 8px calc(10px + env(safe-area-inset-bottom))}
+  .island-page.karuta-mode .island-heading,
+  .island-page.karuta-mode .back-link{display:none}
+  .island-page.karuta-mode .island-tabs{margin:0 0 6px;gap:5px}
+  .island-page.karuta-mode .island-tab{padding:6px 9px;font-size:.72rem;border-radius:10px}
+  .karuta-dojo.is-compact{max-height:calc(100dvh - 12px);overflow-y:auto;overscroll-behavior:contain;padding:10px;border-radius:16px;margin-top:8px}
+  .karuta-dojo.is-compact .karuta-ready .karuta-scroll{max-height:none;overflow:visible;padding:18px 14px}
+  .karuta-dojo.is-compact .karuta-lead{display:none}
+  .karuta-dojo.is-compact .karuta-scroll h2{font-size:1.4rem;margin:.15rem 0 .3rem}
+  .karuta-dojo.is-compact .karuta-rules-accordion{margin-bottom:10px}
+  .karuta-dojo.is-compact .karuta-rules li{font-size:.76rem;padding:7px 9px}
+  .karuta-dojo.is-compact .karuta-difficulty-grid{grid-template-columns:1fr;gap:6px;margin-bottom:10px}
+  .karuta-dojo.is-compact .karuta-difficulty{padding:7px 8px}
+  .karuta-dojo.is-compact .karuta-difficulty img{width:38px;height:38px}
+  .karuta-dojo.is-compact .karuta-difficulty-copy em{display:none}
+  .karuta-dojo.is-compact .karuta-start{position:sticky;bottom:0;z-index:3;min-height:48px;padding:11px 16px;font-size:.9rem}
+  .karuta-dojo.is-compact .karuta-ready-foot{display:none}
+  .karuta-dojo.is-compact .karuta-card{height:clamp(72px,calc((100dvh - 330px)/2),118px)}
+
+  /* 紙飛機靶場：收合說明並壓縮 3D 舞台，四個選項留在首屏 */
+  .verb-dojo-section.is-compact{max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;padding:11px;margin:10px 0 14px;border-radius:18px}
+  .verb-dojo-section.is-compact .verb-dojo-head{gap:6px;margin-bottom:6px}
+  .verb-dojo-section.is-compact .verb-dojo-eyebrow{display:none}
+  .verb-dojo-section.is-compact .verb-dojo-head h2{margin:.05rem 0 .2rem;font-size:1.05rem}
+  .verb-dojo-section.is-compact .verb-dojo-lead{font-size:.74rem;line-height:1.55}
+  .verb-dojo-section.is-compact .verb-dojo-stats{gap:5px}
+  .verb-dojo-section.is-compact .verb-dojo-hp-chip,
+  .verb-dojo-section.is-compact .verb-dojo-combo{padding:5px 9px;font-size:.7rem}
+  .verb-dojo-section.is-compact .verb-dojo-mode-row{gap:6px;margin-bottom:8px}
+  .verb-dojo-section.is-compact .verb-dojo-mode{min-height:44px;padding:7px 11px;font-size:.74rem}
+  .verb-dojo-section.is-compact .verb-dojo-reset{min-height:44px;padding:7px 11px;font-size:.72rem}
+  .verb-dojo-section.is-compact .verb-dojo-stage{height:clamp(140px,26dvh,200px);border-radius:12px}
+  .verb-dojo-section.is-compact .verb-dojo-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}
+  .verb-dojo-section.is-compact .verb-dojo-option{min-height:52px;font-size:1.05rem;padding:8px 10px}
+  .verb-dojo-section.is-compact .verb-dojo-feedback{margin-top:7px;min-height:0;padding:7px 10px;font-size:.72rem}
+}
+
+@media(max-width:767px) and (orientation:portrait){
+  /* 直向單屏已優化，隱藏「請橫放」提示條以免遮住開始按鈕與答題選項 */
+  .karuta-dojo.is-compact .karuta-orientation-hint{display:none!important}
+  .karuta-dojo.is-compact .karuta-start{bottom:calc(0px + env(safe-area-inset-bottom))}
+}

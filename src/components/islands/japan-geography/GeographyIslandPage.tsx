@@ -11,6 +11,7 @@ import type { JapanRegionId, PrefectureId } from "@/features/culture/types";
 import GeographyIslandScene from "./GeographyIslandScene";
 import RegionSelector from "./RegionSelector";
 import PrefectureInfoPanel from "./PrefectureInfoPanel";
+import DataSourceCredits from "./DataSourceCredits";
 import GeographyQuiz from "@/components/minigames/geography/GeographyQuiz";
 import SilhouetteQuiz from "@/components/minigames/geography/SilhouetteQuiz";
 
@@ -27,18 +28,14 @@ export default function GeographyIslandPage({ island }: { island: Island }) {
   const [selectedId, setSelectedId] = useState<PrefectureId | null>(null);
   const [quizOpen, setQuizOpen] = useState(false);
   const [silhouetteOpen, setSilhouetteOpen] = useState(false);
+  // 手機版資訊卡改為固定底部抽屜（Bottom Sheet），開啟時直接覆蓋在畫面上，
+  // 不需要再捲動頁面；此處保留 ref 供未來桌機焦點管理使用。
   const infoPanelRef = useRef<HTMLDivElement>(null);
 
   const { markPrefectureExplored } = culture;
   useEffect(() => {
     if (selectedId) markPrefectureExplored(selectedId);
   }, [selectedId, markPrefectureExplored]);
-
-  // 手機為單欄排版，資訊卡在場景下方；選取後自動捲到卡片，避免以為沒有反應。
-  useEffect(() => {
-    if (!selectedId || !mobile) return;
-    infoPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [selectedId, mobile]);
 
   const selected = selectedId ? PREFECTURE_BY_ID[selectedId] ?? null : null;
   const exploredSet = new Set(culture.exploredPrefectureIds);
@@ -72,6 +69,7 @@ export default function GeographyIslandPage({ island }: { island: Island }) {
           ? <span className="geo-master-badge">🏅 地理達人御朱印已收藏</span>
           : <span className="geo-master-hint">連續答對 3 題可解鎖地理達人御朱印</span>}
       </div>
+      <DataSourceCredits />
     </header>
 
     <div className="geo-challenge-launchers">
@@ -94,13 +92,18 @@ export default function GeographyIslandPage({ island }: { island: Island }) {
     />
 
     <div className="geo-stage">
-      <GeographyIslandScene
-        focusRegion={focusRegion}
-        selectedId={selectedId}
-        onSelect={handleSelect}
-        mobile={mobile}
-        active={!quizOpen && !silhouetteOpen}
-      />
+      <div className="geo-scene-column">
+        <GeographyIslandScene
+          focusRegion={focusRegion}
+          selectedId={selectedId}
+          onSelect={handleSelect}
+          mobile={mobile}
+          active={!quizOpen && !silhouetteOpen}
+        />
+        <p className="geo-map-attribution">
+          學習用示意地圖｜地圖輪廓資料：geolonia/japanese-prefectures (GFDL)（實作向量：Natural Earth・Public Domain）｜文化與題庫參考：kijtra/prefectures.json、ひなテックGames 都道府県クイズ及日本政府公開統計資料
+        </p>
+      </div>
       <div ref={infoPanelRef}>
         <PrefectureInfoPanel
           prefecture={selected}

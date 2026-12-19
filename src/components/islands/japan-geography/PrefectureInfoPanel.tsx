@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { findIslandShop } from "@/data/islandShops";
-import { getRegion, getSpecialtyShopIslandIds } from "@/features/culture/selectors";
-import type { PrefectureCultureItem } from "@/features/culture/types";
+import { getPrefectureIslands, getRegion } from "@/features/culture/selectors";
+import type { LocalizedName, PrefectureCultureItem } from "@/features/culture/types";
 import { REGION_COLORS } from "./regionPalette";
 
 export interface PrefectureInfoPanelProps {
@@ -22,16 +21,44 @@ const INFO_TABS: Array<{ id: InfoTabId; icon: string; label: string }> = [
   { id: "culture", icon: "🎎", label: "祭典與文化" },
 ];
 
+/** 日文名稱＋振假名膠囊；中文譯名與日文相同時只顯示一次。 */
+function NameWithReading({
+  ja,
+  reading,
+  zh,
+  heading = false,
+}: {
+  ja: string;
+  reading?: string;
+  zh?: string;
+  heading?: boolean;
+}) {
+  const showZh = Boolean(zh) && zh !== ja;
+  return <span className="geo-name-inline">
+    <ruby lang="ja" className={`font-jp ${heading ? "geo-name-ja" : "geo-name-item"}`}>
+      {ja}
+      {reading ? <rt className="geo-name-reading">{reading}</rt> : null}
+    </ruby>
+    {showZh && <span className="geo-name-zh">{zh}</span>}
+  </span>;
+}
+
+function ItemCard({ item, description }: { item: LocalizedName; description: string }) {
+  return <li className="geo-info-item-card">
+    <NameWithReading ja={item.nameJa} reading={item.reading} zh={item.nameZh} />
+    <p>{description}</p>
+  </li>;
+}
+
 /**
  * 縣市探索資訊卡。
  *
- * 資訊改以 Tab 分頁呈現（基本情報／美食與名勝／祭典與文化），避免卡片縱向過長；
- * 切換縣市時自動回到「基本情報」，讓玩家先看到道廳、面積與人口。
+ * 資訊以 Tab 分頁呈現（基本情報／美食與名勝／祭典與文化），避免卡片縱向過長。
+ * 日文名稱與平假名讀音一律使用 <ruby> 排版，括號不會被拆成獨立換行區塊；
+ * 日文與中文相同時只渲染一次（規格 §14.5）。
  *
- * 「前往特產店」只在兩個條件同時成立時出現（PRD §7.1）：
- * 1. `hasSpecialtyShop` 為 true
- * 2. `specialtyShopId` 能通過既有 `findIslandShop()` 驗證
- * 京都府有 4 間店，因此以 PREFECTURE_SHOP_ISLAND_IDS 列出所有已驗證分店。
+ * 主題學習島傳送按鈕依 PREFECTURE_SHOP_ISLAND_IDS 列出（規格 §14.6），
+ * 文案為「前往〔島嶼名稱〕（〔景點名稱〕）」，不再使用「特產店」字樣。
  */
 export default function PrefectureInfoPanel({ prefecture, explored, onClose }: PrefectureInfoPanelProps) {
   const [tab, setTab] = useState<InfoTabId>("basic");
@@ -49,22 +76,20 @@ export default function PrefectureInfoPanel({ prefecture, explored, onClose }: P
   }
 
   const region = getRegion(prefecture.regionId);
-  const primaryShop = prefecture.hasSpecialtyShop && prefecture.specialtyShopId
-    ? findIslandShop(prefecture.specialtyShopId)
-    : undefined;
-  const shopIslandIds = primaryShop ? getSpecialtyShopIslandIds(prefecture.id) : [];
+  const themeIslands = getPrefectureIslands(prefecture.id);
   const regionColor = REGION_COLORS[prefecture.regionId];
 
   return <aside className="geo-info-panel" aria-live="polite">
+    <span className="geo-info-sheet-handle" aria-hidden="true" />
     <button type="button" className="geo-info-close" onClick={onClose} aria-label="關閉縣市資訊卡">×</button>
     <p className="geo-info-region" style={{ borderColor: regionColor }}>
       <i style={{ background: regionColor }} aria-hidden="true" />
       <span lang="ja" className="font-jp">{region?.nameJa ?? prefecture.regionId}</span>
-      <small>{region?.nameZh}</small>
+      {region?.nameZh && region.nameZh !== region.nameJa && <small>{region.nameZh}</small>}
     </p>
-    <h2 lang="ja" className="font-jp">{prefecture.nameJa}</h2>
-    <p className="geo-info-reading font-jp" lang="ja">{prefecture.reading}</p>
-    <p className="geo-info-zh">{prefecture.nameZh}</p>
+    <h2 className="text-2xl font-bold tracking-wide">
+      <NameWithReading ja={prefecture.nameJa} reading={prefecture.reading} zh={prefecture.nameZh} heading />
+    </h2>
     <p className="geo-info-explored">{explored ? "✓ 已探索，已記錄到地理護照" : "尚未探索：本次點擊會記錄至地理護照"}</p>
 
     <div className="geo-info-tabs grid grid-cols-3" role="tablist" aria-label="縣市資訊分類">
@@ -91,7 +116,12 @@ export default function PrefectureInfoPanel({ prefecture, explored, onClose }: P
       {tab === "basic" && <dl className="geo-info-facts">
         <div>
           <dt>道廳／縣廳所在地</dt>
-          <dd><span lang="ja" className="font-jp">{prefecture.capitalJa}</span><span>{prefecture.capitalZh}</span></dd>
+          <dd className="text-sm leading-relaxed">
+            <span className="geo-name-inline">
+              <span lang="ja" className="font-jp geo-name-item">{prefecture.capitalJa}</span>
+              {prefecture.capitalZh !== prefecture.capitalJa && <span className="geo-name-zh">{prefecture.capitalZh}</span>}
+            </span>
+          </dd>
         </div>
         <div className="geo-info-fact-pair">
           <div>
@@ -113,19 +143,18 @@ export default function PrefectureInfoPanel({ prefecture, explored, onClose }: P
         <div>
           <dt>代表美食</dt>
           <dd>
-            {prefecture.specialtyFood
-              ? <><span lang="ja" className="font-jp">{prefecture.specialtyFood.nameJa}（{prefecture.specialtyFood.reading}）</span><span>{prefecture.specialtyFood.nameZh}</span><em>{prefecture.specialtyFood.descriptionZh}</em></>
-              : <span className="geo-info-muted">資料整理中</span>}
+            <ul className="geo-info-item-list">
+              {prefecture.specialtyFood
+                ? <ItemCard item={prefecture.specialtyFood} description={prefecture.specialtyFood.descriptionZh} />
+                : <li className="geo-info-item-card"><p>當地代表美食資料建置中。</p></li>}
+            </ul>
           </dd>
         </div>
         <div>
           <dt>名勝</dt>
           <dd>
-            <ul>
-              {prefecture.famousSpots.slice(0, 3).map((spot) => <li key={spot.nameJa}>
-                <strong lang="ja" className="font-jp">{spot.nameJa}</strong>（<span lang="ja" className="font-jp">{spot.reading}</span>）
-                <span>{spot.nameZh}・{spot.descriptionZh}</span>
-              </li>)}
+            <ul className="geo-info-item-list">
+              {prefecture.famousSpots.slice(0, 3).map((spot) => <ItemCard key={spot.nameJa} item={spot} description={`${spot.descriptionZh}｜${spot.quizHintJa}`} />)}
             </ul>
           </dd>
         </div>
@@ -135,36 +164,39 @@ export default function PrefectureInfoPanel({ prefecture, explored, onClose }: P
         <div>
           <dt>代表祭典／活動</dt>
           <dd>
-            <ul className="geo-info-festivals">
-              {prefecture.festivals.map((festival) => <li key={festival.nameJa}>
-                <strong lang="ja" className="font-jp">{festival.nameJa}</strong>（<span lang="ja" className="font-jp">{festival.reading}</span>）
-                <span>{festival.nameZh}・{festival.descriptionZh}</span>
-              </li>)}
+            <ul className="geo-info-item-list">
+              {prefecture.festivals.map((festival) => <ItemCard key={festival.nameJa} item={festival} description={festival.descriptionZh} />)}
             </ul>
           </dd>
         </div>
         {prefecture.silhouetteHintZh && <div>
           <dt>輪廓小知識</dt>
-          <dd>{prefecture.silhouetteHintZh}<em lang="ja" className="font-jp">{prefecture.silhouetteHintJa}</em></dd>
+          <dd className="geo-info-hint-card">
+            <p>{prefecture.silhouetteHintZh}</p>
+            {prefecture.silhouetteHintJa && <p lang="ja" className="font-jp">{prefecture.silhouetteHintJa}</p>}
+          </dd>
         </div>}
-        <div>
-          <dt>地方</dt>
-          <dd><span lang="ja" className="font-jp">{region?.nameJa}</span>・{region?.nameZh}</dd>
-        </div>
+        {prefecture.locationHintZh && <div>
+          <dt>方位線索</dt>
+          <dd className="geo-info-hint-card">
+            <p>{prefecture.locationHintZh}</p>
+            {prefecture.locationHintJa && <p lang="ja" className="font-jp">{prefecture.locationHintJa}</p>}
+          </dd>
+        </div>}
       </dl>}
     </div>
 
-    {primaryShop && shopIslandIds.length > 0 && <div className="geo-info-shop">
-      <p>🏪 這座縣市有 {shopIslandIds.length} 間既有特產店</p>
-      <div className="geo-info-shop-links">
-        {shopIslandIds.map((islandId) => {
-          const shop = findIslandShop(islandId);
-          if (!shop) return null;
-          return <Link key={islandId} href={`/?shop=${encodeURIComponent(islandId)}`} className="geo-shop-link">
-            前往特產店・{shop.shopName}
-            <small>{shop.prefecture}</small>
-          </Link>;
-        })}
+    {themeIslands.length > 0 && <div className="geo-info-islands">
+      <p>🏝️ 此縣市設有主題學習島</p>
+      <div className="geo-info-island-links">
+        {themeIslands.map((island) => <Link
+          key={island.id}
+          href={`/?island=${encodeURIComponent(island.id)}`}
+          className="geo-island-link"
+        >
+          <span>前往{island.name}（{island.landmarkName}）→</span>
+          <small>{island.subtitle}</small>
+        </Link>)}
       </div>
     </div>}
   </aside>;

@@ -5,7 +5,8 @@ import { SHRINES, SHRINE_BY_ID } from "@/data/culture/shrines";
 import { CRAFTS, CRAFT_BY_ID } from "@/data/culture/crafts";
 import { GEOGRAPHY_QUESTIONS, GEOGRAPHY_QUESTION_BY_ID } from "@/data/culture/geographyQuiz";
 import { GEOGRAPHY_MASTER_GOSHUIN_STYLE, GEOGRAPHY_MASTER_GOSHUIN_TITLE } from "@/data/culture/goshuinStyles";
-import { findIslandShop } from "@/data/islandShops";
+import { islands } from "@/data/islands";
+import type { Island } from "@/types";
 import { GEOGRAPHY_MASTER_GOSHUIN_ID } from "./constants";
 import type {
   CraftDefinition,
@@ -80,16 +81,26 @@ export function getGeographyQuestion(id: string): GeographyQuestion | undefined 
 }
 
 /**
- * 該縣市實際可用的特產店島嶼 ID（以既有 islandShops registry 驗證存在）。
- * 只回傳 `findIslandShop` 查得到的 key，避免資訊卡出現無效傳送連結。
+ * 該縣市對應的主題日語學習島嶼 ID（以既有 src/data/islands.ts registry 驗證存在）。
+ * 只回傳 registry 查得到的 key，避免資訊卡出現無效傳送連結。
  */
-export function getSpecialtyShopIslandIds(id: PrefectureId): string[] {
-  const candidates = PREFECTURE_SHOP_ISLAND_IDS[id] ?? [];
-  return candidates.filter((islandId) => Boolean(findIslandShop(islandId)));
+export function getPrefectureIslandIds(id: PrefectureId): string[] {
+  const known = new Set(islands.map((island) => island.id));
+  return (PREFECTURE_SHOP_ISLAND_IDS[id] ?? []).filter((islandId) => known.has(islandId));
+}
+
+/** @deprecated 舊欄位命名沿用「特產店」；請改用 getPrefectureIslandIds。 */
+export const getSpecialtyShopIslandIds = getPrefectureIslandIds;
+
+/** 該縣市對應的學習島嶼資料（含島名與景點名，供傳送按鈕文案使用）。 */
+export function getPrefectureIslands(id: PrefectureId) {
+  return getPrefectureIslandIds(id)
+    .map((islandId) => islands.find((island) => island.id === islandId))
+    .filter((island): island is Island => Boolean(island));
 }
 
 export function hasValidSpecialtyShop(id: PrefectureId): boolean {
-  return getSpecialtyShopIslandIds(id).length > 0;
+  return getPrefectureIslandIds(id).length > 0;
 }
 
 /** 御朱印顯示資料：八座神社或地理達人（獨立 ID／source）。 */
