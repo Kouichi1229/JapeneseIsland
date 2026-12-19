@@ -9,6 +9,7 @@ import brandIcon from './icon.png';
 import { islands } from '../data/islands';
 import { useProgress } from '../hooks/useProgress';
 import { useMobileViewport } from '../hooks/useMobileViewport';
+import { usePortraitViewport } from '../hooks/usePortraitViewport';
 import { canvasDpr, canvasGl } from '../utils/canvasQuality';
 import {
   COSMETIC_ITEMS,
@@ -28,6 +29,8 @@ import OmikujiModal from '../components/islands/shrine-goshuin/OmikujiModal';
 import OrientationHint from '../components/ui/OrientationHint';
 import ChangelogModal from '../components/ui/ChangelogModal';
 import OnboardingModal from '../components/layout/OnboardingModal';
+import VirtualJoystick, { type JoystickVector } from '../components/ui/VirtualJoystick';
+import MobileActionButton from '../components/ui/MobileActionButton';
 import CanalIslandWalk from '../components/world/CanalIslandWalk';
 import KaraokeIslandWalk from '../components/world/KaraokeIslandWalk';
 import KyotoSlopeSandbox from '../components/world/KyotoSlopeSandbox';
@@ -102,6 +105,7 @@ export default function Home() {
   const [followTraveler, setFollowTraveler] = useState(false);
   const [visited, setVisited] = useState<string[]>([]);
   const mobile = useMobileViewport();
+  const portrait = usePortraitViewport();
   const [pageHidden, setPageHidden] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [navCollapsed, setNavCollapsed] = useState(false);
@@ -109,7 +113,12 @@ export default function Home() {
   const [changelogOpen, setChangelogOpen] = useState(false);
   const [hasUnseenChangelog, setHasUnseenChangelog] = useState(false);
   const [virtualDirection, setVirtualDirection] = useState<string | null>(null);
+  const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
+  const lastVirtualDirection = useRef<string | null>(null);
   const [walkActionSignal, setWalkActionSignal] = useState(0);
+  const [worldActionSignal, setWorldActionSignal] = useState(0);
+  const [walkContextLabel, setWalkContextLabel] = useState<string | null>(null);
+  const [worldContextLabel, setWorldContextLabel] = useState<string | null>(null);
   const [shopIslandId, setShopIslandId] = useState<string | null>(null);
   const [walkIslandId, setWalkIslandId] = useState<string | null>(null);
   const [kyotoSandboxOpen, setKyotoSandboxOpen] = useState(false);
@@ -131,6 +140,29 @@ export default function Home() {
   const [standalone, setStandalone] = useState(true);
   const [installHintOpen, setInstallHintOpen] = useState(false);
   const [webglRecovering, setWebglRecovering] = useState(false);
+
+  /**
+   * 搖桿推力寫入 ref，讓 3D 場景在 useFrame 直接讀取，不必每個 pointermove 都 re-render 整頁；
+   * 同時保留八方向字串，讓尚未提供類比 ref 的場景仍可沿用舊輸入。
+   */
+  const handleVirtualMove = useCallback((vector: JoystickVector) => {
+    virtualMoveRef.current = vector;
+    const next = Math.hypot(vector.x, vector.y) < 0.02
+      ? null
+      : Math.abs(vector.x) >= Math.abs(vector.y) ? (vector.x > 0 ? 'd' : 'a') : (vector.y > 0 ? 's' : 'w');
+    if (lastVirtualDirection.current === next) return;
+    lastVirtualDirection.current = next;
+    setVirtualDirection(next);
+  }, []);
+
+  const resetVirtualMove = useCallback(() => {
+    virtualMoveRef.current = { x: 0, y: 0 };
+    lastVirtualDirection.current = null;
+    setVirtualDirection(null);
+  }, []);
+
+  /** 推動搖桿時自動收合底部導覽列，把最大視野還給遊戲。 */
+  const collapseNavForMovement = useCallback(() => setNavCollapsed(true), []);
 
   const syncQuickNavEdges = useCallback(() => {
     const el = quickNavScrollRef.current;
@@ -315,8 +347,8 @@ export default function Home() {
   }, [overlayOpen]);
 
   useEffect(() => {
-    if (overlayOpen) setVirtualDirection(null);
-  }, [overlayOpen]);
+    if (overlayOpen) resetVirtualMove();
+  }, [overlayOpen, resetVirtualMove]);
 
   useEffect(() => {
     const date = localDate();
@@ -416,6 +448,8 @@ export default function Home() {
     clearWalkTimers();
     setWalkShrineModal(null);
     setWalkEmaViewId(null);
+    setWorldContextLabel(null);
+    setWalkContextLabel(null);
     setSelected(id);
     setCruise(false);
     setFollowTraveler(false);
@@ -431,19 +465,23 @@ export default function Home() {
     clearWalkTimers();
     setWalkShrineModal(null);
     setWalkEmaViewId(null);
+    setWalkContextLabel(null);
+    resetVirtualMove();
     setWalkFade('enter');
     walkTimers.current.push(window.setTimeout(() => {
       setWalkIslandId(null);
       setWalkFade('leave');
       walkTimers.current.push(window.setTimeout(() => setWalkFade('idle'), 400));
     }, 320));
-  }, [clearWalkTimers]);
+  }, [clearWalkTimers, resetVirtualMove]);
 
   const enterKyotoSandbox = useCallback(() => {
     playPortalWarp();
     clearWalkTimers();
     setWalkShrineModal(null);
     setWalkEmaViewId(null);
+    setWorldContextLabel(null);
+    setWalkContextLabel(null);
     setSelected('kana-island');
     setCruise(false);
     setFollowTraveler(false);
@@ -472,8 +510,10 @@ export default function Home() {
   useEffect(() => () => clearWalkTimers(), [clearWalkTimers]);
 
   useEffect(() => {
-    if (walkIslandId) setVirtualDirection(null);
-  }, [walkIslandId]);
+    resetVirtualMove();
+    setWalkContextLabel(null);
+    if (walkIslandId) setWorldContextLabel(null);
+  }, [walkIslandId, resetVirtualMove]);
 
   useEffect(() => {
     if (walkIslandId === SECRET_ISLAND_ID) setScene('canal');
@@ -635,8 +675,8 @@ export default function Home() {
           <span>🏝️</span>
           <p>太陽島ポカポカ</p>
           <small>{mobileBoot === 'welcome' ? '點擊「登島開始旅行」載入 3D 群島' : '正在準備群島…'}</small>
-        </div> : <Canvas shadows frameloop={worldFrameloop} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} onCreated={guardWebGLContext} camera={{ position: mobile ? [0, 72, 200] : [0, 62, 180], fov: mobile ? 50 : 48 }}>
-          <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} onOpenShop={setShopIslandId} visitedSpotIds={visitedSpotIds} onVisitSpot={handleVisitSpot} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={overlayOpen} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} onEnterWalk={enterWalk} onEnterKyotoSlope={enterKyotoSandbox} secretUnlocked={secretUnlocked} />
+        </div> : <Canvas shadows frameloop={worldFrameloop} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} onCreated={guardWebGLContext} camera={{ position: mobile ? (portrait ? [0, 86, 252] : [0, 72, 200]) : [0, 62, 180], fov: mobile ? 50 : 48 }}>
+          <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} onOpenShop={setShopIslandId} visitedSpotIds={visitedSpotIds} onVisitSpot={handleVisitSpot} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={overlayOpen} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} virtualMoveRef={virtualMoveRef} actionSignal={worldActionSignal} onContextActionChange={setWorldContextLabel} onEnterWalk={enterWalk} onEnterKyotoSlope={enterKyotoSandbox} secretUnlocked={secretUnlocked} />
         </Canvas>}
         {mobile && worldReady && !flat && !walkIsland && !kyotoSandboxOpen && <div className={`mobile-hud-capsule ${mobilePassportOpen ? 'is-open' : ''}`}>
           <button type="button" className="mobile-hud-passport" aria-expanded={mobilePassportOpen} onClick={() => setMobilePassportOpen((open) => !open)}>
@@ -645,12 +685,14 @@ export default function Home() {
           </button>
           <BgmControls className="mobile-hud-bgm" compact />
         </div>}
-        {mobile && !flat && !walkIsland && !kyotoSandboxOpen && !overlayOpen && <div className="mobile-dpad" aria-label="冒險者方向控制">
-          <button aria-label="向上" onPointerDown={() => setVirtualDirection('w')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↑</button>
-          <button aria-label="向左" onPointerDown={() => setVirtualDirection('a')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>←</button>
-          <button aria-label="向下" onPointerDown={() => setVirtualDirection('s')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↓</button>
-          <button aria-label="向右" onPointerDown={() => setVirtualDirection('d')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>→</button>
-        </div>}
+        {mobile && !flat && !walkIsland && !kyotoSandboxOpen && !overlayOpen && <>
+          <VirtualJoystick
+            onChange={handleVirtualMove}
+            onActive={(active) => { if (active) collapseNavForMovement(); }}
+            label="群島虛擬搖桿：拖曳移動冒險者"
+          />
+          <MobileActionButton label={worldContextLabel} onClick={() => setWorldActionSignal((value) => value + 1)} />
+        </>}
       </section>
       {current && <aside className="panel island-preview">
         <button className="preview-close" aria-label="關閉島嶼預覽" onClick={() => setSelected('')}>×</button>
@@ -739,7 +781,9 @@ export default function Home() {
           modalOpen={overlayOpen}
           mobile={mobile}
           virtualDirection={virtualDirection}
+          virtualMoveRef={virtualMoveRef}
           actionSignal={walkActionSignal}
+          onContextActionChange={setWalkContextLabel}
           onBack={exitWalk}
           emaWishes={progress.emaWishes}
           omikujiTies={progress.omikujiTies}
@@ -768,14 +812,15 @@ export default function Home() {
         {npcMessage && <p className="walk-npc-tip">🗣️ {npcMessage}</p>}
       </div>
       <p className="walk-hint">⌨️ WASD／方向鍵移動 · 🖱️ 點擊草地、石板路或景點光圈自動走過去 · 拖曳滑鼠微調鏡頭</p>
-      {mobile && <div className="mobile-dpad" aria-label="觀光漫遊方向控制">
-        <button aria-label="向上" onPointerDown={() => setVirtualDirection('w')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↑</button>
-        <button aria-label="向左" onPointerDown={() => setVirtualDirection('a')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>←</button>
-        <button aria-label="向下" onPointerDown={() => setVirtualDirection('s')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↓</button>
-        <button aria-label="向右" onPointerDown={() => setVirtualDirection('d')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>→</button>
-      </div>}
-      {mobile && <button type="button" className="mobile-action" aria-label="互動或前往最近的景點" onClick={() => setWalkActionSignal((value) => value + 1)}>⭕<span>互動</span></button>}
-      <OrientationHint className="orientation-hint-walk" />
+      {mobile && !overlayOpen && <>
+        <VirtualJoystick
+          onChange={handleVirtualMove}
+          onActive={(active) => { if (active) collapseNavForMovement(); }}
+          label="觀光漫遊虛擬搖桿：拖曳移動角色"
+        />
+        <MobileActionButton label={walkContextLabel} onClick={() => setWalkActionSignal((value) => value + 1)} />
+      </>}
+      {!overlayOpen && <OrientationHint className="orientation-hint-walk" />}
     </section>}
 
     {walkIsland?.id === SECRET_ISLAND_ID && <CanalIslandWalk

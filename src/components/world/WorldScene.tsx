@@ -2,7 +2,7 @@
 
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Html, OrbitControls } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { OrbitControls as Controls } from 'three-stdlib';
 import { islandBridges, islands } from '../../data/islands';
@@ -3690,7 +3690,7 @@ function DistantRidge({ theme }: { theme: WorldTheme }) {
   </>;
 }
 
-export default function WorldScene({ pick, focus, selectedIslandId, theme, autoCruise, onManualControl, onCruiseChange, completionByIsland, dailyBottleVisible, onOpenBottle, onOpenPortal, onOpenShop, visitedSpotIds, onVisitSpot, onNpcMessage, appearance, modalOpen, followTraveler, mobile = false, virtualDirection = null, onEnterWalk, onEnterKyotoSlope, secretUnlocked = false }: {
+export default function WorldScene({ pick, focus, selectedIslandId, theme, autoCruise, onManualControl, onCruiseChange, completionByIsland, dailyBottleVisible, onOpenBottle, onOpenPortal, onOpenShop, visitedSpotIds, onVisitSpot, onNpcMessage, appearance, modalOpen, followTraveler, mobile = false, virtualDirection = null, virtualMoveRef, actionSignal = 0, onContextActionChange, onEnterWalk, onEnterKyotoSlope, secretUnlocked = false }: {
   pick: (id: string) => void;
   focus: [number, number, number] | null;
   selectedIslandId: string;
@@ -3711,6 +3711,11 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
   followTraveler: boolean;
   mobile?: boolean;
   virtualDirection?: string | null;
+  /** 手機虛擬搖桿的類比推力（x／y 皆為 -1～1，y 向下為正）；以 ref 傳入避免每幀 re-render。 */
+  virtualMoveRef?: { current: { x: number; y: number } };
+  actionSignal?: number;
+  /** 回報目前最近可互動目標的按鈕文字；null 代表附近沒有目標。 */
+  onContextActionChange?: (label: string | null) => void;
   onEnterWalk?: (id: string) => void;
   /** 京都島傳送光圈：進入二年坂・三年坂獨立沙盒 */
   onEnterKyotoSlope?: () => void;
@@ -3742,6 +3747,71 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
   const [locatedIslandId, setLocatedIslandId] = useState(islands[0].id);
   const teleportKey = useRef(0);
   const nightLight = useRef<THREE.PointLight>(null);
+  const { size } = useThree();
+  const portrait = size.height > size.width;
+  const handledAction = useRef(0);
+  const contextLabel = useRef<string | null>(null);
+
+  const reportContextLabel = useCallback((label: string | null) => {
+    if (contextLabel.current === label) return;
+    contextLabel.current = label;
+    onContextActionChange?.(label);
+  }, [onContextActionChange]);
+
+  useEffect(() => () => { onContextActionChange?.(null); }, [onContextActionChange]);
+
+  /** 群島層級最近可互動目標：傳送門、名產店、導遊 NPC、目前所在島嶼地標。 */
+  const findContextTarget = useCallback(() => {
+    type ContextTarget = { distance: number; label: string; run: () => void };
+    const island = islandById.get(currentIsland.current);
+    if (!island) return null;
+    const base = islandCenter(currentIsland.current);
+    const radius = island.radius ?? 3.5;
+    const candidates: ContextTarget[] = [];
+
+    const portalDistance = Math.hypot(actor.current.x - (-40), actor.current.z - 11);
+    if (portalDistance < 4.5) candidates.push({ distance: portalDistance, label: '⚡ 群島傳送門', run: onOpenPortal });
+
+    const shop = shopByIslandId[currentIsland.current];
+    if (shop) {
+      const [shopX, shopZ] = islandShopPosition(radius, island);
+      const distance = Math.hypot(actor.current.x - (base.x + shopX), actor.current.z - (base.z + shopZ));
+      if (distance < 2.4) candidates.push({ distance, label: '🏪 逛特產店', run: () => onOpenShop(currentIsland.current) });
+    }
+
+    const npcLines = NPC_LINES[currentIsland.current];
+    if (npcLines?.length) {
+      const [guideX, guideZ] = islandNpcPosition(radius, island);
+      const distance = Math.hypot(actor.current.x - (base.x + guideX), actor.current.z - (base.z + guideZ));
+      if (distance < 2.6) candidates.push({
+        distance,
+        label: '🗣️ 和島民聊聊',
+        run: () => {
+          const line = npcLines[Math.floor(Math.random() * npcLines.length)];
+          setNpcConversation({ islandId: currentIsland.current, line });
+          onNpcMessage(line);
+        },
+      });
+    }
+
+    const landmarkDistance = Math.hypot(actor.current.x - base.x, actor.current.z - (base.z - radius * 0.3));
+    if (landmarkDistance < radius * 0.6) {
+      candidates.push({
+        distance: landmarkDistance,
+        label: `📖 進入 ${island.name}`,
+        run: () => (onEnterWalk ? onEnterWalk(currentIsland.current) : pick(currentIsland.current)),
+      });
+    }
+
+    candidates.sort((a, b) => a.distance - b.distance);
+    return candidates[0] ?? null;
+  }, [onEnterWalk, onNpcMessage, onOpenPortal, onOpenShop, pick]);
+
+  useEffect(() => {
+    if (!actionSignal || actionSignal === handledAction.current) return;
+    handledAction.current = actionSignal;
+    findContextTarget()?.run();
+  }, [actionSignal, findContextTarget]);
 
   const moveToIsland = useCallback((targetId: string, notify = true) => {
     onCruiseChange(false);
@@ -3815,9 +3885,27 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
     const base = islandCenter(currentIsland.current);
     const radius = island.radius ?? 3.5;
     if (nightLight.current) nightLight.current.position.set(base.x, base.y + 2.2, base.z);
-    const input = new THREE.Vector2(Number(keys.current.has('d') || virtualDirection === 'd') - Number(keys.current.has('a') || virtualDirection === 'a'), Number(keys.current.has('s') || virtualDirection === 's') - Number(keys.current.has('w') || virtualDirection === 'w'));
+    const virtualMove = virtualMoveRef?.current ?? null;
+    const analogActive = Boolean(virtualMove && Math.hypot(virtualMove.x, virtualMove.y) > 0.01);
+    // 類比搖桿已提供 360° 推力時，不再疊加八方向字串，避免方向被扭曲或推力被正規化。
+    const keyX = Number(keys.current.has('d')) - Number(keys.current.has('a')) + (analogActive ? 0 : Number(virtualDirection === 'd') - Number(virtualDirection === 'a'));
+    const keyY = Number(keys.current.has('s')) - Number(keys.current.has('w')) + (analogActive ? 0 : Number(virtualDirection === 's') - Number(virtualDirection === 'w'));
+    const input = new THREE.Vector2(keyX + (virtualMove?.x ?? 0), keyY + (virtualMove?.y ?? 0));
     if (input.lengthSq()) {
+      const analogThrust = analogActive ? Math.min(1, Math.hypot(virtualMove!.x, virtualMove!.y)) : 1;
       input.normalize();
+      if (analogActive) {
+        const forward = new THREE.Vector3();
+        camera.getWorldDirection(forward);
+        forward.y = 0;
+        if (forward.lengthSq() < 1e-5) forward.set(0, 0, -1);
+        forward.normalize();
+        const nextX = forward.x * -input.y + -forward.z * input.x;
+        const nextY = forward.z * -input.y + forward.x * input.x;
+        const magnitude = Math.hypot(nextX, nextY);
+        input.set(magnitude > 1 ? nextX / magnitude : nextX, magnitude > 1 ? nextY / magnitude : nextY);
+        input.multiplyScalar(analogThrust);
+      }
       moving.current = true;
       direction.current = Math.atan2(input.x, input.y);
       const previousX = actor.current.x;
@@ -3918,6 +4006,8 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
       if (nearSpot && !spotStatus.current[spot.id]) onVisitSpot(spot);
       spotStatus.current[spot.id] = nearSpot;
     }
+    reportContextLabel(modalOpen ? null : findContextTarget()?.label ?? null);
+
     if (!controls.current) return;
     let destinationIsland = focus;
     if (autoCruise) {
@@ -3930,7 +4020,7 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
     }
     if (!destinationIsland && !followTraveler) return;
     if (followTraveler && !autoCruise) {
-      destination.current.set(actor.current.x, actor.current.y + 18, actor.current.z + 30);
+      destination.current.set(actor.current.x, actor.current.y + (portrait ? 24 : 18), actor.current.z + (portrait ? 42 : 30));
       target.current.copy(actor.current);
       const alpha = 1 - Math.exp(-delta * 1.8);
       camera.position.lerp(destination.current, alpha);
@@ -3940,7 +4030,7 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
     }
     if (!destinationIsland) return;
     const challenge = destinationIsland === islands.find((entry) => entry.id === 'n1-challenge-island')?.position;
-    destination.current.set(destinationIsland[0], destinationIsland[1] + (autoCruise ? 26 : challenge ? 30 : 24), destinationIsland[2] + (autoCruise ? 64 : challenge ? 42 : 52));
+    destination.current.set(destinationIsland[0], destinationIsland[1] + (autoCruise ? 26 : portrait ? 32 : challenge ? 30 : 24), destinationIsland[2] + (autoCruise ? 64 : portrait ? 72 : challenge ? 42 : 52));
     target.current.set(...destinationIsland);
     const alpha = 1 - Math.exp(-delta * (autoCruise ? 0.65 : 2.2));
     camera.position.lerp(destination.current, alpha);

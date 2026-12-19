@@ -1061,6 +1061,7 @@ function WagashiStage3D({
   const pageHidden = usePageHidden();
 
   return <div
+    className="craft-stage-3d"
     style={{
       position: "relative",
       width: "100%",
@@ -1363,7 +1364,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
       <p className="craft-step-copy">選一個季節主題。和菓子最重視「季節感」，顏色與紋樣都跟著季節走。<span className="craft-ja">季節を選びます。</span></p>
       {glStatus === "checking"
         ? <div className="craft-stage"><StagePlaceholder label="3D 和菓子台準備中…" /></div>
-        : use3d && <div className="craft-stage">
+        : use3d && <div className="craft-stage craft-stage-preview">
           <WagashiStage3D
             season={previewSeason}
             step="season"

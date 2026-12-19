@@ -24,6 +24,8 @@ import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
 import { SceneResourceCleanup, guardWebGLContext } from '../../utils/threeResources';
 import { usePageHidden } from '../../hooks/usePageVisibility';
 import OrientationHint from '../ui/OrientationHint';
+import VirtualJoystick, { type JoystickVector } from '../ui/VirtualJoystick';
+import MobileActionButton from '../ui/MobileActionButton';
 
 /** 玩家出生的坡道下方入口廣場（沙盒座標＝島嶼本地座標）。 */
 const SPAWN: [number, number] = [0, 3.6];
@@ -262,9 +264,12 @@ type KyotoSlopeSceneProps = {
   mobile: boolean;
   onBack: () => void;
   virtualDirection?: string | null;
+  virtualMoveRef?: { current: { x: number; y: number } };
+  actionSignal?: number;
+  onContextActionChange?: (label: string | null) => void;
 };
 
-function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpot, onNpcMessage, onNotice, modalOpen, mobile, onBack, virtualDirection = null }: KyotoSlopeSceneProps) {
+function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpot, onNpcMessage, onNotice, modalOpen, mobile, onBack, virtualDirection = null, virtualMoveRef, actionSignal = 0, onContextActionChange }: KyotoSlopeSceneProps) {
   const spawn = useMemo(() => new THREE.Vector3(SPAWN[0], getKyotoSlopeHeight(SPAWN[0], SPAWN[1]), SPAWN[1]), []);
   const actor = useRef(spawn.clone());
   const moving = useRef(false);
@@ -278,7 +283,8 @@ function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpo
   const portalArmed = useRef(false);
   const returning = useRef(false);
   const rippleKey = useRef(0);
-  const { camera } = useThree();
+  const { camera, size } = useThree();
+  const portrait = size.height > size.width;
   const [ripple, setRipple] = useState<{ key: number; position: [number, number, number] } | null>(null);
   const [npcConversation, setNpcConversation] = useState<{ npcId: string; line: string } | null>(null);
   const [nearPortal, setNearPortal] = useState(false);
@@ -297,14 +303,73 @@ function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpo
     walkTo(spot.offset[0], spot.offset[1]);
   }, [walkTo]);
 
+  const handledAction = useRef(0);
+  const contextLabel = useRef<string | null>(null);
+  const reportContextLabel = useCallback((label: string | null) => {
+    if (contextLabel.current === label) return;
+    contextLabel.current = label;
+    onContextActionChange?.(label);
+  }, [onContextActionChange]);
+  useEffect(() => () => { onContextActionChange?.(null); }, [onContextActionChange]);
+
+  const findContextTarget = useCallback(() => {
+    type ContextTarget = { distance: number; label: string; run: () => void };
+    const candidates: ContextTarget[] = [];
+
+    for (const npc of KYOTO_NPCS) {
+      const distance = Math.hypot(actor.current.x - npc.x, actor.current.z - npc.z);
+      if (distance < 2.6) candidates.push({
+        distance,
+        label: '🗣️ 和店家聊聊',
+        run: () => {
+          const line = npc.lines[Math.floor(Math.random() * npc.lines.length)];
+          setNpcConversation({ npcId: npc.id, line });
+          onNpcMessage(line);
+          onNotice(line);
+          playUiClick();
+        },
+      });
+    }
+    for (const spot of island.spots) {
+      const distance = Math.hypot(actor.current.x - spot.offset[0], actor.current.z - spot.offset[1]);
+      if (distance >= 3.4) continue;
+      candidates.push({
+        distance,
+        label: distance < 2.7 ? `📸 ${spot.name} 打卡` : `🚶 前往 ${spot.name}`,
+        run: () => {
+          if (distance < 2.7) onVisitSpot(spot);
+          else walkToSpot(spot);
+        },
+      });
+    }
+    const portalDistance = Math.hypot(actor.current.x - RETURN_PORTAL[0], actor.current.z - RETURN_PORTAL[1]);
+    if (portalDistance < 2.8) candidates.push({
+      distance: portalDistance,
+      label: '🚪 返回京都島',
+      run: () => { playPortalWarp(); onBack(); },
+    });
+
+    candidates.sort((a, b) => a.distance - b.distance);
+    return candidates[0] ?? null;
+  }, [island.spots, onBack, onNpcMessage, onNotice, onVisitSpot, walkToSpot]);
+
   useEffect(() => {
-    camera.position.set(spawn.x, spawn.y + 4.6, spawn.z + 9.6);
+    if (!actionSignal || actionSignal === handledAction.current) return;
+    handledAction.current = actionSignal;
+    findContextTarget()?.run();
+  }, [actionSignal, findContextTarget]);
+
+  useEffect(() => {
+    // 手機直向把鏡頭拉遠，讓二年坂老街與角色一起完整入鏡。
+    const height = mobile && portrait ? 6.6 : 4.6;
+    const distance = mobile && portrait ? 13.8 : 9.6;
+    camera.position.set(spawn.x, spawn.y + height, spawn.z + distance);
     camera.lookAt(followTarget.current);
     if (controls.current) {
       controls.current.target.copy(followTarget.current);
       controls.current.update();
     }
-  }, [camera, spawn]);
+  }, [camera, mobile, portrait, spawn]);
 
   useEffect(() => {
     const movementKeys: Record<string, string> = { w: 'w', a: 'a', s: 's', d: 'd', ArrowUp: 'w', ArrowLeft: 'a', ArrowDown: 's', ArrowRight: 'd' };
@@ -335,18 +400,36 @@ function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpo
   }, [modalOpen, onBack]);
 
   useFrame(({ camera: frameCamera }, delta) => {
-    const input = new THREE.Vector2(
-      Number(keys.current.has('d') || virtualDirection === 'd') - Number(keys.current.has('a') || virtualDirection === 'a'),
-      Number(keys.current.has('s') || virtualDirection === 's') - Number(keys.current.has('w') || virtualDirection === 'w'),
-    );
+    const virtualMove = virtualMoveRef?.current ?? null;
+    const analogActive = Boolean(virtualMove && Math.hypot(virtualMove.x, virtualMove.y) > 0.01);
+    // 類比搖桿已提供 360° 推力時，不再疊加八方向字串，避免方向被扭曲或推力被正規化。
+    const keyX = Number(keys.current.has('d')) - Number(keys.current.has('a')) + (analogActive ? 0 : Number(virtualDirection === 'd') - Number(virtualDirection === 'a'));
+    const keyY = Number(keys.current.has('s')) - Number(keys.current.has('w')) + (analogActive ? 0 : Number(virtualDirection === 's') - Number(virtualDirection === 'w'));
+    const input = new THREE.Vector2(keyX + (virtualMove?.x ?? 0), keyY + (virtualMove?.y ?? 0));
     let moveX = 0;
     let moveZ = 0;
     let running = false;
     if (input.lengthSq() && !modalOpen) {
+      const analogThrust = analogActive ? Math.min(1, Math.hypot(virtualMove!.x, virtualMove!.y)) : 1;
       input.normalize();
       walkTarget.current = null;
-      moveX = input.x;
-      moveZ = input.y;
+      if (analogActive) {
+        const forward = new THREE.Vector3();
+        frameCamera.getWorldDirection(forward);
+        forward.y = 0;
+        if (forward.lengthSq() < 1e-5) forward.set(0, 0, -1);
+        forward.normalize();
+        moveX = (forward.x * -input.y + -forward.z * input.x) * analogThrust;
+        moveZ = (forward.z * -input.y + forward.x * input.x) * analogThrust;
+        const magnitude = Math.hypot(moveX, moveZ);
+        if (magnitude > 1) {
+          moveX /= magnitude;
+          moveZ /= magnitude;
+        }
+      } else {
+        moveX = input.x;
+        moveZ = input.y;
+      }
     } else if (walkTarget.current && !modalOpen) {
       const dx = walkTarget.current.x - actor.current.x;
       const dz = walkTarget.current.z - actor.current.z;
@@ -414,6 +497,8 @@ function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpo
       playPortalWarp();
       onBack();
     }
+
+    reportContextLabel(modalOpen ? null : findContextTarget()?.label ?? null);
 
     const current = controls.current;
     if (!current) return;
@@ -539,7 +624,9 @@ export default function KyotoSlopeSandbox({
   onBack: () => void;
 }) {
   const [notice, setNotice] = useState('');
-  const [virtualDirection, setVirtualDirection] = useState<string | null>(null);
+  const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
+  const [actionSignal, setActionSignal] = useState(0);
+  const [contextLabel, setContextLabel] = useState<string | null>(null);
   const pageHidden = usePageHidden();
   const visitedCount = island.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length;
 
@@ -556,7 +643,9 @@ export default function KyotoSlopeSandbox({
         modalOpen={modalOpen}
         mobile={mobile}
         onBack={onBack}
-        virtualDirection={virtualDirection}
+        virtualMoveRef={virtualMoveRef}
+        actionSignal={actionSignal}
+        onContextActionChange={setContextLabel}
       />
     </Canvas>
     <div className="walk-hud">
@@ -571,12 +660,14 @@ export default function KyotoSlopeSandbox({
       {notice && <p className="walk-npc-tip">🗣️ {notice}</p>}
     </div>
     <p className="walk-hint">⌨️ WASD／方向鍵移動 · 🖱️ 點擊石板路或景點光圈自動走過去 · 拖曳滑鼠微調鏡頭 · Esc 返回京都島</p>
-    {mobile && <div className="mobile-dpad" aria-label="二年坂・三年坂方向控制">
-      <button aria-label="向上" onPointerDown={() => setVirtualDirection('w')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↑</button>
-      <button aria-label="向左" onPointerDown={() => setVirtualDirection('a')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>←</button>
-      <button aria-label="向下" onPointerDown={() => setVirtualDirection('s')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↓</button>
-      <button aria-label="向右" onPointerDown={() => setVirtualDirection('d')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>→</button>
-    </div>}
-    <OrientationHint className="orientation-hint-walk" />
+    {mobile && !modalOpen && <VirtualJoystick
+      onChange={(vector) => { virtualMoveRef.current = vector; }}
+      label="二年坂・三年坂虛擬搖桿：拖曳移動角色"
+    />}
+    {mobile && !modalOpen && <MobileActionButton
+      label={contextLabel}
+      onClick={() => setActionSignal((value) => value + 1)}
+    />}
+    {!modalOpen && <OrientationHint className="orientation-hint-walk" />}
   </section>;
 }
