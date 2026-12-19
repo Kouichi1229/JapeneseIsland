@@ -36,9 +36,10 @@ function HairThumb({ style, color }: { style: CharacterHairstyle; color: string 
   const dark = '#00000022';
   const hair = <>
     {style === 'short' && <>
-      <path d="M15 34c0-11 7-18 17-18s17 7 17 18c-2-5-5-8-8-8-1-4-4-6-9-6s-8 2-9 6c-3 0-6 3-8 8z" fill={color} />
-      <path d="M22 20c3-3 6-4 10-4s7 1 10 4c-3 1-6 2-10 2s-7-1-10-2z" fill={dark} />
-      <path d="M18 34c3-1 5-3 6-6 1 3 3 5 6 6 2-2 3-5 2-8 3 2 5 5 6 8 2-3 3-6 2-9 4 3 5 6 5 9-3-4-7-6-11-6-4 0-8 2-11 6-2 0-3 0-5 0z" fill={color} />
+      <path d="M14 36C14 21 22 16 32 16c10 0 18 5 18 20-1.5-5-3.5-8-5.5-9-1.5 3-3.5 5-6 6-1-3-3-5-5-6.5-1.5 3-3.5 5-6 6.5-2.5-1-4.5-3-6-6-2 1-4 4-5.5 9z" fill={color} />
+      <path d="M22 21c3-2.6 6-3.8 10-3.8s7 1.2 10 3.8c-3 .9-6 1.3-10 1.3s-7-.4-10-1.3z" fill={dark} />
+      <path d="M15 31c0 4 1 7 3 9 1-3 1-6 0-9z" fill={color} />
+      <path d="M49 31c0 4-1 7-3 9-1-3-1-6 0-9z" fill={color} />
     </>}
     {style === 'bob' && <>
       <path d="M12 35c0-13 9-21 20-21s20 8 20 21c0 9-4 16-10 18l-3-12H25l-3 12c-6-2-10-9-10-18z" fill={color} />
@@ -58,6 +59,22 @@ function HairThumb({ style, color }: { style: CharacterHairstyle; color: string 
       <circle cx="46" cy="20" r="4" fill={dark} />
       <path d="M16 34c0-11 7-18 17-18s17 7 17 18c-2-5-5-8-8-8-1-4-4-6-9-6s-8 2-9 6c-3 0-6 3-8 8z" fill={color} />
       <path d="M22 20c3-3 6-4 10-4s7 1 10 4c-3 1-6 2-10 2s-7-1-10-2z" fill={dark} />
+    </>}
+    {style === 'center-part' && <>
+      <path d="M13 36c0-13 8.5-21 19-21s19 8 19 21c-1.5-5-4-9-7-11.5-1.5 3-3.5 5.5-6 7.5-1.5 2-2.5 4-3 6.5-1-2.5-2-4.5-3.5-6.5-2.5-2-4.5-4.5-6-7.5-3 2.5-5.5 6.5-7 11.5z" fill={color} />
+      <path d="M28 17l4 6 4-6" fill="none" stroke={dark} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+      <path d="M31 23c-4 2-7 6-9 12 3-2 5-4 6-7 1 1 2 2 3 2z" fill={color} stroke={dark} strokeWidth="1" strokeLinejoin="round" />
+      <path d="M33 23c4 2 7 6 9 12-3-2-5-4-6-7-1 1-2 2-3 2z" fill={color} stroke={dark} strokeWidth="1" strokeLinejoin="round" />
+      <path d="M15 31c0 4 1 7 3 9 1-3 1-6 0-9z" fill={color} />
+      <path d="M49 31c0 4-1 7-3 9-1-3-1-6 0-9z" fill={color} />
+    </>}
+    {style === 'wolf-layer' && <>
+      <path d="M12 38c0-14 9-22 20-22s20 8 20 22c0 5-1 9-3 12l-4-14H25l-4 14c-2-3-3-7-3-12z" fill={color} />
+      <path d="M15 31c2-9 8-15 17-15 8 0 14 4 16 11-4-3-8-4-12-4-3 4-7 6-12 6-3 0-6-1-9 2z" fill={color} />
+      <path d="M21 23c5-3 11-3 16 0-4 1-8 3-10 6-2-2-4-4-6-6z" fill={dark} />
+      <path d="M15 35c-1 6 0 10 2 13 2-2 3-5 3-8-2-1-4-3-5-5z" fill={color} />
+      <path d="M49 35c1 6 0 10-2 13-2-2-3-5-3-8 2-1 4-3 5-5z" fill={color} />
+      <path d="M22 48c3 3 17 3 20 0-2 4-5 6-10 6s-8-2-10-6z" fill={color} />
     </>}
   </>;
   return <ThumbShell tint="#fdf6ea"><ChibiHead hair={hair} /></ThumbShell>;

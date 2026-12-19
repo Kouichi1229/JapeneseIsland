@@ -48,6 +48,8 @@ export const HAIRSTYLE_OPTIONS: HairStyleOption[] = [
   { value: 'bob', label: '妹妹頭齊劉海', icon: '💇' },
   { value: 'ponytail', label: '元氣高馬尾', icon: '🎀' },
   { value: 'double-bun', label: '雙丸子頭', icon: '🍡' },
+  { value: 'center-part', label: '帥氣中分', icon: '💇‍♂️' },
+  { value: 'wolf-layer', label: '無造作日式中長髮', icon: '💈' },
 ];
 
 export const HAIR_COLOR_OPTIONS: HairColorOption[] = [

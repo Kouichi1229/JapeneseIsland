@@ -36,6 +36,11 @@ const HEAD_REGION_RATIO = 0.44;
 const CHIBI_YAW = -Math.PI / 2;
 const ARM_DOWN_ANGLE = (52 * Math.PI) / 180;
 
+type WalkUniforms = {
+  uTime: { value: number };
+  uMove: { value: number };
+};
+
 function chibiLegColor(outfit: CharacterOutfit) {
   switch (outfit) {
     case 'miko': return '#c23b34';
@@ -76,10 +81,30 @@ type ChibiBodyResult = {
  * 將 chibi-base.glb 正規化為 1.45 單位高、腳底對齊 y=0，並依高度／位置寫入頂點顏色。
  * 只使用 GLB 素體：頭部套用膚色，軀幹與四肢套用服裝主色／副色，不再疊加程式幾何身體。
  */
-function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance): ChibiBodyResult {
+function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance, walkUniforms: WalkUniforms): ChibiBodyResult {
   const clone = scene.clone(true);
   clone.rotation.y = CHIBI_YAW;
   clone.updateMatrixWorld(true);
+
+  // 情況 A：若素體帶骨架，直接旋轉左右肩／上臂骨骼；情況 B（靜態 Mesh）則在頂點層垂放。
+  let hasSkinnedMesh = false;
+  const armBones: THREE.Bone[] = [];
+  clone.traverse((child) => {
+    if ((child as THREE.SkinnedMesh).isSkinnedMesh) hasSkinnedMesh = true;
+    if (!(child as THREE.Bone).isBone) return;
+    const name = child.name.toLowerCase();
+    if (/(shoulder|upper_?arm|upperarm|arm)/.test(name) && !/(fore|lower|hand|finger)/.test(name)) {
+      armBones.push(child as THREE.Bone);
+    }
+  });
+  if (hasSkinnedMesh && armBones.length) {
+    armBones.forEach((bone) => {
+      const name = bone.name.toLowerCase();
+      const side = /left|l_/.test(name) ? -1 : /right|r_/.test(name) ? 1 : 0;
+      if (side !== 0) bone.rotation.z += side * ARM_DOWN_ANGLE;
+    });
+    clone.updateMatrixWorld(true);
+  }
 
   const initialBox = new THREE.Box3().setFromObject(clone);
   const initialSize = initialBox.getSize(new THREE.Vector3());
@@ -125,6 +150,20 @@ function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance):
   const belt = new THREE.Color(chibiBeltColor(appearance.outfit));
   const shoe = new THREE.Color(appearance.outfit === 'sunset-hoodie' ? '#f4f1e8' : '#6b4a35');
   const bodyMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 });
+  if (!hasSkinnedMesh) {
+    bodyMaterial.onBeforeCompile = (shader) => {
+      shader.uniforms.uWalkTime = walkUniforms.uTime;
+      shader.uniforms.uWalkAmount = walkUniforms.uMove;
+      shader.vertexShader = `attribute float aSwingWeight;\nattribute float aSwingSide;\nuniform float uWalkTime;\nuniform float uWalkAmount;\n${shader.vertexShader}`;
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        float chibiWalkSwing = sin(uWalkTime * 9.0) * aSwingSide * aSwingWeight * 0.055 * uWalkAmount;
+        transformed.z += chibiWalkSwing;`,
+      );
+    };
+    bodyMaterial.customProgramCacheKey = () => 'chibi-walk-swing';
+  }
 
   const armMinY = height * 0.385;
   const armMaxY = height * 0.54;
@@ -144,6 +183,8 @@ function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance):
     const inverseMatrix = new THREE.Matrix4().copy(mesh.matrixWorld).invert();
     const vertex = new THREE.Vector3();
     const colors = new Float32Array(localPosition.count * 3);
+    const swingWeights = new Float32Array(localPosition.count);
+    const swingSides = new Float32Array(localPosition.count);
     for (let i = 0; i < localPosition.count; i += 1) {
       vertex.fromBufferAttribute(localPosition, i).applyMatrix4(mesh.matrixWorld);
       const ox = vertex.x;
@@ -169,7 +210,9 @@ function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance):
         const weight = THREE.MathUtils.smoothstep(ax, shoulderStart, shoulderEnd)
           * THREE.MathUtils.smoothstep(oy, armMinY, armMinY + height * 0.04)
           * (1 - THREE.MathUtils.smoothstep(oy, armMaxY - height * 0.04, armMaxY));
-        if (weight > 0) {
+        swingWeights[i] = weight;
+        swingSides[i] = -side;
+        if (!hasSkinnedMesh && weight > 0) {
           const pivotX = side * armPivotX;
           const dx = ox - pivotX;
           const dy = oy - armPivotY;
@@ -179,10 +222,16 @@ function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance):
           vertex.set(pivotX + dx * cos - dy * sin, armPivotY + dx * sin + dy * cos, oz).applyMatrix4(inverseMatrix);
           localPosition.setXYZ(i, vertex.x, vertex.y, vertex.z);
         }
+      } else if (oy < beltStart) {
+        const legWeight = 1 - THREE.MathUtils.smoothstep(oy, legStart, beltStart);
+        swingWeights[i] = legWeight * 0.9;
+        swingSides[i] = ox >= 0 ? 1 : -1;
       }
     }
     localPosition.needsUpdate = true;
     geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    geometry.setAttribute('aSwingWeight', new THREE.BufferAttribute(swingWeights, 1));
+    geometry.setAttribute('aSwingSide', new THREE.BufferAttribute(swingSides, 1));
     geometry.computeVertexNormals();
     mesh.material = bodyMaterial;
   });
@@ -190,12 +239,26 @@ function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance):
   return { object: clone, headCenter, headRadius };
 }
 
-function ChibiBody({ appearance, hairColor }: { appearance: CharacterAppearance; hairColor: string }) {
+function ChibiBody({
+  appearance,
+  hairColor,
+  walkRef,
+}: {
+  appearance: CharacterAppearance;
+  hairColor: string;
+  walkRef: React.MutableRefObject<number>;
+}) {
   const { scene } = useGLTF(CHIBI_HEAD_URL);
+  const walkUniforms = useRef<WalkUniforms>({ uTime: { value: 0 }, uMove: { value: 0 } });
   const { object: body, headCenter, headRadius } = useMemo(
-    () => buildChibiBody(scene, appearance),
+    () => buildChibiBody(scene, appearance, walkUniforms.current),
     [scene, appearance],
   );
+
+  useFrame(({ clock }, delta) => {
+    walkUniforms.current.uTime.value = clock.elapsedTime;
+    walkUniforms.current.uMove.value = THREE.MathUtils.damp(walkUniforms.current.uMove.value, walkRef.current, 9, delta);
+  });
 
   useEffect(() => () => {
     body.traverse((child) => {
@@ -264,6 +327,7 @@ function Face() {
 }
 
 function Hair({ style, color }: { style: CharacterHairstyle; color: string }) {
+  const hairDark = useMemo(() => `#${new THREE.Color(color).multiplyScalar(0.62).getHexString()}`, [color]);
   return <group>
     {/* 平滑後腦髮罩：以略大於頭圍的球殼包住後腦、耳後與後頸，避免耳後斷層。 */}
     <mesh position={[0, 0.05, -0.01]} castShadow>
@@ -280,8 +344,8 @@ function Hair({ style, color }: { style: CharacterHairstyle; color: string }) {
       <sphereGeometry args={[0.462, 36, 24, Math.PI, Math.PI, Math.PI * 0.42, Math.PI * 0.28]} />
       <meshStandardMaterial color={color} roughness={0.85} metalness={0} side={THREE.DoubleSide} />
     </mesh>
-    {/* 前額劉海：扁平圓弧貼合額頭，落在 y 0.22~0.38，不往下遮眼 */}
-    {[-0.24, -0.12, 0, 0.12, 0.24].map((x) => {
+    {/* 前額劉海：扁平圓弧貼合額頭，落在 y 0.22~0.38，不往下遮眼；中分／狼尾款另繪專屬劉海。 */}
+    {(style !== 'center-part' && style !== 'wolf-layer') && [-0.24, -0.12, 0, 0.12, 0.24].map((x) => {
       const z = Math.sqrt(Math.max(0.0001, HEAD_RADIUS * HEAD_RADIUS - 0.09 - x * x)) - 0.012;
       return <mesh key={`bang-${x}`} position={[x, 0.3, z]} rotation={[0.12, -x * 1.1, 0]} scale={[0.082, 0.075, 0.05]}>
         <sphereGeometry args={[1, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.6]} />
@@ -326,6 +390,64 @@ function Hair({ style, color }: { style: CharacterHairstyle; color: string }) {
         </mesh>
       </group>
     ))}
+    {style === 'center-part' && <group>
+      {/* 頭頂 M 字形中分髮線溝槽 */}
+      {[-1, 1].map((side) => <mesh key={`part-${side}`} position={[side * 0.055, 0.365, 0.31]} rotation={[0.05, 0, side * 0.55]} castShadow>
+        <boxGeometry args={[0.022, 0.14, 0.03]} />
+        <meshStandardMaterial color={hairDark} roughness={0.9} />
+      </mesh>)}
+      {/* 左右逗號劉海：由中分線向外微彎、垂落至眉眼旁 */}
+      {[-1, 1].map((side) => <group key={`comma-${side}`} position={[side * 0.16, 0.27, 0.35]} rotation={[0.08, side * 0.32, side * 0.34]}>
+        <mesh scale={[0.13, 0.2, 0.085]} castShadow>
+          <sphereGeometry args={[1, 18, 14]} />
+          <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
+        </mesh>
+        <mesh position={[side * 0.1, -0.09, 0.01]} rotation={[0, 0, side * 0.42]} scale={[0.07, 0.14, 0.06]} castShadow>
+          <sphereGeometry args={[1, 16, 12]} />
+          <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
+        </mesh>
+      </group>)}
+      {/* 貼合臉頰的微尖鬢角 */}
+      {[-1, 1].map((side) => <mesh key={`cheek-${side}`} position={[side * 0.335, -0.08, 0.16]} rotation={[0.05, side * 0.12, side * 0.18]} castShadow>
+        <capsuleGeometry args={[0.045, 0.2, 5, 8]} />
+        <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
+      </mesh>)}
+      {/* 後腦勺圓潤包覆至後頸 */}
+      <mesh position={[0, -0.08, -0.16]} scale={[0.34, 0.32, 0.22]} castShadow>
+        <sphereGeometry args={[1, 22, 16]} />
+        <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
+      </mesh>
+    </group>}
+    {style === 'wolf-layer' && <group>
+      {/* 微斜分碎劉海，微遮眉毛 */}
+      {[-0.22, -0.1, 0.03, 0.16, 0.26].map((x, index) => {
+        const z = Math.sqrt(Math.max(0.0001, HEAD_RADIUS * HEAD_RADIUS - 0.1 - x * x)) - 0.006;
+        return <mesh key={`wolf-bang-${x}`} position={[x, 0.245 - index * 0.006, z]} rotation={[0.14, -x * 0.9, (index - 2) * 0.06]} scale={[0.085, 0.19, 0.055]} castShadow>
+          <sphereGeometry args={[1, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.66]} />
+          <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
+        </mesh>;
+      })}
+      {/* 兩側長鬢角自然向內包覆臉頰 */}
+      {[-1, 1].map((side) => <group key={`wolf-lock-${side}`}>
+        <mesh position={[side * 0.335, -0.11, 0.15]} rotation={[0.04, side * 0.08, side * -0.08]} scale={[0.075, 0.3, 0.07]} castShadow>
+          <sphereGeometry args={[1, 18, 14]} />
+          <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
+        </mesh>
+        <mesh position={[side * 0.3, -0.3, 0.1]} rotation={[0.1, side * 0.2, side * -0.2]} scale={[0.06, 0.16, 0.05]} castShadow>
+          <sphereGeometry args={[1, 16, 12]} />
+          <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
+        </mesh>
+      </group>)}
+      {/* 後腦層次與頸部微外翹發尾 */}
+      <mesh position={[0, -0.13, -0.2]} scale={[0.4, 0.34, 0.24]} castShadow>
+        <sphereGeometry args={[1, 22, 16]} />
+        <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
+      </mesh>
+      {[-1, 0, 1].map((side) => <mesh key={`wolf-tail-${side}`} position={[side * 0.2, -0.36, -0.2]} rotation={[0.2, 0, side * 0.42]} scale={[0.075, 0.16, 0.06]} castShadow>
+        <coneGeometry args={[1, 1, 6]} />
+        <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
+      </mesh>)}
+    </group>}
   </group>;
 }
 
@@ -619,8 +741,9 @@ export default function CharacterModel({
   const inner = useRef<THREE.Group>(null);
   const celebrateStart = useRef(-10);
   const celebrateSeen = useRef(celebrate);
+  const walkAmount = useRef(0);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     const t = clock.elapsedTime;
     if (celebrate !== celebrateSeen.current) {
       celebrateSeen.current = celebrate;
@@ -629,16 +752,21 @@ export default function CharacterModel({
     const elapsed = t - celebrateStart.current;
     const celebrating = elapsed >= 0 && elapsed < 0.95;
     const isMoving = stateRef?.current.moving ?? moving;
+    const walkTarget = isMoving && !celebrating && !wave && pose === 'none' ? 1 : 0;
+    walkAmount.current = THREE.MathUtils.damp(walkAmount.current, walkTarget, 9, delta);
+    const walk = walkAmount.current;
+    const stepPhase = t * 9;
     if (inner.current) {
       const hop = celebrating ? Math.sin((elapsed / 0.95) * Math.PI) * 0.3 : 0;
-      const idleBob = isMoving ? Math.abs(Math.sin(t * 9)) * 0.04 : Math.sin(t * 1.8) * 0.02;
-      inner.current.position.y = pose === 'sit' ? -0.17 : hop + idleBob;
+      const walkBob = Math.abs(Math.sin(stepPhase)) * 0.06 * walk;
+      const idleBob = Math.sin(t * 1.8) * 0.02 * (1 - walk);
+      inner.current.position.y = pose === 'sit' ? -0.17 : hop + walkBob + idleBob;
       inner.current.rotation.y = celebrating ? (elapsed / 0.95) * Math.PI * 2 : 0;
       inner.current.rotation.z = pose === 'cheer'
         ? Math.sin(t * 4) * 0.05
         : wave
           ? Math.sin(t * 6) * 0.04
-          : 0;
+          : Math.sin(stepPhase) * 0.05 * walk;
     }
   });
 
@@ -647,7 +775,7 @@ export default function CharacterModel({
   return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
     <group ref={inner}>
       <Suspense fallback={null}>
-        <ChibiBody appearance={appearance} hairColor={hairColor} />
+        <ChibiBody appearance={appearance} hairColor={hairColor} walkRef={walkAmount} />
       </Suspense>
     </group>
     {showPet && appearance.pet !== 'none' && <PetCompanion pet={appearance.pet} />}

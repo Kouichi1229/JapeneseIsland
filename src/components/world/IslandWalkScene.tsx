@@ -222,6 +222,8 @@ const TOURIST_LOOKS: CharacterAppearance[] = [
   { headwear: 'sakura-pin', hairStyle: 'ponytail', hairColor: 'milk-tea', outfit: 'matcha-cape', shirtColor: '#7fa96b', pet: 'none' },
   { headwear: 'none', hairStyle: 'double-bun', hairColor: 'sakura', outfit: 'sunset-hoodie', shirtColor: '#e88a52', pet: 'none' },
   { headwear: 'headband', hairStyle: 'short', hairColor: 'charcoal', outfit: 'hakone-yukata', shirtColor: '#6b8fbf', pet: 'none' },
+  { headwear: 'none', hairStyle: 'center-part', hairColor: 'charcoal', outfit: 'indigo-haori', shirtColor: '#4a6fa8', pet: 'none' },
+  { headwear: 'none', hairStyle: 'wolf-layer', hairColor: 'chestnut', outfit: 'hakone-yukata', shirtColor: '#6b8fbf', pet: 'none' },
 ];
 
 function TouristNpc({ island, index, player }: { island: Island; index: number; player: React.MutableRefObject<THREE.Vector3> }) {

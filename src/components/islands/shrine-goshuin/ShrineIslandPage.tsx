@@ -9,7 +9,7 @@ import { useProgress } from "@/hooks/useProgress";
 import { useCultureProgress } from "@/features/culture/hooks/useCultureProgress";
 import { GOSHUIN_DISCLAIMER_ZH, GEOGRAPHY_MASTER_GOSHUIN_ID } from "@/features/culture/constants";
 import { SHRINE_BY_ID } from "@/data/culture/shrines";
-import type { ShrineStationId } from "@/data/culture/shrineRituals";
+import { SHRINE_STATIONS, type ShrineStationId } from "@/data/culture/shrineRituals";
 import { OMAMORI_ITEMS } from "@/data/culture/omamori";
 import { playDangoChime, playUiClick } from "@/utils/soundEffects";
 import ShrineIslandScene from "./ShrineIslandScene";
@@ -42,6 +42,7 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
   const [omamoriOpen, setOmamoriOpen] = useState(false);
   const [emaOpen, setEmaOpen] = useState(false);
   const [emaViewId, setEmaViewId] = useState<string | null>(null);
+  const [catalogOpen, setCatalogOpen] = useState(false);
 
   useEffect(() => {
     setScene("islands");
@@ -66,6 +67,7 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
     setSelectedShrineId(shrineId);
     setStation("torii");
     setPreviewShrineId(null);
+    setCatalogOpen(false);
     setRitualOpen(true);
     playUiClick();
   }, []);
@@ -83,6 +85,7 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
   const handleShrineSelect = useCallback((id: string) => {
     setSelectedShrineId(id);
     setStation("torii");
+    setCatalogOpen(false);
     playUiClick();
   }, []);
 
@@ -129,7 +132,7 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
     return culture.collectGoshuin(shrineId);
   }, [culture, startRitualFor]);
 
-  const modalOpen = ritualOpen || Boolean(previewShrineId) || omamoriOpen || emaOpen;
+  const modalOpen = ritualOpen || Boolean(previewShrineId) || omamoriOpen || emaOpen || catalogOpen;
 
   return <main className="island-page shrine-island-page">
     <Link href="/" className="back-link">← 返回群島地圖</Link>
@@ -167,6 +170,51 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
         onOpenEmaRack={openEmaRack}
         onOpenEmaWish={openEmaWish}
       />
+
+      <div className="shrine-mobile-hud" aria-label="神社島快速操作">
+        <div className="shrine-hud-stack">
+          <div className="shrine-hud-row">
+            <button
+              type="button"
+              className="shrine-hud-pill is-accent"
+              onClick={() => {
+                playUiClick();
+                setCatalogOpen(true);
+              }}
+            >
+              ⛩️ 切換神社（{collectedCount}/{shrines.length}）
+            </button>
+            <span className="shrine-hud-pill">{selectedShrine.nameZh}</span>
+          </div>
+          <div className="shrine-hud-stations" role="group" aria-label="參道進度">
+            {SHRINE_STATIONS.map((entry) => {
+              const done = completedStations.includes(entry.id);
+              const current = entry.id === station;
+              const locked = entry.id === "shamusho" && !selectedRitualDone;
+              return <button
+                key={entry.id}
+                type="button"
+                className={`shrine-hud-station ${done ? "is-done" : ""} ${current ? "is-current" : ""} ${locked ? "is-locked" : ""}`}
+                aria-current={current ? "step" : undefined}
+                aria-disabled={locked ? true : undefined}
+                onClick={() => handleSelectStation(entry.id)}
+              >
+                <span aria-hidden="true">{done ? "✓" : locked ? "🔒" : entry.order}</span>
+                <small lang="ja" className="font-jp">{entry.nameJa}</small>
+              </button>;
+            })}
+          </div>
+        </div>
+        <div className="shrine-hud-row is-bottom">
+          <button
+            type="button"
+            className="shrine-hud-primary"
+            onClick={() => startRitualFor(selectedShrine.id)}
+          >
+            🙏 {selectedRitualDone ? "再次參拜祈願" : "開始參拜祈願"}
+          </button>
+        </div>
+      </div>
 
       <div className="shrine-side">
         <ShrineApproach
@@ -221,6 +269,28 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
       onSelect={handleShrineSelect}
       onPreview={openPreview}
     />
+
+    {catalogOpen && <div className="daily-modal-backdrop shrine-catalog-backdrop" role="presentation" onClick={() => setCatalogOpen(false)}>
+      <section
+        className="daily-modal shrine-catalog-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="八座名社圖鑑"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button type="button" className="daily-modal-close" onClick={() => setCatalogOpen(false)} aria-label="關閉圖鑑">×</button>
+        <ShrineSelector
+          shrines={shrines}
+          selectedId={selectedShrineId}
+          collectedIds={collectedIds}
+          onSelect={handleShrineSelect}
+          onPreview={(id) => {
+            setCatalogOpen(false);
+            openPreview(id);
+          }}
+        />
+      </section>
+    </div>}
 
     {ritualOpen && <ShrineRitualFlow
       shrine={selectedShrine}

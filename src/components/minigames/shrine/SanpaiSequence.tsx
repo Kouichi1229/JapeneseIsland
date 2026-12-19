@@ -406,14 +406,18 @@ export default function SanpaiSequence({ shrineId, shrineName, onComplete }: San
   };
 
   if (finished) {
-    return <section className="shrine-ritual-panel" aria-label="參拜完成">
-      <div className="shrine-ritual-done" role="status">
-        <strong>🙏 參拜完成</strong>
-        <p><span lang="ja" className="font-jp">{shrineName}</span>・{variant.summaryZh}。剛剛的賽錢箱投幣、搖鈴、鞠躬與拍手都在同一個 3D 拜殿完成。</p>
-        <p>{mistakes > 0 ? `過程中修正了 ${mistakes} 次動作，沒有扣任何進度。` : "動作非常順暢。"}</p>
-        <p className="shrine-ritual-note">社務所已收到你的參拜，接下來可以領取這座神社的遊戲原創御朱印。</p>
-        <div className="shrine-ritual-actions">
-          <button type="button" className="shrine-primary-button" onClick={onComplete}>完成參拜，前往社務所 →</button>
+    return <section className="shrine-ritual-panel sanpai-panel is-finished" aria-label="參拜完成">
+      <div className="shrine-ritual-visual">
+        <div className="shrine-ritual-done" role="status">
+          <strong>🙏 參拜完成</strong>
+          <p><span lang="ja" className="font-jp">{shrineName}</span>・{variant.summaryZh}。剛剛的賽錢箱投幣、搖鈴、鞠躬與拍手都在同一個 3D 拜殿完成。</p>
+          <p>{mistakes > 0 ? `過程中修正了 ${mistakes} 次動作，沒有扣任何進度。` : "動作非常順暢。"}</p>
+          <p className="shrine-ritual-note">社務所已收到你的參拜，接下來可以領取這座神社的遊戲原創御朱印。</p>
+        </div>
+      </div>
+      <div className="shrine-ritual-controls">
+        <div className="shrine-ritual-cta">
+          <button type="button" className="shrine-primary-button shrine-cta-button" onClick={onComplete}>完成參拜 🎉</button>
           <button type="button" className="shrine-ghost-button" onClick={reset}>再練習一次</button>
         </div>
       </div>
@@ -424,132 +428,136 @@ export default function SanpaiSequence({ shrineId, shrineName, onComplete }: San
   const coinLocked = busyRef.current;
 
   return <section className="shrine-ritual-panel sanpai-panel" aria-label="3D 拜殿參拜">
-    <header className="shrine-ritual-head">
-      <p className="eyebrow">SANPAI 3D · 参拝</p>
-      <h3><span lang="ja" className="font-jp">{shrineName}</span>・{variant.summaryZh}</h3>
-      <p className="shrine-ritual-copy">
-        在同一個 3D 拜殿完成賽錢、搖鈴、鞠躬、拍手與許願；這是一般神社常見流程的練習，實際作法請依現場公告。
-      </p>
-    </header>
+    <div className="shrine-ritual-visual">
+      <header className="shrine-ritual-head">
+        <p className="eyebrow">SANPAI 3D · 参拝</p>
+        <h3><span lang="ja" className="font-jp">{shrineName}</span>・{variant.summaryZh}</h3>
+        <p className="shrine-ritual-copy">
+          在同一個 3D 拜殿完成賽錢、搖鈴、鞠躬、拍手與許願；這是一般神社常見流程的練習，實際作法請依現場公告。
+        </p>
+      </header>
 
-    {exception && <p className="shrine-exception-note" role="note">
-      ⚠️ {variant.appliesToZh}例外：{variant.noteZh}
-    </p>}
-
-    <ol className="shrine-sanpai-progress" aria-label="參拜步驟">
-      {steps.map((step, index) => <li
-        key={step.key}
-        className={`${index < stepIndex ? "is-done" : ""} ${index === stepIndex ? "is-current" : ""}`}
-      >
-        <span>{index < stepIndex ? "✓" : index + 1}</span>
-        <strong>{step.titleZh}</strong>
-      </li>)}
-    </ol>
-
-    <div
-      className="sanpai-stage touch-none"
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerCancel}
-    >
-      <Sanpai3DStage
-        mobile={mobile}
-        action={current?.action ?? "coin"}
-        coinFlight={coinFlight}
-        bellRingKey={bellRingKey}
-        bowKey={bowKey}
-        clapBurst={clapBurst}
-        ropePullRef={ropePullRef}
-        wishChargeRef={wishChargeRef}
-      />
-
-      {current && <div className="sanpai-hud">
-        <p className="sanpai-hud-step"><span lang="ja" className="font-jp">{current.titleJa}</span>・{current.titleZh}</p>
-        <p className="sanpai-hud-instruction">{current.instructionZh}</p>
-        {current.count > 1 && <p className="sanpai-hud-counter">
-          節拍 <b>{taps}</b> / {current.count}
-          {current.action === "clap" && <span className="sanpai-hud-beat" aria-hidden="true"> ♪</span>}
-        </p>}
-      </div>}
-
-      {current?.action === "coin" && <div className="sanpai-rhythm" aria-label="賽錢節奏判定條">
-        <div className="sanpai-rhythm-frame">
-          <span
-            className="sanpai-rhythm-zone"
-            style={{ bottom: `${zone.from * 100}%`, height: `${(zone.to - zone.from) * 100}%` }}
-          />
-          <span ref={cursorElRef} className="sanpai-rhythm-cursor" />
-        </div>
-        <button
-          type="button"
-          className="sanpai-rhythm-button"
-          onPointerDown={(event) => {
-            event.stopPropagation();
-            attemptCoin();
-          }}
-          disabled={coinLocked}
-        >
-          {coinLocked ? "投幣中…" : "投入五円"}
-        </button>
-      </div>}
-
-      {cheerKey !== null && <p key={cheerKey} className="sanpai-calligraphy font-jp" lang="ja" aria-live="polite">
-        ご縁がありますように！
+      {exception && <p className="shrine-exception-note" role="note">
+        ⚠️ {variant.appliesToZh}例外：{variant.noteZh}
       </p>}
 
-      {current?.action === "wish" && <div ref={wishRingRef} className="sanpai-wish" aria-hidden="true">
-        <span className="sanpai-wish-label">{wishReady ? "放開完成最後一拜" : "長按集氣許願"}</span>
-      </div>}
-
-      {current && <p className="sanpai-gesture">{GESTURE_HINTS[current.action]}</p>}
-    </div>
-
-    <div className="sanpai-controls" role="group" aria-label="參拜動作">
-      {current?.action === "coin" && <>
-        <button type="button" className="shrine-primary-button" onClick={attemptCoin} disabled={coinLocked}>
-          🪙 投入<span lang="ja" className="font-jp">五円（ご縁）</span>
-        </button>
-        <button type="button" className="shrine-ghost-button" onClick={skipCoin} disabled={coinLocked}>
-          不投錢，直接繼續
-        </button>
-      </>}
-      {current?.action === "bell" && <button type="button" className="shrine-primary-button" onClick={ringBell}>
-        🔔 搖鈴
-      </button>}
-      {current?.action === "bow" && <button type="button" className="shrine-primary-button" onClick={bowNow}>
-        🙇 {SANPAI_ACTION_LABELS.bow.zh}
-      </button>}
-      {current?.action === "clap" && <button type="button" className="shrine-primary-button" onClick={clapNow}>
-        👏 {SANPAI_ACTION_LABELS.clap.zh}
-      </button>}
-      {current?.action === "wish" && <button
-        type="button"
-        className={`shrine-primary-button sanpai-wish-button ${wishReady ? "is-ready" : ""}`}
-        onPointerDown={(event) => {
-          event.stopPropagation();
-          event.currentTarget.setPointerCapture(event.pointerId);
-          startWishCharge();
-        }}
-        onPointerUp={(event) => {
-          event.stopPropagation();
-          releaseWishCharge();
-        }}
-        onPointerCancel={cancelWishCharge}
-        onKeyDown={handleWishKeyDown}
-        onKeyUp={handleWishKeyUp}
+      <div
+        className="sanpai-stage touch-none"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
       >
-        🙏 長按 2 秒集氣許願
-      </button>}
+        <Sanpai3DStage
+          mobile={mobile}
+          action={current?.action ?? "coin"}
+          coinFlight={coinFlight}
+          bellRingKey={bellRingKey}
+          bowKey={bowKey}
+          clapBurst={clapBurst}
+          ropePullRef={ropePullRef}
+          wishChargeRef={wishChargeRef}
+        />
+
+        {current && <div className="sanpai-hud">
+          <p className="sanpai-hud-step"><span lang="ja" className="font-jp">{current.titleJa}</span>・{current.titleZh}</p>
+          <p className="sanpai-hud-instruction">{current.instructionZh}</p>
+          {current.count > 1 && <p className="sanpai-hud-counter">
+            節拍 <b>{taps}</b> / {current.count}
+            {current.action === "clap" && <span className="sanpai-hud-beat" aria-hidden="true"> ♪</span>}
+          </p>}
+        </div>}
+
+        {current?.action === "coin" && <div className="sanpai-rhythm" aria-label="賽錢節奏判定條">
+          <div className="sanpai-rhythm-frame">
+            <span
+              className="sanpai-rhythm-zone"
+              style={{ bottom: `${zone.from * 100}%`, height: `${(zone.to - zone.from) * 100}%` }}
+            />
+            <span ref={cursorElRef} className="sanpai-rhythm-cursor" />
+          </div>
+          <button
+            type="button"
+            className="sanpai-rhythm-button"
+            onPointerDown={(event) => {
+              event.stopPropagation();
+              attemptCoin();
+            }}
+            disabled={coinLocked}
+          >
+            {coinLocked ? "投幣中…" : "投入五円"}
+          </button>
+        </div>}
+
+        {cheerKey !== null && <p key={cheerKey} className="sanpai-calligraphy font-jp" lang="ja" aria-live="polite">
+          ご縁がありますように！
+        </p>}
+
+        {current?.action === "wish" && <div ref={wishRingRef} className="sanpai-wish" aria-hidden="true">
+          <span className="sanpai-wish-label">{wishReady ? "放開完成最後一拜" : "長按集氣許願"}</span>
+        </div>}
+
+        {current && <p className="sanpai-gesture">{GESTURE_HINTS[current.action]}</p>}
+      </div>
     </div>
 
-    {hint
-      ? <p className="shrine-npc-hint" role="status">💬 {hint}</p>
-      : <p className="shrine-npc-hint is-quiet">💬 {SHRINE_NPC_NAME_ZH}：動作都在同一個 3D 舞台上完成，慢一點也沒關係。</p>}
+    <div className="shrine-ritual-controls">
+      <ol className="shrine-sanpai-progress" aria-label="參拜步驟">
+        {steps.map((step, index) => <li
+          key={step.key}
+          className={`${index < stepIndex ? "is-done" : ""} ${index === stepIndex ? "is-current" : ""}`}
+        >
+          <span>{index < stepIndex ? "✓" : index + 1}</span>
+          <strong>{step.titleZh}</strong>
+        </li>)}
+      </ol>
 
-    <p className="shrine-ritual-note">
-      {variant.noteZh}
-      {rhythmView.widenCount > 0 && ` 判定區已自動放寬 ${rhythmView.widenCount} 次，祝你投出好緣分。`}
-    </p>
+      {hint
+        ? <p className="shrine-npc-hint" role="status">💬 {hint}</p>
+        : <p className="shrine-npc-hint is-quiet">💬 {SHRINE_NPC_NAME_ZH}：動作都在同一個 3D 舞台上完成，慢一點也沒關係。</p>}
+
+      <div className="sanpai-controls" role="group" aria-label="參拜動作">
+        {current?.action === "coin" && <>
+          <button type="button" className="shrine-primary-button" onClick={attemptCoin} disabled={coinLocked}>
+            🪙 投入<span lang="ja" className="font-jp">五円（ご縁）</span>
+          </button>
+          <button type="button" className="shrine-ghost-button" onClick={skipCoin} disabled={coinLocked}>
+            不投錢，直接繼續
+          </button>
+        </>}
+        {current?.action === "bell" && <button type="button" className="shrine-primary-button" onClick={ringBell}>
+          🔔 搖鈴
+        </button>}
+        {current?.action === "bow" && <button type="button" className="shrine-primary-button" onClick={bowNow}>
+          🙇 {SANPAI_ACTION_LABELS.bow.zh}
+        </button>}
+        {current?.action === "clap" && <button type="button" className="shrine-primary-button" onClick={clapNow}>
+          👏 {SANPAI_ACTION_LABELS.clap.zh}
+        </button>}
+        {current?.action === "wish" && <button
+          type="button"
+          className={`shrine-primary-button sanpai-wish-button ${wishReady ? "is-ready" : ""}`}
+          onPointerDown={(event) => {
+            event.stopPropagation();
+            event.currentTarget.setPointerCapture(event.pointerId);
+            startWishCharge();
+          }}
+          onPointerUp={(event) => {
+            event.stopPropagation();
+            releaseWishCharge();
+          }}
+          onPointerCancel={cancelWishCharge}
+          onKeyDown={handleWishKeyDown}
+          onKeyUp={handleWishKeyUp}
+        >
+          🙏 長按 2 秒集氣許願
+        </button>}
+      </div>
+
+      <p className="shrine-ritual-note">
+        {variant.noteZh}
+        {rhythmView.widenCount > 0 && ` 判定區已自動放寬 ${rhythmView.widenCount} 次，祝你投出好緣分。`}
+      </p>
+    </div>
   </section>;
 }

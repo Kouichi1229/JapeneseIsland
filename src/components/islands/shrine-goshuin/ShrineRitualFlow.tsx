@@ -58,22 +58,26 @@ export default function ShrineRitualFlow({ shrine, onClose, onFinished, onOpenGo
       onClick={(event) => event.stopPropagation()}
     >
       <button type="button" className="daily-modal-close" onClick={onClose} aria-label="關閉參拜流程">×</button>
-      <p className="eyebrow">SHRINE ETIQUETTE · 参拝の作法</p>
-      <h2 id="shrine-ritual-title"><span lang="ja" className="font-jp">{shrine.nameJa}</span>・參拜練習</h2>
+      <div className="shrine-ritual-shell">
+        <header className="shrine-ritual-modal-head">
+          <p className="eyebrow">SHRINE ETIQUETTE · 参拝の作法</p>
+          <h2 id="shrine-ritual-title"><span lang="ja" className="font-jp">{shrine.nameJa}</span>・參拜練習</h2>
 
-      <div className="shrine-flow-progress" aria-label="參拜流程進度">
-        {PHASE_LABELS.map((entry, index) => <span
-          key={entry.id}
-          className={`${phase === "done" || index < phaseIndex ? "is-done" : ""} ${entry.id === phase ? "is-current" : ""}`}
-        >
-          {index + 1}. {entry.label}
-        </span>)}
-        <span className={phase === "done" ? "is-done is-current" : ""}>4. 社務所</span>
-      </div>
+          <div className="shrine-flow-progress" aria-label="參拜流程進度">
+            {PHASE_LABELS.map((entry, index) => <span
+              key={entry.id}
+              className={`${phase === "done" || index < phaseIndex ? "is-done" : ""} ${entry.id === phase ? "is-current" : ""}`}
+            >
+              {index + 1}. {entry.label}
+            </span>)}
+            <span className={phase === "done" ? "is-done is-current" : ""}>4. 社務所</span>
+          </div>
 
-      {exception && <p className="shrine-exception-note" role="note">⚠️ {variant.appliesToZh}例外：{variant.noteZh}</p>}
+          {exception && <p className="shrine-exception-note" role="note">⚠️ {variant.appliesToZh}例外：{variant.noteZh}</p>}
+        </header>
 
-      {phase === "torii" && <section className="shrine-ritual-panel" aria-label="鳥居禮儀">
+        <div className="shrine-ritual-phase">
+      {phase === "torii" && <section className="shrine-ritual-panel is-static" aria-label="鳥居禮儀">
         <header className="shrine-ritual-head">
           <h3 lang="ja" className="font-jp">{TORII_ETIQUETTE.titleJa}</h3>
           <p className="shrine-ritual-copy">{TORII_ETIQUETTE.bodyZh}</p>
@@ -102,17 +106,19 @@ export default function ShrineRitualFlow({ shrine, onClose, onFinished, onOpenGo
         }}
       />}
 
-      {phase === "done" && <section className="shrine-ritual-panel" aria-label="參拜完成">
+      {phase === "done" && <section className="shrine-ritual-panel is-static" aria-label="參拜完成">
         <div className="shrine-ritual-done" role="status">
           <strong>🎉 <span lang="ja" className="font-jp">{shrine.nameJa}</span>・參拜完成</strong>
           <p>{variant.summaryZh}已完成，已記錄為造訪過的神社（不會宣稱你真的到訪）。</p>
           <p className="shrine-ritual-note">社務所可以收藏這座神社的遊戲原創御朱印；御朱印不是神社官方授與品。</p>
           <div className="shrine-ritual-actions">
-            <button type="button" className="shrine-primary-button" onClick={onOpenGoshuin}>🖋️ 前往社務所看御朱印</button>
+            <button type="button" className="shrine-primary-button shrine-cta-button" onClick={onOpenGoshuin}>🖋️ 前往社務所看御朱印</button>
             <button type="button" className="shrine-ghost-button" onClick={onClose}>結束參拜</button>
           </div>
         </div>
       </section>}
+        </div>
+      </div>
     </section>
   </div>;
 }
