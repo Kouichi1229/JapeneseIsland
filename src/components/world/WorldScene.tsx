@@ -3875,10 +3875,10 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
 
   useEffect(() => { cruiseIndex.current = 0; cruiseElapsed.current = 0; }, [autoCruise]);
   const colors = theme === 'night'
-    ? { sky: '#8da4e0', ground: '#2d365c', ambient: 0.25, directional: 0.8 }
+    ? { sky: '#8da4e0', ground: '#2d365c', ambient: 0.2, directional: 0.9 }
     : theme === 'sunset'
-      ? { sky: '#ffe0b4', ground: '#a37972', ambient: 0.5, directional: 1.4 }
-      : { sky: '#e5faff', ground: '#a4b990', ambient: 0.65, directional: 2.5 };
+      ? { sky: '#ffe0b4', ground: '#a37972', ambient: 0.4, directional: 1.6 }
+      : { sky: '#e5faff', ground: '#a4b990', ambient: 0.5, directional: 2.8 };
 
   useFrame(({ camera, clock }, delta) => {
     const island = islandById.get(currentIsland.current)!;
@@ -4042,7 +4042,7 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
     <SceneResourceCleanup keepMaterials={WORLD_SHARED_MATERIALS} />
     <fog attach="fog" args={[theme === 'night' ? NIGHT_FOG : theme === 'sunset' ? '#ed9a9d' : '#d8eef5', 110, 260]} />
     <SkyDome theme={theme} />
-    <hemisphereLight args={[colors.sky, colors.ground, 1.7]} />
+    <hemisphereLight args={[colors.sky, colors.ground, 1.35]} />
     <ambientLight intensity={colors.ambient} />
     {/* 全場景唯一的投影光源：太陽／月亮 */}
     <directionalLight castShadow position={[-10, 20, 10]} intensity={colors.directional} color={theme === 'night' ? '#cfe0ff' : theme === 'sunset' ? '#ffc08b' : '#fff4dc'} shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
