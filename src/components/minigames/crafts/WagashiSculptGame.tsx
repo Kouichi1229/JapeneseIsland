@@ -41,6 +41,18 @@ const PRESS_START_RADIUS = 32;
 
 const STEP_LABELS = ["① 選季節", "② 揉捏塑形", "③ 三角棒壓紋", "④ 點綴金箔", "⑤ 完成"];
 const STEP_ORDER: WagashiStep[] = ["season", "shape", "press", "gold", "done"];
+const PRESS_INSTRUCTIONS: Record<WagashiSeasonId, string> = {
+  spring: "沿著 5 道發光虛線從和菓子中心往外滑動，壓出五瓣分隔線。",
+  summer: "沿著 7 道星芒從中心往外滑動，壓出細長放射紋與金線花火。",
+  autumn: "先壓出斜向主葉脈，再沿兩側 4 條側脈壓出人字形葉脈。",
+  winter: "沿著背部兩道對稱弧線，壓出圓潤的背脊紋路。",
+};
+const PRESS_HINTS: Record<WagashiSeasonId, { guide: string; idle: string }> = {
+  spring: { guide: "お手本：中心から外へスライド", idle: "中心から外へスーッ" },
+  summer: { guide: "お手本：中心から外へスライド", idle: "中心から外へスーッ" },
+  autumn: { guide: "お手本：主脈 → 側脈", idle: "葉脈に沿ってスーッ" },
+  winter: { guide: "お手本：背中のカーブ", idle: "背中に沿ってスーッ" },
+};
 const EMPTY_STROKES: WagashiPressStroke[] = [];
 const EMPTY_GOLD: WagashiPoint[] = [];
 
@@ -146,7 +158,13 @@ function seasonYScale(seasonId: WagashiSeasonId, ny: number): number {
   return seasonId === "summer" && ny > 0 ? 1.08 : 1;
 }
 
-/** 四季基礎輪廓：春櫻五瓣、夏花火水滴、秋楓七褶、冬雪圓身。 */
+/** 秋楓葉面中央微凹，讓頂部像一片立體葉子而不是圓球。 */
+function seasonTopDip(seasonId: WagashiSeasonId, ny: number, radial: number): number {
+  if (seasonId !== "autumn") return 1;
+  return 1 - 0.07 * (1 - smoothstep(0.06, 0.42, radial)) * smoothstep(0.2, 0.9, ny);
+}
+
+/** 四季基礎輪廓：春櫻五瓣、夏花火水滴、秋楓五芒、冬雪圓身。 */
 function seasonRadialFactor(seasonId: WagashiSeasonId, theta: number, ny: number): number {
   switch (seasonId) {
     case "spring": {
@@ -162,7 +180,9 @@ function seasonRadialFactor(seasonId: WagashiSeasonId, theta: number, ny: number
     }
     case "autumn": {
       const weight = smoothstep(-0.45, 0.3, ny);
-      return 1 + 0.11 * Math.sin(7 * theta + ny * 1.5) * weight;
+      // |sin(2.5θ)| 的零點形成 5 個尖銳葉尖，谷部保持圓潤的楓葉星芒。
+      const star = 1 - Math.abs(Math.sin(2.5 * theta));
+      return 1 + 0.16 * (star * 2 - 1) * weight;
     }
     case "winter":
     default:
@@ -170,21 +190,21 @@ function seasonRadialFactor(seasonId: WagashiSeasonId, theta: number, ny: number
   }
 }
 
-/** 供金箔與三角棒貼合曲面的近似高度（含冬雪 Z 拉伸、夏花火頂部收尖）。 */
-function doughSurfaceY(x: number, z: number, seasonId: WagashiSeasonId): number {
+/** 供金箔與三角棒貼合曲面的近似高度；用局部方位角回推四季輪廓的半徑。 */
+function doughSurfaceY(x: number, z: number, seasonId: WagashiSeasonId, turnRad = 0): number {
   const zStretch = seasonZStretch(seasonId);
   const ratio = Math.min(1, Math.hypot(x / DOUGH_RADIUS, z / (DOUGH_RADIUS * zStretch)));
+  const theta = Math.atan2(z, x) + turnRad;
   let horizontal = ratio;
-  if (seasonId === "summer") {
-    // 水滴型頂部會收窄，數值回推水平半徑，避免三角棒與金箔浮空。
-    for (let iteration = 0; iteration < 4; iteration += 1) {
-      const ny = Math.sqrt(Math.max(0, 1 - horizontal * horizontal));
-      horizontal = Math.min(1, ratio / Math.max(0.4, seasonRadialFactor("summer", 0, ny)));
-    }
+  let ny = Math.sqrt(Math.max(0, 1 - horizontal * horizontal));
+  let factor = seasonRadialFactor(seasonId, theta, ny);
+  for (let iteration = 0; iteration < 4; iteration += 1) {
+    horizontal = Math.min(1, ratio / Math.max(0.45, factor));
+    ny = Math.sqrt(Math.max(0, 1 - horizontal * horizontal));
+    factor = seasonRadialFactor(seasonId, theta, ny);
   }
-  const ny = Math.sqrt(Math.max(0, 1 - horizontal * horizontal));
-  const factor = seasonId === "summer" ? seasonRadialFactor("summer", 0, ny) : 1;
-  return DOUGH_CENTER_Y + ny * factor * DOUGH_RADIUS * DOUGH_FLATTEN * seasonYScale(seasonId, ny);
+  const dip = seasonTopDip(seasonId, ny, horizontal);
+  return DOUGH_CENTER_Y + ny * factor * DOUGH_RADIUS * DOUGH_FLATTEN * seasonYScale(seasonId, ny) * dip;
 }
 
 /** 正規化 XZ 座標 → 四季輪廓上的實際表面點。 */
@@ -192,9 +212,10 @@ function seasonSurfacePoint(seasonId: WagashiSeasonId, ux: number, uz: number): 
   const horizontal = Math.min(0.999, Math.hypot(ux, uz));
   const ny = Math.sqrt(Math.max(0, 1 - horizontal * horizontal));
   const factor = seasonRadialFactor(seasonId, Math.atan2(uz, ux), ny);
+  const dip = seasonTopDip(seasonId, ny, horizontal);
   return [
     ux * factor * DOUGH_RADIUS,
-    DOUGH_CENTER_Y + ny * factor * DOUGH_RADIUS * DOUGH_FLATTEN * seasonYScale(seasonId, ny) + 0.014,
+    DOUGH_CENTER_Y + ny * factor * DOUGH_RADIUS * DOUGH_FLATTEN * seasonYScale(seasonId, ny) * dip + 0.014,
     uz * factor * DOUGH_RADIUS * seasonZStretch(seasonId),
   ];
 }
@@ -247,7 +268,7 @@ function radialStroke(
   };
 }
 
-/** 秋楓：1 條斜向主葉脈 + 兩側各 2 條斜側脈。 */
+/** 秋楓：1 條微彎斜向主葉脈 + 兩側各 2 條朝葉尖斜出的側脈（人字形）。 */
 function autumnVeinStrokes(): SurfaceStroke[] {
   const start: [number, number] = [-0.62, -0.42];
   const end: [number, number] = [0.62, 0.38];
@@ -255,26 +276,38 @@ function autumnVeinStrokes(): SurfaceStroke[] {
   const dz = end[1] - start[1];
   const length = Math.hypot(dx, dz) || 1;
   const normal: [number, number] = [-dz / length, dx / length];
+  const mainPoints: [number, number][] = [
+    start,
+    clampPoint([start[0] + dx * 0.33 + normal[0] * 0.06, start[1] + dz * 0.33 + normal[1] * 0.06]),
+    clampPoint([start[0] + dx * 0.66 + normal[0] * 0.06, start[1] + dz * 0.66 + normal[1] * 0.06]),
+    end,
+  ];
   const strokes: SurfaceStroke[] = [{
-    points: [start, end],
+    points: mainPoints,
     width: 0.07,
     depth: 0.06,
     ridge: 0,
     strength: 1,
   }];
   const branches: { t: number; side: 1 | -1; length: number }[] = [
-    { t: 0.34, side: 1, length: 0.3 },
-    { t: 0.6, side: 1, length: 0.26 },
-    { t: 0.44, side: -1, length: 0.28 },
-    { t: 0.7, side: -1, length: 0.24 },
+    { t: 0.3, side: 1, length: 0.3 },
+    { t: 0.56, side: 1, length: 0.26 },
+    { t: 0.42, side: -1, length: 0.28 },
+    { t: 0.68, side: -1, length: 0.24 },
   ];
   branches.forEach((branch) => {
-    const origin = lerpPoint(start, end, branch.t);
+    const { point, tangent } = samplePolyline(mainPoints, branch.t);
+    const tangentLength = Math.hypot(tangent[0], tangent[1]) || 1;
+    const tx = tangent[0] / tangentLength;
+    const tz = tangent[1] / tangentLength;
+    const dirX = -tz * branch.side + tx * 0.55;
+    const dirZ = tx * branch.side + tz * 0.55;
+    const dirLength = Math.hypot(dirX, dirZ) || 1;
     const tip = clampPoint([
-      origin[0] + normal[0] * branch.length * branch.side,
-      origin[1] + normal[1] * branch.length * branch.side,
+      point[0] + (dirX / dirLength) * branch.length,
+      point[1] + (dirZ / dirLength) * branch.length,
     ]);
-    strokes.push({ points: [origin, tip], width: 0.05, depth: 0.045, ridge: 0, strength: 1 });
+    strokes.push({ points: [point, tip], width: 0.05, depth: 0.045, ridge: 0, strength: 1 });
   });
   return strokes;
 }
@@ -336,7 +369,8 @@ function buildCarvedStrokes(
     const strength = clamp(revealed - index, 0, 1);
     if (strength > 0) list.push({ ...target, strength });
   });
-  if (preview && preview.length > 0.02) {
+  // 夏花火的星芒是放射狀，保留即時預覽；秋葉脈／冬背脊不用中心放射線。
+  if (seasonId === "summer" && preview && preview.length > 0.02) {
     list.push(radialStroke(preview.angle, preview.length, 0.06, 0.03, 0, 0.4));
   }
   return list;
@@ -592,10 +626,23 @@ function NerikiriDough({
     const colors = new Float32Array(base.length);
     for (let index = 0; index < base.length; index += 3) {
       const length = Math.hypot(base[index], base[index + 1], base[index + 2]) || 1;
+      const nx = base[index] / length;
       const ny = base[index + 1] / length;
-      const t = clamp((ny + 0.3) / 1.3, 0, 1);
-      const gradient = mixHex(season.accentColor, season.petalColor, t);
-      const [red, green, blue] = hexToRgb(mixHex(gradient, "#ffffff", Math.max(0, t - 0.45) * 0.55));
+      const nz = base[index + 2] / length;
+      let color: string;
+      if (season.id === "autumn") {
+        // 秋楓雙層暈染：中心金黃 → 中段橙 → 葉尖楓紅。
+        const radial = Math.hypot(nx, nz);
+        const tip = Math.max(0, Math.cos(5 * Math.atan2(nz, nx))) * smoothstep(0.2, 0.95, radial);
+        const t = clamp(smoothstep(0.08, 0.95, radial) * 0.8 + tip * 0.25, 0, 1);
+        const warm = mixHex("#f8d98a", "#d96a2f", smoothstep(0.15, 0.8, t));
+        color = mixHex(warm, "#a92f1c", smoothstep(0.62, 1, t));
+      } else {
+        const t = clamp((ny + 0.3) / 1.3, 0, 1);
+        const gradient = mixHex(season.accentColor, season.petalColor, t);
+        color = mixHex(gradient, "#ffffff", Math.max(0, t - 0.45) * 0.55);
+      }
+      const [red, green, blue] = hexToRgb(color);
       colors[index] = red;
       colors[index + 1] = green;
       colors[index + 2] = blue;
@@ -612,8 +659,10 @@ function NerikiriDough({
       const ny = base[index + 1] / length;
       const nz = base[index + 2] / length;
       const factor = doughRadiusFactor(nx, ny, nz, progress, seed, season.id, strokes, centralDimple);
+      const radial = Math.sqrt(Math.max(0, 1 - ny * ny));
       positions[index] = nx * factor * DOUGH_RADIUS;
-      positions[index + 1] = ny * factor * DOUGH_RADIUS * DOUGH_FLATTEN * seasonYScale(season.id, ny);
+      positions[index + 1] = ny * factor * DOUGH_RADIUS * DOUGH_FLATTEN
+        * seasonYScale(season.id, ny) * seasonTopDip(season.id, ny, radial);
       positions[index + 2] = nz * factor * DOUGH_RADIUS * seasonZStretch(season.id);
     }
     attribute.needsUpdate = true;
@@ -712,12 +761,22 @@ function SeasonDetails({ seasonId, pressProgress }: { seasonId: WagashiSeasonId;
   return null;
 }
 
-function BambooPress({ angle, length, seasonId }: { angle: number; length: number; seasonId: WagashiSeasonId }) {
+function BambooPress({
+  angle,
+  length,
+  seasonId,
+  turnRad,
+}: {
+  angle: number;
+  length: number;
+  seasonId: WagashiSeasonId;
+  turnRad: number;
+}) {
   const radians = (angle * Math.PI) / 180;
   const radius = 0.1 + clamp(length, 0, 1) * 0.84;
   const x = Math.cos(radians) * radius * DOUGH_RADIUS;
   const z = Math.sin(radians) * radius * DOUGH_RADIUS;
-  const y = doughSurfaceY(x, z, seasonId) + 0.012;
+  const y = doughSurfaceY(x, z, seasonId, turnRad) + 0.012;
 
   return <group position={[x, y, z]} rotation={[0, -radians, 0]}>
     <group rotation={[0, 0, 0.22]}>
@@ -816,14 +875,22 @@ function GhostPressTutorial({ active, seasonId }: { active: boolean; seasonId: W
   </group>;
 }
 
-function GoldFlakes({ placements, seasonId }: { placements: WagashiPoint[]; seasonId: WagashiSeasonId }) {
+function GoldFlakes({
+  placements,
+  seasonId,
+  turnRad,
+}: {
+  placements: WagashiPoint[];
+  seasonId: WagashiSeasonId;
+  turnRad: number;
+}) {
   const zStretch = seasonZStretch(seasonId);
   const topScale = seasonTopScale(seasonId);
   return <group>
     {placements.map((point, index) => {
       const x = ((point.x - 100) / 56) * DOUGH_RADIUS * 0.9;
       const z = ((point.y - 100) / 56) * DOUGH_RADIUS * 0.9;
-      const y = doughSurfaceY(x, z, seasonId) + 0.012;
+      const y = doughSurfaceY(x, z, seasonId, turnRad) + 0.012;
       const normal = new THREE.Vector3(
         x / (DOUGH_RADIUS * DOUGH_RADIUS),
         (y - DOUGH_CENTER_Y) / ((DOUGH_RADIUS * DOUGH_FLATTEN * topScale) ** 2),
@@ -915,8 +982,13 @@ function WagashiScene({
       <SeasonDetails seasonId={season.id} pressProgress={pressProgress} />
       {step === "press" && <GhostPressTutorial active={tutorialActive} seasonId={season.id} />}
     </group>
-    {step === "press" && pressPreview && <BambooPress angle={pressPreview.angle - turntableDeg} length={pressPreview.length} seasonId={season.id} />}
-    <GoldFlakes placements={goldPlacements} seasonId={season.id} />
+    {step === "press" && pressPreview && <BambooPress
+      angle={pressPreview.angle - turntableDeg}
+      length={pressPreview.length}
+      seasonId={season.id}
+      turnRad={turnRad}
+    />}
+    <GoldFlakes placements={goldPlacements} seasonId={season.id} turnRad={turnRad} />
 
     {completed && <OrbitControls
       makeDefault
@@ -1356,7 +1428,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
 
     {step === "press" && season && state && <div className="craft-step-panel">
       <p className="craft-step-copy">
-        沿著發光虛線從和菓子中心往外滑動，用三角棒壓出立體花瓣（{state.pressStrokes.length} / {WAGASHI_PRESS_TARGET} 道）。需要檢查側面凹痕時，點右下角「🔄 轉動木盤」。
+        {use3d ? PRESS_INSTRUCTIONS[season.id] : "沿著引導線壓出這款和菓子的紋路。"}（{state.pressStrokes.length} / {WAGASHI_PRESS_TARGET} 道）。需要檢查側面凹痕時，點右下角「🔄 轉動木盤」。
         <span className="craft-ja">三角棒で模様を押します。</span>
       </p>
       <div className="craft-stage">
@@ -1374,7 +1446,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
               turntableDeg={turntableDeg}
               tutorialActive={tutorialActive}
               interactive
-              hint={tutorialActive ? "お手本：中心から外へスライド" : "中心から外へスーッ"}
+              hint={tutorialActive ? PRESS_HINTS[season.id].guide : PRESS_HINTS[season.id].idle}
               showTurnButton
               onTurn={handleTurnBoard}
               onPointerDown={handlePressDown}
