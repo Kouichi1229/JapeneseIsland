@@ -1204,3 +1204,8 @@ export interface PrefectureCultureItem {
     *   三大分頁按鈕（`基本情報`、`美食與名勝`、`祭典與文化`）與「前往特產店」按鈕高度至少 `44px`（符合行動端無障礙觸控標準），防止手指誤觸。
 *   **地圖點擊測驗（`PrefectureMapQuiz.tsx`）手機適配：**
     *   手機直向螢幕下，頂部 4 格狀態卡改為 `2×2` 緊湊網格排列，將更多垂直空間留給互動日本地圖；針對東京、香川、大阪、沖繩等小面積縣市，擴大 SVG 隱形點擊感應熱區（`pointer-events` 透明外擴邊框），確保手機單手拇指點擊精準不誤判。
+
+	#### 規格修訂：移除「前往特產店」跳轉按鍵（Deprecated）
+*   **變更說明：** 原第 4.1 節、第 7.1 節及第 8.2 節提及之「前往特產店（`hasSpecialtyShop` / `specialtyShopId`）」快捷跳轉按鈕已正式移除。本島嶼定位為純粹之地理與日語文化學習島，不提供特產店傳送功能。
+*   **對 OpenHands 的強制約束：** 實作或修改 `PrefectureInfoPanel.tsx` 時，**嚴禁重新加回「前往特產店」按鈕**；`PrefectureCultureItem` 型別中的 `hasSpecialtyShop` 與 `specialtyShopId` 僅保留為選填相容欄位（向後相容既有資料測試），UI 一律不渲染相關按鍵。
+
