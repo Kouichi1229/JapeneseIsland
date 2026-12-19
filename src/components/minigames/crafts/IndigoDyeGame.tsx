@@ -81,27 +81,41 @@ function smoothClosedPath(points: Point[]): string {
  */
 function buildPinchedClothPath(fold: IndigoFoldType, bands: IndigoBand[]): string {
   const base = clothBasePoints(fold);
-  const centers = bands.map((band) => ({ x: band.x * CLOTH_VIEW.w, y: band.y * CLOTH_VIEW.h, tension: band.tension }));
+  const centers = bands.map((band) => {
+    const radians = (band.angle * Math.PI) / 180;
+    return {
+      x: band.x * CLOTH_VIEW.w,
+      y: band.y * CLOTH_VIEW.h,
+      tension: band.tension,
+      cos: Math.cos(radians),
+      sin: Math.sin(radians),
+    };
+  });
   const samples: Point[] = [];
-  const perEdge = 10;
+  const perEdge = 12;
   for (let edge = 0; edge < base.length; edge += 1) {
     const from = base[edge];
     const to = base[(edge + 1) % base.length];
     for (let step = 0; step < perEdge; step += 1) {
       const ratio = step / perEdge;
       const point = { x: from.x + (to.x - from.x) * ratio, y: from.y + (to.y - from.y) * ratio };
-      let nearest: { x: number; y: number; tension: number } | null = null;
-      let nearestDistance = 52;
+      let nearest: (typeof centers)[number] | null = null;
+      let nearestDistance = 54;
       for (const center of centers) {
-        const distance = Math.hypot(center.x - point.x, center.y - point.y);
+        const dx = center.x - point.x;
+        const dy = center.y - point.y;
+        // 沿綁線方向的影響範圍較長，垂直方向較窄：斜綁時凹陷會順著綁線延伸。
+        const along = dx * center.cos + dy * center.sin;
+        const across = -dx * center.sin + dy * center.cos;
+        const distance = Math.hypot(across, along * 0.52);
         if (distance < nearestDistance) {
           nearestDistance = distance;
           nearest = center;
         }
       }
       if (nearest) {
-        const falloff = 1 - nearestDistance / 52;
-        const pull = falloff * falloff * (8 + nearest.tension * 12);
+        const falloff = 1 - nearestDistance / 54;
+        const pull = falloff * falloff * (9 + nearest.tension * 13);
         const length = Math.max(0.001, Math.hypot(nearest.x - point.x, nearest.y - point.y));
         samples.push({
           x: point.x + ((nearest.x - point.x) / length) * pull,
@@ -421,7 +435,7 @@ export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps)
 
     {step === "tie" && fold && foldType && <div className="craft-step-panel">
       <p className="craft-step-copy">
-        用手指或滑鼠從布的一側拉到另一側：拉得越長，橡皮筋越細越緊。放開就「ギュッ！」箍住布。
+        用手指或滑鼠從布的一側往任意方向拉出綁線：橫向、縱向或斜角交叉都可以，最多綁 {INDIGO_MAX_BANDS} 條。拖曳時布面會亮起預覽綁線，拉得越長越緊越亮。放開就「ギュッ！」箍住布。
         <span className="craft-ja">輪ゴムで縛ります。</span>
       </p>
       <div className="craft-stage">
@@ -494,7 +508,7 @@ export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps)
             </svg>}
         <CraftBurstLayer bursts={bursts} />
       </div>
-      <p className="craft-note">已綁 {bands.length} / {INDIGO_MAX_BANDS} 條・每條的位置與角度都會影響展開後的防染白紋</p>
+      <p className="craft-note">已綁 {bands.length} / {INDIGO_MAX_BANDS} 條・每條的角度、位置與緊度都會改變展開後的防染白紋（交叉綁會多出星芒）</p>
       <div className="craft-button-row">
         <button
           type="button"
@@ -709,6 +723,7 @@ function ElasticGuide({ start, current }: { start: Point; current: Point }) {
   const dx = current.x - start.x;
   const dy = current.y - start.y;
   const distance = Math.hypot(dx, dy);
+  const tension = clamp((distance - TIE_MIN_DISTANCE) / 110, 0.12, 1);
   const thickness = clamp(9 - distance / 16, 2, 9);
   const normalX = distance > 0 ? -dy / distance : 0;
   const normalY = distance > 0 ? dx / distance : 0;
@@ -719,11 +734,12 @@ function ElasticGuide({ start, current }: { start: Point; current: Point }) {
   };
   const d = `M ${start.x} ${start.y} Q ${mid.x} ${mid.y} ${current.x} ${current.y}`;
   return <g pointerEvents="none">
+    <path d={d} fill="none" stroke="#ffd58a" strokeWidth={thickness + 6} strokeLinecap="round" opacity={0.1 + tension * 0.3} />
     <path d={d} fill="none" stroke="#6b4a2c" strokeWidth={thickness + 1.5} strokeLinecap="round" opacity="0.35" />
     <path d={d} fill="none" stroke="#b9803f" strokeWidth={thickness} strokeLinecap="round" opacity="0.95" />
-    <path d={d} fill="none" stroke="#f0d6b4" strokeWidth={Math.max(1, thickness * 0.32)} strokeLinecap="round" opacity="0.9" />
+    <path d={d} fill="none" stroke="#fff0d0" strokeWidth={Math.max(1, thickness * 0.32)} strokeLinecap="round" opacity={0.6 + tension * 0.4} />
     <circle cx={start.x} cy={start.y} r={4.5} fill="#8a5a30" />
-    <circle cx={current.x} cy={current.y} r={4.5} fill="#8a5a30" />
+    <circle cx={current.x} cy={current.y} r={4.5 + tension * 1.5} fill="#8a5a30" />
   </g>;
 }
 
@@ -745,8 +761,63 @@ function FoldDiagram({ fold }: { fold: IndigoFoldType }) {
   </svg>;
 }
 
+const PATTERN_SIZE = 200;
+
+interface BandMark {
+  cx: number;
+  cy: number;
+  angle: number;
+  length: number;
+  width: number;
+  tension: number;
+}
+
+/** 把每條橡皮筋的角度／位置／緊度換算成展開後的防染條紋幾何。 */
+function bandMarks(pattern: IndigoPattern): BandMark[] {
+  return pattern.bands.map((band) => ({
+    cx: band.x * PATTERN_SIZE,
+    cy: band.y * PATTERN_SIZE,
+    angle: band.angle,
+    length: 26 + band.tension * 42,
+    width: 4.5 + band.tension * 7.5,
+    tension: band.tension,
+  }));
+}
+
+/** 兩條綁線交會處的雙重防染星芒：交叉綁法會多出這塊亮白。 */
+function bandCrossings(marks: BandMark[]): { x: number; y: number; r: number }[] {
+  const crossings: { x: number; y: number; r: number }[] = [];
+  for (let first = 0; first < marks.length; first += 1) {
+    for (let second = first + 1; second < marks.length; second += 1) {
+      const a = marks[first];
+      const b = marks[second];
+      const aRadians = (a.angle * Math.PI) / 180;
+      const bRadians = (b.angle * Math.PI) / 180;
+      const ax = Math.cos(aRadians);
+      const ay = Math.sin(aRadians);
+      const bx = Math.cos(bRadians);
+      const by = Math.sin(bRadians);
+      const determinant = ax * by - ay * bx;
+      if (Math.abs(determinant) < 0.12) continue;
+      const dx = b.cx - a.cx;
+      const dy = b.cy - a.cy;
+      const along = (dx * by - dy * bx) / determinant;
+      const across = (dx * ay - dy * ax) / determinant;
+      if (Math.abs(along) > a.length * 0.5 || Math.abs(across) > b.length * 0.5) continue;
+      crossings.push({
+        x: a.cx + ax * along,
+        y: a.cy + ay * along,
+        r: 3.5 + Math.min(a.tension, b.tension) * 5,
+      });
+    }
+  }
+  return crossings;
+}
+
 function IndigoPatternSvg({ pattern }: { pattern: IndigoPattern }) {
   const deep = pattern.dyeLevel === "deep";
+  const marks = bandMarks(pattern);
+  const crossings = bandCrossings(marks);
   return <svg
     viewBox={pattern.viewBox}
     className="indigo-pattern-svg"
@@ -798,6 +869,41 @@ function IndigoPatternSvg({ pattern }: { pattern: IndigoPattern }) {
           />;
       })}
     </g>
+    <g pointerEvents="none">
+      {marks.map((mark, index) => <g
+        key={`mark-${index}`}
+        transform={`translate(${mark.cx} ${mark.cy}) rotate(${mark.angle})`}
+      >
+        <path
+          d={`M ${-mark.length / 2} 0 Q 0 ${-mark.width} ${mark.length / 2} 0 Q 0 ${mark.width} ${-mark.length / 2} 0 Z`}
+          fill="url(#indigo-resist)"
+          opacity={0.2 + mark.tension * 0.42}
+        />
+        <path
+          d={`M ${-mark.length * 0.46} 0 L ${mark.length * 0.46} 0`}
+          stroke="#ffffff"
+          strokeWidth={0.9 + mark.tension * 1.4}
+          strokeLinecap="round"
+          opacity={0.5 + mark.tension * 0.4}
+        />
+        {[-1, 1].map((sign) => <path
+          key={`seep-${sign}`}
+          d={`M ${sign * mark.length * 0.3} ${-mark.width * 0.9} L ${sign * mark.length * 0.3} ${mark.width * 0.9}`}
+          stroke="#ffffff"
+          strokeWidth={0.8 + mark.tension * 0.8}
+          strokeLinecap="round"
+          opacity={0.24 + mark.tension * 0.34}
+        />)}
+      </g>)}
+      {crossings.map((cross, index) => <circle
+        key={`cross-${index}`}
+        cx={cross.x}
+        cy={cross.y}
+        r={cross.r}
+        fill="#ffffff"
+        opacity={0.72}
+      />)}
+    </g>
   </svg>;
 }
 
@@ -814,7 +920,10 @@ const HANGING_CLOTH_W = 1.42;
 const HANGING_CLOTH_H = 1.5;
 const HANGING_CLOTH_CENTER_Y = RACK_BAR_Y - HANGING_CLOTH_H / 2 - 0.02;
 const CLOTH_LENGTH = 1.34;
-const CLOTH_BAND_SPREAD_Y = 0.34;
+const CLOTH_BAND_SPREAD_Y = 0.58;
+/** 預覽綁線與橡皮筋環的取樣密度。 */
+const BAND_LOOP_SAMPLES = 22;
+const GUIDE_SAMPLES = 18;
 
 const VAT_STAVES = Array.from({ length: 12 }, (_, index) => (index / 12) * Math.PI * 2);
 const DROPLET_COUNT = 26;
@@ -1079,45 +1188,241 @@ function buildFoldGeometry(foldType: IndigoFoldType): THREE.BufferGeometry {
   return geometry;
 }
 
-function RubberBands({ bands }: { bands: IndigoBand[] }) {
+interface BandFrame {
+  cx: number;
+  cy: number;
+  ux: number;
+  uy: number;
+  nx: number;
+  ny: number;
+}
+
+/** 把 2D 綁帶（位置＋角度）換算成布塊的局部座標框架。 */
+function bandFrame(band: IndigoBand): BandFrame {
+  const radians = (band.angle * Math.PI) / 180;
+  return {
+    cx: (band.x - 0.5) * CLOTH_LENGTH,
+    cy: (0.5 - band.y) * CLOTH_BAND_SPREAD_Y,
+    ux: Math.cos(radians),
+    uy: Math.sin(radians),
+    nx: -Math.sin(radians),
+    ny: Math.cos(radians),
+  };
+}
+
+/**
+ * 布面被勒進去的深度（0–1）。離綁線越近、緊度越高，凹痕越深；
+ * 凹痕沿 angle 的方向延伸，所以斜綁與交叉綁都會留下各自的勒痕。
+ */
+function bandPinch(frame: BandFrame, x: number, y: number, tension: number): number {
+  const across = (x - frame.cx) * frame.nx + (y - frame.cy) * frame.ny;
+  const width = 0.052 + (1 - tension) * 0.036;
+  const falloff = Math.max(0, 1 - Math.abs(across) / width);
+  const smooth = falloff * falloff * (3 - 2 * falloff);
+  return smooth * (0.46 + tension * 0.54);
+}
+
+/** 沿 Z 軸往布面打一條射線，取得該點的布料表面高度。 */
+function surfaceZ(probe: THREE.Mesh, raycaster: THREE.Raycaster, x: number, y: number, from: 1 | -1): number | null {
+  raycaster.set(new THREE.Vector3(x, y, from * 1.6), new THREE.Vector3(0, 0, -from));
+  const hit = raycaster.intersectObject(probe, false)[0];
+  return hit ? hit.point.z : null;
+}
+
+/**
+ * 用射線量出布塊在綁線方向的弦長，再沿上／下表面取樣，
+ * 組出一圈真正貼著布面的橡皮筋（不再是懸空的呼拉圈）。
+ * 環的半徑會依緊度縮小，並沉入頂點 pinch 造成的凹痕。
+ */
+function buildBandLoop(probe: THREE.Mesh, band: IndigoBand): THREE.BufferGeometry | null {
+  const frame = bandFrame(band);
+  const raycaster = new THREE.Raycaster();
+  raycaster.far = 3.4;
+
+  const origin = new THREE.Vector3(frame.cx, frame.cy, 0);
+  raycaster.set(origin, new THREE.Vector3(frame.ux, frame.uy, 0));
+  const forward = raycaster.intersectObject(probe, false)[0];
+  raycaster.set(origin, new THREE.Vector3(-frame.ux, -frame.uy, 0));
+  const backward = raycaster.intersectObject(probe, false)[0];
+  // 綁線不一定穿過布塊正中，前後弦長要分開量，環才會貼滿整個斷面。
+  const headDistance = forward?.distance ?? 0.2;
+  const tailDistance = backward?.distance ?? 0.2;
+  if (!Number.isFinite(headDistance) || !Number.isFinite(tailDistance)) return null;
+  if (headDistance < 0.02 || tailDistance < 0.02) return null;
+
+  const radius = 0.021 + band.tension * 0.008;
+  const sink = 1 - (0.46 + band.tension * 0.54) * 0.5;
+  const top: THREE.Vector3[] = [];
+  const bottom: THREE.Vector3[] = [];
+  for (let index = 0; index <= BAND_LOOP_SAMPLES; index += 1) {
+    const ratio = index / BAND_LOOP_SAMPLES;
+    const along = (-tailDistance + (tailDistance + headDistance) * ratio) * 0.97;
+    const x = frame.cx + frame.ux * along;
+    const y = frame.cy + frame.uy * along;
+    const up = surfaceZ(probe, raycaster, x, y, 1) ?? 0.02;
+    const down = surfaceZ(probe, raycaster, x, y, -1) ?? -0.02;
+    top.push(new THREE.Vector3(x, y, up * sink + radius * 0.55));
+    bottom.push(new THREE.Vector3(x, y, down * sink - radius * 0.55));
+  }
+
+  // 兩端各補一個中點，讓環繞過布邊時圓滑收口而不是硬折。
+  const capOut = radius * 1.1;
+  const head = top[top.length - 1];
+  const tail = bottom[bottom.length - 1];
+  const startTop = top[0];
+  const startBottom = bottom[0];
+  const endCap = new THREE.Vector3(
+    head.x + frame.ux * capOut,
+    head.y + frame.uy * capOut,
+    (head.z + tail.z) / 2,
+  );
+  const startCap = new THREE.Vector3(
+    startTop.x - frame.ux * capOut,
+    startTop.y - frame.uy * capOut,
+    (startTop.z + startBottom.z) / 2,
+  );
+
+  const center = new THREE.Vector3(frame.cx, frame.cy, 0);
+  const points = [...top, endCap, ...bottom.slice().reverse(), startCap]
+    .map((point) => point.clone().sub(center));
+  const curve = new THREE.CatmullRomCurve3(points, true, "catmullrom", 0.32);
+  return new THREE.TubeGeometry(curve, 96, radius, 6, true);
+}
+
+function RubberBand({ probe, band }: { probe: THREE.Mesh; band: IndigoBand }) {
+  const frame = useMemo(() => bandFrame(band), [band]);
+  const loop = useMemo(() => buildBandLoop(probe, band), [probe, band]);
+  const meshRef = useRef<THREE.Mesh>(null);
+  const age = useRef(0);
+
+  useEffect(() => () => loop?.dispose(), [loop]);
+
+  useFrame((_, delta) => {
+    age.current = Math.min(1, age.current + delta * 3.4);
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    // 放開瞬間略大的環「ギュッ！」彈性收縮回布面。
+    const decay = Math.exp(-age.current * 7.5);
+    mesh.scale.setScalar(1 + decay * 0.3 * Math.cos(age.current * 13));
+  });
+
+  if (!loop) return null;
+  return <mesh ref={meshRef} geometry={loop} position={[frame.cx, frame.cy, 0]}>
+    <meshStandardMaterial
+      color="#c98d4e"
+      roughness={0.58 - band.tension * 0.12}
+      metalness={0.05}
+      emissive="#6b3f14"
+      emissiveIntensity={0.16 + band.tension * 0.24}
+    />
+  </mesh>;
+}
+
+function RubberBands({ probe, bands }: { probe: THREE.Mesh; bands: IndigoBand[] }) {
   return <group>
-    {bands.map((band, index) => {
-      const x = (band.x - 0.5) * CLOTH_LENGTH;
-      const y = (0.5 - band.y) * CLOTH_BAND_SPREAD_Y;
-      const radius = 0.36 + (1 - band.tension) * 0.04;
-      return <mesh
-        key={`rubber-${index}`}
-        position={[x, y, 0]}
-        rotation={[0, Math.PI / 2, (band.angle * Math.PI) / 180 * 0.16]}
-      >
-        <torusGeometry args={[radius, 0.024 + band.tension * 0.01, 6, 18]} />
-        <meshStandardMaterial color="#c98d4e" roughness={0.62} metalness={0.05} />
-      </mesh>;
-    })}
+    {bands.map((band, index) => <RubberBand key={`rubber-${index}`} probe={probe} band={band} />)}
   </group>;
 }
 
-function ElasticGuide3D({ start, current }: { start: Point; current: Point }) {
+interface GuideShape {
+  tension: number;
+  tube: THREE.BufferGeometry;
+  halo: THREE.BufferGeometry;
+  ends: THREE.Vector3[];
+}
+
+/** 拖曳中的即時預覽：沿布面投影出一條發光綁線，拉得越長越細越亮。 */
+function buildGuide(probe: THREE.Mesh, start: Point, current: Point): GuideShape | null {
   const toLocal = (point: Point) => ({
     x: (point.x / CLOTH_VIEW.w - 0.5) * CLOTH_LENGTH,
     y: (0.5 - point.y / CLOTH_VIEW.h) * CLOTH_BAND_SPREAD_Y,
   });
   const from = toLocal(start);
   const to = toLocal(current);
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const length = Math.hypot(dx, dy);
-  if (length < 0.001) return null;
-  const angle = Math.atan2(dy, dx);
-  const thickness = clamp(0.03 - length / 40, 0.008, 0.03);
+  const length = Math.hypot(to.x - from.x, to.y - from.y);
+  if (length < 0.004) return null;
+
+  const raycaster = new THREE.Raycaster();
+  raycaster.far = 3.4;
+  const heights: Array<number | null> = [];
+  for (let index = 0; index <= GUIDE_SAMPLES; index += 1) {
+    const ratio = index / GUIDE_SAMPLES;
+    const x = from.x + (to.x - from.x) * ratio;
+    const y = from.y + (to.y - from.y) * ratio;
+    heights.push(surfaceZ(probe, raycaster, x, y, 1));
+  }
+  // 起點落在布外時，沿用最近的命中高度，避免預覽線穿進布裡。
+  const firstHit = heights.findIndex((height) => height !== null);
+  if (firstHit < 0) return null;
+  const filled = heights.map((height, index) => {
+    if (height !== null) return height;
+    const fallback = index < firstHit
+      ? heights[firstHit]
+      : heights.slice(0, index).reverse().find((entry) => entry !== null);
+    return fallback ?? 0.02;
+  });
+  const points = filled.map((height, index) => {
+    const ratio = index / GUIDE_SAMPLES;
+    return new THREE.Vector3(
+      from.x + (to.x - from.x) * ratio,
+      from.y + (to.y - from.y) * ratio,
+      height + 0.026,
+    );
+  });
+
+  const tension = clamp(
+    (length - (TIE_MIN_DISTANCE / CLOTH_VIEW.w) * CLOTH_LENGTH) / ((110 / CLOTH_VIEW.w) * CLOTH_LENGTH),
+    0.12,
+    1,
+  );
+  const curve = new THREE.CatmullRomCurve3(points, false, "catmullrom", 0.28);
+  const radius = 0.032 - tension * 0.015;
+  return {
+    tension,
+    tube: new THREE.TubeGeometry(curve, 40, radius, 6, false),
+    halo: new THREE.TubeGeometry(curve, 40, radius * 2.3, 6, false),
+    ends: [points[0], points[points.length - 1]],
+  };
+}
+
+function ElasticGuide3D({ probe, start, current }: { probe: THREE.Mesh; start: Point; current: Point }) {
+  const guide = useMemo(() => buildGuide(probe, start, current), [probe, start, current]);
+  const coreRef = useRef<THREE.MeshStandardMaterial>(null);
+
+  useEffect(() => () => {
+    guide?.tube.dispose();
+    guide?.halo.dispose();
+  }, [guide]);
+
+  useFrame(({ clock }) => {
+    if (!coreRef.current || !guide) return;
+    coreRef.current.emissiveIntensity = 1.1 + guide.tension * 2.6 + Math.sin(clock.elapsedTime * 11) * 0.18;
+  });
+
+  if (!guide) return null;
   return <group>
-    <mesh position={[(from.x + to.x) / 2, (from.y + to.y) / 2, 0.2]} rotation={[0, 0, angle - Math.PI / 2]}>
-      <cylinderGeometry args={[thickness, thickness, length, 5]} />
-      <meshStandardMaterial color="#c98d4e" roughness={0.6} />
+    <mesh geometry={guide.tube}>
+      <meshStandardMaterial
+        ref={coreRef}
+        color="#e2a765"
+        emissive="#ffb84d"
+        emissiveIntensity={1.4}
+        roughness={0.36}
+        metalness={0.06}
+      />
     </mesh>
-    {[from, to].map((point, index) => <mesh key={`guide-end-${index}`} position={[point.x, point.y, 0.2]}>
-      <sphereGeometry args={[0.026, 6, 5]} />
-      <meshStandardMaterial color="#8a5a30" roughness={0.7} />
+    <mesh geometry={guide.halo}>
+      <meshBasicMaterial
+        color="#ffd58a"
+        transparent
+        opacity={0.1 + guide.tension * 0.24}
+        blending={THREE.AdditiveBlending}
+        depthWrite={false}
+      />
+    </mesh>
+    {guide.ends.map((point, index) => <mesh key={`guide-end-${index}`} position={[point.x, point.y, point.z]}>
+      <sphereGeometry args={[0.022 + guide.tension * 0.012, 8, 6]} />
+      <meshStandardMaterial color="#fff0d0" emissive="#ffb84d" emissiveIntensity={1.2 + guide.tension} roughness={0.4} />
     </mesh>)}
   </group>;
 }
@@ -1174,25 +1479,42 @@ function FoldedCloth({
     () => Float32Array.from(geometry.attributes.position.array as ArrayLike<number>),
     [geometry],
   );
+  // 未變形的參考布塊：只拿來做射線量測，確保橡皮筋環不會因為勒痕而抖動。
+  const probe = useMemo(() => new THREE.Mesh(
+    buildFoldGeometry(foldType),
+    new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }),
+  ), [foldType]);
   const materialRef = useRef<THREE.MeshStandardMaterial>(null);
   const groupRef = useRef<THREE.Group>(null);
   const popRef = useRef(1);
 
+  useEffect(() => () => {
+    probe.geometry.dispose();
+    (probe.material as THREE.Material).dispose();
+  }, [probe]);
+
   useLayoutEffect(() => {
     const position = geometry.attributes.position as THREE.BufferAttribute;
+    const frames = bands.map(bandFrame);
     for (let index = 0; index < position.count; index += 1) {
       const bx = basePositions[index * 3];
       const by = basePositions[index * 3 + 1];
       const bz = basePositions[index * 3 + 2];
-      let pinch = 0;
-      for (const band of bands) {
-        const bandX = (band.x - 0.5) * CLOTH_LENGTH;
-        const bandY = (0.5 - band.y) * CLOTH_BAND_SPREAD_Y;
-        const falloff = Math.max(0, 1 - Math.abs(bx - bandX) / 0.24)
-          * Math.max(0.25, 1 - Math.abs(by - bandY) / 0.46);
-        pinch = Math.max(pinch, falloff * (0.18 + band.tension * 0.42));
+      let offsetX = 0;
+      let offsetY = 0;
+      let squeeze = 1;
+      for (let band = 0; band < bands.length; band += 1) {
+        const frame = frames[band];
+        const amount = bandPinch(frame, bx, by, bands[band].tension);
+        if (amount < 0.002) continue;
+        // 往綁線收腰：兩側布料被拉向綁線，厚度同步被壓扁成凹痕。
+        const across = (bx - frame.cx) * frame.nx + (by - frame.cy) * frame.ny;
+        const pull = across * amount * 0.62;
+        offsetX -= frame.nx * pull;
+        offsetY -= frame.ny * pull;
+        squeeze *= 1 - amount * 0.5;
       }
-      position.setXYZ(index, bx, by * (1 - pinch * 0.55), bz * (1 - pinch));
+      position.setXYZ(index, bx + offsetX, by + offsetY, bz * squeeze);
     }
     position.needsUpdate = true;
     geometry.computeVertexNormals();
@@ -1228,8 +1550,8 @@ function FoldedCloth({
         flatShading
       />
     </mesh>
-    <RubberBands bands={bands} />
-    {drag && <ElasticGuide3D start={drag.start} current={drag.current} />}
+    <RubberBands probe={probe} bands={bands} />
+    {drag && <ElasticGuide3D probe={probe} start={drag.start} current={drag.current} />}
   </group>;
 }
 
@@ -1296,6 +1618,46 @@ function createPatternTexture(pattern: IndigoPattern): THREE.CanvasTexture | nul
         context.stroke(path);
       }
     }
+  }
+
+  // 每條橡皮筋的防染條紋：角度決定斜度、位置決定落點、緊度決定寬度與亮度，
+  // 交叉綁法還會在交會處疊出雙重防染的星芒。
+  const marks = bandMarks(pattern);
+  for (const mark of marks) {
+    context.save();
+    context.translate(mark.cx, mark.cy);
+    context.rotate((mark.angle * Math.PI) / 180);
+    context.globalAlpha = 0.2 + mark.tension * 0.44;
+    context.fillStyle = "#f8fcff";
+    context.beginPath();
+    context.moveTo(-mark.length / 2, 0);
+    context.quadraticCurveTo(0, -mark.width, mark.length / 2, 0);
+    context.quadraticCurveTo(0, mark.width, -mark.length / 2, 0);
+    context.fill();
+    context.globalAlpha = 0.52 + mark.tension * 0.4;
+    context.strokeStyle = "#ffffff";
+    context.lineWidth = 0.9 + mark.tension * 1.4;
+    context.lineCap = "round";
+    context.beginPath();
+    context.moveTo(-mark.length * 0.46, 0);
+    context.lineTo(mark.length * 0.46, 0);
+    context.stroke();
+    context.globalAlpha = 0.24 + mark.tension * 0.34;
+    context.lineWidth = 0.8 + mark.tension * 0.8;
+    for (const sign of [-1, 1]) {
+      context.beginPath();
+      context.moveTo(sign * mark.length * 0.3, -mark.width * 0.9);
+      context.lineTo(sign * mark.length * 0.3, mark.width * 0.9);
+      context.stroke();
+    }
+    context.restore();
+  }
+  context.globalAlpha = 0.72;
+  context.fillStyle = "#ffffff";
+  for (const cross of bandCrossings(marks)) {
+    context.beginPath();
+    context.arc(cross.x, cross.y, cross.r, 0, Math.PI * 2);
+    context.fill();
   }
 
   context.globalAlpha = 1;
