@@ -4137,3 +4137,38 @@ html[data-theme="night-sea"] .verb-dojo-rules-accordion>summary{background:rgba(
   .karuta-dojo.is-compact .karuta-orientation-hint{display:none!important}
   .karuta-dojo.is-compact .karuta-start{bottom:calc(0px + env(safe-area-inset-bottom))}
 }
+
+/* 歌牌道場：手機以 GPU 合成層取代動態 drop-shadow 與高頻重繪 */
+@media(max-width:767px){
+  .karuta-card{
+    filter:none;
+    box-shadow:0 4px 10px rgba(0,0,0,.18);
+    transform:translate3d(0,0,0);
+    backface-visibility:hidden;
+    contain:layout paint style;
+    will-change:transform;
+    transition:transform .16s ease;
+  }
+  .karuta-card:not(:disabled):hover{transform:translate3d(0,-2px,0) scale(1.01)}
+  .karuta-card:not(:disabled):active{transform:translate3d(0,0,0) scale(.97)}
+  .karuta-card.is-answer{filter:none;box-shadow:0 0 14px rgba(255,224,138,.85)}
+  .karuta-card.is-miss{filter:none;box-shadow:0 0 12px rgba(255,107,107,.75);animation:karuta-card-miss-mobile .36s ease}
+  .karuta-card.is-hit{animation:karuta-card-hit-mobile .5s cubic-bezier(.2,1.5,.4,1) both}
+  .karuta-card-label{box-shadow:none}
+  .karuta-table{box-shadow:inset 0 0 0 4px rgba(58,38,22,.35)}
+  .karuta-table.is-stunned{animation:none}
+  .karuta-bg{filter:none}
+}
+@keyframes karuta-card-hit-mobile{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  35%{transform:translate3d(0,-14px,0) scale(1.07) rotate(-2deg)}
+  70%{transform:translate3d(0,-4px,0) scale(1.02)}
+  100%{transform:translate3d(0,0,0) scale(1)}
+}
+@keyframes karuta-card-miss-mobile{
+  0%,100%{transform:translate3d(0,0,0)}
+  20%{transform:translate3d(-6px,0,0) rotate(-1.5deg)}
+  40%{transform:translate3d(6px,0,0) rotate(1.5deg)}
+  60%{transform:translate3d(-4px,0,0)}
+  80%{transform:translate3d(4px,0,0)}
+}

@@ -107,6 +107,7 @@ export default function Home() {
   const mobile = useMobileViewport();
   const portrait = usePortraitViewport();
   const [pageHidden, setPageHidden] = useState(false);
+  const [karutaActive, setKarutaActive] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [navCollapsed, setNavCollapsed] = useState(false);
   const [navFilter, setNavFilter] = useState<NavFilter>('all');
@@ -244,7 +245,7 @@ export default function Home() {
   const walkIsland = walkIslandId ? islands.find((island) => island.id === walkIslandId) ?? null : null;
   const walkVisitedCount = walkIsland ? walkIsland.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length : 0;
   const question = dailyQuestions[dailyIndex(today || localDate())];
-  const overlayOpen = dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || onboardingOpen || installHintOpen || Boolean(shopIslandId) || Boolean(walkShrineModal);
+  const overlayOpen = dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || onboardingOpen || installHintOpen || Boolean(shopIslandId) || Boolean(walkShrineModal) || karutaActive;
   const omikujiCanFreeDraw = progress.omikujiLastFreeDate !== localDate();
   const worldFrameloop = overlayOpen || mobilePassportOpen || pageHidden ? 'never' : 'always';
   const walkFrameloop = overlayOpen || mobilePassportOpen || pageHidden ? 'never' : 'always';
@@ -296,6 +297,15 @@ export default function Home() {
     updateVisibility();
     document.addEventListener('visibilitychange', updateVisibility);
     return () => document.removeEventListener('visibilitychange', updateVisibility);
+  }, []);
+
+  // 歌牌道場掛載時發出 session 事件；任何仍存活的主世界／漫遊 Canvas 都必須停止渲染。
+  useEffect(() => {
+    const onKarutaSession = (event: Event) => {
+      setKarutaActive(Boolean((event as CustomEvent<boolean>).detail));
+    };
+    window.addEventListener('jli-karuta-session', onKarutaSession);
+    return () => window.removeEventListener('jli-karuta-session', onKarutaSession);
   }, []);
 
   // 手機首次開啟先停在輕量歡迎畫面，等玩家點擊後才掛載 3D Canvas，
