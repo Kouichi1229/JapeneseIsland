@@ -3525,3 +3525,81 @@ html[data-theme="night-sea"] .support-modal-note{color:#94A3B8}
 @media(max-width:360px){
   .nav-capsule-label{max-width:64px;overflow:hidden;text-overflow:ellipsis}
 }
+
+/* === 手機沉浸介面：首屏閘門、迷你狀態膠囊、全螢幕鎖定 === */
+.passport-sheet-close{display:none}
+.quick-nav-collapse-inline{display:none}
+.world-map-boot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:100%;background:linear-gradient(180deg,#4ca6dc 0%,#8bcee8 32%,#d9edf0 66%,#fff0df 100%);color:#1d4356;text-align:center;font-weight:800}
+.world-map-boot span{font-size:44px;line-height:1}
+.world-map-boot p{margin:0;font-size:15px}
+.world-map-boot small{font-size:11px;font-weight:700;color:#31647a}
+
+.mobile-welcome{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:32px 24px calc(32px + env(safe-area-inset-bottom));text-align:center;background:radial-gradient(circle at 50% 16%,#fff7dc 0%,#ffe6c2 34%,#9fdcf0 68%,#4aa8cd 100%);color:#1e4356;overscroll-behavior:none}
+.mobile-welcome-logo{width:96px;height:96px;border-radius:26px;background:#fff;box-shadow:0 14px 34px #1c55734d}
+.mobile-welcome .eyebrow{margin:6px 0 0;color:#3f6d7d;letter-spacing:.18em}
+.mobile-welcome h1{margin:2px 0 0;font-size:clamp(1.9rem,9vw,2.5rem);letter-spacing:.04em}
+.mobile-welcome-copy{max-width:320px;margin:0;font-size:.92rem;font-weight:600;line-height:1.7}
+.mobile-welcome-enter{margin-top:16px;min-height:58px;padding:0 34px;border:0;border-radius:999px;background:linear-gradient(135deg,#ffcf5c,#f2953f);color:#3a2408;font-size:1.05rem;font-weight:900;box-shadow:0 14px 30px #c06d1f66;touch-action:manipulation;transition:transform .16s ease}
+.mobile-welcome-enter:active{transform:scale(.97)}
+.mobile-welcome-note{max-width:280px;font-size:.72rem;line-height:1.6;color:#2c586c}
+
+.inapp-browser-hint{position:fixed;z-index:85;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:14px;background:#fff6dff2;color:#5a4520;font-size:11px;line-height:1.5;box-shadow:0 10px 26px #3a2a0d2e}
+.inapp-browser-hint button{flex:none;border:0;border-radius:999px;padding:7px 11px;background:#c98a2e;color:#fff;font-size:11px;font-weight:900;touch-action:manipulation}
+html[data-theme="night-sea"] .inapp-browser-hint{background:#1e293bf2;color:#e2e8f0}
+
+.webgl-recovery-note{position:fixed;z-index:88;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:#0f2433e6;color:#eaf7ff;font-size:12px;font-weight:800;box-shadow:0 8px 22px #07172255}
+
+.mobile-hud-capsule{display:none}
+
+.pwa-install-pill{position:fixed;z-index:37;right:10px;bottom:calc(66px + env(safe-area-inset-bottom));padding:8px 12px;border:1px solid #ffffff8c;border-radius:999px;background:#1b4359d9;color:#f2fbff;font-size:11px;font-weight:900;box-shadow:0 8px 20px #0a1c2a44;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);touch-action:manipulation}
+.pwa-guide{max-width:460px}
+.pwa-guide-steps{display:grid;gap:8px;margin:14px 0 18px;padding:0;list-style:none}
+.pwa-guide-steps li{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#f4ecdc;color:#4a3a24;font-size:13px;font-weight:700;line-height:1.5}
+.pwa-guide-steps b{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:#91818A;color:#fff;font-size:12px}
+.pwa-guide-done{width:100%;min-height:46px;border:0;border-radius:999px;background:linear-gradient(135deg,#ffcf5c,#f2953f);color:#3a2408;font-weight:900;touch-action:manipulation}
+html[data-theme="night-sea"] .pwa-guide-steps li{background:#1e293b;color:#e2e8f0}
+
+@media(max-width:767px){
+  html,body{overscroll-behavior-y:none}
+  .home-shell{padding:8px 8px calc(72px + env(safe-area-inset-bottom))}
+  .world-header{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;margin-bottom:6px}
+  .world-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:6px;width:100%;min-width:0}
+  .world-actions{display:none;flex:1 1 100%;justify-content:flex-start;flex-wrap:wrap;gap:6px;padding:0;max-width:none}
+  .mobile-menu-open .world-actions{display:flex}
+  .world-bgm-capsule{display:none}
+
+  /* 護照收成 3D 畫布左上角的迷你膠囊，點擊才展開完整卡片 */
+  .passport-hud{display:none}
+  .passport-hud.is-mobile-open{display:flex;position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:70;width:auto;box-sizing:border-box;max-height:76dvh;overflow-y:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom));border-radius:18px;box-shadow:0 18px 44px #0b2233aa;overscroll-behavior:contain}
+  .passport-sheet-scrim{position:fixed;inset:0;z-index:69;border:0;padding:0;background:#07182459;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+  .passport-sheet-close{display:grid;place-items:center;position:absolute;right:10px;top:10px;width:34px;height:34px;border:0;border-radius:50%;background:#00000014;color:#4a5a63;font-size:22px;line-height:1}
+  .passport-hud.is-mobile-open .passport-actions{display:flex;flex-wrap:wrap;gap:6px}
+  .passport-hud.is-mobile-open .passport-actions button{min-height:40px}
+  .passport-hud.is-mobile-open .passport-brand-line{padding-right:34px}
+
+  .mobile-hud-capsule{position:absolute;z-index:16;top:8px;left:8px;display:flex;align-items:center;gap:3px;max-width:calc(100% - 16px);padding:3px;border:1px solid #ffffff5c;border-radius:999px;background:#0f2433c7;box-shadow:0 4px 14px #0a1c2a55;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .mobile-hud-passport{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:#f4fbff;font-size:11px;font-weight:800;white-space:nowrap;touch-action:manipulation}
+  .mobile-hud-passport span{color:#ffe6a8}
+  .mobile-hud-bgm{margin-left:0;background:#ffffff1f;border-color:#ffffff3d;box-shadow:none}
+  .mobile-hud-bgm button{color:#eaf7ff;padding:5px 7px;font-size:11px}
+  .mobile-hud-bgm button:hover{background:#ffffff26}
+  .mobile-hud-bgm button.is-on{color:#3a2a0d}
+  .mobile-hud-bgm .bgm-capsule-divider{background:#ffffff40}
+
+  /* 100dvh 鎖定：地圖吃滿剩餘視窗，避免下拉重整與誤觸捲動 */
+  .world-map{height:calc(100dvh - 248px)!important;min-height:320px;max-height:none;width:100%;border-radius:14px;overscroll-behavior:none;touch-action:none}
+  .world-map canvas{touch-action:none;display:block}
+  .world-controls-hint{top:48px;max-width:calc(100% - 20px)}
+
+  /* 底部導覽：分類列＋隱藏鈕同一行，島嶼列改為原生橫滑 */
+  .island-quick-nav{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:none}
+  .quick-nav-bar{gap:4px;padding:4px}
+  .quick-nav-filters{flex:1 1 100%;width:100%;gap:3px;padding-right:0;border-right:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .quick-nav-filters::-webkit-scrollbar{display:none}
+  .quick-nav-collapse-inline{display:inline-flex;margin-left:auto}
+  .quick-nav-arrow{display:none}
+  .quick-nav-collapse-wide{display:none}
+  .quick-nav-scroll{flex:1 1 100%;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+  .pwa-install-pill{bottom:calc(150px + env(safe-area-inset-bottom))}
+}
+

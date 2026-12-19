@@ -16,6 +16,7 @@ import { GeographyHologramLandmark, ShrineLandmark } from './CultureLandmarks';
 import { CraftWorkshopLandmark } from './craftWorkshopModels';
 import { shopByIslandId, type IslandShop } from '../../data/islandShops';
 import { playIslandTap, playPortalWarp } from '../../utils/soundEffects';
+import { SceneResourceCleanup } from '../../utils/threeResources';
 import {
   NATURAL_SPOT_IDS,
   NIGHT_AMBER,
@@ -364,6 +365,12 @@ const KANA_NOREN: Record<string, THREE.MeshStandardMaterial> = {
   indigo: new THREE.MeshStandardMaterial({ color: '#2e4a6a', roughness: 0.92, flatShading: true }),
   red: new THREE.MeshStandardMaterial({ color: '#b3453a', roughness: 0.92, flatShading: true }),
 };
+
+/** 跨場景共用的模組層級材質：切換場景時保留，避免重新編譯 shader 造成頓挫。 */
+export const WORLD_SHARED_MATERIALS: ReadonlySet<THREE.Material> = new Set<THREE.Material>([
+  ...Object.values(KANA_MATERIALS),
+  ...Object.values(KANA_NOREN),
+]);
 
 type BlockTransform = {
   position: [number, number, number];
@@ -3942,6 +3949,7 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
   });
 
   return <>
+    <SceneResourceCleanup keepMaterials={WORLD_SHARED_MATERIALS} />
     <fog attach="fog" args={[theme === 'night' ? NIGHT_FOG : theme === 'sunset' ? '#ed9a9d' : '#d8eef5', 110, 260]} />
     <SkyDome theme={theme} />
     <hemisphereLight args={[colors.sky, colors.ground, 1.7]} />

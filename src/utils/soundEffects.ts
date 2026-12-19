@@ -1,18 +1,55 @@
 let context: AudioContext | null = null;
 let soundEnabled = true;
+let gestureUnlocked = false;
 
 function getContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   const AudioCtor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AudioCtor) return null;
-  if (!context) context = new AudioCtor();
-  if (context.state === 'suspended') void context.resume();
+  // 關閉過的 context 不能重複使用，必須重建，否則之後所有音效都會靜音。
+  if (!context || context.state === 'closed') {
+    context = new AudioCtor();
+    gestureUnlocked = false;
+  }
+  if (context.state !== 'running') void context.resume().catch(() => undefined);
   return context;
 }
 
 /** 供合成伴奏（卡拉 OK）共用同一個 AudioContext，避免多個音訊上下文互相搶佔 */
 export function getAudioContext(): AudioContext | null {
   return getContext();
+}
+
+/**
+ * 在真實手勢中解鎖 iOS 音訊：resume() 之外還要播放一次極短緩衝，
+ * 否則 Safari 只會把 context 標成 running 卻仍然沒有聲音。
+ */
+export function unlockAudioContext() {
+  const ctx = getContext();
+  if (!ctx) return;
+  if (ctx.state !== 'running') void ctx.resume().catch(() => undefined);
+  if (gestureUnlocked) return;
+  try {
+    const source = ctx.createBufferSource();
+    source.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+    source.connect(ctx.destination);
+    source.start(0);
+    gestureUnlocked = true;
+  } catch {
+    // 少數瀏覽器在 context 尚未就緒時會丟錯，下一次手勢再試即可。
+  }
+}
+
+// 全域只註冊一次：任何觸控／點擊都能救回被 iOS 打斷的音訊，不必等玩家再點音效按鈕。
+if (typeof window !== 'undefined') {
+  const revive = () => unlockAudioContext();
+  window.addEventListener('pointerdown', revive, { passive: true });
+  window.addEventListener('touchstart', revive, { passive: true });
+  window.addEventListener('keydown', revive);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) revive();
+  });
+  window.addEventListener('focus', revive);
 }
 
 export function setSoundEnabled(enabled: boolean) {
@@ -49,20 +86,32 @@ function tone({ frequency, duration, type = 'sine', gain = 0.12, delay = 0, endF
   oscillator.stop(start + duration + 0.02);
 }
 
-function noiseBurst(duration: number, gain: number, delay = 0, filterFrequency = 900) {
-  const ctx = getContext();
-  if (!ctx) return;
+/** 白噪音緩衝以取樣率＋長度為鍵快取，避免每次互動都重新產生數千個隨機樣本。 */
+const noiseCache = new Map<string, AudioBuffer>();
+
+function getNoiseBuffer(ctx: AudioContext, duration: number) {
+  const key = `${ctx.sampleRate}:${duration}`;
+  const cached = noiseCache.get(key);
+  if (cached) return cached;
   const sampleCount = Math.max(1, Math.floor(ctx.sampleRate * duration));
   const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
   const data = buffer.getChannelData(0);
   for (let index = 0; index < sampleCount; index += 1) {
     data[index] = (Math.random() * 2 - 1) * (1 - index / sampleCount);
   }
+  if (noiseCache.size > 8) noiseCache.clear();
+  noiseCache.set(key, buffer);
+  return buffer;
+}
+
+function noiseBurst(duration: number, gain: number, delay = 0, filterFrequency = 900) {
+  const ctx = getContext();
+  if (!ctx) return;
   const source = ctx.createBufferSource();
   const filter = ctx.createBiquadFilter();
   const volume = ctx.createGain();
   const start = ctx.currentTime + delay;
-  source.buffer = buffer;
+  source.buffer = getNoiseBuffer(ctx, duration);
   filter.type = 'lowpass';
   filter.frequency.setValueAtTime(filterFrequency, start);
   volume.gain.setValueAtTime(gain, start);

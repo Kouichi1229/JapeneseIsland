@@ -21,6 +21,8 @@ import {
 } from './islandLayout';
 import { playPortalWarp, playUiClick } from '../../utils/soundEffects';
 import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
+import { SceneResourceCleanup, guardWebGLContext } from '../../utils/threeResources';
+import { usePageHidden } from '../../hooks/usePageVisibility';
 import OrientationHint from '../ui/OrientationHint';
 
 /** 玩家出生的坡道下方入口廣場（沙盒座標＝島嶼本地座標）。 */
@@ -428,6 +430,7 @@ function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpo
   const night = theme === 'night';
 
   return <>
+    <SceneResourceCleanup />
     <fog attach="fog" args={[night ? '#141a2c' : '#f4e0c4', 36, 165]} />
     <SkyDome theme={theme} />
     <hemisphereLight args={[night ? '#8da4e0' : '#ffe7c8', night ? '#2d365c' : '#b8a383', 1.75]} />
@@ -537,10 +540,11 @@ export default function KyotoSlopeSandbox({
 }) {
   const [notice, setNotice] = useState('');
   const [virtualDirection, setVirtualDirection] = useState<string | null>(null);
+  const pageHidden = usePageHidden();
   const visitedCount = island.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length;
 
   return <section className={`walk-shell kyoto-slope-shell theme-${theme}`} aria-label="京都 二年坂・三年坂 沙盒場景">
-    <Canvas shadows frameloop={modalOpen ? 'never' : 'always'} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} camera={{ position: [0, 11, 16], fov: 46 }}>
+    <Canvas shadows frameloop={modalOpen || pageHidden ? 'never' : 'always'} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} onCreated={guardWebGLContext} camera={{ position: [0, 11, 16], fov: 46 }}>
       <KyotoSlopeScene
         island={island}
         theme={theme}

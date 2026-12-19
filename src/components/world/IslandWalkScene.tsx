@@ -13,8 +13,9 @@ import EasterEggCast, { easterEggSlotsForIsland } from './EasterEggNpc';
 import NpcSpeechBubble from './NpcSpeechBubble';
 import ShrineWalkFacilities from './ShrineWalkFacilities';
 import KawagoeShrineFacilities from './KawagoeShrineFacilities';
-import { Adventurer, Birds, Clouds, IslandView, NPC_LINES, Ocean, SkyDome, TourBalloons, type WorldTheme } from './WorldScene';
+import { Adventurer, Birds, Clouds, IslandView, NPC_LINES, Ocean, SkyDome, TourBalloons, WORLD_SHARED_MATERIALS, type WorldTheme } from './WorldScene';
 import { NIGHT_FOG } from './nightLighting';
+import { SceneResourceCleanup } from '../../utils/threeResources';
 import {
   BEPPU_KINRIN_LAKE,
   BEPPU_POOL,
@@ -52,6 +53,12 @@ const STONE_TORII_MATERIALS = {
   nuki: new THREE.MeshStandardMaterial({ color: '#b0aca1', roughness: 0.98, flatShading: true }),
   plaque: new THREE.MeshStandardMaterial({ color: '#77746c', roughness: 0.98, flatShading: true }),
 };
+
+/** 觀光場景沿用主世界與鳥居的共用材質，卸載時不釋放以免下次進島重編譯 shader。 */
+const WALK_SHARED_MATERIALS: ReadonlySet<THREE.Material> = new Set<THREE.Material>([
+  ...WORLD_SHARED_MATERIALS,
+  ...Object.values(STONE_TORII_MATERIALS),
+]);
 
 function ClickRipple({ position }: { position: [number, number, number] }) {
   const group = useRef<THREE.Group>(null);
@@ -601,6 +608,7 @@ export default function IslandWalkScene({
   const colors = THEME_COLORS[theme];
 
   return <>
+    <SceneResourceCleanup keepMaterials={WALK_SHARED_MATERIALS} />
     <fog attach="fog" args={[colors.fog, 42, 190]} />
     <SkyDome theme={theme} />
     <hemisphereLight args={[colors.sky, colors.ground, 1.75]} />

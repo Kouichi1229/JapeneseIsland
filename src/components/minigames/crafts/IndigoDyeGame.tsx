@@ -32,6 +32,9 @@ import {
 } from "@/features/culture/crafts/indigoDye";
 import { playDangoChime, playIslandTap, playKarutaVictory, playUiClick } from "@/utils/soundEffects";
 import { canvasDpr, canvasGl } from "@/utils/canvasQuality";
+import { guardWebGLContext } from "@/utils/threeResources";
+import { usePageHidden } from "@/hooks/usePageVisibility";
+import { useMobileAutoCenter } from "@/hooks/useMobileAutoCenter";
 import { CraftBurstLayer, useCraftFeedback } from "./craftFeedback";
 import { clamp, mixHex, svgPoint, type CraftPoint as Point } from "./craftMath";
 
@@ -136,6 +139,9 @@ export interface IndigoDyeGameProps {
 
 export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps) {
   const { bursts, burst } = useCraftFeedback();
+  const mobile = useIsMobile();
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  useMobileAutoCenter(rootRef, mobile);
   const [step, setStep] = useState<IndigoStep>("fold");
   const [foldType, setFoldType] = useState<IndigoFoldType | null>(null);
   const [previewFold, setPreviewFold] = useState<IndigoFoldType>("triangle");
@@ -386,7 +392,7 @@ export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps)
   const use3d = glStatus === "ok" && !canvasFailed;
   const showFallbackNote = glStatus === "unsupported" || canvasFailed;
 
-  return <div className="indigo-game">
+  return <div ref={rootRef} className="indigo-game">
     <ol className="craft-step-track" aria-label="藍染步驟">
       {(["fold", "tie", "dye", "reveal"] as IndigoStep[]).map((entry, index) => <li
         key={entry}
@@ -1839,6 +1845,7 @@ function IndigoStage3D({
   ...sceneProps
 }: IndigoStage3DProps) {
   const mobile = useIsMobile();
+  const pageHidden = usePageHidden();
 
   return <div
     style={{
@@ -1857,9 +1864,10 @@ function IndigoStage3D({
   >
     <IndigoCanvasBoundary onError={onCanvasError}>
       <Canvas
-        frameloop="always"
+        frameloop={pageHidden ? "never" : "always"}
         dpr={canvasDpr(mobile)}
         gl={canvasGl(mobile)}
+        onCreated={guardWebGLContext}
         camera={{ position: [3.0, 2.45, 4.3], fov: 38, near: 0.1, far: 60 }}
         style={{ display: "block", touchAction: "none" }}
       >

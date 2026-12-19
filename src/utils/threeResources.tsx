@@ -1,0 +1,65 @@
+'use client';
+
+import { useEffect } from 'react';
+import { useThree, type RootState } from '@react-three/fiber';
+import * as THREE from 'three';
+
+type SceneCleanupOptions = { keepMaterials?: ReadonlySet<THREE.Material> };
+
+/**
+ * 遞迴釋放整棵場景的 GPU 資源。R3F 只會處理自己建立的物件，
+ * 透過 useMemo 產生並以 props 傳入的 geometry／material／texture 必須手動釋放。
+ */
+export function disposeSceneResources(scene: THREE.Object3D, { keepMaterials }: SceneCleanupOptions = {}) {
+  const textures = new Set<THREE.Texture>();
+  scene.traverse((object) => {
+    const renderable = object as THREE.Mesh;
+    renderable.geometry?.dispose();
+    const material = renderable.material;
+    const list = Array.isArray(material) ? material : material ? [material] : [];
+    for (const entry of list) {
+      if (keepMaterials?.has(entry)) continue;
+      for (const value of Object.values(entry as unknown as Record<string, unknown>)) {
+        if (value instanceof THREE.Texture) textures.add(value);
+      }
+      entry.dispose();
+    }
+  });
+  textures.forEach((texture) => texture.dispose());
+}
+
+/** 掛在 <Canvas> 內容最外層：卸載時清空 GPU 資源並主動釋放 WebGL context。 */
+export function SceneResourceCleanup({ keepMaterials }: SceneCleanupOptions) {
+  const scene = useThree((state) => state.scene);
+  const gl = useThree((state) => state.gl);
+  useEffect(() => () => {
+    disposeSceneResources(scene, { keepMaterials });
+    try {
+      gl.dispose();
+      gl.forceContextLoss();
+    } catch {
+      // canvas 已從 DOM 移除時部分瀏覽器會拒絕 context loss，忽略即可。
+    }
+  }, [gl, keepMaterials, scene]);
+  return null;
+}
+
+/**
+ * <Canvas onCreated> 的 context 遺失防護。iOS 在 GPU 記憶體吃緊時會丟掉 context，
+ * preventDefault() 才能讓瀏覽器稍後恢復；恢復後補一次 invalidate 立即重繪。
+ */
+export function guardWebGLContext({ gl, invalidate }: RootState) {
+  const canvas = gl.domElement;
+  if (canvas.dataset.jliContextGuard === '1') return;
+  canvas.dataset.jliContextGuard = '1';
+  canvas.addEventListener('webglcontextlost', (event) => {
+    event.preventDefault();
+    if (!canvas.isConnected) return;
+    window.dispatchEvent(new Event('jli-webgl-lost'));
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    gl.resetState();
+    invalidate();
+    window.dispatchEvent(new Event('jli-webgl-restored'));
+  });
+}
