@@ -3,13 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   PREFECTURES,
-  PREFECTURE_BY_ID,
   getPrefectureShape,
   getRegion,
 } from "@/features/culture/selectors";
 import {
   expandViewBoxForRotation,
-  parseViewBox,
   rotationTransform,
 } from "@/features/culture/svg/prefectureGeometry";
 import type { PrefectureCultureItem, PrefectureId } from "@/features/culture/types";
@@ -40,8 +38,7 @@ function buildChoices(answer: PrefectureCultureItem, seed: string): PrefectureCu
  * 進階輪廓剪影猜謎（都道府県シルエットクイズ）。
  *
  * 只渲染單一縣市自己的 viewBox，不顯示地名與鄰縣。職人困難模式以 0°–360° 隨機旋轉，
- * 並用 expandViewBoxForRotation() 把 viewBox 換成旋轉後的外接框，因此再小的縣市
- * （東京都、香川縣）旋轉後也不會被裁切。
+ * 角落的指北針會同步旋轉，提供方向線索；三階段提示不扣分，降低盲猜挫折。
  */
 export default function SilhouetteQuiz({ onClose, onRecordAnswer, bestStreak }: SilhouetteQuizProps) {
   const [sessionSeed] = useState(() => Math.random().toString(36).slice(2));
@@ -49,6 +46,7 @@ export default function SilhouetteQuiz({ onClose, onRecordAnswer, bestStreak }: 
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<PrefectureId | null>(null);
   const [streak, setStreak] = useState(0);
+  const [hintLevel, setHintLevel] = useState(0);
 
   const order = useMemo(() => deterministicShuffle(SILHOUETTE_POOL, sessionSeed), [sessionSeed]);
   const question = order[index % order.length];
@@ -56,6 +54,8 @@ export default function SilhouetteQuiz({ onClose, onRecordAnswer, bestStreak }: 
   const region = getRegion(question.regionId);
   const answered = picked !== null;
   const correct = answered && picked === question.id;
+  const hintFood = question.specialtyFood;
+  const hintSpot = question.famousSpots[0];
 
   const angle = useMemo(
     () => (mode === "craftsman"
@@ -89,6 +89,7 @@ export default function SilhouetteQuiz({ onClose, onRecordAnswer, bestStreak }: 
   const next = () => {
     setIndex((value) => (value + 1) % order.length);
     setPicked(null);
+    setHintLevel(0);
   };
 
   const changeMode = (nextMode: SilhouetteMode) => {
@@ -96,9 +97,12 @@ export default function SilhouetteQuiz({ onClose, onRecordAnswer, bestStreak }: 
     setMode(nextMode);
     setPicked(null);
     setIndex((value) => (value + 1) % order.length);
+    setHintLevel(0);
   };
 
-  const viewBoxSize = shape ? parseViewBox(shape.viewBox) : null;
+  const revealHint = (level: number) => {
+    setHintLevel((value) => Math.max(value, level));
+  };
 
   return <div className="daily-modal-backdrop" role="presentation" onClick={onClose}>
     <section
@@ -109,8 +113,10 @@ export default function SilhouetteQuiz({ onClose, onRecordAnswer, bestStreak }: 
       onClick={(event) => event.stopPropagation()}
     >
       <button type="button" className="daily-modal-close" onClick={onClose} aria-label="關閉輪廓猜謎">×</button>
-      <p className="eyebrow">PREFECTURE SILHOUETTE · 都道府県シルエットクイズ</p>
-      <h2 id="geo-silhouette-title">🗾 輪廓剪影猜謎</h2>
+      <div className="pr-10">
+        <p className="eyebrow">PREFECTURE SILHOUETTE · 都道府県シルエットクイズ</p>
+        <h2 id="geo-silhouette-title">🗾 輪廓剪影猜謎</h2>
+      </div>
 
       <div className="geo-silhouette-modes" role="group" aria-label="難度模式">
         <button
@@ -131,7 +137,7 @@ export default function SilhouetteQuiz({ onClose, onRecordAnswer, bestStreak }: 
         </button>
       </div>
 
-      <div className="geo-silhouette-stage">
+      <div className="geo-silhouette-stage relative">
         <svg
           className="geo-silhouette-svg"
           viewBox={viewBox}
@@ -143,13 +149,59 @@ export default function SilhouetteQuiz({ onClose, onRecordAnswer, bestStreak }: 
             {shape?.svgPaths.map((path, pathIndex) => <path key={pathIndex} d={path} />)}
           </g>
         </svg>
-        <p className="geo-silhouette-meta">
-          {mode === "craftsman" ? `旋轉 ${angle}°・外接框已擴張，不會裁切` : "正北朝上"}
-          {viewBoxSize ? `・原 viewBox ${viewBoxSize.width.toFixed(2)}×${viewBoxSize.height.toFixed(2)}` : ""}
-        </p>
+        <div
+          className="geo-silhouette-compass"
+          style={{ transform: `rotate(${angle}deg)` }}
+          role="img"
+          aria-label={`指北針，北方相對剪影旋轉 ${angle} 度`}
+        >
+          <span aria-hidden="true">🧭</span>
+          <b>N</b>
+        </div>
       </div>
 
-      <div className="geo-quiz-options geo-silhouette-options" role="group" aria-label="選項">
+      <div className="geo-silhouette-hints" role="group" aria-label="漸進式提示（不扣分）">
+        <button
+          type="button"
+          className={`geo-silhouette-hint-button ${hintLevel >= 1 ? "is-revealed" : ""}`}
+          aria-pressed={hintLevel >= 1}
+          onClick={() => revealHint(1)}
+        >
+          提示 1：所屬八大地方
+        </button>
+        <button
+          type="button"
+          className={`geo-silhouette-hint-button ${hintLevel >= 2 ? "is-revealed" : ""}`}
+          aria-pressed={hintLevel >= 2}
+          onClick={() => revealHint(2)}
+        >
+          提示 2：代表美食／名勝
+        </button>
+        <button
+          type="button"
+          className={`geo-silhouette-hint-button ${hintLevel >= 3 ? "is-revealed" : ""}`}
+          aria-pressed={hintLevel >= 3}
+          onClick={() => revealHint(3)}
+        >
+          提示 3：形狀聯想日語
+        </button>
+      </div>
+
+      {hintLevel > 0 && <div className="geo-silhouette-hint-panel" role="status">
+        {hintLevel >= 1 && <p>📍 所屬地方：<b lang="ja" className="font-jp">{region?.nameJa}</b>（{region?.nameZh}）</p>}
+        {hintLevel >= 2 && <p>
+          🍜 代表美食／名勝：
+          {hintFood ? <span lang="ja" className="font-jp">{hintFood.nameJa}（{hintFood.reading}）</span> : null}
+          {hintFood && hintSpot ? "｜" : null}
+          {hintSpot ? <span lang="ja" className="font-jp">{hintSpot.nameJa}（{hintSpot.reading}）</span> : null}
+          {!hintFood && !hintSpot ? "此縣市未收錄美食與名勝關鍵字。" : null}
+        </p>}
+        {hintLevel >= 3 && (question.silhouetteHintJa
+          ? <p>🧩 形狀聯想：<span lang="ja" className="font-jp">{question.silhouetteHintJa}</span>{question.silhouetteHintZh ? `（${question.silhouetteHintZh}）` : ""}</p>
+          : <p>🧩 形狀聯想：此縣市未收錄趣味聯想，觀察輪廓的凹凸與比例吧。</p>)}
+      </div>}
+
+      <div className="geo-quiz-options geo-silhouette-options !grid-cols-2" role="group" aria-label="選項">
         {options.map((prefecture) => {
           const isAnswer = prefecture.id === question.id;
           const isPicked = picked === prefecture.id;
@@ -161,8 +213,10 @@ export default function SilhouetteQuiz({ onClose, onRecordAnswer, bestStreak }: 
             disabled={answered}
             onClick={() => choose(prefecture.id)}
           >
-            <span lang="ja" className="font-jp">{prefecture.nameJa}</span>
-            <small lang="ja" className="font-jp">{prefecture.reading}</small>
+            <span lang="ja" className="font-jp">
+              {prefecture.nameJa}{prefecture.reading ? `（${prefecture.reading}）` : ""}
+            </span>
+            {prefecture.nameZh !== prefecture.nameJa ? <small>{prefecture.nameZh}</small> : null}
           </button>;
         })}
       </div>
@@ -178,6 +232,7 @@ export default function SilhouetteQuiz({ onClose, onRecordAnswer, bestStreak }: 
       <div className="geo-quiz-status geo-silhouette-status">
         <span>連續答對 <b>{streak}</b></span>
         <span>最佳連續 {bestStreak}</span>
+        <span>提示不扣分</span>
       </div>
 
       <div className="geo-quiz-actions">
