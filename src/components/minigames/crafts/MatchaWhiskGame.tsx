@@ -24,6 +24,9 @@ import {
 } from "@/features/culture/crafts/matchaWhisk";
 import { playBeatHit, playDangoChime, playIslandTap, playKarutaVictory, playUiClick } from "@/utils/soundEffects";
 import { canvasDpr, canvasGl } from "@/utils/canvasQuality";
+import { guardWebGLContext } from "@/utils/threeResources";
+import { usePageHidden } from "@/hooks/usePageVisibility";
+import { useMobileAutoCenter } from "@/hooks/useMobileAutoCenter";
 import { CraftBurstLayer, useCraftFeedback } from "./craftFeedback";
 import { clamp, mixHex, svgPoint, toPercent, type CraftPoint as Point } from "./craftMath";
 
@@ -208,13 +211,21 @@ function stagePoint(event: ReactPointerEvent<HTMLDivElement>): Point {
 function SceneDisposer() {
   const { gl, scene } = useThree();
   useEffect(() => () => {
+    const textures = new Set<THREE.Texture>();
+    const disposeMaterial = (material: THREE.Material) => {
+      Object.values(material as unknown as Record<string, unknown>).forEach((value) => {
+        if (value instanceof THREE.Texture) textures.add(value);
+      });
+      material.dispose();
+    };
     scene.traverse((object) => {
       const mesh = object as THREE.Mesh;
       mesh.geometry?.dispose();
       const material = mesh.material;
-      if (Array.isArray(material)) material.forEach((entry) => entry.dispose());
-      else material?.dispose();
+      if (Array.isArray(material)) material.forEach(disposeMaterial);
+      else if (material) disposeMaterial(material);
     });
+    textures.forEach((texture) => texture.dispose());
     try {
       gl.dispose();
       gl.forceContextLoss();
@@ -666,6 +677,7 @@ function MatchaStage3D({
   ...sceneProps
 }: MatchaStage3DProps) {
   const mobile = useIsMobile();
+  const pageHidden = usePageHidden();
   const hint = sceneProps.step === "powder"
     ? "ドラッグして抹茶粉をふるう"
     : sceneProps.step === "water"
@@ -691,9 +703,10 @@ function MatchaStage3D({
   >
     <CanvasErrorBoundary onError={onCanvasError}>
       <Canvas
-        frameloop="always"
+        frameloop={pageHidden ? "never" : "always"}
         dpr={canvasDpr(mobile)}
         gl={canvasGl(mobile)}
+        onCreated={guardWebGLContext}
         camera={{ position: [3.4, 3.0, 3.8], fov: 34, near: 0.1, far: 50 }}
         style={{ display: "block", touchAction: "none" }}
       >
@@ -741,6 +754,9 @@ export interface MatchaWhiskGameProps {
 
 export default function MatchaWhiskGame({ craft, onFinished }: MatchaWhiskGameProps) {
   const { bursts, burst } = useCraftFeedback();
+  const mobile = useIsMobile();
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  useMobileAutoCenter(rootRef, mobile);
   const [step, setStep] = useState<MatchaStep>("powder");
   const [motes, setMotes] = useState<Point[]>([]);
   const [waterLevel, setWaterLevel] = useState(0);
@@ -1109,7 +1125,7 @@ export default function MatchaWhiskGame({ craft, onFinished }: MatchaWhiskGamePr
     </svg>;
   };
 
-  return <div className="matcha-game">
+  return <div ref={rootRef} className="matcha-game">
     <ol className="craft-step-track" aria-label="抹茶點茶步驟">
       {STEPS.map((entry) => <li
         key={entry.id}

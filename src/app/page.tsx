@@ -33,7 +33,8 @@ import KaraokeIslandWalk from '../components/world/KaraokeIslandWalk';
 import KyotoSlopeSandbox from '../components/world/KyotoSlopeSandbox';
 import { BgmControls, useBgm } from '../components/audio/BgmManager';
 import { KARAOKE_ISLAND_ID } from '../utils/karaokeIsland';
-import { playPortalWarp, playSpotCheckIn, playUiClick } from '../utils/soundEffects';
+import { playPortalWarp, playSpotCheckIn, playUiClick, unlockAudioContext } from '../utils/soundEffects';
+import { guardWebGLContext } from '../utils/threeResources';
 import {
   SECRET_ISLAND_ID,
   canalUnlockStatus,
@@ -121,6 +122,15 @@ export default function Home() {
   const walkTimers = useRef<number[]>([]);
   const quickNavScrollRef = useRef<HTMLDivElement | null>(null);
   const [quickNavEdge, setQuickNavEdge] = useState({ start: false, end: false });
+  /** 手機首屏閘門：pending → welcome（歡迎啟動畫面）→ ready（掛載 3D Canvas）。 */
+  const [mobileBoot, setMobileBoot] = useState<'pending' | 'welcome' | 'ready'>('pending');
+  const [mobilePassportOpen, setMobilePassportOpen] = useState(false);
+  const [inAppBrowser, setInAppBrowser] = useState<'line' | 'instagram' | 'threads' | null>(null);
+  const [browserHintDismissed, setBrowserHintDismissed] = useState(false);
+  const [iosSafari, setIosSafari] = useState(false);
+  const [standalone, setStandalone] = useState(true);
+  const [installHintOpen, setInstallHintOpen] = useState(false);
+  const [webglRecovering, setWebglRecovering] = useState(false);
 
   const syncQuickNavEdges = useCallback(() => {
     const el = quickNavScrollRef.current;
@@ -202,9 +212,12 @@ export default function Home() {
   const walkIsland = walkIslandId ? islands.find((island) => island.id === walkIslandId) ?? null : null;
   const walkVisitedCount = walkIsland ? walkIsland.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length : 0;
   const question = dailyQuestions[dailyIndex(today || localDate())];
-  const overlayOpen = dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || onboardingOpen || Boolean(shopIslandId) || Boolean(walkShrineModal);
+  const overlayOpen = dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || onboardingOpen || installHintOpen || Boolean(shopIslandId) || Boolean(walkShrineModal);
   const omikujiCanFreeDraw = progress.omikujiLastFreeDate !== localDate();
-  const worldFrameloop = overlayOpen || pageHidden ? 'never' : 'always';
+  const worldFrameloop = overlayOpen || mobilePassportOpen || pageHidden ? 'never' : 'always';
+  const walkFrameloop = overlayOpen || mobilePassportOpen || pageHidden ? 'never' : 'always';
+  const worldReady = mobileBoot === 'ready';
+  const browserLabel = inAppBrowser === 'line' ? 'LINE' : inAppBrowser === 'instagram' ? 'Instagram' : 'Threads';
 
   useEffect(() => {
     try {
@@ -252,6 +265,54 @@ export default function Home() {
     document.addEventListener('visibilitychange', updateVisibility);
     return () => document.removeEventListener('visibilitychange', updateVisibility);
   }, []);
+
+  // 手機首次開啟先停在輕量歡迎畫面，等玩家點擊後才掛載 3D Canvas，
+  // 同時在真實手勢中解鎖 iOS 音訊，避免首屏記憶體尖峰與靜音。
+  useEffect(() => {
+    const isPhone = window.matchMedia('(max-width: 767px)').matches;
+    setMobileBoot(isPhone ? 'welcome' : 'ready');
+  }, []);
+
+  useEffect(() => {
+    const ua = navigator.userAgent;
+    const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    setIosSafari(ios && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua));
+    setInAppBrowser(/Line\//i.test(ua) ? 'line' : /Instagram/i.test(ua) ? 'instagram' : /Threads|Barcelona/i.test(ua) ? 'threads' : null);
+    const installed = window.matchMedia('(display-mode: standalone)').matches
+      || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    setStandalone(installed);
+    try {
+      setBrowserHintDismissed(sessionStorage.getItem('jli-browser-hint') === 'dismissed');
+    } catch {
+      /* 無痕模式可能封鎖 sessionStorage，維持顯示即可 */
+    }
+  }, []);
+
+  useEffect(() => {
+    let timer: number | null = null;
+    const lost = () => {
+      setWebglRecovering(true);
+      if (timer !== null) window.clearTimeout(timer);
+      // 卸載場景時 R3F 也會主動丟棄 context，避免提示卡在畫面上。
+      timer = window.setTimeout(() => setWebglRecovering(false), 6000);
+    };
+    const restored = () => {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = null;
+      setWebglRecovering(false);
+    };
+    window.addEventListener('jli-webgl-lost', lost);
+    window.addEventListener('jli-webgl-restored', restored);
+    return () => {
+      if (timer !== null) window.clearTimeout(timer);
+      window.removeEventListener('jli-webgl-lost', lost);
+      window.removeEventListener('jli-webgl-restored', restored);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (overlayOpen) setMobilePassportOpen(false);
+  }, [overlayOpen]);
 
   useEffect(() => {
     if (overlayOpen) setVirtualDirection(null);
@@ -328,6 +389,21 @@ export default function Home() {
   const closeOnboarding = useCallback(() => {
     setOnboardingOpen(false);
     writeOnboardingDone();
+  }, []);
+
+  const enterIslandWorld = useCallback(() => {
+    unlockAudioContext();
+    playPortalWarp();
+    setMobileBoot('ready');
+  }, []);
+
+  const dismissBrowserHint = useCallback(() => {
+    setBrowserHintDismissed(true);
+    try {
+      sessionStorage.setItem('jli-browser-hint', 'dismissed');
+    } catch {
+      /* 無痕模式忽略 */
+    }
   }, []);
 
   const clearWalkTimers = useCallback(() => {
@@ -490,6 +566,22 @@ export default function Home() {
   };
 
   return <main className="home-shell">
+    {mobileBoot === 'welcome' && <div className="mobile-welcome" role="dialog" aria-modal="true" aria-labelledby="mobile-welcome-title">
+      <Image src={brandIcon} alt="太陽島ポカポカ品牌徽章" className="mobile-welcome-logo" priority />
+      <p className="eyebrow">JAPANESE ISLAND ADVENTURE</p>
+      <h1 id="mobile-welcome-title" lang="ja">太陽島ポカポカ</h1>
+      <p className="mobile-welcome-copy">沿著語意群島旅行，一邊認識日本、一邊把日語變成你的直覺。</p>
+      <button type="button" className="mobile-welcome-enter" onClick={enterIslandWorld}>🏝️ 登島開始旅行</button>
+      <small className="mobile-welcome-note">點擊後才會載入 3D 群島，並同時開啟背景音樂與音效。</small>
+    </div>}
+
+    {inAppBrowser && !browserHintDismissed && <div className="inapp-browser-hint" role="status">
+      <span>📱 你正在 {browserLabel} 內建瀏覽器開啟。建議改用 Safari／Chrome，3D 島嶼更順暢、聲音也更穩定。</span>
+      <button type="button" onClick={dismissBrowserHint} aria-label="關閉瀏覽器建議">知道了</button>
+    </div>}
+
+    {webglRecovering && <div className="webgl-recovery-note" role="status">🔄 3D 畫面資源重新載入中，請稍候…</div>}
+
     {lastUnlocked && <div className="unlock-toast" role="status">
       <span>🎉 獲得新裝扮配件：<strong>{lastUnlocked}</strong>！</span>
       <div>
@@ -499,7 +591,9 @@ export default function Home() {
     </div>}
 
     <header className={`world-header ${mobileMenuOpen ? 'mobile-menu-open' : ''}`}>
-      <div className="passport-hud">
+      {mobile && mobilePassportOpen && <button type="button" className="passport-sheet-scrim" aria-label="收起冒險者護照" onClick={() => setMobilePassportOpen(false)} />}
+      <div className={`passport-hud ${mobilePassportOpen ? 'is-mobile-open' : ''}`}>
+        <button type="button" className="passport-sheet-close" onClick={() => setMobilePassportOpen(false)} aria-label="收起冒險者護照">×</button>
         <Image src={brandIcon} alt="太陽島ポカポカ品牌徽章" className="passport-avatar passport-brand-logo" priority />
         <div className="passport-main">
           <strong className="passport-brand-line">
@@ -537,9 +631,20 @@ export default function Home() {
 
     <div className="world-layout">
       <section className={`panel world-map theme-${theme}`}>
-        {flat ? <div className="flat-island-grid">{islands.map((island) => <button className="panel flat-island-card" key={island.id} onClick={() => select(island.id)}>{island.name}<small>{island.landmarkName} · {seasonIcon[island.season]}</small><p>{island.subtitle}</p></button>)}</div> : walkIsland || kyotoSandboxOpen ? <div className="world-map-sleep">{walkIsland ? `🚶 正在 ${walkIsland.name} 觀光漫遊中…` : '⛩️ 正在二年坂・三年坂老街漫步中…'}</div> : <Canvas shadows frameloop={worldFrameloop} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} camera={{ position: mobile ? [0, 72, 200] : [0, 62, 180], fov: mobile ? 50 : 48 }}>
+        {flat ? <div className="flat-island-grid">{islands.map((island) => <button className="panel flat-island-card" key={island.id} onClick={() => select(island.id)}>{island.name}<small>{island.landmarkName} · {seasonIcon[island.season]}</small><p>{island.subtitle}</p></button>)}</div> : walkIsland || kyotoSandboxOpen ? <div className="world-map-sleep">{walkIsland ? `🚶 正在 ${walkIsland.name} 觀光漫遊中…` : '⛩️ 正在二年坂・三年坂老街漫步中…'}</div> : !worldReady ? <div className="world-map-boot" aria-hidden="true">
+          <span>🏝️</span>
+          <p>太陽島ポカポカ</p>
+          <small>{mobileBoot === 'welcome' ? '點擊「登島開始旅行」載入 3D 群島' : '正在準備群島…'}</small>
+        </div> : <Canvas shadows frameloop={worldFrameloop} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} onCreated={guardWebGLContext} camera={{ position: mobile ? [0, 72, 200] : [0, 62, 180], fov: mobile ? 50 : 48 }}>
           <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} onOpenShop={setShopIslandId} visitedSpotIds={visitedSpotIds} onVisitSpot={handleVisitSpot} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={overlayOpen} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} onEnterWalk={enterWalk} onEnterKyotoSlope={enterKyotoSandbox} secretUnlocked={secretUnlocked} />
         </Canvas>}
+        {mobile && worldReady && !flat && !walkIsland && !kyotoSandboxOpen && <div className={`mobile-hud-capsule ${mobilePassportOpen ? 'is-open' : ''}`}>
+          <button type="button" className="mobile-hud-passport" aria-expanded={mobilePassportOpen} onClick={() => setMobilePassportOpen((open) => !open)}>
+            <b>Lv.{level} · {title}</b>
+            <span>🪙 {progress.coins}</span>
+          </button>
+          <BgmControls className="mobile-hud-bgm" compact />
+        </div>}
         {mobile && !flat && !walkIsland && !kyotoSandboxOpen && !overlayOpen && <div className="mobile-dpad" aria-label="冒險者方向控制">
           <button aria-label="向上" onPointerDown={() => setVirtualDirection('w')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>↑</button>
           <button aria-label="向左" onPointerDown={() => setVirtualDirection('a')} onPointerUp={() => setVirtualDirection(null)} onPointerCancel={() => setVirtualDirection(null)} onPointerLeave={() => setVirtualDirection(null)}>←</button>
@@ -579,10 +684,11 @@ export default function Home() {
             <button className={`quick-nav-filter ${navFilter === 'foundation' ? 'active' : ''}`} onClick={() => setNavFilter('foundation')}>🌱 基礎 {foundationCount}</button>
             <button className={`quick-nav-filter ${navFilter === 'semantic' ? 'active' : ''}`} onClick={() => setNavFilter('semantic')}>🌸 語意 {semanticCount}</button>
             {cultureCount > 0 && <button className={`quick-nav-filter ${navFilter === 'culture' ? 'active' : ''}`} onClick={() => setNavFilter('culture')}>🏯 文化 {cultureCount}</button>}
+            <button type="button" className="quick-nav-collapse quick-nav-collapse-inline" onClick={() => setNavCollapsed(true)} aria-label="隱藏群島快速導覽">🔽</button>
           </div>
           <button
             type="button"
-            className="quick-nav-collapse shrink-0 !px-0 w-8 justify-center disabled:opacity-40 disabled:cursor-default"
+            className="quick-nav-collapse quick-nav-arrow shrink-0 !px-0 w-8 justify-center disabled:opacity-40 disabled:cursor-default"
             aria-label="向左捲動島嶼列表"
             disabled={quickNavEdge.start}
             onClick={() => scrollQuickNav(-1)}
@@ -606,18 +712,20 @@ export default function Home() {
           </div>
           <button
             type="button"
-            className="quick-nav-collapse shrink-0 !px-0 w-8 justify-center disabled:opacity-40 disabled:cursor-default"
+            className="quick-nav-collapse quick-nav-arrow shrink-0 !px-0 w-8 justify-center disabled:opacity-40 disabled:cursor-default"
             aria-label="向右捲動島嶼列表"
             disabled={quickNavEdge.end}
             onClick={() => scrollQuickNav(1)}
           >▶</button>
-          <button className="quick-nav-collapse shrink-0" onClick={() => setNavCollapsed(true)} aria-label="隱藏群島快速導覽">🔽 <span>隱藏導覽</span></button>
+          <button className="quick-nav-collapse quick-nav-collapse-wide shrink-0" onClick={() => setNavCollapsed(true)} aria-label="隱藏群島快速導覽">🔽 <span>隱藏導覽</span></button>
         </div>
       )}
     </nav>
 
+    {mobile && iosSafari && !standalone && <button type="button" className="pwa-install-pill" onClick={() => setInstallHintOpen(true)}>📲 設為主畫面 App</button>}
+
     {walkIsland && walkIsland.id !== SECRET_ISLAND_ID && walkIsland.id !== KARAOKE_ISLAND_ID && <section className={`walk-shell theme-${theme}`} aria-label={`${walkIsland.name} 觀光漫遊`}>
-      <Canvas shadows frameloop={overlayOpen ? 'never' : 'always'} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} camera={{ position: [0, 7, 12], fov: 46 }}>
+      <Canvas shadows frameloop={walkFrameloop} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} onCreated={guardWebGLContext} camera={{ position: [0, 7, 12], fov: 46 }}>
         <IslandWalkScene
           key={walkIsland.id}
           island={walkIsland}
@@ -812,9 +920,24 @@ export default function Home() {
       </div>
     </div>}
 
+    {installHintOpen && <div className="daily-modal-backdrop" role="presentation" onClick={() => setInstallHintOpen(false)}>
+      <section className="portal-modal panel pwa-guide" role="dialog" aria-modal="true" aria-labelledby="pwa-guide-title" onClick={(event) => event.stopPropagation()}>
+        <button className="daily-modal-close" onClick={() => setInstallHintOpen(false)} aria-label="關閉">×</button>
+        <p className="eyebrow">ADD TO HOME SCREEN</p>
+        <h2 id="pwa-guide-title">📲 把太陽島加到主畫面</h2>
+        <p className="section-hint">加到主畫面後會以全螢幕 App 方式開啟，載入更快，也比較不容易被 iOS 回收 3D 記憶體。</p>
+        <ol className="pwa-guide-steps">
+          <li><b>1</b><span>在 Safari 底部點「分享」⬆️</span></li>
+          <li><b>2</b><span>在選單往下找到「加入主畫面」➕</span></li>
+          <li><b>3</b><span>確認名稱後點「新增」，之後從主畫面圖示開啟</span></li>
+        </ol>
+        <button type="button" className="pwa-guide-done" onClick={() => setInstallHintOpen(false)}>知道了</button>
+      </section>
+    </div>}
+
     <ChangelogModal open={changelogOpen} onClose={() => setChangelogOpen(false)} />
 
-    <OnboardingModal open={onboardingOpen} onClose={closeOnboarding} />
+    <OnboardingModal open={onboardingOpen && worldReady} onClose={closeOnboarding} />
 
     <CharacterCustomizerModal
       open={customizerOpen}

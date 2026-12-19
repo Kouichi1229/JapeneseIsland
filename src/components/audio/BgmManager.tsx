@@ -10,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { playUiClick, setSoundEnabled } from '../../utils/soundEffects';
+import { playUiClick, setSoundEnabled, unlockAudioContext } from '../../utils/soundEffects';
 
 /** 分區背景音樂場景：一般群島／運河島／歌姬島舞廳／歌牌道場 */
 export type BgmScene = 'islands' | 'canal' | 'karaoke' | 'dojo';
@@ -73,6 +73,7 @@ export function BgmProvider({ children }: { children: ReactNode }) {
   const switchToken = useRef(0);
   const srcRef = useRef<string>('');
   const fallbackUsed = useRef(false);
+  const resumeOnVisible = useRef(false);
   const [scene, setScene] = useState<BgmScene>('islands');
   const [ducked, setDucked] = useState(false);
   const [bgmOn, setBgmOn] = useState(true);
@@ -105,7 +106,10 @@ export function BgmProvider({ children }: { children: ReactNode }) {
   }, [bgmOn]);
 
   useEffect(() => {
-    const unlock = () => setStarted(true);
+    const unlock = () => {
+      unlockAudioContext();
+      setStarted(true);
+    };
     window.addEventListener('pointerdown', unlock, { once: true });
     window.addEventListener('keydown', unlock, { once: true });
     window.addEventListener('touchstart', unlock, { once: true });
@@ -115,6 +119,27 @@ export function BgmProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('touchstart', unlock);
     };
   }, []);
+
+  // 切到背景或鎖屏時暫停 BGM，回到前景再續播：省電、降溫，也避免 iOS 把音訊踢掉後靜音。
+  useEffect(() => {
+    const onVisibility = () => {
+      const audio = audioRef.current;
+      if (!audio) return;
+      if (document.hidden) {
+        if (!audio.paused) audio.pause();
+        // iOS 鎖屏時可能自己先暫停元素，因此以「原本是否該播放」為準。
+        resumeOnVisible.current = started && bgmOn && !ducked;
+        return;
+      }
+      unlockAudioContext();
+      if (resumeOnVisible.current) {
+        resumeOnVisible.current = false;
+        if (started && bgmOn && !ducked) void audio.play().catch(() => undefined);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [bgmOn, ducked, started]);
 
   const fadeTo = useCallback((target: number, duration: number, onDone?: () => void) => {
     const audio = audioRef.current;
@@ -237,24 +262,26 @@ export function BgmProvider({ children }: { children: ReactNode }) {
   </BgmContext.Provider>;
 }
 
-/** 首頁右上角的 [ 🎵 BGM | 🔊 音效 ] 控制膠囊 */
-export function BgmControls({ className = '' }: { className?: string }) {
+/** 首頁右上角的 [ 🎵 BGM | 🔊 音效 ] 控制膠囊；compact 只顯示圖示，供手機迷你狀態列使用。 */
+export function BgmControls({ className = '', compact = false }: { className?: string; compact?: boolean }) {
   const { bgmOn, sfxOn, toggleBgm, toggleSfx } = useBgm();
   return <div className={`bgm-capsule ${className}`} role="group" aria-label="背景音樂與音效控制">
     <button
       type="button"
       className={bgmOn ? 'is-on' : ''}
       aria-pressed={bgmOn}
+      aria-label={bgmOn ? '關閉背景音樂' : '開啟背景音樂'}
       onClick={toggleBgm}
       title={bgmOn ? '關閉背景音樂' : '開啟背景音樂'}
-    >🎵 BGM {bgmOn ? '開' : '關'}</button>
+    >{compact ? '🎵' : `🎵 BGM ${bgmOn ? '開' : '關'}`}</button>
     <span className="bgm-capsule-divider" aria-hidden="true" />
     <button
       type="button"
       className={sfxOn ? 'is-on' : ''}
       aria-pressed={sfxOn}
+      aria-label={sfxOn ? '關閉互動音效' : '開啟互動音效'}
       onClick={toggleSfx}
       title={sfxOn ? '關閉互動音效' : '開啟互動音效'}
-    >🔊 音效 {sfxOn ? '開' : '關'}</button>
+    >{compact ? '🔊' : `🔊 音效 ${sfxOn ? '開' : '關'}`}</button>
   </div>;
 }

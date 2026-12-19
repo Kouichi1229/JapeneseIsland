@@ -30,6 +30,9 @@ import {
 } from "@/features/culture/crafts/wagashiSculpt";
 import { playBeatHit, playDangoChime, playIslandTap, playKarutaVictory, playUiClick } from "@/utils/soundEffects";
 import { canvasDpr, canvasGl } from "@/utils/canvasQuality";
+import { guardWebGLContext } from "@/utils/threeResources";
+import { usePageHidden } from "@/hooks/usePageVisibility";
+import { useMobileAutoCenter } from "@/hooks/useMobileAutoCenter";
 import { CraftBurstLayer, useCraftFeedback } from "./craftFeedback";
 import { clamp, mixHex, svgPoint, toPercent, type CraftPoint as Point } from "./craftMath";
 
@@ -495,13 +498,21 @@ function stagePoint(event: ReactPointerEvent<HTMLDivElement>): Point {
 function SceneDisposer() {
   const { gl, scene } = useThree();
   useEffect(() => () => {
+    const textures = new Set<THREE.Texture>();
+    const disposeMaterial = (material: THREE.Material) => {
+      Object.values(material as unknown as Record<string, unknown>).forEach((value) => {
+        if (value instanceof THREE.Texture) textures.add(value);
+      });
+      material.dispose();
+    };
     scene.traverse((object) => {
       const mesh = object as THREE.Mesh;
       mesh.geometry?.dispose();
       const material = mesh.material;
-      if (Array.isArray(material)) material.forEach((entry) => entry.dispose());
-      else material?.dispose();
+      if (Array.isArray(material)) material.forEach(disposeMaterial);
+      else if (material) disposeMaterial(material);
     });
+    textures.forEach((texture) => texture.dispose());
     try {
       gl.dispose();
       gl.forceContextLoss();
@@ -1047,6 +1058,7 @@ function WagashiStage3D({
   ...sceneProps
 }: WagashiStage3DProps) {
   const mobile = useIsMobile();
+  const pageHidden = usePageHidden();
 
   return <div
     style={{
@@ -1065,9 +1077,10 @@ function WagashiStage3D({
   >
     <WagashiCanvasBoundary onError={onCanvasError}>
       <Canvas
-        frameloop="always"
+        frameloop={pageHidden ? "never" : "always"}
         dpr={canvasDpr(mobile)}
         gl={canvasGl(mobile)}
+        onCreated={guardWebGLContext}
         camera={{ position: [0.8, 2.75, 3.2], fov: 34, near: 0.1, far: 50 }}
         style={{ display: "block", touchAction: "none" }}
       >
@@ -1153,6 +1166,9 @@ export interface WagashiSculptGameProps {
 
 export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGameProps) {
   const { bursts, burst } = useCraftFeedback();
+  const mobile = useIsMobile();
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  useMobileAutoCenter(rootRef, mobile);
   const [step, setStep] = useState<WagashiStep>("season");
   const [state, setState] = useState<WagashiState | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -1335,7 +1351,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
 
   const stepIndex = STEP_ORDER.indexOf(step);
 
-  return <div className="wagashi-game">
+  return <div ref={rootRef} className="wagashi-game">
     <ol className="craft-step-track" aria-label="和菓子步驟">
       {STEP_LABELS.map((label, index) => <li
         key={label}
