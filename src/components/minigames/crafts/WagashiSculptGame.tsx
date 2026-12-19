@@ -235,13 +235,30 @@ function SceneDisposer() {
   return null;
 }
 
-function CameraRig({ completed }: { completed: boolean }) {
+const WORK_CAMERA = new THREE.Vector3(0.8, 2.75, 3.2);
+/** 壓紋／點金箔用的高角度俯視（約 68°），讓中心與五瓣放射線對準畫面。 */
+const CLOSE_CAMERA = new THREE.Vector3(0, 3.84, 1.35);
+const DONE_CAMERA = new THREE.Vector3(2.5, 2.25, 3.1);
+const CAMERA_TARGET = new THREE.Vector3(0, 0.5, 0);
+
+function CameraRig({ step }: { step: WagashiStep }) {
   const { camera } = useThree();
+  const completed = step === "done";
+
   useEffect(() => {
-    if (completed) camera.position.set(2.5, 2.25, 3.1);
-    else camera.position.set(0.8, 2.75, 3.2);
-    camera.lookAt(0, 0.5, 0);
+    if (!completed) return;
+    camera.position.copy(DONE_CAMERA);
+    camera.lookAt(CAMERA_TARGET);
   }, [camera, completed]);
+
+  useFrame((_, delta) => {
+    if (completed) return;
+    const target = step === "press" || step === "gold" ? CLOSE_CAMERA : WORK_CAMERA;
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, target.x, 5, delta);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, target.y, 5, delta);
+    camera.position.z = THREE.MathUtils.damp(camera.position.z, target.z, 5, delta);
+    camera.lookAt(CAMERA_TARGET);
+  });
   return null;
 }
 
@@ -262,11 +279,11 @@ function LacquerPlate() {
   </group>;
 }
 
-function WagashiTable({ spin, completed }: { spin: number; completed: boolean }) {
+function WagashiTable({ spin, turn, completed }: { spin: number; turn: number; completed: boolean }) {
   const board = useRef<THREE.Group>(null);
   useFrame((_, delta) => {
     if (!board.current) return;
-    board.current.rotation.y = THREE.MathUtils.damp(board.current.rotation.y, -spin, 6, delta);
+    board.current.rotation.y = THREE.MathUtils.damp(board.current.rotation.y, turn - spin, 6, delta);
   });
 
   return <group>
@@ -385,6 +402,112 @@ function BambooPress({ angle, length }: { angle: number; length: number }) {
   </group>;
 }
 
+const TUTORIAL_PETAL_ANGLE = -90;
+
+function guidePoint(angleDeg: number, radial: number): [number, number, number] {
+  const radians = (angleDeg * Math.PI) / 180;
+  const x = Math.cos(radians) * radial * DOUGH_RADIUS;
+  const z = Math.sin(radians) * radial * DOUGH_RADIUS;
+  const y = DOUGH_CENTER_Y + DOUGH_RADIUS * DOUGH_FLATTEN * Math.sqrt(Math.max(0, 1 - radial * radial)) + 0.014;
+  return [x, y, z];
+}
+
+/** 五道花瓣方向的放射狀虛線；由短線段組成，貼合麵團曲面。 */
+function buildGuideGeometry(): THREE.BufferGeometry {
+  const positions: number[] = [];
+  getWagashiPetalAngles().forEach((angle) => {
+    for (let radial = 0.14; radial < 0.92; radial += 0.17) {
+      positions.push(...guidePoint(angle, radial), ...guidePoint(angle, Math.min(radial + 0.085, 0.96)));
+    }
+  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  return geometry;
+}
+
+/** 未壓出第一道花瓣前的示範動畫：發光虛線＋半透明三角棒由中心滑向外緣。 */
+function GhostPressTutorial({ active }: { active: boolean }) {
+  const group = useRef<THREE.Group>(null);
+  const fade = useRef(0);
+  const guideGeometry = useMemo(() => buildGuideGeometry(), []);
+
+  useFrame(({ clock }, delta) => {
+    const root = group.current;
+    if (!root) return;
+    fade.current = THREE.MathUtils.damp(fade.current, active ? 1 : 0, 9, delta);
+    root.visible = fade.current > 0.02;
+    if (!root.visible) return;
+
+    const progress = Math.min(1, (clock.elapsedTime % 2.6) / 1.9);
+    const radial = 0.12 + progress * 0.78;
+    const radians = (TUTORIAL_PETAL_ANGLE * Math.PI) / 180;
+    const x = Math.cos(radians) * radial * DOUGH_RADIUS;
+    const z = Math.sin(radians) * radial * DOUGH_RADIUS;
+    const tool = root.getObjectByName("ghost-tool");
+    if (tool) {
+      tool.position.set(x, doughSurfaceY(x, z) + 0.04, z);
+      tool.rotation.set(0, -radians, 0.2);
+      tool.visible = progress < 0.995;
+    }
+    const ring = root.getObjectByName("ghost-ring");
+    if (ring) {
+      const pulse = (clock.elapsedTime % 1.2) / 1.2;
+      ring.scale.setScalar(0.8 + pulse * 0.5);
+    }
+
+    root.traverse((object) => {
+      const material = (object as THREE.Mesh).material;
+      if (!material) return;
+      const list = Array.isArray(material) ? material : [material];
+      list.forEach((entry) => {
+        const base = (entry.userData.baseOpacity as number | undefined) ?? 0.5;
+        entry.opacity = base * fade.current;
+      });
+    });
+  });
+
+  return <group ref={group} visible={false}>
+    <lineSegments geometry={guideGeometry}>
+      <lineBasicMaterial
+        color="#e08c22"
+        transparent
+        opacity={0.85}
+        depthWrite={false}
+        userData={{ baseOpacity: 0.85 }}
+      />
+    </lineSegments>
+    <group name="ghost-tool">
+      <mesh position={[0.24, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.055, 0.075, 0.52, 3]} />
+        <meshBasicMaterial color="#f2c98a" transparent opacity={0.5} depthWrite={false} userData={{ baseOpacity: 0.5 }} />
+      </mesh>
+      <mesh position={[0.62, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.032, 0.045, 0.3, 6]} />
+        <meshBasicMaterial color="#e8b96a" transparent opacity={0.5} depthWrite={false} userData={{ baseOpacity: 0.5 }} />
+      </mesh>
+      <mesh>
+        <sphereGeometry args={[0.05, 10, 8]} />
+        <meshBasicMaterial color="#fff0c4" transparent opacity={0.75} depthWrite={false} userData={{ baseOpacity: 0.75 }} />
+      </mesh>
+    </group>
+    <mesh
+      name="ghost-ring"
+      position={[0, DOUGH_CENTER_Y + DOUGH_RADIUS * DOUGH_FLATTEN + 0.02, 0]}
+      rotation={[-Math.PI / 2, 0, 0]}
+    >
+      <ringGeometry args={[0.1, 0.135, 28]} />
+      <meshBasicMaterial
+        color="#e08c22"
+        transparent
+        opacity={0.7}
+        side={THREE.DoubleSide}
+        depthWrite={false}
+        userData={{ baseOpacity: 0.7 }}
+      />
+    </mesh>
+  </group>;
+}
+
 function GoldFlakes({ placements }: { placements: WagashiPoint[] }) {
   return <group>
     {placements.map((point, index) => {
@@ -426,6 +549,9 @@ interface WagashiSceneProps {
   pressStrokes: WagashiPressStroke[];
   pressPreview: { angle: number; length: number } | null;
   goldPlacements: WagashiPoint[];
+  /** 木盤額外旋轉角度（度）；壓紋期間可用按鈕一次轉 72°。 */
+  turntableDeg?: number;
+  tutorialActive?: boolean;
 }
 
 function WagashiScene({
@@ -436,10 +562,13 @@ function WagashiScene({
   pressStrokes,
   pressPreview,
   goldPlacements,
+  turntableDeg = 0,
+  tutorialActive = false,
 }: WagashiSceneProps) {
   const completed = step === "done";
   const [autoRotate, setAutoRotate] = useState(true);
   const seed = useMemo(() => seasonSeed(season.id), [season.id]);
+  const turnRad = (turntableDeg * Math.PI) / 180;
   const grooves = useMemo<Groove[]>(() => {
     const list: Groove[] = pressStrokes.map((stroke) => ({
       angle: stroke.angle,
@@ -458,7 +587,7 @@ function WagashiScene({
 
   return <>
     <SceneDisposer />
-    <CameraRig completed={completed} />
+    <CameraRig step={step} />
 
     <ambientLight intensity={0.68} />
     <hemisphereLight args={["#fff8ea", "#4b3a2a", 0.65]} />
@@ -466,9 +595,12 @@ function WagashiScene({
     <directionalLight position={[-3.6, 2.6, -3.2]} intensity={0.32} color="#ffe0b8" />
     <pointLight position={[0, 2.4, 1.0]} intensity={0.34} color="#fff4dd" distance={7} />
 
-    <WagashiTable spin={kneadAngle} completed={completed} />
-    <NerikiriDough season={season} progress={kneadProgress} seed={seed} grooves={grooves} />
-    {step === "press" && pressPreview && <BambooPress angle={pressPreview.angle} length={pressPreview.length} />}
+    <WagashiTable spin={kneadAngle} turn={turnRad} completed={completed} />
+    <group rotation={[0, turnRad, 0]}>
+      <NerikiriDough season={season} progress={kneadProgress} seed={seed} grooves={grooves} />
+      {step === "press" && <GhostPressTutorial active={tutorialActive} />}
+    </group>
+    {step === "press" && pressPreview && <BambooPress angle={pressPreview.angle - turntableDeg} length={pressPreview.length} />}
     <GoldFlakes placements={goldPlacements} />
 
     {completed && <OrbitControls
@@ -508,6 +640,8 @@ class WagashiCanvasBoundary extends Component<{ children: ReactNode; onError: ()
 interface WagashiStage3DProps extends WagashiSceneProps {
   interactive: boolean;
   hint: string;
+  showTurnButton?: boolean;
+  onTurn?: () => void;
   onPointerDown?: (event: ReactPointerEvent<Element>) => void;
   onPointerMove?: (event: ReactPointerEvent<Element>) => void;
   onPointerUp?: (event: ReactPointerEvent<Element>) => void;
@@ -517,6 +651,8 @@ interface WagashiStage3DProps extends WagashiSceneProps {
 function WagashiStage3D({
   interactive,
   hint,
+  showTurnButton = false,
+  onTurn,
   onPointerDown,
   onPointerMove,
   onPointerUp,
@@ -561,6 +697,34 @@ function WagashiStage3D({
       onPointerCancel={onPointerUp}
       style={{ position: "absolute", inset: 0, zIndex: 2, touchAction: "none", cursor: "crosshair" }}
     />}
+
+    {showTurnButton && <button
+      type="button"
+      aria-label="轉動木盤 72 度"
+      onPointerDown={(event) => event.stopPropagation()}
+      onClick={onTurn}
+      style={{
+        position: "absolute",
+        right: 10,
+        bottom: 8,
+        zIndex: 4,
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 4,
+        padding: "6px 11px",
+        borderRadius: 999,
+        border: "1px solid #c9a24a99",
+        background: "#fbf4e6f2",
+        color: "#5a3b1e",
+        fontFamily: "var(--font-jp)",
+        fontSize: ".7rem",
+        fontWeight: 800,
+        letterSpacing: ".04em",
+        cursor: "pointer",
+        boxShadow: "0 2px 8px #2a201333",
+        touchAction: "manipulation",
+      }}
+    >🔄 轉動木盤</button>}
 
     <p style={{
       position: "absolute",
@@ -611,6 +775,8 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
   const [previewSeasonId, setPreviewSeasonId] = useState<WagashiSeasonId>("spring");
   const [glStatus, setGlStatus] = useState<GlStatus>("checking");
   const [canvasFailed, setCanvasFailed] = useState(false);
+  const [turntableDeg, setTurntableDeg] = useState(0);
+  const [pressing, setPressing] = useState(false);
 
   const kneadingRef = useRef(false);
   const lastAngleRef = useRef(0);
@@ -626,6 +792,9 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
   const pressStrokes = state?.pressStrokes ?? EMPTY_STROKES;
   const goldPlacements = state?.goldPlacements ?? EMPTY_GOLD;
   const use3d = glStatus === "ok" && !canvasFailed;
+  const tutorialActive = step === "press" && pressStrokes.length === 0 && !pressing;
+  // 2D 備援沒有木盤旋轉，角度一律以畫面座標為準。
+  const turnOffset = use3d ? turntableDeg : 0;
 
   useEffect(() => {
     setGlStatus(detectWebGL() ? "ok" : "unsupported");
@@ -699,7 +868,8 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
     }
     event.currentTarget.setPointerCapture(event.pointerId);
     pressingRef.current = true;
-    pressPreviewRef.current = { angle: angleOf(point), length: 0 };
+    setPressing(true);
+    pressPreviewRef.current = { angle: angleOf(point) + turnOffset, length: 0 };
     setPressPreview(pressPreviewRef.current);
     setPressPoint(point);
     setNotice(null);
@@ -709,7 +879,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
   const handlePressMove = (event: ReactPointerEvent<Element>) => {
     if (!pressingRef.current) return;
     const point = svgPoint(event, WAGASHI_VIEW);
-    const angle = angleOf(point);
+    const angle = angleOf(point) + turnOffset;
     const length = clamp(Math.hypot(point.x - 100, point.y - 100) / 56, 0, 1);
     pressPreviewRef.current = { angle, length };
     setPressPreview({ angle, length });
@@ -721,17 +891,24 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
     pressingRef.current = false;
+    setPressing(false);
     const preview = pressPreviewRef.current;
     pressPreviewRef.current = null;
     setPressPreview(null);
     setPressPoint(null);
     if (!preview || preview.length < WAGASHI_PRESS_MIN_LENGTH) return;
     setState((value) => (value ? addWagashiPress(value, preview.angle, preview.length) : value));
+    const screenAngle = preview.angle - turnOffset;
     const percent = toPercent(
-      { x: 100 + Math.cos((preview.angle * Math.PI) / 180) * preview.length * 56, y: 100 + Math.sin((preview.angle * Math.PI) / 180) * preview.length * 56 },
+      { x: 100 + Math.cos((screenAngle * Math.PI) / 180) * preview.length * 56, y: 100 + Math.sin((screenAngle * Math.PI) / 180) * preview.length * 56 },
       WAGASHI_VIEW,
     );
     burst("スーッ…", { x: percent.x, y: percent.y, tone: "ink", hapticMs: 30 });
+    playUiClick();
+  };
+
+  const handleTurnBoard = () => {
+    setTurntableDeg((value) => (value + 72) % 360);
     playUiClick();
   };
 
@@ -864,7 +1041,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
 
     {step === "press" && season && state && <div className="craft-step-panel">
       <p className="craft-step-copy">
-        從和菓子中心往外滑動，用三角棒壓出立體花瓣（{state.pressStrokes.length} / {WAGASHI_PRESS_TARGET} 道）。
+        沿著發光虛線從和菓子中心往外滑動，用三角棒壓出立體花瓣（{state.pressStrokes.length} / {WAGASHI_PRESS_TARGET} 道）。需要檢查側面凹痕時，點右下角「🔄 轉動木盤」。
         <span className="craft-ja">三角棒で模様を押します。</span>
       </p>
       <div className="craft-stage">
@@ -879,8 +1056,12 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
               pressStrokes={pressStrokes}
               pressPreview={pressPreview}
               goldPlacements={goldPlacements}
+              turntableDeg={turntableDeg}
+              tutorialActive={tutorialActive}
               interactive
-              hint="中心から外へスーッ"
+              hint={tutorialActive ? "お手本：中心から外へスライド" : "中心から外へスーッ"}
+              showTurnButton
+              onTurn={handleTurnBoard}
               onPointerDown={handlePressDown}
               onPointerMove={handlePressMove}
               onPointerUp={handlePressUp}
@@ -941,6 +1122,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
               pressStrokes={pressStrokes}
               pressPreview={null}
               goldPlacements={goldPlacements}
+              turntableDeg={turntableDeg}
               interactive
               hint="タップで金箔を飾る"
               onPointerDown={handleGoldDown}
@@ -980,6 +1162,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
               pressStrokes={pressStrokes}
               pressPreview={null}
               goldPlacements={goldPlacements}
+              turntableDeg={turntableDeg}
               interactive={false}
               hint="ドラッグで 360° 鑑賞"
               onCanvasError={() => setCanvasFailed(true)}
