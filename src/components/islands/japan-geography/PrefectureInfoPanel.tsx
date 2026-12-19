@@ -66,7 +66,7 @@ function SilhouettePreview({
 
   const hintZh = prefecture.silhouetteHintZh?.trim()
     || prefecture.locationHintZh?.trim()
-    || `所屬${regionName ?? "日本"}，觀察海岸線與邊界形狀，以便在剪影猜謎中快速辨識。`;
+    || `所屬${regionName ?? "日本"}，觀察海岸線與邊界形狀以便在剪影猜謎中快速辨識`;
 
   return <div className="flex items-center gap-3.5 bg-white/45 rounded-2xl p-3 border border-stone-200/70">
     <div
