@@ -2,36 +2,34 @@
 
 import { useEffect, useState } from 'react';
 import type { CharacterAppearance } from '../../types';
-import { avatarKey, getAvatarThumbnail, type AvatarThumbFocus } from '../../utils/avatarSpriteComposer';
+import { faceTextureKey, getFaceThumbnail } from '../../utils/faceTexture';
 
-/** 以真實 2.5D 合成貼圖裁切出的選單縮圖，與場景中的角色完全一致。 */
-export default function AvatarThumbnail({
+/** 以 3D 臉部同一份 PNG 合成結果裁切出的五官縮圖。 */
+export default function FaceThumbnail({
   appearance,
-  focus,
   className,
 }: {
   appearance: CharacterAppearance;
-  focus: AvatarThumbFocus;
   className?: string;
 }) {
-  const key = avatarKey(appearance);
+  const key = `${faceTextureKey(appearance)}|${appearance.skinTone}`;
   const [src, setSrc] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     setSrc(null);
-    getAvatarThumbnail(appearance, focus).then((url) => {
+    getFaceThumbnail(appearance).then((url) => {
       if (!cancelled) setSrc(url);
     });
     return () => {
       cancelled = true;
     };
-    // avatarKey 已涵蓋所有會影響縮圖的外觀欄位。
-  }, [key, focus]);
+    // key 已涵蓋所有會影響縮圖的欄位。
+  }, [key]);
 
   return <span className={className ?? 'block h-full w-full'}>
     {src
-      ? <img src={src} alt="" aria-hidden="true" draggable={false} className="h-full w-full object-contain" />
+      ? <img src={src} alt="" aria-hidden="true" draggable={false} className="h-full w-full rounded-xl object-cover" />
       : <span className="block h-full w-full animate-pulse rounded-xl bg-amber-100/60" />}
   </span>;
 }

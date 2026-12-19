@@ -22,10 +22,9 @@ import {
   shirtColorForOutfit,
 } from '../../data/cosmetics';
 import { islandShops } from '../../data/islandShops';
-import { EYE_COLOR_HEX } from '../../utils/avatarSpriteComposer';
 import CharacterModel from './CharacterModel';
-import AvatarThumbnail from './AvatarThumbnail';
 import CosmeticThumbnail from './CosmeticThumbnail';
+import FaceThumbnail from './FaceThumbnail';
 import SouvenirCollectionModal from '../shop/SouvenirCollectionModal';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
 import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
@@ -86,7 +85,7 @@ function CosmeticCard({
   >
     <span className="cosmetic-card-thumb relative block h-16 w-full overflow-hidden rounded-xl">
       {thumbnail}
-      {locked && <span className="absolute inset-0 grid place-items-center rounded-xl bg-white/65 text-xl backdrop-blur-[1px]">🔒</span>}
+      {locked && <span className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-white/90 text-[11px] shadow-sm">🔒</span>}
     </span>
     <span className="line-clamp-2 w-full text-center text-[11px] font-bold leading-tight">{label}</span>
     {locked && hint && <span className="line-clamp-2 w-full text-center text-[9px] font-medium leading-tight text-stone-500">{hint}</span>}
@@ -209,6 +208,7 @@ export default function CharacterCustomizerModal({
   const outfitItems = COSMETIC_ITEMS.filter((item) => item.category === 'outfit');
   const petItems = COSMETIC_ITEMS.filter((item) => item.category === 'pet');
   const purchasedSouvenirs = progress.purchasedSouvenirIds ?? [];
+  const hairColorHex = HAIR_COLOR_OPTIONS.find((item) => item.value === appearance.hairColor)?.hex ?? '#6b4226';
 
   const copySaveCode = async () => {
     try {
@@ -241,7 +241,7 @@ export default function CharacterCustomizerModal({
     const pet = pick(pets)?.value ?? 'rabbit';
     const hair = pick(HAIRSTYLE_OPTIONS)?.value ?? 'short';
     const hairColor = pick(HAIR_COLOR_OPTIONS)?.value ?? 'chestnut';
-    const skin = pick(SKIN_TONE_OPTIONS)?.value ?? 'porcelain';
+    const skin = pick(SKIN_TONE_OPTIONS)?.value ?? 'warm';
     const eyes = pick(EYE_STYLE_OPTIONS)?.value ?? 1;
     const eyebrows = pick(EYEBROW_STYLE_OPTIONS)?.value ?? 1;
     const mouth = pick(MOUTH_STYLE_OPTIONS)?.value ?? 1;
@@ -318,7 +318,7 @@ export default function CharacterCustomizerModal({
                   key={item.value}
                   selected={appearance.hairStyle === item.value}
                   label={item.label}
-                  thumbnail={<AvatarThumbnail appearance={{ ...appearance, hairStyle: item.value }} focus="head" />}
+                  thumbnail={<CosmeticThumbnail kind="hair" value={item.value} hairColor={hairColorHex} />}
                   onClick={() => isHairstyleValue(item.value) && update({ ...appearance, hairStyle: item.value })}
                 />)}
               </div>
@@ -342,7 +342,7 @@ export default function CharacterCustomizerModal({
                   key={item.value}
                   selected={appearance.skinTone === item.value}
                   label={item.label}
-                  thumbnail={<AvatarThumbnail appearance={{ ...appearance, skinTone: item.value }} focus="head" />}
+                  thumbnail={<FaceThumbnail appearance={{ ...appearance, skinTone: item.value }} />}
                   onClick={() => update({ ...appearance, skinTone: item.value })}
                 />)}
               </div>
@@ -353,21 +353,9 @@ export default function CharacterCustomizerModal({
                   key={item.value}
                   selected={appearance.eyeStyle === item.value}
                   label={item.label}
-                  thumbnail={<AvatarThumbnail appearance={{ ...appearance, eyeStyle: item.value }} focus="face" />}
+                  thumbnail={<FaceThumbnail appearance={{ ...appearance, eyeStyle: item.value }} />}
                   onClick={() => update({ ...appearance, eyeStyle: item.value })}
                 />)}
-              </div>
-
-              <p className="mt-3 mb-1 text-xs font-bold text-stone-600">瞳色</p>
-              <div className="flex flex-wrap items-center gap-2">
-                {EYE_COLOR_OPTIONS.map((item) => <button
-                  key={item.value}
-                  type="button"
-                  className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold transition ${appearance.eyeColor === item.value ? 'border-amber-500 bg-amber-50 text-amber-800' : 'border-stone-300 bg-white/70 text-stone-600'}`}
-                  onClick={() => update({ ...appearance, eyeColor: item.value })}
-                >
-                  <span className="h-4 w-4 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,.18)]" style={{ background: EYE_COLOR_HEX[item.value] }} />{item.label}
-                </button>)}
               </div>
 
               <p className="mt-3 mb-2 text-xs font-bold text-stone-600">眉毛</p>
@@ -376,7 +364,7 @@ export default function CharacterCustomizerModal({
                   key={item.value}
                   selected={appearance.eyebrowStyle === item.value}
                   label={item.label}
-                  thumbnail={<AvatarThumbnail appearance={{ ...appearance, eyebrowStyle: item.value }} focus="face" />}
+                  thumbnail={<FaceThumbnail appearance={{ ...appearance, eyebrowStyle: item.value }} />}
                   onClick={() => update({ ...appearance, eyebrowStyle: item.value })}
                 />)}
               </div>
@@ -387,7 +375,7 @@ export default function CharacterCustomizerModal({
                   key={item.value}
                   selected={appearance.mouthStyle === item.value}
                   label={item.label}
-                  thumbnail={<AvatarThumbnail appearance={{ ...appearance, mouthStyle: item.value }} focus="face" />}
+                  thumbnail={<FaceThumbnail appearance={{ ...appearance, mouthStyle: item.value }} />}
                   onClick={() => update({ ...appearance, mouthStyle: item.value })}
                 />)}
               </div>
@@ -419,7 +407,7 @@ export default function CharacterCustomizerModal({
                   label={item.label}
                   hint={item.unlockHint}
                   eventLimited={item.eventLimited}
-                  thumbnail={<AvatarThumbnail appearance={{ ...appearance, outfit: item.value as CharacterAppearance['outfit'] }} focus="body" />}
+                  thumbnail={<CosmeticThumbnail kind="outfit" value={item.value} />}
                   onClick={() => unlocked && isOutfitValue(item.value) && update({ ...appearance, outfit: item.value })}
                 />;
               })}

@@ -1,74 +1,260 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
-import type { CharacterAppearance, CharacterHeadwear, CharacterPet, CharacterPose } from '../../types';
-import { useAvatarTexture } from '../../hooks/useAvatarTexture';
-import { AVATAR_PLANE_HEIGHT, AVATAR_PLANE_WIDTH } from '../../utils/avatarSpriteComposer';
+import type {
+  CharacterAppearance,
+  CharacterHairColor,
+  CharacterHairstyle,
+  CharacterHeadwear,
+  CharacterOutfit,
+  CharacterPet,
+  CharacterPose,
+} from '../../types';
+import { CharacterClothing, CharacterFace, CharacterHair } from './characterArt';
+import { SKIN_TONE_HEX } from '../../data/cosmetics';
 
-const BLUSH = '#FF8FA3';
+export const HAIR_COLOR_HEX: Record<CharacterHairColor, string> = {
+  chestnut: '#6b4226',
+  charcoal: '#23212b',
+  'milk-tea': '#c9a06a',
+  sakura: '#f0a8bd',
+};
+
 const EYE = '#2B1E1A';
-// 444x700 圖層中的頭部中心約在 y=220；換算到立牌世界座標後，頭飾以 3D 形式掛在頭頂。
-const HEADWEAR_CENTER_Y = AVATAR_PLANE_HEIGHT * (1 - 220 / 700);
-const HEADWEAR_SCALE = 0.5;
-const CONTACT_SHADOW_SIZE = 1.05;
+const BLUSH = '#FF8FA3';
+const HEAD_CENTER_Y = 0.99;
+const HEAD_RADIUS = 0.42;
+const CHIBI_HEAD_URL = '/models/chibi-base.glb';
+const CHIBI_HEIGHT = 1.45;
+// chibi-base.glb 的頭部約佔整體高度上方 44%，據此從實際包圍盒量測頭部中心與半徑。
+const HEAD_REGION_RATIO = 0.44;
+// GLB 節點本身已帶 +90° Y 旋轉，再轉 -90° 可讓臉部精準面向相機 +Z。
+const CHIBI_YAW = -Math.PI / 2;
+const ARM_DOWN_ANGLE = (45 * Math.PI) / 180;
+// 肩關節樞紐：以素體高度換算，精準落在手臂頂端的肩膀位置。
+const SHOULDER_X_RATIO = 0.115;
+const SHOULDER_Y_RATIO = 0.535;
 
-function createContactShadowTexture(): THREE.CanvasTexture | null {
-  if (typeof document === 'undefined') return null;
-  const size = 128;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-  const gradient = ctx.createRadialGradient(size / 2, size / 2, 4, size / 2, size / 2, size / 2);
-  gradient.addColorStop(0, 'rgba(24, 32, 22, 0.55)');
-  gradient.addColorStop(0.55, 'rgba(24, 32, 22, 0.3)');
-  gradient.addColorStop(1, 'rgba(24, 32, 22, 0)');
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, size, size);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.needsUpdate = true;
-  return texture;
+function chibiLegColor(outfit: CharacterOutfit) {
+  switch (outfit) {
+    case 'miko': return '#c23b34';
+    case 'furisode': return '#eda3bb';
+    case 'hakone-yukata': return '#eef4fa';
+    case 'ninja': return '#232733';
+    case 'sunset-hoodie': return '#2f3545';
+    case 'matcha-cape': return '#4b4a55';
+    case 'shirakawa-cloak': return '#6b5a43';
+    case 'gold-haori': return '#3a2f2a';
+    default: return '#39404f';
+  }
 }
 
-function SpriteBillboard({ appearance }: { appearance: CharacterAppearance }) {
-  const billboard = useRef<THREE.Group>(null);
-  const worldPosition = useRef(new THREE.Vector3());
-  const cameraFlat = useRef(new THREE.Vector3());
-  const targetQuaternion = useRef(new THREE.Quaternion());
-  const parentQuaternion = useRef(new THREE.Quaternion());
-  const lookMatrix = useRef(new THREE.Matrix4());
-  const up = useRef(new THREE.Vector3(0, 1, 0));
-  const texture = useAvatarTexture(appearance);
+function chibiBeltColor(outfit: CharacterOutfit) {
+  switch (outfit) {
+    case 'indigo-haori': return '#c9b184';
+    case 'sunset-hoodie': return '#2f3545';
+    case 'matcha-cape': return '#4b4a55';
+    case 'miko': return '#a92f2a';
+    case 'furisode': return '#d9b45e';
+    case 'ninja': return '#2f3545';
+    case 'gold-haori': return '#3a2f2a';
+    case 'shirakawa-cloak': return '#6b5a43';
+    case 'hakone-yukata': return '#2f4668';
+    case 'indigo-dye-haori': return '#1f3457';
+    default: return '#6b5a43';
+  }
+}
 
-  useFrame(({ camera }, delta) => {
-    if (!billboard.current) return;
-    billboard.current.getWorldPosition(worldPosition.current);
-    cameraFlat.current.set(camera.position.x, worldPosition.current.y, camera.position.z);
-    // 以世界座標算出「+Z 朝向相機」的四元數，再扣掉父層旋轉，才能真正抵銷轉盤／移動方向。
-    lookMatrix.current.lookAt(cameraFlat.current, worldPosition.current, up.current);
-    targetQuaternion.current.setFromRotationMatrix(lookMatrix.current);
-    if (billboard.current.parent) {
-      billboard.current.parent.getWorldQuaternion(parentQuaternion.current);
-      targetQuaternion.current.premultiply(parentQuaternion.current.invert());
+type ChibiBodyResult = {
+  object: THREE.Object3D;
+  headCenter: THREE.Vector3;
+  headRadius: number;
+  height: number;
+  headStartY: number;
+};
+
+/**
+ * 將 chibi-base.glb 正規化為 1.45 單位高、腳底對齊 y=0，並依高度／位置寫入頂點顏色。
+ * 只使用 GLB 素體：頭部套用膚色，軀幹與四肢套用服裝主色／副色，不再疊加程式幾何身體。
+ */
+function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance): ChibiBodyResult {
+  const clone = scene.clone(true);
+  clone.rotation.y = CHIBI_YAW;
+  clone.updateMatrixWorld(true);
+
+  // 情況 A：若素體帶骨架，直接旋轉左右肩／上臂骨骼；情況 B（靜態 Mesh）則在頂點層垂放。
+  let hasSkinnedMesh = false;
+  const armBones: THREE.Bone[] = [];
+  clone.traverse((child) => {
+    if ((child as THREE.SkinnedMesh).isSkinnedMesh) hasSkinnedMesh = true;
+    if (!(child as THREE.Bone).isBone) return;
+    const name = child.name.toLowerCase();
+    if (/(shoulder|upper_?arm|upperarm|arm)/.test(name) && !/(fore|lower|hand|finger)/.test(name)) {
+      armBones.push(child as THREE.Bone);
     }
-    billboard.current.quaternion.slerp(targetQuaternion.current, 1 - Math.exp(-10 * delta));
+  });
+  if (hasSkinnedMesh && armBones.length) {
+    armBones.forEach((bone) => {
+      const name = bone.name.toLowerCase();
+      const side = /left|l_/.test(name) ? -1 : /right|r_/.test(name) ? 1 : 0;
+      if (side !== 0) bone.rotation.z += side * ARM_DOWN_ANGLE;
+    });
+    clone.updateMatrixWorld(true);
+  }
+
+  const initialBox = new THREE.Box3().setFromObject(clone);
+  const initialSize = initialBox.getSize(new THREE.Vector3());
+  clone.scale.multiplyScalar(CHIBI_HEIGHT / Math.max(initialSize.y, 0.0001));
+  clone.updateMatrixWorld(true);
+
+  const scaledBox = new THREE.Box3().setFromObject(clone);
+  const scaledCenter = scaledBox.getCenter(new THREE.Vector3());
+  clone.position.x -= scaledCenter.x;
+  clone.position.z -= scaledCenter.z;
+  clone.position.y -= scaledBox.min.y;
+  clone.updateMatrixWorld(true);
+
+  const meshes: THREE.Mesh[] = [];
+  const points: THREE.Vector3[] = [];
+  const probe = new THREE.Vector3();
+  clone.traverse((child) => {
+    if (!(child instanceof THREE.Mesh)) return;
+    child.castShadow = true;
+    child.receiveShadow = true;
+    child.geometry = child.geometry.clone();
+    meshes.push(child);
+    const position = child.geometry.getAttribute('position');
+    for (let i = 0; i < position.count; i += 1) {
+      probe.fromBufferAttribute(position, i).applyMatrix4(child.matrixWorld);
+      points.push(probe.clone());
+    }
   });
 
-  return <group ref={billboard}>
-    {texture && <mesh position={[0, AVATAR_PLANE_HEIGHT / 2, 0]}>
-      <planeGeometry args={[AVATAR_PLANE_WIDTH, AVATAR_PLANE_HEIGHT]} />
-      <meshBasicMaterial map={texture} transparent alphaTest={0.1} side={THREE.DoubleSide} toneMapped={false} />
-    </mesh>}
-    {texture && <group position={[0, HEADWEAR_CENTER_Y, 0.06]} scale={HEADWEAR_SCALE}>
-      {/* 舊頭飾模型以頭部中心 y=1.0 為基準，扣掉後才能對齊 2.5D 立牌的頭頂。 */}
-      <group position={[0, -1, 0]}>
-        <Headwear kind={appearance.headwear} />
+  const normalizedBox = new THREE.Box3().setFromObject(clone);
+  const height = Math.max(normalizedBox.getSize(new THREE.Vector3()).y, 0.0001);
+  const headStartY = normalizedBox.max.y - height * HEAD_REGION_RATIO;
+  const headPoints = points.filter((point) => point.y >= headStartY);
+  const headBox = new THREE.Box3().setFromPoints(headPoints.length ? headPoints : points);
+  const headCenter = headBox.getCenter(new THREE.Vector3());
+  const headSize = headBox.getSize(new THREE.Vector3());
+  const headRadius = Math.max(headSize.x, headSize.y, headSize.z) / 2;
+
+  const skin = new THREE.Color(SKIN_TONE_HEX[appearance.skinTone] ?? SKIN_TONE_HEX.porcelain);
+  const outfitBase = new THREE.Color(OUTFIT_FABRIC[appearance.outfit].base);
+  const outfitAccent = new THREE.Color(OUTFIT_FABRIC[appearance.outfit].accent);
+  const leg = new THREE.Color(chibiLegColor(appearance.outfit));
+  const belt = new THREE.Color(chibiBeltColor(appearance.outfit));
+  const shoe = new THREE.Color(appearance.outfit === 'sunset-hoodie' ? '#f4f1e8' : '#6b4a35');
+  const bodyMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0 });
+
+  const armMinY = height * 0.385;
+  const armMaxY = height * 0.54;
+  const shoulderX = height * SHOULDER_X_RATIO;
+  const shoulderY = height * SHOULDER_Y_RATIO;
+  const shoulderStart = height * 0.07;
+  const shoulderEnd = height * 0.16;
+  const cuffStart = height * 0.23;
+  const handStart = height * 0.30;
+  const beltStart = height * 0.42;
+  const beltEnd = height * 0.46;
+  const legStart = height * 0.055;
+
+  meshes.forEach((mesh) => {
+    const geometry = mesh.geometry;
+    const localPosition = geometry.getAttribute('position');
+    const inverseMatrix = new THREE.Matrix4().copy(mesh.matrixWorld).invert();
+    const vertex = new THREE.Vector3();
+    const colors = new Float32Array(localPosition.count * 3);
+    for (let i = 0; i < localPosition.count; i += 1) {
+      vertex.fromBufferAttribute(localPosition, i).applyMatrix4(mesh.matrixWorld);
+      const ox = vertex.x;
+      const oy = vertex.y;
+      const oz = vertex.z;
+      const ax = Math.abs(ox);
+      const isArm = oy > armMinY && oy < armMaxY && ax > shoulderStart;
+
+      let color: THREE.Color;
+      if (oy >= headStartY) color = skin;
+      else if (isArm) color = ax > handStart ? skin : ax > cuffStart ? outfitAccent : outfitBase;
+      else if (oy < legStart) color = shoe;
+      else if (oy < beltStart) color = leg;
+      else if (oy < beltEnd) color = belt;
+      else color = outfitBase;
+
+      colors[i * 3] = color.r;
+      colors[i * 3 + 1] = color.g;
+      colors[i * 3 + 2] = color.b;
+
+      if (isArm && !hasSkinnedMesh) {
+        // 以原始頂點資料一次性旋轉手臂：每個頂點各自繞肩膀樞紐 (±shoulderX, shoulderY, 0)
+        // 旋轉，頂點到樞紐的距離不變（手臂不會被拉長），只向下微垂 45°。
+        const side = ox >= 0 ? 1 : -1;
+        const pivotX = side * shoulderX;
+        const dx = ox - pivotX;
+        const dy = oy - shoulderY;
+        const weight = THREE.MathUtils.smoothstep(ax, shoulderStart, shoulderEnd);
+        const angle = -side * ARM_DOWN_ANGLE * weight;
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        vertex.set(pivotX + dx * cos - dy * sin, shoulderY + dx * sin + dy * cos, oz).applyMatrix4(inverseMatrix);
+        localPosition.setXYZ(i, vertex.x, vertex.y, vertex.z);
+      }
+    }
+    localPosition.needsUpdate = true;
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    geometry.computeVertexNormals();
+    mesh.material = bodyMaterial;
+  });
+
+  return { object: clone, headCenter, headRadius, height, headStartY };
+}
+
+function ChibiBody({
+  appearance,
+  hairColor,
+}: {
+  appearance: CharacterAppearance;
+  hairColor: string;
+}) {
+  const { scene } = useGLTF(CHIBI_HEAD_URL);
+  const { object: body, headCenter, headRadius, height, headStartY } = useMemo(
+    () => buildChibiBody(scene, appearance),
+    [scene, appearance],
+  );
+
+  useEffect(() => () => {
+    body.traverse((child) => {
+      if (!(child instanceof THREE.Mesh)) return;
+      child.geometry.dispose();
+      const materials = Array.isArray(child.material) ? child.material : [child.material];
+      materials.forEach((material) => material.dispose());
+    });
+  }, [body]);
+
+  const headScale = headRadius / HEAD_RADIUS;
+  const headwearScale = headScale * 1.15;
+
+  return <>
+    <primitive object={body} />
+    <CharacterClothing
+      outfit={appearance.outfit}
+      height={height}
+      headStartY={headStartY}
+      skin={SKIN_TONE_HEX[appearance.skinTone] ?? SKIN_TONE_HEX.porcelain}
+    />
+    <group position={headCenter}>
+      <group scale={headScale}>
+        <CharacterFace appearance={appearance} />
+        <CharacterHair style={appearance.hairStyle} color={hairColor} />
       </group>
-    </group>}
-  </group>;
+      <group position={[0, 0.01, 0]} scale={headwearScale}>
+        <group position={[0, -HEAD_CENTER_Y, 0]}><Headwear kind={appearance.headwear} /></group>
+      </group>
+    </group>
+  </>;
 }
 
 function Headwear({ kind }: { kind: CharacterHeadwear }) {
@@ -218,6 +404,21 @@ function Headwear({ kind }: { kind: CharacterHeadwear }) {
   }
 }
 
+type FabricPattern = 'plain' | 'stripe' | 'dot' | 'floral' | 'asanoha';
+
+const OUTFIT_FABRIC: Record<CharacterOutfit, { base: string; accent: string; pattern: FabricPattern }> = {
+  'indigo-haori': { base: '#f6f3ec', accent: '#2f4468', pattern: 'plain' },
+  'sunset-hoodie': { base: '#e07a3f', accent: '#cf6a32', pattern: 'plain' },
+  'matcha-cape': { base: '#f1e8cf', accent: '#3f6b4d', pattern: 'dot' },
+  miko: { base: '#fbf8f1', accent: '#c23b34', pattern: 'plain' },
+  furisode: { base: '#eda3bb', accent: '#fff3f6', pattern: 'floral' },
+  ninja: { base: '#232733', accent: '#2f3545', pattern: 'asanoha' },
+  'gold-haori': { base: '#f6ecd6', accent: '#d9b347', pattern: 'dot' },
+  'shirakawa-cloak': { base: '#e8dcc4', accent: '#b59a6d', pattern: 'stripe' },
+  'hakone-yukata': { base: '#eef4fa', accent: '#5f88b8', pattern: 'stripe' },
+  'indigo-dye-haori': { base: '#f4f1e8', accent: '#26406b', pattern: 'asanoha' },
+};
+
 function BeadEyes({ y, z, spread, size = 0.032 }: { y: number; z: number; spread: number; size?: number }) {
   return <group>
     {[-1, 1].map((side) => (
@@ -321,7 +522,7 @@ export interface CharacterModelProps {
   moving?: boolean;
   celebrate?: number;
   stateRef?: React.MutableRefObject<{ moving: boolean }>;
-  /** 觀光 NPC 打招呼：加快左右搖擺 */
+  /** 觀光 NPC 打招呼：舉起右手揮手 */
   wave?: boolean;
   /** 拍照模式姿勢：比耶、舉雙手、坐在河堤 */
   pose?: CharacterPose;
@@ -343,12 +544,10 @@ export default function CharacterModel({
   position = [0, 0, 0],
   rotation = 0,
 }: CharacterModelProps) {
-  const bounce = useRef<THREE.Group>(null);
-  const shadow = useRef<THREE.Mesh>(null);
+  const inner = useRef<THREE.Group>(null);
   const celebrateStart = useRef(-10);
   const celebrateSeen = useRef(celebrate);
   const walkAmount = useRef(0);
-  const shadowTexture = useMemo(() => createContactShadowTexture(), []);
 
   useFrame(({ clock }, delta) => {
     const t = clock.elapsedTime;
@@ -359,46 +558,41 @@ export default function CharacterModel({
     const elapsed = t - celebrateStart.current;
     const celebrating = elapsed >= 0 && elapsed < 0.95;
     const isMoving = stateRef?.current.moving ?? moving;
-    const walkTarget = isMoving && !celebrating && pose === 'none' ? 1 : 0;
+    const walkTarget = isMoving && !celebrating && !wave && pose === 'none' ? 1 : 0;
     walkAmount.current = THREE.MathUtils.damp(walkAmount.current, walkTarget, 9, delta);
     const walk = walkAmount.current;
-    if (!bounce.current) return;
+    if (!inner.current) return;
 
-    // 紙片瑪利歐風 Q 彈小跳步：外層 group 只做位移、搖擺與呼吸縮放，立牌本身始終面向鏡頭。
+    // 動森風「整體 Q 彈小碎步」：只動外層 group 的 position／rotation，完全不碰模型頂點。
     const phase = t * 11;
     const hop = celebrating ? Math.sin((elapsed / 0.95) * Math.PI) * 0.3 : 0;
-    const step = Math.abs(Math.sin(phase)) * 0.08 * walk;
-    const breath = Math.sin(t * 1.8) * 0.012 * (1 - walk);
-    const targetY = (pose === 'sit' ? -0.17 : 0) + hop + step + breath;
+    const bounce = Math.abs(Math.sin(phase)) * 0.07 * walk;
+    const breath = Math.sin(t * 1.8) * 0.015 * (1 - walk);
+    const targetY = (pose === 'sit' ? -0.17 : 0) + hop + bounce + breath;
+    const targetTilt = 0;
     const targetSway = pose === 'cheer'
       ? Math.sin(t * 4) * 0.05
       : wave
-        ? Math.sin(t * 6) * 0.06
+        ? Math.sin(t * 6) * 0.04
         : Math.sin(phase) * 0.06 * walk;
-    const targetTilt = 0.035 * walk;
+    const targetYaw = celebrating ? (elapsed / 0.95) * Math.PI * 2 : 0;
 
+    // 停下時以 lerp 平滑收斂回站立原位，僅保留輕微呼吸起伏。
     const settle = 1 - Math.exp(-delta * 14);
-    bounce.current.position.y = THREE.MathUtils.lerp(bounce.current.position.y, targetY, settle);
-    bounce.current.rotation.x = THREE.MathUtils.lerp(bounce.current.rotation.x, targetTilt, settle);
-    bounce.current.rotation.z = THREE.MathUtils.lerp(bounce.current.rotation.z, targetSway, settle);
-    const breathScale = 1 + breath;
-    bounce.current.scale.y = THREE.MathUtils.lerp(bounce.current.scale.y, breathScale, settle);
-    bounce.current.scale.x = THREE.MathUtils.lerp(bounce.current.scale.x, 1 - breath * 0.35, settle);
-
-    if (shadow.current) {
-      const shadowScale = 1 + Math.abs(Math.sin(phase)) * 0.06 * walk;
-      shadow.current.scale.set(shadowScale, shadowScale * 0.62, 1);
-    }
+    inner.current.position.y = THREE.MathUtils.lerp(inner.current.position.y, targetY, settle);
+    inner.current.rotation.x = THREE.MathUtils.lerp(inner.current.rotation.x, targetTilt, settle);
+    inner.current.rotation.z = THREE.MathUtils.lerp(inner.current.rotation.z, targetSway, settle);
+    inner.current.rotation.y = THREE.MathUtils.lerp(inner.current.rotation.y, targetYaw, settle);
   });
 
+  const hairColor = HAIR_COLOR_HEX[appearance.hairColor] ?? HAIR_COLOR_HEX.chestnut;
+
   return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
-    <group ref={bounce}>
-      <SpriteBillboard appearance={appearance} />
+    <group ref={inner}>
+      <Suspense fallback={null}>
+        <ChibiBody appearance={appearance} hairColor={hairColor} />
+      </Suspense>
     </group>
-    {shadowTexture && <mesh ref={shadow} position={[0, 0.018, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[CONTACT_SHADOW_SIZE, CONTACT_SHADOW_SIZE]} />
-      <meshBasicMaterial map={shadowTexture} transparent opacity={0.7} depthWrite={false} toneMapped={false} />
-    </mesh>}
     {showPet && appearance.pet !== 'none' && <PetCompanion pet={appearance.pet} />}
   </group>;
 }

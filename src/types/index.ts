@@ -25,7 +25,7 @@ export type CharacterHeadwear =
   | 'fuji-goraiko-crown'
   // 文化島工藝獎勵（活動限定）
   | 'sakura-wagashi';
-export type CharacterHairstyle = 'short' | 'bob' | 'ponytail' | 'double-bun' | 'center-part' | 'wolf-layer';
+export type CharacterHairstyle = 'short' | 'bob' | 'ponytail' | 'double-bun' | 'center-part';
 export type CharacterHairColor = 'chestnut' | 'charcoal' | 'milk-tea' | 'sakura';
 export type CharacterSkinTone = 'porcelain' | 'warm' | 'tan';
 export type CharacterEyeStyle = 1 | 2 | 3 | 4 | 5;
