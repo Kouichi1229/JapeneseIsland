@@ -20,6 +20,7 @@ import { PREFECTURE_SHAPES } from "@/data/culture/prefectureShapes";
 import { SHRINES } from "@/data/culture/shrines";
 import { CRAFTS } from "@/data/culture/crafts";
 import { GEOGRAPHY_QUESTIONS } from "@/data/culture/geographyQuiz";
+import { GEOGRAPHY_QUIZ_POOL, generateGeographyQuizRound } from "@/data/culture/geographyQuizGenerator";
 import {
   DEFAULT_SANPAI_VARIANT,
   SHRINE_RITUAL_VARIANTS,
@@ -245,7 +246,7 @@ check("小縣框明顯小於大縣框（各自縮放）", hokkaidoWidth / kagawa
 // ---------------------------------------------------------------- shops
 section("3. 特產店島嶼 ID");
 const shopPrefectures = PREFECTURES.filter((p) => p.hasSpecialtyShop);
-check("12 個縣市有特產店", shopPrefectures.length === 12, shopPrefectures.length);
+check("14 個縣市有主題學習島", shopPrefectures.length === 14, shopPrefectures.length);
 for (const prefecture of shopPrefectures) {
   check(`${prefecture.id} 有 specialtyShopId`, Boolean(prefecture.specialtyShopId));
   check(`${prefecture.id} 的商店 ID 可解析`, Boolean(findIslandShop(prefecture.specialtyShopId ?? "")), prefecture.specialtyShopId);
@@ -253,13 +254,14 @@ for (const prefecture of shopPrefectures) {
 }
 for (const [prefectureId, islandIds] of Object.entries(PREFECTURE_SHOP_ISLAND_IDS)) {
   for (const islandId of islandIds ?? []) {
-    check(`${prefectureId} → ${islandId} 可解析`, Boolean(findIslandShop(islandId)));
+    // 規格 §14.6 已將「特產店」正名為主題學習島，連動來源以 islands registry 為準。
+    check(`${prefectureId} → ${islandId} 存在於島嶼 registry`, islands.some((island) => island.id === islandId));
   }
 }
-check("京都府列出 3 間店", (PREFECTURE_SHOP_ISLAND_IDS.kyoto ?? []).length === 3);
-check("石川縣列出 1 間店", (PREFECTURE_SHOP_ISLAND_IDS.ishikawa ?? []).length === 1);
+check("京都府列出 1 座主題學習島", (PREFECTURE_SHOP_ISLAND_IDS.kyoto ?? []).length === 1);
+check("石川縣列出 1 座主題學習島", (PREFECTURE_SHOP_ISLAND_IDS.ishikawa ?? []).length === 1);
 const shopIslandIdSet = new Set(Object.values(PREFECTURE_SHOP_ISLAND_IDS).flat());
-check("共 14 間店全部列出", shopIslandIdSet.size === 14, shopIslandIdSet.size);
+check("共 15 座主題學習島全部列出", shopIslandIdSet.size === 15, shopIslandIdSet.size);
 
 // ---------------------------------------------------------------- shrines
 section("4. 神社與御朱印");
@@ -312,6 +314,20 @@ for (const question of GEOGRAPHY_QUESTIONS) {
   check(`${question.id} 有詳解`, question.explanationZh.length > 0);
   check(`${question.id} 有日文題幹`, question.promptJa.length > 0);
 }
+
+section("6b. 地圖點擊測驗動態題庫");
+check("四大題型至少 150 題變化", GEOGRAPHY_QUIZ_POOL.length >= 150, GEOGRAPHY_QUIZ_POOL.length);
+check("題目 ID 不重複", new Set(GEOGRAPHY_QUIZ_POOL.map((q) => q.id)).size === GEOGRAPHY_QUIZ_POOL.length);
+check("四大題型皆存在", new Set(GEOGRAPHY_QUIZ_POOL.map((q) => q.category)).size === 4);
+for (const question of GEOGRAPHY_QUIZ_POOL) {
+  check(`${question.id} 答案為有效縣市`, PREFECTURES.some((prefecture) => prefecture.id === question.answer));
+  check(`${question.id} 有日文焦點`, question.focusJa.trim().length > 0);
+  check(`${question.id} 有文化回饋`, question.cultureNoteZh.trim().length > 0);
+}
+check("10 題快速局長度正確", generateGeographyQuizRound({ length: 10, seed: "verify" }).length === 10);
+check("20 題完整局長度正確", generateGeographyQuizRound({ length: 20, seed: "verify" }).length === 20);
+check("同一 seed 可重現", JSON.stringify(generateGeographyQuizRound({ length: 20, seed: "verify" }))
+  === JSON.stringify(generateGeographyQuizRound({ length: 20, seed: "verify" })));
 
 // ---------------------------------------------------------------- era
 section("7. 令和年號邊界");
