@@ -2,35 +2,37 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GEOGRAPHY_MASTER_STREAK_TARGET } from "@/features/culture/constants";
-import { GEOGRAPHY_QUESTIONS, PREFECTURE_BY_ID, getRegion } from "@/features/culture/selectors";
+import { PREFECTURE_BY_ID, getRegion } from "@/features/culture/selectors";
 import type { PrefectureId } from "@/features/culture/types";
-import { deterministicShuffle } from "@/utils/shuffle";
+import {
+  GEOGRAPHY_CHOICE_MAX_COINS,
+  GEOGRAPHY_CHOICE_ROUND_SIZE,
+  GEOGRAPHY_CHOICE_STREAK_BONUS_TARGET,
+  calculateGeographyQuizCoinReward,
+  generateGeographyChoiceRound,
+} from "@/data/culture/geographyQuizGenerator";
 
 export interface GeographyQuizProps {
   onClose: () => void;
   onRecordAnswer: (correct: boolean) => void;
   onCollectMasterGoshuin: () => Promise<{ ok: boolean; reason?: string }>;
+  onEarnCoins: (amount: number) => void;
   bestStreak: number;
   masterUnlocked: boolean;
 }
 
-/** 每輪固定題數；答完最後一題進入結算畫面，不再無限循環。 */
-const ROUND_SIZE = 5;
-
 /**
  * 旅遊願望與方位問答（2D Modal）。
  *
- * 每輪固定 5 題，最後一題作答後顯示結算畫面（答對題數、本輪最高連勝、御朱印解鎖狀態），
- * 並提供「再挑戰一次」與「返回島嶼」兩個出口。
- *
- * 連續答對 3 題時呼叫 `collectGeographyMasterGoshuin()`，由 useCultureProgress →
- * passportAdapter 寫入獨立的「地理達人御朱印」。寫入端以 shrineId 冪等，
- * 因此重玩或重複達標都不會新增第二筆。
+ * 每局隨機 10 題四選一，題庫由 PREFECTURES 的美食、名勝、祭典、縣廳與鄰縣線索
+ * 動態生成，並固定混入既有旅遊願望題。答對 1 題 +5 金幣，最高連勝達 5 題再 +10，
+ * 全對 10/10 再 +15；金幣於結算畫面一次入帳，同一局不會重複領取。
  */
 export default function GeographyQuiz({
   onClose,
   onRecordAnswer,
   onCollectMasterGoshuin,
+  onEarnCoins,
   bestStreak,
   masterUnlocked,
 }: GeographyQuizProps) {
@@ -44,9 +46,10 @@ export default function GeographyQuiz({
   const [unlockedThisRound, setUnlockedThisRound] = useState(false);
   const [notice, setNotice] = useState("");
   const unlockRequestedRef = useRef(false);
+  const rewardGrantedRef = useRef(false);
 
   const questions = useMemo(
-    () => deterministicShuffle(GEOGRAPHY_QUESTIONS, sessionSeed).slice(0, ROUND_SIZE),
+    () => generateGeographyChoiceRound({ length: GEOGRAPHY_CHOICE_ROUND_SIZE, seed: sessionSeed }),
     [sessionSeed],
   );
   const question = questions[index];
@@ -54,11 +57,8 @@ export default function GeographyQuiz({
   const correct = answered && picked === question.answer;
   const answerPrefecture = PREFECTURE_BY_ID[question.answer];
   const answerRegion = answerPrefecture ? getRegion(answerPrefecture.regionId) : undefined;
-  const options = useMemo(
-    () => deterministicShuffle(question.choices, `${question.id}:${sessionSeed}`),
-    [question.id, question.choices, sessionSeed],
-  );
   const isLastQuestion = index >= questions.length - 1;
+  const reward = calculateGeographyQuizCoinReward(correctCount, roundBestStreak, questions.length);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -101,6 +101,10 @@ export default function GeographyQuiz({
 
   const next = () => {
     if (isLastQuestion) {
+      if (!rewardGrantedRef.current) {
+        rewardGrantedRef.current = true;
+        if (reward.total > 0) onEarnCoins(reward.total);
+      }
       setFinished(true);
       setPicked(null);
       return;
@@ -121,6 +125,7 @@ export default function GeographyQuiz({
     setUnlockedThisRound(false);
     setNotice("");
     unlockRequestedRef.current = false;
+    rewardGrantedRef.current = false;
   };
 
   const goshuinUnlocked = masterUnlocked || unlockedThisRound;
@@ -134,18 +139,20 @@ export default function GeographyQuiz({
       onClick={(event) => event.stopPropagation()}
     >
       <button type="button" className="daily-modal-close" onClick={onClose} aria-label="關閉地理問答">×</button>
-      <p className="eyebrow">GEOGRAPHY CHALLENGE · 旅遊願望與方位問答</p>
-      <h2 id="geo-quiz-title">🧭 地理挑戰</h2>
+      <div className="pr-10">
+        <p className="eyebrow">GEOGRAPHY CHALLENGE · 旅遊願望與方位問答</p>
+        <h2 id="geo-quiz-title">🧭 地理挑戰</h2>
+      </div>
 
       {finished ? <div className="geo-quiz-summary" role="status">
-        <p className="geo-quiz-summary-emoji" aria-hidden="true">{correctCount >= questions.length ? "🏆" : correctCount >= 3 ? "🎉" : "🧭"}</p>
+        <p className="geo-quiz-summary-emoji" aria-hidden="true">{correctCount >= questions.length ? "🏆" : correctCount >= questions.length / 2 ? "🎉" : "🧭"}</p>
         <h3>挑戰結算</h3>
         <p className="geo-quiz-summary-score">
-          本輪答對 <b>{correctCount}</b> / {questions.length} 題
+          本局答對 <b>{correctCount}</b> / {questions.length} 題
         </p>
         <dl className="geo-quiz-summary-stats">
           <div>
-            <dt>本輪最高連勝</dt>
+            <dt>本局最高連勝</dt>
             <dd>{roundBestStreak} 題</dd>
           </div>
           <div>
@@ -153,6 +160,14 @@ export default function GeographyQuiz({
             <dd>{Math.max(bestStreak, roundBestStreak)} 題</dd>
           </div>
         </dl>
+        <div className="geo-quiz-reward" role="status">
+          <p>🪙 本局金幣 <b>+{reward.total}</b>{reward.total >= GEOGRAPHY_CHOICE_MAX_COINS ? "（單局上限）" : ""}</p>
+          <ul>
+            <li>答對 {correctCount} 題 × 5 = +{reward.baseCoins}</li>
+            <li>最高連勝 {roundBestStreak} 題（達 {GEOGRAPHY_CHOICE_STREAK_BONUS_TARGET} 題 +10）= +{reward.streakBonus}</li>
+            <li>全對獎勵（{questions.length}/{questions.length} +15）= +{reward.perfectBonus}</li>
+          </ul>
+        </div>
         <p className={`geo-quiz-summary-goshuin ${goshuinUnlocked ? "is-unlocked" : ""}`}>
           {goshuinUnlocked
             ? "🏅 地理達人御朱印已解鎖並收藏於護照"
@@ -168,6 +183,7 @@ export default function GeographyQuiz({
           <span>第 <b>{index + 1}</b> / {questions.length} 題</span>
           <span>連續答對 <b>{streak}</b> / {GEOGRAPHY_MASTER_STREAK_TARGET}</span>
           <span>最佳連續 {bestStreak}</span>
+          <span>答對 +5 🪙</span>
           {masterUnlocked && <span className="geo-quiz-master-badge">🏅 地理達人御朱印已收藏</span>}
         </div>
 
@@ -178,11 +194,12 @@ export default function GeographyQuiz({
           />)}
         </div>
 
+        <span className="geo-map-quiz-category">{question.categoryLabel}</span>
         <p className="geo-quiz-prompt-ja font-jp" lang="ja">{question.promptJa}</p>
         <p className="geo-quiz-prompt-zh">{question.promptZh}</p>
 
         <div className="geo-quiz-options" role="group" aria-label="選項">
-          {options.map((id) => {
+          {question.choices.map((id) => {
             const prefecture = PREFECTURE_BY_ID[id];
             const isAnswer = id === question.answer;
             const isPicked = picked === id;
@@ -194,14 +211,18 @@ export default function GeographyQuiz({
               disabled={answered}
               onClick={() => choose(id)}
             >
-              <span lang="ja" className="font-jp">{prefecture?.nameJa ?? id}</span>
-              <small lang="ja" className="font-jp">{prefecture?.reading}</small>
+              <span lang="ja" className="font-jp">
+                {prefecture?.nameJa ?? id}{prefecture?.reading ? `（${prefecture.reading}）` : ""}
+              </span>
+              {prefecture?.nameZh && prefecture.nameZh !== prefecture.nameJa
+                ? <small>{prefecture.nameZh}</small>
+                : null}
             </button>;
           })}
         </div>
 
         {answered && <div className={`geo-quiz-feedback ${correct ? "correct" : "incorrect"}`}>
-          <strong>{correct ? "⭕ 答對了！" : "❌ 再確認一下！"}</strong>
+          <strong>{correct ? "⭕ 答對了！+5 🪙" : "❌ 再確認一下！"}</strong>
           <p>
             正解：<span lang="ja" className="font-jp">{answerPrefecture?.nameJa}（{answerPrefecture?.reading}）・{answerRegion?.nameJa}</span>
             {answerPrefecture?.nameZh ? `／${answerPrefecture.nameZh}` : ""}

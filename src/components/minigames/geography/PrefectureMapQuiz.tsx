@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useMobileViewport } from "@/hooks/useMobileViewport";
 import { GEOGRAPHY_MASTER_STREAK_TARGET } from "@/features/culture/constants";
 import { PREFECTURE_BY_ID } from "@/features/culture/selectors";
 import { parsePathRings, parseViewBox } from "@/features/culture/svg/prefectureGeometry";
@@ -135,6 +136,7 @@ export default function PrefectureMapQuiz({
   bestStreak,
   masterGoshuinCollected,
 }: PrefectureMapQuizProps) {
+  const mobile = useMobileViewport();
   const [phase, setPhase] = useState<Phase>("setup");
   const [category, setCategory] = useState<GeographyQuizCategory>("all");
   const [roundLength, setRoundLength] = useState<GeographyQuizRoundLength>(10);
@@ -182,12 +184,12 @@ export default function PrefectureMapQuiz({
   }, [phase]);
 
   useEffect(() => {
-    if (!answeredCorrect) return;
+    if (!answeredCorrect || mobile) return;
     const timer = window.setTimeout(() => {
       feedbackRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }, 120);
     return () => window.clearTimeout(timer);
-  }, [answeredCorrect, index]);
+  }, [answeredCorrect, index, mobile]);
 
   const tryUnlock = useCallback((nextStreak: number) => {
     if (nextStreak < GEOGRAPHY_MASTER_STREAK_TARGET || masterGoshuinCollected || unlockRequestedRef.current) return;
@@ -301,17 +303,20 @@ export default function PrefectureMapQuiz({
 
   return <div className="daily-modal-backdrop" role="presentation" onClick={onClose}>
     <section
-      className="daily-modal geo-quiz-modal geo-map-quiz-modal"
+      className={`daily-modal geo-quiz-modal geo-map-quiz-modal${mobile ? " geo-map-quiz-mobile h-[92dvh] flex flex-col overflow-hidden" : ""}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="geo-map-quiz-title"
       onClick={(event) => event.stopPropagation()}
     >
       <button type="button" className="daily-modal-close" onClick={onClose} aria-label="關閉地圖點擊測驗">×</button>
-      <p className="eyebrow">PREFECTURE MAP QUIZ · 日本地図クリッククイズ</p>
-      <h2 id="geo-map-quiz-title">🗺️ 日本地圖點擊測驗</h2>
+      <div className="pr-10">
+        <p className="eyebrow">PREFECTURE MAP QUIZ · 日本地図クリッククイズ</p>
+        <h2 id="geo-map-quiz-title">🗺️ 日本地圖點擊測驗</h2>
+      </div>
 
       {phase === "setup" && <div className="geo-map-quiz-setup">
+        <div className="geo-map-quiz-setup-body">
         <div>
           <p className="geo-map-quiz-section-title">選擇題型</p>
           <div className="geo-map-quiz-choice-row" role="group" aria-label="選擇題型">
@@ -353,14 +358,16 @@ export default function PrefectureMapQuiz({
             ? <span className="geo-map-quiz-badge">🏅 地理達人御朱印已收藏</span>
             : <span>🏅 再連續答對 {GEOGRAPHY_MASTER_STREAK_TARGET} 題即可解鎖御朱印</span>}
         </div>
-        <div className="geo-map-quiz-actions">
+        </div>
+        <div className="geo-map-quiz-actions geo-map-quiz-footer">
           <button type="button" className="geo-quiz-next" onClick={() => startRound(category, roundLength)}>
             開始挑戰 →
           </button>
         </div>
       </div>}
 
-      {phase === "playing" && question && <>
+      {phase === "playing" && question && <div className="geo-map-quiz-play">
+        <div className="geo-map-quiz-play-body">
         <dl className="geo-map-quiz-stats" aria-label="本局狀態">
           <div className="geo-map-quiz-stat">
             <dt>分數</dt>
@@ -458,8 +465,12 @@ export default function PrefectureMapQuiz({
 
         {feedback && <div ref={feedbackRef} className={`geo-map-quiz-feedback ${feedback.tone === "correct" ? "correct" : "incorrect"}`} role="status">
           <strong>{feedback.tone === "correct" ? "⭕ 答對了！" : "❌ 再試一次！"}</strong>
-          <p>{feedback.text}</p>
-          {feedback.tone === "correct" && <>
+          <p>
+            {mobile && feedback.tone === "wrong" && revealAnswer
+              ? "正解已在地圖閃爍，再試一次！"
+              : feedback.text}
+          </p>
+          {!mobile && feedback.tone === "correct" && <>
             <p className="geo-map-quiz-explanation">{question.explanationZh}</p>
             <p className="geo-map-quiz-culture">
               {question.cultureNoteJa
@@ -468,21 +479,23 @@ export default function PrefectureMapQuiz({
               {question.cultureNoteZh ? <span>{question.cultureNoteZh}</span> : null}
             </p>
           </>}
-          {feedback.tone === "wrong" && revealAnswer && <p className="geo-map-quiz-reveal-hint">💡 正確縣市已在地圖上閃爍提示，看看它的位置與鄰縣。</p>}
+          {!mobile && feedback.tone === "wrong" && revealAnswer && <p className="geo-map-quiz-reveal-hint">💡 正確縣市已在地圖上閃爍提示，看看它的位置與鄰縣。</p>}
         </div>}
 
         {unlockNotice && <p className="geo-quiz-notice" role="status">{unlockNotice}</p>}
+        </div>
 
-        <div className="geo-map-quiz-actions">
+        <div className="geo-map-quiz-actions geo-map-quiz-footer">
           {answeredCorrect
             ? <button type="button" className="geo-quiz-next" onClick={goNext}>
               {index >= questions.length - 1 ? "查看結算 →" : "下一題 →"}
             </button>
             : <span className="geo-map-quiz-hint">點擊地圖上的縣市作答</span>}
         </div>
-      </>}
+      </div>}
 
-      {phase === "summary" && <div className="geo-quiz-summary" role="status">
+      {phase === "summary" && <div className="geo-map-quiz-play">
+        <div className="geo-map-quiz-play-body geo-quiz-summary" role="status">
         <p className="geo-quiz-summary-emoji" aria-hidden="true">
           {cleanHits === questions.length ? "🏆" : cleanHits >= questions.length / 2 ? "🎉" : "🧭"}
         </p>
@@ -514,10 +527,13 @@ export default function PrefectureMapQuiz({
             : `再連續答對 ${GEOGRAPHY_MASTER_STREAK_TARGET} 題，即可解鎖地理達人御朱印`}
         </p>
         {unlockNotice && <p className="geo-quiz-notice" role="status">{unlockNotice}</p>}
-        <div className="geo-quiz-summary-actions">
-          <button type="button" className="geo-quiz-next" onClick={() => startRound(category, roundLength)}>🔁 再挑戰一次</button>
-          <button type="button" className="geo-quiz-next is-secondary" onClick={() => setPhase("setup")}>🎯 更換題型</button>
-          <button type="button" className="geo-quiz-next is-secondary" onClick={onClose}>🏝️ 返回島嶼</button>
+        </div>
+        <div className="geo-map-quiz-actions geo-map-quiz-footer">
+          <div className="geo-quiz-summary-actions">
+            <button type="button" className="geo-quiz-next" onClick={() => startRound(category, roundLength)}>🔁 再挑戰一次</button>
+            <button type="button" className="geo-quiz-next is-secondary" onClick={() => setPhase("setup")}>🎯 更換題型</button>
+            <button type="button" className="geo-quiz-next is-secondary" onClick={onClose}>🏝️ 返回島嶼</button>
+          </div>
         </div>
       </div>}
     </section>

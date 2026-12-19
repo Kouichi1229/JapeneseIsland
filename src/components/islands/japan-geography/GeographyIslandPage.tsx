@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Island } from "@/types";
 import { useMobileViewport } from "@/hooks/useMobileViewport";
+import { useProgress } from "@/hooks/useProgress";
 import { useCultureProgress } from "@/features/culture/hooks/useCultureProgress";
 import { GEOGRAPHY_MASTER_GOSHUIN_ID, MAP_DISCLAIMER_ZH } from "@/features/culture/constants";
 import { PREFECTURES, PREFECTURE_BY_ID, getRegion } from "@/features/culture/selectors";
@@ -25,6 +26,7 @@ import PrefectureMapQuiz from "@/components/minigames/geography/PrefectureMapQui
 export default function GeographyIslandPage({ island }: { island: Island }) {
   const mobile = useMobileViewport();
   const culture = useCultureProgress();
+  const { addCoins } = useProgress();
   const [focusRegion, setFocusRegion] = useState<JapanRegionId | null>(null);
   const [selectedId, setSelectedId] = useState<PrefectureId | null>(null);
   const [quizOpen, setQuizOpen] = useState(false);
@@ -136,6 +138,7 @@ export default function GeographyIslandPage({ island }: { island: Island }) {
       onClose={() => setQuizOpen(false)}
       onRecordAnswer={culture.recordGeographyAnswer}
       onCollectMasterGoshuin={culture.collectGeographyMasterGoshuin}
+      onEarnCoins={addCoins}
       bestStreak={culture.geographyQuizBestStreak}
       masterUnlocked={masterUnlocked}
     />}
