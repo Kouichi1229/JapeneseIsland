@@ -22,6 +22,11 @@ import {
   RARE_UNLOCK_ORDER,
   STARTER_COSMETIC_IDS,
   findCosmeticLabel,
+  isEyebrowStyleValue,
+  isEyeColorValue,
+  isEyeStyleValue,
+  isMouthStyleValue,
+  isSkinToneValue,
   normalizeCosmeticId,
   shirtColorForOutfit,
 } from '../data/cosmetics';
@@ -58,6 +63,11 @@ function mergeAppearance(raw?: Partial<CharacterAppearance> | null): CharacterAp
     const legacy = OUTFIT_ITEMS.find((item) => item.shirtColor === raw?.shirtColor);
     merged.outfit = legacy?.value ?? DEFAULT_APPEARANCE.outfit;
   }
+  if (!isSkinToneValue(merged.skinTone)) merged.skinTone = DEFAULT_APPEARANCE.skinTone;
+  if (!isEyeStyleValue(merged.eyeStyle)) merged.eyeStyle = DEFAULT_APPEARANCE.eyeStyle;
+  if (!isEyebrowStyleValue(merged.eyebrowStyle)) merged.eyebrowStyle = DEFAULT_APPEARANCE.eyebrowStyle;
+  if (!isMouthStyleValue(merged.mouthStyle)) merged.mouthStyle = DEFAULT_APPEARANCE.mouthStyle;
+  if (!isEyeColorValue(merged.eyeColor)) merged.eyeColor = DEFAULT_APPEARANCE.eyeColor;
   merged.shirtColor = shirtColorForOutfit(merged.outfit);
   return merged;
 }

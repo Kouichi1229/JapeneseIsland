@@ -7,9 +7,13 @@ import * as THREE from 'three';
 import type { CharacterAppearance, UserProgress } from '../../types';
 import {
   COSMETIC_ITEMS,
+  EYEBROW_STYLE_OPTIONS,
+  EYE_COLOR_OPTIONS,
+  EYE_STYLE_OPTIONS,
   HAIRSTYLE_OPTIONS,
   HAIR_COLOR_OPTIONS,
-  OUTFIT_ITEMS,
+  MOUTH_STYLE_OPTIONS,
+  SKIN_TONE_OPTIONS,
   isHairColorValue,
   isHairstyleValue,
   isHeadwearValue,
@@ -18,7 +22,9 @@ import {
   shirtColorForOutfit,
 } from '../../data/cosmetics';
 import { islandShops } from '../../data/islandShops';
+import { EYE_COLOR_HEX } from '../../utils/avatarSpriteComposer';
 import CharacterModel from './CharacterModel';
+import AvatarThumbnail from './AvatarThumbnail';
 import CosmeticThumbnail from './CosmeticThumbnail';
 import SouvenirCollectionModal from '../shop/SouvenirCollectionModal';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
@@ -149,7 +155,7 @@ function PreviewStage({ appearance, celebrate, mobile }: { appearance: Character
       })}
       <ContactShadows position={[0, 0.005, 0]} opacity={0.35} scale={2.4} blur={2.4} far={1.2} resolution={256} color="#33422c" />
     </Canvas>
-    <span className="character-stage-hint">↔ 拖曳小人旋轉 360°，看清楚側面與背部細節</span>
+    <span className="character-stage-hint">↔ 拖曳環繞展示台，小人會自動面向鏡頭</span>
   </div>;
 }
 
@@ -176,7 +182,7 @@ export default function CharacterCustomizerModal({
 }: CharacterCustomizerModalProps) {
   const mobile = useMobileViewport();
   const [tab, setTab] = useState<'wardrobe' | 'souvenirs'>('wardrobe');
-  const [wardrobeTab, setWardrobeTab] = useState<'hair' | 'headwear' | 'outfit' | 'pet'>('hair');
+  const [wardrobeTab, setWardrobeTab] = useState<'hair' | 'face' | 'headwear' | 'outfit' | 'pet'>('hair');
   const [celebrate, setCelebrate] = useState(0);
   const [saveInput, setSaveInput] = useState('');
   const [saveNotice, setSaveNotice] = useState('');
@@ -233,17 +239,27 @@ export default function CharacterCustomizerModal({
     const head = pick(heads)?.value ?? 'none';
     const outfit = pick(outfits)?.value ?? 'indigo-haori';
     const pet = pick(pets)?.value ?? 'rabbit';
+    const skin = pick(SKIN_TONE_OPTIONS)?.value ?? 'porcelain';
+    const eyes = pick(EYE_STYLE_OPTIONS)?.value ?? 1;
+    const eyebrows = pick(EYEBROW_STYLE_OPTIONS)?.value ?? 1;
+    const mouth = pick(MOUTH_STYLE_OPTIONS)?.value ?? 1;
+    const eyeColor = pick(EYE_COLOR_OPTIONS)?.value ?? 'deep-brown';
     update({
       ...appearance,
       headwear: isHeadwearValue(head) ? head : 'none',
       outfit: isOutfitValue(outfit) ? outfit : 'indigo-haori',
       pet: isPetValue(pet) ? pet : 'rabbit',
+      skinTone: skin,
+      eyeStyle: eyes,
+      eyebrowStyle: eyebrows,
+      mouthStyle: mouth,
+      eyeColor,
     });
   };
 
-  const hairHex = HAIR_COLOR_OPTIONS.find((item) => item.value === appearance.hairColor)?.hex ?? '#6b4226';
   const wardrobeTabs = [
     { id: 'hair' as const, icon: '💇', label: '髮型與髮色' },
+    { id: 'face' as const, icon: '😊', label: '五官臉型' },
     { id: 'headwear' as const, icon: '👒', label: '頭飾' },
     { id: 'outfit' as const, icon: '👘', label: '服裝' },
     { id: 'pet' as const, icon: '🐾', label: '小跟班' },
@@ -298,7 +314,7 @@ export default function CharacterCustomizerModal({
                   key={item.value}
                   selected={appearance.hairStyle === item.value}
                   label={item.label}
-                  thumbnail={<CosmeticThumbnail kind="hair" value={item.value} hairColor={hairHex} />}
+                  thumbnail={<AvatarThumbnail appearance={{ ...appearance, hairStyle: item.value }} focus="head" />}
                   onClick={() => isHairstyleValue(item.value) && update({ ...appearance, hairStyle: item.value })}
                 />)}
               </div>
@@ -312,6 +328,64 @@ export default function CharacterCustomizerModal({
                 >
                   <span className="h-4 w-4 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,.18)]" style={{ background: item.hex }} />{item.label}
                 </button>)}
+              </div>
+            </div>}
+
+            {wardrobeTab === 'face' && <div>
+              <p className="mb-2 text-xs font-bold text-stone-600">膚色</p>
+              <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x">
+                {SKIN_TONE_OPTIONS.map((item) => <CosmeticCard
+                  key={item.value}
+                  selected={appearance.skinTone === item.value}
+                  label={item.label}
+                  thumbnail={<AvatarThumbnail appearance={{ ...appearance, skinTone: item.value }} focus="head" />}
+                  onClick={() => update({ ...appearance, skinTone: item.value })}
+                />)}
+              </div>
+
+              <p className="mt-3 mb-2 text-xs font-bold text-stone-600">眼型（睫毛會自動搭配）</p>
+              <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x">
+                {EYE_STYLE_OPTIONS.map((item) => <CosmeticCard
+                  key={item.value}
+                  selected={appearance.eyeStyle === item.value}
+                  label={item.label}
+                  thumbnail={<AvatarThumbnail appearance={{ ...appearance, eyeStyle: item.value }} focus="face" />}
+                  onClick={() => update({ ...appearance, eyeStyle: item.value })}
+                />)}
+              </div>
+
+              <p className="mt-3 mb-1 text-xs font-bold text-stone-600">瞳色</p>
+              <div className="flex flex-wrap items-center gap-2">
+                {EYE_COLOR_OPTIONS.map((item) => <button
+                  key={item.value}
+                  type="button"
+                  className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold transition ${appearance.eyeColor === item.value ? 'border-amber-500 bg-amber-50 text-amber-800' : 'border-stone-300 bg-white/70 text-stone-600'}`}
+                  onClick={() => update({ ...appearance, eyeColor: item.value })}
+                >
+                  <span className="h-4 w-4 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,.18)]" style={{ background: EYE_COLOR_HEX[item.value] }} />{item.label}
+                </button>)}
+              </div>
+
+              <p className="mt-3 mb-2 text-xs font-bold text-stone-600">眉毛</p>
+              <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x">
+                {EYEBROW_STYLE_OPTIONS.map((item) => <CosmeticCard
+                  key={item.value}
+                  selected={appearance.eyebrowStyle === item.value}
+                  label={item.label}
+                  thumbnail={<AvatarThumbnail appearance={{ ...appearance, eyebrowStyle: item.value }} focus="face" />}
+                  onClick={() => update({ ...appearance, eyebrowStyle: item.value })}
+                />)}
+              </div>
+
+              <p className="mt-3 mb-2 text-xs font-bold text-stone-600">嘴巴</p>
+              <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x">
+                {MOUTH_STYLE_OPTIONS.map((item) => <CosmeticCard
+                  key={item.value}
+                  selected={appearance.mouthStyle === item.value}
+                  label={item.label}
+                  thumbnail={<AvatarThumbnail appearance={{ ...appearance, mouthStyle: item.value }} focus="face" />}
+                  onClick={() => update({ ...appearance, mouthStyle: item.value })}
+                />)}
               </div>
             </div>}
 
@@ -341,7 +415,7 @@ export default function CharacterCustomizerModal({
                   label={item.label}
                   hint={item.unlockHint}
                   eventLimited={item.eventLimited}
-                  thumbnail={<CosmeticThumbnail kind="outfit" value={item.value} />}
+                  thumbnail={<AvatarThumbnail appearance={{ ...appearance, outfit: item.value as CharacterAppearance['outfit'] }} focus="body" />}
                   onClick={() => unlocked && isOutfitValue(item.value) && update({ ...appearance, outfit: item.value })}
                 />;
               })}

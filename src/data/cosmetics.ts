@@ -1,10 +1,15 @@
 import type {
   CharacterAppearance,
+  CharacterEyebrowStyle,
+  CharacterEyeColor,
+  CharacterEyeStyle,
   CharacterHairColor,
   CharacterHairstyle,
   CharacterHeadwear,
+  CharacterMouthStyle,
   CharacterOutfit,
   CharacterPet,
+  CharacterSkinTone,
 } from '../types';
 import { islandShops } from './islandShops';
 
@@ -33,6 +38,18 @@ export interface HairColorOption {
   hex: string;
 }
 
+export interface SkinToneOption {
+  value: CharacterSkinTone;
+  label: string;
+  hex: string;
+}
+
+export interface FaceStyleOption<T extends number | string> {
+  value: T;
+  label: string;
+  icon: string;
+}
+
 export interface OutfitOption {
   value: CharacterOutfit;
   id: string;
@@ -59,6 +76,41 @@ export const HAIR_COLOR_OPTIONS: HairColorOption[] = [
   { value: 'sakura', label: '櫻花粉', hex: '#f0a8bd' },
 ];
 
+export const SKIN_TONE_OPTIONS: SkinToneOption[] = [
+  { value: 'porcelain', label: '白皙肌', hex: '#FFE7D6' },
+  { value: 'warm', label: '自然暖膚', hex: '#F3C6A5' },
+  { value: 'tan', label: '健康小麥', hex: '#D69A73' },
+];
+
+export const EYE_STYLE_OPTIONS: FaceStyleOption<CharacterEyeStyle>[] = [
+  { value: 1, label: '圓潤大眼', icon: '👁️' },
+  { value: 2, label: '溫柔杏眼', icon: '👁️' },
+  { value: 3, label: '俏皮貓眼', icon: '👁️' },
+  { value: 4, label: '無辜下垂眼', icon: '👁️' },
+  { value: 5, label: '閃亮星星眼', icon: '✨' },
+];
+
+export const EYEBROW_STYLE_OPTIONS: FaceStyleOption<CharacterEyebrowStyle>[] = [
+  { value: 1, label: '自然平眉', icon: '🪶' },
+  { value: 2, label: '柔和柳眉', icon: '🪶' },
+  { value: 3, label: '英氣劍眉', icon: '🪶' },
+  { value: 4, label: '可愛圓眉', icon: '🪶' },
+  { value: 5, label: '日系細眉', icon: '🪶' },
+];
+
+export const MOUTH_STYLE_OPTIONS: FaceStyleOption<CharacterMouthStyle>[] = [
+  { value: 1, label: '淺淺微笑', icon: '🙂' },
+  { value: 2, label: '開心大笑', icon: '😄' },
+  { value: 3, label: '俏皮小嘴', icon: '😗' },
+  { value: 4, label: '溫柔抿嘴', icon: '😊' },
+];
+
+export const EYE_COLOR_OPTIONS: FaceStyleOption<CharacterEyeColor>[] = [
+  { value: 'deep-brown', label: '深棕瞳', icon: '🟤' },
+  { value: 'deep-blue', label: '深藍瞳', icon: '🔵' },
+  { value: 'amber', label: '琥珀瞳', icon: '🟠' },
+];
+
 export const OUTFIT_ITEMS: OutfitOption[] = [
   { value: 'indigo-haori', id: 'outfit:indigo-haori', label: '靛藍和風外套', icon: '👘', unlockHint: '初始服裝', shirtColor: '#334b78', starter: true },
   { value: 'matcha-cape', id: 'outfit:matcha-cape', label: '抹茶綠書生披風', icon: '🍵', unlockHint: '初始服裝', shirtColor: '#668b58', starter: true },
@@ -72,6 +124,11 @@ export const DEFAULT_APPEARANCE: CharacterAppearance = {
   headwear: 'none',
   hairStyle: 'short',
   hairColor: 'chestnut',
+  skinTone: 'porcelain',
+  eyeStyle: 1,
+  eyebrowStyle: 1,
+  mouthStyle: 1,
+  eyeColor: 'deep-brown',
   outfit: 'indigo-haori',
   shirtColor: '#334b78',
   pet: 'rabbit',
@@ -206,6 +263,65 @@ export function isHairstyleValue(val: string): val is CharacterHairstyle {
 
 export function isHairColorValue(val: string): val is CharacterHairColor {
   return HAIR_COLOR_OPTIONS.some((item) => item.value === val);
+}
+
+export function isSkinToneValue(val: unknown): val is CharacterSkinTone {
+  return SKIN_TONE_OPTIONS.some((item) => item.value === val);
+}
+
+export function isEyeStyleValue(val: unknown): val is CharacterEyeStyle {
+  return EYE_STYLE_OPTIONS.some((item) => item.value === val);
+}
+
+export function isEyebrowStyleValue(val: unknown): val is CharacterEyebrowStyle {
+  return EYEBROW_STYLE_OPTIONS.some((item) => item.value === val);
+}
+
+export function isMouthStyleValue(val: unknown): val is CharacterMouthStyle {
+  return MOUTH_STYLE_OPTIONS.some((item) => item.value === val);
+}
+
+export function isEyeColorValue(val: unknown): val is CharacterEyeColor {
+  return EYE_COLOR_OPTIONS.some((item) => item.value === val);
+}
+
+const NPC_HEADWEAR: CharacterHeadwear[] = [
+  'none',
+  'none',
+  'straw-hat',
+  'headband',
+  'sakura-pin',
+  'momiji-hairpin',
+  'snow-beanie',
+  'bamboo-hat',
+  'edo-tenugui',
+  'silver-goggles',
+];
+
+const NPC_OUTFITS: CharacterOutfit[] = [...new Set(
+  COSMETIC_ITEMS.filter((item) => item.category === 'outfit').map((item) => item.value as CharacterOutfit),
+)];
+
+function pickRandom<T>(items: readonly T[], random: () => number): T {
+  return items[Math.min(items.length - 1, Math.floor(random() * items.length))];
+}
+
+/** 島上隨機 NPC：從膚色、五官、髮型、髮色與服裝中組合出獨一無二的紙娃娃角色。 */
+export function createRandomAppearance(random: () => number = Math.random): CharacterAppearance {
+  const outfit = pickRandom(NPC_OUTFITS, random);
+  return {
+    headwear: pickRandom(NPC_HEADWEAR, random),
+    hairStyle: pickRandom(HAIRSTYLE_OPTIONS, random).value,
+    hairColor: pickRandom(HAIR_COLOR_OPTIONS, random).value,
+    skinTone: pickRandom(SKIN_TONE_OPTIONS, random).value,
+    eyeStyle: pickRandom(EYE_STYLE_OPTIONS, random).value,
+    eyebrowStyle: pickRandom(EYEBROW_STYLE_OPTIONS, random).value,
+    mouthStyle: pickRandom(MOUTH_STYLE_OPTIONS, random).value,
+    eyeColor: pickRandom(EYE_COLOR_OPTIONS, random).value,
+    outfit,
+    shirtColor: shirtColorForOutfit(outfit),
+    pet: 'none',
+  };
 }
 
 export function isOutfitValue(val: string): val is CharacterOutfit {

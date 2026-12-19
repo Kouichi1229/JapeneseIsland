@@ -3120,15 +3120,38 @@ export const NPC_LINES: Record<string, string[]> = {
   'keigo-island': ['ようこそ！對方的動作用尊敬語，自己的動作用謙讓語。', '商務場合先確認動作主體，再選擇敬語形式。'],
 };
 
+const TOWN_NPC_LOOKS: Record<'miko' | 'villager', CharacterAppearance> = {
+  miko: {
+    headwear: 'none',
+    hairStyle: 'bob',
+    hairColor: 'charcoal',
+    skinTone: 'porcelain',
+    eyeStyle: 2,
+    eyebrowStyle: 2,
+    mouthStyle: 1,
+    eyeColor: 'deep-brown',
+    outfit: 'miko',
+    shirtColor: '#b9433c',
+    pet: 'none',
+  },
+  villager: {
+    headwear: 'headband',
+    hairStyle: 'short',
+    hairColor: 'chestnut',
+    skinTone: 'warm',
+    eyeStyle: 1,
+    eyebrowStyle: 3,
+    mouthStyle: 2,
+    eyeColor: 'deep-brown',
+    outfit: 'indigo-haori',
+    shirtColor: '#334b78',
+    pet: 'none',
+  },
+};
+
 function TownNpc({ position, kind, onSpeak, tapEnabled = true }: { position: [number, number, number]; kind: 'miko' | 'villager'; onSpeak: () => void; tapEnabled?: boolean }) {
-  const arm = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => { if (arm.current) arm.current.rotation.z = Math.sin(clock.elapsedTime * 2.8) * 0.5 - 0.35; });
   return <group position={position} onClick={tapEnabled ? (event) => { event.stopPropagation(); onSpeak(); } : undefined} onPointerOver={() => { document.body.style.cursor = 'pointer'; }} onPointerOut={() => { document.body.style.cursor = 'auto'; }}>
-    <mesh position={[0, 0.63, 0]}><coneGeometry args={[0.3, 0.8, 5]} /><meshStandardMaterial color={kind === 'miko' ? '#faf4e8' : '#bd5945'} roughness={0.88} flatShading /></mesh>
-    <mesh position={[0, 1.18, 0]}><sphereGeometry args={[0.23, 7, 6]} /><meshStandardMaterial color="#f0c7a2" flatShading /></mesh>
-    <mesh position={[0, 1.34, -0.03]}><sphereGeometry args={[0.245, 7, 5, 0, Math.PI * 2, 0, Math.PI * 0.55]} /><meshStandardMaterial color="#292733" flatShading /></mesh>
-    <group ref={arm} position={[0.24, 0.93, 0]}><mesh position={[0.18, 0.16, 0]} rotation={[0, 0, -0.4]}><capsuleGeometry args={[0.07, 0.34, 2, 5]} /><meshStandardMaterial color={kind === 'miko' ? '#d64f45' : '#bd5945'} flatShading /></mesh></group>
-    <mesh position={[-0.26, 0.82, 0]} rotation={[0, 0, 0.45]}><capsuleGeometry args={[0.07, 0.3, 2, 5]} /><meshStandardMaterial color={kind === 'miko' ? '#d64f45' : '#bd5945'} flatShading /></mesh>
+    <CharacterModel appearance={TOWN_NPC_LOOKS[kind]} scale={0.82} />
   </group>;
 }
 

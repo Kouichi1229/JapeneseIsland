@@ -4238,7 +4238,7 @@ html[data-theme="night-sea"] .verb-dojo-rules-accordion>summary{background:rgba(
 /* === Customizer: fixed preview + category tabs + horizontal card rail === */
 .customizer-modal.customizer-shell{display:flex;flex-direction:column;width:min(580px,100%);max-height:min(90vh,820px);max-height:min(90dvh,820px);overflow:hidden;padding:18px 18px 14px}
 .customizer-shell .customizer-scroll{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-.customizer-shell .character-stage{height:220px;margin:2px 0 10px}
+.customizer-shell .character-stage{height:220px;margin:2px 0 10px;flex:none}
 .customizer-category-tabs{display:flex;gap:6px;margin:2px 0 10px;overflow-x:auto;padding-bottom:2px}
 .customizer-category-tab{display:inline-flex;align-items:center;gap:5px;flex:none;padding:7px 12px;border-radius:999px;border:1.5px solid #d8cbb4;background:#fffdf6;color:#6b5a43;font-size:.76rem;font-weight:800;transition:background .15s ease,border-color .15s ease,color .15s ease}
 .customizer-category-tab.active{background:linear-gradient(135deg,#c98a4f,#a9622f);border-color:#a9622f;color:#fff8ee;box-shadow:0 4px 10px rgba(169,98,47,.24)}

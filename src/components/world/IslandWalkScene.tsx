@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import type { OrbitControls as Controls } from 'three-stdlib';
 import type { CharacterAppearance, Island, IslandSpot } from '../../types';
 import type { EmaWish, OmikujiTie } from '../../features/culture/types';
+import { createRandomAppearance } from '../../data/cosmetics';
 import { shopByIslandId } from '../../data/islandShops';
 import CharacterModel from './CharacterModel';
 import EasterEggCast, { easterEggSlotsForIsland } from './EasterEggNpc';
@@ -215,22 +216,11 @@ export const TOURIST_LINES = [
   'おすすめの甘味はありますか？',
 ];
 
-/** 3～5 位不同和服／休閒服的 Q 版觀光客（複用輕量角色模型） */
-const TOURIST_LOOKS: CharacterAppearance[] = [
-  { headwear: 'none', hairStyle: 'bob', hairColor: 'charcoal', outfit: 'furisode', shirtColor: '#f6a8bf', pet: 'none' },
-  { headwear: 'straw-hat', hairStyle: 'short', hairColor: 'chestnut', outfit: 'indigo-haori', shirtColor: '#4a6fa8', pet: 'none' },
-  { headwear: 'sakura-pin', hairStyle: 'ponytail', hairColor: 'milk-tea', outfit: 'matcha-cape', shirtColor: '#7fa96b', pet: 'none' },
-  { headwear: 'none', hairStyle: 'double-bun', hairColor: 'sakura', outfit: 'sunset-hoodie', shirtColor: '#e88a52', pet: 'none' },
-  { headwear: 'headband', hairStyle: 'short', hairColor: 'charcoal', outfit: 'hakone-yukata', shirtColor: '#6b8fbf', pet: 'none' },
-  { headwear: 'none', hairStyle: 'center-part', hairColor: 'charcoal', outfit: 'indigo-haori', shirtColor: '#4a6fa8', pet: 'none' },
-  { headwear: 'none', hairStyle: 'wolf-layer', hairColor: 'chestnut', outfit: 'hakone-yukata', shirtColor: '#6b8fbf', pet: 'none' },
-];
-
-function TouristNpc({ island, index, player }: { island: Island; index: number; player: React.MutableRefObject<THREE.Vector3> }) {
+/** 3～5 位隨機組合膚色、五官、髮型與服裝的 Q 版觀光客。 */
+function TouristNpc({ island, index, player, look }: { island: Island; index: number; player: React.MutableRefObject<THREE.Vector3>; look: CharacterAppearance }) {
   const root = useRef<THREE.Group>(null);
   const camera = useRef<THREE.Mesh>(null);
   const model = useRef<THREE.Group>(null);
-  const look = TOURIST_LOOKS[index % TOURIST_LOOKS.length];
   const state = useRef({ moving: false });
   const [bubble, setBubble] = useState<string | null>(null);
   const [waving, setWaving] = useState(false);
@@ -345,7 +335,11 @@ function TouristNpc({ island, index, player }: { island: Island; index: number; 
 
 function TouristNpcs({ island, player, mobile = false }: { island: Island; player: React.MutableRefObject<THREE.Vector3>; mobile?: boolean }) {
   const count = mobile ? 3 : 4;
-  return <>{Array.from({ length: count }, (_, index) => <TouristNpc key={`tourist-${index}`} island={island} index={index} player={player} />)}</>;
+  const looks = useMemo(
+    () => Array.from({ length: count }, () => createRandomAppearance()),
+    [count, island.id],
+  );
+  return <>{looks.map((look, index) => <TouristNpc key={`tourist-${index}`} island={island} index={index} player={player} look={look} />)}</>;
 }
 
 export default function IslandWalkScene({
