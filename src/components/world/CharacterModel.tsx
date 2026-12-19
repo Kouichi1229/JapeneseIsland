@@ -13,6 +13,7 @@ import type {
   CharacterPet,
   CharacterPose,
 } from '../../types';
+import { CharacterClothing, CharacterFace, CharacterHair } from './characterArt';
 
 export const HAIR_COLOR_HEX: Record<CharacterHairColor, string> = {
   chestnut: '#6b4226',
@@ -21,10 +22,9 @@ export const HAIR_COLOR_HEX: Record<CharacterHairColor, string> = {
   sakura: '#f0a8bd',
 };
 
-const SKIN = '#f4cba7';
-const SKIN_SHADE = '#e3b28d';
+const SKIN = '#f2c39f';
+const SKIN_SHADE = '#dda27c';
 const EYE = '#2B1E1A';
-const MOUTH = '#c8403f';
 const BLUSH = '#FF8FA3';
 const HEAD_CENTER_Y = 0.99;
 const HEAD_RADIUS = 0.42;
@@ -75,6 +75,8 @@ type ChibiBodyResult = {
   object: THREE.Object3D;
   headCenter: THREE.Vector3;
   headRadius: number;
+  height: number;
+  headStartY: number;
 };
 
 /**
@@ -149,7 +151,7 @@ function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance, 
   const leg = new THREE.Color(chibiLegColor(appearance.outfit));
   const belt = new THREE.Color(chibiBeltColor(appearance.outfit));
   const shoe = new THREE.Color(appearance.outfit === 'sunset-hoodie' ? '#f4f1e8' : '#6b4a35');
-  const bodyMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 });
+  const bodyMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0 });
   if (!hasSkinnedMesh) {
     bodyMaterial.onBeforeCompile = (shader) => {
       shader.uniforms.uWalkTime = walkUniforms.uTime;
@@ -236,7 +238,7 @@ function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance, 
     mesh.material = bodyMaterial;
   });
 
-  return { object: clone, headCenter, headRadius };
+  return { object: clone, headCenter, headRadius, height, headStartY };
 }
 
 function ChibiBody({
@@ -250,7 +252,7 @@ function ChibiBody({
 }) {
   const { scene } = useGLTF(CHIBI_HEAD_URL);
   const walkUniforms = useRef<WalkUniforms>({ uTime: { value: 0 }, uMove: { value: 0 } });
-  const { object: body, headCenter, headRadius } = useMemo(
+  const { object: body, headCenter, headRadius, height, headStartY } = useMemo(
     () => buildChibiBody(scene, appearance, walkUniforms.current),
     [scene, appearance],
   );
@@ -274,181 +276,17 @@ function ChibiBody({
 
   return <>
     <primitive object={body} />
+    <CharacterClothing outfit={appearance.outfit} walkUniforms={walkUniforms.current} height={height} headStartY={headStartY} />
     <group position={headCenter}>
       <group scale={headScale}>
-        <Face />
-        <Hair style={appearance.hairStyle} color={hairColor} />
+        <CharacterFace />
+        <CharacterHair style={appearance.hairStyle} color={hairColor} />
       </group>
       <group position={[0, 0.01, 0]} scale={headwearScale}>
         <group position={[0, -HEAD_CENTER_Y, 0]}><Headwear kind={appearance.headwear} /></group>
       </group>
     </group>
   </>;
-}
-
-// 所有五官座標皆以頭部中心 [0, 0, 0]、半徑 0.42、正面 +Z 為基準
-function Face() {
-  return <group>
-    {[-1, 1].map((side) => (
-      <group key={`eye-${side}`}>
-        <mesh position={[side * 0.13, -0.02, 0.415]} scale={[0.05, 0.068, 0.022]}>
-          <sphereGeometry args={[1, 20, 16]} />
-          <meshStandardMaterial color={EYE} roughness={0.18} metalness={0.06} />
-        </mesh>
-        <mesh position={[side * 0.13 - 0.012, 0.0, 0.425]}>
-          <sphereGeometry args={[0.016, 10, 10]} />
-          <meshBasicMaterial color="#ffffff" toneMapped={false} />
-        </mesh>
-        <mesh position={[side * 0.13, 0.078, 0.402]} rotation={[0, side * 0.06, side * -0.12]} scale={[0.058, 0.013, 0.012]}>
-          <boxGeometry args={[1, 1, 1]} />
-          <meshStandardMaterial color={EYE} roughness={0.5} />
-        </mesh>
-        <mesh position={[side * 0.225, -0.085, 0.366]} rotation={[0.22, side * 0.6, 0]}>
-          <circleGeometry args={[0.052, 20]} />
-          <meshBasicMaterial color={BLUSH} transparent opacity={0.7} depthWrite={false} toneMapped={false} />
-        </mesh>
-      </group>
-    ))}
-    <mesh position={[0, -0.072, 0.421]} scale={[1, 0.82, 0.82]}>
-      <sphereGeometry args={[0.019, 12, 10]} />
-      <meshStandardMaterial color={SKIN_SHADE} roughness={0.82} />
-    </mesh>
-    <mesh position={[0, -0.145, 0.404]} rotation={[0, 0, Math.PI]}>
-      <torusGeometry args={[0.045, 0.011, 8, 20, Math.PI]} />
-      <meshStandardMaterial color={MOUTH} roughness={0.5} />
-    </mesh>
-    {[-1, 1].map((side) => (
-      <mesh key={`ear-${side}`} position={[side * 0.41, -0.02, 0]}>
-        <sphereGeometry args={[0.09, 12, 10]} />
-        <meshStandardMaterial color={SKIN_SHADE} roughness={0.85} />
-      </mesh>
-    ))}
-  </group>;
-}
-
-function Hair({ style, color }: { style: CharacterHairstyle; color: string }) {
-  const hairDark = useMemo(() => `#${new THREE.Color(color).multiplyScalar(0.62).getHexString()}`, [color]);
-  return <group>
-    {/* 平滑後腦髮罩：以略大於頭圍的球殼包住後腦、耳後與後頸，避免耳後斷層。 */}
-    <mesh position={[0, 0.05, -0.01]} castShadow>
-      <sphereGeometry args={[0.455, 40, 28, Math.PI, Math.PI, 0, Math.PI * 0.7]} />
-      <meshStandardMaterial color={color} roughness={0.85} metalness={0} side={THREE.DoubleSide} />
-    </mesh>
-    {/* 頭頂髮蓋：只覆蓋額頭以上，正面五官與耳朵保持露出。 */}
-    <mesh position={[0, 0.075, -0.015]} castShadow>
-      <sphereGeometry args={[0.448, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.42]} />
-      <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
-    </mesh>
-    {/* 後頸髮片：把後腦髮罩往下延伸，自然包住耳後與頸部。 */}
-    <mesh position={[0, -0.015, -0.02]} castShadow>
-      <sphereGeometry args={[0.462, 36, 24, Math.PI, Math.PI, Math.PI * 0.42, Math.PI * 0.28]} />
-      <meshStandardMaterial color={color} roughness={0.85} metalness={0} side={THREE.DoubleSide} />
-    </mesh>
-    {/* 前額劉海：扁平圓弧貼合額頭，落在 y 0.22~0.38，不往下遮眼；中分／狼尾款另繪專屬劉海。 */}
-    {(style !== 'center-part' && style !== 'wolf-layer') && [-0.24, -0.12, 0, 0.12, 0.24].map((x) => {
-      const z = Math.sqrt(Math.max(0.0001, HEAD_RADIUS * HEAD_RADIUS - 0.09 - x * x)) - 0.012;
-      return <mesh key={`bang-${x}`} position={[x, 0.3, z]} rotation={[0.12, -x * 1.1, 0]} scale={[0.082, 0.075, 0.05]}>
-        <sphereGeometry args={[1, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.6]} />
-        <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
-      </mesh>;
-    })}
-    {/* 鬢角：收在耳後，不覆蓋臉頰 */}
-    {[-1, 1].map((side) => (
-      <mesh key={`side-${side}`} position={[side * 0.36, -0.05, -0.13]} rotation={[0.08, 0, side * 0.12]}>
-        <capsuleGeometry args={[0.06, 0.22, 5, 8]} />
-        <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
-      </mesh>
-    ))}
-    {style === 'bob' && <group>
-      <mesh position={[0, -0.02, -0.02]} castShadow>
-        <sphereGeometry args={[0.46, 40, 28, Math.PI * 0.85, Math.PI * 1.3, 0, Math.PI * 0.78]} />
-        <meshStandardMaterial color={color} roughness={0.85} metalness={0} side={THREE.DoubleSide} />
-      </mesh>
-      {[-1, 1].map((side) => (
-        <mesh key={`bob-${side}`} position={[side * 0.33, -0.15, -0.07]} rotation={[0, 0, side * 0.1]} scale={[0.82, 1.18, 0.92]}>
-          <sphereGeometry args={[0.18, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.82]} />
-          <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
-        </mesh>
-      ))}
-    </group>}
-    {style === 'ponytail' && <group position={[0, 0.18, -0.42]}>
-      <mesh rotation={[0.6, 0, 0]} position={[0, 0.02, -0.12]} castShadow>
-        <capsuleGeometry args={[0.1, 0.34, 5, 10]} />
-        <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
-      </mesh>
-      <mesh position={[0, 0.06, 0.04]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.085, 0.028, 6, 14]} />
-        <meshStandardMaterial color="#e0647d" roughness={0.6} />
-      </mesh>
-    </group>}
-    {style === 'double-bun' && [-1, 1].map((side) => (
-      <group key={`bun-${side}`} position={[side * 0.27, 0.34, -0.02]}>
-        <mesh castShadow><sphereGeometry args={[0.12, 18, 14]} /><meshStandardMaterial color={color} roughness={0.85} metalness={0} /></mesh>
-        <mesh position={[0, -0.08, 0.03]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.075, 0.022, 5, 12]} />
-          <meshStandardMaterial color="#e0647d" roughness={0.6} />
-        </mesh>
-      </group>
-    ))}
-    {style === 'center-part' && <group>
-      {/* 頭頂 M 字形中分髮線溝槽 */}
-      {[-1, 1].map((side) => <mesh key={`part-${side}`} position={[side * 0.055, 0.365, 0.31]} rotation={[0.05, 0, side * 0.55]} castShadow>
-        <boxGeometry args={[0.022, 0.14, 0.03]} />
-        <meshStandardMaterial color={hairDark} roughness={0.9} />
-      </mesh>)}
-      {/* 左右逗號劉海：由中分線向外微彎、垂落至眉眼旁 */}
-      {[-1, 1].map((side) => <group key={`comma-${side}`} position={[side * 0.16, 0.27, 0.35]} rotation={[0.08, side * 0.32, side * 0.34]}>
-        <mesh scale={[0.13, 0.2, 0.085]} castShadow>
-          <sphereGeometry args={[1, 18, 14]} />
-          <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
-        </mesh>
-        <mesh position={[side * 0.1, -0.09, 0.01]} rotation={[0, 0, side * 0.42]} scale={[0.07, 0.14, 0.06]} castShadow>
-          <sphereGeometry args={[1, 16, 12]} />
-          <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
-        </mesh>
-      </group>)}
-      {/* 貼合臉頰的微尖鬢角 */}
-      {[-1, 1].map((side) => <mesh key={`cheek-${side}`} position={[side * 0.335, -0.08, 0.16]} rotation={[0.05, side * 0.12, side * 0.18]} castShadow>
-        <capsuleGeometry args={[0.045, 0.2, 5, 8]} />
-        <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
-      </mesh>)}
-      {/* 後腦勺圓潤包覆至後頸 */}
-      <mesh position={[0, -0.08, -0.16]} scale={[0.34, 0.32, 0.22]} castShadow>
-        <sphereGeometry args={[1, 22, 16]} />
-        <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
-      </mesh>
-    </group>}
-    {style === 'wolf-layer' && <group>
-      {/* 微斜分碎劉海，微遮眉毛 */}
-      {[-0.22, -0.1, 0.03, 0.16, 0.26].map((x, index) => {
-        const z = Math.sqrt(Math.max(0.0001, HEAD_RADIUS * HEAD_RADIUS - 0.1 - x * x)) - 0.006;
-        return <mesh key={`wolf-bang-${x}`} position={[x, 0.245 - index * 0.006, z]} rotation={[0.14, -x * 0.9, (index - 2) * 0.06]} scale={[0.085, 0.19, 0.055]} castShadow>
-          <sphereGeometry args={[1, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.66]} />
-          <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
-        </mesh>;
-      })}
-      {/* 兩側長鬢角自然向內包覆臉頰 */}
-      {[-1, 1].map((side) => <group key={`wolf-lock-${side}`}>
-        <mesh position={[side * 0.335, -0.11, 0.15]} rotation={[0.04, side * 0.08, side * -0.08]} scale={[0.075, 0.3, 0.07]} castShadow>
-          <sphereGeometry args={[1, 18, 14]} />
-          <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
-        </mesh>
-        <mesh position={[side * 0.3, -0.3, 0.1]} rotation={[0.1, side * 0.2, side * -0.2]} scale={[0.06, 0.16, 0.05]} castShadow>
-          <sphereGeometry args={[1, 16, 12]} />
-          <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
-        </mesh>
-      </group>)}
-      {/* 後腦層次與頸部微外翹發尾 */}
-      <mesh position={[0, -0.13, -0.2]} scale={[0.4, 0.34, 0.24]} castShadow>
-        <sphereGeometry args={[1, 22, 16]} />
-        <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
-      </mesh>
-      {[-1, 0, 1].map((side) => <mesh key={`wolf-tail-${side}`} position={[side * 0.2, -0.36, -0.2]} rotation={[0.2, 0, side * 0.42]} scale={[0.075, 0.16, 0.06]} castShadow>
-        <coneGeometry args={[1, 1, 6]} />
-        <meshStandardMaterial color={color} roughness={0.85} metalness={0} />
-      </mesh>)}
-    </group>}
-  </group>;
 }
 
 function Headwear({ kind }: { kind: CharacterHeadwear }) {

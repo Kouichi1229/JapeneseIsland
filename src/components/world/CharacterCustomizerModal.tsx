@@ -122,10 +122,11 @@ function PreviewStage({ appearance, celebrate, mobile }: { appearance: Character
   >
     <Canvas shadows="percentage" dpr={canvasDpr(mobile)} camera={{ position: [0, 1.15, 3.2], fov: 36 }} gl={canvasGl(mobile)}>
       <CameraLook />
-      <ambientLight intensity={1.15} />
-      <hemisphereLight args={['#fff6e6', '#9db39a', 1.2]} />
-      <directionalLight castShadow position={[2.4, 3.8, 2.6]} intensity={2.1} shadow-mapSize-width={512} shadow-mapSize-height={512} />
-      <directionalLight position={[-2.6, 1.8, -2.2]} intensity={0.85} color="#ffd9b0" />
+      <ambientLight intensity={0.5} />
+      <hemisphereLight args={['#fff4e0', '#7f9479', 0.8]} />
+      <directionalLight castShadow position={[2.4, 3.8, 2.6]} intensity={2.3} shadow-mapSize-width={512} shadow-mapSize-height={512} />
+      <directionalLight position={[-2.6, 1.8, -2.2]} intensity={0.55} color="#ffd9b0" />
+      <directionalLight position={[-1.2, 0.6, 2.4]} intensity={0.3} color="#e8f4ff" />
       <Turntable spin={spin} dragging={dragging}>
         <group position={[0, 0.02, 0]}>
           <CharacterModel appearance={appearance} celebrate={celebrate} />
