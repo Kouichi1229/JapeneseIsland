@@ -290,6 +290,7 @@ export default function GrammarCard({ grammar, islands, allGrammar }: { grammar:
 export interface GrammarLandscapeCardProps {
   grammar: GrammarItem;
   allGrammar: GrammarItem[];
+  islands: Island[];
   index: number;
   total: number;
 }
@@ -298,7 +299,7 @@ export interface GrammarLandscapeCardProps {
  * 手機橫向單屏句型卡：左欄解說、右欄例句與發音，快速挑戰以覆蓋層呈現，
  * 讓整張卡固定在 100dvh 內不需垂直捲動頁面。
  */
-export function GrammarLandscapeCard({ grammar, allGrammar, index, total }: GrammarLandscapeCardProps) {
+export function GrammarLandscapeCard({ grammar, allGrammar, islands, index, total }: GrammarLandscapeCardProps) {
   const { progress, markGrammar } = useProgress();
   const learned = progress.completedGrammarIds.includes(grammar.id);
   const [challengeOpen, setChallengeOpen] = useState(false);
@@ -307,6 +308,11 @@ export function GrammarLandscapeCard({ grammar, allGrammar, index, total }: Gram
   const [showHint, setShowHint] = useState(false);
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
   const [speechNote, setSpeechNote] = useState('');
+  const [revealedExamples, setRevealedExamples] = useState<Record<number, boolean>>({});
+
+  const related = grammar.relatedIds
+    .map((id) => allGrammar.find((item) => item.id === id))
+    .filter((item): item is GrammarItem => !!item);
 
   const siblings = useMemo(
     () => allGrammar.filter((item) => item.islandId === grammar.islandId),
@@ -321,7 +327,12 @@ export function GrammarLandscapeCard({ grammar, allGrammar, index, total }: Gram
     setWrong(false);
     setShowHint(false);
     setSpeechNote('');
+    setRevealedExamples({});
   }, [grammar.id]);
+
+  const toggleExample = (exampleIndex: number) => {
+    setRevealedExamples((current) => ({ ...current, [exampleIndex]: !current[exampleIndex] }));
+  };
 
   const speak = (text: string, exampleIndex: number) => {
     setSpeechNote('');
@@ -362,6 +373,10 @@ export function GrammarLandscapeCard({ grammar, allGrammar, index, total }: Gram
   };
 
   return <article id={grammar.id} className={`landscape-grammar-card ${learned ? 'is-learned' : ''}`} aria-label={`句型字卡 ${index + 1} / ${total}`}>
+    {learned && <span className="grammar-mastery-stamp lgc-mastery-stamp" role="status" aria-label="已習得">
+      <span>習得</span>
+      <small>MASTERED</small>
+    </span>}
     <section className="lgc-panel lgc-left">
       <header className="lgc-head">
         <span className="lgc-index">句型 {index + 1} / {total}</span>
@@ -372,6 +387,14 @@ export function GrammarLandscapeCard({ grammar, allGrammar, index, total }: Gram
       <div className="connection-block"><b>接續方式</b><p>{grammar.connection}</p></div>
       <p className="lgc-explanation">{grammar.explanationZh}</p>
       {grammar.comparisonNote && <p className="lgc-note">🔍 {grammar.comparisonNote}</p>}
+      {related.length > 0 && <footer className="lgc-related">
+        <b>關聯知識</b>
+        <div>
+          {related.map((item) => <Link className="related-link" key={item.id} href={`/island/${item.islandId}#${item.id}`}>
+            {item.islandId === grammar.islandId ? '同島近義：' : '前置基礎：'}{islands.find((island) => island.id === item.islandId)?.name} · <span lang="ja" className="font-jp">{item.pattern}</span>
+          </Link>)}
+        </div>
+      </footer>}
       <button type="button" className={`lgc-challenge-button ${learned ? 'is-learned' : ''}`} onClick={startChallenge}>
         {grammar.disableQuiz
           ? (learned ? '✓ 已習得 · 再蓋章' : '🏅 直接蓋章習得')
@@ -382,22 +405,46 @@ export function GrammarLandscapeCard({ grammar, allGrammar, index, total }: Gram
     <section className="lgc-panel lgc-right">
       <header className="lgc-examples-head">
         <b>日文例句</b>
-        <span>🔊 點擊每句右側按鈕聽發音</span>
+        <span>點擊關鍵詞揭曉 · 🔊 聽發音</span>
       </header>
       <div className="lgc-examples">
-        {grammar.examples.map((example, exampleIndex) => <div className="lgc-example" key={`${example.japanese}-${exampleIndex}`}>
-          <div className="lgc-example-row">
-            <p lang="ja" className="font-jp lgc-example-jp">{example.japanese}</p>
-            <button
-              type="button"
-              className={`lgc-speak ${speakingIndex === exampleIndex ? 'is-speaking' : ''}`}
-              onClick={() => speak(example.japanese, exampleIndex)}
-              aria-label={`播放例句 ${exampleIndex + 1} 的日語發音`}
-            >🔊 {speakingIndex === exampleIndex ? '播放中' : '發音'}</button>
-          </div>
-          <p className="lgc-example-zh">{example.chinese}</p>
-          {example.context && <p className="lgc-example-context">{example.context}</p>}
-        </div>)}
+        {grammar.examples.map((example, exampleIndex) => {
+          const keyword = findKeyword(example.japanese, grammar.pattern);
+          const revealed = !keyword || !!revealedExamples[exampleIndex];
+          const keywordStart = keyword ? example.japanese.indexOf(keyword) : -1;
+          return <div className="lgc-example" key={`${example.japanese}-${exampleIndex}`}>
+            <div className="lgc-example-row">
+              {keyword && keywordStart >= 0
+                ? <button
+                  type="button"
+                  className={`lgc-example-jp example-reveal font-jp ${revealed ? 'is-revealed' : ''}`}
+                  lang="ja"
+                  onClick={() => toggleExample(exampleIndex)}
+                  aria-pressed={revealed}
+                  aria-label={revealed ? '點擊遮住例句關鍵字' : '點擊揭曉例句關鍵字'}
+                >
+                  {revealed
+                    ? example.japanese
+                    : <>
+                      {example.japanese.slice(0, keywordStart)}
+                      <span className="example-blank" aria-hidden="true">{keyword}</span>
+                      {example.japanese.slice(keywordStart + keyword.length)}
+                    </>}
+                  <span className="example-reveal-tag" aria-hidden="true">{revealed ? '遮回' : '點擊揭曉'}</span>
+                </button>
+                : <p lang="ja" className="font-jp lgc-example-jp">{example.japanese}</p>}
+              <button
+                type="button"
+                className={`lgc-speak ${speakingIndex === exampleIndex ? 'is-speaking' : ''}`}
+                onClick={() => speak(example.japanese, exampleIndex)}
+                aria-label={`播放例句 ${exampleIndex + 1} 的日語發音`}
+              >🔊 {speakingIndex === exampleIndex ? '播放中' : '發音'}</button>
+            </div>
+            <p className="lgc-example-zh">{example.chinese}</p>
+            {example.context && <p className="lgc-example-context">{example.context}</p>}
+          </div>;
+        })}
+        <InteractiveWidget grammar={grammar} />
       </div>
       {speechNote && <p className="lgc-speech-note" role="status">{speechNote}</p>}
     </section>

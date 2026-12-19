@@ -1,4 +1,4 @@
-import { playDangoChime } from './soundEffects';
+import { playDangoChime, resumeAudioAfterSpeech } from './soundEffects';
 
 export interface JapaneseSpeechHandlers {
   onStart?: () => void;
@@ -13,6 +13,14 @@ export interface JapaneseSpeechOptions {
 }
 
 let activeUtterance: SpeechSynthesisUtterance | null = null;
+let safetyTimer: number | null = null;
+
+function clearSafetyTimer() {
+  if (safetyTimer !== null) {
+    window.clearTimeout(safetyTimer);
+    safetyTimer = null;
+  }
+}
 
 function getSynth(): SpeechSynthesis | null {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
@@ -26,15 +34,18 @@ function pickJapaneseVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice
     ?? null;
 }
 
-export function stopJapaneseSpeech() {
+export function stopJapaneseSpeech(recover = true) {
+  clearSafetyTimer();
   const synth = getSynth();
   if (!synth) return;
+  const hadActive = activeUtterance !== null;
   try {
     synth.cancel();
   } catch {
     // 部分瀏覽器在尚未啟動時 cancel 會丟錯，忽略即可。
   }
   activeUtterance = null;
+  if (hadActive && recover) resumeAudioAfterSpeech();
 }
 
 /**
@@ -58,10 +69,12 @@ export function speakJapanese(
     return;
   }
 
-  if (options.cancel !== false) stopJapaneseSpeech();
+  clearSafetyTimer();
+  if (options.cancel !== false) stopJapaneseSpeech(false);
   const voice = pickJapaneseVoice(synth.getVoices());
   if (!voice) {
     playDangoChime();
+    resumeAudioAfterSpeech();
     handlers.onFallback?.();
     return;
   }
@@ -71,20 +84,49 @@ export function speakJapanese(
   utterance.voice = voice;
   utterance.rate = 0.86;
   utterance.pitch = 1;
-  utterance.onstart = () => handlers.onStart?.();
-  utterance.onend = () => {
+
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    clearSafetyTimer();
     if (activeUtterance === utterance) activeUtterance = null;
+    resumeAudioAfterSpeech();
     handlers.onEnd?.();
   };
+
+  utterance.onstart = () => handlers.onStart?.();
+  utterance.onend = () => {
+    // 舊句在 cancel 後仍可能補發 onend，不可讓它清掉新句的安全計時器。
+    if (activeUtterance !== utterance) return;
+    finish();
+  };
   utterance.onerror = (event) => {
-    if (activeUtterance === utterance) activeUtterance = null;
+    // 已被下一句取代時不再處理，避免舊句的 cancel 事件中斷新句的回復流程。
+    if (activeUtterance !== utterance) return;
     const code = (event as SpeechSynthesisErrorEvent).error;
     if (code !== 'interrupted' && code !== 'canceled') {
       playDangoChime();
       handlers.onFallback?.();
     }
-    handlers.onEnd?.();
+    finish();
   };
   activeUtterance = utterance;
+
+  // iOS Safari 偶爾漏觸發 onend；依句長安排安全檢查，語音真的結束就主動復原音訊。
+  const estimatedMs = Math.min(4000, Math.max(2000, text.length * 170));
+  const check = (delay: number) => {
+    safetyTimer = window.setTimeout(() => {
+      safetyTimer = null;
+      if (typeof window === 'undefined') return;
+      if (window.speechSynthesis?.speaking) {
+        check(700);
+        return;
+      }
+      finish();
+    }, delay);
+  };
+  check(estimatedMs);
+
   synth.speak(utterance);
 }

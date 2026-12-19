@@ -378,7 +378,7 @@ export default function IslandPage() {
 
       <section className="island-ls-stage" onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
         {tab === 'learn' && (currentGrammar
-          ? <GrammarLandscapeCard key={currentGrammar.id} grammar={currentGrammar} allGrammar={allGrammarItems} index={deckIndex} total={visible.length} />
+          ? <GrammarLandscapeCard key={currentGrammar.id} grammar={currentGrammar} allGrammar={allGrammarItems} islands={islands} index={deckIndex} total={visible.length} />
           : <p className="island-ls-empty">目前程度沒有句型，請從「📑 文法目錄」切換程度。</p>)}
         {tab === 'quiz' && (currentQuiz
           ? <LandscapeQuizCard

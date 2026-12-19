@@ -60,6 +60,32 @@ export function isSoundEnabled() {
   return soundEnabled;
 }
 
+type BgmResumeHandler = () => void;
+let bgmResumeHandler: BgmResumeHandler | null = null;
+
+/** BgmManager 掛載時註冊；日文語音結束後由 resumeAudioAfterSpeech() 呼叫。 */
+export function registerBgmResumeHandler(handler: BgmResumeHandler | null) {
+  bgmResumeHandler = handler;
+  return () => {
+    if (bgmResumeHandler === handler) bgmResumeHandler = null;
+  };
+}
+
+/**
+ * iOS Safari 在 speechSynthesis 播放時會搶走音訊 session，導致 AudioContext 與 BGM
+ * 被系統靜音。語音結束（或安全計時器判定已結束）後必須主動喚醒兩者。
+ */
+export function resumeAudioAfterSpeech() {
+  if (context && context.state !== 'running') {
+    void context.resume().catch(() => undefined);
+  }
+  try {
+    bgmResumeHandler?.();
+  } catch {
+    // 單一 BGM 恢復失敗不應影響其他音訊復原流程。
+  }
+}
+
 interface ToneOptions {
   frequency: number;
   duration: number;

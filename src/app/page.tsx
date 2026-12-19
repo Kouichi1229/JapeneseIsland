@@ -969,6 +969,7 @@ export default function Home() {
       onBack={exitWalk}
       onToggleTheme={() => setTheme(theme === 'night' ? 'day' : 'night')}
       onSetNight={() => setTheme('night')}
+      onSetTheme={setTheme}
     />}
 
     {walkIsland?.id === KARAOKE_ISLAND_ID && <KaraokeIslandWalk

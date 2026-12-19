@@ -58,6 +58,16 @@ export default function GeographyIslandPage({ island }: { island: Island }) {
   };
 
   return <main className="island-page geo-island-page">
+    <header className="geo-ls-toolbar">
+      <Link href="/" className="geo-ls-back">← 返回群島地圖</Link>
+      <strong className="geo-ls-title">{island.name}</strong>
+      <div className="geo-ls-modes" role="group" aria-label="地理挑戰模式切換">
+        <button type="button" onClick={() => setMapQuizOpen(true)}>🗺️ 地圖測驗</button>
+        <button type="button" onClick={() => setQuizOpen(true)}>🧭 問答</button>
+        <button type="button" onClick={() => setSilhouetteOpen(true)}>🦊 剪影</button>
+      </div>
+    </header>
+
     <Link href="/" className="back-link">← 返回群島地圖</Link>
 
     <header className="island-heading geo-island-heading">

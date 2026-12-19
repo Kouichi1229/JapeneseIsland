@@ -4974,8 +4974,8 @@ html[data-theme="night-sea"] .flashcard-nav-skip{background:rgba(240,122,99,.16)
     margin:0;
     padding:0;
     overflow:hidden;
-    background:#0b1622;
-    color:#e8eef5;
+    background:linear-gradient(160deg,#F6F1E7 0%,#EFE7D8 100%);
+    color:#3E332B;
   }
   .island-ls-toolbar{
     flex:none;
@@ -4985,8 +4985,8 @@ html[data-theme="night-sea"] .flashcard-nav-skip{background:rgba(240,122,99,.16)
     min-height:44px;
     padding:4px calc(8px + env(safe-area-inset-right)) 4px calc(8px + env(safe-area-inset-left));
     padding-top:calc(4px + env(safe-area-inset-top));
-    border-bottom:1px solid rgba(255,255,255,.12);
-    background:rgba(9,17,26,.92);
+    border-bottom:1px solid #D8CBB8;
+    background:rgba(246,241,231,.94);
     backdrop-filter:blur(8px);
     -webkit-backdrop-filter:blur(8px);
     overflow-x:auto;
@@ -5007,15 +5007,15 @@ html[data-theme="night-sea"] .flashcard-nav-skip{background:rgba(240,122,99,.16)
     font-weight:850;
     white-space:nowrap;
   }
-  .island-ls-back{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#f3f9ff}
-  .island-ls-tool-button{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#eaf3fb}
-  .island-ls-tool-button.active{border-color:#f0c36b;background:rgba(240,195,107,.22);color:#fff3d6}
+  .island-ls-back{border:1px solid #C3BAAA;background:#FBF6EA;color:#5C4A3C}
+  .island-ls-tool-button{border:1px solid #C3BAAA;background:#FBF6EA;color:#5C4A3C}
+  .island-ls-tool-button.active{border-color:#91818A;background:#EBDCCB;color:#3E332B}
   .island-ls-title{flex:none;display:grid;line-height:1.12;max-width:22vw}
-  .island-ls-title strong{font-size:.74rem;color:#fff7e8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .island-ls-title small{font-size:.54rem;color:#9fb4c8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .island-ls-title strong{font-size:.74rem;color:#3E332B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .island-ls-title small{font-size:.54rem;color:#7A6A5C;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .island-ls-tabs{flex:1;min-width:0;display:flex;justify-content:center;gap:4px}
-  .island-ls-tab{border:1px solid #3b4f63;background:#152332;color:#dbeafe}
-  .island-ls-tab.active{border-color:#7dd3fc;background:linear-gradient(135deg,#0ea5e9,#0f766e);color:#04121f}
+  .island-ls-tab{border:1px solid #C3BAAA;background:#FBF6EA;color:#5C4A3C}
+  .island-ls-tab.active{border-color:#91818A;background:linear-gradient(135deg,#B2A3B5,#91818A);color:#FFFDF8}
   .island-ls-stage{flex:1;min-height:0;display:flex;padding:6px calc(8px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left));overflow:hidden}
   .island-ls-nav{
     flex:none;
@@ -5029,15 +5029,15 @@ html[data-theme="night-sea"] .flashcard-nav-skip{background:rgba(240,122,99,.16)
     min-height:36px;
     padding:5px 18px;
     border-radius:999px;
-    border:1px solid #4a6278;
-    background:rgba(255,255,255,.08);
-    color:#eaf6ff;
+    border:1px solid #C3BAAA;
+    background:#FBF6EA;
+    color:#5C4A3C;
     font-size:.72rem;
     font-weight:900;
   }
   .island-ls-nav button:disabled{opacity:.4}
-  .island-ls-nav span{min-width:64px;text-align:center;font-size:.68rem;font-weight:800;color:#9fb4c8}
-  .island-ls-empty{margin:auto;color:#cbd5e1;font-size:.8rem;text-align:center;line-height:1.6}
+  .island-ls-nav span{min-width:64px;text-align:center;font-size:.68rem;font-weight:800;color:#7A6A5C}
+  .island-ls-empty{margin:auto;color:#6B5B4E;font-size:.8rem;text-align:center;line-height:1.6}
 
   .island-ls-directory{
     position:fixed;
@@ -5077,57 +5077,65 @@ html[data-theme="night-sea"] .flashcard-nav-skip{background:rgba(240,122,99,.16)
   .island-ls-dir-item .jlpt-badge{min-width:36px;padding:2px 6px;font-size:.56rem}
   .island-ls-dir-done{color:#0f766e;font-weight:900}
 
-  /* 句型橫向雙欄卡：左 48% 解說、右 52% 例句與發音。 */
-  .landscape-grammar-card{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:48% 52%;gap:8px}
+  /* 句型橫向雙欄卡：左 45% 解說、右 55% 例句、發音與 MICRO PHYSICS。 */
+  .landscape-grammar-card{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:45% 55%;gap:8px}
   .lgc-panel{
     min-width:0;
     min-height:0;
     padding:9px 11px;
     overflow-y:auto;
     overscroll-behavior:contain;
-    border:1px solid #3b4f63;
+    border:1px solid #D8CBB8;
     border-radius:16px;
-    background:linear-gradient(160deg,rgba(23,33,46,.96),rgba(15,23,42,.96));
-    color:#e8eef5;
+    background:linear-gradient(160deg,#FBF6EA,#F2EBDD);
+    color:#3E332B;
+    box-shadow:0 6px 18px rgba(90,74,58,.08);
   }
   .lgc-left{display:flex;flex-direction:column;gap:6px}
   .lgc-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
-  .lgc-index{font-size:.6rem;letter-spacing:.1em;font-weight:850;color:#7dd3fc}
-  .lgc-pattern{margin:0;font-size:clamp(1.3rem,3.4vw,1.9rem);line-height:1.2;color:#fff7e6}
+  .lgc-index{font-size:.6rem;letter-spacing:.1em;font-weight:850;color:#91818A}
+  .lgc-pattern{margin:0;font-size:clamp(1.3rem,3.4vw,1.9rem);line-height:1.2;color:#3E332B}
   .lgc-left .grammar-tags{margin:0}
   .lgc-left .nuance-chip{font-size:.6rem;padding:2px 7px;margin:1px}
-  .lgc-left .connection-block{padding:6px 9px;border-left-color:#38bdf8;border-radius:0 9px 9px 0;background:rgba(14,165,233,.13);color:#dbe7f3}
-  .lgc-left .connection-block b{font-size:.62rem;color:#7dd3fc}
-  html[data-theme="milk-tea"] .lgc-left .connection-block{background:rgba(14,165,233,.13);color:#dbe7f3;border-left-color:#38bdf8}
-  html[data-theme="milk-tea"] .lgc-left .connection-block b{color:#7dd3fc}
+  .lgc-left .connection-block{padding:6px 9px;border-left-color:#91818A;border-radius:0 9px 9px 0;background:#F5F0DF;color:#3E332B}
+  .lgc-left .connection-block b{font-size:.62rem;color:#91818A}
   .lgc-left .connection-block p{margin:2px 0 0;font-size:.72rem;line-height:1.45}
-  .lgc-explanation{margin:0;font-size:.74rem;line-height:1.55;color:#dbe7f3}
-  .lgc-note{margin:0;padding:5px 7px;border-radius:8px;background:rgba(255,255,255,.05);font-size:.66rem;line-height:1.45;color:#a9c4d8}
+  .lgc-explanation{margin:0;font-size:.74rem;line-height:1.55;color:#4A3E34}
+  .lgc-note{margin:0;padding:5px 7px;border-radius:8px;background:#EFE7D8;font-size:.66rem;line-height:1.45;color:#6B5B4E}
+  .lgc-related{margin-top:auto;padding-top:5px;border-top:1px dashed #D8CBB8}
+  .lgc-related>b{display:block;margin-bottom:3px;font-size:.58rem;letter-spacing:.06em;color:#91818A}
+  .lgc-related .related-link{display:inline-block;padding:3px 7px;margin:2px 3px 0 0;border:1px solid #C3BAAA;border-radius:999px;background:#FBF6EA;color:#5C4A3C;font-size:.56rem;line-height:1.35}
   .lgc-challenge-button{
     flex:none;
-    margin-top:auto;
+    margin-top:6px;
     min-height:38px;
-    border:1px solid #f0c36b;
+    border:1px solid #C99A5B;
     border-radius:12px;
-    background:linear-gradient(135deg,#f2c14e,#e08a3c);
-    color:#3a2f26;
+    background:linear-gradient(135deg,#E8C98F,#D9A766);
+    color:#3A2F26;
     font-size:.74rem;
     font-weight:900;
   }
-  .lgc-challenge-button.is-learned{border-color:#7fe3c2;background:linear-gradient(135deg,#2f8f6f,#1f6f66);color:#effffb}
-  .lgc-right{display:flex;flex-direction:column;gap:6px}
-  .lgc-examples-head{flex:none;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-  .lgc-examples-head b{font-size:.7rem;color:#ffd9a8}
-  .lgc-examples-head span{font-size:.56rem;color:#8aa3b8}
-  .lgc-examples{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:6px;align-content:start}
-  .lgc-example{padding:7px 9px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.05)}
+  .lgc-challenge-button.is-learned{border-color:#7FA98F;background:linear-gradient(135deg,#A9C9B5,#7FA98F);color:#20342A}
+  .lgc-mastery-stamp{top:8px;right:8px;width:52px;height:52px;z-index:6}
+  .lgc-mastery-stamp span{font-size:.82rem}
+  .lgc-mastery-stamp small{font-size:.36rem}
+  .lgc-right{display:flex;flex-direction:column;gap:6px;overflow-y:auto}
+  .lgc-examples-head{flex:none;display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-right:56px}
+  .lgc-examples-head b{font-size:.7rem;color:#8A6A3F}
+  .lgc-examples-head span{font-size:.56rem;color:#7A6A5C}
+  .lgc-examples{flex:none;display:grid;gap:6px;align-content:start;overflow:visible}
+  .lgc-example{padding:7px 9px;border:1px solid #E0D5C4;border-radius:12px;background:#FFFDF8}
   .lgc-example-row{display:flex;align-items:flex-start;gap:8px}
-  .lgc-example-jp{flex:1;min-width:0;margin:0;font-size:clamp(.92rem,2.2vw,1.15rem);font-weight:800;line-height:1.6;color:#fff8ec}
-  .lgc-speak{flex:none;min-height:30px;padding:3px 8px;border:1px solid #7dd3fc;border-radius:999px;background:rgba(14,165,233,.18);color:#d9f4ff;font-size:.6rem;font-weight:800;white-space:nowrap}
-  .lgc-speak.is-speaking{background:#0ea5e9;color:#04121f}
-  .lgc-example-zh{margin:3px 0 0;font-size:.72rem;line-height:1.45;color:#bfdbfe}
-  .lgc-example-context{margin:2px 0 0;font-size:.6rem;color:#94a3b8}
-  .lgc-speech-note{margin:0;font-size:.6rem;color:#fcd34d}
+  .lgc-example-jp{flex:1;min-width:0;margin:0;font-size:clamp(.92rem,2.2vw,1.15rem);font-weight:800;line-height:1.6;color:#3E332B}
+  .lgc-example-jp.example-reveal{display:block;width:100%;padding:0;border:0;background:none;text-align:left;font-family:inherit}
+  .lgc-example-jp .example-blank{filter:blur(4px);opacity:.8}
+  .lgc-speak{flex:none;min-height:30px;padding:3px 8px;border:1px solid #B2A3B5;border-radius:999px;background:#EFE7D8;color:#5C4A3C;font-size:.6rem;font-weight:800;white-space:nowrap}
+  .lgc-speak.is-speaking{background:#91818A;color:#FFFDF8}
+  .lgc-example-zh{margin:3px 0 0;font-size:.72rem;line-height:1.45;color:#6B5B4E}
+  .lgc-example-context{margin:2px 0 0;font-size:.6rem;color:#8A7A6A}
+  .lgc-speech-note{margin:0;font-size:.6rem;color:#A15C2E}
+  .lgc-right .interactive-widget{margin-top:4px}
 
   .lgc-challenge{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:8px;border-radius:16px;background:rgba(4,10,18,.8);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
   .lgc-challenge-inner{display:flex;flex-direction:column;width:100%;height:100%;padding:10px 12px;overflow:hidden;border:1px solid #efd48c;border-radius:16px;background:linear-gradient(150deg,#fff8e8,#eaf7f4);color:#263844}
@@ -5150,43 +5158,44 @@ html[data-theme="night-sea"] .flashcard-nav-skip{background:rgba(240,122,99,.16)
   .lgc-challenge-actions button{flex:1;min-height:38px;border:1px solid #b9c6c4;border-radius:10px;background:rgba(255,255,255,.72);color:#445a58;font-size:.7rem;font-weight:800}
 
   /* 隨堂測驗：左題目、右四選項。 */
-  .landscape-quiz-card{flex:1;min-height:0;display:grid;grid-template-columns:48% 52%;gap:8px}
+  .landscape-quiz-card{flex:1;min-height:0;display:grid;grid-template-columns:45% 55%;gap:8px}
   .lqc-panel{
     min-width:0;
     min-height:0;
     padding:9px 11px;
     overflow-y:auto;
     overscroll-behavior:contain;
-    border:1px solid #3b4f63;
+    border:1px solid #D8CBB8;
     border-radius:16px;
-    background:linear-gradient(160deg,rgba(23,33,46,.96),rgba(15,23,42,.96));
-    color:#e8eef5;
+    background:linear-gradient(160deg,#FBF6EA,#F2EBDD);
+    color:#3E332B;
+    box-shadow:0 6px 18px rgba(90,74,58,.08);
   }
   .lqc-question{display:flex;flex-direction:column;gap:6px}
   .lqc-head{display:flex;align-items:center;gap:6px}
-  .lqc-index{font-size:.6rem;letter-spacing:.1em;font-weight:850;color:#7dd3fc}
-  .lqc-mastered{font-size:.56rem;font-weight:800;color:#86efac}
-  .lqc-title-tag{margin:0;font-size:.72rem;font-weight:850;color:#ffd9a8}
-  .lqc-context,.lqc-zh,.lqc-instruction{margin:0;font-size:.64rem;line-height:1.5;color:#a9c4d8}
-  .lqc-sentence{margin:0;font-size:clamp(1rem,2.4vw,1.3rem);line-height:1.7;font-weight:800;color:#fff8ec;white-space:pre-line}
+  .lqc-index{font-size:.6rem;letter-spacing:.1em;font-weight:850;color:#91818A}
+  .lqc-mastered{font-size:.56rem;font-weight:800;color:#2F7A55}
+  .lqc-title-tag{margin:0;font-size:.72rem;font-weight:850;color:#8A6A3F}
+  .lqc-context,.lqc-zh,.lqc-instruction{margin:0;font-size:.64rem;line-height:1.5;color:#6B5B4E}
+  .lqc-sentence{margin:0;font-size:clamp(1rem,2.4vw,1.3rem);line-height:1.7;font-weight:800;color:#3E332B;white-space:pre-line}
   .lqc-choices{display:flex;flex-direction:column;gap:6px}
   .lqc-options{display:grid;gap:6px}
-  .lqc-option{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 10px;border:1.5px solid #3b4f63;border-radius:12px;background:#152332;color:#e8eef5;text-align:left;font-size:.8rem;font-weight:700}
-  .lqc-option.is-correct{border-color:#4ade80;background:rgba(20,83,45,.6)}
-  .lqc-option.is-wrong{border-color:#fb7185;background:rgba(76,29,41,.6)}
+  .lqc-option{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 10px;border:1.5px solid #D8CBB8;border-radius:12px;background:#FFFDF8;color:#3E332B;text-align:left;font-size:.8rem;font-weight:700}
+  .lqc-option.is-correct{border-color:#4DA36A;background:#D8F4DF}
+  .lqc-option.is-wrong{border-color:#CF7164;background:#FDE2DF}
   .lqc-option.is-muted{opacity:.55}
-  .lqc-option-letter{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:50%;background:#26384a;color:#bae6fd;font-size:.64rem;font-weight:900}
+  .lqc-option-letter{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:50%;background:#EFE7D8;color:#5C4A3C;font-size:.64rem;font-weight:900}
   .lqc-fill{display:flex;flex-direction:column;gap:6px}
-  .lqc-fill label{font-size:.64rem;font-weight:800;color:#a9c4d8}
-  .lqc-fill input{min-height:40px;padding:7px 10px;border:1px solid #4a6278;border-radius:10px;background:#0f1d2d;color:#fff;font-size:.9rem}
-  .lqc-fill button{min-height:40px;border:1px solid #7dd3fc;border-radius:10px;background:#0ea5e9;color:#04121f;font-size:.74rem;font-weight:900}
+  .lqc-fill label{font-size:.64rem;font-weight:800;color:#6B5B4E}
+  .lqc-fill input{min-height:40px;padding:7px 10px;border:1px solid #C3BAAA;border-radius:10px;background:#FFFDF8;color:#3E332B;font-size:.9rem}
+  .lqc-fill button{min-height:40px;border:1px solid #91818A;border-radius:10px;background:#B2A3B5;color:#FFFDF8;font-size:.74rem;font-weight:900}
   .lqc-fill button:disabled{opacity:.45}
   .lqc-feedback{margin-top:auto;padding:7px 9px;border-radius:10px;font-size:.66rem;line-height:1.5}
-  .lqc-feedback.is-correct{background:rgba(20,83,45,.55);color:#d1fae5}
-  .lqc-feedback.is-wrong{background:rgba(76,29,41,.55);color:#ffe4e6}
+  .lqc-feedback.is-correct{background:#D8F4DF;color:#285D38}
+  .lqc-feedback.is-wrong{background:#FDE2DF;color:#7A2E26}
   .lqc-feedback strong{display:block;font-size:.72rem;margin-bottom:2px}
   .lqc-feedback p{margin:2px 0}
-  .lqc-feedback button{width:100%;min-height:36px;margin-top:5px;border:1px solid rgba(255,255,255,.25);border-radius:9px;background:rgba(255,255,255,.12);color:inherit;font-size:.7rem;font-weight:900}
+  .lqc-feedback button{width:100%;min-height:36px;margin-top:5px;border:1px solid #C3BAAA;border-radius:9px;background:#FBF6EA;color:inherit;font-size:.7rem;font-weight:900}
 
   /* 動詞島歌牌道場沿用既有 karuta-mode，只補單屏容器。 */
   .island-page.island-landscape-karuta{position:fixed;inset:0;display:flex;flex-direction:column;width:100%;height:100dvh;max-width:none;margin:0;padding:0;overflow:hidden}
@@ -5195,6 +5204,57 @@ html[data-theme="night-sea"] .flashcard-nav-skip{background:rgba(240,122,99,.16)
   .island-ls-karuta-bar button,
   .island-ls-karuta-bar a{min-height:32px;padding:4px 9px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(255,255,255,.08);color:#eaf6ff;font-size:.66rem;font-weight:800}
   .island-page.island-landscape-karuta .karuta-dojo{flex:1;min-height:0;margin:0}
+
+  /* 夜海模式：僅在夜間主題覆蓋為護眼深色，日間維持和風奶茶米色。 */
+  html[data-theme="night-sea"] .island-page.island-landscape-mode{background:#0b1622;color:#e8eef5}
+  html[data-theme="night-sea"] .island-ls-toolbar{border-bottom-color:rgba(255,255,255,.12);background:rgba(9,17,26,.92)}
+  html[data-theme="night-sea"] .island-ls-back,
+  html[data-theme="night-sea"] .island-ls-tool-button{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#f3f9ff}
+  html[data-theme="night-sea"] .island-ls-tool-button.active{border-color:#f0c36b;background:rgba(240,195,107,.22);color:#fff3d6}
+  html[data-theme="night-sea"] .island-ls-title strong{color:#fff7e8}
+  html[data-theme="night-sea"] .island-ls-title small{color:#9fb4c8}
+  html[data-theme="night-sea"] .island-ls-tab{border-color:#3b4f63;background:#152332;color:#dbeafe}
+  html[data-theme="night-sea"] .island-ls-tab.active{border-color:#7dd3fc;background:linear-gradient(135deg,#0ea5e9,#0f766e);color:#04121f}
+  html[data-theme="night-sea"] .island-ls-nav button{border-color:#4a6278;background:rgba(255,255,255,.08);color:#eaf6ff}
+  html[data-theme="night-sea"] .island-ls-nav span{color:#9fb4c8}
+  html[data-theme="night-sea"] .island-ls-empty{color:#cbd5e1}
+  html[data-theme="night-sea"] .lgc-panel,
+  html[data-theme="night-sea"] .lqc-panel{border-color:#3b4f63;background:linear-gradient(160deg,rgba(23,33,46,.96),rgba(15,23,42,.96));color:#e8eef5;box-shadow:none}
+  html[data-theme="night-sea"] .lgc-index,
+  html[data-theme="night-sea"] .lqc-index{color:#7dd3fc}
+  html[data-theme="night-sea"] .lgc-pattern,
+  html[data-theme="night-sea"] .lqc-sentence{color:#fff8ec}
+  html[data-theme="night-sea"] .lgc-left .connection-block{background:rgba(14,165,233,.13);border-left-color:#38bdf8;color:#dbe7f3}
+  html[data-theme="night-sea"] .lgc-left .connection-block b{color:#7dd3fc}
+  html[data-theme="night-sea"] .lgc-explanation{color:#dbe7f3}
+  html[data-theme="night-sea"] .lgc-note{background:rgba(255,255,255,.05);color:#a9c4d8}
+  html[data-theme="night-sea"] .lgc-related{border-top-color:#3b4f63}
+  html[data-theme="night-sea"] .lgc-related>b{color:#7dd3fc}
+  html[data-theme="night-sea"] .lgc-related .related-link{border-color:#52657b;background:transparent;color:#bae6fd}
+  html[data-theme="night-sea"] .lgc-examples-head b{color:#ffd9a8}
+  html[data-theme="night-sea"] .lgc-examples-head span{color:#8aa3b8}
+  html[data-theme="night-sea"] .lgc-example{border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.05)}
+  html[data-theme="night-sea"] .lgc-example-jp{color:#fff8ec}
+  html[data-theme="night-sea"] .lgc-example-zh{color:#bfdbfe}
+  html[data-theme="night-sea"] .lgc-example-context{color:#94a3b8}
+  html[data-theme="night-sea"] .lgc-speak{border-color:#7dd3fc;background:rgba(14,165,233,.18);color:#d9f4ff}
+  html[data-theme="night-sea"] .lgc-speak.is-speaking{background:#0ea5e9;color:#04121f}
+  html[data-theme="night-sea"] .lgc-speech-note{color:#fcd34d}
+  html[data-theme="night-sea"] .lqc-mastered{color:#86efac}
+  html[data-theme="night-sea"] .lqc-title-tag{color:#ffd9a8}
+  html[data-theme="night-sea"] .lqc-context,
+  html[data-theme="night-sea"] .lqc-zh,
+  html[data-theme="night-sea"] .lqc-instruction{color:#a9c4d8}
+  html[data-theme="night-sea"] .lqc-option{border-color:#3b4f63;background:#152332;color:#e8eef5}
+  html[data-theme="night-sea"] .lqc-option.is-correct{border-color:#4ade80;background:rgba(20,83,45,.6)}
+  html[data-theme="night-sea"] .lqc-option.is-wrong{border-color:#fb7185;background:rgba(76,29,41,.6)}
+  html[data-theme="night-sea"] .lqc-option-letter{background:#26384a;color:#bae6fd}
+  html[data-theme="night-sea"] .lqc-fill label{color:#a9c4d8}
+  html[data-theme="night-sea"] .lqc-fill input{border-color:#4a6278;background:#0f1d2d;color:#fff}
+  html[data-theme="night-sea"] .lqc-fill button{border-color:#7dd3fc;background:#0ea5e9;color:#04121f}
+  html[data-theme="night-sea"] .lqc-feedback.is-correct{background:rgba(20,83,45,.55);color:#d1fae5}
+  html[data-theme="night-sea"] .lqc-feedback.is-wrong{background:rgba(76,29,41,.55);color:#ffe4e6}
+  html[data-theme="night-sea"] .lqc-feedback button{border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.12)}
 }
 
 /* ===================================================================== */
@@ -5275,4 +5335,236 @@ html[data-theme="night-sea"] .flashcard-nav-skip{background:rgba(240,122,99,.16)
   .customizer-shell .souvenir-tile-body small{font-size:.56rem}
   .customizer-shell .souvenir-art-index{font-size:.5rem;left:5px;top:5px}
   .customizer-shell .souvenir-stamp{width:34px;height:34px;font-size:.42rem}
+}
+
+/* ===================================================================== */
+/* === 日本地理觀光島手機橫向：100dvh 單屏雙欄（地圖＋縣市資訊卡） ===== */
+/* ===================================================================== */
+.geo-ls-toolbar{display:none}
+
+@media (orientation:landscape) and (max-height:540px){
+  body:has(.geo-island-page) .site-nav,
+  body:has(.geo-island-page) .site-footer{display:none}
+
+  .island-page.geo-island-page{
+    position:fixed;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    width:100%;
+    height:100dvh;
+    max-width:none;
+    margin:0;
+    padding:0;
+    overflow:hidden;
+    background:linear-gradient(160deg,#F6F1E7 0%,#EFE7D8 100%);
+    color:#3E332B;
+  }
+  .geo-island-page>.back-link,
+  .geo-island-page>.geo-island-heading,
+  .geo-island-page>.geo-challenge-launchers,
+  .geo-island-page>.geo-region-selector,
+  .geo-island-page>.geo-selection-hint{display:none}
+
+  .geo-ls-toolbar{
+    flex:none;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    min-height:42px;
+    padding:3px calc(8px + env(safe-area-inset-right)) 3px calc(8px + env(safe-area-inset-left));
+    border-bottom:1px solid #D8CBB8;
+    background:rgba(246,241,231,.94);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .geo-ls-toolbar::-webkit-scrollbar{display:none}
+  .geo-ls-back,
+  .geo-ls-modes button{
+    flex:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:32px;
+    padding:4px 10px;
+    border:1px solid #C3BAAA;
+    border-radius:999px;
+    background:#FBF6EA;
+    color:#5C4A3C;
+    font-size:.66rem;
+    font-weight:850;
+    white-space:nowrap;
+  }
+  .geo-ls-title{flex:1;min-width:0;font-size:.76rem;color:#3E332B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .geo-ls-modes{display:flex;align-items:center;gap:5px}
+  .geo-ls-modes button{border-color:#B2A3B5;background:#EFE7D8;color:#4A3E34}
+
+  .geo-island-page .geo-stage{
+    flex:1;
+    min-height:0;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(250px,36%);
+    gap:8px;
+    align-items:stretch;
+    padding:6px calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));
+    overflow:hidden;
+  }
+  .geo-island-page .geo-scene-column{display:flex;flex-direction:column;min-height:0;min-width:0}
+  .geo-island-page .geo-scene{flex:1;height:auto;min-height:0;border-radius:14px;border-color:#D8CBB8}
+  .geo-island-page .geo-map-attribution{display:none}
+  .geo-island-page .geo-scene-disclaimer{display:none}
+  .geo-island-page .geo-stage>div:last-child{min-height:0;height:100%;overflow:hidden}
+  .geo-island-page .geo-stage .geo-info-panel{
+    position:relative;
+    inset:auto;
+    height:100%;
+    max-height:none;
+    margin:0;
+    padding:12px 13px calc(12px + env(safe-area-inset-bottom));
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    border:1px solid #D8CBB8;
+    border-radius:14px;
+    box-shadow:0 6px 18px rgba(90,74,58,.08);
+    animation:none;
+  }
+  .geo-island-page .geo-info-sheet-handle{display:none}
+  .geo-island-page .geo-info-close{top:4px;right:6px;min-width:34px;min-height:34px;font-size:22px}
+  .geo-island-page .geo-info-panel h2{margin:.1rem 0 .2rem}
+  .geo-island-page .geo-name-ja{font-size:1.15rem}
+  .geo-island-page .geo-info-tabs{margin:8px 0 6px}
+  .geo-island-page .geo-info-tab{min-height:36px;font-size:.62rem}
+  .geo-island-page .geo-info-tab>span{font-size:.8rem}
+  .geo-island-page .geo-info-tab-body{min-height:0}
+  .geo-island-page .geo-info-facts{gap:8px}
+  .geo-island-page .geo-info-empty{display:flex;flex-direction:column;justify-content:center;gap:6px}
+  .geo-island-page .geo-info-empty h2{font-size:1rem}
+  .geo-island-page .geo-info-empty p{font-size:.72rem;line-height:1.6;margin:0}
+  .geo-island-page .geo-island-link{min-height:38px;padding:8px 10px;font-size:.72rem}
+
+  html[data-theme="night-sea"] .island-page.geo-island-page{background:#0b1622;color:#e8eef5}
+  html[data-theme="night-sea"] .geo-ls-toolbar{border-bottom-color:rgba(255,255,255,.12);background:rgba(9,17,26,.92)}
+  html[data-theme="night-sea"] .geo-ls-back,
+  html[data-theme="night-sea"] .geo-ls-modes button{border-color:#3b4f63;background:#152332;color:#dbeafe}
+  html[data-theme="night-sea"] .geo-ls-title{color:#fff7e8}
+  html[data-theme="night-sea"] .geo-island-page .geo-stage .geo-info-panel{border-color:#334155;background:var(--geo-surface);box-shadow:none}
+}
+
+/* ===================================================================== */
+/* === 四季彩・網美運河長島：頂部 44px 極簡控制條與拍照模式 ============ */
+/* ===================================================================== */
+.canal-topbar{
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  z-index:32;
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  height:44px;
+  padding:0 calc(8px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left));
+  border-bottom:1px solid rgba(255,255,255,.14);
+  background:rgba(12,20,32,.42);
+  color:#fff7e8;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  box-shadow:0 6px 20px rgba(0,0,0,.18);
+}
+.canal-topbar-back,
+.canal-topbar-icon{
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:30px;
+  border:1px solid rgba(255,255,255,.24);
+  border-radius:999px;
+  background:rgba(255,255,255,.1);
+  color:#fff7e8;
+  font-size:.66rem;
+  font-weight:850;
+  line-height:1;
+  white-space:nowrap;
+}
+.canal-topbar-back{padding:4px 10px}
+.canal-topbar-icon{width:30px;padding:0;font-size:14px}
+.canal-topbar-back:hover,
+.canal-topbar-icon:hover{background:rgba(255,255,255,.2)}
+.canal-topbar-progress{flex:none;font-size:.66rem;font-weight:800;color:#ffe9c4;white-space:nowrap}
+.canal-topbar-progress b{font-size:.78rem;color:#fff}
+.canal-season-capsule{
+  flex:none;
+  display:flex;
+  align-items:center;
+  gap:1px;
+  margin-left:auto;
+  padding:2px;
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:999px;
+  background:rgba(8,14,24,.4);
+}
+.canal-season-chip{
+  width:26px;
+  height:26px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  font-size:13px;
+  line-height:1;
+  opacity:.58;
+  transition:background .15s ease,opacity .15s ease,transform .15s ease;
+}
+.canal-season-chip:hover{opacity:.9}
+.canal-season-chip.active{background:rgba(255,255,255,.22);opacity:1;box-shadow:0 0 0 1px rgba(255,224,166,.55) inset;transform:scale(1.04)}
+.canal-notice{
+  position:absolute;
+  top:calc(50px + env(safe-area-inset-top));
+  left:50%;
+  transform:translateX(-50%);
+  z-index:31;
+  margin:0;
+  max-width:calc(100vw - 28px);
+  padding:5px 11px;
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:999px;
+  background:rgba(12,20,32,.62);
+  color:#fff3d6;
+  font-size:.62rem;
+  font-weight:800;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  pointer-events:none;
+}
+.canal-walk-shell.photo-mode .canal-photo-exit{
+  position:absolute;
+  top:calc(8px + env(safe-area-inset-top));
+  right:calc(8px + env(safe-area-inset-right));
+  z-index:42;
+  justify-self:auto;
+  min-height:32px;
+  padding:5px 11px;
+  border:1px solid rgba(255,255,255,.3);
+  border-radius:999px;
+  background:rgba(12,20,32,.55);
+  color:#f1f5f9;
+  font-size:.68rem;
+  font-weight:850;
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+.canal-walk-shell.photo-mode .canal-photo-exit:hover{background:rgba(255,255,255,.2)}
+
+@media(max-width:420px){
+  .canal-topbar-back{padding:4px 8px;font-size:.6rem}
+  .canal-season-chip{width:24px;height:24px;font-size:12px}
+  .canal-topbar-icon{width:28px;min-height:28px;font-size:13px}
 }
