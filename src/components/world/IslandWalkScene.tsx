@@ -655,7 +655,8 @@ export default function IslandWalkScene({
     if (shop) {
       const [shopX, shopZ] = islandShopPosition(radius, island);
       const nearShop = Math.hypot(localX - shopX, localZ - shopZ) < 1.35;
-      if (nearShop && !shopStatus.current && !modalOpen) onOpenShop(island.id);
+      // 手機改由右下角情境大按鈕開店，走近不自動彈窗，避免遮住畫面。
+      if (!mobile && nearShop && !shopStatus.current && !modalOpen) onOpenShop(island.id);
       shopStatus.current = nearShop;
     } else shopStatus.current = false;
 
@@ -721,7 +722,7 @@ export default function IslandWalkScene({
           completion={completion}
           onTravel={() => undefined}
           visitedSpotIds={visitedSpotIds}
-          onVisitSpot={walkToSpot}
+          onVisitSpot={mobile ? () => undefined : walkToSpot}
           npcConversation={npcConversation}
           onNpcSpeak={(id) => {
             const lines = NPC_LINES[id] ?? [];
@@ -738,7 +739,7 @@ export default function IslandWalkScene({
           positionOverride={[0, 0, 0]}
           float={false}
           showLabel={false}
-          onGroundClick={walkTo}
+          onGroundClick={mobile ? undefined : walkTo}
           nightGlow
           walkMode
           onEnterKyotoSlope={onEnterKyotoSlope}
@@ -780,7 +781,8 @@ export default function IslandWalkScene({
       onNpcMessage={onNpcMessage}
       distanceFactor={12}
     />
-    <GroundClickCatcher radius={radius} onClick={walkTo} />
+    {/* 手機觸控模式不掛載地面點擊層：右手滑動轉鏡頭時不會誤觸尋路。 */}
+    {!mobile && <GroundClickCatcher radius={radius} onClick={walkTo} />}
     {/* 富士山島的兩座大鳥居分別位於淺間大社參道與富士山登山口，入口廣場不再重複立小鳥居。 */}
     <EntrancePlaza z={spawn.z} theme={theme} showTorii={Boolean(island.hasShrine) && !['shrine-goshuin', 'arashiyama-bridge', 'fuji-shrine'].includes(island.landmarkType)} stoneTorii={island.landmarkType === 'craft-workshops'} stoneRing={island.id === 'reason-island'} />
     <Adventurer actor={actor} moving={moving} direction={direction} appearance={appearance} />

@@ -26,6 +26,10 @@ export interface QuizFlashcardProps {
   options?: string[];
   onAnswer: (ok: boolean, chosen?: string) => void;
   onNext?: () => void;
+  /** 測驗模式：回到上一題（未作答也能跳題）。 */
+  onPrev?: () => void;
+  /** 測驗模式：未作答直接跳到下一題。 */
+  onSkip?: () => void;
   nextLabel?: string;
   backNextLabel?: string;
   allowRetry?: boolean;
@@ -68,6 +72,8 @@ export default function QuizFlashcard({
   options,
   onAnswer,
   onNext,
+  onPrev,
+  onSkip,
   nextLabel,
   backNextLabel,
   allowRetry = true,
@@ -153,6 +159,12 @@ export default function QuizFlashcard({
     onNext?.();
   };
 
+  const skip = () => {
+    if (!onSkip || phase !== 'front') return;
+    playUiClick();
+    onSkip();
+  };
+
   const isFillIn = quiz.type === 'fill-in';
   const correctAnswerText = quiz.correctAnswers.join('／');
   const backKeyPoint = explanation.keyPoint || explanation.lead || explanation.raw;
@@ -198,52 +210,62 @@ export default function QuizFlashcard({
             </div>
           </header>
 
-          <div className="flashcard-meta-pills">
-            {parts.contextHint && <span className="quiz-pill context">🎭 {parts.contextHint}</span>}
-            {parts.zhHint && <span className="quiz-pill zh">💬 {parts.zhHint}</span>}
-          </div>
+          <div className="flashcard-stage">
+            <div className="flashcard-prompt">
+              <div className="flashcard-meta-pills">
+                {parts.contextHint && <span className="quiz-pill context">🎭 {parts.contextHint}</span>}
+                {parts.zhHint && <span className="quiz-pill zh">💬 {parts.zhHint}</span>}
+              </div>
 
-          {parts.jaSentence && <div className="flashcard-sentence">
-            <p className="flashcard-ja"><FuriganaText text={parts.jaSentence} showFurigana={showFurigana} /></p>
-            <span className="flashcard-sentence-hint">日文例句・點「發音」聽一次</span>
-          </div>}
-          {parts.instruction && <p className="flashcard-instruction">{parts.instruction}</p>}
+              {parts.jaSentence && <div className="flashcard-sentence">
+                <p className="flashcard-ja"><FuriganaText text={parts.jaSentence} showFurigana={showFurigana} /></p>
+                <span className="flashcard-sentence-hint">日文例句・點「發音」聽一次</span>
+              </div>}
+              {parts.instruction && <p className="flashcard-instruction">{parts.instruction}</p>}
+              {speechNote && <p className="flashcard-speech-note" role="status">{speechNote}</p>}
+            </div>
 
-          {isFillIn
-            ? <FillInQuiz
-              key={fillInKey}
-              quiz={quiz}
-              onAnswer={handleAnswer}
-              showFeedback={false}
-              disabled={phase !== 'front'}
-            />
-            : <div className="flashcard-options">
-              {choices.map((choice, optionIndex) => {
-                const isAnswer = quiz.correctAnswers.includes(choice);
-                const isChosen = selected === choice;
-                const stateClass = phase === 'front'
-                  ? ''
-                  : isAnswer
-                    ? 'is-correct'
-                    : isChosen
-                      ? 'is-wrong'
-                      : 'is-muted';
-                return <button
-                  key={`${choice}-${optionIndex}`}
-                  type="button"
-                  className={`flashcard-option ${stateClass}`}
+            <div className="flashcard-choice-panel">
+              {isFillIn
+                ? <FillInQuiz
+                  key={fillInKey}
+                  quiz={quiz}
+                  onAnswer={handleAnswer}
+                  showFeedback={false}
                   disabled={phase !== 'front'}
-                  onClick={() => handleAnswer(isAnswer, choice)}
-                >
-                  <span className="flashcard-option-letter">{String.fromCharCode(65 + optionIndex)}</span>
-                  <span className="flashcard-option-text font-jp" lang="ja">{choice}</span>
-                  {phase !== 'front' && isAnswer && <span className="flashcard-option-mark" aria-hidden="true">✓</span>}
-                  {phase !== 'front' && isChosen && !isAnswer && <span className="flashcard-option-mark" aria-hidden="true">×</span>}
-                </button>;
-              })}
-            </div>}
+                />
+                : <div className="flashcard-options">
+                  {choices.map((choice, optionIndex) => {
+                    const isAnswer = quiz.correctAnswers.includes(choice);
+                    const isChosen = selected === choice;
+                    const stateClass = phase === 'front'
+                      ? ''
+                      : isAnswer
+                        ? 'is-correct'
+                        : isChosen
+                          ? 'is-wrong'
+                          : 'is-muted';
+                    return <button
+                      key={`${choice}-${optionIndex}`}
+                      type="button"
+                      className={`flashcard-option ${stateClass}`}
+                      disabled={phase !== 'front'}
+                      onClick={() => handleAnswer(isAnswer, choice)}
+                    >
+                      <span className="flashcard-option-letter">{String.fromCharCode(65 + optionIndex)}</span>
+                      <span className="flashcard-option-text font-jp" lang="ja">{choice}</span>
+                      {phase !== 'front' && isAnswer && <span className="flashcard-option-mark" aria-hidden="true">✓</span>}
+                      {phase !== 'front' && isChosen && !isAnswer && <span className="flashcard-option-mark" aria-hidden="true">×</span>}
+                    </button>;
+                  })}
+                </div>}
 
-          {speechNote && <p className="flashcard-speech-note" role="status">{speechNote}</p>}
+              {(onPrev || onSkip) && <div className="flashcard-nav-row">
+                <button type="button" className="flashcard-nav-prev" onClick={onPrev} disabled={!onPrev}>⬅️ 上一題</button>
+                <button type="button" className="flashcard-nav-skip" onClick={skip} disabled={!onSkip || phase !== 'front'}>下一題（跳過）➡️</button>
+              </div>}
+            </div>
+          </div>
 
           {phase === 'correct' && <div className="flashcard-stamp-wrap" aria-hidden="true">
             <div className="flashcard-stamp">

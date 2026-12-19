@@ -537,8 +537,8 @@ function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpo
       island={island}
       theme={theme}
       visitedSpotIds={visitedSpotIds}
-      onWalkToSpot={walkToSpot}
-      onWalkTo={walkTo}
+      onWalkToSpot={mobile ? () => undefined : walkToSpot}
+      onWalkTo={mobile ? () => undefined : walkTo}
       mobile={mobile}
     />
     <ReturnPortal onBack={onBack} showLabel={nearPortal} />

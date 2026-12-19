@@ -241,37 +241,43 @@ export default function GrammarCard({ grammar, islands, allGrammar }: { grammar:
               <p className="grammar-quiz-kicker">QUICK CHECK · 二選一</p>
               <button type="button" className="grammar-quiz-close" onClick={closeChallenge} tabIndex={flipped ? 0 : -1} aria-label="關閉挑戰">×</button>
             </header>
-            <h4 className="grammar-quiz-question">{renderJapaneseSegments(quiz.question)}</h4>
-            <div className="grammar-quiz-options">
-              {quiz.options.map((option, index) => {
-                const state = selectedIndex === null
-                  ? ''
-                  : index === quiz.correctIndex
-                    ? 'is-correct'
-                    : index === selectedIndex
-                      ? 'is-wrong'
-                      : 'is-muted';
-                return <button
-                  key={`${option}-${index}`}
-                  type="button"
-                  className={`grammar-quiz-option ${state}`}
-                  onClick={() => choose(index as 0 | 1)}
-                  disabled={!flipped}
-                  tabIndex={flipped ? 0 : -1}
-                >
-                  <span className="grammar-quiz-letter">{index === 0 ? 'A' : 'B'}</span>
-                  <span className="grammar-quiz-option-text font-jp" lang="ja">{option}</span>
-                </button>;
-              })}
+            <div className="grammar-quiz-stage">
+              <div className="grammar-quiz-prompt">
+                <h4 className="grammar-quiz-question">{renderJapaneseSegments(quiz.question)}</h4>
+                {wrong && <p className="grammar-quiz-feedback" role="status">還差一點！再選一次，或看看提示。</p>}
+                {showHint && quiz.hint && <p className="grammar-quiz-hint">💡 {quiz.hint}</p>}
+              </div>
+              <div className="grammar-quiz-choices">
+                <div className="grammar-quiz-options">
+                  {quiz.options.map((option, index) => {
+                    const state = selectedIndex === null
+                      ? ''
+                      : index === quiz.correctIndex
+                        ? 'is-correct'
+                        : index === selectedIndex
+                          ? 'is-wrong'
+                          : 'is-muted';
+                    return <button
+                      key={`${option}-${index}`}
+                      type="button"
+                      className={`grammar-quiz-option ${state}`}
+                      onClick={() => choose(index as 0 | 1)}
+                      disabled={!flipped}
+                      tabIndex={flipped ? 0 : -1}
+                    >
+                      <span className="grammar-quiz-letter">{index === 0 ? 'A' : 'B'}</span>
+                      <span className="grammar-quiz-option-text font-jp" lang="ja">{option}</span>
+                    </button>;
+                  })}
+                </div>
+                <footer className="grammar-quiz-actions">
+                  <button type="button" className="grammar-quiz-hint-btn" onClick={() => setShowHint((value) => !value)} tabIndex={flipped ? 0 : -1}>
+                    {showHint ? '收起提示' : '需要提示？'}
+                  </button>
+                  <button type="button" className="grammar-quiz-back-btn" onClick={closeChallenge} tabIndex={flipped ? 0 : -1}>先回正面</button>
+                </footer>
+              </div>
             </div>
-            {wrong && <p className="grammar-quiz-feedback" role="status">還差一點！再選一次，或看看提示。</p>}
-            {showHint && quiz.hint && <p className="grammar-quiz-hint">💡 {quiz.hint}</p>}
-            <footer className="grammar-quiz-actions">
-              <button type="button" className="grammar-quiz-hint-btn" onClick={() => setShowHint((value) => !value)} tabIndex={flipped ? 0 : -1}>
-                {showHint ? '收起提示' : '需要提示？'}
-              </button>
-              <button type="button" className="grammar-quiz-back-btn" onClick={closeChallenge} tabIndex={flipped ? 0 : -1}>先回正面</button>
-            </footer>
           </div>
         </section>
       </div>

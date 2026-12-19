@@ -928,7 +928,8 @@ export function CharacterClothing({
   headStartY,
 }: {
   outfit: CharacterOutfit;
-  walkUniforms: WalkUniforms;
+  /** 保留給舊版布料擺動著色器；不傳入時完全不改頂點，避免動畫拉扯網格。 */
+  walkUniforms?: WalkUniforms;
   height: number;
   headStartY: number;
 }) {
@@ -1020,7 +1021,7 @@ export function CharacterClothing({
       metalness: 0,
       side: THREE.DoubleSide,
     });
-    applyClothSwing(material, walkUniforms);
+    if (walkUniforms) applyClothSwing(material, walkUniforms);
     return material;
   }, [clothTexture, style.base, walkUniforms]);
   const plainClothMaterial = useMemo(() => new THREE.MeshStandardMaterial({
@@ -1039,7 +1040,7 @@ export function CharacterClothing({
       metalness: 0,
       side: THREE.DoubleSide,
     });
-    applyClothSwing(material, walkUniforms);
+    if (walkUniforms) applyClothSwing(material, walkUniforms);
     return material;
   }, [skirtTexture, style.skirt, walkUniforms]);
   const accentMaterial = useMemo(() => new THREE.MeshStandardMaterial({ color: style.accent, roughness: 0.78, metalness: 0, side: THREE.DoubleSide }), [style.accent]);

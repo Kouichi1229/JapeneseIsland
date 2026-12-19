@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { Noto_Sans_TC } from 'next/font/google';
 import ThemeSwitcher from '../components/layout/ThemeSwitcher';
 import SupportNav from '../components/layout/SupportNav';
+import LandscapeGate from '../components/ui/LandscapeGate';
 import { BgmProvider } from '../components/audio/BgmManager';
 import brandIcon from './icon.png';
 
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="zh-Hant" data-theme="milk-tea" className={`font-tc ${notoSansTC.variable}`}>
       <body>
         <BgmProvider>
+        <LandscapeGate />
         <nav className="site-nav">
           <Link href="/" className="site-nav-brand" aria-label="太陽島ポカポカ｜陪你日語旅行成長">
             <Image src={brandIcon} alt="太陽島ポカポカ品牌徽章" className="site-nav-badge" priority />
