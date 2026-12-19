@@ -66,7 +66,6 @@ export const HAIRSTYLE_OPTIONS: HairStyleOption[] = [
   { value: 'ponytail', label: '元氣高馬尾', icon: '🎀' },
   { value: 'double-bun', label: '雙丸子頭', icon: '🍡' },
   { value: 'center-part', label: '帥氣中分', icon: '💇‍♂️' },
-  { value: 'wolf-layer', label: '無造作日式中長髮', icon: '💈' },
 ];
 
 export const HAIR_COLOR_OPTIONS: HairColorOption[] = [
@@ -76,10 +75,22 @@ export const HAIR_COLOR_OPTIONS: HairColorOption[] = [
   { value: 'sakura', label: '櫻花粉', hex: '#f0a8bd' },
 ];
 
+export const SKIN_TONE_HEX: Record<CharacterSkinTone, string> = {
+  porcelain: '#FFE7D6',
+  warm: '#F3C6A5',
+  tan: '#D69A73',
+};
+
+export const EYE_COLOR_HEX: Record<CharacterEyeColor, string> = {
+  'deep-brown': '#6B4630',
+  'deep-blue': '#3A5A96',
+  amber: '#B8762A',
+};
+
 export const SKIN_TONE_OPTIONS: SkinToneOption[] = [
-  { value: 'porcelain', label: '白皙肌', hex: '#FFE7D6' },
-  { value: 'warm', label: '自然暖膚', hex: '#F3C6A5' },
-  { value: 'tan', label: '健康小麥', hex: '#D69A73' },
+  { value: 'porcelain', label: '白皙肌', hex: SKIN_TONE_HEX.porcelain },
+  { value: 'warm', label: '自然暖膚', hex: SKIN_TONE_HEX.warm },
+  { value: 'tan', label: '健康小麥', hex: SKIN_TONE_HEX.tan },
 ];
 
 export const EYE_STYLE_OPTIONS: FaceStyleOption<CharacterEyeStyle>[] = [
@@ -124,7 +135,7 @@ export const DEFAULT_APPEARANCE: CharacterAppearance = {
   headwear: 'none',
   hairStyle: 'short',
   hairColor: 'chestnut',
-  skinTone: 'porcelain',
+  skinTone: 'warm',
   eyeStyle: 1,
   eyebrowStyle: 1,
   mouthStyle: 1,

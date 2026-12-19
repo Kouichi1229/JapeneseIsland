@@ -68,14 +68,6 @@ function HairThumb({ style, color }: { style: CharacterHairstyle; color: string 
       <path d="M15 31c0 4 1 7 3 9 1-3 1-6 0-9z" fill={color} />
       <path d="M49 31c0 4-1 7-3 9-1-3-1-6 0-9z" fill={color} />
     </>}
-    {style === 'wolf-layer' && <>
-      <path d="M12 38c0-14 9-22 20-22s20 8 20 22c0 5-1 9-3 12l-4-14H25l-4 14c-2-3-3-7-3-12z" fill={color} />
-      <path d="M15 31c2-9 8-15 17-15 8 0 14 4 16 11-4-3-8-4-12-4-3 4-7 6-12 6-3 0-6-1-9 2z" fill={color} />
-      <path d="M21 23c5-3 11-3 16 0-4 1-8 3-10 6-2-2-4-4-6-6z" fill={dark} />
-      <path d="M15 35c-1 6 0 10 2 13 2-2 3-5 3-8-2-1-4-3-5-5z" fill={color} />
-      <path d="M49 35c1 6 0 10-2 13-2-2-3-5-3-8 2-1 4-3 5-5z" fill={color} />
-      <path d="M22 48c3 3 17 3 20 0-2 4-5 6-10 6s-8-2-10-6z" fill={color} />
-    </>}
   </>;
   return <ThumbShell tint="#fdf6ea"><ChibiHead hair={hair} /></ThumbShell>;
 }
