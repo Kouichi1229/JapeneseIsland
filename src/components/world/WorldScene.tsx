@@ -628,7 +628,7 @@ function KanaSpotMarker({ spot, visited, onVisit }: { spot: IslandSpot; visited:
     <group ref={marker}>
       <mesh><sphereGeometry args={[0.11, 12, 10]} /><meshBasicMaterial color={color} toneMapped={false} /></mesh>
       <mesh rotation={[0, 0, Math.PI / 4]}><torusGeometry args={[0.18, 0.024, 5, 16]} /><meshBasicMaterial color={visited ? '#fde68a' : '#bae6fd'} transparent opacity={0.9} toneMapped={false} /></mesh>
-      <Html position={[0, 0.36, 0]} center distanceFactor={16} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
+      <Html position={[0, 0.36, 0]} center distanceFactor={16} zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}>
         <span className={`spot-name-tag ${visited ? 'visited' : ''}`}>📸 {visited ? '✓ ' : ''}{spot.name}</span>
       </Html>
     </group>
@@ -1932,7 +1932,7 @@ function ThemedSpotMarker({ spot, visited, onVisit, groundY, children }: { spot:
     <group ref={marker} position={[0, 2.9, 0]}>
       <mesh><sphereGeometry args={[0.12, 12, 10]} /><meshBasicMaterial color={visited ? '#facc15' : '#38bdf8'} toneMapped={false} /></mesh>
       <mesh rotation={[0, 0, Math.PI / 4]}><torusGeometry args={[0.19, 0.025, 5, 16]} /><meshBasicMaterial color={visited ? '#fde68a' : '#bae6fd'} transparent opacity={0.9} toneMapped={false} /></mesh>
-      <Html position={[0, 0.38, 0]} center distanceFactor={17} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
+      <Html position={[0, 0.38, 0]} center distanceFactor={17} zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}>
         <span className={`spot-name-tag ${visited ? 'visited' : ''}`}>📸 {visited ? '✓ ' : ''}{spot.name}</span>
       </Html>
     </group>
@@ -3010,7 +3010,7 @@ function MiyajimaSummitMarker({ spot, visited, onVisit }: { spot: IslandSpot; vi
         <torusGeometry args={[0.19, 0.025, 5, 16]} />
         <meshBasicMaterial color={visited ? '#fde68a' : '#bae6fd'} transparent opacity={0.9} toneMapped={false} />
       </mesh>
-      <Html position={[0, 0.38, 0]} center distanceFactor={17} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
+      <Html position={[0, 0.38, 0]} center distanceFactor={17} zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}>
         <span className={`spot-name-tag ${visited ? 'visited' : ''}`}>📸 {visited ? '✓ ' : ''}{spot.name}</span>
       </Html>
     </group>
@@ -3047,7 +3047,7 @@ function KyotoSlopePortal({ modalOpen, onEnter }: { modalOpen: boolean; onEnter:
       <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.62, 0.03, 5, 32]} /><meshStandardMaterial color="#fff6d8" emissive="#ffd27a" emissiveIntensity={1.6} toneMapped={false} /></mesh>
     </group>
     <GlowOrb position={[0, 1.15, 0]} color="#ffc46b" size={0.46} />
-    <Html position={[0, 2.45, 0]} center distanceFactor={17} zIndexRange={[10, 0]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
+    <Html position={[0, 2.45, 0]} center distanceFactor={17} zIndexRange={[1, 10]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
       <button type="button" className="portal-label portal-trigger" onClick={(event) => { event.stopPropagation(); playPortalWarp(); onEnter(); }}>⛩️ 進入二年坂・三年坂老街</button>
     </Html>
   </group>;
@@ -3061,7 +3061,7 @@ function TransferGate({ modalOpen, onOpenPortal }: { modalOpen: boolean; onOpenP
     {[-1.5, 1.5].map((x) => <mesh key={x} position={[x, 0.45, -0.6]}><cylinderGeometry args={[0.12, 0.15, 1.8, 5]} /><meshStandardMaterial color="#9a6448" flatShading /></mesh>)}
     <group ref={ring} position={[0, 2.15, 0]}><mesh rotation={[0, 0, Math.PI / 2]}><torusGeometry args={[1.85, 0.1, 6, 32]} /><meshStandardMaterial color="#66e3ef" emissive="#24cde4" emissiveIntensity={1.6} /></mesh><mesh rotation={[0, 0, Math.PI / 2]}><torusGeometry args={[1.3, 0.04, 5, 28]} /><meshStandardMaterial color="#9ceeff" emissive="#43d5ff" emissiveIntensity={2} /></mesh></group>
     <GlowOrb position={[0, 1.8, 0]} color="#56d8f2" size={0.62} />
-    <Html position={[0, 4.5, 0]} center distanceFactor={22} zIndexRange={[10, 0]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
+    <Html position={[0, 4.5, 0]} center distanceFactor={22} zIndexRange={[1, 10]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
       <button type="button" className="portal-label portal-trigger" onClick={(e) => { e.stopPropagation(); playPortalWarp(); onOpenPortal(); }}>⚡ 港口 · 群島傳送陣</button>
     </Html>
   </group>;
@@ -3139,7 +3139,7 @@ function DailyBottle({ position, onOpen, modalOpen, tapEnabled = true }: { posit
     <mesh position={[0, 0.3, 0]} rotation={[0, 0, Math.PI]}><cylinderGeometry args={[0.16, 0.23, 0.55, 7]} /><meshStandardMaterial color="#4cb6c5" roughness={0.34} metalness={0.16} emissive="#23a9bc" emissiveIntensity={0.55} /></mesh>
     <mesh position={[0, 0.68, 0]}><cylinderGeometry args={[0.09, 0.09, 0.17, 6]} /><meshStandardMaterial color="#c58d49" roughness={0.7} /></mesh>
     <mesh position={[0, 0.03, 0]}><torusGeometry args={[0.45, 0.045, 5, 20]} /><meshStandardMaterial color="#ffe27a" emissive="#ffcf42" emissiveIntensity={1.8} /></mesh>
-    <Html position={[0, 1.05, 0]} center distanceFactor={12} zIndexRange={[10, 0]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}><span className="daily-bottle-label">✨ 今日漂流瓶</span></Html>
+    <Html position={[0, 1.05, 0]} center distanceFactor={12} zIndexRange={[1, 10]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}><span className="daily-bottle-label">✨ 今日漂流瓶</span></Html>
   </group>;
 }
 
@@ -3314,7 +3314,7 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
       <mesh position={[0.8, 0.59, -0.48]}><boxGeometry args={[0.28, 0.3, 0.06]} /><meshStandardMaterial color="#ffe59a" emissive="#ffc44d" emissiveIntensity={2.2} /></mesh>
     </>}
     {!mastered && theme === 'night' && <><mesh position={[-0.8, 0.59, -0.48]}><boxGeometry args={[0.26, 0.28, 0.06]} /><meshStandardMaterial color="#b8bdad" emissive="#ffcf68" emissiveIntensity={dimmed ? 0.1 : 1} /></mesh><mesh position={[0.8, 0.59, -0.48]}><boxGeometry args={[0.26, 0.28, 0.06]} /><meshStandardMaterial color="#b8bdad" emissive="#ffcf68" emissiveIntensity={dimmed ? 0.1 : 1} /></mesh></>}
-    {showLabel && <Html position={[0, grand ? 12.2 : item.landmarkType === 'energy-dome' ? 13.4 : item.landmarkType === 'fuji-tv' ? 7.2 : item.landmarkType === 'shrine-goshuin' ? 6.6 : item.landmarkType === 'japan-map' ? 5.1 : item.landmarkType === 'craft-workshops' ? 4.4 : 4.2, 0]} center distanceFactor={grand ? 24 : 18} zIndexRange={[10, 0]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
+    {showLabel && <Html position={[0, grand ? 12.2 : item.landmarkType === 'energy-dome' ? 13.4 : item.landmarkType === 'fuji-tv' ? 7.2 : item.landmarkType === 'shrine-goshuin' ? 6.6 : item.landmarkType === 'japan-map' ? 5.1 : item.landmarkType === 'craft-workshops' ? 4.4 : 4.2, 0]} center distanceFactor={grand ? 24 : 18} zIndexRange={[1, 10]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
       <button className={`island-float-label ${grand ? 'challenge-island-label' : ''} ${hover ? 'island-float-label-active' : ''}`} onClick={(event) => { event.stopPropagation(); onTravel(item.id); }}>
         <span className="island-label-title">{mastered ? '👑 ' : ''}{item.hidden ? (locked ? '🔒 ' : '✨ ') : ''}{grand ? 'N1～N5 綜合試煉神殿' : item.name}<i className={`season-badge season-${item.season}`} title={`${seasonStyle.label}季`}>{seasonStyle.icon}</i></span><small>{item.prefecture} · {item.landmarkName}{completion > 0 ? ` · ${completion}%` : ''}</small>
       </button>
@@ -3598,7 +3598,7 @@ function SouvenirShopBooth({ shop, position, theme, modalOpen, onOpen, tapEnable
     <mesh position={[0.5, 0.78, 0.3]}><sphereGeometry args={[0.1, 8, 6]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#ffe0a0'} emissive={night ? NIGHT_AMBER : '#ffbe55'} emissiveIntensity={night ? NIGHT_AMBER_INTENSITY : 0.5} /></mesh>
     <mesh position={[0, 0.52, 0.06]}><boxGeometry args={[0.72, 0.4, 0.02]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#efe2c6'} emissive={night ? NIGHT_AMBER : '#000000'} emissiveIntensity={night ? NIGHT_AMBER_INTENSITY : 0} /></mesh>
     <group ref={sign} position={[0, 1.66, 0]}>
-      <Html center distanceFactor={11} zIndexRange={[10, 0]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
+      <Html center distanceFactor={11} zIndexRange={[1, 10]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
         <button type="button" className="shop-booth-sign" onClick={(event) => { event.stopPropagation(); onOpen(); }}>
           🏪 特產店<small>{shop.shopName}</small>
         </button>
@@ -4067,6 +4067,6 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
     {islands.map((item, index) => <IslandView key={item.id} item={item} index={index} theme={theme} onTravel={moveToIsland} onEnterWalk={onEnterWalk} onEnterKyotoSlope={onEnterKyotoSlope} completion={completionByIsland[item.id] ?? 0} dailyBottleVisible={dailyBottleVisible} onOpenBottle={onOpenBottle} npcConversation={npcConversation} onNpcSpeak={(id) => { const lines = NPC_LINES[id] ?? []; if (!lines.length) return; const line = lines[Math.floor(Math.random() * lines.length)]; setNpcConversation({ islandId: id, line }); onNpcMessage(line); }} onPetInteract={() => { const line = ['わん！今日も一緒にがんばろう！', 'ぴょん！この島の句型カードをチェックしてね。', 'くんくん…今日の勉強、楽しんでいってね！'][Math.floor(Math.random() * 3)]; onNpcMessage(line); }} visitedSpotIds={visitedSpotIds} onVisitSpot={onVisitSpot} modalOpen={modalOpen} shop={shopByIslandId[item.id]} onOpenShop={onOpenShop} mobile={mobile} locked={Boolean(item.hidden) && !item.alwaysUnlocked && !secretUnlocked} />)}
     <Adventurer actor={actor} moving={moving} direction={direction} appearance={appearance} />
     {teleport && <TeleportEffect key={teleport.key} position={teleport.position} />}
-    <Html fullscreen zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}><div className="world-controls-hint" aria-live="polite">WASD／方向鍵：島間漫遊 · {islandById.get(locatedIslandId)?.name ?? '群島'} · {islandById.get(locatedIslandId)?.landmarkName ?? '探索中'}{nearLandmark && <b> · 按 Enter 或點擊開始學習</b>}</div></Html>
+    <Html fullscreen zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}><div className="world-controls-hint" aria-live="polite">WASD／方向鍵：島間漫遊 · {islandById.get(locatedIslandId)?.name ?? '群島'} · {islandById.get(locatedIslandId)?.landmarkName ?? '探索中'}{nearLandmark && <b> · 按 Enter 或點擊開始學習</b>}</div></Html>
   </>;
 }

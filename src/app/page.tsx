@@ -30,6 +30,8 @@ import OmikujiModal from '../components/islands/shrine-goshuin/OmikujiModal';
 import OrientationHint from '../components/ui/OrientationHint';
 import ChangelogModal from '../components/ui/ChangelogModal';
 import OnboardingModal from '../components/layout/OnboardingModal';
+import ThemeSwitcher from '../components/layout/ThemeSwitcher';
+import SupportNav from '../components/layout/SupportNav';
 import VirtualJoystick, { type JoystickVector } from '../components/ui/VirtualJoystick';
 import MobileActionButton from '../components/ui/MobileActionButton';
 import CanalIslandWalk from '../components/world/CanalIslandWalk';
@@ -113,6 +115,14 @@ export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [landscapeMenuOpen, setLandscapeMenuOpen] = useState(false);
   useEffect(() => { if (!landscape) setLandscapeMenuOpen(false); }, [landscape]);
+  useEffect(() => {
+    if (!landscapeMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setLandscapeMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [landscapeMenuOpen]);
   const [navCollapsed, setNavCollapsed] = useState(false);
   const [navFilter, setNavFilter] = useState<NavFilter>('all');
   const [changelogOpen, setChangelogOpen] = useState(false);
@@ -246,6 +256,15 @@ export default function Home() {
   const semanticCount = islands.filter((island) => island.region === 'semantic').length;
   const cultureCount = islands.filter((island) => island.region === 'culture').length;
   const shop = shopIslandId ? findIslandShop(shopIslandId) ?? null : null;
+  const landscapePortalGroups = useMemo(() => {
+    const groups = [
+      { id: 'foundation', label: '🌱 基礎文法島', items: islands.filter((island) => island.region === 'foundation') },
+      { id: 'semantic', label: '🌸 語意文法島', items: islands.filter((island) => island.region === 'semantic') },
+      { id: 'culture', label: '🏯 文化三島', items: islands.filter((island) => island.region === 'culture') },
+      { id: 'secret', label: '✨ 秘境與特殊航道', items: islands.filter((island) => island.region === 'secret' && !isIslandLocked(island)) },
+    ];
+    return groups.filter((group) => group.items.length > 0);
+  }, [isIslandLocked]);
   const walkIsland = walkIslandId ? islands.find((island) => island.id === walkIslandId) ?? null : null;
   const walkVisitedCount = walkIsland ? walkIsland.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length : 0;
   const question = dailyQuestions[dailyIndex(today || localDate())];
@@ -502,6 +521,17 @@ export default function Home() {
     }, 320));
   }, [clearWalkTimers, resetVirtualMove]);
 
+  const teleportFromMenu = useCallback((id: string) => {
+    playUiClick();
+    setLandscapeMenuOpen(false);
+    setKyotoSandboxOpen(false);
+    setWalkShrineModal(null);
+    setWalkEmaViewId(null);
+    enterWalk(id);
+  }, [enterWalk]);
+
+  const closeLandscapeMenu = useCallback(() => setLandscapeMenuOpen(false), []);
+
   const enterKyotoSandbox = useCallback(() => {
     playPortalWarp();
     clearWalkTimers();
@@ -661,12 +691,77 @@ export default function Home() {
       type="button"
       className={`landscape-menu-toggle ${landscapeMenuOpen ? 'is-open' : ''}`}
       aria-expanded={landscapeMenuOpen}
-      aria-controls="world-header"
+      aria-controls="landscape-menu-dialog"
       onClick={() => setLandscapeMenuOpen((open) => !open)}
     >{landscapeMenuOpen ? '✕ 收起' : '☰ 選單'}</button>}
-    {landscape && landscapeMenuOpen && <button type="button" className="landscape-menu-scrim" aria-label="收起遊戲選單" onClick={() => setLandscapeMenuOpen(false)} />}
+    {landscape && landscapeMenuOpen && <>
+      <button type="button" className="landscape-menu-scrim" aria-label="收起遊戲選單" onClick={closeLandscapeMenu} />
+      <section id="landscape-menu-dialog" className="landscape-menu-dialog" role="dialog" aria-modal="true" aria-labelledby="landscape-menu-title">
+        <header className="landscape-menu-head">
+          <div>
+            <p className="eyebrow">GAME SYSTEM MENU</p>
+            <h2 id="landscape-menu-title">🎮 遊戲選單</h2>
+          </div>
+          <button type="button" className="landscape-menu-close" onClick={closeLandscapeMenu} aria-label="關閉遊戲選單">×</button>
+        </header>
+        <div className="landscape-menu-grid">
+          <div className="landscape-menu-col">
+            <p className="landscape-menu-label">玩家與收藏</p>
+            <div className="landscape-menu-actions">
+              <Link href="/review" className="landscape-menu-action" onClick={closeLandscapeMenu}><span aria-hidden="true">📕</span><b>錯題複習本</b><small>重練答錯的題目</small></Link>
+              <Link href="/progress" className="landscape-menu-action" onClick={closeLandscapeMenu}><span aria-hidden="true">📊</span><b>學習進度</b><small>查看群島制霸率</small></Link>
+              <button type="button" className="landscape-menu-action" onClick={() => { closeLandscapeMenu(); setCustomizerOpen(true); }}><span aria-hidden="true">👕</span><b>裝扮小人</b><small>衣櫃與伴手禮</small></button>
+              <button type="button" className="landscape-menu-action" onClick={() => { closeLandscapeMenu(); setStampOpen(true); }}><span aria-hidden="true">📖</span><b>觀光手冊</b><small>{visitedSpotIds.length}/{totalSpots} 景點</small></button>
+              <button type="button" className="landscape-menu-action" onClick={() => { closeLandscapeMenu(); openDaily(); }}><span aria-hidden="true">🧴</span><b>今日漂流瓶</b><small>{bottleAvailable ? '尚未領取' : '已領取'}</small></button>
+              <button type="button" className="landscape-menu-action" onClick={() => { closeLandscapeMenu(); setOnboardingOpen(true); }}><span aria-hidden="true">❓</span><b>玩法導覽</b><small>重新看一次教學</small></button>
+            </div>
 
-    <header id="world-header" className={`world-header ${mobileMenuOpen ? 'mobile-menu-open' : ''} ${landscapeMenuOpen ? 'is-landscape-open' : ''}`}>
+            <p className="landscape-menu-label">顯示與視角</p>
+            <div className="landscape-menu-chips">
+              <button type="button" className="landscape-menu-chip" onClick={() => setTheme(next[theme])}>{themeIcons[theme]} {labels[theme]}</button>
+              <button type="button" className={`landscape-menu-chip ${flat ? 'active' : ''}`} onClick={() => setFlat(!flat)}>{flat ? '🗺️ 3D 地圖' : '📋 2D 列表'}</button>
+              <button type="button" className={`landscape-menu-chip ${followTraveler ? 'active' : ''}`} onClick={() => { if (followTraveler) setFocus([0, 0, 0]); setFollowTraveler(!followTraveler); }}>🎥 {followTraveler ? '跟隨小人' : '上帝視角'}</button>
+              <button type="button" className={`landscape-menu-chip ${cruise ? 'active' : ''}`} onClick={() => { setCruise(!cruise); if (!cruise) setFocus(null); }}>🧭 {cruise ? '巡航中' : '自動巡航'}</button>
+              <button type="button" className="landscape-menu-chip" onClick={() => { closeLandscapeMenu(); openChangelog(); }}>🔔 更新日誌{hasUnseenChangelog ? ' · 新' : ''}</button>
+            </div>
+
+            <p className="landscape-menu-label">主題與支持</p>
+            <div className="landscape-menu-support">
+              <ThemeSwitcher />
+              <SupportNav />
+            </div>
+          </div>
+
+          <div className="landscape-menu-col landscape-menu-portal">
+            <p className="landscape-menu-label">🗺️ 全島快速傳送門</p>
+            <div className="landscape-menu-portal-scroll">
+              {landscapePortalGroups.map((group) => <section key={group.id} className="landscape-menu-group">
+                <h3>{group.label}</h3>
+                <div className="landscape-menu-island-grid">
+                  {group.items.map((island) => {
+                    const active = walkIslandId === island.id || (kyotoSandboxOpen && island.id === 'kana-island');
+                    return <button
+                      key={island.id}
+                      type="button"
+                      className={`landscape-menu-island ${active ? 'active' : ''}`}
+                      onClick={() => teleportFromMenu(island.id)}
+                    >
+                      <span className="landscape-menu-island-season" aria-hidden="true">{seasonIcon[island.season]}</span>
+                      <b>{island.name}</b>
+                      <small>{island.landmarkName}</small>
+                      <em>{completionByIsland[island.id] ?? 0}%{active ? ' · 漫遊中' : ''}</em>
+                    </button>;
+                  })}
+                </div>
+              </section>)}
+            </div>
+            <p className="landscape-menu-hint">點選任一島嶼立即傳送。即使正在島內漫遊，也能直接跨島切換，不必先回到大世界。</p>
+          </div>
+        </div>
+      </section>
+    </>}
+
+    <header id="world-header" className={`world-header ${mobileMenuOpen ? 'mobile-menu-open' : ''}`}>
       {mobile && mobilePassportOpen && <button type="button" className="passport-sheet-scrim" aria-label="收起冒險者護照" onClick={() => setMobilePassportOpen(false)} />}
       <div className={`passport-hud ${mobilePassportOpen ? 'is-mobile-open' : ''}`}>
         <button type="button" className="passport-sheet-close" onClick={() => setMobilePassportOpen(false)} aria-label="收起冒險者護照">×</button>
