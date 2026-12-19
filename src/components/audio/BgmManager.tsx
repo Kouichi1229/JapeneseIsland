@@ -10,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { playUiClick, setSoundEnabled, unlockAudioContext } from '../../utils/soundEffects';
+import { playUiClick, registerBgmResumeHandler, setSoundEnabled, unlockAudioContext } from '../../utils/soundEffects';
 
 /** 分區背景音樂場景：一般群島／運河島／歌姬島舞廳／歌牌道場 */
 export type BgmScene = 'islands' | 'canal' | 'karaoke' | 'dojo';
@@ -139,6 +139,20 @@ export function BgmProvider({ children }: { children: ReactNode }) {
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [bgmOn, ducked, started]);
+
+  useEffect(() => {
+    const resume = () => {
+      const audio = audioRef.current;
+      if (!audio || !started || !bgmOn || ducked) return;
+      if (audio.paused) {
+        audio.volume = BASE_VOLUME;
+        void audio.play().catch(() => undefined);
+      } else if (audio.volume < 0.01) {
+        audio.volume = BASE_VOLUME;
+      }
+    };
+    return registerBgmResumeHandler(resume);
   }, [bgmOn, ducked, started]);
 
   const fadeTo = useCallback((target: number, duration: number, onDone?: () => void) => {
