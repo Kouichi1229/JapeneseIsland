@@ -9,6 +9,7 @@ import type { CharacterAppearance, Island, IslandSpot } from '../../types';
 import CharacterModel from './CharacterModel';
 import EasterEggCast from './EasterEggNpc';
 import NpcSpeechBubble from './NpcSpeechBubble';
+import { createRandomAppearance } from '../../data/cosmetics';
 import { NIGHT_AMBER } from './nightLighting';
 
 const ROOM_RADIUS = 13;
@@ -32,10 +33,10 @@ const KARAOKE_EGG_SLOTS = [
 ];
 
 const NPC_STYLES = [
-  { body: '#ff8fb8', hair: '#2b2330', x: -4.4, z: 1.6, line: 'この曲、ノリノリだね！いっしょに歌おうよ！' },
-  { body: '#6ec8ff', hair: '#33283d', x: 4.6, z: 2.2, line: 'マイクの気持ち、すごくいいよね！' },
-  { body: '#ffd35c', hair: '#3a2c24', x: -5.2, z: -1.6, line: 'ふぅ…いい汗かいた！次はあなたの番だよ！' },
-  { body: '#a4f0b8', hair: '#2b2330', x: 5.4, z: -1.2, line: '音痴でも大丈夫！楽しく歌えば 100 点！' },
+  { x: -4.4, z: 1.6, line: 'この曲、ノリノリだね！いっしょに歌おうよ！' },
+  { x: 4.6, z: 2.2, line: 'マイクの気持ち、すごくいいよね！' },
+  { x: -5.2, z: -1.6, line: 'ふぅ…いい汗かいた！次はあなたの番だよ！' },
+  { x: 5.4, z: -1.2, line: '音痴でも大丈夫！楽しく歌えば 100 点！' },
 ];
 
 function clampToRoom(x: number, z: number) {
@@ -301,42 +302,16 @@ function DjBooth() {
 function DancingNpc({ index, showBubble }: { index: number; showBubble: boolean }) {
   const style = NPC_STYLES[index % NPC_STYLES.length];
   const group = useRef<THREE.Group>(null);
-  const arm = useRef<THREE.Group>(null);
+  const look = useMemo(() => createRandomAppearance(), [index]);
   useFrame(({ clock }) => {
     const time = clock.elapsedTime;
     if (group.current) {
       group.current.position.y = 0.08 + Math.abs(Math.sin(time * 3 + index)) * 0.1;
       group.current.rotation.y = Math.sin(time * 1.6 + index) * 0.5;
     }
-    if (arm.current) arm.current.rotation.z = -1.6 + Math.sin(time * 5 + index) * 0.5;
   });
   return <group ref={group} position={[style.x, 0.08, style.z]}>
-    <mesh position={[0, 0.42, 0]} castShadow>
-      <capsuleGeometry args={[0.2, 0.34, 4, 8]} />
-      <meshStandardMaterial color={style.body} roughness={0.8} flatShading />
-    </mesh>
-    <mesh position={[0, 0.95, 0]} castShadow>
-      <sphereGeometry args={[0.28, 14, 12]} />
-      <meshStandardMaterial color="#f4cba7" roughness={0.8} />
-    </mesh>
-    <mesh position={[0, 1.04, -0.02]}>
-      <sphereGeometry args={[0.29, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
-      <meshStandardMaterial color={style.hair} roughness={0.85} flatShading />
-    </mesh>
-    {[-0.1, 0.1].map((x) => <mesh key={x} position={[x, 0.97, 0.26]}>
-      <sphereGeometry args={[0.035, 6, 5]} />
-      <meshStandardMaterial color="#2b1e1a" />
-    </mesh>)}
-    <group ref={arm} position={[0.24, 0.62, 0]}>
-      <mesh position={[0, 0.18, 0]}>
-        <capsuleGeometry args={[0.06, 0.26, 3, 6]} />
-        <meshStandardMaterial color={style.body} flatShading />
-      </mesh>
-    </group>
-    <mesh position={[-0.24, 0.5, 0]} rotation={[0, 0, 0.5]}>
-      <capsuleGeometry args={[0.06, 0.26, 3, 6]} />
-      <meshStandardMaterial color={style.body} flatShading />
-    </mesh>
+    <CharacterModel appearance={look} wave showPet={false} />
     {showBubble && <NpcSpeechBubble tone="karaoke" distanceFactor={12}>{style.line}</NpcSpeechBubble>}
   </group>;
 }

@@ -27,6 +27,11 @@ export type CharacterHeadwear =
   | 'sakura-wagashi';
 export type CharacterHairstyle = 'short' | 'bob' | 'ponytail' | 'double-bun' | 'center-part' | 'wolf-layer';
 export type CharacterHairColor = 'chestnut' | 'charcoal' | 'milk-tea' | 'sakura';
+export type CharacterSkinTone = 'porcelain' | 'warm' | 'tan';
+export type CharacterEyeStyle = 1 | 2 | 3 | 4 | 5;
+export type CharacterEyebrowStyle = 1 | 2 | 3 | 4 | 5;
+export type CharacterMouthStyle = 1 | 2 | 3 | 4;
+export type CharacterEyeColor = 'deep-brown' | 'deep-blue' | 'amber';
 export type CharacterOutfit =
   | 'indigo-haori'
   | 'sunset-hoodie'
@@ -54,6 +59,11 @@ export interface CharacterAppearance {
   headwear: CharacterHeadwear;
   hairStyle: CharacterHairstyle;
   hairColor: CharacterHairColor;
+  skinTone: CharacterSkinTone;
+  eyeStyle: CharacterEyeStyle;
+  eyebrowStyle: CharacterEyebrowStyle;
+  mouthStyle: CharacterMouthStyle;
+  eyeColor: CharacterEyeColor;
   outfit: CharacterOutfit;
   shirtColor: string;
   pet: CharacterPet;
