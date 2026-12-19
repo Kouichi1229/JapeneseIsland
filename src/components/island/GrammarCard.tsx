@@ -1,11 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { GrammarItem, Island } from '../../types';
 import { useProgress } from '../../hooks/useProgress';
 import { deterministicShuffle } from '../../utils/shuffle';
 import { playKarutaMiss, playStampSound } from '../../utils/soundEffects';
+import { speakJapanese, stopJapaneseSpeech } from '../../utils/japaneseSpeech';
 import InteractiveWidget from './InteractiveWidget';
 
 const levelTone: Record<string, string> = { 'pre-jlpt': 'pre', N5: 'n5', N4: 'n4', N3: 'n3', N2: 'n2', N1: 'n1' };
@@ -283,6 +284,164 @@ export default function GrammarCard({ grammar, islands, allGrammar }: { grammar:
       </div>
     </div>
     <span className="sr-only" role="status">{learned ? `${grammar.pattern} 已習得` : ''}</span>
+  </article>;
+}
+
+export interface GrammarLandscapeCardProps {
+  grammar: GrammarItem;
+  allGrammar: GrammarItem[];
+  index: number;
+  total: number;
+}
+
+/**
+ * 手機橫向單屏句型卡：左欄解說、右欄例句與發音，快速挑戰以覆蓋層呈現，
+ * 讓整張卡固定在 100dvh 內不需垂直捲動頁面。
+ */
+export function GrammarLandscapeCard({ grammar, allGrammar, index, total }: GrammarLandscapeCardProps) {
+  const { progress, markGrammar } = useProgress();
+  const learned = progress.completedGrammarIds.includes(grammar.id);
+  const [challengeOpen, setChallengeOpen] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [wrong, setWrong] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+  const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
+  const [speechNote, setSpeechNote] = useState('');
+
+  const siblings = useMemo(
+    () => allGrammar.filter((item) => item.islandId === grammar.islandId),
+    [allGrammar, grammar.islandId],
+  );
+  const quiz = useMemo(() => buildQuiz(grammar, siblings), [grammar, siblings]);
+
+  useEffect(() => () => stopJapaneseSpeech(), []);
+  useEffect(() => {
+    setChallengeOpen(false);
+    setSelectedIndex(null);
+    setWrong(false);
+    setShowHint(false);
+    setSpeechNote('');
+  }, [grammar.id]);
+
+  const speak = (text: string, exampleIndex: number) => {
+    setSpeechNote('');
+    speakJapanese(text, {
+      onStart: () => setSpeakingIndex(exampleIndex),
+      onEnd: () => setSpeakingIndex(null),
+      onFallback: () => {
+        setSpeakingIndex(null);
+        setSpeechNote('此瀏覽器沒有日語語音，已用提示音代替。');
+      },
+    });
+  };
+
+  const startChallenge = () => {
+    setSelectedIndex(null);
+    setWrong(false);
+    setShowHint(false);
+    if (grammar.disableQuiz) {
+      markGrammar(grammar.id);
+      playStampSound();
+      return;
+    }
+    setChallengeOpen(true);
+  };
+
+  const choose = (optionIndex: 0 | 1) => {
+    if (selectedIndex !== null && !wrong) return;
+    setSelectedIndex(optionIndex);
+    if (optionIndex === quiz.correctIndex) {
+      setWrong(false);
+      markGrammar(grammar.id);
+      playStampSound();
+    } else {
+      setWrong(true);
+      setShowHint(true);
+      playKarutaMiss();
+    }
+  };
+
+  return <article id={grammar.id} className={`landscape-grammar-card ${learned ? 'is-learned' : ''}`} aria-label={`句型字卡 ${index + 1} / ${total}`}>
+    <section className="lgc-panel lgc-left">
+      <header className="lgc-head">
+        <span className="lgc-index">句型 {index + 1} / {total}</span>
+        <span className={`jlpt-badge jlpt-${levelTone[grammar.jlptLevel]}`}>{grammar.jlptLevel}</span>
+      </header>
+      <h3 lang="ja" className="font-jp lgc-pattern">{grammar.pattern}</h3>
+      <div className="grammar-tags">{grammar.nuanceTags.map((tag) => <span className="nuance-chip" key={tag}>{tag}</span>)}</div>
+      <div className="connection-block"><b>接續方式</b><p>{grammar.connection}</p></div>
+      <p className="lgc-explanation">{grammar.explanationZh}</p>
+      {grammar.comparisonNote && <p className="lgc-note">🔍 {grammar.comparisonNote}</p>}
+      <button type="button" className={`lgc-challenge-button ${learned ? 'is-learned' : ''}`} onClick={startChallenge}>
+        {grammar.disableQuiz
+          ? (learned ? '✓ 已習得 · 再蓋章' : '🏅 直接蓋章習得')
+          : (learned ? '✓ 已習得 · 再挑戰' : '🏅 挑戰蓋章')}
+      </button>
+    </section>
+
+    <section className="lgc-panel lgc-right">
+      <header className="lgc-examples-head">
+        <b>日文例句</b>
+        <span>🔊 點擊每句右側按鈕聽發音</span>
+      </header>
+      <div className="lgc-examples">
+        {grammar.examples.map((example, exampleIndex) => <div className="lgc-example" key={`${example.japanese}-${exampleIndex}`}>
+          <div className="lgc-example-row">
+            <p lang="ja" className="font-jp lgc-example-jp">{example.japanese}</p>
+            <button
+              type="button"
+              className={`lgc-speak ${speakingIndex === exampleIndex ? 'is-speaking' : ''}`}
+              onClick={() => speak(example.japanese, exampleIndex)}
+              aria-label={`播放例句 ${exampleIndex + 1} 的日語發音`}
+            >🔊 {speakingIndex === exampleIndex ? '播放中' : '發音'}</button>
+          </div>
+          <p className="lgc-example-zh">{example.chinese}</p>
+          {example.context && <p className="lgc-example-context">{example.context}</p>}
+        </div>)}
+      </div>
+      {speechNote && <p className="lgc-speech-note" role="status">{speechNote}</p>}
+    </section>
+
+    {challengeOpen && <div className="lgc-challenge" role="dialog" aria-modal="true" aria-label="句型快速挑戰">
+      <div className="lgc-challenge-inner">
+        <header className="lgc-challenge-head">
+          <p>QUICK CHECK · 二選一</p>
+          <button type="button" onClick={() => setChallengeOpen(false)} aria-label="關閉挑戰">×</button>
+        </header>
+        <div className="lgc-challenge-grid">
+          <div className="lgc-challenge-question">
+            <h4>{renderJapaneseSegments(quiz.question)}</h4>
+            {wrong && <p className="lgc-challenge-feedback">還差一點！再選一次，或看看提示。</p>}
+            {showHint && quiz.hint && <p className="lgc-challenge-hint">💡 {quiz.hint}</p>}
+          </div>
+          <div className="lgc-challenge-options">
+            {quiz.options.map((option, optionIndex) => {
+              const state = selectedIndex === null
+                ? ''
+                : optionIndex === quiz.correctIndex
+                  ? 'is-correct'
+                  : optionIndex === selectedIndex
+                    ? 'is-wrong'
+                    : 'is-muted';
+              return <button
+                key={`${option}-${optionIndex}`}
+                type="button"
+                className={`lgc-challenge-option ${state}`}
+                onClick={() => choose(optionIndex as 0 | 1)}
+              >
+                <span className="lgc-challenge-letter">{optionIndex === 0 ? 'A' : 'B'}</span>
+                <span lang="ja" className="font-jp">{option}</span>
+              </button>;
+            })}
+            {selectedIndex === quiz.correctIndex && <p className="lgc-learned-note" role="status">✓ 已蓋章習得！</p>}
+            <div className="lgc-challenge-actions">
+              <button type="button" onClick={() => setShowHint((value) => !value)}>{showHint ? '收起提示' : '需要提示？'}</button>
+              <button type="button" onClick={() => setChallengeOpen(false)}>{selectedIndex === quiz.correctIndex ? '繼續學習' : '關閉'}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>}
   </article>;
 }
 

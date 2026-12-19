@@ -234,7 +234,7 @@ function ReturnPortal({ onBack, showLabel }: { onBack: () => void; showLabel: bo
       <sphereGeometry args={[0.4, 12, 10]} />
       <meshBasicMaterial color="#7fe6ff" transparent opacity={0.35} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
     </mesh>
-    {showLabel && <Html position={[0, 1.62, 0]} center distanceFactor={20} zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
+    {showLabel && <Html position={[0, 1.62, 0]} center distanceFactor={20} zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}>
       <span className="portal-label">⛩️ 返回京都島</span>
     </Html>}
   </group>;

@@ -253,16 +253,19 @@ export default function CharacterCustomizerModal({
     <section className="customizer-modal customizer-shell panel" role="dialog" aria-modal="true" aria-labelledby="customizer-title" onClick={(event) => event.stopPropagation()}>
       <button className="daily-modal-close" onClick={onClose} aria-label="關閉">×</button>
 
-      <header className="shrink-0 pr-9">
-        <p className="eyebrow">ADVENTURER STUDIO · 免登入自動存檔</p>
-        <h2 id="customizer-title" className="!mb-1">👕 裝扮小人與收藏櫃</h2>
-      </header>
+      <div className="customizer-landscape-grid">
+        <div className="customizer-stage-column">
+          <header className="shrink-0 pr-9">
+            <p className="eyebrow">ADVENTURER STUDIO · 免登入自動存檔</p>
+            <h2 id="customizer-title" className="!mb-1">👕 裝扮小人與收藏櫃</h2>
+          </header>
 
-      <div className="shrink-0">
-        <PreviewStage appearance={appearance} celebrate={celebrate} mobile={mobile} />
-      </div>
+          <div className="customizer-stage-wrap">
+            <PreviewStage appearance={appearance} celebrate={celebrate} mobile={mobile} />
+          </div>
+        </div>
 
-      <div className="customizer-scroll min-h-0 flex-1 overflow-y-auto pr-0.5">
+        <div className="customizer-panel-column">
         <div className="customizer-meta">
           <span>🪙 {progress.coins} 金幣</span>
           <span>👗 已解鎖 {progress.unlockedCosmetics.length} / {COSMETIC_ITEMS.length} 件</span>
@@ -274,23 +277,23 @@ export default function CharacterCustomizerModal({
           <button type="button" role="tab" aria-selected={tab === 'souvenirs'} className={`customizer-tab ${tab === 'souvenirs' ? 'active' : ''}`} onClick={() => setTab('souvenirs')}>🎁 和風伴手禮圖鑑冊（{purchasedSouvenirs.length} / {islandShops.length}）</button>
         </div>
 
-        {tab === 'wardrobe' ? <>
-          <div className="customizer-category-tabs" role="tablist" aria-label="換裝分類">
-            {wardrobeTabs.map((item) => <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={wardrobeTab === item.id}
-              className={`customizer-category-tab ${wardrobeTab === item.id ? 'active' : ''}`}
-              onClick={() => setWardrobeTab(item.id)}
-            >
-              <span aria-hidden="true">{item.icon}</span>{item.label}
-            </button>)}
-          </div>
+        {tab === 'wardrobe' && <div className="customizer-category-tabs" role="tablist" aria-label="換裝分類">
+          {wardrobeTabs.map((item) => <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={wardrobeTab === item.id}
+            className={`customizer-category-tab ${wardrobeTab === item.id ? 'active' : ''}`}
+            onClick={() => setWardrobeTab(item.id)}
+          >
+            <span aria-hidden="true">{item.icon}</span>{item.label}
+          </button>)}
+        </div>}
 
-          <div role="tabpanel">
+        <div className="customizer-scroll min-h-0 flex-1 overflow-y-auto pr-0.5">
+          {tab === 'wardrobe' ? <div role="tabpanel">
             {wardrobeTab === 'hair' && <div>
-              <div className="flex overflow-x-auto gap-3 pb-2 snap-x">
+              <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x">
                 {HAIRSTYLE_OPTIONS.map((item) => <CosmeticCard
                   key={item.value}
                   selected={appearance.hairStyle === item.value}
@@ -312,7 +315,7 @@ export default function CharacterCustomizerModal({
               </div>
             </div>}
 
-            {wardrobeTab === 'headwear' && <div className="flex overflow-x-auto gap-3 pb-2 snap-x">
+            {wardrobeTab === 'headwear' && <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x">
               {headwearItems.map((item) => {
                 const unlocked = unlockedIds.has(item.id);
                 return <CosmeticCard
@@ -328,7 +331,7 @@ export default function CharacterCustomizerModal({
               })}
             </div>}
 
-            {wardrobeTab === 'outfit' && <div className="flex overflow-x-auto gap-3 pb-2 snap-x">
+            {wardrobeTab === 'outfit' && <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x">
               {outfitItems.map((item) => {
                 const unlocked = unlockedIds.has(item.id);
                 return <CosmeticCard
@@ -344,7 +347,7 @@ export default function CharacterCustomizerModal({
               })}
             </div>}
 
-            {wardrobeTab === 'pet' && <div className="flex overflow-x-auto gap-3 pb-2 snap-x">
+            {wardrobeTab === 'pet' && <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x">
               {petItems.map((item) => {
                 const unlocked = unlockedIds.has(item.id);
                 return <CosmeticCard
@@ -359,8 +362,7 @@ export default function CharacterCustomizerModal({
                 />;
               })}
             </div>}
-          </div>
-        </> : <SouvenirCollectionModal purchasedIds={purchasedSouvenirs} />}
+          </div> : <SouvenirCollectionModal purchasedIds={purchasedSouvenirs} />}
 
         <details className="savecode-box customizer-savecode">
           <summary>💾 存檔代碼 / 匯入</summary>
@@ -373,9 +375,11 @@ export default function CharacterCustomizerModal({
         </details>
       </div>
 
-      <div className="customizer-footer shrink-0">
-        <button type="button" className="random-outfit-button" onClick={randomOutfit}>🎲 隨機搭配（已解鎖）</button>
-        <button type="button" className="customizer-done-button" onClick={onClose}>完成</button>
+          <div className="customizer-footer shrink-0">
+            <button type="button" className="random-outfit-button" onClick={randomOutfit}>🎲 隨機搭配（已解鎖）</button>
+            <button type="button" className="customizer-done-button" onClick={onClose}>完成</button>
+          </div>
+        </div>
       </div>
     </section>
   </div>;

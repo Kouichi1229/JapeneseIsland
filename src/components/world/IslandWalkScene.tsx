@@ -199,7 +199,7 @@ function EntrancePlaza({ z, theme, showTorii = true, stoneTorii = false, stoneRi
         <mesh position={[0, 1.92, 0]} castShadow><boxGeometry args={[2.55, 0.2, 0.34]} /><meshStandardMaterial color="#8c3327" roughness={0.85} flatShading /></mesh>
         <mesh position={[0, 1.68, 0]}><boxGeometry args={[1.95, 0.12, 0.26]} /><meshStandardMaterial color="#e26d51" roughness={0.85} flatShading /></mesh>
       </group>)}
-    <Html position={[0, 0.14, tagZ]} center distanceFactor={26} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
+    <Html position={[0, 0.14, tagZ]} center distanceFactor={26} zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}>
       <span className="walk-plaza-tag">⛩️ 入口廣場</span>
     </Html>
   </group>;

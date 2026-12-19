@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { islands } from '../../../data/islands';
@@ -35,7 +35,7 @@ import qonoma from '../../../data/quizzes/onomatopoeia-island';
 import qkeigo from '../../../data/quizzes/keigo-island';
 import qchallenge from '../../../data/quizzes/n1-challenge-island';
 import QuizFlashcard from '../../../components/quiz/QuizFlashcard';
-import GrammarCard from '../../../components/island/GrammarCard';
+import GrammarCard, { GrammarLandscapeCard } from '../../../components/island/GrammarCard';
 import ComparisonTable from '../../../components/island/ComparisonTable';
 import KanaChart from '../../../components/island/KanaChart';
 import GlobalTrial from '../../../components/quiz/GlobalTrial';
@@ -45,6 +45,10 @@ import VerbWarmupGuide from '../../../components/islands/verb-dojo/VerbWarmupGui
 import { findIslandShop } from '../../../data/islandShops';
 import verbKarutaData from '../../../data/verbKarutaData';
 import { isHeadwearValue, isOutfitValue } from '../../../data/cosmetics';
+import { useLandscapeViewport } from '../../../hooks/useLandscapeViewport';
+import { deterministicShuffle } from '../../../utils/shuffle';
+import { parseQuizQuestion, splitExplanation } from '../../../utils/quizQuestion';
+import { playKarutaMiss, playStampSound, playUiClick } from '../../../utils/soundEffects';
 import dynamic from 'next/dynamic';
 
 // 地理島自帶 3D 場景（three.js）；以動態載入避免其他 16 座島嶼一起下載 three bundle。
@@ -87,11 +91,122 @@ const quizzesByIsland: Record<string, QuizItem[]> = {
 
 const allGrammarItems = Object.values(grammarByIsland).flat();
 
+const JLPT_TONE: Record<string, string> = { 'pre-jlpt': 'pre', N5: 'n5', N4: 'n4', N3: 'n3', N2: 'n2', N1: 'n1' };
+const LANDSCAPE_LEVELS: [string, string][] = [['all', '全部程度'], ['base', '基礎 N5–N4'], ['mid', '進階 N3–N2'], ['N1', '衝刺 N1']];
+
+interface LandscapeQuizCardProps {
+  quiz: QuizItem;
+  index: number;
+  total: number;
+  mastered: boolean;
+  onAnswer: (ok: boolean) => void;
+  onNext: () => void;
+}
+
+/** 手機橫向單屏測驗卡：左欄題目、右欄四選項，作答後在原位顯示解析。 */
+function LandscapeQuizCard({ quiz, index, total, mastered, onAnswer, onNext }: LandscapeQuizCardProps) {
+  const [phase, setPhase] = useState<'front' | 'correct' | 'wrong'>('front');
+  const [selected, setSelected] = useState('');
+  const [input, setInput] = useState('');
+  const parts = useMemo(() => parseQuizQuestion(quiz.question), [quiz.question]);
+  const explanation = useMemo(() => splitExplanation(quiz.explanation), [quiz.explanation]);
+  const choices = useMemo(() => deterministicShuffle(quiz.options ?? [], quiz.id), [quiz.id, quiz.options]);
+  const isFillIn = quiz.type === 'fill-in';
+
+  useEffect(() => {
+    setPhase('front');
+    setSelected('');
+    setInput('');
+  }, [quiz.id]);
+
+  const finish = (ok: boolean, chosen: string) => {
+    if (phase !== 'front') return;
+    setSelected(chosen);
+    setPhase(ok ? 'correct' : 'wrong');
+    if (ok) playStampSound();
+    else playKarutaMiss();
+    onAnswer(ok);
+  };
+
+  const submitFillIn = () => {
+    if (!input.trim()) return;
+    const ok = quiz.correctAnswers.some((answer) => answer.trim() === input.trim());
+    finish(ok, input.trim());
+  };
+
+  return <article className={`landscape-quiz-card is-${phase}`}>
+    <section className="lqc-panel lqc-question">
+      <header className="lqc-head">
+        <span className="lqc-index">測驗 {index + 1} / {total}</span>
+        <span className={`jlpt-badge jlpt-${JLPT_TONE[quiz.jlptLevel]}`}>{quiz.jlptLevel}</span>
+        {mastered && <span className="lqc-mastered">✓ 已掌握</span>}
+      </header>
+      {parts.titleTag && <p lang="ja" className="font-jp lqc-title-tag">{parts.titleTag.replace(/[【】]/g, '')}</p>}
+      {parts.contextHint && <p className="lqc-context">🎭 {parts.contextHint}</p>}
+      {parts.jaSentence && <p lang="ja" className="font-jp lqc-sentence">{parts.jaSentence}</p>}
+      {parts.zhHint && <p className="lqc-zh">💬 {parts.zhHint}</p>}
+      {parts.instruction && <p className="lqc-instruction">{parts.instruction}</p>}
+    </section>
+
+    <section className="lqc-panel lqc-choices">
+      {isFillIn
+        ? <form className="lqc-fill" onSubmit={(event) => { event.preventDefault(); submitFillIn(); }}>
+          <label htmlFor={`lqc-input-${quiz.id}`}>請輸入答案</label>
+          <input
+            id={`lqc-input-${quiz.id}`}
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            disabled={phase !== 'front'}
+            autoComplete="off"
+            lang="ja"
+            className="font-jp"
+          />
+          <button type="submit" disabled={phase !== 'front' || !input.trim()}>送出答案</button>
+        </form>
+        : <div className="lqc-options">
+          {choices.map((choice, optionIndex) => {
+            const isAnswer = quiz.correctAnswers.includes(choice);
+            const state = phase === 'front'
+              ? ''
+              : isAnswer
+                ? 'is-correct'
+                : choice === selected
+                  ? 'is-wrong'
+                  : 'is-muted';
+            return <button
+              key={`${choice}-${optionIndex}`}
+              type="button"
+              className={`lqc-option ${state}`}
+              disabled={phase !== 'front'}
+              onClick={() => finish(isAnswer, choice)}
+            >
+              <span className="lqc-option-letter">{String.fromCharCode(65 + optionIndex)}</span>
+              <span lang="ja" className="font-jp">{choice}</span>
+            </button>;
+          })}
+        </div>}
+
+      {phase !== 'front' && <div className={`lqc-feedback ${phase === 'correct' ? 'is-correct' : 'is-wrong'}`} role="status">
+        <strong>{phase === 'correct' ? '✓ 正解！' : '再記一次，下次就會了。'}</strong>
+        {isFillIn && phase === 'wrong' && <p>正確答案：<b lang="ja" className="font-jp">{quiz.correctAnswers.join('／')}</b></p>}
+        <p>{explanation.lead || explanation.raw}</p>
+        {(explanation.keyPoint || explanation.comparison) && <p>{explanation.keyPoint || explanation.comparison}</p>}
+        <button type="button" onClick={onNext}>下一題 ➡️</button>
+      </div>}
+    </section>
+  </article>;
+}
+
 export default function IslandPage() {
   const { islandId } = useParams<{ islandId: string }>();
   const island = islands.find((x) => x.id === islandId);
   const [tab, setTab] = useState<'learn' | 'quiz' | 'karuta'>('learn');
   const [level, setLevel] = useState('all');
+  const landscape = useLandscapeViewport();
+  const [deckIndex, setDeckIndex] = useState(0);
+  const [quizIndex, setQuizIndex] = useState(0);
+  const [directoryOpen, setDirectoryOpen] = useState(false);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const {
     progress,
     lastUnlocked,
@@ -113,6 +228,14 @@ export default function IslandPage() {
   const masteredCount = quizzes.filter((q) => progress.completedQuizIds.includes(q.id)).length;
 
   useEffect(() => {
+    setDeckIndex((value) => Math.min(value, Math.max(0, visible.length - 1)));
+  }, [visible.length]);
+
+  useEffect(() => {
+    setQuizIndex((value) => Math.min(value, Math.max(0, quizzes.length - 1)));
+  }, [quizzes.length]);
+
+  useEffect(() => {
     try {
       const ids = JSON.parse(localStorage.getItem('jli-visited-islands') || '[]') as string[];
       if (!ids.includes(islandId)) localStorage.setItem('jli-visited-islands', JSON.stringify([...ids, islandId]));
@@ -124,6 +247,8 @@ export default function IslandPage() {
     if (!id) return;
     setLevel('all');
     setTab('learn');
+    const targetIndex = grammars.findIndex((grammar) => grammar.id === id);
+    if (targetIndex >= 0) setDeckIndex(targetIndex);
     const timer = setTimeout(() => {
       const el = document.getElementById(id);
       if (el) {
@@ -163,6 +288,162 @@ export default function IslandPage() {
   if (islandId === 'traditional-crafts') return <CraftsIslandPage island={island} />;
 
   const isKarutaMode = islandId === 'verb-island' && tab === 'karuta';
+
+  const changeDeck = (delta: number) => {
+    if (!visible.length) return;
+    playUiClick();
+    setDeckIndex((value) => (value + delta + visible.length) % visible.length);
+  };
+  const changeQuiz = (delta: number) => {
+    if (!quizzes.length) return;
+    playUiClick();
+    setQuizIndex((value) => (value + delta + quizzes.length) % quizzes.length);
+  };
+  const onSwipeStart = (event: TouchEvent) => {
+    const touch = event.touches[0];
+    swipeStart.current = { x: touch.clientX, y: touch.clientY };
+  };
+  const onSwipeEnd = (event: TouchEvent) => {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    if (!start) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy)) return;
+    if (tab === 'quiz') changeQuiz(dx < 0 ? 1 : -1);
+    else changeDeck(dx < 0 ? 1 : -1);
+  };
+
+  if (landscape && isKarutaMode) {
+    return <main className="island-page karuta-mode island-landscape-karuta">
+      <div className="island-ls-karuta-bar">
+        <button type="button" onClick={() => { playUiClick(); setTab('learn'); }}>← 返回句型字卡</button>
+        <strong>{island.name}</strong>
+        <Link href="/">🗺️ 返回群島</Link>
+      </div>
+      <VerbKarutaGame onEarnCoins={addCoins} />
+    </main>;
+  }
+
+  if (landscape) {
+    const currentGrammar = visible[deckIndex];
+    const currentQuiz = quizzes[quizIndex];
+    return <main className="island-page island-landscape-mode">
+      {lastUnlocked && <div className="unlock-toast" role="status">
+        <span>🎉 獲得新裝扮配件：<strong>{lastUnlocked}</strong>！（已自動儲存）</span>
+        <div>
+          <Link href="/" className="unlock-toast-btn" onClick={clearLastUnlocked}>回地圖換裝</Link>
+          <button className="unlock-toast-close" onClick={clearLastUnlocked} aria-label="關閉通知">×</button>
+        </div>
+      </div>}
+
+      <header className="island-ls-toolbar">
+        <Link href="/" className="island-ls-back">← 返回島嶼</Link>
+        <div className="island-ls-title">
+          <strong>{island.name}</strong>
+          <small>{island.landmarkName}</small>
+        </div>
+        {shop && <button type="button" className="island-ls-tool-button" onClick={() => setShopOpen(true)}>🏪 名產店</button>}
+        <div className="island-ls-tabs" role="tablist" aria-label="學習模式切換">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'learn'}
+            className={`island-ls-tab ${tab === 'learn' ? 'active' : ''}`}
+            onClick={() => { playUiClick(); setTab('learn'); setDirectoryOpen(false); }}
+          >📖 句型字卡 ({visible.length ? deckIndex + 1 : 0}/{visible.length})</button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'quiz'}
+            className={`island-ls-tab ${tab === 'quiz' ? 'active' : ''}`}
+            onClick={() => { playUiClick(); setTab('quiz'); setDirectoryOpen(false); }}
+          >✍️ 隨堂測驗 ({masteredCount}/{quizzes.length})</button>
+          {islandId === 'verb-island' && <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'karuta'}
+            className="island-ls-tab"
+            onClick={() => { playUiClick(); setTab('karuta'); }}
+          >🎴 歌牌道場</button>}
+        </div>
+        <button
+          type="button"
+          className={`island-ls-tool-button island-ls-directory-toggle ${directoryOpen ? 'active' : ''}`}
+          aria-expanded={directoryOpen}
+          onClick={() => { playUiClick(); setDirectoryOpen((open) => !open); }}
+        >📑 文法目錄</button>
+      </header>
+
+      <section className="island-ls-stage" onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
+        {tab === 'learn' && (currentGrammar
+          ? <GrammarLandscapeCard key={currentGrammar.id} grammar={currentGrammar} allGrammar={allGrammarItems} index={deckIndex} total={visible.length} />
+          : <p className="island-ls-empty">目前程度沒有句型，請從「📑 文法目錄」切換程度。</p>)}
+        {tab === 'quiz' && (currentQuiz
+          ? <LandscapeQuizCard
+            key={currentQuiz.id}
+            quiz={currentQuiz}
+            index={quizIndex}
+            total={quizzes.length}
+            mastered={progress.completedQuizIds.includes(currentQuiz.id)}
+            onAnswer={(ok) => answer(currentQuiz, ok)}
+            onNext={() => changeQuiz(1)}
+          />
+          : <p className="island-ls-empty">這座島目前沒有隨堂測驗。</p>)}
+      </section>
+
+      <footer className="island-ls-nav">
+        <button type="button" onClick={() => (tab === 'quiz' ? changeQuiz(-1) : changeDeck(-1))} disabled={tab === 'quiz' ? quizzes.length < 2 : visible.length < 2}>⬅️ 上一張</button>
+        <span>{tab === 'quiz' ? `${quizzes.length ? quizIndex + 1 : 0} / ${quizzes.length}` : `${visible.length ? deckIndex + 1 : 0} / ${visible.length}`}</span>
+        <button type="button" onClick={() => (tab === 'quiz' ? changeQuiz(1) : changeDeck(1))} disabled={tab === 'quiz' ? quizzes.length < 2 : visible.length < 2}>下一張 ➡️</button>
+      </footer>
+
+      {directoryOpen && <div className="island-ls-directory" role="dialog" aria-modal="true" aria-labelledby="island-ls-directory-title">
+        <div className="island-ls-directory-card">
+          <header>
+            <h2 id="island-ls-directory-title">📑 文法目錄</h2>
+            <button type="button" onClick={() => setDirectoryOpen(false)} aria-label="關閉文法目錄">×</button>
+          </header>
+          <div className="island-ls-levels" role="group" aria-label="程度篩選">
+            {LANDSCAPE_LEVELS.map(([value, label]) => <button
+              key={value}
+              type="button"
+              className={`island-ls-level ${level === value ? 'active' : ''}`}
+              onClick={() => { setLevel(value); setDeckIndex(0); }}
+            >{label}</button>)}
+          </div>
+          <div className="island-ls-dir-list">
+            {visible.map((item, itemIndex) => <button
+              key={item.id}
+              type="button"
+              className={`island-ls-dir-item ${tab === 'learn' && itemIndex === deckIndex ? 'active' : ''}`}
+              onClick={() => { setTab('learn'); setDeckIndex(itemIndex); setDirectoryOpen(false); }}
+            >
+              <span lang="ja" className="font-jp island-ls-dir-pattern">{item.pattern}</span>
+              <span className={`jlpt-badge jlpt-${JLPT_TONE[item.jlptLevel]}`}>{item.jlptLevel}</span>
+              {progress.completedGrammarIds.includes(item.id) && <span className="island-ls-dir-done" aria-label="已習得">✓</span>}
+            </button>)}
+            {!visible.length && <p className="island-ls-empty">此程度沒有句型。</p>}
+          </div>
+        </div>
+      </div>}
+
+      <ShopModal
+        shop={shopOpen ? shop ?? null : null}
+        coins={progress.coins}
+        unlockedSet={unlockedSet}
+        purchasedSouvenirIds={progress.purchasedSouvenirIds ?? []}
+        onClose={() => setShopOpen(false)}
+        onBuyCosmetic={purchaseCosmetic}
+        onBuySouvenir={purchaseSouvenir}
+        onEquip={(kind, value) => {
+          if (kind === 'headwear' && isHeadwearValue(value)) setAppearance({ ...progress.appearance, headwear: value });
+          if (kind === 'outfit' && isOutfitValue(value)) setAppearance({ ...progress.appearance, outfit: value });
+        }}
+      />
+    </main>;
+  }
 
   return <main className={`island-page ${isKarutaMode ? 'karuta-mode' : ''}`}>
     {lastUnlocked && <div className="unlock-toast" role="status">
