@@ -1,7 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { PointerEvent as ReactPointerEvent } from "react";
+import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
+import * as THREE from "three";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { OrbitControls } from "@react-three/drei";
 import type { CraftDefinition } from "@/features/culture/types";
 import {
   WAGASHI_GOLD_TARGET,
@@ -19,21 +22,27 @@ import {
   isWagashiShaped,
   placeWagashiGold,
   wagashiKneadProgress,
+  type WagashiPoint,
+  type WagashiPressStroke,
   type WagashiSeason,
   type WagashiSeasonId,
   type WagashiState,
 } from "@/features/culture/crafts/wagashiSculpt";
 import { playBeatHit, playDangoChime, playIslandTap, playKarutaVictory, playUiClick } from "@/utils/soundEffects";
+import { canvasDpr, canvasGl } from "@/utils/canvasQuality";
 import { CraftBurstLayer, useCraftFeedback } from "./craftFeedback";
 import { clamp, mixHex, svgPoint, toPercent, type CraftPoint as Point } from "./craftMath";
 
 type WagashiStep = "season" | "shape" | "press" | "gold" | "done";
+type GlStatus = "checking" | "ok" | "unsupported";
 
 const WAGASHI_VIEW = { w: 200, h: 200 };
 const PRESS_START_RADIUS = 32;
 
 const STEP_LABELS = ["① 選季節", "② 揉捏塑形", "③ 三角棒壓紋", "④ 點綴金箔", "⑤ 完成"];
 const STEP_ORDER: WagashiStep[] = ["season", "shape", "press", "gold", "done"];
+const EMPTY_STROKES: WagashiPressStroke[] = [];
+const EMPTY_GOLD: WagashiPoint[] = [];
 
 function angleOf(point: Point): number {
   return (Math.atan2(point.y - 100, point.x - 100) * 180) / Math.PI;
@@ -83,6 +92,509 @@ function petalPath(angleDeg: number, length: number): string {
     + ` Q ${shoulderRight.x.toFixed(2)} ${shoulderRight.y.toFixed(2)} ${baseRight.x.toFixed(2)} ${baseRight.y.toFixed(2)} Z`;
 }
 
+/* ------------------------------------------------------------------ */
+/* 3D 和菓子作業台：35° 俯視、麵團頂點變形、三角棒壓紋、360° 漆器展示台 */
+/* ------------------------------------------------------------------ */
+
+const DOUGH_WIDTH_SEGMENTS = 64;
+const DOUGH_HEIGHT_SEGMENTS = 30;
+const DOUGH_RADIUS = 0.92;
+const DOUGH_FLATTEN = 0.56;
+const DOUGH_BASE_Y = 0.06;
+const DOUGH_CENTER_Y = DOUGH_BASE_Y + DOUGH_RADIUS * DOUGH_FLATTEN;
+const GROOVE_WIDTH = 0.16;
+const WORLD_UP = new THREE.Vector3(0, 1, 0);
+
+interface Groove {
+  angle: number;
+  length: number;
+  /** 1 = 已壓出的凹痕；< 1 = 拖曳中的即時預覽。 */
+  strength: number;
+}
+
+function smoothstep(edge0: number, edge1: number, value: number): number {
+  const span = edge1 - edge0 || 1e-6;
+  const t = clamp((value - edge0) / span, 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
+function shortestAngle(first: number, second: number): number {
+  let delta = first - second;
+  while (delta > Math.PI) delta -= Math.PI * 2;
+  while (delta < -Math.PI) delta += Math.PI * 2;
+  return delta;
+}
+
+function seasonSeed(seasonId: WagashiSeasonId): number {
+  let hash = 2166136261;
+  for (let index = 0; index < seasonId.length; index += 1) {
+    hash ^= seasonId.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const value = Number.parseInt(hex.slice(1), 16);
+  return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
+}
+
+/** 扁球麵團在 (x, z) 處的表面高度，供金箔與三角棒貼合曲面。 */
+function doughSurfaceY(x: number, z: number): number {
+  const ratio = Math.min(1, Math.hypot(x, z) / DOUGH_RADIUS);
+  return DOUGH_CENTER_Y + DOUGH_RADIUS * DOUGH_FLATTEN * Math.sqrt(Math.max(0, 1 - ratio * ratio));
+}
+
+/** 揉捏進度把不規則起伏收斂成扁球；壓紋凹痕直接寫進頂點半徑。 */
+function doughRadiusFactor(
+  nx: number,
+  ny: number,
+  nz: number,
+  progress: number,
+  seed: number,
+  grooves: Groove[],
+): number {
+  const azimuth = Math.atan2(nz, nx);
+  const lobes = 3 + (seed % 3);
+  const phase = ((seed >>> 3) % 360) * (Math.PI / 180);
+  const irregular = Math.sin(azimuth * lobes + phase) * 0.13
+    + Math.sin(azimuth * (lobes + 2) + phase * 1.7) * 0.06;
+  const topBand = 0.45 + 0.55 * Math.max(0, ny);
+  let factor = 1 + irregular * (1 - progress) * topBand + progress * 0.03;
+
+  if (grooves.length > 0) {
+    const radial = Math.sqrt(Math.max(0, 1 - ny * ny));
+    const topMask = smoothstep(0.02, 0.42, ny);
+    let dent = 0;
+    grooves.forEach((groove) => {
+      const target = (groove.angle * Math.PI) / 180;
+      const delta = shortestAngle(azimuth, target);
+      const trough = Math.exp(-((delta / GROOVE_WIDTH) ** 2));
+      const ridge = Math.exp(-(((Math.abs(delta) - GROOVE_WIDTH * 1.9) / (GROOVE_WIDTH * 0.62)) ** 2));
+      const inner = smoothstep(0.05, 0.2, radial);
+      const outer = 1 - smoothstep(groove.length - 0.05, groove.length + 0.05, radial);
+      dent += (-trough * 0.09 + ridge * 0.022) * inner * outer * groove.strength;
+    });
+    factor += dent * topMask;
+  }
+
+  return factor;
+}
+
+function detectWebGL(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const canvas = document.createElement("canvas");
+    const gl = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
+    if (!gl) return false;
+    const loseContext = (gl as WebGLRenderingContext).getExtension("WEBGL_lose_context");
+    loseContext?.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function useIsMobile() {
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 720px)");
+    const update = () => setMobile(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return mobile;
+}
+
+function stagePoint(event: ReactPointerEvent<HTMLDivElement>): Point {
+  const rect = event.currentTarget.getBoundingClientRect();
+  return {
+    x: clamp(((event.clientX - rect.left) / Math.max(1, rect.width)) * WAGASHI_VIEW.w, 0, WAGASHI_VIEW.w),
+    y: clamp(((event.clientY - rect.top) / Math.max(1, rect.height)) * WAGASHI_VIEW.h, 0, WAGASHI_VIEW.h),
+  };
+}
+
+function SceneDisposer() {
+  const { gl, scene } = useThree();
+  useEffect(() => () => {
+    scene.traverse((object) => {
+      const mesh = object as THREE.Mesh;
+      mesh.geometry?.dispose();
+      const material = mesh.material;
+      if (Array.isArray(material)) material.forEach((entry) => entry.dispose());
+      else material?.dispose();
+    });
+    try {
+      gl.dispose();
+      gl.forceContextLoss();
+    } catch {
+      // canvas 已移除時部分瀏覽器會拒絕 context loss，忽略即可。
+    }
+  }, [gl, scene]);
+  return null;
+}
+
+function CameraRig({ completed }: { completed: boolean }) {
+  const { camera } = useThree();
+  useEffect(() => {
+    if (completed) camera.position.set(2.5, 2.25, 3.1);
+    else camera.position.set(0.8, 2.75, 3.2);
+    camera.lookAt(0, 0.5, 0);
+  }, [camera, completed]);
+  return null;
+}
+
+function LacquerPlate() {
+  return <group>
+    <mesh position={[0, 0.035, 0]}>
+      <cylinderGeometry args={[1.26, 1.18, 0.05, 40]} />
+      <meshStandardMaterial color="#17120f" roughness={0.22} metalness={0.38} />
+    </mesh>
+    <mesh position={[0, 0.061, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <circleGeometry args={[1.2, 40]} />
+      <meshStandardMaterial color="#221a16" roughness={0.16} metalness={0.45} />
+    </mesh>
+    <mesh position={[0, 0.045, 0]} rotation={[Math.PI / 2, 0, 0]}>
+      <torusGeometry args={[1.23, 0.018, 4, 40]} />
+      <meshStandardMaterial color="#b08a4a" roughness={0.3} metalness={0.8} />
+    </mesh>
+  </group>;
+}
+
+function WagashiTable({ spin, completed }: { spin: number; completed: boolean }) {
+  const board = useRef<THREE.Group>(null);
+  useFrame((_, delta) => {
+    if (!board.current) return;
+    board.current.rotation.y = THREE.MathUtils.damp(board.current.rotation.y, -spin, 6, delta);
+  });
+
+  return <group>
+    <mesh position={[0, -0.09, 0]}>
+      <boxGeometry args={[4.4, 0.18, 3.3]} />
+      <meshStandardMaterial color="#8b5a34" roughness={0.78} />
+    </mesh>
+    {[-1.55, -0.52, 0.52, 1.55].map((z) => <mesh key={`plank-${z}`} position={[0, 0.002, z]}>
+      <boxGeometry args={[4.3, 0.02, 0.022]} />
+      <meshStandardMaterial color="#6f4528" roughness={0.82} />
+    </mesh>)}
+    {[[-2.0, -1.4], [2.0, -1.4], [-2.0, 1.4], [2.0, 1.4]].map(([x, z]) => <mesh key={`leg-${x}-${z}`} position={[x, -0.68, z]}>
+      <boxGeometry args={[0.2, 1.2, 0.2]} />
+      <meshStandardMaterial color="#5d3a22" roughness={0.85} />
+    </mesh>)}
+
+    <group ref={board} position={[0, 0.03, 0]} visible={!completed}>
+      <mesh>
+        <cylinderGeometry args={[1.42, 1.44, 0.06, 48]} />
+        <meshStandardMaterial color="#b8854f" roughness={0.7} />
+      </mesh>
+      <mesh position={[0, 0.032, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[1.36, 48]} />
+        <meshStandardMaterial color="#c99a63" roughness={0.74} />
+      </mesh>
+      {[-0.92, -0.46, 0.46, 0.92].map((z) => <mesh key={`grain-${z}`} position={[0, 0.036, z]}>
+        <boxGeometry args={[2.5, 0.008, 0.016]} />
+        <meshStandardMaterial color="#a97b48" roughness={0.8} />
+      </mesh>)}
+      <mesh position={[1.12, 0.038, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.07, 12]} />
+        <meshStandardMaterial color="#8a5c31" roughness={0.8} />
+      </mesh>
+    </group>
+
+    {completed && <LacquerPlate />}
+  </group>;
+}
+
+function NerikiriDough({
+  season,
+  progress,
+  seed,
+  grooves,
+}: {
+  season: WagashiSeason;
+  progress: number;
+  seed: number;
+  grooves: Groove[];
+}) {
+  const geometry = useMemo(
+    () => new THREE.SphereGeometry(1, DOUGH_WIDTH_SEGMENTS, DOUGH_HEIGHT_SEGMENTS),
+    [],
+  );
+  const base = useMemo(() => {
+    const attribute = geometry.getAttribute("position") as THREE.BufferAttribute;
+    return Float32Array.from(attribute.array as Float32Array);
+  }, [geometry]);
+
+  useLayoutEffect(() => {
+    const colors = new Float32Array(base.length);
+    for (let index = 0; index < base.length; index += 3) {
+      const length = Math.hypot(base[index], base[index + 1], base[index + 2]) || 1;
+      const ny = base[index + 1] / length;
+      const t = clamp((ny + 0.3) / 1.3, 0, 1);
+      const gradient = mixHex(season.accentColor, season.petalColor, t);
+      const [red, green, blue] = hexToRgb(mixHex(gradient, "#ffffff", Math.max(0, t - 0.45) * 0.55));
+      colors[index] = red;
+      colors[index + 1] = green;
+      colors[index + 2] = blue;
+    }
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  }, [base, geometry, season]);
+
+  useLayoutEffect(() => {
+    const attribute = geometry.getAttribute("position") as THREE.BufferAttribute;
+    const positions = attribute.array as Float32Array;
+    for (let index = 0; index < base.length; index += 3) {
+      const length = Math.hypot(base[index], base[index + 1], base[index + 2]) || 1;
+      const nx = base[index] / length;
+      const ny = base[index + 1] / length;
+      const nz = base[index + 2] / length;
+      const factor = doughRadiusFactor(nx, ny, nz, progress, seed, grooves);
+      positions[index] = nx * factor * DOUGH_RADIUS;
+      positions[index + 1] = ny * factor * DOUGH_RADIUS * DOUGH_FLATTEN;
+      positions[index + 2] = nz * factor * DOUGH_RADIUS;
+    }
+    attribute.needsUpdate = true;
+    geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
+  }, [base, geometry, grooves, progress, seed]);
+
+  return <mesh geometry={geometry} position={[0, DOUGH_CENTER_Y, 0]}>
+    <meshStandardMaterial vertexColors roughness={0.82} metalness={0.02} />
+  </mesh>;
+}
+
+function BambooPress({ angle, length }: { angle: number; length: number }) {
+  const radians = (angle * Math.PI) / 180;
+  const radius = 0.1 + clamp(length, 0, 1) * 0.84;
+  const x = Math.cos(radians) * radius * DOUGH_RADIUS;
+  const z = Math.sin(radians) * radius * DOUGH_RADIUS;
+  const y = doughSurfaceY(x, z) + 0.012;
+
+  return <group position={[x, y, z]} rotation={[0, -radians, 0]}>
+    <group rotation={[0, 0, 0.22]}>
+      <mesh position={[0.24, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.055, 0.075, 0.52, 3]} />
+        <meshStandardMaterial color="#d9b26a" roughness={0.62} />
+      </mesh>
+      <mesh position={[0.62, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.032, 0.045, 0.3, 6]} />
+        <meshStandardMaterial color="#a97b3f" roughness={0.7} />
+      </mesh>
+    </group>
+  </group>;
+}
+
+function GoldFlakes({ placements }: { placements: WagashiPoint[] }) {
+  return <group>
+    {placements.map((point, index) => {
+      const x = ((point.x - 100) / 56) * DOUGH_RADIUS * 0.9;
+      const z = ((point.y - 100) / 56) * DOUGH_RADIUS * 0.9;
+      const y = doughSurfaceY(x, z) + 0.012;
+      const normal = new THREE.Vector3(
+        x / (DOUGH_RADIUS * DOUGH_RADIUS),
+        (y - DOUGH_CENTER_Y) / ((DOUGH_RADIUS * DOUGH_FLATTEN) ** 2),
+        z / (DOUGH_RADIUS * DOUGH_RADIUS),
+      ).normalize();
+      const quaternion = new THREE.Quaternion().setFromUnitVectors(WORLD_UP, normal);
+      quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(WORLD_UP, index * 0.9 + 0.4));
+
+      return <mesh
+        key={`gold-${index}`}
+        position={[x, y, z]}
+        quaternion={quaternion}
+        scale={[1, 0.12, 0.72]}
+      >
+        <octahedronGeometry args={[0.09, 0]} />
+        <meshStandardMaterial
+          color="#f0cf74"
+          metalness={0.55}
+          roughness={0.3}
+          emissive="#7a5a14"
+          emissiveIntensity={0.28}
+        />
+      </mesh>;
+    })}
+  </group>;
+}
+
+interface WagashiSceneProps {
+  season: WagashiSeason;
+  step: WagashiStep;
+  kneadProgress: number;
+  kneadAngle: number;
+  pressStrokes: WagashiPressStroke[];
+  pressPreview: { angle: number; length: number } | null;
+  goldPlacements: WagashiPoint[];
+}
+
+function WagashiScene({
+  season,
+  step,
+  kneadProgress,
+  kneadAngle,
+  pressStrokes,
+  pressPreview,
+  goldPlacements,
+}: WagashiSceneProps) {
+  const completed = step === "done";
+  const [autoRotate, setAutoRotate] = useState(true);
+  const seed = useMemo(() => seasonSeed(season.id), [season.id]);
+  const grooves = useMemo<Groove[]>(() => {
+    const list: Groove[] = pressStrokes.map((stroke) => ({
+      angle: stroke.angle,
+      length: stroke.length,
+      strength: 1,
+    }));
+    if (pressPreview && pressPreview.length > 0.02) {
+      list.push({ angle: pressPreview.angle, length: pressPreview.length, strength: 0.45 });
+    }
+    return list;
+  }, [pressPreview, pressStrokes]);
+
+  useEffect(() => {
+    if (completed) setAutoRotate(true);
+  }, [completed]);
+
+  return <>
+    <SceneDisposer />
+    <CameraRig completed={completed} />
+
+    <ambientLight intensity={0.68} />
+    <hemisphereLight args={["#fff8ea", "#4b3a2a", 0.65]} />
+    <directionalLight position={[3.2, 5.0, 4.0]} intensity={1.2} color="#fff2d8" />
+    <directionalLight position={[-3.6, 2.6, -3.2]} intensity={0.32} color="#ffe0b8" />
+    <pointLight position={[0, 2.4, 1.0]} intensity={0.34} color="#fff4dd" distance={7} />
+
+    <WagashiTable spin={kneadAngle} completed={completed} />
+    <NerikiriDough season={season} progress={kneadProgress} seed={seed} grooves={grooves} />
+    {step === "press" && pressPreview && <BambooPress angle={pressPreview.angle} length={pressPreview.length} />}
+    <GoldFlakes placements={goldPlacements} />
+
+    {completed && <OrbitControls
+      makeDefault
+      enableDamping
+      dampingFactor={0.08}
+      enablePan={false}
+      autoRotate={autoRotate}
+      autoRotateSpeed={1.5}
+      minDistance={2.0}
+      maxDistance={7.5}
+      minPolarAngle={0.22}
+      maxPolarAngle={Math.PI / 2.05}
+      target={[0, 0.45, 0]}
+      onStart={() => setAutoRotate(false)}
+    />}
+  </>;
+}
+
+class WagashiCanvasBoundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: Error) {
+    console.warn("Wagashi 3D canvas failed, falling back to 2D.", error);
+    this.props.onError();
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+interface WagashiStage3DProps extends WagashiSceneProps {
+  interactive: boolean;
+  hint: string;
+  onPointerDown?: (event: ReactPointerEvent<Element>) => void;
+  onPointerMove?: (event: ReactPointerEvent<Element>) => void;
+  onPointerUp?: (event: ReactPointerEvent<Element>) => void;
+  onCanvasError: () => void;
+}
+
+function WagashiStage3D({
+  interactive,
+  hint,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onCanvasError,
+  ...sceneProps
+}: WagashiStage3DProps) {
+  const mobile = useIsMobile();
+
+  return <div
+    style={{
+      position: "relative",
+      width: "100%",
+      aspectRatio: "1 / 1",
+      borderRadius: 18,
+      overflow: "hidden",
+      background: "radial-gradient(circle at 42% 28%, #fffaf0 0%, #f4e6cf 56%, #d8c09c 100%)",
+      touchAction: "none",
+      userSelect: "none",
+      WebkitUserSelect: "none",
+      cursor: interactive ? "crosshair" : "grab",
+      boxShadow: "inset 0 0 46px #2a201326",
+    }}
+  >
+    <WagashiCanvasBoundary onError={onCanvasError}>
+      <Canvas
+        frameloop="always"
+        dpr={canvasDpr(mobile)}
+        gl={canvasGl(mobile)}
+        camera={{ position: [0.8, 2.75, 3.2], fov: 34, near: 0.1, far: 50 }}
+        style={{ display: "block", touchAction: "none" }}
+      >
+        <WagashiScene {...sceneProps} />
+      </Canvas>
+    </WagashiCanvasBoundary>
+
+    {interactive && <div
+      role="application"
+      aria-label={hint}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      style={{ position: "absolute", inset: 0, zIndex: 2, touchAction: "none", cursor: "crosshair" }}
+    />}
+
+    <p style={{
+      position: "absolute",
+      left: 10,
+      bottom: 8,
+      zIndex: 3,
+      margin: 0,
+      padding: "4px 9px",
+      borderRadius: 999,
+      background: "#241b18d9",
+      color: "#f7ead9",
+      fontFamily: "var(--font-jp)",
+      fontSize: ".68rem",
+      fontWeight: 800,
+      letterSpacing: ".05em",
+      pointerEvents: "none",
+    }}>{hint}</p>
+  </div>;
+}
+
+function StagePlaceholder({ label }: { label: string }) {
+  return <div style={{
+    width: "100%",
+    aspectRatio: "1 / 1",
+    borderRadius: 18,
+    display: "grid",
+    placeItems: "center",
+    background: "radial-gradient(circle at 42% 28%, #fffaf0 0%, #f4e6cf 56%, #d8c09c 100%)",
+    color: "#5a4b36",
+    fontSize: ".78rem",
+    fontWeight: 800,
+  }}>{label}</div>;
+}
+
 export interface WagashiSculptGameProps {
   craft: CraftDefinition;
   onFinished: () => void;
@@ -96,6 +608,9 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
   const [kneadPoint, setKneadPoint] = useState<Point | null>(null);
   const [pressPreview, setPressPreview] = useState<{ angle: number; length: number } | null>(null);
   const [pressPoint, setPressPoint] = useState<Point | null>(null);
+  const [previewSeasonId, setPreviewSeasonId] = useState<WagashiSeasonId>("spring");
+  const [glStatus, setGlStatus] = useState<GlStatus>("checking");
+  const [canvasFailed, setCanvasFailed] = useState(false);
 
   const kneadingRef = useRef(false);
   const lastAngleRef = useRef(0);
@@ -105,7 +620,16 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
   const lastGoldPointRef = useRef<Point | null>(null);
 
   const season = state ? getWagashiSeason(state.seasonId) : null;
+  const previewSeason = getWagashiSeason(state?.seasonId ?? previewSeasonId);
   const kneadProgress = state ? wagashiKneadProgress(state) : 0;
+  const kneadAngle = state?.kneadAngle ?? 0;
+  const pressStrokes = state?.pressStrokes ?? EMPTY_STROKES;
+  const goldPlacements = state?.goldPlacements ?? EMPTY_GOLD;
+  const use3d = glStatus === "ok" && !canvasFailed;
+
+  useEffect(() => {
+    setGlStatus(detectWebGL() ? "ok" : "unsupported");
+  }, []);
 
   useEffect(() => {
     if (!state || step !== "shape") return;
@@ -131,6 +655,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
   }, [burst, state, step]);
 
   const chooseSeason = (seasonId: WagashiSeasonId) => {
+    setPreviewSeasonId(seasonId);
     setState(createWagashiState(seasonId));
     setStep("shape");
     setNotice(null);
@@ -138,7 +663,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
     playIslandTap();
   };
 
-  const handleKneadDown = (event: ReactPointerEvent<SVGSVGElement>) => {
+  const handleKneadDown = (event: ReactPointerEvent<Element>) => {
     event.currentTarget.setPointerCapture(event.pointerId);
     const point = svgPoint(event, WAGASHI_VIEW);
     kneadingRef.current = true;
@@ -147,7 +672,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
     playIslandTap();
   };
 
-  const handleKneadMove = (event: ReactPointerEvent<SVGSVGElement>) => {
+  const handleKneadMove = (event: ReactPointerEvent<Element>) => {
     if (!kneadingRef.current) return;
     const point = svgPoint(event, WAGASHI_VIEW);
     setKneadPoint(point);
@@ -158,14 +683,14 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
     setState((value) => (value ? accumulateWagashiKnead(value, radians) : value));
   };
 
-  const handleKneadUp = (event: ReactPointerEvent<SVGSVGElement>) => {
+  const handleKneadUp = (event: ReactPointerEvent<Element>) => {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
     kneadingRef.current = false;
   };
 
-  const handlePressDown = (event: ReactPointerEvent<SVGSVGElement>) => {
+  const handlePressDown = (event: ReactPointerEvent<Element>) => {
     const point = svgPoint(event, WAGASHI_VIEW);
     const distance = Math.hypot(point.x - 100, point.y - 100);
     if (distance > PRESS_START_RADIUS) {
@@ -181,7 +706,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
     playIslandTap();
   };
 
-  const handlePressMove = (event: ReactPointerEvent<SVGSVGElement>) => {
+  const handlePressMove = (event: ReactPointerEvent<Element>) => {
     if (!pressingRef.current) return;
     const point = svgPoint(event, WAGASHI_VIEW);
     const angle = angleOf(point);
@@ -191,7 +716,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
     setPressPoint(point);
   };
 
-  const handlePressUp = (event: ReactPointerEvent<SVGSVGElement>) => {
+  const handlePressUp = (event: ReactPointerEvent<Element>) => {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
@@ -210,14 +735,14 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
     playUiClick();
   };
 
-  const handleGoldDown = (event: ReactPointerEvent<SVGSVGElement>) => {
+  const handleGoldDown = (event: ReactPointerEvent<Element>) => {
     event.currentTarget.setPointerCapture(event.pointerId);
     const point = svgPoint(event, WAGASHI_VIEW);
     lastGoldPointRef.current = point;
     placeGold(point);
   };
 
-  const handleGoldMove = (event: ReactPointerEvent<SVGSVGElement>) => {
+  const handleGoldMove = (event: ReactPointerEvent<Element>) => {
     if (event.buttons === 0 && event.pointerType === "mouse") return;
     const point = svgPoint(event, WAGASHI_VIEW);
     const last = lastGoldPointRef.current;
@@ -226,7 +751,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
     placeGold(point);
   };
 
-  const handleGoldUp = (event: ReactPointerEvent<SVGSVGElement>) => {
+  const handleGoldUp = (event: ReactPointerEvent<Element>) => {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
@@ -256,12 +781,30 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
 
     {step === "season" && <div className="craft-step-panel">
       <p className="craft-step-copy">選一個季節主題。和菓子最重視「季節感」，顏色與紋樣都跟著季節走。<span className="craft-ja">季節を選びます。</span></p>
+      {glStatus === "checking"
+        ? <div className="craft-stage"><StagePlaceholder label="3D 和菓子台準備中…" /></div>
+        : use3d && <div className="craft-stage">
+          <WagashiStage3D
+            season={previewSeason}
+            step="season"
+            kneadProgress={0}
+            kneadAngle={0}
+            pressStrokes={EMPTY_STROKES}
+            pressPreview={null}
+            goldPlacements={EMPTY_GOLD}
+            interactive={false}
+            hint="季節の色を見比べる"
+            onCanvasError={() => setCanvasFailed(true)}
+          />
+        </div>}
       <div className="wagashi-season-grid">
         {WAGASHI_SEASONS.map((entry) => <button
           key={entry.id}
           type="button"
           className="wagashi-season-card"
           style={{ ["--wagashi-petal" as string]: entry.petalColor, ["--wagashi-accent" as string]: entry.accentColor }}
+          onMouseEnter={() => setPreviewSeasonId(entry.id)}
+          onFocus={() => setPreviewSeasonId(entry.id)}
           onClick={() => chooseSeason(entry.id)}
         >
           <span className="wagashi-season-swatch" aria-hidden="true" />
@@ -278,19 +821,37 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
         <span className="craft-ja">生地を丸めます。</span>
       </p>
       <div className="craft-stage">
-        <WagashiCanvas
-          season={season}
-          state={state}
-          mode="shape"
-          doughPath={buildWagashiDoughPath(state.seasonId, kneadProgress)}
-          kneadPoint={kneadPoint}
-          handlers={{
-            onPointerDown: handleKneadDown,
-            onPointerMove: handleKneadMove,
-            onPointerUp: handleKneadUp,
-            onPointerCancel: handleKneadUp,
-          }}
-        />
+        {glStatus === "checking"
+          ? <StagePlaceholder label="3D 和菓子台準備中…" />
+          : use3d
+            ? <WagashiStage3D
+              season={season}
+              step="shape"
+              kneadProgress={kneadProgress}
+              kneadAngle={kneadAngle}
+              pressStrokes={pressStrokes}
+              pressPreview={null}
+              goldPlacements={goldPlacements}
+              interactive
+              hint="ドラッグで丸める"
+              onPointerDown={handleKneadDown}
+              onPointerMove={handleKneadMove}
+              onPointerUp={handleKneadUp}
+              onCanvasError={() => setCanvasFailed(true)}
+            />
+            : <WagashiCanvas
+              season={season}
+              state={state}
+              mode="shape"
+              doughPath={buildWagashiDoughPath(state.seasonId, kneadProgress)}
+              kneadPoint={kneadPoint}
+              handlers={{
+                onPointerDown: handleKneadDown,
+                onPointerMove: handleKneadMove,
+                onPointerUp: handleKneadUp,
+                onPointerCancel: handleKneadUp,
+              }}
+            />}
         <CraftBurstLayer bursts={bursts} />
       </div>
       <div className="matcha-progress">
@@ -307,19 +868,37 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
         <span className="craft-ja">三角棒で模様を押します。</span>
       </p>
       <div className="craft-stage">
-        <WagashiCanvas
-          season={season}
-          state={state}
-          mode="press"
-          pressPreview={pressPreview}
-          pressPoint={pressPoint}
-          handlers={{
-            onPointerDown: handlePressDown,
-            onPointerMove: handlePressMove,
-            onPointerUp: handlePressUp,
-            onPointerCancel: handlePressUp,
-          }}
-        />
+        {glStatus === "checking"
+          ? <StagePlaceholder label="3D 和菓子台準備中…" />
+          : use3d
+            ? <WagashiStage3D
+              season={season}
+              step="press"
+              kneadProgress={kneadProgress}
+              kneadAngle={kneadAngle}
+              pressStrokes={pressStrokes}
+              pressPreview={pressPreview}
+              goldPlacements={goldPlacements}
+              interactive
+              hint="中心から外へスーッ"
+              onPointerDown={handlePressDown}
+              onPointerMove={handlePressMove}
+              onPointerUp={handlePressUp}
+              onCanvasError={() => setCanvasFailed(true)}
+            />
+            : <WagashiCanvas
+              season={season}
+              state={state}
+              mode="press"
+              pressPreview={pressPreview}
+              pressPoint={pressPoint}
+              handlers={{
+                onPointerDown: handlePressDown,
+                onPointerMove: handlePressMove,
+                onPointerUp: handlePressUp,
+                onPointerCancel: handlePressUp,
+              }}
+            />}
         <CraftBurstLayer bursts={bursts} />
       </div>
       <div className="wagashi-slot-row" aria-hidden="true">
@@ -351,17 +930,35 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
         <span className="craft-ja">金箔を飾ります。</span>
       </p>
       <div className="craft-stage">
-        <WagashiCanvas
-          season={season}
-          state={state}
-          mode="gold"
-          handlers={{
-            onPointerDown: handleGoldDown,
-            onPointerMove: handleGoldMove,
-            onPointerUp: handleGoldUp,
-            onPointerCancel: handleGoldUp,
-          }}
-        />
+        {glStatus === "checking"
+          ? <StagePlaceholder label="3D 和菓子台準備中…" />
+          : use3d
+            ? <WagashiStage3D
+              season={season}
+              step="gold"
+              kneadProgress={kneadProgress}
+              kneadAngle={kneadAngle}
+              pressStrokes={pressStrokes}
+              pressPreview={null}
+              goldPlacements={goldPlacements}
+              interactive
+              hint="タップで金箔を飾る"
+              onPointerDown={handleGoldDown}
+              onPointerMove={handleGoldMove}
+              onPointerUp={handleGoldUp}
+              onCanvasError={() => setCanvasFailed(true)}
+            />
+            : <WagashiCanvas
+              season={season}
+              state={state}
+              mode="gold"
+              handlers={{
+                onPointerDown: handleGoldDown,
+                onPointerMove: handleGoldMove,
+                onPointerUp: handleGoldUp,
+                onPointerCancel: handleGoldUp,
+              }}
+            />}
         <CraftBurstLayer bursts={bursts} />
       </div>
       <p className="craft-note">金箔越靠近菓子中心越亮；拖曳可連續撒上多片。</p>
@@ -372,9 +969,25 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
         {season.nameZh}練切完成！「<span className="craft-ja font-jp" lang="ja">{season.vocabulary.ja}</span>」（<span className="font-jp" lang="ja">{season.vocabulary.reading}</span>）就是這款菓子的季節主題。
       </p>
       <div className="craft-stage">
-        <WagashiCanvas season={season} state={state} mode="done" />
+        {glStatus === "checking"
+          ? <StagePlaceholder label="3D 和菓子台準備中…" />
+          : use3d
+            ? <WagashiStage3D
+              season={season}
+              step="done"
+              kneadProgress={kneadProgress}
+              kneadAngle={kneadAngle}
+              pressStrokes={pressStrokes}
+              pressPreview={null}
+              goldPlacements={goldPlacements}
+              interactive={false}
+              hint="ドラッグで 360° 鑑賞"
+              onCanvasError={() => setCanvasFailed(true)}
+            />
+            : <WagashiCanvas season={season} state={state} mode="done" />}
         <CraftBurstLayer bursts={bursts} />
       </div>
+      <p className="craft-note">拖曳可 360° 旋轉、滾輪或雙指縮放，從斜角欣賞花瓣的立體陰影與金箔光澤。</p>
       <ul className="craft-word-list">
         {craft.vocabulary.map((word) => <li key={word.ja}>
           <strong lang="ja" className="font-jp">{word.ja}</strong><small lang="ja" className="font-jp">{word.reading}</small><span>{word.zh}</span>
@@ -384,6 +997,8 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
         🌸 完成並領取獎勵
       </button>
     </div>}
+
+    {(glStatus === "unsupported" || canvasFailed) && <p className="craft-note">WebGL 無法初始化，已切換為 2D 和菓子台；完成流程與獎勵不受影響。</p>}
   </div>;
 }
 
