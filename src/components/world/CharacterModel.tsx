@@ -30,15 +30,11 @@ const HEAD_CENTER_Y = 0.99;
 const HEAD_RADIUS = 0.42;
 const CHIBI_HEAD_URL = '/models/chibi-base.glb';
 const CHIBI_HEIGHT = 1.45;
-// 以下比例由 chibi-base.glb 的 Box3 量測換算：頭部中心、頭圍與五官/髮型縮放。
-const CHIBI_HEAD_CENTER_Y = 1.234;
-const CHIBI_HEAD_CENTER_Z = -0.03;
-const CHIBI_FACE_SCALE: [number, number, number] = [0.75, 0.69, 0.85];
-const CHIBI_HAIR_SCALE: [number, number, number] = [0.8, 0.73, 0.9];
-const CHIBI_HEADWEAR_SCALE = 0.85;
-// 程序化備援素體（GLB 載入前的 Suspense fallback）沿用原本頭身比例。
-const HEAD_SCALE: [number, number, number] = [0.76, 0.8, 0.52];
-const HAIR_SCALE: [number, number, number] = [0.75, 1.02, 0.5];
+// chibi-base.glb 的頭部約佔整體高度上方 44%，據此從實際包圍盒量測頭部中心與半徑。
+const HEAD_REGION_RATIO = 0.44;
+// GLB 節點本身已帶 +90° Y 旋轉，再轉 -90° 可讓臉部精準面向相機 +Z。
+const CHIBI_YAW = -Math.PI / 2;
+const ARM_DOWN_ANGLE = (52 * Math.PI) / 180;
 
 function chibiLegColor(outfit: CharacterOutfit) {
   switch (outfit) {
@@ -70,136 +66,136 @@ function chibiBeltColor(outfit: CharacterOutfit) {
   }
 }
 
+type ChibiBodyResult = {
+  object: THREE.Object3D;
+  headCenter: THREE.Vector3;
+  headRadius: number;
+};
+
 /**
  * 將 chibi-base.glb 正規化為 1.45 單位高、腳底對齊 y=0，並依高度／位置寫入頂點顏色。
- * 頭部與腿部使用霧面膚色／褲色，軀幹三角面則使用 CanvasTexture 布料材質。
+ * 只使用 GLB 素體：頭部套用膚色，軀幹與四肢套用服裝主色／副色，不再疊加程式幾何身體。
  */
-function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance, fabricMap: THREE.Texture | null) {
+function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance): ChibiBodyResult {
   const clone = scene.clone(true);
-  clone.rotation.y = -Math.PI / 2;
+  clone.rotation.y = CHIBI_YAW;
   clone.updateMatrixWorld(true);
+
   const initialBox = new THREE.Box3().setFromObject(clone);
   const initialSize = initialBox.getSize(new THREE.Vector3());
   clone.scale.multiplyScalar(CHIBI_HEIGHT / Math.max(initialSize.y, 0.0001));
   clone.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(clone);
-  const center = box.getCenter(new THREE.Vector3());
-  clone.position.x -= center.x;
-  clone.position.z -= center.z;
-  clone.position.y -= box.min.y;
+
+  const scaledBox = new THREE.Box3().setFromObject(clone);
+  const scaledCenter = scaledBox.getCenter(new THREE.Vector3());
+  clone.position.x -= scaledCenter.x;
+  clone.position.z -= scaledCenter.z;
+  clone.position.y -= scaledBox.min.y;
   clone.updateMatrixWorld(true);
 
-  const skin = new THREE.Color(SKIN);
-  const leg = new THREE.Color(chibiLegColor(appearance.outfit));
-  const shoe = new THREE.Color(appearance.outfit === 'sunset-hoodie' ? '#f4f1e8' : '#6b4a35');
-  const outfit = new THREE.Color(OUTFIT_FABRIC[appearance.outfit].base);
-  const bodyMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 });
-  const outfitMaterial = new THREE.MeshStandardMaterial({
-    color: fabricMap ? '#ffffff' : OUTFIT_FABRIC[appearance.outfit].base,
-    map: fabricMap ?? null,
-    roughness: 0.85,
-    metalness: 0,
-  });
-
+  const meshes: THREE.Mesh[] = [];
+  const points: THREE.Vector3[] = [];
+  const probe = new THREE.Vector3();
   clone.traverse((child) => {
     if (!(child instanceof THREE.Mesh)) return;
     child.castShadow = true;
     child.receiveShadow = true;
     child.geometry = child.geometry.clone();
-    const geometry = child.geometry;
-    const localPosition = geometry.getAttribute('position');
-    const inverseMatrix = new THREE.Matrix4().copy(child.matrixWorld).invert();
-    const armVertex = new THREE.Vector3();
-    for (let i = 0; i < localPosition.count; i += 1) {
-      armVertex.fromBufferAttribute(localPosition, i).applyMatrix4(child.matrixWorld);
-      const ax = Math.abs(armVertex.x);
-      if (ax <= 0.27 * CHIBI_HEIGHT || armVertex.y <= 0.38 * CHIBI_HEIGHT || armVertex.y >= 0.58 * CHIBI_HEIGHT) continue;
-      const side = Math.sign(armVertex.x);
-      const pivotX = side * 0.27 * CHIBI_HEIGHT;
-      const pivotY = 0.5 * CHIBI_HEIGHT;
-      const dx = armVertex.x - pivotX;
-      const dy = armVertex.y - pivotY;
-      const weight = THREE.MathUtils.smoothstep(ax - 0.27 * CHIBI_HEIGHT, 0, 0.04 * CHIBI_HEIGHT);
-      const angle = -side * 0.95 * weight;
-      const cos = Math.cos(angle);
-      const sin = Math.sin(angle);
-      armVertex.set(pivotX + dx * cos - dy * sin, pivotY + dx * sin + dy * cos, armVertex.z).applyMatrix4(inverseMatrix);
-      localPosition.setXYZ(i, armVertex.x, armVertex.y, armVertex.z);
-    }
-    localPosition.needsUpdate = true;
-    geometry.computeVertexNormals();
-    const position = geometry.getAttribute('position');
-    const world = new Float32Array(position.count * 3);
-    const colors = new Float32Array(position.count * 3);
-    const v = new THREE.Vector3();
+    meshes.push(child);
+    const position = child.geometry.getAttribute('position');
     for (let i = 0; i < position.count; i += 1) {
-      v.fromBufferAttribute(position, i).applyMatrix4(child.matrixWorld);
-      world[i * 3] = v.x;
-      world[i * 3 + 1] = v.y;
-      world[i * 3 + 2] = v.z;
-      const ny = v.y / CHIBI_HEIGHT;
-      const ax = Math.abs(v.x) / CHIBI_HEIGHT;
-      const color = ny < 0.055 ? shoe : ny < 0.42 ? leg : ny < 0.62 ? (ax > 0.33 ? skin : outfit) : skin;
+      probe.fromBufferAttribute(position, i).applyMatrix4(child.matrixWorld);
+      points.push(probe.clone());
+    }
+  });
+
+  const normalizedBox = new THREE.Box3().setFromObject(clone);
+  const height = Math.max(normalizedBox.getSize(new THREE.Vector3()).y, 0.0001);
+  const headStartY = normalizedBox.max.y - height * HEAD_REGION_RATIO;
+  const headPoints = points.filter((point) => point.y >= headStartY);
+  const headBox = new THREE.Box3().setFromPoints(headPoints.length ? headPoints : points);
+  const headCenter = headBox.getCenter(new THREE.Vector3());
+  const headSize = headBox.getSize(new THREE.Vector3());
+  const headRadius = Math.max(headSize.x, headSize.y, headSize.z) / 2;
+
+  const skin = new THREE.Color(SKIN);
+  const outfitBase = new THREE.Color(OUTFIT_FABRIC[appearance.outfit].base);
+  const outfitAccent = new THREE.Color(OUTFIT_FABRIC[appearance.outfit].accent);
+  const leg = new THREE.Color(chibiLegColor(appearance.outfit));
+  const belt = new THREE.Color(chibiBeltColor(appearance.outfit));
+  const shoe = new THREE.Color(appearance.outfit === 'sunset-hoodie' ? '#f4f1e8' : '#6b4a35');
+  const bodyMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 });
+
+  const armMinY = height * 0.385;
+  const armMaxY = height * 0.54;
+  const armPivotX = height * 0.09;
+  const armPivotY = height * 0.46;
+  const shoulderStart = height * 0.07;
+  const shoulderEnd = height * 0.125;
+  const cuffStart = height * 0.23;
+  const handStart = height * 0.30;
+  const beltStart = height * 0.42;
+  const beltEnd = height * 0.46;
+  const legStart = height * 0.055;
+
+  meshes.forEach((mesh) => {
+    const geometry = mesh.geometry;
+    const localPosition = geometry.getAttribute('position');
+    const inverseMatrix = new THREE.Matrix4().copy(mesh.matrixWorld).invert();
+    const vertex = new THREE.Vector3();
+    const colors = new Float32Array(localPosition.count * 3);
+    for (let i = 0; i < localPosition.count; i += 1) {
+      vertex.fromBufferAttribute(localPosition, i).applyMatrix4(mesh.matrixWorld);
+      const ox = vertex.x;
+      const oy = vertex.y;
+      const oz = vertex.z;
+      const ax = Math.abs(ox);
+      const isArm = oy > armMinY && oy < armMaxY && ax > shoulderStart;
+
+      let color: THREE.Color;
+      if (oy >= headStartY) color = skin;
+      else if (isArm) color = ax > handStart ? skin : ax > cuffStart ? outfitAccent : outfitBase;
+      else if (oy < legStart) color = shoe;
+      else if (oy < beltStart) color = leg;
+      else if (oy < beltEnd) color = belt;
+      else color = outfitBase;
+
       colors[i * 3] = color.r;
       colors[i * 3 + 1] = color.g;
       colors[i * 3 + 2] = color.b;
-    }
-    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
-    const index = geometry.getIndex();
-    if (index) {
-      const torso: number[] = [];
-      const rest: number[] = [];
-      for (let i = 0; i < index.count; i += 3) {
-        const a = index.getX(i);
-        const b = index.getX(i + 1);
-        const c = index.getX(i + 2);
-        const ny = ((world[a * 3 + 1] + world[b * 3 + 1] + world[c * 3 + 1]) / 3) / CHIBI_HEIGHT;
-        const ax = (Math.abs(world[a * 3]) + Math.abs(world[b * 3]) + Math.abs(world[c * 3])) / 3 / CHIBI_HEIGHT;
-        const isTorso = ny >= 0.42 && ny < 0.62 && ax < 0.33;
-        (isTorso ? torso : rest).push(a, b, c);
+      if (isArm) {
+        const side = ox >= 0 ? 1 : -1;
+        const weight = THREE.MathUtils.smoothstep(ax, shoulderStart, shoulderEnd)
+          * THREE.MathUtils.smoothstep(oy, armMinY, armMinY + height * 0.04)
+          * (1 - THREE.MathUtils.smoothstep(oy, armMaxY - height * 0.04, armMaxY));
+        if (weight > 0) {
+          const pivotX = side * armPivotX;
+          const dx = ox - pivotX;
+          const dy = oy - armPivotY;
+          const angle = -side * ARM_DOWN_ANGLE * weight;
+          const cos = Math.cos(angle);
+          const sin = Math.sin(angle);
+          vertex.set(pivotX + dx * cos - dy * sin, armPivotY + dx * sin + dy * cos, oz).applyMatrix4(inverseMatrix);
+          localPosition.setXYZ(i, vertex.x, vertex.y, vertex.z);
+        }
       }
-      const indices = new Uint16Array(torso.length + rest.length);
-      indices.set(torso, 0);
-      indices.set(rest, torso.length);
-      geometry.setIndex(new THREE.BufferAttribute(indices, 1));
-      geometry.clearGroups();
-      if (torso.length) geometry.addGroup(0, torso.length, 1);
-      if (rest.length) geometry.addGroup(torso.length, rest.length, 0);
     }
-    child.material = [bodyMaterial, outfitMaterial];
+    localPosition.needsUpdate = true;
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    geometry.computeVertexNormals();
+    mesh.material = bodyMaterial;
   });
 
-  return clone;
-}
-
-function ChibiOutfitDetails({ outfit }: { outfit: CharacterOutfit }) {
-  const H = CHIBI_HEIGHT;
-  const accent = OUTFIT_FABRIC[outfit].accent;
-  return <group>
-    <mesh position={[0, 0.42 * H, 0]}>
-      <boxGeometry args={[0.32 * H, 0.024 * H, 0.22 * H]} />
-      <meshStandardMaterial color={chibiBeltColor(outfit)} roughness={0.82} metalness={0} />
-    </mesh>
-    {([-1, 1] as const).map((side) => <mesh key={`collar-${side}`} position={[side * 0.055 * H, 0.575 * H, 0.165 * H]} rotation={[0, 0, side * 0.45]}>
-      <boxGeometry args={[0.018 * H, 0.1 * H, 0.012 * H]} />
-      <meshStandardMaterial color={accent} roughness={0.82} metalness={0} />
-    </mesh>)}
-    {outfit === 'shirakawa-cloak' && <mesh position={[0, 0.45 * H, 0]} castShadow>
-      <coneGeometry args={[0.34 * H, 0.5 * H, 12, 1, true]} />
-      <meshStandardMaterial color="#b59a6d" roughness={0.95} metalness={0} side={THREE.DoubleSide} />
-    </mesh>}
-    {outfit === 'sunset-hoodie' && <mesh position={[0, 0.62 * H, -0.12 * H]}>
-      <sphereGeometry args={[0.22 * H, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.6]} />
-      <meshStandardMaterial color="#cf6a32" roughness={0.9} metalness={0} />
-    </mesh>}
-  </group>;
+  return { object: clone, headCenter, headRadius };
 }
 
 function ChibiBody({ appearance, hairColor }: { appearance: CharacterAppearance; hairColor: string }) {
   const { scene } = useGLTF(CHIBI_HEAD_URL);
-  const fabricMap = useOutfitFabricTexture(appearance.outfit);
-  const body = useMemo(() => buildChibiBody(scene, appearance, fabricMap), [scene, appearance, fabricMap]);
+  const { object: body, headCenter, headRadius } = useMemo(
+    () => buildChibiBody(scene, appearance),
+    [scene, appearance],
+  );
 
   useEffect(() => () => {
     body.traverse((child) => {
@@ -210,24 +206,21 @@ function ChibiBody({ appearance, hairColor }: { appearance: CharacterAppearance;
     });
   }, [body]);
 
+  const headScale = headRadius / HEAD_RADIUS;
+  const headwearScale = headScale * 1.15;
+
   return <>
     <primitive object={body} />
-    <group position={[0, CHIBI_HEAD_CENTER_Y, CHIBI_HEAD_CENTER_Z]}>
-      <group scale={CHIBI_FACE_SCALE}><Face /></group>
-      <Hair style={appearance.hairStyle} color={hairColor} scale={CHIBI_HAIR_SCALE} />
-      <group position={[0, 0.14, 0]} scale={CHIBI_HEADWEAR_SCALE}>
+    <group position={headCenter}>
+      <group scale={headScale}>
+        <Face />
+        <Hair style={appearance.hairStyle} color={hairColor} />
+      </group>
+      <group position={[0, 0.01, 0]} scale={headwearScale}>
         <group position={[0, -HEAD_CENTER_Y, 0]}><Headwear kind={appearance.headwear} /></group>
       </group>
     </group>
-    <ChibiOutfitDetails outfit={appearance.outfit} />
   </>;
-}
-
-function ProceduralHead({ skin }: { skin: string }) {
-  return <mesh castShadow>
-    <sphereGeometry args={[HEAD_RADIUS, 32, 32]} />
-    <meshStandardMaterial color={skin} roughness={0.85} metalness={0} />
-  </mesh>;
 }
 
 // 所有五官座標皆以頭部中心 [0, 0, 0]、半徑 0.42、正面 +Z 為基準
@@ -243,12 +236,20 @@ function Face() {
           <sphereGeometry args={[0.016, 10, 10]} />
           <meshBasicMaterial color="#ffffff" toneMapped={false} />
         </mesh>
+        <mesh position={[side * 0.13, 0.078, 0.402]} rotation={[0, side * 0.06, side * -0.12]} scale={[0.058, 0.013, 0.012]}>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color={EYE} roughness={0.5} />
+        </mesh>
         <mesh position={[side * 0.225, -0.085, 0.366]} rotation={[0.22, side * 0.6, 0]}>
           <circleGeometry args={[0.052, 20]} />
           <meshBasicMaterial color={BLUSH} transparent opacity={0.7} depthWrite={false} toneMapped={false} />
         </mesh>
       </group>
     ))}
+    <mesh position={[0, -0.072, 0.421]} scale={[1, 0.82, 0.82]}>
+      <sphereGeometry args={[0.019, 12, 10]} />
+      <meshStandardMaterial color={SKIN_SHADE} roughness={0.82} />
+    </mesh>
     <mesh position={[0, -0.145, 0.404]} rotation={[0, 0, Math.PI]}>
       <torusGeometry args={[0.045, 0.011, 8, 20, Math.PI]} />
       <meshStandardMaterial color={MOUTH} roughness={0.5} />
@@ -262,8 +263,8 @@ function Face() {
   </group>;
 }
 
-function Hair({ style, color, scale = HAIR_SCALE }: { style: CharacterHairstyle; color: string; scale?: [number, number, number] }) {
-  return <group scale={scale}>
+function Hair({ style, color }: { style: CharacterHairstyle; color: string }) {
+  return <group>
     {/* 平滑後腦髮罩：以略大於頭圍的球殼包住後腦、耳後與後頸，避免耳後斷層。 */}
     <mesh position={[0, 0.05, -0.01]} castShadow>
       <sphereGeometry args={[0.455, 40, 28, Math.PI, Math.PI, 0, Math.PI * 0.7]} />
@@ -475,69 +476,6 @@ function Headwear({ kind }: { kind: CharacterHeadwear }) {
   }
 }
 
-function ArmDetails({ outfit }: { outfit: CharacterOutfit }) {
-  switch (outfit) {
-    case 'indigo-dye-haori':
-      return <mesh position={[0, -0.2, 0]}>
-        <cylinderGeometry args={[0.09, 0.086, 0.07, 8]} />
-        <meshStandardMaterial color="#cfe0f2" roughness={0.8} />
-      </mesh>;
-    case 'indigo-haori':
-      return <mesh position={[0, -0.2, 0]}>
-        <cylinderGeometry args={[0.088, 0.082, 0.07, 8]} />
-        <meshStandardMaterial color="#f8f6f0" roughness={0.88} />
-      </mesh>;
-    case 'sunset-hoodie':
-      return <mesh position={[0, -0.22, 0]}>
-        <cylinderGeometry args={[0.085, 0.08, 0.05, 8]} />
-        <meshStandardMaterial color="#f6e7d8" roughness={0.9} />
-      </mesh>;
-    case 'matcha-cape':
-      return <mesh position={[0, -0.2, 0]}>
-        <cylinderGeometry args={[0.086, 0.082, 0.06, 8]} />
-        <meshStandardMaterial color="#e8dfc6" roughness={0.9} />
-      </mesh>;
-    case 'miko':
-      return <mesh position={[0, -0.2, 0]}>
-        <cylinderGeometry args={[0.09, 0.1, 0.1, 8]} />
-        <meshStandardMaterial color="#f6efe2" roughness={0.9} />
-      </mesh>;
-    case 'furisode':
-      return <group>
-        <mesh position={[0, -0.26, 0]}>
-          <boxGeometry args={[0.17, 0.36, 0.2]} />
-          <meshStandardMaterial color="#eda3bb" roughness={0.86} side={THREE.DoubleSide} />
-        </mesh>
-        <mesh position={[0, -0.4, 0.06]}>
-          <boxGeometry args={[0.14, 0.04, 0.16]} />
-          <meshStandardMaterial color="#f6d3de" roughness={0.8} />
-        </mesh>
-      </group>;
-    case 'ninja':
-      return <mesh position={[0, -0.18, 0]}>
-        <cylinderGeometry args={[0.09, 0.088, 0.08, 8]} />
-        <meshStandardMaterial color="#e8ecf1" roughness={0.85} />
-      </mesh>;
-    case 'gold-haori':
-      return <mesh position={[0, -0.2, 0]}>
-        <cylinderGeometry args={[0.09, 0.086, 0.07, 8]} />
-        <meshStandardMaterial color="#f3d67c" metalness={0.6} roughness={0.3} />
-      </mesh>;
-    case 'hakone-yukata':
-      return <mesh position={[0, -0.2, 0]}>
-        <cylinderGeometry args={[0.086, 0.086, 0.06, 8]} />
-        <meshStandardMaterial color="#eef4fa" roughness={0.9} />
-      </mesh>;
-    case 'shirakawa-cloak':
-      return <mesh position={[0, -0.2, 0]}>
-        <cylinderGeometry args={[0.095, 0.09, 0.07, 8]} />
-        <meshStandardMaterial color="#efe6d2" roughness={0.95} />
-      </mesh>;
-    default:
-      return null;
-  }
-}
-
 type FabricPattern = 'plain' | 'stripe' | 'dot' | 'floral' | 'asanoha';
 
 const OUTFIT_FABRIC: Record<CharacterOutfit, { base: string; accent: string; pattern: FabricPattern }> = {
@@ -552,219 +490,6 @@ const OUTFIT_FABRIC: Record<CharacterOutfit, { base: string; accent: string; pat
   'hakone-yukata': { base: '#eef4fa', accent: '#5f88b8', pattern: 'stripe' },
   'indigo-dye-haori': { base: '#f4f1e8', accent: '#26406b', pattern: 'asanoha' },
 };
-
-/** 以 CanvasTexture 動態繪製 10 款服裝布料，讓領口、衣襟與花紋跟著素體一起換裝。 */
-function useOutfitFabricTexture(outfit: CharacterOutfit) {
-  const texture = useMemo(() => {
-    if (typeof document === 'undefined') return null;
-    const canvas = document.createElement('canvas');
-    canvas.width = 64;
-    canvas.height = 64;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return null;
-    const spec = OUTFIT_FABRIC[outfit];
-    ctx.fillStyle = spec.base;
-    ctx.fillRect(0, 0, 64, 64);
-    ctx.strokeStyle = spec.accent;
-    ctx.fillStyle = spec.accent;
-
-    if (spec.pattern === 'stripe') {
-      for (let x = -64; x < 96; x += 14) {
-        ctx.globalAlpha = 0.55;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x + 32, 64);
-        ctx.stroke();
-      }
-    } else if (spec.pattern === 'dot') {
-      ctx.globalAlpha = 0.45;
-      for (let y = 8; y < 64; y += 16) {
-        for (let x = (y / 16) % 2 ? 16 : 8; x < 64; x += 16) {
-          ctx.beginPath();
-          ctx.arc(x, y, 2.4, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-    } else if (spec.pattern === 'floral') {
-      ctx.globalAlpha = 0.7;
-      for (let y = 10; y < 64; y += 22) {
-        for (let x = (y / 22) % 2 ? 18 : 8; x < 64; x += 20) {
-          for (let i = 0; i < 5; i += 1) {
-            const angle = (i / 5) * Math.PI * 2;
-            ctx.beginPath();
-            ctx.ellipse(x + Math.cos(angle) * 3.2, y + Math.sin(angle) * 3.2, 2.2, 1.4, angle, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-      }
-    } else if (spec.pattern === 'asanoha') {
-      ctx.globalAlpha = 0.38;
-      ctx.lineWidth = 1;
-      for (let y = 0; y < 64; y += 12) {
-        for (let x = 0; x < 64; x += 12) {
-          ctx.beginPath();
-          ctx.moveTo(x, y);
-          ctx.lineTo(x + 6, y + 6);
-          ctx.lineTo(x, y + 12);
-          ctx.lineTo(x - 6, y + 6);
-          ctx.closePath();
-          ctx.stroke();
-        }
-      }
-    }
-    ctx.globalAlpha = 1;
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(1.6, 1.6);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 2;
-    tex.needsUpdate = true;
-    return tex;
-  }, [outfit]);
-
-  useEffect(() => () => texture?.dispose(), [texture]);
-  return texture;
-}
-
-function Outfit({ outfit, showTowel }: { outfit: CharacterOutfit; showTowel: boolean }) {
-  const fabricMap = useOutfitFabricTexture(outfit);
-  switch (outfit) {
-    case 'indigo-dye-haori':
-      return <group>
-        <mesh position={[0, 0.52, 0]} castShadow><boxGeometry args={[0.31, 0.4, 0.25]} /><meshStandardMaterial color={fabricMap ? '#ffffff' : '#f4f1e8'} map={fabricMap ?? undefined} roughness={0.9} flatShading /></mesh>
-        {[-1, 1].map((side) => <mesh key={`dye-front-${side}`} position={[side * 0.135, 0.5, 0.14]} castShadow>
-          <boxGeometry args={[0.13, 0.46, 0.035]} /><meshStandardMaterial color="#26406b" roughness={0.84} flatShading />
-        </mesh>)}
-        <mesh position={[0, 0.5, -0.14]} castShadow><boxGeometry args={[0.35, 0.46, 0.035]} /><meshStandardMaterial color="#26406b" roughness={0.84} flatShading /></mesh>
-        {[0.62, 0.5, 0.38].map((y, index) => <mesh key={`dye-pattern-${index}`} position={[0, y, -0.162]} rotation={[0, 0, Math.PI / 4]}>
-          <boxGeometry args={[0.05, 0.05, 0.008]} /><meshStandardMaterial color="#cfe0f2" roughness={0.7} />
-        </mesh>)}
-        <mesh position={[0, 0.375, 0]}><boxGeometry args={[0.36, 0.065, 0.28]} /><meshStandardMaterial color="#1f3457" roughness={0.8} /></mesh>
-        <mesh position={[0, 0.29, 0]}><boxGeometry args={[0.3, 0.2, 0.23]} /><meshStandardMaterial color="#39404f" roughness={0.9} flatShading /></mesh>
-      </group>;
-    case 'indigo-haori':
-      return <group>
-        <mesh position={[0, 0.52, 0]} castShadow><boxGeometry args={[0.3, 0.4, 0.24]} /><meshStandardMaterial color={fabricMap ? '#ffffff' : '#f6f3ec'} map={fabricMap ?? undefined} roughness={0.9} flatShading /></mesh>
-        {[-1, 1].map((side) => <mesh key={`v-${side}`} position={[side * 0.075, 0.6, 0.125]} rotation={[0, 0, side * 0.46]}>
-          <boxGeometry args={[0.065, 0.22, 0.02]} /><meshStandardMaterial color="#ffffff" roughness={0.85} />
-        </mesh>)}
-        {[-1, 1].map((side) => <mesh key={`front-${side}`} position={[side * 0.13, 0.5, 0.135]} castShadow>
-          <boxGeometry args={[0.125, 0.44, 0.035]} /><meshStandardMaterial color="#2f4468" roughness={0.86} flatShading />
-        </mesh>)}
-        <mesh position={[0, 0.5, -0.135]} castShadow><boxGeometry args={[0.34, 0.44, 0.035]} /><meshStandardMaterial color="#2f4468" roughness={0.86} flatShading /></mesh>
-        <mesh position={[0, 0.56, -0.157]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.06, 0.06, 0.012, 14]} /><meshStandardMaterial color="#f2efe4" roughness={0.8} /></mesh>
-        <mesh position={[0, 0.375, 0]}><boxGeometry args={[0.35, 0.065, 0.27]} /><meshStandardMaterial color="#c9b184" roughness={0.82} /></mesh>
-        <mesh position={[0, 0.29, 0]}><boxGeometry args={[0.3, 0.2, 0.23]} /><meshStandardMaterial color="#39404f" roughness={0.9} flatShading /></mesh>
-      </group>;
-    case 'sunset-hoodie':
-      return <group>
-        <mesh position={[0, 0.52, 0]} castShadow><boxGeometry args={[0.32, 0.4, 0.25]} /><meshStandardMaterial color={fabricMap ? '#ffffff' : '#e07a3f'} map={fabricMap ?? undefined} roughness={0.9} flatShading /></mesh>
-        <mesh position={[0, 0.79, -0.1]} scale={[1, 0.85, 0.9]}><sphereGeometry args={[0.21, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.75]} /><meshStandardMaterial color="#cf6a32" roughness={0.92} flatShading /></mesh>
-        <mesh position={[0, 0.77, -0.02]} scale={[1, 0.5, 0.8]}><torusGeometry args={[0.17, 0.035, 5, 12]} /><meshStandardMaterial color="#f3e4d2" roughness={0.88} /></mesh>
-        {[-1, 1].map((side) => <mesh key={`string-${side}`} position={[side * 0.05, 0.63, 0.14]}>
-          <cylinderGeometry args={[0.008, 0.008, 0.16, 4]} /><meshStandardMaterial color="#fbf6ec" />
-        </mesh>)}
-        <mesh position={[0, 0.43, 0.14]}><boxGeometry args={[0.18, 0.1, 0.02]} /><meshStandardMaterial color="#cf6a32" roughness={0.9} /></mesh>
-        <mesh position={[0, 0.29, 0]}><boxGeometry args={[0.29, 0.16, 0.23]} /><meshStandardMaterial color="#2f3545" roughness={0.9} flatShading /></mesh>
-      </group>;
-    case 'matcha-cape':
-      return <group>
-        <mesh position={[0, 0.52, 0]} castShadow><boxGeometry args={[0.3, 0.4, 0.24]} /><meshStandardMaterial color={fabricMap ? '#ffffff' : '#f1e8cf'} map={fabricMap ?? undefined} roughness={0.9} flatShading /></mesh>
-        <mesh position={[0, 0.6, 0.12]}><boxGeometry args={[0.16, 0.05, 0.02]} /><meshStandardMaterial color="#e7dcc0" roughness={0.88} /></mesh>
-        <mesh position={[0, 0.5, -0.14]} rotation={[0, 0, 0.12]} castShadow><boxGeometry args={[0.36, 0.42, 0.04]} /><meshStandardMaterial color="#3f6b4d" roughness={0.9} flatShading /></mesh>
-        <mesh position={[0.16, 0.58, 0.09]} rotation={[0.2, 0.3, 0.5]} castShadow><boxGeometry args={[0.18, 0.28, 0.04]} /><meshStandardMaterial color="#4a7a58" roughness={0.9} flatShading /></mesh>
-        <mesh position={[-0.02, 0.52, 0.14]} rotation={[0, 0, 0.72]}><boxGeometry args={[0.05, 0.42, 0.02]} /><meshStandardMaterial color="#8a5a3b" roughness={0.88} /></mesh>
-        <mesh position={[0.2, 0.32, -0.02]}><boxGeometry args={[0.14, 0.16, 0.08]} /><meshStandardMaterial color="#8a5a3b" roughness={0.9} flatShading /></mesh>
-        <mesh position={[0.2, 0.34, 0.03]} rotation={[0.1, 0, 0]}><boxGeometry args={[0.1, 0.12, 0.03]} /><meshStandardMaterial color="#f7f2e4" roughness={0.85} /></mesh>
-        <mesh position={[0, 0.29, 0]}><boxGeometry args={[0.29, 0.16, 0.23]} /><meshStandardMaterial color="#4b4a55" roughness={0.9} flatShading /></mesh>
-      </group>;
-    case 'miko':
-      return <group>
-        <mesh position={[0, 0.53, 0]} castShadow><boxGeometry args={[0.3, 0.38, 0.24]} /><meshStandardMaterial color={fabricMap ? '#ffffff' : '#fbf8f1'} map={fabricMap ?? undefined} roughness={0.88} flatShading /></mesh>
-        {[-1, 1].map((side) => <mesh key={`cross-${side}`} position={[side * 0.08, 0.58, 0.125]} rotation={[0, 0, side * 0.62]}>
-          <boxGeometry args={[0.075, 0.3, 0.02]} /><meshStandardMaterial color="#ffffff" roughness={0.82} />
-        </mesh>)}
-        <mesh position={[0, 0.3, 0]} castShadow><cylinderGeometry args={[0.21, 0.44, 0.46, 10, 1, true]} /><meshStandardMaterial color="#c23b34" roughness={0.88} side={THREE.DoubleSide} flatShading /></mesh>
-        <mesh position={[0, 0.37, 0]}><boxGeometry args={[0.3, 0.07, 0.26]} /><meshStandardMaterial color="#a92f2a" roughness={0.85} /></mesh>
-        <mesh position={[0, 0.52, -0.17]}><boxGeometry args={[0.14, 0.1, 0.06]} /><meshStandardMaterial color="#d94a40" roughness={0.8} /></mesh>
-        {[-1, 1].map((side) => <mesh key={`bow-${side}`} position={[side * 0.12, 0.52, -0.18]} rotation={[0, 0, side * 0.5]} scale={[1, 0.6, 0.6]}>
-          <sphereGeometry args={[0.1, 8, 6]} /><meshStandardMaterial color="#e0594c" roughness={0.78} flatShading />
-        </mesh>)}
-      </group>;
-    case 'furisode':
-      return <group>
-        <mesh position={[0, 0.52, 0]} castShadow><boxGeometry args={[0.31, 0.4, 0.24]} /><meshStandardMaterial color={fabricMap ? '#ffffff' : '#eda3bb'} map={fabricMap ?? undefined} roughness={0.86} flatShading /></mesh>
-        {[-1, 1].map((side) => <mesh key={`flap-${side}`} position={[side * 0.09, 0.58, 0.125]} rotation={[0, 0, side * 0.55]}>
-          <boxGeometry args={[0.07, 0.26, 0.02]} /><meshStandardMaterial color="#f7cdd9" roughness={0.82} />
-        </mesh>)}
-        {[[-0.1, 0.55], [0.11, 0.47], [0, 0.36], [0.13, 0.6]].map(([x, y], i) => <mesh key={`flower-${i}`} position={[x, y, 0.128]}>
-          <sphereGeometry args={[0.028, 6, 5]} /><meshStandardMaterial color={i % 2 ? '#fff3f6' : '#d4698a'} roughness={0.7} />
-        </mesh>)}
-        <mesh position={[0, 0.37, 0]}><boxGeometry args={[0.34, 0.1, 0.27]} /><meshStandardMaterial color="#d9b45e" metalness={0.42} roughness={0.4} /></mesh>
-        <mesh position={[0, 0.37, -0.16]}><boxGeometry args={[0.22, 0.12, 0.07]} /><meshStandardMaterial color="#c9a24d" metalness={0.42} roughness={0.42} /></mesh>
-        {[-1, 1].map((side) => <mesh key={`taiko-${side}`} position={[side * 0.12, 0.38, -0.19]} rotation={[0, 0, side * 0.6]} scale={[1, 0.65, 0.5]}>
-          <sphereGeometry args={[0.11, 8, 6]} /><meshStandardMaterial color="#e6c371" metalness={0.4} roughness={0.42} flatShading />
-        </mesh>)}
-        <mesh position={[0, 0.3, 0]}><cylinderGeometry args={[0.2, 0.26, 0.3, 10, 1, true]} /><meshStandardMaterial color="#e79ab3" roughness={0.86} side={THREE.DoubleSide} flatShading /></mesh>
-      </group>;
-    case 'ninja':
-      return <group>
-        <mesh position={[0, 0.52, 0]} castShadow><boxGeometry args={[0.3, 0.4, 0.24]} /><meshStandardMaterial color={fabricMap ? '#ffffff' : '#232733'} map={fabricMap ?? undefined} roughness={0.92} flatShading /></mesh>
-        <mesh position={[0, 0.55, 0.126]} rotation={[0, 0, 0.5]}><boxGeometry args={[0.04, 0.34, 0.02]} /><meshStandardMaterial color="#e8ecf1" roughness={0.85} /></mesh>
-        <mesh position={[0, 0.55, 0.126]} rotation={[0, 0, -0.5]}><boxGeometry args={[0.04, 0.34, 0.02]} /><meshStandardMaterial color="#e8ecf1" roughness={0.85} /></mesh>
-        <mesh position={[0, 0.37, 0]}><boxGeometry args={[0.33, 0.07, 0.26]} /><meshStandardMaterial color="#2f3545" roughness={0.9} /></mesh>
-        <group position={[0.14, 0.56, -0.18]} rotation={[0.2, 0, 0.85]}>
-          <mesh><cylinderGeometry args={[0.026, 0.03, 0.72, 6]} /><meshStandardMaterial color="#1a1d26" roughness={0.6} /></mesh>
-          <mesh position={[0, 0.26, 0]}><cylinderGeometry args={[0.028, 0.028, 0.16, 6]} /><meshStandardMaterial color="#5a3f2c" roughness={0.85} /></mesh>
-          <mesh position={[0, 0.17, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.045, 0.012, 4, 10]} /><meshStandardMaterial color="#c9a24d" metalness={0.6} roughness={0.35} /></mesh>
-        </group>
-        <mesh position={[0, 0.29, 0]}><boxGeometry args={[0.29, 0.16, 0.23]} /><meshStandardMaterial color="#232733" roughness={0.92} flatShading /></mesh>
-      </group>;
-    case 'gold-haori':
-      return <group>
-        <mesh position={[0, 0.52, 0]} castShadow><boxGeometry args={[0.3, 0.4, 0.24]} /><meshStandardMaterial color={fabricMap ? '#ffffff' : '#f6ecd6'} map={fabricMap ?? undefined} roughness={0.85} flatShading /></mesh>
-        {[-1, 1].map((side) => <mesh key={`gold-front-${side}`} position={[side * 0.14, 0.46, 0.14]} castShadow>
-          <boxGeometry args={[0.13, 0.56, 0.035]} /><meshStandardMaterial color="#d9b347" metalness={0.72} roughness={0.26} flatShading />
-        </mesh>)}
-        <mesh position={[0, 0.46, -0.14]} castShadow><boxGeometry args={[0.34, 0.56, 0.035]} /><meshStandardMaterial color="#e2bf57" metalness={0.74} roughness={0.24} flatShading /></mesh>
-        <mesh position={[0, 0.74, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.19, 0.05, 6, 16]} /><meshStandardMaterial color="#fbf8f1" roughness={0.98} flatShading /></mesh>
-        <mesh position={[0, 0.56, -0.16]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.05, 0.05, 0.012, 12]} /><meshStandardMaterial color="#b5473c" roughness={0.7} /></mesh>
-        <mesh position={[0, 0.29, 0]}><boxGeometry args={[0.3, 0.2, 0.23]} /><meshStandardMaterial color="#3a2f2a" roughness={0.9} flatShading /></mesh>
-      </group>;
-    case 'hakone-yukata':
-      return <group>
-        <mesh position={[0, 0.52, 0]} castShadow><boxGeometry args={[0.31, 0.4, 0.24]} /><meshStandardMaterial color={fabricMap ? '#ffffff' : '#eef4fa'} map={fabricMap ?? undefined} roughness={0.9} flatShading /></mesh>
-        {[0, 1, 2, 3].map((i) => <mesh key={`stripe-${i}`} position={[-0.12 + i * 0.08, 0.52, 0.126]}>
-          <boxGeometry args={[0.035, 0.4, 0.01]} /><meshStandardMaterial color="#5f88b8" roughness={0.88} />
-        </mesh>)}
-        <mesh position={[0, 0.36, 0]}><boxGeometry args={[0.34, 0.09, 0.27]} /><meshStandardMaterial color="#2f4668" roughness={0.88} /></mesh>
-        <mesh position={[0, 0.3, 0]}><cylinderGeometry args={[0.2, 0.25, 0.32, 10, 1, true]} /><meshStandardMaterial color="#e8f0f8" roughness={0.9} side={THREE.DoubleSide} flatShading /></mesh>
-        <group position={[0.06, 0.5, -0.2]} rotation={[0.3, 0, 0.2]}>
-          <mesh><cylinderGeometry args={[0.11, 0.11, 0.015, 12]} /><meshStandardMaterial color="#f6e6c8" roughness={0.9} side={THREE.DoubleSide} /></mesh>
-          <mesh position={[0, -0.12, 0]}><cylinderGeometry args={[0.012, 0.012, 0.16, 4]} /><meshStandardMaterial color="#b08a5a" roughness={0.9} /></mesh>
-        </group>
-        {showTowel && <mesh position={[0, 1.34, 0.02]} rotation={[0, 0.2, 0]}>
-          <boxGeometry args={[0.3, 0.06, 0.16]} /><meshStandardMaterial color="#fbfdff" roughness={0.98} />
-        </mesh>}
-      </group>;
-    case 'shirakawa-cloak':
-      return <group>
-        <mesh position={[0, 0.52, 0]} castShadow><boxGeometry args={[0.3, 0.4, 0.24]} /><meshStandardMaterial color={fabricMap ? '#ffffff' : '#e8dcc4'} map={fabricMap ?? undefined} roughness={0.92} flatShading /></mesh>
-        <mesh position={[0, 0.42, 0]} castShadow><coneGeometry args={[0.42, 0.56, 10, 1, true]} /><meshStandardMaterial color="#b59a6d" roughness={0.98} side={THREE.DoubleSide} flatShading /></mesh>
-        <mesh position={[0, 0.66, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.23, 0.06, 6, 16]} /><meshStandardMaterial color="#fbf8f1" roughness={0.98} flatShading /></mesh>
-        {Array.from({ length: 10 }, (_, i) => {
-          const angle = (i / 10) * Math.PI * 2;
-          return <mesh key={i} position={[Math.cos(angle) * 0.32, 0.3 + (i % 3) * 0.05, Math.sin(angle) * 0.32]} rotation={[0, angle, 0.4]}>
-            <boxGeometry args={[0.02, 0.12, 0.02]} /><meshStandardMaterial color="#8f7448" roughness={0.98} />
-          </mesh>;
-        })}
-      </group>;
-    default:
-      return null;
-  }
-}
 
 function BeadEyes({ y, z, spread, size = 0.032 }: { y: number; z: number; spread: number; size?: number }) {
   return <group>
@@ -864,80 +589,6 @@ function PetCompanion({ pet }: { pet: CharacterPet }) {
   </group>;
 }
 
-function sleeveColor(outfit: CharacterOutfit) {
-  switch (outfit) {
-    case 'indigo-dye-haori': return '#26406b';
-    case 'indigo-haori': return '#2f4468';
-    case 'sunset-hoodie': return '#e07a3f';
-    case 'matcha-cape': return '#f1e8cf';
-    case 'miko': return '#fbf8f1';
-    case 'furisode': return '#eda3bb';
-    case 'ninja': return '#232733';
-    case 'gold-haori': return '#d9b347';
-    case 'hakone-yukata': return '#eef4fa';
-    case 'shirakawa-cloak': return '#b59a6d';
-    default: return '#2f4468';
-  }
-}
-
-function legColor(outfit: CharacterOutfit) {
-  switch (outfit) {
-    case 'miko':
-    case 'furisode':
-    case 'hakone-yukata': return '#f6f2e8';
-    case 'ninja': return '#232733';
-    case 'gold-haori': return '#3a2f2a';
-    case 'shirakawa-cloak': return '#6b5a43';
-    case 'sunset-hoodie': return '#2f3545';
-    case 'matcha-cape': return '#4b4a55';
-    default: return '#39404f';
-  }
-}
-
-function ProceduralCharacter({
-  appearance,
-  hairColor,
-  leftArm,
-  rightArm,
-  leftLeg,
-  rightLeg,
-}: {
-  appearance: CharacterAppearance;
-  hairColor: string;
-  leftArm: React.MutableRefObject<THREE.Group | null>;
-  rightArm: React.MutableRefObject<THREE.Group | null>;
-  leftLeg: React.MutableRefObject<THREE.Group | null>;
-  rightLeg: React.MutableRefObject<THREE.Group | null>;
-}) {
-  const sleeve = sleeveColor(appearance.outfit);
-  const legs = legColor(appearance.outfit);
-  return <>
-    <Outfit outfit={appearance.outfit} showTowel={appearance.headwear === 'none'} />
-    <mesh position={[0, 0.72, 0]}><cylinderGeometry args={[0.07, 0.085, 0.1, 6]} /><meshStandardMaterial color={SKIN} roughness={0.82} /></mesh>
-    <group position={[0, HEAD_CENTER_Y, 0]}>
-      <ProceduralHead skin={SKIN} />
-      <group scale={HEAD_SCALE}><Face /></group>
-      <Hair style={appearance.hairStyle} color={hairColor} />
-      <group position={[0, 0.1, 0]} scale={0.9}>
-        <group position={[0, -HEAD_CENTER_Y, 0]}><Headwear kind={appearance.headwear} /></group>
-      </group>
-    </group>
-    {([-1, 1] as const).map((side) => (
-      <group key={`arm-${side}`} ref={side < 0 ? leftArm : rightArm} position={[side * 0.235, 0.66, 0]}>
-        <mesh position={[0, -0.13, 0]}><capsuleGeometry args={[0.075, 0.18, 3, 6]} /><meshStandardMaterial color={sleeve} roughness={0.86} flatShading /></mesh>
-        <ArmDetails outfit={appearance.outfit} />
-        <mesh position={[0, -0.28, 0.01]}><sphereGeometry args={[0.075, 8, 7]} /><meshStandardMaterial color={SKIN} roughness={0.82} /></mesh>
-      </group>
-    ))}
-    {([-1, 1] as const).map((side) => (
-      <group key={`leg-${side}`} ref={side < 0 ? leftLeg : rightLeg} position={[side * 0.115, 0.32, 0]}>
-        <mesh position={[0, -0.11, 0]}><capsuleGeometry args={[0.075, 0.16, 3, 6]} /><meshStandardMaterial color={legs} roughness={0.9} flatShading /></mesh>
-        <mesh position={[0, -0.235, 0.035]}><boxGeometry args={[0.16, 0.08, 0.24]} /><meshStandardMaterial color={appearance.outfit === 'sunset-hoodie' ? '#f4f1e8' : '#6b4a35'} roughness={0.86} flatShading /></mesh>
-      </group>
-    ))}
-  </>;
-}
-
 export interface CharacterModelProps {
   appearance: CharacterAppearance;
   moving?: boolean;
@@ -966,10 +617,6 @@ export default function CharacterModel({
   rotation = 0,
 }: CharacterModelProps) {
   const inner = useRef<THREE.Group>(null);
-  const leftArm = useRef<THREE.Group>(null);
-  const rightArm = useRef<THREE.Group>(null);
-  const leftLeg = useRef<THREE.Group>(null);
-  const rightLeg = useRef<THREE.Group>(null);
   const celebrateStart = useRef(-10);
   const celebrateSeen = useRef(celebrate);
 
@@ -985,38 +632,21 @@ export default function CharacterModel({
     if (inner.current) {
       const hop = celebrating ? Math.sin((elapsed / 0.95) * Math.PI) * 0.3 : 0;
       const idleBob = isMoving ? Math.abs(Math.sin(t * 9)) * 0.04 : Math.sin(t * 1.8) * 0.02;
-      inner.current.position.y = (pose === 'sit' ? -0.17 : hop + idleBob);
+      inner.current.position.y = pose === 'sit' ? -0.17 : hop + idleBob;
       inner.current.rotation.y = celebrating ? (elapsed / 0.95) * Math.PI * 2 : 0;
+      inner.current.rotation.z = pose === 'cheer'
+        ? Math.sin(t * 4) * 0.05
+        : wave
+          ? Math.sin(t * 6) * 0.04
+          : 0;
     }
-    const swing = isMoving && pose === 'none' ? Math.sin(t * 9) * 0.62 : Math.sin(t * 1.6) * 0.05;
-    if (leftArm.current) leftArm.current.rotation.x = pose === 'none' ? swing : 0;
-    if (rightArm.current) {
-      rightArm.current.rotation.x = pose === 'none' ? -swing : 0;
-      if (pose === 'cheer') rightArm.current.rotation.z = -2.25 - Math.sin(t * 4) * 0.08;
-      else if (pose === 'peace') rightArm.current.rotation.z = -2.15 + Math.sin(t * 5) * 0.1;
-      else rightArm.current.rotation.z = wave ? -2.05 + Math.sin(t * 9) * 0.36 : 0;
-    }
-    if (leftArm.current) {
-      if (pose === 'cheer') leftArm.current.rotation.z = 2.25 + Math.sin(t * 4) * 0.08;
-      else if (pose === 'sit') leftArm.current.rotation.z = -0.45;
-      else leftArm.current.rotation.z = 0;
-    }
-    if (leftLeg.current) leftLeg.current.rotation.x = pose === 'sit' ? -1.4 : -swing * 0.8;
-    if (rightLeg.current) rightLeg.current.rotation.x = pose === 'sit' ? -1.35 : swing * 0.8;
   });
 
   const hairColor = HAIR_COLOR_HEX[appearance.hairColor] ?? HAIR_COLOR_HEX.chestnut;
 
   return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
     <group ref={inner}>
-      <Suspense fallback={<ProceduralCharacter
-        appearance={appearance}
-        hairColor={hairColor}
-        leftArm={leftArm}
-        rightArm={rightArm}
-        leftLeg={leftLeg}
-        rightLeg={rightLeg}
-      />}>
+      <Suspense fallback={null}>
         <ChibiBody appearance={appearance} hairColor={hairColor} />
       </Suspense>
     </group>
