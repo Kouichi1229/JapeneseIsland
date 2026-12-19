@@ -1,10 +1,19 @@
 import './globals.css';
 import Link from 'next/link';
 import Image from 'next/image';
+import { Noto_Sans_TC } from 'next/font/google';
 import ThemeSwitcher from '../components/layout/ThemeSwitcher';
 import SupportNav from '../components/layout/SupportNav';
 import { BgmProvider } from '../components/audio/BgmManager';
 import brandIcon from './icon.png';
+
+// 日系圓體缺少「啟」等繁中特有字；以 Noto Sans TC 作為完整繁中備援。
+const notoSansTC = Noto_Sans_TC({
+  subsets: ['latin'],
+  weight: ['400', '500', '700', '900'],
+  display: 'swap',
+  variable: '--font-noto-tc',
+});
 
 export const metadata = {
   title: {
@@ -17,7 +26,7 @@ export const metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-Hant" data-theme="milk-tea" className="font-tc">
+    <html lang="zh-Hant" data-theme="milk-tea" className={`font-tc ${notoSansTC.variable}`}>
       <body>
         <BgmProvider>
         <nav className="site-nav">

@@ -19,6 +19,7 @@ import {
 } from '../../data/cosmetics';
 import { islandShops } from '../../data/islandShops';
 import CharacterModel from './CharacterModel';
+import CosmeticThumbnail from './CosmeticThumbnail';
 import SouvenirCollectionModal from '../shop/SouvenirCollectionModal';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
 import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
@@ -26,7 +27,7 @@ import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
 function CameraLook() {
   const { camera } = useThree();
   useEffect(() => {
-    camera.lookAt(0, 0.72, 0);
+    camera.lookAt(0, 0.8, 0);
   }, [camera]);
   return null;
 }
@@ -50,6 +51,40 @@ function Turntable({
     if (group.current) group.current.rotation.y = spin.current.current;
   });
   return <group ref={group}>{children}</group>;
+}
+
+function CosmeticCard({
+  selected,
+  locked,
+  label,
+  hint,
+  thumbnail,
+  onClick,
+  eventLimited,
+}: {
+  selected: boolean;
+  locked?: boolean;
+  label: string;
+  hint?: string;
+  thumbnail: React.ReactNode;
+  onClick: () => void;
+  eventLimited?: boolean;
+}) {
+  return <button
+    type="button"
+    disabled={locked}
+    title={hint}
+    data-event-limited={eventLimited ? 'true' : undefined}
+    onClick={onClick}
+    className={`cosmetic-card w-28 shrink-0 snap-start ${selected ? 'selected' : ''} ${locked ? 'locked' : ''}`}
+  >
+    <span className="cosmetic-card-thumb relative block h-16 w-full overflow-hidden rounded-xl">
+      {thumbnail}
+      {locked && <span className="absolute inset-0 grid place-items-center rounded-xl bg-white/65 text-xl backdrop-blur-[1px]">🔒</span>}
+    </span>
+    <span className="line-clamp-2 w-full text-center text-[11px] font-bold leading-tight">{label}</span>
+    {locked && hint && <span className="line-clamp-2 w-full text-center text-[9px] font-medium leading-tight text-stone-500">{hint}</span>}
+  </button>;
 }
 
 function PreviewStage({ appearance, celebrate, mobile }: { appearance: CharacterAppearance; celebrate: number; mobile: boolean }) {
@@ -85,7 +120,7 @@ function PreviewStage({ appearance, celebrate, mobile }: { appearance: Character
     onPointerCancel={stop}
     onPointerLeave={stop}
   >
-    <Canvas shadows="percentage" dpr={canvasDpr(mobile)} camera={{ position: [0, 1.05, 2.9], fov: 34 }} gl={canvasGl(mobile)}>
+    <Canvas shadows="percentage" dpr={canvasDpr(mobile)} camera={{ position: [0, 1.15, 3.2], fov: 36 }} gl={canvasGl(mobile)}>
       <CameraLook />
       <ambientLight intensity={1.15} />
       <hemisphereLight args={['#fff6e6', '#9db39a', 1.2]} />
@@ -140,6 +175,7 @@ export default function CharacterCustomizerModal({
 }: CharacterCustomizerModalProps) {
   const mobile = useMobileViewport();
   const [tab, setTab] = useState<'wardrobe' | 'souvenirs'>('wardrobe');
+  const [wardrobeTab, setWardrobeTab] = useState<'hair' | 'headwear' | 'outfit' | 'pet'>('hair');
   const [celebrate, setCelebrate] = useState(0);
   const [saveInput, setSaveInput] = useState('');
   const [saveNotice, setSaveNotice] = useState('');
@@ -151,6 +187,7 @@ export default function CharacterCustomizerModal({
   useEffect(() => {
     if (!open) return;
     setTab('wardrobe');
+    setWardrobeTab('hair');
     setSaveNotice('');
   }, [open]);
 
@@ -203,125 +240,139 @@ export default function CharacterCustomizerModal({
     });
   };
 
+  const hairHex = HAIR_COLOR_OPTIONS.find((item) => item.value === appearance.hairColor)?.hex ?? '#6b4226';
+  const wardrobeTabs = [
+    { id: 'hair' as const, icon: '💇', label: '髮型與髮色' },
+    { id: 'headwear' as const, icon: '👒', label: '頭飾' },
+    { id: 'outfit' as const, icon: '👘', label: '服裝' },
+    { id: 'pet' as const, icon: '🐾', label: '小跟班' },
+  ];
+
   return <div className="daily-modal-backdrop customizer-backdrop" role="presentation" onClick={onClose}>
-    <section className="customizer-modal panel" role="dialog" aria-modal="true" aria-labelledby="customizer-title" onClick={(event) => event.stopPropagation()}>
+    <section className="customizer-modal customizer-shell panel" role="dialog" aria-modal="true" aria-labelledby="customizer-title" onClick={(event) => event.stopPropagation()}>
       <button className="daily-modal-close" onClick={onClose} aria-label="關閉">×</button>
-      <p className="eyebrow">ADVENTURER STUDIO · 免登入自動存檔</p>
-      <h2 id="customizer-title">👕 裝扮小人與收藏櫃</h2>
 
-      <PreviewStage appearance={appearance} celebrate={celebrate} mobile={mobile} />
+      <header className="shrink-0 pr-9">
+        <p className="eyebrow">ADVENTURER STUDIO · 免登入自動存檔</p>
+        <h2 id="customizer-title" className="!mb-1">👕 裝扮小人與收藏櫃</h2>
+      </header>
 
-      <div className="customizer-meta">
-        <span>🪙 {progress.coins} 金幣</span>
-        <span>👗 已解鎖 {progress.unlockedCosmetics.length} / {COSMETIC_ITEMS.length} 件</span>
-        <span>🎁 名產 {purchasedSouvenirs.length} / {islandShops.length}</span>
+      <div className="shrink-0">
+        <PreviewStage appearance={appearance} celebrate={celebrate} mobile={mobile} />
       </div>
 
-      <div className="customizer-tabs" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === 'wardrobe'} className={`customizer-tab ${tab === 'wardrobe' ? 'active' : ''}`} onClick={() => setTab('wardrobe')}>🎒 衣櫃與配件</button>
-        <button type="button" role="tab" aria-selected={tab === 'souvenirs'} className={`customizer-tab ${tab === 'souvenirs' ? 'active' : ''}`} onClick={() => setTab('souvenirs')}>🎁 和風伴手禮圖鑑冊（{purchasedSouvenirs.length} / {islandShops.length}）</button>
-      </div>
-
-      {tab === 'wardrobe' ? <>
-        <fieldset>
-          <legend>髮型（4 種基礎立體髮型）</legend>
-          <div className="cosmetic-grid">{HAIRSTYLE_OPTIONS.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              className={`cosmetic-chip ${appearance.hairStyle === item.value ? 'selected' : ''}`}
-              onClick={() => isHairstyleValue(item.value) && update({ ...appearance, hairStyle: item.value })}
-            >
-              <span>{item.icon} {item.label}</span>
-            </button>
-          ))}</div>
-        </fieldset>
-
-        <fieldset>
-          <legend>髮色</legend>
-          <div className="hair-color-row">{HAIR_COLOR_OPTIONS.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              className={`hair-color-chip ${appearance.hairColor === item.value ? 'selected' : ''}`}
-              onClick={() => isHairColorValue(item.value) && update({ ...appearance, hairColor: item.value })}
-            >
-              <i style={{ background: item.hex }} />{item.label}
-            </button>
-          ))}</div>
-        </fieldset>
-
-        <fieldset>
-          <legend>頭飾（答對題目、制霸島嶼或至各島商店解鎖）</legend>
-          <div className="cosmetic-grid">{headwearItems.map((item) => {
-            const unlocked = unlockedIds.has(item.id);
-            return <button
-              key={item.id}
-              type="button"
-              data-event-limited={item.eventLimited ? 'true' : undefined}
-              disabled={!unlocked}
-              title={item.unlockHint}
-              className={`cosmetic-chip ${appearance.headwear === item.value ? 'selected' : ''} ${unlocked ? '' : 'locked'}`}
-              onClick={() => unlocked && isHeadwearValue(item.value) && update({ ...appearance, headwear: item.value })}
-            >
-              <span>{unlocked ? item.icon : '🔒'} {item.label}</span>
-              {!unlocked && <small>{item.unlockHint}</small>}
-            </button>;
-          })}</div>
-        </fieldset>
-
-        <fieldset>
-          <legend>服裝（多層次立體剪裁，正面與背部皆有細節）</legend>
-          <div className="cosmetic-grid">{outfitItems.map((item) => {
-            const unlocked = unlockedIds.has(item.id);
-            const base = OUTFIT_ITEMS.find((outfit) => outfit.value === item.value);
-            return <button
-              key={item.id}
-              type="button"
-              data-event-limited={item.eventLimited ? 'true' : undefined}
-              disabled={!unlocked}
-              title={item.unlockHint}
-              className={`cosmetic-chip ${appearance.outfit === item.value ? 'selected' : ''} ${unlocked ? '' : 'locked'}`}
-              onClick={() => unlocked && isOutfitValue(item.value) && update({ ...appearance, outfit: item.value })}
-            >
-              <span>{unlocked ? item.icon : '🔒'} {item.label}</span>
-              {base && <small>{base.unlockHint}</small>}
-              {!unlocked && <small>{item.unlockHint}</small>}
-            </button>;
-          })}</div>
-        </fieldset>
-
-        <fieldset>
-          <legend>隨身小跟班</legend>
-          <div className="cosmetic-grid">{petItems.map((item) => {
-            const unlocked = unlockedIds.has(item.id);
-            return <button
-              key={item.id}
-              type="button"
-              data-event-limited={item.eventLimited ? 'true' : undefined}
-              disabled={!unlocked}
-              title={item.unlockHint}
-              className={`cosmetic-chip ${appearance.pet === item.value ? 'selected' : ''} ${unlocked ? '' : 'locked'}`}
-              onClick={() => unlocked && isPetValue(item.value) && update({ ...appearance, pet: item.value })}
-            >
-              <span>{unlocked ? item.icon : '🔒'} {item.label}</span>
-              {!unlocked && <small>{item.unlockHint}</small>}
-            </button>;
-          })}</div>
-        </fieldset>
-      </> : <SouvenirCollectionModal purchasedIds={purchasedSouvenirs} />}
-
-      <div className="savecode-box">
-        <div className="savecode-actions">
-          <button type="button" className="tag" onClick={copySaveCode}>📋 複製存檔代碼</button>
-          <input value={saveInput} onChange={(event) => setSaveInput(event.target.value)} placeholder="貼上 JLI1-... 存檔代碼還原進度" aria-label="存檔代碼" />
-          <button type="button" className="tag" onClick={applySaveCode}>📥 匯入</button>
+      <div className="customizer-scroll min-h-0 flex-1 overflow-y-auto pr-0.5">
+        <div className="customizer-meta">
+          <span>🪙 {progress.coins} 金幣</span>
+          <span>👗 已解鎖 {progress.unlockedCosmetics.length} / {COSMETIC_ITEMS.length} 件</span>
+          <span>🎁 名產 {purchasedSouvenirs.length} / {islandShops.length}</span>
         </div>
-        {saveNotice && <p className="savecode-notice">{saveNotice}</p>}
-        <p className="savecode-hint">金幣、已購買名產與已解鎖穿搭皆會同步存入 localStorage 與 JLI1- 存檔代碼。</p>
+
+        <div className="customizer-tabs" role="tablist">
+          <button type="button" role="tab" aria-selected={tab === 'wardrobe'} className={`customizer-tab ${tab === 'wardrobe' ? 'active' : ''}`} onClick={() => setTab('wardrobe')}>🎒 衣櫃與配件</button>
+          <button type="button" role="tab" aria-selected={tab === 'souvenirs'} className={`customizer-tab ${tab === 'souvenirs' ? 'active' : ''}`} onClick={() => setTab('souvenirs')}>🎁 和風伴手禮圖鑑冊（{purchasedSouvenirs.length} / {islandShops.length}）</button>
+        </div>
+
+        {tab === 'wardrobe' ? <>
+          <div className="customizer-category-tabs" role="tablist" aria-label="換裝分類">
+            {wardrobeTabs.map((item) => <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={wardrobeTab === item.id}
+              className={`customizer-category-tab ${wardrobeTab === item.id ? 'active' : ''}`}
+              onClick={() => setWardrobeTab(item.id)}
+            >
+              <span aria-hidden="true">{item.icon}</span>{item.label}
+            </button>)}
+          </div>
+
+          <div role="tabpanel">
+            {wardrobeTab === 'hair' && <div>
+              <div className="flex overflow-x-auto gap-3 pb-2 snap-x">
+                {HAIRSTYLE_OPTIONS.map((item) => <CosmeticCard
+                  key={item.value}
+                  selected={appearance.hairStyle === item.value}
+                  label={item.label}
+                  thumbnail={<CosmeticThumbnail kind="hair" value={item.value} hairColor={hairHex} />}
+                  onClick={() => isHairstyleValue(item.value) && update({ ...appearance, hairStyle: item.value })}
+                />)}
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold text-stone-600">髮色</span>
+                {HAIR_COLOR_OPTIONS.map((item) => <button
+                  key={item.value}
+                  type="button"
+                  className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold transition ${appearance.hairColor === item.value ? 'border-amber-500 bg-amber-50 text-amber-800' : 'border-stone-300 bg-white/70 text-stone-600'}`}
+                  onClick={() => isHairColorValue(item.value) && update({ ...appearance, hairColor: item.value })}
+                >
+                  <span className="h-4 w-4 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,.18)]" style={{ background: item.hex }} />{item.label}
+                </button>)}
+              </div>
+            </div>}
+
+            {wardrobeTab === 'headwear' && <div className="flex overflow-x-auto gap-3 pb-2 snap-x">
+              {headwearItems.map((item) => {
+                const unlocked = unlockedIds.has(item.id);
+                return <CosmeticCard
+                  key={item.id}
+                  selected={appearance.headwear === item.value}
+                  locked={!unlocked}
+                  label={item.label}
+                  hint={item.unlockHint}
+                  eventLimited={item.eventLimited}
+                  thumbnail={<CosmeticThumbnail kind="headwear" value={item.value} />}
+                  onClick={() => unlocked && isHeadwearValue(item.value) && update({ ...appearance, headwear: item.value })}
+                />;
+              })}
+            </div>}
+
+            {wardrobeTab === 'outfit' && <div className="flex overflow-x-auto gap-3 pb-2 snap-x">
+              {outfitItems.map((item) => {
+                const unlocked = unlockedIds.has(item.id);
+                return <CosmeticCard
+                  key={item.id}
+                  selected={appearance.outfit === item.value}
+                  locked={!unlocked}
+                  label={item.label}
+                  hint={item.unlockHint}
+                  eventLimited={item.eventLimited}
+                  thumbnail={<CosmeticThumbnail kind="outfit" value={item.value} />}
+                  onClick={() => unlocked && isOutfitValue(item.value) && update({ ...appearance, outfit: item.value })}
+                />;
+              })}
+            </div>}
+
+            {wardrobeTab === 'pet' && <div className="flex overflow-x-auto gap-3 pb-2 snap-x">
+              {petItems.map((item) => {
+                const unlocked = unlockedIds.has(item.id);
+                return <CosmeticCard
+                  key={item.id}
+                  selected={appearance.pet === item.value}
+                  locked={!unlocked}
+                  label={item.label}
+                  hint={item.unlockHint}
+                  eventLimited={item.eventLimited}
+                  thumbnail={<CosmeticThumbnail kind="pet" value={item.value} />}
+                  onClick={() => unlocked && isPetValue(item.value) && update({ ...appearance, pet: item.value })}
+                />;
+              })}
+            </div>}
+          </div>
+        </> : <SouvenirCollectionModal purchasedIds={purchasedSouvenirs} />}
+
+        <details className="savecode-box customizer-savecode">
+          <summary>💾 存檔代碼 / 匯入</summary>
+          <div className="savecode-actions mt-2">
+            <button type="button" className="tag" onClick={copySaveCode}>📋 複製存檔代碼</button>
+            <input value={saveInput} onChange={(event) => setSaveInput(event.target.value)} placeholder="貼上 JLI1-... 存檔代碼還原進度" aria-label="存檔代碼" />
+            <button type="button" className="tag" onClick={applySaveCode}>📥 匯入</button>
+          </div>
+          {saveNotice && <p className="savecode-notice">{saveNotice}</p>}
+        </details>
       </div>
 
-      <div className="customizer-footer">
+      <div className="customizer-footer shrink-0">
         <button type="button" className="random-outfit-button" onClick={randomOutfit}>🎲 隨機搭配（已解鎖）</button>
         <button type="button" className="customizer-done-button" onClick={onClose}>完成</button>
       </div>

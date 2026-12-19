@@ -94,7 +94,7 @@ export default function OnboardingModal({ open, onClose }: { open: boolean; onCl
             <small>陪你日語旅行成長</small>
           </span>
         </span>
-        <span className="onboarding-step-count">第 {step + 1} / {STEPS.length} 步</span>
+        <span className="onboarding-step-count whitespace-nowrap shrink-0">第 {step + 1} / {STEPS.length} 步</span>
       </header>
 
       <div className="onboarding-illustration" aria-hidden="true">
