@@ -74,57 +74,71 @@ export default function TemizuSequence({ onComplete }: TemizuSequenceProps) {
     if (next.length === TEMIZU_STEPS.length) playDangoChime();
   }, [complete, current.id, current.instructionZh, current.nameZh, done]);
 
-  return <section className="shrine-ritual-panel" aria-label="手水舍順序練習">
-    <header className="shrine-ritual-head">
-      <p className="eyebrow">TEMIZU · 手水舎</p>
-      <h3>手水舍：用 3D 竹勺依序潔淨身心</h3>
-      <p className="shrine-ritual-copy">拖曳水盤上方的竹製柄杓，依序淋左手、淋右手、漱口，最後立起勺柄。水面上的藍色水波光環與步驟標示牌會引導落水位置，也可以直接點擊下方步驟。</p>
-    </header>
+  return <section className="shrine-ritual-panel temizu-panel" aria-label="手水舍順序練習">
+    <div className="shrine-ritual-visual">
+      <header className="shrine-ritual-head">
+        <p className="eyebrow">TEMIZU · 手水舎</p>
+        <h3>手水舍：用 3D 竹勺依序潔淨身心</h3>
+        <p className="shrine-ritual-copy">拖曳水盤上方的竹製柄杓，依序淋左手、淋右手、漱口，最後立起勺柄。水面上的藍色水波光環與步驟標示牌會引導落水位置，也可以直接點擊下方步驟。</p>
+      </header>
 
-    <div className="temizu-stage-wrap">
-      <Temizu3DStage
-        mobile={mobile}
-        currentStepId={complete ? null : current.id}
-        pourEvent={pourEvent}
-        onAct={act}
-      />
-      <div className="temizu-hud" aria-live="polite">
-        <p className="temizu-hud-step">{complete ? "✓ 手水完成" : <>步驟 {current.order}／4・<span className="font-jp" lang="ja">{current.nameJa}</span></>}</p>
-        <p className="temizu-hud-instruction">{complete ? "身心已潔淨，前往拜殿。" : current.instructionZh}</p>
-        <p className="temizu-hud-tip">🖱️ 拖曳或點擊竹勺；手機可直接觸控拖曳。</p>
+      <div className="temizu-stage-wrap">
+        <Temizu3DStage
+          mobile={mobile}
+          currentStepId={complete ? null : current.id}
+          pourEvent={pourEvent}
+          onAct={act}
+        />
+        <div className="temizu-hud" aria-live="polite">
+          <p className="temizu-hud-step">{complete ? "✓ 手水完成" : <>步驟 {current.order}／4・<span className="font-jp" lang="ja">{current.nameJa}</span></>}</p>
+          <p className="temizu-hud-instruction">{complete ? "身心已潔淨，前往拜殿。" : current.instructionZh}</p>
+          <p className="temizu-hud-tip">🖱️ 拖曳或點擊竹勺；手機可直接觸控拖曳。</p>
+        </div>
+        <span className={`temizu-drag-badge ${complete ? "is-hidden" : ""}`} aria-hidden="true">
+          {mobile ? "👆 拖曳竹勺" : "🖱️ 拖曳竹勺"}
+        </span>
       </div>
-      <span className={`temizu-drag-badge ${complete ? "is-hidden" : ""}`} aria-hidden="true">
-        {mobile ? "👆 拖曳竹勺" : "🖱️ 拖曳竹勺"}
-      </span>
     </div>
 
-    <ol className="shrine-temizu-steps">
-      {TEMIZU_STEPS.map((step) => {
-        const isDone = done.includes(step.id);
-        const isCurrent = !complete && step.id === current.id;
-        return <li key={step.id}>
-          <button
-            type="button"
-            className={`shrine-temizu-step ${isDone ? "is-done" : ""} ${isCurrent ? "is-current" : ""}`}
-            aria-pressed={isDone}
-            onClick={() => act(step.id)}
-          >
-            <span className="shrine-step-index">{isDone ? "✓" : step.order}</span>
-            <span className="shrine-step-body">
-              <strong lang="ja" className="font-jp">{step.nameJa}</strong>
-              <small>{step.nameZh}・{step.instructionZh}</small>
-            </span>
-          </button>
-        </li>;
-      })}
-    </ol>
+    <div className="shrine-ritual-controls">
+      <ol className="shrine-temizu-steps">
+        {TEMIZU_STEPS.map((step) => {
+          const isDone = done.includes(step.id);
+          const isCurrent = !complete && step.id === current.id;
+          return <li key={step.id}>
+            <button
+              type="button"
+              className={`shrine-temizu-step ${isDone ? "is-done" : ""} ${isCurrent ? "is-current" : ""}`}
+              aria-pressed={isDone}
+              onClick={() => act(step.id)}
+            >
+              <span className="shrine-step-index">{isDone ? "✓" : step.order}</span>
+              <span className="shrine-step-body">
+                <strong lang="ja" className="font-jp">{step.nameJa}</strong>
+                <small>{step.nameZh}・{step.instructionZh}</small>
+              </span>
+            </button>
+          </li>;
+        })}
+      </ol>
 
-    {hint && <p className="shrine-npc-hint" role="status">💬 {hint}</p>}
-    {!hint && !complete && <p className="shrine-npc-hint is-quiet">💬 {SHRINE_NPC_NAME_ZH}：現在請「{current.nameZh}」，水勺會引導你。</p>}
-    {complete && <div className="shrine-ritual-done" role="status">
-      <strong>✨ 手水完成</strong>
-      <p>身心已潔淨，接著沿參道走向拜殿。{mistakes > 0 ? `（途中修正了 ${mistakes} 次順序，沒有扣任何進度。）` : ""}</p>
-      <button type="button" className="shrine-primary-button" onClick={onComplete}>前往拜殿 →</button>
-    </div>}
+      {hint && <p className="shrine-npc-hint" role="status">💬 {hint}</p>}
+      {!hint && !complete && <p className="shrine-npc-hint is-quiet">💬 {SHRINE_NPC_NAME_ZH}：現在請「{current.nameZh}」，水勺會引導你。</p>}
+      {complete && <div className="shrine-ritual-done" role="status">
+        <strong>✨ 手水完成</strong>
+        <p>身心已潔淨，接著沿參道走向拜殿。{mistakes > 0 ? `（途中修正了 ${mistakes} 次順序，沒有扣任何進度。）` : ""}</p>
+      </div>}
+
+      <div className="shrine-ritual-cta">
+        <button
+          type="button"
+          className="shrine-primary-button shrine-cta-button"
+          onClick={onComplete}
+          disabled={!complete}
+        >
+          {complete ? "前往拜殿 ➡️" : "完成 4 步驟後前往拜殿"}
+        </button>
+      </div>
+    </div>
   </section>;
 }
