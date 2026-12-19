@@ -34,12 +34,10 @@ const CHIBI_HEIGHT = 1.45;
 const HEAD_REGION_RATIO = 0.44;
 // GLB 節點本身已帶 +90° Y 旋轉，再轉 -90° 可讓臉部精準面向相機 +Z。
 const CHIBI_YAW = -Math.PI / 2;
-const ARM_DOWN_ANGLE = (52 * Math.PI) / 180;
-
-type WalkUniforms = {
-  uTime: { value: number };
-  uMove: { value: number };
-};
+const ARM_DOWN_ANGLE = (45 * Math.PI) / 180;
+// 肩關節樞紐：以素體高度換算，精準落在手臂頂端的肩膀位置。
+const SHOULDER_X_RATIO = 0.115;
+const SHOULDER_Y_RATIO = 0.535;
 
 function chibiLegColor(outfit: CharacterOutfit) {
   switch (outfit) {
@@ -83,7 +81,7 @@ type ChibiBodyResult = {
  * 將 chibi-base.glb 正規化為 1.45 單位高、腳底對齊 y=0，並依高度／位置寫入頂點顏色。
  * 只使用 GLB 素體：頭部套用膚色，軀幹與四肢套用服裝主色／副色，不再疊加程式幾何身體。
  */
-function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance, walkUniforms: WalkUniforms): ChibiBodyResult {
+function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance): ChibiBodyResult {
   const clone = scene.clone(true);
   clone.rotation.y = CHIBI_YAW;
   clone.updateMatrixWorld(true);
@@ -152,27 +150,13 @@ function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance, 
   const belt = new THREE.Color(chibiBeltColor(appearance.outfit));
   const shoe = new THREE.Color(appearance.outfit === 'sunset-hoodie' ? '#f4f1e8' : '#6b4a35');
   const bodyMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0 });
-  if (!hasSkinnedMesh) {
-    bodyMaterial.onBeforeCompile = (shader) => {
-      shader.uniforms.uWalkTime = walkUniforms.uTime;
-      shader.uniforms.uWalkAmount = walkUniforms.uMove;
-      shader.vertexShader = `attribute float aSwingWeight;\nattribute float aSwingSide;\nuniform float uWalkTime;\nuniform float uWalkAmount;\n${shader.vertexShader}`;
-      shader.vertexShader = shader.vertexShader.replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-        float chibiWalkSwing = sin(uWalkTime * 9.0) * aSwingSide * aSwingWeight * 0.055 * uWalkAmount;
-        transformed.z += chibiWalkSwing;`,
-      );
-    };
-    bodyMaterial.customProgramCacheKey = () => 'chibi-walk-swing';
-  }
 
   const armMinY = height * 0.385;
   const armMaxY = height * 0.54;
-  const armPivotX = height * 0.09;
-  const armPivotY = height * 0.46;
+  const shoulderX = height * SHOULDER_X_RATIO;
+  const shoulderY = height * SHOULDER_Y_RATIO;
   const shoulderStart = height * 0.07;
-  const shoulderEnd = height * 0.125;
+  const shoulderEnd = height * 0.16;
   const cuffStart = height * 0.23;
   const handStart = height * 0.30;
   const beltStart = height * 0.42;
@@ -185,8 +169,6 @@ function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance, 
     const inverseMatrix = new THREE.Matrix4().copy(mesh.matrixWorld).invert();
     const vertex = new THREE.Vector3();
     const colors = new Float32Array(localPosition.count * 3);
-    const swingWeights = new Float32Array(localPosition.count);
-    const swingSides = new Float32Array(localPosition.count);
     for (let i = 0; i < localPosition.count; i += 1) {
       vertex.fromBufferAttribute(localPosition, i).applyMatrix4(mesh.matrixWorld);
       const ox = vertex.x;
@@ -207,33 +189,23 @@ function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance, 
       colors[i * 3 + 1] = color.g;
       colors[i * 3 + 2] = color.b;
 
-      if (isArm) {
+      if (isArm && !hasSkinnedMesh) {
+        // 以原始頂點資料一次性旋轉手臂：每個頂點各自繞肩膀樞紐 (±shoulderX, shoulderY, 0)
+        // 旋轉，頂點到樞紐的距離不變（手臂不會被拉長），只向下微垂 45°。
         const side = ox >= 0 ? 1 : -1;
-        const weight = THREE.MathUtils.smoothstep(ax, shoulderStart, shoulderEnd)
-          * THREE.MathUtils.smoothstep(oy, armMinY, armMinY + height * 0.04)
-          * (1 - THREE.MathUtils.smoothstep(oy, armMaxY - height * 0.04, armMaxY));
-        swingWeights[i] = weight;
-        swingSides[i] = -side;
-        if (!hasSkinnedMesh && weight > 0) {
-          const pivotX = side * armPivotX;
-          const dx = ox - pivotX;
-          const dy = oy - armPivotY;
-          const angle = -side * ARM_DOWN_ANGLE * weight;
-          const cos = Math.cos(angle);
-          const sin = Math.sin(angle);
-          vertex.set(pivotX + dx * cos - dy * sin, armPivotY + dx * sin + dy * cos, oz).applyMatrix4(inverseMatrix);
-          localPosition.setXYZ(i, vertex.x, vertex.y, vertex.z);
-        }
-      } else if (oy < beltStart) {
-        const legWeight = 1 - THREE.MathUtils.smoothstep(oy, legStart, beltStart);
-        swingWeights[i] = legWeight * 0.9;
-        swingSides[i] = ox >= 0 ? 1 : -1;
+        const pivotX = side * shoulderX;
+        const dx = ox - pivotX;
+        const dy = oy - shoulderY;
+        const weight = THREE.MathUtils.smoothstep(ax, shoulderStart, shoulderEnd);
+        const angle = -side * ARM_DOWN_ANGLE * weight;
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        vertex.set(pivotX + dx * cos - dy * sin, shoulderY + dx * sin + dy * cos, oz).applyMatrix4(inverseMatrix);
+        localPosition.setXYZ(i, vertex.x, vertex.y, vertex.z);
       }
     }
     localPosition.needsUpdate = true;
     geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    geometry.setAttribute('aSwingWeight', new THREE.BufferAttribute(swingWeights, 1));
-    geometry.setAttribute('aSwingSide', new THREE.BufferAttribute(swingSides, 1));
     geometry.computeVertexNormals();
     mesh.material = bodyMaterial;
   });
@@ -244,23 +216,15 @@ function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance, 
 function ChibiBody({
   appearance,
   hairColor,
-  walkRef,
 }: {
   appearance: CharacterAppearance;
   hairColor: string;
-  walkRef: React.MutableRefObject<number>;
 }) {
   const { scene } = useGLTF(CHIBI_HEAD_URL);
-  const walkUniforms = useRef<WalkUniforms>({ uTime: { value: 0 }, uMove: { value: 0 } });
   const { object: body, headCenter, headRadius, height, headStartY } = useMemo(
-    () => buildChibiBody(scene, appearance, walkUniforms.current),
+    () => buildChibiBody(scene, appearance),
     [scene, appearance],
   );
-
-  useFrame(({ clock }, delta) => {
-    walkUniforms.current.uTime.value = clock.elapsedTime;
-    walkUniforms.current.uMove.value = THREE.MathUtils.damp(walkUniforms.current.uMove.value, walkRef.current, 9, delta);
-  });
 
   useEffect(() => () => {
     body.traverse((child) => {
@@ -276,7 +240,7 @@ function ChibiBody({
 
   return <>
     <primitive object={body} />
-    <CharacterClothing outfit={appearance.outfit} walkUniforms={walkUniforms.current} height={height} headStartY={headStartY} />
+    <CharacterClothing outfit={appearance.outfit} height={height} headStartY={headStartY} />
     <group position={headCenter}>
       <group scale={headScale}>
         <CharacterFace />
@@ -593,19 +557,28 @@ export default function CharacterModel({
     const walkTarget = isMoving && !celebrating && !wave && pose === 'none' ? 1 : 0;
     walkAmount.current = THREE.MathUtils.damp(walkAmount.current, walkTarget, 9, delta);
     const walk = walkAmount.current;
-    const stepPhase = t * 9;
-    if (inner.current) {
-      const hop = celebrating ? Math.sin((elapsed / 0.95) * Math.PI) * 0.3 : 0;
-      const walkBob = Math.abs(Math.sin(stepPhase)) * 0.06 * walk;
-      const idleBob = Math.sin(t * 1.8) * 0.02 * (1 - walk);
-      inner.current.position.y = pose === 'sit' ? -0.17 : hop + walkBob + idleBob;
-      inner.current.rotation.y = celebrating ? (elapsed / 0.95) * Math.PI * 2 : 0;
-      inner.current.rotation.z = pose === 'cheer'
-        ? Math.sin(t * 4) * 0.05
-        : wave
-          ? Math.sin(t * 6) * 0.04
-          : Math.sin(stepPhase) * 0.05 * walk;
-    }
+    if (!inner.current) return;
+
+    // 動森風「整體 Q 彈小碎步」：只動外層 group 的 position／rotation，完全不碰模型頂點。
+    const phase = t * 11;
+    const hop = celebrating ? Math.sin((elapsed / 0.95) * Math.PI) * 0.3 : 0;
+    const bounce = Math.abs(Math.sin(phase)) * 0.07 * walk;
+    const breath = Math.sin(t * 1.8) * 0.015 * (1 - walk);
+    const targetY = (pose === 'sit' ? -0.17 : 0) + hop + bounce + breath;
+    const targetTilt = 0.05 * walk;
+    const targetSway = pose === 'cheer'
+      ? Math.sin(t * 4) * 0.05
+      : wave
+        ? Math.sin(t * 6) * 0.04
+        : Math.sin(phase) * 0.07 * walk;
+    const targetYaw = celebrating ? (elapsed / 0.95) * Math.PI * 2 : Math.sin(phase) * 0.06 * walk;
+
+    // 停下時以 lerp 平滑收斂回站立原位，僅保留輕微呼吸起伏。
+    const settle = 1 - Math.exp(-delta * 14);
+    inner.current.position.y = THREE.MathUtils.lerp(inner.current.position.y, targetY, settle);
+    inner.current.rotation.x = THREE.MathUtils.lerp(inner.current.rotation.x, targetTilt, settle);
+    inner.current.rotation.z = THREE.MathUtils.lerp(inner.current.rotation.z, targetSway, settle);
+    inner.current.rotation.y = THREE.MathUtils.lerp(inner.current.rotation.y, targetYaw, settle);
   });
 
   const hairColor = HAIR_COLOR_HEX[appearance.hairColor] ?? HAIR_COLOR_HEX.chestnut;
@@ -613,7 +586,7 @@ export default function CharacterModel({
   return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
     <group ref={inner}>
       <Suspense fallback={null}>
-        <ChibiBody appearance={appearance} hairColor={hairColor} walkRef={walkAmount} />
+        <ChibiBody appearance={appearance} hairColor={hairColor} />
       </Suspense>
     </group>
     {showPet && appearance.pet !== 'none' && <PetCompanion pet={appearance.pet} />}

@@ -1,0 +1,44 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+
+const PORTRAIT_PHONE_QUERY = '(orientation: portrait) and (max-width: 767px)';
+
+/**
+ * 手機直向時的統一遊玩姿勢引導：提示玩家橫放手機進入掌上遊戲機視野。
+ * 「暫時維持直向」只關閉本次提示，轉回橫向再轉直向時會重新提醒。
+ */
+export default function LandscapeGate() {
+  const [portraitPhone, setPortraitPhone] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia(PORTRAIT_PHONE_QUERY);
+    const update = () => {
+      setPortraitPhone(media.matches);
+      if (!media.matches) setDismissed(false);
+    };
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  if (!portraitPhone || dismissed) return null;
+
+  return <div className="landscape-gate" role="dialog" aria-modal="true" aria-labelledby="landscape-gate-title">
+    <div className="landscape-gate-card">
+      <div className="landscape-gate-icon" aria-hidden="true">
+        <span className="landscape-gate-phone">📱</span>
+        <span className="landscape-gate-rotate">🔄</span>
+      </div>
+      <p className="landscape-gate-kicker">LANDSCAPE GAME MODE</p>
+      <h2 id="landscape-gate-title" lang="ja">請將手機橫放</h2>
+      <p className="landscape-gate-copy">
+        體驗《太陽島ポカポカ》最佳 3D 掌上遊戲機視野：左手搖桿移動、右手滑動轉鏡頭。
+      </p>
+      <button type="button" className="landscape-gate-dismiss" onClick={() => setDismissed(true)}>
+        暫時維持直向
+      </button>
+    </div>
+  </div>;
+}

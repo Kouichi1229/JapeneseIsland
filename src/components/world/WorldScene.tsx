@@ -3096,7 +3096,7 @@ function Lighthouse({ theme }: { theme: WorldTheme }) {
   </group>;
 }
 
-function Bunny({ phase, onInteract }: { phase: number; onInteract: () => void }) {
+function Bunny({ phase, onInteract, tapEnabled = true }: { phase: number; onInteract: () => void; tapEnabled?: boolean }) {
   const ref = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     if (!ref.current) return;
@@ -3105,7 +3105,7 @@ function Bunny({ phase, onInteract }: { phase: number; onInteract: () => void })
     ref.current.position.y = 0.55 + Math.abs(Math.sin(t * 2)) * 0.06;
     ref.current.rotation.y = Math.cos(t) > 0 ? 0 : Math.PI;
   });
-  return <group ref={ref} scale={0.38} onClick={(event) => { event.stopPropagation(); onInteract(); }} onPointerOver={() => { document.body.style.cursor = 'pointer'; }} onPointerOut={() => { document.body.style.cursor = 'auto'; }}>
+  return <group ref={ref} scale={0.38} onClick={tapEnabled ? (event) => { event.stopPropagation(); onInteract(); } : undefined} onPointerOver={() => { document.body.style.cursor = 'pointer'; }} onPointerOut={() => { document.body.style.cursor = 'auto'; }}>
     <mesh position={[0, 0.25, 0]}><dodecahedronGeometry args={[0.34, 0]} /><meshStandardMaterial color="#f4eee4" flatShading /></mesh>
     <mesh position={[0.23, 0.51, 0]}><icosahedronGeometry args={[0.22, 0]} /><meshStandardMaterial color="#fff8ee" /></mesh>
     <mesh position={[0.12, 0.8, -0.08]}><capsuleGeometry args={[0.05, 0.32, 3, 4]} /><meshStandardMaterial color="#f5efe4" /></mesh>
@@ -3120,10 +3120,10 @@ export const NPC_LINES: Record<string, string[]> = {
   'keigo-island': ['ようこそ！對方的動作用尊敬語，自己的動作用謙讓語。', '商務場合先確認動作主體，再選擇敬語形式。'],
 };
 
-function TownNpc({ position, kind, onSpeak }: { position: [number, number, number]; kind: 'miko' | 'villager'; onSpeak: () => void }) {
+function TownNpc({ position, kind, onSpeak, tapEnabled = true }: { position: [number, number, number]; kind: 'miko' | 'villager'; onSpeak: () => void; tapEnabled?: boolean }) {
   const arm = useRef<THREE.Group>(null);
   useFrame(({ clock }) => { if (arm.current) arm.current.rotation.z = Math.sin(clock.elapsedTime * 2.8) * 0.5 - 0.35; });
-  return <group position={position} onClick={(event) => { event.stopPropagation(); onSpeak(); }} onPointerOver={() => { document.body.style.cursor = 'pointer'; }} onPointerOut={() => { document.body.style.cursor = 'auto'; }}>
+  return <group position={position} onClick={tapEnabled ? (event) => { event.stopPropagation(); onSpeak(); } : undefined} onPointerOver={() => { document.body.style.cursor = 'pointer'; }} onPointerOut={() => { document.body.style.cursor = 'auto'; }}>
     <mesh position={[0, 0.63, 0]}><coneGeometry args={[0.3, 0.8, 5]} /><meshStandardMaterial color={kind === 'miko' ? '#faf4e8' : '#bd5945'} roughness={0.88} flatShading /></mesh>
     <mesh position={[0, 1.18, 0]}><sphereGeometry args={[0.23, 7, 6]} /><meshStandardMaterial color="#f0c7a2" flatShading /></mesh>
     <mesh position={[0, 1.34, -0.03]}><sphereGeometry args={[0.245, 7, 5, 0, Math.PI * 2, 0, Math.PI * 0.55]} /><meshStandardMaterial color="#292733" flatShading /></mesh>
@@ -3132,10 +3132,10 @@ function TownNpc({ position, kind, onSpeak }: { position: [number, number, numbe
   </group>;
 }
 
-function DailyBottle({ position, onOpen, modalOpen }: { position: [number, number, number]; onOpen: () => void; modalOpen: boolean }) {
+function DailyBottle({ position, onOpen, modalOpen, tapEnabled = true }: { position: [number, number, number]; onOpen: () => void; modalOpen: boolean; tapEnabled?: boolean }) {
   const glow = useRef<THREE.Group>(null);
   useFrame(({ clock }) => { if (glow.current) { glow.current.rotation.y += 0.008; glow.current.position.y = position[1] + Math.sin(clock.elapsedTime * 2) * 0.09; } });
-  return <group ref={glow} position={position} onClick={(event) => { event.stopPropagation(); onOpen(); }} onPointerOver={() => { document.body.style.cursor = 'pointer'; }} onPointerOut={() => { document.body.style.cursor = 'auto'; }}>
+  return <group ref={glow} position={position} onClick={tapEnabled ? (event) => { event.stopPropagation(); onOpen(); } : undefined} onPointerOver={() => { document.body.style.cursor = 'pointer'; }} onPointerOut={() => { document.body.style.cursor = 'auto'; }}>
     <mesh position={[0, 0.3, 0]} rotation={[0, 0, Math.PI]}><cylinderGeometry args={[0.16, 0.23, 0.55, 7]} /><meshStandardMaterial color="#4cb6c5" roughness={0.34} metalness={0.16} emissive="#23a9bc" emissiveIntensity={0.55} /></mesh>
     <mesh position={[0, 0.68, 0]}><cylinderGeometry args={[0.09, 0.09, 0.17, 6]} /><meshStandardMaterial color="#c58d49" roughness={0.7} /></mesh>
     <mesh position={[0, 0.03, 0]}><torusGeometry args={[0.45, 0.045, 5, 20]} /><meshStandardMaterial color="#ffe27a" emissive="#ffcf42" emissiveIntensity={1.8} /></mesh>
@@ -3227,6 +3227,8 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
   const spots = useMemo(() => resolveIslandSpots(item), [item]);
   const [guideX, guideZ] = islandNpcPosition(radius, item);
   const naturalSpotSet = useMemo(() => new Set(item.spots.map((spot) => spot.id)), [item.spots]);
+  // 手機觸控模式：關閉 3D 建築／景點的遠距離點擊，只保留頭頂 2D 浮動標籤與右下角情境大按鈕。
+  const tapVisit = (spot: IslandSpot) => { if (!mobile) onVisitSpot(spot); };
   const groundTint = useMemo(() => {
     if (!night) return seasonStyle.grass;
     return `#${new THREE.Color(seasonStyle.grass).multiplyScalar(0.46).lerp(new THREE.Color('#2c4a6b'), 0.3).getHexString()}`;
@@ -3240,11 +3242,12 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
   <group ref={root} position={[x, y, z]} scale={float ? [1, 0.94 + (index % 3) * 0.07, 1] : [1, 1, 1]}
     onClick={(event) => {
       event.stopPropagation();
+      if (mobile) return;
       if (onGroundClick) { onGroundClick(event.point.x, event.point.z); return; }
       playIslandTap();
       onTravel(item.id);
     }}
-    onDoubleClick={(event) => { event.stopPropagation(); onEnterWalk?.(item.id); }}
+    onDoubleClick={mobile ? undefined : (event) => { event.stopPropagation(); onEnterWalk?.(item.id); }}
     onPointerOver={(event) => { event.stopPropagation(); setHover(true); document.body.style.cursor = 'pointer'; }}
     onPointerOut={() => { setHover(false); document.body.style.cursor = 'auto'; }}>
     {/* 島體基座：草地直接鋪在岩層圓柱上，中央不再有多餘的低面數錐體山丘 */}
@@ -3257,33 +3260,33 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
     {spots.map((spot) => {
       if (spot.id === 'particle-spot-2') {
         return <group key={spot.id}>
-          <MiyajimaMountain night={night} onVisit={() => onVisitSpot(spot)} />
-          <MiyajimaSummitMarker spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} />
+          <MiyajimaMountain night={night} onVisit={() => tapVisit(spot)} />
+          <MiyajimaSummitMarker spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => tapVisit(spot)} />
         </group>;
       }
       if (item.id === 'kana-island') {
-        return <KanaSpotMarker key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} />;
+        return <KanaSpotMarker key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => tapVisit(spot)} />;
       }
       if (item.id === 'reason-island') {
-        return <ThemedSpotMarker key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])}>
+        return <ThemedSpotMarker key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => tapVisit(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])}>
           <FukuiSpotProp spotId={spot.id} night={night} />
         </ThemedSpotMarker>;
       }
       if (item.id === 'voice-island') {
         // 海地獄、金鱗湖與九重夢大吊橋各只有一座，實體模型由島嶼地標提供，打卡點僅標示位置。
-        return <ThemedSpotMarker key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])} />;
+        return <ThemedSpotMarker key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => tapVisit(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])} />;
       }
       if (item.id === 'keigo-island' || item.id === 'conjecture-island') {
         // 兼六園與台場的實景（霞ヶ池、雪吊松、自由女神、彩虹大橋）全部由地標提供，
         // 打卡點只標示位置，避免同一座水池／燈籠／雕像在島上重複出現。
-        return <ThemedSpotMarker key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])} />;
+        return <ThemedSpotMarker key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => tapVisit(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])} />;
       }
       if (item.landmarkType === 'fuji-shrine') {
         // 淺間大社、白絲瀑布與山頂奧宮的實景全部由富士山島地標提供，
         // 打卡點只標示位置，島上不再出現重複的迷你紅鳥居與黑色方塊碑。
-        return <ThemedSpotMarker key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])} />;
+        return <ThemedSpotMarker key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => tapVisit(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])} />;
       }
-      return <SpotLandmarkMesh key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => onVisitSpot(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])} />;
+      return <SpotLandmarkMesh key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => tapVisit(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])} />;
     })}
     {!natural && item.landmarkType !== 'energy-dome' && !['keigo-island', 'conjecture-island'].includes(item.id) && [[-radius * 0.78, 0.58, -radius * 0.04], [radius * 0.78, 0.58, -radius * 0.04]].map((position, i) => <Lantern key={`season-lantern-${i}`} position={position as [number, number, number]} night={night || mastered} />)}
     {natural && night && <Fireflies position={[0, 0.62, 0]} radius={radius * 0.7} count={mobile ? 12 : 22} />}
@@ -3298,13 +3301,13 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
     {walkMode && item.id === 'kana-island' && onEnterKyotoSlope && <KyotoSlopePortal modalOpen={modalOpen} onEnter={onEnterKyotoSlope} />}
     {item.landmarkType !== 'energy-dome' && <SeasonalParticles season={item.season} radius={radius} theme={theme} mobile={mobile} />}
     {item.landmarkType === 'nara-pagoda' && <FallingLeaves />}
-    {['kana-island', 'reason-island', 'adjective-island', 'onomatopoeia-island'].includes(item.id) && <Bunny phase={index} onInteract={() => onPetInteract?.()} />}
+    {['kana-island', 'reason-island', 'adjective-island', 'onomatopoeia-island'].includes(item.id) && <Bunny phase={index} onInteract={() => onPetInteract?.()} tapEnabled={!mobile} />}
     {hasGuide && <>
-      <TownNpc position={[guideX, 0.58, guideZ]} kind={['kana-island', 'particle-island', 'keigo-island'].includes(item.id) ? 'miko' : 'villager'} onSpeak={() => onNpcSpeak?.(item.id)} />
+      <TownNpc position={[guideX, 0.58, guideZ]} kind={['kana-island', 'particle-island', 'keigo-island'].includes(item.id) ? 'miko' : 'villager'} onSpeak={() => onNpcSpeak?.(item.id)} tapEnabled={!mobile} />
       {npcConversation?.islandId === item.id && <NpcSpeechBubble position={[guideX + 0.6, 2.6, guideZ]} distanceFactor={13}>{npcConversation.line}</NpcSpeechBubble>}
     </>}
-    {dailyBottleVisible && item.id === 'particle-island' && <DailyBottle position={[radius * 0.16, 0.68, radius * 0.52]} onOpen={() => onOpenBottle?.()} modalOpen={modalOpen} />}
-    {shop && shopSpot && <SouvenirShopBooth shop={shop} position={shopSpot} theme={theme} modalOpen={modalOpen} onOpen={() => onOpenShop?.(item.id)} />}
+    {dailyBottleVisible && item.id === 'particle-island' && <DailyBottle position={[radius * 0.16, 0.68, radius * 0.52]} onOpen={() => onOpenBottle?.()} modalOpen={modalOpen} tapEnabled={!mobile} />}
+    {shop && shopSpot && <SouvenirShopBooth shop={shop} position={shopSpot} theme={theme} modalOpen={modalOpen} onOpen={() => onOpenShop?.(item.id)} tapEnabled={!mobile} />}
     {completion > 0 && completion < 100 && <group position={[radius * 0.66, 0.58, -radius * 0.12]}><mesh position={[0, 0.62, 0]}><cylinderGeometry args={[0.035, 0.045, 1.25, 5]} /><meshStandardMaterial color="#68462d" /></mesh><mesh position={[0.23, 0.96, 0]}><coneGeometry args={[0.27, 0.48, 3]} /><meshStandardMaterial color={seasonStyle.flower} roughness={0.8} flatShading /></mesh></group>}
     {mastered && <><MasteryCrown y={item.id === 'n1-challenge-island' ? 9.3 : 3.65} /><GlowOrb position={[0, 2.6, 0]} color="#ffda72" size={0.5} />
       <mesh position={[-0.8, 0.59, -0.48]}><boxGeometry args={[0.28, 0.3, 0.06]} /><meshStandardMaterial color="#ffe59a" emissive="#ffc44d" emissiveIntensity={2.2} /></mesh>
@@ -3563,7 +3566,7 @@ function TeleportEffect({ position }: { position: [number, number, number] }) {
   </group>;
 }
 
-function SouvenirShopBooth({ shop, position, theme, modalOpen, onOpen }: { shop: IslandShop; position: [number, number]; theme: WorldTheme; modalOpen: boolean; onOpen: () => void }) {
+function SouvenirShopBooth({ shop, position, theme, modalOpen, onOpen, tapEnabled = true }: { shop: IslandShop; position: [number, number]; theme: WorldTheme; modalOpen: boolean; onOpen: () => void; tapEnabled?: boolean }) {
   const sign = useRef<THREE.Group>(null);
   const night = theme === 'night';
   useFrame(({ clock }) => { if (sign.current) sign.current.position.y = 1.66 + Math.sin(clock.elapsedTime * 1.8) * 0.045; });
@@ -3572,7 +3575,7 @@ function SouvenirShopBooth({ shop, position, theme, modalOpen, onOpen }: { shop:
   const snow = shop.boothStyle === 'snow';
   return <group
     position={[bx, 0.58, bz]}
-    onClick={(event) => { event.stopPropagation(); onOpen(); }}
+    onClick={tapEnabled ? (event) => { event.stopPropagation(); onOpen(); } : undefined}
     onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
     onPointerOut={() => { document.body.style.cursor = 'auto'; }}
   >

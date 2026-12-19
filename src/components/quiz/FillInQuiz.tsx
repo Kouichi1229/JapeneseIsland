@@ -40,6 +40,10 @@ export default function FillInQuiz({
         placeholder="請輸入日文（平／片假名皆可）..."
         value={value}
         disabled={disabled}
+        autoComplete="off"
+        autoCapitalize="off"
+        enterKeyHint="send"
+        lang="ja"
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => e.key === 'Enter' && submit()}
       />

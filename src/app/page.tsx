@@ -10,6 +10,7 @@ import { islands } from '../data/islands';
 import { useProgress } from '../hooks/useProgress';
 import { useMobileViewport } from '../hooks/useMobileViewport';
 import { usePortraitViewport } from '../hooks/usePortraitViewport';
+import { useLandscapeViewport } from '../hooks/useLandscapeViewport';
 import { canvasDpr, canvasGl } from '../utils/canvasQuality';
 import {
   COSMETIC_ITEMS,
@@ -106,9 +107,12 @@ export default function Home() {
   const [visited, setVisited] = useState<string[]>([]);
   const mobile = useMobileViewport();
   const portrait = usePortraitViewport();
+  const landscape = useLandscapeViewport();
   const [pageHidden, setPageHidden] = useState(false);
   const [karutaActive, setKarutaActive] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [landscapeMenuOpen, setLandscapeMenuOpen] = useState(false);
+  useEffect(() => { if (!landscape) setLandscapeMenuOpen(false); }, [landscape]);
   const [navCollapsed, setNavCollapsed] = useState(false);
   const [navFilter, setNavFilter] = useState<NavFilter>('all');
   const [changelogOpen, setChangelogOpen] = useState(false);
@@ -413,6 +417,7 @@ export default function Home() {
 
   const select = useCallback((id: string) => {
     setSelected(id);
+    setLandscapeMenuOpen(false);
     setFocus(islands.find((island) => island.id === id)?.position ?? null);
     setCruise(false);
     setVisited((previous) => {
@@ -652,7 +657,16 @@ export default function Home() {
       </div>
     </div>}
 
-    <header className={`world-header ${mobileMenuOpen ? 'mobile-menu-open' : ''}`}>
+    {landscape && <button
+      type="button"
+      className={`landscape-menu-toggle ${landscapeMenuOpen ? 'is-open' : ''}`}
+      aria-expanded={landscapeMenuOpen}
+      aria-controls="world-header"
+      onClick={() => setLandscapeMenuOpen((open) => !open)}
+    >{landscapeMenuOpen ? '✕ 收起' : '☰ 選單'}</button>}
+    {landscape && landscapeMenuOpen && <button type="button" className="landscape-menu-scrim" aria-label="收起遊戲選單" onClick={() => setLandscapeMenuOpen(false)} />}
+
+    <header id="world-header" className={`world-header ${mobileMenuOpen ? 'mobile-menu-open' : ''} ${landscapeMenuOpen ? 'is-landscape-open' : ''}`}>
       {mobile && mobilePassportOpen && <button type="button" className="passport-sheet-scrim" aria-label="收起冒險者護照" onClick={() => setMobilePassportOpen(false)} />}
       <div className={`passport-hud ${mobilePassportOpen ? 'is-mobile-open' : ''}`}>
         <button type="button" className="passport-sheet-close" onClick={() => setMobilePassportOpen(false)} aria-label="收起冒險者護照">×</button>
