@@ -51,34 +51,39 @@ function ItemCard({ item, description }: { item: LocalizedName; description: str
   </li>;
 }
 
-/** 基本情報分頁的輪廓剪影小卡：沿用該縣市獨立的 viewBox，不與其他縣市共用座標。 */
-function SilhouettePreview({ prefecture, accent }: { prefecture: PrefectureCultureItem; accent: string }) {
+/** 基本情報分頁的輪廓剪影小卡：左圖右文，沿用該縣市獨立的 viewBox，不與其他縣市共用座標。 */
+function SilhouettePreview({
+  prefecture,
+  accent,
+  regionName,
+}: {
+  prefecture: PrefectureCultureItem;
+  accent: string;
+  regionName?: string;
+}) {
   const shape = PREFECTURE_SHAPES.find((entry) => entry.prefectureId === prefecture.id);
   if (!shape) return null;
 
-  const hintZh = prefecture.silhouetteHintZh?.trim();
-  const hintJa = prefecture.silhouetteHintJa?.trim();
-  const hasHint = Boolean(hintZh || hintJa);
+  const hintZh = prefecture.silhouetteHintZh?.trim()
+    || prefecture.locationHintZh?.trim()
+    || `所屬${regionName ?? "日本"}，觀察海岸線與邊界形狀，以便在剪影猜謎中快速辨識。`;
 
-  return <div style={{ display: "flex", flexWrap: "wrap", alignItems: "stretch", gap: 10 }}>
-    <div style={{
-      flex: "0 1 128px",
-      minWidth: 104,
-      height: 120,
-      display: "grid",
-      placeItems: "center",
-      padding: 8,
-      borderRadius: 16,
-      background: "linear-gradient(160deg, #fdfaf1, #f4ecdc)",
-      border: "3px solid #ffffff",
-      boxShadow: "0 6px 16px rgba(80, 64, 42, 0.14), inset 0 0 0 1px rgba(176, 152, 112, 0.28)",
-    }}>
+  return <div className="flex items-center gap-3.5 bg-white/45 rounded-2xl p-3 border border-stone-200/70">
+    <div
+      className="w-24 h-24 shrink-0 rounded-2xl p-2.5 overflow-hidden flex items-center justify-center"
+      style={{
+        background: "linear-gradient(160deg, #fdfaf1, #f4ecdc)",
+        border: "3px solid #ffffff",
+        boxShadow: "0 6px 16px rgba(80, 64, 42, 0.14), inset 0 0 0 1px rgba(176, 152, 112, 0.28)",
+      }}
+    >
       <svg
         viewBox={shape.viewBox}
+        className="w-full h-full"
         preserveAspectRatio="xMidYMid meet"
         role="img"
         aria-label={`${prefecture.nameZh || prefecture.nameJa} 輪廓剪影`}
-        style={{ display: "block", width: "100%", height: "100%", overflow: "visible" }}
+        style={{ display: "block" }}
       >
         {shape.svgPaths.map((path, index) => <path
           key={index}
@@ -92,21 +97,14 @@ function SilhouettePreview({ prefecture, accent }: { prefecture: PrefectureCultu
         />)}
       </svg>
     </div>
-    {hasHint && <div style={{
-      flex: "1 1 160px",
-      minWidth: 0,
-      display: "grid",
-      alignContent: "center",
-      gap: 4,
-      padding: "10px 12px",
-      borderRadius: 14,
-      background: "rgba(255,255,255,.55)",
-      border: "1px dashed var(--geo-border)",
-    }}>
-      <p style={{ margin: 0, fontSize: ".72rem", fontWeight: 800, letterSpacing: ".06em", color: "var(--geo-accent)" }}>💡 輪廓聯想</p>
-      {hintZh && <p style={{ margin: 0, fontSize: ".78rem", lineHeight: 1.65, color: "var(--geo-muted)" }}>{hintZh}</p>}
-      {hintJa && <p lang="ja" className="font-jp" style={{ margin: 0, fontSize: ".76rem", lineHeight: 1.65, color: "var(--geo-muted)" }}>{hintJa}</p>}
-    </div>}
+    <div className="min-w-0 flex-1">
+      <p className="m-0 text-[.72rem] font-extrabold tracking-[.06em]" style={{ color: "var(--geo-accent)" }}>
+        縣市輪廓特徵
+      </p>
+      <p className="m-0 mt-1 text-[.78rem] leading-relaxed" style={{ color: "var(--geo-muted)" }}>
+        {hintZh}
+      </p>
+    </div>
   </div>;
 }
 
@@ -200,7 +198,7 @@ export default function PrefectureInfoPanel({ prefecture, explored, onClose }: P
         <div>
           <dt>縣市輪廓剪影</dt>
           <dd>
-            <SilhouettePreview prefecture={prefecture} accent={regionColor} />
+            <SilhouettePreview prefecture={prefecture} accent={regionColor} regionName={region?.nameZh ?? region?.nameJa} />
           </dd>
         </div>
       </dl>}
