@@ -11,6 +11,7 @@ import EasterEggCast from './EasterEggNpc';
 import NpcSpeechBubble from './NpcSpeechBubble';
 import { Birds, Clouds, Ocean, SkyDome, type WorldTheme } from './WorldScene';
 import { NIGHT_AMBER, NIGHT_FOG } from './nightLighting';
+import { createRandomAppearance } from '../../data/cosmetics';
 import { playDangoChime } from '../../utils/soundEffects';
 
 /** 狹長運河島尺寸（寬 36、長 120） */
@@ -600,17 +601,15 @@ type Roamer = {
   amp: number;
   speed: number;
   phase: number;
-  body: string;
-  hair: string;
   line: string;
 };
 
 const ROAMERS: Roamer[] = [
-  { x: -10.4, z0: 20, amp: 9, speed: 0.1, phase: 0.4, body: '#f2a7b8', hair: '#2b2330', line: 'こんにちは！この運河、どこを撮っても絵になるね！' },
-  { x: 10.5, z0: -6, amp: 11, speed: 0.08, phase: 1.7, body: '#7fb6e8', hair: '#33283d', line: '写真を撮りながら、のんびり歩くのが最高！' },
-  { x: -10.6, z0: -30, amp: 7, speed: 0.12, phase: 3.1, body: '#f6d38a', hair: '#3a2c24', line: '冬の雪灯籠、とってもきれいだよ！' },
-  { x: 10.6, z0: 36, amp: 6, speed: 0.09, phase: 2.2, body: '#a4f0b8', hair: '#2b2330', line: '屋台の匂いにつられちゃった…何を買おうかな？' },
-  { x: -10.2, z0: 2, amp: 12, speed: 0.07, phase: 4.4, body: '#c9a8f2', hair: '#2b2330', line: '桜も紅葉も雪も、同じ川で見られるなんて不思議！' },
+  { x: -10.4, z0: 20, amp: 9, speed: 0.1, phase: 0.4, line: 'こんにちは！この運河、どこを撮っても絵になるね！' },
+  { x: 10.5, z0: -6, amp: 11, speed: 0.08, phase: 1.7, line: '写真を撮りながら、のんびり歩くのが最高！' },
+  { x: -10.6, z0: -30, amp: 7, speed: 0.12, phase: 3.1, line: '冬の雪灯籠、とってもきれいだよ！' },
+  { x: 10.6, z0: 36, amp: 6, speed: 0.09, phase: 2.2, line: '屋台の匂いにつられちゃった…何を買おうかな？' },
+  { x: -10.2, z0: 2, amp: 12, speed: 0.07, phase: 4.4, line: '桜も紅葉も雪も、同じ川で見られるなんて不思議！' },
 ];
 
 function roamerPose(index: number, time: number) {
@@ -621,7 +620,7 @@ function roamerPose(index: number, time: number) {
 function TouristNpc({ index, near }: { index: number; near: boolean }) {
   const roamer = ROAMERS[index];
   const group = useRef<THREE.Group>(null);
-  const arm = useRef<THREE.Group>(null);
+  const look = useMemo(() => createRandomAppearance(), [index]);
   useFrame(({ clock }) => {
     if (!group.current) return;
     const time = clock.elapsedTime;
@@ -629,31 +628,9 @@ function TouristNpc({ index, near }: { index: number; near: boolean }) {
     group.current.position.set(pose.x, WALK_Y + Math.abs(Math.sin(time * 6 + index)) * 0.03, pose.z);
     const heading = Math.cos(time * roamer.speed + roamer.phase) >= 0 ? 0 : Math.PI;
     group.current.rotation.y = heading;
-    if (arm.current) arm.current.rotation.z = near ? -2.05 + Math.sin(time * 8) * 0.35 : -0.2;
   });
   return <group ref={group}>
-    <mesh position={[0, 0.62, 0]} castShadow>
-      <capsuleGeometry args={[0.2, 0.42, 4, 8]} />
-      <meshStandardMaterial color={roamer.body} roughness={0.85} flatShading />
-    </mesh>
-    <mesh position={[0, 1.22, 0]} castShadow>
-      <sphereGeometry args={[0.25, 14, 12]} />
-      <meshStandardMaterial color="#f4cba7" roughness={0.8} />
-    </mesh>
-    <mesh position={[0, 1.3, -0.02]}>
-      <sphereGeometry args={[0.26, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.6]} />
-      <meshStandardMaterial color={roamer.hair} roughness={0.85} flatShading />
-    </mesh>
-    <group ref={arm} position={[0.24, 0.85, 0]}>
-      <mesh position={[0, 0.18, 0]}>
-        <capsuleGeometry args={[0.06, 0.28, 3, 6]} />
-        <meshStandardMaterial color={roamer.body} flatShading />
-      </mesh>
-    </group>
-    <mesh position={[-0.24, 0.72, 0]} rotation={[0, 0, 0.4]}>
-      <capsuleGeometry args={[0.06, 0.28, 3, 6]} />
-      <meshStandardMaterial color={roamer.body} flatShading />
-    </mesh>
+    <CharacterModel appearance={look} wave={near} showPet={false} />
     {near && <NpcSpeechBubble tone="light" distanceFactor={13}>👋 {roamer.line}</NpcSpeechBubble>}
   </group>;
 }

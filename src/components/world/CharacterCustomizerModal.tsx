@@ -239,6 +239,8 @@ export default function CharacterCustomizerModal({
     const head = pick(heads)?.value ?? 'none';
     const outfit = pick(outfits)?.value ?? 'indigo-haori';
     const pet = pick(pets)?.value ?? 'rabbit';
+    const hair = pick(HAIRSTYLE_OPTIONS)?.value ?? 'short';
+    const hairColor = pick(HAIR_COLOR_OPTIONS)?.value ?? 'chestnut';
     const skin = pick(SKIN_TONE_OPTIONS)?.value ?? 'porcelain';
     const eyes = pick(EYE_STYLE_OPTIONS)?.value ?? 1;
     const eyebrows = pick(EYEBROW_STYLE_OPTIONS)?.value ?? 1;
@@ -247,6 +249,8 @@ export default function CharacterCustomizerModal({
     update({
       ...appearance,
       headwear: isHeadwearValue(head) ? head : 'none',
+      hairStyle: isHairstyleValue(hair) ? hair : 'short',
+      hairColor: isHairColorValue(hairColor) ? hairColor : 'chestnut',
       outfit: isOutfitValue(outfit) ? outfit : 'indigo-haori',
       pet: isPetValue(pet) ? pet : 'rabbit',
       skinTone: skin,
