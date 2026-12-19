@@ -404,7 +404,7 @@ export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps)
       <p className="craft-step-copy">先選一種摺法。摺法決定花紋的對稱方式，之後展開就會看到結果。<span className="craft-ja">布を折ります。</span></p>
       {glStatus === "checking"
         ? <div className="craft-stage"><StagePlaceholder label="3D 染坊準備中…" /></div>
-        : use3d && <div className="craft-stage">
+        : use3d && <div className="craft-stage craft-stage-preview">
           <IndigoStage3D
             step="fold"
             foldType={null}
@@ -1848,6 +1848,7 @@ function IndigoStage3D({
   const pageHidden = usePageHidden();
 
   return <div
+    className="craft-stage-3d"
     style={{
       position: "relative",
       width: "100%",

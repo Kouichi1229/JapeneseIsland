@@ -687,6 +687,7 @@ function MatchaStage3D({
         : "ドラッグで 360° 鑑賞";
 
   return <div
+    className="craft-stage-3d"
     style={{
       position: "relative",
       width: "100%",

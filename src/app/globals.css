@@ -3603,3 +3603,298 @@ html[data-theme="night-sea"] .pwa-guide-steps li{background:#1e293b;color:#e2e8f
   .pwa-install-pill{bottom:calc(150px + env(safe-area-inset-bottom))}
 }
 
+
+/* ===================================================================== */
+/* === 手機手遊級雙拇指操控：左下類比搖桿＋右下智慧情境大互動鈕 === */
+/* ===================================================================== */
+.virtual-joystick{
+  position:absolute;
+  z-index:18;
+  left:max(12px,env(safe-area-inset-left));
+  bottom:calc(16px + env(safe-area-inset-bottom));
+  width:124px;
+  height:124px;
+  border-radius:50%;
+  border:2px solid rgba(255,255,255,.46);
+  background:radial-gradient(circle at 38% 30%,rgba(255,255,255,.22),rgba(10,30,46,.5) 70%);
+  box-shadow:0 10px 26px rgba(4,14,24,.38),inset 0 0 22px rgba(255,255,255,.14);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  display:grid;
+  place-items:center;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.virtual-joystick-ring{position:absolute;inset:15px;border-radius:50%;border:1px dashed rgba(255,255,255,.3);pointer-events:none}
+.virtual-joystick-knob{
+  position:relative;
+  width:56px;
+  height:56px;
+  border-radius:50%;
+  background:radial-gradient(circle at 36% 30%,#fffbe9,#f2c14e 62%,#d98a2f);
+  border:2px solid rgba(255,255,255,.82);
+  box-shadow:0 6px 14px rgba(20,30,40,.42);
+  pointer-events:none;
+  will-change:transform;
+}
+.mobile-context-action{
+  position:absolute;
+  z-index:19;
+  right:max(12px,env(safe-area-inset-right));
+  bottom:calc(18px + env(safe-area-inset-bottom));
+  display:flex;
+  align-items:center;
+  gap:8px;
+  max-width:min(58vw,270px);
+  min-height:64px;
+  padding:12px 18px;
+  border:2px solid rgba(255,255,255,.72);
+  border-radius:22px;
+  background:linear-gradient(135deg,#f6cf63,#e08a3c);
+  color:#33281d;
+  font-size:15px;
+  font-weight:900;
+  line-height:1.25;
+  text-align:left;
+  box-shadow:0 10px 24px rgba(20,20,20,.38),inset 0 1px rgba(255,255,255,.6);
+  touch-action:manipulation;
+  animation:mobile-action-pop .18s ease-out;
+}
+.mobile-context-action:active{transform:scale(.97)}
+.mobile-context-action-label{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.mobile-context-action-arrow{flex:none;font-size:18px;font-weight:900}
+@keyframes mobile-action-pop{from{opacity:0;transform:translateY(8px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* ===================================================================== */
+/* === 全站手機版量化 UX 巡檢（390×844）：A 觸控熱區／B 零水平溢出／ === */
+/* === C iOS 安全區／D Modal 單屏可操作 === */
+/* ===================================================================== */
+@media(max-width:767px){
+  html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
+  .home-shell,.island-page,.review-shell{max-width:100%}
+  .panel,.grammar-card,.quiz-card,.flashcard-face,.daily-modal,.portal-modal,.shop-modal,.customizer-modal,.changelog-modal,.geo-quiz-modal,.shrine-goshuin-modal,.shrine-ritual-modal,.goshuin-zoom-modal,.omikuji-modal,.ema-modal,.omamori-modal,.support-modal,.onboarding-card{max-width:100%}
+  img,svg,video{max-width:100%}
+  /* 規則 A：所有可點擊元件至少 44×44，相鄰元件間距至少 8px */
+  button{min-height:44px}
+  button[aria-label],.daily-modal-close,.support-modal-close,.preview-close,.unlock-toast-close,.passport-sheet-close,.orientation-hint button,.canal-walk-hint button,.onboarding-skip{min-width:44px;min-height:44px}
+  .world-actions,.passport-actions,.walk-hud-actions,.preview-actions,.craft-button-row,.craft-selected-actions,.island-tabs,.level-filters,.quiz-options,.daily-options,.quick-nav-filters,.quick-nav-scroll,.trial-options,.geo-quiz-options,.flashcard-tools,.flashcard-back-actions,.review-empty-actions,.karuta-result-actions,.stamp-pref-head,.support-modal-actions{gap:8px}
+  /* 遊戲內既有微型控制維持原尺寸，避免反而擠出畫面 */
+  .karuta-controls button,.karaoke-falling-note,.karaoke-mobile-chip,.karaoke-mobile-modes button,.karuta-card,.karaoke-skip,.canal-pose-btn{min-height:0}
+  /* 規則 B：窄螢幕不出現水平裁切或整頁左右晃動 */
+  .flashcard-options,.trial-options,.geo-quiz-options,.daily-options,.quiz-options,.geo-silhouette-options,.wagashi-season-grid,.indigo-fold-grid{grid-template-columns:minmax(0,1fr)}
+  .grammar-card,.quiz-card,.flashcard-face,.daily-modal,.portal-modal,.shop-modal,.craft-modal,.customizer-modal,.changelog-modal,.geo-quiz-modal,.shrine-goshuin-modal,.shrine-ritual-modal,.goshuin-zoom-modal,.omikuji-modal,.ema-modal,.omamori-modal,.support-modal,.onboarding-card{overflow-wrap:anywhere}
+  .quick-nav-bar,.quick-nav-scroll,.comparison-scroll,.karuta-scroll{max-width:100%}
+  /* 規則 C：固定底部元件預留 iPhone Home 橫條安全距離 */
+  .unlock-toast{left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:none}
+  .island-quick-nav{bottom:calc(8px + env(safe-area-inset-bottom))}
+  .daily-modal-backdrop{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .pwa-install-pill{bottom:calc(150px + env(safe-area-inset-bottom))}
+  .orientation-hint:not(.orientation-hint-walk){bottom:calc(156px + env(safe-area-inset-bottom))}
+  .orientation-hint-walk{top:calc(226px + env(safe-area-inset-top));bottom:auto;right:10px}
+  .island-float-label,.shop-booth-sign,.portal-label.portal-trigger{pointer-events:none}
+  .walk-shell .walk-hint{display:none}
+  /* 規則 D：Modal 最高 88dvh，內部滾動，核心操作留在首屏 */
+  .daily-modal,.customizer-modal,.portal-modal,.shop-modal,.changelog-modal,.geo-quiz-modal,.shrine-goshuin-modal,.shrine-ritual-modal,.goshuin-zoom-modal,.omikuji-modal,.ema-modal,.omamori-modal,.support-modal,.onboarding-card{max-height:88dvh!important;overflow-y:auto;overscroll-behavior:contain}
+}
+@media (orientation:landscape) and (max-height:540px){
+  .virtual-joystick{width:104px;height:104px;left:max(8px,env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom))}
+  .virtual-joystick-knob{width:48px;height:48px}
+  .mobile-context-action{min-height:56px;max-width:min(52vw,240px);font-size:14px;padding:10px 14px;right:max(8px,env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom))}
+}
+
+/* ===================================================================== */
+/* === 職人島小遊戲：直向零捲動 HUD === */
+/* ===================================================================== */
+@media (max-width:767px) and (orientation:portrait){
+  .craft-modal-backdrop{padding:0;align-items:stretch}
+  .craft-modal{
+    width:100%;
+    max-width:none;
+    height:100dvh;
+    max-height:100dvh!important;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    border-radius:0;
+    padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  .craft-modal > .eyebrow{flex:none;margin:0 0 2px;font-size:.6rem;letter-spacing:.1em}
+  .craft-modal > h2{flex:none;margin:0 0 4px;font-size:1.05rem;line-height:1.25}
+  .craft-modal > .craft-vocab-row{flex:none;flex-wrap:nowrap;overflow-x:auto;max-height:34px;margin:0 0 4px;gap:4px;scrollbar-width:none}
+  .craft-modal > .craft-vocab-row::-webkit-scrollbar{display:none}
+  .craft-modal > .craft-vocab-row li{flex:none;padding:2px 7px;font-size:.62rem}
+  .craft-modal > .craft-note{flex:none;margin:2px 0;font-size:.66rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .craft-modal > div:not(.craft-reward-toast){flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  .craft-modal > .craft-reward-toast{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;max-height:62dvh;overflow-y:auto}
+  .matcha-game,.indigo-game,.wagashi-game{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+  .craft-step-track{flex:none;flex-wrap:nowrap;overflow-x:auto;margin:0;gap:4px;padding:0;scrollbar-width:none}
+  .craft-step-track::-webkit-scrollbar{display:none}
+  .craft-step-track li{flex:none;padding:3px 8px;font-size:.62rem}
+  .craft-step-panel{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+  .craft-step-copy{order:-1;flex:none;margin:0;font-size:.72rem;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .craft-ja{display:none}
+  .craft-stage{flex:1;min-height:0;width:100%;margin:0;display:flex;align-items:stretch;justify-items:stretch}
+  .craft-stage-3d{height:100%!important;width:100%!important;aspect-ratio:auto!important;min-height:0;border-radius:14px!important;box-shadow:none!important}
+  .matcha-svg,.indigo-cloth-svg,.indigo-vat-svg,.wagashi-svg{width:100%;height:100%;max-height:100%;object-fit:contain}
+  .craft-stage-preview{display:none}
+  .craft-step-panel > .craft-note,.craft-step-panel > .craft-notice,.craft-step-panel > .craft-word-list,.indigo-reveal .indigo-facts,.indigo-reveal > .craft-word-list{display:none}
+  .craft-step-panel > .craft-primary-button{flex:none;margin-top:auto;width:100%;min-height:48px}
+  .craft-step-panel > .craft-button-row{flex:none;margin-top:auto;width:100%;flex-wrap:nowrap}
+  .craft-button-row .craft-primary-button,.craft-button-row .craft-secondary-button{min-height:48px;flex:1 1 0}
+  .matcha-progress,.indigo-dye-meta,.wagashi-slot-row{flex:none;gap:3px}
+  .matcha-progress-label,.indigo-level,.indigo-timer{font-size:.68rem}
+  .indigo-reveal{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px}
+  .indigo-reveal .craft-stage{flex:1;min-height:0}
+  .indigo-fold-grid,.wagashi-season-grid{flex:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow-y:auto;max-height:46dvh}
+  .indigo-fold-card,.wagashi-season-card{padding:7px;border-radius:10px;gap:2px;min-height:44px}
+  .indigo-fold-card small,.wagashi-season-card small{display:none}
+  .indigo-fold-diagram{width:42px;height:42px}
+  .wagashi-season-swatch{width:26px;height:26px}
+}
+
+/* ===================================================================== */
+/* === 職人島小遊戲：橫向遊戲機模式（orientation: landscape） === */
+/* ===================================================================== */
+@media (orientation:landscape) and (max-height:540px){
+  .craft-modal-backdrop{padding:0}
+  .craft-modal{
+    position:fixed;
+    inset:0;
+    width:100vw;
+    max-width:none;
+    height:100dvh;
+    max-height:100dvh!important;
+    padding:0;
+    border:0;
+    border-radius:0;
+    overflow:hidden;
+    background:#1b1410;
+  }
+  .craft-modal > .eyebrow,
+  .craft-modal > h2,
+  .craft-modal > .craft-vocab-row,
+  .craft-modal > .craft-note{display:none}
+  .craft-modal > .daily-modal-close{
+    position:fixed;
+    top:calc(8px + env(safe-area-inset-top));
+    left:calc(8px + env(safe-area-inset-left));
+    right:auto;
+    z-index:40;
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    background:rgba(20,16,12,.64);
+    color:#fff7ea;
+    font-size:24px;
+    line-height:1;
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+  }
+  .craft-modal > div:not(.craft-reward-toast){position:static;height:100%;min-height:0}
+  .matcha-game,.indigo-game,.wagashi-game{position:fixed;inset:0;display:block;overflow:hidden}
+  .craft-step-track{
+    position:fixed;
+    top:calc(8px + env(safe-area-inset-top));
+    left:calc(60px + env(safe-area-inset-left));
+    right:auto;
+    z-index:30;
+    display:flex;
+    flex-wrap:nowrap;
+    gap:4px;
+    margin:0;
+    padding:4px 10px;
+    max-width:calc(100vw - 150px);
+    overflow-x:auto;
+    border:1px solid rgba(255,255,255,.34);
+    border-radius:999px;
+    background:rgba(20,16,12,.62);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    scrollbar-width:none;
+  }
+  .craft-step-track::-webkit-scrollbar{display:none}
+  .craft-step-track li{flex:none;padding:3px 8px;font-size:.62rem;background:rgba(255,255,255,.12);border-color:transparent;color:#f5ecdc}
+  .craft-step-track li.is-current{background:#f2c14e;border-color:#f2c14e;color:#3a2a0d}
+  .craft-step-track li.is-done{background:rgba(140,197,157,.28);border-color:rgba(140,197,157,.5);color:#d9f5e2}
+  .craft-step-panel{position:static;display:block;overflow:visible}
+  .craft-step-copy{
+    position:fixed;
+    right:calc(10px + env(safe-area-inset-right));
+    bottom:calc(88px + env(safe-area-inset-bottom));
+    z-index:25;
+    width:min(44vw,340px);
+    margin:0;
+    padding:8px 12px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.28);
+    background:rgba(20,16,12,.7);
+    color:#fff4e2;
+    font-size:.7rem;
+    line-height:1.35;
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+  .craft-ja{display:inline;color:#ffd98a}
+  .craft-stage{position:fixed;inset:0;width:100vw;height:100dvh;margin:0;display:block;z-index:0}
+  .craft-stage-3d{width:100vw!important;height:100dvh!important;aspect-ratio:auto!important;border-radius:0!important;box-shadow:none!important}
+  .matcha-svg,.indigo-cloth-svg,.indigo-vat-svg,.wagashi-svg{width:100%;height:100%;max-height:100dvh;object-fit:contain}
+  .craft-button-row,
+  .craft-step-panel > .craft-primary-button{
+    position:fixed;
+    right:calc(10px + env(safe-area-inset-right));
+    bottom:calc(10px + env(safe-area-inset-bottom));
+    z-index:30;
+    width:auto;
+    max-width:min(44vw,360px);
+    margin:0;
+    display:flex;
+    flex-wrap:nowrap;
+    gap:8px;
+  }
+  .craft-step-panel > .craft-primary-button{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 18px;font-size:.86rem}
+  .craft-button-row .craft-primary-button,.craft-button-row .craft-secondary-button{min-height:52px;padding:12px 16px;font-size:.82rem}
+  .craft-note,.craft-notice,.craft-word-list,.indigo-facts,.wagashi-slot-row,.indigo-dye-meta,.matcha-progress{display:none!important}
+  .craft-modal > .craft-reward-toast{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;width:min(72vw,520px);max-height:72dvh;overflow-y:auto}
+}
+
+/* 群島地圖底部有固定的快速導覽列，搖桿與情境鈕需再往上讓開，避免被導覽列蓋住。 */
+@media(max-width:767px){
+  .world-map .virtual-joystick,
+  .world-map .mobile-context-action{bottom:calc(82px + env(safe-area-inset-bottom))}
+}
+
+/* 手機觸控熱區：導覽膠囊、主題切換與工坊按鈕統一 ≥44px（規則 A）。 */
+@media(max-width:767px){
+  .nav-capsule{min-height:44px;padding:8px 12px}
+  .theme-pill-btn{min-height:44px;padding:8px 12px}
+  .theme-pill-switch{padding:3px}
+  .craft-primary-button,.craft-ghost-button,.craft-secondary-button{min-height:44px}
+}
+
+/* 手機橫向：世界地圖搖桿與情境鈕避開底部快速導覽列。 */
+@media (orientation:landscape) and (max-height:540px){
+  .world-map .virtual-joystick,
+  .world-map .mobile-context-action{bottom:calc(70px + env(safe-area-inset-bottom))}
+}
+
+/* 手機進入 3D 漫遊時隱藏站點頁首／頁尾，把整個視窗還給遊戲。 */
+@media(max-width:767px){
+  body:has(.walk-shell) .site-nav,
+  body:has(.canal-walk-shell) .site-nav,
+  body:has(.karaoke-walk-shell) .site-nav,
+  body:has(.walk-shell) .site-footer,
+  body:has(.canal-walk-shell) .site-footer,
+  body:has(.karaoke-walk-shell) .site-footer{display:none}
+}
+
+/* 手機頂部安全區：漫遊 HUD 與群島 HUD 不壓到瀏海／動態島。 */
+@media(max-width:767px){
+  .walk-hud{top:calc(8px + env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left))}
+  .mobile-hud-capsule{top:calc(8px + env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left))}
+}

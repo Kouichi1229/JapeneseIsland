@@ -358,7 +358,9 @@ export default function IslandWalkScene({
   modalOpen,
   mobile = false,
   virtualDirection = null,
+  virtualMoveRef,
   actionSignal = 0,
+  onContextActionChange,
   onBack,
   emaWishes = [],
   omikujiTies = [],
@@ -379,7 +381,11 @@ export default function IslandWalkScene({
   modalOpen: boolean;
   mobile?: boolean;
   virtualDirection?: string | null;
+  /** 手機虛擬搖桿的類比推力（x／y 皆為 -1～1，y 向下為正）；以 ref 傳入避免每幀 re-render。 */
+  virtualMoveRef?: { current: { x: number; y: number } };
   actionSignal?: number;
+  /** 回報目前最近可互動目標的按鈕文字；null 代表附近沒有目標。 */
+  onContextActionChange?: (label: string | null) => void;
   onBack: () => void;
   emaWishes?: EmaWish[];
   omikujiTies?: OmikujiTie[];
@@ -405,8 +411,11 @@ export default function IslandWalkScene({
     () => isHologramIsland ? hologramFocus : new THREE.Vector3(spawn.x, spawn.y + 1.05, spawn.z),
     [hologramFocus, isHologramIsland, spawn],
   );
-  const cameraHeight = isHologramIsland ? 8.8 : 6.9;
-  const cameraDistance = isHologramIsland ? 14.5 : 11.8;
+  const { camera, size } = useThree();
+  // 手機直向時把鏡頭拉遠、抬高，讓整座島與角色都完整入鏡。
+  const portrait = size.height > size.width;
+  const cameraHeight = isHologramIsland ? 8.8 : mobile && portrait ? 8.6 : 6.9;
+  const cameraDistance = isHologramIsland ? 14.5 : mobile && portrait ? 16.2 : 11.8;
 
   const actor = useRef(spawn.clone());
   const handledActionSignal = useRef(0);
@@ -427,7 +436,6 @@ export default function IslandWalkScene({
 
   const [ripple, setRipple] = useState<{ key: number; position: [number, number, number] } | null>(null);
   const [npcConversation, setNpcConversation] = useState<{ islandId: string; line: string } | null>(null);
-  const { camera } = useThree();
   const shop = shopByIslandId[island.id];
   // 京都島的打卡點改用三大景點分區的實際座標，與碰撞箱、步道共用同一份資料。
   const spots = useMemo(() => resolveIslandSpots(island), [island]);
@@ -455,22 +463,74 @@ export default function IslandWalkScene({
     walkTo(spot.offset[0] * SCALE, spot.offset[1] * SCALE);
   }, [walkTo]);
 
+  /**
+   * 依角色目前位置找出最近的可互動目標（傳送門、名產店、NPC、打卡光圈），
+   * 同一個結果同時驅動右下角情境按鈕文字與按下後的動作。
+   */
+  const findContextTarget = useCallback(() => {
+    type ContextTarget = { distance: number; label: string; run: () => void };
+    const candidates: ContextTarget[] = [];
+    const localX = actor.current.x / SCALE;
+    const localZ = actor.current.z / SCALE;
+
+    if (isKyotoPortalIsland && onEnterKyotoSlope) {
+      const distance = Math.hypot(localX - KYOTO_SLOPE_PORTAL_OFFSET[0], localZ - KYOTO_SLOPE_PORTAL_OFFSET[1]);
+      if (distance < 2.6) candidates.push({ distance, label: '⛩️ 進入二年坂', run: onEnterKyotoSlope });
+    }
+    if (shop) {
+      const [shopX, shopZ] = islandShopPosition(radius, island);
+      const distance = Math.hypot(localX - shopX, localZ - shopZ);
+      if (distance < 2.4) candidates.push({ distance, label: '🏪 逛特產店', run: () => onOpenShop(island.id) });
+    }
+    const npcLines = NPC_LINES[island.id];
+    if (npcLines?.length) {
+      const [guideX, guideZ] = islandNpcPosition(radius, island);
+      const distance = Math.hypot(localX - guideX, localZ - guideZ);
+      if (distance < 2.6) candidates.push({
+        distance,
+        label: '🗣️ 和導遊聊聊',
+        run: () => {
+          const line = npcLines[Math.floor(Math.random() * npcLines.length)];
+          setNpcConversation({ islandId: island.id, line });
+          onNpcMessage(line);
+        },
+      });
+    }
+    for (const spot of spots) {
+      const distance = Math.hypot(localX - spot.offset[0], localZ - spot.offset[1]);
+      if (distance >= 3.4) continue;
+      candidates.push({
+        distance,
+        label: distance < 2.7 ? `📸 ${spot.name} 打卡` : `🚶 前往 ${spot.name}`,
+        run: () => {
+          if (distance < 2.7) onVisitSpot(spot);
+          else walkToSpot(spot);
+        },
+      });
+    }
+    candidates.sort((a, b) => a.distance - b.distance);
+    return candidates[0] ?? null;
+  }, [isKyotoPortalIsland, island, onEnterKyotoSlope, onNpcMessage, onOpenShop, onVisitSpot, radius, shop, spots, walkToSpot]);
+
+  const contextLabel = useRef<string | null>(null);
+  const reportContextLabel = useCallback((label: string | null) => {
+    if (contextLabel.current === label) return;
+    contextLabel.current = label;
+    onContextActionChange?.(label);
+  }, [onContextActionChange]);
+
+  useEffect(() => () => { onContextActionChange?.(null); }, [onContextActionChange]);
+
   useEffect(() => {
     if (!actionSignal || actionSignal === handledActionSignal.current) return;
     handledActionSignal.current = actionSignal;
-    const localX = actor.current.x / SCALE;
-    const localZ = actor.current.z / SCALE;
-    const nearest = spots.reduce<{ spot: IslandSpot; distance: number } | null>((best, spot) => {
-      const distance = Math.hypot(localX - spot.offset[0], localZ - spot.offset[1]);
-      return !best || distance < best.distance ? { spot, distance } : best;
-    }, null);
-    if (!nearest) {
-      onNpcMessage('這一帶沒有可互動的景點，再走一段路看看吧！');
+    const target = findContextTarget();
+    if (!target) {
+      onNpcMessage('這一帶沒有可互動的目標，再走一段路看看吧！');
       return;
     }
-    walkToSpot(nearest.spot);
-    onNpcMessage(`🎯 前往最近的景點：${nearest.spot.name}`);
-  }, [actionSignal, spots, onNpcMessage, walkToSpot]);
+    target.run();
+  }, [actionSignal, findContextTarget, onNpcMessage]);
 
   // 進場時把鏡頭放到角色身後斜上方
   useEffect(() => {
@@ -512,19 +572,38 @@ export default function IslandWalkScene({
   }, [modalOpen, onBack]);
 
   useFrame(({ camera: frameCamera }, delta) => {
-    const input = new THREE.Vector2(
-      Number(keys.current.has('d') || virtualDirection === 'd') - Number(keys.current.has('a') || virtualDirection === 'a'),
-      Number(keys.current.has('s') || virtualDirection === 's') - Number(keys.current.has('w') || virtualDirection === 'w'),
-    );
+    const virtualMove = virtualMoveRef?.current ?? null;
+    const analogActive = Boolean(virtualMove && Math.hypot(virtualMove.x, virtualMove.y) > 0.01);
+    // 類比搖桿已提供 360° 推力時，不再疊加八方向字串，避免方向被扭曲或推力被正規化。
+    const keyX = Number(keys.current.has('d')) - Number(keys.current.has('a')) + (analogActive ? 0 : Number(virtualDirection === 'd') - Number(virtualDirection === 'a'));
+    const keyY = Number(keys.current.has('s')) - Number(keys.current.has('w')) + (analogActive ? 0 : Number(virtualDirection === 's') - Number(virtualDirection === 'w'));
+    const input = new THREE.Vector2(keyX + (virtualMove?.x ?? 0), keyY + (virtualMove?.y ?? 0));
 
     let moveX = 0;
     let moveZ = 0;
     let running = false;
     if (input.lengthSq() && !modalOpen) {
+      const analogThrust = analogActive ? Math.min(1, Math.hypot(virtualMove!.x, virtualMove!.y)) : 1;
       input.normalize();
       walkTarget.current = null;
-      moveX = input.x;
-      moveZ = input.y;
+      if (analogActive) {
+        // 搖桿方向以鏡頭為基準：左手推往畫面上方就是往鏡頭前方走，右手轉鏡頭後仍直覺。
+        const forward = new THREE.Vector3();
+        frameCamera.getWorldDirection(forward);
+        forward.y = 0;
+        if (forward.lengthSq() < 1e-5) forward.set(0, 0, -1);
+        forward.normalize();
+        moveX = (forward.x * -input.y + -forward.z * input.x) * analogThrust;
+        moveZ = (forward.z * -input.y + forward.x * input.x) * analogThrust;
+        const magnitude = Math.hypot(moveX, moveZ);
+        if (magnitude > 1) {
+          moveX /= magnitude;
+          moveZ /= magnitude;
+        }
+      } else {
+        moveX = input.x;
+        moveZ = input.y;
+      }
     } else if (walkTarget.current && !modalOpen) {
       const dx = walkTarget.current.x - actor.current.x;
       const dz = walkTarget.current.z - actor.current.z;
@@ -592,6 +671,9 @@ export default function IslandWalkScene({
         onNpcMessage('');
       }
     }
+
+    const contextTarget = findContextTarget();
+    reportContextLabel(modalOpen ? null : contextTarget?.label ?? null);
 
     const current = controls.current;
     if (!current) return;
