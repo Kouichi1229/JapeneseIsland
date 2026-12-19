@@ -123,7 +123,7 @@ function hairThetaMax(profile: HairCapProfile, phi: number) {
  * 以貼合頭骨的球面網格建立髮罩，半徑僅頭圍的 1.02~1.04 倍。
  * 左右耳位置把半徑向內收窄，形成繞過耳後的凹槽，確保雙耳完整露出。
  */
-function buildHairCapGeometry(profile: HairCapProfile) {
+function buildHairCapGeometry(profile: HairCapProfile = HAIR_PROFILES.short) {
   const phiSegments = 72;
   const thetaSegments = 20;
   const positions: number[] = [];
