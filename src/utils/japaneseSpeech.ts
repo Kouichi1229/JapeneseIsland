@@ -7,6 +7,11 @@ export interface JapaneseSpeechHandlers {
   onFallback?: () => void;
 }
 
+export interface JapaneseSpeechOptions {
+  /** 預設 true。呼叫端若已在 debounce 前取消殘留佇列，可設 false 避免同一輪重複 cancel。 */
+  cancel?: boolean;
+}
+
 let activeUtterance: SpeechSynthesisUtterance | null = null;
 
 function getSynth(): SpeechSynthesis | null {
@@ -35,8 +40,16 @@ export function stopJapaneseSpeech() {
 /**
  * 朗讀一句日文。必須在使用者點擊事件中同步呼叫，iOS Safari 才會放行。
  * 沒有日語語音時退回清脆提示音，避免按鈕看起來沒有反應。
+ *
+ * 歌牌道場等會連續換句的場景，可先呼叫 cancelJapaneseSpeech()，待 debounce
+ * 結束後再以 { cancel: false } 呼叫本函式，避免 iOS 因 cancel()/speak() 同 tick
+ * 連續觸發而吞掉新句子。
  */
-export function speakJapanese(text: string, handlers: JapaneseSpeechHandlers = {}) {
+export function speakJapanese(
+  text: string,
+  handlers: JapaneseSpeechHandlers = {},
+  options: JapaneseSpeechOptions = {},
+) {
   if (typeof window === 'undefined' || !text.trim()) return;
   const synth = getSynth();
   if (!synth) {
@@ -45,7 +58,7 @@ export function speakJapanese(text: string, handlers: JapaneseSpeechHandlers = {
     return;
   }
 
-  stopJapaneseSpeech();
+  if (options.cancel !== false) stopJapaneseSpeech();
   const voice = pickJapaneseVoice(synth.getVoices());
   if (!voice) {
     playDangoChime();

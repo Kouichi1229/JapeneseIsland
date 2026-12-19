@@ -17,9 +17,11 @@ import {
   playKarutaHit,
   playKarutaMiss,
   playKarutaStart,
+  playKarutaTick,
   playKarutaVictory,
   setSoundEnabled,
 } from '../../utils/soundEffects';
+import { speakJapanese } from '../../utils/japaneseSpeech';
 import OrientationHint from '../ui/OrientationHint';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
 import { usePortraitViewport } from '../../hooks/usePortraitViewport';
@@ -82,6 +84,10 @@ const LISTENERS = ['友だち', '店員さん', '先生', '家族'];
 
 const CARD_ACCENTS = ['#b83b3b', '#6b4a7a', '#2f6b55', '#b8862f', '#2f5f86', '#a64b6d'];
 const CARD_MOTIFS = ['松', '竹', '梅', '櫻', '月', '楓'];
+
+/** iOS Safari 需要先 cancel 殘留語音，再留一點間隔才 speak；連續換句時也保持最小間距。 */
+const CHANT_CANCEL_DELAY_MS = 120;
+const CHANT_MIN_GAP_MS = 420;
 
 function KarutaCard({
   label,
@@ -161,6 +167,9 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
   const dojoRef = useRef<HTMLElement | null>(null);
   const advanceTimer = useRef<number | null>(null);
   const stunTimer = useRef<number | null>(null);
+  const speechTimer = useRef<number | null>(null);
+  const lastSpeechAt = useRef(0);
+  const lastTickSecond = useRef<number | null>(null);
   const finishedRef = useRef(false);
   const correctRef = useRef(0);
   const mistakesRef = useRef<Mistake[]>([]);
@@ -168,6 +177,7 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
   const round = rounds[roundIndex] ?? null;
   const opponent = OPPONENTS[difficulty];
   const speed = KARUTA_SPEEDS[difficulty];
+  const chantText = round ? formatExampleJa(round, LISTENERS[roundIndex % LISTENERS.length]) : '';
 
   const clearTimers = useCallback(() => {
     if (advanceTimer.current !== null) window.clearTimeout(advanceTimer.current);
@@ -176,10 +186,51 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
     stunTimer.current = null;
   }, []);
 
+  /** 先清空殘留語音佇列；與 speak 之間由 speakChant 的 debounce 隔開。 */
+  const cancelChant = useCallback(() => {
+    if (speechTimer.current !== null) {
+      window.clearTimeout(speechTimer.current);
+      speechTimer.current = null;
+    }
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // 部分 iOS 版本在語音尚未啟動時 cancel 會丟錯，忽略即可。
+    }
+  }, []);
+
+  const speakChant = useCallback((text: string) => {
+    if (!sfxOn || !text.trim()) return;
+    cancelChant();
+    const wait = Math.max(CHANT_CANCEL_DELAY_MS, CHANT_MIN_GAP_MS - (performance.now() - lastSpeechAt.current));
+    speechTimer.current = window.setTimeout(() => {
+      speechTimer.current = null;
+      lastSpeechAt.current = performance.now();
+      speakJapanese(text, {}, { cancel: false });
+    }, wait);
+  }, [cancelChant, sfxOn]);
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('jli-karuta-session', { detail: true }));
+    return () => {
+      window.dispatchEvent(new CustomEvent('jli-karuta-session', { detail: false }));
+    };
+  }, []);
+
   useEffect(() => () => {
     clearTimers();
+    cancelChant();
     setScene('islands');
-  }, [clearTimers, setScene]);
+  }, [cancelChant, clearTimers, setScene]);
+
+  useEffect(() => {
+    if (phase === 'playing' && !paused && chantText) speakChant(chantText);
+  }, [chantText, paused, phase, speakChant]);
+
+  useEffect(() => {
+    if (paused || !sfxOn) cancelChant();
+  }, [cancelChant, paused, sfxOn]);
 
   useEffect(() => {
     setSoundEnabled(sfxOn);
@@ -207,6 +258,7 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
 
   const resolveRound = useCallback((outcome: Outcome, chosen?: string) => {
     if (locked || !round || phase !== 'playing') return;
+    cancelChant();
     setLocked(true);
     setSelected(chosen ?? null);
     const answerIndex = round.cards.indexOf(round.answer);
@@ -257,7 +309,7 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
       if (roundIndex + 1 >= rounds.length) finishGame();
       else setRoundIndex((value) => value + 1);
     }, delay);
-  }, [combo, finishGame, locked, opponent.name, phase, round, roundIndex, rounds.length]);
+  }, [combo, finishGame, locked, opponent.name, phase, round, roundIndex, rounds.length, cancelChant]);
 
   useEffect(() => {
     if (phase !== 'playing' || paused || locked || !round || speed <= 0) return;
@@ -271,8 +323,18 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
     return () => window.clearTimeout(timer);
   }, [locked, paused, phase, resolveRound, round, speed, timeLeft]);
 
+  const tickSecond = Math.ceil(timeLeft);
+  useEffect(() => {
+    if (phase !== 'playing' || paused || locked || speed <= 0) return;
+    if (tickSecond <= 0 || tickSecond > 3 || lastTickSecond.current === tickSecond) return;
+    lastTickSecond.current = tickSecond;
+    playKarutaTick(tickSecond <= 1);
+  }, [locked, paused, phase, speed, tickSecond]);
+
   const startGame = useCallback((mode: KarutaDifficulty, override?: KarutaRound[]) => {
     clearTimers();
+    cancelChant();
+    lastTickSecond.current = null;
     const list = override ?? buildKarutaRounds(mode);
     finishedRef.current = false;
     correctRef.current = 0;
@@ -298,10 +360,12 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
     playKarutaStart();
     setScene('dojo');
     window.requestAnimationFrame(() => dojoRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
-  }, [clearTimers, setScene]);
+  }, [cancelChant, clearTimers, setScene]);
 
   const resetToReady = useCallback(() => {
     clearTimers();
+    cancelChant();
+    lastTickSecond.current = null;
     finishedRef.current = false;
     correctRef.current = 0;
     mistakesRef.current = [];
@@ -319,7 +383,7 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
     setOpponentMood('idle');
     setCardEffect(null);
     setScene('islands');
-  }, [clearTimers, setScene]);
+  }, [cancelChant, clearTimers, setScene]);
 
   const pickCard = (card: string) => {
     if (locked || paused || !round) return;
@@ -420,7 +484,28 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
         <div className="karuta-theater-copy">
           <p className="karuta-scenario">🎭 {round.entry.scenarioZh}</p>
           <p className="karuta-target">{formatTargetZh(round)}</p>
-          <p className="karuta-sentence font-jp" lang="ja">{formatExampleJa(round, LISTENERS[roundIndex % LISTENERS.length])}</p>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+            <p className="karuta-sentence font-jp" lang="ja" style={{ flex: "1 1 auto", minWidth: 0 }}>{chantText}</p>
+            <button
+              type="button"
+              onClick={() => speakChant(chantText)}
+              aria-label="重新朗讀日文詠唱詞"
+              title="重新朗讀日文詠唱詞"
+              style={{
+                flex: "none",
+                width: 32,
+                height: 32,
+                display: "grid",
+                placeItems: "center",
+                borderRadius: "50%",
+                border: "1px solid #c9b18a",
+                background: "rgba(255,255,255,.72)",
+                color: "#5c3a2a",
+                fontSize: ".9rem",
+                lineHeight: 1,
+              }}
+            >🔊</button>
+          </div>
           <p className="karuta-origin">原形：<span className="font-jp" lang="ja">{round.entry.dictionary}（{round.entry.reading}）</span>・{round.entry.meaningZh}</p>
         </div>
         <div className="karuta-dictionary">

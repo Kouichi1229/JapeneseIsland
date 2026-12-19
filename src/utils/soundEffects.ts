@@ -153,6 +153,17 @@ export function playKarutaStart() {
   noiseBurst(0.05, 0.16, 0.28, 3200);
 }
 
+/** 歌牌倒數 tick：沿用模組層級單例 AudioContext，不在計時器內建立新的 Audio 實例。 */
+export function playKarutaTick(urgent = false) {
+  if (!soundEnabled) return;
+  tone({
+    frequency: urgent ? 880 : 660,
+    duration: urgent ? 0.07 : 0.05,
+    type: 'triangle',
+    gain: urgent ? 0.08 : 0.05,
+  });
+}
+
 export function playKarutaVictory() {
   if (!soundEnabled) return;
   [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
