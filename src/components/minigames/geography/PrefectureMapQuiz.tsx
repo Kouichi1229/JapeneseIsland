@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useMobileViewport } from "@/hooks/useMobileViewport";
 import { GEOGRAPHY_MASTER_STREAK_TARGET } from "@/features/culture/constants";
 import { PREFECTURE_BY_ID } from "@/features/culture/selectors";
 import { parsePathRings, parseViewBox } from "@/features/culture/svg/prefectureGeometry";
@@ -136,7 +135,7 @@ export default function PrefectureMapQuiz({
   bestStreak,
   masterGoshuinCollected,
 }: PrefectureMapQuizProps) {
-  const mobile = useMobileViewport();
+  const [mobile, setMobile] = useState(false);
   const [phase, setPhase] = useState<Phase>("setup");
   const [category, setCategory] = useState<GeographyQuizCategory>("all");
   const [roundLength, setRoundLength] = useState<GeographyQuizRoundLength>(10);
@@ -162,6 +161,14 @@ export default function PrefectureMapQuiz({
   const feedbackRef = useRef<HTMLDivElement>(null);
 
   const question = questions[index];
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 767px)");
+    const update = () => setMobile(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
