@@ -3898,3 +3898,8 @@ html[data-theme="night-sea"] .pwa-guide-steps li{background:#1e293b;color:#e2e8f
   .walk-hud{top:calc(8px + env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left))}
   .mobile-hud-capsule{top:calc(8px + env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left))}
 }
+
+/* 直向工藝彈窗的關閉鈕也要避開頂部瀏海。 */
+@media(max-width:767px) and (orientation:portrait){
+  .craft-modal > .daily-modal-close{top:calc(12px + env(safe-area-inset-top))}
+}
