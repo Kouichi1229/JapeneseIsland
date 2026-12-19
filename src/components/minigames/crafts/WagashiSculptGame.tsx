@@ -97,18 +97,20 @@ function petalPath(angleDeg: number, length: number): string {
 /* ------------------------------------------------------------------ */
 
 const DOUGH_WIDTH_SEGMENTS = 64;
-const DOUGH_HEIGHT_SEGMENTS = 30;
+const DOUGH_HEIGHT_SEGMENTS = 64;
 const DOUGH_RADIUS = 0.92;
 const DOUGH_FLATTEN = 0.56;
 const DOUGH_BASE_Y = 0.06;
 const DOUGH_CENTER_Y = DOUGH_BASE_Y + DOUGH_RADIUS * DOUGH_FLATTEN;
-const GROOVE_WIDTH = 0.16;
 const WORLD_UP = new THREE.Vector3(0, 1, 0);
+const SUMMER_THREAD_COUNT = 7;
 
-interface Groove {
-  angle: number;
-  length: number;
-  /** 1 = 已壓出的凹痕；< 1 = 拖曳中的即時預覽。 */
+/** 正規化 XZ 折線上的凹痕；四季各自提供不同折線，直接寫進頂點半徑。 */
+interface SurfaceStroke {
+  points: [number, number][];
+  width: number;
+  depth: number;
+  ridge: number;
   strength: number;
 }
 
@@ -116,13 +118,6 @@ function smoothstep(edge0: number, edge1: number, value: number): number {
   const span = edge1 - edge0 || 1e-6;
   const t = clamp((value - edge0) / span, 0, 1);
   return t * t * (3 - 2 * t);
-}
-
-function shortestAngle(first: number, second: number): number {
-  let delta = first - second;
-  while (delta > Math.PI) delta -= Math.PI * 2;
-  while (delta < -Math.PI) delta += Math.PI * 2;
-  return delta;
 }
 
 function seasonSeed(seasonId: WagashiSeasonId): number {
@@ -139,46 +134,294 @@ function hexToRgb(hex: string): [number, number, number] {
   return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
 }
 
-/** 扁球麵團在 (x, z) 處的表面高度，供金箔與三角棒貼合曲面。 */
-function doughSurfaceY(x: number, z: number): number {
-  const ratio = Math.min(1, Math.hypot(x, z) / DOUGH_RADIUS);
-  return DOUGH_CENTER_Y + DOUGH_RADIUS * DOUGH_FLATTEN * Math.sqrt(Math.max(0, 1 - ratio * ratio));
+function seasonZStretch(seasonId: WagashiSeasonId): number {
+  return seasonId === "winter" ? 1.15 : 1;
 }
 
-/** 揉捏進度把不規則起伏收斂成扁球；壓紋凹痕直接寫進頂點半徑。 */
+function seasonTopScale(seasonId: WagashiSeasonId): number {
+  return seasonId === "summer" ? 1.08 : 1;
+}
+
+function seasonYScale(seasonId: WagashiSeasonId, ny: number): number {
+  return seasonId === "summer" && ny > 0 ? 1.08 : 1;
+}
+
+/** 四季基礎輪廓：春櫻五瓣、夏花火水滴、秋楓七褶、冬雪圓身。 */
+function seasonRadialFactor(seasonId: WagashiSeasonId, theta: number, ny: number): number {
+  switch (seasonId) {
+    case "spring": {
+      const weight = smoothstep(-0.45, 0.3, ny);
+      // 相位旋轉 18°，讓五瓣凹谷正好對齊五條壓紋分隔線。
+      const shifted = theta - Math.PI / 10;
+      return 1 + (0.1 * Math.cos(5 * shifted) - 0.03 * Math.cos(10 * shifted)) * weight;
+    }
+    case "summer": {
+      const top = smoothstep(0.15, 1, ny);
+      const bottom = smoothstep(-0.15, -0.85, ny);
+      return 1 - 0.17 * top + 0.06 * bottom;
+    }
+    case "autumn": {
+      const weight = smoothstep(-0.45, 0.3, ny);
+      return 1 + 0.11 * Math.sin(7 * theta + ny * 1.5) * weight;
+    }
+    case "winter":
+    default:
+      return 1;
+  }
+}
+
+/** 供金箔與三角棒貼合曲面的近似高度（含冬雪 Z 拉伸、夏花火頂部收尖）。 */
+function doughSurfaceY(x: number, z: number, seasonId: WagashiSeasonId): number {
+  const zStretch = seasonZStretch(seasonId);
+  const ratio = Math.min(1, Math.hypot(x / DOUGH_RADIUS, z / (DOUGH_RADIUS * zStretch)));
+  let horizontal = ratio;
+  if (seasonId === "summer") {
+    // 水滴型頂部會收窄，數值回推水平半徑，避免三角棒與金箔浮空。
+    for (let iteration = 0; iteration < 4; iteration += 1) {
+      const ny = Math.sqrt(Math.max(0, 1 - horizontal * horizontal));
+      horizontal = Math.min(1, ratio / Math.max(0.4, seasonRadialFactor("summer", 0, ny)));
+    }
+  }
+  const ny = Math.sqrt(Math.max(0, 1 - horizontal * horizontal));
+  const factor = seasonId === "summer" ? seasonRadialFactor("summer", 0, ny) : 1;
+  return DOUGH_CENTER_Y + ny * factor * DOUGH_RADIUS * DOUGH_FLATTEN * seasonYScale(seasonId, ny);
+}
+
+/** 正規化 XZ 座標 → 四季輪廓上的實際表面點。 */
+function seasonSurfacePoint(seasonId: WagashiSeasonId, ux: number, uz: number): [number, number, number] {
+  const horizontal = Math.min(0.999, Math.hypot(ux, uz));
+  const ny = Math.sqrt(Math.max(0, 1 - horizontal * horizontal));
+  const factor = seasonRadialFactor(seasonId, Math.atan2(uz, ux), ny);
+  return [
+    ux * factor * DOUGH_RADIUS,
+    DOUGH_CENTER_Y + ny * factor * DOUGH_RADIUS * DOUGH_FLATTEN * seasonYScale(seasonId, ny) + 0.014,
+    uz * factor * DOUGH_RADIUS * seasonZStretch(seasonId),
+  ];
+}
+
+function lerpPoint(a: [number, number], b: [number, number], t: number): [number, number] {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+}
+
+function clampPoint(point: [number, number], maxRadius = 0.95): [number, number] {
+  const radius = Math.hypot(point[0], point[1]);
+  if (radius <= maxRadius) return point;
+  const scale = maxRadius / radius;
+  return [point[0] * scale, point[1] * scale];
+}
+
+function distanceToPolyline(px: number, pz: number, points: [number, number][]): number {
+  let best = Infinity;
+  for (let index = 0; index < points.length - 1; index += 1) {
+    const [ax, az] = points[index];
+    const [bx, bz] = points[index + 1];
+    const dx = bx - ax;
+    const dz = bz - az;
+    const lengthSq = dx * dx + dz * dz;
+    const t = lengthSq > 1e-8 ? clamp(((px - ax) * dx + (pz - az) * dz) / lengthSq, 0, 1) : 0;
+    best = Math.min(best, Math.hypot(px - (ax + dx * t), pz - (az + dz * t)));
+  }
+  return best;
+}
+
+function radialStroke(
+  angleDeg: number,
+  length: number,
+  width: number,
+  depth: number,
+  ridge = 0,
+  strength = 1,
+): SurfaceStroke {
+  const radians = (angleDeg * Math.PI) / 180;
+  const inner = 0.08;
+  const outer = Math.max(inner + 0.02, clamp(length, 0, 1) * 0.95);
+  return {
+    points: [
+      [Math.cos(radians) * inner, Math.sin(radians) * inner],
+      [Math.cos(radians) * outer, Math.sin(radians) * outer],
+    ],
+    width,
+    depth,
+    ridge,
+    strength,
+  };
+}
+
+/** 秋楓：1 條斜向主葉脈 + 兩側各 2 條斜側脈。 */
+function autumnVeinStrokes(): SurfaceStroke[] {
+  const start: [number, number] = [-0.62, -0.42];
+  const end: [number, number] = [0.62, 0.38];
+  const dx = end[0] - start[0];
+  const dz = end[1] - start[1];
+  const length = Math.hypot(dx, dz) || 1;
+  const normal: [number, number] = [-dz / length, dx / length];
+  const strokes: SurfaceStroke[] = [{
+    points: [start, end],
+    width: 0.07,
+    depth: 0.06,
+    ridge: 0,
+    strength: 1,
+  }];
+  const branches: { t: number; side: 1 | -1; length: number }[] = [
+    { t: 0.34, side: 1, length: 0.3 },
+    { t: 0.6, side: 1, length: 0.26 },
+    { t: 0.44, side: -1, length: 0.28 },
+    { t: 0.7, side: -1, length: 0.24 },
+  ];
+  branches.forEach((branch) => {
+    const origin = lerpPoint(start, end, branch.t);
+    const tip = clampPoint([
+      origin[0] + normal[0] * branch.length * branch.side,
+      origin[1] + normal[1] * branch.length * branch.side,
+    ]);
+    strokes.push({ points: [origin, tip], width: 0.05, depth: 0.045, ridge: 0, strength: 1 });
+  });
+  return strokes;
+}
+
+/** 冬雪兔：背部左右各一道對稱的圓潤背脊弧線。 */
+function winterBackArcStrokes(): SurfaceStroke[] {
+  const left: [number, number][] = [
+    [-0.06, -0.62],
+    [-0.36, -0.44],
+    [-0.52, -0.08],
+    [-0.36, 0.28],
+  ];
+  const right = left.map(([x, z]) => [-x, z] as [number, number]);
+  return [left, right].map((points) => ({
+    points,
+    width: 0.07,
+    depth: 0.06,
+    ridge: 0,
+    strength: 1,
+  }));
+}
+
+/** 第三步的引導目標線（也是未壓紋時的虛線來源）。 */
+function seasonTargetStrokes(seasonId: WagashiSeasonId): SurfaceStroke[] {
+  switch (seasonId) {
+    case "spring":
+      return getWagashiPetalAngles().map((angle) => radialStroke(angle, 0.95, 0.16, 0.095, 0.024));
+    case "summer":
+      return Array.from({ length: SUMMER_THREAD_COUNT }, (_, index) => (
+        radialStroke(-90 + (360 / SUMMER_THREAD_COUNT) * index, 0.92, 0.07, 0.035)
+      ));
+    case "autumn":
+      return autumnVeinStrokes();
+    case "winter":
+    default:
+      return winterBackArcStrokes();
+  }
+}
+
+/** 依季節把玩家壓出的 5 道轉成該季節的紋路；夏／秋／冬隨進度逐條顯現。 */
+function buildCarvedStrokes(
+  seasonId: WagashiSeasonId,
+  strokes: WagashiPressStroke[],
+  preview: { angle: number; length: number } | null,
+  pressProgress: number,
+): SurfaceStroke[] {
+  if (seasonId === "spring") {
+    const list = strokes.map((stroke) => radialStroke(stroke.angle, stroke.length, 0.16, 0.095, 0.024));
+    if (preview && preview.length > 0.02) {
+      list.push(radialStroke(preview.angle, preview.length, 0.16, 0.05, 0.024, 0.5));
+    }
+    return list;
+  }
+
+  const targets = seasonTargetStrokes(seasonId);
+  const revealed = pressProgress * targets.length;
+  const list: SurfaceStroke[] = [];
+  targets.forEach((target, index) => {
+    const strength = clamp(revealed - index, 0, 1);
+    if (strength > 0) list.push({ ...target, strength });
+  });
+  if (preview && preview.length > 0.02) {
+    list.push(radialStroke(preview.angle, preview.length, 0.06, 0.03, 0, 0.4));
+  }
+  return list;
+}
+
+/** 四季基礎輪廓 + 揉捏收斂 + 季節壓紋凹痕，全部寫回頂點半徑。 */
 function doughRadiusFactor(
   nx: number,
   ny: number,
   nz: number,
   progress: number,
   seed: number,
-  grooves: Groove[],
+  seasonId: WagashiSeasonId,
+  strokes: SurfaceStroke[],
+  centralDimple: number,
 ): number {
-  const azimuth = Math.atan2(nz, nx);
+  const theta = Math.atan2(nz, nx);
+  const seasonal = seasonRadialFactor(seasonId, theta, ny);
   const lobes = 3 + (seed % 3);
   const phase = ((seed >>> 3) % 360) * (Math.PI / 180);
-  const irregular = Math.sin(azimuth * lobes + phase) * 0.13
-    + Math.sin(azimuth * (lobes + 2) + phase * 1.7) * 0.06;
+  const irregular = Math.sin(theta * lobes + phase) * 0.13
+    + Math.sin(theta * (lobes + 2) + phase * 1.7) * 0.06;
   const topBand = 0.45 + 0.55 * Math.max(0, ny);
-  let factor = 1 + irregular * (1 - progress) * topBand + progress * 0.03;
+  let factor = seasonal * (1 + irregular * (1 - progress) * topBand);
 
-  if (grooves.length > 0) {
+  const topMask = smoothstep(0.02, 0.42, ny);
+  if (topMask > 0) {
     const radial = Math.sqrt(Math.max(0, 1 - ny * ny));
-    const topMask = smoothstep(0.02, 0.42, ny);
+    // 抑制中心點的重疊凹痕，讓五瓣在中心匯聚而不塌陷。
+    const innerMask = smoothstep(0.04, 0.16, radial);
     let dent = 0;
-    grooves.forEach((groove) => {
-      const target = (groove.angle * Math.PI) / 180;
-      const delta = shortestAngle(azimuth, target);
-      const trough = Math.exp(-((delta / GROOVE_WIDTH) ** 2));
-      const ridge = Math.exp(-(((Math.abs(delta) - GROOVE_WIDTH * 1.9) / (GROOVE_WIDTH * 0.62)) ** 2));
-      const inner = smoothstep(0.05, 0.2, radial);
-      const outer = 1 - smoothstep(groove.length - 0.05, groove.length + 0.05, radial);
-      dent += (-trough * 0.09 + ridge * 0.022) * inner * outer * groove.strength;
+    strokes.forEach((stroke) => {
+      if (stroke.strength <= 0) return;
+      const distance = distanceToPolyline(nx, nz, stroke.points);
+      const trough = Math.exp(-((distance / stroke.width) ** 2));
+      const ridge = stroke.ridge > 0
+        ? Math.exp(-(((Math.abs(distance) - stroke.width * 1.9) / (stroke.width * 0.62)) ** 2))
+        : 0;
+      dent += (-trough * stroke.depth + ridge * stroke.ridge) * stroke.strength * innerMask;
     });
+    if (centralDimple > 0) {
+      dent -= (1 - smoothstep(0.07, 0.18, radial)) * 0.055 * centralDimple;
+    }
     factor += dent * topMask;
   }
 
   return factor;
+}
+
+/** 把目標折線切成貼合表面的短虛線。 */
+function buildGuideGeometry(seasonId: WagashiSeasonId): THREE.BufferGeometry {
+  const positions: number[] = [];
+  seasonTargetStrokes(seasonId).forEach((stroke) => {
+    for (let index = 0; index < stroke.points.length - 1; index += 1) {
+      const a = stroke.points[index];
+      const b = stroke.points[index + 1];
+      const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const steps = Math.max(2, Math.round(length / 0.075));
+      for (let step = 0; step < steps; step += 2) {
+        const p0 = lerpPoint(a, b, step / steps);
+        const p1 = lerpPoint(a, b, Math.min(1, (step + 1) / steps));
+        positions.push(
+          ...seasonSurfacePoint(seasonId, p0[0], p0[1]),
+          ...seasonSurfacePoint(seasonId, p1[0], p1[1]),
+        );
+      }
+    }
+  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  return geometry;
+}
+
+function samplePolyline(
+  points: [number, number][],
+  t: number,
+): { point: [number, number]; tangent: [number, number] } {
+  const segments = points.length - 1;
+  if (segments <= 0) return { point: points[0], tangent: [1, 0] };
+  const scaled = clamp(t, 0, 1) * segments;
+  const index = Math.min(segments - 1, Math.floor(scaled));
+  const local = scaled - index;
+  const a = points[index];
+  const b = points[index + 1];
+  return { point: lerpPoint(a, b, local), tangent: [b[0] - a[0], b[1] - a[1]] };
 }
 
 function detectWebGL(): boolean {
@@ -327,12 +570,14 @@ function NerikiriDough({
   season,
   progress,
   seed,
-  grooves,
+  strokes,
+  centralDimple,
 }: {
   season: WagashiSeason;
   progress: number;
   seed: number;
-  grooves: Groove[];
+  strokes: SurfaceStroke[];
+  centralDimple: number;
 }) {
   const geometry = useMemo(
     () => new THREE.SphereGeometry(1, DOUGH_WIDTH_SEGMENTS, DOUGH_HEIGHT_SEGMENTS),
@@ -366,27 +611,113 @@ function NerikiriDough({
       const nx = base[index] / length;
       const ny = base[index + 1] / length;
       const nz = base[index + 2] / length;
-      const factor = doughRadiusFactor(nx, ny, nz, progress, seed, grooves);
+      const factor = doughRadiusFactor(nx, ny, nz, progress, seed, season.id, strokes, centralDimple);
       positions[index] = nx * factor * DOUGH_RADIUS;
-      positions[index + 1] = ny * factor * DOUGH_RADIUS * DOUGH_FLATTEN;
-      positions[index + 2] = nz * factor * DOUGH_RADIUS;
+      positions[index + 1] = ny * factor * DOUGH_RADIUS * DOUGH_FLATTEN * seasonYScale(season.id, ny);
+      positions[index + 2] = nz * factor * DOUGH_RADIUS * seasonZStretch(season.id);
     }
     attribute.needsUpdate = true;
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
-  }, [base, geometry, grooves, progress, seed]);
+  }, [base, centralDimple, geometry, progress, season.id, seed, strokes]);
 
   return <mesh geometry={geometry} position={[0, DOUGH_CENTER_Y, 0]}>
-    <meshStandardMaterial vertexColors roughness={0.82} metalness={0.02} />
+    {season.id === "summer"
+      ? <meshPhysicalMaterial
+        vertexColors
+        transmission={0.8}
+        opacity={0.85}
+        transparent
+        roughness={0.15}
+        ior={1.38}
+        thickness={0.6}
+      />
+      : <meshStandardMaterial
+        vertexColors
+        roughness={season.id === "winter" ? 0.65 : season.id === "spring" ? 0.75 : 0.72}
+        metalness={0.02}
+      />}
   </mesh>;
 }
 
-function BambooPress({ angle, length }: { angle: number; length: number }) {
+/** 夏花火：果凍內懸浮金線＋隨壓紋進度亮起的表面金絲。 */
+function SummerDetails({ pressProgress }: { pressProgress: number }) {
+  const innerArcs = useMemo(() => Array.from({ length: SUMMER_THREAD_COUNT }, (_, index) => {
+    const angle = (index / SUMMER_THREAD_COUNT) * Math.PI * 2;
+    return new THREE.CatmullRomCurve3([
+      new THREE.Vector3(Math.cos(angle) * 0.14, DOUGH_CENTER_Y - 0.02, Math.sin(angle) * 0.14),
+      new THREE.Vector3(Math.cos(angle + 0.5) * 0.38, DOUGH_CENTER_Y + 0.2, Math.sin(angle + 0.5) * 0.38),
+      new THREE.Vector3(Math.cos(angle + 0.2) * 0.58, DOUGH_CENTER_Y + 0.34, Math.sin(angle + 0.2) * 0.58),
+    ]);
+  }), []);
+  const surfaceThreads = useMemo(() => seasonTargetStrokes("summer").map((stroke) => {
+    const points = Array.from({ length: 9 }, (_, step) => {
+      const { point } = samplePolyline(stroke.points, step / 8);
+      const [x, y, z] = seasonSurfacePoint("summer", point[0], point[1]);
+      return new THREE.Vector3(x, y + 0.008, z);
+    });
+    return new THREE.CatmullRomCurve3(points);
+  }), []);
+  const revealed = pressProgress * SUMMER_THREAD_COUNT;
+
+  return <group>
+    {innerArcs.map((curve, index) => <mesh key={`summer-inner-${index}`}>
+      <tubeGeometry args={[curve, 20, 0.008, 4, false]} />
+      <meshBasicMaterial color="#f3d27a" toneMapped={false} />
+    </mesh>)}
+    {surfaceThreads.map((curve, index) => {
+      const reveal = clamp(revealed - index, 0, 1);
+      if (reveal <= 0.02) return null;
+      return <mesh key={`summer-thread-${index}`}>
+        <tubeGeometry args={[curve, 16, 0.007, 4, false]} />
+        <meshBasicMaterial color="#ffe6a3" transparent opacity={0.9 * reveal} toneMapped={false} depthWrite={false} />
+      </mesh>;
+    })}
+  </group>;
+}
+
+/** 冬雪兔：後上方兩片紅粉耳朵＋前方兩顆紅豆眼睛。 */
+function WinterDetails() {
+  const ears = useMemo(() => [-1, 1].map((side) => {
+    const x = side * 0.27;
+    const z = -0.42;
+    return { side, x, z, y: doughSurfaceY(x, z, "winter") + 0.17 };
+  }), []);
+  const eyes = useMemo(() => [-1, 1].map((side) => {
+    const x = side * 0.16;
+    const z = 0.5;
+    return { side, x, z, y: doughSurfaceY(x, z, "winter") + 0.015 };
+  }), []);
+
+  return <group>
+    {ears.map(({ side, x, y, z }) => <mesh
+      key={`snow-ear-${side}`}
+      position={[x, y, z]}
+      rotation={[-0.3, 0, side * 0.32]}
+      scale={[1, 2.6, 0.5]}
+    >
+      <sphereGeometry args={[0.1, 16, 12]} />
+      <meshStandardMaterial color="#e8a3b2" roughness={0.55} />
+    </mesh>)}
+    {eyes.map(({ side, x, y, z }) => <mesh key={`snow-eye-${side}`} position={[x, y, z]}>
+      <sphereGeometry args={[0.045, 12, 10]} />
+      <meshStandardMaterial color="#5a1f24" roughness={0.35} />
+    </mesh>)}
+  </group>;
+}
+
+function SeasonDetails({ seasonId, pressProgress }: { seasonId: WagashiSeasonId; pressProgress: number }) {
+  if (seasonId === "summer") return <SummerDetails pressProgress={pressProgress} />;
+  if (seasonId === "winter") return <WinterDetails />;
+  return null;
+}
+
+function BambooPress({ angle, length, seasonId }: { angle: number; length: number; seasonId: WagashiSeasonId }) {
   const radians = (angle * Math.PI) / 180;
   const radius = 0.1 + clamp(length, 0, 1) * 0.84;
   const x = Math.cos(radians) * radius * DOUGH_RADIUS;
   const z = Math.sin(radians) * radius * DOUGH_RADIUS;
-  const y = doughSurfaceY(x, z) + 0.012;
+  const y = doughSurfaceY(x, z, seasonId) + 0.012;
 
   return <group position={[x, y, z]} rotation={[0, -radians, 0]}>
     <group rotation={[0, 0, 0.22]}>
@@ -402,34 +733,12 @@ function BambooPress({ angle, length }: { angle: number; length: number }) {
   </group>;
 }
 
-const TUTORIAL_PETAL_ANGLE = -90;
-
-function guidePoint(angleDeg: number, radial: number): [number, number, number] {
-  const radians = (angleDeg * Math.PI) / 180;
-  const x = Math.cos(radians) * radial * DOUGH_RADIUS;
-  const z = Math.sin(radians) * radial * DOUGH_RADIUS;
-  const y = DOUGH_CENTER_Y + DOUGH_RADIUS * DOUGH_FLATTEN * Math.sqrt(Math.max(0, 1 - radial * radial)) + 0.014;
-  return [x, y, z];
-}
-
-/** 五道花瓣方向的放射狀虛線；由短線段組成，貼合麵團曲面。 */
-function buildGuideGeometry(): THREE.BufferGeometry {
-  const positions: number[] = [];
-  getWagashiPetalAngles().forEach((angle) => {
-    for (let radial = 0.14; radial < 0.92; radial += 0.17) {
-      positions.push(...guidePoint(angle, radial), ...guidePoint(angle, Math.min(radial + 0.085, 0.96)));
-    }
-  });
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  return geometry;
-}
-
-/** 未壓出第一道花瓣前的示範動畫：發光虛線＋半透明三角棒由中心滑向外緣。 */
-function GhostPressTutorial({ active }: { active: boolean }) {
+/** 未壓出第一道紋路前的示範動畫：季節專屬虛線＋半透明三角棒沿目標線滑動。 */
+function GhostPressTutorial({ active, seasonId }: { active: boolean; seasonId: WagashiSeasonId }) {
   const group = useRef<THREE.Group>(null);
   const fade = useRef(0);
-  const guideGeometry = useMemo(() => buildGuideGeometry(), []);
+  const guideGeometry = useMemo(() => buildGuideGeometry(seasonId), [seasonId]);
+  const firstTarget = useMemo(() => seasonTargetStrokes(seasonId)[0], [seasonId]);
 
   useFrame(({ clock }, delta) => {
     const root = group.current;
@@ -439,14 +748,13 @@ function GhostPressTutorial({ active }: { active: boolean }) {
     if (!root.visible) return;
 
     const progress = Math.min(1, (clock.elapsedTime % 2.6) / 1.9);
-    const radial = 0.12 + progress * 0.78;
-    const radians = (TUTORIAL_PETAL_ANGLE * Math.PI) / 180;
-    const x = Math.cos(radians) * radial * DOUGH_RADIUS;
-    const z = Math.sin(radians) * radial * DOUGH_RADIUS;
+    const { point, tangent } = samplePolyline(firstTarget.points, 0.08 + progress * 0.9);
+    const angle = Math.atan2(tangent[1], tangent[0]);
+    const [x, y, z] = seasonSurfacePoint(seasonId, point[0], point[1]);
     const tool = root.getObjectByName("ghost-tool");
     if (tool) {
-      tool.position.set(x, doughSurfaceY(x, z) + 0.04, z);
-      tool.rotation.set(0, -radians, 0.2);
+      tool.position.set(x, y + 0.03, z);
+      tool.rotation.set(0, -angle, 0.2);
       tool.visible = progress < 0.995;
     }
     const ring = root.getObjectByName("ghost-ring");
@@ -492,7 +800,7 @@ function GhostPressTutorial({ active }: { active: boolean }) {
     </group>
     <mesh
       name="ghost-ring"
-      position={[0, DOUGH_CENTER_Y + DOUGH_RADIUS * DOUGH_FLATTEN + 0.02, 0]}
+      position={seasonSurfacePoint(seasonId, 0, 0)}
       rotation={[-Math.PI / 2, 0, 0]}
     >
       <ringGeometry args={[0.1, 0.135, 28]} />
@@ -508,16 +816,18 @@ function GhostPressTutorial({ active }: { active: boolean }) {
   </group>;
 }
 
-function GoldFlakes({ placements }: { placements: WagashiPoint[] }) {
+function GoldFlakes({ placements, seasonId }: { placements: WagashiPoint[]; seasonId: WagashiSeasonId }) {
+  const zStretch = seasonZStretch(seasonId);
+  const topScale = seasonTopScale(seasonId);
   return <group>
     {placements.map((point, index) => {
       const x = ((point.x - 100) / 56) * DOUGH_RADIUS * 0.9;
       const z = ((point.y - 100) / 56) * DOUGH_RADIUS * 0.9;
-      const y = doughSurfaceY(x, z) + 0.012;
+      const y = doughSurfaceY(x, z, seasonId) + 0.012;
       const normal = new THREE.Vector3(
         x / (DOUGH_RADIUS * DOUGH_RADIUS),
-        (y - DOUGH_CENTER_Y) / ((DOUGH_RADIUS * DOUGH_FLATTEN) ** 2),
-        z / (DOUGH_RADIUS * DOUGH_RADIUS),
+        (y - DOUGH_CENTER_Y) / ((DOUGH_RADIUS * DOUGH_FLATTEN * topScale) ** 2),
+        z / ((DOUGH_RADIUS * zStretch) ** 2),
       ).normalize();
       const quaternion = new THREE.Quaternion().setFromUnitVectors(WORLD_UP, normal);
       quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(WORLD_UP, index * 0.9 + 0.4));
@@ -569,17 +879,15 @@ function WagashiScene({
   const [autoRotate, setAutoRotate] = useState(true);
   const seed = useMemo(() => seasonSeed(season.id), [season.id]);
   const turnRad = (turntableDeg * Math.PI) / 180;
-  const grooves = useMemo<Groove[]>(() => {
-    const list: Groove[] = pressStrokes.map((stroke) => ({
-      angle: stroke.angle,
-      length: stroke.length,
-      strength: 1,
-    }));
-    if (pressPreview && pressPreview.length > 0.02) {
-      list.push({ angle: pressPreview.angle, length: pressPreview.length, strength: 0.45 });
-    }
-    return list;
-  }, [pressPreview, pressStrokes]);
+  const doughProgress = step === "season" ? 1 : kneadProgress;
+  const pressProgress = Math.min(1, pressStrokes.length / WAGASHI_PRESS_TARGET);
+  const carvedStrokes = useMemo(
+    () => buildCarvedStrokes(season.id, pressStrokes, pressPreview, pressProgress),
+    [pressPreview, pressProgress, pressStrokes, season.id],
+  );
+  const centralDimple = season.id === "spring" && (step === "press" || step === "gold" || step === "done")
+    ? 0.25 + 0.75 * pressProgress
+    : 0;
 
   useEffect(() => {
     if (completed) setAutoRotate(true);
@@ -597,11 +905,18 @@ function WagashiScene({
 
     <WagashiTable spin={kneadAngle} turn={turnRad} completed={completed} />
     <group rotation={[0, turnRad, 0]}>
-      <NerikiriDough season={season} progress={kneadProgress} seed={seed} grooves={grooves} />
-      {step === "press" && <GhostPressTutorial active={tutorialActive} />}
+      <NerikiriDough
+        season={season}
+        progress={doughProgress}
+        seed={seed}
+        strokes={carvedStrokes}
+        centralDimple={centralDimple}
+      />
+      <SeasonDetails seasonId={season.id} pressProgress={pressProgress} />
+      {step === "press" && <GhostPressTutorial active={tutorialActive} seasonId={season.id} />}
     </group>
-    {step === "press" && pressPreview && <BambooPress angle={pressPreview.angle - turntableDeg} length={pressPreview.length} />}
-    <GoldFlakes placements={goldPlacements} />
+    {step === "press" && pressPreview && <BambooPress angle={pressPreview.angle - turntableDeg} length={pressPreview.length} seasonId={season.id} />}
+    <GoldFlakes placements={goldPlacements} seasonId={season.id} />
 
     {completed && <OrbitControls
       makeDefault
