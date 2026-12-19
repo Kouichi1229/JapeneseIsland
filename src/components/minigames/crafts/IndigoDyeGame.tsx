@@ -421,20 +421,22 @@ export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps)
             onCanvasError={() => setCanvasFailed(true)}
           />
         </div>}
-      <div className="indigo-fold-grid">
-        {INDIGO_FOLDS.map((entry) => <button
-          key={entry.id}
-          type="button"
-          className="indigo-fold-card"
-          onMouseEnter={() => setPreviewFold(entry.id)}
-          onFocus={() => setPreviewFold(entry.id)}
-          onClick={() => chooseFold(entry.id)}
-        >
-          <FoldDiagram fold={entry.id} />
-          <strong lang="ja" className="font-jp">{entry.nameJa}</strong>
-          <span>{entry.nameZh}</span>
-          <small>{entry.descriptionZh}</small>
-        </button>)}
+      <div className="craft-landscape-dock">
+        <div className="indigo-fold-grid">
+          {INDIGO_FOLDS.map((entry) => <button
+            key={entry.id}
+            type="button"
+            className="indigo-fold-card"
+            onMouseEnter={() => setPreviewFold(entry.id)}
+            onFocus={() => setPreviewFold(entry.id)}
+            onClick={() => chooseFold(entry.id)}
+          >
+            <FoldDiagram fold={entry.id} />
+            <strong lang="ja" className="font-jp">{entry.nameJa}</strong>
+            <span>{entry.nameZh}</span>
+            <small>{entry.descriptionZh}</small>
+          </button>)}
+        </div>
       </div>
       {use3d && <p className="craft-note">滑過摺法卡片，3D 白布會同步切換三角柱或蛇腹褶皺；點選後進入綁橡皮筋。</p>}
     </div>}

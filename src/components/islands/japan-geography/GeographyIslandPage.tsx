@@ -14,6 +14,7 @@ import PrefectureInfoPanel from "./PrefectureInfoPanel";
 import DataSourceCredits from "./DataSourceCredits";
 import GeographyQuiz from "@/components/minigames/geography/GeographyQuiz";
 import SilhouetteQuiz from "@/components/minigames/geography/SilhouetteQuiz";
+import PrefectureMapQuiz from "@/components/minigames/geography/PrefectureMapQuiz";
 
 /**
  * 日本地理觀光島頁面（掛在既有 /island/japan-geography 動態路由下）。
@@ -28,6 +29,7 @@ export default function GeographyIslandPage({ island }: { island: Island }) {
   const [selectedId, setSelectedId] = useState<PrefectureId | null>(null);
   const [quizOpen, setQuizOpen] = useState(false);
   const [silhouetteOpen, setSilhouetteOpen] = useState(false);
+  const [mapQuizOpen, setMapQuizOpen] = useState(false);
   // 手機版資訊卡改為固定底部抽屜（Bottom Sheet），開啟時直接覆蓋在畫面上，
   // 不需要再捲動頁面；此處保留 ref 供未來桌機焦點管理使用。
   const infoPanelRef = useRef<HTMLDivElement>(null);
@@ -73,6 +75,10 @@ export default function GeographyIslandPage({ island }: { island: Island }) {
     </header>
 
     <div className="geo-challenge-launchers">
+      <button type="button" className="geo-launch-button is-primary" onClick={() => setMapQuizOpen(true)}>
+        🗺️ 日本地圖點擊測驗
+        <small>NEW・主推挑戰｜看日文線索直接點擊分色地圖，連續答對 3 題解鎖地理達人御朱印</small>
+      </button>
       <button type="button" className="geo-launch-button" onClick={() => setQuizOpen(true)}>
         🧭 旅遊願望與方位問答
         <small>連續答對 3 題解鎖地理達人御朱印</small>
@@ -98,7 +104,7 @@ export default function GeographyIslandPage({ island }: { island: Island }) {
           selectedId={selectedId}
           onSelect={handleSelect}
           mobile={mobile}
-          active={!quizOpen && !silhouetteOpen}
+          active={!quizOpen && !silhouetteOpen && !mapQuizOpen}
         />
         <p className="geo-map-attribution">
           學習用示意地圖｜地圖輪廓資料：geolonia/japanese-prefectures (GFDL)（實作向量：Natural Earth・Public Domain）｜文化與題庫參考：kijtra/prefectures.json、ひなテックGames 都道府県クイズ及日本政府公開統計資料
@@ -116,6 +122,15 @@ export default function GeographyIslandPage({ island }: { island: Island }) {
     {selected && selectedRegion && <p className="geo-selection-hint">
       目前選取：<span lang="ja" className="font-jp">{selectedRegion.nameJa}・{selected.nameJa}</span>。可拖曳旋轉、滾輪或雙指縮放；點擊空白海面可取消選取。
     </p>}
+
+    {mapQuizOpen && <PrefectureMapQuiz
+      onClose={() => setMapQuizOpen(false)}
+      onRecordAnswer={culture.recordGeographyAnswer}
+      onMarkPrefectureExplored={culture.markPrefectureExplored}
+      onCollectMasterGoshuin={culture.collectGeographyMasterGoshuin}
+      bestStreak={culture.geographyQuizBestStreak}
+      masterGoshuinCollected={culture.isGoshuinCollected(GEOGRAPHY_MASTER_GOSHUIN_ID)}
+    />}
 
     {quizOpen && <GeographyQuiz
       onClose={() => setQuizOpen(false)}

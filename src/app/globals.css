@@ -1936,6 +1936,9 @@ html[data-theme="milk-tea"] .geo-island-heading .geo-disclaimer-badge{background
 .geo-launch-button{display:grid;gap:4px;text-align:left;padding:14px 16px;border-radius:16px;border:1px solid var(--geo-border);background:var(--geo-surface);color:var(--geo-text);font-weight:800;font-size:1rem;transition:border-color .16s ease,transform .16s ease}
 .geo-launch-button:hover{border-color:var(--geo-accent);transform:translateY(-1px)}
 .geo-launch-button small{font-weight:600;color:var(--geo-muted);font-size:.76rem}
+.geo-launch-button.is-primary{border-color:#f2c14e;background:linear-gradient(135deg,#fff7e2,#ffe9bd);color:#5a3b0a;box-shadow:0 8px 22px #b98a2b2e}
+html[data-theme="milk-tea"] .geo-launch-button.is-primary{background:linear-gradient(135deg,#FFF4D8,#F7E3B8);color:#6A4A14}
+.geo-launch-button.is-primary small{color:#7a5a1c}
 .geo-region-selector{background:var(--geo-surface);border:1px solid var(--geo-border);border-radius:18px;padding:14px;margin-bottom:14px}
 .geo-region-buttons{display:flex;flex-wrap:wrap;gap:8px}
 .geo-region-button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 12px;border-radius:999px;border:1px solid var(--geo-border);background:transparent;color:var(--geo-text);font-size:.8rem;font-weight:700}
@@ -2040,6 +2043,63 @@ html[data-theme="milk-tea"] .geo-info-tab.active{background:#91818A;color:#FFFFF
 .geo-silhouette-status{margin-top:12px}
 @media(max-width:900px){.geo-stage{grid-template-columns:1fr}.geo-scene{height:360px}}
 @media(max-width:520px){.geo-scene{height:320px}.geo-quiz-options,.geo-silhouette-options{grid-template-columns:1fr}.geo-quiz-modal{padding:20px 16px}.geo-silhouette-svg{max-height:200px}.geo-region-button{font-size:.74rem;padding:6px 9px;min-height:36px}}
+
+/* ── 互動式日本地圖點擊測驗（規格 §14.3） ─────────────────────────── */
+.geo-map-quiz-modal{width:min(780px,100%);max-height:min(94vh,900px);overflow-y:auto}
+.geo-map-quiz-setup{display:grid;gap:14px}
+.geo-map-quiz-section-title{margin:0 0 8px;font-size:.72rem;font-weight:900;letter-spacing:.08em;color:#5c6b70}
+.geo-map-quiz-choice-row{display:flex;flex-wrap:wrap;gap:8px}
+.geo-map-quiz-choice{display:grid;gap:2px;min-height:44px;padding:8px 14px;border-radius:14px;border:1px solid #98b3ae;background:#fff;color:#344e4c;font-weight:800;font-size:.84rem;text-align:left}
+.geo-map-quiz-choice small{font-weight:600;font-size:.68rem;color:#7a8b8b}
+.geo-map-quiz-choice.active{background:#226b70;border-color:#226b70;color:#f2ffff}
+.geo-map-quiz-choice.active small{color:#c8ecec}
+.geo-map-quiz-note{margin:0;padding:10px 12px;border-radius:12px;background:#eef7f3;border:1px solid #c3d8d4;color:#3f5654;font-size:.82rem;line-height:1.7}
+.geo-map-quiz-setup-meta{display:flex;flex-wrap:wrap;gap:8px;font-size:.78rem;color:#5c6b70}
+.geo-map-quiz-badge{padding:3px 10px;border-radius:999px;background:#fff2c9;border:1px solid #e0b84e;color:#7a5312;font-weight:800}
+.geo-map-quiz-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 8px}
+.geo-map-quiz-stat{padding:7px 10px;border-radius:12px;background:#f1f7f3;border:1px solid #cfe0d8;text-align:center}
+.geo-map-quiz-stat dt{font-size:.66rem;font-weight:800;letter-spacing:.04em;color:#5c6b70}
+.geo-map-quiz-stat dd{margin:2px 0 0;font-size:1rem;font-weight:900;color:#1f4d4f;font-variant-numeric:tabular-nums}
+.geo-map-quiz-bar{height:8px;border-radius:999px;background:#dbe7e2;overflow:hidden;margin:0 0 10px}
+.geo-map-quiz-bar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#34d399,#226b70);transition:width .25s ease}
+.geo-map-quiz-focus{display:grid;gap:2px;justify-items:center;text-align:center;padding:10px 12px;margin:0 0 10px;border-radius:16px;background:linear-gradient(160deg,#f4fbf7,#e8f4f1);border:1px solid #cfe0d8}
+.geo-map-quiz-category{justify-self:start;padding:3px 10px;border-radius:999px;background:#226b70;color:#f2ffff;font-size:.7rem;font-weight:800}
+.geo-map-quiz-focus-ja{margin:2px 0 0;font-size:1.85rem;font-weight:900;letter-spacing:.04em;color:#1f3a3b;line-height:1.3}
+.geo-map-quiz-focus-reading{margin:0;font-size:.92rem;font-weight:700;color:#a16207}
+.geo-map-quiz-focus-zh{margin:0;font-size:.82rem;color:#5c6b70}
+.geo-map-quiz-prompt{margin:6px 0 0;font-size:.84rem;color:#3f5654;line-height:1.6}
+.geo-map-quiz-map{position:relative;padding:6px;border-radius:18px;border:1px solid #b7dfe8;background:radial-gradient(120% 92% at 50% 0%,#f4fcff 0%,#d9f0fb 52%,#b9e3f4 100%)}
+.geo-map-quiz-svg{display:block;width:100%;height:auto;max-height:min(46vh,420px);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.geo-map-quiz-svg path{transition:fill .15s ease,stroke .15s ease}
+.geo-map-quiz-svg path.is-correct{fill:#34d399!important;stroke:#047857!important;stroke-width:.1}
+.geo-map-quiz-svg path.is-wrong{fill:#f87171!important;stroke:#b91c1c!important;stroke-width:.1}
+.geo-map-quiz-svg path.is-reveal{stroke:#f59e0b!important;stroke-width:.16;animation:geo-map-quiz-pulse 1s ease-in-out 3}
+@keyframes geo-map-quiz-pulse{0%,100%{stroke-opacity:1}50%{stroke-opacity:.15}}
+.geo-map-quiz-legend{display:flex;flex-wrap:wrap;gap:4px 10px;list-style:none;margin:4px 0 0;padding:0;font-size:.68rem;color:#3f5654}
+.geo-map-quiz-legend li{display:inline-flex;align-items:center;gap:4px}
+.geo-map-quiz-legend i{width:9px;height:9px;border-radius:2px;box-shadow:inset 0 0 0 1px #00000026}
+.geo-map-quiz-attribution{margin:4px 0 0;font-size:.62rem;line-height:1.45;color:#5f7578}
+.geo-map-quiz-feedback{margin:10px 0 0;padding:10px 12px;border-radius:12px;font-size:.84rem;line-height:1.65}
+.geo-map-quiz-feedback.correct{background:#dcfce7;border:1px solid #86efac;color:#166534}
+.geo-map-quiz-feedback.incorrect{background:#fee2e2;border:1px solid #fca5a5;color:#991b1b}
+.geo-map-quiz-feedback strong{display:block;margin-bottom:2px}
+.geo-map-quiz-feedback p{margin:.3rem 0 0}
+.geo-map-quiz-explanation{color:#2f4f3a}
+.geo-map-quiz-culture{display:grid;gap:2px;padding-top:6px;border-top:1px dashed #86efac;color:#3f5654}
+.geo-map-quiz-culture span[lang="ja"]{font-weight:800;color:#1f4d4f}
+.geo-map-quiz-reveal-hint{font-weight:800;color:#b45309}
+.geo-map-quiz-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin-top:12px}
+.geo-map-quiz-hint{font-size:.76rem;color:#5c6b70}
+@media(max-width:767px){
+  .geo-map-quiz-modal{padding:18px 12px}
+  .geo-map-quiz-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .geo-map-quiz-stat{padding:6px 8px}
+  .geo-map-quiz-stat dd{font-size:.92rem}
+  .geo-map-quiz-focus-ja{font-size:1.5rem}
+  .geo-map-quiz-svg{max-height:42vh}
+  .geo-map-quiz-choice{flex:1 1 100%}
+  .geo-map-quiz-actions .geo-quiz-next{flex:1 1 100%}
+}
 
 /* ── 神社與御朱印島（PR 3） ───────────────────────────────────────── */
 .shrine-island-page{--shrine-surface:#1e1a18;--shrine-surface-2:#141110;--shrine-border:#4b3d37;--shrine-text:#f4ece2;--shrine-muted:#b9a998;--shrine-accent:#e6a866}
@@ -2349,6 +2409,8 @@ html[data-theme="night-sea"] .crafts-scene{background:linear-gradient(180deg,#26
 .craft-step-track li.is-current{background:#b4553f;border-color:#b4553f;color:#fff5ec}
 .craft-step-track li.is-done{background:#dff0e2;border-color:#8cc59d;color:#2f6b43}
 .craft-step-panel{display:grid;gap:10px}
+/* 橫向 HUD 的右側浮動操作區容器；直向／桌機以 display:contents 維持原本版面。 */
+.craft-landscape-dock{display:contents}
 .craft-step-copy{margin:0;font-size:.86rem;line-height:1.75;color:#3f3527}
 .craft-ja{font-family:var(--font-jp);font-weight:800;color:#8a4a2c;margin-left:4px}
 /* 工藝互動舞台：Pointer Events + 動態 SVG */
@@ -3649,7 +3711,8 @@ html[data-theme="night-sea"] .pwa-guide-steps li{background:#1e293b;color:#e2e8f
   gap:8px;
   max-width:min(58vw,270px);
   min-height:64px;
-  padding:12px 18px;
+  /* 左側留 1rem（pl-4），避免「🗣️ 和島民聊聊」等情境鈕的圖示左緣被圓角裁切。 */
+  padding:12px 18px 12px 1rem;
   border:2px solid rgba(255,255,255,.72);
   border-radius:22px;
   background:linear-gradient(135deg,#f6cf63,#e08a3c);
@@ -3701,7 +3764,7 @@ html[data-theme="night-sea"] .pwa-guide-steps li{background:#1e293b;color:#e2e8f
 @media (orientation:landscape) and (max-height:540px){
   .virtual-joystick{width:104px;height:104px;left:max(8px,env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom))}
   .virtual-joystick-knob{width:48px;height:48px}
-  .mobile-context-action{min-height:56px;max-width:min(52vw,240px);font-size:14px;padding:10px 14px;right:max(8px,env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom))}
+  .mobile-context-action{min-height:56px;max-width:min(52vw,240px);font-size:14px;padding:10px 14px 10px 1rem;right:max(8px,env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom))}
 }
 
 /* ===================================================================== */
@@ -3824,7 +3887,10 @@ html[data-theme="night-sea"] .pwa-guide-steps li{background:#1e293b;color:#e2e8f
     right:calc(10px + env(safe-area-inset-right));
     bottom:calc(88px + env(safe-area-inset-bottom));
     z-index:25;
-    width:min(44vw,340px);
+    width:max-content;
+    max-width:min(58vw,340px);
+    height:auto;
+    max-height:none;
     margin:0;
     padding:8px 12px;
     border-radius:14px;
@@ -3835,11 +3901,46 @@ html[data-theme="night-sea"] .pwa-guide-steps li{background:#1e293b;color:#e2e8f
     line-height:1.35;
     backdrop-filter:blur(8px);
     -webkit-backdrop-filter:blur(8px);
-    display:-webkit-box;
-    -webkit-line-clamp:2;
-    -webkit-box-orient:vertical;
-    overflow:hidden;
+    display:block;
+    overflow:visible;
+    white-space:normal;
   }
+  /* 步驟①選項（季節／摺法）在橫向模式改為右側浮動操作區，不需轉回直向。 */
+  .craft-landscape-dock{
+    display:block;
+    position:fixed;
+    right:calc(10px + env(safe-area-inset-right));
+    top:calc(62px + env(safe-area-inset-top));
+    bottom:auto;
+    max-height:calc(100dvh - 230px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    z-index:26;
+    width:min(44vw,320px);
+    padding:6px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.28);
+    background:rgba(20,16,12,.72);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  .craft-landscape-dock .wagashi-season-grid,
+  .craft-landscape-dock .indigo-fold-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:none;overflow:visible}
+  .craft-landscape-dock .wagashi-season-card,
+  .craft-landscape-dock .indigo-fold-card{padding:7px;border-radius:10px;gap:2px;min-height:44px}
+  .craft-landscape-dock small{display:none}
+  .craft-landscape-dock .indigo-fold-diagram{width:40px;height:40px}
+  .craft-landscape-dock .wagashi-season-card{
+    grid-template-columns:22px minmax(0,1fr);
+    grid-template-areas:"swatch ja" "swatch zh";
+    align-items:center;
+    column-gap:6px;
+    row-gap:0;
+    padding:6px 8px;
+  }
+  .craft-landscape-dock .wagashi-season-swatch{grid-area:swatch;width:22px;height:22px}
+  .craft-landscape-dock .wagashi-season-card strong{grid-area:ja;font-size:.82rem;line-height:1.25}
+  .craft-landscape-dock .wagashi-season-card > span:not(.wagashi-season-swatch){grid-area:zh;font-size:.68rem;line-height:1.25}
   .craft-ja{display:inline;color:#ffd98a}
   .craft-stage{position:fixed;inset:0;width:100vw;height:100dvh;margin:0;display:block;z-index:0}
   .craft-stage-3d{width:100vw!important;height:100dvh!important;aspect-ratio:auto!important;border-radius:0!important;box-shadow:none!important}

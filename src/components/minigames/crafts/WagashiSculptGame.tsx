@@ -1378,21 +1378,23 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
             onCanvasError={() => setCanvasFailed(true)}
           />
         </div>}
-      <div className="wagashi-season-grid">
-        {WAGASHI_SEASONS.map((entry) => <button
-          key={entry.id}
-          type="button"
-          className="wagashi-season-card"
-          style={{ ["--wagashi-petal" as string]: entry.petalColor, ["--wagashi-accent" as string]: entry.accentColor }}
-          onMouseEnter={() => setPreviewSeasonId(entry.id)}
-          onFocus={() => setPreviewSeasonId(entry.id)}
-          onClick={() => chooseSeason(entry.id)}
-        >
-          <span className="wagashi-season-swatch" aria-hidden="true" />
-          <strong lang="ja" className="font-jp">{entry.nameJa}</strong>
-          <span>{entry.nameZh}</span>
-          <small>{entry.motifZh}</small>
-        </button>)}
+      <div className="craft-landscape-dock">
+        <div className="wagashi-season-grid">
+          {WAGASHI_SEASONS.map((entry) => <button
+            key={entry.id}
+            type="button"
+            className="wagashi-season-card"
+            style={{ ["--wagashi-petal" as string]: entry.petalColor, ["--wagashi-accent" as string]: entry.accentColor }}
+            onMouseEnter={() => setPreviewSeasonId(entry.id)}
+            onFocus={() => setPreviewSeasonId(entry.id)}
+            onClick={() => chooseSeason(entry.id)}
+          >
+            <span className="wagashi-season-swatch" aria-hidden="true" />
+            <strong lang="ja" className="font-jp">{entry.nameJa}</strong>
+            <span>{entry.nameZh}</span>
+            <small>{entry.motifZh}</small>
+          </button>)}
+        </div>
       </div>
     </div>}
 
