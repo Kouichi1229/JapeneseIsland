@@ -34,6 +34,8 @@ export function SceneResourceCleanup({ keepMaterials }: SceneCleanupOptions) {
   const gl = useThree((state) => state.gl);
   useEffect(() => () => {
     disposeSceneResources(scene, { keepMaterials });
+    // context 已遺失時再呼叫 dispose／forceContextLoss 會重複觸發 loseContext 錯誤。
+    if (gl.getContext()?.isContextLost()) return;
     try {
       gl.dispose();
       gl.forceContextLoss();

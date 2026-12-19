@@ -631,7 +631,7 @@ export default function KyotoSlopeSandbox({
   const visitedCount = island.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length;
 
   return <section className={`walk-shell kyoto-slope-shell theme-${theme}`} aria-label="京都 二年坂・三年坂 沙盒場景">
-    <Canvas shadows frameloop={modalOpen || pageHidden ? 'never' : 'always'} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} onCreated={guardWebGLContext} camera={{ position: [0, 11, 16], fov: 46 }}>
+    <Canvas shadows="percentage" frameloop={modalOpen || pageHidden ? 'never' : 'always'} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} onCreated={guardWebGLContext} camera={{ position: [0, 11, 16], fov: 46 }}>
       <KyotoSlopeScene
         island={island}
         theme={theme}

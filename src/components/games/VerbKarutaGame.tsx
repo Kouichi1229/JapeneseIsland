@@ -21,6 +21,8 @@ import {
   setSoundEnabled,
 } from '../../utils/soundEffects';
 import OrientationHint from '../ui/OrientationHint';
+import { useMobileViewport } from '../../hooks/useMobileViewport';
+import { usePortraitViewport } from '../../hooks/usePortraitViewport';
 
 type Phase = 'ready' | 'playing' | 'reflect';
 type Outcome = 'correct' | 'wrong' | 'timeout';
@@ -133,6 +135,9 @@ function KarutaCard({
 }
 
 export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: number) => void }) {
+  const mobile = useMobileViewport();
+  const portrait = usePortraitViewport();
+  const compact = mobile && portrait;
   const [phase, setPhase] = useState<Phase>('ready');
   const [difficulty, setDifficulty] = useState<KarutaDifficulty>('beginner');
   const [rounds, setRounds] = useState<KarutaRound[]>([]);
@@ -334,7 +339,16 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
   const rating = accuracy === 100 ? '完勝！歌牌之神' : accuracy >= 80 ? '優秀的鍛造師' : accuracy >= 60 ? '合格的道場弟子' : '再回道場練一拍';
   const timerPercent = speed > 0 ? Math.max(0, Math.min(100, (timeLeft / speed) * 100)) : 0;
 
-  return <section ref={dojoRef} id="karuta-dojo" className={`karuta-dojo phase-${phase}`} aria-label="和風歌牌道場">
+  // 手機直向：規則收合為「❓ 玩法說明」，把可視高度留給難度選擇與開始按鈕。
+  const rulesList = <ul className="karuta-rules">
+    <li><b>🎭 情境出題</b>：每局隨機抽 10 組日本生活情境；先看大字中文目標，再讀日文填空。</li>
+    <li><b>🃏 六張花札</b>：牌桌只有 1 張正解，其餘 5 張是五段音便、動詞分類等容易混淆的錯誤變形。</li>
+    <li><b>⏱️ 對手搶牌</b>：小狸貓 10 秒、狐狸巫女 7 秒；修行模式沒有倒數，可以慢慢看。</li>
+    <li><b>🔥 連擊回饋</b>：連續搶對會升調拍卡音，戰後自動覆盤失誤動詞。</li>
+    <li><b>🪙 金幣獎勵</b>：每搶對 1 張 +10 金幣；10 題全對再 +50 金幣，直接存入存檔。</li>
+  </ul>;
+
+  return <section ref={dojoRef} id="karuta-dojo" className={`karuta-dojo phase-${phase} ${compact ? 'is-compact' : ''}`.trim()} aria-label="和風歌牌道場">
     <div className="karuta-bg" aria-hidden="true" />
     <header className="karuta-topbar">
       <div className={`karuta-opponent mood-${opponentMood}`}>
@@ -369,13 +383,12 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
         <p className="karuta-eyebrow">VERB FORGING DOJO · 動詞鍛造島 第三道場</p>
         <h2>🎴 和風歌牌道場</h2>
         <p className="karuta-lead">看大字中文目標與日文填空 → 在對手搶走前拍下正確花札 → 連擊賺金幣！</p>
-        <ul className="karuta-rules">
-          <li><b>🎭 情境出題</b>：每局隨機抽 10 組日本生活情境；先看大字中文目標，再讀日文填空。</li>
-          <li><b>🃏 六張花札</b>：牌桌只有 1 張正解，其餘 5 張是五段音便、動詞分類等容易混淆的錯誤變形。</li>
-          <li><b>⏱️ 對手搶牌</b>：小狸貓 10 秒、狐狸巫女 7 秒；修行模式沒有倒數，可以慢慢看。</li>
-          <li><b>🔥 連擊回饋</b>：連續搶對會升調拍卡音，戰後自動覆盤失誤動詞。</li>
-          <li><b>🪙 金幣獎勵</b>：每搶對 1 張 +10 金幣；10 題全對再 +50 金幣，直接存入存檔。</li>
-        </ul>
+        {compact
+          ? <details className="karuta-rules-accordion">
+            <summary>❓ 玩法說明</summary>
+            {rulesList}
+          </details>
+          : rulesList}
         <div className="karuta-difficulty-grid" role="radiogroup" aria-label="選擇對戰難度">
           {(Object.keys(OPPONENTS) as KarutaDifficulty[]).map((mode) => {
             const option = OPPONENTS[mode];

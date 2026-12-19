@@ -47,7 +47,7 @@ export default function KaraokeIslandWalk({
 
   return <section className="walk-shell karaoke-walk-shell" aria-label={`${island.name} 室內 Disco 舞廳漫遊`}>
     <Canvas
-      shadows
+      shadows="percentage"
       frameloop={gameOpen || modalOpen ? 'never' : 'always'}
       dpr={canvasDpr(mobile)}
       gl={canvasGl(mobile)}

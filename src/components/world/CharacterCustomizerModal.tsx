@@ -85,7 +85,7 @@ function PreviewStage({ appearance, celebrate, mobile }: { appearance: Character
     onPointerCancel={stop}
     onPointerLeave={stop}
   >
-    <Canvas shadows dpr={canvasDpr(mobile)} camera={{ position: [0, 1.05, 2.9], fov: 34 }} gl={canvasGl(mobile)}>
+    <Canvas shadows="percentage" dpr={canvasDpr(mobile)} camera={{ position: [0, 1.05, 2.9], fov: 34 }} gl={canvasGl(mobile)}>
       <CameraLook />
       <ambientLight intensity={1.15} />
       <hemisphereLight args={['#fff6e6', '#9db39a', 1.2]} />

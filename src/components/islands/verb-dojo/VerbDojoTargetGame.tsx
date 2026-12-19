@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMobileViewport } from '../../../hooks/useMobileViewport';
+import { usePortraitViewport } from '../../../hooks/usePortraitViewport';
 import {
   DOJO_MODE_LABELS,
   buildDojoQuestion,
@@ -28,6 +29,8 @@ export default function VerbDojoTargetGame({
   onGoKaruta: () => void;
 }) {
   const mobile = useMobileViewport();
+  const portrait = usePortraitViewport();
+  const compact = mobile && portrait;
   const [mode, setMode] = useState<DojoMode>('sound');
   const [question, setQuestion] = useState<DojoQuestion>(() => buildDojoQuestion('sound'));
   const [hp, setHp] = useState(100);
@@ -152,12 +155,17 @@ export default function VerbDojoTargetGame({
     formLabel: question.formLabel,
   };
 
-  return <section className="verb-dojo-section" aria-label="3D 和風紙飛機動詞靶場">
+  return <section className={`verb-dojo-section ${compact ? 'is-compact' : ''}`.trim()} aria-label="3D 和風紙飛機動詞靶場">
     <header className="verb-dojo-head">
       <div>
         <p className="verb-dojo-eyebrow">WARM WASHI DOJO · 3D TARGET RANGE</p>
         <h2>3D 和風紙飛機動詞靶場</h2>
-        <p className="verb-dojo-lead">選出正確的變化字尾，讓摺紙飛機命中道場木偶。連續答對 3 題會點燃火焰紙飛機，傷害提升至 -25 HP。</p>
+        {compact
+          ? <details className="verb-dojo-rules-accordion">
+            <summary>❓ 玩法說明</summary>
+            <p className="verb-dojo-lead">選出正確的變化字尾，讓摺紙飛機命中道場木偶。連續答對 3 題會點燃火焰紙飛機，傷害提升至 -25 HP。</p>
+          </details>
+          : <p className="verb-dojo-lead">選出正確的變化字尾，讓摺紙飛機命中道場木偶。連續答對 3 題會點燃火焰紙飛機，傷害提升至 -25 HP。</p>}
       </div>
       <div className="verb-dojo-stats" aria-label="目前戰況">
         <span className="verb-dojo-hp-chip">HP {hp} / 100</span>
