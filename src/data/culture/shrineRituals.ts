@@ -227,3 +227,92 @@ export const SANPAI_ACTION_LABELS: Record<SanpaiAction, { ja: string; zh: string
 
 export const SHRINE_NPC_NAME_JA = "宮司さん";
 export const SHRINE_NPC_NAME_ZH = "神職人員";
+
+/**
+ * 3D 參道動線的 5 個節點（PRD §2.2）。
+ *
+ * SHRINE_STATIONS 保留 2D 四站導覽的舊契約；這裡額外加入「專屬彩蛋」節點，
+ * 讓右側動線清單可以同時支援自由走入與快捷跳轉。
+ */
+export type ShrineRouteNodeId = "torii" | "temizuya" | "haiden" | "egg" | "shamusho";
+
+export type ShrineRouteIconId = "torii" | "ladle" | "saisen" | "sparkle" | "goshuin";
+
+export interface ShrineRouteNode {
+  id: ShrineRouteNodeId;
+  order: number;
+  nameJa: string;
+  nameZh: string;
+  icon: ShrineRouteIconId;
+  descriptionZh: string;
+  cueZh: string;
+}
+
+export const SHRINE_ROUTE_NODES: ShrineRouteNode[] = [
+  {
+    id: "torii",
+    order: 1,
+    nameJa: "鳥居",
+    nameZh: "入口鳥居",
+    icon: "torii",
+    descriptionZh: "穿過鳥居前先一禮，並盡量靠參道兩側行走。",
+    cueZh: "鳥居前一禮，靠邊走入參道。",
+  },
+  {
+    id: "temizuya",
+    order: 2,
+    nameJa: "手水舎",
+    nameZh: "手水舍",
+    icon: "ladle",
+    descriptionZh: "以勺子依序清潔左手、右手、漱口，最後立起勺子。",
+    cueZh: "左手 → 右手 → 漱口 → 立起勺子。",
+  },
+  {
+    id: "haiden",
+    order: 3,
+    nameJa: "拝殿",
+    nameZh: "拜殿",
+    icon: "saisen",
+    descriptionZh: "賽錢、搖鈴，再依該社禮節向神明致意。",
+    cueZh: "賽錢 → 搖鈴 → 二拜 → 拍手 → 許願 → 一拜。",
+  },
+  {
+    id: "egg",
+    order: 4,
+    nameJa: "境内の彩り",
+    nameZh: "專屬彩蛋",
+    icon: "sparkle",
+    descriptionZh: "每座神社都有獨立的境內互動，完成後會記入參拜紀錄。",
+    cueZh: "輕重石、水占卜、抽籤、花帶、登高、四拍手、玉砂利、海上打卡。",
+  },
+  {
+    id: "shamusho",
+    order: 5,
+    nameJa: "社務所",
+    nameZh: "社務所",
+    icon: "goshuin",
+    descriptionZh: "完成參拜與境內彩蛋後，於社務所蓋章頒發御朱印。",
+    cueZh: "蓋章頒發御朱印並寫入存檔。",
+  },
+];
+
+export const SHRINE_ROUTE_NODE_IDS = SHRINE_ROUTE_NODES.map((node) => node.id);
+
+export function getShrineRouteNode(id: ShrineRouteNodeId): ShrineRouteNode {
+  return SHRINE_ROUTE_NODES.find((node) => node.id === id) ?? SHRINE_ROUTE_NODES[0];
+}
+
+/** 出雲大社「二拜四拍手一拜」的古禮提示卡（PRD §3.2 ⑥）。 */
+export const IZUMO_ANCIENT_RITE = {
+  shrineId: "izumo-taisha",
+  titleJa: "出雲の古礼",
+  titleZh: "出雲古禮",
+  summaryZh: "二拜四拍手一拜",
+  bodyJa: "出雲大社では「二拝四拍手一拝」で参拝します。",
+  bodyZh: "出雲大社自古傳承「二拜四拍手一拜」，拍手比一般神社多兩次；實際作法仍以神社現場指引為準。",
+  chantJa: "二拝・四拍手・一拝",
+} as const;
+
+export function isIzumoAncientRite(shrineId?: string): boolean {
+  return shrineId === IZUMO_ANCIENT_RITE.shrineId;
+}

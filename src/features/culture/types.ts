@@ -155,6 +155,84 @@ export interface GoshuinSvgStyle {
   motif: string;
 }
 
+/** 參道地面材質主題（對應 3D 場景的碎石、青苔石板、木棧道、海面等）。 */
+export type ShrineGroundThemeId =
+  | "vermilion-gravel"
+  | "moss-stone"
+  | "edo-paving"
+  | "sakura-petal"
+  | "white-gravel"
+  | "pine-sand"
+  | "tamagaki-white"
+  | "sea-boardwalk";
+
+/** 各神社的標誌性 3D 造景模組。 */
+export type ShrineLandmarkId =
+  | "senbon-torii"
+  | "fox-statues"
+  | "omokaru-stone"
+  | "tadasu-forest"
+  | "mitarashi-stream"
+  | "maiden-hall"
+  | "water-fortune-table"
+  | "kaminarimon-lantern"
+  | "nakamise-stalls"
+  | "jokoro-incense"
+  | "omikuji-stall"
+  | "kawazu-sakura"
+  | "petal-drift"
+  | "copper-irimoya"
+  | "enmusubi-rail"
+  | "shiraishi-path"
+  | "odan-dan-stairs"
+  | "two-story-roumon"
+  | "bushi-ema-rack"
+  | "great-shimenawa"
+  | "chigi-roof"
+  | "inaba-rabbit"
+  | "shinmei-hall"
+  | "white-maku"
+  | "tamagaki-gravel"
+  | "ancient-cedar"
+  | "sea-surface"
+  | "overwater-corridor"
+  | "hirabutai-stage"
+  | "offshore-torii";
+
+/** 專屬彩蛋的互動型別，決定 ShrineSpecialEgg 要渲染哪一個小遊戲。 */
+export type ShrineEggKind =
+  | "lift-stone"
+  | "water-fortune"
+  | "shake-omikuji"
+  | "tie-ribbon"
+  | "climb-view"
+  | "four-clap"
+  | "gravel-listen"
+  | "photo-spot";
+
+/** 參道上的專屬文化彩蛋：觸發座標、互動型別與日語文化小知識。 */
+export interface ShrineSpecialEgg {
+  id: string;
+  kind: ShrineEggKind;
+  nameJa: string;
+  nameZh: string;
+  actionLabelZh: string;
+  /** 3D 參道場景中的彩蛋觸發點（相對場景原點，x 為左右、z 為前後）。 */
+  anchor: { x: number; z: number };
+  /** 日語文化小知識，於彩蛋完成後顯示。 */
+  triviaJa: string;
+  triviaZh: string;
+}
+
+/** 神社場景主題：地面材質、地標組合、配色與專屬彩蛋。 */
+export interface ShrineSceneTheme {
+  groundTheme: ShrineGroundThemeId;
+  landmarks: ShrineLandmarkId[];
+  accentColor: `#${string}`;
+  skyTint: `#${string}`;
+  specialEgg: ShrineSpecialEgg;
+}
+
 export interface ShrineCultureItem {
   id: string;
   prefectureId: PrefectureId;
@@ -168,6 +246,7 @@ export interface ShrineCultureItem {
   etiquetteNoteZh: string;
   goshuinStyle: GoshuinSvgStyle;
   isOriginalIllustration: true;
+  scene: ShrineSceneTheme;
 }
 
 export type CraftId = "matcha" | "indigo" | "wagashi";
@@ -250,6 +329,8 @@ export interface CultureProgress {
   schemaVersion: 1;
   exploredPrefectureIds: PrefectureId[];
   visitedShrineIds: string[];
+  /** 已完成參道專屬彩蛋的神社 ID（每座神社一個彩蛋）。 */
+  completedShrineEggIds: string[];
   collectedGoshuin: GoshuinRecord[];
   completedCraftIds: CraftId[];
   unlockedRewardIds: string[];
@@ -299,6 +380,7 @@ export interface AvatarWardrobeAdapter {
 export interface CultureProgressActions {
   markPrefectureExplored(id: PrefectureId): void;
   markShrineVisited(id: string): void;
+  markShrineEggCompleted(id: string): void;
   collectGoshuin(shrineId: string): Promise<{ ok: boolean; reason?: string }>;
   completeCraft(craftId: CraftId): Promise<{ ok: boolean; rewardItemId?: string; reason?: string }>;
   recordGeographyAnswer(isCorrect: boolean): void;

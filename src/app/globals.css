@@ -4348,7 +4348,7 @@ html[data-theme="night-sea"] .customizer-savecode summary{color:#cbd5e1}
 }
 
 @media (orientation:landscape) and (max-height:540px){
-  .shrine-mobile-hud{padding:calc(50px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  .shrine-mobile-hud{padding:calc(50px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));box-sizing:border-box}
   .shrine-hud-station{padding:4px 8px;min-height:32px;font-size:.62rem}
   .shrine-hud-primary{min-height:46px;font-size:.9rem}
   .shrine-catalog-modal{max-height:100dvh!important;padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))}
@@ -5993,4 +5993,267 @@ button .game-icon,a .game-icon{pointer-events:none}
   html[data-theme="night-sea"] .review-filter-bar{border-bottom-color:rgba(255,255,255,.12);background:rgba(9,17,26,.94)}
   html[data-theme="night-sea"] .review-ls-question,
   html[data-theme="night-sea"] .review-ls-answer{border-color:#3b4f63;background:linear-gradient(160deg,rgba(23,33,46,.96),rgba(15,23,42,.96))}
+}
+
+/* ===================================================================== */
+/* === 八社 3D 沉浸式參道：動線、彩蛋、社務所蓋章 ===================== */
+/* ===================================================================== */
+
+/* --- 3D 場景中的 Html 標籤 --- */
+.shrine-landmark-label{display:inline-block;padding:3px 9px;border-radius:999px;background:#fffdf4e0;border:1px solid #d9c8a6;color:#5b4a30;font-size:10px;font-weight:900;white-space:nowrap;box-shadow:0 3px 10px #2c1c0d33}
+.shrine-landmark-label.is-lantern{background:#c0392b;border-color:#8f2a20;color:#fff3df;font-size:12px;padding:4px 12px}
+.shrine-landmark-label.is-omikuji{background:#eefaff;border-color:#8fd3ea;color:#1f5a70}
+.shrine-landmark-label.is-ribbon{background:#ffeef4;border-color:#e6a6bd;color:#a4405f}
+.shrine-landmark-label.is-stage{background:#fff2ea;border-color:#d98f6c;color:#7a3220}
+.shrine-landmark-label.is-shamusho{background:#fff2ea;border-color:#d98f6c;color:#7a3220}
+.shrine-landmark-label.is-ema{background:#fff7e0;border-color:#e0b96a;color:#6b4a1f}
+
+/* --- 參道動線（右側快捷清單） --- */
+.shrine-approach-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.shrine-approach-mode{font-size:.62rem;font-weight:800;padding:2px 8px;border-radius:999px;border:1px dashed var(--shrine-border);color:var(--shrine-muted);white-space:nowrap}
+.shrine-approach-shrine{display:flex;align-items:baseline;gap:6px;margin:0 0 8px;font-size:.82rem;font-weight:800;color:var(--shrine-text)}
+.shrine-approach-shrine small{font-size:.68rem;font-weight:700;color:var(--shrine-muted)}
+.shrine-route-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.shrine-route-step{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 9px;border-radius:12px;border:1px solid var(--shrine-border);background:var(--shrine-surface-2);color:var(--shrine-text);min-height:46px;transition:border-color .16s ease,box-shadow .16s ease}
+.shrine-route-step:hover{border-color:var(--shrine-accent)}
+.shrine-route-step.is-current{border-color:var(--shrine-accent);box-shadow:0 0 0 2px #e6a86655}
+.shrine-route-step.is-done{background:linear-gradient(160deg,var(--shrine-surface-2),#2c4032)}
+html[data-theme="milk-tea"] .shrine-route-step.is-done{background:linear-gradient(160deg,#F8F1E4,#E4EFE2)}
+.shrine-route-step.is-locked{opacity:.72;border-style:dashed}
+.shrine-route-step.is-locked:hover{border-color:var(--shrine-border)}
+.shrine-route-index{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;background:#6b5b52;color:#fff6ea;font-size:.66rem;font-weight:900}
+.shrine-route-step.is-done .shrine-route-index{background:#4c9a63}
+.shrine-route-badge{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:9px;background:#fffaf0;border:1px solid #e2d4bd}
+.shrine-route-body{display:grid;gap:1px;font-size:.7rem;color:var(--shrine-muted);line-height:1.45;min-width:0}
+.shrine-route-body strong{display:flex;align-items:baseline;gap:5px;color:var(--shrine-text);font-size:.82rem;font-weight:900}
+.shrine-route-body strong small{font-size:.62rem;font-weight:600;color:var(--shrine-muted)}
+.shrine-route-body > span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.shrine-approach-hint{margin-top:10px;padding:8px 10px;border-radius:12px;background:linear-gradient(160deg,#2b211c,#1b1410);border:1px solid #4b3d37}
+html[data-theme="milk-tea"] .shrine-approach-hint{background:linear-gradient(160deg,#F8F1E4,#F3E2C8);border-color:#C7B7A4}
+.shrine-approach-hint-title{margin:0;display:flex;align-items:baseline;gap:6px;font-size:.8rem;font-weight:900;color:var(--shrine-text)}
+.shrine-approach-hint-title small{font-size:.64rem;font-weight:700;color:var(--shrine-muted)}
+.shrine-approach-hint-body{margin:3px 0 0;font-size:.68rem;line-height:1.55;color:var(--shrine-muted)}
+.shrine-approach-hint-body.is-zh{color:#cdbcaa}
+html[data-theme="milk-tea"] .shrine-approach-hint-body.is-zh{color:#5C5357}
+.shrine-selected-landmarks{margin:6px 0 0;font-size:.74rem;color:var(--shrine-muted)}
+.shrine-hud-pill.is-near{background:#2f5d3ddd;border-color:#7ddc9b66;color:#dff5e4}
+
+/* --- 彩蛋 Modal --- */
+.shrine-egg-modal{width:min(600px,100%);max-height:min(92dvh,780px);overflow-y:auto}
+.shrine-egg-shell{display:grid;gap:10px}
+.shrine-egg-head h2{margin:.1rem 0 .2rem;font-size:1.36rem;display:flex;align-items:baseline;gap:8px;color:#33474a}
+.shrine-egg-head h2 small{font-size:.78rem;font-weight:700;color:#6b7d7d}
+.shrine-egg-lead{margin:0;font-size:.84rem;line-height:1.65;color:#5c6b70}
+.shrine-egg-shrine{margin:4px 0 0;font-size:.74rem;color:#7a8b8b}
+.shrine-egg-inline{padding:0}
+.shrine-egg-stage{display:grid;gap:8px;justify-items:center;padding:10px;border-radius:14px;background:#f3faf7;border:1px solid #c3d8d4}
+.shrine-egg-meter-label{margin:0;font-size:.74rem;line-height:1.5;color:#5c6b70;text-align:center}
+.shrine-egg-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.shrine-egg-result{margin:0;padding:7px 10px;border-radius:10px;background:#e7f6ec;color:#2b5b3b;font-size:.76rem;line-height:1.6;text-align:center}
+.shrine-egg-hint{margin:0;font-size:.74rem;color:#8a5a12}
+.shrine-egg-note{margin:0;font-size:.68rem;color:#7a8b8b;line-height:1.5}
+.shrine-egg-dots{display:flex;gap:6px;align-items:center}
+.shrine-egg-dots span{width:12px;height:12px;border-radius:50%;background:#d5e3df;border:1px solid #a9c4bd}
+.shrine-egg-dots span.is-hit{background:#c9a227;border-color:#8f6f10;box-shadow:0 0 8px #c9a22788}
+
+/* 輕重石 */
+.shrine-egg-stage.is-stone{background:linear-gradient(180deg,#eef6f0,#e2ece3)}
+.shrine-egg-stone{position:relative;width:120px;height:96px;display:grid;place-items:end center}
+.shrine-egg-stone-base{width:56px;height:44px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#b9b6ab,#8e8b80);border:2px solid #6f6c63;box-shadow:inset 0 4px 8px #ffffff55}
+.shrine-egg-stone-orb{position:absolute;left:50%;bottom:44px;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fdfcf6,#cfcabd 62%,#a8a294);border:2px solid #8b877c;transition:transform .06s linear}
+.shrine-egg-stone.light .shrine-egg-stone-orb{box-shadow:0 0 18px #ffd873aa}
+.shrine-egg-stone.heavy .shrine-egg-stone-orb{background:radial-gradient(circle at 34% 28%,#d9d6cc,#a09b8e 62%,#6f6a60)}
+.shrine-egg-meter{position:relative;width:min(100%,240px);height:10px;border-radius:999px;background:#d5e3df;overflow:hidden;border:1px solid #a9c4bd}
+.shrine-egg-meter > span{display:block;height:100%;background:linear-gradient(90deg,#7ddc9b,#c9a227);transition:width .06s linear}
+.shrine-egg-meter-sweet{position:absolute;top:0;bottom:0;left:37.5%;width:34%;border-left:1px dashed #2b5b3b88;border-right:1px dashed #2b5b3b88}
+
+/* 水占卜 */
+.shrine-egg-stage.is-water{background:linear-gradient(180deg,#eef8fb,#dcecf3)}
+.shrine-egg-paper{position:relative;width:150px;height:96px;border-radius:10px;overflow:hidden;background:#fdfaf2;border:2px solid #cfe0e6}
+.shrine-egg-paper-sheet{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:4px;padding:10px;color:#1f5a70;font-weight:900;font-size:1.15rem;font-family:var(--font-jp,inherit)}
+.shrine-egg-paper-sheet b{opacity:0;transform:translateY(6px) scale(.8);transition:opacity .5s ease,transform .5s ease}
+.shrine-egg-paper.revealed .shrine-egg-paper-sheet b,.shrine-egg-paper.soaking .shrine-egg-paper-sheet b{opacity:1;transform:none;animation:shrine-paper-rise .7s ease both}
+.shrine-egg-paper.soaking .shrine-egg-paper-sheet b{animation-delay:inherit}
+.shrine-egg-paper-wave{position:absolute;left:-10%;right:-10%;bottom:0;height:36%;background:linear-gradient(180deg,#8ec9d8aa,#5fa8bfcc);animation:shrine-water-wave 2.6s ease-in-out infinite}
+@keyframes shrine-paper-rise{0%{opacity:0;transform:translateY(8px) scale(.86)}100%{opacity:1;transform:none}}
+@keyframes shrine-water-wave{0%,100%{transform:translateY(4px)}50%{transform:translateY(-4px)}}
+
+/* 六角籤筒 */
+.shrine-egg-stage.is-omikuji{background:linear-gradient(180deg,#fff7ea,#f4e7d3)}
+.shrine-egg-hex-tube{position:relative;width:64px;height:86px;background:linear-gradient(180deg,#d8b184,#b07f4f);border:2px solid #7c5734;clip-path:polygon(25% 0,75% 0,100% 12%,100% 88%,75% 100%,25% 100%,0 88%,0 12%);display:grid;place-items:center;box-shadow:inset 0 8px 12px #ffffff44}
+.shrine-egg-hex-tube.is-shaking{animation:shrine-hex-shake .22s ease}
+.shrine-egg-hex-stick{position:absolute;width:6px;height:54px;border-radius:3px;background:#fdf7ea;border:1px solid #b9a888;transform-origin:50% 100%}
+.shrine-egg-hex-stick:nth-child(1){transform:rotate(-16deg) translateX(-10px)}
+.shrine-egg-hex-stick:nth-child(2){transform:rotate(0deg)}
+.shrine-egg-hex-stick:nth-child(3){transform:rotate(16deg) translateX(10px)}
+@keyframes shrine-hex-shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+
+/* 結緣花帶 */
+.shrine-egg-stage.is-ribbon{background:linear-gradient(180deg,#fff1f5,#f7e2e9)}
+.shrine-egg-rail{position:relative;width:min(100%,240px);height:86px;border-radius:10px;background:linear-gradient(180deg,#fdf7ea,#f2e5d2);border:1px solid #e0cbb0}
+.shrine-egg-rail-bar{position:absolute;left:8%;right:8%;top:26px;height:6px;border-radius:3px;background:#8a6136}
+.shrine-egg-ribbon{position:absolute;top:32px;width:16px;height:44px;border-radius:3px 3px 8px 8px;border:1px dashed #b06a86;transition:background .3s ease,transform .3s ease}
+.shrine-egg-ribbon:nth-child(2){left:22%}
+.shrine-egg-ribbon:nth-child(3){left:46%}
+.shrine-egg-ribbon:nth-child(4){left:70%}
+.shrine-egg-ribbon.is-tied{transform:rotate(-3deg);box-shadow:0 3px 8px #b06a8644;animation:shrine-ribbon-sway 2.4s ease-in-out infinite}
+@keyframes shrine-ribbon-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.shrine-egg-swatches{display:flex;gap:8px}
+.shrine-egg-swatch{width:28px;height:28px;border-radius:50%;border:2px solid #ffffff;box-shadow:0 2px 6px #0002;min-height:0}
+.shrine-egg-swatch.is-active{outline:2px solid #a4405f;outline-offset:2px}
+
+/* 大石段俯瞰 */
+.shrine-egg-stage.is-view{background:linear-gradient(180deg,#eef1ea,#dfe7dc)}
+.shrine-egg-view{position:relative;width:min(100%,260px);height:120px;border-radius:10px;overflow:hidden;border:1px solid #cfd8cf}
+.shrine-egg-view-sky{position:absolute;inset:0;background:linear-gradient(180deg,#cfe3ef,#eef2e6 60%,#dfe7dc)}
+.shrine-egg-view-path{position:absolute;left:50%;bottom:-14px;width:36px;height:78px;margin-left:-18px;background:linear-gradient(180deg,#f6f3ea,#ded7c7);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%)}
+.shrine-egg-view-torii{position:absolute;left:50%;top:26px;width:52px;height:30px;margin-left:-26px;border-top:6px solid #c9452f;border-left:5px solid #c9452f;border-right:5px solid #c9452f}
+.shrine-egg-view-hall{position:absolute;left:50%;bottom:6px;width:64px;height:26px;margin-left:-32px;background:#c9452f;border-top:8px solid #4a5a52}
+.shrine-egg-view-caption{position:absolute;left:8px;bottom:6px;font-size:.6rem;font-weight:900;color:#3b4a3f;background:#fffdf4cc;padding:1px 6px;border-radius:999px}
+.shrine-egg-view.climbing{animation:shrine-view-climb 1.3s ease-in-out}
+.shrine-egg-view.view{transform:scale(1.04);transition:transform .4s ease}
+@keyframes shrine-view-climb{0%{transform:translateY(16px) scale(1.12)}100%{transform:translateY(0) scale(1)}}
+
+/* 四拍手 */
+.shrine-egg-stage.is-clap{background:linear-gradient(180deg,#fff8e4,#f3e9cf)}
+.shrine-egg-chant{margin:0;font-size:1rem;font-weight:900;color:#6b4a12;letter-spacing:.06em}
+.shrine-egg-hands{display:flex;gap:6px}
+.shrine-egg-hands span{width:26px;height:34px;border-radius:12px 12px 8px 8px;background:linear-gradient(180deg,#ffe6cf,#f4c9a4);border:1px solid #d9a97c;transition:transform .16s ease}
+.shrine-egg-hands span.is-open{transform:translateX(3px) rotate(6deg)}
+.shrine-egg-hands span:last-child.is-open{transform:translateX(-3px) rotate(-6deg)}
+
+/* 玉砂利 */
+.shrine-egg-stage.is-gravel{background:linear-gradient(180deg,#f6f6f0,#e9e9df)}
+.shrine-egg-gravel-bed{position:relative;width:min(100%,260px);height:52px;border-radius:10px;background:#fbfaf4;border:1px solid #ded9c9;overflow:hidden}
+.shrine-egg-gravel-bed span{position:absolute;width:7px;height:5px;border-radius:50%;background:#cfc9b8;box-shadow:0 1px 0 #ffffff}
+.shrine-egg-listen{list-style:none;margin:0;padding:0;display:grid;gap:6px;width:100%}
+.shrine-egg-listen-button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 9px;border-radius:10px;border:1px solid #c3d8d4;background:#fff;color:#344e4c;min-height:44px}
+.shrine-egg-listen-button.is-done{background:#e3f6e8;border-color:#8fcf9f;color:#2c5c3b}
+.shrine-egg-listen-button strong{display:block;font-size:.8rem}
+.shrine-egg-listen-button small{display:block;font-size:.66rem;color:#7a8b8b}
+
+/* 海上打卡 */
+.shrine-egg-stage.is-photo{background:linear-gradient(180deg,#e6f1f6,#f6e3d3)}
+.shrine-egg-photo{position:relative;width:min(100%,270px);height:130px;border-radius:10px;overflow:hidden;border:1px solid #c9d8dd;background:linear-gradient(180deg,#f6c08a,#e88b6b 46%,#6fa9c4 47%,#4a7f9c)}
+.shrine-egg-photo-sun{position:absolute;right:24px;top:18px;width:26px;height:26px;border-radius:50%;background:#ffe1a6;box-shadow:0 0 20px #ffcf8a}
+.shrine-egg-photo-sea{position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(180deg,#7fb6cf,#4a7f9c);opacity:.9}
+.shrine-egg-photo-torii{position:absolute;left:50%;bottom:26%;width:74px;height:56px;margin-left:-37px;border-top:8px solid #b83a2e;border-left:7px solid #b83a2e;border-right:7px solid #b83a2e}
+.shrine-egg-photo-torii::after{content:"";position:absolute;left:12px;right:12px;top:16px;height:5px;background:#b83a2e}
+.shrine-egg-photo-stage{position:absolute;left:50%;bottom:0;width:120px;height:26px;margin-left:-60px;background:#c9955f;border-top:3px solid #8a6136}
+.shrine-egg-photo-frame{position:absolute;inset:6px;border:2px solid #fffdf4aa;border-radius:8px}
+.shrine-egg-photo-flash{position:absolute;inset:0;background:#fff;opacity:0}
+.shrine-egg-photo.flash .shrine-egg-photo-flash{animation:shrine-photo-flash .7s ease-out}
+.shrine-egg-photo.captured{box-shadow:inset 0 0 0 3px #ffd873aa}
+@keyframes shrine-photo-flash{0%{opacity:0}18%{opacity:.92}100%{opacity:0}}
+
+/* 彩蛋完成後的文化小知識 */
+.shrine-egg-trivia{padding:9px 12px;border-radius:12px;background:#f2f7f4;border:1px dashed #b9cfc7;color:#5c6b70;opacity:.72;transition:opacity .3s ease,background .3s ease}
+.shrine-egg-trivia.is-revealed{opacity:1;background:#fff7dd;border-color:#e6c98f;color:#6b5320}
+.shrine-egg-trivia-label{margin:0;font-size:.66rem;font-weight:900;letter-spacing:.06em;color:#226b70}
+.shrine-egg-trivia-ja{margin:3px 0 0;font-size:.86rem;font-weight:800;line-height:1.6}
+.shrine-egg-trivia-zh{margin:3px 0 0;font-size:.76rem;line-height:1.65}
+
+/* --- 社務所蓋章儀式 --- */
+.shrine-stamp-modal{width:min(560px,100%);max-height:min(92dvh,840px);overflow-y:auto}
+.shrine-stamp-lead{margin:0 0 10px;font-size:.82rem;line-height:1.65;color:#5c6b70}
+.shrine-stamp-figure{position:relative;display:grid;place-items:center;padding:12px;border-radius:16px;background:#fcf7ec;border:1px solid #e2d4bd;overflow:hidden}
+.shrine-stamp-figure.is-blank .goshuin-svg{opacity:.26;filter:grayscale(.72)}
+.shrine-stamp-figure.is-stamping{animation:shrine-stamp-shake .5s ease}
+.shrine-stamp-seal{position:absolute;right:16px;bottom:14px;display:grid;place-items:center;width:62px;height:62px;border-radius:14px;background:#b83232;color:#fff1e2;font-size:1.5rem;font-weight:900;border:3px double #fff1e2;opacity:0;transform:scale(2.4) rotate(-18deg);pointer-events:none}
+.shrine-stamp-figure.is-stamping .shrine-stamp-seal{opacity:.9;animation:shrine-stamp-slam .6s cubic-bezier(.2,.9,.3,1.15) both}
+.shrine-stamp-figure.is-stamped .shrine-stamp-seal{opacity:.94;transform:scale(1) rotate(-8deg);animation:shrine-stamp-drop .45s cubic-bezier(.2,.9,.3,1.2) both}
+.shrine-stamp-blank-note{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:3px 10px;border-radius:999px;background:#7a2e26;color:#ffe9dc;font-size:.68rem;font-weight:900}
+.shrine-stamp-date{margin:8px 0 0;font-size:.78rem;color:#5c6b70}
+.shrine-stamp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.shrine-stamp-button{min-height:50px;font-size:.94rem}
+@keyframes shrine-stamp-slam{0%{opacity:0;transform:scale(2.6) rotate(-20deg)}60%{opacity:.95;transform:scale(.94) rotate(-6deg)}100%{opacity:.9;transform:scale(1.02) rotate(-8deg)}}
+@keyframes shrine-stamp-drop{0%{opacity:0;transform:scale(1.8) rotate(-14deg)}100%{opacity:.94;transform:scale(1) rotate(-8deg)}}
+@keyframes shrine-stamp-shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}55%{transform:translate(2px,-1px)}80%{transform:translate(-1px,0)}}
+
+/* --- 出雲古禮提示 --- */
+.shrine-ancient-banner{margin:6px 0 0;padding:8px 12px;border-radius:10px;background:#fdf3d8;border:1px solid #e0c07a;color:#6b4a12;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.shrine-ancient-banner small{font-size:.72rem;line-height:1.5}
+.sanpai-ancient-card{margin:6px 0;padding:7px 10px;border-radius:10px;background:#fdf3d8;border:1px solid #e0c07a;color:#6b4a12}
+.sanpai-ancient-title{margin:0;font-weight:900;font-size:.82rem}
+.sanpai-ancient-body{margin:2px 0 0;font-size:.7rem;line-height:1.5}
+.sanpai-ancient-body.is-zh{color:#7a5a20}
+.sanpai-clap-dots{display:flex;align-items:center;gap:6px;margin-top:6px}
+.sanpai-clap-dots span{width:12px;height:12px;border-radius:50%;background:#c3d8d4;border:1px solid #8fb3ae;transition:background .15s ease,box-shadow .15s ease}
+.sanpai-clap-dots span.is-hit{background:#c9a227;border-color:#8f6f10;box-shadow:0 0 8px #c9a22799}
+.sanpai-clap-dots small{font-size:.66rem;font-weight:900;color:#8a5a12}
+
+/* --- 虛擬搖桿（參道走入模式） --- */
+.shrine-joystick{position:fixed;z-index:55;left:max(10px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));width:112px;height:112px;touch-action:none}
+.shrine-joystick .virtual-joystick-knob{width:50px;height:50px}
+
+/* --- 手機橫向：右側動線面板、零捲動 --- */
+@media (max-width:900px), (orientation:landscape) and (max-height:540px){
+  .shrine-island-page .shrine-side{
+    display:block;
+    position:fixed;
+    top:calc(8px + env(safe-area-inset-top));
+    right:max(8px,env(safe-area-inset-right));
+    bottom:calc(8px + env(safe-area-inset-bottom));
+    width:min(228px,36vw);
+    z-index:45;
+    pointer-events:none;
+  }
+  .shrine-island-page .shrine-side .shrine-approach{
+    pointer-events:auto;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    box-sizing:border-box;
+    height:100%;
+    max-height:100%;
+    overflow:hidden;
+    padding:8px 9px;
+    border-radius:14px;
+    background:#1b1410d9;
+    border:1px solid #ffffff2e;
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    box-shadow:0 8px 22px #0007;
+  }
+  html[data-theme="milk-tea"] .shrine-island-page .shrine-side .shrine-approach{background:#F8F1E4e6;border-color:#C7B7A4}
+  .shrine-island-page .shrine-side .shrine-selected-panel{display:none}
+  .shrine-island-page .shrine-approach .shrine-route-list{gap:4px;flex:1;min-height:0;align-content:start}
+  .shrine-island-page .shrine-route-step{min-height:38px;padding:4px 7px;gap:6px;border-radius:10px}
+  .shrine-island-page .shrine-route-badge{width:24px;height:24px;border-radius:7px}
+  .shrine-island-page .shrine-route-body{font-size:.6rem;line-height:1.3}
+  .shrine-island-page .shrine-route-body strong{font-size:.72rem}
+  .shrine-island-page .shrine-route-body > span{display:none}
+  .shrine-island-page .shrine-approach-hint{display:none}
+  .shrine-island-page .shrine-approach-note{display:none}
+  .shrine-island-page .shrine-approach-shrine{margin:0 0 4px;font-size:.74rem}
+  .shrine-island-page .shrine-approach-title{font-size:.78rem}
+}
+
+@media (max-width:900px) and (orientation:landscape){
+  .shrine-island-page .shrine-approach .shrine-route-step{min-height:34px}
+  .shrine-island-page .shrine-approach .shrine-route-index{width:16px;height:16px;font-size:.58rem}
+  .shrine-island-page .shrine-route-badge{width:22px;height:22px}
+  .shrine-island-page .shrine-approach-mode{display:none}
+}
+
+@media (orientation:landscape) and (max-height:540px){
+  .shrine-island-page .shrine-side{width:min(212px,32vw);top:calc(6px + env(safe-area-inset-top));bottom:calc(6px + env(safe-area-inset-bottom))}
+  .shrine-island-page .shrine-side .shrine-approach{padding:6px 7px}
+  .shrine-island-page .shrine-route-step{min-height:31px}
+  .shrine-island-page .shrine-route-body strong{font-size:.68rem}
+  .shrine-island-page .shrine-approach-shrine{display:none}
+  .shrine-island-page .shrine-approach-title{margin-bottom:2px}
+  .shrine-joystick{width:96px;height:96px;left:max(8px,env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom))}
+  .shrine-joystick .virtual-joystick-knob{width:44px;height:44px}
+  .shrine-mobile-hud{padding-right:calc(224px + env(safe-area-inset-right))}
+  .sanpai-ancient-card{padding:5px 8px}
+  .sanpai-ancient-body{font-size:.64rem;line-height:1.35}
+  .sanpai-clap-dots span{width:10px;height:10px}
+}
+
+@media (max-width:900px) and (orientation:portrait){
+  .shrine-island-page .shrine-side{display:none}
+  .shrine-joystick{width:104px;height:104px}
+  .shrine-mobile-hud .shrine-hud-row.is-bottom{padding-left:calc(120px + env(safe-area-inset-left))}
+  .shrine-mobile-hud .shrine-hud-primary{width:100%}
 }

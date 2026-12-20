@@ -17,22 +17,31 @@
 import { PREFECTURES, PREFECTURE_SHOP_ISLAND_IDS } from "@/data/culture/prefectures";
 import { JAPAN_REGIONS } from "@/data/culture/regions";
 import { PREFECTURE_SHAPES } from "@/data/culture/prefectureShapes";
-import { SHRINES } from "@/data/culture/shrines";
+import { SHRINES, SHRINE_EGG_BY_ID } from "@/data/culture/shrines";
 import { CRAFTS } from "@/data/culture/crafts";
 import { GEOGRAPHY_QUESTIONS } from "@/data/culture/geographyQuiz";
 import { GEOGRAPHY_QUIZ_POOL, generateGeographyQuizRound } from "@/data/culture/geographyQuizGenerator";
 import {
   DEFAULT_SANPAI_VARIANT,
+  IZUMO_ANCIENT_RITE,
   SHRINE_RITUAL_VARIANTS,
+  SHRINE_ROUTE_NODES,
   SHRINE_STATIONS,
   TEMIZU_STEPS,
   getSanpaiSteps,
+  getShrineRouteNode,
+  isIzumoAncientRite,
   isSanpaiVariantException,
 } from "@/data/culture/shrineRituals";
 import {
+  SANPAI_ANCIENT_CLAP_MIN_GAP_MS,
+  SANPAI_CLAP_MIN_GAP_MS,
   SANPAI_RHYTHM_MAX_HALF,
   SANPAI_RHYTHM_PERIOD_MS,
+  clapPaceVerdict,
   createSanpaiRhythmState,
+  getSanpaiClapPlan,
+  isClapCountComplete,
   isRhythmHit,
   resolveRhythmAttempt,
   rhythmCursorAt,
@@ -128,7 +137,13 @@ import { createPassportAdapter } from "@/features/culture/adapters/passportAdapt
 import { createDefaultCultureProgress, migrateCultureProgress } from "@/features/culture/persistence/cultureMigration";
 import { loadCultureProgress, saveCultureProgress, type CultureStorageLike } from "@/features/culture/persistence/cultureStorage";
 import { buildGoshuinScene, GOSHUIN_LAYOUT, GOSHUIN_SEAL_TEXT_FILL, isValidGoshuinStyle, serializeGoshuinScene } from "@/features/culture/svg/goshuinScene";
-import { getGoshuinGateState, isShrineRitualCompleted } from "@/features/culture/shrineRitualGate";
+import {
+  SHAMUSHO_GATE_MESSAGES_ZH,
+  getGoshuinGateState,
+  getShamushoGateState,
+  isShrineEggCompleted,
+  isShrineRitualCompleted,
+} from "@/features/culture/shrineRitualGate";
 import { getGoshuinDisplayItem } from "@/features/culture/selectors";
 import type { CultureProgress, GoshuinRecord } from "@/features/culture/types";
 import {
@@ -583,6 +598,119 @@ check("區間放寬有上限", widenState.half <= SANPAI_RHYTHM_MAX_HALF + 1e-9,
 const hitAttempt = resolveRhythmAttempt({ ...createSanpaiRhythmState(), missStreak: 1 }, 0.5);
 check("命中後連續失誤歸零並累計命中",
   hitAttempt.hit && hitAttempt.state.missStreak === 0 && hitAttempt.state.hits === 1, hitAttempt.state);
+
+// ---------------------------------------------------------------- shrine scene & eggs
+section("12c. 八社 3D 造景與專屬彩蛋");
+
+const GROUND_THEME_IDS = [
+  "vermilion-gravel", "moss-stone", "edo-paving", "sakura-petal",
+  "white-gravel", "pine-sand", "tamagaki-white", "sea-boardwalk",
+] as const;
+const LANDMARK_IDS = [
+  "senbon-torii", "fox-statues", "omokaru-stone",
+  "tadasu-forest", "mitarashi-stream", "maiden-hall", "water-fortune-table",
+  "kaminarimon-lantern", "nakamise-stalls", "jokoro-incense", "omikuji-stall",
+  "kawazu-sakura", "petal-drift", "copper-irimoya", "enmusubi-rail",
+  "shiraishi-path", "odan-dan-stairs", "two-story-roumon", "bushi-ema-rack",
+  "great-shimenawa", "chigi-roof", "inaba-rabbit",
+  "shinmei-hall", "white-maku", "tamagaki-gravel", "ancient-cedar",
+  "sea-surface", "overwater-corridor", "hirabutai-stage", "offshore-torii",
+] as const;
+const EGG_KIND_IDS = [
+  "lift-stone", "water-fortune", "shake-omikuji", "tie-ribbon",
+  "climb-view", "four-clap", "gravel-listen", "photo-spot",
+] as const;
+
+check("八社都有場景主題", SHRINES.every((shrine) => Boolean(shrine.scene)));
+for (const shrine of SHRINES) {
+  const scene = shrine.scene;
+  check(`${shrine.id} 地面主題合法`, (GROUND_THEME_IDS as readonly string[]).includes(scene.groundTheme), scene.groundTheme);
+  check(`${shrine.id} 地標至少 3 組`, scene.landmarks.length >= 3, scene.landmarks.length);
+  check(`${shrine.id} 地標不重複`, new Set(scene.landmarks).size === scene.landmarks.length);
+  check(`${shrine.id} 地標 ID 合法`,
+    scene.landmarks.every((landmark) => (LANDMARK_IDS as readonly string[]).includes(landmark)));
+  check(`${shrine.id} 場景主色為 hex`, /^#[0-9a-fA-F]{6}$/.test(scene.accentColor) && /^#[0-9a-fA-F]{6}$/.test(scene.skyTint));
+  const egg = scene.specialEgg;
+  check(`${shrine.id} 彩蛋 ID 以神社開頭`, egg.id.startsWith(shrine.id.split("-")[0]), egg.id);
+  check(`${shrine.id} 彩蛋種類合法`, (EGG_KIND_IDS as readonly string[]).includes(egg.kind), egg.kind);
+  check(`${shrine.id} 彩蛋中日文名稱非空`, egg.nameJa.length > 0 && egg.nameZh.length > 0 && egg.actionLabelZh.length > 0);
+  check(`${shrine.id} 彩蛋有日語文化小知識`, egg.triviaJa.length > 0 && egg.triviaZh.length > 0);
+  check(`${shrine.id} 彩蛋座標在境內`,
+    Number.isFinite(egg.anchor.x) && Number.isFinite(egg.anchor.z)
+    && Math.abs(egg.anchor.x) <= 8 && egg.anchor.z >= -20 && egg.anchor.z <= 20,
+    egg.anchor);
+}
+
+check("八社地標組合互不相同", new Set(SHRINES.map((shrine) => shrine.scene.landmarks.join("|"))).size === SHRINES.length);
+check("八社地面主題互不相同", new Set(SHRINES.map((shrine) => shrine.scene.groundTheme)).size === SHRINES.length);
+const eggIds = SHRINES.map((shrine) => shrine.scene.specialEgg.id);
+check("八個彩蛋 ID 不重複", new Set(eggIds).size === SHRINES.length, eggIds.length);
+check("彩蛋索引可回查神社", eggIds.every((id) => SHRINE_EGG_BY_ID[id]?.scene.specialEgg.id === id));
+const eggKinds = SHRINES.map((shrine) => shrine.scene.specialEgg.kind);
+check("八種彩蛋互動各出現一次", new Set(eggKinds).size === EGG_KIND_IDS.length, eggKinds.join(","));
+check("出雲大社為四拍手彩蛋", SHRINES.find((shrine) => shrine.id === "izumo-taisha")?.scene.specialEgg.kind === "four-clap");
+check("嚴島神社為海上打卡彩蛋", SHRINES.find((shrine) => shrine.id === "itsukushima")?.scene.specialEgg.kind === "photo-spot");
+check("伊勢神宮為玉砂利彩蛋", SHRINES.find((shrine) => shrine.id === "ise-jingu")?.scene.specialEgg.kind === "gravel-listen");
+
+check("參道動線 5 個節點", SHRINE_ROUTE_NODES.length === 5, SHRINE_ROUTE_NODES.length);
+check("動線順序為 鳥居→手水舍→拜殿→彩蛋→社務所",
+  SHRINE_ROUTE_NODES.map((node) => node.id).join(",") === "torii,temizuya,haiden,egg,shamusho",
+  SHRINE_ROUTE_NODES.map((node) => node.id));
+SHRINE_ROUTE_NODES.forEach((node, index) => {
+  check(`動線 ${node.id} 排序為 ${index + 1}`, node.order === index + 1, node.order);
+  check(`動線 ${node.id} 有中日文與圖示`, node.nameJa.length > 0 && node.nameZh.length > 0 && node.icon.length > 0);
+});
+check("動線節點可依 ID 查找", getShrineRouteNode("egg").id === "egg" && getShrineRouteNode("shamusho").icon === "goshuin");
+
+check("出雲古禮資料完整",
+  IZUMO_ANCIENT_RITE.summaryZh === "二拜四拍手一拜"
+  && IZUMO_ANCIENT_RITE.bodyJa.length > 0 && IZUMO_ANCIENT_RITE.bodyZh.length > 0);
+check("只有出雲大社使用古禮", isIzumoAncientRite("izumo-taisha") && !isIzumoAncientRite("ise-jingu"));
+
+const izumoClapPlan = getSanpaiClapPlan("izumo-taisha");
+check("出雲拍手計畫為 4 次", izumoClapPlan.clapCount === 4 && izumoClapPlan.isAncientRite, izumoClapPlan.clapCount);
+check("出雲拍手計畫有古禮提示", Boolean(izumoClapPlan.ancientNoteJa && izumoClapPlan.ancientNoteZh));
+check("出雲拍手節奏較緊湊", izumoClapPlan.minGapMs === SANPAI_ANCIENT_CLAP_MIN_GAP_MS);
+check("四拍手需完成 4 次", !isClapCountComplete(3, izumoClapPlan) && isClapCountComplete(4, izumoClapPlan));
+check("拍手太快會被判定 too-fast", clapPaceVerdict(SANPAI_ANCIENT_CLAP_MIN_GAP_MS - 20, izumoClapPlan) === "too-fast");
+check("拍手間隔足夠為 ok", clapPaceVerdict(SANPAI_ANCIENT_CLAP_MIN_GAP_MS + 40, izumoClapPlan) === "ok");
+
+for (const shrine of SHRINES) {
+  const plan = getSanpaiClapPlan(shrine.id);
+  const expected = shrine.id === "izumo-taisha" ? 4 : 2;
+  check(`${shrine.id} 拍手次數為 ${expected}`, plan.clapCount === expected, plan.clapCount);
+  check(`${shrine.id} 拍手計畫摘要正確`, plan.summaryZh === (expected === 4 ? "二拜四拍手一拜" : "二拜二拍手一拜"), plan.summaryZh);
+  check(`${shrine.id} 拍手節奏門檻為正`, plan.minGapMs > 0 && plan.guideZh.length > 0);
+}
+check("一般神社拍手門檻為預設值", getSanpaiClapPlan("fushimi-inari").minGapMs === SANPAI_CLAP_MIN_GAP_MS);
+check("未指定神社時使用一般流程", getSanpaiClapPlan().clapCount === 2 && !getSanpaiClapPlan().isAncientRite);
+
+// 社務所蓋章門檻：參拜 → 彩蛋 → 可蓋章
+check("社務所門檻訊息齊全",
+  Object.values(SHAMUSHO_GATE_MESSAGES_ZH).every((message) => message.length > 0));
+check("未參拜時鎖住社務所",
+  getShamushoGateState({ collected: false, ritualCompleted: false, eggCompleted: false }) === "ritual-required");
+check("參拜後但未完成彩蛋仍鎖住",
+  getShamushoGateState({ collected: false, ritualCompleted: true, eggCompleted: false }) === "egg-required");
+check("參拜與彩蛋完成才可蓋章",
+  getShamushoGateState({ collected: false, ritualCompleted: true, eggCompleted: true }) === "ready");
+check("已收藏時顯示 collected",
+  getShamushoGateState({ collected: true, ritualCompleted: true, eggCompleted: true }) === "collected");
+check("彩蛋完成查詢", isShrineEggCompleted(["ise-jingu"], "ise-jingu") && !isShrineEggCompleted([], "ise-jingu"));
+
+// 彩蛋完成度寫入文化進度並保留舊存檔
+const eggLegacy = migrateCultureProgress({
+  visitedShrineIds: ["ise-jingu"],
+  completedShrineEggIds: ["ise-jingu", "ise-jingu", "bogus-shrine"],
+});
+check("舊存檔保留彩蛋完成清單", eggLegacy.progress.completedShrineEggIds.join(",") === "ise-jingu", eggLegacy.progress.completedShrineEggIds);
+const eggRoundtrip: CultureProgress = {
+  ...createDefaultCultureProgress(),
+  completedShrineEggIds: ["fushimi-inari", "izumo-taisha"],
+};
+check("彩蛋完成清單可寫入", saveCultureProgress(storage, eggRoundtrip) === true);
+check("彩蛋完成清單可讀回",
+  loadCultureProgress(storage).progress.completedShrineEggIds.join(",") === "fushimi-inari,izumo-taisha");
 
 // ---------------------------------------------------------------- goshuin svg
 section("13. 八神社御朱印 SVG");

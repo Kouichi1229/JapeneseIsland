@@ -369,3 +369,21 @@ export function playKaraokeVictory() {
   });
   noiseBurst(0.5, 0.08, 0.45, 6000);
 }
+
+/** 伊勢神宮玉砂利：踩在白色碎石上的沙沙聲 */
+export function playGravelCrunch() {
+  if (!soundEnabled) return;
+  noiseBurst(0.09, 0.11, 0, 5200);
+  noiseBurst(0.12, 0.08, 0.07, 3600);
+  noiseBurst(0.08, 0.05, 0.15, 6400);
+  tone({ frequency: 420, duration: 0.06, type: 'triangle', gain: 0.03, endFrequency: 260 });
+}
+
+/** 伊勢神宮古杉林：短促清亮的鳥鳴 */
+export function playForestBirds() {
+  if (!soundEnabled) return;
+  tone({ frequency: 2350, duration: 0.1, type: 'sine', gain: 0.05, endFrequency: 3100 });
+  tone({ frequency: 2850, duration: 0.09, type: 'sine', gain: 0.045, delay: 0.16, endFrequency: 2200 });
+  tone({ frequency: 2600, duration: 0.12, type: 'sine', gain: 0.04, delay: 0.34, endFrequency: 3300 });
+  noiseBurst(0.5, 0.02, 0, 1200);
+}

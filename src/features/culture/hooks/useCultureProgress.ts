@@ -133,6 +133,11 @@ export function useCultureProgress(options: UseCultureProgressOptions = {}): Cul
     save((value) => ({ ...value, visitedShrineIds: appendUnique(value.visitedShrineIds, id) }));
   }, [save]);
 
+  const markShrineEggCompleted = useCallback((id: string) => {
+    if (!SHRINE_BY_ID[id]) return;
+    save((value) => ({ ...value, completedShrineEggIds: appendUnique(value.completedShrineEggIds, id) }));
+  }, [save]);
+
   const collectGoshuin = useCallback((shrineId: string) => {
     const shrine = SHRINE_BY_ID[shrineId];
     if (!shrine) return Promise.resolve({ ok: false, reason: "unknown-shrine" });
@@ -194,6 +199,7 @@ export function useCultureProgress(options: UseCultureProgressOptions = {}): Cul
     isRewardUnlocked: (itemId) => progress.unlockedRewardIds.includes(itemId) || wardrobe.isUnlocked(itemId),
     markPrefectureExplored,
     markShrineVisited,
+    markShrineEggCompleted,
     collectGoshuin,
     collectGeographyMasterGoshuin,
     completeCraft,
