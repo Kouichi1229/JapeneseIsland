@@ -36,9 +36,15 @@ import {
   shirtColorForOutfit,
 } from '../data/cosmetics';
 import { SOUVENIR_IDS } from '../data/islandShops';
+import { SHRINES } from '../data/culture/shrines';
+import { GEOGRAPHY_MASTER_GOSHUIN_ID } from '../features/culture/constants';
+import { toReiwaLabel } from '../features/culture/date/japaneseEra';
+import { SECRET_ISLAND_STORAGE_KEY } from '../utils/canalIsland';
 import { localDateKey } from '../utils/dailyTreasure';
 
 const STORAGE_KEY = 'jli-progress';
+/** 站長測試密技：解鎖前的一般存檔快照，供「一鍵恢復一般存檔」使用。 */
+const DEV_SNAPSHOT_KEY = 'jli-dev-previous-progress';
 /** 每日尋寶進度使用獨立 key（jli-daily-treasure:YYYY-MM-DD），不寫入 jli-progress 存檔欄位。 */
 const TREASURE_STORAGE_PREFIX = 'jli-daily-treasure:';
 const TREASURE_EVENT = 'jli-daily-treasure-updated';
@@ -141,6 +147,50 @@ function readStoredProgress(): UserProgress | null {
     /* fallback to clean local progress state */
   }
   return null;
+}
+
+type DevSnapshot = { progress: UserProgress; secretUnlocked: string | null };
+
+function readDevSnapshot(): DevSnapshot | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(DEV_SNAPSHOT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<DevSnapshot>;
+    if (!parsed.progress) return null;
+    return {
+      progress: normalizeProgress(parsed.progress),
+      secretUnlocked: parsed.secretUnlocked ?? null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function hasDevSnapshot(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return Boolean(localStorage.getItem(DEV_SNAPSHOT_KEY));
+  } catch {
+    return false;
+  }
+}
+
+/** 站長測試模式：八座神社御朱印＋地理達人御朱印一次補齊。 */
+function buildAllGoshuin(): GoshuinRecord[] {
+  const now = new Date();
+  let eraLabel = '';
+  try {
+    eraLabel = toReiwaLabel(now);
+  } catch {
+    eraLabel = '令和';
+  }
+  return [...SHRINES.map((shrine) => shrine.id), GEOGRAPHY_MASTER_GOSHUIN_ID].map((shrineId) => ({
+    shrineId,
+    collectedAtISO: now.toISOString(),
+    eraLabel,
+    designVersion: 1 as const,
+  }));
 }
 
 /**
@@ -253,6 +303,7 @@ export function useProgress() {
   const [progress, set] = useState<UserProgress>(initial);
   const [lastUnlocked, setLastUnlocked] = useState<string | null>(null);
   const [yataiTastings, setYataiTastings] = useState<string[]>([]);
+  const [devSnapshotAvailable, setDevSnapshotAvailable] = useState(false);
   const progressRef = useRef<UserProgress>(initial);
   const yataiTastingsRef = useRef<string[]>([]);
 
@@ -275,6 +326,7 @@ export function useProgress() {
     };
     sync();
     syncTastings();
+    setDevSnapshotAvailable(hasDevSnapshot());
     window.addEventListener('storage', sync);
     window.addEventListener('storage', syncTastings);
     window.addEventListener(PROGRESS_EVENT, sync);
@@ -577,6 +629,52 @@ export function useProgress() {
     return true;
   }, [save]);
 
+  /**
+   * 站長／開發者全解鎖：先快照目前存檔，再一次解鎖 42 件外觀、伴手禮圖鑑、
+   * 御守、御朱印與 99999 測試金幣。可用 restoreDevSnapshot() 一鍵還原。
+   */
+  const devAllUnlock = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        // 重複輸入密技時保留第一次的一般存檔快照，避免把測試存檔蓋成還原點。
+        if (!localStorage.getItem(DEV_SNAPSHOT_KEY)) {
+          localStorage.setItem(DEV_SNAPSHOT_KEY, JSON.stringify({
+            progress: progressRef.current,
+            secretUnlocked: localStorage.getItem(SECRET_ISLAND_STORAGE_KEY),
+          } satisfies DevSnapshot));
+        }
+      } catch {
+        /* 無痕模式或額度不足時仍允許本次全解鎖 */
+      }
+    }
+    const allGoshuin = buildAllGoshuin();
+    save((value) => ({
+      ...value,
+      coins: 99999,
+      unlockedCosmetics: COSMETIC_ITEMS.map((item) => item.id),
+      purchasedSouvenirIds: [...SOUVENIR_IDS],
+      purchasedOmamoriIds: [...OMAMORI_IDS],
+      culturalGoshuin: allGoshuin,
+      dailyBottleCompletions: Math.max(1, value.dailyBottleCompletions),
+    }));
+    setDevSnapshotAvailable(true);
+  }, [save]);
+
+  const restoreDevSnapshot = useCallback((): boolean => {
+    const snapshot = readDevSnapshot();
+    if (!snapshot) return false;
+    save(() => snapshot.progress);
+    try {
+      if (snapshot.secretUnlocked === null) localStorage.removeItem(SECRET_ISLAND_STORAGE_KEY);
+      else localStorage.setItem(SECRET_ISLAND_STORAGE_KEY, snapshot.secretUnlocked);
+      localStorage.removeItem(DEV_SNAPSHOT_KEY);
+    } catch {
+      /* ignore quota errors */
+    }
+    setDevSnapshotAvailable(false);
+    return true;
+  }, [save]);
+
   const importProgress = useCallback((jsonOrCode: string) => {
     const parsed = decodeSaveCode(jsonOrCode);
     save(() => ({
@@ -620,6 +718,9 @@ export function useProgress() {
     markOmikujiFreeDraw,
     addOmikujiTie,
     visitSpot,
+    devAllUnlock,
+    restoreDevSnapshot,
+    devSnapshotAvailable,
     importProgress,
     exportProgress,
     exportSaveCode,

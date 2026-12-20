@@ -99,20 +99,15 @@ function CameraLook() {
 
 function Turntable({
   spin,
-  dragging,
   children,
 }: {
-  spin: React.MutableRefObject<{ current: number; target: number; idle: number }>;
-  dragging: React.MutableRefObject<boolean>;
+  spin: React.MutableRefObject<{ current: number; target: number }>;
   children: React.ReactNode;
 }) {
   const group = useRef<THREE.Group>(null);
   useFrame((_, delta) => {
-    if (!dragging.current) {
-      spin.current.idle += delta;
-      if (spin.current.idle > 2.2) spin.current.target += delta * 0.42;
-    }
-    spin.current.current = THREE.MathUtils.damp(spin.current.current, spin.current.target, 7, delta);
+    // 完全交由玩家拖曳控制；不自動回正或自轉，阻尼拉高讓手機觸控更跟手。
+    spin.current.current = THREE.MathUtils.damp(spin.current.current, spin.current.target, 14, delta);
     if (group.current) group.current.rotation.y = spin.current.current;
   });
   return <group ref={group}>{children}</group>;
@@ -244,13 +239,12 @@ function PreviewStage({
   stageTheme: (typeof STAGE_THEMES)[number];
   onStageThemeChange: (id: StageThemeId) => void;
 }) {
-  const spin = useRef({ current: 0, target: 0, idle: 0 });
+  const spin = useRef({ current: 0, target: 0 });
   const dragging = useRef(false);
   const lastX = useRef(0);
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     dragging.current = true;
-    spin.current.idle = 0;
     lastX.current = event.clientX;
     event.currentTarget.setPointerCapture(event.pointerId);
   };
@@ -258,11 +252,11 @@ function PreviewStage({
     if (!dragging.current) return;
     const delta = event.clientX - lastX.current;
     lastX.current = event.clientX;
-    spin.current.target += delta * 0.014;
+    // 觸控 rotateSpeed ≈ 1.6：手指滑動的位移直接反映在旋轉角度上。
+    spin.current.target += delta * 0.0224;
   };
   const stop = (event: React.PointerEvent<HTMLDivElement>) => {
     dragging.current = false;
-    spin.current.idle = 0;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
   };
 
@@ -286,7 +280,7 @@ function PreviewStage({
       <directionalLight castShadow position={[2.4, 3.8, 2.6]} intensity={2.3} shadow-mapSize-width={512} shadow-mapSize-height={512} />
       <directionalLight position={[-2.6, 1.8, -2.2]} intensity={0.55} color="#ffd9b0" />
       <directionalLight position={[-1.2, 0.6, 2.4]} intensity={0.3} color="#e8f4ff" />
-      <Turntable spin={spin} dragging={dragging}>
+      <Turntable spin={spin}>
         <group position={[0, 0.02, 0]}>
           <CharacterModel appearance={appearance} celebrate={celebrate} />
         </group>
@@ -320,7 +314,7 @@ function PreviewStage({
         onClick={() => onStageThemeChange(theme.id)}
       />)}
     </div>
-    <span className="character-stage-hint">↔ 拖曳環繞展示台，小人會自動面向鏡頭</span>
+    <span className="character-stage-hint">↔ 拖曳自由旋轉 360°，手機觸控更跟手</span>
   </div>;
 }
 
@@ -333,7 +327,12 @@ export interface CharacterCustomizerModalProps {
   onAppearanceChange: (appearance: CharacterAppearance) => void;
   exportSaveCode: () => string;
   importProgress: (value: string) => void;
+  onDevAllUnlock?: () => void;
+  devSnapshotAvailable?: boolean;
+  onRestoreDevSnapshot?: () => void;
 }
+
+const DEV_ALL_UNLOCK_CODES = new Set(['POKA-DEV-ALL', 'SUNNY2026']);
 
 export default function CharacterCustomizerModal({
   open,
@@ -344,6 +343,9 @@ export default function CharacterCustomizerModal({
   onAppearanceChange,
   exportSaveCode,
   importProgress,
+  onDevAllUnlock,
+  devSnapshotAvailable = false,
+  onRestoreDevSnapshot,
 }: CharacterCustomizerModalProps) {
   const mobile = useMobileViewport();
   const [tab, setTab] = useState<'wardrobe' | 'souvenirs'>('wardrobe');
@@ -403,9 +405,20 @@ export default function CharacterCustomizerModal({
   };
 
   const applySaveCode = () => {
-    if (!saveInput.trim()) return;
+    const value = saveInput.trim();
+    if (!value) return;
+    if (DEV_ALL_UNLOCK_CODES.has(value.toUpperCase())) {
+      if (!onDevAllUnlock) {
+        setSaveNotice('此裝置未啟用站長密技。');
+        return;
+      }
+      onDevAllUnlock();
+      setSaveNotice('站長測試模式：全道具已解鎖（42 件外觀、圖鑑、御朱印、99999 金幣）。');
+      setSaveInput('');
+      return;
+    }
     try {
-      importProgress(saveInput);
+      importProgress(value);
       setSaveNotice('存檔代碼匯入成功！進度、名產與裝扮已還原。');
       setSaveInput('');
     } catch {
@@ -624,6 +637,10 @@ export default function CharacterCustomizerModal({
             <input value={saveInput} onChange={(event) => setSaveInput(event.target.value)} placeholder="貼上 JLI1-... 存檔代碼還原進度" aria-label="存檔代碼" />
             <button type="button" className="tag" onClick={applySaveCode}><GameIcon name="download" size={14} />匯入</button>
           </div>
+          {onDevAllUnlock && <div className="dev-unlock-row">
+            <span><GameIcon name="key" size={13} /> 站長密技：輸入 <b>POKA-DEV-ALL</b> 或 <b>SUNNY2026</b> 後按匯入，即可全解鎖測試。</span>
+            {devSnapshotAvailable && <button type="button" className="tag" onClick={onRestoreDevSnapshot}>一鍵恢復一般存檔</button>}
+          </div>}
           {saveNotice && <p className="savecode-notice">{saveNotice}</p>}
         </details>
       </div>

@@ -29,6 +29,7 @@ import OrientationHint from '../ui/OrientationHint';
 import VirtualJoystick, { type JoystickVector } from '../ui/VirtualJoystick';
 import MobileActionButton from '../ui/MobileActionButton';
 import { GameIcon } from '../ui/GameIcons';
+import SceneLoadingOverlay from './SceneLoadingOverlay';
 
 /** 玩家出生的坡道下方入口廣場（沙盒座標＝島嶼本地座標）。 */
 const SPAWN: [number, number] = [0, 3.6];
@@ -739,6 +740,7 @@ export default function KyotoSlopeSandbox({
         onCollectTreasure={onCollectTreasure}
       />
     </Canvas>
+    <SceneLoadingOverlay label="京都石板老街載入中…" hint="正在鋪設二年坂石階與町家木簷" />
     <div className="walk-hud">
       <p className="eyebrow inline-flex items-center gap-1"><GameIcon name="torii" size={13} /> 京都・東山 二年坂／三年坂 沙盒</p>
       <h2>{island.prefecture}｜二年坂・三年坂老街</h2>

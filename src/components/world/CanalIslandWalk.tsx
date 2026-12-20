@@ -6,13 +6,15 @@ import type { CharacterAppearance, CharacterPose, Island, IslandSpot } from '../
 import type { WorldTheme } from './WorldScene';
 import CanalIslandWalkScene, { type CanalFirework, type CanalFireworkShape } from './CanalIslandWalkScene';
 import OrientationHint from '../ui/OrientationHint';
-import { playFireworkSound } from '../../utils/soundEffects';
+import { playFireworkSound, unlockAudioContext } from '../../utils/soundEffects';
 import { speakJapanese } from '../../utils/japaneseSpeech';
 import { useProgress } from '../../hooks/useProgress';
 import { YATAI_FOOD_INFO, type YataiFoodId } from './CanalYataiArt';
 import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
 import type { DailyTreasureSpot } from '../../utils/dailyTreasure';
 import { GameIcon, EmojiIcon, type GameIconName } from '../ui/GameIcons';
+import VirtualJoystick, { type JoystickVector } from '../ui/VirtualJoystick';
+import SceneLoadingOverlay from './SceneLoadingOverlay';
 
 const PALETTES = [
   ['#ffd166', '#ff8fab', '#ff5d73'],
@@ -83,9 +85,11 @@ export default function CanalIslandWalk({
   const tasteCounter = useRef(0);
   const { yataiTastings, recordYataiTasting } = useProgress();
   const [bursts, setBursts] = useState<CanalFirework[]>([]);
+  const [skyViewActive, setSkyViewActive] = useState(false);
+  const [restoreViewSignal, setRestoreViewSignal] = useState(0);
   const [notice, setNotice] = useState('');
   const [hintDismissed, setHintDismissed] = useState(false);
-  const [localDirection, setLocalDirection] = useState<string | null>(null);
+  const localMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const [treasureNear, setTreasureNear] = useState(false);
   const [themeFading, setThemeFading] = useState(false);
   const nextId = useRef(1);
@@ -111,8 +115,10 @@ export default function CanalIslandWalk({
       position: [Math.random() * 22 - 11, 26 + Math.random() * 8, Math.random() * 44 - 8],
     };
     setBursts((current) => [...current.slice(-5), burst]);
+    setSkyViewActive(true);
     setNotice('和風煙火升空！抬頭欣賞夜空～');
     timers.current.push(window.setTimeout(() => setNotice(''), 3200));
+    timers.current.push(window.setTimeout(() => setSkyViewActive(false), 4300));
     playFireworkSound();
     timers.current.push(window.setTimeout(() => setBursts((current) => current.filter((item) => item.id !== id)), 2800));
   }, [onSetNight, theme]);
@@ -177,7 +183,8 @@ export default function CanalIslandWalk({
         onNpcMessage={onNpcMessage}
         modalOpen={modalOpen}
         mobile={mobile}
-        virtualDirection={localDirection ?? virtualDirection}
+        virtualDirection={virtualDirection}
+        virtualMoveRef={localMoveRef}
         actionSignal={actionSignal}
         pose={photoMode ? photoPose : 'none'}
         photoMode={photoMode}
@@ -192,8 +199,11 @@ export default function CanalIslandWalk({
         collectedTreasureIds={collectedTreasureIds}
         onCollectTreasure={onCollectTreasure}
         onTreasureNearChange={handleTreasureNearChange}
+        restoreViewSignal={restoreViewSignal}
+        onSkyViewChange={setSkyViewActive}
       />
     </Canvas>
+    <SceneLoadingOverlay label="運河島風景載入中…" hint="正在架起屋台、點亮水燈與種下四季花木" />
 
     {themeFading && <div className="canal-theme-fade" aria-hidden="true" />}
 
@@ -221,6 +231,7 @@ export default function CanalIslandWalk({
       </div>
       <button type="button" className="canal-topbar-icon" onClick={launchFirework} aria-label="施放和風煙火" title="施放和風煙火"><GameIcon name="firework" size={17} /></button>
       <button type="button" className="canal-topbar-icon" onClick={togglePhoto} aria-label="進入網美拍照模式" title="網美拍照模式"><GameIcon name="camera" size={17} /></button>
+      {skyViewActive && <button type="button" className="canal-topbar-back canal-restore-view" onClick={() => { setSkyViewActive(false); setRestoreViewSignal((value) => value + 1); }}><GameIcon name="rotate" size={13} /> 恢復自由視角</button>}
     </div>}
 
     {!photoMode && notice && <p className="canal-notice" role="status">{notice}</p>}
@@ -267,7 +278,12 @@ export default function CanalIslandWalk({
               <button
                 type="button"
                 className="rounded-full border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-black text-amber-700 shadow-sm active:scale-95"
-                onClick={() => speakJapanese(`${YATAI_FOOD_INFO[cultureCard.id].japanese}、${YATAI_FOOD_INFO[cultureCard.id].reading}`)}
+                onClick={() => {
+                  // iOS Safari／Android Chrome 需在真實手勢中先解鎖音訊，再朗讀卡片上的日文擬聲詞。
+                  unlockAudioContext();
+                  const onomatopoeia = YATAI_FOOD_INFO[cultureCard.id].onomatopoeia.replace(/[（(].*$/, '').trim();
+                  speakJapanese(onomatopoeia);
+                }}
               ><GameIcon name="sound" size={12} /> 發音</button>
               {cultureCard.firstTaste && <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-black text-amber-800 inline-flex items-center gap-1"><GameIcon name="coin" size={11} />首次試吃 +5 金幣</span>}
               <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-black text-rose-500">{YATAI_FOOD_INFO[cultureCard.id].onomatopoeia}</span>
@@ -288,36 +304,10 @@ export default function CanalIslandWalk({
       <button type="button" onClick={() => setHintDismissed(true)} aria-label="關閉操作提示">×</button>
     </p>}
 
-    {mobile && !photoMode && <div className="mobile-dpad" aria-label="運河島方向控制">
-      <button
-        aria-label="向上"
-        onPointerDown={() => setLocalDirection('w')}
-        onPointerUp={() => setLocalDirection(null)}
-        onPointerCancel={() => setLocalDirection(null)}
-        onPointerLeave={() => setLocalDirection(null)}
-      >↑</button>
-      <button
-        aria-label="向左"
-        onPointerDown={() => setLocalDirection('a')}
-        onPointerUp={() => setLocalDirection(null)}
-        onPointerCancel={() => setLocalDirection(null)}
-        onPointerLeave={() => setLocalDirection(null)}
-      >←</button>
-      <button
-        aria-label="向下"
-        onPointerDown={() => setLocalDirection('s')}
-        onPointerUp={() => setLocalDirection(null)}
-        onPointerCancel={() => setLocalDirection(null)}
-        onPointerLeave={() => setLocalDirection(null)}
-      >↓</button>
-      <button
-        aria-label="向右"
-        onPointerDown={() => setLocalDirection('d')}
-        onPointerUp={() => setLocalDirection(null)}
-        onPointerCancel={() => setLocalDirection(null)}
-        onPointerLeave={() => setLocalDirection(null)}
-      >→</button>
-    </div>}
+    {mobile && !photoMode && <VirtualJoystick
+      onChange={(vector) => { localMoveRef.current = vector; }}
+      label="運河島虛擬搖桿：拖曳 360° 自由移動角色"
+    />}
 
     {mobile && !photoMode && <button type="button" className={`mobile-action ${treasureNear ? 'is-treasure' : ''}`} aria-label={treasureNear ? '撿取金色寶物' : '互動或前往最近的景點'} onClick={() => onAction?.()}>
       {treasureNear ? <GameIcon name="sparkle" size={20} /> : <GameIcon name="target" size={20} />}<span>{treasureNear ? '撿取寶物' : '互動'}</span>

@@ -11,6 +11,7 @@ import type { CharacterAppearance } from "@/types";
 import type { EmaMotif, EmaWish, ShrineCultureItem, ShrineLandmarkId } from "@/features/culture/types";
 import { EMA_RACK_DISPLAY_LIMIT } from "@/data/culture/emaWishes";
 import CharacterModel from "@/components/world/CharacterModel";
+import SceneLoadingOverlay from "@/components/world/SceneLoadingOverlay";
 import ShrineLandmarks from "./ShrineLandmarks";
 import {
   SHRINE_GROUND_PALETTES,
@@ -363,7 +364,7 @@ function Shamusho({ position }: { position: [number, number, number] }) {
     <mesh position={[0, 1.45, 1.52]} material={M.plaster}>
       <boxGeometry args={[1.4, 0.5, 0.08]} />
     </mesh>
-    <Html position={[0, 2.75, 0]} center distanceFactor={18} style={{ pointerEvents: "none" }}>
+    <Html position={[0, 2.75, 0]} center distanceFactor={18} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
       <span className="shrine-landmark-label is-shamusho">社務所</span>
     </Html>
   </group>;
@@ -483,7 +484,7 @@ function EmaRack({
     >
       <boxGeometry args={[3.2, 2.7, 0.22]} />
     </mesh>
-    <Html position={[0, 3.05, 0]} center distanceFactor={18} style={{ pointerEvents: "none" }}>
+    <Html position={[0, 3.05, 0]} center distanceFactor={18} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
       <span className="shrine-landmark-label is-ema">繪馬掛所</span>
     </Html>
   </group>;
@@ -949,6 +950,7 @@ export default function ShrineIslandScene({
         onOpenEmaWish={onOpenEmaWish}
       />
     </Canvas>
+    <SceneLoadingOverlay label="神社參道載入中…" hint="正在立起鳥居、鋪設石階與點亮燈籠" />
     <p className="shrine-scene-hint">拖曳畫面可環繞視角；用方向鍵或虛擬搖桿走入參道，靠近光圈即可互動。</p>
   </div>;
 }

@@ -22,6 +22,7 @@ import type { Island, IslandSpot } from '../types';
 import { deterministicShuffle } from '../utils/shuffle';
 import WorldScene, { type WorldTheme } from '../components/world/WorldScene';
 import IslandWalkScene from '../components/world/IslandWalkScene';
+import SceneLoadingOverlay from '../components/world/SceneLoadingOverlay';
 import CharacterCustomizerModal from '../components/world/CharacterCustomizerModal';
 import ShopModal from '../components/shop/ShopModal';
 import OmamoriShopModal from '../components/islands/shrine-goshuin/OmamoriShopModal';
@@ -76,6 +77,8 @@ const dailyQuestions: DailyQuestion[] = qChallenge.quizzes
   }));
 
 const seasonIcon = { spring: 'flower', summer: 'leaf', autumn: 'maple', winter: 'snow' } as const;
+/** 站長／開發者全解鎖密技碼（存檔匯入框或標題連點 5 下開啟的密技框皆可使用）。 */
+const DEV_ALL_UNLOCK_CODES = ['POKA-DEV-ALL', 'SUNNY2026'] as const;
 
 /** 地理島改由縣市資訊卡傳送、職人島沒有特產店、神社島的商店是社務所（御守），因此外部畫面不再顯示特產店入口。 */
 const ISLANDS_WITHOUT_EXTERNAL_SHOP = new Set(['japan-geography', 'traditional-crafts', 'shrine-goshuin']);
@@ -146,6 +149,11 @@ export default function Home() {
   const [walkShrineModal, setWalkShrineModal] = useState<'omamori' | 'ema' | 'omikuji' | null>(null);
   const [walkEmaViewId, setWalkEmaViewId] = useState<string | null>(null);
   const [secretToast, setSecretToast] = useState('');
+  const [devNotice, setDevNotice] = useState('');
+  const [devCodeOpen, setDevCodeOpen] = useState(false);
+  const [devCodeInput, setDevCodeInput] = useState('');
+  const brandTapCount = useRef(0);
+  const brandTapTimer = useRef<number | null>(null);
   const walkTimers = useRef<number[]>([]);
   const quickNavScrollRef = useRef<HTMLDivElement | null>(null);
   const [quickNavEdge, setQuickNavEdge] = useState({ start: false, end: false });
@@ -241,6 +249,9 @@ export default function Home() {
     grantSouvenir,
     exportSaveCode,
     importProgress,
+    devAllUnlock,
+    restoreDevSnapshot,
+    devSnapshotAvailable,
   } = useProgress();
   const { date: treasureDate, collectedIds: collectedTreasureIds, collect: collectTreasureId } = useDailyTreasure();
   const visitedSpotIds = progress.visitedSpotIds ?? [];
@@ -274,7 +285,7 @@ export default function Home() {
   const walkIsland = walkIslandId ? islands.find((island) => island.id === walkIslandId) ?? null : null;
   const walkVisitedCount = walkIsland ? walkIsland.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length : 0;
   const question = dailyQuestions[dailyIndex(today || localDate())];
-  const overlayOpen = dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || onboardingOpen || installHintOpen || Boolean(shopIslandId) || Boolean(walkShrineModal) || karutaActive;
+  const overlayOpen = dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || onboardingOpen || installHintOpen || devCodeOpen || Boolean(shopIslandId) || Boolean(walkShrineModal) || karutaActive;
   const omikujiCanFreeDraw = progress.omikujiLastFreeDate !== localDate();
   const worldFrameloop = overlayOpen || mobilePassportOpen || pageHidden ? 'never' : 'always';
   const walkFrameloop = overlayOpen || mobilePassportOpen || pageHidden ? 'never' : 'always';
@@ -457,6 +468,50 @@ export default function Home() {
     setHasUnseenChangelog(false);
     try { localStorage.setItem('jli-last-seen-version', LATEST_CHANGELOG_VERSION); } catch { /* ignore */ }
   }, []);
+
+  const handleDevAllUnlock = useCallback(() => {
+    devAllUnlock();
+    writeSecretIslandUnlocked();
+    setSecretUnlocked(true);
+    setDevNotice('站長測試模式：全道具已解鎖');
+  }, [devAllUnlock]);
+
+  const handleRestoreDevSnapshot = useCallback(() => {
+    const restored = restoreDevSnapshot();
+    setSecretUnlocked(readSecretIslandUnlocked());
+    setDevNotice(restored ? '已恢復全解鎖前的存檔' : '找不到可恢復的存檔');
+  }, [restoreDevSnapshot]);
+
+  useEffect(() => {
+    if (!devNotice) return;
+    const timer = window.setTimeout(() => setDevNotice(''), 9000);
+    return () => window.clearTimeout(timer);
+  }, [devNotice]);
+
+  useEffect(() => () => {
+    if (brandTapTimer.current) window.clearTimeout(brandTapTimer.current);
+  }, []);
+
+  const handleBrandTap = useCallback(() => {
+    brandTapCount.current += 1;
+    if (brandTapTimer.current) window.clearTimeout(brandTapTimer.current);
+    brandTapTimer.current = window.setTimeout(() => { brandTapCount.current = 0; }, 1400);
+    if (brandTapCount.current < 5) return;
+    brandTapCount.current = 0;
+    setDevCodeOpen(true);
+    setDevCodeInput('');
+  }, []);
+
+  const applyDevCode = useCallback(() => {
+    const code = devCodeInput.trim().toUpperCase();
+    if (!DEV_ALL_UNLOCK_CODES.includes(code as (typeof DEV_ALL_UNLOCK_CODES)[number])) {
+      setDevNotice('密技碼錯誤，請輸入 POKA-DEV-ALL 或 SUNNY2026');
+      return;
+    }
+    handleDevAllUnlock();
+    setDevCodeOpen(false);
+    setDevCodeInput('');
+  }, [devCodeInput, handleDevAllUnlock]);
 
   const closeOnboarding = useCallback(() => {
     setOnboardingOpen(false);
@@ -750,7 +805,7 @@ export default function Home() {
         <header className="landscape-menu-head">
           <div>
             <p className="eyebrow">GAME SYSTEM MENU</p>
-            <h2 id="landscape-menu-title" className="inline-flex items-center gap-2"><GameIcon name="gamepad" size={18} />遊戲選單</h2>
+            <h2 id="landscape-menu-title" className="inline-flex items-center gap-2" onClick={handleBrandTap} title="連續點擊 5 次開啟站長密技"><GameIcon name="gamepad" size={18} />遊戲選單</h2>
           </div>
           <button type="button" className="landscape-menu-close" onClick={closeLandscapeMenu} aria-label="關閉遊戲選單">×</button>
         </header>
@@ -817,7 +872,7 @@ export default function Home() {
         <button type="button" className="passport-sheet-close" onClick={() => setMobilePassportOpen(false)} aria-label="收起冒險者護照">×</button>
         <Image src={brandIcon} alt="太陽島ポカポカ品牌徽章" className="passport-avatar passport-brand-logo" priority />
         <div className="passport-main">
-          <strong className="passport-brand-line">
+          <strong className="passport-brand-line passport-brand-tap" onClick={handleBrandTap} title="連續點擊 5 次開啟站長密技">
             <span className="passport-brand-name">太陽島ポカポカ</span>
             <span className="passport-brand-kana" lang="ja">ポカポカ太陽島</span>
             <span className="passport-brand-tagline">陪你日語旅行成長</span>
@@ -859,6 +914,7 @@ export default function Home() {
         </div> : <Canvas shadows="percentage" frameloop={worldFrameloop} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} onCreated={guardWebGLContext} camera={{ position: mobile ? (portrait ? [0, 86, 252] : [0, 72, 200]) : [0, 62, 180], fov: mobile ? 50 : 48 }}>
           <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} onOpenShop={setShopIslandId} visitedSpotIds={visitedSpotIds} onVisitSpot={handleVisitSpot} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={overlayOpen} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} virtualMoveRef={virtualMoveRef} actionSignal={worldActionSignal} onContextActionChange={setWorldContextLabel} onEnterWalk={enterWalk} onEnterKyotoSlope={enterKyotoSandbox} secretUnlocked={secretUnlocked} />
         </Canvas>}
+        {!flat && !walkIsland && !kyotoSandboxOpen && worldReady && <SceneLoadingOverlay label="群島地圖載入中…" hint="正在喚醒群島與冒險者" />}
         {mobile && worldReady && !flat && !walkIsland && !kyotoSandboxOpen && <div className={`mobile-hud-capsule ${mobilePassportOpen ? 'is-open' : ''}`}>
           <button type="button" className="mobile-hud-passport" aria-expanded={mobilePassportOpen} onClick={() => setMobilePassportOpen((open) => !open)}>
             <span className="mobile-hud-level-badge"><GameIcon name="medal" size={15} /></span>
@@ -927,7 +983,7 @@ export default function Home() {
                 className={`quick-nav-chip ${selected === island.id ? 'active' : ''}`}
                 onClick={() => select(island.id)}
               >
-                <span aria-hidden="true">{seasonIcon[island.season]}</span>
+                <span aria-hidden="true"><GameIcon name={seasonIcon[island.season]} size={13} /></span>
                 {island.name}
               </button>
             ))}
@@ -978,6 +1034,7 @@ export default function Home() {
           onCollectTreasure={handleCollectTreasure}
         />
       </Canvas>
+      <SceneLoadingOverlay key={walkIsland.id} label="島嶼風景載入中…" hint="正在生成地形、景點與冒險者" />
       <div className="walk-hud">
         <p className="eyebrow inline-flex items-center gap-1"><GameIcon name="hiker" size={14} /> 登島觀光漫遊 · <GameIcon name={seasonIcon[walkIsland.season]} size={13} /> {walkIsland.landmarkName}</p>
         <h2>{walkIsland.prefecture}｜{walkIsland.name}</h2>
@@ -1161,6 +1218,14 @@ export default function Home() {
       </div>
     </div>}
 
+    {devNotice && <div className="unlock-toast dev-unlock-toast" role="status" aria-live="polite">
+      <span><GameIcon name="key" size={15} /> {devNotice}</span>
+      <div>
+        {devSnapshotAvailable && <button className="unlock-toast-btn" onClick={handleRestoreDevSnapshot}>一鍵恢復一般存檔</button>}
+        <button className="unlock-toast-close" onClick={() => setDevNotice('')} aria-label="關閉通知">×</button>
+      </div>
+    </div>}
+
     {installHintOpen && <div className="daily-modal-backdrop" role="presentation" onClick={() => setInstallHintOpen(false)}>
       <section className="portal-modal panel pwa-guide" role="dialog" aria-modal="true" aria-labelledby="pwa-guide-title" onClick={(event) => event.stopPropagation()}>
         <button className="daily-modal-close" onClick={() => setInstallHintOpen(false)} aria-label="關閉">×</button>
@@ -1173,6 +1238,28 @@ export default function Home() {
           <li><b>3</b><span>確認名稱後點「新增」，之後從主畫面圖示開啟</span></li>
         </ol>
         <button type="button" className="pwa-guide-done" onClick={() => setInstallHintOpen(false)}>知道了</button>
+      </section>
+    </div>}
+
+    {devCodeOpen && <div className="daily-modal-backdrop" role="presentation" onClick={() => setDevCodeOpen(false)}>
+      <section className="daily-modal panel dev-code-modal" role="dialog" aria-modal="true" aria-labelledby="dev-code-title" onClick={(event) => event.stopPropagation()}>
+        <button className="daily-modal-close" onClick={() => setDevCodeOpen(false)} aria-label="關閉">×</button>
+        <p className="eyebrow">ADMIN / DEVELOPER</p>
+        <h2 id="dev-code-title" className="inline-flex items-center gap-2"><GameIcon name="key" size={20} />站長全解鎖密技</h2>
+        <p className="section-hint">輸入 <b>POKA-DEV-ALL</b> 或 <b>SUNNY2026</b>，立即解鎖 42 件外觀、伴手禮圖鑑、御朱印與島嶼傳送權限，並獲得 99999 測試金幣。</p>
+        <div className="dev-code-form">
+          <input
+            value={devCodeInput}
+            onChange={(event) => setDevCodeInput(event.target.value)}
+            onKeyDown={(event) => { if (event.key === 'Enter') applyDevCode(); }}
+            placeholder="POKA-DEV-ALL"
+            aria-label="站長密技碼"
+            autoFocus
+          />
+          <button type="button" onClick={applyDevCode}><GameIcon name="key" size={14} />確認解鎖</button>
+        </div>
+        {devSnapshotAvailable && <button type="button" className="dev-code-restore" onClick={() => { handleRestoreDevSnapshot(); setDevCodeOpen(false); }}>一鍵恢復一般存檔</button>}
+        <p className="section-hint">測試模式可直接清除存檔重置，或使用上方按鈕回到解鎖前的存檔。</p>
       </section>
     </div>}
 
@@ -1189,6 +1276,9 @@ export default function Home() {
       onAppearanceChange={setAppearance}
       exportSaveCode={exportSaveCode}
       importProgress={importProgress}
+      onDevAllUnlock={handleDevAllUnlock}
+      devSnapshotAvailable={devSnapshotAvailable}
+      onRestoreDevSnapshot={handleRestoreDevSnapshot}
     />
 
     <ShopModal

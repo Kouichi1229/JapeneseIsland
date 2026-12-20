@@ -30,8 +30,8 @@ export default function NpcSpeechBubble({
   tone?: NpcBubbleTone;
   className?: string;
 }) {
-  return <Html position={position} center distanceFactor={distanceFactor} zIndexRange={[1, 10]} style={{ pointerEvents: 'none', width: '260px' }}>
-    <div lang="ja" className={`npc-speech-panel font-jp min-w-[220px] max-w-[280px] whitespace-normal break-words text-left leading-relaxed px-3.5 py-2.5 rounded-2xl shadow-lg ${TONE_CLASS[tone]} ${className}`} style={{ writingMode: 'horizontal-tb' }}>
+  return <Html position={position} center distanceFactor={distanceFactor} zIndexRange={[1, 10]} style={{ pointerEvents: 'none', width: 'min(85vw, 480px)' }}>
+    <div lang="ja" className={`npc-speech-panel font-jp mx-auto w-full min-w-0 whitespace-normal break-words text-left leading-relaxed px-3.5 py-2.5 rounded-2xl shadow-lg ${TONE_CLASS[tone]} ${className}`} style={{ writingMode: 'horizontal-tb' }}>
       {children}
     </div>
   </Html>;

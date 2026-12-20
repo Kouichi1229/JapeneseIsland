@@ -251,7 +251,7 @@ function Kaminarimon() {
     <mesh position={[0, 1.16, 0]} material={M.gold}>
       <cylinderGeometry args={[1.08, 1.08, 0.1, 12]} />
     </mesh>
-    <Html position={[0, 2.1, 0.9]} center distanceFactor={16} style={{ pointerEvents: "none" }}>
+    <Html position={[0, 2.1, 0.9]} center distanceFactor={16} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
       <span className="shrine-landmark-label is-lantern" lang="ja">雷門</span>
     </Html>
   </group>;
@@ -335,7 +335,7 @@ function OmikujiStall({ position }: { position: Vec3 }) {
     {[-0.5, 0.5].map((x) => <mesh key={`omikuji-stick-${x}`} position={[x, 1.24, 0.6]} rotation={[0, 0, x > 0 ? -0.2 : 0.2]} material={M.white}>
       <boxGeometry args={[0.05, 0.36, 0.05]} />
     </mesh>)}
-    <Html position={[0, 2.3, 0]} center distanceFactor={16} style={{ pointerEvents: "none" }}>
+    <Html position={[0, 2.3, 0]} center distanceFactor={16} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
       <span className="shrine-landmark-label is-omikuji" lang="ja">御神籤</span>
     </Html>
   </group>;
@@ -423,7 +423,7 @@ function EnmusubiRail({ position }: { position: Vec3 }) {
         <boxGeometry args={[0.12, 0.34, 0.03]} />
       </mesh>)}
     </group>
-    <Html position={[0, 1.55, 0]} center distanceFactor={16} style={{ pointerEvents: "none" }}>
+    <Html position={[0, 1.55, 0]} center distanceFactor={16} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
       <span className="shrine-landmark-label is-ribbon" lang="ja">えんむすび</span>
     </Html>
   </group>;
@@ -487,7 +487,7 @@ function TwoStoryRoumon({ position }: { position: Vec3 }) {
     <mesh position={[0, 4.55, 1.5]} material={M.gold}>
       <boxGeometry args={[1.3, 0.24, 0.03]} />
     </mesh>
-    <Html position={[0, 6.05, 0]} center distanceFactor={18} style={{ pointerEvents: "none" }}>
+    <Html position={[0, 6.05, 0]} center distanceFactor={18} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
       <span className="shrine-landmark-label" lang="ja">八幡宮</span>
     </Html>
   </group>;
@@ -521,7 +521,7 @@ function BushiEmaRack({ position }: { position: Vec3 }) {
         <boxGeometry args={[0.06, 0.06, 0.02]} />
       </mesh>
     </group>)}
-    <Html position={[0, 2.75, 0]} center distanceFactor={16} style={{ pointerEvents: "none" }}>
+    <Html position={[0, 2.75, 0]} center distanceFactor={16} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
       <span className="shrine-landmark-label" lang="ja">絵馬</span>
     </Html>
   </group>;
@@ -713,7 +713,7 @@ function HirabutaiStage({ position }: { position: Vec3 }) {
     {[-3.4, 3.4].map((x) => <mesh key={`stage-side-rail-${x}`} position={[x, 1.28, -2.4]} material={M.vermilion}>
       <boxGeometry args={[0.12, 0.12, 4.2]} />
     </mesh>)}
-    <Html position={[0, 1.85, -4.4]} center distanceFactor={18} style={{ pointerEvents: "none" }}>
+    <Html position={[0, 1.85, -4.4]} center distanceFactor={18} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
       <span className="shrine-landmark-label is-stage" lang="ja">平舞台</span>
     </Html>
   </group>;

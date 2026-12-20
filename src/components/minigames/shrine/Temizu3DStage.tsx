@@ -111,7 +111,7 @@ function StepBeacon({ stepId, active }: { stepId: TemizuStepId; active: boolean 
     {rings.map((ring, index) => <mesh key={`temizu-beacon-${stepId}-${index}`} ref={ring} rotation={[-Math.PI / 2, 0, 0]} material={materials[index]}>
       <ringGeometry args={index === 0 ? [0.27, 0.33, 32] : [0.15, 0.19, 24]} />
     </mesh>)}
-    {active && <Html position={target.labelOffset} center distanceFactor={7} style={{ pointerEvents: "none" }}>
+    {active && <Html position={target.labelOffset} center distanceFactor={7} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
       <span className="temizu-3d-label is-active">{target.label}</span>
     </Html>}
   </group>;
