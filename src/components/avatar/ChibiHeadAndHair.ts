@@ -46,125 +46,125 @@ function drawFaceOnCanvas(
     ctx.arc(cx, cy, size * 0.085, 0, Math.PI * 2);
     ctx.fill();
   };
-  drawBlush(size * 0.21, size * 0.61);
-  drawBlush(size * 0.79, size * 0.61);
+  drawBlush(size * 0.19, size * 0.64);
+  drawBlush(size * 0.81, size * 0.64);
 
-  // 2. 動森同款「大眼距、無眼白、水汪汪高光萌眼」（4 款不同神韻）
+  // 2. 動森同款「大眼距、無眼白、超大水汪汪萌眼」（4 款不同神韻）
   const drawSingleEye = (isRight: boolean) => {
     ctx.save();
-    const offsetX = size * 0.215;
-    const eyeY = size * 0.48;
+    const offsetX = size * 0.22;
+    const eyeY = size * 0.47;
     ctx.translate(size * 0.5 + (isRight ? offsetX : -offsetX), eyeY);
     if (isRight) ctx.scale(-1, 1);
 
     const idx = Math.max(0, Math.min(3, eyeIndex));
 
     if (idx === 0) {
-      // 款式0：動森經典「元氣水汪汪大圓眼」
-      const grad = ctx.createLinearGradient(0, -34, 0, 34);
+      // 款式0：動森經典「元氣水汪汪大圓眼」（放大 1.45 倍）
+      const grad = ctx.createLinearGradient(0, -46, 0, 46);
       grad.addColorStop(0, '#1f1615');
       grad.addColorStop(0.65, '#3d2522');
       grad.addColorStop(1, '#6e423b');
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.ellipse(0, 0, 26, 34, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 36, 46, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(-8, -11, 10, 0, Math.PI * 2);
-      ctx.arc(9, 10, 4.5, 0, Math.PI * 2);
+      ctx.arc(-11, -15, 14, 0, Math.PI * 2);
+      ctx.arc(12, 14, 6.5, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.strokeStyle = '#1f1615';
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 6;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(-22, -10);
-      ctx.lineTo(-31, -16);
+      ctx.moveTo(-30, -14);
+      ctx.lineTo(-42, -22);
       ctx.stroke();
 
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 6;
       ctx.beginPath();
-      ctx.arc(0, -24, 24, Math.PI * 1.22, Math.PI * 1.78);
+      ctx.arc(0, -32, 32, Math.PI * 1.22, Math.PI * 1.78);
       ctx.stroke();
     } else if (idx === 1) {
       // 款式1：動森「溫柔半月笑眼 / 治癒豆豆眼」
       ctx.fillStyle = '#261a18';
       ctx.beginPath();
-      ctx.ellipse(0, 2, 24, 28, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 2, 34, 39, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(-7, -8, 9, 0, Math.PI * 2);
+      ctx.arc(-10, -11, 12, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.strokeStyle = '#261a18';
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 6;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(-18, -36);
-      ctx.quadraticCurveTo(0, -40, 16, -32);
+      ctx.moveTo(-24, -48);
+      ctx.quadraticCurveTo(0, -54, 22, -42);
       ctx.stroke();
     } else if (idx === 2) {
       // 款式2：帥氣少年「半遮眼平頂萌眼＋劍眉」
-      const grad = ctx.createLinearGradient(0, -26, 0, 30);
+      const grad = ctx.createLinearGradient(0, -35, 0, 40);
       grad.addColorStop(0, '#182232');
       grad.addColorStop(1, '#2563eb');
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(0, 2, 25, 0, Math.PI, false);
-      ctx.lineTo(-25, -14);
-      ctx.lineTo(25, -14);
+      ctx.arc(0, 2, 35, 0, Math.PI, false);
+      ctx.lineTo(-35, -18);
+      ctx.lineTo(35, -18);
       ctx.closePath();
       ctx.fill();
 
       ctx.strokeStyle = '#111827';
-      ctx.lineWidth = 7;
+      ctx.lineWidth = 8.5;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(-28, -14);
-      ctx.lineTo(26, -14);
+      ctx.moveTo(-38, -18);
+      ctx.lineTo(36, -18);
       ctx.stroke();
 
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(-7, -3, 7.5, 0, Math.PI * 2);
+      ctx.arc(-10, -4, 10.5, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.lineWidth = 5.5;
+      ctx.lineWidth = 7;
       ctx.beginPath();
-      ctx.moveTo(-22, -32);
-      ctx.lineTo(22, -24);
+      ctx.moveTo(-30, -42);
+      ctx.lineTo(30, -32);
       ctx.stroke();
     } else {
       // 款式3：酷酷狐狸／貓咪「上挑亮眼」
-      const grad = ctx.createLinearGradient(0, -24, 0, 28);
+      const grad = ctx.createLinearGradient(0, -34, 0, 38);
       grad.addColorStop(0, '#451a03');
       grad.addColorStop(1, '#f59e0b');
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.ellipse(0, 2, 24, 26, -0.15, 0, Math.PI * 2);
+      ctx.ellipse(0, 2, 34, 37, -0.15, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.strokeStyle = '#1c1917';
-      ctx.lineWidth = 6.5;
+      ctx.lineWidth = 8;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(-30, -14);
-      ctx.quadraticCurveTo(0, -26, 24, -10);
+      ctx.moveTo(-40, -18);
+      ctx.quadraticCurveTo(0, -34, 32, -14);
       ctx.stroke();
 
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(-6, -6, 8, 0, Math.PI * 2);
+      ctx.arc(-9, -8, 11.5, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 6.5;
       ctx.beginPath();
-      ctx.moveTo(-24, -34);
-      ctx.lineTo(20, -24);
+      ctx.moveTo(-32, -44);
+      ctx.lineTo(26, -32);
       ctx.stroke();
     }
 
@@ -174,36 +174,36 @@ function drawFaceOnCanvas(
   drawSingleEye(false);
   drawSingleEye(true);
 
-  // 3. 簡潔可愛線條嘴型（緊貼在粉紅鼻頭正下方）
+  // 3. 簡潔可愛線條嘴型
   const mx = size * 0.5;
-  const my = size * 0.64;
+  const my = size * 0.67;
   ctx.strokeStyle = '#4a2e2b';
-  ctx.lineWidth = 6;
+  ctx.lineWidth = 6.5;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
   if (mouthStyle === 'smile') {
     ctx.beginPath();
-    ctx.arc(mx, my - 10, 22, Math.PI * 0.2, Math.PI * 0.8);
+    ctx.arc(mx, my - 10, 24, Math.PI * 0.2, Math.PI * 0.8);
     ctx.stroke();
   } else if (mouthStyle === 'cat') {
     ctx.beginPath();
-    ctx.arc(mx - 13, my - 6, 13, Math.PI * 0.1, Math.PI * 0.88);
+    ctx.arc(mx - 14, my - 6, 14, Math.PI * 0.1, Math.PI * 0.88);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(mx + 13, my - 6, 13, Math.PI * 0.12, Math.PI * 0.9);
+    ctx.arc(mx + 14, my - 6, 14, Math.PI * 0.12, Math.PI * 0.9);
     ctx.stroke();
   } else if (mouthStyle === 'open') {
     ctx.fillStyle = '#eb8c8c';
     ctx.beginPath();
-    ctx.arc(mx, my - 4, 16, 0, Math.PI);
+    ctx.arc(mx, my - 4, 18, 0, Math.PI);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
   } else if (mouthStyle === 'cool') {
     ctx.beginPath();
-    ctx.moveTo(mx - 16, my + 2);
-    ctx.quadraticCurveTo(mx, my - 1, mx + 18, my - 4);
+    ctx.moveTo(mx - 18, my + 2);
+    ctx.quadraticCurveTo(mx, my - 1, mx + 20, my - 4);
     ctx.stroke();
   }
 }
@@ -213,7 +213,7 @@ export function getChibiFaceTexture(
   mouthStyle: ChibiMouthStyle = 'smile',
   _eyesSheetUrl?: string
 ): THREE.CanvasTexture {
-  const key = `v5_ac_eyes_${eyeIndex}_${mouthStyle}`;
+  const key = `v6_ac_eyes_${eyeIndex}_${mouthStyle}`;
   const cached = faceTextureCache.get(key);
   if (cached) return cached;
 
@@ -231,6 +231,7 @@ export function getChibiFaceTexture(
   faceTextureCache.set(key, texture);
   return texture;
 }
+
 
 export function createChibiHeadMesh(
   headRadius = 0.36,
