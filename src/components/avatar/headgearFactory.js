@@ -26,6 +26,7 @@ export const HEADGEAR_NAME_TO_ID = {
   '未來感銀色護目鏡': 'futuristic_goggles',
   '雪山探險護目鏡毛帽': 'snow_beanie_goggles',
   '溫泉小桶頭飾': 'onsen_bucket',
+  '竹帽': 'bamboo_hat',
   '加賀金箔折烏帽子': 'kaga_eboshi',
   '富士山御來光皇冠': 'fuji_goraiko_crown',
   '櫻花練切髮飾': 'sakura_nerikiri_pin',
@@ -568,7 +569,28 @@ bucketGroup.rotation.x = -0.08;
 root.add(bucketGroup);
 break;
 }
-// 18. 加賀金箔折烏帽子
+// 18. 竹帽（島嶼商店既有配件：綠色斗笠 + 竹編帽沿）
+case 'bamboo_hat': {
+const hat = new THREE.Group();
+const bambooMat = createMat(0x6f9a4e, { roughness: 0.86 });
+const rimMat = createMat(0x527a39, { roughness: 0.9 });
+// 實體錐形斗笠
+const cone = new THREE.Mesh(new THREE.ConeGeometry(0.52, 0.24, 18), bambooMat);
+hat.add(cone);
+// 帽沿竹編壓條
+const rim = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.02, 10, 24), rimMat);
+rim.rotation.x = Math.PI / 2;
+rim.position.y = -0.03;
+hat.add(rim);
+// 頂端竹節小鈕
+const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 0.08, 10), rimMat);
+knob.position.y = 0.1;
+hat.add(knob);
+hat.position.set(0, 0.29, 0);
+root.add(hat);
+break;
+}
+// 19. 加賀金箔折烏帽子
 case 'kaga_eboshi': {
 const eboshi = new THREE.Group();
 const blackLacquerMat = createMat(0x1f2024, { metalness: 0.35, roughness: 0.25 });
