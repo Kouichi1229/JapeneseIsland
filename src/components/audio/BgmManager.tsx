@@ -145,12 +145,10 @@ export function BgmProvider({ children }: { children: ReactNode }) {
     const resume = () => {
       const audio = audioRef.current;
       if (!audio || !started || !bgmOn || ducked) return;
-      if (audio.paused) {
-        audio.volume = BASE_VOLUME;
-        void audio.play().catch(() => undefined);
-      } else if (audio.volume < 0.01) {
-        audio.volume = BASE_VOLUME;
-      }
+      // iOS 可能只是把元素靜音而不設 paused；直接 play() 才能重新取得音訊 session。
+      audio.muted = false;
+      if (audio.volume < 0.01) audio.volume = BASE_VOLUME;
+      void audio.play().catch(() => undefined);
     };
     return registerBgmResumeHandler(resume);
   }, [bgmOn, ducked, started]);

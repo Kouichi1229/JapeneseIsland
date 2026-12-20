@@ -7,14 +7,22 @@ import * as THREE from 'three';
 import type {
   CharacterAppearance,
   CharacterHairColor,
-  CharacterHairstyle,
   CharacterHeadwear,
   CharacterOutfit,
   CharacterPet,
   CharacterPose,
 } from '../../types';
-import { CharacterClothing, CharacterFace, CharacterHair } from './characterArt';
-import { SKIN_TONE_HEX } from '../../data/cosmetics';
+import { CharacterClothing } from './characterArt';
+import {
+  chibiMouthStyleFor,
+  eyeIndexForStyle,
+  SKIN_TONE_HEX,
+} from '../../data/cosmetics';
+import {
+  createChibiFaceOverlay,
+  createChibiHairGroup,
+  createChibiHeadMesh,
+} from '../avatar/ChibiHeadAndHair';
 
 export const HAIR_COLOR_HEX: Record<CharacterHairColor, string> = {
   chestnut: '#6b4226',
@@ -75,6 +83,46 @@ type ChibiBodyResult = {
   height: number;
   headStartY: number;
 };
+
+/**
+ * chibi-base.glb 只有一個硬邊多邊形素體網格；依三角形質心高度把頭部三角形拆到獨立網格，
+ * 只隱藏該頭部網格，身體、四肢與服裝幾何完全不動。
+ */
+function hideBaseHeadTriangles(mesh: THREE.Mesh, headStartY: number): void {
+  const geometry = mesh.geometry;
+  const position = geometry.getAttribute('position');
+  const index = geometry.getIndex();
+  const triangleCount = index ? index.count / 3 : position.count / 3;
+  const bodyIndices: number[] = [];
+  const headIndices: number[] = [];
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+
+  for (let triangle = 0; triangle < triangleCount; triangle += 1) {
+    const ia = index ? index.getX(triangle * 3) : triangle * 3;
+    const ib = index ? index.getX(triangle * 3 + 1) : triangle * 3 + 1;
+    const ic = index ? index.getX(triangle * 3 + 2) : triangle * 3 + 2;
+    a.fromBufferAttribute(position, ia).applyMatrix4(mesh.matrixWorld);
+    b.fromBufferAttribute(position, ib).applyMatrix4(mesh.matrixWorld);
+    c.fromBufferAttribute(position, ic).applyMatrix4(mesh.matrixWorld);
+    const centroidY = (a.y + b.y + c.y) / 3;
+    (centroidY >= headStartY ? headIndices : bodyIndices).push(ia, ib, ic);
+  }
+
+  if (!headIndices.length) return;
+  const headGeometry = geometry.clone();
+  headGeometry.setIndex(headIndices);
+  geometry.setIndex(bodyIndices);
+
+  const headMesh = new THREE.Mesh(headGeometry, mesh.material);
+  headMesh.name = 'ChibiBaseHead';
+  headMesh.position.copy(mesh.position);
+  headMesh.quaternion.copy(mesh.quaternion);
+  headMesh.scale.copy(mesh.scale);
+  headMesh.visible = false;
+  mesh.parent?.add(headMesh);
+}
 
 /**
  * 將 chibi-base.glb 正規化為 1.45 單位高、腳底對齊 y=0，並依高度／位置寫入頂點顏色。
@@ -207,9 +255,44 @@ function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance):
     geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     geometry.computeVertexNormals();
     mesh.material = bodyMaterial;
+    hideBaseHeadTriangles(mesh, headStartY);
   });
 
   return { object: clone, headCenter, headRadius, height, headStartY };
+}
+
+function ChibiHead({
+  appearance,
+  hairColor,
+}: {
+  appearance: CharacterAppearance;
+  hairColor: string;
+}) {
+  const skin = SKIN_TONE_HEX[appearance.skinTone] ?? SKIN_TONE_HEX.porcelain;
+  const eyeIndex = eyeIndexForStyle(appearance.eyeStyle);
+  const mouthStyle = chibiMouthStyleFor(appearance.mouthStyle);
+  const parts = useMemo(() => ({
+    head: createChibiHeadMesh(HEAD_RADIUS, skin),
+    face: createChibiFaceOverlay(HEAD_RADIUS, { eyeIndex, mouthStyle }),
+    hair: createChibiHairGroup(appearance.hairStyle, hairColor, HEAD_RADIUS),
+  }), [appearance.hairStyle, eyeIndex, hairColor, mouthStyle, skin]);
+
+  useEffect(() => () => {
+    Object.values(parts).forEach((part) => {
+      part.traverse((child) => {
+        if (!(child instanceof THREE.Mesh)) return;
+        child.geometry.dispose();
+        const materials = Array.isArray(child.material) ? child.material : [child.material];
+        materials.forEach((material) => material.dispose());
+      });
+    });
+  }, [parts]);
+
+  return <>
+    <primitive object={parts.head} />
+    <primitive object={parts.face} />
+    <primitive object={parts.hair} />
+  </>;
 }
 
 function ChibiBody({
@@ -235,7 +318,10 @@ function ChibiBody({
   }, [body]);
 
   const headScale = headRadius / HEAD_RADIUS;
-  const headwearScale = headScale * 1.15;
+  const headwearScale = headScale * 1.08;
+  // 新頭型半徑由 44% 頭部包圍盒推得，底部可能略高於切面；向下微調讓下巴穩穩接住衣領。
+  const headBottom = headCenter.y - headRadius * 0.94;
+  const headMountY = headCenter.y + Math.min(0, headStartY - headBottom);
 
   return <>
     <primitive object={body} />
@@ -245,10 +331,9 @@ function ChibiBody({
       headStartY={headStartY}
       skin={SKIN_TONE_HEX[appearance.skinTone] ?? SKIN_TONE_HEX.porcelain}
     />
-    <group position={headCenter}>
+    <group position={[headCenter.x, headMountY, headCenter.z]}>
       <group scale={headScale}>
-        <CharacterFace appearance={appearance} />
-        <CharacterHair style={appearance.hairStyle} color={hairColor} />
+        <ChibiHead appearance={appearance} hairColor={hairColor} />
       </group>
       <group position={[0, 0.01, 0]} scale={headwearScale}>
         <group position={[0, -HEAD_CENTER_Y, 0]}><Headwear kind={appearance.headwear} /></group>

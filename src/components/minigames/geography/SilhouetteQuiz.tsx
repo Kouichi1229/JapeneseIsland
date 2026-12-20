@@ -106,14 +106,16 @@ export default function SilhouetteQuiz({ onClose, onRecordAnswer, bestStreak }: 
 
   return <div className="daily-modal-backdrop" role="presentation" onClick={onClose}>
     <section
-      className="daily-modal geo-quiz-modal geo-silhouette-modal"
+      className="daily-modal geo-quiz-modal geo-silhouette-modal flex h-[94dvh] max-h-[94dvh] flex-col overflow-hidden"
       role="dialog"
       aria-modal="true"
       aria-labelledby="geo-silhouette-title"
       onClick={(event) => event.stopPropagation()}
     >
       <button type="button" className="daily-modal-close" onClick={onClose} aria-label="關閉輪廓猜謎">×</button>
-      <div className="pr-10">
+      <div className="geo-quiz-ls-split geo-silhouette-ls-split">
+      <div className="geo-quiz-ls-main geo-silhouette-ls-main">
+      <div className="shrink-0 pr-10">
         <p className="eyebrow">PREFECTURE SILHOUETTE · 都道府県シルエットクイズ</p>
         <h2 id="geo-silhouette-title">🗾 輪廓剪影猜謎</h2>
       </div>
@@ -201,7 +203,9 @@ export default function SilhouetteQuiz({ onClose, onRecordAnswer, bestStreak }: 
           : <p>🧩 形狀聯想：此縣市未收錄趣味聯想，觀察輪廓的凹凸與比例吧。</p>)}
       </div>}
 
-      <div className="geo-quiz-options geo-silhouette-options !grid-cols-2" role="group" aria-label="選項">
+      </div>
+      <div className="geo-quiz-ls-side geo-silhouette-ls-side">
+      <div className="geo-quiz-options geo-silhouette-options" role="group" aria-label="選項">
         {options.map((prefecture) => {
           const isAnswer = prefecture.id === question.id;
           const isPicked = picked === prefecture.id;
@@ -239,6 +243,8 @@ export default function SilhouetteQuiz({ onClose, onRecordAnswer, bestStreak }: 
         <button type="button" className="geo-quiz-next" onClick={next} disabled={!answered}>
           下一題 →
         </button>
+      </div>
+      </div>
       </div>
     </section>
   </div>;

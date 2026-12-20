@@ -76,9 +76,7 @@ export function registerBgmResumeHandler(handler: BgmResumeHandler | null) {
  * 被系統靜音。語音結束（或安全計時器判定已結束）後必須主動喚醒兩者。
  */
 export function resumeAudioAfterSpeech() {
-  if (context && context.state !== 'running') {
-    void context.resume().catch(() => undefined);
-  }
+  unlockAudioContext();
   try {
     bgmResumeHandler?.();
   } catch {

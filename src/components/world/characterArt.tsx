@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import type { CharacterAppearance, CharacterHairstyle, CharacterOutfit } from '../../types';
+import type { CharacterAppearance, CharacterOutfit } from '../../types';
 import { useFaceTexture } from '../../hooks/useFaceTexture';
 import { SKIN_TONE_HEX } from '../../data/cosmetics';
 
@@ -103,12 +103,12 @@ type HairCapProfile = {
   radiusScale: number;
 };
 
-const HAIR_PROFILES: Record<CharacterHairstyle, HairCapProfile> = {
+const HAIR_PROFILES: Record<string, HairCapProfile> = {
   short: { front: 0.94, side: 1.28, back: 1.86, radiusScale: HAIR_RADIUS_SCALE },
   bob: { front: 1.0, side: 1.31, back: 2.0, radiusScale: HAIR_RADIUS_SCALE + 0.004 },
   ponytail: { front: 0.96, side: 1.26, back: 1.8, radiusScale: HAIR_RADIUS_SCALE },
-  'double-bun': { front: 0.96, side: 1.26, back: 1.8, radiusScale: HAIR_RADIUS_SCALE },
-  'center-part': { front: 0.94, side: 1.28, back: 1.94, radiusScale: HAIR_RADIUS_SCALE + 0.002 },
+  buns: { front: 0.96, side: 1.26, back: 1.8, radiusScale: HAIR_RADIUS_SCALE },
+  parted: { front: 0.94, side: 1.28, back: 1.94, radiusScale: HAIR_RADIUS_SCALE + 0.002 },
 };
 
 function hairThetaMax(profile: HairCapProfile, phi: number) {
@@ -324,7 +324,7 @@ function BehindEarLocks({ material }: { material: THREE.Material }) {
   </>;
 }
 
-export function CharacterHair({ style, color }: { style: CharacterHairstyle; color: string }) {
+export function CharacterHair({ style, color }: { style: string; color: string }) {
   const darkColor = useMemo(() => `#${new THREE.Color(color).multiplyScalar(0.64).getHexString()}`, [color]);
   const lightColor = useMemo(
     () => `#${new THREE.Color(color).lerp(new THREE.Color('#ffffff'), 0.16).getHexString()}`,
@@ -348,7 +348,7 @@ export function CharacterHair({ style, color }: { style: CharacterHairstyle; col
     lightMaterial.dispose();
   }, [baseMaterial, darkMaterial, lightMaterial]);
 
-  const profile = HAIR_PROFILES[style];
+  const profile = HAIR_PROFILES[style] ?? HAIR_PROFILES.short;
   const capGeometry = useMemo(() => buildHairCapGeometry(profile), [profile]);
   const bobBandGeometry = useMemo(() => buildHairBandGeometry(0.335, 0.298, 0.208, 1.026), []);
   const bobEdgeGeometry = useMemo(() => buildHairBandGeometry(0.335, 0.216, 0.203, 1.03), []);
@@ -466,7 +466,7 @@ export function CharacterHair({ style, color }: { style: CharacterHairstyle; col
       />
       <BehindEarLocks material={darkMaterial} />
     </group>}
-    {style === 'double-bun' && <group>
+    {style === 'buns' && <group>
       {SHORT_BANGS.map((bang, index) => <HairStrand
         key={`bun-bang-${index}`}
         x={bang.x}
@@ -495,7 +495,7 @@ export function CharacterHair({ style, color }: { style: CharacterHairstyle; col
       </group>)}
       <BehindEarLocks material={darkMaterial} />
     </group>}
-    {style === 'center-part' && <group>
+    {style === 'parted' && <group>
       <mesh position={[0, 0.27, HEAD_HALF_Z + 0.011]} rotation={[0.06, 0, 0]} material={darkMaterial}>
         <boxGeometry args={[0.014, 0.115, 0.018]} />
       </mesh>
