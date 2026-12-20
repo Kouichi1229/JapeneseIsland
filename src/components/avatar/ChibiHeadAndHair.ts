@@ -66,15 +66,16 @@ function drawFaceOnCanvas(
     ctx.arc(cx, cy, size * 0.085, 0, Math.PI * 2);
     ctx.fill();
   };
-  drawBlush(size * 0.26, size * 0.56);
-  drawBlush(size * 0.74, size * 0.56);
+    // 1. 柔和粉橘漸層腮紅（配合大眼往兩側與下方微調）
+  drawBlush(size * 0.23, size * 0.58);
+  drawBlush(size * 0.77, size * 0.58);
 
-  // 2. 左右 100% 鏡像眼睛（優先使用 eyes-sheet.svg）
-    // 2. 左右 100% 鏡像眼睛（放大 1.65 倍，解決眼睛太小問題）
-  const eyeW = size * 0.29;      // 原本 0.18 -> 放大到 0.29
-  const eyeH = size * 0.27;      // 原本 0.17 -> 放大到 0.27
-  const eyeOffsetX = size * 0.185; // 眼距配合大眼微調外側一點點
-  const eyeY = size * 0.31;      // 稍微往上提一點點，讓大眼上下置中不壓到腮紅
+  // 2. 比照動森大眼比例：放大眼睛、眼位下移至臉部中線
+  const eyeW = size * 0.34;        // 比照動森超萌大眼寬度
+  const eyeH = size * 0.32;        // 圓潤大眼高度
+  const eyeOffsetX = size * 0.195; // 動森經典微開眼距
+  const eyeY = size * 0.36;        // 下移至臉部正中央水平線（靠近鼻頭高度）
+
 
 
   if (eyesImg && eyesImg.naturalWidth > 0 && eyesImg.naturalHeight > 0) {
@@ -117,11 +118,11 @@ function drawFaceOnCanvas(
     drawFallback(size * 0.5 + eyeOffsetX, eyeY + eyeH * 0.55);
   }
 
-  // 3. 4 款簡潔線條嘴型（正中央鼻丘下方）
+  // 3. 嘴型往上提（縮短人中，緊貼粉紅鼻頭正下方）
   const mx = size * 0.5;
-  const my = size * 0.68;
+  const my = size * 0.65;          // 原本 0.68 -> 往上提至 0.65 緊貼鼻頭
   ctx.strokeStyle = '#4a2e2b';
-  ctx.lineWidth = 5;
+  ctx.lineWidth = 6;               // 線條加粗一點更像動森卡通線條
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
@@ -333,9 +334,8 @@ export function createChibiHairGroup(
 
   const hairMat = new THREE.MeshStandardMaterial({
     color: hairColor,
-    roughness: 0.82,
+    roughness: 0.75,
     metalness: 0.0,
-    side: THREE.DoubleSide,
   });
 
   const r = headRadius * 1.038;
