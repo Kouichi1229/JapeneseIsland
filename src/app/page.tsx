@@ -137,6 +137,8 @@ export default function Home() {
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const lastVirtualDirection = useRef<string | null>(null);
   const [walkActionSignal, setWalkActionSignal] = useState(0);
+  /** 觀光場景是否已把地形、地標與角色掛進 Scene 並完成首幀渲染。 */
+  const [walkSceneReady, setWalkSceneReady] = useState(false);
   const [worldActionSignal, setWorldActionSignal] = useState(0);
   const [walkContextLabel, setWalkContextLabel] = useState<string | null>(null);
   const [worldContextLabel, setWorldContextLabel] = useState<string | null>(null);
@@ -549,12 +551,25 @@ export default function Home() {
     setCruise(false);
     setFollowTraveler(false);
     setWalkFade('enter');
+    setWalkSceneReady(false);
     walkTimers.current.push(window.setTimeout(() => {
       setWalkIslandId(id);
       setWalkFade('leave');
       walkTimers.current.push(window.setTimeout(() => setWalkFade('idle'), 400));
     }, 320));
   }, [clearWalkTimers]);
+
+  // 更新日誌的「裝扮小人與收藏櫃」以 /?customizer=1 深連結直接開啟換裝台。
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('customizer') !== '1') return;
+      setCustomizerOpen(true);
+      const url = new URL(window.location.href);
+      url.searchParams.delete('customizer');
+      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+    } catch { /* ignore */ }
+  }, []);
 
   // 縣市資訊卡的「前往〔島嶼名稱〕」以 /?island=<islandId> 深連結直接進入該島漫遊。
   useEffect(() => {
@@ -1032,9 +1047,10 @@ export default function Home() {
           treasureDate={treasureDate}
           collectedTreasureIds={collectedTreasureIds}
           onCollectTreasure={handleCollectTreasure}
+          onSceneReady={() => setWalkSceneReady(true)}
         />
       </Canvas>
-      <SceneLoadingOverlay key={walkIsland.id} label="島嶼風景載入中…" hint="正在生成地形、景點與冒險者" />
+      <SceneLoadingOverlay key={walkIsland.id} label="島嶼風景載入中…" hint="正在生成地形、景點與冒險者" ready={walkSceneReady} />
       <div className="walk-hud">
         <p className="eyebrow inline-flex items-center gap-1"><GameIcon name="hiker" size={14} /> 登島觀光漫遊 · <GameIcon name={seasonIcon[walkIsland.season]} size={13} /> {walkIsland.landmarkName}</p>
         <h2>{walkIsland.prefecture}｜{walkIsland.name}</h2>

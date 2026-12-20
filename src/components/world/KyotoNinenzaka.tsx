@@ -3,7 +3,7 @@
 import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
 import { Html } from '@react-three/drei';
 import { GameIcon } from '../ui/GameIcons';
-import { SPOT_LANDMARK_CLASS, WORLD_FLOAT_LABEL_CLASS } from './WorldFloatLabel';
+import { SPOT_LANDMARK_CLASS, WORLD_FLOAT_LABEL_CLASS, clampLabelPosition } from './WorldFloatLabel';
 import type { ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { Island, IslandSpot } from '../../types';
@@ -522,7 +522,11 @@ function KyotoSpotMarker({
         <meshBasicMaterial color={visited ? '#fde68a' : '#bae6fd'} transparent opacity={0.9} toneMapped={false} />
       </mesh>
       <Html position={[0, 0.4, 0]} center distanceFactor={16} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
-        <span className={`${SPOT_LANDMARK_CLASS} ${visited ? 'visited' : ''}`}><GameIcon name="camera" size={12} /> {visited ? <GameIcon name="check" size={11} /> : null} {spot.name}</span>
+        <span className={`${SPOT_LANDMARK_CLASS} ${visited ? 'visited' : ''}`} title={spot.name}>
+          <GameIcon name="camera" size={12} />
+          {visited ? <GameIcon name="check" size={11} /> : null}
+          <span className="spot-name-text">{spot.name}</span>
+        </span>
       </Html>
     </group>
   </group>;

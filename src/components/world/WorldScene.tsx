@@ -3,7 +3,7 @@
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Html, OrbitControls } from '@react-three/drei';
 import { GameIcon, EmojiIcon } from '../ui/GameIcons';
-import { SPOT_LANDMARK_CLASS, WORLD_FLOAT_LABEL_CLASS } from './WorldFloatLabel';
+import { SPOT_LANDMARK_CLASS, WORLD_FLOAT_LABEL_CLASS, clampLabelPosition } from './WorldFloatLabel';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { OrbitControls as Controls } from 'three-stdlib';
@@ -630,8 +630,12 @@ function KanaSpotMarker({ spot, visited, onVisit }: { spot: IslandSpot; visited:
     <group ref={marker}>
       <mesh><sphereGeometry args={[0.11, 12, 10]} /><meshBasicMaterial color={color} toneMapped={false} /></mesh>
       <mesh rotation={[0, 0, Math.PI / 4]}><torusGeometry args={[0.18, 0.024, 5, 16]} /><meshBasicMaterial color={visited ? '#fde68a' : '#bae6fd'} transparent opacity={0.9} toneMapped={false} /></mesh>
-      <Html position={[0, 0.36, 0]} center distanceFactor={16} zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}>
-        <span className={`${SPOT_LANDMARK_CLASS} ${visited ? 'visited' : ''}`}><GameIcon name="camera" size={12} /> {visited ? <GameIcon name="check" size={11} /> : null} {spot.name}</span>
+      <Html position={[0, 0.36, 0]} center distanceFactor={16} zIndexRange={[1, 10]} calculatePosition={clampLabelPosition} style={{ pointerEvents: 'none' }}>
+        <span className={`${SPOT_LANDMARK_CLASS} ${visited ? 'visited' : ''}`} title={spot.name}>
+          <GameIcon name="camera" size={12} />
+          {visited ? <GameIcon name="check" size={11} /> : null}
+          <span className="spot-name-text">{spot.name}</span>
+        </span>
       </Html>
     </group>
   </group>;
@@ -1935,7 +1939,11 @@ function ThemedSpotMarker({ spot, visited, onVisit, groundY, children }: { spot:
       <mesh><sphereGeometry args={[0.12, 12, 10]} /><meshBasicMaterial color={visited ? '#facc15' : '#38bdf8'} toneMapped={false} /></mesh>
       <mesh rotation={[0, 0, Math.PI / 4]}><torusGeometry args={[0.19, 0.025, 5, 16]} /><meshBasicMaterial color={visited ? '#fde68a' : '#bae6fd'} transparent opacity={0.9} toneMapped={false} /></mesh>
       <Html position={[0, 0.38, 0]} center distanceFactor={17} zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}>
-        <span className={`${SPOT_LANDMARK_CLASS} ${visited ? 'visited' : ''}`}><GameIcon name="camera" size={12} /> {visited ? <GameIcon name="check" size={11} /> : null} {spot.name}</span>
+        <span className={`${SPOT_LANDMARK_CLASS} ${visited ? 'visited' : ''}`} title={spot.name}>
+          <GameIcon name="camera" size={12} />
+          {visited ? <GameIcon name="check" size={11} /> : null}
+          <span className="spot-name-text">{spot.name}</span>
+        </span>
       </Html>
     </group>
   </group>;
@@ -3013,7 +3021,11 @@ function MiyajimaSummitMarker({ spot, visited, onVisit }: { spot: IslandSpot; vi
         <meshBasicMaterial color={visited ? '#fde68a' : '#bae6fd'} transparent opacity={0.9} toneMapped={false} />
       </mesh>
       <Html position={[0, 0.38, 0]} center distanceFactor={17} zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}>
-        <span className={`${SPOT_LANDMARK_CLASS} ${visited ? 'visited' : ''}`}><GameIcon name="camera" size={12} /> {visited ? <GameIcon name="check" size={11} /> : null} {spot.name}</span>
+        <span className={`${SPOT_LANDMARK_CLASS} ${visited ? 'visited' : ''}`} title={spot.name}>
+          <GameIcon name="camera" size={12} />
+          {visited ? <GameIcon name="check" size={11} /> : null}
+          <span className="spot-name-text">{spot.name}</span>
+        </span>
       </Html>
     </group>
   </group>;

@@ -763,9 +763,10 @@ check("令和日期欄在題字欄左側", GOSHUIN_LAYOUT.dateX < GOSHUIN_LAYOUT
   { dateX: GOSHUIN_LAYOUT.dateX, calligraphyX: GOSHUIN_LAYOUT.calligraphyX });
 check("奉拝直書在題字欄右側", GOSHUIN_LAYOUT.honorific.x > GOSHUIN_LAYOUT.calligraphyX + 30,
   { honorificX: GOSHUIN_LAYOUT.honorific.x, calligraphyX: GOSHUIN_LAYOUT.calligraphyX });
+const sixCharBlockHeight = 5 * GOSHUIN_LAYOUT.calligraphyGap + 27;
 check("六字社名題字不壓右下朱印",
-  GOSHUIN_LAYOUT.calligraphyTop + 5 * GOSHUIN_LAYOUT.calligraphyGap + 8 < cornerSealBox.top,
-  { calligraphyBottom: GOSHUIN_LAYOUT.calligraphyTop + 5 * GOSHUIN_LAYOUT.calligraphyGap + 8, sealTop: cornerSealBox.top });
+  GOSHUIN_LAYOUT.calligraphyCenterY + sixCharBlockHeight / 2 + 8 < cornerSealBox.top,
+  { calligraphyBottom: GOSHUIN_LAYOUT.calligraphyCenterY + sixCharBlockHeight / 2 + 8, sealTop: cornerSealBox.top });
 check("插畫主題白名單共 9 種", GOSHUIN_ILLUSTRATIONS.length === 9, GOSHUIN_ILLUSTRATIONS.length);
 
 for (const shrine of SHRINES) {
@@ -804,6 +805,15 @@ for (const shrine of SHRINES) {
       && primitive.cx === GOSHUIN_LAYOUT.stamp.cx && primitive.cy === GOSHUIN_LAYOUT.stamp.cy
       && primitive.fill === shrine.goshuinStyle.primaryColor && (primitive.opacity ?? 1) <= 0.15),
     { watermarkIndex, firstNameIndex });
+
+  const calligraphyChars = scene.primitives.filter((primitive) => primitive.kind === "text"
+    && primitive.x === GOSHUIN_LAYOUT.calligraphyX && (primitive.opacity ?? 1) === 1);
+  check(`${shrine.id} 直書社名逐字筆直不歪斜`,
+    calligraphyChars.length === Array.from(shrine.nameJa).length
+    && calligraphyChars.every((primitive) => primitive.kind === "text" && primitive.rotate === undefined),
+    { count: calligraphyChars.length, expected: Array.from(shrine.nameJa).length });
+  check(`${shrine.id} 御朱印不含多餘括號符號`,
+    !scene.primitives.some((primitive) => primitive.kind === "text" && /[()（）]/.test(primitive.text)));
 
   const compactScene = buildGoshuinScene(shrine.goshuinStyle, "令和八年十二月十七日", { title: shrine.nameJa, compact: true });
   const compactTexts = compactScene.primitives.filter((primitive) => primitive.kind === "text" && primitive.fill !== GOSHUIN_SEAL_TEXT_FILL);

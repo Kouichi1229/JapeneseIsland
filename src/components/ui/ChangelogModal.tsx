@@ -35,7 +35,15 @@ export default function ChangelogModal({ open, onClose }: Props) {
               </header>
               <h3>{entry.title}</h3>
               <ul>
-                {entry.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
+                {entry.highlights.map((highlight) => {
+                  if (typeof highlight === "string") return <li key={highlight}>{highlight}</li>;
+                  return <li key={highlight.text}>
+                    <span className="changelog-highlight">
+                      <GameIcon name={highlight.icon} size={14} />
+                      <span>{highlight.text}</span>
+                    </span>
+                  </li>;
+                })}
               </ul>
               {entry.actionLink && (
                 <Link className="changelog-action" href={entry.actionLink} onClick={onClose}>
@@ -46,6 +54,7 @@ export default function ChangelogModal({ open, onClose }: Props) {
                 <div className="changelog-actions">
                   {entry.links.map((link) => (
                     <Link className="changelog-action" href={link.href} onClick={onClose} key={link.href}>
+                      {link.icon && <GameIcon name={link.icon} size={14} />}
                       <span className="changelog-action-label">{link.label}</span>
                       前往體驗 →
                     </Link>

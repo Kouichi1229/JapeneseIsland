@@ -1,14 +1,21 @@
+import type { GameIconName } from "@/components/ui/GameIcons";
+
 export type ChangelogLink = {
-  /** 按鈕前的項目名稱，例如「🏯 日本地理觀光島」。 */
+  /** 按鈕前的項目名稱，例如「日本地理觀光島」。 */
   label: string;
   href: string;
+  /** 和風 SVG 圖示；新版條目一律使用 SVG，不使用原生 Emoji。 */
+  icon?: GameIconName;
 };
+
+/** 條目亮點：純文字或「SVG 圖示 + 文字」。 */
+export type ChangelogHighlight = string | { icon: GameIconName; text: string };
 
 export type ChangelogEntry = {
   version: string;
   date: string;
   title: string;
-  highlights: string[];
+  highlights: ChangelogHighlight[];
   /** 單一「前往體驗」連結；多個項目請改用 links。 */
   actionLink?: string;
   /** 逐項「前往體驗 →」按鈕，對應 highlights 的每個項目。 */
@@ -16,6 +23,34 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
+  {
+    version: 'v2.3',
+    date: '2026-12-20',
+    title: '神社 V2.0 八社實景沉浸參拜 × 限定和紙御朱印 × 全島手機掌機體驗升級',
+    highlights: [
+      {
+        icon: 'torii',
+        text: '八座名社 3D 沉浸式參拜與專屬彩蛋：還原伏見稻荷千本鳥居與輕重石、下鴨神社御手洗川水占卜、淺草六角籤筒、桜神宮結緣花帶、鶴岡八幡宮大石段、出雲大社大注連繩與四拍手古禮、伊勢神宮玉砂利神明造、嚴島神社海上大鳥居自由取景拍照。',
+      },
+      {
+        icon: 'pencil',
+        text: '限定和紙水彩御朱印收藏冊：全面重繪八社專屬插畫與直書書法墨寶御朱印，手機橫向雙欄一屏完整賞析。',
+      },
+      {
+        icon: 'shirt',
+        text: '裝扮展示台與 3D 動作打磨：重構 19 款雙面實體頭飾模組、修復「萬歲」動作穿模閃爍，並支援展示台 360 度自由觸控旋轉。',
+      },
+      {
+        icon: 'phone',
+        text: '全站手機橫向掌機 UI 護眼升級：遊戲選單換上溫潤濃焙茶褐護眼深色主題，錯題本、名產店與全島地標標籤全面適配手機一屏無捲動。',
+      },
+    ],
+    links: [
+      { label: '神社與御朱印島', href: '/island/shrine-goshuin', icon: 'torii' },
+      { label: '裝扮小人與收藏櫃', href: '/?customizer=1', icon: 'shirt' },
+      { label: '四季彩網美運河島', href: '/?island=photogenic-canal-island', icon: 'flower' },
+    ],
+  },
   {
     version: 'v2.2',
     date: '2026-12-18',

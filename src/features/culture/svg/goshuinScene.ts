@@ -18,7 +18,8 @@ export const GOSHUIN_WIDTH = 240;
 export const GOSHUIN_HEIGHT = 320;
 
 /** 自託管或系統字體 fallback，不依賴外部 CDN。 */
-export const GOSHUIN_FONT_STACK = '"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Songti TC",serif';
+// 前五個是各平台的明朝／宋體；最後補上 Noto CJK，Android 與 Linux 才不會掉成豆腐字。
+export const GOSHUIN_FONT_STACK = '"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Songti TC","Noto Sans TC","Noto Sans CJK TC",serif';
 
 /** 蓋在紅印上的文字色；驗證腳本用它區分「印面文字」與「版面文字」。 */
 export const GOSHUIN_SEAL_TEXT_FILL = "#FFF6E8";
@@ -34,7 +35,8 @@ export const GOSHUIN_SEAL_TEXT_FILL = "#FFF6E8";
 export const GOSHUIN_LAYOUT = {
   frame: { outer: 8, inner: 15 },
   calligraphyX: 120,
-  calligraphyTop: 52,
+  /** 直書社名以這個 Y 為視覺中心，逐字等距排列，確保整排墨字筆直端正。 */
+  calligraphyCenterY: 128,
   calligraphyGap: 32,
   calligraphySize: 30,
   dateX: 42,
@@ -610,32 +612,24 @@ export function buildGoshuinScene(
   // 中央大型半透明神紋印（背景浮水印），先畫再壓題字。
   primitives.push(...crestWatermarkPrimitives(style));
 
+  // 直書社名：不逐字旋轉，改用精準垂直等距座標，讓整排墨字筆直端正。
+  // 文字只用社名本身，不再追加任何裝飾符號，避免出現多餘的半圓括號。
   const calligraphy = Array.from(style.calligraphyText).slice(0, 8).join("");
   const calligraphySize = calligraphy.length > 5 ? 27 : GOSHUIN_LAYOUT.calligraphySize;
   const calligraphyGap = calligraphy.length > 5 ? 30 : GOSHUIN_LAYOUT.calligraphyGap;
+  const blockHeight = Math.max(0, calligraphy.length - 1) * calligraphyGap + calligraphySize;
+  const firstTop = GOSHUIN_LAYOUT.calligraphyCenterY - blockHeight / 2;
+  const firstBaseline = round(firstTop + calligraphySize * 0.82);
   primitives.push(...verticalText(
     GOSHUIN_LAYOUT.calligraphyX,
-    GOSHUIN_LAYOUT.calligraphyTop,
+    firstBaseline,
     calligraphy,
     calligraphySize,
     calligraphyGap,
     ink,
     1,
-    { jitter: 2.2, weight: 800, bleed: !compact, bleedColor: style.primaryColor },
+    { weight: 800, bleed: !compact, bleedColor: style.primaryColor },
   ));
-
-  if (!compact) {
-    const calligraphyBottom = GOSHUIN_LAYOUT.calligraphyTop + Math.max(0, calligraphy.length - 1) * calligraphyGap;
-    const brushY = round(calligraphyBottom + calligraphySize * 0.82);
-    primitives.push({
-      kind: "path",
-      d: `M ${GOSHUIN_LAYOUT.calligraphyX - 16} ${brushY} Q ${GOSHUIN_LAYOUT.calligraphyX} ${round(brushY + 7)} ${GOSHUIN_LAYOUT.calligraphyX + 16} ${round(brushY - 2)}`,
-      fill: "none",
-      stroke: style.primaryColor,
-      strokeWidth: 2.6,
-      opacity: 0.72,
-    });
-  }
 
   primitives.push(...honorificPrimitives());
   primitives.push(...honorificSealPrimitives(style));
