@@ -66,6 +66,7 @@ function CosmeticCard({
   thumbnail,
   onClick,
   eventLimited,
+  wide,
 }: {
   selected: boolean;
   locked?: boolean;
@@ -74,6 +75,7 @@ function CosmeticCard({
   thumbnail: React.ReactNode;
   onClick: () => void;
   eventLimited?: boolean;
+  wide?: boolean;
 }) {
   return <button
     type="button"
@@ -81,7 +83,7 @@ function CosmeticCard({
     title={hint}
     data-event-limited={eventLimited ? 'true' : undefined}
     onClick={onClick}
-    className={`cosmetic-card w-28 shrink-0 snap-start ${selected ? 'selected' : ''} ${locked ? 'locked' : ''}`}
+    className={`cosmetic-card ${wide ? 'w-[7.5rem]' : 'w-28'} shrink-0 snap-start ${selected ? 'selected' : ''} ${locked ? 'locked' : ''}`}
   >
     <span className="cosmetic-card-thumb relative block h-16 w-full overflow-hidden rounded-xl">
       {thumbnail}
@@ -92,22 +94,25 @@ function CosmeticCard({
   </button>;
 }
 
-/** 直接裁切 eyes-sheet.svg 的單眼列，左右鏡像成可愛的雙眼預覽。 */
+/** 引用 eyes-sheet.svg 的單眼列，左右鏡像成完整雙眼預覽：object-contain 等比縮放至容器 80% 寬。 */
 function EyeStyleThumb({ index }: { index: number }) {
-  const eyeWidth = 24;
-  const eyeHeight = 36;
-  const crop: React.CSSProperties = {
-    width: eyeWidth,
-    height: eyeHeight,
-    backgroundImage: 'url(/images/avatar/face/eyes-sheet.svg)',
-    backgroundRepeat: 'no-repeat',
-    backgroundSize: `${eyeWidth * 2}px ${eyeHeight * 4}px`,
-    backgroundPosition: `${-eyeWidth}px ${-index * eyeHeight}px`,
-  };
-  return <span className="flex h-full w-full items-center justify-center gap-0.5" aria-hidden="true">
-    <span style={crop} />
-    <span style={{ ...crop, transform: 'scaleX(-1)' }} />
-  </span>;
+  const row = Math.max(0, Math.min(3, index));
+  const rowViewBox = `0 ${row * 225} 300 225`;
+  return <svg
+    viewBox="0 0 600 225"
+    preserveAspectRatio="xMidYMid meet"
+    className="mx-auto block h-full w-4/5 object-contain"
+    aria-hidden="true"
+  >
+    <svg x="0" y="0" width="300" height="225" viewBox={rowViewBox} preserveAspectRatio="none">
+      <image href="/images/avatar/face/eyes-sheet.svg" x="0" y="0" width="300" height="900" />
+    </svg>
+    <g transform="translate(600 0) scale(-1 1)">
+      <svg x="0" y="0" width="300" height="225" viewBox={rowViewBox} preserveAspectRatio="none">
+        <image href="/images/avatar/face/eyes-sheet.svg" x="0" y="0" width="300" height="900" />
+      </svg>
+    </g>
+  </svg>;
 }
 
 /** 四款日系線條嘴型預覽，與 ChibiHeadAndHair 的 mouthStyle 一一對應。 */
@@ -375,7 +380,7 @@ export default function CharacterCustomizerModal({
               </div>
             </div>}
 
-            {wardrobeTab === 'face' && <div>
+            {wardrobeTab === 'face' && <div className="pb-3">
               <p className="mb-2 text-xs font-bold text-stone-600">膚色</p>
               <div className="flex flex-wrap items-center gap-2">
                 {SKIN_TONE_OPTIONS.map((item) => <button
@@ -390,9 +395,10 @@ export default function CharacterCustomizerModal({
               </div>
 
               <p className="mt-3 mb-2 text-xs font-bold text-stone-600">眼型（4 款鏡像動漫眼）</p>
-              <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x">
+              <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x" role="group" aria-label="眼型選擇">
                 {EYE_STYLE_OPTIONS.map((item) => <CosmeticCard
                   key={item.value}
+                  wide
                   selected={appearance.eyeStyle === item.value}
                   label={item.label}
                   thumbnail={<EyeStyleThumb index={item.value - 1} />}
@@ -401,7 +407,7 @@ export default function CharacterCustomizerModal({
               </div>
 
               <p className="mt-3 mb-2 text-xs font-bold text-stone-600">嘴型（4 款簡潔日系線條）</p>
-              <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x">
+              <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x" role="group" aria-label="嘴型選擇">
                 {MOUTH_STYLE_OPTIONS.map((item) => <CosmeticCard
                   key={item.value}
                   selected={appearance.mouthStyle === item.value}
