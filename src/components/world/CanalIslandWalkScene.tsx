@@ -887,7 +887,7 @@ function Yatai({ stall, theme, active, onBuy, showLabel }: {
 }) {
   const night = theme === 'night';
   const { x, z, side, color } = stall;
-  return <group position={[x, WALK_Y, z]} rotation={[0, side > 0 ? Math.PI / 2 : -Math.PI / 2, 0]}>
+  return <group position={[x, WALK_Y, z]} rotation={[0, side > 0 ? -Math.PI / 2 : Math.PI / 2, 0]}>
     <mesh position={[0, 0.55, 0]} castShadow>
       <boxGeometry args={[2.4, 1.1, 1.0]} />
       <meshStandardMaterial color="#b98b58" roughness={0.94} flatShading />

@@ -480,10 +480,11 @@ export function HeadwearPreviewSvg({ id, name = '', className = 'h-full w-full' 
     const band = tenugui ? '#3f6fa8' : '#c34a3e';
     art = (
       <g>
-        <path d="M22 50 C24 30 36 19 50 19 C64 19 76 30 78 50" fill="none" stroke={band} strokeWidth="9" strokeLinecap="round" />
-        <path d="M24 46 L13 52 L18 63 L28 57 Z" fill={band} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-        {tenugui && [36, 50, 64].map((x) => <path key={x} d={`M${x} 24 l2 12`} stroke="#f4f7fb" strokeWidth="1.6" strokeLinecap="round" />)}
-        {!tenugui && <circle cx="50" cy="26" r="4" fill="#f8ecdf" stroke={INK} strokeWidth="1.4" />}
+        <path d="M26 51 Q50 47 74 51 L74 59 Q50 55 26 59 Z" fill={band} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+        <path d="M74 55 L87 48 L84 56 L89 62 L74 58 Z" fill={band} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+        <circle cx="74" cy="55" r="4.2" fill={band} stroke={INK} strokeWidth="2" />
+        {tenugui && [36, 50, 64].map((x) => <path key={x} d={`M${x} 53 l1.6 4`} stroke="#f4f7fb" strokeWidth="1.6" strokeLinecap="round" />)}
+        {!tenugui && <circle cx="50" cy="55" r="3" fill="#f8ecdf" stroke={INK} strokeWidth="1.4" />}
       </g>
     );
   } else if (key.includes('桶') || key.includes('bucket')) {
