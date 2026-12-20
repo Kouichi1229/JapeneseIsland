@@ -1,21 +1,18 @@
 import * as THREE from 'three';
 
 export type ChibiHairStyle =
-  // 基礎男生 4 款
-  | 'short'     // 日系清爽短髮
-  | 'parted'    // 帥氣中分
-  | 'spiky'     // 元氣刺蝟頭
-  | 'samurai'   // 武士小髮髻
-  // 基礎女生 4 款
-  | 'bob'       // 妹妹頭齊劉海
-  | 'ponytail'  // 元氣高馬尾
-  | 'buns'      // 雙丸子頭
-  | 'twintails' // 甜美雙馬尾
-  // 任務限定 4 款（2男2女）
-  | 'ronin'     // 浪人高馬尾（男任務）
-  | 'fox_ears'  // 神社狐耳短髮（男任務）
-  | 'hime'      // 大和公主切（女任務）
-  | 'braids';   // 田園麻花雙辮（女任務）
+  | 'short'
+  | 'parted'
+  | 'spiky'
+  | 'samurai'
+  | 'bob'
+  | 'ponytail'
+  | 'buns'
+  | 'twintails'
+  | 'ronin'
+  | 'fox_ears'
+  | 'hime'
+  | 'braids';
 
 export type ChibiMouthStyle = 'smile' | 'cat' | 'open' | 'cool';
 
@@ -24,122 +21,204 @@ export interface ChibiHeadOptions {
   skinColor?: string;
   hairColor?: string;
   hairStyle?: ChibiHairStyle;
-  eyeIndex?: number; // 0 ~ 3 對應 eyes-sheet.svg 由上至下 4 款
+  eyeIndex?: number; // 0 ~ 3: 0=元氣水汪汪大眼, 1=溫柔下垂眼, 2=帥氣少年眼, 3=酷酷狐狸眼
   mouthStyle?: ChibiMouthStyle;
   eyesSheetUrl?: string;
 }
 
 const faceTextureCache = new Map<string, THREE.CanvasTexture>();
-let cachedEyesImage: HTMLImageElement | null = null;
-let eyesLoadingPromise: Promise<HTMLImageElement | null> | null = null;
-
-function loadEyesSheet(url: string): Promise<HTMLImageElement | null> {
-  if (cachedEyesImage) return Promise.resolve(cachedEyesImage);
-  if (eyesLoadingPromise) return eyesLoadingPromise;
-
-  eyesLoadingPromise = new Promise((resolve) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      cachedEyesImage = img;
-      resolve(img);
-    };
-    img.onerror = () => resolve(null);
-    img.src = url;
-  });
-  return eyesLoadingPromise;
-}
 
 function drawFaceOnCanvas(
   ctx: CanvasRenderingContext2D,
   size: number,
   eyeIndex: number,
-  mouthStyle: ChibiMouthStyle,
-  eyesImg: HTMLImageElement | null
+  mouthStyle: ChibiMouthStyle
 ) {
   ctx.clearRect(0, 0, size, size);
 
   // 1. 柔和粉橘漸層腮紅
   const drawBlush = (cx: number, cy: number) => {
     const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, size * 0.085);
-    grad.addColorStop(0, 'rgba(255, 138, 138, 0.45)');
-    grad.addColorStop(1, 'rgba(255, 138, 138, 0)');
+    grad.addColorStop(0, 'rgba(255, 130, 130, 0.48)');
+    grad.addColorStop(1, 'rgba(255, 130, 130, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.arc(cx, cy, size * 0.085, 0, Math.PI * 2);
     ctx.fill();
   };
-  drawBlush(size * 0.27, size * 0.54);
-  drawBlush(size * 0.73, size * 0.54);
+  drawBlush(size * 0.27, size * 0.56);
+  drawBlush(size * 0.73, size * 0.56);
 
-  // 2. 左右 100% 水平鏡像眼睛與眉毛
-  const eyeW = size * 0.17;
-  const eyeH = size * 0.16;
-  const eyeOffsetX = size * 0.165;
-  const eyeY = size * 0.37;
-
-  if (eyesImg && eyesImg.naturalWidth > 0 && eyesImg.naturalHeight > 0) {
-    const slotH = eyesImg.naturalHeight / 4;
-    const idx = Math.max(0, Math.min(3, eyeIndex));
-    const sy = idx * slotH;
-
-    // 左眼
-    ctx.drawImage(
-      eyesImg,
-      0,
-      sy,
-      eyesImg.naturalWidth,
-      slotH,
-      size * 0.5 - eyeOffsetX - eyeW * 0.5,
-      eyeY,
-      eyeW,
-      eyeH
-    );
-
-    // 右眼（水平鏡像翻轉）
+  // 2. 左右 100% 鏡像對稱日系動漫眼睛（4 款不同神韻）
+  const drawSingleEye = (isRight: boolean) => {
     ctx.save();
-    ctx.translate(size * 0.5 + eyeOffsetX + eyeW * 0.5, eyeY);
-    ctx.scale(-1, 1);
-    ctx.drawImage(
-      eyesImg,
-      0,
-      sy,
-      eyesImg.naturalWidth,
-      slotH,
-      0,
-      0,
-      eyeW,
-      eyeH
-    );
-    ctx.restore();
-  } else {
-    const drawFallbackEye = (cx: number, cy: number) => {
-      ctx.fillStyle = '#2c1e1c';
+    const offsetX = size * 0.16;
+    const eyeY = size * 0.44;
+    ctx.translate(size * 0.5 + (isRight ? offsetX : -offsetX), eyeY);
+    if (isRight) ctx.scale(-1, 1);
+
+    const idx = Math.max(0, Math.min(3, eyeIndex));
+
+    if (idx === 0) {
+      // 款式0：元氣水汪汪大眼
+      ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.ellipse(cx, cy, size * 0.042, size * 0.056, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 26, 30, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const irisGrad = ctx.createLinearGradient(0, -24, 0, 26);
+      irisGrad.addColorStop(0, '#1e1b4b');
+      irisGrad.addColorStop(0.6, '#3b82f6');
+      irisGrad.addColorStop(1, '#93c5fd');
+      ctx.fillStyle = irisGrad;
+      ctx.beginPath();
+      ctx.ellipse(2, 2, 20, 25, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.ellipse(2, 2, 10, 13, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(cx - size * 0.014, cy - size * 0.02, size * 0.015, 0, Math.PI * 2);
+      ctx.arc(-6, -8, 7.5, 0, Math.PI * 2);
+      ctx.arc(8, 9, 3.8, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = '#3b2825';
-      ctx.lineWidth = 4;
+      // 濃密上睫毛
+      ctx.strokeStyle = '#1e1615';
+      ctx.lineWidth = 6.5;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.arc(cx, cy - size * 0.075, size * 0.04, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.arc(0, 2, 27, Math.PI * 1.12, Math.PI * 1.92);
       ctx.stroke();
-    };
-    drawFallbackEye(size * 0.5 - eyeOffsetX, eyeY + eyeH * 0.55);
-    drawFallbackEye(size * 0.5 + eyeOffsetX, eyeY + eyeH * 0.55);
-  }
 
-  // 3. 4 款簡潔日系線條嘴型
+      // 溫柔眉毛
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, -14, 24, Math.PI * 1.2, Math.PI * 1.8);
+      ctx.stroke();
+    } else if (idx === 1) {
+      // 款式1：溫柔半月笑眼 / 柔和知性眼
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 25, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const irisGrad = ctx.createLinearGradient(0, -18, 0, 22);
+      irisGrad.addColorStop(0, '#451a03');
+      irisGrad.addColorStop(1, '#d97706');
+      ctx.fillStyle = irisGrad;
+      ctx.beginPath();
+      ctx.ellipse(1, 3, 18, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-6, -5, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#291d1b';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, 5, 26, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
+
+      // 微垂八字溫柔眉
+      ctx.lineWidth = 3.8;
+      ctx.beginPath();
+      ctx.moveTo(-18, -32);
+      ctx.quadraticCurveTo(0, -36, 16, -28);
+      ctx.stroke();
+    } else if (idx === 2) {
+      // 款式2：帥氣少年眼（劍眉星目）
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(-26, 2);
+      ctx.quadraticCurveTo(0, -22, 25, -4);
+      ctx.quadraticCurveTo(22, 20, -22, 16);
+      ctx.closePath();
+      ctx.fill();
+
+      const irisGrad = ctx.createLinearGradient(0, -14, 0, 18);
+      irisGrad.addColorStop(0, '#0f172a');
+      irisGrad.addColorStop(1, '#0284c7');
+      ctx.fillStyle = irisGrad;
+      ctx.beginPath();
+      ctx.arc(1, 2, 15, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-5, -4, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#18181b';
+      ctx.lineWidth = 6.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-27, 2);
+      ctx.quadraticCurveTo(0, -23, 26, -4);
+      ctx.stroke();
+
+      // 帥氣斜劍眉
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-22, -30);
+      ctx.lineTo(20, -22);
+      ctx.stroke();
+    } else {
+      // 款式3：酷酷狐狸眼 / 貓眼（眼尾上挑）
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(-28, -4);
+      ctx.quadraticCurveTo(0, -18, 24, 4);
+      ctx.quadraticCurveTo(0, 20, -24, 10);
+      ctx.closePath();
+      ctx.fill();
+
+      const irisGrad = ctx.createLinearGradient(0, -12, 0, 16);
+      irisGrad.addColorStop(0, '#7f1d1d');
+      irisGrad.addColorStop(1, '#f59e0b');
+      ctx.fillStyle = irisGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 13, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-4, -4, 4.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#18181b';
+      ctx.lineWidth = 6.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-30, -6);
+      ctx.quadraticCurveTo(0, -19, 25, 4);
+      ctx.stroke();
+
+      // 細挑酷眉
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-24, -28);
+      ctx.lineTo(18, -20);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  };
+
+  drawSingleEye(false);
+  drawSingleEye(true);
+
+  // 3. 4 款簡潔日系線條嘴型（位於鼻丘下方正中央）
   const mx = size * 0.5;
-  const my = size * 0.675;
+  const my = size * 0.68;
   ctx.strokeStyle = '#4a2e2b';
-  ctx.lineWidth = 4.5;
+  ctx.lineWidth = 5;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
@@ -171,10 +250,9 @@ function drawFaceOnCanvas(
 
 export function getChibiFaceTexture(
   eyeIndex = 0,
-  mouthStyle: ChibiMouthStyle = 'smile',
-  eyesSheetUrl = '/images/avatar/face/eyes-sheet.svg'
+  mouthStyle: ChibiMouthStyle = 'smile'
 ): THREE.CanvasTexture {
-  const key = `${eyeIndex}_${mouthStyle}_${eyesSheetUrl}`;
+  const key = `v2_${eyeIndex}_${mouthStyle}`;
   const cached = faceTextureCache.get(key);
   if (cached) return cached;
 
@@ -184,22 +262,12 @@ export function getChibiFaceTexture(
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
 
+  drawFaceOnCanvas(ctx, size, eyeIndex, mouthStyle);
+
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  faceTextureCache.set(key, texture);
-
-  drawFaceOnCanvas(ctx, size, eyeIndex, mouthStyle, cachedEyesImage);
   texture.needsUpdate = true;
-
-  if (!cachedEyesImage) {
-    loadEyesSheet(eyesSheetUrl).then((img) => {
-      if (img) {
-        drawFaceOnCanvas(ctx, size, eyeIndex, mouthStyle, img);
-        texture.needsUpdate = true;
-      }
-    });
-  }
-
+  faceTextureCache.set(key, texture);
   return texture;
 }
 
@@ -289,105 +357,97 @@ export function createChibiHeadMesh(
 }
 
 /**
- * 建立貼合正臉曲面的五官層
+ * 建立貼合正臉曲面的五官層（外推 1.015 倍半徑，確保絕不被頭骨或鼻子遮住）
  */
 export function createChibiFaceOverlay(
   headRadius = 0.36,
-  options: Pick<ChibiHeadOptions, 'eyeIndex' | 'mouthStyle' | 'eyesSheetUrl'> = {}
+  options: Pick<ChibiHeadOptions, 'eyeIndex' | 'mouthStyle'> = {}
 ): THREE.Mesh {
   const faceGeo = new THREE.SphereGeometry(
-    headRadius * 1.006,
+    headRadius * 1.015,
     48,
     48,
+    Math.PI * 0.22,
+    Math.PI * 0.56,
     Math.PI * 0.24,
-    Math.PI * 0.52,
-    Math.PI * 0.26,
-    Math.PI * 0.52
+    Math.PI * 0.54
   );
   const pos = faceGeo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i);
     let y = pos.getY(i) * 0.94;
-    let z = pos.getZ(i);
-    if (y < 0) {
-      const cheekFactor = 1 + Math.sin((-y / headRadius) * Math.PI) * 0.055;
-      x *= cheekFactor;
-      z *= cheekFactor;
-    }
-    pos.setXYZ(i, x, y, z);
-  }
-  faceGeo.computeVertexNormals();
-
-  const texture = getChibiFaceTexture(
-    options.eyeIndex ?? 0,
-    options.mouthStyle ?? 'smile',
-    options.eyesSheetUrl
-  );
-
-  const faceMat = new THREE.MeshBasicMaterial({
-    map: texture,
-    transparent: true,
-    depthWrite: false,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-  });
-
-  const faceMesh = new THREE.Mesh(faceGeo, faceMat);
-  faceMesh.name = 'ChibiFaceOverlay';
-  return faceMesh;
+let z = pos.getZ(i);
+if (y < 0) {
+const cheekFactor = 1 + Math.sin((-y / headRadius) * Math.PI) * 0.055;
+x *= cheekFactor;
+z *= cheekFactor;
 }
-
+pos.setXYZ(i, x, y, z);
+}
+faceGeo.computeVertexNormals();
+const texture = getChibiFaceTexture(
+options.eyeIndex ?? 0,
+options.mouthStyle ?? 'smile'
+);
+const faceMat = new THREE.MeshBasicMaterial({
+map: texture,
+transparent: true,
+depthWrite: false,
+polygonOffset: true,
+polygonOffsetFactor: -2,
+});
+const faceMesh = new THREE.Mesh(faceGeo, faceMat);
+faceMesh.renderOrder = 2;
+faceMesh.name = 'ChibiFaceOverlay';
+return faceMesh;
+}
 /**
- * 建立貼合頭型、露出雙耳的 12 款（8基礎 + 4任務限定）黏土風 3D 髮型
- */
+• 建立飽滿不禿額頭、完整包覆後腦勺且露出雙耳的 12 款黏土風 3D 髮型
+*/
 export function createChibiHairGroup(
-  hairStyle: ChibiHairStyle = 'short',
-  hairColor = '#252124',
-  headRadius = 0.36
+hairStyle: ChibiHairStyle = 'short',
+hairColor = '#252124',
+headRadius = 0.36
 ): THREE.Group {
-  const group = new THREE.Group();
-  group.name = 'ChibiHairGroup';
-
-  const hairMat = new THREE.MeshStandardMaterial({
-    color: hairColor,
-    roughness: 0.82,
-    metalness: 0.0,
-    side: THREE.DoubleSide,
-  });
-
-  const r = headRadius * 1.035;
-
-  // 1. 基礎露耳後腦勺髮罩（精準朝向 -Z 背面，絕不遮擋正臉）
-  const isLongerCap = hairStyle === 'bob' || hairStyle === 'hime';
-  const capThetaLen = isLongerCap ? Math.PI * 0.68 : Math.PI * 0.56;
-  const backCapGeo = new THREE.SphereGeometry(
-    r,
-    48,
-    48,
-    Math.PI * 0.78,
-    Math.PI * 1.44,
-    0,
-    capThetaLen
-  );
-  backCapGeo.scale(1.0, 0.96, 1.02);
-  const backCap = new THREE.Mesh(backCapGeo, hairMat);
-  backCap.castShadow = true;
-  group.add(backCap);
-
-  // 2. 頭頂覆蓋層
-  const crownGeo = new THREE.SphereGeometry(
-    r * 1.002,
-    48,
-    24,
-    0,
-    Math.PI * 2,
-    0,
-    Math.PI * 0.28
-  );
-  crownGeo.scale(1.0, 0.96, 1.02);
+const group = new THREE.Group();group.name = 'ChibiHairGroup';
+const hairMat = new THREE.MeshStandardMaterial({
+color: hairColor,
+roughness: 0.82,
+metalness: 0.0,
+side: THREE.DoubleSide,
+});
+const r = headRadius * 1.045;
+// 1. 飽滿頭頂與前額髮際線覆蓋層（覆蓋至額頭上方 theta = 0.42PI，徹底消除清朝禿額頭）
+const crownGeo = new THREE.SphereGeometry(
+r,
+48,
+32,
+0,
+Math.PI * 2,
+0,
+Math.PI * 0.43
+);
+crownGeo.scale(1.0, 0.96, 1.02);
 const crown = new THREE.Mesh(crownGeo, hairMat);
+crown.castShadow = true;
 group.add(crown);
-// 輔助函式：建立貼合額頭曲面的立體劉海髮束
+// 2. 圓潤後腦勺髮罩（順著耳後包覆至後頸，消除耳後階梯缺口）
+const isLongerCap = hairStyle === 'bob' || hairStyle === 'hime';
+const capThetaLen = isLongerCap ? Math.PI * 0.72 : Math.PI * 0.64;
+const backCapGeo = new THREE.SphereGeometry(
+r * 1.002,
+48,
+48,
+Math.PI * 0.72,
+Math.PI * 1.56,
+Math.PI * 0.25,
+capThetaLen - Math.PI * 0.25
+);
+backCapGeo.scale(1.0, 0.96, 1.02);
+const backCap = new THREE.Mesh(backCapGeo, hairMat);
+backCap.castShadow = true;
+group.add(backCap);
+// 輔助函式：從前額髮際線自然垂落的立體劉海髮束
 const addBangStrand = (
 angleY: number,
 length: number,
@@ -395,41 +455,41 @@ width: number,
 tiltZ = 0
 ) => {
 const strandGeo = new THREE.ConeGeometry(width, length, 16);
-strandGeo.scale(1.0, 1.0, 0.38);
+strandGeo.scale(1.0, 1.0, 0.42);
 const sPos = strandGeo.attributes.position;
 for (let i = 0; i < sPos.count; i++) {
 const sy = sPos.getY(i);
 const normY = (sy + length * 0.5) / length;
-const curveZ = Math.sin(normY * Math.PI) * (r * 0.06);
+const curveZ = Math.sin(normY * Math.PI) * (r * 0.08);
 sPos.setZ(i, sPos.getZ(i) + curveZ);
 }
 strandGeo.computeVertexNormals();
 const mesh = new THREE.Mesh(strandGeo, hairMat);
-mesh.rotation.x = Math.PI + 0.22;
+mesh.rotation.x = Math.PI + 0.32;
 mesh.rotation.z = tiltZ;
 const pivot = new THREE.Group();
-mesh.position.set(0, r * 0.62, r * 0.84);
+mesh.position.set(0, r * 0.42, r * 0.92);
 pivot.add(mesh);
 pivot.rotation.y = angleY;
 group.add(pivot);
 };
 // ================= 基礎男生 4 款 =================
 if (hairStyle === 'short') {
-addBangStrand(-0.34, r * 0.42, r * 0.14, 0.12);
-addBangStrand(-0.16, r * 0.48, r * 0.16, 0.05);
-addBangStrand(0.02, r * 0.44, r * 0.15, -0.02);
-addBangStrand(0.2, r * 0.47, r * 0.16, -0.08);
-addBangStrand(0.36, r * 0.4, r * 0.13, -0.14);
+addBangStrand(-0.38, r * 0.38, r * 0.16, 0.12);
+addBangStrand(-0.18, r * 0.44, r * 0.18, 0.05);
+addBangStrand(0.02, r * 0.4, r * 0.17, -0.02);
+addBangStrand(0.22, r * 0.43, r * 0.18, -0.08);
+addBangStrand(0.4, r * 0.36, r * 0.15, -0.14);
 } else if (hairStyle === 'parted') {
-addBangStrand(-0.18, r * 0.54, r * 0.18, -0.22);
-addBangStrand(-0.36, r * 0.48, r * 0.15, -0.12);
-addBangStrand(0.18, r * 0.54, r * 0.18, 0.22);
-addBangStrand(0.36, r * 0.48, r * 0.15, 0.12);
+addBangStrand(-0.18, r * 0.5, r * 0.2, -0.24);
+addBangStrand(-0.38, r * 0.44, r * 0.17, -0.12);
+addBangStrand(0.18, r * 0.5, r * 0.2, 0.24);
+addBangStrand(0.38, r * 0.44, r * 0.17, 0.12);
 } else if (hairStyle === 'spiky') {
-addBangStrand(-0.28, r * 0.34, r * 0.13, 0.15);
-addBangStrand(-0.08, r * 0.38, r * 0.14, 0.06);
-addBangStrand(0.12, r * 0.36, r * 0.14, -0.08);
-addBangStrand(0.3, r * 0.32, r * 0.12, -0.16);
+addBangStrand(-0.3, r * 0.32, r * 0.15, 0.15);
+addBangStrand(-0.08, r * 0.36, r * 0.16, 0.06);
+addBangStrand(0.14, r * 0.34, r * 0.16, -0.08);
+addBangStrand(0.32, r * 0.3, r * 0.14, -0.16);
 const spikeConfigs = [
 { x: 0, y: r * 1.05, z: 0.05, rx: 0.2, rz: 0, len: r * 0.48 },
 { x: -r * 0.32, y: r * 0.98, z: -0.05, rx: 0.1, rz: 0.38, len: r * 0.44 },
@@ -446,8 +506,8 @@ spike.rotation.set(sc.rx, 0, sc.rz);
 group.add(spike);
 });
 } else if (hairStyle === 'samurai') {
-addBangStrand(-0.32, r * 0.32, r * 0.12, 0.18);
-addBangStrand(0.32, r * 0.32, r * 0.12, -0.18);
+addBangStrand(-0.36, r * 0.3, r * 0.14, 0.18);
+addBangStrand(0.36, r * 0.3, r * 0.14, -0.18);
 const bandGeo = new THREE.TorusGeometry(r * 0.15, r * 0.038, 12, 24);
 const bandMat = new THREE.MeshStandardMaterial({ color: '#d97706', roughness: 0.6 });
 const band = new THREE.Mesh(bandGeo, bandMat);
@@ -462,21 +522,21 @@ group.add(knot);
 }
 // ================= 基礎女生 4 款 =================
 else if (hairStyle === 'bob') {
-const angles = [-0.36, -0.24, -0.12, 0, 0.12, 0.24, 0.36];
-angles.forEach((ang) => addBangStrand(ang, r * 0.46, r * 0.14, 0));
+const angles = [-0.4, -0.26, -0.13, 0, 0.13, 0.26, 0.4];
+angles.forEach((ang) => addBangStrand(ang, r * 0.42, r * 0.16, 0));
 [-1, 1].forEach((side) => {
-const sideLockGeo = new THREE.CylinderGeometry(r * 0.11, r * 0.12, r * 0.8, 16);
+const sideLockGeo = new THREE.CylinderGeometry(r * 0.12, r * 0.13, r * 0.82, 16);
 sideLockGeo.scale(0.45, 1.0, 0.85);
 const sideLock = new THREE.Mesh(sideLockGeo, hairMat);
-sideLock.position.set(side * r * 0.92, -r * 0.18, r * 0.28);
+sideLock.position.set(side * r * 0.92, -r * 0.16, r * 0.28);
 sideLock.rotation.z = side * -0.06;
 group.add(sideLock);
 });
 } else if (hairStyle === 'ponytail') {
-addBangStrand(-0.28, r * 0.42, r * 0.14, 0.1);
-addBangStrand(-0.08, r * 0.46, r * 0.15, 0.08);
-addBangStrand(0.14, r * 0.44, r * 0.15, -0.06);
-addBangStrand(0.32, r * 0.38, r * 0.13, -0.12);
+addBangStrand(-0.3, r * 0.38, r * 0.16, 0.1);
+addBangStrand(-0.08, r * 0.42, r * 0.17, 0.08);
+addBangStrand(0.14, r * 0.4, r * 0.17, -0.06);
+addBangStrand(0.34, r * 0.35, r * 0.15, -0.12);
 const tieGeo = new THREE.TorusGeometry(r * 0.14, r * 0.04, 12, 24);
 const tieMat = new THREE.MeshStandardMaterial({ color: '#e85d75', roughness: 0.6 });
 const tie = new THREE.Mesh(tieGeo, tieMat);
@@ -489,9 +549,9 @@ tail.position.set(0, r * 0.08, -r * 1.15);
 tail.rotation.x = Math.PI + 0.38;
 group.add(tail);
 } else if (hairStyle === 'buns') {
-addBangStrand(-0.26, r * 0.42, r * 0.13, 0.08);
-addBangStrand(0, r * 0.45, r * 0.15, 0);
-addBangStrand(0.26, r * 0.42, r * 0.13, -0.08);
+addBangStrand(-0.28, r * 0.38, r * 0.15, 0.08);
+addBangStrand(0, r * 0.42, r * 0.17, 0);
+addBangStrand(0.28, r * 0.38, r * 0.15, -0.08);
 const bunGeo = new THREE.SphereGeometry(r * 0.34, 24, 24);
 const ringGeo = new THREE.TorusGeometry(r * 0.24, r * 0.035, 12, 24);
 const ringMat = new THREE.MeshStandardMaterial({ color: '#f2b84b', roughness: 0.5 });
@@ -506,10 +566,10 @@ ring.rotation.set(Math.PI * 0.45, side * 0.45, 0);
 group.add(ring);
 });
 } else if (hairStyle === 'twintails') {
-addBangStrand(-0.3, r * 0.44, r * 0.14, 0.12);
-addBangStrand(-0.1, r * 0.46, r * 0.14, 0.04);
-addBangStrand(0.1, r * 0.46, r * 0.14, -0.04);
-addBangStrand(0.3, r * 0.44, r * 0.14, -0.12);
+addBangStrand(-0.32, r * 0.4, r * 0.16, 0.12);
+addBangStrand(-0.1, r * 0.42, r * 0.16, 0.04);
+addBangStrand(0.1, r * 0.42, r * 0.16, -0.04);
+addBangStrand(0.32, r * 0.4, r * 0.16, -0.12);
 const tieGeo = new THREE.TorusGeometry(r * 0.12, r * 0.035, 12, 24);
 const tieMat = new THREE.MeshStandardMaterial({ color: '#f472b6', roughness: 0.55 });
 const twinGeo = new THREE.ConeGeometry(r * 0.21, r * 0.88, 20);
@@ -525,13 +585,12 @@ twin.castShadow = true;
 group.add(twin);
 });
 }
-// ================= 任務限定 4 款（2男2女） =================
+// ================= 任務限定 4 款 =================
 else if (hairStyle === 'ronin') {
-// 任務男1：浪人高馬尾（飄逸八字前鬢角 ＋ 後腦高束狂放雙層馬尾＋白布束帶）
-addBangStrand(-0.38, r * 0.58, r * 0.15, -0.18);
-addBangStrand(-0.14, r * 0.42, r * 0.14, 0.12);
-addBangStrand(0.16, r * 0.44, r * 0.14, -0.1);
-addBangStrand(0.38, r * 0.58, r * 0.15, 0.18);
+addBangStrand(-0.4, r * 0.52, r * 0.17, -0.18);
+addBangStrand(-0.14, r * 0.38, r * 0.16, 0.12);
+addBangStrand(0.16, r * 0.4, r * 0.16, -0.1);
+addBangStrand(0.4, r * 0.52, r * 0.17, 0.18);
 const wrapGeo = new THREE.TorusGeometry(r * 0.16, r * 0.045, 12, 24);
 const wrapMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.7 });
 const wrap = new THREE.Mesh(wrapGeo, wrapMat);
@@ -543,17 +602,11 @@ const mainTail = new THREE.Mesh(mainTailGeo, hairMat);
 mainTail.position.set(0, r * 0.24, -r * 1.12);
 mainTail.rotation.x = Math.PI + 0.42;
 group.add(mainTail);
-const subTailGeo = new THREE.ConeGeometry(r * 0.2, r * 0.85, 18);
-const subTail = new THREE.Mesh(subTailGeo, hairMat);
-subTail.position.set(r * 0.12, r * 0.42, -r * 1.18);
-subTail.rotation.set(Math.PI + 0.55, 0, -0.2);
-group.add(subTail);
 } else if (hairStyle === 'fox_ears') {
-// 任務男2：神社狐耳短髮（清爽短瀏海 ＋ 頭頂一對立體毛茸茸狐狸尖耳＋粉白內耳）
-addBangStrand(-0.3, r * 0.44, r * 0.14, 0.1);
-addBangStrand(-0.1, r * 0.48, r * 0.15, 0.04);
-addBangStrand(0.1, r * 0.46, r * 0.15, -0.04);
-addBangStrand(0.3, r * 0.42, r * 0.14, -0.1);
+addBangStrand(-0.32, r * 0.4, r * 0.16, 0.1);
+addBangStrand(-0.1, r * 0.44, r * 0.17, 0.04);
+addBangStrand(0.1, r * 0.42, r * 0.17, -0.04);
+addBangStrand(0.32, r * 0.38, r * 0.16, -0.1);
 const outerEarGeo = new THREE.ConeGeometry(r * 0.24, r * 0.62, 20);
 outerEarGeo.scale(1.0, 1.0, 0.55);
 const innerEarGeo = new THREE.ConeGeometry(r * 0.14, r * 0.42, 16);
@@ -572,22 +625,18 @@ earPivot.rotation.set(0.12, side * -0.15, side * -0.38);
 group.add(earPivot);
 });
 } else if (hairStyle === 'hime') {
-// 任務女1：大和公主切（齊眉平瀏海 ＋ 兩側垂直階梯式姫カット鬢角 ＋ 金色華麗髮簪）
-const angles = [-0.36, -0.24, -0.12, 0, 0.12, 0.24, 0.36];
-angles.forEach((ang) => addBangStrand(ang, r * 0.46, r * 0.14, 0));
+const angles = [-0.4, -0.26, -0.13, 0, 0.13, 0.26, 0.4];
+angles.forEach((ang) => addBangStrand(ang, r * 0.42, r * 0.16, 0));
 [-1, 1].forEach((side) => {
-// 上層短切鬢角
 const upperGeo = new THREE.BoxGeometry(r * 0.14, r * 0.56, r * 0.22);
 const upper = new THREE.Mesh(upperGeo, hairMat);
 upper.position.set(side * r * 0.94, -r * 0.06, r * 0.34);
 group.add(upper);
-// 下層階梯長切鬢角（控制在肩上高度不穿模）
 const lowerGeo = new THREE.BoxGeometry(r * 0.12, r * 0.85, r * 0.24);
 const lower = new THREE.Mesh(lowerGeo, hairMat);
 lower.position.set(side * r * 0.98, -r * 0.22, r * 0.14);
 group.add(lower);
 });
-// 側邊金色櫻花髮簪（Kanzashi）
 const pinMat = new THREE.MeshStandardMaterial({ color: '#fbbf24', roughness: 0.35, metalness: 0.4 });
 const pinStick = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.02, r * 0.02, r * 0.55, 10), pinMat);
 pinStick.position.set(-r * 0.82, r * 0.56, r * 0.32);
@@ -597,16 +646,14 @@ const pinFlower = new THREE.Mesh(new THREE.SphereGeometry(r * 0.11, 16, 16), pin
 pinFlower.position.set(-r * 0.88, r * 0.64, r * 0.36);
 group.add(pinFlower);
 } else if (hairStyle === 'braids') {
-// 任務女2：田園麻花雙辮（溫柔八字瀏海 ＋ 耳後兩側串珠立體麻花辮）
-addBangStrand(-0.24, r * 0.46, r * 0.15, -0.16);
-addBangStrand(-0.38, r * 0.44, r * 0.14, -0.08);
-addBangStrand(0.24, r * 0.46, r * 0.15, 0.16);
-addBangStrand(0.38, r * 0.44, r * 0.14, 0.08);
+addBangStrand(-0.26, r * 0.42, r * 0.17, -0.16);
+addBangStrand(-0.4, r * 0.4, r * 0.16, -0.08);
+addBangStrand(0.26, r * 0.42, r * 0.17, 0.16);
+addBangStrand(0.4, r * 0.4, r * 0.16, 0.08);
 const beadGeo = new THREE.SphereGeometry(r * 0.13, 16, 16);
 beadGeo.scale(1.05, 0.85, 0.95);
 const ribbonMat = new THREE.MeshStandardMaterial({ color: '#ef4444', roughness: 0.6 });
 [-1, 1].forEach((side) => {
-// 4 節串珠麻花辮沿耳後垂落
 for (let b = 0; b < 4; b++) {
 const bead = new THREE.Mesh(beadGeo, hairMat);
 const offsetZig = (b % 2 === 0 ? 1 : -1) * r * 0.025;
@@ -617,7 +664,6 @@ r * 0.05 - b * r * 0.19,
 );
 group.add(bead);
 }
-// 辮尾紅緞帶結
 const bow = new THREE.Mesh(new THREE.SphereGeometry(r * 0.09, 12, 12), ribbonMat);
 bow.position.set(side * r * 0.94, -r * 0.68, r * 0.16);
 group.add(bow);
