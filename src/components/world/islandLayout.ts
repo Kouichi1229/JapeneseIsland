@@ -1095,6 +1095,152 @@ export function kawagoeCorridorPosts(): { x: number; z: number }[] {
   }).flat();
 }
 
+/* ------------------------------------------------------------------ *
+ * 四季彩・網美運河長島：加寬河道、雙層河堤與親水石階梯
+ * 場景網格、地形高度與碰撞共用同一份常數，確保上層四季樹林大道、
+ * 草坡堤防、下層親水步道、石階梯與跨河木橋永遠對齊。
+ * ------------------------------------------------------------------ */
+
+/** 運河島尺寸（寬 36、長 120）與四角圓弧半徑。 */
+export const CANAL_HALF_WIDTH = 18;
+export const CANAL_HALF_LENGTH = 52;
+export const CANAL_CORNER_RADIUS = 9;
+
+/** 水面、下層親水步道與上層大道的共用高度。 */
+export const CANAL_WATER_Y = 1.56;
+export const CANAL_LOWER_Y = 1.86;
+export const CANAL_UPPER_Y = 2.3;
+
+/** 河面半寬（12.8 公尺寬河道）、下層步道、草坡堤防與上層大道的外緣。 */
+export const CANAL_WATER_HALF = 6.4;
+export const CANAL_LOWER_OUTER = 9.8;
+export const CANAL_SLOPE_OUTER = 12.6;
+export const CANAL_UPPER_OUTER = 16.8;
+
+/** 角色與水岸保持的安全距離。 */
+export const CANAL_WATER_EDGE = CANAL_WATER_HALF + 0.45;
+
+export type CanalStair = { side: 1 | -1; z: number; halfWidth: number };
+
+/** 兩岸六處石階梯：由上層大道沿草坡下降到下層親水步道。 */
+export const CANAL_STAIRS: readonly CanalStair[] = [
+  { side: 1, z: 24, halfWidth: 1.5 },
+  { side: -1, z: 18, halfWidth: 1.5 },
+  { side: 1, z: -12, halfWidth: 1.5 },
+  { side: -1, z: -26, halfWidth: 1.5 },
+  { side: 1, z: -44, halfWidth: 1.4 },
+  { side: -1, z: 41.5, halfWidth: 1.4 },
+] as const;
+
+/** 石階梯級數（地形高度與實際石階共用）。 */
+export const CANAL_STAIR_STEPS = 8;
+
+export type CanalBridge = { z: number; halfWidth: number; span: number };
+
+/** 全河道僅保留三座跨河木橋。 */
+export const CANAL_BRIDGES: readonly CanalBridge[] = [
+  { z: -34, halfWidth: 1.35, span: CANAL_LOWER_OUTER },
+  { z: 0, halfWidth: 1.35, span: CANAL_LOWER_OUTER },
+  { z: 34, halfWidth: 1.35, span: CANAL_LOWER_OUTER },
+] as const;
+
+/** 木橋中央微拱高度與橋面抬升量。 */
+export const CANAL_BRIDGE_RISE = 0.46;
+export const CANAL_BRIDGE_LIFT = 0.14;
+
+/** 夏・水燈川床的親水木平台（跨在下層步道與水面上）。 */
+export const CANAL_KAWADOKO = {
+  x: -7.9,
+  z: 12,
+  halfWidth: 1.6,
+  halfDepth: 2.1,
+  deckY: CANAL_LOWER_Y + 0.12,
+} as const;
+
+/** 回傳座標所在的木橋（含橋面寬度）。 */
+export function canalNearBridge(z: number): CanalBridge | null {
+  for (const bridge of CANAL_BRIDGES) {
+    if (Math.abs(z - bridge.z) <= bridge.halfWidth) return bridge;
+  }
+  return null;
+}
+
+/** 木橋橋面高度：中央微拱，兩端貼齊下層親水步道。 */
+export function canalBridgeDeckY(x: number, bridge: CanalBridge = CANAL_BRIDGES[1]): number {
+  const t = Math.min(1, Math.abs(x) / bridge.span);
+  return CANAL_LOWER_Y + CANAL_BRIDGE_LIFT + CANAL_BRIDGE_RISE * (1 - t * t);
+}
+
+export function canalOnKawadoko(x: number, z: number): boolean {
+  return Math.abs(x - CANAL_KAWADOKO.x) <= CANAL_KAWADOKO.halfWidth
+    && Math.abs(z - CANAL_KAWADOKO.z) <= CANAL_KAWADOKO.halfDepth;
+}
+
+export function canalStairAt(x: number, z: number): CanalStair | null {
+  const side = Math.sign(x);
+  for (const stair of CANAL_STAIRS) {
+    if (stair.side === side && Math.abs(z - stair.z) <= stair.halfWidth) return stair;
+  }
+  return null;
+}
+
+/**
+ * 運河兩岸地形高度：水面 → 下層親水步道 → 草坡堤防 → 上層大道。
+ * 石階梯所在區段改為階梯式高度，讓角色的腳步正好踩在石階踏面上。
+ */
+export function getCanalTerrainHeight(x: number, z: number): number {
+  if (canalOnKawadoko(x, z)) return CANAL_KAWADOKO.deckY;
+  const ax = Math.abs(x);
+  if (ax <= CANAL_WATER_HALF) return CANAL_WATER_Y;
+  if (ax <= CANAL_LOWER_OUTER) return CANAL_LOWER_Y;
+  if (ax >= CANAL_SLOPE_OUTER) return CANAL_UPPER_Y;
+  const t = (ax - CANAL_LOWER_OUTER) / (CANAL_SLOPE_OUTER - CANAL_LOWER_OUTER);
+  if (canalStairAt(x, z)) {
+    const stepped = Math.min(1, Math.ceil(t * CANAL_STAIR_STEPS) / CANAL_STAIR_STEPS);
+    return CANAL_LOWER_Y + (CANAL_UPPER_Y - CANAL_LOWER_Y) * stepped;
+  }
+  return CANAL_LOWER_Y + (CANAL_UPPER_Y - CANAL_LOWER_Y) * t;
+}
+
+export type CanalWalkPoint = { x: number; z: number; y: number; onBridge: boolean };
+
+/**
+ * 運河島可站立位置：上層大道、草坡堤防、石階梯、下層親水步道與木橋皆可步行，
+ * 水面不可踏入；木橋與川床平台允許跨越水面。
+ * 傳入 previous 時，站在橋面中央的移動會被限制在橋寬內，不會從橋側掉進水裡。
+ */
+export function resolveCanalWalkPosition(
+  x: number,
+  z: number,
+  previous?: { x: number; z: number },
+): CanalWalkPoint {
+  const clampedZ = Math.min(CANAL_HALF_LENGTH - 1.6, Math.max(-CANAL_HALF_LENGTH + 1.6, z));
+  let nextX = Math.min(CANAL_HALF_WIDTH - 1.2, Math.max(-CANAL_HALF_WIDTH + 1.2, x));
+  const over = Math.abs(clampedZ) - (CANAL_HALF_LENGTH - CANAL_CORNER_RADIUS);
+  if (over > 0) {
+    const maxX = CANAL_HALF_WIDTH - CANAL_CORNER_RADIUS
+      + Math.sqrt(Math.max(0, CANAL_CORNER_RADIUS * CANAL_CORNER_RADIUS - over * over));
+    nextX = Math.min(maxX, Math.max(-maxX, nextX));
+  }
+  const bridge = canalNearBridge(clampedZ);
+  if (bridge && Math.abs(nextX) <= bridge.span) {
+    return { x: nextX, z: clampedZ, y: canalBridgeDeckY(nextX, bridge), onBridge: true };
+  }
+  if (previous) {
+    const previousBridge = canalNearBridge(previous.z);
+    if (previousBridge
+      && Math.abs(previous.x) < CANAL_WATER_EDGE
+      && Math.abs(nextX) < CANAL_WATER_EDGE) {
+      const railZ = Math.min(previousBridge.z + previousBridge.halfWidth, Math.max(previousBridge.z - previousBridge.halfWidth, clampedZ));
+      return { x: nextX, z: railZ, y: canalBridgeDeckY(nextX, previousBridge), onBridge: true };
+    }
+  }
+  if (!canalOnKawadoko(nextX, clampedZ) && Math.abs(nextX) < CANAL_WATER_EDGE) {
+    nextX = nextX >= 0 ? CANAL_WATER_EDGE : -CANAL_WATER_EDGE;
+  }
+  return { x: nextX, z: clampedZ, y: getCanalTerrainHeight(nextX, clampedZ), onBridge: false };
+}
+
 /** 玩家實際站立高度（世界座標需再乘上觀光場景的 SCALE）。 */
 export function islandGroundHeight(island: Island, x: number, z: number): number {
   // 京都島在大世界與登島漫遊維持平整的圓形造景；二年坂・三年坂的階梯地形只存在於獨立沙盒。

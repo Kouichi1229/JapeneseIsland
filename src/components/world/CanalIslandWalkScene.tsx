@@ -13,26 +13,50 @@ import { Birds, Clouds, Ocean, SkyDome, type WorldTheme } from './WorldScene';
 import { NIGHT_AMBER, NIGHT_FOG } from './nightLighting';
 import { createRandomAppearance } from '../../data/cosmetics';
 import { playDangoChime } from '../../utils/soundEffects';
+import {
+  CANAL_BRIDGES,
+  CANAL_CORNER_RADIUS,
+  CANAL_HALF_LENGTH,
+  CANAL_HALF_WIDTH,
+  CANAL_KAWADOKO,
+  CANAL_LOWER_OUTER,
+  CANAL_LOWER_Y,
+  CANAL_SLOPE_OUTER,
+  CANAL_STAIRS,
+  CANAL_STAIR_STEPS,
+  CANAL_UPPER_OUTER,
+  CANAL_UPPER_Y,
+  CANAL_WATER_HALF,
+  CANAL_WATER_Y,
+  canalBridgeDeckY,
+  getCanalTerrainHeight,
+  resolveCanalWalkPosition,
+} from './islandLayout';
 
 /** 狹長運河島尺寸（寬 36、長 120） */
-const HALF_WIDTH = 18;
-const HALF_LENGTH = 52;
-/** 河堤步道高度 */
-const WALK_Y = 2.2;
+const HALF_WIDTH = CANAL_HALF_WIDTH;
+const HALF_LENGTH = CANAL_HALF_LENGTH;
+/** 上層四季樹林大道高度 */
+const WALK_Y = CANAL_UPPER_Y;
+/** 下層親水石砌步道高度 */
+const LOWER_Y = CANAL_LOWER_Y;
 /** 運河水面高度 */
-const WATER_Y = 1.66;
-const CANAL_HALF = 4.2;
-const WALK_INNER = 8.6;
-const WALK_OUTER = 13.4;
-const CORNER_RADIUS = 9;
-const BRIDGES = [-45, -27, -9, 9, 27, 45];
-const SPAWN = { x: 10.6, z: 40 };
-/** 隨機彩蛋角色的候選站位：沿河堤步道與景點旁 */
+const WATER_Y = CANAL_WATER_Y;
+/** 河面半寬、下層步道外緣與草坡堤防外緣 */
+const CANAL_HALF = CANAL_WATER_HALF;
+const LOWER_OUTER = CANAL_LOWER_OUTER;
+const SLOPE_OUTER = CANAL_SLOPE_OUTER;
+const UPPER_OUTER = CANAL_UPPER_OUTER;
+const CORNER_RADIUS = CANAL_CORNER_RADIUS;
+const SPAWN = { x: 14.2, z: 44 };
+/** 上層大道的四季樹列中心線 */
+const TREE_LINE_X = 15.2;
+/** 隨機彩蛋角色的候選站位：沿上層大道與下層親水步道 */
 const CANAL_EGG_SLOTS = [
-  { x: 9.6, z: 44.2 },
-  { x: -9.8, z: 16.4 },
-  { x: 9.8, z: -9.4 },
-  { x: -9.6, z: -33.5 },
+  { x: 14.4, z: 44.2 },
+  { x: -8.1, z: 16.4 },
+  { x: 14.4, z: -9.4 },
+  { x: -8.1, z: -33.5 },
 ];
 
 export type CanalPose = CharacterPose;
@@ -59,7 +83,7 @@ type YataiStall = {
 const YATAI: YataiStall[] = [
   {
     id: 'dango',
-    x: 11.9,
+    x: 13.9,
     z: 47,
     side: 1,
     color: '#e8849a',
@@ -69,7 +93,7 @@ const YATAI: YataiStall[] = [
   },
   {
     id: 'takoyaki',
-    x: -11.9,
+    x: -13.9,
     z: 37,
     side: -1,
     color: '#c94f3f',
@@ -79,7 +103,7 @@ const YATAI: YataiStall[] = [
   },
   {
     id: 'apple',
-    x: 11.9,
+    x: 13.9,
     z: 31,
     side: 1,
     color: '#b8362f',
@@ -89,7 +113,7 @@ const YATAI: YataiStall[] = [
   },
   {
     id: 'yakisoba',
-    x: -11.9,
+    x: -13.9,
     z: 27.5,
     side: -1,
     color: '#b06a2c',
@@ -100,9 +124,9 @@ const YATAI: YataiStall[] = [
 ];
 
 const SPOT_POINTS = [
-  { id: 'canal-spot-1', x: 10.6, z: 36 },
-  { id: 'canal-spot-2', x: -10.6, z: 8 },
-  { id: 'canal-spot-3', x: 10.6, z: -40 },
+  { id: 'canal-spot-1', x: 14.2, z: 36 },
+  { id: 'canal-spot-2', x: -8.1, z: 8 },
+  { id: 'canal-spot-3', x: 14.2, z: -40 },
 ];
 
 const SEASON_STRIPS = [
@@ -118,19 +142,9 @@ const THEME_COLORS: Record<WorldTheme, { sky: string; ground: string; ambient: n
   night: { sky: '#8da4e0', ground: '#2d365c', ambient: 0.56, directional: 0.9, fog: NIGHT_FOG },
 };
 
-/** 把座標限制在河堤步道與小木橋上（運河中央不可行走） */
-function resolveCanalPosition(x: number, z: number) {
-  const clampedZ = THREE.MathUtils.clamp(z, -HALF_LENGTH + 1.6, HALF_LENGTH - 1.6);
-  const nearBridge = BRIDGES.some((bridge) => Math.abs(clampedZ - bridge) < 1.15);
-  let nextX = THREE.MathUtils.clamp(x, -HALF_WIDTH + 1.2, HALF_WIDTH - 1.2);
-  if (!nearBridge && Math.abs(nextX) < WALK_INNER) nextX = nextX >= 0 ? WALK_INNER : -WALK_INNER;
-  const over = Math.abs(clampedZ) - (HALF_LENGTH - CORNER_RADIUS);
-  if (over > 0) {
-    const maxX = HALF_WIDTH - CORNER_RADIUS + Math.sqrt(Math.max(0, CORNER_RADIUS * CORNER_RADIUS - over * over));
-    nextX = THREE.MathUtils.clamp(nextX, -maxX, maxX);
-  }
-  const onBridge = nearBridge && Math.abs(nextX) < WALK_INNER + 0.8;
-  return { x: nextX, z: clampedZ, y: onBridge ? WALK_Y + 0.1 : WALK_Y };
+/** 把座標限制在雙層河堤、石階梯、親水步道與木橋上（運河中央不可涉水） */
+function resolveCanalPosition(x: number, z: number, previous?: { x: number; z: number }) {
+  return resolveCanalWalkPosition(x, z, previous);
 }
 
 type Blob = { x: number; y: number; z: number; s: number; sy?: number; color: string; rot?: number };
@@ -142,7 +156,7 @@ function grove(from: number, to: number, count: number, seed: number) {
     const t = (index + 0.5) / count;
     return {
       side,
-      x: side * (13.9 + ((index * 7 + seed) % 4) * 0.82),
+      x: side * (TREE_LINE_X + ((index * 7 + seed) % 4) * 0.7),
       z: from + (to - from) * t,
     };
   });
@@ -216,15 +230,58 @@ function IslandBase({ theme }: { theme: WorldTheme }) {
     return slab;
   }, []);
   const earth = theme === 'night' ? '#3b4257' : theme === 'sunset' ? '#8a655a' : '#8d7154';
-  return <mesh geometry={geometry} position={[0, -2.6, 0]} castShadow receiveShadow>
+  return <mesh geometry={geometry} position={[0, -2.9, 0]} castShadow receiveShadow>
     <meshStandardMaterial color={earth} roughness={0.97} flatShading />
   </mesh>;
 }
 
+/** 石階梯：由上層大道沿草坡下降到下層親水步道，踏面高度與 getCanalTerrainHeight 一致。 */
+function CanalStairs({ theme }: { theme: WorldTheme }) {
+  const rise = WALK_Y - LOWER_Y;
+  const run = SLOPE_OUTER - LOWER_OUTER;
+  const stepRun = run / CANAL_STAIR_STEPS;
+  const stepRise = rise / CANAL_STAIR_STEPS;
+  const slopeAngle = Math.atan2(rise, run);
+  const stone = theme === 'night' ? '#7f8798' : '#d3c9b6';
+  const stoneDark = theme === 'night' ? '#697184' : '#b9ad96';
+  return <>
+    {CANAL_STAIRS.map((stair) => <group key={`stair-${stair.side}-${stair.z}`} position={[0, 0, stair.z]}>
+      {Array.from({ length: CANAL_STAIR_STEPS }, (_, index) => {
+        const top = LOWER_Y + stepRise * (index + 1);
+        const base = LOWER_Y - 0.28;
+        const x = LOWER_OUTER + stepRun * (index + 0.5);
+        return <mesh key={index} position={[stair.side * x, (top + base) / 2, 0]} castShadow receiveShadow>
+          <boxGeometry args={[stepRun + 0.05, top - base, stair.halfWidth * 2]} />
+          <meshStandardMaterial color={index % 2 ? stone : stoneDark} roughness={0.95} flatShading />
+        </mesh>;
+      })}
+      {[1, -1].map((edge) => <mesh
+        key={`rail-${edge}`}
+        position={[stair.side * (LOWER_OUTER + run / 2), (LOWER_Y + WALK_Y) / 2 + 0.3, edge * (stair.halfWidth + 0.14)]}
+        rotation={[0, 0, stair.side * slopeAngle]}
+        castShadow
+      >
+        <boxGeometry args={[Math.hypot(run, rise) + 0.4, 0.52, 0.24]} />
+        <meshStandardMaterial color={stoneDark} roughness={0.95} flatShading />
+      </mesh>)}
+      <mesh position={[stair.side * (LOWER_OUTER - 0.35), LOWER_Y - 0.12, 0]} receiveShadow>
+        <boxGeometry args={[0.9, 0.24, stair.halfWidth * 2 + 0.3]} />
+        <meshStandardMaterial color={stone} roughness={0.94} flatShading />
+      </mesh>
+    </group>)}
+  </>;
+}
+
 function Embankments({ theme }: { theme: WorldTheme }) {
-  const slopeAngle = Math.atan2(WALK_Y - WATER_Y, WALK_INNER - CANAL_HALF);
-  const slopeWidth = Math.hypot(WALK_INNER - CANAL_HALF, WALK_Y - WATER_Y) + 0.14;
-  const gravel = theme === 'night' ? '#6c7488' : '#d8d0c0';
+  const rise = WALK_Y - LOWER_Y;
+  const slopeRun = SLOPE_OUTER - LOWER_OUTER;
+  const slopeAngle = Math.atan2(rise, slopeRun);
+  const slopeWidth = Math.hypot(slopeRun, rise) + 0.12;
+  const lowerWidth = LOWER_OUTER - CANAL_HALF;
+  const upperWidth = UPPER_OUTER - SLOPE_OUTER;
+  const stone = theme === 'night' ? '#6f7789' : '#d5cbb8';
+  const stoneDark = theme === 'night' ? '#5d6577' : '#c2b7a1';
+  const sand = theme === 'night' ? '#777263' : '#e5d3a9';
   return <>
     {SEASON_STRIPS.map((strip) => {
       const length = strip.to - strip.from;
@@ -232,40 +289,55 @@ function Embankments({ theme }: { theme: WorldTheme }) {
       const grass = theme === 'night' ? strip.nightGrass : strip.grass;
       return <group key={strip.key}>
         {[1, -1].map((side) => <group key={side}>
-          <mesh position={[side * (WALK_INNER + (WALK_OUTER - WALK_INNER) / 2), 1.9, centerZ]} receiveShadow>
-            <boxGeometry args={[WALK_OUTER - WALK_INNER, 0.6, length]} />
-            <meshStandardMaterial color={gravel} roughness={0.95} flatShading />
+          {/* 下層親水石砌步道 */}
+          <mesh position={[side * (CANAL_HALF + lowerWidth / 2), LOWER_Y - 0.4, centerZ]} receiveShadow>
+            <boxGeometry args={[lowerWidth, 0.8, length]} />
+            <meshStandardMaterial color={stone} roughness={0.94} flatShading />
           </mesh>
-          <mesh position={[side * ((WALK_OUTER + HALF_WIDTH) / 2), 1.9, centerZ]} receiveShadow>
-            <boxGeometry args={[HALF_WIDTH - WALK_OUTER, 0.6, length]} />
-            <meshStandardMaterial color={grass} roughness={0.97} flatShading />
+          {/* 緊鄰水面的親水砂岸 */}
+          <mesh position={[side * (CANAL_HALF + 0.45), LOWER_Y - 0.02, centerZ]} receiveShadow>
+            <boxGeometry args={[0.9, 0.08, length]} />
+            <meshStandardMaterial color={sand} roughness={0.98} flatShading />
           </mesh>
-          <mesh position={[side * (CANAL_HALF + (WALK_INNER - CANAL_HALF) / 2), 1.82, centerZ]} rotation={[0, 0, side * slopeAngle]} receiveShadow>
+          {/* 高起的綠草斜坡堤防 */}
+          <mesh position={[side * (LOWER_OUTER + slopeRun / 2), (LOWER_Y + WALK_Y) / 2 - 0.15, centerZ]} rotation={[0, 0, side * slopeAngle]} receiveShadow>
             <boxGeometry args={[slopeWidth, 0.3, length]} />
             <meshStandardMaterial color={grass} roughness={0.97} flatShading />
           </mesh>
+          {/* 上層四季樹林大道 */}
+          <mesh position={[side * (SLOPE_OUTER + upperWidth / 2), WALK_Y - 0.6, centerZ]} receiveShadow>
+            <boxGeometry args={[upperWidth, 1.2, length]} />
+            <meshStandardMaterial color={stoneDark} roughness={0.95} flatShading />
+          </mesh>
+          {/* 島緣草地 */}
+          <mesh position={[side * ((UPPER_OUTER + HALF_WIDTH) / 2), WALK_Y - 0.6, centerZ]} receiveShadow>
+            <boxGeometry args={[HALF_WIDTH - UPPER_OUTER, 1.2, length]} />
+            <meshStandardMaterial color={grass} roughness={0.97} flatShading />
+          </mesh>
+          {/* 親水步道的石砌接縫 */}
+          {Array.from({ length: 11 }, (_, index) => <mesh key={`joint-${index}`} position={[side * (CANAL_HALF + lowerWidth / 2), LOWER_Y + 0.006, -HALF_LENGTH + 6 + index * 9]}>
+            <boxGeometry args={[lowerWidth, 0.02, 0.09]} />
+            <meshStandardMaterial color={stoneDark} roughness={0.95} />
+          </mesh>)}
         </group>)}
       </group>;
     })}
-    {[1, -1].map((side) => <group key={`wall-${side}`}>
-      <mesh position={[side * (CANAL_HALF + 0.13), 1.88, 0]} castShadow>
-        <boxGeometry args={[0.26, 0.66, HALF_LENGTH * 2 - 1.6]} />
-        <meshStandardMaterial color="#8a6242" roughness={0.92} flatShading />
-      </mesh>
-      {Array.from({ length: 17 }, (_, index) => <mesh key={index} position={[side * (CANAL_HALF + 0.13), 1.98, -HALF_LENGTH + 4 + index * 6]}>
-        <cylinderGeometry args={[0.11, 0.13, 0.8, 5]} />
-        <meshStandardMaterial color="#6f4c33" roughness={0.94} flatShading />
-      </mesh>)}
-    </group>)}
-    {[-1, 1].map((side) => <mesh key={`weir-${side}`} position={[0, 1.9, side * (HALF_LENGTH - 1.2)]}>
-      <boxGeometry args={[CANAL_HALF * 2 + 1.4, 0.7, 0.7]} />
+    {/* 水岸石砌擋土牆（牆頂與下層步道齊平） */}
+    {[1, -1].map((side) => <mesh key={`wall-${side}`} position={[side * (CANAL_HALF + 0.14), (WATER_Y + LOWER_Y) / 2 - 0.2, 0]} castShadow receiveShadow>
+      <boxGeometry args={[0.28, LOWER_Y - WATER_Y + 0.44, HALF_LENGTH * 2 - 1.6]} />
+      <meshStandardMaterial color={stoneDark} roughness={0.95} flatShading />
+    </mesh>)}
+    {/* 河兩端的水閘石堰 */}
+    {[-1, 1].map((side) => <mesh key={`weir-${side}`} position={[0, (WATER_Y + LOWER_Y) / 2 - 0.1, side * (HALF_LENGTH - 1.2)]} receiveShadow>
+      <boxGeometry args={[CANAL_HALF * 2 + 1.6, LOWER_Y - WATER_Y + 0.7, 0.9]} />
       <meshStandardMaterial color="#9a9186" roughness={0.96} flatShading />
     </mesh>)}
+    <CanalStairs theme={theme} />
   </>;
 }
 
 function CanalWater({ theme }: { theme: WorldTheme }) {
-  const geometry = useMemo(() => new THREE.PlaneGeometry(CANAL_HALF * 2, HALF_LENGTH * 2 - 2, 6, 64), []);
+  const geometry = useMemo(() => new THREE.PlaneGeometry(CANAL_HALF * 2, HALF_LENGTH * 2 - 2, 8, 64), []);
   useFrame(({ clock }) => {
     const position = geometry.attributes.position;
     for (let index = 0; index < position.count; index++) {
@@ -280,37 +352,74 @@ function CanalWater({ theme }: { theme: WorldTheme }) {
     <mesh geometry={geometry} rotation={[-Math.PI / 2, 0, 0]} position={[0, WATER_Y, 0]} receiveShadow>
       <meshStandardMaterial color={color} roughness={0.18} metalness={0.4} transparent opacity={0.95} />
     </mesh>
-    {[0.35, -0.4, 0.05].map((offset, index) => <mesh key={index} position={[offset * 4, WATER_Y + 0.01, index * 18 - 30]} rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[0.5, 14]} />
+    {[-0.7, -0.3, 0.14, 0.52].map((offset, index) => <mesh key={index} position={[offset * CANAL_HALF, WATER_Y + 0.01, index * 17 - 30]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[0.7, 15]} />
       <meshBasicMaterial color="#eafcff" transparent opacity={theme === 'night' ? 0.12 : 0.24} depthWrite={false} toneMapped={false} />
     </mesh>)}
   </group>;
 }
 
 function CanalBridges({ theme }: { theme: WorldTheme }) {
-  return <>{BRIDGES.map((z) => {
-    const snowy = z <= -40;
-    const deck = snowy ? '#eaf2f5' : theme === 'night' ? '#6d5241' : '#a9734b';
-    const rail = snowy ? '#b9cbd4' : '#8c3c32';
-    return <group key={z} position={[0, 0, z]}>
-      <mesh position={[0, WALK_Y + 0.02, 0]} castShadow receiveShadow>
-        <boxGeometry args={[HALF_WIDTH * 2 - 1.4, 0.16, 1.8]} />
-        <meshStandardMaterial color={deck} roughness={0.9} flatShading />
-      </mesh>
-      {[-0.82, 0.82].map((dz) => <group key={dz}>
-        <mesh position={[0, WALK_Y + 0.64, dz]} castShadow>
-          <boxGeometry args={[HALF_WIDTH * 2 - 1.4, 0.1, 0.1]} />
-          <meshStandardMaterial color={rail} roughness={0.85} flatShading />
-        </mesh>
-        <mesh position={[0, WALK_Y + 0.36, dz]}>
-          <boxGeometry args={[HALF_WIDTH * 2 - 1.4, 0.06, 0.06]} />
-          <meshStandardMaterial color={rail} roughness={0.85} />
-        </mesh>
-      </group>)}
-      {[-0.86, 0, 0.86].map((t) => [-0.82, 0.82].map((dz) => <mesh key={`${t}-${dz}`} position={[t * (HALF_WIDTH - 1), WALK_Y + 0.36, dz]}>
-        <boxGeometry args={[0.12, 0.72, 0.12]} />
-        <meshStandardMaterial color={snowy ? '#9db4c0' : '#7d4b34'} roughness={0.9} flatShading />
+  const night = theme === 'night';
+  const segments = 14;
+  return <>{CANAL_BRIDGES.map((bridge) => {
+    const deck = theme === 'night' ? '#7d5b46' : '#a9734b';
+    const rail = theme === 'night' ? '#7a352d' : '#8c3c32';
+    const span = bridge.span;
+    const segmentLength = (span * 2) / segments;
+    return <group key={bridge.z} position={[0, 0, bridge.z]}>
+      {Array.from({ length: segments }, (_, index) => {
+        const x0 = -span + segmentLength * index;
+        const x1 = x0 + segmentLength;
+        const y0 = canalBridgeDeckY(x0, bridge);
+        const y1 = canalBridgeDeckY(x1, bridge);
+        const yc = canalBridgeDeckY((x0 + x1) / 2, bridge);
+        const length = Math.hypot(x1 - x0, y1 - y0);
+        const angle = Math.atan2(y1 - y0, x1 - x0);
+        return <group key={index}>
+          <mesh position={[(x0 + x1) / 2, yc - 0.06, 0]} rotation={[0, 0, angle]} castShadow receiveShadow>
+            <boxGeometry args={[length * 0.94, 0.12, bridge.halfWidth * 2]} />
+            <meshStandardMaterial color={deck} roughness={0.9} flatShading />
+          </mesh>
+          {[1, -1].map((edge) => <group key={edge}>
+            <mesh position={[(x0 + x1) / 2, yc + 0.5, edge * bridge.halfWidth]} rotation={[0, 0, angle]} castShadow>
+              <boxGeometry args={[length, 0.08, 0.09]} />
+              <meshStandardMaterial color={rail} roughness={0.85} />
+            </mesh>
+            <mesh position={[(x0 + x1) / 2, yc + 0.26, edge * bridge.halfWidth]}>
+              <boxGeometry args={[length, 0.05, 0.05]} />
+              <meshStandardMaterial color={rail} roughness={0.85} />
+            </mesh>
+          </group>)}
+        </group>;
+      })}
+      {Array.from({ length: 9 }, (_, index) => {
+        const x = -span + (span * 2 / 8) * index;
+        const y = canalBridgeDeckY(x, bridge);
+        return [1, -1].map((edge) => <mesh key={`post-${index}-${edge}`} position={[x, y + 0.26, edge * bridge.halfWidth]} castShadow>
+          <boxGeometry args={[0.1, 0.56, 0.1]} />
+          <meshStandardMaterial color="#7d4b34" roughness={0.9} flatShading />
+        </mesh>);
+      })}
+      {[-1, 1].map((edge) => [-1, 1].map((zEdge) => <mesh key={`pier-${edge}-${zEdge}`} position={[edge * (CANAL_HALF - 1.1), (WATER_Y + LOWER_Y) / 2 + 0.12, zEdge * (bridge.halfWidth - 0.3)]} castShadow>
+        <cylinderGeometry args={[0.12, 0.16, LOWER_Y - WATER_Y + 0.6, 6]} />
+        <meshStandardMaterial color="#6f4c33" roughness={0.94} flatShading />
       </mesh>))}
+      {[-1, 1].map((edge) => <group key={`bridge-lamp-${edge}`} position={[edge * (span - 0.2), canalBridgeDeckY(span - 0.2, bridge) + 0.72, bridge.halfWidth + 0.16]}>
+        <mesh position={[0, -0.2, 0]} castShadow>
+          <cylinderGeometry args={[0.05, 0.07, 0.9, 5]} />
+          <meshStandardMaterial color="#6f4c33" roughness={0.92} />
+        </mesh>
+        <mesh position={[0, 0.34, 0]}>
+          <boxGeometry args={[0.24, 0.26, 0.24]} />
+          <meshStandardMaterial color={night ? '#ffe4b0' : '#f6ecd6'} emissive={NIGHT_AMBER} emissiveIntensity={night ? 2.1 : 0.12} roughness={0.86} flatShading />
+        </mesh>
+        <mesh position={[0, 0.5, 0]} rotation={[0, Math.PI / 4, 0]}>
+          <coneGeometry args={[0.22, 0.16, 4]} />
+          <meshStandardMaterial color="#2f2b2c" roughness={0.9} flatShading />
+        </mesh>
+        {night && <pointLight position={[0, 0.32, 0]} color={NIGHT_AMBER} intensity={0.7} distance={4.5} decay={2} />}
+      </group>)}
     </group>;
   })}</>;
 }
@@ -332,7 +441,7 @@ function SpringGrove({ theme }: { theme: WorldTheme }) {
     for (let index = 0; index < 40; index++) {
       const side = index % 2 === 0 ? 1 : -1;
       flowers.push({
-        x: side * (13.7 + ((index * 5) % 9) * 0.4),
+        x: side * (16.9 + ((index * 5) % 4) * 0.28),
         y: WALK_Y + 0.2,
         z: 27 + ((index * 13) % 23),
         s: 0.15,
@@ -346,7 +455,7 @@ function SpringGrove({ theme }: { theme: WorldTheme }) {
     <InstancedTrunks trunks={data.trunks} />
     <InstancedBlobs blobs={data.blobs} />
     <InstancedBlobs blobs={data.flowers} geometry="dodeca" />
-    {theme === 'night' && <pointLight position={[11.9, WALK_Y + 2.4, 38]} color={NIGHT_AMBER} intensity={1.6} distance={16} decay={1.9} />}
+    {theme === 'night' && <pointLight position={[13.9, WALK_Y + 2.4, 38]} color={NIGHT_AMBER} intensity={1.6} distance={16} decay={1.9} />}
   </>;
 }
 
@@ -367,7 +476,7 @@ function SummerGrove({ theme }: { theme: WorldTheme }) {
     for (let index = 0; index < 30; index++) {
       const side = index % 2 === 0 ? 1 : -1;
       hydrangeas.push({
-        x: side * (13.6 + ((index * 3) % 7) * 0.5),
+        x: side * (16.9 + ((index * 3) % 4) * 0.28),
         y: WALK_Y + 0.34,
         z: 1 + ((index * 11) % 23),
         s: 0.4,
@@ -380,7 +489,7 @@ function SummerGrove({ theme }: { theme: WorldTheme }) {
     <InstancedTrunks trunks={data.trunks} />
     <InstancedBlobs blobs={data.blobs} />
     <InstancedBlobs blobs={data.hydrangeas} geometry="dodeca" />
-    {theme === 'night' && <pointLight position={[-10.6, WALK_Y + 2.2, 10]} color={NIGHT_AMBER} intensity={1.8} distance={20} decay={1.9} />}
+    {theme === 'night' && <pointLight position={[-13.9, WALK_Y + 2.2, 10]} color={NIGHT_AMBER} intensity={1.8} distance={20} decay={1.9} />}
   </>;
 }
 
@@ -403,7 +512,7 @@ function AutumnGrove() {
     for (let index = 0; index < 26; index++) {
       const side = index % 2 === 0 ? 1 : -1;
       tufts.push({
-        x: side * (13.7 + ((index * 5) % 8) * 0.45),
+        x: side * (16.9 + ((index * 5) % 4) * 0.28),
         y: WALK_Y + 0.18,
         z: -25 + ((index * 7) % 22),
         s: 0.2,
@@ -447,15 +556,23 @@ function WinterGrove() {
     <InstancedTrunks trunks={data.trunks} />
     <InstancedBlobs blobs={data.blobs} />
     {[1, -1].map((side) => <group key={side}>
-      <mesh position={[side * (WALK_INNER + (WALK_OUTER - WALK_INNER) / 2), WALK_Y + 0.01, -39]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[WALK_OUTER - WALK_INNER, 25]} />
+      {/* 上層大道積雪 */}
+      <mesh position={[side * (SLOPE_OUTER + (UPPER_OUTER - SLOPE_OUTER) / 2), WALK_Y + 0.01, -39]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[UPPER_OUTER - SLOPE_OUTER, 25]} />
         <meshStandardMaterial color="#f2fafe" roughness={0.96} />
       </mesh>
-      <mesh position={[side * ((WALK_OUTER + HALF_WIDTH) / 2), WALK_Y + 0.01, -39]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[HALF_WIDTH - WALK_OUTER, 25]} />
+      {/* 島緣草地積雪 */}
+      <mesh position={[side * ((UPPER_OUTER + HALF_WIDTH) / 2), WALK_Y + 0.01, -39]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[HALF_WIDTH - UPPER_OUTER, 25]} />
         <meshStandardMaterial color="#f8fdff" roughness={0.96} />
       </mesh>
-      <mesh position={[side * (WALK_INNER - 0.55), WALK_Y + 0.16, -39]} castShadow>
+      {/* 下層親水步道積雪 */}
+      <mesh position={[side * (CANAL_HALF + (LOWER_OUTER - CANAL_HALF) / 2), LOWER_Y + 0.01, -39]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[LOWER_OUTER - CANAL_HALF, 25]} />
+        <meshStandardMaterial color="#eef8fc" roughness={0.97} />
+      </mesh>
+      {/* 大道內側的雪堆 */}
+      <mesh position={[side * (SLOPE_OUTER + 0.55), WALK_Y + 0.16, -39]} castShadow>
         <boxGeometry args={[1.15, 0.34, 25]} />
         <meshStandardMaterial color="#f4fbff" roughness={0.98} flatShading />
       </mesh>
@@ -464,33 +581,42 @@ function WinterGrove() {
 }
 
 function Kawadoko() {
-  return <group position={[-6.6, 0, 12]}>
-    <mesh position={[0, WALK_Y - 0.04, 0]} castShadow>
-      <boxGeometry args={[5.6, 0.2, 4.6]} />
+  const { x, z, halfWidth, halfDepth, deckY } = CANAL_KAWADOKO;
+  return <group position={[x, 0, z]}>
+    <mesh position={[0, deckY - 0.06, 0]} castShadow receiveShadow>
+      <boxGeometry args={[halfWidth * 2, 0.12, halfDepth * 2]} />
       <meshStandardMaterial color="#a9784c" roughness={0.9} flatShading />
     </mesh>
-    {[-2.4, 2.4].map((dx) => [-1.9, 1.9].map((dz) => <mesh key={`${dx}-${dz}`} position={[dx, 0.5, dz]}>
-      <cylinderGeometry args={[0.1, 0.12, 3.2, 5]} />
+    {[-1, 1].map((dx) => [-1, 1].map((dz) => <mesh key={`leg-${dx}-${dz}`} position={[dx * (halfWidth - 0.3), (LOWER_Y + deckY) / 2, dz * (halfDepth - 0.35)]} castShadow>
+      <cylinderGeometry args={[0.1, 0.12, deckY - LOWER_Y + 0.14, 5]} />
       <meshStandardMaterial color="#7d5236" roughness={0.94} />
     </mesh>))}
-    <mesh position={[0, WALK_Y + 0.07, 0]}>
-      <boxGeometry args={[4.8, 0.06, 3.8]} />
+    <mesh position={[0, deckY + 0.02, 0]}>
+      <boxGeometry args={[halfWidth * 1.7, 0.06, halfDepth * 1.6]} />
       <meshStandardMaterial color="#d9c48c" roughness={0.95} />
     </mesh>
-    {[[-1.4, 0.6], [1.2, -0.8]].map(([dx, dz], index) => <mesh key={index} position={[dx, WALK_Y + 0.2, dz]}>
-      <boxGeometry args={[0.9, 0.2, 0.9]} />
-      <meshStandardMaterial color={index ? '#b34f46' : '#3f6fa8'} roughness={0.9} flatShading />
+    {[[-1.2, 0.5], [1.1, -0.6], [0.1, 0.9]].map(([dx, dz], index) => <mesh key={index} position={[dx, deckY + 0.13, dz]}>
+      <boxGeometry args={[0.8, 0.18, 0.8]} />
+      <meshStandardMaterial color={index === 1 ? '#b34f46' : index === 2 ? '#3f6fa8' : '#6f9a68'} roughness={0.9} flatShading />
     </mesh>)}
-    <mesh position={[0, WALK_Y + 0.3, 1.5]}>
+    <mesh position={[0, deckY + 0.3, -1.45]}>
       <cylinderGeometry args={[0.24, 0.2, 0.12, 10]} />
       <meshStandardMaterial color="#5f8f6b" roughness={0.85} />
+    </mesh>
+    <mesh position={[halfWidth - 0.3, deckY + 0.62, -halfDepth + 0.3]}>
+      <cylinderGeometry args={[0.05, 0.07, 1.1, 5]} />
+      <meshStandardMaterial color="#6f4c33" roughness={0.92} />
+    </mesh>
+    <mesh position={[halfWidth - 0.3, deckY + 1.2, -halfDepth + 0.3]}>
+      <boxGeometry args={[0.22, 0.24, 0.22]} />
+      <meshStandardMaterial color="#f6ecd6" emissive={NIGHT_AMBER} emissiveIntensity={0.12} roughness={0.86} flatShading />
     </mesh>
   </group>;
 }
 
 function TeaSeats({ theme }: { theme: WorldTheme }) {
   const night = theme === 'night';
-  return <>{[[12.4, -8], [-12.4, -16]].map(([x, z], index) => <group key={index} position={[x, WALK_Y, z]}>
+  return <>{[[14.9, -8], [-14.9, -16]].map(([x, z], index) => <group key={index} position={[x, WALK_Y, z]}>
     <mesh position={[0, 0.16, 0]} castShadow>
       <cylinderGeometry args={[0.9, 0.9, 0.32, 10]} />
       <meshStandardMaterial color="#a8764c" roughness={0.9} flatShading />
@@ -524,7 +650,7 @@ function TeaSeats({ theme }: { theme: WorldTheme }) {
 
 function SnowLanterns({ theme }: { theme: WorldTheme }) {
   const night = theme === 'night';
-  return <>{[[-10.6, -34], [10.6, -42], [-10.6, -48], [10.6, -31]].map(([x, z], index) => <group key={index} position={[x, WALK_Y, z]}>
+  return <>{[[-14.6, -34], [14.6, -42], [-14.6, -48], [14.6, -31]].map(([x, z], index) => <group key={index} position={[x, WALK_Y, z]}>
     <mesh position={[0, 0.3, 0]} castShadow>
       <cylinderGeometry args={[0.62, 0.78, 0.6, 10]} />
       <meshStandardMaterial color="#f3fbff" roughness={0.96} flatShading />
@@ -545,7 +671,7 @@ function SnowLanterns({ theme }: { theme: WorldTheme }) {
 function KasugaLanterns({ theme }: { theme: WorldTheme }) {
   const night = theme === 'night';
   const rows = [29, 34.5, 39.5, 44.5, 49];
-  return <>{[-1, 1].map((side) => rows.map((z, index) => <group key={`kasuga-${side}-${z}`} position={[side * 12.9, WALK_Y, z]}>
+  return <>{[-1, 1].map((side) => rows.map((z, index) => <group key={`kasuga-${side}-${z}`} position={[side * 13.3, WALK_Y, z]}>
     <mesh position={[0, 0.12, 0]} castShadow>
       <cylinderGeometry args={[0.3, 0.36, 0.24, 6]} />
       <meshStandardMaterial color="#b6b0a2" roughness={0.96} flatShading />
@@ -574,7 +700,7 @@ function KasugaLanterns({ theme }: { theme: WorldTheme }) {
 function RetroStreetLamps({ theme }: { theme: WorldTheme }) {
   const night = theme === 'night';
   const rows = [22, 14, 6, -2, -10, -18, -26, -34, -42, -50];
-  return <>{[-1, 1].map((side) => rows.map((z, index) => <group key={`lamp-${side}-${z}`} position={[side * 12.2, WALK_Y, z]}>
+  return <>{[-1, 1].map((side) => rows.map((z, index) => <group key={`lamp-${side}-${z}`} position={[side * 13.3, WALK_Y, z]}>
     <mesh position={[0, 0.12, 0]}>
       <cylinderGeometry args={[0.2, 0.26, 0.24, 8]} />
       <meshStandardMaterial color="#2b2b2e" roughness={0.7} metalness={0.35} />
@@ -605,11 +731,11 @@ type Roamer = {
 };
 
 const ROAMERS: Roamer[] = [
-  { x: -10.4, z0: 20, amp: 9, speed: 0.1, phase: 0.4, line: 'こんにちは！この運河、どこを撮っても絵になるね！' },
-  { x: 10.5, z0: -6, amp: 11, speed: 0.08, phase: 1.7, line: '写真を撮りながら、のんびり歩くのが最高！' },
-  { x: -10.6, z0: -30, amp: 7, speed: 0.12, phase: 3.1, line: '冬の雪灯籠、とってもきれいだよ！' },
-  { x: 10.6, z0: 36, amp: 6, speed: 0.09, phase: 2.2, line: '屋台の匂いにつられちゃった…何を買おうかな？' },
-  { x: -10.2, z0: 2, amp: 12, speed: 0.07, phase: 4.4, line: '桜も紅葉も雪も、同じ川で見られるなんて不思議！' },
+  { x: -8.2, z0: 20, amp: 9, speed: 0.1, phase: 0.4, line: 'こんにちは！この運河、どこを撮っても絵になるね！' },
+  { x: 14.4, z0: -6, amp: 11, speed: 0.08, phase: 1.7, line: '写真を撮りながら、のんびり歩くのが最高！' },
+  { x: -8.4, z0: -30, amp: 7, speed: 0.12, phase: 3.1, line: '冬の雪灯籠、とってもきれいだよ！' },
+  { x: 14.4, z0: 36, amp: 6, speed: 0.09, phase: 2.2, line: '屋台の匂いにつられちゃった…何を買おうかな？' },
+  { x: -8.2, z0: 2, amp: 12, speed: 0.07, phase: 4.4, line: '桜も紅葉も雪も、同じ川で見られるなんて不思議！' },
 ];
 
 function roamerPose(index: number, time: number) {
@@ -625,7 +751,8 @@ function TouristNpc({ index, near }: { index: number; near: boolean }) {
     if (!group.current) return;
     const time = clock.elapsedTime;
     const pose = roamerPose(index, time);
-    group.current.position.set(pose.x, WALK_Y + Math.abs(Math.sin(time * 6 + index)) * 0.03, pose.z);
+    const groundY = getCanalTerrainHeight(pose.x, pose.z);
+    group.current.position.set(pose.x, groundY + Math.abs(Math.sin(time * 6 + index)) * 0.03, pose.z);
     const heading = Math.cos(time * roamer.speed + roamer.phase) >= 0 ? 0 : Math.PI;
     group.current.rotation.y = heading;
   });
@@ -718,7 +845,7 @@ function FloatingLanterns({ theme, mobile }: { theme: WorldTheme; mobile: boolea
   const count = mobile ? 15 : 20;
   const seeds = useMemo(() => Array.from({ length: count }, (_, index) => ({
     offset: index / count,
-    x: (((index * 37) % 97) / 97) * 6.4 - 3.2,
+    x: (((index * 37) % 97) / 97) * 10.4 - 5.2,
     phase: index * 1.7,
   })), [count]);
   useFrame(({ clock }) => {
@@ -763,7 +890,7 @@ function Duck({ index, mother }: { index: number; mother: boolean }) {
     const headZ = 42 - progress * 62;
     const dir = forward ? -1 : 1;
     const z = headZ - dir * index * 0.9;
-    group.current.position.set(Math.sin(time * 0.6 + index * 0.9) * 0.7, WATER_Y + 0.06 + Math.sin(time * 1.6 + index) * 0.02, z);
+    group.current.position.set(Math.sin(time * 0.6 + index * 0.9) * 4.6, WATER_Y + 0.06 + Math.sin(time * 1.6 + index) * 0.02, z);
     group.current.rotation.y = forward ? Math.PI : 0;
     group.current.rotation.z = Math.sin(time * 1.4 + index) * 0.05;
     group.current.scale.setScalar(mother ? 1 : 0.58);
@@ -1202,7 +1329,7 @@ export default function CanalIslandWalkScene({
   }, [onDango, onNpcMessage]);
 
   const walkTo = useCallback((x: number, z: number) => {
-    const resolved = resolveCanalPosition(x, z);
+    const resolved = resolveCanalPosition(x, z, { x: actor.current.x, z: actor.current.z });
     walkTarget.current = new THREE.Vector3(resolved.x, resolved.y, resolved.z);
     setRipple({ key: ++rippleKey.current, position: [resolved.x, resolved.y + 0.03, resolved.z] });
   }, []);
@@ -1311,7 +1438,7 @@ export default function CanalIslandWalkScene({
 
     if (moveX || moveZ) {
       const speed = running ? 7.4 : 5.2;
-      const resolved = resolveCanalPosition(actor.current.x + moveX * speed * delta, actor.current.z + moveZ * speed * delta);
+      const resolved = resolveCanalPosition(actor.current.x + moveX * speed * delta, actor.current.z + moveZ * speed * delta, { x: actor.current.x, z: actor.current.z });
       actor.current.set(resolved.x, resolved.y, resolved.z);
       direction.current = Math.atan2(moveX, moveZ);
       moving.current = true;
@@ -1446,11 +1573,11 @@ export default function CanalIslandWalkScene({
       showLabel={showLabels}
     />)}
     {ROAMERS.map((_, index) => <TouristNpc key={`roamer-${index}`} index={index} near={nearNpc === `roam-${index}`} />)}
-    <EasterEggCast islandId={island.id} slots={CANAL_EGG_SLOTS} player={actor} groundY={WALK_Y} onNpcMessage={onNpcMessage} bubbleDistance={2.2} distanceFactor={12} />
+    <EasterEggCast islandId={island.id} slots={CANAL_EGG_SLOTS} player={actor} groundHeight={getCanalTerrainHeight} onNpcMessage={onNpcMessage} bubbleDistance={2.2} distanceFactor={12} />
     {showLabels && spotPoints.map((point) => <SpotHalo
       key={point.id}
       spot={point.spot}
-      position={[point.x, WALK_Y + 0.02, point.z]}
+      position={[point.x, getCanalTerrainHeight(point.x, point.z) + 0.02, point.z]}
       visited={visitedSpotIds.includes(point.id)}
     />)}
     {fireworks.map((burst) => <FireworkBurst key={burst.id} data={burst} onDone={onFireworkDone ?? (() => undefined)} />)}
