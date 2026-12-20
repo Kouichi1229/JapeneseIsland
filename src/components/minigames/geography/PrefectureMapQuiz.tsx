@@ -310,19 +310,19 @@ export default function PrefectureMapQuiz({
 
   return <div className="daily-modal-backdrop" role="presentation" onClick={onClose}>
     <section
-      className={`daily-modal geo-quiz-modal geo-map-quiz-modal${mobile ? " geo-map-quiz-mobile h-[92dvh] flex flex-col overflow-hidden" : ""}`}
+      className={`daily-modal geo-quiz-modal geo-map-quiz-modal geo-map-quiz-phase-${phase} flex h-[94dvh] max-h-[94dvh] flex-col overflow-hidden${mobile ? " geo-map-quiz-mobile" : ""}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="geo-map-quiz-title"
       onClick={(event) => event.stopPropagation()}
     >
       <button type="button" className="daily-modal-close" onClick={onClose} aria-label="關閉地圖點擊測驗">×</button>
-      <div className="pr-10">
+      <div className="shrink-0 pr-10">
         <p className="eyebrow">PREFECTURE MAP QUIZ · 日本地図クリッククイズ</p>
         <h2 id="geo-map-quiz-title">🗺️ 日本地圖點擊測驗</h2>
       </div>
 
-      {phase === "setup" && <div className="geo-map-quiz-setup">
+      {phase === "setup" && <div className="geo-map-quiz-setup geo-quiz-scroll">
         <div className="geo-map-quiz-setup-body">
         <div>
           <p className="geo-map-quiz-section-title">選擇題型</p>
@@ -373,8 +373,9 @@ export default function PrefectureMapQuiz({
         </div>
       </div>}
 
-      {phase === "playing" && question && <div className="geo-map-quiz-play">
-        <div className="geo-map-quiz-play-body">
+      {phase === "playing" && question && <div className="geo-map-quiz-play geo-quiz-ls-split geo-map-quiz-split">
+        <div className="geo-map-quiz-play-body geo-quiz-ls-main geo-map-quiz-ls-main">
+        <p className="geo-quiz-ls-heading">🗺️ 日本地圖點擊測驗</p>
         <dl className="geo-map-quiz-stats" aria-label="本局狀態">
           <div className="geo-map-quiz-stat">
             <dt>分數</dt>
@@ -404,7 +405,9 @@ export default function PrefectureMapQuiz({
           {question.focusZh && question.focusZh !== question.focusJa && <p className="geo-map-quiz-focus-zh">{question.focusZh}</p>}
           <p className="geo-map-quiz-prompt">{question.promptZh}</p>
         </div>
+        </div>
 
+        <div className="geo-quiz-ls-side geo-map-quiz-ls-side">
         <div className="geo-map-quiz-map">
           <svg
             className="geo-map-quiz-svg"
@@ -490,7 +493,6 @@ export default function PrefectureMapQuiz({
         </div>}
 
         {unlockNotice && <p className="geo-quiz-notice" role="status">{unlockNotice}</p>}
-        </div>
 
         <div className="geo-map-quiz-actions geo-map-quiz-footer">
           {answeredCorrect
@@ -499,9 +501,10 @@ export default function PrefectureMapQuiz({
             </button>
             : <span className="geo-map-quiz-hint">點擊地圖上的縣市作答</span>}
         </div>
+        </div>
       </div>}
 
-      {phase === "summary" && <div className="geo-map-quiz-play">
+      {phase === "summary" && <div className="geo-map-quiz-play geo-quiz-scroll">
         <div className="geo-map-quiz-play-body geo-quiz-summary" role="status">
         <p className="geo-quiz-summary-emoji" aria-hidden="true">
           {cleanHits === questions.length ? "🏆" : cleanHits >= questions.length / 2 ? "🎉" : "🧭"}

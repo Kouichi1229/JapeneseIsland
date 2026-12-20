@@ -5568,3 +5568,182 @@ html[data-theme="night-sea"] .flashcard-nav-skip{background:rgba(240,122,99,.16)
   .canal-season-chip{width:24px;height:24px;font-size:12px}
   .canal-topbar-icon{width:28px;min-height:28px;font-size:13px}
 }
+
+/* ===================================================================== */
+/* === 日本地理觀光島三大測驗：手機橫向單屏雙欄（地圖／剪影／四選一） === */
+/* ===================================================================== */
+.geo-quiz-ls-split,
+.geo-quiz-ls-main,
+.geo-quiz-ls-side{display:contents}
+.geo-quiz-ls-heading{display:none}
+/* 桌面維持可捲動；手機橫向由下方媒體查詢鎖定單屏。 */
+.geo-quiz-modal{max-height:94dvh;overflow-y:auto}
+
+@media (orientation:landscape) and (max-height:540px){
+  .daily-modal-backdrop:has(.geo-quiz-modal){padding:3px}
+  .geo-quiz-modal{
+    height:94dvh!important;
+    max-height:94dvh!important;
+    padding:8px 10px;
+    overflow:hidden!important;
+  }
+  .geo-map-quiz-modal.geo-map-quiz-mobile{
+    height:94dvh!important;
+    max-height:94dvh!important;
+    padding:8px 10px;
+  }
+  .geo-quiz-modal>.daily-modal-close{
+    top:8px;
+    right:10px;
+    z-index:12;
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    background:rgba(255,255,255,.84);
+    color:#35505a;
+    font-size:22px;
+    line-height:1;
+    box-shadow:0 2px 10px #0002;
+  }
+  .geo-quiz-modal>.geo-quiz-ls-outer-heading,
+  .geo-map-quiz-phase-playing>.shrink-0.pr-10{display:none}
+  .geo-quiz-modal .geo-quiz-scroll{
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  .geo-quiz-ls-split{
+    display:flex;
+    flex-direction:row;
+    flex:1 1 auto;
+    min-height:0;
+    gap:10px;
+    overflow:hidden;
+  }
+  .geo-quiz-ls-main,
+  .geo-quiz-ls-side{
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    min-height:0;
+    gap:5px;
+  }
+  .geo-quiz-ls-side{overflow-y:auto;scrollbar-width:none}
+  .geo-quiz-ls-side::-webkit-scrollbar{display:none}
+  .geo-quiz-ls-main{overflow:hidden}
+  .geo-quiz-ls-heading{
+    display:block;
+    margin:0;
+    font-size:.8rem;
+    font-weight:900;
+    letter-spacing:.02em;
+    color:#1f3a3b;
+  }
+  .geo-quiz-modal .geo-quiz-next{
+    min-height:34px;
+    padding:6px 14px;
+    font-size:.72rem;
+  }
+  .geo-quiz-modal .geo-quiz-actions{margin:0;gap:6px;justify-content:flex-end}
+  .geo-quiz-modal .geo-quiz-feedback{
+    margin:0;
+    padding:5px 8px;
+    border-radius:10px;
+    font-size:.64rem;
+    line-height:1.45;
+    max-height:70px;
+    overflow-y:auto;
+  }
+  .geo-quiz-modal .geo-quiz-feedback p{margin:.15rem 0 0}
+  .geo-quiz-modal .geo-quiz-notice{margin:0;padding:4px 8px;font-size:.6rem}
+
+  /* 1) 日本地圖點擊測驗：左 38% 題目、右 62% 滿版地圖 */
+  .geo-map-quiz-split .geo-map-quiz-ls-main{flex:0 0 38%;overflow-y:auto;scrollbar-width:none}
+  .geo-map-quiz-split .geo-map-quiz-ls-main::-webkit-scrollbar{display:none}
+  .geo-map-quiz-split .geo-map-quiz-ls-side{flex:1 1 62%;position:relative;overflow:hidden}
+  .geo-map-quiz-split .geo-map-quiz-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0}
+  .geo-map-quiz-split .geo-map-quiz-stat{padding:3px 6px;border-radius:9px}
+  .geo-map-quiz-split .geo-map-quiz-stat dt{font-size:.55rem}
+  .geo-map-quiz-split .geo-map-quiz-stat dd{font-size:.82rem}
+  .geo-map-quiz-split .geo-map-quiz-bar{height:5px;margin:0}
+  .geo-map-quiz-split .geo-map-quiz-focus{padding:6px 8px;margin:0;gap:1px;border-radius:12px}
+  .geo-map-quiz-split .geo-map-quiz-category{font-size:.56rem;padding:2px 7px}
+  .geo-map-quiz-split .geo-map-quiz-focus-ja{font-size:1.35rem;line-height:1.2}
+  .geo-map-quiz-split .geo-map-quiz-focus-reading{font-size:.7rem}
+  .geo-map-quiz-split .geo-map-quiz-focus-zh{font-size:.66rem}
+  .geo-map-quiz-split .geo-map-quiz-prompt{font-size:.66rem;line-height:1.45;margin-top:2px}
+  .geo-map-quiz-split .geo-map-quiz-map{
+    flex:1 1 auto;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    padding:4px;
+  }
+  .geo-map-quiz-split .geo-map-quiz-svg{flex:1 1 auto;min-height:0;height:100%;max-height:none}
+  .geo-map-quiz-split .geo-map-quiz-legend,
+  .geo-map-quiz-split .geo-map-quiz-attribution{display:none}
+  .geo-map-quiz-split .geo-map-quiz-feedback{flex:none}
+  .geo-map-quiz-split .geo-map-quiz-actions{flex:none}
+
+  /* 2) 輪廓剪影猜謎：左 48% 剪影、右 52% 直排四選項 */
+  .geo-silhouette-ls-main{flex:0 0 48%}
+  .geo-silhouette-ls-main>div.shrink-0{padding-right:0}
+  .geo-silhouette-ls-main .eyebrow{display:none}
+  .geo-silhouette-ls-main h2{margin:0;font-size:.9rem}
+  .geo-silhouette-ls-main .geo-silhouette-modes{gap:4px;margin:0;flex-wrap:nowrap}
+  .geo-silhouette-ls-main .geo-silhouette-mode{
+    padding:4px 8px;
+    min-height:28px;
+    font-size:.56rem;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .geo-silhouette-ls-main .geo-silhouette-stage{flex:1 1 auto;min-height:0;padding:4px;overflow:hidden}
+  .geo-silhouette-ls-main .geo-silhouette-svg{height:100%;max-height:none}
+  .geo-silhouette-ls-main .geo-silhouette-hints{gap:4px;flex-wrap:nowrap}
+  .geo-silhouette-ls-main .geo-silhouette-hint-button{
+    flex:1 1 0;
+    min-height:26px;
+    padding:3px 5px;
+    font-size:.52rem;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .geo-silhouette-ls-main .geo-silhouette-hint-panel{
+    flex:none;
+    max-height:46px;
+    overflow-y:auto;
+    padding:4px 6px;
+    font-size:.58rem;
+    line-height:1.4;
+  }
+  .geo-silhouette-ls-main .geo-silhouette-hint-panel p{margin:0}
+  .geo-silhouette-ls-side{flex:1 1 52%;padding-top:42px}
+  .geo-silhouette-ls-side .geo-silhouette-options{grid-template-columns:1fr;gap:5px;margin:0}
+  .geo-silhouette-ls-side .geo-quiz-option{padding:6px 9px;font-size:.74rem;min-height:0}
+  .geo-silhouette-ls-side .geo-quiz-option small{font-size:.6rem}
+  .geo-silhouette-ls-side .geo-silhouette-status{margin:0;gap:6px;font-size:.58rem}
+  .geo-silhouette-ls-side .geo-quiz-feedback{max-height:60px}
+  .geo-silhouette-ls-side .geo-quiz-actions{flex:none}
+
+  /* 3) 地理挑戰四選一：左 46% 題目、右 54% 直排四選項 */
+  .geo-geography-ls-main{flex:0 0 46%;overflow-y:auto;scrollbar-width:none}
+  .geo-geography-ls-main::-webkit-scrollbar{display:none}
+  .geo-geography-ls-main .geo-quiz-status{gap:4px 8px;margin:0;font-size:.6rem}
+  .geo-geography-ls-main .geo-quiz-progress{gap:3px;margin:0}
+  .geo-geography-ls-main .geo-quiz-progress i{height:4px}
+  .geo-geography-ls-main .geo-quiz-prompt-ja{font-size:1.05rem;line-height:1.5;margin:0}
+  .geo-geography-ls-main .geo-quiz-prompt-zh{font-size:.68rem;line-height:1.4;margin:0}
+  .geo-geography-ls-main .geo-map-quiz-category{font-size:.56rem;padding:2px 7px}
+  .geo-geography-ls-side{flex:1 1 54%;padding-top:42px}
+  .geo-geography-ls-side .geo-quiz-options{grid-template-columns:1fr;gap:5px}
+  .geo-geography-ls-side .geo-quiz-option{padding:8px 10px;font-size:.8rem;min-height:0}
+  .geo-geography-ls-side .geo-quiz-option small{font-size:.62rem}
+  .geo-geography-ls-side .geo-quiz-feedback{flex:none}
+  .geo-geography-ls-side .geo-quiz-explanation{color:#2f4f3a}
+  .geo-geography-ls-side .geo-quiz-actions{flex:none}
+}

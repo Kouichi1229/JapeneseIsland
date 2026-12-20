@@ -25,9 +25,14 @@ import {
   isEyebrowStyleValue,
   isEyeColorValue,
   isEyeStyleValue,
+  isHairColorValue,
+  isHeadwearValue,
   isMouthStyleValue,
+  isOutfitValue,
+  isPetValue,
   isSkinToneValue,
   normalizeCosmeticId,
+  normalizeHairstyle,
   shirtColorForOutfit,
 } from '../data/cosmetics';
 import { SOUVENIR_IDS } from '../data/islandShops';
@@ -63,8 +68,17 @@ function mergeAppearance(raw?: Partial<CharacterAppearance> | null): CharacterAp
     const legacy = OUTFIT_ITEMS.find((item) => item.shirtColor === raw?.shirtColor);
     merged.outfit = legacy?.value ?? DEFAULT_APPEARANCE.outfit;
   }
+  merged.hairStyle = normalizeHairstyle(merged.hairStyle);
+  if (!isHairColorValue(merged.hairColor)) merged.hairColor = DEFAULT_APPEARANCE.hairColor;
+  if (!isHeadwearValue(merged.headwear)) merged.headwear = DEFAULT_APPEARANCE.headwear;
+  if (!isOutfitValue(merged.outfit)) merged.outfit = DEFAULT_APPEARANCE.outfit;
+  if (!isPetValue(merged.pet)) merged.pet = DEFAULT_APPEARANCE.pet;
   if (!isSkinToneValue(merged.skinTone)) merged.skinTone = DEFAULT_APPEARANCE.skinTone;
-  if (!isEyeStyleValue(merged.eyeStyle)) merged.eyeStyle = DEFAULT_APPEARANCE.eyeStyle;
+  if (!isEyeStyleValue(merged.eyeStyle)) {
+    // 舊版第 5 款「星星眼」已整併，超出範圍時退到最接近的第 4 款。
+    const legacyEye = Number(merged.eyeStyle);
+    merged.eyeStyle = legacyEye > 4 ? 4 : DEFAULT_APPEARANCE.eyeStyle;
+  }
   if (!isEyebrowStyleValue(merged.eyebrowStyle)) merged.eyebrowStyle = DEFAULT_APPEARANCE.eyebrowStyle;
   if (!isMouthStyleValue(merged.mouthStyle)) merged.mouthStyle = DEFAULT_APPEARANCE.mouthStyle;
   if (!isEyeColorValue(merged.eyeColor)) merged.eyeColor = DEFAULT_APPEARANCE.eyeColor;

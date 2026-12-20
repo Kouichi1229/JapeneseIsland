@@ -6,14 +6,15 @@ import { ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
 import type { CharacterAppearance, UserProgress } from '../../types';
 import {
+  BASE_HAIRSTYLE_OPTIONS,
   COSMETIC_ITEMS,
-  EYEBROW_STYLE_OPTIONS,
   EYE_COLOR_OPTIONS,
   EYE_STYLE_OPTIONS,
   HAIRSTYLE_OPTIONS,
   HAIR_COLOR_OPTIONS,
   MOUTH_STYLE_OPTIONS,
   SKIN_TONE_OPTIONS,
+  hairUnlockId,
   isHairColorValue,
   isHairstyleValue,
   isHeadwearValue,
@@ -239,11 +240,10 @@ export default function CharacterCustomizerModal({
     const head = pick(heads)?.value ?? 'none';
     const outfit = pick(outfits)?.value ?? 'indigo-haori';
     const pet = pick(pets)?.value ?? 'rabbit';
-    const hair = pick(HAIRSTYLE_OPTIONS)?.value ?? 'short';
+    const hair = pick(BASE_HAIRSTYLE_OPTIONS)?.value ?? 'short';
     const hairColor = pick(HAIR_COLOR_OPTIONS)?.value ?? 'chestnut';
     const skin = pick(SKIN_TONE_OPTIONS)?.value ?? 'warm';
     const eyes = pick(EYE_STYLE_OPTIONS)?.value ?? 1;
-    const eyebrows = pick(EYEBROW_STYLE_OPTIONS)?.value ?? 1;
     const mouth = pick(MOUTH_STYLE_OPTIONS)?.value ?? 1;
     const eyeColor = pick(EYE_COLOR_OPTIONS)?.value ?? 'deep-brown';
     update({
@@ -255,7 +255,7 @@ export default function CharacterCustomizerModal({
       pet: isPetValue(pet) ? pet : 'rabbit',
       skinTone: skin,
       eyeStyle: eyes,
-      eyebrowStyle: eyebrows,
+      eyebrowStyle: 1,
       mouthStyle: mouth,
       eyeColor,
     });
@@ -314,14 +314,20 @@ export default function CharacterCustomizerModal({
           {tab === 'wardrobe' ? <div role="tabpanel">
             {wardrobeTab === 'hair' && <div>
               <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x">
-                {HAIRSTYLE_OPTIONS.map((item) => <CosmeticCard
-                  key={item.value}
-                  selected={appearance.hairStyle === item.value}
-                  label={item.label}
-                  thumbnail={<CosmeticThumbnail kind="hair" value={item.value} hairColor={hairColorHex} />}
-                  onClick={() => isHairstyleValue(item.value) && update({ ...appearance, hairStyle: item.value })}
-                />)}
+                {HAIRSTYLE_OPTIONS.map((item) => {
+                  const unlocked = !item.taskLimited || unlockedIds.has(hairUnlockId(item.value));
+                  return <CosmeticCard
+                    key={item.value}
+                    selected={appearance.hairStyle === item.value}
+                    locked={!unlocked}
+                    label={item.label}
+                    hint={item.unlockHint}
+                    thumbnail={<CosmeticThumbnail kind="hair" value={item.value} hairColor={hairColorHex} />}
+                    onClick={() => unlocked && isHairstyleValue(item.value) && update({ ...appearance, hairStyle: item.value })}
+                  />;
+                })}
               </div>
+              <p className="mt-1 text-[11px] font-medium text-stone-500">8 款基礎髮型自由搭配；4 款任務限定髮型完成任務並寫入存檔後解鎖。</p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold text-stone-600">髮色</span>
                 {HAIR_COLOR_OPTIONS.map((item) => <button
@@ -347,7 +353,7 @@ export default function CharacterCustomizerModal({
                 />)}
               </div>
 
-              <p className="mt-3 mb-2 text-xs font-bold text-stone-600">眼型（睫毛會自動搭配）</p>
+              <p className="mt-3 mb-2 text-xs font-bold text-stone-600">眼型（4 款鏡像動漫眼）</p>
               <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x">
                 {EYE_STYLE_OPTIONS.map((item) => <CosmeticCard
                   key={item.value}
@@ -358,18 +364,7 @@ export default function CharacterCustomizerModal({
                 />)}
               </div>
 
-              <p className="mt-3 mb-2 text-xs font-bold text-stone-600">眉毛</p>
-              <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x">
-                {EYEBROW_STYLE_OPTIONS.map((item) => <CosmeticCard
-                  key={item.value}
-                  selected={appearance.eyebrowStyle === item.value}
-                  label={item.label}
-                  thumbnail={<FaceThumbnail appearance={{ ...appearance, eyebrowStyle: item.value }} />}
-                  onClick={() => update({ ...appearance, eyebrowStyle: item.value })}
-                />)}
-              </div>
-
-              <p className="mt-3 mb-2 text-xs font-bold text-stone-600">嘴巴</p>
+              <p className="mt-3 mb-2 text-xs font-bold text-stone-600">嘴型（4 款簡潔線條）</p>
               <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x">
                 {MOUTH_STYLE_OPTIONS.map((item) => <CosmeticCard
                   key={item.value}

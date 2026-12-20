@@ -25,10 +25,27 @@ export type CharacterHeadwear =
   | 'fuji-goraiko-crown'
   // 文化島工藝獎勵（活動限定）
   | 'sakura-wagashi';
-export type CharacterHairstyle = 'short' | 'bob' | 'ponytail' | 'double-bun' | 'center-part';
+/** 與 ChibiHeadAndHair 的 12 款髮型一致：8 基礎＋4 任務限定。 */
+export type CharacterHairstyle =
+  // 基礎男生 4 款
+  | 'short'
+  | 'parted'
+  | 'spiky'
+  | 'samurai'
+  // 基礎女生 4 款
+  | 'bob'
+  | 'ponytail'
+  | 'buns'
+  | 'twintails'
+  // 任務限定 4 款
+  | 'ronin'
+  | 'fox_ears'
+  | 'hime'
+  | 'braids';
 export type CharacterHairColor = 'chestnut' | 'charcoal' | 'milk-tea' | 'sakura';
 export type CharacterSkinTone = 'porcelain' | 'warm' | 'tan';
-export type CharacterEyeStyle = 1 | 2 | 3 | 4 | 5;
+/** 對應 /images/avatar/face/eyes-sheet.svg 由上至下 4 款鏡像動漫眼（eyeIndex 0~3）。 */
+export type CharacterEyeStyle = 1 | 2 | 3 | 4;
 export type CharacterEyebrowStyle = 1 | 2 | 3 | 4 | 5;
 export type CharacterMouthStyle = 1 | 2 | 3 | 4;
 export type CharacterEyeColor = 'deep-brown' | 'deep-blue' | 'amber';

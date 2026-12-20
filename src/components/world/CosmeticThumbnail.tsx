@@ -34,41 +34,110 @@ function ChibiHead({ hair }: { hair?: React.ReactNode }) {
 
 function HairThumb({ style, color }: { style: CharacterHairstyle; color: string }) {
   const dark = '#00000022';
-  const hair = <>
-    {style === 'short' && <>
-      <path d="M14 36C14 21 22 16 32 16c10 0 18 5 18 20-1.5-5-3.5-8-5.5-9-1.5 3-3.5 5-6 6-1-3-3-5-5-6.5-1.5 3-3.5 5-6 6.5-2.5-1-4.5-3-6-6-2 1-4 4-5.5 9z" fill={color} />
-      <path d="M22 21c3-2.6 6-3.8 10-3.8s7 1.2 10 3.8c-3 .9-6 1.3-10 1.3s-7-.4-10-1.3z" fill={dark} />
-      <path d="M15 31c0 4 1 7 3 9 1-3 1-6 0-9z" fill={color} />
-      <path d="M49 31c0 4-1 7-3 9-1-3-1-6 0-9z" fill={color} />
-    </>}
-    {style === 'bob' && <>
-      <path d="M12 35c0-13 9-21 20-21s20 8 20 21c0 9-4 16-10 18l-3-12H25l-3 12c-6-2-10-9-10-18z" fill={color} />
-      <path d="M19 21c4-4 8-5 13-5s9 1 13 5c-4 1-8 2-13 2s-9-1-13-2z" fill={dark} />
-      <path d="M20 21c3 5 7 7 12 7s9-2 12-7c-1 6-2 9-4 11-2-3-5-5-8-5s-6 2-8 5c-2-2-3-5-4-11z" fill={color} />
-    </>}
-    {style === 'ponytail' && <>
-      <path d="M16 34c0-11 7-18 17-18s17 7 17 18c-2-5-5-8-8-8-1-4-4-6-9-6s-8 2-9 6c-3 0-6 3-8 8z" fill={color} />
-      <path d="M48 25c6 4 8 11 5 19-1 4-4 7-7 8 2-6 1-12-2-17 2-3 3-6 4-10z" fill={color} />
-      <path d="M47 26c-1-3-2-6-4-8 4 1 7 3 8 6-1 1-2 1-4 2z" fill="#e0647d" />
-      <path d="M22 20c3-3 6-4 10-4s7 1 10 4c-3 1-6 2-10 2s-7-1-10-2z" fill={dark} />
-    </>}
-    {style === 'double-bun' && <>
-      <circle cx="18" cy="20" r="8" fill={color} />
-      <circle cx="46" cy="20" r="8" fill={color} />
-      <circle cx="18" cy="20" r="4" fill={dark} />
-      <circle cx="46" cy="20" r="4" fill={dark} />
-      <path d="M16 34c0-11 7-18 17-18s17 7 17 18c-2-5-5-8-8-8-1-4-4-6-9-6s-8 2-9 6c-3 0-6 3-8 8z" fill={color} />
-      <path d="M22 20c3-3 6-4 10-4s7 1 10 4c-3 1-6 2-10 2s-7-1-10-2z" fill={dark} />
-    </>}
-    {style === 'center-part' && <>
-      <path d="M13 36c0-13 8.5-21 19-21s19 8 19 21c-1.5-5-4-9-7-11.5-1.5 3-3.5 5.5-6 7.5-1.5 2-2.5 4-3 6.5-1-2.5-2-4.5-3.5-6.5-2.5-2-4.5-4.5-6-7.5-3 2.5-5.5 6.5-7 11.5z" fill={color} />
-      <path d="M28 17l4 6 4-6" fill="none" stroke={dark} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-      <path d="M31 23c-4 2-7 6-9 12 3-2 5-4 6-7 1 1 2 2 3 2z" fill={color} stroke={dark} strokeWidth="1" strokeLinejoin="round" />
-      <path d="M33 23c4 2 7 6 9 12-3-2-5-4-6-7-1 1-2 2-3 2z" fill={color} stroke={dark} strokeWidth="1" strokeLinejoin="round" />
-      <path d="M15 31c0 4 1 7 3 9 1-3 1-6 0-9z" fill={color} />
-      <path d="M49 31c0 4-1 7-3 9-1-3-1-6 0-9z" fill={color} />
-    </>}
-  </>;
+  const accent = '#e0647d';
+  let hair: React.ReactNode = null;
+  switch (style) {
+    case 'short':
+      hair = <>
+        <path d="M14 36C14 21 22 16 32 16c10 0 18 5 18 20-1.5-5-3.5-8-5.5-9-1.5 3-3.5 5-6 6-1-3-3-5-5-6.5-1.5 3-3.5 5-6 6.5-2.5-1-4.5-3-6-6-2 1-4 4-5.5 9z" fill={color} />
+        <path d="M22 21c3-2.6 6-3.8 10-3.8s7 1.2 10 3.8c-3 .9-6 1.3-10 1.3s-7-.4-10-1.3z" fill={dark} />
+        <path d="M15 31c0 4 1 7 3 9 1-3 1-6 0-9z" fill={color} />
+        <path d="M49 31c0 4-1 7-3 9-1-3-1-6 0-9z" fill={color} />
+      </>;
+      break;
+    case 'parted':
+      hair = <>
+        <path d="M13 36c0-13 8.5-21 19-21s19 8 19 21c-1.5-5-4-9-7-11.5-1.5 3-3.5 5.5-6 7.5-1.5 2-2.5 4-3 6.5-1-2.5-2-4.5-3.5-6.5-2.5-2-4.5-4.5-6-7.5-3 2.5-5.5 6.5-7 11.5z" fill={color} />
+        <path d="M28 17l4 6 4-6" fill="none" stroke={dark} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        <path d="M15 31c0 4 1 7 3 9 1-3 1-6 0-9z" fill={color} />
+        <path d="M49 31c0 4-1 7-3 9-1-3-1-6 0-9z" fill={color} />
+      </>;
+      break;
+    case 'spiky':
+      hair = <>
+        <path d="M13 38 17 22l3 6 3-14 4 10 5-13 5 13 4-10 3 14 3-6 4 16c-5-7-11-10-19-10s-14 3-19 10z" fill={color} />
+        <path d="M20 24l3 5 2-7zM31 18l2 7 2-6zM41 20l2 6 3-5z" fill={dark} />
+      </>;
+      break;
+    case 'samurai':
+      hair = <>
+        <path d="M14 36C14 21 22 16 32 16c10 0 18 5 18 20-2-5-4-8-6-9-2 3-6 5-12 5s-10-2-12-5c-2 1-4 4-6 9z" fill={color} />
+        <circle cx="32" cy="11" r="5.5" fill={color} />
+        <path d="M26 13h12" stroke={dark} strokeWidth="2" strokeLinecap="round" />
+      </>;
+      break;
+    case 'bob':
+      hair = <>
+        <path d="M12 35c0-13 9-21 20-21s20 8 20 21c0 9-4 16-10 18l-3-12H25l-3 12c-6-2-10-9-10-18z" fill={color} />
+        <path d="M19 21c4-4 8-5 13-5s9 1 13 5c-4 1-8 2-13 2s-9-1-13-2z" fill={dark} />
+        <path d="M20 21c3 5 7 7 12 7s9-2 12-7c-1 6-2 9-4 11-2-3-5-5-8-5s-6 2-8 5c-2-2-3-5-4-11z" fill={color} />
+      </>;
+      break;
+    case 'ponytail':
+      hair = <>
+        <path d="M16 34c0-11 7-18 17-18s17 7 17 18c-2-5-5-8-8-8-1-4-4-6-9-6s-8 2-9 6c-3 0-6 3-8 8z" fill={color} />
+        <path d="M48 25c6 4 8 11 5 19-1 4-4 7-7 8 2-6 1-12-2-17 2-3 3-6 4-10z" fill={color} />
+        <path d="M47 26c-1-3-2-6-4-8 4 1 7 3 8 6-1 1-2 1-4 2z" fill={accent} />
+        <path d="M22 20c3-3 6-4 10-4s7 1 10 4c-3 1-6 2-10 2s-7-1-10-2z" fill={dark} />
+      </>;
+      break;
+    case 'buns':
+      hair = <>
+        <circle cx="17" cy="19" r="8" fill={color} />
+        <circle cx="47" cy="19" r="8" fill={color} />
+        <circle cx="17" cy="19" r="3.6" fill={dark} />
+        <circle cx="47" cy="19" r="3.6" fill={dark} />
+        <path d="M16 34c0-11 7-18 17-18s17 7 17 18c-2-5-5-8-8-8-1-4-4-6-9-6s-8 2-9 6c-3 0-6 3-8 8z" fill={color} />
+        <path d="M22 20c3-3 6-4 10-4s7 1 10 4c-3 1-6 2-10 2s-7-1-10-2z" fill={dark} />
+      </>;
+      break;
+    case 'twintails':
+      hair = <>
+        <path d="M16 34c0-11 7-18 17-18s17 7 17 18c-2-5-5-8-8-8-1-4-4-6-9-6s-8 2-9 6c-3 0-6 3-8 8z" fill={color} />
+        <path d="M14 28c-5 5-6 13-2 20 2 4 5 6 8 7-3-6-3-13 0-19-3-2-5-5-6-8z" fill={color} />
+        <path d="M50 28c5 5 6 13 2 20-2 4-5 6-8 7 3-6 3-13 0-19 3-2 5-5 6-8z" fill={color} />
+        <circle cx="15" cy="28" r="3.4" fill={accent} />
+        <circle cx="49" cy="28" r="3.4" fill={accent} />
+        <path d="M22 20c3-3 6-4 10-4s7 1 10 4c-3 1-6 2-10 2s-7-1-10-2z" fill={dark} />
+      </>;
+      break;
+    case 'ronin':
+      hair = <>
+        <path d="M14 36C14 21 22 16 32 16c10 0 18 5 18 20-2-5-4-8-6-9-2 3-6 5-12 5s-10-2-12-5c-2 1-4 4-6 9z" fill={color} />
+        <path d="M42 15c8 4 12 12 10 22-1 5-4 9-8 11 3-8 2-16-2-22-2-3-4-5-7-7 3-1 5-2 7-4z" fill={color} />
+        <path d="M43 16c2 2 4 4 5 6" stroke="#f8fafc" strokeWidth="3" strokeLinecap="round" />
+        <path d="M22 20c3-3 6-4 10-4s7 1 10 4c-3 1-6 2-10 2s-7-1-10-2z" fill={dark} />
+      </>;
+      break;
+    case 'fox_ears':
+      hair = <>
+        <path d="M18 24 20 7l10 9zM46 24 44 7l-10 9z" fill={color} />
+        <path d="M21 21l1-8 5 5zM43 21l-1-8-5 5z" fill="#fbcfe8" />
+        <path d="M14 36C14 21 22 16 32 16c10 0 18 5 18 20-1.5-5-3.5-8-5.5-9-1.5 3-3.5 5-6 6-1-3-3-5-5-6.5-1.5 3-3.5 5-6 6.5-2.5-1-4.5-3-6-6-2 1-4 4-5.5 9z" fill={color} />
+        <path d="M22 21c3-2.6 6-3.8 10-3.8s7 1.2 10 3.8c-3 .9-6 1.3-10 1.3s-7-.4-10-1.3z" fill={dark} />
+      </>;
+      break;
+    case 'hime':
+      hair = <>
+        <path d="M12 36c0-13 9-21 20-21s20 8 20 21c-1-6-2-9-4-11-3 3-8 5-16 5s-13-2-16-5c-2 2-3 5-4 11z" fill={color} />
+        <rect x="12" y="24" width="7" height="28" rx="2.4" fill={color} />
+        <rect x="45" y="24" width="7" height="28" rx="2.4" fill={color} />
+        <path d="M19 21c3 4 8 6 13 6s10-2 13-6c-1 5-2 8-4 10-2-2-5-4-9-4s-7 2-9 4c-2-2-3-5-4-10z" fill={color} />
+        <circle cx="14" cy="22" r="2.6" fill="#fbbf24" />
+        <circle cx="50" cy="22" r="2.6" fill="#fbbf24" />
+      </>;
+      break;
+    case 'braids':
+      hair = <>
+        <path d="M14 36C14 21 22 16 32 16c10 0 18 5 18 20-2-5-4-8-6-9-2 3-6 5-12 5s-10-2-12-5c-2 1-4 4-6 9z" fill={color} />
+        <path d="M22 20c3-3 6-4 10-4s7 1 10 4c-3 1-6 2-10 2s-7-1-10-2z" fill={dark} />
+        {[0, 1, 2, 3].map((step) => <circle key={`bl-${step}`} cx={step % 2 ? 11 : 13} cy={34 + step * 6} r="4" fill={color} />)}
+        {[0, 1, 2, 3].map((step) => <circle key={`br-${step}`} cx={step % 2 ? 53 : 51} cy={34 + step * 6} r="4" fill={color} />)}
+        <circle cx="12" cy="55" r="3" fill="#ef4444" />
+        <circle cx="52" cy="55" r="3" fill="#ef4444" />
+      </>;
+      break;
+  }
   return <ThumbShell tint="#fdf6ea"><ChibiHead hair={hair} /></ThumbShell>;
 }
 

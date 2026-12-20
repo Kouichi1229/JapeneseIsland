@@ -91,7 +91,10 @@ export function speakJapanese(
     finished = true;
     clearSafetyTimer();
     if (activeUtterance === utterance) activeUtterance = null;
+    // iOS Safari 會把 speechSynthesis 結束後仍佔用的音訊 session 交還得很慢，
+    // 立即復原一次，再於下一輪事件迴圈補一次，確保 BGM 與點擊音效都回來。
     resumeAudioAfterSpeech();
+    window.setTimeout(resumeAudioAfterSpeech, 120);
     handlers.onEnd?.();
   };
 
@@ -113,8 +116,9 @@ export function speakJapanese(
   };
   activeUtterance = utterance;
 
-  // iOS Safari 偶爾漏觸發 onend；依句長安排安全檢查，語音真的結束就主動復原音訊。
-  const estimatedMs = Math.min(4000, Math.max(2000, text.length * 170));
+  // iOS Safari 偶爾漏觸發 onend；安全檢查固定落在 2500ms～4000ms，
+  // 語音真的結束就主動復原 AudioContext 與原本開啟的 BGM。
+  const estimatedMs = Math.min(4000, Math.max(2500, text.length * 170));
   const check = (delay: number) => {
     safetyTimer = window.setTimeout(() => {
       safetyTimer = null;

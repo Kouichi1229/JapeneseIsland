@@ -15,7 +15,7 @@ import { islandShops } from './islandShops';
 
 export interface CosmeticItem {
   id: string;
-  category: 'headwear' | 'outfit' | 'pet';
+  category: 'headwear' | 'outfit' | 'pet' | 'hair';
   value: string;
   label: string;
   icon: string;
@@ -30,6 +30,9 @@ export interface HairStyleOption {
   value: CharacterHairstyle;
   label: string;
   icon: string;
+  /** 任務限定髮型預設未解鎖，需在存檔中寫入 `hair:<value>` 才會開放。 */
+  taskLimited?: boolean;
+  unlockHint?: string;
 }
 
 export interface HairColorOption {
@@ -60,13 +63,59 @@ export interface OutfitOption {
   starter?: boolean;
 }
 
-export const HAIRSTYLE_OPTIONS: HairStyleOption[] = [
+export const BASE_HAIRSTYLE_OPTIONS: HairStyleOption[] = [
+  // 基礎男生 4 款
   { value: 'short', label: '日系清爽短髮', icon: '✂️' },
+  { value: 'parted', label: '帥氣中分', icon: '💇‍♂️' },
+  { value: 'spiky', label: '元氣刺蝟頭', icon: '🦔' },
+  { value: 'samurai', label: '武士小髮髻', icon: '⚔️' },
+  // 基礎女生 4 款
   { value: 'bob', label: '妹妹頭齊劉海', icon: '💇' },
   { value: 'ponytail', label: '元氣高馬尾', icon: '🎀' },
-  { value: 'double-bun', label: '雙丸子頭', icon: '🍡' },
-  { value: 'center-part', label: '帥氣中分', icon: '💇‍♂️' },
+  { value: 'buns', label: '雙丸子頭', icon: '🍡' },
+  { value: 'twintails', label: '甜美雙馬尾', icon: '🎀' },
 ];
+
+export const TASK_HAIRSTYLE_OPTIONS: HairStyleOption[] = [
+  { value: 'ronin', label: '浪人高馬尾', icon: '🗡️', taskLimited: true, unlockHint: '完成浪人修行任務解鎖' },
+  { value: 'fox_ears', label: '神社狐耳短髮', icon: '🦊', taskLimited: true, unlockHint: '完成神社奉納任務解鎖' },
+  { value: 'hime', label: '大和公主切', icon: '👑', taskLimited: true, unlockHint: '完成京都宮廷任務解鎖' },
+  { value: 'braids', label: '田園麻花雙辮', icon: '🌾', taskLimited: true, unlockHint: '完成田園採集任務解鎖' },
+];
+
+export const HAIRSTYLE_OPTIONS: HairStyleOption[] = [...BASE_HAIRSTYLE_OPTIONS, ...TASK_HAIRSTYLE_OPTIONS];
+
+/** 任務限定髮型在存檔中的解鎖 ID；沿用 `unlockedCosmetics` 陣列，舊存檔可直接相容。 */
+export function hairUnlockId(value: CharacterHairstyle): string {
+  return `hair:${value}`;
+}
+
+const LEGACY_HAIRSTYLE_MAP: Record<string, CharacterHairstyle> = {
+  'double-bun': 'buns',
+  'center-part': 'parted',
+};
+
+/** 舊存檔的 'double-bun'／'center-part' 會轉到新 ID；未知值一律安全退回短髮。 */
+export function normalizeHairstyle(value: unknown): CharacterHairstyle {
+  if (typeof value !== 'string') return DEFAULT_APPEARANCE.hairStyle;
+  const mapped = LEGACY_HAIRSTYLE_MAP[value] ?? value;
+  return isHairstyleValue(mapped) ? mapped : DEFAULT_APPEARANCE.hairStyle;
+}
+
+/** CharacterEyeStyle（1~4）對應 eyes-sheet.svg 的 0~3 索引。 */
+export function eyeIndexForStyle(style: CharacterEyeStyle): number {
+  return Math.min(3, Math.max(0, style - 1));
+}
+
+/** CharacterMouthStyle 對應 ChibiHeadAndHair 的 4 款線條嘴型。 */
+export function chibiMouthStyleFor(style: CharacterMouthStyle): 'smile' | 'cat' | 'open' | 'cool' {
+  switch (style) {
+    case 2: return 'open';
+    case 3: return 'cat';
+    case 4: return 'cool';
+    default: return 'smile';
+  }
+}
 
 export const HAIR_COLOR_OPTIONS: HairColorOption[] = [
   { value: 'chestnut', label: '栗子棕', hex: '#6b4226' },
@@ -94,11 +143,10 @@ export const SKIN_TONE_OPTIONS: SkinToneOption[] = [
 ];
 
 export const EYE_STYLE_OPTIONS: FaceStyleOption<CharacterEyeStyle>[] = [
-  { value: 1, label: '圓潤大眼', icon: '👁️' },
+  { value: 1, label: '圓潤動漫眼', icon: '👁️' },
   { value: 2, label: '溫柔杏眼', icon: '👁️' },
   { value: 3, label: '俏皮貓眼', icon: '👁️' },
   { value: 4, label: '無辜下垂眼', icon: '👁️' },
-  { value: 5, label: '閃亮星星眼', icon: '✨' },
 ];
 
 export const EYEBROW_STYLE_OPTIONS: FaceStyleOption<CharacterEyebrowStyle>[] = [
@@ -111,9 +159,9 @@ export const EYEBROW_STYLE_OPTIONS: FaceStyleOption<CharacterEyebrowStyle>[] = [
 
 export const MOUTH_STYLE_OPTIONS: FaceStyleOption<CharacterMouthStyle>[] = [
   { value: 1, label: '淺淺微笑', icon: '🙂' },
-  { value: 2, label: '開心大笑', icon: '😄' },
-  { value: 3, label: '俏皮小嘴', icon: '😗' },
-  { value: 4, label: '溫柔抿嘴', icon: '😊' },
+  { value: 2, label: '開心張嘴', icon: '😄' },
+  { value: 3, label: '俏皮貓嘴', icon: '😺' },
+  { value: 4, label: '酷酷抿嘴', icon: '😎' },
 ];
 
 export const EYE_COLOR_OPTIONS: FaceStyleOption<CharacterEyeColor>[] = [
@@ -185,6 +233,16 @@ export const COSMETIC_ITEMS: CosmeticItem[] = [
   { id: 'pet:shiba', category: 'pet', value: 'shiba', label: '柴犬', icon: '🐕', unlockHint: '初始夥伴', starter: true },
   { id: 'pet:seagull', category: 'pet', value: 'seagull', label: '小海鷗', icon: '🕊️', unlockHint: '累計答對 18 題或完成每日漂流瓶' },
   { id: 'pet:kitsune', category: 'pet', value: 'kitsune', label: '九尾狐跟班', icon: '🦊', unlockHint: '累計答對 24 題或完成每日漂流瓶' },
+
+  // 任務限定髮型（預設未解鎖，透過存檔的 unlockedCosmetics 解鎖）
+  ...TASK_HAIRSTYLE_OPTIONS.map((hair) => ({
+    id: hairUnlockId(hair.value),
+    category: 'hair' as const,
+    value: hair.value,
+    label: hair.label,
+    icon: hair.icon,
+    unlockHint: hair.unlockHint ?? '完成任務解鎖',
+  })),
 
   // 14 座島嶼限定裝扮（商店購買解鎖）
   ...SHOP_COSMETIC_ITEMS,
@@ -272,6 +330,10 @@ export function isHairstyleValue(val: string): val is CharacterHairstyle {
   return HAIRSTYLE_OPTIONS.some((item) => item.value === val);
 }
 
+export function isTaskLimitedHairstyle(val: CharacterHairstyle): boolean {
+  return TASK_HAIRSTYLE_OPTIONS.some((item) => item.value === val);
+}
+
 export function isHairColorValue(val: string): val is CharacterHairColor {
   return HAIR_COLOR_OPTIONS.some((item) => item.value === val);
 }
@@ -317,16 +379,16 @@ function pickRandom<T>(items: readonly T[], random: () => number): T {
   return items[Math.min(items.length - 1, Math.floor(random() * items.length))];
 }
 
-/** 島上隨機 NPC：從膚色、五官、髮型、髮色與服裝中組合出獨一無二的紙娃娃角色。 */
+/** 島上隨機 NPC：從膚色、五官、8 款基礎髮型、髮色與服裝中組合出獨一無二的紙娃娃角色。 */
 export function createRandomAppearance(random: () => number = Math.random): CharacterAppearance {
   const outfit = pickRandom(NPC_OUTFITS, random);
   return {
     headwear: pickRandom(NPC_HEADWEAR, random),
-    hairStyle: pickRandom(HAIRSTYLE_OPTIONS, random).value,
+    hairStyle: pickRandom(BASE_HAIRSTYLE_OPTIONS, random).value,
     hairColor: pickRandom(HAIR_COLOR_OPTIONS, random).value,
     skinTone: pickRandom(SKIN_TONE_OPTIONS, random).value,
     eyeStyle: pickRandom(EYE_STYLE_OPTIONS, random).value,
-    eyebrowStyle: pickRandom(EYEBROW_STYLE_OPTIONS, random).value,
+    eyebrowStyle: 1,
     mouthStyle: pickRandom(MOUTH_STYLE_OPTIONS, random).value,
     eyeColor: pickRandom(EYE_COLOR_OPTIONS, random).value,
     outfit,
