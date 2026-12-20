@@ -21,42 +21,22 @@ export interface ChibiHeadOptions {
   skinColor?: string;
   hairColor?: string;
   hairStyle?: ChibiHairStyle;
-  eyeIndex?: number; // 0 ~ 3 對應 eyes-sheet.svg 由上至下 4 款
+  eyeIndex?: number;
   mouthStyle?: ChibiMouthStyle;
   eyesSheetUrl?: string;
 }
 
 const faceTextureCache = new Map<string, THREE.CanvasTexture>();
-let cachedEyesImage: HTMLImageElement | null = null;
-let eyesLoadingPromise: Promise<HTMLImageElement | null> | null = null;
-
-function loadEyesSheet(url: string): Promise<HTMLImageElement | null> {
-  if (cachedEyesImage) return Promise.resolve(cachedEyesImage);
-  if (eyesLoadingPromise) return eyesLoadingPromise;
-
-  eyesLoadingPromise = new Promise((resolve) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      cachedEyesImage = img;
-      resolve(img);
-    };
-    img.onerror = () => resolve(null);
-    img.src = url;
-  });
-  return eyesLoadingPromise;
-}
 
 function drawFaceOnCanvas(
   ctx: CanvasRenderingContext2D,
   size: number,
   eyeIndex: number,
-  mouthStyle: ChibiMouthStyle,
-  _eyesImg?: HTMLImageElement | null
+  mouthStyle: ChibiMouthStyle
 ) {
   ctx.clearRect(0, 0, size, size);
 
-  // 1. 柔和粉橘漸層腮紅（位於眼睛斜下方外側）
+  // 1. 柔和粉橘漸層腮紅
   const drawBlush = (cx: number, cy: number) => {
     const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, size * 0.085);
     grad.addColorStop(0, 'rgba(255, 128, 128, 0.5)');
@@ -72,7 +52,6 @@ function drawFaceOnCanvas(
   // 2. 動森同款「大眼距、無眼白、水汪汪高光萌眼」（4 款不同神韻）
   const drawSingleEye = (isRight: boolean) => {
     ctx.save();
-    // 關鍵：拉開眼距（0.215）並下移至臉部中線（0.48），徹底擺脫鬥雞眼感
     const offsetX = size * 0.215;
     const eyeY = size * 0.48;
     ctx.translate(size * 0.5 + (isRight ? offsetX : -offsetX), eyeY);
@@ -81,24 +60,22 @@ function drawFaceOnCanvas(
     const idx = Math.max(0, Math.min(3, eyeIndex));
 
     if (idx === 0) {
-      // 款式0：動森經典「元氣水汪汪大圓眼」（深棕漸層＋雙高光）
+      // 款式0：動森經典「元氣水汪汪大圓眼」
       const grad = ctx.createLinearGradient(0, -34, 0, 34);
       grad.addColorStop(0, '#1f1615');
       grad.addColorStop(0.65, '#3d2522');
       grad.addColorStop(1, '#6e423b');
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.ellipse(0, 0, 25, 33, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 26, 34, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // 主亮白高光＋小反光點
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(-8, -11, 9.5, 0, Math.PI * 2);
+      ctx.arc(-8, -11, 10, 0, Math.PI * 2);
       ctx.arc(9, 10, 4.5, 0, Math.PI * 2);
       ctx.fill();
 
-      // 眼尾俏皮小睫毛
       ctx.strokeStyle = '#1f1615';
       ctx.lineWidth = 5;
       ctx.lineCap = 'round';
@@ -107,7 +84,6 @@ function drawFaceOnCanvas(
       ctx.lineTo(-31, -16);
       ctx.stroke();
 
-      // 圓弧可愛眉毛
       ctx.lineWidth = 5;
       ctx.beginPath();
       ctx.arc(0, -24, 24, Math.PI * 1.22, Math.PI * 1.78);
@@ -116,15 +92,14 @@ function drawFaceOnCanvas(
       // 款式1：動森「溫柔半月笑眼 / 治癒豆豆眼」
       ctx.fillStyle = '#261a18';
       ctx.beginPath();
-      ctx.ellipse(0, 2, 23, 27, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 2, 24, 28, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(-7, -8, 8.5, 0, Math.PI * 2);
+      ctx.arc(-7, -8, 9, 0, Math.PI * 2);
       ctx.fill();
 
-      // 溫柔微垂八字眉
       ctx.strokeStyle = '#261a18';
       ctx.lineWidth = 5;
       ctx.lineCap = 'round';
@@ -133,19 +108,18 @@ function drawFaceOnCanvas(
       ctx.quadraticCurveTo(0, -40, 16, -32);
       ctx.stroke();
     } else if (idx === 2) {
-      // 款式2：帥氣少年「半遮眼平頂萌眼＋劍眉」（就像動森裡戴眼鏡或酷酷小男孩的眼神）
+      // 款式2：帥氣少年「半遮眼平頂萌眼＋劍眉」
       const grad = ctx.createLinearGradient(0, -26, 0, 30);
       grad.addColorStop(0, '#182232');
       grad.addColorStop(1, '#2563eb');
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(0, 2, 25, 0, Math.PI, false); // 下半圓
+      ctx.arc(0, 2, 25, 0, Math.PI, false);
       ctx.lineTo(-25, -14);
       ctx.lineTo(25, -14);
       ctx.closePath();
       ctx.fill();
 
-      // 粗黑平直上眼線
       ctx.strokeStyle = '#111827';
       ctx.lineWidth = 7;
       ctx.lineCap = 'round';
@@ -159,7 +133,6 @@ function drawFaceOnCanvas(
       ctx.arc(-7, -3, 7.5, 0, Math.PI * 2);
       ctx.fill();
 
-      // 帥氣斜劍眉
       ctx.lineWidth = 5.5;
       ctx.beginPath();
       ctx.moveTo(-22, -32);
@@ -175,7 +148,6 @@ function drawFaceOnCanvas(
       ctx.ellipse(0, 2, 24, 26, -0.15, 0, Math.PI * 2);
       ctx.fill();
 
-      // 上挑貓眼眼線
       ctx.strokeStyle = '#1c1917';
       ctx.lineWidth = 6.5;
       ctx.lineCap = 'round';
@@ -189,7 +161,6 @@ function drawFaceOnCanvas(
       ctx.arc(-6, -6, 8, 0, Math.PI * 2);
       ctx.fill();
 
-      // 銳利挑眉
       ctx.lineWidth = 5;
       ctx.beginPath();
       ctx.moveTo(-24, -34);
@@ -237,47 +208,12 @@ function drawFaceOnCanvas(
   }
 }
 
-
-  // 3. 嘴型往上提（縮短人中，緊貼粉紅鼻頭正下方）
-  const mx = size * 0.5;
-  const my = size * 0.65;          // 原本 0.68 -> 往上提至 0.65 緊貼鼻頭
-  ctx.strokeStyle = '#4a2e2b';
-  ctx.lineWidth = 6;               // 線條加粗一點更像動森卡通線條
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-
-  if (mouthStyle === 'smile') {
-    ctx.beginPath();
-    ctx.arc(mx, my - 10, 22, Math.PI * 0.2, Math.PI * 0.8);
-    ctx.stroke();
-  } else if (mouthStyle === 'cat') {
-    ctx.beginPath();
-    ctx.arc(mx - 13, my - 6, 13, Math.PI * 0.1, Math.PI * 0.88);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(mx + 13, my - 6, 13, Math.PI * 0.12, Math.PI * 0.9);
-    ctx.stroke();
-  } else if (mouthStyle === 'open') {
-    ctx.fillStyle = '#eb8c8c';
-    ctx.beginPath();
-    ctx.arc(mx, my - 4, 16, 0, Math.PI);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-  } else if (mouthStyle === 'cool') {
-    ctx.beginPath();
-    ctx.moveTo(mx - 16, my + 2);
-    ctx.quadraticCurveTo(mx, my - 1, mx + 18, my - 4);
-    ctx.stroke();
-  }
-}
-
 export function getChibiFaceTexture(
   eyeIndex = 0,
   mouthStyle: ChibiMouthStyle = 'smile',
-  eyesSheetUrl = '/images/avatar/face/eyes-sheet.svg'
+  _eyesSheetUrl?: string
 ): THREE.CanvasTexture {
-  const key = `v3_${eyeIndex}_${mouthStyle}_${eyesSheetUrl}`;
+  const key = `v5_ac_eyes_${eyeIndex}_${mouthStyle}`;
   const cached = faceTextureCache.get(key);
   if (cached) return cached;
 
@@ -287,28 +223,15 @@ export function getChibiFaceTexture(
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
 
+  drawFaceOnCanvas(ctx, size, eyeIndex, mouthStyle);
+
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  faceTextureCache.set(key, texture);
-
-  drawFaceOnCanvas(ctx, size, eyeIndex, mouthStyle, cachedEyesImage);
   texture.needsUpdate = true;
-
-  if (!cachedEyesImage) {
-    loadEyesSheet(eyesSheetUrl).then((img) => {
-      if (img) {
-        drawFaceOnCanvas(ctx, size, eyeIndex, mouthStyle, img);
-        texture.needsUpdate = true;
-      }
-    });
-  }
-
+  faceTextureCache.set(key, texture);
   return texture;
 }
 
-/**
- * 建立 100% 光滑動森嬰兒肥頭型（一體成型微凸粉紅小鼻丘＋圓潤雙耳）
- */
 export function createChibiHeadMesh(
   headRadius = 0.36,
   skinColor = '#ffe6d5'
@@ -391,9 +314,6 @@ export function createChibiHeadMesh(
   return group;
 }
 
-/**
- * 建立精準貼合正臉 (+Z) 曲面的五官層（外推 1.018 倍半徑，確保眼睛嘴巴 100% 清晰浮現）
- */
 export function createChibiFaceOverlay(
   headRadius = 0.36,
   options: Pick<ChibiHeadOptions, 'eyeIndex' | 'mouthStyle' | 'eyesSheetUrl'> = {}
@@ -423,8 +343,7 @@ export function createChibiFaceOverlay(
 
   const texture = getChibiFaceTexture(
     options.eyeIndex ?? 0,
-    options.mouthStyle ?? 'smile',
-    options.eyesSheetUrl
+    options.mouthStyle ?? 'smile'
   );
 
   const faceMat = new THREE.MeshBasicMaterial({
@@ -441,9 +360,6 @@ export function createChibiFaceOverlay(
   return faceMesh;
 }
 
-/**
- * 建立「一體成型光滑曲面」的 12 款動森黏土風髮型（無凸出圓柱、不禿額頭、完整露耳）
- */
 export function createChibiHairGroup(
   hairStyle: ChibiHairStyle = 'short',
   hairColor = '#252124',
@@ -454,69 +370,52 @@ export function createChibiHairGroup(
 
   const hairMat = new THREE.MeshStandardMaterial({
     color: hairColor,
-    roughness: 0.75,
+    roughness: 0.76,
     metalness: 0.0,
   });
 
   const r = headRadius * 1.038;
 
-  // 1. 飽滿頭頂 + 一體成型弧形瀏海曲面殼（根據不同髮型動態雕刻前額下緣波浪曲線，告別生硬三角錐）
-  const bangGeo = new THREE.SphereGeometry(r, 64, 48, 0, Math.PI * 2, 0, Math.PI * 0.54);
+  const bangGeo = new THREE.SphereGeometry(r, 96, 64, 0, Math.PI * 2, 0, Math.PI * 0.54);
   const bPos = bangGeo.attributes.position;
 
   for (let i = 0; i < bPos.count; i++) {
-    let x = bPos.getX(i);
-    let y = bPos.getY(i) * 0.96;
-    let z = bPos.getZ(i) * 1.02;
-
-    // 計算水平方位角（正前方 +Z 為 0，左右耳為 +-PI/2，後腦勺為 +-PI）
-    const az = Math.atan2(x, z);
-    const absAz = Math.abs(az);
-
-    // 判斷是否為「前額瀏海區域」（|az| < 0.72 rad 約左右眉尾之間）
-    if (z > 0 && absAz < 0.78 && y < r * 0.65) {
-      let edgeY = r * 0.26; // 預設齊眉高度
-
-      if (hairStyle === 'short' || hairStyle === 'fox_ears' || hairStyle === 'twintails') {
-        // 自然空氣感碎瀏海波浪
-        edgeY = r * 0.25 + Math.sin(az * 14) * (r * 0.045);
-      } else if (hairStyle === 'bob' || hairStyle === 'hime') {
-        // 整齊圓弧齊劉海
-        edgeY = r * 0.21 + Math.cos(az * 2) * (r * 0.015);
-      } else if (hairStyle === 'parted' || hairStyle === 'braids' || hairStyle === 'ronin') {
-        // 帥氣/溫柔中分 V 字八字分線（中間向上挑高露出額頭三角區）
-        const centerGap = Math.exp(-(az * az) / 0.045) * (r * 0.28);
+let x = bPos.getX(i);
+let y = bPos.getY(i) * 0.96;
+let z = bPos.getZ(i) * 1.02;
+const az = Math.atan2(x, z);
+const absAz = Math.abs(az);
+if (z > 0 && absAz < 0.78 && y < r * 0.65) {
+let edgeY = r * 0.26;
+if (hairStyle === 'short' || hairStyle === 'fox_ears' || hairStyle === 'twintails') {
+edgeY = r * 0.25 + Math.sin(az * 14) * (r * 0.045);
+} else if (hairStyle === 'bob' || hairStyle === 'hime') {
+edgeY = r * 0.21 + Math.cos(az * 2) * (r * 0.015);
+} else if (hairStyle === 'parted' || hairStyle === 'braids' || hairStyle === 'ronin') {
+const centerGap = Math.exp(-(az * az) / 0.045) * (r * 0.28);
 edgeY = r * 0.16 + centerGap;
 } else if (hairStyle === 'spiky') {
-// 少年銳利鋸齒短瀏海
 edgeY = r * 0.3 + Math.abs(Math.sin(az * 11)) * (r * 0.07);
 } else if (hairStyle === 'samurai') {
-// 俐落露額髮際線
 edgeY = r * 0.42 - Math.cos(az * 2.2) * (r * 0.05);
 } else if (hairStyle === 'ponytail' || hairStyle === 'buns') {
-// 甜美微斜分瀏海
 edgeY = r * 0.24 + Math.sin(az * 6 + 0.5) * (r * 0.04);
 }
-// 將超出瀏海下緣的頂點平滑向上收束至邊界線，形成完美圓潤的劉海輪廓
 if (y < edgeY) {
 y = edgeY;
 }
 }
-// 2. 耳朵位置（absAz 介於 0.78 ~ 1.95 之間）：精準收窄露耳，或延伸為貼臉薄鬢角
 if (absAz >= 0.78 && absAz <= 1.95) {
-let sideEdgeY = r * 0.16; // 預設在耳朵上方留出圓弧露耳空間
+let sideEdgeY = r * 0.16;
 if (hairStyle === 'bob' && absAz < 1.38) {
-// 妹妹頭耳前貼臉曲面鬢角（順著頭型貼合，絕不向外凸出圓柱塊！）
 sideEdgeY = -r * 0.36;
 } else if (hairStyle === 'hime' && absAz < 1.48) {
-// 公主切階梯鬢角
 sideEdgeY = absAz < 1.12 ? -r * 0.28 : -r * 0.48;
 }
 if (y < sideEdgeY) {
 y = sideEdgeY;
 }
 }
-// 3. 後腦勺區域（absAz > 1.95）：圓潤包覆至後頸
 if (absAz > 1.95) {
 const backBottomY = hairStyle === 'bob' || hairStyle === 'hime' ? -r * 0.48 : -r * 0.34;
 if (y < backBottomY) {
@@ -530,7 +429,6 @@ const mainHairCap = new THREE.Mesh(bangGeo, hairMat);
 mainHairCap.castShadow = true;
 mainHairCap.receiveShadow = true;
 group.add(mainHairCap);
-// ================= 各款專屬立體髮髻 / 馬尾 / 耳飾配件 =================
 if (hairStyle === 'spiky') {
 const spikeConfigs = [
 { x: 0, y: r * 1.04, z: 0.05, rx: 0.2, rz: 0, len: r * 0.44 },
