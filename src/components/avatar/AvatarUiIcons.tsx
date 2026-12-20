@@ -692,7 +692,7 @@ export function HeadwearPreviewSvg({ id, name = '', className = 'h-full w-full' 
         <path d="M31 37 L69 75" stroke="#b9a98d" strokeWidth="2.4" strokeLinecap="round" />
       </>
     );
-  }   } else if (key.includes('fushimi') || key.includes('伏見')) {
+  } else if (key.includes('fushimi') || key.includes('伏見')) {
     // 伏見白狐面具：斜戴右上方額角（保留原本白狐面具造型）
     art = (
       <g filter={shadow}>
@@ -758,7 +758,7 @@ export function HeadwearPreviewSvg({ id, name = '', className = 'h-full w-full' 
         </g>
       </g>
     );
- else if (key.includes('kabuto') || key.includes('兜')) {
+  } else if (key.includes('kabuto') || key.includes('兜')) {
     // 武士兜：純白盔身（白鷺城）或金色盔身，搭配金色前立
     const shirasagi = key.includes('shirasagi') || key.includes('白鷺');
     const shell = shirasagi ? snow : gold;
