@@ -70,23 +70,23 @@ function buildSamuraiHelmet(mainColor, accentColor, isWhiteHeron = false) {
   const goldMat = createMat(accentColor, { metalness: 0.7, roughness: 0.25 });
   const cordMat = createMat(0x5c3a21, { roughness: 0.8 });
 
-  // 半球頭盔主體（包覆上半部並略為外擴）
-  const domeGeo = new THREE.SphereGeometry(0.495, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.54);
+  // 半球頭盔主體：只包覆額頭以上，切口停在眉毛上緣，避免遮住雙眼。
+  const domeGeo = new THREE.SphereGeometry(0.495, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.42);
   const dome = new THREE.Mesh(domeGeo, mainMat);
   dome.position.y = 0.02;
   group.add(dome);
 
-  // 頭盔下緣金邊壓條
+  // 頭盔下緣金邊壓條（貼齊半球切口）
   const rimGeo = new THREE.TorusGeometry(0.492, 0.022, 12, 36);
   rimGeo.rotateX(Math.PI / 2);
   const rim = new THREE.Mesh(rimGeo, goldMat);
-  rim.position.y = 0.03;
+  rim.position.y = 0.14;
   group.add(rim);
 
   // 後方護頸（吹返/錣）
   const neckGuardGeo = new THREE.CylinderGeometry(0.48, 0.56, 0.16, 28, 1, true, Math.PI * 0.65, Math.PI * 0.7);
   const neckGuard = new THREE.Mesh(neckGuardGeo, mainMat);
-  neckGuard.position.set(0, -0.04, 0);
+  neckGuard.position.set(0, 0.06, 0);
   group.add(neckGuard);
 
   // 額前彎月前立（鍬形）
@@ -110,13 +110,16 @@ function buildSamuraiHelmet(mainColor, accentColor, isWhiteHeron = false) {
 
   group.add(crestGroup);
 
-  // 下巴繫帶
-  const strapGeo = new THREE.TorusGeometry(0.45, 0.012, 8, 24, Math.PI);
-  strapGeo.rotateY(Math.PI / 2);
-  strapGeo.rotateZ(Math.PI * 0.55);
+  // 下巴繫帶：沿下顎繞到下巴下方，避免橫過雙眼
+  const strapGeo = new THREE.TorusGeometry(0.47, 0.012, 8, 24, Math.PI);
+  strapGeo.rotateZ(Math.PI);
   const strap = new THREE.Mesh(strapGeo, cordMat);
-  strap.position.set(0, -0.05, 0.05);
+  strap.position.set(0, -0.13, 0.045);
   group.add(strap);
+
+  // 只包覆額頭上方：整組上移並微微後仰，讓雙眼與眉毛完整露出。
+  group.position.y = 0.09;
+  group.rotation.x = -0.14;
 
   return group;
 }

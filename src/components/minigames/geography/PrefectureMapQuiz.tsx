@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { GEOGRAPHY_MASTER_STREAK_TARGET } from "@/features/culture/constants";
 import { PREFECTURE_BY_ID } from "@/features/culture/selectors";
 import { parsePathRings } from "@/features/culture/svg/prefectureGeometry";
+import { pickPrefectureAt, ringsFromPaths } from "@/features/culture/svg/prefectureHitTest";
 import type { JapanRegionId, PrefectureId } from "@/features/culture/types";
 import { PREFECTURE_SHAPES } from "@/data/culture/prefectureShapes";
 import { JAPAN_REGIONS } from "@/data/culture/regions";
@@ -131,55 +132,16 @@ const OKINAWA_INSET = (() => {
 const MAINLAND_PREFECTURES = MAP_PREFECTURES.filter((prefecture) => prefecture.id !== "okinawa");
 const OKINAWA_PREFECTURE = MAP_PREFECTURES.find((prefecture) => prefecture.id === "okinawa") ?? null;
 
-/** 面積較小、手指難以精準點擊的縣市。 */
-const SMALL_HIT_PREFECTURES = new Set<PrefectureId>(["tokyo", "kagawa", "osaka", "okinawa", "nara"]);
+/**
+ * 海面容錯（螢幕像素）：只有點在縣市輪廓外時才放寬到最近的縣市，
+ * 因此縮放後也不會把點在德島的指頭判成香川。
+ */
+const HIT_TOLERANCE_PX = 14;
 
-function ringArea(ring: Array<{ x: number; y: number }>): number {
-  let sum = 0;
-  for (let index = 0; index < ring.length; index += 1) {
-    const current = ring[index];
-    const next = ring[(index + 1) % ring.length];
-    sum += current.x * next.y - next.x * current.y;
-  }
-  return Math.abs(sum) / 2;
-}
-
-const SMALL_HIT_TARGETS = MAP_PREFECTURES
-  .filter((prefecture) => SMALL_HIT_PREFECTURES.has(prefecture.id))
-  .map((prefecture) => {
-    let best = { area: 0, cx: 0, cy: 0, size: 0 };
-    for (const path of prefecture.paths) {
-      for (const ring of parsePathRings(path)) {
-        const area = ringArea(ring);
-        if (area <= best.area) continue;
-        let minX = Infinity;
-        let minY = Infinity;
-        let maxX = -Infinity;
-        let maxY = -Infinity;
-        for (const point of ring) {
-          minX = Math.min(minX, point.x);
-          minY = Math.min(minY, point.y);
-          maxX = Math.max(maxX, point.x);
-          maxY = Math.max(maxY, point.y);
-        }
-        best = {
-          area,
-          cx: (minX + maxX) / 2,
-          cy: (minY + maxY) / 2,
-          size: Math.max(maxX - minX, maxY - minY),
-        };
-      }
-    }
-    return {
-      id: prefecture.id,
-      cx: best.cx,
-      cy: best.cy,
-      r: Math.min(0.6, Math.max(0.3, best.size * 0.55)),
-    };
-  });
-
-const MAINLAND_SMALL_HIT_TARGETS = SMALL_HIT_TARGETS.filter((target) => target.id !== "okinawa");
-const OKINAWA_SMALL_HIT_TARGET = SMALL_HIT_TARGETS.find((target) => target.id === "okinawa") ?? null;
+const MAINLAND_HIT_CANDIDATES = MAINLAND_PREFECTURES.map((prefecture) => ({
+  id: prefecture.id,
+  rings: ringsFromPaths(prefecture.paths),
+}));
 
 interface MapView {
   zoom: number;
@@ -314,17 +276,17 @@ export default function PrefectureMapQuiz({
     setMapView((current) => {
       const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, nextZoom));
       if (Math.abs(zoom - current.zoom) < 0.001) return current;
-      let anchorX = VIEW_CENTER_X;
-      let anchorY = VIEW_CENTER_Y;
-      if (anchorClientX !== undefined && anchorClientY !== undefined) {
-        const anchor = clientToViewBox(anchorClientX, anchorClientY);
-        anchorX = anchor.x;
-        anchorY = anchor.y;
+      if (anchorClientX === undefined || anchorClientY === undefined) {
+        return clampMapView({ ...current, zoom });
       }
+      // 游標所在的地圖座標（已扣掉容器偏移、平移與目前縮放），縮放後要停在游標下方。
+      const anchor = clientToViewBox(anchorClientX, anchorClientY);
+      const localX = VIEW_CENTER_X + (anchor.x - VIEW_CENTER_X - current.panX) / current.zoom;
+      const localY = VIEW_CENTER_Y + (anchor.y - VIEW_CENTER_Y - current.panY) / current.zoom;
       return clampMapView({
         zoom,
-        panX: current.panX + (current.zoom - zoom) * (anchorX - VIEW_CENTER_X),
-        panY: current.panY + (current.zoom - zoom) * (anchorY - VIEW_CENTER_Y),
+        panX: anchor.x - VIEW_CENTER_X - zoom * (localX - VIEW_CENTER_X),
+        panY: anchor.y - VIEW_CENTER_Y - zoom * (localY - VIEW_CENTER_Y),
       });
     });
   }, [clientToViewBox]);
@@ -368,10 +330,12 @@ export default function PrefectureMapQuiz({
           (points[0].x + points[1].x) / 2,
           (points[0].y + points[1].y) / 2,
         );
+        const localX = VIEW_CENTER_X + (anchor.x - VIEW_CENTER_X - gesture.startPanX) / gesture.startZoom;
+        const localY = VIEW_CENTER_Y + (anchor.y - VIEW_CENTER_Y - gesture.startPanY) / gesture.startZoom;
         setMapView(clampMapView({
           zoom,
-          panX: gesture.startPanX + (gesture.startZoom - zoom) * (anchor.x - VIEW_CENTER_X),
-          panY: gesture.startPanY + (gesture.startZoom - zoom) * (anchor.y - VIEW_CENTER_Y),
+          panX: anchor.x - VIEW_CENTER_X - zoom * (localX - VIEW_CENTER_X),
+          panY: anchor.y - VIEW_CENTER_Y - zoom * (localY - VIEW_CENTER_Y),
         }));
         return;
       }
@@ -581,25 +545,28 @@ export default function PrefectureMapQuiz({
     className={pathClass(prefecture.id)}
     role="button"
     aria-label={`${prefecture.nameJa} ${prefecture.nameZh}`}
-    style={{ cursor: answeredCorrect ? "default" : "pointer", pointerEvents: answeredCorrect ? "none" : "auto" }}
+    style={{ cursor: answeredCorrect ? "default" : "pointer", pointerEvents: answeredCorrect ? "none" : "visiblePainted" }}
     onPointerEnter={(event) => handlePointerEnter(prefecture.id, event.pointerType)}
     onPointerLeave={() => setHoveredId(null)}
     onClick={() => pickPrefecture(prefecture.id)}
   />;
 
-  const renderHitPath = (prefecture: MapPrefecture) => <path
-    key={`hit-${prefecture.id}`}
-    d={prefecture.paths.join(" ")}
-    fill="transparent"
-    stroke="transparent"
-    strokeWidth={0.32}
-    aria-hidden="true"
-    focusable="false"
-    style={{ pointerEvents: answeredCorrect ? "none" : "all" }}
-    onPointerEnter={(event) => handlePointerEnter(prefecture.id, event.pointerType)}
-    onPointerLeave={() => setHoveredId(null)}
-    onClick={() => pickPrefecture(prefecture.id)}
-  />;
+  /**
+   * 海面（未命中任何縣市輪廓）的容錯點擊：座標以目前元素的 CTM 反算，
+   * 自動扣掉容器偏移、平移與縮放；只在輪廓外放寬，不會搶走鄰縣的點擊。
+   */
+  const handleMapBackgroundClick = (event: ReactMouseEvent<SVGRectElement>) => {
+    const matrix = event.currentTarget.getScreenCTM();
+    if (!matrix) return;
+    const local = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    const pixelsPerUnit = Math.hypot(matrix.a, matrix.b) || 1;
+    const hit = pickPrefectureAt(
+      { x: local.x, y: local.y },
+      MAINLAND_HIT_CANDIDATES,
+      HIT_TOLERANCE_PX / pixelsPerUnit,
+    );
+    if (hit) pickPrefecture(hit.id);
+  };
 
   const mapTransform = `translate(${mapView.panX.toFixed(3)} ${mapView.panY.toFixed(3)}) translate(${VIEW_CENTER_X} ${VIEW_CENTER_Y}) scale(${mapView.zoom.toFixed(4)}) translate(${-VIEW_CENTER_X} ${-VIEW_CENTER_Y})`;
 
@@ -715,25 +682,19 @@ export default function PrefectureMapQuiz({
             onPointerDown={handleMapPointerDown}
           >
             <g transform={mapTransform}>
-              {MAINLAND_PREFECTURES.map(renderPrefecture)}
-
-              {MAINLAND_PREFECTURES
-                .filter((prefecture) => SMALL_HIT_PREFECTURES.has(prefecture.id))
-                .map(renderHitPath)}
-
-              {MAINLAND_SMALL_HIT_TARGETS.map((target) => <circle
-                key={`hit-circle-${target.id}`}
-                cx={target.cx}
-                cy={target.cy}
-                r={target.r}
+              <rect
+                x={VIEW_MIN_X}
+                y={VIEW_MIN_Y}
+                width={VIEW_WIDTH}
+                height={VIEW_HEIGHT}
                 fill="transparent"
                 aria-hidden="true"
                 focusable="false"
                 style={{ pointerEvents: answeredCorrect ? "none" : "all" }}
-                onPointerEnter={(event) => handlePointerEnter(target.id, event.pointerType)}
-                onPointerLeave={() => setHoveredId(null)}
-                onClick={() => pickPrefecture(target.id)}
-              />)}
+                onClick={handleMapBackgroundClick}
+              />
+
+              {MAINLAND_PREFECTURES.map(renderPrefecture)}
 
               <g className="geo-map-quiz-inset">
                 <rect
@@ -746,6 +707,8 @@ export default function PrefectureMapQuiz({
                   stroke="#7fb7c9"
                   strokeWidth={0.045}
                   strokeDasharray="0.16 0.1"
+                  style={{ pointerEvents: answeredCorrect ? "none" : "auto", cursor: answeredCorrect ? "default" : "pointer" }}
+                  onClick={() => pickPrefecture("okinawa")}
                 />
                 <text
                   x={OKINAWA_INSET.label.x}
@@ -753,24 +716,13 @@ export default function PrefectureMapQuiz({
                   fontSize={0.24}
                   fontWeight={800}
                   fill="#3f5654"
+                  style={{ pointerEvents: answeredCorrect ? "none" : "auto", cursor: answeredCorrect ? "default" : "pointer" }}
+                  onClick={() => pickPrefecture("okinawa")}
                 >
                   沖繩・離島
                 </text>
                 <g transform={OKINAWA_INSET.transform}>
                   {OKINAWA_PREFECTURE && renderPrefecture(OKINAWA_PREFECTURE)}
-                  {OKINAWA_PREFECTURE && SMALL_HIT_PREFECTURES.has(OKINAWA_PREFECTURE.id) && renderHitPath(OKINAWA_PREFECTURE)}
-                  {OKINAWA_SMALL_HIT_TARGET && <circle
-                    cx={OKINAWA_SMALL_HIT_TARGET.cx}
-                    cy={OKINAWA_SMALL_HIT_TARGET.cy}
-                    r={OKINAWA_SMALL_HIT_TARGET.r}
-                    fill="transparent"
-                    aria-hidden="true"
-                    focusable="false"
-                    style={{ pointerEvents: answeredCorrect ? "none" : "all" }}
-                    onPointerEnter={(event) => handlePointerEnter(OKINAWA_SMALL_HIT_TARGET.id, event.pointerType)}
-                    onPointerLeave={() => setHoveredId(null)}
-                    onClick={() => pickPrefecture(OKINAWA_SMALL_HIT_TARGET.id)}
-                  />}
                 </g>
               </g>
             </g>
