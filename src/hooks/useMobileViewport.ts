@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react';
 
-const MOBILE_QUERY = '(max-width: 767px), (pointer: coarse)';
+const MOBILE_QUERY = '(max-width: 767px), (pointer: coarse), (orientation: landscape) and (max-height: 540px)';
 
-/** 手機／觸控裝置偵測：螢幕寬度 < 768px 或主要指標為觸控 */
+/** 手機／觸控裝置偵測：螢幕寬度 < 768px、主要指標為觸控，或手機橫向短螢幕（與 HUD 斷點一致）。 */
 export function useMobileViewport() {
   const [mobile, setMobile] = useState(false);
 

@@ -11,7 +11,9 @@ import {
   type SanpaiAction,
 } from "@/data/culture/shrineRituals";
 import {
+  clapPaceVerdict,
   createSanpaiRhythmState,
+  getSanpaiClapPlan,
   resolveRhythmAttempt,
   rhythmCursorAt,
   rhythmZoneBounds,
@@ -41,7 +43,6 @@ const BELL_RING_MS = 640;
 const BOW_MS = 1000;
 const WISH_CHARGE_MS = 2000;
 const BELL_DRAG_THRESHOLD = 54;
-const CLAP_MIN_GAP_MS = 220;
 
 const GESTURE_HINTS: Record<SanpaiAction, string> = {
   coin: "對準綠色區間，點擊右側木框判定條或畫面投入五円。",
@@ -70,6 +71,7 @@ export default function SanpaiSequence({ shrineId, shrineName, onComplete }: San
   const mobile = useMobileViewport();
   const variant = useMemo(() => getSanpaiVariant(shrineId), [shrineId]);
   const steps = useMemo(() => getSanpaiSteps(variant), [variant]);
+  const clapPlan = useMemo(() => getSanpaiClapPlan(shrineId), [shrineId]);
   const exception = isSanpaiVariantException(shrineId);
 
   const [stepIndex, setStepIndex] = useState(0);
@@ -221,8 +223,9 @@ export default function SanpaiSequence({ shrineId, shrineName, onComplete }: San
   const clapNow = useCallback(() => {
     if (finished || current?.action !== "clap") return;
     const now = performance.now();
-    if (now - lastClapRef.current < CLAP_MIN_GAP_MS) {
-      setHint("節奏再慢一點，聽清楚再拍手。");
+    const gap = lastClapRef.current > 0 ? now - lastClapRef.current : Number.POSITIVE_INFINITY;
+    if (clapPaceVerdict(gap, clapPlan) === "too-fast") {
+      setHint(clapPlan.isAncientRite ? "古禮的四拍手要一拍一拍清楚，再慢一點。" : "節奏再慢一點，聽清楚再拍手。");
       return;
     }
     lastClapRef.current = now;
@@ -230,7 +233,7 @@ export default function SanpaiSequence({ shrineId, shrineName, onComplete }: San
     navigator.vibrate?.(18);
     setClapBurst({ key: now, count: progressRef.current.taps + 1 });
     advance();
-  }, [advance, current?.action, finished]);
+  }, [advance, clapPlan, current?.action, finished]);
 
   const completeWish = useCallback(() => {
     progressRef.current = { stepIndex: steps.length - 1, taps: 0 };
@@ -437,8 +440,14 @@ export default function SanpaiSequence({ shrineId, shrineName, onComplete }: San
         </p>
       </header>
 
-      {exception && <p className="shrine-exception-note" role="note">
-        ⚠️ {variant.appliesToZh}例外：{variant.noteZh}
+      {clapPlan.isAncientRite && <div className="sanpai-ancient-card" role="note">
+        <p className="sanpai-ancient-title"><span lang="ja" className="font-jp">{clapPlan.chantJa}</span>・出雲古禮</p>
+        <p className="sanpai-ancient-body" lang="ja">{clapPlan.ancientNoteJa}</p>
+        <p className="sanpai-ancient-body is-zh">{clapPlan.ancientNoteZh}</p>
+      </div>}
+
+      {exception && !clapPlan.isAncientRite && <p className="shrine-exception-note" role="note">
+        {variant.appliesToZh}例外：{variant.noteZh}
       </p>}
 
       <div
@@ -466,6 +475,13 @@ export default function SanpaiSequence({ shrineId, shrineName, onComplete }: San
             節拍 <b>{taps}</b> / {current.count}
             {current.action === "clap" && <span className="sanpai-hud-beat" aria-hidden="true"> ♪</span>}
           </p>}
+          {current.action === "clap" && <div className="sanpai-clap-dots" aria-label={`拍手進度 ${taps} / ${clapPlan.clapCount}`}>
+            {Array.from({ length: clapPlan.clapCount }, (_, index) => <span
+              key={`clap-dot-${index}`}
+              className={index < taps ? "is-hit" : ""}
+            />)}
+            {clapPlan.isAncientRite && <small lang="ja" className="font-jp">四拍手</small>}
+          </div>}
         </div>}
 
         {current?.action === "coin" && <div className="sanpai-rhythm" aria-label="賽錢節奏判定條">
@@ -532,7 +548,7 @@ export default function SanpaiSequence({ shrineId, shrineName, onComplete }: San
           🙇 {SANPAI_ACTION_LABELS.bow.zh}
         </button>}
         {current?.action === "clap" && <button type="button" className="shrine-primary-button" onClick={clapNow}>
-          👏 {SANPAI_ACTION_LABELS.clap.zh}
+          {SANPAI_ACTION_LABELS.clap.zh} {taps + 1} / {clapPlan.clapCount}
         </button>}
         {current?.action === "wish" && <button
           type="button"
@@ -555,7 +571,7 @@ export default function SanpaiSequence({ shrineId, shrineName, onComplete }: San
       </div>
 
       <p className="shrine-ritual-note">
-        {variant.noteZh}
+        {clapPlan.guideZh} {variant.noteZh}
         {rhythmView.widenCount > 0 && ` 判定區已自動放寬 ${rhythmView.widenCount} 次，祝你投出好緣分。`}
       </p>
     </div>

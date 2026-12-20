@@ -27,6 +27,8 @@ function reasonText(reason?: string): string {
       return "日期格式不正確，請重新整理頁面後再試。";
     case "ritual-required":
       return "還沒完成參拜禮儀，請先完成投賽錢與二拜二拍手一拜。";
+    case "egg-required":
+      return "參拜已完成，請先到境內完成這座神社的專屬彩蛋，社務所才會蓋章。";
     default:
       return "收藏失敗，請稍後重試；失敗時不會標記為已收藏。";
   }

@@ -1,4 +1,5 @@
 import { CULTURE_SCHEMA_VERSION, PREFECTURE_IDS } from "../constants";
+import { SHRINE_BY_ID } from "@/data/culture/shrines";
 import type { CraftId, CultureProgress, GoshuinRecord, PrefectureId } from "../types";
 
 export interface MigrationResult {
@@ -14,6 +15,7 @@ export function createDefaultCultureProgress(): CultureProgress {
     schemaVersion: CULTURE_SCHEMA_VERSION,
     exploredPrefectureIds: [],
     visitedShrineIds: [],
+    completedShrineEggIds: [],
     collectedGoshuin: [],
     completedCraftIds: [],
     unlockedRewardIds: [],
@@ -96,6 +98,8 @@ export function migrateCultureProgress(raw: unknown): MigrationResult {
       schemaVersion: CULTURE_SCHEMA_VERSION,
       exploredPrefectureIds: explored,
       visitedShrineIds: uniqueStrings(record.visitedShrineIds),
+      completedShrineEggIds: uniqueStrings(record.completedShrineEggIds)
+        .filter((id) => Boolean(SHRINE_BY_ID[id])),
       collectedGoshuin: sanitizeGoshuin(record.collectedGoshuin),
       completedCraftIds: completedCrafts,
       unlockedRewardIds: uniqueStrings(record.unlockedRewardIds),

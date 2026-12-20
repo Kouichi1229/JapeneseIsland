@@ -1,76 +1,97 @@
 "use client";
 
-import { SHRINE_STATIONS, type ShrineStationId } from "@/data/culture/shrineRituals";
+import { SHRINE_ROUTE_NODES, type ShrineRouteNodeId } from "@/data/culture/shrineRituals";
+import type { ShrineCultureItem } from "@/features/culture/types";
+import ShrineRouteIcon, { ShrineRouteStateIcon } from "./ShrineRouteIcons";
 
 export interface ShrineApproachProps {
-  currentStation: ShrineStationId;
-  completedStations: ShrineStationId[];
-  /** 參拜禮儀（二拜二拍手一拜）是否已完成；未完成時社務所顯示上鎖。 */
+  shrine: ShrineCultureItem;
+  currentNode: ShrineRouteNodeId;
+  completedNodeIds: ShrineRouteNodeId[];
   ritualCompleted: boolean;
-  onSelect: (station: ShrineStationId) => void;
+  eggCompleted: boolean;
+  /** 御朱印是否已收藏（社務所節點打勾）。 */
+  collected: boolean;
+  onSelect: (node: ShrineRouteNodeId) => void;
 }
 
-const STATION_ICONS: Record<ShrineStationId, string> = {
-  torii: "⛩️",
-  temizuya: "⛲",
-  haiden: "🏯",
-  shamusho: "🖋️",
-};
-
 /**
- * 參道動線的 2D 導覽：入口大鳥居 → 手水舍 → 拜殿 → 社務所。
+ * 參道動線的快捷導覽（PRD §2.2）。
  *
- * 上方是「大鳥居 → 林蔭參道（成對燈籠）→ 拜殿」的視覺縮影，
- * 下方是可點擊的站點清單；手機為單欄排版時，這份清單就是 3D 場景的替代操作入口。
- * 社務所需要完成參拜禮儀才會開門，避免玩家跳過互動直接收藏御朱印。
+ * 五個節點：鳥居 → 手水舍 → 拜殿 → 專屬彩蛋 → 社務所。
+ * 點擊任一節點會把 Q 版角色移動到該節點並開啟互動，讓已參拜過多座神社的玩家
+ * 不必重複走完整段參道；自由走入模式仍可用搖桿或方向鍵操作。
  */
 export default function ShrineApproach({
-  currentStation,
-  completedStations,
+  shrine,
+  currentNode,
+  completedNodeIds,
   ritualCompleted,
+  eggCompleted,
+  collected,
   onSelect,
 }: ShrineApproachProps) {
+  const egg = shrine.scene.specialEgg;
+
   return <nav className="shrine-approach" aria-label="參道動線">
-    <p className="shrine-approach-title">⛩️ 參道動線</p>
-
-    <div className="shrine-approach-strip" aria-hidden="true">
-      <span className="shrine-strip-torii">⛩️</span>
-      <span className="shrine-strip-lane">
-        <i />
-        <i />
-        <i />
-        <i />
-        <i />
-      </span>
-      <span className="shrine-strip-hall">🏯</span>
+    <div className="shrine-approach-head">
+      <p className="shrine-approach-title">參道動線</p>
+      <span className="shrine-approach-mode">走入／快捷</span>
     </div>
+    <p className="shrine-approach-shrine">
+      <span lang="ja" className="font-jp">{shrine.nameJa}</span>
+      <small>{shrine.nameZh}</small>
+    </p>
 
-    <ol>
-      {SHRINE_STATIONS.map((station) => {
-        const done = completedStations.includes(station.id);
-        const current = station.id === currentStation;
-        const locked = station.id === "shamusho" && !ritualCompleted;
-        return <li key={station.id}>
+    <ol className="shrine-route-list">
+      {SHRINE_ROUTE_NODES.map((node) => {
+        const done = node.id === "shamusho" ? collected : completedNodeIds.includes(node.id);
+        const current = node.id === currentNode;
+        const locked = node.id === "shamusho" ? !(ritualCompleted && eggCompleted) : false;
+        const hint = node.id === "egg"
+          ? eggCompleted
+            ? `${egg.nameJa}・已完成`
+            : `${egg.nameJa}・${egg.nameZh}`
+          : node.id === "shamusho" && locked
+            ? ritualCompleted
+              ? "完成境內彩蛋後即可蓋章。"
+              : "完成參拜後即可蓋章。"
+            : node.cueZh;
+        return <li key={node.id}>
           <button
             type="button"
-            className={`shrine-approach-step ${done ? "is-done" : ""} ${current ? "is-current" : ""} ${locked ? "is-locked" : ""}`}
+            className={`shrine-route-step ${done ? "is-done" : ""} ${current ? "is-current" : ""} ${locked ? "is-locked" : ""}`}
             aria-current={current ? "step" : undefined}
             aria-disabled={locked ? true : undefined}
-            onClick={() => onSelect(station.id)}
+            onClick={() => onSelect(node.id)}
           >
-            <span className="shrine-approach-index">{done ? "✓" : locked ? "🔒" : station.order}</span>
-            <span className="shrine-approach-body">
+            <span className="shrine-route-index" aria-hidden="true">
+              <ShrineRouteStateIcon state={done ? "done" : locked ? "locked" : "todo"} order={node.order} size={14} />
+            </span>
+            <span className="shrine-route-badge" aria-hidden="true">
+              <ShrineRouteIcon name={node.icon} size={20} />
+            </span>
+            <span className="shrine-route-body">
               <strong>
-                <span aria-hidden="true">{STATION_ICONS[station.id]}</span>
-                <span lang="ja" className="font-jp">{station.nameJa}</span>
-                <small>{station.nameZh}</small>
+                <span lang="ja" className="font-jp">{node.nameJa}</span>
+                <small>{node.nameZh}</small>
               </strong>
-              <span>{locked ? "完成參拜禮儀後，社務所才會蓋章頒發御朱印。" : station.cueZh}</span>
+              <span>{hint}</span>
             </span>
           </button>
         </li>;
       })}
     </ol>
-    <p className="shrine-approach-note">實際神社配置與規範依現場公告為準。</p>
+
+    <div className="shrine-approach-hint">
+      <p className="shrine-approach-hint-title">
+        <span lang="ja" className="font-jp">{egg.nameJa}</span>
+        <small>{egg.nameZh}</small>
+      </p>
+      <p className="shrine-approach-hint-body" lang="ja">{egg.triviaJa}</p>
+      <p className="shrine-approach-hint-body is-zh">{egg.triviaZh}</p>
+    </div>
+
+    <p className="shrine-approach-note">點節點可快捷跳轉並開啟互動；實際神社配置與規範依現場公告為準。</p>
   </nav>;
 }
