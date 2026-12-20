@@ -184,34 +184,31 @@ function EyePreviewShape({ style, gradientId }: { style: number; gradientId: str
   const fill = `url(#${gradientId})`;
   return <>
     {style === 1 && <>
-      <path d="M-23,-4 Q-23,-26 0,-26 Q23,-26 23,-4 Q23,18 0,18 Q-23,18 -23,-4 Z" fill={fill} />
-      <path d="M-23,-6 Q0,-27 23,-6" fill="none" stroke="#3b2a20" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="-7" cy="-9" r="7.5" fill="#ffffff" opacity="0.94" />
-      <circle cx="7" cy="8" r="3" fill="#ffffff" opacity="0.32" />
-      <path d="M-24,-32 Q0,-40 24,-32" fill="none" stroke="#5b4636" strokeWidth="4.5" strokeLinecap="round" />
+      <ellipse cx="0" cy="-1" rx="20" ry="22" fill={fill} stroke="#4a3525" strokeWidth="2.4" />
+      <circle cx="-7" cy="-9" r="6.5" fill="#ffffff" opacity="0.95" />
+      <path d="M-24,-29 Q-6,-38 20,-33" fill="none" stroke="#4a3525" strokeWidth="4.4" strokeLinecap="round" />
     </>}
 
     {style === 2 && <>
-      <path d="M-26,-3 Q-26,-28 0,-28 Q26,-28 26,-3 Q26,21 0,21 Q-26,21 -26,-3 Z" fill={fill} />
-      <path d="M-26,-5 Q0,-30 26,-5" fill="none" stroke="#3b2a20" strokeWidth="3" strokeLinecap="round" />
-      <path d="M-22,-24 l-5,-7 M0,-30 l0,-8 M22,-24 l5,-7" fill="none" stroke="#3b2a20" strokeWidth="2.6" strokeLinecap="round" />
-      <circle cx="-8" cy="-10" r="9" fill="#ffffff" opacity="0.95" />
-      <circle cx="8" cy="7" r="4" fill="#ffffff" opacity="0.85" />
-      <path d="M-24,-34 Q0,-42 24,-34" fill="none" stroke="#5b4636" strokeWidth="4.5" strokeLinecap="round" />
+      <ellipse cx="0" cy="-2" rx="22" ry="23" fill={fill} stroke="#4a3525" strokeWidth="2.2" />
+      <circle cx="-8" cy="-10" r="8" fill="#ffffff" opacity="0.96" />
+      <circle cx="7" cy="6" r="3.6" fill="#ffffff" opacity="0.88" />
+      <path d="M-22,-21 l-6,-7 M20,-20 l6,-7" fill="none" stroke="#4a3525" strokeWidth="2.8" strokeLinecap="round" />
+      <path d="M-23,-33 Q0,-43 23,-33" fill="none" stroke="#4a3525" strokeWidth="4.2" strokeLinecap="round" />
     </>}
 
     {style === 3 && <>
-      <path d="M-26,-5 A26,26 0 0 0 26,-5 Z" fill={fill} />
-      <path d="M-28,-5 H28" fill="none" stroke="#1c2c4a" strokeWidth="4.5" strokeLinecap="round" />
-      <circle cx="-8" cy="-1" r="4.5" fill="#ffffff" opacity="0.9" />
-      <path d="M-24,-31 L24,-37" fill="none" stroke="#2c3e66" strokeWidth="4.5" strokeLinecap="round" />
+      <path d="M-24,-4 A24,24 0 0 0 24,-4 Z" fill={fill} stroke="#4a3525" strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M-27,-5 H27" fill="none" stroke="#1c2c4a" strokeWidth="5" strokeLinecap="round" />
+      <circle cx="-8" cy="1" r="4.8" fill="#ffffff" opacity="0.92" />
+      <path d="M-26,-38 L24,-30" fill="none" stroke="#4a3525" strokeWidth="4.6" strokeLinecap="round" />
     </>}
 
     {style === 4 && <>
-      <path d="M-26,-8 Q-6,-20 22,0 Q4,16 -14,10 Q-24,6 -26,-8 Z" fill={fill} />
-      <path d="M-28,-9 Q-2,-23 24,0" fill="none" stroke="#3a2a12" strokeWidth="3.4" strokeLinecap="round" />
-      <circle cx="-10" cy="-7" r="4" fill="#ffffff" opacity="0.88" />
-      <path d="M-24,-34 Q0,-42 24,-30" fill="none" stroke="#4a3520" strokeWidth="4.5" strokeLinecap="round" />
+      <path d="M-26,-8 Q-6,-20 22,0 Q4,16 -14,10 Q-24,6 -26,-8 Z" fill={fill} stroke="#4a3525" strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M-35,-16 L-28,-9 Q-2,-23 24,-1" fill="none" stroke="#4a3525" strokeWidth="3.8" strokeLinecap="round" />
+      <circle cx="-10" cy="-6" r="4.4" fill="#ffffff" opacity="0.9" />
+      <path d="M-27,-31 L-2,-40 L24,-33" fill="none" stroke="#4a3525" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
     </>}
   </>;
 }
@@ -310,14 +307,14 @@ function PreviewStage({
       })}
       <ContactShadows position={[0, 0.005, 0]} opacity={0.35} scale={2.4} blur={2.4} far={1.2} resolution={256} color="#33422c" />
     </Canvas>
-    <div className="stage-palette" role="group" aria-label="展示台背景色調" onPointerDown={(event) => event.stopPropagation()}>
+    <div className="absolute right-2.5 top-2.5 z-[3] flex items-center gap-1.5 rounded-full bg-white/70 px-1.5 py-1 shadow-[0_2px_8px_#3e363922] backdrop-blur-[3px]" role="group" aria-label="展示台背景色調" onPointerDown={(event) => event.stopPropagation()}>
       {STAGE_THEMES.map((theme) => <button
         key={theme.id}
         type="button"
         title={`${theme.label}背景`}
         aria-label={`${theme.label}背景`}
         aria-pressed={stageTheme.id === theme.id}
-        className={`stage-swatch ${stageTheme.id === theme.id ? 'active' : ''}`}
+        className={`h-5 w-5 shrink-0 rounded-full border-2 border-[#4a3525]/30 p-0 transition-transform hover:scale-110 sm:h-6 sm:w-6 ${stageTheme.id === theme.id ? 'ring-2 ring-[#b8844f] ring-offset-1 ring-offset-white' : ''}`}
         style={{ background: theme.base }}
         onClick={() => onStageThemeChange(theme.id)}
       />)}
