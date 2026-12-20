@@ -340,134 +340,7 @@ export function HeadwearPreviewSvg({ id, name = '', className = 'h-full w-full' 
 
   let art: React.ReactNode;
 
-  if (key.includes('none') || key.includes('不戴')) {
-    art = (
-      <>
-        <circle cx="50" cy="50" r="28" fill="none" stroke="#b9a98d" strokeWidth="2.4" strokeDasharray="5 5" />
-        <path d="M31 31 L69 69" stroke="#b9a98d" strokeWidth="2.4" strokeLinecap="round" />
-      </>
-    );
-  } else if (key.includes('fox') || key.includes('狐')) {
-    // 斜戴右上方額角狐狸面具（不遮住雙眼）；伏見白狐面具用更亮的白底
-    const maskFill = key.includes('fushimi') || key.includes('伏見') ? '#fffdf7' : '#f7f1e6';
-    art = (
-      <g transform="rotate(-12 60 32)">
-        <path
-          d="M36 26 L40 6 L52 17 L60 4 L68 17 L80 6 L84 26 C88 44 76 54 60 58 C44 54 32 44 36 26 Z"
-          fill={maskFill}
-          stroke={INK}
-          strokeWidth="2.6"
-          strokeLinejoin="round"
-        />
-        <path d="M40 24 L38 12 L47 18 Z" fill="#d94a3d" />
-        <path d="M80 24 L82 12 L73 18 Z" fill="#d94a3d" />
-        <circle cx="52" cy="33" r="3.2" fill="#2c2731" />
-        <circle cx="68" cy="33" r="3.2" fill="#2c2731" />
-        <path d="M56 44 Q60 48 64 44" stroke="#d94a3d" strokeWidth="2.4" strokeLinecap="round" />
-        <path d="M42 28 L32 25 M78 28 L88 25" stroke="#d94a3d" strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M60 44 L60 50" stroke="#d94a3d" strokeWidth="2" strokeLinecap="round" />
-      </g>
-    );
-  } else if (key.includes('kabuto') || key.includes('兜')) {
-    // 武士兜：純白盔身（白鷺城）或金色盔身，搭配金色前立
-    const shell = key.includes('shirasagi') || key.includes('白鷺') ? '#fbf8f1' : '#e8b64a';
-    art = (
-      <g>
-        <path d="M20 48 C22 26 34 15 50 15 C66 15 78 26 80 48 Z" fill={shell} stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
-        <path d="M18 48 C24 56 36 60 50 60 C64 60 76 56 82 48 L78 55 C70 61 60 63 50 63 C40 63 30 61 22 55 Z" fill="#c99a24" stroke={INK} strokeWidth="2" />
-        <path d="M50 14 C45 5 37 3 31 6 C38 8 42 12 44 19 Z" fill="#f6d35a" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-        <path d="M50 14 C55 5 63 3 69 6 C62 8 58 12 56 19 Z" fill="#f6d35a" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-        <circle cx="50" cy="27" r="4" fill="#f8dd6d" stroke={INK} strokeWidth="1.8" />
-      </g>
-    );
-  } else if (key.includes('crown') || key.includes('皇冠') || key.includes('冠')) {
-    // 富士山御來光皇冠用藍白山峰造型，其餘皇冠用五峰金冠
-    const fuji = key.includes('fuji') || key.includes('富士');
-    const goraiko = key.includes('goraiko') || key.includes('御來光');
-    art = fuji ? (
-      <g>
-        {goraiko && <circle cx="50" cy="26" r="10" fill="#ffe08a" opacity="0.75" />}
-        <path d="M26 46 L34 20 L44 32 L50 17 L56 32 L66 20 L74 46 Z" fill="#4a7fb5" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
-        <path d="M35 31 L43 24 L50 31 L57 24 L65 31" fill="none" stroke="#fbfdff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-        <rect x="23" y="44" width="54" height="11" rx="5.5" fill="#f6d05a" stroke={INK} strokeWidth="2" />
-        <circle cx="50" cy="15" r="3.4" fill="#ffd75e" stroke={INK} strokeWidth="1.4" />
-      </g>
-    ) : (
-      <g>
-        <path d="M24 46 L28 18 L40 31 L50 13 L60 31 L72 18 L76 46 Z" fill="#f6d05a" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
-        <rect x="23" y="44" width="54" height="11" rx="5.5" fill="#e0b23c" stroke={INK} strokeWidth="2" />
-        <circle cx="38" cy="38" r="3" fill="#e0647d" />
-        <circle cx="50" cy="31" r="3" fill="#7fb3e8" />
-        <circle cx="62" cy="38" r="3" fill="#8fd18a" />
-      </g>
-    );
-  } else if (key.includes('wreath') || key.includes('花環') || key.includes('花圈')) {
-    art = (
-      <g>
-        <path d="M22 50 C22 26 34 15 50 15 C66 15 78 26 78 50" fill="none" stroke="#7f9b5c" strokeWidth="8" strokeLinecap="round" />
-        {[26, 34, 42, 50, 58, 66, 74].map((x, index) => (
-          <ellipse
-            key={x}
-            cx={x}
-            cy={24 + (index % 2) * 7}
-            rx="5"
-            ry="3.4"
-            fill={index % 2 ? '#b9a0e0' : '#a48ad6'}
-            stroke="#8f76c4"
-            strokeWidth="1.2"
-          />
-        ))}
-        <circle cx="22" cy="50" r="4" fill="#8f76c4" />
-        <circle cx="78" cy="50" r="4" fill="#8f76c4" />
-      </g>
-    );
-  } else if (key.includes('antler') || key.includes('鹿角')) {
-    art = (
-      <g>
-        <path
-          d="M36 34 C28 26 26 16 30 8 C32 16 36 20 40 22 C36 16 36 8 40 2 C40 10 44 16 48 20"
-          fill="none"
-          stroke="#8a5f3c"
-          strokeWidth="4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M64 34 C72 26 74 16 70 8 C68 16 64 20 60 22 C64 16 64 8 60 2 C60 10 56 16 52 20"
-          fill="none"
-          stroke="#8a5f3c"
-          strokeWidth="4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <ellipse cx="34" cy="38" rx="9" ry="6.5" fill="#c99a6d" stroke={INK} strokeWidth="2.2" />
-        <ellipse cx="66" cy="38" rx="9" ry="6.5" fill="#c99a6d" stroke={INK} strokeWidth="2.2" />
-      </g>
-    );
-  } else if (key.includes('goggle') || key.includes('護目鏡') || key.includes('snow') || key.includes('雪山') || key.includes('毛帽')) {
-    // 雪山探險＝護目鏡毛帽；銀色護目鏡＝未來感單獨護目鏡
-    const withBeanie = key.includes('snow') || key.includes('雪山') || key.includes('毛帽');
-    art = withBeanie ? (
-      <g>
-        <path d="M22 46 C22 24 34 14 50 14 C66 14 78 24 78 46 Z" fill="#eef4fb" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
-        <rect x="19" y="41" width="62" height="12" rx="6" fill="#cfd9e6" stroke={INK} strokeWidth="2.2" />
-        <circle cx="50" cy="14" r="5.5" fill="#f7fbff" stroke={INK} strokeWidth="2" />
-        <circle cx="36" cy="57" r="9" fill="#cfe6f5" stroke="#7c8fa0" strokeWidth="2.6" />
-        <circle cx="64" cy="57" r="9" fill="#cfe6f5" stroke="#7c8fa0" strokeWidth="2.6" />
-        <path d="M45 57 H55" stroke="#7c8fa0" strokeWidth="2.6" strokeLinecap="round" />
-      </g>
-    ) : (
-      <g>
-        <path d="M18 44 C26 34 74 34 82 44" fill="none" stroke="#9aa8b4" strokeWidth="4" strokeLinecap="round" />
-        <circle cx="34" cy="50" r="14" fill="#d9ecf8" stroke="#9aa8b4" strokeWidth="3" />
-        <circle cx="66" cy="50" r="14" fill="#d9ecf8" stroke="#9aa8b4" strokeWidth="3" />
-        <circle cx="29" cy="45" r="4" fill="#ffffff" opacity="0.9" />
-        <circle cx="61" cy="45" r="4" fill="#ffffff" opacity="0.9" />
-        <path d="M48 50 H52" stroke="#9aa8b4" strokeWidth="3" strokeLinecap="round" />
-        <path d="M80 44 L90 40 M20 44 L10 40" stroke="#c9d3da" strokeWidth="3" strokeLinecap="round" />
-      </g>
-    );
-  } else if (
+    } else if (
     key.includes('tenugui') ||
     key.includes('手拭') ||
     key.includes('頭巾') ||
@@ -475,120 +348,34 @@ export function HeadwearPreviewSvg({ id, name = '', className = 'h-full w-full' 
     key.includes('頭帶') ||
     key.includes('鉢巻')
   ) {
-    // 橫綁額頭和風頭帶＋側邊布結；小江戶頭巾用藏青色布巾配白色紋樣
+    // 橫綁額頭和風頭帶＋側邊布結（精準對齊 cy=62 圓臉額頭）
     const tenugui = key.includes('tenugui') || key.includes('手拭') || key.includes('頭巾');
     const band = tenugui ? '#3f6fa8' : '#c34a3e';
     art = (
       <g>
-        <path d="M22 50 C24 30 36 19 50 19 C64 19 76 30 78 50" fill="none" stroke={band} strokeWidth="9" strokeLinecap="round" />
-        <path d="M24 46 L13 52 L18 63 L28 57 Z" fill={band} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-        {tenugui && [36, 50, 64].map((x) => <path key={x} d={`M${x} 24 l2 12`} stroke="#f4f7fb" strokeWidth="1.6" strokeLinecap="round" />)}
-        {!tenugui && <circle cx="50" cy="26" r="4" fill="#f8ecdf" stroke={INK} strokeWidth="1.4" />}
-      </g>
-    );
-  } else if (key.includes('桶') || key.includes('bucket')) {
-    // 溫泉小木桶頭飾＋熱氣
-    art = (
-      <g>
-        <path d="M28 26 L72 26 L65 56 L35 56 Z" fill="#d8b183" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
-        <rect x="25" y="21" width="50" height="9" rx="4.5" fill="#c39a68" stroke={INK} strokeWidth="2.2" />
-        <path d="M31 40 L69 40" stroke="#a97f52" strokeWidth="3" />
         <path
-          d="M40 17 C38 11 44 9 42 3 M53 15 C51 9 57 7 55 1 M66 17 C64 11 70 9 68 3"
-          stroke="#cfd9e6"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-      </g>
-    );
-  } else if (key.includes('straw') || key.includes('草帽') || key.includes('斗笠') || key.includes('bamboo') || key.includes('竹笠')) {
-    art = (
-      <g>
-        <ellipse cx="50" cy="42" rx="42" ry="13" fill="#e5b267" stroke={INK} strokeWidth="2.6" />
-        <path d="M30 42 C32 21 40 13 50 13 C60 13 68 21 70 42 Z" fill="#eec37f" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
-        <rect x="30" y="36" width="40" height="7" rx="3.5" fill="#b5473c" stroke={INK} strokeWidth="1.8" />
-      </g>
-    );
-  } else if (key.includes('eboshi') || key.includes('烏帽子')) {
-    art = (
-      <g>
-        <path d="M33 46 C33 25 39 11 50 11 C61 11 67 25 67 46 Z" fill="#1d1c24" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
-        <path d="M26 46 C34 52 66 52 74 46 L72 55 C64 59 36 59 28 55 Z" fill="#23222b" stroke={INK} strokeWidth="2" />
-        <circle cx="50" cy="17" r="3" fill="#c9a54a" />
-        <circle cx="42" cy="30" r="1.6" fill="#e2c74a" />
-        <circle cx="58" cy="26" r="1.4" fill="#e2c74a" />
-      </g>
-    );
-  } else if (key.includes('hood') || key.includes('面罩')) {
-    art = (
-      <g>
-        <path
-          d="M20 54 C20 28 34 16 50 16 C66 16 80 28 80 54 C80 60 78 64 76 68 H24 C22 64 20 60 20 54 Z"
-          fill="#232733"
+          d="M26 51 Q50 47 74 51 L74 59 Q50 55 26 59 Z"
+          fill={band}
           stroke={INK}
-          strokeWidth="2.6"
+          strokeWidth="2.4"
           strokeLinejoin="round"
         />
-        <rect x="24" y="48" width="52" height="14" rx="7" fill={SKIN} stroke={INK} strokeWidth="2" />
-        <circle cx="40" cy="55" r="2.6" fill="#2c2731" />
-        <circle cx="60" cy="55" r="2.6" fill="#2c2731" />
-      </g>
-    );
-  } else if (key.includes('topknot') || key.includes('髮髻')) {
-    art = (
-      <g>
-        <circle cx="50" cy="22" r="10" fill="#2b2730" stroke={INK} strokeWidth="2.4" />
-        <rect x="42" y="30" width="16" height="6" rx="3" fill="#d9a04f" stroke={INK} strokeWidth="1.8" />
-      </g>
-    );
-  } else if (key.includes('momiji') || key.includes('紅葉')) {
-    art = (
-      <g>
         <path
-          d="M66 10 L72 18 L82 15 L78 25 L88 30 L78 34 L80 44 L70 38 L62 46 L60 34 L50 32 L58 25 L54 15 L64 19 Z"
-          fill="#e2582f"
+          d="M74 55 L87 48 L84 56 L89 62 L74 58 Z"
+          fill={band}
           stroke={INK}
           strokeWidth="2.2"
           strokeLinejoin="round"
         />
-        <path d="M64 34 L58 48" stroke="#8a5a3b" strokeWidth="2.6" strokeLinecap="round" />
+        <circle cx="74" cy="55" r="4.2" fill={band} stroke={INK} strokeWidth="2.2" />
+        {tenugui &&
+          [38, 50, 62].map((x) => (
+            <path key={x} d={`M${x} 50 l2 7`} stroke="#f4f7fb" strokeWidth="1.8" strokeLinecap="round" />
+          ))}
+        {!tenugui && <circle cx="50" cy="53" r="3.5" fill="#f8ecdf" stroke={INK} strokeWidth="1.5" />}
       </g>
     );
-  } else if (key.includes('wagashi') || key.includes('練切') || key.includes('菓子')) {
-    // 櫻花練切髮飾：三瓣和菓子＋葉片＋金箔點綴
-    art = (
-      <g>
-        {[-60, 0, 60].map((angle) => (
-          <ellipse key={angle} cx="64" cy="28" rx="9" ry="6" fill="#f7c3d2" stroke={INK} strokeWidth="1.8" transform={`rotate(${angle} 64 30)`} />
-        ))}
-        <path d="M52 40 Q46 48 50 56 Q58 52 60 44 Z" fill="#8aa86a" stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
-        <circle cx="64" cy="30" r="4" fill="#f3dd8e" stroke={INK} strokeWidth="1.6" />
-        <circle cx="76" cy="44" r="2.2" fill="#f4d16b" />
-        <circle cx="82" cy="36" r="1.6" fill="#f4d16b" />
-      </g>
-    );
-  } else {
-    // 櫻花髮飾（sakura-pin 等通用款）
-    art = (
-      <g>
-        {[0, 72, 144, 216, 288].map((angle) => (
-          <ellipse key={angle} cx="66" cy="30" rx="8" ry="5" fill="#f4a6bd" stroke={INK} strokeWidth="1.8" transform={`rotate(${angle} 66 30)`} />
-        ))}
-        <circle cx="66" cy="30" r="4" fill="#f6d76b" stroke={INK} strokeWidth="1.6" />
-        <path d="M60 36 L50 48" stroke="#c9a24d" strokeWidth="2.6" strokeLinecap="round" />
-        <circle cx="49" cy="50" r="3" fill="#f6d76b" stroke={INK} strokeWidth="1.4" />
-      </g>
-    );
-  }
 
-  return (
-    <Svg className={className}>
-      <g opacity="0.5">
-        <circle cx="50" cy="62" r="24" fill={SKIN} stroke={INK} strokeWidth="2" />
-      </g>
-      {art}
-    </Svg>
-  );
 }
 
 /**
