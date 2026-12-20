@@ -1417,7 +1417,6 @@ function CanalAdventurer({ actor, moving, direction, appearance, pose, celebrate
   const root = useRef<THREE.Group>(null);
   const state = useRef({ moving: false });
   const { camera } = useThree();
-  const faceFront = Boolean(tasting) || photoMode || pose !== 'none' || (Boolean(heldFood) && !moving.current);
   useFrame(({ clock }, delta) => {
     if (!root.current) return;
     const time = clock.elapsedTime;
@@ -1425,6 +1424,7 @@ function CanalAdventurer({ actor, moving, direction, appearance, pose, celebrate
     root.current.position.copy(actor.current);
     root.current.position.y += moving.current ? Math.abs(Math.sin(time * 11)) * 0.04 : 0;
     if (pose === 'cheer' && !moving.current) root.current.position.y += Math.abs(Math.sin(time * 4.4)) * 0.1;
+    const faceFront = Boolean(tasting) || photoMode || pose !== 'none' || (Boolean(heldFood) && !moving.current);
     if (faceFront) {
       // 試吃與拍照時面向鏡頭，方便拍下正臉與手上的美食。
       const target = Math.atan2(camera.position.x - actor.current.x, camera.position.z - actor.current.z);
