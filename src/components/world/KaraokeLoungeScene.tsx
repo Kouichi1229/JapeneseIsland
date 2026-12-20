@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Html, OrbitControls } from '@react-three/drei';
+import { GameIcon } from '../ui/GameIcons';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { OrbitControls as Controls } from 'three-stdlib';
@@ -271,7 +272,7 @@ function Stage({ onOpenKaraoke, showLabel }: { onOpenKaraoke: () => void; showLa
       </mesh>
       {showLabel && <Html position={[0, 2.1, 0]} center distanceFactor={14} zIndexRange={[10, 0]}>
         <button type="button" className="karaoke-stage-label" onClick={(event) => { event.stopPropagation(); onOpenKaraoke(); }}>
-          🎤 紅白歌合戰主舞台<small>點擊／走近按 E 開始卡拉 OK</small>
+          <GameIcon name="mic" size={14} /> 紅白歌合戰主舞台<small>點擊／走近按 E 開始卡拉 OK</small>
         </button>
       </Html>}
     </group>
@@ -331,7 +332,7 @@ function SpotHalo({ spot, position, visited }: { spot: IslandSpot; position: [nu
       </mesh>
     </group>
     <Html position={[0, 1.5, 0]} center distanceFactor={18} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
-      <span className={`karaoke-spot-label ${visited ? 'visited' : ''}`}>{visited ? '✅' : '📸'} {spot.name}</span>
+      <span className={`karaoke-spot-label ${visited ? 'visited' : ''}`}>{visited ? <GameIcon name="check" size={12} /> : <GameIcon name="camera" size={12} />} {spot.name}</span>
     </Html>
   </group>;
 }
@@ -424,7 +425,7 @@ export default function KaraokeLoungeScene({
       onOpenKaraoke();
       return;
     }
-    onNpcMessage('🎤 走近紅白歌合戰主舞台（前方金色麥克風）就能開始卡拉 OK 練唱！');
+    onNpcMessage('走近紅白歌合戰主舞台（前方金色麥克風）就能開始卡拉 OK 練唱！');
     walkTarget.current = new THREE.Vector3(0, 0, STAGE_Z + 3.4);
   }, [onNpcMessage, onOpenKaraoke]);
 
@@ -521,7 +522,7 @@ export default function KaraokeLoungeScene({
     if (stageNow !== nearStageRef.current) {
       nearStageRef.current = stageNow;
       setNearStage(stageNow);
-      if (stageNow) onNpcMessage('🎤 舞台就在眼前！按 E 或點擊金色麥克風開始卡拉 OK。');
+      if (stageNow) onNpcMessage('舞台就在眼前！按 E 或點擊金色麥克風開始卡拉 OK。');
     }
 
     let nearestNpc: number | null = null;
@@ -531,7 +532,7 @@ export default function KaraokeLoungeScene({
     if (nearestNpc !== nearNpcRef.current) {
       nearNpcRef.current = nearestNpc;
       setNearNpc(nearestNpc);
-      if (nearestNpc !== null) onNpcMessage(`🗣️ ${NPC_STYLES[nearestNpc].line}`);
+      if (nearestNpc !== null) onNpcMessage(NPC_STYLES[nearestNpc].line);
     }
 
     const current = controls.current;
@@ -582,7 +583,7 @@ export default function KaraokeLoungeScene({
     <FloorClickCatcher onClick={walkTo} />
     <LoungeDancer actor={actor} moving={moving} direction={direction} appearance={appearance} />
     {nearStage && showLabels && <Html position={[0, 2.1, STAGE_Z + 2.4]} center distanceFactor={12} zIndexRange={[12, 0]} style={{ pointerEvents: 'auto' }}>
-      <button type="button" className="karaoke-stage-prompt" onClick={onOpenKaraoke}>🎤 按 E 開始卡拉 OK</button>
+      <button type="button" className="karaoke-stage-prompt" onClick={onOpenKaraoke}><GameIcon name="mic" size={14} /> 按 E 開始卡拉 OK</button>
     </Html>}
   </>;
 }

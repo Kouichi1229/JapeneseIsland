@@ -5,6 +5,7 @@ import { Noto_Sans_TC } from 'next/font/google';
 import ThemeSwitcher from '../components/layout/ThemeSwitcher';
 import SupportNav from '../components/layout/SupportNav';
 import LandscapeGate from '../components/ui/LandscapeGate';
+import { GameIcon } from '../components/ui/GameIcons';
 import { BgmProvider } from '../components/audio/BgmManager';
 import brandIcon from './icon.png';
 
@@ -58,7 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <p>以語意主題群島串連 N5～N1 的日語學習平台。學習進度、金幣、名產收藏與穿搭解鎖皆儲存在你的瀏覽器（localStorage）與 JLI1- 存檔代碼中。</p>
             </div>
             <details className="license-box">
-              <summary>📜 開源資料來源與授權宣告（Open Data Attribution）</summary>
+              <summary className="inline-flex items-center gap-1.5"><GameIcon name="scroll" size={15} />開源資料來源與授權宣告（Open Data Attribution）</summary>
               <ul>
                 <li>
                   <a href="https://github.com/jkindrix/japanese-language-data" target="_blank" rel="noreferrer noopener">jkindrix/japanese-language-data</a>

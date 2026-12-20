@@ -12,6 +12,7 @@ import { useProgress } from '../../hooks/useProgress';
 import { YATAI_FOOD_INFO, type YataiFoodId } from './CanalYataiArt';
 import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
 import type { DailyTreasureSpot } from '../../utils/dailyTreasure';
+import { GameIcon, EmojiIcon, type GameIconName } from '../ui/GameIcons';
 
 const PALETTES = [
   ['#ffd166', '#ff8fab', '#ff5d73'],
@@ -21,17 +22,17 @@ const PALETTES = [
 ];
 const SHAPES: CanalFireworkShape[] = ['chrysanthemum', 'willow', 'heart'];
 
-const PHOTO_POSES: { value: CharacterPose; icon: string; label: string }[] = [
-  { value: 'none', icon: '🧍', label: '站立' },
-  { value: 'sit', icon: '🧺', label: '野餐' },
-  { value: 'cheer', icon: '🙌', label: '萬歲' },
-  { value: 'peace', icon: '✌️', label: '比 Ya' },
+const PHOTO_POSES: { value: CharacterPose; icon: GameIconName; label: string }[] = [
+  { value: 'none', icon: 'hiker', label: '站立' },
+  { value: 'sit', icon: 'bag', label: '野餐' },
+  { value: 'cheer', icon: 'sparkle', label: '萬歲' },
+  { value: 'peace', icon: 'face', label: '比 Ya' },
 ];
 
-const MOODS: { value: WorldTheme; icon: string; label: string }[] = [
-  { value: 'day', icon: '☀️', label: '白天' },
-  { value: 'sunset', icon: '🌅', label: '黃昏' },
-  { value: 'night', icon: '🌙', label: '黑夜' },
+const MOODS: { value: WorldTheme; icon: GameIconName; label: string }[] = [
+  { value: 'day', icon: 'sun', label: '白天' },
+  { value: 'sunset', icon: 'sunset', label: '黃昏' },
+  { value: 'night', icon: 'moon', label: '黑夜' },
 ];
 
 export default function CanalIslandWalk({
@@ -110,7 +111,7 @@ export default function CanalIslandWalk({
       position: [Math.random() * 22 - 11, 26 + Math.random() * 8, Math.random() * 44 - 8],
     };
     setBursts((current) => [...current.slice(-5), burst]);
-    setNotice('🎆 和風煙火升空！抬頭欣賞夜空～');
+    setNotice('和風煙火升空！抬頭欣賞夜空～');
     timers.current.push(window.setTimeout(() => setNotice(''), 3200));
     playFireworkSound();
     timers.current.push(window.setTimeout(() => setBursts((current) => current.filter((item) => item.id !== id)), 2800));
@@ -133,7 +134,7 @@ export default function CanalIslandWalk({
       setTasting({ id, key: tasteKey });
       setCultureCard({ id, firstTaste: result.firstTaste });
       if (result.firstTaste) {
-        setNotice(`🪙 首次試吃 ${info.label} +5 金幣！`);
+        setNotice(`首次試吃 ${info.label} +5 金幣！`);
         timers.current.push(window.setTimeout(() => setNotice(''), 2600));
       }
       if (result.completed) {
@@ -197,12 +198,12 @@ export default function CanalIslandWalk({
     {themeFading && <div className="canal-theme-fade" aria-hidden="true" />}
 
     {!photoMode && <div className="canal-topbar" role="group" aria-label="運河島時段氛圍控制列">
-      <button type="button" className="canal-topbar-back" onClick={onBack}>← 返回</button>
+      <button type="button" className="canal-topbar-back" onClick={onBack}><GameIcon name="arrowLeft" size={13} /> 返回</button>
       <span className="canal-topbar-progress" aria-label={`景點打卡 ${visitedCount} / ${island.spots.length}`}>
-        📸 <b>{visitedCount}</b>/{island.spots.length}
+        <GameIcon name="camera" size={13} /> <b>{visitedCount}</b>/{island.spots.length}
       </span>
       <span className="canal-topbar-progress" aria-label={`祭典屋台試吃 ${yataiTastings.length} / 4`}>
-        🍡 <b>{yataiTastings.length}</b>/4
+        <GameIcon name="dango" size={13} /> <b>{yataiTastings.length}</b>/4
       </span>
       <div className="canal-season-capsule" role="group" aria-label="時段氛圍切換">
         {MOODS.map((option) => <button
@@ -211,24 +212,24 @@ export default function CanalIslandWalk({
           className={`canal-season-chip ${theme === option.value ? 'active' : ''}`}
           aria-pressed={theme === option.value}
           aria-label={`切換${option.label}氛圍`}
-          title={`${option.icon} ${option.label}`}
+          title={option.label}
           onClick={() => chooseMood(option.value)}
         >
-          <span aria-hidden="true">{option.icon}</span>
+          <span aria-hidden="true"><GameIcon name={option.icon} size={14} /></span>
           <span className="canal-mood-label">{option.label}</span>
         </button>)}
       </div>
-      <button type="button" className="canal-topbar-icon" onClick={launchFirework} aria-label="施放和風煙火" title="🎆 施放和風煙火">🎆</button>
-      <button type="button" className="canal-topbar-icon" onClick={togglePhoto} aria-label="進入網美拍照模式" title="📸 網美拍照模式">📸</button>
+      <button type="button" className="canal-topbar-icon" onClick={launchFirework} aria-label="施放和風煙火" title="施放和風煙火"><GameIcon name="firework" size={17} /></button>
+      <button type="button" className="canal-topbar-icon" onClick={togglePhoto} aria-label="進入網美拍照模式" title="網美拍照模式"><GameIcon name="camera" size={17} /></button>
     </div>}
 
     {!photoMode && notice && <p className="canal-notice" role="status">{notice}</p>}
 
-    {photoMode && <button type="button" className="canal-photo-exit" onClick={togglePhoto}>✕ 退出拍照</button>}
+    {photoMode && <button type="button" className="canal-photo-exit" onClick={togglePhoto}><GameIcon name="close" size={13} /> 退出拍照</button>}
 
     {photoMode && <div className="canal-photo-bar" role="group" aria-label="拍照姿勢選擇">
       <div className="canal-photo-title">
-        <strong>📸 網美拍照模式</strong>
+        <strong className="inline-flex items-center gap-1.5"><GameIcon name="camera" size={15} />網美拍照模式</strong>
         <span>選擇姿勢，拿起屋台美食一起入鏡</span>
       </div>
       <div className="canal-pose-row">
@@ -239,21 +240,21 @@ export default function CanalIslandWalk({
           aria-pressed={photoPose === item.value}
           onClick={() => setPhotoPose(item.value)}
         >
-          <b aria-hidden="true">{item.icon}</b>
+          <b aria-hidden="true"><GameIcon name={item.icon} size={18} /></b>
           <span>{item.label}</span>
         </button>)}
       </div>
     </div>}
 
     {festivalBanner && <div className="absolute left-1/2 top-[calc(54px+env(safe-area-inset-top))] z-[40] w-[min(92vw,560px)] -translate-x-1/2 rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-rose-100 via-amber-50 to-emerald-100 p-3 text-center shadow-[0_18px_50px_rgba(120,70,20,.35)]">
-      <p className="text-sm font-black text-rose-600">🎉 祭典屋台 4/4 全制霸！</p>
-      <p className="mt-1 text-xs font-bold leading-relaxed text-stone-700">解鎖限定頭飾「🍎 祭典亮晶晶蘋果糖髮飾」，已存入衣櫃頭飾分頁，可以立刻佩戴。</p>
+      <p className="text-sm font-black text-rose-600"><GameIcon name="sparkle" size={14} /> 祭典屋台 4/4 全制霸！</p>
+      <p className="mt-1 text-xs font-bold leading-relaxed text-stone-700">解鎖限定頭飾「祭典亮晶晶蘋果糖髮飾」，已存入衣櫃頭飾分頁，可以立刻佩戴。</p>
     </div>}
 
     {!photoMode && cultureCard && <div className="absolute bottom-24 left-1/2 z-[32] w-[min(92vw,540px)] -translate-x-1/2 sm:bottom-6">
       <div className="rounded-2xl border border-amber-200 bg-[#fffaf0]/95 p-3 text-left shadow-[0_16px_40px_rgba(90,60,20,.3)] backdrop-blur">
         <div className="flex items-start gap-2">
-          <span className="text-2xl leading-none" aria-hidden="true">{YATAI_FOOD_INFO[cultureCard.id].emoji}</span>
+          <span className="text-2xl leading-none" aria-hidden="true"><EmojiIcon emoji={YATAI_FOOD_INFO[cultureCard.id].emoji} size={24} /></span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
               <strong className="text-sm text-stone-800">{YATAI_FOOD_INFO[cultureCard.id].label}</strong>
@@ -267,8 +268,8 @@ export default function CanalIslandWalk({
                 type="button"
                 className="rounded-full border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-black text-amber-700 shadow-sm active:scale-95"
                 onClick={() => speakJapanese(`${YATAI_FOOD_INFO[cultureCard.id].japanese}、${YATAI_FOOD_INFO[cultureCard.id].reading}`)}
-              >🔊 發音</button>
-              {cultureCard.firstTaste && <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-black text-amber-800">🪙 首次試吃 +5 金幣</span>}
+              ><GameIcon name="sound" size={12} /> 發音</button>
+              {cultureCard.firstTaste && <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-black text-amber-800 inline-flex items-center gap-1"><GameIcon name="coin" size={11} />首次試吃 +5 金幣</span>}
               <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-black text-rose-500">{YATAI_FOOD_INFO[cultureCard.id].onomatopoeia}</span>
             </div>
           </div>
@@ -283,7 +284,7 @@ export default function CanalIslandWalk({
     </div>}
 
     {!photoMode && !hintDismissed && <p className="walk-hint canal-walk-hint">
-      <span>⌨️ WASD／方向鍵移動 · 🖱️ 點擊步道自動走 · 🌉 小木橋可跨越兩岸 · E 互動</span>
+      <span className="inline-flex items-center gap-1"><GameIcon name="list" size={12} /> WASD／方向鍵移動 · <GameIcon name="target" size={12} /> 點擊步道自動走 · <GameIcon name="map" size={12} /> 小木橋可跨越兩岸 · E 互動</span>
       <button type="button" onClick={() => setHintDismissed(true)} aria-label="關閉操作提示">×</button>
     </p>}
 
@@ -319,7 +320,7 @@ export default function CanalIslandWalk({
     </div>}
 
     {mobile && !photoMode && <button type="button" className={`mobile-action ${treasureNear ? 'is-treasure' : ''}`} aria-label={treasureNear ? '撿取金色寶物' : '互動或前往最近的景點'} onClick={() => onAction?.()}>
-      {treasureNear ? '✨' : '⭕'}<span>{treasureNear ? '撿取寶物' : '互動'}</span>
+      {treasureNear ? <GameIcon name="sparkle" size={20} /> : <GameIcon name="target" size={20} />}<span>{treasureNear ? '撿取寶物' : '互動'}</span>
     </button>}
 
     <OrientationHint className="orientation-hint-walk" />

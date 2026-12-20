@@ -40,10 +40,8 @@ const JP_SANS = [
 ];
 
 const HAND_FONT = [
-  'Klee One',
-  'Yomogi',
-  'Zen Kurenaido',
-  'Hiragino Maru Gothic ProN',
+  'JLI TC Hei Glyph',
+  'JLI TC Hei Hint',
   'Noto Sans TC',
   'var(--font-noto-tc)',
   'PingFang TC',
@@ -51,6 +49,10 @@ const HAND_FONT = [
   'Heiti TC',
   'Noto Sans CJK TC',
   'Source Han Sans TC',
+  'Klee One',
+  'Yomogi',
+  'Zen Kurenaido',
+  'Hiragino Maru Gothic ProN',
   'Yu Gothic',
   'cursive',
 ];

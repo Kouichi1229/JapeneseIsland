@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { kanaChartData } from '../../data/kanaChartData';
+import { GameIcon } from '../ui/GameIcons';
 import {
   playKanaPronunciation,
   primeKanaAudio,
@@ -39,9 +40,9 @@ const STORAGE_KEY = 'jli-kana-writing-done';
 const INK = 'rgba(38, 34, 30, 0.92)';
 
 const HINTS: Record<KanaAudioError, string> = {
-  blocked: '🔇 瀏覽器阻擋了發音播放，請關閉手機靜音模式後再點一次',
-  'no-voice': '🔇 此裝置沒有日語語音包，暫以提示音代替發音',
-  'file-error': '🔇 發音檔播放失敗，請確認網路後再點一次',
+  blocked: '瀏覽器阻擋了發音播放，請關閉手機靜音模式後再點一次',
+  'no-voice': '此裝置沒有日語語音包，暫以提示音代替發音',
+  'file-error': '發音檔播放失敗，請確認網路後再點一次',
 };
 
 function loadDoneKeys(): string[] {
@@ -349,7 +350,7 @@ export default function KanaWritingPractice({ kana, onSelectKana }: KanaWritingP
 
   const finish = () => {
     if (!strokesRef.current.length) {
-      showHint('✍️ 先在字帖上描一筆，再蓋上「練字達成」印章吧！');
+      showHint('先在字帖上描一筆，再蓋上「練字達成」印章吧！');
       return;
     }
     stampRef.current = true;
@@ -366,7 +367,7 @@ export default function KanaWritingPractice({ kana, onSelectKana }: KanaWritingP
         // 無痕模式可能無法寫入，忽略即可。
       }
     }
-    showHint('🔴 蓋章完成！這個假名已記錄在字帖進度中。');
+    showHint('蓋章完成！這個假名已記錄在字帖進度中。');
   };
 
   return (
@@ -374,7 +375,7 @@ export default function KanaWritingPractice({ kana, onSelectKana }: KanaWritingP
       <header className="kana-writing-head">
         <div>
           <p className="eyebrow">KANA CALLIGRAPHY</p>
-          <h3>✍️ 假名字帖描紅練習</h3>
+          <h3 className="inline-flex items-center gap-1.5"><GameIcon name="pencil" size={16} />假名字帖描紅練習</h3>
           <p className="kana-writing-lead">用滑鼠或手指沿著半透明假名描紅，完成後蓋上「練字達成」印章。</p>
         </div>
         <div className="kana-writing-script" role="group" aria-label="假名種類">
@@ -399,7 +400,7 @@ export default function KanaWritingPractice({ kana, onSelectKana }: KanaWritingP
           aria-pressed={showGuide}
           onClick={() => setShowGuide((value) => !value)}
         >
-          {showGuide ? '🖌️ 顯示描紅底字（初學）' : '🧠 隱藏底字（默寫挑戰）'}
+          {showGuide ? <><GameIcon name="pencil" size={13} /> 顯示描紅底字（初學）</> : <><GameIcon name="bulb" size={13} /> 隱藏底字（默寫挑戰）</>}
         </button>
         <span className="kana-writing-progress">已練完 {doneCount} / {PRACTICE_KANA.length} 個假名</span>
       </div>
@@ -409,7 +410,7 @@ export default function KanaWritingPractice({ kana, onSelectKana }: KanaWritingP
           <div className="kana-writing-kana">
             <strong lang="ja" className="font-jp">{displayKana}</strong>
             <span>{current.romaji}</span>
-            {isDone && <em className="kana-writing-check">✓ 已完成</em>}
+            {isDone && <em className="kana-writing-check inline-flex items-center gap-1"><GameIcon name="check" size={11} />已完成</em>}
           </div>
           <canvas
             ref={canvasRef}
@@ -423,16 +424,16 @@ export default function KanaWritingPractice({ kana, onSelectKana }: KanaWritingP
             onPointerLeave={endStroke}
             onContextMenu={(event) => event.preventDefault()}
           />
-          {stamped && <span className="kana-writing-stamp-note">🔴 練字達成</span>}
+          {stamped && <span className="kana-writing-stamp-note inline-flex items-center gap-1"><GameIcon name="medal" size={11} />練字達成</span>}
         </div>
 
         <aside className="kana-writing-side">
           <div className="kana-writing-actions">
             <button type="button" onClick={() => goTo(-1)}>← 上一個</button>
             <button type="button" onClick={() => goTo(1)}>下一個 →</button>
-            <button type="button" onClick={clearCanvas}>🧽 清除重寫</button>
-            <button type="button" onClick={speak} className={playing ? 'active' : ''}>🔊 聽發音</button>
-            <button type="button" className="primary" onClick={finish}>🔴 完成練字</button>
+            <button type="button" onClick={clearCanvas}><GameIcon name="rotate" size={13} /> 清除重寫</button>
+            <button type="button" onClick={speak} className={playing ? 'active' : ''}><GameIcon name="sound" size={13} /> 聽發音</button>
+            <button type="button" className="primary" onClick={finish}><GameIcon name="check" size={13} /> 完成練字</button>
           </div>
 
           <div className="kana-writing-picker" role="group" aria-label="選擇假名">
@@ -450,7 +451,7 @@ export default function KanaWritingPractice({ kana, onSelectKana }: KanaWritingP
                 >
                   <strong lang="ja" className="font-jp">{item[script]}</strong>
                   <small>{item.romaji}</small>
-                  {doneKeys.includes(key) && <i aria-hidden="true">✓</i>}
+                  {doneKeys.includes(key) && <i aria-hidden="true"><GameIcon name="check" size={10} /></i>}
                 </button>
               );
             })}

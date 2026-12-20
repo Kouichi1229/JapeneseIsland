@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { islandShops } from '../../data/islandShops';
 import { islands } from '../../data/islands';
 import { SouvenirPreviewSvg } from '../avatar/AvatarUiIcons';
+import { GameIcon } from '../ui/GameIcons';
 
 export default function SouvenirCollectionModal({ purchasedIds }: { purchasedIds: string[] }) {
   const owned = new Set(purchasedIds);
@@ -14,8 +15,8 @@ export default function SouvenirCollectionModal({ purchasedIds }: { purchasedIds
     <div className="souvenir-book-head">
       <div>
         <p className="eyebrow">JAPANESE SOUVENIR ILLUSTRATED GUIDE</p>
-        <h3>🎁 和風伴手禮插畫圖鑑冊</h3>
-        <p className="section-hint">走訪 14 座島嶼的 🏪 特產店，收集地方名產。未收藏時只看得見剪影與縣市提示；收藏後會點亮彩色插畫，蓋上紅色「御買上済」紀念章，點擊卡片即可展開日文單字、假名讀音與旅遊例句。</p>
+        <h3 className="inline-flex items-center gap-2"><GameIcon name="gift" size={18} />和風伴手禮插畫圖鑑冊</h3>
+        <p className="section-hint">走訪 14 座島嶼的特產店，收集地方名產。未收藏時只看得見剪影與縣市提示；收藏後會點亮彩色插畫，蓋上紅色「御買上済」紀念章，點擊卡片即可展開日文單字、假名讀音與旅遊例句。</p>
       </div>
       <div className="souvenir-book-progress" aria-label={`已收藏 ${owned.size} / ${islandShops.length}`}>
         <strong>{owned.size}<span> / {islandShops.length}</span></strong>
@@ -35,7 +36,7 @@ export default function SouvenirCollectionModal({ purchasedIds }: { purchasedIds
             <span className="souvenir-art-index">{String(index + 1).padStart(2, '0')}</span>
             {got
               ? <span className="souvenir-stamp">御買上済</span>
-              : <span className="souvenir-art-lock" aria-hidden="true">🔒</span>}
+              : <span className="souvenir-art-lock" aria-hidden="true"><GameIcon name="lock" size={18} /></span>}
           </div>
           <div className="souvenir-tile-body">
             <strong>{got ? shop.souvenir.chineseName : '？？？'}</strong>
@@ -52,11 +53,11 @@ export default function SouvenirCollectionModal({ purchasedIds }: { purchasedIds
               <p className="font-jp" lang="ja">{shop.souvenir.exampleJa}</p>
               <small>{shop.souvenir.exampleZh}</small>
             </div>
-            <small className="souvenir-detail-source">🏪 {shop.shopName} · {shop.prefecture}</small>
+            <small className="souvenir-detail-source inline-flex items-center gap-1"><GameIcon name="shop" size={12} />{shop.shopName} · {shop.prefecture}</small>
           </> : <>
-            <p className="souvenir-detail-locked-title">🔒 這件名產還藏在 {shop.prefecture}</p>
+            <p className="souvenir-detail-locked-title inline-flex items-center gap-1.5"><GameIcon name="lock" size={14} />這件名產還藏在 {shop.prefecture}</p>
             <p className="souvenir-detail-desc">前往島上的「{shop.shopName}」，以 {shop.souvenir.price} 金幣收藏後，就能點亮彩色插畫，並蓋上「御買上済」旅遊紀念章。</p>
-            <small className="souvenir-detail-source">🏝️ {island?.name ?? shop.islandId} · {shop.prefecture}</small>
+            <small className="souvenir-detail-source inline-flex items-center gap-1"><GameIcon name="island" size={12} />{island?.name ?? shop.islandId} · {shop.prefecture}</small>
           </>}
         </div>}
       </article>;

@@ -30,6 +30,7 @@ import { AppleCandyHairpinPreview } from './CanalYataiArt';
 import SouvenirCollectionModal from '../shop/SouvenirCollectionModal';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
 import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
+import { GameIcon } from '../ui/GameIcons';
 
 /** 展示台背景調色：base 為主要底色，glow／rim 疊出柔和光暈與邊緣。 */
 const STAGE_THEMES = [
@@ -146,7 +147,7 @@ function CosmeticCard({
   >
     <span className="cosmetic-card-thumb relative block h-16 w-full overflow-hidden rounded-xl">
       {thumbnail}
-      {locked && <span className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-white/90 text-[11px] shadow-sm">🔒</span>}
+      {locked && <span className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-white/90 shadow-sm"><GameIcon name="lock" size={12} /></span>}
     </span>
     <span className="line-clamp-2 w-full text-center text-[11px] font-bold leading-tight">{label}</span>
     {locked && hint && <span className="line-clamp-2 w-full text-center text-[9px] font-medium leading-tight text-stone-500">{hint}</span>}
@@ -307,14 +308,14 @@ function PreviewStage({
       })}
       <ContactShadows position={[0, 0.005, 0]} opacity={0.35} scale={2.4} blur={2.4} far={1.2} resolution={256} color="#33422c" />
     </Canvas>
-    <div className="absolute right-2.5 top-2.5 z-[3] flex items-center gap-1.5 rounded-full bg-white/70 px-1.5 py-1 shadow-[0_2px_8px_#3e363922] backdrop-blur-[3px]" role="group" aria-label="展示台背景色調" onPointerDown={(event) => event.stopPropagation()}>
+    <div className="character-stage-swatches absolute left-2 top-1/2 z-[3] flex -translate-y-1/2 flex-col items-center gap-1.5 rounded-full bg-white/70 px-1 py-2 shadow-[0_2px_8px_#3e363922] backdrop-blur-[3px]" role="group" aria-label="展示台背景色調" onPointerDown={(event) => event.stopPropagation()}>
       {STAGE_THEMES.map((theme) => <button
         key={theme.id}
         type="button"
         title={`${theme.label}背景`}
         aria-label={`${theme.label}背景`}
         aria-pressed={stageTheme.id === theme.id}
-        className={`h-5 w-5 shrink-0 rounded-full border-2 border-[#4a3525]/30 p-0 transition-transform hover:scale-110 sm:h-6 sm:w-6 ${stageTheme.id === theme.id ? 'ring-2 ring-[#b8844f] ring-offset-1 ring-offset-white' : ''}`}
+        className={`character-stage-swatch h-4 w-4 shrink-0 rounded-full border-2 border-[#4a3525]/30 p-0 transition-transform hover:scale-110 sm:h-[18px] sm:w-[18px] ${stageTheme.id === theme.id ? 'ring-2 ring-[#b8844f] ring-offset-1 ring-offset-white' : ''}`}
         style={{ background: theme.base }}
         onClick={() => onStageThemeChange(theme.id)}
       />)}
@@ -394,10 +395,10 @@ export default function CharacterCustomizerModal({
   const copySaveCode = async () => {
     try {
       await navigator.clipboard.writeText(exportSaveCode());
-      setSaveNotice('✅ 已複製存檔代碼到剪貼簿！');
+      setSaveNotice('已複製存檔代碼到剪貼簿！');
     } catch {
       setSaveInput(exportSaveCode());
-      setSaveNotice('📋 已將存檔代碼顯示在下方欄位，請手動全選複製。');
+      setSaveNotice('已將存檔代碼顯示在下方欄位，請手動全選複製。');
     }
   };
 
@@ -405,10 +406,10 @@ export default function CharacterCustomizerModal({
     if (!saveInput.trim()) return;
     try {
       importProgress(saveInput);
-      setSaveNotice('🎉 存檔代碼匯入成功！進度、名產與裝扮已還原。');
+      setSaveNotice('存檔代碼匯入成功！進度、名產與裝扮已還原。');
       setSaveInput('');
     } catch {
-      setSaveNotice('❌ 存檔代碼格式無效，請確認完整貼上。');
+      setSaveNotice('存檔代碼格式無效，請確認完整貼上。');
     }
   };
 
@@ -442,11 +443,11 @@ export default function CharacterCustomizerModal({
   };
 
   const wardrobeTabs = [
-    { id: 'hair' as const, icon: '💇', label: '髮型與髮色' },
-    { id: 'face' as const, icon: '😊', label: '五官臉型' },
-    { id: 'headwear' as const, icon: '👒', label: '頭飾' },
-    { id: 'outfit' as const, icon: '👘', label: '服裝' },
-    { id: 'pet' as const, icon: '🐾', label: '小跟班' },
+    { id: 'hair' as const, icon: 'scissors' as const, label: '髮型與髮色' },
+    { id: 'face' as const, icon: 'face' as const, label: '五官臉型' },
+    { id: 'headwear' as const, icon: 'hat' as const, label: '頭飾' },
+    { id: 'outfit' as const, icon: 'yukata' as const, label: '服裝' },
+    { id: 'pet' as const, icon: 'paw' as const, label: '小跟班' },
   ];
 
   return <div className="daily-modal-backdrop customizer-backdrop" role="presentation" onClick={onClose}>
@@ -457,7 +458,7 @@ export default function CharacterCustomizerModal({
         <div className="customizer-stage-column">
           <header className="shrink-0 pr-9">
             <p className="eyebrow">ADVENTURER STUDIO · 免登入自動存檔</p>
-            <h2 id="customizer-title" className="!mb-1">👕 裝扮小人與收藏櫃</h2>
+            <h2 id="customizer-title" className="!mb-1 flex items-center gap-2"><GameIcon name="shirt" size={24} />裝扮小人與收藏櫃</h2>
           </header>
 
           <div className="customizer-stage-wrap">
@@ -473,14 +474,14 @@ export default function CharacterCustomizerModal({
 
         <div className="customizer-panel-column">
         <div className="customizer-meta">
-          <span>🪙 {progress.coins} 金幣</span>
-          <span>👗 已解鎖 {progress.unlockedCosmetics.length} / {COSMETIC_ITEMS.length} 件</span>
-          <span>🎁 名產 {purchasedSouvenirs.length} / {islandShops.length}</span>
+          <span className="inline-flex items-center gap-1"><GameIcon name="coin" size={15} />{progress.coins} 金幣</span>
+          <span className="inline-flex items-center gap-1"><GameIcon name="yukata" size={15} />已解鎖 {progress.unlockedCosmetics.length} / {COSMETIC_ITEMS.length} 件</span>
+          <span className="inline-flex items-center gap-1"><GameIcon name="gift" size={15} />名產 {purchasedSouvenirs.length} / {islandShops.length}</span>
         </div>
 
         <div className="customizer-tabs" role="tablist">
-          <button type="button" role="tab" aria-selected={tab === 'wardrobe'} className={`customizer-tab ${tab === 'wardrobe' ? 'active' : ''}`} onClick={() => setTab('wardrobe')}>🎒 衣櫃與配件</button>
-          <button type="button" role="tab" aria-selected={tab === 'souvenirs'} className={`customizer-tab ${tab === 'souvenirs' ? 'active' : ''}`} onClick={() => setTab('souvenirs')}>🎁 和風伴手禮圖鑑冊（{purchasedSouvenirs.length} / {islandShops.length}）</button>
+          <button type="button" role="tab" aria-selected={tab === 'wardrobe'} className={`customizer-tab ${tab === 'wardrobe' ? 'active' : ''}`} onClick={() => setTab('wardrobe')}><GameIcon name="bag" size={16} />衣櫃與配件</button>
+          <button type="button" role="tab" aria-selected={tab === 'souvenirs'} className={`customizer-tab ${tab === 'souvenirs' ? 'active' : ''}`} onClick={() => setTab('souvenirs')}><GameIcon name="gift" size={16} />和風伴手禮圖鑑冊（{purchasedSouvenirs.length} / {islandShops.length}）</button>
         </div>
 
         {tab === 'wardrobe' && <div className="customizer-category-tabs" role="tablist" aria-label="換裝分類">
@@ -492,7 +493,7 @@ export default function CharacterCustomizerModal({
             className={`customizer-category-tab ${wardrobeTab === item.id ? 'active' : ''}`}
             onClick={() => setWardrobeTab(item.id)}
           >
-            <span aria-hidden="true">{item.icon}</span>{item.label}
+            <GameIcon name={item.icon} size={15} />{item.label}
           </button>)}
         </div>}
 
@@ -617,18 +618,18 @@ export default function CharacterCustomizerModal({
           </div> : <SouvenirCollectionModal purchasedIds={purchasedSouvenirs} />}
 
         <details className="savecode-box customizer-savecode">
-          <summary>💾 存檔代碼 / 匯入</summary>
+          <summary className="inline-flex items-center gap-1.5"><GameIcon name="save" size={15} />存檔代碼 / 匯入</summary>
           <div className="savecode-actions mt-2">
-            <button type="button" className="tag" onClick={copySaveCode}>📋 複製存檔代碼</button>
+            <button type="button" className="tag" onClick={copySaveCode}><GameIcon name="copy" size={14} />複製存檔代碼</button>
             <input value={saveInput} onChange={(event) => setSaveInput(event.target.value)} placeholder="貼上 JLI1-... 存檔代碼還原進度" aria-label="存檔代碼" />
-            <button type="button" className="tag" onClick={applySaveCode}>📥 匯入</button>
+            <button type="button" className="tag" onClick={applySaveCode}><GameIcon name="download" size={14} />匯入</button>
           </div>
           {saveNotice && <p className="savecode-notice">{saveNotice}</p>}
         </details>
       </div>
 
           <div className="customizer-footer shrink-0">
-            <button type="button" className="random-outfit-button" onClick={randomOutfit}>🎲 隨機搭配（已解鎖）</button>
+            <button type="button" className="random-outfit-button" onClick={randomOutfit}><GameIcon name="dice" size={15} />隨機搭配（已解鎖）</button>
             <button type="button" className="customizer-done-button" onClick={onClose}>完成</button>
           </div>
         </div>

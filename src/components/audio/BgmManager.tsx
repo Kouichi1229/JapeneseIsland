@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from 'react';
 import { playUiClick, registerBgmResumeHandler, setSoundEnabled, unlockAudioContext } from '../../utils/soundEffects';
+import { GameIcon } from '../ui/GameIcons';
 
 /** 分區背景音樂場景：一般群島／運河島／歌姬島舞廳／歌牌道場 */
 export type BgmScene = 'islands' | 'canal' | 'karaoke' | 'dojo';
@@ -285,7 +286,7 @@ export function BgmControls({ className = '', compact = false }: { className?: s
       aria-label={bgmOn ? '關閉背景音樂' : '開啟背景音樂'}
       onClick={toggleBgm}
       title={bgmOn ? '關閉背景音樂' : '開啟背景音樂'}
-    >{compact ? '🎵' : `🎵 BGM ${bgmOn ? '開' : '關'}`}</button>
+    >{compact ? <GameIcon name="music" size={16} /> : <><GameIcon name="music" size={14} /> BGM {bgmOn ? '開' : '關'}</>}</button>
     <span className="bgm-capsule-divider" aria-hidden="true" />
     <button
       type="button"
@@ -294,6 +295,6 @@ export function BgmControls({ className = '', compact = false }: { className?: s
       aria-label={sfxOn ? '關閉互動音效' : '開啟互動音效'}
       onClick={toggleSfx}
       title={sfxOn ? '關閉互動音效' : '開啟互動音效'}
-    >{compact ? '🔊' : `🔊 音效 ${sfxOn ? '開' : '關'}`}</button>
+    >{compact ? <GameIcon name={sfxOn ? 'sound' : 'mute'} size={16} /> : <><GameIcon name={sfxOn ? 'sound' : 'mute'} size={14} /> 音效 {sfxOn ? '開' : '關'}</>}</button>
   </div>;
 }

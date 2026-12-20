@@ -11,6 +11,7 @@ import {
   type MutableRefObject,
   type RefObject,
 } from 'react';
+import { GameIcon } from '../ui/GameIcons';
 import {
   KARAOKE_ERAS,
   KARAOKE_LEVELS,
@@ -240,7 +241,7 @@ function resolveLineIndex(lines: KaraokeLine[], seconds: number) {
 
 type NoteBurst = { id: number; line: number; word: number; char: string };
 
-const NOTE_CHARS = ['♪', '♫', '♬', '🎵'];
+const NOTE_CHARS = ['♪', '♫', '♬', '♩'];
 
 /** 下落式單字音 Game：3 軌道、提前 1.8 秒落下 */
 const LANE_COUNT = 3;
@@ -265,7 +266,7 @@ type FallingNote = {
 };
 
 type NoteResult = 'hit' | 'miss' | 'skip';
-type HitGrade = { id: number; label: '✨ PERFECT!' | '🎵 GREAT!' | 'MISS'; tone: 'perfect' | 'great' | 'miss' };
+type HitGrade = { id: number; label: 'PERFECT!' | 'GREAT!' | 'MISS'; tone: 'perfect' | 'great' | 'miss' };
 
 /**
  * 單字在該句平假名讀音中的「起始字元索引比例」（startCharIndex / totalKanaLength），
@@ -388,7 +389,7 @@ function LyricsLine({
           className={`karaoke-word font-jp ${matched.includes(wordIndex) ? 'is-gold' : ''}`}
           lang="ja"
         >
-          {matched.includes(wordIndex) ? '✨ ' : ''}
+          {matched.includes(wordIndex) ? <GameIcon name="sparkle" size={11} /> : null}
           {showReading
             ? <ruby>{word.jp}<rt>{word.kana}</rt></ruby>
             : word.jp}
@@ -519,19 +520,19 @@ function VoiceCuePanel({
 }) {
   return <div className={`karaoke-voice-panel ${compact ? 'is-compact' : ''}`}>
     <div className={`karaoke-mic ${micStatus === 'listening' ? 'listening' : ''}`}>
-      <span className="karaoke-mic-icon">🎤</span>
+      <span className="karaoke-mic-icon"><GameIcon name="mic" size={18} /></span>
       <div>
-        <strong>{micStatus === 'listening' ? (voicePhase === 'follow' ? '🎙️ 正在聽你唸…' : '🎧 正在聽原唱示範…') : micStatus === 'denied' ? '麥克風未授權' : micStatus === 'unsupported' ? '此瀏覽器不支援語音辨識' : '準備中…'}</strong>
+        <strong>{micStatus === 'listening' ? (voicePhase === 'follow' ? '正在聽你唸…' : '正在聽原唱示範…') : micStatus === 'denied' ? '麥克風未授權' : micStatus === 'unsupported' ? '此瀏覽器不支援語音辨識' : '準備中…'}</strong>
         <small>{transcript ? `辨識到：${transcript}` : voicePhase === 'follow' ? '用正常說話語氣唸出這句日文，慢一點也沒關係。' : '先聽原唱示範，這句播完就換你唸。'}</small>
       </div>
     </div>
     <div className={`karaoke-voice-cue phase-${voicePhase}`}>
       {voicePhase === 'demo' && <>
-        <strong>🎧 原唱示範中</strong>
+        <strong className="inline-flex items-center gap-1"><GameIcon name="sound" size={14} />原唱示範中</strong>
         <span>仔細聽這一句，播放結束會自動暫停，換你跟著唸。</span>
       </>}
       {voicePhase === 'follow' && voiceLine && <>
-        <strong className="karaoke-voice-title">🎙️ 輪到你唸囉！</strong>
+        <strong className="karaoke-voice-title inline-flex items-center gap-1"><GameIcon name="mic" size={14} />輪到你唸囉！</strong>
         <p className="karaoke-voice-sub">（用正常說話語氣唸出這句日文）</p>
         <p className="karaoke-voice-line"><FuriganaText line={voiceLine} showFurigana={showFurigana} /></p>
         <div className="karaoke-countdown" role="timer" aria-label={`剩餘 ${Math.ceil(followRemain)} 秒`}>
@@ -539,15 +540,15 @@ function VoiceCuePanel({
           <span>{Math.ceil(followRemain)}s</span>
         </div>
       </>}
-      {voicePhase === 'cleared' && <strong className="karaoke-voice-title is-clear">✨ 發音超標準！</strong>}
-      {voicePhase === 'idle' && <strong>🎤 朗讀模式</strong>}
+      {voicePhase === 'cleared' && <strong className="karaoke-voice-title is-clear inline-flex items-center gap-1"><GameIcon name="sparkle" size={14} />發音超標準！</strong>}
+      {voicePhase === 'idle' && <strong className="inline-flex items-center gap-1"><GameIcon name="mic" size={14} />朗讀模式</strong>}
     </div>
     <div className="karaoke-voice-actions">
       <button type="button" className="karaoke-skip" onClick={onSkip}>⏭ 跳過此句</button>
       <span className="karaoke-voice-score">發音吻合度 {Math.round(voiceScore * 100)}% · 65% 即過關</span>
     </div>
-    {micStatus === 'denied' && <p className="karaoke-hint">請允許麥克風權限，或改用 🥁 音遊節奏模式。</p>}
-    {micStatus === 'unsupported' && <p className="karaoke-hint">此瀏覽器不支援語音辨識，已為你切換到 🥁 音遊節奏模式。</p>}
+    {micStatus === 'denied' && <p className="karaoke-hint">請允許麥克風權限，或改用音遊節奏模式。</p>}
+    {micStatus === 'unsupported' && <p className="karaoke-hint">此瀏覽器不支援語音辨識，已為你切換到音遊節奏模式。</p>}
   </div>;
 }
 
@@ -864,7 +865,7 @@ export default function KaraokeGame({
     playKaraokeNote(Math.max(0, line.words.length - 1));
     bumpCombo();
     spawnBursts(index, Math.max(0, line.words.length - 1), 3);
-    pushNotice('✨ 發音超標準！', 1400);
+    pushNotice('發音超標準！', 1400);
     if (voiceAdvanceTimerRef.current !== null) window.clearTimeout(voiceAdvanceTimerRef.current);
     voiceAdvanceTimerRef.current = window.setTimeout(() => {
       voiceAdvanceTimerRef.current = null;
@@ -1339,7 +1340,7 @@ export default function KaraokeGame({
     playUiClick();
     if (modeRef.current === 'voice') {
       startVoiceLine(index);
-      pushNotice(`🎧 重新示範「${line.jp.replace(/\([^)]*\)/g, '')}」`, 1800);
+      pushNotice(`重新示範「${line.jp.replace(/\([^)]*\)/g, '')}」`, 1800);
       return;
     }
     // 重播段落：重置譜面，讓這一句的單字卡重新落下
@@ -1505,7 +1506,7 @@ export default function KaraokeGame({
     const nextCombo = bumpCombo();
     setHitGrade({
       id: noteId.current++,
-      label: perfect ? '✨ PERFECT!' : '🎵 GREAT!',
+      label: perfect ? 'PERFECT!' : 'GREAT!',
       tone: perfect ? 'perfect' : 'great',
     });
     setLanePulse({ lane, id: noteId.current++ });
@@ -1514,7 +1515,7 @@ export default function KaraokeGame({
     const line = song.lines[hit.lineIndex];
     if (line && words.size >= line.words.length) {
       playLineCleared();
-      pushNotice(`✨ 整句全數擊中！「${line.jp.replace(/\([^)]*\)/g, '')}」發光獎勵`, 2000);
+      pushNotice(`整句全數擊中！「${line.jp.replace(/\([^)]*\)/g, '')}」發光獎勵`, 2000);
     }
   }, [bumpCombo, pushNotice, readLiveTime, resetCombo, screen, song, spawnBursts]);
 
@@ -1594,7 +1595,7 @@ export default function KaraokeGame({
     setVideoSource('custom');
     setFallback(false);
     setBackingPaused(false);
-    pushNotice('🔗 已套用自訂影片，時間軸可用「校正」微調', 2600);
+    pushNotice('已套用自訂影片，時間軸可用「校正」微調', 2600);
   }, [customInput, pushNotice]);
 
   const startLibraryCustomSong = useCallback(() => {
@@ -1619,7 +1620,7 @@ export default function KaraokeGame({
       setFallback(true);
       setBackingPaused(false);
       setVideoFailed(false);
-      pushNotice('🎹 已切換內建旋律導唱（YouTube 原曲暫停）', 2400);
+      pushNotice('已切換內建旋律導唱（YouTube 原曲暫停）', 2400);
     } else {
       const resumeAt = readTime();
       setFallback(false);
@@ -1649,7 +1650,7 @@ export default function KaraokeGame({
     const current = readTime();
     const nextOffset = Number((song.lines[0].startTime - current).toFixed(1));
     applyOffset(nextOffset);
-    pushNotice(`🎯 已用目前播放時間對齊第一句（校正 ${nextOffset >= 0 ? '+' : ''}${nextOffset.toFixed(1)} 秒）`, 2600);
+    pushNotice(`已用目前播放時間對齊第一句（校正 ${nextOffset >= 0 ? '+' : ''}${nextOffset.toFixed(1)} 秒）`, 2600);
   }, [applyOffset, pushNotice, readTime, song]);
 
   const togglePlayback = useCallback(() => {
@@ -1663,7 +1664,7 @@ export default function KaraokeGame({
     }
     const player = playerRef.current;
     if (!player) {
-      pushNotice('🎬 播放器還在載入，稍等一秒或改用內建導唱。', 2000);
+      pushNotice('播放器還在載入，稍等一秒或改用內建導唱。', 2000);
       return;
     }
     try {
@@ -1679,13 +1680,13 @@ export default function KaraokeGame({
     playUiClick();
     const player = playerRef.current;
     if (!player) {
-      pushNotice('🎬 播放器還在載入，稍等一秒再輕點一次。', 2200);
+      pushNotice('播放器還在載入，稍等一秒再輕點一次。', 2200);
       return;
     }
     try {
       if (player.getPlayerState() !== 1) player.playVideo();
     } catch {
-      pushNotice('🎬 影片還沒就緒，請再輕點一次播放按鈕。', 2200);
+      pushNotice('影片還沒就緒，請再輕點一次播放按鈕。', 2200);
     }
   }, [pushNotice]);
 
@@ -1709,13 +1710,13 @@ export default function KaraokeGame({
       / Math.max(1, song.lines[song.lines.length - 1].endTime - song.lines[0].startTime))
     : 0;
   const statusText = useMemo(() => {
-    if (fallback) return backingPaused ? '🎹 內建導唱暫停中' : '🎹 內建旋律導唱中';
+    if (fallback) return backingPaused ? '內建導唱暫停中' : '內建旋律導唱中';
     if (playerStatus === 'loading') return '⏳ 正在載入 YouTube 原曲…';
-    if (playerStatus === 'error') return '⚠️ 影片無法播放，已切換內建導唱';
+    if (playerStatus === 'error') return '影片無法播放，已切換內建導唱';
     if (playerState === 1) return '▶ 原曲播放中';
     if (playerState === 2) return '⏸ 已暫停';
     if (playerState === 3) return '⏳ 緩衝中…';
-    return '🎬 準備播放原曲';
+    return '準備播放原曲';
   }, [backingPaused, fallback, playerState, playerStatus]);
 
   return <div className="karaoke-game" role="dialog" aria-modal="true" aria-label="MARUMARU 和風卡拉 OK">
@@ -1723,7 +1724,7 @@ export default function KaraokeGame({
       {!(screen === 'play' && isMobile) && <header className="karaoke-header">
         <div>
           <p className="eyebrow">KARAOKE ISLAND · 紅白歌合戰主舞台</p>
-          <h2>🎤 MARUMARU 和風卡拉 OK</h2>
+          <h2 className="inline-flex items-center gap-2"><GameIcon name="mic" size={20} />MARUMARU 和風卡拉 OK</h2>
         </div>
         <button type="button" className="karaoke-close" onClick={() => { playUiClick(); onClose(); }} aria-label="關閉卡拉 OK">×</button>
       </header>}
@@ -1737,7 +1738,7 @@ export default function KaraokeGame({
             onClick={() => switchMode('voice')}
             disabled={!speechSupported}
           >
-            <b>🎤 模式 A：跟著原唱唸歌詞</b>
+            <b className="inline-flex items-center gap-1"><GameIcon name="mic" size={13} />模式 A：跟著原唱唸歌詞</b>
             <span>{speechSupported ? '邊聽原曲邊用日文唸出歌詞，唸對的單字立刻變金色。' : '此裝置／瀏覽器不支援語音辨識，請使用模式 B。'}</span>
           </button>
           <button
@@ -1745,7 +1746,7 @@ export default function KaraokeGame({
             className={`karaoke-mode-btn ${mode === 'rhythm' ? 'active' : ''}`}
             onClick={() => switchMode('rhythm')}
           >
-            <b>🎶 模式 B：下落式歌詞單字音 Game</b>
+            <b className="inline-flex items-center gap-1"><GameIcon name="music" size={13} />模式 B：下落式歌詞單字音 Game</b>
             <span>靜音也能玩：每句精選 1～2 個核心單字卡，提前 1.8 秒落下，按 D／F／J 或 1／2／3（手機點軌道）打擊，累積 COMBO。</span>
           </button>
         </div>
@@ -1771,7 +1772,7 @@ export default function KaraokeGame({
             type="button"
             className={`karaoke-filter furigana ${showFurigana ? 'active' : ''}`}
             onClick={() => setShowFurigana((value) => !value)}
-          >{showFurigana ? '🔤 隱藏振假名（進階挑戰）' : '🔤 顯示振假名'}</button>
+          >{showFurigana ? '隱藏振假名（進階挑戰）' : '顯示振假名'}</button>
         </div>
 
         <div className="karaoke-song-grid">
@@ -1781,15 +1782,15 @@ export default function KaraokeGame({
               <div className="karaoke-song-top">
                 <span className="karaoke-song-year">{entry.year}</span>
                 <span className={`karaoke-song-level level-${entry.level.toLowerCase()}`}>{entry.levelLabel}</span>
-                {best && <span className="karaoke-song-best">🏆 {best.accuracy}%</span>}
+                {best && <span className="karaoke-song-best inline-flex items-center gap-1"><GameIcon name="medal" size={12} />{best.accuracy}%</span>}
               </div>
               <h3>{entry.title}<small>{entry.titleKana}</small></h3>
-              <p className="karaoke-song-artist">🎙 {entry.artist} · {entry.styleLabel}</p>
+              <p className="karaoke-song-artist"><GameIcon name="mic" size={12} /> {entry.artist} · {entry.styleLabel}</p>
               <p className="karaoke-song-style">{entry.segmentLabel} · {entry.tempo} BPM</p>
               <p className="karaoke-song-desc">{entry.description}</p>
               <div className="karaoke-song-actions">
                 <button type="button" className="karaoke-start" onClick={() => startSong(entry, mode)}>
-                  {mode === 'voice' ? '🎤 跟著原唱唸歌詞' : '🎶 下落單字音 Game'}
+                  {mode === 'voice' ? <><GameIcon name="mic" size={13} /> 跟著原唱唸歌詞</> : <><GameIcon name="music" size={13} /> 下落單字音 Game</>}
                 </button>
                 <a
                   className="karaoke-youtube"
@@ -1805,7 +1806,7 @@ export default function KaraokeGame({
 
         <div className="karaoke-custom-card">
           <div className="karaoke-custom-copy">
-            <b>🔗 用自己的 YouTube 影片練唱</b>
+            <b className="inline-flex items-center gap-1"><GameIcon name="video" size={13} />用自己的 YouTube 影片練唱</b>
             <p>貼上任何 YouTube 網址（原曲、伴奏、翻唱皆可），沿用所選歌曲的歌詞時間軸；若影片版本不同，進場後用「時間軸校正」微調秒數。</p>
           </div>
           <div className="karaoke-custom-form">
@@ -1828,23 +1829,23 @@ export default function KaraokeGame({
 
       {screen === 'play' && song && isMobile && <div className="karaoke-mobile-stage">
         <div className="karaoke-mobile-toolbar">
-          <button type="button" className="karaoke-mobile-chip" onClick={stopSong}>🎵 換歌</button>
+          <button type="button" className="karaoke-mobile-chip" onClick={stopSong}><GameIcon name="music" size={13} /> 換歌</button>
           <button
             type="button"
             className={`karaoke-mobile-chip ${mobilePanel === 'sync' ? 'is-on' : ''}`}
             aria-expanded={mobilePanel === 'sync'}
             onClick={() => { playUiClick(); setMobilePanel((value) => value === 'sync' ? 'none' : 'sync'); }}
-          >⏱️ 微調</button>
+          ><GameIcon name="clock" size={13} /> 微調</button>
           <div className="karaoke-mobile-modes">
-            <button type="button" className={mode === 'voice' ? 'is-on' : ''} onClick={() => switchMode('voice')} disabled={!speechSupported}>🎤 朗讀</button>
-            <button type="button" className={mode === 'rhythm' ? 'is-on' : ''} onClick={() => switchMode('rhythm')}>🥁 音遊</button>
+            <button type="button" className={mode === 'voice' ? 'is-on' : ''} onClick={() => switchMode('voice')} disabled={!speechSupported}><GameIcon name="mic" size={13} /> 朗讀</button>
+            <button type="button" className={mode === 'rhythm' ? 'is-on' : ''} onClick={() => switchMode('rhythm')}><GameIcon name="music" size={13} /> 音遊</button>
           </div>
           <button type="button" className="karaoke-mobile-close" onClick={() => { playUiClick(); onClose(); }} aria-label="關閉卡拉 OK">×</button>
         </div>
 
         {mobilePanel === 'sync' && <div className="karaoke-mobile-drawer">
           <div className="karaoke-sync-bar" role="group" aria-label="歌詞時間軸微調">
-            <span className="karaoke-sync-label">⏱️ 時間軸</span>
+            <span className="karaoke-sync-label inline-flex items-center gap-1"><GameIcon name="clock" size={12} />時間軸</span>
             <button type="button" onClick={() => nudgeOffset(-1)} title="讓歌詞提前 1 秒出現">⏪ 1s</button>
             <button type="button" onClick={() => nudgeOffset(-0.2)} title="讓歌詞提前 0.2 秒出現">⏪ 0.2s</button>
             <output className="karaoke-sync-value" aria-live="polite">{formatOffset(offset)}</output>
@@ -1853,26 +1854,26 @@ export default function KaraokeGame({
             <button type="button" className="karaoke-sync-reset" onClick={() => applyOffset(0)} title="偏移歸零" aria-label="偏移歸零">↺</button>
           </div>
           <div className="karaoke-source-toggles">
-            <button type="button" onClick={() => setShowFurigana((value) => !value)}>{showFurigana ? '🔤 隱藏假名' : '🔤 顯示假名'}</button>
-            <button type="button" className={fallback ? 'is-on' : ''} onClick={toggleFallback}>🎹 內建導唱</button>
+            <button type="button" onClick={() => setShowFurigana((value) => !value)}>{showFurigana ? '隱藏假名' : '顯示假名'}</button>
+            <button type="button" className={fallback ? 'is-on' : ''} onClick={toggleFallback}><GameIcon name="music" size={13} /> 內建導唱</button>
             <button type="button" onClick={() => seekToLine(0)}>⏪ 回到開頭</button>
           </div>
         </div>}
 
         <div className="karaoke-mobile-console max-h-[calc(100dvh-70px)]">
           {needsPlayTap && <p className="karaoke-mobile-guide" role="status">
-            ▶️ 請輕點一下影片中央的播放按鈕，音樂響起後遊戲與歌詞就會自動同步啟動！
+            請輕點一下影片中央的播放按鈕，音樂響起後遊戲與歌詞就會自動同步啟動！
           </p>}
 
           <div className="karaoke-mobile-top">
             <div className={`karaoke-yt-frame karaoke-mobile-video h-28 ${videoFailed ? 'has-error' : ''}`}>
               <div ref={playerHostRef} className="karaoke-yt-host" />
               {playerStatus !== 'ready' && <div className="karaoke-yt-placeholder">
-                <span>{playerStatus === 'error' ? '⚠️' : '🎬'}</span>
+                <span>{playerStatus === 'error' ? <GameIcon name="warning" size={18} /> : <GameIcon name="video" size={18} />}</span>
                 <p>{playerStatus === 'error' ? '無法嵌入播放' : '載入原曲…'}</p>
               </div>}
               {needsPlayTap && <button type="button" className="karaoke-mobile-play-overlay" onClick={requestMobilePlay}>
-                <span>▶️</span>
+                <span><GameIcon name="play" size={18} /></span>
                 <b>輕點播放</b>
               </button>}
             </div>
@@ -1882,8 +1883,8 @@ export default function KaraokeGame({
                 <span>{statusText}</span>
               </div>
               <div className="karaoke-mobile-stats">
-                <span>🎯 {liveAccuracy}%</span>
-                <span>🔥 {combo} COMBO</span>
+                <span className="inline-flex items-center gap-1"><GameIcon name="target" size={12} />{liveAccuracy}%</span>
+                <span className="inline-flex items-center gap-1"><GameIcon name="flame" size={12} />{combo} COMBO</span>
               </div>
               <div className="karaoke-mobile-hud-actions">
                 <button type="button" onClick={togglePlayback}>{playing ? '⏸ 暫停' : '▶ 播放'}</button>
@@ -1895,7 +1896,7 @@ export default function KaraokeGame({
           <div className="karaoke-mobile-focus">
             <div className="karaoke-mobile-focus-head">
               <span>第 {activeIndex + 1 > 0 ? activeIndex + 1 : 1} / {song.lines.length} 句</span>
-              <span>🎯 {liveAccuracy}% · 🔥 {combo}</span>
+              <span className="inline-flex items-center gap-1"><GameIcon name="target" size={12} />{liveAccuracy}% · <GameIcon name="flame" size={12} />{combo}</span>
             </div>
             <p
               className="karaoke-mobile-current"
@@ -1945,13 +1946,13 @@ export default function KaraokeGame({
         <div className="karaoke-now-playing">
           <div>
             <strong>{song.title}<small>／{song.artist}</small></strong>
-            <span>{song.segmentLabel} · {song.levelLabel} · {mode === 'voice' ? '🎤 跟著原唱唸' : '🎶 下落單字音'}</span>
+            <span>{song.segmentLabel} · {song.levelLabel} · {mode === 'voice' ? '跟著原唱唸' : '下落單字音'}</span>
           </div>
           <div className="karaoke-now-actions">
-            <button type="button" className={mode === 'voice' ? 'is-on' : ''} onClick={() => switchMode('voice')} disabled={!speechSupported}>🎤 朗讀</button>
-            <button type="button" className={mode === 'rhythm' ? 'is-on' : ''} onClick={() => switchMode('rhythm')}>🎶 音遊</button>
+            <button type="button" className={mode === 'voice' ? 'is-on' : ''} onClick={() => switchMode('voice')} disabled={!speechSupported}><GameIcon name="mic" size={13} /> 朗讀</button>
+            <button type="button" className={mode === 'rhythm' ? 'is-on' : ''} onClick={() => switchMode('rhythm')}><GameIcon name="music" size={13} /> 音遊</button>
             <button type="button" onClick={togglePlayback}>{playing ? '⏸ 暫停' : '▶ 播放'}</button>
-            <button type="button" onClick={() => setShowFurigana((value) => !value)}>{showFurigana ? '🔤 隱藏假名' : '🔤 顯示假名'}</button>
+            <button type="button" onClick={() => setShowFurigana((value) => !value)}>{showFurigana ? '隱藏假名' : '顯示假名'}</button>
             <button type="button" onClick={stopSong}>⏹ 停止練唱</button>
           </div>
         </div>
@@ -1961,14 +1962,14 @@ export default function KaraokeGame({
             <div className={`karaoke-yt-frame ${videoFailed ? 'has-error' : ''}`}>
               <div ref={playerHostRef} className="karaoke-yt-host" />
               {playerStatus !== 'ready' && <div className="karaoke-yt-placeholder">
-                <span>{playerStatus === 'error' ? '⚠️' : '🎬'}</span>
+                <span>{playerStatus === 'error' ? <GameIcon name="warning" size={18} /> : <GameIcon name="video" size={18} />}</span>
                 <p>{playerStatus === 'error' ? '這支影片無法嵌入播放' : '正在載入 YouTube 原曲…'}</p>
               </div>}
               {videoFailed && <p className="karaoke-yt-error">已自動切換「內建旋律導唱」，仍可完整練習。你也可以貼上其他影片網址。</p>}
             </div>
             <div className="karaoke-player-meta">
               <span className={`karaoke-source-badge ${videoSource === 'custom' ? 'custom' : ''}`}>
-                {videoSource === 'custom' ? '🔗 自訂影片' : '▶ 內建 MV'}
+                {videoSource === 'custom' ? <><GameIcon name="video" size={12} /> 自訂影片</> : <><GameIcon name="play" size={12} /> 內建 MV</>}
               </span>
               <span className="karaoke-player-status">{statusText}</span>
               <span className="karaoke-player-channel">{song.channel}</span>
@@ -1981,7 +1982,7 @@ export default function KaraokeGame({
             </div>
 
             <div className="karaoke-sync-bar" role="group" aria-label="歌詞時間軸微調">
-              <span className="karaoke-sync-label">⏱️ 歌詞時間軸微調</span>
+              <span className="karaoke-sync-label inline-flex items-center gap-1"><GameIcon name="clock" size={12} />歌詞時間軸微調</span>
               <button type="button" onClick={() => nudgeOffset(-1)} title="讓歌詞提前 1 秒出現">⏪ 歌詞提前 1s</button>
               <button type="button" onClick={() => nudgeOffset(-0.2)} title="讓歌詞提前 0.2 秒出現">⏪ -0.2s</button>
               <output className="karaoke-sync-value" aria-live="polite">偏移: {formatOffset(offset)}</output>
@@ -1995,7 +1996,7 @@ export default function KaraokeGame({
               open={sourcePanelOpen}
               onToggle={(event) => setSourcePanelOpen(event.currentTarget.open)}
             >
-              <summary>🔧 更換影片 ID／貼上自訂 YouTube 網址</summary>
+              <summary className="inline-flex items-center gap-1"><GameIcon name="gear" size={13} />更換影片 ID／貼上自訂 YouTube 網址</summary>
               <form className="karaoke-source-form" onSubmit={applyCustomVideo}>
                 <input
                   value={customInput}
@@ -2008,12 +2009,12 @@ export default function KaraokeGame({
               {customError && <p className="karaoke-source-error">{customError}</p>}
               <div className="karaoke-source-toggles">
                 <button type="button" onClick={() => seekToLine(0)}>⏪ 回到教學段開頭</button>
-                <button type="button" onClick={alignToFirstLine}>🎯 以目前播放時間對齊第一句</button>
+                <button type="button" onClick={alignToFirstLine}><GameIcon name="target" size={13} /> 以目前播放時間對齊第一句</button>
                 <button type="button" className={fallback ? 'is-on' : ''} onClick={toggleFallback}>
-                  🎹 內建旋律導唱 {fallback ? '開' : '關'}
+                  <GameIcon name="music" size={13} /> 內建旋律導唱 {fallback ? '開' : '關'}
                 </button>
               </div>
-              <p className="karaoke-source-note">時間軸以內建影片的官方字幕／同步歌詞標記；換成其他版本或翻唱時，播到副歌第一句的瞬間按「🎯 對齊第一句」，或用上方「歌詞時間軸微調」逐格校正，校準值會自動記住。</p>
+              <p className="karaoke-source-note">時間軸以內建影片的官方字幕／同步歌詞標記；換成其他版本或翻唱時，播到副歌第一句的瞬間按「對齊第一句」，或用上方「歌詞時間軸微調」逐格校正，校準值會自動記住。</p>
             </details>
           </div>
 
@@ -2049,7 +2050,7 @@ export default function KaraokeGame({
         <div className={`karaoke-control-deck karaoke-falling-deck ${mode === 'rhythm' && combo >= 5 ? 'is-gold' : ''}`}>
           {mode === 'rhythm' ? <>
             <div className="karaoke-falling-head">
-              <strong>🎶 下落式歌詞單字音 Game</strong>
+              <strong className="inline-flex items-center gap-1"><GameIcon name="music" size={14} />下落式歌詞單字音 Game</strong>
               <span>D / F / J 或 1 / 2 / 3 · 手機直接點軌道</span>
             </div>
             <div className="karaoke-falling-subtitle" aria-live="polite">
@@ -2089,7 +2090,7 @@ export default function KaraokeGame({
           </>}
         </div>
         {notice && <p className="karaoke-notice">{notice}</p>}
-        <p className="karaoke-hint karaoke-click-hint">💡 點擊任一句歌詞，YouTube 會立刻跳回該句開頭重播。</p>
+        <p className="karaoke-hint karaoke-click-hint"><GameIcon name="bulb" size={13} /> 點擊任一句歌詞，YouTube 會立刻跳回該句開頭重播。</p>
       </div>}
 
       {screen === 'result' && result && <div className="karaoke-result">
@@ -2097,16 +2098,16 @@ export default function KaraokeGame({
         <div className="karaoke-result-score">{result.accuracy}<small>%</small></div>
         <p className="karaoke-result-label">{mode === 'voice' ? '發音單字命中率' : '下落單字命中率'}</p>
         <h3 className="karaoke-result-title">{result.title}</h3>
-        <p className="karaoke-result-coins">🪙 獲得 {result.coins} 金幣（已寫入 localStorage 存檔）</p>
+        <p className="karaoke-result-coins"><GameIcon name="coin" size={13} /> 獲得 {result.coins} 金幣（已寫入 localStorage 存檔）</p>
         <div className="karaoke-result-stats">
-          <span>🎵 過關句數 {Object.values(matchedWords).filter((words) => words.length > 0).length} / {song?.lines.length ?? 0}</span>
-          <span>{mode === 'voice' ? '🔤 唸對單字' : '🎶 擊中單字卡'} {statsRef.current.wordsHit} / {totalWords}</span>
-          <span>🔥 最高 COMBO {maxCombo}</span>
+          <span className="inline-flex items-center gap-1"><GameIcon name="music" size={12} />過關句數 {Object.values(matchedWords).filter((words) => words.length > 0).length} / {song?.lines.length ?? 0}</span>
+          <span>{mode === 'voice' ? '唸對單字' : '擊中單字卡'} {statsRef.current.wordsHit} / {totalWords}</span>
+          <span className="inline-flex items-center gap-1"><GameIcon name="flame" size={12} />最高 COMBO {maxCombo}</span>
         </div>
         <div className="karaoke-result-actions">
-          <button type="button" className="karaoke-start" onClick={() => song && startSong(song, mode, videoSource === 'custom' ? videoId : undefined)}>🎤 再唱一次</button>
-          <button type="button" onClick={() => { playUiClick(); setScreen('library'); setResult(null); }}>📚 回到歌單</button>
-          <button type="button" onClick={() => { playUiClick(); onClose(); }}>🚪 離開舞台</button>
+          <button type="button" className="karaoke-start" onClick={() => song && startSong(song, mode, videoSource === 'custom' ? videoId : undefined)}><GameIcon name="mic" size={14} /> 再唱一次</button>
+          <button type="button" onClick={() => { playUiClick(); setScreen('library'); setResult(null); }}><GameIcon name="book" size={14} /> 回到歌單</button>
+          <button type="button" onClick={() => { playUiClick(); onClose(); }}><GameIcon name="arrowLeft" size={14} /> 離開舞台</button>
         </div>
       </div>}
     </div>

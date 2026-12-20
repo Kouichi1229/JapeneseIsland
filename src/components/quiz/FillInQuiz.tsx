@@ -2,6 +2,7 @@
 
 import { useState, type KeyboardEvent } from 'react';
 import type { QuizItem } from '../../types';
+import { GameIcon } from '../ui/GameIcons';
 
 function toHiragana(input: string): string {
   return input
@@ -51,7 +52,7 @@ export default function FillInQuiz({
     </div>
     {showFeedback && result !== null && (
       <div role="status" className={`quiz-feedback ${result ? 'correct' : 'incorrect'}`}>
-        <strong>{result ? '⭕ 答對了！' : <span>❌ 正解：<span className="font-jp" lang="ja">{quiz.correctAnswers.join('／')}</span></span>}</strong>
+        <strong className="inline-flex items-center gap-1.5">{result ? <><GameIcon name="check" size={14} /> 答對了！</> : <span className="inline-flex items-center gap-1.5"><GameIcon name="close" size={13} /> 正解：<span className="font-jp" lang="ja">{quiz.correctAnswers.join('／')}</span></span>}</strong>
         <p>{quiz.explanation}</p>
       </div>
     )}

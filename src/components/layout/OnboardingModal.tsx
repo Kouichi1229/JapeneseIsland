@@ -3,47 +3,50 @@
 import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import brandIcon from '../../app/icon.png';
+import { GameIcon, type GameIconName } from '../ui/GameIcons';
+
+type OnboardingChip = { icon: GameIconName; label: string };
 
 type OnboardingStep = {
-  icon: string;
+  icon: GameIconName;
   kicker: string;
   title: string;
   body: string;
-  chips: string[];
+  chips: OnboardingChip[];
   stamp: string;
 };
 
 const STEPS: OnboardingStep[] = [
   {
-    icon: '🏝️',
+    icon: 'island',
     kicker: 'STEP 1 · 語意群島',
     title: '打破等級的語意群島',
     body: '點擊任一座島進入學習，從 N5 到 N1 同島比較。答題與每日漂流瓶都能賺取金幣，金幣就是你在群島旅行的盤纏。',
-    chips: ['🖱️ 點島即進入', '🪜 N5→N1 縱向貫通', '🪙 答題 / 漂流瓶賺金幣'],
+    chips: [{ icon: 'target', label: '點島即進入' }, { icon: 'list', label: 'N5→N1 縱向貫通' }, { icon: 'coin', label: '答題 / 漂流瓶賺金幣' }],
     stamp: '出發',
   },
   {
-    icon: '🚶',
+    icon: 'hiker',
     kicker: 'STEP 2 · 登島觀光',
     title: '登島觀光與自由操作',
-    body: '點擊「🚶 登島觀光漫遊」進入單島箱庭世界：點擊地面自動行走，也能用 WASD／方向鍵或手機搖桿移動（手機橫放視野更寬闊）。靠近景點光圈即可拍照打卡。',
-    chips: ['👆 點擊地面自動走', '⌨️ WASD／方向鍵', '📱 手機橫放更寬闊'],
+    body: '點擊「登島觀光漫遊」進入單島箱庭世界：點擊地面自動行走，也能用 WASD／方向鍵或手機搖桿移動（手機橫放視野更寬闊）。靠近景點光圈即可拍照打卡。',
+    chips: [{ icon: 'target', label: '點擊地面自動走' }, { icon: 'list', label: 'WASD／方向鍵' }, { icon: 'phone', label: '手機橫放更寬闊' }],
     stamp: '漫遊',
   },
   {
-    icon: '🏪',
+    icon: 'shop',
     kicker: 'STEP 3 · 縣市特產',
     title: '縣市特產店與換裝',
-    body: '走進各島「🏪 特產店」，用金幣購買當地限定服裝（即時穿在 3D 小人身上）與日本名產圖鑑，收集屬於你的旅行紀念。',
-    chips: ['👘 限定服裝', '📖 名產圖鑑', '✨ 購買即換裝'],
+    body: '走進各島「特產店」，用金幣購買當地限定服裝（即時穿在 3D 小人身上）與日本名產圖鑑，收集屬於你的旅行紀念。',
+    chips: [{ icon: 'yukata', label: '限定服裝' }, { icon: 'book', label: '名產圖鑑' }, { icon: 'sparkle', label: '購買即換裝' }],
     stamp: '血拼',
   },
   {
-    icon: '🌸',
+    icon: 'flower',
     kicker: 'STEP 4 · 隱藏秘境',
     title: '開啟隱藏秘境航道',
-    body: '只要答對 5 題、打卡 3 個景點或購買 1 件特產，即可透過「⚡ 港口傳送門」解鎖前往四季彩・網美運河島，在春夏秋冬同一條河川上散步、放煙火與拍照！',
-    chips: ['✅ 5 題 / 3 打卡 / 1 特產', '⚡ 港口傳送門', '🎆 四季彩運河島'],
+    body: '只要答對 5 題、打卡 3 個景點或購買 1 件特產，即可透過「港口傳送門」解鎖前往四季彩・網美運河島，在春夏秋冬同一條河川上散步、放煙火與拍照！',
+    chips: [{ icon: 'check', label: '5 題 / 3 打卡 / 1 特產' }, { icon: 'bolt', label: '港口傳送門' }, { icon: 'firework', label: '四季彩運河島' }],
     stamp: '秘境',
   },
 ];
@@ -83,7 +86,7 @@ export default function OnboardingModal({ open, onClose }: { open: boolean; onCl
       onClick={(event) => event.stopPropagation()}
     >
       <span className="onboarding-tape" aria-hidden="true" />
-      <button className="onboarding-skip" type="button" onClick={onClose}>跳過導覽 ✕</button>
+      <button className="onboarding-skip inline-flex items-center gap-1" type="button" onClick={onClose}>跳過導覽 <GameIcon name="close" size={12} /></button>
 
       <header className="onboarding-head">
         <span className="onboarding-brand">
@@ -98,7 +101,7 @@ export default function OnboardingModal({ open, onClose }: { open: boolean; onCl
       </header>
 
       <div className="onboarding-illustration" aria-hidden="true">
-        <span className="onboarding-illustration-icon">{current.icon}</span>
+        <span className="onboarding-illustration-icon"><GameIcon name={current.icon} size={54} /></span>
         <span className="onboarding-stamp">{current.stamp}</span>
       </div>
 
@@ -107,7 +110,7 @@ export default function OnboardingModal({ open, onClose }: { open: boolean; onCl
       <p className="onboarding-body">{current.body}</p>
 
       <ul className="onboarding-chips">
-        {current.chips.map((chip) => <li key={chip}>{chip}</li>)}
+        {current.chips.map((chip) => <li key={chip.label} className="inline-flex items-center gap-1"><GameIcon name={chip.icon} size={12} />{chip.label}</li>)}
       </ul>
 
       <div className="onboarding-dots" role="tablist" aria-label="導覽步驟">
@@ -125,9 +128,9 @@ export default function OnboardingModal({ open, onClose }: { open: boolean; onCl
       </div>
 
       <div className="onboarding-actions">
-        <button type="button" className="onboarding-ghost" onClick={goPrev} disabled={step === 0}>← 上一步</button>
+        <button type="button" className="onboarding-ghost inline-flex items-center gap-1" onClick={goPrev} disabled={step === 0}><GameIcon name="arrowLeft" size={13} />上一步</button>
         <button type="button" className="onboarding-primary" onClick={last ? onClose : goNext}>
-          {last ? '開始探索群島 ✨' : '下一步 →'}
+          {last ? <><GameIcon name="sparkle" size={14} /> 開始探索群島</> : <>下一步 <GameIcon name="arrowRight" size={13} /></>}
         </button>
       </div>
     </section>

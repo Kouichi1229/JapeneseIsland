@@ -28,6 +28,7 @@ import { usePageHidden } from '../../hooks/usePageVisibility';
 import OrientationHint from '../ui/OrientationHint';
 import VirtualJoystick, { type JoystickVector } from '../ui/VirtualJoystick';
 import MobileActionButton from '../ui/MobileActionButton';
+import { GameIcon } from '../ui/GameIcons';
 
 /** 玩家出生的坡道下方入口廣場（沙盒座標＝島嶼本地座標）。 */
 const SPAWN: [number, number] = [0, 3.6];
@@ -261,7 +262,7 @@ function ReturnPortal({ onBack, showLabel }: { onBack: () => void; showLabel: bo
       <meshBasicMaterial color="#7fe6ff" transparent opacity={0.35} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
     </mesh>
     {showLabel && <Html position={[0, 1.62, 0]} center distanceFactor={20} zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}>
-      <span className="portal-label">⛩️ 返回京都島</span>
+      <span className="portal-label inline-flex items-center gap-1"><GameIcon name="torii" size={13} />返回京都島</span>
     </Html>}
   </group>;
 }
@@ -389,7 +390,7 @@ function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpo
       const distance = Math.hypot(actor.current.x - npc.x, actor.current.z - npc.z);
       if (distance < 2.6) candidates.push({
         distance,
-        label: '🗣️ 和店家聊聊',
+        label: '和店家聊聊',
         run: () => {
           const line = npc.lines[Math.floor(Math.random() * npc.lines.length)];
           setNpcConversation({ npcId: npc.id, line });
@@ -402,14 +403,14 @@ function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpo
     for (const spot of visibleTreasureSpots) {
       const distance = Math.hypot(actor.current.x - spot.x, actor.current.z - spot.z);
       if (distance >= 1.8) continue;
-      candidates.push({ distance, label: '✨ 撿取寶物', run: () => collectTreasure(spot) });
+      candidates.push({ distance, label: '撿取寶物', run: () => collectTreasure(spot) });
     }
     for (const spot of island.spots) {
       const distance = Math.hypot(actor.current.x - spot.offset[0], actor.current.z - spot.offset[1]);
       if (distance >= 3.4) continue;
       candidates.push({
         distance,
-        label: distance < 2.7 ? `📸 ${spot.name} 打卡` : `🚶 前往 ${spot.name}`,
+        label: distance < 2.7 ? `${spot.name} 打卡` : `前往 ${spot.name}`,
         run: () => {
           if (distance < 2.7) onVisitSpot(spot);
           else walkToSpot(spot);
@@ -419,7 +420,7 @@ function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpo
     const portalDistance = Math.hypot(actor.current.x - RETURN_PORTAL[0], actor.current.z - RETURN_PORTAL[1]);
     if (portalDistance < 2.8) candidates.push({
       distance: portalDistance,
-      label: '🚪 返回京都島',
+      label: '返回京都島',
       run: () => { playPortalWarp(); onBack(); },
     });
 
@@ -739,17 +740,17 @@ export default function KyotoSlopeSandbox({
       />
     </Canvas>
     <div className="walk-hud">
-      <p className="eyebrow">⛩️ 京都・東山 二年坂／三年坂 沙盒</p>
+      <p className="eyebrow inline-flex items-center gap-1"><GameIcon name="torii" size={13} /> 京都・東山 二年坂／三年坂 沙盒</p>
       <h2>{island.prefecture}｜二年坂・三年坂老街</h2>
-      <p className="walk-progress">📍 景點打卡 <b>{visitedCount}</b> / {island.spots.length}</p>
+      <p className="walk-progress"><GameIcon name="pin" size={13} /> 景點打卡 <b>{visitedCount}</b> / {island.spots.length}</p>
       <div className="walk-progress-bar"><i style={{ width: `${Math.round((visitedCount / island.spots.length) * 100)}%` }} /></div>
-      <div className="walk-spot-chips">{island.spots.map((spot) => <span key={spot.id} className={`walk-spot-chip ${visitedSpotIds.includes(spot.id) ? 'done' : ''}`}>{visitedSpotIds.includes(spot.id) ? '✅' : '📍'} {spot.name}</span>)}</div>
+      <div className="walk-spot-chips">{island.spots.map((spot) => <span key={spot.id} className={`walk-spot-chip ${visitedSpotIds.includes(spot.id) ? 'done' : ''}`}>{visitedSpotIds.includes(spot.id) ? <GameIcon name="check" size={13} /> : <GameIcon name="pin" size={13} />} {spot.name}</span>)}</div>
       <div className="walk-hud-actions">
-        <button type="button" className="walk-back-button" onClick={() => { playPortalWarp(); onBack(); }}>🗺️ 返回京都島</button>
+        <button type="button" className="walk-back-button" onClick={() => { playPortalWarp(); onBack(); }}><GameIcon name="map" size={13} /> 返回京都島</button>
       </div>
-      {notice && <p className="walk-npc-tip">🗣️ {notice}</p>}
+      {notice && <p className="walk-npc-tip"><GameIcon name="face" size={13} /> {notice}</p>}
     </div>
-    <p className="walk-hint">⌨️ WASD／方向鍵移動 · 🖱️ 點擊石板路或景點光圈自動走過去 · 拖曳滑鼠微調鏡頭 · Esc 返回京都島</p>
+    <p className="walk-hint"><GameIcon name="list" size={12} /> WASD／方向鍵移動 · <GameIcon name="target" size={12} /> 點擊石板路或景點光圈自動走過去 · 拖曳滑鼠微調鏡頭 · Esc 返回京都島</p>
     {mobile && !modalOpen && <VirtualJoystick
       onChange={(vector) => { virtualMoveRef.current = vector; }}
       label="二年坂・三年坂虛擬搖桿：拖曳移動角色"

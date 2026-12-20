@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { GameIcon } from '../ui/GameIcons';
 import type { GrammarItem, Island } from '../../types';
 import { useProgress } from '../../hooks/useProgress';
 import { deterministicShuffle } from '../../utils/shuffle';
@@ -227,8 +228,8 @@ export default function GrammarCard({ grammar, islands, allGrammar }: { grammar:
             >
               <StampIcon />
               {grammar.disableQuiz
-                ? (learned ? '✓ 已習得 · 再蓋章' : '直接蓋章習得')
-                : (learned ? '✓ 已習得 · 再挑戰' : '挑戰蓋章')}
+                ? (learned ? <><GameIcon name="check" size={12} /> 已習得 · 再蓋章</> : '直接蓋章習得')
+                : (learned ? <><GameIcon name="check" size={12} /> 已習得 · 再挑戰</> : '挑戰蓋章')}
             </button>
             <span className="grammar-challenge-note">
               {grammar.disableQuiz ? '概念卡免測驗，點擊直接蓋章存檔' : '二選一情境題，答對就蓋上習得印章'}
@@ -246,7 +247,7 @@ export default function GrammarCard({ grammar, islands, allGrammar }: { grammar:
               <div className="grammar-quiz-prompt">
                 <h4 className="grammar-quiz-question">{renderJapaneseSegments(quiz.question)}</h4>
                 {wrong && <p className="grammar-quiz-feedback" role="status">還差一點！再選一次，或看看提示。</p>}
-                {showHint && quiz.hint && <p className="grammar-quiz-hint">💡 {quiz.hint}</p>}
+                {showHint && quiz.hint && <p className="grammar-quiz-hint"><GameIcon name="bulb" size={13} /> {quiz.hint}</p>}
               </div>
               <div className="grammar-quiz-choices">
                 <div className="grammar-quiz-options">
@@ -386,7 +387,7 @@ export function GrammarLandscapeCard({ grammar, allGrammar, islands, index, tota
       <div className="grammar-tags">{grammar.nuanceTags.map((tag) => <span className="nuance-chip" key={tag}>{tag}</span>)}</div>
       <div className="connection-block"><b>接續方式</b><p>{grammar.connection}</p></div>
       <p className="lgc-explanation">{grammar.explanationZh}</p>
-      {grammar.comparisonNote && <p className="lgc-note">🔍 {grammar.comparisonNote}</p>}
+      {grammar.comparisonNote && <p className="lgc-note"><GameIcon name="eye" size={12} /> {grammar.comparisonNote}</p>}
       {related.length > 0 && <footer className="lgc-related">
         <b>關聯知識</b>
         <div>
@@ -397,15 +398,15 @@ export function GrammarLandscapeCard({ grammar, allGrammar, islands, index, tota
       </footer>}
       <button type="button" className={`lgc-challenge-button ${learned ? 'is-learned' : ''}`} onClick={startChallenge}>
         {grammar.disableQuiz
-          ? (learned ? '✓ 已習得 · 再蓋章' : '🏅 直接蓋章習得')
-          : (learned ? '✓ 已習得 · 再挑戰' : '🏅 挑戰蓋章')}
+          ? (learned ? <><GameIcon name="check" size={12} /> 已習得 · 再蓋章</> : <><GameIcon name="medal" size={12} /> 直接蓋章習得</>)
+          : (learned ? <><GameIcon name="check" size={12} /> 已習得 · 再挑戰</> : <><GameIcon name="medal" size={12} /> 挑戰蓋章</>)}
       </button>
     </section>
 
     <section className="lgc-panel lgc-right">
       <header className="lgc-examples-head">
         <b>日文例句</b>
-        <span>點擊關鍵詞揭曉 · 🔊 聽發音</span>
+        <span className="inline-flex items-center gap-1">點擊關鍵詞揭曉 · <GameIcon name="sound" size={12} /> 聽發音</span>
       </header>
       <div className="lgc-examples">
         {grammar.examples.map((example, exampleIndex) => {
@@ -438,7 +439,7 @@ export function GrammarLandscapeCard({ grammar, allGrammar, islands, index, tota
                 className={`lgc-speak ${speakingIndex === exampleIndex ? 'is-speaking' : ''}`}
                 onClick={() => speak(example.japanese, exampleIndex)}
                 aria-label={`播放例句 ${exampleIndex + 1} 的日語發音`}
-              >🔊 {speakingIndex === exampleIndex ? '播放中' : '發音'}</button>
+              ><GameIcon name={speakingIndex === exampleIndex ? 'sound' : 'sound'} size={12} /> {speakingIndex === exampleIndex ? '播放中' : '發音'}</button>
             </div>
             <p className="lgc-example-zh">{example.chinese}</p>
             {example.context && <p className="lgc-example-context">{example.context}</p>}
@@ -459,7 +460,7 @@ export function GrammarLandscapeCard({ grammar, allGrammar, islands, index, tota
           <div className="lgc-challenge-question">
             <h4>{renderJapaneseSegments(quiz.question)}</h4>
             {wrong && <p className="lgc-challenge-feedback">還差一點！再選一次，或看看提示。</p>}
-            {showHint && quiz.hint && <p className="lgc-challenge-hint">💡 {quiz.hint}</p>}
+            {showHint && quiz.hint && <p className="lgc-challenge-hint"><GameIcon name="bulb" size={12} /> {quiz.hint}</p>}
           </div>
           <div className="lgc-challenge-options">
             {quiz.options.map((option, optionIndex) => {
@@ -480,7 +481,7 @@ export function GrammarLandscapeCard({ grammar, allGrammar, islands, index, tota
                 <span lang="ja" className="font-jp">{option}</span>
               </button>;
             })}
-            {selectedIndex === quiz.correctIndex && <p className="lgc-learned-note" role="status">✓ 已蓋章習得！</p>}
+            {selectedIndex === quiz.correctIndex && <p className="lgc-learned-note inline-flex items-center gap-1" role="status"><GameIcon name="check" size={12} />已蓋章習得！</p>}
             <div className="lgc-challenge-actions">
               <button type="button" onClick={() => setShowHint((value) => !value)}>{showHint ? '收起提示' : '需要提示？'}</button>
               <button type="button" onClick={() => setChallengeOpen(false)}>{selectedIndex === quiz.correctIndex ? '繼續學習' : '關閉'}</button>

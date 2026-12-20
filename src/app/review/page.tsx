@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useProgress } from '../../hooks/useProgress';
 import { islands } from '../../data/islands';
 import { deterministicShuffle } from '../../utils/shuffle';
+import { GameIcon } from '../../components/ui/GameIcons';
 import type { JLPTLevel, QuizItem } from '../../types';
 import { quizzes as kanaQuizzes } from '../../data/quizzes/kana-island';
 import { quizzes as particleQuizzes } from '../../data/quizzes/particle-island';
@@ -431,7 +432,7 @@ export default function ReviewPage() {
 
       <div className="review-filter-bar">
         <label className="review-filter">
-          <span>🏝 島嶼</span>
+          <span className="inline-flex items-center gap-1"><GameIcon name="pin" size={13} />島嶼</span>
           <select
             value={islandFilter}
             onChange={(event) => setIslandFilter(event.target.value)}
@@ -444,7 +445,7 @@ export default function ReviewPage() {
           </select>
         </label>
         <label className="review-filter">
-          <span>🎌 JLPT</span>
+          <span className="inline-flex items-center gap-1"><GameIcon name="flag" size={13} />JLPT</span>
           <select
             value={levelFilter}
             onChange={(event) => setLevelFilter(event.target.value as LevelFilter)}
@@ -455,7 +456,7 @@ export default function ReviewPage() {
             ))}
           </select>
         </label>
-        <span className="review-keyboard-hint">← → 鍵盤也能翻頁</span>
+        <span className="review-keyboard-hint inline-flex items-center gap-1"><GameIcon name="arrowLeft" size={12} /><GameIcon name="arrowRight" size={12} /> 鍵盤也能翻頁</span>
       </div>
 
       {current ? (
@@ -469,8 +470,8 @@ export default function ReviewPage() {
           <div className="notebook-page">
             <div className="notebook-top">
               <div className="notebook-tapes">
-                <span className="washi-tape washi-island">🏝 {islandName}</span>
-                <span className={`washi-tape washi-level level-${levelKey}`}>🎌 {jlptLabel(current.jlptLevel)}</span>
+                <span className="washi-tape washi-island"><GameIcon name="pin" size={12} /> {islandName}</span>
+                <span className={`washi-tape washi-level level-${levelKey}`}><GameIcon name="flag" size={12} /> {jlptLabel(current.jlptLevel)}</span>
               </div>
             </div>
 
@@ -480,6 +481,7 @@ export default function ReviewPage() {
               key={`${current.id}-${animSeed}`}
               className={`notebook-sheet ${direction === 'next' ? 'sheet-next' : 'sheet-prev'}`}
             >
+              <div className="review-ls-question">
               <div className="review-question-meta">
                 <span className="review-question-badge">Q{safePage + 1}</span>
                 <span className="review-type-chip">{current.type === 'fill-in' ? '填空題' : '四選一'}</span>
@@ -488,7 +490,7 @@ export default function ReviewPage() {
 
               {parsed.situation && (
                 <div className="review-cue-row">
-                  <span className="review-situation-chip">📍 {parsed.situation}</span>
+                  <span className="review-situation-chip"><GameIcon name="pin" size={13} /> {parsed.situation}</span>
                 </div>
               )}
 
@@ -501,6 +503,8 @@ export default function ReviewPage() {
               {parsed.contextNote && <p className="review-context-note">日文語境：{parsed.contextNote}</p>}
               {parsed.instruction && parsed.chinese && <p className="review-instruction">{parsed.instruction}</p>}
 
+              </div>
+              <div className="review-ls-answer">
               {current.type === 'multiple-choice' ? (
                 <div className="review-options">
                   {shuffledOptions.map((option, index) => {
@@ -516,8 +520,8 @@ export default function ReviewPage() {
                       >
                         <span className="review-option-key">{OPTION_KEYS[index] ?? index + 1}</span>
                         <span className="review-option-text font-jp" lang="ja">{option}</span>
-                        {correct && <span className="review-option-mark">✓</span>}
-                        {wrong && <span className="review-option-mark">×</span>}
+                        {correct && <span className="review-option-mark"><GameIcon name="check" size={16} /></span>}
+                        {wrong && <span className="review-option-mark"><GameIcon name="close" size={15} /></span>}
                       </button>
                     );
                   })}
@@ -544,9 +548,9 @@ export default function ReviewPage() {
 
               <div className="review-feedback" aria-live="polite">
                 {attempt.solved ? (
-                  <p className="review-feedback-correct">🌸 花丸！這次答對了，觀念越來越穩了。</p>
+                  <p className="review-feedback-correct inline-flex items-center gap-1.5"><GameIcon name="flower" size={15} />花丸！這次答對了，觀念越來越穩了。</p>
                 ) : attempt.wrong.length > 0 ? (
-                  <p className="review-feedback-wrong">❌ 還差一點點，再選一次；想不起來就翻開紅筆筆記吧。</p>
+                  <p className="review-feedback-wrong inline-flex items-center gap-1.5"><GameIcon name="close" size={14} />還差一點點，再選一次；想不起來就翻開紅筆筆記吧。</p>
                 ) : (
                   <p className="review-feedback-idle">先作答，答案與解析都不會提前劇透。</p>
                 )}
@@ -559,7 +563,7 @@ export default function ReviewPage() {
                   onClick={toggleReveal}
                   aria-expanded={attempt.revealed}
                 >
-                  <span className="review-peek-icon">💡</span>
+                  <span className="review-peek-icon"><GameIcon name="bulb" size={16} /></span>
                   {attempt.revealed ? '收起紅筆解析筆記' : '翻開紅筆解析筆記'}
                 </button>
               )}
@@ -567,7 +571,7 @@ export default function ReviewPage() {
               <div className={`review-red-note${open ? ' is-open' : ''}`} aria-hidden={!open}>
                 <div className="review-red-note-inner">
                   <div className="review-red-note-paper">
-                    <h3 className="review-red-note-title">✍️ 老師的紅筆解析</h3>
+                    <h3 className="review-red-note-title inline-flex items-center gap-1.5"><GameIcon name="pencil" size={15} />老師的紅筆解析</h3>
                     <ExplanationBody text={current.explanation} />
                     <p className="review-red-note-answer">正解：<span className="font-jp" lang="ja">{current.correctAnswers.join(' ／ ')}</span></p>
                   </div>
@@ -578,28 +582,29 @@ export default function ReviewPage() {
                 <div className="review-mastery">
                   <p>觀念確認完了嗎？把這一頁從錯題本撕下來吧。</p>
                   <button type="button" className="review-mastery-btn" onClick={removeCurrent}>
-                    ✨ 已完全掌握，從錯題本移除
+                    <GameIcon name="sparkle" size={15} /> 已完全掌握，從錯題本移除
                   </button>
                 </div>
               )}
+              </div>
             </div>
 
             <div className="notebook-nav">
               <button type="button" className="page-turn-btn" onClick={goPrev} disabled={safePage <= 0}>
-                ← 上一題
+                <GameIcon name="arrowLeft" size={14} /> 上一題
               </button>
               <div className="page-indicator">
                 <span>第</span> <b>{safePage + 1}</b> <span>/ {total} 題</span>
               </div>
               <button type="button" className="page-turn-btn" onClick={goNext} disabled={safePage >= total - 1}>
-                下一題 →
+                下一題 <GameIcon name="arrowRight" size={14} />
               </button>
             </div>
           </div>
         </section>
       ) : (
         <section className="review-empty">
-          <div className="review-empty-mark">🌸</div>
+          <div className="review-empty-mark"><GameIcon name="flower" size={40} /></div>
           <h2>{progress.incorrectQuizIds.length === 0 ? '錯題本目前空空如也' : '這個篩選條件下沒有錯題'}</h2>
           <p>
             {progress.incorrectQuizIds.length === 0

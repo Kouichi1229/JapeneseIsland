@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Html, OrbitControls } from '@react-three/drei';
+import { GameIcon } from '../ui/GameIcons';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { OrbitControls as Controls } from 'three-stdlib';
@@ -203,7 +204,7 @@ function EntrancePlaza({ z, theme, showTorii = true, stoneTorii = false, stoneRi
         <mesh position={[0, 1.68, 0]}><boxGeometry args={[1.95, 0.12, 0.26]} /><meshStandardMaterial color="#e26d51" roughness={0.85} flatShading /></mesh>
       </group>)}
     <Html position={[0, 0.14, tagZ]} center distanceFactor={26} zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}>
-      <span className="walk-plaza-tag">⛩️ 入口廣場</span>
+      <span className="walk-plaza-tag"><GameIcon name="torii" size={12} /> 入口廣場</span>
     </Html>
   </group>;
 }
@@ -524,12 +525,12 @@ export default function IslandWalkScene({
 
     if (isKyotoPortalIsland && onEnterKyotoSlope) {
       const distance = Math.hypot(localX - KYOTO_SLOPE_PORTAL_OFFSET[0], localZ - KYOTO_SLOPE_PORTAL_OFFSET[1]);
-      if (distance < 2.6) candidates.push({ distance, label: '⛩️ 進入二年坂', run: onEnterKyotoSlope });
+      if (distance < 2.6) candidates.push({ distance, label: '進入二年坂', run: onEnterKyotoSlope });
     }
     if (shop) {
       const [shopX, shopZ] = islandShopPosition(radius, island);
       const distance = Math.hypot(localX - shopX, localZ - shopZ);
-      if (distance < 2.4) candidates.push({ distance, label: '🏪 逛特產店', run: () => onOpenShop(island.id) });
+      if (distance < 2.4) candidates.push({ distance, label: '逛特產店', run: () => onOpenShop(island.id) });
     }
     const npcLines = NPC_LINES[island.id];
     if (npcLines?.length) {
@@ -537,7 +538,7 @@ export default function IslandWalkScene({
       const distance = Math.hypot(localX - guideX, localZ - guideZ);
       if (distance < 2.6) candidates.push({
         distance,
-        label: '🗣️ 和導遊聊聊',
+        label: '和導遊聊聊',
         run: () => {
           const line = npcLines[Math.floor(Math.random() * npcLines.length)];
           setNpcConversation({ islandId: island.id, line });
@@ -548,14 +549,14 @@ export default function IslandWalkScene({
     for (const spot of visibleTreasureSpots) {
       const distance = Math.hypot(localX - spot.x / SCALE, localZ - spot.z / SCALE);
       if (distance >= 1.5) continue;
-      candidates.push({ distance, label: '✨ 撿取寶物', run: () => collectTreasure(spot) });
+      candidates.push({ distance, label: '撿取寶物', run: () => collectTreasure(spot) });
     }
     for (const spot of spots) {
       const distance = Math.hypot(localX - spot.offset[0], localZ - spot.offset[1]);
       if (distance >= 3.4) continue;
       candidates.push({
         distance,
-        label: distance < 2.7 ? `📸 ${spot.name} 打卡` : `🚶 前往 ${spot.name}`,
+        label: distance < 2.7 ? `${spot.name} 打卡` : `前往 ${spot.name}`,
         run: () => {
           if (distance < 2.7) onVisitSpot(spot);
           else walkToSpot(spot);
