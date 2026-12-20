@@ -692,16 +692,14 @@ export function HeadwearPreviewSvg({ id, name = '', className = 'h-full w-full' 
         <path d="M31 37 L69 75" stroke="#b9a98d" strokeWidth="2.4" strokeLinecap="round" />
       </>
     );
-  } else if (key.includes('fox') || key.includes('狐')) {
-    // 斜戴右上方額角狐狸面具（不遮住雙眼）；伏見白狐面具用更亮的白底
-    const fushimi = key.includes('fushimi') || key.includes('伏見');
-    const maskFill = fushimi ? snow : cream;
+  }   } else if (key.includes('fushimi') || key.includes('伏見')) {
+    // 伏見白狐面具：斜戴右上方額角（保留原本白狐面具造型）
     art = (
       <g filter={shadow}>
         <g transform="rotate(-12 60 32)">
           <path
             d="M36 26 L40 6 L52 17 L60 4 L68 17 L80 6 L84 26 C88 44 76 54 60 58 C44 54 32 44 36 26 Z"
-            fill={maskFill}
+            fill={snow}
             stroke={INK}
             strokeWidth="2.6"
             strokeLinejoin="round"
@@ -718,11 +716,49 @@ export function HeadwearPreviewSvg({ id, name = '', className = 'h-full w-full' 
           <path d="M42 39 Q47 42 52 39" stroke="#d94a3d" strokeWidth="1.8" strokeLinecap="round" />
           <path d="M68 39 Q73 42 78 39" stroke="#d94a3d" strokeWidth="1.8" strokeLinecap="round" />
           <path d="M44 22 C50 18, 56 18, 60 21" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" opacity="0.7" />
-          {fushimi && <circle cx="60" cy="24" r="2.2" fill={goldSoft} stroke={INK} strokeWidth="1.2" />}
+          <circle cx="60" cy="24" r="2.2" fill={goldSoft} stroke={INK} strokeWidth="1.2" />
         </g>
       </g>
     );
-  } else if (key.includes('kabuto') || key.includes('兜')) {
+  } else if (key.includes('fox') || key.includes('noh') || key.includes('能面') || key.includes('狐')) {
+    // 能面（小面）：斜戴右上方額角，溫潤象牙白鵝蛋臉＋烏黑中分髮線＋殿上引眉＋朱紅櫻桃小口
+    art = (
+      <g filter={shadow}>
+        <g transform="rotate(-12 62 32)">
+          {/* 側邊朱紅掛繩 */}
+          <path d="M44 28 C37 26, 36 33, 43 35" stroke={lacquer} strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M80 28 C87 26, 88 33, 81 35" stroke={lacquer} strokeWidth="2.2" strokeLinecap="round" />
+          {/* 象牙白鵝蛋臉面具主體 */}
+          <path
+            d="M62 8 C50 8, 43 17, 43 31 C43 45, 51 55, 62 55 C73 55, 81 45, 81 31 C81 17, 74 8, 62 8 Z"
+            fill={cream}
+            stroke={INK}
+            strokeWidth="2.5"
+            strokeLinejoin="round"
+          />
+          {/* 額頭高光 */}
+          <path d="M51 16 C54 12, 59 11, 63 11" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" opacity="0.75" />
+          {/* 烏黑中分髮絲 */}
+          <path d="M62 8.5 C54 11, 48 18, 46 27" stroke={hair} strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M62 8.5 C70 11, 76 18, 78 27" stroke={hair} strokeWidth="2.5" strokeLinecap="round" />
+          {/* 高挑殿上眉（引眉） */}
+          <ellipse cx="54.5" cy="21" rx="2.4" ry="1.4" transform="rotate(-10 54.5 21)" fill={INK} />
+          <ellipse cx="69.5" cy="21" rx="2.4" ry="1.4" transform="rotate(10 69.5 21)" fill={INK} />
+          {/* 細長丹鳳眼 */}
+          <path d="M50 29.5 Q54.5 27.8, 58.5 29.8" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M74 29.5 Q69.5 27.8, 65.5 29.8" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+          {/* 柔和腮紅 */}
+          <ellipse cx="51.5" cy="36" rx="3.2" ry="1.9" fill={BLUSH} opacity="0.6" />
+          <ellipse cx="72.5" cy="36" rx="3.2" ry="1.9" fill={BLUSH} opacity="0.6" />
+          {/* 秀氣鼻樑線 */}
+          <path d="M62 29 V38 L60.2 39" stroke="#b59e84" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          {/* 朱紅櫻桃小口 */}
+          <path d="M58 45 Q62 42.8, 66 45 Q62 46.4, 58 45 Z" fill={lacquer} />
+          <path d="M58.8 46.8 Q62 49, 65.2 46.8 Q62 45.8, 58.8 46.8 Z" fill={lacquer} />
+        </g>
+      </g>
+    );
+ else if (key.includes('kabuto') || key.includes('兜')) {
     // 武士兜：純白盔身（白鷺城）或金色盔身，搭配金色前立
     const shirasagi = key.includes('shirasagi') || key.includes('白鷺');
     const shell = shirasagi ? snow : gold;
