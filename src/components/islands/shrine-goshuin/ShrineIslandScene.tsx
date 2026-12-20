@@ -20,6 +20,7 @@ import {
   type ShrineGroundPalette,
 } from "./shrineSceneMaterials";
 import { EmaPlaqueMesh } from "./emaPlaqueModel";
+import { WORLD_FLOAT_LABEL_CLASS } from "@/components/world/WorldFloatLabel";
 
 export interface ShrineTeleportRequest {
   node: ShrineRouteNodeId;
@@ -128,6 +129,9 @@ function buildForestLayout(): { trees: ForestInstance[]; shrubs: ForestInstance[
 const FOREST_LAYOUT = buildForestLayout();
 
 const GROVE_LANDMARKS = new Set<ShrineLandmarkId>(["tadasu-forest", "kawazu-sakura", "ancient-cedar"]);
+
+/** 這三種彩蛋以運鏡演出為主，鏡頭會拉遠俯瞰；其餘彩蛋拉近特寫 3D 物件。 */
+const VIEW_EGG_KINDS = new Set(["climb-view", "gravel-listen", "photo-spot"]);
 
 /** 參道兩側成對的石燈籠（跳過拜殿正面，避免遮住賽錢箱）。 */
 const LANTERN_PAIRS: Array<[number, number, number]> = [14.5, 11, 7, 3, -1, -11.5, -14.5]
@@ -365,7 +369,7 @@ function Shamusho({ position }: { position: [number, number, number] }) {
       <boxGeometry args={[1.4, 0.5, 0.08]} />
     </mesh>
     <Html position={[0, 2.75, 0]} center distanceFactor={18} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
-      <span className="shrine-landmark-label is-shamusho">社務所</span>
+      <span className={`shrine-landmark-label ${WORLD_FLOAT_LABEL_CLASS} is-shamusho`}>社務所</span>
     </Html>
   </group>;
 }
@@ -485,7 +489,52 @@ function EmaRack({
       <boxGeometry args={[3.2, 2.7, 0.22]} />
     </mesh>
     <Html position={[0, 3.05, 0]} center distanceFactor={18} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
-      <span className="shrine-landmark-label is-ema">繪馬掛所</span>
+      <span className={`shrine-landmark-label ${WORLD_FLOAT_LABEL_CLASS} is-ema`}>繪馬掛所</span>
+    </Html>
+  </group>;
+}
+
+function EggBeacon({
+  point,
+  label,
+  completed,
+  onSelect,
+}: {
+  point: NodePoint;
+  label: string;
+  completed: boolean;
+  onSelect: () => void;
+}) {
+  const orb = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (!orb.current) return;
+    orb.current.rotation.y = clock.elapsedTime * 0.9;
+    orb.current.position.y = 1.75 + Math.sin(clock.elapsedTime * 2.1) * 0.08;
+  });
+  return <group position={[point.x, 0, point.z]}>
+    <group
+      ref={orb}
+      position={[0, 1.75, 0]}
+      onClick={(event) => {
+        event.stopPropagation();
+        onSelect();
+      }}
+    >
+      <mesh>
+        <octahedronGeometry args={[0.27, 0]} />
+        <meshStandardMaterial color={completed ? "#9fe6b0" : "#ffd873"} emissive={completed ? "#5fbf7a" : "#ffb347"} emissiveIntensity={1.25} transparent opacity={0.92} toneMapped={false} />
+      </mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.44, 0.028, 8, 26]} />
+        <meshStandardMaterial color="#fff3c9" emissive="#ffd873" emissiveIntensity={1.4} toneMapped={false} />
+      </mesh>
+    </group>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.08, 0]}>
+      <ringGeometry args={[0.7, 0.86, 28]} />
+      <meshBasicMaterial color={completed ? "#9fe6b0" : "#ffd873"} transparent opacity={0.5} side={THREE.DoubleSide} />
+    </mesh>
+    <Html position={[0, 2.55, 0]} center distanceFactor={16} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
+      <span className={`shrine-landmark-label ${WORLD_FLOAT_LABEL_CLASS} is-egg ${completed ? "is-done" : ""}`}>{label}</span>
     </Html>
   </group>;
 }
@@ -600,10 +649,12 @@ function ShrineActor({
 function ShrineCameraRig({
   actor,
   focus,
+  focusMode,
   mobile,
 }: {
   actor: MutableRefObject<THREE.Vector3>;
   focus: MutableRefObject<[number, number, number] | null>;
+  focusMode: MutableRefObject<"object" | "view" | null>;
   mobile: boolean;
 }) {
   const { camera, gl } = useThree();
@@ -656,7 +707,10 @@ function ShrineCameraRig({
     target.current.lerp(desiredTarget, 1 - Math.exp(-delta * 4.5));
 
     const baseDistance = mobile ? 18 : 15;
-    const desiredDistance = focusPoint ? baseDistance - 5.5 : baseDistance;
+    const mode = focusMode.current;
+    const desiredDistance = focusPoint
+      ? mode === "view" ? baseDistance + 2.5 : mode === "object" ? baseDistance - 6.5 : baseDistance - 5.5
+      : baseDistance;
     distance.current = THREE.MathUtils.damp(distance.current, desiredDistance, 3.2, delta);
 
     const offset = new THREE.Vector3(
@@ -721,6 +775,7 @@ function ShrineSceneContents({
   const suppressNode = useRef<ShrineRouteNodeId | null>(null);
   const activeNode = useRef<ShrineRouteNodeId | null>(null);
   const focus = useRef<[number, number, number] | null>(null);
+  const focusMode = useRef<"object" | "view" | null>(null);
   const reportedNear = useRef<ShrineRouteNodeId | null>(null);
   const [nearNode, setNearNode] = useState<ShrineRouteNodeId | null>(null);
   const lastAutoTrigger = useRef(0);
@@ -833,6 +888,9 @@ function ShrineSceneContents({
     if (closest !== activeNode.current) {
       activeNode.current = closest;
       focus.current = closest ? [points[closest].x, 0.2, points[closest].z] : null;
+      focusMode.current = closest === "egg"
+        ? VIEW_EGG_KINDS.has(shrine.scene.specialEgg.kind) ? "view" : "object"
+        : null;
     }
     if (closest !== reportedNear.current) {
       reportedNear.current = closest;
@@ -859,7 +917,7 @@ function ShrineSceneContents({
 
   return <>
     <color attach="background" args={[shrine.scene.skyTint]} />
-    <ShrineCameraRig actor={actor} focus={focus} mobile={mobile} />
+    <ShrineCameraRig actor={actor} focus={focus} focusMode={focusMode} mobile={mobile} />
     <ambientLight intensity={0.62} />
     <hemisphereLight args={["#eef6ff", "#b9c2a4", 0.72]} />
     <directionalLight position={[12, 20, 10]} intensity={1.05} color="#fff4dd" />
@@ -883,6 +941,12 @@ function ShrineSceneContents({
     <EmaRack emaWishes={emaWishes} onOpenEmaRack={onOpenEmaRack} onOpenEmaWish={onOpenEmaWish} />
 
     <ShrineLandmarks shrine={shrine} />
+    <EggBeacon
+      point={points.egg}
+      label={shrine.scene.specialEgg.nameJa}
+      completed={completedNodeIds.includes("egg")}
+      onSelect={() => onReachNode("egg")}
+    />
 
     {(Object.keys(points) as ShrineRouteNodeId[]).map((node) => <NodeRing
       key={`ring-${node}`}

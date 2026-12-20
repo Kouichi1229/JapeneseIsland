@@ -13,4 +13,5 @@ export const GEOGRAPHY_MASTER_GOSHUIN_STYLE: GoshuinSvgStyle = {
   calligraphyText: "日本地理",
   sealText: "達人",
   motif: "列島與方位",
+  illustration: "geography-map",
 };

@@ -3,6 +3,7 @@
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Html, OrbitControls } from '@react-three/drei';
 import { GameIcon, EmojiIcon } from '../ui/GameIcons';
+import { SPOT_LANDMARK_CLASS, WORLD_FLOAT_LABEL_CLASS } from './WorldFloatLabel';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { OrbitControls as Controls } from 'three-stdlib';
@@ -630,7 +631,7 @@ function KanaSpotMarker({ spot, visited, onVisit }: { spot: IslandSpot; visited:
       <mesh><sphereGeometry args={[0.11, 12, 10]} /><meshBasicMaterial color={color} toneMapped={false} /></mesh>
       <mesh rotation={[0, 0, Math.PI / 4]}><torusGeometry args={[0.18, 0.024, 5, 16]} /><meshBasicMaterial color={visited ? '#fde68a' : '#bae6fd'} transparent opacity={0.9} toneMapped={false} /></mesh>
       <Html position={[0, 0.36, 0]} center distanceFactor={16} zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}>
-        <span className={`spot-name-tag ${visited ? 'visited' : ''}`}><GameIcon name="camera" size={12} /> {visited ? <GameIcon name="check" size={11} /> : null} {spot.name}</span>
+        <span className={`${SPOT_LANDMARK_CLASS} ${visited ? 'visited' : ''}`}><GameIcon name="camera" size={12} /> {visited ? <GameIcon name="check" size={11} /> : null} {spot.name}</span>
       </Html>
     </group>
   </group>;
@@ -1934,7 +1935,7 @@ function ThemedSpotMarker({ spot, visited, onVisit, groundY, children }: { spot:
       <mesh><sphereGeometry args={[0.12, 12, 10]} /><meshBasicMaterial color={visited ? '#facc15' : '#38bdf8'} toneMapped={false} /></mesh>
       <mesh rotation={[0, 0, Math.PI / 4]}><torusGeometry args={[0.19, 0.025, 5, 16]} /><meshBasicMaterial color={visited ? '#fde68a' : '#bae6fd'} transparent opacity={0.9} toneMapped={false} /></mesh>
       <Html position={[0, 0.38, 0]} center distanceFactor={17} zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}>
-        <span className={`spot-name-tag ${visited ? 'visited' : ''}`}><GameIcon name="camera" size={12} /> {visited ? <GameIcon name="check" size={11} /> : null} {spot.name}</span>
+        <span className={`${SPOT_LANDMARK_CLASS} ${visited ? 'visited' : ''}`}><GameIcon name="camera" size={12} /> {visited ? <GameIcon name="check" size={11} /> : null} {spot.name}</span>
       </Html>
     </group>
   </group>;
@@ -3012,7 +3013,7 @@ function MiyajimaSummitMarker({ spot, visited, onVisit }: { spot: IslandSpot; vi
         <meshBasicMaterial color={visited ? '#fde68a' : '#bae6fd'} transparent opacity={0.9} toneMapped={false} />
       </mesh>
       <Html position={[0, 0.38, 0]} center distanceFactor={17} zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}>
-        <span className={`spot-name-tag ${visited ? 'visited' : ''}`}><GameIcon name="camera" size={12} /> {visited ? <GameIcon name="check" size={11} /> : null} {spot.name}</span>
+        <span className={`${SPOT_LANDMARK_CLASS} ${visited ? 'visited' : ''}`}><GameIcon name="camera" size={12} /> {visited ? <GameIcon name="check" size={11} /> : null} {spot.name}</span>
       </Html>
     </group>
   </group>;
@@ -3049,7 +3050,7 @@ function KyotoSlopePortal({ modalOpen, onEnter }: { modalOpen: boolean; onEnter:
     </group>
     <GlowOrb position={[0, 1.15, 0]} color="#ffc46b" size={0.46} />
     <Html position={[0, 2.45, 0]} center distanceFactor={17} zIndexRange={[1, 10]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
-      <button type="button" className="portal-label portal-trigger" onClick={(event) => { event.stopPropagation(); playPortalWarp(); onEnter(); }}><GameIcon name="torii" size={14} /> 進入二年坂・三年坂老街</button>
+      <button type="button" className={`portal-label portal-trigger ${WORLD_FLOAT_LABEL_CLASS}`} onClick={(event) => { event.stopPropagation(); playPortalWarp(); onEnter(); }}><GameIcon name="torii" size={14} /> 進入二年坂・三年坂老街</button>
     </Html>
   </group>;
 }
@@ -3063,7 +3064,7 @@ function TransferGate({ modalOpen, onOpenPortal }: { modalOpen: boolean; onOpenP
     <group ref={ring} position={[0, 2.15, 0]}><mesh rotation={[0, 0, Math.PI / 2]}><torusGeometry args={[1.85, 0.1, 6, 32]} /><meshStandardMaterial color="#66e3ef" emissive="#24cde4" emissiveIntensity={1.6} /></mesh><mesh rotation={[0, 0, Math.PI / 2]}><torusGeometry args={[1.3, 0.04, 5, 28]} /><meshStandardMaterial color="#9ceeff" emissive="#43d5ff" emissiveIntensity={2} /></mesh></group>
     <GlowOrb position={[0, 1.8, 0]} color="#56d8f2" size={0.62} />
     <Html position={[0, 4.5, 0]} center distanceFactor={22} zIndexRange={[1, 10]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
-      <button type="button" className="portal-label portal-trigger" onClick={(e) => { e.stopPropagation(); playPortalWarp(); onOpenPortal(); }}><GameIcon name="bolt" size={14} /> 港口 · 群島傳送陣</button>
+      <button type="button" className={`portal-label portal-trigger ${WORLD_FLOAT_LABEL_CLASS}`} onClick={(e) => { e.stopPropagation(); playPortalWarp(); onOpenPortal(); }}><GameIcon name="bolt" size={14} /> 港口 · 群島傳送陣</button>
     </Html>
   </group>;
 }
@@ -3163,7 +3164,7 @@ function DailyBottle({ position, onOpen, modalOpen, tapEnabled = true }: { posit
     <mesh position={[0, 0.3, 0]} rotation={[0, 0, Math.PI]}><cylinderGeometry args={[0.16, 0.23, 0.55, 7]} /><meshStandardMaterial color="#4cb6c5" roughness={0.34} metalness={0.16} emissive="#23a9bc" emissiveIntensity={0.55} /></mesh>
     <mesh position={[0, 0.68, 0]}><cylinderGeometry args={[0.09, 0.09, 0.17, 6]} /><meshStandardMaterial color="#c58d49" roughness={0.7} /></mesh>
     <mesh position={[0, 0.03, 0]}><torusGeometry args={[0.45, 0.045, 5, 20]} /><meshStandardMaterial color="#ffe27a" emissive="#ffcf42" emissiveIntensity={1.8} /></mesh>
-    <Html position={[0, 1.05, 0]} center distanceFactor={12} zIndexRange={[1, 10]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}><span className="daily-bottle-label"><GameIcon name="bottle" size={12} /> 今日漂流瓶</span></Html>
+    <Html position={[0, 1.05, 0]} center distanceFactor={12} zIndexRange={[1, 10]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}><span className={`daily-bottle-label ${WORLD_FLOAT_LABEL_CLASS}`}><GameIcon name="bottle" size={12} /> 今日漂流瓶</span></Html>
   </group>;
 }
 
@@ -3339,7 +3340,7 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
     </>}
     {!mastered && theme === 'night' && <><mesh position={[-0.8, 0.59, -0.48]}><boxGeometry args={[0.26, 0.28, 0.06]} /><meshStandardMaterial color="#b8bdad" emissive="#ffcf68" emissiveIntensity={dimmed ? 0.1 : 1} /></mesh><mesh position={[0.8, 0.59, -0.48]}><boxGeometry args={[0.26, 0.28, 0.06]} /><meshStandardMaterial color="#b8bdad" emissive="#ffcf68" emissiveIntensity={dimmed ? 0.1 : 1} /></mesh></>}
     {showLabel && <Html position={[0, grand ? 12.2 : item.landmarkType === 'energy-dome' ? 13.4 : item.landmarkType === 'fuji-tv' ? 7.2 : item.landmarkType === 'shrine-goshuin' ? 6.6 : item.landmarkType === 'japan-map' ? 5.1 : item.landmarkType === 'craft-workshops' ? 4.4 : 4.2, 0]} center distanceFactor={grand ? 24 : 18} zIndexRange={[1, 10]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
-      <button className={`island-float-label ${grand ? 'challenge-island-label' : ''} ${hover ? 'island-float-label-active' : ''}`} onClick={(event) => { event.stopPropagation(); onTravel(item.id); }}>
+      <button className={`island-float-label ${WORLD_FLOAT_LABEL_CLASS} ${grand ? 'challenge-island-label' : ''} ${hover ? 'island-float-label-active' : ''}`} onClick={(event) => { event.stopPropagation(); onTravel(item.id); }}>
         <span className="island-label-title">{mastered ? <GameIcon name="crown" size={12} /> : null}{item.hidden ? (locked ? <GameIcon name="lock" size={12} /> : <GameIcon name="sparkle" size={12} />) : null}{grand ? 'N1～N5 綜合試煉神殿' : item.name}<i className={`season-badge season-${item.season}`} title={`${seasonStyle.label}季`}><EmojiIcon emoji={seasonStyle.icon} size={12} /></i></span><small>{item.prefecture} · {item.landmarkName}{completion > 0 ? ` · ${completion}%` : ''}</small>
       </button>
     </Html>}
@@ -3623,7 +3624,7 @@ function SouvenirShopBooth({ shop, position, theme, modalOpen, onOpen, tapEnable
     <mesh position={[0, 0.52, 0.06]}><boxGeometry args={[0.72, 0.4, 0.02]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#efe2c6'} emissive={night ? NIGHT_AMBER : '#000000'} emissiveIntensity={night ? NIGHT_AMBER_INTENSITY : 0} /></mesh>
     <group ref={sign} position={[0, 1.66, 0]}>
       <Html center distanceFactor={11} zIndexRange={[1, 10]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
-        <button type="button" className="shop-booth-sign" onClick={(event) => { event.stopPropagation(); onOpen(); }}>
+        <button type="button" className={`shop-booth-sign ${WORLD_FLOAT_LABEL_CLASS}`} onClick={(event) => { event.stopPropagation(); onOpen(); }}>
           <GameIcon name="shop" size={14} /> 特產店<small>{shop.shopName}</small>
         </button>
       </Html>

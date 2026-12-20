@@ -9,6 +9,7 @@ import {
   isIzumoAncientRite,
   isSanpaiVariantException,
 } from "@/data/culture/shrineRituals";
+import type { CharacterAppearance } from "@/types";
 import type { ShrineCultureItem } from "@/features/culture/types";
 import { playUiClick } from "@/utils/soundEffects";
 import TemizuSequence from "@/components/minigames/shrine/TemizuSequence";
@@ -19,6 +20,7 @@ export type RitualPhase = "torii" | "temizu" | "sanpai" | "egg" | "done";
 
 export interface ShrineRitualFlowProps {
   shrine: ShrineCultureItem;
+  appearance: CharacterAppearance;
   onClose: () => void;
   /** 完成參拜（二拜二拍手一拜／二拜四拍手一拜）時呼叫，用來記錄 visitedShrineIds。 */
   onFinished: () => void;
@@ -48,6 +50,7 @@ const PHASE_LABELS: Array<{ id: Exclude<RitualPhase, "done">; label: string }> =
  */
 export default function ShrineRitualFlow({
   shrine,
+  appearance,
   onClose,
   onFinished,
   onEggComplete,
@@ -136,6 +139,7 @@ export default function ShrineRitualFlow({
 
           {phase === "egg" && <ShrineSpecialEgg
             shrine={shrine}
+            appearance={appearance}
             completed={eggCompleted}
             variant="inline"
             onComplete={() => {

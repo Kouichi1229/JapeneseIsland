@@ -67,6 +67,12 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
 
   const teleportKey = useRef(0);
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
+  /**
+   * 角色目前所在光圈已觸發過的節點；必須先離開光圈（nearNode 變 null 或換節點）
+   * 才允許再次自動觸發，避免關閉彈窗後站在原地又立刻彈出一次參拜視窗。
+   */
+  const hasTriggeredCurrentStep = useRef<ShrineRouteNodeId | null>(null);
+  const stepCooldownUntil = useRef(0);
 
   useEffect(() => {
     setScene("islands");
@@ -112,6 +118,7 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
   }, [eggCompleted, ritualDone, selectedRecord]);
 
   const closeAllModals = useCallback(() => {
+    stepCooldownUntil.current = performance.now() + 900;
     setRitualOpen(false);
     setEggOpen(false);
     setStampOpen(false);
@@ -152,11 +159,30 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
     setStampOpen(true);
   }, [openRitual]);
 
+  /** 由 3D 場景自動觸發：同一光圈只觸發一次，需離開光圈才會重置。 */
+  const handleReachNode = useCallback((node: ShrineRouteNodeId) => {
+    if (hasTriggeredCurrentStep.current === node && performance.now() < stepCooldownUntil.current) return;
+    hasTriggeredCurrentStep.current = node;
+    stepCooldownUntil.current = performance.now() + 900;
+    handleNodeSelect(node);
+  }, [handleNodeSelect]);
+
+  /** 離開光圈或走到另一個節點時重置冷卻，允許下一次靠近時重新觸發。 */
+  const handleNearNodeChange = useCallback((node: ShrineRouteNodeId | null) => {
+    setNearNode(node);
+    if (node === null || node !== hasTriggeredCurrentStep.current) {
+      hasTriggeredCurrentStep.current = null;
+      stepCooldownUntil.current = 0;
+    }
+  }, []);
+
   const handleShrineSelect = useCallback((id: string) => {
     setSelectedShrineId(id);
     setRouteNode("torii");
     setTeleport(null);
     setNearNode(null);
+    hasTriggeredCurrentStep.current = null;
+    stepCooldownUntil.current = 0;
     virtualMoveRef.current = { x: 0, y: 0 };
     setCatalogOpen(false);
     closeAllModals();
@@ -278,8 +304,8 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
         currentNode={routeNode}
         completedNodeIds={completedNodeIds}
         teleport={teleport}
-        onReachNode={handleNodeSelect}
-        onNearNodeChange={setNearNode}
+        onReachNode={handleReachNode}
+        onNearNodeChange={handleNearNodeChange}
         virtualMoveRef={virtualMoveRef}
         emaWishes={userProgress.progress.emaWishes}
         onOpenEmaRack={openEmaRack}
@@ -321,15 +347,6 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
             })}
           </div>
         </div>
-        <div className="shrine-hud-row is-bottom">
-          <button
-            type="button"
-            className="shrine-hud-primary"
-            onClick={() => startRitualFor(selectedShrine.id)}
-          >
-            <GameIcon name="torii" size={13} /> {ritualDone ? "再次參拜祈願" : "開始參拜祈願"}
-          </button>
-        </div>
       </div>
 
       {mobile && !modalOpen && <VirtualJoystick
@@ -369,8 +386,8 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
                 ? <p className="shrine-selected-collected is-ready inline-flex items-center gap-1"><GameIcon name="sparkle" size={12} />參拜完成，還差境內彩蛋</p>
                 : <p className="shrine-selected-collected is-empty">尚未參拜，社務所不會頒發御朱印</p>}
           <div className="shrine-selected-actions">
-            <button type="button" className="shrine-primary-button" onClick={() => startRitualFor(selectedShrine.id)}>
-              <GameIcon name="torii" size={13} /> {ritualDone ? "再次參拜祈願" : "開始參拜祈願"}
+            <button type="button" className="shrine-ghost-button" onClick={() => handleNodeSelect("torii")}>
+              <GameIcon name="torii" size={13} /> 前往鳥居參拜
             </button>
             <button type="button" className="shrine-ghost-button" onClick={() => handleNodeSelect("egg")}>
               <GameIcon name="sparkle" size={13} /> 境內彩蛋
@@ -431,6 +448,7 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
     {ritualOpen && <ShrineRitualFlow
       key={`${selectedShrine.id}-${ritualPhase}`}
       shrine={selectedShrine}
+      appearance={userProgress.progress.appearance}
       initialPhase={ritualPhase}
       eggCompleted={eggCompleted}
       onClose={() => setRitualOpen(false)}
@@ -447,6 +465,7 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
     {eggOpen && <ShrineSpecialEgg
       key={`egg-${selectedShrine.id}`}
       shrine={selectedShrine}
+      appearance={userProgress.progress.appearance}
       completed={eggCompleted}
       onComplete={handleEggComplete}
       onClose={() => setEggOpen(false)}

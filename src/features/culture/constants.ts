@@ -9,6 +9,7 @@
 import type {
   CraftId,
   CraftRewardSlot,
+  GoshuinIllustrationId,
   GoshuinSource,
   GoshuinStampShape,
   JapanRegionId,
@@ -113,6 +114,19 @@ export const GOSHUIN_STAMP_SHAPES = [
   "square",
 ] as const satisfies readonly GoshuinStampShape[];
 
+/** 御朱印和紙底圖插畫白名單（PRD §6.3 原創插畫）。 */
+export const GOSHUIN_ILLUSTRATIONS = [
+  "senbon-inari",
+  "futaba-aoi",
+  "kaminarimon",
+  "sakura-branch",
+  "dove-hydrangea",
+  "shimenawa-rabbit",
+  "rising-sun-cedar",
+  "sea-torii",
+  "geography-map",
+] as const satisfies readonly GoshuinIllustrationId[];
+
 /** 御朱印寫入來源白名單（PRD §5.2、§5.4）。 */
 export const GOSHUIN_SOURCES = [
   "culture-island",
@@ -183,6 +197,9 @@ export type PrefectureIdListIsExhaustive = Assert<IsExhaustive<PrefectureId, typ
 export type CraftIdListIsExhaustive = Assert<IsExhaustive<CraftId, typeof CRAFT_IDS>>;
 export type GoshuinStampShapeListIsExhaustive = Assert<
   IsExhaustive<GoshuinStampShape, typeof GOSHUIN_STAMP_SHAPES>
+>;
+export type GoshuinIllustrationListIsExhaustive = Assert<
+  IsExhaustive<GoshuinIllustrationId, typeof GOSHUIN_ILLUSTRATIONS>
 >;
 export type CraftRewardSlotListIsExhaustive = Assert<
   IsExhaustive<CraftRewardSlot, typeof CRAFT_REWARD_SLOTS>
