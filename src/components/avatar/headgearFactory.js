@@ -376,17 +376,46 @@ knotGroup.position.set(0, 0.44, -0.02);
 root.add(knotGroup);
 break;
 }
-// 6. 忍者面罩（完整包覆頭套 + 膚色露眼區，徹底解決三角破圖）
+// 6. 忍者面罩（乾淨頭套 + 只露出雙眼，完整包覆頭髮與耳朵）
 case 'ninja_mask': {
 const hoodMat = createMat(0x252830, { roughness: 0.8 });
-const skinMat = createMat(0xf5d0b5, { roughness: 0.65 });
-// 完整包覆整顆頭的頭套（半徑 0.478 略大於 0.46）
-const hood = new THREE.Mesh(new THREE.SphereGeometry(0.478, 32, 24), hoodMat);
-root.add(hood);
-// 正面雙眼位置的圓角露眼視窗
-const eyeWindow = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.11, 0.08), skinMat);
-eyeWindow.position.set(0, 0.02, 0.445);
-root.add(eyeWindow);
+// 半徑需大於髮層（1.038R）與耳朵外緣（約 1.17R），避免頭髮與耳朵穿出。
+const hoodRadius = 0.548;
+// 正面露眼視窗：方位角以 +Z 為中心，仰角避開瀏海下緣、只露出雙眼。
+const eyeWindowHalfAngle = Math.PI * 0.18;
+const eyeWindowTop = Math.PI * 0.468;
+const eyeWindowBottom = Math.PI * 0.58;
+
+// 後腦與兩側頭套：正面留出雙眼視窗，其餘完整包覆。
+const shell = new THREE.Mesh(
+  new THREE.SphereGeometry(
+    hoodRadius, 48, 32,
+    Math.PI / 2 + eyeWindowHalfAngle,
+    Math.PI * 2 - eyeWindowHalfAngle * 2,
+  ),
+  hoodMat,
+);
+root.add(shell);
+
+// 頭頂：蓋住髮頂與瀏海，確保視窗上方不會露出頭髮。
+const crown = new THREE.Mesh(
+  new THREE.SphereGeometry(hoodRadius, 48, 20, 0, Math.PI * 2, 0, eyeWindowTop),
+  hoodMat,
+);
+root.add(crown);
+
+// 下半臉：遮住鼻、嘴與下巴，只留下乾淨的雙眼視窗。
+const lowerFace = new THREE.Mesh(
+  new THREE.SphereGeometry(
+    hoodRadius, 40, 24,
+    Math.PI / 2 - eyeWindowHalfAngle,
+    eyeWindowHalfAngle * 2,
+    eyeWindowBottom,
+    Math.PI - eyeWindowBottom,
+  ),
+  hoodMat,
+);
+root.add(lowerFace);
 break;
 }
 // 7. 黃金武士兜

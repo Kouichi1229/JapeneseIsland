@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import type { CharacterAppearance, Island, IslandSpot } from '../../types';
 import KaraokeLoungeScene from './KaraokeLoungeScene';
 import KaraokeGame from '../games/KaraokeGame';
+import SceneLoadingOverlay from './SceneLoadingOverlay';
 import OrientationHint from '../ui/OrientationHint';
 import { GameIcon } from '../ui/GameIcons';
 import { playUiClick } from '../../utils/soundEffects';
@@ -68,6 +69,7 @@ export default function KaraokeIslandWalk({
         showLabels={!gameOpen}
       />
     </Canvas>
+    <SceneLoadingOverlay label="歌姬島舞台載入中…" hint="正在升起鏡球與點亮 Disco 舞池" />
 
     {!gameOpen && <div className="walk-hud karaoke-hud">
       <p className="eyebrow inline-flex items-center gap-1"><GameIcon name="mic" size={13} /> 高空能量巨蛋內部 · 室內 Disco 舞廳</p>

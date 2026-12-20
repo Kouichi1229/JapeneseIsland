@@ -1479,6 +1479,7 @@ export default function CanalIslandWalkScene({
   modalOpen = false,
   mobile = false,
   virtualDirection = null,
+  virtualMoveRef,
   actionSignal = 0,
   pose = 'none',
   fireworks = [],
@@ -1493,6 +1494,8 @@ export default function CanalIslandWalkScene({
   collectedTreasureIds = [],
   onCollectTreasure,
   onTreasureNearChange,
+  restoreViewSignal = 0,
+  onSkyViewChange,
 }: {
   island: Island;
   theme: WorldTheme;
@@ -1503,6 +1506,7 @@ export default function CanalIslandWalkScene({
   modalOpen?: boolean;
   mobile?: boolean;
   virtualDirection?: string | null;
+  virtualMoveRef?: { current: { x: number; y: number } };
   actionSignal?: number;
   pose?: CanalPose;
   fireworks?: CanalFirework[];
@@ -1517,6 +1521,8 @@ export default function CanalIslandWalkScene({
   collectedTreasureIds?: string[];
   onCollectTreasure?: (spot: DailyTreasureSpot) => void;
   onTreasureNearChange?: (near: boolean) => void;
+  restoreViewSignal?: number;
+  onSkyViewChange?: (active: boolean) => void;
 }) {
   const actor = useRef(new THREE.Vector3(SPAWN.x, WALK_Y, SPAWN.z));
   const moving = useRef(false);
@@ -1527,7 +1533,8 @@ export default function CanalIslandWalkScene({
   const handledActionSignal = useRef(0);
   const controls = useRef<Controls>(null);
   const followTarget = useRef(new THREE.Vector3(SPAWN.x, WALK_Y + 1.1, SPAWN.z));
-  const skyView = useRef<{ until: number; offset: THREE.Vector3 | null }>({ until: 0, offset: null });
+  const skyView = useRef<{ until: number; offset: THREE.Vector3 | null; focus: THREE.Vector3 | null }>({ until: 0, offset: null, focus: null });
+  const skyViewActiveRef = useRef(false);
   const rippleKey = useRef(0);
   const nearYataiRef = useRef<number | null>(null);
   const [ripple, setRipple] = useState<{ key: number; position: [number, number, number] } | null>(null);
@@ -1634,12 +1641,22 @@ export default function CanalIslandWalkScene({
     doAction();
   }, [actionSignal, doAction]);
 
-  const lastBurstId = fireworks.length ? fireworks[fireworks.length - 1].id : 0;
+  const lastBurst = fireworks.length ? fireworks[fireworks.length - 1] : null;
 
   useEffect(() => {
-    if (!lastBurstId) return;
-    skyView.current = { until: performance.now() + 3600, offset: null };
-  }, [lastBurstId]);
+    if (!lastBurst) return;
+    // 施放煙火時鎖定煙火座標，鏡頭平滑拉遠、上仰對準夜空施放點。
+    skyView.current = {
+      until: performance.now() + 4200,
+      offset: null,
+      focus: new THREE.Vector3(lastBurst.position[0], lastBurst.position[1], lastBurst.position[2]),
+    };
+  }, [lastBurst]);
+
+  useEffect(() => {
+    if (!restoreViewSignal) return;
+    skyView.current.until = 0;
+  }, [restoreViewSignal]);
 
   useEffect(() => {
     camera.position.set(SPAWN.x - 6.5, WALK_Y + 7.6, SPAWN.z + 14);
@@ -1685,18 +1702,37 @@ export default function CanalIslandWalkScene({
   }, [doAction, modalOpen, onBack]);
 
   useFrame(({ camera: frameCamera, clock }, delta) => {
-    const input = new THREE.Vector2(
-      Number(keys.current.has('d') || virtualDirection === 'd') - Number(keys.current.has('a') || virtualDirection === 'a'),
-      Number(keys.current.has('s') || virtualDirection === 's') - Number(keys.current.has('w') || virtualDirection === 'w'),
-    );
+    const virtualMove = virtualMoveRef?.current ?? null;
+    const analogActive = Boolean(virtualMove && Math.hypot(virtualMove.x, virtualMove.y) > 0.01);
+    // 類比搖桿已提供 360° 推力時，不再疊加八方向字串，避免方向被扭曲。
+    const keyX = Number(keys.current.has('d')) - Number(keys.current.has('a')) + (analogActive ? 0 : Number(virtualDirection === 'd') - Number(virtualDirection === 'a'));
+    const keyY = Number(keys.current.has('s')) - Number(keys.current.has('w')) + (analogActive ? 0 : Number(virtualDirection === 's') - Number(virtualDirection === 'w'));
+    const input = new THREE.Vector2(keyX + (virtualMove?.x ?? 0), keyY + (virtualMove?.y ?? 0));
     let moveX = 0;
     let moveZ = 0;
     let running = false;
     if (input.lengthSq() && !modalOpen) {
+      const analogThrust = analogActive ? Math.min(1, Math.hypot(virtualMove!.x, virtualMove!.y)) : 1;
       input.normalize();
       walkTarget.current = null;
-      moveX = input.x;
-      moveZ = input.y;
+      if (analogActive) {
+        // 以鏡頭為基準：推往畫面上方就是往鏡頭前方走，轉動視角後仍直覺。
+        const forward = new THREE.Vector3();
+        frameCamera.getWorldDirection(forward);
+        forward.y = 0;
+        if (forward.lengthSq() < 1e-5) forward.set(0, 0, -1);
+        forward.normalize();
+        moveX = (forward.x * -input.y + -forward.z * input.x) * analogThrust;
+        moveZ = (forward.z * -input.y + forward.x * input.x) * analogThrust;
+        const magnitude = Math.hypot(moveX, moveZ);
+        if (magnitude > 1) {
+          moveX /= magnitude;
+          moveZ /= magnitude;
+        }
+      } else {
+        moveX = input.x;
+        moveZ = input.y;
+      }
     } else if (walkTarget.current && !modalOpen) {
       const dx = walkTarget.current.x - actor.current.x;
       const dz = walkTarget.current.z - actor.current.z;
@@ -1764,6 +1800,10 @@ export default function CanalIslandWalkScene({
     const now = performance.now();
     const skyActive = sky.until > now;
     const restoring = !skyActive && sky.offset !== null;
+    if (skyActive !== skyViewActiveRef.current) {
+      skyViewActiveRef.current = skyActive;
+      onSkyViewChange?.(skyActive);
+    }
 
     if (!skyActive && !restoring) {
       const desired = new THREE.Vector3(actor.current.x, actor.current.y + 1.1, actor.current.z);
@@ -1781,7 +1821,7 @@ export default function CanalIslandWalkScene({
       if (!sky.offset) sky.offset = frameCamera.position.clone().sub(followTarget.current);
       const k = 1 - Math.exp(-delta * 3.2);
       const low = new THREE.Vector3(actor.current.x - 2, WALK_Y + 1.3, actor.current.z + 19);
-      const high = new THREE.Vector3(actor.current.x, WALK_Y + 15, actor.current.z - 10);
+      const high = sky.focus ?? new THREE.Vector3(actor.current.x, WALK_Y + 15, actor.current.z - 10);
       frameCamera.position.lerp(low, k);
       followTarget.current.lerp(high, k);
       current.target.copy(followTarget.current);

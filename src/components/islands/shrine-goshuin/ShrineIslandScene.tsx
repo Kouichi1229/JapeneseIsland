@@ -11,6 +11,7 @@ import type { CharacterAppearance } from "@/types";
 import type { EmaMotif, EmaWish, ShrineCultureItem, ShrineLandmarkId } from "@/features/culture/types";
 import { EMA_RACK_DISPLAY_LIMIT } from "@/data/culture/emaWishes";
 import CharacterModel from "@/components/world/CharacterModel";
+import SceneLoadingOverlay from "@/components/world/SceneLoadingOverlay";
 import ShrineLandmarks from "./ShrineLandmarks";
 import {
   SHRINE_GROUND_PALETTES,
@@ -949,6 +950,7 @@ export default function ShrineIslandScene({
         onOpenEmaWish={onOpenEmaWish}
       />
     </Canvas>
+    <SceneLoadingOverlay label="神社參道載入中…" hint="正在立起鳥居、鋪設石階與點亮燈籠" />
     <p className="shrine-scene-hint">拖曳畫面可環繞視角；用方向鍵或虛擬搖桿走入參道，靠近光圈即可互動。</p>
   </div>;
 }
