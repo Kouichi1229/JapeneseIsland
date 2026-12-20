@@ -2,11 +2,14 @@
 
 import { Canvas } from '@react-three/fiber';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { CharacterAppearance, Island, IslandSpot } from '../../types';
+import type { CharacterAppearance, CharacterPose, Island, IslandSpot } from '../../types';
 import type { WorldTheme } from './WorldScene';
 import CanalIslandWalkScene, { type CanalFirework, type CanalFireworkShape } from './CanalIslandWalkScene';
 import OrientationHint from '../ui/OrientationHint';
 import { playFireworkSound } from '../../utils/soundEffects';
+import { speakJapanese } from '../../utils/japaneseSpeech';
+import { useProgress } from '../../hooks/useProgress';
+import { YATAI_FOOD_INFO, type YataiFoodId } from './CanalYataiArt';
 import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
 import type { DailyTreasureSpot } from '../../utils/dailyTreasure';
 
@@ -17,6 +20,13 @@ const PALETTES = [
   ['#ffffff', '#ffe066', '#ff9f43'],
 ];
 const SHAPES: CanalFireworkShape[] = ['chrysanthemum', 'willow', 'heart'];
+
+const PHOTO_POSES: { value: CharacterPose; icon: string; label: string }[] = [
+  { value: 'none', icon: '🧍', label: '站立' },
+  { value: 'sit', icon: '🧺', label: '野餐' },
+  { value: 'cheer', icon: '🙌', label: '萬歲' },
+  { value: 'peace', icon: '✌️', label: '比 Ya' },
+];
 
 const MOODS: { value: WorldTheme; icon: string; label: string }[] = [
   { value: 'day', icon: '☀️', label: '白天' },
@@ -64,6 +74,13 @@ export default function CanalIslandWalk({
   onCollectTreasure?: (spot: DailyTreasureSpot) => void;
 }) {
   const [photoMode, setPhotoMode] = useState(false);
+  const [photoPose, setPhotoPose] = useState<CharacterPose>('none');
+  const [heldFood, setHeldFood] = useState<YataiFoodId | null>(null);
+  const [tasting, setTasting] = useState<{ id: YataiFoodId; key: number } | null>(null);
+  const [cultureCard, setCultureCard] = useState<{ id: YataiFoodId; firstTaste: boolean } | null>(null);
+  const [festivalBanner, setFestivalBanner] = useState(false);
+  const tasteCounter = useRef(0);
+  const { yataiTastings, recordYataiTasting } = useProgress();
   const [bursts, setBursts] = useState<CanalFirework[]>([]);
   const [notice, setNotice] = useState('');
   const [hintDismissed, setHintDismissed] = useState(false);
@@ -103,12 +120,38 @@ export default function CanalIslandWalk({
     setBursts((current) => current.filter((item) => item.id !== id));
   }, []);
 
-  const handleDango = useCallback(() => {
-    setNotice('🍡 屋台美食 GET！擺個姿勢拍照打卡上傳吧～');
-    timers.current.push(window.setTimeout(() => setNotice(''), 4200));
-  }, []);
+  /** 三階段試吃：先拿到手上，再播放咬一口動畫與文化小卡，最後持續拿在手上漫步。 */
+  const handleDango = useCallback((id: YataiFoodId) => {
+    const info = YATAI_FOOD_INFO[id];
+    setHeldFood(id);
+    setCultureCard(null);
+    setNotice(`${info.emoji} ${info.label}拿到手上了！`);
+    timers.current.push(window.setTimeout(() => setNotice(''), 1600));
+    const result = recordYataiTasting(id);
+    const tasteKey = ++tasteCounter.current;
+    timers.current.push(window.setTimeout(() => {
+      setTasting({ id, key: tasteKey });
+      setCultureCard({ id, firstTaste: result.firstTaste });
+      if (result.firstTaste) {
+        setNotice(`🪙 首次試吃 ${info.label} +5 金幣！`);
+        timers.current.push(window.setTimeout(() => setNotice(''), 2600));
+      }
+      if (result.completed) {
+        setFestivalBanner(true);
+        timers.current.push(window.setTimeout(() => setFestivalBanner(false), 8200));
+      }
+    }, 480));
+    timers.current.push(window.setTimeout(
+      () => setTasting((current) => (current?.key === tasteKey ? null : current)),
+      3400,
+    ));
+  }, [recordYataiTasting]);
 
   const togglePhoto = useCallback(() => setPhotoMode((value) => !value), []);
+
+  useEffect(() => {
+    if (!photoMode) setPhotoPose('none');
+  }, [photoMode]);
   const chooseMood = useCallback((next: WorldTheme) => {
     if (next === theme) return;
     setThemeFading(true);
@@ -135,7 +178,10 @@ export default function CanalIslandWalk({
         mobile={mobile}
         virtualDirection={localDirection ?? virtualDirection}
         actionSignal={actionSignal}
-        pose={photoMode ? 'peace' : 'none'}
+        pose={photoMode ? photoPose : 'none'}
+        photoMode={photoMode}
+        heldFood={heldFood}
+        tasting={tasting}
         fireworks={bursts}
         onFireworkDone={removeBurst}
         onDango={handleDango}
@@ -154,6 +200,9 @@ export default function CanalIslandWalk({
       <button type="button" className="canal-topbar-back" onClick={onBack}>← 返回</button>
       <span className="canal-topbar-progress" aria-label={`景點打卡 ${visitedCount} / ${island.spots.length}`}>
         📸 <b>{visitedCount}</b>/{island.spots.length}
+      </span>
+      <span className="canal-topbar-progress" aria-label={`祭典屋台試吃 ${yataiTastings.length} / 4`}>
+        🍡 <b>{yataiTastings.length}</b>/4
       </span>
       <div className="canal-season-capsule" role="group" aria-label="時段氛圍切換">
         {MOODS.map((option) => <button
@@ -176,6 +225,62 @@ export default function CanalIslandWalk({
     {!photoMode && notice && <p className="canal-notice" role="status">{notice}</p>}
 
     {photoMode && <button type="button" className="canal-photo-exit" onClick={togglePhoto}>✕ 退出拍照</button>}
+
+    {photoMode && <div className="canal-photo-bar" role="group" aria-label="拍照姿勢選擇">
+      <div className="canal-photo-title">
+        <strong>📸 網美拍照模式</strong>
+        <span>選擇姿勢，拿起屋台美食一起入鏡</span>
+      </div>
+      <div className="canal-pose-row">
+        {PHOTO_POSES.map((item) => <button
+          key={item.value}
+          type="button"
+          className={`canal-pose-btn ${photoPose === item.value ? 'active' : ''}`}
+          aria-pressed={photoPose === item.value}
+          onClick={() => setPhotoPose(item.value)}
+        >
+          <b aria-hidden="true">{item.icon}</b>
+          <span>{item.label}</span>
+        </button>)}
+      </div>
+    </div>}
+
+    {festivalBanner && <div className="absolute left-1/2 top-[calc(54px+env(safe-area-inset-top))] z-[40] w-[min(92vw,560px)] -translate-x-1/2 rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-rose-100 via-amber-50 to-emerald-100 p-3 text-center shadow-[0_18px_50px_rgba(120,70,20,.35)]">
+      <p className="text-sm font-black text-rose-600">🎉 祭典屋台 4/4 全制霸！</p>
+      <p className="mt-1 text-xs font-bold leading-relaxed text-stone-700">解鎖限定頭飾「🍎 祭典亮晶晶蘋果糖髮飾」，已存入衣櫃頭飾分頁，可以立刻佩戴。</p>
+    </div>}
+
+    {!photoMode && cultureCard && <div className="absolute bottom-24 left-1/2 z-[32] w-[min(92vw,540px)] -translate-x-1/2 sm:bottom-6">
+      <div className="rounded-2xl border border-amber-200 bg-[#fffaf0]/95 p-3 text-left shadow-[0_16px_40px_rgba(90,60,20,.3)] backdrop-blur">
+        <div className="flex items-start gap-2">
+          <span className="text-2xl leading-none" aria-hidden="true">{YATAI_FOOD_INFO[cultureCard.id].emoji}</span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <strong className="text-sm text-stone-800">{YATAI_FOOD_INFO[cultureCard.id].label}</strong>
+              <span className="text-[11px] font-bold text-amber-700">
+                {YATAI_FOOD_INFO[cultureCard.id].japanese}（{YATAI_FOOD_INFO[cultureCard.id].reading}）
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed text-stone-600">{YATAI_FOOD_INFO[cultureCard.id].culture}</p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                className="rounded-full border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-black text-amber-700 shadow-sm active:scale-95"
+                onClick={() => speakJapanese(`${YATAI_FOOD_INFO[cultureCard.id].japanese}、${YATAI_FOOD_INFO[cultureCard.id].reading}`)}
+              >🔊 發音</button>
+              {cultureCard.firstTaste && <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-black text-amber-800">🪙 首次試吃 +5 金幣</span>}
+              <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-black text-rose-500">{YATAI_FOOD_INFO[cultureCard.id].onomatopoeia}</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="grid h-6 w-6 flex-none place-items-center rounded-full bg-stone-100 text-sm font-black text-stone-500"
+            aria-label="關閉美食文化小卡"
+            onClick={() => setCultureCard(null)}
+          >×</button>
+        </div>
+      </div>
+    </div>}
 
     {!photoMode && !hintDismissed && <p className="walk-hint canal-walk-hint">
       <span>⌨️ WASD／方向鍵移動 · 🖱️ 點擊步道自動走 · 🌉 小木橋可跨越兩岸 · E 互動</span>

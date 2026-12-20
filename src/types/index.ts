@@ -24,7 +24,9 @@ export type CharacterHeadwear =
   | 'eboshi'
   | 'fuji-goraiko-crown'
   // 文化島工藝獎勵（活動限定）
-  | 'sakura-wagashi';
+  | 'sakura-wagashi'
+  // 網美運河長島「祭典屋台 4/4 全制霸」限定
+  | 'apple-candy-hairpin';
 /** 與 ChibiHeadAndHair 的 12 款髮型一致：8 基礎＋4 任務限定。 */
 export type CharacterHairstyle =
   // 基礎男生 4 款

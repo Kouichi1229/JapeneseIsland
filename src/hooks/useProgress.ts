@@ -42,6 +42,10 @@ const STORAGE_KEY = 'jli-progress';
 /** 每日尋寶進度使用獨立 key（jli-daily-treasure:YYYY-MM-DD），不寫入 jli-progress 存檔欄位。 */
 const TREASURE_STORAGE_PREFIX = 'jli-daily-treasure:';
 const TREASURE_EVENT = 'jli-daily-treasure-updated';
+/** 屋台試吃進度獨立存放，不新增 UserProgress 欄位，舊存檔結構完全不受影響。 */
+const YATAI_TASTING_KEY = 'jli-canal-yatai-tastings';
+const YATAI_FOOD_IDS = ['dango', 'apple', 'yakisoba', 'takoyaki'] as const;
+const YATAI_HEADWEAR_ID = 'headwear:apple-candy-hairpin';
 
 const initial: UserProgress = {
   completedGrammarIds: [],
@@ -170,6 +174,28 @@ function writeTreasureIds(date: string, ids: string[]) {
   }
 }
 
+function readYataiTastings(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(YATAI_TASTING_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return [...new Set(parsed.filter((id): id is string => typeof id === 'string' && (YATAI_FOOD_IDS as readonly string[]).includes(id)))];
+  } catch {
+    return [];
+  }
+}
+
+function writeYataiTastings(ids: string[]) {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(YATAI_TASTING_KEY, JSON.stringify(ids));
+  } catch {
+    /* ignore quota errors */
+  }
+}
+
 export function useDailyTreasure() {
   const [date, setDate] = useState('');
   const [collectedIds, setCollectedIds] = useState<string[]>([]);
@@ -226,24 +252,35 @@ export function useDailyTreasure() {
 export function useProgress() {
   const [progress, set] = useState<UserProgress>(initial);
   const [lastUnlocked, setLastUnlocked] = useState<string | null>(null);
+  const [yataiTastings, setYataiTastings] = useState<string[]>([]);
   const progressRef = useRef<UserProgress>(initial);
+  const yataiTastingsRef = useRef<string[]>([]);
 
   useEffect(() => {
     progressRef.current = progress;
   }, [progress]);
 
   useEffect(() => {
+    const syncTastings = () => {
+      const stored = readYataiTastings();
+      yataiTastingsRef.current = stored;
+      setYataiTastings(stored);
+    };
     const sync = () => {
       const stored = readStoredProgress();
       if (!stored) return;
       progressRef.current = stored;
       set(stored);
+      syncTastings();
     };
     sync();
+    syncTastings();
     window.addEventListener('storage', sync);
+    window.addEventListener('storage', syncTastings);
     window.addEventListener(PROGRESS_EVENT, sync);
     return () => {
       window.removeEventListener('storage', sync);
+      window.removeEventListener('storage', syncTastings);
       window.removeEventListener(PROGRESS_EVENT, sync);
     };
   }, []);
@@ -343,6 +380,33 @@ export function useProgress() {
     });
     if (unlockedLabel) setLastUnlocked(unlockedLabel);
     return unlockedLabel;
+  }, [save]);
+
+  /**
+   * 記錄一次屋台試吃：首次 +5 金幣，四座屋台全數品嚐後解鎖限定髮飾。
+   * 試吃清單寫在獨立 key，`UserProgress` 結構與既有存檔完全相容。
+   */
+  const recordYataiTasting = useCallback((id: string) => {
+    const current = yataiTastingsRef.current;
+    const firstTaste = !current.includes(id);
+    const next = firstTaste ? [...current, id] : current;
+    if (firstTaste) {
+      yataiTastingsRef.current = next;
+      setYataiTastings(next);
+      writeYataiTastings(next);
+    }
+    const completed = next.length >= YATAI_FOOD_IDS.length;
+    const needsUnlock = completed && !progressRef.current.unlockedCosmetics.includes(YATAI_HEADWEAR_ID);
+    if (firstTaste || needsUnlock) {
+      save((value) => ({
+        ...value,
+        coins: value.coins + (firstTaste ? 5 : 0),
+        unlockedCosmetics: completed && !value.unlockedCosmetics.includes(YATAI_HEADWEAR_ID)
+          ? [...value.unlockedCosmetics, YATAI_HEADWEAR_ID]
+          : value.unlockedCosmetics,
+      }));
+    }
+    return { firstTaste, completed: completed && (firstTaste || needsUnlock), total: next.length };
   }, [save]);
 
   const setAppearance = useCallback((appearance: CharacterAppearance) => {
@@ -536,6 +600,8 @@ export function useProgress() {
   return {
     progress,
     lastUnlocked,
+    yataiTastings,
+    recordYataiTasting,
     clearLastUnlocked,
     markGrammar,
     markQuiz,
