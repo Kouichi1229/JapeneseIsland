@@ -251,6 +251,9 @@ export const COSMETIC_ITEMS: CosmeticItem[] = [
   { id: 'headwear:sakura-wagashi', category: 'headwear', value: 'sakura-wagashi', label: '櫻花練切髮飾', icon: '🌸', unlockHint: '完成町家菓子屋的練切和菓子體驗', eventLimited: true },
   { id: 'outfit:indigo-dye-haori', category: 'outfit', value: 'indigo-dye-haori', label: '手作藍染羽織', icon: '🌀', unlockHint: '完成木造染坊的藍染體驗', eventLimited: true },
   { id: 'pet:matcha-bowl', category: 'pet', value: 'matcha-bowl', label: '抹茶茶碗小精靈', icon: '🍵', unlockHint: '完成竹林茶室的抹茶點茶體驗', eventLimited: true },
+
+  // 網美運河長島「祭典屋台 4/4 全制霸」限定頭飾（試吃四座屋台後自動解鎖）
+  { id: 'headwear:apple-candy-hairpin', category: 'headwear', value: 'apple-candy-hairpin', label: '祭典亮晶晶蘋果糖髮飾', icon: '🍎', unlockHint: '在網美運河長島品嚐糰子、蘋果糖、炒麵與章魚燒 4/4 全制霸', eventLimited: true },
 ];
 
 /** 活動限定配件 ID：只能由文化島工藝免費解鎖，`purchaseCosmetic` 會拒絕購買。 */
