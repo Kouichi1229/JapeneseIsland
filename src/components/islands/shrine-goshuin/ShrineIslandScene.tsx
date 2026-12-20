@@ -364,7 +364,7 @@ function Shamusho({ position }: { position: [number, number, number] }) {
     <mesh position={[0, 1.45, 1.52]} material={M.plaster}>
       <boxGeometry args={[1.4, 0.5, 0.08]} />
     </mesh>
-    <Html position={[0, 2.75, 0]} center distanceFactor={18} style={{ pointerEvents: "none" }}>
+    <Html position={[0, 2.75, 0]} center distanceFactor={18} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
       <span className="shrine-landmark-label is-shamusho">社務所</span>
     </Html>
   </group>;
@@ -484,7 +484,7 @@ function EmaRack({
     >
       <boxGeometry args={[3.2, 2.7, 0.22]} />
     </mesh>
-    <Html position={[0, 3.05, 0]} center distanceFactor={18} style={{ pointerEvents: "none" }}>
+    <Html position={[0, 3.05, 0]} center distanceFactor={18} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
       <span className="shrine-landmark-label is-ema">繪馬掛所</span>
     </Html>
   </group>;
