@@ -7,7 +7,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { IslandSpot } from '../../types';
 import { SpotDistrict } from './spotDistricts';
-import { SPOT_LANDMARK_CLASS } from './WorldFloatLabel';
+import { SPOT_LANDMARK_CLASS, clampLabelPosition } from './WorldFloatLabel';
 
 export default function SpotLandmarkMesh({ spot, visited, onVisit, groundY = 0.57 }: { spot: IslandSpot; visited: boolean; onVisit: () => void; groundY?: number }) {
   const marker = useRef<THREE.Group>(null);
@@ -25,8 +25,12 @@ export default function SpotLandmarkMesh({ spot, visited, onVisit, groundY = 0.5
         <torusGeometry args={[0.19, 0.025, 5, 16]} />
         <meshBasicMaterial color={visited ? '#fde68a' : '#bae6fd'} transparent opacity={0.9} toneMapped={false} />
       </mesh>
-      <Html position={[0, 0.38, 0]} center distanceFactor={17} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
-        <span className={`${SPOT_LANDMARK_CLASS} ${visited ? 'visited' : ''}`}><GameIcon name="camera" size={12} /> {visited ? <GameIcon name="check" size={11} /> : null} {spot.name}</span>
+      <Html position={[0, 0.38, 0]} center distanceFactor={17} zIndexRange={[9, 0]} calculatePosition={clampLabelPosition} style={{ pointerEvents: 'none' }}>
+        <span className={`${SPOT_LANDMARK_CLASS} ${visited ? 'visited' : ''}`} title={spot.name}>
+          <GameIcon name="camera" size={12} />
+          {visited ? <GameIcon name="check" size={11} /> : null}
+          <span className="spot-name-text">{spot.name}</span>
+        </span>
       </Html>
     </group>
   </group>;

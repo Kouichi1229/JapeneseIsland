@@ -418,6 +418,15 @@ export default function ReviewPage() {
 
   return (
     <main className="review-shell">
+      <nav className="review-topbar" aria-label="錯題複習本導覽">
+        <Link href="/" className="review-back-link">
+          <GameIcon name="arrowLeft" size={14} /> 返回群島地圖
+        </Link>
+        <Link href="/progress" className="review-back-link">
+          <GameIcon name="book" size={14} /> 進度護照
+        </Link>
+      </nav>
+
       <header className="review-hero">
         <p className="review-eyebrow">REVIEW NOTEBOOK · なおしノート</p>
         <h1>錯題複習本</h1>

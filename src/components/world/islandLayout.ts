@@ -92,14 +92,19 @@ export const CRAFTS_WORKSHOP_OBSTACLES = CRAFTS_PLATFORMS.map((platform) => ({
 
 /**
  * 職人島地形高度：每座平台前方各有獨立石階，角色沿石階走上平台時
- * Y 座標隨坡度平滑抬升；平台內部為平面，平台外回到島面高度。
+ * Y 座標逐階抬升。高度直接對齊 CraftGardenPlatform 畫出的階梯方塊頂面
+ * （第 i 階頂面 = 島面 + (i + 1) × 每階高），角色因此不會浮空或陷進石階。
  */
 export function getCraftsTerrainHeight(x: number, z: number): number {
   for (const platform of CRAFTS_PLATFORMS) {
     const stair = craftsPlatformStair(platform);
     if (Math.abs(x - platform.x) <= CRAFTS_PLATFORM_STAIR_HALF_WIDTH && z >= stair.end && z <= stair.start) {
       const t = (stair.start - z) / (stair.start - stair.end);
-      return ISLAND_SURFACE_Y + (CRAFTS_PLATFORM_Y - ISLAND_SURFACE_Y) * Math.min(1, Math.max(0, t));
+      const step = Math.min(
+        CRAFTS_PLATFORM_STAIR_STEPS - 1,
+        Math.max(0, Math.floor(t * CRAFTS_PLATFORM_STAIR_STEPS)),
+      );
+      return ISLAND_SURFACE_Y + ((step + 1) / CRAFTS_PLATFORM_STAIR_STEPS) * (CRAFTS_PLATFORM_Y - ISLAND_SURFACE_Y);
     }
     if (Math.abs(x - platform.x) <= platform.halfWidth && z >= platform.z - platform.halfDepth && z <= platform.z + platform.halfDepth) {
       return CRAFTS_PLATFORM_Y;

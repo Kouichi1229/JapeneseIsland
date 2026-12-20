@@ -3658,7 +3658,7 @@ html[data-theme="milk-tea"] .theater-danmaku{background:#FDE2E4;border-color:#B4
    退回系統明朝體；繁中內容則固定使用 Noto Sans TC，並保留自託管「檔」字子集。 */
 :root{
   --font-tc:'JLI TC Hei Hint','JLI TC Hei Glyph','Noto Sans TC',var(--font-noto-tc),'PingFang TC','Microsoft JhengHei','Hiragino Sans TC','Noto Sans CJK TC','Source Han Sans TC','Hiragino Sans','Yu Gothic',system-ui,Arial,sans-serif;
-  --font-jp:'Noto Sans JP','Hiragino Kaku Gothic ProN','Yu Gothic','Hiragino Sans','JLI TC Hei Hint','JLI TC Hei Glyph','Noto Sans TC',var(--font-noto-tc),'PingFang TC','Microsoft JhengHei','Noto Sans CJK JP',system-ui,Arial,sans-serif;
+  --font-jp:'Noto Sans JP','Hiragino Kaku Gothic ProN','Yu Gothic','Hiragino Sans',var(--font-goshuin),'JLI TC Hei Hint','JLI TC Hei Glyph','Noto Sans TC',var(--font-noto-tc),'PingFang TC','Microsoft JhengHei','Noto Sans CJK JP',system-ui,Arial,sans-serif;
   --font-sans:var(--font-tc);
 }
 .font-tc,[lang="zh-Hant"]{font-family:var(--font-tc)}
@@ -6423,3 +6423,460 @@ html[data-theme="milk-tea"] .shrine-approach-hint-body.is-zh{color:#5C5357}
     padding-right:7px;
   }
 }
+
+/* ==================================================================
+ * 2026-12-20 手機橫向一屏與神社彩蛋 3D 舞台修正
+ * 1. 彩蛋互動不再渲染任何全螢幕 2D Modal 遮罩，3D 畫布直接鋪滿視口。
+ * 2. 底部只留一條 pointer-events-none 的浮動提示條，按鈕才接收事件。
+ * 3. 御朱印、名產店與地標膠囊在手機橫向下一屏看完、不溢出。
+ * ================================================================== */
+
+/* --- 神社彩蛋：3D 沉浸舞台（無遮罩） --- */
+.shrine-egg-stage{
+  position:fixed;
+  inset:0;
+  z-index:70;
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  overflow:hidden;
+  background:#0b1517;
+  overscroll-behavior:contain;
+}
+.shrine-egg-stage.is-inline{
+  position:relative;
+  inset:auto;
+  z-index:auto;
+  height:min(70vh,520px);
+  border-radius:16px;
+  border:1px solid #c3d8d4;
+}
+.shrine-egg-stage .shrine-egg3d{
+  position:relative;
+  inset:auto;
+  width:100%;
+  height:100%;
+  min-height:0;
+  border:0;
+  border-radius:0;
+  background:#0b1517;
+}
+.shrine-egg-stage-top{
+  position:relative;
+  z-index:8;
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+  padding:calc(8px + env(safe-area-inset-top)) 14px 6px;
+  background:#0b1517;
+  border-bottom:1px solid #ffffff14;
+}
+.shrine-egg-stage-head{min-width:0}
+.shrine-egg-stage-head .eyebrow{margin:0;color:#f3cf8d;font-size:.62rem;letter-spacing:.08em}
+.shrine-egg-stage-head h2{
+  margin:.1rem 0 0;
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  font-size:1.06rem;
+  color:#fff7e6;
+}
+.shrine-egg-stage-head h2 small{font-size:.7rem;font-weight:700;color:#e7d6b6}
+.shrine-egg-shrine{margin:2px 0 0;font-size:.68rem;color:#e0cfae}
+.shrine-egg-stage-close{
+  width:38px;
+  height:38px;
+  flex:none;
+  border:0;
+  border-radius:50%;
+  background:#ffffff1a;
+  color:#fff7ea;
+  font-size:23px;
+  line-height:1;
+}
+.shrine-egg-stage-close:hover{background:#ffffff2e}
+.shrine-egg-stage-bar{
+  position:relative;
+  z-index:8;
+  display:grid;
+  gap:6px;
+  justify-items:center;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  background:#0b1517;
+  border-top:1px solid #ffffff14;
+  pointer-events:none;
+}
+.shrine-egg-stage-hint{
+  margin:0;
+  max-width:min(94vw,620px);
+  font-size:.72rem;
+  line-height:1.45;
+  color:#f3e8d3;
+  text-align:center;
+  pointer-events:none;
+}
+.shrine-egg-stage-bar .shrine-egg-actions{pointer-events:auto}
+.shrine-egg-stage-bar .shrine-primary-button{background:#e6b45c;color:#3d2c00;border:0;border-radius:999px;padding:9px 18px;font-weight:900;font-size:.82rem;min-height:40px}
+.shrine-egg-stage-bar .shrine-primary-button:hover{background:#f0c470}
+.shrine-egg-stage-bar .shrine-ghost-button{border-radius:999px;border:1px solid #ffffff3d;color:#f3e8d3;background:transparent;padding:8px 14px;font-size:.78rem;min-height:38px}
+
+/* 場景內浮動操作提示條：整條 pointer-events:none，只有按鈕接收點擊。 */
+.shrine-egg-hud{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:5;
+  display:grid;
+  gap:5px;
+  justify-items:center;
+  padding:30px 12px 10px;
+  background:linear-gradient(180deg,rgba(8,18,20,0),rgba(8,18,20,.66));
+  pointer-events:none;
+}
+.shrine-egg-hud-hint{
+  margin:0;
+  max-width:min(92%,520px);
+  font-size:.7rem;
+  line-height:1.45;
+  color:#fdf6e6;
+  text-align:center;
+  text-shadow:0 1px 4px #000a;
+  pointer-events:none;
+}
+.shrine-egg-hud-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;pointer-events:none}
+.shrine-egg-hud-actions > *{pointer-events:auto}
+.shrine-egg-hud .shrine-egg-swatches,
+.shrine-egg-hud .shrine-egg-listen{pointer-events:auto}
+.shrine-egg-hud .shrine-egg-listen{width:min(100%,520px)}
+.shrine-egg-hud .shrine-primary-button{background:#e6b45c;color:#3d2c00;border:0;border-radius:999px;padding:8px 16px;font-weight:900;font-size:.8rem;min-height:38px}
+.shrine-egg-hud .shrine-primary-button:hover{background:#f0c470}
+.shrine-egg-hud .shrine-ghost-button{border-radius:999px;border:1px solid #ffffff3d;color:#f3e8d3;background:transparent;padding:7px 13px;font-size:.76rem;min-height:36px}
+.shrine-egg-chant{margin:0;font-size:.82rem;font-weight:900;color:#ffe9c9;text-align:center;pointer-events:none}
+
+/* 完成後才出現的日語小知識卡（浮在 3D 場景右下角，可收起） */
+.shrine-egg-trivia-card{
+  grid-area:2 / 1;
+  align-self:end;
+  justify-self:end;
+  z-index:9;
+  position:relative;
+  margin:0 12px 12px;
+  width:min(330px,84vw);
+  max-height:56%;
+  overflow:auto;
+  padding:10px 12px;
+  border-radius:14px;
+  border:1px solid #e6d3a9;
+  background:#fffdf4f2;
+  color:#4a3a24;
+  box-shadow:0 10px 26px #00000045;
+  pointer-events:auto;
+}
+.shrine-egg-trivia-close{position:absolute;right:6px;top:4px;width:26px;height:26px;border:0;border-radius:50%;background:#00000010;color:#5b4a30;font-size:17px;line-height:1}
+.shrine-egg-trivia-label{margin:0 0 4px;font-size:.62rem;font-weight:900;letter-spacing:.1em;color:#a2731f}
+.shrine-egg-trivia-ja{margin:0;font-size:.8rem;font-weight:800;line-height:1.6;color:#3a2c1a}
+.shrine-egg-trivia-zh{margin:4px 0 0;font-size:.72rem;line-height:1.6;color:#5b4a30}
+.shrine-egg-trivia-pill{
+  grid-area:2 / 1;
+  align-self:end;
+  justify-self:end;
+  z-index:9;
+  margin:0 12px 12px;
+  border:1px solid #e6d3a9;
+  border-radius:999px;
+  padding:7px 13px;
+  background:#fffdf4f2;
+  color:#7a4a12;
+  font-size:.7rem;
+  font-weight:900;
+  box-shadow:0 8px 20px #00000038;
+}
+
+/* --- 御朱印授與彈窗：雙欄骨架（桌機單欄、手機橫向左右並排一屏） --- */
+.shrine-goshuin-layout{display:grid;gap:14px}
+.shrine-goshuin-art-col{display:grid;min-width:0}
+.shrine-goshuin-info-col{display:grid;align-content:start;min-width:0}
+.shrine-goshuin-info-col h2{margin:.15rem 0 .3rem}
+.shrine-goshuin-actions{display:grid;gap:8px;margin-top:12px}
+.shrine-goshuin-close{justify-self:start}
+@media (orientation:landscape) and (max-height:540px){
+  .shrine-goshuin-modal{
+    width:min(1000px,100%);
+    max-height:100dvh !important;
+    overflow:hidden !important;
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom)) !important;
+  }
+  .shrine-goshuin-modal > .daily-modal-close{top:6px;right:8px}
+  .shrine-goshuin-layout{
+    grid-template-columns:minmax(0,38%) minmax(0,62%);
+    align-items:stretch;
+    gap:14px;
+    height:calc(100dvh - 20px - env(safe-area-inset-bottom));
+  }
+  .shrine-goshuin-art-col{height:100%;min-height:0}
+  .shrine-goshuin-figure{height:100%;min-height:0;padding:6px;overflow:hidden}
+  .shrine-goshuin-figure .goshuin-svg{
+    height:100% !important;
+    width:auto !important;
+    max-width:100%;
+    max-height:100%;
+  }
+  .shrine-goshuin-info-col{overflow:auto;overscroll-behavior:contain;align-content:start}
+  .shrine-goshuin-info-col .eyebrow{font-size:.6rem}
+  .shrine-goshuin-info-col h2{font-size:1.05rem;margin:0 0 .2rem}
+  .shrine-goshuin-reading{margin:0 0 4px;font-size:.68rem}
+  .shrine-goshuin-date{margin:0 0 4px;font-size:.7rem}
+  .shrine-goshuin-gate{margin:0 0 4px;padding:5px 9px;font-size:.68rem}
+  .shrine-goshuin-disclaimer{margin:0 0 6px;padding:3px 8px;font-size:.6rem}
+  .shrine-goshuin-facts{display:none}
+  .shrine-goshuin-actions{margin-top:0;gap:6px}
+  .shrine-collected-status{padding:6px 10px}
+  .shrine-collected-status p{margin:.15rem 0 0;font-size:.66rem}
+  .shrine-collected-note{display:none}
+  .shrine-collect-button,.shrine-collect-locked .shrine-primary-button{min-height:36px;padding:7px 14px;font-size:.76rem}
+  .shrine-collect-locked{padding:6px 10px;gap:4px}
+  .shrine-collect-locked p{font-size:.66rem;line-height:1.5}
+}
+
+/* --- 名產店：手機橫向一屏免滑動 --- */
+@media (orientation:landscape) and (max-height:540px){
+  .shop-modal{
+    width:min(1000px,100%);
+    max-height:100dvh !important;
+    overflow:hidden !important;
+    padding:8px 14px calc(8px + env(safe-area-inset-bottom)) !important;
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+  }
+  .shop-modal > .daily-modal-close{top:6px;right:8px}
+  .shop-title-row{padding-right:36px;gap:8px;align-items:center}
+  .shop-title-row .eyebrow{display:none}
+  .shopkeeper-avatar{width:34px;height:34px;border-radius:9px}
+  .shop-title-copy h2{font-size:.98rem;margin:0}
+  .shopkeeper-greeting,.shop-tagline,.shop-footnote{display:none}
+  .shop-meta{margin:0;gap:8px;font-size:.66rem}
+  .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:1;min-height:0}
+  .shop-item{padding:7px 9px;gap:4px;min-height:0}
+  .shop-item-preview{width:38px;height:38px;border-radius:9px}
+  .shop-item-kind{font-size:.6rem}
+  .shop-item-head h3{font-size:.82rem}
+  .shop-item-head h3 small{font-size:.66rem}
+  .shop-item-price{font-size:.64rem;padding:2px 7px}
+  .shop-item-desc{
+    font-size:.68rem;
+    line-height:1.45;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+  .shop-item-example{padding:4px 7px}
+  .shop-item-example p{font-size:.7rem;line-height:1.4}
+  .shop-item-example small{font-size:.62rem}
+  .shop-buy{padding:6px 10px;font-size:.72rem;min-height:34px}
+  .shop-notice{margin:2px 0 0;padding:5px 9px;font-size:.68rem;line-height:1.4}
+  .souvenir-book-head{margin-bottom:6px;gap:8px}
+  .souvenir-book-head .section-hint{font-size:.66rem;line-height:1.45}
+  .souvenir-book-progress{width:88px}
+  .souvenir-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:7px}
+  .souvenir-tile-body{padding:6px 8px 8px;gap:2px}
+  .souvenir-tile-body strong{font-size:.76rem}
+  .souvenir-tile-body small,.souvenir-tile-hint{font-size:.62rem}
+}
+
+/* --- 錯題複習本：頂部導覽列返回按鈕 --- */
+.review-topbar{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.review-back-link{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:7px 14px;
+  border-radius:999px;
+  border:1px solid #d9c8a6;
+  background:#fffdf4;
+  color:#5b4a30;
+  font-size:.78rem;
+  font-weight:900;
+  text-decoration:none;
+  box-shadow:0 4px 12px #5b4a3014;
+}
+.review-back-link:hover{border-color:#b5473c;color:#b5473c}
+@media (orientation:landscape) and (max-height:540px){
+  .review-topbar{flex:none;margin:0;padding:3px calc(8px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left));padding-top:calc(3px + env(safe-area-inset-top))}
+  .review-back-link{padding:4px 10px;font-size:.64rem;min-height:28px}
+}
+
+/* --- 島嶼頂部地標膠囊：限制最大寬度並截斷長名稱 --- */
+.spot-name-tag,
+.world-float-label.spot-name-tag{
+  display:inline-flex;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  max-width:min(46vw,220px);
+  overflow:hidden;
+  white-space:nowrap !important;
+  padding:3px 10px;
+  line-height:1.2;
+}
+.spot-name-tag .spot-name-text{
+  display:block;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.spot-name-tag svg{flex:none}
+@media (max-width:520px){
+  .spot-name-tag,.world-float-label.spot-name-tag{max-width:min(48vw,180px);padding:3px 8px;font-size:10.5px}
+}
+
+/* --- 神社島外部 3D 地標標籤：橫向緊湊小膠囊，不直排、不重疊 --- */
+.shrine-walk-label{
+  display:inline-flex;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:3px;
+  max-width:min(38vw,150px);
+  overflow:hidden;
+  white-space:nowrap !important;
+  padding:3px 8px;
+  font-size:10px;
+  line-height:1.15;
+  border-radius:999px;
+}
+.shrine-walk-label .shrine-walk-label-text{
+  display:block;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.shrine-walk-label svg{flex:none}
+.shrine-walk-label.is-tie{max-width:min(30vw,110px);font-size:9px;padding:2px 7px}
+@media (max-width:520px){
+  .shrine-walk-label{max-width:min(40vw,132px);font-size:9.5px;padding:2px 7px}
+}
+
+/* --- 彩蛋舞台在手機橫向時壓縮上下列，保留最大 3D 視野 --- */
+@media (orientation:landscape) and (max-height:540px){
+  .shrine-egg-stage-head .eyebrow{display:none}
+  .shrine-egg-stage-head h2{font-size:.92rem}
+  .shrine-egg-stage-head h2 small{font-size:.62rem}
+  .shrine-egg-shrine{display:none}
+  .shrine-egg-stage-top{padding:calc(5px + env(safe-area-inset-top)) 12px 4px}
+  .shrine-egg-stage-close{width:32px;height:32px;font-size:20px}
+  .shrine-egg-stage-bar{padding:5px 10px calc(5px + env(safe-area-inset-bottom));gap:4px}
+  .shrine-egg-stage-hint{font-size:.66rem;line-height:1.35}
+  .shrine-egg-stage-bar .shrine-primary-button{min-height:34px;padding:6px 14px;font-size:.74rem}
+  .shrine-egg-stage-bar .shrine-ghost-button{min-height:32px;padding:5px 11px;font-size:.72rem}
+  .shrine-egg-hud{padding:22px 10px 6px;gap:4px}
+  .shrine-egg-hud-hint{font-size:.64rem}
+  .shrine-egg-hud .shrine-primary-button{min-height:34px;padding:6px 14px;font-size:.74rem}
+  .shrine-egg-trivia-card{width:min(280px,52vw);max-height:70%;margin:0 10px 8px;padding:7px 9px}
+  .shrine-egg-trivia-ja{font-size:.72rem}
+  .shrine-egg-trivia-zh{font-size:.66rem}
+  .shrine-egg-stage.is-inline{height:min(74vh,340px)}
+}
+
+/* --- 已參拜神社：靠近手水舍／拜殿時只顯示小巧的「點擊重溫」浮動按鈕 --- */
+.shrine-stage{position:relative}
+.shrine-revisit-pill{
+  position:absolute;
+  left:50%;
+  bottom:44px;
+  transform:translateX(-50%);
+  z-index:22;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:7px 14px;
+  border:1px solid #e6c98f;
+  border-radius:999px;
+  background:#241b18e0;
+  color:#ffe9c9;
+  font-size:.72rem;
+  font-weight:900;
+  box-shadow:0 8px 20px #1a120c45;
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+}
+.shrine-revisit-pill:hover{background:#3a2a22f2;border-color:#f0c66a}
+@media (max-width:900px){
+  .shrine-revisit-pill{bottom:calc(96px + env(safe-area-inset-bottom));font-size:.68rem;padding:6px 12px}
+}
+@media (orientation:landscape) and (max-height:540px){
+  .shrine-revisit-pill{bottom:calc(58px + env(safe-area-inset-bottom))}
+}
+
+/* --- 更新日誌：SVG 圖示條列（新條目禁用原生 Emoji） --- */
+.changelog-highlight{display:flex;align-items:flex-start;gap:6px}
+.changelog-highlight > svg{flex:none;margin-top:2px}
+.changelog-action{display:inline-flex;align-items:center;gap:5px}
+.changelog-action > svg{flex:none}
+
+/* --- 御朱印書法字：補上網站自帶的 Noto CJK，避免 Android 端掉成豆腐字 --- */
+.goshuin-svg text{
+  font-family:var(--font-goshuin),'Hiragino Mincho ProN','Yu Mincho','YuMincho','Noto Serif JP','Songti TC',var(--font-noto-tc),var(--font-sans),serif;
+}
+
+/* --- 3D 場景上的日文標籤：跟著 --font-jp 走，避免日文新字體缺字變豆腐 --- */
+.shrine-egg3d-tag,.shrine-walk-label,.spot-name-tag,.shrine-landmark-label,.temizu-3d-label,.shrine-ema-rack-label{font-family:var(--font-jp)}
+
+/* --- 彩蛋舞台標題與 3D 標籤：日文字型與單行膠囊 --- */
+.shrine-egg-stage-head,.shrine-egg-trivia-ja,.shrine-egg-hud-hint{font-family:var(--font-jp)}
+.shrine-egg3d-tag{
+  white-space:nowrap!important;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:min(52vw,240px);
+  flex-direction:row!important;
+}
+
+/* --- 玉砂利三處音景：改成橫向小膠囊，避免大按鈕蓋住 3D 正宮 --- */
+.shrine-egg-hud .shrine-egg-listen{
+  display:flex;
+  flex-wrap:nowrap;
+  gap:6px;
+  justify-content:center;
+  width:min(100%,470px);
+}
+.shrine-egg-hud .shrine-egg-listen-button{
+  flex:1 1 0;
+  min-width:0;
+  min-height:32px;
+  padding:5px 9px;
+  border-radius:999px;
+  border:1px solid #e6d3a9;
+  background:#fffdf4f0;
+  color:#4a3a24;
+  justify-content:center;
+}
+.shrine-egg-hud .shrine-egg-listen-button strong{
+  font-size:.72rem;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.shrine-egg-hud .shrine-egg-listen-button small{display:none}
+.shrine-egg-hud .shrine-egg-listen-button.is-done{background:#e3f6e8;border-color:#8fcf9f;color:#2c5c3b}
+
+/* --- 神社島 3D 地標（社務所／繪馬掛所／御神籤）也改成橫向緊湊膠囊 --- */
+.shrine-landmark-label{
+  flex-direction:row!important;
+  gap:4px;
+  white-space:nowrap!important;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:10px;
+  line-height:1.2;
+  max-width:min(42vw,150px);
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.shrine-landmark-label>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

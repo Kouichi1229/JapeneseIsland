@@ -1,7 +1,7 @@
 import './globals.css';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Noto_Sans_TC } from 'next/font/google';
+import { Noto_Sans_TC, Shippori_Mincho } from 'next/font/google';
 import ThemeSwitcher from '../components/layout/ThemeSwitcher';
 import SupportNav from '../components/layout/SupportNav';
 import LandscapeGate from '../components/ui/LandscapeGate';
@@ -17,6 +17,14 @@ const notoSansTC = Noto_Sans_TC({
   variable: '--font-noto-tc',
 });
 
+// 御朱印的直書墨字需要日文明朝體：自帶 Shippori Mincho，Android／Linux 也不會掉字。
+const shipporiMincho = Shippori_Mincho({
+  subsets: ['latin'],
+  weight: ['600', '700', '800'],
+  display: 'swap',
+  variable: '--font-goshuin',
+});
+
 export const metadata = {
   title: {
     default: '太陽島ポカポカ｜陪你日語旅行成長',
@@ -28,7 +36,7 @@ export const metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-Hant" data-theme="milk-tea" className={`font-tc ${notoSansTC.variable}`}>
+    <html lang="zh-Hant" data-theme="milk-tea" className={`font-tc ${notoSansTC.variable} ${shipporiMincho.variable}`}>
       <body>
         <BgmProvider>
         <LandscapeGate />

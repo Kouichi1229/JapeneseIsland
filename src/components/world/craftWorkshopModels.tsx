@@ -617,7 +617,8 @@ export function CraftGardenPlatform({
     <mesh position={[0, (baseBottom + baseTop) / 2, 0]} castShadow receiveShadow material={MATERIALS.stoneDark}>
       <boxGeometry args={[width, baseTop - baseBottom, depth]} />
     </mesh>
-    <mesh position={[0, height - 0.02, 0]} material={MATERIALS.stone}>
+    {/* 平台頂面與碰撞高度 CRAFTS_PLATFORM_Y 完全對齊，角色不會半陷進石台。 */}
+    <mesh position={[0, height - 0.015, 0]} material={MATERIALS.stone}>
       <boxGeometry args={[width - 0.3, 0.03, depth - 0.3]} />
     </mesh>
 
@@ -625,7 +626,8 @@ export function CraftGardenPlatform({
       const stepHeight = (index + 1) * stairRise;
       return <mesh
         key={`garden-step-${index}`}
-        position={[0, stepHeight / 2 - 0.02, front + stairLength - (index + 0.5) * stairDepth]}
+        // 階梯底面貼齊地面、頂面與平台同高：不再嵌入地面，也不會浮空。
+        position={[0, stepHeight / 2, front + stairLength - (index + 0.5) * stairDepth]}
         castShadow
         receiveShadow
         material={MATERIALS.path}
@@ -673,7 +675,7 @@ export function CraftWorkshopLandmark({ night = false }: { night?: boolean }) {
         height={platformHeight}
         lanternScale={0.5}
       >
-        <group position={[0, platformHeight + 0.01, 0]} scale={LANDMARK_WORKSHOP_SCALE}>
+        <group position={[0, platformHeight, 0]} scale={LANDMARK_WORKSHOP_SCALE}>
           {platform.craftId === 'matcha' && <BambooTeaHouse position={[0, 0, 0]} night={night} />}
           {platform.craftId === 'indigo' && <IndigoWorkshop position={[0, 0, 0]} night={night} rackPosition={[2.9, 0, 3.1]} />}
           {platform.craftId === 'wagashi' && <WagashiShop position={[0, 0, 0]} night={night} />}

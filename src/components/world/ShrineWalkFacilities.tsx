@@ -129,7 +129,7 @@ function EmaRack({
     </mesh>
 
     <Html position={[0, 2.95, 0]} center distanceFactor={14} style={{ pointerEvents: "auto" }} zIndexRange={[1, 10]}>
-      <button type="button" className="shrine-walk-label is-ema" onClick={(event) => { event.stopPropagation(); onOpenRack(); }}><GameIcon name="sprout" size={13} /> 繪馬掛所</button>
+      <button type="button" className="shrine-walk-label is-ema" onClick={(event) => { event.stopPropagation(); onOpenRack(); }}><GameIcon name="sprout" size={12} /><span className="shrine-walk-label-text">繪馬掛所</span></button>
     </Html>
   </group>;
 }
@@ -191,7 +191,7 @@ function OmikujiBooth({
       </group>
 
       <Html position={[0, 2.62, 0]} center distanceFactor={14} style={{ pointerEvents: "auto" }} zIndexRange={[1, 10]}>
-        <button type="button" className="shrine-walk-label is-omikuji" onClick={(event) => { event.stopPropagation(); onOpen(); }}><GameIcon name="sprout" size={13} /> 籤詩亭・おみくじ</button>
+        <button type="button" className="shrine-walk-label is-omikuji" onClick={(event) => { event.stopPropagation(); onOpen(); }}><GameIcon name="sprout" size={12} /><span className="shrine-walk-label-text">御神籤</span></button>
       </Html>
     </group>
 
@@ -231,7 +231,7 @@ function OmikujiBooth({
       })}
 
       <Html position={[0, 2.05, 0]} center distanceFactor={14} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
-        <span className="shrine-walk-label is-tie"><GameIcon name="heart" size={13} /> 綁籤架</span>
+        <span className="shrine-walk-label is-tie"><GameIcon name="heart" size={11} /><span className="shrine-walk-label-text">綁籤架</span></span>
       </Html>
     </group>
 
@@ -276,7 +276,7 @@ function ShamushoStall({ onOpen }: { onOpen: () => void }) {
       <boxGeometry args={[0.18, 0.26, 0.04]} />
     </mesh>)}
     <Html position={[0, 2.45, 0]} center distanceFactor={14} style={{ pointerEvents: "auto" }} zIndexRange={[1, 10]}>
-      <button type="button" className="shrine-walk-label is-shamusho" onClick={(event) => { event.stopPropagation(); onOpen(); }}><GameIcon name="torii" size={13} /> 社務所・御守授與處</button>
+      <button type="button" className="shrine-walk-label is-shamusho" onClick={(event) => { event.stopPropagation(); onOpen(); }}><GameIcon name="torii" size={12} /><span className="shrine-walk-label-text">社務所</span></button>
     </Html>
   </group>;
 }

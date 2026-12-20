@@ -12,9 +12,12 @@ import { GameIcon } from '../ui/GameIcons';
 export default function SceneLoadingOverlay({
   label = '島嶼風景載入中…',
   hint = '正在鋪設石板路、種下櫻花與喚醒島民',
+  ready = true,
 }: {
   label?: string;
   hint?: string;
+  /** 3D 地形、地標與角色是否真的掛進 Scene 並完成首幀渲染。 */
+  ready?: boolean;
 }) {
   const { active, progress } = useProgress();
   const [minElapsed, setMinElapsed] = useState(false);
@@ -34,10 +37,13 @@ export default function SceneLoadingOverlay({
 
   useEffect(() => {
     const loadingAssets = active && progress > 0 && progress < 100;
-    if (!minElapsed || (loadingAssets && !maxWait) || fading) return;
+    if (!minElapsed || fading) return;
+    // 遮罩必須等 3D 場景實際完成首幀渲染才淡出；maxWait 是場景掛載失敗時的最後保險。
+    if (!ready && !maxWait) return;
+    if (loadingAssets && !maxWait) return;
     const fadeTimer = window.setTimeout(() => setFading(true), 80);
     return () => window.clearTimeout(fadeTimer);
-  }, [active, progress, maxWait, minElapsed, fading]);
+  }, [active, progress, maxWait, minElapsed, fading, ready]);
 
   useEffect(() => {
     if (!fading) return;

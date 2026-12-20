@@ -159,13 +159,22 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
     setStampOpen(true);
   }, [openRitual]);
 
-  /** 由 3D 場景自動觸發：同一光圈只觸發一次，需離開光圈才會重置。 */
+  /**
+   * 由 3D 場景自動觸發：同一光圈只觸發一次，需離開光圈才會重置。
+   *
+   * 已經完成過一次參拜（或正在自由漫遊）的神社，走過手水舍與拜殿時不再自動彈窗，
+   * 只更新目前動線，改由場景上的「點擊重溫」浮動按鈕讓玩家主動開啟。
+   */
   const handleReachNode = useCallback((node: ShrineRouteNodeId) => {
     if (hasTriggeredCurrentStep.current === node && performance.now() < stepCooldownUntil.current) return;
     hasTriggeredCurrentStep.current = node;
     stepCooldownUntil.current = performance.now() + 900;
+    if (ritualDone && (node === "temizuya" || node === "haiden")) {
+      setRouteNode(node);
+      return;
+    }
     handleNodeSelect(node);
-  }, [handleNodeSelect]);
+  }, [handleNodeSelect, ritualDone]);
 
   /** 離開光圈或走到另一個節點時重置冷卻，允許下一次靠近時重新觸發。 */
   const handleNearNodeChange = useCallback((node: ShrineRouteNodeId | null) => {
@@ -311,6 +320,17 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
         onOpenEmaRack={openEmaRack}
         onOpenEmaWish={openEmaWish}
       />
+
+      {nearNode && ritualDone && (nearNode === "temizuya" || nearNode === "haiden") && (
+        <button
+          type="button"
+          className="shrine-revisit-pill"
+          onClick={() => handleNodeSelect(nearNode)}
+        >
+          <GameIcon name={nearNode === "temizuya" ? "drop" : "torii"} size={13} />
+          {nearNode === "temizuya" ? "手水舍" : "拜殿"}（點擊重溫）
+        </button>
+      )}
 
       <div className="shrine-mobile-hud" aria-label="神社島快速操作">
         <div className="shrine-hud-stack">

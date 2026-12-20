@@ -59,11 +59,65 @@ const STONE_TORII_MATERIALS = {
   plaque: new THREE.MeshStandardMaterial({ color: '#77746c', roughness: 0.98, flatShading: true }),
 };
 
+/**
+ * 蒸氣、浪花等場景特效的共用材質與低多邊形幾何體：
+ * 模組層級只建立一次，所有島嶼共用，避免每次登島重複建立材質造成手機端卡頓。
+ */
+const WALK_FX_MATERIALS = {
+  steam: [0, 1, 2, 3, 4, 5].map((index) => new THREE.MeshStandardMaterial({
+    color: "#ffffff",
+    transparent: true,
+    opacity: Math.max(0.04, 0.2 - index * 0.022),
+    roughness: 1,
+    depthWrite: false,
+  })),
+  spray: [0, 1, 2, 3, 4].map((index) => new THREE.MeshStandardMaterial({
+    color: "#e8f7fb",
+    transparent: true,
+    opacity: Math.max(0.04, 0.18 - index * 0.025),
+    roughness: 1,
+    depthWrite: false,
+  })),
+  breeze: [0, 1, 2, 3].map((index) => new THREE.MeshStandardMaterial({
+    color: "#f0fbff",
+    transparent: true,
+    opacity: Math.max(0.04, 0.14 - index * 0.02),
+    roughness: 1,
+    depthWrite: false,
+  })),
+} as const;
+
 /** 觀光場景沿用主世界與鳥居的共用材質，卸載時不釋放以免下次進島重編譯 shader。 */
 const WALK_SHARED_MATERIALS: ReadonlySet<THREE.Material> = new Set<THREE.Material>([
   ...WORLD_SHARED_MATERIALS,
   ...Object.values(STONE_TORII_MATERIALS),
+  ...WALK_FX_MATERIALS.steam,
+  ...WALK_FX_MATERIALS.spray,
+  ...WALK_FX_MATERIALS.breeze,
 ]);
+
+/** 首幀完成後才通知外層關閉 Loading 遮罩，避免「遮罩消失但島嶼還沒生成」。 */
+function SceneReadySignal({ onReady }: { onReady?: () => void }) {
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  const camera = useThree((state) => state.camera);
+  const frames = useRef(0);
+  const sent = useRef(false);
+  useFrame(() => {
+    if (sent.current) return;
+    frames.current += 1;
+    if (frames.current < 2) return;
+    sent.current = true;
+    try {
+      // 先編譯著色器再放行，手機端才不會在遮罩淡出後才卡第一幀。
+      gl.compile(scene, camera);
+    } catch {
+      // 少數瀏覽器不支援 compile，直接略過即可。
+    }
+    window.requestAnimationFrame(() => onReady?.());
+  });
+  return null;
+}
 
 function ClickRipple({ position }: { position: [number, number, number] }) {
   const group = useRef<THREE.Group>(null);
@@ -94,9 +148,13 @@ function OnsenSteamDrift({ position, scale = 1 }: { position: [number, number, n
     group.current.rotation.y = clock.elapsedTime * 0.18;
   });
   return <group ref={group} position={position} scale={scale}>
-    {[0, 1, 2, 3, 4, 5].map((index) => <mesh key={index} position={[Math.cos(index * 1.7) * (0.24 + index * 0.04), index * 0.15, Math.sin(index * 1.7) * (0.24 + index * 0.04)]} scale={0.3 + index * 0.07}>
+    {[0, 1, 2, 3, 4, 5].map((index) => <mesh
+      key={index}
+      position={[Math.cos(index * 1.7) * (0.24 + index * 0.04), index * 0.15, Math.sin(index * 1.7) * (0.24 + index * 0.04)]}
+      scale={0.3 + index * 0.07}
+      material={WALK_FX_MATERIALS.steam[index]}
+    >
       <icosahedronGeometry args={[0.45, 1]} />
-      <meshStandardMaterial color="#ffffff" transparent opacity={0.2 - index * 0.022} roughness={1} depthWrite={false} />
     </mesh>)}
   </group>;
 }
@@ -110,9 +168,13 @@ function TojinboSeaSpray({ position }: { position: [number, number, number] }) {
     group.current.position.y = position[1] + Math.sin(clock.elapsedTime * 1.2) * 0.08;
   });
   return <group ref={group} position={position}>
-    {[0, 1, 2, 3, 4].map((index) => <mesh key={index} position={[index * 0.22, index * 0.08, Math.sin(index) * 0.2]} scale={0.2 + index * 0.04}>
+    {[0, 1, 2, 3, 4].map((index) => <mesh
+      key={index}
+      position={[index * 0.22, index * 0.08, Math.sin(index) * 0.2]}
+      scale={0.2 + index * 0.04}
+      material={WALK_FX_MATERIALS.spray[index]}
+    >
       <icosahedronGeometry args={[0.4, 1]} />
-      <meshStandardMaterial color="#e8f7fb" transparent opacity={0.18 - index * 0.025} roughness={1} depthWrite={false} />
     </mesh>)}
   </group>;
 }
@@ -126,9 +188,13 @@ function OdaibaBayBreeze({ position }: { position: [number, number, number] }) {
     group.current.position.y = position[1] + Math.sin(clock.elapsedTime * 0.9) * 0.05;
   });
   return <group ref={group} position={position}>
-    {[0, 1, 2, 3].map((index) => <mesh key={index} position={[Math.cos(index * 1.9) * 0.5, index * 0.05, Math.sin(index * 1.9) * 0.5]} scale={0.16 + index * 0.03}>
+    {[0, 1, 2, 3].map((index) => <mesh
+      key={index}
+      position={[Math.cos(index * 1.9) * 0.5, index * 0.05, Math.sin(index * 1.9) * 0.5]}
+      scale={0.16 + index * 0.03}
+      material={WALK_FX_MATERIALS.breeze[index]}
+    >
       <icosahedronGeometry args={[0.42, 1]} />
-      <meshStandardMaterial color="#f0fbff" transparent opacity={0.14 - index * 0.02} roughness={1} depthWrite={false} />
     </mesh>)}
   </group>;
 }
@@ -372,6 +438,7 @@ export default function IslandWalkScene({
   treasureDate = '',
   collectedTreasureIds = [],
   onCollectTreasure,
+  onSceneReady,
 }: {
   island: Island;
   theme: WorldTheme;
@@ -401,6 +468,8 @@ export default function IslandWalkScene({
   treasureDate?: string;
   collectedTreasureIds?: string[];
   onCollectTreasure?: (spot: DailyTreasureSpot) => void;
+  /** 3D 地形、地標與角色完成首幀渲染後通知外層關閉 Loading 遮罩。 */
+  onSceneReady?: () => void;
 }) {
   const radius = island.radius ?? 3.5;
   const spawn = useMemo(() => {
@@ -747,6 +816,7 @@ export default function IslandWalkScene({
   const colors = THEME_COLORS[theme];
 
   return <>
+    <SceneReadySignal onReady={onSceneReady} />
     <SceneResourceCleanup keepMaterials={WALK_SHARED_MATERIALS} />
     <fog attach="fog" args={[colors.fog, 42, 190]} />
     <SkyDome theme={theme} />
