@@ -25,6 +25,7 @@ import {
   createChibiHeadMesh,
   getChibiFaceTexture,
 } from '../avatar/ChibiHeadAndHair';
+import { createHeadgearMesh } from '../avatar/headgearFactory';
 
 export const HAIR_COLOR_HEX: Record<CharacterHairColor, string> = {
   chestnut: '#6b4226',
@@ -33,9 +34,34 @@ export const HAIR_COLOR_HEX: Record<CharacterHairColor, string> = {
   sakura: '#f0a8bd',
 };
 
+/** 造型資料的 kebab-case 頭飾 ID 對應 headgearFactory 的 snake_case 模組 ID。 */
+const HEADWEAR_TO_FACTORY_ID: Record<CharacterHeadwear, string> = {
+  none: 'none',
+  'straw-hat': 'straw_hat',
+  headband: 'japanese_headband',
+  'fox-mask': 'fox_mask',
+  'sakura-pin': 'sakura_pin',
+  'samurai-topknot': 'samurai_topknot',
+  'gold-kabuto': 'gold_samurai_helmet',
+  'ninja-hood': 'ninja_mask',
+  'fuji-crown': 'fuji_crown',
+  'fushimi-fox-mask': 'fushimi_white_fox_mask',
+  'momiji-hairpin': 'momiji_manju_pin',
+  'shirasagi-kabuto': 'white_heron_helmet',
+  'lavender-wreath': 'lavender_wreath',
+  'deer-antler': 'nara_deer_antlers',
+  'edo-tenugui': 'koedo_headband',
+  'silver-goggles': 'futuristic_goggles',
+  'snow-beanie': 'snow_beanie_goggles',
+  'bamboo-hat': 'bamboo_hat',
+  eboshi: 'kaga_eboshi',
+  'fuji-goraiko-crown': 'fuji_goraiko_crown',
+  'sakura-wagashi': 'sakura_nerikiri_pin',
+  'apple-candy-hairpin': 'candy_apple_pin',
+};
+
 const EYE = '#2B1E1A';
 const BLUSH = '#FF8FA3';
-const HEAD_CENTER_Y = 0.99;
 const HEAD_RADIUS = 0.42;
 const CHIBI_HEAD_URL = '/models/chibi-base.glb';
 const CHIBI_HEIGHT = 1.45;
@@ -84,6 +110,8 @@ type ChibiLimb = {
   kind: 'arm' | 'leg';
   pivot: THREE.Vector3;
   length: number;
+  /** 由肩／髖樞紐指向肢體末端的單位向量，供袖子對齊手臂使用。 */
+  direction: THREE.Vector3;
 };
 
 type ChibiBodyResult = {
@@ -256,12 +284,19 @@ function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance):
       : new THREE.Vector3(side * hipX, hipY, 0);
     const geometry = makeGeometry(bucket);
     let length = 0;
+    const tip = pivot.clone();
     const position = geometry.getAttribute('position');
     for (let index = 0; index < position.count; index += 1) {
       const dx = position.getX(index) - pivot.x;
       const dy = position.getY(index) - pivot.y;
-      length = Math.max(length, Math.hypot(dx, dy));
+      const distance = Math.hypot(dx, dy);
+      if (distance > length) {
+        length = distance;
+        tip.set(position.getX(index), position.getY(index), position.getZ(index));
+      }
     }
+    const direction = tip.sub(pivot).normalize();
+    if (direction.lengthSq() === 0) direction.set(0, -1, 0);
     geometry.translate(-pivot.x, -pivot.y, -pivot.z);
     const mesh = new THREE.Mesh(geometry, bodyMaterial);
     mesh.castShadow = true;
@@ -271,7 +306,7 @@ function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance):
     if (kind === 'arm') group.rotation.z = -side * ARM_DOWN_ANGLE;
     group.add(mesh);
     bodyRoot.add(group);
-    return { group, side, kind, pivot, length };
+    return { group, side, kind, pivot, length, direction };
   };
 
   const limbs: ChibiLimb[] = [];
@@ -396,6 +431,23 @@ function ChibiBody({
     });
   }, [body]);
 
+  // 頭飾統一由 headgearFactory 建立；換頭飾時先移除並釋放既有的 headgear_ 子物件。
+  useLayoutEffect(() => {
+    const head = headRef.current;
+    if (!head) return;
+    for (const child of [...head.children]) {
+      if (!child.name.startsWith('headgear_')) continue;
+      head.remove(child);
+      disposeChibiObject(child);
+    }
+    const headgear = createHeadgearMesh(HEADWEAR_TO_FACTORY_ID[appearance.headwear], { headRadius });
+    head.add(headgear);
+    return () => {
+      head.remove(headgear);
+      disposeChibiObject(headgear);
+    };
+  }, [appearance.headwear, headRadius]);
+
   useFrame(({ clock }, delta) => {
     const time = clock.elapsedTime;
     // tasteKey 歸零代表試吃結束，不可重新觸發動畫。
@@ -477,7 +529,6 @@ function ChibiBody({
   });
 
   const headScale = headRadius / HEAD_RADIUS;
-  const headwearScale = headScale * 1.08;
   // 新頭型半徑由 44% 頭部包圍盒推得，底部可能略高於切面；向下微調讓下巴穩穩接住衣領。
   const headBottom = headCenter.y - headRadius * 0.94;
   const headMountY = headCenter.y + Math.min(0, headStartY - headBottom);
@@ -489,190 +540,17 @@ function ChibiBody({
       height={height}
       headStartY={headStartY}
       skin={SKIN_TONE_HEX[appearance.skinTone] ?? SKIN_TONE_HEX.porcelain}
+      joints={limbs}
     />
     <group ref={headRef} position={[headCenter.x, headMountY, headCenter.z]}>
       <group scale={headScale}>
         <ChibiHead appearance={appearance} hairColor={hairColor} mouthOverride={tastingMouth ? 'open' : undefined} />
-      </group>
-      <group position={[0, 0.01, 0]} scale={headwearScale}>
-        <group position={[0, -HEAD_CENTER_Y, 0]}><Headwear kind={appearance.headwear} /></group>
       </group>
     </group>
     {heldFood && <group ref={foodRef} visible={false}>
       <YataiFoodModel id={heldFood} scale={0.95} />
     </group>}
   </>;
-}
-
-function Headwear({ kind }: { kind: CharacterHeadwear }) {
-  switch (kind) {
-    case 'none':
-      return null;
-    case 'straw-hat':
-      return <group position={[0, 1.3, 0]}>
-        <mesh><cylinderGeometry args={[0.46, 0.4, 0.035, 14]} /><meshStandardMaterial color="#d9a04f" roughness={0.92} flatShading /></mesh>
-        <mesh position={[0, 0.09, 0]}><coneGeometry args={[0.24, 0.2, 12]} /><meshStandardMaterial color="#e5b267" roughness={0.9} flatShading /></mesh>
-        <mesh position={[0, 0.03, 0]}><torusGeometry args={[0.26, 0.025, 5, 16]} /><meshStandardMaterial color="#b5473c" roughness={0.7} /></mesh>
-      </group>;
-    case 'headband':
-      return <group position={[0, 1.13, 0]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.35, 0.032, 5, 20]} /><meshStandardMaterial color="#c34a3e" roughness={0.72} /></mesh>
-        <mesh position={[-0.3, 0.02, -0.16]} rotation={[0, 0.5, 0.6]}><boxGeometry args={[0.16, 0.05, 0.02]} /><meshStandardMaterial color="#c34a3e" roughness={0.72} /></mesh>
-      </group>;
-    case 'fox-mask':
-    case 'fushimi-fox-mask':
-      return <group position={[0.3, 1.12, 0.1]} rotation={[0, 0.75, -0.15]}>
-        <mesh scale={[1, 1.15, 0.45]}><sphereGeometry args={[0.19, 10, 8]} /><meshStandardMaterial color="#f7f1e6" roughness={0.86} flatShading /></mesh>
-        {[-1, 1].map((side) => <mesh key={side} position={[side * 0.1, 0.17, 0]} rotation={[0, 0, side * -0.28]}>
-          <coneGeometry args={[0.055, 0.16, 4]} /><meshStandardMaterial color="#c8453a" roughness={0.7} flatShading />
-        </mesh>)}
-        {[-1, 1].map((side) => <mesh key={`eye-${side}`} position={[side * 0.07, 0.03, 0.08]} scale={[1, 0.6, 0.4]}>
-          <sphereGeometry args={[0.032, 8, 6]} /><meshStandardMaterial color={kind === 'fushimi-fox-mask' ? '#b63c34' : '#2c2731'} />
-        </mesh>)}
-        <mesh position={[0, -0.1, 0.07]} scale={[1.4, 0.35, 0.4]}><sphereGeometry args={[0.05, 8, 6]} /><meshStandardMaterial color="#c8453a" /></mesh>
-      </group>;
-    case 'sakura-pin':
-      return <group position={[0.27, 1.2, 0.1]} rotation={[0.2, 0, 0.2]}>
-        {[0, 1, 2, 3, 4].map((i) => <mesh key={i} position={[Math.cos(i * Math.PI * 0.4) * 0.075, Math.sin(i * Math.PI * 0.4) * 0.075, 0]} scale={[1, 0.7, 0.5]}>
-          <sphereGeometry args={[0.065, 7, 6]} /><meshStandardMaterial color="#f4a6bd" roughness={0.7} flatShading />
-        </mesh>)}
-        <mesh><sphereGeometry args={[0.04, 6, 5]} /><meshStandardMaterial color="#f6d76b" /></mesh>
-      </group>;
-    case 'samurai-topknot':
-      return <group position={[0, 1.33, -0.08]}>
-        <mesh scale={[1, 0.8, 1]}><sphereGeometry args={[0.15, 8, 7]} /><meshStandardMaterial color="#26232e" roughness={0.8} flatShading /></mesh>
-        <mesh position={[0, 0.13, 0]} rotation={[0.2, 0, 0]}><cylinderGeometry args={[0.05, 0.085, 0.2, 5]} /><meshStandardMaterial color="#221f28" roughness={0.8} /></mesh>
-      </group>;
-    case 'gold-kabuto':
-      return <group position={[0, 1.2, 0]}>
-        <mesh scale={[1, 0.85, 1]}><sphereGeometry args={[0.4, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.5]} /><meshStandardMaterial color="#e6b32e" metalness={0.62} roughness={0.3} flatShading /></mesh>
-        {[-1, 1].map((side) => <mesh key={side} position={[side * 0.36, -0.02, 0]} rotation={[0, 0, side * 0.5]}><boxGeometry args={[0.22, 0.28, 0.05]} /><meshStandardMaterial color="#c99a24" metalness={0.55} roughness={0.34} flatShading /></mesh>)}
-        <mesh position={[0, 0.15, 0.26]}><coneGeometry args={[0.06, 0.3, 4]} /><meshStandardMaterial color="#f6d35a" metalness={0.7} roughness={0.24} /></mesh>
-        {[-1, 1].map((side) => <mesh key={`horn-${side}`} position={[side * 0.13, 0.2, 0.22]} rotation={[0, 0, side * 0.5]}><boxGeometry args={[0.3, 0.05, 0.03]} /><meshStandardMaterial color="#f8dd6d" metalness={0.7} roughness={0.22} /></mesh>)}
-      </group>;
-    case 'ninja-hood':
-      return <group>
-        <mesh position={[0, 0.99, 0]} scale={[1.02, 1.02, 1.02]}><sphereGeometry args={[0.375, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62]} /><meshStandardMaterial color="#20242f" roughness={0.9} flatShading /></mesh>
-        <mesh position={[0, 1.04, 0.3]}><boxGeometry args={[0.5, 0.1, 0.06]} /><meshStandardMaterial color="#151922" roughness={0.9} /></mesh>
-        <mesh position={[0, 0.845, 0.29]}><boxGeometry args={[0.42, 0.14, 0.07]} /><meshStandardMaterial color="#151922" roughness={0.9} /></mesh>
-      </group>;
-    case 'fuji-crown':
-      return <group position={[0, 1.32, 0]}>
-        <mesh><cylinderGeometry args={[0.22, 0.19, 0.13, 8]} /><meshStandardMaterial color="#3f7fbe" metalness={0.4} roughness={0.36} flatShading /></mesh>
-        <mesh position={[0, 0.1, 0]}><coneGeometry args={[0.16, 0.16, 8]} /><meshStandardMaterial color="#fbfdff" roughness={0.5} flatShading /></mesh>
-        <mesh position={[0, 0.02, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.23, 0.02, 5, 18]} /><meshStandardMaterial color="#f6d05a" emissive="#e8b93a" emissiveIntensity={0.6} metalness={0.5} /></mesh>
-      </group>;
-    case 'momiji-hairpin':
-      return <group position={[0.3, 1.18, 0.1]} rotation={[0.1, 0.2, 0.25]}>
-        {[0, 1, 2].map((i) => <mesh key={i} position={[i * 0.07 - 0.06, i * 0.04, 0]} rotation={[0, 0, i * 0.7]} scale={[1, 1, 0.3]}>
-          <dodecahedronGeometry args={[0.09, 0]} /><meshStandardMaterial color={i === 1 ? '#e2582f' : '#ef8a3c'} roughness={0.7} flatShading />
-        </mesh>)}
-        <mesh position={[0, -0.12, 0]}><cylinderGeometry args={[0.012, 0.012, 0.14, 4]} /><meshStandardMaterial color="#8a5a3b" /></mesh>
-      </group>;
-    case 'shirasagi-kabuto':
-      return <group position={[0, 1.2, 0]}>
-        <mesh scale={[1, 0.9, 1]}><sphereGeometry args={[0.4, 12, 9, 0, Math.PI * 2, 0, Math.PI * 0.52]} /><meshStandardMaterial color="#fbf8f1" roughness={0.6} metalness={0.12} flatShading /></mesh>
-        {[-1, 1].map((side) => <mesh key={side} position={[side * 0.37, -0.04, 0]} rotation={[0, 0, side * 0.55]}><boxGeometry args={[0.2, 0.3, 0.05]} /><meshStandardMaterial color="#f3efe4" roughness={0.62} flatShading /></mesh>)}
-        <mesh position={[0, 0.14, 0.27]}><coneGeometry args={[0.075, 0.3, 4]} /><meshStandardMaterial color="#e8c04c" metalness={0.68} roughness={0.26} /></mesh>
-        <mesh position={[0, 0.2, 0.22]} rotation={[0, 0, Math.PI / 2]} scale={[1, 1, 0.4]}><torusGeometry args={[0.12, 0.025, 5, 14, Math.PI]} /><meshStandardMaterial color="#f2cf62" metalness={0.7} roughness={0.24} /></mesh>
-      </group>;
-    case 'lavender-wreath':
-      return <group position={[0, 1.16, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <mesh><torusGeometry args={[0.34, 0.045, 5, 18]} /><meshStandardMaterial color="#7f9b5c" roughness={0.85} flatShading /></mesh>
-        {Array.from({ length: 9 }, (_, i) => {
-          const angle = (i / 9) * Math.PI * 2;
-          return <mesh key={i} position={[Math.cos(angle) * 0.34, Math.sin(angle) * 0.34, 0.02]} scale={[1, 1, 0.7]}>
-            <icosahedronGeometry args={[0.062, 0]} /><meshStandardMaterial color={i % 2 ? '#b9a0e0' : '#a48ad6'} roughness={0.7} flatShading />
-          </mesh>;
-        })}
-      </group>;
-    case 'deer-antler':
-      return <group position={[0, 1.26, 0]}>
-        {[-1, 1].map((side) => <group key={side} position={[side * 0.2, 0, -0.02]}>
-          <mesh position={[0, 0.06, 0]} rotation={[0, 0, side * -0.25]}><cylinderGeometry args={[0.026, 0.038, 0.2, 5]} /><meshStandardMaterial color="#8a5f3c" roughness={0.9} flatShading /></mesh>
-          <mesh position={[side * 0.06, 0.2, 0]} rotation={[0, 0, side * -0.5]}><cylinderGeometry args={[0.018, 0.028, 0.16, 5]} /><meshStandardMaterial color="#96683f" roughness={0.9} flatShading /></mesh>
-          <mesh position={[side * 0.11, 0.27, 0]} rotation={[0, 0, side * -0.75]}><cylinderGeometry args={[0.014, 0.022, 0.13, 5]} /><meshStandardMaterial color="#a3744a" roughness={0.9} flatShading /></mesh>
-          <mesh position={[side * 0.1, 0.06, 0.02]} rotation={[0, 0, side * 0.4]} scale={[0.7, 1, 0.45]}><sphereGeometry args={[0.075, 7, 6]} /><meshStandardMaterial color="#c99a6d" roughness={0.9} flatShading /></mesh>
-        </group>)}
-      </group>;
-    case 'edo-tenugui':
-      return <group position={[0, 1.15, 0]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.35, 0.05, 5, 18]} /><meshStandardMaterial color="#3f6fa8" roughness={0.85} /></mesh>
-        {[0, 1, 2].map((i) => <mesh key={i} position={[0, 0.02, 0.34]} rotation={[0, 0, i * 0.3 - 0.3]}><boxGeometry args={[0.05, 0.02, 0.01]} /><meshStandardMaterial color="#f4f7fb" roughness={0.8} /></mesh>)}
-        <mesh position={[-0.33, 0.02, -0.18]} rotation={[0.2, 0.4, 0.5]}><boxGeometry args={[0.14, 0.07, 0.03]} /><meshStandardMaterial color="#3f6fa8" roughness={0.85} /></mesh>
-      </group>;
-    case 'silver-goggles':
-      return <group position={[0, 1.12, 0.2]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.34, 0.028, 5, 18]} /><meshStandardMaterial color="#9aa8b4" metalness={0.7} roughness={0.3} /></mesh>
-        {[-1, 1].map((side) => <mesh key={side} position={[side * 0.14, 0, 0.13]} rotation={[Math.PI / 2, 0, 0]} scale={[1, 0.75, 1]}>
-          <cylinderGeometry args={[0.1, 0.1, 0.04, 10]} /><meshStandardMaterial color="#cfe6f5" metalness={0.85} roughness={0.16} emissive="#7fd4ef" emissiveIntensity={0.28} />
-        </mesh>)}
-        <mesh position={[0, 0, 0.16]}><boxGeometry args={[0.08, 0.03, 0.03]} /><meshStandardMaterial color="#8b98a3" metalness={0.7} /></mesh>
-      </group>;
-    case 'snow-beanie':
-      return <group position={[0, 1.24, 0]}>
-        <mesh scale={[1, 0.95, 1]}><sphereGeometry args={[0.4, 12, 9, 0, Math.PI * 2, 0, Math.PI * 0.5]} /><meshStandardMaterial color="#e9eef5" roughness={0.95} flatShading /></mesh>
-        <mesh position={[0, 0.0, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.36, 0.055, 5, 18]} /><meshStandardMaterial color="#cfd9e6" roughness={0.95} /></mesh>
-        <mesh position={[0, 0.3, 0]}><sphereGeometry args={[0.075, 8, 7]} /><meshStandardMaterial color="#f7fbff" roughness={0.95} /></mesh>
-        <mesh position={[0, -0.02, 0.3]} rotation={[Math.PI / 2, 0, 0]} scale={[1, 0.6, 1]}><cylinderGeometry args={[0.13, 0.13, 0.04, 10]} /><meshStandardMaterial color="#f2b64c" metalness={0.35} roughness={0.28} emissive="#e09a2a" emissiveIntensity={0.2} /></mesh>
-      </group>;
-    case 'bamboo-hat':
-      return <group position={[0, 1.28, 0]}>
-        <mesh><coneGeometry args={[0.52, 0.24, 14]} /><meshStandardMaterial color="#6f9a4e" roughness={0.86} flatShading /></mesh>
-        <mesh position={[0, -0.03, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.4, 0.02, 4, 18]} /><meshStandardMaterial color="#527a39" roughness={0.9} /></mesh>
-        <mesh position={[0, 0.1, 0]}><cylinderGeometry args={[0.06, 0.1, 0.08, 6]} /><meshStandardMaterial color="#4f7236" roughness={0.9} /></mesh>
-      </group>;
-    case 'eboshi':
-      return <group position={[0, 1.28, -0.02]} rotation={[-0.16, 0, 0]}>
-        <mesh position={[0, 0.16, 0]} rotation={[0.1, 0, 0]}><coneGeometry args={[0.24, 0.42, 8]} /><meshStandardMaterial color="#1d1c24" roughness={0.62} flatShading /></mesh>
-        <mesh position={[0, 0.03, 0]} scale={[1, 0.5, 1]}><sphereGeometry args={[0.3, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.6]} /><meshStandardMaterial color="#23222b" roughness={0.62} flatShading /></mesh>
-      </group>;
-    case 'fuji-goraiko-crown':
-      return <group position={[0, 1.3, 0]}>
-        <mesh><cylinderGeometry args={[0.25, 0.22, 0.08, 10]} /><meshStandardMaterial color="#c9a54a" metalness={0.72} roughness={0.24} /></mesh>
-        <mesh position={[0, 0.12, 0]}><coneGeometry args={[0.19, 0.24, 9]} /><meshStandardMaterial color="#4a7fb5" roughness={0.5} metalness={0.3} flatShading /></mesh>
-        <mesh position={[0, 0.22, 0]}><coneGeometry args={[0.11, 0.11, 9]} /><meshStandardMaterial color="#fbfdff" roughness={0.5} flatShading /></mesh>
-        <mesh position={[0, 0.16, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.27, 0.022, 5, 20]} /><meshStandardMaterial color="#ffd75e" emissive="#f3b93a" emissiveIntensity={1.1} metalness={0.55} roughness={0.24} /></mesh>
-        {Array.from({ length: 6 }, (_, i) => {
-          const angle = (i / 6) * Math.PI * 2;
-          return <mesh key={i} position={[Math.cos(angle) * 0.24, 0.09, Math.sin(angle) * 0.24]}><sphereGeometry args={[0.03, 6, 5]} /><meshStandardMaterial color="#ffe38a" emissive="#f7c948" emissiveIntensity={0.8} /></mesh>;
-        })}
-      </group>;
-    case 'sakura-wagashi':
-      return <group position={[-0.27, 1.2, 0.1]} rotation={[0.2, 0, -0.2]}>
-        {[0, 1, 2, 3, 4].map((i) => <mesh key={i} position={[Math.cos(i * Math.PI * 0.4) * 0.08, Math.sin(i * Math.PI * 0.4) * 0.08, 0]} scale={[1, 0.7, 0.55]}>
-          <sphereGeometry args={[0.07, 7, 6]} /><meshStandardMaterial color="#f7c3d2" roughness={0.62} flatShading />
-        </mesh>)}
-        <mesh><sphereGeometry args={[0.042, 6, 5]} /><meshStandardMaterial color="#f3dd8e" roughness={0.6} /></mesh>
-        <mesh position={[0.08, -0.09, -0.01]} rotation={[0, 0, -0.6]}><boxGeometry args={[0.09, 0.03, 0.012]} /><meshStandardMaterial color="#8aa86a" roughness={0.8} /></mesh>
-      </group>;
-    case 'apple-candy-hairpin':
-      // 祭典屋台 4/4 全制霸限定：亮晶晶蘋果糖髮飾。
-      return <group position={[0.28, 1.2, 0.09]} rotation={[0.12, 0, 0.24]}>
-        <mesh position={[0, -0.16, 0]} rotation={[0, 0, 0.1]}>
-          <cylinderGeometry args={[0.012, 0.012, 0.24, 5]} />
-          <meshStandardMaterial color="#c9a06a" roughness={0.88} />
-        </mesh>
-        <mesh position={[0, 0.06, 0]} castShadow>
-          <sphereGeometry args={[0.115, 14, 12]} />
-          <meshStandardMaterial color="#d93327" roughness={0.2} metalness={0.18} emissive="#6e0f0a" emissiveIntensity={0.24} />
-        </mesh>
-        <mesh position={[-0.04, 0.11, 0.07]} scale={[0.48, 0.34, 0.26]}>
-          <sphereGeometry args={[0.115, 10, 8]} />
-          <meshBasicMaterial color="#fff7f2" transparent opacity={0.72} />
-        </mesh>
-        <mesh position={[0, 0.19, 0]} rotation={[0, 0, 0.5]} scale={[1, 0.5, 0.5]}>
-          <coneGeometry args={[0.05, 0.1, 4]} />
-          <meshStandardMaterial color="#7fae5a" roughness={0.7} flatShading />
-        </mesh>
-        {[[-0.06, 0.13], [0.07, 0.02], [0.02, -0.06]].map(([x, y], index) => <mesh key={index} position={[x, y, 0.08]} scale={0.5}>
-          <octahedronGeometry args={[0.024, 0]} />
-          <meshBasicMaterial color="#fff3d8" transparent opacity={0.85} />
-        </mesh>)}
-      </group>;
-    default:
-      return null;
-  }
 }
 
 type FabricPattern = 'plain' | 'stripe' | 'dot' | 'floral' | 'asanoha';

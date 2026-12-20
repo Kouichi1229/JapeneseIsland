@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { CharacterAppearance, CharacterOutfit } from '../../types';
 import { useFaceTexture } from '../../hooks/useFaceTexture';
@@ -16,6 +17,15 @@ const HEAD_HALF_Z = 0.4;
 export type WalkUniforms = {
   uTime: { value: number };
   uMove: { value: number };
+};
+
+/** 角色骨架關節：袖子與衣擺需要讀取手臂／大腿的即時旋轉。 */
+export type ClothingJoint = {
+  group: THREE.Group;
+  side: -1 | 1;
+  kind: 'arm' | 'leg';
+  /** 關節指向肢體末端的單位向量（手臂在 T-pose 下為水平方向）。 */
+  direction: THREE.Vector3;
 };
 
 function smoothStep(edge0: number, edge1: number, value: number) {
@@ -703,6 +713,7 @@ export function CharacterClothing({
   height,
   headStartY,
   skin = '#f2c39f',
+  joints = [],
 }: {
   outfit: CharacterOutfit;
   /** 保留給舊版布料擺動著色器；不傳入時完全不改頂點，避免動畫拉扯網格。 */
@@ -710,6 +721,8 @@ export function CharacterClothing({
   height: number;
   headStartY: number;
   skin?: string;
+  /** 手臂／大腿關節；袖子會直接掛載到手臂關節，衣擺讀取大腿角度。 */
+  joints?: ClothingJoint[];
 }) {
   const style = OUTFIT_STYLE[outfit];
   const topY = headStartY - 0.02;
@@ -741,6 +754,13 @@ export function CharacterClothing({
     const sleeveRight = new THREE.CylinderGeometry(sleeveConfig.top, sleeveConfig.bottom, sleeveConfig.length, 12, 2, true);
     addSwingAttributes(sleeveRight, (_x, y) => smoothStep(sleeveConfig.length / 2, -sleeveConfig.length / 2, y) * 0.85, 1);
 
+    // 袖擺以袖口上方為樞紐，寬袖抬起手臂時可獨立延遲垂落。
+    const sleeveCuff = new THREE.CylinderGeometry(sleeveConfig.bottom, sleeveConfig.bottom, 0.035, 12, 1, true);
+    sleeveCuff.translate(0, -0.018, 0);
+    const sleeveCuffRim = new THREE.TorusGeometry(sleeveConfig.bottom * 0.96, 0.012, 5, 16);
+    sleeveCuffRim.rotateX(Math.PI / 2);
+    sleeveCuffRim.translate(0, -0.034, 0);
+
     const skirtStyle = style.skirt;
     const skirt = skirtStyle
       ? (() => {
@@ -769,7 +789,7 @@ export function CharacterClothing({
     vShape.closePath();
     const vNeck = new THREE.ShapeGeometry(vShape);
 
-    return { torso, hem, sleeveLeft, sleeveRight, skirt, longCoat, vNeck, sleeveConfig };
+    return { torso, hem, sleeveLeft, sleeveRight, sleeveCuff, sleeveCuffRim, skirt, longCoat, vNeck, sleeveConfig };
   }, [style, topY, hipY, waistY, coatTop, coatBottom]);
 
   useEffect(() => () => {
@@ -777,6 +797,8 @@ export function CharacterClothing({
     garments.hem.dispose();
     garments.sleeveLeft.dispose();
     garments.sleeveRight.dispose();
+    garments.sleeveCuff.dispose();
+    garments.sleeveCuffRim.dispose();
     garments.skirt?.dispose();
     garments.longCoat?.dispose();
     garments.vNeck.dispose();
@@ -849,13 +871,73 @@ export function CharacterClothing({
     furMaterial.dispose();
   }, [clothTexture, skirtTexture, clothMaterial, plainClothMaterial, skirtMaterial, accentMaterial, innerMaterial, skinMaterial, darkMaterial, beltMaterial, goldMaterial, furMaterial]);
 
+  const wideSleeve = style.sleeves === 'wide' || style.sleeves === 'long';
   const { sleeveConfig } = garments;
-  const sleeveAngle = 0.55;
-  const shoulderX = 0.145;
+  const armJoints = useMemo(() => joints.filter((joint) => joint.kind === 'arm'), [joints]);
+  const legJoints = useMemo(() => joints.filter((joint) => joint.kind === 'leg'), [joints]);
+  const hemPivotRef = useRef<THREE.Group>(null);
+
+  const sleeves = useMemo(() => ([-1, 1] as const).map((side) => {
+    const root = new THREE.Group();
+    root.name = `sleeve_${side < 0 ? 'right' : 'left'}`;
+    const align = new THREE.Group();
+    root.add(align);
+    const mesh = new THREE.Mesh(side < 0 ? garments.sleeveLeft : garments.sleeveRight, clothMaterial);
+    mesh.position.y = -sleeveConfig.length / 2;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    align.add(mesh);
+    // 袖擺樞紐落在袖口上緣；寬袖才由 useFrame 延遲垂落，其餘款式維持固定。
+    const hem = new THREE.Group();
+    hem.position.y = -sleeveConfig.length + 0.03;
+    hem.add(new THREE.Mesh(garments.sleeveCuff, accentMaterial));
+    hem.add(new THREE.Mesh(garments.sleeveCuffRim, accentMaterial));
+    align.add(hem);
+    return { side, root, align, hem, lag: wideSleeve };
+  }), [garments, clothMaterial, accentMaterial, wideSleeve, sleeveConfig.length]);
+
+  // 袖子以肩膀為樞紐直接掛進上臂關節，手臂抬起時整片袖子跟著旋轉。
+  useLayoutEffect(() => {
+    const attached: Array<{ parent: THREE.Group; root: THREE.Group }> = [];
+    for (const sleeve of sleeves) {
+      const joint = armJoints.find((candidate) => candidate.side === sleeve.side);
+      if (!joint) continue;
+      sleeve.align.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), joint.direction);
+      joint.group.add(sleeve.root);
+      attached.push({ parent: joint.group, root: sleeve.root });
+    }
+    return () => {
+      for (const { parent, root } of attached) parent.remove(root);
+    };
+  }, [sleeves, armJoints]);
+
+  useFrame((_state, delta) => {
+    const settle = 1 - Math.exp(-delta * 10);
+    for (const sleeve of sleeves) {
+      if (!sleeve.lag) continue;
+      const joint = armJoints.find((candidate) => candidate.side === sleeve.side);
+      if (!joint) continue;
+      const targetX = -joint.group.rotation.x * 0.45;
+      const targetZ = -joint.group.rotation.z * 0.35;
+      sleeve.hem.rotation.x = THREE.MathUtils.lerp(sleeve.hem.rotation.x, targetX, settle);
+      sleeve.hem.rotation.z = THREE.MathUtils.lerp(sleeve.hem.rotation.z, targetZ, settle);
+    }
+
+    const pivot = hemPivotRef.current;
+    if (!pivot) return;
+    let leftThigh = 0;
+    let rightThigh = 0;
+    for (const joint of legJoints) {
+      if (joint.side > 0) leftThigh = joint.group.rotation.x;
+      else rightThigh = joint.group.rotation.x;
+    }
+    // 大腿向前抬起（負角度）時，裙擺／衣擺前緣同步掀開，避免穿模。
+    const lift = Math.min(0, Math.min(leftThigh, rightThigh));
+    pivot.rotation.x = THREE.MathUtils.lerp(pivot.rotation.x, lift * 0.65, settle);
+  });
 
   return <group>
     <mesh geometry={garments.torso} material={clothMaterial} scale={[1, 1, 0.78]} castShadow receiveShadow />
-    <mesh geometry={garments.hem} material={darkMaterial} scale={[1, 1, 0.78]} castShadow />
     {[-1, 1].map((side) => <mesh key={`shoulder-${side}`} position={[side * 0.14, shoulderY - 0.005, 0]} scale={[0.078, 0.055, 0.09]} material={plainClothMaterial} castShadow>
       <sphereGeometry args={[1, 14, 10]} />
     </mesh>)}
@@ -916,21 +998,6 @@ export function CharacterClothing({
     </mesh>}
 
     {/* 略微寬鬆的立體外衣：寬袖口、下擺層次與腰帶。 */}
-    {[-1, 1].map((side) => {
-      const length = sleeveConfig.length;
-      const centerX = side * (shoulderX + Math.sin(sleeveAngle) * length / 2);
-      const centerY = shoulderY - Math.cos(sleeveAngle) * length / 2;
-      return <group key={`sleeve-${side}`} position={[centerX, centerY, 0]} rotation={[0, 0, side * sleeveAngle]}>
-        <mesh geometry={side < 0 ? garments.sleeveLeft : garments.sleeveRight} material={clothMaterial} castShadow receiveShadow />
-        <mesh position={[0, -length / 2 + 0.012, 0]} material={accentMaterial}>
-          <cylinderGeometry args={[sleeveConfig.bottom, sleeveConfig.bottom, 0.035, 12, 1, true]} />
-        </mesh>
-        <mesh position={[0, -length / 2 - 0.004, 0]} rotation={[Math.PI / 2, 0, 0]} material={accentMaterial}>
-          <torusGeometry args={[sleeveConfig.bottom * 0.96, 0.012, 5, 16]} />
-        </mesh>
-      </group>;
-    })}
-
     {style.beltStyle !== 'none' && <group>
       <mesh position={[0, waistY, 0]} scale={[1, 1, 0.78]} material={beltMaterial} castShadow>
         <cylinderGeometry args={[0.198, 0.198, 0.06, 20, 1, true]} />
@@ -960,18 +1027,24 @@ export function CharacterClothing({
       <mesh material={goldMaterial}><boxGeometry args={[0.05, 0.06, 0.05]} /></mesh>
     </group>}
 
-    {style.skirt && skirtMaterial && garments.skirt && <group>
-      <mesh geometry={garments.skirt} material={skirtMaterial} scale={[1, 1, 0.82]} castShadow receiveShadow />
-      <mesh position={[0, style.skirt.bottom, 0]} scale={[1, 1, 0.82]} material={accentMaterial}>
-        <cylinderGeometry args={[style.skirt.radius, style.skirt.radius + 0.006, 0.026, 20, 1, true]} />
-      </mesh>
-    </group>}
-    {garments.longCoat && <group>
-      <mesh geometry={garments.longCoat} material={clothMaterial} scale={[1, 1, 0.8]} castShadow receiveShadow />
-      <mesh position={[0, coatBottom, 0]} scale={[1, 1, 0.8]} material={accentMaterial}>
-        <cylinderGeometry args={[0.24, 0.245, 0.022, 18, 1, true, 0.32, Math.PI * 2 - 0.64]} />
-      </mesh>
-    </group>}
+    {/* 下擺樞紐：裙擺、長版衣擺與腰際下擺一起隨大腿前抬掀開。 */}
+    <group ref={hemPivotRef} position={[0, hipY, 0]}>
+      <group position={[0, -hipY, 0]}>
+        <mesh geometry={garments.hem} material={darkMaterial} scale={[1, 1, 0.78]} castShadow />
+        {style.skirt && skirtMaterial && garments.skirt && <group>
+          <mesh geometry={garments.skirt} material={skirtMaterial} scale={[1, 1, 0.82]} castShadow receiveShadow />
+          <mesh position={[0, style.skirt.bottom, 0]} scale={[1, 1, 0.82]} material={accentMaterial}>
+            <cylinderGeometry args={[style.skirt.radius, style.skirt.radius + 0.006, 0.026, 20, 1, true]} />
+          </mesh>
+        </group>}
+        {garments.longCoat && <group>
+          <mesh geometry={garments.longCoat} material={clothMaterial} scale={[1, 1, 0.8]} castShadow receiveShadow />
+          <mesh position={[0, coatBottom, 0]} scale={[1, 1, 0.8]} material={accentMaterial}>
+            <cylinderGeometry args={[0.24, 0.245, 0.022, 18, 1, true, 0.32, Math.PI * 2 - 0.64]} />
+          </mesh>
+        </group>}
+      </group>
+    </group>
     {style.cloak && <group>
       <mesh position={[0, 0.62, 0]} scale={[1, 1, 0.86]} material={plainClothMaterial} castShadow receiveShadow>
         <coneGeometry args={[0.3, 0.38, 18, 4, true]} />
