@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { GEOGRAPHY_MASTER_STREAK_TARGET } from "@/features/culture/constants";
 import { PREFECTURE_BY_ID } from "@/features/culture/selectors";
-import { parsePathRings, parseViewBox } from "@/features/culture/svg/prefectureGeometry";
+import { parsePathRings } from "@/features/culture/svg/prefectureGeometry";
 import type { JapanRegionId, PrefectureId } from "@/features/culture/types";
 import { PREFECTURE_SHAPES } from "@/data/culture/prefectureShapes";
 import { JAPAN_REGIONS } from "@/data/culture/regions";
@@ -46,25 +46,92 @@ const MAP_PREFECTURES: MapPrefecture[] = PREFECTURE_SHAPES.flatMap((shape) => {
   }];
 });
 
-/** 全部輪廓共用同一套座標系，因此可直接疊成一張日本地圖。 */
-const MAP_VIEWBOX = (() => {
+interface PathBounds {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+}
+
+function boundsOfPaths(paths: string[]): PathBounds | null {
   let minX = Infinity;
   let minY = Infinity;
   let maxX = -Infinity;
   let maxY = -Infinity;
-  for (const shape of PREFECTURE_SHAPES) {
-    const box = parseViewBox(shape.viewBox);
-    if (!box) continue;
-    minX = Math.min(minX, box.minX);
-    minY = Math.min(minY, box.minY);
-    maxX = Math.max(maxX, box.minX + box.width);
-    maxY = Math.max(maxY, box.minY + box.height);
+  for (const path of paths) {
+    for (const ring of parsePathRings(path)) {
+      for (const point of ring) {
+        minX = Math.min(minX, point.x);
+        minY = Math.min(minY, point.y);
+        maxX = Math.max(maxX, point.x);
+        maxY = Math.max(maxY, point.y);
+      }
+    }
   }
-  const pad = 0.12;
-  return `${(minX - pad).toFixed(2)} ${(minY - pad).toFixed(2)} ${(maxX - minX + pad * 2).toFixed(2)} ${(maxY - minY + pad * 2).toFixed(2)}`;
+  return Number.isFinite(minX) ? { minX, minY, maxX, maxY } : null;
+}
+
+/**
+ * 預設視野只框住本州、四國、九州等主要列島的實際輪廓；
+ * 沖繩移到左上角附圖框，讓日本本土在預設狀態就填滿右側地圖。
+ */
+const MAINLAND_BOUNDS = (() => {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const prefecture of MAP_PREFECTURES) {
+    if (prefecture.id === "okinawa") continue;
+    const bounds = boundsOfPaths(prefecture.paths);
+    if (!bounds) continue;
+    minX = Math.min(minX, bounds.minX);
+    minY = Math.min(minY, bounds.minY);
+    maxX = Math.max(maxX, bounds.maxX);
+    maxY = Math.max(maxY, bounds.maxY);
+  }
+  return { minX, minY, maxX, maxY };
 })();
 
-/** 面積較小、手機拇指難以精準點擊的縣市。 */
+const MAP_PADDING = 0.2;
+const VIEW_MIN_X = MAINLAND_BOUNDS.minX - MAP_PADDING;
+const VIEW_MIN_Y = MAINLAND_BOUNDS.minY - MAP_PADDING;
+const VIEW_WIDTH = MAINLAND_BOUNDS.maxX - MAINLAND_BOUNDS.minX + MAP_PADDING * 2;
+const VIEW_HEIGHT = MAINLAND_BOUNDS.maxY - MAINLAND_BOUNDS.minY + MAP_PADDING * 2;
+const VIEW_CENTER_X = VIEW_MIN_X + VIEW_WIDTH / 2;
+const VIEW_CENTER_Y = VIEW_MIN_Y + VIEW_HEIGHT / 2;
+
+const MAP_VIEWBOX = `${VIEW_MIN_X.toFixed(2)} ${VIEW_MIN_Y.toFixed(2)} ${VIEW_WIDTH.toFixed(2)} ${VIEW_HEIGHT.toFixed(2)}`;
+
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 4.5;
+const DRAG_THRESHOLD_PX = 6;
+
+/** 沖繩離島附圖框：固定在主圖左上角，內含縮小後的群島輪廓。 */
+const OKINAWA_INSET = (() => {
+  const okinawa = MAP_PREFECTURES.find((prefecture) => prefecture.id === "okinawa");
+  const bounds = okinawa ? boundsOfPaths(okinawa.paths) : null;
+  const frame = { x: VIEW_MIN_X + 0.12, y: VIEW_MIN_Y + 0.12, width: 3.4, height: 2.7 };
+  const label = { x: frame.x + 0.14, y: frame.y + 0.34 };
+  if (!bounds) return { frame, label, transform: "" };
+  const padding = 0.12;
+  const labelHeight = 0.34;
+  const scale = Math.min(
+    (frame.width - padding * 2) / (bounds.maxX - bounds.minX),
+    (frame.height - padding * 2 - labelHeight) / (bounds.maxY - bounds.minY),
+  );
+  const translateX = frame.x + padding - bounds.minX * scale;
+  const translateY = frame.y + padding + labelHeight - bounds.minY * scale;
+  return {
+    frame,
+    label,
+    transform: `translate(${translateX.toFixed(3)} ${translateY.toFixed(3)}) scale(${scale.toFixed(4)})`,
+  };
+})();
+
+const MAINLAND_PREFECTURES = MAP_PREFECTURES.filter((prefecture) => prefecture.id !== "okinawa");
+const OKINAWA_PREFECTURE = MAP_PREFECTURES.find((prefecture) => prefecture.id === "okinawa") ?? null;
+
+/** 面積較小、手指難以精準點擊的縣市。 */
 const SMALL_HIT_PREFECTURES = new Set<PrefectureId>(["tokyo", "kagawa", "osaka", "okinawa", "nara"]);
 
 function ringArea(ring: Array<{ x: number; y: number }>): number {
@@ -111,6 +178,39 @@ const SMALL_HIT_TARGETS = MAP_PREFECTURES
     };
   });
 
+const MAINLAND_SMALL_HIT_TARGETS = SMALL_HIT_TARGETS.filter((target) => target.id !== "okinawa");
+const OKINAWA_SMALL_HIT_TARGET = SMALL_HIT_TARGETS.find((target) => target.id === "okinawa") ?? null;
+
+interface MapView {
+  zoom: number;
+  panX: number;
+  panY: number;
+}
+
+const DEFAULT_MAP_VIEW: MapView = { zoom: 1, panX: 0, panY: 0 };
+
+function clampMapView(view: MapView): MapView {
+  const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, view.zoom));
+  const maxPanX = ((zoom - 1) * VIEW_WIDTH) / 2;
+  const maxPanY = ((zoom - 1) * VIEW_HEIGHT) / 2;
+  return {
+    zoom,
+    panX: Math.min(maxPanX, Math.max(-maxPanX, view.panX)),
+    panY: Math.min(maxPanY, Math.max(-maxPanY, view.panY)),
+  };
+}
+
+interface MapGesture {
+  mode: "pan" | "pinch";
+  startX: number;
+  startY: number;
+  startPanX: number;
+  startPanY: number;
+  startZoom: number;
+  startDistance: number;
+  moved: boolean;
+}
+
 function formatElapsed(ms: number): string {
   const totalSeconds = Math.max(0, Math.floor(ms / 1000));
   const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
@@ -126,6 +226,9 @@ type Phase = "setup" | "playing" | "summary";
  * 作答期間隱藏所有縣名，玩家依題目焦點（縣名讀音／美食／名勝祭典／方位線索）
  * 直接點擊八大地方分色地圖；點對即寫入「已探索縣市」，連續答對 3 題可解鎖
  * 地理達人御朱印（由 useCultureProgress 冪等寫入）。
+ *
+ * 右側地圖支援雙指捏合縮放（1x～4.5x）、單指拖曳平移與滑鼠滾輪縮放；
+ * 移動距離未達 6px 才視為點擊作答，避免拖曳時誤判。
  */
 export default function PrefectureMapQuiz({
   onClose,
@@ -154,11 +257,17 @@ export default function PrefectureMapQuiz({
   const [feedback, setFeedback] = useState<{ tone: "correct" | "wrong"; text: string } | null>(null);
   const [unlockNotice, setUnlockNotice] = useState("");
   const [unlockedThisRound, setUnlockedThisRound] = useState(false);
+  const [mapView, setMapView] = useState<MapView>(DEFAULT_MAP_VIEW);
 
   const startedAtRef = useRef(0);
   const flashTimerRef = useRef<number | null>(null);
   const unlockRequestedRef = useRef(false);
-  const feedbackRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const mapViewRef = useRef(mapView);
+  mapViewRef.current = mapView;
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const gestureRef = useRef<MapGesture | null>(null);
+  const suppressClickRef = useRef(false);
 
   const question = questions[index];
 
@@ -190,13 +299,164 @@ export default function PrefectureMapQuiz({
     return () => window.clearInterval(timer);
   }, [phase]);
 
+  const clientToViewBox = useCallback((clientX: number, clientY: number) => {
+    const svg = svgRef.current;
+    const matrix = svg?.getScreenCTM();
+    if (!svg || !matrix) return { x: VIEW_CENTER_X, y: VIEW_CENTER_Y };
+    const point = svg.createSVGPoint();
+    point.x = clientX;
+    point.y = clientY;
+    const local = point.matrixTransform(matrix.inverse());
+    return { x: local.x, y: local.y };
+  }, []);
+
+  const zoomTo = useCallback((nextZoom: number, anchorClientX?: number, anchorClientY?: number) => {
+    setMapView((current) => {
+      const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, nextZoom));
+      if (Math.abs(zoom - current.zoom) < 0.001) return current;
+      let anchorX = VIEW_CENTER_X;
+      let anchorY = VIEW_CENTER_Y;
+      if (anchorClientX !== undefined && anchorClientY !== undefined) {
+        const anchor = clientToViewBox(anchorClientX, anchorClientY);
+        anchorX = anchor.x;
+        anchorY = anchor.y;
+      }
+      return clampMapView({
+        zoom,
+        panX: current.panX + (current.zoom - zoom) * (anchorX - VIEW_CENTER_X),
+        panY: current.panY + (current.zoom - zoom) * (anchorY - VIEW_CENTER_Y),
+      });
+    });
+  }, [clientToViewBox]);
+
+  const resetMapView = useCallback(() => {
+    gestureRef.current = null;
+    pointersRef.current.clear();
+    suppressClickRef.current = false;
+    setMapView(DEFAULT_MAP_VIEW);
+  }, []);
+
+  const zoomBy = useCallback((factor: number) => {
+    zoomTo(mapViewRef.current.zoom * factor);
+  }, [zoomTo]);
+
   useEffect(() => {
-    if (!answeredCorrect || mobile) return;
-    const timer = window.setTimeout(() => {
-      feedbackRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    }, 120);
-    return () => window.clearTimeout(timer);
-  }, [answeredCorrect, index, mobile]);
+    const svg = svgRef.current;
+    if (!svg) return;
+    const handleWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const factor = Math.exp(-event.deltaY * 0.0016);
+      zoomTo(mapViewRef.current.zoom * factor, event.clientX, event.clientY);
+    };
+    svg.addEventListener("wheel", handleWheel, { passive: false });
+    return () => svg.removeEventListener("wheel", handleWheel);
+  }, [phase, zoomTo]);
+
+  useEffect(() => {
+    const handlePointerMove = (event: PointerEvent) => {
+      if (!pointersRef.current.has(event.pointerId)) return;
+      pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      const gesture = gestureRef.current;
+      if (!gesture) return;
+      const points = Array.from(pointersRef.current.values());
+
+      if (gesture.mode === "pinch" && points.length >= 2) {
+        const distance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+        if (Math.abs(distance - gesture.startDistance) > 4) suppressClickRef.current = true;
+        const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, gesture.startZoom * (distance / Math.max(1, gesture.startDistance))));
+        const anchor = clientToViewBox(
+          (points[0].x + points[1].x) / 2,
+          (points[0].y + points[1].y) / 2,
+        );
+        setMapView(clampMapView({
+          zoom,
+          panX: gesture.startPanX + (gesture.startZoom - zoom) * (anchor.x - VIEW_CENTER_X),
+          panY: gesture.startPanY + (gesture.startZoom - zoom) * (anchor.y - VIEW_CENTER_Y),
+        }));
+        return;
+      }
+
+      if (gesture.mode === "pan" && points.length === 1) {
+        if (!gesture.moved && Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY) >= DRAG_THRESHOLD_PX) {
+          gesture.moved = true;
+          suppressClickRef.current = true;
+        }
+        if (gesture.moved) {
+          const start = clientToViewBox(gesture.startX, gesture.startY);
+          const current = clientToViewBox(event.clientX, event.clientY);
+          setMapView(clampMapView({
+            zoom: mapViewRef.current.zoom,
+            panX: gesture.startPanX + (current.x - start.x),
+            panY: gesture.startPanY + (current.y - start.y),
+          }));
+        }
+      }
+    };
+
+    const handlePointerEnd = (event: PointerEvent) => {
+      if (!pointersRef.current.has(event.pointerId)) return;
+      pointersRef.current.delete(event.pointerId);
+      const points = Array.from(pointersRef.current.values());
+      if (points.length === 0) {
+        gestureRef.current = null;
+        return;
+      }
+      if (points.length === 1) {
+        // 雙指縮放結束後，剩下的一指直接接續為平移。
+        gestureRef.current = {
+          mode: "pan",
+          startX: points[0].x,
+          startY: points[0].y,
+          startPanX: mapViewRef.current.panX,
+          startPanY: mapViewRef.current.panY,
+          startZoom: mapViewRef.current.zoom,
+          startDistance: 0,
+          moved: true,
+        };
+      }
+    };
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerEnd);
+    window.addEventListener("pointercancel", handlePointerEnd);
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerEnd);
+      window.removeEventListener("pointercancel", handlePointerEnd);
+    };
+  }, [clientToViewBox]);
+
+  const handleMapPointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    suppressClickRef.current = false;
+    pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    const points = Array.from(pointersRef.current.values());
+    const view = mapViewRef.current;
+    if (points.length >= 2) {
+      gestureRef.current = {
+        mode: "pinch",
+        startX: points[0].x,
+        startY: points[0].y,
+        startPanX: view.panX,
+        startPanY: view.panY,
+        startZoom: view.zoom,
+        startDistance: Math.max(1, Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y)),
+        moved: false,
+      };
+      suppressClickRef.current = true;
+      return;
+    }
+    gestureRef.current = {
+      mode: "pan",
+      startX: event.clientX,
+      startY: event.clientY,
+      startPanX: view.panX,
+      startPanY: view.panY,
+      startZoom: view.zoom,
+      startDistance: 0,
+      moved: false,
+    };
+  };
 
   const tryUnlock = useCallback((nextStreak: number) => {
     if (nextStreak < GEOGRAPHY_MASTER_STREAK_TARGET || masterGoshuinCollected || unlockRequestedRef.current) return;
@@ -233,12 +493,14 @@ export default function PrefectureMapQuiz({
     setFeedback(null);
     setUnlockNotice("");
     setUnlockedThisRound(false);
+    resetMapView();
     unlockRequestedRef.current = false;
     startedAtRef.current = Date.now();
     setPhase("playing");
-  }, []);
+  }, [resetMapView]);
 
   const pickPrefecture = (id: PrefectureId) => {
+    if (suppressClickRef.current) return;
     if (phase !== "playing" || answeredCorrect || !question) return;
 
     if (id === question.answer) {
@@ -287,6 +549,7 @@ export default function PrefectureMapQuiz({
     setAnsweredCorrect(false);
     setFeedback(null);
     setHoveredId(null);
+    resetMapView();
   };
 
   const pathClass = (id: PrefectureId): string => {
@@ -307,6 +570,38 @@ export default function PrefectureMapQuiz({
   const handlePointerEnter = (id: PrefectureId, pointerType: string) => {
     if (pointerType === "mouse") setHoveredId(id);
   };
+
+  const renderPrefecture = (prefecture: MapPrefecture) => <path
+    key={prefecture.id}
+    d={prefecture.paths.join(" ")}
+    fill={REGION_PASTEL_COLORS[prefecture.regionId]}
+    stroke={hoveredId === prefecture.id ? "#0f172a" : "#ffffff"}
+    strokeWidth={hoveredId === prefecture.id ? 0.14 : 0.04}
+    strokeLinejoin="round"
+    className={pathClass(prefecture.id)}
+    role="button"
+    aria-label={`${prefecture.nameJa} ${prefecture.nameZh}`}
+    style={{ cursor: answeredCorrect ? "default" : "pointer", pointerEvents: answeredCorrect ? "none" : "auto" }}
+    onPointerEnter={(event) => handlePointerEnter(prefecture.id, event.pointerType)}
+    onPointerLeave={() => setHoveredId(null)}
+    onClick={() => pickPrefecture(prefecture.id)}
+  />;
+
+  const renderHitPath = (prefecture: MapPrefecture) => <path
+    key={`hit-${prefecture.id}`}
+    d={prefecture.paths.join(" ")}
+    fill="transparent"
+    stroke="transparent"
+    strokeWidth={0.32}
+    aria-hidden="true"
+    focusable="false"
+    style={{ pointerEvents: answeredCorrect ? "none" : "all" }}
+    onPointerEnter={(event) => handlePointerEnter(prefecture.id, event.pointerType)}
+    onPointerLeave={() => setHoveredId(null)}
+    onClick={() => pickPrefecture(prefecture.id)}
+  />;
+
+  const mapTransform = `translate(${mapView.panX.toFixed(3)} ${mapView.panY.toFixed(3)}) translate(${VIEW_CENTER_X} ${VIEW_CENTER_Y}) scale(${mapView.zoom.toFixed(4)}) translate(${-VIEW_CENTER_X} ${-VIEW_CENTER_Y})`;
 
   return <div className="daily-modal-backdrop" role="presentation" onClick={onClose}>
     <section
@@ -410,58 +705,120 @@ export default function PrefectureMapQuiz({
         <div className="geo-quiz-ls-side geo-map-quiz-ls-side">
         <div className="geo-map-quiz-map">
           <svg
-            className="geo-map-quiz-svg"
+            ref={svgRef}
+            className="geo-map-quiz-svg geo-map-quiz-svg-zoomable"
             viewBox={MAP_VIEWBOX}
             preserveAspectRatio="xMidYMid meet"
             role="group"
-            aria-label="日本地圖：點擊正確縣市作答"
+            aria-label="日本地圖：點擊正確縣市作答，可雙指縮放與拖曳平移"
+            style={{ touchAction: "none" }}
+            onPointerDown={handleMapPointerDown}
           >
-            {MAP_PREFECTURES.map((prefecture) => <path
-              key={prefecture.id}
-              d={prefecture.paths.join(" ")}
-              fill={REGION_PASTEL_COLORS[prefecture.regionId]}
-              stroke={hoveredId === prefecture.id ? "#0f172a" : "#ffffff"}
-              strokeWidth={hoveredId === prefecture.id ? 0.14 : 0.04}
-              strokeLinejoin="round"
-              className={pathClass(prefecture.id)}
-              role="button"
-              aria-label={`${prefecture.nameJa} ${prefecture.nameZh}`}
-              style={{ cursor: answeredCorrect ? "default" : "pointer", pointerEvents: answeredCorrect ? "none" : "auto" }}
-              onPointerEnter={(event) => handlePointerEnter(prefecture.id, event.pointerType)}
-              onPointerLeave={() => setHoveredId(null)}
-              onClick={() => pickPrefecture(prefecture.id)}
-            />)}
+            <g transform={mapTransform}>
+              {MAINLAND_PREFECTURES.map(renderPrefecture)}
 
-            {MAP_PREFECTURES
-              .filter((prefecture) => SMALL_HIT_PREFECTURES.has(prefecture.id))
-              .map((prefecture) => <path
-                key={`hit-${prefecture.id}`}
-                d={prefecture.paths.join(" ")}
+              {MAINLAND_PREFECTURES
+                .filter((prefecture) => SMALL_HIT_PREFECTURES.has(prefecture.id))
+                .map(renderHitPath)}
+
+              {MAINLAND_SMALL_HIT_TARGETS.map((target) => <circle
+                key={`hit-circle-${target.id}`}
+                cx={target.cx}
+                cy={target.cy}
+                r={target.r}
                 fill="transparent"
-                stroke="transparent"
-                strokeWidth={0.32}
                 aria-hidden="true"
                 focusable="false"
                 style={{ pointerEvents: answeredCorrect ? "none" : "all" }}
-                onPointerEnter={(event) => handlePointerEnter(prefecture.id, event.pointerType)}
+                onPointerEnter={(event) => handlePointerEnter(target.id, event.pointerType)}
                 onPointerLeave={() => setHoveredId(null)}
-                onClick={() => pickPrefecture(prefecture.id)}
+                onClick={() => pickPrefecture(target.id)}
               />)}
 
-            {SMALL_HIT_TARGETS.map((target) => <circle
-              key={`hit-circle-${target.id}`}
-              cx={target.cx}
-              cy={target.cy}
-              r={target.r}
-              fill="transparent"
-              aria-hidden="true"
-              focusable="false"
-              style={{ pointerEvents: answeredCorrect ? "none" : "all" }}
-              onPointerEnter={(event) => handlePointerEnter(target.id, event.pointerType)}
-              onPointerLeave={() => setHoveredId(null)}
-              onClick={() => pickPrefecture(target.id)}
-            />)}
+              <g className="geo-map-quiz-inset">
+                <rect
+                  x={OKINAWA_INSET.frame.x}
+                  y={OKINAWA_INSET.frame.y}
+                  width={OKINAWA_INSET.frame.width}
+                  height={OKINAWA_INSET.frame.height}
+                  rx={0.12}
+                  fill="rgba(255,255,255,0.62)"
+                  stroke="#7fb7c9"
+                  strokeWidth={0.045}
+                  strokeDasharray="0.16 0.1"
+                />
+                <text
+                  x={OKINAWA_INSET.label.x}
+                  y={OKINAWA_INSET.label.y}
+                  fontSize={0.24}
+                  fontWeight={800}
+                  fill="#3f5654"
+                >
+                  沖繩・離島
+                </text>
+                <g transform={OKINAWA_INSET.transform}>
+                  {OKINAWA_PREFECTURE && renderPrefecture(OKINAWA_PREFECTURE)}
+                  {OKINAWA_PREFECTURE && SMALL_HIT_PREFECTURES.has(OKINAWA_PREFECTURE.id) && renderHitPath(OKINAWA_PREFECTURE)}
+                  {OKINAWA_SMALL_HIT_TARGET && <circle
+                    cx={OKINAWA_SMALL_HIT_TARGET.cx}
+                    cy={OKINAWA_SMALL_HIT_TARGET.cy}
+                    r={OKINAWA_SMALL_HIT_TARGET.r}
+                    fill="transparent"
+                    aria-hidden="true"
+                    focusable="false"
+                    style={{ pointerEvents: answeredCorrect ? "none" : "all" }}
+                    onPointerEnter={(event) => handlePointerEnter(OKINAWA_SMALL_HIT_TARGET.id, event.pointerType)}
+                    onPointerLeave={() => setHoveredId(null)}
+                    onClick={() => pickPrefecture(OKINAWA_SMALL_HIT_TARGET.id)}
+                  />}
+                </g>
+              </g>
+            </g>
           </svg>
+
+          {feedback && <div className={`geo-map-quiz-feedback is-floating ${feedback.tone === "correct" ? "correct" : "incorrect"}`} role="status">
+            <strong>{feedback.tone === "correct" ? "⭕ 答對了！" : "❌ 再試一次！"}</strong>
+            <p>
+              {mobile && feedback.tone === "wrong" && revealAnswer
+                ? "正解已在地圖閃爍，再試一次！"
+                : feedback.text}
+            </p>
+            {!mobile && feedback.tone === "correct" && <>
+              <p className="geo-map-quiz-explanation">{question.explanationZh}</p>
+              <p className="geo-map-quiz-culture">
+                {question.cultureNoteJa
+                  ? <span lang="ja" className="font-jp">{question.cultureNoteJa}</span>
+                  : null}
+                {question.cultureNoteZh ? <span>{question.cultureNoteZh}</span> : null}
+              </p>
+            </>}
+            {!mobile && feedback.tone === "wrong" && revealAnswer && <p className="geo-map-quiz-reveal-hint">💡 正確縣市已在地圖上閃爍提示，看看它的位置與鄰縣。</p>}
+          </div>}
+
+          <div className="geo-map-quiz-zoom" role="group" aria-label="地圖縮放與重置">
+            <button
+              type="button"
+              onClick={() => zoomBy(1.35)}
+              disabled={mapView.zoom >= MAX_ZOOM - 0.01}
+              aria-label="放大地圖"
+              title="放大"
+            >➕</button>
+            <button
+              type="button"
+              onClick={() => zoomBy(1 / 1.35)}
+              disabled={mapView.zoom <= MIN_ZOOM + 0.01}
+              aria-label="縮小地圖"
+              title="縮小"
+            >➖</button>
+            <button
+              type="button"
+              onClick={resetMapView}
+              disabled={mapView.zoom <= MIN_ZOOM + 0.01 && Math.abs(mapView.panX) < 0.01 && Math.abs(mapView.panY) < 0.01}
+              aria-label="重置全圖"
+              title="重置全圖"
+            >🔄</button>
+          </div>
+
           <ul className="geo-map-quiz-legend" aria-label="八大地方分色">
             {JAPAN_REGIONS.map((entry) => <li key={entry.id}>
               <i style={{ background: REGION_PASTEL_COLORS[entry.id] }} aria-hidden="true" />
@@ -473,25 +830,6 @@ export default function PrefectureMapQuiz({
           </p>
         </div>
 
-        {feedback && <div ref={feedbackRef} className={`geo-map-quiz-feedback ${feedback.tone === "correct" ? "correct" : "incorrect"}`} role="status">
-          <strong>{feedback.tone === "correct" ? "⭕ 答對了！" : "❌ 再試一次！"}</strong>
-          <p>
-            {mobile && feedback.tone === "wrong" && revealAnswer
-              ? "正解已在地圖閃爍，再試一次！"
-              : feedback.text}
-          </p>
-          {!mobile && feedback.tone === "correct" && <>
-            <p className="geo-map-quiz-explanation">{question.explanationZh}</p>
-            <p className="geo-map-quiz-culture">
-              {question.cultureNoteJa
-                ? <span lang="ja" className="font-jp">{question.cultureNoteJa}</span>
-                : null}
-              {question.cultureNoteZh ? <span>{question.cultureNoteZh}</span> : null}
-            </p>
-          </>}
-          {!mobile && feedback.tone === "wrong" && revealAnswer && <p className="geo-map-quiz-reveal-hint">💡 正確縣市已在地圖上閃爍提示，看看它的位置與鄰縣。</p>}
-        </div>}
-
         {unlockNotice && <p className="geo-quiz-notice" role="status">{unlockNotice}</p>}
 
         <div className="geo-map-quiz-actions geo-map-quiz-footer">
@@ -499,7 +837,7 @@ export default function PrefectureMapQuiz({
             ? <button type="button" className="geo-quiz-next" onClick={goNext}>
               {index >= questions.length - 1 ? "查看結算 →" : "下一題 →"}
             </button>
-            : <span className="geo-map-quiz-hint">點擊地圖上的縣市作答</span>}
+            : <span className="geo-map-quiz-hint">點擊地圖上的縣市作答（可雙指縮放／拖曳平移）</span>}
         </div>
         </div>
       </div>}

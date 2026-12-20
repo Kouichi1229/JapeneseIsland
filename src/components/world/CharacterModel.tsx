@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
@@ -22,6 +22,7 @@ import {
   createChibiFaceOverlay,
   createChibiHairGroup,
   createChibiHeadMesh,
+  getChibiFaceTexture,
 } from '../avatar/ChibiHeadAndHair';
 
 export const HAIR_COLOR_HEX: Record<CharacterHairColor, string> = {
@@ -271,28 +272,45 @@ function ChibiHead({
   const skin = SKIN_TONE_HEX[appearance.skinTone] ?? SKIN_TONE_HEX.porcelain;
   const eyeIndex = eyeIndexForStyle(appearance.eyeStyle);
   const mouthStyle = chibiMouthStyleFor(appearance.mouthStyle);
-  const parts = useMemo(() => ({
-    head: createChibiHeadMesh(HEAD_RADIUS, skin),
-    face: createChibiFaceOverlay(HEAD_RADIUS, { eyeIndex, mouthStyle }),
-    hair: createChibiHairGroup(appearance.hairStyle, hairColor, HEAD_RADIUS),
-  }), [appearance.hairStyle, eyeIndex, hairColor, mouthStyle, skin]);
 
-  useEffect(() => () => {
-    Object.values(parts).forEach((part) => {
-      part.traverse((child) => {
-        if (!(child instanceof THREE.Mesh)) return;
-        child.geometry.dispose();
-        const materials = Array.isArray(child.material) ? child.material : [child.material];
-        materials.forEach((material) => material.dispose());
-      });
-    });
-  }, [parts]);
+  const head = useMemo(() => createChibiHeadMesh(HEAD_RADIUS, skin), [skin]);
+  // 頭型的鼻樑隆起會把 1.018R 的五官層蓋住；沿 +Z 微調讓貼圖穩定浮在臉前。
+  const face = useMemo(() => {
+    const mesh = createChibiFaceOverlay(HEAD_RADIUS);
+    mesh.scale.z = 1.1;
+    return mesh;
+  }, []);
+  const hair = useMemo(
+    () => createChibiHairGroup(appearance.hairStyle, hairColor, HEAD_RADIUS),
+    [appearance.hairStyle, hairColor],
+  );
 
-  return <>
-    <primitive object={parts.head} />
-    <primitive object={parts.face} />
-    <primitive object={parts.hair} />
-  </>;
+  // 換眼型／嘴型只替換貼圖，不重建頭型與五官幾何。
+  useLayoutEffect(() => {
+    const material = face.material as THREE.MeshBasicMaterial;
+    material.map = getChibiFaceTexture(eyeIndex, mouthStyle);
+    material.needsUpdate = true;
+  }, [eyeIndex, face, mouthStyle]);
+
+  useEffect(() => () => disposeChibiObject(head), [head]);
+  useEffect(() => () => disposeChibiObject(face), [face]);
+  useEffect(() => () => disposeChibiObject(hair), [hair]);
+
+  // 頭型與五官層必須共用同一個父群組、同一個原點，正臉才會一起朝 +Z。
+  return <group name="ChibiHeadAssembly">
+    <primitive object={head} />
+    <primitive object={face} />
+    <primitive object={hair} />
+  </group>;
+}
+
+function disposeChibiObject(object: THREE.Object3D) {
+  object.traverse((child) => {
+    if (!(child instanceof THREE.Mesh)) return;
+    child.geometry.dispose();
+    const materials = Array.isArray(child.material) ? child.material : [child.material];
+    materials.forEach((material) => material.dispose());
+  });
 }
 
 function ChibiBody({

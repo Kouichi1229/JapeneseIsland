@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
-import type { CharacterAppearance, UserProgress } from '../../types';
+import type { CharacterAppearance, CharacterMouthStyle, UserProgress } from '../../types';
 import {
   BASE_HAIRSTYLE_OPTIONS,
   COSMETIC_ITEMS,
@@ -25,7 +25,6 @@ import {
 import { islandShops } from '../../data/islandShops';
 import CharacterModel from './CharacterModel';
 import CosmeticThumbnail from './CosmeticThumbnail';
-import FaceThumbnail from './FaceThumbnail';
 import SouvenirCollectionModal from '../shop/SouvenirCollectionModal';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
 import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
@@ -91,6 +90,41 @@ function CosmeticCard({
     <span className="line-clamp-2 w-full text-center text-[11px] font-bold leading-tight">{label}</span>
     {locked && hint && <span className="line-clamp-2 w-full text-center text-[9px] font-medium leading-tight text-stone-500">{hint}</span>}
   </button>;
+}
+
+/** 直接裁切 eyes-sheet.svg 的單眼列，左右鏡像成可愛的雙眼預覽。 */
+function EyeStyleThumb({ index }: { index: number }) {
+  const eyeWidth = 24;
+  const eyeHeight = 36;
+  const crop: React.CSSProperties = {
+    width: eyeWidth,
+    height: eyeHeight,
+    backgroundImage: 'url(/images/avatar/face/eyes-sheet.svg)',
+    backgroundRepeat: 'no-repeat',
+    backgroundSize: `${eyeWidth * 2}px ${eyeHeight * 4}px`,
+    backgroundPosition: `${-eyeWidth}px ${-index * eyeHeight}px`,
+  };
+  return <span className="flex h-full w-full items-center justify-center gap-0.5" aria-hidden="true">
+    <span style={crop} />
+    <span style={{ ...crop, transform: 'scaleX(-1)' }} />
+  </span>;
+}
+
+/** 四款日系線條嘴型預覽，與 ChibiHeadAndHair 的 mouthStyle 一一對應。 */
+function MouthStyleThumb({ style }: { style: CharacterMouthStyle }) {
+  return <span className="flex h-full w-full items-center justify-center" aria-hidden="true">
+    <svg viewBox="0 0 32 32" className="h-9 w-9">
+      <g fill="none" stroke="#5b4636" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+        {style === 1 && <path d="M8 14 Q16 22 24 14" />}
+        {style === 2 && <>
+          <path d="M7 14 Q11.5 19.5 16 14" />
+          <path d="M16 14 Q20.5 19.5 25 14" />
+        </>}
+        {style === 3 && <path d="M10 13 Q16 24 22 13 Z" fill="#8a5a48" />}
+        {style === 4 && <path d="M9 16 Q16 13 23 16" />}
+      </g>
+    </svg>
+  </span>;
 }
 
 function PreviewStage({ appearance, celebrate, mobile }: { appearance: CharacterAppearance; celebrate: number; mobile: boolean }) {
@@ -343,14 +377,16 @@ export default function CharacterCustomizerModal({
 
             {wardrobeTab === 'face' && <div>
               <p className="mb-2 text-xs font-bold text-stone-600">膚色</p>
-              <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x">
-                {SKIN_TONE_OPTIONS.map((item) => <CosmeticCard
+              <div className="flex flex-wrap items-center gap-2">
+                {SKIN_TONE_OPTIONS.map((item) => <button
                   key={item.value}
-                  selected={appearance.skinTone === item.value}
-                  label={item.label}
-                  thumbnail={<FaceThumbnail appearance={{ ...appearance, skinTone: item.value }} />}
+                  type="button"
+                  className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold transition ${appearance.skinTone === item.value ? 'border-amber-500 bg-amber-50 text-amber-800' : 'border-stone-300 bg-white/70 text-stone-600'}`}
+                  aria-pressed={appearance.skinTone === item.value}
                   onClick={() => update({ ...appearance, skinTone: item.value })}
-                />)}
+                >
+                  <span className="h-4 w-4 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,.18)]" style={{ background: item.hex }} />{item.label}
+                </button>)}
               </div>
 
               <p className="mt-3 mb-2 text-xs font-bold text-stone-600">眼型（4 款鏡像動漫眼）</p>
@@ -359,18 +395,18 @@ export default function CharacterCustomizerModal({
                   key={item.value}
                   selected={appearance.eyeStyle === item.value}
                   label={item.label}
-                  thumbnail={<FaceThumbnail appearance={{ ...appearance, eyeStyle: item.value }} />}
+                  thumbnail={<EyeStyleThumb index={item.value - 1} />}
                   onClick={() => update({ ...appearance, eyeStyle: item.value })}
                 />)}
               </div>
 
-              <p className="mt-3 mb-2 text-xs font-bold text-stone-600">嘴型（4 款簡潔線條）</p>
+              <p className="mt-3 mb-2 text-xs font-bold text-stone-600">嘴型（4 款簡潔日系線條）</p>
               <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x">
                 {MOUTH_STYLE_OPTIONS.map((item) => <CosmeticCard
                   key={item.value}
                   selected={appearance.mouthStyle === item.value}
                   label={item.label}
-                  thumbnail={<FaceThumbnail appearance={{ ...appearance, mouthStyle: item.value }} />}
+                  thumbnail={<MouthStyleThumb style={item.value} />}
                   onClick={() => update({ ...appearance, mouthStyle: item.value })}
                 />)}
               </div>
