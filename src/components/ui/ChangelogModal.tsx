@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { CHANGELOG_ENTRIES } from '../../data/changelog';
+import { GameIcon } from './GameIcons';
 
 type Props = {
   open: boolean;
@@ -22,7 +23,7 @@ export default function ChangelogModal({ open, onClose }: Props) {
       >
         <button className="daily-modal-close" onClick={onClose} aria-label="關閉更新日誌">×</button>
         <p className="eyebrow">WHAT&apos;S NEW · 版本更新手札</p>
-        <h2 id="changelog-title">🔔 群島更新日誌</h2>
+        <h2 id="changelog-title" className="inline-flex items-center gap-2"><GameIcon name="bell" size={18} />群島更新日誌</h2>
         <p className="section-hint">看看群島最近多了哪些新風景，點擊「前往體驗」就能立刻出發。</p>
         <div className="changelog-list">
           {CHANGELOG_ENTRIES.map((entry, index) => (

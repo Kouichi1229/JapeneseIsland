@@ -10,6 +10,7 @@ import {
   type KanaAudioError,
 } from '../../utils/kanaAudio';
 import KanaWritingPractice from './KanaWritingPractice';
+import { GameIcon } from '../ui/GameIcons';
 
 function OriginReadings({ kanji }: { kanji: string }) {
   const r = KANA_ORIGIN_READINGS[kanji];
@@ -39,9 +40,9 @@ const PRACTICE_SEION = new Set([
 ]);
 
 const HINTS: Record<KanaAudioError, string> = {
-  blocked: '🔇 瀏覽器阻擋了發音播放，請關閉手機靜音模式後再點一次',
-  'no-voice': '🔇 此裝置沒有日語語音包，暫以提示音代替發音',
-  'file-error': '🔇 發音檔播放失敗，請確認網路後再點一次',
+  blocked: '瀏覽器阻擋了發音播放，請關閉手機靜音模式後再點一次',
+  'no-voice': '此裝置沒有日語語音包，暫以提示音代替發音',
+  'file-error': '發音檔播放失敗，請確認網路後再點一次',
 };
 
 export default function KanaChart() {
@@ -145,7 +146,7 @@ export default function KanaChart() {
           className={panel === 'chart' ? 'active' : ''}
           onClick={() => setPanel('chart')}
         >
-          📖 五十音總表
+          <><GameIcon name="book" size={14} /> 五十音總表</>
         </button>
         <button
           type="button"
@@ -157,7 +158,7 @@ export default function KanaChart() {
             setPanel('practice');
           }}
         >
-          ✍️ 字帖練習
+          <><GameIcon name="pencil" size={14} /> 字帖練習</>
         </button>
       </div>
       {panel === 'practice' ? (
@@ -264,7 +265,7 @@ export default function KanaChart() {
           )}
           <div className="kana-origin-actions">
             <button className="tag" onClick={() => cell && play(cell)}>
-              🔊 聽發音
+              <><GameIcon name="sound" size={14} /> 聽發音</>
             </button>
             <button
               className="tag"
@@ -274,7 +275,7 @@ export default function KanaChart() {
                 setPanel('practice');
               }}
             >
-              ✍️ 練習手寫
+              <><GameIcon name="pencil" size={14} /> 練習手寫</>
             </button>
           </div>
         </aside>

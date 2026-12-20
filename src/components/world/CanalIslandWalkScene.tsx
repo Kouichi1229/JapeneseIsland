@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Html, OrbitControls } from '@react-three/drei';
+import { GameIcon, EmojiIcon } from '../ui/GameIcons';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { OrbitControls as Controls } from 'three-stdlib';
@@ -100,7 +101,7 @@ const YATAI: YataiStall[] = [
     color: '#e8849a',
     name: '糰子',
     emoji: '🍡',
-    line: '🍡 三色花見糰子（醬油・紅豆・抹茶）一串 300 円，今天免費請你吃！',
+    line: '三色花見糰子（醬油・紅豆・抹茶）一串 300 円，今天免費請你吃！',
   },
   {
     id: 'takoyaki',
@@ -110,7 +111,7 @@ const YATAI: YataiStall[] = [
     color: '#c94f3f',
     name: '章魚燒',
     emoji: '🐙',
-    line: '🐙 現烤明石章魚燒！小心燙，熱騰騰最好吃～',
+    line: '現烤明石章魚燒！小心燙，熱騰騰最好吃～',
   },
   {
     id: 'apple',
@@ -120,7 +121,7 @@ const YATAI: YataiStall[] = [
     color: '#b8362f',
     name: '蘋果糖',
     emoji: '🍎',
-    line: '🍎 亮晶晶祭典蘋果糖，咬下去卡滋一聲！',
+    line: '亮晶晶祭典蘋果糖，咬下去卡滋一聲！',
   },
   {
     id: 'yakisoba',
@@ -130,7 +131,7 @@ const YATAI: YataiStall[] = [
     color: '#b06a2c',
     name: '炒麵',
     emoji: '🍜',
-    line: '🍜 鐵板醬汁日式炒麵，加紅薑與海苔超對味！',
+    line: '鐵板醬汁日式炒麵，加紅薑與海苔超對味！',
   },
 ];
 
@@ -874,7 +875,7 @@ function TouristNpc({ index, near }: { index: number; near: boolean }) {
   });
   return <group ref={group}>
     <CharacterModel appearance={look} wave={near} showPet={false} />
-    {near && <NpcSpeechBubble tone="light" distanceFactor={13}>👋 {roamer.line}</NpcSpeechBubble>}
+    {near && <NpcSpeechBubble tone="light" distanceFactor={13}>{roamer.line}</NpcSpeechBubble>}
   </group>;
 }
 
@@ -927,12 +928,12 @@ function Yatai({ stall, theme, active, onBuy, showLabel }: {
     </group>
     {showLabel && <Html position={[0, 2.72, 0]} center distanceFactor={16} zIndexRange={[10, 0]} style={{ pointerEvents: 'auto' }}>
       <button type="button" className={`canal-yatai-sign ${active ? 'active' : ''}`} onClick={(event) => { event.stopPropagation(); onBuy(); }}>
-        {stall.emoji} {stall.name}屋台
+        <EmojiIcon emoji={stall.emoji} size={13} /> {stall.name}屋台
       </button>
     </Html>}
     {active && showLabel && <Html position={[0, 3.3, 0]} center distanceFactor={13} zIndexRange={[11, 0]}>
       <button type="button" className="canal-yatai-prompt" onClick={(event) => { event.stopPropagation(); onBuy(); }}>
-        {stall.emoji} {YATAI_FOOD_INFO[stall.id].tasteLabel}（免費試吃）
+        <EmojiIcon emoji={stall.emoji} size={13} /> {YATAI_FOOD_INFO[stall.id].tasteLabel}（免費試吃）
       </button>
     </Html>}
   </group>;
@@ -1230,7 +1231,7 @@ function SpotHalo({ spot, position, visited }: { spot: IslandSpot; position: [nu
       </mesh>
     </group>
     <Html position={[0, 1.7, 0]} center distanceFactor={18} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
-      <span className={`canal-spot-label ${visited ? 'visited' : ''}`}>{visited ? '✅' : '📸'} {spot.name}</span>
+      <span className={`canal-spot-label ${visited ? 'visited' : ''}`}>{visited ? <GameIcon name="check" size={12} /> : <GameIcon name="camera" size={12} />} {spot.name}</span>
     </Html>
   </group>;
 }
@@ -1623,7 +1624,7 @@ export default function CanalIslandWalkScene({
     }
     if (nearest) {
       walkTo(nearest.x, nearest.z);
-      onNpcMessage(`🎯 前往最近的景點：${nearest.spot.name}`);
+      onNpcMessage(`前往最近的景點：${nearest.spot.name}`);
     }
   }, [buyYatai, collectTreasure, onNpcMessage, spotPoints, visibleTreasureSpots, walkTo]);
 
@@ -1737,7 +1738,7 @@ export default function CanalIslandWalkScene({
     ROAMERS.forEach((roamer, index) => {
       const pose = roamerPose(index, clock.elapsedTime);
       const distance = Math.hypot(actor.current.x - pose.x, actor.current.z - pose.z);
-      if (distance < 2.1) candidates.push({ id: `roam-${index}`, line: `👋 ${roamer.line}`, distance });
+      if (distance < 2.1) candidates.push({ id: `roam-${index}`, line: roamer.line, distance });
     });
     candidates.sort((left, right) => left.distance - right.distance);
     const nearest = candidates[0] ?? null;

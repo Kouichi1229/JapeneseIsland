@@ -2,19 +2,20 @@
 
 import { useMemo, useRef, useState } from 'react';
 import type { GrammarItem, JLPTLevel } from '../../types';
+import { GameIcon, type GameIconName } from '../ui/GameIcons';
 
 const LEVEL_ORDER: Record<JLPTLevel, number> = { 'pre-jlpt': 0, N5: 1, N4: 2, N3: 3, N2: 4, N1: 5 };
 const levelTone: Record<string, string> = { 'pre-jlpt': 'pre', N5: 'n5', N4: 'n4', N3: 'n3', N2: 'n2', N1: 'n1' };
 
 type ToneKey = 'casual' | 'formal' | 'written' | 'negative' | 'keigo' | 'neutral';
 
-const TONE_SCENES: Record<ToneKey, { icon: string; label: string; role: string }> = {
-  casual: { icon: '☕', label: '日常口語對話', role: '咖啡廳跟朋友聊天，語氣輕鬆自然。' },
-  formal: { icon: '💼', label: '商務／正式場合', role: '會議簡報、客戶應對與正式書信。' },
-  written: { icon: '📜', label: '硬派書面／社論', role: '報紙社論、學術文章與正式論述。' },
-  negative: { icon: '😓', label: '負面／遺憾語氣', role: '抱怨、後悔、婉惜或批評的情境。' },
-  keigo: { icon: '🎩', label: '敬語／接待場合', role: '旅館接待、商務敬語與尊卑分明的對話。' },
-  neutral: { icon: '🌸', label: '中性說明情境', role: '課本例句、一般敘述與平實說明。' },
+const TONE_SCENES: Record<ToneKey, { icon: GameIconName; label: string; role: string }> = {
+  casual: { icon: 'coffee', label: '日常口語對話', role: '咖啡廳跟朋友聊天，語氣輕鬆自然。' },
+  formal: { icon: 'bag', label: '商務／正式場合', role: '會議簡報、客戶應對與正式書信。' },
+  written: { icon: 'scroll', label: '硬派書面／社論', role: '報紙社論、學術文章與正式論述。' },
+  negative: { icon: 'drop', label: '負面／遺憾語氣', role: '抱怨、後悔、婉惜或批評的情境。' },
+  keigo: { icon: 'hat', label: '敬語／接待場合', role: '旅館接待、商務敬語與尊卑分明的對話。' },
+  neutral: { icon: 'flower', label: '中性說明情境', role: '課本例句、一般敘述與平實說明。' },
 };
 
 /** 依 nuanceTags 的關鍵字挑選最貼近的對話情境。 */
@@ -81,7 +82,7 @@ export default function ComparisonTable({ grammars }: { grammars: GrammarItem[] 
     <p className="section-hint">拖動調音台或點選表格列，切換情境並掌握句型之間的語氣差異。</p>
 
     {active && <aside className="tone-bubble" data-tone={tone} key={active.id}>
-      <div className="tone-bubble-avatar" aria-hidden="true">{scene.icon}</div>
+      <div className="tone-bubble-avatar" aria-hidden="true"><GameIcon name={scene.icon} size={22} /></div>
       <div className="tone-bubble-body">
         <div className="tone-bubble-top">
           <span className="tone-scene-label">{scene.label}</span>
@@ -101,7 +102,7 @@ export default function ComparisonTable({ grammars }: { grammars: GrammarItem[] 
 
     {sorted.length >= 2 && <div className="tone-tuner">
       <div className="tone-tuner-head">
-        <span className="tone-tuner-title">🎚️ 語氣調音台</span>
+        <span className="tone-tuner-title inline-flex items-center gap-1.5"><GameIcon name="chart" size={14} />語氣調音台</span>
         <span className="tone-tuner-count">{activeIndex + 1} / {sorted.length}</span>
       </div>
       <input

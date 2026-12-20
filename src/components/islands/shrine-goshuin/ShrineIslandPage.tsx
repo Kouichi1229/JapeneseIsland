@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { GameIcon } from "@/components/ui/GameIcons";
 import type { Island } from "@/types";
 import { useBgm } from "@/components/audio/BgmManager";
 import { useMobileViewport } from "@/hooks/useMobileViewport";
@@ -142,21 +143,21 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
       <h1>{island.name}</h1>
       <p>{island.description}</p>
       <div className="shrine-island-badges">
-        <span className="shrine-disclaimer-badge">⛩️ 一般神社常見流程・例外神社另標示</span>
-        <span className="shrine-disclaimer-badge is-original">🖋️ {GOSHUIN_DISCLAIMER_ZH}</span>
+        <span className="shrine-disclaimer-badge inline-flex items-center gap-1"><GameIcon name="torii" size={13} />一般神社常見流程・例外神社另標示</span>
+        <span className="shrine-disclaimer-badge is-original inline-flex items-center gap-1"><GameIcon name="pencil" size={13} />{GOSHUIN_DISCLAIMER_ZH}</span>
       </div>
       <div className="shrine-island-stats">
-        <span>🖋️ 已收藏御朱印 <b>{collectedCount}</b> / {shrines.length}</span>
-        <span>🚶 已參拜神社 <b>{culture.visitedShrineIds.length}</b></span>
-        <span>🧿 已請領御守 <b>{userProgress.progress.purchasedOmamoriIds.length}</b> / {OMAMORI_ITEMS.length}</span>
-        <span>🎋 已掛繪馬 <b>{userProgress.progress.emaWishes.length}</b></span>
+        <span className="inline-flex items-center gap-1"><GameIcon name="pencil" size={13} />已收藏御朱印 <b>{collectedCount}</b> / {shrines.length}</span>
+        <span className="inline-flex items-center gap-1"><GameIcon name="hiker" size={13} />已參拜神社 <b>{culture.visitedShrineIds.length}</b></span>
+        <span className="inline-flex items-center gap-1"><GameIcon name="medal" size={13} />已請領御守 <b>{userProgress.progress.purchasedOmamoriIds.length}</b> / {OMAMORI_ITEMS.length}</span>
+        <span className="inline-flex items-center gap-1"><GameIcon name="sprout" size={13} />已掛繪馬 <b>{userProgress.progress.emaWishes.length}</b></span>
         {geographyMasterCollected
-          ? <span className="shrine-master-badge">🏅 地理達人御朱印已收藏</span>
+          ? <span className="shrine-master-badge inline-flex items-center gap-1"><GameIcon name="medal" size={13} />地理達人御朱印已收藏</span>
           : <span className="shrine-master-hint">地理達人御朱印請到地理島挑戰</span>}
       </div>
       <div className="shrine-quick-actions">
-        <button type="button" className="preview-shop-button" onClick={openOmamori}>🧿 社務所・御守授與處</button>
-        <button type="button" className="preview-shop-button" onClick={openEmaRack}>🎋 繪馬掛所許願</button>
+        <button type="button" className="preview-shop-button" onClick={openOmamori}><GameIcon name="medal" size={13} /> 社務所・御守授與處</button>
+        <button type="button" className="preview-shop-button" onClick={openEmaRack}><GameIcon name="sprout" size={13} /> 繪馬掛所許願</button>
       </div>
     </header>
 
@@ -182,7 +183,7 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
                 setCatalogOpen(true);
               }}
             >
-              ⛩️ 切換神社（{collectedCount}/{shrines.length}）
+              <GameIcon name="torii" size={14} /> 切換神社（{collectedCount}/{shrines.length}）
             </button>
             <span className="shrine-hud-pill">{selectedShrine.nameZh}</span>
           </div>
@@ -199,7 +200,7 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
                 aria-disabled={locked ? true : undefined}
                 onClick={() => handleSelectStation(entry.id)}
               >
-                <span aria-hidden="true">{done ? "✓" : locked ? "🔒" : entry.order}</span>
+                <span aria-hidden="true">{done ? <GameIcon name="check" size={12} /> : locked ? <GameIcon name="lock" size={12} /> : entry.order}</span>
                 <small lang="ja" className="font-jp">{entry.nameJa}</small>
               </button>;
             })}
@@ -211,7 +212,7 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
             className="shrine-hud-primary"
             onClick={() => startRitualFor(selectedShrine.id)}
           >
-            🙏 {selectedRitualDone ? "再次參拜祈願" : "開始參拜祈願"}
+            <GameIcon name="torii" size={13} /> {selectedRitualDone ? "再次參拜祈願" : "開始參拜祈願"}
           </button>
         </div>
       </div>
@@ -232,24 +233,24 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
             {selectedShrine.blessings.map((blessing) => <span key={blessing}>{blessing}</span>)}
           </div>
           <p className="shrine-selected-trivia">{selectedShrine.triviaZh}</p>
-          <p className="shrine-selected-etiquette">⛩️ {selectedShrine.etiquetteNoteZh}</p>
+          <p className="shrine-selected-etiquette"><GameIcon name="torii" size={12} /> {selectedShrine.etiquetteNoteZh}</p>
           {selectedRecord
-            ? <p className="shrine-selected-collected">✓ 已收藏（{selectedRecord.eraLabel}）</p>
+            ? <p className="shrine-selected-collected inline-flex items-center gap-1"><GameIcon name="check" size={12} />已收藏（{selectedRecord.eraLabel}）</p>
             : selectedRitualDone
-              ? <p className="shrine-selected-collected is-ready">🖋️ 參拜完成，社務所已蓋章，可收藏御朱印</p>
+              ? <p className="shrine-selected-collected is-ready inline-flex items-center gap-1"><GameIcon name="pencil" size={12} />參拜完成，社務所已蓋章，可收藏御朱印</p>
               : <p className="shrine-selected-collected is-empty">尚未參拜，社務所不會頒發御朱印</p>}
           <div className="shrine-selected-actions">
             <button type="button" className="shrine-primary-button" onClick={() => startRitualFor(selectedShrine.id)}>
-              {selectedRitualDone ? "🙏 再次參拜祈願" : "🙏 開始參拜祈願"}
+              {selectedRitualDone ? <><GameIcon name="torii" size={13} /> 再次參拜祈願</> : <><GameIcon name="torii" size={13} /> 開始參拜祈願</>}
             </button>
             <button type="button" className="shrine-ghost-button" onClick={() => openPreview(selectedShrine.id)}>
-              🔍 查看御朱印
+              <GameIcon name="eye" size={13} /> 查看御朱印
             </button>
             <button type="button" className="shrine-ghost-button" onClick={openOmamori}>
-              🧿 御守授與處
+              <GameIcon name="medal" size={13} /> 御守授與處
             </button>
             <button type="button" className="shrine-ghost-button" onClick={openEmaRack}>
-              🎋 繪馬掛所
+              <GameIcon name="sprout" size={13} /> 繪馬掛所
             </button>
           </div>
         </section>

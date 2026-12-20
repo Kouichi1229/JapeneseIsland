@@ -1,5 +1,7 @@
 "use client";
 
+import { GameIcon } from "@/components/ui/GameIcons";
+
 import { useEffect, useRef, useState } from "react";
 import type { OmikujiFortuneId, OmikujiTie } from "@/features/culture/types";
 import {
@@ -64,7 +66,7 @@ export default function OmikujiModal({
   const draw = () => {
     if (phase === "shaking" || phase === "tying") return;
     if (!onDraw()) {
-      setNotice(`💸 金幣不足，還差 ${Math.max(0, OMIKUJI_COST - coins)} 枚。今天再抽一次需要 ${OMIKUJI_COST} 金幣。`);
+      setNotice(`金幣不足，還差 ${Math.max(0, OMIKUJI_COST - coins)} 枚。今天再抽一次需要 ${OMIKUJI_COST} 金幣。`);
       playUiClick();
       return;
     }
@@ -87,7 +89,7 @@ export default function OmikujiModal({
       createdAtISO: new Date().toISOString(),
     };
     if (!onTie(record)) {
-      setNotice("⚠️ 綁籤失敗，請確認瀏覽器儲存空間後再試一次。");
+      setNotice("綁籤失敗，請確認瀏覽器儲存空間後再試一次。");
       return;
     }
     playWaterPour();
@@ -99,7 +101,7 @@ export default function OmikujiModal({
   };
 
   const unlucky = result ? OMIKUJI_UNLUCKY_IDS.includes(result.id) : false;
-  const drawLabel = canFreeDraw ? "🎋 搖籤筒抽籤（今日免費）" : `🎋 搖籤筒抽籤（${OMIKUJI_COST} 金幣）`;
+  const drawLabel = canFreeDraw ? "搖籤筒抽籤（今日免費）" : `搖籤筒抽籤（${OMIKUJI_COST} 金幣）`;
 
   return <div className="daily-modal-backdrop" role="presentation" onClick={onClose}>
     <section
@@ -111,26 +113,26 @@ export default function OmikujiModal({
     >
       <button type="button" className="daily-modal-close" onClick={onClose} aria-label="關閉籤詩亭">×</button>
       <p className="eyebrow">OMIKUJI · おみくじ</p>
-      <h2 id="omikuji-modal-title">🎋 籤詩亭・抽一支神籤</h2>
+      <h2 id="omikuji-modal-title" className="inline-flex items-center gap-2"><GameIcon name="sprout" size={19} />籤詩亭・抽一支神籤</h2>
       <p className="omikuji-copy">
         搖動六角木製籤筒，抽一支日本神籤。抽到「末吉」或「凶」時，可以把籤詩綁到旁邊的白色綁籤架，祈求接下來的學習與好運。
       </p>
 
       <div className="omikuji-meta">
-        <span>🪙 持有金幣 <b>{coins}</b></span>
-        <span className={canFreeDraw ? "is-free" : ""}>{canFreeDraw ? "🎁 今日免費抽籤可用" : `🎋 今日再抽需 ${OMIKUJI_COST} 金幣`}</span>
-        <span>🤍 已綁籤 <b>{ties.length}</b> 張</span>
+        <span className="inline-flex items-center gap-1"><GameIcon name="coin" size={13} />持有金幣 <b>{coins}</b></span>
+        <span className={canFreeDraw ? "is-free" : ""}>{canFreeDraw ? <><GameIcon name="gift" size={12} /> 今日免費抽籤可用</> : <><GameIcon name="sprout" size={12} /> 今日再抽需 {OMIKUJI_COST} 金幣</>}</span>
+        <span className="inline-flex items-center gap-1"><GameIcon name="heart" size={12} />已綁籤 <b>{ties.length}</b> 張</span>
       </div>
 
       <div className="omikuji-draw-row">
         <div className={`omikuji-cup ${phase === "shaking" ? "is-shaking" : ""}`} aria-hidden="true">
-          <span className="omikuji-cup-body">🎋</span>
+          <span className="omikuji-cup-body"><GameIcon name="sprout" size={26} /></span>
           <span className="omikuji-cup-stick" />
           <span className="omikuji-cup-stick" />
           <span className="omikuji-cup-stick" />
         </div>
         <button type="button" className="shrine-primary-button omikuji-draw-button" onClick={draw} disabled={phase === "shaking" || phase === "tying"}>
-          {phase === "shaking" ? "🎋 籤筒搖動中…" : drawLabel}
+          {phase === "shaking" ? <><GameIcon name="sprout" size={14} /> 籤筒搖動中…</> : drawLabel}
         </button>
       </div>
 
@@ -142,11 +144,11 @@ export default function OmikujiModal({
         <p className="omikuji-poem-ja">「{result.poemJa}」</p>
         <p className="omikuji-poem-zh">{result.poemZh}</p>
         <div className="omikuji-study">
-          <p className="omikuji-study-title">📚 学習運勢</p>
+          <p className="omikuji-study-title inline-flex items-center gap-1"><GameIcon name="book" size={13} />学習運勢</p>
           <p className="omikuji-study-ja">{result.studyJa}</p>
           <p className="omikuji-study-zh">{result.studyZh}</p>
         </div>
-        {unlucky && <p className="omikuji-unlucky-tip">🌿 抽到{result.labelJa}也別擔心，把籤詩綁在神社，象徵把不順留在這裡，帶著好運繼續學習。</p>}
+        {unlucky && <p className="omikuji-unlucky-tip"><GameIcon name="leaf" size={12} /> 抽到{result.labelJa}也別擔心，把籤詩綁在神社，象徵把不順留在這裡，帶著好運繼續學習。</p>}
 
         {(phase === "tying" || phase === "tied") && <div className={`omikuji-tie-anim ${phase}`} aria-hidden="true">
           <span className="omikuji-tie-strip" />
@@ -155,19 +157,19 @@ export default function OmikujiModal({
 
         <div className="omikuji-result-actions">
           <button type="button" className="shrine-primary-button" onClick={tie} disabled={phase === "tying" || phase === "tied"}>
-            {phase === "tied" ? "✓ 已綁在神社綁籤架" : phase === "tying" ? "🤍 綁籤中…" : "🤍 將籤詩綁在神社（おみくじを結ぶ）"}
+            {phase === "tied" ? <><GameIcon name="check" size={13} /> 已綁在神社綁籤架</> : phase === "tying" ? <><GameIcon name="heart" size={13} /> 綁籤中…</> : <><GameIcon name="heart" size={13} /> 將籤詩綁在神社（おみくじを結ぶ）</>}
           </button>
           <button type="button" className="shrine-ghost-button" onClick={draw} disabled={phase === "shaking" || phase === "tying"}>
-            🎋 再抽一支
+            <GameIcon name="sprout" size={13} /> 再抽一支
           </button>
         </div>
-        {phase === "tied" && <p className="omikuji-tied-note" role="status">✨ 白色紙籤已綁上外部 3D 綁籤架，關閉視窗就能看到。</p>}
+        {phase === "tied" && <p className="omikuji-tied-note" role="status"><GameIcon name="sparkle" size={13} /> 白色紙籤已綁上外部 3D 綁籤架，關閉視窗就能看到。</p>}
       </section>}
 
       {notice && <p className="omikuji-notice" role="status">{notice}</p>}
 
       {ties.length > 0 && <section className="omikuji-tie-list" aria-label="已綁上的籤詩">
-        <h3>🤍 已綁上的籤詩（{ties.length}）</h3>
+        <h3 className="inline-flex items-center gap-1.5"><GameIcon name="heart" size={15} />已綁上的籤詩（{ties.length}）</h3>
         <ul>
           {[...ties].reverse().slice(0, 8).map((tie) => {
             const fortune = tie.fortune as OmikujiFortuneId;
@@ -179,7 +181,7 @@ export default function OmikujiModal({
         </ul>
       </section>}
 
-      <p className="omikuji-disclaimer" role="note">⚠️ {OMIKUJI_DISCLAIMER_ZH}</p>
+      <p className="omikuji-disclaimer" role="note"><GameIcon name="warning" size={13} /> {OMIKUJI_DISCLAIMER_ZH}</p>
     </section>
   </div>;
 }

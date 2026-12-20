@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import type { QuizItem } from '../../types';
+import { GameIcon } from '../ui/GameIcons';
 import { deterministicShuffle } from '../../utils/shuffle';
 import { hasFurigana } from '../../utils/furigana';
 import { speakJapanese, stopJapaneseSpeech } from '../../utils/japaneseSpeech';
@@ -184,7 +185,7 @@ export default function QuizFlashcard({
               <div className="flashcard-badges">
                 <span className={`jlpt-badge jlpt-${LEVEL_TONE[quiz.jlptLevel] ?? 'n5'}`}>{quiz.jlptLevel}</span>
                 {parts.titleTag && <span className="flashcard-title-tag font-jp" lang="ja">{parts.titleTag.replace(/[【】]/g, '')}</span>}
-                {mastered && <span className="quiz-mastered-pill">✓ 已掌握</span>}
+                {mastered && <span className="quiz-mastered-pill inline-flex items-center gap-1"><GameIcon name="check" size={12} />已掌握</span>}
                 {sourceLabel && <span className="flashcard-source">{sourceLabel}</span>}
               </div>
             </div>
@@ -213,8 +214,8 @@ export default function QuizFlashcard({
           <div className="flashcard-stage">
             <div className="flashcard-prompt">
               <div className="flashcard-meta-pills">
-                {parts.contextHint && <span className="quiz-pill context">🎭 {parts.contextHint}</span>}
-                {parts.zhHint && <span className="quiz-pill zh">💬 {parts.zhHint}</span>}
+                {parts.contextHint && <span className="quiz-pill context"><GameIcon name="face" size={12} /> {parts.contextHint}</span>}
+                {parts.zhHint && <span className="quiz-pill zh"><GameIcon name="face" size={12} /> {parts.zhHint}</span>}
               </div>
 
               {parts.jaSentence && <div className="flashcard-sentence">
@@ -254,15 +255,15 @@ export default function QuizFlashcard({
                     >
                       <span className="flashcard-option-letter">{String.fromCharCode(65 + optionIndex)}</span>
                       <span className="flashcard-option-text font-jp" lang="ja">{choice}</span>
-                      {phase !== 'front' && isAnswer && <span className="flashcard-option-mark" aria-hidden="true">✓</span>}
+                      {phase !== 'front' && isAnswer && <span className="flashcard-option-mark" aria-hidden="true"><GameIcon name="check" size={14} /></span>}
                       {phase !== 'front' && isChosen && !isAnswer && <span className="flashcard-option-mark" aria-hidden="true">×</span>}
                     </button>;
                   })}
                 </div>}
 
               {(onPrev || onSkip) && <div className="flashcard-nav-row">
-                <button type="button" className="flashcard-nav-prev" onClick={onPrev} disabled={!onPrev}>⬅️ 上一題</button>
-                <button type="button" className="flashcard-nav-skip" onClick={skip} disabled={!onSkip || phase !== 'front'}>下一題（跳過）➡️</button>
+                <button type="button" className="flashcard-nav-prev" onClick={onPrev} disabled={!onPrev}><GameIcon name="arrowLeft" size={13} /> 上一題</button>
+                <button type="button" className="flashcard-nav-skip" onClick={skip} disabled={!onSkip || phase !== 'front'}>下一題（跳過）<GameIcon name="arrowRight" size={13} /></button>
               </div>}
             </div>
           </div>
@@ -280,7 +281,7 @@ export default function QuizFlashcard({
 
           {phase === 'correct' && <div className="flashcard-verdict flashcard-verdict-correct">
             <div className="flashcard-verdict-head">
-              <span className="flashcard-verdict-icon" aria-hidden="true">✓</span>
+              <span className="flashcard-verdict-icon" aria-hidden="true"><GameIcon name="check" size={16} /></span>
               <div>
                 <strong>正解！漂亮的一擊</strong>
                 <span>{rewarded ? '＋15 金幣已存入錢包，字卡也收入掌握清單。' : '這張字卡已收入你的掌握清單。'}</span>

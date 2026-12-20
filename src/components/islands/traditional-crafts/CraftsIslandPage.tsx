@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { GameIcon } from "@/components/ui/GameIcons";
 import type { Island } from "@/types";
 import { useBgm } from "@/components/audio/BgmManager";
 import { useMobileViewport } from "@/hooks/useMobileViewport";
@@ -63,13 +64,13 @@ export default function CraftsIslandPage({ island }: { island: Island }) {
       <h1>{island.name}</h1>
       <p>{island.description}</p>
       <div className="crafts-island-badges">
-        <span className="crafts-disclaimer-badge">🖌️ 手作流程為學習示意・實際工法依各流派</span>
-        <span className="crafts-disclaimer-badge is-free">🎁 完成工藝免費解鎖配件</span>
+        <span className="crafts-disclaimer-badge inline-flex items-center gap-1"><GameIcon name="pencil" size={13} />手作流程為學習示意・實際工法依各流派</span>
+        <span className="crafts-disclaimer-badge is-free inline-flex items-center gap-1"><GameIcon name="gift" size={13} />完成工藝免費解鎖配件</span>
       </div>
       <div className="crafts-island-stats">
-        <span>🧵 已完成工藝 <b>{completedCount}</b> / {CRAFTS.length}</span>
-        <span>🎁 已解鎖配件 <b>{unlockedCount}</b> / {CRAFTS.length}</span>
-        <Link href="/?customize=1" className="crafts-wardrobe-link">👕 前往換裝台</Link>
+        <span className="inline-flex items-center gap-1"><GameIcon name="scissors" size={13} />已完成工藝 <b>{completedCount}</b> / {CRAFTS.length}</span>
+        <span className="inline-flex items-center gap-1"><GameIcon name="gift" size={13} />已解鎖配件 <b>{unlockedCount}</b> / {CRAFTS.length}</span>
+        <Link href="/?customize=1" className="crafts-wardrobe-link inline-flex items-center gap-1"><GameIcon name="shirt" size={13} />前往換裝台</Link>
       </div>
     </header>
 
@@ -101,13 +102,13 @@ export default function CraftsIslandPage({ island }: { island: Island }) {
         </ul>
 
         <p className={`craft-selected-reward ${culture.isRewardUnlocked(selectedCraft.reward.avatarItemId) ? "is-unlocked" : ""}`}>
-          {culture.isRewardUnlocked(selectedCraft.reward.avatarItemId) ? "✓ 已解鎖：" : "完成解鎖："}
+          {culture.isRewardUnlocked(selectedCraft.reward.avatarItemId) ? <><GameIcon name="check" size={12} /> 已解鎖：</> : "完成解鎖："}
           {selectedCraft.reward.nameZh}（{selectedCraft.reward.slot}）
         </p>
 
         <div className="craft-selected-actions">
           <button type="button" className="craft-primary-button" onClick={() => handleOpen(selectedCraft.id)}>
-            {culture.isCraftCompleted(selectedCraft.id) ? "🖌️ 再玩一次" : "🖌️ 進入工坊"}
+            <><GameIcon name="pencil" size={13} /> {culture.isCraftCompleted(selectedCraft.id) ? "再玩一次" : "進入工坊"}</>
           </button>
           <Link href="/?customize=1" className="craft-ghost-button">前往換裝台</Link>
         </div>

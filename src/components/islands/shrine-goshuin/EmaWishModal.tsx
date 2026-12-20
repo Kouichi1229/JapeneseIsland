@@ -1,5 +1,7 @@
 "use client";
 
+import { GameIcon, EmojiIcon } from "@/components/ui/GameIcons";
+
 import { useEffect, useMemo, useState } from "react";
 import JapaneseDateLabel from "@/components/culture/JapaneseDateLabel";
 import {
@@ -61,7 +63,7 @@ export default function EmaWishModal({ wishes, initialWishId = null, onClose, on
 
   const submit = () => {
     if (full) {
-      setNotice(`🎋 繪馬架已掛滿 ${EMA_WISH_LIMIT} 塊，先保留最想實現的願望吧。`);
+      setNotice(`繪馬架已掛滿 ${EMA_WISH_LIMIT} 塊，先保留最想實現的願望吧。`);
       return;
     }
     const wish = createEmaWish({
@@ -71,11 +73,11 @@ export default function EmaWishModal({ wishes, initialWishId = null, onClose, on
       createdAtISO: new Date().toISOString(),
     });
     if (!wish) {
-      setNotice("⚠️ 願望需要 1–80 字，且不能只有空白。");
+      setNotice("願望需要 1–80 字，且不能只有空白。");
       return;
     }
     if (!onSubmit(wish)) {
-      setNotice("⚠️ 掛上繪馬失敗，請確認瀏覽器儲存空間後再試一次。");
+      setNotice("掛上繪馬失敗，請確認瀏覽器儲存空間後再試一次。");
       return;
     }
     playDangoChime();
@@ -101,7 +103,7 @@ export default function EmaWishModal({ wishes, initialWishId = null, onClose, on
     >
       <button type="button" className="daily-modal-close" onClick={onClose} aria-label="關閉繪馬掛所">×</button>
       <p className="eyebrow">EMA · {EMA_RACK_NAME_JA}</p>
-      <h2 id="ema-modal-title">🎋 繪馬掛所・寫下願望</h2>
+      <h2 id="ema-modal-title" className="inline-flex items-center gap-2"><GameIcon name="sprout" size={19} />繪馬掛所・寫下願望</h2>
 
       {viewingWish ? <section className="ema-view" aria-label="查看已掛上的繪馬">
         <div className="ema-view-art">
@@ -114,7 +116,7 @@ export default function EmaWishModal({ wishes, initialWishId = null, onClose, on
           <p className="ema-view-text">{viewingWish.text}</p>
           <p className="ema-view-date">掛上日期：<JapaneseDateLabel date={viewingWish.createdAtISO} /></p>
           <div className="ema-view-actions">
-            <button type="button" className="shrine-primary-button" onClick={startNew}>✍️ 再寫一塊</button>
+            <button type="button" className="shrine-primary-button" onClick={startNew}><GameIcon name="pencil" size={13} /> 再寫一塊</button>
             <button type="button" className="shrine-ghost-button" onClick={onClose}>回到參道</button>
           </div>
         </div>
@@ -176,7 +178,7 @@ export default function EmaWishModal({ wishes, initialWishId = null, onClose, on
           onClick={submit}
           disabled={text.trim().length === 0 || full}
         >
-          🎋 掛上繪馬
+          <GameIcon name="sprout" size={13} /> 掛上繪馬
         </button>
         {full && <p className="ema-limit-note" role="note">繪馬架已掛滿 {EMA_WISH_LIMIT} 塊。</p>}
       </section>}
@@ -184,14 +186,14 @@ export default function EmaWishModal({ wishes, initialWishId = null, onClose, on
       {notice && <p className="ema-notice" role="status">{notice}</p>}
 
       {wishes.length > 0 && <section className="ema-list" aria-label="我的繪馬">
-        <h3>🪧 我的繪馬（{wishes.length} / {EMA_WISH_LIMIT}）</h3>
+        <h3 className="inline-flex items-center gap-1.5"><GameIcon name="scroll" size={15} />我的繪馬（{wishes.length} / {EMA_WISH_LIMIT}）</h3>
         <ul>
           {wishes.map((wish) => <li key={wish.id}>
             <button type="button" className={wish.id === viewingId ? "is-active" : ""} onClick={() => {
               playUiClick();
               setViewingId(wish.id);
             }}>
-              <span className="ema-list-motif">{EMA_MOTIF_OPTIONS.find((option) => option.id === wish.motif)?.emoji ?? "🪧"}</span>
+              <span className="ema-list-motif"><EmojiIcon emoji={EMA_MOTIF_OPTIONS.find((option) => option.id === wish.motif)?.emoji ?? "🪧"} size={18} /></span>
               <span className="ema-list-text">{wish.text}</span>
               <small><JapaneseDateLabel date={wish.createdAtISO} /></small>
             </button>
@@ -199,7 +201,7 @@ export default function EmaWishModal({ wishes, initialWishId = null, onClose, on
         </ul>
       </section>}
 
-      <p className="ema-disclaimer" role="note">⚠️ {EMA_DISCLAIMER_ZH}</p>
+      <p className="ema-disclaimer" role="note"><GameIcon name="warning" size={13} /> {EMA_DISCLAIMER_ZH}</p>
     </section>
   </div>;
 }

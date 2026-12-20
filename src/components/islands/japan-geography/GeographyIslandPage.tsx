@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { GameIcon } from "@/components/ui/GameIcons";
 import type { Island } from "@/types";
 import { useMobileViewport } from "@/hooks/useMobileViewport";
 import { useProgress } from "@/hooks/useProgress";
@@ -62,9 +63,9 @@ export default function GeographyIslandPage({ island }: { island: Island }) {
       <Link href="/" className="geo-ls-back">← 返回群島地圖</Link>
       <strong className="geo-ls-title">{island.name}</strong>
       <div className="geo-ls-modes" role="group" aria-label="地理挑戰模式切換">
-        <button type="button" onClick={() => setMapQuizOpen(true)}>🗺️ 地圖測驗</button>
-        <button type="button" onClick={() => setQuizOpen(true)}>🧭 問答</button>
-        <button type="button" onClick={() => setSilhouetteOpen(true)}>🦊 剪影</button>
+        <button type="button" onClick={() => setMapQuizOpen(true)}><GameIcon name="map" size={13} /> 地圖測驗</button>
+        <button type="button" onClick={() => setQuizOpen(true)}><GameIcon name="compass" size={13} /> 問答</button>
+        <button type="button" onClick={() => setSilhouetteOpen(true)}><GameIcon name="face" size={13} /> 剪影</button>
       </div>
     </header>
 
@@ -74,13 +75,13 @@ export default function GeographyIslandPage({ island }: { island: Island }) {
       <p className="eyebrow">CULTURE ARCHIPELAGO · {island.landmarkName}</p>
       <h1>{island.name}</h1>
       <p>{island.description}</p>
-      <p className="geo-disclaimer-badge">⚠️ {MAP_DISCLAIMER_ZH}</p>
+      <p className="geo-disclaimer-badge"><GameIcon name="warning" size={13} /> {MAP_DISCLAIMER_ZH}</p>
       <div className="geo-island-stats">
-        <span>🧭 已探索 <b>{culture.exploredPrefectureIds.length}</b> / {PREFECTURES.length} 縣市</span>
-        <span>🔥 問答最佳連續 <b>{culture.geographyQuizBestStreak}</b> 題</span>
-        <span>🗾 剪影最佳連續 <b>{culture.silhouetteQuizBestStreak}</b> 題</span>
+        <span className="inline-flex items-center gap-1"><GameIcon name="compass" size={13} />已探索 <b>{culture.exploredPrefectureIds.length}</b> / {PREFECTURES.length} 縣市</span>
+        <span className="inline-flex items-center gap-1"><GameIcon name="flame" size={13} />問答最佳連續 <b>{culture.geographyQuizBestStreak}</b> 題</span>
+        <span className="inline-flex items-center gap-1"><GameIcon name="map" size={13} />剪影最佳連續 <b>{culture.silhouetteQuizBestStreak}</b> 題</span>
         {masterUnlocked
-          ? <span className="geo-master-badge">🏅 地理達人御朱印已收藏</span>
+          ? <span className="geo-master-badge inline-flex items-center gap-1"><GameIcon name="medal" size={13} />地理達人御朱印已收藏</span>
           : <span className="geo-master-hint">連續答對 3 題可解鎖地理達人御朱印</span>}
       </div>
       <DataSourceCredits />
@@ -88,15 +89,15 @@ export default function GeographyIslandPage({ island }: { island: Island }) {
 
     <div className="geo-challenge-launchers">
       <button type="button" className="geo-launch-button is-primary" onClick={() => setMapQuizOpen(true)}>
-        🗺️ 日本地圖點擊測驗
+        <GameIcon name="map" size={14} /> 日本地圖點擊測驗
         <small>NEW・主推挑戰｜看日文線索直接點擊分色地圖，連續答對 3 題解鎖地理達人御朱印</small>
       </button>
       <button type="button" className="geo-launch-button" onClick={() => setQuizOpen(true)}>
-        🧭 旅遊願望與方位問答
+        <GameIcon name="compass" size={14} /> 旅遊願望與方位問答
         <small>連續答對 3 題解鎖地理達人御朱印</small>
       </button>
       <button type="button" className="geo-launch-button" onClick={() => setSilhouetteOpen(true)}>
-        🗾 輪廓剪影猜謎
+        <GameIcon name="map" size={14} /> 輪廓剪影猜謎
         <small>一般模式／職人困難模式（隨機旋轉）</small>
       </button>
     </div>

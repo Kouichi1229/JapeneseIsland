@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GrammarItem, InteractiveWidgetType } from '../../types';
 import CatComicPanel from './CatComicPanel';
+import { GameIcon } from '../ui/GameIcons';
 
 type ResolvedType = Exclude<InteractiveWidgetType, 'none'>;
 
@@ -387,7 +388,7 @@ function OnomatopoeiaTactile({ grammar }: { grammar: GrammarItem }) {
         aria-label={`點擊感受「${grammar.pattern}」的語感`}
       >
         <span key={taps} className={`onoma-word font-jp ${taps > 0 ? 'is-tapped' : ''}`} lang="ja">{grammar.pattern}</span>
-        <span className="onoma-tap-hint">👆 點我感受語感</span>
+        <span className="onoma-tap-hint inline-flex items-center gap-1"><GameIcon name="target" size={12} />點我感受語感</span>
       </button>
     </div>
     <div className="onoma-meta">

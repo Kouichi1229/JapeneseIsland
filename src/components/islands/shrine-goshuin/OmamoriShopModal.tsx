@@ -1,5 +1,7 @@
 "use client";
 
+import { GameIcon } from "@/components/ui/GameIcons";
+
 import { useEffect, useState } from "react";
 import { OMAMORI_DISCLAIMER_ZH, OMAMORI_ITEMS } from "@/data/culture/omamori";
 import { SHRINE_NPC_NAME_ZH } from "@/data/culture/shrineRituals";
@@ -45,20 +47,20 @@ export default function OmamoriShopModal({
     const item = OMAMORI_ITEMS.find((entry) => entry.id === id);
     if (!item) return;
     if (owned.has(item.id)) {
-      setNotice(`🎋 「${item.nameZh}」已經收藏在護照裡了。`);
+      setNotice(`「${item.nameZh}」已經收藏在護照裡了。`);
       playUiClick();
       return;
     }
     if (coins < item.price) {
-      setNotice(`💸 金幣不足，還差 ${item.price - coins} 枚。去答題、打卡或玩歌牌賺金幣吧！`);
+      setNotice(`金幣不足，還差 ${item.price - coins} 枚。去答題、打卡或玩歌牌賺金幣吧！`);
       playUiClick();
       return;
     }
     if (onPurchase(item.id)) {
       playSpotCheckIn();
-      setNotice(`🎉 已請領「${item.nameZh}」，收藏在護照的御守袋中。`);
+      setNotice(`已請領「${item.nameZh}」，收藏在護照的御守袋中。`);
     } else {
-      setNotice("⚠️ 請領未完成，請再試一次；不會重複扣金幣。");
+      setNotice("請領未完成，請再試一次；不會重複扣金幣。");
     }
   };
 
@@ -72,13 +74,13 @@ export default function OmamoriShopModal({
     >
       <button type="button" className="daily-modal-close" onClick={onClose} aria-label="關閉御守授與處">×</button>
       <p className="eyebrow">SHAMUSHO · お守り授与所</p>
-      <h2 id="omamori-shop-title">⛩️ 神社社務所・御守授與處</h2>
-      <p className="omamori-greeting">💬 {SHRINE_NPC_NAME_ZH}：歡迎來到社務所。想為自己或家人請一枚御守嗎？</p>
+      <h2 id="omamori-shop-title" className="inline-flex items-center gap-2"><GameIcon name="torii" size={19} />神社社務所・御守授與處</h2>
+      <p className="omamori-greeting"><GameIcon name="face" size={13} /> {SHRINE_NPC_NAME_ZH}：歡迎來到社務所。想為自己或家人請一枚御守嗎？</p>
 
       <div className="omamori-meta">
-        <span>🪙 持有金幣 <b>{coins}</b></span>
-        <span>🧿 已請領 <b>{owned.size}</b> / {OMAMORI_ITEMS.length}</span>
-        <span className={ritualCompleted ? "is-ready" : ""}>{ritualCompleted ? "✓ 已參拜，可領御朱印" : "🙏 參拜後可領御朱印"}</span>
+        <span className="inline-flex items-center gap-1"><GameIcon name="coin" size={13} />持有金幣 <b>{coins}</b></span>
+        <span className="inline-flex items-center gap-1"><GameIcon name="medal" size={13} />已請領 <b>{owned.size}</b> / {OMAMORI_ITEMS.length}</span>
+        <span className={ritualCompleted ? "is-ready" : ""}>{ritualCompleted ? <><GameIcon name="check" size={12} /> 已參拜，可領御朱印</> : <><GameIcon name="torii" size={12} /> 參拜後可領御朱印</>}</span>
       </div>
 
       <div className="omamori-grid">
@@ -104,7 +106,7 @@ export default function OmamoriShopModal({
                 onClick={() => buy(item.id)}
                 disabled={got}
               >
-                {got ? "🧿 已收藏於護照" : affordable ? `🛍️ 請領御守（${item.price} 幣）` : `還差 ${item.price - coins} 幣`}
+                {got ? <><GameIcon name="medal" size={13} /> 已收藏於護照</> : affordable ? <><GameIcon name="bag" size={13} /> 請領御守（{item.price} 幣）</> : `還差 ${item.price - coins} 幣`}
               </button>
             </div>
           </article>;
@@ -114,7 +116,7 @@ export default function OmamoriShopModal({
       {notice && <p className="omamori-notice" role="status">{notice}</p>}
 
       <div className="omamori-collection">
-        <h3>🧿 我的御守袋</h3>
+        <h3 className="inline-flex items-center gap-1.5"><GameIcon name="medal" size={15} />我的御守袋</h3>
         {owned.size === 0
           ? <p className="omamori-empty">還沒有御守。請領後會保存在這台裝置的護照進度中。</p>
           : <ul>
@@ -126,10 +128,10 @@ export default function OmamoriShopModal({
       </div>
 
       <div className="omamori-footer">
-        <button type="button" className="shrine-primary-button" onClick={onOpenGoshuin}>🖋️ 前往御朱印</button>
+        <button type="button" className="shrine-primary-button" onClick={onOpenGoshuin}><GameIcon name="pencil" size={13} /> 前往御朱印</button>
         <button type="button" className="shrine-ghost-button" onClick={onClose}>回到參道</button>
       </div>
-      <p className="omamori-disclaimer" role="note">⚠️ {OMAMORI_DISCLAIMER_ZH}</p>
+      <p className="omamori-disclaimer" role="note"><GameIcon name="warning" size={13} /> {OMAMORI_DISCLAIMER_ZH}</p>
     </section>
   </div>;
 }

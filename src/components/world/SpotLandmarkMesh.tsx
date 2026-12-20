@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import { Html } from '@react-three/drei';
+import { GameIcon } from '../ui/GameIcons';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { IslandSpot } from '../../types';
@@ -24,7 +25,7 @@ export default function SpotLandmarkMesh({ spot, visited, onVisit, groundY = 0.5
         <meshBasicMaterial color={visited ? '#fde68a' : '#bae6fd'} transparent opacity={0.9} toneMapped={false} />
       </mesh>
       <Html position={[0, 0.38, 0]} center distanceFactor={17} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
-        <span className={`spot-name-tag ${visited ? 'visited' : ''}`}>📸 {visited ? '✓ ' : ''}{spot.name}</span>
+        <span className={`spot-name-tag ${visited ? 'visited' : ''}`}><GameIcon name="camera" size={12} /> {visited ? <GameIcon name="check" size={11} /> : null} {spot.name}</span>
       </Html>
     </group>
   </group>;

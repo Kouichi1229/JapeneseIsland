@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { GameIcon } from '../ui/GameIcons';
 
 export type SiteTheme = 'milk-tea' | 'night-sea';
 
@@ -34,14 +35,14 @@ export default function ThemeSwitcher() {
         className={`theme-pill-btn ${theme === 'milk-tea' ? 'active' : ''}`}
         onClick={() => choose('milk-tea')}
       >
-        ☀️ 奶茶米
+        <GameIcon name="sun" size={14} /> 奶茶米
       </button>
       <button
         type="button"
         className={`theme-pill-btn ${theme === 'night-sea' ? 'active' : ''}`}
         onClick={() => choose('night-sea')}
       >
-        🌙 夜海
+        <GameIcon name="moon" size={14} /> 夜海
       </button>
     </div>
   );

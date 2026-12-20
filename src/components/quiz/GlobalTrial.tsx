@@ -5,6 +5,7 @@ import type { QuizItem } from '../../types';
 import { islands } from '../../data/islands';
 import { useProgress } from '../../hooks/useProgress';
 import QuizFlashcard from './QuizFlashcard';
+import { GameIcon } from '../ui/GameIcons';
 import qKana from '../../data/quizzes/kana-island';
 import qParticle from '../../data/quizzes/particle-island';
 import qVerb from '../../data/quizzes/verb-island';
@@ -154,7 +155,7 @@ export default function GlobalTrial() {
 
   return <section className={`global-trial ${started ? 'is-running' : ''}`}>
     <div className="global-trial-heading">
-      <div><p className="eyebrow">ARCHIPELAGO EXAM</p><h2>🏆 N1～N5 全域隨機 15 題試煉挑戰</h2><p>每級別均衡抽取 3 題，只使用題庫原有且通過四選一檢查的選擇題。</p></div>
+      <div><p className="eyebrow">ARCHIPELAGO EXAM</p><h2 className="inline-flex items-center gap-2"><GameIcon name="medal" size={20} />N1～N5 全域隨機 15 題試煉挑戰</h2><p>每級別均衡抽取 3 題，只使用題庫原有且通過四選一檢查的選擇題。</p></div>
       <button className="trial-start" onClick={start}>{started ? '重新抽題' : attempts.length ? '重新抽題' : '開始挑戰'}</button>
     </div>
 
@@ -200,8 +201,8 @@ export default function GlobalTrial() {
         <h3 id="trial-finish-title">還有 {pendingFinish.length} 題尚未作答</h3>
         <p>（第 {pendingFinish.map((questionIndex) => questionIndex + 1).join('、')} 題），要回到這些題目繼續練習嗎？</p>
         <div className="trial-finish-actions">
-          <button type="button" className="trial-finish-return" onClick={returnToUnanswered}>✍️ 回到未作答題目</button>
-          <button type="button" className="trial-finish-leave" onClick={leaveNow}>🚪 直接離開</button>
+          <button type="button" className="trial-finish-return" onClick={returnToUnanswered}><GameIcon name="pencil" size={14} /> 回到未作答題目</button>
+          <button type="button" className="trial-finish-leave" onClick={leaveNow}><GameIcon name="arrowLeft" size={14} /> 直接離開</button>
         </div>
       </section>
     </div>}

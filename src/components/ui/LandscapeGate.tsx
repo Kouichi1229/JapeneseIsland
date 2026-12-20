@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { GameIcon } from './GameIcons';
 
 const PORTRAIT_PHONE_QUERY = '(orientation: portrait) and (max-width: 767px)';
 
@@ -28,8 +29,8 @@ export default function LandscapeGate() {
   return <div className="landscape-gate" role="dialog" aria-modal="true" aria-labelledby="landscape-gate-title">
     <div className="landscape-gate-card">
       <div className="landscape-gate-icon" aria-hidden="true">
-        <span className="landscape-gate-phone">📱</span>
-        <span className="landscape-gate-rotate">🔄</span>
+        <span className="landscape-gate-phone"><GameIcon name="phone" size={54} /></span>
+        <span className="landscape-gate-rotate"><GameIcon name="rotate" size={28} /></span>
       </div>
       <p className="landscape-gate-kicker">LANDSCAPE GAME MODE</p>
       <h2 id="landscape-gate-title" lang="ja">請將手機橫放</h2>

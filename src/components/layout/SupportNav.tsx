@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { GameIcon } from '../ui/GameIcons';
 
 const WISH_BOX_URL = 'https://marshmallow-qa.com/hj134jvlr0nbzp3';
 const KOFI_URL = 'https://ko-fi.com/cyrus_japneseisland';
@@ -30,7 +31,7 @@ export default function SupportNav() {
       rel="noopener noreferrer"
       aria-label="開啟站長匿名許願箱（新分頁）"
     >
-      <span className="nav-capsule-emoji" aria-hidden="true">💌</span>
+      <span className="nav-capsule-emoji" aria-hidden="true"><GameIcon name="mail" size={15} /></span>
       <span className="nav-capsule-label">許願箱</span>
     </a>
     <button
@@ -41,7 +42,7 @@ export default function SupportNav() {
       aria-expanded={supportOpen}
       aria-label="支持太陽島ポカポカ・請站長喝咖啡"
     >
-      <span className="nav-capsule-emoji" aria-hidden="true">☕</span>
+      <span className="nav-capsule-emoji" aria-hidden="true"><GameIcon name="coffee" size={15} /></span>
       <span className="nav-capsule-label">請站長喝咖啡</span>
     </button>
 
@@ -75,7 +76,7 @@ export default function SupportNav() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          <span aria-hidden="true">☕</span> 前往 Ko-fi 請站長喝咖啡
+          <GameIcon name="coffee" size={16} /> 前往 Ko-fi 請站長喝咖啡
         </a>
         <p className="support-modal-note">小額贊助將用於伺服器、素材與內容製作；不影響任何學習功能。</p>
       </div>
