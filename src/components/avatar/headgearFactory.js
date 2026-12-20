@@ -324,13 +324,75 @@ root.add(buildHeadband(0xc83e37, 0xffffff, false));
 break;
 }
 // 3. 狐狸面具（斜戴在右額上方）
-case 'fox_mask': {
-const mask = buildFoxMask(0xd9483b, 0xe86a58, false);
-attachToHeadSurface(mask, 0.46, 38, 38, 0.035);
-mask.rotateZ(-0.22);
-root.add(mask);
-break;
-}
+    // 3. 能面（原 fox_mask 槽位升級為傳統小面能劇面具，斜戴於右額上方）
+    case 'fox_mask':
+    case 'noh_mask': {
+      const nohMask = new THREE.Group();
+      const ivoryMat = createMat(0xf4ead5, { roughness: 0.38, metalness: 0.05 }); // 溫潤檜木胡粉象牙白
+      const hairMat = createMat(0x1f1e24, { roughness: 0.75 });
+      const lipRedMat = createMat(0xc93b3b, { roughness: 0.35 });
+      const darkInkMat = createMat(0x2a2421, { roughness: 0.6 });
+
+      // 1. 鵝蛋臉面具主體（微凸古典面具輪廓）
+      const faceGeo = new THREE.SphereGeometry(0.21, 28, 24);
+      faceGeo.scale(0.84, 1.08, 0.34);
+      const face = new THREE.Mesh(faceGeo, ivoryMat);
+      nohMask.add(face);
+
+      // 2. 額頭兩側烏黑中分髮絲（能面標誌性黑髮線）
+      [-1, 1].forEach((dir) => {
+        const hairStrand = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.012, 8, 20, Math.PI * 0.42), hairMat);
+        hairStrand.position.set(dir * 0.015, 0.05, 0.058);
+        hairStrand.rotation.z = dir === -1 ? Math.PI * 0.52 : Math.PI * 0.06;
+        nohMask.add(hairStrand);
+
+        // 3. 額頭上方高挑「殿上眉（引眉）」
+        const brow = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 10), darkInkMat);
+        brow.scale.set(1.3, 0.65, 0.3);
+        brow.position.set(dir * 0.062, 0.095, 0.066);
+        brow.rotation.z = -dir * 0.18;
+        nohMask.add(brow);
+
+        // 4. 細長丹鳳眼眶與眼眸
+        const eyeSlit = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.012, 0.015), darkInkMat);
+        eyeSlit.position.set(dir * 0.065, 0.025, 0.072);
+        eyeSlit.rotation.z = dir * 0.08;
+        nohMask.add(eyeSlit);
+
+        // 5. 臉頰微紅暈染
+        const blush = new THREE.Mesh(new THREE.CircleGeometry(0.026, 16), createMat(0xe5989b, { transparent: true, opacity: 0.45 }));
+        blush.position.set(dir * 0.088, -0.025, 0.066);
+        blush.rotation.y = dir * 0.35;
+        nohMask.add(blush);
+      });
+
+      // 6. 立體鼻樑
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.065, 10), ivoryMat);
+      nose.rotation.x = 0.25;
+      nose.position.set(0, -0.015, 0.08);
+      nohMask.add(nose);
+
+      // 7. 朱紅櫻桃小口（上下唇微張能劇神韻）
+      const upperLip = new THREE.Mesh(new THREE.SphereGeometry(0.024, 12, 10), lipRedMat);
+      upperLip.scale.set(1.25, 0.48, 0.45);
+      upperLip.position.set(0, -0.082, 0.068);
+      nohMask.add(upperLip);
+
+      const lowerLip = new THREE.Mesh(new THREE.SphereGeometry(0.02, 12, 10), lipRedMat);
+      lowerLip.scale.set(1.05, 0.45, 0.45);
+      lowerLip.position.set(0, -0.102, 0.064);
+      nohMask.add(lowerLip);
+
+      const mouthHole = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.01, 0.01), darkInkMat);
+      mouthHole.position.set(0, -0.092, 0.066);
+      nohMask.add(mouthHole);
+
+      attachToHeadSurface(nohMask, 0.46, 38, 38, 0.036);
+      nohMask.rotateZ(-0.22);
+      root.add(nohMask);
+      break;
+    }
+
 // 4. 櫻花髮飾
 case 'sakura_pin': {
 const pin = new THREE.Group();
