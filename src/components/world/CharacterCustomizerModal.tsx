@@ -94,25 +94,67 @@ function CosmeticCard({
   </button>;
 }
 
-/** 引用 eyes-sheet.svg 的單眼列，左右鏡像成完整雙眼預覽：object-contain 等比縮放至容器 80% 寬。 */
+/** 動森風無眼白大眼：左右對稱的雙眼＋眉型預覽，對應 ChibiHeadAndHair 的 eyeStyle 1～4。 */
 function EyeStyleThumb({ index }: { index: number }) {
-  const row = Math.max(0, Math.min(3, index));
-  const rowViewBox = `0 ${row * 225} 300 225`;
-  return <svg
-    viewBox="0 0 600 225"
-    preserveAspectRatio="xMidYMid meet"
-    className="mx-auto block h-full w-4/5 object-contain"
-    aria-hidden="true"
-  >
-    <svg x="0" y="0" width="300" height="225" viewBox={rowViewBox} preserveAspectRatio="none">
-      <image href="/images/avatar/face/eyes-sheet.svg" x="0" y="0" width="300" height="900" />
-    </svg>
-    <g transform="translate(600 0) scale(-1 1)">
-      <svg x="0" y="0" width="300" height="225" viewBox={rowViewBox} preserveAspectRatio="none">
-        <image href="/images/avatar/face/eyes-sheet.svg" x="0" y="0" width="300" height="900" />
-      </svg>
+  const style = Math.max(1, Math.min(4, index + 1));
+  const gradientId = `eye-preview-gradient-${style}`;
+  const gradient = style === 3
+    ? ['#5a7fc0', '#2f4b7c', '#16253f']
+    : style === 4
+      ? ['#f0b85a', '#c98a2e', '#5f3510']
+      : ['#a8703f', '#6b4423', '#3a2112'];
+
+  return <svg viewBox="0 0 200 112" className="mx-auto block h-full w-full" aria-hidden="true">
+    <defs>
+      <radialGradient id={gradientId} cx="36%" cy="28%" r="80%">
+        <stop offset="0%" stopColor={gradient[0]} />
+        <stop offset="62%" stopColor={gradient[1]} />
+        <stop offset="100%" stopColor={gradient[2]} />
+      </radialGradient>
+    </defs>
+    <g transform="translate(58 64)">
+      <EyePreviewShape style={style} gradientId={gradientId} />
+    </g>
+    <g transform="translate(142 64) scale(-1 1)">
+      <EyePreviewShape style={style} gradientId={gradientId} />
     </g>
   </svg>;
+}
+
+function EyePreviewShape({ style, gradientId }: { style: number; gradientId: string }) {
+  const fill = `url(#${gradientId})`;
+  return <>
+    {style === 1 && <>
+      <path d="M-23,-4 Q-23,-26 0,-26 Q23,-26 23,-4 Q23,18 0,18 Q-23,18 -23,-4 Z" fill={fill} />
+      <path d="M-23,-6 Q0,-27 23,-6" fill="none" stroke="#3b2a20" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="-7" cy="-9" r="7.5" fill="#ffffff" opacity="0.94" />
+      <circle cx="7" cy="8" r="3" fill="#ffffff" opacity="0.32" />
+      <path d="M-24,-32 Q0,-40 24,-32" fill="none" stroke="#5b4636" strokeWidth="4.5" strokeLinecap="round" />
+    </>}
+
+    {style === 2 && <>
+      <path d="M-26,-3 Q-26,-28 0,-28 Q26,-28 26,-3 Q26,21 0,21 Q-26,21 -26,-3 Z" fill={fill} />
+      <path d="M-26,-5 Q0,-30 26,-5" fill="none" stroke="#3b2a20" strokeWidth="3" strokeLinecap="round" />
+      <path d="M-22,-24 l-5,-7 M0,-30 l0,-8 M22,-24 l5,-7" fill="none" stroke="#3b2a20" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="-8" cy="-10" r="9" fill="#ffffff" opacity="0.95" />
+      <circle cx="8" cy="7" r="4" fill="#ffffff" opacity="0.85" />
+      <path d="M-24,-34 Q0,-42 24,-34" fill="none" stroke="#5b4636" strokeWidth="4.5" strokeLinecap="round" />
+    </>}
+
+    {style === 3 && <>
+      <path d="M-26,-5 A26,26 0 0 0 26,-5 Z" fill={fill} />
+      <path d="M-28,-5 H28" fill="none" stroke="#1c2c4a" strokeWidth="4.5" strokeLinecap="round" />
+      <circle cx="-8" cy="-1" r="4.5" fill="#ffffff" opacity="0.9" />
+      <path d="M-24,-31 L24,-37" fill="none" stroke="#2c3e66" strokeWidth="4.5" strokeLinecap="round" />
+    </>}
+
+    {style === 4 && <>
+      <path d="M-26,-8 Q-6,-20 22,0 Q4,16 -14,10 Q-24,6 -26,-8 Z" fill={fill} />
+      <path d="M-28,-9 Q-2,-23 24,0" fill="none" stroke="#3a2a12" strokeWidth="3.4" strokeLinecap="round" />
+      <circle cx="-10" cy="-7" r="4" fill="#ffffff" opacity="0.88" />
+      <path d="M-24,-34 Q0,-42 24,-30" fill="none" stroke="#4a3520" strokeWidth="4.5" strokeLinecap="round" />
+    </>}
+  </>;
 }
 
 /** 四款日系線條嘴型預覽，與 ChibiHeadAndHair 的 mouthStyle 一一對應。 */
@@ -349,7 +391,7 @@ export default function CharacterCustomizerModal({
           </button>)}
         </div>}
 
-        <div className="customizer-scroll min-h-0 flex-1 overflow-y-auto pr-0.5">
+        <div className="customizer-scroll min-h-0 flex-1 overflow-y-auto pb-6 pr-0.5">
           {tab === 'wardrobe' ? <div role="tabpanel">
             {wardrobeTab === 'hair' && <div>
               <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x">

@@ -8,6 +8,7 @@ import CanalIslandWalkScene, { type CanalFirework, type CanalFireworkShape } fro
 import OrientationHint from '../ui/OrientationHint';
 import { playFireworkSound } from '../../utils/soundEffects';
 import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
+import type { DailyTreasureSpot } from '../../utils/dailyTreasure';
 
 const PALETTES = [
   ['#ffd166', '#ff8fab', '#ff5d73'],
@@ -17,13 +18,10 @@ const PALETTES = [
 ];
 const SHAPES: CanalFireworkShape[] = ['chrysanthemum', 'willow', 'heart'];
 
-type CanalSeason = 'spring' | 'summer' | 'autumn' | 'winter';
-
-const SEASONS: { value: CanalSeason; icon: string; label: string; theme: WorldTheme }[] = [
-  { value: 'spring', icon: '🌸', label: '春', theme: 'day' },
-  { value: 'summer', icon: '🏮', label: '夏', theme: 'sunset' },
-  { value: 'autumn', icon: '🍁', label: '秋', theme: 'sunset' },
-  { value: 'winter', icon: '❄️', label: '冬', theme: 'night' },
+const MOODS: { value: WorldTheme; icon: string; label: string }[] = [
+  { value: 'day', icon: '☀️', label: '白天' },
+  { value: 'sunset', icon: '🌅', label: '黃昏' },
+  { value: 'night', icon: '🌙', label: '黑夜' },
 ];
 
 export default function CanalIslandWalk({
@@ -42,6 +40,9 @@ export default function CanalIslandWalk({
   onToggleTheme,
   onSetNight,
   onSetTheme,
+  treasureDate = '',
+  collectedTreasureIds = [],
+  onCollectTreasure,
 }: {
   island: Island;
   theme: WorldTheme;
@@ -58,24 +59,29 @@ export default function CanalIslandWalk({
   onToggleTheme?: () => void;
   onSetNight?: () => void;
   onSetTheme?: (theme: WorldTheme) => void;
+  treasureDate?: string;
+  collectedTreasureIds?: string[];
+  onCollectTreasure?: (spot: DailyTreasureSpot) => void;
 }) {
   const [photoMode, setPhotoMode] = useState(false);
-  const [season, setSeason] = useState<CanalSeason>('spring');
   const [bursts, setBursts] = useState<CanalFirework[]>([]);
   const [notice, setNotice] = useState('');
   const [hintDismissed, setHintDismissed] = useState(false);
   const [localDirection, setLocalDirection] = useState<string | null>(null);
+  const [treasureNear, setTreasureNear] = useState(false);
+  const [themeFading, setThemeFading] = useState(false);
   const nextId = useRef(1);
   const timers = useRef<number[]>([]);
-
-  useEffect(() => {
-    if (theme === 'night') setSeason('winter');
-    else if (theme === 'day') setSeason('spring');
-  }, [theme]);
 
   useEffect(() => () => {
     timers.current.forEach((timer) => window.clearTimeout(timer));
   }, []);
+
+  useEffect(() => {
+    if (!themeFading) return;
+    const timer = window.setTimeout(() => setThemeFading(false), 620);
+    return () => window.clearTimeout(timer);
+  }, [themeFading]);
 
   const launchFirework = useCallback(() => {
     if (theme !== 'night') onSetNight?.();
@@ -103,15 +109,17 @@ export default function CanalIslandWalk({
   }, []);
 
   const togglePhoto = useCallback(() => setPhotoMode((value) => !value), []);
-  const chooseSeason = useCallback((next: typeof SEASONS[number]) => {
-    setSeason(next.value);
+  const chooseMood = useCallback((next: WorldTheme) => {
+    if (next === theme) return;
+    setThemeFading(true);
     if (onSetTheme) {
-      onSetTheme(next.theme);
+      onSetTheme(next);
       return;
     }
-    if (next.theme === 'night') onSetNight?.();
+    if (next === 'night') onSetNight?.();
     else if (theme === 'night') onToggleTheme?.();
   }, [onSetNight, onSetTheme, onToggleTheme, theme]);
+  const handleTreasureNearChange = useCallback((near: boolean) => setTreasureNear(near), []);
   const visitedCount = island.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length;
 
   return <section className={`walk-shell canal-walk-shell theme-${theme} ${photoMode ? 'photo-mode' : ''}`} aria-label={`${island.name} 運河觀光漫遊`}>
@@ -133,24 +141,33 @@ export default function CanalIslandWalk({
         onDango={handleDango}
         onBack={onBack}
         showLabels={!photoMode}
+        treasureDate={treasureDate}
+        collectedTreasureIds={collectedTreasureIds}
+        onCollectTreasure={onCollectTreasure}
+        onTreasureNearChange={handleTreasureNearChange}
       />
     </Canvas>
 
-    {!photoMode && <div className="canal-topbar" role="group" aria-label="四季彩運河島控制列">
+    {themeFading && <div className="canal-theme-fade" aria-hidden="true" />}
+
+    {!photoMode && <div className="canal-topbar" role="group" aria-label="運河島時段氛圍控制列">
       <button type="button" className="canal-topbar-back" onClick={onBack}>← 返回</button>
       <span className="canal-topbar-progress" aria-label={`景點打卡 ${visitedCount} / ${island.spots.length}`}>
         📸 <b>{visitedCount}</b>/{island.spots.length}
       </span>
-      <div className="canal-season-capsule" role="group" aria-label="四季切換">
-        {SEASONS.map((option) => <button
+      <div className="canal-season-capsule" role="group" aria-label="時段氛圍切換">
+        {MOODS.map((option) => <button
           key={option.value}
           type="button"
-          className={`canal-season-chip ${season === option.value ? 'active' : ''}`}
-          aria-pressed={season === option.value}
-          aria-label={`切換${option.label}季景色`}
+          className={`canal-season-chip ${theme === option.value ? 'active' : ''}`}
+          aria-pressed={theme === option.value}
+          aria-label={`切換${option.label}氛圍`}
           title={`${option.icon} ${option.label}`}
-          onClick={() => chooseSeason(option)}
-        >{option.icon}</button>)}
+          onClick={() => chooseMood(option.value)}
+        >
+          <span aria-hidden="true">{option.icon}</span>
+          <span className="canal-mood-label">{option.label}</span>
+        </button>)}
       </div>
       <button type="button" className="canal-topbar-icon" onClick={launchFirework} aria-label="施放和風煙火" title="🎆 施放和風煙火">🎆</button>
       <button type="button" className="canal-topbar-icon" onClick={togglePhoto} aria-label="進入網美拍照模式" title="📸 網美拍照模式">📸</button>
@@ -196,8 +213,8 @@ export default function CanalIslandWalk({
       >→</button>
     </div>}
 
-    {mobile && !photoMode && <button type="button" className="mobile-action" aria-label="互動或前往最近的景點" onClick={() => onAction?.()}>
-      ⭕<span>互動</span>
+    {mobile && !photoMode && <button type="button" className={`mobile-action ${treasureNear ? 'is-treasure' : ''}`} aria-label={treasureNear ? '撿取金色寶物' : '互動或前往最近的景點'} onClick={() => onAction?.()}>
+      {treasureNear ? '✨' : '⭕'}<span>{treasureNear ? '撿取寶物' : '互動'}</span>
     </button>}
 
     <OrientationHint className="orientation-hint-walk" />

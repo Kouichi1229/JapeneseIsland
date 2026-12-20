@@ -12,6 +12,8 @@ import { shopByIslandId } from '../../data/islandShops';
 import CharacterModel from './CharacterModel';
 import EasterEggCast, { easterEggSlotsForIsland } from './EasterEggNpc';
 import NpcSpeechBubble from './NpcSpeechBubble';
+import TreasureField, { type TreasureBurstMark } from './TreasureField';
+import { buildDailyTreasureSpots, type DailyTreasureSpot } from '../../utils/dailyTreasure';
 import ShrineWalkFacilities from './ShrineWalkFacilities';
 import KawagoeShrineFacilities from './KawagoeShrineFacilities';
 import { Adventurer, Birds, Clouds, IslandView, NPC_LINES, Ocean, SkyDome, TourBalloons, WORLD_SHARED_MATERIALS, type WorldTheme } from './WorldScene';
@@ -365,6 +367,9 @@ export default function IslandWalkScene({
   onOpenOmikuji,
   onOpenOmamori,
   onEnterKyotoSlope,
+  treasureDate = '',
+  collectedTreasureIds = [],
+  onCollectTreasure,
 }: {
   island: Island;
   theme: WorldTheme;
@@ -391,6 +396,9 @@ export default function IslandWalkScene({
   onOpenOmamori?: () => void;
   /** 在京都島內走進「二年坂・三年坂」傳送光圈時，切換到獨立沙盒場景 */
   onEnterKyotoSlope?: () => void;
+  treasureDate?: string;
+  collectedTreasureIds?: string[];
+  onCollectTreasure?: (spot: DailyTreasureSpot) => void;
 }) {
   const radius = island.radius ?? 3.5;
   const spawn = useMemo(() => {
@@ -432,10 +440,55 @@ export default function IslandWalkScene({
 
   const [ripple, setRipple] = useState<{ key: number; position: [number, number, number] } | null>(null);
   const [npcConversation, setNpcConversation] = useState<{ islandId: string; line: string } | null>(null);
+  const [treasureBursts, setTreasureBursts] = useState<TreasureBurstMark[]>([]);
+  const treasureBurstKey = useRef(0);
   const shop = shopByIslandId[island.id];
   // 京都島的打卡點改用三大景點分區的實際座標，與碰撞箱、步道共用同一份資料。
   const spots = useMemo(() => resolveIslandSpots(island), [island]);
   const eggSlots = useMemo(() => easterEggSlotsForIsland(island, SCALE), [island]);
+
+  const treasureSpots = useMemo<DailyTreasureSpot[]>(() => {
+    if (!treasureDate || !onCollectTreasure) return [];
+    const [spawnX, spawnZ] = islandSpawnPoint(radius);
+    const candidates: { x: number; z: number }[] = [];
+    for (let ring = 1; ring <= 4; ring += 1) {
+      const ringRadius = radius * (0.3 + ring * 0.14);
+      for (let index = 0; index < 18; index += 1) {
+        const angle = (index / 18) * Math.PI * 2 + ring * 0.37;
+        candidates.push({ x: Math.cos(angle) * ringRadius * SCALE, z: Math.sin(angle) * ringRadius * SCALE });
+      }
+    }
+    const blocked = (x: number, z: number) => {
+      const resolved = resolveIslandPosition(island, x / SCALE, z / SCALE, { includeSpots: true });
+      if (Math.hypot(resolved.x - x / SCALE, resolved.z - z / SCALE) > 0.05) return true;
+      return Math.hypot(x - spawnX * SCALE, z - spawnZ * SCALE) < radius * SCALE * 0.32;
+    };
+    return buildDailyTreasureSpots({
+      islandId: island.id,
+      date: treasureDate,
+      candidates,
+      blocked,
+      minGap: 2.6 * SCALE,
+    });
+  }, [island, onCollectTreasure, radius, treasureDate]);
+
+  const visibleTreasureSpots = useMemo(
+    () => treasureSpots.filter((spot) => !collectedTreasureIds.includes(spot.id)),
+    [collectedTreasureIds, treasureSpots],
+  );
+
+  const treasureGroundHeight = useCallback(
+    (x: number, z: number) => islandGroundHeight(island, x / SCALE, z / SCALE) * SCALE,
+    [island],
+  );
+
+  const collectTreasure = useCallback((spot: DailyTreasureSpot) => {
+    setTreasureBursts((current) => [
+      ...current.slice(-2),
+      { key: ++treasureBurstKey.current, position: [spot.x, treasureGroundHeight(spot.x, spot.z) + 0.9, spot.z] },
+    ]);
+    onCollectTreasure?.(spot);
+  }, [onCollectTreasure, treasureGroundHeight]);
 
   const walkTo = useCallback((worldX: number, worldZ: number) => {
     const resolved = resolveIslandPosition(island, worldX / SCALE, worldZ / SCALE, { includeSpots: true });
@@ -492,6 +545,11 @@ export default function IslandWalkScene({
         },
       });
     }
+    for (const spot of visibleTreasureSpots) {
+      const distance = Math.hypot(localX - spot.x / SCALE, localZ - spot.z / SCALE);
+      if (distance >= 1.5) continue;
+      candidates.push({ distance, label: '✨ 撿取寶物', run: () => collectTreasure(spot) });
+    }
     for (const spot of spots) {
       const distance = Math.hypot(localX - spot.offset[0], localZ - spot.offset[1]);
       if (distance >= 3.4) continue;
@@ -506,7 +564,7 @@ export default function IslandWalkScene({
     }
     candidates.sort((a, b) => a.distance - b.distance);
     return candidates[0] ?? null;
-  }, [isKyotoPortalIsland, island, onEnterKyotoSlope, onNpcMessage, onOpenShop, onVisitSpot, radius, shop, spots, walkToSpot]);
+  }, [collectTreasure, isKyotoPortalIsland, island, onEnterKyotoSlope, onNpcMessage, onOpenShop, onVisitSpot, radius, shop, spots, visibleTreasureSpots, walkToSpot]);
 
   const contextLabel = useRef<string | null>(null);
   const reportContextLabel = useCallback((label: string | null) => {
@@ -774,6 +832,13 @@ export default function IslandWalkScene({
       groundHeight={undefined}
       onNpcMessage={onNpcMessage}
       distanceFactor={12}
+    />
+    <TreasureField
+      spots={visibleTreasureSpots}
+      actor={actor}
+      groundHeight={treasureGroundHeight}
+      onCollect={collectTreasure}
+      bursts={treasureBursts}
     />
     {/* 手機觸控模式不掛載地面點擊層：右手滑動轉鏡頭時不會誤觸尋路。 */}
     {!mobile && <GroundClickCatcher radius={radius} onClick={walkTo} />}

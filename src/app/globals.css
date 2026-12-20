@@ -94,6 +94,12 @@
 .unlock-toast>div{display:flex;align-items:center;gap:8px}
 .unlock-toast-btn{background:#facc15;color:#1e293b;border:none;padding:5px 10px;border-radius:8px;font-weight:700;font-size:.82rem;cursor:pointer;text-decoration:none}
 .unlock-toast-close{background:transparent;border:none;color:#cbd5e1;font-size:1.1rem;cursor:pointer}
+/* 每日金色尋寶光點的獲得提示：固定在畫面上方中央，不與右下角互動鈕或選單重疊。 */
+.treasure-toast{position:fixed;top:calc(58px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:95;display:flex;align-items:center;gap:8px;max-width:min(92vw,520px);padding:10px 18px;border-radius:999px;border:1px solid rgba(255,224,150,.7);background:linear-gradient(135deg,rgba(46,33,12,.94),rgba(92,62,18,.94));color:#fff7dc;font-size:.82rem;font-weight:800;letter-spacing:.02em;box-shadow:0 10px 26px rgba(20,12,0,.42),0 0 24px rgba(255,206,84,.28);animation:treasure-toast-in .32s cubic-bezier(.2,.9,.3,1.2) both;pointer-events:none}
+.treasure-toast>span:first-child{font-size:1rem;filter:drop-shadow(0 0 6px rgba(255,214,90,.9))}
+@keyframes treasure-toast-in{0%{opacity:0;transform:translate(-50%,-10px) scale(.94)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+.mobile-action.is-treasure{background:linear-gradient(135deg,#ffe27a,#f0a93c);box-shadow:0 0 18px rgba(255,214,90,.65),0 8px 20px rgba(0,0,0,.3);animation:treasure-action-pulse 1.6s ease-in-out infinite}
+@keyframes treasure-action-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 
 .cosmetic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;margin-top:6px}
 .cosmetic-chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;font-size:.86rem;font-weight:600;text-align:left}
@@ -5479,7 +5485,7 @@ html[data-theme="night-sea"] .flashcard-nav-skip{background:rgba(240,122,99,.16)
   align-items:center;
   gap:6px;
   height:44px;
-  padding:0 calc(8px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left));
+  padding:0 calc(108px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left));
   border-bottom:1px solid rgba(255,255,255,.14);
   background:rgba(12,20,32,.42);
   color:#fff7e8;
@@ -5521,17 +5527,23 @@ html[data-theme="night-sea"] .flashcard-nav-skip{background:rgba(240,122,99,.16)
   background:rgba(8,14,24,.4);
 }
 .canal-season-chip{
-  width:26px;
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
   height:26px;
-  padding:0;
+  padding:0 8px;
   border:0;
-  border-radius:50%;
+  border-radius:999px;
   background:transparent;
-  font-size:13px;
+  color:#fff7e8;
+  font-size:.62rem;
+  font-weight:850;
   line-height:1;
-  opacity:.58;
+  white-space:nowrap;
+  opacity:.62;
   transition:background .15s ease,opacity .15s ease,transform .15s ease;
 }
+.canal-mood-label{font-size:.6rem;letter-spacing:.02em}
 .canal-season-chip:hover{opacity:.9}
 .canal-season-chip.active{background:rgba(255,255,255,.22);opacity:1;box-shadow:0 0 0 1px rgba(255,224,166,.55) inset;transform:scale(1.04)}
 .canal-notice{
@@ -5559,7 +5571,7 @@ html[data-theme="night-sea"] .flashcard-nav-skip{background:rgba(240,122,99,.16)
 .canal-walk-shell.photo-mode .canal-photo-exit{
   position:absolute;
   top:calc(8px + env(safe-area-inset-top));
-  right:calc(8px + env(safe-area-inset-right));
+  right:calc(108px + env(safe-area-inset-right));
   z-index:42;
   justify-self:auto;
   min-height:32px;
@@ -5575,10 +5587,32 @@ html[data-theme="night-sea"] .flashcard-nav-skip{background:rgba(240,122,99,.16)
 }
 .canal-walk-shell.photo-mode .canal-photo-exit:hover{background:rgba(255,255,255,.2)}
 
+@media(max-width:560px){
+  .canal-topbar-progress{display:none}
+}
 @media(max-width:420px){
-  .canal-topbar-back{padding:4px 8px;font-size:.6rem}
-  .canal-season-chip{width:24px;height:24px;font-size:12px}
+  .canal-topbar{gap:4px}
+  .canal-topbar-back{padding:4px 8px;font-size:.58rem}
+  .canal-season-chip{height:24px;padding:0 6px;font-size:.56rem}
+  .canal-mood-label{font-size:.54rem}
   .canal-topbar-icon{width:28px;min-height:28px;font-size:13px}
+}
+@media(max-width:360px){
+  .canal-mood-label{display:none}
+  .canal-season-chip{padding:0 5px}
+}
+/* 切換白天／黃昏／黑夜時，用柔和的暖光淡出遮住天空盒換色的一瞬。 */
+.canal-theme-fade{
+  position:absolute;
+  inset:0;
+  z-index:30;
+  pointer-events:none;
+  background:radial-gradient(circle at 50% 32%,rgba(255,241,205,.55),rgba(22,32,52,.32));
+  animation:canal-theme-fade .62s ease-out both;
+}
+@keyframes canal-theme-fade{
+  0%{opacity:.8}
+  100%{opacity:0}
 }
 
 /* ===================================================================== */

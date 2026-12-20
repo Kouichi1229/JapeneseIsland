@@ -36,8 +36,12 @@ import {
   shirtColorForOutfit,
 } from '../data/cosmetics';
 import { SOUVENIR_IDS } from '../data/islandShops';
+import { localDateKey } from '../utils/dailyTreasure';
 
 const STORAGE_KEY = 'jli-progress';
+/** 每日尋寶進度使用獨立 key（jli-daily-treasure:YYYY-MM-DD），不寫入 jli-progress 存檔欄位。 */
+const TREASURE_STORAGE_PREFIX = 'jli-daily-treasure:';
+const TREASURE_EVENT = 'jli-daily-treasure-updated';
 
 const initial: UserProgress = {
   completedGrammarIds: [],
@@ -133,6 +137,90 @@ function readStoredProgress(): UserProgress | null {
     /* fallback to clean local progress state */
   }
   return null;
+}
+
+/**
+ * 每日尋寶持久化：每天一個獨立 localStorage key，讀取時順手清掉過期日期，
+ * 同一天重新整理不會重複刷取，隔日光點自動重新生成。
+ */
+function readTreasureIds(date: string): string[] {
+  if (typeof window === 'undefined' || !date) return [];
+  try {
+    for (let index = localStorage.length - 1; index >= 0; index -= 1) {
+      const key = localStorage.key(index);
+      if (!key || !key.startsWith(TREASURE_STORAGE_PREFIX)) continue;
+      const storedDate = key.slice(TREASURE_STORAGE_PREFIX.length);
+      if (storedDate !== date && storedDate < date) localStorage.removeItem(key);
+    }
+    const raw = localStorage.getItem(`${TREASURE_STORAGE_PREFIX}${date}`);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeTreasureIds(date: string, ids: string[]) {
+  if (typeof window === 'undefined' || !date) return;
+  try {
+    localStorage.setItem(`${TREASURE_STORAGE_PREFIX}${date}`, JSON.stringify(ids));
+  } catch {
+    /* ignore quota errors */
+  }
+}
+
+export function useDailyTreasure() {
+  const [date, setDate] = useState('');
+  const [collectedIds, setCollectedIds] = useState<string[]>([]);
+  const dateRef = useRef('');
+  const collectedRef = useRef<string[]>([]);
+
+  useEffect(() => {
+    const today = localDateKey();
+    dateRef.current = today;
+    const stored = readTreasureIds(today);
+    collectedRef.current = stored;
+    setDate(today);
+    setCollectedIds(stored);
+  }, []);
+
+  useEffect(() => {
+    const sync = () => {
+      if (!dateRef.current) return;
+      const stored = readTreasureIds(dateRef.current);
+      collectedRef.current = stored;
+      setCollectedIds(stored);
+    };
+    const checkRollover = () => {
+      const today = localDateKey();
+      if (today === dateRef.current) return;
+      dateRef.current = today;
+      const stored = readTreasureIds(today);
+      collectedRef.current = stored;
+      setDate(today);
+      setCollectedIds(stored);
+    };
+    window.addEventListener('storage', sync);
+    window.addEventListener(TREASURE_EVENT, sync);
+    const timer = window.setInterval(checkRollover, 60_000);
+    return () => {
+      window.removeEventListener('storage', sync);
+      window.removeEventListener(TREASURE_EVENT, sync);
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  const collect = useCallback((id: string) => {
+    if (!dateRef.current || collectedRef.current.includes(id)) return;
+    const next = [...collectedRef.current, id];
+    collectedRef.current = next;
+    writeTreasureIds(dateRef.current, next);
+    setCollectedIds(next);
+    window.dispatchEvent(new Event(TREASURE_EVENT));
+  }, []);
+
+  return { date, collectedIds, collect };
 }
 
 export function useProgress() {
@@ -391,6 +479,28 @@ export function useProgress() {
     return true;
   }, [save]);
 
+  /** 免費解鎖任一非活動限定飾品（每日尋寶用）：不扣金幣、冪等。 */
+  const unlockCosmetic = useCallback((id: string): boolean => {
+    const item = COSMETIC_ITEMS.find((entry) => entry.id === id);
+    if (!item || item.eventLimited) return false;
+    if (progressRef.current.unlockedCosmetics.includes(id)) return false;
+    save((value) => (value.unlockedCosmetics.includes(id)
+      ? value
+      : { ...value, unlockedCosmetics: [...value.unlockedCosmetics, id] }));
+    return true;
+  }, [save]);
+
+  /** 免費收錄地方名產（每日尋寶用）：寫入既有伴手禮圖鑑欄位，冪等。 */
+  const grantSouvenir = useCallback((id: string): boolean => {
+    if (!SOUVENIR_IDS.includes(id)) return false;
+    if ((progressRef.current.purchasedSouvenirIds ?? []).includes(id)) return false;
+    save((value) => {
+      const owned = value.purchasedSouvenirIds ?? [];
+      return owned.includes(id) ? value : { ...value, purchasedSouvenirIds: [...owned, id] };
+    });
+    return true;
+  }, [save]);
+
   /** 寫入文化島御朱印（冪等：同 shrineId 不重複寫入），成功才回傳 true。 */
   const collectCulturalGoshuin = useCallback((record: GoshuinRecord): boolean => {
     if (!record.shrineId) return false;
@@ -433,6 +543,8 @@ export function useProgress() {
     setAppearance,
     purchaseCosmetic,
     grantCosmetic,
+    unlockCosmetic,
+    grantSouvenir,
     collectCulturalGoshuin,
     purchaseSouvenir,
     purchaseOmamori,
