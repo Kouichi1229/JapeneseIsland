@@ -311,7 +311,15 @@ html[data-theme="night-sea"] .preview-shop-button:hover{background:#B2A3B5;color
 .character-stage:active{cursor:grabbing}
 .character-stage canvas{touch-action:none;display:block}
 .character-stage-hint{position:absolute;left:8px;bottom:8px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.8);color:#3E3639;font-size:.7rem;font-weight:750;pointer-events:none;box-shadow:0 2px 8px #3e363922}
-html[data-theme="night-sea"] .character-stage{background:radial-gradient(circle at 50% 22%,#26344f,#18233a 70%,#111a2c);border-color:#3b4a63}
+.stage-palette{position:absolute;top:8px;right:8px;z-index:3;display:flex;gap:6px;padding:4px 6px;border-radius:999px;background:rgba(255,255,255,.66);box-shadow:0 2px 8px #3e363922;backdrop-filter:blur(3px)}
+.stage-swatch{width:20px;height:20px;padding:0;border-radius:50%;border:1.5px solid rgba(74,53,37,.32);box-shadow:inset 0 0 0 1px rgba(255,255,255,.75);transition:transform .15s ease,box-shadow .15s ease}
+.stage-swatch:hover{transform:scale(1.14)}
+.stage-swatch.active{box-shadow:0 0 0 2px #fffdf6,0 0 0 4px #b8844f}
+html[data-theme="night-sea"] .stage-palette{background:rgba(15,23,42,.66)}
+html[data-theme="night-sea"] .stage-swatch{border-color:rgba(226,232,240,.5)}
+html[data-theme="night-sea"] .stage-swatch.active{box-shadow:0 0 0 2px #0f172a,0 0 0 4px #a99bea}
+@media(max-width:480px){.stage-swatch{width:17px;height:17px}.stage-palette{gap:5px;padding:3px 5px;top:6px;right:6px}}
+html[data-theme="night-sea"] .character-stage{border-color:#3b4a63}
 html[data-theme="night-sea"] .character-stage-hint{background:rgba(15,23,42,.82);color:#E2E8F0}
 
 /* === Customizer additions === */
@@ -399,7 +407,8 @@ html[data-theme="night-sea"] .souvenir-progress-track{background:#334155}
 .shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
 .shop-item{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:14px;border:1px solid #C3BAAA;background:rgba(255,255,255,.42)}
 .shop-item-head{display:flex;align-items:flex-start;gap:10px}
-.shop-item-icon{font-size:1.9rem;line-height:1}
+.shop-item-preview{flex:none;display:grid;place-items:center;width:58px;height:58px;padding:4px;border-radius:14px;border:1.5px solid #d8cbb4;background:linear-gradient(160deg,#fffaf0,#f3ead9);box-shadow:inset 0 1px 0 #fff}
+.shop-item-preview svg{width:100%;height:100%;display:block}
 .shop-item-kind{margin:0;font-size:.7rem;letter-spacing:.08em;color:#91818A;font-weight:800}
 .shop-item-head h3{margin:2px 0 0;font-size:1rem;color:#2D2926}
 .shop-item-head h3 small{font-size:.75rem;color:#5C5357;font-weight:600}
@@ -5316,6 +5325,8 @@ html[data-theme="night-sea"] .flashcard-nav-skip{background:rgba(240,122,99,.16)
   .customizer-shell .customizer-stage-column h2{margin:0 0 2px!important;font-size:.92rem;padding-right:26px}
   .customizer-shell .customizer-stage-column .character-stage{flex:1;height:auto;min-height:0;margin:0}
   .customizer-shell .customizer-stage-column .character-stage-hint{left:6px;bottom:6px;padding:3px 7px;font-size:.58rem}
+  .customizer-shell .customizer-stage-column .stage-palette{top:4px;right:4px;gap:4px;padding:2px 4px}
+  .customizer-shell .customizer-stage-column .stage-swatch{width:15px;height:15px}
   .customizer-shell .customizer-panel-column{
     display:flex;
     flex:1 1 60%;
