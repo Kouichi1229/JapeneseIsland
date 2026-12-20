@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { islandShops } from '../../data/islandShops';
 import { islands } from '../../data/islands';
-import SouvenirArtwork from './SouvenirArtworks';
+import { SouvenirPreviewSvg } from '../avatar/AvatarUiIcons';
 
 export default function SouvenirCollectionModal({ purchasedIds }: { purchasedIds: string[] }) {
   const owned = new Set(purchasedIds);
@@ -31,7 +31,7 @@ export default function SouvenirCollectionModal({ purchasedIds }: { purchasedIds
       return <article key={shop.souvenir.id} className={`souvenir-card ${got ? 'owned' : 'locked'} ${expanded ? 'expanded' : ''}`}>
         <button type="button" className="souvenir-tile" aria-expanded={expanded} onClick={() => setExpandedId(expanded ? null : shop.souvenir.id)}>
           <div className="souvenir-art">
-            <SouvenirArtwork id={shop.souvenir.id} />
+            <SouvenirPreviewSvg id={shop.souvenir.id} name={shop.souvenir.name} />
             <span className="souvenir-art-index">{String(index + 1).padStart(2, '0')}</span>
             {got
               ? <span className="souvenir-stamp">御買上済</span>

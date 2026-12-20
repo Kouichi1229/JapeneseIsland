@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import type { IslandShop } from '../../data/islandShops';
 import { islands } from '../../data/islands';
+import { HeadwearPreviewSvg, SouvenirPreviewSvg } from '../avatar/AvatarUiIcons';
+import CosmeticThumbnail from '../world/CosmeticThumbnail';
 
 export interface ShopModalProps {
   shop: IslandShop | null;
@@ -97,7 +99,11 @@ export default function ShopModal({
       <div className="shop-grid">
         <article className="shop-item">
           <div className="shop-item-head">
-            <span className="shop-item-icon">{shop.cosmetic.icon}</span>
+            <div className="shop-item-preview">
+              {shop.cosmetic.kind === 'headwear'
+                ? <HeadwearPreviewSvg id={shop.cosmetic.id} name={shop.cosmetic.label} />
+                : <CosmeticThumbnail kind="outfit" value={shop.cosmetic.value} />}
+            </div>
             <div>
               <p className="shop-item-kind">👘 {cosmeticKindLabel}</p>
               <h3>{shop.cosmetic.label}</h3>
@@ -112,7 +118,9 @@ export default function ShopModal({
 
         <article className="shop-item">
           <div className="shop-item-head">
-            <span className="shop-item-icon">{shop.souvenir.emoji}</span>
+            <div className="shop-item-preview">
+              <SouvenirPreviewSvg id={shop.souvenir.id} name={shop.souvenir.name} />
+            </div>
             <div>
               <p className="shop-item-kind">🎁 地方名產</p>
               <h3 lang="ja" className="font-jp">{shop.souvenir.name}<small>（{shop.souvenir.kana}）</small></h3>

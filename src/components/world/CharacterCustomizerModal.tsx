@@ -25,9 +25,67 @@ import {
 import { islandShops } from '../../data/islandShops';
 import CharacterModel from './CharacterModel';
 import CosmeticThumbnail from './CosmeticThumbnail';
+import { CompanionPreviewSvg, HairPreviewSvg, HeadwearPreviewSvg } from '../avatar/AvatarUiIcons';
 import SouvenirCollectionModal from '../shop/SouvenirCollectionModal';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
 import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
+
+/** 展示台背景調色：base 為主要底色，glow／rim 疊出柔和光暈與邊緣。 */
+const STAGE_THEMES = [
+  {
+    id: 'warm',
+    label: '暖米杏色',
+    base: '#efe7d6',
+    glow: '#fdf7e8',
+    rim: '#dccbb2',
+    scene: '#efe7d6',
+    fog: '#f7f0e2',
+  },
+  {
+    id: 'sakura',
+    label: '櫻花粉霧',
+    base: '#fce7f3',
+    glow: '#fff5fa',
+    rim: '#f3c9dd',
+    scene: '#fce7f3',
+    fog: '#fdeff6',
+  },
+  {
+    id: 'matcha',
+    label: '抹茶新綠',
+    base: '#dcfce7',
+    glow: '#f2fff7',
+    rim: '#bfeccd',
+    scene: '#dcfce7',
+    fog: '#eafbf0',
+  },
+  {
+    id: 'sky',
+    label: '晴空水藍',
+    base: '#e0f2fe',
+    glow: '#f4fbff',
+    rim: '#bfe3f7',
+    scene: '#e0f2fe',
+    fog: '#eff9ff',
+  },
+] as const;
+
+type StageThemeId = (typeof STAGE_THEMES)[number]['id'];
+
+const STAGE_THEME_STORAGE_KEY = 'jli-customizer-stage-theme';
+
+function isStageThemeId(value: string | null): value is StageThemeId {
+  return STAGE_THEMES.some((theme) => theme.id === value);
+}
+
+function readStageTheme(): StageThemeId {
+  try {
+    const saved = window.localStorage.getItem(STAGE_THEME_STORAGE_KEY);
+    return isStageThemeId(saved) ? saved : 'warm';
+  } catch {
+    return 'warm';
+  }
+}
 
 function CameraLook() {
   const { camera } = useThree();
@@ -174,7 +232,19 @@ function MouthStyleThumb({ style }: { style: CharacterMouthStyle }) {
   </span>;
 }
 
-function PreviewStage({ appearance, celebrate, mobile }: { appearance: CharacterAppearance; celebrate: number; mobile: boolean }) {
+function PreviewStage({
+  appearance,
+  celebrate,
+  mobile,
+  stageTheme,
+  onStageThemeChange,
+}: {
+  appearance: CharacterAppearance;
+  celebrate: number;
+  mobile: boolean;
+  stageTheme: (typeof STAGE_THEMES)[number];
+  onStageThemeChange: (id: StageThemeId) => void;
+}) {
   const spin = useRef({ current: 0, target: 0, idle: 0 });
   const dragging = useRef(false);
   const lastX = useRef(0);
@@ -201,6 +271,7 @@ function PreviewStage({ appearance, celebrate, mobile }: { appearance: Character
     className="character-stage"
     role="img"
     aria-label="360 度角色換裝預覽台"
+    style={{ background: `radial-gradient(circle at 50% 22%, ${stageTheme.glow}, ${stageTheme.base} 70%, ${stageTheme.rim})` }}
     onPointerDown={onPointerDown}
     onPointerMove={onPointerMove}
     onPointerUp={stop}
@@ -209,6 +280,8 @@ function PreviewStage({ appearance, celebrate, mobile }: { appearance: Character
   >
     <Canvas shadows="percentage" dpr={canvasDpr(mobile)} camera={{ position: [0, 1.15, 3.2], fov: 36 }} gl={canvasGl(mobile)}>
       <CameraLook />
+      <color attach="background" args={[stageTheme.scene]} />
+      <fog attach="fog" args={[stageTheme.fog, 3.6, 8]} />
       <ambientLight intensity={0.5} />
       <hemisphereLight args={['#fff4e0', '#7f9479', 0.8]} />
       <directionalLight castShadow position={[2.4, 3.8, 2.6]} intensity={2.3} shadow-mapSize-width={512} shadow-mapSize-height={512} />
@@ -236,6 +309,18 @@ function PreviewStage({ appearance, celebrate, mobile }: { appearance: Character
       })}
       <ContactShadows position={[0, 0.005, 0]} opacity={0.35} scale={2.4} blur={2.4} far={1.2} resolution={256} color="#33422c" />
     </Canvas>
+    <div className="stage-palette" role="group" aria-label="展示台背景色調" onPointerDown={(event) => event.stopPropagation()}>
+      {STAGE_THEMES.map((theme) => <button
+        key={theme.id}
+        type="button"
+        title={`${theme.label}背景`}
+        aria-label={`${theme.label}背景`}
+        aria-pressed={stageTheme.id === theme.id}
+        className={`stage-swatch ${stageTheme.id === theme.id ? 'active' : ''}`}
+        style={{ background: theme.base }}
+        onClick={() => onStageThemeChange(theme.id)}
+      />)}
+    </div>
     <span className="character-stage-hint">↔ 拖曳環繞展示台，小人會自動面向鏡頭</span>
   </div>;
 }
@@ -265,12 +350,17 @@ export default function CharacterCustomizerModal({
   const [tab, setTab] = useState<'wardrobe' | 'souvenirs'>('wardrobe');
   const [wardrobeTab, setWardrobeTab] = useState<'hair' | 'face' | 'headwear' | 'outfit' | 'pet'>('hair');
   const [celebrate, setCelebrate] = useState(0);
+  const [stageThemeId, setStageThemeId] = useState<StageThemeId>('warm');
   const [saveInput, setSaveInput] = useState('');
   const [saveNotice, setSaveNotice] = useState('');
   const unlockedIds = useMemo(
     () => new Set([...unlockedSet, ...progress.unlockedCosmetics]),
     [unlockedSet, progress.unlockedCosmetics],
   );
+
+  useEffect(() => {
+    setStageThemeId(readStageTheme());
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -280,6 +370,17 @@ export default function CharacterCustomizerModal({
   }, [open]);
 
   if (!open) return null;
+
+  const stageTheme = STAGE_THEMES.find((theme) => theme.id === stageThemeId) ?? STAGE_THEMES[0];
+
+  const chooseStageTheme = (id: StageThemeId) => {
+    setStageThemeId(id);
+    try {
+      window.localStorage.setItem(STAGE_THEME_STORAGE_KEY, id);
+    } catch {
+      // 私密瀏覽模式可能停用 localStorage，色票仍可在本次瀏覽中切換。
+    }
+  };
 
   const update = (next: CharacterAppearance) => {
     onAppearanceChange({ ...next, shirtColor: shirtColorForOutfit(next.outfit) });
@@ -362,7 +463,13 @@ export default function CharacterCustomizerModal({
           </header>
 
           <div className="customizer-stage-wrap">
-            <PreviewStage appearance={appearance} celebrate={celebrate} mobile={mobile} />
+            <PreviewStage
+              appearance={appearance}
+              celebrate={celebrate}
+              mobile={mobile}
+              stageTheme={stageTheme}
+              onStageThemeChange={chooseStageTheme}
+            />
           </div>
         </div>
 
@@ -403,7 +510,7 @@ export default function CharacterCustomizerModal({
                     locked={!unlocked}
                     label={item.label}
                     hint={item.unlockHint}
-                    thumbnail={<CosmeticThumbnail kind="hair" value={item.value} hairColor={hairColorHex} />}
+                    thumbnail={<HairPreviewSvg hairId={item.value} hairColor={hairColorHex} />}
                     onClick={() => unlocked && isHairstyleValue(item.value) && update({ ...appearance, hairStyle: item.value })}
                   />;
                 })}
@@ -470,7 +577,7 @@ export default function CharacterCustomizerModal({
                   label={item.label}
                   hint={item.unlockHint}
                   eventLimited={item.eventLimited}
-                  thumbnail={<CosmeticThumbnail kind="headwear" value={item.value} />}
+                  thumbnail={<HeadwearPreviewSvg id={item.id} name={item.label} />}
                   onClick={() => unlocked && isHeadwearValue(item.value) && update({ ...appearance, headwear: item.value })}
                 />;
               })}
@@ -502,7 +609,7 @@ export default function CharacterCustomizerModal({
                   label={item.label}
                   hint={item.unlockHint}
                   eventLimited={item.eventLimited}
-                  thumbnail={<CosmeticThumbnail kind="pet" value={item.value} />}
+                  thumbnail={<CompanionPreviewSvg id={item.id} name={item.label} />}
                   onClick={() => unlocked && isPetValue(item.value) && update({ ...appearance, pet: item.value })}
                 />;
               })}
