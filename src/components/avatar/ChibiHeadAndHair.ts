@@ -70,10 +70,12 @@ function drawFaceOnCanvas(
   drawBlush(size * 0.74, size * 0.56);
 
   // 2. 左右 100% 鏡像眼睛（優先使用 eyes-sheet.svg）
-  const eyeW = size * 0.18;
-  const eyeH = size * 0.17;
-  const eyeOffsetX = size * 0.165;
-  const eyeY = size * 0.36;
+    // 2. 左右 100% 鏡像眼睛（放大 1.65 倍，解決眼睛太小問題）
+  const eyeW = size * 0.29;      // 原本 0.18 -> 放大到 0.29
+  const eyeH = size * 0.27;      // 原本 0.17 -> 放大到 0.27
+  const eyeOffsetX = size * 0.185; // 眼距配合大眼微調外側一點點
+  const eyeY = size * 0.31;      // 稍微往上提一點點，讓大眼上下置中不壓到腮紅
+
 
   if (eyesImg && eyesImg.naturalWidth > 0 && eyesImg.naturalHeight > 0) {
     const slotH = eyesImg.naturalHeight / 4;
