@@ -52,71 +52,191 @@ function drawFaceOnCanvas(
   size: number,
   eyeIndex: number,
   mouthStyle: ChibiMouthStyle,
-  eyesImg: HTMLImageElement | null
+  _eyesImg?: HTMLImageElement | null
 ) {
   ctx.clearRect(0, 0, size, size);
 
-  // 1. 柔和粉橘漸層腮紅
+  // 1. 柔和粉橘漸層腮紅（位於眼睛斜下方外側）
   const drawBlush = (cx: number, cy: number) => {
     const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, size * 0.085);
-    grad.addColorStop(0, 'rgba(255, 130, 130, 0.45)');
-    grad.addColorStop(1, 'rgba(255, 130, 130, 0)');
+    grad.addColorStop(0, 'rgba(255, 128, 128, 0.5)');
+    grad.addColorStop(1, 'rgba(255, 128, 128, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.arc(cx, cy, size * 0.085, 0, Math.PI * 2);
     ctx.fill();
   };
-    // 1. 柔和粉橘漸層腮紅（配合大眼往兩側與下方微調）
-  drawBlush(size * 0.23, size * 0.58);
-  drawBlush(size * 0.77, size * 0.58);
+  drawBlush(size * 0.21, size * 0.61);
+  drawBlush(size * 0.79, size * 0.61);
 
-  // 2. 比照動森大眼比例：放大眼睛、眼位下移至臉部中線
-  const eyeW = size * 0.34;        // 比照動森超萌大眼寬度
-  const eyeH = size * 0.32;        // 圓潤大眼高度
-  const eyeOffsetX = size * 0.195; // 動森經典微開眼距
-  const eyeY = size * 0.36;        // 下移至臉部正中央水平線（靠近鼻頭高度）
-
-
-
-  if (eyesImg && eyesImg.naturalWidth > 0 && eyesImg.naturalHeight > 0) {
-    const slotH = eyesImg.naturalHeight / 4;
-    const idx = Math.max(0, Math.min(3, eyeIndex));
-    const sy = idx * slotH;
-
-    // 左眼
-    ctx.drawImage(
-      eyesImg,
-      0,
-      sy,
-      eyesImg.naturalWidth,
-      slotH,
-      size * 0.5 - eyeOffsetX - eyeW * 0.5,
-      eyeY,
-      eyeW,
-      eyeH
-    );
-
-    // 右眼（水平鏡像）
+  // 2. 動森同款「大眼距、無眼白、水汪汪高光萌眼」（4 款不同神韻）
+  const drawSingleEye = (isRight: boolean) => {
     ctx.save();
-    ctx.translate(size * 0.5 + eyeOffsetX + eyeW * 0.5, eyeY);
-    ctx.scale(-1, 1);
-    ctx.drawImage(eyesImg, 0, sy, eyesImg.naturalWidth, slotH, 0, 0, eyeW, eyeH);
-    ctx.restore();
-  } else {
-    // 載入中備援大眼
-    const drawFallback = (cx: number, cy: number) => {
-      ctx.fillStyle = '#251917';
+    // 關鍵：拉開眼距（0.215）並下移至臉部中線（0.48），徹底擺脫鬥雞眼感
+    const offsetX = size * 0.215;
+    const eyeY = size * 0.48;
+    ctx.translate(size * 0.5 + (isRight ? offsetX : -offsetX), eyeY);
+    if (isRight) ctx.scale(-1, 1);
+
+    const idx = Math.max(0, Math.min(3, eyeIndex));
+
+    if (idx === 0) {
+      // 款式0：動森經典「元氣水汪汪大圓眼」（深棕漸層＋雙高光）
+      const grad = ctx.createLinearGradient(0, -34, 0, 34);
+      grad.addColorStop(0, '#1f1615');
+      grad.addColorStop(0.65, '#3d2522');
+      grad.addColorStop(1, '#6e423b');
+      ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.ellipse(cx, cy, 20, 25, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 25, 33, 0, 0, Math.PI * 2);
       ctx.fill();
+
+      // 主亮白高光＋小反光點
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(cx - 6, cy - 8, 7, 0, Math.PI * 2);
+      ctx.arc(-8, -11, 9.5, 0, Math.PI * 2);
+      ctx.arc(9, 10, 4.5, 0, Math.PI * 2);
       ctx.fill();
-    };
-    drawFallback(size * 0.5 - eyeOffsetX, eyeY + eyeH * 0.55);
-    drawFallback(size * 0.5 + eyeOffsetX, eyeY + eyeH * 0.55);
+
+      // 眼尾俏皮小睫毛
+      ctx.strokeStyle = '#1f1615';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-22, -10);
+      ctx.lineTo(-31, -16);
+      ctx.stroke();
+
+      // 圓弧可愛眉毛
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, -24, 24, Math.PI * 1.22, Math.PI * 1.78);
+      ctx.stroke();
+    } else if (idx === 1) {
+      // 款式1：動森「溫柔半月笑眼 / 治癒豆豆眼」
+      ctx.fillStyle = '#261a18';
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 23, 27, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-7, -8, 8.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 溫柔微垂八字眉
+      ctx.strokeStyle = '#261a18';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-18, -36);
+      ctx.quadraticCurveTo(0, -40, 16, -32);
+      ctx.stroke();
+    } else if (idx === 2) {
+      // 款式2：帥氣少年「半遮眼平頂萌眼＋劍眉」（就像動森裡戴眼鏡或酷酷小男孩的眼神）
+      const grad = ctx.createLinearGradient(0, -26, 0, 30);
+      grad.addColorStop(0, '#182232');
+      grad.addColorStop(1, '#2563eb');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 2, 25, 0, Math.PI, false); // 下半圓
+      ctx.lineTo(-25, -14);
+      ctx.lineTo(25, -14);
+      ctx.closePath();
+      ctx.fill();
+
+      // 粗黑平直上眼線
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-28, -14);
+      ctx.lineTo(26, -14);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-7, -3, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 帥氣斜劍眉
+      ctx.lineWidth = 5.5;
+      ctx.beginPath();
+      ctx.moveTo(-22, -32);
+      ctx.lineTo(22, -24);
+      ctx.stroke();
+    } else {
+      // 款式3：酷酷狐狸／貓咪「上挑亮眼」
+      const grad = ctx.createLinearGradient(0, -24, 0, 28);
+      grad.addColorStop(0, '#451a03');
+      grad.addColorStop(1, '#f59e0b');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 24, 26, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 上挑貓眼眼線
+      ctx.strokeStyle = '#1c1917';
+      ctx.lineWidth = 6.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-30, -14);
+      ctx.quadraticCurveTo(0, -26, 24, -10);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-6, -6, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 銳利挑眉
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-24, -34);
+      ctx.lineTo(20, -24);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  };
+
+  drawSingleEye(false);
+  drawSingleEye(true);
+
+  // 3. 簡潔可愛線條嘴型（緊貼在粉紅鼻頭正下方）
+  const mx = size * 0.5;
+  const my = size * 0.64;
+  ctx.strokeStyle = '#4a2e2b';
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  if (mouthStyle === 'smile') {
+    ctx.beginPath();
+    ctx.arc(mx, my - 10, 22, Math.PI * 0.2, Math.PI * 0.8);
+    ctx.stroke();
+  } else if (mouthStyle === 'cat') {
+    ctx.beginPath();
+    ctx.arc(mx - 13, my - 6, 13, Math.PI * 0.1, Math.PI * 0.88);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(mx + 13, my - 6, 13, Math.PI * 0.12, Math.PI * 0.9);
+    ctx.stroke();
+  } else if (mouthStyle === 'open') {
+    ctx.fillStyle = '#eb8c8c';
+    ctx.beginPath();
+    ctx.arc(mx, my - 4, 16, 0, Math.PI);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (mouthStyle === 'cool') {
+    ctx.beginPath();
+    ctx.moveTo(mx - 16, my + 2);
+    ctx.quadraticCurveTo(mx, my - 1, mx + 18, my - 4);
+    ctx.stroke();
   }
+}
+
 
   // 3. 嘴型往上提（縮短人中，緊貼粉紅鼻頭正下方）
   const mx = size * 0.5;
