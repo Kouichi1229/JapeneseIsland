@@ -110,8 +110,8 @@ export function eyeIndexForStyle(style: CharacterEyeStyle): number {
 /** CharacterMouthStyle 對應 ChibiHeadAndHair 的 4 款線條嘴型。 */
 export function chibiMouthStyleFor(style: CharacterMouthStyle): 'smile' | 'cat' | 'open' | 'cool' {
   switch (style) {
-    case 2: return 'open';
-    case 3: return 'cat';
+    case 2: return 'cat';
+    case 3: return 'open';
     case 4: return 'cool';
     default: return 'smile';
   }
@@ -125,7 +125,7 @@ export const HAIR_COLOR_OPTIONS: HairColorOption[] = [
 ];
 
 export const SKIN_TONE_HEX: Record<CharacterSkinTone, string> = {
-  porcelain: '#FFE7D6',
+  porcelain: '#FFE6D5',
   warm: '#F3C6A5',
   tan: '#D69A73',
 };
@@ -143,10 +143,10 @@ export const SKIN_TONE_OPTIONS: SkinToneOption[] = [
 ];
 
 export const EYE_STYLE_OPTIONS: FaceStyleOption<CharacterEyeStyle>[] = [
-  { value: 1, label: '圓潤動漫眼', icon: '👁️' },
-  { value: 2, label: '溫柔杏眼', icon: '👁️' },
-  { value: 3, label: '俏皮貓眼', icon: '👁️' },
-  { value: 4, label: '無辜下垂眼', icon: '👁️' },
+  { value: 1, label: '溫柔知性眼', icon: '👁️' },
+  { value: 2, label: '元氣水汪汪眼', icon: '👁️' },
+  { value: 3, label: '帥氣少年眼', icon: '👁️' },
+  { value: 4, label: '酷酷狐狸眼', icon: '👁️' },
 ];
 
 export const EYEBROW_STYLE_OPTIONS: FaceStyleOption<CharacterEyebrowStyle>[] = [
@@ -158,10 +158,10 @@ export const EYEBROW_STYLE_OPTIONS: FaceStyleOption<CharacterEyebrowStyle>[] = [
 ];
 
 export const MOUTH_STYLE_OPTIONS: FaceStyleOption<CharacterMouthStyle>[] = [
-  { value: 1, label: '淺淺微笑', icon: '🙂' },
-  { value: 2, label: '開心張嘴', icon: '😄' },
-  { value: 3, label: '俏皮貓嘴', icon: '😺' },
-  { value: 4, label: '酷酷抿嘴', icon: '😎' },
+  { value: 1, label: '微笑弧線', icon: '🙂' },
+  { value: 2, label: '萌系貓咪嘴', icon: '😺' },
+  { value: 3, label: '元氣小張嘴', icon: '😄' },
+  { value: 4, label: '酷酷微抿嘴', icon: '😎' },
 ];
 
 export const EYE_COLOR_OPTIONS: FaceStyleOption<CharacterEyeColor>[] = [

@@ -25,6 +25,8 @@ function ThumbShell({ children, tint = '#fffaf0' }: { children: React.ReactNode;
 function ChibiHead({ hair }: { hair?: React.ReactNode }) {
   return <g>
     <circle cx="32" cy="35" r="16.5" fill={SKIN} />
+    <circle cx="24" cy="41" r="2.2" fill="#f4a3a3" fillOpacity="0.55" />
+    <circle cx="40" cy="41" r="2.2" fill="#f4a3a3" fillOpacity="0.55" />
     <circle cx="26" cy="37" r="1.35" fill={INK} />
     <circle cx="38" cy="37" r="1.35" fill={INK} />
     <path d="M29 42c1.6 1.3 4.4 1.3 6 0" fill="none" stroke="#c8403f" strokeWidth="1.5" strokeLinecap="round" />
@@ -68,9 +70,10 @@ function HairThumb({ style, color }: { style: CharacterHairstyle; color: string 
       break;
     case 'bob':
       hair = <>
-        <path d="M12 35c0-13 9-21 20-21s20 8 20 21c0 9-4 16-10 18l-3-12H25l-3 12c-6-2-10-9-10-18z" fill={color} />
+        {/* 齊劉海只蓋到眉毛上方，中央露出眼睛與腮紅。 */}
+        <path d="M12 35c0-13 9-21 20-21s20 8 20 21c0 9-4 16-10 18l-3-23H25l-3 23c-6-2-10-9-10-18z" fill={color} />
         <path d="M19 21c4-4 8-5 13-5s9 1 13 5c-4 1-8 2-13 2s-9-1-13-2z" fill={dark} />
-        <path d="M20 21c3 5 7 7 12 7s9-2 12-7c-1 6-2 9-4 11-2-3-5-5-8-5s-6 2-8 5c-2-2-3-5-4-11z" fill={color} />
+        <path d="M20 20c3 4 7 6 12 6s9-2 12-6c-1 4-2 6-4 7-2-2-5-3-8-3s-6 1-8 3c-2-1-3-3-4-7z" fill={color} />
       </>;
       break;
     case 'ponytail':
