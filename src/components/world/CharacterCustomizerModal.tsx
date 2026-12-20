@@ -26,6 +26,7 @@ import { islandShops } from '../../data/islandShops';
 import CharacterModel from './CharacterModel';
 import CosmeticThumbnail from './CosmeticThumbnail';
 import { CompanionPreviewSvg, HairPreviewSvg, HeadwearPreviewSvg } from '../avatar/AvatarUiIcons';
+import { AppleCandyHairpinPreview } from './CanalYataiArt';
 import SouvenirCollectionModal from '../shop/SouvenirCollectionModal';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
 import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
@@ -577,7 +578,9 @@ export default function CharacterCustomizerModal({
                   label={item.label}
                   hint={item.unlockHint}
                   eventLimited={item.eventLimited}
-                  thumbnail={<HeadwearPreviewSvg id={item.id} name={item.label} />}
+                  thumbnail={item.id === 'headwear:apple-candy-hairpin'
+                    ? <AppleCandyHairpinPreview />
+                    : <HeadwearPreviewSvg id={item.id} name={item.label} />}
                   onClick={() => unlocked && isHeadwearValue(item.value) && update({ ...appearance, headwear: item.value })}
                 />;
               })}

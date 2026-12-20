@@ -16,6 +16,14 @@ import { NIGHT_AMBER, NIGHT_FOG } from './nightLighting';
 import { createRandomAppearance } from '../../data/cosmetics';
 import { playDangoChime } from '../../utils/soundEffects';
 import {
+  YATAI_FOOD_INFO,
+  YATAI_SHOPKEEPER_APPEARANCE,
+  YataiFoodDisplay,
+  YataiLantern,
+  YataiNoren,
+  type YataiFoodId,
+} from './CanalYataiArt';
+import {
   CANAL_BRIDGES,
   CANAL_CORNER_RADIUS,
   CANAL_HALF_LENGTH,
@@ -73,7 +81,7 @@ export type CanalFirework = {
 };
 
 type YataiStall = {
-  id: 'dango' | 'takoyaki' | 'apple' | 'yakisoba';
+  id: YataiFoodId;
   x: number;
   z: number;
   side: number;
@@ -879,7 +887,7 @@ function Yatai({ stall, theme, active, onBuy, showLabel }: {
 }) {
   const night = theme === 'night';
   const { x, z, side, color } = stall;
-  return <group position={[x, WALK_Y, z]} rotation={[0, side > 0 ? -Math.PI / 2 : Math.PI / 2, 0]}>
+  return <group position={[x, WALK_Y, z]} rotation={[0, side > 0 ? Math.PI / 2 : -Math.PI / 2, 0]}>
     <mesh position={[0, 0.55, 0]} castShadow>
       <boxGeometry args={[2.4, 1.1, 1.0]} />
       <meshStandardMaterial color="#b98b58" roughness={0.94} flatShading />
@@ -888,59 +896,43 @@ function Yatai({ stall, theme, active, onBuy, showLabel }: {
       <boxGeometry args={[2.7, 0.12, 1.3]} />
       <meshStandardMaterial color="#8d4a38" roughness={0.9} flatShading />
     </mesh>
-    <mesh position={[0, 2.1, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
-      <coneGeometry args={[2.0, 0.55, 4]} />
+    <mesh position={[0, 2.4, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+      <coneGeometry args={[1.55, 0.55, 4]} />
       <meshStandardMaterial color={color} roughness={0.85} flatShading />
     </mesh>
     {[-1.15, 1.15].map((px) => <mesh key={px} position={[px, 1.62, 0]}>
       <cylinderGeometry args={[0.06, 0.07, 2.1, 5]} />
       <meshStandardMaterial color="#7c5236" roughness={0.92} />
     </mesh>)}
-    <mesh position={[0, 1.66, 0.52]}>
-      <boxGeometry args={[2.3, 0.62, 0.04]} />
-      <meshStandardMaterial color="#f4ead7" roughness={0.9} />
+    {/* 三片式日式暖簾：奶油和紙、紅藍染邊、毛筆字與朱紅落款。 */}
+    <group position={[0, 1.55, 1.45]}>
+      <YataiNoren id={stall.id} />
+    </group>
+    <mesh position={[0, 2.17, 1.05]} rotation={[Math.PI / 2, 0, 0]}>
+      <cylinderGeometry args={[0.03, 0.03, 0.9, 5]} />
+      <meshStandardMaterial color="#5c4027" roughness={0.9} />
     </mesh>
-    {[-0.72, 0.72].map((px) => <mesh key={px} position={[px, 1.94, 0.62]}>
-      <sphereGeometry args={[0.16, 8, 6]} />
-      <meshStandardMaterial color={night ? '#ffe9c4' : '#fff0c8'} emissive={NIGHT_AMBER} emissiveIntensity={night ? 1.9 : 0.4} />
+    {/* 屋簷兩側暖黃提燈，黑夜模式會亮起暖光。 */}
+    {[-1, 1].map((side) => <mesh key={`lamp-rod-${side}`} position={[side * 1.22, 2.1, 0]} rotation={[0, 0, Math.PI / 2]}>
+      <cylinderGeometry args={[0.018, 0.018, 0.36, 5]} />
+      <meshStandardMaterial color="#5c4027" roughness={0.9} />
     </mesh>)}
-    {stall.id === 'dango' && <group position={[0, 1.27, 0.2]}>
-      <mesh><cylinderGeometry args={[0.24, 0.24, 0.07, 10]} /><meshStandardMaterial color="#f6ead2" roughness={0.8} /></mesh>
-      {[[-0.09, '#f6b8c8'], [0, '#fff3e0'], [0.09, '#b7d8a0']].map(([dx, tone]) => <mesh key={String(dx)} position={[Number(dx), 0.07, 0]}>
-        <sphereGeometry args={[0.075, 8, 6]} />
-        <meshStandardMaterial color={String(tone)} roughness={0.75} />
-      </mesh>)}
-    </group>}
-    {stall.id === 'takoyaki' && <group position={[0, 1.27, 0.2]}>
-      <mesh><boxGeometry args={[0.5, 0.06, 0.34]} /><meshStandardMaterial color="#5c3f2c" roughness={0.9} /></mesh>
-      {[[-0.13, -0.07], [0, -0.07], [0.13, -0.07], [-0.07, 0.07], [0.07, 0.07]].map(([dx, dz]) => <mesh key={`${dx}-${dz}`} position={[dx, 0.07, dz]}>
-        <sphereGeometry args={[0.07, 8, 6]} />
-        <meshStandardMaterial color="#c98a45" roughness={0.8} />
-      </mesh>)}
-    </group>}
-    {stall.id === 'apple' && <group position={[0, 1.27, 0.2]}>
-      <mesh><cylinderGeometry args={[0.2, 0.2, 0.06, 10]} /><meshStandardMaterial color="#f6ead2" roughness={0.8} /></mesh>
-      {[-0.1, 0.1].map((dx) => <group key={dx} position={[dx, 0.16, 0]}>
-        <mesh><cylinderGeometry args={[0.015, 0.015, 0.2, 5]} /><meshStandardMaterial color="#c9a06a" /></mesh>
-        <mesh position={[0, 0.15, 0]}><sphereGeometry args={[0.1, 10, 8]} /><meshStandardMaterial color="#d93a2b" roughness={0.35} metalness={0.2} emissive="#7a1a12" emissiveIntensity={0.35} /></mesh>
-      </group>)}
-    </group>}
-    {stall.id === 'yakisoba' && <group position={[0, 1.27, 0.2]}>
-      <mesh><cylinderGeometry args={[0.26, 0.26, 0.06, 12]} /><meshStandardMaterial color="#4a4a4f" roughness={0.7} metalness={0.4} /></mesh>
-      <mesh position={[0, 0.06, 0]} scale={[1, 0.3, 1]}><sphereGeometry args={[0.22, 10, 8]} /><meshStandardMaterial color="#9c6a35" roughness={0.85} /></mesh>
-      {[-0.08, 0.02, 0.1].map((dx) => <mesh key={dx} position={[dx, 0.11, 0.03]}>
-        <boxGeometry args={[0.05, 0.015, 0.05]} />
-        <meshStandardMaterial color="#5f9a4e" />
-      </mesh>)}
-    </group>}
-    <Html position={[0, 2.72, 0]} center distanceFactor={16} zIndexRange={[10, 0]} style={{ pointerEvents: showLabel ? 'auto' : 'none' }}>
+    <YataiLantern x={-1.38} night={night} />
+    <YataiLantern x={1.38} night={night} />
+    {/* 攤位檯面的 Low-Poly 實體美食展示盤。 */}
+    <YataiFoodDisplay id={stall.id} />
+    {/* 站在攤位後方的頭巾屋台老闆。 */}
+    <group position={[0, 0, -0.76]} scale={0.92}>
+      <CharacterModel appearance={YATAI_SHOPKEEPER_APPEARANCE[stall.id]} showPet={false} />
+    </group>
+    {showLabel && <Html position={[0, 2.72, 0]} center distanceFactor={16} zIndexRange={[10, 0]} style={{ pointerEvents: 'auto' }}>
       <button type="button" className={`canal-yatai-sign ${active ? 'active' : ''}`} onClick={(event) => { event.stopPropagation(); onBuy(); }}>
         {stall.emoji} {stall.name}屋台
       </button>
-    </Html>
+    </Html>}
     {active && showLabel && <Html position={[0, 3.3, 0]} center distanceFactor={13} zIndexRange={[11, 0]}>
       <button type="button" className="canal-yatai-prompt" onClick={(event) => { event.stopPropagation(); onBuy(); }}>
-        {stall.emoji} 靠近互動：{stall.name}（免費）
+        {stall.emoji} {YATAI_FOOD_INFO[stall.id].tasteLabel}（免費試吃）
       </button>
     </Html>}
   </group>;
@@ -1276,95 +1268,201 @@ function GroundClickCatcher({ onClick }: { onClick: (x: number, z: number) => vo
   </mesh>;
 }
 
-function CanalAdventurer({ actor, moving, direction, appearance, pose, celebrate }: {
+function PicnicMat() {
+  const texture = useMemo(() => {
+    if (typeof document === 'undefined') return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.fillStyle = '#fffaf2';
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillStyle = 'rgba(205,60,65,.55)';
+    for (let x = 0; x < 256; x += 64) ctx.fillRect(x, 0, 32, 256);
+    for (let y = 0; y < 256; y += 64) ctx.fillRect(0, y, 256, 32);
+    const map = new THREE.CanvasTexture(canvas);
+    map.wrapS = THREE.RepeatWrapping;
+    map.wrapT = THREE.RepeatWrapping;
+    map.repeat.set(3, 2);
+    map.colorSpace = THREE.SRGBColorSpace;
+    return map;
+  }, []);
+  useEffect(() => () => texture?.dispose(), [texture]);
+  return <mesh rotation={[-Math.PI / 2, 0, 0.08]} position={[0.34, 0.018, 0.22]} receiveShadow>
+    <planeGeometry args={[1.75, 1.2]} />
+    <meshStandardMaterial map={texture ?? undefined} color={texture ? '#ffffff' : '#f3cfc9'} roughness={0.95} side={THREE.DoubleSide} />
+  </mesh>;
+}
+
+function PicnicBento() {
+  return <group position={[0.62, 0.03, 0.34]} rotation={[0, -0.24, 0]}>
+    {/* 雙層漆器便當盒 */}
+    <mesh position={[0, 0.055, 0]} castShadow>
+      <boxGeometry args={[0.4, 0.11, 0.3]} />
+      <meshStandardMaterial color="#8f2f2f" roughness={0.42} />
+    </mesh>
+    <mesh position={[0, 0.165, 0]} castShadow>
+      <boxGeometry args={[0.36, 0.11, 0.27]} />
+      <meshStandardMaterial color="#b23a3a" roughness={0.4} />
+    </mesh>
+    <mesh position={[0, 0.225, 0]}>
+      <boxGeometry args={[0.37, 0.014, 0.28]} />
+      <meshStandardMaterial color="#f4d58a" roughness={0.35} metalness={0.25} />
+    </mesh>
+    {/* 上層：白飯、鮭魚、玉子燒與綠葉 */}
+    <mesh position={[-0.09, 0.245, 0.02]} scale={[1, 0.3, 0.9]}>
+      <sphereGeometry args={[0.085, 10, 8]} />
+      <meshStandardMaterial color="#fff8ea" roughness={0.85} flatShading />
+    </mesh>
+    <mesh position={[0.08, 0.25, 0.01]} rotation={[0, 0.3, 0]} scale={[1.25, 0.35, 0.8]}>
+      <sphereGeometry args={[0.075, 10, 8]} />
+      <meshStandardMaterial color="#ef8a6a" roughness={0.6} flatShading />
+    </mesh>
+    <mesh position={[-0.09, 0.255, -0.08]}>
+      <boxGeometry args={[0.1, 0.035, 0.06]} />
+      <meshStandardMaterial color="#f2cf62" roughness={0.6} flatShading />
+    </mesh>
+    <mesh position={[0.11, 0.255, -0.09]} rotation={[0, 0.4, 0]}>
+      <boxGeometry args={[0.06, 0.02, 0.05]} />
+      <meshStandardMaterial color="#6aa34f" roughness={0.7} flatShading />
+    </mesh>
+    {/* 下層露出的和菓子與竹籤 */}
+    <mesh position={[0.2, 0.07, 0.08]} scale={[1, 0.5, 1]}>
+      <sphereGeometry args={[0.045, 8, 6]} />
+      <meshStandardMaterial color="#f4b6c2" roughness={0.6} flatShading />
+    </mesh>
+  </group>;
+}
+
+function PicnicTea() {
+  return <group position={[0.26, 0.03, 0.08]}>
+    <mesh castShadow>
+      <cylinderGeometry args={[0.065, 0.055, 0.09, 12]} />
+      <meshStandardMaterial color="#6f9e57" roughness={0.58} flatShading />
+    </mesh>
+    <mesh position={[0, 0.046, 0]} rotation={[Math.PI / 2, 0, 0]}>
+      <cylinderGeometry args={[0.052, 0.052, 0.008, 12]} />
+      <meshStandardMaterial color="#b6d38f" roughness={0.24} metalness={0.05} />
+    </mesh>
+    <mesh position={[0.075, 0.01, 0]} rotation={[0, 0, Math.PI / 2]}>
+      <torusGeometry args={[0.032, 0.008, 5, 12]} />
+      <meshStandardMaterial color="#5f8f4b" roughness={0.6} />
+    </mesh>
+  </group>;
+}
+
+function TastingHearts({ tasteKey }: { tasteKey: number }) {
+  const group = useRef<THREE.Group>(null);
+  const geometry = useMemo(() => {
+    const shape = new THREE.Shape();
+    shape.moveTo(0, 0.18);
+    shape.bezierCurveTo(0.16, 0.4, 0.46, 0.24, 0.24, 0.02);
+    shape.bezierCurveTo(0.14, -0.08, 0, -0.18, 0, -0.28);
+    shape.bezierCurveTo(0, -0.18, -0.14, -0.08, -0.24, 0.02);
+    shape.bezierCurveTo(-0.46, 0.24, -0.16, 0.4, 0, 0.18);
+    return new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: true, bevelSize: 0.018, bevelThickness: 0.018, bevelSegments: 1, steps: 1 });
+  }, []);
+  const material = useMemo(() => new THREE.MeshStandardMaterial({
+    color: '#ff7d9c',
+    emissive: '#ff4d79',
+    emissiveIntensity: 1.8,
+    roughness: 0.36,
+    transparent: true,
+    opacity: 0.96,
+    depthWrite: false,
+    toneMapped: false,
+  }), []);
+  useEffect(() => () => { geometry.dispose(); material.dispose(); }, [geometry, material]);
+  const start = useRef(-1);
+  const lastKey = useRef(-1);
+  useFrame(({ clock }) => {
+    const time = clock.elapsedTime;
+    if (tasteKey !== lastKey.current) {
+      lastKey.current = tasteKey;
+      start.current = time;
+    }
+    const elapsed = start.current >= 0 ? time - start.current : 99;
+    const active = elapsed >= 0 && elapsed < 1.9;
+    if (!group.current) return;
+    group.current.visible = active;
+    if (!active) return;
+    group.current.children.forEach((child, index) => {
+      const life = Math.min(1, Math.max(0, (elapsed - index * 0.07) / 1.25));
+      child.position.set(
+        Math.sin(index * 2.3 + elapsed * 3.1) * (0.16 + life * 0.14),
+        0.1 + life * 0.8,
+        Math.cos(index * 1.7 + elapsed * 2.6) * 0.16,
+      );
+      child.scale.setScalar(0.02 + Math.sin(life * Math.PI) * 0.15);
+      child.rotation.z = Math.sin(elapsed * 2.2 + index) * 0.45;
+    });
+  });
+  return <group ref={group} position={[0, 1.28, 0.1]} visible={false}>
+    {[0, 1, 2, 3, 4].map((index) => <mesh key={index} geometry={geometry} material={material} />)}
+  </group>;
+}
+
+function CanalAdventurer({ actor, moving, direction, appearance, pose, celebrate, heldFood, tasting, photoMode }: {
   actor: React.MutableRefObject<THREE.Vector3>;
   moving: React.MutableRefObject<boolean>;
   direction: React.MutableRefObject<number>;
   appearance: CharacterAppearance;
   pose: CanalPose;
   celebrate: number;
+  heldFood: YataiFoodId | null;
+  tasting: { id: YataiFoodId; key: number } | null;
+  photoMode: boolean;
 }) {
   const root = useRef<THREE.Group>(null);
   const state = useRef({ moving: false });
-  useFrame(({ clock }) => {
+  const { camera } = useThree();
+  const faceFront = Boolean(tasting) || photoMode || pose !== 'none' || (Boolean(heldFood) && !moving.current);
+  useFrame(({ clock }, delta) => {
     if (!root.current) return;
     const time = clock.elapsedTime;
     state.current.moving = moving.current;
     root.current.position.copy(actor.current);
     root.current.position.y += moving.current ? Math.abs(Math.sin(time * 11)) * 0.04 : 0;
-    if (pose === 'cheer' && !moving.current) root.current.position.y += Math.abs(Math.sin(time * 4.4)) * 0.14;
-    root.current.rotation.y = moving.current ? direction.current : Math.sin(time * 0.3) * 0.2;
+    if (pose === 'cheer' && !moving.current) root.current.position.y += Math.abs(Math.sin(time * 4.4)) * 0.1;
+    if (faceFront) {
+      // 試吃與拍照時面向鏡頭，方便拍下正臉與手上的美食。
+      const target = Math.atan2(camera.position.x - actor.current.x, camera.position.z - actor.current.z);
+      root.current.rotation.y = THREE.MathUtils.damp(root.current.rotation.y, target, 7, delta);
+    } else {
+      root.current.rotation.y = moving.current ? direction.current : Math.sin(time * 0.3) * 0.2;
+    }
   });
   return <group ref={root}>
     <group rotation={[0, 0, pose === 'peace' ? 0.07 : 0]}>
-      <CharacterModel appearance={appearance} stateRef={state} pose={pose} celebrate={celebrate} />
+      <CharacterModel
+        appearance={appearance}
+        stateRef={state}
+        pose={pose}
+        celebrate={celebrate}
+        heldFood={heldFood}
+        tasteKey={tasting?.key ?? 0}
+      />
     </group>
-    {pose === 'peace' && <group position={[0.46, 1.34, 0.08]}>
-      {/* 發光金色 ✌️ 勝利小徽章 */}
-      <mesh>
-        <sphereGeometry args={[0.12, 12, 10]} />
-        <meshStandardMaterial color="#ffe08a" emissive="#ffc23c" emissiveIntensity={2.2} metalness={0.7} roughness={0.25} toneMapped={false} />
-      </mesh>
-      <mesh position={[0, 0.02, 0.06]} rotation={[0, 0, 0.42]}>
-        <boxGeometry args={[0.035, 0.16, 0.02]} />
-        <meshStandardMaterial color="#fff3c4" emissive="#ffd35c" emissiveIntensity={2.6} toneMapped={false} />
-      </mesh>
-      <mesh position={[0, 0.02, 0.06]} rotation={[0, 0, -0.42]}>
-        <boxGeometry args={[0.035, 0.16, 0.02]} />
-        <meshStandardMaterial color="#fff3c4" emissive="#ffd35c" emissiveIntensity={2.6} toneMapped={false} />
-      </mesh>
-      <Html position={[0, 0.3, 0]} center distanceFactor={9} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
-        <span className="canal-pose-face">^ ^</span>
-      </Html>
-    </group>}
     {pose === 'cheer' && <group position={[0, 1.26, 0.26]}>
       {[-0.14, 0.14].map((x) => <mesh key={x} position={[x, 0, 0]}>
         <octahedronGeometry args={[0.07, 0]} />
         <meshStandardMaterial color="#fff3a8" emissive="#ffd34a" emissiveIntensity={2.4} toneMapped={false} />
       </mesh>)}
-      <Html position={[0, 0.32, 0]} center distanceFactor={9} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
-        <span className="canal-pose-face">★ ★</span>
+    </group>}
+    {pose === 'sit' && <>
+      <PicnicMat />
+      <PicnicBento />
+      <PicnicTea />
+    </>}
+    {tasting && <>
+      <TastingHearts tasteKey={tasting.key} />
+      <Html position={[0, 1.95, 0.28]} center distanceFactor={10} zIndexRange={[12, 0]} style={{ pointerEvents: 'none' }}>
+        <span className="whitespace-nowrap rounded-full border-2 border-white bg-rose-50/95 px-3 py-1 text-sm font-black text-rose-500 shadow-[0_8px_24px_rgba(255,120,150,.45)]">
+          {YATAI_FOOD_INFO[tasting.id].onomatopoeia}
+        </span>
       </Html>
-    </group>}
-    {pose === 'sit' && <group position={[0.82, 0.02, 0.2]}>
-      {/* 和風野餐墊＋抹茶壺＋三色糰子 */}
-      <mesh rotation={[-Math.PI / 2, 0, 0.12]} position={[0, 0.02, 0]}>
-        <planeGeometry args={[1.45, 1.0]} />
-        <meshStandardMaterial color="#f4e7cf" roughness={0.95} side={THREE.DoubleSide} />
-      </mesh>
-      {[-0.36, 0.36].map((dx) => [-0.24, 0.24].map((dz) => <mesh key={`${dx}-${dz}`} rotation={[-Math.PI / 2, 0, 0.12]} position={[dx, 0.026, dz]}>
-        <planeGeometry args={[0.28, 0.24]} />
-        <meshStandardMaterial color="#d96f6f" roughness={0.95} side={THREE.DoubleSide} />
-      </mesh>))}
-      <group position={[-0.34, 0.1, -0.18]}>
-        <mesh position={[0, 0.11, 0]}>
-          <cylinderGeometry args={[0.11, 0.13, 0.22, 10]} />
-          <meshStandardMaterial color="#5f8f6b" roughness={0.7} />
-        </mesh>
-        <mesh position={[0, 0.23, 0]}>
-          <cylinderGeometry args={[0.09, 0.09, 0.03, 10]} />
-          <meshStandardMaterial color="#4a7a56" roughness={0.7} />
-        </mesh>
-        <mesh position={[0.15, 0.16, 0]} rotation={[0, 0, -0.9]}>
-          <cylinderGeometry args={[0.025, 0.03, 0.16, 6]} />
-          <meshStandardMaterial color="#5f8f6b" roughness={0.7} />
-        </mesh>
-        <mesh position={[0.11, 0.2, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.08, 0.018, 5, 14]} />
-          <meshStandardMaterial color="#4a7a56" roughness={0.7} />
-        </mesh>
-      </group>
-      <group position={[0.3, 0.06, 0.14]}>
-        <mesh>
-          <cylinderGeometry args={[0.17, 0.17, 0.035, 12]} />
-          <meshStandardMaterial color="#f6ead2" roughness={0.85} />
-        </mesh>
-        {[[-0.06, '#f6b8c8'], [0, '#fff3e0'], [0.06, '#b7d8a0']].map(([dx, tone]) => <mesh key={String(dx)} position={[Number(dx), 0.06, 0]}>
-          <sphereGeometry args={[0.06, 8, 6]} />
-          <meshStandardMaterial color={String(tone)} roughness={0.8} />
-        </mesh>)}
-      </group>
-    </group>}
+    </>}
   </group>;
 }
 
@@ -1387,6 +1485,9 @@ export default function CanalIslandWalkScene({
   onDango,
   onBack,
   showLabels = true,
+  photoMode = false,
+  heldFood = null,
+  tasting = null,
   treasureDate = '',
   collectedTreasureIds = [],
   onCollectTreasure,
@@ -1405,9 +1506,12 @@ export default function CanalIslandWalkScene({
   pose?: CanalPose;
   fireworks?: CanalFirework[];
   onFireworkDone?: (id: number) => void;
-  onDango?: () => void;
+  onDango?: (id: YataiFoodId) => void;
   onBack: () => void;
   showLabels?: boolean;
+  photoMode?: boolean;
+  heldFood?: YataiFoodId | null;
+  tasting?: { id: YataiFoodId; key: number } | null;
   treasureDate?: string;
   collectedTreasureIds?: string[];
   onCollectTreasure?: (spot: DailyTreasureSpot) => void;
@@ -1481,7 +1585,7 @@ export default function CanalIslandWalkScene({
     setCelebrate((value) => value + 1);
     playDangoChime();
     onNpcMessage(stall.line);
-    onDango?.();
+    onDango?.(stall.id);
   }, [onDango, onNpcMessage]);
 
   const walkTo = useCallback((x: number, z: number) => {
@@ -1693,6 +1797,10 @@ export default function CanalIslandWalkScene({
 
   return <>
     <SmoothCanalAtmosphere theme={theme} mobile={mobile} />
+    {photoMode && <>
+      <ambientLight intensity={0.34} color="#fff6e6" />
+      <directionalLight position={[6, 9, 8]} intensity={0.85} color="#fff1d6" />
+    </>}
     <Ocean theme={theme} mobile={mobile} y={-28} />
     <Clouds theme={theme} />
     <Birds />
@@ -1731,8 +1839,8 @@ export default function CanalIslandWalkScene({
       onBuy={() => buyYatai(stall)}
       showLabel={showLabels}
     />)}
-    {ROAMERS.map((_, index) => <TouristNpc key={`roamer-${index}`} index={index} near={nearNpc === `roam-${index}`} />)}
-    <EasterEggCast islandId={island.id} slots={CANAL_EGG_SLOTS} player={actor} groundHeight={getCanalTerrainHeight} onNpcMessage={onNpcMessage} bubbleDistance={2.2} distanceFactor={12} />
+    {ROAMERS.map((_, index) => <TouristNpc key={`roamer-${index}`} index={index} near={showLabels && nearNpc === `roam-${index}`} />)}
+    <EasterEggCast islandId={island.id} slots={CANAL_EGG_SLOTS} player={actor} groundHeight={getCanalTerrainHeight} onNpcMessage={onNpcMessage} bubbleDistance={photoMode ? 0 : 2.2} distanceFactor={12} />
     <TreasureField
       spots={visibleTreasureSpots}
       actor={actor}
@@ -1748,7 +1856,7 @@ export default function CanalIslandWalkScene({
     />)}
     {fireworks.map((burst) => <FireworkBurst key={burst.id} data={burst} onDone={onFireworkDone ?? (() => undefined)} />)}
     <GroundClickCatcher onClick={walkTo} />
-    <CanalAdventurer actor={actor} moving={moving} direction={direction} appearance={appearance} pose={pose} celebrate={celebrate} />
+    <CanalAdventurer actor={actor} moving={moving} direction={direction} appearance={appearance} pose={pose} celebrate={celebrate} heldFood={heldFood} tasting={tasting} photoMode={photoMode} />
     {ripple && <ClickRipple key={ripple.key} position={ripple.position} />}
   </>;
 }

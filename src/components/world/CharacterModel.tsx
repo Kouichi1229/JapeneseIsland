@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
@@ -13,6 +13,7 @@ import type {
   CharacterPose,
 } from '../../types';
 import { CharacterClothing } from './characterArt';
+import { YataiFoodModel, type YataiFoodId } from './CanalYataiArt';
 import {
   chibiMouthStyleFor,
   eyeIndexForStyle,
@@ -77,82 +78,42 @@ function chibiBeltColor(outfit: CharacterOutfit) {
   }
 }
 
+type ChibiLimb = {
+  group: THREE.Group;
+  side: -1 | 1;
+  kind: 'arm' | 'leg';
+  pivot: THREE.Vector3;
+  length: number;
+};
+
 type ChibiBodyResult = {
   object: THREE.Object3D;
   headCenter: THREE.Vector3;
   headRadius: number;
   height: number;
   headStartY: number;
+  limbs: ChibiLimb[];
+  rightArm: ChibiLimb | null;
 };
 
-/**
- * chibi-base.glb 只有一個硬邊多邊形素體網格；依三角形質心高度把頭部三角形拆到獨立網格，
- * 只隱藏該頭部網格，身體、四肢與服裝幾何完全不動。
- */
-function hideBaseHeadTriangles(mesh: THREE.Mesh, headStartY: number): void {
-  const geometry = mesh.geometry;
-  const position = geometry.getAttribute('position');
-  const index = geometry.getIndex();
-  const triangleCount = index ? index.count / 3 : position.count / 3;
-  const bodyIndices: number[] = [];
-  const headIndices: number[] = [];
-  const a = new THREE.Vector3();
-  const b = new THREE.Vector3();
-  const c = new THREE.Vector3();
+type Bucket = {
+  position: number[];
+  normal: number[];
+  uv: number[];
+  color: number[];
+};
 
-  for (let triangle = 0; triangle < triangleCount; triangle += 1) {
-    const ia = index ? index.getX(triangle * 3) : triangle * 3;
-    const ib = index ? index.getX(triangle * 3 + 1) : triangle * 3 + 1;
-    const ic = index ? index.getX(triangle * 3 + 2) : triangle * 3 + 2;
-    a.fromBufferAttribute(position, ia).applyMatrix4(mesh.matrixWorld);
-    b.fromBufferAttribute(position, ib).applyMatrix4(mesh.matrixWorld);
-    c.fromBufferAttribute(position, ic).applyMatrix4(mesh.matrixWorld);
-    const centroidY = (a.y + b.y + c.y) / 3;
-    (centroidY >= headStartY ? headIndices : bodyIndices).push(ia, ib, ic);
-  }
-
-  if (!headIndices.length) return;
-  const headGeometry = geometry.clone();
-  headGeometry.setIndex(headIndices);
-  geometry.setIndex(bodyIndices);
-
-  const headMesh = new THREE.Mesh(headGeometry, mesh.material);
-  headMesh.name = 'ChibiBaseHead';
-  headMesh.position.copy(mesh.position);
-  headMesh.quaternion.copy(mesh.quaternion);
-  headMesh.scale.copy(mesh.scale);
-  headMesh.visible = false;
-  mesh.parent?.add(headMesh);
-}
+const EMPTY_BUCKET = (): Bucket => ({ position: [], normal: [], uv: [], color: [] });
 
 /**
- * 將 chibi-base.glb 正規化為 1.45 單位高、腳底對齊 y=0，並依高度／位置寫入頂點顏色。
- * 只使用 GLB 素體：頭部套用膚色，軀幹與四肢套用服裝主色／副色，不再疊加程式幾何身體。
+ * 將 chibi-base.glb 正規化為 1.45 單位高、腳底對齊 y=0。
+ * 依三角形質心把身體拆成軀幹／左右手臂／左右腿的剛性網格，
+ * 手臂與腿以肩／髖為樞紐建立 <group>；姿勢只旋轉這些群組，絕不搬動頂點。
  */
 function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance): ChibiBodyResult {
   const clone = scene.clone(true);
   clone.rotation.y = CHIBI_YAW;
   clone.updateMatrixWorld(true);
-
-  // 情況 A：若素體帶骨架，直接旋轉左右肩／上臂骨骼；情況 B（靜態 Mesh）則在頂點層垂放。
-  let hasSkinnedMesh = false;
-  const armBones: THREE.Bone[] = [];
-  clone.traverse((child) => {
-    if ((child as THREE.SkinnedMesh).isSkinnedMesh) hasSkinnedMesh = true;
-    if (!(child as THREE.Bone).isBone) return;
-    const name = child.name.toLowerCase();
-    if (/(shoulder|upper_?arm|upperarm|arm)/.test(name) && !/(fore|lower|hand|finger)/.test(name)) {
-      armBones.push(child as THREE.Bone);
-    }
-  });
-  if (hasSkinnedMesh && armBones.length) {
-    armBones.forEach((bone) => {
-      const name = bone.name.toLowerCase();
-      const side = /left|l_/.test(name) ? -1 : /right|r_/.test(name) ? 1 : 0;
-      if (side !== 0) bone.rotation.z += side * ARM_DOWN_ANGLE;
-    });
-    clone.updateMatrixWorld(true);
-  }
 
   const initialBox = new THREE.Box3().setFromObject(clone);
   const initialSize = initialBox.getSize(new THREE.Vector3());
@@ -166,25 +127,23 @@ function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance):
   clone.position.y -= scaledBox.min.y;
   clone.updateMatrixWorld(true);
 
-  const meshes: THREE.Mesh[] = [];
-  const points: THREE.Vector3[] = [];
-  const probe = new THREE.Vector3();
-  clone.traverse((child) => {
-    if (!(child instanceof THREE.Mesh)) return;
-    child.castShadow = true;
-    child.receiveShadow = true;
-    child.geometry = child.geometry.clone();
-    meshes.push(child);
-    const position = child.geometry.getAttribute('position');
-    for (let i = 0; i < position.count; i += 1) {
-      probe.fromBufferAttribute(position, i).applyMatrix4(child.matrixWorld);
-      points.push(probe.clone());
-    }
-  });
-
   const normalizedBox = new THREE.Box3().setFromObject(clone);
   const height = Math.max(normalizedBox.getSize(new THREE.Vector3()).y, 0.0001);
   const headStartY = normalizedBox.max.y - height * HEAD_REGION_RATIO;
+
+  // 把 GLB 幾何烘進同一個正規化座標系，後續拆件與姿勢樞紐都使用同一空間。
+  const sourceGeometries: THREE.BufferGeometry[] = [];
+  const points: THREE.Vector3[] = [];
+  clone.traverse((child) => {
+    if (!(child instanceof THREE.Mesh)) return;
+    const geometry = child.geometry.clone().applyMatrix4(child.matrixWorld);
+    sourceGeometries.push(geometry);
+    const position = geometry.getAttribute('position');
+    for (let index = 0; index < position.count; index += 1) {
+      points.push(new THREE.Vector3().fromBufferAttribute(position, index));
+    }
+  });
+
   const headPoints = points.filter((point) => point.y >= headStartY);
   const headBox = new THREE.Box3().setFromPoints(headPoints.length ? headPoints : points);
   const headCenter = headBox.getCenter(new THREE.Vector3());
@@ -199,79 +158,161 @@ function buildChibiBody(scene: THREE.Object3D, appearance: CharacterAppearance):
   const shoe = new THREE.Color(appearance.outfit === 'sunset-hoodie' ? '#f4f1e8' : '#6b4a35');
   const bodyMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0 });
 
-  const armMinY = height * 0.385;
+  const armMinY = height * 0.4;
   const armMaxY = height * 0.54;
-  const shoulderX = height * SHOULDER_X_RATIO;
-  const shoulderY = height * SHOULDER_Y_RATIO;
   const shoulderStart = height * 0.07;
-  const shoulderEnd = height * 0.16;
+  const armSplitX = height * 0.13;
   const cuffStart = height * 0.23;
-  const handStart = height * 0.30;
+  const handStart = height * 0.3;
   const beltStart = height * 0.42;
   const beltEnd = height * 0.46;
   const legStart = height * 0.055;
+  const shoulderY = height * 0.47;
+  const shoulderX = height * 0.125;
+  const hipY = height * 0.42;
+  const hipX = height * 0.07;
 
-  meshes.forEach((mesh) => {
-    const geometry = mesh.geometry;
-    const localPosition = geometry.getAttribute('position');
-    const inverseMatrix = new THREE.Matrix4().copy(mesh.matrixWorld).invert();
-    const vertex = new THREE.Vector3();
-    const colors = new Float32Array(localPosition.count * 3);
-    for (let i = 0; i < localPosition.count; i += 1) {
-      vertex.fromBufferAttribute(localPosition, i).applyMatrix4(mesh.matrixWorld);
-      const ox = vertex.x;
-      const oy = vertex.y;
-      const oz = vertex.z;
-      const ax = Math.abs(ox);
-      const isArm = oy > armMinY && oy < armMaxY && ax > shoulderStart;
+  const buckets: Record<'body' | 'rightArm' | 'leftArm' | 'rightLeg' | 'leftLeg', Bucket> = {
+    body: EMPTY_BUCKET(),
+    rightArm: EMPTY_BUCKET(),
+    leftArm: EMPTY_BUCKET(),
+    rightLeg: EMPTY_BUCKET(),
+    leftLeg: EMPTY_BUCKET(),
+  };
 
-      let color: THREE.Color;
-      if (oy >= headStartY) color = skin;
-      else if (isArm) color = ax > handStart ? skin : ax > cuffStart ? outfitAccent : outfitBase;
-      else if (oy < legStart) color = shoe;
-      else if (oy < beltStart) color = leg;
-      else if (oy < beltEnd) color = belt;
-      else color = outfitBase;
+  const vertex = new THREE.Vector3();
+  const centroid = new THREE.Vector3();
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
 
-      colors[i * 3] = color.r;
-      colors[i * 3 + 1] = color.g;
-      colors[i * 3 + 2] = color.b;
+  for (const geometry of sourceGeometries) {
+    const position = geometry.getAttribute('position');
+    const normal = geometry.getAttribute('normal');
+    const uv = geometry.getAttribute('uv');
+    const index = geometry.getIndex();
+    const triangleCount = index ? index.count / 3 : position.count / 3;
+    for (let triangle = 0; triangle < triangleCount; triangle += 1) {
+      const ia = index ? index.getX(triangle * 3) : triangle * 3;
+      const ib = index ? index.getX(triangle * 3 + 1) : triangle * 3 + 1;
+      const ic = index ? index.getX(triangle * 3 + 2) : triangle * 3 + 2;
+      a.fromBufferAttribute(position, ia);
+      b.fromBufferAttribute(position, ib);
+      c.fromBufferAttribute(position, ic);
+      centroid.copy(a).add(b).add(c).divideScalar(3);
+      if (centroid.y >= headStartY) continue;
 
-      if (isArm && !hasSkinnedMesh) {
-        // 以原始頂點資料一次性旋轉手臂：每個頂點各自繞肩膀樞紐 (±shoulderX, shoulderY, 0)
-        // 旋轉，頂點到樞紐的距離不變（手臂不會被拉長），只向下微垂 45°。
-        const side = ox >= 0 ? 1 : -1;
-        const pivotX = side * shoulderX;
-        const dx = ox - pivotX;
-        const dy = oy - shoulderY;
-        const weight = THREE.MathUtils.smoothstep(ax, shoulderStart, shoulderEnd);
-        const angle = -side * ARM_DOWN_ANGLE * weight;
-        const cos = Math.cos(angle);
-        const sin = Math.sin(angle);
-        vertex.set(pivotX + dx * cos - dy * sin, shoulderY + dx * sin + dy * cos, oz).applyMatrix4(inverseMatrix);
-        localPosition.setXYZ(i, vertex.x, vertex.y, vertex.z);
+      const isArm = centroid.y > armMinY && centroid.y < armMaxY && Math.abs(centroid.x) > armSplitX;
+      const isLeg = !isArm && centroid.y < hipY;
+      const bucket = isArm
+        ? (centroid.x < 0 ? buckets.rightArm : buckets.leftArm)
+        : isLeg
+          ? (centroid.x < 0 ? buckets.rightLeg : buckets.leftLeg)
+          : buckets.body;
+
+      for (const vertexIndex of [ia, ib, ic]) {
+        vertex.fromBufferAttribute(position, vertexIndex);
+        const ox = vertex.x;
+        const oy = vertex.y;
+        const ax = Math.abs(ox);
+        const isArmVertex = oy > armMinY && oy < armMaxY && ax > shoulderStart;
+        let color: THREE.Color;
+        if (isArmVertex) color = ax > handStart ? skin : ax > cuffStart ? outfitAccent : outfitBase;
+        else if (oy < legStart) color = shoe;
+        else if (oy < beltStart) color = leg;
+        else if (oy < beltEnd) color = belt;
+        else color = outfitBase;
+
+        bucket.position.push(ox, oy, vertex.z);
+        if (normal) bucket.normal.push(normal.getX(vertexIndex), normal.getY(vertexIndex), normal.getZ(vertexIndex));
+        if (uv) bucket.uv.push(uv.getX(vertexIndex), uv.getY(vertexIndex));
+        bucket.color.push(color.r, color.g, color.b);
       }
     }
-    localPosition.needsUpdate = true;
-    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    geometry.computeVertexNormals();
-    mesh.material = bodyMaterial;
-    hideBaseHeadTriangles(mesh, headStartY);
-  });
+    geometry.dispose();
+  }
 
-  return { object: clone, headCenter, headRadius, height, headStartY };
+  const makeGeometry = (bucket: Bucket) => {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(bucket.position, 3));
+    if (bucket.normal.length) geometry.setAttribute('normal', new THREE.Float32BufferAttribute(bucket.normal, 3));
+    else geometry.computeVertexNormals();
+    if (bucket.uv.length) geometry.setAttribute('uv', new THREE.Float32BufferAttribute(bucket.uv, 2));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(bucket.color, 3));
+    return geometry;
+  };
+
+  const bodyRoot = new THREE.Group();
+  bodyRoot.name = 'ChibiBodyRig';
+  const bodyMesh = new THREE.Mesh(makeGeometry(buckets.body), bodyMaterial);
+  bodyMesh.castShadow = true;
+  bodyMesh.receiveShadow = true;
+  bodyRoot.add(bodyMesh);
+
+  const addLimb = (kind: 'arm' | 'leg', side: -1 | 1, bucket: Bucket): ChibiLimb | null => {
+    if (!bucket.position.length) return null;
+    const pivot = kind === 'arm'
+      ? new THREE.Vector3(side * shoulderX, shoulderY, 0)
+      : new THREE.Vector3(side * hipX, hipY, 0);
+    const geometry = makeGeometry(bucket);
+    let length = 0;
+    const position = geometry.getAttribute('position');
+    for (let index = 0; index < position.count; index += 1) {
+      const dx = position.getX(index) - pivot.x;
+      const dy = position.getY(index) - pivot.y;
+      length = Math.max(length, Math.hypot(dx, dy));
+    }
+    geometry.translate(-pivot.x, -pivot.y, -pivot.z);
+    const mesh = new THREE.Mesh(geometry, bodyMaterial);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    const group = new THREE.Group();
+    group.position.copy(pivot);
+    if (kind === 'arm') group.rotation.z = -side * ARM_DOWN_ANGLE;
+    group.add(mesh);
+    bodyRoot.add(group);
+    return { group, side, kind, pivot, length };
+  };
+
+  const limbs: ChibiLimb[] = [];
+  const rightArm = addLimb('arm', -1, buckets.rightArm);
+  if (rightArm) limbs.push(rightArm);
+  const leftArm = addLimb('arm', 1, buckets.leftArm);
+  if (leftArm) limbs.push(leftArm);
+  const rightLeg = addLimb('leg', -1, buckets.rightLeg);
+  if (rightLeg) limbs.push(rightLeg);
+  const leftLeg = addLimb('leg', 1, buckets.leftLeg);
+  if (leftLeg) limbs.push(leftLeg);
+
+  // 肩／髖關節小圓球遮住拆件後的接縫，跟著軀幹不隨肢體旋轉。
+  const jointMaterial = new THREE.MeshStandardMaterial({ color: outfitBase, roughness: 0.8, metalness: 0 });
+  const hipMaterial = new THREE.MeshStandardMaterial({ color: leg, roughness: 0.82, metalness: 0 });
+  for (const side of [-1, 1] as const) {
+    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(height * 0.062, 10, 8), jointMaterial);
+    shoulder.position.set(side * shoulderX, shoulderY, 0);
+    shoulder.castShadow = true;
+    bodyRoot.add(shoulder);
+    const hip = new THREE.Mesh(new THREE.SphereGeometry(height * 0.068, 10, 8), hipMaterial);
+    hip.position.set(side * hipX, hipY, 0);
+    hip.castShadow = true;
+    bodyRoot.add(hip);
+  }
+
+  return { object: bodyRoot, headCenter, headRadius, height, headStartY, limbs, rightArm };
 }
 
 function ChibiHead({
   appearance,
   hairColor,
+  mouthOverride,
 }: {
   appearance: CharacterAppearance;
   hairColor: string;
+  mouthOverride?: 'smile' | 'cat' | 'open' | 'cool';
 }) {
   const skin = SKIN_TONE_HEX[appearance.skinTone] ?? SKIN_TONE_HEX.porcelain;
   const eyeIndex = eyeIndexForStyle(appearance.eyeStyle);
-  const mouthStyle = chibiMouthStyleFor(appearance.mouthStyle);
+  const mouthStyle = mouthOverride ?? chibiMouthStyleFor(appearance.mouthStyle);
 
   const head = useMemo(() => createChibiHeadMesh(HEAD_RADIUS, skin), [skin]);
   // 頭型的鼻樑隆起會把 1.018R 的五官層蓋住；沿 +Z 微調讓貼圖穩定浮在臉前。
@@ -313,18 +354,38 @@ function disposeChibiObject(object: THREE.Object3D) {
   });
 }
 
+function smooth01(value: number) {
+  return THREE.MathUtils.smoothstep(value, 0, 1);
+}
+
 function ChibiBody({
   appearance,
   hairColor,
+  pose,
+  heldFood,
+  tasteKey,
 }: {
   appearance: CharacterAppearance;
   hairColor: string;
+  pose: CharacterPose;
+  heldFood: YataiFoodId | null;
+  tasteKey: number;
 }) {
   const { scene } = useGLTF(CHIBI_HEAD_URL);
-  const { object: body, headCenter, headRadius, height, headStartY } = useMemo(
-    () => buildChibiBody(scene, appearance),
-    [scene, appearance],
-  );
+  const rig = useMemo(() => buildChibiBody(scene, appearance), [scene, appearance]);
+  const { object: body, headCenter, headRadius, height, headStartY, limbs, rightArm } = rig;
+  const headRef = useRef<THREE.Group>(null);
+  const foodRef = useRef<THREE.Group>(null);
+  const tasteStart = useRef(-1);
+  const lastTasteKey = useRef(tasteKey);
+  const [tastingMouth, setTastingMouth] = useState(false);
+
+  useEffect(() => {
+    if (!tasteKey) return;
+    setTastingMouth(true);
+    const timer = window.setTimeout(() => setTastingMouth(false), 1500);
+    return () => window.clearTimeout(timer);
+  }, [tasteKey]);
 
   useEffect(() => () => {
     body.traverse((child) => {
@@ -334,6 +395,84 @@ function ChibiBody({
       materials.forEach((material) => material.dispose());
     });
   }, [body]);
+
+  useFrame(({ clock }, delta) => {
+    const time = clock.elapsedTime;
+    if (tasteKey !== lastTasteKey.current) {
+      lastTasteKey.current = tasteKey;
+      tasteStart.current = time;
+    }
+    const tasteElapsed = tasteStart.current >= 0 ? time - tasteStart.current : 99;
+    const tasting = tasteElapsed >= 0 && tasteElapsed < 2.5;
+    const settle = 1 - Math.exp(-delta * 12);
+
+    for (const limb of limbs) {
+      let targetZ = 0;
+      let targetX = 0;
+      if (limb.kind === 'leg') {
+        if (pose === 'sit') {
+          targetX = -1.32;
+          targetZ = limb.side * 0.05;
+        }
+      } else {
+        const isRight = limb.side === -1;
+        targetZ = -limb.side * ARM_DOWN_ANGLE;
+        if (pose === 'cheer') targetZ = limb.side * 0.96;
+        else if (pose === 'peace' && isRight) targetZ = -0.79;
+        else if (pose === 'sit') {
+          targetZ = -limb.side * 0.95;
+          targetX = -0.55;
+        }
+        if (isRight && tasting) {
+          // 試吃：右手在 0.45 秒內抬到嘴邊，停頓咬一口，再慢慢放下。
+          const raise = smooth01(tasteElapsed / 0.45);
+          const lower = smooth01((tasteElapsed - 1.35) / 0.5);
+          const hold = raise * (1 - lower);
+          targetZ = THREE.MathUtils.lerp(targetZ, -2.02, hold);
+          targetX = THREE.MathUtils.lerp(targetX, 0.32, hold);
+        }
+      }
+      limb.group.rotation.z = THREE.MathUtils.lerp(limb.group.rotation.z, targetZ, settle);
+      limb.group.rotation.x = THREE.MathUtils.lerp(limb.group.rotation.x, targetX, settle);
+    }
+
+    if (headRef.current) {
+      const tilt = pose === 'peace' ? 0.14 : 0;
+      const pitch = pose === 'cheer' ? -0.18 : pose === 'sit' ? 0.06 : 0;
+      headRef.current.rotation.z = THREE.MathUtils.lerp(headRef.current.rotation.z, tilt, settle);
+      headRef.current.rotation.x = THREE.MathUtils.lerp(headRef.current.rotation.x, pitch, settle);
+    }
+
+    const food = foodRef.current;
+    if (food) {
+      if (!heldFood || !rightArm) {
+        food.visible = false;
+      } else {
+        food.visible = true;
+        if (pose === 'sit' && !tasting) {
+          // 野餐姿勢時把手中的美食擺到格紋野餐墊上。
+          food.position.set(0.55, 0.45, 0.26);
+          food.rotation.set(0, -0.3, 0.18);
+          food.scale.setScalar(1);
+        } else {
+          const angle = rightArm.group.rotation.z;
+          const handX = rightArm.pivot.x + Math.cos(angle) * rightArm.length;
+          const handY = rightArm.pivot.y + Math.sin(angle) * rightArm.length;
+          const mouthBlend = tasting
+            ? smooth01((tasteElapsed - 0.32) / 0.38) * (1 - smooth01((tasteElapsed - 1.34) / 0.46))
+            : 0;
+          const bite = tasting ? Math.sin(smooth01((tasteElapsed - 0.55) / 0.5) * Math.PI) : 0;
+          food.position.set(
+            THREE.MathUtils.lerp(handX, 0, mouthBlend),
+            THREE.MathUtils.lerp(handY, height * 0.66, mouthBlend),
+            THREE.MathUtils.lerp(0.14, 0.42, mouthBlend),
+          );
+          food.rotation.set(0, 0, mouthBlend * 0.32);
+          food.scale.setScalar(1 - bite * 0.12);
+        }
+      }
+    }
+  });
 
   const headScale = headRadius / HEAD_RADIUS;
   const headwearScale = headScale * 1.08;
@@ -349,14 +488,17 @@ function ChibiBody({
       headStartY={headStartY}
       skin={SKIN_TONE_HEX[appearance.skinTone] ?? SKIN_TONE_HEX.porcelain}
     />
-    <group position={[headCenter.x, headMountY, headCenter.z]}>
+    <group ref={headRef} position={[headCenter.x, headMountY, headCenter.z]}>
       <group scale={headScale}>
-        <ChibiHead appearance={appearance} hairColor={hairColor} />
+        <ChibiHead appearance={appearance} hairColor={hairColor} mouthOverride={tastingMouth ? 'open' : undefined} />
       </group>
       <group position={[0, 0.01, 0]} scale={headwearScale}>
         <group position={[0, -HEAD_CENTER_Y, 0]}><Headwear kind={appearance.headwear} /></group>
       </group>
     </group>
+    {heldFood && <group ref={foodRef} visible={false}>
+      <YataiFoodModel id={heldFood} scale={0.95} />
+    </group>}
   </>;
 }
 
@@ -502,6 +644,30 @@ function Headwear({ kind }: { kind: CharacterHeadwear }) {
         <mesh><sphereGeometry args={[0.042, 6, 5]} /><meshStandardMaterial color="#f3dd8e" roughness={0.6} /></mesh>
         <mesh position={[0.08, -0.09, -0.01]} rotation={[0, 0, -0.6]}><boxGeometry args={[0.09, 0.03, 0.012]} /><meshStandardMaterial color="#8aa86a" roughness={0.8} /></mesh>
       </group>;
+    case 'apple-candy-hairpin':
+      // 祭典屋台 4/4 全制霸限定：亮晶晶蘋果糖髮飾。
+      return <group position={[0.28, 1.2, 0.09]} rotation={[0.12, 0, 0.24]}>
+        <mesh position={[0, -0.16, 0]} rotation={[0, 0, 0.1]}>
+          <cylinderGeometry args={[0.012, 0.012, 0.24, 5]} />
+          <meshStandardMaterial color="#c9a06a" roughness={0.88} />
+        </mesh>
+        <mesh position={[0, 0.06, 0]} castShadow>
+          <sphereGeometry args={[0.115, 14, 12]} />
+          <meshStandardMaterial color="#d93327" roughness={0.2} metalness={0.18} emissive="#6e0f0a" emissiveIntensity={0.24} />
+        </mesh>
+        <mesh position={[-0.04, 0.11, 0.07]} scale={[0.48, 0.34, 0.26]}>
+          <sphereGeometry args={[0.115, 10, 8]} />
+          <meshBasicMaterial color="#fff7f2" transparent opacity={0.72} />
+        </mesh>
+        <mesh position={[0, 0.19, 0]} rotation={[0, 0, 0.5]} scale={[1, 0.5, 0.5]}>
+          <coneGeometry args={[0.05, 0.1, 4]} />
+          <meshStandardMaterial color="#7fae5a" roughness={0.7} flatShading />
+        </mesh>
+        {[[-0.06, 0.13], [0.07, 0.02], [0.02, -0.06]].map(([x, y], index) => <mesh key={index} position={[x, y, 0.08]} scale={0.5}>
+          <octahedronGeometry args={[0.024, 0]} />
+          <meshBasicMaterial color="#fff3d8" transparent opacity={0.85} />
+        </mesh>)}
+      </group>;
     default:
       return null;
   }
@@ -629,6 +795,10 @@ export interface CharacterModelProps {
   wave?: boolean;
   /** 拍照模式姿勢：比耶、舉雙手、坐在河堤 */
   pose?: CharacterPose;
+  /** 右手持有的屋台美食；換攤位時直接替換模型。 */
+  heldFood?: YataiFoodId | null;
+  /** 遞增即觸發一次 2.5 秒試吃動畫（抬手、咬一口、跳躍）。 */
+  tasteKey?: number;
   showPet?: boolean;
   scale?: number;
   position?: [number, number, number];
@@ -642,6 +812,8 @@ export default function CharacterModel({
   stateRef,
   wave = false,
   pose = 'none',
+  heldFood = null,
+  tasteKey = 0,
   showPet = true,
   scale = 1,
   position = [0, 0, 0],
@@ -650,6 +822,8 @@ export default function CharacterModel({
   const inner = useRef<THREE.Group>(null);
   const celebrateStart = useRef(-10);
   const celebrateSeen = useRef(celebrate);
+  const tasteStart = useRef(-10);
+  const tasteSeen = useRef(tasteKey);
   const walkAmount = useRef(0);
 
   useFrame(({ clock }, delta) => {
@@ -660,6 +834,15 @@ export default function CharacterModel({
     }
     const elapsed = t - celebrateStart.current;
     const celebrating = elapsed >= 0 && elapsed < 0.95;
+    if (tasteKey !== tasteSeen.current) {
+      tasteSeen.current = tasteKey;
+      tasteStart.current = t;
+    }
+    const tasteElapsed = t - tasteStart.current;
+    // 咬完一口後原地開心跳一下，仍只位移外層 group。
+    const tasteHop = tasteElapsed >= 1.0 && tasteElapsed < 1.62
+      ? Math.sin(((tasteElapsed - 1.0) / 0.62) * Math.PI) * 0.22
+      : 0;
     const isMoving = stateRef?.current.moving ?? moving;
     const walkTarget = isMoving && !celebrating && !wave && pose === 'none' ? 1 : 0;
     walkAmount.current = THREE.MathUtils.damp(walkAmount.current, walkTarget, 9, delta);
@@ -671,8 +854,8 @@ export default function CharacterModel({
     const hop = celebrating ? Math.sin((elapsed / 0.95) * Math.PI) * 0.3 : 0;
     const bounce = Math.abs(Math.sin(phase)) * 0.07 * walk;
     const breath = Math.sin(t * 1.8) * 0.015 * (1 - walk);
-    const targetY = (pose === 'sit' ? -0.17 : 0) + hop + bounce + breath;
-    const targetTilt = 0;
+    const targetY = (pose === 'sit' ? -0.3 : 0) + hop + bounce + breath + tasteHop;
+    const targetTilt = pose === 'sit' ? 0.06 : 0;
     const targetSway = pose === 'cheer'
       ? Math.sin(t * 4) * 0.05
       : wave
@@ -693,7 +876,7 @@ export default function CharacterModel({
   return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
     <group ref={inner}>
       <Suspense fallback={null}>
-        <ChibiBody appearance={appearance} hairColor={hairColor} />
+        <ChibiBody appearance={appearance} hairColor={hairColor} pose={pose} heldFood={heldFood} tasteKey={tasteKey} />
       </Suspense>
     </group>
     {showPet && appearance.pet !== 'none' && <PetCompanion pet={appearance.pet} />}
