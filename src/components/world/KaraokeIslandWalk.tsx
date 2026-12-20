@@ -1,7 +1,7 @@
 'use client';
 
 import { Canvas } from '@react-three/fiber';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { CharacterAppearance, Island, IslandSpot } from '../../types';
 import KaraokeLoungeScene from './KaraokeLoungeScene';
 import KaraokeGame from '../games/KaraokeGame';
@@ -10,6 +10,7 @@ import OrientationHint from '../ui/OrientationHint';
 import { GameIcon } from '../ui/GameIcons';
 import { playUiClick } from '../../utils/soundEffects';
 import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
+import VirtualJoystick, { type JoystickVector } from '../ui/VirtualJoystick';
 
 export default function KaraokeIslandWalk({
   island,
@@ -39,7 +40,8 @@ export default function KaraokeIslandWalk({
   onEarnCoins: (amount: number) => void;
 }) {
   const [gameOpen, setGameOpen] = useState(false);
-  const [localDirection, setLocalDirection] = useState<string | null>(null);
+  const [localDirection] = useState<string | null>(null);
+  const localMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const visitedCount = island.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length;
 
   const openGame = useCallback(() => {
@@ -63,6 +65,7 @@ export default function KaraokeIslandWalk({
         onNpcMessage={onNpcMessage}
         modalOpen={modalOpen || gameOpen}
         virtualDirection={localDirection ?? virtualDirection}
+        virtualMoveRef={localMoveRef}
         actionSignal={actionSignal}
         onBack={onBack}
         onOpenKaraoke={openGame}
@@ -85,12 +88,11 @@ export default function KaraokeIslandWalk({
 
     {!gameOpen && <p className="walk-hint karaoke-walk-hint"><GameIcon name="list" size={12} /> WASD／方向鍵移動 · <GameIcon name="target" size={12} /> 點擊舞池自動走 · 走近金色麥克風按 E 開始卡拉 OK</p>}
 
-    {mobile && !gameOpen && <div className="mobile-dpad" aria-label="舞廳方向控制">
-      <button aria-label="向上" onPointerDown={() => setLocalDirection('w')} onPointerUp={() => setLocalDirection(null)} onPointerCancel={() => setLocalDirection(null)} onPointerLeave={() => setLocalDirection(null)}>↑</button>
-      <button aria-label="向左" onPointerDown={() => setLocalDirection('a')} onPointerUp={() => setLocalDirection(null)} onPointerCancel={() => setLocalDirection(null)} onPointerLeave={() => setLocalDirection(null)}>←</button>
-      <button aria-label="向下" onPointerDown={() => setLocalDirection('s')} onPointerUp={() => setLocalDirection(null)} onPointerCancel={() => setLocalDirection(null)} onPointerLeave={() => setLocalDirection(null)}>↓</button>
-      <button aria-label="向右" onPointerDown={() => setLocalDirection('d')} onPointerUp={() => setLocalDirection(null)} onPointerCancel={() => setLocalDirection(null)} onPointerLeave={() => setLocalDirection(null)}>→</button>
-    </div>}
+    {mobile && !gameOpen && <VirtualJoystick
+      className="karaoke-joystick"
+      label="舞廳虛擬搖桿：拖曳移動角色"
+      onChange={(vector) => { localMoveRef.current = vector; }}
+    />}
 
     {mobile && !gameOpen && <button type="button" className="mobile-action" aria-label="互動：開始卡拉 OK" onClick={() => onAction?.()}>
       <GameIcon name="target" size={20} /><span>互動</span>

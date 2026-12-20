@@ -6305,3 +6305,121 @@ html[data-theme="milk-tea"] .shrine-approach-hint-body.is-zh{color:#5C5357}
   .shrine-mobile-hud .shrine-hud-row.is-bottom{padding-left:calc(120px + env(safe-area-inset-left))}
   .shrine-mobile-hud .shrine-hud-primary{width:100%}
 }
+
+/* --- 神社彩蛋 3D 舞台（鏡頭運鏡＋3D 物件互動） --- */
+.shrine-egg3d{position:relative;width:100%;height:min(46vh,360px);min-height:260px;border-radius:16px;overflow:hidden;border:1px solid #c3d8d4;background:#eef6f0;isolation:isolate}
+.shrine-egg3d canvas{display:block;touch-action:none;width:100%!important;height:100%!important}
+.shrine-egg3d-hud{position:absolute;left:0;right:0;bottom:0;display:grid;gap:6px;justify-items:center;padding:12px 12px 10px;background:linear-gradient(180deg,rgba(10,22,24,0),rgba(10,22,24,.78));pointer-events:none;z-index:5}
+.shrine-egg3d-hud > *{pointer-events:auto}
+.shrine-egg3d-instruction{margin:0;font-size:.76rem;line-height:1.5;color:#f8f2e4;text-align:center;text-shadow:0 1px 4px #0009}
+.shrine-egg3d-meter{position:relative;width:min(100%,260px);height:10px;border-radius:999px;background:#d5e3df;overflow:hidden;border:1px solid #a9c4bd}
+.shrine-egg3d-meter > span{display:block;height:100%;background:linear-gradient(90deg,#7ddc9b,#c9a227);transition:width .06s linear}
+.shrine-egg3d-sweet{position:absolute;top:0;bottom:0;left:37.5%;width:34%;border-left:1px dashed #2b5b3b88;border-right:1px dashed #2b5b3b88}
+.shrine-egg3d-tag{display:inline-flex;align-items:center;justify-content:center;padding:3px 9px;border-radius:999px;border:1px solid #d9c8a6;background:#fffdf4e8;color:#5b4a30;font-size:11px;font-weight:900;white-space:nowrap;box-shadow:0 3px 10px #2c1c0d33}
+.shrine-egg3d-tag.is-dark{background:#1b1410d9;color:#ffe9c9;border-color:#ffffff2e}
+.shrine-egg3d-fortune{display:flex;gap:2px;align-items:center;justify-content:center;padding:4px 8px;border-radius:8px;background:#fdfaf2e8;border:1px solid #cfe0e6;color:#1f5a70;font-size:19px;font-weight:900;line-height:1;font-family:var(--font-jp,inherit)}
+.shrine-egg3d-fortune b{opacity:0;transform:translateY(6px) scale(.82);transition:opacity .5s ease,transform .5s ease}
+.shrine-egg3d-fortune.soaking b,.shrine-egg3d-fortune.revealed b{opacity:1;transform:none;animation:shrine-paper-rise .7s ease both}
+.shrine-egg3d-poem{padding:8px 12px;border-radius:10px;background:#fffdf2e8;border:1px solid #d9c8a6;color:#5b4a30;font-size:12px;font-weight:800;line-height:1.5;text-align:center;white-space:nowrap}
+.shrine-egg3d-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:30}
+.shrine-egg3d-flash.flash{animation:shrine-egg-flash .7s ease}
+.shrine-egg3d-flash.captured{opacity:0}
+@keyframes shrine-egg-flash{0%{opacity:0}18%{opacity:.95}100%{opacity:0}}
+.shrine-egg-inline .shrine-egg3d{height:min(40vh,300px);min-height:220px}
+@media (max-width:520px){
+  .shrine-egg3d{height:min(42vh,300px);min-height:230px}
+  .shrine-egg3d-instruction{font-size:.7rem}
+  .shrine-egg3d-fortune{font-size:16px}
+}
+@media (orientation:landscape) and (max-height:540px){
+  .shrine-egg3d,.shrine-egg-inline .shrine-egg3d{height:min(48vh,220px);min-height:170px}
+  .shrine-egg3d-hud{padding:6px 8px;gap:4px}
+  .shrine-egg3d-instruction{font-size:.64rem}
+  .shrine-egg3d-fortune{font-size:14px}
+  .shrine-egg-listen{gap:4px}
+  .shrine-egg-listen-button{min-height:36px;padding:5px 8px}
+}
+.shrine-approach-3d-badge{margin:0 0 8px;display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;border:1px solid #e6a86666;background:#e6a8661f;color:var(--shrine-accent);font-size:.62rem;font-weight:800;letter-spacing:.02em}
+.shrine-landmark-label.is-egg{background:#fff3cf;border-color:#e6a866;color:#7a4a12;font-size:11px;box-shadow:0 0 14px #ffd87388}
+.shrine-landmark-label.is-egg.is-done{background:#e3f6e8;border-color:#8fcf9f;color:#2c5c3b;box-shadow:0 0 12px #8fcf9f66}
+
+/* --- 網頁版神社主舞台：3D 場景佔 75% 以上，右側保留精簡半透明動線面板 --- */
+@media (min-width:901px){
+  .shrine-island-page{max-width:none;padding-left:clamp(16px,3vw,44px);padding-right:clamp(16px,3vw,44px)}
+  .shrine-island-page .shrine-island-heading{padding:12px 0 4px}
+  .shrine-island-page .shrine-island-heading h1{font-size:clamp(1.7rem,3.4vw,2.5rem);margin:.1rem 0}
+  .shrine-island-page .shrine-island-heading > p{margin:.3rem 0;max-width:1100px}
+  .shrine-island-page .shrine-stage{grid-template-columns:minmax(0,1fr) clamp(250px,22%,320px);gap:14px;align-items:stretch;margin-top:12px}
+  .shrine-island-page .shrine-scene{height:clamp(520px,74vh,860px)}
+  .shrine-island-page .shrine-side{display:flex;flex-direction:column;gap:10px;max-height:clamp(520px,74vh,860px);min-height:0;overflow:auto;scrollbar-width:thin}
+  .shrine-island-page .shrine-side .shrine-approach{background:rgba(30,26,24,.74);backdrop-filter:blur(10px) saturate(1.1);-webkit-backdrop-filter:blur(10px) saturate(1.1);border-color:#ffffff26;box-shadow:0 12px 30px #0006;padding:12px}
+  html[data-theme="milk-tea"] .shrine-island-page .shrine-side .shrine-approach{background:rgba(248,241,228,.82);border-color:#C7B7A4}
+  .shrine-island-page .shrine-side .shrine-selected-panel{background:rgba(30,26,24,.74);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-color:#ffffff26}
+  html[data-theme="milk-tea"] .shrine-island-page .shrine-side .shrine-selected-panel{background:rgba(248,241,228,.82)}
+  .shrine-island-page .shrine-selected-actions{gap:6px}
+}
+
+/* --- 全站 3D 浮動名牌統一彈性容器：長地標名稱自動換行，絕不衝出卡片框線 --- */
+.world-float-label{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:max-content!important;max-width:160px;padding:4px 10px;white-space:normal!important;overflow-wrap:anywhere;word-break:break-word;text-align:center;line-height:1.3;box-sizing:border-box}
+.world-float-label > *{max-width:100%}
+.world-float-label.spot-name-tag{flex-direction:row;gap:3px;max-width:42vw;padding:4px 12px;font-size:12px;line-height:1.25}
+.world-float-label.island-float-label{max-width:min(42vw,240px)}
+.world-float-label.portal-label,.world-float-label.shop-booth-sign,.world-float-label.daily-bottle-label,.world-float-label.canal-yatai-prompt,.world-float-label.karaoke-stage-prompt{flex-direction:row;gap:4px}
+@media (min-width:640px){
+  .world-float-label{max-width:220px}
+  .world-float-label.spot-name-tag{max-width:min(42vw,260px)}
+}
+@media (max-width:520px){
+  .world-float-label{padding:3px 8px;font-size:10.5px;line-height:1.25}
+  .world-float-label.spot-name-tag{padding:4px 10px;font-size:11px}
+}
+.npc-speech-panel{width:fit-content;min-width:200px;max-width:min(82vw,440px);margin-left:auto;margin-right:auto}
+@media (max-width:520px){.npc-speech-panel{min-width:min(200px,72vw)}}
+.karaoke-joystick{position:absolute;z-index:22;left:max(12px,env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:112px;height:112px}
+.karaoke-joystick .virtual-joystick-knob{width:50px;height:50px}
+@media (orientation:landscape) and (max-height:540px){
+  .karaoke-joystick{width:94px;height:94px;left:max(8px,env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom))}
+  .karaoke-joystick .virtual-joystick-knob{width:42px;height:42px}
+}
+
+/* --- 籤詩彈窗手機排版：長籤詩換行、按鈕不溢出、橫向單屏可操作 --- */
+@media (max-width:520px){
+  .omikuji-modal{padding:16px 14px}
+  .omikuji-copy{font-size:.8rem;line-height:1.6}
+  .omikuji-meta{gap:6px}
+  .omikuji-meta span{font-size:.7rem;padding:4px 8px}
+  .omikuji-result{padding:12px}
+  .omikuji-result-label{font-size:1.9rem;letter-spacing:.06em}
+  .omikuji-poem-ja{font-size:.92rem;line-height:1.6;word-break:break-word;overflow-wrap:anywhere}
+  .omikuji-poem-zh,.omikuji-study-ja,.omikuji-study-zh{overflow-wrap:anywhere;word-break:break-word}
+  .omikuji-result-actions{flex-direction:column}
+  .omikuji-result-actions .shrine-primary-button,.omikuji-result-actions .shrine-ghost-button{width:100%}
+  .omikuji-tie-list li{max-width:100%}
+}
+@media (orientation:landscape) and (max-height:540px){
+  .omikuji-modal{max-height:100dvh!important;padding:10px 14px}
+  .omikuji-copy{display:none}
+  .omikuji-draw-row{flex-direction:row;align-items:center;text-align:left;padding:8px 10px}
+  .omikuji-cup{flex:0 0 56px;height:60px}
+  .omikuji-cup-body{font-size:2rem}
+  .omikuji-result-label{font-size:1.7rem}
+  .omikuji-meta{margin-bottom:8px}
+}
+
+/* --- 全站 3D 浮動名牌防爆框（含運河、歌王島、神社境內所有 <Html> 標籤） --- */
+.spot-name-tag,.walk-plaza-tag,.shrine-landmark-label,.shrine-walk-label,.shrine-ema-rack-label,.temizu-3d-label,.canal-spot-label,.canal-yatai-sign,.canal-yatai-prompt,.karaoke-stage-label,.karaoke-stage-prompt,.karaoke-spot-label,.shop-booth-sign,.portal-label,.daily-bottle-label,.island-float-label,.shrine-egg3d-tag{
+  white-space:normal!important;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+  max-width:min(42vw,220px);
+  text-align:center;
+  line-height:1.25;
+  box-sizing:border-box;
+}
+@media (max-width:520px){
+  .spot-name-tag,.walk-plaza-tag,.shrine-landmark-label,.shrine-walk-label,.shrine-ema-rack-label,.temizu-3d-label,.canal-spot-label,.canal-yatai-sign,.canal-yatai-prompt,.karaoke-stage-label,.karaoke-stage-prompt,.karaoke-spot-label,.shop-booth-sign,.portal-label,.daily-bottle-label,.island-float-label,.shrine-egg3d-tag{
+    max-width:min(42vw,170px);
+    padding-left:7px;
+    padding-right:7px;
+  }
+}

@@ -12,6 +12,7 @@ import EasterEggCast from './EasterEggNpc';
 import NpcSpeechBubble from './NpcSpeechBubble';
 import { createRandomAppearance } from '../../data/cosmetics';
 import { NIGHT_AMBER } from './nightLighting';
+import { WORLD_FLOAT_LABEL_CLASS } from "./WorldFloatLabel";
 
 const ROOM_RADIUS = 13;
 const WALK_RADIUS = 10.6;
@@ -271,7 +272,7 @@ function Stage({ onOpenKaraoke, showLabel }: { onOpenKaraoke: () => void; showLa
         <meshBasicMaterial color="#ffd35c" transparent opacity={0.55} depthWrite={false} toneMapped={false} />
       </mesh>
       {showLabel && <Html position={[0, 2.1, 0]} center distanceFactor={14} zIndexRange={[10, 0]}>
-        <button type="button" className="karaoke-stage-label" onClick={(event) => { event.stopPropagation(); onOpenKaraoke(); }}>
+        <button type="button" className={`karaoke-stage-label ${WORLD_FLOAT_LABEL_CLASS}`} onClick={(event) => { event.stopPropagation(); onOpenKaraoke(); }}>
           <GameIcon name="mic" size={14} /> 紅白歌合戰主舞台<small>點擊／走近按 E 開始卡拉 OK</small>
         </button>
       </Html>}
@@ -379,6 +380,7 @@ export default function KaraokeLoungeScene({
   onNpcMessage,
   modalOpen = false,
   virtualDirection = null,
+  virtualMoveRef,
   actionSignal = 0,
   onBack,
   onOpenKaraoke,
@@ -391,6 +393,8 @@ export default function KaraokeLoungeScene({
   onNpcMessage: (message: string) => void;
   modalOpen?: boolean;
   virtualDirection?: string | null;
+  /** 虛擬搖桿類比推力（-1～1）。 */
+  virtualMoveRef?: React.MutableRefObject<{ x: number; y: number }>;
   actionSignal?: number;
   onBack: () => void;
   onOpenKaraoke: () => void;
@@ -476,15 +480,20 @@ export default function KaraokeLoungeScene({
   }, [doAction, modalOpen, onBack]);
 
   useFrame(({ camera }, delta) => {
+    const analog = virtualMoveRef?.current ?? { x: 0, y: 0 };
+    const analogActive = Math.hypot(analog.x, analog.y) > 0.02;
     const input = new THREE.Vector2(
-      Number(keys.current.has('d') || virtualDirection === 'd') - Number(keys.current.has('a') || virtualDirection === 'a'),
-      Number(keys.current.has('s') || virtualDirection === 's') - Number(keys.current.has('w') || virtualDirection === 'w'),
+      Number(keys.current.has('d')) - Number(keys.current.has('a'))
+        + (analogActive ? analog.x : Number(virtualDirection === 'd') - Number(virtualDirection === 'a')),
+      Number(keys.current.has('s')) - Number(keys.current.has('w'))
+        + (analogActive ? analog.y : Number(virtualDirection === 's') - Number(virtualDirection === 'w')),
     );
     let moveX = 0;
     let moveZ = 0;
     let running = false;
     if (input.lengthSq() && !modalOpen) {
-      input.normalize();
+      const magnitude = Math.min(1, input.length());
+      input.normalize().multiplyScalar(magnitude);
       walkTarget.current = null;
       moveX = input.x;
       moveZ = input.y;
@@ -583,7 +592,7 @@ export default function KaraokeLoungeScene({
     <FloorClickCatcher onClick={walkTo} />
     <LoungeDancer actor={actor} moving={moving} direction={direction} appearance={appearance} />
     {nearStage && showLabels && <Html position={[0, 2.1, STAGE_Z + 2.4]} center distanceFactor={12} zIndexRange={[12, 0]} style={{ pointerEvents: 'auto' }}>
-      <button type="button" className="karaoke-stage-prompt" onClick={onOpenKaraoke}><GameIcon name="mic" size={14} /> 按 E 開始卡拉 OK</button>
+      <button type="button" className={`karaoke-stage-prompt ${WORLD_FLOAT_LABEL_CLASS}`} onClick={onOpenKaraoke}><GameIcon name="mic" size={14} /> 按 E 開始卡拉 OK</button>
     </Html>}
   </>;
 }

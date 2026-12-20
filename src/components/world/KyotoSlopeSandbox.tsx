@@ -30,6 +30,7 @@ import VirtualJoystick, { type JoystickVector } from '../ui/VirtualJoystick';
 import MobileActionButton from '../ui/MobileActionButton';
 import { GameIcon } from '../ui/GameIcons';
 import SceneLoadingOverlay from './SceneLoadingOverlay';
+import { WORLD_FLOAT_LABEL_CLASS } from "./WorldFloatLabel";
 
 /** 玩家出生的坡道下方入口廣場（沙盒座標＝島嶼本地座標）。 */
 const SPAWN: [number, number] = [0, 3.6];
@@ -263,7 +264,7 @@ function ReturnPortal({ onBack, showLabel }: { onBack: () => void; showLabel: bo
       <meshBasicMaterial color="#7fe6ff" transparent opacity={0.35} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
     </mesh>
     {showLabel && <Html position={[0, 1.62, 0]} center distanceFactor={20} zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}>
-      <span className="portal-label inline-flex items-center gap-1"><GameIcon name="torii" size={13} />返回京都島</span>
+      <span className={`portal-label inline-flex items-center gap-1 ${WORLD_FLOAT_LABEL_CLASS}`}><GameIcon name="torii" size={13} />返回京都島</span>
     </Html>}
   </group>;
 }

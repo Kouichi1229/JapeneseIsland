@@ -130,13 +130,13 @@ import {
   wagashiPressProgress,
 } from "@/features/culture/crafts/wagashiSculpt";
 import type { CraftId } from "@/features/culture/types";
-import { CRAFT_REWARD_SLOTS, CULTURE_STORAGE_KEY, GEOGRAPHY_MASTER_GOSHUIN_ID, GOSHUIN_STAMP_SHAPES, PREFECTURE_IDS } from "@/features/culture/constants";
+import { CRAFT_REWARD_SLOTS, CULTURE_STORAGE_KEY, GEOGRAPHY_MASTER_GOSHUIN_ID, GOSHUIN_ILLUSTRATIONS, GOSHUIN_STAMP_SHAPES, PREFECTURE_IDS } from "@/features/culture/constants";
 import { toReiwaLabel } from "@/features/culture/date/japaneseEra";
 import { createAvatarWardrobeAdapter } from "@/features/culture/adapters/avatarWardrobeAdapter";
 import { createPassportAdapter } from "@/features/culture/adapters/passportAdapter";
 import { createDefaultCultureProgress, migrateCultureProgress } from "@/features/culture/persistence/cultureMigration";
 import { loadCultureProgress, saveCultureProgress, type CultureStorageLike } from "@/features/culture/persistence/cultureStorage";
-import { buildGoshuinScene, GOSHUIN_LAYOUT, GOSHUIN_SEAL_TEXT_FILL, isValidGoshuinStyle, serializeGoshuinScene } from "@/features/culture/svg/goshuinScene";
+import { buildGoshuinScene, GOSHUIN_LAYOUT, GOSHUIN_SEAL_TEXT_FILL, isGoshuinIllustration, isValidGoshuinStyle, serializeGoshuinScene } from "@/features/culture/svg/goshuinScene";
 import {
   SHAMUSHO_GATE_MESSAGES_ZH,
   getGoshuinGateState,
@@ -741,32 +741,76 @@ const cornerSealBox: Box = {
   top: GOSHUIN_LAYOUT.cornerSeal.y - GOSHUIN_LAYOUT.cornerSeal.size / 2,
   bottom: GOSHUIN_LAYOUT.cornerSeal.y + GOSHUIN_LAYOUT.cornerSeal.size / 2,
 };
+const honorificSealBox: Box = {
+  left: GOSHUIN_LAYOUT.honorificSeal.cx - GOSHUIN_LAYOUT.honorificSeal.size / 2,
+  right: GOSHUIN_LAYOUT.honorificSeal.cx + GOSHUIN_LAYOUT.honorificSeal.size / 2,
+  top: GOSHUIN_LAYOUT.honorificSeal.cy - GOSHUIN_LAYOUT.honorificSeal.size / 2,
+  bottom: GOSHUIN_LAYOUT.honorificSeal.cy + GOSHUIN_LAYOUT.honorificSeal.size / 2,
+};
+const innerFrame: Box = {
+  left: GOSHUIN_LAYOUT.frame.inner,
+  right: 240 - GOSHUIN_LAYOUT.frame.inner,
+  top: GOSHUIN_LAYOUT.frame.inner,
+  bottom: 320 - GOSHUIN_LAYOUT.frame.inner,
+};
+const insideInner = (box: Box) => box.left >= innerFrame.left && box.right <= innerFrame.right
+  && box.top >= innerFrame.top && box.bottom <= innerFrame.bottom;
 
-check("紅印縮小並落在內框內", stampBox.left > 18 && stampBox.right < 222 && stampBox.top > 18 && stampBox.bottom < 302, stampBox);
-check("左下朱印落在內框內", cornerSealBox.left > 18 && cornerSealBox.right < 222 && cornerSealBox.top > 18 && cornerSealBox.bottom < 302, cornerSealBox);
-check("直書題字欄與紅印左右分開", GOSHUIN_LAYOUT.calligraphyX + 18 < stampBox.left, { calligraphyX: GOSHUIN_LAYOUT.calligraphyX, stampLeft: stampBox.left });
-check("令和日期欄與紅印左右分開", GOSHUIN_LAYOUT.dateX - 8 > stampBox.right, { dateX: GOSHUIN_LAYOUT.dateX, stampRight: stampBox.right });
-check("直書題字欄在左下朱印上方留白", GOSHUIN_LAYOUT.calligraphyTop + 7 * 28 + 8 < cornerSealBox.top, { calligraphyBottom: GOSHUIN_LAYOUT.calligraphyTop + 7 * 28 + 8, sealTop: cornerSealBox.top });
+check("大型神紋印落在內框內", insideInner(stampBox), stampBox);
+check("右下方形社名朱印落在內框內", insideInner(cornerSealBox), cornerSealBox);
+check("右上奉拝印落在內框內", insideInner(honorificSealBox), honorificSealBox);
+check("令和日期欄在題字欄左側", GOSHUIN_LAYOUT.dateX < GOSHUIN_LAYOUT.calligraphyX - 30,
+  { dateX: GOSHUIN_LAYOUT.dateX, calligraphyX: GOSHUIN_LAYOUT.calligraphyX });
+check("奉拝直書在題字欄右側", GOSHUIN_LAYOUT.honorific.x > GOSHUIN_LAYOUT.calligraphyX + 30,
+  { honorificX: GOSHUIN_LAYOUT.honorific.x, calligraphyX: GOSHUIN_LAYOUT.calligraphyX });
+check("六字社名題字不壓右下朱印",
+  GOSHUIN_LAYOUT.calligraphyTop + 5 * GOSHUIN_LAYOUT.calligraphyGap + 8 < cornerSealBox.top,
+  { calligraphyBottom: GOSHUIN_LAYOUT.calligraphyTop + 5 * GOSHUIN_LAYOUT.calligraphyGap + 8, sealTop: cornerSealBox.top });
+check("插畫主題白名單共 9 種", GOSHUIN_ILLUSTRATIONS.length === 9, GOSHUIN_ILLUSTRATIONS.length);
 
 for (const shrine of SHRINES) {
   check(`${shrine.id} 樣式合法`, isValidGoshuinStyle(shrine.goshuinStyle));
+  check(`${shrine.id} 題字為完整社名`, shrine.goshuinStyle.calligraphyText === shrine.nameJa,
+    { calligraphy: shrine.goshuinStyle.calligraphyText, nameJa: shrine.nameJa });
+  check(`${shrine.id} 配置專屬插畫`, Boolean(shrine.goshuinStyle.illustration) && isGoshuinIllustration(shrine.goshuinStyle.illustration ?? ""),
+    shrine.goshuinStyle.illustration);
   const scene = buildGoshuinScene(shrine.goshuinStyle, "令和八年十二月十七日", { title: shrine.nameJa });
   check(`${shrine.id} 有固定 viewBox`, scene.viewBox === "0 0 240 320", scene.viewBox);
   check(`${shrine.id} 圖元數量合理`, scene.primitives.length >= 10, scene.primitives.length);
   check(`${shrine.id} 印形有實際幾何`, scene.primitives.some((primitive) => primitive.kind === "path" || primitive.kind === "circle" || primitive.kind === "rect"));
+  check(`${shrine.id} 含和紙纖維`, scene.primitives.filter((primitive) => primitive.kind === "path" && primitive.strokeWidth === 0.55).length >= 10);
+  check(`${shrine.id} 含金紅雙線框`,
+    scene.primitives.some((primitive) => primitive.kind === "rect" && primitive.stroke === shrine.goshuinStyle.primaryColor && primitive.strokeWidth === 2.4)
+    && scene.primitives.some((primitive) => primitive.kind === "rect" && primitive.stroke === shrine.goshuinStyle.secondaryColor && primitive.strokeWidth === 1.1));
 
   const layoutTexts = scene.primitives.filter((primitive) => primitive.kind === "text" && primitive.fill !== GOSHUIN_SEAL_TEXT_FILL);
-  check(`${shrine.id} 題字/日期不壓紅印`,
-    layoutTexts.every((primitive) => primitive.kind !== "text" || !boxesOverlap(textBox(primitive), stampBox)),
-    layoutTexts.filter((primitive) => primitive.kind === "text" && boxesOverlap(textBox(primitive), stampBox)));
-  check(`${shrine.id} 題字/日期不壓左下朱印`,
+  check(`${shrine.id} 題字/日期/奉拝都在內框內`,
+    layoutTexts.every((primitive) => primitive.kind !== "text" || insideInner(textBox(primitive))),
+    layoutTexts.filter((primitive) => primitive.kind === "text" && !insideInner(textBox(primitive))));
+  check(`${shrine.id} 題字/日期不壓右下社名朱印`,
     layoutTexts.every((primitive) => primitive.kind !== "text" || !boxesOverlap(textBox(primitive), cornerSealBox)),
     layoutTexts.filter((primitive) => primitive.kind === "text" && boxesOverlap(textBox(primitive), cornerSealBox)));
+  check(`${shrine.id} 題字/日期不壓奉拝印`,
+    layoutTexts.every((primitive) => primitive.kind !== "text" || !boxesOverlap(textBox(primitive), honorificSealBox)),
+    layoutTexts.filter((primitive) => primitive.kind === "text" && boxesOverlap(textBox(primitive), honorificSealBox)));
+  const watermarkIndex = scene.primitives.findIndex((primitive) => primitive.kind === "circle"
+    && primitive.cx === GOSHUIN_LAYOUT.stamp.cx && primitive.cy === GOSHUIN_LAYOUT.stamp.cy
+    && primitive.r === GOSHUIN_LAYOUT.stamp.size * 0.5);
+  const firstNameIndex = scene.primitives.findIndex((primitive) => primitive.kind === "text"
+    && primitive.text === Array.from(shrine.nameJa)[0]);
+  check(`${shrine.id} 中央神紋印為半透明浮水印且在題字之下`,
+    watermarkIndex >= 0 && firstNameIndex > watermarkIndex
+    && scene.primitives.some((primitive) => primitive.kind === "circle"
+      && primitive.cx === GOSHUIN_LAYOUT.stamp.cx && primitive.cy === GOSHUIN_LAYOUT.stamp.cy
+      && primitive.fill === shrine.goshuinStyle.primaryColor && (primitive.opacity ?? 1) <= 0.15),
+    { watermarkIndex, firstNameIndex });
 
   const compactScene = buildGoshuinScene(shrine.goshuinStyle, "令和八年十二月十七日", { title: shrine.nameJa, compact: true });
   const compactTexts = compactScene.primitives.filter((primitive) => primitive.kind === "text" && primitive.fill !== GOSHUIN_SEAL_TEXT_FILL);
-  check(`${shrine.id} 縮圖版題字/日期不壓紅印`,
-    compactTexts.every((primitive) => primitive.kind !== "text" || !boxesOverlap(textBox(primitive), stampBox)));
+  check(`${shrine.id} 縮圖版題字/日期在內框內`,
+    compactTexts.every((primitive) => primitive.kind !== "text" || insideInner(textBox(primitive))));
+  check(`${shrine.id} 縮圖版題字不壓右下社名朱印`,
+    compactTexts.every((primitive) => primitive.kind !== "text" || !boxesOverlap(textBox(primitive), cornerSealBox)));
 
   const svg = serializeGoshuinScene(scene);
   check(`${shrine.id} 可獨立輸出 SVG`, svg.startsWith("<svg ") && svg.endsWith("</svg>"));

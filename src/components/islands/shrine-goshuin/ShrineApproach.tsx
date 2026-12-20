@@ -38,6 +38,7 @@ export default function ShrineApproach({
       <p className="shrine-approach-title">參道動線</p>
       <span className="shrine-approach-mode">走入／快捷</span>
     </div>
+    <p className="shrine-approach-3d-badge">3D 鏡頭運鏡・境內彩蛋可互動</p>
     <p className="shrine-approach-shrine">
       <span lang="ja" className="font-jp">{shrine.nameJa}</span>
       <small>{shrine.nameZh}</small>
@@ -51,7 +52,7 @@ export default function ShrineApproach({
         const hint = node.id === "egg"
           ? eggCompleted
             ? `${egg.nameJa}・已完成`
-            : `${egg.nameJa}・${egg.nameZh}`
+            : `3D 互動・${egg.nameJa}・${egg.nameZh}`
           : node.id === "shamusho" && locked
             ? ritualCompleted
               ? "完成境內彩蛋後即可蓋章。"
@@ -92,6 +93,6 @@ export default function ShrineApproach({
       <p className="shrine-approach-hint-body is-zh">{egg.triviaZh}</p>
     </div>
 
-    <p className="shrine-approach-note">點節點可快捷跳轉並開啟互動；實際神社配置與規範依現場公告為準。</p>
+    <p className="shrine-approach-note">點節點可快捷跳轉並開啟 3D 互動；彩蛋會拉近鏡頭特寫 3D 物件，實際神社配置與規範依現場公告為準。</p>
   </nav>;
 }

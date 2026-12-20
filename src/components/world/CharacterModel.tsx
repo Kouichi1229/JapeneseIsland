@@ -70,6 +70,10 @@ const HEAD_REGION_RATIO = 0.44;
 // GLB 節點本身已帶 +90° Y 旋轉，再轉 -90° 可讓臉部精準面向相機 +Z。
 const CHIBI_YAW = -Math.PI / 2;
 const ARM_DOWN_ANGLE = (45 * Math.PI) / 180;
+// 萬歲：雙臂向外張成 V 字，約高於水平 28°。刻意不貼近頭部，
+// 讓上臂與袖口錐形網格和頭部球體保持安全間距，消除 Z-fighting 閃爍。
+const CHEER_ARM_ANGLE = (28 * Math.PI) / 180;
+const CHEER_ARM_FORWARD = -0.1;
 // 肩關節樞紐：以素體高度換算，精準落在手臂頂端的肩膀位置。
 const SHOULDER_X_RATIO = 0.115;
 const SHOULDER_Y_RATIO = 0.535;
@@ -470,7 +474,10 @@ function ChibiBody({
       } else {
         const isRight = limb.side === -1;
         targetZ = -limb.side * ARM_DOWN_ANGLE;
-        if (pose === 'cheer') targetZ = limb.side * 0.96;
+        if (pose === 'cheer') {
+          targetZ = limb.side * CHEER_ARM_ANGLE;
+          targetX = CHEER_ARM_FORWARD;
+        }
         else if (pose === 'peace' && isRight) targetZ = -0.79;
         else if (pose === 'sit') {
           targetZ = -limb.side * 0.95;
@@ -491,7 +498,7 @@ function ChibiBody({
 
     if (headRef.current) {
       const tilt = pose === 'peace' ? 0.14 : 0;
-      const pitch = pose === 'cheer' ? -0.18 : pose === 'sit' ? 0.06 : 0;
+      const pitch = pose === 'cheer' ? -0.12 : pose === 'sit' ? 0.06 : 0;
       headRef.current.rotation.z = THREE.MathUtils.lerp(headRef.current.rotation.z, tilt, settle);
       headRef.current.rotation.x = THREE.MathUtils.lerp(headRef.current.rotation.x, pitch, settle);
     }
@@ -541,6 +548,7 @@ function ChibiBody({
       headStartY={headStartY}
       skin={SKIN_TONE_HEX[appearance.skinTone] ?? SKIN_TONE_HEX.porcelain}
       joints={limbs}
+      pose={pose}
     />
     <group ref={headRef} position={[headCenter.x, headMountY, headCenter.z]}>
       <group scale={headScale}>

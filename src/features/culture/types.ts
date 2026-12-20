@@ -146,6 +146,18 @@ export type GoshuinStampShape =
   | "circle"
   | "square";
 
+/** 御朱印底圖的水彩／刺繡插畫主題，依神社配置不同圖案。 */
+export type GoshuinIllustrationId =
+  | "senbon-inari"
+  | "futaba-aoi"
+  | "kaminarimon"
+  | "sakura-branch"
+  | "dove-hydrangea"
+  | "shimenawa-rabbit"
+  | "rising-sun-cedar"
+  | "sea-torii"
+  | "geography-map";
+
 export interface GoshuinSvgStyle {
   stampShape: GoshuinStampShape;
   primaryColor: `#${string}`;
@@ -153,6 +165,8 @@ export interface GoshuinSvgStyle {
   calligraphyText: string;
   sealText: string;
   motif: string;
+  /** 和紙底圖的專屬插畫；未指定時依 stampShape 選預設圖案。 */
+  illustration?: GoshuinIllustrationId;
 }
 
 /** 參道地面材質主題（對應 3D 場景的碎石、青苔石板、木棧道、海面等）。 */

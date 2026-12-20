@@ -7,6 +7,7 @@ import { Html } from "@react-three/drei";
 import type { ReactNode } from "react";
 import type { ShrineCultureItem, ShrineLandmarkId } from "@/features/culture/types";
 import { SHRINE_MATERIALS as M } from "./shrineSceneMaterials";
+import { WORLD_FLOAT_LABEL_CLASS } from "@/components/world/WorldFloatLabel";
 
 /**
  * 八社獨立造景渲染器。
@@ -252,7 +253,7 @@ function Kaminarimon() {
       <cylinderGeometry args={[1.08, 1.08, 0.1, 12]} />
     </mesh>
     <Html position={[0, 2.1, 0.9]} center distanceFactor={16} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
-      <span className="shrine-landmark-label is-lantern" lang="ja">雷門</span>
+      <span className={`shrine-landmark-label ${WORLD_FLOAT_LABEL_CLASS} is-lantern`} lang="ja">雷門</span>
     </Html>
   </group>;
 }
@@ -336,7 +337,7 @@ function OmikujiStall({ position }: { position: Vec3 }) {
       <boxGeometry args={[0.05, 0.36, 0.05]} />
     </mesh>)}
     <Html position={[0, 2.3, 0]} center distanceFactor={16} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
-      <span className="shrine-landmark-label is-omikuji" lang="ja">御神籤</span>
+      <span className={`shrine-landmark-label ${WORLD_FLOAT_LABEL_CLASS} is-omikuji`} lang="ja">御神籤</span>
     </Html>
   </group>;
 }
@@ -424,7 +425,7 @@ function EnmusubiRail({ position }: { position: Vec3 }) {
       </mesh>)}
     </group>
     <Html position={[0, 1.55, 0]} center distanceFactor={16} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
-      <span className="shrine-landmark-label is-ribbon" lang="ja">えんむすび</span>
+      <span className={`shrine-landmark-label ${WORLD_FLOAT_LABEL_CLASS} is-ribbon`} lang="ja">えんむすび</span>
     </Html>
   </group>;
 }
@@ -488,7 +489,7 @@ function TwoStoryRoumon({ position }: { position: Vec3 }) {
       <boxGeometry args={[1.3, 0.24, 0.03]} />
     </mesh>
     <Html position={[0, 6.05, 0]} center distanceFactor={18} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
-      <span className="shrine-landmark-label" lang="ja">八幡宮</span>
+      <span className={`shrine-landmark-label ${WORLD_FLOAT_LABEL_CLASS}`} lang="ja">八幡宮</span>
     </Html>
   </group>;
 }
@@ -522,7 +523,7 @@ function BushiEmaRack({ position }: { position: Vec3 }) {
       </mesh>
     </group>)}
     <Html position={[0, 2.75, 0]} center distanceFactor={16} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
-      <span className="shrine-landmark-label" lang="ja">絵馬</span>
+      <span className={`shrine-landmark-label ${WORLD_FLOAT_LABEL_CLASS}`} lang="ja">絵馬</span>
     </Html>
   </group>;
 }
@@ -714,7 +715,7 @@ function HirabutaiStage({ position }: { position: Vec3 }) {
       <boxGeometry args={[0.12, 0.12, 4.2]} />
     </mesh>)}
     <Html position={[0, 1.85, -4.4]} center distanceFactor={18} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
-      <span className="shrine-landmark-label is-stage" lang="ja">平舞台</span>
+      <span className={`shrine-landmark-label ${WORLD_FLOAT_LABEL_CLASS} is-stage`} lang="ja">平舞台</span>
     </Html>
   </group>;
 }

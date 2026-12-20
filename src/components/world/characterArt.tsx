@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import type { CharacterAppearance, CharacterOutfit } from '../../types';
+import type { CharacterAppearance, CharacterOutfit, CharacterPose } from '../../types';
 import { useFaceTexture } from '../../hooks/useFaceTexture';
 import { SKIN_TONE_HEX } from '../../data/cosmetics';
 
@@ -714,6 +714,7 @@ export function CharacterClothing({
   headStartY,
   skin = '#f2c39f',
   joints = [],
+  pose = 'none',
 }: {
   outfit: CharacterOutfit;
   /** 保留給舊版布料擺動著色器；不傳入時完全不改頂點，避免動畫拉扯網格。 */
@@ -723,6 +724,8 @@ export function CharacterClothing({
   skin?: string;
   /** 手臂／大腿關節；袖子會直接掛載到手臂關節，衣擺讀取大腿角度。 */
   joints?: ClothingJoint[];
+  /** 目前姿勢；萬歲時會稍微收窄袖口，確保與頭部保持安全間距。 */
+  pose?: CharacterPose;
 }) {
   const style = OUTFIT_STYLE[outfit];
   const topY = headStartY - 0.02;
@@ -893,7 +896,7 @@ export function CharacterClothing({
     hem.add(new THREE.Mesh(garments.sleeveCuff, accentMaterial));
     hem.add(new THREE.Mesh(garments.sleeveCuffRim, accentMaterial));
     align.add(hem);
-    return { side, root, align, hem, lag: wideSleeve };
+    return { side, root, align, mesh, hem, lag: wideSleeve };
   }), [garments, clothMaterial, accentMaterial, wideSleeve, sleeveConfig.length]);
 
   // 袖子以肩膀為樞紐直接掛進上臂關節，手臂抬起時整片袖子跟著旋轉。
@@ -913,6 +916,11 @@ export function CharacterClothing({
 
   useFrame((_state, delta) => {
     const settle = 1 - Math.exp(-delta * 10);
+    const sleeveClearance = pose === 'cheer' ? 0.86 : 1;
+    for (const sleeve of sleeves) {
+      sleeve.mesh.scale.x = THREE.MathUtils.lerp(sleeve.mesh.scale.x, sleeveClearance, settle);
+      sleeve.mesh.scale.z = THREE.MathUtils.lerp(sleeve.mesh.scale.z, sleeveClearance, settle);
+    }
     for (const sleeve of sleeves) {
       if (!sleeve.lag) continue;
       const joint = armJoints.find((candidate) => candidate.side === sleeve.side);

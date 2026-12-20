@@ -88,11 +88,14 @@ export default function GoshuinSvg({ style, eraLabel, title, className = "", com
             y={primitive.y}
             fontSize={primitive.size}
             fill={primitive.fill}
+            stroke={primitive.stroke}
+            strokeWidth={primitive.strokeWidth}
             textAnchor={primitive.anchor}
             fontWeight={primitive.weight}
             letterSpacing={primitive.spacing}
             opacity={primitive.opacity}
             fontFamily={primitive.font}
+            transform={primitive.rotate === undefined ? undefined : `rotate(${primitive.rotate} ${primitive.x} ${primitive.y})`}
           >{primitive.text}</text>;
         default:
           return null;

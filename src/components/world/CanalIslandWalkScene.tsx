@@ -44,6 +44,7 @@ import {
   getCanalTerrainHeight,
   resolveCanalWalkPosition,
 } from './islandLayout';
+import { WORLD_FLOAT_LABEL_CLASS } from './WorldFloatLabel';
 
 /** 狹長運河島尺寸（寬 36、長 120） */
 const HALF_WIDTH = CANAL_HALF_WIDTH;
@@ -932,7 +933,7 @@ function Yatai({ stall, theme, active, onBuy, showLabel }: {
       </button>
     </Html>}
     {active && showLabel && <Html position={[0, 3.3, 0]} center distanceFactor={13} zIndexRange={[11, 0]}>
-      <button type="button" className="canal-yatai-prompt" onClick={(event) => { event.stopPropagation(); onBuy(); }}>
+      <button type="button" className={`canal-yatai-prompt ${WORLD_FLOAT_LABEL_CLASS}`} onClick={(event) => { event.stopPropagation(); onBuy(); }}>
         <EmojiIcon emoji={stall.emoji} size={13} /> {YATAI_FOOD_INFO[stall.id].tasteLabel}（免費試吃）
       </button>
     </Html>}
@@ -1445,8 +1446,8 @@ function CanalAdventurer({ actor, moving, direction, appearance, pose, celebrate
         tasteKey={tasting?.key ?? 0}
       />
     </group>
-    {pose === 'cheer' && <group position={[0, 1.26, 0.26]}>
-      {[-0.14, 0.14].map((x) => <mesh key={x} position={[x, 0, 0]}>
+    {pose === 'cheer' && <group position={[0, 1.02, 0.32]}>
+      {[-0.32, 0.32].map((x) => <mesh key={x} position={[x, 0, 0]}>
         <octahedronGeometry args={[0.07, 0]} />
         <meshStandardMaterial color="#fff3a8" emissive="#ffd34a" emissiveIntensity={2.4} toneMapped={false} />
       </mesh>)}
@@ -1459,7 +1460,7 @@ function CanalAdventurer({ actor, moving, direction, appearance, pose, celebrate
     {tasting && <>
       <TastingHearts tasteKey={tasting.key} />
       <Html position={[0, 1.95, 0.28]} center distanceFactor={10} zIndexRange={[12, 0]} style={{ pointerEvents: 'none' }}>
-        <span className="whitespace-nowrap rounded-full border-2 border-white bg-rose-50/95 px-3 py-1 text-sm font-black text-rose-500 shadow-[0_8px_24px_rgba(255,120,150,.45)]">
+        <span className={`${WORLD_FLOAT_LABEL_CLASS} rounded-full border-2 border-white bg-rose-50/95 text-sm font-black text-rose-500 shadow-[0_8px_24px_rgba(255,120,150,.45)]`}>
           {YATAI_FOOD_INFO[tasting.id].onomatopoeia}
         </span>
       </Html>

@@ -37,6 +37,7 @@ import {
   resolveIslandPosition,
   resolveIslandSpots,
 } from './islandLayout';
+import { WORLD_FLOAT_LABEL_CLASS } from './WorldFloatLabel';
 
 /** 單島觀光箱庭：地形放大倍率 */
 const SCALE = 1.5;
@@ -204,7 +205,7 @@ function EntrancePlaza({ z, theme, showTorii = true, stoneTorii = false, stoneRi
         <mesh position={[0, 1.68, 0]}><boxGeometry args={[1.95, 0.12, 0.26]} /><meshStandardMaterial color="#e26d51" roughness={0.85} flatShading /></mesh>
       </group>)}
     <Html position={[0, 0.14, tagZ]} center distanceFactor={26} zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}>
-      <span className="walk-plaza-tag"><GameIcon name="torii" size={12} /> 入口廣場</span>
+      <span className={`walk-plaza-tag ${WORLD_FLOAT_LABEL_CLASS}`}><GameIcon name="torii" size={12} /> 入口廣場</span>
     </Html>
   </group>;
 }
