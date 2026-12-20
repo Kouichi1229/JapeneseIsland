@@ -272,6 +272,17 @@ export function playCoinDrop() {
   noiseBurst(0.18, 0.09, 0.14, 820);
 }
 
+/** 金色尋寶光點：清脆的三連音＋細碎金光沙沙聲 */
+export function playTreasureChime() {
+  if (!soundEnabled) return;
+  noiseBurst(0.06, 0.12, 0, 6200);
+  [1046.5, 1318.51, 1567.98, 2093].forEach((frequency, index) => {
+    tone({ frequency, duration: 0.26, type: 'sine', gain: 0.085 - index * 0.012, delay: index * 0.055 });
+  });
+  tone({ frequency: 523.25, duration: 0.3, type: 'triangle', gain: 0.06, delay: 0.02 });
+  noiseBurst(0.22, 0.06, 0.1, 7800);
+}
+
 /** 手水舍：竹勺舀水與水柱落在掌心的清澈水聲 */
 export function playWaterPour() {
   if (!soundEnabled) return;

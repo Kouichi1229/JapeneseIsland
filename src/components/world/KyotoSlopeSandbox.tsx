@@ -8,6 +8,8 @@ import type { OrbitControls as Controls } from 'three-stdlib';
 import type { CharacterAppearance, Island, IslandSpot } from '../../types';
 import CharacterModel from './CharacterModel';
 import NpcSpeechBubble from './NpcSpeechBubble';
+import TreasureField, { type TreasureBurstMark } from './TreasureField';
+import { buildDailyTreasureSpots, type DailyTreasureSpot } from '../../utils/dailyTreasure';
 import KyotoNinenzakaScene from './KyotoNinenzaka';
 import { SkyDome, type WorldTheme } from './WorldScene';
 import {
@@ -291,9 +293,12 @@ type KyotoSlopeSceneProps = {
   virtualMoveRef?: { current: { x: number; y: number } };
   actionSignal?: number;
   onContextActionChange?: (label: string | null) => void;
+  treasureDate?: string;
+  collectedTreasureIds?: string[];
+  onCollectTreasure?: (spot: DailyTreasureSpot) => void;
 };
 
-function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpot, onNpcMessage, onNotice, modalOpen, mobile, onBack, virtualDirection = null, virtualMoveRef, actionSignal = 0, onContextActionChange }: KyotoSlopeSceneProps) {
+function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpot, onNpcMessage, onNotice, modalOpen, mobile, onBack, virtualDirection = null, virtualMoveRef, actionSignal = 0, onContextActionChange, treasureDate = '', collectedTreasureIds = [], onCollectTreasure }: KyotoSlopeSceneProps) {
   const spawn = useMemo(() => new THREE.Vector3(SPAWN[0], getKyotoSlopeHeight(SPAWN[0], SPAWN[1]), SPAWN[1]), []);
   const actor = useRef(spawn.clone());
   const moving = useRef(false);
@@ -313,6 +318,46 @@ function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpo
   const [npcConversation, setNpcConversation] = useState<{ npcId: string; line: string } | null>(null);
   const [nearPortal, setNearPortal] = useState(false);
   const nearPortalRef = useRef(false);
+  const [treasureBursts, setTreasureBursts] = useState<TreasureBurstMark[]>([]);
+  const treasureBurstKey = useRef(0);
+
+  const treasureSpots = useMemo<DailyTreasureSpot[]>(() => {
+    if (!treasureDate || !onCollectTreasure) return [];
+    const candidates: { x: number; z: number }[] = [];
+    for (let z = -8.4; z <= 7.2; z += 1.6) {
+      for (const x of [-1.8, -0.9, 0, 0.9, 1.8]) {
+        if (Math.hypot(x - SPAWN[0], z - SPAWN[1]) < 2.2) continue;
+        if (Math.hypot(x - RETURN_PORTAL[0], z - RETURN_PORTAL[1]) < 2.4) continue;
+        candidates.push({ x, z });
+      }
+    }
+    const blocked = (x: number, z: number) => {
+      const resolved = resolveIslandPosition(island, x, z, { walkMode: true });
+      return Math.hypot(resolved.x - x, resolved.z - z) > 0.05;
+    };
+    return buildDailyTreasureSpots({
+      islandId: island.id,
+      date: treasureDate,
+      candidates,
+      blocked,
+      minGap: 2.2,
+    });
+  }, [island, onCollectTreasure, treasureDate]);
+
+  const visibleTreasureSpots = useMemo(
+    () => treasureSpots.filter((spot) => !collectedTreasureIds.includes(spot.id)),
+    [collectedTreasureIds, treasureSpots],
+  );
+
+  const treasureGroundHeight = useCallback((x: number, z: number) => getKyotoSlopeHeight(x, z), []);
+
+  const collectTreasure = useCallback((spot: DailyTreasureSpot) => {
+    setTreasureBursts((current) => [
+      ...current.slice(-2),
+      { key: ++treasureBurstKey.current, position: [spot.x, treasureGroundHeight(spot.x, spot.z) + 0.9, spot.z] },
+    ]);
+    onCollectTreasure?.(spot);
+  }, [onCollectTreasure, treasureGroundHeight]);
 
   const walkTo = useCallback((worldX: number, worldZ: number) => {
     const resolved = resolveIslandPosition(island, worldX, worldZ, { walkMode: true });
@@ -354,6 +399,11 @@ function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpo
         },
       });
     }
+    for (const spot of visibleTreasureSpots) {
+      const distance = Math.hypot(actor.current.x - spot.x, actor.current.z - spot.z);
+      if (distance >= 1.8) continue;
+      candidates.push({ distance, label: '✨ 撿取寶物', run: () => collectTreasure(spot) });
+    }
     for (const spot of island.spots) {
       const distance = Math.hypot(actor.current.x - spot.offset[0], actor.current.z - spot.offset[1]);
       if (distance >= 3.4) continue;
@@ -375,7 +425,7 @@ function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpo
 
     candidates.sort((a, b) => a.distance - b.distance);
     return candidates[0] ?? null;
-  }, [island.spots, onBack, onNpcMessage, onNotice, onVisitSpot, walkToSpot]);
+  }, [collectTreasure, island.spots, onBack, onNpcMessage, onNotice, onVisitSpot, visibleTreasureSpots, walkToSpot]);
 
   useEffect(() => {
     if (!actionSignal || actionSignal === handledAction.current) return;
@@ -579,6 +629,13 @@ function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpo
       }}
     />)}
     <KyotoPetals />
+    <TreasureField
+      spots={visibleTreasureSpots}
+      actor={actor}
+      groundHeight={treasureGroundHeight}
+      onCollect={collectTreasure}
+      bursts={treasureBursts}
+    />
     <AdventurerLike actor={actor} moving={moving} direction={direction} appearance={appearance} />
     {ripple && <ClickRipple key={ripple.key} position={ripple.position} />}
   </>;
@@ -636,6 +693,9 @@ export default function KyotoSlopeSandbox({
   modalOpen,
   mobile = false,
   onBack,
+  treasureDate = '',
+  collectedTreasureIds = [],
+  onCollectTreasure,
 }: {
   island: Island;
   theme: WorldTheme;
@@ -646,6 +706,9 @@ export default function KyotoSlopeSandbox({
   modalOpen: boolean;
   mobile?: boolean;
   onBack: () => void;
+  treasureDate?: string;
+  collectedTreasureIds?: string[];
+  onCollectTreasure?: (spot: DailyTreasureSpot) => void;
 }) {
   const [notice, setNotice] = useState('');
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
@@ -670,6 +733,9 @@ export default function KyotoSlopeSandbox({
         virtualMoveRef={virtualMoveRef}
         actionSignal={actionSignal}
         onContextActionChange={setContextLabel}
+        treasureDate={treasureDate}
+        collectedTreasureIds={collectedTreasureIds}
+        onCollectTreasure={onCollectTreasure}
       />
     </Canvas>
     <div className="walk-hud">

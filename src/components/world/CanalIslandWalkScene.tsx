@@ -9,7 +9,9 @@ import type { CharacterAppearance, CharacterPose, Island, IslandSpot } from '../
 import CharacterModel from './CharacterModel';
 import EasterEggCast from './EasterEggNpc';
 import NpcSpeechBubble from './NpcSpeechBubble';
-import { Birds, Clouds, Ocean, SkyDome, type WorldTheme } from './WorldScene';
+import TreasureField, { type TreasureBurstMark } from './TreasureField';
+import { buildDailyTreasureSpots, type DailyTreasureSpot } from '../../utils/dailyTreasure';
+import { Birds, Clouds, Ocean, type WorldTheme } from './WorldScene';
 import { NIGHT_AMBER, NIGHT_FOG } from './nightLighting';
 import { createRandomAppearance } from '../../data/cosmetics';
 import { playDangoChime } from '../../utils/soundEffects';
@@ -27,6 +29,7 @@ import {
   CANAL_UPPER_OUTER,
   CANAL_UPPER_Y,
   CANAL_WATER_HALF,
+  CANAL_WATER_EDGE,
   CANAL_WATER_Y,
   canalBridgeDeckY,
   getCanalTerrainHeight,
@@ -141,6 +144,111 @@ const THEME_COLORS: Record<WorldTheme, { sky: string; ground: string; ambient: n
   sunset: { sky: '#ffe0b4', ground: '#a37972', ambient: 0.52, directional: 1.5, fog: '#ed9a9d' },
   night: { sky: '#8da4e0', ground: '#2d365c', ambient: 0.56, directional: 0.9, fog: NIGHT_FOG },
 };
+
+const CANAL_SKY_GRADIENT: Record<WorldTheme, { top: string; bottom: string }> = {
+  day: { top: '#8fd0ec', bottom: '#d8eef5' },
+  sunset: { top: '#7d6b93', bottom: '#ed9a9d' },
+  night: { top: '#04070f', bottom: NIGHT_FOG },
+};
+
+const CANAL_SUN_COLOR: Record<WorldTheme, string> = {
+  day: '#fff4dc',
+  sunset: '#ffc08b',
+  night: '#cfe0ff',
+};
+
+/**
+ * 運河島專用的平滑天候層：切換白天／黃昏／黑夜時，
+ * 天空盒漸層、霧色與環境光色溫會在約一秒內過渡，不會瞬間跳色。
+ */
+function SmoothCanalAtmosphere({ theme, mobile }: { theme: WorldTheme; mobile: boolean }) {
+  const fog = useRef<THREE.Fog>(null);
+  const ambient = useRef<THREE.AmbientLight>(null);
+  const hemi = useRef<THREE.HemisphereLight>(null);
+  const dir = useRef<THREE.DirectionalLight>(null);
+  const sky = useMemo(() => {
+    const geometry = new THREE.SphereGeometry(560, 24, 18);
+    const position = geometry.attributes.position;
+    const heights = new Float32Array(position.count);
+    const colors = new Float32Array(position.count * 3);
+    const dayTop = new THREE.Color(CANAL_SKY_GRADIENT.day.top);
+    const dayBottom = new THREE.Color(CANAL_SKY_GRADIENT.day.bottom);
+    const mixed = new THREE.Color();
+    for (let index = 0; index < position.count; index += 1) {
+      const height = THREE.MathUtils.clamp((position.getY(index) / 560 + 0.42) / 1.42, 0, 1);
+      heights[index] = Math.pow(height, 0.85);
+      mixed.copy(dayBottom).lerp(dayTop, heights[index]);
+      colors[index * 3] = mixed.r;
+      colors[index * 3 + 1] = mixed.g;
+      colors[index * 3 + 2] = mixed.b;
+    }
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    return { geometry, heights };
+  }, []);
+  const current = useRef({
+    top: new THREE.Color(CANAL_SKY_GRADIENT.day.top),
+    bottom: new THREE.Color(CANAL_SKY_GRADIENT.day.bottom),
+  });
+  const target = useMemo(() => ({
+    top: new THREE.Color(CANAL_SKY_GRADIENT[theme].top),
+    bottom: new THREE.Color(CANAL_SKY_GRADIENT[theme].bottom),
+    fog: new THREE.Color(THEME_COLORS[theme].fog),
+    sky: new THREE.Color(THEME_COLORS[theme].sky),
+    ground: new THREE.Color(THEME_COLORS[theme].ground),
+    sun: new THREE.Color(CANAL_SUN_COLOR[theme]),
+    ambient: THEME_COLORS[theme].ambient,
+    directional: THEME_COLORS[theme].directional,
+  }), [theme]);
+  const initialized = useRef(false);
+
+  useFrame((_, delta) => {
+    const k = initialized.current ? 1 - Math.exp(-delta * 2.8) : 1;
+    initialized.current = true;
+    current.current.top.lerp(target.top, k);
+    current.current.bottom.lerp(target.bottom, k);
+    const colors = sky.geometry.getAttribute('color') as THREE.BufferAttribute;
+    const mixed = new THREE.Color();
+    for (let index = 0; index < sky.heights.length; index += 1) {
+      mixed.copy(current.current.bottom).lerp(current.current.top, sky.heights[index]);
+      colors.setXYZ(index, mixed.r, mixed.g, mixed.b);
+    }
+    colors.needsUpdate = true;
+    if (ambient.current) ambient.current.intensity = THREE.MathUtils.lerp(ambient.current.intensity, target.ambient, k);
+    if (hemi.current) {
+      hemi.current.intensity = THREE.MathUtils.lerp(hemi.current.intensity, 1.75, k);
+      hemi.current.color.lerp(target.sky, k);
+      hemi.current.groundColor.lerp(target.ground, k);
+    }
+    if (dir.current) {
+      dir.current.intensity = THREE.MathUtils.lerp(dir.current.intensity, target.directional, k);
+      dir.current.color.lerp(target.sun, k);
+    }
+    if (fog.current) fog.current.color.lerp(target.fog, k);
+  });
+
+  return <>
+    <fog ref={fog} attach="fog" args={[THEME_COLORS.day.fog, 70, 260]} />
+    <mesh geometry={sky.geometry} renderOrder={-2} frustumCulled={false}>
+      <meshBasicMaterial vertexColors side={THREE.BackSide} depthWrite={false} fog={false} toneMapped={false} />
+    </mesh>
+    <hemisphereLight ref={hemi} args={[THEME_COLORS.day.sky, THEME_COLORS.day.ground, 1.75]} />
+    <ambientLight ref={ambient} intensity={THEME_COLORS.day.ambient} />
+    <directionalLight
+      ref={dir}
+      castShadow
+      position={[-26, 44, 20]}
+      intensity={THEME_COLORS.day.directional}
+      color={CANAL_SUN_COLOR.day}
+      shadow-mapSize-width={mobile ? 1024 : 2048}
+      shadow-mapSize-height={mobile ? 1024 : 2048}
+      shadow-camera-left={-34}
+      shadow-camera-right={34}
+      shadow-camera-top={60}
+      shadow-camera-bottom={-60}
+      shadow-bias={-0.0004}
+    />
+  </>;
+}
 
 /** 把座標限制在雙層河堤、石階梯、親水步道與木橋上（運河中央不可涉水） */
 function resolveCanalPosition(x: number, z: number, previous?: { x: number; z: number }) {
@@ -1279,6 +1387,10 @@ export default function CanalIslandWalkScene({
   onDango,
   onBack,
   showLabels = true,
+  treasureDate = '',
+  collectedTreasureIds = [],
+  onCollectTreasure,
+  onTreasureNearChange,
 }: {
   island: Island;
   theme: WorldTheme;
@@ -1296,6 +1408,10 @@ export default function CanalIslandWalkScene({
   onDango?: () => void;
   onBack: () => void;
   showLabels?: boolean;
+  treasureDate?: string;
+  collectedTreasureIds?: string[];
+  onCollectTreasure?: (spot: DailyTreasureSpot) => void;
+  onTreasureNearChange?: (near: boolean) => void;
 }) {
   const actor = useRef(new THREE.Vector3(SPAWN.x, WALK_Y, SPAWN.z));
   const moving = useRef(false);
@@ -1314,12 +1430,52 @@ export default function CanalIslandWalkScene({
   const [activeStall, setActiveStall] = useState<number | null>(null);
   const [nearNpc, setNearNpc] = useState<string | null>(null);
   const nearNpcRef = useRef<string | null>(null);
+  const [treasureBursts, setTreasureBursts] = useState<TreasureBurstMark[]>([]);
+  const treasureBurstKey = useRef(0);
+  const treasureNearRef = useRef(false);
   const { camera } = useThree();
 
   const spotPoints = useMemo<SpotPoint[]>(() => SPOT_POINTS.flatMap((point) => {
     const spot = island.spots.find((entry) => entry.id === point.id);
     return spot ? [{ ...point, spot }] : [];
   }), [island.spots]);
+
+  const treasureSpots = useMemo<DailyTreasureSpot[]>(() => {
+    if (!treasureDate || !onCollectTreasure) return [];
+    const candidates: { x: number; z: number }[] = [];
+    for (const x of [-14.6, -14.0, 14.0, 14.6, -8.2, 8.2]) {
+      for (let z = -46; z <= 46; z += 4) candidates.push({ x, z });
+    }
+    for (const bridge of CANAL_BRIDGES) candidates.push({ x: 0, z: bridge.z });
+    const blocked = (x: number, z: number) => {
+      const resolved = resolveCanalPosition(x, z);
+      if (Math.hypot(resolved.x - x, resolved.z - z) > 0.05) return true;
+      if (Math.abs(x) < CANAL_WATER_EDGE && !resolved.onBridge) return true;
+      if (Math.hypot(x - SPAWN.x, z - SPAWN.z) < 4) return true;
+      if (SPOT_POINTS.some((point) => Math.hypot(x - point.x, z - point.z) < 2.4)) return true;
+      return YATAI.some((stall) => Math.hypot(x - stall.x, z - stall.z) < 2.2);
+    };
+    return buildDailyTreasureSpots({
+      islandId: island.id,
+      date: treasureDate,
+      candidates,
+      blocked,
+      minGap: 3.6,
+    });
+  }, [island.id, onCollectTreasure, treasureDate]);
+
+  const visibleTreasureSpots = useMemo(
+    () => treasureSpots.filter((spot) => !collectedTreasureIds.includes(spot.id)),
+    [collectedTreasureIds, treasureSpots],
+  );
+
+  const collectTreasure = useCallback((spot: DailyTreasureSpot) => {
+    setTreasureBursts((current) => [
+      ...current.slice(-2),
+      { key: ++treasureBurstKey.current, position: [spot.x, resolveCanalPosition(spot.x, spot.z).y + 0.9, spot.z] },
+    ]);
+    onCollectTreasure?.(spot);
+  }, [onCollectTreasure]);
 
   const buyYatai = useCallback((stall: YataiStall) => {
     setCelebrate((value) => value + 1);
@@ -1335,6 +1491,19 @@ export default function CanalIslandWalkScene({
   }, []);
 
   const doAction = useCallback(() => {
+    let treasure: DailyTreasureSpot | null = null;
+    let treasureDistance = Infinity;
+    for (const spot of visibleTreasureSpots) {
+      const distance = Math.hypot(actor.current.x - spot.x, actor.current.z - spot.z);
+      if (distance < 2.8 && distance < treasureDistance) {
+        treasure = spot;
+        treasureDistance = distance;
+      }
+    }
+    if (treasure) {
+      collectTreasure(treasure);
+      return;
+    }
     if (nearYataiRef.current !== null) {
       buyYatai(YATAI[nearYataiRef.current]);
       return;
@@ -1352,7 +1521,7 @@ export default function CanalIslandWalkScene({
       walkTo(nearest.x, nearest.z);
       onNpcMessage(`🎯 前往最近的景點：${nearest.spot.name}`);
     }
-  }, [buyYatai, onNpcMessage, spotPoints, walkTo]);
+  }, [buyYatai, collectTreasure, onNpcMessage, spotPoints, visibleTreasureSpots, walkTo]);
 
   useEffect(() => {
     if (!actionSignal || actionSignal === handledActionSignal.current) return;
@@ -1452,6 +1621,14 @@ export default function CanalIslandWalkScene({
       spotStatus.current[point.id] = nearSpot;
     }
 
+    const nearTreasure = !modalOpen && visibleTreasureSpots.some(
+      (spot) => Math.hypot(actor.current.x - spot.x, actor.current.z - spot.z) < 2.8,
+    );
+    if (nearTreasure !== treasureNearRef.current) {
+      treasureNearRef.current = nearTreasure;
+      onTreasureNearChange?.(nearTreasure);
+    }
+
     const candidates: { id: string; line: string; distance: number }[] = [];
     ROAMERS.forEach((roamer, index) => {
       const pose = roamerPose(index, clock.elapsedTime);
@@ -1514,26 +1691,8 @@ export default function CanalIslandWalkScene({
     if (frameCamera.position.distanceTo(home) < 0.2) sky.offset = null;
   });
 
-  const colors = THEME_COLORS[theme];
-
   return <>
-    <fog attach="fog" args={[colors.fog, 70, 260]} />
-    <SkyDome theme={theme} />
-    <hemisphereLight args={[colors.sky, colors.ground, 1.75]} />
-    <ambientLight intensity={colors.ambient} />
-    <directionalLight
-      castShadow
-      position={[-26, 44, 20]}
-      intensity={colors.directional}
-      color={theme === 'night' ? '#cfe0ff' : theme === 'sunset' ? '#ffc08b' : '#fff4dc'}
-      shadow-mapSize-width={mobile ? 1024 : 2048}
-      shadow-mapSize-height={mobile ? 1024 : 2048}
-      shadow-camera-left={-34}
-      shadow-camera-right={34}
-      shadow-camera-top={60}
-      shadow-camera-bottom={-60}
-      shadow-bias={-0.0004}
-    />
+    <SmoothCanalAtmosphere theme={theme} mobile={mobile} />
     <Ocean theme={theme} mobile={mobile} y={-28} />
     <Clouds theme={theme} />
     <Birds />
@@ -1574,6 +1733,13 @@ export default function CanalIslandWalkScene({
     />)}
     {ROAMERS.map((_, index) => <TouristNpc key={`roamer-${index}`} index={index} near={nearNpc === `roam-${index}`} />)}
     <EasterEggCast islandId={island.id} slots={CANAL_EGG_SLOTS} player={actor} groundHeight={getCanalTerrainHeight} onNpcMessage={onNpcMessage} bubbleDistance={2.2} distanceFactor={12} />
+    <TreasureField
+      spots={visibleTreasureSpots}
+      actor={actor}
+      groundHeight={(x, z) => resolveCanalPosition(x, z).y}
+      onCollect={collectTreasure}
+      bursts={treasureBursts}
+    />
     {showLabels && spotPoints.map((point) => <SpotHalo
       key={point.id}
       spot={point.spot}

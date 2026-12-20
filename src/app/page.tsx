@@ -7,7 +7,7 @@ import { Canvas } from '@react-three/fiber';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import brandIcon from './icon.png';
 import { islands } from '../data/islands';
-import { useProgress } from '../hooks/useProgress';
+import { useDailyTreasure, useProgress } from '../hooks/useProgress';
 import { useMobileViewport } from '../hooks/useMobileViewport';
 import { usePortraitViewport } from '../hooks/usePortraitViewport';
 import { useLandscapeViewport } from '../hooks/useLandscapeViewport';
@@ -39,7 +39,8 @@ import KaraokeIslandWalk from '../components/world/KaraokeIslandWalk';
 import KyotoSlopeSandbox from '../components/world/KyotoSlopeSandbox';
 import { BgmControls, useBgm } from '../components/audio/BgmManager';
 import { KARAOKE_ISLAND_ID } from '../utils/karaokeIsland';
-import { playPortalWarp, playSpotCheckIn, playUiClick, unlockAudioContext } from '../utils/soundEffects';
+import { playPortalWarp, playSpotCheckIn, playTreasureChime, playUiClick, unlockAudioContext } from '../utils/soundEffects';
+import type { DailyTreasureSpot } from '../utils/dailyTreasure';
 import { guardWebGLContext } from '../utils/threeResources';
 import {
   SECRET_ISLAND_ID,
@@ -105,6 +106,7 @@ export default function Home() {
   const [portalOpen, setPortalOpen] = useState(false);
   const [stampOpen, setStampOpen] = useState(false);
   const [spotToast, setSpotToast] = useState('');
+  const [treasureToast, setTreasureToast] = useState('');
   const [followTraveler, setFollowTraveler] = useState(false);
   const [visited, setVisited] = useState<string[]>([]);
   const mobile = useMobileViewport();
@@ -234,9 +236,12 @@ export default function Home() {
     markOmikujiFreeDraw,
     visitSpot,
     addCoins,
+    unlockCosmetic,
+    grantSouvenir,
     exportSaveCode,
     importProgress,
   } = useProgress();
+  const { date: treasureDate, collectedIds: collectedTreasureIds, collect: collectTreasureId } = useDailyTreasure();
   const visitedSpotIds = progress.visitedSpotIds ?? [];
   const { setScene } = useBgm();
   const router = useRouter();
@@ -588,6 +593,50 @@ export default function Home() {
     setNpcMessage(`📍 ${spot.name}：${spot.description}`);
   }, [visitSpot]);
 
+  const treasureClaimRef = useRef(new Set<string>());
+  const treasureToastTimer = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (treasureToastTimer.current) window.clearTimeout(treasureToastTimer.current);
+  }, []);
+  const showTreasureToast = useCallback((message: string) => {
+    setTreasureToast(message);
+    if (treasureToastTimer.current) window.clearTimeout(treasureToastTimer.current);
+    treasureToastTimer.current = window.setTimeout(() => setTreasureToast(''), 4200);
+  }, []);
+
+  const handleCollectTreasure = useCallback((spot: DailyTreasureSpot) => {
+    if (treasureClaimRef.current.has(spot.id)) return;
+    treasureClaimRef.current.add(spot.id);
+    collectTreasureId(spot.id);
+    playTreasureChime();
+
+    if (spot.reward.kind === 'coins') {
+      addCoins(spot.reward.amount);
+      showTreasureToast(`✨ 金光寶箱：獲得 ${spot.reward.amount} 金幣！`);
+      return;
+    }
+    if (spot.reward.kind === 'souvenir') {
+      const souvenir = findIslandShop(spot.islandId)?.souvenir;
+      const owned = progress.purchasedSouvenirIds ?? [];
+      if (souvenir && !owned.includes(souvenir.id) && grantSouvenir(souvenir.id)) {
+        showTreasureToast(`🎁 發現地方名產：${souvenir.chineseName}！已收入伴手禮圖鑑`);
+      } else {
+        addCoins(25);
+        showTreasureToast('🍀 旅遊幸運籤：小吉・旅途平安！+25 金幣');
+      }
+      return;
+    }
+
+    const owned = new Set(progress.unlockedCosmetics);
+    const item = COSMETIC_ITEMS.find((entry) => !owned.has(entry.id) && !entry.eventLimited);
+    if (item && unlockCosmetic(item.id)) {
+      showTreasureToast(`👘 寶箱開出換裝飾品：${item.label}！`);
+    } else {
+      addCoins(80);
+      showTreasureToast('✨ 飾品已全數收藏，寶箱化作 +80 金幣！');
+    }
+  }, [addCoins, collectTreasureId, grantSouvenir, progress.purchasedSouvenirIds, progress.unlockedCosmetics, showTreasureToast, unlockCosmetic]);
+
   const openWalkOmamori = useCallback(() => {
     setWalkEmaViewId(null);
     setWalkShrineModal('omamori');
@@ -923,6 +972,9 @@ export default function Home() {
           onOpenOmikuji={openWalkOmikuji}
           onOpenOmamori={openWalkOmamori}
           onEnterKyotoSlope={enterKyotoSandbox}
+          treasureDate={treasureDate}
+          collectedTreasureIds={collectedTreasureIds}
+          onCollectTreasure={handleCollectTreasure}
         />
       </Canvas>
       <div className="walk-hud">
@@ -970,6 +1022,9 @@ export default function Home() {
       onToggleTheme={() => setTheme(theme === 'night' ? 'day' : 'night')}
       onSetNight={() => setTheme('night')}
       onSetTheme={setTheme}
+      treasureDate={treasureDate}
+      collectedTreasureIds={collectedTreasureIds}
+      onCollectTreasure={handleCollectTreasure}
     />}
 
     {walkIsland?.id === KARAOKE_ISLAND_ID && <KaraokeIslandWalk
@@ -997,6 +1052,9 @@ export default function Home() {
       modalOpen={overlayOpen}
       mobile={mobile}
       onBack={exitKyotoSandbox}
+      treasureDate={treasureDate}
+      collectedTreasureIds={collectedTreasureIds}
+      onCollectTreasure={handleCollectTreasure}
     />}
 
     {walkFade !== 'idle' && <div className={`walk-fade ${walkFade}`} aria-hidden="true" />}
@@ -1007,6 +1065,11 @@ export default function Home() {
         <button className="unlock-toast-btn" onClick={() => { setSpotToast(''); setStampOpen(true); }}>查看手冊</button>
         <button className="unlock-toast-close" onClick={() => setSpotToast('')} aria-label="關閉通知">×</button>
       </div>
+    </div>}
+
+    {treasureToast && <div className="treasure-toast" role="status">
+      <span aria-hidden="true">✨</span>
+      <span>{treasureToast}</span>
     </div>}
 
     {stampOpen && <div className="daily-modal-backdrop" role="presentation" onClick={() => setStampOpen(false)}>
