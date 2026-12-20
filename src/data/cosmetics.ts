@@ -209,7 +209,7 @@ export const COSMETIC_ITEMS: CosmeticItem[] = [
   { id: 'headwear:none', category: 'headwear', value: 'none', label: '不戴頭飾', icon: '➖', unlockHint: '初始選項', starter: true },
   { id: 'headwear:straw-hat', category: 'headwear', value: 'straw-hat', label: '草帽', icon: '👒', unlockHint: '初始配件', starter: true },
   { id: 'headwear:headband', category: 'headwear', value: 'headband', label: '和風頭帶', icon: '🎀', unlockHint: '初始配件', starter: true },
-  { id: 'headwear:fox-mask', category: 'headwear', value: 'fox-mask', label: '狐狸面具', icon: '🦊', unlockHint: '累計答對 3 題或完成每日漂流瓶' },
+  { id: 'headwear:fox-mask', category: 'headwear', value: 'fox-mask', label: '能面面具', icon: '🦊', unlockHint: '累計答對 3 題或完成每日漂流瓶' },
   { id: 'headwear:sakura-pin', category: 'headwear', value: 'sakura-pin', label: '櫻花髮飾', icon: '🌸', unlockHint: '累計答對 6 題或完成每日漂流瓶' },
   { id: 'headwear:samurai-topknot', category: 'headwear', value: 'samurai-topknot', label: '武士髮髻', icon: '⚔️', unlockHint: '累計答對 9 題或完成每日漂流瓶' },
   { id: 'headwear:ninja-hood', category: 'headwear', value: 'ninja-hood', label: '忍者面罩', icon: '🥷', unlockHint: '累計答對 15 題或完成每日漂流瓶' },
