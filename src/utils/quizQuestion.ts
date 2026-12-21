@@ -1,10 +1,6 @@
-export interface QuizQuestionParts {
-  titleTag: string;
-  zhHint: string;
-  contextHint: string;
-  jaSentence: string;
-  instruction: string;
-}
+import type { ExplanationParts, QuizQuestionParts } from '../features/quiz/types';
+
+export type { ExplanationParts, QuizQuestionParts };
 
 const EMPTY_PARTS: QuizQuestionParts = {
   titleTag: '',
@@ -42,17 +38,6 @@ export function parseQuizQuestion(raw: string): QuizQuestionParts {
 
   parts.jaSentence = jaLines.join('\n');
   return parts;
-}
-
-export interface ExplanationParts {
-  /** 「正解是…」等開頭說明。 */
-  lead: string;
-  /** ① 破題線索／關鍵文法。 */
-  keyPoint: string;
-  /** ② 干擾項比較。 */
-  comparison: string;
-  /** 沒有編號標記時保留全文。 */
-  raw: string;
 }
 
 /** 拆解題庫 explanation 的 ①／② 段落，供字卡正面與背面複習面共用。 */
