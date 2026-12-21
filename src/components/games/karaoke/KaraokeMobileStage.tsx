@@ -136,7 +136,7 @@ export function KaraokeMobileStage({
       onApplyOffset={onApplyOffset}
     />}
 
-    <div className="karaoke-mobile-console max-h-[calc(100dvh-70px)]">
+    <div className="karaoke-mobile-console">
       {needsPlayTap && <p className="karaoke-mobile-guide" role="status">
         請輕點一下影片中央的播放按鈕，音樂響起後遊戲與歌詞就會自動同步啟動！
       </p>}

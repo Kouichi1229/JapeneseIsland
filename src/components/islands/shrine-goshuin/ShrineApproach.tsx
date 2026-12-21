@@ -16,48 +16,6 @@ export interface ShrineApproachProps {
 }
 
 /**
- * 手機橫向時，彩蛋 3D 舞台中央的浮動文字牌與底部提示條會壓到 Q 版小人。
- * 隱藏出雲古禮的中央文字牌（HUD 已顯示同一句口訣），並把底部文字提示與拍手圓點
- * 壓縮到畫布最底緣、緊貼底部按鈕上方，讓合掌拍手與鞠躬動作完整露出。
- */
-const MOBILE_LANDSCAPE_EGG_HUD_CSS = `
-@media (orientation: landscape) and (max-height: 540px) {
-  .shrine-egg-stage .shrine-egg-hud {
-    padding: 8px 8px 3px;
-    gap: 2px;
-  }
-  .shrine-egg-stage .shrine-egg-chant {
-    font-size: .68rem;
-  }
-  .shrine-egg-stage .shrine-egg-hud-hint {
-    font-size: .6rem;
-    line-height: 1.3;
-  }
-  .shrine-egg-stage .shrine-egg-dots {
-    gap: 4px;
-  }
-  .shrine-egg-stage .shrine-egg-dots span {
-    width: 9px;
-    height: 9px;
-  }
-  .shrine-egg-stage .shrine-egg-dots .shrine-egg-bow-dot {
-    width: 18px;
-    height: 18px;
-    font-size: .55rem;
-  }
-  .shrine-egg-stage .shrine-egg-hud-actions .shrine-primary-button,
-  .shrine-egg-stage .shrine-egg-hud-actions .shrine-ghost-button {
-    min-height: 30px;
-    padding: 4px 11px;
-    font-size: .68rem;
-  }
-  .shrine-egg-stage .shrine-egg3d[data-egg-kind="four-clap"] .shrine-egg3d-tag {
-    display: none;
-  }
-}
-`;
-
-/**
  * 參道動線的快捷導覽（PRD §2.2）。
  *
  * 五個節點：鳥居 → 手水舍 → 拜殿 → 專屬彩蛋 → 社務所。
@@ -76,7 +34,6 @@ export default function ShrineApproach({
   const egg = shrine.scene.specialEgg;
 
   return <nav className="shrine-approach" aria-label="參道動線">
-    <style>{MOBILE_LANDSCAPE_EGG_HUD_CSS}</style>
     <div className="shrine-approach-head">
       <p className="shrine-approach-title">參道動線</p>
       <span className="shrine-approach-mode">走入／快捷</span>
