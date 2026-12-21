@@ -1714,3 +1714,6 @@ button .game-icon,a .game-icon{pointer-events:none}
 .route-plan-copy small{font-size:10.5px;font-weight:700;color:#8a7a66}
 .route-plan-state{display:inline-flex;align-items:center;gap:3px;flex:none;font-size:10.5px;font-weight:900;color:#a3763f}
 .route-plan-state.is-visited{color:#4f7a45}
+
+/* 我的路線：每座島文法點亮數 */
+.route-plan-start small.route-plan-grammar,.route-plan-copy small.route-plan-grammar{display:inline-flex;align-items:center;gap:3px;margin-top:1px;font-size:10.5px;font-weight:900;color:#a3763f}

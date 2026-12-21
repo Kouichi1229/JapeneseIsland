@@ -62,7 +62,6 @@ import {
 import {
   FOLLOW_SECONDS,
   VOICE_BRAKE_MARGIN,
-  VOICE_PASS_THRESHOLD,
   VOICE_SEEK_MAX_ATTEMPTS,
   VOICE_SEEK_RETRY_MS,
   VOICE_SEEK_TOLERANCE,
@@ -70,6 +69,17 @@ import {
   hiraganaSimilarity,
   normalizeHeard,
 } from './karaoke/karaokeVoice';
+import {
+  buildGrammarHighlights,
+  collectPassedGrammarIds,
+  createKaraokeLineEvidence,
+  isVoiceScorePassed,
+  recordRhythmLineHit,
+  recordVoiceLinePass,
+  type KaraokeGrammarHighlight,
+} from './karaoke/karaokeGrammar';
+import { getGrammarById, getIslandName } from '../../data/grammarRegistry';
+import { useProgress } from '../../hooks/useProgress';
 import {
   LEAD_IN_SECONDS,
   getSpeechCtor,
@@ -102,6 +112,7 @@ export default function KaraokeGame({
   onEarnCoins: (amount: number) => void;
 }) {
   const { setDucked } = useBgm();
+  const { progress, markGrammar } = useProgress();
   const [screen, setScreen] = useState<Screen>('library');
   const [eraFilter, setEraFilter] = useState<KaraokeEra | 'all'>('all');
   const [levelFilter, setLevelFilter] = useState<KaraokeLevel | 'all'>('all');
@@ -128,6 +139,7 @@ export default function KaraokeGame({
   const [transcript, setTranscript] = useState('');
   const [speechSupported, setSpeechSupported] = useState(false);
   const [result, setResult] = useState<KaraokeResult | null>(null);
+  const [grammarHighlights, setGrammarHighlights] = useState<KaraokeGrammarHighlight[]>([]);
   const [records, setRecords] = useState<KaraokeRecordMap>({});
   const [sourcePanelOpen, setSourcePanelOpen] = useState(false);
   const [voicePhase, setVoicePhase] = useState<VoicePhase>('idle');
@@ -149,7 +161,8 @@ export default function KaraokeGame({
   const matchedRef = useRef<Record<number, Set<number>>>({});
   const noteResultsRef = useRef<Record<string, NoteResult>>({});
   const chartRef = useRef<FallingNote[]>([]);
-  const statsRef = useRef({ wordsHit: 0 });
+  const statsRef = useRef(createKaraokeLineEvidence());
+  const completedGrammarRef = useRef<string[]>(progress.completedGrammarIds);
   const activeIndexRef = useRef(-1);
   const offsetRef = useRef(0);
   const finishedRef = useRef(false);
@@ -176,6 +189,10 @@ export default function KaraokeGame({
   useEffect(() => {
     songRef.current = song;
   }, [song]);
+
+  useEffect(() => {
+    completedGrammarRef.current = progress.completedGrammarIds;
+  }, [progress.completedGrammarIds]);
 
   useEffect(() => {
     modeRef.current = mode;
@@ -329,6 +346,19 @@ export default function KaraokeGame({
   const finishSong = useCallback(() => {
     if (!song || finishedRef.current) return;
     finishedRef.current = true;
+    const passedGrammarIds = collectPassedGrammarIds(song, chartRef.current, statsRef.current, modeRef.current);
+    const highlights = buildGrammarHighlights(
+      passedGrammarIds,
+      completedGrammarRef.current,
+      (id) => {
+        const grammar = getGrammarById(id);
+        return grammar
+          ? { pattern: grammar.pattern, islandId: grammar.islandId, islandName: getIslandName(grammar.islandId) }
+          : undefined;
+      },
+    );
+    setGrammarHighlights(highlights);
+    passedGrammarIds.forEach((id) => markGrammar(id));
     const accuracy = Math.round((statsRef.current.wordsHit / Math.max(1, totalWords)) * 100);
     const clamped = Math.max(0, Math.min(100, accuracy));
     const coins = karaokeCoins(clamped);
@@ -347,7 +377,7 @@ export default function KaraokeGame({
     backingRef.current = null;
     clockRef.current = { base: clockRef.current.base, startedAt: 0, running: false };
     playKaraokeVictory();
-  }, [onEarnCoins, song, totalWords]);
+  }, [markGrammar, onEarnCoins, song, totalWords]);
 
   useEffect(() => {
     finishRef.current = finishSong;
@@ -367,7 +397,8 @@ export default function KaraokeGame({
       hiraganaSimilarity(heardRaw, plainLine),
     );
     setVoiceScore(score);
-    if (score < VOICE_PASS_THRESHOLD) return;
+    if (!isVoiceScorePassed(score)) return;
+    recordVoiceLinePass(statsRef.current, index);
     const current = matchedRef.current[index] ?? new Set<number>();
     line.words.forEach((_, wordIndex) => {
       if (current.has(wordIndex)) return;
@@ -604,6 +635,7 @@ export default function KaraokeGame({
     setMode(resolvedMode);
     setScreen('play');
     setResult(null);
+    setGrammarHighlights([]);
     setMatchedWords({});
     setCombo(0);
     setMaxCombo(0);
@@ -632,7 +664,7 @@ export default function KaraokeGame({
     noteResultsRef.current = {};
     setNoteResults({});
     setLanePulse(null);
-    statsRef.current = { wordsHit: 0 };
+    statsRef.current = createKaraokeLineEvidence();
     activeIndexRef.current = -1;
     finishedRef.current = false;
     clockRef.current = {
@@ -697,7 +729,7 @@ export default function KaraokeGame({
     setNoteResults({});
     matchedRef.current = {};
     setMatchedWords({});
-    statsRef.current = { wordsHit: 0 };
+    statsRef.current = createKaraokeLineEvidence();
     resetCombo();
     setHitGrade(null);
     if (fallbackRef.current) {
@@ -798,7 +830,7 @@ export default function KaraokeGame({
     setNoteResults({});
     matchedRef.current = {};
     setMatchedWords({});
-    statsRef.current = { wordsHit: 0 };
+    statsRef.current = createKaraokeLineEvidence();
     resetCombo();
     setHitGrade(null);
     const currentSong = songRef.current;
@@ -851,6 +883,7 @@ export default function KaraokeGame({
     matchedRef.current[hit.lineIndex] = words;
     setMatchedWords((previous) => ({ ...previous, [hit.lineIndex]: [...words] }));
     statsRef.current.wordsHit += 1;
+    recordRhythmLineHit(statsRef.current, hit.lineIndex);
     const nextCombo = bumpCombo();
     setHitGrade({
       id: noteId.current++,
@@ -1225,8 +1258,9 @@ export default function KaraokeGame({
         wordsHit={statsRef.current.wordsHit}
         totalWords={totalWords}
         maxCombo={maxCombo}
+        litGrammars={grammarHighlights}
         onReplay={() => song && startSong(song, mode, videoSource === 'custom' ? videoId : undefined)}
-        onBackToLibrary={() => { playUiClick(); setScreen('library'); setResult(null); }}
+        onBackToLibrary={() => { playUiClick(); setScreen('library'); setResult(null); setGrammarHighlights([]); }}
         onClose={() => { playUiClick(); onClose(); }}
       />}
     </div>
