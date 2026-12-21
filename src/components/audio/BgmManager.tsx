@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from 'react';
 import { playUiClick, registerBgmResumeHandler, setSoundEnabled, unlockAudioContext } from '../../utils/soundEffects';
+import { registerSpeechFocusHandler } from '../../features/audio/context/audioSession';
 import { GameIcon } from '../ui/GameIcons';
 
 /** 分區背景音樂場景：一般群島／運河島／歌姬島舞廳／歌牌道場 */
@@ -83,6 +84,8 @@ export function BgmProvider({ children }: { children: ReactNode }) {
   const srcRef = useRef<string>('');
   const fallbackUsed = useRef(false);
   const resumeOnVisible = useRef(false);
+  // 語音播放期間暫停 BGM／keep-alive，避免手機把音訊焦點留在背景音樂而讓發音無聲。
+  const speechFocusRef = useRef(false);
   const [scene, setScene] = useState<BgmScene>('islands');
   const [ducked, setDucked] = useState(false);
   const [bgmOn, setBgmOn] = useState(true);
@@ -138,6 +141,24 @@ export function BgmProvider({ children }: { children: ReactNode }) {
     };
   }, [ensureMediaKeepAlive]);
 
+  useEffect(() => registerSpeechFocusHandler({
+    suspend: () => {
+      speechFocusRef.current = true;
+      const audio = audioRef.current;
+      if (audio && !audio.paused) audio.pause();
+      const keepAlive = keepAliveRef.current;
+      if (keepAlive && !keepAlive.paused) keepAlive.pause();
+    },
+    resume: () => {
+      speechFocusRef.current = false;
+      const audio = audioRef.current;
+      if (!audio || !started || !bgmOn || ducked) return;
+      audio.muted = false;
+      void audio.play().catch(() => undefined);
+      ensureMediaKeepAlive();
+    },
+  }), [bgmOn, ducked, ensureMediaKeepAlive, started]);
+
   // 切到背景或鎖屏時暫停 BGM，回到前景再續播：省電、降溫，也避免 iOS 把音訊踢掉後靜音。
   useEffect(() => {
     const onVisibility = () => {
@@ -152,6 +173,7 @@ export function BgmProvider({ children }: { children: ReactNode }) {
         return;
       }
       unlockAudioContext();
+      if (speechFocusRef.current) return;
       ensureMediaKeepAlive();
       if (resumeOnVisible.current) {
         resumeOnVisible.current = false;
@@ -160,7 +182,7 @@ export function BgmProvider({ children }: { children: ReactNode }) {
     };
     const onPageShow = () => {
       const audio = audioRef.current;
-      if (!audio || !started) return;
+      if (!audio || !started || speechFocusRef.current) return;
       unlockAudioContext();
       ensureMediaKeepAlive();
       resumeOnVisible.current = false;
@@ -172,7 +194,7 @@ export function BgmProvider({ children }: { children: ReactNode }) {
     window.addEventListener('pageshow', onPageShow);
     // 行動瀏覽器可能因音訊 session 被搶走而自行暫停元素，前景時定期把它接回。
     const watchdog = window.setInterval(() => {
-      if (document.hidden || !started) return;
+      if (document.hidden || !started || speechFocusRef.current) return;
       ensureMediaKeepAlive();
       const audio = audioRef.current;
       if (!audio || !bgmOn || ducked) return;
@@ -191,7 +213,7 @@ export function BgmProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const resume = () => {
       const audio = audioRef.current;
-      if (!audio || !started || !bgmOn || ducked) return;
+      if (!audio || !started || !bgmOn || ducked || speechFocusRef.current) return;
       // iOS 可能只是把元素靜音而不設 paused；直接 play() 才能重新取得音訊 session。
       audio.muted = false;
       if (audio.volume < 0.01) audio.volume = BASE_VOLUME;

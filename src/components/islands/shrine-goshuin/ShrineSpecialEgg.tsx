@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { CharacterAppearance } from "@/types";
 import type { ShrineCultureItem } from "@/features/culture/types";
+import { primeShrineRecordings } from "@/utils/soundEffects";
 import ShrineEggScene from "./ShrineEggScene";
 
 export interface ShrineSpecialEggProps {
@@ -43,6 +44,10 @@ export default function ShrineSpecialEgg({
   const [finished, setFinished] = useState(replayFromStart ? false : completed);
   const [triviaOpen, setTriviaOpen] = useState(false);
   const triviaTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    primeShrineRecordings();
+  }, []);
 
   useEffect(() => () => {
     if (triviaTimer.current) window.clearTimeout(triviaTimer.current);

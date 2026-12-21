@@ -29,6 +29,7 @@ import {
   playKarutaVictory,
   playSuzuBell,
   playUiClick,
+  primeShrineRecordings,
 } from "@/utils/soundEffects";
 import Sanpai3DStage, { type SanpaiClapBurst, type SanpaiCoinFlight } from "./Sanpai3DStage";
 
@@ -129,6 +130,10 @@ export default function SanpaiSequence({ shrineId, shrineName, onComplete }: San
       cancelAnimationFrame(chargeRafRef.current);
       chargeRafRef.current = null;
     }
+  }, []);
+
+  useEffect(() => {
+    primeShrineRecordings();
   }, []);
 
   useEffect(() => () => {

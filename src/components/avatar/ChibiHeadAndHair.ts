@@ -60,7 +60,26 @@ function drawFaceOnCanvas(
     const idx = Math.max(0, Math.min(3, eyeIndex));
 
     if (idx === 0) {
-      // 款式0：動森經典「元氣水汪汪大圓眼」（放大 1.45 倍）
+      // 款式0：溫柔知性眼（治癒半月眼／豆豆眼），對應 EYE_STYLE_OPTIONS 的「溫柔知性眼」。
+      ctx.fillStyle = '#261a18';
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 34, 39, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-10, -11, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#261a18';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-24, -48);
+      ctx.quadraticCurveTo(0, -54, 22, -42);
+      ctx.stroke();
+    } else if (idx === 1) {
+      // 款式1：元氣水汪汪大圓眼，對應 EYE_STYLE_OPTIONS 的「元氣水汪汪眼」。
       const grad = ctx.createLinearGradient(0, -46, 0, 46);
       grad.addColorStop(0, '#1f1615');
       grad.addColorStop(0.65, '#3d2522');
@@ -87,25 +106,6 @@ function drawFaceOnCanvas(
       ctx.lineWidth = 6;
       ctx.beginPath();
       ctx.arc(0, -32, 32, Math.PI * 1.22, Math.PI * 1.78);
-      ctx.stroke();
-    } else if (idx === 1) {
-      // 款式1：動森「溫柔半月笑眼 / 治癒豆豆眼」
-      ctx.fillStyle = '#261a18';
-      ctx.beginPath();
-      ctx.ellipse(0, 2, 34, 39, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(-10, -11, 12, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = '#261a18';
-      ctx.lineWidth = 6;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-24, -48);
-      ctx.quadraticCurveTo(0, -54, 22, -42);
       ctx.stroke();
     } else if (idx === 2) {
       // 款式2：帥氣少年「半遮眼平頂萌眼＋劍眉」
@@ -213,7 +213,7 @@ export function getChibiFaceTexture(
   mouthStyle: ChibiMouthStyle = 'smile',
   _eyesSheetUrl?: string
 ): THREE.CanvasTexture {
-  const key = `v6_ac_eyes_${eyeIndex}_${mouthStyle}`;
+  const key = `v7_ac_eyes_${eyeIndex}_${mouthStyle}`;
   const cached = faceTextureCache.get(key);
   if (cached) return cached;
 
