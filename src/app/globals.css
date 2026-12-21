@@ -1935,7 +1935,7 @@ html[data-theme="night-sea"] .save-notice.err{border-color:rgba(255,154,165,.4);
   .progress-shell{
     max-width:none;
     margin:0;
-    padding:0;
+    padding:0!important;
     height:100dvh;
     overflow:hidden;
   }
