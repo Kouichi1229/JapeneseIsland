@@ -1,0 +1,739 @@
+/* PR-07 · Layout：頁面容器、導覽列、HUD 覆蓋層與視窗架構。 */
+.site-nav{padding:1rem 4vw;display:flex;gap:24px;border-bottom:1px solid #34434b}
+.island-page{max-width:1080px;margin:0 auto;padding:28px 5vw 80px;color:#e8eef5}
+.comparison-section,.quiz-section{background:#17212e;border:1px solid #334155;border-radius:20px;padding:22px;margin:24px 0}
+.comparison-section h2,.knowledge-section>h2,.quiz-section h2{font-size:1.45rem;margin:.25rem 0}
+.section-hint{color:#a8b5c5;margin:.35rem 0 1rem}
+.knowledge-section{margin:28px 0}
+.kana-chart-section{margin:12px 0 30px;padding:24px;background:linear-gradient(145deg,#182b3c,#17212e 62%,#202b3a);border:1px solid #43566c;border-radius:22px}
+.kana-chart-header{display:flex;justify-content:space-between;gap:14px}
+.kana-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:18px;margin-top:18px}
+.world-header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:16px}
+.world-header h1{margin:.25rem 0}
+.world-actions{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px;max-width:680px}
+.world-action{border:1px solid #698296;border-radius:999px;padding:9px 13px;color:#173044;background:#ffffffd9;font-weight:700}
+.world-action.active{background:#173d56;color:#e4f7ff}
+.world-header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:16px}
+.world-header h1{margin:.25rem 0}
+.world-action{border:1px solid #698296;border-radius:999px;padding:9px 13px;color:#173044;background:#ffffffd9;font-weight:700}
+.world-action.active{background:#173d56;color:#e4f7ff}
+.kana-chart-header h2{font-size:1.8rem;margin:.2rem 0}
+.kana-chart-header p{color:#b5c5d4}
+.world-controls-hint{position:absolute;left:14px;bottom:14px;padding:8px 12px;border:1px solid #fff9;border-radius:999px;background:#fffdf0dc;color:#263844;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px #18364a36}
+.portal-label{display:inline-block;padding:7px 12px;border:1px solid #9ceeff;border-radius:999px;background:#0b2940dc;color:#defaff;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 0 18px #33cde677}
+.home-shell{padding:24px 4vw 56px}
+.passport-hud{display:flex;align-items:flex-start;gap:12px;max-width:540px;padding:13px 16px;border:1px solid #f2d391;border-radius:18px;background:linear-gradient(135deg,rgba(255,250,230,.94),rgba(230,246,240,.88));color:#263844;box-shadow:0 9px 24px #24495b25}
+.world-layout{display:flex;gap:18px;flex-wrap:wrap}
+.island-preview{width:270px;align-self:flex-start}
+.customizer-preview{position:relative;display:flex;align-items:center;gap:12px;margin:12px 0 18px;padding:13px;border:1px solid #c5d5d0;border-radius:15px;background:linear-gradient(120deg,#f4fcf5,#fff6e8);color:#53686a;font-size:12px}
+.customizer-preview>span{font-size:35px}
+.customizer-preview i{margin-left:auto;font-size:27px;font-style:normal}
+.customizer-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+/* Mobile travel and learning layouts */
+.mobile-menu-toggle{display:none}
+.mobile-dpad{display:none}
+.preview-close{display:none}
+/* === Fast Travel Portal, Dual Tabs, Clean Quiz Cards & Cosmetic Studio === */
+.portal-trigger{cursor:pointer;border:1.5px solid #56d8f2;background:rgba(15,23,42,.88);color:#e0f7ff;padding:5px 12px;border-radius:999px;font-weight:700;font-size:.82rem;box-shadow:0 4px 14px rgba(36,205,228,.35);transition:transform .15s ease,background .15s ease}
+.portal-trigger:hover{transform:translateY(-2px) scale(1.04);background:#0f172a}
+.portal-hud-button{border:1px solid #38bdf8;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;padding:6px 12px;border-radius:999px;font-weight:700;font-size:.82rem;cursor:pointer}
+.portal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;margin-top:14px}
+.portal-island-btn{text-align:left;padding:12px;border-radius:12px;border:1.5px solid rgba(100,116,139,.25);background:rgba(255,255,255,.85);cursor:pointer;transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease;display:flex;flex-direction:column;gap:5px}
+.portal-island-btn:hover,.portal-island-btn.active{transform:translateY(-2px);border-color:#0284c7;box-shadow:0 6px 16px rgba(2,132,199,.18)}
+.portal-island-top{display:flex;align-items:center;gap:6px;font-size:.94rem}
+.portal-island-top strong{flex:1;color:#1e293b}
+.portal-pct{font-size:.78rem;font-weight:700;color:#0369a1;background:#e0f2fe;padding:2px 7px;border-radius:999px}
+.portal-island-btn small{color:#64748b;font-size:.76rem}
+.portal-bar{height:5px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:2px}
+.portal-bar i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#6366f1);border-radius:999px}
+/* === Dual Theme System: Milk Tea Cream (Default) & Night Sea === */
+.site-nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:.85rem 4vw}
+.site-nav-links{display:flex;align-items:center;gap:22px;font-weight:700}
+/* === Sightseeing Stamp Book & Preview Spots === */
+.preview-spots{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+.preview-spot-chip{font-size:.78rem;padding:4px 8px;border-radius:8px;background:rgba(145,129,138,.12);border:1px solid rgba(195,186,170,.45)}
+.preview-spot-chip.done{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.4)}
+/* === Open Data Attribution Footer === */
+.site-footer{margin-top:52px;padding:26px 5vw 44px;border-top:1px solid rgba(145,129,138,.32);font-size:.82rem;color:#5C5357}
+.site-footer-inner{max-width:1080px;margin:0 auto;display:grid;gap:14px}
+.site-footer strong{font-size:.95rem;color:#3E3639}
+.site-footer p{margin:4px 0 0;line-height:1.7}
+/* === Shop entry buttons === */
+.preview-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.preview-shop-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid #C3BAAA;background:#FAF8D4;color:#3E3639;border-radius:12px;padding:10px 14px;font-weight:800;font-size:.86rem;transition:all .16s ease}
+.preview-shop-button:hover{background:#91818A;color:#FFFFFF;border-color:#91818A}
+/* === 360° character preview stage === */
+.character-stage{position:relative;height:220px;margin:4px 0 12px;border-radius:16px;overflow:hidden;border:1px solid #C3BAAA;background:radial-gradient(circle at 50% 22%,#fdf7e8,#e8dbc6 70%,#dccbb2);touch-action:none;cursor:grab;box-shadow:inset 0 1px 0 #fff8}
+.character-stage:active{cursor:grabbing}
+.character-stage canvas{touch-action:none;display:block}
+.character-stage-hint{position:absolute;left:8px;bottom:8px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.8);color:#3E3639;font-size:.7rem;font-weight:750;pointer-events:none;box-shadow:0 2px 8px #3e363922}
+.stage-palette{position:absolute;top:8px;right:8px;z-index:3;display:flex;gap:6px;padding:4px 6px;border-radius:999px;background:rgba(255,255,255,.66);box-shadow:0 2px 8px #3e363922;backdrop-filter:blur(3px)}
+.stage-swatch{width:20px;height:20px;padding:0;border-radius:50%;border:1.5px solid rgba(74,53,37,.32);box-shadow:inset 0 0 0 1px rgba(255,255,255,.75);transition:transform .15s ease,box-shadow .15s ease}
+.stage-swatch:hover{transform:scale(1.14)}
+.stage-swatch.active{box-shadow:0 0 0 2px #fffdf6,0 0 0 4px #b8844f}
+.shop-item-preview{flex:none;display:grid;place-items:center;width:58px;height:58px;padding:4px;border-radius:14px;border:1.5px solid #d8cbb4;background:linear-gradient(160deg,#fffaf0,#f3ead9);box-shadow:inset 0 1px 0 #fff}
+.shop-item-preview svg{width:100%;height:100%;display:block}
+/* === Single-island sightseeing walkabout (登島觀光漫遊) === */
+.world-map-sleep{display:grid;place-items:center;height:100%;padding:24px;text-align:center;font-size:14px;font-weight:800;color:#2c4a56;background:linear-gradient(160deg,#dff1f6,#f6f2e2)}
+.preview-walk-button{width:100%;border:1px solid #1c6d5c;border-radius:12px;padding:12px 14px;background:linear-gradient(135deg,#1f8f7a,#12657a);color:#f2fffb;font-size:14px;font-weight:900;letter-spacing:.02em;box-shadow:0 8px 18px #125c5236;transition:transform .16s,box-shadow .16s}
+.preview-walk-button:hover{transform:translateY(-1px);box-shadow:0 12px 24px #125c5247}
+.walk-shell{position:fixed;inset:0;z-index:45;overflow:hidden;background:#0b1b26;touch-action:none}
+.walk-shell canvas{display:block;width:100%!important;height:100%!important;touch-action:none}
+/* 3D 島嶼載入遮罩：和紙卡片＋朱紅鳥居，資源就緒後平滑淡出。 */
+.scene-loading-overlay{position:absolute;inset:0;z-index:60;display:grid;place-items:center;padding:18px;background:radial-gradient(circle at 50% 38%,#203a46 0%,#0b1b26 72%);opacity:1;transition:opacity .6s ease;pointer-events:none}
+.scene-loading-overlay.is-fading{opacity:0}
+.walk-hud{position:absolute;left:14px;top:14px;z-index:5;display:grid;gap:8px;max-width:min(340px,calc(100vw - 28px));padding:13px 15px;border:1px solid #f2d391;border-radius:17px;background:linear-gradient(135deg,rgba(255,250,230,.95),rgba(226,244,238,.92));color:#263844;box-shadow:0 12px 30px #06121d5c;backdrop-filter:blur(6px)}
+.walk-hud .eyebrow{margin:0;color:#1d7a8c}
+.walk-hud h2{margin:0;font-size:16px;line-height:1.35;color:#1f3b45}
+.walk-progress{margin:0;font-size:12px;font-weight:800;color:#3d5a62}
+.walk-progress b{color:#0f766e;font-size:14px}
+.walk-progress-bar{height:6px;overflow:hidden;border-radius:99px;background:#cfe0dc}
+.walk-progress-bar>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#33b6a0,#f2c14e);transition:width .3s}
+.walk-spot-chips{display:flex;flex-wrap:wrap;gap:5px}
+.walk-spot-chip{display:inline-block;max-width:100%;padding:3px 8px;border:1px solid #bcd4cd;border-radius:999px;background:#ffffffcc;color:#3f5b60;font-size:10px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.walk-spot-chip.done{border-color:#e5c26a;background:#fff6d8;color:#7a5a10}
+.walk-hud-actions{display:flex;flex-wrap:wrap;gap:6px}
+.walk-back-button{border:0;border-radius:999px;padding:9px 14px;background:linear-gradient(135deg,#1f8f7a,#12657a);color:#f1fffb;font-size:12px;font-weight:900;box-shadow:0 6px 16px #125c5242}
+.walk-shop-button,.walk-learn-link{display:inline-flex;align-items:center;border:1px solid #b4c8bf;border-radius:999px;padding:9px 12px;background:#fff;color:#31514f;font-size:12px;font-weight:800}
+.walk-npc-tip{margin:0;padding:8px 10px;border-radius:10px;background:#fff9df;color:#554629;font-size:11px;line-height:1.55}
+.walk-hint{position:absolute;left:14px;bottom:14px;z-index:5;margin:0;max-width:calc(100vw - 28px);padding:8px 13px;border:1px solid #ffffff9c;border-radius:999px;background:#fffdf0dc;color:#263844;font-size:12px;font-weight:800;box-shadow:0 4px 14px #18364a36;pointer-events:none}
+.walk-plaza-tag{display:inline-block;padding:4px 9px;border:1px solid #ffffffb0;border-radius:999px;background:#fffdf0d0;color:#35505c;font-size:10px;font-weight:800;white-space:nowrap;box-shadow:0 3px 10px #18364a2e}
+.walk-fade{position:fixed;inset:0;z-index:70;background:#08141d;pointer-events:auto}
+.walk-fade.enter{animation:walk-fade-in .3s ease forwards}
+.walk-fade.leave{animation:walk-fade-out .4s ease forwards;pointer-events:none}
+/* === Review notebook (錯題複習本) === */
+.review-shell{
+  --hand-font:var(--font-hand);
+  --paper-1:#fcf7ea;
+  --paper-2:#f5ecd7;
+  --paper-edge:#e2d4b8;
+  --paper-line:rgba(122,106,78,.13);
+  --paper-line-strong:rgba(122,106,78,.26);
+  --paper-margin:rgba(198,92,92,.26);
+  --ink:#322b23;
+  --ink-soft:#6d6153;
+  --ink-faint:#918572;
+  --accent:#a34e37;
+  --accent-soft:rgba(163,78,55,.34);
+  --accent-wash:rgba(163,78,55,.08);
+  --option-bg:rgba(255,255,255,.58);
+  --option-border:rgba(150,128,96,.45);
+  --option-shadow:rgba(120,98,66,.18);
+  --filter-bg:rgba(255,255,255,.55);
+  --input-bg:rgba(255,255,255,.6);
+  --stamp-ink:#d33744;
+  --stamp-glow:rgba(211,55,68,.18);
+  --tape-island-bg:linear-gradient(135deg,rgba(246,220,160,.94),rgba(240,205,130,.84));
+  --tape-island-text:#5a4420;
+  --success:#2f7a52;
+  --success-ink:#ffffff;
+  --success-bg:rgba(76,150,101,.14);
+  --danger:#b8444c;
+  --danger-bg:rgba(190,76,84,.12);
+  max-width:1000px;
+  margin:0 auto;
+  padding:30px 5vw 90px;
+  color:var(--ink);
+  font-family:var(--font-sans);
+}
+.review-hero h1{margin:.2rem 0 .5rem;font-size:clamp(2rem,5vw,3rem);line-height:1.15;color:var(--ink);letter-spacing:.02em}
+.review-hero-copy{margin:0;max-width:660px;color:var(--ink-soft);line-height:1.8;font-size:.95rem}
+.review-hero-stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.notebook-page{position:relative;isolation:isolate;min-height:520px;padding:30px clamp(20px,4.2vw,50px) 24px;border-radius:4px 22px 22px 4px;background:linear-gradient(135deg,var(--paper-1),var(--paper-2));box-shadow:inset 0 0 0 1px var(--paper-edge),inset 14px 0 26px -18px rgba(90,70,40,.35);perspective:1400px}
+.notebook-page::before{content:'';position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 35px,var(--paper-line) 35px 36px)}
+.notebook-page::after{content:'';position:absolute;left:clamp(14px,2.4vw,34px);top:0;bottom:0;z-index:0;width:1.5px;background:var(--paper-margin);pointer-events:none}
+.review-header-chip{background:transparent;border:1px dashed var(--accent-soft);color:var(--ink-soft)}
+.notebook-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:26px;padding-top:18px;border-top:1.5px dashed var(--paper-line-strong)}
+.page-turn-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 18px;border:1.5px solid var(--accent-soft);border-radius:999px;background:var(--filter-bg);color:var(--accent);font-family:inherit;font-size:.86rem;font-weight:900;transition:.18s}
+.page-turn-btn:hover:not(:disabled){border-color:var(--accent);background:var(--accent);color:var(--paper-1);transform:translateY(-1px)}
+.page-turn-btn:disabled{opacity:.32;cursor:not-allowed}
+.page-indicator{display:flex;align-items:baseline;gap:5px;font-size:.8rem;font-weight:800;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.page-indicator b{font-size:1.5rem;line-height:1;color:var(--accent)}
+.orientation-hint-walk{top:calc(10px + env(safe-area-inset-top));bottom:auto;right:10px}
+/* === Homepage 3D toolbar, quick island nav & changelog === */
+.home-shell{padding-bottom:112px}
+.world-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none;min-width:0}
+.world-action:hover{transform:translateY(-1px);border-color:#173d56;box-shadow:0 5px 14px #24495b24}
+.world-action.active{background:#173d56;border-color:#173d56;color:#e4f7ff;box-shadow:0 5px 14px #173d5633}
+.toolbar-settings-toggle{display:none;align-items:center;justify-content:center;height:2.5rem;padding:0 13px;border:1px solid #698296;border-radius:999px;background:#ffffffd9;color:#173044;font-size:13px;font-weight:800;white-space:nowrap;line-height:1;box-shadow:0 3px 10px #24495b14}
+.world-changelog-button{position:relative;display:inline-grid;place-items:center;flex:none;width:2.5rem;height:2.5rem;border:1px solid #698296;border-radius:50%;background:#ffffffd9;color:#173044;font-size:18px;line-height:1;box-shadow:0 3px 10px #24495b14;transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+.world-changelog-button:hover{transform:translateY(-1px) rotate(-6deg);box-shadow:0 5px 14px #24495b24}
+.island-quick-nav{position:fixed;left:max(14px,4vw);bottom:calc(14px + env(safe-area-inset-bottom));z-index:36;max-width:calc(100vw - max(28px,8vw))}
+.quick-nav-bar{display:flex;align-items:center;gap:6px;max-width:min(980px,calc(100vw - max(28px,8vw)));padding:5px;border:1px solid #C3BAAAe0;border-radius:999px;background:rgba(255,252,242,.94);color:#2D2926;box-shadow:0 10px 30px #1e3c5024;backdrop-filter:blur(12px) saturate(1.15);-webkit-backdrop-filter:blur(12px) saturate(1.15)}
+.quick-nav-filters{display:flex;align-items:center;gap:3px;flex:none;padding-right:4px;border-right:1px solid #C3BAAAb3}
+.quick-nav-filter{height:32px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:#5C5357;font-size:12px;font-weight:800;white-space:nowrap;line-height:1;transition:background .15s ease,color .15s ease}
+.quick-nav-filter:hover:not(.active){background:#91818A1f}
+.quick-nav-filter.active{background:#91818A;color:#FFFFFF;box-shadow:0 3px 9px #91818A47}
+.quick-nav-scroll{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;padding:2px 4px;scrollbar-width:none;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.quick-nav-scroll::-webkit-scrollbar{display:none}
+.quick-nav-chip{display:inline-flex;align-items:center;gap:5px;flex:none;height:32px;padding:0 12px;border:1px solid #C3BAAAd9;border-radius:999px;background:#FFFFFFb8;color:#3E3639;font-size:12px;font-weight:750;white-space:nowrap;line-height:1;scroll-snap-align:start;transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease}
+.quick-nav-chip:hover{transform:translateY(-1px);border-color:#91818A;background:#FFFFFF}
+.quick-nav-chip.active{background:#91818A;border-color:#91818A;color:#FFFFFF;box-shadow:0 3px 10px #91818A52}
+.quick-nav-collapse{display:inline-flex;align-items:center;gap:4px;flex:none;height:32px;padding:0 10px;border:0;border-radius:999px;background:#91818A1f;color:#5C5357;font-size:12px;font-weight:800;white-space:nowrap;line-height:1;transition:background .15s ease,color .15s ease}
+.quick-nav-collapse:hover{background:#91818A33;color:#3E3639}
+.quick-nav-expand{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border:1px solid #C3BAAAd9;border-radius:999px;background:rgba(255,252,242,.94);color:#3E3639;font-size:13px;font-weight:850;white-space:nowrap;line-height:1;box-shadow:0 10px 30px #1e3c5024;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .15s ease,box-shadow .15s ease}
+.quick-nav-expand:hover{transform:translateY(-1px);box-shadow:0 14px 34px #1e3c5030}
+.world-controls-hint b{font-weight:900;color:#1d7a8c}
+.portal-island-btn.secret{grid-column:1/-1;border-style:dashed;border-color:#d9a86a;background:linear-gradient(135deg,rgba(255,250,240,.96),rgba(250,238,246,.92))}
+.portal-island-btn.secret.locked{border-color:#c8b79c;background:linear-gradient(135deg,rgba(252,248,240,.94),rgba(240,236,230,.9))}
+.portal-island-btn.secret.unlocked{border-color:#8fcfd8;background:linear-gradient(135deg,rgba(240,253,255,.96),rgba(246,240,255,.92));box-shadow:0 8px 20px rgba(59,143,208,.16)}
+.portal-island-btn.secret .portal-island-top strong{color:#5b4636}
+.portal-island-btn.secret .portal-pct{background:#f6e3c8;color:#8a5a2c}
+.portal-island-btn.secret.unlocked .portal-pct{background:#d9f3f8;color:#1f6a80}
+.preview-secret{margin-top:10px;padding:10px;border:1px dashed #d9b98a;border-radius:13px;background:rgba(255,251,241,.75)}
+/* === 四季彩・網美運河長島（秘境觀光模式） === */
+.canal-walk-shell{background:#0b1b26}
+.canal-hud{max-width:min(370px,calc(100vw - 28px))}
+.canal-walk-hint span{flex:1 1 auto}
+.canal-walk-hint button{flex:none;width:22px;height:22px;border:0;border-radius:50%;background:rgba(0,0,0,.08);color:inherit;font-size:.95rem;line-height:1}
+.preview-walk-button:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.25)}
+.world-bgm-capsule{margin-left:auto}
+/* === 品牌識別：太陽島ポカポカ｜陪你日語旅行成長 === */
+.site-nav-brand{display:inline-flex;align-items:center;gap:9px;line-height:1.15}
+.site-nav-badge{width:34px;height:34px;flex:none;border-radius:11px;object-fit:cover;border:1px solid rgba(226,197,143,.9);background:#f6dfaa;box-shadow:0 3px 10px rgba(120,90,40,.22)}
+.site-nav-brand-copy{display:grid;gap:1px;min-width:0}
+.site-nav-brand-copy strong{font-size:15px;font-weight:900;letter-spacing:.04em;white-space:nowrap}
+.site-nav-brand-copy small{font-size:9.5px;font-weight:700;letter-spacing:.1em;opacity:.72;white-space:nowrap}
+.passport-hud>.passport-brand-logo{object-fit:cover;border:1px solid #e2c58f;background:#f6dfaa;box-shadow:0 4px 12px rgba(120,90,40,.18)}
+/* === Adventurer Passport · 學習進度（護照與戰績儀表板） === */
+.progress-shell{
+  --pp-hand:var(--font-hand);
+  --pp-paper:#FBF6E7;
+  --pp-paper-2:#F3EAD6;
+  --pp-surface:rgba(255,255,255,.66);
+  --pp-line:rgba(178,152,112,.42);
+  --pp-line-strong:rgba(163,134,92,.7);
+  --pp-ink:#332C25;
+  --pp-ink-soft:#6E6155;
+  --pp-ink-faint:#97896F;
+  --pp-accent:#A6512F;
+  --pp-accent-2:#C1663F;
+  --pp-accent-soft:rgba(166,81,47,.3);
+  --pp-accent-wash:rgba(166,81,47,.08);
+  --pp-gold:#C1912F;
+  --pp-gold-soft:rgba(193,145,47,.18);
+  --pp-seal:#C0392B;
+  --pp-seal-glow:rgba(192,57,43,.22);
+  --pp-track:rgba(178,152,112,.26);
+  --pp-chip-bg:rgba(255,255,255,.55);
+  --pp-button-bg:linear-gradient(135deg,#FFFDF7,#F6EAD2);
+  --pp-earned-bg:linear-gradient(160deg,#FFFCF2,#F8EDD6);
+  --pp-earned-border:#D8B45E;
+  --pp-hero-bg:radial-gradient(120% 130% at 100% 0%,rgba(216,180,94,.28),transparent 58%),linear-gradient(155deg,#FFFDF4,#F6EBD4);
+  --pp-pattern:repeating-linear-gradient(45deg,rgba(168,144,105,.07) 0 1px,transparent 1px 11px);
+  --pp-shadow:0 14px 34px rgba(96,72,36,.12);
+  --pp-shadow-soft:0 8px 22px rgba(96,72,36,.09);
+  max-width:1120px;
+  margin:0 auto;
+  padding:30px 5vw 90px;
+  color:var(--pp-ink);
+  font-family:var(--font-sans);
+}
+.progress-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:26px;padding:26px 28px;margin-bottom:22px;border-radius:26px;border:1px solid var(--pp-line);background:var(--pp-hero-bg);box-shadow:var(--pp-shadow);overflow:hidden}
+.progress-hero::after{content:'';position:absolute;inset:0;background-image:var(--pp-pattern);pointer-events:none}
+.progress-hero-copy-block{position:relative;z-index:1;min-width:0}
+.progress-hero h1{margin:.35rem 0 .55rem;font-family:var(--pp-hand);font-size:clamp(1.75rem,4.4vw,2.75rem);line-height:1.2;letter-spacing:.02em;color:var(--pp-ink)}
+.progress-hero-copy{margin:0;max-width:640px;font-size:.92rem;line-height:1.85;color:var(--pp-ink-soft)}
+.progress-hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.progress-hero-stamp{position:relative;z-index:1;flex:none;width:122px;height:122px;border-radius:50%;display:grid;place-content:center;text-align:center;gap:1px;color:var(--pp-seal);border:2px solid var(--pp-seal);background:radial-gradient(circle at 50% 35%,var(--pp-seal-glow),transparent 72%);box-shadow:inset 0 0 0 4px transparent,inset 0 0 0 5px var(--pp-seal-glow),0 8px 20px var(--pp-seal-glow);transform:rotate(-8deg);font-family:var(--pp-hand)}
+.progress-hero-stamp span{font-size:.64rem;letter-spacing:.3em;font-weight:800}
+.progress-hero-stamp b{font-size:2.05rem;line-height:1;font-weight:900}
+.progress-hero-stamp small{font-size:.58rem;letter-spacing:.12em;font-weight:800}
+.progress-section-copy{margin:0;max-width:680px;font-size:.84rem;line-height:1.8;color:var(--pp-ink-soft)}
+/* ===== 日本地理觀光島（PR 2）：3D 微縮列島、縣市資訊卡與雙模式挑戰 ===== */
+.geo-island-page{--geo-surface:#17212e;--geo-surface-2:#111c29;--geo-border:#334155;--geo-text:#e8eef5;--geo-muted:#a8b5c5;--geo-accent:#7dd3fc}
+.geo-stage{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.geo-silhouette-stage{display:grid;place-items:center;gap:6px;padding:10px;border-radius:16px;background:linear-gradient(160deg,#f2faf7,#e4f1f4);border:1px solid #c3d8d4}
+.geo-silhouette-stage{position:relative}
+/* ── 神社與御朱印島（PR 3） ───────────────────────────────────────── */
+.shrine-island-page{--shrine-surface:#1e1a18;--shrine-surface-2:#141110;--shrine-border:#4b3d37;--shrine-text:#f4ece2;--shrine-muted:#b9a998;--shrine-accent:#e6a866}
+.shrine-stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start;margin-top:16px}
+.shrine-goshuin-gate{margin:10px 0 0;padding:9px 12px;border-radius:10px;font-size:.8rem;line-height:1.65;background:#f2f7f4;color:#4a5f5c}
+.shrine-goshuin-gate.ready{background:#e7f6ec;color:#2b5b3b;font-weight:800}
+.shrine-goshuin-gate.ritual-required{background:#fff4cf;color:#6f501b;font-weight:800}
+.shrine-goshuin-gate.collected{background:#e3f6e8;color:#2c5c3b;font-weight:800}
+.shrine-sanpai-stage{display:flex;align-items:flex-end;justify-content:center;gap:26px;margin:2px 0 12px;padding:14px;border-radius:14px;background:linear-gradient(180deg,#eef6f0,#dbe9df);border:1px solid #c3d8d4;min-height:118px}
+.sanpai-stage{position:relative;height:clamp(320px,52vh,440px);margin:2px 0 12px;border-radius:16px;overflow:hidden;border:1px solid #4a3224;background:#241c17;box-shadow:0 10px 26px #1a120c40}
+.sanpai-stage canvas{display:block;width:100%;height:100%}
+.sanpai-hud{position:absolute;left:10px;top:10px;max-width:min(60%,310px);padding:8px 11px;border-radius:12px;background:#1b1410d9;border:1px solid #6b4a3080;color:#f6e8d6;pointer-events:none}
+.sanpai-hud-step{margin:0;font-size:.84rem;font-weight:900;color:#ffd9a8;letter-spacing:.02em}
+.sanpai-hud-instruction{margin:3px 0 0;font-size:.72rem;line-height:1.55;color:#e8d8c4}
+.sanpai-hud-counter{margin:4px 0 0;font-size:.72rem;font-weight:800;color:#ffd9a8}
+.sanpai-hud-counter b{color:#ffe9b8;font-size:.86rem}
+.temizu-stage-wrap{position:relative;margin:2px 0 12px;border-radius:16px;overflow:hidden;border:1px solid #9fbdb5;background:#eaf4f2;box-shadow:0 10px 26px #173a3424}
+.temizu-stage{position:relative;height:clamp(300px,46vh,400px);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.temizu-stage.is-dragging{cursor:grabbing}
+.temizu-stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.temizu-hud{position:absolute;left:10px;top:10px;max-width:min(64%,320px);padding:8px 11px;border-radius:12px;background:#12302bd9;border:1px solid #4d7b7266;color:#eafaf5;pointer-events:none}
+.temizu-hud-step{margin:0;font-size:.82rem;font-weight:900;color:#bff3e4;letter-spacing:.02em}
+.temizu-hud-instruction{margin:3px 0 0;font-size:.72rem;line-height:1.55;color:#dcefe8}
+.temizu-hud-tip{margin:4px 0 0;font-size:.66rem;color:#9fd3c5}
+.omamori-footer{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.kana-writing-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}
+.kana-writing-stage{position:relative;max-width:440px;width:100%;justify-self:center}
+/* 外部 3D 神社島互動設施標籤（繪馬掛所／籤詩亭／綁籤架／社務所） */
+.shrine-walk-label{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border:1px solid #d9c8a6;border-radius:999px;background:#fffdf4;color:#5b4a30;font-size:11px;font-weight:900;white-space:nowrap;box-shadow:0 4px 14px #18364a33}
+.shrine-walk-label.is-ema{background:#fff7e0;border-color:#e0b96a;color:#6b4a1f}
+.shrine-walk-label.is-omikuji{background:#eefaff;border-color:#8fd3ea;color:#1f5a70}
+.shrine-walk-label.is-tie{background:#ffffff;border-color:#d7c9b4;color:#5c4b38;font-size:10px}
+.shrine-walk-label.is-shamusho{background:#fff2ea;border-color:#d98f6c;color:#7a3220}
+.walk-shamusho-button{background:linear-gradient(135deg,#fff6e0,#ffe7cc);border-color:#e0b96a;color:#7a4a12}
+.walk-shamusho-button:hover{background:linear-gradient(135deg,#ffe9bf,#ffd6a8)}
+.shrine-walk-label{cursor:pointer;font-family:inherit}
+.shrine-walk-label:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.shrine-walk-label.is-tie{cursor:default}
+.grammar-flip-viewport{perspective:1600px;-webkit-perspective:1600px}
+/* ===== v2.1 ComparisonTable：互動語氣調音台 ===== */
+.tone-tuner-section{position:relative}
+.dojo-target-hud{width:280px;display:grid;gap:6px;text-align:center;pointer-events:none;font-family:var(--font-sans)}
+/* === Header 許願箱與贊助入口 === */
+.site-nav-tools{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto;min-width:0}
+.site-nav-support{display:flex;align-items:center;gap:7px;min-width:0}
+.nav-capsule{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;border:1px solid #D8C6A6;background:linear-gradient(150deg,#FFFDF4,#F7EBD6);color:#6A4E2F;font-size:12px;font-weight:800;line-height:1;white-space:nowrap;box-shadow:0 2px 6px rgba(120,90,40,.12);transition:transform .16s ease,box-shadow .16s ease,background .16s ease,border-color .16s ease}
+.nav-capsule:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(120,90,40,.2);border-color:#C9AC7C}
+.nav-capsule:focus-visible{outline:2px solid #B98A4E;outline-offset:2px}
+.nav-capsule-emoji{font-size:13px;line-height:1}
+.nav-capsule-coffee{background:linear-gradient(150deg,#F8E7D2,#EBC9A3);border-color:#D3B183;color:#6B4423}
+.quick-nav-collapse-inline{display:none}
+.world-map-boot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:100%;background:linear-gradient(180deg,#4ca6dc 0%,#8bcee8 32%,#d9edf0 66%,#fff0df 100%);color:#1d4356;text-align:center;font-weight:800}
+.world-map-boot span{font-size:44px;line-height:1}
+.world-map-boot p{margin:0;font-size:15px}
+.world-map-boot small{font-size:11px;font-weight:700;color:#31647a}
+.mobile-hud-capsule{display:none}
+.customizer-shell .customizer-scroll{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.customizer-shell .character-stage{height:220px;margin:2px 0 10px;flex:none}
+.customizer-shell .customizer-footer{margin-top:8px;padding-top:8px;border-top:1px solid rgba(190,170,140,.35)}
+/* ===================================================================== */
+/* === 神社島：手機零捲動 HUD、參道全螢幕與八座名社圖鑑彈窗 ============ */
+/* ===================================================================== */
+.shrine-mobile-hud{display:none}
+.shrine-ritual-shell{display:flex;flex-direction:column;width:100%;min-height:0;flex:1}
+/* ===================================================================== */
+/* === 任務二：手機直向「請橫握手機」引導遮罩 ========================= */
+/* ===================================================================== */
+.landscape-gate{
+  position:fixed;
+  inset:0;
+  z-index:99990;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:22px;
+  background:linear-gradient(160deg,rgba(18,26,38,.94),rgba(58,42,46,.96));
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+.landscape-gate-card{
+  width:min(360px,100%);
+  padding:24px 20px 20px;
+  border-radius:24px;
+  border:1px solid rgba(255,217,168,.45);
+  background:linear-gradient(160deg,#fff8ea,#f6e5cf);
+  color:#3a2f26;
+  text-align:center;
+  box-shadow:0 24px 60px rgba(0,0,0,.4);
+}
+.landscape-gate-icon{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px}
+.landscape-gate-phone{display:inline-block;font-size:54px;line-height:1;transform-origin:50% 50%;animation:landscape-phone-rotate 2.4s ease-in-out infinite}
+.landscape-gate-rotate{font-size:28px;line-height:1}
+.landscape-gate-kicker{margin:0;font-size:.62rem;letter-spacing:.16em;font-weight:900;color:#a96f3c}
+.landscape-gate-card h2{margin:.25rem 0 .5rem;font-size:1.35rem;color:#4a3324}
+.landscape-gate-copy{margin:0 0 16px;font-size:.82rem;line-height:1.75;color:#6a5646}
+.landscape-gate-dismiss{
+  min-height:40px;
+  padding:8px 16px;
+  border-radius:999px;
+  border:1px solid #cbb391;
+  background:rgba(255,255,255,.6);
+  color:#7a6450;
+  font-size:.76rem;
+  font-weight:800;
+}
+/* ===================================================================== */
+/* === 任務二：手機橫向「掌上遊戲機」全螢幕 HUD ======================== */
+/* ===================================================================== */
+.landscape-menu-toggle,
+.landscape-menu-scrim{display:none}
+/* ===================================================================== */
+/* === 橫向 HUD 圖層：3D 浮動標籤最高 z-index 10，狀態列一律壓在其上 === */
+/* ===================================================================== */
+.walk-hud{z-index:40}
+/* ===================================================================== */
+/* === 裝扮小人手機橫向：左 40% 展示台、右 60% 可捲動衣櫃 ============== */
+/* ===================================================================== */
+.customizer-shell{position:relative}
+.customizer-landscape-grid,
+.customizer-stage-column,
+.customizer-panel-column,
+.customizer-stage-wrap{display:contents}
+/* ===================================================================== */
+/* === 日本地理觀光島手機橫向：100dvh 單屏雙欄（地圖＋縣市資訊卡） ===== */
+/* ===================================================================== */
+.geo-ls-toolbar{display:none}
+/* ===================================================================== */
+/* === 四季彩・網美運河長島：頂部 44px 極簡控制條與拍照模式 ============ */
+/* ===================================================================== */
+.canal-topbar{
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  z-index:32;
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  height:44px;
+  padding:0 calc(108px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left));
+  border-bottom:1px solid rgba(255,255,255,.14);
+  background:rgba(12,20,32,.42);
+  color:#fff7e8;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  box-shadow:0 6px 20px rgba(0,0,0,.18);
+}
+.canal-topbar-back,
+.canal-topbar-icon{
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:30px;
+  border:1px solid rgba(255,255,255,.24);
+  border-radius:999px;
+  background:rgba(255,255,255,.1);
+  color:#fff7e8;
+  font-size:.66rem;
+  font-weight:850;
+  line-height:1;
+  white-space:nowrap;
+}
+.canal-topbar-back{padding:4px 10px}
+.canal-topbar-icon{width:30px;padding:0;font-size:14px}
+.canal-topbar-back:hover,
+.canal-topbar-icon:hover{background:rgba(255,255,255,.2)}
+.canal-topbar-progress{flex:none;font-size:.66rem;font-weight:800;color:#ffe9c4;white-space:nowrap}
+.canal-topbar-progress b{font-size:.78rem;color:#fff}
+.canal-walk-shell.photo-mode .canal-photo-exit{
+  position:absolute;
+  top:calc(8px + env(safe-area-inset-top));
+  right:calc(108px + env(safe-area-inset-right));
+  z-index:42;
+  justify-self:auto;
+  min-height:32px;
+  padding:5px 11px;
+  border:1px solid rgba(255,255,255,.3);
+  border-radius:999px;
+  background:rgba(12,20,32,.55);
+  color:#f1f5f9;
+  font-size:.68rem;
+  font-weight:850;
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+.canal-walk-shell.photo-mode .canal-photo-exit:hover{background:rgba(255,255,255,.2)}
+.character-stage-swatches{flex-direction:column!important;left:.4rem!important;top:50%!important;transform:translateY(-50%)!important}
+.character-stage-swatch{width:1rem!important;height:1rem!important}
+.shrine-hud-pill.is-near{background:#2f5d3ddd;border-color:#7ddc9b66;color:#dff5e4}
+.shrine-egg-shell{display:grid;gap:10px}
+.shrine-egg-stage{display:grid;gap:8px;justify-items:center;padding:10px;border-radius:14px;background:#f3faf7;border:1px solid #c3d8d4}
+/* 輕重石 */
+.shrine-egg-stage.is-stone{background:linear-gradient(180deg,#eef6f0,#e2ece3)}
+/* 水占卜 */
+.shrine-egg-stage.is-water{background:linear-gradient(180deg,#eef8fb,#dcecf3)}
+/* 六角籤筒 */
+.shrine-egg-stage.is-omikuji{background:linear-gradient(180deg,#fff7ea,#f4e7d3)}
+/* 結緣花帶 */
+.shrine-egg-stage.is-ribbon{background:linear-gradient(180deg,#fff1f5,#f7e2e9)}
+/* 大石段俯瞰 */
+.shrine-egg-stage.is-view{background:linear-gradient(180deg,#eef1ea,#dfe7dc)}
+/* 四拍手 */
+.shrine-egg-stage.is-clap{background:linear-gradient(180deg,#fff8e4,#f3e9cf)}
+/* 玉砂利 */
+.shrine-egg-stage.is-gravel{background:linear-gradient(180deg,#f6f6f0,#e9e9df)}
+/* 海上打卡 */
+.shrine-egg-stage.is-photo{background:linear-gradient(180deg,#e6f1f6,#f6e3d3)}
+.shrine-egg-photo-stage{position:absolute;left:50%;bottom:0;width:120px;height:26px;margin-left:-60px;background:#c9955f;border-top:3px solid #8a6136}
+.shrine-egg-photo-frame{position:absolute;inset:6px;border:2px solid #fffdf4aa;border-radius:8px}
+.shrine-stamp-layout{display:grid;gap:12px}
+/* --- 出雲古禮提示 --- */
+.shrine-ancient-banner{margin:6px 0 0;padding:8px 12px;border-radius:10px;background:#fdf3d8;border:1px solid #e0c07a;color:#6b4a12;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.shrine-ancient-banner small{font-size:.72rem;line-height:1.5}
+.shrine-egg3d-hud{position:absolute;left:0;right:0;bottom:0;display:grid;gap:6px;justify-items:center;padding:12px 12px 10px;background:linear-gradient(180deg,rgba(10,22,24,0),rgba(10,22,24,.78));pointer-events:none;z-index:5}
+.shrine-egg3d-hud > *{pointer-events:auto}
+/* --- 全站 3D 浮動名牌統一彈性容器：長地標名稱自動換行，絕不衝出卡片框線 --- */
+.world-float-label{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:max-content!important;max-width:160px;padding:4px 10px;white-space:normal!important;overflow-wrap:anywhere;word-break:break-word;text-align:center;line-height:1.3;box-sizing:border-box}
+.world-float-label > *{max-width:100%}
+.world-float-label.spot-name-tag{flex-direction:row;gap:3px;max-width:42vw;padding:4px 12px;font-size:12px;line-height:1.25}
+.world-float-label.island-float-label{max-width:min(42vw,240px)}
+.world-float-label.portal-label,.world-float-label.shop-booth-sign,.world-float-label.daily-bottle-label,.world-float-label.canal-yatai-prompt,.world-float-label.karaoke-stage-prompt{flex-direction:row;gap:4px}
+/* ==================================================================
+ * 2026-12-20 手機橫向一屏與神社彩蛋 3D 舞台修正
+ * 1. 彩蛋互動不再渲染任何全螢幕 2D Modal 遮罩，3D 畫布直接鋪滿視口。
+ * 2. 底部只留一條 pointer-events-none 的浮動提示條，按鈕才接收事件。
+ * 3. 御朱印、名產店與地標膠囊在手機橫向下一屏看完、不溢出。
+ * ================================================================== */
+/* --- 神社彩蛋：3D 沉浸舞台（無遮罩） --- */
+.shrine-egg-stage{
+  position:fixed;
+  inset:0;
+  z-index:70;
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  overflow:hidden;
+  background:#0b1517;
+  overscroll-behavior:contain;
+}
+.shrine-egg-stage.is-inline{
+  position:relative;
+  inset:auto;
+  z-index:auto;
+  height:min(70vh,520px);
+  border-radius:16px;
+  border:1px solid #c3d8d4;
+}
+.shrine-egg-stage-top{
+  position:relative;
+  z-index:8;
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+  padding:calc(8px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 6px calc(14px + env(safe-area-inset-left));
+  background:#0b1517;
+  border-bottom:1px solid #ffffff14;
+}
+.shrine-egg-stage-head{min-width:0;padding-right:48px;overflow-wrap:anywhere}
+.shrine-egg-stage-head h2{
+  margin:.1rem 0 0;
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  font-size:clamp(.88rem,2.8vw,1.06rem);
+  line-height:1.22;
+  flex-wrap:wrap;
+  color:#fff7e6;
+}
+.shrine-egg-stage-head h2 small{font-size:.7rem;font-weight:700;color:#e7d6b6}
+.shrine-egg-stage-close{
+  width:38px;
+  height:38px;
+  flex:none;
+  border:0;
+  border-radius:50%;
+  background:#ffffff1a;
+  color:#fff7ea;
+  font-size:23px;
+  line-height:1;
+}
+.shrine-egg-stage-close:hover{background:#ffffff2e}
+.shrine-egg-stage-bar{
+  position:relative;
+  z-index:8;
+  display:grid;
+  gap:6px;
+  justify-items:center;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  background:#0b1517;
+  border-top:1px solid #ffffff14;
+  pointer-events:none;
+}
+.shrine-egg-stage-hint{
+  margin:0;
+  max-width:min(94vw,620px);
+  font-size:.72rem;
+  line-height:1.45;
+  color:#f3e8d3;
+  text-align:center;
+  pointer-events:none;
+}
+.shrine-egg-stage-bar .shrine-egg-actions{pointer-events:auto}
+/* 場景內浮動操作提示條：整條 pointer-events:none，只有按鈕接收點擊。 */
+.shrine-egg-hud{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:5;
+  display:grid;
+  gap:5px;
+  justify-items:center;
+  padding:30px 12px 10px;
+  background:linear-gradient(180deg,rgba(8,18,20,0),rgba(8,18,20,.66));
+  pointer-events:none;
+}
+.shrine-egg-hud-hint{
+  margin:0;
+  max-width:min(92%,520px);
+  font-size:.7rem;
+  line-height:1.45;
+  color:#fdf6e6;
+  text-align:center;
+  text-shadow:0 1px 4px #000a;
+  pointer-events:none;
+}
+.shrine-egg-hud-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;pointer-events:none}
+.shrine-egg-hud-actions > *{pointer-events:auto}
+.shrine-egg-hud .shrine-egg-swatches,
+.shrine-egg-hud .shrine-egg-listen{pointer-events:auto}
+.shrine-egg-hud .shrine-egg-listen{width:min(100%,520px)}
+/* --- 御朱印授與彈窗：雙欄骨架（桌機單欄、手機橫向左右並排一屏） --- */
+.shrine-goshuin-layout{display:grid;gap:14px}
+/* --- 錯題複習本：頂部導覽列返回按鈕 --- */
+.review-topbar{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.shrine-walk-label .shrine-walk-label-text{
+  display:block;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.shrine-walk-label svg{flex:none}
+.shrine-walk-label.is-tie{max-width:min(30vw,110px);font-size:9px;padding:2px 7px}
+/* --- 已參拜神社：靠近手水舍／拜殿時只顯示小巧的「點擊重溫」浮動按鈕 --- */
+.shrine-stage{position:relative}
+/* --- 彩蛋舞台標題與 3D 標籤：日文字型與單行膠囊 --- */
+.shrine-egg-stage-head,.shrine-egg-trivia-ja,.shrine-egg-hud-hint{font-family:var(--font-jp)}
+/* --- 玉砂利三處音景：改成橫向小膠囊，避免大按鈕蓋住 3D 正宮 --- */
+.shrine-egg-hud .shrine-egg-listen{
+  display:flex;
+  flex-wrap:nowrap;
+  gap:6px;
+  justify-content:center;
+  width:min(100%,470px);
+}
+.shrine-egg-hud .shrine-egg-listen-button{
+  flex:1 1 0;
+  min-width:0;
+  min-height:32px;
+  padding:5px 9px;
+  border-radius:999px;
+  border:1px solid #e6d3a9;
+  background:#fffdf4f0;
+  color:#4a3a24;
+  justify-content:center;
+}
+.shrine-egg-hud .shrine-egg-listen-button strong{
+  font-size:.72rem;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.shrine-egg-hud .shrine-egg-listen-button small{display:none}
+.shrine-egg-hud .shrine-egg-listen-button.is-done{background:#e3f6e8;border-color:#8fcf9f;color:#2c5c3b}
+.shrine-egg-hud .shrine-egg-done-badge span,
+.shrine-egg-stage-bar .shrine-egg-done-badge span{white-space:nowrap}
+/* --- 玉砂利完成狀態：勾選圖示與文字同列 --- */
+.shrine-egg-hud .shrine-egg-listen-button strong{display:inline-flex;align-items:center;gap:3px}
+.shrine-egg-hud .shrine-egg-listen-button strong svg{flex:none;color:#2f7a4c}
+/* --- 手機拍照後預覽小卡：可長按存進相簿或系統分享 --- */
+.shrine-photo-preview{
+  position:fixed;
+  inset:0;
+  z-index:130;
+  display:grid;
+  place-items:center;
+  padding:16px;
+  background:rgba(4,18,26,.92);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+}
+.shrine-photo-preview-card{
+  margin:0;
+  display:grid;
+  gap:8px;
+  max-width:min(92vw,420px);
+  max-height:88dvh;
+  padding:12px;
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,.18);
+  background:#0e1d26;
+  color:#f3e8d3;
+  box-shadow:0 24px 60px rgba(0,0,0,.5);
+}
+.shrine-photo-preview-card img{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:54dvh;
+  object-fit:contain;
+  border-radius:10px;
+  background:#000;
+  -webkit-touch-callout:default;
+  user-select:auto;
+}
+.shrine-photo-preview-card figcaption{display:grid;gap:2px;text-align:center}
+.shrine-photo-preview-card strong{font-size:.86rem;color:#ffe9c9}
+.shrine-photo-preview-card small{font-size:.68rem;color:#c9d8d4}
+.shrine-photo-preview-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.shrine-photo-preview-actions a,
+.shrine-photo-preview-actions button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:36px;
+  padding:6px 14px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.08);
+  color:#f3e8d3;
+  font-size:.74rem;
+  font-weight:900;
+  text-decoration:none;
+}
+.shrine-photo-preview-actions button:last-child{background:#e6b45c;border-color:#e6b45c;color:#3d2c00}
+.kana-chart-section.is-kana-landscape{
+  margin:0;
+  padding:0;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  gap:5px;
+  background:transparent;
+  border:0;
+  border-radius:0;
+}
+.kana-chart-section.is-kana-landscape .kana-chart-header,
+.kana-chart-section.is-kana-landscape .kana-view-tabs,
+.kana-chart-section.is-kana-landscape .kana-chart-footnote,
+.kana-chart-section.is-kana-landscape .kana-audio-hint{display:none}
+.kana-chart-section.is-kana-landscape .kana-tab-row,
+.kana-chart-section.is-kana-landscape .kana-mode-row{margin:0;gap:4px;flex:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.kana-chart-section.is-kana-landscape .kana-tab-row::-webkit-scrollbar,
+.kana-chart-section.is-kana-landscape .kana-mode-row::-webkit-scrollbar{display:none}
+.kana-chart-section.is-kana-landscape .kana-tab,
+.kana-chart-section.is-kana-landscape .kana-mode{padding:3px 9px;font-size:.6rem;font-weight:800;white-space:nowrap;border-radius:999px}
+.kana-chart-section.is-kana-landscape .kana-layout{
+  grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
+  gap:8px;
+  margin:0;
+  flex:1;
+  min-height:0;
+  overflow:hidden;
+}
+.kana-chart-section.is-kana-landscape .kana-rows{overflow-y:auto;gap:6px;align-content:start;min-height:0;padding-right:4px;overscroll-behavior:contain}
+.kana-chart-section.is-kana-landscape .kana-row{grid-template-columns:22px minmax(0,1fr);gap:4px;align-items:stretch}
+.kana-chart-section.is-kana-landscape .kana-row-label{font-size:.52rem;align-self:center}
+.kana-chart-section.is-kana-landscape .kana-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.kana-chart-section.is-kana-landscape .kana-cell{min-height:54px;height:auto;padding:3px 1px;border-radius:8px;gap:1px}
+.kana-chart-section.is-kana-landscape .kana-primary{font-size:1rem;line-height:1.05}
+.kana-chart-section.is-kana-landscape .kana-secondary{font-size:.62rem;line-height:1.05}
+.kana-chart-section.is-kana-landscape .kana-cell small{font-size:.54rem;line-height:1.05;color:#b9cbe0}
+.kana-chart-section.is-kana-landscape .kana-origin-card{
+  padding:8px;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  border-radius:12px;
+}
+.kana-chart-section.is-kana-landscape .kana-origin-card h3{font-size:1.05rem;margin:0}
+.kana-chart-section.is-kana-landscape .kana-origin-card>p{margin:0 0 4px;font-size:.6rem}
+.kana-chart-section.is-kana-landscape .origin-comparison{gap:5px}
+.kana-chart-section.is-kana-landscape .origin-comparison section{padding:6px;border-radius:8px}
+.kana-chart-section.is-kana-landscape .origin-comparison h4{font-size:.6rem}
+.kana-chart-section.is-kana-landscape .origin-comparison p,
+.kana-chart-section.is-kana-landscape .origin-formula,
+.kana-chart-section.is-kana-landscape .origin-reading{font-size:.56rem;line-height:1.4;margin:2px 0}
+.kana-chart-section.is-kana-landscape .kana-origin-actions{display:flex;gap:5px;margin-top:4px}
+.kana-chart-section.is-kana-landscape .kana-origin-actions .tag{flex:1;min-height:30px;font-size:.62rem;padding:4px 6px}
