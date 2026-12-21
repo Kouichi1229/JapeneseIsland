@@ -1386,3 +1386,15 @@
 .calibrate-export-actions button:hover{background:rgba(159,230,255,.22)}
 .calibrate-export-json{width:100%;min-width:0;max-width:100%;padding:10px 12px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:#080614;color:#d8f6ff;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.72rem;line-height:1.55;resize:vertical}
 .calibrate-export-hint{margin:0;font-size:.7rem;line-height:1.6;color:#9c90c4}
+
+/* 卡拉 OK 結算：本場點亮文法 */
+.karaoke-result-grammars{width:min(560px,100%);padding:10px 12px;border-radius:14px;border:1px solid rgba(255,209,102,.28);background:rgba(255,255,255,.06)}
+.karaoke-result-grammars-title{display:flex;align-items:center;justify-content:center;gap:5px;margin:0 0 6px;font-size:.68rem;font-weight:900;letter-spacing:.1em;color:#ffe9a8}
+.karaoke-result-grammars ul{display:grid;gap:5px;margin:0;padding:0;list-style:none}
+.karaoke-result-grammars li{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:10px;background:rgba(255,255,255,.07);font-size:.72rem;color:#e9e1ff;text-align:left}
+.karaoke-result-grammars li.is-new{border:1px solid rgba(255,209,102,.5);background:rgba(255,209,102,.12)}
+.karaoke-grammar-pattern{font-weight:900;color:#fff}
+.karaoke-grammar-island{flex:1;min-width:0;color:#c9b6ff;font-size:.66rem}
+.karaoke-grammar-state{flex:none;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.14);font-size:.6rem;font-weight:900}
+.karaoke-result-grammars li.is-new .karaoke-grammar-state{background:#ffd166;color:#3a2a00}
+.karaoke-result-grammar-empty{margin:0;font-size:.72rem;font-weight:700;color:#d3c9ee}

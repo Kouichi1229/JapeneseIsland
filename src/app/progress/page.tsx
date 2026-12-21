@@ -7,6 +7,7 @@ import { ISLAND_TOTALS } from '../../data/cosmetics';
 import { useProgress } from '../../hooks/useProgress';
 import { useOnboardingRecommendation } from '../../features/onboarding/hooks/useOnboardingRecommendation';
 import { useVisitedIslandIds } from '../../features/progress/hooks/useVisitedIslandIds';
+import { countGrammarByIsland } from '../../features/grammar/selectors/grammarProgress';
 import { writeOnboardingDone } from '../../utils/canalIsland';
 import OnboardingModal from '../../components/layout/OnboardingModal';
 import RoutePlanSection from '../../components/onboarding/RoutePlanSection';
@@ -68,6 +69,7 @@ export default function ProgressPage() {
   const visitedSpots = useMemo(() => new Set(progress.visitedSpotIds ?? []), [progress.visitedSpotIds]);
   const visitedIslandSet = useMemo(() => new Set(visitedIslandIds), [visitedIslandIds]);
   const earnedBadges = useMemo(() => new Set(progress.earnedBadgeIslandIds), [progress.earnedBadgeIslandIds]);
+  const grammarCounts = useMemo(() => countGrammarByIsland(progress.completedGrammarIds), [progress.completedGrammarIds]);
 
   const isRouteIslandVisited = useCallback((islandId: string) => {
     const island = islands.find((item) => item.id === islandId);
@@ -299,6 +301,7 @@ export default function ProgressPage() {
 
       <RoutePlanSection
         recommendation={recommendation}
+        grammarCounts={grammarCounts}
         isVisited={isRouteIslandVisited}
         onReplan={() => setRoutePlanOpen(true)}
       />

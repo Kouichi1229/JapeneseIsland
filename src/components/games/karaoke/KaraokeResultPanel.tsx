@@ -4,6 +4,7 @@
 
 import { GameIcon } from '../../ui/GameIcons';
 import type { KaraokeResult, PlayMode } from './karaokeTypes';
+import type { KaraokeGrammarHighlight } from './karaokeGrammar';
 
 export function KaraokeResultPanel({
   result,
@@ -13,6 +14,7 @@ export function KaraokeResultPanel({
   wordsHit,
   totalWords,
   maxCombo,
+  litGrammars,
   onReplay,
   onBackToLibrary,
   onClose,
@@ -24,6 +26,7 @@ export function KaraokeResultPanel({
   wordsHit: number;
   totalWords: number;
   maxCombo: number;
+  litGrammars: KaraokeGrammarHighlight[];
   onReplay: () => void;
   onBackToLibrary: () => void;
   onClose: () => void;
@@ -39,6 +42,20 @@ export function KaraokeResultPanel({
       <span>{mode === 'voice' ? '唸對單字' : '擊中單字卡'} {wordsHit} / {totalWords}</span>
       <span className="inline-flex items-center gap-1"><GameIcon name="flame" size={12} />最高 COMBO {maxCombo}</span>
     </div>
+    {litGrammars.length > 0
+      ? <div className="karaoke-result-grammars" aria-label="本場點亮文法">
+        <p className="karaoke-result-grammars-title"><GameIcon name="book" size={12} /> 本場點亮文法</p>
+        <ul>
+          {litGrammars.map((grammar) => (
+            <li key={grammar.id} className={grammar.newlyLit ? 'is-new' : 'is-owned'}>
+              <span className="karaoke-grammar-pattern">{grammar.pattern}</span>
+              <span className="karaoke-grammar-island">{grammar.islandName}</span>
+              <span className="karaoke-grammar-state">{grammar.newlyLit ? '新點亮' : '已點亮'}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      : <p className="karaoke-result-grammar-empty">這一場還沒有點亮文法，唱對整句就能把文法收進收藏！</p>}
     <div className="karaoke-result-actions">
       <button type="button" className="karaoke-start" onClick={onReplay}><GameIcon name="mic" size={14} /> 再唱一次</button>
       <button type="button" onClick={onBackToLibrary}><GameIcon name="book" size={14} /> 回到歌單</button>

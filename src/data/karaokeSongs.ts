@@ -47,6 +47,8 @@ export interface KaraokeCapsule {
   reading: string;
   level: KaraokeLevel;
   explanation: string;
+  /** 對映到 src/data/grammars 的既存文法 id；無對映時省略，不點亮文法。 */
+  grammarId?: string;
 }
 
 export interface KaraokeLine {
@@ -142,7 +144,7 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
         capsules: [
           { term: '〜に身をまかせる', reading: 'にみをまかせる', level: 'N3', explanation: '「把身體交給〜」＝任憑、委身於某個事物。「時の流れに身をまかせ」就是任由時光帶走自己。' },
-          { term: '〜に', reading: 'に', level: 'N5', explanation: '表示動作的方向或對象，「流れにまかせる」＝交給潮流。' },
+          { term: '〜に', reading: 'に', level: 'N5', explanation: '表示動作的方向或對象，「流れにまかせる」＝交給潮流。', grammarId: 'particle-3' },
         ],
       },
       {
@@ -157,7 +159,7 @@ export const karaokeSongs: KaraokeSong[] = [
           { jp: '染められ', kana: 'そめられ', meaningZh: '被染上' },
         ],
         capsules: [
-          { term: '〜に染められる', reading: 'にそめられる', level: 'N4', explanation: '「染める」的被動形「染められる」＝被染成〜。歌詞裡是「被你的一切染色」的浪漫說法。' },
+          { term: '〜に染められる', reading: 'にそめられる', level: 'N4', explanation: '「染める」的被動形「染められる」＝被染成〜。歌詞裡是「被你的一切染色」的浪漫說法。', grammarId: 'voice-4' },
         ],
       },
       {
@@ -187,7 +189,7 @@ export const karaokeSongs: KaraokeSong[] = [
           { jp: 'かまわない', kana: 'かまわない', meaningZh: '無所謂、沒關係' },
         ],
         capsules: [
-          { term: '〜てもかまわない', reading: 'てもかまわない', level: 'N4', explanation: '「即使〜也沒關係」，常用來說「這樣做也無妨」。「捨てることもかまわない」＝就算丟掉也不在乎。' },
+          { term: '〜てもかまわない', reading: 'てもかまわない', level: 'N4', explanation: '「即使〜也沒關係」，常用來說「這樣做也無妨」。「捨てることもかまわない」＝就算丟掉也不在乎。', grammarId: 'contrast-3' },
           { term: '〜こと', reading: 'こと', level: 'N5', explanation: '把動詞名詞化：「捨てること」＝丟棄這件事。' },
         ],
       },
@@ -203,7 +205,7 @@ export const karaokeSongs: KaraokeSong[] = [
           { jp: '置いて', kana: 'おいて', meaningZh: '放置、留下' },
         ],
         capsules: [
-          { term: '〜てね', reading: 'てね', level: 'N4', explanation: 'て形＋ね，把請求說得柔軟又親密：「置いてね」＝要留著我喔。' },
+          { term: '〜てね', reading: 'てね', level: 'N4', explanation: 'て形＋ね，把請求說得柔軟又親密：「置いてね」＝要留著我喔。', grammarId: 'verb-4' },
         ],
       },
       {
@@ -270,7 +272,7 @@ export const karaokeSongs: KaraokeSong[] = [
           { jp: 'フレーバー', kana: 'ふれーばー', meaningZh: '氣味、風味' },
         ],
         capsules: [
-          { term: '〜がする', reading: 'がする', level: 'N4', explanation: '味道、聲音、感覺用「がする」：「タバコの味がした」＝有菸味。' },
+          { term: '〜がする', reading: 'がする', level: 'N4', explanation: '味道、聲音、感覺用「がする」：「タバコの味がした」＝有菸味。', grammarId: 'particle-2' },
         ],
       },
       {
@@ -367,7 +369,7 @@ export const karaokeSongs: KaraokeSong[] = [
           { jp: 'めくる', kana: 'めくる', meaningZh: '翻（頁）' },
         ],
         capsules: [
-          { term: '〜い', reading: 'い', level: 'N5', explanation: 'い形容詞修飾名詞：「古いアルバム」＝舊相簿。' },
+          { term: '〜い', reading: 'い', level: 'N5', explanation: 'い形容詞修飾名詞：「古いアルバム」＝舊相簿。', grammarId: 'adjective-1' },
         ],
       },
       {
@@ -411,7 +413,7 @@ export const karaokeSongs: KaraokeSong[] = [
           { jp: 'くれる', kana: 'くれる', meaningZh: '為我〜' },
         ],
         capsules: [
-          { term: '〜てくれる', reading: 'てくれる', level: 'N4', explanation: '別人為我做某事的恩惠表現：「励ましてくれる」＝（他）鼓勵我。' },
+          { term: '〜てくれる', reading: 'てくれる', level: 'N4', explanation: '別人為我做某事的恩惠表現：「励ましてくれる」＝（他）鼓勵我。', grammarId: 'voice-1' },
         ],
       },
       {
@@ -426,7 +428,7 @@ export const karaokeSongs: KaraokeSong[] = [
           { jp: '雨', kana: 'あめ', meaningZh: '雨' },
         ],
         capsules: [
-          { term: '〜も〜も', reading: 'もも', level: 'N4', explanation: '「AもBも」＝A 也好 B 也好，全部並列舉出：「晴れ渡る日も雨の日も」＝晴天雨天都…。' },
+          { term: '〜も〜も', reading: 'もも', level: 'N4', explanation: '「AもBも」＝A 也好 B 也好，全部並列舉出：「晴れ渡る日も雨の日も」＝晴天雨天都…。', grammarId: 'extent-1' },
         ],
       },
       {
@@ -456,7 +458,7 @@ export const karaokeSongs: KaraokeSong[] = [
           { jp: 'あせても', kana: 'あせても', meaningZh: '即使褪色' },
         ],
         capsules: [
-          { term: '〜ても', reading: 'ても', level: 'N4', explanation: '讓歩「即使〜也〜」：「あせても」＝即使褪色也…。' },
+          { term: '〜ても', reading: 'ても', level: 'N4', explanation: '讓歩「即使〜也〜」：「あせても」＝即使褪色也…。', grammarId: 'contrast-3' },
         ],
       },
       {
@@ -471,7 +473,7 @@ export const karaokeSongs: KaraokeSong[] = [
           { jp: '探して', kana: 'さがして', meaningZh: '尋找（て形）' },
         ],
         capsules: [
-          { term: '〜て', reading: 'て', level: 'N5', explanation: 'て形把前後動作串起來：「おもかげ探して」＝追尋著面容（然後…）。' },
+          { term: '〜て', reading: 'て', level: 'N5', explanation: 'て形把前後動作串起來：「おもかげ探して」＝追尋著面容（然後…）。', grammarId: 'verb-4' },
         ],
       },
       {
@@ -573,7 +575,7 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
         capsules: [
           { term: '〜までは', reading: 'までは', level: 'N5', explanation: '「到〜為止」：時間界線＋は，強調「在那之前」。' },
-          { term: '〜れない', reading: 'れない', level: 'N4', explanation: '可能形的否定：「帰れる→帰れない」＝無法回去。' },
+          { term: '〜れない', reading: 'れない', level: 'N4', explanation: '可能形的否定：「帰れる→帰れない」＝無法回去。', grammarId: 'verb-6' },
         ],
       },
       {
@@ -682,7 +684,7 @@ export const karaokeSongs: KaraokeSong[] = [
           { jp: '離れない', kana: 'はなれない', meaningZh: '不分開' },
         ],
         capsules: [
-          { term: '〜ないで', reading: 'ないで', level: 'N4', explanation: '否定＋で表示請求：「離れないで」＝不要走。' },
+          { term: '〜ないで', reading: 'ないで', level: 'N4', explanation: '否定＋で表示請求：「離れないで」＝不要走。', grammarId: 'verb-5' },
         ],
       },
       {
@@ -696,7 +698,7 @@ export const karaokeSongs: KaraokeSong[] = [
           { jp: '見つめる', kana: 'みつめる', meaningZh: '凝視' },
         ],
         capsules: [
-          { term: '〜そう', reading: 'そう', level: 'N4', explanation: '動詞ます形去ます＋そう＝看起來快要〜：「泣きそう」＝快要哭。' },
+          { term: '〜そう', reading: 'そう', level: 'N4', explanation: '動詞ます形去ます＋そう＝看起來快要〜：「泣きそう」＝快要哭。', grammarId: 'conjecture-1' },
         ],
       },
       {
@@ -725,8 +727,8 @@ export const karaokeSongs: KaraokeSong[] = [
           { jp: '離さない', kana: 'はなさない', meaningZh: '不放開' },
         ],
         capsules: [
-          { term: '〜て', reading: 'て', level: 'N5', explanation: 'て形放在句尾是柔軟的請求：「抱きしめて」＝抱住我。' },
-          { term: '〜ない', reading: 'ない', level: 'N5', explanation: '否定形：「離さない」＝不放開。' },
+          { term: '〜て', reading: 'て', level: 'N5', explanation: 'て形放在句尾是柔軟的請求：「抱きしめて」＝抱住我。', grammarId: 'verb-4' },
+          { term: '〜ない', reading: 'ない', level: 'N5', explanation: '否定形：「離さない」＝不放開。', grammarId: 'verb-5' },
         ],
       },
     ],
@@ -805,8 +807,8 @@ export const karaokeSongs: KaraokeSong[] = [
           { jp: '過ごしたって', kana: 'すごしたって', meaningZh: '就算度過了' },
         ],
         capsules: [
-          { term: '〜たって', reading: 'たって', level: 'N3', explanation: '口語的「〜ても」：即使〜也〜。「過ごしたって」＝就算度過了。' },
-          { term: '〜ぬ', reading: 'ぬ', level: 'N3', explanation: '「ない」的書面／歌詞形：「得られぬ」＝得不到，語氣更文藝。' },
+          { term: '〜たって', reading: 'たって', level: 'N3', explanation: '口語的「〜ても」：即使〜也〜。「過ごしたって」＝就算度過了。', grammarId: 'contrast-3' },
+          { term: '〜ぬ', reading: 'ぬ', level: 'N3', explanation: '「ない」的書面／歌詞形：「得られぬ」＝得不到，語氣更文藝。', grammarId: 'verb-5' },
         ],
       },
       {
@@ -835,7 +837,7 @@ export const karaokeSongs: KaraokeSong[] = [
           { jp: '過ごしたって', kana: 'すごしたって', meaningZh: '就算度過了' },
         ],
         capsules: [
-          { term: '〜たって', reading: 'たって', level: 'N3', explanation: '口語的「〜ても」：即使〜也〜。「過ごしたって」＝就算度過了。' },
+          { term: '〜たって', reading: 'たって', level: 'N3', explanation: '口語的「〜ても」：即使〜也〜。「過ごしたって」＝就算度過了。', grammarId: 'contrast-3' },
         ],
       },
       {
