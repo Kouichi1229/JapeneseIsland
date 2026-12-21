@@ -3,6 +3,14 @@
  * 對應 specs/PRD_CULTURE_ISLANDS.md §4.1、§4.6、§5.2、§5.4。
  *
  * 本檔只包含型別，不含執行期程式碼，不得匯入 React、Store 或瀏覽器 API。
+ *
+ * 邊界：本檔只服務文化三島。全站共用型別（Island、CharacterAppearance、
+ * JLPTLevel 等）留在 `src/types/`，測驗題庫型別在 `src/features/quiz/types.ts`；
+ * 文化模組需要的共用型別一律單向從 `src/types/` 匯入，不反向定義。
+ *
+ * 御朱印的資料歸屬：持久化欄位是 `UserProgress.culturalGoshuin`
+ * （`src/types/index.ts`），`CultureProgress.collectedGoshuin` 是文化模組的
+ * 記憶體內檢視。兩者共用同一個 `GoshuinRecord` 結構，不可各自演化。
  */
 
 export type JapanRegionId =

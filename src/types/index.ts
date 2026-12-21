@@ -1,4 +1,25 @@
-export type JLPTLevel = 'pre-jlpt' | 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
+/**
+ * 全站共用型別（shared）公開入口。
+ *
+ * 這裡只放跨功能、不屬於單一領域的型別：島嶼與場景結構（Island／IslandSpot）、
+ * 角色外觀（CharacterAppearance 系列）、文法教材內容（GrammarItem 系列）、
+ * 學習進度（UserProgress）與日語能力等級（JLPTLevel）。
+ *
+ * 領域專屬型別留在各自的 features 模組，本檔僅保留相容 re-export，讓既有
+ * `import ... from '@/types'` 與相對路徑匯入維持可用：
+ * - 測驗題庫：`src/features/quiz/types.ts`
+ * - 文化探索三島（地理／神社／工藝）：`src/features/culture/types.ts`
+ *
+ * 注意 `Island['region']` 是島嶼分層（foundation／semantic／secret／culture），
+ * 與文化模組的 `JapanRegionId`（日本八大地區）是不同概念，不可互換。
+ */
+
+import type { EmaWish, GoshuinRecord, OmikujiTie } from '../features/culture/types';
+import type { JLPTLevel } from './language';
+
+export type { JLPTLevel };
+export type { QuizItem, QuizQuestionType } from '../features/quiz/types';
+
 export type LandmarkType = 'fuji-shrine' | 'fushimi-torii' | 'itsukushima' | 'himeji-castle' | 'furano-flower' | 'kinkakuji' | 'nara-pagoda' | 'kawagoe-clock' | 'shirakawa-house' | 'fuji-tv' | 'snow-corridor' | 'arashiyama-bridge' | 'hakone-onsen' | 'kenrokuen' | 'canal' | 'energy-dome' | 'japan-map' | 'shrine-goshuin' | 'craft-workshops';
 export type IslandSeason = 'spring' | 'summer' | 'autumn' | 'winter';
 export type CharacterHeadwear =
@@ -126,16 +147,15 @@ export interface GrammarQuickCheck {
   hint?: string;
 }
 export interface GrammarItem { id: string; islandId: string; pattern: string; jlptLevel: JLPTLevel; connection: string; nuanceTags: string[]; explanationZh: string; comparisonNote: string; restrictions?: string; examples: GrammarExample[]; relatedIds: string[]; interactiveType?: InteractiveWidgetType; quickCheck?: GrammarQuickCheck; disableQuiz?: boolean }
-export interface QuizItem { id: string; islandId: string; grammarId: string; type: 'multiple-choice' | 'fill-in'; question: string; options?: string[]; correctAnswers: string[]; explanation: string; jlptLevel: JLPTLevel }
 export interface UserProgress {
   /** 文化島御朱印（神社 + 地理達人）。選用欄位，舊存檔缺欄位時視為空陣列。 */
-  culturalGoshuin?: import('../features/culture/types').GoshuinRecord[];
+  culturalGoshuin?: GoshuinRecord[];
   /** 社務所請領的御守 ID；舊存檔缺欄位時視為空陣列。 */
   purchasedOmamoriIds: string[];
   /** 繪馬掛所上屬於玩家的願望；舊存檔缺欄位時視為空陣列。 */
-  emaWishes: import('../features/culture/types').EmaWish[];
+  emaWishes: EmaWish[];
   /** 綁在神社綁籤架上的白色紙籤；舊存檔缺欄位時視為空陣列。 */
-  omikujiTies: import('../features/culture/types').OmikujiTie[];
+  omikujiTies: OmikujiTie[];
   /** 每日免費抽籤的最後使用日期（YYYY-MM-DD）；空字串代表今天還沒用過。 */
   omikujiLastFreeDate: string;
   completedGrammarIds: string[];
