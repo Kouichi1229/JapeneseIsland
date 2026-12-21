@@ -24,7 +24,7 @@
 .home-shell{padding:24px 4vw 56px}
 .passport-hud{display:flex;align-items:flex-start;gap:12px;max-width:540px;padding:13px 16px;border:1px solid #f2d391;border-radius:18px;background:linear-gradient(135deg,rgba(255,250,230,.94),rgba(230,246,240,.88));color:#263844;box-shadow:0 9px 24px #24495b25}
 .world-layout{display:flex;gap:18px;flex-wrap:wrap}
-.island-preview{width:270px;align-self:flex-start}
+.island-preview{position:relative;width:270px;align-self:flex-start}
 .customizer-preview{position:relative;display:flex;align-items:center;gap:12px;margin:12px 0 18px;padding:13px;border:1px solid #c5d5d0;border-radius:15px;background:linear-gradient(120deg,#f4fcf5,#fff6e8);color:#53686a;font-size:12px}
 .customizer-preview>span{font-size:35px}
 .customizer-preview i{margin-left:auto;font-size:27px;font-style:normal}
@@ -32,7 +32,8 @@
 /* Mobile travel and learning layouts */
 .mobile-menu-toggle{display:none}
 .mobile-dpad{display:none}
-.preview-close{display:none}
+.preview-close{display:inline-flex;align-items:center;justify-content:center;position:absolute;top:8px;right:8px;z-index:2;width:34px;height:34px;border:1px solid #c3baaa;border-radius:50%;background:#3e363914;color:#3e3639;font-size:22px;font-weight:800;line-height:1;transition:background .16s ease,color .16s ease}
+.preview-close:hover,.preview-close:focus-visible{background:#3e3639;color:#fff8ee}
 /* === Fast Travel Portal, Dual Tabs, Clean Quiz Cards & Cosmetic Studio === */
 .portal-trigger{cursor:pointer;border:1.5px solid #56d8f2;background:rgba(15,23,42,.88);color:#e0f7ff;padding:5px 12px;border-radius:999px;font-weight:700;font-size:.82rem;box-shadow:0 4px 14px rgba(36,205,228,.35);transition:transform .15s ease,background .15s ease}
 .portal-trigger:hover{transform:translateY(-2px) scale(1.04);background:#0f172a}
