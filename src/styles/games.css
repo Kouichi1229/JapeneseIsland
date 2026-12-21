@@ -440,6 +440,19 @@
 .karaoke-skip{padding:7px 14px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(255,255,255,.08);color:#f0e9ff;font-size:.7rem;font-weight:800}
 .karaoke-skip:hover{background:rgba(255,255,255,.18)}
 .karaoke-voice-score{font-size:.64rem;font-weight:800;color:#c9b6ff}
+.karaoke-mic.is-blocked .karaoke-mic-icon{background:rgba(255,120,120,.22);color:#ffd6d6}
+.karaoke-mic.is-blocked strong{color:#ffd6d6}
+.karaoke-mic-preflight{display:grid;gap:6px;justify-items:center;padding:12px;border:1px solid rgba(255,154,165,.55);border-radius:14px;background:linear-gradient(135deg,rgba(255,120,120,.14),rgba(255,154,216,.1));text-align:center}
+.karaoke-mic-preflight>strong{font-size:.9rem;color:#ffd6d6}
+.karaoke-mic-preflight p{margin:0;font-size:.68rem;line-height:1.55;color:#f0d8dc}
+.karaoke-mic-preflight .karaoke-mic-preflight-note{color:#c9b6ff}
+.karaoke-mic-preflight-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:2px}
+.karaoke-mic-preflight-actions button{display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border-radius:999px;font-size:.72rem;font-weight:900;touch-action:manipulation}
+.karaoke-mic-retry{border:0;background:linear-gradient(135deg,#ffd166,#ffb347);color:#3a2a0d}
+.karaoke-mic-retry:hover{filter:brightness(1.06)}
+.karaoke-mic-retry:disabled{opacity:.5;cursor:not-allowed;filter:none}
+.karaoke-mic-rhythm{border:1px solid rgba(159,230,255,.55);background:rgba(159,230,255,.12);color:#bfeaff}
+.karaoke-mic-rhythm:hover{background:rgba(159,230,255,.22)}
 /* 卡拉 OK 覆蓋層需允許觸控捲動（外層 walk-shell 設定了 touch-action:none） */
 .karaoke-game,.karaoke-game-inner,.karaoke-lyrics{touch-action:auto}
 /* === 手機單屏掌機控制台：按下開始後收合歌單與微調面板，一屏免滑動 === */
@@ -485,6 +498,8 @@
 .karaoke-falling-mobile .karaoke-falling-note small{font-size:.6rem}
 .karaoke-mobile-bottom .karaoke-voice-panel.is-compact{gap:6px;overflow:auto}
 .karaoke-mobile-bottom .karaoke-voice-panel.is-compact .karaoke-voice-line{margin:0;font-size:1rem;line-height:1.6}
+.karaoke-mobile-bottom .karaoke-voice-panel.is-compact .karaoke-mic-preflight{padding:8px 10px}
+.karaoke-mobile-bottom .karaoke-voice-panel.is-compact .karaoke-mic-preflight-actions button{padding:7px 10px;font-size:.68rem}
 .karaoke-mobile-toast{position:fixed;right:12px;bottom:14px;left:12px;z-index:5;pointer-events:none}
 /* === 桌機固定舞台：播放中不捲動 modal，判定線與三軌按鈕常駐視窗內 === */
 .karaoke-game-inner.is-desktop-play{display:flex;flex-direction:column;height:calc(100vh - 28px);height:calc(100dvh - 28px);max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow:hidden;padding:14px 18px}

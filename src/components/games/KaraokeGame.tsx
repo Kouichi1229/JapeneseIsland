@@ -74,13 +74,14 @@ import {
   LEAD_IN_SECONDS,
   getSpeechCtor,
   leadInFor,
-  type SpeechRecognitionLike,
 } from './karaoke/karaokePlayer';
 import { useKaraokePlayer } from './karaoke/useKaraokePlayer';
+import { isMicBlocked, useKaraokeVoice } from './karaoke/useKaraokeVoice';
 import type {
   FallingNote,
   HitGrade,
   KaraokeResult,
+  MicStatus,
   NoteBurst,
   NoteResult,
   PlayMode,
@@ -125,7 +126,6 @@ export default function KaraokeGame({
   const [bursts, setBursts] = useState<NoteBurst[]>([]);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [transcript, setTranscript] = useState('');
-  const [micStatus, setMicStatus] = useState<'idle' | 'listening' | 'denied' | 'unsupported'>('idle');
   const [speechSupported, setSpeechSupported] = useState(false);
   const [result, setResult] = useState<KaraokeResult | null>(null);
   const [records, setRecords] = useState<KaraokeRecordMap>({});
@@ -155,7 +155,6 @@ export default function KaraokeGame({
   const finishedRef = useRef(false);
   const finishRef = useRef<() => void>(() => undefined);
   const evaluateRef = useRef<(text: string) => void>(() => undefined);
-  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const songRef = useRef<KaraokeSong | null>(null);
   const modeRef = useRef<PlayMode>('rhythm');
   const noteId = useRef(1);
@@ -217,9 +216,58 @@ export default function KaraokeGame({
     finishRef,
   });
 
+  const handleVoiceTranscript = useCallback((text: string) => {
+    setTranscript(text);
+    evaluateRef.current(text);
+  }, []);
+
+  const {
+    micStatus,
+    micMessage,
+    retry: retryMic,
+  } = useKaraokeVoice({
+    active: screen === 'play' && mode === 'voice' && Boolean(song),
+    sessionKey: song?.id ?? '',
+    onTranscript: handleVoiceTranscript,
+  });
+
+  const micStatusRef = useRef<MicStatus>('idle');
+  useEffect(() => {
+    micStatusRef.current = micStatus;
+  }, [micStatus]);
+
+  /** 示範結束但麥克風不可用：停在分流狀態，不再進跟讀倒數 */
+  const blockVoiceForMic = useCallback(() => {
+    voicePhaseRef.current = 'blocked';
+    setVoicePhase('blocked');
+    setTranscript('');
+    if (fallbackRef.current) {
+      setBackingPaused(true);
+    } else {
+      try { playerRef.current?.pauseVideo(); } catch { /* ignore */ }
+    }
+  }, [setBackingPaused]);
+
+  /** 進入當前句的跟讀倒數；呼叫前須確認麥克風正在監聽 */
+  const beginVoiceFollow = useCallback(() => {
+    const line = songRef.current?.lines[voiceLineIndexRef.current];
+    if (!line) return;
+    const total = followSecondsFor(line);
+    voicePhaseRef.current = 'follow';
+    setVoicePhase('follow');
+    setTranscript('');
+    setVoiceScore(0);
+    setFollowTotal(total);
+    setFollowRemain(total);
+    if (fallbackRef.current) {
+      setBackingPaused(true);
+    } else {
+      try { playerRef.current?.pauseVideo(); } catch { /* ignore */ }
+    }
+  }, [setBackingPaused]);
+
   useEffect(() => () => {
     timers.current.forEach((timer) => window.clearTimeout(timer));
-    try { recognitionRef.current?.stop(); } catch { /* ignore */ }
     backingRef.current?.stop();
     setDucked(false);
   }, [setDucked]);
@@ -418,18 +466,9 @@ export default function KaraokeGame({
         }
         if (voicePhaseRef.current === 'demo' && line && adjusted >= line.endTime - VOICE_BRAKE_MARGIN) {
           // 後備煞車：主煞車在 60FPS 動畫幀裡，這裡只防止分頁被瀏覽器凍結時漏停
-          const total = followSecondsFor(line);
-          voicePhaseRef.current = 'follow';
-          setVoicePhase('follow');
-          setTranscript('');
-          setVoiceScore(0);
-          setFollowTotal(total);
-          setFollowRemain(total);
-          if (fallbackRef.current) {
-            setBackingPaused(true);
-          } else {
-            try { playerRef.current?.pauseVideo(); } catch { /* ignore */ }
-          }
+          // 麥克風不可用時不進跟讀，改停在 preflight 分流畫面
+          if (micStatusRef.current !== 'listening') blockVoiceForMic();
+          else beginVoiceFollow();
         }
       } else {
         // 漏接判定：單字卡越過判定線仍未打擊；跳段或切換模式造成的舊卡片直接略過
@@ -460,7 +499,7 @@ export default function KaraokeGame({
     poll();
     const timer = window.setInterval(poll, 150);
     return () => window.clearInterval(timer);
-  }, [readLiveTime, readTime, resetCombo, screen, song]);
+  }, [beginVoiceFollow, blockVoiceForMic, readLiveTime, readTime, resetCombo, screen, song]);
 
   // 目前歌詞自動置中捲動（MARUMARU 核心體驗）
   useEffect(() => {
@@ -513,22 +552,12 @@ export default function KaraokeGame({
       const line = lines[voiceLineIndexRef.current];
       if (!line) return;
       if (live + offsetRef.current < line.endTime - VOICE_BRAKE_MARGIN) return;
-      const total = followSecondsFor(line);
-      voicePhaseRef.current = 'follow';
-      setVoicePhase('follow');
-      setTranscript('');
-      setVoiceScore(0);
-      setFollowTotal(total);
-      setFollowRemain(total);
-      if (fallbackRef.current) {
-        setBackingPaused(true);
-      } else {
-        try { playerRef.current?.pauseVideo(); } catch { /* ignore */ }
-      }
+      if (micStatusRef.current !== 'listening') blockVoiceForMic();
+      else beginVoiceFollow();
     };
     raf = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(raf);
-  }, [mode, readLiveTime, screen, song]);
+  }, [beginVoiceFollow, blockVoiceForMic, mode, readLiveTime, screen, song]);
 
   // 練唱時淡出舞廳 BGM，避免與原曲重疊
   useEffect(() => {
@@ -538,55 +567,24 @@ export default function KaraokeGame({
   }, [screen, setDucked]);
 
 
-  // 模式 A：瀏覽器原生語音辨識（ja-JP）
+  // 在 preflight 按下重試且麥克風真的開始監聽：直接續玩當前句的跟讀
   useEffect(() => {
-    if (screen !== 'play' || !song || mode !== 'voice') return;
-    const Ctor = getSpeechCtor();
-    if (!Ctor) {
-      setMicStatus('unsupported');
-      return;
-    }
-    let stopped = false;
-    let denied = false;
-    const recognition = new Ctor();
-    recognition.lang = 'ja-JP';
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.onresult = (event) => {
-      let text = '';
-      for (let index = event.resultIndex; index < event.results.length; index += 1) {
-        text += event.results[index][0]?.transcript ?? '';
-      }
-      if (!text) return;
-      setTranscript(text);
-      evaluateRef.current(text);
-    };
-    recognition.onerror = (event) => {
-      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-        denied = true;
-        setMicStatus('denied');
-      }
-    };
-    recognition.onend = () => {
-      if (!stopped && !denied) {
-        try { recognition.start(); } catch { /* ignore restart errors */ }
-      }
-    };
-    try {
-      recognition.start();
-      setMicStatus('listening');
-    } catch {
-      setMicStatus('denied');
-    }
-    recognitionRef.current = recognition;
-    return () => {
-      stopped = true;
-      try { recognition.stop(); } catch { /* ignore */ }
-      recognitionRef.current = null;
-      setMicStatus('idle');
-      setTranscript('');
-    };
-  }, [mode, screen, song]);
+    if (mode !== 'voice' || voicePhase !== 'blocked' || micStatus !== 'listening') return;
+    if (!song?.lines[voiceLineIndex]) return;
+    beginVoiceFollow();
+  }, [beginVoiceFollow, micStatus, mode, song, voiceLineIndex, voicePhase]);
+
+  // 跟讀途中麥克風失效（例如權限被收回）：退回 preflight，避免顯示 0% 假失敗
+  useEffect(() => {
+    if (mode !== 'voice' || voicePhase !== 'follow' || !isMicBlocked(micStatus)) return;
+    blockVoiceForMic();
+  }, [blockVoiceForMic, micStatus, mode, voicePhase]);
+
+  const retryVoiceMic = useCallback(() => {
+    playUiClick();
+    retryMic();
+    pushNotice('正在重新啟動麥克風，請在瀏覽器允許麥克風權限…', 2800);
+  }, [pushNotice, retryMic]);
 
   const startSong = useCallback((nextSong: KaraokeSong, nextMode: PlayMode, customVideo?: string) => {
     playUiClick();
@@ -1125,6 +1123,7 @@ export default function KaraokeGame({
         hitGrade={hitGrade}
         lanePulse={lanePulse}
         micStatus={micStatus}
+        micMessage={micMessage}
         voicePhase={voicePhase}
         transcript={transcript}
         voiceLine={voiceLine}
@@ -1149,6 +1148,7 @@ export default function KaraokeGame({
         onTogglePlayback={togglePlayback}
         onHitLane={hitLane}
         onSkipVoice={skipVoiceLine}
+        onRetryMic={retryVoiceMic}
       />}
 
       {screen === 'play' && song && !isMobile && <KaraokeDesktopStage
@@ -1181,6 +1181,7 @@ export default function KaraokeGame({
         lanePulse={lanePulse}
         singingLine={singingLine}
         micStatus={micStatus}
+        micMessage={micMessage}
         voicePhase={voicePhase}
         transcript={transcript}
         voiceLine={voiceLine}
@@ -1209,6 +1210,7 @@ export default function KaraokeGame({
         onToggleCapsule={(key) => setExpanded((value) => value === key ? null : key)}
         onHitLane={hitLane}
         onSkipVoice={skipVoiceLine}
+        onRetryMic={retryVoiceMic}
       />}
 
       {screen === 'result' && result && <KaraokeResultPanel

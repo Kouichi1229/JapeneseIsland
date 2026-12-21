@@ -13,6 +13,7 @@ import { GREAT_WINDOW, PERFECT_WINDOW } from './karaokeChart';
 import type {
   FallingNote,
   HitGrade,
+  MicStatus,
   NoteResult,
   NoteBurst,
   PlayMode,
@@ -55,6 +56,7 @@ export function KaraokeDesktopStage({
   lanePulse,
   singingLine,
   micStatus,
+  micMessage,
   voicePhase,
   transcript,
   voiceLine,
@@ -83,6 +85,7 @@ export function KaraokeDesktopStage({
   onToggleCapsule,
   onHitLane,
   onSkipVoice,
+  onRetryMic,
 }: {
   song: KaraokeSong;
   mode: PlayMode;
@@ -112,7 +115,8 @@ export function KaraokeDesktopStage({
   hitGrade: HitGrade | null;
   lanePulse: { lane: number; id: number } | null;
   singingLine: KaraokeLine | null;
-  micStatus: 'idle' | 'listening' | 'denied' | 'unsupported';
+  micStatus: MicStatus;
+  micMessage: string;
   voicePhase: VoicePhase;
   transcript: string;
   voiceLine: KaraokeLine | null;
@@ -141,6 +145,7 @@ export function KaraokeDesktopStage({
   onToggleCapsule: (key: string) => void;
   onHitLane: (lane: number) => void;
   onSkipVoice: () => void;
+  onRetryMic: () => void;
 }) {
   return <div className="karaoke-stage">
     <KaraokeNowPlaying
@@ -249,6 +254,7 @@ export function KaraokeDesktopStage({
       </> : <>
         <VoiceCuePanel
           micStatus={micStatus}
+          micMessage={micMessage}
           voicePhase={voicePhase}
           transcript={transcript}
           voiceLine={voiceLine}
@@ -257,6 +263,8 @@ export function KaraokeDesktopStage({
           followTotal={followTotal}
           voiceScore={voiceScore}
           onSkip={onSkipVoice}
+          onRetryMic={onRetryMic}
+          onSwitchToRhythm={() => onSwitchMode('rhythm')}
         />
       </>}
     </div>
