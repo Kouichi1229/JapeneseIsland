@@ -35,6 +35,11 @@ export interface KaraokeWord {
   /** 比對用平假名 */
   kana: string;
   meaningZh: string;
+  /**
+   * 人工校準：歌手唱出該字第一個音節的影片絕對秒數（不含下落遊戲的 HIT_LEAD 提前量）。
+   * 缺值時 buildChart 會退回「整句等速」的 ratio 推估，供新歌草稿使用。
+   */
+  hitTime?: number;
 }
 
 export interface KaraokeCapsule {

@@ -47,6 +47,8 @@ export const PERFECT_WINDOW = 0.18;
 export const GREAT_WINDOW = 0.6;
 /** 同一句兩張卡的最小間隔，避免連環轟炸 */
 export const MIN_NOTE_GAP = 1.8;
+/** 為了拉開間隔而推擠時，允許偏離原始落點的上限；超過就丟棄該卡，不硬推 */
+export const MAX_GAP_SHIFT_SECONDS = 0.3;
 /** 超過判定窗但仍在這段時間內視為漏接，更久以前的卡片（跳段／切模式）直接略過 */
 export const MISS_GRACE = 1.4;
 export const KANJI_PATTERN = /[\u4e00-\u9fff々]/;
@@ -75,8 +77,9 @@ export const HIT_LEAD_SECONDS = 0.2;
 
 /**
  * 依歌詞時間軸把每句的核心單字排成 3 軌道譜面。
- * 每句最多 2 張卡（歌詞資料已精選），落點以單字在整句假名中的起始字元比例計算，
- * 再提前 0.2 秒對齊歌手開口的第一個音節；
+ * 每句最多 2 張卡（歌詞資料已精選）。落點優先採用人工校準的 word.hitTime
+ * （歌手開口秒數 − HIT_LEAD_SECONDS，仍 clamp 在句內）；缺值才退回
+ * 「單字在整句假名中的起始字元比例」等速推估，供新歌草稿使用。
  * 玩家設定的 timeOffset 在讀取播放時間時統一套用（readTime() + offset）。
  */
 export function buildChart(song: KaraokeSong | null): FallingNote[] {
@@ -86,15 +89,22 @@ export function buildChart(song: KaraokeSong | null): FallingNote[] {
     const core = line.words.slice(0, 2);
     if (!core.length) return;
     const span = Math.max(0.8, line.endTime - line.startTime);
+    const lineNotes: FallingNote[] = [];
     core.forEach((word, wordIndex) => {
       const ratio = wordKanaStartRatio(line.kana, word.kana) ?? wordIndex / core.length;
-      const onset = line.startTime + ratio * span - HIT_LEAD_SECONDS;
-      let hitTime = clamp(onset, line.startTime, line.endTime - 0.15);
-      const previous = wordIndex > 0 ? notes[notes.length - 1] : null;
+      const calibrated = typeof word.hitTime === 'number' && Number.isFinite(word.hitTime);
+      const rawOnset = calibrated
+        ? (word.hitTime as number) - HIT_LEAD_SECONDS
+        : line.startTime + ratio * span - HIT_LEAD_SECONDS;
+      let hitTime = clamp(rawOnset, line.startTime, line.endTime - 0.15);
+      const previous = wordIndex > 0 && lineNotes.length ? lineNotes[lineNotes.length - 1] : null;
       if (previous && hitTime - previous.hitTime < MIN_NOTE_GAP) {
-        hitTime = Math.min(line.endTime - 0.15, previous.hitTime + MIN_NOTE_GAP);
+        const pushed = Math.min(line.endTime - 0.15, previous.hitTime + MIN_NOTE_GAP);
+        // 硬推會把卡推離歌手實際開口（或 ratio 推估）超過容忍值，寧可丟棄該卡
+        if (Math.abs(pushed - rawOnset) > MAX_GAP_SHIFT_SECONDS) return;
+        hitTime = pushed;
       }
-      notes.push({
+      const note: FallingNote = {
         id: `${lineIndex}-${wordIndex}`,
         lineIndex,
         wordIndex,
@@ -102,7 +112,9 @@ export function buildChart(song: KaraokeSong | null): FallingNote[] {
         hitTime,
         jp: word.jp,
         kana: word.kana,
-      });
+      };
+      lineNotes.push(note);
+      notes.push(note);
     });
   });
   return notes;

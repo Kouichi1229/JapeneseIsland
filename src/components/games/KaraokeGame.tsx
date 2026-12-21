@@ -838,9 +838,8 @@ export default function KaraokeGame({
       }
     }
     if (!target) {
-      setHitGrade({ id: noteId.current++, label: 'MISS', tone: 'miss' });
-      resetCombo();
-      playWordMiss();
+      // 空打不懲罰：只讓軌道閃一下，不判 MISS、不斷 combo、不播失誤音效
+      setLanePulse({ lane, id: noteId.current++ });
       return;
     }
     const perfect = closest <= PERFECT_WINDOW;
@@ -862,11 +861,16 @@ export default function KaraokeGame({
     playWordHit(nextCombo, perfect);
     spawnBursts(hit.lineIndex, hit.wordIndex, perfect ? 3 : 2);
     const line = song.lines[hit.lineIndex];
-    if (line && words.size >= line.words.length) {
-      playLineCleared();
-      pushNotice(`整句全數擊中！「${line.jp.replace(/\([^)]*\)/g, '')}」發光獎勵`, 2000);
+    if (line) {
+      // 整句全中以「實際生成的卡」為準：被 MIN_NOTE_GAP 丟棄的卡不列入分母
+      const lineNotes = chartRef.current.filter((note) => note.lineIndex === hit.lineIndex);
+      const lineHits = lineNotes.filter((note) => noteResultsRef.current[note.id] === 'hit').length;
+      if (lineNotes.length > 0 && lineHits >= lineNotes.length) {
+        playLineCleared();
+        pushNotice(`整句全數擊中！「${line.jp.replace(/\([^)]*\)/g, '')}」發光獎勵`, 2000);
+      }
     }
-  }, [bumpCombo, pushNotice, readLiveTime, resetCombo, screen, song, spawnBursts]);
+  }, [bumpCombo, pushNotice, readLiveTime, screen, song, spawnBursts]);
 
   useEffect(() => {
     hitLaneRef.current = hitLane;
