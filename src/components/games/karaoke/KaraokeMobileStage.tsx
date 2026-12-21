@@ -13,6 +13,7 @@ import { clamp } from './karaokeChart';
 import type {
   FallingNote,
   HitGrade,
+  MicStatus,
   NoteResult,
   PlayMode,
   PlayerStatus,
@@ -42,6 +43,7 @@ export function KaraokeMobileStage({
   hitGrade,
   lanePulse,
   micStatus,
+  micMessage,
   voicePhase,
   transcript,
   voiceLine,
@@ -66,6 +68,7 @@ export function KaraokeMobileStage({
   onTogglePlayback,
   onHitLane,
   onSkipVoice,
+  onRetryMic,
 }: {
   song: KaraokeSong;
   mode: PlayMode;
@@ -88,7 +91,8 @@ export function KaraokeMobileStage({
   noteRefs: MutableRefObject<Record<string, HTMLDivElement | null>>;
   hitGrade: HitGrade | null;
   lanePulse: { lane: number; id: number } | null;
-  micStatus: 'idle' | 'listening' | 'denied' | 'unsupported';
+  micStatus: MicStatus;
+  micMessage: string;
   voicePhase: VoicePhase;
   transcript: string;
   voiceLine: KaraokeLine | null;
@@ -113,7 +117,9 @@ export function KaraokeMobileStage({
   onTogglePlayback: () => void;
   onHitLane: (lane: number) => void;
   onSkipVoice: () => void;
+  onRetryMic: () => void;
 }) {
+  const micBlocked = micStatus === 'denied' || micStatus === 'unsupported' || micStatus === 'error' || voicePhase === 'blocked';
   return <div className="karaoke-mobile-stage">
     <KaraokeMobileToolbar
       onStop={onStop}
@@ -159,7 +165,9 @@ export function KaraokeMobileStage({
             <span>{statusText}</span>
           </div>
           <div className="karaoke-mobile-stats">
-            <span className="inline-flex items-center gap-1"><GameIcon name="target" size={12} />{liveAccuracy}%</span>
+            {micBlocked
+              ? <span className="inline-flex items-center gap-1"><GameIcon name="warning" size={12} />麥克風未開啟</span>
+              : <span className="inline-flex items-center gap-1"><GameIcon name="target" size={12} />{liveAccuracy}%</span>}
             <span className="inline-flex items-center gap-1"><GameIcon name="flame" size={12} />{combo} COMBO</span>
           </div>
           <div className="karaoke-mobile-hud-actions">
@@ -172,7 +180,12 @@ export function KaraokeMobileStage({
       <div className="karaoke-mobile-focus">
         <div className="karaoke-mobile-focus-head">
           <span>第 {activeIndex + 1 > 0 ? activeIndex + 1 : 1} / {song.lines.length} 句</span>
-          <span className="inline-flex items-center gap-1"><GameIcon name="target" size={12} />{liveAccuracy}% · <GameIcon name="flame" size={12} />{combo}</span>
+          <span className="inline-flex items-center gap-1">
+            {micBlocked
+              ? <><GameIcon name="warning" size={12} />麥克風未開啟 ·</>
+              : <><GameIcon name="target" size={12} />{liveAccuracy}% ·</>}
+            <GameIcon name="flame" size={12} />{combo}
+          </span>
         </div>
         <p
           className="karaoke-mobile-current"
@@ -203,6 +216,7 @@ export function KaraokeMobileStage({
       </div> : <div className="karaoke-mobile-bottom">
         <VoiceCuePanel
           micStatus={micStatus}
+          micMessage={micMessage}
           voicePhase={voicePhase}
           transcript={transcript}
           voiceLine={voiceLine}
@@ -211,6 +225,8 @@ export function KaraokeMobileStage({
           followTotal={followTotal}
           voiceScore={voiceScore}
           onSkip={onSkipVoice}
+          onRetryMic={onRetryMic}
+          onSwitchToRhythm={() => onSwitchMode('rhythm')}
           compact
         />
       </div>}
