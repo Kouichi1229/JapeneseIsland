@@ -1,4 +1,4 @@
-import { getAudioContext, isSoundEnabled } from './soundEffects';
+import { getSharedAudioContext, isSoundEnabled } from './soundEffects';
 
 const AUDIO_BASE = '/audio/kana';
 
@@ -102,7 +102,7 @@ function detachAudioHandlers(audio: HTMLAudioElement | null) {
 
 function playFallbackChime(romaji: string) {
   if (!isSoundEnabled()) return false;
-  const context = getAudioContext();
+  const context = getSharedAudioContext();
   if (!context) return false;
   const vowels = romaji.match(/[aeiou]/g);
   const base = VOWEL_FREQUENCY[vowels?.[vowels.length - 1] ?? 'o'] ?? 659.25;

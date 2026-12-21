@@ -1,4 +1,4 @@
-import { getAudioContext } from './soundEffects';
+import { getSharedAudioContext } from './soundEffects';
 import type { KaraokeStyle } from '../data/karaokeSongs';
 
 export interface KaraokeBacking {
@@ -111,7 +111,7 @@ function noise(
  * 回傳 null 表示瀏覽器不支援 AudioContext。
  */
 export function startKaraokeBacking(style: KaraokeStyle, tempo: number, volume = 0.22): KaraokeBacking | null {
-  const ctx = getAudioContext();
+  const ctx = getSharedAudioContext();
   if (!ctx) return null;
   const pattern = PATTERNS[style];
   const beatDuration = 60 / Math.max(50, tempo);

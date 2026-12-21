@@ -1,10 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useProgress } from '../../hooks/useProgress';
 import { islands } from '../../data/islands';
 import { deterministicShuffle } from '../../utils/shuffle';
+import { getSharedAudioContext } from '../../utils/soundEffects';
 import { GameIcon } from '../../components/ui/GameIcons';
 import type { JLPTLevel, QuizItem } from '../../types';
 import { quizzes as kanaQuizzes } from '../../data/quizzes/kana-island';
@@ -235,7 +236,6 @@ export default function ReviewPage() {
   const [animSeed, setAnimSeed] = useState(0);
   const [attempts, setAttempts] = useState<Record<string, Attempt>>({});
   const [fillValue, setFillValue] = useState('');
-  const audioRef = useRef<AudioContext | null>(null);
 
   const filtered = useMemo(
     () => QUESTIONS.filter((quiz) => (
@@ -269,10 +269,6 @@ export default function ReviewPage() {
   useEffect(() => {
     setFillValue('');
   }, [current?.id]);
-
-  useEffect(() => () => {
-    audioRef.current?.close().catch(() => undefined);
-  }, []);
 
   const turnPage = useCallback((target: number, nextDirection: 'next' | 'prev') => {
     if (total === 0) return;
@@ -315,12 +311,9 @@ export default function ReviewPage() {
 
   const playStampSound = useCallback(() => {
     try {
-      const AudioCtor = window.AudioContext
-        ?? (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtor) return;
-      const ctx = audioRef.current ?? new AudioCtor();
-      audioRef.current = ctx;
-      if (ctx.state === 'suspended') void ctx.resume();
+      const ctx = getSharedAudioContext();
+      if (!ctx) return;
+      if (ctx.state !== 'running') void ctx.resume();
       const now = ctx.currentTime;
 
       const thump = ctx.createOscillator();

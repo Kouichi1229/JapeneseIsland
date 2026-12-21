@@ -75,6 +75,7 @@ export default function KaraokeIslandWalk({
         onBack={onBack}
         onOpenKaraoke={openGame}
         showLabels={!gameOpen}
+        mobile={mobile}
       />
     </Canvas>
     <SceneLoadingOverlay label="歌姬島舞台載入中…" hint="正在升起鏡球與點亮 Disco 舞池" />

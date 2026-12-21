@@ -29,6 +29,13 @@ const SFX_STORAGE_KEY = 'jli-sfx-on';
 const BASE_VOLUME = 0.32;
 const FADE_IN = 800;
 const FADE_OUT = 620;
+/**
+ * 50ms 無聲 WAV（8kHz、8-bit mono）。iOS 必須持續播放一條媒體音訊，
+ * 鎖屏、切換 App 或系統搶佔音訊 session 後才不會把 BGM 永久靜音。
+ */
+const SILENT_KEEPALIVE_SRC =
+  'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+const KEEPALIVE_VOLUME = 0.0001;
 
 type BgmContextValue = {
   scene: BgmScene;
@@ -69,6 +76,7 @@ function readStoredFlag(key: string, fallback: boolean) {
 
 export function BgmProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const keepAliveRef = useRef<HTMLAudioElement | null>(null);
   const fadeFrame = useRef<number | null>(null);
   const pauseTimer = useRef<number | null>(null);
   const switchToken = useRef(0);
@@ -80,6 +88,14 @@ export function BgmProvider({ children }: { children: ReactNode }) {
   const [bgmOn, setBgmOn] = useState(true);
   const [sfxOn, setSfxOn] = useState(true);
   const [started, setStarted] = useState(false);
+
+  /** 維持 iOS 的媒體音訊通道：只在第一次手勢後啟動，之後由 watchdog 持續接回。 */
+  const ensureMediaKeepAlive = useCallback(() => {
+    const keepAlive = keepAliveRef.current;
+    if (!keepAlive) return;
+    keepAlive.volume = KEEPALIVE_VOLUME;
+    if (keepAlive.paused) void keepAlive.play().catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     const storedBgm = readStoredFlag(BGM_STORAGE_KEY, true);
@@ -109,30 +125,34 @@ export function BgmProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const unlock = () => {
       unlockAudioContext();
+      ensureMediaKeepAlive();
       setStarted(true);
     };
-    window.addEventListener('pointerdown', unlock, { once: true });
-    window.addEventListener('keydown', unlock, { once: true });
-    window.addEventListener('touchstart', unlock, { once: true });
+    window.addEventListener('pointerdown', unlock);
+    window.addEventListener('keydown', unlock);
+    window.addEventListener('touchstart', unlock, { passive: true });
     return () => {
       window.removeEventListener('pointerdown', unlock);
       window.removeEventListener('keydown', unlock);
       window.removeEventListener('touchstart', unlock);
     };
-  }, []);
+  }, [ensureMediaKeepAlive]);
 
   // 切到背景或鎖屏時暫停 BGM，回到前景再續播：省電、降溫，也避免 iOS 把音訊踢掉後靜音。
   useEffect(() => {
     const onVisibility = () => {
       const audio = audioRef.current;
+      const keepAlive = keepAliveRef.current;
       if (!audio) return;
       if (document.hidden) {
         if (!audio.paused) audio.pause();
+        if (keepAlive && !keepAlive.paused) keepAlive.pause();
         // iOS 鎖屏時可能自己先暫停元素，因此以「原本是否該播放」為準。
         resumeOnVisible.current = started && bgmOn && !ducked;
         return;
       }
       unlockAudioContext();
+      ensureMediaKeepAlive();
       if (resumeOnVisible.current) {
         resumeOnVisible.current = false;
         if (started && bgmOn && !ducked) void audio.play().catch(() => undefined);
@@ -140,9 +160,11 @@ export function BgmProvider({ children }: { children: ReactNode }) {
     };
     const onPageShow = () => {
       const audio = audioRef.current;
-      if (!audio || !started || !bgmOn || ducked) return;
+      if (!audio || !started) return;
       unlockAudioContext();
+      ensureMediaKeepAlive();
       resumeOnVisible.current = false;
+      if (!bgmOn || ducked) return;
       audio.muted = false;
       void audio.play().catch(() => undefined);
     };
@@ -150,8 +172,10 @@ export function BgmProvider({ children }: { children: ReactNode }) {
     window.addEventListener('pageshow', onPageShow);
     // 行動瀏覽器可能因音訊 session 被搶走而自行暫停元素，前景時定期把它接回。
     const watchdog = window.setInterval(() => {
+      if (document.hidden || !started) return;
+      ensureMediaKeepAlive();
       const audio = audioRef.current;
-      if (!audio || document.hidden || !started || !bgmOn || ducked) return;
+      if (!audio || !bgmOn || ducked) return;
       if (audio.paused) {
         audio.muted = false;
         void audio.play().catch(() => undefined);
@@ -162,7 +186,7 @@ export function BgmProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('pageshow', onPageShow);
       window.clearInterval(watchdog);
     };
-  }, [bgmOn, ducked, started]);
+  }, [bgmOn, ducked, ensureMediaKeepAlive, started]);
 
   useEffect(() => {
     const resume = () => {
@@ -292,7 +316,15 @@ export function BgmProvider({ children }: { children: ReactNode }) {
   }), [bgmOn, ducked, scene, sfxOn, started, toggleBgm, toggleSfx]);
 
   return <BgmContext.Provider value={value}>
-    <audio ref={audioRef} loop preload="none" onError={handleError} aria-hidden="true" />
+    <audio
+      ref={keepAliveRef}
+      src={SILENT_KEEPALIVE_SRC}
+      loop
+      preload="auto"
+      playsInline
+      aria-hidden="true"
+    />
+    <audio ref={audioRef} loop preload="none" playsInline onError={handleError} aria-hidden="true" />
     {children}
   </BgmContext.Provider>;
 }

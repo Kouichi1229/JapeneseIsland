@@ -9,6 +9,7 @@ import type { OrbitControls as Controls } from 'three-stdlib';
 import type { CharacterAppearance, Island, IslandSpot } from '../../types';
 import type { EmaWish, OmikujiTie } from '../../features/culture/types';
 import { createRandomAppearance } from '../../data/cosmetics';
+import { canvasShadowMapSize } from '../../utils/canvasQuality';
 import { shopByIslandId } from '../../data/islandShops';
 import CharacterModel from './CharacterModel';
 import EasterEggCast, { easterEggSlotsForIsland } from './EasterEggNpc';
@@ -823,7 +824,7 @@ export default function IslandWalkScene({
     <hemisphereLight args={[colors.sky, colors.ground, 1.75]} />
     <ambientLight intensity={colors.ambient} />
     {/* 全場景唯一的投影光源：太陽／月亮 */}
-    <directionalLight castShadow position={[-12, 24, 12]} intensity={colors.directional} color={theme === 'night' ? '#cfe0ff' : theme === 'sunset' ? '#ffc08b' : '#fff4dc'} shadow-mapSize-width={mobile ? 1024 : 2048} shadow-mapSize-height={mobile ? 1024 : 2048} shadow-camera-left={-26} shadow-camera-right={26} shadow-camera-top={26} shadow-camera-bottom={-26} />
+    <directionalLight castShadow position={[-12, 24, 12]} intensity={colors.directional} color={theme === 'night' ? '#cfe0ff' : theme === 'sunset' ? '#ffc08b' : '#fff4dc'} shadow-mapSize-width={canvasShadowMapSize(mobile)} shadow-mapSize-height={canvasShadowMapSize(mobile)} shadow-camera-left={-26} shadow-camera-right={26} shadow-camera-top={26} shadow-camera-bottom={-26} />
     <Ocean theme={theme} mobile={mobile} y={-13} />
     <Clouds theme={theme} />
     <TourBalloons theme={theme} mobile={mobile} height={13.5} spread={0.38} scale={0.95} />

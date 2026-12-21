@@ -12,6 +12,7 @@ import EasterEggCast from './EasterEggNpc';
 import NpcSpeechBubble from './NpcSpeechBubble';
 import { createRandomAppearance } from '../../data/cosmetics';
 import { NIGHT_AMBER } from './nightLighting';
+import { canvasShadowMapSize } from '../../utils/canvasQuality';
 import { WORLD_FLOAT_LABEL_CLASS } from "./WorldFloatLabel";
 
 const ROOM_RADIUS = 13;
@@ -385,6 +386,7 @@ export default function KaraokeLoungeScene({
   onBack,
   onOpenKaraoke,
   showLabels = true,
+  mobile = false,
 }: {
   island: Island;
   appearance: CharacterAppearance;
@@ -399,6 +401,7 @@ export default function KaraokeLoungeScene({
   onBack: () => void;
   onOpenKaraoke: () => void;
   showLabels?: boolean;
+  mobile?: boolean;
 }) {
   const actor = useRef(SPAWN.clone());
   const moving = useRef(false);
@@ -561,7 +564,7 @@ export default function KaraokeLoungeScene({
     <fog attach="fog" args={['#0a0618', 26, 48]} />
     <hemisphereLight args={['#7a6bc4', '#160f2b', 1.15]} />
     <ambientLight intensity={0.5} />
-    <directionalLight castShadow position={[6, 14, 8]} intensity={0.8} color="#cdb8ff" shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
+    <directionalLight castShadow position={[6, 14, 8]} intensity={0.8} color="#cdb8ff" shadow-mapSize-width={canvasShadowMapSize(mobile)} shadow-mapSize-height={canvasShadowMapSize(mobile)} />
     <pointLight position={[0, 4.2, 6]} color="#ff7ad0" intensity={1.6} distance={22} decay={2} />
     <pointLight position={[0, 5.5, -4]} color="#7f8cff" intensity={1.4} distance={20} decay={2} />
     <OrbitControls

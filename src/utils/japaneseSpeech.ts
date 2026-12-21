@@ -7,11 +7,6 @@ export interface JapaneseSpeechHandlers {
   onFallback?: () => void;
 }
 
-export interface JapaneseSpeechOptions {
-  /** 預設 true。呼叫端若已在 debounce 前取消殘留佇列，可設 false 避免同一輪重複 cancel。 */
-  cancel?: boolean;
-}
-
 let activeUtterance: SpeechSynthesisUtterance | null = null;
 let safetyTimer: number | null = null;
 
@@ -25,6 +20,15 @@ function clearSafetyTimer() {
 function getSynth(): SpeechSynthesis | null {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
   return window.speechSynthesis;
+}
+
+/** 手機語音引擎偶爾會停在 paused／pending；resume() 是把它喚醒的最小手段。 */
+function wakeSynth(synth: SpeechSynthesis) {
+  try {
+    synth.resume();
+  } catch {
+    // 舊版瀏覽器不支援 resume 時忽略，下一次朗讀會再嘗試。
+  }
 }
 
 function pickJapaneseVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
@@ -52,15 +56,10 @@ export function stopJapaneseSpeech(recover = true) {
  * 朗讀一句日文。必須在使用者點擊事件中同步呼叫，iOS Safari 才會放行。
  * 沒有日語語音時退回清脆提示音，避免按鈕看起來沒有反應。
  *
- * 歌牌道場等會連續換句的場景，可先呼叫 cancelJapaneseSpeech()，待 debounce
- * 結束後再以 { cancel: false } 呼叫本函式，避免 iOS 因 cancel()/speak() 同 tick
- * 連續觸發而吞掉新句子。
+ * 手機端語音引擎一旦被上一句卡住，新句會永遠排在 pending 而不出聲；
+ * 因此每次 speak() 前都強制 cancel() 清空佇列，並以 resume() 喚醒引擎。
  */
-export function speakJapanese(
-  text: string,
-  handlers: JapaneseSpeechHandlers = {},
-  options: JapaneseSpeechOptions = {},
-) {
+export function speakJapanese(text: string, handlers: JapaneseSpeechHandlers = {}) {
   if (typeof window === 'undefined' || !text.trim()) return;
   const synth = getSynth();
   if (!synth) {
@@ -70,7 +69,14 @@ export function speakJapanese(
   }
 
   clearSafetyTimer();
-  if (options.cancel !== false) stopJapaneseSpeech(false);
+  try {
+    synth.cancel();
+  } catch {
+    // 部分瀏覽器在尚未啟動時 cancel 會丟錯，忽略即可。
+  }
+  activeUtterance = null;
+  wakeSynth(synth);
+
   const voice = pickJapaneseVoice(synth.getVoices());
   if (!voice) {
     playDangoChime();
@@ -116,14 +122,24 @@ export function speakJapanese(
   };
   activeUtterance = utterance;
 
-  // iOS Safari 偶爾漏觸發 onend；安全檢查固定落在 2500ms～4000ms，
-  // 語音真的結束就主動復原 AudioContext 與原本開啟的 BGM。
+  // iOS Safari 偶爾漏觸發 onend，或把引擎留在 paused；安全檢查會先 resume()
+  // 喚醒引擎，確認真的沒有 speaking／pending 才收尾，避免語音卡死後整個音訊系統無聲。
   const estimatedMs = Math.min(4000, Math.max(2500, text.length * 170));
   const check = (delay: number) => {
     safetyTimer = window.setTimeout(() => {
       safetyTimer = null;
       if (typeof window === 'undefined') return;
-      if (window.speechSynthesis?.speaking) {
+      const liveSynth = getSynth();
+      if (!liveSynth) {
+        finish();
+        return;
+      }
+      if (liveSynth.speaking) {
+        check(700);
+        return;
+      }
+      wakeSynth(liveSynth);
+      if (liveSynth.pending) {
         check(700);
         return;
       }
@@ -133,4 +149,6 @@ export function speakJapanese(
   check(estimatedMs);
 
   synth.speak(utterance);
+  // 部分 Android Chrome 在 speak() 後才進入 paused，補一次 resume() 可立即出聲。
+  wakeSynth(synth);
 }
