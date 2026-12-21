@@ -75,6 +75,45 @@ if (typeof window !== 'undefined') {
   }, 3000);
 }
 
+type SpeechFocusHandler = {
+  /** 語音即將發聲：立刻暫停 BGM 與無聲 keep-alive，把音訊焦點讓給 speechSynthesis。 */
+  suspend: () => void;
+  /** 語音結束：把音訊焦點交還給 BGM。 */
+  resume: () => void;
+};
+
+let speechFocusHandler: SpeechFocusHandler | null = null;
+let speechFocusActive = false;
+
+/** BgmManager 掛載時註冊；japaneseSpeech 發音前後會呼叫 request／releaseSpeechFocus()。 */
+export function registerSpeechFocusHandler(handler: SpeechFocusHandler | null) {
+  speechFocusHandler = handler;
+  return () => {
+    if (speechFocusHandler === handler) speechFocusHandler = null;
+  };
+}
+
+/** 必須在使用者手勢內同步呼叫，手機才會把音訊焦點交給語音引擎。 */
+export function requestSpeechFocus() {
+  if (speechFocusActive) return;
+  speechFocusActive = true;
+  try {
+    speechFocusHandler?.suspend();
+  } catch {
+    // BGM 暫停失敗不應阻止語音播放。
+  }
+}
+
+export function releaseSpeechFocus() {
+  if (!speechFocusActive) return;
+  speechFocusActive = false;
+  try {
+    speechFocusHandler?.resume();
+  } catch {
+    // 單一 BGM 恢復失敗不應影響其他音訊流程。
+  }
+}
+
 type BgmResumeHandler = () => void;
 let bgmResumeHandler: BgmResumeHandler | null = null;
 

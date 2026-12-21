@@ -1,4 +1,5 @@
 import { getSharedAudioContext, unlockAudioContext } from '../features/audio/context/audioSession';
+import { SHRINE_RECORDINGS, playRecordedSound } from '../features/audio/recorded/recordedSound';
 
 /**
  * 相容匯出（PR-02）：音訊工作階段（AudioContext 單例、解鎖與復原）已移至
@@ -12,6 +13,7 @@ export {
   resumeAudioAfterSpeech,
   unlockAudioContext,
 } from '../features/audio/context/audioSession';
+export { primeShrineRecordings } from '../features/audio/recorded/recordedSound';
 
 let soundEnabled = true;
 
@@ -201,9 +203,14 @@ export function playSpotCheckIn() {
   tone({ frequency: 2093, duration: 0.16, type: 'sine', gain: 0.03, delay: 0.17 });
 }
 
-/** 神社參拜：五円投入賽錢箱的金屬叮噹＋木箱共鳴 */
+/** 神社參拜：優先播放真實賽錢錄音，載入失敗才退回 Web Audio 合成音。 */
 export function playCoinDrop() {
   if (!soundEnabled) return;
+  playRecordedSound(SHRINE_RECORDINGS.coin, synthCoinDrop, 0.9);
+}
+
+/** 合成 fallback：五円投入賽錢箱的金屬叮噹＋木箱共鳴 */
+function synthCoinDrop() {
   noiseBurst(0.04, 0.16, 0, 5200);
   tone({ frequency: 1760, duration: 0.1, type: 'triangle', gain: 0.11 });
   tone({ frequency: 2637, duration: 0.16, type: 'sine', gain: 0.07, delay: 0.03 });
@@ -232,9 +239,15 @@ export function playWaterPour() {
   tone({ frequency: 1760, duration: 0.12, type: 'triangle', gain: 0.03, delay: 0.03 });
 }
 
-/** 神社參拜：清脆的木質拍手聲（兩掌相擊的高頻瞬態＋短木腔共鳴）。 */
+/** 神社參拜：優先播放真實拍手錄音；連續快速點擊時重置 currentTime，聲音不重疊卡死。 */
 export function playWoodClap(strength = 1) {
   if (!soundEnabled) return;
+  const volume = Math.min(1, 0.62 + 0.18 * Math.min(1.4, Math.max(0.6, strength)));
+  playRecordedSound(SHRINE_RECORDINGS.clap, () => synthWoodClap(strength), volume);
+}
+
+/** 合成 fallback：兩掌相擊的高頻瞬態＋短木腔共鳴。 */
+function synthWoodClap(strength: number) {
   const gain = 0.26 * Math.min(1.4, Math.max(0.6, strength));
   noiseBurst(0.04, gain, 0, 5600);
   noiseBurst(0.06, gain * 0.62, 0.012, 3400);
@@ -242,9 +255,14 @@ export function playWoodClap(strength = 1) {
   tone({ frequency: 2480, duration: 0.05, type: 'square', gain: 0.045, delay: 0.004, endFrequency: 900 });
 }
 
-/** 神社參拜：搖響鈴緒的清脆鈴聲 */
+/** 神社參拜：優先播放真實搖鈴錄音，載入失敗才退回合成鈴聲。 */
 export function playSuzuBell() {
   if (!soundEnabled) return;
+  playRecordedSound(SHRINE_RECORDINGS.bell, synthSuzuBell, 0.85);
+}
+
+/** 合成 fallback：搖響鈴緒的清脆鈴聲 */
+function synthSuzuBell() {
   noiseBurst(0.2, 0.07, 0, 6200);
   [1568, 2093, 2637, 3136].forEach((frequency, index) => {
     tone({
