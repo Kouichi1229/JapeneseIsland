@@ -3,13 +3,7 @@
 import { useState, type KeyboardEvent } from 'react';
 import type { QuizItem } from '../../types';
 import { GameIcon } from '../ui/GameIcons';
-
-function toHiragana(input: string): string {
-  return input
-    .normalize('NFKC')
-    .trim()
-    .replace(/[\u30A1-\u30F6]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0x60));
-}
+import { matchesFillAnswer } from '../../features/quiz/engine/answerEvaluator';
 
 export default function FillInQuiz({
   quiz,
@@ -27,8 +21,7 @@ export default function FillInQuiz({
 
   const submit = () => {
     if (disabled) return;
-    const normalizedInput = toHiragana(value);
-    const ok = normalizedInput.length > 0 && quiz.correctAnswers.some((x) => toHiragana(x) === normalizedInput);
+    const ok = matchesFillAnswer(quiz, value);
     setResult(ok);
     onAnswer(ok, value);
   };

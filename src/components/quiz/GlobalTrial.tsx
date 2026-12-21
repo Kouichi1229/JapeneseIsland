@@ -6,6 +6,8 @@ import { islands } from '../../data/islands';
 import { useProgress } from '../../hooks/useProgress';
 import QuizFlashcard from './QuizFlashcard';
 import { GameIcon } from '../ui/GameIcons';
+import { isValidMultipleChoiceQuestion } from '../../features/quiz/engine/answerEvaluator';
+import { selectTrialQuestions, type TrialQuestion } from '../../features/quiz/engine/questionSelector';
 import qKana from '../../data/quizzes/kana-island';
 import qParticle from '../../data/quizzes/particle-island';
 import qVerb from '../../data/quizzes/verb-island';
@@ -29,45 +31,13 @@ const allQuizzes: QuizItem[] = [
 ];
 const levels = ['N5', 'N4', 'N3', 'N2', 'N1'] as const;
 type Level = typeof levels[number];
-type TrialQuestion = { item: QuizItem; options: string[] };
 type Attempt = { question: TrialQuestion; correct: boolean };
 
-function shuffle<T>(items: T[]) {
-  const result = [...items];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-}
-
-function isValidMultipleChoice(item: QuizItem): boolean {
-  return item.type === 'multiple-choice'
-    && item.options?.length === 4
-    && new Set(item.options).size === 4
-    && item.correctAnswers.length > 0
-    && item.options.includes(item.correctAnswers[0]);
-}
-
-const invalidMultipleChoiceItems = allQuizzes.filter((item) => item.type === 'multiple-choice' && !isValidMultipleChoice(item));
+const invalidMultipleChoiceItems = allQuizzes.filter((item) => item.type === 'multiple-choice' && !isValidMultipleChoiceQuestion(item));
 if (invalidMultipleChoiceItems.length) {
   console.error('Invalid multiple-choice items are excluded from the global trial:', invalidMultipleChoiceItems.map((item) => item.id));
 }
-const validChoiceBank = allQuizzes.filter(isValidMultipleChoice);
-
-function drawQuestions(): TrialQuestion[] {
-  const picked: QuizItem[] = [];
-  for (const level of levels) {
-    const pool = validChoiceBank.filter((item) => item.jlptLevel === level);
-    if (pool.length < 3) throw new Error(`Global trial needs at least 3 valid multiple-choice questions for ${level}.`);
-    picked.push(...shuffle(pool).slice(0, 3));
-  }
-  const selected = shuffle(picked).slice(0, 15);
-  if (selected.length !== 15 || selected.some((item) => !isValidMultipleChoice(item))) {
-    throw new Error('The global trial question set failed its 15-item choice validation.');
-  }
-  return selected.map((item) => ({ item, options: shuffle(item.options!) }));
-}
+const validChoiceBank = allQuizzes.filter(isValidMultipleChoiceQuestion);
 
 export default function GlobalTrial() {
   const [questions, setQuestions] = useState<TrialQuestion[]>([]);
@@ -88,7 +58,7 @@ export default function GlobalTrial() {
   const title = score === 100 ? 'N1 殿堂大師' : score >= 80 ? '語感達人' : score >= 60 ? '進階航海家' : '初出茅廬';
 
   const start = () => {
-    setQuestions(drawQuestions());
+    setQuestions(selectTrialQuestions(validChoiceBank, { levels }));
     setIndex(0);
     setAttempts([]);
     setAnsweredIndexes([]);

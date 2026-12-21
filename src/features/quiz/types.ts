@@ -2,7 +2,8 @@
  * 測驗（quiz）領域型別契約。
  *
  * 只收題庫與答題工具的型別，不含執行期程式碼，不得匯入 React、Store 或瀏覽器 API。
- * 題庫資料本身留在 `src/data/quizzes/`，純字串解析工具留在 `src/utils/quizQuestion.ts`。
+ * 題庫資料本身留在 `src/data/quizzes/`；純函式引擎（解析、選題、洗牌、判定）
+ * 位於 `src/features/quiz/engine/`。
  *
  * 全站共用型別（`JLPTLevel`）由 `src/types/language.ts` 提供，本檔只單向依賴共用層。
  */
