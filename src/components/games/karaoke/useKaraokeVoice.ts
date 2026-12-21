@@ -43,6 +43,15 @@ export function shouldRestartRecognition(consecutiveFailures: number) {
   return consecutiveFailures < MAX_RECOGNITION_FAILURES;
 }
 
+/** 啟動後聆聽滿 2 秒才結束，視為正常週期，不計入失敗 */
+export const RECOGNITION_HEALTHY_MS = 2000;
+
+/** 只有「啟動後很快結束」才累計失敗；正常聆聽後結束會歸零 */
+export function nextFailureCount(prevFailures: number, startedAt: number | null, endedAt: number) {
+  if (startedAt === null) return prevFailures + 1;
+  return endedAt - startedAt >= RECOGNITION_HEALTHY_MS ? 0 : prevFailures + 1;
+}
+
 /** 只有 denied／unsupported／error 會擋住跟讀；idle 是啟動中的暫態 */
 export function isMicBlocked(status: MicStatus) {
   return status === 'denied' || status === 'unsupported' || status === 'error';
@@ -55,6 +64,7 @@ type VoiceController = {
   stopped: boolean;
   terminal: boolean;
   running: boolean;
+  startedAt: number | null;
 };
 
 export function useKaraokeVoice({
@@ -91,7 +101,7 @@ export function useKaraokeVoice({
     }
 
     const recognition = new Ctor() as RecognitionWithStart;
-    const controller: VoiceController = { recognition, stopped: false, terminal: false, running: false };
+    const controller: VoiceController = { recognition, stopped: false, terminal: false, running: false, startedAt: null };
     controllerRef.current = controller;
     failuresRef.current = 0;
     setMicStatus('idle');
@@ -104,6 +114,7 @@ export function useKaraokeVoice({
     recognition.onstart = () => {
       if (controller.stopped) return;
       controller.running = true;
+      controller.startedAt = performance.now();
       setMicStatus('listening');
       setMicMessage('');
     };
@@ -136,13 +147,14 @@ export function useKaraokeVoice({
     recognition.onend = () => {
       controller.running = false;
       if (controller.stopped || controller.terminal) return;
-      failuresRef.current += 1;
+      failuresRef.current = nextFailureCount(failuresRef.current, controller.startedAt, performance.now());
       if (!shouldRestartRecognition(failuresRef.current)) {
         controller.terminal = true;
         setMicStatus('error');
         setMicMessage('語音辨識連續中斷 3 次，已停止自動重啟。請按「允許麥克風再試一次」或改玩下落音遊。');
         return;
       }
+      controller.startedAt = null;
       try {
         recognition.start();
       } catch {
@@ -152,6 +164,7 @@ export function useKaraokeVoice({
       }
     };
 
+    controller.startedAt = null;
     try {
       recognition.start();
     } catch {
@@ -180,6 +193,7 @@ export function useKaraokeVoice({
       setMicStatus('listening');
       return;
     }
+    controller.startedAt = null;
     try {
       controller.recognition.start();
     } catch {

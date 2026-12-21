@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   MAX_RECOGNITION_FAILURES,
+  RECOGNITION_HEALTHY_MS,
   classifySpeechError,
   isMicBlocked,
+  nextFailureCount,
   shouldRestartRecognition,
 } from "@/components/games/karaoke/useKaraokeVoice";
 
@@ -51,6 +53,32 @@ describe("onend 自動重啟上限", () => {
     assert.equal(MAX_RECOGNITION_FAILURES, 3);
     assert.equal(shouldRestartRecognition(MAX_RECOGNITION_FAILURES), false);
     assert.equal(shouldRestartRecognition(MAX_RECOGNITION_FAILURES + 1), false);
+  });
+});
+
+describe("onend 失敗計數只看啟動後存活時間", () => {
+  it("onstart 後不滿 2 秒就 onend：累計失敗", () => {
+    assert.equal(RECOGNITION_HEALTHY_MS, 2000);
+    assert.equal(nextFailureCount(0, 1000, 1500), 1);
+    assert.equal(nextFailureCount(2, 1000, 1500), 3);
+  });
+
+  it("正常聆聽滿 2 秒才 onend：計數歸零", () => {
+    assert.equal(nextFailureCount(2, 1000, 3000), 0);
+    assert.equal(nextFailureCount(2, 1000, 9000), 0);
+  });
+
+  it("沒有成功 onstart 就 onend：視為失敗", () => {
+    assert.equal(nextFailureCount(1, null, 5000), 2);
+  });
+
+  it("快速結束累計到上限後停止重啟", () => {
+    let failures = 0;
+    for (let i = 0; i < MAX_RECOGNITION_FAILURES; i += 1) {
+      failures = nextFailureCount(failures, 1000 + i * 100, 1100 + i * 100);
+    }
+    assert.equal(failures, MAX_RECOGNITION_FAILURES);
+    assert.equal(shouldRestartRecognition(failures), false);
   });
 });
 
