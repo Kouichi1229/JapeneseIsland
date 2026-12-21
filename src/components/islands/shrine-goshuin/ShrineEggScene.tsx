@@ -7,12 +7,15 @@ import * as THREE from "three";
 import type { CharacterAppearance } from "@/types";
 import type { ShrineCultureItem } from "@/features/culture/types";
 import CharacterModel from "@/components/world/CharacterModel";
+import { GameIcon } from "@/components/ui/GameIcons";
 import { canvasDpr, canvasGl } from "@/utils/canvasQuality";
 import { SceneResourceCleanup, guardWebGLContext } from "@/utils/threeResources";
 import { usePageHidden } from "@/hooks/usePageVisibility";
+import { useMobileViewport } from "@/hooks/useMobileViewport";
 import { SHRINE_MATERIALS } from "./shrineSceneMaterials";
 import { getSanpaiClapPlan } from "@/features/culture/shrine/sanpaiRhythm";
 import {
+  playCameraShutter,
   playDangoChime,
   playForestBirds,
   playGravelCrunch,
@@ -20,8 +23,10 @@ import {
   playKarutaHit,
   playKarutaMiss,
   playSuzuBell,
+  playTempleBell,
   playUiClick,
   playWaterPour,
+  playWindChime,
   playWoodClap,
 } from "@/utils/soundEffects";
 
@@ -52,20 +57,42 @@ type EggCamera = { position: Vec3; fov: number };
 /**
  * 所有彩蛋共用同一個 Canvas 外殼：統一 PCF 陰影、context 遺失防護與卸載釋放。
  * 八座神社一次只會掛載一個 EggCanvas，不會與背景主場景同時爭奪 GPU 記憶體。
+ * capture=true 時開啟 preserveDrawingBuffer，讓嚴島神社能直接 toDataURL 存成 PNG。
  */
-function EggCanvas({ camera, children }: { camera: EggCamera; children: React.ReactNode }) {
+function EggCanvas({ camera, capture = false, children }: { camera: EggCamera; capture?: boolean; children: React.ReactNode }) {
   const pageHidden = usePageHidden();
+  const gl = useMemo(() => (capture ? { ...canvasGl(false), preserveDrawingBuffer: true } : canvasGl(false)), [capture]);
   return <Canvas
     shadows="percentage"
     frameloop={pageHidden ? "never" : "always"}
     dpr={canvasDpr(false)}
-    gl={canvasGl(false)}
+    gl={gl}
     onCreated={guardWebGLContext}
     camera={camera}
   >
     <SceneResourceCleanup keepMaterials={EGG_SHARED_MATERIALS} />
     {children}
   </Canvas>;
+}
+
+/** 把 WebGL renderer／scene／camera 交給外層，供拍照彩蛋同步重繪後擷取畫面。 */
+function CaptureBridge({ onReady }: { onReady: (context: { gl: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.Camera }) => void }) {
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  const camera = useThree((state) => state.camera);
+  useEffect(() => { onReady({ gl, scene, camera }); }, [camera, gl, onReady, scene]);
+  return null;
+}
+
+/**
+ * 已完成狀態徽章：霧面柔綠、無高光外框，附勾選 SVG，避免被誤認為可按的黃色按鈕。
+ * 仍使用 disabled button，讓「不可再點擊」在語意與鍵盤焦點上都成立。
+ */
+function DoneBadge({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <button type="button" className={`shrine-egg-done-badge ${className}`.trim()} disabled>
+    <GameIcon name="check" size={14} />
+    <span>{children}</span>
+  </button>;
 }
 
 function EggLights() {
@@ -185,7 +212,8 @@ function HitBox({ position, size, onClick, onPointerDown, onPointerMove, onPoint
 
   const fire = () => {
     const now = performance.now();
-    if (now - lastFire.current < 320) return;
+    // 只擋掉同一次手勢的 pointerup＋click 連發；150ms 讓四拍手古禮仍能穩定連拍。
+    if (now - lastFire.current < 150) return;
     lastFire.current = now;
     onClick();
   };
@@ -255,14 +283,16 @@ function LiftStoneEgg({ shrine, finished, onFinish }: { shrine: ShrineCultureIte
       <CineCamera from={[3.6, 2.9, 4.8]} to={[2.1, 2.15, 3.2]} lookAt={[0, 1.95, 0]} duration={1.9} />
       <Ground color="#cbbfa8" />
       <StoneLanternOrb phase={phase} onLift={lift} />
-      <FloatingTag position={[0, 2.9, 0]}>おもかる石</FloatingTag>
+      <FloatingTag position={[1.75, 2.55, 0]}>おもかる石</FloatingTag>
     </EggCanvas>
     <div className="shrine-egg-hud">
       <p className="shrine-egg-hud-hint">{phase === "idle" ? "點擊 3D 石燈籠上的寶珠，把它舉起來" : phase === "lifting" ? "寶珠正被舉起、發出暖光…" : "思ったより軽い！願いが叶いそうです。"}</p>
       <div className="shrine-egg-hud-actions">
-        <button type="button" className="shrine-primary-button" onClick={lift} disabled={phase !== "idle"}>
-          {phase === "idle" ? "舉起おもかる石寶珠" : phase === "lifting" ? "舉起中…" : "比想像中輕！"}
-        </button>
+        {phase === "done"
+          ? <DoneBadge>比想像中輕！おもかる石已舉起</DoneBadge>
+          : <button type="button" className="shrine-primary-button" onClick={lift} disabled={phase !== "idle"}>
+            {phase === "idle" ? "舉起おもかる石寶珠" : "舉起中…"}
+          </button>}
       </div>
     </div>
   </>;
@@ -352,14 +382,16 @@ function WaterFortuneEgg({ shrine, finished, onFinish }: { shrine: ShrineCulture
         <mesh position={[-1.1, -0.2, 0]} material={M.darkWood}><boxGeometry args={[0.12, 0.5, 0.12]} /></mesh>
         <mesh position={[1.1, -0.2, 0]} material={M.darkWood}><boxGeometry args={[0.12, 0.5, 0.12]} /></mesh>
       </group>
-      <FloatingTag position={[0, 2.0, 0]}>御手洗川・水みくじ</FloatingTag>
+      <FloatingTag position={[1.8, 1.9, 0.2]}>御手洗川・水みくじ</FloatingTag>
     </EggCanvas>
     <div className="shrine-egg-hud">
       <p className="shrine-egg-hud-hint">{phase === "idle" ? "點擊漂浮在水面的空白和紙，讓御手洗川的清水浮現運勢" : phase === "soaking" ? "和紙沉入水面，字跡正一筆一筆浮現…" : "水面浮現「大吉・縁結び」"}</p>
       <div className="shrine-egg-hud-actions">
-        <button type="button" className="shrine-primary-button" onClick={soak} disabled={phase !== "idle"}>
-          {phase === "idle" ? "把和紙浸入御手洗川" : phase === "soaking" ? "字跡浮現中…" : "運勢已浮現"}
-        </button>
+        {phase === "revealed"
+          ? <DoneBadge>運勢已浮現・大吉</DoneBadge>
+          : <button type="button" className="shrine-primary-button" onClick={soak} disabled={phase !== "idle"}>
+            {phase === "idle" ? "把和紙浸入御手洗川" : "字跡浮現中…"}
+          </button>}
       </div>
     </div>
   </>;
@@ -423,17 +455,19 @@ function ShakeOmikujiEgg({ shrine, finished, onFinish, onOpenOmikuji }: { shrine
         <boxGeometry args={[3.0, 0.24, 2.1]} />
       </mesh>
       <OmikujiTube phase={phase} onShake={shake} />
-      <FloatingTag position={[0, 2.5, 0]}>浅草おみくじ</FloatingTag>
-      {phase === "dropped" && <Html position={[1.05, 0.95, 0.55]} center distanceFactor={7} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
+      <FloatingTag position={[1.5, 2.4, 0.2]}>浅草おみくじ</FloatingTag>
+      {phase === "dropped" && <Html position={[1.55, 1.9, 0.55]} center distanceFactor={7} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
         <div className="shrine-egg3d-poem" lang="ja">人の和を<br />大切にすれば<br />道は開く</div>
       </Html>}
     </EggCanvas>
     <div className="shrine-egg-hud">
       <p className="shrine-egg-hud-hint">{phase === "idle" ? (finished ? "彩蛋已完成，可再點擊或左右搖晃 3D 六角木籤筒回味一次" : "點擊或左右搖晃 3D 六角木籤筒，搖晃後會掉出一支木籤") : phase === "shaking" ? "籤筒左右搖晃，木籤快要掉出來了…" : "江戶風籤詩：人の和を大切にすれば道は開く"}</p>
       <div className="shrine-egg-hud-actions">
-        <button type="button" className="shrine-primary-button" onClick={shake} disabled={phase !== "idle"}>
-          {phase === "idle" ? "搖動六角籤筒" : phase === "shaking" ? "籤筒搖晃中…" : "木籤已掉出"}
-        </button>
+        {phase === "dropped"
+          ? <DoneBadge>木籤已掉出</DoneBadge>
+          : <button type="button" className="shrine-primary-button" onClick={shake} disabled={phase !== "idle"}>
+            {phase === "idle" ? "搖動六角籤筒" : "籤筒搖晃中…"}
+          </button>}
         {phase === "dropped" && onOpenOmikuji && <button type="button" className="shrine-ghost-button" onClick={onOpenOmikuji}>
           打開御神籤所抽籤
         </button>}
@@ -564,12 +598,14 @@ function KawazuCherry({ position, scale = 1, phase = 0 }: { position: Vec3; scal
   </group>;
 }
 
-/** 漫天飄落的花瓣：24 片低面數粉紅花瓣循環落下，讓中景同時看到樹、花瓣與欄杆。 */
-function FallingPetals({ count = 24, color = "#ffb3cd" }: { count?: number; color?: string }) {
+/** 漫天飄落的花瓣：粉紅花瓣循環落下；burst 觸發時加速並提高密度，形成一陣花瓣雨。 */
+function FallingPetals({ count = 34, color = "#ffb3cd", burst = 0 }: { count?: number; color?: string; burst?: number }) {
   const group = useRef<THREE.Group>(null);
+  const burstStart = useRef<number | null>(null);
+  const seenBurst = useRef(0);
   const seeds = useMemo(() => Array.from({ length: count }, (_, index) => ({
-    x: Math.sin(index * 2.37) * 3.4,
-    z: -0.6 + Math.cos(index * 1.71) * 2.4,
+    x: Math.sin(index * 2.37) * 3.6,
+    z: -0.8 + Math.cos(index * 1.71) * 2.6,
     speed: 0.28 + (index % 5) * 0.07,
     drift: 0.25 + (index % 4) * 0.12,
     offset: (index / count) * 4.2,
@@ -579,51 +615,78 @@ function FallingPetals({ count = 24, color = "#ffb3cd" }: { count?: number; colo
   useFrame(({ clock }) => {
     if (!group.current) return;
     const time = clock.elapsedTime;
+    if (burst !== seenBurst.current) {
+      seenBurst.current = burst;
+      if (burst > 0) burstStart.current = time;
+    }
+    const burstAge = burstStart.current === null ? 99 : time - burstStart.current;
+    const boost = burstAge < 2.4 ? 1 + (1 - burstAge / 2.4) * 2.2 : 1;
     group.current.children.forEach((child, index) => {
       const seed = seeds[index];
-      const life = ((time * seed.speed + seed.offset) % 4.2) / 4.2;
+      const life = ((time * seed.speed * boost + seed.offset) % 4.2) / 4.2;
       child.position.set(
-        seed.x + Math.sin(time * 0.9 + index) * seed.drift,
-        2.9 - life * 3.0,
+        seed.x + Math.sin(time * 0.9 * boost + index) * seed.drift * (0.6 + boost * 0.4),
+        3.1 - life * 3.2,
         seed.z + Math.cos(time * 0.7 + index) * seed.drift * 0.5,
       );
-      child.rotation.set(time * seed.spin, time * seed.spin * 0.7, time * seed.spin * 1.3);
+      child.rotation.set(time * seed.spin * boost, time * seed.spin * 0.7, time * seed.spin * 1.3);
+      const mesh = child as THREE.Mesh;
+      const material = mesh.material as THREE.MeshBasicMaterial;
+      material.opacity = burstAge < 2.4 ? 0.95 : 0.78;
+      mesh.visible = burstAge < 2.4 || index % 2 === 0;
     });
   });
 
   return <group ref={group}>
     {seeds.map((seed, index) => <mesh key={`petal-${index}`}>
-      <planeGeometry args={[0.09, 0.07]} />
-      <meshBasicMaterial color={color} transparent opacity={0.92} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} />
+      <planeGeometry args={[0.11, 0.085]} />
+      <meshBasicMaterial color={color} transparent opacity={0.85} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} />
     </mesh>)}
   </group>;
 }
 
 function TieRibbonEgg({ shrine, finished, onFinish }: { shrine: ShrineCultureItem; finished: boolean; onFinish: () => void }) {
   const [color, setColor] = useState<"sakura" | "rose" | "peach">("sakura");
-  const [tied, setTied] = useState(finished ? 1 : 0);
+  const [tied, setTied] = useState(finished);
+  const [tying, setTying] = useState(false);
+  const [burst, setBurst] = useState(0);
+  const [pulse, setPulse] = useState(0);
+  const timerRef = useRef<number | null>(null);
   const palette = { sakura: "#ff5f9e", rose: "#d9648a", peach: "#ffb0c8" } as const;
 
+  useEffect(() => () => {
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+  }, []);
+
   const tie = useCallback(() => {
-    if (tied >= 3) return;
+    if (tied || tying) return;
+    playWindChime();
     playSuzuBell();
-    navigator.vibrate?.(22);
-    const next = tied + 1;
-    setTied(next);
-    if (next === 1 && !finished) onFinish();
-  }, [finished, onFinish, tied]);
+    navigator.vibrate?.([18, 40, 18]);
+    setTying(true);
+    setBurst((value) => value + 1);
+    setPulse((value) => value + 1);
+    timerRef.current = window.setTimeout(() => {
+      setTying(false);
+      setTied(true);
+      playDangoChime();
+      onFinish();
+    }, 1400);
+  }, [finished, onFinish, tied, tying]);
 
   return <>
-    <EggCanvas camera={{ position: [0, 2.5, 6.6], fov: 46 }}>
+    <EggCanvas camera={{ position: [0, 2.8, 8.0], fov: 48 }}>
       <color attach="background" args={[shrine.scene.skyTint]} />
       <EggLights />
-      {/* 中景取景：整排木欄杆、滿開河津櫻與飄落花瓣同時入鏡，不再只看到欄杆特寫。 */}
-      <CineCamera from={[0, 2.95, 7.8]} to={[0, 2.35, 6.2]} lookAt={[0, 1.3, 0]} duration={2.0} />
+      {/* 鏡頭拉遠的全景取景：整排滿開河津櫻、木欄杆與飄落花瓣同時入鏡。 */}
+      <CineCamera from={[0, 3.5, 10.2]} to={[0, 2.75, 8.0]} lookAt={[0, 1.5, -0.8]} duration={2.2} />
       <Ground color="#e9cfd8" />
-      <KawazuCherry position={[-3.1, 0, -2.5]} scale={1.05} phase={0.4} />
-      <KawazuCherry position={[0, 0, -3.4]} scale={1.15} phase={1.6} />
-      <KawazuCherry position={[3.1, 0, -2.5]} scale={1.0} phase={2.7} />
-      <FallingPetals />
+      <KawazuCherry position={[-3.6, 0, -3.0]} scale={1.15} phase={0.4} />
+      <KawazuCherry position={[0, 0, -3.9]} scale={1.25} phase={1.6} />
+      <KawazuCherry position={[3.6, 0, -3.0]} scale={1.1} phase={2.7} />
+      <KawazuCherry position={[-5.2, 0, -1.4]} scale={0.95} phase={1.1} />
+      <KawazuCherry position={[5.2, 0, -1.4]} scale={0.95} phase={3.2} />
+      <FallingPetals burst={burst} />
       {[-2.2, 2.2].map((x) => <mesh key={`post-${x}`} position={[x, 0.85, 0]} castShadow material={M.wood}>
         <boxGeometry args={[0.17, 1.7, 0.17]} />
       </mesh>)}
@@ -636,14 +699,16 @@ function TieRibbonEgg({ shrine, finished, onFinish }: { shrine: ShrineCultureIte
       {Array.from({ length: 11 }, (_, index) => <mesh key={`slat-${index}`} position={[-2.0 + index * 0.4, 0.76, -0.01]} material={M.lightWood}>
         <boxGeometry args={[0.075, 1.36, 0.09]} />
       </mesh>)}
-      <HitBox position={[0, 1.2, 0]} size={[5.0, 2.0, 1.1]} onClick={tie}>
-        {[-0.9, 0, 0.9].map((x, index) => <Ribbon key={`ribbon-${x}`} x={x} visible={index < tied} color={palette[color]} phase={index} />)}
+      <HitBox position={[0, 1.25, 0]} size={[5.2, 2.2, 1.3]} onClick={tie}>
+        <Ribbon x={-0.85} color={palette[color]} phase={0} visible={tied || tying} pulse={pulse} />
+        <Ribbon x={0.85} color={palette[color]} phase={1.4} visible={tied || tying} pulse={pulse} />
       </HitBox>
-      <FloatingTag position={[0, 2.4, 0]}>えんむすび花帯</FloatingTag>
+      {/* 文字牌移到畫面上緣外側，完整露出中央的欄杆與蝴蝶結。 */}
+      <FloatingTag position={[0, 3.15, 0]}>えんむすび花帯</FloatingTag>
     </EggCanvas>
     <div className="shrine-egg-hud">
-      <p className="shrine-egg-hud-hint">{tied === 0 ? "點擊 3D 拜殿木欄杆，親手繫上隨風擺動的粉紅結緣花帶" : "花帶在河津櫻花瓣間輕輕擺動，願望正被繫在欄杆上"}</p>
-      <div className="shrine-egg-swatches" role="group" aria-label="花帶顏色">
+      <p className="shrine-egg-hud-hint">{tied ? "粉紅花帶在河津櫻花瓣間繫成蝴蝶結，隨風輕輕擺動" : tying ? "花帶正繞過木欄杆，慢慢繫成蝴蝶結…" : "點擊 3D 木欄杆或下方按鈕，親手繫上結緣花帶"}</p>
+      {!tied && <div className="shrine-egg-swatches" role="group" aria-label="花帶顏色">
         {(Object.keys(palette) as Array<keyof typeof palette>).map((key) => <button
           key={key}
           type="button"
@@ -652,51 +717,81 @@ function TieRibbonEgg({ shrine, finished, onFinish }: { shrine: ShrineCultureIte
           aria-label={`花帶顏色 ${key}`}
           onClick={() => { setColor(key); playUiClick(); }}
         />)}
-      </div>
+      </div>}
       <div className="shrine-egg-hud-actions">
-        <button type="button" className="shrine-primary-button" onClick={tie} disabled={tied >= 3}>
-          {tied >= 3 ? "花帶已繫滿" : tied === 0 ? "繫上結緣花帶" : "再繫一條花帶"}
-        </button>
+        {tied
+          ? <DoneBadge>結緣花帶已繫上</DoneBadge>
+          : <button type="button" className="shrine-primary-button" onClick={tie} disabled={tying}>
+            {tying ? "花帶繫上中…" : "繫上結緣花帶"}
+          </button>}
       </div>
     </div>
   </>;
 }
 
-/** 蝴蝶結花帶：左右緞帶耳＋中央結＋兩條垂尾，繫上時輕輕擺動。 */
-function Ribbon({ x, visible, color, phase }: { x: number; visible: boolean; color: string; phase: number }) {
+/** 蝴蝶結花帶：先繞上欄杆，再長出左右緞帶耳、中央結與垂尾，之後隨風輕擺。 */
+function Ribbon({ x, visible, color, phase, pulse }: { x: number; visible: boolean; color: string; phase: number; pulse: number }) {
   const group = useRef<THREE.Group>(null);
+  const band = useRef<THREE.Group>(null);
+  const bow = useRef<THREE.Group>(null);
+  const seen = useRef(0);
+  const started = useRef<number | null>(null);
+
   useFrame(({ clock }) => {
     if (!group.current) return;
     const t = clock.elapsedTime;
-    group.current.rotation.z = Math.sin(t * 1.7 + phase) * 0.14;
-    group.current.rotation.x = Math.cos(t * 1.3 + phase) * 0.08;
+    if (pulse !== seen.current) {
+      seen.current = pulse;
+      started.current = t;
+    }
+    const elapsed = started.current === null ? 99 : t - started.current;
+    const bandProgress = Math.min(1, elapsed / 0.5);
+    const bowProgress = Math.min(1, Math.max(0, (elapsed - 0.45) / 0.75));
+    if (band.current) band.current.scale.setScalar(0.2 + bandProgress * 0.8);
+    if (bow.current) {
+      const eased = bowProgress * bowProgress * (3 - 2 * bowProgress);
+      bow.current.scale.setScalar(0.05 + eased * 0.95);
+      bow.current.rotation.z = Math.sin(t * 1.6 + phase) * 0.12 * bowProgress;
+    }
+    group.current.rotation.x = Math.cos(t * 1.2 + phase) * 0.07;
+    group.current.rotation.z = Math.sin(t * 1.9 + phase) * 0.05;
   });
+
   if (!visible) return null;
-  return <group ref={group} position={[x, 1.4, 0.06]}>
-    {[-1, 1].map((side) => <mesh key={`bow-loop-${side}`} position={[side * 0.1, 0.03, 0]} rotation={[0, 0, side * 0.6]} scale={[1, 0.7, 0.55]}>
-      <torusGeometry args={[0.1, 0.036, 8, 16]} />
-      <meshStandardMaterial color={color} roughness={0.42} metalness={0.08} />
-    </mesh>)}
-    <mesh position={[0, 0.01, 0.02]}>
-      <sphereGeometry args={[0.052, 10, 8]} />
-      <meshStandardMaterial color={color} roughness={0.38} metalness={0.08} />
-    </mesh>
-    {[-1, 1].map((side) => <mesh key={`bow-tail-${side}`} position={[side * 0.05, -0.32, 0]} rotation={[0.08, 0, side * 0.12]}>
-      <boxGeometry args={[0.085, 0.6, 0.022]} />
-      <meshStandardMaterial color={color} roughness={0.5} />
-    </mesh>)}
+  return <group ref={group} position={[x, 1.46, 0.04]}>
+    <group ref={band}>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.13, 0.035, 8, 18]} />
+        <meshStandardMaterial color={color} roughness={0.5} />
+      </mesh>
+    </group>
+    <group ref={bow} position={[0, -0.12, 0.05]}>
+      {[-1, 1].map((side) => <mesh key={`bow-loop-${side}`} position={[side * 0.1, 0.03, 0]} rotation={[0, 0, side * 0.6]} scale={[1, 0.7, 0.55]}>
+        <torusGeometry args={[0.1, 0.036, 8, 16]} />
+        <meshStandardMaterial color={color} roughness={0.42} metalness={0.08} />
+      </mesh>)}
+      <mesh position={[0, 0.01, 0.02]}>
+        <sphereGeometry args={[0.052, 10, 8]} />
+        <meshStandardMaterial color={color} roughness={0.38} metalness={0.08} />
+      </mesh>
+      {[-1, 1].map((side) => <mesh key={`bow-tail-${side}`} position={[side * 0.05, -0.32, 0]} rotation={[0.08, 0, side * 0.12]}>
+        <boxGeometry args={[0.085, 0.6, 0.022]} />
+        <meshStandardMaterial color={color} roughness={0.5} />
+      </mesh>)}
+    </group>
   </group>;
 }
 
 // ---------------------------------------------------------------- 5. 鶴岡八幡宮・大石段俯瞰
 
 /** 登上大石段的角色：沿 12 階石階往上走，演出結束後站在階頂俯瞰鎌倉參道。 */
-function ClimbingActor({ appearance, phase }: { appearance: CharacterAppearance; phase: "idle" | "climbing" | "view" }) {
+function ClimbingActor({ appearance, phase, hanging = false }: { appearance: CharacterAppearance; phase: "idle" | "climbing" | "view"; hanging?: boolean }) {
   const group = useRef<THREE.Group>(null);
+  const body = useRef<THREE.Group>(null);
   const progress = useRef(0);
   const state = useRef({ moving: false });
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     const target = phase === "idle" ? 0 : 1;
     progress.current = THREE.MathUtils.damp(progress.current, target, 1.9, delta);
     const p = progress.current;
@@ -704,40 +799,82 @@ function ClimbingActor({ appearance, phase }: { appearance: CharacterAppearance;
     if (!group.current) return;
     group.current.position.set(0, 0.1 + p * 1.95, 3.2 - p * 7.5);
     group.current.rotation.y = Math.PI;
+    if (body.current) {
+      // 掛繪馬時踮腳抬手，把繪馬送上木架。
+      const reach = hanging ? 0.26 : 0;
+      body.current.rotation.x = THREE.MathUtils.damp(body.current.rotation.x, reach, 6, delta);
+      body.current.position.y = hanging ? Math.abs(Math.sin(clock.elapsedTime * 6)) * 0.06 : 0;
+    }
   });
 
   return <group ref={group} position={[0, 0.1, 3.2]} rotation={[0, Math.PI, 0]}>
-    <CharacterModel appearance={appearance} stateRef={state} showPet={false} scale={0.86} />
+    <group ref={body}>
+      <CharacterModel appearance={appearance} stateRef={state} showPet={false} scale={0.86} />
+    </group>
   </group>;
 }
 
 function ClimbViewEgg({ shrine, appearance, finished, onFinish, onOpenEma }: { shrine: ShrineCultureItem; appearance: CharacterAppearance; finished: boolean; onFinish: () => void; onOpenEma?: () => void }) {
   const [phase, setPhase] = useState<"idle" | "climbing" | "view">(finished ? "view" : "idle");
   const [hung, setHung] = useState(finished);
-  const timerRef = useRef<number | null>(null);
+  const [hanging, setHanging] = useState(false);
+  const [hangKey, setHangKey] = useState(0);
+  const pendingHang = useRef(false);
+  const climbStarted = useRef(false);
+  const timers = useRef<number[]>([]);
 
   useEffect(() => () => {
-    if (timerRef.current) window.clearTimeout(timerRef.current);
+    timers.current.forEach((id) => window.clearTimeout(id));
   }, []);
 
   const climb = useCallback(() => {
-    if (phase !== "idle") return;
+    if (climbStarted.current) return;
+    climbStarted.current = true;
     playIslandTap();
+    navigator.vibrate?.(12);
     setPhase("climbing");
-    timerRef.current = window.setTimeout(() => {
+    timers.current.push(window.setTimeout(() => {
       setPhase("view");
       playDangoChime();
-    }, 2600);
-  }, [phase]);
+    }, 2600));
+  }, []);
 
-  const hangEma = useCallback(() => {
-    if (hung) return;
+  const stuntHang = useCallback(() => {
+    if (hung || hanging) return;
     playSuzuBell();
     navigator.vibrate?.(20);
-    setHung(true);
-    // 鶴岡八幡宮的彩蛋完成條件就是「掛上武士繪馬」，登階俯瞰只是前置演出。
-    onFinish();
-  }, [hung, onFinish]);
+    setHanging(true);
+    setHangKey((value) => value + 1);
+    timers.current.push(window.setTimeout(() => {
+      setHanging(false);
+      setHung(true);
+      playDangoChime();
+      // 鶴岡八幡宮的彩蛋完成條件就是「掛上武士繪馬」，登階俯瞰只是前置演出。
+      onFinish();
+    }, 1150));
+  }, [hanging, hung, onFinish]);
+
+  // 玩家在登階前就點繪馬架時，先自動登階，抵達山頂再親手掛上繪馬。
+  useEffect(() => {
+    if (phase === "view" && pendingHang.current && !hung) {
+      pendingHang.current = false;
+      stuntHang();
+    }
+  }, [hung, phase, stuntHang]);
+
+  const requestHang = useCallback(() => {
+    if (hung || hanging) return;
+    if (phase === "idle") {
+      pendingHang.current = true;
+      climb();
+      return;
+    }
+    if (phase === "climbing") {
+      pendingHang.current = true;
+      return;
+    }
+    stuntHang();
+  }, [climb, hanging, hung, phase, stuntHang]);
 
   const emaReady = phase === "view";
 
@@ -753,7 +890,7 @@ function ClimbViewEgg({ shrine, appearance, finished, onFinish, onOpenEma }: { s
         <boxGeometry args={[3.6, 0.18 + index * 0.02, 0.74]} />
       </mesh>)}
       <HitBox position={[0, 1.2, 0.4]} size={[3.9, 3.0, 8.2]} onClick={climb} />
-      <ClimbingActor appearance={appearance} phase={phase} />
+      <ClimbingActor appearance={appearance} phase={phase} hanging={hanging} />
       <group position={[0, 2.1, -5.4]}>
         <mesh position={[0, 0.05, 0]} receiveShadow material={M.whiteStone}><boxGeometry args={[5.6, 0.12, 3.2]} /></mesh>
         <mesh position={[0, 0.7, -0.8]} castShadow material={M.vermilion}><boxGeometry args={[2.8, 1.2, 1.4]} /></mesh>
@@ -771,7 +908,6 @@ function ClimbViewEgg({ shrine, appearance, finished, onFinish, onOpenEma }: { s
       {Array.from({ length: 9 }, (_, index) => <mesh key={`city-${index}`} position={[-9 + (index % 3) * 3.4, 0.7 + (index % 2) * 0.4, -10 - Math.floor(index / 3) * 2.4]} material={M.whiteStone}>
         <boxGeometry args={[1.6, 1.4 + (index % 3) * 0.5, 1.4]} />
       </mesh>)}
-      {/* 繪馬架要等俯瞰演出結束才可互動，避免玩家在登階前就點到無效目標。 */}
       <group position={[3.3, 2.16, -3.4]}>
         <mesh position={[0, 0.7, 0]} material={M.wood}><boxGeometry args={[0.15, 1.4, 0.15]} /></mesh>
         <mesh position={[0.9, 0.7, 0]} material={M.wood}><boxGeometry args={[0.15, 1.4, 0.15]} /></mesh>
@@ -784,34 +920,70 @@ function ClimbViewEgg({ shrine, appearance, finished, onFinish, onOpenEma }: { s
           <mesh position={[0, 0.13, 0]} rotation={[0, 0, 0.3]} material={M.vermilion}><boxGeometry args={[0.26, 0.05, 0.03]} /></mesh>
           <mesh position={[0.09, 0.2, 0]} rotation={[0, 0, 0.9]} material={M.vermilion}><boxGeometry args={[0.2, 0.05, 0.03]} /></mesh>
         </group>}
-        {emaReady && <FloatingTag position={[0.45, 1.95, 0]}>武士絵馬</FloatingTag>}
+        {hung && <FloatingTag position={[0.45, 1.95, 0]}>武士絵馬</FloatingTag>}
       </group>
-      {/* 俯瞰結束後，山頂右側整片區域都可點擊掛繪馬，手機與滑鼠都不會點空。 */}
-      {emaReady && <HitBox position={[3.0, 1.9, -3.4]} size={[5.0, 4.2, 4.2]} onClick={hangEma} />}
+      {/* 角色親手把武士繪馬從手中送上木架。 */}
+      {hanging && <HangingEmaPlaque runKey={hangKey} from={[0.45, 3.05, -4.0]} to={[3.8, 3.28, -3.34]} />}
+      {/* 山頂右側整片區域都可點擊掛繪馬；登階前點擊會自動先登階再掛繪馬。 */}
+      <HitBox position={[3.0, 1.9, -3.4]} size={[5.0, 4.2, 4.2]} onClick={requestHang} />
       <FloatingTag position={[0, 4.6, -3]} tone="dark">大石段の眺め</FloatingTag>
     </EggCanvas>
     <div className="shrine-egg-hud">
       <p className="shrine-egg-hud-hint">
-        {phase === "idle"
-          ? "點擊 3D 大石段，角色會一步步登上石階，鏡頭同時拉遠俯瞰鎌倉參道"
-          : phase === "climbing"
-            ? "角色正踩著石階往上走，鏡頭慢慢拉遠…"
-            : hung
-              ? "武士繪馬在風中輕輕擺動，鎌倉參道一覽無遺"
-              : "已登上大石段俯瞰鎌倉參道，現在可以掛上武士繪馬"}
+        {hung
+          ? "武士繪馬在風中輕輕擺動，鎌倉參道一覽無遺"
+          : hanging
+            ? "武士繪馬正被雙手捧上木架…"
+            : phase === "idle"
+              ? "點擊 3D 大石段或繪馬架，角色會登上石階並親手掛上武士繪馬"
+              : phase === "climbing"
+                ? "角色正踩著石階往上走，鏡頭慢慢拉遠…"
+                : "已登上大石段俯瞰鎌倉參道，現在可以掛上武士繪馬"}
       </p>
       <div className="shrine-egg-hud-actions">
-        {phase === "idle" && <button type="button" className="shrine-primary-button" onClick={climb}>
-          登上大石段
-        </button>}
-        {phase === "climbing" && <p className="shrine-egg-chant" role="status">登階演出中…</p>}
-        {phase === "view" && <button type="button" className="shrine-primary-button" onClick={hangEma} disabled={hung}>
-          {hung ? "武士繪馬已掛上" : "懸掛武士繪馬"}
-        </button>}
+        {hung
+          ? <DoneBadge>武士繪馬已掛上</DoneBadge>
+          : <button type="button" className="shrine-primary-button" onClick={requestHang} disabled={hanging}>
+            {hanging ? "繪馬掛上中…" : phase === "idle" ? "登上大石段並掛上繪馬" : phase === "climbing" ? "登階中，準備掛繪馬…" : "懸掛武士繪馬"}
+          </button>}
         {hung && onOpenEma && <button type="button" className="shrine-ghost-button" onClick={onOpenEma}>前往繪馬掛所</button>}
       </div>
     </div>
   </>;
+}
+
+/** 武士繪馬沿弧線飛上木架的短動畫；結束後由木架上的固定繪馬接手。 */
+function HangingEmaPlaque({ from, to, runKey }: { from: Vec3; to: Vec3; runKey: number }) {
+  const group = useRef<THREE.Group>(null);
+  const started = useRef<number | null>(null);
+  const seen = useRef(0);
+  const [fx, fy, fz] = from;
+  const [tx, ty, tz] = to;
+
+  useFrame(({ clock }) => {
+    if (!group.current) return;
+    if (runKey !== seen.current) {
+      seen.current = runKey;
+      started.current = clock.elapsedTime;
+    }
+    const elapsed = started.current === null ? 99 : clock.elapsedTime - started.current;
+    const t = Math.min(1, elapsed / 1.05);
+    const eased = t * t * (3 - 2 * t);
+    group.current.visible = t < 1;
+    group.current.position.set(
+      fx + (tx - fx) * eased,
+      fy + (ty - fy) * eased + Math.sin(eased * Math.PI) * 0.75,
+      fz + (tz - fz) * eased,
+    );
+    group.current.rotation.y = eased * Math.PI * 0.7;
+    group.current.rotation.z = Math.sin(eased * Math.PI) * 0.35;
+  });
+
+  return <group ref={group} position={from}>
+    <mesh material={M.vermilion}><boxGeometry args={[0.32, 0.24, 0.04]} /></mesh>
+    <mesh position={[0, 0.14, 0]} rotation={[0, 0, 0.3]} material={M.vermilion}><boxGeometry args={[0.28, 0.05, 0.03]} /></mesh>
+    <mesh position={[0.1, 0.21, 0]} rotation={[0, 0, 0.9]} material={M.vermilion}><boxGeometry args={[0.22, 0.05, 0.03]} /></mesh>
+  </group>;
 }
 
 // ---------------------------------------------------------------- 6. 出雲大社・二拜四拍手一拜
@@ -822,6 +994,7 @@ function FourClapEgg({ shrine, appearance, finished, onFinish }: { shrine: Shrin
   const [hint, setHint] = useState<string | null>(null);
   const [pulse, setPulse] = useState(0);
   const lastRef = useRef(0);
+  const done = claps >= plan.clapCount;
 
   const clap = useCallback(() => {
     if (claps >= plan.clapCount) return;
@@ -847,33 +1020,35 @@ function FourClapEgg({ shrine, appearance, finished, onFinish }: { shrine: Shrin
   }, [claps, onFinish, plan.clapCount, plan.minGapMs]);
 
   return <>
-    <EggCanvas camera={{ position: [0, 1.1, 8.0], fov: 52 }}>
+    <EggCanvas camera={{ position: [0, 1.7, 6.6], fov: 50 }}>
       <color attach="background" args={[shrine.scene.skyTint]} />
       <EggLights />
-      <CineCamera from={[0, 1.0, 8.4]} to={[0, 1.6, 6.2]} lookAt={[0, 2.6, 0]} duration={2.4} drift={0.1} />
+      <CineCamera from={[0, 1.95, 7.8]} to={[0, 1.65, 6.2]} lookAt={[0, 1.35, 0.6]} duration={2.4} drift={0.05} />
       <Ground color="#cbbfa4" />
       <ShimenawaScene />
+      <RitualActor appearance={appearance} claps={claps} total={plan.clapCount} pulse={pulse} />
       <ClapSoundWaves pulse={pulse} claps={claps} total={plan.clapCount} />
-      <ClapHands pulse={pulse} finished={claps >= plan.clapCount} />
-      <BowActor appearance={appearance} bow={claps >= plan.clapCount} />
-      <HitBox position={[0, 0.7, 2.0]} size={[3.6, 1.6, 2.2]} onClick={clap}>
-        <mesh position={[0, -0.62, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <circleGeometry args={[1.05, 28]} />
-          <meshStandardMaterial color={claps > 0 ? "#f0dcae" : "#e4cf9f"} roughness={0.95} />
-        </mesh>
-      </HitBox>
-      <FloatingTag position={[0, 4.6, 0]} tone="dark">二拝四拍手一拝</FloatingTag>
+      {/* 拍手祈福區：整片畫面都可點，不再因為只點到空地而毫無反應。 */}
+      <mesh position={[0, 0.02, 1.75]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[1.15, 32]} />
+        <meshStandardMaterial color={claps > 0 ? "#f0dcae" : "#e4cf9f"} roughness={0.95} />
+      </mesh>
+      <HitBox position={[0, 1.5, 3.4]} size={[18, 12, 0.3]} onClick={clap} />
+      {/* 文字牌移到畫面上緣，主體與音波光環完全露出。 */}
+      <FloatingTag position={[0, 3.7, 0]} tone="dark">二拝四拍手一拝</FloatingTag>
     </EggCanvas>
     <div className="shrine-egg-hud">
       <p className="shrine-egg-chant" lang="ja">{plan.chantJa}</p>
-      <p className="shrine-egg-hud-hint">點擊 3D 拜殿前的拍手區（或下方按鈕），依古禮完成四次清楚的拍手</p>
+      <p className="shrine-egg-hud-hint">點擊 3D 拜殿前任何位置（或下方按鈕），依古禮完成四次清楚的拍手</p>
       <div className="shrine-egg-dots" aria-label={`拍手進度 ${claps} / ${plan.clapCount}`}>
         {Array.from({ length: plan.clapCount }, (_, index) => <span key={`clap-dot-${index}`} className={index < claps ? "is-hit" : ""} />)}
       </div>
       <div className="shrine-egg-hud-actions">
-        <button type="button" className="shrine-primary-button" onClick={clap} disabled={claps >= plan.clapCount}>
-          {claps >= plan.clapCount ? "四拍手完成・一鞠躬" : `第 ${claps + 1} 次拍手`}
-        </button>
+        {done
+          ? <DoneBadge>四拍手完成・一鞠躬</DoneBadge>
+          : <button type="button" className="shrine-primary-button" onClick={clap}>
+            第 {claps + 1} 次拍手
+          </button>}
       </div>
       {hint && <p className="shrine-egg-hint" role="status">{hint}</p>}
     </div>
@@ -899,53 +1074,51 @@ function ShimenawaScene() {
   </group>;
 }
 
-/** 雙手 3D 模型：每一拍合掌再張開，四拍結束後維持合掌。 */
-function ClapHands({ pulse, finished }: { pulse: number; finished: boolean }) {
+/** 出雲古禮角色：鞠躬（二拜）、雙手合掌拍擊（四拍手）、最後一拜，全部由同一個角色模型演出。 */
+function RitualActor({ appearance, claps, total, pulse }: { appearance: CharacterAppearance; claps: number; total: number; pulse: number }) {
+  const root = useRef<THREE.Group>(null);
   const left = useRef<THREE.Group>(null);
   const right = useRef<THREE.Group>(null);
   const seen = useRef(0);
-  const started = useRef<number | null>(null);
-
-  useFrame(({ clock }) => {
-    if (pulse !== seen.current) {
-      seen.current = pulse;
-      started.current = clock.elapsedTime;
-    }
-    const elapsed = started.current === null ? 99 : clock.elapsedTime - started.current;
-    const strike = elapsed < 0.55 ? Math.sin(Math.min(1, elapsed / 0.55) * Math.PI) : 0;
-    const gap = finished ? 0.05 : 0.34 - 0.29 * strike;
-    const lift = Math.sin(clock.elapsedTime * 1.6) * 0.015;
-    if (left.current) left.current.position.x = -gap / 2 - 0.02;
-    if (right.current) right.current.position.x = gap / 2 + 0.02;
-    if (left.current) left.current.position.y = 1.5 + lift;
-    if (right.current) right.current.position.y = 1.5 + lift;
-  });
-
-  return <group position={[0, 0, 1.3]}>
-    {[-1, 1].map((side) => <group key={`clap-hand-${side}`} ref={side === -1 ? left : right} position={[side * 0.19, 1.5, 0]}>
-      <mesh castShadow material={M.lightWood}>
-        <boxGeometry args={[0.16, 0.22, 0.07]} />
-      </mesh>
-      {[0, 1, 2, 3].map((index) => <mesh key={`finger-${index}`} position={[0, 0.16, 0.01]} rotation={[0, 0, (index - 1.5) * 0.06]} material={M.lightWood}>
-        <boxGeometry args={[0.034, 0.16 - Math.abs(index - 1.5) * 0.02, 0.05]} />
-      </mesh>)}
-    </group>)}
-  </group>;
-}
-
-/** 拍手角色：站在拜殿前，四拍完成後深深一鞠躬。 */
-function BowActor({ appearance, bow }: { appearance: CharacterAppearance; bow: boolean }) {
-  const group = useRef<THREE.Group>(null);
+  const strikeStart = useRef<number | null>(null);
+  const bowStart = useRef<number | null>(null);
   const lean = useRef(0);
   const state = useRef({ moving: false });
+  const done = claps >= total;
 
-  useFrame((_, delta) => {
-    lean.current = THREE.MathUtils.damp(lean.current, bow ? 0.62 : 0, 3.2, delta);
-    if (group.current) group.current.rotation.x = lean.current;
+  useFrame(({ clock }, delta) => {
+    const time = clock.elapsedTime;
+    if (pulse !== seen.current) {
+      seen.current = pulse;
+      strikeStart.current = time;
+      bowStart.current = time;
+    }
+    const strikeElapsed = strikeStart.current === null ? 99 : time - strikeStart.current;
+    const strike = strikeElapsed < 0.4 ? Math.sin((strikeElapsed / 0.4) * Math.PI) : 0;
+    const gap = done ? 0.035 : 0.3 - 0.26 * strike;
+    if (left.current) left.current.position.x = -0.16 - gap / 2;
+    if (right.current) right.current.position.x = 0.16 + gap / 2;
+
+    // 前兩拍配合「二拜」深鞠躬，後兩拍是拍手時的自然前傾，完成後維持一拜。
+    const bowElapsed = bowStart.current === null ? 99 : time - bowStart.current;
+    const ritualBow = claps > 0 && claps <= 2 ? 0.42 : 0.18;
+    const tapBow = bowElapsed < 0.72 ? Math.sin((bowElapsed / 0.72) * Math.PI) * ritualBow : 0;
+    lean.current = THREE.MathUtils.damp(lean.current, done ? 0.6 : tapBow, 10, delta);
+    if (root.current) root.current.rotation.x = lean.current;
   });
 
-  return <group ref={group} position={[1.35, 0, 0.95]} rotation={[0, -0.35, 0]}>
-    <CharacterModel appearance={appearance} stateRef={state} showPet={false} scale={0.92} />
+  return <group ref={root} position={[0, 0, 1.15]}>
+    <CharacterModel appearance={appearance} stateRef={state} showPet={false} scale={0.95} />
+    <group position={[0, 0.9, 0.34]}>
+      {[-1, 1].map((side) => <group key={`ritual-hand-${side}`} ref={side === -1 ? left : right} position={[side * 0.31, 0, 0]}>
+        <mesh castShadow material={M.lightWood}>
+          <boxGeometry args={[0.15, 0.21, 0.07]} />
+        </mesh>
+        {[0, 1, 2, 3].map((index) => <mesh key={`ritual-finger-${index}`} position={[0, 0.15, 0.012]} rotation={[0, 0, (index - 1.5) * 0.06]} material={M.lightWood}>
+          <boxGeometry args={[0.032, 0.15 - Math.abs(index - 1.5) * 0.02, 0.05]} />
+        </mesh>)}
+      </group>)}
+    </group>
   </group>;
 }
 
@@ -976,13 +1149,13 @@ function ClapSoundWaves({ pulse, claps, total }: { pulse: number; claps: number;
     });
   });
 
-  return <group ref={group} position={[0, 2.05, 0.55]}>
+  return <group ref={group} position={[0, 1.35, 1.5]}>
     <mesh>
-      <torusGeometry args={[0.52, 0.035, 6, 40]} />
-      <meshBasicMaterial color="#ffd76a" transparent opacity={0.6} depthWrite={false} toneMapped={false} side={THREE.DoubleSide} />
+      <torusGeometry args={[0.52, 0.04, 6, 40]} />
+      <meshBasicMaterial color="#ffd76a" transparent opacity={0.75} depthWrite={false} toneMapped={false} side={THREE.DoubleSide} />
     </mesh>
     {Array.from({ length: total }, (_, index) => <mesh key={`clap-halo-${index}`} scale={0.55 + index * 0.26}>
-      <torusGeometry args={[0.52, 0.022, 6, 40]} />
+      <torusGeometry args={[0.52, 0.024, 6, 40]} />
       <meshBasicMaterial color="#ffe6a0" transparent opacity={0.3} depthWrite={false} toneMapped={false} side={THREE.DoubleSide} />
     </mesh>)}
   </group>;
@@ -990,17 +1163,19 @@ function ClapSoundWaves({ pulse, claps, total }: { pulse: number; claps: number;
 
 // ---------------------------------------------------------------- 7. 伊勢神宮・玉砂利音景
 
-function GravelListenEgg({ shrine, finished, onFinish }: { shrine: ShrineCultureItem; finished: boolean; onFinish: () => void }) {
+function GravelListenEgg({ shrine, appearance, finished, onFinish }: { shrine: ShrineCultureItem; appearance: CharacterAppearance; finished: boolean; onFinish: () => void }) {
   const [listened, setListened] = useState<Record<string, boolean>>(finished
     ? { gravel: true, birds: true, quiet: true }
     : {});
+  const [pulses, setPulses] = useState({ gravel: 0, birds: 0, quiet: 0 });
   const done = Object.keys(listened).length >= 3;
 
   const listen = useCallback((key: "gravel" | "birds" | "quiet") => {
     if (key === "gravel") playGravelCrunch();
     if (key === "birds") playForestBirds();
-    if (key === "quiet") playSuzuBell();
+    if (key === "quiet") playTempleBell();
     navigator.vibrate?.(14);
+    setPulses((value) => ({ ...value, [key]: value[key] + 1 }));
     setListened((value) => {
       const next = { ...value, [key]: true };
       if (Object.keys(next).length >= 3 && !finished) onFinish();
@@ -1030,21 +1205,32 @@ function GravelListenEgg({ shrine, finished, onFinish }: { shrine: ShrineCulture
           <ringGeometry args={[0.72, 0.84, 32]} />
           <meshBasicMaterial color={listened.gravel ? "#8fcf9f" : "#ffd873"} transparent opacity={0.55} side={THREE.DoubleSide} depthWrite={false} />
         </mesh>
-        <Ripple active={Boolean(listened.gravel)} color="#ffffff" y={0.07} maxScale={1.9} />
+        {/* 白石子泛起白色微光漣漪：每次踩踏都重新啟動三圈錯開的光環。 */}
+        {[0, 0.28, 0.56].map((delay, index) => <Ripple
+          key={`gravel-ripple-${pulses.gravel}-${index}`}
+          active={pulses.gravel > 0}
+          delay={delay}
+          color="#ffffff"
+          y={0.07}
+          maxScale={1.9}
+        />)}
         <FloatingTag position={[0, 1.15, 0]}>玉砂利</FloatingTag>
       </HitBox>
       <HitBox position={[3.0, 1.1, -2.0]} size={[2.2, 2.4, 2.2]} onClick={() => listen("birds")}>
-        <CedarTree />
+        <SwayingCedar pulse={pulses.birds} />
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.06, 0]}>
           <ringGeometry args={[0.8, 0.92, 32]} />
           <meshBasicMaterial color={listened.birds ? "#8fcf9f" : "#ffd873"} transparent opacity={0.55} side={THREE.DoubleSide} depthWrite={false} />
         </mesh>
         <FloatingTag position={[0, 2.5, 0]}>杉林の鳥</FloatingTag>
       </HitBox>
+      {/* 靜心一禮的綠色落葉粒子，只在杉林鳥鳴時飄落。 */}
+      <FallingLeaves pulse={pulses.birds} position={[3.0, 2.9, -2.0]} />
       <HitBox position={[0, 1.4, -6.2]} size={[5.6, 3.4, 3.4]} onClick={() => listen("quiet")}>
         <mesh position={[0, 1.3, 0]} castShadow material={M.unpaintedWood}><boxGeometry args={[5.4, 2.6, 3.2]} /></mesh>
         <mesh position={[0, 2.85, 0]} castShadow material={M.thatch}><boxGeometry args={[6.6, 0.4, 4.2]} /></mesh>
         <mesh position={[0, 1.55, 1.65]} material={M.white}><boxGeometry args={[3.2, 1.2, 0.06]} /></mesh>
+        <ShrineCurtain pulse={pulses.quiet} />
         <mesh position={[0, 2.15, 1.7]} material={M.gold}><torusGeometry args={[0.17, 0.05, 8, 16]} /></mesh>
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.06, 1.9]}>
           <ringGeometry args={[0.85, 0.97, 32]} />
@@ -1052,6 +1238,8 @@ function GravelListenEgg({ shrine, finished, onFinish }: { shrine: ShrineCulture
         </mesh>
         <FloatingTag position={[0, 3.7, 1.6]}>神明造の正宮</FloatingTag>
       </HitBox>
+      {/* 靜心一禮：角色在正宮前鞠躬。 */}
+      <QuietActor appearance={appearance} pulse={pulses.quiet} />
     </EggCanvas>
     <div className="shrine-egg-hud">
       <p className="shrine-egg-hud-hint">{done ? "三種聲音都聽完了，心也安靜下來。" : "點擊 3D 玉砂利、古杉與正宮，依序體驗三種境內聲音"}</p>
@@ -1062,7 +1250,10 @@ function GravelListenEgg({ shrine, finished, onFinish }: { shrine: ShrineCulture
           { key: "quiet" as const, label: "靜心一禮", description: "把呼吸放慢，聽風穿過樹梢" },
         ].map((item) => <li key={item.key}>
           <button type="button" className={`shrine-egg-listen-button ${listened[item.key] ? "is-done" : ""}`} onClick={() => listen(item.key)}>
-            <span><strong>{item.label}</strong><small>{item.description}</small></span>
+            <span>
+              <strong>{listened[item.key] && <GameIcon name="check" size={12} />}{item.label}</strong>
+              <small>{item.description}</small>
+            </span>
           </button>
         </li>)}
       </ul>
@@ -1070,12 +1261,124 @@ function GravelListenEgg({ shrine, finished, onFinish }: { shrine: ShrineCulture
   </>;
 }
 
-function CedarTree() {
+/** 古杉：鳥鳴時樹冠隨風搖曳。 */
+function SwayingCedar({ pulse }: { pulse: number }) {
+  const crown = useRef<THREE.Group>(null);
+  const started = useRef<number | null>(null);
+  const seen = useRef(0);
+
+  useFrame(({ clock }) => {
+    const time = clock.elapsedTime;
+    if (pulse !== seen.current) {
+      seen.current = pulse;
+      if (pulse > 0) started.current = time;
+    }
+    const age = started.current === null ? 99 : time - started.current;
+    const energy = age < 2.4 ? 1 - age / 2.4 : 0;
+    if (!crown.current) return;
+    crown.current.rotation.z = Math.sin(time * 2.4) * (0.02 + energy * 0.16);
+    crown.current.rotation.x = Math.cos(time * 1.9) * (0.01 + energy * 0.05);
+  });
+
   return <group>
     <mesh position={[0, 0.7, 0]} castShadow material={M.trunk}><cylinderGeometry args={[0.1, 0.14, 1.4, 6]} /></mesh>
-    {[0, 1, 2].map((index) => <mesh key={`cedar-${index}`} position={[0, 1.35 + index * 0.52, 0]} castShadow material={index % 2 === 0 ? M.moss : M.ground}>
-      <coneGeometry args={[0.74 - index * 0.15, 0.88, 7]} />
+    <group ref={crown}>
+      {[0, 1, 2].map((index) => <mesh key={`cedar-${index}`} position={[0, 1.35 + index * 0.52, 0]} castShadow material={index % 2 === 0 ? M.moss : M.ground}>
+        <coneGeometry args={[0.74 - index * 0.15, 0.88, 7]} />
+      </mesh>)}
+    </group>
+  </group>;
+}
+
+/** 杉林飄落的綠色葉片粒子。 */
+function FallingLeaves({ pulse, position }: { pulse: number; position: Vec3 }) {
+  const group = useRef<THREE.Group>(null);
+  const started = useRef<number | null>(null);
+  const seen = useRef(0);
+  const leaves = useMemo(() => Array.from({ length: 16 }, (_, index) => ({
+    x: Math.sin(index * 1.9) * 1.0,
+    z: Math.cos(index * 2.3) * 0.9,
+    speed: 0.5 + (index % 4) * 0.18,
+    offset: (index / 16) * 2.4,
+    spin: 1.1 + (index % 3) * 0.6,
+  })), []);
+
+  useFrame(({ clock }) => {
+    const time = clock.elapsedTime;
+    if (pulse !== seen.current) {
+      seen.current = pulse;
+      if (pulse > 0) started.current = time;
+    }
+    if (!group.current) return;
+    const age = started.current === null ? 99 : time - started.current;
+    const active = age < 3.2;
+    group.current.visible = active;
+    if (!active) return;
+    group.current.children.forEach((child, index) => {
+      const leaf = leaves[index];
+      const life = ((time * leaf.speed + leaf.offset) % 2.4) / 2.4;
+      child.position.set(leaf.x + Math.sin(time * 1.4 + index) * 0.24, 3.0 - life * 3.1, leaf.z);
+      child.rotation.set(time * leaf.spin, time * leaf.spin * 0.8, time * leaf.spin * 1.2);
+    });
+  });
+
+  return <group ref={group} position={position} visible={false}>
+    {leaves.map((leaf, index) => <mesh key={`leaf-${index}`}>
+      <planeGeometry args={[0.1, 0.055]} />
+      <meshStandardMaterial color="#7fae5a" side={THREE.DoubleSide} roughness={0.9} />
     </mesh>)}
+  </group>;
+}
+
+/** 正宮御幌（白色布簾）：靜心一禮時隨風輕拂。 */
+function ShrineCurtain({ pulse }: { pulse: number }) {
+  const pivot = useRef<THREE.Group>(null);
+  const started = useRef<number | null>(null);
+  const seen = useRef(0);
+
+  useFrame(({ clock }) => {
+    const time = clock.elapsedTime;
+    if (pulse !== seen.current) {
+      seen.current = pulse;
+      if (pulse > 0) started.current = time;
+    }
+    if (!pivot.current) return;
+    const age = started.current === null ? 99 : time - started.current;
+    const energy = age < 2.6 ? 1 - age / 2.6 : 0;
+    pivot.current.rotation.z = Math.sin(time * 1.6) * 0.02 + Math.sin(time * 4.2) * 0.16 * energy;
+    pivot.current.rotation.x = Math.cos(time * 3.4) * 0.08 * energy;
+  });
+
+  return <group ref={pivot} position={[0, 2.15, 1.72]}>
+    <mesh position={[0, -0.6, 0]}>
+      <planeGeometry args={[3.0, 1.2]} />
+      <meshStandardMaterial color="#fdfbf4" roughness={0.85} side={THREE.DoubleSide} />
+    </mesh>
+  </group>;
+}
+
+/** 靜心一禮的角色：在正宮前深深鞠躬。 */
+function QuietActor({ appearance, pulse }: { appearance: CharacterAppearance; pulse: number }) {
+  const group = useRef<THREE.Group>(null);
+  const lean = useRef(0);
+  const started = useRef<number | null>(null);
+  const seen = useRef(0);
+  const state = useRef({ moving: false });
+
+  useFrame(({ clock }, delta) => {
+    const time = clock.elapsedTime;
+    if (pulse !== seen.current) {
+      seen.current = pulse;
+      if (pulse > 0) started.current = time;
+    }
+    const age = started.current === null ? 99 : time - started.current;
+    const target = age < 1.7 ? Math.sin(Math.min(1, age / 1.7) * Math.PI) * 0.58 : 0;
+    lean.current = THREE.MathUtils.damp(lean.current, target, 8, delta);
+    if (group.current) group.current.rotation.x = lean.current;
+  });
+
+  return <group ref={group} position={[1.5, 0.05, -3.4]} rotation={[0, -0.5, 0]}>
+    <CharacterModel appearance={appearance} stateRef={state} showPet={false} scale={0.9} />
   </group>;
 }
 
@@ -1084,27 +1387,78 @@ function CedarTree() {
 function PhotoSpotEgg({ shrine, appearance, finished, onFinish }: { shrine: ShrineCultureItem; appearance: CharacterAppearance; finished: boolean; onFinish: () => void }) {
   const [phase, setPhase] = useState<"idle" | "flash" | "captured">(finished ? "captured" : "idle");
   const [shots, setShots] = useState(finished ? 1 : 0);
-  const timerRef = useRef<number | null>(null);
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [flashKey, setFlashKey] = useState(0);
+  const mobile = useMobileViewport();
+  const timerRef = useRef<number[]>([]);
+  const captureRef = useRef<{ gl: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.Camera } | null>(null);
   const stateRef = useRef({ moving: false });
 
   useEffect(() => () => {
-    if (timerRef.current) window.clearTimeout(timerRef.current);
+    timerRef.current.forEach((id) => window.clearTimeout(id));
+  }, []);
+
+  const handleCaptureReady = useCallback((context: { gl: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.Camera }) => {
+    captureRef.current = context;
+  }, []);
+
+  const snapshot = useCallback(() => {
+    const context = captureRef.current;
+    if (!context) return null;
+    try {
+      // preserveDrawingBuffer 只在下一帧前有效，先同步重繪再擷取。
+      context.gl.render(context.scene, context.camera);
+      return context.gl.domElement.toDataURL("image/png");
+    } catch {
+      return null;
+    }
   }, []);
 
   const shoot = useCallback(() => {
     if (phase !== "idle") return;
-    playUiClick();
+    // 在觸控手勢內解鎖音訊並播放合成快門聲，手機版才不會無聲。
+    playCameraShutter();
+    navigator.vibrate?.(18);
+    setFlashKey((value) => value + 1);
     setPhase("flash");
-    timerRef.current = window.setTimeout(() => {
+    timerRef.current.push(window.setTimeout(() => {
+      const dataUrl = snapshot();
       setPhase("captured");
       setShots((value) => value + 1);
       playDangoChime();
+      if (dataUrl) {
+        setPhoto(dataUrl);
+        downloadPhoto(dataUrl);
+        if (mobile) setPreviewOpen(true);
+      }
       onFinish();
-    }, 720);
-  }, [onFinish, phase]);
+    }, 240));
+  }, [mobile, onFinish, phase, snapshot]);
+
+  const retake = useCallback(() => {
+    playUiClick();
+    setPreviewOpen(false);
+    setPhase("idle");
+  }, []);
+
+  const sharePhoto = useCallback(async () => {
+    if (!photo) return;
+    try {
+      const response = await fetch(photo);
+      const blob = await response.blob();
+      const file = new File([blob], "itsukushima-goshuin-photo.png", { type: "image/png" });
+      const data: ShareData = { files: [file], title: "嚴島神社・海上大鳥居紀念照" };
+      if (navigator.canShare?.(data)) await navigator.share(data);
+      else downloadPhoto(photo);
+    } catch {
+      downloadPhoto(photo);
+    }
+  }, [photo]);
 
   return <>
-    <EggCanvas camera={{ position: [3.6, 2.2, 6.4], fov: 46 }}>
+    <EggCanvas camera={{ position: [3.6, 2.2, 6.4], fov: 46 }} capture>
+      <CaptureBridge onReady={handleCaptureReady} />
       <color attach="background" args={["#f6c08a"]} />
       <EggLights />
       {/* 進入拍照模式直接切換到平舞台取景位，不強制自動運鏡；玩家可自由拖曳 360° 與縮放。 */}
@@ -1153,14 +1507,45 @@ function PhotoSpotEgg({ shrine, appearance, finished, onFinish }: { shrine: Shri
     <div className="shrine-egg-hud">
       <p className="shrine-egg-hud-hint">{phase === "idle" ? "拖曳畫面 360° 自由取景、雙指縮放，把角色與海上大鳥居一起收進鏡頭" : phase === "flash" ? "喀嚓！" : `第 ${shots} 張海上大鳥居紀念照已收藏，可再換個角度重拍`}</p>
       <div className="shrine-egg-hud-actions">
-        <button type="button" className="shrine-primary-button" onClick={shoot} disabled={phase !== "idle"}>
-          {phase === "idle" ? "按下快門" : phase === "flash" ? "喀嚓！" : "紀念照已收藏"}
-        </button>
-        {phase === "captured" && <button type="button" className="shrine-ghost-button" onClick={() => setPhase("idle")}>再次拍攝</button>}
+        {phase === "captured"
+          ? <DoneBadge>紀念照已收藏</DoneBadge>
+          : <button type="button" className="shrine-primary-button" onClick={shoot} disabled={phase === "flash"}>
+            {phase === "flash" ? "喀嚓！" : "按下快門"}
+          </button>}
+        {phase === "captured" && <button type="button" className="shrine-ghost-button" onClick={retake}>再次拍攝</button>}
+        {photo && <button type="button" className="shrine-ghost-button" onClick={() => setPreviewOpen(true)}>檢視照片</button>}
       </div>
+      {photo && <a className="shrine-egg-photo-download" href={photo} download="itsukushima-goshuin-photo.png">下載 PNG 紀念照</a>}
     </div>
-    {phase !== "idle" && <div className={`shrine-egg3d-flash ${phase}`} aria-hidden="true" />}
+    {phase === "flash" && <div key={`photo-flash-${flashKey}`} className="shrine-photo-flash" aria-hidden="true" />}
+    {photo && previewOpen && <div className="shrine-photo-preview" role="dialog" aria-modal="true" aria-label="海上大鳥居紀念照預覽" onClick={() => setPreviewOpen(false)}>
+      <figure className="shrine-photo-preview-card" onClick={(event) => event.stopPropagation()}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={photo} alt="嚴島神社海上大鳥居紀念照" />
+        <figcaption>
+          <strong>海上大鳥居紀念照</strong>
+          <small>{mobile ? "長按圖片即可存進手機相簿" : "已自動下載 itsukushima-goshuin-photo.png"}</small>
+        </figcaption>
+        <div className="shrine-photo-preview-actions">
+          <a href={photo} download="itsukushima-goshuin-photo.png">下載 PNG</a>
+          <button type="button" onClick={sharePhoto}>分享照片</button>
+          <button type="button" onClick={() => setPreviewOpen(false)}>關閉</button>
+        </div>
+      </figure>
+    </div>}
   </>;
+}
+
+/** 觸發瀏覽器下載 PNG；手機與電腦共用同一段邏輯。 */
+function downloadPhoto(dataUrl: string) {
+  if (typeof document === "undefined") return;
+  const anchor = document.createElement("a");
+  anchor.href = dataUrl;
+  anchor.download = "itsukushima-goshuin-photo.png";
+  anchor.rel = "noopener";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
 }
 
 // ---------------------------------------------------------------- dispatcher
@@ -1184,7 +1569,7 @@ export default function ShrineEggScene(props: ShrineEggSceneProps) {
       case "tie-ribbon": return <TieRibbonEgg shrine={props.shrine} finished={props.finished} onFinish={props.onFinish} />;
       case "climb-view": return <ClimbViewEgg shrine={props.shrine} appearance={props.appearance} finished={props.finished} onFinish={props.onFinish} onOpenEma={props.onOpenEma} />;
       case "four-clap": return <FourClapEgg shrine={props.shrine} appearance={props.appearance} finished={props.finished} onFinish={props.onFinish} />;
-      case "gravel-listen": return <GravelListenEgg shrine={props.shrine} finished={props.finished} onFinish={props.onFinish} />;
+      case "gravel-listen": return <GravelListenEgg shrine={props.shrine} appearance={props.appearance} finished={props.finished} onFinish={props.onFinish} />;
       case "photo-spot": return <PhotoSpotEgg shrine={props.shrine} appearance={props.appearance} finished={props.finished} onFinish={props.onFinish} />;
       default: return null;
     }

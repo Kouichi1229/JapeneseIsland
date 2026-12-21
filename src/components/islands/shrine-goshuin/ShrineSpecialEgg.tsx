@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CharacterAppearance } from "@/types";
 import type { ShrineCultureItem } from "@/features/culture/types";
 import ShrineEggScene from "./ShrineEggScene";
@@ -40,6 +40,11 @@ export default function ShrineSpecialEgg({
   const egg = shrine.scene.specialEgg;
   const [finished, setFinished] = useState(completed);
   const [triviaOpen, setTriviaOpen] = useState(false);
+  const triviaTimer = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (triviaTimer.current) window.clearTimeout(triviaTimer.current);
+  }, []);
 
   // 完成後外層會把 completed 設為 true；此時不能順手關掉剛彈出的知識卡。
   useEffect(() => {
@@ -59,7 +64,9 @@ export default function ShrineSpecialEgg({
     if (finished) return;
     setFinished(true);
     // 籤筒掉籤後先讓玩家看清楚 3D 籤詩，小知識改由右上角膠囊自行開啟。
-    setTriviaOpen(egg.kind !== "shake-omikuji");
+    if (egg.kind === "shake-omikuji") return;
+    // 四拍手、掛繪馬等收尾動畫需要時間；延後彈出小知識卡，讓最後一拜／蝴蝶結被看見。
+    triviaTimer.current = window.setTimeout(() => setTriviaOpen(true), 1500);
     onComplete();
   };
 

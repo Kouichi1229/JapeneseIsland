@@ -6478,12 +6478,12 @@ html[data-theme="milk-tea"] .shrine-approach-hint-body.is-zh{color:#5C5357}
 .shrine-egg3d-meter{position:relative;width:min(100%,260px);height:10px;border-radius:999px;background:#d5e3df;overflow:hidden;border:1px solid #a9c4bd}
 .shrine-egg3d-meter > span{display:block;height:100%;background:linear-gradient(90deg,#7ddc9b,#c9a227);transition:width .06s linear}
 .shrine-egg3d-sweet{position:absolute;top:0;bottom:0;left:37.5%;width:34%;border-left:1px dashed #2b5b3b88;border-right:1px dashed #2b5b3b88}
-.shrine-egg3d-tag{display:inline-flex;align-items:center;justify-content:center;padding:3px 9px;border-radius:999px;border:1px solid #d9c8a6;background:#fffdf4e8;color:#5b4a30;font-size:11px;font-weight:900;white-space:nowrap;box-shadow:0 3px 10px #2c1c0d33}
+.shrine-egg3d-tag{display:inline-flex;align-items:center;justify-content:center;padding:1px 7px;border-radius:999px;border:1px solid #d9c8a6;background:#fffdf4e8;color:#5b4a30;font-size:7px;font-weight:900;white-space:nowrap;box-shadow:0 2px 6px #2c1c0d26}
 .shrine-egg3d-tag.is-dark{background:#1b1410d9;color:#ffe9c9;border-color:#ffffff2e}
 .shrine-egg3d-fortune{display:flex;gap:2px;align-items:center;justify-content:center;padding:4px 8px;border-radius:8px;background:#fdfaf2e8;border:1px solid #cfe0e6;color:#1f5a70;font-size:19px;font-weight:900;line-height:1;font-family:var(--font-jp,inherit)}
 .shrine-egg3d-fortune b{opacity:0;transform:translateY(6px) scale(.82);transition:opacity .5s ease,transform .5s ease}
 .shrine-egg3d-fortune.soaking b,.shrine-egg3d-fortune.revealed b{opacity:1;transform:none;animation:shrine-paper-rise .7s ease both}
-.shrine-egg3d-poem{padding:8px 12px;border-radius:10px;background:#fffdf2e8;border:1px solid #d9c8a6;color:#5b4a30;font-size:12px;font-weight:800;line-height:1.5;text-align:center;white-space:nowrap}
+.shrine-egg3d-poem{padding:5px 9px;border-radius:8px;background:#fffdf2e8;border:1px solid #d9c8a6;color:#5b4a30;font-size:7px;font-weight:800;line-height:1.45;text-align:center;white-space:nowrap}
 .shrine-egg3d-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:30}
 .shrine-egg3d-flash.flash{animation:shrine-egg-flash .7s ease}
 .shrine-egg3d-flash.captured{opacity:0}
@@ -7005,6 +7005,8 @@ html[data-theme="milk-tea"] .shrine-approach-hint-body.is-zh{color:#5C5357}
   text-overflow:ellipsis;
   max-width:min(52vw,240px);
   flex-direction:row!important;
+  font-size:7px;
+  padding:1px 7px;
 }
 
 /* --- 玉砂利三處音景：改成橫向小膠囊，避免大按鈕蓋住 3D 正宮 --- */
@@ -7137,4 +7139,357 @@ html[data-theme="milk-tea"] .shrine-approach-hint-body.is-zh{color:#5C5357}
   line-height:1.25;
   white-space:normal;
   text-align:center;
+}
+
+/* ==================================================================
+ * 2026-12-21 彩蛋互動回饋、嚴島神社拍照存檔與手機橫向一屏排版
+ * 1. 已完成狀態一律改為霧面柔綠徽章，不再使用亮黃色可點擊按鈕。
+ * 2. 嚴島神社快門閃光、PNG 下載與手機預覽小卡。
+ * 3. 五十音島手機橫向補回「五十音總表」「字帖練習」一屏排版。
+ * ================================================================== */
+
+/* --- 已完成徽章：霧面柔綠、無外框高光，附勾選 SVG --- */
+.shrine-egg-done-badge{
+  appearance:none;
+  -webkit-appearance:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:7px 16px;
+  min-height:38px;
+  border-radius:999px;
+  border:1px solid #9dc4ae;
+  background:linear-gradient(180deg,#e9f4ec,#d6e8dc);
+  color:#2f5a41;
+  font-weight:900;
+  font-size:.78rem;
+  line-height:1.2;
+  box-shadow:none;
+  text-shadow:none;
+  cursor:default;
+}
+.shrine-egg-done-badge svg{flex:none;color:#3f7d59}
+.shrine-egg-done-badge:disabled,
+.shrine-egg-done-badge[disabled]{
+  opacity:1;
+  color:#2f5a41;
+  background:linear-gradient(180deg,#e9f4ec,#d6e8dc);
+  border:1px solid #9dc4ae;
+  cursor:default;
+}
+.shrine-egg-hud .shrine-egg-done-badge,
+.shrine-egg-stage-bar .shrine-egg-done-badge{
+  background:linear-gradient(180deg,#e9f4ec,#d6e8dc);
+  border:1px solid #9dc4ae;
+  color:#2f5a41;
+}
+.shrine-egg-hud .shrine-egg-done-badge span,
+.shrine-egg-stage-bar .shrine-egg-done-badge span{white-space:nowrap}
+@media (orientation:landscape) and (max-height:540px){
+  .shrine-egg-done-badge{min-height:32px;padding:5px 12px;font-size:.7rem;gap:4px}
+}
+
+/* --- 玉砂利完成狀態：勾選圖示與文字同列 --- */
+.shrine-egg-hud .shrine-egg-listen-button strong{display:inline-flex;align-items:center;gap:3px}
+.shrine-egg-hud .shrine-egg-listen-button strong svg{flex:none;color:#2f7a4c}
+
+/* --- 嚴島神社快門：全畫面白色閃光 --- */
+.shrine-photo-flash{
+  position:fixed;
+  inset:0;
+  z-index:120;
+  background:#fff;
+  pointer-events:none;
+  animation:shrine-photo-flash .46s ease-out;
+}
+@keyframes shrine-photo-flash{0%{opacity:0}10%{opacity:1}100%{opacity:0}}
+
+.shrine-egg-photo-download{
+  pointer-events:auto;
+  font-size:.68rem;
+  font-weight:800;
+  color:#ffe9c9;
+  text-decoration:underline;
+  text-underline-offset:2px;
+}
+
+/* --- 手機拍照後預覽小卡：可長按存進相簿或系統分享 --- */
+.shrine-photo-preview{
+  position:fixed;
+  inset:0;
+  z-index:130;
+  display:grid;
+  place-items:center;
+  padding:16px;
+  background:rgba(4,18,26,.92);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+}
+.shrine-photo-preview-card{
+  margin:0;
+  display:grid;
+  gap:8px;
+  max-width:min(92vw,420px);
+  max-height:88dvh;
+  padding:12px;
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,.18);
+  background:#0e1d26;
+  color:#f3e8d3;
+  box-shadow:0 24px 60px rgba(0,0,0,.5);
+}
+.shrine-photo-preview-card img{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:54dvh;
+  object-fit:contain;
+  border-radius:10px;
+  background:#000;
+  -webkit-touch-callout:default;
+  user-select:auto;
+}
+.shrine-photo-preview-card figcaption{display:grid;gap:2px;text-align:center}
+.shrine-photo-preview-card strong{font-size:.86rem;color:#ffe9c9}
+.shrine-photo-preview-card small{font-size:.68rem;color:#c9d8d4}
+.shrine-photo-preview-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.shrine-photo-preview-actions a,
+.shrine-photo-preview-actions button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:36px;
+  padding:6px 14px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.08);
+  color:#f3e8d3;
+  font-size:.74rem;
+  font-weight:900;
+  text-decoration:none;
+}
+.shrine-photo-preview-actions button:last-child{background:#e6b45c;border-color:#e6b45c;color:#3d2c00}
+@media (orientation:landscape) and (max-height:540px){
+  .shrine-photo-preview{padding:8px}
+  .shrine-photo-preview-card{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;max-width:min(94vw,720px)}
+  .shrine-photo-preview-card img{grid-row:1 / span 2;max-height:78dvh}
+  .shrine-photo-preview-card figcaption{grid-column:2}
+  .shrine-photo-preview-actions{grid-column:2;flex-direction:column}
+}
+
+/* --- 神社島左上「切換神社 (4/8)｜神社名」膠囊：置中對齊不擠壓 --- */
+@media (max-width:900px){
+  .shrine-mobile-hud .shrine-hud-pill{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    padding:5px 11px;
+    font-size:.7rem;
+    line-height:1.15;
+    min-height:34px;
+    text-align:center;
+    white-space:nowrap;
+    max-width:min(46vw,190px);
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .shrine-mobile-hud .shrine-hud-pill.is-accent{flex:none;max-width:min(52vw,210px)}
+  .shrine-mobile-hud .shrine-hud-pill svg{flex:none}
+}
+@media (orientation:landscape) and (max-height:540px){
+  .shrine-mobile-hud .shrine-hud-pill{padding:4px 9px;font-size:.64rem;min-height:30px}
+  .shrine-mobile-hud .shrine-hud-row{gap:5px}
+}
+
+/* --- 彩蛋舞台頂部標題：手機版加高標題列，避免日文與中文副標被裁切 --- */
+@media (max-width:520px){
+  .shrine-egg-stage{height:100%;max-height:100dvh}
+  .shrine-egg-stage-top{
+    min-height:calc(60px + env(safe-area-inset-top));
+    padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 10px calc(14px + env(safe-area-inset-left));
+    align-items:center;
+  }
+  .shrine-egg-stage-head{overflow:visible}
+  .shrine-egg-stage-head{padding-right:46px}
+  .shrine-egg-stage-head h2{font-size:.92rem;line-height:1.34;gap:6px;align-items:center}
+  .shrine-egg-stage-head h2 small{font-size:.64rem}
+  .shrine-egg-shrine{font-size:.64rem;line-height:1.3}
+  .shrine-egg-stage-close{width:34px;height:34px;font-size:21px}
+}
+@media (orientation:landscape) and (max-height:540px){
+  .shrine-egg-stage{height:100%;max-height:100dvh}
+  .shrine-egg-stage-top{
+    min-height:calc(50px + env(safe-area-inset-top));
+    padding:calc(11px + env(safe-area-inset-top)) calc(52px + env(safe-area-inset-right)) 8px calc(14px + env(safe-area-inset-left));
+    align-items:center;
+  }
+  .shrine-egg-stage-head{overflow:visible}
+  .shrine-egg-stage-head{padding-right:0}
+  .shrine-egg-stage-head h2{font-size:.84rem;line-height:1.32;align-items:center;flex-wrap:nowrap;overflow:hidden}
+  .shrine-egg-stage-head h2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .shrine-egg-stage-head h2 small{font-size:.6rem;flex:none;white-space:nowrap}
+  .shrine-egg-stage-close{
+    position:absolute;
+    top:calc(8px + env(safe-area-inset-top));
+    right:calc(10px + env(safe-area-inset-right));
+    width:30px;height:30px;font-size:19px;
+  }
+}
+
+/* --- 五十音島手機橫向：一屏免捲動的總表與字帖 --- */
+.kana-ls{
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  max-height:100%;
+  overflow:hidden;
+  width:100%;
+}
+.kana-ls > *{flex:1 1 auto;min-height:0}
+.kana-chart-section.is-kana-landscape{
+  margin:0;
+  padding:0;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  gap:5px;
+  background:transparent;
+  border:0;
+  border-radius:0;
+}
+.kana-chart-section.is-kana-landscape .kana-chart-header,
+.kana-chart-section.is-kana-landscape .kana-view-tabs,
+.kana-chart-section.is-kana-landscape .kana-chart-footnote,
+.kana-chart-section.is-kana-landscape .kana-audio-hint{display:none}
+.kana-chart-section.is-kana-landscape .kana-tab-row,
+.kana-chart-section.is-kana-landscape .kana-mode-row{margin:0;gap:4px;flex:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.kana-chart-section.is-kana-landscape .kana-tab-row::-webkit-scrollbar,
+.kana-chart-section.is-kana-landscape .kana-mode-row::-webkit-scrollbar{display:none}
+.kana-chart-section.is-kana-landscape .kana-tab,
+.kana-chart-section.is-kana-landscape .kana-mode{padding:3px 9px;font-size:.6rem;font-weight:800;white-space:nowrap;border-radius:999px}
+.kana-chart-section.is-kana-landscape .kana-layout{
+  grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
+  gap:8px;
+  margin:0;
+  flex:1;
+  min-height:0;
+}
+.kana-chart-section.is-kana-landscape .kana-rows{overflow-y:auto;gap:3px;align-content:start;padding-right:2px;overscroll-behavior:contain}
+.kana-chart-section.is-kana-landscape .kana-row{grid-template-columns:22px minmax(0,1fr);gap:3px}
+.kana-chart-section.is-kana-landscape .kana-row-label{font-size:.52rem}
+.kana-chart-section.is-kana-landscape .kana-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.kana-chart-section.is-kana-landscape .kana-cell{min-height:0;height:25px;padding:0;border-radius:6px}
+.kana-chart-section.is-kana-landscape .kana-primary{font-size:.86rem;line-height:1}
+.kana-chart-section.is-kana-landscape .kana-secondary{font-size:.5rem;line-height:1}
+.kana-chart-section.is-kana-landscape .kana-cell small{font-size:.46rem;line-height:1}
+.kana-chart-section.is-kana-landscape .kana-origin-card{
+  padding:8px;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  border-radius:12px;
+}
+.kana-chart-section.is-kana-landscape .kana-origin-card h3{font-size:1.05rem;margin:0}
+.kana-chart-section.is-kana-landscape .kana-origin-card>p{margin:0 0 4px;font-size:.6rem}
+.kana-chart-section.is-kana-landscape .origin-comparison{gap:5px}
+.kana-chart-section.is-kana-landscape .origin-comparison section{padding:6px;border-radius:8px}
+.kana-chart-section.is-kana-landscape .origin-comparison h4{font-size:.6rem}
+.kana-chart-section.is-kana-landscape .origin-comparison p,
+.kana-chart-section.is-kana-landscape .origin-formula,
+.kana-chart-section.is-kana-landscape .origin-reading{font-size:.56rem;line-height:1.4;margin:2px 0}
+.kana-chart-section.is-kana-landscape .kana-origin-actions{display:flex;gap:5px;margin-top:4px}
+.kana-chart-section.is-kana-landscape .kana-origin-actions .tag{flex:1;min-height:30px;font-size:.62rem;padding:4px 6px}
+
+.kana-writing.is-kana-landscape{
+  margin:0;
+  padding:6px 8px;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  min-height:0;
+  overflow:hidden;
+  border-radius:12px;
+}
+.kana-writing.is-kana-landscape .kana-writing-head{display:none}
+.kana-writing.is-kana-landscape .kana-writing-toolbar{margin:0;flex:none;gap:6px;justify-content:space-between}
+.kana-writing.is-kana-landscape .kana-writing-toggle,
+.kana-writing.is-kana-landscape .kana-writing-progress{font-size:.6rem;padding:3px 9px;min-height:0}
+.kana-writing.is-kana-landscape .kana-writing-body{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:10px;
+  flex:1;
+  min-height:0;
+  align-items:stretch;
+}
+.kana-writing.is-kana-landscape .kana-writing-stage{
+  max-width:none;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  justify-self:stretch;
+}
+.kana-writing.is-kana-landscape .kana-writing-kana{margin-bottom:2px;gap:6px}
+.kana-writing.is-kana-landscape .kana-writing-kana strong{font-size:1rem}
+.kana-writing.is-kana-landscape .kana-writing-kana span{font-size:.6rem}
+.kana-writing.is-kana-landscape .kana-writing-kana em{font-size:.55rem}
+.kana-writing.is-kana-landscape .kana-writing-canvas{
+  flex:1;
+  width:auto;
+  max-width:100%;
+  height:100%;
+  min-height:0;
+  aspect-ratio:1 / 1;
+  margin:0 auto;
+  border-radius:10px;
+}
+.kana-writing.is-kana-landscape .kana-writing-side{
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  gap:6px;
+  padding-right:2px;
+}
+.kana-writing.is-kana-landscape .kana-writing-order{
+  display:grid;
+  gap:2px;
+  padding:6px 8px;
+  border-radius:9px;
+  border:1px solid #4b6077;
+  background:#12202e;
+  color:#cbd5e1;
+  font-size:.58rem;
+  line-height:1.4;
+}
+.kana-writing.is-kana-landscape .kana-writing-order b{color:#f6d68a;font-size:.66rem}
+.kana-writing.is-kana-landscape .kana-writing-actions{gap:5px}
+.kana-writing.is-kana-landscape .kana-writing-actions button{font-size:.62rem;padding:5px 8px;border-radius:8px}
+.kana-writing.is-kana-landscape .kana-writing-picker{
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  gap:3px;
+  max-height:none;
+  padding:5px;
+  flex:none;
+}
+.kana-writing.is-kana-landscape .kana-writing-picker button{min-height:28px;border-radius:6px;padding:1px}
+.kana-writing.is-kana-landscape .kana-writing-picker button strong{font-size:.72rem}
+.kana-writing.is-kana-landscape .kana-writing-picker button small{font-size:.44rem}
+.kana-writing.is-kana-landscape .kana-writing-hint{font-size:.56rem;line-height:1.4;min-height:0}
+
+/* --- 冒險者護照：手機橫向鎖定 100dvh，隱藏站台導覽與頁尾，避免出現垂直捲軸 --- */
+@media (orientation:landscape) and (max-height:600px){
+  body:has(.progress-shell){overflow:hidden;height:100dvh}
+  body:has(.progress-shell) .site-nav,
+  body:has(.progress-shell) .site-footer{display:none!important}
+  .progress-handheld-panel{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+}
+
+/* --- 手機橫向頂部切換列：五十音島多兩個分頁時可橫向滑動，不擠壓變形 --- */
+.island-ls-tabs{overflow-x:auto;scrollbar-width:none}
+.island-ls-tabs::-webkit-scrollbar{display:none}
+@media (orientation:landscape) and (max-height:540px){
+  .island-ls-tab{padding:4px 9px;font-size:.62rem}
 }
