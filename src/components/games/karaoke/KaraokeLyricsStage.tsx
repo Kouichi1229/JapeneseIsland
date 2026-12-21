@@ -1,0 +1,173 @@
+'use client';
+
+/**
+ * 歌詞舞台：目前句自動置中的歌詞列表、振假名顯示、單字鍍金與文法膠囊。
+ * 只負責呈現，播放時間與判定結果由 KaraokeGame 傳入。
+ */
+
+import type { CSSProperties, RefObject } from 'react';
+import { GameIcon } from '../../ui/GameIcons';
+import { parseFurigana, toHiragana, type KaraokeLine, type KaraokeSong } from '../../../data/karaokeSongs';
+import { clamp, formatTime } from './karaokeChart';
+import type { NoteBurst } from './karaokeTypes';
+
+function LyricsLine({
+  line,
+  index,
+  active,
+  progress,
+  showFurigana,
+  matched,
+  expanded,
+  onToggleCapsule,
+  onSeek,
+  bursts,
+  activeRef,
+}: {
+  line: KaraokeLine;
+  index: number;
+  active: boolean;
+  progress: number;
+  showFurigana: boolean;
+  matched: number[];
+  expanded: string | null;
+  onToggleCapsule: (key: string) => void;
+  onSeek: (index: number) => void;
+  bursts: NoteBurst[];
+  activeRef: RefObject<HTMLElement>;
+}) {
+  const segments = parseFurigana(line.jp);
+  return <article
+    ref={active ? activeRef : undefined}
+    className={`karaoke-line ${active ? 'active' : ''} ${matched.length === line.words.length ? 'sung' : ''}`}
+    onClick={() => onSeek(index)}
+    role="button"
+    tabIndex={0}
+    onKeyDown={(event) => {
+      if (event.key === 'Enter') onSeek(index);
+    }}
+    aria-label={`第 ${index + 1} 句，點擊重聽：${line.zh}`}
+  >
+    <div className="karaoke-line-head">
+      <span className="karaoke-line-time">▶ {formatTime(line.startTime)}</span>
+      {active && <span className="karaoke-line-now">NOW</span>}
+    </div>
+    <div
+      className="karaoke-line-text"
+      style={{ '--karaoke-fill': `${Math.round((active ? progress : 0) * 100)}%` } as CSSProperties}
+    >
+      {segments.map((segment, segmentIndex) => segment.ruby && showFurigana
+        ? <ruby key={segmentIndex}>{segment.text}<rt>{segment.ruby}</rt></ruby>
+        : <span key={segmentIndex}>{segment.text}</span>)}
+    </div>
+    {active && <div
+      className={`karaoke-line-progress ${progress >= 0.8 ? 'is-gold' : ''}`}
+      aria-hidden="true"
+    >
+      <i style={{ width: `${Math.round(clamp(progress) * 100)}%` }} />
+    </div>}
+    <p className="karaoke-line-zh">{line.zh}</p>
+    <div className="karaoke-word-row">
+      {line.words.map((word, wordIndex) => {
+        const showReading = toHiragana(word.jp) !== word.kana;
+        return <span
+          key={`${word.jp}-${wordIndex}`}
+          className={`karaoke-word font-jp ${matched.includes(wordIndex) ? 'is-gold' : ''}`}
+          lang="ja"
+        >
+          {matched.includes(wordIndex) ? <GameIcon name="sparkle" size={11} /> : null}
+          {showReading
+            ? <ruby>{word.jp}<rt>{word.kana}</rt></ruby>
+            : word.jp}
+        </span>;
+      })}
+      {bursts.filter((burst) => burst.line === index).map((burst) => <span
+        key={burst.id}
+        className="karaoke-note-burst"
+        style={{ left: `${8 + (burst.word % 6) * 14}%` }}
+      >{burst.char}</span>)}
+    </div>
+    <div className="karaoke-capsule-row">
+      {line.capsules.map((capsule, capsuleIndex) => {
+        const key = `${index}-${capsuleIndex}`;
+        return <div key={key} className={`karaoke-capsule ${expanded === key ? 'open' : ''}`}>
+          <button type="button" onClick={(event) => { event.stopPropagation(); onToggleCapsule(key); }}>
+            <span className={`karaoke-capsule-level level-${capsule.level.toLowerCase()}`}>{capsule.level}</span>
+            <b lang="ja" className="font-jp">{capsule.term}</b>
+          </button>
+          {expanded === key && <p>
+            <span className="karaoke-capsule-reading">読み：<span className="font-jp" lang="ja">{capsule.reading}</span></span>
+            {capsule.explanation}
+          </p>}
+        </div>;
+      })}
+    </div>
+  </article>;
+}
+
+export function FuriganaText({ line, showFurigana }: { line: KaraokeLine; showFurigana: boolean }) {
+  return <>{parseFurigana(line.jp).map((segment, index) => (segment.ruby && showFurigana
+    ? <ruby key={index}>{segment.text}<rt>{segment.ruby}</rt></ruby>
+    : <span key={index}>{segment.text}</span>))}</>;
+}
+
+/** 歌詞欄：整首進度條 + 可點擊重播的歌詞列表 */
+export function KaraokeLyricsStage({
+  song,
+  activeIndex,
+  lineProgress,
+  showFurigana,
+  matchedWords,
+  expanded,
+  onToggleCapsule,
+  onSeek,
+  bursts,
+  activeRef,
+  currentTime,
+  offset,
+  combo,
+  segmentProgress,
+}: {
+  song: KaraokeSong;
+  activeIndex: number;
+  lineProgress: number;
+  showFurigana: boolean;
+  matchedWords: Record<number, number[]>;
+  expanded: string | null;
+  onToggleCapsule: (key: string) => void;
+  onSeek: (index: number) => void;
+  bursts: NoteBurst[];
+  activeRef: RefObject<HTMLElement>;
+  currentTime: number;
+  offset: number;
+  combo: number;
+  segmentProgress: number;
+}) {
+  return <div className="karaoke-lyrics-column">
+    <div className="karaoke-progress">
+      <div className="karaoke-progress-track">
+        <i style={{ width: `${Math.round(segmentProgress * 100)}%` }} />
+      </div>
+      <span>
+        第 {activeIndex + 1 > 0 ? activeIndex + 1 : '–'} / {song.lines.length} 句 · COMBO {combo}
+        {' · '}{formatTime(currentTime + offset)} / {formatTime(song.lines[song.lines.length - 1].endTime)}
+      </span>
+    </div>
+    <div className="karaoke-lyrics">
+      {song.lines.map((entry, index) => <LyricsLine
+        key={`${song.id}-${index}`}
+        line={entry}
+        index={index}
+        active={index === activeIndex}
+        progress={lineProgress}
+        showFurigana={showFurigana}
+        matched={matchedWords[index] ?? []}
+        expanded={expanded}
+        onToggleCapsule={onToggleCapsule}
+        onSeek={onSeek}
+        bursts={bursts}
+        activeRef={activeRef}
+      />)}
+    </div>
+  </div>;
+}

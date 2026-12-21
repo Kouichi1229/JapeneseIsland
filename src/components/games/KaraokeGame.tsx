@@ -1,27 +1,33 @@
 'use client';
 
+/**
+ * 卡拉 OK 遊戲的流程控制器。
+ *
+ * 只負責播放狀態、判定流程與輸入事件；其餘職責拆到 `./karaoke/`：
+ * - 純資料與純函式：`karaokeChart`（譜面、時間軸）、`karaokeVoice`（發音比對）
+ * - 播放引擎：`useKaraokePlayer`（YouTube 播放器、內建導唱時鐘）
+ * - 瀏覽器整合：`karaokePlayer`（API 載入、前奏緩衝常數）
+ * - 畫面：`KaraokeSongSelect`、`KaraokeLyricsStage`、`KaraokeFallingBoard`、
+ *   `KaraokeVoicePanel`、`KaraokeControls`、`KaraokeDesktopStage`、
+ *   `KaraokeMobileStage`、`KaraokeResultPanel`
+ *
+ * 對外介面（props 與匯出位置）維持不變，`KaraokeIslandWalk` 不需修改。
+ */
+
 import {
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type FormEvent,
-  type MutableRefObject,
-  type RefObject,
 } from 'react';
 import { GameIcon } from '../ui/GameIcons';
 import {
-  KARAOKE_ERAS,
-  KARAOKE_LEVELS,
   karaokeSongs,
-  parseFurigana,
   parseYouTubeVideoId,
-  toHiragana,
   type KaraokeEra,
   type KaraokeLevel,
-  type KaraokeLine,
   type KaraokeSong,
 } from '../../data/karaokeSongs';
 import {
@@ -33,7 +39,6 @@ import {
   saveKaraokeRecord,
   type KaraokeRecordMap,
 } from '../../utils/karaokeIsland';
-import { startKaraokeBacking, type KaraokeBacking } from '../../utils/karaokeAudio';
 import {
   playKaraokeNote,
   playKaraokeVictory,
@@ -43,514 +48,49 @@ import {
   playWordMiss,
 } from '../../utils/soundEffects';
 import { useBgm } from '../audio/BgmManager';
-
-type Screen = 'library' | 'play' | 'result';
-type PlayMode = 'voice' | 'rhythm';
-type VoicePhase = 'idle' | 'demo' | 'follow' | 'cleared';
-type PlayerStatus = 'idle' | 'loading' | 'ready' | 'error';
-/** 朗讀模式每次換句時的定位狀態，settled 之前不判斷 endTime */
-type VoiceSeekLock = { index: number; target: number; requestedAt: number; attempts: number };
-
-type SpeechResultLike = { isFinal: boolean; length: number; [index: number]: { transcript: string } };
-type SpeechEventLike = { resultIndex: number; results: { length: number; [index: number]: SpeechResultLike } };
-type SpeechRecognitionLike = {
-  lang: string;
-  continuous: boolean;
-  interimResults: boolean;
-  start: () => void;
-  stop: () => void;
-  abort?: () => void;
-  onresult: ((event: SpeechEventLike) => void) | null;
-  onerror: ((event: { error: string }) => void) | null;
-  onend: (() => void) | null;
-};
-
-type YouTubePlayer = {
-  playVideo: () => void;
-  pauseVideo: () => void;
-  seekTo: (seconds: number, allowSeekAhead: boolean) => void;
-  getCurrentTime: () => number;
-  getPlayerState: () => number;
-  setVolume: (volume: number) => void;
-  destroy: () => void;
-};
-
-type YouTubePlayerEvent = { data: number; target: YouTubePlayer };
-
-type YouTubePlayerOptions = {
-  videoId: string;
-  playerVars?: Record<string, string | number>;
-  events?: {
-    onReady?: () => void;
-    onStateChange?: (event: YouTubePlayerEvent) => void;
-    onError?: (event: YouTubePlayerEvent) => void;
-  };
-};
-
-type YouTubeApi = {
-  Player: new (element: HTMLElement, options: YouTubePlayerOptions) => YouTubePlayer;
-};
-
-declare global {
-  interface Window {
-    YT?: YouTubeApi;
-    onYouTubeIframeAPIReady?: () => void;
-  }
-}
-
-const YOUTUBE_API_SRC = 'https://www.youtube.com/iframe_api';
-/** 進場後先播前奏，第一句歌詞前 2 秒開始，讓玩家有準備時間 */
-const LEAD_IN_SECONDS = 2;
-/** 朗讀模式要從句首精準示範，不套用音遊的前奏緩衝；歌曲可用 leadInSeconds 覆寫 */
-const leadInFor = (playMode: PlayMode, songLeadIn?: number) => (playMode === 'voice' ? 0 : songLeadIn ?? LEAD_IN_SECONDS);
-let youTubeApiPromise: Promise<YouTubeApi> | null = null;
-
-/** 載入（或重用）YouTube IFrame Player API */
-function loadYouTubeApi(): Promise<YouTubeApi> {
-  if (typeof window === 'undefined') return Promise.reject(new Error('no window'));
-  if (window.YT?.Player) return Promise.resolve(window.YT);
-  if (youTubeApiPromise) return youTubeApiPromise;
-  youTubeApiPromise = new Promise<YouTubeApi>((resolve, reject) => {
-    const timeout = window.setTimeout(() => reject(new Error('YouTube API timeout')), 8000);
-    const previous = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => {
-      previous?.();
-      window.clearTimeout(timeout);
-      if (window.YT?.Player) resolve(window.YT);
-      else reject(new Error('YouTube API unavailable'));
-    };
-    if (!document.querySelector(`script[src="${YOUTUBE_API_SRC}"]`)) {
-      const script = document.createElement('script');
-      script.src = YOUTUBE_API_SRC;
-      script.async = true;
-      script.onerror = () => {
-        window.clearTimeout(timeout);
-        reject(new Error('YouTube script blocked'));
-      };
-      document.head.appendChild(script);
-    }
-  });
-  youTubeApiPromise.catch(() => {
-    youTubeApiPromise = null;
-  });
-  return youTubeApiPromise;
-}
-
-function getSpeechCtor(): (new () => SpeechRecognitionLike) | null {
-  if (typeof window === 'undefined') return null;
-  const scope = window as unknown as {
-    SpeechRecognition?: new () => SpeechRecognitionLike;
-    webkitSpeechRecognition?: new () => SpeechRecognitionLike;
-  };
-  return scope.SpeechRecognition ?? scope.webkitSpeechRecognition ?? null;
-}
-
-const VOICE_PASS_THRESHOLD = 0.65;
-/** 跟讀最短秒數；長句會依歌詞長度自動加長（見 followSecondsFor） */
-const FOLLOW_SECONDS = 6;
-const FOLLOW_MAX_SECONDS = 11;
-/** 尾音容許時間：句尾多留一點原唱尾韻，不讓最後一個音被硬切 */
-const VOICE_TAIL_SECONDS = 0.3;
-/** 朗讀模式定位鎖：seekTo 後等播放器真的落在目標秒數，才開始判斷句尾 */
-const VOICE_SEEK_TOLERANCE = 0.45;
-const VOICE_SEEK_RETRY_MS = 1200;
-const VOICE_SEEK_MAX_ATTEMPTS = 3;
-/** 朗讀模式煞車點：句尾（含尾音餘裕）後才暫停，讓最後一個音自然收尾 */
-const VOICE_BRAKE_MARGIN = -VOICE_TAIL_SECONDS;
-/** getCurrentTime() 與插值預測值的容許誤差；超過即重新校準基準點（seek／緩衝／掉幀） */
-const SMOOTH_RECALIBRATE_SECONDS = 0.15;
-/** 原始秒數取樣間隔：兩次取樣之間純靠插值，避免每幀都呼叫 iframe API */
-const SMOOTH_RAW_POLL_MS = 120;
-
-function clamp(value: number, min = 0, max = 1) {
-  return Math.min(max, Math.max(min, value));
-}
-
-/** 跟讀秒數隨句子長度增加，長句可從容唱完尾音；短句至少 6 秒。 */
-function followSecondsFor(line?: KaraokeLine | null) {
-  const span = line ? line.endTime - line.startTime : 0;
-  return clamp(span + 3, FOLLOW_SECONDS, FOLLOW_MAX_SECONDS);
-}
-
-function levenshtein(a: string, b: string) {
-  if (a === b) return 0;
-  if (!a.length) return b.length;
-  if (!b.length) return a.length;
-  let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
-  for (let i = 1; i <= a.length; i += 1) {
-    const current = [i];
-    for (let j = 1; j <= b.length; j += 1) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      current[j] = Math.min(current[j - 1] + 1, previous[j] + 1, previous[j - 1] + cost);
-    }
-    previous = current;
-  }
-  return previous[b.length];
-}
-
-/** 平假名模糊比對：0～1，容忍漏字、增字與同音誤判 */
-function hiraganaSimilarity(heard: string, expected: string) {
-  if (!heard || !expected) return 0;
-  if (heard === expected || heard.includes(expected)) return 1;
-  if (expected.includes(heard)) return heard.length / expected.length;
-  let best = 1 - levenshtein(heard, expected) / Math.max(heard.length, expected.length);
-  const target = expected.length;
-  for (let start = 0; start + target <= heard.length; start += 1) {
-    best = Math.max(best, 1 - levenshtein(heard.slice(start, start + target), expected) / target);
-  }
-  return Math.max(0, best);
-}
-
-/** 把辨識結果中的正確漢字換成該句振假名，讓漢字輸出也能比對讀音 */
-function normalizeHeard(raw: string, line: KaraokeLine) {
-  let text = raw.replace(/[。、！？!?,.・\s「」『』]/g, '');
-  const pairs = parseFurigana(line.jp)
-    .filter((segment) => Boolean(segment.ruby))
-    .map((segment) => ({ jp: segment.text, kana: segment.ruby as string }));
-  pairs.sort((a, b) => b.jp.length - a.jp.length);
-  for (const pair of pairs) {
-    text = text.split(pair.jp).join(pair.kana);
-  }
-  return toHiragana(text);
-}
-
-function formatTime(seconds: number) {
-  const safe = Math.max(0, Math.round(seconds));
-  return `${Math.floor(safe / 60)}:${String(safe % 60).padStart(2, '0')}`;
-}
-
-function formatOffset(seconds: number) {
-  const rounded = Number(seconds.toFixed(1));
-  return `${rounded > 0 ? '+' : ''}${rounded.toFixed(1)}s`;
-}
-
-/** 依秒數找出目前歌詞行；超過最後一句時停在最後一句 */
-function resolveLineIndex(lines: KaraokeLine[], seconds: number) {
-  if (!lines.length) return -1;
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index];
-    if (seconds >= line.startTime && seconds < line.endTime) return index;
-  }
-  if (seconds < lines[0].startTime) return -1;
-  if (seconds >= lines[lines.length - 1].endTime) return lines.length - 1;
-  for (let index = lines.length - 1; index >= 0; index -= 1) {
-    if (seconds >= lines[index].startTime) return index;
-  }
-  return -1;
-}
-
-type NoteBurst = { id: number; line: number; word: number; char: string };
-
-const NOTE_CHARS = ['♪', '♫', '♬', '♩'];
-
-/** 下落式單字音 Game：3 軌道、提前 1.8 秒落下 */
-const LANE_COUNT = 3;
-const LANE_KEYS = ['D', 'F', 'J'];
-const FALL_SECONDS = 1.8;
-const PERFECT_WINDOW = 0.18;
-const GREAT_WINDOW = 0.6;
-/** 同一句兩張卡的最小間隔，避免連環轟炸 */
-const MIN_NOTE_GAP = 1.8;
-/** 超過判定窗但仍在這段時間內視為漏接，更久以前的卡片（跳段／切模式）直接略過 */
-const MISS_GRACE = 1.4;
-const KANJI_PATTERN = /[\u4e00-\u9fff々]/;
-
-type FallingNote = {
-  id: string;
-  lineIndex: number;
-  wordIndex: number;
-  lane: number;
-  hitTime: number;
-  jp: string;
-  kana: string;
-};
-
-type NoteResult = 'hit' | 'miss' | 'skip';
-type HitGrade = { id: number; label: 'PERFECT!' | 'GREAT!' | 'MISS'; tone: 'perfect' | 'great' | 'miss' };
-
-/**
- * 單字在該句平假名讀音中的「起始字元索引比例」（startCharIndex / totalKanaLength），
- * 用來把卡片落點對到歌手剛唱出該字第一個音節的瞬間，而不是字尾或字中。
- */
-function wordKanaStartRatio(lineKana: string, wordKana: string) {
-  const kana = toHiragana(lineKana);
-  const target = toHiragana(wordKana);
-  if (!kana || !target) return null;
-  let index = kana.indexOf(target);
-  if (index < 0) {
-    // 「麦わら帽子」這種合併詞在歌詞讀音裡夾了「の」，先去掉の再找一次
-    const compact = target.replace(/の/g, '');
-    index = kana.indexOf(compact);
-  }
-  if (index < 0) index = kana.indexOf(target[0]);
-  if (index < 0) return null;
-  return clamp(index / kana.length, 0, 1);
-}
-
-/** 單字卡提前量：卡片要在歌手「開口」那一刻落到判定線，而不是唱完才掉下來 */
-const HIT_LEAD_SECONDS = 0.2;
-
-/**
- * 依歌詞時間軸把每句的核心單字排成 3 軌道譜面。
- * 每句最多 2 張卡（歌詞資料已精選），落點以單字在整句假名中的起始字元比例計算，
- * 再提前 0.2 秒對齊歌手開口的第一個音節；
- * 玩家設定的 timeOffset 在讀取播放時間時統一套用（readTime() + offset）。
- */
-function buildChart(song: KaraokeSong | null): FallingNote[] {
-  if (!song) return [];
-  const notes: FallingNote[] = [];
-  song.lines.forEach((line, lineIndex) => {
-    const core = line.words.slice(0, 2);
-    if (!core.length) return;
-    const span = Math.max(0.8, line.endTime - line.startTime);
-    core.forEach((word, wordIndex) => {
-      const ratio = wordKanaStartRatio(line.kana, word.kana) ?? wordIndex / core.length;
-      const onset = line.startTime + ratio * span - HIT_LEAD_SECONDS;
-      let hitTime = clamp(onset, line.startTime, line.endTime - 0.15);
-      const previous = wordIndex > 0 ? notes[notes.length - 1] : null;
-      if (previous && hitTime - previous.hitTime < MIN_NOTE_GAP) {
-        hitTime = Math.min(line.endTime - 0.15, previous.hitTime + MIN_NOTE_GAP);
-      }
-      notes.push({
-        id: `${lineIndex}-${wordIndex}`,
-        lineIndex,
-        wordIndex,
-        lane: (lineIndex * 2 + wordIndex) % LANE_COUNT,
-        hitTime,
-        jp: word.jp,
-        kana: word.kana,
-      });
-    });
-  });
-  return notes;
-}
-
-function LyricsLine({
-  line,
-  index,
-  active,
-  progress,
-  showFurigana,
-  matched,
-  expanded,
-  onToggleCapsule,
-  onSeek,
-  bursts,
-  activeRef,
-}: {
-  line: KaraokeLine;
-  index: number;
-  active: boolean;
-  progress: number;
-  showFurigana: boolean;
-  matched: number[];
-  expanded: string | null;
-  onToggleCapsule: (key: string) => void;
-  onSeek: (index: number) => void;
-  bursts: NoteBurst[];
-  activeRef: RefObject<HTMLElement>;
-}) {
-  const segments = parseFurigana(line.jp);
-  return <article
-    ref={active ? activeRef : undefined}
-    className={`karaoke-line ${active ? 'active' : ''} ${matched.length === line.words.length ? 'sung' : ''}`}
-    onClick={() => onSeek(index)}
-    role="button"
-    tabIndex={0}
-    onKeyDown={(event) => {
-      if (event.key === 'Enter') onSeek(index);
-    }}
-    aria-label={`第 ${index + 1} 句，點擊重聽：${line.zh}`}
-  >
-    <div className="karaoke-line-head">
-      <span className="karaoke-line-time">▶ {formatTime(line.startTime)}</span>
-      {active && <span className="karaoke-line-now">NOW</span>}
-    </div>
-    <div
-      className="karaoke-line-text"
-      style={{ '--karaoke-fill': `${Math.round((active ? progress : 0) * 100)}%` } as CSSProperties}
-    >
-      {segments.map((segment, segmentIndex) => segment.ruby && showFurigana
-        ? <ruby key={segmentIndex}>{segment.text}<rt>{segment.ruby}</rt></ruby>
-        : <span key={segmentIndex}>{segment.text}</span>)}
-    </div>
-    {active && <div
-      className={`karaoke-line-progress ${progress >= 0.8 ? 'is-gold' : ''}`}
-      aria-hidden="true"
-    >
-      <i style={{ width: `${Math.round(clamp(progress) * 100)}%` }} />
-    </div>}
-    <p className="karaoke-line-zh">{line.zh}</p>
-    <div className="karaoke-word-row">
-      {line.words.map((word, wordIndex) => {
-        const showReading = toHiragana(word.jp) !== word.kana;
-        return <span
-          key={`${word.jp}-${wordIndex}`}
-          className={`karaoke-word font-jp ${matched.includes(wordIndex) ? 'is-gold' : ''}`}
-          lang="ja"
-        >
-          {matched.includes(wordIndex) ? <GameIcon name="sparkle" size={11} /> : null}
-          {showReading
-            ? <ruby>{word.jp}<rt>{word.kana}</rt></ruby>
-            : word.jp}
-        </span>;
-      })}
-      {bursts.filter((burst) => burst.line === index).map((burst) => <span
-        key={burst.id}
-        className="karaoke-note-burst"
-        style={{ left: `${8 + (burst.word % 6) * 14}%` }}
-      >{burst.char}</span>)}
-    </div>
-    <div className="karaoke-capsule-row">
-      {line.capsules.map((capsule, capsuleIndex) => {
-        const key = `${index}-${capsuleIndex}`;
-        return <div key={key} className={`karaoke-capsule ${expanded === key ? 'open' : ''}`}>
-          <button type="button" onClick={(event) => { event.stopPropagation(); onToggleCapsule(key); }}>
-            <span className={`karaoke-capsule-level level-${capsule.level.toLowerCase()}`}>{capsule.level}</span>
-            <b lang="ja" className="font-jp">{capsule.term}</b>
-          </button>
-          {expanded === key && <p>
-            <span className="karaoke-capsule-reading">読み：<span className="font-jp" lang="ja">{capsule.reading}</span></span>
-            {capsule.explanation}
-          </p>}
-        </div>;
-      })}
-    </div>
-  </article>;
-}
-
-function FuriganaText({ line, showFurigana }: { line: KaraokeLine; showFurigana: boolean }) {
-  return <>{parseFurigana(line.jp).map((segment, index) => (segment.ruby && showFurigana
-    ? <ruby key={index}>{segment.text}<rt>{segment.ruby}</rt></ruby>
-    : <span key={index}>{segment.text}</span>))}</>;
-}
-
-/** 3 軌道下落區：手機與桌機共用，只差外層高度樣式 */
-function FallingBoard({
-  chart,
-  noteResults,
-  stageRef,
-  noteRefs,
-  hitGrade,
-  combo,
-  lanePulse,
-  onHitLane,
-  className,
-}: {
-  chart: FallingNote[];
-  noteResults: Record<string, NoteResult>;
-  stageRef: MutableRefObject<HTMLDivElement | null>;
-  noteRefs: MutableRefObject<Record<string, HTMLDivElement | null>>;
-  hitGrade: HitGrade | null;
-  combo: number;
-  lanePulse: { lane: number; id: number } | null;
-  onHitLane: (lane: number) => void;
-  className?: string;
-}) {
-  return <div className={`karaoke-falling ${className ?? ''}`}>
-    <div
-      className="karaoke-falling-notes"
-      ref={stageRef}
-      onPointerDown={(event) => {
-        const rect = event.currentTarget.getBoundingClientRect();
-        const lane = Math.floor(((event.clientX - rect.left) / Math.max(1, rect.width)) * LANE_COUNT);
-        onHitLane(Math.min(LANE_COUNT - 1, Math.max(0, lane)));
-      }}
-    >
-      {chart.map((note) => {
-        const state = noteResults[note.id];
-        const hasKanji = KANJI_PATTERN.test(note.jp);
-        return <div
-          key={note.id}
-          ref={(element) => { noteRefs.current[note.id] = element; }}
-          data-result={state ?? ''}
-          className={`karaoke-falling-note lane-${note.lane} ${hasKanji ? '' : 'is-kana-only'} ${state ?? ''}`}
-          style={{ '--lane': note.lane } as CSSProperties}
-        >
-          <b lang="ja" className="font-jp">{note.jp}</b>
-          {hasKanji && <small lang="ja" className="font-jp">{note.kana}</small>}
-        </div>;
-      })}
-      <span className="karaoke-falling-hitline" aria-hidden="true" />
-      {hitGrade && hitGrade.tone !== 'miss' && <span
-        key={`burst-${hitGrade.id}`}
-        className={`karaoke-hit-burst ${hitGrade.tone}`}
-        aria-hidden="true"
-      />}
-      {hitGrade && <span key={hitGrade.id} className={`karaoke-hit-grade ${hitGrade.tone}`}>{hitGrade.label}</span>}
-      {combo >= 2 && <div key={`combo-${combo}`} className="karaoke-falling-combo"><b>{combo}</b><span>COMBO</span></div>}
-    </div>
-    <div className="karaoke-falling-buttons">
-      {LANE_KEYS.map((key, lane) => <button
-        key={`${key}-${lanePulse?.lane === lane ? lanePulse.id : 'idle'}`}
-        type="button"
-        className={`karaoke-lane-button touch-manipulation select-none ${lanePulse?.lane === lane ? 'is-pulse' : ''}`}
-        onClick={() => onHitLane(lane)}
-        aria-label={`第 ${lane + 1} 軌，按鍵 ${key}`}
-      >
-        <b>{key}</b>
-        <span>{lane + 1}</span>
-      </button>)}
-    </div>
-  </div>;
-}
-
-function VoiceCuePanel({
-  micStatus,
-  voicePhase,
-  transcript,
-  voiceLine,
-  showFurigana,
-  followRemain,
-  followTotal,
-  voiceScore,
-  onSkip,
-  compact = false,
-}: {
-  micStatus: 'idle' | 'listening' | 'denied' | 'unsupported';
-  voicePhase: VoicePhase;
-  transcript: string;
-  voiceLine: KaraokeLine | null;
-  showFurigana: boolean;
-  followRemain: number;
-  followTotal: number;
-  voiceScore: number;
-  onSkip: () => void;
-  compact?: boolean;
-}) {
-  return <div className={`karaoke-voice-panel ${compact ? 'is-compact' : ''}`}>
-    <div className={`karaoke-mic ${micStatus === 'listening' ? 'listening' : ''}`}>
-      <span className="karaoke-mic-icon"><GameIcon name="mic" size={18} /></span>
-      <div>
-        <strong>{micStatus === 'listening' ? (voicePhase === 'follow' ? '正在聽你唸…' : '正在聽原唱示範…') : micStatus === 'denied' ? '麥克風未授權' : micStatus === 'unsupported' ? '此瀏覽器不支援語音辨識' : '準備中…'}</strong>
-        <small>{transcript ? `辨識到：${transcript}` : voicePhase === 'follow' ? '用正常說話語氣唸出這句日文，慢一點也沒關係。' : '先聽原唱示範，這句播完就換你唸。'}</small>
-      </div>
-    </div>
-    <div className={`karaoke-voice-cue phase-${voicePhase}`}>
-      {voicePhase === 'demo' && <>
-        <strong className="inline-flex items-center gap-1"><GameIcon name="sound" size={14} />原唱示範中</strong>
-        <span>仔細聽這一句，播放結束會自動暫停，換你跟著唸。</span>
-      </>}
-      {voicePhase === 'follow' && voiceLine && <>
-        <strong className="karaoke-voice-title inline-flex items-center gap-1"><GameIcon name="mic" size={14} />輪到你唸囉！</strong>
-        <p className="karaoke-voice-sub">（用正常說話語氣唸出這句日文）</p>
-        <p className="karaoke-voice-line"><FuriganaText line={voiceLine} showFurigana={showFurigana} /></p>
-        <div className="karaoke-countdown" role="timer" aria-label={`剩餘 ${Math.ceil(followRemain)} 秒`}>
-          <i style={{ width: `${Math.round(clamp(followRemain / Math.max(1, followTotal)) * 100)}%` }} />
-          <span>{Math.ceil(followRemain)}s</span>
-        </div>
-      </>}
-      {voicePhase === 'cleared' && <strong className="karaoke-voice-title is-clear inline-flex items-center gap-1"><GameIcon name="sparkle" size={14} />發音超標準！</strong>}
-      {voicePhase === 'idle' && <strong className="inline-flex items-center gap-1"><GameIcon name="mic" size={14} />朗讀模式</strong>}
-    </div>
-    <div className="karaoke-voice-actions">
-      <button type="button" className="karaoke-skip" onClick={onSkip}>⏭ 跳過此句</button>
-      <span className="karaoke-voice-score">發音吻合度 {Math.round(voiceScore * 100)}% · 65% 即過關</span>
-    </div>
-    {micStatus === 'denied' && <p className="karaoke-hint">請允許麥克風權限，或改用音遊節奏模式。</p>}
-    {micStatus === 'unsupported' && <p className="karaoke-hint">此瀏覽器不支援語音辨識，已為你切換到音遊節奏模式。</p>}
-  </div>;
-}
+import {
+  FALL_SECONDS,
+  GREAT_WINDOW,
+  MISS_GRACE,
+  NOTE_CHARS,
+  PERFECT_WINDOW,
+  buildChart,
+  clamp,
+  resolveLineIndex,
+} from './karaoke/karaokeChart';
+import {
+  FOLLOW_SECONDS,
+  VOICE_BRAKE_MARGIN,
+  VOICE_PASS_THRESHOLD,
+  VOICE_SEEK_MAX_ATTEMPTS,
+  VOICE_SEEK_RETRY_MS,
+  VOICE_SEEK_TOLERANCE,
+  followSecondsFor,
+  hiraganaSimilarity,
+  normalizeHeard,
+} from './karaoke/karaokeVoice';
+import {
+  LEAD_IN_SECONDS,
+  getSpeechCtor,
+  leadInFor,
+  type SpeechRecognitionLike,
+} from './karaoke/karaokePlayer';
+import { useKaraokePlayer } from './karaoke/useKaraokePlayer';
+import type {
+  FallingNote,
+  HitGrade,
+  KaraokeResult,
+  NoteBurst,
+  NoteResult,
+  PlayMode,
+  Screen,
+  VoicePhase,
+  VoiceSeekLock,
+} from './karaoke/karaokeTypes';
+import { KaraokeSongSelect } from './karaoke/KaraokeSongSelect';
+import { KaraokeDesktopStage } from './karaoke/KaraokeDesktopStage';
+import { KaraokeMobileStage } from './karaoke/KaraokeMobileStage';
+import { KaraokeResultPanel } from './karaoke/KaraokeResultPanel';
 
 export default function KaraokeGame({
   onClose,
@@ -571,11 +111,6 @@ export default function KaraokeGame({
   const [activeIndex, setActiveIndex] = useState(-1);
   const [lineProgress, setLineProgress] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
-  const [playerStatus, setPlayerStatus] = useState<PlayerStatus>('idle');
-  const [playerState, setPlayerState] = useState(-1);
-  const [videoFailed, setVideoFailed] = useState(false);
-  const [fallback, setFallback] = useState(false);
-  const [backingPaused, setBackingPaused] = useState(false);
   const [offset, setOffset] = useState(0);
   const [customInput, setCustomInput] = useState('');
   const [customError, setCustomError] = useState('');
@@ -591,7 +126,7 @@ export default function KaraokeGame({
   const [transcript, setTranscript] = useState('');
   const [micStatus, setMicStatus] = useState<'idle' | 'listening' | 'denied' | 'unsupported'>('idle');
   const [speechSupported, setSpeechSupported] = useState(false);
-  const [result, setResult] = useState<{ accuracy: number; title: string; coins: number; songId: string } | null>(null);
+  const [result, setResult] = useState<KaraokeResult | null>(null);
   const [records, setRecords] = useState<KaraokeRecordMap>({});
   const [sourcePanelOpen, setSourcePanelOpen] = useState(false);
   const [voicePhase, setVoicePhase] = useState<VoicePhase>('idle');
@@ -606,15 +141,6 @@ export default function KaraokeGame({
   const [speechChecked, setSpeechChecked] = useState(false);
   const [mobilePanel, setMobilePanel] = useState<'none' | 'sync'>('none');
 
-  const playerRef = useRef<YouTubePlayer | null>(null);
-  /** YouTube 播放器回報的最新狀態；節奏／歌詞判定一律以此為準 */
-  const playerStateRef = useRef(-1);
-  const backingPausedRef = useRef(false);
-  /** 最近一次「音樂真的在播」的歌曲秒數，換版面重建播放器時用來續播 */
-  const lastTimeRef = useRef(0);
-  /** 這首歌是否曾經真的播放過（用來判斷手機自動播放是否被擋） */
-  const hasPlayedRef = useRef(false);
-  const playerHostRef = useRef<HTMLDivElement | null>(null);
   const activeLineRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const noteRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -625,15 +151,10 @@ export default function KaraokeGame({
   const statsRef = useRef({ wordsHit: 0 });
   const activeIndexRef = useRef(-1);
   const offsetRef = useRef(0);
-  const fallbackRef = useRef(false);
-  const clockRef = useRef({ base: 0, startedAt: 0, running: false });
-  /** 60FPS 本地插值時鐘：以最後一次 getCurrentTime() 為基準點，用 performance.now() 逐幀外推 */
-  const smoothClockRef = useRef({ baseVideoTime: 0, basePerfNow: 0, lastRawAt: 0, calibrated: false });
   const finishedRef = useRef(false);
   const finishRef = useRef<() => void>(() => undefined);
   const evaluateRef = useRef<(text: string) => void>(() => undefined);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
-  const backingRef = useRef<KaraokeBacking | null>(null);
   const songRef = useRef<KaraokeSong | null>(null);
   const modeRef = useRef<PlayMode>('rhythm');
   const noteId = useRef(1);
@@ -669,17 +190,36 @@ export default function KaraokeGame({
     offsetRef.current = offset;
   }, [offset]);
 
-  useEffect(() => {
-    fallbackRef.current = fallback;
-  }, [fallback]);
-
-  useEffect(() => {
-    playerStateRef.current = playerState;
-  }, [playerState]);
-
-  useEffect(() => {
-    backingPausedRef.current = backingPaused;
-  }, [backingPaused]);
+  const {
+    playerStatus,
+    playerState,
+    videoFailed,
+    setVideoFailed,
+    fallback,
+    setFallback,
+    backingPaused,
+    setBackingPaused,
+    playerRef,
+    playerHostRef,
+    fallbackRef,
+    backingRef,
+    clockRef,
+    lastTimeRef,
+    hasPlayedRef,
+    readTime,
+    readLiveTime,
+  } = useKaraokePlayer({
+    screen,
+    song,
+    videoId,
+    isMobile,
+    songRef,
+    modeRef,
+    offsetRef,
+    voiceLineIndexRef,
+    voiceSeekRef,
+    finishRef,
+  });
 
   useEffect(() => () => {
     timers.current.forEach((timer) => window.clearTimeout(timer));
@@ -687,74 +227,6 @@ export default function KaraokeGame({
     backingRef.current?.stop();
     setDucked(false);
   }, [setDucked]);
-
-  // 讀取目前播放秒數：YouTube 播放器優先，內建導唱時改用內部時鐘
-  const readTime = useCallback(() => {
-    if (!fallbackRef.current) {
-      const player = playerRef.current;
-      if (player) {
-        try {
-          const value = player.getCurrentTime();
-          if (typeof value === 'number' && Number.isFinite(value)) return value;
-        } catch {
-          /* player not ready yet */
-        }
-      }
-    }
-    const clock = clockRef.current;
-    return clock.running ? clock.base + (performance.now() - clock.startedAt) / 1000 : clock.base;
-  }, []);
-
-  /**
-   * 60FPS 高頻本地時間插值：只有「音樂真的在播」時才回傳歌曲秒數。
-   * YouTube IFrame 的 getCurrentTime() 每 250～500ms 才更新一次，直接依賴它會讓
-   * 暫停煞車慢半拍、下落卡片遲緩。因此播放中以最後一次原始秒數為基準點
-   * （baseVideoTime／basePerfNow），用 performance.now() 逐幀外推：
-   * smoothTime = baseVideoTime + (performance.now() - basePerfNow) / 1000，
-   * 原始值每 120ms 取樣一次，誤差 > 0.15s（seek／緩衝／掉幀）才重新校準基準點。
-   * 未播放（UNSTARTED／PAUSED／BUFFERING／未就緒）一律回傳 null，
-   * 讓節奏、歌詞推進與 MISS 判定完全停擺。
-   */
-  const readLiveTime = useCallback((): number | null => {
-    if (fallbackRef.current) {
-      if (backingPausedRef.current) return null;
-      const clock = clockRef.current;
-      if (!clock.running) return null;
-      return clock.base + (performance.now() - clock.startedAt) / 1000;
-    }
-    const player = playerRef.current;
-    if (!player || playerStateRef.current !== 1) {
-      smoothClockRef.current.calibrated = false;
-      return null;
-    }
-    const now = performance.now();
-    const smooth = smoothClockRef.current;
-    if (smooth.calibrated && now - smooth.lastRawAt < SMOOTH_RAW_POLL_MS) {
-      return smooth.baseVideoTime + (now - smooth.basePerfNow) / 1000;
-    }
-    let raw: number;
-    try {
-      raw = player.getCurrentTime();
-    } catch {
-      smooth.calibrated = false;
-      return null;
-    }
-    if (typeof raw !== 'number' || !Number.isFinite(raw) || raw <= 0) return null;
-    smooth.lastRawAt = now;
-    if (!smooth.calibrated) {
-      smooth.baseVideoTime = raw;
-      smooth.basePerfNow = now;
-      smooth.calibrated = true;
-      return raw;
-    }
-    const predicted = smooth.baseVideoTime + (now - smooth.basePerfNow) / 1000;
-    if (Math.abs(raw - predicted) > SMOOTH_RECALIBRATE_SECONDS) {
-      smooth.baseVideoTime = raw;
-      smooth.basePerfNow = now;
-      return raw;
-    }
-    return predicted;
-  }, []);
 
   useEffect(() => {
     if (videoFailed) setSourcePanelOpen(true);
@@ -1069,123 +541,6 @@ export default function KaraokeGame({
     return () => setDucked(false);
   }, [screen, setDucked]);
 
-  // 內建旋律導唱（YouTube 無法播放時的備援）
-  useEffect(() => {
-    if (screen !== 'play' || !song || !fallback) return;
-    try { playerRef.current?.pauseVideo(); } catch { /* ignore */ }
-    if (backingPaused) {
-      const clock = clockRef.current;
-      if (clock.running) clockRef.current = { base: clock.base + (performance.now() - clock.startedAt) / 1000, startedAt: 0, running: false };
-      return;
-    }
-    if (!clockRef.current.running) {
-      clockRef.current = { base: clockRef.current.base, startedAt: performance.now(), running: true };
-    }
-    backingRef.current = startKaraokeBacking(song.style, song.tempo);
-    return () => {
-      backingRef.current?.stop();
-      backingRef.current = null;
-    };
-  }, [backingPaused, fallback, screen, song]);
-
-  // YouTube IFrame Player：建立、換歌重建、錯誤時自動切換內建導唱
-  useEffect(() => {
-    if (screen !== 'play' || !videoId) return;
-    const host = playerHostRef.current;
-    if (!host) return;
-    // 手機／桌機版面切換會重建播放器：沿用上一次的播放秒數，避免整首重來
-    const resumeAt = lastTimeRef.current;
-    const resumePlaying = playerStateRef.current === 1;
-    let cancelled = false;
-    let created: YouTubePlayer | null = null;
-    host.innerHTML = '';
-    const mount = document.createElement('div');
-    mount.className = 'karaoke-yt-target';
-    host.appendChild(mount);
-    setPlayerStatus('loading');
-    setVideoFailed(false);
-    setPlayerState(-1);
-    playerStateRef.current = -1;
-
-    loadYouTubeApi()
-      .then((YT) => {
-        if (cancelled) return;
-        created = new YT.Player(mount, {
-          videoId,
-          playerVars: {
-            autoplay: 1,
-            controls: 1,
-            rel: 0,
-            playsinline: 1,
-            modestbranding: 1,
-            origin: window.location.origin,
-          },
-          events: {
-            onReady: () => {
-              if (cancelled) return;
-              playerRef.current = created;
-              setPlayerStatus('ready');
-              try {
-                created?.setVolume(100);
-                if (resumeAt > 0.2) {
-                  created?.seekTo(resumeAt, true);
-                  if (resumePlaying) created?.playVideo();
-                  return;
-                }
-              } catch {
-                /* ignore */
-              }
-              const current = songRef.current;
-              const lineIndex = modeRef.current === 'voice' ? voiceLineIndexRef.current : 0;
-              const first = current?.lines[lineIndex] ?? current?.lines[0];
-              try {
-                if (first) {
-                  const target = Math.max(0, first.startTime - offsetRef.current - leadInFor(modeRef.current, current?.leadInSeconds));
-                  created?.seekTo(target, true);
-                  if (modeRef.current === 'voice') {
-                    voiceSeekRef.current = { index: lineIndex, target, requestedAt: performance.now(), attempts: 0 };
-                  }
-                }
-                created?.playVideo();
-              } catch {
-                /* autoplay might be blocked, player stays cued */
-              }
-            },
-            onStateChange: (event) => {
-              if (cancelled) return;
-              playerStateRef.current = event.data;
-              if (event.data === 1) hasPlayedRef.current = true;
-              setPlayerState(event.data);
-              if (event.data === 0) finishRef.current();
-            },
-            onError: () => {
-              if (cancelled) return;
-              setPlayerStatus('error');
-              setVideoFailed(true);
-              setFallback(true);
-              setBackingPaused(false);
-              const first = songRef.current?.lines[0];
-              clockRef.current = { base: first ? Math.max(0, first.startTime - offsetRef.current - leadInFor(modeRef.current, songRef.current?.leadInSeconds)) : 0, startedAt: 0, running: false };
-            },
-          },
-        });
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setPlayerStatus('error');
-        setVideoFailed(true);
-        setFallback(true);
-        const first = songRef.current?.lines[0];
-        clockRef.current = { base: first ? Math.max(0, first.startTime - offsetRef.current - leadInFor(modeRef.current, songRef.current?.leadInSeconds)) : 0, startedAt: 0, running: false };
-      });
-
-    return () => {
-      cancelled = true;
-      playerRef.current = null;
-      try { created?.destroy(); } catch { /* ignore */ }
-      host.innerHTML = '';
-    };
-  }, [isMobile, screen, videoId]);
 
   // 模式 A：瀏覽器原生語音辨識（ja-JP）
   useEffect(() => {
@@ -1729,387 +1084,147 @@ export default function KaraokeGame({
         <button type="button" className="karaoke-close" onClick={() => { playUiClick(); onClose(); }} aria-label="關閉卡拉 OK">×</button>
       </header>}
 
-      {screen === 'library' && <div className="karaoke-library">
-        {notice && <p className="karaoke-notice">{notice}</p>}
-        <div className="karaoke-mode-row">
-          <button
-            type="button"
-            className={`karaoke-mode-btn ${mode === 'voice' ? 'active' : ''}`}
-            onClick={() => switchMode('voice')}
-            disabled={!speechSupported}
-          >
-            <b className="inline-flex items-center gap-1"><GameIcon name="mic" size={13} />模式 A：跟著原唱唸歌詞</b>
-            <span>{speechSupported ? '邊聽原曲邊用日文唸出歌詞，唸對的單字立刻變金色。' : '此裝置／瀏覽器不支援語音辨識，請使用模式 B。'}</span>
-          </button>
-          <button
-            type="button"
-            className={`karaoke-mode-btn ${mode === 'rhythm' ? 'active' : ''}`}
-            onClick={() => switchMode('rhythm')}
-          >
-            <b className="inline-flex items-center gap-1"><GameIcon name="music" size={13} />模式 B：下落式歌詞單字音 Game</b>
-            <span>靜音也能玩：每句精選 1～2 個核心單字卡，提前 1.8 秒落下，按 D／F／J 或 1／2／3（手機點軌道）打擊，累積 COMBO。</span>
-          </button>
-        </div>
+      {screen === 'library' && <KaraokeSongSelect
+        notice={notice}
+        mode={mode}
+        onSwitchMode={switchMode}
+        speechSupported={speechSupported}
+        eraFilter={eraFilter}
+        onEraFilter={setEraFilter}
+        levelFilter={levelFilter}
+        onLevelFilter={setLevelFilter}
+        showFurigana={showFurigana}
+        onToggleFurigana={() => setShowFurigana((value) => !value)}
+        filteredSongs={filteredSongs}
+        records={records}
+        onStartSong={startSong}
+        libraryBaseId={libraryBaseId}
+        onLibraryBaseId={setLibraryBaseId}
+        libraryUrl={libraryUrl}
+        onLibraryUrl={setLibraryUrl}
+        libraryError={libraryError}
+        onStartCustom={startLibraryCustomSong}
+      />}
 
-        <div className="karaoke-filter-group">
-          <div className="karaoke-filters" role="group" aria-label="年代篩選">
-            {KARAOKE_ERAS.map((era) => <button
-              key={era.value}
-              type="button"
-              className={`karaoke-filter ${eraFilter === era.value ? 'active' : ''}`}
-              onClick={() => setEraFilter(era.value)}
-            >{era.label}</button>)}
-          </div>
-          <div className="karaoke-filters" role="group" aria-label="JLPT 級別篩選">
-            {KARAOKE_LEVELS.map((level) => <button
-              key={level.value}
-              type="button"
-              className={`karaoke-filter level ${levelFilter === level.value ? 'active' : ''}`}
-              onClick={() => setLevelFilter(level.value)}
-            >{level.label}</button>)}
-          </div>
-          <button
-            type="button"
-            className={`karaoke-filter furigana ${showFurigana ? 'active' : ''}`}
-            onClick={() => setShowFurigana((value) => !value)}
-          >{showFurigana ? '隱藏振假名（進階挑戰）' : '顯示振假名'}</button>
-        </div>
+      {screen === 'play' && song && isMobile && <KaraokeMobileStage
+        song={song}
+        mode={mode}
+        speechSupported={speechSupported}
+        playerHostRef={playerHostRef}
+        playerStatus={playerStatus}
+        videoFailed={videoFailed}
+        needsPlayTap={needsPlayTap}
+        playing={playing}
+        statusText={statusText}
+        liveAccuracy={liveAccuracy}
+        combo={combo}
+        activeIndex={activeIndex}
+        lineProgress={lineProgress}
+        focusLine={focusLine}
+        nextFocusLine={nextFocusLine}
+        chart={chart}
+        noteResults={noteResults}
+        stageRef={stageRef}
+        noteRefs={noteRefs}
+        hitGrade={hitGrade}
+        lanePulse={lanePulse}
+        micStatus={micStatus}
+        voicePhase={voicePhase}
+        transcript={transcript}
+        voiceLine={voiceLine}
+        followRemain={followRemain}
+        followTotal={followTotal}
+        voiceScore={voiceScore}
+        showFurigana={showFurigana}
+        fallback={fallback}
+        offset={offset}
+        mobilePanel={mobilePanel}
+        notice={notice}
+        onStop={stopSong}
+        onToggleSync={() => { playUiClick(); setMobilePanel((value) => value === 'sync' ? 'none' : 'sync'); }}
+        onSwitchMode={switchMode}
+        onClose={() => { playUiClick(); onClose(); }}
+        onToggleFurigana={() => setShowFurigana((value) => !value)}
+        onToggleFallback={toggleFallback}
+        onSeekToLine={seekToLine}
+        onNudgeOffset={nudgeOffset}
+        onApplyOffset={applyOffset}
+        onRequestMobilePlay={requestMobilePlay}
+        onTogglePlayback={togglePlayback}
+        onHitLane={hitLane}
+        onSkipVoice={skipVoiceLine}
+      />}
 
-        <div className="karaoke-song-grid">
-          {filteredSongs.map((entry) => {
-            const best = records[entry.id];
-            return <article key={entry.id} className="karaoke-song-card" style={{ '--song-accent': entry.accent } as CSSProperties}>
-              <div className="karaoke-song-top">
-                <span className="karaoke-song-year">{entry.year}</span>
-                <span className={`karaoke-song-level level-${entry.level.toLowerCase()}`}>{entry.levelLabel}</span>
-                {best && <span className="karaoke-song-best inline-flex items-center gap-1"><GameIcon name="medal" size={12} />{best.accuracy}%</span>}
-              </div>
-              <h3>{entry.title}<small>{entry.titleKana}</small></h3>
-              <p className="karaoke-song-artist"><GameIcon name="mic" size={12} /> {entry.artist} · {entry.styleLabel}</p>
-              <p className="karaoke-song-style">{entry.segmentLabel} · {entry.tempo} BPM</p>
-              <p className="karaoke-song-desc">{entry.description}</p>
-              <div className="karaoke-song-actions">
-                <button type="button" className="karaoke-start" onClick={() => startSong(entry, mode)}>
-                  {mode === 'voice' ? <><GameIcon name="mic" size={13} /> 跟著原唱唸歌詞</> : <><GameIcon name="music" size={13} /> 下落單字音 Game</>}
-                </button>
-                <a
-                  className="karaoke-youtube"
-                  href={`https://www.youtube.com/watch?v=${entry.videoId}`}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                >▶ 原曲 MV</a>
-              </div>
-            </article>;
-          })}
-          {!filteredSongs.length && <p className="karaoke-empty">這個條件組合還沒有練習曲，換個年代或級別看看吧！</p>}
-        </div>
+      {screen === 'play' && song && !isMobile && <KaraokeDesktopStage
+        song={song}
+        mode={mode}
+        speechSupported={speechSupported}
+        playerHostRef={playerHostRef}
+        playerStatus={playerStatus}
+        videoFailed={videoFailed}
+        videoSource={videoSource}
+        videoId={videoId}
+        statusText={statusText}
+        playing={playing}
+        currentTime={currentTime}
+        offset={offset}
+        activeIndex={activeIndex}
+        lineProgress={lineProgress}
+        segmentProgress={segmentProgress}
+        combo={combo}
+        matchedWords={matchedWords}
+        expanded={expanded}
+        bursts={bursts}
+        activeLineRef={activeLineRef}
+        chart={chart}
+        noteResults={noteResults}
+        stageRef={stageRef}
+        noteRefs={noteRefs}
+        hitGrade={hitGrade}
+        lanePulse={lanePulse}
+        singingLine={singingLine}
+        micStatus={micStatus}
+        voicePhase={voicePhase}
+        transcript={transcript}
+        voiceLine={voiceLine}
+        followRemain={followRemain}
+        followTotal={followTotal}
+        voiceScore={voiceScore}
+        showFurigana={showFurigana}
+        sourcePanelOpen={sourcePanelOpen}
+        customInput={customInput}
+        customError={customError}
+        fallback={fallback}
+        notice={notice}
+        onSwitchMode={switchMode}
+        onTogglePlayback={togglePlayback}
+        onToggleFurigana={() => setShowFurigana((value) => !value)}
+        onStop={stopSong}
+        onNudgeOffset={nudgeOffset}
+        onApplyOffset={applyOffset}
+        onToggleSourcePanel={setSourcePanelOpen}
+        onApplyCustomVideo={applyCustomVideo}
+        onCustomInput={setCustomInput}
+        onSeekToLine={seekToLine}
+        onAlignToFirstLine={alignToFirstLine}
+        onToggleFallback={toggleFallback}
+        onToggleCapsule={(key) => setExpanded((value) => value === key ? null : key)}
+        onHitLane={hitLane}
+        onSkipVoice={skipVoiceLine}
+      />}
 
-        <div className="karaoke-custom-card">
-          <div className="karaoke-custom-copy">
-            <b className="inline-flex items-center gap-1"><GameIcon name="video" size={13} />用自己的 YouTube 影片練唱</b>
-            <p>貼上任何 YouTube 網址（原曲、伴奏、翻唱皆可），沿用所選歌曲的歌詞時間軸；若影片版本不同，進場後用「時間軸校正」微調秒數。</p>
-          </div>
-          <div className="karaoke-custom-form">
-            <select value={libraryBaseId} onChange={(event) => setLibraryBaseId(event.target.value)} aria-label="歌詞對應曲目">
-              {karaokeSongs.map((entry) => <option key={entry.id} value={entry.id}>{entry.title}／{entry.artist}</option>)}
-            </select>
-            <input
-              value={libraryUrl}
-              onChange={(event) => setLibraryUrl(event.target.value)}
-              placeholder="https://www.youtube.com/watch?v=..."
-              aria-label="自訂 YouTube 網址"
-            />
-            <button type="button" onClick={startLibraryCustomSong}>▶ 用這支影片練唱</button>
-          </div>
-          {libraryError && <p className="karaoke-source-error">{libraryError}</p>}
-        </div>
-
-        <p className="karaoke-copyright">※ 曲庫以官方 YouTube 原曲同步播放，歌詞僅節錄副歌關鍵詞作為教學切片（不重製完整歌詞）；完整歌詞請點「▶ 原曲 MV」回 YouTube 觀賞。</p>
-      </div>}
-
-      {screen === 'play' && song && isMobile && <div className="karaoke-mobile-stage">
-        <div className="karaoke-mobile-toolbar">
-          <button type="button" className="karaoke-mobile-chip" onClick={stopSong}><GameIcon name="music" size={13} /> 換歌</button>
-          <button
-            type="button"
-            className={`karaoke-mobile-chip ${mobilePanel === 'sync' ? 'is-on' : ''}`}
-            aria-expanded={mobilePanel === 'sync'}
-            onClick={() => { playUiClick(); setMobilePanel((value) => value === 'sync' ? 'none' : 'sync'); }}
-          ><GameIcon name="clock" size={13} /> 微調</button>
-          <div className="karaoke-mobile-modes">
-            <button type="button" className={mode === 'voice' ? 'is-on' : ''} onClick={() => switchMode('voice')} disabled={!speechSupported}><GameIcon name="mic" size={13} /> 朗讀</button>
-            <button type="button" className={mode === 'rhythm' ? 'is-on' : ''} onClick={() => switchMode('rhythm')}><GameIcon name="music" size={13} /> 音遊</button>
-          </div>
-          <button type="button" className="karaoke-mobile-close" onClick={() => { playUiClick(); onClose(); }} aria-label="關閉卡拉 OK">×</button>
-        </div>
-
-        {mobilePanel === 'sync' && <div className="karaoke-mobile-drawer">
-          <div className="karaoke-sync-bar" role="group" aria-label="歌詞時間軸微調">
-            <span className="karaoke-sync-label inline-flex items-center gap-1"><GameIcon name="clock" size={12} />時間軸</span>
-            <button type="button" onClick={() => nudgeOffset(-1)} title="讓歌詞提前 1 秒出現">⏪ 1s</button>
-            <button type="button" onClick={() => nudgeOffset(-0.2)} title="讓歌詞提前 0.2 秒出現">⏪ 0.2s</button>
-            <output className="karaoke-sync-value" aria-live="polite">{formatOffset(offset)}</output>
-            <button type="button" onClick={() => nudgeOffset(0.2)} title="讓歌詞延後 0.2 秒出現">0.2s ⏩</button>
-            <button type="button" onClick={() => nudgeOffset(1)} title="讓歌詞延後 1 秒出現">1s ⏩</button>
-            <button type="button" className="karaoke-sync-reset" onClick={() => applyOffset(0)} title="偏移歸零" aria-label="偏移歸零">↺</button>
-          </div>
-          <div className="karaoke-source-toggles">
-            <button type="button" onClick={() => setShowFurigana((value) => !value)}>{showFurigana ? '隱藏假名' : '顯示假名'}</button>
-            <button type="button" className={fallback ? 'is-on' : ''} onClick={toggleFallback}><GameIcon name="music" size={13} /> 內建導唱</button>
-            <button type="button" onClick={() => seekToLine(0)}>⏪ 回到開頭</button>
-          </div>
-        </div>}
-
-        <div className="karaoke-mobile-console max-h-[calc(100dvh-70px)]">
-          {needsPlayTap && <p className="karaoke-mobile-guide" role="status">
-            請輕點一下影片中央的播放按鈕，音樂響起後遊戲與歌詞就會自動同步啟動！
-          </p>}
-
-          <div className="karaoke-mobile-top">
-            <div className={`karaoke-yt-frame karaoke-mobile-video h-28 ${videoFailed ? 'has-error' : ''}`}>
-              <div ref={playerHostRef} className="karaoke-yt-host" />
-              {playerStatus !== 'ready' && <div className="karaoke-yt-placeholder">
-                <span>{playerStatus === 'error' ? <GameIcon name="warning" size={18} /> : <GameIcon name="video" size={18} />}</span>
-                <p>{playerStatus === 'error' ? '無法嵌入播放' : '載入原曲…'}</p>
-              </div>}
-              {needsPlayTap && <button type="button" className="karaoke-mobile-play-overlay" onClick={requestMobilePlay}>
-                <span><GameIcon name="play" size={18} /></span>
-                <b>輕點播放</b>
-              </button>}
-            </div>
-            <div className="karaoke-mobile-hud">
-              <div className="karaoke-mobile-hud-title">
-                <strong>{song.title}</strong>
-                <span>{statusText}</span>
-              </div>
-              <div className="karaoke-mobile-stats">
-                <span className="inline-flex items-center gap-1"><GameIcon name="target" size={12} />{liveAccuracy}%</span>
-                <span className="inline-flex items-center gap-1"><GameIcon name="flame" size={12} />{combo} COMBO</span>
-              </div>
-              <div className="karaoke-mobile-hud-actions">
-                <button type="button" onClick={togglePlayback}>{playing ? '⏸ 暫停' : '▶ 播放'}</button>
-                <button type="button" className="is-stop" onClick={stopSong}>⏹ 停止</button>
-              </div>
-            </div>
-          </div>
-
-          <div className="karaoke-mobile-focus">
-            <div className="karaoke-mobile-focus-head">
-              <span>第 {activeIndex + 1 > 0 ? activeIndex + 1 : 1} / {song.lines.length} 句</span>
-              <span className="inline-flex items-center gap-1"><GameIcon name="target" size={12} />{liveAccuracy}% · <GameIcon name="flame" size={12} />{combo}</span>
-            </div>
-            <p
-              className="karaoke-mobile-current"
-              style={{ '--karaoke-fill': `${Math.round(clamp(lineProgress) * 100)}%` } as CSSProperties}
-            >
-              {focusLine ? <FuriganaText line={focusLine} showFurigana={showFurigana} /> : '準備中…'}
-            </p>
-            <p className="karaoke-mobile-zh">{focusLine?.zh ?? '下一句即將進場'}</p>
-            <p className="karaoke-mobile-next">
-              {nextFocusLine
-                ? `下一句：${nextFocusLine.jp.replace(/\([^)]*\)/g, '')}`
-                : '最後一句，唱完就收工！'}
-            </p>
-          </div>
-
-          {mode === 'rhythm' ? <div className="karaoke-mobile-bottom">
-            <FallingBoard
-              chart={chart}
-              noteResults={noteResults}
-              stageRef={stageRef}
-              noteRefs={noteRefs}
-              hitGrade={hitGrade}
-              combo={combo}
-              lanePulse={lanePulse}
-              onHitLane={hitLane}
-              className="karaoke-falling-mobile"
-            />
-          </div> : <div className="karaoke-mobile-bottom">
-            <VoiceCuePanel
-              micStatus={micStatus}
-              voicePhase={voicePhase}
-              transcript={transcript}
-              voiceLine={voiceLine}
-              showFurigana={showFurigana}
-              followRemain={followRemain}
-              followTotal={followTotal}
-              voiceScore={voiceScore}
-              onSkip={skipVoiceLine}
-              compact
-            />
-          </div>}
-        </div>
-        {notice && <p className="karaoke-notice karaoke-mobile-toast">{notice}</p>}
-      </div>}
-
-      {screen === 'play' && song && !isMobile && <div className="karaoke-stage">
-        <div className="karaoke-now-playing">
-          <div>
-            <strong>{song.title}<small>／{song.artist}</small></strong>
-            <span>{song.segmentLabel} · {song.levelLabel} · {mode === 'voice' ? '跟著原唱唸' : '下落單字音'}</span>
-          </div>
-          <div className="karaoke-now-actions">
-            <button type="button" className={mode === 'voice' ? 'is-on' : ''} onClick={() => switchMode('voice')} disabled={!speechSupported}><GameIcon name="mic" size={13} /> 朗讀</button>
-            <button type="button" className={mode === 'rhythm' ? 'is-on' : ''} onClick={() => switchMode('rhythm')}><GameIcon name="music" size={13} /> 音遊</button>
-            <button type="button" onClick={togglePlayback}>{playing ? '⏸ 暫停' : '▶ 播放'}</button>
-            <button type="button" onClick={() => setShowFurigana((value) => !value)}>{showFurigana ? '隱藏假名' : '顯示假名'}</button>
-            <button type="button" onClick={stopSong}>⏹ 停止練唱</button>
-          </div>
-        </div>
-
-        <div className="karaoke-player-layout">
-          <div className="karaoke-player-column">
-            <div className={`karaoke-yt-frame ${videoFailed ? 'has-error' : ''}`}>
-              <div ref={playerHostRef} className="karaoke-yt-host" />
-              {playerStatus !== 'ready' && <div className="karaoke-yt-placeholder">
-                <span>{playerStatus === 'error' ? <GameIcon name="warning" size={18} /> : <GameIcon name="video" size={18} />}</span>
-                <p>{playerStatus === 'error' ? '這支影片無法嵌入播放' : '正在載入 YouTube 原曲…'}</p>
-              </div>}
-              {videoFailed && <p className="karaoke-yt-error">已自動切換「內建旋律導唱」，仍可完整練習。你也可以貼上其他影片網址。</p>}
-            </div>
-            <div className="karaoke-player-meta">
-              <span className={`karaoke-source-badge ${videoSource === 'custom' ? 'custom' : ''}`}>
-                {videoSource === 'custom' ? <><GameIcon name="video" size={12} /> 自訂影片</> : <><GameIcon name="play" size={12} /> 內建 MV</>}
-              </span>
-              <span className="karaoke-player-status">{statusText}</span>
-              <span className="karaoke-player-channel">{song.channel}</span>
-              <a
-                className="karaoke-youtube"
-                href={`https://www.youtube.com/watch?v=${videoId}`}
-                target="_blank"
-                rel="noreferrer noopener"
-              >在 YouTube 開啟</a>
-            </div>
-
-            <div className="karaoke-sync-bar" role="group" aria-label="歌詞時間軸微調">
-              <span className="karaoke-sync-label inline-flex items-center gap-1"><GameIcon name="clock" size={12} />歌詞時間軸微調</span>
-              <button type="button" onClick={() => nudgeOffset(-1)} title="讓歌詞提前 1 秒出現">⏪ 歌詞提前 1s</button>
-              <button type="button" onClick={() => nudgeOffset(-0.2)} title="讓歌詞提前 0.2 秒出現">⏪ -0.2s</button>
-              <output className="karaoke-sync-value" aria-live="polite">偏移: {formatOffset(offset)}</output>
-              <button type="button" onClick={() => nudgeOffset(0.2)} title="讓歌詞延後 0.2 秒出現">+0.2s ⏩</button>
-              <button type="button" onClick={() => nudgeOffset(1)} title="讓歌詞延後 1 秒出現">歌詞延後 1s ⏩</button>
-              <button type="button" className="karaoke-sync-reset" onClick={() => applyOffset(0)} title="偏移歸零" aria-label="偏移歸零">↺</button>
-            </div>
-
-            <details
-              className="karaoke-source-panel"
-              open={sourcePanelOpen}
-              onToggle={(event) => setSourcePanelOpen(event.currentTarget.open)}
-            >
-              <summary className="inline-flex items-center gap-1"><GameIcon name="gear" size={13} />更換影片 ID／貼上自訂 YouTube 網址</summary>
-              <form className="karaoke-source-form" onSubmit={applyCustomVideo}>
-                <input
-                  value={customInput}
-                  onChange={(event) => setCustomInput(event.target.value)}
-                  placeholder="https://www.youtube.com/watch?v=... 或 11 碼 Video ID"
-                  aria-label="自訂 YouTube 影片網址"
-                />
-                <button type="submit">套用</button>
-              </form>
-              {customError && <p className="karaoke-source-error">{customError}</p>}
-              <div className="karaoke-source-toggles">
-                <button type="button" onClick={() => seekToLine(0)}>⏪ 回到教學段開頭</button>
-                <button type="button" onClick={alignToFirstLine}><GameIcon name="target" size={13} /> 以目前播放時間對齊第一句</button>
-                <button type="button" className={fallback ? 'is-on' : ''} onClick={toggleFallback}>
-                  <GameIcon name="music" size={13} /> 內建旋律導唱 {fallback ? '開' : '關'}
-                </button>
-              </div>
-              <p className="karaoke-source-note">時間軸以內建影片的官方字幕／同步歌詞標記；換成其他版本或翻唱時，播到副歌第一句的瞬間按「對齊第一句」，或用上方「歌詞時間軸微調」逐格校正，校準值會自動記住。</p>
-            </details>
-          </div>
-
-          <div className="karaoke-lyrics-column">
-            <div className="karaoke-progress">
-              <div className="karaoke-progress-track">
-                <i style={{ width: `${Math.round(segmentProgress * 100)}%` }} />
-              </div>
-              <span>
-                第 {activeIndex + 1 > 0 ? activeIndex + 1 : '–'} / {song.lines.length} 句 · COMBO {combo}
-                {' · '}{formatTime(currentTime + offset)} / {formatTime(song.lines[song.lines.length - 1].endTime)}
-              </span>
-            </div>
-            <div className="karaoke-lyrics">
-              {song.lines.map((entry, index) => <LyricsLine
-                key={`${song.id}-${index}`}
-                line={entry}
-                index={index}
-                active={index === activeIndex}
-                progress={lineProgress}
-                showFurigana={showFurigana}
-                matched={matchedWords[index] ?? []}
-                expanded={expanded}
-                onToggleCapsule={(key) => setExpanded((value) => value === key ? null : key)}
-                onSeek={seekToLine}
-                bursts={bursts}
-                activeRef={activeLineRef}
-              />)}
-            </div>
-          </div>
-        </div>
-
-        <div className={`karaoke-control-deck karaoke-falling-deck ${mode === 'rhythm' && combo >= 5 ? 'is-gold' : ''}`}>
-          {mode === 'rhythm' ? <>
-            <div className="karaoke-falling-head">
-              <strong className="inline-flex items-center gap-1"><GameIcon name="music" size={14} />下落式歌詞單字音 Game</strong>
-              <span>D / F / J 或 1 / 2 / 3 · 手機直接點軌道</span>
-            </div>
-            <div className="karaoke-falling-subtitle" aria-live="polite">
-              <span className="karaoke-falling-subtitle-tag">♪ 現在演唱</span>
-              <p>
-                {singingLine
-                  ? parseFurigana(singingLine.jp).map((segment, segmentIndex) => segment.ruby && showFurigana
-                    ? <ruby key={segmentIndex}>{segment.text}<rt>{segment.ruby}</rt></ruby>
-                    : <span key={segmentIndex}>{segment.text}</span>)
-                  : <span className="karaoke-falling-subtitle-idle">準備中…下一句即將進場</span>}
-              </p>
-              {singingLine && <small>{singingLine.zh}</small>}
-            </div>
-            <FallingBoard
-              chart={chart}
-              noteResults={noteResults}
-              stageRef={stageRef}
-              noteRefs={noteRefs}
-              hitGrade={hitGrade}
-              combo={combo}
-              lanePulse={lanePulse}
-              onHitLane={hitLane}
-            />
-            <p className="karaoke-hint">每句只精選 1～2 個重音核心詞。卡片落到發光判定線時按下對應軌道：PERFECT（±0.18 秒）金色光爆、GREAT（±0.45 秒）粉藍光圈；軌道上方的字幕條會同步顯示目前演唱的句子。擊中後歌詞立刻鍍金，整句全中觸發發光獎勵。</p>
-          </> : <>
-            <VoiceCuePanel
-              micStatus={micStatus}
-              voicePhase={voicePhase}
-              transcript={transcript}
-              voiceLine={voiceLine}
-              showFurigana={showFurigana}
-              followRemain={followRemain}
-              followTotal={followTotal}
-              voiceScore={voiceScore}
-              onSkip={skipVoiceLine}
-            />
-          </>}
-        </div>
-        {notice && <p className="karaoke-notice">{notice}</p>}
-        <p className="karaoke-hint karaoke-click-hint"><GameIcon name="bulb" size={13} /> 點擊任一句歌詞，YouTube 會立刻跳回該句開頭重播。</p>
-      </div>}
-
-      {screen === 'result' && result && <div className="karaoke-result">
-        <p className="eyebrow">RESULT · 紅白歌合戰舞台</p>
-        <div className="karaoke-result-score">{result.accuracy}<small>%</small></div>
-        <p className="karaoke-result-label">{mode === 'voice' ? '發音單字命中率' : '下落單字命中率'}</p>
-        <h3 className="karaoke-result-title">{result.title}</h3>
-        <p className="karaoke-result-coins"><GameIcon name="coin" size={13} /> 獲得 {result.coins} 金幣（已寫入 localStorage 存檔）</p>
-        <div className="karaoke-result-stats">
-          <span className="inline-flex items-center gap-1"><GameIcon name="music" size={12} />過關句數 {Object.values(matchedWords).filter((words) => words.length > 0).length} / {song?.lines.length ?? 0}</span>
-          <span>{mode === 'voice' ? '唸對單字' : '擊中單字卡'} {statsRef.current.wordsHit} / {totalWords}</span>
-          <span className="inline-flex items-center gap-1"><GameIcon name="flame" size={12} />最高 COMBO {maxCombo}</span>
-        </div>
-        <div className="karaoke-result-actions">
-          <button type="button" className="karaoke-start" onClick={() => song && startSong(song, mode, videoSource === 'custom' ? videoId : undefined)}><GameIcon name="mic" size={14} /> 再唱一次</button>
-          <button type="button" onClick={() => { playUiClick(); setScreen('library'); setResult(null); }}><GameIcon name="book" size={14} /> 回到歌單</button>
-          <button type="button" onClick={() => { playUiClick(); onClose(); }}><GameIcon name="arrowLeft" size={14} /> 離開舞台</button>
-        </div>
-      </div>}
+      {screen === 'result' && result && <KaraokeResultPanel
+        result={result}
+        mode={mode}
+        passedLines={Object.values(matchedWords).filter((words) => words.length > 0).length}
+        totalLines={song?.lines.length ?? 0}
+        wordsHit={statsRef.current.wordsHit}
+        totalWords={totalWords}
+        maxCombo={maxCombo}
+        onReplay={() => song && startSong(song, mode, videoSource === 'custom' ? videoId : undefined)}
+        onBackToLibrary={() => { playUiClick(); setScreen('library'); setResult(null); }}
+        onClose={() => { playUiClick(); onClose(); }}
+      />}
     </div>
   </div>;
 }
