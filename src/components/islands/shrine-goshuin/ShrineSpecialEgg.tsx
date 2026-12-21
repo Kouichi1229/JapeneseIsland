@@ -73,6 +73,12 @@ export default function ShrineSpecialEgg({
     onComplete();
   };
 
+  const restart = () => {
+    if (triviaTimer.current) window.clearTimeout(triviaTimer.current);
+    setTriviaOpen(false);
+    setFinished(false);
+  };
+
   return <section
     className={`shrine-egg-stage ${variant === "inline" ? "is-inline" : ""}`}
     aria-label={`${shrine.nameJa}・${egg.nameZh}`}
@@ -95,6 +101,7 @@ export default function ShrineSpecialEgg({
       appearance={appearance}
       finished={finished}
       onFinish={finish}
+      onReset={restart}
       onOpenOmikuji={onOpenOmikuji}
       onOpenEma={onOpenEma}
     />

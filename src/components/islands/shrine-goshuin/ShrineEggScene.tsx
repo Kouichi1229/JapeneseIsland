@@ -37,6 +37,7 @@ export interface ShrineEggSceneProps {
   appearance: CharacterAppearance;
   finished: boolean;
   onFinish: () => void;
+  onReset?: () => void;
   onOpenOmikuji?: () => void;
   onOpenEma?: () => void;
 }
@@ -988,7 +989,7 @@ function HangingEmaPlaque({ from, to, runKey }: { from: Vec3; to: Vec3; runKey: 
 
 // ---------------------------------------------------------------- 6. 出雲大社・二拜四拍手一拜
 
-function FourClapEgg({ shrine, appearance, onFinish }: { shrine: ShrineCultureItem; appearance: CharacterAppearance; onFinish: () => void }) {
+function FourClapEgg({ shrine, appearance, onFinish, onReset }: { shrine: ShrineCultureItem; appearance: CharacterAppearance; onFinish: () => void; onReset?: () => void }) {
   const plan = getSanpaiClapPlan(shrine.id);
   // 每次開啟都從第一拍開始，不繼承已完成的存檔進度，讓古禮可以完整重複體驗。
   const [claps, setClaps] = useState(0);
@@ -1036,6 +1037,7 @@ function FourClapEgg({ shrine, appearance, onFinish }: { shrine: ShrineCultureIt
     setBowed(false);
     setHint(null);
     lastRef.current = 0;
+    onReset?.();
   };
 
   return <>
@@ -1606,7 +1608,7 @@ export default function ShrineEggScene(props: ShrineEggSceneProps) {
       case "shake-omikuji": return <ShakeOmikujiEgg shrine={props.shrine} finished={props.finished} onFinish={props.onFinish} onOpenOmikuji={props.onOpenOmikuji} />;
       case "tie-ribbon": return <TieRibbonEgg shrine={props.shrine} finished={props.finished} onFinish={props.onFinish} />;
       case "climb-view": return <ClimbViewEgg shrine={props.shrine} appearance={props.appearance} finished={props.finished} onFinish={props.onFinish} onOpenEma={props.onOpenEma} />;
-      case "four-clap": return <FourClapEgg shrine={props.shrine} appearance={props.appearance} onFinish={props.onFinish} />;
+      case "four-clap": return <FourClapEgg shrine={props.shrine} appearance={props.appearance} onFinish={props.onFinish} onReset={props.onReset} />;
       case "gravel-listen": return <GravelListenEgg shrine={props.shrine} appearance={props.appearance} finished={props.finished} onFinish={props.onFinish} />;
       case "photo-spot": return <PhotoSpotEgg shrine={props.shrine} appearance={props.appearance} finished={props.finished} onFinish={props.onFinish} />;
       default: return null;
