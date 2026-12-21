@@ -1,0 +1,12 @@
+/* PR-07 · Design tokens：CSS 變數（色彩、字體、間距、陰影）與 Tailwind 圖層入口。 */
+/* Tailwind 圖層必須在任何元件規則之前輸出，因此放在第一個被引入的檔案最前面。 */
+@tailwind base;@tailwind components;@tailwind utilities;
+:root{color-scheme:dark;--font-sans:'JLI TC Hei Hint','JLI TC Hei Glyph','Noto Sans TC',var(--font-noto-tc),'PingFang TC','Microsoft JhengHei','Hiragino Sans TC','Noto Sans CJK TC','Source Han Sans TC','Hiragino Sans','Yu Gothic','Hiragino Kaku Gothic ProN',system-ui,Arial,sans-serif;--font-hand:'JLI TC Hei Glyph','JLI TC Hei Hint','Noto Sans TC',var(--font-noto-tc),'PingFang TC','Microsoft JhengHei','Heiti TC','Noto Sans CJK TC','Source Han Sans TC','Klee One','Yomogi','Zen Kurenaido','Hiragino Maru Gothic ProN','Yu Gothic',cursive}
+/* === 日文（新字體）與繁體中文字型分工 ===
+   Noto Sans JP 專供日文題目／例句／選項，避免「厳・戸・児」等新字體在繁中字型缺字時
+   退回系統明朝體；繁中內容則固定使用 Noto Sans TC，並保留自託管「檔」字子集。 */
+:root{
+  --font-tc:'JLI TC Hei Hint','JLI TC Hei Glyph','Noto Sans TC',var(--font-noto-tc),'PingFang TC','Microsoft JhengHei','Hiragino Sans TC','Noto Sans CJK TC','Source Han Sans TC','Hiragino Sans','Yu Gothic',system-ui,Arial,sans-serif;
+  --font-jp:'Noto Sans JP','Hiragino Kaku Gothic ProN','Yu Gothic','Hiragino Sans',var(--font-goshuin),'JLI TC Hei Hint','JLI TC Hei Glyph','Noto Sans TC',var(--font-noto-tc),'PingFang TC','Microsoft JhengHei','Noto Sans CJK JP',system-ui,Arial,sans-serif;
+  --font-sans:var(--font-tc);
+}
