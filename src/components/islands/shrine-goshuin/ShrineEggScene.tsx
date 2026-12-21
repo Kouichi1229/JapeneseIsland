@@ -1,13 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Html, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import type { CharacterAppearance } from "@/types";
 import type { ShrineCultureItem } from "@/features/culture/types";
 import CharacterModel from "@/components/world/CharacterModel";
 import { canvasDpr, canvasGl } from "@/utils/canvasQuality";
+import { SceneResourceCleanup, guardWebGLContext } from "@/utils/threeResources";
+import { usePageHidden } from "@/hooks/usePageVisibility";
 import { SHRINE_MATERIALS } from "./shrineSceneMaterials";
 import { getSanpaiClapPlan } from "@/features/culture/shrine/sanpaiRhythm";
 import {
@@ -38,6 +40,33 @@ const M = SHRINE_MATERIALS;
 
 /** 隱形命中區材質：射線偵測照樣命中，但完全不擋視線。 */
 const HIT_MATERIAL = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+
+/** 八座彩蛋共用同一組模組層級材質，卸載時不可釋放，否則下次開啟要重新上傳。 */
+const EGG_SHARED_MATERIALS: ReadonlySet<THREE.Material> = new Set<THREE.Material>([
+  ...Object.values(M),
+  HIT_MATERIAL,
+]);
+
+type EggCamera = { position: Vec3; fov: number };
+
+/**
+ * 所有彩蛋共用同一個 Canvas 外殼：統一 PCF 陰影、context 遺失防護與卸載釋放。
+ * 八座神社一次只會掛載一個 EggCanvas，不會與背景主場景同時爭奪 GPU 記憶體。
+ */
+function EggCanvas({ camera, children }: { camera: EggCamera; children: React.ReactNode }) {
+  const pageHidden = usePageHidden();
+  return <Canvas
+    shadows="percentage"
+    frameloop={pageHidden ? "never" : "always"}
+    dpr={canvasDpr(false)}
+    gl={canvasGl(false)}
+    onCreated={guardWebGLContext}
+    camera={camera}
+  >
+    <SceneResourceCleanup keepMaterials={EGG_SHARED_MATERIALS} />
+    {children}
+  </Canvas>;
+}
 
 function EggLights() {
   return <>
@@ -142,13 +171,54 @@ function FloatingTag({ children, position, tone = "light" }: { children: React.R
  * 這裡在物件外層補一個透明立方體，射線偵測時仍會命中，
  * 讓點擊／觸控一定落在同一個 onClick 上，不會出現「點了沒動靜」的死按鈕。
  */
-function HitBox({ position, size, onClick, children }: {
+function HitBox({ position, size, onClick, onPointerDown, onPointerMove, onPointerUp, children }: {
   position: Vec3;
   size: Vec3;
   onClick: () => void;
+  onPointerDown?: (event: ThreeEvent<PointerEvent>) => void;
+  onPointerMove?: (event: ThreeEvent<PointerEvent>) => void;
+  onPointerUp?: (event: ThreeEvent<PointerEvent>) => void;
   children?: React.ReactNode;
 }) {
-  return <group position={position} onClick={(event) => { event.stopPropagation(); onClick(); }}>
+  const tapStart = useRef<{ x: number; y: number } | null>(null);
+  const lastFire = useRef(0);
+
+  const fire = () => {
+    const now = performance.now();
+    if (now - lastFire.current < 320) return;
+    lastFire.current = now;
+    onClick();
+  };
+
+  return <group
+    position={position}
+    onClick={(event) => { event.stopPropagation(); fire(); }}
+    onPointerDown={(event) => {
+      if (onPointerDown) {
+        onPointerDown(event);
+        return;
+      }
+      event.stopPropagation();
+      tapStart.current = { x: event.clientX, y: event.clientY };
+    }}
+    onPointerMove={onPointerMove}
+    onPointerUp={(event) => {
+      if (onPointerUp) {
+        onPointerUp(event);
+        return;
+      }
+      event.stopPropagation();
+      const start = tapStart.current;
+      tapStart.current = null;
+      if (!start) return;
+      // 手機瀏覽器偶爾不派發 click；pointerup 位移小於 14px 時視為點擊。
+      if (Math.hypot(event.clientX - start.x, event.clientY - start.y) < 14) fire();
+    }}
+    onPointerCancel={(event) => {
+      tapStart.current = null;
+      onPointerUp?.(event);
+    }}
+  >
     {children}
     <mesh material={HIT_MATERIAL}>
       <boxGeometry args={size} />
@@ -179,14 +249,14 @@ function LiftStoneEgg({ shrine, finished, onFinish }: { shrine: ShrineCultureIte
   }, [onFinish, phase]);
 
   return <>
-    <Canvas shadows dpr={canvasDpr(false)} gl={canvasGl(false)} camera={{ position: [3.4, 2.6, 4.4], fov: 44 }}>
+    <EggCanvas camera={{ position: [3.4, 2.6, 4.4], fov: 44 }}>
       <color attach="background" args={[shrine.scene.skyTint]} />
       <EggLights />
       <CineCamera from={[3.6, 2.9, 4.8]} to={[2.1, 2.15, 3.2]} lookAt={[0, 1.95, 0]} duration={1.9} />
       <Ground color="#cbbfa8" />
       <StoneLanternOrb phase={phase} onLift={lift} />
       <FloatingTag position={[0, 2.9, 0]}>おもかる石</FloatingTag>
-    </Canvas>
+    </EggCanvas>
     <div className="shrine-egg-hud">
       <p className="shrine-egg-hud-hint">{phase === "idle" ? "點擊 3D 石燈籠上的寶珠，把它舉起來" : phase === "lifting" ? "寶珠正被舉起、發出暖光…" : "思ったより軽い！願いが叶いそうです。"}</p>
       <div className="shrine-egg-hud-actions">
@@ -263,7 +333,7 @@ function WaterFortuneEgg({ shrine, finished, onFinish }: { shrine: ShrineCulture
   }, [onFinish, phase]);
 
   return <>
-    <Canvas shadows dpr={canvasDpr(false)} gl={canvasGl(false)} camera={{ position: [0, 4.4, 4.2], fov: 46 }}>
+    <EggCanvas camera={{ position: [0, 4.4, 4.2], fov: 46 }}>
       <color attach="background" args={[shrine.scene.skyTint]} />
       <EggLights />
       <CineCamera from={[0, 5.2, 4.6]} to={[0, 3.1, 2.9]} lookAt={[0, 0.3, 0.2]} duration={2.0} />
@@ -283,7 +353,7 @@ function WaterFortuneEgg({ shrine, finished, onFinish }: { shrine: ShrineCulture
         <mesh position={[1.1, -0.2, 0]} material={M.darkWood}><boxGeometry args={[0.12, 0.5, 0.12]} /></mesh>
       </group>
       <FloatingTag position={[0, 2.0, 0]}>御手洗川・水みくじ</FloatingTag>
-    </Canvas>
+    </EggCanvas>
     <div className="shrine-egg-hud">
       <p className="shrine-egg-hud-hint">{phase === "idle" ? "點擊漂浮在水面的空白和紙，讓御手洗川的清水浮現運勢" : phase === "soaking" ? "和紙沉入水面，字跡正一筆一筆浮現…" : "水面浮現「大吉・縁結び」"}</p>
       <div className="shrine-egg-hud-actions">
@@ -323,7 +393,8 @@ function WashiPaper({ phase, onSoak }: { phase: "idle" | "soaking" | "revealed";
 // ---------------------------------------------------------------- 3. 淺草神社・六角籤筒
 
 function ShakeOmikujiEgg({ shrine, finished, onFinish, onOpenOmikuji }: { shrine: ShrineCultureItem; finished: boolean; onFinish: () => void; onOpenOmikuji?: () => void }) {
-  const [phase, setPhase] = useState<"idle" | "shaking" | "dropped">(finished ? "dropped" : "idle");
+  // 不論網頁版或手機版，進入彩蛋一律先呈現完整籤筒；必須由玩家點擊或左右搖晃才會掉出木籤。
+  const [phase, setPhase] = useState<"idle" | "shaking" | "dropped">("idle");
   const timers = useRef<number[]>([]);
 
   useEffect(() => () => {
@@ -343,7 +414,7 @@ function ShakeOmikujiEgg({ shrine, finished, onFinish, onOpenOmikuji }: { shrine
   }, [onFinish, phase]);
 
   return <>
-    <Canvas shadows dpr={canvasDpr(false)} gl={canvasGl(false)} camera={{ position: [2.0, 2.4, 3.6], fov: 44 }}>
+    <EggCanvas camera={{ position: [2.0, 2.4, 3.6], fov: 44 }}>
       <color attach="background" args={[shrine.scene.skyTint]} />
       <EggLights />
       <CineCamera from={[2.2, 2.6, 3.9]} to={[1.1, 1.8, 2.6]} lookAt={[0, 1.0, 0]} duration={1.9} />
@@ -356,9 +427,9 @@ function ShakeOmikujiEgg({ shrine, finished, onFinish, onOpenOmikuji }: { shrine
       {phase === "dropped" && <Html position={[1.05, 0.95, 0.55]} center distanceFactor={7} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
         <div className="shrine-egg3d-poem" lang="ja">人の和を<br />大切にすれば<br />道は開く</div>
       </Html>}
-    </Canvas>
+    </EggCanvas>
     <div className="shrine-egg-hud">
-      <p className="shrine-egg-hud-hint">{phase === "idle" ? "點擊 3D 六角木籤筒，搖晃後會掉出一支木籤" : phase === "shaking" ? "籤筒左右搖晃，木籤快要掉出來了…" : "江戶風籤詩：人の和を大切にすれば道は開く"}</p>
+      <p className="shrine-egg-hud-hint">{phase === "idle" ? (finished ? "彩蛋已完成，可再點擊或左右搖晃 3D 六角木籤筒回味一次" : "點擊或左右搖晃 3D 六角木籤筒，搖晃後會掉出一支木籤") : phase === "shaking" ? "籤筒左右搖晃，木籤快要掉出來了…" : "江戶風籤詩：人の和を大切にすれば道は開く"}</p>
       <div className="shrine-egg-hud-actions">
         <button type="button" className="shrine-primary-button" onClick={shake} disabled={phase !== "idle"}>
           {phase === "idle" ? "搖動六角籤筒" : phase === "shaking" ? "籤筒搖晃中…" : "木籤已掉出"}
@@ -376,6 +447,25 @@ function OmikujiTube({ phase, onShake }: { phase: "idle" | "shaking" | "dropped"
   const stick = useRef<THREE.Group>(null);
   const startedAt = useRef<number | null>(null);
   const fallAt = useRef<number | null>(null);
+  const drag = useRef<{ startX: number; total: number } | null>(null);
+
+  const onPointerDown = useCallback((event: ThreeEvent<PointerEvent>) => {
+    event.stopPropagation();
+    drag.current = { startX: event.clientX, total: 0 };
+  }, []);
+
+  const onPointerMove = useCallback((event: ThreeEvent<PointerEvent>) => {
+    if (!drag.current) return;
+    drag.current.total = Math.abs(event.clientX - drag.current.startX);
+  }, []);
+
+  const onPointerUp = useCallback((event: ThreeEvent<PointerEvent>) => {
+    event.stopPropagation();
+    const travelled = drag.current?.total ?? 0;
+    drag.current = null;
+    // 左右搖晃超過 24px 才視為「搖籤筒」；單純點擊由 onClick 觸發。
+    if (travelled >= 24) onShake();
+  }, [onShake]);
 
   useFrame(({ clock }) => {
     const now = clock.elapsedTime;
@@ -407,7 +497,14 @@ function OmikujiTube({ phase, onShake }: { phase: "idle" | "shaking" | "dropped"
   });
 
   return <>
-    <HitBox position={[0, 0.98, 0]} size={[1.5, 1.9, 1.5]} onClick={onShake}>
+    <HitBox
+      position={[0, 0.98, 0]}
+      size={[1.5, 1.9, 1.5]}
+      onClick={onShake}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+    >
       <group ref={tube} position={[0, 0.98, 0]}>
         <mesh castShadow material={M.lightWood}>
           <cylinderGeometry args={[0.32, 0.36, 1.2, 6]} />
@@ -517,7 +614,7 @@ function TieRibbonEgg({ shrine, finished, onFinish }: { shrine: ShrineCultureIte
   }, [finished, onFinish, tied]);
 
   return <>
-    <Canvas shadows dpr={canvasDpr(false)} gl={canvasGl(false)} camera={{ position: [0, 2.5, 6.6], fov: 46 }}>
+    <EggCanvas camera={{ position: [0, 2.5, 6.6], fov: 46 }}>
       <color attach="background" args={[shrine.scene.skyTint]} />
       <EggLights />
       {/* 中景取景：整排木欄杆、滿開河津櫻與飄落花瓣同時入鏡，不再只看到欄杆特寫。 */}
@@ -543,7 +640,7 @@ function TieRibbonEgg({ shrine, finished, onFinish }: { shrine: ShrineCultureIte
         {[-0.9, 0, 0.9].map((x, index) => <Ribbon key={`ribbon-${x}`} x={x} visible={index < tied} color={palette[color]} phase={index} />)}
       </HitBox>
       <FloatingTag position={[0, 2.4, 0]}>えんむすび花帯</FloatingTag>
-    </Canvas>
+    </EggCanvas>
     <div className="shrine-egg-hud">
       <p className="shrine-egg-hud-hint">{tied === 0 ? "點擊 3D 拜殿木欄杆，親手繫上隨風擺動的粉紅結緣花帶" : "花帶在河津櫻花瓣間輕輕擺動，願望正被繫在欄杆上"}</p>
       <div className="shrine-egg-swatches" role="group" aria-label="花帶顏色">
@@ -630,21 +727,22 @@ function ClimbViewEgg({ shrine, appearance, finished, onFinish, onOpenEma }: { s
     timerRef.current = window.setTimeout(() => {
       setPhase("view");
       playDangoChime();
-      onFinish();
     }, 2600);
-  }, [onFinish, phase]);
+  }, [phase]);
 
   const hangEma = useCallback(() => {
     if (hung) return;
     playSuzuBell();
     navigator.vibrate?.(20);
     setHung(true);
-  }, [hung]);
+    // 鶴岡八幡宮的彩蛋完成條件就是「掛上武士繪馬」，登階俯瞰只是前置演出。
+    onFinish();
+  }, [hung, onFinish]);
 
   const emaReady = phase === "view";
 
   return <>
-    <Canvas shadows dpr={canvasDpr(false)} gl={canvasGl(false)} camera={{ position: [0, 3.0, 7.4], fov: 46 }}>
+    <EggCanvas camera={{ position: [0, 3.0, 7.4], fov: 46 }}>
       <color attach="background" args={[shrine.scene.skyTint]} />
       <EggLights />
       {phase === "idle"
@@ -691,7 +789,7 @@ function ClimbViewEgg({ shrine, appearance, finished, onFinish, onOpenEma }: { s
       {/* 俯瞰結束後，山頂右側整片區域都可點擊掛繪馬，手機與滑鼠都不會點空。 */}
       {emaReady && <HitBox position={[3.0, 1.9, -3.4]} size={[5.0, 4.2, 4.2]} onClick={hangEma} />}
       <FloatingTag position={[0, 4.6, -3]} tone="dark">大石段の眺め</FloatingTag>
-    </Canvas>
+    </EggCanvas>
     <div className="shrine-egg-hud">
       <p className="shrine-egg-hud-hint">
         {phase === "idle"
@@ -749,7 +847,7 @@ function FourClapEgg({ shrine, appearance, finished, onFinish }: { shrine: Shrin
   }, [claps, onFinish, plan.clapCount, plan.minGapMs]);
 
   return <>
-    <Canvas shadows dpr={canvasDpr(false)} gl={canvasGl(false)} camera={{ position: [0, 1.1, 8.0], fov: 52 }}>
+    <EggCanvas camera={{ position: [0, 1.1, 8.0], fov: 52 }}>
       <color attach="background" args={[shrine.scene.skyTint]} />
       <EggLights />
       <CineCamera from={[0, 1.0, 8.4]} to={[0, 1.6, 6.2]} lookAt={[0, 2.6, 0]} duration={2.4} drift={0.1} />
@@ -765,7 +863,7 @@ function FourClapEgg({ shrine, appearance, finished, onFinish }: { shrine: Shrin
         </mesh>
       </HitBox>
       <FloatingTag position={[0, 4.6, 0]} tone="dark">二拝四拍手一拝</FloatingTag>
-    </Canvas>
+    </EggCanvas>
     <div className="shrine-egg-hud">
       <p className="shrine-egg-chant" lang="ja">{plan.chantJa}</p>
       <p className="shrine-egg-hud-hint">點擊 3D 拜殿前的拍手區（或下方按鈕），依古禮完成四次清楚的拍手</p>
@@ -911,7 +1009,7 @@ function GravelListenEgg({ shrine, finished, onFinish }: { shrine: ShrineCulture
   }, [finished, onFinish]);
 
   return <>
-    <Canvas shadows dpr={canvasDpr(false)} gl={canvasGl(false)} camera={{ position: [0, 2.6, 7.6], fov: 50 }}>
+    <EggCanvas camera={{ position: [0, 2.6, 7.6], fov: 50 }}>
       <color attach="background" args={[shrine.scene.skyTint]} />
       <EggLights />
       {/* 鏡頭略為仰角：前景玉砂利、右側古杉與後方正宮同時入鏡，三處都能直接點中。 */}
@@ -954,7 +1052,7 @@ function GravelListenEgg({ shrine, finished, onFinish }: { shrine: ShrineCulture
         </mesh>
         <FloatingTag position={[0, 3.7, 1.6]}>神明造の正宮</FloatingTag>
       </HitBox>
-    </Canvas>
+    </EggCanvas>
     <div className="shrine-egg-hud">
       <p className="shrine-egg-hud-hint">{done ? "三種聲音都聽完了，心也安靜下來。" : "點擊 3D 玉砂利、古杉與正宮，依序體驗三種境內聲音"}</p>
       <ul className="shrine-egg-listen">
@@ -1006,7 +1104,7 @@ function PhotoSpotEgg({ shrine, appearance, finished, onFinish }: { shrine: Shri
   }, [onFinish, phase]);
 
   return <>
-    <Canvas shadows dpr={canvasDpr(false)} gl={canvasGl(false)} camera={{ position: [3.6, 2.2, 6.4], fov: 46 }}>
+    <EggCanvas camera={{ position: [3.6, 2.2, 6.4], fov: 46 }}>
       <color attach="background" args={["#f6c08a"]} />
       <EggLights />
       {/* 進入拍照模式直接切換到平舞台取景位，不強制自動運鏡；玩家可自由拖曳 360° 與縮放。 */}
@@ -1051,7 +1149,7 @@ function PhotoSpotEgg({ shrine, appearance, finished, onFinish }: { shrine: Shri
         <meshBasicMaterial color="#ffcf8a" transparent opacity={0.28} toneMapped={false} />
       </mesh>
       <FloatingTag position={[0, 5.6, -3.4]} tone="dark">海上大鳥居の記念撮影</FloatingTag>
-    </Canvas>
+    </EggCanvas>
     <div className="shrine-egg-hud">
       <p className="shrine-egg-hud-hint">{phase === "idle" ? "拖曳畫面 360° 自由取景、雙指縮放，把角色與海上大鳥居一起收進鏡頭" : phase === "flash" ? "喀嚓！" : `第 ${shots} 張海上大鳥居紀念照已收藏，可再換個角度重拍`}</p>
       <div className="shrine-egg-hud-actions">

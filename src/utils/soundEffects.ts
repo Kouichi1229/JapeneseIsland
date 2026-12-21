@@ -47,9 +47,18 @@ if (typeof window !== 'undefined') {
   window.addEventListener('touchstart', revive, { passive: true });
   window.addEventListener('keydown', revive);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) revive();
+    // 回到前景時音效與 BGM 兩條通道都要救回；iOS 常只把其中一條標成 suspended。
+    if (!document.hidden) resumeAudioAfterSpeech();
   });
   window.addEventListener('focus', revive);
+  window.addEventListener('pageshow', () => resumeAudioAfterSpeech());
+
+  // 部分 Android／iOS 在通話、鎖屏或藍牙切換後會把 context 留在 suspended／interrupted，
+  // 週期性檢查可避免玩家玩到一半突然整段靜音。
+  window.setInterval(() => {
+    if (document.hidden || !context || context.state === 'running') return;
+    void context.resume().catch(() => undefined);
+  }, 3000);
 }
 
 export function setSoundEnabled(enabled: boolean) {

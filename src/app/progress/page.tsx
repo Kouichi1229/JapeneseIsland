@@ -52,6 +52,7 @@ export default function ProgressPage() {
   const [pasteCode, setPasteCode] = useState('');
   const [notice, setNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [zoomGoshuinId, setZoomGoshuinId] = useState<string | null>(null);
+  const [passportTab, setPassportTab] = useState<'goshuin' | 'stamps'>('goshuin');
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => setMounted(true), []);
@@ -102,6 +103,7 @@ export default function ProgressPage() {
 
   const title = ADVENTURER_TITLES.find((tier) => stats.stampedCount >= tier.min) ?? ADVENTURER_TITLES[ADVENTURER_TITLES.length - 1];
   const nextTitle = ADVENTURER_TITLES.find((tier) => tier.min > stats.stampedCount);
+  const completionPercent = Math.round((stats.stampedCount / Math.max(1, islands.length)) * 100);
 
   const groups = REGION_GROUPS.map((group) => {
     const rows = stats.rows.filter((row) => row.island.region === group.key);
@@ -159,6 +161,101 @@ export default function ProgressPage() {
 
   return (
     <main className="progress-shell">
+      {/* 手機橫向掌機模式：一屏雙欄，不與下方長版護照同時顯示。 */}
+      <section className="progress-handheld" aria-label="冒險者護照掌機模式">
+        <header className="progress-handheld-top">
+          <Link href="/" className="progress-handheld-back">← 返回群島地圖</Link>
+          <div className="progress-handheld-heading">
+            <p>ADVENTURER PASSPORT</p>
+            <h1>冒險者護照</h1>
+          </div>
+          <div className="progress-handheld-top-chips">
+            <span><GameIcon name="medal" size={13} />{title.title}</span>
+            <span><GameIcon name="coin" size={13} />{progress.coins}</span>
+          </div>
+        </header>
+
+        <div className="progress-handheld-body">
+          <aside className="progress-handheld-left" aria-label="冒險者摘要">
+            <div className="progress-handheld-badge">
+              <span>冒險者等級</span>
+              <strong>{title.title}</strong>
+              <small>{nextTitle ? `再 ${nextTitle.min - stats.stampedCount} 枚晉升「${nextTitle.title}」` : '群島全數制霸！'}</small>
+            </div>
+            <div className="progress-handheld-metrics">
+              <div><span><GameIcon name="coin" size={13} />金幣</span><b>{progress.coins}</b></div>
+              <div><span><GameIcon name="clock" size={13} />存檔</span><b>{mounted ? formatSavedAt(progress.updatedAt) : '—'}</b></div>
+            </div>
+            <div className="progress-handheld-ring-wrap">
+              <div
+                className="progress-handheld-ring"
+                style={{ '--pct': `${completionPercent * 3.6}deg` } as CSSProperties}
+                role="img"
+                aria-label={`全島制霸進度 ${completionPercent}%`}
+              >
+                <span><b>{stats.stampedCount}</b><small>／{islands.length}</small></span>
+              </div>
+              <p>全島制霸 {completionPercent}%</p>
+            </div>
+          </aside>
+
+          <div className="progress-handheld-right">
+            <div className="progress-handheld-tabs" role="tablist" aria-label="護照分頁">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={passportTab === 'goshuin'}
+                className={passportTab === 'goshuin' ? 'is-active' : ''}
+                onClick={() => setPassportTab('goshuin')}
+              >御朱印收集冊 <b>{goshuinEntries.length}</b></button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={passportTab === 'stamps'}
+                className={passportTab === 'stamps' ? 'is-active' : ''}
+                onClick={() => setPassportTab('stamps')}
+              >島嶼印章牆 <b>{stats.stampedCount}/{islands.length}</b></button>
+            </div>
+
+            <div className="progress-handheld-panel" role="tabpanel">
+              {passportTab === 'goshuin'
+                ? (goshuinEntries.length === 0
+                  ? <p className="progress-handheld-empty">還沒有文化御朱印。前往神社與御朱印島完成參拜，或到日本地理觀光島連續答對 3 題。</p>
+                  : <div className="progress-handheld-goshuin">
+                    {goshuinEntries.map(({ record, display }) => (
+                      <button
+                        type="button"
+                        key={record.shrineId}
+                        className={`progress-handheld-goshuin-card ${display.source === 'geography-master' ? 'is-master' : ''}`}
+                        onClick={() => setZoomGoshuinId(record.shrineId)}
+                        aria-label={`放大檢視 ${display.title} 御朱印`}
+                      >
+                        <GoshuinSvg style={display.style} eraLabel={record.eraLabel} title={display.title} compact />
+                        <span><strong>{display.title}</strong><small>{record.eraLabel}</small></span>
+                      </button>
+                    ))}
+                  </div>)
+                : <div className="progress-handheld-stamps">
+                  {stats.rows.map((row) => (
+                    <article
+                      key={row.island.id}
+                      className={`progress-handheld-stamp ${row.stamped ? 'is-earned' : ''}`}
+                      style={{ '--island-accent': row.island.themeColor } as CSSProperties}
+                    >
+                      <span className="progress-handheld-stamp-icon" aria-hidden="true"><GameIcon name={seasonIcon(row.island)} size={13} /></span>
+                      <div>
+                        <strong>{row.island.name}</strong>
+                        <small>{row.percent}% · {row.stamped ? '御朱印已收集' : '尚未蓋章'}</small>
+                      </div>
+                      <i aria-hidden="true" />
+                    </article>
+                  ))}
+                </div>}
+            </div>
+          </div>
+        </div>
+      </section>
+
       <header className="progress-hero">
         <div className="progress-hero-copy-block">
           <p className="progress-eyebrow">ADVENTURER PASSPORT · 冒険者パスポート</p>

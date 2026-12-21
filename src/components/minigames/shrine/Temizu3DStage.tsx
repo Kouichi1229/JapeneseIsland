@@ -13,6 +13,8 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import type { TemizuStepId } from "@/data/culture/shrineRituals";
 import { canvasDpr, canvasGl } from "@/utils/canvasQuality";
+import { SceneResourceCleanup, guardWebGLContext } from "@/utils/threeResources";
+import { usePageHidden } from "@/hooks/usePageVisibility";
 
 export interface TemizuPourEvent {
   key: number;
@@ -72,6 +74,9 @@ const MATERIALS = {
     blending: THREE.AdditiveBlending,
   }),
 };
+
+/** 手水舍共用模組層級材質，卸載時保留。 */
+const TEMIZU_SHARED_MATERIALS: ReadonlySet<THREE.Material> = new Set<THREE.Material>(Object.values(MATERIALS));
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -476,6 +481,7 @@ function SplashRings({ pourEvent }: { pourEvent: TemizuPourEvent | null }) {
 }
 
 export default function Temizu3DStage({ mobile, currentStepId, pourEvent, onAct }: Temizu3DStageProps) {
+  const pageHidden = usePageHidden();
   const cameraRef = useRef<THREE.Camera | null>(null);
   const pointerWorldRef = useRef<THREE.Vector3 | null>(null);
   const draggingRef = useRef(false);
@@ -581,15 +587,17 @@ export default function Temizu3DStage({ mobile, currentStepId, pourEvent, onAct 
     aria-label="3D 手水舍：拖曳或點擊竹勺，依序完成淋左手、淋右手、漱口與立起勺柄"
   >
     <Canvas
-      frameloop="always"
+      frameloop={pageHidden ? "never" : "always"}
       dpr={canvasDpr(mobile)}
       gl={canvasGl(mobile)}
       camera={{ position: [0, 1.95, 4.15], fov: 46, near: 0.1, far: 40 }}
-      onCreated={({ camera }) => {
-        cameraRef.current = camera;
-        camera.lookAt(0, 1.05, 0.2);
+      onCreated={(state) => {
+        guardWebGLContext(state);
+        cameraRef.current = state.camera;
+        state.camera.lookAt(0, 1.05, 0.2);
       }}
     >
+      <SceneResourceCleanup keepMaterials={TEMIZU_SHARED_MATERIALS} />
       <color attach="background" args={["#eaf4f2"]} />
       <fog attach="fog" args={["#eaf4f2", 6, 14]} />
       <ambientLight intensity={0.68} />

@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { canvasDpr, canvasGl } from '../../../utils/canvasQuality';
+import { SceneResourceCleanup, guardWebGLContext } from '../../../utils/threeResources';
+import { usePageHidden } from '../../../hooks/usePageVisibility';
 
 export interface DojoShot {
   id: number;
@@ -51,6 +53,12 @@ const GOLD = new THREE.MeshStandardMaterial({ color: '#e8c04c', roughness: 0.3, 
 const INK = new THREE.MeshStandardMaterial({ color: '#2a1c12', roughness: 0.8 });
 const LANTERN = new THREE.MeshStandardMaterial({ color: '#ffe1a8', emissive: '#ff9f45', emissiveIntensity: 1.4, roughness: 0.6 });
 
+/** 道場共用模組層級材質與紙飛機幾何：卸載時保留，避免重新進場時重建。 */
+const DOJO_SHARED_MATERIALS: ReadonlySet<THREE.Material> = new Set<THREE.Material>([
+  WOOD_FLOOR, WOOD_FLOOR_LIGHT, WOOD, WOOD_LIGHT, WOOD_DARK,
+  PLASTER, VERMILION, GOLD, INK, LANTERN,
+]);
+
 const PLANE_GEOMETRY = (() => {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array([
@@ -61,6 +69,8 @@ const PLANE_GEOMETRY = (() => {
   geometry.computeVertexNormals();
   return geometry;
 })();
+
+const DOJO_SHARED_GEOMETRIES: ReadonlySet<THREE.BufferGeometry> = new Set([PLANE_GEOMETRY]);
 
 const _planePos = new THREE.Vector3();
 const _tangent = new THREE.Vector3();
@@ -474,12 +484,16 @@ function PaperPlane({ shot, fireMode, impactKey }: { shot: DojoShot | null; fire
 }
 
 export default function VerbDojoScene({ mobile, shot, impactKey, hp, fireMode, question }: VerbDojoSceneProps) {
+  const pageHidden = usePageHidden();
   return <Canvas
     className="verb-dojo-canvas"
+    frameloop={pageHidden ? 'never' : 'always'}
     dpr={canvasDpr(mobile)}
     gl={canvasGl(mobile)}
+    onCreated={guardWebGLContext}
     camera={{ position: [0, 1.58, 4.5], fov: 44, near: 0.1, far: 50 }}
   >
+    <SceneResourceCleanup keepMaterials={DOJO_SHARED_MATERIALS} keepGeometries={DOJO_SHARED_GEOMETRIES} />
     <color attach="background" args={['#2a1c12']} />
     <fog attach="fog" args={['#2a1c12', 8, 24]} />
 

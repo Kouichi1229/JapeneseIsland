@@ -5,6 +5,8 @@ import * as THREE from "three";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { canvasDpr, canvasGl } from "@/utils/canvasQuality";
+import { SceneResourceCleanup, guardWebGLContext } from "@/utils/threeResources";
+import { usePageHidden } from "@/hooks/usePageVisibility";
 import { CRAFT_WORKSHOPS } from "@/data/culture/craftWorkshops";
 import type { CraftId } from "@/features/culture/types";
 import {
@@ -32,6 +34,12 @@ export interface CraftsIslandSceneProps {
  * 暖簾文字以 CanvasTexture 快取（每款暖簾只建立一次），藍染布匹僅在 useFrame 內微幅擺動。
  */
 const HIT_MATERIAL = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+
+/** 工坊模型與隱形命中區共用模組層級材質，卸載時保留。 */
+const CRAFT_SHARED_MATERIALS: ReadonlySet<THREE.Material> = new Set<THREE.Material>([
+  ...Object.values(MATERIALS),
+  HIT_MATERIAL,
+]);
 
 const PATH_SLABS = [
   ...Array.from({ length: 15 }, (_, index) => ({
@@ -92,6 +100,7 @@ function SelectedMarker({ position }: { position: [number, number, number] }) {
 }
 
 export default function CraftsIslandScene({ mobile, active, selectedCraftId, onSelectCraft }: CraftsIslandSceneProps) {
+  const pageHidden = usePageHidden();
   const camera = useMemo(() => ({
     position: (mobile ? [0, 16, 34] : [0, 14, 30]) as [number, number, number],
     fov: mobile ? 56 : 46,
@@ -108,11 +117,13 @@ export default function CraftsIslandScene({ mobile, active, selectedCraftId, onS
 
   return <div className={`crafts-scene ${mobile ? "is-mobile" : ""}`}>
     <Canvas
-      frameloop={active ? "always" : "never"}
+      frameloop={active && !pageHidden ? "always" : "never"}
       dpr={canvasDpr(mobile)}
       gl={canvasGl(mobile)}
+      onCreated={guardWebGLContext}
       camera={camera}
     >
+      <SceneResourceCleanup keepMaterials={CRAFT_SHARED_MATERIALS} />
       <ambientLight intensity={0.85} />
       <hemisphereLight args={["#f8fbf2", "#c9c3a8", 0.75]} />
       <directionalLight position={[10, 18, 8]} intensity={1.1} />

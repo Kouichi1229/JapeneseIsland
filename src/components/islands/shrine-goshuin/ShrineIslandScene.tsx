@@ -6,6 +6,8 @@ import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import { canvasDpr, canvasGl } from "@/utils/canvasQuality";
+import { SceneResourceCleanup, guardWebGLContext } from "@/utils/threeResources";
+import { usePageHidden } from "@/hooks/usePageVisibility";
 import type { ShrineRouteNodeId } from "@/data/culture/shrineRituals";
 import type { CharacterAppearance } from "@/types";
 import type { EmaMotif, EmaWish, ShrineCultureItem, ShrineLandmarkId } from "@/features/culture/types";
@@ -146,6 +148,13 @@ const RING_MATERIALS = {
 } as const;
 
 const HIT_MATERIAL = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+
+/** 模組層級共用材質：參道場景卸載時保留，避免下次進入神社重新上傳。 */
+const SHRINE_SHARED_MATERIALS: ReadonlySet<THREE.Material> = new Set<THREE.Material>([
+  ...Object.values(M),
+  ...Object.values(RING_MATERIALS),
+  HIT_MATERIAL,
+]);
 
 function InstancedEvergreens({ trees, palette }: { trees: ForestInstance[]; palette: ShrineGroundPalette }) {
   const trunk = useRef<THREE.InstancedMesh>(null);
@@ -987,6 +996,7 @@ export default function ShrineIslandScene({
   onOpenEmaRack,
   onOpenEmaWish,
 }: ShrineIslandSceneProps) {
+  const pageHidden = usePageHidden();
   const camera = useMemo(() => ({
     position: (mobile ? [0, 18, 40] : [0, 14, 34]) as [number, number, number],
     fov: mobile ? 58 : 50,
@@ -994,11 +1004,13 @@ export default function ShrineIslandScene({
 
   return <div className={`shrine-scene ${mobile ? "is-mobile" : ""}`}>
     <Canvas
-      frameloop={active ? "always" : "never"}
+      frameloop={active && !pageHidden ? "always" : "never"}
       dpr={canvasDpr(mobile)}
       gl={canvasGl(mobile)}
+      onCreated={guardWebGLContext}
       camera={camera}
     >
+      <SceneResourceCleanup keepMaterials={SHRINE_SHARED_MATERIALS} />
       <ShrineSceneContents
         mobile={mobile}
         shrine={shrine}

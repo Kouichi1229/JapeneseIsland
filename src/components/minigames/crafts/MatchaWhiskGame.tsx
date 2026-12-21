@@ -24,7 +24,7 @@ import {
 } from "@/features/culture/crafts/matchaWhisk";
 import { playBeatHit, playDangoChime, playIslandTap, playKarutaVictory, playUiClick } from "@/utils/soundEffects";
 import { canvasDpr, canvasGl } from "@/utils/canvasQuality";
-import { guardWebGLContext } from "@/utils/threeResources";
+import { SceneResourceCleanup, guardWebGLContext } from "@/utils/threeResources";
 import { usePageHidden } from "@/hooks/usePageVisibility";
 import { useMobileAutoCenter } from "@/hooks/useMobileAutoCenter";
 import { CraftBurstLayer, useCraftFeedback } from "./craftFeedback";
@@ -711,6 +711,7 @@ function MatchaStage3D({
         camera={{ position: [3.4, 3.0, 3.8], fov: 34, near: 0.1, far: 50 }}
         style={{ display: "block", touchAction: "none" }}
       >
+        <SceneResourceCleanup />
         <MatchaScene {...sceneProps} />
       </Canvas>
     </CanvasErrorBoundary>

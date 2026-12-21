@@ -138,8 +138,30 @@ export function BgmProvider({ children }: { children: ReactNode }) {
         if (started && bgmOn && !ducked) void audio.play().catch(() => undefined);
       }
     };
+    const onPageShow = () => {
+      const audio = audioRef.current;
+      if (!audio || !started || !bgmOn || ducked) return;
+      unlockAudioContext();
+      resumeOnVisible.current = false;
+      audio.muted = false;
+      void audio.play().catch(() => undefined);
+    };
     document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pageshow', onPageShow);
+    // 行動瀏覽器可能因音訊 session 被搶走而自行暫停元素，前景時定期把它接回。
+    const watchdog = window.setInterval(() => {
+      const audio = audioRef.current;
+      if (!audio || document.hidden || !started || !bgmOn || ducked) return;
+      if (audio.paused) {
+        audio.muted = false;
+        void audio.play().catch(() => undefined);
+      }
+    }, 4000);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pageshow', onPageShow);
+      window.clearInterval(watchdog);
+    };
   }, [bgmOn, ducked, started]);
 
   useEffect(() => {

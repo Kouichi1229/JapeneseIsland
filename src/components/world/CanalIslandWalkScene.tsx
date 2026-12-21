@@ -7,7 +7,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { OrbitControls as Controls } from 'three-stdlib';
 import type { CharacterAppearance, CharacterPose, Island, IslandSpot } from '../../types';
-import CharacterModel from './CharacterModel';
+import CharacterModel, { type CheerHandAnchors } from './CharacterModel';
 import EasterEggCast from './EasterEggNpc';
 import NpcSpeechBubble from './NpcSpeechBubble';
 import TreasureField, { type TreasureBurstMark } from './TreasureField';
@@ -1270,16 +1270,24 @@ function GroundClickCatcher({ onClick }: { onClick: (x: number, z: number) => vo
   </mesh>;
 }
 
+/** 手繪 Q 版歡呼線條：從掌心頂端往上呈 \ | / 放射的短直線。 */
+const CHEER_TICKS = [
+  { angle: -0.62, length: 0.13 },
+  { angle: -0.2, length: 0.18 },
+  { angle: 0.2, length: 0.18 },
+  { angle: 0.62, length: 0.13 },
+] as const;
+
 /**
- * 「萬歲」姿勢的漫畫風揮動線條：在雙手外側各畫三條白色／淡金圓弧，
- * 隨節奏輕輕擺動與閃爍，取代舊版殘留的黃色菱形幾何體。
+ * 「萬歲」姿勢的漫畫風歡呼線條：貼合實際手部錨點，在雙手掌心正上方各畫
+ * 四條短直線，隨節奏輕微伸縮閃爍，不再像兩側放拉炮的長弧線。
  */
-function CheerMotionArcs() {
-  const group = useRef<THREE.Group>(null);
-  const materials = useMemo(() => [0, 1, 2].map((index) => new THREE.MeshBasicMaterial({
-    color: index === 1 ? '#fffdf2' : '#ffe6a3',
+function CheerMotionArcs({ handsRef }: { handsRef: React.MutableRefObject<CheerHandAnchors | null> }) {
+  const sideRefs = useRef<Array<THREE.Group | null>>([null, null]);
+  const materials = useMemo(() => [0, 1].map((index) => new THREE.MeshBasicMaterial({
+    color: index === 0 ? '#fffdf2' : '#ffe6a3',
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.9,
     depthWrite: false,
     toneMapped: false,
   })), []);
@@ -1287,28 +1295,35 @@ function CheerMotionArcs() {
   useEffect(() => () => materials.forEach((material) => material.dispose()), [materials]);
 
   useFrame(({ clock }) => {
-    if (!group.current) return;
     const time = clock.elapsedTime;
-    group.current.children.forEach((side, sideIndex) => {
+    const hands = handsRef.current;
+    sideRefs.current.forEach((side, sideIndex) => {
+      if (!side) return;
+      const anchor = hands ? (sideIndex === 0 ? hands.right : hands.left) : null;
+      side.position.set(
+        anchor ? anchor.x : (sideIndex === 0 ? -0.52 : 0.52),
+        anchor ? anchor.y + 0.03 : 1.16,
+        anchor ? anchor.z + 0.03 : 0.2,
+      );
       side.children.forEach((child, index) => {
-        const wobble = Math.sin(time * 5.4 + index * 1.1 + sideIndex * 1.9);
+        const wobble = Math.sin(time * 6.2 + index * 1.15 + sideIndex * 1.8);
         const mesh = child as THREE.Mesh;
-        mesh.scale.setScalar(0.92 + wobble * 0.1);
-        mesh.rotation.z = (sideIndex === 0 ? -1 : 1) * (0.5 + index * 0.3) + wobble * 0.14;
+        mesh.scale.set(1, 0.92 + wobble * 0.12, 1);
         const material = mesh.material as THREE.MeshBasicMaterial;
-        material.opacity = 0.5 + Math.abs(wobble) * 0.42;
+        material.opacity = 0.58 + Math.abs(wobble) * 0.38;
       });
     });
   });
 
-  return <group ref={group} position={[0, 0.9, 0.32]}>
-    {[-1, 1].map((side) => <group key={`cheer-arc-side-${side}`} position={[side * 0.58, 0, 0]}>
-      {[0, 1, 2].map((index) => <mesh
-        key={`cheer-arc-${index}`}
-        position={[side * index * 0.06, index * 0.11 - 0.06, 0]}
-        material={materials[index]}
+  return <group>
+    {[0, 1].map((sideIndex) => <group key={`cheer-ticks-${sideIndex}`} ref={(node) => { sideRefs.current[sideIndex] = node; }}>
+      {CHEER_TICKS.map((tick, index) => <mesh
+        key={`cheer-tick-${index}`}
+        position={[0, tick.length / 2, 0]}
+        rotation={[0, 0, tick.angle]}
+        material={materials[index % materials.length]}
       >
-        <torusGeometry args={[0.15 + index * 0.05, 0.013, 6, 18, Math.PI * 0.8]} />
+        <boxGeometry args={[0.016, tick.length, 0.016]} />
       </mesh>)}
     </group>)}
   </group>;
@@ -1461,6 +1476,7 @@ function CanalAdventurer({ actor, moving, direction, appearance, pose, celebrate
   photoMode: boolean;
 }) {
   const root = useRef<THREE.Group>(null);
+  const cheerHands = useRef<CheerHandAnchors | null>(null);
   const state = useRef({ moving: false });
   const { camera } = useThree();
   useFrame(({ clock }, delta) => {
@@ -1488,9 +1504,10 @@ function CanalAdventurer({ actor, moving, direction, appearance, pose, celebrate
         celebrate={celebrate}
         heldFood={heldFood}
         tasteKey={tasting?.key ?? 0}
+        cheerHandsRef={cheerHands}
       />
     </group>
-    {pose === 'cheer' && <CheerMotionArcs />}
+    {pose === 'cheer' && <CheerMotionArcs handsRef={cheerHands} />}
     {pose === 'sit' && <>
       <PicnicMat />
       <PicnicBento />
