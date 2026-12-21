@@ -479,7 +479,9 @@
   inset:0;
   z-index:70;
   display:grid;
+  grid-template-columns:minmax(0,1fr);
   grid-template-rows:auto minmax(0,1fr) auto;
+  justify-items:stretch;
   overflow:hidden;
   background:#0b1517;
   overscroll-behavior:contain;

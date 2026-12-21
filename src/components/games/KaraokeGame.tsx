@@ -23,6 +23,7 @@ import {
   type FormEvent,
 } from 'react';
 import { GameIcon } from '../ui/GameIcons';
+import { useMobileViewport } from '../../hooks/useMobileViewport';
 import {
   karaokeSongs,
   parseYouTubeVideoId,
@@ -137,7 +138,7 @@ export default function KaraokeGame({
   const [noteResults, setNoteResults] = useState<Record<string, NoteResult>>({});
   const [hitGrade, setHitGrade] = useState<HitGrade | null>(null);
   const [lanePulse, setLanePulse] = useState<{ lane: number; id: number } | null>(null);
-  const [isMobile, setIsMobile] = useState(false);
+  const isMobile = useMobileViewport();
   const [speechChecked, setSpeechChecked] = useState(false);
   const [mobilePanel, setMobilePanel] = useState<'none' | 'sync'>('none');
 
@@ -171,11 +172,6 @@ export default function KaraokeGame({
     setSpeechSupported(Boolean(getSpeechCtor()));
     setSpeechChecked(true);
     setRecords(readKaraokeRecords());
-    const query = window.matchMedia('(max-width: 767px)');
-    const apply = () => setIsMobile(query.matches);
-    apply();
-    query.addEventListener('change', apply);
-    return () => query.removeEventListener('change', apply);
   }, []);
 
   useEffect(() => {

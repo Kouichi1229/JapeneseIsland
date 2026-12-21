@@ -3211,3 +3211,129 @@
 @media (orientation:landscape) and (max-height:540px){
   .island-ls-tab{padding:4px 9px;font-size:.62rem}
 }
+
+/* ===================================================================== */
+/* === 卡拉 OK：手機橫向單屏重排（避開右上角全站選單、放大三軌觸控區） === */
+/* ===================================================================== */
+@media (orientation:landscape) and (max-height:540px){
+  .karaoke-game-inner.is-mobile-play{
+    padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+  }
+  .karaoke-mobile-stage{gap:5px}
+  /* 右上角「選單」固定在 right:8px、寬約 73px；工具列預留 84px 安全距離，兩者絕不重疊。 */
+  .karaoke-mobile-toolbar{padding-right:calc(84px + env(safe-area-inset-right));gap:5px}
+  .karaoke-mobile-chip{padding:4px 9px;font-size:10.5px}
+  .karaoke-mobile-modes{gap:3px}
+  .karaoke-mobile-modes button{padding:4px 8px;font-size:9.5px}
+  .karaoke-mobile-close{width:28px;height:28px;font-size:17px}
+  .karaoke-mobile-console{gap:5px}
+  .karaoke-mobile-guide{padding:4px 8px;font-size:10px;line-height:1.3}
+  /* 曲目資訊壓成單列橫條：左側小影片、右側標題＋統計＋播放控制。 */
+  .karaoke-mobile-top{height:54px;align-items:center;gap:6px}
+  .karaoke-mobile-video{width:88px;flex:0 0 88px;height:50px;border-radius:9px}
+  .karaoke-mobile-hud{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"title actions" "stats actions";
+    align-content:center;
+    align-items:center;
+    justify-content:stretch;
+    gap:2px 8px;
+  }
+  .karaoke-mobile-hud-title{grid-area:title;display:flex;align-items:baseline;gap:6px;min-width:0}
+  .karaoke-mobile-hud-title strong{font-size:12px}
+  .karaoke-mobile-hud-title span{font-size:9px}
+  .karaoke-mobile-stats{grid-area:stats;font-size:9.5px;gap:4px}
+  .karaoke-mobile-stats span{padding:1px 6px}
+  .karaoke-mobile-hud-actions{grid-area:actions;align-self:center;flex-wrap:nowrap;gap:4px}
+  .karaoke-mobile-hud-actions button{padding:4px 9px;font-size:9.5px}
+  /* 目前句保留兩行歌詞＋中文翻譯；「下一句」在橫向讓位給三軌下落區。 */
+  .karaoke-mobile-focus{height:74px;padding:5px 9px;gap:1px}
+  .karaoke-mobile-focus-head{font-size:8.5px}
+  .karaoke-mobile-current{font-size:1.05rem;line-height:1.3}
+  .karaoke-mobile-zh{font-size:9.5px}
+  .karaoke-mobile-next{display:none}
+  .karaoke-falling-mobile{gap:5px}
+  .karaoke-falling-mobile .karaoke-falling-note{min-height:46px;width:calc(33.3333% - 9px)}
+  .karaoke-falling-mobile .karaoke-falling-note b{font-size:1rem}
+  .karaoke-falling-mobile .karaoke-falling-note small{font-size:.62rem}
+  /* 雙手拇指橫向操作：三軌按鍵加大到 64px，並貼齊底部安全區。 */
+  .karaoke-falling-mobile .karaoke-falling-buttons{gap:6px}
+  .karaoke-falling-mobile .karaoke-lane-button{min-height:64px;border-radius:14px}
+  .karaoke-falling-mobile .karaoke-lane-button b{font-size:1.15rem}
+  .karaoke-falling-mobile .karaoke-lane-button span{font-size:.66rem}
+  .karaoke-mobile-toast{bottom:calc(8px + env(safe-area-inset-bottom))}
+}
+
+/* ===================================================================== */
+/* === 神社彩蛋：手機橫向把 HUD 拆成「文字置頂、操作置底」 === */
+/* ===================================================================== */
+@media (orientation:landscape) and (max-height:540px){
+  .shrine-egg-stage .shrine-egg-hud{
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    gap:3px;
+    padding:6px 10px;
+    background:
+      linear-gradient(180deg,rgba(8,18,20,.68),rgba(8,18,20,0) 30%),
+      linear-gradient(0deg,rgba(8,18,20,.6),rgba(8,18,20,0) 24%);
+  }
+  .shrine-egg-stage .shrine-egg-chant{font-size:.68rem;line-height:1.2;text-shadow:0 1px 4px #000a}
+  .shrine-egg-stage .shrine-egg-hud-hint{max-width:min(94%,560px);font-size:.58rem;line-height:1.25}
+  .shrine-egg-stage .shrine-egg-dots{gap:4px}
+  .shrine-egg-stage .shrine-egg-dots span{width:8px;height:8px}
+  .shrine-egg-stage .shrine-egg-dots .shrine-egg-bow-dot{width:16px;height:16px;font-size:.5rem}
+  /* 互動按鈕推到底部，中央完整留給 Q 版小人的合掌拍手與鞠躬。 */
+  .shrine-egg-stage .shrine-egg-hud-actions{margin-top:auto;gap:6px}
+  .shrine-egg-stage .shrine-egg-hud-actions .shrine-primary-button,
+  .shrine-egg-stage .shrine-egg-hud-actions .shrine-ghost-button{min-height:36px;padding:5px 14px;font-size:.72rem}
+  .shrine-egg-stage .shrine-egg-hint{margin-top:0;font-size:.58rem;line-height:1.2;text-shadow:0 1px 4px #000a}
+  /* 3D 文字牌與 HUD 口訣重複，橫向隱藏以免壓在角色頭頂。 */
+  .shrine-egg-stage .shrine-egg3d[data-egg-kind="four-clap"] .shrine-egg3d-tag{display:none}
+  /* 底部提示條只留按鈕，讓 3D 畫布多出一行高度。 */
+  .shrine-egg-stage-bar .shrine-egg-stage-hint{display:none}
+  .shrine-egg-stage-bar{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+}
+
+/* ===================================================================== */
+/* === 拜殿參拜：手機橫向 HUD 貼底，古禮說明卡壓成單行 === */
+/* ===================================================================== */
+@media (orientation:landscape) and (max-height:540px){
+  .shrine-ritual-modal .sanpai-stage .sanpai-hud{
+    top:auto;
+    bottom:4px;
+    left:8px;
+    right:78px;
+    max-width:none;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:center;
+    gap:1px 8px;
+    padding:4px 8px;
+    border-radius:10px;
+    background:#1b1410d9;
+    text-align:center;
+  }
+  .shrine-ritual-modal .sanpai-stage .sanpai-hud-step,
+  .shrine-ritual-modal .sanpai-stage .sanpai-hud-counter{flex:0 0 auto;margin:0;font-size:.6rem;line-height:1.3}
+  .shrine-ritual-modal .sanpai-stage .sanpai-hud-instruction{flex:1 1 120px;margin:0;font-size:.6rem;line-height:1.3}
+  .shrine-ritual-modal .sanpai-stage .sanpai-clap-dots{flex:0 0 auto;margin-top:0;gap:4px}
+  .shrine-ritual-modal .sanpai-stage .sanpai-clap-dots span{width:9px;height:9px}
+  .shrine-ritual-modal .sanpai-stage .sanpai-clap-dots small{font-size:.58rem}
+  .shrine-ritual-modal .sanpai-stage .sanpai-gesture{display:none}
+  .shrine-ritual-modal .sanpai-ancient-card{margin:0 0 2px;padding:3px 8px}
+  .shrine-ritual-modal .sanpai-ancient-title{font-size:.7rem}
+  .shrine-ritual-modal .sanpai-ancient-body{
+    margin:1px 0 0;
+    font-size:.6rem;
+    line-height:1.25;
+    display:-webkit-box;
+    -webkit-line-clamp:1;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+}
