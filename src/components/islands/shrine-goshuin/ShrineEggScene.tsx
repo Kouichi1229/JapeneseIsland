@@ -37,6 +37,7 @@ export interface ShrineEggSceneProps {
   appearance: CharacterAppearance;
   finished: boolean;
   onFinish: () => void;
+  onReset?: () => void;
   onOpenOmikuji?: () => void;
   onOpenEma?: () => void;
 }
@@ -988,16 +989,20 @@ function HangingEmaPlaque({ from, to, runKey }: { from: Vec3; to: Vec3; runKey: 
 
 // ---------------------------------------------------------------- 6. 出雲大社・二拜四拍手一拜
 
-function FourClapEgg({ shrine, appearance, finished, onFinish }: { shrine: ShrineCultureItem; appearance: CharacterAppearance; finished: boolean; onFinish: () => void }) {
+function FourClapEgg({ shrine, appearance, onFinish, onReset }: { shrine: ShrineCultureItem; appearance: CharacterAppearance; onFinish: () => void; onReset?: () => void }) {
   const plan = getSanpaiClapPlan(shrine.id);
-  const [claps, setClaps] = useState(finished ? plan.clapCount : 0);
+  // 每次開啟都從第一拍開始，不繼承已完成的存檔進度，讓古禮可以完整重複體驗。
+  const [claps, setClaps] = useState(0);
+  const [bowed, setBowed] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
   const [pulse, setPulse] = useState(0);
+  const [bowPulse, setBowPulse] = useState(0);
   const lastRef = useRef(0);
-  const done = claps >= plan.clapCount;
+  const clapsDone = claps >= plan.clapCount;
+  const done = clapsDone && bowed;
 
   const clap = useCallback(() => {
-    if (claps >= plan.clapCount) return;
+    if (clapsDone) return;
     const now = performance.now();
     const gap = lastRef.current > 0 ? now - lastRef.current : Number.POSITIVE_INFINITY;
     if (gap < plan.minGapMs) {
@@ -1012,12 +1017,28 @@ function FourClapEgg({ shrine, appearance, finished, onFinish }: { shrine: Shrin
     setPulse((value) => value + 1);
     const next = claps + 1;
     setClaps(next);
+    setHint(next >= plan.clapCount ? "四拍手完成，請深深一鞠躬。" : null);
+  }, [claps, clapsDone, plan.clapCount, plan.minGapMs]);
+
+  const bow = useCallback(() => {
+    if (!clapsDone || bowed) return;
+    setBowed(true);
+    setBowPulse((value) => value + 1);
+    playSuzuBell();
+    navigator.vibrate?.(30);
     setHint(null);
-    if (next >= plan.clapCount) {
-      playSuzuBell();
-      onFinish();
-    }
-  }, [claps, onFinish, plan.clapCount, plan.minGapMs]);
+    onFinish();
+  }, [bowed, clapsDone, onFinish]);
+
+  const advance = clapsDone ? bow : clap;
+
+  const reset = () => {
+    setClaps(0);
+    setBowed(false);
+    setHint(null);
+    lastRef.current = 0;
+    onReset?.();
+  };
 
   return <>
     <EggCanvas camera={{ position: [0, 1.7, 6.6], fov: 50 }}>
@@ -1026,29 +1047,43 @@ function FourClapEgg({ shrine, appearance, finished, onFinish }: { shrine: Shrin
       <CineCamera from={[0, 1.95, 7.8]} to={[0, 1.65, 6.2]} lookAt={[0, 1.35, 0.6]} duration={2.4} drift={0.05} />
       <Ground color="#cbbfa4" />
       <ShimenawaScene />
-      <RitualActor appearance={appearance} claps={claps} total={plan.clapCount} pulse={pulse} />
+      <RitualActor appearance={appearance} claps={claps} total={plan.clapCount} pulse={pulse} bowPulse={bowPulse} bowed={bowed} />
       <ClapSoundWaves pulse={pulse} claps={claps} total={plan.clapCount} />
       {/* 拍手祈福區：整片畫面都可點，不再因為只點到空地而毫無反應。 */}
       <mesh position={[0, 0.02, 1.75]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <circleGeometry args={[1.15, 32]} />
         <meshStandardMaterial color={claps > 0 ? "#f0dcae" : "#e4cf9f"} roughness={0.95} />
       </mesh>
-      <HitBox position={[0, 1.5, 3.4]} size={[18, 12, 0.3]} onClick={clap} />
+      <HitBox position={[0, 1.5, 3.4]} size={[18, 12, 0.3]} onClick={advance} />
       {/* 文字牌移到畫面上緣，主體與音波光環完全露出。 */}
       <FloatingTag position={[0, 3.7, 0]} tone="dark">二拝四拍手一拝</FloatingTag>
     </EggCanvas>
     <div className="shrine-egg-hud">
       <p className="shrine-egg-chant" lang="ja">{plan.chantJa}</p>
-      <p className="shrine-egg-hud-hint">點擊 3D 拜殿前任何位置（或下方按鈕），依古禮完成四次清楚的拍手</p>
-      <div className="shrine-egg-dots" aria-label={`拍手進度 ${claps} / ${plan.clapCount}`}>
+      <p className="shrine-egg-hud-hint">
+        {done
+          ? "四拍手與一鞠躬已完成，可再次體驗出雲古禮。"
+          : clapsDone
+            ? "四拍手完成！點擊 3D 拜殿前任何位置（或下方按鈕），深深一鞠躬"
+            : "點擊 3D 拜殿前任何位置（或下方按鈕），依古禮完成四次清楚的拍手"}
+      </p>
+      <div className="shrine-egg-dots" aria-label={`拍手進度 ${claps} / ${plan.clapCount}${bowed ? "，已完成一鞠躬" : ""}`}>
         {Array.from({ length: plan.clapCount }, (_, index) => <span key={`clap-dot-${index}`} className={index < claps ? "is-hit" : ""} />)}
+        <span className={`shrine-egg-bow-dot ${bowed ? "is-hit" : ""}`}>礼</span>
       </div>
       <div className="shrine-egg-hud-actions">
         {done
-          ? <DoneBadge>四拍手完成・一鞠躬</DoneBadge>
-          : <button type="button" className="shrine-primary-button" onClick={clap}>
-            第 {claps + 1} 次拍手
-          </button>}
+          ? <>
+            <DoneBadge>四拍手完成・一鞠躬</DoneBadge>
+            <button type="button" className="shrine-ghost-button" onClick={reset}>再次體驗古禮</button>
+          </>
+          : clapsDone
+            ? <button type="button" className="shrine-primary-button" onClick={bow}>
+              深深一鞠躬
+            </button>
+            : <button type="button" className="shrine-primary-button" onClick={clap}>
+              第 {claps + 1} 次拍手
+            </button>}
       </div>
       {hint && <p className="shrine-egg-hint" role="status">{hint}</p>}
     </div>
@@ -1075,16 +1110,17 @@ function ShimenawaScene() {
 }
 
 /** 出雲古禮角色：鞠躬（二拜）、雙手合掌拍擊（四拍手）、最後一拜，全部由同一個角色模型演出。 */
-function RitualActor({ appearance, claps, total, pulse }: { appearance: CharacterAppearance; claps: number; total: number; pulse: number }) {
+function RitualActor({ appearance, claps, total, pulse, bowPulse, bowed }: { appearance: CharacterAppearance; claps: number; total: number; pulse: number; bowPulse: number; bowed: boolean }) {
   const root = useRef<THREE.Group>(null);
   const left = useRef<THREE.Group>(null);
   const right = useRef<THREE.Group>(null);
   const seen = useRef(0);
+  const seenBow = useRef(0);
   const strikeStart = useRef<number | null>(null);
   const bowStart = useRef<number | null>(null);
   const lean = useRef(0);
   const state = useRef({ moving: false });
-  const done = claps >= total;
+  const clapsDone = claps >= total;
 
   useFrame(({ clock }, delta) => {
     const time = clock.elapsedTime;
@@ -1093,17 +1129,21 @@ function RitualActor({ appearance, claps, total, pulse }: { appearance: Characte
       strikeStart.current = time;
       bowStart.current = time;
     }
+    if (bowPulse !== seenBow.current) {
+      seenBow.current = bowPulse;
+      bowStart.current = time;
+    }
     const strikeElapsed = strikeStart.current === null ? 99 : time - strikeStart.current;
     const strike = strikeElapsed < 0.4 ? Math.sin((strikeElapsed / 0.4) * Math.PI) : 0;
-    const gap = done ? 0.035 : 0.3 - 0.26 * strike;
+    const gap = clapsDone ? 0.035 : 0.3 - 0.26 * strike;
     if (left.current) left.current.position.x = -0.16 - gap / 2;
     if (right.current) right.current.position.x = 0.16 + gap / 2;
 
-    // 前兩拍配合「二拜」深鞠躬，後兩拍是拍手時的自然前傾，完成後維持一拜。
+    // 前兩拍配合「二拜」深鞠躬，後兩拍是拍手時的自然前傾；完成四拍後由玩家觸發最後一拜。
     const bowElapsed = bowStart.current === null ? 99 : time - bowStart.current;
     const ritualBow = claps > 0 && claps <= 2 ? 0.42 : 0.18;
     const tapBow = bowElapsed < 0.72 ? Math.sin((bowElapsed / 0.72) * Math.PI) * ritualBow : 0;
-    lean.current = THREE.MathUtils.damp(lean.current, done ? 0.6 : tapBow, 10, delta);
+    lean.current = THREE.MathUtils.damp(lean.current, bowed ? 0.62 : tapBow, 10, delta);
     if (root.current) root.current.rotation.x = lean.current;
   });
 
@@ -1568,7 +1608,7 @@ export default function ShrineEggScene(props: ShrineEggSceneProps) {
       case "shake-omikuji": return <ShakeOmikujiEgg shrine={props.shrine} finished={props.finished} onFinish={props.onFinish} onOpenOmikuji={props.onOpenOmikuji} />;
       case "tie-ribbon": return <TieRibbonEgg shrine={props.shrine} finished={props.finished} onFinish={props.onFinish} />;
       case "climb-view": return <ClimbViewEgg shrine={props.shrine} appearance={props.appearance} finished={props.finished} onFinish={props.onFinish} onOpenEma={props.onOpenEma} />;
-      case "four-clap": return <FourClapEgg shrine={props.shrine} appearance={props.appearance} finished={props.finished} onFinish={props.onFinish} />;
+      case "four-clap": return <FourClapEgg shrine={props.shrine} appearance={props.appearance} onFinish={props.onFinish} onReset={props.onReset} />;
       case "gravel-listen": return <GravelListenEgg shrine={props.shrine} appearance={props.appearance} finished={props.finished} onFinish={props.onFinish} />;
       case "photo-spot": return <PhotoSpotEgg shrine={props.shrine} appearance={props.appearance} finished={props.finished} onFinish={props.onFinish} />;
       default: return null;

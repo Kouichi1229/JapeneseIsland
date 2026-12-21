@@ -136,19 +136,19 @@ export default function OmikujiModal({
         </button>
       </div>
 
-      {phase === "shaking" && <p className="omikuji-shaking-note" role="status">カラカラ…籤筒正在搖動，請稍候。</p>}
+      {phase === "shaking" && <p className="omikuji-shaking-note" role="status"><span lang="ja">カラカラ…</span>籤筒正在搖動，請稍候。</p>}
 
       {result && <section className={`omikuji-result ${unlucky ? "is-unlucky" : ""}`} aria-label="抽籤結果">
-        <p className="omikuji-result-label" style={{ color: result.color }}>{result.labelJa}</p>
+        <p className="omikuji-result-label" lang="ja" style={{ color: result.color }}>{result.labelJa}</p>
         <p className="omikuji-result-label-zh">{result.labelZh}・神籤運勢</p>
-        <p className="omikuji-poem-ja">「{result.poemJa}」</p>
+        <p className="omikuji-poem-ja" lang="ja">「{result.poemJa}」</p>
         <p className="omikuji-poem-zh">{result.poemZh}</p>
         <div className="omikuji-study">
-          <p className="omikuji-study-title inline-flex items-center gap-1"><GameIcon name="book" size={13} />学習運勢</p>
-          <p className="omikuji-study-ja">{result.studyJa}</p>
+          <p className="omikuji-study-title inline-flex items-center gap-1"><GameIcon name="book" size={13} /><span lang="ja">学習運勢</span></p>
+          <p className="omikuji-study-ja" lang="ja">{result.studyJa}</p>
           <p className="omikuji-study-zh">{result.studyZh}</p>
         </div>
-        {unlucky && <p className="omikuji-unlucky-tip"><GameIcon name="leaf" size={12} /> 抽到{result.labelJa}也別擔心，把籤詩綁在神社，象徵把不順留在這裡，帶著好運繼續學習。</p>}
+        {unlucky && <p className="omikuji-unlucky-tip"><GameIcon name="leaf" size={12} /> 抽到<span lang="ja">{result.labelJa}</span>也別擔心，把籤詩綁在神社，象徵把不順留在這裡，帶著好運繼續學習。</p>}
 
         {(phase === "tying" || phase === "tied") && <div className={`omikuji-tie-anim ${phase}`} aria-hidden="true">
           <span className="omikuji-tie-strip" />
@@ -157,7 +157,7 @@ export default function OmikujiModal({
 
         <div className="omikuji-result-actions">
           <button type="button" className="shrine-primary-button" onClick={tie} disabled={phase === "tying" || phase === "tied"}>
-            {phase === "tied" ? <><GameIcon name="check" size={13} /> 已綁在神社綁籤架</> : phase === "tying" ? <><GameIcon name="heart" size={13} /> 綁籤中…</> : <><GameIcon name="heart" size={13} /> 將籤詩綁在神社（おみくじを結ぶ）</>}
+            {phase === "tied" ? <><GameIcon name="check" size={13} /> 已綁在神社綁籤架</> : phase === "tying" ? <><GameIcon name="heart" size={13} /> 綁籤中…</> : <><GameIcon name="heart" size={13} /> 將籤詩綁在神社（<span lang="ja">おみくじを結ぶ</span>）</>}
           </button>
           <button type="button" className="shrine-ghost-button" onClick={draw} disabled={phase === "shaking" || phase === "tying"}>
             <GameIcon name="sprout" size={13} /> 再抽一支
@@ -174,7 +174,7 @@ export default function OmikujiModal({
           {[...ties].reverse().slice(0, 8).map((tie) => {
             const fortune = tie.fortune as OmikujiFortuneId;
             return <li key={tie.id}>
-              <span className={`omikuji-tie-chip is-${fortune}`}>{OMIKUJI_BY_ID[fortune]?.labelJa ?? fortune}</span>
+              <span className={`omikuji-tie-chip is-${fortune}`} lang="ja">{OMIKUJI_BY_ID[fortune]?.labelJa ?? fortune}</span>
               <small>{new Date(tie.createdAtISO).toLocaleDateString("zh-TW")}</small>
             </li>;
           })}

@@ -29,15 +29,17 @@ export default function ShrineSelector({ shrines, selectedId, collectedIds, onSe
         const collected = collectedIds.has(shrine.id);
         const selected = shrine.id === selectedId;
         return <article key={shrine.id} className={`shrine-card ${selected ? "is-selected" : ""} ${collected ? "is-collected" : ""}`}>
-          <header>
-            <span className="shrine-card-seal" aria-hidden="true">{collected ? "朱" : "印"}</span>
-            <div>
-              <h3 lang="ja" className="font-jp">{shrine.nameJa}</h3>
-              <p lang="ja" className="font-jp">{shrine.reading}</p>
+          <div className="shrine-card-body">
+            <div className="shrine-card-mark">
+              <span className="shrine-card-seal" aria-hidden="true">{collected ? "朱" : "印"}</span>
+              {collected && <span className="shrine-card-badge">✓ 已收藏</span>}
             </div>
-            {collected && <span className="shrine-card-badge">✓ 已收藏</span>}
-          </header>
-          <p className="shrine-card-zh">{shrine.nameZh}・{shrine.locationZh}</p>
+            <div className="shrine-card-info">
+              <h3 lang="ja" className="font-jp">{shrine.nameJa}</h3>
+              <p className="shrine-card-reading" lang="ja">{shrine.reading}</p>
+              <p className="shrine-card-zh">{shrine.nameZh}・{shrine.locationZh}</p>
+            </div>
+          </div>
           <div className="shrine-card-tags">
             {shrine.blessings.map((blessing) => <span key={blessing}>{blessing}</span>)}
           </div>
