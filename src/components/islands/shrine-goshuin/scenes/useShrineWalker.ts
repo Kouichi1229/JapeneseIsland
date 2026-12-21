@@ -1,0 +1,184 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { MutableRefObject } from "react";
+import * as THREE from "three";
+import { useFrame } from "@react-three/fiber";
+import type { ShrineRouteNodeId } from "@/data/culture/shrineRituals";
+import type { ShrineCultureItem } from "@/features/culture/types";
+import {
+  SPAWN,
+  VIEW_EGG_KINDS,
+  WALK_LIMIT_X,
+  WALK_MAX_Z,
+  WALK_MIN_Z,
+  buildBlockedRects,
+  getShrineNodePoints,
+  groundHeightFor,
+} from "./shrineLayout";
+import type { ShrineTeleportRequest } from "./shrineSceneTypes";
+
+/** 參道行走控制器：鍵盤／虛擬搖桿移動、節點接近判定與自動觸發。 */
+export function useShrineWalker({
+  shrine,
+  teleport,
+  onReachNode,
+  onNearNodeChange,
+  virtualMoveRef,
+}: {
+  shrine: ShrineCultureItem;
+  teleport: ShrineTeleportRequest | null;
+  onReachNode: (node: ShrineRouteNodeId) => void;
+  onNearNodeChange?: (node: ShrineRouteNodeId | null) => void;
+  virtualMoveRef?: MutableRefObject<{ x: number; y: number }>;
+}) {
+  const points = useMemo(() => getShrineNodePoints(shrine), [shrine]);
+  const blocked = useMemo(() => buildBlockedRects(shrine.id), [shrine.id]);
+  const spawn = useMemo(() => new THREE.Vector3(SPAWN[0], groundHeightFor(shrine.id, SPAWN[0], SPAWN[1]), SPAWN[1]), [shrine.id]);
+  const actor = useRef(spawn.clone());
+  const moving = useRef(false);
+  const direction = useRef(Math.PI);
+  const keys = useRef(new Set<string>());
+  const walkTarget = useRef<THREE.Vector3 | null>(null);
+  const suppressNode = useRef<ShrineRouteNodeId | null>(null);
+  const activeNode = useRef<ShrineRouteNodeId | null>(null);
+  const focus = useRef<[number, number, number] | null>(null);
+  const focusMode = useRef<"object" | "view" | null>(null);
+  const reportedNear = useRef<ShrineRouteNodeId | null>(null);
+  const [nearNode, setNearNode] = useState<ShrineRouteNodeId | null>(null);
+  const lastAutoTrigger = useRef(0);
+
+  const isBlocked = useCallback((x: number, z: number) => blocked.some(
+    (rect) => x > rect.x0 && x < rect.x1 && z > rect.z0 && z < rect.z1,
+  ), [blocked]);
+
+  useEffect(() => {
+    actor.current.copy(spawn);
+    walkTarget.current = null;
+    suppressNode.current = "torii";
+    lastAutoTrigger.current = performance.now();
+    direction.current = Math.PI;
+  }, [spawn]);
+
+  useEffect(() => {
+    if (!teleport) return;
+    const point = points[teleport.node];
+    walkTarget.current = new THREE.Vector3(point.x, groundHeightFor(shrine.id, point.x, point.z), point.z);
+    suppressNode.current = teleport.node;
+    direction.current = Math.atan2(point.x - actor.current.x, point.z - actor.current.z) || Math.PI;
+  }, [points, shrine.id, teleport]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase();
+      if (!["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) return;
+      if (event.target instanceof HTMLElement && ["INPUT", "TEXTAREA"].includes(event.target.tagName)) return;
+      event.preventDefault();
+      keys.current.add(key);
+    };
+    const onKeyUp = (event: KeyboardEvent) => keys.current.delete(event.key.toLowerCase());
+    const onBlur = () => keys.current.clear();
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, []);
+
+  useFrame((_, delta) => {
+    const analog = virtualMoveRef?.current ?? { x: 0, y: 0 };
+    const analogActive = Math.hypot(analog.x, analog.y) > 0.02;
+    const keyX = Number(keys.current.has("d") || keys.current.has("arrowright"))
+      - Number(keys.current.has("a") || keys.current.has("arrowleft"));
+    const keyY = Number(keys.current.has("s") || keys.current.has("arrowdown"))
+      - Number(keys.current.has("w") || keys.current.has("arrowup"));
+    const inputX = keyX + (analogActive ? analog.x : 0);
+    const inputY = keyY + (analogActive ? analog.y : 0);
+
+    let moveX = 0;
+    let moveZ = 0;
+    let running = false;
+
+    if (Math.hypot(inputX, inputY) > 0.05) {
+      walkTarget.current = null;
+      const magnitude = Math.min(1, Math.hypot(inputX, inputY));
+      moveX = (inputX / Math.hypot(inputX, inputY)) * magnitude;
+      moveZ = (inputY / Math.hypot(inputX, inputY)) * magnitude;
+    } else if (walkTarget.current) {
+      const deltaX = walkTarget.current.x - actor.current.x;
+      const deltaZ = walkTarget.current.z - actor.current.z;
+      const distance = Math.hypot(deltaX, deltaZ);
+      if (distance > 0.14) {
+        moveX = deltaX / distance;
+        moveZ = deltaZ / distance;
+        running = true;
+      } else {
+        walkTarget.current = null;
+      }
+    }
+
+    if (moveX || moveZ) {
+      const speed = running ? 6.4 : 4.4;
+      const nextX = THREE.MathUtils.clamp(actor.current.x + moveX * speed * delta, -WALK_LIMIT_X, WALK_LIMIT_X);
+      const nextZ = THREE.MathUtils.clamp(actor.current.z + moveZ * speed * delta, WALK_MIN_Z, WALK_MAX_Z);
+      let resolvedX = actor.current.x;
+      let resolvedZ = actor.current.z;
+      if (!isBlocked(nextX, nextZ)) {
+        resolvedX = nextX;
+        resolvedZ = nextZ;
+      } else if (!isBlocked(actor.current.x, nextZ)) {
+        resolvedZ = nextZ;
+      } else if (!isBlocked(nextX, actor.current.z)) {
+        resolvedX = nextX;
+      }
+      actor.current.set(resolvedX, groundHeightFor(shrine.id, resolvedX, resolvedZ), resolvedZ);
+      direction.current = Math.atan2(moveX, moveZ);
+      moving.current = true;
+    } else {
+      moving.current = false;
+    }
+
+    // 節點接近判定：靠近時地面亮起光圈、鏡頭平滑拉近，並觸發一次互動。
+    let closest: ShrineRouteNodeId | null = null;
+    let closestDistance = Number.POSITIVE_INFINITY;
+    for (const node of Object.keys(points) as ShrineRouteNodeId[]) {
+      const point = points[node];
+      const distance = Math.hypot(actor.current.x - point.x, actor.current.z - point.z);
+      if (distance < point.radius && distance < closestDistance) {
+        closest = node;
+        closestDistance = distance;
+      }
+    }
+
+    if (closest !== activeNode.current) {
+      activeNode.current = closest;
+      focus.current = closest ? [points[closest].x, 0.2, points[closest].z] : null;
+      focusMode.current = closest === "egg"
+        ? VIEW_EGG_KINDS.has(shrine.scene.specialEgg.kind) ? "view" : "object"
+        : null;
+    }
+    if (closest !== reportedNear.current) {
+      reportedNear.current = closest;
+      setNearNode(closest);
+      onNearNodeChange?.(closest);
+    }
+
+    if (closest && closest !== suppressNode.current && performance.now() - lastAutoTrigger.current > 450) {
+      lastAutoTrigger.current = performance.now();
+      // 觸發後先壓住，等角色離開光圈才允許再次觸發，避免關閉 Modal 後立刻重開。
+      suppressNode.current = closest;
+      onReachNode(closest);
+    }
+    if (suppressNode.current) {
+      const point = points[suppressNode.current];
+      if (Math.hypot(actor.current.x - point.x, actor.current.z - point.z) > point.radius + 0.8) {
+        suppressNode.current = null;
+      }
+    }
+  });
+
+  return { points, actor, moving, direction, focus, focusMode, nearNode };
+}
