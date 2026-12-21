@@ -58,7 +58,8 @@ export default function ShrineSpecialEgg({
   const finish = () => {
     if (finished) return;
     setFinished(true);
-    setTriviaOpen(true);
+    // 籤筒掉籤後先讓玩家看清楚 3D 籤詩，小知識改由右上角膠囊自行開啟。
+    setTriviaOpen(egg.kind !== "shake-omikuji");
     onComplete();
   };
 
