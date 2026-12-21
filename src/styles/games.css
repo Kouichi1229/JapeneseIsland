@@ -486,6 +486,34 @@
 .karaoke-mobile-bottom .karaoke-voice-panel.is-compact{gap:6px;overflow:auto}
 .karaoke-mobile-bottom .karaoke-voice-panel.is-compact .karaoke-voice-line{margin:0;font-size:1rem;line-height:1.6}
 .karaoke-mobile-toast{position:fixed;right:12px;bottom:14px;left:12px;z-index:5;pointer-events:none}
+/* === 桌機固定舞台：播放中不捲動 modal，判定線與三軌按鈕常駐視窗內 === */
+.karaoke-game-inner.is-desktop-play{display:flex;flex-direction:column;height:calc(100vh - 28px);height:calc(100dvh - 28px);max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow:hidden;padding:14px 18px}
+.karaoke-game-inner.is-desktop-play .karaoke-header{align-items:center;margin-bottom:6px}
+.karaoke-game-inner.is-desktop-play .karaoke-header .eyebrow{display:none}
+.karaoke-game-inner.is-desktop-play .karaoke-header h2{font-size:1.02rem}
+.karaoke-game-inner.is-desktop-play .karaoke-close{width:30px;height:30px;font-size:19px}
+.karaoke-game-inner.is-desktop-play .karaoke-stage{display:grid;flex:1;min-height:0;grid-template-rows:auto minmax(0,1fr) auto auto;gap:8px}
+.karaoke-game-inner.is-desktop-play .karaoke-now-playing{padding:6px 10px}
+.karaoke-game-inner.is-desktop-play .karaoke-now-playing strong{font-size:.9rem}
+.karaoke-game-inner.is-desktop-play .karaoke-now-actions button{padding:4px 8px}
+.karaoke-game-inner.is-desktop-play .karaoke-player-layout{min-height:0;gap:10px;align-items:stretch}
+.karaoke-game-inner.is-desktop-play .karaoke-player-column{grid-template-rows:minmax(0,1fr) auto auto auto;min-height:0;gap:6px}
+.karaoke-game-inner.is-desktop-play .karaoke-yt-frame{height:100%;min-height:0;aspect-ratio:auto;max-height:min(38vh,340px)}
+.karaoke-game-inner.is-desktop-play .karaoke-sync-bar{padding:5px 7px;gap:4px}
+.karaoke-game-inner.is-desktop-play .karaoke-sync-bar button{padding:3px 6px;font-size:.55rem}
+.karaoke-game-inner.is-desktop-play .karaoke-sync-label{font-size:.56rem}
+.karaoke-game-inner.is-desktop-play .karaoke-sync-value{padding:2px 6px;font-size:.56rem}
+.karaoke-game-inner.is-desktop-play .karaoke-source-panel{max-height:min(20vh,100px);overflow:auto;padding:6px 9px}
+.karaoke-game-inner.is-desktop-play .karaoke-lyrics-column{grid-template-rows:auto minmax(0,1fr);min-height:0}
+.karaoke-game-inner.is-desktop-play .karaoke-lyrics{max-height:none;min-height:0}
+.karaoke-game-inner.is-desktop-play .karaoke-control-deck{padding:8px 10px;gap:6px}
+.karaoke-game-inner.is-desktop-play .karaoke-falling-notes{height:clamp(110px,16vh,190px)}
+.karaoke-game-inner.is-desktop-play .karaoke-control-deck .karaoke-hint{font-size:.58rem;line-height:1.45}
+.karaoke-game-inner.is-desktop-play .karaoke-click-hint{display:none}
+.karaoke-desktop-play-overlay{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:5px;padding:12px;border:0;background:rgba(6,4,17,.62);color:#fff3d6;text-align:center;animation:karaoke-guide-pulse 1.6s ease-in-out infinite}
+.karaoke-desktop-play-overlay span{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#ffe9a8,#ffc94a);color:#3a2a0d;box-shadow:0 10px 26px rgba(255,201,74,.45)}
+.karaoke-desktop-play-overlay b{font-size:.98rem;font-weight:900}
+.karaoke-desktop-play-overlay small{font-size:.68rem;font-weight:800;color:#cbbdf0}
 .passport-stat-dots i.is-on{background:var(--pp-seal);box-shadow:0 0 0 2px var(--pp-seal-glow)}
 /* 五十音發音回饋：聲波動畫與靜音提示 */
 .kana-cell{position:relative;overflow:hidden;transition:border-color .18s,background .18s,box-shadow .18s}

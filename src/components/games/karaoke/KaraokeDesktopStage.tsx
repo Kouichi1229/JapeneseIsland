@@ -9,6 +9,7 @@ import { FallingBoard } from './KaraokeFallingBoard';
 import { KaraokeLyricsStage } from './KaraokeLyricsStage';
 import { KaraokeNowPlaying, KaraokeSourcePanel, KaraokeSyncBar } from './KaraokeControls';
 import { VoiceCuePanel } from './KaraokeVoicePanel';
+import { GREAT_WINDOW, PERFECT_WINDOW } from './karaokeChart';
 import type {
   FallingNote,
   HitGrade,
@@ -19,6 +20,11 @@ import type {
   VoicePhase,
 } from './karaokeTypes';
 
+/** 判定窗秒數文案由譜面常數產生，說明文字才不會和判定邏輯脫鉤 */
+function windowLabel(seconds: number) {
+  return `±${Number(seconds.toFixed(2))} 秒`;
+}
+
 export function KaraokeDesktopStage({
   song,
   mode,
@@ -28,6 +34,7 @@ export function KaraokeDesktopStage({
   videoFailed,
   videoSource,
   videoId,
+  needsPlayTap,
   statusText,
   playing,
   currentTime,
@@ -69,6 +76,7 @@ export function KaraokeDesktopStage({
   onToggleSourcePanel,
   onApplyCustomVideo,
   onCustomInput,
+  onRequestPlay,
   onSeekToLine,
   onAlignToFirstLine,
   onToggleFallback,
@@ -84,6 +92,7 @@ export function KaraokeDesktopStage({
   videoFailed: boolean;
   videoSource: 'official' | 'custom';
   videoId: string;
+  needsPlayTap: boolean;
   statusText: string;
   playing: boolean;
   currentTime: number;
@@ -125,6 +134,7 @@ export function KaraokeDesktopStage({
   onToggleSourcePanel: (open: boolean) => void;
   onApplyCustomVideo: (event: FormEvent<HTMLFormElement>) => void;
   onCustomInput: (value: string) => void;
+  onRequestPlay: () => void;
   onSeekToLine: (index: number) => void;
   onAlignToFirstLine: () => void;
   onToggleFallback: () => void;
@@ -154,6 +164,11 @@ export function KaraokeDesktopStage({
             <p>{playerStatus === 'error' ? '這支影片無法嵌入播放' : '正在載入 YouTube 原曲…'}</p>
           </div>}
           {videoFailed && <p className="karaoke-yt-error">已自動切換「內建旋律導唱」，仍可完整練習。你也可以貼上其他影片網址。</p>}
+          {needsPlayTap && <button type="button" className="karaoke-desktop-play-overlay" onClick={onRequestPlay}>
+            <span><GameIcon name="play" size={30} /></span>
+            <b>點一下開始播放</b>
+            <small>YouTube 已就緒，點擊後歌詞與判定會自動同步</small>
+          </button>}
         </div>
         <div className="karaoke-player-meta">
           <span className={`karaoke-source-badge ${videoSource === 'custom' ? 'custom' : ''}`}>
@@ -230,7 +245,7 @@ export function KaraokeDesktopStage({
           lanePulse={lanePulse}
           onHitLane={onHitLane}
         />
-        <p className="karaoke-hint">每句只精選 1～2 個重音核心詞。卡片落到發光判定線時按下對應軌道：PERFECT（±0.18 秒）金色光爆、GREAT（±0.45 秒）粉藍光圈；軌道上方的字幕條會同步顯示目前演唱的句子。擊中後歌詞立刻鍍金，整句全中觸發發光獎勵。</p>
+        <p className="karaoke-hint">每句只精選 1～2 個重音核心詞。卡片落到發光判定線時按下對應軌道：PERFECT（{windowLabel(PERFECT_WINDOW)}）金色光爆、GREAT（{windowLabel(GREAT_WINDOW)}）粉藍光圈；軌道上方的字幕條會同步顯示目前演唱的句子。擊中後歌詞立刻鍍金，整句全中觸發發光獎勵。</p>
       </> : <>
         <VoiceCuePanel
           micStatus={micStatus}

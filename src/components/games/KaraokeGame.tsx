@@ -1026,8 +1026,8 @@ export default function KaraokeGame({
     }
   }, [fallback, playVoiceLine, pushNotice]);
 
-  /** 手機首次點擊：把播放請求包在使用者手勢裡，繞過行動瀏覽器的自動播放限制 */
-  const requestMobilePlay = useCallback(() => {
+  /** 首次點擊：把播放請求包在使用者手勢裡，繞過瀏覽器的自動播放限制 */
+  const requestPlay = useCallback(() => {
     playUiClick();
     const player = playerRef.current;
     if (!player) {
@@ -1054,8 +1054,8 @@ export default function KaraokeGame({
   const wordsHitCount = Object.values(matchedWords).reduce((sum, list) => sum + list.length, 0);
   const liveAccuracy = totalWords ? Math.round((wordsHitCount / totalWords) * 100) : 0;
   const playing = fallback ? !backingPaused : playerState === 1;
-  /** 手機被自動播放政策擋住時，提示玩家親手點播放 */
-  const needsPlayTap = isMobile && !fallback && playerStatus === 'ready' && playerState !== 1 && !hasPlayedRef.current;
+  /** 自動播放被擋住時（手機與桌機皆然），提示玩家親手點播放 */
+  const needsPlayTap = !fallback && playerStatus === 'ready' && playerState !== 1 && !hasPlayedRef.current;
   const segmentProgress = song
     ? clamp((currentTime + offset - song.lines[0].startTime)
       / Math.max(1, song.lines[song.lines.length - 1].endTime - song.lines[0].startTime))
@@ -1071,7 +1071,7 @@ export default function KaraokeGame({
   }, [backingPaused, fallback, playerState, playerStatus]);
 
   return <div className="karaoke-game" role="dialog" aria-modal="true" aria-label="MARUMARU 和風卡拉 OK">
-    <div className={`karaoke-game-inner ${screen === 'play' && isMobile ? 'is-mobile-play' : ''}`}>
+    <div className={`karaoke-game-inner ${screen === 'play' && isMobile ? 'is-mobile-play' : ''} ${screen === 'play' && !isMobile ? 'is-desktop-play' : ''}`}>
       {!(screen === 'play' && isMobile) && <header className="karaoke-header">
         <div>
           <p className="eyebrow">KARAOKE ISLAND · 紅白歌合戰主舞台</p>
@@ -1145,7 +1145,7 @@ export default function KaraokeGame({
         onSeekToLine={seekToLine}
         onNudgeOffset={nudgeOffset}
         onApplyOffset={applyOffset}
-        onRequestMobilePlay={requestMobilePlay}
+        onRequestMobilePlay={requestPlay}
         onTogglePlayback={togglePlayback}
         onHitLane={hitLane}
         onSkipVoice={skipVoiceLine}
@@ -1160,6 +1160,7 @@ export default function KaraokeGame({
         videoFailed={videoFailed}
         videoSource={videoSource}
         videoId={videoId}
+        needsPlayTap={needsPlayTap}
         statusText={statusText}
         playing={playing}
         currentTime={currentTime}
@@ -1201,6 +1202,7 @@ export default function KaraokeGame({
         onToggleSourcePanel={setSourcePanelOpen}
         onApplyCustomVideo={applyCustomVideo}
         onCustomInput={setCustomInput}
+        onRequestPlay={requestPlay}
         onSeekToLine={seekToLine}
         onAlignToFirstLine={alignToFirstLine}
         onToggleFallback={toggleFallback}
