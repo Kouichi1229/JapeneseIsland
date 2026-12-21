@@ -6880,3 +6880,86 @@ html[data-theme="milk-tea"] .shrine-approach-hint-body.is-zh{color:#5C5357}
   text-overflow:ellipsis;
 }
 .shrine-landmark-label>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* --- 御朱印授與彈窗：手機橫向（100dvh）左右並排、零垂直捲動 --- */
+@media (orientation:landscape) and (max-height:600px){
+  .daily-modal-backdrop:has(.shrine-goshuin-modal){padding:0;overflow:hidden}
+  .shrine-goshuin-modal{
+    width:min(1100px,100%);
+    height:100dvh;
+    max-height:100dvh!important;
+    padding:8px 14px calc(8px + env(safe-area-inset-bottom))!important;
+    overflow:hidden!important;
+    display:flex;
+    align-items:center;
+    border-radius:0;
+  }
+  .shrine-goshuin-layout{
+    display:grid!important;
+    grid-template-columns:minmax(0,38%) minmax(0,62%)!important;
+    align-items:center;
+    gap:12px;
+    width:100%;
+    height:100%;
+    min-height:0;
+  }
+  .shrine-goshuin-art-col{height:78dvh!important;min-height:0;display:flex;align-items:center;justify-content:center}
+  .shrine-goshuin-figure{height:100%;min-height:0;width:100%;padding:4px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .shrine-goshuin-figure .goshuin-svg{height:100%!important;width:auto!important;max-width:100%;max-height:100%}
+  .shrine-goshuin-info-col{height:78dvh!important;min-height:0;overflow:hidden!important;display:flex!important;flex-direction:column;justify-content:center;gap:2px;padding-right:4px}
+  .shrine-goshuin-info-col .eyebrow{font-size:.6rem;margin:0}
+  .shrine-goshuin-info-col h2{font-size:1.05rem;margin:0 0 .15rem}
+  .shrine-goshuin-reading{margin:0 0 3px;font-size:.68rem}
+  .shrine-goshuin-date{margin:0 0 3px;font-size:.7rem}
+  .shrine-goshuin-gate{margin:0 0 4px;padding:5px 9px;font-size:.66rem;line-height:1.45}
+  .shrine-goshuin-disclaimer{margin:0 0 5px;padding:3px 8px;font-size:.58rem;line-height:1.4}
+  .shrine-goshuin-facts{display:none!important}
+  .shrine-goshuin-actions{margin-top:0;gap:5px;display:flex;flex-wrap:wrap;align-items:center}
+  .shrine-collect-button,.shrine-goshuin-close{min-height:34px;padding:6px 14px;font-size:.74rem}
+  .shrine-collected-status{padding:5px 9px}
+  .shrine-collected-status p{margin:.1rem 0 0;font-size:.64rem}
+  .shrine-collected-note{display:none}
+  .shrine-collect-locked{padding:5px 9px;gap:3px}
+  .shrine-collect-locked p{font-size:.64rem;line-height:1.45;margin:0}
+}
+
+/* 小知識彈窗：固定置中，網頁版與手機版都完整可讀，不再被 3D 舞台格線切掉。 */
+.shrine-egg-trivia-dialog{
+  position:relative;
+  margin:0;
+  width:min(430px,92vw);
+  max-height:min(78dvh,440px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:16px 18px 14px;
+  border-radius:18px;
+  border:1px solid #e6d3a9;
+  background:#fffdf4;
+  color:#4a3a24;
+  box-shadow:0 24px 60px #00000073;
+}
+.shrine-egg-trivia-dialog .shrine-egg-trivia-label{font-size:.7rem}
+.shrine-egg-trivia-dialog .shrine-egg-trivia-ja{font-size:.95rem}
+.shrine-egg-trivia-dialog .shrine-egg-trivia-zh{font-size:.82rem}
+.shrine-egg-trivia-done{
+  margin-top:12px;
+  width:100%;
+  border:0;
+  border-radius:999px;
+  padding:9px 16px;
+  background:#e6b45c;
+  color:#3d2c00;
+  font-weight:900;
+  font-size:.82rem;
+  min-height:40px;
+}
+.shrine-egg-trivia-pill{
+  position:fixed!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:calc(86px + env(safe-area-inset-bottom))!important;
+  top:auto!important;
+  transform:translateX(-50%)!important;
+  margin:0!important;
+  z-index:40!important;
+}

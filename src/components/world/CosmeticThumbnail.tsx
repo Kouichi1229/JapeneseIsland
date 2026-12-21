@@ -168,9 +168,19 @@ function HeadwearThumb({ kind }: { kind: CharacterHeadwear }) {
       </>;
       break;
     case 'fox-mask':
+      // 預設頭飾是能面（小面）：象牙白鵝蛋臉、中分烏黑髮線、殿上引眉與朱紅小口。
+      item = <>
+        <ellipse cx="32" cy="31" rx="12" ry="14.5" fill="#f4ead5" stroke="#d9c9a8" strokeWidth="1.1" />
+        <path d="M20 28c0-11 5-16 12-16s12 5 12 16c-2-4-5-6-8-7-1 3-4 4-8 3-2 0-4 1-8 4z" fill="#1f1e24" />
+        <path d="M32 13c-1.2 3-1.4 6-.6 9" stroke="#f4ead5" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+        <path d="M24.5 26c1.7-1 3.6-1 5.2 0M34.3 26c1.7-1 3.6-1 5.2 0" stroke="#2a2421" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+        <path d="M26 31.5c1.3-.6 2.9-.6 4.2 0M33.8 31.5c1.3-.6 2.9-.6 4.2 0" stroke="#2a2421" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+        <ellipse cx="32" cy="38.5" rx="2.6" ry="1.5" fill="#c93b3b" />
+      </>;
+      break;
     case 'fushimi-fox-mask':
       item = <>
-        <path d="M20 22l2-10 7 6 6-7 6 7 7-6 2 10c2 8-2 15-12 18-10-3-14-10-12-18z" fill={kind === 'fushimi-fox-mask' ? '#fffdf7' : '#f7f1e6'} stroke="#c8453a" strokeWidth="1.4" />
+        <path d="M20 22l2-10 7 6 6-7 6 7 7-6 2 10c2 8-2 15-12 18-10-3-14-10-12-18z" fill="#fffdf7" stroke="#c8453a" strokeWidth="1.4" />
         <path d="M24 22l-1-6 4 4zM44 22l1-6-4 4z" fill="#c8453a" />
         <circle cx="27" cy="31" r="2" fill="#2c2731" />
         <circle cx="37" cy="31" r="2" fill="#2c2731" />

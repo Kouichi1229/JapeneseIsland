@@ -88,12 +88,27 @@ export default function ShrineSpecialEgg({
       onOpenEma={onOpenEma}
     />
 
-    {finished && triviaOpen && <aside className="shrine-egg-trivia-card" role="status">
-      <button type="button" className="shrine-egg-trivia-close" onClick={() => setTriviaOpen(false)} aria-label="收起小知識卡">×</button>
-      <p className="shrine-egg-trivia-label">日語文化小知識</p>
-      <p className="shrine-egg-trivia-ja" lang="ja">{egg.triviaJa}</p>
-      <p className="shrine-egg-trivia-zh">{egg.triviaZh}</p>
-    </aside>}
+    {finished && triviaOpen && <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      role="presentation"
+      onClick={() => setTriviaOpen(false)}
+    >
+      <aside
+        className="shrine-egg-trivia-card shrine-egg-trivia-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="shrine-egg-trivia-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button type="button" className="shrine-egg-trivia-close" onClick={() => setTriviaOpen(false)} aria-label="收起小知識卡">×</button>
+        <p className="shrine-egg-trivia-label" id="shrine-egg-trivia-title">日語文化小知識</p>
+        <p className="shrine-egg-trivia-ja" lang="ja">{egg.triviaJa}</p>
+        <p className="shrine-egg-trivia-zh">{egg.triviaZh}</p>
+        <button type="button" className="shrine-primary-button shrine-egg-trivia-done" onClick={() => setTriviaOpen(false)}>
+          看完了
+        </button>
+      </aside>
+    </div>}
 
     {finished && !triviaOpen && <button type="button" className="shrine-egg-trivia-pill" onClick={() => setTriviaOpen(true)}>
       再看一次日語小知識

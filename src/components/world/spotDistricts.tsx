@@ -656,7 +656,8 @@ function ChimeCorridor({ position = [0, 0, 0], rotation = 0 }: { position?: Vec3
 
 /* ── 各景點街區 ─────────────────────────────────────────── */
 
-export function SpotDistrict({ id }: { id: string }) {
+/** `radius` 只影響預設的圓形石板地面，讓狹窄地形的打卡點不會鋪出過大的浮空石板。 */
+export function SpotDistrict({ id, radius }: { id: string; radius?: number }) {
   switch (id) {
     case 'kana-spot-1':
       return <group>
@@ -1134,7 +1135,7 @@ export function SpotDistrict({ id }: { id: string }) {
         <StoneLantern position={[1.75, 0, -0.9]} scale={0.8} />
       </group>;
     default:
-      return <DistrictGround radius={2.4} />;
+      return <DistrictGround radius={radius ?? 2.4} />;
   }
 }
 

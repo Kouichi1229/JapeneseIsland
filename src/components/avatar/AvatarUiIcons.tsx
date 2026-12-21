@@ -661,7 +661,7 @@ function HeadGuide({ uid, opacity = 0.55 }: { uid: string; opacity?: number }) {
 }
 
 /**
- * 2. 頭飾貼紙插畫 SVG（含佩戴位置示意：橫綁額頭頭帶、斜戴狐狸面具、雪山護目鏡毛帽等）
+ * 2. 頭飾貼紙插畫 SVG（含佩戴位置示意：橫綁額頭頭帶、斜戴能面（小面）、雪山護目鏡毛帽等）
  * 以 id＋name 關鍵字比對，商店與衣櫃共用同一份插畫。
  */
 export function HeadwearPreviewSvg({ id, name = '', className = 'h-full w-full' }: IconProps & { id: string; name?: string }) {

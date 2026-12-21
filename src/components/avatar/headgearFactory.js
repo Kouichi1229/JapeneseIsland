@@ -11,7 +11,10 @@ export const HEADGEAR_NAME_TO_ID = {
   '不戴頭飾': 'none',
   '草帽': 'straw_hat',
   '和風頭帶': 'japanese_headband',
+  '能面': 'fox_mask',
+  // 舊名稱保留給既有存檔與呼叫端，指向同一個能面模組。
   '狐狸面具': 'fox_mask',
+  '能面面具': 'fox_mask',
   '櫻花髮飾': 'sakura_pin',
   '武士髮髻': 'samurai_topknot',
   '忍者面罩': 'ninja_mask',
@@ -124,7 +127,7 @@ function buildSamuraiHelmet(mainColor, accentColor, isWhiteHeron = false) {
   return group;
 }
 
-// 輔助：製作斜戴狐狸面具（一般款 & 伏見白狐款共用）
+// 輔助：製作斜戴狐狸面具（伏見白狐款專用）
 function buildFoxMask(earInnerColor, cheekColor, isFushimi = false) {
   const mask = new THREE.Group();
   const whiteMat = createMat(0xfffdf9, { roughness: 0.45 });
@@ -323,8 +326,7 @@ case 'japanese_headband': {
 root.add(buildHeadband(0xc83e37, 0xffffff, false));
 break;
 }
-// 3. 狐狸面具（斜戴在右額上方）
-    // 3. 能面（原 fox_mask 槽位升級為傳統小面能劇面具，斜戴於右額上方）
+    // 3. 能面（小面）：傳統象牙白能劇面具，斜戴於右額上方；fox_mask／noh_mask 共用同一模組。
     case 'fox_mask':
     case 'noh_mask': {
       const nohMask = new THREE.Group();

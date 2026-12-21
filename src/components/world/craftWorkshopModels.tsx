@@ -617,9 +617,10 @@ export function CraftGardenPlatform({
     <mesh position={[0, (baseBottom + baseTop) / 2, 0]} castShadow receiveShadow material={MATERIALS.stoneDark}>
       <boxGeometry args={[width, baseTop - baseBottom, depth]} />
     </mesh>
-    {/* 平台頂面與碰撞高度 CRAFTS_PLATFORM_Y 完全對齊，角色不會半陷進石台。 */}
+    {/* 平台頂面與碰撞高度 CRAFTS_PLATFORM_Y 完全對齊，且鋪滿整個基壇，
+        角色走到邊緣仍踩在石板上，不會出現 0.03 的空隙。 */}
     <mesh position={[0, height - 0.015, 0]} material={MATERIALS.stone}>
-      <boxGeometry args={[width - 0.3, 0.03, depth - 0.3]} />
+      <boxGeometry args={[width, 0.03, depth]} />
     </mesh>
 
     {Array.from({ length: stairSteps }, (_, index) => {
@@ -683,8 +684,9 @@ export function CraftWorkshopLandmark({ night = false }: { night?: boolean }) {
 
         {/* 平台上的小石燈籠，與前方石階步道形成完整參道。 */}
         <StoneLantern position={[platform.halfWidth - 0.55, platformHeight, -platform.halfDepth + 0.55]} scale={0.38} />
-        <mesh position={[0, platformHeight - 0.015, stair.end - platform.z - 0.55]} material={MATERIALS.pathDark}>
-          <boxGeometry args={[1.2, 0.03, 0.42]} />
+        {/* 石階最前方的踏石貼齊草地（y=0.03），不再浮在平台頂面高度。 */}
+        <mesh position={[0, 0.03, stair.start - platform.z + 2.35]} material={MATERIALS.pathDark}>
+          <boxGeometry args={[1.2, 0.06, 0.42]} />
         </mesh>
       </CraftGardenPlatform>;
     })}
