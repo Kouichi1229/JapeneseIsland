@@ -8,6 +8,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { OrbitControls as Controls } from 'three-stdlib';
 import { islandBridges, islands } from '../../data/islands';
+import { canvasShadowMapSize } from '../../utils/canvasQuality';
 import type { CharacterAppearance, IslandSpot } from '../../types';
 import CharacterModel from './CharacterModel';
 import NpcSpeechBubble from './NpcSpeechBubble';
@@ -4093,7 +4094,7 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
     <hemisphereLight args={[colors.sky, colors.ground, 1.35]} />
     <ambientLight intensity={colors.ambient} />
     {/* 全場景唯一的投影光源：太陽／月亮 */}
-    <directionalLight castShadow position={[-10, 20, 10]} intensity={colors.directional} color={theme === 'night' ? '#cfe0ff' : theme === 'sunset' ? '#ffc08b' : '#fff4dc'} shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
+    <directionalLight castShadow position={[-10, 20, 10]} intensity={colors.directional} color={theme === 'night' ? '#cfe0ff' : theme === 'sunset' ? '#ffc08b' : '#fff4dc'} shadow-mapSize-width={canvasShadowMapSize(mobile)} shadow-mapSize-height={canvasShadowMapSize(mobile)} />
     {theme === 'night' && <pointLight ref={nightLight} color={NIGHT_AMBER} intensity={1.7} distance={17} decay={1.9} />}
     <OrbitControls ref={controls} enableDamping minDistance={10} maxDistance={260} onStart={() => { onCruiseChange(false); onManualControl(); }} />
     <Ocean theme={theme} mobile={mobile} />

@@ -22,7 +22,7 @@ import {
   resolveIslandPosition,
 } from './islandLayout';
 import { playPortalWarp, playUiClick } from '../../utils/soundEffects';
-import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
+import { canvasDpr, canvasGl, canvasShadowMapSize } from '../../utils/canvasQuality';
 import { SceneResourceCleanup, guardWebGLContext } from '../../utils/threeResources';
 import { usePageHidden } from '../../hooks/usePageVisibility';
 import OrientationHint from '../ui/OrientationHint';
@@ -597,7 +597,7 @@ function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpo
     <SkyDome theme={theme} />
     <hemisphereLight args={[night ? '#8da4e0' : '#ffe7c8', night ? '#2d365c' : '#b8a383', 1.75]} />
     <ambientLight intensity={night ? 0.28 : 0.72} />
-    <directionalLight castShadow position={[-12, 24, 14]} intensity={night ? 0.8 : 2.3} color={night ? '#cfe0ff' : '#ffe1b8'} shadow-mapSize-width={mobile ? 1024 : 2048} shadow-mapSize-height={mobile ? 1024 : 2048} shadow-camera-left={-22} shadow-camera-right={22} shadow-camera-top={22} shadow-camera-bottom={-22} />
+    <directionalLight castShadow position={[-12, 24, 14]} intensity={night ? 0.8 : 2.3} color={night ? '#cfe0ff' : '#ffe1b8'} shadow-mapSize-width={canvasShadowMapSize(mobile)} shadow-mapSize-height={canvasShadowMapSize(mobile)} shadow-camera-left={-22} shadow-camera-right={22} shadow-camera-top={22} shadow-camera-bottom={-22} />
     <OrbitControls
       ref={controls}
       enableDamping

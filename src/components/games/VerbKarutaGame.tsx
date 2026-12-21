@@ -208,7 +208,7 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
     speechTimer.current = window.setTimeout(() => {
       speechTimer.current = null;
       lastSpeechAt.current = performance.now();
-      speakJapanese(text, {}, { cancel: false });
+      speakJapanese(text);
     }, wait);
   }, [cancelChant, sfxOn]);
 

@@ -8,7 +8,7 @@ import type { CharacterAppearance } from "@/types";
 import type { ShrineCultureItem } from "@/features/culture/types";
 import CharacterModel from "@/components/world/CharacterModel";
 import { GameIcon } from "@/components/ui/GameIcons";
-import { canvasDpr, canvasGl } from "@/utils/canvasQuality";
+import { canvasDpr, canvasGl, canvasShadowMapSize } from "@/utils/canvasQuality";
 import { SceneResourceCleanup, guardWebGLContext } from "@/utils/threeResources";
 import { usePageHidden } from "@/hooks/usePageVisibility";
 import { useMobileViewport } from "@/hooks/useMobileViewport";
@@ -62,11 +62,12 @@ type EggCamera = { position: Vec3; fov: number };
  */
 function EggCanvas({ camera, capture = false, children }: { camera: EggCamera; capture?: boolean; children: React.ReactNode }) {
   const pageHidden = usePageHidden();
-  const gl = useMemo(() => (capture ? { ...canvasGl(false), preserveDrawingBuffer: true } : canvasGl(false)), [capture]);
+  const mobile = useMobileViewport();
+  const gl = useMemo(() => (capture ? { ...canvasGl(mobile), preserveDrawingBuffer: true } : canvasGl(mobile)), [capture, mobile]);
   return <Canvas
     shadows="percentage"
     frameloop={pageHidden ? "never" : "always"}
-    dpr={canvasDpr(false)}
+    dpr={canvasDpr(mobile)}
     gl={gl}
     onCreated={guardWebGLContext}
     camera={camera}
@@ -97,10 +98,11 @@ function DoneBadge({ children, className = "" }: { children: React.ReactNode; cl
 }
 
 function EggLights() {
+  const mobile = useMobileViewport();
   return <>
     <ambientLight intensity={0.72} />
     <hemisphereLight args={["#fff7e4", "#8d7d64", 0.7]} />
-    <directionalLight position={[5, 9, 6]} intensity={1.15} color="#fff1d6" castShadow />
+    <directionalLight position={[5, 9, 6]} intensity={1.15} color="#fff1d6" castShadow shadow-mapSize-width={canvasShadowMapSize(mobile)} shadow-mapSize-height={canvasShadowMapSize(mobile)} />
     <pointLight position={[0, 3.2, 3]} intensity={9} distance={13} decay={2} color="#ffcf8a" />
   </>;
 }

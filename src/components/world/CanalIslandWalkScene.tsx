@@ -12,6 +12,7 @@ import EasterEggCast from './EasterEggNpc';
 import NpcSpeechBubble from './NpcSpeechBubble';
 import TreasureField, { type TreasureBurstMark } from './TreasureField';
 import { buildDailyTreasureSpots, type DailyTreasureSpot } from '../../utils/dailyTreasure';
+import { canvasShadowMapSize } from '../../utils/canvasQuality';
 import { Birds, Clouds, Ocean, type WorldTheme } from './WorldScene';
 import { NIGHT_AMBER, NIGHT_FOG } from './nightLighting';
 import { createRandomAppearance } from '../../data/cosmetics';
@@ -249,8 +250,8 @@ function SmoothCanalAtmosphere({ theme, mobile }: { theme: WorldTheme; mobile: b
       position={[-26, 44, 20]}
       intensity={THEME_COLORS.day.directional}
       color={CANAL_SUN_COLOR.day}
-      shadow-mapSize-width={mobile ? 1024 : 2048}
-      shadow-mapSize-height={mobile ? 1024 : 2048}
+      shadow-mapSize-width={canvasShadowMapSize(mobile)}
+      shadow-mapSize-height={canvasShadowMapSize(mobile)}
       shadow-camera-left={-34}
       shadow-camera-right={34}
       shadow-camera-top={60}

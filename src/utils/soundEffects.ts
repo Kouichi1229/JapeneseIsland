@@ -2,7 +2,11 @@ let context: AudioContext | null = null;
 let soundEnabled = true;
 let gestureUnlocked = false;
 
-function getContext(): AudioContext | null {
+/**
+ * 全站唯一的 AudioContext 單例。音效、假名發音與卡拉 OK 伴奏都必須經由這裡取得，
+ * 避免各模組各自 new AudioContext() 超過手機瀏覽器的上限而被系統強制靜音。
+ */
+export function getSharedAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   const AudioCtor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AudioCtor) return null;
@@ -15,9 +19,9 @@ function getContext(): AudioContext | null {
   return context;
 }
 
-/** 供合成伴奏（卡拉 OK）共用同一個 AudioContext，避免多個音訊上下文互相搶佔 */
+/** 相容舊呼叫端；新程式碼請使用 getSharedAudioContext()。 */
 export function getAudioContext(): AudioContext | null {
-  return getContext();
+  return getSharedAudioContext();
 }
 
 /**
@@ -25,7 +29,7 @@ export function getAudioContext(): AudioContext | null {
  * 否則 Safari 只會把 context 標成 running 卻仍然沒有聲音。
  */
 export function unlockAudioContext() {
-  const ctx = getContext();
+  const ctx = getSharedAudioContext();
   if (!ctx) return;
   if (ctx.state !== 'running') void ctx.resume().catch(() => undefined);
   if (gestureUnlocked) return;
@@ -103,7 +107,7 @@ interface ToneOptions {
 }
 
 function tone({ frequency, duration, type = 'sine', gain = 0.12, delay = 0, endFrequency }: ToneOptions) {
-  const ctx = getContext();
+  const ctx = getSharedAudioContext();
   if (!ctx) return;
   const start = ctx.currentTime + delay;
   const oscillator = ctx.createOscillator();
@@ -138,7 +142,7 @@ function getNoiseBuffer(ctx: AudioContext, duration: number) {
 }
 
 function noiseBurst(duration: number, gain: number, delay = 0, filterFrequency = 900) {
-  const ctx = getContext();
+  const ctx = getSharedAudioContext();
   if (!ctx) return;
   const source = ctx.createBufferSource();
   const filter = ctx.createBiquadFilter();
