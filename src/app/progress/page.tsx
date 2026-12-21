@@ -5,6 +5,11 @@ import Link from 'next/link';
 import { islands } from '../../data/islands';
 import { ISLAND_TOTALS } from '../../data/cosmetics';
 import { useProgress } from '../../hooks/useProgress';
+import { useOnboardingRecommendation } from '../../features/onboarding/hooks/useOnboardingRecommendation';
+import { useVisitedIslandIds } from '../../features/progress/hooks/useVisitedIslandIds';
+import { writeOnboardingDone } from '../../utils/canalIsland';
+import OnboardingModal from '../../components/layout/OnboardingModal';
+import RoutePlanSection from '../../components/onboarding/RoutePlanSection';
 import type { Island, IslandSeason } from '../../types';
 import GoshuinSvg from '../../components/culture/GoshuinSvg';
 import JapaneseDateLabel from '../../components/culture/JapaneseDateLabel';
@@ -47,6 +52,9 @@ function formatSavedAt(iso: string): string {
 
 export default function ProgressPage() {
   const { progress, exportProgress, exportSaveCode, importProgress } = useProgress();
+  const { recommendation, save: saveRecommendation } = useOnboardingRecommendation();
+  const visitedIslandIds = useVisitedIslandIds();
+  const [routePlanOpen, setRoutePlanOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [copied, setCopied] = useState(false);
   const [pasteCode, setPasteCode] = useState('');
@@ -58,7 +66,20 @@ export default function ProgressPage() {
   useEffect(() => setMounted(true), []);
 
   const visitedSpots = useMemo(() => new Set(progress.visitedSpotIds ?? []), [progress.visitedSpotIds]);
+  const visitedIslandSet = useMemo(() => new Set(visitedIslandIds), [visitedIslandIds]);
   const earnedBadges = useMemo(() => new Set(progress.earnedBadgeIslandIds), [progress.earnedBadgeIslandIds]);
+
+  const isRouteIslandVisited = useCallback((islandId: string) => {
+    const island = islands.find((item) => item.id === islandId);
+    if (!island) return false;
+    if (visitedIslandSet.has(islandId)) return true;
+    if (island.spots.some((spot) => visitedSpots.has(spot.id))) return true;
+    const totals = ISLAND_TOTALS[islandId];
+    if (!totals) return false;
+    const grammarPrefix = `${islandId.replace(/-island$/, '')}-`;
+    return progress.completedGrammarIds.some((id) => id.startsWith(grammarPrefix))
+      || progress.completedQuizIds.some((id) => id.startsWith(totals.quizPrefix));
+  }, [progress.completedGrammarIds, progress.completedQuizIds, visitedIslandSet, visitedSpots]);
 
   const goshuinEntries = useMemo(() => (progress.culturalGoshuin ?? []).flatMap((record) => {
     const display = getGoshuinDisplayItem(record.shrineId);
@@ -275,6 +296,12 @@ export default function ProgressPage() {
           <small>／ {islands.length} 島</small>
         </div>
       </header>
+
+      <RoutePlanSection
+        recommendation={recommendation}
+        isVisited={isRouteIslandVisited}
+        onReplan={() => setRoutePlanOpen(true)}
+      />
 
       <section className="progress-stats grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" aria-label="冒險者戰績總覽">
         <article className="passport-stat">
@@ -541,6 +568,17 @@ export default function ProgressPage() {
           <p className="goshuin-zoom-disclaimer"><GameIcon name="warning" size={14} /> {GOSHUIN_DISCLAIMER_ZH}</p>
         </section>
       </div>}
+
+      <OnboardingModal
+        open={routePlanOpen}
+        mode="plan"
+        onClose={() => setRoutePlanOpen(false)}
+        onComplete={(answers) => {
+          saveRecommendation(answers);
+          writeOnboardingDone();
+          setRoutePlanOpen(false);
+        }}
+      />
     </main>
   );
 }

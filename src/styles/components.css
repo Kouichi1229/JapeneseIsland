@@ -423,11 +423,13 @@
 .onboarding-dots{display:flex;justify-content:center;gap:7px;margin:2px 0 14px}
 .onboarding-dot{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:#d6c5a8;transition:transform .16s ease,background .16s ease,width .16s ease}
 .onboarding-dot.active{width:22px;border-radius:999px;background:#b8844f}
+.onboarding-dot:disabled{cursor:default;opacity:.55}
 .onboarding-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .onboarding-ghost{border:1px solid #cdb995;border-radius:999px;padding:9px 14px;background:transparent;color:#6b5a43;font-size:.82rem;font-weight:800}
 .onboarding-ghost:disabled{opacity:.35;cursor:not-allowed}
 .onboarding-primary{border:0;border-radius:999px;padding:11px 18px;background:linear-gradient(135deg,#c98a4f,#a9622f);color:#fff8ee;font-size:.86rem;font-weight:900;box-shadow:0 8px 18px rgba(169,98,47,.28)}
 .onboarding-primary:hover{transform:translateY(-1px)}
+.onboarding-primary:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
 /* === 無橋秘境：3 選 1 解鎖進度 === */
 .secret-conditions{display:grid;gap:8px;margin:10px 0}
 .secret-lock-title{margin:0 0 2px;font-size:.8rem;font-weight:900;color:#9a5a3f}
@@ -1650,3 +1652,65 @@ button .game-icon,a .game-icon{pointer-events:none}
 /* --- 手機橫向頂部切換列：五十音島多兩個分頁時可橫向滑動，不擠壓變形 --- */
 .island-ls-tabs{overflow-x:auto;scrollbar-width:none}
 .island-ls-tabs::-webkit-scrollbar{display:none}
+
+/* 新手學習路線 v1：三步驟規劃、推薦結果、首頁 CTA 與進度頁路線 */
+.onboarding-plan-head{display:flex;align-items:center;gap:10px;margin:8px 0 6px}
+.onboarding-plan-icon{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:14px;border:1px dashed #d6c3a2;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.9),rgba(247,235,213,.6))}
+.onboarding-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:0 0 12px}
+.onboarding-choice{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 12px;border-radius:12px;border:1px solid #dcc9a8;background:rgba(255,255,255,.72);color:#4a4038;text-align:left;transition:border-color .16s ease,background .16s ease,box-shadow .16s ease,transform .16s ease}
+.onboarding-choice:hover{border-color:#c9a877;background:rgba(255,255,255,.9)}
+.onboarding-choice.is-selected{border-color:#b8844f;background:#fff6e6;box-shadow:0 0 0 2px rgba(184,132,79,.16);transform:translateY(-1px)}
+.onboarding-choice-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;background:#f4e7cf;color:#8a5a2b}
+.onboarding-choice-copy{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.onboarding-choice-copy strong{font-size:13px;font-weight:900;line-height:1.25}
+.onboarding-choice-copy small{font-size:10.5px;font-weight:700;color:#8a7a66;line-height:1.3}
+.onboarding-choice-check{display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:50%;background:#b8844f;color:#fff8ee}
+.onboarding-result-head{display:flex;align-items:center;gap:8px;margin:6px 0 8px}
+.onboarding-result-badge{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;background:#ead9bd;color:#7a5a33;font-size:10px;font-weight:900;letter-spacing:.14em}
+.onboarding-result-head h2{margin:0}
+.onboarding-start-card{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;padding:13px 15px;border-radius:14px;border:1px solid #e2c99f;background:linear-gradient(135deg,#fff6e2,#fbe8c8);box-shadow:inset 0 1px rgba(255,255,255,.8)}
+.onboarding-start-kicker{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:900;letter-spacing:.12em;color:#a3763f}
+.onboarding-start-card strong{font-family:var(--font-hand);font-size:1.18rem;color:#3b332b}
+.onboarding-start-card small{font-size:11.5px;font-weight:700;color:#7a6a56}
+.onboarding-secret-reveal{display:flex;align-items:flex-start;gap:5px;margin:7px 0 0;padding:7px 9px;border-radius:10px;background:rgba(201,111,208,.14);color:#7b3a80;font-size:11px;font-weight:800;line-height:1.45}
+.onboarding-route-title{display:flex;align-items:center;gap:5px;margin:0 0 6px;font-size:11px;font-weight:900;letter-spacing:.1em;color:#8a7a66}
+.onboarding-route-list{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+.onboarding-route-list li{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:11px;border:1px solid #e2d3b8;background:rgba(255,255,255,.66)}
+.onboarding-route-index{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:50%;background:#b8844f;color:#fff8ee;font-size:11px;font-weight:900}
+.onboarding-route-copy{display:flex;flex-direction:column;min-width:0}
+.onboarding-route-copy strong{font-size:12.5px;font-weight:900;color:#3b332b}
+.onboarding-route-copy small{font-size:10.5px;font-weight:700;color:#8a7a66}
+.onboarding-reason{display:flex;align-items:flex-start;gap:6px;margin:0 0 4px;padding:9px 11px;border-radius:11px;border:1px dashed #d6c3a2;background:rgba(255,255,255,.55);font-size:11.5px;font-weight:750;line-height:1.55;color:#5a5047}
+
+.route-cta-bar{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 16px;border-radius:16px;border:1px solid #d9c7a8;background:linear-gradient(135deg,#fffaf0,#f7efdd);box-shadow:0 10px 26px rgba(16,24,34,.08),inset 0 1px rgba(255,255,255,.8)}
+.route-cta-bar.route-cta-plan{background:linear-gradient(135deg,#f3f8f2,#e8f1e4);border-color:#c6d6bf}
+.route-cta-icon{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:13px;background:#f4e7cf;color:#8a5a2b}
+.route-cta-plan .route-cta-icon{background:#e2efdc;color:#4d6b43}
+.route-cta-copy{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.route-cta-eyebrow{margin:0;font-size:9px;font-weight:900;letter-spacing:.16em;color:#a3763f}
+.route-cta-copy strong{font-size:.98rem;font-weight:900;color:#3b332b}
+.route-cta-copy small{font-size:11.5px;font-weight:700;color:#7a6a56;overflow-wrap:anywhere}
+.route-cta-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:104px;padding:0 16px;flex:none;border:0;border-radius:999px;background:linear-gradient(135deg,#c98a4f,#a9622f);color:#fff8ee;font-size:.86rem;font-weight:900;box-shadow:0 8px 18px rgba(169,98,47,.26)}
+.route-cta-button:disabled{opacity:.45;cursor:not-allowed}
+.route-cta-plan .route-cta-button{background:linear-gradient(135deg,#7c9b72,#587a4f);box-shadow:0 8px 18px rgba(88,122,79,.24)}
+
+.route-plan-section{margin:0 0 18px;padding:18px 20px;border-radius:18px;border:1px solid #d9c7a8;background:linear-gradient(155deg,#fffaf0,#f7efdd);box-shadow:0 10px 26px rgba(16,24,34,.07)}
+.route-plan-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.route-plan-head h2{margin:2px 0 4px;font-family:var(--font-hand);font-size:1.2rem;color:#3b332b}
+.route-plan-replan{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #cdb995;background:rgba(255,255,255,.7);color:#6b5a43;font-size:.8rem;font-weight:900;flex:none}
+.route-plan-replan:hover{background:#fff}
+.route-plan-empty{margin:0;padding:12px 14px;border-radius:12px;border:1px dashed #d6c3a2;background:rgba(255,255,255,.55);font-size:12.5px;font-weight:700;line-height:1.6;color:#6b5a43}
+.route-plan-start{display:flex;flex-direction:column;gap:2px;margin:0 0 10px;padding:11px 13px;border-radius:12px;border:1px solid #e2c99f;background:linear-gradient(135deg,#fff6e2,#fbe8c8)}
+.route-plan-start span{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:900;letter-spacing:.12em;color:#a3763f}
+.route-plan-start strong{font-size:.98rem;font-weight:900;color:#3b332b}
+.route-plan-start small{font-size:11px;font-weight:700;line-height:1.5;color:#7a6a56}
+.route-plan-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.route-plan-list li{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:12px;border:1px solid #e2d3b8;background:rgba(255,255,255,.66)}
+.route-plan-list li.is-visited{border-color:#b9cfae;background:rgba(233,243,226,.8)}
+.route-plan-index{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;background:#b8844f;color:#fff8ee;font-size:11px;font-weight:900}
+.route-plan-list li.is-visited .route-plan-index{background:#6f9162}
+.route-plan-copy{display:flex;flex-direction:column;min-width:0;flex:1}
+.route-plan-copy strong{font-size:12.5px;font-weight:900;color:#3b332b}
+.route-plan-copy small{font-size:10.5px;font-weight:700;color:#8a7a66}
+.route-plan-state{display:inline-flex;align-items:center;gap:3px;flex:none;font-size:10.5px;font-weight:900;color:#a3763f}
+.route-plan-state.is-visited{color:#4f7a45}
