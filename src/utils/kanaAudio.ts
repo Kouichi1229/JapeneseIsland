@@ -1,4 +1,5 @@
 import { getSharedAudioContext, isSoundEnabled } from './soundEffects';
+import { getSpeechSynthesis } from '../features/audio/speech/speechEngine';
 
 const AUDIO_BASE = '/audio/kana';
 
@@ -48,11 +49,6 @@ function getSharedAudio(): HTMLAudioElement | null {
     sharedAudio.setAttribute('webkit-playsinline', '');
   }
   return sharedAudio;
-}
-
-function getSynth(): SpeechSynthesis | null {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
-  return window.speechSynthesis;
 }
 
 function pickJapaneseVoice(voices: SpeechSynthesisVoice[]) {
@@ -143,7 +139,7 @@ export function stopKanaAudio() {
     detachAudioHandlers(sharedAudio);
     sharedAudio.pause();
   }
-  const synth = getSynth();
+  const synth = getSpeechSynthesis();
   if (synth && activeUtterance) {
     try {
       synth.cancel();
@@ -232,7 +228,7 @@ export function playKanaPronunciation(kana: string, romaji: string, handlers: Ka
 
   const speak = () => {
     if (!isCurrent()) return;
-    const synth = getSynth();
+    const synth = getSpeechSynthesis();
     const voice = synth ? pickJapaneseVoice(synth.getVoices()) : null;
     if (!synth || !voice) {
       // 手機首次載入時語音清單常是空的，等 voiceschanged 會讓手勢過期，直接改用提示音。

@@ -1,4 +1,5 @@
 import { playDangoChime, resumeAudioAfterSpeech } from './soundEffects';
+import { getSpeechSynthesis, wakeSpeechSynthesis } from '../features/audio/speech/speechEngine';
 
 export interface JapaneseSpeechHandlers {
   onStart?: () => void;
@@ -17,20 +18,6 @@ function clearSafetyTimer() {
   }
 }
 
-function getSynth(): SpeechSynthesis | null {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
-  return window.speechSynthesis;
-}
-
-/** 手機語音引擎偶爾會停在 paused／pending；resume() 是把它喚醒的最小手段。 */
-function wakeSynth(synth: SpeechSynthesis) {
-  try {
-    synth.resume();
-  } catch {
-    // 舊版瀏覽器不支援 resume 時忽略，下一次朗讀會再嘗試。
-  }
-}
-
 function pickJapaneseVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
   const japanese = voices.filter((voice) => voice.lang.toLowerCase().startsWith('ja'));
   return japanese.find((voice) => /nanami|kyoko|o-ren|google|natural|premium|enhanced/i.test(voice.name))
@@ -40,7 +27,7 @@ function pickJapaneseVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice
 
 export function stopJapaneseSpeech(recover = true) {
   clearSafetyTimer();
-  const synth = getSynth();
+  const synth = getSpeechSynthesis();
   if (!synth) return;
   const hadActive = activeUtterance !== null;
   try {
@@ -61,7 +48,7 @@ export function stopJapaneseSpeech(recover = true) {
  */
 export function speakJapanese(text: string, handlers: JapaneseSpeechHandlers = {}) {
   if (typeof window === 'undefined' || !text.trim()) return;
-  const synth = getSynth();
+  const synth = getSpeechSynthesis();
   if (!synth) {
     playDangoChime();
     handlers.onFallback?.();
@@ -75,7 +62,7 @@ export function speakJapanese(text: string, handlers: JapaneseSpeechHandlers = {
     // 部分瀏覽器在尚未啟動時 cancel 會丟錯，忽略即可。
   }
   activeUtterance = null;
-  wakeSynth(synth);
+  wakeSpeechSynthesis(synth);
 
   const voice = pickJapaneseVoice(synth.getVoices());
   if (!voice) {
@@ -129,7 +116,7 @@ export function speakJapanese(text: string, handlers: JapaneseSpeechHandlers = {
     safetyTimer = window.setTimeout(() => {
       safetyTimer = null;
       if (typeof window === 'undefined') return;
-      const liveSynth = getSynth();
+      const liveSynth = getSpeechSynthesis();
       if (!liveSynth) {
         finish();
         return;
@@ -138,7 +125,7 @@ export function speakJapanese(text: string, handlers: JapaneseSpeechHandlers = {
         check(700);
         return;
       }
-      wakeSynth(liveSynth);
+      wakeSpeechSynthesis(liveSynth);
       if (liveSynth.pending) {
         check(700);
         return;
@@ -150,5 +137,5 @@ export function speakJapanese(text: string, handlers: JapaneseSpeechHandlers = {
 
   synth.speak(utterance);
   // 部分 Android Chrome 在 speak() 後才進入 paused，補一次 resume() 可立即出聲。
-  wakeSynth(synth);
+  wakeSpeechSynthesis(synth);
 }

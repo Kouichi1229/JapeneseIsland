@@ -8,6 +8,8 @@ import { deterministicShuffle } from '../../utils/shuffle';
 import { getSharedAudioContext } from '../../utils/soundEffects';
 import { GameIcon } from '../../components/ui/GameIcons';
 import type { JLPTLevel, QuizItem } from '../../types';
+import { isOptionCorrect, matchesFillAnswer } from '../../features/quiz/engine/answerEvaluator';
+import { selectReviewQuestions } from '../../features/quiz/engine/questionSelector';
 import { quizzes as kanaQuizzes } from '../../data/quizzes/kana-island';
 import { quizzes as particleQuizzes } from '../../data/quizzes/particle-island';
 import { quizzes as verbQuizzes } from '../../data/quizzes/verb-island';
@@ -77,13 +79,6 @@ const EMPTY_PARSED: ParsedQuestion = {
 
 const EMPTY_ATTEMPT: Attempt = { solved: false, wrong: [], revealed: false };
 
-function matchesLevel(level: JLPTLevel, filter: LevelFilter): boolean {
-  if (filter === 'all') return true;
-  if (filter === 'base') return level === 'N5' || level === 'N4' || level === 'pre-jlpt';
-  if (filter === 'mid') return level === 'N3' || level === 'N2';
-  return level === 'N1';
-}
-
 function jlptLabel(level: JLPTLevel): string {
   return level === 'pre-jlpt' ? 'PRE' : level;
 }
@@ -136,22 +131,6 @@ function parseQuestion(question: string): ParsedQuestion {
     parsed.instruction = '';
   }
   return parsed;
-}
-
-function normalizeAnswer(value: string): string {
-  return value
-    .normalize('NFKC')
-    .trim()
-    .replace(/[\u30A1-\u30F6]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0x60));
-}
-
-function matchesFillAnswer(quiz: QuizItem, value: string): boolean {
-  const target = normalizeAnswer(value);
-  return target.length > 0 && quiz.correctAnswers.some((answer) => normalizeAnswer(answer) === target);
-}
-
-function isOptionCorrect(quiz: QuizItem, option: string): boolean {
-  return quiz.correctAnswers.some((answer) => answer.trim() === option.trim());
 }
 
 function buildScallopPath(cx: number, cy: number, inner: number, outer: number, petals: number): string {
@@ -238,11 +217,11 @@ export default function ReviewPage() {
   const [fillValue, setFillValue] = useState('');
 
   const filtered = useMemo(
-    () => QUESTIONS.filter((quiz) => (
-      progress.incorrectQuizIds.includes(quiz.id)
-      && (islandFilter === 'all' || quiz.islandId === islandFilter)
-      && matchesLevel(quiz.jlptLevel, levelFilter)
-    )),
+    () => selectReviewQuestions(QUESTIONS, {
+      incorrectQuizIds: progress.incorrectQuizIds,
+      islandId: islandFilter,
+      levelFilter,
+    }),
     [progress.incorrectQuizIds, islandFilter, levelFilter],
   );
 
