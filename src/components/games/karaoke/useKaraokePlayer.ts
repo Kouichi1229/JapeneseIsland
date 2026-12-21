@@ -55,8 +55,10 @@ export function useKaraokePlayer({
   const backingPausedRef = useRef(false);
   /** 最近一次「音樂真的在播」的歌曲秒數，換版面重建播放器時用來續播 */
   const lastTimeRef = useRef(0);
-  /** 這首歌是否曾經真的播放過（用來判斷手機自動播放是否被擋） */
+  /** 這首歌是否曾經真的播放過（用來判斷自動播放是否被擋） */
   const hasPlayedRef = useRef(false);
+  /** seek 後補送的播放指令只送一次，避免在 cued 狀態無限重試 */
+  const autoPlayRetriedRef = useRef(false);
   const playerHostRef = useRef<HTMLDivElement | null>(null);
   const fallbackRef = useRef(false);
   const clockRef = useRef({ base: 0, startedAt: 0, running: false });
@@ -181,6 +183,7 @@ export function useKaraokePlayer({
     setVideoFailed(false);
     setPlayerState(-1);
     playerStateRef.current = -1;
+    autoPlayRetriedRef.current = false;
 
     loadYouTubeApi()
       .then((YT) => {
@@ -231,6 +234,12 @@ export function useKaraokePlayer({
               playerStateRef.current = event.data;
               if (event.data === 1) hasPlayedRef.current = true;
               setPlayerState(event.data);
+              // onReady 的 seek 會把播放器打回 cued（5），剛送出的 playVideo 常被吃掉；
+              // 這裡只補一次，仍被瀏覽器擋住就交給覆蓋播放鈕，讓玩家用手勢啟動。
+              if (event.data === 5 && !hasPlayedRef.current && !autoPlayRetriedRef.current) {
+                autoPlayRetriedRef.current = true;
+                try { created?.playVideo(); } catch { /* 留在 cued，等覆蓋播放鈕 */ }
+              }
               if (event.data === 0) finishRef.current();
             },
             onError: () => {
