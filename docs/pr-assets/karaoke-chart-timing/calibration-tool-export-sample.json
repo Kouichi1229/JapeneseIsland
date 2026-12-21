@@ -1,0 +1,67 @@
+{
+  "songId": "toki-no-nagare-ni-mi-wo-makase",
+  "title": "時の流れに身をまかせ",
+  "videoId": "HVKDoXYB8ew",
+  "lines": [
+    {
+      "lineIndex": 0,
+      "startTime": 53.1,
+      "endTime": 60.2,
+      "startDelta": 0.1,
+      "words": [
+        { "wordIndex": 0, "jp": "流れ", "kana": "ながれ", "hitTime": 58.236 },
+        { "wordIndex": 1, "jp": "身", "kana": "み", "hitTime": null }
+      ]
+    },
+    {
+      "lineIndex": 1,
+      "startTime": 60.6,
+      "endTime": 66.7,
+      "startDelta": 0,
+      "words": [
+        { "wordIndex": 0, "jp": "色", "kana": "いろ", "hitTime": 63.381 },
+        { "wordIndex": 1, "jp": "染められ", "kana": "そめられ", "hitTime": 65.614 }
+      ]
+    },
+    {
+      "lineIndex": 2,
+      "startTime": 67.1,
+      "endTime": 72.4,
+      "startDelta": 0,
+      "words": [
+        { "wordIndex": 0, "jp": "人生", "kana": "じんせい", "hitTime": null },
+        { "wordIndex": 1, "jp": "さえ", "kana": "さえ", "hitTime": null }
+      ]
+    },
+    {
+      "lineIndex": 3,
+      "startTime": 72.6,
+      "endTime": 80.2,
+      "startDelta": 0,
+      "words": [
+        { "wordIndex": 0, "jp": "捨てる", "kana": "すてる", "hitTime": null },
+        { "wordIndex": 1, "jp": "かまわない", "kana": "かまわない", "hitTime": null }
+      ]
+    },
+    {
+      "lineIndex": 4,
+      "startTime": 80.6,
+      "endTime": 87.9,
+      "startDelta": 0,
+      "words": [
+        { "wordIndex": 0, "jp": "お願い", "kana": "おねがい", "hitTime": null },
+        { "wordIndex": 1, "jp": "置いて", "kana": "おいて", "hitTime": null }
+      ]
+    },
+    {
+      "lineIndex": 5,
+      "startTime": 88.5,
+      "endTime": 95.8,
+      "startDelta": 0,
+      "words": [
+        { "wordIndex": 0, "jp": "今", "kana": "いま", "hitTime": null },
+        { "wordIndex": 1, "jp": "愛せない", "kana": "あいせない", "hitTime": null }
+      ]
+    }
+  ]
+}

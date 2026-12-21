@@ -3342,3 +3342,29 @@
     overflow:hidden;
   }
 }
+
+/* ===== 卡拉 OK 譜面校準工具（手機：大按鈕、不橫向捲動） ===== */
+@media (max-width: 767px) {
+  .calibrate-shell{padding:12px;gap:12px;overflow-x:hidden}
+  .calibrate-header h1{font-size:1.2rem}
+  .calibrate-sub{font-size:.74rem}
+  .calibrate-controls{padding:11px}
+  .calibrate-select select{flex-basis:100%}
+  .calibrate-player{max-width:100%;aspect-ratio:16/10}
+  .calibrate-transport{gap:6px}
+  .calibrate-transport button{flex:1 1 calc(50% - 6px);min-height:48px}
+  .calibrate-rates{width:100%;margin-left:0}
+  .calibrate-rates button{flex:1 1 0;min-height:48px}
+  .calibrate-mark{width:100%;min-height:60px;font-size:1rem}
+  .calibrate-undo{width:100%;min-height:52px}
+  .calibrate-line{padding:10px}
+  .calibrate-line-head{align-items:stretch}
+  .calibrate-line-seek{flex:1 1 100%;min-height:44px}
+  .calibrate-start-tools{width:100%;margin-left:0}
+  .calibrate-start-tools button{flex:1 1 calc(25% - 4px);min-height:48px}
+  .calibrate-chip{flex:1 1 calc(50% - 8px);min-height:60px}
+  .calibrate-export{padding:11px}
+  .calibrate-export-actions{width:100%}
+  .calibrate-export-actions button{flex:1 1 calc(50% - 8px);min-height:52px}
+  .calibrate-export-json{font-size:.66rem}
+}
