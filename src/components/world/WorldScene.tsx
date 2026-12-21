@@ -3318,6 +3318,11 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
         // 打卡點只標示位置，避免同一座水池／燈籠／雕像在島上重複出現。
         return <ThemedSpotMarker key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => tapVisit(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])} />;
       }
+      if (item.landmarkType === 'craft-workshops') {
+        // 職人島的打卡點貼齊島嶼草地地表：石階／基壇高度只給角色站立使用，
+        // 若跟著 getCraftsTerrainHeight 抬高，直徑 4.8 單位的圓形石板地會浮在半空。
+        return <SpotLandmarkMesh key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => tapVisit(spot)} groundY={ISLAND_SURFACE_Y} districtRadius={1.35} />;
+      }
       if (item.landmarkType === 'fuji-shrine') {
         // 淺間大社、白絲瀑布與山頂奧宮的實景全部由富士山島地標提供，
         // 打卡點只標示位置，島上不再出現重複的迷你紅鳥居與黑色方塊碑。

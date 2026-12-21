@@ -1060,6 +1060,12 @@ const THEMED_SPOT_OFFSETS: Record<string, Record<string, [number, number]>> = {
     'conjecture-spot-2': [-6.1, 2.1],
     'conjecture-spot-3': [9.2, ODAIBA_BRIDGE.z],
   },
+  // 職人島：三座打卡點各自站在所屬工坊門前石階外的草地，與石基壇位置一致。
+  'traditional-crafts': {
+    'craft-spot-1': [-6.1, 6.5],
+    'craft-spot-2': [0, 0.4],
+    'craft-spot-3': [6.1, 6.5],
+  },
 };
 
 /** 京都島與福井／大分兩島的打卡點改用島上實際景點座標；其餘島嶼直接回傳原始資料。 */

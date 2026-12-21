@@ -293,6 +293,16 @@ export function playWaterPour() {
   tone({ frequency: 1760, duration: 0.12, type: 'triangle', gain: 0.03, delay: 0.03 });
 }
 
+/** 神社參拜：清脆的木質拍手聲（兩掌相擊的高頻瞬態＋短木腔共鳴）。 */
+export function playWoodClap(strength = 1) {
+  if (!soundEnabled) return;
+  const gain = 0.26 * Math.min(1.4, Math.max(0.6, strength));
+  noiseBurst(0.04, gain, 0, 5600);
+  noiseBurst(0.06, gain * 0.62, 0.012, 3400);
+  tone({ frequency: 1240, duration: 0.07, type: 'triangle', gain: 0.15, endFrequency: 460 });
+  tone({ frequency: 2480, duration: 0.05, type: 'square', gain: 0.045, delay: 0.004, endFrequency: 900 });
+}
+
 /** 神社參拜：搖響鈴緒的清脆鈴聲 */
 export function playSuzuBell() {
   if (!soundEnabled) return;

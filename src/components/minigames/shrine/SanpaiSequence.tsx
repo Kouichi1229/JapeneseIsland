@@ -24,7 +24,7 @@ import {
   playCoinDrop,
   playDangoChime,
   playIslandTap,
-  playKarutaHit,
+  playWoodClap,
   playKarutaMiss,
   playKarutaVictory,
   playSuzuBell,
@@ -229,7 +229,8 @@ export default function SanpaiSequence({ shrineId, shrineName, onComplete }: San
       return;
     }
     lastClapRef.current = now;
-    playKarutaHit(progressRef.current.taps + 1);
+    // 古禮拍手用木質瞬態音，四拍手時音量隨拍數略增，聽起來像真的在拜殿前拍手。
+    playWoodClap(1 + progressRef.current.taps * 0.12);
     navigator.vibrate?.(18);
     setClapBurst({ key: now, count: progressRef.current.taps + 1 });
     advance();
