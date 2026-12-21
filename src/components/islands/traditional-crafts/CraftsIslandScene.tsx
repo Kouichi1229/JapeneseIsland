@@ -6,6 +6,7 @@ import { Canvas } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { canvasDpr, canvasGl } from "@/utils/canvasQuality";
 import { SceneResourceCleanup, guardWebGLContext } from "@/utils/threeResources";
+import { usePageHidden } from "@/hooks/usePageVisibility";
 import { CRAFT_WORKSHOPS } from "@/data/culture/craftWorkshops";
 import type { CraftId } from "@/features/culture/types";
 import {
@@ -99,6 +100,7 @@ function SelectedMarker({ position }: { position: [number, number, number] }) {
 }
 
 export default function CraftsIslandScene({ mobile, active, selectedCraftId, onSelectCraft }: CraftsIslandSceneProps) {
+  const pageHidden = usePageHidden();
   const camera = useMemo(() => ({
     position: (mobile ? [0, 16, 34] : [0, 14, 30]) as [number, number, number],
     fov: mobile ? 56 : 46,
@@ -115,7 +117,7 @@ export default function CraftsIslandScene({ mobile, active, selectedCraftId, onS
 
   return <div className={`crafts-scene ${mobile ? "is-mobile" : ""}`}>
     <Canvas
-      frameloop={active ? "always" : "never"}
+      frameloop={active && !pageHidden ? "always" : "never"}
       dpr={canvasDpr(mobile)}
       gl={canvasGl(mobile)}
       onCreated={guardWebGLContext}

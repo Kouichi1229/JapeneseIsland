@@ -29,6 +29,7 @@ import { CompanionPreviewSvg, HairPreviewSvg, HeadwearPreviewSvg } from '../avat
 import { AppleCandyHairpinPreview } from './CanalYataiArt';
 import SouvenirCollectionModal from '../shop/SouvenirCollectionModal';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
+import { usePageHidden } from '../../hooks/usePageVisibility';
 import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
 import { SceneResourceCleanup, guardWebGLContext } from '../../utils/threeResources';
 import { GameIcon } from '../ui/GameIcons';
@@ -240,6 +241,7 @@ function PreviewStage({
   stageTheme: (typeof STAGE_THEMES)[number];
   onStageThemeChange: (id: StageThemeId) => void;
 }) {
+  const pageHidden = usePageHidden();
   const spin = useRef({ current: 0, target: 0 });
   const dragging = useRef(false);
   const lastX = useRef(0);
@@ -272,7 +274,7 @@ function PreviewStage({
     onPointerCancel={stop}
     onPointerLeave={stop}
   >
-    <Canvas shadows="percentage" dpr={canvasDpr(mobile)} camera={{ position: [0, 1.15, 3.2], fov: 36 }} gl={canvasGl(mobile)} onCreated={guardWebGLContext}>
+    <Canvas shadows="percentage" frameloop={pageHidden ? 'never' : 'always'} dpr={canvasDpr(mobile)} camera={{ position: [0, 1.15, 3.2], fov: 36 }} gl={canvasGl(mobile)} onCreated={guardWebGLContext}>
       <SceneResourceCleanup />
       <CameraLook />
       <color attach="background" args={[stageTheme.scene]} />

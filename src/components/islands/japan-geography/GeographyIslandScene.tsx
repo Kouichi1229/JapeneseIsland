@@ -6,6 +6,7 @@ import { MAP_DISCLAIMER_ZH } from "@/features/culture/constants";
 import type { JapanRegionId, PrefectureId } from "@/features/culture/types";
 import { canvasDpr, canvasGl } from "@/utils/canvasQuality";
 import { SceneResourceCleanup, guardWebGLContext } from "@/utils/threeResources";
+import { usePageHidden } from "@/hooks/usePageVisibility";
 import JapanMiniatureMap from "./JapanMiniatureMap";
 
 export interface GeographyIslandSceneProps {
@@ -25,9 +26,10 @@ export interface GeographyIslandSceneProps {
  * 相機貼近海面俯視，讓粉彩列島與大頭針清楚可讀。
  */
 export default function GeographyIslandScene({ focusRegion, selectedId, onSelect, mobile, active }: GeographyIslandSceneProps) {
+  const pageHidden = usePageHidden();
   return <div className={`geo-scene ${mobile ? "is-mobile" : ""}`}>
     <Canvas
-      frameloop={active ? "always" : "never"}
+      frameloop={active && !pageHidden ? "always" : "never"}
       dpr={canvasDpr(mobile)}
       gl={canvasGl(mobile)}
       onCreated={guardWebGLContext}
