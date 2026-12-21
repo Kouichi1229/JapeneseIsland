@@ -45,7 +45,7 @@ const HINTS: Record<KanaAudioError, string> = {
   'file-error': '發音檔播放失敗，請確認網路後再點一次',
 };
 
-export default function KanaChart() {
+export default function KanaChart({ landscape = false, onRequestPractice }: { landscape?: boolean; onRequestPractice?: (kana: string) => void }) {
   const [group, G] = useState<Group>('seion');
   const [mode, M] = useState<Mode>('both');
   const [selected, S] = useState('あ');
@@ -129,7 +129,7 @@ export default function KanaChart() {
   );
 
   return (
-    <section className="kana-chart-section">
+    <section className={`kana-chart-section ${landscape ? 'is-kana-landscape' : ''}`.trim()}>
       <div className="kana-chart-header">
         <div>
           <p className="eyebrow">HIRAGANA · KATAKANA</p>
@@ -161,7 +161,7 @@ export default function KanaChart() {
           <><GameIcon name="pencil" size={14} /> 字帖練習</>
         </button>
       </div>
-      {panel === 'practice' ? (
+      {panel === 'practice' && !landscape ? (
         <KanaWritingPractice kana={practiceKana} onSelectKana={setPracticeKana} />
       ) : (<>
       <div className="kana-tab-row">
@@ -272,6 +272,10 @@ export default function KanaChart() {
               onClick={() => {
                 const target = cell && PRACTICE_SEION.has(cell.hiragana) ? cell.hiragana : PRACTICE_SEION.has(base) ? base : 'あ';
                 setPracticeKana(target);
+                if (landscape && onRequestPractice) {
+                  onRequestPractice(target);
+                  return;
+                }
                 setPanel('practice');
               }}
             >

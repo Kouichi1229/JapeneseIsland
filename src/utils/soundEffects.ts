@@ -406,3 +406,40 @@ export function playForestBirds() {
   tone({ frequency: 2600, duration: 0.12, type: 'sine', gain: 0.04, delay: 0.34, endFrequency: 3300 });
   noiseBurst(0.5, 0.02, 0, 1200);
 }
+
+/** 嚴島神社拍照：兩段式機械快門（反光鏡上升＋簾幕關閉）。 */
+export function playCameraShutter() {
+  if (!soundEnabled) return;
+  unlockAudioContext();
+  noiseBurst(0.028, 0.3, 0, 7200);
+  noiseBurst(0.05, 0.16, 0.055, 4200);
+  tone({ frequency: 320, duration: 0.045, type: 'square', gain: 0.08, endFrequency: 160 });
+  tone({ frequency: 2100, duration: 0.03, type: 'triangle', gain: 0.05, delay: 0.006, endFrequency: 1300 });
+}
+
+/** 桜神宮結緣花帶：清爽的風鈴（複數金屬管錯開敲響）。 */
+export function playWindChime() {
+  if (!soundEnabled) return;
+  const pipes = [2093, 2637, 3136, 3520];
+  pipes.forEach((frequency, index) => {
+    tone({
+      frequency,
+      duration: 0.62 - index * 0.07,
+      type: 'sine',
+      gain: 0.05 - index * 0.006,
+      delay: index * 0.055,
+    });
+  });
+  tone({ frequency: 1318.5, duration: 0.9, type: 'sine', gain: 0.03, delay: 0.02 });
+  noiseBurst(0.34, 0.02, 0.02, 9000);
+}
+
+/** 靜心一禮：低沉的梵鐘殘響（基頻＋非整數泛音，模擬青銅鐘體）。 */
+export function playTempleBell() {
+  if (!soundEnabled) return;
+  tone({ frequency: 146.83, duration: 2.0, type: 'sine', gain: 0.13, endFrequency: 132 });
+  tone({ frequency: 220, duration: 1.5, type: 'sine', gain: 0.06, delay: 0.01 });
+  tone({ frequency: 349.23, duration: 1.1, type: 'triangle', gain: 0.035, delay: 0.02 });
+  tone({ frequency: 523.25, duration: 0.8, type: 'sine', gain: 0.022, delay: 0.04 });
+  noiseBurst(0.22, 0.05, 0, 1800);
+}

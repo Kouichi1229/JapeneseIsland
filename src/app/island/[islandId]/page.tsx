@@ -39,6 +39,7 @@ import { GameIcon } from '../../../components/ui/GameIcons';
 import GrammarCard, { GrammarLandscapeCard } from '../../../components/island/GrammarCard';
 import ComparisonTable from '../../../components/island/ComparisonTable';
 import KanaChart from '../../../components/island/KanaChart';
+import KanaWritingPractice from '../../../components/island/KanaWritingPractice';
 import GlobalTrial from '../../../components/quiz/GlobalTrial';
 import ShopModal from '../../../components/shop/ShopModal';
 import VerbKarutaGame from '../../../components/games/VerbKarutaGame';
@@ -201,7 +202,8 @@ function LandscapeQuizCard({ quiz, index, total, mastered, onAnswer, onNext }: L
 export default function IslandPage() {
   const { islandId } = useParams<{ islandId: string }>();
   const island = islands.find((x) => x.id === islandId);
-  const [tab, setTab] = useState<'learn' | 'quiz' | 'karuta'>('learn');
+  const [tab, setTab] = useState<'learn' | 'quiz' | 'karuta' | 'kana-chart' | 'kana-practice'>('learn');
+  const [practiceKana, setPracticeKana] = useState('あ');
   const [level, setLevel] = useState('all');
   const landscape = useLandscapeViewport();
   const [deckIndex, setDeckIndex] = useState(0);
@@ -361,6 +363,22 @@ export default function IslandPage() {
             className={`island-ls-tab ${tab === 'quiz' ? 'active' : ''}`}
             onClick={() => { playUiClick(); setTab('quiz'); setDirectoryOpen(false); }}
           ><GameIcon name="pencil" size={13} /> 隨堂測驗 ({masteredCount}/{quizzes.length})</button>
+          {islandId === 'kana-island' && <>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'kana-chart'}
+              className={`island-ls-tab ${tab === 'kana-chart' ? 'active' : ''}`}
+              onClick={() => { playUiClick(); setTab('kana-chart'); setDirectoryOpen(false); }}
+            ><GameIcon name="book" size={13} /> 五十音總表</button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'kana-practice'}
+              className={`island-ls-tab ${tab === 'kana-practice' ? 'active' : ''}`}
+              onClick={() => { playUiClick(); setTab('kana-practice'); setDirectoryOpen(false); }}
+            ><GameIcon name="pencil" size={13} /> 字帖練習</button>
+          </>}
           {islandId === 'verb-island' && <button
             type="button"
             role="tab"
@@ -392,13 +410,19 @@ export default function IslandPage() {
             onNext={() => changeQuiz(1)}
           />
           : <p className="island-ls-empty">這座島目前沒有隨堂測驗。</p>)}
+        {tab === 'kana-chart' && <div className="kana-ls h-[calc(100dvh-56px)] overflow-hidden">
+          <KanaChart landscape onRequestPractice={(kana) => { setPracticeKana(kana); setTab('kana-practice'); }} />
+        </div>}
+        {tab === 'kana-practice' && <div className="kana-ls h-[calc(100dvh-56px)] overflow-hidden">
+          <KanaWritingPractice landscape kana={practiceKana} onSelectKana={setPracticeKana} />
+        </div>}
       </section>
 
-      <footer className="island-ls-nav">
+      {(tab === 'learn' || tab === 'quiz') && <footer className="island-ls-nav">
         <button type="button" onClick={() => (tab === 'quiz' ? changeQuiz(-1) : changeDeck(-1))} disabled={tab === 'quiz' ? quizzes.length < 2 : visible.length < 2}><GameIcon name="arrowLeft" size={13} /> 上一張</button>
         <span>{tab === 'quiz' ? `${quizzes.length ? quizIndex + 1 : 0} / ${quizzes.length}` : `${visible.length ? deckIndex + 1 : 0} / ${visible.length}`}</span>
         <button type="button" onClick={() => (tab === 'quiz' ? changeQuiz(1) : changeDeck(1))} disabled={tab === 'quiz' ? quizzes.length < 2 : visible.length < 2}>下一張 <GameIcon name="arrowRight" size={13} /></button>
-      </footer>
+      </footer>}
 
       {directoryOpen && <div className="island-ls-directory" role="dialog" aria-modal="true" aria-labelledby="island-ls-directory-title">
         <div className="island-ls-directory-card">

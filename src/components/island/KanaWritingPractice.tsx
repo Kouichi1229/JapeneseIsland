@@ -127,9 +127,11 @@ export interface KanaWritingPracticeProps {
   /** 目前練習的假名（以平假名為 key）。 */
   kana: string;
   onSelectKana: (hiragana: string) => void;
+  /** 手機橫向一屏模式：隱藏長版說明，改成左右並排的緊湊排版。 */
+  landscape?: boolean;
 }
 
-export default function KanaWritingPractice({ kana, onSelectKana }: KanaWritingPracticeProps) {
+export default function KanaWritingPractice({ kana, onSelectKana, landscape = false }: KanaWritingPracticeProps) {
   const [script, setScript] = useState<Script>('hiragana');
   const [showGuide, setShowGuide] = useState(true);
   const [stamped, setStamped] = useState(false);
@@ -371,7 +373,7 @@ export default function KanaWritingPractice({ kana, onSelectKana }: KanaWritingP
   };
 
   return (
-    <section className="kana-writing" aria-label="假名字帖描紅練習">
+    <section className={`kana-writing ${landscape ? 'is-kana-landscape' : ''}`.trim()} aria-label="假名字帖描紅練習">
       <header className="kana-writing-head">
         <div>
           <p className="eyebrow">KANA CALLIGRAPHY</p>
@@ -428,6 +430,13 @@ export default function KanaWritingPractice({ kana, onSelectKana }: KanaWritingP
         </div>
 
         <aside className="kana-writing-side">
+          {landscape && (
+            <div className="kana-writing-order">
+              <span>筆順提示</span>
+              <strong lang="ja" className="font-jp">{displayKana}（{current.romaji}）</strong>
+              <span>沿著半透明底字，由上而下、由左而右分筆描寫；轉折處放慢速度，收筆再輕輕提起。</span>
+            </div>
+          )}
           <div className="kana-writing-actions">
             <button type="button" onClick={() => goTo(-1)}>← 上一個</button>
             <button type="button" onClick={() => goTo(1)}>下一個 →</button>
