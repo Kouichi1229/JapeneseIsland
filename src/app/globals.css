@@ -1929,6 +1929,125 @@ html[data-theme="night-sea"] .progress-shell{
 html[data-theme="night-sea"] .save-notice.ok{border-color:rgba(126,226,168,.4);background:rgba(74,222,128,.14);color:#7EE2A8}
 html[data-theme="night-sea"] .save-notice.err{border-color:rgba(255,154,165,.4);background:rgba(248,113,113,.16);color:#FF9AA5}
 
+/* 冒險者護照：手機橫向專用掌機一屏，雙欄與分頁切換。 */
+.progress-handheld{display:none}
+@media (orientation:landscape) and (max-height:600px){
+  .progress-shell{
+    max-width:none;
+    margin:0;
+    padding:0;
+    height:100dvh;
+    overflow:hidden;
+  }
+  .progress-hero,
+  .progress-stats,
+  .stamp-wall,
+  .goshuin-wall,
+  .save-card{display:none!important}
+  .progress-handheld{
+    display:grid;
+    grid-template-rows:auto minmax(0,1fr);
+    gap:6px;
+    height:100dvh;
+    overflow:hidden;
+    padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+    background:var(--pp-paper);
+    color:var(--pp-ink);
+    font-family:var(--font-sans);
+  }
+  .progress-handheld-top{display:flex;align-items:center;gap:8px;min-height:30px}
+  .progress-handheld-back{
+    flex:none;
+    padding:5px 10px;
+    border-radius:999px;
+    border:1px solid var(--pp-line-strong);
+    background:var(--pp-surface);
+    color:var(--pp-ink);
+    font-size:.64rem;
+    font-weight:800;
+    text-decoration:none;
+    white-space:nowrap;
+  }
+  .progress-handheld-heading{flex:1;min-width:0;display:flex;align-items:baseline;gap:7px}
+  .progress-handheld-heading p{margin:0;font-size:.52rem;font-weight:900;letter-spacing:.12em;color:var(--pp-accent);white-space:nowrap}
+  .progress-handheld-heading h1{margin:0;font-family:var(--pp-hand);font-size:.98rem;line-height:1.1;color:var(--pp-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .progress-handheld-top-chips{display:flex;gap:5px;flex:none}
+  .progress-handheld-top-chips span{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:999px;border:1px solid var(--pp-line);background:var(--pp-chip-bg);font-size:.58rem;font-weight:800;white-space:nowrap}
+  .progress-handheld-body{display:grid;grid-template-columns:minmax(0,32%) minmax(0,68%);gap:7px;min-height:0;overflow:hidden}
+  .progress-handheld-left{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+    min-height:0;
+    overflow:hidden;
+    padding:7px;
+    border-radius:14px;
+    border:1px solid var(--pp-line);
+    background:var(--pp-hero-bg);
+    box-shadow:var(--pp-shadow-soft);
+  }
+  .progress-handheld-badge{display:grid;gap:1px;min-width:0}
+  .progress-handheld-badge>span{font-size:.5rem;font-weight:900;letter-spacing:.14em;color:var(--pp-accent)}
+  .progress-handheld-badge>strong{font-family:var(--pp-hand);font-size:.82rem;line-height:1.15;color:var(--pp-ink);overflow-wrap:anywhere}
+  .progress-handheld-badge>small{font-size:.54rem;line-height:1.3;color:var(--pp-ink-soft);overflow-wrap:anywhere}
+  .progress-handheld-metrics{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .progress-handheld-metrics>div{display:grid;gap:1px;padding:4px 6px;border-radius:8px;border:1px solid var(--pp-line);background:var(--pp-surface)}
+  .progress-handheld-metrics span{display:inline-flex;align-items:center;gap:2px;font-size:.5rem;font-weight:800;color:var(--pp-ink-faint);white-space:nowrap}
+  .progress-handheld-metrics b{font-size:.6rem;line-height:1.2;color:var(--pp-ink);overflow-wrap:anywhere}
+  .progress-handheld-ring-wrap{display:grid;place-items:center;gap:2px;margin-top:auto}
+  .progress-handheld-ring{
+    width:68px;
+    height:68px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    background:conic-gradient(var(--pp-gold) var(--pct),var(--pp-track) 0);
+    position:relative;
+  }
+  .progress-handheld-ring::before{content:'';position:absolute;inset:6px;border-radius:50%;background:var(--pp-paper)}
+  .progress-handheld-ring>span{position:relative;display:flex;align-items:baseline;gap:1px;color:var(--pp-ink)}
+  .progress-handheld-ring b{font-family:var(--pp-hand);font-size:1.1rem;line-height:1}
+  .progress-handheld-ring small{font-size:.52rem;font-weight:800;color:var(--pp-ink-soft)}
+  .progress-handheld-ring-wrap p{margin:0;font-size:.54rem;font-weight:800;color:var(--pp-ink-soft)}
+  .progress-handheld-right{display:flex;flex-direction:column;gap:5px;min-width:0;min-height:0;overflow:hidden}
+  .progress-handheld-tabs{display:flex;gap:5px;flex:none}
+  .progress-handheld-tabs button{
+    flex:1;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    min-height:26px;
+    padding:4px 8px;
+    border-radius:999px;
+    border:1px solid var(--pp-line);
+    background:var(--pp-surface);
+    color:var(--pp-ink-soft);
+    font-size:.6rem;
+    font-weight:900;
+  }
+  .progress-handheld-tabs button.is-active{border-color:var(--pp-gold);background:var(--pp-gold-soft);color:var(--pp-ink)}
+  .progress-handheld-tabs button b{font-size:.56rem;color:var(--pp-accent)}
+  .progress-handheld-panel{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:1px}
+  .progress-handheld-empty{margin:0;padding:10px;border-radius:10px;border:1px dashed var(--pp-line-strong);font-size:.62rem;line-height:1.5;color:var(--pp-ink-soft)}
+  .progress-handheld-goshuin{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:5px}
+  .progress-handheld-goshuin-card{display:grid;gap:2px;padding:4px;border-radius:9px;border:1px solid var(--pp-line);background:var(--pp-surface);color:var(--pp-ink);text-align:center;min-width:0}
+  .progress-handheld-goshuin-card.is-master{border-color:var(--pp-gold)}
+  .progress-handheld-goshuin-card .goshuin-svg{width:100%;height:auto;border-radius:5px}
+  .progress-handheld-goshuin-card>span{display:grid;gap:0;min-width:0}
+  .progress-handheld-goshuin-card strong{font-size:.54rem;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .progress-handheld-goshuin-card small{font-size:.48rem;color:var(--pp-ink-faint)}
+  .progress-handheld-stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:4px}
+  .progress-handheld-stamp{display:flex;align-items:center;gap:5px;padding:4px 6px;border-radius:8px;border:1px solid var(--pp-line);background:var(--pp-surface);min-width:0}
+  .progress-handheld-stamp.is-earned{border-color:var(--pp-gold);background:var(--pp-earned-bg)}
+  .progress-handheld-stamp-icon{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--island-accent,var(--pp-accent));color:#fff}
+  .progress-handheld-stamp>div{display:grid;gap:0;min-width:0;flex:1}
+  .progress-handheld-stamp strong{font-size:.56rem;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .progress-handheld-stamp small{font-size:.48rem;color:var(--pp-ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .progress-handheld-stamp>i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--pp-track)}
+  .progress-handheld-stamp.is-earned>i{background:var(--pp-seal)}
+}
+
 @media(max-width:900px){
   .progress-hero{flex-direction:column;align-items:flex-start;padding:22px}
   .progress-hero-stamp{width:98px;height:98px;align-self:flex-end;margin-top:-6px}
@@ -6214,6 +6333,50 @@ html[data-theme="milk-tea"] .shrine-approach-hint-body.is-zh{color:#5C5357}
 .shrine-stamp-date{margin:8px 0 0;font-size:.78rem;color:#5c6b70}
 .shrine-stamp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .shrine-stamp-button{min-height:50px;font-size:.94rem}
+.shrine-stamp-layout{display:grid;gap:12px}
+.shrine-stamp-art-col{display:grid;min-width:0}
+.shrine-stamp-info-col{display:grid;align-content:start;min-width:0}
+.shrine-stamp-info-col h2{margin:.1rem 0 .35rem}
+
+/* 社務所御朱印授與：手機橫向與 GoshuinPreview 一致，88dvh 左右雙欄、零垂直捲動。 */
+@media (orientation:landscape) and (max-height:600px){
+  .daily-modal-backdrop:has(.shrine-stamp-modal){padding:0;overflow:hidden}
+  .shrine-stamp-modal{
+    width:min(1100px,100%);
+    height:100dvh;
+    max-height:100dvh!important;
+    padding:8px 14px calc(8px + env(safe-area-inset-bottom))!important;
+    overflow:hidden!important;
+    display:flex;
+    align-items:center;
+    border-radius:0;
+  }
+  .shrine-stamp-layout{
+    display:grid!important;
+    grid-template-columns:minmax(0,38%) minmax(0,62%)!important;
+    align-items:center;
+    gap:12px;
+    width:100%;
+    height:88dvh;
+    max-height:88dvh;
+    min-height:0;
+    overflow:hidden;
+  }
+  .shrine-stamp-art-col{height:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+  .shrine-stamp-figure{height:100%;min-height:0;width:100%;padding:4px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .shrine-stamp-figure .goshuin-svg{height:100%!important;width:auto!important;max-width:100%;max-height:100%}
+  .shrine-stamp-info-col{height:100%;min-height:0;overflow:hidden!important;display:flex!important;flex-direction:column;justify-content:center;gap:2px;padding-right:4px}
+  .shrine-stamp-info-col .eyebrow{font-size:.6rem;margin:0}
+  .shrine-stamp-info-col h2{font-size:1.05rem;margin:0 0 .15rem}
+  .shrine-stamp-lead{margin:0 0 3px;font-size:.68rem;line-height:1.4}
+  .shrine-stamp-info-col .shrine-goshuin-gate{margin:0 0 4px;padding:5px 9px;font-size:.66rem;line-height:1.45}
+  .shrine-stamp-date{margin:2px 0 0;font-size:.68rem}
+  .shrine-stamp-actions{margin-top:6px;gap:5px;display:flex;flex-wrap:wrap;align-items:center}
+  .shrine-stamp-actions .shrine-primary-button,
+  .shrine-stamp-actions .shrine-ghost-button{min-height:34px;padding:6px 14px;font-size:.74rem}
+  .shrine-stamp-info-col .shrine-egg-note{display:none}
+  .shrine-stamp-info-col .shrine-collect-error{margin-top:4px;padding:5px 8px;font-size:.66rem}
+}
 @keyframes shrine-stamp-slam{0%{opacity:0;transform:scale(2.6) rotate(-20deg)}60%{opacity:.95;transform:scale(.94) rotate(-6deg)}100%{opacity:.9;transform:scale(1.02) rotate(-8deg)}}
 @keyframes shrine-stamp-drop{0%{opacity:0;transform:scale(1.8) rotate(-14deg)}100%{opacity:.94;transform:scale(1) rotate(-8deg)}}
 @keyframes shrine-stamp-shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}55%{transform:translate(2px,-1px)}80%{transform:translate(-1px,0)}}
@@ -6467,18 +6630,20 @@ html[data-theme="milk-tea"] .shrine-approach-hint-body.is-zh{color:#5C5357}
   align-items:flex-start;
   justify-content:space-between;
   gap:10px;
-  padding:calc(8px + env(safe-area-inset-top)) 14px 6px;
+  padding:calc(8px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 6px calc(14px + env(safe-area-inset-left));
   background:#0b1517;
   border-bottom:1px solid #ffffff14;
 }
-.shrine-egg-stage-head{min-width:0}
+.shrine-egg-stage-head{min-width:0;padding-right:48px;overflow-wrap:anywhere}
 .shrine-egg-stage-head .eyebrow{margin:0;color:#f3cf8d;font-size:.62rem;letter-spacing:.08em}
 .shrine-egg-stage-head h2{
   margin:.1rem 0 0;
   display:flex;
   align-items:baseline;
   gap:8px;
-  font-size:1.06rem;
+  font-size:clamp(.88rem,2.8vw,1.06rem);
+  line-height:1.22;
+  flex-wrap:wrap;
   color:#fff7e6;
 }
 .shrine-egg-stage-head h2 small{font-size:.7rem;font-weight:700;color:#e7d6b6}
@@ -6610,11 +6775,13 @@ html[data-theme="milk-tea"] .shrine-approach-hint-body.is-zh{color:#5C5357}
   .shrine-goshuin-modal > .daily-modal-close{top:6px;right:8px}
   .shrine-goshuin-layout{
     grid-template-columns:minmax(0,38%) minmax(0,62%);
-    align-items:stretch;
+    align-items:center;
     gap:14px;
-    height:calc(100dvh - 20px - env(safe-area-inset-bottom));
+    height:88dvh;
+    max-height:88dvh;
+    overflow:hidden;
   }
-  .shrine-goshuin-art-col{height:100%;min-height:0}
+  .shrine-goshuin-art-col{height:100%;min-height:0;display:flex;align-items:center;justify-content:center}
   .shrine-goshuin-figure{height:100%;min-height:0;padding:6px;overflow:hidden}
   .shrine-goshuin-figure .goshuin-svg{
     height:100% !important;
@@ -6622,7 +6789,7 @@ html[data-theme="milk-tea"] .shrine-approach-hint-body.is-zh{color:#5C5357}
     max-width:100%;
     max-height:100%;
   }
-  .shrine-goshuin-info-col{overflow:auto;overscroll-behavior:contain;align-content:start}
+  .shrine-goshuin-info-col{overflow:hidden;overscroll-behavior:contain;align-content:center}
   .shrine-goshuin-info-col .eyebrow{font-size:.6rem}
   .shrine-goshuin-info-col h2{font-size:1.05rem;margin:0 0 .2rem}
   .shrine-goshuin-reading{margin:0 0 4px;font-size:.68rem}
@@ -6769,8 +6936,10 @@ html[data-theme="milk-tea"] .shrine-approach-hint-body.is-zh{color:#5C5357}
   .shrine-egg-stage-head h2{font-size:.92rem}
   .shrine-egg-stage-head h2 small{font-size:.62rem}
   .shrine-egg-shrine{display:none}
-  .shrine-egg-stage-top{padding:calc(5px + env(safe-area-inset-top)) 12px 4px}
+  .shrine-egg-stage-top{padding:calc(5px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 4px calc(12px + env(safe-area-inset-left))}
+  .shrine-egg-stage-head{padding-right:44px}
   .shrine-egg-stage-close{width:32px;height:32px;font-size:20px}
+  .shrine-egg-trivia-pill{top:calc(46px + env(safe-area-inset-top))!important;max-width:min(46vw,190px);padding:5px 10px;font-size:.64rem}
   .shrine-egg-stage-bar{padding:5px 10px calc(5px + env(safe-area-inset-bottom));gap:4px}
   .shrine-egg-stage-hint{font-size:.66rem;line-height:1.35}
   .shrine-egg-stage-bar .shrine-primary-button{min-height:34px;padding:6px 14px;font-size:.74rem}
@@ -6900,13 +7069,15 @@ html[data-theme="milk-tea"] .shrine-approach-hint-body.is-zh{color:#5C5357}
     align-items:center;
     gap:12px;
     width:100%;
-    height:100%;
+    height:88dvh;
+    max-height:88dvh;
     min-height:0;
+    overflow:hidden;
   }
-  .shrine-goshuin-art-col{height:78dvh!important;min-height:0;display:flex;align-items:center;justify-content:center}
+  .shrine-goshuin-art-col{height:100%!important;min-height:0;display:flex;align-items:center;justify-content:center}
   .shrine-goshuin-figure{height:100%;min-height:0;width:100%;padding:4px;overflow:hidden;display:flex;align-items:center;justify-content:center}
   .shrine-goshuin-figure .goshuin-svg{height:100%!important;width:auto!important;max-width:100%;max-height:100%}
-  .shrine-goshuin-info-col{height:78dvh!important;min-height:0;overflow:hidden!important;display:flex!important;flex-direction:column;justify-content:center;gap:2px;padding-right:4px}
+  .shrine-goshuin-info-col{height:100%!important;min-height:0;overflow:hidden!important;display:flex!important;flex-direction:column;justify-content:center;gap:2px;padding-right:4px}
   .shrine-goshuin-info-col .eyebrow{font-size:.6rem;margin:0}
   .shrine-goshuin-info-col h2{font-size:1.05rem;margin:0 0 .15rem}
   .shrine-goshuin-reading{margin:0 0 3px;font-size:.68rem}
@@ -6955,11 +7126,15 @@ html[data-theme="milk-tea"] .shrine-approach-hint-body.is-zh{color:#5C5357}
 }
 .shrine-egg-trivia-pill{
   position:fixed!important;
-  left:50%!important;
-  right:auto!important;
-  bottom:calc(86px + env(safe-area-inset-bottom))!important;
-  top:auto!important;
-  transform:translateX(-50%)!important;
+  left:auto!important;
+  right:calc(12px + env(safe-area-inset-right))!important;
+  top:calc(66px + env(safe-area-inset-top))!important;
+  bottom:auto!important;
+  transform:none!important;
   margin:0!important;
   z-index:40!important;
+  max-width:min(52vw,220px);
+  line-height:1.25;
+  white-space:normal;
+  text-align:center;
 }

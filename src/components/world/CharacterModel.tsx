@@ -403,16 +403,19 @@ function ChibiBody({
   pose,
   heldFood,
   tasteKey,
+  handAnchorsRef,
 }: {
   appearance: CharacterAppearance;
   hairColor: string;
   pose: CharacterPose;
   heldFood: YataiFoodId | null;
   tasteKey: number;
+  handAnchorsRef?: React.MutableRefObject<CheerHandAnchors | null>;
 }) {
   const { scene } = useGLTF(CHIBI_HEAD_URL);
   const rig = useMemo(() => buildChibiBody(scene, appearance), [scene, appearance]);
   const { object: body, headCenter, headRadius, height, headStartY, limbs, rightArm } = rig;
+  const leftArm = limbs.find((limb) => limb.kind === 'arm' && limb.side === 1) ?? null;
   const headRef = useRef<THREE.Group>(null);
   const foodRef = useRef<THREE.Group>(null);
   const tasteStart = useRef(-1);
@@ -494,6 +497,19 @@ function ChibiBody({
       }
       limb.group.rotation.z = THREE.MathUtils.lerp(limb.group.rotation.z, targetZ, settle);
       limb.group.rotation.x = THREE.MathUtils.lerp(limb.group.rotation.x, targetX, settle);
+    }
+
+    if (handAnchorsRef) {
+      const handAt = (limb: ChibiLimb | null) => {
+        if (!limb) return new THREE.Vector3();
+        const angle = limb.group.rotation.z;
+        return new THREE.Vector3(
+          limb.pivot.x + limb.side * Math.cos(angle) * limb.length,
+          limb.pivot.y + limb.side * Math.sin(angle) * limb.length,
+          0.16,
+        );
+      };
+      handAnchorsRef.current = { left: handAt(leftArm), right: handAt(rightArm) };
     }
 
     if (headRef.current) {
@@ -674,6 +690,11 @@ function PetCompanion({ pet }: { pet: CharacterPet }) {
   </group>;
 }
 
+export interface CheerHandAnchors {
+  left: THREE.Vector3;
+  right: THREE.Vector3;
+}
+
 export interface CharacterModelProps {
   appearance: CharacterAppearance;
   moving?: boolean;
@@ -691,6 +712,8 @@ export interface CharacterModelProps {
   scale?: number;
   position?: [number, number, number];
   rotation?: number;
+  /** 萬歲姿勢時回傳雙手掌心在角色外層座標的位置，供歡呼漫畫線條精準貼合。 */
+  cheerHandsRef?: React.MutableRefObject<CheerHandAnchors | null>;
 }
 
 export default function CharacterModel({
@@ -706,8 +729,10 @@ export default function CharacterModel({
   scale = 1,
   position = [0, 0, 0],
   rotation = 0,
+  cheerHandsRef,
 }: CharacterModelProps) {
   const inner = useRef<THREE.Group>(null);
+  const localCheerHands = useRef<CheerHandAnchors | null>(null);
   const celebrateStart = useRef(-10);
   const celebrateSeen = useRef(celebrate);
   const tasteStart = useRef(-10);
@@ -757,6 +782,19 @@ export default function CharacterModel({
     inner.current.rotation.x = THREE.MathUtils.lerp(inner.current.rotation.x, targetTilt, settle);
     inner.current.rotation.z = THREE.MathUtils.lerp(inner.current.rotation.z, targetSway, settle);
     inner.current.rotation.y = THREE.MathUtils.lerp(inner.current.rotation.y, targetYaw, settle);
+
+    if (cheerHandsRef) {
+      const hands = localCheerHands.current;
+      if (hands) {
+        inner.current.updateMatrix();
+        cheerHandsRef.current = {
+          left: hands.left.clone().applyMatrix4(inner.current.matrix),
+          right: hands.right.clone().applyMatrix4(inner.current.matrix),
+        };
+      } else {
+        cheerHandsRef.current = null;
+      }
+    }
   });
 
   const hairColor = HAIR_COLOR_HEX[appearance.hairColor] ?? HAIR_COLOR_HEX.chestnut;
@@ -764,7 +802,7 @@ export default function CharacterModel({
   return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
     <group ref={inner}>
       <Suspense fallback={null}>
-        <ChibiBody appearance={appearance} hairColor={hairColor} pose={pose} heldFood={heldFood} tasteKey={tasteKey} />
+        <ChibiBody appearance={appearance} hairColor={hairColor} pose={pose} heldFood={heldFood} tasteKey={tasteKey} handAnchorsRef={localCheerHands} />
       </Suspense>
     </group>
     {showPet && appearance.pet !== 'none' && <PetCompanion pet={appearance.pet} />}

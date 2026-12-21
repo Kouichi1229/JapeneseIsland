@@ -107,57 +107,63 @@ export default function ShamushoStampRitual({
       onClick={(event) => event.stopPropagation()}
     >
       <button type="button" className="daily-modal-close" onClick={onClose} aria-label="關閉社務所">×</button>
-      <p className="eyebrow">SHAMUSHO · 御朱印授與</p>
-      <h2 id="shrine-stamp-title">
-        <span lang="ja" className="font-jp">{shrine.nameJa}</span>・社務所
-      </h2>
-      <p className="shrine-stamp-lead">
-        {stamped
-          ? "御朱印已收入《御朱印收藏冊》，參拜日期以令和紀年記錄。"
-          : "完成參拜與境內彩蛋後，神職人員會在這裡為你蓋上原創御朱印。"}
-      </p>
+      <div className="shrine-stamp-layout">
+        <div className="shrine-stamp-art-col">
+          <div className={`shrine-stamp-figure ${phase === "stamping" ? "is-stamping" : ""} ${stamped ? "is-stamped" : "is-blank"}`}>
+            <GoshuinSvg style={shrine.goshuinStyle} eraLabel={eraLabel} title={shrine.nameJa} />
+            <span className="shrine-stamp-seal" aria-hidden="true">朱</span>
+            {!stamped && phase !== "stamping" && <span className="shrine-stamp-blank-note">尚未蓋章</span>}
+          </div>
+        </div>
 
-      <div className={`shrine-stamp-figure ${phase === "stamping" ? "is-stamping" : ""} ${stamped ? "is-stamped" : "is-blank"}`}>
-        <GoshuinSvg style={shrine.goshuinStyle} eraLabel={eraLabel} title={shrine.nameJa} />
-        <span className="shrine-stamp-seal" aria-hidden="true">朱</span>
-        {!stamped && phase !== "stamping" && <span className="shrine-stamp-blank-note">尚未蓋章</span>}
+        <div className="shrine-stamp-info-col">
+          <p className="eyebrow">SHAMUSHO · 御朱印授與</p>
+          <h2 id="shrine-stamp-title">
+            <span lang="ja" className="font-jp">{shrine.nameJa}</span>・社務所
+          </h2>
+          <p className="shrine-stamp-lead">
+            {stamped
+              ? "御朱印已收入《御朱印收藏冊》，參拜日期以令和紀年記錄。"
+              : "完成參拜與境內彩蛋後，神職人員會在這裡為你蓋上原創御朱印。"}
+          </p>
+
+          <p className={`shrine-goshuin-gate ${gateState}`} role="status">
+            {SHAMUSHO_GATE_MESSAGES_ZH[gateState]}
+          </p>
+
+          {stamped && <p className="shrine-stamp-date">
+            參拜日期：<JapaneseDateLabel date={collectedRecord?.collectedAtISO ?? new Date()} />
+          </p>}
+
+          {phase === "error" && error && <div className="shrine-collect-error" role="alert">
+            <p>{error}</p>
+            <button type="button" className="shrine-ghost-button" onClick={stamp}>重試蓋章</button>
+          </div>}
+
+          <div className="shrine-stamp-actions">
+            {gateState === "ritual-required" && <button type="button" className="shrine-primary-button" onClick={onStartRitual}>
+              前往拜殿參拜
+            </button>}
+            {gateState === "egg-required" && <button type="button" className="shrine-primary-button" onClick={onOpenEgg}>
+              前往境內彩蛋
+            </button>}
+            {gateState === "ready" && phase !== "stamped" && <button
+              type="button"
+              className="shrine-primary-button shrine-stamp-button"
+              onClick={stamp}
+              disabled={phase === "stamping"}
+            >
+              {phase === "stamping" ? "朱印落下中…" : "蓋章頒發御朱印"}
+            </button>}
+            {stamped && <button type="button" className="shrine-primary-button" onClick={onClose}>
+              收入御朱印收藏冊
+            </button>}
+            <button type="button" className="shrine-ghost-button" onClick={onClose}>關閉</button>
+          </div>
+
+          <p className="shrine-egg-note">{GOSHUIN_DISCLAIMER_ZH}御朱印為本站原創 SVG 示意，非神社官方授與品。</p>
+        </div>
       </div>
-
-      <p className={`shrine-goshuin-gate ${gateState}`} role="status">
-        {SHAMUSHO_GATE_MESSAGES_ZH[gateState]}
-      </p>
-
-      {stamped && <p className="shrine-stamp-date">
-        參拜日期：<JapaneseDateLabel date={collectedRecord?.collectedAtISO ?? new Date()} />
-      </p>}
-
-      {phase === "error" && error && <div className="shrine-collect-error" role="alert">
-        <p>{error}</p>
-        <button type="button" className="shrine-ghost-button" onClick={stamp}>重試蓋章</button>
-      </div>}
-
-      <div className="shrine-stamp-actions">
-        {gateState === "ritual-required" && <button type="button" className="shrine-primary-button" onClick={onStartRitual}>
-          前往拜殿參拜
-        </button>}
-        {gateState === "egg-required" && <button type="button" className="shrine-primary-button" onClick={onOpenEgg}>
-          前往境內彩蛋
-        </button>}
-        {gateState === "ready" && phase !== "stamped" && <button
-          type="button"
-          className="shrine-primary-button shrine-stamp-button"
-          onClick={stamp}
-          disabled={phase === "stamping"}
-        >
-          {phase === "stamping" ? "朱印落下中…" : "蓋章頒發御朱印"}
-        </button>}
-        {stamped && <button type="button" className="shrine-primary-button" onClick={onClose}>
-          收入御朱印收藏冊
-        </button>}
-        <button type="button" className="shrine-ghost-button" onClick={onClose}>關閉</button>
-      </div>
-
-      <p className="shrine-egg-note">{GOSHUIN_DISCLAIMER_ZH}御朱印為本站原創 SVG 示意，非神社官方授與品。</p>
     </section>
   </div>;
 }

@@ -10,6 +10,8 @@ import OrientationHint from '../ui/OrientationHint';
 import { GameIcon } from '../ui/GameIcons';
 import { playUiClick } from '../../utils/soundEffects';
 import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
+import { SceneResourceCleanup, guardWebGLContext } from '../../utils/threeResources';
+import { usePageHidden } from '../../hooks/usePageVisibility';
 import VirtualJoystick, { type JoystickVector } from '../ui/VirtualJoystick';
 
 export default function KaraokeIslandWalk({
@@ -39,6 +41,7 @@ export default function KaraokeIslandWalk({
   onBack: () => void;
   onEarnCoins: (amount: number) => void;
 }) {
+  const pageHidden = usePageHidden();
   const [gameOpen, setGameOpen] = useState(false);
   const [localDirection] = useState<string | null>(null);
   const localMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
@@ -52,11 +55,13 @@ export default function KaraokeIslandWalk({
   return <section className="walk-shell karaoke-walk-shell" aria-label={`${island.name} 室內 Disco 舞廳漫遊`}>
     <Canvas
       shadows="percentage"
-      frameloop={gameOpen || modalOpen ? 'never' : 'always'}
+      frameloop={gameOpen || modalOpen || pageHidden ? 'never' : 'always'}
       dpr={canvasDpr(mobile)}
       gl={canvasGl(mobile)}
+      onCreated={guardWebGLContext}
       camera={{ position: [0, 7.5, 17], fov: 48 }}
     >
+      <SceneResourceCleanup />
       <KaraokeLoungeScene
         island={island}
         appearance={appearance}

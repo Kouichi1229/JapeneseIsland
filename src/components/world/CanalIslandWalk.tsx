@@ -11,6 +11,8 @@ import { speakJapanese } from '../../utils/japaneseSpeech';
 import { useProgress } from '../../hooks/useProgress';
 import { YATAI_FOOD_INFO, type YataiFoodId } from './CanalYataiArt';
 import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
+import { SceneResourceCleanup, guardWebGLContext } from '../../utils/threeResources';
+import { usePageHidden } from '../../hooks/usePageVisibility';
 import type { DailyTreasureSpot } from '../../utils/dailyTreasure';
 import { GameIcon, EmojiIcon, type GameIconName } from '../ui/GameIcons';
 import VirtualJoystick, { type JoystickVector } from '../ui/VirtualJoystick';
@@ -76,6 +78,7 @@ export default function CanalIslandWalk({
   collectedTreasureIds?: string[];
   onCollectTreasure?: (spot: DailyTreasureSpot) => void;
 }) {
+  const pageHidden = usePageHidden();
   const [photoMode, setPhotoMode] = useState(false);
   const [photoPose, setPhotoPose] = useState<CharacterPose>('none');
   const [heldFood, setHeldFood] = useState<YataiFoodId | null>(null);
@@ -173,7 +176,8 @@ export default function CanalIslandWalk({
   const visitedCount = island.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length;
 
   return <section className={`walk-shell canal-walk-shell theme-${theme} ${photoMode ? 'photo-mode' : ''}`} aria-label={`${island.name} 運河觀光漫遊`}>
-    <Canvas shadows="percentage" frameloop={modalOpen ? 'never' : 'always'} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} camera={{ position: [16, 9, 55], fov: 46 }}>
+    <Canvas shadows="percentage" frameloop={modalOpen || pageHidden ? 'never' : 'always'} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} onCreated={guardWebGLContext} camera={{ position: [16, 9, 55], fov: 46 }}>
+      <SceneResourceCleanup />
       <CanalIslandWalkScene
         island={island}
         theme={theme}

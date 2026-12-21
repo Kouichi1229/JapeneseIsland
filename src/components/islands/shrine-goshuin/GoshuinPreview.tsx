@@ -68,8 +68,8 @@ export default function GoshuinPreview({
     >
       <button type="button" className="daily-modal-close" onClick={onClose} aria-label="關閉御朱印預覽">×</button>
       <div className="shrine-goshuin-layout">
-        {/* 手機橫向（max-height:100dvh）時左欄固定 h-[78dvh]，整張直式御朱印等比例縮放完整顯示。 */}
-        <div className="shrine-goshuin-art-col [@media(orientation:landscape)_and_(max-height:600px)]:h-[78dvh]">
+        {/* 手機橫向時由 CSS 固定 88dvh 雙欄，整張直式御朱印等比例縮放完整顯示。 */}
+        <div className="shrine-goshuin-art-col">
           <div className={`shrine-goshuin-figure ${stamped ? "is-stamped" : "is-blank"}`}>
             <GoshuinSvg
               style={shrine.goshuinStyle}
@@ -80,7 +80,7 @@ export default function GoshuinPreview({
           </div>
         </div>
 
-        <div className="shrine-goshuin-info-col [@media(orientation:landscape)_and_(max-height:600px)]:h-[78dvh]">
+        <div className="shrine-goshuin-info-col">
           <p className="eyebrow">GOSHUIN · 御朱印</p>
           <h2 id="shrine-goshuin-title" lang="ja" className="font-jp">{shrine.nameJa}</h2>
           <p className="shrine-goshuin-reading"><span lang="ja" className="font-jp">{shrine.reading}</span>・{shrine.locationZh}</p>

@@ -5,6 +5,8 @@ import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import type { SanpaiAction } from "@/data/culture/shrineRituals";
 import { canvasDpr, canvasGl } from "@/utils/canvasQuality";
+import { SceneResourceCleanup, guardWebGLContext } from "@/utils/threeResources";
+import { usePageHidden } from "@/hooks/usePageVisibility";
 
 export interface SanpaiCoinFlight {
   key: number;
@@ -62,6 +64,9 @@ const MATERIALS = {
   lantern: new THREE.MeshStandardMaterial({ color: "#ffe1a8", emissive: "#ff9f45", emissiveIntensity: 1.5, roughness: 0.6 }),
 };
 
+/** 拜殿舞台共用模組層級材質與五円硬幣幾何，卸載時保留。 */
+const SANPAI_SHARED_MATERIALS: ReadonlySet<THREE.Material> = new Set<THREE.Material>(Object.values(MATERIALS));
+
 /** 五円硬幣：圓盤中央開孔，幾何只在模組載入時建立一次。 */
 const COIN_GEOMETRY = (() => {
   const shape = new THREE.Shape();
@@ -73,6 +78,8 @@ const COIN_GEOMETRY = (() => {
   geometry.center();
   return geometry;
 })();
+
+const SANPAI_SHARED_GEOMETRIES: ReadonlySet<THREE.BufferGeometry> = new Set([COIN_GEOMETRY]);
 
 const SHIDE_POSITIONS: number[] = [-1.5, -0.5, 0.5, 1.5];
 
@@ -666,12 +673,16 @@ export default function Sanpai3DStage({
   ropePullRef,
   wishChargeRef,
 }: Sanpai3DStageProps) {
+  const pageHidden = usePageHidden();
   return <Canvas
     className="sanpai-canvas"
+    frameloop={pageHidden ? "never" : "always"}
     dpr={canvasDpr(mobile)}
     gl={canvasGl(mobile)}
+    onCreated={guardWebGLContext}
     camera={{ position: [0, 1.5, 3.2], fov: 56, near: 0.1, far: 60 }}
   >
+    <SceneResourceCleanup keepMaterials={SANPAI_SHARED_MATERIALS} keepGeometries={SANPAI_SHARED_GEOMETRIES} />
     <color attach="background" args={["#241c17"]} />
     <fog attach="fog" args={["#241c17", 7, 20]} />
 

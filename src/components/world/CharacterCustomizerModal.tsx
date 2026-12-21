@@ -30,6 +30,7 @@ import { AppleCandyHairpinPreview } from './CanalYataiArt';
 import SouvenirCollectionModal from '../shop/SouvenirCollectionModal';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
 import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
+import { SceneResourceCleanup, guardWebGLContext } from '../../utils/threeResources';
 import { GameIcon } from '../ui/GameIcons';
 
 /** 展示台背景調色：base 為主要底色，glow／rim 疊出柔和光暈與邊緣。 */
@@ -271,7 +272,8 @@ function PreviewStage({
     onPointerCancel={stop}
     onPointerLeave={stop}
   >
-    <Canvas shadows="percentage" dpr={canvasDpr(mobile)} camera={{ position: [0, 1.15, 3.2], fov: 36 }} gl={canvasGl(mobile)}>
+    <Canvas shadows="percentage" dpr={canvasDpr(mobile)} camera={{ position: [0, 1.15, 3.2], fov: 36 }} gl={canvasGl(mobile)} onCreated={guardWebGLContext}>
+      <SceneResourceCleanup />
       <CameraLook />
       <color attach="background" args={[stageTheme.scene]} />
       <fog attach="fog" args={[stageTheme.fog, 3.6, 8]} />

@@ -4,17 +4,25 @@ import { useEffect } from 'react';
 import { useThree, type RootState } from '@react-three/fiber';
 import * as THREE from 'three';
 
-type SceneCleanupOptions = { keepMaterials?: ReadonlySet<THREE.Material> };
+type SceneCleanupOptions = {
+  /** 模組層級共用材質（跨場景重複使用）不釋放，避免下次掛載時重新上傳。 */
+  keepMaterials?: ReadonlySet<THREE.Material>;
+  /** 模組層級共用幾何體同樣保留。 */
+  keepGeometries?: ReadonlySet<THREE.BufferGeometry>;
+};
 
 /**
  * 遞迴釋放整棵場景的 GPU 資源。R3F 只會處理自己建立的物件，
  * 透過 useMemo 產生並以 props 傳入的 geometry／material／texture 必須手動釋放。
  */
-export function disposeSceneResources(scene: THREE.Object3D, { keepMaterials }: SceneCleanupOptions = {}) {
+export function disposeSceneResources(
+  scene: THREE.Object3D,
+  { keepMaterials, keepGeometries }: SceneCleanupOptions = {},
+) {
   const textures = new Set<THREE.Texture>();
   scene.traverse((object) => {
     const renderable = object as THREE.Mesh;
-    renderable.geometry?.dispose();
+    if (renderable.geometry && !keepGeometries?.has(renderable.geometry)) renderable.geometry.dispose();
     const material = renderable.material;
     const list = Array.isArray(material) ? material : material ? [material] : [];
     for (const entry of list) {
@@ -29,11 +37,11 @@ export function disposeSceneResources(scene: THREE.Object3D, { keepMaterials }: 
 }
 
 /** 掛在 <Canvas> 內容最外層：卸載時清空 GPU 資源並主動釋放 WebGL context。 */
-export function SceneResourceCleanup({ keepMaterials }: SceneCleanupOptions) {
+export function SceneResourceCleanup({ keepMaterials, keepGeometries }: SceneCleanupOptions) {
   const scene = useThree((state) => state.scene);
   const gl = useThree((state) => state.gl);
   useEffect(() => () => {
-    disposeSceneResources(scene, { keepMaterials });
+    disposeSceneResources(scene, { keepMaterials, keepGeometries });
     // context 已遺失時再呼叫 dispose／forceContextLoss 會重複觸發 loseContext 錯誤。
     if (gl.getContext()?.isContextLost()) return;
     try {
@@ -42,7 +50,7 @@ export function SceneResourceCleanup({ keepMaterials }: SceneCleanupOptions) {
     } catch {
       // canvas 已從 DOM 移除時部分瀏覽器會拒絕 context loss，忽略即可。
     }
-  }, [gl, keepMaterials, scene]);
+  }, [gl, keepGeometries, keepMaterials, scene]);
   return null;
 }
 

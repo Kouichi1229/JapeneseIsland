@@ -32,7 +32,7 @@ import {
 } from "@/features/culture/crafts/indigoDye";
 import { playDangoChime, playIslandTap, playKarutaVictory, playUiClick } from "@/utils/soundEffects";
 import { canvasDpr, canvasGl } from "@/utils/canvasQuality";
-import { guardWebGLContext } from "@/utils/threeResources";
+import { SceneResourceCleanup, guardWebGLContext } from "@/utils/threeResources";
 import { usePageHidden } from "@/hooks/usePageVisibility";
 import { useMobileAutoCenter } from "@/hooks/useMobileAutoCenter";
 import { CraftBurstLayer, useCraftFeedback } from "./craftFeedback";
@@ -1874,6 +1874,7 @@ function IndigoStage3D({
         camera={{ position: [3.0, 2.45, 4.3], fov: 38, near: 0.1, far: 60 }}
         style={{ display: "block", touchAction: "none" }}
       >
+        <SceneResourceCleanup />
         <IndigoScene {...sceneProps} />
       </Canvas>
     </IndigoCanvasBoundary>

@@ -5,6 +5,7 @@ import { OrbitControls } from "@react-three/drei";
 import { MAP_DISCLAIMER_ZH } from "@/features/culture/constants";
 import type { JapanRegionId, PrefectureId } from "@/features/culture/types";
 import { canvasDpr, canvasGl } from "@/utils/canvasQuality";
+import { SceneResourceCleanup, guardWebGLContext } from "@/utils/threeResources";
 import JapanMiniatureMap from "./JapanMiniatureMap";
 
 export interface GeographyIslandSceneProps {
@@ -29,8 +30,10 @@ export default function GeographyIslandScene({ focusRegion, selectedId, onSelect
       frameloop={active ? "always" : "never"}
       dpr={canvasDpr(mobile)}
       gl={canvasGl(mobile)}
+      onCreated={guardWebGLContext}
       camera={{ position: mobile ? [0, 26, 24] : [0, 22, 22], fov: mobile ? 52 : 46 }}
     >
+      <SceneResourceCleanup />
       <ambientLight intensity={0.62} />
       <hemisphereLight args={["#f4fcff", "#a9d6e6", 0.5]} />
       <directionalLight position={[16, 26, 12]} intensity={0.85} />
