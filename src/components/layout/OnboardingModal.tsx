@@ -1,9 +1,19 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import brandIcon from '../../app/icon.png';
+import { islands } from '../../data/islands';
+import { recommendPath } from '../../features/onboarding/recommendPath';
+import type {
+  OnboardingAnswers,
+  OnboardingDailyMinutes,
+  OnboardingGoal,
+  OnboardingLevel,
+} from '../../features/onboarding/types';
 import { GameIcon, type GameIconName } from '../ui/GameIcons';
+
+type OnboardingMode = 'plan' | 'tour';
 
 type OnboardingChip = { icon: GameIconName; label: string };
 
@@ -16,7 +26,14 @@ type OnboardingStep = {
   stamp: string;
 };
 
-const STEPS: OnboardingStep[] = [
+type Choice<T extends string | number> = {
+  value: T;
+  icon: GameIconName;
+  label: string;
+  hint: string;
+};
+
+const TOUR_STEPS: OnboardingStep[] = [
   {
     icon: 'island',
     kicker: 'STEP 1 · 語意群島',
@@ -51,31 +68,111 @@ const STEPS: OnboardingStep[] = [
   },
 ];
 
-export default function OnboardingModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [step, setStep] = useState(0);
+const GOAL_OPTIONS: Choice<OnboardingGoal>[] = [
+  { value: 'jlpt', icon: 'graduation', label: '準備 JLPT', hint: '依檢定等級安排文法與測驗' },
+  { value: 'travel', icon: 'map', label: '去日本旅行', hint: '先學會把單字串成實用句子' },
+  { value: 'media', icon: 'music', label: '動漫・日劇・J-POP', hint: '從歌詞與對白培養語感' },
+  { value: 'casual', icon: 'sprout', label: '輕鬆學', hint: '沒有明確目標，先維持每天接觸' },
+  { value: 'review', icon: 'rotate', label: '複習與補強', hint: '把容易混淆的語感重新整理' },
+];
+
+const LEVEL_OPTIONS: Choice<OnboardingLevel>[] = [
+  { value: 'kana-weak', icon: 'pencil', label: '五十音還不熟', hint: '先從假名與發音打底' },
+  { value: 'kana-ok', icon: 'check', label: '五十音 OK', hint: '想開始學會組句與助詞' },
+  { value: 'n4', icon: 'book', label: '已有 N5～N4 基礎', hint: '想練動詞活用與句型' },
+  { value: 'n3plus', icon: 'medal', label: '已到 N3 以上', hint: '想補強語感與 N1 表達' },
+];
+
+const MINUTES_OPTIONS: Choice<OnboardingDailyMinutes>[] = [
+  { value: 5, icon: 'clock', label: '每天 5 分鐘', hint: '一天一課，先養成習慣' },
+  { value: 10, icon: 'clock', label: '每天 10 分鐘', hint: '一天一課，穩定累積' },
+  { value: 20, icon: 'bolt', label: '每天 20 分鐘', hint: '一島一課，推進速度更快' },
+];
+
+const PLAN_STEPS = [
+  { kicker: 'STEP 1 · 來意', title: '你為什麼想學日語？', body: '選一個最接近現在的你，我們會依目標挑選起步島。' },
+  { kicker: 'STEP 2 · 程度', title: '目前的日語程度到哪裡？', body: '不用精準，選一個大概的程度就好。' },
+  { kicker: 'STEP 3 · 每日時間', title: '每天願意花多少時間？', body: '只影響建議節奏，不會改變推薦路線。' },
+];
+
+const islandById = new Map(islands.map((island) => [island.id, island]));
+
+type Props = {
+  open: boolean;
+  mode?: OnboardingMode;
+  onClose: () => void;
+  onComplete?: (answers: OnboardingAnswers) => void;
+};
+
+export default function OnboardingModal({ open, mode = 'plan', onClose, onComplete }: Props) {
+  const [tourStep, setTourStep] = useState(0);
+  const [planStep, setPlanStep] = useState(0);
+  const [phase, setPhase] = useState<'questions' | 'result'>('questions');
+  const [answers, setAnswers] = useState<Partial<OnboardingAnswers>>({});
 
   useEffect(() => {
-    if (open) setStep(0);
-  }, [open]);
+    if (!open) return;
+    setTourStep(0);
+    setPlanStep(0);
+    setPhase('questions');
+    setAnswers({});
+  }, [open, mode]);
 
-  const goNext = useCallback(() => setStep((value) => Math.min(STEPS.length - 1, value + 1)), []);
-  const goPrev = useCallback(() => setStep((value) => Math.max(0, value - 1)), []);
+  const goTourNext = useCallback(() => setTourStep((value) => Math.min(TOUR_STEPS.length - 1, value + 1)), []);
+  const goTourPrev = useCallback(() => setTourStep((value) => Math.max(0, value - 1)), []);
 
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
-      else if (event.key === 'ArrowRight') goNext();
-      else if (event.key === 'ArrowLeft') goPrev();
+      else if (mode === 'tour' && event.key === 'ArrowRight') goTourNext();
+      else if (mode === 'tour' && event.key === 'ArrowLeft') goTourPrev();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [goNext, goPrev, onClose, open]);
+  }, [goTourNext, goTourPrev, mode, onClose, open]);
+
+  const completeAnswers = useMemo<OnboardingAnswers | null>(() => {
+    if (answers.goal === undefined || answers.level === undefined || answers.dailyMinutes === undefined) return null;
+    return { goal: answers.goal, level: answers.level, dailyMinutes: answers.dailyMinutes };
+  }, [answers]);
+
+  const result = useMemo(
+    () => (phase === 'result' && completeAnswers ? recommendPath(completeAnswers) : null),
+    [completeAnswers, phase],
+  );
 
   if (!open) return null;
 
-  const current = STEPS[step];
-  const last = step === STEPS.length - 1;
+  const isTour = mode === 'tour';
+  const totalSteps = isTour ? TOUR_STEPS.length : PLAN_STEPS.length;
+  const currentTour = TOUR_STEPS[tourStep];
+  const currentPlan = PLAN_STEPS[planStep];
+  const canAdvance = planStep === 0
+    ? answers.goal !== undefined
+    : planStep === 1
+      ? answers.level !== undefined
+      : answers.dailyMinutes !== undefined;
+
+  const goPlanNext = () => {
+    if (!canAdvance) return;
+    if (planStep === PLAN_STEPS.length - 1) setPhase('result');
+    else setPlanStep((value) => value + 1);
+  };
+
+  const goPlanPrev = () => {
+    if (phase === 'result') {
+      setPhase('questions');
+      setPlanStep(PLAN_STEPS.length - 1);
+      return;
+    }
+    setPlanStep((value) => Math.max(0, value - 1));
+  };
+
+  const startJourney = () => {
+    if (!completeAnswers) return;
+    onComplete?.(completeAnswers);
+  };
 
   return <div className="onboarding-backdrop" role="presentation" onClick={onClose}>
     <section
@@ -86,7 +183,7 @@ export default function OnboardingModal({ open, onClose }: { open: boolean; onCl
       onClick={(event) => event.stopPropagation()}
     >
       <span className="onboarding-tape" aria-hidden="true" />
-      <button className="onboarding-skip inline-flex items-center gap-1" type="button" onClick={onClose}>跳過導覽 <GameIcon name="close" size={12} /></button>
+      <button className="onboarding-skip inline-flex items-center gap-1" type="button" onClick={onClose}>跳過 <GameIcon name="close" size={12} /></button>
 
       <header className="onboarding-head">
         <span className="onboarding-brand">
@@ -97,42 +194,162 @@ export default function OnboardingModal({ open, onClose }: { open: boolean; onCl
             <small>陪你日語旅行成長</small>
           </span>
         </span>
-        <span className="onboarding-step-count whitespace-nowrap shrink-0">第 {step + 1} / {STEPS.length} 步</span>
+        <span className="onboarding-step-count whitespace-nowrap shrink-0">
+          {isTour ? `第 ${tourStep + 1} / ${totalSteps} 步` : phase === 'result' ? '推薦結果' : `第 ${planStep + 1} / ${totalSteps} 步`}
+        </span>
       </header>
 
-      <div className="onboarding-illustration" aria-hidden="true">
-        <span className="onboarding-illustration-icon"><GameIcon name={current.icon} size={54} /></span>
-        <span className="onboarding-stamp">{current.stamp}</span>
-      </div>
+      {isTour
+        ? <TourBody step={currentTour} stepIndex={tourStep} total={totalSteps} onJump={setTourStep} />
+        : phase === 'result' && result
+          ? <ResultBody result={result} />
+          : <PlanBody
+            step={planStep}
+            current={currentPlan}
+            total={totalSteps}
+            answers={answers}
+            onGoal={(goal) => setAnswers((value) => ({ ...value, goal }))}
+            onLevel={(level) => setAnswers((value) => ({ ...value, level }))}
+            onMinutes={(dailyMinutes) => setAnswers((value) => ({ ...value, dailyMinutes }))}
+            onJump={setPlanStep}
+          />}
 
-      <p className="onboarding-kicker">{current.kicker}</p>
-      <h2 id="onboarding-title">{current.title}</h2>
-      <p className="onboarding-body">{current.body}</p>
-
-      <ul className="onboarding-chips">
-        {current.chips.map((chip) => <li key={chip.label} className="inline-flex items-center gap-1"><GameIcon name={chip.icon} size={12} />{chip.label}</li>)}
-      </ul>
-
-      <div className="onboarding-dots" role="tablist" aria-label="導覽步驟">
-        {STEPS.map((item, index) => (
-          <button
-            key={item.kicker}
-            type="button"
-            role="tab"
-            aria-selected={index === step}
-            aria-label={item.title}
-            className={`onboarding-dot ${index === step ? 'active' : ''}`}
-            onClick={() => setStep(index)}
-          />
-        ))}
-      </div>
-
-      <div className="onboarding-actions">
-        <button type="button" className="onboarding-ghost inline-flex items-center gap-1" onClick={goPrev} disabled={step === 0}><GameIcon name="arrowLeft" size={13} />上一步</button>
-        <button type="button" className="onboarding-primary" onClick={last ? onClose : goNext}>
-          {last ? <><GameIcon name="sparkle" size={14} /> 開始探索群島</> : <>下一步 <GameIcon name="arrowRight" size={13} /></>}
+      {isTour ? <div className="onboarding-actions">
+        <button type="button" className="onboarding-ghost inline-flex items-center gap-1" onClick={goTourPrev} disabled={tourStep === 0}><GameIcon name="arrowLeft" size={13} />上一步</button>
+        <button type="button" className="onboarding-primary" onClick={tourStep === TOUR_STEPS.length - 1 ? onClose : goTourNext}>
+          {tourStep === TOUR_STEPS.length - 1 ? <><GameIcon name="sparkle" size={14} /> 開始探索群島</> : <>下一步 <GameIcon name="arrowRight" size={13} /></>}
         </button>
-      </div>
+      </div> : <div className="onboarding-actions">
+        <button type="button" className="onboarding-ghost inline-flex items-center gap-1" onClick={goPlanPrev} disabled={planStep === 0 && phase === 'questions'}><GameIcon name="arrowLeft" size={13} />上一步</button>
+        {phase === 'result'
+          ? <button type="button" className="onboarding-primary" onClick={startJourney} disabled={!completeAnswers}><GameIcon name="island" size={14} /> 出發</button>
+          : <button type="button" className="onboarding-primary" onClick={goPlanNext} disabled={!canAdvance}>{planStep === PLAN_STEPS.length - 1 ? <><GameIcon name="sparkle" size={14} /> 看我的推薦</> : <>下一步 <GameIcon name="arrowRight" size={13} /></>}</button>}
+      </div>}
     </section>
   </div>;
+}
+
+function TourBody({ step, stepIndex, total, onJump }: { step: OnboardingStep; stepIndex: number; total: number; onJump: (index: number) => void }) {
+  return <>
+    <div className="onboarding-illustration" aria-hidden="true">
+      <span className="onboarding-illustration-icon"><GameIcon name={step.icon} size={54} /></span>
+      <span className="onboarding-stamp">{step.stamp}</span>
+    </div>
+    <p className="onboarding-kicker">{step.kicker}</p>
+    <h2 id="onboarding-title">{step.title}</h2>
+    <p className="onboarding-body">{step.body}</p>
+    <ul className="onboarding-chips">
+      {step.chips.map((chip) => <li key={chip.label} className="inline-flex items-center gap-1"><GameIcon name={chip.icon} size={12} />{chip.label}</li>)}
+    </ul>
+    <div className="onboarding-dots" role="tablist" aria-label="導覽步驟">
+      {TOUR_STEPS.map((item, index) => <button
+        key={item.kicker}
+        type="button"
+        role="tab"
+        aria-selected={index === stepIndex}
+        aria-label={item.title}
+        className={`onboarding-dot ${index === stepIndex ? 'active' : ''}`}
+        onClick={() => onJump(index)}
+      />)}
+    </div>
+    <span className="sr-only">共 {total} 步</span>
+  </>;
+}
+
+function PlanBody({
+  step,
+  current,
+  total,
+  answers,
+  onGoal,
+  onLevel,
+  onMinutes,
+  onJump,
+}: {
+  step: number;
+  current: (typeof PLAN_STEPS)[number];
+  total: number;
+  answers: Partial<OnboardingAnswers>;
+  onGoal: (goal: OnboardingGoal) => void;
+  onLevel: (level: OnboardingLevel) => void;
+  onMinutes: (minutes: OnboardingDailyMinutes) => void;
+  onJump: (index: number) => void;
+}) {
+  const choices = step === 0 ? GOAL_OPTIONS : step === 1 ? LEVEL_OPTIONS : MINUTES_OPTIONS;
+  const selected = step === 0 ? answers.goal : step === 1 ? answers.level : answers.dailyMinutes;
+
+  const choose = (value: string | number) => {
+    if (step === 0) onGoal(value as OnboardingGoal);
+    else if (step === 1) onLevel(value as OnboardingLevel);
+    else onMinutes(value as OnboardingDailyMinutes);
+  };
+
+  return <>
+    <div className="onboarding-plan-head">
+      <span className="onboarding-plan-icon" aria-hidden="true"><GameIcon name={step === 0 ? 'compass' : step === 1 ? 'chart' : 'clock'} size={30} /></span>
+      <div>
+        <p className="onboarding-kicker">{current.kicker}</p>
+        <h2 id="onboarding-title">{current.title}</h2>
+      </div>
+    </div>
+    <p className="onboarding-body">{current.body}</p>
+    <div className="onboarding-choice-grid" role="group" aria-label={current.title}>
+      {choices.map((choice) => <button
+        key={choice.value}
+        type="button"
+        className={`onboarding-choice ${selected === choice.value ? 'is-selected' : ''}`}
+        aria-pressed={selected === choice.value}
+        onClick={() => choose(choice.value)}
+      >
+        <span className="onboarding-choice-icon" aria-hidden="true"><GameIcon name={choice.icon} size={20} /></span>
+        <span className="onboarding-choice-copy"><strong>{choice.label}</strong><small>{choice.hint}</small></span>
+        {selected === choice.value && <span className="onboarding-choice-check" aria-hidden="true"><GameIcon name="check" size={14} /></span>}
+      </button>)}
+    </div>
+    <div className="onboarding-dots" role="tablist" aria-label="規劃步驟">
+      {PLAN_STEPS.map((item, index) => <button
+        key={item.kicker}
+        type="button"
+        role="tab"
+        aria-selected={index === step}
+        aria-label={item.title}
+        className={`onboarding-dot ${index === step ? 'active' : ''}`}
+        disabled={index > step}
+        onClick={() => onJump(index)}
+      />)}
+    </div>
+    <span className="sr-only">共 {total} 步</span>
+  </>;
+}
+
+function ResultBody({ result }: { result: ReturnType<typeof recommendPath> }) {
+  const start = islandById.get(result.startIslandId);
+  const karaokeReveal = result.startIslandId === 'karaoke-island';
+
+  return <>
+    <div className="onboarding-result-head">
+      <span className="onboarding-result-badge">推薦路線</span>
+      <h2 id="onboarding-title">從這裡開始，最剛好</h2>
+    </div>
+
+    <div className="onboarding-start-card">
+      <span className="onboarding-start-kicker"><GameIcon name="flag" size={13} /> 起步島</span>
+      <strong>{start?.name ?? result.startIslandId}</strong>
+      <small>{start?.subtitle}</small>
+      {karaokeReveal && <p className="onboarding-secret-reveal"><GameIcon name="sparkle" size={13} /> 秘境航道已為你揭曉：歌姬・歌王島預設開放，可以直接出發。</p>}
+    </div>
+
+    <p className="onboarding-route-title"><GameIcon name="map" size={13} /> 三島路線（由易到難）</p>
+    <ol className="onboarding-route-list">
+      {result.routeIslandIds.map((islandId, index) => {
+        const island = islandById.get(islandId);
+        return <li key={islandId}>
+          <span className="onboarding-route-index">{index + 1}</span>
+          <span className="onboarding-route-copy"><strong>{island?.name ?? islandId}</strong><small>{island?.subtitle}</small></span>
+        </li>;
+      })}
+    </ol>
+
+    <p className="onboarding-reason"><GameIcon name="bulb" size={14} /> {result.reasonText}</p>
+  </>;
 }

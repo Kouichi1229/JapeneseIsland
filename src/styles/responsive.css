@@ -3368,3 +3368,23 @@
   .calibrate-export-actions button{flex:1 1 calc(50% - 8px);min-height:52px}
   .calibrate-export-json{font-size:.66rem}
 }
+
+/* 新手學習路線 v1：手機觸控目標與單欄排列 */
+@media(max-width:600px){
+  .onboarding-choice-grid{grid-template-columns:1fr}
+  .onboarding-choice{min-height:56px;padding:11px 12px}
+  .onboarding-primary,.onboarding-ghost,.onboarding-skip,.route-cta-button,.route-plan-replan{min-height:44px}
+  .route-cta-bar{flex-wrap:wrap;padding:12px}
+  .route-cta-copy{flex:1 1 calc(100% - 60px)}
+  .route-cta-button{width:100%}
+  .route-plan-section{padding:15px}
+  .route-plan-head{flex-direction:column}
+  .route-plan-replan{width:100%}
+  .route-plan-list{grid-template-columns:1fr}
+  .onboarding-result-head{flex-wrap:wrap}
+  .onboarding-dots{gap:0}
+  .onboarding-dot{position:relative;width:44px;height:44px;background:transparent}
+  .onboarding-dot::after{content:'';position:absolute;top:50%;left:50%;width:9px;height:9px;border-radius:50%;background:#d6c5a8;transform:translate(-50%,-50%);transition:width .16s ease,background .16s ease,border-radius .16s ease}
+  .onboarding-dot.active{width:44px;background:transparent}
+  .onboarding-dot.active::after{width:22px;border-radius:999px;background:#b8844f}
+}

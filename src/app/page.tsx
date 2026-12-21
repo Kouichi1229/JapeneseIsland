@@ -31,6 +31,7 @@ import OmikujiModal from '../components/islands/shrine-goshuin/OmikujiModal';
 import OrientationHint from '../components/ui/OrientationHint';
 import ChangelogModal from '../components/ui/ChangelogModal';
 import OnboardingModal from '../components/layout/OnboardingModal';
+import RouteCtaBar from '../components/onboarding/RouteCtaBar';
 import ThemeSwitcher from '../components/layout/ThemeSwitcher';
 import SupportNav from '../components/layout/SupportNav';
 import VirtualJoystick, { type JoystickVector } from '../components/ui/VirtualJoystick';
@@ -55,6 +56,9 @@ import {
 import { findIslandShop } from '../data/islandShops';
 import { OMIKUJI_COST } from '../data/culture/omikuji';
 import { useCultureProgress } from '../features/culture/hooks/useCultureProgress';
+import { useOnboardingRecommendation } from '../features/onboarding/hooks/useOnboardingRecommendation';
+import { selectNextRouteIsland } from '../features/onboarding/selectors/nextRouteIsland';
+import type { OnboardingAnswers } from '../features/onboarding/types';
 import { LATEST_CHANGELOG_VERSION } from '../data/changelog';
 import qChallenge from '../data/quizzes/n1-challenge-island';
 
@@ -146,6 +150,9 @@ export default function Home() {
   const [kyotoSandboxOpen, setKyotoSandboxOpen] = useState(false);
   const [walkFade, setWalkFade] = useState<'idle' | 'enter' | 'leave'>('idle');
   const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [onboardingMode, setOnboardingMode] = useState<'plan' | 'tour'>('plan');
+  const [onboardingDone, setOnboardingDone] = useState(false);
+  const { recommendation, ready: recommendationReady, save: saveRecommendation } = useOnboardingRecommendation();
   const [secretUnlocked, setSecretUnlocked] = useState(false);
   const [walkShrineModal, setWalkShrineModal] = useState<'omamori' | 'ema' | 'omikuji' | null>(null);
   const [walkEmaViewId, setWalkEmaViewId] = useState<string | null>(null);
@@ -292,6 +299,16 @@ export default function Home() {
   const walkFrameloop = overlayOpen || mobilePassportOpen || pageHidden ? 'never' : 'always';
   const worldReady = mobileBoot === 'ready';
   const browserLabel = inAppBrowser === 'line' ? 'LINE' : inAppBrowser === 'instagram' ? 'Instagram' : 'Threads';
+  const visitedIslandSet = useMemo(() => new Set(visited), [visited]);
+  const isIslandVisited = useCallback((islandId: string) => {
+    if (visitedIslandSet.has(islandId)) return true;
+    const island = islands.find((item) => item.id === islandId);
+    return Boolean(island?.spots.some((spot) => visitedSpotIds.includes(spot.id)));
+  }, [visitedIslandSet, visitedSpotIds]);
+  const todayRouteIslandId = useMemo(
+    () => (recommendation ? selectNextRouteIsland(recommendation, isIslandVisited) : null),
+    [isIslandVisited, recommendation],
+  );
 
   useEffect(() => {
     try {
@@ -308,7 +325,12 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (!readOnboardingDone()) setOnboardingOpen(true);
+    const done = readOnboardingDone();
+    setOnboardingDone(done);
+    if (!done) {
+      setOnboardingMode('plan');
+      setOnboardingOpen(true);
+    }
     setSecretUnlocked(readSecretIslandUnlocked());
   }, []);
 
@@ -516,7 +538,18 @@ export default function Home() {
 
   const closeOnboarding = useCallback(() => {
     setOnboardingOpen(false);
+    setOnboardingDone(true);
     writeOnboardingDone();
+  }, []);
+
+  const openPlanner = useCallback(() => {
+    setOnboardingMode('plan');
+    setOnboardingOpen(true);
+  }, []);
+
+  const openTour = useCallback(() => {
+    setOnboardingMode('tour');
+    setOnboardingOpen(true);
   }, []);
 
   const enterIslandWorld = useCallback(() => {
@@ -557,6 +590,26 @@ export default function Home() {
       walkTimers.current.push(window.setTimeout(() => setWalkFade('idle'), 400));
     }, 320));
   }, [clearWalkTimers]);
+
+  const goToIsland = useCallback((islandId: string) => {
+    const island = islands.find((item) => item.id === islandId);
+    if (!island) return;
+    setOnboardingOpen(false);
+    if (island.hidden) {
+      if (island.alwaysUnlocked) enterWalk(island.id);
+      else select(island.id);
+      return;
+    }
+    router.push(`/island/${island.id}`);
+  }, [enterWalk, router, select]);
+
+  const completeOnboarding = useCallback((answers: OnboardingAnswers) => {
+    const saved = saveRecommendation(answers);
+    writeOnboardingDone();
+    setOnboardingDone(true);
+    setOnboardingOpen(false);
+    goToIsland(saved.startIslandId);
+  }, [goToIsland, saveRecommendation]);
 
   // 更新日誌的「裝扮小人與收藏櫃」以 /?customizer=1 深連結直接開啟換裝台。
   useEffect(() => {
@@ -832,7 +885,7 @@ export default function Home() {
               <button type="button" className="landscape-menu-action" onClick={() => { closeLandscapeMenu(); setCustomizerOpen(true); }}><GameIcon name="shirt" size={18} /><b>裝扮小人</b><small>衣櫃與伴手禮</small></button>
               <button type="button" className="landscape-menu-action" onClick={() => { closeLandscapeMenu(); setStampOpen(true); }}><GameIcon name="book" size={18} /><b>觀光手冊</b><small>{visitedSpotIds.length}/{totalSpots} 景點</small></button>
               <button type="button" className="landscape-menu-action" onClick={() => { closeLandscapeMenu(); openDaily(); }}><GameIcon name="bottle" size={18} /><b>今日漂流瓶</b><small>{bottleAvailable ? '尚未領取' : '已領取'}</small></button>
-              <button type="button" className="landscape-menu-action" onClick={() => { closeLandscapeMenu(); setOnboardingOpen(true); }}><GameIcon name="question" size={18} /><b>玩法導覽</b><small>重新看一次教學</small></button>
+              <button type="button" className="landscape-menu-action" onClick={() => { closeLandscapeMenu(); openTour(); }}><GameIcon name="question" size={18} /><b>玩法導覽</b><small>重新看一次教學</small></button>
             </div>
 
             <p className="landscape-menu-label">顯示與視角</p>
@@ -905,7 +958,7 @@ export default function Home() {
         <button className="toolbar-settings-toggle" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? <><GameIcon name="close" size={14} /> 收起設定</> : <><GameIcon name="gear" size={14} /> 檢視設定</>}</button>
         <BgmControls className="world-bgm-capsule" />
         <div className="world-actions" role="group" aria-label="3D 地圖檢視工具">
-          <button className="world-action onboarding-button" onClick={() => setOnboardingOpen(true)}><GameIcon name="question" size={14} /> 玩法導覽</button>
+          <button className="world-action onboarding-button" onClick={openTour}><GameIcon name="question" size={14} /> 玩法導覽</button>
           <button className={`world-action ${followTraveler ? 'active' : ''}`} onClick={() => { if (followTraveler) setFocus([0, 0, 0]); setFollowTraveler(!followTraveler); }}><GameIcon name="camera" size={15} /> {followTraveler ? '跟隨小人' : '上帝視角'}</button>
           <button className="world-action" onClick={() => setTheme(next[theme])}><GameIcon name={themeIcons[theme]} size={15} /> {labels[theme]}</button>
           <button className={`world-action ${cruise ? 'active' : ''}`} onClick={() => { setCruise(!cruise); if (!cruise) setFocus(null); }}><GameIcon name="compass" size={15} /> {cruise ? '巡航中' : '自動巡航'}</button>
@@ -916,6 +969,14 @@ export default function Home() {
         </button>
       </div>
     </header>
+
+    {worldReady && recommendationReady && <RouteCtaBar
+      recommendation={recommendation}
+      targetIslandId={todayRouteIslandId}
+      showPlanEntry={onboardingDone && !recommendation}
+      onStart={() => { if (todayRouteIslandId) goToIsland(todayRouteIslandId); }}
+      onPlan={openPlanner}
+    />}
 
     <div className="world-layout">
       <section className={`panel world-map theme-${theme}`}>
@@ -1278,7 +1339,12 @@ export default function Home() {
 
     <ChangelogModal open={changelogOpen} onClose={() => setChangelogOpen(false)} />
 
-    <OnboardingModal open={onboardingOpen && worldReady} onClose={closeOnboarding} />
+    <OnboardingModal
+      open={onboardingOpen && worldReady}
+      mode={onboardingMode}
+      onClose={closeOnboarding}
+      onComplete={completeOnboarding}
+    />
 
     <CharacterCustomizerModal
       open={customizerOpen}
