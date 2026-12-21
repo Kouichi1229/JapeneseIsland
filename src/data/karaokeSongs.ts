@@ -139,8 +139,8 @@ export const karaokeSongs: KaraokeSong[] = [
         zh: '任身軀隨著時間洪流而去',
         beats: 4,
         words: [
-          { jp: '流れ', kana: 'ながれ', meaningZh: '流逝、潮流' },
-          { jp: '身', kana: 'み', meaningZh: '身體、自身' },
+          { jp: '流れ', kana: 'ながれ', meaningZh: '流逝、潮流', hitTime: 54.399 },
+          { jp: '身', kana: 'み', meaningZh: '身體、自身', hitTime: 55.68 },
         ],
         capsules: [
           { term: '〜に身をまかせる', reading: 'にみをまかせる', level: 'N3', explanation: '「把身體交給〜」＝任憑、委身於某個事物。「時の流れに身をまかせ」就是任由時光帶走自己。' },
@@ -155,8 +155,8 @@ export const karaokeSongs: KaraokeSong[] = [
         zh: '被染上你的顏色',
         beats: 4,
         words: [
-          { jp: '色', kana: 'いろ', meaningZh: '顏色' },
-          { jp: '染められ', kana: 'そめられ', meaningZh: '被染上' },
+          { jp: '色', kana: 'いろ', meaningZh: '顏色', hitTime: 61.719 },
+          { jp: '染められ', kana: 'そめられ', meaningZh: '被染上', hitTime: 62.96 },
         ],
         capsules: [
           { term: '〜に染められる', reading: 'にそめられる', level: 'N4', explanation: '「染める」的被動形「染められる」＝被染成〜。歌詞裡是「被你的一切染色」的浪漫說法。', grammarId: 'voice-4' },
@@ -170,8 +170,8 @@ export const karaokeSongs: KaraokeSong[] = [
         zh: '僅有一次的人生，就連那一切',
         beats: 3,
         words: [
-          { jp: '人生', kana: 'じんせい', meaningZh: '人生' },
-          { jp: 'さえ', kana: 'さえ', meaningZh: '就連〜都' },
+          { jp: '人生', kana: 'じんせい', meaningZh: '人生', hitTime: 70.32 },
+          { jp: 'さえ', kana: 'さえ', meaningZh: '就連〜都', hitTime: 72.759 },
         ],
         capsules: [
           { term: '〜さえ', reading: 'さえ', level: 'N4', explanation: '「連〜都」，舉出極端例子加強語氣：「それさえ」＝就連那樣（都）。' },
@@ -185,8 +185,8 @@ export const karaokeSongs: KaraokeSong[] = [
         zh: '就算捨棄也無所謂',
         beats: 4,
         words: [
-          { jp: '捨てる', kana: 'すてる', meaningZh: '捨棄' },
-          { jp: 'かまわない', kana: 'かまわない', meaningZh: '無所謂、沒關係' },
+          { jp: '捨てる', kana: 'すてる', meaningZh: '捨棄', hitTime: 73.84 },
+          { jp: 'かまわない', kana: 'かまわない', meaningZh: '無所謂、沒關係', hitTime: 79.079 },
         ],
         capsules: [
           { term: '〜てもかまわない', reading: 'てもかまわない', level: 'N4', explanation: '「即使〜也沒關係」，常用來說「這樣做也無妨」。「捨てることもかまわない」＝就算丟掉也不在乎。', grammarId: 'contrast-3' },
@@ -201,8 +201,8 @@ export const karaokeSongs: KaraokeSong[] = [
         zh: '所以拜託，把我留在你身邊',
         beats: 4,
         words: [
-          { jp: 'お願い', kana: 'おねがい', meaningZh: '拜託、請求' },
-          { jp: '置いて', kana: 'おいて', meaningZh: '放置、留下' },
+          { jp: 'お願い', kana: 'おねがい', meaningZh: '拜託、請求', hitTime: 82.92 },
+          { jp: '置いて', kana: 'おいて', meaningZh: '放置、留下', hitTime: 85.079 },
         ],
         capsules: [
           { term: '〜てね', reading: 'てね', level: 'N4', explanation: 'て形＋ね，把請求說得柔軟又親密：「置いてね」＝要留著我喔。', grammarId: 'verb-4' },
@@ -216,8 +216,8 @@ export const karaokeSongs: KaraokeSong[] = [
         zh: '現在的我只能愛你',
         beats: 4,
         words: [
-          { jp: '今', kana: 'いま', meaningZh: '現在' },
-          { jp: '愛せない', kana: 'あいせない', meaningZh: '無法愛' },
+          { jp: '今', kana: 'いま', meaningZh: '現在', hitTime: 88.24 },
+          { jp: '愛せない', kana: 'あいせない', meaningZh: '無法愛', hitTime: 91.119 },
         ],
         capsules: [
           { term: '〜しか〜ない', reading: 'しかない', level: 'N4', explanation: '「只有〜」：しか必須搭配否定。「あなたしか愛せない」＝除了你誰都愛不了。' },
@@ -853,6 +853,118 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
         capsules: [
           { term: '〜を頂戴', reading: 'をちょうだい', level: 'N3', explanation: '「頂戴」原是謙讓語，口語中變成可愛的「給我嘛」，常用於撒嬌請求。' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'roleplaying-life',
+    title: 'ロールプレイングライフ',
+    titleKana: 'ろーるぷれいんぐらいふ',
+    artist: 'Luov',
+    artistKana: 'Luov',
+    era: '2024-2026',
+    year: 2026,
+    level: 'N4',
+    levelLabel: 'N4',
+    style: 'jpop',
+    styleLabel: '2024–2026 令和流行',
+    tempo: 128,
+    accent: '#6f8fd8',
+    description: 'Luov 的抒情搖滾。副歌把「角色扮演」與「被需要」寫成一句句告白，語速中等，適合用模式 B 練拍點與 N4 並列句。',
+    videoId: 'ze8zMuysnJA',
+    videoTitle: 'Luov「ロールプレイングライフ」Music Video',
+    channel: 'Luov',
+    segmentLabel: '副歌段（約 0:47 起）',
+    lines: [
+      {
+        startTime: 47.7,
+        endTime: 52.3,
+        jp: 'ロールプレイングはやめるの',
+        kana: 'ろーるぷれいんぐはやめるの',
+        zh: '我要停止角色扮演了',
+        beats: 4,
+        words: [
+          { jp: 'ロールプレイング', kana: 'ろーるぷれいんぐ', meaningZh: '角色扮演', hitTime: 47.72 },
+          { jp: 'やめる', kana: 'やめる', meaningZh: '停止', hitTime: 49.96 },
+        ],
+        capsules: [
+          { term: '〜は', reading: 'は', level: 'N5', explanation: '提示主題：ロールプレイングは＝至於角色扮演這件事。', grammarId: 'particle-1' },
+        ],
+      },
+      {
+        startTime: 52.3,
+        endTime: 59.7,
+        jp: '役割(やくわり)も力(ちから)も何(なに)もなくなった',
+        kana: 'やくわりもちからもなにもなくなった',
+        zh: '角色、力量，一切都消失了',
+        beats: 4,
+        words: [
+          { jp: '役割', kana: 'やくわり', meaningZh: '角色', hitTime: 52.36 },
+          { jp: '力', kana: 'ちから', meaningZh: '力量', hitTime: 54.04 },
+        ],
+        capsules: [
+          { term: '〜も〜も', reading: 'もも', level: 'N4', explanation: 'AもBも＝A也好B也好，全部並列：役割も力も＝角色也好力量也好。', grammarId: 'extent-1' },
+        ],
+      },
+      {
+        startTime: 59.7,
+        endTime: 63.2,
+        jp: 'どうしようもない私(わたし)を',
+        kana: 'どうしようもないわたしを',
+        zh: '無可救藥的我',
+        beats: 4,
+        words: [
+          { jp: 'どうしようもない', kana: 'どうしようもない', meaningZh: '無可救藥', hitTime: 59.72 },
+          { jp: '私', kana: 'わたし', meaningZh: '我', hitTime: 61.24 },
+        ],
+        capsules: [
+          { term: '〜ない', reading: 'ない', level: 'N5', explanation: '否定形：どうしようもない＝毫無辦法。', grammarId: 'verb-5' },
+        ],
+      },
+      {
+        startTime: 63.2,
+        endTime: 68.7,
+        jp: 'あなたは必要(ひつよう)としてくれた',
+        kana: 'あなたはひつようとしてくれた',
+        zh: '你卻說你需要我',
+        beats: 4,
+        words: [
+          { jp: 'あなた', kana: 'あなた', meaningZh: '你', hitTime: 63.24 },
+          { jp: '必要', kana: 'ひつよう', meaningZh: '需要', hitTime: 64.52 },
+        ],
+        capsules: [
+          { term: '〜てくれる', reading: 'てくれる', level: 'N4', explanation: '別人為我做某事：必要としてくれた＝把我當成需要的人。', grammarId: 'voice-1' },
+        ],
+      },
+      {
+        startTime: 68.7,
+        endTime: 73.3,
+        jp: '正直(しょうじき)明日(あした)は怖(こわ)いけど',
+        kana: 'しょうじきあしたはこわいけど',
+        zh: '老實說，我害怕明天',
+        beats: 4,
+        words: [
+          { jp: '正直', kana: 'しょうじき', meaningZh: '老實說', hitTime: 68.76 },
+          { jp: '明日', kana: 'あした', meaningZh: '明天', hitTime: 70.04 },
+        ],
+        capsules: [
+          { term: '〜けど', reading: 'けど', level: 'N4', explanation: '雖然〜但是：怖いけど＝雖然害怕，但是…。', grammarId: 'contrast-1' },
+        ],
+      },
+      {
+        startTime: 73.3,
+        endTime: 78.5,
+        jp: '目(め)の前(まえ)のあなただけは守(まも)りたい',
+        kana: 'めのまえのあなただけはまもりたい',
+        zh: '只想守護眼前的你',
+        beats: 4,
+        words: [
+          { jp: '目の前', kana: 'めのまえ', meaningZh: '眼前', hitTime: 73.4 },
+          { jp: '守りたい', kana: 'まもりたい', meaningZh: '想守護', hitTime: 77 },
+        ],
+        capsules: [
+          { term: '〜だけ', reading: 'だけ', level: 'N4', explanation: '只有：あなただけは＝唯獨你。', grammarId: 'particle-4' },
         ],
       },
     ],
