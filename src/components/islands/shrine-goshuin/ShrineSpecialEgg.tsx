@@ -38,7 +38,9 @@ export default function ShrineSpecialEgg({
   variant = "modal",
 }: ShrineSpecialEggProps) {
   const egg = shrine.scene.specialEgg;
-  const [finished, setFinished] = useState(completed);
+  // 出雲古禮每次開啟都要從第一拍重新體驗，不沿用已完成存檔的完成狀態。
+  const replayFromStart = egg.kind === "four-clap";
+  const [finished, setFinished] = useState(replayFromStart ? false : completed);
   const [triviaOpen, setTriviaOpen] = useState(false);
   const triviaTimer = useRef<number | null>(null);
 
@@ -48,8 +50,9 @@ export default function ShrineSpecialEgg({
 
   // 完成後外層會把 completed 設為 true；此時不能順手關掉剛彈出的知識卡。
   useEffect(() => {
+    if (replayFromStart) return;
     setFinished(completed);
-  }, [completed]);
+  }, [completed, replayFromStart]);
 
   useEffect(() => {
     if (variant !== "modal" || !onClose) return;

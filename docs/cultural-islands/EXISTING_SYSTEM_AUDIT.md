@@ -429,7 +429,7 @@ PRD §5.2 要求 `AvatarWardrobeAdapter.unlockItem(itemId): Promise`。既有系
 
 | Canvas | 位置 | 何時存在 |
 | :--- | :--- | :--- |
-| 主世界 | `src/app/page.tsx`（`<Canvas shadows frameloop={worldFrameloop} ...>`） | `/` 且非 2D 列表、非漫遊中 |
+| 主世界 | `src/app/page.tsx`（`<Canvas shadows frameloop={worldFrameloop} ...>`） | `/` 且非漫遊中 |
 | 島嶼漫遊 | `src/app/page.tsx`（第二個 `<Canvas>`，`IslandWalkScene`） | `walkIsland` 存在且非運河／歌牌秘境 |
 | 運河島 | `src/components/world/CanalIslandWalk.tsx`（自帶 Canvas／場景） | `walkIsland.id === 'photogenic-canal-island'` |
 | 歌牌巨蛋 | `src/components/world/KaraokeLoungeScene.tsx` / `KaraokeIslandWalk.tsx` | `walkIsland.id === 'karaoke-island'` |
