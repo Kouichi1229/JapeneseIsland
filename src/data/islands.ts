@@ -382,7 +382,7 @@ export const islands: Island[] = [
     "name": "沖繩旅行島",
     "region": "secret",
     "subtitle": "紅瓦、石獅子與扶桑花的南國街景",
-    "description": "浮空於南國的獨立旅行島。珊瑚石牆、紅瓦古民家、屋簷石獅子與扶桑花沿著緩坡排開，村民會在街角用沖繩腔日語招呼你；通過海關、ゆいレール與民宿三關跟讀，就能把紀念品收進旅行手冊。",
+    "description": "浮空於南國的獨立旅行島。珊瑚石牆、紅瓦古民家、屋簷石獅子與扶桑花沿著緩坡排開，村民會在街角用沖繩腔日語招呼你；通過海關、ゆいレール、民宿、餐廳、購物、問路、觀光與返程八關跟讀，就能把紀念品收進旅行手冊。",
     "themeColor": "#e07a3f",
     "radius": 11,
     "position": [0, 26, 185],
@@ -394,7 +394,12 @@ export const islands: Island[] = [
     "spots": [
       { "id": "okinawa-spot-1", "name": "那霸機場・海關入境", "description": "紅瓦航廈前的入境審查櫃台，練習護照與觀光目的說明。", "offset": [-3.1, -2.6], "kind": "museum" },
       { "id": "okinawa-spot-2", "name": "ゆいレール・高架月台", "description": "白色單軌列車滑過高架月台，站務員會指引購票與方向。", "offset": [3.1, -1.4], "kind": "tower" },
-      { "id": "okinawa-spot-3", "name": "紅瓦古民家・民宿", "description": "珊瑚石牆環繞的紅瓦古民家，民宿奶奶在簷下招呼旅人。", "offset": [0.2, -4.0], "kind": "market" }
+      { "id": "okinawa-spot-3", "name": "紅瓦古民家・民宿", "description": "珊瑚石牆環繞的紅瓦古民家，民宿奶奶在簷下招呼旅人。", "offset": [0.2, -4.0], "kind": "market" },
+      { "id": "okinawa-spot-4", "name": "首里・沖繩そば屋", "description": "紅瓦屋簷下飄著柴魚高湯香，店主會問你要點幾碗沖繩そば。", "offset": [4.2, 2.0], "kind": "market" },
+      { "id": "okinawa-spot-5", "name": "國際通・伴手禮店", "description": "紅型布、風獅爺與盒裝點心排滿攤位，練習數量與結帳說法。", "offset": [-4.2, 2.0], "kind": "market" },
+      { "id": "okinawa-spot-6", "name": "壺屋通・石獅子工房", "description": "職人在工作桌上捏製赤陶石獅子，順便替你指引車站方向。", "offset": [-1.4, 2.6], "kind": "museum" },
+      { "id": "okinawa-spot-7", "name": "竹富島・星砂海灘", "description": "淺藍海水與白沙間散落金色星砂，導遊會教你怎麼拍出好照片。", "offset": [2.0, 3.6], "kind": "lake" },
+      { "id": "okinawa-spot-8", "name": "離島前・道別街角", "description": "寫著「また来てね」的藍色看板下，民宿奶奶來送你最後一程。", "offset": [-3.0, 2.8], "kind": "market" }
     ]
   },
   {

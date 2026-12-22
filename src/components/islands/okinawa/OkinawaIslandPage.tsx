@@ -14,6 +14,8 @@ import {
 } from '../../../data/okinawa';
 import { useProgress } from '../../../features/progress/hooks/useProgress';
 import { useOkinawaProgress } from '../../../features/okinawa/hooks/useOkinawaProgress';
+import { OKINAWA_LEVEL_COIN_REWARD } from '../../../features/okinawa/constants';
+import { getGrammarById } from '../../../data/grammarRegistry';
 import { useI18n } from '../../../i18n/LocaleProvider';
 import VirtualJoystick, { type JoystickVector } from '../../ui/VirtualJoystick';
 import OkinawaStreetScene from './OkinawaStreetScene';
@@ -64,7 +66,7 @@ function UnderConstruction({ onUnlock, locale }: { onUnlock: (code: string) => b
 export default function OkinawaIslandPage({ island }: { island: Island }) {
   const { locale } = useI18n();
   const copy = getOkinawaCopy(locale);
-  const { progress } = useProgress();
+  const { progress, markGrammar, addCoins } = useProgress();
   const { state, ready, unlockAdmin, completeLevel, equipHandProp } = useOkinawaProgress();
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const [nearLevelId, setNearLevelId] = useState<string | null>(null);
@@ -78,6 +80,8 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   const handProp: OkinawaHandPropId | null = state.equippedHandProp || null;
   const activeLevel = activeLevelId ? findOkinawaLevel(activeLevelId) ?? null : null;
   const reward = rewardId ? findOkinawaSouvenir(rewardId) ?? null : null;
+  const rewardLevel = reward ? findOkinawaLevel(reward.levelId) : null;
+  const rewardGrammar = rewardLevel ? getGrammarById(rewardLevel.grammarId) : undefined;
 
   if (!ready) {
     return <main className="okinawa-page" data-locale={locale}><div className="okinawa-loading">{copy.hud.loading}</div></main>;
@@ -88,7 +92,12 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   }
 
   const handleClear = (levelId: OkinawaLevelId) => {
+    const level = findOkinawaLevel(levelId);
+    if (!level) return;
+    const firstClear = !state.completedLevelIds.includes(levelId);
     const newlyUnlocked = completeLevel(levelId);
+    markGrammar(level.grammarId);
+    if (firstClear) addCoins(OKINAWA_LEVEL_COIN_REWARD);
     if (newlyUnlocked) setRewardId(newlyUnlocked);
   };
 
@@ -169,6 +178,8 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
     {reward && <SouvenirRewardModal
       souvenir={reward}
       locale={locale}
+      coinReward={OKINAWA_LEVEL_COIN_REWARD}
+      grammarPattern={rewardGrammar?.pattern}
       onEquip={() => { equipHandProp(reward.id as OkinawaHandPropId); setRewardId(null); }}
       onStore={() => setRewardId(null)}
       onClose={() => setRewardId(null)}

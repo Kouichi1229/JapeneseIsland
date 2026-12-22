@@ -2,8 +2,7 @@
  * 沖繩旅行島的靜態資料（純資料層）。
  *
  * 只放關卡、範例句與紀念品定義，不含 React、localStorage 或 Three.js。
- * 目前先實作前三關（海關、ゆいレール、民宿）；後五關的紀念品先保留資料，
- * 讓圖鑑總數與獎勵對照表一次到位，之後只要補上關卡即可。
+ * 八關與八樣紀念品都已可遊玩；文法點 ID 對應 `data/grammars/okinawa-island.ts`。
  */
 
 export type OkinawaHandPropId = 'sanshin' | 'blue_seal_icecream' | 'yui_rail' | 'shisa_figurine';
@@ -43,6 +42,8 @@ export interface OkinawaLevel {
   example: OkinawaExample;
   /** VOICEVOX 預先合成的範例音檔（public/audio/okinawa/）。 */
   audioSrc: string;
+  /** 通關時點亮的文法圖鑑 ID。 */
+  grammarId: string;
   souvenirId: OkinawaSouvenirId;
   /** 村民在場景中的座標（x, z）。 */
   npcPosition: [number, number];
@@ -65,7 +66,7 @@ export interface OkinawaSouvenir {
   implemented: boolean;
 }
 
-/** 關卡順序即 PRD 的 8 個旅遊日文場景；前三關已可遊玩。 */
+/** 關卡順序即 PRD 的 8 個旅遊日文場景。 */
 export const OKINAWA_LEVELS: OkinawaLevel[] = [
   {
     id: 'customs',
@@ -90,6 +91,7 @@ export const OKINAWA_LEVELS: OkinawaLevel[] = [
       en: 'I came for sightseeing.',
     },
     audioSrc: '/audio/okinawa/customs.wav',
+    grammarId: 'okinawa-1',
     souvenirId: 'customs_stamp',
     npcPosition: [-3.1, -1.0],
     accent: '#d3381c',
@@ -118,6 +120,7 @@ export const OKINAWA_LEVELS: OkinawaLevel[] = [
       en: 'I would like to go to Naha Airport.',
     },
     audioSrc: '/audio/okinawa/yui-rail.wav',
+    grammarId: 'okinawa-2',
     souvenirId: 'yui_rail',
     npcPosition: [3.1, -1.4],
     accent: '#d93829',
@@ -146,6 +149,7 @@ export const OKINAWA_LEVELS: OkinawaLevel[] = [
       en: 'I would like to check in, please.',
     },
     audioSrc: '/audio/okinawa/minshuku.wav',
+    grammarId: 'okinawa-3',
     souvenirId: 'sanshin',
     npcPosition: [0.2, -4.0],
     accent: '#c85a32',
@@ -174,10 +178,11 @@ export const OKINAWA_LEVELS: OkinawaLevel[] = [
       en: 'One Okinawa soba, please.',
     },
     audioSrc: '/audio/okinawa/restaurant.wav',
+    grammarId: 'okinawa-4',
     souvenirId: 'blue_seal_icecream',
     npcPosition: [4.2, 2.0],
     accent: '#7cc6fe',
-    implemented: false,
+    implemented: true,
   },
   {
     id: 'shopping',
@@ -202,10 +207,11 @@ export const OKINAWA_LEVELS: OkinawaLevel[] = [
       en: 'Two of these, please.',
     },
     audioSrc: '/audio/okinawa/shopping.wav',
+    grammarId: 'okinawa-5',
     souvenirId: 'bingata_bookmark',
     npcPosition: [-4.2, 2.0],
     accent: '#f6c844',
-    implemented: false,
+    implemented: true,
   },
   {
     id: 'directions',
@@ -230,10 +236,11 @@ export const OKINAWA_LEVELS: OkinawaLevel[] = [
       en: 'Excuse me, where is the station?',
     },
     audioSrc: '/audio/okinawa/directions.wav',
+    grammarId: 'okinawa-6',
     souvenirId: 'shisa_figurine',
-    npcPosition: [-1.8, 3.4],
+    npcPosition: [-1.4, 2.6],
     accent: '#e09f3e',
-    implemented: false,
+    implemented: true,
   },
   {
     id: 'sightseeing',
@@ -258,10 +265,11 @@ export const OKINAWA_LEVELS: OkinawaLevel[] = [
       en: 'May I take a photo?',
     },
     audioSrc: '/audio/okinawa/sightseeing.wav',
+    grammarId: 'okinawa-7',
     souvenirId: 'star_sand_bottle',
     npcPosition: [2.0, 3.6],
     accent: '#8ecae6',
-    implemented: false,
+    implemented: true,
   },
   {
     id: 'return',
@@ -286,10 +294,11 @@ export const OKINAWA_LEVELS: OkinawaLevel[] = [
       en: 'Thank you for everything.',
     },
     audioSrc: '/audio/okinawa/return.wav',
+    grammarId: 'okinawa-8',
     souvenirId: 'okinawa_postcard',
-    npcPosition: [-2.0, 3.6],
+    npcPosition: [-3.0, 2.8],
     accent: '#4895ef',
-    implemented: false,
+    implemented: true,
   },
 ];
 
@@ -345,7 +354,7 @@ export const OKINAWA_SOUVENIRS: OkinawaSouvenir[] = [
     kana: 'ぶるーしーる だぶる',
     descriptionZh: '第 4 關餐廳通關獎勵。鹽味蘇打與紅芋雙球，插著一片餅乾。',
     descriptionEn: 'Reward for clearing Level 4. Salt-soda and beni-imo scoops with a cookie on top.',
-    implemented: false,
+    implemented: true,
   },
   {
     id: 'bingata_bookmark',
@@ -358,7 +367,7 @@ export const OKINAWA_SOUVENIRS: OkinawaSouvenir[] = [
     kana: 'びんがた しおり',
     descriptionZh: '第 5 關購物通關獎勵。鮮黃底、朱紅扶桑花與群青海浪的傳統紅型書籤。',
     descriptionEn: 'Reward for clearing Level 5. A bingata bookmark with a bright yellow ground, vermilion hibiscus and ultramarine waves.',
-    implemented: false,
+    implemented: true,
   },
   {
     id: 'shisa_figurine',
@@ -371,7 +380,7 @@ export const OKINAWA_SOUVENIRS: OkinawaSouvenir[] = [
     kana: 'しーさー おきもの',
     descriptionZh: '第 6 關問路通關獎勵。赤陶色大頭石獅子，張嘴露出紅舌與金色捲毛。',
     descriptionEn: 'Reward for clearing Level 6. A terracotta shisa with a big head, open red-tongued mouth and golden curls.',
-    implemented: false,
+    implemented: true,
   },
   {
     id: 'star_sand_bottle',
@@ -384,7 +393,7 @@ export const OKINAWA_SOUVENIRS: OkinawaSouvenir[] = [
     kana: 'ほしずなの びん',
     descriptionZh: '第 7 關觀光通關獎勵。軟木塞玻璃瓶裝著淺藍細沙與金色五角星砂。',
     descriptionEn: 'Reward for clearing Level 7. A corked glass bottle filled with pale blue sand and golden star-shaped grains.',
-    implemented: false,
+    implemented: true,
   },
   {
     id: 'okinawa_postcard',
@@ -397,7 +406,7 @@ export const OKINAWA_SOUVENIRS: OkinawaSouvenir[] = [
     kana: 'ちゅらうみ ぽすとかーど',
     descriptionZh: '第 8 關返程通關獎勵。漸層藍海、白沙灘與鯨鯊剪影的通關紀念明信片。',
     descriptionEn: 'Reward for clearing Level 8. A completion postcard with a gradient blue sea, white beach and whale-shark silhouette.',
-    implemented: false,
+    implemented: true,
   },
 ];
 

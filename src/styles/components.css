@@ -1231,6 +1231,7 @@
 .cosmetic-card.selected{border-color:#b8844f;background:#fff6e6;box-shadow:0 0 0 2px rgba(201,138,79,.28)}
 .cosmetic-card.locked{cursor:not-allowed;background:#f4f1ea;border-style:dashed;opacity:.78}
 .cosmetic-card-thumb{background:linear-gradient(160deg,#fffaf0,#f3ead9)}
+@media(min-width:768px){.customizer-handprop-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;overflow:visible;padding-bottom:0}.customizer-handprop-row>.cosmetic-card{width:100%;min-width:0}}
 .cosmetic-savecode summary{cursor:pointer;font-size:.74rem;font-weight:800;color:#6b5a43;list-style:none}
 .cosmetic-savecode summary::-webkit-details-marker{display:none}
 .cosmetic-savecode summary::before{content:'▸ ';font-size:.7rem}

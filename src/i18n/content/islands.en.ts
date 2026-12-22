@@ -244,13 +244,18 @@ export const islandEn: Record<string, IslandTranslation> = {
   'okinawa-island': {
     name: 'Okinawa Travel Island',
     subtitle: 'Red tiles, shisa and hibiscus on a southern street',
-    description: 'A floating travel island in the south. Coral-stone walls, red-tile houses, roof shisa and hibiscus line a gentle slope, and villagers greet you in Okinawan-flavoured Japanese. Clear the customs, Yui Rail and guesthouse follow-along levels to add souvenirs to your travel handbook.',
+    description: 'A floating travel island in the south. Coral-stone walls, red-tile houses, roof shisa and hibiscus line a gentle slope, and villagers greet you in Okinawan-flavoured Japanese. Clear all eight follow-along levels — customs, Yui Rail, guesthouse, restaurant, shopping, directions, sightseeing and return — to add souvenirs to your travel handbook.',
     landmarkName: 'Okinawa Red-Tile Street · Shisa & Hibiscus',
     prefecture: 'Okinawa · Naha',
     spots: {
       'okinawa-spot-1': { name: 'Naha Airport · Customs', description: 'An immigration counter before a red-tile terminal; practise your passport and sightseeing purpose.' },
       'okinawa-spot-2': { name: 'Yui Rail · Elevated Platform', description: 'A white monorail glides past the elevated platform while the attendant explains tickets and directions.' },
       'okinawa-spot-3': { name: 'Red-Tile Guesthouse', description: 'A red-tile old house ringed by coral-stone walls, where the guesthouse grandma greets travellers under the eaves.' },
+      'okinawa-spot-4': { name: 'Shuri · Okinawa Soba Shop', description: 'Bonito broth drifts under the red-tile eaves as the owner asks how many bowls of Okinawa soba you would like.' },
+      'okinawa-spot-5': { name: 'Kokusai Street · Souvenir Shop', description: 'Bingata cloth, shisa and boxed sweets fill the stall; practise asking for quantities and paying.' },
+      'okinawa-spot-6': { name: 'Tsuboya Street · Shisa Workshop', description: 'An artisan shapes terracotta shisa at a workbench and points you toward the station.' },
+      'okinawa-spot-7': { name: 'Taketomi · Star-Sand Beach', description: 'Golden star sand glitters between pale blue water and white beach; the guide shows you how to frame a good photo.' },
+      'okinawa-spot-8': { name: 'Farewell Corner', description: 'Under a blue “Come again” sign, the guesthouse grandma sees you off before you leave the island.' },
     },
   },
   'knowledge-island': {

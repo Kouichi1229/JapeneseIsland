@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { describe, it } from "node:test";
 import {
   OKINAWA_HAND_PROP_IDS,
@@ -19,7 +20,8 @@ import {
   type OkinawaStorageLike,
 } from "@/features/okinawa/persistence/okinawaStorage";
 import { applyHandPropEquip, applyLevelClear } from "@/features/okinawa/progress";
-import { OKINAWA_STORAGE_KEY } from "@/features/okinawa/constants";
+import { OKINAWA_ADMIN_CODE, OKINAWA_LEVEL_COIN_REWARD, OKINAWA_STORAGE_KEY } from "@/features/okinawa/constants";
+import { getGrammarById } from "@/data/grammarRegistry";
 import {
   createDefaultProgress,
   decodeSaveCode,
@@ -63,12 +65,38 @@ describe("沖繩旅行島資料", () => {
     assert.equal(isOkinawaHandPropId("customs_stamp"), false);
   });
 
-  it("前三關已施工、後五關保留資料", () => {
+  it("八關全部可遊玩，且每關都有文法點與範例音檔", () => {
     assert.deepEqual(
       OKINAWA_LEVELS.filter((level) => level.implemented).map((level) => level.id),
-      ["customs", "yui-rail", "minshuku"],
+      ["customs", "yui-rail", "minshuku", "restaurant", "shopping", "directions", "sightseeing", "return"],
     );
+    assert.equal(OKINAWA_SOUVENIRS.every((souvenir) => souvenir.implemented), true);
+    for (const level of OKINAWA_LEVELS) {
+      assert.ok(level.grammarId, `${level.id} 缺少文法點`);
+      assert.ok(level.audioSrc.endsWith(".wav"), `${level.id} 缺少音檔`);
+      assert.equal(existsSync(`public${level.audioSrc}`), true, `${level.id} 音檔不存在`);
+    }
     assert.equal((findOkinawaLevel("customs")?.example.kana.length ?? 0) > 0, true);
+  });
+
+  it("第 4～8 關對應 PRD 獎勵", () => {
+    assert.equal(findOkinawaLevel("restaurant")?.souvenirId, "blue_seal_icecream");
+    assert.equal(findOkinawaLevel("shopping")?.souvenirId, "bingata_bookmark");
+    assert.equal(findOkinawaLevel("directions")?.souvenirId, "shisa_figurine");
+    assert.equal(findOkinawaLevel("sightseeing")?.souvenirId, "star_sand_bottle");
+    assert.equal(findOkinawaLevel("return")?.souvenirId, "okinawa_postcard");
+  });
+
+  it("八個文法點都已註冊到文法圖鑑", () => {
+    for (const level of OKINAWA_LEVELS) {
+      assert.equal(getGrammarById(level.grammarId)?.islandId, "okinawa-island");
+    }
+    assert.equal(OKINAWA_LEVEL_COIN_REWARD, 15);
+  });
+
+  it("站長檢查碼常數存在，且預設不開放島嶼", () => {
+    assert.ok(OKINAWA_ADMIN_CODE.trim().length > 0);
+    assert.equal(createDefaultOkinawaState().adminUnlocked, false);
   });
 
   it("備援聽力題取其他關卡的範例句", () => {
