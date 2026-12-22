@@ -20,13 +20,11 @@ import {
   useMemo,
   useRef,
   useState,
-  type FormEvent,
 } from 'react';
 import { GameIcon } from '../ui/GameIcons';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
 import {
   karaokeSongs,
-  parseYouTubeVideoId,
   type KaraokeEra,
   type KaraokeLevel,
   type KaraokeSong,
@@ -118,18 +116,12 @@ export default function KaraokeGame({
   const [levelFilter, setLevelFilter] = useState<KaraokeLevel | 'all'>('all');
   const [song, setSong] = useState<KaraokeSong | null>(null);
   const [videoId, setVideoId] = useState('');
-  const [videoSource, setVideoSource] = useState<'official' | 'custom'>('official');
   const [mode, setMode] = useState<PlayMode>('rhythm');
   const [showFurigana, setShowFurigana] = useState(true);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [lineProgress, setLineProgress] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [offset, setOffset] = useState(0);
-  const [customInput, setCustomInput] = useState('');
-  const [customError, setCustomError] = useState('');
-  const [libraryUrl, setLibraryUrl] = useState('');
-  const [libraryBaseId, setLibraryBaseId] = useState(karaokeSongs[0]?.id ?? '');
-  const [libraryError, setLibraryError] = useState('');
   const [matchedWords, setMatchedWords] = useState<Record<number, number[]>>({});
   const [combo, setCombo] = useState(0);
   const [maxCombo, setMaxCombo] = useState(0);
@@ -141,7 +133,6 @@ export default function KaraokeGame({
   const [result, setResult] = useState<KaraokeResult | null>(null);
   const [grammarHighlights, setGrammarHighlights] = useState<KaraokeGrammarHighlight[]>([]);
   const [records, setRecords] = useState<KaraokeRecordMap>({});
-  const [sourcePanelOpen, setSourcePanelOpen] = useState(false);
   const [voicePhase, setVoicePhase] = useState<VoicePhase>('idle');
   const [voiceLineIndex, setVoiceLineIndex] = useState(0);
   const [followRemain, setFollowRemain] = useState(FOLLOW_SECONDS);
@@ -288,10 +279,6 @@ export default function KaraokeGame({
     backingRef.current?.stop();
     setDucked(false);
   }, [setDucked]);
-
-  useEffect(() => {
-    if (videoFailed) setSourcePanelOpen(true);
-  }, [videoFailed]);
 
   const pushNotice = useCallback((message: string, duration = 2600) => {
     setNotice(message);
@@ -617,7 +604,7 @@ export default function KaraokeGame({
     pushNotice('正在重新啟動麥克風，請在瀏覽器允許麥克風權限…', 2800);
   }, [pushNotice, retryMic]);
 
-  const startSong = useCallback((nextSong: KaraokeSong, nextMode: PlayMode, customVideo?: string) => {
+  const startSong = useCallback((nextSong: KaraokeSong, nextMode: PlayMode) => {
     playUiClick();
     const forcedRhythm = nextMode === 'voice' && !getSpeechCtor();
     const resolvedMode: PlayMode = forcedRhythm ? 'rhythm' : nextMode;
@@ -629,8 +616,7 @@ export default function KaraokeGame({
     hasPlayedRef.current = false;
     setMobilePanel('none');
     setSong(nextSong);
-    setVideoId(customVideo ?? nextSong.videoId);
-    setVideoSource(customVideo ? 'custom' : 'official');
+    setVideoId(nextSong.videoId);
     modeRef.current = resolvedMode;
     setMode(resolvedMode);
     setScreen('play');
@@ -655,10 +641,7 @@ export default function KaraokeGame({
     const storedOffset = readKaraokeOffset(nextSong.id);
     offsetRef.current = storedOffset;
     setOffset(storedOffset);
-    setCustomInput('');
-    setCustomError('');
     setVideoFailed(false);
-    setSourcePanelOpen(false);
     comboRef.current = 0;
     matchedRef.current = {};
     noteResultsRef.current = {};
@@ -969,33 +952,6 @@ export default function KaraokeGame({
     setMobilePanel('none');
   }, []);
 
-  const applyCustomVideo = useCallback((event: FormEvent) => {
-    event.preventDefault();
-    const parsed = parseYouTubeVideoId(customInput);
-    if (!parsed) {
-      setCustomError('請貼上有效的 YouTube 網址（例如 https://youtu.be/XXXXXXXXXXX）');
-      return;
-    }
-    setCustomError('');
-    setVideoId(parsed);
-    setVideoSource('custom');
-    setFallback(false);
-    setBackingPaused(false);
-    pushNotice('已套用自訂影片，時間軸可用「校正」微調', 2600);
-  }, [customInput, pushNotice]);
-
-  const startLibraryCustomSong = useCallback(() => {
-    const base = karaokeSongs.find((entry) => entry.id === libraryBaseId) ?? karaokeSongs[0];
-    if (!base) return;
-    const parsed = parseYouTubeVideoId(libraryUrl);
-    if (!parsed) {
-      setLibraryError('請貼上有效的 YouTube 網址，或直接選一首內建歌曲開始練唱。');
-      return;
-    }
-    setLibraryError('');
-    startSong(base, mode, parsed);
-  }, [libraryBaseId, libraryUrl, mode, startSong]);
-
   const toggleFallback = useCallback(() => {
     playUiClick();
     if (!fallback) {
@@ -1030,14 +986,6 @@ export default function KaraokeGame({
   const nudgeOffset = useCallback((delta: number) => {
     applyOffset(offsetRef.current + delta);
   }, [applyOffset]);
-
-  const alignToFirstLine = useCallback(() => {
-    if (!song) return;
-    const current = readTime();
-    const nextOffset = Number((song.lines[0].startTime - current).toFixed(1));
-    applyOffset(nextOffset);
-    pushNotice(`已用目前播放時間對齊第一句（校正 ${nextOffset >= 0 ? '+' : ''}${nextOffset.toFixed(1)} 秒）`, 2600);
-  }, [applyOffset, pushNotice, readTime, song]);
 
   const togglePlayback = useCallback(() => {
     if (modeRef.current === 'voice' && (voicePhaseRef.current === 'follow' || voicePhaseRef.current === 'cleared')) {
@@ -1129,12 +1077,6 @@ export default function KaraokeGame({
         filteredSongs={filteredSongs}
         records={records}
         onStartSong={startSong}
-        libraryBaseId={libraryBaseId}
-        onLibraryBaseId={setLibraryBaseId}
-        libraryUrl={libraryUrl}
-        onLibraryUrl={setLibraryUrl}
-        libraryError={libraryError}
-        onStartCustom={startLibraryCustomSong}
       />}
 
       {screen === 'play' && song && isMobile && <KaraokeMobileStage
@@ -1195,7 +1137,6 @@ export default function KaraokeGame({
         playerHostRef={playerHostRef}
         playerStatus={playerStatus}
         videoFailed={videoFailed}
-        videoSource={videoSource}
         videoId={videoId}
         needsPlayTap={needsPlayTap}
         statusText={statusText}
@@ -1226,9 +1167,6 @@ export default function KaraokeGame({
         followTotal={followTotal}
         voiceScore={voiceScore}
         showFurigana={showFurigana}
-        sourcePanelOpen={sourcePanelOpen}
-        customInput={customInput}
-        customError={customError}
         fallback={fallback}
         notice={notice}
         onSwitchMode={switchMode}
@@ -1237,12 +1175,8 @@ export default function KaraokeGame({
         onStop={stopSong}
         onNudgeOffset={nudgeOffset}
         onApplyOffset={applyOffset}
-        onToggleSourcePanel={setSourcePanelOpen}
-        onApplyCustomVideo={applyCustomVideo}
-        onCustomInput={setCustomInput}
         onRequestPlay={requestPlay}
         onSeekToLine={seekToLine}
-        onAlignToFirstLine={alignToFirstLine}
         onToggleFallback={toggleFallback}
         onToggleCapsule={(key) => setExpanded((value) => value === key ? null : key)}
         onHitLane={hitLane}
@@ -1259,7 +1193,7 @@ export default function KaraokeGame({
         totalWords={totalWords}
         maxCombo={maxCombo}
         litGrammars={grammarHighlights}
-        onReplay={() => song && startSong(song, mode, videoSource === 'custom' ? videoId : undefined)}
+        onReplay={() => song && startSong(song, mode)}
         onBackToLibrary={() => { playUiClick(); setScreen('library'); setResult(null); setGrammarHighlights([]); }}
         onClose={() => { playUiClick(); onClose(); }}
       />}

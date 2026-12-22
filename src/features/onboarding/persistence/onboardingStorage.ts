@@ -9,6 +9,9 @@ import type {
 /** 新手路線 v1 專用 key；既有 jli-onboarding-done 行為保持不變。 */
 export const ONBOARDING_RECOMMENDATION_STORAGE_KEY = 'jli-onboarding-v1';
 
+/** 首頁「開始今天的練習」浮窗：只記錄被收合的日期，隔天自動重新提醒。 */
+export const ROUTE_CTA_DISMISSED_STORAGE_KEY = 'jli-route-cta-dismissed';
+
 const ISLAND_IDS = new Set(islands.map((island) => island.id));
 const GOALS: readonly OnboardingGoal[] = ['jlpt', 'travel', 'media', 'casual', 'review'];
 const LEVELS: readonly OnboardingLevel[] = ['kana-weak', 'kana-ok', 'n4', 'n3plus'];
@@ -64,5 +67,21 @@ export function clearOnboardingRecommendation(): void {
     localStorage.removeItem(ONBOARDING_RECOMMENDATION_STORAGE_KEY);
   } catch {
     /* ignore */
+  }
+}
+
+export function readRouteCtaDismissedDate(): string {
+  try {
+    return localStorage.getItem(ROUTE_CTA_DISMISSED_STORAGE_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+export function writeRouteCtaDismissedDate(date: string): void {
+  try {
+    localStorage.setItem(ROUTE_CTA_DISMISSED_STORAGE_KEY, date);
+  } catch {
+    /* ignore quota / private mode errors */
   }
 }

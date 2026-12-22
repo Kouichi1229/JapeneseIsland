@@ -1,5 +1,6 @@
 export const KARAOKE_ISLAND_ID = 'karaoke-island';
 export const KARAOKE_RECORD_KEY = 'jli-karaoke-records';
+
 export const KARAOKE_OFFSET_KEY = 'jli-karaoke-offsets';
 
 export type KaraokeOffsetMap = Record<string, number>;
@@ -37,7 +38,6 @@ export function saveKaraokeOffset(songId: string, offset: number): KaraokeOffset
   }
   return next;
 }
-
 export type KaraokeRecord = {
   accuracy: number;
   title: string;

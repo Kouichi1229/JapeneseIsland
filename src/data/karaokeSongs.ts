@@ -1003,22 +1003,3 @@ export function toHiragana(source: string): string {
     .replace(/[ァ-ヶ]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0x60))
     .replace(/[。、！？!?,.・\s「」『』]/g, '');
 }
-
-/** 從任意 YouTube 網址（watch / youtu.be / embed / shorts）或 11 碼 ID 取出 Video ID */
-export function parseYouTubeVideoId(input: string): string | null {
-  const value = input.trim();
-  if (!value) return null;
-  if (/^[A-Za-z0-9_-]{11}$/.test(value)) return value;
-  const patterns = [
-    /[?&]v=([A-Za-z0-9_-]{11})/,
-    /youtu\.be\/([A-Za-z0-9_-]{11})/,
-    /\/embed\/([A-Za-z0-9_-]{11})/,
-    /\/shorts\/([A-Za-z0-9_-]{11})/,
-    /\/live\/([A-Za-z0-9_-]{11})/,
-  ];
-  for (const pattern of patterns) {
-    const match = value.match(pattern);
-    if (match) return match[1];
-  }
-  return null;
-}

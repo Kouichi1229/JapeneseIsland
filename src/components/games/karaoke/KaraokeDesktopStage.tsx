@@ -2,12 +2,12 @@
 
 /** 桌機版練唱舞台：播放器欄、歌詞欄與下方判定控制台。 */
 
-import type { FormEvent, MutableRefObject, RefObject } from 'react';
+import type { MutableRefObject, RefObject } from 'react';
 import { GameIcon } from '../../ui/GameIcons';
 import { parseFurigana, type KaraokeLine, type KaraokeSong } from '../../../data/karaokeSongs';
 import { FallingBoard } from './KaraokeFallingBoard';
 import { KaraokeLyricsStage } from './KaraokeLyricsStage';
-import { KaraokeNowPlaying, KaraokeSourcePanel, KaraokeSyncBar } from './KaraokeControls';
+import { KaraokeNowPlaying, KaraokeSyncBar } from './KaraokeControls';
 import { VoiceCuePanel } from './KaraokeVoicePanel';
 import { GREAT_WINDOW, PERFECT_WINDOW } from './karaokeChart';
 import type {
@@ -33,7 +33,6 @@ export function KaraokeDesktopStage({
   playerHostRef,
   playerStatus,
   videoFailed,
-  videoSource,
   videoId,
   needsPlayTap,
   statusText,
@@ -64,9 +63,6 @@ export function KaraokeDesktopStage({
   followTotal,
   voiceScore,
   showFurigana,
-  sourcePanelOpen,
-  customInput,
-  customError,
   fallback,
   notice,
   onSwitchMode,
@@ -75,12 +71,8 @@ export function KaraokeDesktopStage({
   onStop,
   onNudgeOffset,
   onApplyOffset,
-  onToggleSourcePanel,
-  onApplyCustomVideo,
-  onCustomInput,
   onRequestPlay,
   onSeekToLine,
-  onAlignToFirstLine,
   onToggleFallback,
   onToggleCapsule,
   onHitLane,
@@ -93,7 +85,6 @@ export function KaraokeDesktopStage({
   playerHostRef: RefObject<HTMLDivElement>;
   playerStatus: PlayerStatus;
   videoFailed: boolean;
-  videoSource: 'official' | 'custom';
   videoId: string;
   needsPlayTap: boolean;
   statusText: string;
@@ -124,9 +115,6 @@ export function KaraokeDesktopStage({
   followTotal: number;
   voiceScore: number;
   showFurigana: boolean;
-  sourcePanelOpen: boolean;
-  customInput: string;
-  customError: string;
   fallback: boolean;
   notice: string;
   onSwitchMode: (mode: PlayMode) => void;
@@ -135,12 +123,8 @@ export function KaraokeDesktopStage({
   onStop: () => void;
   onNudgeOffset: (delta: number) => void;
   onApplyOffset: (next: number) => void;
-  onToggleSourcePanel: (open: boolean) => void;
-  onApplyCustomVideo: (event: FormEvent<HTMLFormElement>) => void;
-  onCustomInput: (value: string) => void;
   onRequestPlay: () => void;
   onSeekToLine: (index: number) => void;
-  onAlignToFirstLine: () => void;
   onToggleFallback: () => void;
   onToggleCapsule: (key: string) => void;
   onHitLane: (lane: number) => void;
@@ -157,6 +141,8 @@ export function KaraokeDesktopStage({
       playing={playing}
       showFurigana={showFurigana}
       onToggleFurigana={onToggleFurigana}
+      fallback={fallback}
+      onToggleFallback={onToggleFallback}
       onStop={onStop}
     />
 
@@ -168,7 +154,7 @@ export function KaraokeDesktopStage({
             <span>{playerStatus === 'error' ? <GameIcon name="warning" size={18} /> : <GameIcon name="video" size={18} />}</span>
             <p>{playerStatus === 'error' ? '這支影片無法嵌入播放' : '正在載入 YouTube 原曲…'}</p>
           </div>}
-          {videoFailed && <p className="karaoke-yt-error">已自動切換「內建旋律導唱」，仍可完整練習。你也可以貼上其他影片網址。</p>}
+          {videoFailed && <p className="karaoke-yt-error">已自動切換「內建旋律導唱」，仍可完整練習。</p>}
           {needsPlayTap && <button type="button" className="karaoke-desktop-play-overlay" onClick={onRequestPlay}>
             <span><GameIcon name="play" size={30} /></span>
             <b>點一下開始播放</b>
@@ -176,9 +162,7 @@ export function KaraokeDesktopStage({
           </button>}
         </div>
         <div className="karaoke-player-meta">
-          <span className={`karaoke-source-badge ${videoSource === 'custom' ? 'custom' : ''}`}>
-            {videoSource === 'custom' ? <><GameIcon name="video" size={12} /> 自訂影片</> : <><GameIcon name="play" size={12} /> 內建 MV</>}
-          </span>
+          <span className="karaoke-source-badge"><GameIcon name="play" size={12} /> 內建 MV</span>
           <span className="karaoke-player-status">{statusText}</span>
           <span className="karaoke-player-channel">{song.channel}</span>
           <a
@@ -190,19 +174,6 @@ export function KaraokeDesktopStage({
         </div>
 
         <KaraokeSyncBar offset={offset} onNudgeOffset={onNudgeOffset} onApplyOffset={onApplyOffset} />
-
-        <KaraokeSourcePanel
-          open={sourcePanelOpen}
-          onToggle={onToggleSourcePanel}
-          onSubmit={onApplyCustomVideo}
-          customInput={customInput}
-          onCustomInput={onCustomInput}
-          customError={customError}
-          onSeekToLine={onSeekToLine}
-          onAlignToFirstLine={onAlignToFirstLine}
-          fallback={fallback}
-          onToggleFallback={onToggleFallback}
-        />
       </div>
 
       <KaraokeLyricsStage

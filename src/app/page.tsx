@@ -57,6 +57,7 @@ import { findIslandShop } from '../data/islandShops';
 import { OMIKUJI_COST } from '../data/culture/omikuji';
 import { useCultureProgress } from '../features/culture/hooks/useCultureProgress';
 import { useOnboardingRecommendation } from '../features/onboarding/hooks/useOnboardingRecommendation';
+import { readRouteCtaDismissedDate, writeRouteCtaDismissedDate } from '../features/onboarding/persistence/onboardingStorage';
 import { selectNextRouteIsland } from '../features/onboarding/selectors/nextRouteIsland';
 import type { OnboardingAnswers } from '../features/onboarding/types';
 import { LATEST_CHANGELOG_VERSION } from '../data/changelog';
@@ -152,6 +153,7 @@ export default function Home() {
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [onboardingMode, setOnboardingMode] = useState<'plan' | 'tour'>('plan');
   const [onboardingDone, setOnboardingDone] = useState(false);
+  const [ctaDismissedDate, setCtaDismissedDate] = useState('');
   const { recommendation, ready: recommendationReady, save: saveRecommendation } = useOnboardingRecommendation();
   const [secretUnlocked, setSecretUnlocked] = useState(false);
   const [walkShrineModal, setWalkShrineModal] = useState<'omamori' | 'ema' | 'omikuji' | null>(null);
@@ -291,6 +293,7 @@ export default function Home() {
     return groups.filter((group) => group.items.length > 0);
   }, [isIslandLocked]);
   const walkIsland = walkIslandId ? islands.find((island) => island.id === walkIslandId) ?? null : null;
+  const isWalking = Boolean(walkIsland || kyotoSandboxOpen);
   const walkVisitedCount = walkIsland ? walkIsland.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length : 0;
   const question = dailyQuestions[dailyIndex(today || localDate())];
   const overlayOpen = dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || onboardingOpen || installHintOpen || devCodeOpen || Boolean(shopIslandId) || Boolean(walkShrineModal) || karutaActive;
@@ -426,6 +429,7 @@ export default function Home() {
   useEffect(() => {
     const date = localDate();
     setToday(date);
+    setCtaDismissedDate(readRouteCtaDismissedDate());
     try {
       const storedDaily = localStorage.getItem('jli-daily-mystery');
       const previous = storedDaily ? { ...emptyDaily, ...JSON.parse(storedDaily) } as DailyState : emptyDaily;
@@ -573,6 +577,12 @@ export default function Home() {
       /* 無痕模式忽略 */
     }
   }, []);
+
+  const dismissRouteCta = useCallback(() => {
+    const date = today || localDate();
+    setCtaDismissedDate(date);
+    writeRouteCtaDismissedDate(date);
+  }, [today]);
 
   const clearWalkTimers = useCallback(() => {
     walkTimers.current.forEach((timer) => window.clearTimeout(timer));
@@ -841,7 +851,7 @@ export default function Home() {
     if (kind === 'outfit' && isOutfitValue(value)) setAppearance({ ...appearance, outfit: value });
   };
 
-  return <main className="home-shell">
+  return <main className={`home-shell${navCollapsed ? ' nav-collapsed' : ''}`}>
     {mobileBoot === 'welcome' && <div className="mobile-welcome" role="dialog" aria-modal="true" aria-labelledby="mobile-welcome-title">
       <Image src={brandIcon} alt="太陽島ポカポカ品牌徽章" className="mobile-welcome-logo" priority />
       <p className="eyebrow">JAPANESE ISLAND ADVENTURE</p>
@@ -978,6 +988,7 @@ export default function Home() {
     </header>
 
     {worldReady && recommendationReady && <RouteCtaBar
+      variant="flow"
       recommendation={recommendation}
       targetIslandId={todayRouteIslandId}
       showPlanEntry={onboardingDone && !recommendation}
@@ -1010,6 +1021,15 @@ export default function Home() {
             label="群島虛擬搖桿：拖曳移動冒險者"
           />
         </>}
+        {worldReady && recommendationReady && !isWalking && !current && !overlayOpen && !(today && ctaDismissedDate === today) && <RouteCtaBar
+          variant="overlay"
+          recommendation={recommendation}
+          targetIslandId={todayRouteIslandId}
+          showPlanEntry={onboardingDone && !recommendation}
+          onStart={() => { if (todayRouteIslandId) goToIsland(todayRouteIslandId); }}
+          onPlan={openPlanner}
+          onDismiss={dismissRouteCta}
+        />}
       </section>
       {current && <aside className="panel island-preview">
         <button className="preview-close" aria-label="收合島嶼詳情，回到全地圖俯瞰" title="收合" onClick={clearSelection}>×</button>

@@ -1,11 +1,10 @@
 'use client';
 
 /**
- * 播放與時間軸控制列：桌面播放列、歌詞時間軸微調、影片來源面板，
+ * 播放與時間軸控制列：桌面播放列、歌詞時間軸微調，
  * 以及手機版工具列與微調抽屜。所有播放動作都由 KaraokeGame 傳入。
  */
 
-import type { FormEvent } from 'react';
 import { GameIcon } from '../../ui/GameIcons';
 import type { KaraokeSong } from '../../../data/karaokeSongs';
 import { formatOffset } from './karaokeChart';
@@ -20,6 +19,8 @@ export function KaraokeNowPlaying({
   playing,
   showFurigana,
   onToggleFurigana,
+  fallback,
+  onToggleFallback,
   onStop,
 }: {
   song: KaraokeSong;
@@ -30,6 +31,8 @@ export function KaraokeNowPlaying({
   playing: boolean;
   showFurigana: boolean;
   onToggleFurigana: () => void;
+  fallback: boolean;
+  onToggleFallback: () => void;
   onStop: () => void;
 }) {
   return <div className="karaoke-now-playing">
@@ -42,6 +45,7 @@ export function KaraokeNowPlaying({
       <button type="button" className={mode === 'rhythm' ? 'is-on' : ''} onClick={() => onSwitchMode('rhythm')}><GameIcon name="music" size={13} /> 音遊</button>
       <button type="button" onClick={onTogglePlayback}>{playing ? '⏸ 暫停' : '▶ 播放'}</button>
       <button type="button" onClick={onToggleFurigana}>{showFurigana ? '隱藏假名' : '顯示假名'}</button>
+      <button type="button" className={fallback ? 'is-on' : ''} onClick={onToggleFallback}><GameIcon name="music" size={13} /> 內建導唱</button>
       <button type="button" onClick={onStop}>⏹ 停止練唱</button>
     </div>
   </div>;
@@ -85,56 +89,6 @@ export function KaraokeMobileSyncBar({
     <button type="button" onClick={() => onNudgeOffset(1)} title="讓歌詞延後 1 秒出現">1s ⏩</button>
     <button type="button" className="karaoke-sync-reset" onClick={() => onApplyOffset(0)} title="偏移歸零" aria-label="偏移歸零">↺</button>
   </div>;
-}
-
-export function KaraokeSourcePanel({
-  open,
-  onToggle,
-  onSubmit,
-  customInput,
-  onCustomInput,
-  customError,
-  onSeekToLine,
-  onAlignToFirstLine,
-  fallback,
-  onToggleFallback,
-}: {
-  open: boolean;
-  onToggle: (open: boolean) => void;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
-  customInput: string;
-  onCustomInput: (value: string) => void;
-  customError: string;
-  onSeekToLine: (index: number) => void;
-  onAlignToFirstLine: () => void;
-  fallback: boolean;
-  onToggleFallback: () => void;
-}) {
-  return <details
-    className="karaoke-source-panel"
-    open={open}
-    onToggle={(event) => onToggle(event.currentTarget.open)}
-  >
-    <summary className="inline-flex items-center gap-1"><GameIcon name="gear" size={13} />更換影片 ID／貼上自訂 YouTube 網址</summary>
-    <form className="karaoke-source-form" onSubmit={onSubmit}>
-      <input
-        value={customInput}
-        onChange={(event) => onCustomInput(event.target.value)}
-        placeholder="https://www.youtube.com/watch?v=... 或 11 碼 Video ID"
-        aria-label="自訂 YouTube 影片網址"
-      />
-      <button type="submit">套用</button>
-    </form>
-    {customError && <p className="karaoke-source-error">{customError}</p>}
-    <div className="karaoke-source-toggles">
-      <button type="button" onClick={() => onSeekToLine(0)}>⏪ 回到教學段開頭</button>
-      <button type="button" onClick={onAlignToFirstLine}><GameIcon name="target" size={13} /> 以目前播放時間對齊第一句</button>
-      <button type="button" className={fallback ? 'is-on' : ''} onClick={onToggleFallback}>
-        <GameIcon name="music" size={13} /> 內建旋律導唱 {fallback ? '開' : '關'}
-      </button>
-    </div>
-    <p className="karaoke-source-note">時間軸以內建影片的官方字幕／同步歌詞標記；換成其他版本或翻唱時，播到副歌第一句的瞬間按「對齊第一句」，或用上方「歌詞時間軸微調」逐格校正，校準值會自動記住。</p>
-  </details>;
 }
 
 export function KaraokeMobileToolbar({
