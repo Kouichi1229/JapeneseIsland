@@ -378,7 +378,7 @@
 .kc-branch{fill:none;stroke:#4b3a2a;stroke-width:3;stroke-linecap:round;opacity:.7}
 .kc-leaves{fill:#4f6b4a;opacity:.75}
 .kc-petals{fill:#c4586b;opacity:.8}
-.kc-motif{font-size:25px;font-weight:900;fill:#fff7e6;font-family:serif}
+.kc-motif{font-size:25px;font-weight:900;fill:#fff7e6;font-family:var(--font-jp)}
 .kc-seal{font-size:12px;font-weight:900;fill:var(--kc-band)}
 /* === Landscape handheld HUD === */
 .mobile-action{display:none;position:absolute;z-index:16;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:linear-gradient(135deg,#f2c14e,#e08a3c);color:#3a2f26;font-size:22px;font-weight:900;box-shadow:0 8px 20px rgba(0,0,0,.3);align-items:center;justify-content:center;flex-direction:column;gap:0;touch-action:none}
@@ -482,8 +482,8 @@
 .canal-npc-bubble.easter{border-color:#ffd98a;background:rgba(255,248,225,.97);color:#5a3c12}
 .canal-pose-face{display:inline-block;padding:1px 5px;border-radius:8px;background:rgba(255,255,255,.82);color:#c2417a;font-size:12px;font-weight:900;letter-spacing:.14em;white-space:nowrap;box-shadow:0 2px 8px #00000022}
 .passport-main>strong.passport-brand-line{align-items:baseline;gap:8px}
-.passport-main>strong.passport-brand-line .passport-brand-name{font-size:16px;font-weight:900;color:#2f4b52;letter-spacing:.06em}
-.passport-main>strong.passport-brand-line .passport-brand-kana{font-size:10px;font-weight:800;color:#8b6424;letter-spacing:.16em}
+.passport-main>strong.passport-brand-line .passport-brand-name{font-family:var(--font-jp);font-size:16px;font-weight:900;color:#2f4b52;letter-spacing:.06em}
+.passport-main>strong.passport-brand-line .passport-brand-kana{font-family:var(--font-jp);font-size:10px;font-weight:800;color:#8b6424;letter-spacing:.16em}
 .passport-main>strong.passport-brand-line .passport-brand-tagline{font-size:11px;font-weight:800;color:#5f7a74;letter-spacing:.06em}
 .passport-level{font-size:12px;font-weight:800;color:#3c4e4b}
 .passport-level span{font-size:12px;font-weight:700;color:#8b6424}
@@ -940,7 +940,7 @@
 .omikuji-result-label[lang="ja"],
 .omikuji-poem-ja[lang="ja"],
 .omikuji-study-ja[lang="ja"],
-.omikuji-tie-chip[lang="ja"]{font-family:'Noto Sans JP','Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif}
+.omikuji-tie-chip[lang="ja"]{font-family:var(--font-jp)}
 .omikuji-unlucky-tip{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#eef6ff;color:#3b5a72;font-size:.76rem;line-height:1.6}
 .omikuji-result-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
 .omikuji-tied-note{margin:10px 0 0;font-size:.76rem;font-weight:800;color:#0f766e}

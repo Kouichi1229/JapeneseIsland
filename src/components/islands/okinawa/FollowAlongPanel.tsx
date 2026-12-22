@@ -206,6 +206,6 @@ export default function FollowAlongPanel({
       <button type="button" onClick={retryFromFallback} className="okinawa-chip mt-2">{copy.follow.backToRetry}</button>
     </div>}
 
-    <p className="mt-3 text-right text-[10px] font-bold tracking-wider text-[#9b8064]">{copy.hud.voiceCredit}</p>
+    <p className="font-jp mt-3 text-right text-[10px] font-bold tracking-wider text-[#9b8064]">{copy.hud.voiceCredit}</p>
   </div>;
 }

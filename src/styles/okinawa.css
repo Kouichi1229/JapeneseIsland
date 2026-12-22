@@ -6,11 +6,11 @@
   overflow: hidden;
   background: linear-gradient(180deg, #bfe3ef 0%, #e8f6fa 52%, #f6e7c9 100%);
   color: #3d2b1f;
-  font-family: "Noto Sans TC", "Noto Sans JP", system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .okinawa-page[data-locale="en"] {
-  font-family: "Noto Sans JP", system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .okinawa-stage {
@@ -198,6 +198,7 @@
   z-index: 15;
   right: 12px;
   bottom: 7px;
+  font-family: var(--font-jp);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;

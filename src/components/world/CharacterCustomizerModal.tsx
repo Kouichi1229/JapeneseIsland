@@ -35,6 +35,7 @@ import { usePageHidden } from '../../hooks/usePageVisibility';
 import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
 import { SceneResourceCleanup, guardWebGLContext } from '../../utils/threeResources';
 import { GameIcon } from '../ui/GameIcons';
+import { useI18n } from '../../i18n';
 
 /** 展示台背景調色：base 為主要底色，glow／rim 疊出柔和光暈與邊緣。 */
 const STAGE_THEMES = [
@@ -245,6 +246,7 @@ function PreviewStage({
   stageTheme: (typeof STAGE_THEMES)[number];
   onStageThemeChange: (id: StageThemeId) => void;
 }) {
+  const { t } = useI18n();
   const pageHidden = usePageHidden();
   const spin = useRef({ current: 0, target: 0 });
   const dragging = useRef(false);
@@ -310,19 +312,19 @@ function PreviewStage({
       })}
       <ContactShadows position={[0, 0.005, 0]} opacity={0.35} scale={2.4} blur={2.4} far={1.2} resolution={256} color="#33422c" />
     </Canvas>
-    <div className="character-stage-swatches absolute left-2 top-1/2 z-[3] flex -translate-y-1/2 flex-col items-center gap-1.5 rounded-full bg-white/70 px-1 py-2 shadow-[0_2px_8px_#3e363922] backdrop-blur-[3px]" role="group" aria-label="展示台背景色調" onPointerDown={(event) => event.stopPropagation()}>
+    <div className="character-stage-swatches absolute left-2 top-1/2 z-[3] flex -translate-y-1/2 flex-col items-center gap-1.5 rounded-full bg-white/70 px-1 py-2 shadow-[0_2px_8px_#3e363922] backdrop-blur-[3px]" role="group" aria-label={t('展示台背景色調')} onPointerDown={(event) => event.stopPropagation()}>
       {STAGE_THEMES.map((theme) => <button
         key={theme.id}
         type="button"
-        title={`${theme.label}背景`}
-        aria-label={`${theme.label}背景`}
+        title={t('{name}背景', { name: t(theme.label) })}
+        aria-label={t('{name}背景', { name: t(theme.label) })}
         aria-pressed={stageTheme.id === theme.id}
         className={`character-stage-swatch h-4 w-4 shrink-0 rounded-full border-2 border-[#4a3525]/30 p-0 transition-transform hover:scale-110 sm:h-[18px] sm:w-[18px] ${stageTheme.id === theme.id ? 'ring-2 ring-[#b8844f] ring-offset-1 ring-offset-white' : ''}`}
         style={{ background: theme.base }}
         onClick={() => onStageThemeChange(theme.id)}
       />)}
     </div>
-    <span className="character-stage-hint">↔ 拖曳自由旋轉 360°，手機觸控更跟手</span>
+    <span className="character-stage-hint">{t('↔ 拖曳自由旋轉 360°，手機觸控更跟手')}</span>
   </div>;
 }
 
@@ -362,6 +364,7 @@ export default function CharacterCustomizerModal({
   equippedHandProp = '',
   onEquipHandProp,
 }: CharacterCustomizerModalProps) {
+  const { t } = useI18n();
   const mobile = useMobileViewport();
   const [tab, setTab] = useState<'wardrobe' | 'souvenirs'>('wardrobe');
   const [wardrobeTab, setWardrobeTab] = useState<'hair' | 'face' | 'headwear' | 'outfit' | 'pet' | 'handprop'>('hair');
@@ -477,12 +480,12 @@ export default function CharacterCustomizerModal({
   };
 
   const wardrobeTabs = [
-    { id: 'hair' as const, icon: 'scissors' as const, label: '髮型與髮色' },
-    { id: 'face' as const, icon: 'face' as const, label: '五官臉型' },
-    { id: 'headwear' as const, icon: 'hat' as const, label: '頭飾' },
-    { id: 'outfit' as const, icon: 'yukata' as const, label: '服裝' },
-    { id: 'pet' as const, icon: 'paw' as const, label: '小跟班' },
-    { id: 'handprop' as const, icon: 'gift' as const, label: '手持物' },
+    { id: 'hair' as const, icon: 'scissors' as const, label: t('髮型與髮色') },
+    { id: 'face' as const, icon: 'face' as const, label: t('五官臉型') },
+    { id: 'headwear' as const, icon: 'hat' as const, label: t('頭飾') },
+    { id: 'outfit' as const, icon: 'yukata' as const, label: t('服裝') },
+    { id: 'pet' as const, icon: 'paw' as const, label: t('小跟班') },
+    { id: 'handprop' as const, icon: 'gift' as const, label: t('手持物') },
   ];
 
   return <div className="daily-modal-backdrop customizer-backdrop" role="presentation" onClick={onClose}>
@@ -510,14 +513,14 @@ export default function CharacterCustomizerModal({
 
         <div className="customizer-panel-column">
         <div className="customizer-meta">
-          <span className="inline-flex items-center gap-1"><GameIcon name="coin" size={15} />{progress.coins} 金幣</span>
-          <span className="inline-flex items-center gap-1"><GameIcon name="yukata" size={15} />已解鎖 {progress.unlockedCosmetics.length} / {COSMETIC_ITEMS.length} 件</span>
-          <span className="inline-flex items-center gap-1"><GameIcon name="gift" size={15} />名產 {souvenirOwned} / {souvenirTotal}</span>
+          <span className="inline-flex items-center gap-1"><GameIcon name="coin" size={15} />{progress.coins} {t('金幣')}</span>
+          <span className="inline-flex items-center gap-1"><GameIcon name="yukata" size={15} />{t('已解鎖')} {progress.unlockedCosmetics.length} / {COSMETIC_ITEMS.length} {t('件')}</span>
+          <span className="inline-flex items-center gap-1"><GameIcon name="gift" size={15} />{t('名產')} {souvenirOwned} / {souvenirTotal}</span>
         </div>
 
         <div className="customizer-tabs" role="tablist">
-          <button type="button" role="tab" aria-selected={tab === 'wardrobe'} className={`customizer-tab ${tab === 'wardrobe' ? 'active' : ''}`} onClick={() => setTab('wardrobe')}><GameIcon name="bag" size={16} />衣櫃與配件</button>
-          <button type="button" role="tab" aria-selected={tab === 'souvenirs'} className={`customizer-tab ${tab === 'souvenirs' ? 'active' : ''}`} onClick={() => setTab('souvenirs')}><GameIcon name="gift" size={16} />和風伴手禮圖鑑冊（{souvenirOwned} / {souvenirTotal}）</button>
+          <button type="button" role="tab" aria-selected={tab === 'wardrobe'} className={`customizer-tab ${tab === 'wardrobe' ? 'active' : ''}`} onClick={() => setTab('wardrobe')}><GameIcon name="bag" size={16} />{t('衣櫃與配件')}</button>
+          <button type="button" role="tab" aria-selected={tab === 'souvenirs'} className={`customizer-tab ${tab === 'souvenirs' ? 'active' : ''}`} onClick={() => setTab('souvenirs')}><GameIcon name="gift" size={16} />{t('和風伴手禮圖鑑冊（{owned} / {total}）', { owned: souvenirOwned, total: souvenirTotal })}</button>
         </div>
 
         {tab === 'wardrobe' && <div className="customizer-category-tabs" role="tablist" aria-label="換裝分類">
@@ -529,7 +532,7 @@ export default function CharacterCustomizerModal({
             className={`customizer-category-tab ${wardrobeTab === item.id ? 'active' : ''}`}
             onClick={() => setWardrobeTab(item.id)}
           >
-            <GameIcon name={item.icon} size={15} />{item.label}
+            <GameIcon name={item.icon} size={15} />{t(item.label)}
           </button>)}
         </div>}
 
@@ -543,14 +546,14 @@ export default function CharacterCustomizerModal({
                     key={item.value}
                     selected={appearance.hairStyle === item.value}
                     locked={!unlocked}
-                    label={item.label}
-                    hint={item.unlockHint}
+                    label={t(item.label)}
+                    hint={item.unlockHint ? t(item.unlockHint) : undefined}
                     thumbnail={<HairPreviewSvg hairId={item.value} hairColor={hairColorHex} />}
                     onClick={() => unlocked && isHairstyleValue(item.value) && update({ ...appearance, hairStyle: item.value })}
                   />;
                 })}
               </div>
-              <p className="mt-1 text-[11px] font-medium text-stone-500">8 款基礎髮型自由搭配；4 款任務限定髮型完成任務並寫入存檔後解鎖。</p>
+              <p className="mt-1 text-[11px] font-medium text-stone-500">{t('8 款基礎髮型自由搭配；4 款任務限定髮型完成任務並寫入存檔後解鎖。')}</p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold text-stone-600">髮色</span>
                 {HAIR_COLOR_OPTIONS.map((item) => <button
@@ -559,7 +562,7 @@ export default function CharacterCustomizerModal({
                   className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold transition ${appearance.hairColor === item.value ? 'border-amber-500 bg-amber-50 text-amber-800' : 'border-stone-300 bg-white/70 text-stone-600'}`}
                   onClick={() => isHairColorValue(item.value) && update({ ...appearance, hairColor: item.value })}
                 >
-                  <span className="h-4 w-4 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,.18)]" style={{ background: item.hex }} />{item.label}
+                  <span className="h-4 w-4 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,.18)]" style={{ background: item.hex }} />{t(item.label)}
                 </button>)}
               </div>
             </div>}
@@ -574,7 +577,7 @@ export default function CharacterCustomizerModal({
                   aria-pressed={appearance.skinTone === item.value}
                   onClick={() => update({ ...appearance, skinTone: item.value })}
                 >
-                  <span className="h-4 w-4 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,.18)]" style={{ background: item.hex }} />{item.label}
+                  <span className="h-4 w-4 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,.18)]" style={{ background: item.hex }} />{t(item.label)}
                 </button>)}
               </div>
 
@@ -584,7 +587,7 @@ export default function CharacterCustomizerModal({
                   key={item.value}
                   wide
                   selected={appearance.eyeStyle === item.value}
-                  label={item.label}
+                  label={t(item.label)}
                   thumbnail={<EyeStyleThumb index={item.value - 1} />}
                   onClick={() => update({ ...appearance, eyeStyle: item.value })}
                 />)}
@@ -595,7 +598,7 @@ export default function CharacterCustomizerModal({
                 {MOUTH_STYLE_OPTIONS.map((item) => <CosmeticCard
                   key={item.value}
                   selected={appearance.mouthStyle === item.value}
-                  label={item.label}
+                  label={t(item.label)}
                   thumbnail={<MouthStyleThumb style={item.value} />}
                   onClick={() => update({ ...appearance, mouthStyle: item.value })}
                 />)}
@@ -609,12 +612,12 @@ export default function CharacterCustomizerModal({
                   key={item.id}
                   selected={appearance.headwear === item.value}
                   locked={!unlocked}
-                  label={item.label}
-                  hint={item.unlockHint}
+                  label={t(item.label)}
+                  hint={item.unlockHint ? t(item.unlockHint) : undefined}
                   eventLimited={item.eventLimited}
                   thumbnail={item.id === 'headwear:apple-candy-hairpin'
                     ? <AppleCandyHairpinPreview />
-                    : <HeadwearPreviewSvg id={item.id} name={item.label} />}
+                    : <HeadwearPreviewSvg id={item.id} name={t(item.label)} />}
                   onClick={() => unlocked && isHeadwearValue(item.value) && update({ ...appearance, headwear: item.value })}
                 />;
               })}
@@ -627,8 +630,8 @@ export default function CharacterCustomizerModal({
                   key={item.id}
                   selected={appearance.outfit === item.value}
                   locked={!unlocked}
-                  label={item.label}
-                  hint={item.unlockHint}
+                  label={t(item.label)}
+                  hint={item.unlockHint ? t(item.unlockHint) : undefined}
                   eventLimited={item.eventLimited}
                   thumbnail={<CosmeticThumbnail kind="outfit" value={item.value} />}
                   onClick={() => unlocked && isOutfitValue(item.value) && update({ ...appearance, outfit: item.value })}
@@ -643,10 +646,10 @@ export default function CharacterCustomizerModal({
                   key={item.id}
                   selected={appearance.pet === item.value}
                   locked={!unlocked}
-                  label={item.label}
-                  hint={item.unlockHint}
+                  label={t(item.label)}
+                  hint={item.unlockHint ? t(item.unlockHint) : undefined}
                   eventLimited={item.eventLimited}
-                  thumbnail={<CompanionPreviewSvg id={item.id} name={item.label} />}
+                  thumbnail={<CompanionPreviewSvg id={item.id} name={t(item.label)} />}
                   onClick={() => unlocked && isPetValue(item.value) && update({ ...appearance, pet: item.value })}
                 />;
               })}
@@ -654,19 +657,19 @@ export default function CharacterCustomizerModal({
 
             {wardrobeTab === 'handprop' && <div className="customizer-option-row customizer-handprop-row flex overflow-x-auto gap-3 pb-2 snap-x">
               {([
-                { id: 'none', label: '空手（卸下）', hint: '目前裝備', level: 0 },
-                { id: 'yui_rail', label: 'ゆいレール列車', hint: '旅行島第 2 關獎勵', level: 2 },
-                { id: 'sanshin', label: '迷你三線琴', hint: '旅行島第 3 關獎勵', level: 3 },
-                { id: 'blue_seal_icecream', label: '雙球冰淇淋', hint: '旅行島第 4 關獎勵', level: 4 },
-                { id: 'shisa_figurine', label: 'Q版石獅子', hint: '旅行島第 6 關獎勵', level: 6 },
+                { id: 'none', label: t('空手（卸下）'), hint: t('目前裝備'), level: 0 },
+                { id: 'yui_rail', label: 'ゆいレール列車', hint: t('旅行島第 {level} 關獎勵', { level: 2 }), level: 2 },
+                { id: 'sanshin', label: t('迷你三線琴'), hint: t('旅行島第 {level} 關獎勵', { level: 3 }), level: 3 },
+                { id: 'blue_seal_icecream', label: t('雙球冰淇淋'), hint: t('旅行島第 {level} 關獎勵', { level: 4 }), level: 4 },
+                { id: 'shisa_figurine', label: t('Q版石獅子'), hint: t('旅行島第 {level} 關獎勵', { level: 6 }), level: 6 },
               ] as { id: HandPropIconId; label: string; hint: string; level: number }[]).map((item) => {
                 const unlocked = item.id === 'none' || okinawaUnlocked.includes(item.id);
                 return <CosmeticCard
                   key={item.id}
                   selected={item.id === 'none' ? !equippedHandProp : item.id === equippedHandProp}
                   locked={!unlocked}
-                  label={item.label}
-                  hint={unlocked ? (item.id === 'none' ? '目前裝備' : '已解鎖・點擊裝備') : item.hint}
+                  label={t(item.label)}
+                  hint={unlocked ? (item.id === 'none' ? t('目前裝備') : t('已解鎖・點擊裝備')) : item.hint}
                   thumbnail={<HandPropIcon id={item.id} />}
                   onClick={() => {
                     if (!unlocked || !onEquipHandProp) return;

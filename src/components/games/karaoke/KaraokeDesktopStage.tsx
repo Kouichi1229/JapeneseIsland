@@ -6,6 +6,7 @@ import type { MutableRefObject, RefObject } from 'react';
 import { GameIcon } from '../../ui/GameIcons';
 import { parseFurigana, type KaraokeLine, type KaraokeSong } from '../../../data/karaokeSongs';
 import { FallingBoard } from './KaraokeFallingBoard';
+import { useI18n } from '../../../i18n';
 import { KaraokeLyricsStage } from './KaraokeLyricsStage';
 import { KaraokeNowPlaying, KaraokeSyncBar } from './KaraokeControls';
 import { VoiceCuePanel } from './KaraokeVoicePanel';
@@ -135,6 +136,7 @@ export function KaraokeDesktopStage({
   onSkipVoice: () => void;
   onRetryMic: () => void;
 }) {
+  const { t } = useI18n();
   return <div className="karaoke-stage">
     <KaraokeNowPlaying
       song={song}
@@ -158,25 +160,25 @@ export function KaraokeDesktopStage({
           <div ref={playerHostRef} className="karaoke-yt-host" />
           {playerStatus !== 'ready' && <div className="karaoke-yt-placeholder">
             <span>{playerStatus === 'error' ? <GameIcon name="warning" size={18} /> : <GameIcon name="video" size={18} />}</span>
-            <p>{playerStatus === 'error' ? '這支影片無法嵌入播放' : '正在載入 YouTube 原曲…'}</p>
+            <p>{playerStatus === 'error' ? t('這支影片無法嵌入播放') : t('正在載入 YouTube 原曲…')}</p>
           </div>}
-          {videoFailed && <p className="karaoke-yt-error">已自動切換「內建旋律導唱」，仍可完整練習。</p>}
+          {videoFailed && <p className="karaoke-yt-error">{t('已自動切換「內建旋律導唱」，仍可完整練習。')}</p>}
           {needsPlayTap && <button type="button" className="karaoke-desktop-play-overlay" onClick={onRequestPlay}>
             <span><GameIcon name="play" size={30} /></span>
-            <b>點一下開始播放</b>
-            <small>YouTube 已就緒，點擊後歌詞與判定會自動同步</small>
+            <b>{t('點一下開始播放')}</b>
+            <small>{t('YouTube 已就緒，點擊後歌詞與判定會自動同步')}</small>
           </button>}
         </div>
         <div className="karaoke-player-meta">
-          <span className="karaoke-source-badge"><GameIcon name="play" size={12} /> 內建 MV</span>
-          <span className="karaoke-player-status">{statusText}</span>
+          <span className="karaoke-source-badge"><GameIcon name="play" size={12} /> {t('內建 MV')}</span>
+          <span className="karaoke-player-status">{t(statusText)}</span>
           <span className="karaoke-player-channel">{song.channel}</span>
           <a
             className="karaoke-youtube"
             href={`https://www.youtube.com/watch?v=${videoId}`}
             target="_blank"
             rel="noreferrer noopener"
-          >在 YouTube 開啟</a>
+          >{t('在 YouTube 開啟')}</a>
         </div>
 
         <KaraokeSyncBar offset={offset} onNudgeOffset={onNudgeOffset} onApplyOffset={onApplyOffset} />
@@ -204,17 +206,17 @@ export function KaraokeDesktopStage({
     <div className={`karaoke-control-deck karaoke-falling-deck ${mode === 'rhythm' && combo >= 5 ? 'is-gold' : ''}`}>
       {mode === 'rhythm' ? <>
         <div className="karaoke-falling-head">
-          <strong className="inline-flex items-center gap-1"><GameIcon name="music" size={14} />下落式歌詞單字音 Game</strong>
-          <span>D / F / J 或 1 / 2 / 3 · 手機直接點軌道</span>
+          <strong className="inline-flex items-center gap-1"><GameIcon name="music" size={14} />{t('下落式歌詞單字音 Game')}</strong>
+          <span>{t('D / F / J 或 1 / 2 / 3 · 手機直接點軌道')}</span>
         </div>
         <div className="karaoke-falling-subtitle" aria-live="polite">
-          <span className="karaoke-falling-subtitle-tag">♪ 現在演唱</span>
+          <span className="karaoke-falling-subtitle-tag">{t('♪ 現在演唱')}</span>
           <p>
             {singingLine
               ? parseFurigana(singingLine.jp).map((segment, segmentIndex) => segment.ruby && showFurigana
                 ? <ruby key={segmentIndex}>{segment.text}<rt>{segment.ruby}</rt></ruby>
                 : <span key={segmentIndex}>{segment.text}</span>)
-              : <span className="karaoke-falling-subtitle-idle">準備中…下一句即將進場</span>}
+              : <span className="karaoke-falling-subtitle-idle">{t('準備中…下一句即將進場')}</span>}
           </p>
           {singingLine && <small>{singingLine.zh}</small>}
         </div>
@@ -228,7 +230,7 @@ export function KaraokeDesktopStage({
           lanePulse={lanePulse}
           onHitLane={onHitLane}
         />
-        <p className="karaoke-hint">每句只精選 1～2 個重音核心詞。卡片落到發光判定線時按下對應軌道：PERFECT（{windowLabel(PERFECT_WINDOW)}）金色光爆、GREAT（{windowLabel(GREAT_WINDOW)}）粉藍光圈；軌道上方的字幕條會同步顯示目前演唱的句子。擊中後歌詞立刻鍍金，整句全中觸發發光獎勵。</p>
+        <p className="karaoke-hint">{t('每句只精選 1～2 個重音核心詞。卡片落到發光判定線時按下對應軌道：PERFECT（{perfect}）金色光爆、GREAT（{great}）粉藍光圈；軌道上方的字幕條會同步顯示目前演唱的句子。擊中後歌詞立刻鍍金，整句全中觸發發光獎勵。', { perfect: windowLabel(PERFECT_WINDOW), great: windowLabel(GREAT_WINDOW) })}</p>
       </> : <>
         <VoiceCuePanel
           micStatus={micStatus}
@@ -248,6 +250,6 @@ export function KaraokeDesktopStage({
       </>}
     </div>
     {notice && <p className="karaoke-notice">{notice}</p>}
-    <p className="karaoke-hint karaoke-click-hint"><GameIcon name="bulb" size={13} /> 點擊任一句歌詞，YouTube 會立刻跳回該句開頭重播。</p>
+    <p className="karaoke-hint karaoke-click-hint"><GameIcon name="bulb" size={13} /> {t('點擊任一句歌詞，YouTube 會立刻跳回該句開頭重播。')}</p>
   </div>;
 }

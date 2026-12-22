@@ -7,6 +7,6 @@
    退回系統明朝體；繁中內容則固定使用 Noto Sans TC，並保留自託管「檔」字子集。 */
 :root{
   --font-tc:'JLI TC Hei Hint','JLI TC Hei Glyph','Noto Sans TC',var(--font-noto-tc),'PingFang TC','Microsoft JhengHei','Hiragino Sans TC','Noto Sans CJK TC','Source Han Sans TC','Hiragino Sans','Yu Gothic',system-ui,Arial,sans-serif;
-  --font-jp:'Noto Sans JP','Hiragino Kaku Gothic ProN','Yu Gothic','Hiragino Sans',var(--font-goshuin),'JLI TC Hei Hint','JLI TC Hei Glyph','Noto Sans TC',var(--font-noto-tc),'PingFang TC','Microsoft JhengHei','Noto Sans CJK JP',system-ui,Arial,sans-serif;
+  --font-jp:'Noto Sans JP','Hiragino Kaku Gothic ProN','Hiragino Sans','Yu Gothic','Noto Sans CJK JP','Noto Sans CJK TC','Noto Sans TC',var(--font-noto-tc),system-ui,Arial,sans-serif;
   --font-sans:var(--font-tc);
 }
