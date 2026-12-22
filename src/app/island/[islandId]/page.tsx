@@ -215,7 +215,7 @@ export default function IslandPage() {
   const baseIsland = islands.find((x) => x.id === islandId);
   const island = baseIsland ? localizeIsland(baseIsland, locale) : undefined;
   const localizedIslands = useMemo(() => localizeIslands(islands, locale), [locale]);
-  const [tab, setTab] = useState<'learn' | 'quiz' | 'openjlpt' | 'karuta' | 'paper-plane' | 'particle-game' | 'kana-chart' | 'kana-practice'>('learn');
+  const [tab, setTab] = useState<'learn' | 'quiz' | 'secret' | 'openjlpt' | 'karuta' | 'paper-plane' | 'particle-game' | 'kana-chart' | 'kana-practice'>('learn');
   const [practiceKana, setPracticeKana] = useState('あ');
   const [level, setLevel] = useState('all');
   const landscape = useLandscapeViewport();
@@ -376,6 +376,7 @@ export default function IslandPage() {
             className={`island-ls-tab ${tab === 'quiz' ? 'active' : ''}`}
             onClick={() => { playUiClick(); setTab('quiz'); setDirectoryOpen(false); }}
           ><GameIcon name="pencil" size={13} /> 隨堂測驗 ({masteredCount}/{quizzes.length})</button>
+          {islandId === 'verb-island' && <button type="button" role="tab" aria-selected={tab === 'secret'} className={`island-ls-tab ${tab === 'secret' ? 'active' : ''}`} onClick={() => { playUiClick(); setTab('secret'); setDirectoryOpen(false); }}><GameIcon name="sparkle" size={13} /> {t('變形秘笈')}</button>}
           {islandId === 'n1-challenge-island' && <button
             type="button"
             role="tab"
@@ -545,6 +546,7 @@ export default function IslandPage() {
       </button>}
     </nav>
 
+    {tab === 'secret' && islandId === 'verb-island' && <div className="paper-plane-stack"><VerbWarmupGuide /></div>}
     {tab === 'learn' && <>
       {islandId === 'verb-island' && <>
         <VerbWarmupGuide />
