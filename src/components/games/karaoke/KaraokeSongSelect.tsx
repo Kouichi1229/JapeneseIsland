@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * 選歌大廳：模式選擇、年代／級別篩選、曲目卡與自訂 YouTube 影片。
+ * 選歌大廳：模式選擇、年代／級別篩選與曲目卡。
  * 篩選後的清單由 KaraokeGame 計算後傳入，這裡不保存播放狀態。
  */
 
@@ -10,7 +10,6 @@ import { GameIcon } from '../../ui/GameIcons';
 import {
   KARAOKE_ERAS,
   KARAOKE_LEVELS,
-  karaokeSongs,
   type KaraokeEra,
   type KaraokeLevel,
   type KaraokeSong,
@@ -32,12 +31,6 @@ export function KaraokeSongSelect({
   filteredSongs,
   records,
   onStartSong,
-  libraryBaseId,
-  onLibraryBaseId,
-  libraryUrl,
-  onLibraryUrl,
-  libraryError,
-  onStartCustom,
 }: {
   notice: string;
   mode: PlayMode;
@@ -52,12 +45,6 @@ export function KaraokeSongSelect({
   filteredSongs: KaraokeSong[];
   records: KaraokeRecordMap;
   onStartSong: (song: KaraokeSong, mode: PlayMode) => void;
-  libraryBaseId: string;
-  onLibraryBaseId: (id: string) => void;
-  libraryUrl: string;
-  onLibraryUrl: (url: string) => void;
-  libraryError: string;
-  onStartCustom: () => void;
 }) {
   return <div className="karaoke-library">
     {notice && <p className="karaoke-notice">{notice}</p>}
@@ -132,26 +119,6 @@ export function KaraokeSongSelect({
         </article>;
       })}
       {!filteredSongs.length && <p className="karaoke-empty">這個條件組合還沒有練習曲，換個年代或級別看看吧！</p>}
-    </div>
-
-    <div className="karaoke-custom-card">
-      <div className="karaoke-custom-copy">
-        <b className="inline-flex items-center gap-1"><GameIcon name="video" size={13} />用自己的 YouTube 影片練唱</b>
-        <p>貼上任何 YouTube 網址（原曲、伴奏、翻唱皆可），沿用所選歌曲的歌詞時間軸；若影片版本不同，進場後用「時間軸校正」微調秒數。</p>
-      </div>
-      <div className="karaoke-custom-form">
-        <select value={libraryBaseId} onChange={(event) => onLibraryBaseId(event.target.value)} aria-label="歌詞對應曲目">
-          {karaokeSongs.map((entry) => <option key={entry.id} value={entry.id}>{entry.title}／{entry.artist}</option>)}
-        </select>
-        <input
-          value={libraryUrl}
-          onChange={(event) => onLibraryUrl(event.target.value)}
-          placeholder="https://www.youtube.com/watch?v=..."
-          aria-label="自訂 YouTube 網址"
-        />
-        <button type="button" onClick={onStartCustom}>▶ 用這支影片練唱</button>
-      </div>
-      {libraryError && <p className="karaoke-source-error">{libraryError}</p>}
     </div>
 
     <p className="karaoke-copyright">※ 曲庫以官方 YouTube 原曲同步播放，歌詞僅節錄副歌關鍵詞作為教學切片（不重製完整歌詞）；完整歌詞請點「▶ 原曲 MV」回 YouTube 觀賞。</p>

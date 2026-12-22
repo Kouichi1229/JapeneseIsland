@@ -17,10 +17,6 @@ export function formatTime(seconds: number) {
   return `${Math.floor(safe / 60)}:${String(safe % 60).padStart(2, '0')}`;
 }
 
-export function formatOffset(seconds: number) {
-  const rounded = Number(seconds.toFixed(1));
-  return `${rounded > 0 ? '+' : ''}${rounded.toFixed(1)}s`;
-}
 
 /** 依秒數找出目前歌詞行；超過最後一句時停在最後一句 */
 export function resolveLineIndex(lines: KaraokeLine[], seconds: number) {

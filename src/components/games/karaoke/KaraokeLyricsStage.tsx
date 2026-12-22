@@ -124,7 +124,6 @@ export function KaraokeLyricsStage({
   bursts,
   activeRef,
   currentTime,
-  offset,
   combo,
   segmentProgress,
 }: {
@@ -139,7 +138,6 @@ export function KaraokeLyricsStage({
   bursts: NoteBurst[];
   activeRef: RefObject<HTMLElement>;
   currentTime: number;
-  offset: number;
   combo: number;
   segmentProgress: number;
 }) {
@@ -150,7 +148,7 @@ export function KaraokeLyricsStage({
       </div>
       <span>
         第 {activeIndex + 1 > 0 ? activeIndex + 1 : '–'} / {song.lines.length} 句 · COMBO {combo}
-        {' · '}{formatTime(currentTime + offset)} / {formatTime(song.lines[song.lines.length - 1].endTime)}
+        {' · '}{formatTime(currentTime)} / {formatTime(song.lines[song.lines.length - 1].endTime)}
       </span>
     </div>
     <div className="karaoke-lyrics">

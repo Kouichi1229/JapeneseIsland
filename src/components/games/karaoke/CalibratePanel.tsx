@@ -44,7 +44,6 @@ export default function CalibratePanel() {
 
   const songRef = useRef<KaraokeSong | null>(song);
   const modeRef = useRef<PlayMode>('rhythm');
-  const offsetRef = useRef(0);
   const voiceLineIndexRef = useRef(0);
   const voiceSeekRef = useRef<VoiceSeekLock | null>(null);
   const finishRef = useRef<() => void>(() => undefined);
@@ -70,7 +69,6 @@ export default function CalibratePanel() {
     isMobile,
     songRef,
     modeRef,
-    offsetRef,
     voiceLineIndexRef,
     voiceSeekRef,
     finishRef,

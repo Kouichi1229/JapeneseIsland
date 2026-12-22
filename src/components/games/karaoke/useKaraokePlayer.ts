@@ -27,7 +27,6 @@ export function useKaraokePlayer({
   isMobile,
   songRef,
   modeRef,
-  offsetRef,
   voiceLineIndexRef,
   voiceSeekRef,
   finishRef,
@@ -38,7 +37,6 @@ export function useKaraokePlayer({
   isMobile: boolean;
   songRef: MutableRefObject<KaraokeSong | null>;
   modeRef: MutableRefObject<PlayMode>;
-  offsetRef: MutableRefObject<number>;
   voiceLineIndexRef: MutableRefObject<number>;
   voiceSeekRef: MutableRefObject<VoiceSeekLock | null>;
   finishRef: MutableRefObject<() => void>;
@@ -218,7 +216,7 @@ export function useKaraokePlayer({
               const first = current?.lines[lineIndex] ?? current?.lines[0];
               try {
                 if (first) {
-                  const target = Math.max(0, first.startTime - offsetRef.current - leadInFor(modeRef.current, current?.leadInSeconds));
+                  const target = Math.max(0, first.startTime - leadInFor(modeRef.current, current?.leadInSeconds));
                   created?.seekTo(target, true);
                   if (modeRef.current === 'voice') {
                     voiceSeekRef.current = { index: lineIndex, target, requestedAt: performance.now(), attempts: 0 };
@@ -249,7 +247,7 @@ export function useKaraokePlayer({
               setFallback(true);
               setBackingPaused(false);
               const first = songRef.current?.lines[0];
-              clockRef.current = { base: first ? Math.max(0, first.startTime - offsetRef.current - leadInFor(modeRef.current, songRef.current?.leadInSeconds)) : 0, startedAt: 0, running: false };
+              clockRef.current = { base: first ? Math.max(0, first.startTime - leadInFor(modeRef.current, songRef.current?.leadInSeconds)) : 0, startedAt: 0, running: false };
             },
           },
         });
@@ -260,7 +258,7 @@ export function useKaraokePlayer({
         setVideoFailed(true);
         setFallback(true);
         const first = songRef.current?.lines[0];
-        clockRef.current = { base: first ? Math.max(0, first.startTime - offsetRef.current - leadInFor(modeRef.current, songRef.current?.leadInSeconds)) : 0, startedAt: 0, running: false };
+        clockRef.current = { base: first ? Math.max(0, first.startTime - leadInFor(modeRef.current, songRef.current?.leadInSeconds)) : 0, startedAt: 0, running: false };
       });
 
     return () => {
@@ -269,7 +267,7 @@ export function useKaraokePlayer({
       try { created?.destroy(); } catch { /* ignore */ }
       host.innerHTML = '';
     };
-  }, [isMobile, screen, videoId, finishRef, modeRef, offsetRef, songRef, voiceLineIndexRef, voiceSeekRef]);
+  }, [isMobile, screen, videoId, finishRef, modeRef, songRef, voiceLineIndexRef, voiceSeekRef]);
 
   return {
     playerStatus,
