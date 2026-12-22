@@ -1725,9 +1725,9 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 11.7,
-        endTime: 19.8,
-        jp: '繋(つな)がれた右手(みぎて)は誰(だれ)よりも優(やさ)しく',
-        kana: 'つながれたみぎてはだれよりもやさしく',
+        endTime: 22.2,
+        jp: '繋(つな)がれた右手(みぎて)は誰(だれ)よりも優(やさ)しくほら',
+        kana: 'つながれたみぎてはだれよりもやさしくほら',
         zh: '被你牽著的右手，比任何人都溫柔',
         beats: 4,
         words: [
@@ -1740,10 +1740,10 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 21.6,
+        startTime: 22.35,
         endTime: 32.15,
-        jp: 'ほら この声(こえ)を受(う)け止(と)めている',
-        kana: 'ほらこのこえをうけとめている',
+        jp: 'この声(こえ)を受(う)け止(と)めている',
+        kana: 'このこえをうけとめている',
         zh: '看吧，你正接住這個聲音',
         beats: 4,
         words: [
