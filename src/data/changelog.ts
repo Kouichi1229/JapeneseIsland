@@ -24,6 +24,20 @@ export type ChangelogEntry = {
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: 'v2.4',
+    date: '2026-12-22',
+    title: '卡啦OK島大修 × 助詞小遊戲上線 × 全站字體統一',
+    highlights: [
+      '卡啦OK島 16 首定版：模式 A 示範煞車、導唱旋律音量、逐首歌詞斷點與秒數校正，唱對點亮文法。',
+      '助詞小遊戲（舞台劇場）上線：選錯助詞就看主角出糗，鯨魚擱淺、貓咪翻車，笑著記住は・が・に・で。',
+      '新手推薦路線與島嶼面板手機體驗升級，字體全站統一、日文不再缺字。',
+    ],
+    links: [
+      { label: '卡啦OK島', href: '/island/karaoke-island' },
+      { label: '助詞小遊戲', href: '/island/particle-island' },
+    ],
+  },
+  {
     version: 'v2.3',
     date: '2026-12-20',
     title: '神社 V2.0 八社實景沉浸參拜 × 限定和紙御朱印 × 全島手機掌機體驗升級',
