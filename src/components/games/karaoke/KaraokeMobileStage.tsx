@@ -52,6 +52,7 @@ export function KaraokeMobileStage({
   voiceScore,
   showFurigana,
   fallback,
+  offset,
   mobilePanel,
   notice,
   onStop,
@@ -61,6 +62,8 @@ export function KaraokeMobileStage({
   onToggleFurigana,
   onToggleFallback,
   onSeekToLine,
+  onNudgeOffset,
+  onApplyOffset,
   onRequestMobilePlay,
   onTogglePlayback,
   onHitLane,
@@ -98,6 +101,7 @@ export function KaraokeMobileStage({
   voiceScore: number;
   showFurigana: boolean;
   fallback: boolean;
+  offset: number;
   mobilePanel: 'none' | 'sync';
   notice: string;
   onStop: () => void;
@@ -107,6 +111,8 @@ export function KaraokeMobileStage({
   onToggleFurigana: () => void;
   onToggleFallback: () => void;
   onSeekToLine: (index: number) => void;
+  onNudgeOffset: (delta: number) => void;
+  onApplyOffset: (next: number) => void;
   onRequestMobilePlay: () => void;
   onTogglePlayback: () => void;
   onHitLane: (lane: number) => void;
@@ -131,6 +137,9 @@ export function KaraokeMobileStage({
       fallback={fallback}
       onToggleFallback={onToggleFallback}
       onSeekToLine={onSeekToLine}
+      offset={offset}
+      onNudgeOffset={onNudgeOffset}
+      onApplyOffset={onApplyOffset}
     />}
 
     <div className="karaoke-mobile-console">

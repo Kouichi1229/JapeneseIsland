@@ -7,7 +7,7 @@ import { GameIcon } from '../../ui/GameIcons';
 import { parseFurigana, type KaraokeLine, type KaraokeSong } from '../../../data/karaokeSongs';
 import { FallingBoard } from './KaraokeFallingBoard';
 import { KaraokeLyricsStage } from './KaraokeLyricsStage';
-import { KaraokeNowPlaying } from './KaraokeControls';
+import { KaraokeNowPlaying, KaraokeSyncBar } from './KaraokeControls';
 import { VoiceCuePanel } from './KaraokeVoicePanel';
 import { GREAT_WINDOW, PERFECT_WINDOW } from './karaokeChart';
 import type {
@@ -38,6 +38,7 @@ export function KaraokeDesktopStage({
   statusText,
   playing,
   currentTime,
+  offset,
   activeIndex,
   lineProgress,
   segmentProgress,
@@ -68,6 +69,8 @@ export function KaraokeDesktopStage({
   onTogglePlayback,
   onToggleFurigana,
   onStop,
+  onNudgeOffset,
+  onApplyOffset,
   onRequestPlay,
   onSeekToLine,
   onToggleFallback,
@@ -87,6 +90,7 @@ export function KaraokeDesktopStage({
   statusText: string;
   playing: boolean;
   currentTime: number;
+  offset: number;
   activeIndex: number;
   lineProgress: number;
   segmentProgress: number;
@@ -117,6 +121,8 @@ export function KaraokeDesktopStage({
   onTogglePlayback: () => void;
   onToggleFurigana: () => void;
   onStop: () => void;
+  onNudgeOffset: (delta: number) => void;
+  onApplyOffset: (next: number) => void;
   onRequestPlay: () => void;
   onSeekToLine: (index: number) => void;
   onToggleFallback: () => void;
@@ -166,6 +172,8 @@ export function KaraokeDesktopStage({
             rel="noreferrer noopener"
           >在 YouTube 開啟</a>
         </div>
+
+        <KaraokeSyncBar offset={offset} onNudgeOffset={onNudgeOffset} onApplyOffset={onApplyOffset} />
       </div>
 
       <KaraokeLyricsStage
@@ -180,6 +188,7 @@ export function KaraokeDesktopStage({
         bursts={bursts}
         activeRef={activeLineRef}
         currentTime={currentTime}
+        offset={offset}
         combo={combo}
         segmentProgress={segmentProgress}
       />

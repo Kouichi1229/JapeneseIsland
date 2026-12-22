@@ -1,12 +1,13 @@
 'use client';
 
 /**
- * 播放控制列：桌面播放列、手機版工具列與工具抽屜。
- * 所有播放動作都由 KaraokeGame 傳入。
+ * 播放與時間軸控制列：桌面播放列、歌詞時間軸微調，
+ * 以及手機版工具列與微調抽屜。所有播放動作都由 KaraokeGame 傳入。
  */
 
 import { GameIcon } from '../../ui/GameIcons';
 import type { KaraokeSong } from '../../../data/karaokeSongs';
+import { formatOffset } from './karaokeChart';
 import type { PlayMode } from './karaokeTypes';
 
 export function KaraokeNowPlaying({
@@ -50,6 +51,46 @@ export function KaraokeNowPlaying({
   </div>;
 }
 
+export function KaraokeSyncBar({
+  offset,
+  onNudgeOffset,
+  onApplyOffset,
+}: {
+  offset: number;
+  onNudgeOffset: (delta: number) => void;
+  onApplyOffset: (next: number) => void;
+}) {
+  return <div className="karaoke-sync-bar" role="group" aria-label="歌詞時間軸微調">
+    <span className="karaoke-sync-label inline-flex items-center gap-1"><GameIcon name="clock" size={12} />歌詞時間軸微調</span>
+    <button type="button" onClick={() => onNudgeOffset(-1)} title="讓歌詞提前 1 秒出現">⏪ 歌詞提前 1s</button>
+    <button type="button" onClick={() => onNudgeOffset(-0.2)} title="讓歌詞提前 0.2 秒出現">⏪ -0.2s</button>
+    <output className="karaoke-sync-value" aria-live="polite">偏移: {formatOffset(offset)}</output>
+    <button type="button" onClick={() => onNudgeOffset(0.2)} title="讓歌詞延後 0.2 秒出現">+0.2s ⏩</button>
+    <button type="button" onClick={() => onNudgeOffset(1)} title="讓歌詞延後 1 秒出現">歌詞延後 1s ⏩</button>
+    <button type="button" className="karaoke-sync-reset" onClick={() => onApplyOffset(0)} title="偏移歸零" aria-label="偏移歸零">↺</button>
+  </div>;
+}
+
+export function KaraokeMobileSyncBar({
+  offset,
+  onNudgeOffset,
+  onApplyOffset,
+}: {
+  offset: number;
+  onNudgeOffset: (delta: number) => void;
+  onApplyOffset: (next: number) => void;
+}) {
+  return <div className="karaoke-sync-bar" role="group" aria-label="歌詞時間軸微調">
+    <span className="karaoke-sync-label inline-flex items-center gap-1"><GameIcon name="clock" size={12} />時間軸</span>
+    <button type="button" onClick={() => onNudgeOffset(-1)} title="讓歌詞提前 1 秒出現">⏪ 1s</button>
+    <button type="button" onClick={() => onNudgeOffset(-0.2)} title="讓歌詞提前 0.2 秒出現">⏪ 0.2s</button>
+    <output className="karaoke-sync-value" aria-live="polite">{formatOffset(offset)}</output>
+    <button type="button" onClick={() => onNudgeOffset(0.2)} title="讓歌詞延後 0.2 秒出現">0.2s ⏩</button>
+    <button type="button" onClick={() => onNudgeOffset(1)} title="讓歌詞延後 1 秒出現">1s ⏩</button>
+    <button type="button" className="karaoke-sync-reset" onClick={() => onApplyOffset(0)} title="偏移歸零" aria-label="偏移歸零">↺</button>
+  </div>;
+}
+
 export function KaraokeMobileToolbar({
   onStop,
   mobilePanel,
@@ -74,7 +115,7 @@ export function KaraokeMobileToolbar({
       className={`karaoke-mobile-chip ${mobilePanel === 'sync' ? 'is-on' : ''}`}
       aria-expanded={mobilePanel === 'sync'}
       onClick={onToggleSync}
-    ><GameIcon name="clock" size={13} /> 工具</button>
+    ><GameIcon name="clock" size={13} /> 微調</button>
     <div className="karaoke-mobile-modes">
       <button type="button" className={mode === 'voice' ? 'is-on' : ''} onClick={() => onSwitchMode('voice')} disabled={!speechSupported}><GameIcon name="mic" size={13} /> 朗讀</button>
       <button type="button" className={mode === 'rhythm' ? 'is-on' : ''} onClick={() => onSwitchMode('rhythm')}><GameIcon name="music" size={13} /> 音遊</button>
@@ -89,14 +130,21 @@ export function KaraokeMobileDrawer({
   fallback,
   onToggleFallback,
   onSeekToLine,
+  offset,
+  onNudgeOffset,
+  onApplyOffset,
 }: {
   showFurigana: boolean;
   onToggleFurigana: () => void;
   fallback: boolean;
   onToggleFallback: () => void;
   onSeekToLine: (index: number) => void;
+  offset: number;
+  onNudgeOffset: (delta: number) => void;
+  onApplyOffset: (next: number) => void;
 }) {
   return <div className="karaoke-mobile-drawer">
+    <KaraokeMobileSyncBar offset={offset} onNudgeOffset={onNudgeOffset} onApplyOffset={onApplyOffset} />
     <div className="karaoke-source-toggles">
       <button type="button" onClick={onToggleFurigana}>{showFurigana ? '隱藏假名' : '顯示假名'}</button>
       <button type="button" className={fallback ? 'is-on' : ''} onClick={onToggleFallback}><GameIcon name="music" size={13} /> 內建導唱</button>
