@@ -282,7 +282,7 @@ function WoodenPuppet({ impactKey }: { impactKey: number }) {
 function TargetHud({ hp, fireMode, question, mobile }: { hp: number; fireMode: boolean; question: DojoHudQuestion; mobile?: boolean }) {
   if (hp <= 0) return null;
   const hpPercent = Math.max(0, Math.min(100, hp));
-  return <Html position={[0, mobile ? 3.15 : 2.8, -2.35]} center distanceFactor={mobile ? 10.5 : 6.2} zIndexRange={[30, 0]} style={{ pointerEvents: 'none' }}>
+  return <Html position={[0, mobile ? 3.15 : 2.8, -2.35]} center distanceFactor={mobile ? 3.6 : 6.2} zIndexRange={[30, 0]} style={{ pointerEvents: 'none' }}>
     <div className="dojo-target-hud">
       <div className="dojo-hp-row">
         <span className="dojo-hp-tag">HP</span>
