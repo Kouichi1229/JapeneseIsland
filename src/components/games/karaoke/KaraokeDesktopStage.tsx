@@ -63,11 +63,13 @@ export function KaraokeDesktopStage({
   followTotal,
   voiceScore,
   showFurigana,
+  showPitchAccent,
   fallback,
   notice,
   onSwitchMode,
   onTogglePlayback,
   onToggleFurigana,
+  onTogglePitchAccent,
   onStop,
   onNudgeOffset,
   onApplyOffset,
@@ -115,11 +117,13 @@ export function KaraokeDesktopStage({
   followTotal: number;
   voiceScore: number;
   showFurigana: boolean;
+  showPitchAccent: boolean;
   fallback: boolean;
   notice: string;
   onSwitchMode: (mode: PlayMode) => void;
   onTogglePlayback: () => void;
   onToggleFurigana: () => void;
+  onTogglePitchAccent: () => void;
   onStop: () => void;
   onNudgeOffset: (delta: number) => void;
   onApplyOffset: (next: number) => void;
@@ -141,6 +145,8 @@ export function KaraokeDesktopStage({
       playing={playing}
       showFurigana={showFurigana}
       onToggleFurigana={onToggleFurigana}
+      showPitchAccent={showPitchAccent}
+      onTogglePitchAccent={onTogglePitchAccent}
       fallback={fallback}
       onToggleFallback={onToggleFallback}
       onStop={onStop}
@@ -181,6 +187,7 @@ export function KaraokeDesktopStage({
         activeIndex={activeIndex}
         lineProgress={lineProgress}
         showFurigana={showFurigana}
+        showPitchAccent={showPitchAccent}
         matchedWords={matchedWords}
         expanded={expanded}
         onToggleCapsule={onToggleCapsule}
@@ -230,6 +237,7 @@ export function KaraokeDesktopStage({
           transcript={transcript}
           voiceLine={voiceLine}
           showFurigana={showFurigana}
+          showPitchAccent={showPitchAccent}
           followRemain={followRemain}
           followTotal={followTotal}
           voiceScore={voiceScore}

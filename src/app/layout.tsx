@@ -71,7 +71,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <ul>
                 <li>
                   <a href="https://github.com/jkindrix/japanese-language-data" target="_blank" rel="noreferrer noopener">jkindrix/japanese-language-data</a>
-                  {' '}— CC BY-SA 4.0：動詞與形容詞活用表，用於《動詞歌牌道場》題庫。
+                  {' '}— CC BY-SA 4.0：動詞與形容詞活用表，用於《動詞歌牌道場》題庫；卡啦 OK 歌詞詞條的高低位音（pitch accent）亦取自其 enrichment 資料。
+                </li>
+                <li>
+                  <a href="https://github.com/mifunetoshiro/kanjium" target="_blank" rel="noreferrer noopener">Kanjium（mifunetoshiro）</a>
+                  {' '}— CC BY-SA 4.0：日語高低音（pitch accent）原始資料集，經 jkindrix/japanese-language-data 整理後用於卡啦 OK 歌詞與跟讀高低音標示。
                 </li>
                 <li>
                   <a href="https://github.com/evanclan/OpenJLPT" target="_blank" rel="noreferrer noopener">evanclan/OpenJLPT</a>
@@ -86,7 +90,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   {' '}— Public Domain（公有領域）：日本 47 都道府縣輪廓向量，經簡化與獨立 viewBox 轉換後用於《日本地理觀光島》微縮地圖與輪廓剪影猜謎。此資料為學習用示意圖，不是精確行政界線。
                 </li>
               </ul>
-              <p>本平台僅將上述資料轉換為繁體中文學習用教材，並依原授權標示來源；OpenJLPT 之衍生內容同樣以 CC BY-SA 4.0 授權分享。</p>
+              <p>本平台僅將上述資料轉換為繁體中文學習用教材，並依原授權標示來源；OpenJLPT 與 pitch accent 之衍生內容同樣以 CC BY-SA 4.0 授權分享。</p>
             </details>
           </div>
         </footer>

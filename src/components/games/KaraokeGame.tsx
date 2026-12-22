@@ -33,8 +33,10 @@ import {
   karaokeCoins,
   karaokeTitle,
   readKaraokeOffset,
+  readKaraokePitchAccent,
   readKaraokeRecords,
   saveKaraokeOffset,
+  saveKaraokePitchAccent,
   saveKaraokeRecord,
   type KaraokeRecordMap,
 } from '../../utils/karaokeIsland';
@@ -119,6 +121,7 @@ export default function KaraokeGame({
   const [videoId, setVideoId] = useState('');
   const [mode, setMode] = useState<PlayMode>('rhythm');
   const [showFurigana, setShowFurigana] = useState(true);
+  const [showPitchAccent, setShowPitchAccent] = useState(true);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [lineProgress, setLineProgress] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
@@ -176,6 +179,15 @@ export default function KaraokeGame({
     setSpeechSupported(Boolean(getSpeechCtor()));
     setSpeechChecked(true);
     setRecords(readKaraokeRecords());
+    setShowPitchAccent(readKaraokePitchAccent());
+  }, []);
+
+  const togglePitchAccent = useCallback(() => {
+    setShowPitchAccent((value) => {
+      const next = !value;
+      saveKaraokePitchAccent(next);
+      return next;
+    });
   }, []);
 
   useEffect(() => {
@@ -1114,6 +1126,7 @@ export default function KaraokeGame({
         followTotal={followTotal}
         voiceScore={voiceScore}
         showFurigana={showFurigana}
+        showPitchAccent={showPitchAccent}
         fallback={fallback}
         offset={offset}
         mobilePanel={mobilePanel}
@@ -1122,6 +1135,7 @@ export default function KaraokeGame({
         onToggleSync={() => { playUiClick(); setMobilePanel((value) => value === 'sync' ? 'none' : 'sync'); }}
         onSwitchMode={switchMode}
         onToggleFurigana={() => setShowFurigana((value) => !value)}
+        onTogglePitchAccent={togglePitchAccent}
         onToggleFallback={toggleFallback}
         onSeekToLine={seekToLine}
         onNudgeOffset={nudgeOffset}
@@ -1170,11 +1184,13 @@ export default function KaraokeGame({
         followTotal={followTotal}
         voiceScore={voiceScore}
         showFurigana={showFurigana}
+        showPitchAccent={showPitchAccent}
         fallback={fallback}
         notice={notice}
         onSwitchMode={switchMode}
         onTogglePlayback={togglePlayback}
         onToggleFurigana={() => setShowFurigana((value) => !value)}
+        onTogglePitchAccent={togglePitchAccent}
         onStop={stopSong}
         onNudgeOffset={nudgeOffset}
         onApplyOffset={applyOffset}

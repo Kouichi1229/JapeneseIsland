@@ -7,6 +7,7 @@ import { GameIcon } from '../../ui/GameIcons';
 import type { KaraokeLine, KaraokeSong } from '../../../data/karaokeSongs';
 import { FallingBoard } from './KaraokeFallingBoard';
 import { FuriganaText } from './KaraokeLyricsStage';
+import { KaraokePitchGuide } from './KaraokePitchAccent';
 import { KaraokeMobileDrawer, KaraokeMobileToolbar } from './KaraokeControls';
 import { VoiceCuePanel } from './KaraokeVoicePanel';
 import { clamp } from './karaokeChart';
@@ -51,6 +52,7 @@ export function KaraokeMobileStage({
   followTotal,
   voiceScore,
   showFurigana,
+  showPitchAccent,
   fallback,
   offset,
   mobilePanel,
@@ -59,6 +61,7 @@ export function KaraokeMobileStage({
   onToggleSync,
   onSwitchMode,
   onToggleFurigana,
+  onTogglePitchAccent,
   onToggleFallback,
   onSeekToLine,
   onNudgeOffset,
@@ -99,6 +102,7 @@ export function KaraokeMobileStage({
   followTotal: number;
   voiceScore: number;
   showFurigana: boolean;
+  showPitchAccent: boolean;
   fallback: boolean;
   offset: number;
   mobilePanel: 'none' | 'sync';
@@ -107,6 +111,7 @@ export function KaraokeMobileStage({
   onToggleSync: () => void;
   onSwitchMode: (mode: PlayMode) => void;
   onToggleFurigana: () => void;
+  onTogglePitchAccent: () => void;
   onToggleFallback: () => void;
   onSeekToLine: (index: number) => void;
   onNudgeOffset: (delta: number) => void;
@@ -131,6 +136,8 @@ export function KaraokeMobileStage({
     {mobilePanel === 'sync' && <KaraokeMobileDrawer
       showFurigana={showFurigana}
       onToggleFurigana={onToggleFurigana}
+      showPitchAccent={showPitchAccent}
+      onTogglePitchAccent={onTogglePitchAccent}
       fallback={fallback}
       onToggleFallback={onToggleFallback}
       onSeekToLine={onSeekToLine}
@@ -190,6 +197,7 @@ export function KaraokeMobileStage({
         >
           {focusLine ? <FuriganaText line={focusLine} showFurigana={showFurigana} /> : '準備中…'}
         </p>
+        <KaraokePitchGuide line={focusLine} showPitchAccent={showPitchAccent} compact showLegend />
         <p className="karaoke-mobile-zh">{focusLine?.zh ?? '下一句即將進場'}</p>
         <p className="karaoke-mobile-next">
           {nextFocusLine
@@ -218,6 +226,7 @@ export function KaraokeMobileStage({
           transcript={transcript}
           voiceLine={voiceLine}
           showFurigana={showFurigana}
+          showPitchAccent={showPitchAccent}
           followRemain={followRemain}
           followTotal={followTotal}
           voiceScore={voiceScore}
