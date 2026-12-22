@@ -3616,3 +3616,5 @@
 @media (orientation:landscape) and (max-height:520px){.verb-dojo-section{padding:10px}.verb-dojo-stage{aspect-ratio:16/7;max-height:58dvh}}
 .paper-plane-stack{display:flex;flex-direction:column;gap:10px;width:100%;min-width:0;overflow-y:auto;max-height:100%}
 .paper-plane-stack>*{flex:none;min-width:0}
+.paper-plane-stack{overflow:hidden;max-height:none}
+@media (orientation:landscape) and (max-height:520px){.paper-plane-stack .verb-dojo-section{padding:8px;margin:0}.paper-plane-stack .verb-dojo-stage{height:38dvh}.paper-plane-stack .verb-library-hint{margin:0;font-size:.75rem}}
