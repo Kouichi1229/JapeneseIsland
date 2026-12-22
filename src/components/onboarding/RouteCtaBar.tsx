@@ -29,9 +29,17 @@ export default function RouteCtaBar({
   const overlay = variant === 'overlay';
   const target = targetIslandId ? islands.find((island) => island.id === targetIslandId) : null;
   const className = `route-cta-bar ${overlay ? 'route-cta-overlay' : 'route-cta-flow'}${recommendation ? '' : ' route-cta-plan'}`;
+  const dismissButton = overlay && onDismiss ? <button
+    type="button"
+    className="route-cta-dismiss"
+    aria-label="今天不再提醒"
+    title="今天不再提醒"
+    onClick={onDismiss}
+  >×</button> : null;
 
   if (!recommendation) {
     return <section className={className} aria-label="規劃我的學習路線">
+      {dismissButton}
       {!overlay && <span className="route-cta-icon" aria-hidden="true"><GameIcon name="compass" size={22} /></span>}
       <div className="route-cta-copy">
         {!overlay && <p className="route-cta-eyebrow">LEARNING ROUTE</p>}
@@ -45,13 +53,7 @@ export default function RouteCtaBar({
   }
 
   return <section className={className} aria-label="開始今天的練習">
-    {overlay && onDismiss && <button
-      type="button"
-      className="route-cta-dismiss"
-      aria-label="今天不再提醒"
-      title="今天不再提醒"
-      onClick={onDismiss}
-    >×</button>}
+    {dismissButton}
     {!overlay && <span className="route-cta-icon" aria-hidden="true"><GameIcon name="footprints" size={22} /></span>}
     <div className="route-cta-copy">
       {!overlay && <p className="route-cta-eyebrow">TODAY&apos;S PRACTICE</p>}
