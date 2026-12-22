@@ -5,6 +5,7 @@ import verbKarutaData, {
   verbKarutaGroupCounts,
   type VerbKarutaEntry,
 } from "@/data/verbKarutaData";
+import { buildKarutaRound, formatMistakeTip } from "@/data/verbKarutaQuestions";
 
 const CJK = /[\u3400-\u9fff]/;
 const FORMS = [
@@ -90,6 +91,12 @@ describe("動詞歌牌題庫資料", () => {
     assert.equal(find("来る").forms.nai, "来ない");
     assert.equal(find("する").forms.potential, "できる");
     assert.equal(find("勉強する").forms.te, "勉強して");
+  });
+
+  it("ます形錯誤提示使用ます句型而非まい", () => {
+    const tip = formatMistakeTip(buildKarutaRound(find("乾く"), "polite", "test-polite"));
+    assert.match(tip, /ます/);
+    assert.doesNotMatch(tip, /まい/);
   });
 
   it("每筆資料都有歌牌例句片語", () => {
