@@ -1,0 +1,953 @@
+/* English typography layer.
+   Scope: only <html lang="en"> / <html data-locale="en">. Chinese (zh-Hant) rules are untouched.
+   Latin copy needs a looser leading, a shorter measure and stronger heading contrast than CJK. */
+
+html:is([lang="en"], [data-locale="en"]) {
+  --en-leading-body: 1.7;
+  --en-leading-copy: 1.65;
+  --en-leading-ui: 1.45;
+  --en-measure: 66ch;
+  --en-measure-narrow: 56ch;
+  --en-copy-size: 0.92rem;
+  --en-hud-size: 0.8rem;
+}
+
+/* === Base rhythm === */
+html:is([lang="en"], [data-locale="en"]) body {
+  line-height: 1.65;
+  letter-spacing: .003em;
+  word-spacing: .01em;
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(p, li, dd, dt, blockquote, figcaption, td, th, label) {
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(p, ul, ol, dl) + :is(p, ul, ol, dl) {
+  margin-top: .85em;
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(ul, ol) > li + li {
+  margin-top: .45em;
+}
+
+/* === Heading hierarchy: weight + tight leading + breathing room === */
+html:is([lang="en"], [data-locale="en"]) :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -.01em;
+}
+
+html:is([lang="en"], [data-locale="en"]) h1 {
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -.018em;
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(h3, h4, h5, h6) {
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+html:is([lang="en"], [data-locale="en"]) .island-heading {
+  padding: 30px 0 16px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .island-heading h1 {
+  margin: .35rem 0 .6rem;
+}
+
+html:is([lang="en"], [data-locale="en"]) .island-heading p {
+  max-width: var(--en-measure);
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .island-heading .eyebrow {
+  margin-bottom: .4rem;
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(.section-hint, .grammar-explanation, .grammar-card-heading h3, .knowledge-section > h2, .quiz-section h2) {
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .section-hint {
+  max-width: var(--en-measure);
+  margin: .5rem 0 1.15rem;
+  font-size: .95rem;
+}
+
+/* === Body copy: readable size, leading and measure === */
+html:is([lang="en"], [data-locale="en"]) :is(
+  .knowledge-shop-lead,
+  .knowledge-god-comment,
+  .knowledge-filter-note,
+  .shop-tagline,
+  .shop-item-desc,
+  .shop-item-example p,
+  .shop-footnote,
+  .shopkeeper-greeting,
+  .daily-prompt,
+  .daily-feedback,
+  .daily-reward-note,
+  .review-empty p,
+  .review-context-note,
+  .review-instruction,
+  .review-feedback p,
+  .review-explanation p,
+  .progress-hero-copy,
+  .progress-section-copy,
+  .passport-stat-note,
+  .stamp-card-sub,
+  .stamp-group-note,
+  .save-hint,
+  .save-warning,
+  .save-notice,
+  .verb-dojo-lead,
+  .verb-warmup-note,
+  .verb-library-hint,
+  .verb-library-meaning,
+  .verb-library-mnemonic,
+  .verb-dojo-feedback,
+  .openjlpt-sub,
+  .openjlpt-hint,
+  .openjlpt-instruction,
+  .openjlpt-credit,
+  .openjlpt-explanation,
+  .openjlpt-summary-note,
+  .karuta-lead,
+  .karuta-rules li,
+  .karuta-feedback p,
+  .karuta-feedback small,
+  .karuta-result-lead,
+  .karuta-mistakes-hint,
+  .karuta-mistake-formula,
+  .karuta-mistake-mnemonic,
+  .karaoke-source-note,
+  .karaoke-mic-preflight p,
+  .calibrate-current,
+  .calibrate-status,
+  .calibrate-line-zh,
+  .geo-silhouette-hint-panel,
+  .shrine-catalog-copy,
+  .shrine-egg-note,
+  .shrine-stamp-lead,
+  .craft-step-copy,
+  .craft-note,
+  .changelog-entry li,
+  .support-modal-note,
+  .onboarding-body,
+  .onboarding-choice-copy small,
+  .route-cta-copy,
+  .route-cta-hint
+) {
+  font-size: var(--en-copy-size);
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(
+  .island-heading p,
+  .section-hint,
+  .grammar-explanation,
+  .connection-block p,
+  .knowledge-shop-lead,
+  .knowledge-disclosure p,
+  .knowledge-god-comment,
+  .shop-tagline,
+  .shop-item-desc,
+  .daily-prompt,
+  .daily-feedback,
+  .review-empty p,
+  .review-instruction,
+  .review-context-note,
+  .review-explanation p,
+  .progress-hero-copy,
+  .progress-section-copy,
+  .passport-stat-note,
+  .stamp-card-sub,
+  .verb-dojo-lead,
+  .verb-warmup-note,
+  .verb-library-hint,
+  .openjlpt-sub,
+  .openjlpt-hint,
+  .openjlpt-instruction,
+  .openjlpt-explanation,
+  .karuta-lead,
+  .karuta-rules li,
+  .karuta-result-lead,
+  .karuta-mistakes-hint,
+  .karaoke-song-desc,
+  .karaoke-copyright,
+  .calibrate-current,
+  .shrine-catalog-copy,
+  .craft-step-copy,
+  .changelog-entry li,
+  .onboarding-body
+) {
+  max-width: var(--en-measure);
+}
+
+/* === Eyebrows and labels === */
+html:is([lang="en"], [data-locale="en"]) :is(
+  .eyebrow,
+  .progress-eyebrow,
+  .review-eyebrow,
+  .karuta-eyebrow,
+  .verb-dojo-eyebrow,
+  .calibrate-eyebrow,
+  .karaoke-header .eyebrow,
+  .onboarding-kicker
+) {
+  font-size: .76rem;
+  line-height: 1.5;
+  letter-spacing: .12em;
+}
+
+html:is([lang="en"], [data-locale="en"]) .route-cta-eyebrow {
+  font-size: .68rem;
+  line-height: 1.45;
+  letter-spacing: .12em;
+}
+
+/* === Site navigation / quick navigation === */
+html:is([lang="en"], [data-locale="en"]) .site-nav-brand-copy strong {
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+html:is([lang="en"], [data-locale="en"]) .site-nav-brand-copy small {
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: .06em;
+}
+
+html:is([lang="en"], [data-locale="en"]) .nav-capsule {
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(.quick-nav-chip, .quick-nav-filter, .quick-nav-collapse) {
+  height: 36px;
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+html:is([lang="en"], [data-locale="en"]) .quick-nav-expand {
+  height: 42px;
+  font-size: 13.5px;
+  line-height: 1.25;
+}
+
+/* === 3D world labels and HUD === */
+html:is([lang="en"], [data-locale="en"]) :is(.spot-name-text, .island-label-title, .shop-booth-sign) {
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(.world-float-label, .spot-name-tag) {
+  line-height: 1.35;
+}
+
+html:is([lang="en"], [data-locale="en"]) .walk-hud {
+  max-width: min(400px, calc(100vw - 28px));
+}
+
+html:is([lang="en"], [data-locale="en"]) .walk-hud h2 {
+  line-height: 1.3;
+}
+
+html:is([lang="en"], [data-locale="en"]) .walk-hud p {
+  line-height: 1.6;
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(.walk-hint, .world-controls-hint, .walk-spot-chip, .world-action) {
+  font-size: var(--en-hud-size);
+  line-height: 1.5;
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(
+  .npc-speech-panel,
+  .npc-speech-bubble,
+  .canal-npc-bubble,
+  .karaoke-npc-bubble,
+  .passport-npc-tip
+) {
+  font-size: .82rem;
+  line-height: 1.6;
+}
+
+/* === Modals and cards: more padding, gap and list air === */
+html:is([lang="en"], [data-locale="en"]) .daily-modal {
+  padding: 30px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .daily-modal h2 {
+  margin: .2rem 0 18px;
+  font-size: 1.4rem;
+  line-height: 1.3;
+}
+
+html:is([lang="en"], [data-locale="en"]) .daily-prompt {
+  margin: 0 0 16px;
+  max-width: var(--en-measure-narrow);
+}
+
+html:is([lang="en"], [data-locale="en"]) .daily-options {
+  gap: 12px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .daily-option {
+  padding: 13px 14px;
+  font-size: .92rem;
+  line-height: 1.5;
+}
+
+html:is([lang="en"], [data-locale="en"]) .daily-feedback {
+  padding: 14px 15px;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .grammar-card {
+  padding: 28px;
+  margin: 18px 0;
+}
+
+html:is([lang="en"], [data-locale="en"]) .grammar-card-heading h3 {
+  margin-bottom: .2rem;
+}
+
+html:is([lang="en"], [data-locale="en"]) .tab-badge {
+  white-space: nowrap;
+  line-height: 1.35;
+}
+
+html:is([lang="en"], [data-locale="en"]) .island-tab {
+  line-height: 1.35;
+}
+
+html:is([lang="en"], [data-locale="en"]) .grammar-tags {
+  margin: 12px 0 20px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .connection-block {
+  padding: 14px 17px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .grammar-explanation {
+  margin: 16px 0 4px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .example-row {
+  margin-top: 12px;
+  padding: 15px 17px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .example-context {
+  margin: .55rem 0 0;
+  font-size: .86rem;
+  line-height: 1.65;
+}
+
+html:is([lang="en"], [data-locale="en"]) .examples-list {
+  margin-top: 20px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .grammar-challenge-note {
+  font-size: .82rem;
+  line-height: 1.6;
+}
+
+html:is([lang="en"], [data-locale="en"]) .knowledge-shop-modal {
+  padding: 30px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .knowledge-shop-head {
+  gap: 10px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .knowledge-shop-head h2 {
+  font-size: 1.4rem;
+  line-height: 1.3;
+}
+
+html:is([lang="en"], [data-locale="en"]) .knowledge-shop-lead {
+  margin: 0;
+  font-size: .95rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .knowledge-eye-care {
+  margin-top: 8px;
+  padding: 7px 13px;
+  font-size: .8rem;
+  line-height: 1.4;
+}
+
+html:is([lang="en"], [data-locale="en"]) .knowledge-empty {
+  gap: 12px;
+  margin: 20px 0 6px;
+  padding: 32px 24px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .knowledge-empty strong {
+  max-width: var(--en-measure-narrow);
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+
+html:is([lang="en"], [data-locale="en"]) .knowledge-empty p {
+  max-width: var(--en-measure-narrow);
+  margin-inline: auto;
+  font-size: .9rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .knowledge-disclosure {
+  margin-top: 20px;
+  padding: 12px 14px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .knowledge-disclosure p {
+  font-size: .82rem;
+  line-height: 1.65;
+}
+
+html:is([lang="en"], [data-locale="en"]) .knowledge-product-grid {
+  gap: 16px;
+  margin: 18px 0 8px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .knowledge-product-card {
+  gap: 10px;
+  padding: 16px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .knowledge-product-card h3 {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+html:is([lang="en"], [data-locale="en"]) .knowledge-god-comment {
+  padding: 10px 12px;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .shop-modal {
+  padding: 28px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .shop-tagline {
+  margin: .4rem 0 .9rem;
+  font-size: .95rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .shop-grid {
+  gap: 16px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .shop-item {
+  gap: 10px;
+  padding: 16px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .shop-item-desc {
+  font-size: .88rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .shop-item-example {
+  padding: 10px 12px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .shop-item-example p {
+  font-size: .9rem;
+  line-height: 1.6;
+}
+
+html:is([lang="en"], [data-locale="en"]) .shop-item-example small,
+html:is([lang="en"], [data-locale="en"]) .shop-footnote {
+  font-size: .8rem;
+  line-height: 1.6;
+}
+
+/* === Passport / progress / review === */
+html:is([lang="en"], [data-locale="en"]) .progress-hero-copy {
+  font-size: 1rem;
+}
+
+html:is([lang="en"], [data-locale="en"]) .progress-section-copy {
+  font-size: .95rem;
+}
+
+html:is([lang="en"], [data-locale="en"]) .passport-stat {
+  gap: 10px;
+  padding: 16px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .passport-stat-label {
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+html:is([lang="en"], [data-locale="en"]) .passport-stat-note {
+  font-size: .84rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .stamp-card {
+  gap: 12px;
+  padding: 18px 18px 16px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .stamp-card-sub {
+  min-height: 0;
+  font-size: .86rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(.stamp-chip, .stamp-state) {
+  font-size: .74rem;
+  line-height: 1.5;
+}
+
+html:is([lang="en"], [data-locale="en"]) .stamp-card-title p {
+  font-size: .75rem;
+  line-height: 1.45;
+}
+
+html:is([lang="en"], [data-locale="en"]) .stamp-group-head h3 small {
+  font-size: .72rem;
+  line-height: 1.4;
+}
+
+html:is([lang="en"], [data-locale="en"]) .stamp-enter {
+  padding: 8px 14px;
+  font-size: .8rem;
+  line-height: 1.4;
+}
+
+html:is([lang="en"], [data-locale="en"]) .stamp-group-note {
+  margin: 8px 0 16px;
+  font-size: .84rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .save-hint,
+html:is([lang="en"], [data-locale="en"]) .save-warning,
+html:is([lang="en"], [data-locale="en"]) .save-notice {
+  font-size: .84rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .review-empty {
+  padding: 56px 28px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .review-empty h2 {
+  margin: 14px 0 10px;
+  line-height: 1.3;
+}
+
+html:is([lang="en"], [data-locale="en"]) .review-empty p {
+  max-width: var(--en-measure-narrow);
+  font-size: .95rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .review-filter-bar {
+  gap: 14px;
+  margin: 26px 0 20px;
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(.review-instruction, .review-context-note) {
+  font-size: .9rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .review-explanation p {
+  font-size: .95rem;
+  line-height: 1.8;
+}
+
+/* === Grammar bank / quiz === */
+html:is([lang="en"], [data-locale="en"]) .openjlpt-panel {
+  gap: 16px;
+  padding: 20px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .openjlpt-card {
+  gap: 12px;
+  padding: 18px;
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(.openjlpt-sub, .openjlpt-hint, .openjlpt-instruction, .openjlpt-credit) {
+  font-size: .88rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .openjlpt-explanation {
+  line-height: 1.8;
+}
+
+html:is([lang="en"], [data-locale="en"]) .openjlpt-option {
+  padding: 12px 14px;
+  font-size: .95rem;
+  line-height: 1.5;
+}
+
+/* === Karuta / paper plane === */
+html:is([lang="en"], [data-locale="en"]) .verb-dojo-section {
+  padding: 22px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .verb-dojo-lead {
+  font-size: .92rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .verb-warmup-note {
+  padding: 12px 14px;
+  font-size: .88rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .verb-dojo-feedback {
+  padding: 13px 16px;
+  font-size: .9rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .verb-library-card {
+  padding: 16px;
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(.verb-library-meaning, .verb-library-mnemonic) {
+  font-size: .86rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .karuta-scroll {
+  padding: 34px clamp(20px, 4vw, 42px);
+}
+
+html:is([lang="en"], [data-locale="en"]) .karuta-lead {
+  margin-bottom: 18px;
+  font-size: .95rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .karuta-rules {
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .karuta-rules li {
+  padding: 12px 14px;
+  font-size: .9rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(.karuta-difficulty-copy strong, .karuta-difficulty-copy small, .karuta-difficulty-copy em) {
+  font-size: .8rem;
+  line-height: 1.45;
+}
+
+html:is([lang="en"], [data-locale="en"]) .karuta-feedback {
+  padding: 12px 16px;
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(.karuta-feedback p, .karuta-feedback small) {
+  font-size: .86rem;
+  line-height: 1.6;
+}
+
+html:is([lang="en"], [data-locale="en"]) .karuta-result-lead,
+html:is([lang="en"], [data-locale="en"]) .karuta-mistakes-hint {
+  font-size: .86rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .karuta-mistake-card {
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(.karuta-mistake-formula, .karuta-mistake-mnemonic) {
+  font-size: .82rem;
+  line-height: 1.65;
+}
+
+/* === Karaoke === */
+html:is([lang="en"], [data-locale="en"]) .karaoke-game-inner {
+  padding: 24px 26px 28px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .karaoke-song-grid {
+  gap: 16px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .karaoke-song-card {
+  gap: 8px;
+  padding: 16px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .karaoke-song-card h3 small {
+  font-size: .72rem;
+  line-height: 1.4;
+}
+
+html:is([lang="en"], [data-locale="en"]) .karaoke-song-artist {
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+html:is([lang="en"], [data-locale="en"]) .karaoke-song-style {
+  font-size: .78rem;
+  line-height: 1.5;
+}
+
+html:is([lang="en"], [data-locale="en"]) .karaoke-translation-pending {
+  margin: 2px 0;
+  font-size: .86rem;
+  line-height: 1.65;
+}
+
+html:is([lang="en"], [data-locale="en"]) .karaoke-notice {
+  font-size: .82rem;
+  line-height: 1.6;
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(.karaoke-song-year, .karaoke-song-level, .karaoke-song-best) {
+  font-size: .74rem;
+  line-height: 1.35;
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(.karaoke-filter, .karaoke-start, .karaoke-youtube, .karaoke-song-top) {
+  font-size: .72rem;
+  line-height: 1.35;
+}
+
+html:is([lang="en"], [data-locale="en"]) .karaoke-song-desc {
+  font-size: .86rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(.karaoke-copyright, .karaoke-source-note, .karaoke-player-meta, .karaoke-mic-preflight p) {
+  font-size: .78rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .karaoke-line-zh {
+  margin: 4px 0 6px;
+  font-size: .82rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .karaoke-now-playing span {
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(.karaoke-progress span, .karaoke-line-time, .karaoke-pitch-legend) {
+  font-size: .7rem;
+  line-height: 1.5;
+}
+
+html:is([lang="en"], [data-locale="en"]) .karaoke-line-now {
+  font-size: .64rem;
+  line-height: 1.4;
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(.karaoke-sync-label, .karaoke-sync-value, .karaoke-sync-bar button) {
+  font-size: .7rem;
+  line-height: 1.45;
+}
+
+html:is([lang="en"], [data-locale="en"]) .karaoke-source-panel summary {
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+html:is([lang="en"], [data-locale="en"]) .karaoke-hint {
+  font-size: .8rem;
+  line-height: 1.65;
+}
+
+html:is([lang="en"], [data-locale="en"]) .karaoke-game-inner.is-desktop-play .karaoke-control-deck .karaoke-hint {
+  font-size: .8rem;
+  line-height: 1.65;
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(.karaoke-falling-head strong, .karaoke-falling-head span) {
+  font-size: .8rem;
+  line-height: 1.45;
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(.karaoke-mode-btn b, .karaoke-now-playing strong) {
+  font-size: .95rem;
+  line-height: 1.4;
+}
+
+html:is([lang="en"], [data-locale="en"]) .karaoke-mode-btn span {
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+/* === Calibration tool === */
+html:is([lang="en"], [data-locale="en"]) .calibrate-current {
+  font-size: .9rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(.calibrate-status, .calibrate-line-zh) {
+  font-size: .8rem;
+  line-height: 1.6;
+}
+
+/* === Settings / customizer / changelog / onboarding === */
+html:is([lang="en"], [data-locale="en"]) .customizer-modal h2 {
+  font-size: 1.4rem;
+  line-height: 1.3;
+}
+
+html:is([lang="en"], [data-locale="en"]) .customizer-meta {
+  gap: 12px;
+  font-size: .82rem;
+  line-height: 1.5;
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(.customizer-tab, .hair-color-chip) {
+  padding: 9px 15px;
+  font-size: .84rem;
+  line-height: 1.4;
+}
+
+html:is([lang="en"], [data-locale="en"]) .cosmetic-card {
+  gap: 6px;
+  min-height: 136px;
+  padding: 8px;
+  font-size: .8rem;
+  line-height: 1.4;
+}
+
+html:is([lang="en"], [data-locale="en"]) .cosmetic-card > span {
+  line-height: 1.4;
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(.cosmetic-savecode summary, .savecode-hint) {
+  font-size: .78rem;
+  line-height: 1.6;
+}
+
+html:is([lang="en"], [data-locale="en"]) .changelog-modal {
+  padding: 28px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .changelog-entry {
+  padding: 16px 18px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .changelog-entry h3 {
+  margin: 9px 0 8px;
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+html:is([lang="en"], [data-locale="en"]) .changelog-entry ul {
+  gap: 7px;
+  padding-left: 1.2rem;
+}
+
+html:is([lang="en"], [data-locale="en"]) .changelog-entry li {
+  font-size: .86rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .onboarding-card {
+  padding: 26px 26px 22px;
+}
+
+html:is([lang="en"], [data-locale="en"]) .onboarding-card h2 {
+  margin-bottom: 10px;
+  line-height: 1.3;
+}
+
+html:is([lang="en"], [data-locale="en"]) .onboarding-body {
+  margin-bottom: 14px;
+  font-size: .92rem;
+  line-height: var(--en-leading-body);
+}
+
+html:is([lang="en"], [data-locale="en"]) .onboarding-choice-copy strong {
+  font-size: .88rem;
+  line-height: 1.4;
+}
+
+html:is([lang="en"], [data-locale="en"]) .onboarding-choice-copy small {
+  font-size: .76rem;
+  line-height: 1.45;
+}
+
+html:is([lang="en"], [data-locale="en"]) .support-modal h2 {
+  line-height: 1.3;
+}
+
+html:is([lang="en"], [data-locale="en"]) .support-modal-note {
+  font-size: .84rem;
+  line-height: var(--en-leading-body);
+}
+
+/* === Small screens: keep the English leading without growing chrome too much === */
+@media (max-width: 767px) {
+  html:is([lang="en"], [data-locale="en"]) .site-nav-brand-copy small {
+    font-size: 10.5px;
+  }
+
+  html:is([lang="en"], [data-locale="en"]) :is(.quick-nav-chip, .quick-nav-filter, .quick-nav-collapse) {
+    height: 34px;
+    font-size: 12px;
+  }
+
+  html:is([lang="en"], [data-locale="en"]) .quick-nav-expand {
+    height: 40px;
+    font-size: 12.5px;
+  }
+
+  html:is([lang="en"], [data-locale="en"]) .daily-modal,
+  html:is([lang="en"], [data-locale="en"]) .knowledge-shop-modal,
+  html:is([lang="en"], [data-locale="en"]) .shop-modal,
+  html:is([lang="en"], [data-locale="en"]) .changelog-modal {
+    padding: 22px 18px;
+  }
+
+  html:is([lang="en"], [data-locale="en"]) .grammar-card {
+    padding: 20px;
+  }
+
+  html:is([lang="en"], [data-locale="en"]) .karuta-scroll {
+    padding: 26px 18px;
+  }
+}
+
+/* Wider cards give English copy a readable measure instead of 15-character columns. */
+@media (min-width: 1024px) {
+  html:is([lang="en"], [data-locale="en"]) .progress-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  html:is([lang="en"], [data-locale="en"]) .progress-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Modern browsers: avoid single-word last lines in paragraphs and lists. */
+@supports (text-wrap: pretty) {
+  html:is([lang="en"], [data-locale="en"]) :is(p, li, dd, blockquote, figcaption) {
+    text-wrap: pretty;
+  }
+}
