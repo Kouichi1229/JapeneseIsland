@@ -78,7 +78,7 @@ const CraftsIslandPage = dynamic(
 // 沖繩旅行島自帶 three.js 街景與跟讀面板，施工中時只顯示站長檢查碼輸入。
 const OkinawaIslandPage = dynamic(
   () => import('../../../components/islands/okinawa/OkinawaIslandPage'),
-  { ssr: false, loading: () => <main className="island-page"><p>正在載入沖繩旅行島…</p></main> },
+  { ssr: false, loading: () => <main className="island-page"><p>Loading Okinawa Travel Island…</p></main> },
 );
 
 // 動詞島的 3D 紙飛機靶場同樣使用 three.js，只有進入動詞島教學區才載入。
