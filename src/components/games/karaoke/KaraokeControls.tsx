@@ -98,7 +98,6 @@ export function KaraokeMobileToolbar({
   mode,
   onSwitchMode,
   speechSupported,
-  onClose,
 }: {
   onStop: () => void;
   mobilePanel: 'none' | 'sync';
@@ -106,10 +105,8 @@ export function KaraokeMobileToolbar({
   mode: PlayMode;
   onSwitchMode: (mode: PlayMode) => void;
   speechSupported: boolean;
-  onClose: () => void;
 }) {
   return <div className="karaoke-mobile-toolbar">
-    <button type="button" className="karaoke-mobile-chip" onClick={onStop}><GameIcon name="music" size={13} /> 換歌</button>
     <button
       type="button"
       className={`karaoke-mobile-chip ${mobilePanel === 'sync' ? 'is-on' : ''}`}
@@ -120,7 +117,7 @@ export function KaraokeMobileToolbar({
       <button type="button" className={mode === 'voice' ? 'is-on' : ''} onClick={() => onSwitchMode('voice')} disabled={!speechSupported}><GameIcon name="mic" size={13} /> 朗讀</button>
       <button type="button" className={mode === 'rhythm' ? 'is-on' : ''} onClick={() => onSwitchMode('rhythm')}><GameIcon name="music" size={13} /> 音遊</button>
     </div>
-    <button type="button" className="karaoke-mobile-close" onClick={onClose} aria-label="關閉卡拉 OK">×</button>
+    <button type="button" className="karaoke-mobile-back" onClick={onStop}><GameIcon name="arrowLeft" size={13} /> 回到大廳</button>
   </div>;
 }
 

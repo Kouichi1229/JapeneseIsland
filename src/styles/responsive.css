@@ -3230,7 +3230,9 @@
   .karaoke-mobile-chip{padding:4px 9px;font-size:10.5px}
   .karaoke-mobile-modes{gap:3px}
   .karaoke-mobile-modes button{padding:4px 8px;font-size:9.5px}
-  .karaoke-mobile-close{width:28px;height:28px;font-size:17px}
+  .karaoke-mobile-back{padding:4px 9px;font-size:10px}
+  .karaoke-header{padding-right:calc(84px + env(safe-area-inset-right))}
+  .karaoke-header-back{padding:5px 10px;font-size:.68rem}
   .karaoke-mobile-console{gap:5px}
   .karaoke-mobile-guide{padding:4px 8px;font-size:10px;line-height:1.3}
   /* 曲目資訊壓成單列橫條：左側小影片、右側標題＋統計＋播放控制。 */
@@ -3382,11 +3384,7 @@
   .route-plan-replan{width:100%}
   .route-plan-list{grid-template-columns:1fr}
   .onboarding-result-head{flex-wrap:wrap}
-  .onboarding-dots{gap:0}
-  .onboarding-dot{position:relative;width:44px;height:44px;background:transparent}
-  .onboarding-dot::after{content:'';position:absolute;top:50%;left:50%;width:9px;height:9px;border-radius:50%;background:#d6c5a8;transform:translate(-50%,-50%);transition:width .16s ease,background .16s ease,border-radius .16s ease}
-  .onboarding-dot.active{width:44px;background:transparent}
-  .onboarding-dot.active::after{width:22px;border-radius:999px;background:#b8844f}
+  .onboarding-dots{gap:6px}
 }
 
 /* ===== 卡拉 OK 擴充批：手機 CTA 緊湊單列與島嶼詳情收合 ===== */
@@ -3512,8 +3510,8 @@
   .onboarding-chips{margin-bottom:3px}
   .onboarding-chips li{padding:1px 6px;font-size:.58rem}
   .onboarding-dots{gap:5px;margin-bottom:3px}
-  .onboarding-dot{width:7px;height:7px}
-  .onboarding-dot.active{width:16px}
+  .onboarding-dot{width:8px;height:8px}
+  .onboarding-dot.active{width:8px}
   .onboarding-actions{gap:6px}
   .onboarding-ghost,.onboarding-primary{min-height:34px;padding:6px 13px;font-size:.74rem}
   .onboarding-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}

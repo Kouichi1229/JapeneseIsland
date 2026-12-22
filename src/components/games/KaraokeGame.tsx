@@ -59,10 +59,10 @@ import {
 } from './karaoke/karaokeChart';
 import {
   FOLLOW_SECONDS,
-  VOICE_BRAKE_MARGIN,
   VOICE_SEEK_MAX_ATTEMPTS,
   VOICE_SEEK_RETRY_MS,
   VOICE_SEEK_TOLERANCE,
+  brakeTimeFor,
   followSecondsFor,
   hiraganaSimilarity,
   normalizeHeard,
@@ -482,7 +482,7 @@ export default function KaraokeGame({
           }
           voiceSeekRef.current = null;
         }
-        if (voicePhaseRef.current === 'demo' && line && adjusted >= line.endTime - VOICE_BRAKE_MARGIN) {
+        if (voicePhaseRef.current === 'demo' && line && adjusted >= brakeTimeFor(line, lines[index + 1])) {
           // 後備煞車：主煞車在 60FPS 動畫幀裡，這裡只防止分頁被瀏覽器凍結時漏停
           // 麥克風不可用時不進跟讀，改停在 preflight 分流畫面
           if (micStatusRef.current !== 'listening') blockVoiceForMic();
@@ -567,9 +567,10 @@ export default function KaraokeGame({
       if (voiceSeekRef.current) return;
       const live = readLiveTime();
       if (live === null) return;
-      const line = lines[voiceLineIndexRef.current];
+      const index = voiceLineIndexRef.current;
+      const line = lines[index];
       if (!line) return;
-      if (live + offsetRef.current < line.endTime - VOICE_BRAKE_MARGIN) return;
+      if (live + offsetRef.current < brakeTimeFor(line, lines[index + 1])) return;
       if (micStatusRef.current !== 'listening') blockVoiceForMic();
       else beginVoiceFollow();
     };
@@ -1060,7 +1061,9 @@ export default function KaraokeGame({
           <p className="eyebrow">KARAOKE ISLAND · 紅白歌合戰主舞台</p>
           <h2 className="inline-flex items-center gap-2"><GameIcon name="mic" size={20} />MARUMARU 和風卡拉 OK</h2>
         </div>
-        <button type="button" className="karaoke-close" onClick={() => { playUiClick(); onClose(); }} aria-label="關閉卡拉 OK">×</button>
+        {isMobile
+          ? <button type="button" className="karaoke-header-back" onClick={() => { playUiClick(); onClose(); }}><GameIcon name="arrowLeft" size={13} /> 回到大廳</button>
+          : <button type="button" className="karaoke-close" onClick={() => { playUiClick(); onClose(); }} aria-label="關閉卡拉 OK">×</button>}
       </header>}
 
       {screen === 'library' && <KaraokeSongSelect
@@ -1117,7 +1120,6 @@ export default function KaraokeGame({
         onStop={stopSong}
         onToggleSync={() => { playUiClick(); setMobilePanel((value) => value === 'sync' ? 'none' : 'sync'); }}
         onSwitchMode={switchMode}
-        onClose={() => { playUiClick(); onClose(); }}
         onToggleFurigana={() => setShowFurigana((value) => !value)}
         onToggleFallback={toggleFallback}
         onSeekToLine={seekToLine}
