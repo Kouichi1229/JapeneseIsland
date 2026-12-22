@@ -1486,16 +1486,16 @@ export const karaokeSongs: KaraokeSong[] = [
       {
         startTime: 58.2,
         endTime: 65.15,
-        jp: 'あなたについて行(い)きたい',
-        kana: 'あなたについていきたい',
+        jp: 'あなたについて行(ゆ)きたい',
+        kana: 'あなたについてゆきたい',
         zh: '我想跟著你走',
         beats: 4,
         words: [
           { jp: 'ついて', kana: 'ついて', meaningZh: '跟隨' },
-          { jp: '行きたい', kana: 'いきたい', meaningZh: '想去' },
+          { jp: '行きたい', kana: 'ゆきたい', meaningZh: '想去' },
         ],
         capsules: [
-          { term: '〜たい', reading: 'たい', level: 'N5', explanation: '表示想做某事：行きたい＝想去。', grammarId: 'verb-4' },
+          { term: '〜たい', reading: 'たい', level: 'N5', explanation: '表示想做某事：行きたい（ゆきたい）＝想去。', grammarId: 'verb-4' },
         ],
       },
       {
