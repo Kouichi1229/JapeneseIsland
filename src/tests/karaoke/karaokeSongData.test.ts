@@ -94,16 +94,16 @@ describe('卡拉 OK 歌曲資料與 hitTime', () => {
     );
   });
 
-  it('Lemon 副歌五句以實測人聲 58.66 秒起對齊', () => {
+  it('Lemon 副歌五句以實測人聲 64.28 秒起對齊（開頭靜音 5.616 秒）', () => {
     const song = findKaraokeSong('lemon');
     assert.ok(song);
-    assert.equal(song.segmentLabel, '副歌段（約 0:59 起）');
+    assert.equal(song.segmentLabel, '副歌段（約 1:04 起）');
     assert.deepEqual(song.lines.map((line) => [line.startTime, line.endTime]), [
-      [58.66, 64],
-      [64.15, 69.65],
-      [69.8, 75.58],
-      [75.73, 81.09],
-      [81.24, 90.5],
+      [64.28, 69.62],
+      [69.77, 75.27],
+      [75.42, 81.2],
+      [81.35, 86.71],
+      [86.86, 96.12],
     ]);
   });
 
