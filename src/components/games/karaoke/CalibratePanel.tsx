@@ -11,6 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { karaokeSongs, type KaraokeSong } from '../../../data/karaokeSongs';
 import { useMobileViewport } from '../../../hooks/useMobileViewport';
+import { useI18n } from '../../../i18n';
 import { resolveLineIndex } from './karaokeChart';
 import { useKaraokePlayer } from './useKaraokePlayer';
 import type { PlayMode, Screen, VoiceSeekLock } from './karaokeTypes';
@@ -29,6 +30,7 @@ type RatePlayer = { setPlaybackRate?: (rate: number) => void };
 const RATES = [1, 0.75] as const;
 
 export default function CalibratePanel() {
+  const { t } = useI18n();
   const [selectedId, setSelectedId] = useState(karaokeSongs[0]?.id ?? '');
   const [currentTime, setCurrentTime] = useState(0);
   const [marks, setMarks] = useState<CalibrationMarks>({});
@@ -131,7 +133,7 @@ export default function CalibratePanel() {
     setMarks(next);
     historyRef.current = [...historyRef.current, key];
     setHistory(historyRef.current);
-    setNotice(`已標記「${word.jp}」${time.toFixed(3)} 秒`);
+    setNotice(t('已標記「{jp}」{time} 秒').replace('{jp}', word.jp).replace('{time}', time.toFixed(3)));
   }, [song, readTime]);
 
   const markNext = useCallback(() => {
@@ -301,16 +303,16 @@ export default function CalibratePanel() {
         </div>
 
         <button type="button" className="calibrate-mark" onClick={markNext}>
-          標記下一個未校準單字
+          {t('標記下一個未校準單字')}
         </button>
         <button type="button" className="calibrate-undo" onClick={undo} disabled={history.length === 0}>
-          復原上一個標記
+          {t('復原上一個標記')}
         </button>
 
         <p className="calibrate-current" aria-live="polite">
           {currentLine
-            ? `目前第 ${currentLineIndex + 1} 句：${currentLine.jp}`
-            : '尚未進入歌詞段落，可點下方句子跳轉。'}
+            ? t('目前第 {n} 句：{jp}').replace('{n}', String(currentLineIndex + 1)).replace('{jp}', currentLine.jp)
+            : t('尚未進入歌詞段落，可點下方句子跳轉。')}
         </p>
         {notice && <p className="calibrate-notice" role="status">{notice}</p>}
       </section>

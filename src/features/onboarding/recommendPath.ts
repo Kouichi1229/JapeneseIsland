@@ -1,4 +1,5 @@
 import { islands } from '../../data/islands';
+import type { ActiveLocale } from '../../i18n/types';
 import type {
   OnboardingAnswers,
   OnboardingDailyMinutes,
@@ -99,12 +100,40 @@ function buildRoute(candidates: string[], startIslandId: string): [string, strin
   return route.slice(0, 3) as [string, string, string];
 }
 
+const PACE_TEXT_EN: Record<OnboardingDailyMinutes, string> = {
+  5: 'five minutes a day, one lesson at a time',
+  10: 'ten minutes a day, just one lesson',
+  20: 'twenty minutes a day, one island lesson',
+};
+
 function buildReasonText(
   startIslandId: string,
   goal: OnboardingGoal,
   dailyMinutes: OnboardingDailyMinutes,
+  locale: ActiveLocale = 'zh-TW',
 ): string {
   const pace = PACE_TEXT[dailyMinutes];
+  if (locale === 'en') {
+    const enPace = PACE_TEXT_EN[dailyMinutes];
+    switch (startIslandId) {
+      case 'kana-island':
+        return `Your kana is still shaky. Start on Kana Foundations Island to build the basics of kana and pronunciation — ${enPace} — then follow the recommended route.`;
+      case 'particle-island':
+        return goal === 'travel'
+          ? `Particles are the most useful tool when travelling. Start on Particle Passage Island to turn words into sentences — ${enPace} — then move on to Japan Geography and the nuance islands.`
+          : `Your kana is ready. Start on Particle Passage Island to build the sentence skeleton — ${enPace} — then take on verbs and the semantic islands.`;
+      case 'karaoke-island':
+        return `You like learning from lyrics and drama. Start on the Enka & J-POP Diva Island with a song — ${enPace} — then follow the sound and nuance route.`;
+      case 'verb-island':
+        return `You already have an N5 base. Start on Verb Forge Island to smooth out conjugation — ${enPace} — then extend into adjectives and semantic islands.`;
+      case 'reason-island':
+        return goal === 'review'
+          ? `Return to Cause & Reason Island to reorganise the most confusing causal expressions — ${enPace} — then review contrast, time and the N1 trial.`
+          : `You can already read at N3 or above. Start on Cause & Reason Island to connect causal expressions — ${enPace} — then take on contrast and the N1 trial.`;
+      default:
+        return `Warm up on this island — ${enPace} — then follow the three-island route.`;
+    }
+  }
 
   switch (startIslandId) {
     case 'kana-island':
@@ -128,7 +157,7 @@ function buildReasonText(
   }
 }
 
-export function recommendPath(answers: OnboardingAnswers): OnboardingRecommendation {
+export function recommendPath(answers: OnboardingAnswers, locale: ActiveLocale = 'zh-TW'): OnboardingRecommendation {
   const startIslandId = resolveStartIsland(answers.goal, answers.level);
   const routeIslandIds = buildRoute(
     resolveRouteCandidates(answers.goal, answers.level),
@@ -138,6 +167,6 @@ export function recommendPath(answers: OnboardingAnswers): OnboardingRecommendat
   return {
     startIslandId,
     routeIslandIds,
-    reasonText: buildReasonText(startIslandId, answers.goal, answers.dailyMinutes),
+    reasonText: buildReasonText(startIslandId, answers.goal, answers.dailyMinutes, locale),
   };
 }

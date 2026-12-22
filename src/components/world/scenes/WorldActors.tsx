@@ -35,6 +35,18 @@ export const NPC_LINES: Record<string, string[]> = {
   'knowledge-island': ['歡迎來到知識之島，知識就是力量 ／ 知識は力なり！'],
 };
 
+export const NPC_LINES_EN: Record<string, string[]> = {
+  'kana-island': ['こんにちは！五十音は「行」より一音ずつ声に出すと覚えやすいよ。 (Hello! With kana, saying each sound aloud row by row makes it easier to remember.)', '「は・へ・を」は助詞のときと読み方が変わるから要注意！ (Watch out: は, へ and を change pronunciation when they are particles!)'],
+  'particle-island': ['いらっしゃい！場所の動作なら「で」、到着点なら「に」が基本だよ。 (Welcome! For an action at a place use で; for a destination use に.)', '助詞は文の主役や視点を決める小さな道しるべです。 (Particles are small signposts that decide the subject and viewpoint of a sentence.)'],
+  'reason-island': ['いらっしゃい！「から」は主観、「ので」はより婉曲な理由表現。 (Welcome! から is subjective; ので states a reason more softly.)', '「ゆえに」は書面語；「ばかりに」は後悔のニュアンスを伴うことが多いよ。 (ゆえに is written style; ばかりに often carries regret.)'],
+  'keigo-island': ['ようこそ！相手の動作には尊敬語、自分の動作には謙譲語を使います。 (Welcome! Use sonkeigo for the other person’s actions and kenjōgo for your own.)', '商務場合先確認動作主體，再選擇敬語形式。 (In business, identify who performs the action before choosing the keigo form.)'],
+  'knowledge-island': ['知識の島へようこそ。知識は力なり！ (Welcome to Knowledge Island. Knowledge is power!)'],
+};
+
+export function getNpcLines(islandId: string, locale: 'zh-TW' | 'en' = 'zh-TW'): string[] {
+  return (locale === 'en' ? NPC_LINES_EN : NPC_LINES)[islandId] ?? [];
+}
+
 export const TOWN_NPC_LOOKS: Record<'miko' | 'villager', CharacterAppearance> = {
   miko: {
     headwear: 'none',

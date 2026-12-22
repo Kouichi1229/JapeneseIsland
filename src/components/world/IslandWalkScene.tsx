@@ -19,6 +19,8 @@ import { buildDailyTreasureSpots, type DailyTreasureSpot } from '../../utils/dai
 import ShrineWalkFacilities from './ShrineWalkFacilities';
 import KawagoeShrineFacilities from './KawagoeShrineFacilities';
 import { Adventurer, Birds, Clouds, IslandView, NPC_LINES, Ocean, SkyDome, TourBalloons, WORLD_SHARED_MATERIALS, type WorldTheme } from './WorldScene';
+import { getNpcLines } from './scenes/WorldActors';
+import { useI18n } from '../../i18n';
 import { NIGHT_FOG } from './nightLighting';
 import { SceneResourceCleanup } from '../../utils/threeResources';
 import { applyKnowledgeCameraOcclusion, createKnowledgeCameraState } from './scenes/knowledgeCamera';
@@ -498,6 +500,7 @@ export default function IslandWalkScene({
   const cameraHeight = isHologramIsland ? 8.8 : mobile && portrait ? 8.6 : 6.9;
   const cameraDistance = isHologramIsland ? 14.5 : mobile && portrait ? 16.2 : 11.8;
 
+  const { t, locale } = useI18n();
   const actor = useRef(spawn.clone());
   const handledActionSignal = useRef(0);
   const moving = useRef(false);
@@ -618,7 +621,7 @@ export default function IslandWalkScene({
         if (distance < 3.2) candidates.push({ distance, label: '打開知識書櫃', run: onOpenKnowledgeShop });
       }
     }
-    const npcLines = NPC_LINES[island.id];
+    const npcLines = getNpcLines(island.id, locale);
     if (npcLines?.length) {
       const [guideX, guideZ] = islandNpcPosition(radius, island);
       const distance = Math.hypot(localX - guideX, localZ - guideZ);
@@ -807,7 +810,7 @@ export default function IslandWalkScene({
       knowledgeShelfStatus.current = nearShelf;
     } else knowledgeShelfStatus.current = false;
 
-    const npcLines = NPC_LINES[island.id];
+    const npcLines = getNpcLines(island.id, locale);
     const [guideX, guideZ] = islandNpcPosition(radius, island);
     const nearGuide = !!npcLines && Math.hypot(localX - guideX, localZ - guideZ) < 1.9;
     if (nearGuide !== guideStatus.current) {
@@ -875,7 +878,7 @@ export default function IslandWalkScene({
           onVisitSpot={mobile ? () => undefined : walkToSpot}
           npcConversation={npcConversation}
           onNpcSpeak={(id) => {
-            const lines = NPC_LINES[id] ?? [];
+            const lines = getNpcLines(id, locale);
             if (!lines.length) return;
             const line = lines[Math.floor(Math.random() * lines.length)];
             setNpcConversation({ islandId: id, line });

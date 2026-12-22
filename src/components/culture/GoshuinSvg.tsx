@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useI18n } from "../../i18n";
 import { buildGoshuinScene } from "@/features/culture/svg/goshuinScene";
 import type { GoshuinSvgStyle } from "@/features/culture/types";
 
@@ -22,6 +23,7 @@ export interface GoshuinSvgProps {
  * 幾何由 buildGoshuinScene() 決定性產生，與驗證腳本共用同一份模型。
  */
 export default function GoshuinSvg({ style, eraLabel, title, className = "", compact = false }: GoshuinSvgProps) {
+  const { t } = useI18n();
   const scene = useMemo(() => {
     try {
       return buildGoshuinScene(style, eraLabel, { title, compact });
@@ -31,7 +33,7 @@ export default function GoshuinSvg({ style, eraLabel, title, className = "", com
   }, [style, eraLabel, title, compact]);
 
   if (!scene) {
-    return <p className={`goshuin-svg-fallback ${className}`}>御朱印樣式無法顯示</p>;
+    return <p className={`goshuin-svg-fallback ${className}`}>{t('御朱印樣式無法顯示')}</p>;
   }
 
   return <svg
@@ -40,10 +42,10 @@ export default function GoshuinSvg({ style, eraLabel, title, className = "", com
     width={scene.width}
     height={scene.height}
     role="img"
-    aria-label={`${title} 御朱印（遊戲原創示意，非神社官方授與品）`}
+    aria-label={`${title} ${t('御朱印（遊戲原創示意，非神社官方授與品）')}`}
     xmlns="http://www.w3.org/2000/svg"
   >
-    <title>{`${title} 御朱印`}</title>
+    <title>{`${title} ${t('御朱印')}`}</title>
     {scene.primitives.map((primitive, index) => {
       switch (primitive.kind) {
         case "rect":

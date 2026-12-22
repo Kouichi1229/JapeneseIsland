@@ -10,6 +10,8 @@ import {
   type DojoQuestion,
 } from './dojoQuestions';
 import VerbDojoScene, { type DojoShot } from './VerbDojoScene';
+import { useI18n } from '../../../i18n';
+import { vocabMeaning } from '../../../i18n/sourceMeanings';
 
 interface Feedback {
   kind: 'correct' | 'miss';
@@ -28,6 +30,7 @@ export default function VerbDojoTargetGame({
   onEarnCoins: (amount: number) => void;
   onGoKaruta: () => void;
 }) {
+  const { locale } = useI18n();
   const mobile = useMobileViewport();
   const portrait = usePortraitViewport();
   const compact = mobile && portrait;
@@ -151,7 +154,7 @@ export default function VerbDojoTargetGame({
   const hudQuestion = {
     dictionary: question.entry.dictionary,
     reading: question.entry.reading,
-    meaning: question.entry.meaningZh.split(/[、，]/)[0],
+    meaning: vocabMeaning(locale, question.entry.dictionary, question.entry.meaningZh).split(/[、，;]/)[0],
     formLabel: question.formLabel,
   };
 

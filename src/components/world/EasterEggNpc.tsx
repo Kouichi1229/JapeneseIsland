@@ -6,6 +6,8 @@ import * as THREE from 'three';
 import type { Island } from '../../types';
 import { pickIslandEasterEggs, type EasterEggCharacter } from '../../data/easterEggNpcs';
 import NpcSpeechBubble from './NpcSpeechBubble';
+import { easterEggEn } from '../../i18n/content/npc.en';
+import { useI18n } from '../../i18n';
 
 export type EasterEggSlot = { x: number; z: number };
 
@@ -454,6 +456,7 @@ function EasterEggNpc({ character, slot, groundY, near, distanceFactor }: {
   near: boolean;
   distanceFactor: number;
 }) {
+  const { locale } = useI18n();
   const group = useRef<THREE.Group>(null);
   const halo = useRef<THREE.Mesh>(null);
   useFrame(({ clock }) => {
@@ -471,7 +474,7 @@ function EasterEggNpc({ character, slot, groundY, near, distanceFactor }: {
     </mesh>
     <EasterEggFigure character={character} wave={near} />
     {near && <NpcSpeechBubble tone="easter" distanceFactor={distanceFactor}>
-      <span className="mr-1">{character.emoji}</span>{character.line}
+      <span className="mr-1">{character.emoji}</span>{locale === 'en' ? easterEggEn[character.id]?.line ?? character.line : character.line}
     </NpcSpeechBubble>}
   </group>;
 }

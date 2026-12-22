@@ -22,6 +22,8 @@ import {
   useState,
 } from 'react';
 import { GameIcon } from '../ui/GameIcons';
+import { useI18n } from '../../i18n';
+import { localizeKaraokeSongs } from '../../i18n/karaoke';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
 import {
   karaokeSongs,
@@ -113,6 +115,8 @@ export default function KaraokeGame({
   onEarnCoins: (amount: number) => void;
 }) {
   const { setDucked } = useBgm();
+  const { t, locale } = useI18n();
+  const localizedSongs = useMemo(() => localizeKaraokeSongs(karaokeSongs, locale), [locale]);
   const { progress, markGrammar } = useProgress();
   const [screen, setScreen] = useState<Screen>('library');
   const [eraFilter, setEraFilter] = useState<KaraokeEra | 'all'>('all');
@@ -1038,7 +1042,7 @@ export default function KaraokeGame({
     }
   }, [pushNotice]);
 
-  const filteredSongs = karaokeSongs.filter((entry) => (
+  const filteredSongs = localizedSongs.filter((entry) => (
     (eraFilter === 'all' || entry.era === eraFilter)
     && (levelFilter === 'all' || entry.level === levelFilter)
   ));

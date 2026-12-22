@@ -6,7 +6,9 @@ import { shopByIslandId } from '../../data/islandShops';
 import type { CharacterAppearance, IslandSpot } from '../../types';
 import { SceneResourceCleanup } from '../../utils/threeResources';
 import { NIGHT_FOG } from './nightLighting';
-import { Adventurer, NPC_LINES, TeleportEffect } from './scenes/WorldActors';
+import { Adventurer, NPC_LINES, getNpcLines, TeleportEffect } from './scenes/WorldActors';
+import { useI18n } from '../../i18n';
+import { localizeIslands } from '../../i18n/localize';
 import {
   Birds,
   Boat,
@@ -68,6 +70,8 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
   onEnterKyotoSlope?: () => void;
   secretUnlocked?: boolean;
 }) {
+  const { t, locale } = useI18n();
+  const worldIslands = localizeIslands(islands, locale);
   const { controls, actor, moving, direction, teleport, nearLandmark, npcConversation, locatedIslandId, nightLight, moveToIsland, setNpcConversation } = useWorldController({
     pick,
     focus,
@@ -87,6 +91,7 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
     actionSignal,
     onContextActionChange,
     onEnterWalk,
+    locale,
   });
 
   return <>
@@ -108,9 +113,9 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
     <CelestialBody theme={theme} />
     {theme === 'night' && <TwinkleStars mobile={mobile} />}
     <SunsetReflection theme={theme} />
-    {islands.map((item, index) => <IslandView key={item.id} item={item} index={index} theme={theme} onTravel={moveToIsland} onEnterWalk={onEnterWalk} onEnterKyotoSlope={onEnterKyotoSlope} completion={completionByIsland[item.id] ?? 0} dailyBottleVisible={dailyBottleVisible} onOpenBottle={onOpenBottle} npcConversation={npcConversation} onNpcSpeak={(id) => { const lines = NPC_LINES[id] ?? []; if (!lines.length) return; const line = lines[Math.floor(Math.random() * lines.length)]; setNpcConversation({ islandId: id, line }); onNpcMessage(line); }} onPetInteract={() => { const line = ['わん！今日も一緒にがんばろう！', 'ぴょん！この島の句型カードをチェックしてね。', 'くんくん…今日の勉強、楽しんでいってね！'][Math.floor(Math.random() * 3)]; onNpcMessage(line); }} visitedSpotIds={visitedSpotIds} onVisitSpot={onVisitSpot} modalOpen={modalOpen} shop={shopByIslandId[item.id]} onOpenShop={onOpenShop} mobile={mobile} locked={Boolean(item.hidden) && !item.alwaysUnlocked && !secretUnlocked} />)}
+    {worldIslands.map((item, index) => <IslandView key={item.id} item={item} index={index} theme={theme} onTravel={moveToIsland} onEnterWalk={onEnterWalk} onEnterKyotoSlope={onEnterKyotoSlope} completion={completionByIsland[item.id] ?? 0} dailyBottleVisible={dailyBottleVisible} onOpenBottle={onOpenBottle} npcConversation={npcConversation} onNpcSpeak={(id) => { const lines = getNpcLines(id, locale); if (!lines.length) return; const line = lines[Math.floor(Math.random() * lines.length)]; setNpcConversation({ islandId: id, line }); onNpcMessage(line); }} onPetInteract={() => { const line = ['わん！今日も一緒にがんばろう！', 'ぴょん！この島の句型カードをチェックしてね。', 'くんくん…今日の勉強、楽しんでいってね！'][Math.floor(Math.random() * 3)]; onNpcMessage(line); }} visitedSpotIds={visitedSpotIds} onVisitSpot={onVisitSpot} modalOpen={modalOpen} shop={shopByIslandId[item.id]} onOpenShop={onOpenShop} mobile={mobile} locked={Boolean(item.hidden) && !item.alwaysUnlocked && !secretUnlocked} />)}
     <Adventurer actor={actor} moving={moving} direction={direction} appearance={appearance} />
     {teleport && <TeleportEffect key={teleport.key} position={teleport.position} />}
-    <Html fullscreen zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}><div className="world-controls-hint" aria-live="polite">WASD／方向鍵：島間漫遊 · {islandById.get(locatedIslandId)?.name ?? '群島'} · {islandById.get(locatedIslandId)?.landmarkName ?? '探索中'}{nearLandmark && <b> · 按 Enter 或點擊開始學習</b>}</div></Html>
+    <Html fullscreen zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}><div className="world-controls-hint" aria-live="polite">{t('WASD／方向鍵：島間漫遊')} · {worldIslands.find((item) => item.id === locatedIslandId)?.name ?? t('群島')} · {worldIslands.find((item) => item.id === locatedIslandId)?.landmarkName ?? t('探索中')}{nearLandmark && <b> · {t('按 Enter 或點擊開始學習')}</b>}</div></Html>
   </>;
 }

@@ -11,14 +11,17 @@ import {
 } from '../../utils/kanaAudio';
 import KanaWritingPractice from './KanaWritingPractice';
 import { GameIcon } from '../ui/GameIcons';
+import { useI18n } from '../../i18n';
+import { kanjiMeaning } from '../../i18n/sourceMeanings';
 
 function OriginReadings({ kanji }: { kanji: string }) {
+  const { t, locale } = useI18n();
   const r = KANA_ORIGIN_READINGS[kanji];
   if (!r) return null;
   return (
     <p className="origin-reading">
-      音讀：<span lang="ja" className="font-jp">{r.on.length ? r.on.join('、') : '（無）'}</span>　訓讀：<span lang="ja" className="font-jp">{r.kun.length ? r.kun.join('、') : '（無）'}</span>
-      {r.zh ? `　字義：${r.zh}` : ''}
+      {t('音讀：')}<span lang="ja" className="font-jp">{r.on.length ? r.on.join('、') : t('（無）')}</span>　{t('訓讀：')}<span lang="ja" className="font-jp">{r.kun.length ? r.kun.join('、') : t('（無）')}</span>
+      {r.zh ? `　${t('字義：')}${kanjiMeaning(locale, kanji, r.zh)}` : ''}
     </p>
   );
 }

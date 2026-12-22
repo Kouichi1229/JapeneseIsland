@@ -19,6 +19,7 @@ import {
 import { NIGHT_AMBER, NIGHT_AMBER_INTENSITY } from '../nightLighting';
 import { ShirakawaVillage } from '../ShirakawaVillage';
 import { GameIcon } from '../../ui/GameIcons';
+import { useI18n } from '../../../i18n';
 import { SPOT_LANDMARK_CLASS, WORLD_FLOAT_LABEL_CLASS } from '../WorldFloatLabel';
 import { BeppuJigokuLandmark } from './landmarks/beppu';
 import { FukuiDinosaurLandmark } from './landmarks/fukui';
@@ -293,6 +294,7 @@ export function Lighthouse({ theme }: { theme: WorldTheme }) {
 }
 
 export function SouvenirShopBooth({ shop, position, theme, modalOpen, onOpen, tapEnabled = true }: { shop: IslandShop; position: [number, number]; theme: WorldTheme; modalOpen: boolean; onOpen: () => void; tapEnabled?: boolean }) {
+  const { t } = useI18n();
   const sign = useRef<THREE.Group>(null);
   const night = theme === 'night';
   useFrame(({ clock }) => { if (sign.current) sign.current.position.y = 1.66 + Math.sin(clock.elapsedTime * 1.8) * 0.045; });
@@ -326,7 +328,7 @@ export function SouvenirShopBooth({ shop, position, theme, modalOpen, onOpen, ta
     <group ref={sign} position={[0, 1.66, 0]}>
       <Html center distanceFactor={11} zIndexRange={[1, 10]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
         <button type="button" className={`shop-booth-sign ${WORLD_FLOAT_LABEL_CLASS}`} onClick={(event) => { event.stopPropagation(); onOpen(); }}>
-          <GameIcon name="shop" size={14} /> 特產店<small>{shop.shopName}</small>
+          <GameIcon name="shop" size={14} /> {t('特產店')}<small>{t(shop.shopName)}</small>
         </button>
       </Html>
     </group>
