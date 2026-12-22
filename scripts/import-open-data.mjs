@@ -3,12 +3,13 @@
  * 將 materials/open-data/ 內的開源日語資料轉換成本專案的 TypeScript 資料。
  *
  * 資料來源（原始檔不進版本控制，materials/ 已被 .gitignore 排除）：
- *   1. jkindrix/japanese-language-data — data/grammar/conjugations.json（MIT License）
+ *   1. jkindrix/japanese-language-data — data/grammar/conjugations.json（CC BY-SA 4.0）
  *   2. evanclan/OpenJLPT             — data/json/{vocab,kanji}/*.json（CC BY-SA 4.0）
  *   3. AnchorI/jlpt-kanji-dictionary — jlpt-kanji.json（MIT License）
  *
  * 產出：
- *   - src/data/verbKarutaData.ts                （120+ 組高頻動詞活用結構）
+ *   - src/data/verbKaruta/entries-n5〜n1.ts     （依 JLPT 級別分檔的高頻動詞活用結構）
+ *   - src/data/verbKaruta/examplePhrases.ts     （歌牌例句片語）
  *   - src/data/kanaKanjiReadings.ts             （五十音字源漢字的音讀・訓讀）
  *   - src/data/quizzes/n1-challenge-island.ts   （open-data 區塊 50 題）
  */
@@ -104,7 +105,10 @@ const GROUP_LABEL = {
   'vs-i': { group: 'suru', label: 'サ變動詞（する）', hint: 'する → します／して／した／しない；可能形是「できる」' },
 };
 
-const SPECIAL_GODAN = new Set(['帰る', '走る', '切る', '知る', '入る']);
+const SPECIAL_GODAN = new Set([
+  '帰る', '走る', '切る', '知る', '入る', '減る', '滑る', '蹴る', '握る', '参る',
+  '限る', '散る', '照る', '湿る', '蘇る', '捻る', '要る', '焦る', '練る', '混じる',
+]);
 
 const IRREGULAR_FORMS = {
   'する': {
@@ -121,9 +125,8 @@ const IRREGULAR_FORMS = {
   },
 };
 
-function buildVerbEntry(line, order) {
-  const [verb, meaningZh, scenarioZh] = line.split('|');
-  if (!verb || !meaningZh || !scenarioZh) throw new Error(`動詞資料格式錯誤：${line}`);
+function buildVerbEntry(item, order) {
+  const { verb, meaningZh, scenarioZh } = item;
 
   const irregular = IRREGULAR_FORMS[verb];
   if (irregular) {
@@ -179,19 +182,17 @@ function buildVerbEntry(line, order) {
   const source = verbIndex.get(verb);
   if (!source) throw new Error(`conjugations.json 找不到動詞「${verb}」`);
   const display = source.display_forms ?? source.forms;
-  const isSuru = source.reading === 'する';
   const info = GROUP_LABEL[source.class];
   if (!info) throw new Error(`未定義的動詞分類：${verb} (${source.class})`);
-  const label = SPECIAL_GODAN.has(verb) && source.class === 'v5r'
-    ? '五段動詞（特殊五段：る結尾但屬五段）'
-    : info.label;
-  const pick = (key) => (isSuru ? source.forms[key] : display[key]);
+  const isSpecialGodan = SPECIAL_GODAN.has(verb) && source.class === 'v5r';
+  const label = isSpecialGodan ? '五段動詞（特殊五段：る結尾但屬五段）' : info.label;
+  const pick = (key) => display[key];
 
   return {
     id: `verb-${String(order).padStart(3, '0')}`,
-    dictionary: isSuru ? 'する' : display.dictionary,
-    reading: isSuru ? 'する' : source.reading,
-    group: info.group,
+    dictionary: display.dictionary,
+    reading: source.reading,
+    group: isSpecialGodan ? 'godan-special' : info.group,
     groupLabel: label,
     meaningZh,
     scenarioZh,
@@ -210,53 +211,61 @@ function buildVerbEntry(line, order) {
   };
 }
 
-const verbEntries = readLines('scripts/open-data/verb-curriculum.txt').map((line, index) => buildVerbEntry(line, index + 1));
-const uniqueVerbs = new Set(verbEntries.map((entry) => entry.dictionary));
-if (uniqueVerbs.size < 120) throw new Error(`動詞資料僅 ${uniqueVerbs.size} 組，未達 120 組門檻`);
+const VERB_LINES = readLines('scripts/open-data/verb-curriculum.txt').map((line) => {
+  const [verb, meaningZh, scenarioZh, phrase] = line.split('|');
+  if (!verb || !meaningZh || !scenarioZh || !phrase) throw new Error(`動詞資料格式錯誤（需 4 欄）：${line}`);
+  return { verb, meaningZh, scenarioZh, phrase };
+});
 
-const verbFile = `// 本檔由 scripts/import-open-data.mjs 自動產生，請勿手動編輯。
-// 資料來源：jkindrix/japanese-language-data — data/grammar/conjugations.json（MIT License）
+const seenVerbs = new Set();
+const verbEntries = VERB_LINES.map((item, index) => {
+  if (seenVerbs.has(item.verb)) throw new Error(`動詞清單重複：${item.verb}`);
+  seenVerbs.add(item.verb);
+  return buildVerbEntry(item, index + 1);
+});
+if (verbEntries.length < 500) throw new Error(`動詞資料僅 ${verbEntries.length} 組，未達 500 組門檻`);
+
+const VERB_DIR = path.join(SRC_DIR, 'verbKaruta');
+fs.mkdirSync(VERB_DIR, { recursive: true });
+
+const VERB_LEVELS = ['N5', 'N4', 'N3', 'N2', 'N1'];
+const VERB_EXPORTS = {
+  N5: 'verbKarutaEntriesN5',
+  N4: 'verbKarutaEntriesN4',
+  N3: 'verbKarutaEntriesN3',
+  N2: 'verbKarutaEntriesN2',
+  N1: 'verbKarutaEntriesN1',
+};
+
+const verbLevelCounts = {};
+for (const level of VERB_LEVELS) {
+  const entries = verbEntries.filter((entry) => entry.jlptLevel === level);
+  verbLevelCounts[level] = entries.length;
+  const file = `// 本檔由 scripts/import-open-data.mjs 自動產生，請勿手動編輯。
+// 資料來源：jkindrix/japanese-language-data — data/grammar/conjugations.json（CC BY-SA 4.0）
 // 詞義、情境標籤與記憶口訣為本專案整理之繁體中文教材內容。
-import type { JLPTLevel } from '../types';
+import type { VerbKarutaEntry } from './types';
 
-export type VerbGroup = 'godan' | 'godan-special' | 'ichidan' | 'kuru' | 'suru';
-
-export interface VerbKarutaForms {
-  polite: string;
-  te: string;
-  ta: string;
-  nai: string;
-  potential: string;
-  volitional: string;
-  causative: string;
-  passive: string;
-}
-
-export interface VerbKarutaEntry {
-  id: string;
-  dictionary: string;
-  reading: string;
-  group: VerbGroup;
-  groupLabel: string;
-  meaningZh: string;
-  scenarioZh: string;
-  forms: VerbKarutaForms;
-  mnemonic: string;
-  jlptLevel: JLPTLevel;
-}
-
-export const verbKarutaData: VerbKarutaEntry[] = ${JSON.stringify(verbEntries, null, 2)};
-
-export const verbKarutaGroupCounts = verbKarutaData.reduce<Record<string, number>>((counts, entry) => {
-  counts[entry.groupLabel] = (counts[entry.groupLabel] ?? 0) + 1;
-  return counts;
-}, {});
-
-export default verbKarutaData;
+export const ${VERB_EXPORTS[level]}: VerbKarutaEntry[] = ${JSON.stringify(entries, null, 2)};
 `;
+  fs.writeFileSync(path.join(VERB_DIR, `entries-${level.toLowerCase()}.ts`), file);
+}
 
-fs.writeFileSync(path.join(SRC_DIR, 'verbKarutaData.ts'), verbFile);
-console.log(`✅ src/data/verbKarutaData.ts：${verbEntries.length} 組動詞（${uniqueVerbs.size} 個不重複動詞）`);
+const phraseLines = verbEntries.map((entry, index) => {
+  const phrase = VERB_LINES[index].phrase.replace(/'/g, "\\'");
+  return `  '${entry.dictionary}': '${phrase}',`;
+}).join('\n');
+
+const phrasesFile = `// 本檔由 scripts/import-open-data.mjs 自動產生，請勿手動編輯。
+// 例句片語為本專案整理之繁體中文教材內容。
+export const verbExamplePhrases: Record<string, string> = {
+${phraseLines}
+};
+`;
+fs.writeFileSync(path.join(VERB_DIR, 'examplePhrases.ts'), phrasesFile);
+
+const levelSummary = VERB_LEVELS.map((level) => `${level}×${verbLevelCounts[level]}`).join('、');
+console.log(`✅ src/data/verbKaruta/：${verbEntries.length} 組動詞（${seenVerbs.size} 個不重複動詞；${levelSummary}）`);
 
 /* ------------------------------------------------------------------ *
  * 2. 五十音字源漢字的音讀・訓讀

@@ -273,6 +273,9 @@ export function formatMistakeTip(round: KarutaRound) {
     const ending = ['いた', 'いだ', 'った', 'んだ', 'した'].find((value) => answer.endsWith(value)) ?? answer.slice(-2);
     return `五段動詞「${dictionary}」：語尾「${last}」→「${ending}」→ ${answer}`;
   }
+  if (form === 'polite') {
+    return `五段動詞「${dictionary}」：語尾「${last}」→「${answer.slice(-3, -2)}」＋ます → ${answer}`;
+  }
   if (form === 'nai') {
     return `五段動詞「${dictionary}」：語尾「${last}」→「${answer.slice(-3, -2)}」＋ない → ${answer}`;
   }
