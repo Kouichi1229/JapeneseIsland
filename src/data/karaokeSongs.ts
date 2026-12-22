@@ -1335,7 +1335,7 @@ export const karaokeSongs: KaraokeSong[] = [
     lines: [
       {
         startTime: 54.7,
-        endTime: 65.45,
+        endTime: 67.05,
         jp: '失恋(しつれん)ソング沢山(たくさん)聴(き)いて 泣(な)いてばかりの私(わたし)は',
         kana: 'しつれんそんぐたくさんきいてないてばかりのわたしは',
         zh: '聽了一堆失戀情歌，只會哭的我已經…',
@@ -1350,8 +1350,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 65.6,
-        endTime: 75.85,
+        startTime: 67.2,
+        endTime: 73.85,
         jp: 'もう捨(す)てたいから 強(つよ)がらないで',
         kana: 'もうすてたいからつよがらないで',
         zh: '因為想丟掉（這段感情），別再逞強了',
@@ -1366,7 +1366,7 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 76,
+        startTime: 74,
         endTime: 86.65,
         jp: '素直(すなお)になってよ お願(ねが)い あの日(ひ)の私(わたし)',
         kana: 'すなおになってよおねがいあのひのわたし',
@@ -1384,7 +1384,7 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 86.8,
-        endTime: 100,
+        endTime: 99,
         jp: '諦(あきら)めないで 傷付(きずつ)いても どうかその手(て)を離(はな)さないで',
         kana: 'あきらめないできずついてもどうかそのてをはなさないで',
         zh: '不要放棄，即使受了傷，也求你別放開那隻手',
