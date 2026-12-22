@@ -75,7 +75,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </li>
                 <li>
                   <a href="https://github.com/evanclan/OpenJLPT" target="_blank" rel="noreferrer noopener">evanclan/OpenJLPT</a>
-                  {' '}— CC BY-SA 4.0：JLPT N5～N1 單字、漢字與例句資料集，用於全域試煉與每日漂流瓶題庫。
+                  {' '}— CC BY-SA 4.0：JLPT N5～N1 單字、漢字、文法點與例句資料集，用於全域試煉、每日漂流瓶與文法島 OpenJLPT 題庫。
                 </li>
                 <li>
                   <a href="https://github.com/AnchorI/jlpt-kanji-dictionary" target="_blank" rel="noreferrer noopener">AnchorI/jlpt-kanji-dictionary</a>

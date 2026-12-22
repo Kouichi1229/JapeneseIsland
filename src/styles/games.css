@@ -1522,3 +1522,59 @@
 @media (max-width:760px){.karuta-difficulty-grid{grid-template-columns:1fr;gap:8px}.karuta-difficulty{padding:8px}.karuta-difficulty img{width:44px;height:44px}.karuta-start{position:sticky;bottom:12px;padding:12px 16px;font-size:.95rem}}
 @media (max-width:760px){.karuta-card-grid{gap:6px}.karuta-card{aspect-ratio:4/3}.karuta-card-label{font-size:.95rem;padding:5px 2px}}
 @media (orientation:landscape) and (max-height:500px){.karuta-card{aspect-ratio:16/6}.karuta-card-grid{gap:6px}.karuta-card-label{font-size:.9rem;min-height:0;padding:4px 2px}}
+
+/* === OpenJLPT 文法題庫（文法島共用題庫） === */
+.openjlpt-panel{display:flex;flex-direction:column;gap:12px;min-height:0;padding:16px;border-radius:18px;border:1px solid #d8c9ad;background:linear-gradient(160deg,#fbf6ea,#f2e6d0);color:#3f3228}
+.openjlpt-panel.is-landscape{height:100%;overflow:auto;padding:12px}
+.openjlpt-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.openjlpt-head h2{font-size:1.05rem;font-weight:800;margin:0}
+.openjlpt-sub{margin:.3rem 0 0;font-size:.82rem;color:#6b5a48}
+.openjlpt-shuffle{border:1px solid #c3b29a;background:#fffaf0;color:#5c4a3c;border-radius:999px;padding:7px 13px;font-size:.8rem;display:inline-flex;align-items:center;gap:6px}
+.openjlpt-levels{display:flex;flex-wrap:wrap;gap:8px}
+.openjlpt-level{border:1px solid #cbbba2;background:#fffaf0;color:#5c4a3c;border-radius:999px;padding:6px 14px;font-size:.8rem}
+.openjlpt-level.active{background:linear-gradient(135deg,#b23a2e,#8f2c22);border-color:#8f2c22;color:#fff8ee;font-weight:700}
+.openjlpt-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.8rem;color:#6b5a48}
+.openjlpt-type{border-radius:999px;background:#e8dcc6;color:#6b4a2f;padding:3px 10px;font-weight:700}
+.openjlpt-score{margin-left:auto;font-weight:700;color:#8f2c22}
+.openjlpt-card{border:1px solid #ddccb0;border-radius:16px;background:#fffdf7;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 20px rgba(78,54,26,.08)}
+.openjlpt-card.is-correct{border-color:#9cbf8e;box-shadow:0 0 0 2px rgba(120,160,100,.18)}
+.openjlpt-card.is-wrong{border-color:#d9a0a0}
+.openjlpt-tag{margin:0;font-size:.78rem;font-weight:800;letter-spacing:.04em;color:#8f2c22}
+.openjlpt-hint{margin:0;font-size:.85rem;color:#5f4f3e}
+.openjlpt-sentence{margin:0;font-size:1.08rem;font-weight:700;line-height:1.7;background:#f7efdf;border-radius:10px;padding:10px 12px}
+.openjlpt-instruction{margin:0;font-size:.8rem;color:#7a6a58}
+.openjlpt-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.openjlpt-option{display:flex;align-items:center;gap:8px;border:1px solid #cdbb9d;border-radius:12px;background:#fffaf0;color:#3f3228;padding:10px 12px;text-align:left;font-size:.95rem}
+.openjlpt-option-letter{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;background:#efe0c6;color:#7a5a38;font-size:.72rem;font-weight:800;flex:none}
+.openjlpt-option.is-correct{border-color:#6f9c5d;background:#eaf4e2}
+.openjlpt-option.is-wrong{border-color:#b23a2e;background:#fbe7e3}
+.openjlpt-option.is-muted{opacity:.55}
+.openjlpt-fill{display:flex;flex-direction:column;gap:6px}
+.openjlpt-fill label{font-size:.8rem;color:#6b5a48}
+.openjlpt-fill>div{display:flex;gap:8px;flex-wrap:wrap}
+.openjlpt-fill input{flex:1 1 200px;min-width:0;border:1px solid #cdbb9d;border-radius:10px;background:#fffaf0;color:#3f3228;padding:10px 12px}
+.openjlpt-primary{border:0;border-radius:999px;background:linear-gradient(135deg,#b23a2e,#8f2c22);color:#fff8ee;padding:9px 16px;font-weight:700;font-size:.85rem;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.openjlpt-primary:disabled{opacity:.45}
+.openjlpt-feedback{border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:.86rem}
+.openjlpt-feedback.is-correct{background:#eef6e8;border:1px solid #b9d3a9}
+.openjlpt-feedback.is-wrong{background:#fbece9;border:1px solid #e2b7b0}
+.openjlpt-feedback p{margin:0}
+.openjlpt-explanation{white-space:pre-line;line-height:1.65}
+.openjlpt-example{border-top:1px dashed #d8c9ad;padding-top:8px;display:flex;flex-direction:column;gap:4px}
+.openjlpt-example-label{margin:0;font-size:.74rem;font-weight:800;color:#8f2c22}
+.openjlpt-example-text{font-size:1rem;line-height:1.9}
+.openjlpt-example-text rt{font-size:.55em;color:#8a6a4a}
+.openjlpt-example-tags{margin:0;font-size:.74rem;color:#7a6a58}
+.openjlpt-summary{border:1px solid #ddccb0;border-radius:16px;background:#fffdf7;padding:22px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}
+.openjlpt-summary-title{margin:0;font-size:1.1rem;font-weight:800;color:#8f2c22}
+.openjlpt-summary-score{margin:0;font-size:1.6rem}
+.openjlpt-summary-note{margin:0;font-size:.85rem;color:#6b5a48}
+.openjlpt-credit{margin:0;font-size:.72rem;color:#7a6a58}
+.openjlpt-credit a{color:#8f2c22;text-decoration:underline}
+html[data-theme="night-sea"] .openjlpt-panel{background:linear-gradient(160deg,#152332,#101b27);border-color:#33475c;color:#e2ecf5}
+html[data-theme="night-sea"] .openjlpt-card,html[data-theme="night-sea"] .openjlpt-summary{background:#0f1b28;border-color:#33475c;color:#e2ecf5}
+html[data-theme="night-sea"] .openjlpt-sentence{background:#16283a}
+html[data-theme="night-sea"] .openjlpt-option,html[data-theme="night-sea"] .openjlpt-level,html[data-theme="night-sea"] .openjlpt-shuffle,html[data-theme="night-sea"] .openjlpt-fill input{background:#152332;border-color:#3b4f63;color:#e2ecf5}
+html[data-theme="night-sea"] .openjlpt-hint,html[data-theme="night-sea"] .openjlpt-sub,html[data-theme="night-sea"] .openjlpt-credit,html[data-theme="night-sea"] .openjlpt-instruction{color:#a9bccd}
+@media (max-width:640px){.openjlpt-options{grid-template-columns:1fr}}
+
