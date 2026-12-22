@@ -910,7 +910,7 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 52.3,
-        endTime: 59.7,
+        endTime: 57.8,
         jp: '役割(やくわり)も力(ちから)も何(なに)もなくなった',
         kana: 'やくわりもちからもなにもなくなった',
         zh: '角色、力量，一切都消失了',
