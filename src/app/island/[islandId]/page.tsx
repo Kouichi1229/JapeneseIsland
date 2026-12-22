@@ -440,6 +440,7 @@ export default function IslandPage() {
           />
           : <p className="island-ls-empty">這座島目前沒有隨堂測驗。</p>)}
         {tab === 'openjlpt' && islandId === 'n1-challenge-island' && <OpenJlptQuizPanel landscape />}
+        {tab === 'secret' && islandId === 'verb-island' && <div className="paper-plane-stack secret-scroll"><VerbWarmupGuide /></div>}
         {tab === 'paper-plane' && islandId === 'verb-island' && <div className="paper-plane-stack"><p className="verb-library-hint">{t('推薦先玩紙飛機靶場練變形，再去歌牌道場搶牌。')}</p><VerbDojoTargetGame onEarnCoins={addCoins} onGoKaruta={openKarutaDojo} /></div>}
         {tab === 'particle-game' && islandId === 'particle-island' && <div className="pg-ls">
           <ParticleGame onEarnCoins={addCoins} />
