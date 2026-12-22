@@ -26,10 +26,10 @@ describe("知識之島書櫃資料", () => {
     );
   });
 
-  it("商品清單尚未填入時保持空陣列，不捏造書名或連結", () => {
+  it("書櫃已上架站長提供的真實商品與分潤連結", () => {
     assert.ok(Array.isArray(KNOWLEDGE_PRODUCTS));
-    assert.equal(KNOWLEDGE_PRODUCTS.length, 0);
-    assert.equal(isKnowledgeShelfEmpty(), true);
+    assert.equal(KNOWLEDGE_PRODUCTS.length, 6);
+    assert.equal(isKnowledgeShelfEmpty(), false);
     assert.equal(KNOWLEDGE_EMPTY_MESSAGE, "書櫃整理中，敬請期待");
   });
 
