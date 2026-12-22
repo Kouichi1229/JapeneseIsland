@@ -84,6 +84,8 @@ export interface OkinawaCopy {
     equip: string;
     store: string;
     stored: string;
+    coins: (amount: number) => string;
+    grammar: (pattern: string) => string;
   };
   book: {
     title: string;
@@ -111,7 +113,7 @@ const zh: OkinawaCopy = {
   header: {
     eyebrow: 'OKINAWA TRAVEL ISLAND · 南國紅瓦老街',
     title: '沖繩旅行島',
-    subtitle: '走近村民聽一句沖繩日常日語，開麥跟讀，通過三關把紀念品收進旅行手冊。',
+    subtitle: '走近村民聽一句沖繩日常日語，開麥跟讀，通過八關把紀念品收進旅行手冊。',
     progress: (done, total) => `通關 ${done} / ${total}`,
     book: '打開伴手禮圖鑑',
     reset: '重置檢查進度',
@@ -172,6 +174,8 @@ const zh: OkinawaCopy = {
     equip: '立即拿在手上（装備する）',
     store: '收進背包',
     stored: '已收進旅行手冊！',
+    coins: (amount) => `金幣 +${amount}`,
+    grammar: (pattern) => `文法圖鑑點亮：${pattern}`,
   },
   book: {
     title: '和風伴手禮圖鑑冊',
@@ -199,7 +203,7 @@ const en: OkinawaCopy = {
   header: {
     eyebrow: 'OKINAWA TRAVEL ISLAND · Red-tile southern street',
     title: 'Okinawa Travel Island',
-    subtitle: 'Walk up to a villager, hear one everyday Okinawan phrase, repeat it with your mic, and clear three levels to fill your travel handbook.',
+    subtitle: 'Walk up to a villager, hear one everyday Okinawan phrase, repeat it with your mic, and clear all eight levels to fill your travel handbook.',
     progress: (done, total) => `Cleared ${done} / ${total}`,
     book: 'Open souvenir book',
     reset: 'Reset inspection progress',
@@ -260,6 +264,8 @@ const en: OkinawaCopy = {
     equip: 'Hold it now (装備する)',
     store: 'Put it in the bag',
     stored: 'Added to your travel handbook!',
+    coins: (amount) => `Coins +${amount}`,
+    grammar: (pattern) => `Grammar book lit up: ${pattern}`,
   },
   book: {
     title: 'Japanese Souvenir Illustrated Guide',

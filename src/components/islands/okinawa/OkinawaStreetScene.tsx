@@ -11,7 +11,19 @@ import type { CharacterAppearance } from '../../../types';
 import type { ActiveLocale } from '../../../i18n/types';
 import { playVillagerBlip } from '../../../utils/soundEffects';
 import { getOkinawaCopy } from './okinawaCopy';
-import { CoralWall, Hibiscus, OkinawaAwning, OkinawaHouse, PalmTree, Shisa, VendingMachine } from './okinawaModels';
+import {
+  CoralWall,
+  Hibiscus,
+  OkinawaAwning,
+  OkinawaHouse,
+  PalmTree,
+  Shisa,
+  ShisaWorkbench,
+  SobaStand,
+  SouvenirStall,
+  StarSandSpot,
+  VendingMachine,
+} from './okinawaModels';
 
 const PLAYER_START: [number, number] = [0, 4.4];
 const ISLAND_RADIUS = 8.6;
@@ -33,6 +45,11 @@ const NPC_OVERRIDES: Record<string, Partial<CharacterAppearance>> = {
   customs: { outfit: 'indigo-haori', headwear: 'headband', hairStyle: 'parted', hairColor: 'charcoal', mouthStyle: 4 },
   'yui-rail': { outfit: 'matcha-cape', headwear: 'straw-hat', hairStyle: 'bob', hairColor: 'milk-tea', mouthStyle: 1 },
   minshuku: { outfit: 'hakone-yukata', headwear: 'none', hairStyle: 'buns', hairColor: 'chestnut', mouthStyle: 1 },
+  restaurant: { outfit: 'indigo-haori', headwear: 'headband', hairStyle: 'short', hairColor: 'charcoal', mouthStyle: 1 },
+  shopping: { outfit: 'matcha-cape', headwear: 'none', hairStyle: 'bob', hairColor: 'milk-tea', mouthStyle: 4 },
+  directions: { outfit: 'hakone-yukata', headwear: 'headband', hairStyle: 'parted', hairColor: 'chestnut', mouthStyle: 1 },
+  sightseeing: { outfit: 'matcha-cape', headwear: 'straw-hat', hairStyle: 'buns', hairColor: 'charcoal', mouthStyle: 4 },
+  return: { outfit: 'hakone-yukata', headwear: 'none', hairStyle: 'buns', hairColor: 'chestnut', mouthStyle: 1 },
 };
 
 function npcAppearance(levelId: string, seed: number): CharacterAppearance {
@@ -395,11 +412,18 @@ export default function OkinawaStreetScene({
     <SignBoard position={[-2.0, 0, 3.4]} text="国際通り" />
     <SignBoard position={[3.0, 0, 3.1]} text="那覇" color="#9c3a2c" />
     <SignBoard position={[-4.0, 0, 2.9]} text="BLUE SEAL" color="#2f6fb0" />
-    <Postbox position={[1.9, 0, 4.6]} />
+    <SignBoard position={[-3.0, 0, 3.6]} text="また来てね" color="#4895ef" />
+    <Postbox position={[0.6, 0, 5.8]} />
 
     {/* 海關櫃台與ゆいレール高架 */}
     <CustomsBooth position={[-3.1, 0, -1.9]} />
     <YuiRailStation position={[4.5, 0, -4.6]} />
+
+    {/* 第 4～8 關的街角地標 */}
+    <SobaStand position={[4.2, 0, 1.0]} rotation={0.05} />
+    <SouvenirStall position={[-4.2, 0, 1.0]} rotation={-0.08} />
+    <ShisaWorkbench position={[-2.2, 0, 1.8]} rotation={0.15} />
+    <StarSandSpot position={[2.7, 0, 5.1]} />
 
     {/* 珊瑚石牆、石獅子與南國植物 */}
     <CoralWall position={[-5.4, 0, -1.2]} rotation={Math.PI / 2} length={4.2} height={0.8} />
@@ -407,12 +431,12 @@ export default function OkinawaStreetScene({
     <CoralWall position={[-3.6, 0, 4.2]} rotation={0.12} length={2.2} height={0.6} />
     <CoralWall position={[3.6, 0, 4.2]} rotation={-0.12} length={2.2} height={0.6} />
     <Shisa position={[-2.35, 0, 4.75]} scale={1.15} rotation={0.35} />
-    <Shisa position={[2.35, 0, 4.75]} scale={1.15} rotation={-0.35} color="#d8c7ac" />
+    <Shisa position={[4.0, 0, 5.6]} scale={1.15} rotation={-0.35} color="#d8c7ac" />
     <Shisa position={[1.6, 0, -2.6]} scale={0.85} rotation={-0.6} />
     <PalmTree position={[-5.6, 0, 2.8]} scale={1.05} />
     <PalmTree position={[5.7, 0, 1.4]} scale={0.95} />
     <PalmTree position={[-5.0, 0, -6.4]} scale={0.85} />
-    <Hibiscus position={[-4.6, 0, 1.4]} scale={1.15} />
+    <Hibiscus position={[-5.4, 0, 0.6]} scale={1.15} />
     <Hibiscus position={[4.7, 0, 2.9]} scale={1.0} />
     <Hibiscus position={[-1.9, 0, -3.2]} scale={0.9} />
     <Hibiscus position={[2.0, 0, -3.0]} scale={0.85} />

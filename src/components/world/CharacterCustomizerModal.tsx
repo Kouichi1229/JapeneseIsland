@@ -652,7 +652,7 @@ export default function CharacterCustomizerModal({
               })}
             </div>}
 
-            {wardrobeTab === 'handprop' && <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x">
+            {wardrobeTab === 'handprop' && <div className="customizer-option-row customizer-handprop-row flex overflow-x-auto gap-3 pb-2 snap-x">
               {([
                 { id: 'none', label: '空手（卸下）', hint: '目前裝備', level: 0 },
                 { id: 'yui_rail', label: 'ゆいレール列車', hint: '旅行島第 2 關獎勵', level: 2 },
@@ -661,13 +661,12 @@ export default function CharacterCustomizerModal({
                 { id: 'shisa_figurine', label: 'Q版石獅子', hint: '旅行島第 6 關獎勵', level: 6 },
               ] as { id: HandPropIconId; label: string; hint: string; level: number }[]).map((item) => {
                 const unlocked = item.id === 'none' || okinawaUnlocked.includes(item.id);
-                const implemented = item.id === 'none' || item.level <= 3;
                 return <CosmeticCard
                   key={item.id}
                   selected={item.id === 'none' ? !equippedHandProp : item.id === equippedHandProp}
                   locked={!unlocked}
                   label={item.label}
-                  hint={!implemented ? '施工中' : unlocked ? (item.id === 'none' ? '目前裝備' : '已解鎖・點擊裝備') : item.hint}
+                  hint={unlocked ? (item.id === 'none' ? '目前裝備' : '已解鎖・點擊裝備') : item.hint}
                   thumbnail={<HandPropIcon id={item.id} />}
                   onClick={() => {
                     if (!unlocked || !onEquipHandProp) return;

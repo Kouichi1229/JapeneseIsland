@@ -22,12 +22,16 @@ function RotatingProp({ id }: { id: OkinawaHandPropId }) {
 export default function SouvenirRewardModal({
   souvenir,
   locale,
+  coinReward,
+  grammarPattern,
   onEquip,
   onStore,
   onClose,
 }: {
   souvenir: OkinawaSouvenir;
   locale: ActiveLocale;
+  coinReward: number;
+  grammarPattern?: string;
   onEquip: () => void;
   onStore: () => void;
   onClose: () => void;
@@ -59,7 +63,11 @@ export default function SouvenirRewardModal({
         <p className="font-jp text-lg font-black text-[#3d2b1f]" lang="ja">{souvenir.nameJa}</p>
         <p className="font-jp text-xs font-bold text-[#b0562f]" lang="ja">{souvenir.kana}</p>
         <p className="mt-1 text-sm font-black text-[#5b4229]">{name}</p>
-        <p className="mt-1 text-xs leading-relaxed text-[#6b5844]">{description}</p>
+        <p className="okinawa-reward-desc mt-1 text-xs leading-relaxed text-[#6b5844]">{description}</p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          <span className="okinawa-reward-meta">🪙 {copy.reward.coins(coinReward)}</span>
+          {grammarPattern && <span className="okinawa-reward-meta" lang="ja">📖 {copy.reward.grammar(grammarPattern)}</span>}
+        </div>
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2">

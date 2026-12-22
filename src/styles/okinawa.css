@@ -256,6 +256,19 @@
   background: radial-gradient(circle at 50% 38%, #fff6e0, #f2dfbf);
 }
 
+.okinawa-reward-meta {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #e0bd8c;
+  border-radius: 999px;
+  background: #fff3d6;
+  padding: 3px 8px;
+  color: #6b4a2a;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
 .okinawa-book-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -459,7 +472,9 @@
   .okinawa-hud-bottom { bottom: 10px; }
   .okinawa-panel { width: min(94vw, 500px); max-height: calc(100dvh - 8px); padding: 10px; }
   .okinawa-reward-card, .okinawa-book-card { max-height: calc(100dvh - 12px); padding: 10px; }
-  .okinawa-reward-stage { height: 118px; }
+  .okinawa-reward-card h3 { font-size: 17px; }
+  .okinawa-reward-desc { display: none; }
+  .okinawa-reward-stage { height: 96px; }
   .okinawa-book-art { height: 52px; }
   .okinawa-book-grid { gap: 5px; }
   .okinawa-book-item { padding: 4px; }

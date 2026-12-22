@@ -19,3 +19,6 @@ export const OKINAWA_FALLBACK_AFTER_FAILURES = 2;
 
 /** 跟讀通過門檻沿用卡拉 OK 模式 A 的 65%。 */
 export const OKINAWA_PASS_THRESHOLD = 0.65;
+
+/** 首次通關獎勵金幣；重複挑戰不重複發放。 */
+export const OKINAWA_LEVEL_COIN_REWARD = 15;
