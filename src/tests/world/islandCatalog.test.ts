@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import * as THREE from "three";
 import { islandBridges, islands } from "@/data/islands";
 import {
   ISLAND_REGION_COUNTS,
@@ -12,11 +13,20 @@ import {
 } from "@/features/world/islandCatalog";
 import {
   KNOWLEDGE_BRIDGE,
+  KNOWLEDGE_GATE,
+  KNOWLEDGE_HALL,
+  KNOWLEDGE_POND,
   KNOWLEDGE_SPOT_OFFSETS,
   KNOWLEDGE_SURFACE_Y,
   getKnowledgeTerrainHeight,
+  knowledgeCameraOcclusionT,
   knowledgeIslandObstacles,
 } from "@/components/world/knowledgeIslandLayout";
+import { resolveIslandPosition } from "@/components/world/islandLayout";
+import {
+  applyKnowledgeCameraOcclusion,
+  createKnowledgeCameraState,
+} from "@/components/world/scenes/knowledgeCamera";
 
 const knowledge = islands.find((island) => island.id === "knowledge-island")!;
 
@@ -91,9 +101,77 @@ describe("知識之島地形與碰撞", () => {
   });
 
   it("樓門中央通道可通行，柱列與主殿有碰撞", () => {
-    assert.equal(getKnowledgeTerrainHeight(0, 5.2), KNOWLEDGE_SURFACE_Y);
+    assert.ok(getKnowledgeTerrainHeight(0, KNOWLEDGE_GATE.z) > KNOWLEDGE_SURFACE_Y, "樓門基壇應讓玩家踩上去");
+    assert.equal(getKnowledgeTerrainHeight(0, KNOWLEDGE_GATE.z + KNOWLEDGE_GATE.depth / 2 + 1.4), KNOWLEDGE_SURFACE_Y);
     const obstacles = knowledgeIslandObstacles();
     assert.ok(obstacles.length >= 10);
     assert.ok(obstacles.some((obstacle) => obstacle.radius > 3), "主殿應有大型碰撞箱");
+  });
+
+  it("樓門中央通道保持淨空，兩側基壇與柱列不可穿越", () => {
+    const passage = resolveIslandPosition(knowledge, 0, KNOWLEDGE_GATE.z);
+    assert.ok(Math.abs(passage.x) < 0.05, "中央通道不應被障礙物推離");
+    assert.ok(Math.abs(passage.z - KNOWLEDGE_GATE.z) < 0.05);
+    const sideBay = resolveIslandPosition(knowledge, KNOWLEDGE_GATE.x + 2.6, KNOWLEDGE_GATE.z);
+    assert.ok(Math.hypot(sideBay.x - (KNOWLEDGE_GATE.x + 2.6), sideBay.z - KNOWLEDGE_GATE.z) > 0.8, "樓門基壇應把玩家推開");
+  });
+
+  it("主殿四角與基壇都不可走進實體範圍", () => {
+    const probes: [number, number][] = [
+      [KNOWLEDGE_HALL.x + 3.2, KNOWLEDGE_HALL.z + 2.4],
+      [KNOWLEDGE_HALL.x - 3.2, KNOWLEDGE_HALL.z + 2.4],
+      [KNOWLEDGE_HALL.x + 3.2, KNOWLEDGE_HALL.z - 2.4],
+      [KNOWLEDGE_HALL.x - 3.2, KNOWLEDGE_HALL.z - 2.4],
+      [KNOWLEDGE_HALL.x, KNOWLEDGE_HALL.z],
+    ];
+    for (const [x, z] of probes) {
+      const resolved = resolveIslandPosition(knowledge, x, z);
+      const inside = Math.abs(resolved.x - KNOWLEDGE_HALL.x) < 3.4 && Math.abs(resolved.z - KNOWLEDGE_HALL.z) < 2.6;
+      assert.equal(inside, false, `主殿 (${x}, ${z}) 的碰撞沒有生效`);
+    }
+  });
+
+  it("太鼓橋橋面可通行，橋側池水不可踏入", () => {
+    const deck = resolveIslandPosition(knowledge, KNOWLEDGE_BRIDGE.x, KNOWLEDGE_BRIDGE.z);
+    assert.ok(Math.abs(deck.x - KNOWLEDGE_BRIDGE.x) < 0.05, "橋面中央應保持可通行");
+    assert.ok(Math.abs(deck.z - KNOWLEDGE_BRIDGE.z) < 0.05);
+    const water = resolveIslandPosition(knowledge, KNOWLEDGE_POND.x + 1.8, KNOWLEDGE_POND.z);
+    assert.ok(water.x > KNOWLEDGE_POND.x + 1.8, "池水應把玩家推回岸邊");
+  });
+
+  it("賽錢箱是實體，正面參拜空間不會穿過木箱", () => {
+    const boxZ = KNOWLEDGE_HALL.z + KNOWLEDGE_HALL.depth + 1.55;
+    const resolved = resolveIslandPosition(knowledge, KNOWLEDGE_HALL.x, boxZ);
+    assert.ok(resolved.z > boxZ + 0.9, "玩家應被賽錢箱推到箱前");
+  });
+
+  it("鏡頭視線被樓門與主殿遮擋時會回報遮擋位置", () => {
+    const gateHit = knowledgeCameraOcclusionT(
+      { x: 0, y: 1.6, z: -1.0 },
+      { x: 0, y: 7.6, z: 11.0 },
+    );
+    assert.ok(gateHit !== null && gateHit > 0 && gateHit < 1, "主殿前回望時樓門應遮擋視線");
+    const passage = knowledgeCameraOcclusionT(
+      { x: 0, y: 1.6, z: KNOWLEDGE_GATE.z },
+      { x: 0, y: 7.6, z: KNOWLEDGE_GATE.z + 12 },
+    );
+    assert.equal(passage, null, "站在樓門中央通道時鏡頭不應被門體遮擋");
+  });
+
+  it("鏡頭被樓門遮擋時會穩定停在門前，不會來回跳動", () => {
+    const target = new THREE.Vector3(0, 1.89, 2.25);
+    const camera = new THREE.PerspectiveCamera();
+    camera.position.set(0, 7.74, 15.42);
+    const state = createKnowledgeCameraState();
+    const positions: number[] = [];
+    for (let frame = 0; frame < 12; frame += 1) {
+      applyKnowledgeCameraOcclusion(camera, target, state, 0.2, 1.5);
+      positions.push(camera.position.z);
+    }
+    assert.ok(positions[0] < 12, "第一幀就應把鏡頭拉近");
+    assert.ok(positions.slice(3).every((z) => z < 8), "鏡頭應停在樓門北側");
+    const tail = positions.slice(-3);
+    assert.ok(tail.every((z) => Math.abs(z - tail[0]) < 0.02), "鏡頭不應在門前與原位間跳動");
+    assert.equal(state.occluded, true);
   });
 });

@@ -21,6 +21,7 @@ import KawagoeShrineFacilities from './KawagoeShrineFacilities';
 import { Adventurer, Birds, Clouds, IslandView, NPC_LINES, Ocean, SkyDome, TourBalloons, WORLD_SHARED_MATERIALS, type WorldTheme } from './WorldScene';
 import { NIGHT_FOG } from './nightLighting';
 import { SceneResourceCleanup } from '../../utils/threeResources';
+import { applyKnowledgeCameraOcclusion, createKnowledgeCameraState } from './scenes/knowledgeCamera';
 import {
   BEPPU_KINRIN_LAKE,
   BEPPU_POOL,
@@ -509,10 +510,12 @@ export default function IslandWalkScene({
   const shopStatus = useRef(false);
   const guideStatus = useRef(false);
   const knowledgeShelfStatus = useRef<boolean | null>(null);
+  const knowledgeCamera = useRef(createKnowledgeCameraState());
   const kyotoPortalStatus = useRef(false);
   const isKyotoPortalIsland = island.id === 'kana-island';
   const isKnowledgeIsland = island.landmarkType === 'knowledge-island';
   const controls = useRef<Controls>(null);
+
   const followTarget = useRef(initialFocus.clone());
   const rippleKey = useRef(0);
 
@@ -832,6 +835,8 @@ export default function IslandWalkScene({
     current.target.add(shift);
     followTarget.current.copy(next);
     current.update();
+    // 知識之島：樓門與主殿量體會擋住第三人稱視線，鏡頭沿視線拉近到建築前。
+    if (isKnowledgeIsland) applyKnowledgeCameraOcclusion(frameCamera, current.target, knowledgeCamera.current, delta, SCALE);
   });
 
   const colors = THEME_COLORS[theme];
@@ -854,7 +859,7 @@ export default function IslandWalkScene({
       enableDamping
       dampingFactor={0.12}
       enablePan={false}
-      minDistance={4.2}
+      minDistance={isKnowledgeIsland ? 2.0 : 4.2}
       maxDistance={30}
       minPolarAngle={0.25}
       maxPolarAngle={Math.PI * 0.45}
