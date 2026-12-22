@@ -128,7 +128,7 @@ describe('卡拉 OK 歌曲資料與 hitTime', () => {
     assert.equal(song.videoId, 'ze8zMuysnJA');
     assert.deepEqual(song.lines.map((line) => [line.startTime, line.endTime]), [
       [47.7, 52.3],
-      [52.3, 59.7],
+      [52.3, 57.8],
       [59.7, 63.2],
       [63.2, 68.7],
       [68.7, 73.3],
