@@ -62,6 +62,7 @@ import {
   VOICE_SEEK_MAX_ATTEMPTS,
   VOICE_SEEK_RETRY_MS,
   VOICE_SEEK_TOLERANCE,
+  VOICE_CLOCK_LEAD_SECONDS,
   brakeTimeFor,
   followSecondsFor,
   hiraganaSimilarity,
@@ -482,7 +483,7 @@ export default function KaraokeGame({
           }
           voiceSeekRef.current = null;
         }
-        if (voicePhaseRef.current === 'demo' && line && adjusted >= brakeTimeFor(line, lines[index + 1])) {
+        if (voicePhaseRef.current === 'demo' && line && adjusted + VOICE_CLOCK_LEAD_SECONDS >= brakeTimeFor(line, lines[index + 1])) {
           // 後備煞車：主煞車在 60FPS 動畫幀裡，這裡只防止分頁被瀏覽器凍結時漏停
           // 麥克風不可用時不進跟讀，改停在 preflight 分流畫面
           if (micStatusRef.current !== 'listening') blockVoiceForMic();
@@ -570,7 +571,7 @@ export default function KaraokeGame({
       const index = voiceLineIndexRef.current;
       const line = lines[index];
       if (!line) return;
-      if (live + offsetRef.current < brakeTimeFor(line, lines[index + 1])) return;
+      if (live + offsetRef.current + VOICE_CLOCK_LEAD_SECONDS < brakeTimeFor(line, lines[index + 1])) return;
       if (micStatusRef.current !== 'listening') blockVoiceForMic();
       else beginVoiceFollow();
     };

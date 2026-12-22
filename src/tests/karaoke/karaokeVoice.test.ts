@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import type { KaraokeLine } from '@/data/karaokeSongs';
 import {
   VOICE_BRAKE_GAP,
+  VOICE_CLOCK_LEAD_SECONDS,
   VOICE_TAIL_SECONDS,
   brakeTimeFor,
 } from '@/components/games/karaoke/karaokeVoice';
@@ -55,5 +56,23 @@ describe('朗讀模式煞車點 brakeTimeFor', () => {
   it('沒有下一句：最後一句維持 endTime + 尾音', () => {
     assertTime(brakeTimeFor(makeLine()), 10.3);
     assertTime(brakeTimeFor(makeLine(), null), 10.3);
+  });
+});
+
+describe('煞車時鐘領先補償 VOICE_CLOCK_LEAD_SECONDS', () => {
+  it('常數為 0.6 秒', () => {
+    assert.equal(VOICE_CLOCK_LEAD_SECONDS, 0.6);
+  });
+
+  it('領先補償後煞車點等效提前 0.6 秒', () => {
+    const line = makeLine();
+    const next = makeLine({ startTime: 10, endTime: 16 });
+    const brakeTime = brakeTimeFor(line, next);
+    assertTime(brakeTime, 8.9);
+    // 判定式 adjusted + LEAD >= brakeTime 等價於 adjusted >= brakeTime - LEAD
+    const reached = (adjusted: number) => adjusted + VOICE_CLOCK_LEAD_SECONDS >= brakeTime;
+    assertTime(brakeTime - VOICE_CLOCK_LEAD_SECONDS, 8.3);
+    assert.equal(reached(8.31), true);
+    assert.equal(reached(8.29), false);
   });
 });

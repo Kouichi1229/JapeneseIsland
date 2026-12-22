@@ -25,6 +25,12 @@ export const VOICE_SEEK_MAX_ATTEMPTS = 3;
  * 實測 0.7 秒仍會溢出到下一句開頭幾個詞；字幕對齊優先於尾韻完整。
  */
 export const VOICE_BRAKE_GAP = 1.1;
+/**
+ * 煞車判定的時鐘領先補償。插值時鐘錨在 getCurrentTime 的舊值上，判定時間整體
+ * 比實際聲音慢半拍；把判定用的時間提前這麼多秒，煞車才會真的落在目標點。
+ * 僅供煞車判定使用，歌詞推進、判定與下落卡仍用原本的 adjusted。
+ */
+export const VOICE_CLOCK_LEAD_SECONDS = 0.6;
 
 /**
  * 朗讀模式的煞車秒數：句尾（含尾音餘裕）與「下一句開唱前 1.1 秒」取較早者。
