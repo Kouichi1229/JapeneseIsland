@@ -299,10 +299,11 @@ export const OkinawaSouvenirCard: React.FC<SouvenirCardProps> = ({
               fill="#3A3226"
               fontSize="9.5"
               fontWeight="bold"
+              className="font-jp"
             >
               沖縄旅行
             </text>
-            <text x="148" y="97" fill="#C83E2B" fontSize="9" fontWeight="bold">
+            <text x="148" y="97" fill="#C83E2B" fontSize="9" fontWeight="bold" className="font-jp">
               コンプリート！
             </text>
           </svg>

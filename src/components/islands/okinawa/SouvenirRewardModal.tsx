@@ -75,7 +75,7 @@ export default function SouvenirRewardModal({
         <button type="button" onClick={onStore} className="okinawa-chip">{copy.reward.store}</button>
         <button type="button" onClick={onClose} className="okinawa-chip">{copy.follow.close}</button>
       </div>
-      <p className="mt-2 text-right text-[10px] font-bold tracking-wider text-[#9b8064]">{copy.hud.voiceCredit}</p>
+      <p className="font-jp mt-2 text-right text-[10px] font-bold tracking-wider text-[#9b8064]">{copy.hud.voiceCredit}</p>
     </div>
   </div>;
 }

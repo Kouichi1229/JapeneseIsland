@@ -52,7 +52,7 @@ export default function OkinawaSouvenirBook({
               <span className="text-[9px] font-bold text-[#8a6a45]">{isOwned ? copy.book.owned : souvenir.implemented ? '???' : copy.book.comingSoon}</span>
             </div>
             <p className="font-jp mt-1 text-[11px] font-black leading-tight text-[#3d2b1f]" lang="ja">{souvenir.nameJa}</p>
-            <p className="text-[10px] font-semibold leading-tight text-[#6b5844]">{name}</p>
+            <p className="font-jp text-[10px] font-semibold leading-tight text-[#6b5844]">{name}</p>
           </article>;
         })}
       </div>

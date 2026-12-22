@@ -11,6 +11,7 @@ import { KaraokePitchGuide } from './KaraokePitchAccent';
 import { KaraokeMobileDrawer, KaraokeMobileToolbar } from './KaraokeControls';
 import { VoiceCuePanel } from './KaraokeVoicePanel';
 import { clamp } from './karaokeChart';
+import { useI18n } from '../../../i18n';
 import type {
   FallingNote,
   HitGrade,
@@ -122,6 +123,7 @@ export function KaraokeMobileStage({
   onSkipVoice: () => void;
   onRetryMic: () => void;
 }) {
+  const { t } = useI18n();
   const micBlocked = micStatus === 'denied' || micStatus === 'unsupported' || micStatus === 'error' || voicePhase === 'blocked';
   return <div className="karaoke-mobile-stage">
     <KaraokeMobileToolbar
@@ -166,7 +168,7 @@ export function KaraokeMobileStage({
         <div className="karaoke-mobile-hud">
           <div className="karaoke-mobile-hud-title">
             <strong>{song.title}</strong>
-            <span>{statusText}</span>
+            <span>{t(statusText)}</span>
           </div>
           <div className="karaoke-mobile-stats">
             {micBlocked

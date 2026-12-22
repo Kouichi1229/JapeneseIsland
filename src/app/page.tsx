@@ -1007,7 +1007,7 @@ export default function Home() {
 
     <div className="world-layout">
       <section className={`panel world-map theme-${theme}`}>
-        {walkIsland || kyotoSandboxOpen ? <div className="world-map-sleep">{walkIsland ? `正在 ${walkIsland.name} 觀光漫遊中…` : '正在二年坂・三年坂老街漫步中…'}</div> : !worldReady ? <div className="world-map-boot" aria-hidden="true">
+        {walkIsland || kyotoSandboxOpen ? <div className="world-map-sleep">{walkIsland ? t('正在 {name} 觀光漫遊中…', { name: walkIsland.name }) : t('正在二年坂・三年坂老街漫步中…')}</div> : !worldReady ? <div className="world-map-boot" aria-hidden="true">
           <span><GameIcon name="island" size={42} /></span>
           <p>{t('太陽島ポカポカ')}</p>
           <small>{mobileBoot === 'welcome' ? '點擊「登島開始旅行」載入 3D 群島' : '正在準備群島…'}</small>

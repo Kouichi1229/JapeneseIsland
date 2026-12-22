@@ -11,6 +11,7 @@ import { parseFurigana, toHiragana, type KaraokeLine, type KaraokeSong } from '.
 import { clamp, formatTime } from './karaokeChart';
 import { KaraokePitchGuide } from './KaraokePitchAccent';
 import type { NoteBurst } from './karaokeTypes';
+import { useI18n } from '../../../i18n';
 
 function LyricsLine({
   line,
@@ -159,16 +160,17 @@ export function KaraokeLyricsStage({
   combo: number;
   segmentProgress: number;
 }) {
+  const { t } = useI18n();
   return <div className="karaoke-lyrics-column">
     <div className="karaoke-progress">
       <div className="karaoke-progress-track">
         <i style={{ width: `${Math.round(segmentProgress * 100)}%` }} />
       </div>
       <span>
-        第 {activeIndex + 1 > 0 ? activeIndex + 1 : '–'} / {song.lines.length} 句 · COMBO {combo}
+        {t('第 {current} / {total} 句 · COMBO {combo}', { current: activeIndex + 1 > 0 ? activeIndex + 1 : '–', total: song.lines.length, combo })}
         {' · '}{formatTime(currentTime + offset)} / {formatTime(song.lines[song.lines.length - 1].endTime)}
       </span>
-      {showPitchAccent && <span className="karaoke-pitch-legend">重音：上線＝高音・下線＝低音</span>}
+      {showPitchAccent && <span className="karaoke-pitch-legend">{t('重音：上線＝高音・下線＝低音')}</span>}
     </div>
     <div className="karaoke-lyrics">
       {song.lines.map((entry, index) => <LyricsLine

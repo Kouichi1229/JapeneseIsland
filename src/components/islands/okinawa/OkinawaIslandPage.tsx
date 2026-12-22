@@ -142,7 +142,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
           <span className="okinawa-level-order">{level.order}</span>
           <div className="min-w-0 flex-1">
             <p className="font-jp truncate text-[11px] font-black leading-tight" lang="ja">{level.titleJa}</p>
-            <p className="truncate text-[9px] font-semibold opacity-75">{locale === 'en' ? level.titleEn : level.titleZh}</p>
+            <p className="font-jp truncate text-[9px] font-semibold opacity-75">{locale === 'en' ? level.titleEn : level.titleZh}</p>
           </div>
           {done
             ? <span className="okinawa-level-status is-done">{copy.levels.completed}</span>
