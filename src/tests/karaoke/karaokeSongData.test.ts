@@ -26,9 +26,17 @@ const batch2Timelines: Record<string, number[][]> = {
   butterfly: [[55, 63.65], [63.8, 70.75], [70.9, 75.85], [76, 82]],
 };
 
+const batch3Timelines: Record<string, number[][]> = {
+  'shitsuren-song-takusan-kiite': [[54.7, 65.45], [65.6, 75.85], [76, 86.65], [86.8, 100]],
+  'akai-sweet-pea': [[23.6, 33.75], [33.9, 43.75], [43.9, 52.15], [52.3, 65]],
+  ito: [[166.4, 177.95], [178.1, 183.05], [183.2, 195]],
+  'dry-flower': [[25.8, 33.75], [33.9, 50.75], [50.9, 64.15], [64.3, 82]],
+  arigatou: [[1.8, 11.55], [11.7, 21.45], [21.6, 32.15], [32.3, 42]],
+};
+
 describe('卡拉 OK 歌曲資料與 hitTime', () => {
-  it('曲庫包含 12 首歌與新歌 roleplaying-life', () => {
-    assert.equal(karaokeSongs.length, 12);
+  it('曲庫包含 17 首歌與新歌 roleplaying-life', () => {
+    assert.equal(karaokeSongs.length, 17);
     assert.ok(findKaraokeSong('roleplaying-life'));
   });
 
@@ -156,6 +164,56 @@ describe('卡拉 OK 第二批新歌資料', () => {
 
   it('句首秒數符合字幕實測，句尾為下一句前 0.15 秒', () => {
     for (const [songId, timeline] of Object.entries(batch2Timelines)) {
+      const song = findKaraokeSong(songId);
+      assert.ok(song, `找不到歌曲 ${songId}`);
+      assert.deepEqual(song.lines.map((line) => [line.startTime, line.endTime]), timeline, songId);
+
+      song.lines.forEach((line, lineIndex) => {
+        assert.ok(line.endTime > line.startTime, `${songId} 第 ${lineIndex} 句時間非遞增`);
+        if (lineIndex === 0) return;
+        const previous = song.lines[lineIndex - 1];
+        assert.ok(line.startTime > previous.startTime, `${songId} 第 ${lineIndex} 句句首未遞增`);
+        assert.ok(
+          Math.abs(previous.endTime - (line.startTime - 0.15)) < 1e-9,
+          `${songId} 第 ${lineIndex - 1} 句句尾未收在下一句前 0.15 秒`,
+        );
+      });
+    }
+  });
+});
+
+describe('卡拉 OK 第三批新歌資料', () => {
+  it('五首新歌句數正確，且每句只放 1～2 個核心詞、不填 hitTime', () => {
+    const expectedLineCounts: Record<string, number> = {
+      'shitsuren-song-takusan-kiite': 4,
+      'akai-sweet-pea': 4,
+      ito: 3,
+      'dry-flower': 4,
+      arigatou: 4,
+    };
+
+    for (const [songId, lineCount] of Object.entries(expectedLineCounts)) {
+      const song = findKaraokeSong(songId);
+      assert.ok(song, `找不到歌曲 ${songId}`);
+      assert.equal(song.lines.length, lineCount, `${songId} 句數`);
+      song.lines.forEach((line, lineIndex) => {
+        assert.ok(
+          line.words.length >= 1 && line.words.length <= 2,
+          `${songId} 第 ${lineIndex} 句核心詞數量 ${line.words.length}`,
+        );
+        for (const word of line.words) {
+          assert.equal(word.hitTime, undefined, `${songId} 第 ${lineIndex} 句 ${word.jp} 不應填 hitTime`);
+          assert.ok(
+            line.kana.includes(word.kana),
+            `${songId} 第 ${lineIndex} 句找不到核心詞讀音 ${word.kana}`,
+          );
+        }
+      });
+    }
+  });
+
+  it('句首秒數符合字幕實測，句尾為下一句前 0.15 秒', () => {
+    for (const [songId, timeline] of Object.entries(batch3Timelines)) {
       const song = findKaraokeSong(songId);
       assert.ok(song, `找不到歌曲 ${songId}`);
       assert.deepEqual(song.lines.map((line) => [line.startTime, line.endTime]), timeline, songId);
