@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { HandPropIcon, type HandPropIconId } from '../svg/HandPropIcons';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
@@ -353,7 +354,7 @@ export default function CharacterCustomizerModal({
 }: CharacterCustomizerModalProps) {
   const mobile = useMobileViewport();
   const [tab, setTab] = useState<'wardrobe' | 'souvenirs'>('wardrobe');
-  const [wardrobeTab, setWardrobeTab] = useState<'hair' | 'face' | 'headwear' | 'outfit' | 'pet'>('hair');
+  const [wardrobeTab, setWardrobeTab] = useState<'hair' | 'face' | 'headwear' | 'outfit' | 'pet' | 'handprop'>('hair');
   const [celebrate, setCelebrate] = useState(0);
   const [stageThemeId, setStageThemeId] = useState<StageThemeId>('warm');
   const [saveInput, setSaveInput] = useState('');
@@ -465,6 +466,7 @@ export default function CharacterCustomizerModal({
     { id: 'headwear' as const, icon: 'hat' as const, label: '頭飾' },
     { id: 'outfit' as const, icon: 'yukata' as const, label: '服裝' },
     { id: 'pet' as const, icon: 'paw' as const, label: '小跟班' },
+    { id: 'handprop' as const, icon: 'gift' as const, label: '手持物' },
   ];
 
   return <div className="daily-modal-backdrop customizer-backdrop" role="presentation" onClick={onClose}>
@@ -631,6 +633,26 @@ export default function CharacterCustomizerModal({
                   onClick={() => unlocked && isPetValue(item.value) && update({ ...appearance, pet: item.value })}
                 />;
               })}
+            </div>}
+
+            {wardrobeTab === 'handprop' && <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x">
+              {([
+                { id: 'none', label: '空手（卸下）', hint: '目前裝備', unlocked: true },
+                { id: 'sanshin', label: '迷你三線琴', hint: '旅行島第 3 關獎勵', unlocked: false },
+                { id: 'blue_seal_icecream', label: '雙球冰淇淋', hint: '旅行島第 4 關獎勵', unlocked: false },
+                { id: 'yui_rail', label: 'ゆいレール列車', hint: '旅行島第 2 關獎勵', unlocked: false },
+                { id: 'shisa_figurine', label: 'Q版石獅子', hint: '旅行島第 6 關獎勵', unlocked: false },
+              ] as { id: HandPropIconId; label: string; hint: string; unlocked: boolean }[]).map((item) => (
+                <CosmeticCard
+                  key={item.id}
+                  selected={item.id === 'none'}
+                  locked={!item.unlocked}
+                  label={item.label}
+                  hint={item.hint}
+                  thumbnail={<HandPropIcon id={item.id} />}
+                  onClick={() => {}}
+                />
+              ))}
             </div>}
           </div> : <SouvenirCollectionModal purchasedIds={purchasedSouvenirs} />}
 
