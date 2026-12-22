@@ -467,6 +467,7 @@ export const en: TranslationDictionary = {
   '歌牌道場（動詞變形搶牌）': 'Karuta dojo (verb-form card grab)',
   '獲得新裝扮配件：': 'New outfit accessory: ',
   '紙飛機靶場': 'Paper-plane range',
+  '變形秘笈': 'Conjugation secrets',
   '組': 'sets',
   '組・由開源資料轉換': 'sets · converted from open data',
   '記住了，下一張': 'Got it — next card',
