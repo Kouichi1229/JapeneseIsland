@@ -103,7 +103,6 @@ export default function KnowledgeShopModal({ open, onClose }: KnowledgeShopModal
             const shopee = affiliateUrl(product.shopeeUrl);
             const coupang = affiliateUrl(product.coupangUrl);
             return <article key={product.id} className="knowledge-product-card">
-              {product.imageUrl && <img className="knowledge-product-image" src={product.imageUrl} alt={product.title} loading="lazy" />}
               <header>
                 <h3>{product.title}</h3>
                 <span className="knowledge-level-badge">{product.level}</span>
