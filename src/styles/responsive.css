@@ -3633,3 +3633,11 @@
 .paper-plane-stack .dojo-target-hud{transform:scale(.6);transform-origin:top center}
 .paper-plane-stack .verb-dojo-stage{height:40dvh}
 }
+.verb-dojo-clear-card{position:relative}
+.verb-dojo-clear-close{position:absolute;top:8px;right:10px;width:32px;height:32px;border-radius:50%;border:1px solid #c9b48a;background:#fff8ea;font-size:15px;cursor:pointer}
+@media (orientation:landscape) and (max-height:520px){
+.paper-plane-stack .verb-dojo-clear{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(40,26,14,.35);z-index:40}
+.paper-plane-stack .verb-dojo-clear-card{max-width:min(520px,86%);max-height:92%;overflow:hidden;padding:14px 20px;text-align:center;border-radius:16px}
+.paper-plane-stack .verb-dojo-clear-card h3{font-size:1.25rem;margin:2px 0}
+.paper-plane-stack .verb-dojo-clear-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+}

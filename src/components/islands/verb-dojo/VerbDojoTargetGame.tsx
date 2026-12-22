@@ -200,7 +200,7 @@ export default function VerbDojoTargetGame({
         question={hudQuestion}
       />
       {cleared && <div className="verb-dojo-clear" role="dialog" aria-label="道場通關獎勵">
-        <div className="verb-dojo-clear-card">
+        <div className="verb-dojo-clear-card"><button type="button" className="verb-dojo-clear-close" aria-label="關閉" onClick={() => setCleared(false)}>✕</button>
           <p className="verb-dojo-clear-kicker">道場突破</p>
           <h3>木偶靶 HP 歸零！</h3>
           <p>通關獎勵 <b>+15 金幣</b> 已存入現有存檔。</p>
