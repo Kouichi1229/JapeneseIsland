@@ -18,9 +18,17 @@ const LINE_BOUNDARY_TOLERANCE = 0.5;
 
 const calibratedSongIds = ['toki-no-nagare-ni-mi-wo-makase', 'roleplaying-life'];
 
+const batch2Timelines: Record<string, number[][]> = {
+  'chiisana-koi-no-uta': [[71.4, 74.85], [75, 78.65], [78.8, 83.35], [83.5, 90]],
+  suiheisen: [[67.2, 73.85], [74, 82.15], [82.3, 87.85], [88, 96]],
+  mabataki: [[251.7, 254.85], [255, 257.55], [257.7, 263.55], [263.7, 270]],
+  'yume-tourou': [[0.8, 5.15], [5.3, 11.85], [12, 15.75], [15.9, 22]],
+  butterfly: [[55, 63.65], [63.8, 70.75], [70.9, 75.85], [76, 82]],
+};
+
 describe('卡拉 OK 歌曲資料與 hitTime', () => {
-  it('曲庫包含 7 首歌與新歌 roleplaying-life', () => {
-    assert.equal(karaokeSongs.length, 7);
+  it('曲庫包含 12 首歌與新歌 roleplaying-life', () => {
+    assert.equal(karaokeSongs.length, 12);
     assert.ok(findKaraokeSong('roleplaying-life'));
   });
 
@@ -122,5 +130,46 @@ describe('卡拉 OK 歌曲資料與 hitTime', () => {
     assert.deepEqual(song.lines.flatMap((line) => line.words.map((word) => word.hitTime)), [
       47.72, 49.96, 52.36, 54.04, 59.72, 61.24, 63.24, 64.52, 68.76, 70.04, 73.4, 77,
     ]);
+  });
+});
+
+describe('卡拉 OK 第二批新歌資料', () => {
+  it('五首新歌各四句，且每句只放 1～2 個核心詞', () => {
+    for (const songId of Object.keys(batch2Timelines)) {
+      const song = findKaraokeSong(songId);
+      assert.ok(song, `找不到歌曲 ${songId}`);
+      assert.equal(song.lines.length, 4, `${songId} 句數`);
+      song.lines.forEach((line, lineIndex) => {
+        assert.ok(
+          line.words.length >= 1 && line.words.length <= 2,
+          `${songId} 第 ${lineIndex} 句核心詞數量 ${line.words.length}`,
+        );
+        for (const word of line.words) {
+          assert.ok(
+            line.kana.includes(word.kana),
+            `${songId} 第 ${lineIndex} 句找不到核心詞讀音 ${word.kana}`,
+          );
+        }
+      });
+    }
+  });
+
+  it('句首秒數符合字幕實測，句尾為下一句前 0.15 秒', () => {
+    for (const [songId, timeline] of Object.entries(batch2Timelines)) {
+      const song = findKaraokeSong(songId);
+      assert.ok(song, `找不到歌曲 ${songId}`);
+      assert.deepEqual(song.lines.map((line) => [line.startTime, line.endTime]), timeline, songId);
+
+      song.lines.forEach((line, lineIndex) => {
+        assert.ok(line.endTime > line.startTime, `${songId} 第 ${lineIndex} 句時間非遞增`);
+        if (lineIndex === 0) return;
+        const previous = song.lines[lineIndex - 1];
+        assert.ok(line.startTime > previous.startTime, `${songId} 第 ${lineIndex} 句句首未遞增`);
+        assert.ok(
+          Math.abs(previous.endTime - (line.startTime - 0.15)) < 1e-9,
+          `${songId} 第 ${lineIndex - 1} 句句尾未收在下一句前 0.15 秒`,
+        );
+      });
+    }
   });
 });
