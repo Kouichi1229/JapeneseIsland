@@ -376,6 +376,27 @@ export const islands: Island[] = [
       { "id": "craft-spot-2", "name": "木造染坊", "description": "藍染甕與晾布架並排，摺布綁橡皮筋後浸染出對稱花紋。", "offset": [-6.0, 4.35], "kind": "market" },
       { "id": "craft-spot-3", "name": "町家菓子屋", "description": "格子拉門與暖簾後，玻璃櫃陳列著四季練切和菓子。", "offset": [6.0, 4.35], "kind": "museum" }
     ]
+  },
+  {
+    "id": "knowledge-island",
+    "name": "知識之島・學問之神",
+    "region": "culture",
+    "subtitle": "天滿宮的紫藤太鼓橋與日語學習書櫃",
+    "description": "獨立於海上的學問之神島，沒有木橋相連，只能搭船或傳送陣登島。穿過朱紅雙層樓門，沿紫藤花架與朱紅太鼓橋水池走到天滿宮主殿，御神牛與紅白梅靜靜守著繪馬架；島民會在樓門前分享日語教材與學習好物。",
+    "themeColor": "#8a6bb0",
+    "radius": 13.5,
+    "position": [-150, 2, 120],
+    "landmarkType": "knowledge-island",
+    "landmarkName": "天滿宮・紫藤太鼓橋",
+    "season": "spring",
+    "prefecture": "福岡縣・太宰府",
+    "hidden": true,
+    "alwaysUnlocked": true,
+    "spots": [
+      { "id": "knowledge-spot-1", "name": "朱紅雙層樓門與紫藤花架", "description": "朱紅柱列、金色斗拱與雙層入母屋瓦頂，門前垂掛紫藤花穗。", "offset": [0, 6.6], "kind": "shrine" },
+      { "id": "knowledge-spot-2", "name": "天滿宮主殿與繪馬架", "description": "銅綠唐破風大屋頂、注連繩與金色搖鈴，兩側繪馬架掛滿心願。", "offset": [0, -0.9], "kind": "shrine" },
+      { "id": "knowledge-spot-3", "name": "朱紅太鼓橋與御神牛", "description": "跨過水池的朱紅太鼓橋，橋畔臥牛雕像與紅白梅相映。", "offset": [6.0, 1.2], "kind": "bridge" }
+    ]
   }
 ];
 

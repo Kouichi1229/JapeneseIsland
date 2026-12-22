@@ -28,6 +28,7 @@ import {
   GEOGRAPHY_HOLOGRAM_FLOAT_HEIGHT,
   ISLAND_SURFACE_Y,
   KANA_TOURIST_ROUTE,
+  KNOWLEDGE_SHELF_SPOTS,
   KYOTO_SLOPE_PORTAL_OFFSET,
   ODAIBA_BAY,
   ODAIBA_BRIDGE,
@@ -435,6 +436,7 @@ export default function IslandWalkScene({
   onOpenEmaWish,
   onOpenOmikuji,
   onOpenOmamori,
+  onOpenKnowledgeShop,
   onEnterKyotoSlope,
   treasureDate = '',
   collectedTreasureIds = [],
@@ -464,6 +466,8 @@ export default function IslandWalkScene({
   onOpenEmaWish?: (wishId: string) => void;
   onOpenOmikuji?: () => void;
   onOpenOmamori?: () => void;
+  /** 知識之島：靠近或點擊樓門／主殿時開啟分潤書櫃。 */
+  onOpenKnowledgeShop?: () => void;
   /** 在京都島內走進「二年坂・三年坂」傳送光圈時，切換到獨立沙盒場景 */
   onEnterKyotoSlope?: () => void;
   treasureDate?: string;
@@ -504,8 +508,10 @@ export default function IslandWalkScene({
   const spotStatus = useRef<Record<string, boolean>>({});
   const shopStatus = useRef(false);
   const guideStatus = useRef(false);
+  const knowledgeShelfStatus = useRef<boolean | null>(null);
   const kyotoPortalStatus = useRef(false);
   const isKyotoPortalIsland = island.id === 'kana-island';
+  const isKnowledgeIsland = island.landmarkType === 'knowledge-island';
   const controls = useRef<Controls>(null);
   const followTarget = useRef(initialFocus.clone());
   const rippleKey = useRef(0);
@@ -603,6 +609,12 @@ export default function IslandWalkScene({
       const distance = Math.hypot(localX - shopX, localZ - shopZ);
       if (distance < 2.4) candidates.push({ distance, label: '逛特產店', run: () => onOpenShop(island.id) });
     }
+    if (isKnowledgeIsland && onOpenKnowledgeShop) {
+      for (const [shelfX, shelfZ] of KNOWLEDGE_SHELF_SPOTS) {
+        const distance = Math.hypot(localX - shelfX, localZ - shelfZ);
+        if (distance < 3.2) candidates.push({ distance, label: '打開知識書櫃', run: onOpenKnowledgeShop });
+      }
+    }
     const npcLines = NPC_LINES[island.id];
     if (npcLines?.length) {
       const [guideX, guideZ] = islandNpcPosition(radius, island);
@@ -636,7 +648,7 @@ export default function IslandWalkScene({
     }
     candidates.sort((a, b) => a.distance - b.distance);
     return candidates[0] ?? null;
-  }, [collectTreasure, isKyotoPortalIsland, island, onEnterKyotoSlope, onNpcMessage, onOpenShop, onVisitSpot, radius, shop, spots, visibleTreasureSpots, walkToSpot]);
+  }, [collectTreasure, isKyotoPortalIsland, isKnowledgeIsland, island, onEnterKyotoSlope, onNpcMessage, onOpenKnowledgeShop, onOpenShop, onVisitSpot, radius, shop, spots, visibleTreasureSpots, walkToSpot]);
 
   const contextLabel = useRef<string | null>(null);
   const reportContextLabel = useCallback((label: string | null) => {
@@ -784,6 +796,14 @@ export default function IslandWalkScene({
       shopStatus.current = nearShop;
     } else shopStatus.current = false;
 
+    if (isKnowledgeIsland && onOpenKnowledgeShop) {
+      // 走近樓門或主殿時自動開啟書櫃；手機改用右下角「打開知識書櫃」按鈕。
+      const nearShelf = KNOWLEDGE_SHELF_SPOTS.some(([shelfX, shelfZ]) => Math.hypot(localX - shelfX, localZ - shelfZ) < 1.8);
+      // 首次評估（登島落點就站在樓門前）只記錄狀態，避免一進島就彈窗。
+      if (!mobile && nearShelf && knowledgeShelfStatus.current === false && !modalOpen) onOpenKnowledgeShop();
+      knowledgeShelfStatus.current = nearShelf;
+    } else knowledgeShelfStatus.current = false;
+
     const npcLines = NPC_LINES[island.id];
     const [guideX, guideZ] = islandNpcPosition(radius, island);
     const nearGuide = !!npcLines && Math.hypot(localX - guideX, localZ - guideZ) < 1.9;
@@ -868,6 +888,7 @@ export default function IslandWalkScene({
           nightGlow
           walkMode
           onEnterKyotoSlope={onEnterKyotoSlope}
+          onOpenKnowledgeShop={onOpenKnowledgeShop}
         />
       )}
       {island.id === 'voice-island' && <>

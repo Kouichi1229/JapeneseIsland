@@ -3543,3 +3543,25 @@
   .onboarding-reason{padding:4px 6px;font-size:9px;line-height:1.3;margin-bottom:0}
   .onboarding-secret-reveal{display:none}
 }
+
+/* 知識之島分潤書櫃：手機直向／橫向 RWD */
+@media(max-width:767px){
+  .knowledge-shop-modal{width:100%;max-height:90dvh;padding:18px 16px 20px;border-radius:18px}
+  .knowledge-shop-head{padding-right:30px}
+  .knowledge-shop-head h2{font-size:1.05rem}
+  .knowledge-shop-lead{font-size:.75rem;line-height:1.65}
+  .knowledge-filter-bar{gap:6px}
+  .knowledge-filter{padding:6px 10px;font-size:.72rem;min-height:34px}
+  .knowledge-product-grid{grid-template-columns:1fr}
+  .knowledge-link{flex:1 1 100%}
+  .knowledge-shelf-label{font-size:9.5px;padding:3px 8px}
+}
+@media (orientation:landscape) and (max-height:540px){
+  .knowledge-shop-modal{width:min(880px,100%);max-height:94dvh;padding:14px 18px}
+  .knowledge-shop-lead{display:none}
+  .knowledge-shop-head h2{font-size:.98rem;margin-bottom:0}
+  .knowledge-filter-bar{margin:8px 0 4px}
+  .knowledge-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .knowledge-empty{padding:16px 14px;margin:8px 0 2px}
+  .knowledge-disclosure{margin-top:8px;padding:7px 10px}
+}
