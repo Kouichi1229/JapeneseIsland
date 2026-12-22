@@ -1519,3 +1519,4 @@
 .karaoke-result-coins{font-size:.72rem}
 .karaoke-result-stats{gap:6px}
 }
+@media (max-width:760px){.karuta-difficulty-grid{grid-template-columns:1fr;gap:8px}.karuta-difficulty{padding:8px}.karuta-difficulty img{width:44px;height:44px}.karuta-start{position:sticky;bottom:12px;padding:12px 16px;font-size:.95rem}}
