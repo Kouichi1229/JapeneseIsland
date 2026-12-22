@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { Canvas } from '@react-three/fiber';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import brandIcon from './icon.png';
-import { islands } from '../data/islands';
+import { islands as baseIslands } from '../data/islands';
 import { useDailyTreasure, useProgress } from '../hooks/useProgress';
 import { useMobileViewport } from '../hooks/useMobileViewport';
 import { usePortraitViewport } from '../hooks/usePortraitViewport';
@@ -62,6 +62,8 @@ import { selectNextRouteIsland } from '../features/onboarding/selectors/nextRout
 import type { OnboardingAnswers } from '../features/onboarding/types';
 import { LATEST_CHANGELOG_VERSION } from '../data/changelog';
 import { ISLAND_REGION_COUNTS, ISLAND_TOTAL, PASSPORT_TOTAL, islandCatalogGroups } from '../features/world/islandCatalog';
+import { useI18n } from '../i18n';
+import { localizeIslands } from '../i18n/localize';
 import KnowledgeShopModal from '../components/island/KnowledgeShopModal';
 import qChallenge from '../data/quizzes/n1-challenge-island';
 
@@ -270,6 +272,8 @@ export default function Home() {
   const visitedSpotIds = progress.visitedSpotIds ?? [];
   const { setScene } = useBgm();
   const router = useRouter();
+  const { t, locale } = useI18n();
+  const islands = useMemo(() => localizeIslands(baseIslands, locale), [locale]);
   const culture = useCultureProgress();
   const isIslandLocked = useCallback(
     (island: Island) => Boolean(island.hidden) && !island.alwaysUnlocked && !secretUnlocked,
@@ -857,16 +861,16 @@ export default function Home() {
   return <main className={`home-shell${navCollapsed ? ' nav-collapsed' : ''}`}>
     {mobileBoot === 'welcome' && <div className="mobile-welcome" role="dialog" aria-modal="true" aria-labelledby="mobile-welcome-title">
       <Image src={brandIcon} alt="太陽島ポカポカ品牌徽章" className="mobile-welcome-logo" priority />
-      <p className="eyebrow">JAPANESE ISLAND ADVENTURE</p>
-      <h1 id="mobile-welcome-title" lang="ja">太陽島ポカポカ</h1>
-      <p className="mobile-welcome-copy">沿著語意群島旅行，一邊認識日本、一邊把日語變成你的直覺。</p>
-      <button type="button" className="mobile-welcome-enter" onClick={enterIslandWorld}><GameIcon name="island" size={18} /> 登島開始旅行</button>
+      <p className="eyebrow">{t('JAPANESE ISLAND ADVENTURE')}</p>
+      <h1 id="mobile-welcome-title">{t('太陽島ポカポカ')}</h1>
+      <p className="mobile-welcome-copy">{t('沿著語意群島旅行，一邊認識日本、一邊把日語變成你的直覺。')}</p>
+      <button type="button" className="mobile-welcome-enter" onClick={enterIslandWorld}><GameIcon name="island" size={18} /> {t('登島開始旅行')}</button>
       <small className="mobile-welcome-note">點擊後才會載入 3D 群島，並同時開啟背景音樂與音效。</small>
     </div>}
 
     {inAppBrowser && !browserHintDismissed && <div className="inapp-browser-hint" role="status">
       <span className="inline-flex items-center gap-1.5"><GameIcon name="phone" size={15} />你正在 {browserLabel} 內建瀏覽器開啟。建議改用 Safari／Chrome，3D 島嶼更順暢、聲音也更穩定。</span>
-      <button type="button" onClick={dismissBrowserHint} aria-label="關閉瀏覽器建議">知道了</button>
+      <button type="button" onClick={dismissBrowserHint} aria-label={t('關閉瀏覽器建議')}>{t('知道了')}</button>
     </div>}
 
     {webglRecovering && <div className="webgl-recovery-note" role="status"><GameIcon name="rotate" size={15} /> 3D 畫面資源重新載入中，請稍候…</div>}
@@ -874,8 +878,8 @@ export default function Home() {
     {lastUnlocked && <div className="unlock-toast" role="status">
       <span className="inline-flex items-center gap-1.5"><GameIcon name="sparkle" size={16} />獲得新裝扮配件：<strong>{lastUnlocked}</strong>！</span>
       <div>
-        <button className="unlock-toast-btn" onClick={() => { clearLastUnlocked(); setCustomizerOpen(true); }}>立即換裝</button>
-        <button className="unlock-toast-close" onClick={clearLastUnlocked} aria-label="關閉通知">×</button>
+        <button className="unlock-toast-btn" onClick={() => { clearLastUnlocked(); setCustomizerOpen(true); }}>{t('立即換裝')}</button>
+        <button className="unlock-toast-close" onClick={clearLastUnlocked} aria-label={t('關閉通知')}>×</button>
       </div>
     </div>}
 
@@ -887,36 +891,36 @@ export default function Home() {
       onClick={() => setLandscapeMenuOpen((open) => !open)}
     >{landscapeMenuOpen ? <><GameIcon name="close" size={15} /> 收起</> : <><GameIcon name="list" size={15} /> 選單</>}</button>}
     {landscape && landscapeMenuOpen && <>
-      <button type="button" className="landscape-menu-scrim" aria-label="收起遊戲選單" onClick={closeLandscapeMenu} />
+      <button type="button" className="landscape-menu-scrim" aria-label={t('關閉遊戲選單')} onClick={closeLandscapeMenu} />
       <section id="landscape-menu-dialog" className="landscape-menu-dialog" role="dialog" aria-modal="true" aria-labelledby="landscape-menu-title">
         <header className="landscape-menu-head">
           <div>
-            <p className="eyebrow">GAME SYSTEM MENU</p>
-            <h2 id="landscape-menu-title" className="inline-flex items-center gap-2" onClick={handleBrandTap} title="連續點擊 5 次開啟站長密技"><GameIcon name="gamepad" size={18} />遊戲選單</h2>
+            <p className="eyebrow">{t('GAME SYSTEM MENU')}</p>
+            <h2 id="landscape-menu-title" className="inline-flex items-center gap-2" onClick={handleBrandTap} title={t('連續點擊 5 次開啟站長密技')}><GameIcon name="gamepad" size={18} />{t('遊戲選單')}</h2>
           </div>
           <button type="button" className="landscape-menu-close" onClick={closeLandscapeMenu} aria-label="關閉遊戲選單">×</button>
         </header>
         <div className="landscape-menu-grid">
           <div className="landscape-menu-col">
-            <p className="landscape-menu-label">玩家與收藏</p>
+            <p className="landscape-menu-label">{t('玩家與收藏')}</p>
             <div className="landscape-menu-actions">
               <Link href="/review" className="landscape-menu-action" onClick={closeLandscapeMenu}><GameIcon name="book" size={18} /><b>錯題複習本</b><small>重練答錯的題目</small></Link>
               <Link href="/progress" className="landscape-menu-action" onClick={closeLandscapeMenu}><GameIcon name="chart" size={18} /><b>學習進度</b><small>查看群島制霸率</small></Link>
-              <button type="button" className="landscape-menu-action" onClick={() => { closeLandscapeMenu(); setCustomizerOpen(true); }}><GameIcon name="shirt" size={18} /><b>裝扮小人</b><small>衣櫃與伴手禮</small></button>
-              <button type="button" className="landscape-menu-action" onClick={() => { closeLandscapeMenu(); setStampOpen(true); }}><GameIcon name="book" size={18} /><b>觀光手冊</b><small>{visitedSpotIds.length}/{totalSpots} 景點</small></button>
-              <button type="button" className="landscape-menu-action" onClick={() => { closeLandscapeMenu(); openDaily(); }}><GameIcon name="bottle" size={18} /><b>今日漂流瓶</b><small>{bottleAvailable ? '尚未領取' : '已領取'}</small></button>
-              <button type="button" className="landscape-menu-action" onClick={() => { closeLandscapeMenu(); openTour(); }}><GameIcon name="question" size={18} /><b>玩法導覽</b><small>重新看一次教學</small></button>
+              <button type="button" className="landscape-menu-action" onClick={() => { closeLandscapeMenu(); setCustomizerOpen(true); }}><GameIcon name="shirt" size={18} /><b>{t('裝扮小人')}</b><small>{t('衣櫃與伴手禮')}</small></button>
+              <button type="button" className="landscape-menu-action" onClick={() => { closeLandscapeMenu(); setStampOpen(true); }}><GameIcon name="book" size={18} /><b>{t('觀光手冊')}</b><small>{visitedSpotIds.length}/{totalSpots} {t('景點')}</small></button>
+              <button type="button" className="landscape-menu-action" onClick={() => { closeLandscapeMenu(); openDaily(); }}><GameIcon name="bottle" size={18} /><b>{t('今日漂流瓶')}</b><small>{bottleAvailable ? t('尚未領取') : t('已領取')}</small></button>
+              <button type="button" className="landscape-menu-action" onClick={() => { closeLandscapeMenu(); openTour(); }}><GameIcon name="question" size={18} /><b>{t('玩法導覽')}</b><small>{t('重新看一次教學')}</small></button>
             </div>
 
-            <p className="landscape-menu-label">顯示與視角</p>
+            <p className="landscape-menu-label">{t('顯示與視角')}</p>
             <div className="landscape-menu-chips">
-              <button type="button" className="landscape-menu-chip" onClick={() => setTheme(next[theme])}><GameIcon name={themeIcons[theme]} size={15} /> {labels[theme]}</button>
-              <button type="button" className={`landscape-menu-chip ${followTraveler ? 'active' : ''}`} onClick={() => { if (followTraveler) setFocus([0, 0, 0]); setFollowTraveler(!followTraveler); }}><GameIcon name="camera" size={15} /> {followTraveler ? '跟隨小人' : '上帝視角'}</button>
-              <button type="button" className={`landscape-menu-chip ${cruise ? 'active' : ''}`} onClick={() => { setCruise(!cruise); if (!cruise) setFocus(null); }}><GameIcon name="compass" size={15} /> {cruise ? '巡航中' : '自動巡航'}</button>
-              <button type="button" className="landscape-menu-chip" onClick={() => { closeLandscapeMenu(); openChangelog(); }}><GameIcon name="bell" size={15} /> 更新日誌{hasUnseenChangelog ? ' · 新' : ''}</button>
+              <button type="button" className="landscape-menu-chip" onClick={() => setTheme(next[theme])}><GameIcon name={themeIcons[theme]} size={15} /> {t(labels[theme])}</button>
+              <button type="button" className={`landscape-menu-chip ${followTraveler ? 'active' : ''}`} onClick={() => { if (followTraveler) setFocus([0, 0, 0]); setFollowTraveler(!followTraveler); }}><GameIcon name="camera" size={15} /> {followTraveler ? t('跟隨小人') : t('上帝視角')}</button>
+              <button type="button" className={`landscape-menu-chip ${cruise ? 'active' : ''}`} onClick={() => { setCruise(!cruise); if (!cruise) setFocus(null); }}><GameIcon name="compass" size={15} /> {cruise ? t('巡航中') : t('自動巡航')}</button>
+              <button type="button" className="landscape-menu-chip" onClick={() => { closeLandscapeMenu(); openChangelog(); }}><GameIcon name="bell" size={15} /> {t('更新日誌')}{hasUnseenChangelog ? ` · ${t('新')}` : ''}</button>
             </div>
 
-            <p className="landscape-menu-label">主題與支持</p>
+            <p className="landscape-menu-label">{t('主題與支持')}</p>
             <div className="landscape-menu-support">
               <ThemeSwitcher />
               <SupportNav />
@@ -924,7 +928,7 @@ export default function Home() {
           </div>
 
           <div className="landscape-menu-col landscape-menu-portal">
-            <p className="landscape-menu-label"><GameIcon name="map" size={12} /> 全島快速傳送門</p>
+            <p className="landscape-menu-label"><GameIcon name="map" size={12} /> {t('全島快速傳送門')}</p>
             <div className="landscape-menu-portal-scroll">
               {landscapePortalGroups.map((group) => <section key={group.id} className="landscape-menu-group">
                 <h3>{group.label}</h3>
@@ -946,46 +950,46 @@ export default function Home() {
                 </div>
               </section>)}
             </div>
-            <p className="landscape-menu-hint">點選任一島嶼立即傳送。即使正在島內漫遊，也能直接跨島切換，不必先回到大世界。</p>
+            <p className="landscape-menu-hint">{t('點選任一島嶼立即傳送。即使正在島內漫遊，也能直接跨島切換，不必先回到大世界。')}</p>
           </div>
         </div>
       </section>
     </>}
 
     <header id="world-header" className={`world-header ${mobileMenuOpen ? 'mobile-menu-open' : ''}`}>
-      {mobile && mobilePassportOpen && <button type="button" className="passport-sheet-scrim" aria-label="收起冒險者護照" onClick={() => setMobilePassportOpen(false)} />}
+      {mobile && mobilePassportOpen && <button type="button" className="passport-sheet-scrim" aria-label={t('收起冒險者護照')} onClick={() => setMobilePassportOpen(false)} />}
       <div className={`passport-hud ${mobilePassportOpen ? 'is-mobile-open' : ''}`}>
-        <button type="button" className="passport-sheet-close" onClick={() => setMobilePassportOpen(false)} aria-label="收起冒險者護照">×</button>
+        <button type="button" className="passport-sheet-close" onClick={() => setMobilePassportOpen(false)} aria-label={t('收起冒險者護照')}>×</button>
         <Image src={brandIcon} alt="太陽島ポカポカ品牌徽章" className="passport-avatar passport-brand-logo" priority />
         <div className="passport-main">
-          <strong className="passport-brand-line passport-brand-tap" onClick={handleBrandTap} title="連續點擊 5 次開啟站長密技">
-            <span className="passport-brand-name">太陽島ポカポカ</span>
-            <span className="passport-brand-kana" lang="ja">ポカポカ太陽島</span>
+          <strong className="passport-brand-line passport-brand-tap" onClick={handleBrandTap} title={t('連續點擊 5 次開啟站長密技')}>
+            <span className="passport-brand-name">{t('太陽島ポカポカ')}</span>
+            <span className="passport-brand-kana">{t('ポカポカ太陽島')}</span>
             <span className="passport-brand-tagline">陪你日語旅行成長</span>
           </strong>
           <div className="passport-level">冒險者護照 <span>Lv.{level} · {title}</span></div>
           <div className="passport-stats"><span className="inline-flex items-center gap-1"><GameIcon name="flame" size={14} />連續 {daily.streak} 天</span><span className="inline-flex items-center gap-1"><GameIcon name="coin" size={14} />{progress.coins} 金幣</span><span className="inline-flex items-center gap-1"><GameIcon name="island" size={14} />制霸 {litIslands} / {PASSPORT_TOTAL}</span></div>
           <div className="passport-actions">
-            <button className="passport-daily-button" onClick={() => { select('particle-island'); openDaily(); }}><GameIcon name="bottle" size={14} /> 今日漂流瓶{!bottleAvailable && ' · 已領取'}</button>
-            <button className="customizer-open-button" onClick={() => setCustomizerOpen(true)}><GameIcon name="shirt" size={14} /> 裝扮小人 ({progress.unlockedCosmetics.length}/{COSMETIC_ITEMS.length})</button>
-            <button className="portal-hud-button" onClick={() => setPortalOpen(true)}><GameIcon name="bolt" size={14} /> 群島傳送門</button>
-            <button className="customizer-open-button" onClick={() => setStampOpen(true)}><GameIcon name="book" size={14} /> 觀光手冊 ({visitedSpotIds.length}/{totalSpots})</button>
+            <button className="passport-daily-button" onClick={() => { select('particle-island'); openDaily(); }}><GameIcon name="bottle" size={14} /> {t('今日漂流瓶')}{!bottleAvailable && ` · ${t('已領取')}`}</button>
+            <button className="customizer-open-button" onClick={() => setCustomizerOpen(true)}><GameIcon name="shirt" size={14} /> {t('裝扮小人')} ({progress.unlockedCosmetics.length}/{COSMETIC_ITEMS.length})</button>
+            <button className="portal-hud-button" onClick={() => setPortalOpen(true)}><GameIcon name="bolt" size={14} /> {t('群島傳送門')}</button>
+            <button className="customizer-open-button" onClick={() => setStampOpen(true)}><GameIcon name="book" size={14} /> {t('觀光手冊')} ({visitedSpotIds.length}/{totalSpots})</button>
           </div>
           {npcMessage && <div className="passport-npc-tip"><GameIcon name="face" size={14} /> {npcMessage}</div>}
         </div>
       </div>
       <div className="world-toolbar">
-        <button className="toolbar-settings-toggle" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? <><GameIcon name="close" size={14} /> 收起設定</> : <><GameIcon name="gear" size={14} /> 檢視設定</>}</button>
+        <button className="toolbar-settings-toggle" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? <><GameIcon name="close" size={14} /> {t('收起設定')}</> : <><GameIcon name="gear" size={14} /> {t('檢視設定')}</>}</button>
         <BgmControls className="world-bgm-capsule" />
-        <div className="world-actions" role="group" aria-label="3D 地圖檢視工具">
-          <button className="world-action onboarding-button" onClick={openTour}><GameIcon name="question" size={14} /> 玩法導覽</button>
-          <button className={`world-action ${followTraveler ? 'active' : ''}`} onClick={() => { if (followTraveler) setFocus([0, 0, 0]); setFollowTraveler(!followTraveler); }}><GameIcon name="camera" size={15} /> {followTraveler ? '跟隨小人' : '上帝視角'}</button>
-          <button className="world-action" onClick={() => setTheme(next[theme])}><GameIcon name={themeIcons[theme]} size={15} /> {labels[theme]}</button>
-          <button className={`world-action ${cruise ? 'active' : ''}`} onClick={() => { setCruise(!cruise); if (!cruise) setFocus(null); }}><GameIcon name="compass" size={15} /> {cruise ? '巡航中' : '自動巡航'}</button>
+        <div className="world-actions" role="group" aria-label={t('3D 地圖檢視工具')}>
+          <button className="world-action onboarding-button" onClick={openTour}><GameIcon name="question" size={14} /> {t('玩法導覽')}</button>
+          <button className={`world-action ${followTraveler ? 'active' : ''}`} onClick={() => { if (followTraveler) setFocus([0, 0, 0]); setFollowTraveler(!followTraveler); }}><GameIcon name="camera" size={15} /> {followTraveler ? t('跟隨小人') : t('上帝視角')}</button>
+          <button className="world-action" onClick={() => setTheme(next[theme])}><GameIcon name={themeIcons[theme]} size={15} /> {t(labels[theme])}</button>
+          <button className={`world-action ${cruise ? 'active' : ''}`} onClick={() => { setCruise(!cruise); if (!cruise) setFocus(null); }}><GameIcon name="compass" size={15} /> {cruise ? t('巡航中') : t('自動巡航')}</button>
         </div>
-        <button className="world-changelog-button" aria-label="開啟更新日誌" onClick={openChangelog}>
+        <button className="world-changelog-button" aria-label={t('開啟更新日誌')} onClick={openChangelog}>
           <GameIcon name="bell" size={18} />
-          {hasUnseenChangelog && <span className="changelog-dot" aria-label="有新的更新" />}
+          {hasUnseenChangelog && <span className="changelog-dot" aria-label={t('有新的更新')} />}
         </button>
       </div>
     </header>
@@ -1003,7 +1007,7 @@ export default function Home() {
       <section className={`panel world-map theme-${theme}`}>
         {walkIsland || kyotoSandboxOpen ? <div className="world-map-sleep">{walkIsland ? `正在 ${walkIsland.name} 觀光漫遊中…` : '正在二年坂・三年坂老街漫步中…'}</div> : !worldReady ? <div className="world-map-boot" aria-hidden="true">
           <span><GameIcon name="island" size={42} /></span>
-          <p>太陽島ポカポカ</p>
+          <p>{t('太陽島ポカポカ')}</p>
           <small>{mobileBoot === 'welcome' ? '點擊「登島開始旅行」載入 3D 群島' : '正在準備群島…'}</small>
         </div> : <Canvas shadows="percentage" frameloop={worldFrameloop} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} onCreated={guardWebGLContext} onPointerMissed={() => { if (selected) clearSelection(); }} camera={{ position: mobile ? (portrait ? [0, 86, 252] : [0, 72, 200]) : [0, 62, 180], fov: mobile ? 50 : 48 }}>
           <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} onOpenShop={setShopIslandId} visitedSpotIds={visitedSpotIds} onVisitSpot={handleVisitSpot} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={overlayOpen} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} virtualMoveRef={virtualMoveRef} actionSignal={worldActionSignal} onContextActionChange={setWorldContextLabel} onEnterWalk={enterWalk} onEnterKyotoSlope={enterKyotoSandbox} secretUnlocked={secretUnlocked} />
@@ -1035,44 +1039,44 @@ export default function Home() {
         />}
       </section>
       {current && <aside className="panel island-preview">
-        <button className="preview-close" aria-label="收合島嶼詳情，回到全地圖俯瞰" title="收合" onClick={clearSelection}>×</button>
+        <button className="preview-close" aria-label={t('收合島嶼詳情，回到全地圖俯瞰')} title={t('收合')} onClick={clearSelection}>×</button>
         <p className="eyebrow">{current.prefecture} · {current.landmarkName}</p>
         <h2 className="flex items-center gap-2">{current.hidden && (isIslandLocked(current) ? <GameIcon name="lock" size={20} /> : <GameIcon name="sparkle" size={20} />)}{current.name}</h2>
         <p>{current.description}</p>
         <div className="preview-spots">{current.spots.map((s) => <span key={s.id} className={`preview-spot-chip ${visitedSpotIds.includes(s.id) ? 'done' : ''}`}>{visitedSpotIds.includes(s.id) ? <GameIcon name="check" size={14} /> : <GameIcon name="pin" size={14} />} {s.name}</span>)}</div>
         {isIslandLocked(current) && <div className="secret-conditions preview-secret">
-          <p className="secret-lock-title"><GameIcon name="lock" size={15} /> 秘境航道尚未開啟（達成任一條件即可）</p>
+          <p className="secret-lock-title"><GameIcon name="lock" size={15} /> {t('秘境航道尚未開啟（達成任一條件即可）')}</p>
           {secretStatus.conditions.map((condition) => <div key={condition.id} className={`secret-condition ${condition.done ? 'done' : ''}`}>
             <span>{condition.done ? <GameIcon name="check" size={14} /> : <GameIcon name="checkbox" size={14} />} {condition.label}<em>{condition.hint}</em></span>
             <div className="secret-bar"><i style={{ width: `${Math.min(100, Math.round((condition.current / condition.target) * 100))}%` }} /></div>
           </div>)}
-          <button type="button" className="secret-unlock-button" onClick={openQuickUnlock}><GameIcon name="bottle" size={14} /> 前往快速解鎖</button>
+          <button type="button" className="secret-unlock-button" onClick={openQuickUnlock}><GameIcon name="bottle" size={14} /> {t('前往快速解鎖')}</button>
         </div>}
-        <p>{current.region === 'foundation' ? '基礎根基群島' : current.region === 'secret' ? <><GameIcon name="flower" size={13} /> 海外秘境 · 無橋島嶼</> : current.region === 'culture' ? <><GameIcon name="castle" size={13} /> 文化探索群島 · 地理／神社／工藝／知識之島</> : '語意與痛點群島'} · {completionByIsland[current.id] ?? 0}% 已點亮</p>
+        <p>{current.region === 'foundation' ? t('基礎根基群島') : current.region === 'secret' ? <><GameIcon name="flower" size={13} /> {t('海外秘境 · 無橋島嶼')}</> : current.region === 'culture' ? <><GameIcon name="castle" size={13} /> {t('文化探索群島 · 地理／神社／工藝／知識之島')}</> : t('語意與痛點群島')} · {completionByIsland[current.id] ?? 0}% {t('已點亮')}</p>
         <div className="preview-actions">
-          <button type="button" className="preview-walk-button" disabled={isIslandLocked(current)} onClick={() => enterWalk(current.id)}>{isIslandLocked(current) ? <><GameIcon name="lock" size={15} /> 尚未解鎖秘境</> : current.id === KARAOKE_ISLAND_ID ? <><GameIcon name="mic" size={15} /> 登島進入 Disco 舞廳</> : <><GameIcon name="hiker" size={15} /> 登島觀光漫遊</>}</button>
-          {!current.hidden && <Link href={`/island/${current.id}`}><button className="panel inline-flex items-center gap-1.5"><GameIcon name="book" size={15} />開始學習（文法／測驗）</button></Link>}
-          {!current.hidden && !ISLANDS_WITHOUT_EXTERNAL_SHOP.has(current.id) && <button type="button" className="preview-shop-button" onClick={() => setShopIslandId(current.id)}><GameIcon name="shop" size={15} /> 逛特產店</button>}
+          <button type="button" className="preview-walk-button" disabled={isIslandLocked(current)} onClick={() => enterWalk(current.id)}>{isIslandLocked(current) ? <><GameIcon name="lock" size={15} /> {t('尚未解鎖秘境')}</> : current.id === KARAOKE_ISLAND_ID ? <><GameIcon name="mic" size={15} /> {t('登島進入 Disco 舞廳')}</> : <><GameIcon name="hiker" size={15} /> {t('登島觀光漫遊')}</>}</button>
+          {!current.hidden && <Link href={`/island/${current.id}`}><button className="panel inline-flex items-center gap-1.5"><GameIcon name="book" size={15} />{t('開始學習（文法／測驗）')}</button></Link>}
+          {!current.hidden && !ISLANDS_WITHOUT_EXTERNAL_SHOP.has(current.id) && <button type="button" className="preview-shop-button" onClick={() => setShopIslandId(current.id)}><GameIcon name="shop" size={15} /> {t('逛特產店')}</button>}
         </div>
       </aside>}
     </div>
-    <nav className={`island-quick-nav ${navCollapsed ? 'is-collapsed' : ''}`} aria-label="群島快速導覽">
+    <nav className={`island-quick-nav ${navCollapsed ? 'is-collapsed' : ''}`} aria-label={t('群島快速導覽')}>
       {navCollapsed ? (
-        <button className="quick-nav-expand" onClick={() => setNavCollapsed(false)}><GameIcon name="map" size={15} /> 群島捷徑</button>
+        <button className="quick-nav-expand" onClick={() => setNavCollapsed(false)}><GameIcon name="map" size={15} /> {t('群島捷徑')}</button>
       ) : (
         <div className="quick-nav-bar max-[767px]:flex-wrap">
-          <div className="quick-nav-filters max-[767px]:!basis-full max-[767px]:!border-r-0" role="group" aria-label="群島分類">
-            <button className={`quick-nav-filter ${navFilter === 'all' ? 'active' : ''}`} onClick={() => setNavFilter('all')}>全部 ({ISLAND_TOTAL})</button>
-            <button className={`quick-nav-filter ${navFilter === 'foundation' ? 'active' : ''}`} onClick={() => setNavFilter('foundation')}><GameIcon name="sprout" size={13} /> 基礎 {ISLAND_REGION_COUNTS.foundation}</button>
-            <button className={`quick-nav-filter ${navFilter === 'semantic' ? 'active' : ''}`} onClick={() => setNavFilter('semantic')}><GameIcon name="flower" size={13} /> 語意 {ISLAND_REGION_COUNTS.semantic}</button>
-            {ISLAND_REGION_COUNTS.culture > 0 && <button className={`quick-nav-filter ${navFilter === 'culture' ? 'active' : ''}`} onClick={() => setNavFilter('culture')}><GameIcon name="castle" size={13} /> 文化 {ISLAND_REGION_COUNTS.culture}</button>}
-            {ISLAND_REGION_COUNTS.secret > 0 && <button className={`quick-nav-filter ${navFilter === 'secret' ? 'active' : ''}`} onClick={() => setNavFilter('secret')}><GameIcon name="sparkle" size={13} /> 秘境 {ISLAND_REGION_COUNTS.secret}</button>}
-            <button type="button" className="quick-nav-collapse quick-nav-collapse-inline" onClick={() => setNavCollapsed(true)} aria-label="隱藏群島快速導覽"><GameIcon name="chevronDown" size={13} /></button>
+          <div className="quick-nav-filters max-[767px]:!basis-full max-[767px]:!border-r-0" role="group" aria-label={t('群島分類')}>
+            <button className={`quick-nav-filter ${navFilter === 'all' ? 'active' : ''}`} onClick={() => setNavFilter('all')}>{t('全部')} ({ISLAND_TOTAL})</button>
+            <button className={`quick-nav-filter ${navFilter === 'foundation' ? 'active' : ''}`} onClick={() => setNavFilter('foundation')}><GameIcon name="sprout" size={13} /> {t('基礎')} {ISLAND_REGION_COUNTS.foundation}</button>
+            <button className={`quick-nav-filter ${navFilter === 'semantic' ? 'active' : ''}`} onClick={() => setNavFilter('semantic')}><GameIcon name="flower" size={13} /> {t('語意')} {ISLAND_REGION_COUNTS.semantic}</button>
+            {ISLAND_REGION_COUNTS.culture > 0 && <button className={`quick-nav-filter ${navFilter === 'culture' ? 'active' : ''}`} onClick={() => setNavFilter('culture')}><GameIcon name="castle" size={13} /> {t('文化')} {ISLAND_REGION_COUNTS.culture}</button>}
+            {ISLAND_REGION_COUNTS.secret > 0 && <button className={`quick-nav-filter ${navFilter === 'secret' ? 'active' : ''}`} onClick={() => setNavFilter('secret')}><GameIcon name="sparkle" size={13} /> {t('秘境')} {ISLAND_REGION_COUNTS.secret}</button>}
+            <button type="button" className="quick-nav-collapse quick-nav-collapse-inline" onClick={() => setNavCollapsed(true)} aria-label={t('隱藏群島快速導覽')}><GameIcon name="chevronDown" size={13} /></button>
           </div>
           <button
             type="button"
             className="quick-nav-collapse quick-nav-arrow shrink-0 !px-0 w-8 justify-center disabled:opacity-40 disabled:cursor-default"
-            aria-label="向左捲動島嶼列表"
+            aria-label={t('向左捲動島嶼列表')}
             disabled={quickNavEdge.start}
             onClick={() => scrollQuickNav(-1)}
           >◀</button>
@@ -1096,18 +1100,18 @@ export default function Home() {
           <button
             type="button"
             className="quick-nav-collapse quick-nav-arrow shrink-0 !px-0 w-8 justify-center disabled:opacity-40 disabled:cursor-default"
-            aria-label="向右捲動島嶼列表"
+            aria-label={t('向右捲動島嶼列表')}
             disabled={quickNavEdge.end}
             onClick={() => scrollQuickNav(1)}
           >▶</button>
-          <button className="quick-nav-collapse quick-nav-collapse-wide shrink-0" onClick={() => setNavCollapsed(true)} aria-label="隱藏群島快速導覽"><GameIcon name="chevronDown" size={13} /> <span>隱藏導覽</span></button>
+          <button className="quick-nav-collapse quick-nav-collapse-wide shrink-0" onClick={() => setNavCollapsed(true)} aria-label={t('隱藏群島快速導覽')}><GameIcon name="chevronDown" size={13} /> <span>{t('隱藏導覽')}</span></button>
         </div>
       )}
     </nav>
 
-    {mobile && iosSafari && !standalone && <button type="button" className="pwa-install-pill" onClick={() => setInstallHintOpen(true)}><GameIcon name="phone" size={14} /> 設為主畫面 App</button>}
+    {mobile && iosSafari && !standalone && <button type="button" className="pwa-install-pill" onClick={() => setInstallHintOpen(true)}><GameIcon name="phone" size={14} /> {t('設為主畫面 App')}</button>}
 
-    {walkIsland && walkIsland.id !== SECRET_ISLAND_ID && walkIsland.id !== KARAOKE_ISLAND_ID && <section className={`walk-shell theme-${theme}`} aria-label={`${walkIsland.name} 觀光漫遊`}>
+    {walkIsland && walkIsland.id !== SECRET_ISLAND_ID && walkIsland.id !== KARAOKE_ISLAND_ID && <section className={`walk-shell theme-${theme}`} aria-label={`${walkIsland.name} ${t('觀光漫遊')}`}>
       <Canvas shadows="percentage" frameloop={walkFrameloop} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} onCreated={guardWebGLContext} camera={{ position: [0, 7, 12], fov: 46 }}>
         <IslandWalkScene
           key={walkIsland.id}
@@ -1142,25 +1146,25 @@ export default function Home() {
       </Canvas>
       <SceneLoadingOverlay key={walkIsland.id} label="島嶼風景載入中…" hint="正在生成地形、景點與冒險者" ready={walkSceneReady} />
       <div className="walk-hud">
-        <p className="eyebrow inline-flex items-center gap-1"><GameIcon name="hiker" size={14} /> 登島觀光漫遊 · <GameIcon name={seasonIcon[walkIsland.season]} size={13} /> {walkIsland.landmarkName}</p>
+        <p className="eyebrow inline-flex items-center gap-1"><GameIcon name="hiker" size={14} /> {t('登島觀光漫遊')} · <GameIcon name={seasonIcon[walkIsland.season]} size={13} /> {walkIsland.landmarkName}</p>
         <h2>{walkIsland.prefecture}｜{walkIsland.name}</h2>
-        <p className="walk-progress"><GameIcon name="pin" size={14} /> 景點打卡 <b>{walkVisitedCount}</b> / {walkIsland.spots.length} · 完成度 {completionByIsland[walkIsland.id] ?? 0}%</p>
+        <p className="walk-progress"><GameIcon name="pin" size={14} /> {t('景點打卡')} <b>{walkVisitedCount}</b> / {walkIsland.spots.length} · {t('完成度')} {completionByIsland[walkIsland.id] ?? 0}%</p>
         <div className="walk-progress-bar"><i style={{ width: `${Math.round((walkVisitedCount / walkIsland.spots.length) * 100)}%` }} /></div>
         <div className="walk-spot-chips">{walkIsland.spots.map((spot) => <span key={spot.id} className={`walk-spot-chip ${visitedSpotIds.includes(spot.id) ? 'done' : ''}`}>{visitedSpotIds.includes(spot.id) ? <GameIcon name="check" size={14} /> : <GameIcon name="pin" size={14} />} {spot.name}</span>)}</div>
         <div className="walk-hud-actions">
-          <button type="button" className="walk-back-button" onClick={exitWalk}><GameIcon name="map" size={14} /> 返回群島總覽</button>
+          <button type="button" className="walk-back-button" onClick={exitWalk}><GameIcon name="map" size={14} /> {t('返回群島總覽')}</button>
           {walkIsland.id === 'knowledge-island'
-            ? <button type="button" className="walk-shop-button" onClick={() => setKnowledgeShopOpen(true)}><GameIcon name="book" size={14} /> 知識書櫃</button>
+            ? <button type="button" className="walk-shop-button" onClick={() => setKnowledgeShopOpen(true)}><GameIcon name="book" size={14} /> {t('知識書櫃')}</button>
             : walkIsland.id === 'shrine-goshuin'
-              ? <button type="button" className="walk-shop-button walk-shamusho-button" onClick={openWalkOmamori} title="御守授與處" aria-label="社務所・御守授與處"><GameIcon name="torii" size={14} /> 社務所</button>
+              ? <button type="button" className="walk-shop-button walk-shamusho-button" onClick={openWalkOmamori} title={t('御守授與處')} aria-label={t('社務所')}><GameIcon name="torii" size={14} /> {t('社務所')}</button>
               : ISLANDS_WITHOUT_EXTERNAL_SHOP.has(walkIsland.id)
                 ? null
-                : <button type="button" className="walk-shop-button" onClick={() => setShopIslandId(walkIsland.id)}><GameIcon name="shop" size={14} /> 特產店</button>}
+                : <button type="button" className="walk-shop-button" onClick={() => setShopIslandId(walkIsland.id)}><GameIcon name="shop" size={14} /> {t('特產店')}</button>}
           {walkIsland.id !== 'knowledge-island' && <Link className="walk-learn-link" href={`/island/${walkIsland.id}`}><GameIcon name="book" size={14} /> 開始學習</Link>}
         </div>
         {npcMessage && <p className="walk-npc-tip"><GameIcon name="face" size={14} /> {npcMessage}</p>}
       </div>
-      <p className="walk-hint"><GameIcon name="list" size={13} /> WASD／方向鍵移動 · <GameIcon name="target" size={13} /> 點擊草地、石板路或景點光圈自動走過去 · 拖曳滑鼠微調鏡頭</p>
+      <p className="walk-hint"><GameIcon name="list" size={13} /> {t('WASD／方向鍵移動')} · <GameIcon name="target" size={13} /> {t('點擊草地、石板路或景點光圈自動走過去')} · {t('拖曳滑鼠微調鏡頭')}</p>
       {mobile && !overlayOpen && <>
         <VirtualJoystick
           onChange={handleVirtualMove}
@@ -1228,8 +1232,8 @@ export default function Home() {
     {spotToast && <div className="unlock-toast" style={{ bottom: lastUnlocked ? 82 : 20 }} role="status">
       <span>{spotToast}</span>
       <div>
-        <button className="unlock-toast-btn" onClick={() => { setSpotToast(''); setStampOpen(true); }}>查看手冊</button>
-        <button className="unlock-toast-close" onClick={() => setSpotToast('')} aria-label="關閉通知">×</button>
+        <button className="unlock-toast-btn" onClick={() => { setSpotToast(''); setStampOpen(true); }}>{t('查看手冊')}</button>
+        <button className="unlock-toast-close" onClick={() => setSpotToast('')} aria-label={t('關閉通知')}>×</button>
       </div>
     </div>}
 
@@ -1242,14 +1246,14 @@ export default function Home() {
       <section className="portal-modal panel" role="dialog" aria-modal="true" aria-labelledby="stamp-title" onClick={(event) => event.stopPropagation()}>
         <button className="daily-modal-close" onClick={() => setStampOpen(false)} aria-label="關閉">×</button>
         <p className="eyebrow">JAPAN SIGHTSEEING PASSPORT · {visitedSpotIds.length} / {totalSpots} 景點</p>
-        <h2 id="stamp-title" className="inline-flex items-center gap-2"><GameIcon name="book" size={20} />日本縣市觀光集章手冊</h2>
-        <p className="section-hint">在 3D 群島漫遊走近發光景點光圈（或直接點擊景點），即可打卡獲得 +10 金幣與紀念印章！</p>
+        <h2 id="stamp-title" className="inline-flex items-center gap-2"><GameIcon name="book" size={20} />{t('日本縣市觀光集章手冊')}</h2>
+        <p className="section-hint">{t('在 3D 群島漫遊走近發光景點光圈（或直接點擊景點），即可打卡獲得 +10 金幣與紀念印章！')}</p>
         <div className="stamp-pref-list">
           {islands.map((island) => (
             <div key={island.id} className="stamp-pref-card">
               <div className="stamp-pref-head">
                 <strong><GameIcon name={seasonIcon[island.season]} size={14} /> {island.prefecture} — {island.name}</strong>
-                <button type="button" className="tag" onClick={() => { setStampOpen(false); select(island.id); }}><GameIcon name="bolt" size={13} /> 前往</button>
+                <button type="button" className="tag" onClick={() => { setStampOpen(false); select(island.id); }}><GameIcon name="bolt" size={13} /> {t('前往')}</button>
               </div>
               <div className="stamp-spots-grid">
                 {island.spots.map((spot) => {
@@ -1270,8 +1274,8 @@ export default function Home() {
       <section className="portal-modal panel" role="dialog" aria-modal="true" aria-labelledby="portal-title" onClick={(event) => event.stopPropagation()}>
         <button className="daily-modal-close" onClick={() => setPortalOpen(false)} aria-label="關閉">×</button>
         <p className="eyebrow">FAST TRAVEL PORTAL</p>
-        <h2 id="portal-title" className="inline-flex items-center gap-2"><GameIcon name="bolt" size={20} />群島快速傳送門</h2>
-        <p className="section-hint">選擇任一座島嶼，立即伴隨藍光傳送特效瞬移至該島嶼廣場並切換相機視角。</p>
+        <h2 id="portal-title" className="inline-flex items-center gap-2"><GameIcon name="bolt" size={20} />{t('群島快速傳送門')}</h2>
+        <p className="section-hint">{t('選擇任一座島嶼，立即伴隨藍光傳送特效瞬移至該島嶼廣場並切換相機視角。')}</p>
         <div className="portal-grid">
           {islands.map((island) => {
             const pct = completionByIsland[island.id] ?? 0;
@@ -1293,8 +1297,8 @@ export default function Home() {
                   </div>)}
                 </div>}
                 {locked
-                  ? <button type="button" className="secret-unlock-button" onClick={openQuickUnlock}><GameIcon name="bottle" size={14} /> 前往快速解鎖</button>
-                  : <button type="button" className="secret-travel-button" onClick={() => { setPortalOpen(false); playUiClick(); select(island.id); enterWalk(island.id); }}><><GameIcon name="bolt" size={14} /> {karaoke ? '傳送前往歌姬島' : '傳送前往秘境'}</></button>}
+                  ? <button type="button" className="secret-unlock-button" onClick={openQuickUnlock}><GameIcon name="bottle" size={14} /> {t('前往快速解鎖')}</button>
+                  : <button type="button" className="secret-travel-button" onClick={() => { setPortalOpen(false); playUiClick(); select(island.id); enterWalk(island.id); }}><><GameIcon name="bolt" size={14} /> {karaoke ? t('傳送前往歌姬島') : t('傳送前往秘境')}</></button>}
               </div>;
             }
             return <button key={island.id} className={`portal-island-btn ${active ? 'active' : ''}`} onClick={() => { setPortalOpen(false); select(island.id); }}>
@@ -1312,25 +1316,25 @@ export default function Home() {
     </div>}
 
     {dailyOpen && <div className="daily-modal-backdrop" role="presentation" onClick={() => setDailyOpen(false)}><section className="daily-modal panel" role="dialog" aria-modal="true" aria-labelledby="daily-title" onClick={(event) => event.stopPropagation()}>
-      <button className="daily-modal-close" onClick={() => setDailyOpen(false)} aria-label="關閉">×</button><p className="eyebrow">{today} · 每日限定</p><h2 id="daily-title" className="inline-flex items-center gap-2"><GameIcon name="bottle" size={20} />今日漂流瓶：N5～N1 一題挑戰</h2><p className="daily-prompt">{question.prompt}</p>
+      <button className="daily-modal-close" onClick={() => setDailyOpen(false)} aria-label="關閉">×</button><p className="eyebrow">{today} · {t('每日限定')}</p><h2 id="daily-title" className="inline-flex items-center gap-2"><GameIcon name="bottle" size={20} />{t('今日漂流瓶：N5～N1 一題挑戰')}</h2><p className="daily-prompt">{question.prompt}</p>
       <div className="daily-options">{deterministicShuffle(question.options, today || localDate()).map((option) => <button key={option} className={`daily-option ${dailyAnswer === option ? (option === question.answer ? 'correct' : 'wrong') : ''}`} disabled={daily.claimedDate === today} onClick={() => answerDaily(option)}>{option}</button>)}</div>
       {dailyFeedback && <p className={`daily-feedback ${dailyAnswer === question.answer ? 'success' : ''}`}>{dailyFeedback}</p>}
-      <p className="daily-reward-note">答對可收集紀念章、獲得 50 EXP ＋ 50 金幣，並自動解鎖一件稀有裝扮配件！已收集 {daily.stamps} 枚。</p>
+      <p className="daily-reward-note">{t('答對可收集紀念章、獲得 50 EXP ＋ 50 金幣，並自動解鎖一件稀有裝扮配件！已收集 {count} 枚。', { count: daily.stamps })}</p>
     </section></div>}
 
     {secretToast && <div className="unlock-toast secret-unlock-toast" role="status">
       <span>{secretToast}</span>
       <div>
-        <button className="unlock-toast-btn" onClick={() => { setSecretToast(''); setPortalOpen(true); }}>查看傳送門</button>
-        <button className="unlock-toast-close" onClick={() => setSecretToast('')} aria-label="關閉通知">×</button>
+        <button className="unlock-toast-btn" onClick={() => { setSecretToast(''); setPortalOpen(true); }}>{t('查看傳送門')}</button>
+        <button className="unlock-toast-close" onClick={() => setSecretToast('')} aria-label={t('關閉通知')}>×</button>
       </div>
     </div>}
 
     {devNotice && <div className="unlock-toast dev-unlock-toast" role="status" aria-live="polite">
       <span><GameIcon name="key" size={15} /> {devNotice}</span>
       <div>
-        {devSnapshotAvailable && <button className="unlock-toast-btn" onClick={handleRestoreDevSnapshot}>一鍵恢復一般存檔</button>}
-        <button className="unlock-toast-close" onClick={() => setDevNotice('')} aria-label="關閉通知">×</button>
+        {devSnapshotAvailable && <button className="unlock-toast-btn" onClick={handleRestoreDevSnapshot}>{t('一鍵恢復一般存檔')}</button>}
+        <button className="unlock-toast-close" onClick={() => setDevNotice('')} aria-label={t('關閉通知')}>×</button>
       </div>
     </div>}
 
@@ -1338,14 +1342,14 @@ export default function Home() {
       <section className="portal-modal panel pwa-guide" role="dialog" aria-modal="true" aria-labelledby="pwa-guide-title" onClick={(event) => event.stopPropagation()}>
         <button className="daily-modal-close" onClick={() => setInstallHintOpen(false)} aria-label="關閉">×</button>
         <p className="eyebrow">ADD TO HOME SCREEN</p>
-        <h2 id="pwa-guide-title" className="inline-flex items-center gap-2"><GameIcon name="phone" size={20} />把太陽島加到主畫面</h2>
-        <p className="section-hint">加到主畫面後會以全螢幕 App 方式開啟，載入更快，也比較不容易被 iOS 回收 3D 記憶體。</p>
+        <h2 id="pwa-guide-title" className="inline-flex items-center gap-2"><GameIcon name="phone" size={20} />{t('把太陽島加到主畫面')}</h2>
+        <p className="section-hint">{t('加到主畫面後會以全螢幕 App 方式開啟，載入更快，也比較不容易被 iOS 回收 3D 記憶體。')}</p>
         <ol className="pwa-guide-steps">
           <li><b>1</b><span>在 Safari 底部點「分享」<GameIcon name="upload" size={13} /></span></li>
           <li><b>2</b><span>在選單往下找到「加入主畫面」<GameIcon name="arrowRight" size={13} /></span></li>
           <li><b>3</b><span>確認名稱後點「新增」，之後從主畫面圖示開啟</span></li>
         </ol>
-        <button type="button" className="pwa-guide-done" onClick={() => setInstallHintOpen(false)}>知道了</button>
+        <button type="button" className="pwa-guide-done" onClick={() => setInstallHintOpen(false)}>{t('知道了')}</button>
       </section>
     </div>}
 
@@ -1353,21 +1357,21 @@ export default function Home() {
       <section className="daily-modal panel dev-code-modal" role="dialog" aria-modal="true" aria-labelledby="dev-code-title" onClick={(event) => event.stopPropagation()}>
         <button className="daily-modal-close" onClick={() => setDevCodeOpen(false)} aria-label="關閉">×</button>
         <p className="eyebrow">ADMIN / DEVELOPER</p>
-        <h2 id="dev-code-title" className="inline-flex items-center gap-2"><GameIcon name="key" size={20} />站長全解鎖密技</h2>
-        <p className="section-hint">輸入 <b>POKA-DEV-ALL</b> 或 <b>SUNNY2026</b>，立即解鎖 42 件外觀、伴手禮圖鑑、御朱印與島嶼傳送權限，並獲得 99999 測試金幣。</p>
+        <h2 id="dev-code-title" className="inline-flex items-center gap-2"><GameIcon name="key" size={20} />{t('站長全解鎖密技')}</h2>
+        <p className="section-hint">{t('輸入')} <b>POKA-DEV-ALL</b> {t('或')} <b>SUNNY2026</b>{t('，立即解鎖 42 件外觀、伴手禮圖鑑、御朱印與島嶼傳送權限，並獲得 99999 測試金幣。')}</p>
         <div className="dev-code-form">
           <input
             value={devCodeInput}
             onChange={(event) => setDevCodeInput(event.target.value)}
             onKeyDown={(event) => { if (event.key === 'Enter') applyDevCode(); }}
             placeholder="POKA-DEV-ALL"
-            aria-label="站長密技碼"
+            aria-label={t('站長密技碼')}
             autoFocus
           />
-          <button type="button" onClick={applyDevCode}><GameIcon name="key" size={14} />確認解鎖</button>
+          <button type="button" onClick={applyDevCode}><GameIcon name="key" size={14} />{t('確認解鎖')}</button>
         </div>
-        {devSnapshotAvailable && <button type="button" className="dev-code-restore" onClick={() => { handleRestoreDevSnapshot(); setDevCodeOpen(false); }}>一鍵恢復一般存檔</button>}
-        <p className="section-hint">測試模式可直接清除存檔重置，或使用上方按鈕回到解鎖前的存檔。</p>
+        {devSnapshotAvailable && <button type="button" className="dev-code-restore" onClick={() => { handleRestoreDevSnapshot(); setDevCodeOpen(false); }}>{t('一鍵恢復一般存檔')}</button>}
+        <p className="section-hint">{t('測試模式可直接清除存檔重置，或使用上方按鈕回到解鎖前的存檔。')}</p>
       </section>
     </div>}
 

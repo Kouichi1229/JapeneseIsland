@@ -14,7 +14,8 @@ import {
   resolveIslandPosition,
   resolveIslandSpots,
 } from '../islandLayout';
-import { NPC_LINES } from './WorldActors';
+import { getNpcLines } from './WorldActors';
+import type { ActiveLocale } from '../../../i18n/types';
 import {
   AUTO_CRUISE_INTERVAL_SECONDS,
   WORLD_CAMERA_PRESETS,
@@ -46,9 +47,10 @@ export type WorldControllerOptions = {
   actionSignal?: number;
   onContextActionChange?: (label: string | null) => void;
   onEnterWalk?: (id: string) => void;
+  locale?: ActiveLocale;
 };
 
-export function useWorldController({ pick, focus, selectedIslandId, autoCruise, onCruiseChange, dailyBottleVisible, onOpenBottle, onOpenPortal, onOpenShop, onVisitSpot, onNpcMessage, modalOpen, followTraveler, virtualDirection = null, virtualMoveRef, actionSignal = 0, onContextActionChange, onEnterWalk }: WorldControllerOptions) {
+export function useWorldController({ pick, focus, selectedIslandId, autoCruise, onCruiseChange, dailyBottleVisible, onOpenBottle, onOpenPortal, onOpenShop, onVisitSpot, onNpcMessage, modalOpen, followTraveler, virtualDirection = null, virtualMoveRef, actionSignal = 0, onContextActionChange, onEnterWalk, locale = 'zh-TW' }: WorldControllerOptions) {
   const controls = useRef<Controls>(null);
   const destination = useRef(new THREE.Vector3());
   const target = useRef(new THREE.Vector3());
@@ -107,7 +109,7 @@ export function useWorldController({ pick, focus, selectedIslandId, autoCruise, 
       if (distance < 2.4) candidates.push({ distance, label: '逛特產店', run: () => onOpenShop(currentIsland.current) });
     }
 
-    const npcLines = NPC_LINES[currentIsland.current];
+    const npcLines = getNpcLines(currentIsland.current, locale);
     if (npcLines?.length) {
       const [guideX, guideZ] = islandNpcPosition(radius, island);
       const distance = Math.hypot(actor.current.x - (base.x + guideX), actor.current.z - (base.z + guideZ));
@@ -292,7 +294,7 @@ export function useWorldController({ pick, focus, selectedIslandId, autoCruise, 
       landmarkStatus.current = atLandmark;
       setNearLandmark(atLandmark);
     }
-    const npcLines = NPC_LINES[currentIsland.current];
+    const npcLines = getNpcLines(currentIsland.current, locale);
     const [guideOffsetX, guideOffsetZ] = islandNpcPosition(radius, island);
     const npcX = base.x + guideOffsetX;
     const npcZ = base.z + guideOffsetZ;

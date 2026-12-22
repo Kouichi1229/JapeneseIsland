@@ -1,0 +1,128 @@
+'use client';
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
+import {
+  ACTIVE_LOCALES,
+  DEFAULT_LOCALE,
+  HTML_LANG,
+  LOCALE_QUERY_KEY,
+  LOCALE_STORAGE_KEY,
+} from './config';
+import { resolveActiveLocale, withLocaleParam } from './routing';
+import { translate } from './translate';
+import type { ActiveLocale, TranslationVars } from './types';
+
+interface LocaleContextValue {
+  locale: ActiveLocale;
+  isEnglish: boolean;
+  setLocale: (locale: ActiveLocale) => void;
+  t: (key: string, vars?: TranslationVars) => string;
+  activeLocales: readonly ActiveLocale[];
+}
+
+const LocaleContext = createContext<LocaleContextValue | null>(null);
+
+function readStoredLocale(): ActiveLocale | null {
+  try {
+    return resolveActiveLocale(window.localStorage.getItem(LOCALE_STORAGE_KEY));
+  } catch {
+    return null;
+  }
+}
+
+function readUrlLocale(): ActiveLocale | null {
+  try {
+    return resolveActiveLocale(new URLSearchParams(window.location.search).get(LOCALE_QUERY_KEY));
+  } catch {
+    return null;
+  }
+}
+
+function syncUrl(locale: ActiveLocale) {
+  try {
+    const url = new URL(window.location.href);
+    const next = withLocaleParam(url.pathname, locale, url.search);
+    const nextUrl = new URL(next, window.location.origin);
+    nextUrl.hash = url.hash;
+    window.history.replaceState(window.history.state, '', `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`);
+  } catch {
+    // URL syncing is a convenience; the app still works if it fails.
+  }
+}
+
+export function LocaleProvider({ children }: { children: ReactNode }) {
+  const [locale, setLocaleState] = useState<ActiveLocale>(DEFAULT_LOCALE);
+
+  useEffect(() => {
+    // URL wins over the stored preference so shared English links open in English.
+    const initial = readUrlLocale() ?? readStoredLocale() ?? DEFAULT_LOCALE;
+    setLocaleState(initial);
+    document.documentElement.lang = HTML_LANG[initial];
+    document.documentElement.dataset.locale = initial;
+    if (readUrlLocale() === null && initial !== DEFAULT_LOCALE) syncUrl(initial);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = HTML_LANG[locale];
+    document.documentElement.dataset.locale = locale;
+    document.title = translate(locale, 'site.title');
+    const description = document.querySelector('meta[name="description"]');
+    if (description) description.setAttribute('content', translate(locale, 'site.description'));
+    const ogLocale = document.querySelector('meta[property="og:locale"]');
+    if (ogLocale) ogLocale.setAttribute('content', locale === 'en' ? 'en_US' : 'zh_TW');
+  }, [locale]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const next = readUrlLocale() ?? readStoredLocale() ?? DEFAULT_LOCALE;
+      setLocaleState(next);
+    };
+    const onExternalChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ locale?: ActiveLocale }>).detail;
+      if (detail?.locale) setLocaleState(detail.locale);
+    };
+    window.addEventListener('popstate', onPopState);
+    window.addEventListener('jli-locale-change', onExternalChange as EventListener);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('jli-locale-change', onExternalChange as EventListener);
+    };
+  }, []);
+
+  const setLocale = useCallback((next: ActiveLocale) => {
+    setLocaleState(next);
+    try {
+      window.localStorage.setItem(LOCALE_STORAGE_KEY, next);
+    } catch {
+      // Private mode may block localStorage; the in-memory state still applies.
+    }
+    syncUrl(next);
+    document.documentElement.lang = HTML_LANG[next];
+    document.documentElement.dataset.locale = next;
+    window.dispatchEvent(new CustomEvent('jli-locale-change', { detail: { locale: next } }));
+  }, []);
+
+  const value = useMemo<LocaleContextValue>(() => ({
+    locale,
+    isEnglish: locale === 'en',
+    setLocale,
+    t: (key, vars) => translate(locale, key, vars),
+    activeLocales: ACTIVE_LOCALES,
+  }), [locale, setLocale]);
+
+  return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
+}
+
+export function useI18n(): LocaleContextValue {
+  const value = useContext(LocaleContext);
+  if (!value) throw new Error('useI18n must be used inside <LocaleProvider>');
+  return value;
+}

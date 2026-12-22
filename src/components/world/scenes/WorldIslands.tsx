@@ -27,6 +27,7 @@ import { BEPPU_SEASONAL_AVOID, type WorldTheme, islandById, islandCenter, bridge
 import { Fireflies } from './WorldEnvironment';
 import { Bunny, DailyBottle, MasteryCrown, NPC_LINES, SecretCloudHalo, TownNpc } from './WorldActors';
 import { FallingLeaves, GlowOrb, Lantern, SeasonalLandscaping, SeasonalParticles, Torii } from './worldDecor';
+import { useI18n } from '../../../i18n';
 import { KanaSpotMarker } from './landmarks/kyoto';
 import { MiyajimaMountain, MiyajimaSummitMarker } from './landmarks/miyajima';
 import { FukuiSpotProp } from './landmarks/fukui';
@@ -109,6 +110,7 @@ export type IslandViewProps = {
 };
 
 export function IslandView({ item, index = 0, onTravel, theme, completion = 0, dailyBottleVisible = false, onOpenBottle, npcConversation = null, onNpcSpeak, onPetInteract, visitedSpotIds = [], onVisitSpot, modalOpen = false, shop, onOpenShop, mobile = false, positionOverride, float = true, showLabel = true, onGroundClick, onEnterWalk, onEnterKyotoSlope, nightGlow = false, locked = false, walkMode = false, onOpenKnowledgeShop }: IslandViewProps) {
+  const { t } = useI18n();
   const root = useRef<THREE.Group>(null);
   const [hover, setHover] = useState(false);
   const [x, y, z] = positionOverride ?? item.position;
@@ -224,7 +226,7 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
     {!mastered && theme === 'night' && <><mesh position={[-0.8, 0.59, -0.48]}><boxGeometry args={[0.26, 0.28, 0.06]} /><meshStandardMaterial color="#b8bdad" emissive="#ffcf68" emissiveIntensity={dimmed ? 0.1 : 1} /></mesh><mesh position={[0.8, 0.59, -0.48]}><boxGeometry args={[0.26, 0.28, 0.06]} /><meshStandardMaterial color="#b8bdad" emissive="#ffcf68" emissiveIntensity={dimmed ? 0.1 : 1} /></mesh></>}
     {showLabel && <Html position={[0, grand ? 12.2 : item.landmarkType === 'energy-dome' ? 13.4 : item.landmarkType === 'fuji-tv' ? 7.2 : item.landmarkType === 'shrine-goshuin' ? 6.6 : item.landmarkType === 'japan-map' ? 5.1 : item.landmarkType === 'craft-workshops' ? 4.4 : 4.2, 0]} center distanceFactor={grand ? 24 : 18} zIndexRange={[1, 10]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
       <button className={`island-float-label ${WORLD_FLOAT_LABEL_CLASS} ${grand ? 'challenge-island-label' : ''} ${hover ? 'island-float-label-active' : ''}`} onClick={(event) => { event.stopPropagation(); onTravel(item.id); }}>
-        <span className="island-label-title">{mastered ? <GameIcon name="crown" size={12} /> : null}{item.hidden ? (locked ? <GameIcon name="lock" size={12} /> : <GameIcon name="sparkle" size={12} />) : null}{grand ? 'N1～N5 綜合試煉神殿' : item.name}<i className={`season-badge season-${item.season}`} title={`${seasonStyle.label}季`}><EmojiIcon emoji={seasonStyle.icon} size={12} /></i></span><small>{item.prefecture} · {item.landmarkName}{completion > 0 ? ` · ${completion}%` : ''}</small>
+        <span className="island-label-title">{mastered ? <GameIcon name="crown" size={12} /> : null}{item.hidden ? (locked ? <GameIcon name="lock" size={12} /> : <GameIcon name="sparkle" size={12} />) : null}{grand ? t('N1～N5 綜合試煉神殿') : item.name}<i className={`season-badge season-${item.season}`} title={`${seasonStyle.label}季`}><EmojiIcon emoji={seasonStyle.icon} size={12} /></i></span><small>{item.prefecture} · {item.landmarkName}{completion > 0 ? ` · ${completion}%` : ''}</small>
       </button>
     </Html>}
   </group>

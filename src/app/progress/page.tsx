@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
-import { islands } from '../../data/islands';
+import { islands as baseIslands } from '../../data/islands';
 import { ISLAND_TOTALS } from '../../data/cosmetics';
 import { useProgress } from '../../hooks/useProgress';
 import { useOnboardingRecommendation } from '../../features/onboarding/hooks/useOnboardingRecommendation';
@@ -17,6 +17,8 @@ import JapaneseDateLabel from '../../components/culture/JapaneseDateLabel';
 import { getGoshuinDisplayItem } from '../../features/culture/selectors';
 import { GOSHUIN_DISCLAIMER_ZH } from '../../features/culture/constants';
 import { GameIcon, type GameIconName } from '../../components/ui/GameIcons';
+import { useI18n } from '../../i18n';
+import { localizeIslands } from '../../i18n/localize';
 
 const SEASON_ICON: Record<IslandSeason, GameIconName> = {
   spring: 'flower',
@@ -52,6 +54,8 @@ function formatSavedAt(iso: string): string {
 }
 
 export default function ProgressPage() {
+  const { t, locale } = useI18n();
+  const islands = useMemo(() => localizeIslands(baseIslands, locale), [locale]);
   const { progress, exportProgress, exportSaveCode, importProgress } = useProgress();
   const { recommendation, save: saveRecommendation } = useOnboardingRecommendation();
   const visitedIslandIds = useVisitedIslandIds();
@@ -126,6 +130,9 @@ export default function ProgressPage() {
 
   const title = ADVENTURER_TITLES.find((tier) => stats.stampedCount >= tier.min) ?? ADVENTURER_TITLES[ADVENTURER_TITLES.length - 1];
   const nextTitle = ADVENTURER_TITLES.find((tier) => tier.min > stats.stampedCount);
+  const promotionText = nextTitle
+    ? t('再 {count} 枚晉升「{title}」').replace('{count}', String(nextTitle.min - stats.stampedCount)).replace('{title}', t(nextTitle.title))
+    : t('群島全數制霸！');
   const completionPercent = Math.round((stats.stampedCount / Math.max(1, islands.length)) * 100);
 
   const groups = REGION_GROUPS.map((group) => {
@@ -185,29 +192,29 @@ export default function ProgressPage() {
   return (
     <main className="progress-shell">
       {/* 手機橫向掌機模式：一屏雙欄，不與下方長版護照同時顯示。 */}
-      <section className="progress-handheld" aria-label="冒險者護照掌機模式">
+      <section className="progress-handheld" aria-label={t('冒險者護照掌機模式')}>
         <header className="progress-handheld-top">
           <Link href="/" className="progress-handheld-back">← 返回群島地圖</Link>
           <div className="progress-handheld-heading">
-            <p>ADVENTURER PASSPORT</p>
-            <h1>冒險者護照</h1>
+            <p>{t('冒險者護照')}</p>
+            <h1>{t('冒險者護照')}</h1>
           </div>
           <div className="progress-handheld-top-chips">
-            <span><GameIcon name="medal" size={13} />{title.title}</span>
+            <span><GameIcon name="medal" size={13} />{t(title.title)}</span>
             <span><GameIcon name="coin" size={13} />{progress.coins}</span>
           </div>
         </header>
 
         <div className="progress-handheld-body">
-          <aside className="progress-handheld-left" aria-label="冒險者摘要">
+          <aside className="progress-handheld-left" aria-label={t('冒險者摘要')}>
             <div className="progress-handheld-badge">
               <span>冒險者等級</span>
-              <strong>{title.title}</strong>
-              <small>{nextTitle ? `再 ${nextTitle.min - stats.stampedCount} 枚晉升「${nextTitle.title}」` : '群島全數制霸！'}</small>
+              <strong>{t(title.title)}</strong>
+              <small>{promotionText}</small>
             </div>
             <div className="progress-handheld-metrics">
               <div><span><GameIcon name="coin" size={13} />金幣</span><b>{progress.coins}</b></div>
-              <div><span><GameIcon name="clock" size={13} />存檔</span><b>{mounted ? formatSavedAt(progress.updatedAt) : '—'}</b></div>
+              <div><span><GameIcon name="clock" size={13} />{t('最後存檔')}</span><b>{mounted ? formatSavedAt(progress.updatedAt) : '—'}</b></div>
             </div>
             <div className="progress-handheld-ring-wrap">
               <div
@@ -218,12 +225,12 @@ export default function ProgressPage() {
               >
                 <span><b>{stats.stampedCount}</b><small>／{islands.length}</small></span>
               </div>
-              <p>全島制霸 {completionPercent}%</p>
+              <p>{t('全島制霸')} {completionPercent}%</p>
             </div>
           </aside>
 
           <div className="progress-handheld-right">
-            <div className="progress-handheld-tabs" role="tablist" aria-label="護照分頁">
+            <div className="progress-handheld-tabs" role="tablist" aria-label={t('護照分頁')}>
               <button
                 type="button"
                 role="tab"
@@ -243,7 +250,7 @@ export default function ProgressPage() {
             <div className="progress-handheld-panel" role="tabpanel">
               {passportTab === 'goshuin'
                 ? (goshuinEntries.length === 0
-                  ? <p className="progress-handheld-empty">還沒有文化御朱印。前往神社與御朱印島完成參拜，或到日本地理觀光島連續答對 3 題。</p>
+                  ? <p className="progress-handheld-empty">{t('還沒有文化御朱印。前往神社與御朱印島完成參拜，或到日本地理觀光島連續答對 3 題。')}</p>
                   : <div className="progress-handheld-goshuin">
                     {goshuinEntries.map(({ record, display }) => (
                       <button
@@ -282,14 +289,14 @@ export default function ProgressPage() {
       <header className="progress-hero">
         <div className="progress-hero-copy-block">
           <p className="progress-eyebrow">ADVENTURER PASSPORT · 冒険者パスポート</p>
-          <h1>冒險者護照・戰績總覽</h1>
+          <h1>{t('冒險者護照・戰績總覽')}</h1>
           <p className="progress-hero-copy">
             每一次開口、每一道測驗，都會在這本護照裡留下一枚朱紅島章。翻開頁面，看看自己走過哪幾座島，還差哪一片風景。
           </p>
           <div className="progress-hero-chips">
-            <span className="progress-title-chip"><GameIcon name="medal" size={14} />{title.title}</span>
+            <span className="progress-title-chip"><GameIcon name="medal" size={14} />{t(title.title)}</span>
             <span className="progress-chip"><GameIcon name="coin" size={14} />{progress.coins} 金幣</span>
-            <span className="progress-chip"><GameIcon name="clock" size={14} />存檔 {mounted ? formatSavedAt(progress.updatedAt) : '—'}</span>
+            <span className="progress-chip"><GameIcon name="clock" size={14} />{t('最後存檔')} {mounted ? formatSavedAt(progress.updatedAt) : '—'}</span>
           </div>
         </div>
         <div className="progress-hero-stamp" aria-hidden="true">
@@ -306,15 +313,15 @@ export default function ProgressPage() {
         onReplan={() => setRoutePlanOpen(true)}
       />
 
-      <section className="progress-stats grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" aria-label="冒險者戰績總覽">
+      <section className="progress-stats grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" aria-label={t('冒險者戰績總覽')}>
         <article className="passport-stat">
           <div className="passport-stat-top">
             <span className="passport-stat-icon" aria-hidden="true"><GameIcon name="book" size={20} /></span>
             <span className="passport-stat-label">掌握句型數</span>
           </div>
-          <p className="passport-stat-value"><b>{stats.grammarDone}</b><span>／ {stats.grammarTotal} 句型</span></p>
+          <p className="passport-stat-value"><b>{stats.grammarDone}</b><span>／ {stats.grammarTotal} {t('句型')}</span></p>
           <div className="passport-stat-track" role="presentation"><i style={{ width: `${grammarPercent}%` }} /></div>
-          <p className="passport-stat-note">句型圖鑑已點亮 {grammarPercent}%，全群島共 {stats.grammarTotal} 個句型。</p>
+          <p className="passport-stat-note">{t('句型圖鑑已點亮')} {grammarPercent}%{t('，全群島共')} {stats.grammarTotal} {t('個句型。')}</p>
         </article>
 
         <article className="passport-stat">
@@ -322,9 +329,9 @@ export default function ProgressPage() {
             <span className="passport-stat-icon" aria-hidden="true"><GameIcon name="target" size={20} /></span>
             <span className="passport-stat-label">完成測驗題數</span>
           </div>
-          <p className="passport-stat-value"><b>{correctCount}</b><span>題答對</span></p>
+          <p className="passport-stat-value"><b>{correctCount}</b><span>{t('題答對')}</span></p>
           <div className="passport-stat-track" role="presentation"><i style={{ width: `${Math.min(100, quizPercent)}%` }} /></div>
-          <p className="passport-stat-note">正確率 <b className="passport-stat-em">{accuracy}%</b> · 全群島共 {stats.quizTotal} 題可挑戰。</p>
+          <p className="passport-stat-note">{t('正確率')} <b className="passport-stat-em">{accuracy}%</b> · {t('全群島共')} {stats.quizTotal} {t('題可挑戰。')}</p>
         </article>
 
         <article className="passport-stat">
@@ -332,9 +339,9 @@ export default function ProgressPage() {
             <span className="passport-stat-icon" aria-hidden="true"><GameIcon name="pencil" size={20} /></span>
             <span className="passport-stat-label">待複習錯題</span>
           </div>
-          <p className="passport-stat-value"><b>{progress.incorrectQuizIds.length}</b><span>題待複習</span></p>
+          <p className="passport-stat-value"><b>{progress.incorrectQuizIds.length}</b><span>{t('題待複習')}</span></p>
           <Link href="/review" className="passport-stat-link">前往筆記本複習 →</Link>
-          <p className="passport-stat-note">練錯的題目會自動收進錯題複習本，翻一頁就能重新練習。</p>
+          <p className="passport-stat-note">{t('練錯的題目會自動收進錯題複習本，翻一頁就能重新練習。')}</p>
         </article>
 
         <article className="passport-stat">
@@ -342,23 +349,23 @@ export default function ProgressPage() {
             <span className="passport-stat-icon" aria-hidden="true"><GameIcon name="medal" size={20} /></span>
             <span className="passport-stat-label">收集島章進度</span>
           </div>
-          <p className="passport-stat-value"><b>{stats.stampedCount}</b><span>／ {islands.length} 座</span></p>
+          <p className="passport-stat-value"><b>{stats.stampedCount}</b><span>／ {islands.length} {t('座')}</span></p>
           <div className="passport-stat-dots" role="presentation">
             {stats.rows.map((row) => (
               <i key={row.island.id} className={row.stamped ? 'is-on' : ''} />
             ))}
           </div>
           <p className="passport-stat-note">
-            目前稱號「{title.title}」{nextTitle ? ` · 再 ${nextTitle.min - stats.stampedCount} 枚晉升「${nextTitle.title}」` : ' · 群島全數制霸！'}
+            {t('目前稱號「{title}」').replace('{title}', t(title.title))}{nextTitle ? ` · ${promotionText}` : ''}
           </p>
         </article>
       </section>
 
-      <section className="stamp-wall" aria-label={`${islands.length} 島御朱印集章牆`}>
+      <section className="stamp-wall" aria-label={`${islands.length} ${t('島御朱印集章牆')}`}>
         <div className="stamp-wall-head">
           <div>
             <p className="progress-eyebrow">GOSHUIN STAMP RALLY · 御朱印ラリー</p>
-            <h2>{islands.length} 島・御朱印集章牆</h2>
+            <h2>{islands.length} {t('島・御朱印集章牆')}</h2>
             <p className="progress-section-copy">
               完成一座島的全部測驗即可蓋上島章；秘境島則以景點打卡集滿。點開卡片就能回到島上繼續旅程。
             </p>
@@ -389,7 +396,7 @@ export default function ProgressPage() {
                   style={{ '--island-accent': row.island.themeColor } as CSSProperties}
                 >
                   {row.stamped && (
-                    <span className="stamp-seal" role="img" aria-label="已獲得島章">
+                    <span className="stamp-seal" role="img" aria-label={t('已獲得島章')}>
                       <b>島章</b>
                       <small>達成</small>
                     </span>
@@ -413,8 +420,8 @@ export default function ProgressPage() {
                     <div className="stamp-progress-row">
                       <span>
                         {row.totals
-                          ? `句型 ${row.grammarDone}/${row.totals.grammar} · 測驗 ${row.quizDone}/${row.totals.quizzes}`
-                          : `景點打卡 ${row.spotDone}/${row.island.spots.length}`}
+                          ? `${t('句型')} ${row.grammarDone}/${row.totals.grammar} · ${t('測驗')} ${row.quizDone}/${row.totals.quizzes}`
+                          : `${t('景點打卡')} ${row.spotDone}/${row.island.spots.length}`}
                       </span>
                       <b>{row.percent}%</b>
                     </div>
@@ -436,11 +443,11 @@ export default function ProgressPage() {
         ))}
       </section>
 
-      <section className="goshuin-wall" aria-label="文化御朱印收藏">
+      <section className="goshuin-wall" aria-label={t('文化御朱印收藏')}>
         <div className="stamp-wall-head">
           <div>
             <p className="progress-eyebrow">CULTURE GOSHUIN · 文化御朱印</p>
-            <h2>文化御朱印收藏</h2>
+            <h2>{t('文化御朱印收藏')}</h2>
             <p className="progress-section-copy">
               神社島八座名社的御朱印與地理達人御朱印都收在這本護照；點擊卡片可放大檢視原創 SVG 與令和日期。
             </p>
@@ -478,28 +485,28 @@ export default function ProgressPage() {
         <p className="goshuin-wall-disclaimer"><GameIcon name="warning" size={14} /> {GOSHUIN_DISCLAIMER_ZH}</p>
       </section>
 
-      <section className="save-card" aria-label="冒險存檔與跨裝置備份">
+      <section className="save-card" aria-label={t('冒險存檔與跨裝置備份')}>
         <div className="save-card-head">
           <div>
             <p className="progress-eyebrow">SAVE FILE · 冒険の記録</p>
-            <h2>冒險存檔與跨裝置備份</h2>
+            <h2>{t('冒險存檔與跨裝置備份')}</h2>
             <p className="progress-section-copy">
               換手機、清快取或想搬去另一台裝置時，用短代碼或 JSON 檔案把整段旅程帶著走；存檔包含句型、島章、金幣、名產與穿搭。
             </p>
           </div>
-          <span className="save-updated"><GameIcon name="clock" size={13} /> 最後存檔 {mounted ? formatSavedAt(progress.updatedAt) : '—'}</span>
+          <span className="save-updated"><GameIcon name="clock" size={13} /> {t('最後存檔')} {mounted ? formatSavedAt(progress.updatedAt) : '—'}</span>
         </div>
 
         <div className="save-grid">
           <div className="save-panel">
-            <h3 className="inline-flex items-center gap-1.5"><GameIcon name="key" size={16} />短代碼存檔</h3>
-            <p className="save-hint">複製 <b>JLI1-</b> 開頭的代碼，貼到新裝置的欄位就能完整還原進度。</p>
+            <h3 className="inline-flex items-center gap-1.5"><GameIcon name="key" size={16} />{t('短代碼存檔')}</h3>
+            <p className="save-hint">{t('複製')} <b>JLI1-</b> {t('開頭的代碼，貼到新裝置的欄位就能完整還原進度。')}</p>
             <textarea
               className="save-code-box"
               readOnly
               rows={3}
               value={saveCode}
-              aria-label="目前的存檔代碼"
+              aria-label={t('目前的存檔代碼')}
               onFocus={(event) => event.currentTarget.select()}
             />
             <div className="save-actions">
@@ -518,16 +525,16 @@ export default function ProgressPage() {
               />
             </label>
             <div className="save-actions">
-              <button type="button" className="save-button" onClick={applySaveCode}><GameIcon name="download" size={14} /> 套用存檔代碼</button>
+              <button type="button" className="save-button" onClick={applySaveCode}><GameIcon name="download" size={14} /> {t('套用存檔代碼')}</button>
             </div>
           </div>
 
           <div className="save-panel">
-            <h3 className="inline-flex items-center gap-1.5"><GameIcon name="folder" size={16} />JSON 檔案備份</h3>
-            <p className="save-hint">想留一份離線備份，就匯出 JSON；之後用匯入把進度搬回來。</p>
+            <h3 className="inline-flex items-center gap-1.5"><GameIcon name="folder" size={16} />{t('JSON 檔案備份')}</h3>
+            <p className="save-hint">{t('想留一份離線備份，就匯出 JSON；之後用匯入把進度搬回來。')}</p>
             <div className="save-actions">
-              <button type="button" className="save-button" onClick={downloadJson}><GameIcon name="download" size={14} /> 匯出 JSON</button>
-              <button type="button" className="save-button ghost" onClick={() => fileInput.current?.click()}><GameIcon name="upload" size={14} /> 匯入 JSON</button>
+              <button type="button" className="save-button" onClick={downloadJson}><GameIcon name="download" size={14} /> {t('匯出 JSON')}</button>
+              <button type="button" className="save-button ghost" onClick={() => fileInput.current?.click()}><GameIcon name="upload" size={14} /> {t('匯入 JSON')}</button>
             </div>
             <input
               hidden
@@ -539,7 +546,7 @@ export default function ProgressPage() {
                 event.target.value = '';
               }}
             />
-            <p className="save-warning"><GameIcon name="warning" size={14} /> 匯入會覆蓋這台裝置目前的進度，建議先匯出或複製存檔代碼再操作。</p>
+            <p className="save-warning"><GameIcon name="warning" size={14} /> {t('匯入會覆蓋這台裝置目前的進度，建議先匯出或複製存檔代碼再操作。')}</p>
           </div>
         </div>
 
@@ -554,7 +561,7 @@ export default function ProgressPage() {
           aria-labelledby="goshuin-zoom-title"
           onClick={(event) => event.stopPropagation()}
         >
-          <button type="button" className="daily-modal-close" onClick={() => setZoomGoshuinId(null)} aria-label="關閉御朱印檢視">×</button>
+          <button type="button" className="daily-modal-close" onClick={() => setZoomGoshuinId(null)} aria-label={t('關閉御朱印檢視')}>×</button>
           <p className="eyebrow">GOSHUIN · 御朱印</p>
           <h2 id="goshuin-zoom-title">{zoomEntry.display.title}</h2>
           <p className="goshuin-zoom-sub">{zoomEntry.display.subtitle}</p>

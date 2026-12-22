@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { GameIcon } from '../ui/GameIcons';
+import { useI18n } from '../../i18n';
 
 const WISH_BOX_URL = 'https://marshmallow-qa.com/hj134jvlr0nbzp3';
 const KOFI_URL = 'https://ko-fi.com/cyrus_japneseisland';
@@ -12,6 +13,7 @@ const KOFI_URL = 'https://ko-fi.com/cyrus_japneseisland';
  * 許願箱直接開新分頁；贊助先顯示一張說明卡片，再由卡片前往 Ko-fi。
  */
 export default function SupportNav() {
+  const { t, isEnglish } = useI18n();
   const [supportOpen, setSupportOpen] = useState(false);
 
   useEffect(() => {
@@ -29,10 +31,10 @@ export default function SupportNav() {
       href={WISH_BOX_URL}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="開啟站長匿名許願箱（新分頁）"
+      aria-label={t('support.wishBoxAria')}
     >
       <span className="nav-capsule-emoji" aria-hidden="true"><GameIcon name="mail" size={15} /></span>
-      <span className="nav-capsule-label">許願箱</span>
+      <span className="nav-capsule-label">{t('support.wishBox')}</span>
     </a>
     <button
       type="button"
@@ -40,10 +42,10 @@ export default function SupportNav() {
       onClick={() => setSupportOpen(true)}
       aria-haspopup="dialog"
       aria-expanded={supportOpen}
-      aria-label="支持太陽島ポカポカ・請站長喝咖啡"
+      aria-label={t('support.coffeeAria')}
     >
       <span className="nav-capsule-emoji" aria-hidden="true"><GameIcon name="coffee" size={15} /></span>
-      <span className="nav-capsule-label">請站長喝咖啡</span>
+      <span className="nav-capsule-label">{t('support.coffee')}</span>
     </button>
 
     {supportOpen && typeof document !== 'undefined' && createPortal(<div
@@ -62,23 +64,21 @@ export default function SupportNav() {
           type="button"
           className="support-modal-close"
           onClick={() => setSupportOpen(false)}
-          aria-label="關閉贊助說明"
+          aria-label={t('common.close')}
         >×</button>
-        <p className="support-modal-eyebrow">SUPPORT THE ISLAND</p>
-        <h2 id="support-modal-title">支持《<span lang="ja" className="font-jp">太陽島ポカポカ</span>》</h2>
-        <p className="support-modal-copy">
-          這座療癒的日語學習小島由站長獨立開發與維護。若你喜歡這裡的 3D 群島、
-          文法比較與和風小遊戲，歡迎請站長喝杯咖啡，讓小島持續長出新的風景。
-        </p>
+        <p className="support-modal-eyebrow">{t('support.eyebrow')}</p>
+        <h2 id="support-modal-title">{t('support.title')}</h2>
+        <p className="support-modal-copy">{t('support.copy')}</p>
         <a
           className="support-kofi-button"
           href={KOFI_URL}
           target="_blank"
           rel="noopener noreferrer"
         >
-          <GameIcon name="coffee" size={16} /> 前往 Ko-fi 請站長喝咖啡
+          <GameIcon name="coffee" size={16} /> {t('support.kofiCta')}
         </a>
-        <p className="support-modal-note">小額贊助將用於伺服器、素材與內容製作；不影響任何學習功能。</p>
+        <p className="support-modal-note">{t('support.note')}</p>
+        {isEnglish && <p className="support-modal-note">{t('support.kofiOnlyNote')}</p>}
       </div>
     </div>, document.body)}
   </div>;

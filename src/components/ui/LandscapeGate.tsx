@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { GameIcon } from './GameIcons';
+import { LanguageSwitcher, useI18n } from '../../i18n';
 
 const PORTRAIT_PHONE_QUERY = '(orientation: portrait) and (max-width: 767px)';
 
@@ -10,6 +11,7 @@ const PORTRAIT_PHONE_QUERY = '(orientation: portrait) and (max-width: 767px)';
  * 「暫時維持直向」只關閉本次提示，轉回橫向再轉直向時會重新提醒。
  */
 export default function LandscapeGate() {
+  const { t } = useI18n();
   const [portraitPhone, setPortraitPhone] = useState(false);
   const [dismissed, setDismissed] = useState(false);
 
@@ -33,12 +35,13 @@ export default function LandscapeGate() {
         <span className="landscape-gate-rotate"><GameIcon name="rotate" size={28} /></span>
       </div>
       <p className="landscape-gate-kicker">LANDSCAPE GAME MODE</p>
-      <h2 id="landscape-gate-title" lang="ja">請將手機橫放</h2>
+      <h2 id="landscape-gate-title">{t('請將手機橫放')}</h2>
       <p className="landscape-gate-copy">
-        體驗《太陽島ポカポカ》最佳 3D 掌上遊戲機視野：左手搖桿移動、右手滑動轉鏡頭。
+        {t('體驗《太陽島ポカポカ》最佳 3D 掌上遊戲機視野：左手搖桿移動、右手滑動轉鏡頭。')}
       </p>
+      <LanguageSwitcher compact />
       <button type="button" className="landscape-gate-dismiss" onClick={() => setDismissed(true)}>
-        暫時維持直向
+        {t('暫時維持直向')}
       </button>
     </div>
   </div>;

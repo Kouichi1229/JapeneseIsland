@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { GameIcon } from '../ui/GameIcons';
 import { useBgm } from '../audio/BgmManager';
+import { useI18n } from '../../i18n';
+import { vocabMeaning } from '../../i18n/sourceMeanings';
 import {
   KARUTA_SPEEDS,
   buildKarutaRounds,
@@ -142,6 +144,7 @@ function KarutaCard({
 }
 
 export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: number) => void }) {
+  const { t, locale } = useI18n();
   const mobile = useMobileViewport();
   const portrait = usePortraitViewport();
   const compact = mobile && portrait;
@@ -507,7 +510,7 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
               }}
             ><GameIcon name="sound" size={15} /></button>
           </div>
-          <p className="karuta-origin">原形：<span className="font-jp" lang="ja">{round.entry.dictionary}（{round.entry.reading}）</span>・{round.entry.meaningZh}</p>
+          <p className="karuta-origin">{t('原形：')}<span className="font-jp" lang="ja">{round.entry.dictionary}（{round.entry.reading}）</span>・{vocabMeaning(locale, round.entry.dictionary, round.entry.meaningZh)}</p>
         </div>
         <div className="karuta-dictionary">
           <span>動詞原形</span>

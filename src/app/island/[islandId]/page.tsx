@@ -53,6 +53,9 @@ import { deterministicShuffle } from '../../../utils/shuffle';
 import { parseQuizQuestion, splitExplanation } from '../../../utils/quizQuestion';
 import { playKarutaMiss, playStampSound, playUiClick } from '../../../utils/soundEffects';
 import dynamic from 'next/dynamic';
+import { useI18n } from '../../../i18n';
+import { localizeIsland, localizeIslands } from '../../../i18n/localize';
+import { vocabMeaning } from '../../../i18n/sourceMeanings';
 
 // 地理島自帶 3D 場景（three.js）；以動態載入避免其他 16 座島嶼一起下載 three bundle。
 const GeographyIslandPage = dynamic(
@@ -208,7 +211,10 @@ function LandscapeQuizCard({ quiz, index, total, mastered, onAnswer, onNext }: L
 
 export default function IslandPage() {
   const { islandId } = useParams<{ islandId: string }>();
-  const island = islands.find((x) => x.id === islandId);
+  const { t, locale } = useI18n();
+  const baseIsland = islands.find((x) => x.id === islandId);
+  const island = baseIsland ? localizeIsland(baseIsland, locale) : undefined;
+  const localizedIslands = useMemo(() => localizeIslands(islands, locale), [locale]);
   const [tab, setTab] = useState<'learn' | 'quiz' | 'openjlpt' | 'karuta' | 'paper-plane' | 'particle-game' | 'kana-chart' | 'kana-practice'>('learn');
   const [practiceKana, setPracticeKana] = useState('あ');
   const [level, setLevel] = useState('all');
@@ -290,7 +296,7 @@ export default function IslandPage() {
     }, 180);
   };
 
-  if (!island) return <main className="island-page"><Link href="/">← 回地圖</Link><h1>找不到島嶼</h1></main>;
+  if (!island) return <main className="island-page"><Link href="/">← {t('回地圖')}</Link><h1>{t('找不到島嶼')}</h1></main>;
 
   // 文化島沿用既有動態路由，不建立平行的 /islands/* app tree（見 EXISTING_SYSTEM_AUDIT.md §2）。
   if (islandId === 'japan-geography') return <GeographyIslandPage island={island} />;
@@ -328,9 +334,9 @@ export default function IslandPage() {
   if (landscape && isKarutaMode) {
     return <main className="island-page karuta-mode island-landscape-karuta">
       <div className="island-ls-karuta-bar">
-        <button type="button" onClick={() => { playUiClick(); setTab('learn'); }}>← 返回句型字卡</button>
+        <button type="button" onClick={() => { playUiClick(); setTab('learn'); }}>← {t('返回句型字卡')}</button>
         <strong>{island.name}</strong>
-        <Link href="/" className="inline-flex items-center gap-1"><GameIcon name="map" size={13} />返回群島</Link>
+        <Link href="/" className="inline-flex items-center gap-1"><GameIcon name="map" size={13} />{t('返回群島')}</Link>
       </div>
       <VerbKarutaGame onEarnCoins={addCoins} />
     </main>;
@@ -341,21 +347,21 @@ export default function IslandPage() {
     const currentQuiz = quizzes[quizIndex];
     return <main className="island-page island-landscape-mode">
       {lastUnlocked && <div className="unlock-toast" role="status">
-        <span className="inline-flex items-center gap-1.5"><GameIcon name="sparkle" size={15} />獲得新裝扮配件：<strong>{lastUnlocked}</strong>！（已自動儲存）</span>
+        <span className="inline-flex items-center gap-1.5"><GameIcon name="sparkle" size={15} />{t('獲得新裝扮配件：')}<strong>{lastUnlocked}</strong>{t('！（已自動儲存）')}</span>
         <div>
-          <Link href="/" className="unlock-toast-btn" onClick={clearLastUnlocked}>回地圖換裝</Link>
+          <Link href="/" className="unlock-toast-btn" onClick={clearLastUnlocked}>{t('回地圖換裝')}</Link>
           <button className="unlock-toast-close" onClick={clearLastUnlocked} aria-label="關閉通知">×</button>
         </div>
       </div>}
 
       <header className="island-ls-toolbar">
-        <Link href="/" className="island-ls-back">← 返回島嶼</Link>
+        <Link href="/" className="island-ls-back">← {t('返回島嶼')}</Link>
         <div className="island-ls-title">
           <strong>{island.name}</strong>
           <small>{island.landmarkName}</small>
         </div>
-        {shop && <button type="button" className="island-ls-tool-button" onClick={() => setShopOpen(true)}><GameIcon name="shop" size={13} /> 名產店</button>}
-        <div className="island-ls-tabs" role="tablist" aria-label="學習模式切換">
+        {shop && <button type="button" className="island-ls-tool-button" onClick={() => setShopOpen(true)}><GameIcon name="shop" size={13} /> {t('名產店')}</button>}
+        <div className="island-ls-tabs" role="tablist" aria-label={t('學習模式切換')}>
           <button
             type="button"
             role="tab"
@@ -433,7 +439,7 @@ export default function IslandPage() {
           />
           : <p className="island-ls-empty">這座島目前沒有隨堂測驗。</p>)}
         {tab === 'openjlpt' && islandId === 'n1-challenge-island' && <OpenJlptQuizPanel landscape />}
-        {tab === 'paper-plane' && islandId === 'verb-island' && <div className="paper-plane-stack"><p className="verb-library-hint">推薦先玩紙飛機靶場練變形，再去歌牌道場搶牌。</p><VerbDojoTargetGame onEarnCoins={addCoins} onGoKaruta={openKarutaDojo} /></div>}
+        {tab === 'paper-plane' && islandId === 'verb-island' && <div className="paper-plane-stack"><p className="verb-library-hint">{t('推薦先玩紙飛機靶場練變形，再去歌牌道場搶牌。')}</p><VerbDojoTargetGame onEarnCoins={addCoins} onGoKaruta={openKarutaDojo} /></div>}
         {tab === 'particle-game' && islandId === 'particle-island' && <div className="pg-ls">
           <ParticleGame onEarnCoins={addCoins} />
         </div>}
@@ -499,43 +505,43 @@ export default function IslandPage() {
 
   return <main className={`island-page ${isKarutaMode ? 'karuta-mode' : ''}`}>
     {lastUnlocked && <div className="unlock-toast" role="status">
-      <span className="inline-flex items-center gap-1.5"><GameIcon name="sparkle" size={15} />獲得新裝扮配件：<strong>{lastUnlocked}</strong>！（已自動儲存）</span>
+      <span className="inline-flex items-center gap-1.5"><GameIcon name="sparkle" size={15} />{t('獲得新裝扮配件：')}<strong>{lastUnlocked}</strong>{t('！（已自動儲存）')}</span>
       <div>
-        <Link href="/" className="unlock-toast-btn" onClick={clearLastUnlocked}>回地圖換裝</Link>
+        <Link href="/" className="unlock-toast-btn" onClick={clearLastUnlocked}>{t('回地圖換裝')}</Link>
         <button className="unlock-toast-close" onClick={clearLastUnlocked} aria-label="關閉通知">×</button>
       </div>
     </div>}
 
-    <Link href="/" className="back-link">← 返回群島地圖</Link>
+    <Link href="/" className="back-link">← {t('返回群島地圖')}</Link>
 
     <header className="island-heading">
       <p className="eyebrow">{island.region.toUpperCase()} ARCHIPELAGO · {island.landmarkName}</p>
       <h1>{island.name}</h1>
       <p>{island.description}</p>
-      {shop && <button type="button" className="preview-shop-button" onClick={() => setShopOpen(true)}><GameIcon name="shop" size={14} /> 逛當地名產店 · {shop.shopName}</button>}
+      {shop && <button type="button" className="preview-shop-button" onClick={() => setShopOpen(true)}><GameIcon name="shop" size={14} /> {t('逛當地名產店')} · {t(shop.shopName)}</button>}
     </header>
 
-    <nav className="island-tabs" aria-label="島嶼模式切換">
+    <nav className="island-tabs" aria-label={t('島嶼模式切換')}>
       <button type="button" className={`island-tab ${tab === 'learn' ? 'active' : ''}`} onClick={() => setTab('learn')}>
-        <GameIcon name="book" size={15} /> 文法圖鑑與比較（教學區）
-        <span className="tab-badge">{grammars.length} 條</span>
+        <GameIcon name="book" size={15} /> {t('文法圖鑑與比較（教學區）')}
+        <span className="tab-badge">{grammars.length} {t('條')}</span>
       </button>
       <button type="button" className={`island-tab ${tab === 'quiz' ? 'active' : ''}`} onClick={() => setTab('quiz')}>
-        <GameIcon name="target" size={15} /> 實戰隨堂測驗（挑戰區）
+        <GameIcon name="target" size={15} /> {t('實戰隨堂測驗（挑戰區）')}
         <span className="tab-badge">{masteredCount}/{quizzes.length}</span>
       </button>
       {islandId === 'n1-challenge-island' && <button type="button" className={`island-tab ${tab === 'openjlpt' ? 'active' : ''}`} onClick={() => setTab('openjlpt')}>
-        <GameIcon name="book" size={15} /> OpenJLPT 文法題庫（依級別抽題）
-        <span className="tab-badge">526 點</span>
+        <GameIcon name="book" size={15} /> {t('OpenJLPT 文法題庫（依級別抽題）')}
+        <span className="tab-badge">526 {t('點')}</span>
       </button>}
-      {islandId === 'verb-island' && <button type="button" className={`island-tab ${tab === 'paper-plane' ? 'active' : ''}`} onClick={() => setTab('paper-plane')}><GameIcon name="sparkle" size={15} /> 紙飛機靶場</button>}
+      {islandId === 'verb-island' && <button type="button" className={`island-tab ${tab === 'paper-plane' ? 'active' : ''}`} onClick={() => setTab('paper-plane')}><GameIcon name="sparkle" size={15} /> {t('紙飛機靶場')}</button>}
       {islandId === 'verb-island' && <button type="button" className={`island-tab ${tab === 'karuta' ? 'active' : ''}`} onClick={() => setTab('karuta')}>
-        <GameIcon name="ticket" size={15} /> 歌牌道場（動詞變形搶牌）
-        <span className="tab-badge">10 題</span>
+        <GameIcon name="ticket" size={15} /> {t('歌牌道場（動詞變形搶牌）')}
+        <span className="tab-badge">10 {t('題')}</span>
       </button>}
       {islandId === 'particle-island' && <button type="button" className={`island-tab ${tab === 'particle-game' ? 'active' : ''}`} onClick={() => setTab('particle-game')}>
-        <GameIcon name="sparkle" size={15} /> 助詞小遊戲（舞台劇場）
-        <span className="tab-badge">8 題</span>
+        <GameIcon name="sparkle" size={15} /> {t('助詞小遊戲（舞台劇場）')}
+        <span className="tab-badge">8 {t('題')}</span>
       </button>}
     </nav>
 
@@ -546,29 +552,29 @@ export default function IslandPage() {
       </>}
       {islandId === 'kana-island' && <KanaChart />}
       <div className="level-filters">
-        {[['all', '全部程度'], ['base', '基礎 N5–N4'], ['mid', '進階 N3–N2'], ['N1', '衝刺 N1']].map(([v, t]) =>
-          <button className={level === v ? 'level-filter active' : 'level-filter'} key={v} onClick={() => setLevel(v)}>{t}</button>
+        {[['all', '全部程度'], ['base', '基礎 N5–N4'], ['mid', '進階 N3–N2'], ['N1', '衝刺 N1']].map(([v, label]) =>
+          <button className={level === v ? 'level-filter active' : 'level-filter'} key={v} onClick={() => setLevel(v)}>{t(label)}</button>
         )}
       </div>
 
       <ComparisonTable grammars={visible} />
 
       <section className="knowledge-section">
-        <h2>句型知識卡 <span className="count-pill">{visible.length}</span></h2>
-        {visible.map((g) => <GrammarCard key={g.id} grammar={g} islands={islands} allGrammar={allGrammarItems} />)}
+        <h2>{t('句型知識卡')} <span className="count-pill">{visible.length}</span></h2>
+        {visible.map((g) => <GrammarCard key={g.id} grammar={g} islands={localizedIslands} allGrammar={allGrammarItems} />)}
       </section>
     </>}
 
     {tab === 'openjlpt' && islandId === 'n1-challenge-island' && <OpenJlptQuizPanel />}
-    {tab === 'paper-plane' && islandId === 'verb-island' && <div className="paper-plane-stack"><p className="verb-library-hint">推薦先玩紙飛機靶場練變形，再去歌牌道場搶牌。</p><VerbDojoTargetGame onEarnCoins={addCoins} onGoKaruta={openKarutaDojo} /></div>}
+    {tab === 'paper-plane' && islandId === 'verb-island' && <div className="paper-plane-stack"><p className="verb-library-hint">{t('推薦先玩紙飛機靶場練變形，再去歌牌道場搶牌。')}</p><VerbDojoTargetGame onEarnCoins={addCoins} onGoKaruta={openKarutaDojo} /></div>}
 
     {tab === 'quiz' && <>
       {islandId === 'n1-challenge-island' && <GlobalTrial />}
       <section className="quiz-section" id="quiz-section">
         <div className="quiz-header-row">
           <div>
-            <h2>實戰隨堂測驗 <span className="count-pill">{masteredCount} / {quizzes.length} 已掌握</span></h2>
-            <p className="section-hint">和風字卡挑戰：答對會蓋上朱紅印章，答錯會翻到背面複習。每答對 3 題自動解鎖稀有裝扮配件；制霸整座島可獲得富士山皇冠！</p>
+            <h2>{t('實戰隨堂測驗')} <span className="count-pill">{masteredCount} / {quizzes.length} {t('已掌握')}</span></h2>
+            <p className="section-hint">{t('和風字卡挑戰：答對會蓋上朱紅印章，答錯會翻到背面複習。每答對 3 題自動解鎖稀有裝扮配件；制霸整座島可獲得富士山皇冠！')}</p>
           </div>
           <div className="flashcard-deck-meter" aria-hidden="true">
             <span style={{ width: `${quizzes.length ? (masteredCount / quizzes.length) * 100 : 0}%` }} />
@@ -583,8 +589,8 @@ export default function IslandPage() {
           mastered={progress.completedQuizIds.includes(q.id)}
           onAnswer={(ok) => answer(q, ok)}
           onNext={() => focusQuizCard(i + 1)}
-          nextLabel={i + 1 >= quizzes.length ? '回到本島測驗開頭' : '下一張字卡'}
-          backNextLabel={i + 1 >= quizzes.length ? '回到本島測驗開頭' : '記住了，下一張'}
+          nextLabel={i + 1 >= quizzes.length ? t('回到本島測驗開頭') : t('下一張字卡')}
+          backNextLabel={i + 1 >= quizzes.length ? t('回到本島測驗開頭') : t('記住了，下一張')}
         />)}
       </section>
     </>}
@@ -595,8 +601,8 @@ export default function IslandPage() {
 
       {islandId === 'verb-island' && tab !== 'karuta' && (
         <details className="verb-library panel">
-          <summary className="inline-flex items-center gap-1.5"><GameIcon name="book" size={15} />動詞活用資料庫（{verbKarutaData.length} 組・由開源資料轉換）</summary>
-          <p className="verb-library-hint">資料來源：jkindrix/japanese-language-data（CC BY-SA 4.0）。每張卡含辭書形、動詞類別、ます形／て形／た形／ない形與情境記憶句，可作為歌牌道場的練習底稿。</p>
+          <summary className="inline-flex items-center gap-1.5"><GameIcon name="book" size={15} />{t('動詞活用資料庫')}（{verbKarutaData.length} {t('組・由開源資料轉換')}）</summary>
+          <p className="verb-library-hint">{t('資料來源：jkindrix/japanese-language-data（CC BY-SA 4.0）。每張卡含辭書形、動詞類別、ます形／て形／た形／ない形與情境記憶句，可作為歌牌道場的練習底稿。')}</p>
           <div className="verb-library-grid">
             {verbKarutaData.slice(0, visibleVerbCount).map((verb) => (
               <article key={verb.id} className="verb-library-card">
@@ -605,7 +611,7 @@ export default function IslandPage() {
                   <span lang="ja" className="font-jp">{verb.reading}</span>
                   <em>{verb.groupLabel}</em>
                 </header>
-                <p className="verb-library-meaning">{verb.meaningZh}｜{verb.scenarioZh}</p>
+                <p className="verb-library-meaning">{vocabMeaning(locale, verb.dictionary, verb.meaningZh)}{locale === 'zh-TW' ? `｜${verb.scenarioZh}` : ''}</p>
                 <dl>
                   <div><dt>ます</dt><dd lang="ja" className="font-jp">{verb.forms.polite}</dd></div>
                   <div><dt>て</dt><dd lang="ja" className="font-jp">{verb.forms.te}</dd></div>
@@ -618,7 +624,7 @@ export default function IslandPage() {
           </div>
           {visibleVerbCount < verbKarutaData.length && (
             <button type="button" className="verb-library-more" onClick={() => setVisibleVerbCount((count) => count + 24)}>
-              顯示更多（尚有 {verbKarutaData.length - visibleVerbCount} 組）
+              {t('顯示更多')}（{t('尚有')} {verbKarutaData.length - visibleVerbCount} {t('組')}）
             </button>
           )}
         </details>

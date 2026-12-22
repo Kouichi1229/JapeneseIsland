@@ -740,3 +740,17 @@
 .kana-chart-section.is-kana-landscape .origin-reading{font-size:.56rem;line-height:1.4;margin:2px 0}
 .kana-chart-section.is-kana-landscape .kana-origin-actions{display:flex;gap:5px;margin-top:4px}
 .kana-chart-section.is-kana-landscape .kana-origin-actions .tag{flex:1;min-height:30px;font-size:.62rem;padding:4px 6px}
+
+/* === Same-site language switcher (zh-TW / en; ko reserved) === */
+.language-switcher{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid #D8C6A6;border-radius:999px;background:linear-gradient(150deg,#FFFDF4,#F7EBD6);box-shadow:0 2px 6px rgba(120,90,40,.12)}
+.language-switcher-option{min-width:36px;border:0;border-radius:999px;padding:5px 9px;background:transparent;color:#7A6248;font-size:11px;font-weight:900;line-height:1;letter-spacing:.02em;transition:background .16s ease,color .16s ease,box-shadow .16s ease}
+.language-switcher-option:hover{background:#fff8e8;color:#5a4329}
+.language-switcher-option.is-active{background:#3E3639;color:#FFF8EE;box-shadow:0 2px 5px rgba(62,54,57,.22)}
+.language-switcher-option:focus-visible{outline:2px solid #B98A4E;outline-offset:2px}
+.language-switcher-reserved{display:inline-grid;place-items:center;min-width:28px;height:22px;padding:0 5px;border-radius:999px;color:#b3a58f;font-size:9px;font-weight:900;letter-spacing:.08em;opacity:.55;cursor:not-allowed}
+.language-switcher.is-compact .language-switcher-option{min-width:30px;padding:4px 7px;font-size:10px}
+@media (max-width:767px){
+  .site-nav-tools{gap:6px}
+  .language-switcher{padding:2px}
+  .language-switcher-option{min-width:34px;padding:6px 8px;font-size:11px}
+}

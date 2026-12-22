@@ -106,6 +106,8 @@ export interface KaraokeSong {
   segmentLabel: string;
   /** 進場緩衝：從第一句歌詞往前幾秒開始播放（預設 2 秒） */
   leadInSeconds?: number;
+  /** 英文版歌詞翻譯狀態；資料沒有經人工校對的英文譯文時為 pending。 */
+  translationStatus?: 'available' | 'pending';
   lines: KaraokeLine[];
 }
 

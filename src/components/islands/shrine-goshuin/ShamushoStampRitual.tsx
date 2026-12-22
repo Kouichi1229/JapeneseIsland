@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from '../../../i18n';
 import { useEffect, useMemo, useRef, useState } from "react";
 import GoshuinSvg from "@/components/culture/GoshuinSvg";
 import JapaneseDateLabel from "@/components/culture/JapaneseDateLabel";
@@ -25,16 +26,16 @@ export interface ShamushoStampRitualProps {
 
 type StampPhase = "idle" | "stamping" | "stamped" | "error";
 
-function reasonText(reason?: string): string {
+function reasonText(reason: string | undefined, t: (key: string) => string): string {
   switch (reason) {
     case "ritual-required":
-      return "尚未完成參拜禮儀，請先回到拜殿完成二拜、拍手與一拜。";
+      return t('尚未完成參拜禮儀，請先回到拜殿完成二拜、拍手與一拜。');
     case "before-reiwa":
-      return "系統日期早於 2019-05-01，無法發行令和御朱印。";
+      return t('系統日期早於 2019-05-01，無法發行令和御朱印。');
     case "write-failed":
-      return "寫入存檔失敗，請確認瀏覽器儲存空間後再試一次。";
+      return t('寫入存檔失敗，請確認瀏覽器儲存空間後再試一次。');
     default:
-      return "蓋章失敗，這次不會留下收藏紀錄，請再試一次。";
+      return t('蓋章失敗，這次不會留下收藏紀錄，請再試一次。');
   }
 }
 
@@ -53,6 +54,7 @@ export default function ShamushoStampRitual({
   onStartRitual,
   onOpenEgg,
 }: ShamushoStampRitualProps) {
+  const { t } = useI18n();
   const [phase, setPhase] = useState<StampPhase>(collectedRecord ? "stamped" : "idle");
   const [error, setError] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -91,7 +93,7 @@ export default function ShamushoStampRitual({
         playDangoChime();
       } else {
         setPhase("error");
-        setError(reasonText(result.reason));
+        setError(reasonText(result.reason, t));
       }
     }, 1150);
   };
@@ -161,7 +163,7 @@ export default function ShamushoStampRitual({
             <button type="button" className="shrine-ghost-button" onClick={onClose}>關閉</button>
           </div>
 
-          <p className="shrine-egg-note">{GOSHUIN_DISCLAIMER_ZH}御朱印為本站原創 SVG 示意，非神社官方授與品。</p>
+          <p className="shrine-egg-note">{t('御朱印為本站原創 SVG 示意，非神社官方授與品。')}</p>
         </div>
       </div>
     </section>

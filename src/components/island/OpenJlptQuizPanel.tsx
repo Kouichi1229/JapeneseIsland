@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from 'react';
 import { GameIcon } from '../ui/GameIcons';
+import { useI18n } from '../../i18n';
 import { playKarutaMiss, playStampSound } from '../../utils/soundEffects';
 import {
   OPENJLPT_LEVEL_FILTERS,
@@ -13,7 +14,8 @@ import {
 
 const LEVEL_TONE: Record<string, string> = { N5: 'n5', N4: 'n4', N3: 'n3', N2: 'n2', N1: 'n1' };
 
-const TYPE_LABEL: Record<string, string> = { 'multiple-choice': '選擇題', 'fill-in': '例句填空' };
+const TYPE_LABEL_ZH: Record<string, string> = { 'multiple-choice': '選擇題', 'fill-in': '例句填空' };
+const TYPE_LABEL_EN: Record<string, string> = { 'multiple-choice': 'Multiple choice', 'fill-in': 'Fill in the blank' };
 
 /** 把 OpenJLPT 的 {漢字|よみ} 假名標註轉成 ruby。 */
 function FuriganaText({ markup }: { markup: string }) {
@@ -34,14 +36,15 @@ function QuestionLines({ question }: { question: string }) {
   return <>
     {question.split('\n').map((line, index) => {
       if (index === 0) return <p key={index} lang="ja" className="font-jp openjlpt-tag">{line.replace(/[【】]/g, '')}</p>;
-      if (line.startsWith('日文例句：')) return <p key={index} lang="ja" className="font-jp openjlpt-sentence">{line.slice('日文例句：'.length)}</p>;
-      if (line.startsWith('中文釋義：') || line.startsWith('接續提示：')) return <p key={index} className="openjlpt-hint">{line}</p>;
+      if (line.startsWith('日文例句：') || line.startsWith('Japanese example:')) return <p key={index} lang="ja" className="font-jp openjlpt-sentence">{line.replace(/^(日文例句：|Japanese example:\s*)/, '')}</p>;
+      if (line.startsWith('中文釋義：') || line.startsWith('接續提示：') || line.startsWith('Meaning:') || line.startsWith('Formation:')) return <p key={index} className="openjlpt-hint">{line}</p>;
       return <p key={index} className="openjlpt-instruction">{line}</p>;
     })}
   </>;
 }
 
 export default function OpenJlptQuizPanel({ landscape = false }: { landscape?: boolean }) {
+  const { t, locale } = useI18n();
   const [level, setLevel] = useState<OpenJlptLevelFilter>('all');
   const [round, setRound] = useState(0);
   const [index, setIndex] = useState(0);
@@ -52,8 +55,8 @@ export default function OpenJlptQuizPanel({ landscape = false }: { landscape?: b
   const [finished, setFinished] = useState(false);
 
   const deck = useMemo(
-    () => buildOpenJlptQuizDeck({ level, seed: `openjlpt-${level}-${round}` }),
-    [level, round],
+    () => buildOpenJlptQuizDeck({ level, seed: `openjlpt-${level}-${round}`, locale }),
+    [level, locale, round],
   );
   const current = deck[index];
   const total = deck.length;
@@ -100,48 +103,49 @@ export default function OpenJlptQuizPanel({ landscape = false }: { landscape?: b
   const renderExample = (card: OpenJlptQuizCard) => {
     if (!card.example) return null;
     return <div className="openjlpt-example">
-      <p className="openjlpt-example-label">示範例句</p>
+      <p className="openjlpt-example-label">{t('示範例句')}</p>
       {card.example.furigana && card.example.furigana !== card.example.japanese
         ? <FuriganaText markup={card.example.furigana} />
         : <span lang="ja" className="font-jp openjlpt-example-text">{card.example.japanese}</span>}
-      {card.grammar.nuanceTags.length > 0 && <p className="openjlpt-example-tags">{card.grammar.nuanceTags.join('・')}</p>}
+      {card.example.chinese && <p className="openjlpt-example-en">{card.example.chinese}</p>}
+      {card.grammar.nuanceTags.length > 0 && <p className="openjlpt-example-tags">{card.grammar.nuanceTags.join(' · ')}</p>}
     </div>;
   };
 
-  return <section className={`openjlpt-panel ${landscape ? 'is-landscape' : ''}`} aria-label="OpenJLPT 文法題庫">
+  return <section className={`openjlpt-panel ${landscape ? 'is-landscape' : ''}`} aria-label={t('OpenJLPT 文法題庫')}>
     <header className="openjlpt-head">
       <div>
-        <h2 className="inline-flex items-center gap-2"><GameIcon name="book" size={16} /> OpenJLPT 文法題庫 <span className="count-pill">{level === 'all' ? '526' : level} 點</span></h2>
-        <p className="openjlpt-sub">依級別抽題，混合選擇題與例句填空；本局只計分，不影響島嶼測驗進度。</p>
+        <h2 className="inline-flex items-center gap-2"><GameIcon name="book" size={16} /> {t('OpenJLPT 文法題庫')} <span className="count-pill">{level === 'all' ? '526' : level} {t('點')}</span></h2>
+        <p className="openjlpt-sub">{t('依級別抽題，混合選擇題與例句填空；本局只計分，不影響島嶼測驗進度。')}</p>
       </div>
       <button type="button" className="openjlpt-shuffle" onClick={() => restart(level, round + 1)}>
-        <GameIcon name="rotate" size={13} /> 換一批題目
+        <GameIcon name="rotate" size={13} /> {t('換一批題目')}
       </button>
     </header>
 
-    <div className="openjlpt-levels" role="group" aria-label="文法級別篩選">
+    <div className="openjlpt-levels" role="group" aria-label={t('文法級別篩選')}>
       {OPENJLPT_LEVEL_FILTERS.map((option) => <button
         key={option.value}
         type="button"
         className={`openjlpt-level ${level === option.value ? 'active' : ''}`}
         aria-pressed={level === option.value}
         onClick={() => restart(option.value, 0)}
-      >{option.label}</button>)}
+      >{option.value === 'all' ? t('全部級別') : option.value}</button>)}
     </div>
 
     {finished
       ? <div className="openjlpt-summary">
-        <p className="openjlpt-summary-title">本局完成！</p>
-        <p className="openjlpt-summary-score"><b>{score}</b> / {total} 題</p>
-        <p className="openjlpt-summary-note">{score === total ? '全對，句型與接續都抓得很準。' : '錯的題目會顯示完整例句與中文釋義，再練一局就會更熟。'}</p>
-        <button type="button" className="openjlpt-primary" onClick={() => restart(level, round + 1)}>再來一局 <GameIcon name="arrowRight" size={13} /></button>
+        <p className="openjlpt-summary-title">{t('本局完成！')}</p>
+        <p className="openjlpt-summary-score"><b>{score}</b> / {total} {t('題')}</p>
+        <p className="openjlpt-summary-note">{score === total ? t('全對，句型與接續都抓得很準。') : t('錯的題目會顯示完整例句與中文釋義，再練一局就會更熟。')}</p>
+        <button type="button" className="openjlpt-primary" onClick={() => restart(level, round + 1)}>{t('再來一局')} <GameIcon name="arrowRight" size={13} /></button>
       </div>
       : current && <>
         <div className="openjlpt-meta">
-          <span>第 {index + 1} / {total} 題</span>
+          <span>{t('第 {current} / {total} 題', { current: index + 1, total })}</span>
           <span className={`jlpt-badge jlpt-${LEVEL_TONE[current.quiz.jlptLevel] ?? 'n5'}`}>{current.quiz.jlptLevel}</span>
-          <span className="openjlpt-type">{TYPE_LABEL[current.quiz.type]}</span>
-          <span className="openjlpt-score">得分 {score}</span>
+          <span className="openjlpt-type">{(locale === 'en' ? TYPE_LABEL_EN : TYPE_LABEL_ZH)[current.quiz.type]}</span>
+          <span className="openjlpt-score">{t('得分 {score}', { score })}</span>
         </div>
 
         <article className={`openjlpt-card is-${phase}`}>
@@ -149,7 +153,7 @@ export default function OpenJlptQuizPanel({ landscape = false }: { landscape?: b
 
           {current.quiz.type === 'fill-in'
             ? <form className="openjlpt-fill" onSubmit={(event) => { event.preventDefault(); submitFillIn(); }}>
-              <label htmlFor={`openjlpt-input-${current.quiz.id}`}>你的答案</label>
+              <label htmlFor={`openjlpt-input-${current.quiz.id}`}>{t('你的答案')}</label>
               <div>
                 <input
                   id={`openjlpt-input-${current.quiz.id}`}
@@ -160,7 +164,7 @@ export default function OpenJlptQuizPanel({ landscape = false }: { landscape?: b
                   lang="ja"
                   className="font-jp"
                 />
-                <button type="submit" className="openjlpt-primary" disabled={phase !== 'front' || !input.trim()}>送出答案</button>
+                <button type="submit" className="openjlpt-primary" disabled={phase !== 'front' || !input.trim()}>{t('送出答案')}</button>
               </div>
             </form>
             : <div className="openjlpt-options">
@@ -188,20 +192,20 @@ export default function OpenJlptQuizPanel({ landscape = false }: { landscape?: b
 
           {phase !== 'front' && <div className={`openjlpt-feedback ${phase === 'correct' ? 'is-correct' : 'is-wrong'}`} role="status">
             <strong className="inline-flex items-center gap-1">
-              {phase === 'correct' ? <><GameIcon name="check" size={13} /> 正解！</> : '再記一次，下次就會了。'}
+              {phase === 'correct' ? <><GameIcon name="check" size={13} /> {t('正解！')}</> : t('再記一次，下次就會了。')}
             </strong>
-            {current.quiz.type === 'fill-in' && phase === 'wrong' && <p>正確答案：<b lang="ja" className="font-jp">{current.quiz.correctAnswers.join('／')}</b></p>}
+            {current.quiz.type === 'fill-in' && phase === 'wrong' && <p>{t('正確答案：')}<b lang="ja" className="font-jp">{current.quiz.correctAnswers.join('／')}</b></p>}
             <p className="openjlpt-explanation">{current.quiz.explanation}</p>
             {renderExample(current)}
             <button type="button" className="openjlpt-primary" onClick={next}>
-              {index + 1 >= total ? '查看本局成績' : '下一題'} <GameIcon name="arrowRight" size={13} />
+              {index + 1 >= total ? t('查看本局成績') : t('下一題')} <GameIcon name="arrowRight" size={13} />
             </button>
           </div>}
         </article>
       </>}
 
     <footer className="openjlpt-credit">
-      文法資料來源：<a href="https://github.com/evanclan/OpenJLPT" target="_blank" rel="noreferrer">OpenJLPT</a>（CC BY-SA 4.0）；中文釋義與接續說明由本專案整理。
+      {locale === 'en' ? t('openjlpt.credit') : <>{t('openjlpt.creditZh')}</>}
     </footer>
   </section>;
 }

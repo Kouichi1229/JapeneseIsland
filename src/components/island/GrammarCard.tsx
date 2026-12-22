@@ -9,6 +9,7 @@ import { deterministicShuffle } from '../../utils/shuffle';
 import { playKarutaMiss, playStampSound } from '../../utils/soundEffects';
 import { speakJapanese, stopJapaneseSpeech } from '../../utils/japaneseSpeech';
 import InteractiveWidget from './InteractiveWidget';
+import { useI18n } from '../../i18n';
 
 const levelTone: Record<string, string> = { 'pre-jlpt': 'pre', N5: 'n5', N4: 'n4', N3: 'n3', N2: 'n2', N1: 'n1' };
 
@@ -115,6 +116,7 @@ function buildQuiz(grammar: GrammarItem, siblings: GrammarItem[]): QuizView {
 }
 
 export default function GrammarCard({ grammar, islands, allGrammar }: { grammar: GrammarItem; islands: Island[]; allGrammar: GrammarItem[] }) {
+  const { t } = useI18n();
   const related = grammar.relatedIds.map((id) => allGrammar.find((item) => item.id === id)).filter((item): item is GrammarItem => !!item);
   const { progress, markGrammar } = useProgress();
   const learned = progress.completedGrammarIds.includes(grammar.id);
@@ -201,7 +203,7 @@ export default function GrammarCard({ grammar, islands, allGrammar }: { grammar:
                   lang="ja"
                   onClick={() => toggleExample(index)}
                   aria-pressed={revealed}
-                  aria-label={revealed ? '點擊遮住例句關鍵字' : '點擊揭曉例句關鍵字'}
+                  aria-label={revealed ? t('點擊遮住例句關鍵字') : t('點擊揭曉例句關鍵字')}
                 >
                   {revealed
                     ? example.japanese
@@ -210,7 +212,7 @@ export default function GrammarCard({ grammar, islands, allGrammar }: { grammar:
                       <span className="example-blank" aria-hidden="true">{keyword}</span>
                       {example.japanese.slice(keywordStart + keyword.length)}
                     </>}
-                  <span className="example-reveal-tag" aria-hidden="true">{revealed ? '遮回' : '點擊揭曉'}</span>
+                  <span className="example-reveal-tag" aria-hidden="true">{revealed ? t('遮回') : t('點擊揭曉')}</span>
                 </button>
                 : <p className="example-japanese font-jp" lang="ja">{example.japanese}</p>}
               <p className="example-chinese">{example.chinese}</p>
@@ -301,6 +303,7 @@ export interface GrammarLandscapeCardProps {
  * 讓整張卡固定在 100dvh 內不需垂直捲動頁面。
  */
 export function GrammarLandscapeCard({ grammar, allGrammar, islands, index, total }: GrammarLandscapeCardProps) {
+  const { t } = useI18n();
   const { progress, markGrammar } = useProgress();
   const learned = progress.completedGrammarIds.includes(grammar.id);
   const [challengeOpen, setChallengeOpen] = useState(false);
@@ -422,7 +425,7 @@ export function GrammarLandscapeCard({ grammar, allGrammar, islands, index, tota
                   lang="ja"
                   onClick={() => toggleExample(exampleIndex)}
                   aria-pressed={revealed}
-                  aria-label={revealed ? '點擊遮住例句關鍵字' : '點擊揭曉例句關鍵字'}
+                  aria-label={revealed ? t('點擊遮住例句關鍵字') : t('點擊揭曉例句關鍵字')}
                 >
                   {revealed
                     ? example.japanese
@@ -431,7 +434,7 @@ export function GrammarLandscapeCard({ grammar, allGrammar, islands, index, tota
                       <span className="example-blank" aria-hidden="true">{keyword}</span>
                       {example.japanese.slice(keywordStart + keyword.length)}
                     </>}
-                  <span className="example-reveal-tag" aria-hidden="true">{revealed ? '遮回' : '點擊揭曉'}</span>
+                  <span className="example-reveal-tag" aria-hidden="true">{revealed ? t('遮回') : t('點擊揭曉')}</span>
                 </button>
                 : <p lang="ja" className="font-jp lgc-example-jp">{example.japanese}</p>}
               <button

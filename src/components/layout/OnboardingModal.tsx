@@ -12,6 +12,8 @@ import type {
   OnboardingLevel,
 } from '../../features/onboarding/types';
 import { GameIcon, type GameIconName } from '../ui/GameIcons';
+import { useI18n } from '../../i18n';
+import { localizeIsland } from '../../i18n/localize';
 
 type OnboardingMode = 'plan' | 'tour';
 
@@ -95,7 +97,7 @@ const PLAN_STEPS = [
   { kicker: 'STEP 3 · 每日時間', title: '每天願意花多少時間？', body: '只影響建議節奏，不會改變推薦路線。' },
 ];
 
-const islandById = new Map(islands.map((island) => [island.id, island]));
+
 
 type Props = {
   open: boolean;
@@ -105,6 +107,7 @@ type Props = {
 };
 
 export default function OnboardingModal({ open, mode = 'plan', onClose, onComplete }: Props) {
+  const { t, locale } = useI18n();
   const [tourStep, setTourStep] = useState(0);
   const [planStep, setPlanStep] = useState(0);
   const [phase, setPhase] = useState<'questions' | 'result'>('questions');
@@ -138,8 +141,8 @@ export default function OnboardingModal({ open, mode = 'plan', onClose, onComple
   }, [answers]);
 
   const result = useMemo(
-    () => (phase === 'result' && completeAnswers ? recommendPath(completeAnswers) : null),
-    [completeAnswers, phase],
+    () => (phase === 'result' && completeAnswers ? recommendPath(completeAnswers, locale) : null),
+    [completeAnswers, locale, phase],
   );
 
   if (!open) return null;
@@ -183,7 +186,7 @@ export default function OnboardingModal({ open, mode = 'plan', onClose, onComple
       onClick={(event) => event.stopPropagation()}
     >
       <span className="onboarding-tape" aria-hidden="true" />
-      <button className="onboarding-skip inline-flex items-center gap-1" type="button" onClick={onClose}>跳過 <GameIcon name="close" size={12} /></button>
+      <button className="onboarding-skip inline-flex items-center gap-1" type="button" onClick={onClose}>{t('跳過')} <GameIcon name="close" size={12} /></button>
 
       <header className="onboarding-head">
         <span className="onboarding-brand">
@@ -191,11 +194,11 @@ export default function OnboardingModal({ open, mode = 'plan', onClose, onComple
           <span className="onboarding-brand-copy">
             <strong>太陽島ポカポカ</strong>
             <small lang="ja">ポカポカ太陽島</small>
-            <small>陪你日語旅行成長</small>
+            <small>{t('site.brandTagline')}</small>
           </span>
         </span>
         <span className="onboarding-step-count whitespace-nowrap shrink-0">
-          {isTour ? `第 ${tourStep + 1} / ${totalSteps} 步` : phase === 'result' ? '推薦結果' : `第 ${planStep + 1} / ${totalSteps} 步`}
+          {isTour ? t('第 {current} / {total} 步', { current: tourStep + 1, total: totalSteps }) : phase === 'result' ? t('推薦結果') : t('第 {current} / {total} 步', { current: planStep + 1, total: totalSteps })}
         </span>
       </header>
 
@@ -215,44 +218,45 @@ export default function OnboardingModal({ open, mode = 'plan', onClose, onComple
           />}
 
       {isTour ? <div className="onboarding-actions">
-        <button type="button" className="onboarding-ghost inline-flex items-center gap-1" onClick={goTourPrev} disabled={tourStep === 0}><GameIcon name="arrowLeft" size={13} />上一步</button>
+        <button type="button" className="onboarding-ghost inline-flex items-center gap-1" onClick={goTourPrev} disabled={tourStep === 0}><GameIcon name="arrowLeft" size={13} />{t('上一步')}</button>
         <button type="button" className="onboarding-primary" onClick={tourStep === TOUR_STEPS.length - 1 ? onClose : goTourNext}>
-          {tourStep === TOUR_STEPS.length - 1 ? <><GameIcon name="sparkle" size={14} /> 開始探索群島</> : <>下一步 <GameIcon name="arrowRight" size={13} /></>}
+          {tourStep === TOUR_STEPS.length - 1 ? <><GameIcon name="sparkle" size={14} /> {t('開始探索群島')}</> : <>{t('下一步')} <GameIcon name="arrowRight" size={13} /></>}
         </button>
       </div> : <div className="onboarding-actions">
-        <button type="button" className="onboarding-ghost inline-flex items-center gap-1" onClick={goPlanPrev} disabled={planStep === 0 && phase === 'questions'}><GameIcon name="arrowLeft" size={13} />上一步</button>
+        <button type="button" className="onboarding-ghost inline-flex items-center gap-1" onClick={goPlanPrev} disabled={planStep === 0 && phase === 'questions'}><GameIcon name="arrowLeft" size={13} />{t('上一步')}</button>
         {phase === 'result'
-          ? <button type="button" className="onboarding-primary" onClick={startJourney} disabled={!completeAnswers}><GameIcon name="island" size={14} /> 出發</button>
-          : <button type="button" className="onboarding-primary" onClick={goPlanNext} disabled={!canAdvance}>{planStep === PLAN_STEPS.length - 1 ? <><GameIcon name="sparkle" size={14} /> 看我的推薦</> : <>下一步 <GameIcon name="arrowRight" size={13} /></>}</button>}
+          ? <button type="button" className="onboarding-primary" onClick={startJourney} disabled={!completeAnswers}><GameIcon name="island" size={14} /> {t('出發')}</button>
+          : <button type="button" className="onboarding-primary" onClick={goPlanNext} disabled={!canAdvance}>{planStep === PLAN_STEPS.length - 1 ? <><GameIcon name="sparkle" size={14} /> {t('看我的推薦')}</> : <>{t('下一步')} <GameIcon name="arrowRight" size={13} /></>}</button>}
       </div>}
     </section>
   </div>;
 }
 
 function TourBody({ step, stepIndex, total, onJump }: { step: OnboardingStep; stepIndex: number; total: number; onJump: (index: number) => void }) {
+  const { t } = useI18n();
   return <>
     <div className="onboarding-illustration" aria-hidden="true">
       <span className="onboarding-illustration-icon"><GameIcon name={step.icon} size={54} /></span>
-      <span className="onboarding-stamp">{step.stamp}</span>
+      <span className="onboarding-stamp">{t(step.stamp)}</span>
     </div>
-    <p className="onboarding-kicker">{step.kicker}</p>
-    <h2 id="onboarding-title">{step.title}</h2>
-    <p className="onboarding-body">{step.body}</p>
+    <p className="onboarding-kicker">{t(step.kicker)}</p>
+    <h2 id="onboarding-title">{t(step.title)}</h2>
+    <p className="onboarding-body">{t(step.body)}</p>
     <ul className="onboarding-chips">
-      {step.chips.map((chip) => <li key={chip.label} className="inline-flex items-center gap-1"><GameIcon name={chip.icon} size={12} />{chip.label}</li>)}
+      {step.chips.map((chip) => <li key={chip.label} className="inline-flex items-center gap-1"><GameIcon name={chip.icon} size={12} />{t(chip.label)}</li>)}
     </ul>
-    <div className="onboarding-dots" role="tablist" aria-label="導覽步驟">
+    <div className="onboarding-dots" role="tablist" aria-label={t('導覽步驟')}>
       {TOUR_STEPS.map((item, index) => <button
         key={item.kicker}
         type="button"
         role="tab"
         aria-selected={index === stepIndex}
-        aria-label={item.title}
+        aria-label={t(item.title)}
         className={`onboarding-dot ${index === stepIndex ? 'active' : ''}`}
         onClick={() => onJump(index)}
       />)}
     </div>
-    <span className="sr-only">共 {total} 步</span>
+    <span className="sr-only">{t('共 {count} 步', { count: total })}</span>
   </>;
 }
 
@@ -275,6 +279,7 @@ function PlanBody({
   onMinutes: (minutes: OnboardingDailyMinutes) => void;
   onJump: (index: number) => void;
 }) {
+  const { t } = useI18n();
   const choices = step === 0 ? GOAL_OPTIONS : step === 1 ? LEVEL_OPTIONS : MINUTES_OPTIONS;
   const selected = step === 0 ? answers.goal : step === 1 ? answers.level : answers.dailyMinutes;
 
@@ -288,12 +293,12 @@ function PlanBody({
     <div className="onboarding-plan-head">
       <span className="onboarding-plan-icon" aria-hidden="true"><GameIcon name={step === 0 ? 'compass' : step === 1 ? 'chart' : 'clock'} size={30} /></span>
       <div>
-        <p className="onboarding-kicker">{current.kicker}</p>
-        <h2 id="onboarding-title">{current.title}</h2>
+        <p className="onboarding-kicker">{t(current.kicker)}</p>
+        <h2 id="onboarding-title">{t(current.title)}</h2>
       </div>
     </div>
-    <p className="onboarding-body">{current.body}</p>
-    <div className="onboarding-choice-grid" role="group" aria-label={current.title}>
+    <p className="onboarding-body">{t(current.body)}</p>
+    <div className="onboarding-choice-grid" role="group" aria-label={t(current.title)}>
       {choices.map((choice) => <button
         key={choice.value}
         type="button"
@@ -302,47 +307,49 @@ function PlanBody({
         onClick={() => choose(choice.value)}
       >
         <span className="onboarding-choice-icon" aria-hidden="true"><GameIcon name={choice.icon} size={20} /></span>
-        <span className="onboarding-choice-copy"><strong>{choice.label}</strong><small>{choice.hint}</small></span>
+        <span className="onboarding-choice-copy"><strong>{t(choice.label)}</strong><small>{t(choice.hint)}</small></span>
         {selected === choice.value && <span className="onboarding-choice-check" aria-hidden="true"><GameIcon name="check" size={14} /></span>}
       </button>)}
     </div>
-    <div className="onboarding-dots" role="tablist" aria-label="規劃步驟">
+    <div className="onboarding-dots" role="tablist" aria-label={t('規劃步驟')}>
       {PLAN_STEPS.map((item, index) => <button
         key={item.kicker}
         type="button"
         role="tab"
         aria-selected={index === step}
-        aria-label={item.title}
+        aria-label={t(item.title)}
         className={`onboarding-dot ${index === step ? 'active' : ''}`}
         disabled={index > step}
         onClick={() => onJump(index)}
       />)}
     </div>
-    <span className="sr-only">共 {total} 步</span>
+    <span className="sr-only">{t('共 {count} 步', { count: total })}</span>
   </>;
 }
 
 function ResultBody({ result }: { result: ReturnType<typeof recommendPath> }) {
-  const start = islandById.get(result.startIslandId);
+  const { t, locale } = useI18n();
+  const localized = new Map(islands.map((island) => [island.id, localizeIsland(island, locale)]));
+  const start = localized.get(result.startIslandId);
   const karaokeReveal = result.startIslandId === 'karaoke-island';
 
   return <>
     <div className="onboarding-result-head">
-      <span className="onboarding-result-badge">推薦路線</span>
-      <h2 id="onboarding-title">從這裡開始，最剛好</h2>
+      <span className="onboarding-result-badge">{t('推薦路線')}</span>
+      <h2 id="onboarding-title">{t('從這裡開始，最剛好')}</h2>
     </div>
 
     <div className="onboarding-start-card">
-      <span className="onboarding-start-kicker"><GameIcon name="flag" size={13} /> 起步島</span>
+      <span className="onboarding-start-kicker"><GameIcon name="flag" size={13} /> {t('起步島')}</span>
       <strong>{start?.name ?? result.startIslandId}</strong>
       <small>{start?.subtitle}</small>
-      {karaokeReveal && <p className="onboarding-secret-reveal"><GameIcon name="sparkle" size={13} /> 秘境航道已為你揭曉：歌姬・歌王島預設開放，可以直接出發。</p>}
+      {karaokeReveal && <p className="onboarding-secret-reveal"><GameIcon name="sparkle" size={13} /> {t('秘境航道已為你揭曉：歌姬・歌王島預設開放，可以直接出發。')}</p>}
     </div>
 
-    <p className="onboarding-route-title"><GameIcon name="map" size={13} /> 三島路線（由易到難）</p>
+    <p className="onboarding-route-title"><GameIcon name="map" size={13} /> {t('三島路線（由易到難）')}</p>
     <ol className="onboarding-route-list">
       {result.routeIslandIds.map((islandId, index) => {
-        const island = islandById.get(islandId);
+        const island = localized.get(islandId);
         return <li key={islandId}>
           <span className="onboarding-route-index">{index + 1}</span>
           <span className="onboarding-route-copy"><strong>{island?.name ?? islandId}</strong><small>{island?.subtitle}</small></span>

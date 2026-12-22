@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useProgress } from '../../hooks/useProgress';
-import { islands } from '../../data/islands';
+import { islands as baseIslands } from '../../data/islands';
 import { deterministicShuffle } from '../../utils/shuffle';
 import { getSharedAudioContext } from '../../utils/soundEffects';
 import { GameIcon } from '../../components/ui/GameIcons';
+import { useI18n } from '../../i18n';
+import { localizeIslands } from '../../i18n/localize';
 import type { JLPTLevel, QuizItem } from '../../types';
 import { isOptionCorrect, matchesFillAnswer } from '../../features/quiz/engine/answerEvaluator';
 import { selectReviewQuestions } from '../../features/quiz/engine/questionSelector';
@@ -42,7 +44,7 @@ const QUESTIONS: QuizItem[] = [
   ...n1Quizzes,
 ];
 
-const ISLAND_NAMES = new Map(islands.map((island) => [island.id, island.name]));
+
 const OPTION_KEYS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 const LEVEL_GROUPS = [
@@ -207,6 +209,9 @@ function ExplanationBody({ text }: { text: string }) {
 }
 
 export default function ReviewPage() {
+  const { t, locale } = useI18n();
+  const islands = useMemo(() => localizeIslands(baseIslands, locale), [locale]);
+  const islandNames = useMemo(() => new Map(islands.map((island) => [island.id, island.name])), [islands]);
   const { progress, markQuiz } = useProgress();
   const [islandFilter, setIslandFilter] = useState('all');
   const [levelFilter, setLevelFilter] = useState<LevelFilter>('all');
@@ -383,14 +388,14 @@ export default function ReviewPage() {
   };
 
   const open = attempt.revealed || attempt.solved;
-  const islandName = current ? ISLAND_NAMES.get(current.islandId) ?? current.islandId : '';
+  const islandName = current ? islandNames.get(current.islandId) ?? current.islandId : '';
   const levelKey = current
     ? (current.jlptLevel === 'pre-jlpt' ? 'pre' : current.jlptLevel.toLowerCase())
     : 'n5';
 
   return (
     <main className="review-shell">
-      <nav className="review-topbar" aria-label="錯題複習本導覽">
+      <nav className="review-topbar" aria-label={t('錯題複習本導覽')}>
         <Link href="/" className="review-back-link">
           <GameIcon name="arrowLeft" size={14} /> 返回群島地圖
         </Link>
@@ -401,7 +406,7 @@ export default function ReviewPage() {
 
       <header className="review-hero">
         <p className="review-eyebrow">REVIEW NOTEBOOK · なおしノート</p>
-        <h1>錯題複習本</h1>
+        <h1>{t('錯題複習本')}</h1>
         <p className="review-hero-copy">
           翻開一頁，只看一題。先自己作答，再翻開老師的紅筆解析，把還不熟的文法一題一題收進口袋。
         </p>
@@ -417,7 +422,7 @@ export default function ReviewPage() {
           <select
             value={islandFilter}
             onChange={(event) => setIslandFilter(event.target.value)}
-            aria-label="依島嶼篩選"
+            aria-label={t('依島嶼篩選')}
           >
             <option value="all">全部島嶼</option>
             {islands.map((island) => (
@@ -430,7 +435,7 @@ export default function ReviewPage() {
           <select
             value={levelFilter}
             onChange={(event) => setLevelFilter(event.target.value as LevelFilter)}
-            aria-label="依 JLPT 級別篩選"
+            aria-label={t('依 JLPT 級別篩選')}
           >
             {LEVEL_GROUPS.map((group) => (
               <option key={group.value} value={group.value}>{group.label}</option>
@@ -441,7 +446,7 @@ export default function ReviewPage() {
       </div>
 
       {current ? (
-        <section className="notebook" aria-label={`第 ${safePage + 1} 題，共 ${total} 題`}>
+        <section className="notebook" aria-label={t('第 {current} 題，共 {total} 題', { current: safePage + 1, total })}>
           <div className="notebook-spine" aria-hidden="true">
             {Array.from({ length: 7 }).map((_, index) => (
               <span className="notebook-ring" key={index} />
@@ -513,8 +518,8 @@ export default function ReviewPage() {
                     className="review-fill-input"
                     value={fillValue}
                     onChange={(event) => setFillValue(event.target.value)}
-                    placeholder="請輸入日文（平／片假名皆可）…"
-                    aria-label="填空答案"
+                    placeholder={t('請輸入日文（平／片假名皆可）…')}
+                    aria-label={t('填空答案')}
                     disabled={attempt.solved}
                   />
                   <button
@@ -529,11 +534,11 @@ export default function ReviewPage() {
 
               <div className="review-feedback" aria-live="polite">
                 {attempt.solved ? (
-                  <p className="review-feedback-correct inline-flex items-center gap-1.5"><GameIcon name="flower" size={15} />花丸！這次答對了，觀念越來越穩了。</p>
+                  <p className="review-feedback-correct inline-flex items-center gap-1.5"><GameIcon name="flower" size={15} />{t('花丸！這次答對了，觀念越來越穩了。')}</p>
                 ) : attempt.wrong.length > 0 ? (
-                  <p className="review-feedback-wrong inline-flex items-center gap-1.5"><GameIcon name="close" size={14} />還差一點點，再選一次；想不起來就翻開紅筆筆記吧。</p>
+                  <p className="review-feedback-wrong inline-flex items-center gap-1.5"><GameIcon name="close" size={14} />{t('還差一點點，再選一次；想不起來就翻開紅筆筆記吧。')}</p>
                 ) : (
-                  <p className="review-feedback-idle">先作答，答案與解析都不會提前劇透。</p>
+                  <p className="review-feedback-idle">{t('先作答，答案與解析都不會提前劇透。')}</p>
                 )}
               </div>
 
@@ -552,16 +557,16 @@ export default function ReviewPage() {
               <div className={`review-red-note${open ? ' is-open' : ''}`} aria-hidden={!open}>
                 <div className="review-red-note-inner">
                   <div className="review-red-note-paper">
-                    <h3 className="review-red-note-title inline-flex items-center gap-1.5"><GameIcon name="pencil" size={15} />老師的紅筆解析</h3>
+                    <h3 className="review-red-note-title inline-flex items-center gap-1.5"><GameIcon name="pencil" size={15} />{t('老師的紅筆解析')}</h3>
                     <ExplanationBody text={current.explanation} />
-                    <p className="review-red-note-answer">正解：<span className="font-jp" lang="ja">{current.correctAnswers.join(' ／ ')}</span></p>
+                    <p className="review-red-note-answer">{t('正解：')}<span className="font-jp" lang="ja">{current.correctAnswers.join(' ／ ')}</span></p>
                   </div>
                 </div>
               </div>
 
               {attempt.solved && (
                 <div className="review-mastery">
-                  <p>觀念確認完了嗎？把這一頁從錯題本撕下來吧。</p>
+                  <p>{t('觀念確認完了嗎？把這一頁從錯題本撕下來吧。')}</p>
                   <button type="button" className="review-mastery-btn" onClick={removeCurrent}>
                     <GameIcon name="sparkle" size={15} /> 已完全掌握，從錯題本移除
                   </button>
@@ -586,7 +591,7 @@ export default function ReviewPage() {
       ) : (
         <section className="review-empty">
           <div className="review-empty-mark"><GameIcon name="flower" size={40} /></div>
-          <h2>{progress.incorrectQuizIds.length === 0 ? '錯題本目前空空如也' : '這個篩選條件下沒有錯題'}</h2>
+          <h2>{progress.incorrectQuizIds.length === 0 ? t('錯題本目前空空如也') : t('這個篩選條件下沒有錯題')}</h2>
           <p>
             {progress.incorrectQuizIds.length === 0
               ? '去群島上挑戰文法與測驗吧，答錯的題目會自動收進這本筆記本，等你重新複習。'

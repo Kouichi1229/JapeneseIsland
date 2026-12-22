@@ -15,6 +15,8 @@ import {
   type OpenJlptLevel,
 } from '../../../data/grammars/openjlpt';
 import { deterministicShuffle } from '../../quiz/engine/optionShuffler';
+import { localizeGrammar } from '../../../i18n/localize';
+import type { ActiveLocale } from '../../../i18n/types';
 
 export type OpenJlptLevelFilter = 'all' | OpenJlptLevel;
 
@@ -57,8 +59,9 @@ export function findPatternKeyword(sentence: string, pattern: string): string | 
   return null;
 }
 
-export function filterOpenJlptGrammars(level: OpenJlptLevelFilter): GrammarItem[] {
-  return level === 'all' ? openJlptGrammars : openJlptGrammars.filter((grammar) => grammar.jlptLevel === level);
+export function filterOpenJlptGrammars(level: OpenJlptLevelFilter, locale: ActiveLocale = 'zh-TW'): GrammarItem[] {
+  const pool = level === 'all' ? openJlptGrammars : openJlptGrammars.filter((grammar) => grammar.jlptLevel === level);
+  return locale === 'en' ? pool.map((grammar) => localizeGrammar(grammar, locale)) : pool;
 }
 
 export interface OpenJlptQuizCard {
@@ -74,7 +77,7 @@ function meaningOf(grammar: GrammarItem): string {
   return grammar.meaningZh ?? grammar.explanationZh;
 }
 
-function buildChoiceCard(grammar: GrammarItem): OpenJlptQuizCard {
+function buildChoiceCard(grammar: GrammarItem, locale: ActiveLocale): OpenJlptQuizCard {
   const levelPool = openJlptGrammarsByLevel[grammar.jlptLevel as OpenJlptLevel] ?? openJlptGrammars;
   const distractors = deterministicShuffle(
     levelPool.filter((item) => item.id !== grammar.id && item.pattern !== grammar.pattern),
@@ -93,10 +96,10 @@ function buildChoiceCard(grammar: GrammarItem): OpenJlptQuizCard {
       grammarId: grammar.id,
       type: 'multiple-choice',
       question: [
-        `【${grammar.jlptLevel} 文法選擇】`,
-        `中文釋義：${meaningOf(grammar)}`,
-        `接續提示：${grammar.connection}`,
-        '請選出對應的日文句型。',
+        locale === 'en' ? `【${grammar.jlptLevel} Grammar Choice】` : `【${grammar.jlptLevel} 文法選擇】`,
+        locale === 'en' ? `Meaning: ${meaningOf(grammar)}` : `中文釋義：${meaningOf(grammar)}`,
+        locale === 'en' ? `Formation: ${grammar.connection}` : `接續提示：${grammar.connection}`,
+        locale === 'en' ? 'Choose the matching Japanese pattern.' : '請選出對應的日文句型。',
       ].join('\n'),
       options,
       correctAnswers: [grammar.pattern],
@@ -115,7 +118,7 @@ function pickFillInExample(grammar: GrammarItem): { example: GrammarExample; key
   return null;
 }
 
-function buildFillInCard(grammar: GrammarItem, picked: { example: GrammarExample; keyword: string }): OpenJlptQuizCard {
+function buildFillInCard(grammar: GrammarItem, picked: { example: GrammarExample; keyword: string }, locale: ActiveLocale): OpenJlptQuizCard {
   const blanked = picked.example.japanese.replace(picked.keyword, '＿＿');
   return {
     grammar,
@@ -127,11 +130,11 @@ function buildFillInCard(grammar: GrammarItem, picked: { example: GrammarExample
       grammarId: grammar.id,
       type: 'fill-in',
       question: [
-        `【${grammar.jlptLevel} 例句填空】`,
-        `中文釋義：${meaningOf(grammar)}`,
-        `接續提示：${grammar.connection}`,
-        `日文例句：${blanked}`,
-        '請填入空格中的句型（只填句型本身，不必輸入整句）。',
+        locale === 'en' ? `【${grammar.jlptLevel} Fill in the Blank】` : `【${grammar.jlptLevel} 例句填空】`,
+        locale === 'en' ? `Meaning: ${meaningOf(grammar)}` : `中文釋義：${meaningOf(grammar)}`,
+        locale === 'en' ? `Formation: ${grammar.connection}` : `接續提示：${grammar.connection}`,
+        locale === 'en' ? `Japanese example: ${blanked}` : `日文例句：${blanked}`,
+        locale === 'en' ? 'Fill in the pattern (the pattern only, not the whole sentence).' : '請填入空格中的句型（只填句型本身，不必輸入整句）。',
       ].join('\n'),
       correctAnswers: [picked.keyword],
       explanation: grammar.explanationZh,
@@ -145,17 +148,18 @@ export interface BuildOpenJlptDeckOptions {
   /** 同一 seed 會得到同一份題目，切換級別或按「換一批」時再換 seed。 */
   seed: string;
   size?: number;
+  locale?: ActiveLocale;
 }
 
 /** 混合選擇題與例句填空，依級別抽題；題庫不足或選項不完整時直接拋錯。 */
-export function buildOpenJlptQuizDeck({ level, seed, size = OPENJLPT_ROUND_SIZE }: BuildOpenJlptDeckOptions): OpenJlptQuizCard[] {
-  const pool = filterOpenJlptGrammars(level);
+export function buildOpenJlptQuizDeck({ level, seed, size = OPENJLPT_ROUND_SIZE, locale = 'zh-TW' }: BuildOpenJlptDeckOptions): OpenJlptQuizCard[] {
+  const pool = filterOpenJlptGrammars(level, locale);
   if (pool.length < 4) throw new Error(`OpenJLPT 題庫在 ${level} 級別不足 4 個文法點`);
 
   const picked = deterministicShuffle(pool, seed).slice(0, size);
   return picked.map((grammar, index) => {
     const fillIn = index % 2 === 1 ? pickFillInExample(grammar) : null;
-    return fillIn ? buildFillInCard(grammar, fillIn) : buildChoiceCard(grammar);
+    return fillIn ? buildFillInCard(grammar, fillIn, locale) : buildChoiceCard(grammar, locale);
   });
 }
 

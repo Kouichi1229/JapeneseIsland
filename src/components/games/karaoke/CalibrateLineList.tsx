@@ -1,6 +1,7 @@
 'use client';
 
 import type { KaraokeSong } from '../../../data/karaokeSongs';
+import { useI18n } from '../../../i18n';
 import { ratioOpeningEstimate, wordKey, type CalibrationMarks, type CalibrationStartDeltas } from './CalibrateData';
 
 function fmt(seconds: number) {
@@ -24,6 +25,7 @@ export function CalibrateLineList({
   onAdjustStart: (lineIndex: number, delta: number) => void;
   onMarkWord: (lineIndex: number, wordIndex: number) => void;
 }) {
+  const { t, locale } = useI18n();
   return (
     <div className="calibrate-lines">
       {song.lines.map((line, lineIndex) => {
@@ -47,7 +49,7 @@ export function CalibrateLineList({
               </div>
             </header>
             <p className="calibrate-line-text" lang="ja">{line.jp}</p>
-            <p className="calibrate-line-zh">{line.zh}</p>
+            <p className="calibrate-line-zh">{locale === 'en' ? t('karaoke.translationPendingShort') : line.zh}</p>
             <div className="calibrate-chips">
               {line.words.map((word, wordIndex) => {
                 const key = wordKey(lineIndex, wordIndex);
