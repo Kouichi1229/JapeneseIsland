@@ -26,29 +26,29 @@ function assertTime(actual: number, expected: number) {
 }
 
 describe('朗讀模式煞車點 brakeTimeFor', () => {
-  it('句間 gap 0 秒：下一句前 0.2 秒煞車，不拖到下一句開唱', () => {
+  it('句間 gap 0 秒：下一句前 0.7 秒煞車，不拖到下一句開唱', () => {
     const line = makeLine();
     const next = makeLine({ startTime: 10, endTime: 16 });
-    assert.equal(VOICE_BRAKE_GAP, 0.2);
+    assert.equal(VOICE_BRAKE_GAP, 0.7);
     assert.equal(VOICE_TAIL_SECONDS, 0.3);
-    assertTime(brakeTimeFor(line, next), 9.8);
+    assertTime(brakeTimeFor(line, next), 9.3);
   });
 
-  it('句間 gap 0.1 秒：下一句前 0.2 秒煞車', () => {
+  it('句間 gap 0.1 秒：下一句前 0.7 秒煞車', () => {
     const line = makeLine();
     const next = makeLine({ startTime: 10.1, endTime: 16 });
-    assertTime(brakeTimeFor(line, next), 9.9);
+    assertTime(brakeTimeFor(line, next), 9.4);
   });
 
-  it('句間 gap 0.4 秒：仍採下一句前 0.2 秒煞車，比句尾加尾音更早', () => {
+  it('句間 gap 0.4 秒：仍採下一句前 0.7 秒煞車，比句尾加尾音更早', () => {
     const line = makeLine();
     const next = makeLine({ startTime: 10.4, endTime: 16 });
-    assertTime(brakeTimeFor(line, next), 10.2);
+    assertTime(brakeTimeFor(line, next), 9.7);
   });
 
   it('句間 gap 夠大時：採 endTime + 尾音，不提前打斷尾韻', () => {
     const line = makeLine();
-    const next = makeLine({ startTime: 11, endTime: 16 });
+    const next = makeLine({ startTime: 11.2, endTime: 16 });
     assertTime(brakeTimeFor(line, next), 10.3);
   });
 
