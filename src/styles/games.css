@@ -1399,3 +1399,115 @@
 .karaoke-grammar-state{flex:none;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.14);font-size:.6rem;font-weight:900}
 .karaoke-result-grammars li.is-new .karaoke-grammar-state{background:#ffd166;color:#3a2a00}
 .karaoke-result-grammar-empty{margin:0;font-size:.72rem;font-weight:700;color:#d3c9ee}
+
+/* ===================================================================== */
+/* === 助詞小遊戲（particle-island 專屬分頁） ========================== */
+/* 場景本體與動畫在 ParticleGameScenes.tsx；這裡只做舞台版面與選項。 */
+/* ===================================================================== */
+.pg-game{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid #e0d1b8;border-radius:18px;background:#fffaf0;color:#3a2f26}
+.pg-ls{flex:1;min-width:0;min-height:0;display:flex}
+.pg-ls>.pg-game{flex:1;min-width:0}
+.pg-game-bar{display:flex;align-items:center;gap:8px;font-size:.72rem;font-weight:900;color:#6b5a48}
+.pg-game-title{font-size:.92rem;font-weight:900;color:#8a3b2e}
+.pg-game-score{margin-left:auto;padding:2px 9px;border-radius:999px;background:#f0e2c8;color:#6b4a2a}
+.pg-game-coins{padding:2px 9px;border-radius:999px;background:#ffe9b0;color:#7a5410}
+.pg-stage{display:flex;flex-direction:column;gap:8px;min-height:0}
+.pg-stage-head{display:flex;align-items:center;gap:8px;font-size:.7rem;font-weight:900}
+.pg-progress{padding:2px 9px;border-radius:999px;background:#f0e2c8;color:#6b4a2a}
+.pg-group-tag{color:#8a7a62;font-weight:800}
+.pg-play{display:flex;flex-direction:column;gap:10px;min-height:0}
+.pg-scene-column{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.pg-scene{display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid #d8c6a4;border-radius:16px;background:#fff3d6;box-shadow:0 10px 24px rgba(120,90,50,.14)}
+.pg-scene.is-ok{border-color:#8fc98a}
+.pg-scene.is-ng{border-color:#e0a0a0}
+.pg-scene-svg{display:block;width:100%;height:auto}
+.pg-explain{margin:0;padding:8px 10px;border:1px solid #e6d8c0;border-radius:12px;background:#fff;font-size:.76rem;line-height:1.55;color:#5a4a3a}
+.pg-explain.is-empty{color:#9a8a74}
+.pg-answer-column{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
+.pg-prompt{display:flex;flex-direction:column;gap:2px}
+.pg-sentence{margin:0;font-size:clamp(1.05rem,3.6vw,1.4rem);font-weight:900;line-height:1.8;color:#2f2620}
+.pg-blank{display:inline-block;min-width:1.5em;margin:0 .1em;padding:0 .18em;border-bottom:3px solid #c99b5f;color:#c0392b;text-align:center}
+.pg-blank.is-filled{border-bottom-color:#8a3b2e;border-radius:6px;background:#ffe9b0}
+.pg-translation{margin:0;font-size:.8rem;color:#7a6a58}
+.pg-choices{display:flex;gap:10px}
+.pg-choice{flex:1;min-height:52px;border:2px solid #c9a97a;border-radius:16px;background:#fff8e8;color:#5c3a2a;font-size:1.5rem;font-weight:900;transition:transform .12s,border-color .12s,background .12s}
+.pg-choice:hover:not(:disabled){transform:translateY(-1px);border-color:#8a3b2e;background:#fff1d0}
+.pg-choice.is-picked{border-color:#8a3b2e;background:#ffe1a8}
+.pg-choice:disabled{opacity:.75;cursor:default}
+.pg-actions{display:flex;flex-direction:column;gap:8px}
+.pg-hint{margin:0;font-size:.74rem;font-weight:800;color:#7a6a58}
+.pg-hint.is-correct{color:#2f7d4a}
+.pg-hint.is-wrong{color:#a8452f}
+.pg-next{min-height:44px;padding:10px 18px;border:none;border-radius:999px;background:#8a3b2e;color:#fff7e6;font-size:.84rem;font-weight:900}
+.pg-next:hover{background:#a2452f}
+.pg-result{display:flex;flex-direction:column;gap:10px;min-height:0}
+.pg-result-eyebrow{margin:0;font-size:.66rem;font-weight:900;letter-spacing:.14em;color:#a8895c}
+.pg-result-head h2{margin:2px 0;font-size:1.2rem;color:#5c2a22}
+.pg-result-lead{margin:0;font-size:.78rem;color:#6b5a48}
+.pg-result-body{display:flex;flex-direction:column;gap:10px;min-height:0}
+.pg-result-main{display:flex;flex-direction:column;gap:8px;min-height:0}
+.pg-result-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pg-result-stats>div{padding:8px 6px;border:1px solid #e0cfae;border-radius:14px;background:#fff;text-align:center}
+.pg-result-stats strong{display:block;font-size:1.15rem;color:#8a3b2e}
+.pg-result-stats span{font-size:.64rem;font-weight:800;color:#7a6a58}
+.pg-result-grammars{padding:8px 10px;border:1px solid #e0cfae;border-radius:14px;background:#fffaf0}
+.pg-result-grammars-title{display:flex;align-items:center;gap:5px;margin:0 0 5px;font-size:.68rem;font-weight:900;color:#8a3b2e}
+.pg-result-grammars ul{display:grid;gap:5px;margin:0;padding:0;list-style:none}
+.pg-result-grammars li{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:10px;background:#f6ecd9;font-size:.72rem}
+.pg-result-grammars li.is-new{border:1px solid #e0a83c;background:#fff1cc}
+.pg-grammar-pattern{font-weight:900;color:#5c2a22}
+.pg-grammar-island{flex:1;min-width:0;font-size:.64rem;color:#8a7a62}
+.pg-grammar-state{flex:none;padding:1px 8px;border-radius:999px;background:#e6d8c0;font-size:.6rem;font-weight:900;color:#6b5a48}
+.pg-result-grammars li.is-new .pg-grammar-state{background:#ffd166;color:#3a2a00}
+.pg-result-grammar-empty{margin:0;font-size:.7rem;color:#7a6a58}
+.pg-curtain{padding:8px;border:1px dashed #d0a94a;border-radius:14px;background:#fff6dc}
+.pg-curtain-title{display:flex;align-items:center;gap:5px;margin:0 0 5px;font-size:.68rem;font-weight:900;color:#8a5a12}
+.pg-curtain-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.pg-curtain-cell{overflow:hidden;border:1px solid #e2cf9a;border-radius:8px;background:#fff3d6}
+.pg-curtain-cell svg{display:block;width:100%;height:auto}
+
+/* 桌機／平板：場景與作答區左右並排，整塊遊戲在一屏內看完 */
+@media (min-width:900px){
+  .pg-game{max-width:1080px;margin:0 auto}
+  .pg-play{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+  .pg-answer-column{justify-content:center;gap:12px;padding-top:8px}
+  .pg-sentence{font-size:1.5rem}
+}
+@media (orientation:landscape) and (max-height:540px){
+  .pg-game{width:100%;height:100%;min-height:0;gap:4px;padding:0;border:none;border-radius:0;background:transparent}
+  .pg-game-bar{font-size:.62rem;gap:6px}
+  .pg-game-title{font-size:.72rem}
+  .pg-stage{flex:1;min-height:0;gap:4px}
+  .pg-stage-head{font-size:.6rem}
+  .pg-play{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);flex:1;min-height:0;gap:8px}
+  .pg-scene-column{min-height:0}
+  .pg-scene{flex:1;min-height:0}
+  .pg-scene-svg{width:100%;height:100%}
+  .pg-explain{padding:5px 8px;font-size:.62rem;line-height:1.4}
+  .pg-answer-column{gap:6px;justify-content:center}
+  .pg-sentence{font-size:.95rem;line-height:1.6}
+  .pg-translation{font-size:.66rem}
+  .pg-choices{gap:8px}
+  .pg-choice{min-height:44px;border-radius:12px;font-size:1.15rem}
+  .pg-actions{gap:5px}
+  .pg-hint{font-size:.62rem}
+  .pg-next{min-height:44px;padding:6px 12px;font-size:.72rem}
+  .pg-result{flex:1;min-height:0;gap:4px}
+  .pg-result-eyebrow{font-size:.55rem}
+  .pg-result-head h2{font-size:.9rem}
+  .pg-result-lead{font-size:.62rem}
+  .pg-result-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .pg-result:not(.is-perfect) .pg-result-body{grid-template-columns:minmax(0,1fr)}
+  .pg-result-main{gap:5px;justify-content:center}
+  .pg-result-stats{gap:4px}
+  .pg-result-stats>div{padding:4px}
+  .pg-result-stats strong{font-size:.85rem}
+  .pg-result-stats span{font-size:.55rem}
+  .pg-result-grammars{padding:5px 7px}
+  .pg-result-grammars-title{margin-bottom:3px;font-size:.58rem}
+  .pg-result-grammars li{padding:3px 6px;font-size:.62rem}
+  .pg-result-grammar-empty{font-size:.6rem}
+  .pg-curtain{padding:5px;min-height:0;overflow:hidden}
+  .pg-curtain-title{font-size:.58rem;margin-bottom:3px}
+  .pg-curtain-grid{gap:3px}
+}

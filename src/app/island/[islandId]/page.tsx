@@ -43,6 +43,7 @@ import KanaWritingPractice from '../../../components/island/KanaWritingPractice'
 import GlobalTrial from '../../../components/quiz/GlobalTrial';
 import ShopModal from '../../../components/shop/ShopModal';
 import VerbKarutaGame from '../../../components/games/VerbKarutaGame';
+import ParticleGame from '../../../components/islands/particle-game/ParticleGame';
 import VerbWarmupGuide from '../../../components/islands/verb-dojo/VerbWarmupGuide';
 import { findIslandShop } from '../../../data/islandShops';
 import verbKarutaData from '../../../data/verbKarutaData';
@@ -202,7 +203,7 @@ function LandscapeQuizCard({ quiz, index, total, mastered, onAnswer, onNext }: L
 export default function IslandPage() {
   const { islandId } = useParams<{ islandId: string }>();
   const island = islands.find((x) => x.id === islandId);
-  const [tab, setTab] = useState<'learn' | 'quiz' | 'karuta' | 'kana-chart' | 'kana-practice'>('learn');
+  const [tab, setTab] = useState<'learn' | 'quiz' | 'karuta' | 'particle-game' | 'kana-chart' | 'kana-practice'>('learn');
   const [practiceKana, setPracticeKana] = useState('あ');
   const [level, setLevel] = useState('all');
   const landscape = useLandscapeViewport();
@@ -363,6 +364,13 @@ export default function IslandPage() {
             className={`island-ls-tab ${tab === 'quiz' ? 'active' : ''}`}
             onClick={() => { playUiClick(); setTab('quiz'); setDirectoryOpen(false); }}
           ><GameIcon name="pencil" size={13} /> 隨堂測驗 ({masteredCount}/{quizzes.length})</button>
+          {islandId === 'particle-island' && <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'particle-game'}
+            className={`island-ls-tab ${tab === 'particle-game' ? 'active' : ''}`}
+            onClick={() => { playUiClick(); setTab('particle-game'); setDirectoryOpen(false); }}
+          ><GameIcon name="sparkle" size={13} /> 助詞小遊戲</button>}
           {islandId === 'kana-island' && <>
             <button
               type="button"
@@ -410,6 +418,9 @@ export default function IslandPage() {
             onNext={() => changeQuiz(1)}
           />
           : <p className="island-ls-empty">這座島目前沒有隨堂測驗。</p>)}
+        {tab === 'particle-game' && islandId === 'particle-island' && <div className="pg-ls">
+          <ParticleGame onEarnCoins={addCoins} />
+        </div>}
         {tab === 'kana-chart' && <div className="kana-ls h-[calc(100dvh-56px)] overflow-hidden">
           <KanaChart landscape onRequestPractice={(kana) => { setPracticeKana(kana); setTab('kana-practice'); }} />
         </div>}
@@ -501,6 +512,10 @@ export default function IslandPage() {
         <GameIcon name="ticket" size={15} /> 歌牌道場（動詞變形搶牌）
         <span className="tab-badge">10 題</span>
       </button>}
+      {islandId === 'particle-island' && <button type="button" className={`island-tab ${tab === 'particle-game' ? 'active' : ''}`} onClick={() => setTab('particle-game')}>
+        <GameIcon name="sparkle" size={15} /> 助詞小遊戲（舞台劇場）
+        <span className="tab-badge">8 題</span>
+      </button>}
     </nav>
 
     {tab === 'learn' && <>
@@ -551,6 +566,8 @@ export default function IslandPage() {
     </>}
 
     {tab === 'karuta' && islandId === 'verb-island' && <VerbKarutaGame onEarnCoins={addCoins} />}
+
+    {tab === 'particle-game' && islandId === 'particle-island' && <ParticleGame onEarnCoins={addCoins} />}
 
       {islandId === 'verb-island' && tab !== 'karuta' && (
         <details className="verb-library panel">
