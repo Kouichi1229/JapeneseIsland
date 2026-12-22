@@ -226,7 +226,7 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
   }, [cancelChant, clearTimers, setScene]);
 
   useEffect(() => {
-    if (phase === 'playing' && !paused && chantText) speakChant(chantText);
+    // 站長定版：歌牌道場不自動唸題，避免機器人聲打斷 BGM；手動點喇叭才唸。
   }, [chantText, paused, phase, speakChant]);
 
   useEffect(() => {
