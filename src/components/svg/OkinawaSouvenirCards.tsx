@@ -1,10 +1,7 @@
 import React from "react";
+import type { OkinawaSvgId } from "../../data/okinawa";
 
-export type OkinawaSvgId =
-  | "customs_stamp"
-  | "bingata_bookmark"
-  | "star_sand_bottle"
-  | "okinawa_postcard";
+export type { OkinawaSvgId };
 
 interface SouvenirCardProps {
   id: OkinawaSvgId;

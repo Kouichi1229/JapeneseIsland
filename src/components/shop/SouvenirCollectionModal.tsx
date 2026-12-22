@@ -3,23 +3,34 @@
 import { useState } from 'react';
 import { islandShops } from '../../data/islandShops';
 import { islands } from '../../data/islands';
+import { OKINAWA_SOUVENIRS, findOkinawaLevel, type OkinawaSvgId } from '../../data/okinawa';
 import { SouvenirPreviewSvg } from '../avatar/AvatarUiIcons';
+import { OkinawaSouvenirCard } from '../svg/OkinawaSouvenirCards';
 import { GameIcon } from '../ui/GameIcons';
 
-export default function SouvenirCollectionModal({ purchasedIds }: { purchasedIds: string[] }) {
+export default function SouvenirCollectionModal({
+  purchasedIds,
+  okinawaUnlocked = [],
+}: {
+  purchasedIds: string[];
+  okinawaUnlocked?: string[];
+}) {
   const owned = new Set(purchasedIds);
+  const okinawaSvg = OKINAWA_SOUVENIRS.filter((souvenir) => souvenir.kind === 'svg');
+  const ownedOkinawa = okinawaSvg.filter((souvenir) => okinawaUnlocked.includes(souvenir.id)).length;
+  const total = islandShops.length + okinawaSvg.length;
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const progress = Math.round((owned.size / islandShops.length) * 100);
+  const progress = Math.round(((owned.size + ownedOkinawa) / total) * 100);
 
   return <section className="souvenir-collection">
     <div className="souvenir-book-head">
       <div>
         <p className="eyebrow">JAPANESE SOUVENIR ILLUSTRATED GUIDE</p>
         <h3 className="inline-flex items-center gap-2"><GameIcon name="gift" size={18} />和風伴手禮插畫圖鑑冊</h3>
-        <p className="section-hint">走訪 14 座島嶼的特產店，收集地方名產。未收藏時只看得見剪影與縣市提示；收藏後會點亮彩色插畫，蓋上紅色「御買上済」紀念章，點擊卡片即可展開日文單字、假名讀音與旅遊例句。</p>
+        <p className="section-hint">走訪 14 座島嶼的特產店，收集地方名產；沖繩旅行島的 4 件跟讀獎勵也會收進同一本圖鑑。未收藏時只看得見剪影與縣市提示；收藏後會點亮彩色插畫，蓋上紅色「御買上済」紀念章，點擊卡片即可展開日文單字、假名讀音與旅遊例句。</p>
       </div>
-      <div className="souvenir-book-progress" aria-label={`已收藏 ${owned.size} / ${islandShops.length}`}>
-        <strong>{owned.size}<span> / {islandShops.length}</span></strong>
+      <div className="souvenir-book-progress" aria-label={`已收藏 ${owned.size + ownedOkinawa} / ${total}`}>
+        <strong>{owned.size + ownedOkinawa}<span> / {total}</span></strong>
         <div className="souvenir-progress-track"><i style={{ width: `${progress}%` }} /></div>
         <small>{progress}% 完成</small>
       </div>
@@ -58,6 +69,41 @@ export default function SouvenirCollectionModal({ purchasedIds }: { purchasedIds
             <p className="souvenir-detail-locked-title inline-flex items-center gap-1.5"><GameIcon name="lock" size={14} />這件名產還藏在 {shop.prefecture}</p>
             <p className="souvenir-detail-desc">前往島上的「{shop.shopName}」，以 {shop.souvenir.price} 金幣收藏後，就能點亮彩色插畫，並蓋上「御買上済」旅遊紀念章。</p>
             <small className="souvenir-detail-source inline-flex items-center gap-1"><GameIcon name="island" size={12} />{island?.name ?? shop.islandId} · {shop.prefecture}</small>
+          </>}
+        </div>}
+      </article>;
+    })}{okinawaSvg.map((souvenir, index) => {
+      const got = okinawaUnlocked.includes(souvenir.id);
+      const expanded = expandedId === souvenir.id;
+      const level = findOkinawaLevel(souvenir.levelId);
+      return <article key={souvenir.id} className={`souvenir-card ${got ? 'owned' : 'locked'} ${expanded ? 'expanded' : ''}`}>
+        <button type="button" className="souvenir-tile" aria-expanded={expanded} onClick={() => setExpandedId(expanded ? null : souvenir.id)}>
+          <div className="souvenir-art">
+            <OkinawaSouvenirCard id={souvenir.id as OkinawaSvgId} unlocked={got} className="h-full w-full" />
+            <span className="souvenir-art-index">{String(islandShops.length + index + 1).padStart(2, '0')}</span>
+            {got
+              ? <span className="souvenir-stamp">御買上済</span>
+              : <span className="souvenir-art-lock" aria-hidden="true"><GameIcon name="lock" size={18} /></span>}
+          </div>
+          <div className="souvenir-tile-body">
+            <strong>{got ? souvenir.nameZh : '？？？'}</strong>
+            <small>{got ? <span lang="ja" className="font-jp">{souvenir.nameJa}（{souvenir.kana}）</span> : '沖繩旅行島 · 跟讀獎勵'}</small>
+            <span className={`souvenir-tile-hint ${got ? 'owned' : ''}`}>{got ? '已收藏 · 點擊看單字與例句' : '通過沖繩旅行島關卡即可收藏'}</span>
+          </div>
+        </button>
+        {expanded && <div className={`souvenir-detail ${got ? '' : 'locked'}`}>
+          {got ? <>
+            <p className="souvenir-detail-jp font-jp" lang="ja">{souvenir.nameJa}<span>（{souvenir.kana}）</span></p>
+            <p className="souvenir-detail-desc">{souvenir.descriptionZh}</p>
+            {level && <div className="souvenir-example">
+              <p className="font-jp" lang="ja">{level.example.jp}</p>
+              <small>{level.example.zh}</small>
+            </div>}
+            <small className="souvenir-detail-source inline-flex items-center gap-1"><GameIcon name="island" size={12} />沖繩旅行島 · {level?.titleZh ?? souvenir.levelId}</small>
+          </> : <>
+            <p className="souvenir-detail-locked-title inline-flex items-center gap-1.5"><GameIcon name="lock" size={14} />這件紀念品還在沖繩等你</p>
+            <p className="souvenir-detail-desc">前往沖繩旅行島的「{level?.titleZh ?? souvenir.levelId}」，跟村民開口跟讀通過後就能收藏。</p>
+            <small className="souvenir-detail-source inline-flex items-center gap-1"><GameIcon name="island" size={12} />沖繩旅行島 · 跟讀獎勵</small>
           </>}
         </div>}
       </article>;

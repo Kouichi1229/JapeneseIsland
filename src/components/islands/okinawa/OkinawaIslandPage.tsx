@@ -1,0 +1,183 @@
+'use client';
+
+import Link from 'next/link';
+import { useRef, useState } from 'react';
+import type { Island } from '../../../types';
+import { DEFAULT_APPEARANCE } from '../../../data/cosmetics';
+import {
+  OKINAWA_LEVELS,
+  findOkinawaLevel,
+  findOkinawaSouvenir,
+  type OkinawaHandPropId,
+  type OkinawaLevelId,
+  type OkinawaSouvenirId,
+} from '../../../data/okinawa';
+import { useProgress } from '../../../features/progress/hooks/useProgress';
+import { useOkinawaProgress } from '../../../features/okinawa/hooks/useOkinawaProgress';
+import { useI18n } from '../../../i18n/LocaleProvider';
+import VirtualJoystick, { type JoystickVector } from '../../ui/VirtualJoystick';
+import OkinawaStreetScene from './OkinawaStreetScene';
+import FollowAlongPanel from './FollowAlongPanel';
+import SouvenirRewardModal from './SouvenirRewardModal';
+import OkinawaSouvenirBook from './OkinawaSouvenirBook';
+import { getOkinawaCopy } from './okinawaCopy';
+
+function UnderConstruction({ onUnlock, locale }: { onUnlock: (code: string) => boolean; locale: 'zh-TW' | 'en' }) {
+  const copy = getOkinawaCopy(locale);
+  const [code, setCode] = useState('');
+  const [error, setError] = useState(false);
+
+  return <div className="okinawa-under-construction">
+    <div className="okinawa-construction-card">
+      <span className="okinawa-construction-badge">🚧 {copy.underConstruction.badge}</span>
+      <h1 className="mt-2 text-2xl font-black text-[#3d2b1f]">{copy.underConstruction.title}</h1>
+      <p className="mt-1 text-sm leading-relaxed text-[#6b5844]">{copy.underConstruction.body}</p>
+      <form className="mt-3" onSubmit={(event) => {
+        event.preventDefault();
+        if (!onUnlock(code)) {
+          setError(true);
+          return;
+        }
+        setError(false);
+      }}>
+        <label className="text-[11px] font-black tracking-wider text-[#8a6a45]" htmlFor="okinawa-owner-code">{copy.underConstruction.codeLabel}</label>
+        <div className="mt-1 flex gap-2">
+          <input
+            id="okinawa-owner-code"
+            value={code}
+            onChange={(event) => { setCode(event.target.value); setError(false); }}
+            placeholder={copy.underConstruction.placeholder}
+            className="okinawa-code-input"
+            autoComplete="off"
+          />
+          <button type="submit" className="okinawa-primary">{copy.underConstruction.submit}</button>
+        </div>
+      </form>
+      {error && <p className="mt-1 text-xs font-bold text-[#b3402a]">{copy.underConstruction.wrong}</p>}
+      <p className="mt-2 text-[10px] text-[#9b8064]">{copy.underConstruction.hint}</p>
+      <p className="mt-1 text-[10px] font-semibold text-[#9b8064]">{copy.underConstruction.ownerNote}</p>
+      <Link href="/" className="okinawa-chip mt-3 inline-block">{copy.backToMap}</Link>
+    </div>
+  </div>;
+}
+
+export default function OkinawaIslandPage({ island }: { island: Island }) {
+  const { locale } = useI18n();
+  const copy = getOkinawaCopy(locale);
+  const { progress } = useProgress();
+  const { state, ready, unlockAdmin, completeLevel, equipHandProp } = useOkinawaProgress();
+  const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
+  const [nearLevelId, setNearLevelId] = useState<string | null>(null);
+  const [activeLevelId, setActiveLevelId] = useState<OkinawaLevelId | null>(null);
+  const [focusRequest, setFocusRequest] = useState<{ id: OkinawaLevelId; nonce: number } | null>(null);
+  const focusNonce = useRef(0);
+  const [rewardId, setRewardId] = useState<OkinawaSouvenirId | null>(null);
+  const [bookOpen, setBookOpen] = useState(false);
+
+  const appearance = progress.appearance ?? DEFAULT_APPEARANCE;
+  const handProp: OkinawaHandPropId | null = state.equippedHandProp || null;
+  const activeLevel = activeLevelId ? findOkinawaLevel(activeLevelId) ?? null : null;
+  const reward = rewardId ? findOkinawaSouvenir(rewardId) ?? null : null;
+
+  if (!ready) {
+    return <main className="okinawa-page" data-locale={locale}><div className="okinawa-loading">{copy.hud.loading}</div></main>;
+  }
+
+  if (!state.adminUnlocked) {
+    return <main className="okinawa-page" data-locale={locale}><UnderConstruction onUnlock={unlockAdmin} locale={locale} /></main>;
+  }
+
+  const handleClear = (levelId: OkinawaLevelId) => {
+    const newlyUnlocked = completeLevel(levelId);
+    if (newlyUnlocked) setRewardId(newlyUnlocked);
+  };
+
+  const goToLevel = (levelId: OkinawaLevelId) => {
+    focusNonce.current += 1;
+    setFocusRequest({ id: levelId, nonce: focusNonce.current });
+    setActiveLevelId(levelId);
+  };
+
+  return <main className="okinawa-page" data-locale={locale}>
+    <section className="okinawa-stage" aria-label={island.name}>
+      <OkinawaStreetScene
+        appearance={appearance}
+        handProp={handProp}
+        virtualMoveRef={virtualMoveRef}
+        nearLevelId={nearLevelId}
+        onNearChange={setNearLevelId}
+        focusRequest={focusRequest}
+        locale={locale}
+      />
+    </section>
+
+    <header className="okinawa-header">
+      <div className="okinawa-title-card">
+        <p className="text-[10px] font-black tracking-[0.2em] text-[#c1572f]">{copy.header.eyebrow}</p>
+        <h1 className="text-xl font-black leading-tight text-[#3d2b1f]">{copy.header.title}</h1>
+        <p className="mt-0.5 max-w-[52ch] text-[11px] leading-snug text-[#6b5844]">{copy.header.subtitle}</p>
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <span className="okinawa-progress-pill">{copy.header.progress(state.completedLevelIds.length, OKINAWA_LEVELS.length)}</span>
+          <button type="button" onClick={() => setBookOpen(true)} className="okinawa-chip">📖 {copy.header.book}</button>
+          <span className="okinawa-admin-pill">{copy.header.adminBadge}</span>
+        </div>
+      </div>
+      <Link href="/" className="okinawa-chip">{copy.backToMap}</Link>
+    </header>
+
+    <aside className="okinawa-levels" aria-label={copy.levels.title}>
+      <p className="okinawa-levels-title">{copy.levels.title}</p>
+      {OKINAWA_LEVELS.map((level) => {
+        const done = state.completedLevelIds.includes(level.id);
+        return <div key={level.id} className={`okinawa-level-row ${done ? 'is-done' : ''} ${!level.implemented ? 'is-locked' : ''}`}>
+          <span className="okinawa-level-order">{level.order}</span>
+          <div className="min-w-0 flex-1">
+            <p className="font-jp truncate text-[11px] font-black leading-tight" lang="ja">{level.titleJa}</p>
+            <p className="truncate text-[9px] font-semibold opacity-75">{locale === 'en' ? level.titleEn : level.titleZh}</p>
+          </div>
+          {done
+            ? <span className="okinawa-level-status is-done">{copy.levels.completed}</span>
+            : level.implemented
+              ? <button type="button" onClick={() => goToLevel(level.id)} className="okinawa-level-go">{copy.levels.jump}</button>
+              : <span className="okinawa-level-status">{copy.levels.comingSoon}</span>}
+        </div>;
+      })}
+      <p className="okinawa-levels-hint">{copy.levels.hint}</p>
+    </aside>
+
+    <div className="okinawa-joystick">
+      <VirtualJoystick onChange={(vector) => { virtualMoveRef.current = vector; }} label={copy.hud.moveHint} />
+    </div>
+
+    <div className="okinawa-hud-bottom">
+      {nearLevelId
+        ? <button type="button" className="okinawa-talk-btn" onClick={() => goToLevel(nearLevelId as OkinawaLevelId)}>
+          💬 {copy.levels.talk}
+        </button>
+        : <p className="okinawa-move-hint">{copy.hud.moveHint}</p>}
+    </div>
+
+    <p className="okinawa-footer-credit">{copy.hud.voiceCredit}</p>
+
+    {activeLevel && <FollowAlongPanel
+      level={activeLevel}
+      locale={locale}
+      onClose={() => setActiveLevelId(null)}
+      onClear={() => handleClear(activeLevel.id)}
+    />}
+
+    {reward && <SouvenirRewardModal
+      souvenir={reward}
+      locale={locale}
+      onEquip={() => { equipHandProp(reward.id as OkinawaHandPropId); setRewardId(null); }}
+      onStore={() => setRewardId(null)}
+      onClose={() => setRewardId(null)}
+    />}
+
+    {bookOpen && <OkinawaSouvenirBook
+      locale={locale}
+      unlockedIds={state.unlockedSouvenirIds}
+      onClose={() => setBookOpen(false)}
+    />}
+      </main>;
+}

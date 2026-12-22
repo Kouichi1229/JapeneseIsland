@@ -26,6 +26,8 @@ import {
   getChibiFaceTexture,
 } from '../avatar/ChibiHeadAndHair';
 import { createHeadgearMesh } from '../avatar/headgearFactory';
+import { createHandProp } from '../avatar/handProps';
+import type { OkinawaHandPropId } from '../../data/okinawa';
 
 export const HAIR_COLOR_HEX: Record<CharacterHairColor, string> = {
   chestnut: '#6b4226',
@@ -403,6 +405,7 @@ function ChibiBody({
   pose,
   heldFood,
   tasteKey,
+  handProp,
   handAnchorsRef,
 }: {
   appearance: CharacterAppearance;
@@ -410,6 +413,7 @@ function ChibiBody({
   pose: CharacterPose;
   heldFood: YataiFoodId | null;
   tasteKey: number;
+  handProp: OkinawaHandPropId | null;
   handAnchorsRef?: React.MutableRefObject<CheerHandAnchors | null>;
 }) {
   const { scene } = useGLTF(CHIBI_HEAD_URL);
@@ -418,6 +422,8 @@ function ChibiBody({
   const leftArm = limbs.find((limb) => limb.kind === 'arm' && limb.side === 1) ?? null;
   const headRef = useRef<THREE.Group>(null);
   const foodRef = useRef<THREE.Group>(null);
+  const handPropRef = useRef<THREE.Group>(null);
+  const handPropObject = useMemo(() => (handProp ? createHandProp(handProp) : null), [handProp]);
   const tasteStart = useRef(-1);
   const lastTasteKey = useRef(tasteKey);
   const [tastingMouth, setTastingMouth] = useState(false);
@@ -494,6 +500,11 @@ function ChibiBody({
           targetZ = THREE.MathUtils.lerp(targetZ, -2.02, hold);
           targetX = THREE.MathUtils.lerp(targetX, 0.32, hold);
         }
+        // 裝備手持物時右手微抬至胸前；小跟班在角色左後方，不會與胸前的手重疊。
+        if (isRight && handProp && pose === 'none' && !tasting) {
+          targetZ = -0.85;
+          targetX = 0.38;
+        }
       }
       limb.group.rotation.z = THREE.MathUtils.lerp(limb.group.rotation.z, targetZ, settle);
       limb.group.rotation.x = THREE.MathUtils.lerp(limb.group.rotation.x, targetX, settle);
@@ -510,6 +521,15 @@ function ChibiBody({
         );
       };
       handAnchorsRef.current = { left: handAt(leftArm), right: handAt(rightArm) };
+    }
+
+    // rightHandAnchor：手持物原點就是掌心，跟著右手樞紐角度定位，不做個別偏移。
+    if (handPropRef.current && rightArm) {
+      const angle = rightArm.group.rotation.z;
+      const handX = rightArm.pivot.x + rightArm.side * Math.cos(angle) * rightArm.length;
+      const handY = rightArm.pivot.y + rightArm.side * Math.sin(angle) * rightArm.length;
+      handPropRef.current.position.set(handX, handY, 0.26);
+      handPropRef.current.rotation.z = angle * 0.22;
     }
 
     if (headRef.current) {
@@ -573,6 +593,9 @@ function ChibiBody({
     </group>
     {heldFood && <group ref={foodRef} visible={false}>
       <YataiFoodModel id={heldFood} scale={0.95} />
+    </group>}
+    {handPropObject && <group ref={handPropRef}>
+      <primitive object={handPropObject} />
     </group>}
   </>;
 }
@@ -706,6 +729,8 @@ export interface CharacterModelProps {
   pose?: CharacterPose;
   /** 右手持有的屋台美食；換攤位時直接替換模型。 */
   heldFood?: YataiFoodId | null;
+  /** 右手持有的沖繩 3D 紀念品；null 代表空手。 */
+  handProp?: OkinawaHandPropId | null;
   /** 遞增即觸發一次 2.5 秒試吃動畫（抬手、咬一口、跳躍）。 */
   tasteKey?: number;
   showPet?: boolean;
@@ -724,6 +749,7 @@ export default function CharacterModel({
   wave = false,
   pose = 'none',
   heldFood = null,
+  handProp = null,
   tasteKey = 0,
   showPet = true,
   scale = 1,
@@ -802,7 +828,7 @@ export default function CharacterModel({
   return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
     <group ref={inner}>
       <Suspense fallback={null}>
-        <ChibiBody appearance={appearance} hairColor={hairColor} pose={pose} heldFood={heldFood} tasteKey={tasteKey} handAnchorsRef={localCheerHands} />
+        <ChibiBody appearance={appearance} hairColor={hairColor} pose={pose} heldFood={heldFood} handProp={handProp} tasteKey={tasteKey} handAnchorsRef={localCheerHands} />
       </Suspense>
     </group>
     {showPet && appearance.pet !== 'none' && <PetCompanion pet={appearance.pet} />}

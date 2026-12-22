@@ -391,3 +391,14 @@ export function playTempleBell() {
   tone({ frequency: 523.25, duration: 0.8, type: 'sine', gain: 0.022, delay: 0.04 });
   noiseBurst(0.22, 0.05, 0, 1800);
 }
+
+/**
+ * 村民「假裝講話」的短促合成音：靠近 NPC 時播放幾個音節，
+ * 讓動森風對話泡泡有聲音回饋；真正的範例句由 VOICEVOX 音檔負責。
+ */
+export function playVillagerBlip() {
+  const base = 320 + Math.random() * 120;
+  tone({ frequency: base, duration: 0.09, type: 'square', gain: 0.05 });
+  tone({ frequency: base * 1.18, duration: 0.08, type: 'square', gain: 0.045, delay: 0.1 });
+  tone({ frequency: base * 0.92, duration: 0.1, type: 'square', gain: 0.04, delay: 0.2 });
+}

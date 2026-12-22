@@ -24,6 +24,7 @@ import {
   shirtColorForOutfit,
 } from '../../data/cosmetics';
 import { islandShops } from '../../data/islandShops';
+import { OKINAWA_SOUVENIRS, type OkinawaHandPropId } from '../../data/okinawa';
 import CharacterModel from './CharacterModel';
 import CosmeticThumbnail from './CosmeticThumbnail';
 import { CompanionPreviewSvg, HairPreviewSvg, HeadwearPreviewSvg } from '../avatar/AvatarUiIcons';
@@ -232,12 +233,14 @@ function MouthStyleThumb({ style }: { style: CharacterMouthStyle }) {
 function PreviewStage({
   appearance,
   celebrate,
+  handProp,
   mobile,
   stageTheme,
   onStageThemeChange,
 }: {
   appearance: CharacterAppearance;
   celebrate: number;
+  handProp: OkinawaHandPropId | null;
   mobile: boolean;
   stageTheme: (typeof STAGE_THEMES)[number];
   onStageThemeChange: (id: StageThemeId) => void;
@@ -287,7 +290,7 @@ function PreviewStage({
       <directionalLight position={[-1.2, 0.6, 2.4]} intensity={0.3} color="#e8f4ff" />
       <Turntable spin={spin}>
         <group position={[0, 0.02, 0]}>
-          <CharacterModel appearance={appearance} celebrate={celebrate} />
+          <CharacterModel appearance={appearance} celebrate={celebrate} handProp={handProp} />
         </group>
       </Turntable>
       <mesh position={[0, -0.04, 0]} receiveShadow>
@@ -335,6 +338,10 @@ export interface CharacterCustomizerModalProps {
   onDevAllUnlock?: () => void;
   devSnapshotAvailable?: boolean;
   onRestoreDevSnapshot?: () => void;
+  /** 沖繩旅行島解鎖的 3D 手持物（獨立存檔，不寫進 jli-progress）。 */
+  okinawaUnlocked?: string[];
+  equippedHandProp?: OkinawaHandPropId | '';
+  onEquipHandProp?: (handProp: OkinawaHandPropId | '') => void;
 }
 
 const DEV_ALL_UNLOCK_CODES = new Set(['POKA-DEV-ALL', 'SUNNY2026']);
@@ -351,6 +358,9 @@ export default function CharacterCustomizerModal({
   onDevAllUnlock,
   devSnapshotAvailable = false,
   onRestoreDevSnapshot,
+  okinawaUnlocked = [],
+  equippedHandProp = '',
+  onEquipHandProp,
 }: CharacterCustomizerModalProps) {
   const mobile = useMobileViewport();
   const [tab, setTab] = useState<'wardrobe' | 'souvenirs'>('wardrobe');
@@ -363,6 +373,13 @@ export default function CharacterCustomizerModal({
     () => new Set([...unlockedSet, ...progress.unlockedCosmetics]),
     [unlockedSet, progress.unlockedCosmetics],
   );
+  const purchasedSouvenirs = progress.purchasedSouvenirIds ?? [];
+  const okinawaSvgIds = useMemo(
+    () => OKINAWA_SOUVENIRS.filter((souvenir) => souvenir.kind === 'svg').map((souvenir) => souvenir.id),
+    [],
+  );
+  const souvenirOwned = purchasedSouvenirs.length + okinawaUnlocked.filter((id) => okinawaSvgIds.some((svgId) => svgId === id)).length;
+  const souvenirTotal = islandShops.length + okinawaSvgIds.length;
 
   useEffect(() => {
     setStageThemeId(readStageTheme());
@@ -396,7 +413,6 @@ export default function CharacterCustomizerModal({
   const headwearItems = COSMETIC_ITEMS.filter((item) => item.category === 'headwear');
   const outfitItems = COSMETIC_ITEMS.filter((item) => item.category === 'outfit');
   const petItems = COSMETIC_ITEMS.filter((item) => item.category === 'pet');
-  const purchasedSouvenirs = progress.purchasedSouvenirIds ?? [];
   const hairColorHex = HAIR_COLOR_OPTIONS.find((item) => item.value === appearance.hairColor)?.hex ?? '#6b4226';
 
   const copySaveCode = async () => {
@@ -484,6 +500,7 @@ export default function CharacterCustomizerModal({
             <PreviewStage
               appearance={appearance}
               celebrate={celebrate}
+              handProp={equippedHandProp || null}
               mobile={mobile}
               stageTheme={stageTheme}
               onStageThemeChange={chooseStageTheme}
@@ -495,12 +512,12 @@ export default function CharacterCustomizerModal({
         <div className="customizer-meta">
           <span className="inline-flex items-center gap-1"><GameIcon name="coin" size={15} />{progress.coins} 金幣</span>
           <span className="inline-flex items-center gap-1"><GameIcon name="yukata" size={15} />已解鎖 {progress.unlockedCosmetics.length} / {COSMETIC_ITEMS.length} 件</span>
-          <span className="inline-flex items-center gap-1"><GameIcon name="gift" size={15} />名產 {purchasedSouvenirs.length} / {islandShops.length}</span>
+          <span className="inline-flex items-center gap-1"><GameIcon name="gift" size={15} />名產 {souvenirOwned} / {souvenirTotal}</span>
         </div>
 
         <div className="customizer-tabs" role="tablist">
           <button type="button" role="tab" aria-selected={tab === 'wardrobe'} className={`customizer-tab ${tab === 'wardrobe' ? 'active' : ''}`} onClick={() => setTab('wardrobe')}><GameIcon name="bag" size={16} />衣櫃與配件</button>
-          <button type="button" role="tab" aria-selected={tab === 'souvenirs'} className={`customizer-tab ${tab === 'souvenirs' ? 'active' : ''}`} onClick={() => setTab('souvenirs')}><GameIcon name="gift" size={16} />和風伴手禮圖鑑冊（{purchasedSouvenirs.length} / {islandShops.length}）</button>
+          <button type="button" role="tab" aria-selected={tab === 'souvenirs'} className={`customizer-tab ${tab === 'souvenirs' ? 'active' : ''}`} onClick={() => setTab('souvenirs')}><GameIcon name="gift" size={16} />和風伴手禮圖鑑冊（{souvenirOwned} / {souvenirTotal}）</button>
         </div>
 
         {tab === 'wardrobe' && <div className="customizer-category-tabs" role="tablist" aria-label="換裝分類">
@@ -637,24 +654,29 @@ export default function CharacterCustomizerModal({
 
             {wardrobeTab === 'handprop' && <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x">
               {([
-                { id: 'none', label: '空手（卸下）', hint: '目前裝備', unlocked: true },
-                { id: 'sanshin', label: '迷你三線琴', hint: '旅行島第 3 關獎勵', unlocked: false },
-                { id: 'blue_seal_icecream', label: '雙球冰淇淋', hint: '旅行島第 4 關獎勵', unlocked: false },
-                { id: 'yui_rail', label: 'ゆいレール列車', hint: '旅行島第 2 關獎勵', unlocked: false },
-                { id: 'shisa_figurine', label: 'Q版石獅子', hint: '旅行島第 6 關獎勵', unlocked: false },
-              ] as { id: HandPropIconId; label: string; hint: string; unlocked: boolean }[]).map((item) => (
-                <CosmeticCard
+                { id: 'none', label: '空手（卸下）', hint: '目前裝備', level: 0 },
+                { id: 'yui_rail', label: 'ゆいレール列車', hint: '旅行島第 2 關獎勵', level: 2 },
+                { id: 'sanshin', label: '迷你三線琴', hint: '旅行島第 3 關獎勵', level: 3 },
+                { id: 'blue_seal_icecream', label: '雙球冰淇淋', hint: '旅行島第 4 關獎勵', level: 4 },
+                { id: 'shisa_figurine', label: 'Q版石獅子', hint: '旅行島第 6 關獎勵', level: 6 },
+              ] as { id: HandPropIconId; label: string; hint: string; level: number }[]).map((item) => {
+                const unlocked = item.id === 'none' || okinawaUnlocked.includes(item.id);
+                const implemented = item.id === 'none' || item.level <= 3;
+                return <CosmeticCard
                   key={item.id}
-                  selected={item.id === 'none'}
-                  locked={!item.unlocked}
+                  selected={item.id === 'none' ? !equippedHandProp : item.id === equippedHandProp}
+                  locked={!unlocked}
                   label={item.label}
-                  hint={item.hint}
+                  hint={!implemented ? '施工中' : unlocked ? (item.id === 'none' ? '目前裝備' : '已解鎖・點擊裝備') : item.hint}
                   thumbnail={<HandPropIcon id={item.id} />}
-                  onClick={() => {}}
-                />
-              ))}
+                  onClick={() => {
+                    if (!unlocked || !onEquipHandProp) return;
+                    onEquipHandProp(item.id === 'none' ? '' : item.id as OkinawaHandPropId);
+                  }}
+                />;
+              })}
             </div>}
-          </div> : <SouvenirCollectionModal purchasedIds={purchasedSouvenirs} />}
+          </div> : <SouvenirCollectionModal purchasedIds={purchasedSouvenirs} okinawaUnlocked={okinawaUnlocked} />}
 
         <details className="savecode-box customizer-savecode">
           <summary className="inline-flex items-center gap-1.5"><GameIcon name="save" size={15} />存檔代碼 / 匯入</summary>

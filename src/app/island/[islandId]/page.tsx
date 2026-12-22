@@ -75,6 +75,12 @@ const CraftsIslandPage = dynamic(
   { ssr: false, loading: () => <main className="island-page"><p>正在載入和風職人體驗島…</p></main> },
 );
 
+// 沖繩旅行島自帶 three.js 街景與跟讀面板，施工中時只顯示站長檢查碼輸入。
+const OkinawaIslandPage = dynamic(
+  () => import('../../../components/islands/okinawa/OkinawaIslandPage'),
+  { ssr: false, loading: () => <main className="island-page"><p>正在載入沖繩旅行島…</p></main> },
+);
+
 // 動詞島的 3D 紙飛機靶場同樣使用 three.js，只有進入動詞島教學區才載入。
 const VerbDojoTargetGame = dynamic(
   () => import('../../../components/islands/verb-dojo/VerbDojoTargetGame'),
@@ -302,6 +308,7 @@ export default function IslandPage() {
   if (islandId === 'japan-geography') return <GeographyIslandPage island={island} />;
   if (islandId === 'shrine-goshuin') return <ShrineIslandPage island={island} />;
   if (islandId === 'traditional-crafts') return <CraftsIslandPage island={island} />;
+  if (islandId === 'okinawa-island') return <OkinawaIslandPage island={island} />;
 
   const isKarutaMode = islandId === 'verb-island' && tab === 'karuta';
 

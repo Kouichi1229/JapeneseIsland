@@ -32,6 +32,7 @@ export const ISLAND_DIFFICULTY_ORDER = [
   'n1-challenge-island',
   'photogenic-canal-island',
   'karaoke-island',
+  'okinawa-island',
 ] as const;
 
 const DIFFICULTY_INDEX = new Map<string, number>(

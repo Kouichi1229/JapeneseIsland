@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CharacterAppearance, UserProgress } from '../../../types';
 import type { EmaWish, GoshuinRecord, OmikujiTie } from '../../culture/types';
+import { attachOkinawaState, splitOkinawaState } from '../../okinawa/adapters/saveCodeAdapter';
+import { OKINAWA_UPDATED_EVENT } from '../../okinawa/constants';
+import { writeOkinawaState } from '../../okinawa/persistence/okinawaStorage';
 import { PROGRESS_UPDATED_EVENT } from '../constants';
 import {
   createDefaultProgress,
@@ -266,12 +269,19 @@ export function useProgress() {
   }, [save]);
 
   const importProgress = useCallback((jsonOrCode: string) => {
-    const parsed = decodeSaveCode(jsonOrCode);
-    save(() => normalizeProgress(parsed));
+    const parsed = decodeSaveCode(jsonOrCode) as Record<string, unknown>;
+    const { rest, okinawa } = splitOkinawaState(parsed);
+    save(() => normalizeProgress(rest as Partial<UserProgress>));
+    // 沖繩旅行島狀態存在獨立 key；存檔碼匯入時拆回自己的存檔。
+    if (okinawa) {
+      writeOkinawaState(okinawa);
+      window.dispatchEvent(new Event(OKINAWA_UPDATED_EVENT));
+    }
   }, [save]);
 
   const exportProgress = useCallback(() => JSON.stringify(progress, null, 2), [progress]);
-  const exportSaveCode = useCallback(() => encodeSaveCode(progress), [progress]);
+  // JLI1- 存檔碼附上沖繩島的解鎖與裝備狀態；jli-progress 本身結構不變。
+  const exportSaveCode = useCallback(() => encodeSaveCode(attachOkinawaState(progress)), [progress]);
   const clearLastUnlocked = useCallback(() => setLastUnlocked(null), []);
 
   return {
