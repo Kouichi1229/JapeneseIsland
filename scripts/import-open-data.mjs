@@ -4,7 +4,7 @@
  *
  * 資料來源（原始檔不進版本控制，materials/ 已被 .gitignore 排除）：
  *   1. jkindrix/japanese-language-data — data/grammar/conjugations.json（CC BY-SA 4.0）
- *   2. evanclan/OpenJLPT             — data/json/{vocab,kanji}/*.json（CC BY-SA 4.0）
+ *   2. evanclan/OpenJLPT             — data/json/{vocab,kanji,grammar}/*.json（CC BY-SA 4.0）
  *   3. AnchorI/jlpt-kanji-dictionary — jlpt-kanji.json（MIT License）
  *
  * 產出：
@@ -12,6 +12,10 @@
  *   - src/data/verbKaruta/examplePhrases.ts     （歌牌例句片語）
  *   - src/data/kanaKanjiReadings.ts             （五十音字源漢字的音讀・訓讀）
  *   - src/data/quizzes/n1-challenge-island.ts   （open-data 區塊 50 題）
+ *   - src/data/grammars/openjlpt/n5〜n1.ts      （OpenJLPT 全表文法點，依級別分檔）
+ *
+ * OpenJLPT 文法點的中文釋義表放在 scripts/open-data/openjlpt-grammar-zh/，
+ * 逐點人工整理；缺少任一筆就中止，避免產出全英文介面。
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -556,4 +560,200 @@ const levelCounts = openDataQuizzes.reduce((counts, quiz) => {
   return counts;
 }, {});
 console.log(`✅ n1-challenge-island 題庫新增 ${openDataQuizzes.length} 題（${Object.entries(levelCounts).map(([level, count]) => `${level}×${count}`).join('、')}）`);
+
+/* ------------------------------------------------------------------ *
+ * 4. OpenJLPT 文法點全表（依 JLPT 級別分檔）
+ * ------------------------------------------------------------------ */
+
+const OPENJLPT_LEVELS = ['n5', 'n4', 'n3', 'n2', 'n1'];
+
+function readRepoJson(relativePath) {
+  return JSON.parse(fs.readFileSync(path.join(ROOT, relativePath), 'utf8'));
+}
+
+/** OpenJLPT 的英文語氣標籤 → 繁體中文標籤。缺一筆就中止，確保介面沒有英文標籤。 */
+const GRAMMAR_TAG_ZH = {
+  ability: '能力', addition: '追加', advice: '建議', appearance: '樣態', attempt: '嘗試',
+  casual: '口語', change: '變化', command: '命令', comparison: '比較', completion: '完成',
+  concession: '讓步', condition: '條件', conjecture: '推測', conjugation: '活用',
+  contrast: '對比', copula: '斷定', criticism: '批評', decision: '決定', degree: '程度',
+  demonstrative: '指示', desire: '希望', emotion: '情感', emphasis: '強調', example: '例示',
+  exclamation: '感嘆', exclusion: '排除', experience: '經驗', formal: '書面語',
+  'giving-receiving': '授受', hearsay: '傳聞', honorific: '尊敬語', humble: '謙讓語',
+  intention: '意志', invitation: '邀請', limitation: '限定', manner: '樣態方式', means: '手段',
+  necessity: '必要', negation: '否定', nominalization: '名詞化', obligation: '義務',
+  particle: '助詞', permission: '許可', politeness: '禮貌', possibility: '可能性',
+  prohibition: '禁止', purpose: '目的', quantity: '數量', question: '疑問', quotation: '引用',
+  range: '範圍', reason: '原因', recollection: '回想', regret: '後悔', relation: '關係',
+  request: '請求', result: '結果', sequence: '順序', simultaneity: '同時', standpoint: '立場',
+  state: '狀態', suggestion: '提案', surprise: '驚訝', tendency: '傾向', tense: '時態',
+  time: '時間', topic: '主題', voice: '語態', wish: '願望', written: '書面語',
+};
+
+/** 句型括號內的英文提示 → 繁體中文。 */
+const GRAMMAR_PATTERN_NOTE_ZH = {
+  subject: '主語', time: '時間', destination: '目的地', 'place of existence': '存在場所',
+  'indirect object': '間接對象', frequency: '頻率', 'place of action': '動作場所', means: '手段',
+  and: '並列', with: '共同', or: '選擇', possessive: '所屬', from: '起點', until: '終點',
+  question: '疑問', while: '同時', but: '逆接', decide: '決定', approximately: '大約',
+  'na-adjective': 'な形容詞', named: '名稱', appearance: '樣態', 'hearsay/conjecture': '傳聞／推測',
+  potential: '可能', passive: '被動', prohibition: '禁止', conditional: '條件', although: '逆接',
+  'embedded question': '包孕疑問', emphasis: '強調', nominalizer: '名詞化', suggestion: '提案',
+  make: '變化', instruction: '指示', 'typical of': '典型', like: '比喻', extent: '程度',
+  even: '極端例', reason: '原因', hearsay: '傳聞', purpose: '目的',
+};
+
+/** 接續公式裡的英文詞彙 → 繁體中文；由長到短替換，避免拆壞複合詞。 */
+const GRAMMAR_FORMATION_ZH = {
+  'Verb-volitional': '動詞意向形', 'Verb-causative': '動詞使役形', 'Verb-passive': '動詞被動形',
+  'Verb-potential': '動詞可能形', 'Verb-nai stem': '動詞ない形語幹', 'Verb-nai': '動詞ない形',
+  'Verb-plain': '動詞常體', 'Verb-dict': '動詞辭書形', 'Verb-stem': '動詞ます形語幹',
+  'Verb-te': '動詞て形', 'Verb-ta': '動詞た形', 'Verb-ba': '動詞ば形',
+  'i-Adj stem': 'い形容詞語幹', 'i-Adj-ku': 'い形容詞く形', 'i-Adj': 'い形容詞',
+  'na-Adj': 'な形容詞', 'Question word': '疑問詞', Sentence: '句子', Noun: '名詞',
+  counter: '量詞', number: '數量', quantity: '數量', Group: '類', final: '語尾',
+  ichidan: '一段', potential: '可能', particle: '助詞', giver: '給予者', receiver: '接受者',
+  same: '相同', short: '短', plain: '常體', casual: '常體', polite: '禮貌', stem: '語幹',
+  form: '形', verbs: '動詞', verb: '動詞', of: '的', the: '', and: '和', or: '或',
+};
+
+const FORMATION_TERMS = Object.keys(GRAMMAR_FORMATION_ZH).sort((a, b) => b.length - a.length);
+const FORMATION_PATTERN = new RegExp(`\\b(${FORMATION_TERMS.map((term) => term.replace(/[-]/g, '\\-')).join('|')})\\b`, 'g');
+
+/** 先處理整句片語，再逐詞替換，避免「potential same verb」被拆成不順的中文。 */
+const FORMATION_PHRASES = [
+  [/potential same verb/g, '可能形・同一動詞'],
+  [/Group 1: final u → e/g, '第一類：語尾 u → e'],
+  [/Group 1: final u → o/g, '第一類：語尾 u → o'],
+  [/Group 1/g, '第一類'],
+  [/Group 2/g, '第二類'],
+];
+
+function translateFormation(formation) {
+  let translated = formation;
+  for (const [pattern, replacement] of FORMATION_PHRASES) translated = translated.replace(pattern, replacement);
+  translated = translated.replace(FORMATION_PATTERN, (term) => GRAMMAR_FORMATION_ZH[term]);
+  const leftover = translated.match(/[A-Za-z]{2,}/g);
+  if (leftover) throw new Error(`接續公式仍有英文詞彙「${[...new Set(leftover)].join('、')}」：${formation}`);
+  return translated
+    .replace(/\s*\+\s*/g, '＋')
+    .replace(/\s*\/\s*/g, '／')
+    .replace(/\s*:\s*/g, '：')
+    .replace(/\(/g, '（')
+    .replace(/\)/g, '）')
+    .replace(/（\s*/g, '（')
+    .replace(/\s*）/g, '）')
+    .replace(/類\s*1/g, '第一類')
+    .replace(/類\s*2/g, '第二類')
+    .replace(/\s+（/g, '（')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+function translateGrammarPattern(pattern) {
+  const translated = pattern.replace(/[（(]([^）)]+)[）)]/g, (whole, inner) => {
+    const zh = GRAMMAR_PATTERN_NOTE_ZH[inner.trim().toLowerCase()];
+    return zh ? `（${zh}）` : whole;
+  });
+  const leftover = translated.match(/[A-Za-z]{2,}/g);
+  if (leftover) throw new Error(`文法點名稱仍有英文「${[...new Set(leftover)].join('、')}」：${pattern}`);
+  return translated;
+}
+
+/** 比對既有句型時忽略「〜」、空白與括號補充。 */
+function normalizePattern(pattern) {
+  return pattern
+    .replace(/[（(][^）)]*[）)]/g, '')
+    .replace(/[〜~～\s]/g, '')
+    .trim();
+}
+
+const legacyGrammarIndex = new Map();
+const legacyGrammarIds = new Set();
+for (const file of fs.readdirSync(path.join(SRC_DIR, 'grammars'))) {
+  if (!file.endsWith('.ts')) continue;
+  const source = fs.readFileSync(path.join(SRC_DIR, 'grammars', file), 'utf8');
+  for (const match of source.matchAll(/"id":\s*"([^"]+)",\s*"islandId":\s*"([^"]+)",\s*"pattern":\s*"([^"]+)"/g)) {
+    const [, id, islandId, pattern] = match;
+    legacyGrammarIds.add(id);
+    const key = normalizePattern(pattern);
+    const list = legacyGrammarIndex.get(key) ?? [];
+    list.push({ id, islandId, pattern });
+    legacyGrammarIndex.set(key, list);
+  }
+}
+if (legacyGrammarIds.size === 0) throw new Error('找不到既有文法點，無法建立關聯索引');
+
+const grammarZhTable = {};
+for (const level of OPENJLPT_LEVELS) {
+  Object.assign(grammarZhTable, readRepoJson(`scripts/open-data/openjlpt-grammar-zh/${level}.json`));
+}
+
+const GRAMMAR_DIR = path.join(SRC_DIR, 'grammars', 'openjlpt');
+fs.mkdirSync(GRAMMAR_DIR, { recursive: true });
+
+const openJlptIds = new Set();
+const grammarLevelCounts = {};
+let grammarExampleCount = 0;
+let grammarFuriganaFallback = 0;
+
+for (const level of OPENJLPT_LEVELS) {
+  const source = readJson(`OpenJLPT/grammar-${level}.json`);
+  const items = source.map((entry) => {
+    const gloss = grammarZhTable[entry.pattern];
+    if (!gloss) throw new Error(`缺少 OpenJLPT 文法點中文釋義：${entry.pattern}`);
+    const pattern = translateGrammarPattern(entry.pattern);
+    const tagsZh = (entry.tags ?? []).map((tag) => {
+      const zh = GRAMMAR_TAG_ZH[tag];
+      if (!zh) throw new Error(`缺少 OpenJLPT 語氣標籤中文：${tag}（${entry.pattern}）`);
+      return zh;
+    });
+    const connection = translateFormation(entry.formation);
+    const id = `openjlpt-${level}-${entry.id}`;
+    if (openJlptIds.has(id)) throw new Error(`OpenJLPT 文法點 ID 重複：${id}`);
+    if (legacyGrammarIds.has(id)) throw new Error(`OpenJLPT 文法點 ID 與既有文法衝突：${id}`);
+    openJlptIds.add(id);
+
+    const examples = entry.examples.map((example) => {
+      grammarExampleCount += 1;
+      let furigana = example.furigana;
+      if (!furigana) {
+        furigana = example.ja;
+        grammarFuriganaFallback += 1;
+      }
+      return { japanese: example.ja, furigana, chinese: '', context: tagsZh.join('・') };
+    });
+
+    return {
+      id,
+      islandId: 'openjlpt-grammar',
+      pattern,
+      jlptLevel: level.toUpperCase(),
+      connection,
+      nuanceTags: tagsZh,
+      meaningZh: gloss,
+      explanationZh: `「${pattern}」${gloss.startsWith('表示') ? gloss : `表示「${gloss}」`}。接續：${connection}。${tagsZh.length ? `語氣標籤：${tagsZh.join('・')}。` : ''}`,
+      comparisonNote: `常見語氣與語域：${tagsZh.join('・') || '一般用法'}`,
+      restrictions: '',
+      examples,
+      relatedIds: (legacyGrammarIndex.get(normalizePattern(entry.pattern)) ?? []).map((item) => item.id),
+    };
+  });
+
+  grammarLevelCounts[level.toUpperCase()] = items.length;
+  const file = `// 本檔由 scripts/import-open-data.mjs 自動產生，請勿手動編輯。
+// 資料來源：evanclan/OpenJLPT — data/json/grammar/${level}.json（CC BY-SA 4.0）
+// 中文釋義、接續與語氣標籤為本專案整理之繁體中文教材內容。
+import type { GrammarItem } from '../../../types';
+
+export const grammars: GrammarItem[] = ${JSON.stringify(items, null, 2)};
+`;
+  fs.writeFileSync(path.join(GRAMMAR_DIR, `${level}.ts`), file);
+}
+
+const openJlptTotal = Object.values(grammarLevelCounts).reduce((sum, count) => sum + count, 0);
+if (openJlptTotal < 500) throw new Error(`OpenJLPT 文法點僅 ${openJlptTotal} 筆，未達 500 筆門檻`);
+console.log(`✅ src/data/grammars/openjlpt/：${openJlptTotal} 個文法點（${OPENJLPT_LEVELS.map((level) => `${level.toUpperCase()}×${grammarLevelCounts[level.toUpperCase()]}`).join('、')}）`);
+console.log(`   例句 ${grammarExampleCount} 句（${grammarFuriganaFallback} 句無假名標註，已用原句補位）`);
+
 console.log('🎉 開源資料匯入完成。');

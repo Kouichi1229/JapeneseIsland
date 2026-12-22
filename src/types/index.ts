@@ -132,7 +132,7 @@ export interface Island {
   /** 長型運河島的實際尺寸（寬, 長） */
   size?: [number, number];
 }
-export interface GrammarExample { japanese: string; chinese: string; context?: string }
+export interface GrammarExample { japanese: string; chinese: string; context?: string; /** 假名標註（{漢字|よみ} 格式）；開源資料匯入的例句才有。 */ furigana?: string }
 export type InteractiveWidgetType =
   | 'particle-spotlight'
   | 'giving-arrows'
@@ -146,7 +146,7 @@ export interface GrammarQuickCheck {
   correctIndex: 0 | 1;
   hint?: string;
 }
-export interface GrammarItem { id: string; islandId: string; pattern: string; jlptLevel: JLPTLevel; connection: string; nuanceTags: string[]; explanationZh: string; comparisonNote: string; restrictions?: string; examples: GrammarExample[]; relatedIds: string[]; interactiveType?: InteractiveWidgetType; quickCheck?: GrammarQuickCheck; disableQuiz?: boolean }
+export interface GrammarItem { id: string; islandId: string; pattern: string; jlptLevel: JLPTLevel; connection: string; nuanceTags: string[]; explanationZh: string; comparisonNote: string; restrictions?: string; examples: GrammarExample[]; relatedIds: string[]; interactiveType?: InteractiveWidgetType; quickCheck?: GrammarQuickCheck; disableQuiz?: boolean; /** 開源資料匯入時提供的中文釋義；既有教材卡未使用。 */ meaningZh?: string }
 export interface UserProgress {
   /** 文化島御朱印（神社 + 地理達人）。選用欄位，舊存檔缺欄位時視為空陣列。 */
   culturalGoshuin?: GoshuinRecord[];

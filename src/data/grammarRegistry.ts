@@ -21,6 +21,7 @@ import { grammars as voiceGrammars } from './grammars/voice-island';
 import { grammars as onomatopoeiaGrammars } from './grammars/onomatopoeia-island';
 import { grammars as keigoGrammars } from './grammars/keigo-island';
 import { grammars as challengeGrammars } from './grammars/n1-challenge-island';
+import { openJlptGrammars } from './grammars/openjlpt';
 
 export const allGrammars: GrammarItem[] = [
   ...kanaGrammars,
@@ -37,7 +38,10 @@ export const allGrammars: GrammarItem[] = [
   ...onomatopoeiaGrammars,
   ...keigoGrammars,
   ...challengeGrammars,
+  ...openJlptGrammars,
 ];
+
+export { openJlptGrammars };
 
 export const grammarById = new Map(allGrammars.map((grammar) => [grammar.id, grammar]));
 

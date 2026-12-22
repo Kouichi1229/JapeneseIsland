@@ -78,6 +78,12 @@ const VerbDojoTargetGame = dynamic(
   { ssr: false, loading: () => <section className="verb-dojo-section"><p>正在載入 3D 動詞靶場…</p></section> },
 );
 
+// OpenJLPT 題庫含 526 個文法點，只有切到「文法題庫」分頁才載入，避免拖慢島嶼首屏。
+const OpenJlptQuizPanel = dynamic(
+  () => import('../../../components/island/OpenJlptQuizPanel'),
+  { ssr: false, loading: () => <p className="island-ls-empty">正在載入 OpenJLPT 文法題庫…</p> },
+);
+
 const grammarByIsland: Record<string, GrammarItem[]> = {
   'kana-island': kana.grammars, 'particle-island': particle.grammars, 'verb-island': verb.grammars, 'adjective-island': adjective.grammars,
   'reason-island': reason.grammars, 'contrast-island': contrast.grammars, 'time-island': time.grammars, 'condition-island': condition.grammars,
@@ -203,7 +209,7 @@ function LandscapeQuizCard({ quiz, index, total, mastered, onAnswer, onNext }: L
 export default function IslandPage() {
   const { islandId } = useParams<{ islandId: string }>();
   const island = islands.find((x) => x.id === islandId);
-  const [tab, setTab] = useState<'learn' | 'quiz' | 'karuta' | 'particle-game' | 'kana-chart' | 'kana-practice'>('learn');
+  const [tab, setTab] = useState<'learn' | 'quiz' | 'openjlpt' | 'karuta' | 'particle-game' | 'kana-chart' | 'kana-practice'>('learn');
   const [practiceKana, setPracticeKana] = useState('あ');
   const [level, setLevel] = useState('all');
   const landscape = useLandscapeViewport();
@@ -364,6 +370,13 @@ export default function IslandPage() {
             className={`island-ls-tab ${tab === 'quiz' ? 'active' : ''}`}
             onClick={() => { playUiClick(); setTab('quiz'); setDirectoryOpen(false); }}
           ><GameIcon name="pencil" size={13} /> 隨堂測驗 ({masteredCount}/{quizzes.length})</button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'openjlpt'}
+            className={`island-ls-tab ${tab === 'openjlpt' ? 'active' : ''}`}
+            onClick={() => { playUiClick(); setTab('openjlpt'); setDirectoryOpen(false); }}
+          ><GameIcon name="target" size={13} /> 文法題庫</button>
           {islandId === 'particle-island' && <button
             type="button"
             role="tab"
@@ -418,6 +431,7 @@ export default function IslandPage() {
             onNext={() => changeQuiz(1)}
           />
           : <p className="island-ls-empty">這座島目前沒有隨堂測驗。</p>)}
+        {tab === 'openjlpt' && <OpenJlptQuizPanel landscape />}
         {tab === 'particle-game' && islandId === 'particle-island' && <div className="pg-ls">
           <ParticleGame onEarnCoins={addCoins} />
         </div>}
@@ -508,6 +522,10 @@ export default function IslandPage() {
         <GameIcon name="target" size={15} /> 實戰隨堂測驗（挑戰區）
         <span className="tab-badge">{masteredCount}/{quizzes.length}</span>
       </button>
+      <button type="button" className={`island-tab ${tab === 'openjlpt' ? 'active' : ''}`} onClick={() => setTab('openjlpt')}>
+        <GameIcon name="book" size={15} /> OpenJLPT 文法題庫（依級別抽題）
+        <span className="tab-badge">526 點</span>
+      </button>
       {islandId === 'verb-island' && <button type="button" className={`island-tab ${tab === 'karuta' ? 'active' : ''}`} onClick={() => setTab('karuta')}>
         <GameIcon name="ticket" size={15} /> 歌牌道場（動詞變形搶牌）
         <span className="tab-badge">10 題</span>
@@ -537,6 +555,8 @@ export default function IslandPage() {
         {visible.map((g) => <GrammarCard key={g.id} grammar={g} islands={islands} allGrammar={allGrammarItems} />)}
       </section>
     </>}
+
+    {tab === 'openjlpt' && <OpenJlptQuizPanel />}
 
     {tab === 'quiz' && <>
       {islandId === 'n1-challenge-island' && <GlobalTrial />}
