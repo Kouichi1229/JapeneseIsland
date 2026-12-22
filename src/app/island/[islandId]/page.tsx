@@ -400,6 +400,7 @@ export default function IslandPage() {
               onClick={() => { playUiClick(); setTab('kana-practice'); setDirectoryOpen(false); }}
             ><GameIcon name="pencil" size={13} /> 字帖練習</button>
           </>}
+          {islandId === 'verb-island' && <button type="button" role="tab" aria-selected={tab === 'paper-plane'} className={`island-ls-tab ${tab === 'paper-plane' ? 'active' : ''}`} onClick={() => { playUiClick(); setTab('paper-plane'); setDirectoryOpen(false); }}><GameIcon name="sparkle" size={13} /> 紙飛機靶場</button>}
           {islandId === 'verb-island' && <button
             type="button"
             role="tab"
@@ -407,7 +408,6 @@ export default function IslandPage() {
             className="island-ls-tab"
             onClick={() => { playUiClick(); setTab('karuta'); }}
           ><GameIcon name="ticket" size={13} /> 歌牌道場</button>}
-          {islandId === 'verb-island' && <button type="button" role="tab" aria-selected={tab === 'paper-plane'} className={`island-ls-tab ${tab === 'paper-plane' ? 'active' : ''}`} onClick={() => { playUiClick(); setTab('paper-plane'); setDirectoryOpen(false); }}><GameIcon name="sparkle" size={13} /> 紙飛機靶場</button>}
         </div>
         <button
           type="button"
@@ -433,7 +433,7 @@ export default function IslandPage() {
           />
           : <p className="island-ls-empty">這座島目前沒有隨堂測驗。</p>)}
         {tab === 'openjlpt' && islandId === 'n1-challenge-island' && <OpenJlptQuizPanel landscape />}
-        {tab === 'paper-plane' && islandId === 'verb-island' && <VerbDojoTargetGame onEarnCoins={addCoins} onGoKaruta={openKarutaDojo} />}
+        {tab === 'paper-plane' && islandId === 'verb-island' && <><p className="verb-library-hint">推薦先玩紙飛機靶場練變形，再去歌牌道場搶牌。</p><VerbWarmupGuide /><VerbDojoTargetGame onEarnCoins={addCoins} onGoKaruta={openKarutaDojo} /></>}
         {tab === 'particle-game' && islandId === 'particle-island' && <div className="pg-ls">
           <ParticleGame onEarnCoins={addCoins} />
         </div>}
@@ -528,11 +528,11 @@ export default function IslandPage() {
         <GameIcon name="book" size={15} /> OpenJLPT 文法題庫（依級別抽題）
         <span className="tab-badge">526 點</span>
       </button>}
+      {islandId === 'verb-island' && <button type="button" className={`island-tab ${tab === 'paper-plane' ? 'active' : ''}`} onClick={() => setTab('paper-plane')}><GameIcon name="sparkle" size={15} /> 紙飛機靶場</button>}
       {islandId === 'verb-island' && <button type="button" className={`island-tab ${tab === 'karuta' ? 'active' : ''}`} onClick={() => setTab('karuta')}>
         <GameIcon name="ticket" size={15} /> 歌牌道場（動詞變形搶牌）
         <span className="tab-badge">10 題</span>
       </button>}
-      {islandId === 'verb-island' && <button type="button" className={`island-tab ${tab === 'paper-plane' ? 'active' : ''}`} onClick={() => setTab('paper-plane')}><GameIcon name="sparkle" size={15} /> 紙飛機靶場</button>}
       {islandId === 'particle-island' && <button type="button" className={`island-tab ${tab === 'particle-game' ? 'active' : ''}`} onClick={() => setTab('particle-game')}>
         <GameIcon name="sparkle" size={15} /> 助詞小遊戲（舞台劇場）
         <span className="tab-badge">8 題</span>
@@ -560,7 +560,7 @@ export default function IslandPage() {
     </>}
 
     {tab === 'openjlpt' && islandId === 'n1-challenge-island' && <OpenJlptQuizPanel />}
-    {tab === 'paper-plane' && islandId === 'verb-island' && <VerbDojoTargetGame onEarnCoins={addCoins} onGoKaruta={openKarutaDojo} />}
+    {tab === 'paper-plane' && islandId === 'verb-island' && <><p className="verb-library-hint">推薦先玩紙飛機靶場練變形，再去歌牌道場搶牌。</p><VerbWarmupGuide /><VerbDojoTargetGame onEarnCoins={addCoins} onGoKaruta={openKarutaDojo} /></>}
 
     {tab === 'quiz' && <>
       {islandId === 'n1-challenge-island' && <GlobalTrial />}
