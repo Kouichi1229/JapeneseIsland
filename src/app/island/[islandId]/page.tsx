@@ -536,7 +536,6 @@ export default function IslandPage() {
         <GameIcon name="book" size={15} /> {t('OpenJLPT 文法題庫（依級別抽題）')}
         <span className="tab-badge">526 {t('點')}</span>
       </button>}
-      {islandId === 'verb-island' && <button type="button" className={`island-tab ${tab === 'paper-plane' ? 'active' : ''}`} onClick={() => setTab('paper-plane')}><GameIcon name="sparkle" size={15} /> {t('紙飛機靶場')}</button>}
       {islandId === 'verb-island' && <button type="button" className={`island-tab ${tab === 'karuta' ? 'active' : ''}`} onClick={() => setTab('karuta')}>
         <GameIcon name="ticket" size={15} /> {t('歌牌道場（動詞變形搶牌）')}
         <span className="tab-badge">10 {t('題')}</span>
@@ -569,7 +568,6 @@ export default function IslandPage() {
     </>}
 
     {tab === 'openjlpt' && islandId === 'n1-challenge-island' && <OpenJlptQuizPanel />}
-    {tab === 'paper-plane' && islandId === 'verb-island' && <div className="paper-plane-stack"><p className="verb-library-hint">{t('推薦先玩紙飛機靶場練變形，再去歌牌道場搶牌。')}</p><VerbDojoTargetGame onEarnCoins={addCoins} onGoKaruta={openKarutaDojo} /></div>}
 
     {tab === 'quiz' && <>
       {islandId === 'n1-challenge-island' && <GlobalTrial />}
