@@ -26,7 +26,7 @@ const batch2Timelines: Record<string, number[][]> = {
 };
 
 const batch3Timelines: Record<string, number[][]> = {
-  'shitsuren-song-takusan-kiite': [[54.7, 67.05], [67.2, 73.85], [74, 86.65], [86.8, 99]],
+  'shitsuren-song-takusan-kiite': [[54.7, 67.05], [67.2, 76.85], [77, 86.65], [86.8, 99]],
   'akai-sweet-pea': [[23.6, 33.75], [33.9, 43.75], [43.9, 52.15], [52.3, 58.05], [58.2, 65.15], [65.3, 73.85], [74, 82]],
   ito: [[166.4, 177.95], [178.1, 187.65], [187.8, 195]],
   'dry-flower': [[25.8, 33.75], [33.9, 50.75], [50.9, 64.15], [64.3, 82]],
