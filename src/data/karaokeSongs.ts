@@ -1007,7 +1007,7 @@ export const karaokeSongs: KaraokeSong[] = [
     lines: [
       {
         startTime: 71.4,
-        endTime: 74.85,
+        endTime: 76.55,
         jp: 'ほら あなたにとって大事(だいじ)な人(ひと)ほど',
         kana: 'ほらあなたにとってだいじなひとほど',
         zh: '看吧，愈是重要的人',
@@ -1021,8 +1021,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 75,
-        endTime: 78.65,
+        startTime: 76.7,
+        endTime: 80.05,
         jp: 'すぐそばにいるの',
         kana: 'すぐそばにいるの',
         zh: '其實就在你身邊',
@@ -1035,8 +1035,8 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 78.8,
-        endTime: 83.35,
+        startTime: 80.2,
+        endTime: 85.75,
         jp: 'ただ あなたにだけ 届(とど)いてほしい',
         kana: 'ただあなたにだけとどいてほしい',
         zh: '只希望它能傳達到你身邊',
@@ -1051,7 +1051,7 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 83.5,
+        startTime: 85.9,
         endTime: 90,
         jp: '響(ひび)け 恋(こい)の歌(うた)',
         kana: 'ひびけこいのうた',
@@ -1089,14 +1089,14 @@ export const karaokeSongs: KaraokeSong[] = [
     lines: [
       {
         startTime: 67.2,
-        endTime: 73.85,
-        jp: '透(す)き通(とお)るほど淡(あわ)い夜(よる)に あなたの夢(ゆめ)が崩(くず)れ落(お)ちて',
-        kana: 'すきとおるほどあわいよるにあなたのゆめがくずれおちて',
-        zh: '在透明得近乎虛幻的夜色裡，你的夢境崩塌落下',
+        endTime: 75.65,
+        jp: '出会(であ)うけれど 水平線(すいへいせん)が光(ひか)る朝(あさ)に あなたの希望(きぼう)が崩(くず)れ落(お)ちて',
+        kana: 'であうけれどすいへいせんがひかるあさにあなたのきぼうがくずれおちて',
+        zh: '在相遇之際，水平線閃耀的早晨，你的希望崩塌墜落',
         beats: 4,
         words: [
-          { jp: '淡い', kana: 'あわい', meaningZh: '淡淡的、朦朧' },
-          { jp: '夢', kana: 'ゆめ', meaningZh: '夢' },
+          { jp: '希望', kana: 'きぼう', meaningZh: '希望' },
+          { jp: '崩れ落ちて', kana: 'くずれおちて', meaningZh: '崩塌墜落' },
         ],
         capsules: [
           { term: '〜ほど', reading: 'ほど', level: 'N4', explanation: '「〜到這種程度」：透き通るほど＝透明到近乎〜的程度。', grammarId: 'particle-4' },
@@ -1104,7 +1104,7 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 74,
+        startTime: 75.8,
         endTime: 82.15,
         jp: '風(かぜ)に飛(と)ばされかけた 欠片(かけら)たちが綺麗(きれい)と呟(つぶや)いてる',
         kana: 'かぜにとばされかけたかけらたちがきれいとつぶやいてる',
@@ -1120,7 +1120,7 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 82.3,
-        endTime: 87.85,
+        endTime: 88.85,
         jp: '悲(かな)しい声(こえ)で歌(うた)いながら いつしか海(うみ)に流(なが)れ着(つ)いて',
         kana: 'かなしいこえでうたいながらいつしかうみにながれついて',
         zh: '用悲傷的聲音唱著，不知不覺漂流到海邊',
@@ -1135,7 +1135,7 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 88,
+        startTime: 89,
         endTime: 96,
         jp: '光(ひか)って あなたはそれを見(み)るでしょう',
         kana: 'ひかってあなたはそれをみるでしょう',
@@ -1309,90 +1309,6 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
         capsules: [
           { term: '放とう', reading: 'はなとう', level: 'N3', explanation: '「放つ」的意向形，表「一起〜吧」的意志。', grammarId: 'verb-7' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'butterfly',
-    title: 'Butterfly',
-    titleKana: 'ばたふらい',
-    artist: '和田光司',
-    artistKana: 'わだこうじ',
-    era: '1990s',
-    year: 1999,
-    level: 'N4',
-    levelLabel: 'N4',
-    style: 'jpop',
-    styleLabel: '90s 動畫主題曲',
-    tempo: 150,
-    accent: '#d9773f',
-    description: '《數碼寶貝》主題曲。副歌短句連發、節奏明快，適合用模式 B 練反應。',
-    videoId: 'PeSVLxLFjwA',
-    videoTitle: 'Butterfly（歌詞付き）',
-    channel: '和田光司',
-    segmentLabel: '副歌段（約 0:55 起）',
-    lines: [
-      {
-        startTime: 55,
-        endTime: 63.65,
-        jp: '無限大(むげんだい)な夢(ゆめ)のあとの 何(なに)もない世(よ)の中(なか)じゃ',
-        kana: 'むげんだいなゆめのあとのなにもないよのなかじゃ',
-        zh: '在無限大的夢想之後，這空無一物的世上',
-        beats: 4,
-        words: [
-          { jp: '無限大', kana: 'むげんだい', meaningZh: '無限大' },
-          { jp: '世の中', kana: 'よのなか', meaningZh: '世上、世間' },
-        ],
-        capsules: [
-          { term: '〜な', reading: 'な', level: 'N5', explanation: 'な形容詞修飾名詞：無限大な夢＝無限大的夢想。', grammarId: 'adjective-2' },
-        ],
-      },
-      {
-        startTime: 63.8,
-        endTime: 70.75,
-        jp: 'そうさ愛(いと)しい想(おも)いも 負(ま)けそうになるけど',
-        kana: 'そうさいとしいおもいもまけそうになるけど',
-        zh: '是啊，連珍貴的回憶也快要認輸了',
-        beats: 4,
-        words: [
-          { jp: '愛しい', kana: 'いとしい', meaningZh: '令人珍惜、可愛' },
-          { jp: '負けそう', kana: 'まけそう', meaningZh: '快要輸了' },
-        ],
-        capsules: [
-          { term: '〜けど', reading: 'けど', level: 'N4', explanation: '「雖然〜但是」，語氣柔和的轉折。', grammarId: 'contrast-1' },
-          { term: '〜そう', reading: 'そう', level: 'N4', explanation: '動詞ます形去ます＋そう＝看起來快要〜：負けそう＝快輸了。', grammarId: 'conjecture-1' },
-        ],
-      },
-      {
-        startTime: 70.9,
-        endTime: 75.85,
-        jp: 'Stayしがちなイメージだらけの 頼(たよ)りない翼(つばさ)でも',
-        kana: 'すていしがちないめーじだらけのたよりないつばさでも',
-        zh: '滿是揮之不去印象的、那雙不可靠的翅膀也',
-        beats: 4,
-        words: [
-          { jp: 'イメージ', kana: 'いめーじ', meaningZh: '印象、形象' },
-          { jp: '翼', kana: 'つばさ', meaningZh: '翅膀' },
-        ],
-        capsules: [
-          { term: '〜がち', reading: 'がち', level: 'N3', explanation: '「容易〜、往往〜」：しがちな＝容易變成〜的。' },
-          { term: '〜でも', reading: 'でも', level: 'N4', explanation: '「即使〜也」：翼でも＝即使是翅膀。', grammarId: 'contrast-3' },
-        ],
-      },
-      {
-        startTime: 76,
-        endTime: 82,
-        jp: 'きっと飛(と)べるさ',
-        kana: 'きっととべるさ',
-        zh: '一定能飛起來的',
-        beats: 3,
-        words: [
-          { jp: 'きっと', kana: 'きっと', meaningZh: '一定' },
-          { jp: '飛べる', kana: 'とべる', meaningZh: '能飛翔' },
-        ],
-        capsules: [
-          { term: '飛べる', reading: 'とべる', level: 'N4', explanation: '「飛ぶ」的可能形＝能飛。', grammarId: 'verb-6' },
         ],
       },
     ],

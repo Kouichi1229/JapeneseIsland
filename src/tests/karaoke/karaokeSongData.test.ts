@@ -19,11 +19,10 @@ const LINE_BOUNDARY_TOLERANCE = 0.5;
 const calibratedSongIds = ['toki-no-nagare-ni-mi-wo-makase', 'roleplaying-life'];
 
 const batch2Timelines: Record<string, number[][]> = {
-  'chiisana-koi-no-uta': [[71.4, 74.85], [75, 78.65], [78.8, 83.35], [83.5, 90]],
-  suiheisen: [[67.2, 73.85], [74, 82.15], [82.3, 87.85], [88, 96]],
+  'chiisana-koi-no-uta': [[71.4, 76.55], [76.7, 80.05], [80.2, 85.75], [85.9, 90]],
+  suiheisen: [[67.2, 75.65], [75.8, 82.15], [82.3, 88.85], [89, 96]],
   mabataki: [[251.7, 254.85], [255, 257.55], [257.7, 263.55], [263.7, 270]],
   'yume-tourou': [[0.8, 5.15], [5.3, 11.85], [12, 15.75], [15.9, 22]],
-  butterfly: [[55, 63.65], [63.8, 70.75], [70.9, 75.85], [76, 82]],
 };
 
 const batch3Timelines: Record<string, number[][]> = {
@@ -35,8 +34,8 @@ const batch3Timelines: Record<string, number[][]> = {
 };
 
 describe('卡拉 OK 歌曲資料與 hitTime', () => {
-  it('曲庫包含 17 首歌與新歌 roleplaying-life', () => {
-    assert.equal(karaokeSongs.length, 17);
+  it('曲庫包含 16 首歌與新歌 roleplaying-life', () => {
+    assert.equal(karaokeSongs.length, 16);
     assert.ok(findKaraokeSong('roleplaying-life'));
   });
 

@@ -255,7 +255,7 @@
 .karaoke-song-level.level-n4{background:#2f5270;color:#d9efff}
 .karaoke-song-level.level-n3{background:#6b3a6a;color:#ffd9f7}
 .karaoke-song-best{margin-left:auto;padding:2px 7px;border-radius:999px;background:rgba(255,209,102,.22);color:#ffe9a8}
-.karaoke-song-card h3{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:2px 0 0;font-size:1.05rem;color:#fff}
+.karaoke-song-card h3{font-family:var(--font-jp);display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:2px 0 0;font-size:1.05rem;color:#fff}
 .karaoke-song-card h3 small{font-size:.62rem;font-weight:700;color:#c9b6ff}
 .karaoke-song-style{margin:0;font-size:.66rem;color:#b9aee0;letter-spacing:.04em}
 .karaoke-song-desc{margin:0;font-size:.72rem;line-height:1.6;color:#d5ccef}
@@ -1510,4 +1510,12 @@
   .pg-curtain{padding:5px;min-height:0;overflow:hidden}
   .pg-curtain-title{font-size:.58rem;margin-bottom:3px}
   .pg-curtain-grid{gap:3px}
+}
+
+@media (orientation:landscape) and (max-height:500px){
+.karaoke-result{gap:4px;padding:4px 0 2px}
+.karaoke-result-score{font-size:2.2rem}
+.karaoke-result-title{font-size:1rem}
+.karaoke-result-coins{font-size:.72rem}
+.karaoke-result-stats{gap:6px}
 }
