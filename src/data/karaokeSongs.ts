@@ -1669,6 +1669,22 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
+        startTime: 44.9,
+        endTime: 64.15,
+        jp: 'もしもいつか何処(どこ)かで会(あ)えたら 今日(きょう)の事(こと)を笑(わら)ってくれるかな 理由(りゆう)もちゃんと話(はな)せないけれど',
+        kana: 'もしもいつかどこかであえたらきょうのことをわらってくれるかなりゆうもちゃんとはなせないけれど',
+        zh: '如果有一天能在某處相遇，你會笑著原諒今天的事嗎，雖然我連理由都說不清楚',
+        beats: 4,
+        words: [
+          { jp: 'もしも', kana: 'もしも', meaningZh: '如果' },
+          { jp: '理由', kana: 'りゆう', meaningZh: '理由' },
+        ],
+        capsules: [
+          { term: '〜たら', reading: 'たら', level: 'N4', explanation: '假設條件：会えたら＝如果能相遇的話。', grammarId: 'condition-1' },
+          { term: '〜けれど', reading: 'けれど', level: 'N4', explanation: '轉折「雖然〜」：話せないけれど＝雖然說不清楚。', grammarId: 'contrast-1' },
+        ],
+      },
+      {
         startTime: 64.3,
         endTime: 82,
         jp: 'あなたが眠(ねむ)った後(あと)に泣(な)くのは嫌(いや) 声(こえ)も顔(かお)も不器用(ぶきよう)なとこも',
