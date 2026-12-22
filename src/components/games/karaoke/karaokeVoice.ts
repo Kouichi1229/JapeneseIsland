@@ -18,8 +18,19 @@ export const VOICE_TAIL_SECONDS = 0.3;
 export const VOICE_SEEK_TOLERANCE = 0.45;
 export const VOICE_SEEK_RETRY_MS = 1200;
 export const VOICE_SEEK_MAX_ATTEMPTS = 3;
-/** 朗讀模式煞車點：句尾（含尾音餘裕）後才暫停，讓最後一個音自然收尾 */
-export const VOICE_BRAKE_MARGIN = -VOICE_TAIL_SECONDS;
+/** 煞車點與下一句之間至少保留的秒數，避免句間 gap 太短時煞車落在下一句開唱後 */
+export const VOICE_BRAKE_GAP = 0.2;
+
+/**
+ * 朗讀模式的煞車秒數：句尾（含尾音餘裕）與「下一句開唱前 0.2 秒」取較早者。
+ * 各曲句間 gap 常只有 0～0.4 秒，若只等 endTime + 尾音，煞車必然拖到下一句已開唱；
+ * 最後一句沒有下一句，維持 endTime + 尾音。
+ */
+export function brakeTimeFor(line: KaraokeLine, nextLine?: KaraokeLine | null) {
+  const tail = line.endTime + VOICE_TAIL_SECONDS;
+  if (!nextLine) return tail;
+  return Math.min(tail, nextLine.startTime - VOICE_BRAKE_GAP);
+}
 
 /** 跟讀秒數隨句子長度增加，長句可從容唱完尾音；短句至少 6 秒。 */
 export function followSecondsFor(line?: KaraokeLine | null) {

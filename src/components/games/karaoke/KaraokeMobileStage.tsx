@@ -58,7 +58,6 @@ export function KaraokeMobileStage({
   onStop,
   onToggleSync,
   onSwitchMode,
-  onClose,
   onToggleFurigana,
   onToggleFallback,
   onSeekToLine,
@@ -107,7 +106,6 @@ export function KaraokeMobileStage({
   onStop: () => void;
   onToggleSync: () => void;
   onSwitchMode: (mode: PlayMode) => void;
-  onClose: () => void;
   onToggleFurigana: () => void;
   onToggleFallback: () => void;
   onSeekToLine: (index: number) => void;
@@ -128,7 +126,6 @@ export function KaraokeMobileStage({
       mode={mode}
       onSwitchMode={onSwitchMode}
       speechSupported={speechSupported}
-      onClose={onClose}
     />
 
     {mobilePanel === 'sync' && <KaraokeMobileDrawer

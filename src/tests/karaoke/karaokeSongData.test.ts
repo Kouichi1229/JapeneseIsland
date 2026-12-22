@@ -94,6 +94,19 @@ describe('卡拉 OK 歌曲資料與 hitTime', () => {
     );
   });
 
+  it('Lemon 副歌五句以實測人聲 58.66 秒起對齊', () => {
+    const song = findKaraokeSong('lemon');
+    assert.ok(song);
+    assert.equal(song.segmentLabel, '副歌段（約 0:59 起）');
+    assert.deepEqual(song.lines.map((line) => [line.startTime, line.endTime]), [
+      [58.66, 64],
+      [64.15, 69.65],
+      [69.8, 75.58],
+      [75.73, 81.09],
+      [81.24, 90.5],
+    ]);
+  });
+
   it('新歌逐字時間與句界符合字幕對映', () => {
     const song = findKaraokeSong('roleplaying-life');
     assert.ok(song);

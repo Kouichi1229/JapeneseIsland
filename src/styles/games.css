@@ -465,7 +465,8 @@
 .karaoke-mobile-modes button{padding:5px 9px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.06);color:#ded3ff;font-size:10px;font-weight:900;line-height:1.1;white-space:nowrap;touch-action:manipulation}
 .karaoke-mobile-modes button.is-on{border-color:#ffd166;background:linear-gradient(135deg,#ffd166,#ffb347);color:#3a2a0d}
 .karaoke-mobile-modes button:disabled{opacity:.45}
-.karaoke-mobile-close{flex:none;width:30px;height:30px;border:1px solid rgba(255,255,255,.24);border-radius:50%;background:rgba(255,255,255,.08);color:#f4ecff;font-size:19px;line-height:1}
+.karaoke-mobile-back{flex:none;display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border:1px solid rgba(255,209,102,.55);border-radius:999px;background:rgba(255,209,102,.14);color:#ffe9a8;font-size:11px;font-weight:900;line-height:1.1;white-space:nowrap;touch-action:manipulation}
+.karaoke-header-back{flex:none;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border:1px solid rgba(255,209,102,.5);border-radius:999px;background:rgba(255,209,102,.12);color:#ffe9a8;font-size:.74rem;font-weight:900;white-space:nowrap;touch-action:manipulation}
 .karaoke-mobile-drawer{display:grid;flex:none;gap:6px;padding:7px 8px;border:1px solid rgba(255,209,102,.4);border-radius:12px;background:rgba(255,209,102,.1)}
 .karaoke-mobile-drawer .karaoke-sync-bar{padding:0;border:0;background:transparent}
 .karaoke-mobile-drawer .karaoke-source-toggles{margin-top:0}
