@@ -157,6 +157,7 @@ export default function VerbDojoTargetGame({
     meaning: vocabMeaning(locale, question.entry.dictionary, question.entry.meaningZh).split(/[、，;]/)[0],
     formLabel: question.formLabel,
   };
+  const hpPercent = Math.max(0, Math.min(100, hp));
 
   return <section className={`verb-dojo-section ${compact ? 'is-compact' : ''}`.trim()} aria-label="3D 和風紙飛機動詞靶場">
     <header className="verb-dojo-head">
@@ -200,11 +201,14 @@ export default function VerbDojoTargetGame({
         question={hudQuestion}
       />
       <div className="dojo-2d-hud" aria-hidden="true">
-        <span className="dojo-2d-hp">HP {hp} / 100</span>
-        <span className="dojo-2d-combo">🔥 COMBO {combo}</span>
+        <div className="dojo-2d-hp-block">
+          <p className="dojo-2d-hp-head"><span>HP</span><strong>{hp} / 100</strong></p>
+          <div className="dojo-2d-hp-track"><i style={{ width: `${hpPercent}%` }} /></div>
+        </div>
+        <span className={`dojo-2d-combo ${fireMode ? 'is-fire' : ''}`}>🔥 COMBO {combo}</span>
         <span className="dojo-2d-question" lang="ja">【{hudQuestion.dictionary} → {hudQuestion.formLabel}】{hudQuestion.reading}・{hudQuestion.meaning}</span>
       </div>
-      {cleared && <div className="verb-dojo-clear" role="dialog" aria-label="道場通關獎勵">
+      {cleared && <div className="verb-dojo-clear" role="dialog" aria-modal="true" aria-label="道場通關獎勵">
         <div className="verb-dojo-clear-card"><button type="button" className="verb-dojo-clear-close" aria-label="關閉" onClick={() => setCleared(false)}>✕</button>
           <p className="verb-dojo-clear-kicker">道場突破</p>
           <h3>木偶靶 HP 歸零！</h3>
