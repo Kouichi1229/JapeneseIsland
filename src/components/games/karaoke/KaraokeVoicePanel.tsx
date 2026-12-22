@@ -5,6 +5,7 @@
 import { GameIcon } from '../../ui/GameIcons';
 import type { KaraokeLine } from '../../../data/karaokeSongs';
 import { FuriganaText } from './KaraokeLyricsStage';
+import { KaraokePitchGuide } from './KaraokePitchAccent';
 import { clamp } from './karaokeChart';
 import type { MicStatus, VoicePhase } from './karaokeTypes';
 
@@ -31,6 +32,7 @@ export function VoiceCuePanel({
   transcript,
   voiceLine,
   showFurigana,
+  showPitchAccent,
   followRemain,
   followTotal,
   voiceScore,
@@ -45,6 +47,7 @@ export function VoiceCuePanel({
   transcript: string;
   voiceLine: KaraokeLine | null;
   showFurigana: boolean;
+  showPitchAccent: boolean;
   followRemain: number;
   followTotal: number;
   voiceScore: number;
@@ -116,6 +119,7 @@ export function VoiceCuePanel({
           <strong className="karaoke-voice-title inline-flex items-center gap-1"><GameIcon name="mic" size={14} />輪到你唸囉！</strong>
           <p className="karaoke-voice-sub">（用正常說話語氣唸出這句日文）</p>
           <p className="karaoke-voice-line"><FuriganaText line={voiceLine} showFurigana={showFurigana} /></p>
+          <KaraokePitchGuide line={voiceLine} showPitchAccent={showPitchAccent} compact />
           <div className="karaoke-countdown" role="timer" aria-label={`剩餘 ${Math.ceil(followRemain)} 秒`}>
             <i style={{ width: `${Math.round(clamp(followRemain / Math.max(1, followTotal)) * 100)}%` }} />
             <span>{Math.ceil(followRemain)}s</span>

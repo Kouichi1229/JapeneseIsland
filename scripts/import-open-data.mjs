@@ -4,6 +4,7 @@
  *
  * 資料來源（原始檔不進版本控制，materials/ 已被 .gitignore 排除）：
  *   1. jkindrix/japanese-language-data — data/grammar/conjugations.json（CC BY-SA 4.0）
+ *                                      — data/enrichment/pitch-accent.json（CC BY-SA 4.0，原始資料 Kanjium）
  *   2. evanclan/OpenJLPT             — data/json/{vocab,kanji,grammar}/*.json（CC BY-SA 4.0）
  *   3. AnchorI/jlpt-kanji-dictionary — jlpt-kanji.json（MIT License）
  *
@@ -13,6 +14,7 @@
  *   - src/data/kanaKanjiReadings.ts             （五十音字源漢字的音讀・訓讀）
  *   - src/data/quizzes/n1-challenge-island.ts   （open-data 區塊 50 題）
  *   - src/data/grammars/openjlpt/n5〜n1.ts      （OpenJLPT 全表文法點，依級別分檔）
+ *   - src/data/pitchAccent.ts                   （卡啦OK歌詞與動詞歌牌實際使用詞條的高低音）
  *
  * OpenJLPT 文法點的中文釋義表放在 scripts/open-data/openjlpt-grammar-zh/，
  * 逐點人工整理；缺少任一筆就中止，避免產出全英文介面。
@@ -755,5 +757,144 @@ const openJlptTotal = Object.values(grammarLevelCounts).reduce((sum, count) => s
 if (openJlptTotal < 500) throw new Error(`OpenJLPT 文法點僅 ${openJlptTotal} 筆，未達 500 筆門檻`);
 console.log(`✅ src/data/grammars/openjlpt/：${openJlptTotal} 個文法點（${OPENJLPT_LEVELS.map((level) => `${level.toUpperCase()}×${grammarLevelCounts[level.toUpperCase()]}`).join('、')}）`);
 console.log(`   例句 ${grammarExampleCount} 句（${grammarFuriganaFallback} 句無假名標註，已用原句補位）`);
+
+/* ------------------------------------------------------------------ *
+ * 5. 卡啦 OK 歌詞與動詞歌牌詞條的高低音（pitch accent）
+ * ------------------------------------------------------------------ */
+
+const pitchAccentData = readJson('japanese-language-data/pitch-accent.json');
+if (pitchAccentData?.metadata?.license !== 'CC-BY-SA 4.0') {
+  throw new Error('pitch-accent.json 授權不是 CC-BY-SA 4.0，請確認來源後再匯入');
+}
+
+const SMALL_KANA = new Set([...'ぁぃぅぇぉゃゅょゎァィゥェォャュョヮヵヶ']);
+
+/** 讀音正規化：片假名轉平假名，並去掉空白與標點。 */
+function normalizePitchReading(source) {
+  return source
+    .replace(/[ァ-ヶ]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0x60))
+    .replace(/[。、！？!?,.・\s「」『』〜~～]/g, '');
+}
+
+/** 促音、撥音、長音各算一拍；拗音（ゃゅょ等）與前一拍合併。 */
+function splitMorae(reading) {
+  const morae = [];
+  for (const char of normalizePitchReading(reading)) {
+    if (SMALL_KANA.has(char) && morae.length > 0) morae[morae.length - 1] += char;
+    else morae.push(char);
+  }
+  return morae;
+}
+
+function classifyPitchAccent(accentNucleus, moraCount) {
+  if (!Number.isInteger(moraCount) || moraCount <= 0) return null;
+  if (!Number.isInteger(accentNucleus) || accentNucleus < 0) return null;
+  const position = Math.min(accentNucleus, moraCount);
+  if (position === 0) return 'heiban';
+  if (position === 1) return 'atamadaka';
+  if (position === moraCount) return 'odaka';
+  return 'nakadaka';
+}
+
+const isKanaOnly = (value) => /^[\u3040-\u30ff\u30fc]+$/.test(value);
+
+/** 只建立「詞條＋讀音」完全相符的索引；不以同音詞或讀音回推，避免猜測。 */
+const pitchLookup = new Map();
+for (const entry of pitchAccentData.entries) {
+  const reading = entry.reading || (isKanaOnly(entry.word) ? entry.word : '');
+  if (!reading) continue;
+  const positions = [...new Set(entry.pitch_positions ?? [])]
+    .filter((position) => Number.isInteger(position) && position >= 0);
+  if (positions.length === 0) continue;
+  const key = `${entry.word}|${normalizePitchReading(reading)}`;
+  const previous = pitchLookup.get(key);
+  if (previous) {
+    previous.variants = [...new Set([...previous.variants, ...positions])].sort((a, b) => a - b);
+    continue;
+  }
+  pitchLookup.set(key, {
+    word: entry.word,
+    reading: normalizePitchReading(reading),
+    accentNucleus: positions[0],
+    moraCount: entry.mora_count ?? null,
+    variants: positions,
+  });
+}
+if (pitchLookup.size === 0) throw new Error('pitch-accent.json 沒有任何可用的高低音詞條');
+
+const karaokeSource = fs.readFileSync(path.join(SRC_DIR, 'karaokeSongs.ts'), 'utf8');
+const karaokeWords = [...karaokeSource.matchAll(/\{\s*jp:\s*'([^']+)',\s*kana:\s*'([^']+)'/g)]
+  .map((match) => ({ word: match[1], reading: match[2], source: 'karaoke' }));
+
+const vocabularyWords = verbEntries.map((entry) => ({
+  word: entry.dictionary,
+  reading: entry.reading,
+  source: 'vocabulary',
+}));
+
+const pitchCandidates = new Map();
+for (const candidate of [...karaokeWords, ...vocabularyWords]) {
+  const word = candidate.word.trim();
+  const reading = normalizePitchReading(candidate.reading);
+  if (!word || !reading) continue;
+  const key = `${word}|${reading}`;
+  const existing = pitchCandidates.get(key);
+  if (existing) {
+    if (!existing.sources.includes(candidate.source)) existing.sources.push(candidate.source);
+  } else {
+    pitchCandidates.set(key, { word, reading, sources: [candidate.source] });
+  }
+}
+
+const pitchEntries = [...pitchCandidates.values()]
+  .map((candidate) => {
+    const source = pitchLookup.get(`${candidate.word}|${candidate.reading}`) ?? null;
+    const accentNucleus = source?.accentNucleus ?? null;
+    const moraCount = source?.moraCount ?? null;
+    if (moraCount !== null && splitMorae(candidate.reading).length !== moraCount) {
+      throw new Error(`pitch accent 拍數不一致：${candidate.word}（${candidate.reading}）資料 ${moraCount} 拍`);
+    }
+    return {
+      word: candidate.word,
+      reading: candidate.reading,
+      accentNucleus,
+      accentKind: accentNucleus === null ? null : classifyPitchAccent(accentNucleus, moraCount),
+      moraCount,
+      variants: source?.variants ?? [],
+      sources: candidate.sources,
+    };
+  })
+  .sort((a, b) => (a.word < b.word ? -1 : a.word > b.word ? 1 : a.reading < b.reading ? -1 : a.reading > b.reading ? 1 : 0));
+
+const pitchFile = `// 本檔由 scripts/import-open-data.mjs 自動產生，請勿手動編輯。
+// 資料來源：jkindrix/japanese-language-data — data/enrichment/pitch-accent.json（CC BY-SA 4.0）
+// 原始資料：Kanjium（mifunetoshiro）— https://github.com/mifunetoshiro/kanjium（CC BY-SA 4.0）
+// 僅匯入卡啦 OK 歌詞與《動詞歌牌道場》實際使用的詞條；查不到的詞條 accentNucleus／accentKind 留 null，不以讀音猜測。
+export type PitchAccentKind = 'heiban' | 'atamadaka' | 'nakadaka' | 'odaka';
+
+export interface PitchAccentEntry {
+  /** 詞條（與歌詞／動詞資料的寫法一致） */
+  word: string;
+  /** 正規化為平假名的讀音 */
+  reading: string;
+  /** 重音核位置：0＝平板型，N＝第 N 拍後下降；查不到時為 null */
+  accentNucleus: number | null;
+  /** 高低型別；查不到時為 null */
+  accentKind: PitchAccentKind | null;
+  /** 拍數（モーラ數）；查不到時為 null */
+  moraCount: number | null;
+  /** 資料集提供的其他可行重音核 */
+  variants: number[];
+  /** 使用來源：karaoke＝歌詞核心詞、vocabulary＝動詞歌牌單字 */
+  sources: string[];
+}
+
+export const PITCH_ACCENT_ENTRIES: PitchAccentEntry[] = ${JSON.stringify(pitchEntries, null, 2)};
+`;
+fs.writeFileSync(path.join(SRC_DIR, 'pitchAccent.ts'), pitchFile);
+
+const pitchFound = pitchEntries.filter((entry) => entry.accentNucleus !== null).length;
+const pitchMissing = pitchEntries.length - pitchFound;
+console.log(`✅ src/data/pitchAccent.ts：${pitchEntries.length} 個實際使用詞條（${pitchFound} 有重音資料、${pitchMissing} 查不到留空）`);
 
 console.log('🎉 開源資料匯入完成。');

@@ -3255,7 +3255,7 @@
   .karaoke-mobile-hud-actions{grid-area:actions;align-self:center;flex-wrap:nowrap;gap:4px}
   .karaoke-mobile-hud-actions button{padding:4px 9px;font-size:9.5px}
   /* 目前句保留兩行歌詞＋中文翻譯；「下一句」在橫向讓位給三軌下落區。 */
-  .karaoke-mobile-focus{height:74px;padding:5px 9px;gap:1px}
+  .karaoke-mobile-focus{height:104px;padding:5px 9px;gap:1px}
   .karaoke-mobile-focus-head{font-size:8.5px}
   .karaoke-mobile-current{font-size:1.05rem;line-height:1.3}
   .karaoke-mobile-zh{font-size:9.5px}

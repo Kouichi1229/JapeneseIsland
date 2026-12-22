@@ -19,6 +19,8 @@ export function KaraokeNowPlaying({
   playing,
   showFurigana,
   onToggleFurigana,
+  showPitchAccent,
+  onTogglePitchAccent,
   fallback,
   onToggleFallback,
   onStop,
@@ -31,6 +33,8 @@ export function KaraokeNowPlaying({
   playing: boolean;
   showFurigana: boolean;
   onToggleFurigana: () => void;
+  showPitchAccent: boolean;
+  onTogglePitchAccent: () => void;
   fallback: boolean;
   onToggleFallback: () => void;
   onStop: () => void;
@@ -45,6 +49,7 @@ export function KaraokeNowPlaying({
       <button type="button" className={mode === 'rhythm' ? 'is-on' : ''} onClick={() => onSwitchMode('rhythm')}><GameIcon name="music" size={13} /> 音遊</button>
       <button type="button" onClick={onTogglePlayback}>{playing ? '⏸ 暫停' : '▶ 播放'}</button>
       <button type="button" onClick={onToggleFurigana}>{showFurigana ? '隱藏假名' : '顯示假名'}</button>
+      <button type="button" className={showPitchAccent ? 'is-on' : ''} onClick={onTogglePitchAccent}>{showPitchAccent ? '重音 ON' : '重音 OFF'}</button>
       <button type="button" className={fallback ? 'is-on' : ''} onClick={onToggleFallback}><GameIcon name="music" size={13} /> 內建導唱</button>
       <button type="button" onClick={onStop}>⏹ 停止練唱</button>
     </div>
@@ -124,6 +129,8 @@ export function KaraokeMobileToolbar({
 export function KaraokeMobileDrawer({
   showFurigana,
   onToggleFurigana,
+  showPitchAccent,
+  onTogglePitchAccent,
   fallback,
   onToggleFallback,
   onSeekToLine,
@@ -133,6 +140,8 @@ export function KaraokeMobileDrawer({
 }: {
   showFurigana: boolean;
   onToggleFurigana: () => void;
+  showPitchAccent: boolean;
+  onTogglePitchAccent: () => void;
   fallback: boolean;
   onToggleFallback: () => void;
   onSeekToLine: (index: number) => void;
@@ -144,6 +153,7 @@ export function KaraokeMobileDrawer({
     <KaraokeMobileSyncBar offset={offset} onNudgeOffset={onNudgeOffset} onApplyOffset={onApplyOffset} />
     <div className="karaoke-source-toggles">
       <button type="button" onClick={onToggleFurigana}>{showFurigana ? '隱藏假名' : '顯示假名'}</button>
+      <button type="button" className={showPitchAccent ? 'is-on' : ''} onClick={onTogglePitchAccent}>{showPitchAccent ? '重音 ON' : '重音 OFF'}</button>
       <button type="button" className={fallback ? 'is-on' : ''} onClick={onToggleFallback}><GameIcon name="music" size={13} /> 內建導唱</button>
       <button type="button" onClick={() => onSeekToLine(0)}>⏪ 回到開頭</button>
     </div>

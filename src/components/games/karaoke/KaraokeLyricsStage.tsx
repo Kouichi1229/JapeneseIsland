@@ -9,6 +9,7 @@ import type { CSSProperties, RefObject } from 'react';
 import { GameIcon } from '../../ui/GameIcons';
 import { parseFurigana, toHiragana, type KaraokeLine, type KaraokeSong } from '../../../data/karaokeSongs';
 import { clamp, formatTime } from './karaokeChart';
+import { KaraokePitchGuide } from './KaraokePitchAccent';
 import type { NoteBurst } from './karaokeTypes';
 
 function LyricsLine({
@@ -17,6 +18,7 @@ function LyricsLine({
   active,
   progress,
   showFurigana,
+  showPitchAccent,
   matched,
   expanded,
   onToggleCapsule,
@@ -29,6 +31,7 @@ function LyricsLine({
   active: boolean;
   progress: number;
   showFurigana: boolean;
+  showPitchAccent: boolean;
   matched: number[];
   expanded: string | null;
   onToggleCapsule: (key: string) => void;
@@ -70,6 +73,7 @@ function LyricsLine({
         });
       })()}
     </div>
+    <KaraokePitchGuide line={line} showPitchAccent={showPitchAccent} />
     {active && <div
       className={`karaoke-line-progress ${progress >= 0.8 ? 'is-gold' : ''}`}
       aria-hidden="true"
@@ -127,6 +131,7 @@ export function KaraokeLyricsStage({
   activeIndex,
   lineProgress,
   showFurigana,
+  showPitchAccent,
   matchedWords,
   expanded,
   onToggleCapsule,
@@ -142,6 +147,7 @@ export function KaraokeLyricsStage({
   activeIndex: number;
   lineProgress: number;
   showFurigana: boolean;
+  showPitchAccent: boolean;
   matchedWords: Record<number, number[]>;
   expanded: string | null;
   onToggleCapsule: (key: string) => void;
@@ -162,6 +168,7 @@ export function KaraokeLyricsStage({
         第 {activeIndex + 1 > 0 ? activeIndex + 1 : '–'} / {song.lines.length} 句 · COMBO {combo}
         {' · '}{formatTime(currentTime + offset)} / {formatTime(song.lines[song.lines.length - 1].endTime)}
       </span>
+      {showPitchAccent && <span className="karaoke-pitch-legend">重音：上線＝高音・下線＝低音</span>}
     </div>
     <div className="karaoke-lyrics">
       {song.lines.map((entry, index) => <LyricsLine
@@ -171,6 +178,7 @@ export function KaraokeLyricsStage({
         active={index === activeIndex}
         progress={lineProgress}
         showFurigana={showFurigana}
+        showPitchAccent={showPitchAccent}
         matched={matchedWords[index] ?? []}
         expanded={expanded}
         onToggleCapsule={onToggleCapsule}

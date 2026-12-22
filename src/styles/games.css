@@ -286,6 +286,18 @@
 .karaoke-line.sung .karaoke-line-text{background-image:linear-gradient(90deg,#ffd166,#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent}
 .karaoke-line-text ruby{ruby-align:center}
 .karaoke-line-text rt{font-size:.4em;font-weight:700;color:#b9a5ff;letter-spacing:0}
+.karaoke-pitch-guide{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;margin:3px 0 2px;font-family:var(--font-jp)}
+.karaoke-pitch-item{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border:1px solid rgba(159,230,255,.22);border-radius:9px;background:rgba(143,107,255,.16);color:#d8cff2;font-size:.66rem;font-weight:800;line-height:1}
+.karaoke-pitch-word{color:#fff4d6;font-weight:900;white-space:nowrap}
+.karaoke-pitch-reading{display:inline-flex;align-items:flex-end;font-family:var(--font-jp);font-weight:900;letter-spacing:.02em}
+.karaoke-pitch-mora{display:inline-block;min-width:.62em;padding:2px 1px 1px;border-top:2px solid transparent;border-bottom:2px solid transparent;text-align:center;line-height:1.05}
+.karaoke-pitch-mora.is-high{border-top-color:#ffd166;color:#ffe9a8}
+.karaoke-pitch-mora.is-low{border-bottom-color:#7ee0ff;color:#bfeaff}
+.karaoke-pitch-kind{font-size:.56rem;font-weight:800;color:#9f92c8;white-space:nowrap}
+.karaoke-pitch-legend{font-size:.55rem;font-weight:800;color:#9f92c8;letter-spacing:.03em;white-space:nowrap}
+.karaoke-pitch-guide.is-compact{gap:4px 7px;margin:3px 0 0}
+.karaoke-pitch-guide.is-compact .karaoke-pitch-item{padding:1px 6px;font-size:.6rem}
+.karaoke-pitch-guide.is-compact .karaoke-pitch-kind,.karaoke-pitch-guide.is-compact .karaoke-pitch-legend{font-size:.52rem}
 .karaoke-line-zh{margin:2px 0 4px;font-size:.72rem;line-height:1.6;color:#bfb2df}
 .karaoke-word-row{position:relative;display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}
 .karaoke-word{display:inline-flex;align-items:baseline;gap:4px;padding:2px 8px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.05);color:#d8cff2;font-size:.7rem;font-weight:800;transition:background .2s ease,color .2s ease,box-shadow .2s ease}
@@ -484,7 +496,7 @@
 .karaoke-mobile-hud-actions{display:flex;flex-wrap:wrap;gap:5px}
 .karaoke-mobile-hud-actions button{padding:5px 10px;border:1px solid rgba(255,255,255,.24);border-radius:999px;background:rgba(255,255,255,.08);color:#f0e9ff;font-size:10.5px;font-weight:900;line-height:1.1;touch-action:manipulation;user-select:none}
 .karaoke-mobile-hud-actions button.is-stop{border-color:rgba(255,154,165,.5);color:#ffd0d6}
-.karaoke-mobile-focus{display:grid;flex:none;gap:1px;height:100px;padding:6px 10px;border:1px solid rgba(255,209,102,.4);border-radius:12px;background:linear-gradient(90deg,rgba(255,209,102,.16),rgba(255,154,216,.1));overflow:hidden}
+.karaoke-mobile-focus{display:grid;flex:none;gap:1px;height:126px;padding:6px 10px;border:1px solid rgba(255,209,102,.4);border-radius:12px;background:linear-gradient(90deg,rgba(255,209,102,.16),rgba(255,154,216,.1));overflow:hidden}
 .karaoke-mobile-focus-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:9px;font-weight:900;letter-spacing:.06em;color:#c9b6ff}
 .karaoke-mobile-current{font-family:var(--font-jp);display:-webkit-box;margin:0;overflow:hidden;font-size:1.15rem;font-weight:900;line-height:1.35;letter-spacing:.02em;background-image:linear-gradient(90deg,#ffd166 0%,#ffd166 var(--karaoke-fill,0%),#fff4d6 var(--karaoke-fill,0%),#fff4d6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .karaoke-mobile-current rt{font-size:.4em;font-weight:700;color:#ffd166;letter-spacing:0}

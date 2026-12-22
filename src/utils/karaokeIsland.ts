@@ -3,6 +3,25 @@ export const KARAOKE_RECORD_KEY = 'jli-karaoke-records';
 
 export const KARAOKE_OFFSET_KEY = 'jli-karaoke-offsets';
 
+/** 高低音標示開關；新 key，不動既有存檔欄位。預設開啟。 */
+export const KARAOKE_PITCH_ACCENT_KEY = 'jli-karaoke-pitch-accent';
+
+export function readKaraokePitchAccent(): boolean {
+  try {
+    return localStorage.getItem(KARAOKE_PITCH_ACCENT_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+}
+
+export function saveKaraokePitchAccent(enabled: boolean): void {
+  try {
+    localStorage.setItem(KARAOKE_PITCH_ACCENT_KEY, enabled ? 'on' : 'off');
+  } catch {
+    /* ignore quota errors */
+  }
+}
+
 export type KaraokeOffsetMap = Record<string, number>;
 
 /** 讀取每首歌的歌詞時間軸個人校準值（秒） */
