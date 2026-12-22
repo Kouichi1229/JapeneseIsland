@@ -3610,3 +3610,5 @@
   .island-page.island-landscape-karuta .karuta-difficulty img{width:36px;height:36px}
   .island-page.island-landscape-karuta .karuta-start{position:sticky;bottom:0;padding:10px 16px;font-size:.92rem}
 }
+.karuta-opponent{flex:none}.karuta-opponent strong,.karuta-opponent span{white-space:nowrap}
+@media (orientation:landscape) and (max-height:520px){.karuta-opponent img{width:30px;height:30px}.karuta-rules{display:none}.karuta-difficulty-grid{margin-bottom:8px}.karuta-start{padding:10px 16px}}
