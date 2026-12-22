@@ -1351,9 +1351,9 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 67.2,
-        endTime: 73.85,
-        jp: 'もう捨(す)てたいから 強(つよ)がらないで',
-        kana: 'もうすてたいからつよがらないで',
+        endTime: 76.85,
+        jp: 'もう捨(す)てたいから 強(つよ)がらないで素直(すなお)に',
+        kana: 'もうすてたいからつよがらないですなおに',
         zh: '因為想丟掉（這段感情），別再逞強了',
         beats: 4,
         words: [
@@ -1366,14 +1366,14 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 74,
+        startTime: 77,
         endTime: 86.65,
-        jp: '素直(すなお)になってよ お願(ねが)い あの日(ひ)の私(わたし)',
-        kana: 'すなおになってよおねがいあのひのわたし',
+        jp: 'なってよ お願(ねが)い あの日(ひ)の私(わたし)',
+        kana: 'なってよおねがいあのひのわたし',
         zh: '坦率一點吧，拜託了，那一天的我',
         beats: 4,
         words: [
-          { jp: '素直', kana: 'すなお', meaningZh: '坦率' },
+          { jp: 'なってよ', kana: 'なってよ', meaningZh: '變得坦率吧' },
           { jp: 'お願い', kana: 'おねがい', meaningZh: '拜託、請求' },
         ],
         capsules: [
