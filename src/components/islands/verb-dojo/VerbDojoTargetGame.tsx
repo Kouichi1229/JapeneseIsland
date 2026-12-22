@@ -199,6 +199,11 @@ export default function VerbDojoTargetGame({
         fireMode={fireMode}
         question={hudQuestion}
       />
+      <div className="dojo-2d-hud" aria-hidden="true">
+        <span className="dojo-2d-hp">HP {hp} / 100</span>
+        <span className="dojo-2d-combo">🔥 COMBO {combo}</span>
+        <span className="dojo-2d-question" lang="ja">【{hudQuestion.dictionary} → {hudQuestion.formLabel}】{hudQuestion.reading}・{hudQuestion.meaning}</span>
+      </div>
       {cleared && <div className="verb-dojo-clear" role="dialog" aria-label="道場通關獎勵">
         <div className="verb-dojo-clear-card"><button type="button" className="verb-dojo-clear-close" aria-label="關閉" onClick={() => setCleared(false)}>✕</button>
           <p className="verb-dojo-clear-kicker">道場突破</p>
