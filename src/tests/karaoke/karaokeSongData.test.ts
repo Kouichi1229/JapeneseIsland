@@ -30,7 +30,7 @@ const batch3Timelines: Record<string, number[][]> = {
   'akai-sweet-pea': [[23.6, 33.75], [33.9, 43.75], [43.9, 52.15], [52.3, 58.05], [58.2, 65.15], [65.3, 73.85], [74, 82]],
   ito: [[166.4, 177.95], [178.1, 187.65], [187.8, 195]],
   'dry-flower': [[25.8, 33.75], [33.9, 50.75], [50.9, 64.15], [64.3, 82]],
-  arigatou: [[1.8, 11.55], [11.7, 21.45], [21.6, 32.15], [32.3, 42]],
+  arigatou: [[1.8, 11.55], [11.7, 19.8], [21.6, 32.15], [32.3, 42]],
 };
 
 describe('卡拉 OK 歌曲資料與 hitTime', () => {
@@ -173,8 +173,8 @@ describe('卡拉 OK 第二批新歌資料', () => {
         const previous = song.lines[lineIndex - 1];
         assert.ok(line.startTime > previous.startTime, `${songId} 第 ${lineIndex} 句句首未遞增`);
         assert.ok(
-          Math.abs(previous.endTime - (line.startTime - 0.15)) < 1e-9,
-          `${songId} 第 ${lineIndex - 1} 句句尾未收在下一句前 0.15 秒`,
+          previous.endTime <= line.startTime - 0.15 + 1e-9,
+          `${songId} 第 ${lineIndex - 1} 句句尾未收在下一句前至少 0.15 秒`,
         );
       });
     }
@@ -223,8 +223,8 @@ describe('卡拉 OK 第三批新歌資料', () => {
         const previous = song.lines[lineIndex - 1];
         assert.ok(line.startTime > previous.startTime, `${songId} 第 ${lineIndex} 句句首未遞增`);
         assert.ok(
-          Math.abs(previous.endTime - (line.startTime - 0.15)) < 1e-9,
-          `${songId} 第 ${lineIndex - 1} 句句尾未收在下一句前 0.15 秒`,
+          previous.endTime <= line.startTime - 0.15 + 1e-9,
+          `${songId} 第 ${lineIndex - 1} 句句尾未收在下一句前至少 0.15 秒`,
         );
       });
     }

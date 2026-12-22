@@ -1725,7 +1725,7 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 11.7,
-        endTime: 21.45,
+        endTime: 19.8,
         jp: '繋(つな)がれた右手(みぎて)は誰(だれ)よりも優(やさ)しく',
         kana: 'つながれたみぎてはだれよりもやさしく',
         zh: '被你牽著的右手，比任何人都溫柔',
