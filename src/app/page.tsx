@@ -1048,7 +1048,7 @@ export default function Home() {
           </div>)}
           <button type="button" className="secret-unlock-button" onClick={openQuickUnlock}><GameIcon name="bottle" size={14} /> 前往快速解鎖</button>
         </div>}
-        <p>{current.region === 'foundation' ? '基礎根基群島' : current.region === 'secret' ? <><GameIcon name="flower" size={13} /> 海外秘境 · 無橋島嶼</> : current.region === 'culture' ? <><GameIcon name="castle" size={13} /> 文化探索群島 · 地理／神社／工藝</> : '語意與痛點群島'} · {completionByIsland[current.id] ?? 0}% 已點亮</p>
+        <p>{current.region === 'foundation' ? '基礎根基群島' : current.region === 'secret' ? <><GameIcon name="flower" size={13} /> 海外秘境 · 無橋島嶼</> : current.region === 'culture' ? <><GameIcon name="castle" size={13} /> 文化探索群島 · 地理／神社／工藝／知識之島</> : '語意與痛點群島'} · {completionByIsland[current.id] ?? 0}% 已點亮</p>
         <div className="preview-actions">
           <button type="button" className="preview-walk-button" disabled={isIslandLocked(current)} onClick={() => enterWalk(current.id)}>{isIslandLocked(current) ? <><GameIcon name="lock" size={15} /> 尚未解鎖秘境</> : current.id === KARAOKE_ISLAND_ID ? <><GameIcon name="mic" size={15} /> 登島進入 Disco 舞廳</> : <><GameIcon name="hiker" size={15} /> 登島觀光漫遊</>}</button>
           {!current.hidden && <Link href={`/island/${current.id}`}><button className="panel inline-flex items-center gap-1.5"><GameIcon name="book" size={15} />開始學習（文法／測驗）</button></Link>}
