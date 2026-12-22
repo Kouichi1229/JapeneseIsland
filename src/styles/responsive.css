@@ -3614,3 +3614,5 @@
 @media (orientation:landscape) and (max-height:520px){.karuta-opponent img{width:30px;height:30px}.karuta-rules{display:none}.karuta-difficulty-grid{margin-bottom:8px}.karuta-start{padding:10px 16px}}
 @media (max-width:760px){.verb-dojo-section{padding:12px;margin:10px 0}.verb-dojo-section h2{font-size:1.15rem}.verb-dojo-stage{aspect-ratio:4/3;max-height:52dvh}}
 @media (orientation:landscape) and (max-height:520px){.verb-dojo-section{padding:10px}.verb-dojo-stage{aspect-ratio:16/7;max-height:58dvh}}
+.paper-plane-stack{display:flex;flex-direction:column;gap:10px;width:100%;min-width:0;overflow-y:auto;max-height:100%}
+.paper-plane-stack>*{flex:none;min-width:0}
