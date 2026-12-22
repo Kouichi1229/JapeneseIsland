@@ -1778,3 +1778,4 @@ button .game-icon,a .game-icon{pointer-events:none}
 .knowledge-shop-modal.is-eye-care .knowledge-disclosure{background:#1f2534;border-color:#4d4666}
 .knowledge-shelf-label{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;border:1px solid #ffe58a;background:#fff8d9ee;color:#694b11;font-size:10.5px;font-weight:900;white-space:nowrap;box-shadow:0 0 16px #ffda617a}
 .knowledge-shelf-label:hover{background:#fff2b8}
+.knowledge-product-image{width:100%;aspect-ratio:1;object-fit:contain;border-radius:12px;background:#fff}

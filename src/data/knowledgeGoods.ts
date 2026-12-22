@@ -22,6 +22,7 @@ export interface KnowledgeProduct {
   shopeeUrl: string;
   /** 酷澎分潤連結；空字串代表尚未上架。 */
   coupangUrl: string;
+  imageUrl?: string;
 }
 
 export interface KnowledgeCategoryOption {
@@ -38,7 +39,14 @@ export const KNOWLEDGE_CATEGORIES: readonly KnowledgeCategoryOption[] = [
 ] as const;
 
 /** 商品清單先留空：站長填入真商品與真分潤連結後，書櫃才會開張。 */
-export const KNOWLEDGE_PRODUCTS: KnowledgeProduct[] = [];
+export const KNOWLEDGE_PRODUCTS: KnowledgeProduct[] = [
+  { id: 'jlpt-n4n5-vocab-2500', imageUrl: 'https://down-tw.img.susercontent.com/file/bfc95d3ab693f0bc81722565334b1e83', title: '新日檢JLPT N4 N5關鍵單字2,500（附主考官一定會考的單字隨身冊＋CD＋虛擬點讀筆APP）', level: 'N5-N4', category: 'N5-N4入門', godComment: '入門單字一次補齊，隨身冊帶著走，通勤也能複習。', shopeeUrl: 'https://s.shopee.tw/3Vmna2Y096', coupangUrl: '' },
+  { id: 'jlpt-n4-540', imageUrl: 'https://down-tw.img.susercontent.com/file/b31310a365cd344891cc17fe93ea9635', title: '新日檢JLPT N4 關鍵540題：文字、語彙、文法、讀解、聽解一次到位（5回全真模擬試題+解析兩書+CD）', level: 'N4', category: 'N5-N4入門', godComment: '考前用 5 回模擬抓手感，解析本對照錯題最有效。', shopeeUrl: 'https://s.shopee.tw/7KzW91CIFI', coupangUrl: '' },
+  { id: 'jlpt-n3-set', imageUrl: 'https://down-tw.img.susercontent.com/file/999493c24274de6fbec6d0b8c295ce83', title: '精選套書 新日檢JLPT N3關鍵540題+關鍵單字2,500（3書+2MP3）', level: 'N3', category: 'N3-N2進階', godComment: '單字加試題一組配好，N3 備考不用自己拼湊教材。', shopeeUrl: 'https://s.shopee.tw/60U8YgOANb', coupangUrl: '' },
+  { id: 'jlpt-n3-1000', imageUrl: 'https://down-tw.img.susercontent.com/file/sg-11134201-22120-395b6883u4kv2e', title: '一定會考的JLPT日檢N3選擇題1,000（附「Youtor App」內含VRP虛擬點讀筆）', level: 'N3', category: 'N3-N2進階', godComment: '1,000 題刷題量，適合已經讀完文法、要練答題速度的人。', shopeeUrl: 'https://s.shopee.tw/9fNQvhhDEq', coupangUrl: '' },
+  { id: 'jlpt-n1-1000', imageUrl: 'https://down-tw.img.susercontent.com/file/sg-11134201-22120-7lcraef7u4kve2', title: '一定會考的JLPT日檢N1選擇題1,000（附「Youtor App」內含VRP虛擬點讀筆）', level: 'N1', category: 'N1衝刺', godComment: '高級班的刷題本，題量夠，適合考前衝刺期。', shopeeUrl: 'https://s.shopee.tw/3qPdyl94hZ', coupangUrl: '' },
+  { id: 'jlpt-grammar-all', imageUrl: 'https://down-tw.img.susercontent.com/file/6e0f8684390d7e46e0157773df4a2bf4', title: '合格快手！新日檢必考文法句型N1 N2 N3 N4 N5（附MP3）', level: '文法', category: '單字文法工具', godComment: '一本涵蓋五個級別的文法句型，查句型時不用換書。', shopeeUrl: 'https://s.shopee.tw/1CvPSL3aD', coupangUrl: '' },
+];
 
 export const KNOWLEDGE_EMPTY_MESSAGE = '書櫃整理中，敬請期待';
 
