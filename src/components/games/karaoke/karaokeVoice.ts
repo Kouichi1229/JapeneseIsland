@@ -20,12 +20,14 @@ export const VOICE_SEEK_RETRY_MS = 1200;
 export const VOICE_SEEK_MAX_ATTEMPTS = 3;
 /**
  * 煞車點與下一句之間至少保留的秒數，避免句間 gap 太短時煞車落在下一句開唱後。
- * rAF 輪詢與 pauseVideo 本身有延遲，提前量太小會溢出到下一句開頭幾個字。
+ * 插值時鐘錨在 YouTube getCurrentTime 的舊值上（該值每 250～500ms 才更新，
+ * 整體比實際聲音慢約 0.3～0.5 秒），加上 rAF 輪詢與 pauseVideo 延遲，
+ * 實測 0.7 秒仍會溢出到下一句開頭幾個詞；字幕對齊優先於尾韻完整。
  */
-export const VOICE_BRAKE_GAP = 0.7;
+export const VOICE_BRAKE_GAP = 1.1;
 
 /**
- * 朗讀模式的煞車秒數：句尾（含尾音餘裕）與「下一句開唱前 0.7 秒」取較早者。
+ * 朗讀模式的煞車秒數：句尾（含尾音餘裕）與「下一句開唱前 1.1 秒」取較早者。
  * 各曲句間 gap 常只有 0～0.4 秒，若只等 endTime + 尾音，煞車必然拖到下一句已開唱；
  * 最後一句沒有下一句，維持 endTime + 尾音。
  */

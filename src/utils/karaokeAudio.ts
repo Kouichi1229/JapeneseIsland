@@ -108,9 +108,11 @@ function noise(
 
 /**
  * 以 Web Audio API 即時合成卡拉 OK 伴奏（不載入任何外部音檔）。
+ * 預設 master 0.65 以手機喇叭最大聲時旋律清楚可跟唱為基準；
+ * 各聲部 gain 疊加後峰值約 1.3，乘上 master 約 0.8，不削波。
  * 回傳 null 表示瀏覽器不支援 AudioContext。
  */
-export function startKaraokeBacking(style: KaraokeStyle, tempo: number, volume = 0.22): KaraokeBacking | null {
+export function startKaraokeBacking(style: KaraokeStyle, tempo: number, volume = 0.65): KaraokeBacking | null {
   const ctx = getSharedAudioContext();
   if (!ctx) return null;
   const pattern = PATTERNS[style];
@@ -141,11 +143,11 @@ export function startKaraokeBacking(style: KaraokeStyle, tempo: number, volume =
       tone(ctx, master, frequency, time, beatDuration * (style === 'enka' ? 1.6 : 1.1), 'triangle', 0.045 - chordIndex * 0.006);
     });
     if (style === 'enka') {
-      tone(ctx, master, pattern.melody[index % pattern.melody.length] * 2, time + beatDuration * 0.12, beatDuration * 0.7, 'triangle', 0.07);
+      tone(ctx, master, pattern.melody[index % pattern.melody.length] * 2, time + beatDuration * 0.12, beatDuration * 0.7, 'triangle', 0.16);
     } else {
       const melodyNote = pattern.melody[(index * 3) % pattern.melody.length];
-      tone(ctx, master, melodyNote, time + beatDuration * 0.25, beatDuration * 0.35, 'sine', 0.05);
-      tone(ctx, master, melodyNote * 2, time + beatDuration * 0.25, beatDuration * 0.2, 'triangle', 0.02);
+      tone(ctx, master, melodyNote, time + beatDuration * 0.25, beatDuration * 0.35, 'sine', 0.12);
+      tone(ctx, master, melodyNote * 2, time + beatDuration * 0.25, beatDuration * 0.2, 'triangle', 0.05);
     }
   };
 
