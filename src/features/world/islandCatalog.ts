@@ -1,0 +1,55 @@
+/**
+ * 島嶼目錄的單一來源。
+ *
+ * 護照、快速導覽與分類加總一律從 `islands.ts` 的實際清單計算，
+ * 不再各自寫死數字；新增島嶼時只要補上 `islands.ts` 與必要的
+ * `islandBridges`，所有分母就會同步更新。
+ */
+import { islandBridges, islands } from '../../data/islands';
+import type { Island } from '../../types';
+
+export type IslandRegion = Island['region'];
+
+export const ISLAND_REGION_ORDER: readonly IslandRegion[] = ['foundation', 'semantic', 'culture', 'secret'] as const;
+
+export const ISLAND_REGION_LABELS: Record<IslandRegion, { label: string; kana: string; note: string }> = {
+  foundation: { label: '基礎聚落', kana: 'きそ', note: '五十音、助詞、動詞與形容詞的起點四島。' },
+  semantic: { label: '語意群島', kana: 'いみ', note: '因果、逆接、時間、敬語一路到 N1 試煉的語感航線。' },
+  culture: { label: '文化探索群島', kana: 'ぶんか', note: '地理、神社、工藝與知識之島，從風景走進生活文化。' },
+  secret: { label: '特別秘境與舞台島', kana: 'ひみつ', note: '無橋可達，只能透過港口傳送陣前往的舞台。' },
+};
+
+const bridgedIslandIds = new Set(islandBridges.flat());
+
+/** 島嶼總數：護照與所有分母的唯一來源。 */
+export const ISLAND_TOTAL = islands.length;
+
+export function islandCountByRegion(region: IslandRegion): number {
+  return islands.filter((island) => island.region === region).length;
+}
+
+/** 分類數量；四類加總必定等於 `ISLAND_TOTAL`。 */
+export const ISLAND_REGION_COUNTS: Record<IslandRegion, number> = ISLAND_REGION_ORDER.reduce(
+  (counts, region) => ({ ...counts, [region]: islandCountByRegion(region) }),
+  {} as Record<IslandRegion, number>,
+);
+
+/** 島嶼是否有木橋與其他島相連；知識之島等無橋島嶼回傳 false。 */
+export function islandHasBridge(islandId: string): boolean {
+  return bridgedIslandIds.has(islandId);
+}
+
+export function islandsWithoutBridge(): Island[] {
+  return islands.filter((island) => !bridgedIslandIds.has(island.id));
+}
+
+/** 快速導覽與護照使用的分組；空分類不會出現在畫面上。 */
+export function islandCatalogGroups(): { id: IslandRegion; label: string; items: Island[] }[] {
+  return ISLAND_REGION_ORDER
+    .map((region) => ({
+      id: region,
+      label: ISLAND_REGION_LABELS[region].label,
+      items: islands.filter((island) => island.region === region),
+    }))
+    .filter((group) => group.items.length > 0);
+}

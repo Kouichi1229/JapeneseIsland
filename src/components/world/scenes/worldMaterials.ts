@@ -1,6 +1,7 @@
 'use client';
 
 import * as THREE from 'three';
+import { KNOWLEDGE_MATERIALS } from './landmarks/knowledge/materials';
 
 /* ------------------------------------------------------------------ *
  * 京都島（五十音初心島）：東北千本鳥居、西北八坂塔、西南町家老街
@@ -38,4 +39,5 @@ export const KANA_NOREN: Record<string, THREE.MeshStandardMaterial> = {
 export const WORLD_SHARED_MATERIALS: ReadonlySet<THREE.Material> = new Set<THREE.Material>([
   ...Object.values(KANA_MATERIALS),
   ...Object.values(KANA_NOREN),
+  ...Object.values(KNOWLEDGE_MATERIALS),
 ]);

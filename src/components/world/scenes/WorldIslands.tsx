@@ -104,9 +104,11 @@ export type IslandViewProps = {
   locked?: boolean;
   /** 單島觀光模式：文化島地標使用可步行的戶外場景版本 */
   walkMode?: boolean;
+  /** 知識之島：點擊樓門或主殿開啟分潤書櫃 */
+  onOpenKnowledgeShop?: () => void;
 };
 
-export function IslandView({ item, index = 0, onTravel, theme, completion = 0, dailyBottleVisible = false, onOpenBottle, npcConversation = null, onNpcSpeak, onPetInteract, visitedSpotIds = [], onVisitSpot, modalOpen = false, shop, onOpenShop, mobile = false, positionOverride, float = true, showLabel = true, onGroundClick, onEnterWalk, onEnterKyotoSlope, nightGlow = false, locked = false, walkMode = false }: IslandViewProps) {
+export function IslandView({ item, index = 0, onTravel, theme, completion = 0, dailyBottleVisible = false, onOpenBottle, npcConversation = null, onNpcSpeak, onPetInteract, visitedSpotIds = [], onVisitSpot, modalOpen = false, shop, onOpenShop, mobile = false, positionOverride, float = true, showLabel = true, onGroundClick, onEnterWalk, onEnterKyotoSlope, nightGlow = false, locked = false, walkMode = false, onOpenKnowledgeShop }: IslandViewProps) {
   const root = useRef<THREE.Group>(null);
   const [hover, setHover] = useState(false);
   const [x, y, z] = positionOverride ?? item.position;
@@ -152,7 +154,7 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
     {item.hidden && item.landmarkType !== 'energy-dome' && <SecretCloudHalo radius={radius} unlocked={!locked} />}
     {item.landmarkType !== 'energy-dome' && <SeasonalLandscaping season={item.season} radius={radius} spots={spots} night={night} groundDetail={item.id === 'keigo-island' ? 4 : 14} avoid={item.id === 'voice-island' ? BEPPU_SEASONAL_AVOID : undefined} treeAvoid={item.landmarkType === 'fuji-shrine' ? FUJI_MIHO_MATSUBARA.treeAvoid : undefined} />}
     {/* 別府島的步道、池畔與溪谷全部由地標自繪，不再疊加通用造景水池。 */}
-    {item.landmarkType !== 'shrine-goshuin' && item.landmarkType !== 'japan-map' && item.landmarkType !== 'fuji-shrine' && !['kana-island', 'keigo-island', 'conjecture-island', 'voice-island'].includes(item.id) && <IslandPathwork radius={radius} spots={spots} naturalSpotIds={natural ? naturalSpotSet : NATURAL_SPOT_IDS} />}
+    {item.landmarkType !== 'shrine-goshuin' && item.landmarkType !== 'japan-map' && item.landmarkType !== 'fuji-shrine' && item.landmarkType !== 'knowledge-island' && !['kana-island', 'keigo-island', 'conjecture-island', 'voice-island'].includes(item.id) && <IslandPathwork radius={radius} spots={spots} naturalSpotIds={natural ? naturalSpotSet : NATURAL_SPOT_IDS} />}
     {spots.map((spot) => {
       if (spot.id === 'particle-spot-2') {
         return <group key={spot.id}>
@@ -182,6 +184,11 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
         // 若跟著 getCraftsTerrainHeight 抬高，直徑 4.8 單位的圓形石板地會浮在半空。
         return <SpotLandmarkMesh key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => tapVisit(spot)} groundY={ISLAND_SURFACE_Y} districtRadius={1.35} />;
       }
+      if (item.landmarkType === 'knowledge-island') {
+        // 樓門、主殿、太鼓橋與紫藤花架的實景全部由知識之島地標提供，
+        // 打卡點只標示位置，避免通用鳥居或石碑疊在朱紅樓門上。
+        return <ThemedSpotMarker key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => tapVisit(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])} />;
+      }
       if (item.landmarkType === 'fuji-shrine') {
         // 淺間大社、白絲瀑布與山頂奧宮的實景全部由富士山島地標提供，
         // 打卡點只標示位置，島上不再出現重複的迷你紅鳥居與黑色方塊碑。
@@ -196,7 +203,7 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
       <pointLight position={[0, 2.4, radius * 0.32]} color={NIGHT_AMBER} intensity={2.6} distance={radius * 1.6} decay={1.7} />
       {shopSpot && <pointLight position={[shopSpot[0], 1.35, shopSpot[1]]} color={NIGHT_AMBER} intensity={1.8} distance={radius * 0.9} decay={1.7} />}
     </>}
-    <Landmark item={item} theme={theme} walkMode={walkMode} />
+    <Landmark item={item} theme={theme} walkMode={walkMode} modalOpen={modalOpen} onOpenKnowledgeShop={onOpenKnowledgeShop} />
     {!walkMode && entranceTorii && <Torii position={[0, 0.58, radius * 0.72]} scale={1.05} />}
     {/* 傳送光圈只在「登島觀光漫遊」的京都島內出現：先逛千本鳥居與十石舟，再走進光圈進入二年坂沙盒 */}
     {walkMode && item.id === 'kana-island' && onEnterKyotoSlope && <KyotoSlopePortal modalOpen={modalOpen} onEnter={onEnterKyotoSlope} />}

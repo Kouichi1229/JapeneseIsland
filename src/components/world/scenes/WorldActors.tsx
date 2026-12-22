@@ -32,6 +32,7 @@ export const NPC_LINES: Record<string, string[]> = {
   'particle-island': ['いらっしゃい！場所の動作なら「で」、到着点なら「に」が基本だよ。', '助詞は文の主役や視点を決める小さな道しるべです。'],
   'reason-island': ['いらっしゃい！「から」は主觀、「ので」は較委婉的理由表達。', '「ゆえに」は書面語；「ばかりに」常帶有後悔的語氣喔。'],
   'keigo-island': ['ようこそ！對方的動作用尊敬語，自己的動作用謙讓語。', '商務場合先確認動作主體，再選擇敬語形式。'],
+  'knowledge-island': ['歡迎來到知識之島，知識就是力量 ／ 知識は力なり！'],
 };
 
 export const TOWN_NPC_LOOKS: Record<'miko' | 'villager', CharacterAppearance> = {

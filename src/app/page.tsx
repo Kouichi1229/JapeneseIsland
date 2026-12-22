@@ -61,12 +61,14 @@ import { readRouteCtaDismissedDate, writeRouteCtaDismissedDate } from '../featur
 import { selectNextRouteIsland } from '../features/onboarding/selectors/nextRouteIsland';
 import type { OnboardingAnswers } from '../features/onboarding/types';
 import { LATEST_CHANGELOG_VERSION } from '../data/changelog';
+import { ISLAND_REGION_COUNTS, ISLAND_TOTAL, islandCatalogGroups } from '../features/world/islandCatalog';
+import KnowledgeShopModal from '../components/island/KnowledgeShopModal';
 import qChallenge from '../data/quizzes/n1-challenge-island';
 
 const labels: Record<WorldTheme, string> = { day: '晴朗白天', sunset: '橘紅黃昏', night: '星空夜晚' };
 const themeIcons: Record<WorldTheme, GameIconName> = { day: 'sun', sunset: 'sunset', night: 'moon' };
 const next: Record<WorldTheme, WorldTheme> = { day: 'sunset', sunset: 'night', night: 'day' };
-type NavFilter = 'all' | 'foundation' | 'semantic' | 'culture';
+type NavFilter = 'all' | 'foundation' | 'semantic' | 'culture' | 'secret';
 
 type DailyState = { lastOpenedDate: string; streak: number; claimedDate: string; exp: number; stamps: number };
 type DailyQuestion = { prompt: string; options: string[]; answer: string; explanation: string };
@@ -86,7 +88,7 @@ const seasonIcon = { spring: 'flower', summer: 'leaf', autumn: 'maple', winter: 
 const DEV_ALL_UNLOCK_CODES = ['POKA-DEV-ALL', 'SUNNY2026'] as const;
 
 /** 地理島改由縣市資訊卡傳送、職人島沒有特產店、神社島的商店是社務所（御守），因此外部畫面不再顯示特產店入口。 */
-const ISLANDS_WITHOUT_EXTERNAL_SHOP = new Set(['japan-geography', 'traditional-crafts', 'shrine-goshuin']);
+const ISLANDS_WITHOUT_EXTERNAL_SHOP = new Set(['japan-geography', 'traditional-crafts', 'shrine-goshuin', 'knowledge-island']);
 
 function localDate(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -147,6 +149,7 @@ export default function Home() {
   const [walkContextLabel, setWalkContextLabel] = useState<string | null>(null);
   const [worldContextLabel, setWorldContextLabel] = useState<string | null>(null);
   const [shopIslandId, setShopIslandId] = useState<string | null>(null);
+  const [knowledgeShopOpen, setKnowledgeShopOpen] = useState(false);
   const [walkIslandId, setWalkIslandId] = useState<string | null>(null);
   const [kyotoSandboxOpen, setKyotoSandboxOpen] = useState(false);
   const [walkFade, setWalkFade] = useState<'idle' | 'enter' | 'leave'>('idle');
@@ -279,24 +282,18 @@ export default function Home() {
   const unlockedSet = useMemo(() => new Set(progress.unlockedCosmetics), [progress.unlockedCosmetics]);
   const current = islands.find((island) => island.id === selected);
   const navIslands = navFilter === 'all' ? islands : islands.filter((island) => island.region === navFilter);
-  const foundationCount = islands.filter((island) => island.region === 'foundation').length;
-  const semanticCount = islands.filter((island) => island.region === 'semantic').length;
-  const cultureCount = islands.filter((island) => island.region === 'culture').length;
   const shop = shopIslandId ? findIslandShop(shopIslandId) ?? null : null;
-  const landscapePortalGroups = useMemo(() => {
-    const groups = [
-      { id: 'foundation', label: '基礎文法島', items: islands.filter((island) => island.region === 'foundation') },
-      { id: 'semantic', label: '語意文法島', items: islands.filter((island) => island.region === 'semantic') },
-      { id: 'culture', label: '文化三島', items: islands.filter((island) => island.region === 'culture') },
-      { id: 'secret', label: '秘境與特殊航道', items: islands.filter((island) => island.region === 'secret' && !isIslandLocked(island)) },
-    ];
-    return groups.filter((group) => group.items.length > 0);
-  }, [isIslandLocked]);
+  const landscapePortalGroups = useMemo(() => islandCatalogGroups()
+    .map((group) => ({
+      ...group,
+      items: group.id === 'secret' ? group.items.filter((island) => !isIslandLocked(island)) : group.items,
+    }))
+    .filter((group) => group.items.length > 0), [isIslandLocked]);
   const walkIsland = walkIslandId ? islands.find((island) => island.id === walkIslandId) ?? null : null;
   const isWalking = Boolean(walkIsland || kyotoSandboxOpen);
   const walkVisitedCount = walkIsland ? walkIsland.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length : 0;
   const question = dailyQuestions[dailyIndex(today || localDate())];
-  const overlayOpen = dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || onboardingOpen || installHintOpen || devCodeOpen || Boolean(shopIslandId) || Boolean(walkShrineModal) || karutaActive;
+  const overlayOpen = dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || onboardingOpen || installHintOpen || devCodeOpen || Boolean(shopIslandId) || Boolean(walkShrineModal) || knowledgeShopOpen || karutaActive;
   const omikujiCanFreeDraw = progress.omikujiLastFreeDate !== localDate();
   const worldFrameloop = overlayOpen || mobilePassportOpen || pageHidden ? 'never' : 'always';
   const walkFrameloop = overlayOpen || mobilePassportOpen || pageHidden ? 'never' : 'always';
@@ -446,13 +443,19 @@ export default function Home() {
 
   const completionByIsland = useMemo(() => Object.fromEntries(islands.map((island) => {
     const total = ISLAND_TOTALS[island.id];
+    if (!total) {
+      // 知識之島沒有文法題庫，以景點打卡完成度計算；其他無題庫島嶼維持原顯示。
+      if (island.landmarkType !== 'knowledge-island') return [island.id, 0];
+      const done = island.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length;
+      return [island.id, island.spots.length ? Math.round((done / island.spots.length) * 100) : 0];
+    }
     const grammarPrefix = island.id.replace(/-island$/, '');
     const grammarDone = progress.completedGrammarIds.filter((id) => id.startsWith(`${grammarPrefix}-`)).length;
-    const quizDone = total ? progress.completedQuizIds.filter((id) => id.startsWith(total.quizPrefix)).length : 0;
-    const value = total ? Math.floor(((Math.min(grammarDone, total.grammar) / total.grammar) + (Math.min(quizDone, total.quizzes) / total.quizzes)) * 50) : 0;
+    const quizDone = progress.completedQuizIds.filter((id) => id.startsWith(total.quizPrefix)).length;
+    const value = Math.floor(((Math.min(grammarDone, total.grammar) / total.grammar) + (Math.min(quizDone, total.quizzes) / total.quizzes)) * 50);
     const percent = value >= 100 ? 100 : (value === 0 && visited.includes(island.id) ? 1 : value);
     return [island.id, Math.min(100, percent)];
-  })), [progress.completedGrammarIds, progress.completedQuizIds, visited]);
+  })), [progress.completedGrammarIds, progress.completedQuizIds, visited, visitedSpotIds]);
 
   // 地理島資訊卡的「前往特產店」以 /?shop=<islandId> 深連結開啟既有 ShopModal，
   // 不新增第二套商店 registry；讀取後立即清掉 query，重新整理不會重複彈窗。
@@ -961,7 +964,7 @@ export default function Home() {
             <span className="passport-brand-tagline">陪你日語旅行成長</span>
           </strong>
           <div className="passport-level">冒險者護照 <span>Lv.{level} · {title}</span></div>
-          <div className="passport-stats"><span className="inline-flex items-center gap-1"><GameIcon name="flame" size={14} />連續 {daily.streak} 天</span><span className="inline-flex items-center gap-1"><GameIcon name="coin" size={14} />{progress.coins} 金幣</span><span className="inline-flex items-center gap-1"><GameIcon name="island" size={14} />制霸 {litIslands} / {islands.filter((island) => !island.hidden && ISLAND_TOTALS[island.id]).length}</span></div>
+          <div className="passport-stats"><span className="inline-flex items-center gap-1"><GameIcon name="flame" size={14} />連續 {daily.streak} 天</span><span className="inline-flex items-center gap-1"><GameIcon name="coin" size={14} />{progress.coins} 金幣</span><span className="inline-flex items-center gap-1"><GameIcon name="island" size={14} />制霸 {litIslands} / {ISLAND_TOTAL}</span></div>
           <div className="passport-actions">
             <button className="passport-daily-button" onClick={() => { select('particle-island'); openDaily(); }}><GameIcon name="bottle" size={14} /> 今日漂流瓶{!bottleAvailable && ' · 已領取'}</button>
             <button className="customizer-open-button" onClick={() => setCustomizerOpen(true)}><GameIcon name="shirt" size={14} /> 裝扮小人 ({progress.unlockedCosmetics.length}/{COSMETIC_ITEMS.length})</button>
@@ -1045,7 +1048,7 @@ export default function Home() {
           </div>)}
           <button type="button" className="secret-unlock-button" onClick={openQuickUnlock}><GameIcon name="bottle" size={14} /> 前往快速解鎖</button>
         </div>}
-        <p>{current.region === 'foundation' ? '基礎根基群島' : current.region === 'secret' ? <><GameIcon name="flower" size={13} /> 海外秘境 · 無橋島嶼</> : current.region === 'culture' ? <><GameIcon name="castle" size={13} /> 文化探索群島 · 地理／神社／工藝</> : '語意與痛點群島'} · {completionByIsland[current.id] ?? 0}% 已點亮</p>
+        <p>{current.region === 'foundation' ? '基礎根基群島' : current.region === 'secret' ? <><GameIcon name="flower" size={13} /> 海外秘境 · 無橋島嶼</> : current.region === 'culture' ? <><GameIcon name="castle" size={13} /> 文化探索群島 · 地理／神社／工藝／知識之島</> : '語意與痛點群島'} · {completionByIsland[current.id] ?? 0}% 已點亮</p>
         <div className="preview-actions">
           <button type="button" className="preview-walk-button" disabled={isIslandLocked(current)} onClick={() => enterWalk(current.id)}>{isIslandLocked(current) ? <><GameIcon name="lock" size={15} /> 尚未解鎖秘境</> : current.id === KARAOKE_ISLAND_ID ? <><GameIcon name="mic" size={15} /> 登島進入 Disco 舞廳</> : <><GameIcon name="hiker" size={15} /> 登島觀光漫遊</>}</button>
           {!current.hidden && <Link href={`/island/${current.id}`}><button className="panel inline-flex items-center gap-1.5"><GameIcon name="book" size={15} />開始學習（文法／測驗）</button></Link>}
@@ -1059,10 +1062,11 @@ export default function Home() {
       ) : (
         <div className="quick-nav-bar max-[767px]:flex-wrap">
           <div className="quick-nav-filters max-[767px]:!basis-full max-[767px]:!border-r-0" role="group" aria-label="群島分類">
-            <button className={`quick-nav-filter ${navFilter === 'all' ? 'active' : ''}`} onClick={() => setNavFilter('all')}>全部 ({islands.length})</button>
-            <button className={`quick-nav-filter ${navFilter === 'foundation' ? 'active' : ''}`} onClick={() => setNavFilter('foundation')}><GameIcon name="sprout" size={13} /> 基礎 {foundationCount}</button>
-            <button className={`quick-nav-filter ${navFilter === 'semantic' ? 'active' : ''}`} onClick={() => setNavFilter('semantic')}><GameIcon name="flower" size={13} /> 語意 {semanticCount}</button>
-            {cultureCount > 0 && <button className={`quick-nav-filter ${navFilter === 'culture' ? 'active' : ''}`} onClick={() => setNavFilter('culture')}><GameIcon name="castle" size={13} /> 文化 {cultureCount}</button>}
+            <button className={`quick-nav-filter ${navFilter === 'all' ? 'active' : ''}`} onClick={() => setNavFilter('all')}>全部 ({ISLAND_TOTAL})</button>
+            <button className={`quick-nav-filter ${navFilter === 'foundation' ? 'active' : ''}`} onClick={() => setNavFilter('foundation')}><GameIcon name="sprout" size={13} /> 基礎 {ISLAND_REGION_COUNTS.foundation}</button>
+            <button className={`quick-nav-filter ${navFilter === 'semantic' ? 'active' : ''}`} onClick={() => setNavFilter('semantic')}><GameIcon name="flower" size={13} /> 語意 {ISLAND_REGION_COUNTS.semantic}</button>
+            {ISLAND_REGION_COUNTS.culture > 0 && <button className={`quick-nav-filter ${navFilter === 'culture' ? 'active' : ''}`} onClick={() => setNavFilter('culture')}><GameIcon name="castle" size={13} /> 文化 {ISLAND_REGION_COUNTS.culture}</button>}
+            {ISLAND_REGION_COUNTS.secret > 0 && <button className={`quick-nav-filter ${navFilter === 'secret' ? 'active' : ''}`} onClick={() => setNavFilter('secret')}><GameIcon name="sparkle" size={13} /> 秘境 {ISLAND_REGION_COUNTS.secret}</button>}
             <button type="button" className="quick-nav-collapse quick-nav-collapse-inline" onClick={() => setNavCollapsed(true)} aria-label="隱藏群島快速導覽"><GameIcon name="chevronDown" size={13} /></button>
           </div>
           <button
@@ -1128,6 +1132,7 @@ export default function Home() {
           onOpenEmaWish={openWalkEmaWish}
           onOpenOmikuji={openWalkOmikuji}
           onOpenOmamori={openWalkOmamori}
+          onOpenKnowledgeShop={() => setKnowledgeShopOpen(true)}
           onEnterKyotoSlope={enterKyotoSandbox}
           treasureDate={treasureDate}
           collectedTreasureIds={collectedTreasureIds}
@@ -1144,12 +1149,14 @@ export default function Home() {
         <div className="walk-spot-chips">{walkIsland.spots.map((spot) => <span key={spot.id} className={`walk-spot-chip ${visitedSpotIds.includes(spot.id) ? 'done' : ''}`}>{visitedSpotIds.includes(spot.id) ? <GameIcon name="check" size={14} /> : <GameIcon name="pin" size={14} />} {spot.name}</span>)}</div>
         <div className="walk-hud-actions">
           <button type="button" className="walk-back-button" onClick={exitWalk}><GameIcon name="map" size={14} /> 返回群島總覽</button>
-          {walkIsland.id === 'shrine-goshuin'
-            ? <button type="button" className="walk-shop-button walk-shamusho-button" onClick={openWalkOmamori} title="御守授與處" aria-label="社務所・御守授與處"><GameIcon name="torii" size={14} /> 社務所</button>
-            : ISLANDS_WITHOUT_EXTERNAL_SHOP.has(walkIsland.id)
-              ? null
-              : <button type="button" className="walk-shop-button" onClick={() => setShopIslandId(walkIsland.id)}><GameIcon name="shop" size={14} /> 特產店</button>}
-          <Link className="walk-learn-link" href={`/island/${walkIsland.id}`}><GameIcon name="book" size={14} /> 開始學習</Link>
+          {walkIsland.id === 'knowledge-island'
+            ? <button type="button" className="walk-shop-button" onClick={() => setKnowledgeShopOpen(true)}><GameIcon name="book" size={14} /> 知識書櫃</button>
+            : walkIsland.id === 'shrine-goshuin'
+              ? <button type="button" className="walk-shop-button walk-shamusho-button" onClick={openWalkOmamori} title="御守授與處" aria-label="社務所・御守授與處"><GameIcon name="torii" size={14} /> 社務所</button>
+              : ISLANDS_WITHOUT_EXTERNAL_SHOP.has(walkIsland.id)
+                ? null
+                : <button type="button" className="walk-shop-button" onClick={() => setShopIslandId(walkIsland.id)}><GameIcon name="shop" size={14} /> 特產店</button>}
+          {walkIsland.id !== 'knowledge-island' && <Link className="walk-learn-link" href={`/island/${walkIsland.id}`}><GameIcon name="book" size={14} /> 開始學習</Link>}
         </div>
         {npcMessage && <p className="walk-npc-tip"><GameIcon name="face" size={14} /> {npcMessage}</p>}
       </div>
@@ -1278,7 +1285,7 @@ export default function Home() {
                   <strong>{island.name}</strong>
                   <span className="portal-pct">{locked ? '秘境' : '已解鎖'}</span>
                 </div>
-                <small>{locked ? '無橋海外水域 · 達成任一條件即可開啟航道' : karaoke ? '高空座標 y=18 · 預設開放的傳送航道' : '傳送陣已連線，可傳送前往四季運河'}</small>
+                <small>{locked ? '無橋海外水域 · 達成任一條件即可開啟航道' : karaoke ? '高空座標 y=18 · 預設開放的傳送航道' : island.id === 'knowledge-island' ? '無橋海上學問之神島 · 天滿宮紫藤太鼓橋與知識書櫃' : '傳送陣已連線，可傳送前往四季運河'}</small>
                 {locked && <div className="secret-conditions">
                   {secretStatus.conditions.map((condition) => <div key={condition.id} className={`secret-condition ${condition.done ? 'done' : ''}`}>
                     <span>{condition.done ? <GameIcon name="check" size={14} /> : <GameIcon name="checkbox" size={14} />} {condition.label}<em>{condition.hint}</em></span>
@@ -1397,6 +1404,8 @@ export default function Home() {
       onBuySouvenir={purchaseSouvenir}
       onEquip={equipShopCosmetic}
     />
+
+    <KnowledgeShopModal open={knowledgeShopOpen} onClose={() => setKnowledgeShopOpen(false)} />
 
     {walkShrineModal === 'omamori' && <OmamoriShopModal
       coins={progress.coins}

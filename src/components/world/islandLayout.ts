@@ -1,4 +1,27 @@
 import type { Island, IslandSeason, IslandSpot } from '../../types';
+import {
+  KNOWLEDGE_NPC_POSITION,
+  KNOWLEDGE_SPOT_OFFSETS,
+  getKnowledgeTerrainHeight,
+  knowledgeIslandObstacles,
+} from './knowledgeIslandLayout';
+
+export {
+  KNOWLEDGE_BRIDGE,
+  KNOWLEDGE_EMA_RACKS,
+  KNOWLEDGE_GATE,
+  KNOWLEDGE_HALL,
+  KNOWLEDGE_NPC_POSITION,
+  KNOWLEDGE_OX,
+  KNOWLEDGE_PLUM_TREES,
+  KNOWLEDGE_POND,
+  KNOWLEDGE_SHELF_SPOTS,
+  KNOWLEDGE_SPOT_OFFSETS,
+  KNOWLEDGE_SURFACE_Y,
+  KNOWLEDGE_WISTERIA,
+  getKnowledgeTerrainHeight,
+  knowledgeBridgeDeckY,
+} from './knowledgeIslandLayout';
 
 export const SEASON_STYLE = {
   spring: { grass: '#9bbf83', rim: '#d7b3b4', flower: '#edacc0', icon: '🌸', label: '春' },
@@ -1066,6 +1089,8 @@ const THEMED_SPOT_OFFSETS: Record<string, Record<string, [number, number]>> = {
     'craft-spot-2': [0, 0.4],
     'craft-spot-3': [6.1, 6.5],
   },
+  // 知識之島：樓門前、主殿前與太鼓橋橋面，與 3D 實景和碰撞箱共用座標。
+  'knowledge-island': KNOWLEDGE_SPOT_OFFSETS,
 };
 
 /** 京都島與福井／大分兩島的打卡點改用島上實際景點座標；其餘島嶼直接回傳原始資料。 */
@@ -1261,6 +1286,7 @@ export function islandGroundHeight(island: Island, x: number, z: number): number
   if (island.id === 'conjecture-island') return getOdaibaTerrainHeight(x, z);
   if (island.landmarkType === 'shrine-goshuin') return getShrineTerrainHeight(x, z);
   if (island.landmarkType === 'craft-workshops') return getCraftsTerrainHeight(x, z);
+  if (island.landmarkType === 'knowledge-island') return getKnowledgeTerrainHeight(x, z, ISLAND_SURFACE_Y);
   return ISLAND_SURFACE_Y;
 }
 
@@ -1293,6 +1319,7 @@ export function islandNpcPosition(radius: number, island?: Island): [number, num
   if (island?.id === 'reason-island') return [FUKUI_GUIDE_POSITION[0], FUKUI_GUIDE_POSITION[1]];
   // 金澤島的導覽巫女站到鼓門左側，不擋住中央迎賓通道。
   if (island?.id === 'keigo-island') return [KANAZAWA_GUIDE_POSITION[0], KANAZAWA_GUIDE_POSITION[1]];
+  if (island?.landmarkType === 'knowledge-island') return [KNOWLEDGE_NPC_POSITION[0], KNOWLEDGE_NPC_POSITION[1]];
   return [0, radius * 0.5];
 }
 
@@ -1362,7 +1389,8 @@ export function islandObstacles(island: Island, includeSpots = false, walkMode =
     return kanaIslandObstacles(island, includeSpots);
   }
   const [shopX, shopZ] = islandShopPosition(radius, island);
-  obstacles.push({ x: shopX, z: shopZ, radius: 0.42 });
+  // 知識之島沒有特產店，不留下看不見的店鋪碰撞。
+  if (island.landmarkType !== 'knowledge-island') obstacles.push({ x: shopX, z: shopZ, radius: 0.42 });
   for (const tree of treeLayout(radius, resolveIslandSpots(island))) obstacles.push({ x: tree.x, z: tree.z, radius: 0.26 });
   if (island.landmarkType === 'shrine-goshuin') {
     // 中央改為可步行的石階山丘；只阻擋山頂拜殿本體，讓角色能走到賽錢箱前參拜。
@@ -1377,6 +1405,9 @@ export function islandObstacles(island: Island, includeSpots = false, walkMode =
   } else if (island.landmarkType === 'craft-workshops') {
     // 石階與基壇保持可步行，只阻擋三棟工坊本體，讓角色能走到店門口。
     for (const workshop of CRAFTS_WORKSHOP_OBSTACLES) obstacles.push(workshop);
+  } else if (island.landmarkType === 'knowledge-island') {
+    // 樓門中央通道、紫藤花架與太鼓橋橋面保持可步行，只阻擋柱列、主殿與池水。
+    for (const obstacle of knowledgeIslandObstacles()) obstacles.push(obstacle);
   } else if (island.id === 'reason-island') {
     // 博物館巨蛋、暴龍雕像與東尋坊岩柱各自獨立，平台與斜坡保持可步行。
     for (const obstacle of FUKUI_OBSTACLES) obstacles.push(obstacle);
