@@ -3629,3 +3629,7 @@
 .paper-plane-stack .verb-dojo-choices button{padding:6px 2px;font-size:1.05rem;min-height:44px}
 .paper-plane-stack .verb-dojo-feedback{display:none}
 }
+@media (orientation:landscape) and (max-height:520px){
+.paper-plane-stack .dojo-target-hud{transform:scale(.6);transform-origin:top center}
+.paper-plane-stack .verb-dojo-stage{height:40dvh}
+}
