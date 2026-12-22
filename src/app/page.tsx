@@ -61,7 +61,7 @@ import { readRouteCtaDismissedDate, writeRouteCtaDismissedDate } from '../featur
 import { selectNextRouteIsland } from '../features/onboarding/selectors/nextRouteIsland';
 import type { OnboardingAnswers } from '../features/onboarding/types';
 import { LATEST_CHANGELOG_VERSION } from '../data/changelog';
-import { ISLAND_REGION_COUNTS, ISLAND_TOTAL, islandCatalogGroups } from '../features/world/islandCatalog';
+import { ISLAND_REGION_COUNTS, ISLAND_TOTAL, PASSPORT_TOTAL, islandCatalogGroups } from '../features/world/islandCatalog';
 import KnowledgeShopModal from '../components/island/KnowledgeShopModal';
 import qChallenge from '../data/quizzes/n1-challenge-island';
 
@@ -964,7 +964,7 @@ export default function Home() {
             <span className="passport-brand-tagline">陪你日語旅行成長</span>
           </strong>
           <div className="passport-level">冒險者護照 <span>Lv.{level} · {title}</span></div>
-          <div className="passport-stats"><span className="inline-flex items-center gap-1"><GameIcon name="flame" size={14} />連續 {daily.streak} 天</span><span className="inline-flex items-center gap-1"><GameIcon name="coin" size={14} />{progress.coins} 金幣</span><span className="inline-flex items-center gap-1"><GameIcon name="island" size={14} />制霸 {litIslands} / {ISLAND_TOTAL}</span></div>
+          <div className="passport-stats"><span className="inline-flex items-center gap-1"><GameIcon name="flame" size={14} />連續 {daily.streak} 天</span><span className="inline-flex items-center gap-1"><GameIcon name="coin" size={14} />{progress.coins} 金幣</span><span className="inline-flex items-center gap-1"><GameIcon name="island" size={14} />制霸 {litIslands} / {PASSPORT_TOTAL}</span></div>
           <div className="passport-actions">
             <button className="passport-daily-button" onClick={() => { select('particle-island'); openDaily(); }}><GameIcon name="bottle" size={14} /> 今日漂流瓶{!bottleAvailable && ' · 已領取'}</button>
             <button className="customizer-open-button" onClick={() => setCustomizerOpen(true)}><GameIcon name="shirt" size={14} /> 裝扮小人 ({progress.unlockedCosmetics.length}/{COSMETIC_ITEMS.length})</button>

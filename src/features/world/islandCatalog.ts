@@ -6,6 +6,7 @@
  * `islandBridges`，所有分母就會同步更新。
  */
 import { islandBridges, islands } from '../../data/islands';
+import { ISLAND_TOTALS } from '../../data/cosmetics';
 import type { Island } from '../../types';
 
 export type IslandRegion = Island['region'];
@@ -21,8 +22,11 @@ export const ISLAND_REGION_LABELS: Record<IslandRegion, { label: string; kana: s
 
 const bridgedIslandIds = new Set(islandBridges.flat());
 
-/** 島嶼總數：護照與所有分母的唯一來源。 */
+/** 島嶼總數：快速導覽與分類加總的分母。 */
 export const ISLAND_TOTAL = islands.length;
+
+/** 護照制霸分母：只有能點亮的島（有題庫或可打卡）才算，永遠達得到。 */
+export const PASSPORT_TOTAL = islands.filter((i) => !i.hidden && ISLAND_TOTALS[i.id]).length + islands.filter((i) => i.id === 'knowledge-island').length;
 
 export function islandCountByRegion(region: IslandRegion): number {
   return islands.filter((island) => island.region === region).length;
