@@ -1470,10 +1470,10 @@ export const karaokeSongs: KaraokeSong[] = [
       },
       {
         startTime: 52.3,
-        endTime: 65,
-        jp: 'あなたって手(て)も握(にぎ)らない I will follow you',
-        kana: 'あなたっててもにぎらないあいうぃるふぉろうゆー',
-        zh: '你卻連手也不牽，I will follow you',
+        endTime: 58.05,
+        jp: 'あなたって手(て)も握(にぎ)らない',
+        kana: 'あなたっててもにぎらない',
+        zh: '你卻連手也不牽',
         beats: 4,
         words: [
           { jp: 'あなた', kana: 'あなた', meaningZh: '你' },
@@ -1481,7 +1481,51 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
         capsules: [
           { term: '〜って', reading: 'って', level: 'N4', explanation: '口語的主題提示，等同「は」：あなたって＝你啊…。', grammarId: 'particle-1' },
-          { term: 'I will follow you', reading: 'あいうぃるふぉろうゆー', level: 'N4', explanation: '英文歌詞「我會跟著你」，整句當成外來語記住就好。' },
+        ],
+      },
+      {
+        startTime: 58.2,
+        endTime: 65.15,
+        jp: 'あなたについて行(い)きたい',
+        kana: 'あなたについていきたい',
+        zh: '我想跟著你走',
+        beats: 4,
+        words: [
+          { jp: 'ついて', kana: 'ついて', meaningZh: '跟隨' },
+          { jp: '行きたい', kana: 'いきたい', meaningZh: '想去' },
+        ],
+        capsules: [
+          { term: '〜たい', reading: 'たい', level: 'N5', explanation: '表示想做某事：行きたい＝想去。', grammarId: 'verb-4' },
+        ],
+      },
+      {
+        startTime: 65.3,
+        endTime: 73.85,
+        jp: 'ほろ苦(にが)いけど素敵(すてき)な人(ひと)だから',
+        kana: 'ほろにがいけどすてきなひとだから',
+        zh: '雖然有點苦澀，但你是個很棒的人',
+        beats: 4,
+        words: [
+          { jp: '素敵', kana: 'すてき', meaningZh: '很棒、美好' },
+          { jp: 'だから', kana: 'だから', meaningZh: '所以、因為' },
+        ],
+        capsules: [
+          { term: '〜から', reading: 'から', level: 'N5', explanation: '表示理由：素敵な人だから＝因為你是個很棒的人。', grammarId: 'reason-1' },
+        ],
+      },
+      {
+        startTime: 74,
+        endTime: 82,
+        jp: '心(こころ)の岸(きし)に咲(さ)いた赤(あか)いスイートピー',
+        kana: 'こころのきしにさいたあかいすいーとぴー',
+        zh: '開在心岸邊的紅色香豌豆花',
+        beats: 4,
+        words: [
+          { jp: '心', kana: 'こころ', meaningZh: '心' },
+          { jp: '咲いた', kana: 'さいた', meaningZh: '開花了' },
+        ],
+        capsules: [
+          { term: '〜に咲いた', reading: 'にさいた', level: 'N5', explanation: '表示開花的位置：岸に咲いた＝開在岸邊。', grammarId: 'particle-3' },
         ],
       },
     ],
