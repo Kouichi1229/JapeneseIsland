@@ -71,7 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <ul>
                 <li>
                   <a href="https://github.com/jkindrix/japanese-language-data" target="_blank" rel="noreferrer noopener">jkindrix/japanese-language-data</a>
-                  {' '}— MIT License：動詞與形容詞活用表，用於《動詞歌牌道場》題庫。
+                  {' '}— CC BY-SA 4.0：動詞與形容詞活用表，用於《動詞歌牌道場》題庫。
                 </li>
                 <li>
                   <a href="https://github.com/evanclan/OpenJLPT" target="_blank" rel="noreferrer noopener">evanclan/OpenJLPT</a>
