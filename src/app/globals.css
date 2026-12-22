@@ -7,6 +7,7 @@
 @import '../styles/layout.css';
 @import '../styles/components.css';
 @import '../styles/games.css';
+@import '../styles/okinawa.css';
 @import '../styles/responsive.css';
 /* 英文版排版層：只作用於 html[lang="en"]／[data-locale="en"]，必須最後載入以覆寫中文基準樣式。 */
 @import '../styles/english.css';

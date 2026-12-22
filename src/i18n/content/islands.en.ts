@@ -241,6 +241,18 @@ export const islandEn: Record<string, IslandTranslation> = {
       'craft-spot-3': { name: 'Townhouse Sweets Shop', description: 'Behind lattice doors and a noren curtain, a glass case displays seasonal nerikiri sweets.' },
     },
   },
+  'okinawa-island': {
+    name: 'Okinawa Travel Island',
+    subtitle: 'Red tiles, shisa and hibiscus on a southern street',
+    description: 'A floating travel island in the south. Coral-stone walls, red-tile houses, roof shisa and hibiscus line a gentle slope, and villagers greet you in Okinawan-flavoured Japanese. Clear the customs, Yui Rail and guesthouse follow-along levels to add souvenirs to your travel handbook.',
+    landmarkName: 'Okinawa Red-Tile Street · Shisa & Hibiscus',
+    prefecture: 'Okinawa · Naha',
+    spots: {
+      'okinawa-spot-1': { name: 'Naha Airport · Customs', description: 'An immigration counter before a red-tile terminal; practise your passport and sightseeing purpose.' },
+      'okinawa-spot-2': { name: 'Yui Rail · Elevated Platform', description: 'A white monorail glides past the elevated platform while the attendant explains tickets and directions.' },
+      'okinawa-spot-3': { name: 'Red-Tile Guesthouse', description: 'A red-tile old house ringed by coral-stone walls, where the guesthouse grandma greets travellers under the eaves.' },
+    },
+  },
   'knowledge-island': {
     name: 'Knowledge Island · God of Learning',
     subtitle: 'Tenmangu’s wisteria drum bridge and a Japanese-learning bookshelf',

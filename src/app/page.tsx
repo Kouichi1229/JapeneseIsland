@@ -56,6 +56,7 @@ import {
 import { findIslandShop } from '../data/islandShops';
 import { OMIKUJI_COST } from '../data/culture/omikuji';
 import { useCultureProgress } from '../features/culture/hooks/useCultureProgress';
+import { useOkinawaProgress } from '../features/okinawa/hooks/useOkinawaProgress';
 import { useOnboardingRecommendation } from '../features/onboarding/hooks/useOnboardingRecommendation';
 import { readRouteCtaDismissedDate, writeRouteCtaDismissedDate } from '../features/onboarding/persistence/onboardingStorage';
 import { selectNextRouteIsland } from '../features/onboarding/selectors/nextRouteIsland';
@@ -275,6 +276,7 @@ export default function Home() {
   const { t, locale } = useI18n();
   const islands = useMemo(() => localizeIslands(baseIslands, locale), [locale]);
   const culture = useCultureProgress();
+  const okinawa = useOkinawaProgress();
   const isIslandLocked = useCallback(
     (island: Island) => Boolean(island.hidden) && !island.alwaysUnlocked && !secretUnlocked,
     [secretUnlocked],
@@ -1396,6 +1398,9 @@ export default function Home() {
       onDevAllUnlock={handleDevAllUnlock}
       devSnapshotAvailable={devSnapshotAvailable}
       onRestoreDevSnapshot={handleRestoreDevSnapshot}
+      okinawaUnlocked={okinawa.state.unlockedSouvenirIds}
+      equippedHandProp={okinawa.state.equippedHandProp}
+      onEquipHandProp={okinawa.equipHandProp}
     />
 
     <ShopModal

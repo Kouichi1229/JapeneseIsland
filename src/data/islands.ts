@@ -378,6 +378,26 @@ export const islands: Island[] = [
     ]
   },
   {
+    "id": "okinawa-island",
+    "name": "沖繩旅行島",
+    "region": "secret",
+    "subtitle": "紅瓦、石獅子與扶桑花的南國街景",
+    "description": "浮空於南國的獨立旅行島。珊瑚石牆、紅瓦古民家、屋簷石獅子與扶桑花沿著緩坡排開，村民會在街角用沖繩腔日語招呼你；通過海關、ゆいレール與民宿三關跟讀，就能把紀念品收進旅行手冊。",
+    "themeColor": "#e07a3f",
+    "radius": 11,
+    "position": [0, 26, 185],
+    "landmarkType": "okinawa-street",
+    "landmarkName": "沖繩紅瓦老街・石獅子與扶桑花",
+    "season": "summer",
+    "prefecture": "沖繩縣・那霸",
+    "hasShrine": false,
+    "spots": [
+      { "id": "okinawa-spot-1", "name": "那霸機場・海關入境", "description": "紅瓦航廈前的入境審查櫃台，練習護照與觀光目的說明。", "offset": [-3.1, -2.6], "kind": "museum" },
+      { "id": "okinawa-spot-2", "name": "ゆいレール・高架月台", "description": "白色單軌列車滑過高架月台，站務員會指引購票與方向。", "offset": [3.1, -1.4], "kind": "tower" },
+      { "id": "okinawa-spot-3", "name": "紅瓦古民家・民宿", "description": "珊瑚石牆環繞的紅瓦古民家，民宿奶奶在簷下招呼旅人。", "offset": [0.2, -4.0], "kind": "market" }
+    ]
+  },
+  {
     "id": "knowledge-island",
     "name": "知識之島・學問之神",
     "region": "culture",

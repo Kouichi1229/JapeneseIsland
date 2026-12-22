@@ -27,6 +27,7 @@ import { FujiTvTower, OdaibaRainbowBridge, OdaibaSeasidePark, OdaibaLibertyStatu
 import { DomeLightBeams, HigashiChayaStreet, Kanazawa21CMuseum, KanazawaSnowPaths, KanazawaTsuzumiGate, KenrokuenGarden } from './landmarks/kanazawa';
 import { KanaIslandScenery } from './landmarks/kyoto';
 import KnowledgeIslandLandmark from './landmarks/knowledgeIsland';
+import { OkinawaStreetLandmark } from '../../islands/okinawa/okinawaModels';
 import { ShizuokaFujiLandmark } from './landmarks/fuji';
 import { GlowOrb, Lantern, Roof, Steam, Torii, Tree } from './worldDecor';
 import { WORLD_PORTAL_POSITION, type WorldTheme } from './worldConfig';
@@ -198,6 +199,8 @@ export function Landmark({ item, theme, walkMode = false, modalOpen = false, onO
       return <CraftWorkshopLandmark night={night} />;
     case 'knowledge-island':
       return <KnowledgeIslandLandmark night={night} walkMode={walkMode} modalOpen={modalOpen} onOpenShop={onOpenKnowledgeShop} />;
+    case 'okinawa-street':
+      return <OkinawaStreetLandmark />;
     case 'canal': return <group scale={Math.max(1, radius / 6)}>
       {/* 四季彩運河島：狹長藍色水道、和風小木橋與四季樹影 */}
       <mesh position={[0, 0.63, 0]}><boxGeometry args={[1.7, 0.08, 8.6]} /><meshStandardMaterial color="#5fb7cd" roughness={0.2} metalness={0.35} /></mesh>

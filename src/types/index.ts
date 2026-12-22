@@ -20,7 +20,7 @@ import type { JLPTLevel } from './language';
 export type { JLPTLevel };
 export type { QuizItem, QuizQuestionType } from '../features/quiz/types';
 
-export type LandmarkType = 'fuji-shrine' | 'fushimi-torii' | 'itsukushima' | 'himeji-castle' | 'furano-flower' | 'kinkakuji' | 'nara-pagoda' | 'kawagoe-clock' | 'shirakawa-house' | 'fuji-tv' | 'snow-corridor' | 'arashiyama-bridge' | 'hakone-onsen' | 'kenrokuen' | 'canal' | 'energy-dome' | 'japan-map' | 'shrine-goshuin' | 'craft-workshops' | 'knowledge-island';
+export type LandmarkType = 'fuji-shrine' | 'fushimi-torii' | 'itsukushima' | 'himeji-castle' | 'furano-flower' | 'kinkakuji' | 'nara-pagoda' | 'kawagoe-clock' | 'shirakawa-house' | 'fuji-tv' | 'snow-corridor' | 'arashiyama-bridge' | 'hakone-onsen' | 'kenrokuen' | 'canal' | 'energy-dome' | 'japan-map' | 'shrine-goshuin' | 'craft-workshops' | 'knowledge-island' | 'okinawa-street';
 export type IslandSeason = 'spring' | 'summer' | 'autumn' | 'winter';
 export type CharacterHeadwear =
   | 'none'
