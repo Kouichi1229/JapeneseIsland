@@ -72,3 +72,42 @@
 - 4 款 3D 道具在角色右手位置準確，無穿模、無懸空過遠，且支援 360° 旋轉檢視與拍照動作。
 - 重新整理網頁或使用 JLI1- 存檔碼匯出／匯入後，已解鎖的紀念品清單與當前手持裝備狀態完整保留。
 - 手機橫向螢幕下，通關彈窗與旅行手冊卡片排版不重疊、不裁切。
+
+## 7. 美術補充：handProps.js 開發任務規格
+
+建立 `src/components/avatar/handProps.js`（比照現有 `src/components/avatar/hat.js` 原生 Three.js 模組寫法）。
+
+- 匯出工廠函式 `createHandProp(propId)`，傳入 `'sanshin' | 'blue_seal_icecream' | 'yui_rail' | 'shisa_figurine'` 回傳 `THREE.Group`；null 或無效 ID 回傳 null。
+- 回傳 Group 內部座標 (0,0,0) 即右手掌心握持點，掛到 rightHandAnchor 不需個別偏移。
+- 所有 Mesh：castShadow = true、receiveShadow = true，MeshStandardMaterial（roughness 0.45, metalness 0.1）。
+
+### sanshin（迷你三線琴）
+握持 (0,0,0) 在琴頸中下段，外層 rotation.z = -0.35。
+1. 琴身：CylinderGeometry(0.14,0.14,0.07,24)，rotation.x = PI/2，(0,0.18,0)，#1E1E1E
+2. 琴面：CylinderGeometry(0.115,0.115,0.074,24)，rotation.x = PI/2，(0,0.18,0)，#E8DFC8
+3. 金邊環：TorusGeometry(0.135,0.012,12,24)，(0,0.18,0.036)，#D4AF37 metalness 0.6
+4. 琴頸：BoxGeometry(0.032,0.48,0.036)，(0,-0.02,0)，#4A2E1B
+5. 弦軸 x3：CylinderGeometry(0.01,0.01,0.09,12)，rotation.z = PI/2，(0.02,-0.18,0)/(-0.02,-0.21,0)/(0.02,-0.24,0)，#D4AF37
+
+### blue_seal_icecream（雙球冰淇淋）
+握持甜筒中段，垂直向上。
+1. 甜筒：ConeGeometry(0.11,0.28,20)，rotation.x = PI，(0,-0.02,0)，#D2995B
+2. 下球鹽味蘇打：SphereGeometry(0.105,20,20)，(0,0.14,0)，#7CC6FE roughness 0.6
+3. 上球紅芋：SphereGeometry(0.092,20,20)，(0,0.26,0)，#8E549E roughness 0.6
+4. 餅乾片：BoxGeometry(0.06,0.09,0.012)，(0.05,0.33,0.02)，rotation.z = -0.4，#E5B87B
+
+### yui_rail（ゆいレール模型）
+握持軌道底座中心，車頭 +Z。
+1. 底座：BoxGeometry(0.12,0.04,0.42)，(0,0.02,0)，#6E737B
+2. 車廂：BoxGeometry(0.16,0.15,0.38)，(0,0.115,0)，#F8F9FA
+3. 紅腰線：BoxGeometry(0.166,0.032,0.384)，(0,0.085,0)，#D93829
+4. 車窗：BoxGeometry(0.164,0.05,0.32)，(0,0.14,0)，#263238 roughness 0.15
+5. 擋風玻璃：BoxGeometry(0.12,0.06,0.01)，(0,0.14,0.191)，#263238
+
+### shisa_figurine（Q 版石獅子）
+握持底座，正面 +Z。
+1. 身體：CylinderGeometry(0.11,0.13,0.14,16)，(0,0.07,0)，#C85A32 roughness 0.7
+2. 大頭：BoxGeometry(0.22,0.18,0.19)，(0,0.21,0.01)，#C85A32
+3. 嘴：BoxGeometry(0.16,0.06,0.04)，(0,0.16,0.095)，#3E1A11；舌：BoxGeometry(0.10,0.025,0.045)，(0,0.145,0.10)，#E63946
+4. 眼 x2：SphereGeometry(0.032,12,12)，(±0.055,0.23,0.10)，#FFFFFF；瞳孔 SphereGeometry(0.016,10,10) z=0.124，#111111
+5. 捲毛 x2：SphereGeometry(0.045,12,12)，(±0.085,0.30,0)，#E09F3E
