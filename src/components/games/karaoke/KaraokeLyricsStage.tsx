@@ -52,13 +52,23 @@ function LyricsLine({
       <span className="karaoke-line-time">▶ {formatTime(line.startTime)}</span>
       {active && <span className="karaoke-line-now">NOW</span>}
     </div>
-    <div
-      className="karaoke-line-text"
-      style={{ '--karaoke-fill': `${Math.round((active ? progress : 0) * 100)}%` } as CSSProperties}
-    >
-      {segments.map((segment, segmentIndex) => segment.ruby && showFurigana
-        ? <ruby key={segmentIndex}>{segment.text}<rt>{segment.ruby}</rt></ruby>
-        : <span key={segmentIndex}>{segment.text}</span>)}
+    <div className="karaoke-line-text">
+      {(() => {
+        const totalChars = segments.reduce((sum, segment) => sum + segment.text.length, 0) || 1;
+        let seenChars = 0;
+        return segments.map((segment, segmentIndex) => {
+          const segmentStart = seenChars / totalChars;
+          seenChars += segment.text.length;
+          const segmentEnd = seenChars / totalChars;
+          const localFill = active
+            ? Math.round(clamp((progress - segmentStart) / Math.max(segmentEnd - segmentStart, 0.0001)) * 100)
+            : 0;
+          const style = { '--karaoke-fill': `${localFill}%` } as CSSProperties;
+          return segment.ruby && showFurigana
+            ? <ruby key={segmentIndex} className="karaoke-fill-segment" style={style}>{segment.text}<rt>{segment.ruby}</rt></ruby>
+            : <span key={segmentIndex} className="karaoke-fill-segment" style={style}>{segment.text}</span>;
+        });
+      })()}
     </div>
     {active && <div
       className={`karaoke-line-progress ${progress >= 0.8 ? 'is-gold' : ''}`}
