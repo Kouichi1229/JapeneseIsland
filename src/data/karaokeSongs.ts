@@ -1169,11 +1169,11 @@ export const karaokeSongs: KaraokeSong[] = [
     videoId: 'qqWWnhOIJNg',
     videoTitle: '瞬き（粉ミルク cover）',
     channel: '粉ミルク',
-    segmentLabel: '副歌段（約 4:11 起）',
+    segmentLabel: '副歌段（約 4:02 起）',
     lines: [
       {
-        startTime: 251.7,
-        endTime: 254.85,
+        startTime: 242.7,
+        endTime: 251.55,
         jp: '幸(しあわ)せとは 星(ほし)が降(ふ)る夜(よる)と眩(まぶ)しい朝(あさ)が',
         kana: 'しあわせとはほしがふるよるとまぶしいあさが',
         zh: '所謂幸福，是繁星落下的夜與耀眼的晨',
@@ -1186,7 +1186,7 @@ export const karaokeSongs: KaraokeSong[] = [
         ],
       },
       {
-        startTime: 255,
+        startTime: 251.7,
         endTime: 257.55,
         jp: '繰(く)り返(かえ)すようなものじゃなく',
         kana: 'くりかえすようなものじゃなく',
