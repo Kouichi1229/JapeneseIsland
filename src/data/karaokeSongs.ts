@@ -1618,11 +1618,27 @@ export const karaokeSongs: KaraokeSong[] = [
     videoId: 'o4yFjX8MbJs',
     videoTitle: '『ドライフラワー』 優里×ジョン・ヨンファ(CNBLUE)',
     channel: '優里',
-    segmentLabel: '主歌段（約 0:25 起）',
+    segmentLabel: '主歌段（約 0:16 起）',
     lines: [
       {
-        startTime: 25.8,
-        endTime: 33.75,
+        startTime: 16.8,
+        endTime: 23.4,
+        jp: 'たぶん私(わたし)じゃなくてよかったね 余裕(よゆう)のない二人(ふたり)だった',
+        kana: 'たぶんわたしじゃなくてよかったねよゆうのないふたりだった',
+        zh: '大概不是我也好，我們是沒有餘裕的兩個人',
+        beats: 4,
+        words: [
+          { jp: 'たぶん', kana: 'たぶん', meaningZh: '大概' },
+          { jp: '余裕', kana: 'よゆう', meaningZh: '餘裕' },
+        ],
+        capsules: [
+          { term: '〜ば', reading: 'ば', level: 'N4', explanation: '「気付けば」＝回過神來就…，ば表條件。', grammarId: 'condition-2' },
+          { term: '〜ばっかり', reading: 'ばっかり', level: 'N4', explanation: '「ばかり」的口語強調形，表示「淨是〜」：喧嘩ばっかり＝老是吵架。' },
+        ],
+      },
+      {
+        startTime: 23.6,
+        endTime: 33.05,
         jp: '気付(きづ)けば喧嘩(けんか)ばっかりしてさ ごめんね',
         kana: 'きづけばけんかばっかりしてさごめんね',
         zh: '回過神來，我們淨是吵架，對不起',
@@ -1632,32 +1648,16 @@ export const karaokeSongs: KaraokeSong[] = [
           { jp: 'ごめんね', kana: 'ごめんね', meaningZh: '對不起' },
         ],
         capsules: [
-          { term: '〜ば', reading: 'ば', level: 'N4', explanation: '「気付けば」＝回過神來就…，ば表條件。', grammarId: 'condition-2' },
-          { term: '〜ばっかり', reading: 'ばっかり', level: 'N4', explanation: '「ばかり」的口語強調形，表示「淨是〜」：喧嘩ばっかり＝老是吵架。' },
-        ],
-      },
-      {
-        startTime: 33.9,
-        endTime: 50.75,
-        jp: '私(わたし)たち合(あ)わないね 二人(ふたり)きりしかいない部屋(へや)でさ',
-        kana: 'わたしたちあわないねふたりきりしかいないへやでさ',
-        zh: '我們不合適呢，在這只有兩個人的房間裡',
-        beats: 4,
-        words: [
-          { jp: '二人', kana: 'ふたり', meaningZh: '兩個人' },
-          { jp: '部屋', kana: 'へや', meaningZh: '房間' },
-        ],
-        capsules: [
           { term: '〜しか〜ない', reading: 'しかない', level: 'N4', explanation: '「只有〜」：二人きりしかいない＝只有我們兩個人。' },
           { term: '〜で', reading: 'で', level: 'N5', explanation: '表示動作進行的場所：部屋で＝在房間裡。', grammarId: 'particle-3' },
         ],
       },
       {
-        startTime: 50.9,
-        endTime: 64.15,
-        jp: 'あなたばかり話(はな)していたよね',
-        kana: 'あなたばかりはなしていたよね',
-        zh: '你一直只顧著自己說話呢',
+        startTime: 33.2,
+        endTime: 44.7,
+        jp: 'きっと私(わたし)たち合(あ)わないね 二人(ふたり)きりしかいない部屋(へや)でさ あなたばかり話(はな)していたよね',
+        kana: 'きっとわたしたちあわないねふたりきりしかいないへやでさあなたばかりはなしていたよね',
+        zh: '我們一定不合適呢，在這只有兩個人的房間裡，你一直只顧著自己說話',
         beats: 4,
         words: [
           { jp: 'あなた', kana: 'あなた', meaningZh: '你' },
