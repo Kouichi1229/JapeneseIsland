@@ -52,6 +52,8 @@ import { useLandscapeViewport } from '../../../hooks/useLandscapeViewport';
 import { deterministicShuffle } from '../../../utils/shuffle';
 import { parseQuizQuestion, splitExplanation } from '../../../utils/quizQuestion';
 import { playKarutaMiss, playStampSound, playUiClick } from '../../../utils/soundEffects';
+import { isOkinawaIslandId } from '../../../utils/okinawaIsland';
+import { useBgm } from '../../../components/audio/BgmManager';
 import dynamic from 'next/dynamic';
 import { useI18n } from '../../../i18n';
 import { localizeIsland, localizeIslands } from '../../../i18n/localize';
@@ -218,6 +220,7 @@ function LandscapeQuizCard({ quiz, index, total, mastered, onAnswer, onNext }: L
 export default function IslandPage() {
   const { islandId } = useParams<{ islandId: string }>();
   const { t, locale } = useI18n();
+  const { setScene } = useBgm();
   const baseIsland = islands.find((x) => x.id === islandId);
   const island = baseIsland ? localizeIsland(baseIsland, locale) : undefined;
   const localizedIslands = useMemo(() => localizeIslands(islands, locale), [locale]);
@@ -248,6 +251,11 @@ export default function IslandPage() {
   const quizzes = (quizzesByIsland[islandId] || []).filter((x) => x.islandId === islandId);
   const visible = grammars.filter((g) => level === 'all' || (level === 'base' ? ['pre-jlpt', 'N5', 'N4'].includes(g.jlptLevel) : level === 'mid' ? ['N3', 'N2'].includes(g.jlptLevel) : g.jlptLevel === 'N1'));
   const masteredCount = quizzes.filter((q) => progress.completedQuizIds.includes(q.id)).length;
+
+  useEffect(() => {
+    setScene(isOkinawaIslandId(islandId) ? 'okinawa' : 'islands');
+    return () => setScene('islands');
+  }, [islandId, setScene]);
 
   useEffect(() => {
     setDeckIndex((value) => Math.min(value, Math.max(0, visible.length - 1)));

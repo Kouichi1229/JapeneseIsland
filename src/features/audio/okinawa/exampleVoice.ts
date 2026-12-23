@@ -6,11 +6,28 @@
  * 這裡不建立新的語音辨識引擎，只負責「唸一次」。
  */
 
+import { releaseAudioDuck, requestAudioDuck } from '../context/audioDucking';
 import { unlockAudioContext } from '../context/audioSession';
 import { getSpeechSynthesis, wakeSpeechSynthesis } from '../speech/speechEngine';
 
 let currentAudio: HTMLAudioElement | null = null;
 let currentUtterance: SpeechSynthesisUtterance | null = null;
+
+const EXAMPLE_DUCK_REASON = 'example-voice';
+let duckHeld = false;
+
+/** 範例音檔或 TTS 播放期間把 BGM 降到 15%，避免蓋過示範發音與麥克風收音。 */
+function holdDuck() {
+  if (duckHeld) return;
+  duckHeld = true;
+  requestAudioDuck(EXAMPLE_DUCK_REASON);
+}
+
+function releaseDuck() {
+  if (!duckHeld) return;
+  duckHeld = false;
+  releaseAudioDuck(EXAMPLE_DUCK_REASON);
+}
 
 export function stopExampleVoice() {
   if (currentAudio) {
@@ -31,6 +48,7 @@ export function stopExampleVoice() {
     }
   }
   currentUtterance = null;
+  releaseDuck();
 }
 
 function speakJapanese(text: string, rate: number, done: () => void) {
@@ -71,11 +89,13 @@ export interface PlayExampleVoiceOptions {
 export function playExampleVoice({ src, text, rate = 1, onEnd }: PlayExampleVoiceOptions) {
   stopExampleVoice();
   unlockAudioContext();
+  holdDuck();
 
   let finished = false;
   const finish = () => {
     if (finished) return;
     finished = true;
+    releaseDuck();
     onEnd?.();
   };
 

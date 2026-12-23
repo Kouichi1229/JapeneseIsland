@@ -1,0 +1,41 @@
+'use client';
+
+import { createContext, useContext } from 'react';
+
+/** 分區背景音樂場景：一般群島／運河島／沖繩旅行島／歌姬島舞廳／歌牌道場 */
+export type BgmScene = 'islands' | 'canal' | 'okinawa' | 'karaoke' | 'dojo';
+
+export const BGM_BASE_VOLUME = 0.32;
+
+export type BgmContextValue = {
+  scene: BgmScene;
+  setScene: (scene: BgmScene) => void;
+  /** 卡拉 OK 練唱等需要完全讓位給伴奏時使用，會淡出並暫停 BGM。 */
+  ducked: boolean;
+  setDucked: (value: boolean) => void;
+  bgmOn: boolean;
+  sfxOn: boolean;
+  bgmVolume: number;
+  setBgmVolume: (volume: number) => void;
+  toggleBgm: () => void;
+  toggleSfx: () => void;
+  started: boolean;
+};
+
+const fallbackValue: BgmContextValue = {
+  scene: 'islands',
+  setScene: () => undefined,
+  ducked: false,
+  setDucked: () => undefined,
+  bgmOn: true,
+  sfxOn: true,
+  bgmVolume: BGM_BASE_VOLUME,
+  setBgmVolume: () => undefined,
+  toggleBgm: () => undefined,
+  toggleSfx: () => undefined,
+  started: false,
+};
+
+export const BgmContext = createContext<BgmContextValue>(fallbackValue);
+
+export const useBgm = () => useContext(BgmContext);

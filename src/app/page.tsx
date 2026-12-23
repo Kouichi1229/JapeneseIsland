@@ -42,7 +42,8 @@ import KyotoSlopeSandbox from '../components/world/KyotoSlopeSandbox';
 import { BgmControls, useBgm } from '../components/audio/BgmManager';
 import { GameIcon, type GameIconName } from '../components/ui/GameIcons';
 import { KARAOKE_ISLAND_ID } from '../utils/karaokeIsland';
-import { playPortalWarp, playSpotCheckIn, playTreasureChime, playUiClick, unlockAudioContext } from '../utils/soundEffects';
+import { isOkinawaIslandId } from '../utils/okinawaIsland';
+import { playIslandTap, playPortalWarp, playSpotCheckIn, playTreasureChime, playUiClick, unlockAudioContext } from '../utils/soundEffects';
 import type { DailyTreasureSpot } from '../utils/dailyTreasure';
 import { guardWebGLContext } from '../utils/threeResources';
 import {
@@ -495,6 +496,7 @@ export default function Home() {
   }, []);
 
   const select = useCallback((id: string) => {
+    playIslandTap();
     setSelected(id);
     setLandscapeMenuOpen(false);
     setFocus(islands.find((island) => island.id === id)?.position ?? null);
@@ -729,6 +731,7 @@ export default function Home() {
   useEffect(() => {
     if (walkIslandId === SECRET_ISLAND_ID) setScene('canal');
     else if (walkIslandId === KARAOKE_ISLAND_ID) setScene('karaoke');
+    else if (isOkinawaIslandId(walkIslandId)) setScene('okinawa');
     else setScene('islands');
     return () => setScene('islands');
   }, [setScene, walkIslandId]);
