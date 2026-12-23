@@ -847,7 +847,10 @@ export default function Home() {
         localStorage.setItem('jli-daily-mystery', JSON.stringify(updated));
         unlockedNow = claimDailyBottleReward();
       }
-      setDailyFeedback(`答對了！${question.explanation} 獲得 50 EXP、50 金幣與今日紀念章${unlockedNow ? `，並解鎖新配件「${unlockedNow}」！` : '。'}`);
+      setDailyFeedback(t('答對了！{explanation} 獲得 50 EXP、50 金幣與今日紀念章{extra}', {
+        explanation: question.explanation,
+        extra: unlockedNow ? t('，並解鎖新配件「{name}」！', { name: unlockedNow }) : '。',
+      }));
     } else {
       setDailyFeedback(`再想一想喔。提示：${question.explanation}`);
     }
