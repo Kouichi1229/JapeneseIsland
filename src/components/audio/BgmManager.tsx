@@ -73,6 +73,8 @@ function readStoredVolume() {
 
 export function BgmProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const gainRef = useRef<GainNode | null>(null);
+  const gainCtxRef = useRef<AudioContext | null>(null);
   const keepAliveRef = useRef<HTMLAudioElement | null>(null);
   const fadeFrame = useRef<number | null>(null);
   const pauseTimer = useRef<number | null>(null);
@@ -139,6 +141,22 @@ export function BgmProvider({ children }: { children: ReactNode }) {
     const unlock = () => {
       unlockAudioContext();
       ensureMediaKeepAlive();
+      // iOS Safari 忽略 HTMLAudioElement.volume，降音必須走 WebAudio GainNode。
+      const audio = audioRef.current;
+      if (audio && !gainRef.current) {
+        try {
+          const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+          const ctx = new Ctx();
+          const source = ctx.createMediaElementSource(audio);
+          const gain = ctx.createGain();
+          gain.gain.value = audio.volume || BASE_VOLUME;
+          source.connect(gain).connect(ctx.destination);
+          gainCtxRef.current = ctx;
+          gainRef.current = gain;
+          audio.volume = 1;
+        } catch { /* 不支援時退回 element.volume */ }
+      }
+      if (gainCtxRef.current?.state === 'suspended') void gainCtxRef.current.resume().catch(() => undefined);
       setStarted(true);
     };
     window.addEventListener('pointerdown', unlock);
@@ -238,11 +256,13 @@ export function BgmProvider({ children }: { children: ReactNode }) {
       return;
     }
     if (fadeFrame.current !== null) window.cancelAnimationFrame(fadeFrame.current);
-    const from = audio.volume;
+    const gain = gainRef.current;
+    const from = gain ? gain.gain.value : audio.volume;
     const startedAt = performance.now();
     const step = (now: number) => {
       const progress = duration <= 0 ? 1 : Math.min(1, (now - startedAt) / duration);
-      audio.volume = Math.min(1, Math.max(0, from + (target - from) * progress));
+      const value = Math.min(1, Math.max(0, from + (target - from) * progress));
+      if (gain) gain.gain.value = value; else audio.volume = value;
       if (progress < 1) {
         fadeFrame.current = window.requestAnimationFrame(step);
       } else {

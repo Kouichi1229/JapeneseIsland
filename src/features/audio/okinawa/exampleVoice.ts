@@ -61,6 +61,7 @@ function speakJapanese(text: string, rate: number, done: () => void) {
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = 'ja-JP';
   utterance.rate = rate;
+  utterance.volume = 1;
   const voice = synth.getVoices().find((entry) => entry.lang?.toLowerCase().startsWith('ja'));
   if (voice) utterance.voice = voice;
   let settled = false;
@@ -106,6 +107,7 @@ export function playExampleVoice({ src, text, rate = 1, onEnd }: PlayExampleVoic
 
   const audio = new Audio(src);
   audio.preload = 'auto';
+  audio.volume = 1;
   audio.playbackRate = rate;
   audio.preservesPitch = true;
   audio.setAttribute('playsinline', '');
