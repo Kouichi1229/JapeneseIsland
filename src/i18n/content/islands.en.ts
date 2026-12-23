@@ -270,4 +270,18 @@ export const islandEn: Record<string, IslandTranslation> = {
       'knowledge-spot-3': { name: 'Vermilion Drum Bridge & Sacred Ox', description: 'A vermilion drum bridge crosses the pond, with a reclining ox and red-and-white plums beside it.' },
     },
   },
+  'love-island': {
+    name: 'Love Island',
+    subtitle: 'Tokimeki Koi no Shima · large ring diorama',
+    description: 'A heart-fluttering ring sandbox where milk-tea daylight meets night-sea lanterns: the landing dock, sea-breeze café, Matchmaking Shrine, canal festival street and Starlight Stage line a 5 m main path.',
+    landmarkName: 'Tokimeki Koi no Shima · Heartbeat Bay',
+    prefecture: 'Koi Island · Heartbeat Bay',
+    spots: {
+      'love-spot-dock': { name: 'Landing Dock & Heartbeat Plaza', description: 'The boardwalk pier, two-tier fountain and love notice board mark the start of the island.' },
+      'love-spot-coast': { name: 'Sea-breeze Boardwalk & Open-air Café', description: 'A milk-tea vintage coffee truck, striped parasols and a heart-shaped shell arch frame the photo coast.' },
+      'love-spot-shrine': { name: 'Sakura Steps & Matchmaking Shrine', description: 'Eighteen stone steps with red railings lead to three torii, an ema wall and a tea seat beneath the great sakura.' },
+      'love-spot-market': { name: 'Canal Shopping Street & Festival Lantern Square', description: 'A winding canal, two red taiko bridges, four stalls and a canopy of red-and-white lanterns.' },
+      'love-spot-stage': { name: 'Night-sea Starlight Stage', description: 'A semicircular wooden stage facing the bay, with a string-light backdrop and three tiers of audience benches.' },
+    },
+  },
 };

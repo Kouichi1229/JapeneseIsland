@@ -32,6 +32,7 @@ import { AppleCandyHairpinPreview } from './CanalYataiArt';
 import SouvenirCollectionModal from '../shop/SouvenirCollectionModal';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
 import { usePageHidden } from '../../hooks/usePageVisibility';
+import { isLoveAccessCode } from '../../features/love/persistence/loveAccess';
 import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
 import { SceneResourceCleanup, guardWebGLContext } from '../../utils/threeResources';
 import { GameIcon } from '../ui/GameIcons';
@@ -338,6 +339,9 @@ export interface CharacterCustomizerModalProps {
   exportSaveCode: () => string;
   importProgress: (value: string) => void;
   onDevAllUnlock?: () => void;
+  /** 站長碼 LOVE2026：只解鎖戀愛心動島。 */
+  onLoveUnlock?: () => void;
+  loveUnlocked?: boolean;
   devSnapshotAvailable?: boolean;
   onRestoreDevSnapshot?: () => void;
   /** 沖繩旅行島解鎖的 3D 手持物（獨立存檔，不寫進 jli-progress）。 */
@@ -358,6 +362,8 @@ export default function CharacterCustomizerModal({
   exportSaveCode,
   importProgress,
   onDevAllUnlock,
+  onLoveUnlock,
+  loveUnlocked = false,
   devSnapshotAvailable = false,
   onRestoreDevSnapshot,
   okinawaUnlocked = [],
@@ -434,6 +440,16 @@ export default function CharacterCustomizerModal({
   const applySaveCode = () => {
     const value = saveInput.trim();
     if (!value) return;
+    if (isLoveAccessCode(value)) {
+      if (!onLoveUnlock) {
+        setSaveNotice(t('此裝置未啟用站長碼。'));
+        return;
+      }
+      onLoveUnlock();
+      setSaveNotice(t('站長碼驗證成功：🌸 戀愛心動島已解鎖，可在文化 / 特色體驗分類進入。'));
+      setSaveInput('');
+      return;
+    }
     if (DEV_ALL_UNLOCK_CODES.has(value.toUpperCase())) {
       if (!onDevAllUnlock) {
         setSaveNotice(t('此裝置未啟用站長密技。'));
@@ -691,7 +707,7 @@ export default function CharacterCustomizerModal({
             <button type="button" className="tag" onClick={applySaveCode}><GameIcon name="download" size={14} />{t('匯入')}</button>
           </div>
           {onDevAllUnlock && <div className="dev-unlock-row">
-            <span><GameIcon name="key" size={13} /> {t('站長密技：輸入')} <b>POKA-DEV-ALL</b> {t('或')} <b>SUNNY2026</b> {t('後按匯入，即可全解鎖測試。')}</span>
+            <span><GameIcon name="key" size={13} /> {t('站長密技：輸入')} <b>LOVE2026</b> {t('解鎖戀愛心動島；或')} <b>POKA-DEV-ALL</b> / <b>SUNNY2026</b> {t('全解鎖測試。')} {loveUnlocked && <em>{t('戀愛心動島已解鎖')}</em>}</span>
             {devSnapshotAvailable && <button type="button" className="tag" onClick={onRestoreDevSnapshot}>{t('一鍵恢復一般存檔')}</button>}
           </div>}
           {saveNotice && <p className="savecode-notice">{saveNotice}</p>}

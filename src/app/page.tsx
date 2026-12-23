@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Canvas, useFrame } from '@react-three/fiber';
@@ -63,11 +64,22 @@ import { readRouteCtaDismissedDate, writeRouteCtaDismissedDate } from '../featur
 import { selectNextRouteIsland } from '../features/onboarding/selectors/nextRouteIsland';
 import type { OnboardingAnswers } from '../features/onboarding/types';
 import { LATEST_CHANGELOG_VERSION } from '../data/changelog';
-import { ISLAND_REGION_COUNTS, ISLAND_TOTAL, PASSPORT_TOTAL, islandCatalogGroups } from '../features/world/islandCatalog';
+import { PASSPORT_TOTAL, islandCatalogGroups, islandRegionCounts } from '../features/world/islandCatalog';
+import { LOVE_ISLAND } from '../data/love/island';
+import {
+  LOVE_ISLAND_ID,
+  isLoveAccessCode,
+  parseLoveUnlockParam,
+  readLoveIslandUnlocked,
+  writeLoveIslandUnlocked,
+} from '../features/love/persistence/loveAccess';
 import { useI18n } from '../i18n';
 import { localizeIslands } from '../i18n/localize';
 import KnowledgeShopModal from '../components/island/KnowledgeShopModal';
 import qChallenge from '../data/quizzes/n1-challenge-island';
+
+// 戀愛心動島只在站長碼解鎖後載入，避免一般玩家下載整座 140m × 110m 沙盒與 GLTFLoader。
+const LoveIslandSandbox = dynamic(() => import('../components/world/love/LoveIslandSandbox'), { ssr: false });
 
 const labels: Record<WorldTheme, string> = { day: '晴朗白天', sunset: '橘紅黃昏', night: '星空夜晚' };
 const themeIcons: Record<WorldTheme, GameIconName> = { day: 'sun', sunset: 'sunset', night: 'moon' };
@@ -180,6 +192,8 @@ export default function Home() {
   const [ctaDismissedDate, setCtaDismissedDate] = useState('');
   const { recommendation, ready: recommendationReady, save: saveRecommendation } = useOnboardingRecommendation();
   const [secretUnlocked, setSecretUnlocked] = useState(false);
+  /** 戀愛心動島站長碼：預設 false，未解鎖時完全不進入島嶼清單、傳送門與導覽列。 */
+  const [loveUnlocked, setLoveUnlocked] = useState(false);
   const [walkShrineModal, setWalkShrineModal] = useState<'omamori' | 'ema' | 'omikuji' | null>(null);
   const [walkEmaViewId, setWalkEmaViewId] = useState<string | null>(null);
   const [secretToast, setSecretToast] = useState('');
@@ -292,7 +306,12 @@ export default function Home() {
   const { setScene } = useBgm();
   const router = useRouter();
   const { t, locale } = useI18n();
-  const islands = useMemo(() => localizeIslands(baseIslands, locale), [locale]);
+  const islands = useMemo(
+    () => localizeIslands(loveUnlocked ? [...baseIslands, LOVE_ISLAND] : baseIslands, locale),
+    [locale, loveUnlocked],
+  );
+  const islandTotal = islands.length;
+  const regionCounts = useMemo(() => islandRegionCounts(islands), [islands]);
   const culture = useCultureProgress();
   const okinawa = useOkinawaProgress();
   const isIslandLocked = useCallback(
@@ -307,12 +326,12 @@ export default function Home() {
   const current = islands.find((island) => island.id === selected);
   const navIslands = navFilter === 'all' ? islands : islands.filter((island) => island.region === navFilter);
   const shop = shopIslandId ? findIslandShop(shopIslandId) ?? null : null;
-  const landscapePortalGroups = useMemo(() => islandCatalogGroups()
+  const landscapePortalGroups = useMemo(() => islandCatalogGroups(islands)
     .map((group) => ({
       ...group,
       items: group.id === 'secret' ? group.items.filter((island) => !isIslandLocked(island)) : group.items,
     }))
-    .filter((group) => group.items.length > 0), [isIslandLocked]);
+    .filter((group) => group.items.length > 0), [isIslandLocked, islands]);
   const walkIsland = walkIslandId ? islands.find((island) => island.id === walkIslandId) ?? null : null;
   const isWalking = Boolean(walkIsland || kyotoSandboxOpen);
   const walkVisitedCount = walkIsland ? walkIsland.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length : 0;
@@ -357,6 +376,28 @@ export default function Home() {
       setOnboardingOpen(true);
     }
     setSecretUnlocked(readSecretIslandUnlocked());
+  }, []);
+
+  // 站長碼：?unlock=LOVE2026 或 localStorage 既有的 jli_dev_love_island。
+  useEffect(() => {
+    let unlocked = readLoveIslandUnlocked();
+    let unlockedFromUrl = false;
+    try {
+      if (parseLoveUnlockParam(window.location.search) || parseLoveUnlockParam(window.location.hash)) {
+        writeLoveIslandUnlocked();
+        unlocked = true;
+        unlockedFromUrl = true;
+        const url = new URL(window.location.href);
+        url.searchParams.delete('unlock');
+        const hash = url.hash.replace(/([#&?])unlock=LOVE2026/i, '').replace(/^#$/, '');
+        url.hash = hash;
+        window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+    } catch {
+      /* 無痕模式或嚴格 CSP 下仍允許使用 localStorage 既有旗標 */
+    }
+    setLoveUnlocked(unlocked);
+    if (unlockedFromUrl) setDevNotice('站長碼驗證成功：🌸 戀愛心動島已解鎖');
   }, []);
 
   useEffect(() => {
@@ -537,12 +578,19 @@ export default function Home() {
     try { localStorage.setItem('jli-last-seen-version', LATEST_CHANGELOG_VERSION); } catch { /* ignore */ }
   }, []);
 
+  const handleLoveUnlock = useCallback(() => {
+    writeLoveIslandUnlocked();
+    setLoveUnlocked(true);
+    setDevNotice('站長碼驗證成功：🌸 戀愛心動島已解鎖');
+  }, []);
+
   const handleDevAllUnlock = useCallback(() => {
     devAllUnlock();
     writeSecretIslandUnlocked();
     setSecretUnlocked(true);
-    setDevNotice('站長測試模式：全道具已解鎖');
-  }, [devAllUnlock]);
+    handleLoveUnlock();
+    setDevNotice('站長測試模式：全道具與戀愛心動島已解鎖');
+  }, [devAllUnlock, handleLoveUnlock]);
 
   const handleRestoreDevSnapshot = useCallback(() => {
     const restored = restoreDevSnapshot();
@@ -571,15 +619,21 @@ export default function Home() {
   }, []);
 
   const applyDevCode = useCallback(() => {
-    const code = devCodeInput.trim().toUpperCase();
-    if (!DEV_ALL_UNLOCK_CODES.includes(code as (typeof DEV_ALL_UNLOCK_CODES)[number])) {
-      setDevNotice('密技碼錯誤，請輸入 POKA-DEV-ALL 或 SUNNY2026');
+    const code = devCodeInput.trim();
+    if (isLoveAccessCode(code)) {
+      handleLoveUnlock();
+      setDevCodeOpen(false);
+      setDevCodeInput('');
+      return;
+    }
+    if (!DEV_ALL_UNLOCK_CODES.includes(code.toUpperCase() as (typeof DEV_ALL_UNLOCK_CODES)[number])) {
+      setDevNotice('密技碼錯誤，請輸入 LOVE2026、POKA-DEV-ALL 或 SUNNY2026');
       return;
     }
     handleDevAllUnlock();
     setDevCodeOpen(false);
     setDevCodeInput('');
-  }, [devCodeInput, handleDevAllUnlock]);
+  }, [devCodeInput, handleDevAllUnlock, handleLoveUnlock]);
 
   const closeOnboarding = useCallback(() => {
     setOnboardingOpen(false);
@@ -684,7 +738,7 @@ export default function Home() {
       url.searchParams.delete('island');
       window.history.replaceState(null, '', `${url.pathname}${url.hash}`);
     } catch { /* ignore */ }
-  }, [enterWalk]);
+  }, [enterWalk, islands]);
 
   const exitWalk = useCallback(() => {
     clearWalkTimers();
@@ -1084,11 +1138,11 @@ export default function Home() {
           </div>)}
           <button type="button" className="secret-unlock-button" onClick={openQuickUnlock}><GameIcon name="bottle" size={14} /> {t('前往快速解鎖')}</button>
         </div>}
-        <p>{current.region === 'foundation' ? t('基礎根基群島') : current.region === 'secret' ? <><GameIcon name="flower" size={13} /> {t('海外秘境 · 無橋島嶼')}</> : current.region === 'culture' ? <><GameIcon name="castle" size={13} /> {t('文化探索群島 · 地理／神社／工藝／知識之島')}</> : t('語意與痛點群島')} · {completionByIsland[current.id] ?? 0}% {t('已點亮')}</p>
+        <p>{current.region === 'foundation' ? t('基礎根基群島') : current.region === 'secret' ? <><GameIcon name="flower" size={13} /> {t('海外秘境 · 無橋島嶼')}</> : current.region === 'culture' ? <><GameIcon name="castle" size={13} /> {t('文化探索群島 · 地理／神社／工藝／知識／特色體驗')}</> : t('語意與痛點群島')} · {completionByIsland[current.id] ?? 0}% {t('已點亮')}</p>
         <div className="preview-actions">
-          <button type="button" className="preview-walk-button" disabled={isIslandLocked(current)} onClick={() => enterWalk(current.id)}>{isIslandLocked(current) ? <><GameIcon name="lock" size={15} /> {t('尚未解鎖秘境')}</> : current.id === KARAOKE_ISLAND_ID ? <><GameIcon name="mic" size={15} /> {t('登島進入 Disco 舞廳')}</> : <><GameIcon name="hiker" size={15} /> {t('登島觀光漫遊')}</>}</button>
-          {!current.hidden && <Link href={`/island/${current.id}`}><button className="panel inline-flex items-center gap-1.5"><GameIcon name="book" size={15} />{t('開始學習（文法／測驗）')}</button></Link>}
-          {!current.hidden && !ISLANDS_WITHOUT_EXTERNAL_SHOP.has(current.id) && <button type="button" className="preview-shop-button" onClick={() => setShopIslandId(current.id)}><GameIcon name="shop" size={15} /> {t('逛特產店')}</button>}
+          <button type="button" className="preview-walk-button" disabled={isIslandLocked(current)} onClick={() => enterWalk(current.id)}>{isIslandLocked(current) ? <><GameIcon name="lock" size={15} /> {t('尚未解鎖秘境')}</> : current.id === KARAOKE_ISLAND_ID ? <><GameIcon name="mic" size={15} /> {t('登島進入 Disco 舞廳')}</> : current.id === LOVE_ISLAND_ID ? <><GameIcon name="heart" size={15} /> {t('登島心動漫遊')}</> : <><GameIcon name="hiker" size={15} /> {t('登島觀光漫遊')}</>}</button>
+          {!current.hidden && current.id !== LOVE_ISLAND_ID && <Link href={`/island/${current.id}`}><button className="panel inline-flex items-center gap-1.5"><GameIcon name="book" size={15} />{t('開始學習（文法／測驗）')}</button></Link>}
+          {!current.hidden && current.id !== LOVE_ISLAND_ID && !ISLANDS_WITHOUT_EXTERNAL_SHOP.has(current.id) && <button type="button" className="preview-shop-button" onClick={() => setShopIslandId(current.id)}><GameIcon name="shop" size={15} /> {t('逛特產店')}</button>}
         </div>
       </aside>}
     </div>
@@ -1098,11 +1152,11 @@ export default function Home() {
       ) : (
         <div className="quick-nav-bar max-[767px]:flex-wrap">
           <div className="quick-nav-filters max-[767px]:!basis-full max-[767px]:!border-r-0" role="group" aria-label={t('群島分類')}>
-            <button className={`quick-nav-filter ${navFilter === 'all' ? 'active' : ''}`} onClick={() => setNavFilter('all')}>{t('全部')} ({ISLAND_TOTAL})</button>
-            <button className={`quick-nav-filter ${navFilter === 'foundation' ? 'active' : ''}`} onClick={() => setNavFilter('foundation')}><GameIcon name="sprout" size={13} /> {t('基礎')} {ISLAND_REGION_COUNTS.foundation}</button>
-            <button className={`quick-nav-filter ${navFilter === 'semantic' ? 'active' : ''}`} onClick={() => setNavFilter('semantic')}><GameIcon name="flower" size={13} /> {t('語意')} {ISLAND_REGION_COUNTS.semantic}</button>
-            {ISLAND_REGION_COUNTS.culture > 0 && <button className={`quick-nav-filter ${navFilter === 'culture' ? 'active' : ''}`} onClick={() => setNavFilter('culture')}><GameIcon name="castle" size={13} /> {t('文化')} {ISLAND_REGION_COUNTS.culture}</button>}
-            {ISLAND_REGION_COUNTS.secret > 0 && <button className={`quick-nav-filter ${navFilter === 'secret' ? 'active' : ''}`} onClick={() => setNavFilter('secret')}><GameIcon name="sparkle" size={13} /> {t('秘境')} {ISLAND_REGION_COUNTS.secret}</button>}
+            <button className={`quick-nav-filter ${navFilter === 'all' ? 'active' : ''}`} onClick={() => setNavFilter('all')}>{t('全部')} ({islandTotal})</button>
+            <button className={`quick-nav-filter ${navFilter === 'foundation' ? 'active' : ''}`} onClick={() => setNavFilter('foundation')}><GameIcon name="sprout" size={13} /> {t('基礎')} {regionCounts.foundation}</button>
+            <button className={`quick-nav-filter ${navFilter === 'semantic' ? 'active' : ''}`} onClick={() => setNavFilter('semantic')}><GameIcon name="flower" size={13} /> {t('語意')} {regionCounts.semantic}</button>
+            {regionCounts.culture > 0 && <button className={`quick-nav-filter ${navFilter === 'culture' ? 'active' : ''}`} onClick={() => setNavFilter('culture')}><GameIcon name="castle" size={13} /> {t('文化 / 特色體驗')} {regionCounts.culture}</button>}
+            {regionCounts.secret > 0 && <button className={`quick-nav-filter ${navFilter === 'secret' ? 'active' : ''}`} onClick={() => setNavFilter('secret')}><GameIcon name="sparkle" size={13} /> {t('秘境')} {regionCounts.secret}</button>}
             <button type="button" className="quick-nav-collapse quick-nav-collapse-inline" onClick={() => setNavCollapsed(true)} aria-label={t('隱藏群島快速導覽')}><GameIcon name="chevronDown" size={13} /></button>
           </div>
           <button
@@ -1143,7 +1197,7 @@ export default function Home() {
 
     {mobile && iosSafari && !standalone && <button type="button" className="pwa-install-pill" onClick={() => setInstallHintOpen(true)}><GameIcon name="phone" size={14} /> {t('設為主畫面 App')}</button>}
 
-    {walkIsland && walkIsland.id !== SECRET_ISLAND_ID && walkIsland.id !== KARAOKE_ISLAND_ID && <section className={`walk-shell theme-${theme}`} aria-label={`${walkIsland.name} ${t('觀光漫遊')}`}>
+    {walkIsland && walkIsland.id !== SECRET_ISLAND_ID && walkIsland.id !== KARAOKE_ISLAND_ID && walkIsland.id !== LOVE_ISLAND_ID && <section className={`walk-shell theme-${theme}`} aria-label={`${walkIsland.name} ${t('觀光漫遊')}`}>
       <Canvas shadows="percentage" frameloop={walkFrameloop} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} onCreated={guardWebGLContext} camera={{ position: [0, 7, 12], fov: 46 }}>
         <IslandWalkScene
           key={walkIsland.id}
@@ -1242,6 +1296,17 @@ export default function Home() {
       onAction={() => setWalkActionSignal((value) => value + 1)}
       onBack={exitWalk}
       onEarnCoins={addCoins}
+    />}
+
+    {walkIsland?.id === LOVE_ISLAND_ID && <LoveIslandSandbox
+      island={walkIsland}
+      theme={theme}
+      appearance={appearance}
+      modalOpen={overlayOpen}
+      mobile={mobile}
+      onBack={exitWalk}
+      onSetTheme={setTheme}
+      onNpcMessage={setNpcMessage}
     />}
 
     {kyotoSandboxOpen && <KyotoSlopeSandbox
@@ -1390,13 +1455,13 @@ export default function Home() {
         <button className="daily-modal-close" onClick={() => setDevCodeOpen(false)} aria-label="關閉">×</button>
         <p className="eyebrow">ADMIN / DEVELOPER</p>
         <h2 id="dev-code-title" className="inline-flex items-center gap-2"><GameIcon name="key" size={20} />{t('站長全解鎖密技')}</h2>
-        <p className="section-hint">{t('輸入')} <b>POKA-DEV-ALL</b> {t('或')} <b>SUNNY2026</b>{t('，立即解鎖 42 件外觀、伴手禮圖鑑、御朱印與島嶼傳送權限，並獲得 99999 測試金幣。')}</p>
+        <p className="section-hint">{t('輸入')} <b>LOVE2026</b> {t('，只解鎖「🌸 戀愛心動島」；或輸入')} <b>POKA-DEV-ALL</b> / <b>SUNNY2026</b> {t('全解鎖 42 件外觀、伴手禮圖鑑、御朱印與島嶼傳送權限，並獲得 99999 測試金幣。')}</p>
         <div className="dev-code-form">
           <input
             value={devCodeInput}
             onChange={(event) => setDevCodeInput(event.target.value)}
             onKeyDown={(event) => { if (event.key === 'Enter') applyDevCode(); }}
-            placeholder="POKA-DEV-ALL"
+            placeholder="LOVE2026 / POKA-DEV-ALL"
             aria-label={t('站長密技碼')}
             autoFocus
           />
@@ -1426,6 +1491,8 @@ export default function Home() {
       exportSaveCode={exportSaveCode}
       importProgress={importProgress}
       onDevAllUnlock={handleDevAllUnlock}
+      onLoveUnlock={handleLoveUnlock}
+      loveUnlocked={loveUnlocked}
       devSnapshotAvailable={devSnapshotAvailable}
       onRestoreDevSnapshot={handleRestoreDevSnapshot}
       okinawaUnlocked={okinawa.state.unlockedSouvenirIds}
