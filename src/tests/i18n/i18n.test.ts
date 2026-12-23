@@ -42,7 +42,11 @@ describe('same-site i18n', () => {
   });
 
   it('every static t() key used in TSX exists in the English dictionary', () => {
-    const files = walk('src').filter((path) => path.endsWith('.tsx') && !path.includes('/i18n/'));
+    // 單字冒險島的介面文案由自己的字典模組注入（不是全站 t()），
+    // 對應的守門測試在 src/tests/vocabRpg/i18n.vitest.ts，這裡排除該目錄。
+    const files = walk('src').filter((path) => (
+      path.endsWith('.tsx') && !path.includes('/i18n/') && !path.includes('/components/vocabRpg/')
+    ));
     const missing = new Set<string>();
     for (const file of files) {
       const source = readFileSync(file, 'utf8');
