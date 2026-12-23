@@ -48,7 +48,7 @@ export const OptionsGrid: React.FC<OptionsGridProps> = ({
       {options.map((option, index) => {
         if (option === removedOption) {
           return (
-            <button key={`removed-${index}`} type="button" className="vrpg-option h-14" disabled aria-hidden="true">
+            <button key={`removed-${index}`} type="button" className="vrpg-option min-h-[48px]" disabled aria-hidden="true">
               —
             </button>
           );
@@ -65,7 +65,7 @@ export const OptionsGrid: React.FC<OptionsGridProps> = ({
           <button
             key={`${option}-${index}`}
             type="button"
-            className={`${classes} h-14`}
+            className={`${classes} min-h-[48px]`}
             disabled={disabled || revealed}
             onClick={() => onPick(option, index)}
             aria-keyshortcuts={String(index + 1)}

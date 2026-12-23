@@ -1,9 +1,9 @@
 'use client';
 
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { BATTLE_CAMERA, frameBattleCamera } from './art/BattleStage3D';
+import { BATTLE_CAMERA, battleCameraHome, frameBattleCamera } from './art/BattleStage3D';
 
 export interface BattleCameraRigProps {
   attackPulse: number;
@@ -17,6 +17,15 @@ export interface BattleCameraRigProps {
 export function BattleCameraRig({ attackPulse, ultimatePulse }: BattleCameraRigProps) {
   const camera = useThree((state) => state.camera);
   const size = useThree((state) => state.size);
+  // 舞台本身是短寬條，因此同時參考視窗長寬比：手機直向時 window 比例 < 1 就拉遠鏡頭。
+  const narrowAspect = useMemo(() => {
+    const stageAspect = size.width / Math.max(1, size.height);
+    const viewportAspect = typeof window === 'undefined'
+      ? stageAspect
+      : window.innerWidth / Math.max(1, window.innerHeight);
+    return Math.min(stageAspect, viewportAspect);
+  }, [size.height, size.width]);
+  const home = useMemo(() => battleCameraHome(narrowAspect), [narrowAspect]);
   const desired = useRef(new THREE.Vector3());
   const targetLook = useRef(BATTLE_CAMERA.look.clone());
   const currentLook = useRef(BATTLE_CAMERA.look.clone());
@@ -25,8 +34,8 @@ export function BattleCameraRig({ attackPulse, ultimatePulse }: BattleCameraRigP
   const seen = useRef({ attack: attackPulse, ultimate: ultimatePulse });
 
   useLayoutEffect(() => {
-    if (camera instanceof THREE.PerspectiveCamera) frameBattleCamera(camera);
-  }, [camera, size.height, size.width]);
+    if (camera instanceof THREE.PerspectiveCamera) frameBattleCamera(camera, narrowAspect);
+  }, [camera, narrowAspect]);
 
   useFrame(({ clock }) => {
     const elapsed = clock.elapsedTime;
@@ -39,7 +48,7 @@ export function BattleCameraRig({ attackPulse, ultimatePulse }: BattleCameraRigP
       ultimateAt.current = elapsed;
     }
 
-    desired.current.copy(BATTLE_CAMERA.home);
+    desired.current.copy(home);
     targetLook.current.copy(BATTLE_CAMERA.look);
 
     // 待機呼吸：鏡頭微幅左右搖擺，讓遠山與櫻花樹產生 3D 視差。

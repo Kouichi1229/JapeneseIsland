@@ -30,7 +30,7 @@ export const vocabRpgEn: Record<string, string> = {
   'vrpg.map.enterStage': 'Start trial',
   'vrpg.map.enterBoss': 'Challenge boss',
   'vrpg.map.enterReview': 'Purify mistakes',
-  'vrpg.map.teaShop': 'Preparation Tea House',
+  'vrpg.map.teaShop': 'Preparation Prop Shop',
   'vrpg.map.teaShopDesc': 'Pick relics, talismans and supplies',
   'vrpg.map.progressLabel': 'Chapter purification',
   'vrpg.map.noWrongWords': 'No mistakes yet. Keep clearing stages!',
@@ -94,8 +94,8 @@ export const vocabRpgEn: Record<string, string> = {
   'vrpg.result.drillProgress': '{current} / {total}',
 
   // Tea house shop
-  'vrpg.shop.title': 'Preparation Tea House',
-  'vrpg.shop.greeting': 'Welcome! Pick a kotodama relic that suits your hand before you set out.',
+  'vrpg.shop.title': 'Japanese Prop Shop · Prep',
+  'vrpg.shop.greeting': 'Welcome to the prop shop! Pick a trusty kotodama relic or talisman before you set out.',
   'vrpg.shop.tabWeapons': 'Main relics',
   'vrpg.shop.tabTalismans': 'Spirit talismans',
   'vrpg.shop.tabConsumables': 'Tea supplies',
@@ -106,6 +106,14 @@ export const vocabRpgEn: Record<string, string> = {
   'vrpg.shop.notEnoughGold': 'Not enough gold',
   'vrpg.shop.close': 'Back to map',
   'vrpg.shop.gold': 'Travel gold {gold}',
+  'vrpg.shop.loadoutTitle': 'Current loadout',
+  'vrpg.shop.loadoutWeapon': 'Ultimate relic',
+  'vrpg.shop.loadoutTalisman': 'Spirit talisman',
+  'vrpg.shop.loadoutBag': 'Supply pouch',
+  'vrpg.shop.loadoutEmpty': 'Empty slot',
+  'vrpg.shop.loadoutTapToUnequip': 'Tap to unequip',
+  'vrpg.shop.loadoutBagCount': '{count} in stock',
+  'vrpg.shop.loadoutBagEmpty': 'Pouch is empty',
 
   // Items
   'vrpg.item.wooden_ema.name': 'Wooden Ema Plaque',

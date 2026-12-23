@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { GameIcon } from './GameIcons';
 import { LanguageSwitcher, useI18n } from '../../i18n';
 
@@ -9,9 +10,11 @@ const PORTRAIT_PHONE_QUERY = '(orientation: portrait) and (max-width: 767px)';
 /**
  * 手機直向時的統一遊玩姿勢引導：提示玩家橫放手機進入掌上遊戲機視野。
  * 「暫時維持直向」只關閉本次提示，轉回橫向再轉直向時會重新提醒。
+ * 單字冒險島的戰鬥已改為直向單欄作答，不再以遮罩阻擋直向玩家。
  */
 export default function LandscapeGate() {
   const { t } = useI18n();
+  const pathname = usePathname();
   const [portraitPhone, setPortraitPhone] = useState(false);
   const [dismissed, setDismissed] = useState(false);
 
@@ -26,6 +29,7 @@ export default function LandscapeGate() {
     return () => media.removeEventListener('change', update);
   }, []);
 
+  if (pathname?.startsWith('/vocab-rpg')) return null;
   if (!portraitPhone || dismissed) return null;
 
   return <div className="landscape-gate" role="dialog" aria-modal="true" aria-labelledby="landscape-gate-title">

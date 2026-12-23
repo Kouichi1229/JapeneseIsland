@@ -18,7 +18,7 @@ export interface QuestionCardProps {
 export const QuestionCard: React.FC<QuestionCardProps> = ({ t, question, remainingMs }) => (
   <div className="vrpg-question-card vrpg-card">
     <p className="vrpg-eyebrow">{t(PROMPT_KEY[question.kind])}</p>
-    <p className="vrpg-question-prompt text-4xl" lang="ja">{question.prompt}</p>
+    <p className="vrpg-question-prompt text-2xl md:text-4xl" lang="ja">{question.prompt}</p>
     {typeof remainingMs === 'number' ? (
       <p className="vrpg-question-sub" role="timer">{t('vrpg.battle.timeLeft', { sec: Math.ceil(remainingMs / 1000) })}</p>
     ) : null}
