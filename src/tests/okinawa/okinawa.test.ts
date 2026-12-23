@@ -14,6 +14,7 @@ import {
   okinawaDistractorExamples,
 } from "@/data/okinawa";
 import { OKINAWA_COASTAL_ROUTE, OKINAWA_NPC_POSITIONS, okinawaEncounterOrder } from "@/data/okinawaRoute";
+import { OKINAWA_NPC_OBSTACLES } from "@/data/okinawaSceneLayout";
 import { findIslandShop } from "@/data/islandShops";
 import { isOutfitValue, outfitForShirtColor, shirtColorForOutfit } from "@/data/cosmetics";
 import { attachOkinawaState, splitOkinawaState } from "@/features/okinawa/adapters/saveCodeAdapter";
@@ -268,6 +269,14 @@ describe("沖繩學習沙盒動線", () => {
       const previous = OKINAWA_LEVELS[index - 1].npcPosition;
       const current = OKINAWA_LEVELS[index].npcPosition;
       assert.ok(Math.hypot(current[0] - previous[0], current[1] - previous[1]) > 2.6);
+    }
+  });
+
+  it("所有 NPC 與周邊裝飾物保持 1.0 以上安全距離", () => {
+    const npcs = Object.values(OKINAWA_NPC_POSITIONS);
+    for (const obstacle of OKINAWA_NPC_OBSTACLES) {
+      const nearest = Math.min(...npcs.map(([x, z]) => Math.hypot(obstacle.position[0] - x, obstacle.position[1] - z)));
+      assert.ok(nearest >= 1.0, `${obstacle.id} 與最近 NPC 僅相距 ${nearest.toFixed(2)}`);
     }
   });
 });
