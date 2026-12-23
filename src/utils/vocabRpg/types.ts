@@ -71,7 +71,10 @@ export interface VocabQuestion {
   prompt: string;
   /** 例句填空題的完整日文句子（含空格符號）。 */
   sentence?: string;
-  /** 例句填空題的語意提示（例：今天／Today），確保全場只有唯一正解。 */
+  /**
+   * 語意提示（例：今天／Today）：逆向選字題一律顯示以區隔同音異義詞；
+   * 例句填空題僅在同形詞不會洩漏答案時顯示。
+   */
   clue?: string;
   options: string[];
   answer: string;
