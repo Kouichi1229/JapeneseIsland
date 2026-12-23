@@ -302,7 +302,7 @@ export default function ProgressPage() {
         <div className="progress-hero-stamp" aria-hidden="true">
           <span>御朱印</span>
           <b>{stats.stampedCount}</b>
-          <small>／ {islands.length} 島</small>
+          <small>／ {t('{count} 島', { count: islands.length })}</small>
         </div>
       </header>
 

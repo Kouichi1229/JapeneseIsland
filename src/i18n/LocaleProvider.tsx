@@ -23,6 +23,7 @@ import type { ActiveLocale, TranslationVars } from './types';
 interface LocaleContextValue {
   locale: ActiveLocale;
   isEnglish: boolean;
+  localeReady: boolean;
   setLocale: (locale: ActiveLocale) => void;
   t: (key: string, vars?: TranslationVars) => string;
   activeLocales: readonly ActiveLocale[];
@@ -60,11 +61,13 @@ function syncUrl(locale: ActiveLocale) {
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<ActiveLocale>(DEFAULT_LOCALE);
+  const [localeReady, setLocaleReady] = useState(false);
 
   useEffect(() => {
     // URL wins over the stored preference so shared English links open in English.
     const initial = readUrlLocale() ?? readStoredLocale() ?? DEFAULT_LOCALE;
     setLocaleState(initial);
+    setLocaleReady(true);
     document.documentElement.lang = HTML_LANG[initial];
     document.documentElement.dataset.locale = initial;
     if (readUrlLocale() === null && initial !== DEFAULT_LOCALE) syncUrl(initial);
@@ -113,10 +116,11 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   const value = useMemo<LocaleContextValue>(() => ({
     locale,
     isEnglish: locale === 'en',
+    localeReady,
     setLocale,
     t: (key, vars) => translate(locale, key, vars),
     activeLocales: ACTIVE_LOCALES,
-  }), [locale, setLocale]);
+  }), [locale, localeReady, setLocale]);
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
 }
