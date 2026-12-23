@@ -6,8 +6,8 @@ import type { VocabRpgWord } from '../../data/vocabRpg/types';
 export type VocabRpgTheme = 'milk-tea' | 'night-sea';
 export type VocabRpgLocaleCode = 'zh' | 'en';
 
-/** 3D 戰場環境：低階神社石陣、中階木造古都町家。 */
-export type BattleEnvironment = 'shrine' | 'town';
+/** 3D 戰場環境：低階神社石陣、中階木造古都町家、高階神域結界。 */
+export type BattleEnvironment = 'village' | 'town' | 'shrine';
 
 export type VocabRpgEnemyId =
   | 'daruma'
@@ -16,7 +16,9 @@ export type VocabRpgEnemyId =
   | 'scroll_boss'
   | 'kappa'
   | 'tengu'
-  | 'tengu_boss';
+  | 'tengu_boss'
+  | 'kitsune'
+  | 'oni_boss';
 
 export type VocabRpgItemId =
   | 'wooden_ema'
@@ -177,6 +179,11 @@ export interface VocabRpgStageDef {
   timeLimitMs?: number;
   /** 戰場環境；未指定時沿用低階神社石陣。 */
   env?: BattleEnvironment;
+  /**
+   * 神域盲測：即使裝備「振假名放大鏡」也不顯示任何讀音提示。
+   * 目前僅高階第 11 關「雷鳴大鬼神」啟用。
+   */
+  blindTest?: boolean;
 }
 
 export interface VocabRpgSaveData {

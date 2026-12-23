@@ -204,4 +204,11 @@ export const vocabRpgEn: Record<string, string> = {
   'vrpg.yokai.kappa': 'Kappa Scholar',
   'vrpg.yokai.tengu': 'Tengu Mask Dancer',
   'vrpg.yokai.tengu_boss': 'Great Tengu Chief',
+  'vrpg.island.chapter3Name': 'Chapter 3 · Divine Trials',
+  'vrpg.island.chapter3Level': '100 core N1 words',
+  'vrpg.island.chapter3Desc': 'Cross shimenawa stone pillars and floating paper streamers, facing the nine-tailed fox and the thunderous great oni amid violet and gold dust.',
+  'vrpg.result.bossClearedHigh': 'Thunderous Great Oni sealed — Chapter 3 complete!',
+  'vrpg.yokai.kitsune': 'Nine-Tailed Fox',
+  'vrpg.yokai.oni_boss': 'Thunderous Great Oni',
+  'vrpg.battle.blindTest': 'Divine blind test: all reading hints are sealed',
 };

@@ -11,8 +11,9 @@ import { useBgm } from '../audio/BgmManager';
 import { playVocabCast, playVocabHit, playVocabMiss, playVocabUltimate } from '../../utils/soundEffects';
 import type { WeaponVisualVariant } from './art/UltimateGauges';
 import type { VrpgT } from './text';
-import { reviveCost } from '../../utils/vocabRpg/battleEngine';
+import { isBlindTestStage } from '../../utils/vocabRpg/equipment';
 import { computeStageReward, splitRetreatReward } from '../../utils/vocabRpg/rewards';
+import { reviveCost } from '../../utils/vocabRpg/battleEngine';
 import type { CharacterAppearance } from '../../types';
 import type {
   VocabQuestion,
@@ -45,6 +46,8 @@ export interface BattleViewProps {
   daifukuCount: number;
   /** wordId → 讀音、釋義與例句（只在答錯後的解析抽屜顯示）。 */
   glossary: Record<string, { reading: string; meaning: string; example?: string }>;
+  /** 振假名放大鏡是否生效；神域盲測關卡由頁面先算成 false。 */
+  showFurigana?: boolean;
   onSpendGold: (amount: number) => boolean;
   onConsumeDaifuku: () => void;
   onFinish: (outcome: BattleOutcome) => void;
@@ -58,6 +61,8 @@ const OPPONENT_LABEL_KEY: Record<VocabRpgStageDef['enemyId'], string> = {
   kappa: 'vrpg.yokai.kappa',
   tengu: 'vrpg.yokai.tengu',
   tengu_boss: 'vrpg.yokai.tengu_boss',
+  kitsune: 'vrpg.yokai.kitsune',
+  oni_boss: 'vrpg.yokai.oni_boss',
 };
 
 /** 單場戰鬥：上半寬幅戰場、下半和風卷軸題目＋奧義蓄力＋2×2 指令區。 */
@@ -73,6 +78,7 @@ export const BattleView: React.FC<BattleViewProps> = ({
   gold,
   daifukuCount,
   glossary,
+  showFurigana = false,
   onSpendGold,
   onConsumeDaifuku,
   onFinish,
@@ -122,6 +128,11 @@ export const BattleView: React.FC<BattleViewProps> = ({
   const reachedFever = state.maxCombo >= 3;
   const glossaryEntry = question ? glossary[question.wordId] : undefined;
   const enemyName = t(OPPONENT_LABEL_KEY[stage.enemyId]);
+  const blindTest = isBlindTestStage(stage);
+  // 逆向選字題的題幹本身就是平假名，再標一次讀音只會變成送分；盲測時一律不顯示。
+  const furigana = showFurigana && !blindTest && question && question.kind !== 'kanji_reverse'
+    ? glossaryEntry?.reading ?? null
+    : null;
 
   useEffect(() => {
     setHiddenOption(null);
@@ -205,6 +216,10 @@ export const BattleView: React.FC<BattleViewProps> = ({
         <span aria-hidden="true">{enemyName}</span>
       </header>
 
+      {blindTest ? (
+        <p className="vrpg-blind-test" role="note">{t('vrpg.battle.blindTest')}</p>
+      ) : null}
+
       <BattleStage
         t={t}
         theme={theme}
@@ -232,6 +247,7 @@ export const BattleView: React.FC<BattleViewProps> = ({
               t={t}
               question={question}
               remainingMs={stage.timeLimitMs ? remainingMs : null}
+              furigana={furigana}
             />
           ) : null}
           <div className="vrpg-command-row">

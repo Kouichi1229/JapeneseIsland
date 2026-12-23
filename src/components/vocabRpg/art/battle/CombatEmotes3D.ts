@@ -56,6 +56,16 @@ const EMOTE_SPEC: Record<YokaiId, YokaiEmoteSpec> = {
     top: 1.98,
     markColor: 0xf2c14e,
   },
+  kitsune: {
+    eyes: [{ x: -0.13, y: 1.28, z: 0.32, radius: 0.062 }, { x: 0.13, y: 1.28, z: 0.32, radius: 0.062 }],
+    top: 1.84,
+    markColor: 0xd94e34,
+  },
+  oni_boss: {
+    eyes: [{ x: -0.15, y: 1.3, z: 0.42, radius: 0.075 }, { x: 0.15, y: 1.3, z: 0.42, radius: 0.075 }],
+    top: 2.2,
+    markColor: 0xf2c14e,
+  },
 };
 
 function starShape(outer: number, inner: number): THREE.Shape {

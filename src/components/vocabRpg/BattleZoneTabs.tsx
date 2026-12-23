@@ -8,7 +8,7 @@ export interface BattleZoneTabsProps {
   onChange: (zone: VocabRpgZoneId) => void;
 }
 
-/** 戰區切換分頁：低階新手村、中階古都試煉、高階神域（顯示敬請期待）。 */
+/** 戰區切換分頁：低階新手村、中階古都試煉、高階神域挑戰（三大戰區皆可獨立進入）。 */
 export const BattleZoneTabs: React.FC<BattleZoneTabsProps> = ({ t, zone, onChange }) => (
   <div className="vrpg-zone-tabs" role="tablist" aria-label={t('vrpg.zone.label')}>
     {VOCAB_RPG_ZONES.map((entry) => {
@@ -26,9 +26,6 @@ export const BattleZoneTabs: React.FC<BattleZoneTabsProps> = ({ t, zone, onChang
           }}
         >
           <span className="vrpg-zone-tab-label">{t(entry.tabKey)}</span>
-          {entry.available ? null : (
-            <small className="vrpg-zone-tab-badge">{t('vrpg.zone.comingSoon')}</small>
-          )}
         </button>
       );
     })}
