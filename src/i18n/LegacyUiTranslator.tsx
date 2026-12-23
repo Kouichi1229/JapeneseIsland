@@ -2,15 +2,15 @@
 
 import { useEffect } from 'react';
 import { useI18n } from './LocaleProvider';
-import { hasEnglishTranslation, translate } from './translate';
+import { resolveEnglishText } from './translate';
 
 /**
  * Transitional bridge for strings that have not been moved to `t()` yet.
  *
- * It only swaps exact dictionary matches, never invents text. Japanese subtrees
- * (`lang="ja"`) and anything marked `data-i18n-skip` are left untouched. When a
- * string is missing from the English dictionary it stays in Chinese and is
- * recorded by `translate()` for the i18n coverage test.
+ * It swaps exact dictionary entries and reviewed `{placeholder}` patterns,
+ * never inventing text. Japanese subtrees (`lang="ja"`) and anything marked
+ * `data-i18n-skip` are left untouched; unknown strings stay in Chinese so the
+ * i18n coverage test can spot them.
  */
 const originals = new WeakMap<Text, string>();
 const attributeOriginals = new WeakMap<Element, Map<string, string>>();
@@ -29,15 +29,9 @@ function shouldSkip(node: Node): boolean {
 }
 
 function englishFor(value: string): string | null {
-  if (!/[\u3400-\u9fff]/.test(value)) return null;
-  const normalized = value.replace(/\s+/g, ' ').trim();
-  const key = hasEnglishTranslation(value) ? value : normalized;
-  if (!hasEnglishTranslation(key)) {
-    // Record the gap for the coverage report without changing the visible text.
-    translate('en', key);
-    return null;
-  }
-  return translate('en', key);
+  // Exact entries win, then reviewed `{placeholder}` patterns cover text that
+  // components compose from runtime values such as counts, names and prices.
+  return resolveEnglishText(value);
 }
 
 function translateText(node: Text) {

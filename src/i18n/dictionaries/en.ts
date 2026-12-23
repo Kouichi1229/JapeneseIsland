@@ -5,6 +5,7 @@ import { uiLiteralsEnGenerated } from './ui.literals.en.generated';
 import { cultureEnGenerated } from './culture.en.generated';
 import { shopsEnGenerated } from './shops.en.generated';
 import { uiExtraEnGenerated } from './ui.extra.en.generated';
+import { uiReviewedEn } from './ui.reviewed.en';
 
 /**
  * English dictionary.
@@ -21,7 +22,7 @@ export const en: TranslationDictionary = {
     'A 3D Japanese-learning archipelago that breaks down JLPT level walls. Compare N5–N1 nuances, collect stamps across Japan, play karuta and sing karaoke while you learn.',
   'site.brandTagline': 'Learn Japanese through travel',
   'language.switcherLabel': 'Language',
-  'language.zhTW': '中文',
+  'language.zhTW': 'ZH',
   'language.en': 'EN',
   'language.koReserved': 'Korean (coming soon)',
   'language.changedToEn': 'English mode is on. Your learning progress is unchanged.',
@@ -699,6 +700,12 @@ export const en: TranslationDictionary = {
 
 // Data-driven island, NPC and karaoke strings. Reviewed entries above win.
 for (const [key, value] of Object.entries(contentEn)) {
+  if (!(key in en)) en[key] = value;
+}
+
+// Reviewed entries for strings that the draft missed, including the
+// `{placeholder}` patterns used by the legacy DOM bridge for dynamic text.
+for (const [key, value] of Object.entries(uiReviewedEn)) {
   if (!(key in en)) en[key] = value;
 }
 
