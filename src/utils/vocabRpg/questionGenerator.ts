@@ -5,6 +5,7 @@
  * 全部為純函式，同一組輸入與 seed 會產生完全相同的題目與選項順序。
  */
 import { distractorCandidates } from '../../data/vocabRpg/kanjiDistractors';
+import { semanticCategoryOf } from '../../data/vocabRpg/semanticCategories';
 import type { VocabRpgWord } from '../../data/vocabRpg/types';
 import { deterministicShuffle } from '../../features/quiz/engine/optionShuffler';
 import { OPTION_COUNT } from './constants';
@@ -48,6 +49,36 @@ function optionTextFor(word: VocabRpgWord, kind: VocabQuestionKind): string {
   return kind === 'reading' ? word.reading : word.word;
 }
 
+function stableOffset(seed: string, length: number): number {
+  let hash = 0;
+  for (let index = 0; index < seed.length; index += 1) {
+    hash = (hash * 31 + seed.charCodeAt(index)) % 1000003;
+  }
+  return hash % length;
+}
+
+function rotated<T>(list: readonly T[], seed: string): T[] {
+  if (list.length === 0) return [];
+  const offset = stableOffset(seed, list.length);
+  return [...list.slice(offset), ...list.slice(0, offset)];
+}
+
+/**
+ * 例句填空專用誘答：只取不同語意類別的單字（時間詞題目絕不混入其他時間詞），
+ * 讓錯誤選項放進句子裡明顯不合邏輯，全場只剩提示膠囊指向的唯一正解。
+ */
+export function exampleDistractorCandidates(
+  word: VocabRpgWord,
+  pool: readonly VocabRpgWord[],
+): VocabRpgWord[] {
+  const answerCategory = semanticCategoryOf(word);
+  const others = pool.filter((candidate) => candidate.id !== word.id);
+  const crossCategory = others.filter((candidate) => semanticCategoryOf(candidate) !== answerCategory);
+  if (crossCategory.length >= OPTION_COUNT - 1) return rotated(crossCategory, word.id);
+  const sameCategory = others.filter((candidate) => !crossCategory.includes(candidate));
+  return rotated([...crossCategory, ...sameCategory], word.id);
+}
+
 /** 依題型挑選三個不重複的誘答，並保留正確答案。 */
 export function buildOptions(
   word: VocabRpgWord,
@@ -55,8 +86,11 @@ export function buildOptions(
   pool: readonly VocabRpgWord[],
 ): { options: string[]; answer: string } {
   const answer = optionTextFor(word, kind);
+  const candidates = kind === 'example'
+    ? exampleDistractorCandidates(word, pool)
+    : distractorCandidates(word, pool);
   const picked: string[] = [];
-  for (const candidate of distractorCandidates(word, pool)) {
+  for (const candidate of candidates) {
     const text = optionTextFor(candidate, kind);
     if (text === answer || picked.includes(text)) continue;
     picked.push(text);
@@ -132,6 +166,7 @@ export function generateQuestions({
   stage,
   pool,
   targetWords,
+  locale,
   seed = stage.id,
   kindOverride,
 }: GenerateQuestionsInput): VocabQuestion[] {
@@ -154,6 +189,7 @@ export function generateQuestions({
       wordId: word.id,
       prompt,
       sentence,
+      clue: kind === 'example' ? meaningText(word, locale) : undefined,
       options: shuffled,
       answer,
       answerIndex: shuffled.indexOf(answer),

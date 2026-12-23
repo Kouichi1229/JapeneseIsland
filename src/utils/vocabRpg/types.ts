@@ -59,6 +59,8 @@ export interface VocabQuestion {
   prompt: string;
   /** 例句填空題的完整日文句子（含空格符號）。 */
   sentence?: string;
+  /** 例句填空題的語意提示（例：今天／Today），確保全場只有唯一正解。 */
+  clue?: string;
   options: string[];
   answer: string;
   answerIndex: number;
