@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { capSegments } from '../../../../utils/canvasQuality';
 
 export interface IslandTerrainRig {
   group: THREE.Group;
@@ -112,7 +113,7 @@ export function createIslandTerrain(theme: 'milk-tea' | 'night-sea'): IslandTerr
   group.add(rockTop, rockMid, rockLow);
 
   const grass = new THREE.Mesh(
-    new THREE.CylinderGeometry(2.86, 2.72, 0.42, 40),
+    new THREE.CylinderGeometry(2.86, 2.72, 0.42, capSegments(40)),
     new THREE.MeshStandardMaterial({ color: isNight ? 0x14532d : 0x65a30d, roughness: 0.92 }),
   );
   grass.position.y = 0.18;

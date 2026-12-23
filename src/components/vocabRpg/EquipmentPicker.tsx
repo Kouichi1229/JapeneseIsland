@@ -1,6 +1,7 @@
 import React from 'react';
 import { findVocabRpgItem } from '../../data/vocabRpg/equipment';
 import { EquipmentIcon } from './art/EquipmentIcons';
+import { VrpgNavButton } from './VrpgNavButton';
 import type { EquipmentSlotId } from './EquipmentSlots';
 import type { VrpgT } from './text';
 import type { VocabRpgSaveData, VocabRpgTheme } from '../../utils/vocabRpg/types';
@@ -24,7 +25,7 @@ export const EquipmentPicker: React.FC<EquipmentPickerProps> = ({ t, theme, save
     <section className="vrpg-picker" aria-label={slot === 'weapon' ? t('vrpg.equip.pickerWeapon') : t('vrpg.equip.pickerTalisman')}>
       <header className="vrpg-picker-head">
         <h3>{slot === 'weapon' ? t('vrpg.equip.pickerWeapon') : t('vrpg.equip.pickerTalisman')}</h3>
-        <button type="button" className="vrpg-btn ghost" onClick={onClose}>{t('vrpg.common.close')}</button>
+        <VrpgNavButton icon="close" label={t('vrpg.common.close')} onClick={onClose} />
       </header>
 
       {items.length === 0 ? (
@@ -46,9 +47,10 @@ export const EquipmentPicker: React.FC<EquipmentPickerProps> = ({ t, theme, save
                     <strong>{t(`vrpg.item.${item.id}.name`)}</strong>
                     <small>{t(`vrpg.item.${item.id}.desc`)}</small>
                   </span>
-                  <span className="vrpg-picker-item-action">
+                  <span className="vrpg-picker-item-action rounded-full border-b-4 transition-all">
                     {equipped ? t('vrpg.equip.remove') : t('vrpg.equip.equipNow')}
                   </span>
+                  {equipped ? <span className="vrpg-seal-badge">{t('vrpg.shop.equipped')}</span> : null}
                 </button>
               </li>
             );

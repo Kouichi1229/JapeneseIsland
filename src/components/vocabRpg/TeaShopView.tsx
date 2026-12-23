@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { CharacterEquipmentPanel } from './CharacterEquipmentPanel';
 import { ShopStorefront } from './ShopStorefront';
+import { VrpgNavButton } from './VrpgNavButton';
 import type { VrpgT } from './text';
 import type { CharacterAppearance } from '../../types';
 import type { VocabRpgSaveData, VocabRpgTheme } from '../../utils/vocabRpg/types';
@@ -46,7 +47,7 @@ export const TeaShopView: React.FC<TeaShopViewProps> = ({
           <p className="vrpg-eyebrow">{t('vrpg.shop.gold', { gold })}</p>
           <h1 style={{ margin: 0, fontSize: 20 }}>{t(active.titleKey)}</h1>
         </div>
-        <button type="button" className="vrpg-btn ghost" onClick={onClose}>{t('vrpg.shop.close')}</button>
+        <VrpgNavButton icon="compass" label={t('vrpg.shop.close')} onClick={onClose} />
       </div>
 
       <div className="vrpg-prep-tabs" role="tablist" aria-label={t('vrpg.prep.tabsLabel')}>
@@ -56,7 +57,7 @@ export const TeaShopView: React.FC<TeaShopViewProps> = ({
             type="button"
             role="tab"
             aria-selected={tab === entry.id}
-            className={`vrpg-prep-tab ${tab === entry.id ? 'active' : ''}`}
+            className={`vrpg-prep-tab rounded-full border-b-4 transition-all active:translate-y-0.5 ${tab === entry.id ? 'active' : ''}`}
             onClick={() => setTab(entry.id)}
           >
             {t(entry.labelKey)}

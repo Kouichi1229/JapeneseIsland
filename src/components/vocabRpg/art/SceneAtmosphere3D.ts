@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { VocabRpgTheme } from '../../../utils/vocabRpg/types';
+import { capSegments } from '../../../utils/canvasQuality';
 
 export interface SkyPalette {
   top: number;
@@ -52,7 +53,7 @@ export function createGradientSky(theme: VocabRpgTheme, radius = 28): THREE.Mesh
     vertexShader: VERTEX_SHADER,
     fragmentShader: FRAGMENT_SHADER,
   });
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(radius, 24, 16), material);
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(radius, capSegments(24), capSegments(16)), material);
   sky.name = 'vrpg_gradient_sky';
   return sky;
 }

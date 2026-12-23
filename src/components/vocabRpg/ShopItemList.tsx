@@ -37,17 +37,28 @@ export const ShopItemList: React.FC<ShopItemListProps> = ({ t, theme, tab, items
           <div className="vrpg-shop-item-body">
             <strong>{t(`vrpg.item.${item.id}.name`)}</strong>
             <small>{t(`vrpg.item.${item.id}.desc`)}</small>
+            {state.equipped ? (
+              <span className="vrpg-seal-badge">{t('vrpg.shop.equipped')}</span>
+            ) : null}
             {tab === 'consumable' ? (
-              <button type="button" className="vrpg-btn primary" disabled={!affordable} onClick={() => onBuy(item.id)}>
+              <button
+                type="button"
+                className="vrpg-btn primary vrpg-buy-btn rounded-full border-b-4 transition-all active:translate-y-0.5"
+                disabled={!affordable}
+                onClick={() => onBuy(item.id)}
+              >
                 {affordable ? t('vrpg.shop.buy', { price: item.price }) : t('vrpg.shop.notEnoughGold')}
                 {state.count > 0 ? ` · ${t('vrpg.shop.owned', { count: state.count })}` : ''}
               </button>
             ) : state.owned ? (
-              <span className="vrpg-shop-owned">
-                {state.equipped ? t('vrpg.shop.equipped') : t('vrpg.shop.ownedBadge')}
-              </span>
+              state.equipped ? null : <span className="vrpg-shop-owned">{t('vrpg.shop.ownedBadge')}</span>
             ) : (
-              <button type="button" className="vrpg-btn primary" disabled={!affordable} onClick={() => onBuy(item.id)}>
+              <button
+                type="button"
+                className="vrpg-btn primary vrpg-buy-btn rounded-full border-b-4 transition-all active:translate-y-0.5"
+                disabled={!affordable}
+                onClick={() => onBuy(item.id)}
+              >
                 {affordable ? t('vrpg.shop.buy', { price: item.price }) : t('vrpg.shop.notEnoughGold')}
               </button>
             )}

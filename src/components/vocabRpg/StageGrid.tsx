@@ -13,15 +13,19 @@ export interface StageGridProps {
 function StarRow({ stars }: { stars: number }) {
   return (
     <span className="vrpg-stage-stars" aria-hidden="true">
-      {'★'.repeat(stars)}{'☆'.repeat(Math.max(0, 3 - stars))}
+      {[0, 1, 2].map((index) => (
+        <span key={index} className={index < stars ? 'vrpg-star on' : 'vrpg-star'}>
+          {index < stars ? '★' : '☆'}
+        </span>
+      ))}
     </span>
   );
 }
 
-/** 章節關卡格：10 個一般小關＋首領＋錯題淨化戰。 */
+/** 章節關卡格：10 個一般小關＋首領＋錯題淨化戰，全部改用和風木牌繪馬質感。 */
 export const StageGrid: React.FC<StageGridProps> = ({ t, save, onSelectStage }) => (
   <>
-    <div className="vrpg-card" style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+    <div className="vrpg-card vrpg-progress-card">
       <p className="vrpg-eyebrow">{t('vrpg.map.progressLabel')}</p>
       <div className="vrpg-progress-bar"><i style={{ width: `${(clearedStageCount(save) / CHAPTER_1_STAGES.length) * 100}%` }} /></div>
       <small className="vrpg-sub">{t('vrpg.island.cleared', { cleared: clearedStageCount(save), total: CHAPTER_1_STAGES.length })}</small>
@@ -36,13 +40,13 @@ export const StageGrid: React.FC<StageGridProps> = ({ t, save, onSelectStage }) 
           <button
             key={stage.id}
             type="button"
-            className={`vrpg-stage-card vrpg-card ${unlocked ? '' : 'locked'}`}
+            className={`vrpg-stage-card vrpg-card shadow-sm hover:shadow-md transition-all ${unlocked ? '' : 'locked'}`}
             disabled={!unlocked}
             onClick={() => onSelectStage(stage.id)}
           >
-            <strong>{t('vrpg.map.stage', { n: stage.index })}</strong>
+            <strong className="vrpg-stage-card-title">{t('vrpg.map.stage', { n: stage.index })}</strong>
             <StarRow stars={stars} />
-            <small>{t(`vrpg.yokai.${stage.enemyId}`)}</small>
+            <small className="vrpg-stage-card-enemy">{t(`vrpg.yokai.${stage.enemyId}`)}</small>
           </button>
         );
       })}
@@ -51,22 +55,23 @@ export const StageGrid: React.FC<StageGridProps> = ({ t, save, onSelectStage }) 
     <div className="vrpg-stage-grid">
       <button
         type="button"
-        className={`vrpg-stage-card vrpg-card boss ${isStageUnlocked(save, CHAPTER_1_BOSS.id) ? '' : 'locked'}`}
+        className={`vrpg-stage-card vrpg-card boss shadow-sm hover:shadow-md transition-all ${isStageUnlocked(save, CHAPTER_1_BOSS.id) ? '' : 'locked'}`}
         disabled={!isStageUnlocked(save, CHAPTER_1_BOSS.id)}
         onClick={() => onSelectStage(CHAPTER_1_BOSS.id)}
       >
-        <strong>{t('vrpg.map.bossStage')}</strong>
+        <span className="vrpg-boss-seal" aria-hidden="true">{t('vrpg.map.bossSeal')}</span>
+        <strong className="vrpg-stage-card-title">{t('vrpg.map.bossStage')}</strong>
         <StarRow stars={save.clearedStages[CHAPTER_1_BOSS.id] ?? 0} />
-        <small>{t('vrpg.prompt.kanji')}</small>
+        <small className="vrpg-stage-card-enemy">{t('vrpg.prompt.kanji')}</small>
       </button>
       <button
         type="button"
-        className={`vrpg-stage-card vrpg-card ${isStageUnlocked(save, CHAPTER_1_REVIEW.id) ? '' : 'locked'}`}
+        className={`vrpg-stage-card vrpg-card review shadow-sm hover:shadow-md transition-all ${isStageUnlocked(save, CHAPTER_1_REVIEW.id) ? '' : 'locked'}`}
         disabled={!isStageUnlocked(save, CHAPTER_1_REVIEW.id)}
         onClick={() => onSelectStage(CHAPTER_1_REVIEW.id)}
       >
-        <strong>{t('vrpg.map.reviewStage')}</strong>
-        <small>
+        <strong className="vrpg-stage-card-title">{t('vrpg.map.reviewStage')}</strong>
+        <small className="vrpg-stage-card-enemy">
           {isStageUnlocked(save, CHAPTER_1_REVIEW.id)
             ? t('vrpg.island.wrongWords', { count: wrongWordIdsOf(save).length })
             : t('vrpg.map.reviewLocked')}

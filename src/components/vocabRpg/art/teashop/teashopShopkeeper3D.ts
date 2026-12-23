@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { markShadows, sphereMesh, standardMat } from '../yokai3d/shared';
+import { capSegments } from '../../../../utils/canvasQuality';
 
 export interface ShopkeeperRig {
   group: THREE.Group;
@@ -63,7 +64,7 @@ function createFace(): THREE.Group {
 function createTenugui(): THREE.Group {
   const tenugui = new THREE.Group();
   const clothMat = standardMat(TENUGUI, { roughness: 0.85 });
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.024, 10, 24), clothMat);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.024, 10, capSegments(24)), clothMat);
   band.rotation.x = Math.PI / 2;
   band.castShadow = true;
   tenugui.add(band);

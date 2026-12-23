@@ -42,6 +42,8 @@ export function SceneResourceCleanup({ keepMaterials, keepGeometries }: SceneCle
   const gl = useThree((state) => state.gl);
   useEffect(() => () => {
     disposeSceneResources(scene, { keepMaterials, keepGeometries });
+    // 停掉任何自訂動畫迴圈；R3F 卸載時亦會 cancelAnimationFrame 已排程的下一幀。
+    gl.setAnimationLoop(null);
     // context 已遺失時再呼叫 dispose／forceContextLoss 會重複觸發 loseContext 錯誤。
     if (gl.getContext()?.isContextLost()) return;
     try {

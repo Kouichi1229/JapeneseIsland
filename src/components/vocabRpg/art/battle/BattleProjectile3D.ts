@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { capSegments } from '../../../../utils/canvasQuality';
 
 export interface BattleProjectileRig {
   group: THREE.Group;
@@ -35,7 +36,7 @@ export function createBattleProjectile(): BattleProjectileRig {
     new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false }),
   );
   const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(0.3, 0.02, 8, 32),
+    new THREE.TorusGeometry(0.3, 0.02, 8, capSegments(32)),
     new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending }),
   );
   ring.rotation.x = Math.PI / 2.4;

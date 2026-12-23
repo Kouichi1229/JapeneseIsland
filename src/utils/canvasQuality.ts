@@ -2,6 +2,32 @@
 export const MOBILE_CANVAS_DPR: [number, number] = [1, 1.5];
 export const DESKTOP_CANVAS_DPR: [number, number] = [1, 1.5];
 
+/** 硬性上限：任何裝置都不得超過 1.5 倍像素比，否則手機 GPU 會持續過熱掉幀。 */
+export const MAX_CANVAS_PIXEL_RATIO = 1.5;
+export const MAX_MOBILE_SEGMENTS = 20;
+
+/** 依裝置像素比設定 renderer，永遠鉗制在 1.5 倍以內。 */
+export function applyCanvasPixelRatio(renderer: { setPixelRatio(ratio: number): void }) {
+  if (typeof window === 'undefined') return;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+}
+
+let lowDetail = false;
+
+/** 由唯一的活躍 Canvas 在建立場景前設定；同時間只有一個 3D 場景，全域旗標不會互相干擾。 */
+export function setLowDetailMode(enabled: boolean) {
+  lowDetail = enabled;
+}
+
+export function isLowDetailMode() {
+  return lowDetail;
+}
+
+/** 手機端幾何分段上限 20；桌面端保留原本精度。 */
+export function capSegments(desktop: number, min = 6) {
+  return lowDetail ? Math.max(min, Math.min(desktop, MAX_MOBILE_SEGMENTS)) : desktop;
+}
+
 /** 手機端關閉反鋸齒以降低 GPU 負載；桌面保留 MSAA 讓邊緣平滑。 */
 export const MOBILE_CANVAS_GL = { alpha: true, antialias: false, powerPreference: 'high-performance' } as const;
 export const DESKTOP_CANVAS_GL = { alpha: true, antialias: true, powerPreference: 'high-performance' } as const;

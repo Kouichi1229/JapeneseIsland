@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { capSegments } from '../../../../utils/canvasQuality';
 import {
   YOKAI_PALETTE,
   breatheYokai,
@@ -90,7 +91,7 @@ export function createScrollBoss3D(): Yokai3DModel {
   });
 
   const crown = new THREE.Group();
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.18, 24), gold);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.18, capSegments(24)), gold);
   band.position.y = 0.78;
   band.castShadow = true;
   crown.add(band);

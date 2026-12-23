@@ -3,7 +3,11 @@
 import React, { Suspense, useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
-import { guardWebGLContext } from '../../utils/threeResources';
+import { guardWebGLContext, SceneResourceCleanup } from '../../utils/threeResources';
+import { applyCanvasPixelRatio, canvasShadowMapSize, setLowDetailMode } from '../../utils/canvasQuality';
+import { useMobileViewport } from '../../hooks/useMobileViewport';
+import { usePageHidden } from '../../hooks/usePageVisibility';
+import { useSoloWebGLCanvas } from './webglLifecycle';
 import { BattleActors } from './BattleActors';
 import { BattleCameraRig } from './BattleCameraRig';
 import { BATTLE_CAMERA } from './art/BattleStage3D';
@@ -44,18 +48,24 @@ export default function BattleStageCanvas({
   enemyDefeated,
 }: BattleStageCanvasProps) {
   const isNight = theme === 'night-sea';
+  const active = useSoloWebGLCanvas();
+  const hidden = usePageHidden();
+  const mobile = useMobileViewport();
   const fog = useMemo(() => createDepthFog(theme), [theme]);
+  useMemo(() => setLowDetailMode(mobile), [mobile]);
+  if (!active) return <div className="vrpg-canvas-placeholder" aria-hidden="true" />;
   return (
     <Canvas
       shadows="soft"
-      dpr={[1, 1.6]}
-      frameloop="always"
+      dpr={[1, 1.5]}
+      frameloop={hidden ? 'never' : 'always'}
       camera={{ position: [BATTLE_CAMERA.home.x, BATTLE_CAMERA.home.y, BATTLE_CAMERA.home.z], fov: BATTLE_CAMERA.fov }}
-      gl={{ antialias: true, powerPreference: 'low-power' }}
+      gl={{ antialias: !mobile, powerPreference: 'low-power' }}
       onCreated={(state) => {
         guardWebGLContext(state);
+        applyCanvasPixelRatio(state.gl);
         state.gl.shadowMap.enabled = true;
-        state.gl.shadowMap.type = THREE.PCFSoftShadowMap;
+        state.gl.shadowMap.type = mobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
       }}
     >
       <color attach="background" args={[BACKGROUND[theme]]} />
@@ -67,7 +77,7 @@ export default function BattleStageCanvas({
         position={[4.5, 6.5, 4.8]}
         intensity={isNight ? 0.85 : 1.35}
         color="#FFF1D6"
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[canvasShadowMapSize(mobile), canvasShadowMapSize(mobile)]}
         shadow-camera-left={-9}
         shadow-camera-right={9}
         shadow-camera-top={9}
@@ -92,6 +102,7 @@ export default function BattleStageCanvas({
           enemyDefeated={enemyDefeated}
         />
       </Suspense>
+      <SceneResourceCleanup />
     </Canvas>
   );
 }

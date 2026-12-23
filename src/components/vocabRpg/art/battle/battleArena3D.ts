@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { capSegments } from '../../../../utils/canvasQuality';
 
 export interface BattleArenaRig {
   group: THREE.Group;
@@ -11,7 +12,7 @@ export function createBattleArena(theme: 'milk-tea' | 'night-sea'): BattleArenaR
   const isNight = theme === 'night-sea';
 
   const platform = new THREE.Mesh(
-    new THREE.CylinderGeometry(3.5, 3.9, 0.42, 48),
+    new THREE.CylinderGeometry(3.5, 3.9, 0.42, capSegments(48)),
     new THREE.MeshStandardMaterial({ color: isNight ? 0x1e293b : 0xd9cfbd, roughness: 0.92 }),
   );
   platform.position.y = -0.21;
@@ -20,7 +21,7 @@ export function createBattleArena(theme: 'milk-tea' | 'night-sea'): BattleArenaR
   group.add(platform);
 
   const rim = new THREE.Mesh(
-    new THREE.TorusGeometry(3.58, 0.1, 14, 64),
+    new THREE.TorusGeometry(3.58, 0.1, capSegments(14), capSegments(64)),
     new THREE.MeshStandardMaterial({ color: isNight ? 0x334155 : 0x84a98c, roughness: 0.9 }),
   );
   rim.rotation.x = Math.PI / 2;
@@ -38,7 +39,7 @@ export function createBattleArena(theme: 'milk-tea' | 'night-sea'): BattleArenaR
   });
   const rings: THREE.Mesh[] = [];
   [0.9, 1.65, 2.42].forEach((radius, index) => {
-    const ring = new THREE.Mesh(new THREE.RingGeometry(radius, radius + 0.06, 72), runeMat);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(radius, radius + 0.06, capSegments(72)), runeMat);
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = 0.008 + index * 0.001;
     rings.push(ring);
