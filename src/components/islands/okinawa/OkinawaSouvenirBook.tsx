@@ -1,6 +1,6 @@
 'use client';
 
-import { OKINAWA_SOUVENIRS, type OkinawaHandPropId, type OkinawaSouvenirId, type OkinawaSvgId } from '../../../data/okinawa';
+import { OKINAWA_PASSPORT_CARDS, OKINAWA_SOUVENIRS, type OkinawaHandPropId, type OkinawaSouvenirId, type OkinawaSvgId } from '../../../data/okinawa';
 import { HandPropIcon } from '../../svg/HandPropIcons';
 import { OkinawaSouvenirCard } from '../../svg/OkinawaSouvenirCards';
 import type { ActiveLocale } from '../../../i18n/types';
@@ -22,7 +22,9 @@ export default function OkinawaSouvenirBook({
   onClose: () => void;
 }) {
   const copy = getOkinawaCopy(locale);
-  const owned = OKINAWA_SOUVENIRS.filter((souvenir) => unlockedIds.includes(souvenir.id)).length;
+  const total = OKINAWA_SOUVENIRS.length + OKINAWA_PASSPORT_CARDS.length;
+  const owned = [...OKINAWA_SOUVENIRS, ...OKINAWA_PASSPORT_CARDS]
+    .filter((item) => unlockedIds.includes(item.id)).length;
 
   return <div className="okinawa-modal-backdrop" role="dialog" aria-modal="true" aria-label={copy.book.title}>
     <div className="okinawa-book-card">
@@ -30,7 +32,7 @@ export default function OkinawaSouvenirBook({
         <div>
           <p className="text-[11px] font-black tracking-[0.2em] text-[#c1572f]">{copy.book.okinawaSection}</p>
           <h3 className="text-xl font-black text-[#3d2b1f]">{copy.book.title}</h3>
-          <p className="mt-0.5 text-xs font-bold text-[#8a6a45]">{copy.book.total(owned, OKINAWA_SOUVENIRS.length)}</p>
+          <p className="mt-0.5 text-xs font-bold text-[#8a6a45]">{copy.book.total(owned, total)}</p>
         </div>
         <button type="button" onClick={onClose} className="okinawa-icon-btn" aria-label={copy.book.close}>✕</button>
       </div>
@@ -52,6 +54,25 @@ export default function OkinawaSouvenirBook({
               <span className="text-[9px] font-bold text-[#8a6a45]">{isOwned ? copy.book.owned : souvenir.implemented ? '???' : copy.book.comingSoon}</span>
             </div>
             <p className="font-jp mt-1 text-[11px] font-black leading-tight text-[#3d2b1f]" lang="ja">{souvenir.nameJa}</p>
+            <p className="font-jp text-[10px] font-semibold leading-tight text-[#6b5844]">{name}</p>
+          </article>;
+        })}
+      </div>
+
+      <p className="mt-3 text-[11px] font-black tracking-[0.16em] text-[#c1572f]">{copy.book.passportSection}</p>
+      <div className="okinawa-book-grid mt-1">
+        {OKINAWA_PASSPORT_CARDS.map((card) => {
+          const isOwned = unlockedIds.includes(card.id);
+          const name = locale === 'en' ? card.nameEn : card.nameZh;
+          return <article key={card.id} className={`okinawa-book-item ${isOwned ? 'is-owned' : 'is-locked'}`}>
+            <div className="okinawa-book-art">
+              <OkinawaSouvenirCard id={card.id} unlocked={isOwned} className="h-full w-full" />
+            </div>
+            <div className="mt-1 flex items-center justify-between gap-1">
+              <span className="rounded-full bg-[#f0dcc0] px-1.5 py-0.5 text-[9px] font-black text-[#7a5432]">SVG</span>
+              <span className="text-[9px] font-bold text-[#8a6a45]">{isOwned ? copy.book.owned : copy.book.passportLocked}</span>
+            </div>
+            <p className="font-jp mt-1 text-[11px] font-black leading-tight text-[#3d2b1f]" lang="ja">{card.nameJa}</p>
             <p className="font-jp text-[10px] font-semibold leading-tight text-[#6b5844]">{name}</p>
           </article>;
         })}

@@ -9,6 +9,7 @@ import type { ActiveLocale } from '../../../i18n/types';
  */
 export interface OkinawaCopy {
   backToMap: string;
+  backToExploration: string;
   underConstruction: {
     badge: string;
     title: string;
@@ -91,6 +92,8 @@ export interface OkinawaCopy {
     title: string;
     total: (owned: number, total: number) => string;
     okinawaSection: string;
+    passportSection: string;
+    passportLocked: string;
     comingSoon: string;
     owned: string;
     close: string;
@@ -99,6 +102,7 @@ export interface OkinawaCopy {
 
 const zh: OkinawaCopy = {
   backToMap: '← 回群島地圖',
+  backToExploration: '← 回到沖繩探索島',
   underConstruction: {
     badge: '施工中',
     title: '沖繩旅行島・施工中',
@@ -121,7 +125,7 @@ const zh: OkinawaCopy = {
   },
   levels: {
     title: '旅遊關卡',
-    hint: '走近村民會跳出對話泡泡；也可以直接點關卡開始跟讀。',
+    hint: '沿著蜿蜒海岸步道散步，會依序遇見第 1～8 關村民；右上角清單可查看進度或快速前往。',
     completed: '已通關',
     current: '可挑戰',
     locked: '尚未開放',
@@ -181,6 +185,8 @@ const zh: OkinawaCopy = {
     title: '和風伴手禮圖鑑冊',
     total: (owned, total) => `已收藏 ${owned} / ${total}`,
     okinawaSection: '沖繩紀念館',
+    passportSection: '冒險者護照・紀念卡',
+    passportLocked: '完成八關收錄',
     comingSoon: '施工中',
     owned: '已收藏',
     close: '關閉圖鑑',
@@ -189,6 +195,7 @@ const zh: OkinawaCopy = {
 
 const en: OkinawaCopy = {
   backToMap: '← Back to island map',
+  backToExploration: '← Back to Okinawa explorer island',
   underConstruction: {
     badge: 'Under construction',
     title: 'Okinawa Travel Island · Under construction',
@@ -211,7 +218,7 @@ const en: OkinawaCopy = {
   },
   levels: {
     title: 'Travel levels',
-    hint: 'Walk close to a villager to open a speech bubble, or tap a level to start the follow-along.',
+    hint: 'Stroll along the winding coastal path to meet villagers in levels 1–8 in order; the level list on the right shows progress and quick jumps.',
     completed: 'Cleared',
     current: 'Ready',
     locked: 'Not open yet',
@@ -271,6 +278,8 @@ const en: OkinawaCopy = {
     title: 'Japanese Souvenir Illustrated Guide',
     total: (owned, total) => `Collected ${owned} / ${total}`,
     okinawaSection: 'Okinawa Souvenir Hall',
+    passportSection: 'Adventurer passport · memorial cards',
+    passportLocked: 'Clear all 8 levels',
     comingSoon: 'Under construction',
     owned: 'Collected',
     close: 'Close the book',

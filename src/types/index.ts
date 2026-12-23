@@ -83,7 +83,9 @@ export type CharacterOutfit =
   | 'shirakawa-cloak'
   | 'hakone-yukata'
   // 文化島工藝獎勵（活動限定）
-  | 'indigo-dye-haori';
+  | 'indigo-dye-haori'
+  // 沖繩伴手禮店「かりゆし」花襯衫短褲組
+  | 'kariyushi';
 export type CharacterPet = 'none' | 'shiba' | 'rabbit' | 'seagull' | 'kitsune' | 'matcha-bowl';
 /** 網美拍照模式的角色姿勢 */
 export type CharacterPose = 'none' | 'peace' | 'cheer' | 'sit';

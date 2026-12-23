@@ -85,6 +85,7 @@ function chibiLegColor(outfit: CharacterOutfit) {
     case 'miko': return '#c23b34';
     case 'furisode': return '#eda3bb';
     case 'hakone-yukata': return '#eef4fa';
+    case 'kariyushi': return '#2f4668';
     case 'ninja': return '#232733';
     case 'sunset-hoodie': return '#2f3545';
     case 'matcha-cape': return '#4b4a55';
@@ -105,6 +106,7 @@ function chibiBeltColor(outfit: CharacterOutfit) {
     case 'gold-haori': return '#3a2f2a';
     case 'shirakawa-cloak': return '#6b5a43';
     case 'hakone-yukata': return '#2f4668';
+    case 'kariyushi': return '#f4f1e8';
     case 'indigo-dye-haori': return '#1f3457';
     default: return '#6b5a43';
   }
@@ -612,6 +614,7 @@ const OUTFIT_FABRIC: Record<CharacterOutfit, { base: string; accent: string; pat
   'gold-haori': { base: '#f6ecd6', accent: '#d9b347', pattern: 'dot' },
   'shirakawa-cloak': { base: '#e8dcc4', accent: '#b59a6d', pattern: 'stripe' },
   'hakone-yukata': { base: '#eef4fa', accent: '#5f88b8', pattern: 'stripe' },
+  kariyushi: { base: '#5aa6c9', accent: '#d94a38', pattern: 'floral' },
   'indigo-dye-haori': { base: '#f4f1e8', accent: '#26406b', pattern: 'asanoha' },
 };
 

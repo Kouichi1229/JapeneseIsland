@@ -7,10 +7,12 @@ import { renderModifierDistrict } from './districts/modifierDistricts';
 import { renderTenseDistrict } from './districts/tenseDistricts';
 import { renderExpressionDistrict } from './districts/expressionDistricts';
 import { renderMasteryDistrict } from './districts/masteryDistricts';
+import { renderOkinawaDistrict } from './scenes/okinawa/landmarks';
 
 export { WindingStreet, IslandPathwork } from './districts/paths';
 
 const DISTRICT_RENDERERS: Array<(id: string) => ReactElement | null> = [
+  renderOkinawaDistrict,
   renderFoundationDistrict,
   renderModifierDistrict,
   renderTenseDistrict,

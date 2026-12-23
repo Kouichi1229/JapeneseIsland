@@ -2,7 +2,14 @@
  * 沖繩旅行島的純狀態轉換。可在 Node 測試，不碰 localStorage 或 React。
  */
 
-import { findOkinawaLevel, type OkinawaHandPropId, type OkinawaLevelId, type OkinawaSouvenirId } from '../../data/okinawa';
+import {
+  OKINAWA_LEVELS,
+  OKINAWA_PASSPORT_CARD_IDS,
+  findOkinawaLevel,
+  type OkinawaHandPropId,
+  type OkinawaLevelId,
+  type OkinawaSouvenirId,
+} from '../../data/okinawa';
 import type { OkinawaSaveState } from './types';
 
 export interface LevelClearResult {
@@ -15,11 +22,17 @@ export function applyLevelClear(state: OkinawaSaveState, levelId: OkinawaLevelId
   const level = findOkinawaLevel(levelId);
   if (!level) return { state, newlyUnlocked: null };
   const already = state.unlockedSouvenirIds.includes(level.souvenirId);
+  const completedLevelIds = [...new Set([...state.completedLevelIds, levelId])];
+  const unlocked = new Set<OkinawaSouvenirId>([...state.unlockedSouvenirIds, level.souvenirId]);
+  // 八關全破後把瀨長島護照紀念卡一併收進圖鑑。
+  if (OKINAWA_LEVELS.every((item) => completedLevelIds.includes(item.id))) {
+    for (const id of OKINAWA_PASSPORT_CARD_IDS) unlocked.add(id);
+  }
   return {
     state: {
       ...state,
-      completedLevelIds: [...new Set([...state.completedLevelIds, levelId])],
-      unlockedSouvenirIds: [...new Set([...state.unlockedSouvenirIds, level.souvenirId])],
+      completedLevelIds,
+      unlockedSouvenirIds: [...unlocked],
     },
     newlyUnlocked: already ? null : level.souvenirId,
   };

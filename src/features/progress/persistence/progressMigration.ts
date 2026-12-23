@@ -8,7 +8,6 @@
 
 import {
   DEFAULT_APPEARANCE,
-  OUTFIT_ITEMS,
   STARTER_COSMETIC_IDS,
   isEyebrowStyleValue,
   isEyeColorValue,
@@ -21,6 +20,7 @@ import {
   isSkinToneValue,
   normalizeCosmeticId,
   normalizeHairstyle,
+  outfitForShirtColor,
   shirtColorForOutfit,
 } from '../../../data/cosmetics';
 import { OMAMORI_IDS } from '../../../data/culture/omamori';
@@ -63,8 +63,8 @@ export function mergeUnlocked(list?: string[]): string[] {
 export function mergeAppearance(raw?: Partial<CharacterAppearance> | null): CharacterAppearance {
   const merged = { ...DEFAULT_APPEARANCE, ...(raw ?? {}) };
   if (!raw?.outfit) {
-    const legacy = OUTFIT_ITEMS.find((item) => item.shirtColor === raw?.shirtColor);
-    merged.outfit = legacy?.value ?? DEFAULT_APPEARANCE.outfit;
+    const legacy = outfitForShirtColor(raw?.shirtColor);
+    merged.outfit = legacy ?? DEFAULT_APPEARANCE.outfit;
   }
   merged.hairStyle = normalizeHairstyle(merged.hairStyle);
   if (!isHairColorValue(merged.hairColor)) merged.hairColor = DEFAULT_APPEARANCE.hairColor;

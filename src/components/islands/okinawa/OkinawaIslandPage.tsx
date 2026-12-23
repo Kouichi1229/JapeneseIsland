@@ -131,7 +131,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
           <span className="okinawa-admin-pill">{copy.header.adminBadge}</span>
         </div>
       </div>
-      <Link href="/" className="okinawa-chip">{copy.backToMap}</Link>
+      <Link href="/?island=okinawa-island" className="okinawa-chip">{copy.backToExploration}</Link>
     </header>
 
     <aside className="okinawa-levels" aria-label={copy.levels.title}>

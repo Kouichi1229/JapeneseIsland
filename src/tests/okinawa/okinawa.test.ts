@@ -4,12 +4,18 @@ import { describe, it } from "node:test";
 import {
   OKINAWA_HAND_PROP_IDS,
   OKINAWA_LEVELS,
+  OKINAWA_PASSPORT_CARDS,
+  OKINAWA_PASSPORT_CARD_IDS,
   OKINAWA_SOUVENIRS,
   OKINAWA_SVG_IDS,
   findOkinawaLevel,
   isOkinawaHandPropId,
+  isOkinawaSouvenirId,
   okinawaDistractorExamples,
 } from "@/data/okinawa";
+import { OKINAWA_COASTAL_ROUTE, OKINAWA_NPC_POSITIONS, okinawaEncounterOrder } from "@/data/okinawaRoute";
+import { findIslandShop } from "@/data/islandShops";
+import { isOutfitValue, outfitForShirtColor, shirtColorForOutfit } from "@/data/cosmetics";
 import { attachOkinawaState, splitOkinawaState } from "@/features/okinawa/adapters/saveCodeAdapter";
 import { scoreFollowAlong, followAlongPercent } from "@/features/okinawa/engine/followAlong";
 import {
@@ -26,6 +32,7 @@ import {
   createDefaultProgress,
   decodeSaveCode,
   encodeSaveCode,
+  mergeAppearance,
   normalizeProgress,
 } from "@/features/progress/persistence/progressMigration";
 import type { UserProgress } from "@/types";
@@ -241,5 +248,65 @@ describe("跟讀評分沿用卡拉 OK 模式 A", () => {
     assert.equal(followAlongPercent(0.654), 65);
     assert.equal(followAlongPercent(1.4), 100);
     assert.equal(followAlongPercent(-1), 0);
+  });
+});
+
+describe("沖繩學習沙盒動線", () => {
+  it("沿蜿蜒海岸步道前進時，依序遇見第 1～8 關村民", () => {
+    assert.ok(OKINAWA_COASTAL_ROUTE.length >= 10);
+    assert.deepEqual(okinawaEncounterOrder(), OKINAWA_LEVELS.map((level) => level.id));
+  });
+
+  it("村民座標與步道轉角資料一致", () => {
+    for (const level of OKINAWA_LEVELS) {
+      assert.deepEqual(level.npcPosition, OKINAWA_NPC_POSITIONS[level.id]);
+    }
+  });
+
+  it("相鄰村民間距足夠，靠近時不會同時觸發兩關", () => {
+    for (let index = 1; index < OKINAWA_LEVELS.length; index += 1) {
+      const previous = OKINAWA_LEVELS[index - 1].npcPosition;
+      const current = OKINAWA_LEVELS[index].npcPosition;
+      assert.ok(Math.hypot(current[0] - previous[0], current[1] - previous[1]) > 2.6);
+    }
+  });
+});
+
+describe("沖繩護照紀念卡", () => {
+  it("瀨長島卡是八關通關後收錄的護照紀念卡", () => {
+    assert.equal(OKINAWA_PASSPORT_CARDS.length, 1);
+    assert.deepEqual(OKINAWA_PASSPORT_CARD_IDS, ["senaga_terrace"]);
+    assert.equal(OKINAWA_PASSPORT_CARDS[0].requiredLevelCount, OKINAWA_LEVELS.length);
+    assert.equal(isOkinawaSouvenirId("senaga_terrace"), true);
+  });
+
+  it("完成最後一關才自動收錄紀念卡", () => {
+    let state = createDefaultOkinawaState();
+    for (const level of OKINAWA_LEVELS.slice(0, -1)) {
+      state = applyLevelClear(state, level.id).state;
+    }
+    assert.equal(state.unlockedSouvenirIds.includes("senaga_terrace"), false);
+    state = applyLevelClear(state, "return").state;
+    assert.equal(state.unlockedSouvenirIds.includes("senaga_terrace"), true);
+  });
+
+  it("改版前已八關全破的舊存檔會補發紀念卡", () => {
+    const normalized = normalizeOkinawaState({ completedLevelIds: OKINAWA_LEVELS.map((level) => level.id) });
+    assert.equal(normalized.unlockedSouvenirIds.includes("senaga_terrace"), true);
+  });
+});
+
+describe("沖繩かりゆし服飾", () => {
+  it("伴手禮店可購買，並帶入正確的襯衫底色", () => {
+    const shop = findIslandShop("okinawa-island");
+    assert.equal(shop?.cosmetic.kind, "outfit");
+    assert.equal(shop?.cosmetic.value, "kariyushi");
+    assert.equal(isOutfitValue("kariyushi"), true);
+    assert.equal(shirtColorForOutfit("kariyushi"), "#5aa6c9");
+  });
+
+  it("舊存檔只有襯衫色時，遷移回かりゆし服飾", () => {
+    assert.equal(outfitForShirtColor("#5aa6c9"), "kariyushi");
+    assert.equal(mergeAppearance({ shirtColor: "#5aa6c9" }).outfit, "kariyushi");
   });
 });

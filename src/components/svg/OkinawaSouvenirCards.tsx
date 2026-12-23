@@ -203,6 +203,66 @@ export const OkinawaSouvenirCard: React.FC<SouvenirCardProps> = ({
           </svg>
         );
 
+      case "senaga_terrace":
+        return (
+          <svg viewBox="0 0 240 160" className="w-full h-full">
+            <defs>
+              <linearGradient id="senaga-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#7EC8F0" />
+                <stop offset="70%" stopColor="#CDEFFB" />
+                <stop offset="100%" stopColor="#FFE6C4" />
+              </linearGradient>
+              <linearGradient id="senaga-sea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#6FD3DE" />
+                <stop offset="55%" stopColor="#2E9EC4" />
+                <stop offset="100%" stopColor="#1D5F8A" />
+              </linearGradient>
+              <linearGradient id="senaga-sun" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#FFF2C4" />
+                <stop offset="100%" stopColor="#F6A85C" />
+              </linearGradient>
+            </defs>
+            <rect width="240" height="160" rx="12" fill="url(#senaga-sky)" />
+            {/* 夕陽與海平線 */}
+            <circle cx="150" cy="72" r="22" fill="url(#senaga-sun)" opacity="0.95" />
+            <rect x="0" y="86" width="240" height="74" fill="url(#senaga-sea)" />
+            <path d="M0 86 Q60 82 120 86 T240 86" fill="none" stroke="#FFD9A0" strokeWidth="2" opacity="0.85" />
+            {[96, 106, 118, 132].map((y, index) => (
+              <path
+                key={y}
+                d={`M${8 + index * 6} ${y} Q40 ${y - 4} 72 ${y} T136 ${y}`}
+                fill="none"
+                stroke="#EAF8FB"
+                strokeWidth="1.6"
+                opacity={0.55 - index * 0.08}
+              />
+            ))}
+            {/* 白色階梯式海景露台 */}
+            <g>
+              <path d="M104 128 L232 128 L232 138 L104 138 Z" fill="#FBFDFF" />
+              <path d="M120 114 L232 114 L232 126 L120 126 Z" fill="#F4FAFD" />
+              <path d="M136 100 L232 100 L232 112 L136 112 Z" fill="#FBFDFF" />
+              <path d="M152 88 L232 88 L232 98 L152 98 Z" fill="#F4FAFD" />
+              {[110, 124, 138].map((x) => (
+                <rect key={x} x={x} y={88 + (x - 110) * 0.1} width="2" height={40 - (x - 110) * 0.1} fill="#DDEBEF" />
+              ))}
+            </g>
+            {/* 觀海欄杆 */}
+            <g stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round">
+              <line x1="154" y1="82" x2="232" y2="82" />
+              <line x1="154" y1="88" x2="232" y2="88" opacity="0.7" />
+              {[158, 176, 194, 212, 230].map((x) => <line key={x} x1={x} y1="82" x2={x} y2="94" opacity="0.85" />)}
+            </g>
+            {/* 海風棕櫚剪影 */}
+            <path d="M28 138 Q30 118 26 108" fill="none" stroke="#7A5A3A" strokeWidth="3" strokeLinecap="round" />
+            <path d="M26 108 Q12 100 6 108 M26 108 Q16 92 10 96 M26 108 Q40 98 48 106 M26 108 Q38 92 44 96" fill="none" stroke="#4F8A44" strokeWidth="3" strokeLinecap="round" />
+            {/* 海鷗 */}
+            <path d="M62 44 q6 -6 12 0 M80 38 q6 -6 12 0" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+            <text x="20" y="150" fill="#F7FBFF" fontSize="10" fontWeight="bold" letterSpacing="1.4">SENAGA ISLAND</text>
+            <text x="20" y="30" fill="#1D5F8A" fontSize="12" fontWeight="bold" letterSpacing="1.2">瀬長島・海風の白い階段</text>
+          </svg>
+        );
+
       case "okinawa_postcard":
         return (
           <svg viewBox="0 0 240 160" className="w-full h-full">
