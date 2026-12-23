@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useProgress } from '@react-three/drei';
 import { GameIcon } from '../ui/GameIcons';
+import { useI18n } from '../../i18n';
 
 /**
  * 3D 島嶼場景的和風載入遮罩。
@@ -26,6 +27,7 @@ export default function SceneLoadingOverlay({
   /** 是否等 drei 的資源載入進度歸零；首頁地圖只需等首幀完成。 */
   waitForAssets?: boolean;
 }) {
+  const { t } = useI18n();
   const { active, progress } = useProgress();
   const [minElapsed, setMinElapsed] = useState(false);
   const [maxWait, setMaxWait] = useState(false);
@@ -62,12 +64,12 @@ export default function SceneLoadingOverlay({
 
   const percent = Math.round(progress);
 
-  return <div className={`scene-loading-overlay ${fading ? 'is-fading' : ''}`} role="status" aria-live="polite" aria-label={label}>
+  return <div className={`scene-loading-overlay ${fading ? 'is-fading' : ''}`} role="status" aria-live="polite" aria-label={t(label)}>
     <div className="scene-loading-card">
       <span className="scene-loading-mark" aria-hidden="true"><GameIcon name="torii" size={26} /></span>
-      <p className="scene-loading-title">{label}</p>
+      <p className="scene-loading-title">{t(label)}</p>
       <span className="scene-loading-track" aria-hidden="true"><i style={{ width: `${Math.max(8, percent)}%` }} /></span>
-      <small className="scene-loading-hint">{hint}</small>
+      <small className="scene-loading-hint">{t(hint)}</small>
     </div>
   </div>;
 }

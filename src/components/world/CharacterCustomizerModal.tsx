@@ -272,7 +272,7 @@ function PreviewStage({
   return <div
     className="character-stage"
     role="img"
-    aria-label="360 度角色換裝預覽台"
+    aria-label={t('360 度角色換裝預覽台')}
     style={{ background: `radial-gradient(circle at 50% 22%, ${stageTheme.glow}, ${stageTheme.base} 70%, ${stageTheme.rim})` }}
     onPointerDown={onPointerDown}
     onPointerMove={onPointerMove}
@@ -424,10 +424,10 @@ export default function CharacterCustomizerModal({
   const copySaveCode = async () => {
     try {
       await navigator.clipboard.writeText(exportSaveCode());
-      setSaveNotice('已複製存檔代碼到剪貼簿！');
+      setSaveNotice(t('已複製存檔代碼到剪貼簿！'));
     } catch {
       setSaveInput(exportSaveCode());
-      setSaveNotice('已將存檔代碼顯示在下方欄位，請手動全選複製。');
+      setSaveNotice(t('已將存檔代碼顯示在下方欄位，請手動全選複製。'));
     }
   };
 
@@ -436,20 +436,20 @@ export default function CharacterCustomizerModal({
     if (!value) return;
     if (DEV_ALL_UNLOCK_CODES.has(value.toUpperCase())) {
       if (!onDevAllUnlock) {
-        setSaveNotice('此裝置未啟用站長密技。');
+        setSaveNotice(t('此裝置未啟用站長密技。'));
         return;
       }
       onDevAllUnlock();
-      setSaveNotice('站長測試模式：全道具已解鎖（42 件外觀、圖鑑、御朱印、99999 金幣）。');
+      setSaveNotice(t('站長測試模式：全道具已解鎖（42 件外觀、圖鑑、御朱印、99999 金幣）。'));
       setSaveInput('');
       return;
     }
     try {
       importProgress(value);
-      setSaveNotice('存檔代碼匯入成功！進度、名產與裝扮已還原。');
+      setSaveNotice(t('存檔代碼匯入成功！進度、名產與裝扮已還原。'));
       setSaveInput('');
     } catch {
-      setSaveNotice('存檔代碼格式無效，請確認完整貼上。');
+      setSaveNotice(t('存檔代碼格式無效，請確認完整貼上。'));
     }
   };
 
@@ -493,13 +493,13 @@ export default function CharacterCustomizerModal({
 
   return <div className="daily-modal-backdrop customizer-backdrop" role="presentation" onClick={onClose}>
     <section className="customizer-modal customizer-shell panel" role="dialog" aria-modal="true" aria-labelledby="customizer-title" onClick={(event) => event.stopPropagation()}>
-      <button className="daily-modal-close" onClick={onClose} aria-label="關閉">×</button>
+      <button className="daily-modal-close" onClick={onClose} aria-label={t('關閉')}>×</button>
 
       <div className="customizer-landscape-grid">
         <div className="customizer-stage-column">
           <header className="shrink-0 pr-9">
-            <p className="eyebrow">ADVENTURER STUDIO · 免登入自動存檔</p>
-            <h2 id="customizer-title" className="!mb-1 flex items-center gap-2"><GameIcon name="shirt" size={24} />裝扮小人與收藏櫃</h2>
+            <p className="eyebrow">{t('ADVENTURER STUDIO · 免登入自動存檔')}</p>
+            <h2 id="customizer-title" className="!mb-1 flex items-center gap-2"><GameIcon name="shirt" size={24} />{t('裝扮小人與收藏櫃')}</h2>
           </header>
 
           <div className="customizer-stage-wrap">
@@ -526,7 +526,7 @@ export default function CharacterCustomizerModal({
           <button type="button" role="tab" aria-selected={tab === 'souvenirs'} className={`customizer-tab ${tab === 'souvenirs' ? 'active' : ''}`} onClick={() => setTab('souvenirs')}><GameIcon name="gift" size={16} />{t('和風伴手禮圖鑑冊（{owned} / {total}）', { owned: souvenirOwned, total: souvenirTotal })}</button>
         </div>
 
-        {tab === 'wardrobe' && <div className="customizer-category-tabs" role="tablist" aria-label="換裝分類">
+        {tab === 'wardrobe' && <div className="customizer-category-tabs" role="tablist" aria-label={t('換裝分類')}>
           {wardrobeTabs.map((item) => <button
             key={item.id}
             type="button"
@@ -558,7 +558,7 @@ export default function CharacterCustomizerModal({
               </div>
               <p className="mt-1 text-[11px] font-medium text-stone-500">{t('8 款基礎髮型自由搭配；4 款任務限定髮型完成任務並寫入存檔後解鎖。')}</p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold text-stone-600">髮色</span>
+                <span className="text-xs font-bold text-stone-600">{t('髮色')}</span>
                 {HAIR_COLOR_OPTIONS.map((item) => <button
                   key={item.value}
                   type="button"
@@ -571,7 +571,7 @@ export default function CharacterCustomizerModal({
             </div>}
 
             {wardrobeTab === 'face' && <div className="pb-3">
-              <p className="mb-2 text-xs font-bold text-stone-600">膚色</p>
+              <p className="mb-2 text-xs font-bold text-stone-600">{t('膚色')}</p>
               <div className="flex flex-wrap items-center gap-2">
                 {SKIN_TONE_OPTIONS.map((item) => <button
                   key={item.value}
@@ -584,8 +584,8 @@ export default function CharacterCustomizerModal({
                 </button>)}
               </div>
 
-              <p className="mt-3 mb-2 text-xs font-bold text-stone-600">眼型（4 款鏡像動漫眼）</p>
-              <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x" role="group" aria-label="眼型選擇">
+              <p className="mt-3 mb-2 text-xs font-bold text-stone-600">{t('眼型（4 款鏡像動漫眼）')}</p>
+              <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x" role="group" aria-label={t('眼型選擇')}>
                 {EYE_STYLE_OPTIONS.map((item) => <CosmeticCard
                   key={item.value}
                   wide
@@ -596,8 +596,8 @@ export default function CharacterCustomizerModal({
                 />)}
               </div>
 
-              <p className="mt-3 mb-2 text-xs font-bold text-stone-600">嘴型（4 款簡潔日系線條）</p>
-              <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x" role="group" aria-label="嘴型選擇">
+              <p className="mt-3 mb-2 text-xs font-bold text-stone-600">{t('嘴型（4 款簡潔日系線條）')}</p>
+              <div className="customizer-option-row flex overflow-x-auto gap-3 pb-2 snap-x" role="group" aria-label={t('嘴型選擇')}>
                 {MOUTH_STYLE_OPTIONS.map((item) => <CosmeticCard
                   key={item.value}
                   selected={appearance.mouthStyle === item.value}
@@ -684,23 +684,23 @@ export default function CharacterCustomizerModal({
           </div> : <SouvenirCollectionModal purchasedIds={purchasedSouvenirs} okinawaUnlocked={okinawaUnlocked} />}
 
         <details className="savecode-box customizer-savecode">
-          <summary className="inline-flex items-center gap-1.5"><GameIcon name="save" size={15} />存檔代碼 / 匯入</summary>
+          <summary className="inline-flex items-center gap-1.5"><GameIcon name="save" size={15} />{t('存檔代碼 / 匯入')}</summary>
           <div className="savecode-actions mt-2">
-            <button type="button" className="tag" onClick={copySaveCode}><GameIcon name="copy" size={14} />複製存檔代碼</button>
-            <input value={saveInput} onChange={(event) => setSaveInput(event.target.value)} placeholder="貼上 JLI1-... 存檔代碼還原進度" aria-label="存檔代碼" />
-            <button type="button" className="tag" onClick={applySaveCode}><GameIcon name="download" size={14} />匯入</button>
+            <button type="button" className="tag" onClick={copySaveCode}><GameIcon name="copy" size={14} />{t('複製存檔代碼')}</button>
+            <input value={saveInput} onChange={(event) => setSaveInput(event.target.value)} placeholder={t('貼上 JLI1-... 存檔代碼還原進度')} aria-label={t('存檔代碼')} />
+            <button type="button" className="tag" onClick={applySaveCode}><GameIcon name="download" size={14} />{t('匯入')}</button>
           </div>
           {onDevAllUnlock && <div className="dev-unlock-row">
-            <span><GameIcon name="key" size={13} /> 站長密技：輸入 <b>POKA-DEV-ALL</b> 或 <b>SUNNY2026</b> 後按匯入，即可全解鎖測試。</span>
-            {devSnapshotAvailable && <button type="button" className="tag" onClick={onRestoreDevSnapshot}>一鍵恢復一般存檔</button>}
+            <span><GameIcon name="key" size={13} /> {t('站長密技：輸入')} <b>POKA-DEV-ALL</b> {t('或')} <b>SUNNY2026</b> {t('後按匯入，即可全解鎖測試。')}</span>
+            {devSnapshotAvailable && <button type="button" className="tag" onClick={onRestoreDevSnapshot}>{t('一鍵恢復一般存檔')}</button>}
           </div>}
           {saveNotice && <p className="savecode-notice">{saveNotice}</p>}
         </details>
       </div>
 
           <div className="customizer-footer shrink-0">
-            <button type="button" className="random-outfit-button" onClick={randomOutfit}><GameIcon name="dice" size={15} />隨機搭配（已解鎖）</button>
-            <button type="button" className="customizer-done-button" onClick={onClose}>完成</button>
+            <button type="button" className="random-outfit-button" onClick={randomOutfit}><GameIcon name="dice" size={15} />{t('隨機搭配（已解鎖）')}</button>
+            <button type="button" className="customizer-done-button" onClick={onClose}>{t('完成')}</button>
           </div>
         </div>
       </div>
