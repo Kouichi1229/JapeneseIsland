@@ -7,7 +7,7 @@ import { VOCAB_LOW_CH1 } from '../../data/vocabRpg/vocabLow';
 import { CHAPTER_1_BOSS, CHAPTER_1_REVIEW, findStageDef, stageWords } from '../../data/vocabRpg/chapters';
 import { findVocabRpgItem, WEAPON_GAUGE_VARIANT } from '../../data/vocabRpg/equipment';
 import { generateQuestions, meaningText } from '../../utils/vocabRpg/questionGenerator';
-import { resolveBattleSetup, showsFurigana } from '../../utils/vocabRpg/equipment';
+import { resolveBattleSetup } from '../../utils/vocabRpg/equipment';
 import { nextStageId, wrongWordIdsOf } from '../../utils/vocabRpg/stageFlow';
 import { CHAPTER_1_ID } from '../../utils/vocabRpg/constants';
 import { applyAdminUnlock, lockAdminState, readAdminUnlock, resolveAdminUnlock } from '../../utils/vocabRpg/adminLock';
@@ -57,7 +57,7 @@ export default function VocabRpgIslandPage() {
 
   const glossary = React.useMemo(() => Object.fromEntries(VOCAB_LOW_CH1.map((word) => [
     word.id,
-    { reading: word.reading, meaning: meaningText(word, lang) },
+    { reading: word.reading, meaning: meaningText(word, lang), example: word.example?.ja },
   ])), [lang]);
 
   const startStage = useCallback((stageId: string) => {
@@ -183,7 +183,6 @@ export default function VocabRpgIslandPage() {
           gaugeVariant={WEAPON_GAUGE_VARIANT[save.equippedWeapon] ?? 'magatama'}
           gold={progress.coins}
           daifukuCount={save.consumables.matcha_daifuku ?? 0}
-          showFurigana={showsFurigana(save) && session.stage.kind !== 'boss'}
           glossary={glossary}
           onSpendGold={(amount) => spendCoins(amount)}
           onConsumeDaifuku={() => update((current) => {

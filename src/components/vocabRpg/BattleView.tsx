@@ -40,9 +40,8 @@ export interface BattleViewProps {
   gaugeVariant: WeaponVisualVariant;
   gold: number;
   daifukuCount: number;
-  showFurigana: boolean;
-  /** wordId → 已在地化讀音與釋義（用於振假名與答錯解析）。 */
-  glossary: Record<string, { reading: string; meaning: string }>;
+  /** wordId → 讀音、釋義與例句（只在答錯後的解析抽屜顯示）。 */
+  glossary: Record<string, { reading: string; meaning: string; example?: string }>;
   onSpendGold: (amount: number) => boolean;
   onConsumeDaifuku: () => void;
   onFinish: (outcome: BattleOutcome) => void;
@@ -66,7 +65,6 @@ export const BattleView: React.FC<BattleViewProps> = ({
   gaugeVariant,
   gold,
   daifukuCount,
-  showFurigana,
   glossary,
   onSpendGold,
   onConsumeDaifuku,
@@ -181,7 +179,6 @@ export const BattleView: React.FC<BattleViewProps> = ({
         hitPulse={battle.hitPulse}
         ultimatePulse={battle.ultimatePulse}
         wrongPulse={battle.wrongPulse}
-        crit={battle.lastCrit}
         status={state.status}
         damagePopups={battle.damagePopups}
       />
@@ -192,7 +189,6 @@ export const BattleView: React.FC<BattleViewProps> = ({
             <QuestionCard
               t={t}
               question={question}
-              reading={showFurigana && question.kind === 'meaning' ? glossaryEntry?.reading ?? null : null}
               remainingMs={stage.timeLimitMs ? remainingMs : null}
             />
           ) : null}
@@ -267,11 +263,14 @@ export const BattleView: React.FC<BattleViewProps> = ({
           t={t}
           title={feedback.correct ? t('vrpg.battle.correct') : t('vrpg.battle.wrong')}
           description={feedback.resolution?.substituteConsumed ? t('vrpg.battle.substituteUsed') : undefined}
-          stats={[
+          stats={(feedback.correct ? [
+            { label: t('vrpg.battle.answerReveal'), value: question?.answer ?? '' },
+          ] : [
             { label: t('vrpg.battle.answerReveal'), value: question?.answer ?? '' },
             { label: t('vrpg.battle.readingLabel'), value: glossaryEntry?.reading ?? '' },
-            { label: t('vrpg.battle.meaningLabel'), value: question && question.kind !== 'meaning' ? glossaryEntry?.meaning ?? '' : '' },
-          ].filter((stat) => stat.value.length > 0)}
+            { label: t('vrpg.battle.meaningLabel'), value: glossaryEntry?.meaning ?? '' },
+            { label: t('vrpg.battle.exampleLabel'), value: glossaryEntry?.example ?? '' },
+          ]).filter((stat) => stat.value.length > 0)}
           actions={[{ label: t('vrpg.battle.next'), onClick: battle.next, variant: 'primary' }]}
         />
       ) : null}

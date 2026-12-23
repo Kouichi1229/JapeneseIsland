@@ -63,10 +63,9 @@ export const vocabRpgZh: Record<string, string> = {
   'vrpg.battle.daifuku': '抹茶大福（{count}）',
 
   // 題型提示
-  'vrpg.prompt.meaning': '請選出正確的字義',
-  'vrpg.prompt.reading': '請選出正確的讀音',
-  'vrpg.prompt.example': '請選出空格中的單字',
-  'vrpg.prompt.bossReverse': '【首領考驗】請選出對應的日文漢字',
+  'vrpg.prompt.reading': '請選出正確的假名讀音',
+  'vrpg.prompt.kanji': '請選出對應的日文漢字',
+  'vrpg.prompt.example': '請選出空格中的日語單字',
   'vrpg.prompt.review': '錯題淨化：選出正確答案',
 
   // 結算

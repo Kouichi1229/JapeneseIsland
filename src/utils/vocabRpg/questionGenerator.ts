@@ -1,8 +1,8 @@
 /**
- * 出題器：把題庫轉成可以開打的題目陣列（選字義／選讀音／例句填空／Boss 逆向選字）。
+ * 出題器：把題庫轉成純日語題目（漢字→假名、假名→漢字、日語例句填空）。
  *
- * 全部為純函式，同一組輸入與 seed 會產生完全相同的題目與選項順序，
- * 方便單元測試與「同一關卡重打時題序一致」的體驗。
+ * 題幹與選項一律是日語；繁中／英文釋義只透過 `meaningText()` 提供給答錯後的解析抽屜。
+ * 全部為純函式，同一組輸入與 seed 會產生完全相同的題目與選項順序。
  */
 import { distractorCandidates } from '../../data/vocabRpg/kanjiDistractors';
 import type { VocabRpgWord } from '../../data/vocabRpg/types';
@@ -15,44 +15,37 @@ import type {
   VocabQuestionKind,
 } from './types';
 
-export const STAGE_KIND_ROTATION: VocabQuestionKind[] = ['meaning', 'reading', 'example'];
+export const STAGE_KIND_ROTATION: VocabQuestionKind[] = ['reading', 'example'];
+export const ADVANCED_KIND_ROTATION: VocabQuestionKind[] = ['reading', 'example', 'kanji_reverse'];
+
+/** 第 4 關起加入「假名→漢字」進階題。 */
+export const ADVANCED_STAGE_INDEX = 4;
+
+const HAN = /[\u3400-\u9fff]/;
 
 export function meaningText(word: VocabRpgWord, locale: VocabRpgLocaleCode): string {
   return locale === 'en' ? word.meaning.en : word.meaning.zh ?? word.meaning.en;
 }
 
-function leaksAnswer(text: string, word: string): boolean {
-  return text.includes(word);
-}
-
-/**
- * Boss 逆向題幹：顯示釋義而非答案本身。
- * 繁中釋義若直接包含答案的日文表記（例如「雨」的釋義就是「雨」），
- * 改用英文釋義，避免把正解直接印在題目上。
- */
-export function bossPromptText(word: VocabRpgWord, locale: VocabRpgLocaleCode): string {
-  const zh = word.meaning.zh;
-  if (locale === 'zh' && zh && !leaksAnswer(zh, word.word)) return zh;
-  return word.meaning.en;
-}
-
+/** 例句填空：完整日語句子挖空，選項填入日語單字。 */
 export function blankSentence(word: VocabRpgWord): string | null {
   const ja = word.example?.ja;
   if (!ja || !ja.includes(word.word)) return null;
   return ja.replace(word.word, '（　）');
 }
 
-function optionTextFor(word: VocabRpgWord, kind: VocabQuestionKind, locale: VocabRpgLocaleCode): string {
-  switch (kind) {
-    case 'meaning':
-      return meaningText(word, locale);
-    case 'reading':
-      return word.reading;
-    case 'example':
-    case 'boss_reverse':
-    default:
-      return word.word;
-  }
+/** 該詞是否能出「漢字→假名」題（表記必須含漢字）。 */
+export function supportsReading(word: VocabRpgWord): boolean {
+  return HAN.test(word.word) && word.reading !== word.word;
+}
+
+/** 該詞是否能出「假名→漢字」題（答案必須是漢字表記）。 */
+export function supportsKanji(word: VocabRpgWord): boolean {
+  return HAN.test(word.word);
+}
+
+function optionTextFor(word: VocabRpgWord, kind: VocabQuestionKind): string {
+  return kind === 'reading' ? word.reading : word.word;
 }
 
 /** 依題型挑選三個不重複的誘答，並保留正確答案。 */
@@ -60,17 +53,22 @@ export function buildOptions(
   word: VocabRpgWord,
   kind: VocabQuestionKind,
   pool: readonly VocabRpgWord[],
-  locale: VocabRpgLocaleCode,
 ): { options: string[]; answer: string } {
-  const answer = optionTextFor(word, kind, locale);
+  const answer = optionTextFor(word, kind);
   const picked: string[] = [];
   for (const candidate of distractorCandidates(word, pool)) {
-    const text = optionTextFor(candidate, kind, locale);
+    const text = optionTextFor(candidate, kind);
     if (text === answer || picked.includes(text)) continue;
     picked.push(text);
     if (picked.length >= OPTION_COUNT - 1) break;
   }
   return { options: [answer, ...picked], answer };
+}
+
+function fallbackKind(word: VocabRpgWord): VocabQuestionKind {
+  if (supportsReading(word)) return 'reading';
+  if (blankSentence(word)) return 'example';
+  return 'kanji_reverse';
 }
 
 function pickKind(
@@ -79,10 +77,12 @@ function pickKind(
   word: VocabRpgWord,
   override?: VocabQuestionKind[],
 ): VocabQuestionKind {
-  if (stage.kind === 'boss') return 'boss_reverse';
-  const rotation = override ?? STAGE_KIND_ROTATION;
+  if (stage.kind === 'boss') return supportsKanji(word) ? 'kanji_reverse' : fallbackKind(word);
+  const rotation = override ?? (stage.index >= ADVANCED_STAGE_INDEX ? ADVANCED_KIND_ROTATION : STAGE_KIND_ROTATION);
   const kind = rotation[(index + stage.index) % rotation.length];
-  if (kind === 'example' && !blankSentence(word)) return 'meaning';
+  if (kind === 'example' && !blankSentence(word)) return fallbackKind(word);
+  if (kind === 'reading' && !supportsReading(word)) return fallbackKind(word);
+  if (kind === 'kanji_reverse' && !supportsKanji(word)) return fallbackKind(word);
   return kind;
 }
 
@@ -92,6 +92,7 @@ export interface GenerateQuestionsInput {
   pool: readonly VocabRpgWord[];
   /** 本關要考的單字（一般關卡為 10 詞，複習戰為錯題）。 */
   targetWords: readonly VocabRpgWord[];
+  /** 僅用於解析抽屜的釋義語系，不影響題幹與選項。 */
   locale: VocabRpgLocaleCode;
   seed?: string;
   kindOverride?: VocabQuestionKind[];
@@ -99,7 +100,7 @@ export interface GenerateQuestionsInput {
 
 /**
  * 決定這一關要依序考哪些單字。
- * Boss 戰優先抽「有同音詞」的單字，確保逆向選字一定會出現同音陷阱；
+ * Boss 戰優先抽「有同音詞」且「有漢字表記」的單字，確保逆向選字一定會出現同音陷阱；
  * 其他關卡照錯題／關卡順序循環。
  */
 export function buildWordSequence(
@@ -110,11 +111,12 @@ export function buildWordSequence(
   if (targetWords.length === 0) return [];
   let ordered: VocabRpgWord[];
   if (stage.kind === 'boss') {
-    const homophoneBearing = targetWords.filter((word) => (
-      targetWords.some((other) => other.id !== word.id && other.reading === word.reading)
+    const kanjiWords = targetWords.filter((word) => supportsKanji(word));
+    const homophoneBearing = kanjiWords.filter((word) => (
+      kanjiWords.some((other) => other.id !== word.id && other.reading === word.reading)
     ));
     const bearingIds = new Set(homophoneBearing.map((word) => word.id));
-    const rest = targetWords.filter((word) => !bearingIds.has(word.id));
+    const rest = kanjiWords.filter((word) => !bearingIds.has(word.id));
     ordered = [
       ...deterministicShuffle(homophoneBearing, `${seed}:homophone`),
       ...deterministicShuffle(rest, `${seed}:rest`),
@@ -122,6 +124,7 @@ export function buildWordSequence(
   } else {
     ordered = [...targetWords];
   }
+  if (ordered.length === 0) return [];
   return Array.from({ length: stage.questionCount }, (_, index) => ordered[index % ordered.length]);
 }
 
@@ -129,28 +132,27 @@ export function generateQuestions({
   stage,
   pool,
   targetWords,
-  locale,
   seed = stage.id,
   kindOverride,
 }: GenerateQuestionsInput): VocabQuestion[] {
   if (targetWords.length === 0) return [];
   const sequence = buildWordSequence(stage, targetWords, seed);
+  if (sequence.length === 0) return [];
   return sequence.map((word, index) => {
     const kind = pickKind(stage, index, word, kindOverride);
-    const { options, answer } = buildOptions(word, kind, pool, locale);
+    const { options, answer } = buildOptions(word, kind, pool);
     const shuffled = deterministicShuffle(options, `${seed}:${index}:${word.id}`);
     const sentence = kind === 'example' ? blankSentence(word) ?? undefined : undefined;
-    const prompt = kind === 'boss_reverse'
-      ? bossPromptText(word, locale)
-      : kind === 'example'
-        ? sentence ?? word.word
+    const prompt = kind === 'example'
+      ? sentence ?? word.word
+      : kind === 'kanji_reverse'
+        ? word.reading
         : word.word;
     return {
       id: `${stage.id}-q${index + 1}`,
       kind,
       wordId: word.id,
       prompt,
-      promptSub: kind === 'example' ? word.example?.[locale] : undefined,
       sentence,
       options: shuffled,
       answer,

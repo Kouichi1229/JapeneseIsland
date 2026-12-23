@@ -1,64 +1,89 @@
 'use client';
 
-import React, { Suspense, useLayoutEffect, useMemo } from 'react';
-import { Canvas, useThree } from '@react-three/fiber';
+import React, { Suspense, useMemo } from 'react';
+import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import { guardWebGLContext } from '../../utils/threeResources';
 import { BattleActors } from './BattleActors';
-import { frameBattleCamera } from './art/BattleStage3D';
+import { BattleCameraRig } from './BattleCameraRig';
+import { BATTLE_CAMERA } from './art/BattleStage3D';
 import { createDepthFog } from './art/SceneAtmosphere3D';
+import type { YokaiId } from './art/Yokai3D';
 import type { CharacterAppearance } from '../../types';
 import type { VocabRpgTheme } from '../../utils/vocabRpg/types';
 
 export interface BattleStageCanvasProps {
   theme: VocabRpgTheme;
+  enemyId: YokaiId;
   appearance: CharacterAppearance;
   attackPulse: number;
+  hitPulse: number;
+  ultimatePulse: number;
   playerDefeated: boolean;
+  enemyDefeated: boolean;
 }
 
 const BACKGROUND: Record<VocabRpgTheme, string> = {
-  'milk-tea': '#FEF3C7',
+  'milk-tea': '#FDF6E3',
   'night-sea': '#0F172A',
 };
 
-/** 依寬幅舞台比例重算鏡頭，讓 3D 小人固定在左側三分之一。 */
-function BattleCameraRig() {
-  const camera = useThree((state) => state.camera);
-  const size = useThree((state) => state.size);
-  useLayoutEffect(() => {
-    if (camera instanceof THREE.PerspectiveCamera) {
-      frameBattleCamera(camera, size.width / Math.max(size.height, 1));
-    }
-  }, [camera, size.height, size.width]);
-  return null;
-}
-
-/** 3D 庭院戰場：只保留環境與玩家小人，妖怪由右側 SVG 立繪負責。 */
-export default function BattleStageCanvas({ theme, appearance, attackPulse, playerDefeated }: BattleStageCanvasProps) {
+/** 3D 透視戰場：3/4 過肩鏡頭、PCFSoftShadowMap 柔影與雙向暖冷補光。 */
+export default function BattleStageCanvas({
+  theme,
+  enemyId,
+  appearance,
+  attackPulse,
+  hitPulse,
+  ultimatePulse,
+  playerDefeated,
+  enemyDefeated,
+}: BattleStageCanvasProps) {
   const isNight = theme === 'night-sea';
   const fog = useMemo(() => createDepthFog(theme), [theme]);
   return (
     <Canvas
+      shadows="soft"
       dpr={[1, 1.6]}
       frameloop="always"
-      camera={{ position: [0, 2.05, 6.4], fov: 50 }}
+      camera={{ position: [BATTLE_CAMERA.home.x, BATTLE_CAMERA.home.y, BATTLE_CAMERA.home.z], fov: BATTLE_CAMERA.fov }}
       gl={{ antialias: true, powerPreference: 'low-power' }}
-      onCreated={guardWebGLContext}
+      onCreated={(state) => {
+        guardWebGLContext(state);
+        state.gl.shadowMap.enabled = true;
+        state.gl.shadowMap.type = THREE.PCFSoftShadowMap;
+      }}
     >
       <color attach="background" args={[BACKGROUND[theme]]} />
       <primitive object={fog} attach="fog" />
-      <hemisphereLight args={['#BFDBFE', isNight ? '#1E3A8A' : '#FDE68A', isNight ? 0.45 : 0.65]} />
-      <ambientLight intensity={isNight ? 0.4 : 0.5} color="#BFDBFE" />
-      <directionalLight position={[3.5, 5.5, 4.5]} intensity={isNight ? 0.8 : 1.15} color="#FFF1D6" />
-      <directionalLight position={[-4, 2, -3]} intensity={0.4} color={isNight ? '#64DFDF' : '#BAE6FD'} />
-      <BattleCameraRig />
+      <hemisphereLight args={['#BFDBFE', isNight ? '#1E1B4B' : '#FDE68A', isNight ? 0.5 : 0.7]} />
+      <ambientLight intensity={isNight ? 0.32 : 0.42} color="#BFDBFE" />
+      <directionalLight
+        castShadow
+        position={[4.5, 6.5, 4.8]}
+        intensity={isNight ? 0.85 : 1.35}
+        color="#FFF1D6"
+        shadow-mapSize={[1024, 1024]}
+        shadow-camera-left={-9}
+        shadow-camera-right={9}
+        shadow-camera-top={9}
+        shadow-camera-bottom={-9}
+        shadow-camera-near={0.5}
+        shadow-camera-far={32}
+        shadow-bias={-0.0006}
+      />
+      <directionalLight position={[-5, 3, -4.5]} intensity={isNight ? 0.55 : 0.4} color={isNight ? '#64DFDF' : '#BAE6FD'} />
+      <BattleCameraRig attackPulse={attackPulse} ultimatePulse={ultimatePulse} />
       <Suspense fallback={null}>
         <BattleActors
           theme={theme}
+          enemyId={enemyId}
           appearance={appearance}
           attackPulse={attackPulse}
+          hitPulse={hitPulse}
+          ultimatePulse={ultimatePulse}
           playerDefeated={playerDefeated}
+          enemyDefeated={enemyDefeated}
         />
       </Suspense>
     </Canvas>

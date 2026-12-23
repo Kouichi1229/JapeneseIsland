@@ -57,7 +57,7 @@ export const StageGrid: React.FC<StageGridProps> = ({ t, save, onSelectStage }) 
       >
         <strong>{t('vrpg.map.bossStage')}</strong>
         <StarRow stars={save.clearedStages[CHAPTER_1_BOSS.id] ?? 0} />
-        <small>{t('vrpg.prompt.bossReverse')}</small>
+        <small>{t('vrpg.prompt.kanji')}</small>
       </button>
       <button
         type="button"

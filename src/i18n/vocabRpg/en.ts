@@ -63,10 +63,9 @@ export const vocabRpgEn: Record<string, string> = {
   'vrpg.battle.daifuku': 'Matcha Daifuku ({count})',
 
   // Question prompts
-  'vrpg.prompt.meaning': 'Choose the correct meaning',
-  'vrpg.prompt.reading': 'Choose the correct reading',
-  'vrpg.prompt.example': 'Choose the missing word',
-  'vrpg.prompt.bossReverse': 'Boss trial: choose the matching Japanese word',
+  'vrpg.prompt.reading': 'Choose the correct kana reading',
+  'vrpg.prompt.kanji': 'Choose the matching Japanese kanji',
+  'vrpg.prompt.example': 'Choose the missing Japanese word',
   'vrpg.prompt.review': 'Mistake purification: choose the correct answer',
 
   // Results

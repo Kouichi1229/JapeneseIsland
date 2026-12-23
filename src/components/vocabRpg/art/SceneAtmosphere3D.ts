@@ -3,15 +3,16 @@ import type { VocabRpgTheme } from '../../../utils/vocabRpg/types';
 
 export interface SkyPalette {
   top: number;
+  middle: number;
   bottom: number;
   fog: string;
   fogDensity: number;
 }
 
-/** 暖陽蜜桃（奶茶米）與深邃星空藍（夜海）的漸層天空配色。 */
+/** 日系晨曦雲海（奶茶米）與深夜雲海（夜海）的三段漸層天空。 */
 export const SKY_PALETTE: Record<VocabRpgTheme, SkyPalette> = {
-  'milk-tea': { top: 0xfef3c7, bottom: 0xfde68a, fog: '#FEF3C7', fogDensity: 0.045 },
-  'night-sea': { top: 0x0f172a, bottom: 0x1e3a8a, fog: '#0F172A', fogDensity: 0.055 },
+  'milk-tea': { top: 0xfdf6e3, middle: 0xfde68a, bottom: 0xfed7aa, fog: '#FDE68A', fogDensity: 0.032 },
+  'night-sea': { top: 0x0f172a, middle: 0x1e1b4b, bottom: 0x312e81, fog: '#1E1B4B', fogDensity: 0.045 },
 };
 
 const VERTEX_SHADER = `
@@ -24,11 +25,15 @@ const VERTEX_SHADER = `
 
 const FRAGMENT_SHADER = `
   uniform vec3 topColor;
+  uniform vec3 midColor;
   uniform vec3 bottomColor;
   varying float vHeight;
   void main() {
     float t = clamp((vHeight + 0.55) / 1.3, 0.0, 1.0);
-    gl_FragColor = vec4(mix(bottomColor, topColor, t), 1.0);
+    vec3 color = t < 0.5
+      ? mix(bottomColor, midColor, t * 2.0)
+      : mix(midColor, topColor, (t - 0.5) * 2.0);
+    gl_FragColor = vec4(color, 1.0);
   }
 `;
 
@@ -41,6 +46,7 @@ export function createGradientSky(theme: VocabRpgTheme, radius = 28): THREE.Mesh
     fog: false,
     uniforms: {
       topColor: { value: new THREE.Color(palette.top) },
+      midColor: { value: new THREE.Color(palette.middle) },
       bottomColor: { value: new THREE.Color(palette.bottom) },
     },
     vertexShader: VERTEX_SHADER,
