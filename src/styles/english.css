@@ -951,3 +951,6 @@ html:is([lang="en"], [data-locale="en"]) .support-modal-note {
     text-wrap: pretty;
   }
 }
+
+html:is([lang="en"],[data-locale="en"]) .verb-warmup-toggle::before{content:"Expand"}
+html:is([lang="en"],[data-locale="en"]) .verb-warmup-accordion[open] .verb-warmup-toggle::before{content:"Collapse"}
