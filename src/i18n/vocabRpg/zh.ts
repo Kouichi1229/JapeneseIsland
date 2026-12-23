@@ -59,6 +59,7 @@ export const vocabRpgZh: Record<string, string> = {
   'vrpg.battle.exampleLabel': '例句解析',
   'vrpg.battle.ultimateUsed': '言靈奧義・淨化完成！',
   'vrpg.battle.substituteUsed': '白狐替身術替你擋下一次失誤！',
+  'vrpg.battle.clue': '提示：{clue}',
   'vrpg.battle.damage': '{value}',
   'vrpg.battle.damageTaken': '元氣 -{value}',
   'vrpg.battle.daifuku': '抹茶大福（{count}）',

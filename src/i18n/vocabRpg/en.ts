@@ -59,6 +59,7 @@ export const vocabRpgEn: Record<string, string> = {
   'vrpg.battle.exampleLabel': 'Example',
   'vrpg.battle.ultimateUsed': 'Kotodama Art — purified!',
   'vrpg.battle.substituteUsed': 'The fox substitute shielded your combo!',
+  'vrpg.battle.clue': 'Clue: {clue}',
   'vrpg.battle.damage': '{value}',
   'vrpg.battle.damageTaken': 'HP -{value}',
   'vrpg.battle.daifuku': 'Matcha Daifuku ({count})',

@@ -10,6 +10,7 @@ import { applyCanvasPixelRatio, setLowDetailMode } from '../../utils/canvasQuali
 import { useMobileViewport } from '../../hooks/useMobileViewport';
 import { usePageHidden } from '../../hooks/usePageVisibility';
 import { useSoloWebGLCanvas } from './webglLifecycle';
+import { previewYawAt } from './previewPose';
 import type { CharacterAppearance } from '../../types';
 import type { VocabRpgTheme } from '../../utils/vocabRpg/types';
 
@@ -20,7 +21,6 @@ const BACKGROUND: Record<VocabRpgTheme, string> = {
 
 /** 角色模型尚未載入時，右手掌心的約略位置（與戰鬥場景一致）。 */
 const REST_HAND = new THREE.Vector3(-0.58, 0.88, 0.16);
-const SPIN_SPEED = 0.55;
 
 function PreviewCameraRig() {
   const camera = useThree((state) => state.camera);
@@ -44,17 +44,17 @@ function disposeGroup(group: THREE.Group) {
   });
 }
 
-/** 紙娃娃立繪：全身緩慢自轉，右手即時握持目前的主手奧義法器。 */
+/** 紙娃娃立繪：正面偏微側朝向鏡頭，輕微左右擺動，右手即時握持目前的主手奧義法器。 */
 function PreviewActor({
   appearance,
   weaponId,
   theme,
-  spin,
+  sway,
 }: {
   appearance: CharacterAppearance;
   weaponId: string;
   theme: VocabRpgTheme;
-  spin: boolean;
+  sway: boolean;
 }) {
   const group = useRef<THREE.Group>(null);
   const handAnchor = useRef<THREE.Group>(null);
@@ -64,7 +64,7 @@ function PreviewActor({
 
   useFrame(({ clock }) => {
     const time = clock.elapsedTime;
-    if (group.current) group.current.rotation.y = spin ? time * SPIN_SPEED : Math.PI * 0.18;
+    if (group.current) group.current.rotation.y = previewYawAt(time, sway);
     weapon.update(time, 0);
 
     const mount = handAnchor.current;
@@ -90,16 +90,16 @@ export interface CharacterPreviewCanvasProps {
   appearance: CharacterAppearance;
   weaponId: string;
   theme: VocabRpgTheme;
-  /** 預覽立繪是否持續自轉；關閉時定格在 3/4 角。 */
-  spin?: boolean;
+  /** 是否輕微左右擺動；關閉時定格在正面偏微側角度。 */
+  sway?: boolean;
 }
 
-/** 角色裝備頁中央的 3D 全身旋轉立繪。 */
+/** 角色裝備頁中央的 3D 全身立繪（正面偏微側朝向鏡頭）。 */
 export default function CharacterPreviewCanvas({
   appearance,
   weaponId,
   theme,
-  spin = true,
+  sway = true,
 }: CharacterPreviewCanvasProps) {
   const isNight = theme === 'night-sea';
   const active = useSoloWebGLCanvas();
@@ -128,7 +128,7 @@ export default function CharacterPreviewCanvas({
         <meshBasicMaterial color={isNight ? '#1E293B' : '#D9C3A5'} transparent opacity={0.45} />
       </mesh>
       <PreviewCameraRig />
-      <PreviewActor appearance={appearance} weaponId={weaponId} theme={theme} spin={spin} />
+      <PreviewActor appearance={appearance} weaponId={weaponId} theme={theme} sway={sway} />
       <SceneResourceCleanup />
     </Canvas>
   );
