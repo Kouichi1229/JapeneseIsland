@@ -11,12 +11,6 @@ interface CreditSource {
 
 const SOURCES: CreditSource[] = [
   {
-    name: "geolonia/japanese-prefectures",
-    url: "https://github.com/geolonia/japanese-prefectures",
-    license: "GFDL（GNU Free Documentation License）",
-    usage: "47 都道府縣輪廓向量與八大地方分色互動地圖底圖的參考來源。",
-  },
-  {
     name: "kijtra/prefectures.json",
     url: "https://github.com/kijtra/prefectures.json",
     license: "開源公開資料（Gist）",
