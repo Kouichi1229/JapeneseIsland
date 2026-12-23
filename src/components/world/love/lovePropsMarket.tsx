@@ -1,0 +1,132 @@
+'use client';
+
+import { useMemo } from 'react';
+import * as THREE from 'three';
+import { Lantern } from './lovePropsCore';
+
+type Vec3 = [number, number, number];
+type StallVariant = 'takoyaki' | 'goldfish' | 'apple' | 'glass';
+
+const STALL_THEME: Record<StallVariant, { roof: string; banner: string; ware: string }> = {
+  takoyaki: { roof: '#b8564f', banner: '#ffe1b8', ware: '#c98a4a' },
+  goldfish: { roof: '#4f7fa8', banner: '#d9ecf7', ware: '#e46a6a' },
+  apple: { roof: '#c8474f', banner: '#ffd6de', ware: '#d8434d' },
+  glass: { roof: '#8a6aa8', banner: '#e9d8f0', ware: '#a8d8e8' },
+};
+
+export function YataiStall({ position, rotation = 0, variant, night = false }: {
+  position: Vec3; rotation?: number; variant: StallVariant; night?: boolean;
+}) {
+  const theme = STALL_THEME[variant];
+  return <group position={position} rotation={[0, rotation, 0]}>
+    <mesh position={[0, 0.72, 0]} castShadow><boxGeometry args={[3.0, 1.4, 1.7]} /><meshStandardMaterial color="#a9744f" roughness={0.9} /></mesh>
+    <mesh position={[0, 1.47, 0]} castShadow><boxGeometry args={[3.3, 0.12, 2.0]} /><meshStandardMaterial color="#d9b98e" roughness={0.9} /></mesh>
+    <mesh position={[0, 1.2, 0.9]}><boxGeometry args={[2.8, 0.5, 0.08]} /><meshStandardMaterial color={theme.banner} emissive={night ? '#ffcf8a' : '#000000'} emissiveIntensity={night ? 0.2 : 0} roughness={0.9} /></mesh>
+    {[-1.45, 1.45].map((x) => <mesh key={x} position={[x, 1.95, 0]} castShadow><cylinderGeometry args={[0.07, 0.08, 2.1, 7]} /><meshStandardMaterial color="#6b4634" roughness={0.9} /></mesh>)}
+    <mesh position={[0, 2.95, 0]} rotation={[0, 0, 0.03]} castShadow><boxGeometry args={[3.8, 0.14, 2.3]} /><meshStandardMaterial color={theme.roof} roughness={0.85} /></mesh>
+    <mesh position={[0, 3.08, 0]} rotation={[0, 0, 0.03]}><boxGeometry args={[3.9, 0.08, 2.36]} /><meshStandardMaterial color={night ? '#e8d7c0' : '#fff3e2'} roughness={0.8} /></mesh>
+    {[-1.2, -0.4, 0.4, 1.2].map((x) => <Lantern key={x} position={[x, 2.25, 1.0]} night={night} color={variant === 'glass' ? '#e8d7f0' : '#d9544f'} scale={0.55} />)}
+    {variant === 'takoyaki' && <>
+      <mesh position={[0, 1.57, 0.15]}><boxGeometry args={[1.5, 0.12, 0.9]} /><meshStandardMaterial color="#3a3138" roughness={0.8} /></mesh>
+      {Array.from({ length: 8 }, (_, index) => <mesh key={index} position={[-0.5 + (index % 4) * 0.34, 1.66, -0.1 + Math.floor(index / 4) * 0.34]}><sphereGeometry args={[0.1, 8, 6]} /><meshStandardMaterial color={theme.ware} roughness={0.8} /></mesh>)}
+    </>}
+    {variant === 'goldfish' && <>
+      <mesh position={[0, 1.6, 0.15]}><boxGeometry args={[1.8, 0.34, 0.9]} /><meshStandardMaterial color="#bfe3ef" transparent opacity={0.6} roughness={0.15} /></mesh>
+      {[-0.5, 0, 0.5].map((x, index) => <mesh key={x} position={[x, 1.62, 0.15]} scale={[0.9, 0.5, 0.4]}><sphereGeometry args={[0.14, 8, 6]} /><meshStandardMaterial color={index === 1 ? '#f2b05c' : theme.ware} emissive="#ff8a5c" emissiveIntensity={0.2} /></mesh>)}
+    </>}
+    {variant === 'apple' && <>
+      {[-0.55, 0, 0.55].map((x, index) => <group key={x} position={[x, 1.72, 0.2]}>
+        <mesh position={[0, 0.2, 0]}><cylinderGeometry args={[0.025, 0.025, 0.5, 5]} /><meshStandardMaterial color="#e8d7c0" /></mesh>
+        <mesh position={[0, 0.52, 0]}><sphereGeometry args={[0.16, 10, 8]} /><meshStandardMaterial color={index === 1 ? '#f2c04a' : theme.ware} roughness={0.4} /></mesh>
+      </group>)}
+    </>}
+    {variant === 'glass' && <>
+      {[-0.6, -0.2, 0.2, 0.6].map((x, index) => <mesh key={x} position={[x, 2.0 - (index % 2) * 0.12, 0.3]} rotation={[0, 0, index % 2 ? 0.1 : -0.1]}><cylinderGeometry args={[0.11, 0.08, 0.32, 8]} /><meshStandardMaterial color={['#cfe8f2', '#f7c6d6', '#e9d8f0', '#c9f0d8'][index]} transparent opacity={0.8} roughness={0.1} metalness={0.1} emissive={night ? '#bfe8ff' : '#000000'} emissiveIntensity={night ? 0.8 : 0} /></mesh>)}
+    </>}
+  </group>;
+}
+
+export function BookstoreTownhouse({ position, rotation = 0, night = false }: {
+  position: Vec3; rotation?: number; night?: boolean;
+}) {
+  return <group position={position} rotation={[0, rotation, 0]}>
+    <mesh position={[0, 2.0, 0]} castShadow><boxGeometry args={[5.0, 4.0, 3.4]} /><meshStandardMaterial color={night ? '#cdbba6' : '#f0ddc2'} roughness={0.92} /></mesh>
+    <mesh position={[0, 4.25, 0]} rotation={[0, Math.PI / 4, 0]} castShadow><boxGeometry args={[4.4, 0.5, 4.4]} /><meshStandardMaterial color={night ? '#3a3a50' : '#5a5560'} roughness={0.9} /></mesh>
+    <mesh position={[0, 1.25, 1.75]}><boxGeometry args={[3.2, 1.9, 0.1]} /><meshStandardMaterial color={night ? '#4a3f56' : '#8a5a3c'} roughness={0.9} /></mesh>
+    <mesh position={[0, 3.2, 1.78]}><boxGeometry args={[4.4, 0.9, 0.12]} /><meshStandardMaterial color={night ? '#3b3550' : '#7b4f35'} roughness={0.9} /></mesh>
+    {[-1.3, 0, 1.3].map((x) => <mesh key={x} position={[x, 3.2, 1.86]}><boxGeometry args={[0.9, 0.55, 0.04]} /><meshStandardMaterial color={night ? '#ffd79a' : '#d9eef2'} emissive={night ? '#ffb066' : '#000000'} emissiveIntensity={night ? 0.55 : 0} roughness={0.3} /></mesh>)}
+    {[-1.9, 1.9].map((x) => <group key={x}>
+      <mesh position={[x, 0.5, 1.9]}><boxGeometry args={[1.3, 1.0, 0.08]} /><meshStandardMaterial color={night ? '#2f2a3a' : '#6b4a3a'} roughness={0.9} /></mesh>
+      {[0.35, 0.65, 0.95].map((y) => <mesh key={y} position={[x, y, 1.95]}><boxGeometry args={[1.1, 0.06, 0.05]} /><meshStandardMaterial color="#b98559" roughness={0.9} /></mesh>)}
+    </group>)}
+    <mesh position={[0, 4.85, 0]}><boxGeometry args={[3.2, 0.5, 0.12]} /><meshStandardMaterial color={night ? '#ffe3b0' : '#f6ead7'} emissive={night ? '#ffbf72' : '#000000'} emissiveIntensity={night ? 0.5 : 0} /></mesh>
+  </group>;
+}
+
+export function LanternCanopy({ night = false }: { night?: boolean }) {
+  const lanterns = useMemo(() => {
+    const rows: { x: number; z: number; color: string; scale: number }[] = [];
+    for (let row = 0; row < 2; row++) {
+      for (let index = 0; index < 7; index++) {
+        rows.push({
+          x: 27 + row * 8,
+          z: -6 + index * 6.2,
+          color: (row + index) % 2 ? '#f6ead7' : '#d9544f',
+          scale: 0.7,
+        });
+      }
+    }
+    return rows;
+  }, []);
+  return <group>
+    {lanterns.map((lantern, index) => <Lantern key={index} position={[lantern.x, 4.6, lantern.z]} night={night} color={lantern.color} scale={lantern.scale} />)}
+    {[27, 35].map((x) => <mesh key={x} position={[x, 5.0, 12]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.02, 0.02, 44, 4]} /><meshStandardMaterial color="#5a4a3a" roughness={0.9} /></mesh>)}
+    {[27, 35].flatMap((x) => [-6, 31].map((z) => <mesh key={`${x}-${z}`} position={[x, 4.9, z]}><cylinderGeometry args={[0.06, 0.08, 0.5, 6]} /><meshStandardMaterial color="#6b4634" roughness={0.9} /></mesh>))}
+  </group>;
+}
+
+export function CanalWater({ night = false }: { night?: boolean }) {
+  const curve = useMemo(() => {
+    const points = [
+      [30, 34], [35, 26], [33, 18], [37, 10], [34, 2], [39, -6], [37, -14],
+    ].map(([x, z]) => new THREE.Vector3(x, -0.36, z));
+    return new THREE.CatmullRomCurve3(points);
+  }, []);
+  const geometry = useMemo(() => new THREE.TubeGeometry(curve, 60, 3.0, 8, false), [curve]);
+  const bankGeometry = useMemo(() => new THREE.TubeGeometry(curve, 60, 3.42, 8, false), [curve]);
+  return <group>
+    <mesh geometry={bankGeometry} scale={[1, 0.014, 1]} position={[0, 0.03, 0]}>
+      <meshStandardMaterial color={night ? '#5a5268' : '#cbb08c'} roughness={0.95} />
+    </mesh>
+    <mesh geometry={geometry} scale={[1, 0.012, 1]} position={[0, 0.045, 0]}>
+      <meshStandardMaterial color={night ? '#26466e' : '#7fbfd6'} emissive={night ? '#16355c' : '#1d4d60'} emissiveIntensity={night ? 0.6 : 0.12} roughness={0.15} metalness={0.2} />
+    </mesh>
+    <mesh geometry={geometry} scale={[1, 0.004, 1]} position={[0, 0.075, 0]}>
+      <meshBasicMaterial color={night ? '#6f9bd1' : '#e8f6fb'} transparent opacity={0.18} depthWrite={false} />
+    </mesh>
+  </group>;
+}
+
+export function CanalBridge({ point, rotation = 0, night = false }: {
+  point: { x: number; z: number }; rotation?: number; night?: boolean;
+}) {
+  const planks = useMemo(() => Array.from({ length: 9 }, (_, index) => {
+    const t = index / 8;
+    const along = (t - 0.5) * 4.4;
+    return { along, y: 0.16 + Math.cos((along / 2.2) * Math.PI * 0.5) * 0.52 };
+  }), []);
+  return <group position={[point.x, 0, point.z]} rotation={[0, rotation, 0]}>
+    {planks.map((plank, index) => <mesh key={index} position={[0, plank.y, plank.along]} castShadow>
+      <boxGeometry args={[5.2, 0.14, 0.58]} />
+      <meshStandardMaterial color={index % 2 ? '#b8564f' : '#c96a5f'} roughness={0.85} />
+    </mesh>)}
+    {[-2.5, 2.5].map((x) => <group key={x}>
+      {planks.map((plank, index) => <mesh key={`rail-${index}`} position={[x, plank.y + 0.62, plank.along]}><boxGeometry args={[0.1, 0.1, 0.6]} /><meshStandardMaterial color="#a94335" roughness={0.85} /></mesh>)}
+      {[-2.2, 0, 2.2].map((along) => {
+        const t = (along / 4.4) + 0.5;
+        const y = 0.16 + Math.cos(((along / 2.2)) * Math.PI * 0.5) * 0.52;
+        return <mesh key={along} position={[x, y + 0.32, along]}><cylinderGeometry args={[0.06, 0.07, 0.64, 6]} /><meshStandardMaterial color="#a94335" roughness={0.85} /></mesh>;
+      })}
+    </group>)}
+  </group>;
+}

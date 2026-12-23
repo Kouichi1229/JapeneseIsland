@@ -1,0 +1,67 @@
+'use client';
+
+import {
+  ArcBench,
+  BulletinBoard,
+  DockBoardwalk,
+  Fountain,
+  Lantern,
+  StringLights,
+  WelcomeArch,
+} from './lovePropsCore';
+import {
+  BeachSwing,
+  CoffeeTruck,
+  IceCreamCart,
+  InfoHut,
+  MessageBottleField,
+  ShellArch,
+  UmbrellaSet,
+} from './lovePropsCoast';
+import { getLoveGroundHeight } from './loveLayout';
+
+type ZoneProps = { night: boolean };
+
+export function LoveDockZone({ night, onOpenRadar }: ZoneProps & { onOpenRadar: () => void }) {
+  return <group>
+    <DockBoardwalk night={night} />
+    <WelcomeArch position={[0, 0, 45.5]} night={night} />
+    <Fountain position={[0, 0, 35]} night={night} />
+    {[
+      { position: [0, 0, 27.4] as [number, number, number], rotation: Math.PI },
+      { position: [-7.4, 0, 35] as [number, number, number], rotation: Math.PI / 2 },
+      { position: [7.4, 0, 35] as [number, number, number], rotation: -Math.PI / 2 },
+      { position: [0, 0, 42.6] as [number, number, number], rotation: 0 },
+    ].map((bench, index) => <ArcBench key={index} position={bench.position} rotation={bench.rotation} />)}
+    <BulletinBoard position={[8.6, 0, 29.5]} rotation={-0.55} onOpen={onOpenRadar} night={night} />
+    <InfoHut position={[-12.5, 0, 43.5]} rotation={0.55} night={night} />
+    <IceCreamCart position={[-6.2, 0, 46.5]} rotation={-0.35} night={night} />
+    <StringLights from={[-8.8, 3.1, 29.5]} to={[8.8, 3.1, 29.5]} count={11} night={night} sag={0.7} />
+    {[[-18, 20], [18, 20], [-18, 49], [18, 49]].map(([x, z], index) => <Lantern key={index} position={[x, 0, z]} night={night} color={index % 2 ? '#f6ead7' : '#d9544f'} />)}
+    {[[-17, 40], [17, 40], [-17, 27], [17, 27]].map(([x, z], index) => <group key={index} position={[x, 0, z]}>
+      <mesh position={[0, 0.28, 0]} castShadow><cylinderGeometry args={[0.7, 0.55, 0.55, 12]} /><meshStandardMaterial color={night ? '#5a4f66' : '#d9a47a'} roughness={0.95} /></mesh>
+      <mesh position={[0, 0.68, 0]}><icosahedronGeometry args={[0.5, 1]} /><meshStandardMaterial color={night ? '#7a5f80' : '#e8a9b8'} roughness={0.9} flatShading /></mesh>
+    </group>)}
+  </group>;
+}
+
+export function LoveCoastZone({ night, onReadBottle }: ZoneProps & { onReadBottle: (index: number) => void }) {
+  const truckY = getLoveGroundHeight(-44, 16);
+  return <group>
+    <CoffeeTruck position={[-44, truckY, 16]} rotation={0.18} night={night} />
+    <UmbrellaSet position={[-47, getLoveGroundHeight(-47, 6), 6]} rotation={0.3} night={night} />
+    <UmbrellaSet position={[-50, getLoveGroundHeight(-50, 24), 24]} rotation={-0.4} night={night} />
+    <UmbrellaSet position={[-43, getLoveGroundHeight(-43, 31), 31]} rotation={0.9} night={night} />
+    <BeachSwing position={[-54, getLoveGroundHeight(-54, 19), 19]} rotation={0.45} />
+    <ShellArch position={[-46, getLoveGroundHeight(-46, 35), 35]} rotation={0.28} night={night} />
+    <MessageBottleField night={night} onRead={onReadBottle} />
+    <StringLights from={[-36.8, 3.2, -6]} to={[-36.8, 3.2, 36]} count={14} night={night} sag={0.55} />
+    {[-4, 8, 20, 32].map((z, index) => <Lantern key={z} position={[-36.6, 0.32, z]} night={night} color={index % 2 ? '#f6ead7' : '#e78f9c'} scale={0.8} />)}
+    <group position={[-58, -0.34, 12]}>
+      {[0, 1, 2].map((index) => <mesh key={index} position={[index * 2.2 - 2.2, 0, index % 2 ? 1.5 : -1.2]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.7, 0.85, 18]} />
+        <meshBasicMaterial color={night ? '#9fc2f0' : '#ffffff'} transparent opacity={0.35} depthWrite={false} />
+      </mesh>)}
+    </group>
+  </group>;
+}

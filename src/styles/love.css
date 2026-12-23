@@ -1,0 +1,405 @@
+/* 戀愛心動島：奶茶米晴日／夜海燈籠雙主題的獨立沙盒 UI。 */
+
+.love-island-shell {
+  background: radial-gradient(circle at 50% 18%, #fff4e4 0%, #f3ddc2 52%, #dcc0a2 100%);
+}
+
+.love-island-shell.theme-night {
+  background: radial-gradient(circle at 50% 18%, #22345a 0%, #121a30 55%, #090d1a 100%);
+}
+
+.love-hud {
+  border-color: #f0c2cf;
+  background: linear-gradient(135deg, rgba(255, 249, 240, .96), rgba(255, 226, 234, .93));
+  color: #4a3038;
+}
+
+.love-island-shell.theme-night .love-hud {
+  border-color: #8fa6d8;
+  background: linear-gradient(135deg, rgba(28, 38, 62, .96), rgba(38, 46, 78, .93));
+  color: #e7edff;
+}
+
+.love-hud .eyebrow { color: #b45870; }
+.love-island-shell.theme-night .love-hud .eyebrow { color: #ffc4d8; }
+.love-hud h2 { color: #4a2d38; }
+.love-hud h2 small { font-size: 11px; font-weight: 500; color: #b45870; }
+.love-island-shell.theme-night .love-hud h2 { color: #f4f7ff; }
+.love-island-shell.theme-night .love-hud h2 small { color: #ffc4d8; }
+
+.love-zone-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.love-zone-chip {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px 7px;
+  border: 1px solid #e8bcc8;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .55);
+  font-size: 10px;
+  line-height: 1.25;
+  color: #6b4551;
+}
+
+.love-zone-chip small { font-size: 8px; color: #b45870; }
+.love-island-shell.theme-night .love-zone-chip { border-color: #6f7fae; background: rgba(18, 26, 46, .65); color: #d8e2ff; }
+.love-island-shell.theme-night .love-zone-chip small { color: #ffc4d8; }
+
+.love-hud-actions .love-hud-button,
+.love-hud-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  border: 1px solid #e2a8b8;
+  border-radius: 999px;
+  background: #fff8f2;
+  color: #7c4054;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.love-hud-button.active { background: #ffd9e4; border-color: #d9809a; }
+.love-island-shell.theme-night .love-hud-button { border-color: #7f8fc0; background: #1c2743; color: #e4ebff; }
+.love-island-shell.theme-night .love-hud-button.active { background: #33436e; border-color: #b6c6f2; }
+
+.love-notice { color: #8a3f58; }
+.love-island-shell.theme-night .love-notice { color: #ffd1e1; }
+.love-island-shell.theme-night .walk-npc-tip.love-notice {
+  border-color: #7f8fc0;
+  background: rgba(28, 38, 62, .92);
+}
+
+/* === NPC 名牌與降級標記 === */
+.love-npc-label {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 12px 7px;
+  border: 2px solid var(--npc-accent, #d9809a);
+  border-radius: 14px;
+  background: linear-gradient(150deg, #fffaf2, var(--npc-primary, #ffe4ec));
+  box-shadow: 0 6px 18px rgba(74, 40, 52, .25);
+  color: #4a2d38;
+  font-family: var(--font-tc);
+  pointer-events: auto;
+  cursor: pointer;
+  transform: translateZ(0);
+}
+
+.love-npc-label.is-night {
+  background: linear-gradient(150deg, #1f2b49, var(--npc-primary, #3b4668));
+  color: #f2f6ff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .45), 0 0 18px rgba(255, 183, 210, .35);
+}
+
+.love-npc-label-name { font-size: 13px; font-weight: 900; letter-spacing: .06em; }
+.love-npc-label-role { font-size: 9px; opacity: .8; }
+.love-npc-label-heart {
+  position: absolute;
+  right: -8px;
+  top: -10px;
+  font-size: 15px;
+  color: #ff7fa8;
+  animation: love-heart-float 1.9s ease-in-out infinite;
+}
+
+.love-npc-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 250, 242, .92);
+  border: 1px solid var(--npc-accent, #d9809a);
+  color: #7c4054;
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.love-npc-badge.is-night { background: rgba(24, 33, 56, .92); color: #ffd6e4; }
+
+@keyframes love-heart-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-7px) scale(1.12); }
+}
+
+/* === 對話框 === */
+.love-dialog-backdrop,
+.love-radar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(20, 16, 28, .55);
+  backdrop-filter: blur(5px);
+}
+
+.love-dialog,
+.love-radar {
+  position: relative;
+  width: min(760px, 100%);
+  max-height: min(86vh, 720px);
+  overflow: auto;
+  padding: 18px;
+  border: 2px solid #f0c2cf;
+  border-radius: 24px;
+  background: linear-gradient(155deg, #fffaf2 0%, #ffe9ef 100%);
+  box-shadow: 0 24px 70px rgba(30, 16, 28, .45);
+  color: #4a3038;
+}
+
+.love-dialog.is-night,
+.love-radar.is-night {
+  border-color: #8fa6d8;
+  background: linear-gradient(155deg, #1b2540 0%, #2b3155 100%);
+  color: #e9efff;
+}
+
+.love-dialog-close {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #e2a8b8;
+  border-radius: 999px;
+  background: #fff7f2;
+  color: #8a4058;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.love-dialog.is-night .love-dialog-close,
+.love-radar.is-night .love-dialog-close { border-color: #7f8fc0; background: #1a2340; color: #ffd6e4; }
+
+.love-dialog-head { display: grid; gap: 3px; padding-right: 38px; }
+.love-dialog-eyebrow { font-size: 10px; font-weight: 800; letter-spacing: .14em; color: #b45870; }
+.love-dialog.is-night .love-dialog-eyebrow,
+.love-radar.is-night .love-dialog-eyebrow { color: #ffc4d8; }
+.love-dialog-head h3,
+.love-radar-head h3 { margin: 0; font-size: 20px; }
+.love-dialog-head h3 small { font-size: 11px; font-weight: 500; color: #b45870; }
+.love-dialog.is-night .love-dialog-head h3 small { color: #ffc4d8; }
+.love-dialog-role { font-size: 11px; opacity: .75; }
+
+.love-dialog-body {
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.love-portrait {
+  position: relative;
+  display: grid;
+  align-content: end;
+  min-height: 260px;
+  border: 2px solid var(--npc-accent, #d9809a);
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--npc-primary, #ffe4ec), #fff8f2);
+}
+
+.love-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.love-portrait-fallback {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  min-height: 260px;
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .35) 0 10px, transparent 10px 20px), linear-gradient(160deg, var(--npc-primary, #ffe4ec), #fff8f2);
+}
+
+.love-portrait-initial { font-size: 64px; font-weight: 900; color: var(--npc-accent, #b45870); opacity: .8; }
+.love-portrait-note { font-size: 9px; line-height: 1.4; text-align: center; color: #8a5a68; }
+
+.love-portrait-tag {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(255, 250, 242, .88);
+  color: #6b4551;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.love-dialog-text { display: grid; gap: 10px; align-content: start; }
+.love-dialog-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.love-affection { display: inline-flex; gap: 2px; font-size: 18px; color: #e2b3c0; }
+.love-affection i { font-style: normal; }
+.love-affection i.filled { color: #ff6f97; text-shadow: 0 0 8px rgba(255, 111, 151, .5); }
+
+.love-kana-toggle {
+  padding: 4px 10px;
+  border: 1px solid #e2a8b8;
+  border-radius: 999px;
+  background: #fff8f2;
+  color: #7c4054;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.love-kana-toggle.active { background: #ffd9e4; }
+.love-dialog.is-night .love-kana-toggle { border-color: #7f8fc0; background: #1a2340; color: #ffd6e4; }
+.love-dialog.is-night .love-kana-toggle.active { background: #33436e; }
+
+.love-dialog-line {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #f0c2cf;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .7);
+  font-family: var(--font-jp);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.love-dialog.is-night .love-dialog-line { border-color: #6f7fae; background: rgba(14, 20, 38, .6); }
+.love-dialog-reply { margin: 0; padding: 9px 12px; border-left: 3px solid #ff9fba; color: #8a3f58; font-family: var(--font-jp); font-size: 13px; line-height: 1.65; }
+.love-dialog.is-night .love-dialog-reply { color: #ffd1e1; }
+
+.love-dialog-options { display: grid; gap: 6px; }
+.love-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid #e8bcc8;
+  border-radius: 12px;
+  background: #fffaf5;
+  color: #5a3442;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.love-option span {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #ffd9e4;
+  color: #b45870;
+  font-size: 10px;
+  font-weight: 900;
+  flex: none;
+}
+
+.love-option:hover:not(:disabled) { border-color: #d9809a; background: #fff0f5; }
+.love-option.active { border-color: #d9809a; background: #ffe3ec; }
+.love-option:disabled { opacity: .55; cursor: default; }
+.love-dialog.is-night .love-option { border-color: #6f7fae; background: #1a2340; color: #e4ebff; }
+.love-dialog.is-night .love-option span { background: #33436e; color: #ffd6e4; }
+.love-dialog-hint { margin: 0; font-size: 10px; color: #8a6a76; }
+.love-dialog.is-night .love-dialog-hint { color: #b9c6ee; }
+
+/* === NPC 雷達 === */
+.love-radar { width: min(680px, 100%); }
+.love-radar-head { display: grid; gap: 4px; padding-right: 38px; }
+.love-radar-head p { margin: 0; font-size: 11px; opacity: .8; }
+.love-radar-body { display: grid; gap: 14px; margin-top: 12px; }
+.love-radar-body h4 { margin: 0 0 6px; font-size: 12px; letter-spacing: .06em; color: #b45870; }
+.love-radar.is-night .love-radar-body h4 { color: #ffc4d8; }
+.love-radar-list { display: grid; gap: 6px; }
+
+.love-radar-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid #e8bcc8;
+  border-radius: 12px;
+  background: #fffaf5;
+  color: #5a3442;
+  text-align: left;
+  cursor: pointer;
+}
+
+.love-radar-row.sleeping { opacity: .55; }
+.love-radar-row.active:hover { border-color: #d9809a; background: #fff0f5; }
+.love-radar-dot { width: 10px; height: 10px; border-radius: 999px; flex: none; box-shadow: 0 0 0 3px rgba(255, 255, 255, .65); }
+.love-radar-main { display: grid; gap: 1px; flex: 1; }
+.love-radar-main b { font-size: 13px; }
+.love-radar-main small { font-size: 9px; opacity: .78; }
+.love-radar-meta { display: grid; justify-items: end; gap: 1px; }
+.love-radar-meta em { font-style: normal; font-size: 10px; font-weight: 800; color: #b45870; }
+.love-radar-meta i { font-style: normal; font-size: 9px; opacity: .7; }
+.love-radar-landmarks { display: flex; flex-wrap: wrap; gap: 6px; }
+.love-radar-landmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border: 1px solid #e2a8b8;
+  border-radius: 999px;
+  background: #fff8f2;
+  color: #7c4054;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.love-radar-hint { margin: 12px 0 0; font-size: 10px; color: #8a6a76; }
+.love-radar.is-night .love-radar-row,
+.love-radar.is-night .love-radar-landmark { border-color: #6f7fae; background: #1a2340; color: #e4ebff; }
+.love-radar.is-night .love-radar-meta em { color: #ffc4d8; }
+.love-radar.is-night .love-radar-hint { color: #b9c6ee; }
+
+/* === 漂流瓶語錄 === */
+.love-quote-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 72;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  width: min(560px, calc(100vw - 28px));
+  padding: 12px 14px;
+  border: 2px solid #f0c2cf;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #fffaf2, #ffe6ee);
+  box-shadow: 0 18px 44px rgba(30, 16, 28, .4);
+  color: #5a3442;
+  transform: translateX(-50%);
+}
+
+.love-quote-icon { font-size: 22px; color: #ff6f97; }
+.love-quote-toast p { margin: 0; font-size: 13px; line-height: 1.6; }
+.love-quote-toast button {
+  padding: 6px 10px;
+  border: 1px solid #e2a8b8;
+  border-radius: 999px;
+  background: #fff8f2;
+  color: #7c4054;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .love-dialog-body { grid-template-columns: 1fr; }
+  .love-portrait { min-height: 170px; }
+  .love-portrait-fallback { min-height: 170px; }
+  .love-portrait-initial { font-size: 44px; }
+  .love-hud { max-width: calc(100vw - 24px); }
+  .love-zone-chips { display: none; }
+  .love-quote-toast { grid-template-columns: auto 1fr; }
+  .love-quote-toast button { grid-column: 1 / -1; justify-self: end; }
+}

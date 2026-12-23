@@ -28,15 +28,20 @@ export const ISLAND_TOTAL = islands.length;
 /** 護照制霸分母：只有能點亮的島（有題庫或可打卡）才算，永遠達得到。 */
 export const PASSPORT_TOTAL = islands.filter((i) => !i.hidden && ISLAND_TOTALS[i.id]).length + islands.filter((i) => i.id === 'knowledge-island').length;
 
-export function islandCountByRegion(region: IslandRegion): number {
-  return islands.filter((island) => island.region === region).length;
+export function islandCountByRegion(region: IslandRegion, list: readonly Island[] = islands): number {
+  return list.filter((island) => island.region === region).length;
+}
+
+/** 依實際顯示清單計算分類數量；站長碼解鎖戀愛心動島後分母會自動 +1。 */
+export function islandRegionCounts(list: readonly Island[] = islands): Record<IslandRegion, number> {
+  return ISLAND_REGION_ORDER.reduce(
+    (counts, region) => ({ ...counts, [region]: islandCountByRegion(region, list) }),
+    {} as Record<IslandRegion, number>,
+  );
 }
 
 /** 分類數量；四類加總必定等於 `ISLAND_TOTAL`。 */
-export const ISLAND_REGION_COUNTS: Record<IslandRegion, number> = ISLAND_REGION_ORDER.reduce(
-  (counts, region) => ({ ...counts, [region]: islandCountByRegion(region) }),
-  {} as Record<IslandRegion, number>,
-);
+export const ISLAND_REGION_COUNTS: Record<IslandRegion, number> = islandRegionCounts();
 
 /** 島嶼是否有木橋與其他島相連；知識之島等無橋島嶼回傳 false。 */
 export function islandHasBridge(islandId: string): boolean {
@@ -47,13 +52,13 @@ export function islandsWithoutBridge(): Island[] {
   return islands.filter((island) => !bridgedIslandIds.has(island.id));
 }
 
-/** 快速導覽與護照使用的分組；空分類不會出現在畫面上。 */
-export function islandCatalogGroups(): { id: IslandRegion; label: string; items: Island[] }[] {
+/** 快速導覽與護照使用的分組；可傳入站長碼解鎖後的動態島嶼清單。 */
+export function islandCatalogGroups(list: readonly Island[] = islands): { id: IslandRegion; label: string; items: Island[] }[] {
   return ISLAND_REGION_ORDER
     .map((region) => ({
       id: region,
       label: ISLAND_REGION_LABELS[region].label,
-      items: islands.filter((island) => island.region === region),
+      items: list.filter((island) => island.region === region),
     }))
     .filter((group) => group.items.length > 0);
 }
