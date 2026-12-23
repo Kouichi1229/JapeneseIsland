@@ -19,7 +19,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({ t, question, remaini
   <div className="vrpg-question-card vrpg-card">
     <p className="vrpg-eyebrow">{t(PROMPT_KEY[question.kind])}</p>
     <p className="vrpg-question-prompt text-2xl md:text-4xl" lang="ja">{question.prompt}</p>
-    {question.kind === 'example' && question.clue ? (
+    {question.clue ? (
       <p className="vrpg-clue-badge">{t('vrpg.battle.clue', { clue: question.clue })}</p>
     ) : null}
     {typeof remainingMs === 'number' ? (

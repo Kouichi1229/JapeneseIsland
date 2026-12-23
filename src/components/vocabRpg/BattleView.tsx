@@ -1,12 +1,14 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BattleStage } from './BattleStage';
 import { OptionsGrid } from './OptionsGrid';
 import { QuestionCard } from './QuestionCard';
 import { ResultSheet } from './ResultSheet';
 import { UltimateBar } from './UltimateBar';
-import { useVocabRpgBattle } from './hooks/useVocabRpgBattle';
+import { useVocabRpgBattle, type BattleFeedback } from './hooks/useVocabRpgBattle';
+import { useBgm } from '../audio/BgmManager';
+import { playVocabCast, playVocabHit, playVocabMiss, playVocabUltimate } from '../../utils/soundEffects';
 import type { WeaponVisualVariant } from './art/UltimateGauges';
 import type { VrpgT } from './text';
 import { reviveCost } from '../../utils/vocabRpg/battleEngine';
@@ -89,6 +91,32 @@ export const BattleView: React.FC<BattleViewProps> = ({
     questions,
     timeLimitMs: stage.timeLimitMs ?? 0,
   });
+
+  const { setScene } = useBgm();
+  // 一般妖怪戰與守關首領戰各自使用專屬 BGM；回到地圖交還浮空島曲。
+  useEffect(() => {
+    setScene(stage.kind === 'boss' ? 'vocabBoss' : 'vocabBattle');
+    return () => setScene('vocabIsland');
+  }, [setScene, stage.kind]);
+
+  const lastFeedback = useRef<BattleFeedback | null>(null);
+  useEffect(() => {
+    const current = battle.feedback;
+    if (!current || current === lastFeedback.current) return undefined;
+    lastFeedback.current = current;
+    if (current.ultimate) {
+      playVocabUltimate();
+      return undefined;
+    }
+    if (!current.correct) {
+      playVocabMiss();
+      return undefined;
+    }
+    playVocabCast();
+    const critical = Boolean(current.resolution?.critical);
+    const timer = window.setTimeout(() => playVocabHit(critical), 180);
+    return () => window.clearTimeout(timer);
+  }, [battle.feedback]);
 
   const { state, question, feedback, remainingMs } = battle;
   const reachedFever = state.maxCombo >= 3;

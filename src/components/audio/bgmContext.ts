@@ -2,8 +2,19 @@
 
 import { createContext, useContext } from 'react';
 
-/** 分區背景音樂場景：一般群島／運河島／沖繩旅行島／歌姬島舞廳／歌牌道場 */
-export type BgmScene = 'islands' | 'canal' | 'okinawa' | 'karaoke' | 'dojo';
+/**
+ * 分區背景音樂場景：一般群島／運河島／沖繩旅行島／歌姬島舞廳／歌牌道場，
+ * 以及《單字冒險島》的浮空島（地圖／整備／茶屋）、一般戰鬥與 Boss 決戰。
+ */
+export type BgmScene =
+  | 'islands'
+  | 'canal'
+  | 'okinawa'
+  | 'karaoke'
+  | 'dojo'
+  | 'vocabIsland'
+  | 'vocabBattle'
+  | 'vocabBoss';
 
 export const BGM_BASE_VOLUME = 0.18;
 

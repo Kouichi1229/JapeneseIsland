@@ -13,6 +13,8 @@ import { nextStageId, wrongWordIdsOf } from '../../utils/vocabRpg/stageFlow';
 import { CHAPTER_2_ID } from '../../utils/vocabRpg/constants';
 import { applyAdminUnlock, lockAdminState, readAdminUnlock, resolveAdminUnlock } from '../../utils/vocabRpg/adminLock';
 import { withWrongWords, withoutWrongWords } from '../../utils/vocabRpg/storage';
+import { useBgm } from '../audio/BgmManager';
+import { playShopEquip } from '../../utils/soundEffects';
 import { useVocabRpgSave } from './hooks/useVocabRpgSave';
 import { useVocabRpgText, useVocabRpgTheme } from './useVocabRpgText';
 import ChapterMapView from './ChapterMapView';
@@ -43,6 +45,7 @@ export default function VocabRpgIslandPage() {
   const { t, lang } = useVocabRpgText();
   const theme = useVocabRpgTheme();
   const { save, update, buyItem, equipItem } = useVocabRpgSave();
+  const { setScene } = useBgm();
   const { progress, addCoins, spendCoins, markQuiz } = useProgress();
   const [view, setView] = useState<View>('map');
   const [zone, setZone] = useState<VocabRpgZoneId>('low');
@@ -51,6 +54,12 @@ export default function VocabRpgIslandPage() {
   const [drillOpen, setDrillOpen] = useState(false);
   const [pendingReward, setPendingReward] = useState<VocabRpgReward | null>(null);
   const [unlocked, setUnlocked] = useState(false);
+
+  // 浮空島地圖／行前整備／道具屋茶屋共用同一首海島 BGM；離開本島即淡出恢復群島曲。
+  useEffect(() => {
+    setScene('vocabIsland');
+    return () => setScene('islands');
+  }, [setScene]);
 
   useEffect(() => {
     // 站長可用 ?rpg_preview=KOUICHI2026 直接進站，解鎖狀態會寫入 localStorage。
@@ -179,8 +188,12 @@ export default function VocabRpgIslandPage() {
             if (!item) return;
             if (!spendCoins(item.price)) return;
             buyItem(itemId);
+            playShopEquip();
           }}
-          onEquip={equipItem}
+          onEquip={(itemId) => {
+            equipItem(itemId);
+            playShopEquip();
+          }}
           onClose={() => setView('map')}
         />
       ) : null}

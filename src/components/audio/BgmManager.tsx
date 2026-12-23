@@ -32,6 +32,10 @@ const TRACKS: Record<BgmScene, string> = {
   okinawa: '/audio/bgm/okinawa_bgm.mp3',
   karaoke: '/audio/bgm/karaoke-lounge.mp3',
   dojo: '/audio/bgm/dojo-bgm.mp3',
+  // 單字冒險島：三首 Suno 專屬 BGM 只在進入 /vocab-rpg 後按需載入。
+  vocabIsland: '/audio/vocab-rpg/island_shop.mp3',
+  vocabBattle: '/audio/vocab-rpg/battle_normal.mp3',
+  vocabBoss: '/audio/vocab-rpg/battle_boss.mp3',
 };
 
 const FALLBACK_TRACK = TRACKS.islands;
@@ -40,7 +44,7 @@ const SFX_STORAGE_KEY = 'jli-sfx-on';
 const BGM_VOLUME_STORAGE_KEY = 'jli-bgm-volume-v2';
 const BASE_VOLUME = BGM_BASE_VOLUME;
 const FADE_IN = 800;
-const FADE_OUT = 620;
+const FADE_OUT = 800;
 /** 語音跟讀／示範發音期間降到原音量的 15%，保留微弱氛圍但不干擾收音。 */
 const DUCK_VOLUME_RATIO = 0.08;
 const DUCK_FADE_MS = 300;

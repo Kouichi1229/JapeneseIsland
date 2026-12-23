@@ -28,6 +28,21 @@ export function meaningText(word: VocabRpgWord, locale: VocabRpgLocaleCode): str
   return locale === 'en' ? word.meaning.en : word.meaning.zh ?? word.meaning.en;
 }
 
+/** 提示與正解共用同一個日文表記（如「文化」→ 提示：文化）會直接破梗。 */
+function clueRevealsAnswer(word: VocabRpgWord, clue: string): boolean {
+  return clue === word.word || clue.includes(word.word);
+}
+
+/**
+ * 例句填空的語意提示：中日同形詞（如「文化」）的釋義就是答案本身，
+ * 顯示出來等於直接送分，因此回傳 undefined 隱藏提示膠囊；
+ * 非同形詞（如「今日」→ 今天）維持顯示，協助辨識唯一正解。
+ */
+export function exampleClue(word: VocabRpgWord, locale: VocabRpgLocaleCode): string | undefined {
+  const clue = meaningText(word, locale);
+  return clueRevealsAnswer(word, clue) ? undefined : clue;
+}
+
 /** 例句填空：完整日語句子挖空，選項填入日語單字。 */
 export function blankSentence(word: VocabRpgWord): string | null {
   const ja = word.example?.ja;
@@ -79,6 +94,16 @@ export function exampleDistractorCandidates(
   return rotated([...crossCategory, ...sameCategory], word.id);
 }
 
+/**
+ * 假名→漢字題的同音異義雙胞胎（如 かわ → 河／川 英文釋義都是 river）無法用提示區隔，
+ * 必須排除，否則會出現兩個正解；比對中英釋義可確保切換語系後選項完全一致。
+ */
+function isAmbiguousTwin(candidate: VocabRpgWord, word: VocabRpgWord, kind: VocabQuestionKind) {
+  if (kind !== 'kanji_reverse' || candidate.reading !== word.reading) return false;
+  return meaningText(candidate, 'zh') === meaningText(word, 'zh')
+    || candidate.meaning.en === word.meaning.en;
+}
+
 /** 依題型挑選三個不重複的誘答，並保留正確答案。 */
 export function buildOptions(
   word: VocabRpgWord,
@@ -92,7 +117,7 @@ export function buildOptions(
   const picked: string[] = [];
   for (const candidate of candidates) {
     const text = optionTextFor(candidate, kind);
-    if (text === answer || picked.includes(text)) continue;
+    if (text === answer || picked.includes(text) || isAmbiguousTwin(candidate, word, kind)) continue;
     picked.push(text);
     if (picked.length >= OPTION_COUNT - 1) break;
   }
@@ -183,13 +208,20 @@ export function generateQuestions({
       : kind === 'kanji_reverse'
         ? word.reading
         : word.word;
+    // 逆向選字題的題幹是假名，提示只說明語意、不洩漏答案漢字寫法；
+    // 例句題則套用同形詞防破梗規則。
+    const clue = kind === 'example'
+      ? exampleClue(word, locale)
+      : kind === 'kanji_reverse'
+        ? meaningText(word, locale)
+        : undefined;
     return {
       id: `${stage.id}-q${index + 1}`,
       kind,
       wordId: word.id,
       prompt,
       sentence,
-      clue: kind === 'example' ? meaningText(word, locale) : undefined,
+      clue,
       options: shuffled,
       answer,
       answerIndex: shuffled.indexOf(answer),

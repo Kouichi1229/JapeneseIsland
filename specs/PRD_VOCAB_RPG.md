@@ -85,6 +85,24 @@ B. 電腦／平板橫向邊界（width >= 768px）
   - 僅當 `jli_vocab_rpg_admin_unlocked === "true"` 時，才在群島地圖渲染該浮空島與傳送入口，並於島嶼右上角顯示「預覽模式（點擊重新上鎖）」按鈕供站長測試切換。
 
 
+### 3.6 音訊系統（Suno BGM＋程式化戰鬥音效）
+
+- **單一 Audio 實例、按需載入**：沿用全站 BgmProvider 與 0.8 秒淡入／淡出切換，只在進入 `/vocab-rpg` 後才載入本島音檔，並完整受全站「BGM 開/關」與音量滑桿控制；`visibilitychange` 切到背景自動暫停、回前景續播，離開本島淡出並恢復 `/audio/bgm/island-country.mp3`。
+- **分區 BGM**：
+        - 浮空島地圖、行前整備角色欄、道具屋與茶屋：`/audio/vocab-rpg/island_shop.mp3`。
+        - 一般單字妖怪戰鬥（第 1～10 關與第 12 關錯題淨化戰）：`/audio/vocab-rpg/battle_normal.mp3`。
+        - 守關首領 Boss 決戰（第 11 關）：`/audio/vocab-rpg/battle_boss.mp3`。
+- **戰鬥 SFX（Web Audio API 即時合成，受全站「音效 開/關」控制）**：`playVocabCast()` 答對施法風鈴＋升空滑音、`playVocabHit(isCrit)` 太鼓重擊（暴擊疊加鈴響）、`playVocabUltimate()` 和風大鼓滾奏＋和弦、`playVocabMiss()` 柔和低音木魚、`playShopEquip()` 木琴雙音＋金幣叮噹。實作集中於 `src/features/audio/sfx/vocabBattle.ts`，由 `src/utils/soundEffects.ts` 匯出。
+
+### 3.7 提示膠囊與同形詞防破梗規則
+
+提示膠囊（`clue`）只有兩種題型會出現，且必須嚴守下列規則，確保每題僅有唯一正解：
+
+1. **例句填空（example）— 同形詞防破梗**：提示文字若與正解日文表記相同或包含該表記（例如中文模式下「文化」→ 提示：文化、日文「時間」→ 提示：時間），出題器必須將 `clue` 設為 `undefined`，隱藏提示膠囊，避免直接洩漏答案；非同形詞（如「今日」→ 提示：今天）維持顯示，協助辨識唯一正解。
+2. **假名選漢字（kanjiReverse）— 強制顯示語意提示**：題幹為平假名、選項為日文漢字時，必須在假名下方顯示語意提示膠囊（例如 `あう` → 提示：見面 / Clue: to meet），讓同音異義干擾項（如 `合う`）具有明確辨識依據。題幹是假名，提示不會洩漏漢字寫法。
+3. **同音異義雙胞胎排除**：若兩個候選單字讀音相同且該語系的釋義完全相同（例如釋義都寫「河」），無法用提示區隔，`buildOptions` 必須排除該干擾項，避免同時出現兩個正解。
+4. **測試紅線**：`src/tests/vocabRpg/exampleClue.vitest.ts` 必須驗證全題庫（N5＋N3）例句題的 `clue` 絕不與正解 `word` 相同或包含之，且所有 `kanjiReverse` 題目必帶 `clue`；當選項含同音字時，提示必須能明確區隔語意。
+
 ## 4. RPG 專屬裝備庫與金幣經濟系統（Gold Sink）
 
 僅限《單字冒險島》內生效，消耗全站既有旅行金幣購買。採用「一套核心狀態機（0~5 格進度）＋ 三組純 SVG/CSS 皮膚」實作：
