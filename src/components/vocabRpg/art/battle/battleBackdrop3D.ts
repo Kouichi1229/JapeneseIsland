@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { capSegments } from '../../../../utils/canvasQuality';
 
 export interface BattleBackdropRig {
   group: THREE.Group;
@@ -120,7 +121,7 @@ export function createBattleBackdrop(theme: 'milk-tea' | 'night-sea'): BattleBac
   const isNight = theme === 'night-sea';
 
   const ground = new THREE.Mesh(
-    new THREE.CircleGeometry(16, 48),
+    new THREE.CircleGeometry(16, capSegments(48)),
     new THREE.MeshStandardMaterial({ color: isNight ? 0x0f2a20 : 0x7f9c6a, roughness: 0.96 }),
   );
   ground.rotation.x = -Math.PI / 2;

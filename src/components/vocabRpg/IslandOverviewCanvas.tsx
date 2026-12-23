@@ -3,7 +3,11 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { guardWebGLContext } from '../../utils/threeResources';
+import { guardWebGLContext, SceneResourceCleanup } from '../../utils/threeResources';
+import { applyCanvasPixelRatio, canvasShadowMapSize } from '../../utils/canvasQuality';
+import { useMobileViewport } from '../../hooks/useMobileViewport';
+import { usePageHidden } from '../../hooks/usePageVisibility';
+import { useSoloWebGLCanvas } from './webglLifecycle';
 import { createIslandHero3D, frameIslandCamera, type IslandHeroRig } from './art/IslandHero3D';
 import { createDepthFog } from './art/SceneAtmosphere3D';
 import type { VocabRpgTheme } from '../../utils/vocabRpg/types';
@@ -38,19 +42,24 @@ function HeroScene({ rig }: { rig: IslandHeroRig }) {
 /** 章節地圖的 3D 單字冒險島浮空島全景（純程式碼幾何，無外部模型）。 */
 export default function IslandOverviewCanvas({ theme }: { theme: VocabRpgTheme }) {
   const isNight = theme === 'night-sea';
+  const active = useSoloWebGLCanvas();
+  const hidden = usePageHidden();
+  const mobile = useMobileViewport();
   const fog = useMemo(() => createDepthFog(theme), [theme]);
-  const rig = useMemo(() => createIslandHero3D(theme), [theme]);
+  const rig = useMemo(() => (active ? createIslandHero3D(theme, mobile) : null), [active, mobile, theme]);
+  if (!active || !rig) return <div className="vrpg-canvas-placeholder" aria-hidden="true" />;
   return (
     <Canvas
       shadows="soft"
       dpr={[1, 1.5]}
-      frameloop="always"
+      frameloop={hidden ? 'never' : 'always'}
       camera={{ position: [0, 3.4, 8.6], fov: 43 }}
-      gl={{ antialias: true, powerPreference: 'low-power' }}
+      gl={{ antialias: !mobile, powerPreference: 'low-power' }}
       onCreated={(state) => {
         guardWebGLContext(state);
+        applyCanvasPixelRatio(state.gl);
         state.gl.shadowMap.enabled = true;
-        state.gl.shadowMap.type = THREE.PCFSoftShadowMap;
+        state.gl.shadowMap.type = mobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
       }}
     >
       <color attach="background" args={[BACKGROUND[theme]]} />
@@ -62,7 +71,7 @@ export default function IslandOverviewCanvas({ theme }: { theme: VocabRpgTheme }
         position={[5, 7, 6]}
         intensity={isNight ? 0.8 : 1.25}
         color="#FFF1D6"
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[canvasShadowMapSize(mobile), canvasShadowMapSize(mobile)]}
         shadow-camera-left={-7}
         shadow-camera-right={7}
         shadow-camera-top={7}
@@ -76,6 +85,7 @@ export default function IslandOverviewCanvas({ theme }: { theme: VocabRpgTheme }
       <Suspense fallback={null}>
         <HeroScene rig={rig} />
       </Suspense>
+      <SceneResourceCleanup />
     </Canvas>
   );
 }

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { setLowDetailMode } from '../../../utils/canvasQuality';
 import { createGradientSky } from './SceneAtmosphere3D';
 import { createShopEnvironment } from './teashop/teashopEnvironment3D';
 import { createShopBooth, SHOP_NPC_ANCHOR } from './teashop/teashopBooth3D';
@@ -27,7 +28,8 @@ const GLOW_SECONDS = 1.15;
 const BOW_SECONDS = 1.4;
 
 /** 擺滿商品的日式道具屋展示攤位：石板地、櫻花樹、石燈籠與遠山雲霧。 */
-export function createTeaShop3D(theme: 'milk-tea' | 'night-sea'): TeaShopRig {
+export function createTeaShop3D(theme: 'milk-tea' | 'night-sea', mobile = false): TeaShopRig {
+  setLowDetailMode(mobile);
   const root = new THREE.Group();
   root.add(createGradientSky(theme));
 

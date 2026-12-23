@@ -3,6 +3,7 @@
  * 圓環眼眶與統一投影設定。所有零件都開啟 castShadow，讓立體妖怪在地面投出真實陰影。
  */
 import * as THREE from 'three';
+import { capSegments } from '../../../../utils/canvasQuality';
 
 export type YokaiMood = 'idle' | 'hit' | 'stunned';
 
@@ -45,7 +46,7 @@ export function latheMesh(
   segments = 32,
 ): THREE.Mesh {
   const points = profile.map(([x, y]) => new THREE.Vector2(x, y));
-  const geometry = new THREE.LatheGeometry(points, segments);
+  const geometry = new THREE.LatheGeometry(points, capSegments(segments));
   geometry.computeVertexNormals();
   const mesh = new THREE.Mesh(geometry, material);
   mesh.castShadow = true;
@@ -75,14 +76,14 @@ export function extrudeMesh(
 }
 
 export function sphereMesh(radius: number, material: THREE.Material, scale?: [number, number, number]): THREE.Mesh {
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 24, 18), material);
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, capSegments(24), capSegments(18)), material);
   if (scale) mesh.scale.set(...scale);
   mesh.castShadow = true;
   return mesh;
 }
 
 export function ringMesh(radius: number, tube: number, material: THREE.Material): THREE.Mesh {
-  const mesh = new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 14, 32), material);
+  const mesh = new THREE.Mesh(new THREE.TorusGeometry(radius, tube, capSegments(14), capSegments(32)), material);
   mesh.castShadow = true;
   return mesh;
 }

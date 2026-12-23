@@ -217,7 +217,7 @@ export default function VocabRpgIslandPage() {
             result.drillQuestions.length > 0
               ? { label: t('vrpg.result.quickDrill'), onClick: () => setDrillOpen(true), variant: 'primary' as const }
               : { label: t('vrpg.result.nextStage'), onClick: () => { const next = nextStageId(save); closeResult(); startStage(next); }, variant: 'primary' as const },
-            { label: t('vrpg.result.backToMap'), onClick: closeResult },
+            { label: t('vrpg.result.backToMap'), onClick: closeResult, icon: 'torii' as const },
           ]}
         />
       ) : null}

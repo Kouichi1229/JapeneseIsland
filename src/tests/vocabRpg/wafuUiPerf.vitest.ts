@@ -1,0 +1,99 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { vocabRpgT } from '../../i18n/vocabRpg';
+import { capSegments, MAX_MOBILE_SEGMENTS, setLowDetailMode } from '../../utils/canvasQuality';
+
+const ROOT = join(__dirname, '../../..');
+const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
+const CSS = read('src/styles/vocabRpg.css');
+
+const CANVASES = [
+  'src/components/vocabRpg/IslandOverviewCanvas.tsx',
+  'src/components/vocabRpg/TeaShopCanvas.tsx',
+  'src/components/vocabRpg/CharacterPreviewCanvas.tsx',
+  'src/components/vocabRpg/BattleStageCanvas.tsx',
+];
+
+describe('全島和風 UI 按鈕美容', () => {
+  it('導航鈕為圓潤膠囊、雙層描邊與底部立體厚度，並內嵌鳥居／羅盤 SVG', () => {
+    const nav = read('src/components/vocabRpg/VrpgNavButton.tsx');
+    expect(nav).toContain('rounded-full');
+    expect(nav).toContain('border-b-4');
+    expect(nav).toContain('active:translate-y-0.5');
+    expect(nav).toContain('transition-all');
+    expect(nav).toContain('<svg');
+    expect(nav).toContain('torii');
+    expect(nav).toContain('compass');
+    expect(CSS).toMatch(/\.vrpg-nav-btn\{[^}]*border:2px solid[^}]*border-bottom-width:4px/);
+    expect(CSS).toMatch(/\.vrpg-nav-btn\{[^}]*inset 0 0 0 1px/);
+    expect(CSS).toContain('html[data-theme="night-sea"] .vrpg-nav-btn');
+  });
+
+  it('分頁與購買／裝備按鈕有立體厚底邊框、漸層光澤與朱紅裝備中印章', () => {
+    expect(CSS).toMatch(/\.vrpg-prep-tab\{[^}]*border-bottom-width:4px/);
+    expect(CSS).toMatch(/\.vrpg-shop-tab\{[^}]*border-bottom-width:4px/);
+    expect(CSS).toMatch(/\.vrpg-btn\{[^}]*background:linear-gradient/);
+    expect(CSS).toMatch(/\.vrpg-seal-badge\{[^}]*color:var\(--vrpg-red\)/);
+    expect(read('src/components/vocabRpg/ShopItemList.tsx')).toContain('vrpg-seal-badge');
+    expect(read('src/components/vocabRpg/EquipmentPicker.tsx')).toContain('vrpg-seal-badge');
+    expect(read('src/components/vocabRpg/TeaShopView.tsx')).toContain('border-b-4');
+    expect(read('src/components/vocabRpg/ShopStorefront.tsx')).toContain('border-b-4');
+  });
+
+  it('關卡卡片為和風木牌／和紙質感，首領朱紅金邊、錯題鎖定半透明', () => {
+    const grid = read('src/components/vocabRpg/StageGrid.tsx');
+    expect(grid).toContain('shadow-sm hover:shadow-md');
+    expect(grid).toContain('vrpg-stage-card-title');
+    expect(grid).toContain('vrpg-boss-seal');
+    expect(grid).toContain('review shadow-sm');
+    expect(CSS).toMatch(/\.vrpg-stage-card\{[^}]*inset 0 0 0 4px/);
+    expect(CSS).toMatch(/\.vrpg-stage-card\.boss\{[^}]*border-color:var\(--vrpg-gold-edge\)/);
+    expect(CSS).toMatch(/\.vrpg-stage-card\.review\.locked\{[^}]*border-style:dashed/);
+    expect(CSS).toMatch(/\.vrpg-star\.on\{[^}]*text-shadow/);
+  });
+
+  it('首領印章文字支援中英文，不會在英文模式殘留中文', () => {
+    expect(vocabRpgT('zh', 'vrpg.map.bossSeal')).toBe('首');
+    expect(vocabRpgT('en', 'vrpg.map.bossSeal')).toBe('B');
+  });
+});
+
+describe('手機端 WebGL 與 GPU 生命週期', () => {
+  it('四個 Canvas 共用單一活躍名額、暫停背景迴圈並在卸載時釋放資源', () => {
+    for (const path of CANVASES) {
+      const source = read(path);
+      expect(source, path).toContain('useSoloWebGLCanvas');
+      expect(source, path).toContain("frameloop={hidden ? 'never' : 'always'}");
+      expect(source, path).toContain('applyCanvasPixelRatio');
+      expect(source, path).toContain('<SceneResourceCleanup />');
+      expect(source, path).toContain('usePageHidden');
+    }
+    const lifecycle = read('src/components/vocabRpg/webglLifecycle.ts');
+    expect(lifecycle).toContain('activeId');
+    expect(lifecycle).toContain('wakeWaiters');
+  });
+
+  it('renderer 像素比硬性鉗制在 1.5 倍以內', () => {
+    const quality = read('src/utils/canvasQuality.ts');
+    expect(quality).toContain('Math.min(window.devicePixelRatio, 1.5)');
+    for (const path of CANVASES) expect(read(path), path).toContain('dpr={[1, 1.5]}');
+  });
+
+  it('手機端即時陰影降階為 512²＋PCF，幾何分段不超過 20', () => {
+    expect(read('src/components/vocabRpg/IslandOverviewCanvas.tsx')).toContain('THREE.PCFShadowMap');
+    expect(read('src/components/vocabRpg/BattleStageCanvas.tsx')).toContain('canvasShadowMapSize(mobile)');
+    setLowDetailMode(true);
+    expect(capSegments(64)).toBe(MAX_MOBILE_SEGMENTS);
+    expect(capSegments(14)).toBe(14);
+    setLowDetailMode(false);
+    expect(capSegments(64)).toBe(64);
+    expect(read('src/components/vocabRpg/art/yokai3d/shared.ts')).toContain('capSegments(segments)');
+  });
+
+  it('觸控按鈕使用 manipulation，手機端移除大面積 backdrop-blur', () => {
+    expect(CSS).toMatch(/\.vrpg-shell button\{[^}]*touch-action:manipulation/);
+    expect(CSS).toContain('@media (max-width:767px)');
+    expect(CSS).toMatch(/@media \(max-width:767px\)\{[^}]*\.vrpg-hp[^}]*backdrop-filter:none/);
+  });
+});

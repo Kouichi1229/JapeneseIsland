@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { setLowDetailMode } from '../../../utils/canvasQuality';
 import { createGradientSky } from './SceneAtmosphere3D';
 import { createIslandTerrain } from './islandHero/islandTerrain3D';
 import { createIslandBuildings } from './islandHero/islandBuildings3D';
@@ -27,7 +28,8 @@ export function frameIslandCamera(camera: THREE.PerspectiveCamera) {
  * 3D 單字冒險島浮空島（IslandHero3D）：
  * 倒錐形多層次和風岩島、千本鳥居階梯、三層修行塔、開放式茶亭、櫻花林與雲海。
  */
-export function createIslandHero3D(theme: 'milk-tea' | 'night-sea'): IslandHeroRig {
+export function createIslandHero3D(theme: 'milk-tea' | 'night-sea', mobile = false): IslandHeroRig {
+  setLowDetailMode(mobile);
   const root = new THREE.Group();
   root.add(createGradientSky(theme));
 

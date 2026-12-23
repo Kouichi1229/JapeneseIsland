@@ -3,7 +3,11 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { guardWebGLContext } from '../../utils/threeResources';
+import { guardWebGLContext, SceneResourceCleanup } from '../../utils/threeResources';
+import { applyCanvasPixelRatio } from '../../utils/canvasQuality';
+import { useMobileViewport } from '../../hooks/useMobileViewport';
+import { usePageHidden } from '../../hooks/usePageVisibility';
+import { useSoloWebGLCanvas } from './webglLifecycle';
 import { createTeaShop3D, frameTeaShopCamera } from './art/TeaShop3D';
 import { createDepthFog } from './art/SceneAtmosphere3D';
 import type { VocabRpgTheme } from '../../utils/vocabRpg/types';
@@ -21,8 +25,8 @@ function TeaShopCameraRig() {
   return null;
 }
 
-function TeaShopScene({ theme, celebration }: { theme: VocabRpgTheme; celebration: number }) {
-  const rig = useMemo(() => createTeaShop3D(theme), [theme]);
+function TeaShopScene({ theme, celebration, mobile }: { theme: VocabRpgTheme; celebration: number; mobile: boolean }) {
+  const rig = useMemo(() => createTeaShop3D(theme, mobile), [mobile, theme]);
   const seen = useRef(celebration);
   useFrame(({ clock }) => {
     if (celebration !== seen.current) {
@@ -52,14 +56,21 @@ export default function TeaShopCanvas({
   celebration?: number;
 }) {
   const isNight = theme === 'night-sea';
+  const active = useSoloWebGLCanvas();
+  const hidden = usePageHidden();
+  const mobile = useMobileViewport();
   const fog = useMemo(() => createDepthFog(theme), [theme]);
+  if (!active) return <div className="vrpg-canvas-placeholder" aria-hidden="true" />;
   return (
     <Canvas
       dpr={[1, 1.5]}
-      frameloop="always"
+      frameloop={hidden ? 'never' : 'always'}
       camera={{ position: [0, 2.05, 5.8], fov: 44 }}
-      gl={{ antialias: true, powerPreference: 'low-power' }}
-      onCreated={guardWebGLContext}
+      gl={{ antialias: !mobile, powerPreference: 'low-power' }}
+      onCreated={(state) => {
+        guardWebGLContext(state);
+        applyCanvasPixelRatio(state.gl);
+      }}
     >
       <color attach="background" args={[BACKGROUND[theme]]} />
       <primitive object={fog} attach="fog" />
@@ -70,8 +81,9 @@ export default function TeaShopCanvas({
       <pointLight position={[0, 1.35, 0.8]} intensity={isNight ? 0.9 : 0.45} color="#FDE68A" />
       <TeaShopCameraRig />
       <Suspense fallback={null}>
-        <TeaShopScene theme={theme} celebration={celebration} />
+        <TeaShopScene theme={theme} celebration={celebration} mobile={mobile} />
       </Suspense>
+      <SceneResourceCleanup />
     </Canvas>
   );
 }

@@ -1,4 +1,5 @@
 import React from 'react';
+import { VrpgNavButton, type VrpgNavIcon } from './VrpgNavButton';
 import type { VrpgT } from './text';
 
 export interface SheetAction {
@@ -6,6 +7,8 @@ export interface SheetAction {
   onClick: () => void;
   variant?: 'primary' | 'ghost';
   disabled?: boolean;
+  /** 指定和風圖示時改用立體膠囊導航鈕（例如「回到章節地圖」）。 */
+  icon?: VrpgNavIcon;
 }
 
 export interface SheetStat {
@@ -66,15 +69,25 @@ export const ResultSheet: React.FC<ResultSheetProps> = ({
       </div>
       <div className="vrpg-sheet-footer">
         {actions.map((action) => (
-          <button
-            key={action.label}
-            type="button"
-            className={`vrpg-btn ${action.variant === 'primary' ? 'primary' : 'ghost'}`}
-            disabled={action.disabled}
-            onClick={action.onClick}
-          >
-            {action.label}
-          </button>
+          action.icon ? (
+            <VrpgNavButton
+              key={action.label}
+              icon={action.icon}
+              label={action.label}
+              onClick={action.onClick}
+              className="vrpg-sheet-nav"
+            />
+          ) : (
+            <button
+              key={action.label}
+              type="button"
+              className={`vrpg-btn ${action.variant === 'primary' ? 'primary' : 'ghost'}`}
+              disabled={action.disabled}
+              onClick={action.onClick}
+            >
+              {action.label}
+            </button>
+          )
         ))}
       </div>
     </section>

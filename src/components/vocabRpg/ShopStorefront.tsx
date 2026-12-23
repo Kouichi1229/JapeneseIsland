@@ -50,7 +50,7 @@ export const ShopStorefront: React.FC<ShopStorefrontProps> = ({ t, theme, save, 
             type="button"
             role="tab"
             aria-selected={tab === entry.id}
-            className={`vrpg-shop-tab ${tab === entry.id ? 'active' : ''}`}
+            className={`vrpg-shop-tab rounded-full border-b-4 transition-all active:translate-y-0.5 ${tab === entry.id ? 'active' : ''}`}
             onClick={() => setTab(entry.id)}
           >
             {t(entry.labelKey)}

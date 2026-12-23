@@ -3,6 +3,7 @@
 import React from 'react';
 import dynamic from 'next/dynamic';
 import { StageGrid } from './StageGrid';
+import { VrpgNavButton } from './VrpgNavButton';
 import type { VrpgT } from './text';
 import type { VocabRpgSaveData, VocabRpgTheme } from '../../utils/vocabRpg/types';
 
@@ -37,7 +38,7 @@ export const ChapterMapView: React.FC<ChapterMapViewProps> = ({
           {t('vrpg.island.chapterName')} · {t('vrpg.island.chapterLevel')}
         </p>
       </div>
-      <button type="button" className="vrpg-btn ghost" onClick={onExit}>{t('vrpg.island.backHome')}</button>
+      <VrpgNavButton icon="torii" label={t('vrpg.island.backHome')} onClick={onExit} />
     </div>
 
     <div className="vrpg-map-hero">

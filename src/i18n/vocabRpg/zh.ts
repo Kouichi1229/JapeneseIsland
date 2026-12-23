@@ -24,6 +24,7 @@ export const vocabRpgZh: Record<string, string> = {
   // 關卡選擇
   'vrpg.map.stage': '第 {n} 關',
   'vrpg.map.bossStage': '守關首領',
+  'vrpg.map.bossSeal': '首',
   'vrpg.map.reviewStage': '錯題淨化戰',
   'vrpg.map.reviewLocked': '先累積錯題才能開啟',
   'vrpg.map.stars': '{count} / 3 星',

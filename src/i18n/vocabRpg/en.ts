@@ -24,6 +24,7 @@ export const vocabRpgEn: Record<string, string> = {
   // Stage selection
   'vrpg.map.stage': 'Stage {n}',
   'vrpg.map.bossStage': 'Boss Trial',
+  'vrpg.map.bossSeal': 'B',
   'vrpg.map.reviewStage': 'Mistake Purification',
   'vrpg.map.reviewLocked': 'Answer some questions wrong first',
   'vrpg.map.stars': '{count} / 3 stars',

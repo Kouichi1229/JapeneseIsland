@@ -5,7 +5,11 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import CharacterModel from '../world/CharacterModel';
 import { createBattleWeapon } from './art/battle/WeaponProps3D';
-import { guardWebGLContext } from '../../utils/threeResources';
+import { guardWebGLContext, SceneResourceCleanup } from '../../utils/threeResources';
+import { applyCanvasPixelRatio, setLowDetailMode } from '../../utils/canvasQuality';
+import { useMobileViewport } from '../../hooks/useMobileViewport';
+import { usePageHidden } from '../../hooks/usePageVisibility';
+import { useSoloWebGLCanvas } from './webglLifecycle';
 import type { CharacterAppearance } from '../../types';
 import type { VocabRpgTheme } from '../../utils/vocabRpg/types';
 
@@ -98,13 +102,21 @@ export default function CharacterPreviewCanvas({
   spin = true,
 }: CharacterPreviewCanvasProps) {
   const isNight = theme === 'night-sea';
+  const active = useSoloWebGLCanvas();
+  const hidden = usePageHidden();
+  const mobile = useMobileViewport();
+  useMemo(() => setLowDetailMode(mobile), [mobile]);
+  if (!active) return <div className="vrpg-canvas-placeholder" aria-hidden="true" />;
   return (
     <Canvas
       dpr={[1, 1.5]}
-      frameloop="always"
+      frameloop={hidden ? 'never' : 'always'}
       camera={{ position: [0, 1.02, 3.15], fov: 32 }}
-      gl={{ antialias: true, powerPreference: 'low-power', alpha: true }}
-      onCreated={guardWebGLContext}
+      gl={{ antialias: !mobile, powerPreference: 'low-power', alpha: true }}
+      onCreated={(state) => {
+        guardWebGLContext(state);
+        applyCanvasPixelRatio(state.gl);
+      }}
     >
       <color attach="background" args={[BACKGROUND[theme]]} />
       <hemisphereLight args={['#FFF7E6', isNight ? '#1E3A8A' : '#FBCFE8', isNight ? 0.5 : 0.85]} />
@@ -112,11 +124,12 @@ export default function CharacterPreviewCanvas({
       <directionalLight position={[2.4, 3.6, 3.2]} intensity={isNight ? 0.8 : 1.15} color="#FFF6DF" />
       <pointLight position={[-1.6, 1.6, 1.4]} intensity={isNight ? 1.1 : 0.5} color="#FDBA74" />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]}>
-        <circleGeometry args={[0.52, 36]} />
+        <circleGeometry args={[0.52, mobile ? 20 : 36]} />
         <meshBasicMaterial color={isNight ? '#1E293B' : '#D9C3A5'} transparent opacity={0.45} />
       </mesh>
       <PreviewCameraRig />
       <PreviewActor appearance={appearance} weaponId={weaponId} theme={theme} spin={spin} />
+      <SceneResourceCleanup />
     </Canvas>
   );
 }

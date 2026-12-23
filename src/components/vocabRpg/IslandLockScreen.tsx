@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { VrpgNavButton } from './VrpgNavButton';
 import type { VrpgT } from './text';
 import { applyAdminUnlock, matchesAdminCode, resolveAdminUnlock } from '../../utils/vocabRpg/adminLock';
 
@@ -46,7 +47,7 @@ export const IslandLockScreen: React.FC<IslandLockScreenProps> = ({ t, onUnlocke
         />
         {error ? <p className="vrpg-lock-error">{t('vrpg.island.codeError')}</p> : null}
         <button type="button" className="vrpg-btn primary" onClick={submit}>{t('vrpg.island.codeSubmit')}</button>
-        <button type="button" className="vrpg-btn ghost" onClick={() => router.push('/')}>{t('vrpg.island.backHome')}</button>
+        <VrpgNavButton icon="torii" label={t('vrpg.island.backHome')} onClick={() => router.push('/')} />
       </section>
     </main>
   );
