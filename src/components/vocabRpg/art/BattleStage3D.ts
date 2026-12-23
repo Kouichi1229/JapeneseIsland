@@ -1,11 +1,15 @@
 import * as THREE from 'three';
 import { createGradientSky } from './SceneAtmosphere3D';
 
-/** 戰鬥鏡頭：向後拉遠並略降俯角，讓雙方全身與後方鳥居屋頂完整入鏡。 */
-export function frameBattleCamera(camera: THREE.PerspectiveCamera) {
-  camera.position.set(0, 2.2, 6.8);
-  camera.lookAt(0, 1.1, 0);
-  camera.fov = 50;
+/** 戰鬥鏡頭：固定可見寬度，讓 3D 小人站在畫面左側、右半留給妖怪立繪與光球。 */
+export function frameBattleCamera(camera: THREE.PerspectiveCamera, aspect = 1.4) {
+  const fov = 50;
+  const visibleWidth = 6.6;
+  const halfFov = (fov * Math.PI) / 180 / 2;
+  const distance = Math.min(7.4, Math.max(3.8, visibleWidth / 2 / (Math.tan(halfFov) * Math.max(aspect, 0.6))));
+  camera.position.set(0, 2.05, distance);
+  camera.lookAt(0, 1.05, 0);
+  camera.fov = fov;
   camera.updateProjectionMatrix();
 }
 
@@ -162,9 +166,9 @@ export function createBattleStage3D(theme: 'milk-tea' | 'night-sea'): BattleStag
 
   return {
     sceneGroup,
-    // 針對手機直向 375px 校準的安全左右對峙站位座標
-    playerAnchor: new THREE.Vector3(-1.35, 0, 0.2),
-    enemyAnchor: new THREE.Vector3(1.35, 0, 0.2),
+    // 寬幅舞台：玩家固定左側，右側完整留給 SVG 妖怪與橫越光球。
+    playerAnchor: new THREE.Vector3(-2.0, 0, 0.2),
+    enemyAnchor: new THREE.Vector3(2.0, 0, 0.2),
     update: (elapsed: number) => {
       dusts.forEach((d, idx) => {
         d.position.y += Math.sin(elapsed * 2 + idx) * 0.002;

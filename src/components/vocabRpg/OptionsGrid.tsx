@@ -1,4 +1,6 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect } from 'react';
 
 export interface OptionsGridProps {
   options: string[];
@@ -12,7 +14,9 @@ export interface OptionsGridProps {
   onPick: (option: string, index: number) => void;
 }
 
-/** 4 個選項固定 2×2 網格，拇指熱區最小 48px，文字最多兩行截斷。 */
+const FORM_TAG = /^(INPUT|TEXTAREA|SELECT)$/;
+
+/** 4 個選項固定 2×2 網格，支援滑鼠／觸控與鍵盤 1～4 快捷鍵。 */
 export const OptionsGrid: React.FC<OptionsGridProps> = ({
   options,
   revealed = false,
@@ -21,36 +25,58 @@ export const OptionsGrid: React.FC<OptionsGridProps> = ({
   removedOption,
   disabled = false,
   onPick,
-}) => (
-  <div className="vrpg-options">
-    {options.map((option, index) => {
-      if (option === removedOption) {
+}) => {
+  useEffect(() => {
+    if (disabled || revealed) return undefined;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && FORM_TAG.test(target.tagName)) return;
+      const index = Number(event.key) - 1;
+      if (!Number.isInteger(index) || index < 0 || index >= options.length) return;
+      const option = options[index];
+      if (option === removedOption) return;
+      event.preventDefault();
+      onPick(option, index);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [disabled, onPick, options, removedOption, revealed]);
+
+  return (
+    <div className="vrpg-options">
+      {options.map((option, index) => {
+        if (option === removedOption) {
+          return (
+            <button key={`removed-${index}`} type="button" className="vrpg-option" disabled aria-hidden="true">
+              —
+            </button>
+          );
+        }
+        const isAnswer = revealed && option === answer;
+        const isWrongPick = revealed && option === chosen && option !== answer;
+        const classes = [
+          'vrpg-option',
+          isAnswer ? 'correct' : '',
+          isWrongPick ? 'wrong' : '',
+          revealed && option === chosen ? 'chosen' : '',
+        ].filter(Boolean).join(' ');
         return (
-          <button key={`removed-${index}`} type="button" className="vrpg-option" disabled aria-hidden="true">
-            —
+          <button
+            key={`${option}-${index}`}
+            type="button"
+            className={classes}
+            disabled={disabled || revealed}
+            onClick={() => onPick(option, index)}
+            aria-keyshortcuts={String(index + 1)}
+          >
+            <span className="vrpg-option-key" aria-hidden="true">{index + 1}</span>
+            <span className="vrpg-option-text" lang="ja">{option}</span>
           </button>
         );
-      }
-      const isAnswer = revealed && option === answer;
-      const isWrongPick = revealed && option === chosen && option !== answer;
-      const classes = [
-        'vrpg-option',
-        isAnswer ? 'correct' : '',
-        isWrongPick ? 'wrong' : '',
-        revealed && option === chosen ? 'chosen' : '',
-      ].filter(Boolean).join(' ');
-      return (
-        <button
-          key={`${option}-${index}`}
-          type="button"
-          className={classes}
-          disabled={disabled || revealed}
-          onClick={() => onPick(option, index)}
-          lang="ja"
-        >
-          {option}
-        </button>
-      );
-    })}
-  </div>
-);
+      })}
+    </div>
+  );
+};
+
+export default OptionsGrid;

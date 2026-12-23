@@ -8,21 +8,13 @@ import { BattleActors } from './BattleActors';
 import { frameBattleCamera } from './art/BattleStage3D';
 import { createDepthFog } from './art/SceneAtmosphere3D';
 import type { CharacterAppearance } from '../../types';
-import type { YokaiId } from './art/Yokai3DFactory';
 import type { VocabRpgTheme } from '../../utils/vocabRpg/types';
 
 export interface BattleStageCanvasProps {
   theme: VocabRpgTheme;
-  enemyId: YokaiId;
   appearance: CharacterAppearance;
   attackPulse: number;
-  hitPulse: number;
-  enemyDefeated: boolean;
   playerDefeated: boolean;
-  combo: number;
-  ultimatePulse: number;
-  wrongPulse: number;
-  crit: boolean;
 }
 
 const BACKGROUND: Record<VocabRpgTheme, string> = {
@@ -30,28 +22,27 @@ const BACKGROUND: Record<VocabRpgTheme, string> = {
   'night-sea': '#0F172A',
 };
 
-/** 依 3D 舞台尺寸重設鏡頭距離與俯角，確保雙方與鳥居完整入鏡。 */
+/** 依寬幅舞台比例重算鏡頭，讓 3D 小人固定在左側三分之一。 */
 function BattleCameraRig() {
   const camera = useThree((state) => state.camera);
+  const size = useThree((state) => state.size);
   useLayoutEffect(() => {
-    if (camera instanceof THREE.PerspectiveCamera) frameBattleCamera(camera);
-  }, [camera]);
+    if (camera instanceof THREE.PerspectiveCamera) {
+      frameBattleCamera(camera, size.width / Math.max(size.height, 1));
+    }
+  }, [camera, size.height, size.width]);
   return null;
 }
 
-/**
- * 3D 戰場專屬 Canvas：直向窄螢幕（375px）獨立校準鏡頭，
- * 讓左側小人與右側妖怪都留在畫面中央偏下，左右各留安全邊距。
- */
-export default function BattleStageCanvas(props: BattleStageCanvasProps) {
-  const { theme } = props;
+/** 3D 庭院戰場：只保留環境與玩家小人，妖怪由右側 SVG 立繪負責。 */
+export default function BattleStageCanvas({ theme, appearance, attackPulse, playerDefeated }: BattleStageCanvasProps) {
   const isNight = theme === 'night-sea';
   const fog = useMemo(() => createDepthFog(theme), [theme]);
   return (
     <Canvas
       dpr={[1, 1.6]}
       frameloop="always"
-      camera={{ position: [0, 2.2, 6.8], fov: 50 }}
+      camera={{ position: [0, 2.05, 6.4], fov: 50 }}
       gl={{ antialias: true, powerPreference: 'low-power' }}
       onCreated={guardWebGLContext}
     >
@@ -63,7 +54,12 @@ export default function BattleStageCanvas(props: BattleStageCanvasProps) {
       <directionalLight position={[-4, 2, -3]} intensity={0.4} color={isNight ? '#64DFDF' : '#BAE6FD'} />
       <BattleCameraRig />
       <Suspense fallback={null}>
-        <BattleActors {...props} />
+        <BattleActors
+          theme={theme}
+          appearance={appearance}
+          attackPulse={attackPulse}
+          playerDefeated={playerDefeated}
+        />
       </Suspense>
     </Canvas>
   );

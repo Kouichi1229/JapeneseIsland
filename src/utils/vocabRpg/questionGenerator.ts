@@ -21,6 +21,21 @@ export function meaningText(word: VocabRpgWord, locale: VocabRpgLocaleCode): str
   return locale === 'en' ? word.meaning.en : word.meaning.zh ?? word.meaning.en;
 }
 
+function leaksAnswer(text: string, word: string): boolean {
+  return text.includes(word);
+}
+
+/**
+ * Boss 逆向題幹：顯示釋義而非答案本身。
+ * 繁中釋義若直接包含答案的日文表記（例如「雨」的釋義就是「雨」），
+ * 改用英文釋義，避免把正解直接印在題目上。
+ */
+export function bossPromptText(word: VocabRpgWord, locale: VocabRpgLocaleCode): string {
+  const zh = word.meaning.zh;
+  if (locale === 'zh' && zh && !leaksAnswer(zh, word.word)) return zh;
+  return word.meaning.en;
+}
+
 export function blankSentence(word: VocabRpgWord): string | null {
   const ja = word.example?.ja;
   if (!ja || !ja.includes(word.word)) return null;
@@ -126,7 +141,7 @@ export function generateQuestions({
     const shuffled = deterministicShuffle(options, `${seed}:${index}:${word.id}`);
     const sentence = kind === 'example' ? blankSentence(word) ?? undefined : undefined;
     const prompt = kind === 'boss_reverse'
-      ? meaningText(word, locale)
+      ? bossPromptText(word, locale)
       : kind === 'example'
         ? sentence ?? word.word
         : word.word;
