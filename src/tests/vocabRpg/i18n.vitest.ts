@@ -41,7 +41,7 @@ describe('單字冒險島雙語字典', () => {
   });
 
   it('中英字典涵蓋所有妖怪名稱', () => {
-    for (const id of ['daruma', 'tanuki', 'chochin', 'scroll', 'scroll_boss']) {
+    for (const id of ['daruma', 'tanuki', 'chochin', 'scroll', 'scroll_boss', 'kappa', 'tengu', 'tengu_boss', 'kitsune', 'oni_boss']) {
       expect(vocabRpgT('zh', `vrpg.yokai.${id}`)).not.toBe(`vrpg.yokai.${id}`);
       expect(HAN.test(vocabRpgT('en', `vrpg.yokai.${id}`))).toBe(false);
     }

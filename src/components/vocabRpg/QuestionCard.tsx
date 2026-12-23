@@ -12,12 +12,17 @@ export interface QuestionCardProps {
   t: VrpgT;
   question: VocabQuestion;
   remainingMs?: number | null;
+  /** 振假名放大鏡提供的平假名讀音；神域盲測時上層傳 null。 */
+  furigana?: string | null;
 }
 
 /** 題目卡：純日語題幹大字（text-4xl），置於 3D 戰場正下方。 */
-export const QuestionCard: React.FC<QuestionCardProps> = ({ t, question, remainingMs }) => (
+export const QuestionCard: React.FC<QuestionCardProps> = ({ t, question, remainingMs, furigana }) => (
   <div className="vrpg-question-card vrpg-card">
     <p className="vrpg-eyebrow">{t(PROMPT_KEY[question.kind])}</p>
+    {furigana ? (
+      <p className="vrpg-question-furigana" lang="ja">{furigana}</p>
+    ) : null}
     <p className="vrpg-question-prompt text-2xl md:text-4xl" lang="ja">{question.prompt}</p>
     {question.clue ? (
       <p className="vrpg-clue-badge">{t('vrpg.battle.clue', { clue: question.clue })}</p>

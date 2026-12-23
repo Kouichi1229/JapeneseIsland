@@ -1,11 +1,11 @@
-import { CHAPTER_1_ID, CHAPTER_2_ID } from '../../utils/vocabRpg/constants';
+import { CHAPTER_1_ID, CHAPTER_2_ID, CHAPTER_3_ID } from '../../utils/vocabRpg/constants';
 
-/** 島嶼主頁的戰區分頁：低階新手村、中階古都（本次開放）、高階神域（敬請期待）。 */
+/** 島嶼主頁的戰區分頁：低階新手村、中階古都、高階神域（三大戰區完整開放）。 */
 export type VocabRpgZoneId = 'low' | 'mid' | 'high';
 
 export interface VocabRpgZoneDef {
   id: VocabRpgZoneId;
-  /** 對應章節；高階尚未開放因此為 null。 */
+  /** 對應章節。 */
   chapterId: string | null;
   tabKey: string;
   chapterNameKey: string;
@@ -36,12 +36,12 @@ export const VOCAB_RPG_ZONES: VocabRpgZoneDef[] = [
   },
   {
     id: 'high',
-    chapterId: null,
+    chapterId: CHAPTER_3_ID,
     tabKey: 'vrpg.zone.highTab',
-    chapterNameKey: 'vrpg.zone.highTab',
-    chapterLevelKey: 'vrpg.zone.comingSoon',
-    chapterDescKey: 'vrpg.zone.comingSoon',
-    available: false,
+    chapterNameKey: 'vrpg.island.chapter3Name',
+    chapterLevelKey: 'vrpg.island.chapter3Level',
+    chapterDescKey: 'vrpg.island.chapter3Desc',
+    available: true,
   },
 ];
 

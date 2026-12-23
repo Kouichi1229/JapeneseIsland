@@ -12,6 +12,7 @@ import {
 } from '../../data/vocabRpg/chapters';
 import { VOCAB_LOW_CH1 } from '../../data/vocabRpg/vocabLow';
 import { VOCAB_MID_N3 } from '../../data/vocabRpg/vocab-mid-n3';
+import { VOCAB_HIGH_N1 } from '../../data/vocabRpg/vocab-high-n1';
 import { isTimeWord, semanticCategoryOf } from '../../data/vocabRpg/semanticCategories';
 import { vocabRpgT } from '../../i18n/vocabRpg';
 import { QuestionCard } from '../../components/vocabRpg/QuestionCard';
@@ -26,7 +27,7 @@ import type { VocabRpgWord } from '../../data/vocabRpg/types';
 const HAN = /[\u3400-\u9fff]/;
 const TIME_SURFACES = ['今日', '明日', '昨日', '毎日', '朝', '昼', '夜', '時間'];
 const CSS = readFileSync(join(__dirname, '../../styles/vocabRpg.css'), 'utf8');
-const FULL_BANK: VocabRpgWord[] = [...VOCAB_LOW_CH1, ...VOCAB_MID_N3];
+const FULL_BANK: VocabRpgWord[] = [...VOCAB_LOW_CH1, ...VOCAB_MID_N3, ...VOCAB_HIGH_N1];
 
 function wordOfBank(wordId: string): VocabRpgWord {
   const word = FULL_BANK.find((entry) => entry.id === wordId);

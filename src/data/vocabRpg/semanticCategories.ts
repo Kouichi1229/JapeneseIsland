@@ -1,4 +1,5 @@
 import { VOCAB_MID_N3 } from './vocab-mid-n3';
+import { VOCAB_HIGH_N1 } from './vocab-high-n1';
 import type { VocabRpgWord, VocabSemanticCategory } from './types';
 
 export type { VocabSemanticCategory } from './types';
@@ -64,16 +65,36 @@ const N3_CATEGORY_LOOKUP: Map<string, VocabSemanticCategory> = (() => {
   return map;
 })();
 
+/** N1 題庫依每個單字的 `category` 標記彙整出的分類索引。 */
+export const N1_CATEGORY_WORDS: Record<VocabSemanticCategory, readonly string[]> = (() => {
+  const grouped: Record<VocabSemanticCategory, string[]> = {
+    time: [], person: [], place: [], food: [], vehicle: [], nature: [], body: [],
+    object: [], color: [], action: [], activity: [], adjective: [], other: [],
+  };
+  for (const word of VOCAB_HIGH_N1) grouped[word.category ?? 'other'].push(word.word);
+  return grouped;
+})();
+
+const N1_CATEGORY_LOOKUP: Map<string, VocabSemanticCategory> = (() => {
+  const map = new Map<string, VocabSemanticCategory>();
+  for (const [category, words] of Object.entries(N1_CATEGORY_WORDS) as [VocabSemanticCategory, readonly string[]][]) {
+    for (const word of words) map.set(word, category);
+  }
+  return map;
+})();
+
 /** 時間詞表：即使題庫日後擴充，也能直接判斷是否屬於時間語意。 */
 export const TIME_WORD_SURFACES: ReadonlySet<string> = new Set([
   ...CATEGORY_WORDS.time,
   ...N3_CATEGORY_WORDS.time,
+  ...N1_CATEGORY_WORDS.time,
 ]);
 
 export function semanticCategoryOf(word: VocabRpgWord): VocabSemanticCategory {
   return word.category
     ?? CATEGORY_LOOKUP.get(word.word)
     ?? N3_CATEGORY_LOOKUP.get(word.word)
+    ?? N1_CATEGORY_LOOKUP.get(word.word)
     ?? 'other';
 }
 

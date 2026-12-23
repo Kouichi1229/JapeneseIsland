@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createGradientSky } from './SceneAtmosphere3D';
 import { createBattleArena } from './battle/battleArena3D';
 import { createBattleBackdrop } from './battle/battleBackdrop3D';
+import { createBattleShrineBackdrop } from './battle/battleShrineBackdrop3D';
 import { createBattleTownBackdrop } from './battle/battleTownBackdrop3D';
 import type { BattleEnvironment } from '../../../utils/vocabRpg/types';
 
@@ -49,10 +50,10 @@ export interface BattleStageRig {
   update: (elapsed: number) => void;
 }
 
-/** 和風 3D 戰場：低階為神社石陣與櫻花林，中階換上木造町家古都街區。 */
+/** 和風 3D 戰場：低階神社石陣、中階木造町家古都、高階注連繩神域結界。 */
 export function createBattleStage3D(
   theme: 'milk-tea' | 'night-sea',
-  env: BattleEnvironment = 'shrine',
+  env: BattleEnvironment = 'village',
 ): BattleStageRig {
   const sceneGroup = new THREE.Group();
   sceneGroup.add(createGradientSky(theme));
@@ -60,7 +61,11 @@ export function createBattleStage3D(
   const arena = createBattleArena(theme);
   sceneGroup.add(arena.group);
 
-  const backdrop = env === 'town' ? createBattleTownBackdrop(theme) : createBattleBackdrop(theme);
+  const backdrop = env === 'town'
+    ? createBattleTownBackdrop(theme)
+    : env === 'shrine'
+      ? createBattleShrineBackdrop(theme)
+      : createBattleBackdrop(theme);
   sceneGroup.add(backdrop.group);
 
   return {

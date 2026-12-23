@@ -8,7 +8,7 @@ import { StageGrid } from '../../components/vocabRpg/StageGrid';
 import { VOCAB_RPG_ZONES, zoneDefOf } from '../../components/vocabRpg/zones';
 import { vocabRpgEn, vocabRpgT } from '../../i18n/vocabRpg';
 import { createDefaultSave } from '../../utils/vocabRpg/progressMigration';
-import { CHAPTER_2_ID } from '../../utils/vocabRpg/constants';
+import { CHAPTER_2_ID, CHAPTER_3_ID } from '../../utils/vocabRpg/constants';
 
 const ROOT = join(__dirname, '../../..');
 const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
@@ -24,28 +24,28 @@ function assertNoChinese(html: string, label: string) {
 }
 
 describe('低階／中階／高階戰區分頁', () => {
-  it('三個戰區分頁定義齊全：低階與中階開放、高階敬請期待', () => {
+  it('三個戰區分頁定義齊全，三大戰區全部開放', () => {
     expect(VOCAB_RPG_ZONES.map((zone) => zone.id)).toEqual(['low', 'mid', 'high']);
     expect(zoneDefOf('low').chapterId).toBe('ch1');
     expect(zoneDefOf('mid').chapterId).toBe(CHAPTER_2_ID);
     expect(zoneDefOf('mid').available).toBe(true);
-    expect(zoneDefOf('high').available).toBe(false);
-    expect(zoneDefOf('high').chapterId).toBeNull();
+    expect(zoneDefOf('high').available).toBe(true);
+    expect(zoneDefOf('high').chapterId).toBe(CHAPTER_3_ID);
   });
 
-  it('中文模式輸出名稱與敬請期待，高階分頁不可點擊', () => {
+  it('中文模式輸出名稱，高階分頁可點擊且不再有敬請期待', () => {
     const html = renderToStaticMarkup(React.createElement(BattleZoneTabs, {
       t: tZh, zone: 'mid', onChange: () => {},
     }));
     expect(html).toContain('低階・新手村（N5–N4）');
     expect(html).toContain('中階・古都試煉（N3–N2）');
     expect(html).toContain('高階・神域挑戰（N1）');
-    expect(html).toContain('敬請期待');
-    expect(html.match(/disabled/g)?.length).toBe(1);
+    expect(html).not.toContain('敬請期待');
+    expect(html).not.toContain('disabled');
     expect(html).toContain('aria-selected="true"');
   });
 
-  it('英文模式零中文殘留，且高階顯示 Coming soon', () => {
+  it('英文模式零中文殘留，且高階不再顯示 Coming soon', () => {
     const html = renderToStaticMarkup(React.createElement(BattleZoneTabs, {
       t: tEn, zone: 'low', onChange: () => {},
     }));
@@ -53,7 +53,7 @@ describe('低階／中階／高階戰區分頁', () => {
     expect(html).toContain('Novice Village (N5-N4)');
     expect(html).toContain('Ancient Capital Trials (N3-N2)');
     expect(html).toContain('Divine Realm (N1)');
-    expect(html).toContain('Coming soon');
+    expect(html).not.toContain('Coming soon');
   });
 
   it('中英字典都涵蓋戰區與第二章文案', () => {
@@ -116,5 +116,15 @@ describe('戰區切換接線', () => {
     expect(factory).toContain('createKappa3D');
     expect(factory).toContain('createTenguMask3D');
     expect(factory).toContain('createTenguBoss3D');
+  });
+
+  it('高階神域舞台與 N1 妖怪也已接入 3D 戰場', () => {
+    const stage = read('src/components/vocabRpg/art/BattleStage3D.ts');
+    expect(stage).toContain('createBattleShrineBackdrop');
+    expect(stage).toContain("env === 'shrine'");
+    const factory = read('src/components/vocabRpg/art/Yokai3D.ts');
+    for (const id of ['kitsune', 'oni_boss']) expect(factory).toContain(`'${id}'`);
+    expect(factory).toContain('createKitsune3D');
+    expect(factory).toContain('createOniBoss3D');
   });
 });

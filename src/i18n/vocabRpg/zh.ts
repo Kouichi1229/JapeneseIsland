@@ -204,4 +204,11 @@ export const vocabRpgZh: Record<string, string> = {
   'vrpg.yokai.kappa': '河童書生',
   'vrpg.yokai.tengu': '天狗面具客',
   'vrpg.yokai.tengu_boss': '大天狗首領',
+  'vrpg.island.chapter3Name': '第三章 · 神域試煉',
+  'vrpg.island.chapter3Level': 'N1 核心 100 詞',
+  'vrpg.island.chapter3Desc': '穿越注連繩石柱與漂浮紙垂，在紫金神域光塵中挑戰九尾靈狐與雷鳴大鬼神。',
+  'vrpg.result.bossClearedHigh': '雷鳴大鬼神已封印，第三章完成！',
+  'vrpg.yokai.kitsune': '九尾靈狐',
+  'vrpg.yokai.oni_boss': '雷鳴大鬼神',
+  'vrpg.battle.blindTest': '神域盲測：讀音提示全面封鎖',
 };

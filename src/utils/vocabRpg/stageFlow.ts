@@ -1,5 +1,5 @@
 /**
- * 章節推進與解鎖規則。純函式，依章節註冊表運作（ch1 新手村、ch2 古都）。
+ * 章節推進與解鎖規則。純函式，依章節註冊表運作（ch1 新手村、ch2 古都、ch3 神域）。
  */
 import { ALL_STAGE_DEFS, chapterOf } from '../../data/vocabRpg/chapters';
 import { CHAPTER_1_ID, STAGE_COUNT_PER_CHAPTER } from './constants';
@@ -23,7 +23,7 @@ export function isStageUnlocked(save: VocabRpgSaveData, stageId: string): boolea
 }
 
 /**
- * 戰區（章節）是否開放：中階古都篇章可獨立進入，
+ * 戰區（章節）是否開放：中階古都與高階神域篇章皆可獨立進入，
  * 第 1 章通關後同樣保有完整進度，不影響既有解鎖節奏。
  */
 export function isChapterUnlocked(_save: VocabRpgSaveData, chapterId: string): boolean {

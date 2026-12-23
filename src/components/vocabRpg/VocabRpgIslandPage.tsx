@@ -5,12 +5,13 @@ import { useRouter } from 'next/navigation';
 import { useProgress } from '../../hooks/useProgress';
 import { VOCAB_LOW_CH1 } from '../../data/vocabRpg/vocabLow';
 import { VOCAB_MID_N3 } from '../../data/vocabRpg/vocab-mid-n3';
+import { VOCAB_HIGH_N1 } from '../../data/vocabRpg/vocab-high-n1';
 import { chapterPool, chapterReview, findStageDef, stageWords } from '../../data/vocabRpg/chapters';
 import { findVocabRpgItem, WEAPON_GAUGE_VARIANT } from '../../data/vocabRpg/equipment';
 import { generateQuestions, meaningText } from '../../utils/vocabRpg/questionGenerator';
-import { resolveBattleSetup } from '../../utils/vocabRpg/equipment';
+import { resolveBattleSetup, showsFuriganaForStage } from '../../utils/vocabRpg/equipment';
 import { nextStageId, wrongWordIdsOf } from '../../utils/vocabRpg/stageFlow';
-import { CHAPTER_2_ID } from '../../utils/vocabRpg/constants';
+import { CHAPTER_1_ID, CHAPTER_2_ID, CHAPTER_3_ID } from '../../utils/vocabRpg/constants';
 import { applyAdminUnlock, lockAdminState, readAdminUnlock, resolveAdminUnlock } from '../../utils/vocabRpg/adminLock';
 import { withWrongWords, withoutWrongWords } from '../../utils/vocabRpg/storage';
 import { useBgm } from '../audio/BgmManager';
@@ -38,6 +39,13 @@ interface ResultState {
   stage: VocabRpgStageDef;
   drillQuestions: VocabQuestion[];
 }
+
+/** 各章首領淨化後的結算副標（英文模式同樣走字典）。 */
+const BOSS_CLEARED_KEY: Record<string, string> = {
+  [CHAPTER_1_ID]: 'vrpg.result.bossCleared',
+  [CHAPTER_2_ID]: 'vrpg.result.bossClearedMid',
+  [CHAPTER_3_ID]: 'vrpg.result.bossClearedHigh',
+};
 
 /** 島嶼主頁：戰區分頁 → 章節地圖 → 茶屋／戰鬥 → 結算與錯題特訓。 */
 export default function VocabRpgIslandPage() {
@@ -67,10 +75,12 @@ export default function VocabRpgIslandPage() {
     setUnlocked(readAdminUnlock());
   }, []);
 
-  const glossary = useMemo(() => Object.fromEntries([...VOCAB_LOW_CH1, ...VOCAB_MID_N3].map((word) => [
-    word.id,
-    { reading: word.reading, meaning: meaningText(word, lang), example: word.example?.ja },
-  ])), [lang]);
+  const glossary = useMemo(() => Object.fromEntries(
+    [...VOCAB_LOW_CH1, ...VOCAB_MID_N3, ...VOCAB_HIGH_N1].map((word) => [
+      word.id,
+      { reading: word.reading, meaning: meaningText(word, lang), example: word.example?.ja },
+    ]),
+  ), [lang]);
 
   const startStage = useCallback((stageId: string) => {
     const stage = findStageDef(stageId);
@@ -214,6 +224,7 @@ export default function VocabRpgIslandPage() {
           gold={progress.coins}
           daifukuCount={save.consumables.matcha_daifuku ?? 0}
           glossary={glossary}
+          showFurigana={showsFuriganaForStage(save, session.stage)}
           onSpendGold={(amount) => spendCoins(amount)}
           onConsumeDaifuku={() => update((current) => {
             const count = current.consumables.matcha_daifuku ?? 0;
@@ -231,7 +242,7 @@ export default function VocabRpgIslandPage() {
           t={t}
           title={result.outcome.kind === 'victory'
             ? `${t('vrpg.result.victoryTitle')}${result.stage.kind === 'boss'
-              ? ` · ${t(result.stage.chapterId === CHAPTER_2_ID ? 'vrpg.result.bossClearedMid' : 'vrpg.result.bossCleared')}`
+              ? ` · ${t(BOSS_CLEARED_KEY[result.stage.chapterId] ?? 'vrpg.result.bossCleared')}`
               : ''}`
             : t('vrpg.result.retreatDone')}
           description={result.outcome.reward.perfect ? t('vrpg.result.perfect') : undefined}

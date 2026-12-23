@@ -22,4 +22,13 @@
 1. 例句填空（example）：提示文字若與正解日文表記相同或包含該表記（例如中文模式「文化」→ 提示：文化、「時間」→ 提示：時間），出題器必須把 `clue` 設為 `undefined`，隱藏提示膠囊；非同形詞（如「今日」→ 提示：今天）維持顯示。
 2. 假名選漢字（kanjiReverse）：題幹為平假名、選項為日文漢字時，必須在假名下方強制顯示語意提示膠囊（例如 `あう` → 提示：見面 / Clue: to meet），讓同音異義干擾項（如 `合う`）有明確辨識依據；題幹是假名，提示不會洩漏漢字寫法。
 3. 同音異義雙胞胎：若兩個候選單字讀音相同且中英釋義有任一相同（例如 かわ → 河／川 英文都是 river），無法用提示區隔，`buildOptions` 必須排除該干擾項，確保每題僅有唯一正解。
-4. 測試紅線：`src/tests/vocabRpg/exampleClue.vitest.ts` 必須驗證全題庫（N5＋N3）例句題的 `clue` 絕不與正解 `word` 相同或包含之、所有 `kanjiReverse` 題目必帶 `clue`，且同音選項的釋義與正解提示不同。
+4. 測試紅線：`src/tests/vocabRpg/exampleClue.vitest.ts` 必須驗證全題庫（N5＋N3＋N1）例句題的 `clue` 絕不與正解 `word` 相同或包含之、所有 `kanjiReverse` 題目必帶 `clue`，且同音選項的釋義與正解提示不同。
+
+三、高階神域戰區（第 3 章 N1・已實作完成）
+
+1. 題庫：`src/data/vocabRpg/vocab-high-n1.ts` 收錄 N1 核心 100 詞（抽象漢字詞、成語慣用詞與高難度同音異義詞如 異議／意義、干渉／緩衝、撤回／撤廃），每詞完整提供 `meaning.{zh,en}`、平假名讀音、日語例句與語意分類標記，單檔 ≤ 350 行。
+2. 索引：`semanticCategories.ts` 新增 `N1_CATEGORY_WORDS`／`N1_CATEGORY_LOOKUP` 並併入時間詞表；`kanjiDistractors.ts` 新增 N1 形近字群組，Boss 逆向選字優先帶入同音陷阱。
+3. 戰區與關卡：主頁高階分頁移除 `disabled` 與「敬請期待」，第 3 章「神域試煉」含 10 小關、第 11 關守關首領「雷鳴大鬼神」（`oni_boss`，400 HP、雙角鬼面、金色雷鼓圓環、三層環繞護盾、7 秒極限作答）與第 12 關錯題淨化戰；全部關卡 `env: 'shrine'`，ZH／EN 雙語字典零中文殘留。
+4. 舞台與妖怪：`BattleStage3D` 依 `env: 'shrine'` 載入 `battleShrineBackdrop3D`（注連繩石柱陣、漂浮紙垂 Shide、紫金神域光塵，適配奶茶米／夜海雙主題）；新增 `Kitsune3D`（九尾靈狐：雪白身軀、朱紅耳尖與額紋、扇形九尾＋藍色狐火）與 `OniBoss3D`，皆為原生磨砂 3D 積木畫風、無黑描邊、單檔 ≤ 400 行且禁用 PlaneGeometry。
+5. 神域盲測：第 11 關 `blindTest: true`，即使裝備「振假名放大鏡」也不顯示讀音提示（`isBlindTestStage`／`showsFuriganaForStage`），戰鬥畫面顯示盲測提示。
+6. 測試紅線：`vocabHighN1`、`chapterThreeHigh`、`highBossBlindTest`、`highYokai3D` 四支 vitest 覆蓋 N1 題庫完整性、高階戰區解鎖、盲測規則、3D 舞台／妖怪與英文模式零中文殘留。
