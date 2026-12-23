@@ -16,9 +16,11 @@ export interface BattleStageCanvasProps {
   theme: VocabRpgTheme;
   enemyId: YokaiId;
   appearance: CharacterAppearance;
+  weaponId: string;
   attackPulse: number;
   hitPulse: number;
   ultimatePulse: number;
+  wrongPulse: number;
   playerDefeated: boolean;
   enemyDefeated: boolean;
 }
@@ -33,9 +35,11 @@ export default function BattleStageCanvas({
   theme,
   enemyId,
   appearance,
+  weaponId,
   attackPulse,
   hitPulse,
   ultimatePulse,
+  wrongPulse,
   playerDefeated,
   enemyDefeated,
 }: BattleStageCanvasProps) {
@@ -79,9 +83,11 @@ export default function BattleStageCanvas({
           theme={theme}
           enemyId={enemyId}
           appearance={appearance}
+          weaponId={weaponId}
           attackPulse={attackPulse}
           hitPulse={hitPulse}
           ultimatePulse={ultimatePulse}
+          wrongPulse={wrongPulse}
           playerDefeated={playerDefeated}
           enemyDefeated={enemyDefeated}
         />

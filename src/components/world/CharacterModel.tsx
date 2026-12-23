@@ -72,6 +72,8 @@ const HEAD_REGION_RATIO = 0.44;
 // GLB 節點本身已帶 +90° Y 旋轉，再轉 -90° 可讓臉部精準面向相機 +Z。
 const CHIBI_YAW = -Math.PI / 2;
 const ARM_DOWN_ANGLE = (45 * Math.PI) / 180;
+// 戰鬥架式：右手向外側舉起約 25°，讓 3/4 過肩視角下的法器不被身體遮住。
+const BATTLE_ARM_RAISE = (25 * Math.PI) / 180;
 // 萬歲：雙臂向外張成 V 字，約高於水平 28°。刻意不貼近頭部，
 // 讓上臂與袖口錐形網格和頭部球體保持安全間距，消除 Z-fighting 閃爍。
 const CHEER_ARM_ANGLE = (28 * Math.PI) / 180;
@@ -409,6 +411,8 @@ function ChibiBody({
   tasteKey,
   handProp,
   handAnchorsRef,
+  battleStance = false,
+  rightArmLiftRef,
 }: {
   appearance: CharacterAppearance;
   hairColor: string;
@@ -417,6 +421,8 @@ function ChibiBody({
   tasteKey: number;
   handProp: OkinawaHandPropId | null;
   handAnchorsRef?: React.MutableRefObject<CheerHandAnchors | null>;
+  battleStance?: boolean;
+  rightArmLiftRef?: React.MutableRefObject<number>;
 }) {
   const { scene } = useGLTF(CHIBI_HEAD_URL);
   const rig = useMemo(() => buildChibiBody(scene, appearance), [scene, appearance]);
@@ -473,6 +479,8 @@ function ChibiBody({
     const tasteElapsed = tasteStart.current >= 0 ? time - tasteStart.current : 99;
     const tasting = tasteElapsed >= 0 && tasteElapsed < 2.5;
     const settle = 1 - Math.exp(-delta * 12);
+    // 戰鬥抬手要跟上出招光球的瞬間節奏，手臂收斂比日常動作更快。
+    const armSettle = 1 - Math.exp(-delta * 26);
 
     for (const limb of limbs) {
       let targetZ = 0;
@@ -502,14 +510,26 @@ function ChibiBody({
           targetZ = THREE.MathUtils.lerp(targetZ, -2.02, hold);
           targetX = THREE.MathUtils.lerp(targetX, 0.32, hold);
         }
+        // 戰鬥架式：右手向外側舉起 25°；出招時再由 rightArmLiftRef 拉到頭側高舉，
+        // 刻意不擺到頭頂正中央，避免 3/4 過肩視角被頭部遮住。
+        if (isRight && battleStance && pose === 'none' && !tasting) {
+          targetZ = -BATTLE_ARM_RAISE;
+          targetX = -0.12;
+          const lift = rightArmLiftRef?.current ?? 0;
+          if (lift > 0.001) {
+            targetZ = THREE.MathUtils.lerp(targetZ, -1.05, lift);
+            targetX = THREE.MathUtils.lerp(targetX, 0.18, lift);
+          }
+        }
         // 裝備手持物時右手微抬至胸前；小跟班在角色左後方，不會與胸前的手重疊。
         if (isRight && handProp && pose === 'none' && !tasting) {
           targetZ = -0.85;
           targetX = 0.38;
         }
       }
-      limb.group.rotation.z = THREE.MathUtils.lerp(limb.group.rotation.z, targetZ, settle);
-      limb.group.rotation.x = THREE.MathUtils.lerp(limb.group.rotation.x, targetX, settle);
+      const limbSettle = limb.kind === 'arm' && battleStance ? armSettle : settle;
+      limb.group.rotation.z = THREE.MathUtils.lerp(limb.group.rotation.z, targetZ, limbSettle);
+      limb.group.rotation.x = THREE.MathUtils.lerp(limb.group.rotation.x, targetX, limbSettle);
     }
 
     if (handAnchorsRef) {
@@ -742,6 +762,12 @@ export interface CharacterModelProps {
   rotation?: number;
   /** 萬歲姿勢時回傳雙手掌心在角色外層座標的位置，供歡呼漫畫線條精準貼合。 */
   cheerHandsRef?: React.MutableRefObject<CheerHandAnchors | null>;
+  /** 戰鬥架式：右手向外側舉起 25°，讓法器在過肩視角中清晰可見。 */
+  battleStance?: boolean;
+  /** 0～1 的出招抬手量，戰鬥時由法師動作即時寫入（不觸發 React 重繪）。 */
+  rightArmLiftRef?: React.MutableRefObject<number>;
+  /** 回傳右手掌心位置（未套用外層 scale），供 3D 法器掛載點貼合手掌。 */
+  rightHandRef?: React.MutableRefObject<THREE.Vector3 | null>;
 }
 
 export default function CharacterModel({
@@ -759,6 +785,9 @@ export default function CharacterModel({
   position = [0, 0, 0],
   rotation = 0,
   cheerHandsRef,
+  battleStance = false,
+  rightArmLiftRef,
+  rightHandRef,
 }: CharacterModelProps) {
   const inner = useRef<THREE.Group>(null);
   const localCheerHands = useRef<CheerHandAnchors | null>(null);
@@ -824,6 +853,16 @@ export default function CharacterModel({
         cheerHandsRef.current = null;
       }
     }
+
+    if (rightHandRef) {
+      const hands = localCheerHands.current;
+      if (hands) {
+        inner.current.updateMatrix();
+        rightHandRef.current = hands.right.clone().applyMatrix4(inner.current.matrix);
+      } else {
+        rightHandRef.current = null;
+      }
+    }
   });
 
   const hairColor = HAIR_COLOR_HEX[appearance.hairColor] ?? HAIR_COLOR_HEX.chestnut;
@@ -831,7 +870,7 @@ export default function CharacterModel({
   return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
     <group ref={inner}>
       <Suspense fallback={null}>
-        <ChibiBody appearance={appearance} hairColor={hairColor} pose={pose} heldFood={heldFood} handProp={handProp} tasteKey={tasteKey} handAnchorsRef={localCheerHands} />
+        <ChibiBody appearance={appearance} hairColor={hairColor} pose={pose} heldFood={heldFood} handProp={handProp} tasteKey={tasteKey} handAnchorsRef={localCheerHands} battleStance={battleStance} rightArmLiftRef={rightArmLiftRef} />
       </Suspense>
     </group>
     {showPet && appearance.pet !== 'none' && <PetCompanion pet={appearance.pet} />}
