@@ -120,7 +120,7 @@ export default function GeographyIslandPage({ island }: { island: Island }) {
           active={!quizOpen && !silhouetteOpen && !mapQuizOpen}
         />
         <p className="geo-map-attribution">
-          學習用示意地圖｜地圖輪廓資料：geolonia/japanese-prefectures (GFDL)（實作向量：Natural Earth・Public Domain）｜文化與題庫參考：kijtra/prefectures.json、ひなテックGames 都道府県クイズ及日本政府公開統計資料
+          學習用示意地圖｜地圖輪廓資料：Natural Earth・Public Domain｜文化與題庫參考：kijtra/prefectures.json、ひなテックGames 都道府県クイズ及日本政府公開統計資料
         </p>
       </div>
       <div ref={infoPanelRef}>

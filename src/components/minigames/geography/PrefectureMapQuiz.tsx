@@ -778,7 +778,7 @@ export default function PrefectureMapQuiz({
             </li>)}
           </ul>
           <p className="geo-map-quiz-attribution">
-            學習用示意地圖｜地圖輪廓：geolonia/japanese-prefectures (GFDL)（實作向量：Natural Earth・Public Domain）
+            學習用示意地圖｜地圖輪廓：Natural Earth・Public Domain
           </p>
         </div>
 
