@@ -13,7 +13,6 @@ export interface ShopItemListProps {
   save: VocabRpgSaveData;
   gold: number;
   onBuy: (itemId: string) => void;
-  onEquip: (itemId: string) => void;
 }
 
 function ownedState(save: VocabRpgSaveData, item: VocabRpgItemDef): { owned: boolean; equipped: boolean; count: number } {
@@ -26,44 +25,29 @@ function ownedState(save: VocabRpgSaveData, item: VocabRpgItemDef): { owned: boo
   return { owned: false, equipped: false, count: save.consumables[item.id] ?? 0 };
 }
 
-/** 茶屋商品清單：以既有 SVG 裝備圖示呈現，不載入任何圖片資源。 */
-export const ShopItemList: React.FC<ShopItemListProps> = ({ t, theme, tab, items, save, gold, onBuy, onEquip }) => (
+/** 茶屋商品清單：只負責購買，穿脫裝備統一在「角色裝備」分頁處理。 */
+export const ShopItemList: React.FC<ShopItemListProps> = ({ t, theme, tab, items, save, gold, onBuy }) => (
   <div className="vrpg-shop-grid">
     {items.map((item) => {
       const state = ownedState(save, item);
       const affordable = gold >= item.price;
       return (
-        <div key={item.id} className="vrpg-shop-item vrpg-card">
+        <div key={item.id} className={`vrpg-shop-item vrpg-card${state.equipped ? ' equipped' : ''}`}>
           <EquipmentIcon itemId={item.id} theme={theme} className="w-12 h-12 shrink-0" />
           <div className="vrpg-shop-item-body">
             <strong>{t(`vrpg.item.${item.id}.name`)}</strong>
             <small>{t(`vrpg.item.${item.id}.desc`)}</small>
             {tab === 'consumable' ? (
-              <button
-                type="button"
-                className="vrpg-btn primary"
-                disabled={!affordable}
-                onClick={() => onBuy(item.id)}
-              >
+              <button type="button" className="vrpg-btn primary" disabled={!affordable} onClick={() => onBuy(item.id)}>
                 {affordable ? t('vrpg.shop.buy', { price: item.price }) : t('vrpg.shop.notEnoughGold')}
                 {state.count > 0 ? ` · ${t('vrpg.shop.owned', { count: state.count })}` : ''}
               </button>
             ) : state.owned ? (
-              <button
-                type="button"
-                className="vrpg-btn"
-                disabled={state.equipped}
-                onClick={() => onEquip(item.id)}
-              >
-                {state.equipped ? t('vrpg.shop.equipped') : t('vrpg.shop.equip')}
-              </button>
+              <span className="vrpg-shop-owned">
+                {state.equipped ? t('vrpg.shop.equipped') : t('vrpg.shop.ownedBadge')}
+              </span>
             ) : (
-              <button
-                type="button"
-                className="vrpg-btn primary"
-                disabled={!affordable}
-                onClick={() => onBuy(item.id)}
-              >
+              <button type="button" className="vrpg-btn primary" disabled={!affordable} onClick={() => onBuy(item.id)}>
                 {affordable ? t('vrpg.shop.buy', { price: item.price }) : t('vrpg.shop.notEnoughGold')}
               </button>
             )}
@@ -73,3 +57,5 @@ export const ShopItemList: React.FC<ShopItemListProps> = ({ t, theme, tab, items
     })}
   </div>
 );
+
+export default ShopItemList;

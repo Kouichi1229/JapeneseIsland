@@ -8,6 +8,10 @@ import { QuestionCard } from '../../components/vocabRpg/QuestionCard';
 import { ResultSheet } from '../../components/vocabRpg/ResultSheet';
 import { StageGrid } from '../../components/vocabRpg/StageGrid';
 import { ShopItemList } from '../../components/vocabRpg/ShopItemList';
+import { EquipmentColumn } from '../../components/vocabRpg/EquipmentSlots';
+import { EquipmentPicker } from '../../components/vocabRpg/EquipmentPicker';
+import { CharacterStatsPanel } from '../../components/vocabRpg/CharacterStatsPanel';
+import { BASE_LOADOUT_STATS, compareLoadoutStats, loadoutStats } from '../../utils/vocabRpg/loadoutStats';
 import { UltimateBar } from '../../components/vocabRpg/UltimateBar';
 import { VOCAB_RPG_ITEMS } from '../../data/vocabRpg/equipment';
 import { createDefaultSave } from '../../utils/vocabRpg/progressMigration';
@@ -115,11 +119,39 @@ describe('英文模式的介面零中文殘留（伺服器端渲染檢查）', (
         save: createDefaultSave(),
         gold: 500,
         onBuy: () => {},
-        onEquip: () => {},
       })),
     ));
     assertNoChinese(html, 'ShopItemList');
     expect(html).toContain('<svg');
+  });
+
+  it('角色裝備面板：裝備槽、更換清單與屬性卡', () => {
+    const save = createDefaultSave();
+    const deltas = compareLoadoutStats(BASE_LOADOUT_STATS, loadoutStats('gold_fan', 'maneki_bell'));
+    const equippedSave = {
+      ...save,
+      ownedWeapons: ['wooden_ema', 'gold_fan'],
+      ownedTalismans: ['maneki_bell'],
+      equippedWeapon: 'gold_fan',
+      equippedTalisman: 'maneki_bell',
+      consumables: { matcha_daifuku: 2, lucky_omikuji: 1 },
+    };
+    const html = renderToStaticMarkup(React.createElement('div', null,
+      React.createElement(EquipmentColumn, {
+        t, theme: 'milk-tea' as const, save: equippedSave, side: 'left', onOpenSlot: () => {},
+      }),
+      React.createElement(EquipmentColumn, {
+        t, theme: 'milk-tea' as const, save: equippedSave, side: 'right', onOpenSlot: () => {},
+      }),
+      React.createElement(EquipmentPicker, {
+        t, theme: 'milk-tea' as const, save: equippedSave, slot: 'talisman', onEquip: () => {}, onClose: () => {},
+      }),
+      React.createElement(CharacterStatsPanel, { t, deltas }),
+    ));
+    assertNoChinese(html, 'CharacterEquipment');
+    expect(html).toContain('4 combo');
+    expect(html).toContain('+40%');
+    expect(html).toContain('(-1)');
   });
 
   it('中文模式仍然正常輸出中文，證明檢查邏輯沒有誤殺', () => {

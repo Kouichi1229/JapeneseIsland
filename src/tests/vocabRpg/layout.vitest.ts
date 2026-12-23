@@ -187,7 +187,7 @@ describe('戰鬥操作與寬幅舞台元件', () => {
   });
 });
 
-describe('日式道具屋 3D 攤位與出戰裝備欄', () => {
+describe('日式道具屋 3D 攤位與行前整備面板', () => {
   it('3D 攤位改用開放式階梯展示架、雙層櫃檯且不再掛低垂布簾', () => {
     const shop = read('src/components/vocabRpg/art/TeaShop3D.ts');
     const booth = read('src/components/vocabRpg/art/teashop/teashopBooth3D.ts');
@@ -221,37 +221,59 @@ describe('日式道具屋 3D 攤位與出戰裝備欄', () => {
     expect(env).toContain('emissiveIntensity');
   });
 
-  it('購買／裝備時老闆慶祝並讓商品閃爍金光', () => {
+  it('購買時商品閃爍金光，掌櫃以獨立造型欠身答謝', () => {
     const canvas = read('src/components/vocabRpg/TeaShopCanvas.tsx');
     expect(canvas).toContain('celebration');
-    expect(canvas).toContain('celebrate={celebration}');
+    expect(canvas).toContain('celebration={celebration}');
     expect(canvas).toContain('rig.celebrate(clock.elapsedTime)');
-    const view = read('src/components/vocabRpg/TeaShopView.tsx');
-    expect(view).toContain('celebrate()');
-    expect(view).toContain('celebration={celebration}');
+    const storefront = read('src/components/vocabRpg/ShopStorefront.tsx');
+    expect(storefront).toContain('setCelebration');
+    expect(storefront).toContain('celebration={celebration}');
   });
 
-  it('3D 橫幅與商品列表之間有三格出戰裝備欄，護符可一鍵卸下', () => {
+  it('道具屋老闆改用獨立掌櫃造型，不再掛載玩家自己的裝扮小人', () => {
+    const canvas = read('src/components/vocabRpg/TeaShopCanvas.tsx');
+    expect(canvas).not.toContain('CharacterModel');
+    expect(canvas).not.toContain('appearance');
+    const shop = read('src/components/vocabRpg/art/TeaShop3D.ts');
+    expect(shop).toContain('createShopkeeperNpc');
+    expect(shop).toContain('shopkeeper');
+    const npc = read('src/components/vocabRpg/art/teashop/teashopShopkeeper3D.ts');
+    expect(npc).toContain('teashop_shopkeeper');
+    expect(npc).toContain('TENUGUI');
+    expect(npc).toContain('APRON');
+    expect(npc).toContain('INDIGO');
+  });
+
+  it('行前整備拆成「角色裝備」與「道具屋商店」兩個獨立分頁', () => {
     const view = read('src/components/vocabRpg/TeaShopView.tsx');
-    const hero = view.indexOf('vrpg-shop-hero');
-    const loadout = view.indexOf('<CurrentLoadoutBar');
-    const list = view.indexOf('<ShopItemList');
+    expect(view).toContain("labelKey: 'vrpg.prep.tabCharacter'");
+    expect(view).toContain("labelKey: 'vrpg.prep.tabShop'");
+    expect(view).toContain('<CharacterEquipmentPanel');
+    expect(view).toContain('<ShopStorefront');
+    expect(view).not.toContain('CurrentLoadoutBar');
+
+    const panel = read('src/components/vocabRpg/CharacterEquipmentPanel.tsx');
+    expect(panel).toContain('CharacterPreviewCanvas');
+    expect(panel).toContain('side="left"');
+    expect(panel).toContain('side="right"');
+    expect(panel).toContain('<CharacterStatsPanel');
+    expect(panel).toContain('compareLoadoutStats');
+
+    const storefront = read('src/components/vocabRpg/ShopStorefront.tsx');
+    const hero = storefront.indexOf('vrpg-shop-hero');
+    const list = storefront.indexOf('<ShopItemList');
     expect(hero).toBeGreaterThan(-1);
-    expect(loadout).toBeGreaterThan(hero);
-    expect(list).toBeGreaterThan(loadout);
-    expect(view).toContain('onUnequipTalisman={unequipTalisman}');
-    const bar = read('src/components/vocabRpg/CurrentLoadoutBar.tsx');
-    expect(bar).toContain('loadoutWeapon');
-    expect(bar).toContain('loadoutTalisman');
-    expect(bar).toContain('loadoutBag');
-    expect(bar).toContain('onUnequipTalisman');
-    expect(bar).toContain('equipped');
+    expect(list).toBeGreaterThan(hero);
+    expect(storefront).not.toContain('onEquip');
   });
 
-  it('裝備欄手機採緊湊三欄 grid，已裝備槽以金色邊框高亮', () => {
-    expect(CSS).toMatch(/\.vrpg-loadout\{[^}]*grid-template-columns:repeat\(3/);
-    expect(CSS).toMatch(/\.vrpg-loadout\{[^}]*gap:6px/);
-    expect(CSS).toMatch(/\.vrpg-loadout-slot\.equipped\{[^}]*border-color:#D4AF37/);
+  it('紙娃娃面板：中央立繪、左右裝備槽與綠色高亮屬性卡樣式齊備', () => {
+    expect(CSS).toMatch(/\.vrpg-equip-board\{[^}]*grid-template-areas:"portrait portrait" "left right"/);
+    expect(CSS).toMatch(/\.vrpg-equip-slot\.equipped\{[^}]*border-color:#D4AF37/);
+    expect(CSS).toMatch(/\.vrpg-stat-card\.improved\{[^}]*border-color:#16A34A/);
+    expect(CSS).toMatch(/@media \(min-width:768px\)\{[^}]*\.vrpg-equip-board\{[^}]*grid-template-areas:"left portrait right"/);
+    expect(CSS).toMatch(/\.vrpg-stats-grid\{[^}]*grid-template-columns:repeat\(2/);
   });
 });
 
