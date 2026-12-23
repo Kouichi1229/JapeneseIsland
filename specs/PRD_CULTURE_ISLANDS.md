@@ -1215,3 +1215,9 @@ export interface PrefectureCultureItem {
 
 
 
+
+## 授權紅線補充（2026-12-23）
+
+- Geolonia 日本地圖為 GFDL 授權（衍生自維基百科日本地圖，部分離島如小笠原諸島有省略），不是 MIT，不得誤標。
+- 正式合併地圖資料前，需確認 GFDL 再散布條款合規，或改用完全寬鬆授權替代圖資：日本國土地理院（GSI）開放資料（頁尾標註「出典：国土地理院」）、CC0 / MIT 的 Japan GeoJSON（例如 dataofjapan/land）。
+- 給 OpenHands 的指令須加：地圖輪廓資料不可使用 GFDL 授權的 Geolonia 檔案，請改用 CC0 / MIT 授權的日本行政區 GeoJSON 或國土地理院資料並標註來源（除非站長另行核准 GFDL 合規方案）。
