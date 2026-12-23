@@ -24,7 +24,7 @@ import {
   shirtColorForOutfit,
 } from '../../data/cosmetics';
 import { islandShops } from '../../data/islandShops';
-import { OKINAWA_SOUVENIRS, type OkinawaHandPropId } from '../../data/okinawa';
+import { OKINAWA_PASSPORT_CARDS, OKINAWA_SOUVENIRS, type OkinawaHandPropId } from '../../data/okinawa';
 import CharacterModel from './CharacterModel';
 import CosmeticThumbnail from './CosmeticThumbnail';
 import { CompanionPreviewSvg, HairPreviewSvg, HeadwearPreviewSvg } from '../avatar/AvatarUiIcons';
@@ -378,7 +378,10 @@ export default function CharacterCustomizerModal({
   );
   const purchasedSouvenirs = progress.purchasedSouvenirIds ?? [];
   const okinawaSvgIds = useMemo(
-    () => OKINAWA_SOUVENIRS.filter((souvenir) => souvenir.kind === 'svg').map((souvenir) => souvenir.id),
+    () => [
+      ...OKINAWA_SOUVENIRS.filter((souvenir) => souvenir.kind === 'svg').map((souvenir) => souvenir.id),
+      ...OKINAWA_PASSPORT_CARDS.map((card) => card.id),
+    ],
     [],
   );
   const souvenirOwned = purchasedSouvenirs.length + okinawaUnlocked.filter((id) => okinawaSvgIds.some((svgId) => svgId === id)).length;

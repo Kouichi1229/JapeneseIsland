@@ -7,7 +7,7 @@
 
 import {
   OKINAWA_LEVELS,
-  OKINAWA_SOUVENIRS,
+  OKINAWA_PASSPORT_CARD_IDS,
   isOkinawaHandPropId,
   isOkinawaSouvenirId,
 } from '../../../data/okinawa';
@@ -22,7 +22,6 @@ export interface OkinawaStorageLike {
 }
 
 const LEVEL_IDS = new Set<string>(OKINAWA_LEVELS.map((level) => level.id));
-const SOUVENIR_IDS = new Set<string>(OKINAWA_SOUVENIRS.map((souvenir) => souvenir.id));
 
 export function createDefaultOkinawaState(): OkinawaSaveState {
   return {
@@ -60,6 +59,12 @@ export function normalizeOkinawaState(raw: unknown): OkinawaSaveState {
   for (const level of OKINAWA_LEVELS) {
     if (completedLevelIds.includes(level.id) && !unlocked.includes(level.souvenirId)) {
       unlocked.push(level.souvenirId);
+    }
+  }
+  // 改版前已全破的舊存檔，也要補發瀨長島護照紀念卡。
+  if (OKINAWA_LEVELS.every((level) => completedLevelIds.includes(level.id))) {
+    for (const id of OKINAWA_PASSPORT_CARD_IDS) {
+      if (!unlocked.includes(id)) unlocked.push(id);
     }
   }
 

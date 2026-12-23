@@ -12,6 +12,7 @@ import type {
   CharacterSkinTone,
 } from '../types';
 import { islandShops } from './islandShops';
+import { SKIN_TONE_HEX, EYE_COLOR_HEX, SKIN_TONE_OPTIONS, EYE_STYLE_OPTIONS, EYEBROW_STYLE_OPTIONS, MOUTH_STYLE_OPTIONS, EYE_COLOR_OPTIONS, OUTFIT_ITEMS } from './cosmeticsOptions';
 
 export interface CosmeticItem {
   id: string;
@@ -124,60 +125,7 @@ export const HAIR_COLOR_OPTIONS: HairColorOption[] = [
   { value: 'sakura', label: '櫻花粉', hex: '#f0a8bd' },
 ];
 
-export const SKIN_TONE_HEX: Record<CharacterSkinTone, string> = {
-  porcelain: '#FFE6D5',
-  warm: '#F3C6A5',
-  tan: '#D69A73',
-};
-
-export const EYE_COLOR_HEX: Record<CharacterEyeColor, string> = {
-  'deep-brown': '#6B4630',
-  'deep-blue': '#3A5A96',
-  amber: '#B8762A',
-};
-
-export const SKIN_TONE_OPTIONS: SkinToneOption[] = [
-  { value: 'porcelain', label: '白皙肌', hex: SKIN_TONE_HEX.porcelain },
-  { value: 'warm', label: '自然暖膚', hex: SKIN_TONE_HEX.warm },
-  { value: 'tan', label: '健康小麥', hex: SKIN_TONE_HEX.tan },
-];
-
-export const EYE_STYLE_OPTIONS: FaceStyleOption<CharacterEyeStyle>[] = [
-  { value: 1, label: '溫柔知性眼', icon: '👁️' },
-  { value: 2, label: '元氣水汪汪眼', icon: '👁️' },
-  { value: 3, label: '帥氣少年眼', icon: '👁️' },
-  { value: 4, label: '酷酷狐狸眼', icon: '👁️' },
-];
-
-export const EYEBROW_STYLE_OPTIONS: FaceStyleOption<CharacterEyebrowStyle>[] = [
-  { value: 1, label: '自然平眉', icon: '🪶' },
-  { value: 2, label: '柔和柳眉', icon: '🪶' },
-  { value: 3, label: '英氣劍眉', icon: '🪶' },
-  { value: 4, label: '可愛圓眉', icon: '🪶' },
-  { value: 5, label: '日系細眉', icon: '🪶' },
-];
-
-export const MOUTH_STYLE_OPTIONS: FaceStyleOption<CharacterMouthStyle>[] = [
-  { value: 1, label: '微笑弧線', icon: '🙂' },
-  { value: 2, label: '萌系貓咪嘴', icon: '😺' },
-  { value: 3, label: '元氣小張嘴', icon: '😄' },
-  { value: 4, label: '酷酷微抿嘴', icon: '😎' },
-];
-
-export const EYE_COLOR_OPTIONS: FaceStyleOption<CharacterEyeColor>[] = [
-  { value: 'deep-brown', label: '深棕瞳', icon: '🟤' },
-  { value: 'deep-blue', label: '深藍瞳', icon: '🔵' },
-  { value: 'amber', label: '琥珀瞳', icon: '🟠' },
-];
-
-export const OUTFIT_ITEMS: OutfitOption[] = [
-  { value: 'indigo-haori', id: 'outfit:indigo-haori', label: '靛藍和風外套', icon: '👘', unlockHint: '初始服裝', shirtColor: '#334b78', starter: true },
-  { value: 'matcha-cape', id: 'outfit:matcha-cape', label: '抹茶綠書生披風', icon: '🍵', unlockHint: '初始服裝', shirtColor: '#668b58', starter: true },
-  { value: 'furisode', id: 'outfit:furisode', label: '櫻花粉振袖和服', icon: '🌸', unlockHint: '初始服裝', shirtColor: '#e79db5', starter: true },
-  { value: 'miko', id: 'outfit:miko', label: '巫女紅白服', icon: '⛩️', unlockHint: '累計答對 12 題或完成每日漂流瓶', shirtColor: '#b9433c' },
-  { value: 'sunset-hoodie', id: 'outfit:sunset-hoodie', label: '夕陽橘連帽衛衣', icon: '🌅', unlockHint: '累計答對 27 題或完成每日漂流瓶', shirtColor: '#df824d' },
-  { value: 'ninja', id: 'outfit:ninja', label: '夜空黑忍者裝', icon: '🥷', unlockHint: '累計答對 30 題或完成每日漂流瓶', shirtColor: '#25283b' },
-];
+export { SKIN_TONE_HEX, EYE_COLOR_HEX, SKIN_TONE_OPTIONS, EYE_STYLE_OPTIONS, EYEBROW_STYLE_OPTIONS, MOUTH_STYLE_OPTIONS, EYE_COLOR_OPTIONS, OUTFIT_ITEMS };
 
 export const DEFAULT_APPEARANCE: CharacterAppearance = {
   headwear: 'none',
@@ -269,6 +217,8 @@ const LEGACY_SHIRT_TO_OUTFIT: Record<string, string> = {
   'shirt:#b9433c': 'outfit:miko',
   'shirt:#df824d': 'outfit:sunset-hoodie',
   'shirt:#25283b': 'outfit:ninja',
+  // 沖繩かりゆし花襯衫的舊版色碼；確保曾以襯衫色存檔的玩家仍能讀回新服飾。
+  'shirt:#5aa6c9': 'outfit:kariyushi',
 };
 
 export function normalizeCosmeticId(id: string): string {
@@ -407,5 +357,17 @@ export function isOutfitValue(val: string): val is CharacterOutfit {
 }
 
 export function shirtColorForOutfit(outfit: CharacterOutfit): string {
-  return OUTFIT_ITEMS.find((item) => item.value === outfit)?.shirtColor ?? '#334b78';
+  const builtin = OUTFIT_ITEMS.find((item) => item.value === outfit)?.shirtColor;
+  if (builtin) return builtin;
+  const shopOutfit = islandShops.find((shop) => shop.cosmetic.kind === 'outfit' && shop.cosmetic.value === outfit);
+  return shopOutfit?.cosmetic.shirtColor ?? '#334b78';
+}
+
+/** 舊存檔只記襯衫色時，反查回對應服飾（含商店限定服飾）。 */
+export function outfitForShirtColor(color?: string): CharacterOutfit | undefined {
+  if (!color) return undefined;
+  const builtin = OUTFIT_ITEMS.find((item) => item.shirtColor === color);
+  if (builtin) return builtin.value;
+  const shopOutfit = islandShops.find((shop) => shop.cosmetic.kind === 'outfit' && shop.cosmetic.shirtColor === color);
+  return shopOutfit?.cosmetic.value as CharacterOutfit | undefined;
 }

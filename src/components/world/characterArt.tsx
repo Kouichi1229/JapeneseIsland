@@ -574,6 +574,7 @@ const OUTFIT_STYLE: Record<CharacterOutfit, OutfitStyle> = {
   'shirakawa-cloak': { base: '#b59a6d', accent: '#e8dcc4', pattern: 'stripe', collar: 'cape', sleeves: 'normal', hem: 'long', belt: '#6b5a43', beltStyle: 'sash', cape: true, cloak: true, fur: true },
   'hakone-yukata': { base: '#eef4fa', accent: '#5f88b8', pattern: 'stripe', collar: 'kimono', sleeves: 'wide', hem: 'long', belt: '#2f4668', beltStyle: 'obi', skirt: { color: '#eef4fa', bottom: 0.28, radius: 0.27, pattern: 'stripe' }, fan: true },
   'indigo-dye-haori': { base: '#26406b', accent: '#f4f1e8', pattern: 'asanoha', collar: 'kimono', sleeves: 'wide', hem: 'straight', belt: '#1f3457', beltStyle: 'obi', crest: true },
+  kariyushi: { base: '#5aa6c9', accent: '#d94a38', pattern: 'floral', collar: 'round', sleeves: 'normal', hem: 'short', belt: '#2f4668', beltStyle: 'none', pocket: true },
 };
 
 function createFabricTexture(base: string, accent: string, pattern: FabricPattern): THREE.CanvasTexture | null {
