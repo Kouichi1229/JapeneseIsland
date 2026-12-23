@@ -46,13 +46,78 @@ export const LOVE_CANAL_PATH: [number, number][] = [
 /** 兩座紅色太鼓小拱橋的運河參數位置（0～1）。 */
 export const LOVE_BRIDGES = [0.3, 0.72] as const;
 
-/** 左翼海岸五個發光「語錄漂流瓶」互動錨點。 */
-export const LOVE_BOTTLE_QUOTES: { id: string; x: number; z: number; text: string }[] = [
-  { id: 'bottle-1', x: -48, z: 6, text: '喜歡不是終點，是想和你看同一片海的起點。' },
-  { id: 'bottle-2', x: -52, z: 16, text: '今天的海風有點甜，大概是因為你也在這裡。' },
-  { id: 'bottle-3', x: -45, z: 27, text: '把想說的話寫進瓶子，海浪會替你送到。' },
-  { id: 'bottle-4', x: -55, z: 31, text: '心動的聲音，比浪花還輕，卻比潮汐更長。' },
-  { id: 'bottle-5', x: -38, z: 34, text: '願每一次回頭，都剛好看見你在笑。' },
+/**
+ * 左翼海岸五個發光「語錄漂流瓶」互動錨點。
+ * 每瓶一首浪漫日文短句，附中英對照與文化防翻車吐槽（避免直譯鬧笑話）。
+ */
+export type LoveBottleQuote = {
+  id: string;
+  x: number;
+  z: number;
+  ja: string;
+  kana: string;
+  zh: string;
+  en: string;
+  cultureNoteZh: string;
+  cultureNoteEn: string;
+};
+
+export const LOVE_BOTTLE_QUOTES: LoveBottleQuote[] = [
+  {
+    id: 'bottle-1',
+    x: -48,
+    z: 6,
+    ja: '月が綺麗ですね。',
+    kana: 'つきが きれいですね。',
+    zh: '今晚的月色真美。',
+    en: 'The moon is beautiful tonight.',
+    cultureNoteZh: '夏目漱石著名的「含蓄告白」傳說。但現代日本人聽到這句，很可能真的回你「明天會下雨吧」——把它當成氣象播報。想告白還是要補一句「あなたと見たい」才不會翻車。',
+    cultureNoteEn: 'A famous “subtle confession” attributed to Natsume Soseki. In modern Japan, though, the listener may genuinely answer “It might rain tomorrow” — hearing it as weather talk. Add “I want to see it with you” if you mean it.',
+  },
+  {
+    id: 'bottle-2',
+    x: -52,
+    z: 16,
+    ja: 'あなたと一緒なら、どんな景色も特別です。',
+    kana: 'あなたと いっしょなら、どんな けしきも とくべつです。',
+    zh: '只要和你一起，任何景色都變得特別。',
+    en: 'With you, any scenery becomes special.',
+    cultureNoteZh: '「一緒に」偏向「一起行動」，「一緒だね」才比較有「我們是同伴」的親密感。想表達關係更近，用「あなたとなら」會比直譯自然。',
+    cultureNoteEn: '「一緒に」 leans toward “doing something together”; 「一緒だね」 sounds more like “we are a pair”. 「あなたとなら」 sounds more natural when you mean “if it is with you”.',
+  },
+  {
+    id: 'bottle-3',
+    x: -45,
+    z: 27,
+    ja: '会いたいな、なんて言ったら重いかな。',
+    kana: 'あいたいな、なんて いったら おもいかな。',
+    zh: '如果說「想見你」，會不會太沉重？',
+    en: 'If I said “I miss you”, would that be too much?',
+    cultureNoteZh: '「会いたい」在日文是很直接的想念，對不熟的人說容易讓人嚇到；加一句「ひまなときでいいから」能把壓力降下來。',
+    cultureNoteEn: '「会いたい」 is a direct expression of missing someone and can startle a new acquaintance. Adding 「ひまなときでいいから」 (“whenever you are free”) lowers the pressure.',
+  },
+  {
+    id: 'bottle-4',
+    x: -55,
+    z: 31,
+    ja: '好きって言ってもいいですか。',
+    kana: 'すきって いっても いいですか。',
+    zh: '我可以說「我喜歡你」嗎？',
+    en: 'May I say that I like you?',
+    cultureNoteZh: '「好きです」是告白、不是「喜歡這家店」。把告白說成「好きです、この店のラテが」會變成搞笑句；記得停頓的位置要對。',
+    cultureNoteEn: '「好きです」 is a confession, not “I like this shop”. Say 「好きです、この店のラテが」 and you have made a comedy line — mind where you pause.',
+  },
+  {
+    id: 'bottle-5',
+    x: -38,
+    z: 34,
+    ja: 'また明日、ここで会える？',
+    kana: 'また あした、ここで あえる？',
+    zh: '明天，還能在這裡見到你嗎？',
+    en: 'Can we meet here again tomorrow?',
+    cultureNoteZh: '「さようなら」帶有「可能不再見」的沉重感；日常道別用「また明日」「じゃあね」才自然，這句還順便留下了明天的約定。',
+    cultureNoteEn: '「さようなら」 carries a heavy “maybe never again” nuance. For everyday partings, 「また明日」 or 「じゃあね」 is natural — and this line leaves tomorrow’s promise open.',
+  },
 ];
 
 export const LOVE_ISLAND: Island = {
