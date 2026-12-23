@@ -1,0 +1,140 @@
+/* 單字冒險島（Vocab Adventure Island）樣式分區。
+   手機直向以 100dvh 單屏硬切分區，電腦／平板改為左右雙欄；一律不允許文字壓到 3D 小人。 */
+
+/* ---------- 主題變數 ---------- */
+.vrpg-shell{
+  --vrpg-paper:#FAF8D4;--vrpg-panel:#EBDCCB;--vrpg-border:#C3BAAA;--vrpg-ink:#2D2926;
+  --vrpg-sub:#5C5357;--vrpg-accent:#E07A5F;--vrpg-gold:#D97706;--vrpg-hp:#84A98C;--vrpg-foe:#E07A5F;
+  --vrpg-gauge:#B2A3B5;--vrpg-stage-bg:linear-gradient(180deg,#D6E7E1 0%,#F5F0DF 100%);
+  min-height:100dvh;background:linear-gradient(160deg,#FAF8D4 0%,#F5F0DF 100%);color:var(--vrpg-ink);
+}
+html[data-theme="night-sea"] .vrpg-shell{
+  --vrpg-paper:#0F172A;--vrpg-panel:#1E293B;--vrpg-border:#334155;--vrpg-ink:#F1F5F9;
+  --vrpg-sub:#CBD5E1;--vrpg-accent:#64DFDF;--vrpg-gold:#FCD34D;--vrpg-hp:#38BDF8;--vrpg-foe:#FB7185;
+  --vrpg-gauge:#B2A3B5;--vrpg-stage-bg:linear-gradient(180deg,#0B1220 0%,#1E293B 100%);
+  background:linear-gradient(160deg,#080F27 0%,#1B2949 100%);color:var(--vrpg-ink);
+}
+
+/* ---------- 共用 ---------- */
+.vrpg-shell button{font:inherit}
+.vrpg-card{background:var(--vrpg-panel);border:1px solid var(--vrpg-border);border-radius:16px}
+.vrpg-eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--vrpg-sub);margin:0}
+.vrpg-sub{color:var(--vrpg-sub)}
+.vrpg-btn{border-radius:12px;border:1px solid var(--vrpg-border);background:var(--vrpg-paper);color:var(--vrpg-ink);padding:10px 14px;font-weight:700;cursor:pointer;transition:transform .12s ease,background .12s ease}
+.vrpg-btn:hover:not(:disabled){transform:translateY(-1px)}
+.vrpg-btn:disabled{opacity:.45;cursor:not-allowed}
+.vrpg-btn.primary{background:var(--vrpg-accent);border-color:var(--vrpg-accent);color:#FFF8F1}
+.vrpg-btn.ghost{background:transparent}
+html[data-theme="night-sea"] .vrpg-btn.primary{color:#0B1220}
+
+/* ---------- 站長預覽徽章 ---------- */
+.vrpg-admin-badge{position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:80;display:flex;gap:8px;align-items:center;background:rgba(224,122,95,.94);color:#FFF8F1;border:none;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(62,54,57,.24);cursor:pointer}
+.vrpg-portal-entry{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:16px;border:1px solid #C3BAAA;background:rgba(224,122,95,.95);color:#FFF8F1;font-weight:800;font-size:13px;box-shadow:0 10px 26px rgba(62,54,57,.26);cursor:pointer;text-decoration:none}
+.vrpg-portal-entry small{font-size:10px;font-weight:600;opacity:.9}
+
+/* ---------- 鎖島畫面 ---------- */
+.vrpg-lock{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 18px}
+.vrpg-lock-card{max-width:420px;width:100%;padding:26px 22px;text-align:center;display:flex;flex-direction:column;gap:12px}
+.vrpg-lock-card h1{font-size:20px;margin:0}
+.vrpg-lock-card input{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--vrpg-border);background:var(--vrpg-paper);color:var(--vrpg-ink);padding:11px 12px;font-size:14px}
+.vrpg-lock-error{color:#B91C1C;font-size:12px;margin:0}
+html[data-theme="night-sea"] .vrpg-lock-error{color:#FCA5A5}
+
+/* ---------- 章節地圖 ---------- */
+.vrpg-map{padding:16px 16px calc(22px + env(safe-area-inset-bottom));max-width:1024px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.vrpg-map-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.vrpg-map-head h1{font-size:20px;margin:0}
+.vrpg-map-hero{height:200px;border-radius:18px;overflow:hidden;position:relative;border:1px solid var(--vrpg-border);background:var(--vrpg-stage-bg)}
+.vrpg-map-hero-note{position:absolute;left:12px;bottom:10px;right:120px;font-size:12px;color:var(--vrpg-sub)}
+.vrpg-progress-bar{height:8px;border-radius:999px;background:rgba(120,113,108,.24);overflow:hidden}
+.vrpg-progress-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--vrpg-hp),var(--vrpg-accent))}
+.vrpg-stage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vrpg-stage-card{display:flex;flex-direction:column;gap:6px;padding:12px;text-align:left;min-height:92px}
+.vrpg-stage-card.locked{opacity:.55}
+.vrpg-stage-card strong{font-size:14px}
+.vrpg-stage-card small{font-size:11px;color:var(--vrpg-sub);line-height:1.4}
+.vrpg-stage-card.boss{border-color:var(--vrpg-accent);box-shadow:inset 0 0 0 1px rgba(224,122,95,.4)}
+.vrpg-stage-stars{letter-spacing:2px;color:var(--vrpg-gold);font-size:12px}
+.vrpg-map-actions{display:flex;flex-wrap:wrap;gap:10px}
+
+/* ---------- 茶屋 ---------- */
+.vrpg-shop{padding:16px 16px calc(22px + env(safe-area-inset-bottom));max-width:1024px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.vrpg-shop-hero{height:190px;border-radius:18px;overflow:hidden;border:1px solid var(--vrpg-border);background:var(--vrpg-stage-bg)}
+.vrpg-shop-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.vrpg-shop-tab{border-radius:999px;padding:8px 14px;font-size:13px;border:1px solid var(--vrpg-border);background:transparent;color:var(--vrpg-ink);cursor:pointer;font-weight:700}
+.vrpg-shop-tab.active{background:var(--vrpg-accent);border-color:var(--vrpg-accent);color:#FFF8F1}
+.vrpg-shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.vrpg-shop-item{display:flex;gap:10px;padding:12px;align-items:flex-start}
+.vrpg-shop-item-body{display:flex;flex-direction:column;gap:4px;min-width:0}
+.vrpg-shop-item-body strong{font-size:13px}
+.vrpg-shop-item-body small{font-size:11px;color:var(--vrpg-sub);line-height:1.45}
+
+/* ---------- 戰鬥：手機直向 100dvh 硬切 ---------- */
+.vrpg-battle{display:flex;flex-direction:column;height:100dvh;max-height:100dvh;overflow:hidden;background:var(--vrpg-shell-backdrop,transparent)}
+.vrpg-topbar{height:calc(44px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-inline:10px;font-size:12px;line-height:1;white-space:nowrap;overflow:hidden}
+.vrpg-topbar .vrpg-combo{font-weight:800;color:var(--vrpg-accent);font-size:12px}
+.vrpg-topbar .vrpg-fever{font-size:10px;letter-spacing:.08em;color:var(--vrpg-gold);font-weight:800}
+.vrpg-topbar button{border-radius:999px;border:1px solid var(--vrpg-border);background:transparent;color:var(--vrpg-ink);font-size:12px;padding:5px 10px;cursor:pointer}
+.vrpg-stage{position:relative;height:34dvh;min-height:34dvh;overflow:hidden;background:var(--vrpg-stage-bg)}
+.vrpg-stage canvas{display:block;width:100%;height:100%}
+.vrpg-hp-bars{position:absolute;top:6px;left:0;right:0;display:flex;justify-content:space-between;padding-inline:8px;gap:8px;pointer-events:none;z-index:2}
+.vrpg-hp{width:42%;display:flex;flex-direction:column;gap:3px}
+.vrpg-hp-label{display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:var(--vrpg-ink);text-shadow:0 1px 2px rgba(255,255,255,.5)}
+html[data-theme="night-sea"] .vrpg-hp-label{text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.vrpg-hp-track{height:8px;border-radius:999px;background:rgba(62,54,57,.28);overflow:hidden}
+.vrpg-hp-track i{display:block;height:100%;border-radius:999px;transition:width .25s ease}
+.vrpg-hp.player .vrpg-hp-track i{background:linear-gradient(90deg,#84A98C,#4ADE80)}
+.vrpg-hp.enemy .vrpg-hp-track i{background:linear-gradient(90deg,#E07A5F,#F97316)}
+.vrpg-damage-layer{position:absolute;inset:0;pointer-events:none;z-index:3}
+.vrpg-damage{position:absolute;font-weight:900;font-size:18px;color:#FFF8F1;text-shadow:0 2px 4px rgba(0,0,0,.45);animation:vrpg-float-up 1s ease-out forwards}
+.vrpg-damage.crit{color:#FBBF24;font-size:22px}
+.vrpg-damage.taken{color:#F87171}
+.vrpg-question{height:24dvh;min-height:24dvh;padding:6px 10px 0;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.vrpg-question-card{padding:8px 10px;display:flex;flex-direction:column;gap:2px;overflow:hidden;flex:1;min-height:0;justify-content:center;text-align:center}
+.vrpg-question-prompt{font-family:var(--font-jp);font-size:clamp(16px,4.5vw,22px);font-weight:800;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vrpg-question-sub{font-size:11px;color:var(--vrpg-sub);line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.vrpg-gauge-row{height:48px;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vrpg-ultimate-btn{border-radius:999px;border:2px solid var(--vrpg-accent);background:rgba(196,30,58,.92);color:#FFF8F1;font-size:11px;font-weight:800;padding:8px 10px;cursor:pointer;white-space:nowrap}
+.vrpg-ultimate-btn:disabled{background:transparent;color:var(--vrpg-sub);border-color:var(--vrpg-border);cursor:not-allowed}
+.vrpg-answers{flex:1;min-height:0;padding:6px 10px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.vrpg-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:1;min-height:0}
+.vrpg-option{min-height:48px;border-radius:14px;border:1px solid var(--vrpg-border);background:var(--vrpg-paper);color:var(--vrpg-ink);font-size:clamp(13px,3.6vw,16px);font-weight:700;padding:6px 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.vrpg-option.correct{border-color:#4ADE80;background:rgba(74,222,128,.22)}
+.vrpg-option.wrong{border-color:#F87171;background:rgba(248,113,113,.22)}
+.vrpg-option.chosen{outline:2px solid var(--vrpg-accent)}
+.vrpg-option:disabled{cursor:default}
+.vrpg-feedback{font-size:12px;text-align:center;color:var(--vrpg-sub);margin:0}
+
+/* ---------- 底部抽屜（結算／解析／復活） ---------- */
+.vrpg-sheet-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:90;display:flex;align-items:flex-end;justify-content:center}
+.vrpg-sheet{width:100%;max-width:560px;max-height:75dvh;background:var(--vrpg-panel);color:var(--vrpg-ink);border-radius:20px 20px 0 0;border:1px solid var(--vrpg-border);display:flex;flex-direction:column;overflow:hidden;animation:vrpg-sheet-in .2s ease-out}
+.vrpg-sheet-body{padding:16px 16px 8px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px}
+.vrpg-sheet-footer{padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--vrpg-border);display:flex;flex-direction:column;gap:8px;background:var(--vrpg-panel)}
+.vrpg-sheet h2{font-size:17px;margin:0}
+.vrpg-stat-row{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px dashed var(--vrpg-border)}
+.vrpg-wrong-list{display:flex;flex-wrap:wrap;gap:6px}
+.vrpg-wrong-chip{font-size:12px;padding:4px 8px;border-radius:999px;background:rgba(224,122,95,.16);border:1px solid var(--vrpg-border);font-family:var(--font-jp)}
+
+@keyframes vrpg-float-up{0%{opacity:1;transform:translateY(0) scale(.85)}60%{opacity:1;transform:translateY(-26px) scale(1.05)}100%{opacity:0;transform:translateY(-42px) scale(.95)}}
+@keyframes vrpg-sheet-in{from{transform:translateY(18%)}to{transform:translateY(0)}}
+
+/* ---------- 平板／電腦：左右 50：50 雙欄 ---------- */
+@media (min-width:768px){
+  .vrpg-battle{height:auto;min-height:100dvh;max-height:none;overflow:visible;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:0 24px;max-width:1024px;margin:0 auto;padding:16px 20px 24px;box-sizing:border-box}
+  .vrpg-topbar{grid-column:1 / -1;height:52px;font-size:13px;padding-inline:0}
+  .vrpg-stage{grid-column:1;height:min(62dvh,560px);min-height:360px;border-radius:18px;border:1px solid var(--vrpg-border)}
+  .vrpg-question{grid-column:2;height:auto;min-height:0;padding:0;gap:10px}
+  .vrpg-question-card{padding:16px;flex:0 0 auto;min-height:120px}
+  .vrpg-question-prompt{font-size:26px}
+  .vrpg-question-sub{font-size:13px;-webkit-line-clamp:3}
+  .vrpg-gauge-row{height:56px;justify-content:flex-start;gap:14px}
+  .vrpg-ultimate-btn{font-size:13px;padding:10px 16px}
+  .vrpg-answers{grid-column:2;padding:10px 0 0;overflow:visible}
+  .vrpg-options{gap:12px}
+  .vrpg-option{min-height:60px;font-size:16px}
+  .vrpg-feedback{font-size:13px}
+  .vrpg-stage-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .vrpg-map-hero{height:300px}
+  .vrpg-shop-hero{height:280px}
+  .vrpg-sheet{max-height:82dvh;border-radius:20px;margin-bottom:24px}
+}

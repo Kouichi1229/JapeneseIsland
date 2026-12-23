@@ -1,0 +1,235 @@
+'use client';
+
+import React, { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useProgress } from '../../hooks/useProgress';
+import { VOCAB_LOW_CH1 } from '../../data/vocabRpg/vocabLow';
+import { CHAPTER_1_BOSS, CHAPTER_1_REVIEW, findStageDef, stageWords } from '../../data/vocabRpg/chapters';
+import { findVocabRpgItem, WEAPON_GAUGE_VARIANT } from '../../data/vocabRpg/equipment';
+import { generateQuestions, meaningText } from '../../utils/vocabRpg/questionGenerator';
+import { resolveBattleSetup, showsFurigana } from '../../utils/vocabRpg/equipment';
+import { nextStageId, wrongWordIdsOf } from '../../utils/vocabRpg/stageFlow';
+import { CHAPTER_1_ID } from '../../utils/vocabRpg/constants';
+import { applyAdminUnlock, lockAdminState, readAdminUnlock, resolveAdminUnlock } from '../../utils/vocabRpg/adminLock';
+import { withWrongWords, withoutWrongWords } from '../../utils/vocabRpg/storage';
+import { useVocabRpgSave } from './hooks/useVocabRpgSave';
+import { useVocabRpgText, useVocabRpgTheme } from './useVocabRpgText';
+import ChapterMapView from './ChapterMapView';
+import TeaShopView from './TeaShopView';
+import BattleView, { type BattleOutcome } from './BattleView';
+import MistakeDrillSheet from './MistakeDrillSheet';
+import IslandLockScreen from './IslandLockScreen';
+import { ResultSheet } from './ResultSheet';
+import type { VocabQuestion, VocabRpgReward, VocabRpgStageDef } from '../../utils/vocabRpg/types';
+
+type View = 'map' | 'shop' | 'battle';
+
+interface BattleSession {
+  stage: VocabRpgStageDef;
+  questions: VocabQuestion[];
+}
+
+interface ResultState {
+  outcome: BattleOutcome;
+  stage: VocabRpgStageDef;
+  drillQuestions: VocabQuestion[];
+}
+
+/** 單字冒險島主頁：章節地圖 → 茶屋／戰鬥 → 結算與錯題特訓。 */
+export default function VocabRpgIslandPage() {
+  const router = useRouter();
+  const { t, lang } = useVocabRpgText();
+  const theme = useVocabRpgTheme();
+  const { save, update, buyItem, equipItem } = useVocabRpgSave();
+  const { progress, addCoins, spendCoins, markQuiz } = useProgress();
+  const [view, setView] = useState<View>('map');
+  const [session, setSession] = useState<BattleSession | null>(null);
+  const [result, setResult] = useState<ResultState | null>(null);
+  const [drillOpen, setDrillOpen] = useState(false);
+  const [pendingReward, setPendingReward] = useState<VocabRpgReward | null>(null);
+  const [unlocked, setUnlocked] = useState(false);
+
+  useEffect(() => {
+    // 站長可用 ?rpg_preview=KOUICHI2026 直接進站，解鎖狀態會寫入 localStorage。
+    applyAdminUnlock(resolveAdminUnlock({ stored: null, search: window.location.search }));
+    setUnlocked(readAdminUnlock());
+  }, []);
+
+  const glossary = React.useMemo(() => Object.fromEntries(VOCAB_LOW_CH1.map((word) => [
+    word.id,
+    { reading: word.reading, meaning: meaningText(word, lang) },
+  ])), [lang]);
+
+  const startStage = useCallback((stageId: string) => {
+    const stage = findStageDef(stageId);
+    if (!stage) return;
+    let targets = stageWords(stage);
+    if (stage.kind === 'review') {
+      const wrongIds = wrongWordIdsOf(save);
+      targets = VOCAB_LOW_CH1.filter((word) => wrongIds.includes(word.id));
+      if (targets.length === 0) return;
+    }
+    const questions = generateQuestions({ stage, pool: VOCAB_LOW_CH1, targetWords: targets, locale: lang });
+    setSession({ stage, questions });
+    setResult(null);
+    setView('battle');
+  }, [lang, save]);
+
+  const finishBattle = (outcome: BattleOutcome) => {
+    if (!session) return;
+    addCoins(outcome.reward.gold);
+    const purifiedDuringReview = session.stage.kind === 'review'
+      ? session.questions
+        .map((question) => question.wordId)
+        .filter((wordId) => !outcome.wrongWordIds.includes(wordId))
+      : [];
+    update((current) => {
+      const withNewMistakes = withWrongWords(current, CHAPTER_1_ID, outcome.wrongWordIds);
+      // 錯題淨化戰答對的單字會從錯題清單移除，代表這次真的記住了。
+      return purifiedDuringReview.length > 0
+        ? withoutWrongWords(withNewMistakes, CHAPTER_1_ID, purifiedDuringReview)
+        : withNewMistakes;
+    });
+    if (outcome.kind === 'victory') {
+      update((current) => ({
+        ...current,
+        clearedStages: {
+          ...current.clearedStages,
+          [session.stage.id]: Math.max(current.clearedStages[session.stage.id] ?? 0, outcome.reward.stars),
+        },
+      }));
+    } else if (outcome.pendingReward) {
+      setPendingReward(outcome.pendingReward);
+    }
+    if (outcome.lanternSync && outcome.wrongWordIds.length > 0) {
+      outcome.wrongWordIds.forEach((wordId) => markQuiz(`vocab-rpg:${wordId}`, false, 'vocab-rpg-island'));
+    }
+    const drillWords = VOCAB_LOW_CH1.filter((word) => outcome.wrongWordIds.includes(word.id));
+    const drillQuestions = outcome.kind === 'retreat' && drillWords.length > 0
+      ? generateQuestions({ stage: CHAPTER_1_REVIEW, pool: VOCAB_LOW_CH1, targetWords: drillWords, locale: lang, seed: 'drill' })
+      : [];
+    setResult({ outcome, stage: session.stage, drillQuestions });
+    setSession(null);
+    setView('map');
+  };
+
+  const closeResult = () => {
+    setResult(null);
+    setDrillOpen(false);
+  };
+
+  const completeDrill = (allCorrect: boolean) => {
+    if (allCorrect && pendingReward) addCoins(pendingReward.gold);
+    setPendingReward(null);
+    closeResult();
+  };
+
+  const exitPreview = () => {
+    lockAdminState();
+    router.push('/');
+  };
+
+  if (!unlocked) {
+    return <IslandLockScreen t={t} onUnlocked={() => setUnlocked(true)} />;
+  }
+
+  return (
+    <div className="vrpg-shell">
+      <button type="button" className="vrpg-admin-badge" onClick={exitPreview}>
+        {t('vrpg.admin.previewBadge')} · {t('vrpg.admin.exitPreview')}
+      </button>
+
+      {view === 'map' ? (
+        <ChapterMapView
+          t={t}
+          theme={theme}
+          save={save}
+          gold={progress.coins}
+          onSelectStage={startStage}
+          onOpenShop={() => setView('shop')}
+          onExit={() => router.push('/')}
+        />
+      ) : null}
+
+      {view === 'shop' ? (
+        <TeaShopView
+          t={t}
+          theme={theme}
+          save={save}
+          gold={progress.coins}
+          appearance={progress.appearance}
+          onBuy={(itemId) => {
+            const item = findVocabRpgItem(itemId);
+            if (!item) return;
+            if (!spendCoins(item.price)) return;
+            buyItem(itemId);
+          }}
+          onEquip={equipItem}
+          onClose={() => setView('map')}
+        />
+      ) : null}
+
+      {view === 'battle' && session ? (
+        <BattleView
+          t={t}
+          theme={theme}
+          stage={session.stage}
+          setup={resolveBattleSetup({
+            weaponId: save.equippedWeapon,
+            talismanId: save.equippedTalisman,
+          }, session.stage.enemyHp)}
+          questions={session.questions}
+          appearance={progress.appearance}
+          gaugeVariant={WEAPON_GAUGE_VARIANT[save.equippedWeapon] ?? 'magatama'}
+          gold={progress.coins}
+          daifukuCount={save.consumables.matcha_daifuku ?? 0}
+          showFurigana={showsFurigana(save) && session.stage.kind !== 'boss'}
+          glossary={glossary}
+          onSpendGold={(amount) => spendCoins(amount)}
+          onConsumeDaifuku={() => update((current) => {
+            const count = current.consumables.matcha_daifuku ?? 0;
+            const next = { ...current.consumables };
+            if (count <= 1) delete next.matcha_daifuku;
+            else next.matcha_daifuku = count - 1;
+            return { ...current, consumables: next };
+          })}
+          onFinish={finishBattle}
+        />
+      ) : null}
+
+      {result && !drillOpen ? (
+        <ResultSheet
+          t={t}
+          title={result.outcome.kind === 'victory'
+            ? `${t('vrpg.result.victoryTitle')}${result.stage.id === CHAPTER_1_BOSS.id ? ` · ${t('vrpg.result.bossCleared')}` : ''}`
+            : t('vrpg.result.retreatDone')}
+          description={result.outcome.reward.perfect ? t('vrpg.result.perfect') : undefined}
+          stats={[
+            { label: t('vrpg.result.gold'), value: `${result.outcome.reward.gold}` },
+            { label: t('vrpg.result.exp'), value: `${result.outcome.reward.exp}` },
+            { label: t('vrpg.result.stars'), value: t('vrpg.map.stars', { count: result.outcome.reward.stars }) },
+          ]}
+          wrongWords={result.outcome.wrongWordIds.map((wordId) => {
+            const word = VOCAB_LOW_CH1.find((entry) => entry.id === wordId);
+            return { word: word?.word ?? wordId, meaning: word ? meaningText(word, lang) : '' };
+          })}
+          actions={[
+            result.drillQuestions.length > 0
+              ? { label: t('vrpg.result.quickDrill'), onClick: () => setDrillOpen(true), variant: 'primary' as const }
+              : { label: t('vrpg.result.nextStage'), onClick: () => { const next = nextStageId(save); closeResult(); startStage(next); }, variant: 'primary' as const },
+            { label: t('vrpg.result.backToMap'), onClick: closeResult },
+          ]}
+        />
+      ) : null}
+
+      {result && drillOpen && result.drillQuestions.length > 0 ? (
+        <MistakeDrillSheet
+          t={t}
+          questions={result.drillQuestions}
+          onComplete={completeDrill}
+          onSkip={() => { setPendingReward(null); closeResult(); }}
+        />
+      ) : null}
+    </div>
+  );
+}

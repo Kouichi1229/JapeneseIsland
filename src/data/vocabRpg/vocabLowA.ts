@@ -1,0 +1,61 @@
+import type { RawVocabRow } from './types';
+
+/**
+ * 第一章前半：N5 生活名詞與動詞（第 1～50 詞）。
+ *
+ * 每列為 `[表記, 讀音, 英文釋義, 繁中釋義, 日文例句, 中文例句, 英文例句]`。
+ * 日文例句一律包含表記本身，填空題才能穩定挖空；動詞使用ます形時，
+ * 出題器會自動退回「選字義」題型（見 questionGenerator）。
+ */
+export const N5_WORDS_A: readonly RawVocabRow[] = [
+  ['私', 'わたし', 'I; me', '我', '私は学生です。', '我是學生。', 'I am a student.'],
+  ['人', 'ひと', 'person', '人', 'あの人は先生です。', '那個人是老師。', 'That person is a teacher.'],
+  ['友達', 'ともだち', 'friend', '朋友', '友達と映画を見ます。', '我和朋友看電影。', 'I watch a movie with a friend.'],
+  ['家族', 'かぞく', 'family', '家人', '家族は四人です。', '我家有四個人。', 'My family has four people.'],
+  ['先生', 'せんせい', 'teacher', '老師', '先生に質問します。', '我向老師提問。', 'I ask the teacher a question.'],
+  ['学生', 'がくせい', 'student', '學生', '私は大学の学生です。', '我是大學的學生。', 'I am a university student.'],
+  ['学校', 'がっこう', 'school', '學校', '毎日学校へ行きます。', '我每天去學校。', 'I go to school every day.'],
+  ['会社', 'かいしゃ', 'company', '公司', '父は会社で働きます。', '父親在公司工作。', 'My father works at a company.'],
+  ['国', 'くに', 'country', '國家', 'どこの国から来ましたか。', '你來自哪個國家？', 'Which country are you from?'],
+  ['日本', 'にほん', 'Japan', '日本', '日本は島の国です。', '日本是島國。', 'Japan is an island country.'],
+  ['時間', 'じかん', 'time', '時間', '時間がありません。', '沒有時間。', 'There is no time.'],
+  ['今日', 'きょう', 'today', '今天', '今日は寒いです。', '今天很冷。', 'It is cold today.'],
+  ['明日', 'あした', 'tomorrow', '明天', '明日は休みです。', '明天放假。', 'Tomorrow is a day off.'],
+  ['昨日', 'きのう', 'yesterday', '昨天', '昨日雨が降りました。', '昨天下雨了。', 'It rained yesterday.'],
+  ['朝', 'あさ', 'morning', '早上', '朝ご飯を作ります。', '我做早餐。', 'I make breakfast.'],
+  ['昼', 'ひる', 'noon; daytime', '中午', '昼はパンを食べます。', '中午吃麵包。', 'I eat bread at noon.'],
+  ['夜', 'よる', 'night', '晚上', '夜は静かです。', '晚上很安靜。', 'The night is quiet.'],
+  ['毎日', 'まいにち', 'every day', '每天', '毎日日本語を勉強します。', '我每天學日文。', 'I study Japanese every day.'],
+  ['水', 'みず', 'water', '水', '水を一杯ください。', '請給我一杯水。', 'One glass of water, please.'],
+  ['お茶', 'おちゃ', 'tea', '茶', 'お茶を飲みます。', '我喝茶。', 'I drink tea.'],
+  ['ご飯', 'ごはん', 'rice; meal', '飯', 'ご飯はもう食べました。', '我已經吃過飯了。', 'I already ate.'],
+  ['肉', 'にく', 'meat', '肉', '肉が好きです。', '我喜歡肉。', 'I like meat.'],
+  ['魚', 'さかな', 'fish', '魚', '魚を焼きます。', '我烤魚。', 'I grill fish.'],
+  ['野菜', 'やさい', 'vegetable', '蔬菜', '野菜をたくさん食べます。', '我吃很多蔬菜。', 'I eat lots of vegetables.'],
+  ['果物', 'くだもの', 'fruit', '水果', '果物は体にいいです。', '水果對身體好。', 'Fruit is good for you.'],
+  ['卵', 'たまご', 'egg', '蛋', '卵を二つ買います。', '我買兩顆蛋。', 'I buy two eggs.'],
+  ['牛乳', 'ぎゅうにゅう', 'milk', '牛奶', '牛乳を飲みます。', '我喝牛奶。', 'I drink milk.'],
+  ['パン', 'ぱん', 'bread', '麵包', '朝はパンと卵です。', '早餐是麵包和蛋。', 'Breakfast is bread and eggs.'],
+  ['食べる', 'たべる', 'to eat', '吃', '家族とご飯を食べる。', '和家人一起吃飯。', 'I eat with my family.'],
+  ['飲む', 'のむ', 'to drink', '喝', 'コーヒーを飲む。', '喝咖啡。', 'I drink coffee.'],
+  ['見る', 'みる', 'to see; to watch', '看', 'テレビを見る。', '看電視。', 'I watch TV.'],
+  ['聞く', 'きく', 'to listen; to ask', '聽；問', '音楽を聞く。', '聽音樂。', 'I listen to music.'],
+  ['話す', 'はなす', 'to speak', '說話', '日本語で話す。', '用日文說話。', 'I speak in Japanese.'],
+  ['読む', 'よむ', 'to read', '讀', '本を読む。', '讀書。', 'I read a book.'],
+  ['書く', 'かく', 'to write', '寫', '手紙を書く。', '寫信。', 'I write a letter.'],
+  ['買う', 'かう', 'to buy', '買', '野菜を買う。', '買蔬菜。', 'I buy vegetables.'],
+  ['行く', 'いく', 'to go', '去', '学校へ行く。', '去學校。', 'I go to school.'],
+  ['来る', 'くる', 'to come', '來', '友達が来る。', '朋友要來。', 'A friend comes.'],
+  ['帰る', 'かえる', 'to go home', '回家', '六時に帰る。', '六點回家。', 'I go home at six.'],
+  ['起きる', 'おきる', 'to get up', '起床', '七時に起きる。', '七點起床。', 'I get up at seven.'],
+  ['寝る', 'ねる', 'to sleep', '睡覺', '十一時に寝る。', '十一點睡覺。', 'I sleep at eleven.'],
+  ['働く', 'はたらく', 'to work', '工作', '銀行で働く。', '在銀行工作。', 'I work at a bank.'],
+  ['休む', 'やすむ', 'to rest', '休息', '少し休む。', '休息一下。', 'I rest a little.'],
+  ['勉強', 'べんきょう', 'study', '讀書', '日本語を勉強します。', '我學日文。', 'I study Japanese.'],
+  ['仕事', 'しごと', 'work; job', '工作', '仕事は忙しいです。', '工作很忙。', 'Work is busy.'],
+  ['部屋', 'へや', 'room', '房間', '部屋が広いです。', '房間很寬。', 'The room is spacious.'],
+  ['家', 'いえ', 'house; home', '家', '家に猫がいます。', '家裡有貓。', 'There is a cat at home.'],
+  ['店', 'みせ', 'shop', '店', 'あの店は安いです。', '那家店很便宜。', 'That shop is cheap.'],
+  ['駅', 'えき', 'station', '車站', '駅で待ちます。', '在車站等。', 'I wait at the station.'],
+  ['電車', 'でんしゃ', 'train', '電車', '電車で行きます。', '搭電車去。', 'I go by train.'],
+];
