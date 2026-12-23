@@ -17,6 +17,11 @@ const HAN = /[\u3400-\u9fff]/;
 const CJK_PUNCT = /[、。「」『』（）：；！？]/;
 const t = (key: string, vars?: Record<string, string | number>) => vocabRpgT('en', key, vars);
 
+function assertNoChineseOutsideJapanese(html: string, label: string) {
+  const stripped = html.replace(/<([a-z0-9]+)[^>]*lang="ja"[^>]*>[\s\S]*?<\/\1>/gi, ' ');
+  assertNoChinese(stripped, label);
+}
+
 function assertNoChinese(html: string, label: string) {
   // SVG 內部是程式碼美術（例如御幣上的「吉」字形），屬於圖案而非介面文案，先剔除再檢查。
   const text = html.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ');
@@ -24,13 +29,13 @@ function assertNoChinese(html: string, label: string) {
   expect(CJK_PUNCT.test(text), `${label} 仍殘留中文標點：${text.slice(0, 240)}`).toBe(false);
 }
 
-const meaningQuestion: VocabQuestion = {
+const readingQuestion: VocabQuestion = {
   id: 'ui-1',
-  kind: 'meaning',
-  wordId: 'n5-001',
-  prompt: 'パン',
-  options: ['bread', 'water', 'rice', 'tea'],
-  answer: 'bread',
+  kind: 'reading',
+  wordId: 'n5-019',
+  prompt: '水',
+  options: ['みず', 'かぜ', 'そら', 'うみ'],
+  answer: 'みず',
   answerIndex: 0,
   timeLimitMs: 0,
 };
@@ -38,17 +43,18 @@ const meaningQuestion: VocabQuestion = {
 describe('英文模式的介面零中文殘留（伺服器端渲染檢查）', () => {
   it('題目卡與選項', () => {
     const html = renderToStaticMarkup(React.createElement('div', null,
-      React.createElement(QuestionCard, { t, question: meaningQuestion }),
+      React.createElement(QuestionCard, { t, question: readingQuestion }),
       React.createElement(OptionsGrid, {
-        options: meaningQuestion.options,
+        options: readingQuestion.options,
         revealed: true,
-        answer: 'bread',
-        chosen: 'water',
+        answer: 'みず',
+        chosen: 'かぜ',
         onPick: () => {},
       }),
     ));
-    assertNoChinese(html, 'QuestionCard/OptionsGrid');
-    expect(html).toContain('bread');
+    assertNoChineseOutsideJapanese(html, 'QuestionCard/OptionsGrid');
+    expect(html).toContain('みず');
+    expect(html).toContain('水');
   });
 
   it('血條與奧義蓄力條', () => {

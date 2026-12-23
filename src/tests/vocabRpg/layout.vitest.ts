@@ -42,8 +42,8 @@ describe('全平台寬幅舞台（靜態樣式檢查）', () => {
     expect(CSS).toMatch(/\.vrpg-battle\{[^}]*margin:0 auto/);
   });
 
-  it('上半戰場佔 50dvh 且寬度滿幅，下半操作面板自動填滿剩餘高度', () => {
-    expect(CSS).toMatch(/\.vrpg-stage\{[^}]*flex:0 0 50dvh/);
+  it('上半戰場佔 52dvh 且寬度滿幅，下半操作面板自動填滿剩餘高度', () => {
+    expect(CSS).toMatch(/\.vrpg-stage\{[^}]*flex:0 0 52dvh/);
     expect(CSS).toMatch(/\.vrpg-stage\{[^}]*min-height:0/);
     expect(CSS).toMatch(/\.vrpg-control-panel\{[^}]*flex:1/);
     expect(CSS).toMatch(/\.vrpg-control-panel\{[^}]*min-height:0/);
@@ -67,17 +67,17 @@ describe('全平台寬幅舞台（靜態樣式檢查）', () => {
     expect(CSS).toMatch(/\.vrpg-ultimate-btn\{[^}]*transform:rotate\(-2deg\)/);
   });
 
-  it('妖怪立繪固定在戰場右側，並保留進場煙霧與命中震動', () => {
-    expect(CSS).toMatch(/\.vrpg-yokai-wrap\{[^}]*position:absolute[^}]*right:/);
-    expect(CSS).toMatch(/\.vrpg-yokai-wrap::before/);
-    expect(CSS).toMatch(/\.vrpg-yokai-body\.hit\{[^}]*animation:vrpg-yokai-shake/);
+  it('扁平 2D 妖怪立牌與 DOM 光球特效樣式已全部移除', () => {
+    expect(CSS).not.toContain('.vrpg-yokai-wrap');
+    expect(CSS).not.toContain('.vrpg-spirit-orb');
+    expect(CSS).not.toContain('@keyframes vrpg-orb-fly');
   });
 
-  it('言靈光球從左側飛越整個寬幅舞台命中右側妖怪', () => {
-    const orb = CSS.slice(CSS.indexOf('@keyframes vrpg-orb-fly'), CSS.indexOf('@keyframes vrpg-hit-ring'));
-    expect(orb).toContain('left:18%');
-    expect(orb).toContain('left:76%');
-    expect(CSS).toMatch(/\.vrpg-hit-burst\{[^}]*left:76%/);
+  it('言靈光球改由 3D 場景演出，只保留答錯暈影', () => {
+    const fx = read('src/components/vocabRpg/BattleFx.tsx');
+    expect(fx).toContain('wrongPulse');
+    expect(fx).not.toContain('vrpg-spirit-orb');
+    expect(read('src/components/vocabRpg/BattleActors.tsx')).toContain('createBattleProjectile');
   });
 
   it('結算與復活使用底部抽屜，最高 75dvh 且按鈕固定底部', () => {
@@ -88,7 +88,7 @@ describe('全平台寬幅舞台（靜態樣式檢查）', () => {
 
   it('768px 以上不再切成左右雙欄，仍維持同一寬幅舞台', () => {
     const desktop = CSS.slice(CSS.indexOf('@media (min-width:768px)'));
-    expect(desktop).toContain('flex-basis:50dvh');
+    expect(desktop).toContain('flex-basis:52dvh');
     expect(desktop).not.toContain('grid-template-columns:1fr 1fr');
   });
 
@@ -112,12 +112,20 @@ describe('戰鬥操作與寬幅舞台元件', () => {
     expect(options).toContain('onClick={() => onPick(option, index)}');
   });
 
-  it('上半戰場由 3D 玩家、右側 SVG 妖怪與 DOM 特效層組成', () => {
+  it('上半戰場由 3D 玩家、3D 妖怪與 DOM 傷害層組成', () => {
     const stage = read('src/components/vocabRpg/BattleStage.tsx');
     expect(stage).toContain('BattleStageCanvas');
-    expect(stage).toContain('YokaiIllustration');
+    expect(stage).toContain('enemyId');
     expect(stage).toContain('BattleFx');
-    expect(stage).toContain('shieldsLeft');
+    expect(stage).toContain('damagePopups');
+  });
+
+  it('題目大字 text-4xl、選項 h-14 與 text-xl font-bold', () => {
+    const card = read('src/components/vocabRpg/QuestionCard.tsx');
+    expect(card).toContain('text-4xl');
+    const options = read('src/components/vocabRpg/OptionsGrid.tsx');
+    expect(options).toContain('h-14');
+    expect(options).toContain('text-xl font-bold');
   });
 });
 

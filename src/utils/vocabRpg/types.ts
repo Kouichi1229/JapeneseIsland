@@ -49,16 +49,14 @@ export interface VocabRpgItemDef {
   showsFurigana?: boolean;
 }
 
-export type VocabQuestionKind = 'meaning' | 'reading' | 'example' | 'boss_reverse';
+export type VocabQuestionKind = 'reading' | 'kanji_reverse' | 'example';
 
 export interface VocabQuestion {
   id: string;
   kind: VocabQuestionKind;
   wordId: string;
-  /** 題幹主字（單字或釋義）。 */
+  /** 題幹主字（純日語：漢字、假名或挖空例句）。 */
   prompt: string;
-  /** 補充提示（Boss 戰的釋義、例句填空的句子）。 */
-  promptSub?: string;
   /** 例句填空題的完整日文句子（含空格符號）。 */
   sentence?: string;
   options: string[];
