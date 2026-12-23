@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import CharacterModel from '../world/CharacterModel';
@@ -8,15 +8,19 @@ import type { CharacterAppearance } from '../../types';
 import { createBattleStage3D } from './art/BattleStage3D';
 import { createYokai3D, YOKAI_SCALE, type YokaiId, type YokaiMood } from './art/Yokai3D';
 import { createBattleProjectile } from './art/battle/BattleProjectile3D';
+import { createBattleWeapon } from './art/battle/WeaponProps3D';
+import { createSweatEmote, createYokaiEmote } from './art/battle/CombatEmotes3D';
 import type { VocabRpgTheme } from '../../utils/vocabRpg/types';
 
 interface BattleActorsProps {
   theme: VocabRpgTheme;
   enemyId: YokaiId;
   appearance: CharacterAppearance;
+  weaponId: string;
   attackPulse: number;
   hitPulse: number;
   ultimatePulse: number;
+  wrongPulse: number;
   playerDefeated: boolean;
   enemyDefeated: boolean;
 }
@@ -37,60 +41,92 @@ function useGroupCleanup(group: THREE.Group | null) {
   }, [group]);
 }
 
-/** 玩家小人：背向鏡頭的 3/4 角，答對時原地舉起 3D 法器發射言靈球。 */
+const PLAYER_SCALE = 1.08;
+/** 角色模型尚未載入時，以右手約略位置作為法器掛載的後備。 */
+const REST_HAND = new THREE.Vector3(-0.58, 0.88, 0.16);
+
+/** 玩家小人：背向鏡頭的 3/4 角，右手掛載當前法器，答對時高舉法器發射言靈球。 */
 function PlayerActor({
   anchor,
   facing,
   appearance,
+  weaponId,
+  theme,
   attackPulse,
+  wrongPulse,
   playerDefeated,
+  muzzleRef,
 }: {
   anchor: THREE.Vector3;
   facing: number;
   appearance: CharacterAppearance;
+  weaponId: string;
+  theme: VocabRpgTheme;
   attackPulse: number;
+  wrongPulse: number;
   playerDefeated: boolean;
+  muzzleRef: MutableRefObject<THREE.Vector3>;
 }) {
   const group = useRef<THREE.Group>(null);
-  const wand = useRef<THREE.Group>(null);
+  const handAnchor = useRef<THREE.Group>(null);
+  const handPoint = useRef<THREE.Vector3 | null>(null);
+  const armLift = useRef(0);
   const startedAt = useRef(-10);
   const seen = useRef(attackPulse);
+  const seenWrong = useRef(wrongPulse);
+  const weapon = useMemo(() => createBattleWeapon(weaponId, theme), [weaponId, theme]);
+  const sweat = useMemo(() => createSweatEmote(), []);
+  useGroupCleanup(weapon.group);
+  useGroupCleanup(sweat.group);
 
   useFrame(({ clock }) => {
+    const time = clock.elapsedTime;
     if (attackPulse !== seen.current) {
       seen.current = attackPulse;
-      startedAt.current = clock.elapsedTime;
+      startedAt.current = time;
     }
-    const elapsed = clock.elapsedTime - startedAt.current;
+    if (wrongPulse !== seenWrong.current) {
+      seenWrong.current = wrongPulse;
+      sweat.trigger(time);
+    }
+    const elapsed = time - startedAt.current;
     const cast = elapsed >= 0 && elapsed < 0.55 ? Math.sin((elapsed / 0.55) * Math.PI) : 0;
+    armLift.current = cast;
     if (group.current) {
       group.current.position.y = playerDefeated ? -0.18 : cast * 0.05;
       group.current.rotation.z = -cast * 0.06;
     }
-    if (wand.current) {
-      wand.current.rotation.z = -0.35 - cast * 1.15;
-      wand.current.position.y = 0.95 + cast * 0.18;
+    weapon.update(time, cast);
+    sweat.update(time);
+
+    const mount = handAnchor.current;
+    if (mount) {
+      const hand = handPoint.current ?? REST_HAND;
+      mount.position.set(hand.x * PLAYER_SCALE, hand.y * PLAYER_SCALE, hand.z * PLAYER_SCALE + 0.02);
+      mount.rotation.z = 0.44 - cast * 0.2;
+      mount.rotation.x = -cast * 0.12;
+      mount.updateWorldMatrix(true, false);
+      muzzleRef.current.copy(weapon.muzzle).applyMatrix4(mount.matrixWorld);
     }
   });
 
   return (
     <group ref={group} position={[anchor.x, anchor.y, anchor.z]} rotation={[0, facing, 0]}>
       <Suspense fallback={null}>
-        <CharacterModel appearance={appearance} scale={1.08} pose={playerDefeated ? 'sit' : 'none'} />
+        <CharacterModel
+          appearance={appearance}
+          scale={PLAYER_SCALE}
+          pose={playerDefeated ? 'sit' : 'none'}
+          battleStance
+          rightArmLiftRef={armLift}
+          rightHandRef={handPoint}
+        />
       </Suspense>
-      <group ref={wand} position={[0.34, 0.95, 0.18]} rotation={[0, 0, -0.35]}>
-        <mesh castShadow position={[0, 0.32, 0]}>
-          <cylinderGeometry args={[0.022, 0.03, 0.86, 8]} />
-          <meshStandardMaterial color={0x7c3f1d} roughness={0.6} />
-        </mesh>
-        <mesh castShadow position={[0, 0.78, 0]}>
-          <sphereGeometry args={[0.075, 14, 12]} />
-          <meshStandardMaterial color={0xf2c14e} emissive={0xf59e0b} emissiveIntensity={0.9} roughness={0.3} />
-        </mesh>
-        <mesh position={[0, 0.92, 0]}>
-          <coneGeometry args={[0.1, 0.28, 6]} />
-          <meshStandardMaterial color={0xfff7d6} emissive={0xfbbf24} emissiveIntensity={0.6} roughness={0.5} />
-        </mesh>
+      <group ref={handAnchor} name="rightHandAnchor" position={[-0.63, 0.97, 0.19]} rotation={[0, 0, 0.44]}>
+        <primitive object={weapon.group} />
+      </group>
+      <group position={[-0.42, 1.5, 0.02]}>
+        <primitive object={sweat.group} />
       </group>
     </group>
   );
@@ -111,10 +147,12 @@ function YokaiActor({
   enemyDefeated: boolean;
 }) {
   const model = useMemo(() => createYokai3D(enemyId), [enemyId]);
+  const emote = useMemo(() => createYokaiEmote(enemyId), [enemyId]);
   const mood = useRef<YokaiMood>('idle');
   const hitAt = useRef(-10);
   const seen = useRef(hitPulse);
   useGroupCleanup(model.group);
+  useGroupCleanup(emote.group);
 
   useFrame(({ clock }) => {
     const elapsed = clock.elapsedTime;
@@ -126,11 +164,13 @@ function YokaiActor({
     else if (elapsed - hitAt.current < 0.45) mood.current = 'hit';
     else mood.current = 'idle';
     model.update(elapsed, mood.current);
+    emote.update(elapsed, enemyDefeated || elapsed - hitAt.current < 0.95);
   });
 
   return (
     <group position={[anchor.x, anchor.y, anchor.z]} rotation={[0, facing, 0]} scale={YOKAI_SCALE[enemyId]}>
       <primitive object={model.group} />
+      <primitive object={emote.group} />
     </group>
   );
 }
@@ -140,9 +180,11 @@ export function BattleActors({
   theme,
   enemyId,
   appearance,
+  weaponId,
   attackPulse,
   hitPulse,
   ultimatePulse,
+  wrongPulse,
   playerDefeated,
   enemyDefeated,
 }: BattleActorsProps) {
@@ -153,6 +195,7 @@ export function BattleActors({
 
   const seen = useRef({ attack: attackPulse, hit: hitPulse, ultimate: ultimatePulse });
   const pending = useRef<{ at: number; ultimate: boolean } | null>(null);
+  const muzzle = useRef(new THREE.Vector3(-1.05, 1.35, 1.6));
 
   const playerFacing = useMemo(() => Math.atan2(
     stage.enemyAnchor.x - stage.playerAnchor.x,
@@ -171,11 +214,11 @@ export function BattleActors({
     if (ultimatePulse !== seen.current.ultimate) {
       seen.current.ultimate = ultimatePulse;
       ultimateNow = true;
-      projectile.launch(true);
+      projectile.launch(true, muzzle.current);
     }
     if (attackPulse !== seen.current.attack) {
       seen.current.attack = attackPulse;
-      if (!ultimateNow) projectile.launch(false);
+      if (!ultimateNow) projectile.launch(false, muzzle.current);
     }
     if (hitPulse !== seen.current.hit) {
       seen.current.hit = hitPulse;
@@ -195,8 +238,12 @@ export function BattleActors({
         anchor={stage.playerAnchor}
         facing={playerFacing}
         appearance={appearance}
+        weaponId={weaponId}
+        theme={theme}
         attackPulse={attackPulse}
+        wrongPulse={wrongPulse}
         playerDefeated={playerDefeated}
+        muzzleRef={muzzle}
       />
       <YokaiActor
         anchor={stage.enemyAnchor}

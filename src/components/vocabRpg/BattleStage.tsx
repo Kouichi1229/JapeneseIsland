@@ -21,6 +21,7 @@ export interface BattleStageProps {
   enemyId: VocabRpgStageDef['enemyId'];
   enemyName: string;
   appearance: CharacterAppearance;
+  weaponId: string;
   playerHp: number;
   playerMaxHp: number;
   enemyHp: number;
@@ -40,6 +41,7 @@ export function BattleStage({
   enemyId,
   enemyName,
   appearance,
+  weaponId,
   playerHp,
   playerMaxHp,
   enemyHp,
@@ -66,9 +68,11 @@ export function BattleStage({
           theme={theme}
           enemyId={enemyId}
           appearance={appearance}
+          weaponId={weaponId}
           attackPulse={attackPulse}
           hitPulse={hitPulse}
           ultimatePulse={ultimatePulse}
+          wrongPulse={wrongPulse}
           playerDefeated={status === 'defeated'}
           enemyDefeated={status === 'victory'}
         />

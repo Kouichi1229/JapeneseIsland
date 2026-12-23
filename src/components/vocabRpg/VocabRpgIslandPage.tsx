@@ -180,6 +180,7 @@ export default function VocabRpgIslandPage() {
           }, session.stage.enemyHp)}
           questions={session.questions}
           appearance={progress.appearance}
+          weaponId={save.equippedWeapon}
           gaugeVariant={WEAPON_GAUGE_VARIANT[save.equippedWeapon] ?? 'magatama'}
           gold={progress.coins}
           daifukuCount={save.consumables.matcha_daifuku ?? 0}

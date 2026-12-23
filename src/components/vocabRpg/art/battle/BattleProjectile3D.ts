@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 export interface BattleProjectileRig {
   group: THREE.Group;
-  launch: (ultimate: boolean) => void;
+  launch: (ultimate: boolean, origin?: THREE.Vector3) => void;
   burst: (ultimate: boolean) => void;
   update: (elapsed: number) => void;
 }
@@ -13,12 +13,12 @@ const ARC = new THREE.Vector3(0.25, 2.15, 0.15);
 const TRAIL_COUNT = 7;
 const PARTICLE_COUNT = 22;
 
-function quadratic(t: number, target: THREE.Vector3) {
+function quadratic(t: number, target: THREE.Vector3, start: THREE.Vector3) {
   const inverse = 1 - t;
   target.set(
-    inverse * inverse * START.x + 2 * inverse * t * ARC.x + t * t * END.x,
-    inverse * inverse * START.y + 2 * inverse * t * ARC.y + t * t * END.y,
-    inverse * inverse * START.z + 2 * inverse * t * ARC.z + t * t * END.z,
+    inverse * inverse * start.x + 2 * inverse * t * ARC.x + t * t * END.x,
+    inverse * inverse * start.y + 2 * inverse * t * ARC.y + t * t * END.y,
+    inverse * inverse * start.z + 2 * inverse * t * ARC.z + t * t * END.z,
   );
   return target;
 }
@@ -77,8 +77,11 @@ export function createBattleProjectile(): BattleProjectileRig {
   let startedAt = -1;
   let duration = 0.55;
   let ultimateRun = false;
+  const origin = START.clone();
 
-  const launch = (ultimate: boolean) => {
+  const launch = (ultimate: boolean, launchOrigin?: THREE.Vector3) => {
+    if (launchOrigin) origin.copy(launchOrigin);
+    else origin.copy(START);
     startedAt = -1;
     ultimateRun = ultimate;
     duration = ultimate ? 0.78 : 0.55;
@@ -109,12 +112,12 @@ export function createBattleProjectile(): BattleProjectileRig {
         trail.forEach((puff) => { puff.visible = false; });
         startedAt = -1;
       } else {
-        quadratic(t, orb.position);
+        quadratic(t, orb.position, origin);
         orb.rotation.y = elapsed * 9;
         orb.rotation.z = elapsed * 5;
         trail.forEach((puff, index) => {
           const lag = Math.max(0, t - (index + 1) * 0.045);
-          quadratic(lag, puff.position);
+          quadratic(lag, puff.position, origin);
           puff.scale.setScalar((1 - index / TRAIL_COUNT) * (ultimateRun ? 1.6 : 1));
         });
       }

@@ -37,6 +37,7 @@ export interface BattleViewProps {
   setup: VocabRpgBattleSetup;
   questions: VocabQuestion[];
   appearance: CharacterAppearance;
+  weaponId: string;
   gaugeVariant: WeaponVisualVariant;
   gold: number;
   daifukuCount: number;
@@ -62,6 +63,7 @@ export const BattleView: React.FC<BattleViewProps> = ({
   setup,
   questions,
   appearance,
+  weaponId,
   gaugeVariant,
   gold,
   daifukuCount,
@@ -171,6 +173,7 @@ export const BattleView: React.FC<BattleViewProps> = ({
         enemyId={stage.enemyId}
         enemyName={enemyName}
         appearance={appearance}
+        weaponId={weaponId}
         playerHp={state.playerHp}
         playerMaxHp={setup.playerMaxHp}
         enemyHp={state.enemyHp}
