@@ -190,4 +190,18 @@ export const vocabRpgEn: Record<string, string> = {
   'vrpg.yokai.chochin': 'Lost Lantern',
   'vrpg.yokai.scroll': 'Hundred-Eye Scroll',
   'vrpg.yokai.scroll_boss': 'Hundred-Eye Scroll',
+
+  // Battle zones & Chapter 2 ancient capital
+  'vrpg.zone.label': 'Choose a battle zone',
+  'vrpg.zone.lowTab': 'Novice Village (N5-N4)',
+  'vrpg.zone.midTab': 'Ancient Capital Trials (N3-N2)',
+  'vrpg.zone.highTab': 'Divine Realm (N1)',
+  'vrpg.zone.comingSoon': 'Coming soon',
+  'vrpg.island.chapter2Name': 'Chapter 2 · Ancient Capital',
+  'vrpg.island.chapter2Level': '100 core N3 words',
+  'vrpg.island.chapter2Desc': 'Wander wooden machiya streets and purify kappa and tengu among red maples and warm stone lanterns.',
+  'vrpg.result.bossClearedMid': 'Great Tengu purified — Chapter 2 complete!',
+  'vrpg.yokai.kappa': 'Kappa Scholar',
+  'vrpg.yokai.tengu': 'Tengu Mask Dancer',
+  'vrpg.yokai.tengu_boss': 'Great Tengu Chief',
 };

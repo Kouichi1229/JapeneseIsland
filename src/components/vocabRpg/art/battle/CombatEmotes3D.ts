@@ -41,6 +41,21 @@ const EMOTE_SPEC: Record<YokaiId, YokaiEmoteSpec> = {
     top: 1.52,
     markColor: 0x2b1b17,
   },
+  kappa: {
+    eyes: [{ x: -0.17, y: 1.34, z: 0.34, radius: 0.1 }, { x: 0.17, y: 1.34, z: 0.34, radius: 0.1 }],
+    top: 1.92,
+    markColor: 0x1b2a1f,
+  },
+  tengu: {
+    eyes: [{ x: -0.2, y: 1.38, z: 0.36, radius: 0.095 }, { x: 0.2, y: 1.38, z: 0.36, radius: 0.095 }],
+    top: 1.98,
+    markColor: 0xf2c14e,
+  },
+  tengu_boss: {
+    eyes: [{ x: -0.2, y: 1.38, z: 0.36, radius: 0.095 }, { x: 0.2, y: 1.38, z: 0.36, radius: 0.095 }],
+    top: 1.98,
+    markColor: 0xf2c14e,
+  },
 };
 
 function starShape(outer: number, inner: number): THREE.Shape {

@@ -6,6 +6,18 @@ import type { VocabRpgWord } from '../../data/vocabRpg/types';
 export type VocabRpgTheme = 'milk-tea' | 'night-sea';
 export type VocabRpgLocaleCode = 'zh' | 'en';
 
+/** 3D 戰場環境：低階神社石陣、中階木造古都町家。 */
+export type BattleEnvironment = 'shrine' | 'town';
+
+export type VocabRpgEnemyId =
+  | 'daruma'
+  | 'tanuki'
+  | 'chochin'
+  | 'scroll_boss'
+  | 'kappa'
+  | 'tengu'
+  | 'tengu_boss';
+
 export type VocabRpgItemId =
   | 'wooden_ema'
   | 'fox_mask'
@@ -153,13 +165,15 @@ export interface VocabRpgStageDef {
   index: number;
   kind: 'stage' | 'boss' | 'review';
   titleKey: string;
-  enemyId: 'daruma' | 'tanuki' | 'chochin' | 'scroll_boss';
+  enemyId: VocabRpgEnemyId;
   enemyHp: number;
   /** 從章節題庫取用的單字範圍 [start, end)。 */
   wordRange: [number, number];
   questionCount: number;
   /** 每題限時（毫秒），Boss 為 8000。 */
   timeLimitMs?: number;
+  /** 戰場環境；未指定時沿用低階神社石陣。 */
+  env?: BattleEnvironment;
 }
 
 export interface VocabRpgSaveData {

@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { createGradientSky } from './SceneAtmosphere3D';
 import { createBattleArena } from './battle/battleArena3D';
 import { createBattleBackdrop } from './battle/battleBackdrop3D';
+import { createBattleTownBackdrop } from './battle/battleTownBackdrop3D';
+import type { BattleEnvironment } from '../../../utils/vocabRpg/types';
 
 /**
  * 3/4 斜角過肩鏡頭（寶可夢式戰鬥視角）：
@@ -47,15 +49,18 @@ export interface BattleStageRig {
   update: (elapsed: number) => void;
 }
 
-/** 和風 3D 戰場：漸層天空、石板地台、多層次山巒與櫻花樹林，全部投射真實陰影。 */
-export function createBattleStage3D(theme: 'milk-tea' | 'night-sea'): BattleStageRig {
+/** 和風 3D 戰場：低階為神社石陣與櫻花林，中階換上木造町家古都街區。 */
+export function createBattleStage3D(
+  theme: 'milk-tea' | 'night-sea',
+  env: BattleEnvironment = 'shrine',
+): BattleStageRig {
   const sceneGroup = new THREE.Group();
   sceneGroup.add(createGradientSky(theme));
 
   const arena = createBattleArena(theme);
   sceneGroup.add(arena.group);
 
-  const backdrop = createBattleBackdrop(theme);
+  const backdrop = env === 'town' ? createBattleTownBackdrop(theme) : createBattleBackdrop(theme);
   sceneGroup.add(backdrop.group);
 
   return {

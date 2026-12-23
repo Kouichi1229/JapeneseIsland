@@ -190,4 +190,18 @@ export const vocabRpgZh: Record<string, string> = {
   'vrpg.yokai.chochin': '迷路提燈',
   'vrpg.yokai.scroll': '百目卷軸',
   'vrpg.yokai.scroll_boss': '百目卷軸',
+
+  // 戰區分頁與第二章古都
+  'vrpg.zone.label': '選擇戰區',
+  'vrpg.zone.lowTab': '低階・新手村（N5–N4）',
+  'vrpg.zone.midTab': '中階・古都試煉（N3–N2）',
+  'vrpg.zone.highTab': '高階・神域挑戰（N1）',
+  'vrpg.zone.comingSoon': '敬請期待',
+  'vrpg.island.chapter2Name': '第二章 · 古都風華',
+  'vrpg.island.chapter2Level': 'N3 核心 100 詞',
+  'vrpg.island.chapter2Desc': '走進木造町家的古都街區，在楓紅與石燈籠之間淨化河童與天狗。',
+  'vrpg.result.bossClearedMid': '大天狗首領已淨化，第二章完成！',
+  'vrpg.yokai.kappa': '河童書生',
+  'vrpg.yokai.tengu': '天狗面具客',
+  'vrpg.yokai.tengu_boss': '大天狗首領',
 };

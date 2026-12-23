@@ -1,15 +1,16 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useProgress } from '../../hooks/useProgress';
 import { VOCAB_LOW_CH1 } from '../../data/vocabRpg/vocabLow';
-import { CHAPTER_1_BOSS, CHAPTER_1_REVIEW, findStageDef, stageWords } from '../../data/vocabRpg/chapters';
+import { VOCAB_MID_N3 } from '../../data/vocabRpg/vocab-mid-n3';
+import { chapterPool, chapterReview, findStageDef, stageWords } from '../../data/vocabRpg/chapters';
 import { findVocabRpgItem, WEAPON_GAUGE_VARIANT } from '../../data/vocabRpg/equipment';
 import { generateQuestions, meaningText } from '../../utils/vocabRpg/questionGenerator';
 import { resolveBattleSetup } from '../../utils/vocabRpg/equipment';
 import { nextStageId, wrongWordIdsOf } from '../../utils/vocabRpg/stageFlow';
-import { CHAPTER_1_ID } from '../../utils/vocabRpg/constants';
+import { CHAPTER_2_ID } from '../../utils/vocabRpg/constants';
 import { applyAdminUnlock, lockAdminState, readAdminUnlock, resolveAdminUnlock } from '../../utils/vocabRpg/adminLock';
 import { withWrongWords, withoutWrongWords } from '../../utils/vocabRpg/storage';
 import { useVocabRpgSave } from './hooks/useVocabRpgSave';
@@ -20,6 +21,7 @@ import BattleView, { type BattleOutcome } from './BattleView';
 import MistakeDrillSheet from './MistakeDrillSheet';
 import IslandLockScreen from './IslandLockScreen';
 import { ResultSheet } from './ResultSheet';
+import type { VocabRpgZoneId } from './zones';
 import type { VocabQuestion, VocabRpgReward, VocabRpgStageDef } from '../../utils/vocabRpg/types';
 
 type View = 'map' | 'shop' | 'battle';
@@ -35,7 +37,7 @@ interface ResultState {
   drillQuestions: VocabQuestion[];
 }
 
-/** 單字冒險島主頁：章節地圖 → 茶屋／戰鬥 → 結算與錯題特訓。 */
+/** 島嶼主頁：戰區分頁 → 章節地圖 → 茶屋／戰鬥 → 結算與錯題特訓。 */
 export default function VocabRpgIslandPage() {
   const router = useRouter();
   const { t, lang } = useVocabRpgText();
@@ -43,6 +45,7 @@ export default function VocabRpgIslandPage() {
   const { save, update, buyItem, equipItem } = useVocabRpgSave();
   const { progress, addCoins, spendCoins, markQuiz } = useProgress();
   const [view, setView] = useState<View>('map');
+  const [zone, setZone] = useState<VocabRpgZoneId>('low');
   const [session, setSession] = useState<BattleSession | null>(null);
   const [result, setResult] = useState<ResultState | null>(null);
   const [drillOpen, setDrillOpen] = useState(false);
@@ -55,7 +58,7 @@ export default function VocabRpgIslandPage() {
     setUnlocked(readAdminUnlock());
   }, []);
 
-  const glossary = React.useMemo(() => Object.fromEntries(VOCAB_LOW_CH1.map((word) => [
+  const glossary = useMemo(() => Object.fromEntries([...VOCAB_LOW_CH1, ...VOCAB_MID_N3].map((word) => [
     word.id,
     { reading: word.reading, meaning: meaningText(word, lang), example: word.example?.ja },
   ])), [lang]);
@@ -63,13 +66,14 @@ export default function VocabRpgIslandPage() {
   const startStage = useCallback((stageId: string) => {
     const stage = findStageDef(stageId);
     if (!stage) return;
+    const pool = chapterPool(stage.chapterId);
     let targets = stageWords(stage);
     if (stage.kind === 'review') {
-      const wrongIds = wrongWordIdsOf(save);
-      targets = VOCAB_LOW_CH1.filter((word) => wrongIds.includes(word.id));
+      const wrongIds = wrongWordIdsOf(save, stage.chapterId);
+      targets = pool.filter((word) => wrongIds.includes(word.id));
       if (targets.length === 0) return;
     }
-    const questions = generateQuestions({ stage, pool: VOCAB_LOW_CH1, targetWords: targets, locale: lang });
+    const questions = generateQuestions({ stage, pool, targetWords: targets, locale: lang });
     setSession({ stage, questions });
     setResult(null);
     setView('battle');
@@ -77,6 +81,8 @@ export default function VocabRpgIslandPage() {
 
   const finishBattle = (outcome: BattleOutcome) => {
     if (!session) return;
+    const chapterId = session.stage.chapterId;
+    const pool = chapterPool(chapterId);
     addCoins(outcome.reward.gold);
     const purifiedDuringReview = session.stage.kind === 'review'
       ? session.questions
@@ -84,10 +90,10 @@ export default function VocabRpgIslandPage() {
         .filter((wordId) => !outcome.wrongWordIds.includes(wordId))
       : [];
     update((current) => {
-      const withNewMistakes = withWrongWords(current, CHAPTER_1_ID, outcome.wrongWordIds);
+      const withNewMistakes = withWrongWords(current, chapterId, outcome.wrongWordIds);
       // 錯題淨化戰答對的單字會從錯題清單移除，代表這次真的記住了。
       return purifiedDuringReview.length > 0
-        ? withoutWrongWords(withNewMistakes, CHAPTER_1_ID, purifiedDuringReview)
+        ? withoutWrongWords(withNewMistakes, chapterId, purifiedDuringReview)
         : withNewMistakes;
     });
     if (outcome.kind === 'victory') {
@@ -104,9 +110,15 @@ export default function VocabRpgIslandPage() {
     if (outcome.lanternSync && outcome.wrongWordIds.length > 0) {
       outcome.wrongWordIds.forEach((wordId) => markQuiz(`vocab-rpg:${wordId}`, false, 'vocab-rpg-island'));
     }
-    const drillWords = VOCAB_LOW_CH1.filter((word) => outcome.wrongWordIds.includes(word.id));
+    const drillWords = pool.filter((word) => outcome.wrongWordIds.includes(word.id));
     const drillQuestions = outcome.kind === 'retreat' && drillWords.length > 0
-      ? generateQuestions({ stage: CHAPTER_1_REVIEW, pool: VOCAB_LOW_CH1, targetWords: drillWords, locale: lang, seed: 'drill' })
+      ? generateQuestions({
+        stage: chapterReview(chapterId),
+        pool,
+        targetWords: drillWords,
+        locale: lang,
+        seed: 'drill',
+      })
       : [];
     setResult({ outcome, stage: session.stage, drillQuestions });
     setSession(null);
@@ -133,6 +145,8 @@ export default function VocabRpgIslandPage() {
     return <IslandLockScreen t={t} onUnlocked={() => setUnlocked(true)} />;
   }
 
+  const resultPool = result ? chapterPool(result.stage.chapterId) : [];
+
   return (
     <div className="vrpg-shell">
       <button type="button" className="vrpg-admin-badge" onClick={exitPreview}>
@@ -145,6 +159,8 @@ export default function VocabRpgIslandPage() {
           theme={theme}
           save={save}
           gold={progress.coins}
+          zone={zone}
+          onZoneChange={setZone}
           onSelectStage={startStage}
           onOpenShop={() => setView('shop')}
           onExit={() => router.push('/')}
@@ -201,7 +217,9 @@ export default function VocabRpgIslandPage() {
         <ResultSheet
           t={t}
           title={result.outcome.kind === 'victory'
-            ? `${t('vrpg.result.victoryTitle')}${result.stage.id === CHAPTER_1_BOSS.id ? ` · ${t('vrpg.result.bossCleared')}` : ''}`
+            ? `${t('vrpg.result.victoryTitle')}${result.stage.kind === 'boss'
+              ? ` · ${t(result.stage.chapterId === CHAPTER_2_ID ? 'vrpg.result.bossClearedMid' : 'vrpg.result.bossCleared')}`
+              : ''}`
             : t('vrpg.result.retreatDone')}
           description={result.outcome.reward.perfect ? t('vrpg.result.perfect') : undefined}
           stats={[
@@ -210,13 +228,21 @@ export default function VocabRpgIslandPage() {
             { label: t('vrpg.result.stars'), value: t('vrpg.map.stars', { count: result.outcome.reward.stars }) },
           ]}
           wrongWords={result.outcome.wrongWordIds.map((wordId) => {
-            const word = VOCAB_LOW_CH1.find((entry) => entry.id === wordId);
+            const word = resultPool.find((entry) => entry.id === wordId);
             return { word: word?.word ?? wordId, meaning: word ? meaningText(word, lang) : '' };
           })}
           actions={[
             result.drillQuestions.length > 0
               ? { label: t('vrpg.result.quickDrill'), onClick: () => setDrillOpen(true), variant: 'primary' as const }
-              : { label: t('vrpg.result.nextStage'), onClick: () => { const next = nextStageId(save); closeResult(); startStage(next); }, variant: 'primary' as const },
+              : {
+                label: t('vrpg.result.nextStage'),
+                onClick: () => {
+                  const next = nextStageId(save, result.stage.chapterId);
+                  closeResult();
+                  startStage(next);
+                },
+                variant: 'primary' as const,
+              },
             { label: t('vrpg.result.backToMap'), onClick: closeResult, icon: 'torii' as const },
           ]}
         />
