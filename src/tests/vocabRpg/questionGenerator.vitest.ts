@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CHAPTER_1_BOSS, CHAPTER_1_REVIEW, CHAPTER_1_STAGES, stageWords } from '../../data/vocabRpg/chapters';
 import { distractorCandidates, homophoneWords } from '../../data/vocabRpg/kanjiDistractors';
 import { VOCAB_LOW_CH1 } from '../../data/vocabRpg/vocabLow';
-import { generateQuestions, meaningText } from '../../utils/vocabRpg/questionGenerator';
+import { generateQuestions, meaningText, bossPromptText } from '../../utils/vocabRpg/questionGenerator';
 
 const KANA_ONLY = /^[\u3040-\u30ff\u30fc]+$/;
 const HAN = /[\u3400-\u9fff]/;
@@ -117,14 +117,23 @@ describe('Boss 戰逆向選字與同音誘答', () => {
     locale: 'zh',
   });
 
-  it('全部為逆向選字題，題幹是釋義、選項是日文單字', () => {
+  it('全部為逆向選字題，題幹是釋義且不得洩漏答案的日文漢字', () => {
     expect(bossQuestions).toHaveLength(8);
     for (const question of bossQuestions) {
       const word = VOCAB_LOW_CH1.find((entry) => entry.id === question.wordId)!;
       expect(question.kind).toBe('boss_reverse');
-      expect(question.prompt).toBe(meaningText(word, 'zh'));
+      expect(question.prompt).toBe(bossPromptText(word, 'zh'));
+      expect(question.prompt).not.toContain(word.word);
       expect(question.options.every((option) => HAN.test(option) || KANA_ONLY.test(option))).toBe(true);
     }
+  });
+
+  it('繁中釋義含有答案漢字時，自動改用英文釋義', () => {
+    const rain = VOCAB_LOW_CH1.find((word) => word.word === '雨')!;
+    expect(rain.meaning.zh).toBe('雨');
+    expect(bossPromptText(rain, 'zh')).toBe(rain.meaning.en);
+    const friend = VOCAB_LOW_CH1.find((word) => word.word === '友達')!;
+    expect(bossPromptText(friend, 'zh')).toBe(friend.meaning.zh);
   });
 
   it('英文模式的 Boss 題幹不會出現中文', () => {

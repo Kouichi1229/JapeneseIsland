@@ -8,12 +8,6 @@ const ROOT = join(__dirname, '../../..');
 const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 const CSS = read('src/styles/vocabRpg.css');
 
-function mobileBlock(css: string): string {
-  const index = css.indexOf('/* ---------- 戰鬥：手機直向 100dvh 硬切 ---------- */');
-  const end = css.indexOf('/* ---------- 底部抽屜');
-  return css.slice(index, end);
-}
-
 function filesUnder(dir: string): string[] {
   return readdirSync(join(ROOT, dir)).flatMap((name) => {
     const path = join(ROOT, dir, name);
@@ -40,20 +34,22 @@ describe('既有系統與資料隔離', () => {
   });
 });
 
-describe('手機直向硬性邊界（靜態樣式檢查）', () => {
-  it('戰鬥畫面鎖定 100dvh 單屏且不捲動', () => {
-    const block = mobileBlock(CSS);
-    expect(block).toMatch(/\.vrpg-battle\{[^}]*height:100dvh/);
-    expect(block).toMatch(/\.vrpg-battle\{[^}]*overflow:hidden/);
+describe('全平台寬幅舞台（靜態樣式檢查）', () => {
+  it('戰鬥畫面鎖定 100dvh 單屏、居中寬幅且不捲動', () => {
+    expect(CSS).toMatch(/\.vrpg-battle\{[^}]*height:100dvh/);
+    expect(CSS).toMatch(/\.vrpg-battle\{[^}]*overflow:hidden/);
+    expect(CSS).toMatch(/\.vrpg-battle\{[^}]*max-width:56rem/);
+    expect(CSS).toMatch(/\.vrpg-battle\{[^}]*margin:0 auto/);
   });
 
-  it('3D 戰場固定 34dvh，題目區 24dvh 不遮擋小人', () => {
-    expect(CSS).toMatch(/\.vrpg-stage\{[^}]*height:34dvh/);
-    expect(CSS).toMatch(/\.vrpg-stage\{[^}]*min-height:34dvh/);
-    expect(CSS).toMatch(/\.vrpg-question\{[^}]*height:24dvh/);
+  it('上半戰場佔 50dvh 且寬度滿幅，下半操作面板自動填滿剩餘高度', () => {
+    expect(CSS).toMatch(/\.vrpg-stage\{[^}]*flex:0 0 50dvh/);
+    expect(CSS).toMatch(/\.vrpg-stage\{[^}]*min-height:0/);
+    expect(CSS).toMatch(/\.vrpg-control-panel\{[^}]*flex:1/);
+    expect(CSS).toMatch(/\.vrpg-control-panel\{[^}]*min-height:0/);
   });
 
-  it('雙方血條絕對定位貼齊戰場頂部左右兩側', () => {
+  it('雙方血條絕對定位貼齊戰場左上與右上角落', () => {
     expect(CSS).toMatch(/\.vrpg-hp-bars\{[^}]*position:absolute[^}]*top:/);
     expect(CSS).toMatch(/\.vrpg-hp-bars\{[^}]*justify-content:space-between/);
     expect(CSS).toMatch(/\.vrpg-hp\{[^}]*width:42%/);
@@ -64,18 +60,64 @@ describe('手機直向硬性邊界（靜態樣式檢查）', () => {
     expect(CSS).toMatch(/\.vrpg-option\{[^}]*min-height:48px/);
   });
 
+  it('題目框為和風卷軸，奧義按鈕採朱紅印章造型', () => {
+    expect(CSS).toMatch(/\.vrpg-question-card\{[^}]*border:2px solid #C9A46A/);
+    expect(CSS).toMatch(/\.vrpg-question-card::before/);
+    expect(CSS).toMatch(/\.vrpg-ultimate-btn\{[^}]*background:linear-gradient/);
+    expect(CSS).toMatch(/\.vrpg-ultimate-btn\{[^}]*transform:rotate\(-2deg\)/);
+  });
+
+  it('妖怪立繪固定在戰場右側，並保留進場煙霧與命中震動', () => {
+    expect(CSS).toMatch(/\.vrpg-yokai-wrap\{[^}]*position:absolute[^}]*right:/);
+    expect(CSS).toMatch(/\.vrpg-yokai-wrap::before/);
+    expect(CSS).toMatch(/\.vrpg-yokai-body\.hit\{[^}]*animation:vrpg-yokai-shake/);
+  });
+
+  it('言靈光球從左側飛越整個寬幅舞台命中右側妖怪', () => {
+    const orb = CSS.slice(CSS.indexOf('@keyframes vrpg-orb-fly'), CSS.indexOf('@keyframes vrpg-hit-ring'));
+    expect(orb).toContain('left:18%');
+    expect(orb).toContain('left:76%');
+    expect(CSS).toMatch(/\.vrpg-hit-burst\{[^}]*left:76%/);
+  });
+
   it('結算與復活使用底部抽屜，最高 75dvh 且按鈕固定底部', () => {
     expect(CSS).toMatch(/\.vrpg-sheet\{[^}]*max-height:75dvh/);
     expect(CSS).toMatch(/\.vrpg-sheet-footer\{[^}]*border-top/);
     expect(CSS).toMatch(/\.vrpg-sheet-body\{[^}]*overflow-y:auto/);
   });
 
-  it('768px 以上改為左右雙欄', () => {
-    expect(CSS).toMatch(/@media \(min-width:768px\)\{[\s\S]*grid-template-columns:1fr 1fr/);
+  it('768px 以上不再切成左右雙欄，仍維持同一寬幅舞台', () => {
+    const desktop = CSS.slice(CSS.indexOf('@media (min-width:768px)'));
+    expect(desktop).toContain('flex-basis:50dvh');
+    expect(desktop).not.toContain('grid-template-columns:1fr 1fr');
   });
 
   it('樣式已掛進全站 globals.css', () => {
     expect(read('src/app/globals.css')).toContain("@import '../styles/vocabRpg.css';");
+  });
+});
+
+describe('戰鬥操作與寬幅舞台元件', () => {
+  it('主容器使用 max-w-4xl mx-auto 居中，不再有左右雙欄', () => {
+    const battle = read('src/components/vocabRpg/BattleView.tsx');
+    expect(battle).toContain('vrpg-battle mx-auto max-w-4xl');
+    expect(battle).not.toContain('BattleStageCanvas');
+  });
+
+  it('2×2 選項支援鍵盤 1～4 與滑鼠／觸控', () => {
+    const options = read('src/components/vocabRpg/OptionsGrid.tsx');
+    expect(options).toContain("window.addEventListener('keydown'");
+    expect(options).toContain('aria-keyshortcuts');
+    expect(options).toContain('Number(event.key)');
+    expect(options).toContain('onClick={() => onPick(option, index)}');
+  });
+
+  it('上半戰場由 3D 玩家、右側 SVG 妖怪與 DOM 特效層組成', () => {
+    const stage = read('src/components/vocabRpg/BattleStage.tsx');
+    expect(stage).toContain('BattleStageCanvas');
+    expect(stage).toContain('YokaiIllustration');
+    expect(stage).toContain('BattleFx');
+    expect(stage).toContain('shieldsLeft');
   });
 });
 

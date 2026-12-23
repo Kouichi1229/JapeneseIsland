@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import dynamic from 'next/dynamic';
-import { HpBars } from './HpBars';
+import { BattleStage } from './BattleStage';
 import { OptionsGrid } from './OptionsGrid';
 import { QuestionCard } from './QuestionCard';
 import { ResultSheet } from './ResultSheet';
@@ -20,8 +19,6 @@ import type {
   VocabRpgStageDef,
   VocabRpgTheme,
 } from '../../utils/vocabRpg/types';
-
-const BattleStageCanvas = dynamic(() => import('./BattleStageCanvas'), { ssr: false });
 
 export interface BattleOutcome {
   kind: 'victory' | 'retreat';
@@ -58,7 +55,7 @@ const OPPONENT_LABEL_KEY: Record<VocabRpgStageDef['enemyId'], string> = {
   scroll_boss: 'vrpg.yokai.scroll',
 };
 
-/** 單場戰鬥：頂部狀態列＋34dvh 3D 戰場＋題目／蓄力區＋2×2 作答區。 */
+/** 單場戰鬥：上半寬幅戰場、下半和風卷軸題目＋奧義蓄力＋2×2 指令區。 */
 export const BattleView: React.FC<BattleViewProps> = ({
   t,
   theme,
@@ -86,6 +83,7 @@ export const BattleView: React.FC<BattleViewProps> = ({
   const { state, question, feedback, remainingMs } = battle;
   const reachedFever = state.maxCombo >= 3;
   const glossaryEntry = question ? glossary[question.wordId] : undefined;
+  const enemyName = t(OPPONENT_LABEL_KEY[stage.enemyId]);
 
   useEffect(() => {
     setHiddenOption(null);
@@ -159,53 +157,34 @@ export const BattleView: React.FC<BattleViewProps> = ({
   };
 
   return (
-    <div className="vrpg-battle" data-stage={stage.kind}>
+    <div className="vrpg-battle mx-auto max-w-4xl" data-stage={stage.kind}>
       <header className="vrpg-topbar">
         <button type="button" onClick={retreat}>{t('vrpg.battle.retreat')}</button>
         <span>{t('vrpg.battle.stageProgress', battle.progress)}</span>
         <span className={reachedFever ? 'vrpg-fever' : 'vrpg-combo'}>
           {reachedFever ? t('vrpg.battle.fever') : t('vrpg.battle.combo', { count: state.combo })}
         </span>
-        <span aria-hidden="true">{t(OPPONENT_LABEL_KEY[stage.enemyId])}</span>
+        <span aria-hidden="true">{enemyName}</span>
       </header>
 
-      <section className="vrpg-stage" aria-label={t('vrpg.island.name')}>
-        <HpBars
-          t={t}
-          playerHp={state.playerHp}
-          playerMaxHp={setup.playerMaxHp}
-          enemyHp={state.enemyHp}
-          enemyMaxHp={setup.enemyMaxHp}
-          enemyName={t(OPPONENT_LABEL_KEY[stage.enemyId])}
-        />
-        <BattleStageCanvas
-          theme={theme}
-          enemyId={stage.enemyId}
-          appearance={appearance}
-          attackPulse={battle.attackPulse}
-          hitPulse={battle.hitPulse}
-          enemyDefeated={state.status === 'victory'}
-          playerDefeated={state.status === 'defeated'}
-          combo={state.combo}
-          ultimatePulse={battle.ultimatePulse}
-          wrongPulse={battle.wrongPulse}
-          crit={battle.lastCrit}
-        />
-        <div className="vrpg-damage-layer" aria-hidden="true">
-          {battle.damagePopups.map((popup) => (
-            <span
-              key={popup.id}
-              className={`vrpg-damage ${popup.kind === 'crit' ? 'crit' : ''} ${popup.kind === 'taken' ? 'taken' : ''}`}
-              style={{
-                left: popup.side === 'player' ? '18%' : '68%',
-                top: '46%',
-              }}
-            >
-              {popup.kind === 'taken' ? t('vrpg.battle.damageTaken', { value: popup.value }) : t('vrpg.battle.damage', { value: popup.value })}
-            </span>
-          ))}
-        </div>
-      </section>
+      <BattleStage
+        t={t}
+        theme={theme}
+        enemyId={stage.enemyId}
+        enemyName={enemyName}
+        appearance={appearance}
+        playerHp={state.playerHp}
+        playerMaxHp={setup.playerMaxHp}
+        enemyHp={state.enemyHp}
+        enemyMaxHp={setup.enemyMaxHp}
+        attackPulse={battle.attackPulse}
+        hitPulse={battle.hitPulse}
+        ultimatePulse={battle.ultimatePulse}
+        wrongPulse={battle.wrongPulse}
+        crit={battle.lastCrit}
+        status={state.status}
+        damagePopups={battle.damagePopups}
+      />
 
       <div className="vrpg-control-panel">
         <section className="vrpg-question">
@@ -217,8 +196,8 @@ export const BattleView: React.FC<BattleViewProps> = ({
               remainingMs={stage.timeLimitMs ? remainingMs : null}
             />
           ) : null}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="vrpg-command-row">
+            <div className="vrpg-ultimate-gauge">
               <UltimateBar
                 t={t}
                 variant={gaugeVariant}
@@ -230,32 +209,32 @@ export const BattleView: React.FC<BattleViewProps> = ({
                 disabled={Boolean(feedback) || state.status !== 'active'}
               />
             </div>
-            {setup.canRemoveOption ? (
-              <button
-                type="button"
-                className="vrpg-btn ghost"
-                style={{ fontSize: 11, padding: '6px 8px' }}
-                disabled={state.optionRemoved || Boolean(feedback)}
-                onClick={handleRemoveOption}
-                aria-label={t('vrpg.item.purifying_whisk.name')}
-                title={t('vrpg.item.purifying_whisk.name')}
-              >
-                ✂
-              </button>
-            ) : null}
-            {daifukuCount > 0 && !daifukuUsed ? (
-              <button
-                type="button"
-                className="vrpg-btn ghost"
-                style={{ fontSize: 11, padding: '6px 8px' }}
-                disabled={state.status !== 'active' || state.playerHp >= setup.playerMaxHp}
-                onClick={handleDaifuku}
-                aria-label={t('vrpg.battle.daifuku', { count: daifukuCount })}
-                title={t('vrpg.battle.daifuku', { count: daifukuCount })}
-              >
-                +30
-              </button>
-            ) : null}
+            <div className="vrpg-battle-tools">
+              {setup.canRemoveOption ? (
+                <button
+                  type="button"
+                  className="vrpg-btn ghost"
+                  disabled={state.optionRemoved || Boolean(feedback)}
+                  onClick={handleRemoveOption}
+                  aria-label={t('vrpg.item.purifying_whisk.name')}
+                  title={t('vrpg.item.purifying_whisk.name')}
+                >
+                  ✂
+                </button>
+              ) : null}
+              {daifukuCount > 0 && !daifukuUsed ? (
+                <button
+                  type="button"
+                  className="vrpg-btn ghost"
+                  disabled={state.status !== 'active' || state.playerHp >= setup.playerMaxHp}
+                  onClick={handleDaifuku}
+                  aria-label={t('vrpg.battle.daifuku', { count: daifukuCount })}
+                  title={t('vrpg.battle.daifuku', { count: daifukuCount })}
+                >
+                  +30
+                </button>
+              ) : null}
+            </div>
           </div>
         </section>
 
