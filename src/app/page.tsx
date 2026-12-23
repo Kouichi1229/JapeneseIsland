@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useFrame } from '@react-three/fiber';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import brandIcon from './icon.png';
 import { islands as baseIslands } from '../data/islands';
@@ -93,6 +93,23 @@ const DEV_ALL_UNLOCK_CODES = ['POKA-DEV-ALL', 'SUNNY2026'] as const;
 
 /** 地理島改由縣市資訊卡傳送、職人島沒有特產店、神社島的商店是社務所（御守），因此外部畫面不再顯示特產店入口。 */
 const ISLANDS_WITHOUT_EXTERNAL_SHOP = new Set(['japan-geography', 'traditional-crafts', 'shrine-goshuin', 'knowledge-island']);
+
+/** 只在 Canvas 真正畫出第一幀後通知一次，之後的 re-render 不重複觸發。 */
+function FirstFrameSignal({ onFirstFrame }: { onFirstFrame: () => void }) {
+  const fired = useRef(false);
+  const fire = useCallback(() => {
+    if (fired.current) return;
+    fired.current = true;
+    onFirstFrame();
+  }, [onFirstFrame]);
+  useFrame(fire);
+  // frameloop='never'（教學或更新日誌彈窗開啟時）useFrame 不會跑；保險避免遮罩停到 6 秒。
+  useEffect(() => {
+    const timer = window.setTimeout(fire, 1200);
+    return () => window.clearTimeout(timer);
+  }, [fire]);
+  return null;
+}
 
 function localDate(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -305,6 +322,7 @@ export default function Home() {
   const worldFrameloop = overlayOpen || mobilePassportOpen || pageHidden ? 'never' : 'always';
   const walkFrameloop = overlayOpen || mobilePassportOpen || pageHidden ? 'never' : 'always';
   const worldReady = mobileBoot === 'ready';
+  const [worldFirstFrame, setWorldFirstFrame] = useState(false);
   const browserLabel = inAppBrowser === 'line' ? 'LINE' : inAppBrowser === 'instagram' ? 'Instagram' : 'Threads';
   const visitedIslandSet = useMemo(() => new Set(visited), [visited]);
   const isIslandVisited = useCallback((islandId: string) => {
@@ -384,6 +402,11 @@ export default function Home() {
     const isPhone = window.matchMedia('(max-width: 767px)').matches;
     setMobileBoot(isPhone ? 'welcome' : 'ready');
   }, []);
+
+  // 漫遊其他島或重新掛載 Canvas 時重設首幀旗標；回到群島地圖要重新等首幀。
+  useEffect(() => {
+    if (!worldReady || walkIsland) setWorldFirstFrame(false);
+  }, [worldReady, walkIsland]);
 
   useEffect(() => {
     const ua = navigator.userAgent;
@@ -1019,8 +1042,9 @@ export default function Home() {
           <small>{mobileBoot === 'welcome' ? '點擊「登島開始旅行」載入 3D 群島' : '正在準備群島…'}</small>
         </div> : <Canvas shadows="percentage" frameloop={worldFrameloop} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} onCreated={guardWebGLContext} onPointerMissed={() => { if (selected) clearSelection(); }} camera={{ position: mobile ? (portrait ? [0, 86, 252] : [0, 72, 200]) : [0, 62, 180], fov: mobile ? 50 : 48 }}>
           <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} onOpenShop={setShopIslandId} visitedSpotIds={visitedSpotIds} onVisitSpot={handleVisitSpot} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={overlayOpen} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} virtualMoveRef={virtualMoveRef} actionSignal={worldActionSignal} onContextActionChange={setWorldContextLabel} onEnterWalk={enterWalk} onEnterKyotoSlope={enterKyotoSandbox} secretUnlocked={secretUnlocked} />
+          <FirstFrameSignal onFirstFrame={() => setWorldFirstFrame(true)} />
         </Canvas>}
-        {!walkIsland && !kyotoSandboxOpen && worldReady && <SceneLoadingOverlay label="群島地圖載入中…" hint="正在喚醒群島與冒險者" />}
+        {!walkIsland && !kyotoSandboxOpen && worldReady && <SceneLoadingOverlay label="群島地圖載入中…" hint="正在喚醒群島與冒險者" ready={worldFirstFrame} minVisibleMs={500} waitForAssets={false} />}
         {mobile && worldReady && !walkIsland && !kyotoSandboxOpen && <div className={`mobile-hud-capsule ${mobilePassportOpen ? 'is-open' : ''}`}>
           <button type="button" className="mobile-hud-passport" aria-expanded={mobilePassportOpen} onClick={() => setMobilePassportOpen((open) => !open)}>
             <span className="mobile-hud-level-badge"><GameIcon name="medal" size={15} /></span>

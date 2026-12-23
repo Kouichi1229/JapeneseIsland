@@ -6,18 +6,25 @@ import { GameIcon } from '../ui/GameIcons';
 
 /**
  * 3D 島嶼場景的和風載入遮罩。
- * 至少顯示 450ms，並等 drei 的資源載入進度歸零後才淡出，
+ * 預設至少顯示 1400ms，並等 drei 的資源載入進度歸零後才淡出，
  * 避免手機切島時只看到背景與 UI 的空畫面。
+ * 首頁群島地圖可縮短最短顯示時間並略過資源等待，改用首幀就緒就淡出。
  */
 export default function SceneLoadingOverlay({
   label = '島嶼風景載入中…',
   hint = '正在鋪設石板路、種下櫻花與喚醒島民',
   ready = true,
+  minVisibleMs = 1400,
+  waitForAssets = true,
 }: {
   label?: string;
   hint?: string;
   /** 3D 地形、地標與角色是否真的掛進 Scene 並完成首幀渲染。 */
   ready?: boolean;
+  /** 遮罩最少停留時間；首頁群島地圖可縮短，讓首幀完成後盡快淡出。 */
+  minVisibleMs?: number;
+  /** 是否等 drei 的資源載入進度歸零；首頁地圖只需等首幀完成。 */
+  waitForAssets?: boolean;
 }) {
   const { active, progress } = useProgress();
   const [minElapsed, setMinElapsed] = useState(false);
@@ -26,24 +33,24 @@ export default function SceneLoadingOverlay({
   const [removed, setRemoved] = useState(false);
 
   useEffect(() => {
-    const minTimer = window.setTimeout(() => setMinElapsed(true), 1400);
+    const minTimer = window.setTimeout(() => setMinElapsed(true), minVisibleMs);
     // 部分場景沒有掛載 loader，active 可能一直停在 true；超時後仍要讓玩家看到畫面。
     const maxTimer = window.setTimeout(() => setMaxWait(true), 6000);
     return () => {
       window.clearTimeout(minTimer);
       window.clearTimeout(maxTimer);
     };
-  }, []);
+  }, [minVisibleMs]);
 
   useEffect(() => {
-    const loadingAssets = active && progress > 0 && progress < 100;
+    const loadingAssets = waitForAssets && active && progress > 0 && progress < 100;
     if (!minElapsed || fading) return;
     // 遮罩必須等 3D 場景實際完成首幀渲染才淡出；maxWait 是場景掛載失敗時的最後保險。
     if (!ready && !maxWait) return;
     if (loadingAssets && !maxWait) return;
     const fadeTimer = window.setTimeout(() => setFading(true), 80);
     return () => window.clearTimeout(fadeTimer);
-  }, [active, progress, maxWait, minElapsed, fading, ready]);
+  }, [active, progress, maxWait, minElapsed, fading, ready, waitForAssets]);
 
   useEffect(() => {
     if (!fading) return;

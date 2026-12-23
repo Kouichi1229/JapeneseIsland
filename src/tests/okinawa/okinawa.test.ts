@@ -18,7 +18,7 @@ import { OKINAWA_NPC_OBSTACLES } from "@/data/okinawaSceneLayout";
 import { findIslandShop } from "@/data/islandShops";
 import { isOutfitValue, outfitForShirtColor, shirtColorForOutfit } from "@/data/cosmetics";
 import { attachOkinawaState, splitOkinawaState } from "@/features/okinawa/adapters/saveCodeAdapter";
-import { scoreFollowAlong, followAlongPercent } from "@/features/okinawa/engine/followAlong";
+import { scoreFollowAlong, followAlongPercent, resolveFollowAlongAttempt, scoreListeningFallback } from "@/features/okinawa/engine/followAlong";
 import {
   createDefaultOkinawaState,
   normalizeOkinawaState,
@@ -249,6 +249,47 @@ describe("跟讀評分沿用卡拉 OK 模式 A", () => {
     assert.equal(followAlongPercent(0.654), 65);
     assert.equal(followAlongPercent(1.4), 100);
     assert.equal(followAlongPercent(-1), 0);
+  });
+});
+
+describe("麥克風錯誤與跟讀失敗分開處理", () => {
+  const customs = findOkinawaLevel("customs");
+
+  it("權限被拒、不支援與辨識錯誤都不評分、不計失敗", () => {
+    assert.ok(customs);
+    for (const micStatus of ["denied", "unsupported", "error"] as const) {
+      const outcome = resolveFollowAlongAttempt({ micStatus, heard: "", example: customs.example, failures: 1 });
+      assert.equal(outcome.kind, "mic-blocked");
+      if (outcome.kind === "mic-blocked") assert.equal(outcome.status, micStatus);
+      assert.equal("result" in outcome, false);
+      assert.equal("failures" in outcome, false);
+    }
+  });
+
+  it("真的沒說對才計一次失敗，第二次失敗才進備援", () => {
+    assert.ok(customs);
+    const first = resolveFollowAlongAttempt({ micStatus: "listening", heard: "よやくをおねがいします", example: customs.example, failures: 0 });
+    assert.equal(first.kind, "scored");
+    if (first.kind === "scored") {
+      assert.equal(first.result.passed, false);
+      assert.equal(first.failures, 1);
+      assert.equal(first.enterFallback, false);
+    }
+    const second = resolveFollowAlongAttempt({ micStatus: "listening", heard: "", example: customs.example, failures: 1 });
+    assert.equal(second.kind, "scored");
+    if (second.kind === "scored") {
+      assert.equal(second.failures, 2);
+      assert.equal(second.enterFallback, true);
+    }
+  });
+
+  it("聽力備援答對只標記通過，不產生跟讀分數", () => {
+    assert.ok(customs);
+    const correct = scoreListeningFallback(customs.example.jp, customs.example.jp);
+    assert.equal(correct.passed, true);
+    assert.equal(correct.via, "listening");
+    assert.equal("score" in correct, false);
+    assert.equal(scoreListeningFallback("よやくをおねがいします", customs.example.jp).passed, false);
   });
 });
 
