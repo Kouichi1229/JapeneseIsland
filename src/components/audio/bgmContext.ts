@@ -5,7 +5,7 @@ import { createContext, useContext } from 'react';
 /** 分區背景音樂場景：一般群島／運河島／沖繩旅行島／歌姬島舞廳／歌牌道場 */
 export type BgmScene = 'islands' | 'canal' | 'okinawa' | 'karaoke' | 'dojo';
 
-export const BGM_BASE_VOLUME = 0.32;
+export const BGM_BASE_VOLUME = 0.18;
 
 export type BgmContextValue = {
   scene: BgmScene;

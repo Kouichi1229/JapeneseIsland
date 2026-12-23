@@ -37,12 +37,12 @@ const TRACKS: Record<BgmScene, string> = {
 const FALLBACK_TRACK = TRACKS.islands;
 const BGM_STORAGE_KEY = 'jli-bgm-on';
 const SFX_STORAGE_KEY = 'jli-sfx-on';
-const BGM_VOLUME_STORAGE_KEY = 'jli-bgm-volume';
+const BGM_VOLUME_STORAGE_KEY = 'jli-bgm-volume-v2';
 const BASE_VOLUME = BGM_BASE_VOLUME;
 const FADE_IN = 800;
 const FADE_OUT = 620;
 /** 語音跟讀／示範發音期間降到原音量的 15%，保留微弱氛圍但不干擾收音。 */
-const DUCK_VOLUME_RATIO = 0.15;
+const DUCK_VOLUME_RATIO = 0.08;
 const DUCK_FADE_MS = 300;
 const RESTORE_FADE_MS = 600;
 /**

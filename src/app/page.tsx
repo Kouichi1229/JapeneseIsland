@@ -291,7 +291,7 @@ export default function Home() {
   const visitedSpotIds = progress.visitedSpotIds ?? [];
   const { setScene } = useBgm();
   const router = useRouter();
-  const { t, locale, localeReady } = useI18n();
+  const { t, locale } = useI18n();
   const islands = useMemo(() => localizeIslands(baseIslands, locale), [locale]);
   const culture = useCultureProgress();
   const okinawa = useOkinawaProgress();
@@ -1039,7 +1039,7 @@ export default function Home() {
         {walkIsland || kyotoSandboxOpen ? <div className="world-map-sleep">{walkIsland ? t('正在 {name} 觀光漫遊中…', { name: walkIsland.name }) : t('正在二年坂・三年坂老街漫步中…')}</div> : !worldReady ? <div className="world-map-boot" aria-hidden="true">
           <span><GameIcon name="island" size={42} /></span>
           <p>{t('太陽島ポカポカ')}</p>
-          <small>{!localeReady ? '…' : mobileBoot === 'welcome' ? t('點擊「登島開始旅行」載入 3D 群島') : t('正在準備群島…')}</small>
+          <small>{mobileBoot === 'welcome' ? '點擊「登島開始旅行」載入 3D 群島' : '正在準備群島…'}</small>
         </div> : <Canvas shadows="percentage" frameloop={worldFrameloop} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} onCreated={guardWebGLContext} onPointerMissed={() => { if (selected) clearSelection(); }} camera={{ position: mobile ? (portrait ? [0, 86, 252] : [0, 72, 200]) : [0, 62, 180], fov: mobile ? 50 : 48 }}>
           <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} onOpenShop={setShopIslandId} visitedSpotIds={visitedSpotIds} onVisitSpot={handleVisitSpot} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={overlayOpen} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} virtualMoveRef={virtualMoveRef} actionSignal={worldActionSignal} onContextActionChange={setWorldContextLabel} onEnterWalk={enterWalk} onEnterKyotoSlope={enterKyotoSandbox} secretUnlocked={secretUnlocked} />
           <FirstFrameSignal onFirstFrame={() => setWorldFirstFrame(true)} />
@@ -1285,7 +1285,7 @@ export default function Home() {
             <div key={island.id} className="stamp-pref-card">
               <div className="stamp-pref-head">
                 <strong><GameIcon name={seasonIcon[island.season]} size={14} /> {island.prefecture} — {island.name}</strong>
-                <button type="button" className="tag" onClick={() => { setStampOpen(false); select(island.id); }}><GameIcon name="bolt" size={13} /> {t('前往')}</button>
+                <button type="button" className="tag" onClick={() => { setStampOpen(false); select(island.id); enterWalk(island.id); }}><GameIcon name="bolt" size={13} /> {t('前往')}</button>
               </div>
               <div className="stamp-spots-grid">
                 {island.spots.map((spot) => {
