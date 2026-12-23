@@ -82,6 +82,9 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   const reward = rewardId ? findOkinawaSouvenir(rewardId) ?? null : null;
   const rewardLevel = reward ? findOkinawaLevel(reward.levelId) : null;
   const rewardGrammar = rewardLevel ? getGrammarById(rewardLevel.grammarId) : undefined;
+  const activeNextLevel = activeLevel
+    ? OKINAWA_LEVELS.find((level) => level.order === activeLevel.order + 1 && level.implemented) ?? null
+    : null;
 
   if (!ready) {
     return <main className="okinawa-page" data-locale={locale}><div className="okinawa-loading">{copy.hud.loading}</div></main>;
@@ -169,8 +172,11 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
     <p className="okinawa-footer-credit">{copy.hud.voiceCredit}</p>
 
     {activeLevel && <FollowAlongPanel
+      key={activeLevel.id}
       level={activeLevel}
       locale={locale}
+      nextLevel={activeNextLevel}
+      onGoNext={activeNextLevel ? () => goToLevel(activeNextLevel.id) : undefined}
       onClose={() => setActiveLevelId(null)}
       onClear={() => handleClear(activeLevel.id)}
     />}

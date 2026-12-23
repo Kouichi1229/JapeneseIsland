@@ -471,7 +471,20 @@
   .okinawa-levels-hint { display: none; }
   .okinawa-joystick { left: 12px; bottom: 12px; transform: scale(0.86); transform-origin: bottom left; }
   .okinawa-hud-bottom { bottom: 10px; }
-  .okinawa-panel { width: min(94vw, 500px); max-height: calc(100dvh - 8px); padding: 10px; }
+  .okinawa-panel { width: min(94vw, 500px); max-height: calc(100dvh - 8px); padding: 8px; }
+  .okinawa-panel .mt-3 { margin-top: 6px; }
+  .okinawa-panel .mt-2 { margin-top: 4px; }
+  .okinawa-panel > p.font-jp.mt-3 { display: none; }
+  .okinawa-panel.is-fallback .okinawa-panel-eyebrow,
+  .okinawa-panel.is-fallback .okinawa-example-masked,
+  .okinawa-panel.is-fallback .okinawa-action-row { display: none; }
+  .okinawa-fallback-box { padding: 8px; }
+  .okinawa-fallback-hint, .okinawa-fallback-desc, .okinawa-fallback-note { display: none; }
+  .okinawa-fallback-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 6px; }
+  .okinawa-fallback-ways { gap: 6px; }
+  .okinawa-fallback-option { padding: 4px 8px; font-size: 12px; }
+  .okinawa-fallback-quiz { padding: 6px; }
+  .okinawa-fallback-quiz button { padding: 2px 8px; font-size: 12px; }
   .okinawa-reward-card, .okinawa-book-card { max-height: calc(100dvh - 12px); padding: 10px; }
   .okinawa-reward-card h3 { font-size: 17px; }
   .okinawa-reward-desc { display: none; }

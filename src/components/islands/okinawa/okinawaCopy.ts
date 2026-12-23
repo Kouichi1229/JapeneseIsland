@@ -58,7 +58,9 @@ export interface OkinawaCopy {
     micDenied: string;
     micError: string;
     micUnsupported: string;
+    micBlockedTitle: string;
     retryMic: string;
+    useFallback: string;
     score: string;
     passed: string;
     failed: string;
@@ -74,10 +76,15 @@ export interface OkinawaCopy {
     listenTitle: string;
     listenDesc: string;
     fallbackNote: string;
+    fallbackMasked: string;
+    fallbackPassed: string;
     choosePrompt: string;
     correct: string;
     wrong: string;
     backToRetry: string;
+    nextLevel: (order: number) => string;
+    stay: string;
+    finishToMap: string;
   };
   reward: {
     title: string;
@@ -151,7 +158,9 @@ const zh: OkinawaCopy = {
     micDenied: '瀏覽器沒有取得麥克風權限，請允許麥克風後再試。',
     micError: '語音辨識暫時無法使用，可以再試一次或使用備援。',
     micUnsupported: '此瀏覽器不支援日文語音辨識，請使用下方的三選一備援。',
+    micBlockedTitle: '沒有偵測到麥克風',
     retryMic: '允許麥克風再試一次',
+    useFallback: '改用三選一聽力備援',
     score: '跟讀分數',
     passed: '通過！',
     failed: '再靠近一點點，再試一次。',
@@ -167,10 +176,15 @@ const zh: OkinawaCopy = {
     listenTitle: '③ 改用聽力選擇題',
     listenDesc: '從三個句子中選出村民唸的那一句，答對也算通關。',
     fallbackNote: '備援模式通過後，紀念品一樣會解鎖。',
+    fallbackMasked: '聽力作答中，範例句先遮住；請用上面的播放鈕作答。',
+    fallbackPassed: '聽力備援通過',
     choosePrompt: '哪一句是村民剛剛唸的？',
     correct: '答對了！',
     wrong: '再聽一次，注意句尾。',
     backToRetry: '回到跟讀',
+    nextLevel: (order) => `前往第 ${order} 關`,
+    stay: '留在島上走走',
+    finishToMap: '完成，回到群島地圖',
   },
   reward: {
     title: '獲得沖繩紀念品！',
@@ -244,7 +258,9 @@ const en: OkinawaCopy = {
     micDenied: 'The browser did not get microphone permission. Please allow the mic and try again.',
     micError: 'Speech recognition is unavailable right now. Try again or use a fallback.',
     micUnsupported: 'This browser does not support Japanese speech recognition. Please use one of the three fallbacks below.',
+    micBlockedTitle: 'No microphone detected',
     retryMic: 'Allow microphone and try again',
+    useFallback: 'Use the listening fallback',
     score: 'Follow-along score',
     passed: 'Passed!',
     failed: 'Almost there — try once more.',
@@ -260,10 +276,15 @@ const en: OkinawaCopy = {
     listenTitle: '③ Switch to a listening quiz',
     listenDesc: 'Choose the sentence the villager said; a correct choice also clears the level.',
     fallbackNote: 'Clearing through a fallback still unlocks the souvenir.',
+    fallbackMasked: 'The example is hidden while you answer — use the play buttons above.',
+    fallbackPassed: 'Listening fallback cleared',
     choosePrompt: 'Which sentence did the villager just say?',
     correct: 'Correct!',
     wrong: 'Listen again and watch the ending.',
     backToRetry: 'Back to follow-along',
+    nextLevel: (order) => `Go to level ${order}`,
+    stay: 'Stay on the island',
+    finishToMap: 'Finish and back to the island map',
   },
   reward: {
     title: 'Okinawa souvenir unlocked!',
