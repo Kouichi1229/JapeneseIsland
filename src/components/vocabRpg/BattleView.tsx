@@ -53,6 +53,9 @@ const OPPONENT_LABEL_KEY: Record<VocabRpgStageDef['enemyId'], string> = {
   tanuki: 'vrpg.yokai.tanuki',
   chochin: 'vrpg.yokai.chochin',
   scroll_boss: 'vrpg.yokai.scroll',
+  kappa: 'vrpg.yokai.kappa',
+  tengu: 'vrpg.yokai.tengu',
+  tengu_boss: 'vrpg.yokai.tengu_boss',
 };
 
 /** 單場戰鬥：上半寬幅戰場、下半和風卷軸題目＋奧義蓄力＋2×2 指令區。 */
@@ -177,6 +180,7 @@ export const BattleView: React.FC<BattleViewProps> = ({
       <BattleStage
         t={t}
         theme={theme}
+        env={stage.env ?? 'shrine'}
         enemyId={stage.enemyId}
         enemyName={enemyName}
         appearance={appearance}

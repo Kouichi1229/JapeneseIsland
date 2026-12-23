@@ -14,10 +14,11 @@ import { BATTLE_CAMERA } from './art/BattleStage3D';
 import { createDepthFog } from './art/SceneAtmosphere3D';
 import type { YokaiId } from './art/Yokai3D';
 import type { CharacterAppearance } from '../../types';
-import type { VocabRpgTheme } from '../../utils/vocabRpg/types';
+import type { BattleEnvironment, VocabRpgTheme } from '../../utils/vocabRpg/types';
 
 export interface BattleStageCanvasProps {
   theme: VocabRpgTheme;
+  env: BattleEnvironment;
   enemyId: YokaiId;
   appearance: CharacterAppearance;
   weaponId: string;
@@ -37,6 +38,7 @@ const BACKGROUND: Record<VocabRpgTheme, string> = {
 /** 3D 透視戰場：3/4 過肩鏡頭、PCFSoftShadowMap 柔影與雙向暖冷補光。 */
 export default function BattleStageCanvas({
   theme,
+  env,
   enemyId,
   appearance,
   weaponId,
@@ -91,6 +93,7 @@ export default function BattleStageCanvas({
       <Suspense fallback={null}>
         <BattleActors
           theme={theme}
+          env={env}
           enemyId={enemyId}
           appearance={appearance}
           weaponId={weaponId}

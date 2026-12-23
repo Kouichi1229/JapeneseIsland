@@ -1,25 +1,15 @@
-import type { VocabRpgWord } from './types';
+import { VOCAB_MID_N3 } from './vocab-mid-n3';
+import type { VocabRpgWord, VocabSemanticCategory } from './types';
+
+export type { VocabSemanticCategory } from './types';
 
 /**
  * 單字語意分類：例句填空題靠它挑出「放進句子明顯不合邏輯」的干擾項。
  *
  * 時間詞（今日／明日／昨日／毎日…）最容易讓同一個句型同時成立，
  * 因此例句填空一律排除與正解同類別的單字。
+ * N3 題庫逐詞自帶分類標記，這裡再彙整成索引，讓新章節免維護即生效。
  */
-export type VocabSemanticCategory =
-  | 'time'
-  | 'person'
-  | 'place'
-  | 'food'
-  | 'vehicle'
-  | 'nature'
-  | 'body'
-  | 'object'
-  | 'color'
-  | 'action'
-  | 'activity'
-  | 'adjective'
-  | 'other';
 
 const CATEGORY_WORDS: Record<VocabSemanticCategory, readonly string[]> = {
   time: [
@@ -56,11 +46,35 @@ const CATEGORY_LOOKUP: Map<string, VocabSemanticCategory> = (() => {
   return map;
 })();
 
+/** N3 題庫依每個單字的 `category` 標記彙整出的分類索引。 */
+export const N3_CATEGORY_WORDS: Record<VocabSemanticCategory, readonly string[]> = (() => {
+  const grouped: Record<VocabSemanticCategory, string[]> = {
+    time: [], person: [], place: [], food: [], vehicle: [], nature: [], body: [],
+    object: [], color: [], action: [], activity: [], adjective: [], other: [],
+  };
+  for (const word of VOCAB_MID_N3) grouped[word.category ?? 'other'].push(word.word);
+  return grouped;
+})();
+
+const N3_CATEGORY_LOOKUP: Map<string, VocabSemanticCategory> = (() => {
+  const map = new Map<string, VocabSemanticCategory>();
+  for (const [category, words] of Object.entries(N3_CATEGORY_WORDS) as [VocabSemanticCategory, readonly string[]][]) {
+    for (const word of words) map.set(word, category);
+  }
+  return map;
+})();
+
 /** 時間詞表：即使題庫日後擴充，也能直接判斷是否屬於時間語意。 */
-export const TIME_WORD_SURFACES: ReadonlySet<string> = new Set(CATEGORY_WORDS.time);
+export const TIME_WORD_SURFACES: ReadonlySet<string> = new Set([
+  ...CATEGORY_WORDS.time,
+  ...N3_CATEGORY_WORDS.time,
+]);
 
 export function semanticCategoryOf(word: VocabRpgWord): VocabSemanticCategory {
-  return CATEGORY_LOOKUP.get(word.word) ?? 'other';
+  return word.category
+    ?? CATEGORY_LOOKUP.get(word.word)
+    ?? N3_CATEGORY_LOOKUP.get(word.word)
+    ?? 'other';
 }
 
 export function isTimeWord(word: VocabRpgWord): boolean {

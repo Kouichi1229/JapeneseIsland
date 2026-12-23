@@ -8,6 +8,7 @@ import type { DamagePopup } from './hooks/useVocabRpgBattle';
 import type { VrpgT } from './text';
 import type { CharacterAppearance } from '../../types';
 import type {
+  BattleEnvironment,
   VocabRpgBattleStatus,
   VocabRpgStageDef,
   VocabRpgTheme,
@@ -18,6 +19,7 @@ const BattleStageCanvas = dynamic(() => import('./BattleStageCanvas'), { ssr: fa
 export interface BattleStageProps {
   t: VrpgT;
   theme: VocabRpgTheme;
+  env: BattleEnvironment;
   enemyId: VocabRpgStageDef['enemyId'];
   enemyName: string;
   appearance: CharacterAppearance;
@@ -38,6 +40,7 @@ export interface BattleStageProps {
 export function BattleStage({
   t,
   theme,
+  env,
   enemyId,
   enemyName,
   appearance,
@@ -66,6 +69,7 @@ export function BattleStage({
       <div className="vrpg-stage-canvas" aria-hidden="true">
         <BattleStageCanvas
           theme={theme}
+          env={env}
           enemyId={enemyId}
           appearance={appearance}
           weaponId={weaponId}

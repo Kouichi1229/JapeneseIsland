@@ -10,10 +10,11 @@ import { createYokai3D, YOKAI_SCALE, type YokaiId, type YokaiMood } from './art/
 import { createBattleProjectile } from './art/battle/BattleProjectile3D';
 import { createBattleWeapon } from './art/battle/WeaponProps3D';
 import { createSweatEmote, createYokaiEmote } from './art/battle/CombatEmotes3D';
-import type { VocabRpgTheme } from '../../utils/vocabRpg/types';
+import type { BattleEnvironment, VocabRpgTheme } from '../../utils/vocabRpg/types';
 
 interface BattleActorsProps {
   theme: VocabRpgTheme;
+  env: BattleEnvironment;
   enemyId: YokaiId;
   appearance: CharacterAppearance;
   weaponId: string;
@@ -178,6 +179,7 @@ function YokaiActor({
 /** 3D 戰場內容：立體山巒庭院＋左前玩家小人＋右後 3D 妖怪＋立體言靈彈道。 */
 export function BattleActors({
   theme,
+  env,
   enemyId,
   appearance,
   weaponId,
@@ -188,7 +190,7 @@ export function BattleActors({
   playerDefeated,
   enemyDefeated,
 }: BattleActorsProps) {
-  const stage = useMemo(() => createBattleStage3D(theme), [theme]);
+  const stage = useMemo(() => createBattleStage3D(theme, env), [env, theme]);
   const projectile = useMemo(() => createBattleProjectile(), []);
   useGroupCleanup(stage.sceneGroup);
   useGroupCleanup(projectile.group);

@@ -15,6 +15,8 @@ export const SAVE_VERSION = 1;
 export const PLAYER_MAX_HP = 100;
 export const NORMAL_ENEMY_HP = 100;
 export const BOSS_ENEMY_HP = 250;
+/** 中階大天狗首領強化版：三層護盾讓戰鬥更耐久。 */
+export const MID_BOSS_ENEMY_HP = 320;
 
 export const BASE_DAMAGE = 25;
 export const CRIT_MULTIPLIER = 1.3;
@@ -43,6 +45,11 @@ export const EXP_PER_CORRECT = 12;
 
 export const STAGE_COUNT_PER_CHAPTER = 10;
 export const CHAPTER_1_ID = 'ch1';
+export const CHAPTER_2_ID = 'ch2';
+
+/** 中階戰區的第 11 關首領與第 12 關錯題淨化戰索引。 */
+export const CHAPTER_BOSS_STAGE_INDEX = 11;
+export const CHAPTER_REVIEW_STAGE_INDEX = 12;
 
 /** 3 星：零失誤；2 星：失誤 ≤ 2 題；其餘 1 星。 */
 export const STAR_TWO_MAX_MISTAKES = 2;
