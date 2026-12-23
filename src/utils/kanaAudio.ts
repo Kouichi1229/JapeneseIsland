@@ -1,7 +1,23 @@
 import { getSharedAudioContext, isSoundEnabled } from './soundEffects';
+import { releaseAudioDuck, requestAudioDuck } from '../features/audio/context/audioDucking';
 import { getSpeechSynthesis } from '../features/audio/speech/speechEngine';
 
 const AUDIO_BASE = '/audio/kana';
+const KANA_DUCK_REASON = 'kana-voice';
+let duckHeld = false;
+
+/** 假名示範發音（音檔或 TTS）期間把 BGM 降到 15%。 */
+function holdDuck() {
+  if (duckHeld) return;
+  duckHeld = true;
+  requestAudioDuck(KANA_DUCK_REASON);
+}
+
+function releaseDuck() {
+  if (!duckHeld) return;
+  duckHeld = false;
+  releaseAudioDuck(KANA_DUCK_REASON);
+}
 
 // は／へ／を 當助詞時唸 wa／e／o，直接朗讀單字會被念成本音，故改用假名拼讀。
 const SPOKEN_TEXT: Record<string, string> = { は: 'はあ', へ: 'へえ', を: 'おー' };
@@ -150,6 +166,7 @@ export function stopKanaAudio() {
   activeUtterance = null;
   activeUtteranceKey = '';
   setAudioSessionType('auto');
+  releaseDuck();
 }
 
 /**
@@ -167,6 +184,7 @@ export function playKanaPronunciation(kana: string, romaji: string, handlers: Ka
   clearStartTimer();
   clearEndTimer();
   setAudioSessionType('playback');
+  holdDuck();
 
   const isCurrent = () => session === id;
   let started = false;
@@ -190,6 +208,7 @@ export function playKanaPronunciation(kana: string, romaji: string, handlers: Ka
     clearEndTimer();
     detachAudioHandlers(sharedAudio);
     setAudioSessionType('auto');
+    releaseDuck();
     handlers.onEnd?.();
   };
 
@@ -199,6 +218,7 @@ export function playKanaPronunciation(kana: string, romaji: string, handlers: Ka
     clearEndTimer();
     detachAudioHandlers(sharedAudio);
     setAudioSessionType('auto');
+    releaseDuck();
     handlers.onError?.(reason);
   };
 

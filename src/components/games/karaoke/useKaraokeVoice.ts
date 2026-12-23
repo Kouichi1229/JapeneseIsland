@@ -10,6 +10,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getSpeechCtor, type SpeechRecognitionLike } from './karaokePlayer';
+import { releaseAudioDuck, requestAudioDuck } from '../../../features/audio/context/audioDucking';
 import type { MicStatus } from './karaokeTypes';
 
 /** 連續 3 次沒有成功辨識就停止自動重啟，避免靜默無限重啟 */
@@ -67,6 +68,8 @@ type VoiceController = {
   startedAt: number | null;
 };
 
+let micDuckSeq = 0;
+
 export function useKaraokeVoice({
   active,
   sessionKey,
@@ -107,6 +110,21 @@ export function useKaraokeVoice({
     setMicStatus('idle');
     setMicMessage('');
 
+    // 開始收音即把 BGM 降到 15%，結束（送出／停止／逾時／錯誤）後才淡回。
+    const duckReason = `mic-${++micDuckSeq}`;
+    let duckHeld = false;
+    const holdDuck = () => {
+      if (duckHeld) return;
+      duckHeld = true;
+      requestAudioDuck(duckReason);
+    };
+    const releaseDuck = () => {
+      if (!duckHeld) return;
+      duckHeld = false;
+      releaseAudioDuck(duckReason);
+    };
+    holdDuck();
+
     recognition.lang = 'ja-JP';
     recognition.continuous = true;
     recognition.interimResults = true;
@@ -115,6 +133,7 @@ export function useKaraokeVoice({
       if (controller.stopped) return;
       controller.running = true;
       controller.startedAt = performance.now();
+      holdDuck();
       setMicStatus('listening');
       setMicMessage('');
     };
@@ -140,6 +159,7 @@ export function useKaraokeVoice({
       if (info.kind === 'recoverable') return;
       controller.terminal = true;
       controller.running = false;
+      releaseDuck();
       setMicStatus(info.kind === 'denied' ? 'denied' : 'error');
       setMicMessage(info.message);
     };
@@ -150,6 +170,7 @@ export function useKaraokeVoice({
       failuresRef.current = nextFailureCount(failuresRef.current, controller.startedAt, performance.now());
       if (!shouldRestartRecognition(failuresRef.current)) {
         controller.terminal = true;
+        releaseDuck();
         setMicStatus('error');
         setMicMessage('語音辨識連續中斷 3 次，已停止自動重啟。請按「允許麥克風再試一次」或改玩下落音遊。');
         return;
@@ -159,6 +180,7 @@ export function useKaraokeVoice({
         recognition.start();
       } catch {
         controller.terminal = true;
+        releaseDuck();
         setMicStatus('error');
         setMicMessage('語音辨識中斷後無法重新啟動，請按「允許麥克風再試一次」或改玩下落音遊。');
       }
@@ -169,12 +191,14 @@ export function useKaraokeVoice({
       recognition.start();
     } catch {
       controller.terminal = true;
+      releaseDuck();
       setMicStatus('denied');
       setMicMessage('無法啟動麥克風，請在瀏覽器允許麥克風權限後再試一次。');
     }
 
     return () => {
       controller.stopped = true;
+      releaseDuck();
       try { recognition.stop(); } catch { /* ignore */ }
       if (controllerRef.current === controller) controllerRef.current = null;
       setMicStatus('idle');

@@ -1,9 +1,7 @@
 'use client';
 
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -12,14 +10,26 @@ import {
 } from 'react';
 import { playUiClick, registerBgmResumeHandler, setSoundEnabled, unlockAudioContext } from '../../utils/soundEffects';
 import { registerSpeechFocusHandler } from '../../features/audio/context/audioSession';
-import { GameIcon } from '../ui/GameIcons';
+import {
+  releaseAudioDuck,
+  requestAudioDuck,
+  subscribeAudioDuck,
+} from '../../features/audio/context/audioDucking';
+import {
+  BGM_BASE_VOLUME,
+  BgmContext,
+  type BgmContextValue,
+  type BgmScene,
+} from './bgmContext';
 
-/** 分區背景音樂場景：一般群島／運河島／歌姬島舞廳／歌牌道場 */
-export type BgmScene = 'islands' | 'canal' | 'karaoke' | 'dojo';
+export { useBgm } from './bgmContext';
+export { BgmControls } from './BgmControls';
+export type { BgmScene } from './bgmContext';
 
 const TRACKS: Record<BgmScene, string> = {
   islands: '/audio/bgm/island-country.mp3',
   canal: '/audio/bgm/canal-breeze.mp3',
+  okinawa: '/audio/bgm/okinawa_bgm.mp3',
   karaoke: '/audio/bgm/karaoke-lounge.mp3',
   dojo: '/audio/bgm/dojo-bgm.mp3',
 };
@@ -27,9 +37,14 @@ const TRACKS: Record<BgmScene, string> = {
 const FALLBACK_TRACK = TRACKS.islands;
 const BGM_STORAGE_KEY = 'jli-bgm-on';
 const SFX_STORAGE_KEY = 'jli-sfx-on';
-const BASE_VOLUME = 0.32;
+const BGM_VOLUME_STORAGE_KEY = 'jli-bgm-volume';
+const BASE_VOLUME = BGM_BASE_VOLUME;
 const FADE_IN = 800;
 const FADE_OUT = 620;
+/** 語音跟讀／示範發音期間降到原音量的 15%，保留微弱氛圍但不干擾收音。 */
+const DUCK_VOLUME_RATIO = 0.15;
+const DUCK_FADE_MS = 300;
+const RESTORE_FADE_MS = 600;
 /**
  * 50ms 無聲 WAV（8kHz、8-bit mono）。iOS 必須持續播放一條媒體音訊，
  * 鎖屏、切換 App 或系統搶佔音訊 session 後才不會把 BGM 永久靜音。
@@ -38,40 +53,21 @@ const SILENT_KEEPALIVE_SRC =
   'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
 const KEEPALIVE_VOLUME = 0.0001;
 
-type BgmContextValue = {
-  scene: BgmScene;
-  setScene: (scene: BgmScene) => void;
-  ducked: boolean;
-  setDucked: (value: boolean) => void;
-  bgmOn: boolean;
-  sfxOn: boolean;
-  toggleBgm: () => void;
-  toggleSfx: () => void;
-  started: boolean;
-};
-
-const fallbackValue: BgmContextValue = {
-  scene: 'islands',
-  setScene: () => undefined,
-  ducked: false,
-  setDucked: () => undefined,
-  bgmOn: true,
-  sfxOn: true,
-  toggleBgm: () => undefined,
-  toggleSfx: () => undefined,
-  started: false,
-};
-
-const BgmContext = createContext<BgmContextValue>(fallbackValue);
-
-export const useBgm = () => useContext(BgmContext);
-
 function readStoredFlag(key: string, fallback: boolean) {
   try {
     const stored = localStorage.getItem(key);
     return stored === null ? fallback : stored === '1';
   } catch {
     return fallback;
+  }
+}
+
+function readStoredVolume() {
+  try {
+    const stored = Number(localStorage.getItem(BGM_VOLUME_STORAGE_KEY));
+    return Number.isFinite(stored) && stored > 0 && stored <= 1 ? stored : BASE_VOLUME;
+  } catch {
+    return BASE_VOLUME;
   }
 }
 
@@ -84,12 +80,15 @@ export function BgmProvider({ children }: { children: ReactNode }) {
   const srcRef = useRef<string>('');
   const fallbackUsed = useRef(false);
   const resumeOnVisible = useRef(false);
-  // 語音播放期間暫停 BGM／keep-alive，避免手機把音訊焦點留在背景音樂而讓發音無聲。
+  const prevAudioDucked = useRef(false);
+  // 語音播放期間標記音訊焦點，watchdog 不再重啟 BGM；BGM 只降到 15% 而非暫停。
   const speechFocusRef = useRef(false);
   const [scene, setScene] = useState<BgmScene>('islands');
   const [ducked, setDucked] = useState(false);
+  const [audioDucked, setAudioDucked] = useState(false);
   const [bgmOn, setBgmOn] = useState(true);
   const [sfxOn, setSfxOn] = useState(true);
+  const [bgmVolume, setBgmVolume] = useState(BASE_VOLUME);
   const [started, setStarted] = useState(false);
 
   /** 維持 iOS 的媒體音訊通道：只在第一次手勢後啟動，之後由 watchdog 持續接回。 */
@@ -105,8 +104,19 @@ export function BgmProvider({ children }: { children: ReactNode }) {
     const storedSfx = readStoredFlag(SFX_STORAGE_KEY, true);
     setBgmOn(storedBgm);
     setSfxOn(storedSfx);
+    setBgmVolume(readStoredVolume());
     setSoundEnabled(storedSfx);
   }, []);
+
+  useEffect(() => subscribeAudioDuck(setAudioDucked), []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(BGM_VOLUME_STORAGE_KEY, String(bgmVolume));
+    } catch {
+      /* ignore quota errors */
+    }
+  }, [bgmVolume]);
 
   useEffect(() => {
     setSoundEnabled(sfxOn);
@@ -144,13 +154,12 @@ export function BgmProvider({ children }: { children: ReactNode }) {
   useEffect(() => registerSpeechFocusHandler({
     suspend: () => {
       speechFocusRef.current = true;
-      const audio = audioRef.current;
-      if (audio && !audio.paused) audio.pause();
-      const keepAlive = keepAliveRef.current;
-      if (keepAlive && !keepAlive.paused) keepAlive.pause();
+      // 示範發音／TTS 播放期間只降音，不暫停 BGM：保留海風氛圍並讓語音清楚可聞。
+      requestAudioDuck('speech');
     },
     resume: () => {
       speechFocusRef.current = false;
+      releaseAudioDuck('speech');
       const audio = audioRef.current;
       if (!audio || !started || !bgmOn || ducked) return;
       audio.muted = false;
@@ -216,11 +225,11 @@ export function BgmProvider({ children }: { children: ReactNode }) {
       if (!audio || !started || !bgmOn || ducked || speechFocusRef.current) return;
       // iOS 可能只是把元素靜音而不設 paused；直接 play() 才能重新取得音訊 session。
       audio.muted = false;
-      if (audio.volume < 0.01) audio.volume = BASE_VOLUME;
+      if (audio.volume < 0.01) audio.volume = bgmVolume * (audioDucked ? DUCK_VOLUME_RATIO : 1);
       void audio.play().catch(() => undefined);
     };
     return registerBgmResumeHandler(resume);
-  }, [bgmOn, ducked, started]);
+  }, [audioDucked, bgmOn, bgmVolume, ducked, started]);
 
   const fadeTo = useCallback((target: number, duration: number, onDone?: () => void) => {
     const audio = audioRef.current;
@@ -244,10 +253,15 @@ export function BgmProvider({ children }: { children: ReactNode }) {
     fadeFrame.current = window.requestAnimationFrame(step);
   }, []);
 
-  // 單一 <audio> 實例：依場景按需換曲，切換時 0.8 秒淡出／淡入
+  // 單一 <audio> 實例：依場景按需換曲，切換時 0.8 秒淡出／淡入；
+  // 語音跟讀或示範發音期間（audioDucked）只降到 15%，結束後 0.6 秒淡回。
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
+    const wasDucked = prevAudioDucked.current;
+    prevAudioDucked.current = audioDucked;
+    const duckFadeMs = audioDucked ? DUCK_FADE_MS : wasDucked ? RESTORE_FADE_MS : FADE_IN;
+    const targetVolume = bgmVolume * (audioDucked ? DUCK_VOLUME_RATIO : 1);
     if (pauseTimer.current !== null) {
       window.clearTimeout(pauseTimer.current);
       pauseTimer.current = null;
@@ -275,8 +289,8 @@ export function BgmProvider({ children }: { children: ReactNode }) {
     }
 
     if (srcRef.current === target) {
-      void audio.play().catch(() => undefined);
-      fadeTo(BASE_VOLUME, FADE_IN);
+      if (!document.hidden) void audio.play().catch(() => undefined);
+      fadeTo(targetVolume, duckFadeMs);
       return;
     }
 
@@ -289,9 +303,9 @@ export function BgmProvider({ children }: { children: ReactNode }) {
       audio.load();
       audio.volume = 0;
       void audio.play().catch(() => undefined);
-      fadeTo(BASE_VOLUME, FADE_IN);
+      fadeTo(targetVolume, audioDucked ? DUCK_FADE_MS : FADE_IN);
     });
-  }, [bgmOn, ducked, fadeTo, scene, started]);
+  }, [audioDucked, bgmOn, bgmVolume, ducked, fadeTo, scene, started]);
 
   useEffect(() => () => {
     if (fadeFrame.current !== null) window.cancelAnimationFrame(fadeFrame.current);
@@ -308,9 +322,9 @@ export function BgmProvider({ children }: { children: ReactNode }) {
     if (started && bgmOn && !ducked) {
       audio.volume = 0;
       void audio.play().catch(() => undefined);
-      fadeTo(BASE_VOLUME, FADE_IN);
+      fadeTo(bgmVolume * (audioDucked ? DUCK_VOLUME_RATIO : 1), FADE_IN);
     }
-  }, [bgmOn, ducked, fadeTo, started]);
+  }, [audioDucked, bgmOn, bgmVolume, ducked, fadeTo, started]);
 
   const toggleBgm = useCallback(() => {
     playUiClick();
@@ -332,10 +346,12 @@ export function BgmProvider({ children }: { children: ReactNode }) {
     setDucked,
     bgmOn,
     sfxOn,
+    bgmVolume,
+    setBgmVolume,
     toggleBgm,
     toggleSfx,
     started,
-  }), [bgmOn, ducked, scene, sfxOn, started, toggleBgm, toggleSfx]);
+  }), [bgmOn, bgmVolume, ducked, scene, sfxOn, started, toggleBgm, toggleSfx]);
 
   return <BgmContext.Provider value={value}>
     <audio
@@ -349,28 +365,4 @@ export function BgmProvider({ children }: { children: ReactNode }) {
     <audio ref={audioRef} loop preload="none" playsInline onError={handleError} aria-hidden="true" />
     {children}
   </BgmContext.Provider>;
-}
-
-/** 首頁右上角的 [ 🎵 BGM | 🔊 音效 ] 控制膠囊；compact 只顯示圖示，供手機迷你狀態列使用。 */
-export function BgmControls({ className = '', compact = false }: { className?: string; compact?: boolean }) {
-  const { bgmOn, sfxOn, toggleBgm, toggleSfx } = useBgm();
-  return <div className={`bgm-capsule ${className}`} role="group" aria-label="背景音樂與音效控制">
-    <button
-      type="button"
-      className={bgmOn ? 'is-on' : ''}
-      aria-pressed={bgmOn}
-      aria-label={bgmOn ? '關閉背景音樂' : '開啟背景音樂'}
-      onClick={toggleBgm}
-      title={bgmOn ? '關閉背景音樂' : '開啟背景音樂'}
-    >{compact ? <GameIcon name="music" size={16} /> : <><GameIcon name="music" size={14} /> BGM {bgmOn ? '開' : '關'}</>}</button>
-    <span className="bgm-capsule-divider" aria-hidden="true" />
-    <button
-      type="button"
-      className={sfxOn ? 'is-on' : ''}
-      aria-pressed={sfxOn}
-      aria-label={sfxOn ? '關閉互動音效' : '開啟互動音效'}
-      onClick={toggleSfx}
-      title={sfxOn ? '關閉互動音效' : '開啟互動音效'}
-    >{compact ? <GameIcon name={sfxOn ? 'sound' : 'mute'} size={16} /> : <><GameIcon name={sfxOn ? 'sound' : 'mute'} size={14} /> 音效 {sfxOn ? '開' : '關'}</>}</button>
-  </div>;
 }
