@@ -6,6 +6,7 @@ export interface YokaiRig {
   root: THREE.Group;
   body: THREE.Group;
   shields?: THREE.Mesh[]; // Boss 專屬環繞護盾
+  halo?: THREE.Mesh; // Boss 破防前的 3D 旋轉護盾光環
 }
 
 const toonMat = (color: number, emissive = 0x000000, intensity = 0) =>
@@ -16,6 +17,44 @@ const toonMat = (color: number, emissive = 0x000000, intensity = 0) =>
     emissive,
     emissiveIntensity: intensity,
   });
+
+/** 達摩胸前立體金色「福」字胸紋（以細金條拼出筆畫）。 */
+function addFukuCrest(body: THREE.Group, baseY: number, z: number) {
+  const gold = toonMat(0xf59e0b, 0xf59e0b, 0.2);
+  const stroke = (w: number, h: number, x: number, y: number) => {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.03), gold);
+    bar.position.set(x, baseY + y, z);
+    body.add(bar);
+  };
+  // 礻部
+  stroke(0.025, 0.2, -0.14, 0.02);
+  stroke(0.08, 0.022, -0.18, 0.12);
+  stroke(0.06, 0.022, -0.19, 0.01);
+  // 一
+  stroke(0.2, 0.025, 0.05, 0.13);
+  // 口
+  stroke(0.16, 0.02, 0.05, 0.08);
+  stroke(0.16, 0.02, 0.05, 0.0);
+  stroke(0.02, 0.1, -0.03, 0.04);
+  stroke(0.02, 0.1, 0.13, 0.04);
+  // 田
+  stroke(0.16, 0.02, 0.05, -0.06);
+  stroke(0.02, 0.09, -0.03, -0.105);
+  stroke(0.02, 0.09, 0.13, -0.105);
+  stroke(0.02, 0.09, 0.05, -0.105);
+}
+
+/** 達摩立體金色眉毛：兩道略帶角度的金色短眉。 */
+function addGoldBrows(body: THREE.Group, left: [number, number, number], right: [number, number, number]) {
+  const gold = toonMat(0xfbbf24, 0xfbbf24, 0.25);
+  const leftBrow = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.045, 0.05), gold);
+  leftBrow.position.set(...left);
+  leftBrow.rotation.z = 0.22;
+  const rightBrow = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.045, 0.05), gold);
+  rightBrow.position.set(...right);
+  rightBrow.rotation.z = -0.22;
+  body.add(leftBrow, rightBrow);
+}
 
 export function createYokaiMesh(id: YokaiId): YokaiRig {
   const root = new THREE.Group();
@@ -45,6 +84,9 @@ export function createYokaiMesh(id: YokaiId): YokaiRig {
     goldRing.rotation.x = Math.PI / 2;
     goldRing.position.y = 0.45;
     body.add(goldRing);
+
+    addGoldBrows(body, [-0.42, 1.21, 0.84], [-0.12, 1.21, 0.88]);
+    addFukuCrest(body, 0.6, 0.74);
   }
 
   // 2. 忘詞狸貓 (3D 頭頂綠葉造型)
@@ -117,6 +159,30 @@ export function createYokaiMesh(id: YokaiId): YokaiRig {
     pupil.position.set(-0.04, 1.35, 0.52);
     body.add(eyeBall, pupil);
 
+    // 發光符文捲軸紋理：兩側經文直條與中央言靈印記
+    const runeMat = toonMat(0xbae6fd, 0x38bdf8, 0.75);
+    [-0.6, 0.6].forEach((x) => {
+      for (let i = 0; i < 4; i += 1) {
+        const glyph = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.11, 0.02), runeMat);
+        glyph.position.set(x, 0.95 + i * 0.22, 0.155);
+        body.add(glyph);
+      }
+    });
+    [-0.42, 0.42].forEach((x) => {
+      const seal = new THREE.Mesh(new THREE.RingGeometry(0.1, 0.15, 16), runeMat);
+      seal.position.set(x, 1.72, 0.155);
+      body.add(seal);
+    });
+
+    // 3D 旋轉護盾光環（繞著卷軸本體水平旋轉）
+    const halo = new THREE.Mesh(
+      new THREE.TorusGeometry(1.48, 0.05, 10, 64),
+      toonMat(0x7dd3fc, 0x0ea5e9, 0.65),
+    );
+    halo.rotation.x = Math.PI / 2;
+    halo.position.y = 1.35;
+    root.add(halo);
+
     // 3 塊環繞護盾木牌
     const shields: THREE.Mesh[] = [];
     const shieldGeo = new THREE.BoxGeometry(0.18, 0.48, 0.32);
@@ -129,7 +195,7 @@ export function createYokaiMesh(id: YokaiId): YokaiRig {
       shields.push(shield);
     }
 
-    return { root, body, shields };
+    return { root, body, shields, halo };
   }
 
   return { root, body };

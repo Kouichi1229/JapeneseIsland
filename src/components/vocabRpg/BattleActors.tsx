@@ -1,12 +1,21 @@
 'use client';
 
 import { Suspense, useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import CharacterModel from '../world/CharacterModel';
 import type { CharacterAppearance } from '../../types';
 import { createBattleStage3D } from './art/BattleStage3D';
 import { createYokaiMesh, type YokaiId } from './art/Yokai3DFactory';
+import {
+  HITSTOP_SECONDS,
+  createBurstVfx,
+  createComboAuraVfx,
+  createDizzyVfx,
+  createProjectileVfx,
+  createSweatDropVfx,
+  createUltimateVfx,
+} from './art/CombatVfx3D';
 import type { VocabRpgTheme } from '../../utils/vocabRpg/types';
 
 interface BattleActorsProps {
@@ -17,6 +26,10 @@ interface BattleActorsProps {
   hitPulse: number;
   enemyDefeated: boolean;
   playerDefeated: boolean;
+  combo: number;
+  ultimatePulse: number;
+  wrongPulse: number;
+  crit: boolean;
 }
 
 function useGroupCleanup(group: THREE.Group) {
@@ -103,11 +116,11 @@ function YokaiActor({
       hitAt.current = clock.elapsedTime;
     }
     const elapsed = clock.elapsedTime - hitAt.current;
-    const frozen = elapsed >= 0 && elapsed < 0.08;
-    const jelly = !frozen && elapsed >= 0.08 && elapsed < 0.7
-      ? Math.sin(((elapsed - 0.08) / 0.62) * Math.PI * 2) * Math.exp(-(elapsed - 0.08) * 7)
+    const frozen = elapsed >= 0 && elapsed < HITSTOP_SECONDS;
+    const jelly = !frozen && elapsed >= HITSTOP_SECONDS && elapsed < 0.7
+      ? Math.sin(((elapsed - HITSTOP_SECONDS) / 0.62) * Math.PI * 2) * Math.exp(-(elapsed - HITSTOP_SECONDS) * 7)
       : 0;
-    const flash = !frozen && elapsed >= 0.08 && elapsed < 0.32 ? 1 - (elapsed - 0.08) / 0.24 : 0;
+    const flash = !frozen && elapsed >= HITSTOP_SECONDS && elapsed < 0.32 ? 1 - (elapsed - HITSTOP_SECONDS) / 0.24 : 0;
 
     if (rig.body) {
       rig.body.scale.set(1 + jelly * 0.22, 1 - jelly * 0.28, 1 + jelly * 0.18);
@@ -125,12 +138,130 @@ function YokaiActor({
       const angle = clock.elapsedTime * 0.9 + (index * Math.PI * 2) / 3;
       shield.position.set(Math.cos(angle) * 1.25, 1.35, Math.sin(angle) * 1.25);
     });
+    if (rig.halo) {
+      rig.halo.rotation.z = clock.elapsedTime * 1.4;
+      rig.halo.scale.setScalar(defeated ? 0.001 : 1 + Math.sin(clock.elapsedTime * 1.8) * 0.03);
+    }
   });
 
   return (
     <group ref={group} position={[anchor.x, anchor.y, anchor.z]} rotation={[0, -Math.PI / 2.35, 0]}>
       <primitive object={rig.root} />
     </group>
+  );
+}
+
+/** 奧義施放時的鏡頭微震，結束後精準回到攝影機基準位置。 */
+function CameraShake({ pulse }: { pulse: number }) {
+  const camera = useThree((state) => state.camera);
+  const base = useRef(new THREE.Vector3());
+  const ready = useRef(false);
+  const startedAt = useRef(-10);
+  const seen = useRef(pulse);
+
+  useFrame(({ clock }) => {
+    if (!ready.current) {
+      base.current.copy(camera.position);
+      ready.current = true;
+    }
+    if (pulse !== seen.current) {
+      seen.current = pulse;
+      startedAt.current = clock.elapsedTime;
+    }
+    const elapsed = clock.elapsedTime - startedAt.current;
+    if (elapsed >= 0 && elapsed < 0.55) {
+      const amp = 0.07 * (1 - elapsed / 0.55);
+      camera.position.set(
+        base.current.x + Math.sin(elapsed * 80) * amp,
+        base.current.y + Math.cos(elapsed * 64) * amp,
+        base.current.z,
+      );
+    } else {
+      camera.position.copy(base.current);
+    }
+  });
+  return null;
+}
+
+/** 戰鬥特效層：言靈彈道、命中爆裂、奧義法陣與頭頂表情符號。 */
+function CombatFx({
+  playerAnchor,
+  enemyAnchor,
+  attackPulse,
+  hitPulse,
+  ultimatePulse,
+  wrongPulse,
+  combo,
+  crit,
+  enemyDefeated,
+}: {
+  playerAnchor: THREE.Vector3;
+  enemyAnchor: THREE.Vector3;
+  attackPulse: number;
+  hitPulse: number;
+  ultimatePulse: number;
+  wrongPulse: number;
+  combo: number;
+  crit: boolean;
+  enemyDefeated: boolean;
+}) {
+  const rigs = useMemo(() => {
+    const castPoint = new THREE.Vector3(playerAnchor.x + 0.45, 1.2, playerAnchor.z + 0.32);
+    const impactPoint = new THREE.Vector3(enemyAnchor.x - 0.08, 1.18, enemyAnchor.z + 0.36);
+    return {
+      projectile: createProjectileVfx(castPoint, impactPoint),
+      burst: createBurstVfx(impactPoint),
+      ultimate: createUltimateVfx(new THREE.Vector3(enemyAnchor.x, 0, enemyAnchor.z)),
+      dizzy: createDizzyVfx(new THREE.Vector3(enemyAnchor.x, 2.02, enemyAnchor.z + 0.3)),
+      sweat: createSweatDropVfx(new THREE.Vector3(playerAnchor.x, 1.85, playerAnchor.z + 0.25)),
+      aura: createComboAuraVfx(new THREE.Vector3(playerAnchor.x, 0.2, playerAnchor.z)),
+    };
+  }, [enemyAnchor, playerAnchor]);
+  useGroupCleanup(rigs.projectile.group);
+  useGroupCleanup(rigs.burst.group);
+  useGroupCleanup(rigs.ultimate.group);
+  useGroupCleanup(rigs.dizzy.group);
+  useGroupCleanup(rigs.sweat.group);
+  useGroupCleanup(rigs.aura.group);
+
+  const startedAt = useRef({ attack: -10, hit: -10, ultimate: -10, wrong: -10 });
+  const seen = useRef({ attack: attackPulse, hit: hitPulse, ultimate: ultimatePulse, wrong: wrongPulse });
+
+  useFrame(({ clock }) => {
+    const now = clock.elapsedTime;
+    if (attackPulse !== seen.current.attack) {
+      seen.current.attack = attackPulse;
+      startedAt.current.attack = now;
+    }
+    if (hitPulse !== seen.current.hit) {
+      seen.current.hit = hitPulse;
+      startedAt.current.hit = now;
+    }
+    if (ultimatePulse !== seen.current.ultimate) {
+      seen.current.ultimate = ultimatePulse;
+      startedAt.current.ultimate = now;
+    }
+    if (wrongPulse !== seen.current.wrong) {
+      seen.current.wrong = wrongPulse;
+      startedAt.current.wrong = now;
+    }
+    rigs.projectile.update(now - startedAt.current.attack, crit);
+    rigs.burst.update(now - startedAt.current.hit);
+    rigs.ultimate.update(now - startedAt.current.ultimate);
+    rigs.dizzy.update(now - startedAt.current.hit, enemyDefeated);
+    rigs.sweat.update(now - startedAt.current.wrong);
+    rigs.aura.update(now, combo >= 3);
+  });
+
+  return (
+    <>
+      <primitive object={rigs.projectile.group} />
+      <primitive object={rigs.burst.group} />
+      <primitive object={rigs.ultimate.group} />
+      <primitive object={rigs.dizzy.group} />
+      <primitive object={rigs.sweat.group} />
+      <primitive object={rigs.aura.group} />
+    </>
   );
 }
 
@@ -143,6 +274,10 @@ export function BattleActors({
   hitPulse,
   enemyDefeated,
   playerDefeated,
+  combo,
+  ultimatePulse,
+  wrongPulse,
+  crit,
 }: BattleActorsProps) {
   const stage = useMemo(() => createBattleStage3D(theme), [theme]);
   useGroupCleanup(stage.sceneGroup);
@@ -161,6 +296,18 @@ export function BattleActors({
         playerDefeated={playerDefeated}
       />
       <YokaiActor anchor={stage.enemyAnchor} enemyId={enemyId} hitPulse={hitPulse} defeated={enemyDefeated} />
+      <CombatFx
+        playerAnchor={stage.playerAnchor}
+        enemyAnchor={stage.enemyAnchor}
+        attackPulse={attackPulse}
+        hitPulse={hitPulse}
+        ultimatePulse={ultimatePulse}
+        wrongPulse={wrongPulse}
+        combo={combo}
+        crit={crit}
+        enemyDefeated={enemyDefeated}
+      />
+      <CameraShake pulse={ultimatePulse} />
     </>
   );
 }

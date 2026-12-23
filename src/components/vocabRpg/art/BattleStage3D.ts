@@ -1,4 +1,13 @@
 import * as THREE from 'three';
+import { createGradientSky } from './SceneAtmosphere3D';
+
+/** 戰鬥鏡頭：向後拉遠並略降俯角，讓雙方全身與後方鳥居屋頂完整入鏡。 */
+export function frameBattleCamera(camera: THREE.PerspectiveCamera) {
+  camera.position.set(0, 2.2, 6.8);
+  camera.lookAt(0, 1.1, 0);
+  camera.fov = 50;
+  camera.updateProjectionMatrix();
+}
 
 export interface BattleStageRig {
   sceneGroup: THREE.Group;
@@ -11,11 +20,14 @@ export function createBattleStage3D(theme: 'milk-tea' | 'night-sea'): BattleStag
   const sceneGroup = new THREE.Group();
   const isNight = theme === 'night-sea';
 
+  // 0. 漸層天空球（暖陽蜜桃／深邃星空藍）
+  sceneGroup.add(createGradientSky(theme));
+
   // 1. 圓形和風石板戰場地台
   const platformGeo = new THREE.CylinderGeometry(3.6, 3.9, 0.35, 32);
   const platformMat = new THREE.MeshStandardMaterial({
-    color: isNight ? 0x1e293b : 0xe7e5e4,
-    roughness: 0.85,
+    color: isNight ? 0x1e293b : 0xd9cfbd,
+    roughness: 0.9,
   });
   const platform = new THREE.Mesh(platformGeo, platformMat);
   platform.position.y = -0.18;
@@ -30,6 +42,62 @@ export function createBattleStage3D(theme: 'milk-tea' | 'night-sea'): BattleStag
   const rim = new THREE.Mesh(rimGeo, rimMat);
   rim.rotation.x = Math.PI / 2;
   sceneGroup.add(rim);
+
+  // 1b. 和風石板同心圓法陣紋路＋八方放射刻線
+  const runeColor = isNight ? 0x64dfdf : 0xd97706;
+  const circleMat = new THREE.MeshBasicMaterial({
+    color: runeColor,
+    transparent: true,
+    opacity: isNight ? 0.6 : 0.42,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const rings: THREE.Mesh[] = [];
+  [0.85, 1.6, 2.35].forEach((radius, index) => {
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(radius, radius + (index === 0 ? 0.05 : 0.08), 64),
+      circleMat,
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.006 + index * 0.001;
+    rings.push(ring);
+    sceneGroup.add(ring);
+  });
+  const spokes = new THREE.Group();
+  for (let i = 0; i < 8; i += 1) {
+    const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.008, 0.62), circleMat);
+    const angle = (i / 8) * Math.PI * 2;
+    spoke.position.set(Math.cos(angle) * 2.0, 0.008, Math.sin(angle) * 2.0);
+    spoke.rotation.y = -angle;
+    spokes.add(spoke);
+  }
+  sceneGroup.add(spokes);
+
+  // 1c. 散落櫻花花瓣與小草叢，消除空曠水泥感
+  const petalMat = new THREE.MeshBasicMaterial({
+    color: isNight ? 0x93c5fd : 0xfda4af,
+    transparent: true,
+    opacity: 0.9,
+    side: THREE.DoubleSide,
+  });
+  const petals: THREE.Mesh[] = [];
+  for (let i = 0; i < 16; i += 1) {
+    const petal = new THREE.Mesh(new THREE.CircleGeometry(0.075, 6), petalMat);
+    const angle = Math.random() * Math.PI * 2;
+    const radius = 0.7 + Math.random() * 2.6;
+    petal.position.set(Math.cos(angle) * radius, 0.012 + Math.random() * 0.02, Math.sin(angle) * radius * 0.75);
+    petal.rotation.set(-Math.PI / 2, 0, Math.random() * Math.PI);
+    petals.push(petal);
+    sceneGroup.add(petal);
+  }
+  const grassMat = new THREE.MeshStandardMaterial({ color: isNight ? 0x166534 : 0x6b8f67, roughness: 0.9 });
+  for (let i = 0; i < 10; i += 1) {
+    const angle = (i / 10) * Math.PI * 2 + 0.3;
+    const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.34, 5), grassMat);
+    tuft.position.set(Math.cos(angle) * 3.15, 0.17, Math.sin(angle) * 3.15);
+    tuft.rotation.z = (Math.random() - 0.5) * 0.3;
+    sceneGroup.add(tuft);
+  }
 
   // 2. 遠景朱紅鳥居剪影（置於舞台後方中央偏左）
   const torii = new THREE.Group();
@@ -100,6 +168,14 @@ export function createBattleStage3D(theme: 'milk-tea' | 'night-sea'): BattleStag
     update: (elapsed: number) => {
       dusts.forEach((d, idx) => {
         d.position.y += Math.sin(elapsed * 2 + idx) * 0.002;
+      });
+      rings.forEach((ring, idx) => {
+        ring.rotation.z = elapsed * (idx % 2 === 0 ? 0.12 : -0.09);
+      });
+      spokes.rotation.y = -elapsed * 0.18;
+      petals.forEach((petal, idx) => {
+        petal.position.y = 0.014 + Math.sin(elapsed * 1.6 + idx) * 0.012;
+        petal.rotation.z += 0.004 + idx * 0.0002;
       });
     },
   };

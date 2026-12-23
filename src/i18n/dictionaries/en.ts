@@ -705,7 +705,7 @@ export const en: TranslationDictionary = {
   '下一站：{name} · {subtitle}': 'Next stop: {name} · {subtitle}',
   '沿著你的三島路線繼續前進。': 'Keep going along your three-island route.',
   '{count} 島': '{count} islands',
-  '已穿戴「{name}」，回到 3D 地圖就能看見！': 'Wearing “{name}” — you will see it on the 3D map!',
+  '已穿戴「{name}」，回到 3D 地圖就能看見！': 'Wearing “{name}”. Return to the 3D map to see it!',
   '金幣不足，還差 {count} 枚。去答題、打卡或玩歌牌賺金幣吧！': 'Not enough coins — you need {count} more. Earn coins by answering questions, checking in at sights, or playing karuta.',
   '購買成功！已自動解鎖並穿戴「{name}」。': 'Purchase complete! “{name}” is unlocked and equipped.',
   '購買未完成，請再試一次。': 'Purchase did not go through. Please try again.',

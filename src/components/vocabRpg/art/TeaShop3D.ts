@@ -1,4 +1,13 @@
 import * as THREE from 'three';
+import { createGradientSky } from './SceneAtmosphere3D';
+
+/** 茶屋鏡頭：拉遠並抬高視角，完整收入屋頂、燈籠與櫃檯後老闆。 */
+export function frameTeaShopCamera(camera: THREE.PerspectiveCamera) {
+  camera.position.set(0, 2.1, 5.6);
+  camera.lookAt(0, 1.25, 0);
+  camera.fov = 46;
+  camera.updateProjectionMatrix();
+}
 
 export interface TeaShopRig {
   root: THREE.Group;
@@ -11,13 +20,50 @@ export function createTeaShop3D(theme: 'milk-tea' | 'night-sea'): TeaShopRig {
   const root = new THREE.Group();
   const isNight = theme === 'night-sea';
 
+  root.add(createGradientSky(theme));
+
   const woodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 });
   const roofMat = new THREE.MeshStandardMaterial({ color: isNight ? 0x1e3a8a : 0x334155, roughness: 0.7 });
+  const counterMat = new THREE.MeshStandardMaterial({ color: 0xb97a46, roughness: 0.62, metalness: 0.04 });
 
-  // 1. 和風木造櫃檯（老闆站在後方，露出上半身）
-  const counter = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.75, 0.65), woodMat);
+  // 1. 和風木造櫃檯（暖木色＋木紋壓條，老闆站在後方，露出上半身）
+  const counter = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.75, 0.65), counterMat);
   counter.position.set(0, 0.38, 0.4);
   root.add(counter);
+
+  const counterTop = new THREE.Mesh(new THREE.BoxGeometry(2.72, 0.08, 0.74), counterMat);
+  counterTop.position.set(0, 0.79, 0.4);
+  root.add(counterTop);
+
+  const grainMat = new THREE.MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.75 });
+  [0.24, 0.42, 0.6].forEach((y) => {
+    const grain = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.025, 0.02), grainMat);
+    grain.position.set(0, y, 0.732);
+    root.add(grain);
+  });
+
+  // 1b. 掛簾（のれん）：櫃檯上方橫桿與四片藏青布簾
+  const noren = new THREE.Group();
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.6, 10), woodMat);
+  rod.rotation.z = Math.PI / 2;
+  rod.position.set(0, 1.56, 0.66);
+  noren.add(rod);
+  const clothMat = new THREE.MeshStandardMaterial({
+    color: isNight ? 0x1e3a8a : 0x1d4ed8,
+    roughness: 0.85,
+    side: THREE.DoubleSide,
+  });
+  const emblemMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.7 });
+  [-0.9, -0.3, 0.3, 0.9].forEach((x) => {
+    const cloth = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.44, 0.03), clothMat);
+    cloth.position.set(x, 1.32, 0.66);
+    noren.add(cloth);
+    const emblem = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.012, 14), emblemMat);
+    emblem.rotation.x = Math.PI / 2;
+    emblem.position.set(x, 1.34, 0.68);
+    noren.add(emblem);
+  });
+  root.add(noren);
 
   // 櫃檯上展示的茶點盤與武器架示意
   const plate = new THREE.Mesh(

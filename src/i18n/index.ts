@@ -2,7 +2,7 @@ export * from './types';
 export * from './config';
 export * from './routing';
 export * from './translate';
-export { LocaleProvider, useI18n } from './LocaleProvider';
+export { LocaleProvider, useI18n, useI18nOrDefault } from './LocaleProvider';
 export { default as LanguageSwitcher } from './LanguageSwitcher';
 export { default as LocaleHead } from './LocaleHead';
 export { default as LegacyUiTranslator } from './LegacyUiTranslator';

@@ -186,6 +186,10 @@ export const BattleView: React.FC<BattleViewProps> = ({
           hitPulse={battle.hitPulse}
           enemyDefeated={state.status === 'victory'}
           playerDefeated={state.status === 'defeated'}
+          combo={state.combo}
+          ultimatePulse={battle.ultimatePulse}
+          wrongPulse={battle.wrongPulse}
+          crit={battle.lastCrit}
         />
         <div className="vrpg-damage-layer" aria-hidden="true">
           {battle.damagePopups.map((popup) => (
@@ -203,79 +207,81 @@ export const BattleView: React.FC<BattleViewProps> = ({
         </div>
       </section>
 
-      <section className="vrpg-question">
-        {question ? (
-          <QuestionCard
-            t={t}
-            question={question}
-            reading={showFurigana && question.kind === 'meaning' ? glossaryEntry?.reading ?? null : null}
-            remainingMs={stage.timeLimitMs ? remainingMs : null}
-          />
-        ) : null}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <UltimateBar
+      <div className="vrpg-control-panel">
+        <section className="vrpg-question">
+          {question ? (
+            <QuestionCard
               t={t}
-              variant={gaugeVariant}
-              current={state.gauge}
-              max={setup.gaugeMax}
-              ready={battle.ultimateReady}
-              theme={theme}
-              onCast={battle.castUltimate}
-              disabled={Boolean(feedback) || state.status !== 'active'}
+              question={question}
+              reading={showFurigana && question.kind === 'meaning' ? glossaryEntry?.reading ?? null : null}
+              remainingMs={stage.timeLimitMs ? remainingMs : null}
             />
+          ) : null}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <UltimateBar
+                t={t}
+                variant={gaugeVariant}
+                current={state.gauge}
+                max={setup.gaugeMax}
+                ready={battle.ultimateReady}
+                theme={theme}
+                onCast={battle.castUltimate}
+                disabled={Boolean(feedback) || state.status !== 'active'}
+              />
+            </div>
+            {setup.canRemoveOption ? (
+              <button
+                type="button"
+                className="vrpg-btn ghost"
+                style={{ fontSize: 11, padding: '6px 8px' }}
+                disabled={state.optionRemoved || Boolean(feedback)}
+                onClick={handleRemoveOption}
+                aria-label={t('vrpg.item.purifying_whisk.name')}
+                title={t('vrpg.item.purifying_whisk.name')}
+              >
+                ✂
+              </button>
+            ) : null}
+            {daifukuCount > 0 && !daifukuUsed ? (
+              <button
+                type="button"
+                className="vrpg-btn ghost"
+                style={{ fontSize: 11, padding: '6px 8px' }}
+                disabled={state.status !== 'active' || state.playerHp >= setup.playerMaxHp}
+                onClick={handleDaifuku}
+                aria-label={t('vrpg.battle.daifuku', { count: daifukuCount })}
+                title={t('vrpg.battle.daifuku', { count: daifukuCount })}
+              >
+                +30
+              </button>
+            ) : null}
           </div>
-          {setup.canRemoveOption ? (
-            <button
-              type="button"
-              className="vrpg-btn ghost"
-              style={{ fontSize: 11, padding: '6px 8px' }}
-              disabled={state.optionRemoved || Boolean(feedback)}
-              onClick={handleRemoveOption}
-              aria-label={t('vrpg.item.purifying_whisk.name')}
-              title={t('vrpg.item.purifying_whisk.name')}
-            >
-              ✂
-            </button>
-          ) : null}
-          {daifukuCount > 0 && !daifukuUsed ? (
-            <button
-              type="button"
-              className="vrpg-btn ghost"
-              style={{ fontSize: 11, padding: '6px 8px' }}
-              disabled={state.status !== 'active' || state.playerHp >= setup.playerMaxHp}
-              onClick={handleDaifuku}
-              aria-label={t('vrpg.battle.daifuku', { count: daifukuCount })}
-              title={t('vrpg.battle.daifuku', { count: daifukuCount })}
-            >
-              +30
-            </button>
-          ) : null}
-        </div>
-      </section>
+        </section>
 
-      <section className="vrpg-answers">
-        {question ? (
-          <OptionsGrid
-            options={question.options}
-            revealed={Boolean(feedback)}
-            answer={question.answer}
-            chosen={feedback?.chosen ?? null}
-            removedOption={feedback ? null : hiddenOption}
-            disabled={Boolean(feedback) || state.status !== 'active'}
-            onPick={(option) => battle.answer(option)}
-          />
-        ) : null}
-        <p className="vrpg-feedback">
-          {feedback
-            ? feedback.correct
-              ? t('vrpg.battle.correct')
-              : feedback.timedOut
-                ? t('vrpg.battle.timeout')
-                : t('vrpg.battle.wrong')
-            : ''}
-        </p>
-      </section>
+        <section className="vrpg-answers">
+          {question ? (
+            <OptionsGrid
+              options={question.options}
+              revealed={Boolean(feedback)}
+              answer={question.answer}
+              chosen={feedback?.chosen ?? null}
+              removedOption={feedback ? null : hiddenOption}
+              disabled={Boolean(feedback) || state.status !== 'active'}
+              onPick={(option) => battle.answer(option)}
+            />
+          ) : null}
+          <p className="vrpg-feedback">
+            {feedback
+              ? feedback.correct
+                ? t('vrpg.battle.correct')
+                : feedback.timedOut
+                  ? t('vrpg.battle.timeout')
+                  : t('vrpg.battle.wrong')
+              : ''}
+          </p>
+        </section>
+      </div>
 
       {feedback && !feedback.ultimate && state.status === 'active' ? (
         <ResultSheet
