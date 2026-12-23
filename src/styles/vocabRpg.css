@@ -7,6 +7,7 @@
   --vrpg-sub:#5C5357;--vrpg-accent:#E07A5F;--vrpg-gold:#D97706;--vrpg-hp:#84A98C;--vrpg-foe:#E07A5F;
   --vrpg-gauge:#B2A3B5;--vrpg-stage-bg:linear-gradient(180deg,#FDF6E3 0%,#FDE68A 55%,#FED7AA 100%);
   min-height:100dvh;background:linear-gradient(160deg,#FAF8D4 0%,#F5F0DF 100%);color:var(--vrpg-ink);
+  width:100%;max-width:100%;overflow-x:hidden;box-sizing:border-box;
 }
 html[data-theme="night-sea"] .vrpg-shell{
   --vrpg-paper:#0F172A;--vrpg-panel:#1E293B;--vrpg-border:#334155;--vrpg-ink:#F1F5F9;
@@ -69,14 +70,31 @@ html[data-theme="night-sea"] .vrpg-lock-error{color:#FCA5A5}
 .vrpg-shop-item-body strong{font-size:13px}
 .vrpg-shop-item-body small{font-size:11px;color:var(--vrpg-sub);line-height:1.45}
 
-/* ---------- 戰鬥：全平台統一寬幅舞台（上戰場、下指令） ---------- */
-.vrpg-battle{position:relative;display:flex;flex-direction:column;width:100%;max-width:56rem;height:100dvh;max-height:100dvh;margin:0 auto;overflow:hidden;background:var(--vrpg-shell-backdrop,transparent)}
-.vrpg-control-panel{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box}
-.vrpg-topbar{flex:0 0 auto;height:calc(42px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-inline:12px;font-size:12px;line-height:1;white-space:nowrap;overflow:hidden}
+/* ---------- 冒險者目前配置：三格出戰裝備欄 ---------- */
+.vrpg-loadout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+.vrpg-loadout-slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:86px;padding:7px 5px;border-radius:14px;border:1px solid var(--vrpg-border);background:var(--vrpg-paper);color:var(--vrpg-ink);text-align:center;transition:border-color .16s ease,box-shadow .16s ease,transform .12s ease}
+.vrpg-loadout-slot.filled{border-color:#C9A46A}
+.vrpg-loadout-slot.equipped{border-color:#D4AF37;box-shadow:inset 0 0 0 2px rgba(212,175,55,.5),0 4px 14px rgba(180,140,40,.24)}
+.vrpg-loadout-slot.actionable{cursor:pointer}
+.vrpg-loadout-slot.actionable:hover{transform:translateY(-1px);border-color:#D4AF37}
+.vrpg-loadout-slot:disabled{cursor:default;opacity:.85}
+.vrpg-loadout-label{font-size:9.5px;font-weight:800;letter-spacing:.04em;color:var(--vrpg-sub);line-height:1.2}
+.vrpg-loadout-name{font-size:11px;font-weight:800;line-height:1.25;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.vrpg-loadout-hint{font-size:9px;line-height:1.2;color:var(--vrpg-gold);font-weight:800}
+.vrpg-loadout-empty{font-size:10.5px;color:var(--vrpg-sub);line-height:1.3}
+.vrpg-loadout-wallet{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.vrpg-loadout-wallet strong{font-size:12px;color:var(--vrpg-gold)}
+
+/* ---------- 戰鬥：手機直向彈性單欄（可捲動，不硬切選項） ----------
+   手機以 min-height:100dvh 的垂直流排版，底部 2×2 選項永遠留在可視範圍；
+   極小螢幕（如 667px 高）允許整頁順暢捲動，絕不以 overflow:hidden 裁切作答區。 */
+.vrpg-battle{position:relative;display:flex;flex-direction:column;justify-content:space-between;width:100%;max-width:100%;min-height:100dvh;margin:0 auto;padding-bottom:calc(16px + env(safe-area-inset-bottom));box-sizing:border-box;overflow-x:hidden;background:var(--vrpg-shell-backdrop,transparent)}
+.vrpg-control-panel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:6px 12px 0;box-sizing:border-box}
+.vrpg-topbar{flex:0 0 auto;height:calc(40px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-inline:12px;font-size:12px;line-height:1;white-space:nowrap;overflow:hidden}
 .vrpg-topbar .vrpg-combo{font-weight:800;color:var(--vrpg-accent);font-size:12px}
 .vrpg-topbar .vrpg-fever{font-size:10px;letter-spacing:.08em;color:var(--vrpg-gold);font-weight:800}
-.vrpg-topbar button{border-radius:999px;border:1px solid var(--vrpg-border);background:transparent;color:var(--vrpg-ink);font-size:12px;padding:5px 10px;cursor:pointer}
-.vrpg-stage{position:relative;flex:0 0 52dvh;min-height:0;overflow:hidden;background:var(--vrpg-stage-bg)}
+.vrpg-topbar button{border-radius:999px;border:1px solid var(--vrpg-border);background:transparent;color:var(--vrpg-ink);font-size:12px;min-height:30px;padding:4px 10px;cursor:pointer}
+.vrpg-stage{position:relative;flex:0 0 30dvh;height:30dvh;max-height:220px;min-height:132px;overflow:hidden;background:var(--vrpg-stage-bg)}
 .vrpg-stage::after{content:'';position:absolute;left:0;right:0;bottom:0;height:16%;background:linear-gradient(180deg,transparent,rgba(45,41,38,.18));pointer-events:none;z-index:1}
 .vrpg-stage-canvas{position:absolute;inset:0}
 .vrpg-stage-canvas canvas{display:block;width:100%!important;height:100%!important}
@@ -99,25 +117,25 @@ html[data-theme="night-sea"] .vrpg-hp-label{text-shadow:0 1px 2px rgba(0,0,0,.6)
 .vrpg-damage.taken{color:#F87171}
 
 /* ---------- 和風卷軸題目框與 2×2 指令區 ---------- */
-.vrpg-question{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;min-height:0}
-.vrpg-question-card{position:relative;min-height:96px;padding:14px 18px;display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:center;overflow:hidden;border-radius:14px;border:2px solid #C9A46A;background:linear-gradient(180deg,#FFFDF0 0%,#F7E8C9 100%);box-shadow:0 8px 18px rgba(45,41,38,.14),inset 0 0 0 1px rgba(255,255,255,.6)}
+.vrpg-question{flex:0 0 auto;display:flex;flex-direction:column;gap:4px;min-height:0}
+.vrpg-question-card{position:relative;min-height:0;padding:8px 12px;display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:center;overflow:hidden;border-radius:14px;border:2px solid #C9A46A;background:linear-gradient(180deg,#FFFDF0 0%,#F7E8C9 100%);box-shadow:0 8px 18px rgba(45,41,38,.14),inset 0 0 0 1px rgba(255,255,255,.6)}
 .vrpg-question-card::before,.vrpg-question-card::after{content:'';position:absolute;left:8px;right:8px;height:6px;border-radius:999px;background:linear-gradient(90deg,#B45309,#F59E0B 20%,#FDE68A 50%,#F59E0B 80%,#B45309);opacity:.75}
 .vrpg-question-card::before{top:5px}
 .vrpg-question-card::after{bottom:5px}
 html[data-theme="night-sea"] .vrpg-question-card{background:linear-gradient(180deg,#1E293B 0%,#0F172A 100%);border-color:#475569;box-shadow:0 8px 18px rgba(0,0,0,.45),inset 0 0 0 1px rgba(148,163,184,.22)}
-.vrpg-question-prompt{font-family:var(--font-jp);font-size:2.25rem;font-weight:800;line-height:1.2;color:var(--vrpg-ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.vrpg-question-sub{font-size:11px;color:var(--vrpg-sub);line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-.vrpg-command-row{display:flex;align-items:center;gap:6px;min-height:46px}
+.vrpg-question-prompt{font-family:var(--font-jp);font-size:1.5rem;font-weight:800;line-height:1.2;color:var(--vrpg-ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vrpg-question-sub{font-size:10px;color:var(--vrpg-sub);line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.vrpg-command-row{display:flex;align-items:center;gap:6px;min-height:36px}
 .vrpg-ultimate-gauge{flex:1;min-width:0}
-.vrpg-ultimate-gauge svg{width:100%;max-width:100%;height:46px}
+.vrpg-ultimate-gauge svg{width:100%;max-width:100%;height:36px}
 .vrpg-battle-tools{display:flex;gap:4px;flex:0 0 auto}
-.vrpg-battle-tools .vrpg-btn{font-size:11px;padding:6px 8px}
+.vrpg-battle-tools .vrpg-btn{font-size:11px;padding:4px 7px;min-height:36px}
 .vrpg-gauge-row{display:flex;align-items:center;gap:8px;width:100%}
-.vrpg-ultimate-btn{border-radius:8px;border:2px solid #7F1D1D;background:linear-gradient(180deg,#DC2626,#B91C1C);color:#FFF8F1;font-size:11px;font-weight:800;padding:8px 10px;cursor:pointer;white-space:nowrap;letter-spacing:.04em;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 8px rgba(127,29,29,.3);transform:rotate(-2deg)}
+.vrpg-ultimate-btn{border-radius:8px;border:2px solid #7F1D1D;background:linear-gradient(180deg,#DC2626,#B91C1C);color:#FFF8F1;font-size:11px;font-weight:800;min-height:34px;padding:6px 9px;cursor:pointer;white-space:nowrap;letter-spacing:.04em;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 8px rgba(127,29,29,.3);transform:rotate(-2deg)}
 .vrpg-ultimate-btn:disabled{background:transparent;color:var(--vrpg-sub);border-color:var(--vrpg-border);box-shadow:none;transform:none;cursor:not-allowed}
-.vrpg-answers{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:hidden}
-.vrpg-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;flex:1;min-height:0}
-.vrpg-option{position:relative;min-height:48px;border-radius:14px;border:1px solid var(--vrpg-border);background:var(--vrpg-paper);color:var(--vrpg-ink);font-size:clamp(15px,4.2vw,20px);font-weight:700;padding:8px 26px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;transition:transform .12s ease,border-color .12s ease,background .12s ease}
+.vrpg-answers{flex:0 0 auto;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:visible}
+.vrpg-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(48px,auto));gap:8px;flex:1 1 auto;min-height:0}
+.vrpg-option{position:relative;min-height:48px;border-radius:14px;border:1px solid var(--vrpg-border);background:var(--vrpg-paper);color:var(--vrpg-ink);font-size:clamp(15px,4.2vw,20px);font-weight:700;padding:8px 22px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;transition:transform .12s ease,border-color .12s ease,background .12s ease}
 .vrpg-option:hover:not(:disabled){transform:translateY(-1px);border-color:var(--vrpg-accent)}
 .vrpg-option-text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
 .vrpg-option-key{position:absolute;left:7px;top:6px;font-size:10px;font-weight:800;color:var(--vrpg-sub);background:rgba(120,113,108,.14);border-radius:6px;padding:1px 5px;line-height:1.3}
@@ -141,18 +159,29 @@ html[data-theme="night-sea"] .vrpg-question-card{background:linear-gradient(180d
 @keyframes vrpg-sheet-in{from{transform:translateY(18%)}to{transform:translateY(0)}}
 @keyframes vrpg-fade{0%{opacity:1}100%{opacity:0}}
 
+/* ---------- 戰鬥中隱藏全站導覽與浮動入口，讓 100dvh 舞台真正貼齊視窗 ---------- */
+body.vrpg-battle-mode .site-nav,
+body.vrpg-battle-mode .site-footer,
+body.vrpg-battle-mode .vrpg-portal-entry,
+body.vrpg-battle-mode .vrpg-admin-badge{display:none!important}
+body.vrpg-battle-mode{overscroll-behavior-y:none}
+
 /* ---------- 平板／電腦：維持同一寬幅舞台，只放大字級與留白 ---------- */
 @media (min-width:768px){
-  .vrpg-battle{height:100dvh;max-height:100dvh;border-inline:1px solid var(--vrpg-border);box-shadow:0 0 40px rgba(45,41,38,.12)}
+  .vrpg-battle{min-height:100dvh;height:100dvh;max-height:100dvh;max-width:56rem;padding-bottom:0;justify-content:flex-start;overflow:hidden;border-inline:1px solid var(--vrpg-border);box-shadow:0 0 40px rgba(45,41,38,.12)}
   .vrpg-topbar{height:48px;font-size:13px;padding-inline:16px}
-  .vrpg-stage{flex-basis:52dvh}
-  .vrpg-control-panel{padding:10px 18px calc(10px + env(safe-area-inset-bottom));gap:8px}
+  .vrpg-stage{flex:0 0 52dvh;height:auto;max-height:none;min-height:0}
+  .vrpg-control-panel{flex:1;justify-content:flex-start;padding:10px 18px calc(10px + env(safe-area-inset-bottom));gap:8px}
   .vrpg-question-card{min-height:112px;padding:18px 24px}
   .vrpg-question-card .vrpg-eyebrow{font-size:12px;letter-spacing:.22em}
   .vrpg-question-prompt{font-size:2.25rem}
   .vrpg-question-sub{font-size:14px;-webkit-line-clamp:3}
   .vrpg-command-row{min-height:54px}
+  .vrpg-ultimate-gauge svg{height:46px}
+  .vrpg-battle-tools .vrpg-btn{min-height:auto;padding:6px 8px}
   .vrpg-ultimate-btn{font-size:13px;padding:10px 16px}
+  .vrpg-answers{flex:1;overflow:hidden}
+  .vrpg-options{grid-template-rows:repeat(2,minmax(0,1fr))}
   .vrpg-option{min-height:56px;font-size:20px;border-radius:16px}
   .vrpg-feedback{font-size:13px}
   .vrpg-stage-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -163,9 +192,10 @@ html[data-theme="night-sea"] .vrpg-question-card{background:linear-gradient(180d
 
 /* ---------- 矮螢幕（小型手機）壓縮題目與蓄力列，維持 2×2 選項 48px ---------- */
 @media (max-height:640px){
-  .vrpg-question-card{min-height:72px;padding:10px 14px}
-  .vrpg-question-prompt{font-size:clamp(18px,5.4vw,28px)}
-  .vrpg-command-row{min-height:40px}
-  .vrpg-ultimate-gauge svg{height:38px}
+  .vrpg-stage{flex-basis:26dvh;height:26dvh;min-height:118px}
+  .vrpg-question-card{padding:6px 10px}
+  .vrpg-question-prompt{font-size:clamp(18px,5vw,24px)}
+  .vrpg-command-row{min-height:32px}
+  .vrpg-ultimate-gauge svg{height:32px}
   .vrpg-feedback{display:none}
 }

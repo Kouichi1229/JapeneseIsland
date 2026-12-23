@@ -30,7 +30,7 @@ export const vocabRpgZh: Record<string, string> = {
   'vrpg.map.enterStage': '開始試煉',
   'vrpg.map.enterBoss': '挑戰首領',
   'vrpg.map.enterReview': '淨化錯題',
-  'vrpg.map.teaShop': '行前整備茶屋',
+  'vrpg.map.teaShop': '行前整備道具屋',
   'vrpg.map.teaShopDesc': '挑選法器、護符與補給品',
   'vrpg.map.progressLabel': '章節淨化進度',
   'vrpg.map.noWrongWords': '目前沒有錯題，繼續挑戰關卡吧！',
@@ -94,8 +94,8 @@ export const vocabRpgZh: Record<string, string> = {
   'vrpg.result.drillProgress': '{current} / {total}',
 
   // 茶屋商店
-  'vrpg.shop.title': '行前整備茶屋',
-  'vrpg.shop.greeting': '歡迎光臨！挑件順手的言靈法器再上路吧。',
+  'vrpg.shop.title': '和風道具屋・行前整備',
+  'vrpg.shop.greeting': '歡迎光臨道具屋！挑件順手的言靈法器與護符再上路吧。',
   'vrpg.shop.tabWeapons': '主手奧義法器',
   'vrpg.shop.tabTalismans': '隨身言靈護符',
   'vrpg.shop.tabConsumables': '茶屋補給品',
@@ -106,6 +106,14 @@ export const vocabRpgZh: Record<string, string> = {
   'vrpg.shop.notEnoughGold': '金幣不足',
   'vrpg.shop.close': '回到地圖',
   'vrpg.shop.gold': '旅行金幣 {gold}',
+  'vrpg.shop.loadoutTitle': '冒險者目前配置',
+  'vrpg.shop.loadoutWeapon': '主手奧義法器',
+  'vrpg.shop.loadoutTalisman': '隨身言靈護符',
+  'vrpg.shop.loadoutBag': '隨身補給行囊',
+  'vrpg.shop.loadoutEmpty': '尚未裝備',
+  'vrpg.shop.loadoutTapToUnequip': '點擊卸下',
+  'vrpg.shop.loadoutBagCount': '庫存 {count}',
+  'vrpg.shop.loadoutBagEmpty': '行囊空空',
 
   // 裝備名稱與說明
   'vrpg.item.wooden_ema.name': '木製祈願牌',

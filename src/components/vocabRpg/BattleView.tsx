@@ -74,6 +74,13 @@ export const BattleView: React.FC<BattleViewProps> = ({
 }) => {
   const [daifukuUsed, setDaifukuUsed] = useState(false);
   const [hiddenOption, setHiddenOption] = useState<string | null>(null);
+
+  // 戰鬥時隱藏全站導覽／頁尾／浮動入口，讓 100dvh 舞台貼齊視窗、選項不被推到首屏外。
+  useEffect(() => {
+    document.body.classList.add('vrpg-battle-mode');
+    return () => document.body.classList.remove('vrpg-battle-mode');
+  }, []);
+
   const battle = useVocabRpgBattle({
     setup,
     questions,
@@ -157,7 +164,7 @@ export const BattleView: React.FC<BattleViewProps> = ({
   };
 
   return (
-    <div className="vrpg-battle mx-auto max-w-4xl" data-stage={stage.kind}>
+    <div className="vrpg-battle mx-auto w-full max-w-full overflow-x-hidden md:max-w-4xl" data-stage={stage.kind}>
       <header className="vrpg-topbar">
         <button type="button" onClick={retreat}>{t('vrpg.battle.retreat')}</button>
         <span>{t('vrpg.battle.stageProgress', battle.progress)}</span>

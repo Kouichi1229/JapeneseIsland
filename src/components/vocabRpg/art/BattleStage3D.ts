@@ -17,14 +17,24 @@ export const BATTLE_CAMERA = {
   fov: 48,
 };
 
+/** 手機直向（aspect < 1，含舞台被壓成短寬條）時，攝影機沿 z 軸退到 6.2，避免右手武器與妖怪被切邊。 */
+export const NARROW_CAMERA_Z = 6.2;
+
+/** 依畫面長寬比回傳戰場基準鏡位；窄螢幕只改 z 軸，維持 3/4 過肩視角不變形。 */
+export function battleCameraHome(aspect: number): THREE.Vector3 {
+  const home = BATTLE_CAMERA.home.clone();
+  if (aspect > 0 && aspect < 1) home.z = NARROW_CAMERA_Z;
+  return home;
+}
+
 /** 玩家小人在左前方、妖怪在右後方，形成強烈的 3D 空間縱深。 */
 export const BATTLE_ANCHORS = {
   player: new THREE.Vector3(-1.3, 0, 1.4),
   enemy: new THREE.Vector3(1.7, 0, -1.6),
 };
 
-export function frameBattleCamera(camera: THREE.PerspectiveCamera) {
-  camera.position.copy(BATTLE_CAMERA.home);
+export function frameBattleCamera(camera: THREE.PerspectiveCamera, aspect = 1) {
+  camera.position.copy(battleCameraHome(aspect));
   camera.lookAt(BATTLE_CAMERA.look);
   camera.fov = BATTLE_CAMERA.fov;
   camera.updateProjectionMatrix();

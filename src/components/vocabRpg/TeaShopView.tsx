@@ -2,8 +2,9 @@
 
 import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
-import { VOCAB_RPG_ITEMS } from '../../data/vocabRpg/equipment';
+import { findVocabRpgItem, VOCAB_RPG_ITEMS } from '../../data/vocabRpg/equipment';
 import { ShopItemList, type ShopTab } from './ShopItemList';
+import { CurrentLoadoutBar } from './CurrentLoadoutBar';
 import type { VrpgT } from './text';
 import type { CharacterAppearance } from '../../types';
 import type { VocabRpgSaveData, VocabRpgTheme } from '../../utils/vocabRpg/types';
@@ -27,7 +28,7 @@ export interface TeaShopViewProps {
   onClose: () => void;
 }
 
-/** 茶屋：3D 整備場景＋三類裝備分頁（法器／護符／補給品）。 */
+/** 道具屋：3D 展示攤位＋出戰裝備欄＋三類商品分頁（法器／護符／補給品）。 */
 export const TeaShopView: React.FC<TeaShopViewProps> = ({
   t,
   theme,
@@ -39,7 +40,25 @@ export const TeaShopView: React.FC<TeaShopViewProps> = ({
   onClose,
 }) => {
   const [tab, setTab] = useState<ShopTab>('weapon');
+  const [celebration, setCelebration] = useState(0);
   const items = VOCAB_RPG_ITEMS.filter((item) => item.slot === tab);
+  const celebrate = () => setCelebration((count) => count + 1);
+
+  const buy = (itemId: string) => {
+    const item = findVocabRpgItem(itemId);
+    if (!item || gold < item.price) return;
+    onBuy(itemId);
+    celebrate();
+  };
+  const equip = (itemId: string) => {
+    onEquip(itemId);
+    celebrate();
+  };
+  const unequipTalisman = () => {
+    if (!save.equippedTalisman) return;
+    onEquip(save.equippedTalisman);
+    celebrate();
+  };
 
   return (
     <main className="vrpg-shell vrpg-shop">
@@ -52,9 +71,11 @@ export const TeaShopView: React.FC<TeaShopViewProps> = ({
       </div>
 
       <div className="vrpg-shop-hero">
-        <TeaShopCanvas theme={theme} appearance={appearance} />
+        <TeaShopCanvas theme={theme} appearance={appearance} celebration={celebration} />
       </div>
       <p className="vrpg-sub" style={{ margin: 0, fontSize: 12 }}>{t('vrpg.shop.greeting')}</p>
+
+      <CurrentLoadoutBar t={t} theme={theme} save={save} onUnequipTalisman={unequipTalisman} />
 
       <div className="vrpg-shop-tabs" role="tablist">
         {TABS.map((entry) => (
@@ -71,7 +92,7 @@ export const TeaShopView: React.FC<TeaShopViewProps> = ({
         ))}
       </div>
 
-      <ShopItemList t={t} theme={theme} tab={tab} items={items} save={save} gold={gold} onBuy={onBuy} onEquip={onEquip} />
+      <ShopItemList t={t} theme={theme} tab={tab} items={items} save={save} gold={gold} onBuy={buy} onEquip={equip} />
     </main>
   );
 };

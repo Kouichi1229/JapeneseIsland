@@ -1,4 +1,5 @@
 import './globals.css';
+import type { Viewport } from 'next';
 import { Noto_Sans_TC, Shippori_Mincho } from 'next/font/google';
 import SiteNav from '../components/layout/SiteNav';
 import SiteFooter from '../components/layout/SiteFooter';
@@ -22,6 +23,15 @@ const shipporiMincho = Shippori_Mincho({
   display: 'swap',
   variable: '--font-goshuin',
 });
+
+// 明確宣告手機視口：滿寬、鎖定縮放，並讓 iOS 瀏海／Home 橫條以 safe-area 讓位。
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#FAF8D4',
+};
 
 export const metadata = {
   title: {
