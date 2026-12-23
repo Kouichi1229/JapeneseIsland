@@ -1,38 +1,125 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { GameIcon } from '../../ui/GameIcons';
 import type { LoveNpcSpec } from '../../../data/love/npcs';
+import {
+  loveScenariosForNpc,
+  type LoveScenario,
+  type LoveScenarioOption,
+} from '../../../data/love/dialogues';
+import {
+  LOVE_GIFT_PLAIN_REPLY,
+  isLoveGiftPreferred,
+  loveGiftAffection,
+  loveGiftReply,
+  type LoveGift,
+} from '../../../data/love/gifts';
+import { LOVE_AFFECTION_MAX, type LoveEmotion } from '../../../features/love/types';
+import type { LoveIslandStore } from '../../../features/love/hooks/useLoveIslandState';
 import { useI18n } from '../../../i18n';
 
 type LoveNpcDialogProps = {
   npc: LoveNpcSpec;
   night: boolean;
+  love: LoveIslandStore;
+  gifts: LoveGift[];
   onClose: () => void;
+  onMistake: (scenarioId: string) => void;
+  onOpenWardrobe?: () => void;
 };
 
-export default function LoveNpcDialog({ npc, night, onClose }: LoveNpcDialogProps) {
-  const { t } = useI18n();
+type ReplyBlock = { ja: string; zh: string; en: string; tone: 'natural' | 'awkward' | 'gift' | 'preferred' };
+
+const EMOTION_LABEL: Record<LoveEmotion, string> = {
+  normal: '微笑',
+  blush: '臉紅',
+  surprise: '驚訝',
+};
+
+export default function LoveNpcDialog({
+  npc, night, love, gifts, onClose, onMistake, onOpenWardrobe,
+}: LoveNpcDialogProps) {
+  const { t, locale } = useI18n();
+  const scenarios = useMemo(() => loveScenariosForNpc(npc.id), [npc.id]);
+  const npcState = love.npcState(npc.id);
+  const remaining = love.remainingTalks(npc.id);
+
   const [kana, setKana] = useState(false);
-  const [portraitFailed, setPortraitFailed] = useState(false);
-  const [affection, setAffection] = useState(0);
-  const [chosen, setChosen] = useState<number | null>(null);
+  const [scenarioIndex, setScenarioIndex] = useState(0);
+  const [chosenId, setChosenId] = useState<string | null>(null);
+  const [emotion, setEmotion] = useState<LoveEmotion>('normal');
+  const [failedPortraits, setFailedPortraits] = useState<string[]>([]);
+  const [reply, setReply] = useState<ReplyBlock | null>(null);
+  const [giftOpen, setGiftOpen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [mistakeLogged, setMistakeLogged] = useState(false);
 
   useEffect(() => {
     setKana(false);
-    setPortraitFailed(false);
-    setAffection(0);
-    setChosen(null);
+    setScenarioIndex(0);
+    setChosenId(null);
+    setEmotion('normal');
+    setFailedPortraits([]);
+    setReply(null);
+    setGiftOpen(false);
+    setNotice(null);
+    setMistakeLogged(false);
   }, [npc.id]);
 
-  const line = kana ? npc.lineKana : npc.lineKanji;
-  const reply = chosen === null ? null : npc.options[chosen]?.reply;
+  const scenario: LoveScenario = scenarios[scenarioIndex] ?? scenarios[0];
+  const prompt = kana ? scenario.situationJa.kana : scenario.situationJa.kanji;
+  const portraitSrc = `/images/love/${npc.id}_${emotion}.png`;
+  const portraitFailed = failedPortraits.includes(portraitSrc);
+  const localized = (value: { zh: string; en: string }) => (locale === 'en' ? value.en : value.zh);
 
-  const choose = (index: number) => {
-    if (chosen !== null) return;
-    setChosen(index);
-    setAffection((value) => Math.min(5, value + (npc.options[index]?.affection ?? 0)));
+  const choose = (option: LoveScenarioOption) => {
+    if (chosenId) return;
+    if (!love.recordTalk(npc.id)) {
+      setNotice(t('今天的對話次數用完了，明天再來找 {name} 吧。', { name: npc.name }));
+      return;
+    }
+    love.applyAffection(npc.id, option.delta);
+    setChosenId(option.id);
+    setEmotion(option.emotion);
+    setReply({
+      ja: option.replyJa,
+      zh: option.replyZh,
+      en: option.replyEn,
+      tone: option.natural ? 'natural' : 'awkward',
+    });
+    if (!option.natural) {
+      onMistake(scenario.id);
+      setMistakeLogged(true);
+    }
   };
+
+  const nextScenario = () => {
+    setScenarioIndex((index) => (index + 1) % scenarios.length);
+    setChosenId(null);
+    setEmotion('normal');
+    setReply(null);
+    setMistakeLogged(false);
+    setNotice(null);
+  };
+
+  const sendGift = (gift: LoveGift) => {
+    if (!love.recordGift(npc.id, gift.id)) {
+      setNotice(t('這件特產已經送給 {name} 過了，換一件試試吧。', { name: npc.name }));
+      return;
+    }
+    const preferred = isLoveGiftPreferred(npc.id, gift);
+    love.applyAffection(npc.id, loveGiftAffection(npc.id, gift));
+    const thanks = preferred ? loveGiftReply(npc.id) : LOVE_GIFT_PLAIN_REPLY;
+    setEmotion('blush');
+    setReply({ ja: thanks.ja, zh: thanks.zh, en: thanks.en, tone: preferred ? 'preferred' : 'gift' });
+    setNotice(preferred
+      ? t('{name} 超喜歡這件特產！好感度大幅上升。', { name: npc.name })
+      : t('{name} 收下了伴手禮，好感度上升。', { name: npc.name }));
+    setGiftOpen(false);
+  };
+
+  const affectionPercent = Math.round((npcState.affection / LOVE_AFFECTION_MAX) * 100);
 
   return <div className="love-dialog-backdrop" role="presentation" onClick={onClose}>
     <section
@@ -46,47 +133,117 @@ export default function LoveNpcDialog({ npc, night, onClose }: LoveNpcDialogProp
       <header className="love-dialog-head">
         <span className="love-dialog-eyebrow"><GameIcon name="heart" size={14} /> ときめきトーク</span>
         <h3 id="love-dialog-title">{npc.name} <small>{npc.kana}</small></h3>
-        <span className="love-dialog-role">{t(npc.role)}・{npc.schedule === 'day' ? t('晴朗白天') : t('夜海時段')}</span>
+        <span className="love-dialog-role">
+          {t(npc.role)}・{npc.schedule === 'day' ? t('晴朗白天') : t('夜海時段')}・{t('日文程度 {level}', { level: scenario.level })}
+        </span>
       </header>
+
+      <div className="love-affection-bar">
+        <span className="love-affection-level">{t('親密度 Lv.{level}', { level: npcState.level })}</span>
+        <span className="love-affection-meter" aria-label={t('好感度 {value} / 100', { value: npcState.affection })}>
+          <i style={{ width: `${affectionPercent}%` }} />
+        </span>
+        <b>{npcState.affection}<small>/100</small></b>
+        <span className={`love-talk-counter ${remaining === 0 ? 'is-empty' : ''}`}>
+          <GameIcon name="heart" size={12} /> {t('今日剩餘對話 {remaining}/3', { remaining })}
+        </span>
+        <button type="button" className="love-test-reset" onClick={() => { love.resetDailyTalks(); setNotice(t('已重置今日對話次數（測試用）。')); }}>
+          {t('測試重置次數')}
+        </button>
+      </div>
 
       <div className="love-dialog-body">
         <div className="love-portrait" style={{ ['--npc-primary' as string]: npc.palette.primary, ['--npc-accent' as string]: npc.palette.accent }}>
           {!portraitFailed
             ? <img
-                src={`/images/love/${npc.id}_normal.png`}
-                alt={t('{name} 立繪', { name: npc.name })}
-                onError={() => setPortraitFailed(true)}
+                key={portraitSrc}
+                className="love-portrait-img"
+                src={portraitSrc}
+                alt={t('{name} 的{emotion}立繪', { name: npc.name, emotion: t(EMOTION_LABEL[emotion]) })}
+                onError={() => setFailedPortraits((list) => [...list, portraitSrc])}
               />
             : <div className="love-portrait-fallback" aria-label={t('立繪預留框')}>
                 <span className="love-portrait-initial">{npc.name.slice(0, 1)}</span>
-                <span className="love-portrait-note">{t('立繪預留')}<br />/images/love/{npc.id}_normal.png</span>
+                <span className="love-portrait-note">{t('立繪預留')}<br />{portraitSrc}</span>
               </div>}
+          <span className={`love-emotion-chip emotion-${emotion}`}>{t(EMOTION_LABEL[emotion])}</span>
           <span className="love-portrait-tag">{t(npc.tagline)}</span>
         </div>
 
         <div className="love-dialog-text">
           <div className="love-dialog-toolbar">
-            <span className="love-affection" aria-label={t('好感度 {value} / 5', { value: affection })}>
-              {Array.from({ length: 5 }, (_, index) => <i key={index} className={index < affection ? 'filled' : ''}>♥</i>)}
-            </span>
-            <button type="button" className={`love-kana-toggle ${kana ? 'active' : ''}`} onClick={() => setKana((value) => !value)}>
-              {kana ? 'かな' : t('漢字')}
-            </button>
+            <span className="love-scenario-chip">{scenario.level}・{t(scenario.titleZh)}</span>
+            <div className="love-dialog-tools">
+              <button type="button" className={`love-kana-toggle ${kana ? 'active' : ''}`} onClick={() => setKana((value) => !value)}>
+                {kana ? 'かな' : t('漢字')}
+              </button>
+              <button type="button" className={`love-gift-toggle ${giftOpen ? 'active' : ''}`} onClick={() => { setGiftOpen((value) => !value); setNotice(null); }}>
+                <GameIcon name="gift" size={13} /> {t('送禮')}
+              </button>
+            </div>
           </div>
-          <p className="love-dialog-line" lang="ja">{line}</p>
-          {reply && <p className="love-dialog-reply" lang="ja">{reply}</p>}
+
+          <p className="love-dialog-line" lang="ja">{prompt}</p>
+          <p className="love-dialog-hint-line"><GameIcon name="bulb" size={12} /> {locale === 'en' ? scenario.hintEn : scenario.hintZh}</p>
+
+          {reply && <div className={`love-dialog-reply tone-${reply.tone}`}>
+            <p lang="ja">{reply.ja}</p>
+            <small>{localized(reply)}</small>
+          </div>}
+
           <div className="love-dialog-options">
-            {npc.options.map((option, index) => <button
-              key={option.label}
-              type="button"
-              className={`love-option ${chosen === index ? 'active' : ''}`}
-              disabled={chosen !== null}
-              onClick={() => choose(index)}
-            >
-              <span>{index + 1}</span>{option.label}
-            </button>)}
+            {scenario.options.map((option, index) => {
+              const isChosen = chosenId === option.id;
+              return <button
+                key={option.id}
+                type="button"
+                className={`love-option ${isChosen ? 'active' : ''} ${chosenId && !option.natural ? 'is-awkward' : ''}`}
+                disabled={chosenId !== null || remaining === 0}
+                onClick={() => choose(option)}
+              >
+                <span>{index + 1}</span>
+                <span className="love-option-body">
+                  <span lang="ja">{kana ? option.labelJa.kana : option.labelJa.kanji}</span>
+                  {chosenId && <small>{locale === 'en' ? option.grammarNoteEn : option.grammarNoteZh}</small>}
+                </span>
+              </button>;
+            })}
           </div>
-          {chosen !== null && <p className="love-dialog-hint"><GameIcon name="sparkle" size={13} /> {t('這是對話框 UI 雛形：之後會接上正式好感度與劇情分支。')}</p>}
+
+          {remaining === 0 && !chosenId && <p className="love-dialog-hint"><GameIcon name="heart" size={13} /> {t('今日對話次數已用完（每日 3 次），可用上方測試按鈕重置。')}</p>}
+          {mistakeLogged && <p className="love-dialog-hint is-mistake"><GameIcon name="book" size={13} /> {t('這個回應不太自然，已收入錯題複習本（來源：戀愛心動島）。')}</p>}
+          {notice && <p className="love-dialog-notice"><GameIcon name="sparkle" size={13} /> {notice}</p>}
+
+          <div className="love-dialog-footer">
+            <button type="button" className="love-next-scenario" onClick={nextScenario}>
+              <GameIcon name="arrowRight" size={13} /> {t('下一組情境')}
+            </button>
+            {onOpenWardrobe && <button type="button" className="love-wardrobe-link" onClick={onOpenWardrobe}>
+              <GameIcon name="shirt" size={13} /> {t('去裝扮小人')}
+            </button>}
+          </div>
+
+          {giftOpen && <div className="love-gift-panel">
+            <h4><GameIcon name="gift" size={14} /> {t('已解鎖的日本特產')}</h4>
+            {gifts.length === 0 && <p className="love-gift-empty">{t('目前還沒有已解鎖的特產。到各座島嶼的伴手禮店逛逛，或挑戰沖繩旅行島吧！')}</p>}
+            <ul className="love-gift-list">
+              {gifts.map((gift) => {
+                const given = npcState.giftedSouvenirIds.includes(gift.id);
+                const preferred = isLoveGiftPreferred(npc.id, gift);
+                return <li key={gift.id}>
+                  <button type="button" className={`love-gift-item ${given ? 'is-given' : ''}`} disabled={given} onClick={() => sendGift(gift)}>
+                    <span aria-hidden="true">{gift.emoji}</span>
+                    <span className="love-gift-text">
+                      <b>{locale === 'en' ? gift.nameEn : gift.nameZh}</b>
+                      <small>{locale === 'en' ? gift.prefectureEn : gift.prefecture}{given ? `・${t('已贈送')}` : ''}</small>
+                    </span>
+                    {preferred && <span className="love-gift-preferred" title={t('偏好特產')}>★</span>}
+                    {given ? <span className="love-gift-check"><GameIcon name="check" size={13} /></span> : <span className="love-gift-heart">♥</span>}
+                  </button>
+                </li>;
+              })}
+            </ul>
+          </div>}
         </div>
       </div>
     </section>

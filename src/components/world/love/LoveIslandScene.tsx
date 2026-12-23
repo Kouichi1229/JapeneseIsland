@@ -44,18 +44,20 @@ type LoveIslandSceneProps = {
   onSelectNpc: (npc: LoveNpcSpec) => void;
   onOpenRadar: () => void;
   onReadBottle: (index: number) => void;
+  onDrawOmikuji: () => void;
   onPlayerPosition: (x: number, z: number) => void;
   onNotice: (message: string) => void;
   onContextActionChange?: (label: string | null) => void;
 };
 
 const BULLETIN = { x: 8.6, z: 29.5 };
+const OMIKUJI_SPOT = { x: 0, z: -35.6 };
 const INTERACT_RADIUS = 2.9;
 
 export default function LoveIslandScene({
   theme, appearance, viewMode, mobile, modalOpen, teleportRequest,
   virtualDirection = null, virtualMoveRef, actionSignal = 0,
-  onSelectNpc, onOpenRadar, onReadBottle, onPlayerPosition, onNotice, onContextActionChange,
+  onSelectNpc, onOpenRadar, onReadBottle, onDrawOmikuji, onPlayerPosition, onNotice, onContextActionChange,
 }: LoveIslandSceneProps) {
   const night = theme === 'night';
   const { t } = useI18n();
@@ -93,9 +95,11 @@ export default function LoveIslandScene({
     });
     const boardDistance = Math.hypot(actor.current.x - BULLETIN.x, actor.current.z - BULLETIN.z);
     if (boardDistance < 3.2) candidates.push({ distance: boardDistance, label: t('查看戀愛公告欄'), run: () => { playUiClick(); onOpenRadar(); } });
+    const omikujiDistance = Math.hypot(actor.current.x - OMIKUJI_SPOT.x, actor.current.z - OMIKUJI_SPOT.z);
+    if (omikujiDistance < 3.4) candidates.push({ distance: omikujiDistance, label: t('搖鈴抽戀愛御神籤'), run: () => { playUiClick(); onDrawOmikuji(); } });
     candidates.sort((a, b) => a.distance - b.distance);
     return candidates[0] ?? null;
-  }, [activeNpcs, onOpenRadar, onReadBottle, onSelectNpc, t]);
+  }, [activeNpcs, onDrawOmikuji, onOpenRadar, onReadBottle, onSelectNpc, t]);
 
   const handledAction = useRef(0);
   useEffect(() => {
@@ -278,7 +282,7 @@ export default function LoveIslandScene({
     <LoveTerrain night={night} />
     <LoveDockZone night={night} onOpenRadar={onOpenRadar} />
     <LoveCoastZone night={night} onReadBottle={onReadBottle} />
-    <LoveShrineZone night={night} />
+    <LoveShrineZone night={night} onDrawOmikuji={() => { playUiClick(); onDrawOmikuji(); }} />
     <LoveMarketZone night={night} />
     <LoveStageZone night={night} />
     {activeNpcs.map((npc) => <LoveNpc key={npc.id} npc={npc} night={night} onSelect={(selected) => { playUiClick(); onSelectNpc(selected); }} />)}

@@ -292,6 +292,7 @@ export default function Home() {
     spendCoins,
     markOmikujiFreeDraw,
     visitSpot,
+    markQuiz,
     addCoins,
     unlockCosmetic,
     grantSouvenir,
@@ -1304,9 +1305,13 @@ export default function Home() {
       appearance={appearance}
       modalOpen={overlayOpen}
       mobile={mobile}
+      purchasedSouvenirIds={progress.purchasedSouvenirIds}
+      okinawaSouvenirIds={okinawa.state.unlockedSouvenirIds}
       onBack={exitWalk}
       onSetTheme={setTheme}
       onNpcMessage={setNpcMessage}
+      onRecordMistake={(quizId) => markQuiz(quizId, false, LOVE_ISLAND_ID)}
+      onOpenWardrobe={() => setCustomizerOpen(true)}
     />}
 
     {kyotoSandboxOpen && <KyotoSlopeSandbox

@@ -1,0 +1,100 @@
+/**
+ * 戀愛心動島的純計算：親密度換算、對話次數與好感度增減。
+ *
+ * 全部函式皆回傳新物件、不修改輸入，方便存檔正規化與單元測試重用。
+ */
+
+import {
+  LOVE_AFFECTION_MAX,
+  LOVE_DAILY_TALKS,
+  LOVE_NPC_IDS,
+  type LoveIntimacyLevel,
+  type LoveNpcId,
+  type LoveNpcState,
+  type LoveSaveState,
+} from '../types';
+
+export function clampLoveAffection(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(LOVE_AFFECTION_MAX, Math.max(0, Math.round(value)));
+}
+
+/** 0–24：Lv.1、25–49：Lv.2、50–74：Lv.3、75–100：Lv.4。 */
+export function loveAffectionLevel(affection: number): LoveIntimacyLevel {
+  const value = clampLoveAffection(affection);
+  if (value >= 75) return 4;
+  if (value >= 50) return 3;
+  if (value >= 25) return 2;
+  return 1;
+}
+
+export function createLoveNpcState(affection = 0): LoveNpcState {
+  const value = clampLoveAffection(affection);
+  return {
+    affection: value,
+    level: loveAffectionLevel(value),
+    giftedSouvenirIds: [],
+    talksUsedToday: 0,
+  };
+}
+
+export function loveTalksRemaining(npc: LoveNpcState): number {
+  return Math.max(0, LOVE_DAILY_TALKS - npc.talksUsedToday);
+}
+
+export function withLoveTalkConsumed(state: LoveSaveState, npcId: LoveNpcId): LoveSaveState {
+  const npc = state.npcs[npcId];
+  if (!npc || loveTalksRemaining(npc) <= 0) return state;
+  return {
+    ...state,
+    npcs: {
+      ...state.npcs,
+      [npcId]: { ...npc, talksUsedToday: Math.min(LOVE_DAILY_TALKS, npc.talksUsedToday + 1) },
+    },
+  };
+}
+
+export function withLoveAffection(state: LoveSaveState, npcId: LoveNpcId, delta: number): LoveSaveState {
+  const npc = state.npcs[npcId];
+  if (!npc || !Number.isFinite(delta) || delta === 0) return state;
+  const affection = clampLoveAffection(npc.affection + delta);
+  if (affection === npc.affection) return state;
+  return {
+    ...state,
+    npcs: {
+      ...state.npcs,
+      [npcId]: { ...npc, affection, level: loveAffectionLevel(affection) },
+    },
+  };
+}
+
+/** 同一件特產只記錄一次；重複贈送回傳原狀態，避免無限刷好感度。 */
+export function withLoveGift(state: LoveSaveState, npcId: LoveNpcId, souvenirId: string): LoveSaveState {
+  const npc = state.npcs[npcId];
+  if (!npc || !souvenirId || npc.giftedSouvenirIds.includes(souvenirId)) return state;
+  return {
+    ...state,
+    npcs: {
+      ...state.npcs,
+      [npcId]: { ...npc, giftedSouvenirIds: [...npc.giftedSouvenirIds, souvenirId] },
+    },
+  };
+}
+
+export function withLoveBottleCollected(state: LoveSaveState, bottleId: string): LoveSaveState {
+  if (!bottleId || state.collectedBottleIds.includes(bottleId)) return state;
+  return { ...state, collectedBottleIds: [...state.collectedBottleIds, bottleId] };
+}
+
+/** 跨日時只歸零對話次數，好感度、送禮紀錄與收藏都會保留。 */
+export function withLoveNewDay(state: LoveSaveState, today: string): LoveSaveState {
+  if (state.date === today) return state;
+  const npcs = Object.fromEntries(
+    LOVE_NPC_IDS.map((id) => [id, { ...state.npcs[id], talksUsedToday: 0 }]),
+  ) as Record<LoveNpcId, LoveNpcState>;
+  return { ...state, date: today, npcs };
+}
+
+export function isLoveOmikujiForDate(state: LoveSaveState, today: string): boolean {
+  return state.omikuji?.date === today;
+}
