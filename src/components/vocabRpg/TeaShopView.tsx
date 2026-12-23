@@ -1,20 +1,17 @@
 'use client';
 
 import React, { useState } from 'react';
-import dynamic from 'next/dynamic';
-import { findVocabRpgItem, VOCAB_RPG_ITEMS } from '../../data/vocabRpg/equipment';
-import { ShopItemList, type ShopTab } from './ShopItemList';
-import { CurrentLoadoutBar } from './CurrentLoadoutBar';
+import { CharacterEquipmentPanel } from './CharacterEquipmentPanel';
+import { ShopStorefront } from './ShopStorefront';
 import type { VrpgT } from './text';
 import type { CharacterAppearance } from '../../types';
 import type { VocabRpgSaveData, VocabRpgTheme } from '../../utils/vocabRpg/types';
 
-const TeaShopCanvas = dynamic(() => import('./TeaShopCanvas'), { ssr: false });
+export type PrepTab = 'character' | 'shop';
 
-const TABS: { id: ShopTab; labelKey: string }[] = [
-  { id: 'weapon', labelKey: 'vrpg.shop.tabWeapons' },
-  { id: 'talisman', labelKey: 'vrpg.shop.tabTalismans' },
-  { id: 'consumable', labelKey: 'vrpg.shop.tabConsumables' },
+const PREP_TABS: { id: PrepTab; labelKey: string; titleKey: string }[] = [
+  { id: 'character', labelKey: 'vrpg.prep.tabCharacter', titleKey: 'vrpg.equip.title' },
+  { id: 'shop', labelKey: 'vrpg.prep.tabShop', titleKey: 'vrpg.shop.title' },
 ];
 
 export interface TeaShopViewProps {
@@ -28,7 +25,7 @@ export interface TeaShopViewProps {
   onClose: () => void;
 }
 
-/** 道具屋：3D 展示攤位＋出戰裝備欄＋三類商品分頁（法器／護符／補給品）。 */
+/** 行前整備頁：Tab 1「角色裝備」紙娃娃面板、Tab 2「道具屋商店」3D 掌櫃攤位，兩者明確分區。 */
 export const TeaShopView: React.FC<TeaShopViewProps> = ({
   t,
   theme,
@@ -39,52 +36,27 @@ export const TeaShopView: React.FC<TeaShopViewProps> = ({
   onEquip,
   onClose,
 }) => {
-  const [tab, setTab] = useState<ShopTab>('weapon');
-  const [celebration, setCelebration] = useState(0);
-  const items = VOCAB_RPG_ITEMS.filter((item) => item.slot === tab);
-  const celebrate = () => setCelebration((count) => count + 1);
-
-  const buy = (itemId: string) => {
-    const item = findVocabRpgItem(itemId);
-    if (!item || gold < item.price) return;
-    onBuy(itemId);
-    celebrate();
-  };
-  const equip = (itemId: string) => {
-    onEquip(itemId);
-    celebrate();
-  };
-  const unequipTalisman = () => {
-    if (!save.equippedTalisman) return;
-    onEquip(save.equippedTalisman);
-    celebrate();
-  };
+  const [tab, setTab] = useState<PrepTab>('character');
+  const active = PREP_TABS.find((entry) => entry.id === tab) ?? PREP_TABS[0];
 
   return (
     <main className="vrpg-shell vrpg-shop">
       <div className="vrpg-map-head">
         <div>
           <p className="vrpg-eyebrow">{t('vrpg.shop.gold', { gold })}</p>
-          <h1 style={{ margin: 0, fontSize: 20 }}>{t('vrpg.shop.title')}</h1>
+          <h1 style={{ margin: 0, fontSize: 20 }}>{t(active.titleKey)}</h1>
         </div>
         <button type="button" className="vrpg-btn ghost" onClick={onClose}>{t('vrpg.shop.close')}</button>
       </div>
 
-      <div className="vrpg-shop-hero">
-        <TeaShopCanvas theme={theme} appearance={appearance} celebration={celebration} />
-      </div>
-      <p className="vrpg-sub" style={{ margin: 0, fontSize: 12 }}>{t('vrpg.shop.greeting')}</p>
-
-      <CurrentLoadoutBar t={t} theme={theme} save={save} onUnequipTalisman={unequipTalisman} />
-
-      <div className="vrpg-shop-tabs" role="tablist">
-        {TABS.map((entry) => (
+      <div className="vrpg-prep-tabs" role="tablist" aria-label={t('vrpg.prep.tabsLabel')}>
+        {PREP_TABS.map((entry) => (
           <button
             key={entry.id}
             type="button"
             role="tab"
             aria-selected={tab === entry.id}
-            className={`vrpg-shop-tab ${tab === entry.id ? 'active' : ''}`}
+            className={`vrpg-prep-tab ${tab === entry.id ? 'active' : ''}`}
             onClick={() => setTab(entry.id)}
           >
             {t(entry.labelKey)}
@@ -92,7 +64,11 @@ export const TeaShopView: React.FC<TeaShopViewProps> = ({
         ))}
       </div>
 
-      <ShopItemList t={t} theme={theme} tab={tab} items={items} save={save} gold={gold} onBuy={buy} onEquip={equip} />
+      {tab === 'character' ? (
+        <CharacterEquipmentPanel t={t} theme={theme} save={save} appearance={appearance} onEquip={onEquip} />
+      ) : (
+        <ShopStorefront t={t} theme={theme} save={save} gold={gold} onBuy={onBuy} />
+      )}
     </main>
   );
 };

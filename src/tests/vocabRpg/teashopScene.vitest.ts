@@ -59,6 +59,35 @@ describe('日式道具屋 3D 攤位結構', () => {
     expect(materials.every((material) => material.emissiveIntensity === baseline.get(material))).toBe(true);
   });
 
+  it('櫃檯後方老闆為獨立的和風掌櫃 NPC，不沿用玩家外觀', () => {
+    const rig = createTeaShop3D('milk-tea');
+    expect(rig.shopkeeper.name).toBe('teashop_shopkeeper');
+    expect(rig.shopkeeper.parent).toBe(rig.root);
+    expect(rig.shopkeeper.position.x).toBe(rig.npcAnchor.x);
+    expect(rig.shopkeeper.position.y).toBe(rig.npcAnchor.y);
+    const meshes: THREE.Mesh[] = [];
+    rig.shopkeeper.traverse((object) => {
+      if ((object as THREE.Mesh).isMesh) meshes.push(object as THREE.Mesh);
+    });
+    // 作務衣、頭巾、圍裙與臉部零件構成完整掌櫃造型
+    expect(meshes.length).toBeGreaterThanOrEqual(18);
+    expect(meshes.every((mesh) => mesh.castShadow)).toBe(true);
+    const bounds = new THREE.Box3().setFromObject(rig.shopkeeper);
+    expect(bounds.max.y).toBeGreaterThan(0.85);
+  });
+
+  it('購買成功時掌櫃欠身答謝並回到站姿', () => {
+    const rig = createTeaShop3D('milk-tea');
+    const head = rig.shopkeeper.children[0];
+    rig.update(1);
+    const restPitch = head.rotation.x;
+    rig.celebrate(1);
+    rig.update(1.7);
+    expect(Math.abs(head.rotation.x)).toBeGreaterThan(Math.abs(restPitch));
+    for (let frame = 0; frame < 60; frame += 1) rig.update(6 + frame * 0.016);
+    expect(Math.abs(head.rotation.x)).toBeLessThan(0.02);
+  });
+
   it('夜海主題仍會建立同一組展示商品', () => {
     const night = createTeaShop3D('night-sea');
     expect(findGroup(night.root, 'teashop_goods')).toBeTruthy();
