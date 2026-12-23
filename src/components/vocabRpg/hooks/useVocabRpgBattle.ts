@@ -47,6 +47,9 @@ export function useVocabRpgBattle({ setup, questions, timeLimitMs = 0, onWrongWo
   const [damagePopups, setDamagePopups] = useState<DamagePopup[]>([]);
   const [attackPulse, setAttackPulse] = useState(0);
   const [hitPulse, setHitPulse] = useState(0);
+  const [ultimatePulse, setUltimatePulse] = useState(0);
+  const [wrongPulse, setWrongPulse] = useState(0);
+  const [lastCrit, setLastCrit] = useState(false);
   const [remainingMs, setRemainingMs] = useState(timeLimitMs);
   const questionStart = useRef(0);
   const popupId = useRef(0);
@@ -91,9 +94,11 @@ export function useVocabRpgBattle({ setup, questions, timeLimitMs = 0, onWrongWo
     if (correct) {
       setAttackPulse((value) => value + 1);
       setHitPulse((value) => value + 1);
+      setLastCrit(resolution.critical);
       pushPopup(resolution.damageDealt, resolution.critical ? 'crit' : 'damage', 'enemy');
     } else {
       if (!resolution.substituteConsumed) pushPopup(resolution.playerDamage, 'taken', 'player');
+      setWrongPulse((value) => value + 1);
       onWrongWord?.(question.wordId);
     }
   }, [feedback, onWrongWord, pushPopup, question, setup, state]);
@@ -109,6 +114,7 @@ export function useVocabRpgBattle({ setup, questions, timeLimitMs = 0, onWrongWo
     const resolution = resolveUltimate(state, setup);
     setState(resolution.state);
     setHitPulse((value) => value + 1);
+    setUltimatePulse((value) => value + 1);
     pushPopup(resolution.damageDealt, 'crit', 'enemy');
     setFeedback((current) => current ?? {
       chosen: null,
@@ -158,6 +164,9 @@ export function useVocabRpgBattle({ setup, questions, timeLimitMs = 0, onWrongWo
     damagePopups,
     attackPulse,
     hitPulse,
+    ultimatePulse,
+    wrongPulse,
+    lastCrit,
     remainingMs,
     ultimateReady,
     fever,

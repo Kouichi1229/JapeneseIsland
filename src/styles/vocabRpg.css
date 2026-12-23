@@ -5,13 +5,13 @@
 .vrpg-shell{
   --vrpg-paper:#FAF8D4;--vrpg-panel:#EBDCCB;--vrpg-border:#C3BAAA;--vrpg-ink:#2D2926;
   --vrpg-sub:#5C5357;--vrpg-accent:#E07A5F;--vrpg-gold:#D97706;--vrpg-hp:#84A98C;--vrpg-foe:#E07A5F;
-  --vrpg-gauge:#B2A3B5;--vrpg-stage-bg:linear-gradient(180deg,#D6E7E1 0%,#F5F0DF 100%);
+  --vrpg-gauge:#B2A3B5;--vrpg-stage-bg:linear-gradient(180deg,#FEF3C7 0%,#FDE68A 100%);
   min-height:100dvh;background:linear-gradient(160deg,#FAF8D4 0%,#F5F0DF 100%);color:var(--vrpg-ink);
 }
 html[data-theme="night-sea"] .vrpg-shell{
   --vrpg-paper:#0F172A;--vrpg-panel:#1E293B;--vrpg-border:#334155;--vrpg-ink:#F1F5F9;
   --vrpg-sub:#CBD5E1;--vrpg-accent:#64DFDF;--vrpg-gold:#FCD34D;--vrpg-hp:#38BDF8;--vrpg-foe:#FB7185;
-  --vrpg-gauge:#B2A3B5;--vrpg-stage-bg:linear-gradient(180deg,#0B1220 0%,#1E293B 100%);
+  --vrpg-gauge:#B2A3B5;--vrpg-stage-bg:linear-gradient(180deg,#0F172A 0%,#1E3A8A 100%);
   background:linear-gradient(160deg,#080F27 0%,#1B2949 100%);color:var(--vrpg-ink);
 }
 
@@ -71,6 +71,7 @@ html[data-theme="night-sea"] .vrpg-lock-error{color:#FCA5A5}
 
 /* ---------- 戰鬥：手機直向 100dvh 硬切 ---------- */
 .vrpg-battle{display:flex;flex-direction:column;height:100dvh;max-height:100dvh;overflow:hidden;background:var(--vrpg-shell-backdrop,transparent)}
+.vrpg-control-panel{display:contents}
 .vrpg-topbar{height:calc(44px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-inline:10px;font-size:12px;line-height:1;white-space:nowrap;overflow:hidden}
 .vrpg-topbar .vrpg-combo{font-weight:800;color:var(--vrpg-accent);font-size:12px}
 .vrpg-topbar .vrpg-fever{font-size:10px;letter-spacing:.08em;color:var(--vrpg-gold);font-weight:800}
@@ -122,16 +123,20 @@ html[data-theme="night-sea"] .vrpg-hp-label{text-shadow:0 1px 2px rgba(0,0,0,.6)
 @media (min-width:768px){
   .vrpg-battle{height:auto;min-height:100dvh;max-height:none;overflow:visible;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:0 24px;max-width:1024px;margin:0 auto;padding:16px 20px 24px;box-sizing:border-box}
   .vrpg-topbar{grid-column:1 / -1;height:52px;font-size:13px;padding-inline:0}
-  .vrpg-stage{grid-column:1;height:min(62dvh,560px);min-height:360px;border-radius:18px;border:1px solid var(--vrpg-border)}
-  .vrpg-question{grid-column:2;height:auto;min-height:0;padding:0;gap:10px}
-  .vrpg-question-card{padding:16px;flex:0 0 auto;min-height:120px}
-  .vrpg-question-prompt{font-size:26px}
-  .vrpg-question-sub{font-size:13px;-webkit-line-clamp:3}
-  .vrpg-gauge-row{height:56px;justify-content:flex-start;gap:14px}
+  .vrpg-stage{grid-column:1;grid-row:2;height:min(62dvh,560px);min-height:360px;border-radius:18px;border:1px solid var(--vrpg-border)}
+  /* 右側操作面板整併為單一黃金視覺區，垂直置中消除巨大空白 */
+  .vrpg-control-panel{grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:center;gap:24px;min-height:0;padding:4px 0}
+  .vrpg-question{grid-column:auto;grid-row:auto;height:auto;min-height:0;padding:0;gap:12px}
+  .vrpg-question-card{padding:22px 24px;flex:0 0 auto;min-height:158px;gap:6px;border-radius:20px;background:linear-gradient(180deg,var(--vrpg-paper) 0%,var(--vrpg-panel) 100%);box-shadow:0 10px 24px rgba(45,41,38,.14),inset 0 0 0 1px rgba(255,255,255,.35)}
+  html[data-theme="night-sea"] .vrpg-question-card{box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(148,163,184,.22)}
+  .vrpg-question-card .vrpg-eyebrow{font-size:12px;letter-spacing:.22em}
+  .vrpg-question-prompt{font-size:32px;line-height:1.2}
+  .vrpg-question-sub{font-size:14px;-webkit-line-clamp:3}
+  .vrpg-gauge-row{height:60px;justify-content:flex-start;gap:14px}
   .vrpg-ultimate-btn{font-size:13px;padding:10px 16px}
-  .vrpg-answers{grid-column:2;padding:10px 0 0;overflow:visible}
-  .vrpg-options{gap:12px}
-  .vrpg-option{min-height:60px;font-size:16px}
+  .vrpg-answers{grid-column:auto;grid-row:auto;flex:0 0 auto;padding:0;overflow:visible;gap:10px}
+  .vrpg-options{flex:0 0 auto;gap:14px}
+  .vrpg-option{min-height:66px;font-size:17px;border-radius:16px}
   .vrpg-feedback{font-size:13px}
   .vrpg-stage-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .vrpg-map-hero{height:300px}

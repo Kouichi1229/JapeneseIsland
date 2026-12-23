@@ -130,3 +130,17 @@ export function useI18n(): LocaleContextValue {
   if (!value) throw new Error('useI18n must be used inside <LocaleProvider>');
   return value;
 }
+
+const DEFAULT_LOCALE_CONTEXT: LocaleContextValue = {
+  locale: DEFAULT_LOCALE,
+  isEnglish: false,
+  localeReady: false,
+  setLocale: () => {},
+  t: (key, vars) => translate(DEFAULT_LOCALE, key, vars),
+  activeLocales: ACTIVE_LOCALES,
+};
+
+/** 供獨立渲染（例如靜態行銷卡、單元測試）使用的容錯版本。 */
+export function useI18nOrDefault(): LocaleContextValue {
+  return useContext(LocaleContext) ?? DEFAULT_LOCALE_CONTEXT;
+}

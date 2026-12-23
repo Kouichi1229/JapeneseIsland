@@ -6,7 +6,7 @@ import { islands } from '../../data/islands';
 import { HeadwearPreviewSvg, SouvenirPreviewSvg } from '../avatar/AvatarUiIcons';
 import CosmeticThumbnail from '../world/CosmeticThumbnail';
 import { GameIcon } from '../ui/GameIcons';
-import { useI18n } from '../../i18n';
+import { useI18nOrDefault } from '../../i18n';
 
 export interface ShopModalProps {
   shop: IslandShop | null;
@@ -29,7 +29,7 @@ export default function ShopModal({
   onBuySouvenir,
   onEquip,
 }: ShopModalProps) {
-  const { t } = useI18n();
+  const { t } = useI18nOrDefault();
   const [notice, setNotice] = useState('');
   const [equipped, setEquipped] = useState(false);
 
