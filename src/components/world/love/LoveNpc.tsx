@@ -31,7 +31,8 @@ export default function LoveNpc({ npc, night, playerRef, npcPositionsRef, talkin
   const [model, setModel] = useState<THREE.Group | null>(null);
   const [failed, setFailed] = useState(false);
   const group = useRef<THREE.Group>(null);
-  const groundY = getLoveGroundHeight(npc.position[0], npc.position[1]);
+  const groundOffset = npc.groundOffset ?? 0;
+  const groundY = getLoveGroundHeight(npc.position[0], npc.position[1]) + groundOffset;
   const homeY = groundY;
   const ai = useRef({
     x: npc.position[0],
@@ -67,7 +68,7 @@ export default function LoveNpc({ npc, night, playerRef, npcPositionsRef, talkin
         optimizeNpcMaterials(root, night, npc.id);
         const box = new THREE.Box3().setFromObject(root);
         const size = box.getSize(new THREE.Vector3());
-        const scale = (size.y > 0.001 ? 1.72 / size.y : 1) * 0.85;
+        const scale = size.y > 0.001 ? 1.85 / size.y : 1;
         root.scale.setScalar(scale);
         root.updateMatrixWorld(true);
         const scaledBox = new THREE.Box3().setFromObject(root);
@@ -123,7 +124,7 @@ export default function LoveNpc({ npc, night, playerRef, npcPositionsRef, talkin
             const dist = 1.4 + Math.random() * (roamRadius - 1.4);
             const cx = npc.position[0] + Math.cos(angle) * dist;
             const cz = npc.position[1] + Math.sin(angle) * dist;
-            if (!isLoveBlocked(cx, cz) && Math.abs(getLoveGroundHeight(cx, cz) - homeY) < 0.8) {
+            if (!isLoveBlocked(cx, cz) && Math.abs(getLoveGroundHeight(cx, cz) + groundOffset - homeY) < 0.8) {
               s.targetX = cx;
               s.targetZ = cz;
               s.mode = 'walk';
@@ -149,7 +150,7 @@ export default function LoveNpc({ npc, night, playerRef, npcPositionsRef, talkin
         } else {
           const speed = 1.15;
           const next = resolveLoveWalk(s.x, s.z, s.x + (dx / dist) * speed * dt, s.z + (dz / dist) * speed * dt);
-          if (Math.hypot(next.x - s.x, next.z - s.z) < 0.002 || Math.abs(getLoveGroundHeight(next.x, next.z) - homeY) > 0.8) {
+          if (Math.hypot(next.x - s.x, next.z - s.z) < 0.002 || Math.abs(getLoveGroundHeight(next.x, next.z) + groundOffset - homeY) > 0.8) {
             s.mode = 'idle';
             s.timer = 2.0 + Math.random() * 2.5;
             s.lookYaw = s.yaw + (Math.random() - 0.5) * 2.0;
@@ -164,7 +165,7 @@ export default function LoveNpc({ npc, night, playerRef, npcPositionsRef, talkin
       }
     }
 
-    const y = getLoveGroundHeight(s.x, s.z);
+    const y = getLoveGroundHeight(s.x, s.z) + groundOffset;
     group.current.position.set(s.x, y + walkBob, s.z);
     group.current.rotation.y = s.yaw;
     npcPositionsRef.current[npc.id] = { x: s.x, z: s.z };
@@ -218,7 +219,7 @@ export default function LoveNpc({ npc, night, playerRef, npcPositionsRef, talkin
 
     <FloatingHearts geometry={heartGeometry} palette={npc.palette} night={night} />
 
-    <Html position={[0, 1.95, 0]} center distanceFactor={11} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
+    <Html position={[0, 2.65, 0]} center distanceFactor={11} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
       <button
         type="button"
         className={`love-npc-label ${night ? 'is-night' : ''}`}
