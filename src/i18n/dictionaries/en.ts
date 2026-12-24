@@ -866,6 +866,23 @@ export const en: TranslationDictionary = {
   '星光 Live 卡拉 OK 歌詞': 'Starlight live karaoke lyrics',
   '✨ 揮舞星光應援': '✨ Wave the starlight lights',
   '結束演唱': 'End the performance',
+  '歌詞時間軸微調': 'Lyric timeline fine-tuning',
+  '歌詞提前 1 秒': 'Advance lyrics by 1s',
+  '歌詞延後 1 秒': 'Delay lyrics by 1s',
+  '歌詞時間軸歸零': 'Reset lyric timeline',
+  // QA 導演模式：劇本重播器
+  '🎬 劇本重播器': '🎬 Script replay',
+  '劇本重播器': 'Script replay',
+  '關閉劇本重播器': 'Close script replay',
+  '選擇角色': 'Choose a character',
+  '選擇心動階段': 'Choose a heart stage',
+  '播放劇場': 'Play scene',
+  '句': 'lines',
+  '此組合沒有可播放的劇場資料。': 'No playable scene for this combination.',
+  '無視好感度與已觀看紀錄，立即重播指定心動劇場。測試不寫入正式存檔。':
+    'Replay any heart scene regardless of affection or viewing history. Tests never write to your save.',
+  '這個角色的約會站位尚未通過碰撞檢查，暫時無法播放。':
+    "This character's date spot failed the collision check, so it cannot play right now.",
   '已解鎖 {count} 件定情信物': '{count} keepsakes unlocked',
   '← 橫向滑動分類列，右側還有「✨ 裝飾品（定情信物）」分頁 →':
     '← Swipe the category row; the ✨ Accessories (keepsakes) tab is on the right →',

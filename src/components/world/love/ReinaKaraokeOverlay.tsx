@@ -30,9 +30,13 @@ export default function ReinaKaraokeOverlay({
 }: ReinaKaraokeOverlayProps) {
   const { t, locale } = useI18n();
   const [cheerBursts, setCheerBursts] = useState<{ id: number; left: number; delay: number; emoji: string }[]>([]);
+  const [offsetSeconds, setOffsetSeconds] = useState(0);
+  const nudgeOffset = (delta: number) => {
+    setOffsetSeconds((previous) => Math.max(-5, Math.min(5, Math.round((previous + delta) * 10) / 10)));
+  };
   const frame = useMemo(
-    () => resolveLoveSongFrame(currentTime, duration, REINA_SONG_LYRICS),
-    [currentTime, duration],
+    () => resolveLoveSongFrame(currentTime + offsetSeconds, duration, REINA_SONG_LYRICS),
+    [currentTime, duration, offsetSeconds],
   );
   const wipeStyle = useMemo(() => ({
     backgroundImage: loveSongWipeGradient(frame.wipe),
@@ -93,6 +97,13 @@ export default function ReinaKaraokeOverlay({
     {frame.next && !compact && <p className="love-karaoke-next" lang="ja">▸ {frame.next.ja}</p>}
 
     <div className="love-karaoke-actions">
+      <div className="love-karaoke-offsets" role="group" aria-label={t('歌詞時間軸微調')}>
+        <button type="button" className="love-karaoke-offset" onClick={() => nudgeOffset(-1)} aria-label={t('歌詞提前 1 秒')}>-1s</button>
+        <button type="button" className="love-karaoke-offset love-karaoke-offset-reset" onClick={() => setOffsetSeconds(0)} aria-label={t('歌詞時間軸歸零')}>
+          <span className="love-karaoke-offset-value">{offsetSeconds > 0 ? '+' : ''}{Number.isInteger(offsetSeconds) ? offsetSeconds : offsetSeconds.toFixed(1)}s</span>
+        </button>
+        <button type="button" className="love-karaoke-offset" onClick={() => nudgeOffset(1)} aria-label={t('歌詞延後 1 秒')}>+1s</button>
+      </div>
       <button type="button" className="love-karaoke-cheer" onClick={cheer}>
         <GameIcon name="sparkle" size={13} /> {t('✨ 揮舞星光應援')}
       </button>

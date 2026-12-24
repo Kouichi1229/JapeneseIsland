@@ -38,12 +38,15 @@ export function stripLovePlayerName(text: string): string {
 
 /**
  * 送給 TTS 引擎前的正規化：字幕可以維持 `MOMO`，但日文聲優要唸成 `モモ`。
- * 只修正拉丁字母名字並收斂半形空白；`、……！？〜` 等全形停頓符號原樣保留，
+ * 對玩家的第二人稱「君」一律唸成平假名「きみ」，但接在漢字／片假名名字後的
+ * 「〜君」（例如「田中君」＝くん）保持原樣，避免把稱謂誤唸成きみ。
+ * 只修正上述讀音並收斂半形空白；`、……！？〜` 等全形停頓符號原樣保留，
  * 讓 VOICEVOX 依韻律自然斷句。
  */
 export function ttsText(text: string): string {
   return text
     .replace(/MOMO/gi, 'モモ')
+    .replace(/(^|[^\p{Script=Han}\p{Script=Katakana}])君/gu, (_match, prefix: string) => `${prefix}きみ`)
     .replace(/[ \t]+/g, ' ')
     .trim();
 }

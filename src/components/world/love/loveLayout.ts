@@ -5,6 +5,7 @@
  * 場景元件只負責把這些數值畫成 mesh。
  */
 import { LOVE_NPC_BY_ID, type LoveNpcSpec } from '../../../data/love/npcs';
+import { loveDateStaging } from '../../../features/love/selectors/loveDateSpotStaging';
 import type { LoveNpcId } from '../../../features/love/types';
 import {
   LOVE_BRIDGES,
@@ -33,14 +34,15 @@ export function loveStageSingerSpec(npcId: LoveNpcId): LoveNpcSpec | null {
 export const LOVE_BOUNDS = { minX: -66, maxX: 66, minZ: -52, maxZ: 57 } as const;
 export const LOVE_SPAWN: [number, number] = [0, 48];
 export const LOVE_WATER_Y = -0.42;
+/** 左翼沙灘平面的實際頂面高度（LoveTerrain 的沙灘 mesh y = -0.28）。 */
+export const LOVE_SAND_SURFACE_Y = -0.28;
+/** 海岸木棧道木板的頂面高度（box 中心 0.24、厚 0.12）。 */
+export const LOVE_BOARDWALK_SURFACE_Y = 0.3;
+/** 紅橋木板半厚：碰撞高度回傳的是「可站立頂面」，不是板子中心。 */
+export const LOVE_BRIDGE_PLANK_HALF_THICKNESS = 0.07;
 export const LOVE_HIGHLAND = { minX: -24, maxX: 24, minZ: -51, maxZ: -13 } as const;
 export const LOVE_STAGE = { minX: 23, maxX: 53, minZ: -42, maxZ: -14, y: 0.5 } as const;
 export const LOVE_COAST = { boardwalkInnerX: -34, boardwalkOuterX: -40, beachOuterX: -58, minZ: -8, maxZ: 38 } as const;
-
-function smoothstep(edge0: number, edge1: number, value: number) {
-  const t = Math.min(1, Math.max(0, (value - edge0) / (edge1 - edge0)));
-  return t * t * (3 - 2 * t);
-}
 
 export function loveCanalLength(): number {
   let total = 0;
@@ -94,13 +96,13 @@ export function distanceToLoveCanal(x: number, z: number): number {
   return best;
 }
 
-/** 位在太鼓橋上時回傳橋面高度，否則回傳 null。 */
+/** 位在太鼓橋上時回傳「橋板可站立頂面」高度，否則回傳 null。 */
 export function loveBridgeHeight(x: number, z: number): number | null {
   for (const bridge of LOVE_BRIDGE_POINTS) {
     const along = (x - bridge.x) * bridge.tangent.x + (z - bridge.z) * bridge.tangent.z;
     const across = Math.abs((x - bridge.x) * bridge.tangent.z - (z - bridge.z) * bridge.tangent.x);
     if (Math.abs(along) <= 2.0 && across <= 3.6) {
-      return 0.16 + Math.cos((across / 3.6) * Math.PI * 0.5) * 0.52;
+      return 0.16 + Math.cos((across / 3.6) * Math.PI * 0.5) * 0.52 + LOVE_BRIDGE_PLANK_HALF_THICKNESS;
     }
   }
   return null;
@@ -148,13 +150,10 @@ export function getLoveGroundHeight(x: number, z: number): number {
   }
 
   if (z >= LOVE_COAST.minZ && z <= LOVE_COAST.maxZ) {
-    if (x <= LOVE_COAST.boardwalkOuterX) {
-      const ratio = Math.min(1, (LOVE_COAST.boardwalkOuterX - x) / (LOVE_COAST.boardwalkOuterX - LOVE_COAST.beachOuterX));
-      return 0.3 - ratio * 0.9;
-    }
-    if (x < LOVE_COAST.boardwalkInnerX) {
-      return 0.3 * smoothstep(LOVE_COAST.boardwalkInnerX, LOVE_COAST.boardwalkOuterX, x);
-    }
+    // 沙灘與木棧道各自是一整片水平 mesh，高度必須回傳實際頂面，
+    // 否則 shion／haru 會陷進沙裡、走上木棧道又浮空。
+    if (x <= LOVE_COAST.boardwalkOuterX) return LOVE_SAND_SURFACE_Y;
+    if (x < LOVE_COAST.boardwalkInnerX) return LOVE_BOARDWALK_SURFACE_Y;
   }
 
   return 0;
@@ -300,6 +299,16 @@ export function loveZoneAt(x: number, z: number): LoveZoneId | null {
     if (insideRect(x, z, cx - width / 2, cx + width / 2, cz - depth / 2, cz + depth / 2)) return zone.id;
   }
   return null;
+}
+
+/**
+ * 心動劇場傳送站位：用場景的真實地面高度與碰撞體檢查兩個站點。
+ * 不合法的資料（落水／卡進家具／高低差）一律回傳 null，由場景拒絕演出。
+ */
+export function loveCutscenePlacement(npcId: LoveNpcId) {
+  const staging = loveDateStaging(npcId, getLoveGroundHeight, isLoveBlocked);
+  if (!staging || staging.blocked || !staging.level) return null;
+  return staging;
 }
 
 /** 碼頭末端與五個區塊的傳送點；雷達面板與測試會共用。 */

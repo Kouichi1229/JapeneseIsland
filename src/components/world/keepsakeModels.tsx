@@ -120,17 +120,30 @@ function buildMomoClip(accent: string, headRadius: number): BuiltKeepsake {
   };
 }
 
-/** 🎐 小太陽玻璃風鈴：玻璃鐘體＋短冊，移動時短冊物理鐘擺搖晃。 */
+/** 🎐 小太陽玻璃風鈴：琉璃海藍鐘體＋金色風舌＋紅白和風短冊，移動時短冊鐘擺搖晃。 */
 function buildRenChime(accent: string, bodyHeight: number): BuiltKeepsake {
   const root = new THREE.Group();
-  const glassMat = standard(accent, { roughness: 0.14, metalness: 0.2, transparent: true, opacity: 0.55, emissive: accent, emissiveIntensity: 0.12 });
-  const rimMat = standard('#f6e6b8', { roughness: 0.4, metalness: 0.45 });
-  const cordMat = standard('#c9a06a', { roughness: 0.8 });
-  const stripMat = standard('#fdfaf1', { roughness: 0.85 });
+  const glassMat = standard('#2f8fd6', {
+    roughness: 0.08,
+    metalness: 0.35,
+    transparent: true,
+    opacity: 0.68,
+    emissive: '#1d5f9e',
+    emissiveIntensity: 0.2,
+  });
+  const goldMat = standard('#ffd76b', {
+    roughness: 0.22,
+    metalness: 0.78,
+    emissive: '#d9a020',
+    emissiveIntensity: 0.18,
+  });
+  const cordMat = standard('#e6c46b', { roughness: 0.55, metalness: 0.35 });
+  const stripMat = standard('#fffdf7', { roughness: 0.85 });
+  const redMat = standard('#d84a5f', { roughness: 0.72, emissive: '#8f1f30', emissiveIntensity: 0.12 });
   const bell = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.58), glassMat);
   bell.scale.set(1, 1.12, 1);
   root.add(bell);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.006, 5, 14), rimMat);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.006, 5, 14), goldMat);
   rim.position.y = -0.036;
   rim.rotation.x = Math.PI * 0.5;
   root.add(rim);
@@ -142,14 +155,19 @@ function buildRenChime(accent: string, bodyHeight: number): BuiltKeepsake {
   const thread = new THREE.Mesh(new THREE.CylinderGeometry(0.0025, 0.0025, 0.05, 4), cordMat);
   thread.position.y = -0.025;
   pivot.add(thread);
-  const strip = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.115, 0.004), stripMat);
-  strip.position.y = -0.105;
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, 0.004), stripMat);
+  strip.position.y = -0.107;
   pivot.add(strip);
-  const clapper = new THREE.Mesh(new THREE.SphereGeometry(0.011, 6, 5), rimMat);
+  const redBand = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.034, 0.0044), redMat);
+  redBand.position.y = -0.064;
+  pivot.add(redBand);
+  const clapper = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), goldMat);
   clapper.position.y = -0.012;
   pivot.add(clapper);
   root.add(pivot);
-  root.scale.setScalar(bodyHeight * 0.62);
+  // 1.6 倍：腰際吊飾從「小配件」升級成背影也看得出的主要視覺焦點。
+  root.scale.setScalar(bodyHeight * 0.62 * 1.6);
+  root.rotation.y = -0.18;
   return {
     root,
     update: (time, moving) => {
@@ -287,7 +305,7 @@ export function keepsakeSlotPosition(
     case 'momo':
       return { position: [hx + headRadius * 0.65, hy + headRadius * 0.38, hz + headRadius * 0.72], rotation: [0, 0.6, -0.22] };
     case 'ren':
-      return { position: [bodyHeight * 0.12, bodyHeight * 0.43, bodyHeight * 0.035], rotation: [0, 0, 0] };
+      return { position: [bodyHeight * 0.27, bodyHeight * 0.43, bodyHeight * 0.02], rotation: [0, -0.18, 0.08] };
     case 'kotoha':
       return { position: [-bodyHeight * 0.12, bodyHeight * 0.43, bodyHeight * 0.035], rotation: [0, 0, 0] };
     case 'reina':

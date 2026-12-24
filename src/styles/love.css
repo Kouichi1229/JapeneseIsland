@@ -204,13 +204,23 @@
   display: grid;
   align-content: end;
   min-height: 260px;
+  aspect-ratio: 3 / 4;
   border: 2px solid var(--npc-accent, #d9809a);
   border-radius: 18px;
   overflow: hidden;
   background: linear-gradient(160deg, var(--npc-primary, #ffe4ec), #fff8f2);
 }
 
-.love-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.love-portrait img { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; display: block; }
+/* 六種表情立繪共用同一個 3:4 盒；contain 保證切換表情時絕不拉長變形。 */
+.love-portrait-img,
+.love-heart-portrait-img,
+.love-daily-portrait .love-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+}
 
 .love-portrait-fallback {
   display: grid;
@@ -497,6 +507,13 @@
   font-weight: 800;
 }
 .love-dialog.is-night .love-scenario-chip { background: #33436e; color: #ffd6e4; }
+.love-gift-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.love-gift-entry:disabled { opacity: .45; cursor: not-allowed; }
 .love-gift-toggle,
 .love-next-scenario,
 .love-wardrobe-link {
@@ -1204,12 +1221,13 @@
 .love-daily-portrait {
   width: 84px;
   height: 112px;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
   border-radius: 14px;
   border: 1px solid #efc3ce;
   background: linear-gradient(160deg, #fff4ef, #ffdce6);
 }
-.love-daily-portrait .love-portrait-img { width: 100%; height: 100%; object-fit: cover; }
+.love-daily-portrait .love-portrait-img { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; }
 .love-daily-script { display: grid; gap: 9px; min-width: 0; }
 .love-daily-tsukkomi {
   margin: 0;
@@ -1268,13 +1286,15 @@
   align-items: flex-end;
   justify-content: center;
   height: clamp(190px, 46vh, 440px);
+  aspect-ratio: 3 / 4;
   filter: drop-shadow(0 12px 26px rgba(0, 0, 0, .5));
 }
 .love-heart-portrait-img {
+  width: 100%;
   height: 100%;
-  width: auto;
   max-width: 32vw;
   object-fit: contain;
+  object-position: bottom center;
   transition: opacity .35s ease;
   user-select: none;
 }
@@ -1708,9 +1728,43 @@
 .love-karaoke-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   margin-top: 10px;
 }
+
+.love-karaoke-offsets {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 214, 242, .34);
+  background: rgba(18, 12, 34, .45);
+}
+
+.love-karaoke-offset {
+  min-width: 43px;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .1);
+  color: #f7ecff;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.love-karaoke-offset:hover { background: rgba(255, 255, 255, .2); }
+
+.love-karaoke-offset-reset {
+  min-width: 48px;
+  background: rgba(255, 157, 226, .2);
+  color: #ffd6f2;
+}
+
+.love-karaoke-offset-value { font-variant-numeric: tabular-nums; }
 
 .love-karaoke-cheer,
 .love-karaoke-close {
@@ -1797,3 +1851,115 @@
   .love-karaoke.is-compact { top: calc(6vh + 4px); }
   .love-karaoke-line { font-size: clamp(14px, 2.4vw, 20px); }
 }
+
+/* === 歌詞時間軸 ±1s 微調 === */
+.love-karaoke-offsets { display: flex; align-items: center; gap: 5px; }
+.love-karaoke-offset {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 209, 236, .45);
+  background: rgba(35, 20, 58, .55);
+  color: #ffe3f6;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.love-karaoke-offset:hover { border-color: #ffd1ec; background: rgba(70, 37, 108, .7); }
+.love-karaoke-offset.is-active { border-color: #ffd1ec; color: #fff; box-shadow: 0 0 0 1px rgba(255, 157, 226, .35) inset; }
+.love-karaoke-offset-reset { opacity: .78; }
+.love-karaoke-offset-value { min-width: 38px; text-align: center; font-size: 10px; color: #ffd1ec; font-variant-numeric: tabular-nums; }
+
+/* === 🎬 劇本重播器（QA 導演模式） === */
+.love-director-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(12, 8, 22, .72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.love-director {
+  position: relative;
+  width: min(660px, 100%);
+  max-height: min(88vh, 760px);
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid rgba(255, 157, 226, .4);
+  border-radius: 24px;
+  background: linear-gradient(160deg, #241a38 0%, #3a2454 100%);
+  box-shadow: 0 26px 70px rgba(8, 4, 20, .6), inset 0 0 48px rgba(169, 120, 255, .12);
+  color: #f6ecff;
+}
+.love-director-head { display: grid; gap: 4px; padding-right: 38px; }
+.love-director-eyebrow { font-size: 10px; font-weight: 800; letter-spacing: .16em; color: #ff9de2; }
+.love-director-head h3 { margin: 0; font-size: 21px; color: #fff; }
+.love-director-head p { margin: 0; font-size: 11px; line-height: 1.6; color: #d9c8ee; }
+.love-director-group { display: grid; gap: 7px; margin-top: 14px; }
+.love-director-label { font-size: 10px; font-weight: 800; letter-spacing: .1em; color: #ffc4d8; }
+.love-director-characters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.love-director-character {
+  padding: 9px 6px;
+  border: 1px solid rgba(216, 190, 240, .32);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .06);
+  color: #f4e9ff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.love-director-character:hover { border-color: var(--npc-accent, #ff9de2); }
+.love-director-character.active { border-color: var(--npc-accent, #ff9de2); background: rgba(255, 157, 226, .2); box-shadow: 0 0 0 1px var(--npc-accent, #ff9de2) inset; }
+.love-director-levels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.love-director-level {
+  display: grid;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 1px solid rgba(216, 190, 240, .32);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .06);
+  color: #f4e9ff;
+  cursor: pointer;
+}
+.love-director-level b { font-size: 11px; }
+.love-director-level small { font-size: 9px; opacity: .72; }
+.love-director-level.active { border-color: #ffd1ec; background: rgba(255, 157, 226, .22); box-shadow: 0 0 0 1px #ffd1ec inset; }
+.love-director-preview {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .07);
+  border: 1px dashed rgba(255, 157, 226, .4);
+}
+.love-director-preview-title { font-size: 13px; font-weight: 900; color: #fff; }
+.love-director-preview small { font-size: 10px; color: #cbb8e2; }
+.love-director-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+.love-director-play,
+.love-director-cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.love-director-play { border: none; background: linear-gradient(135deg, #ff9de2, #b98cff); color: #2b1238; box-shadow: 0 8px 22px rgba(185, 140, 255, .35); }
+.love-director-play:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+.love-director-cancel { border: 1px solid rgba(216, 190, 240, .45); background: transparent; color: #e6d6f8; }
+
+@media (max-width: 620px) {
+  .love-director { padding: 16px; border-radius: 20px; }
+  .love-director-characters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .love-director-levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .love-director-play, .love-director-cancel { flex: 1 1 0; }
+}
+

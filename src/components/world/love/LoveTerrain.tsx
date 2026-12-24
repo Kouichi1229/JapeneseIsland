@@ -3,7 +3,9 @@
 import { useMemo } from 'react';
 import {
   LOVE_BOUNDS,
+  LOVE_BOARDWALK_SURFACE_Y,
   LOVE_HIGHLAND,
+  LOVE_SAND_SURFACE_Y,
   LOVE_STAGE,
 } from './loveLayout';
 import { LOVE_STAIR as STAIR_SPEC } from '../../../data/love/island';
@@ -77,16 +79,16 @@ function PathBox({ x, z, width, depth, y, color, edge, night }: {
 function CoastGround({ night }: { night: boolean }) {
   return <group>
     {/* 金黃沙灘 */}
-    <mesh position={[-46, -0.28, 15]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+    <mesh position={[-46, LOVE_SAND_SURFACE_Y, 15]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
       <planeGeometry args={[40, 46]} />
       <meshStandardMaterial color={night ? '#544b5a' : '#f5dc9c'} roughness={0.98} />
     </mesh>
     {/* 海岸木棧道 */}
-    <mesh position={[-37, 0.24, 15]} receiveShadow>
+    <mesh position={[-37, LOVE_BOARDWALK_SURFACE_Y - 0.06, 15]} receiveShadow>
       <boxGeometry args={[6.2, 0.12, 46]} />
       <meshStandardMaterial color={night ? '#6b5a6a' : '#c99a6a'} roughness={0.92} />
     </mesh>
-    {Array.from({ length: 15 }, (_, index) => <mesh key={index} position={[-37, 0.31, -7 + index * 3.1]}>
+    {Array.from({ length: 15 }, (_, index) => <mesh key={index} position={[-37, LOVE_BOARDWALK_SURFACE_Y + 0.01, -7 + index * 3.1]}>
       <boxGeometry args={[6.0, 0.02, 0.12]} />
       <meshStandardMaterial color={night ? '#8a7a8a' : '#b98559'} roughness={0.9} />
     </mesh>)}
