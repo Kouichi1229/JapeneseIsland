@@ -38,3 +38,15 @@ export type LoveSaveState = {
   collectedBottleIds: string[];
   omikuji: LoveOmikujiRecord | null;
 };
+
+/** 主人翁稱呼後綴；空字串代表直接叫名字。 */
+export const LOVE_NAME_SUFFIXES = ['', 'さん', 'くん', 'ちゃん'] as const;
+export type LoveNameSuffix = (typeof LOVE_NAME_SUFFIXES)[number];
+
+/** 首次登島填寫的主人翁名片，獨立存於 `love_island_player_profile`。 */
+export type LovePlayerProfile = {
+  version: 1;
+  name: string;
+  suffix: LoveNameSuffix;
+  updatedAt: string;
+};

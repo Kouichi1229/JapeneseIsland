@@ -7,6 +7,7 @@ import { LocaleProvider } from '../../i18n/LocaleProvider';
 import { LOVE_NPC_BY_ID } from '../../data/love/npcs';
 import { buildLoveGiftList } from '../../data/love/gifts';
 import { createDefaultLoveState } from '../../features/love/persistence/loveStorage';
+import { createLovePlayerProfile } from '../../features/love/persistence/loveProfileStorage';
 import type { LoveIslandStore } from '../../features/love/hooks/useLoveIslandState';
 
 (globalThis as unknown as { React: typeof React }).React = React;
@@ -49,6 +50,27 @@ describe('戀愛心動島介面初次渲染', () => {
     expect(html).toContain('甘さはひかえめで');
     expect(html).toContain('送禮');
     expect(html).toContain('好感度 40 / 100');
+  });
+
+  it('主人翁名片稱呼會替換對話中的 {playerName}', () => {
+    const npc = LOVE_NPC_BY_ID.get('haru');
+    expect(npc).toBeTruthy();
+    const html = renderToStaticMarkup(
+      React.createElement(LocaleProvider, null, React.createElement(LoveNpcDialog, {
+        npc: npc!,
+        night: false,
+        love: makeStore(),
+        gifts: buildLoveGiftList([]),
+        playerProfile: createLovePlayerProfile('コウイチ', 'くん'),
+        onClose: () => {},
+        onMistake: () => {},
+        onCelebrate: () => {},
+        onOpenWardrobe: () => {},
+      })),
+    );
+    expect(html).toContain('コウイチくん、いらっしゃいませ');
+    expect(html).toContain('重聽語音');
+    expect(html).toContain('VOICEVOX:雨晴はう');
   });
 
   it('御神籤在尚未抽籤時顯示搖鈴按鈕', () => {

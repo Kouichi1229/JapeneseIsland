@@ -42,7 +42,10 @@ type LoveIslandSceneProps = {
   virtualMoveRef?: { current: { x: number; y: number } };
   actionSignal?: number;
   talkingNpcId?: string | null;
+  npcLevels?: Record<string, number>;
+  specialSignals?: Record<string, number>;
   onSelectNpc: (npc: LoveNpcSpec) => void;
+  onNpcWave?: (npc: LoveNpcSpec) => void;
   onOpenRadar: () => void;
   onReadBottle: (index: number) => void;
   onDrawOmikuji: () => void;
@@ -58,7 +61,8 @@ const INTERACT_RADIUS = 2.9;
 export default function LoveIslandScene({
   theme, appearance, viewMode, mobile, modalOpen, teleportRequest,
   virtualDirection = null, virtualMoveRef, actionSignal = 0, talkingNpcId = null,
-  onSelectNpc, onOpenRadar, onReadBottle, onDrawOmikuji, onPlayerPosition, onNotice, onContextActionChange,
+  npcLevels = {}, specialSignals = {},
+  onSelectNpc, onNpcWave, onOpenRadar, onReadBottle, onDrawOmikuji, onPlayerPosition, onNotice, onContextActionChange,
 }: LoveIslandSceneProps) {
   const night = theme === 'night';
   const { t } = useI18n();
@@ -298,7 +302,10 @@ export default function LoveIslandScene({
         playerRef={actor}
         npcPositionsRef={npcPositionsRef}
         talking={talkingNpcId === npc.id}
+        affectionLevel={npcLevels[npc.id] ?? 1}
+        specialSignal={specialSignals[npc.id] ?? 0}
         onSelect={(selected) => { playUiClick(); onSelectNpc(selected); }}
+        onWave={onNpcWave}
       />
     ))}
     <Player actor={actor} moving={moving} direction={direction} appearance={appearance} />

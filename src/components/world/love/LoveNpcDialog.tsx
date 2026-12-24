@@ -15,7 +15,11 @@ import {
   loveGiftReply,
   type LoveGift,
 } from '../../../data/love/gifts';
-import { LOVE_AFFECTION_MAX, type LoveEmotion } from '../../../features/love/types';
+import { LOVE_AFFECTION_MAX, type LoveEmotion, type LovePlayerProfile } from '../../../features/love/types';
+import { formatLovePlayerName, resolveLovePlayerText } from '../../../features/love/persistence/loveProfileStorage';
+import { playLoveVoice, stopLoveVoice } from '../../../features/love/audio/loveVoicePlayer';
+import { playLoveSe } from '../../../features/love/audio/loveAudioManager';
+import LoveVoiceCredit from './LoveVoiceCredit';
 import type { LoveIslandStore } from '../../../features/love/hooks/useLoveIslandState';
 import { useI18n } from '../../../i18n';
 
@@ -24,8 +28,10 @@ type LoveNpcDialogProps = {
   night: boolean;
   love: LoveIslandStore;
   gifts: LoveGift[];
+  playerProfile?: LovePlayerProfile | null;
   onClose: () => void;
   onMistake: (scenarioId: string) => void;
+  onCelebrate?: (npcId: LoveNpcSpec['id']) => void;
   onOpenWardrobe?: () => void;
 };
 
@@ -38,7 +44,7 @@ const EMOTION_LABEL: Record<LoveEmotion, string> = {
 };
 
 export default function LoveNpcDialog({
-  npc, night, love, gifts, onClose, onMistake, onOpenWardrobe,
+  npc, night, love, gifts, playerProfile = null, onClose, onMistake, onCelebrate, onOpenWardrobe,
 }: LoveNpcDialogProps) {
   const { t, locale } = useI18n();
   const scenarios = useMemo(() => loveScenariosForNpc(npc.id), [npc.id]);
@@ -54,6 +60,9 @@ export default function LoveNpcDialog({
   const [giftOpen, setGiftOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [mistakeLogged, setMistakeLogged] = useState(false);
+  const [voiceLine, setVoiceLine] = useState<{ id: string; text: string } | null>(null);
+  const playerName = formatLovePlayerName(playerProfile);
+  const playerText = (text: string) => resolveLovePlayerText(text, playerProfile);
 
   useEffect(() => {
     setKana(false);
@@ -65,10 +74,18 @@ export default function LoveNpcDialog({
     setGiftOpen(false);
     setNotice(null);
     setMistakeLogged(false);
+    setVoiceLine(null);
   }, [npc.id]);
 
   const scenario: LoveScenario = scenarios[scenarioIndex] ?? scenarios[0];
   const prompt = kana ? scenario.situationJa.kana : scenario.situationJa.kanji;
+
+  useEffect(() => {
+    const text = resolveLovePlayerText(scenario.situationJa.kanji, playerProfile);
+    setVoiceLine({ id: scenario.id, text });
+    playLoveVoice(npc.id, scenario.id, text);
+    return () => stopLoveVoice();
+  }, [npc.id, scenario.id, scenario.situationJa.kanji, playerProfile]);
   const portraitSrc = `/images/love/${npc.id}_${emotion}.png`;
   const portraitFailed = failedPortraits.includes(portraitSrc);
   const localized = (value: { zh: string; en: string }) => (locale === 'en' ? value.en : value.zh);
@@ -88,6 +105,11 @@ export default function LoveNpcDialog({
       en: option.replyEn,
       tone: option.natural ? 'natural' : 'awkward',
     });
+    const replyText = resolveLovePlayerText(option.replyJa, playerProfile);
+    setVoiceLine({ id: option.id, text: replyText });
+    playLoveVoice(npc.id, option.id, replyText);
+    playLoveSe(option.delta > 0 ? 'heart_up' : 'choice_select');
+    if (option.delta > 0) onCelebrate?.(npc.id);
     if (!option.natural) {
       onMistake(scenario.id);
       setMistakeLogged(true);
@@ -95,6 +117,7 @@ export default function LoveNpcDialog({
   };
 
   const nextScenario = () => {
+    playLoveSe('dialogue_next');
     setScenarioIndex((index) => (index + 1) % scenarios.length);
     setChosenId(null);
     setEmotion('normal');
@@ -113,6 +136,11 @@ export default function LoveNpcDialog({
     const thanks = preferred ? loveGiftReply(npc.id) : LOVE_GIFT_PLAIN_REPLY;
     setEmotion('blush');
     setReply({ ja: thanks.ja, zh: thanks.zh, en: thanks.en, tone: preferred ? 'preferred' : 'gift' });
+    const thanksText = resolveLovePlayerText(thanks.ja, playerProfile);
+    setVoiceLine({ id: `gift-${gift.id}`, text: thanksText });
+    playLoveVoice(npc.id, `gift-${gift.id}`, thanksText);
+    playLoveSe(preferred ? 'heart_up' : 'choice_select');
+    if (preferred) onCelebrate?.(npc.id);
     setNotice(preferred
       ? t('{name} 超喜歡這件特產！好感度大幅上升。', { name: npc.name })
       : t('{name} 收下了伴手禮，好感度上升。', { name: npc.name }));
@@ -136,6 +164,7 @@ export default function LoveNpcDialog({
         <span className="love-dialog-role">
           {t(npc.role)}・{npc.schedule === 'day' ? t('晴朗白天') : t('夜海時段')}・{t('日文程度 {level}', { level: scenario.level })}
         </span>
+        <span className="love-dialog-player">呼び名：{playerName}</span>
       </header>
 
       <div className="love-affection-bar">
@@ -177,18 +206,26 @@ export default function LoveNpcDialog({
               <button type="button" className={`love-kana-toggle ${kana ? 'active' : ''}`} onClick={() => setKana((value) => !value)}>
                 {kana ? 'かな' : t('漢字')}
               </button>
+              <button
+                type="button"
+                className="love-voice-replay"
+                disabled={!voiceLine}
+                onClick={() => { if (voiceLine) playLoveVoice(npc.id, voiceLine.id, voiceLine.text); }}
+              >
+                <GameIcon name="sound" size={13} /> {t('重聽語音')}
+              </button>
               <button type="button" className={`love-gift-toggle ${giftOpen ? 'active' : ''}`} onClick={() => { setGiftOpen((value) => !value); setNotice(null); }}>
                 <GameIcon name="gift" size={13} /> {t('送禮')}
               </button>
             </div>
           </div>
 
-          <p className="love-dialog-line" lang="ja">{prompt}</p>
-          <p className="love-dialog-hint-line"><GameIcon name="bulb" size={12} /> {locale === 'en' ? scenario.hintEn : scenario.hintZh}</p>
+          <p className="love-dialog-line" lang="ja">{playerText(prompt)}</p>
+          <p className="love-dialog-hint-line"><GameIcon name="bulb" size={12} /> {playerText(locale === 'en' ? scenario.hintEn : scenario.hintZh)}</p>
 
           {reply && <div className={`love-dialog-reply tone-${reply.tone}`}>
-            <p lang="ja">{reply.ja}</p>
-            <small>{localized(reply)}</small>
+            <p lang="ja">{playerText(reply.ja)}</p>
+            <small>{playerText(localized(reply))}</small>
           </div>}
 
           <div className="love-dialog-options">
@@ -203,8 +240,8 @@ export default function LoveNpcDialog({
               >
                 <span>{index + 1}</span>
                 <span className="love-option-body">
-                  <span lang="ja">{kana ? option.labelJa.kana : option.labelJa.kanji}</span>
-                  {chosenId && <small>{locale === 'en' ? option.grammarNoteEn : option.grammarNoteZh}</small>}
+                  <span lang="ja">{playerText(kana ? option.labelJa.kana : option.labelJa.kanji)}</span>
+                  {chosenId && <small>{playerText(locale === 'en' ? option.grammarNoteEn : option.grammarNoteZh)}</small>}
                 </span>
               </button>;
             })}
@@ -213,6 +250,8 @@ export default function LoveNpcDialog({
           {remaining === 0 && !chosenId && <p className="love-dialog-hint"><GameIcon name="heart" size={13} /> {t('今日對話次數已用完（每日 3 次），可用上方測試按鈕重置。')}</p>}
           {mistakeLogged && <p className="love-dialog-hint is-mistake"><GameIcon name="book" size={13} /> {t('這個回應不太自然，已收入錯題複習本（來源：戀愛心動島）。')}</p>}
           {notice && <p className="love-dialog-notice"><GameIcon name="sparkle" size={13} /> {notice}</p>}
+
+          <LoveVoiceCredit compact />
 
           <div className="love-dialog-footer">
             <button type="button" className="love-next-scenario" onClick={nextScenario}>

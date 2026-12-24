@@ -19,6 +19,8 @@ export type LoveNpcOption = {
 export type LoveNpcSpec = {
   id: LoveNpcId;
   name: string;
+  /** 英文羅馬拼音，名牌依目前語言切換顯示。 */
+  nameEn: string;
   kana: string;
   role: string;
   zone: LoveZoneId;
@@ -39,6 +41,7 @@ export const LOVE_NPCS: LoveNpcSpec[] = [
   {
     id: 'haru',
     name: 'ハル',
+    nameEn: 'Haru',
     kana: 'はる',
     role: '咖啡餐車店長',
     zone: 'coast',
@@ -58,6 +61,7 @@ export const LOVE_NPCS: LoveNpcSpec[] = [
   {
     id: 'momo',
     name: 'モモ',
+    nameEn: 'Momo',
     kana: 'もも',
     role: '觀光案內所接待',
     zone: 'dock',
@@ -77,6 +81,7 @@ export const LOVE_NPCS: LoveNpcSpec[] = [
   {
     id: 'kotoha',
     name: 'コトハ',
+    nameEn: 'Kotoha',
     kana: 'ことは',
     role: '結緣神社巫女',
     zone: 'shrine',
@@ -96,6 +101,7 @@ export const LOVE_NPCS: LoveNpcSpec[] = [
   {
     id: 'ren',
     name: 'レン',
+    nameEn: 'Ren',
     kana: 'れん',
     role: '風鈴工坊職人',
     zone: 'market',
@@ -115,6 +121,7 @@ export const LOVE_NPCS: LoveNpcSpec[] = [
   {
     id: 'shion',
     name: 'シオン',
+    nameEn: 'Shion',
     kana: 'しおん',
     role: '櫻花茶席主人',
     zone: 'shrine',
@@ -134,6 +141,7 @@ export const LOVE_NPCS: LoveNpcSpec[] = [
   {
     id: 'reina',
     name: 'レイナ',
+    nameEn: 'Reina',
     kana: 'れいな',
     role: '星光舞台歌姬',
     zone: 'stage',
