@@ -137,8 +137,10 @@ export default function LoveNpcDialog({
     setEmotion('blush');
     setReply({ ja: thanks.ja, zh: thanks.zh, en: thanks.en, tone: preferred ? 'preferred' : 'gift' });
     const thanksText = resolveLovePlayerText(thanks.ja, playerProfile);
-    setVoiceLine({ id: `gift-${gift.id}`, text: thanksText });
-    playLoveVoice(npc.id, `gift-${gift.id}`, thanksText);
+    // 感謝台詞只有「偏好／普通」兩種，共用同一組預錄檔，避免為每件特產各存一份 MP3。
+    const thanksLineId = preferred ? 'gift-preferred' : 'gift-plain';
+    setVoiceLine({ id: thanksLineId, text: thanksText });
+    playLoveVoice(npc.id, thanksLineId, thanksText);
     playLoveSe(preferred ? 'heart_up' : 'choice_select');
     if (preferred) onCelebrate?.(npc.id);
     setNotice(preferred

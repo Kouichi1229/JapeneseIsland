@@ -24,7 +24,8 @@ export type LoveFbxCharacter = {
   actions: Map<string, THREE.AnimationAction>;
   baseKey: string;
   loadAction: (key: string) => Promise<THREE.AnimationAction | null>;
-  prefetch: () => void;
+  /** 分時段預載其餘動作；`shouldContinue` 回傳 false 時暫緩（例如玩家距離過遠）。 */
+  prefetch: (shouldContinue?: () => boolean) => void;
   dispose: () => void;
 };
 
@@ -85,17 +86,31 @@ async function borrowTextureFromGlb(npcId: LoveNpcId): Promise<THREE.Texture | n
     const source = sources[0];
     if (!source) return null;
     // GLB 貼圖為 glTF UV 方向（flipY=false）；Mixamo FBX 的 UV 原點在左下，
-    // 套用到 FBX 前需翻轉，否則臉部與服裝貼圖會上下顛倒。
+    // 套用到 FBX 前必須 clone 一份並翻轉，否則五官與服裝貼圖會上下顛倒。
     const borrowed = source.clone();
     borrowed.flipY = true;
     borrowed.colorSpace = THREE.SRGBColorSpace;
     borrowed.needsUpdate = true;
+    // 貼圖已 clone，暫存 GLB 的幾何與貼圖必須立刻釋放，避免整份模型殘留記憶體。
     disposeObject3D(gltf.scene);
     return borrowed;
   } catch {
     return null;
   } finally {
     draco.dispose();
+  }
+}
+
+function enableVertexColorsIfPresent(root: THREE.Object3D, materials: LoveTexturedMaterial[]) {
+  let usesVertexColors = false;
+  root.traverse((child) => {
+    const mesh = child as THREE.Mesh;
+    if (mesh.isMesh && mesh.geometry?.getAttribute('color')) usesVertexColors = true;
+  });
+  if (!usesVertexColors) return;
+  for (const material of materials) {
+    material.vertexColors = true;
+    material.needsUpdate = true;
   }
 }
 
@@ -138,6 +153,16 @@ function alignToGround(root: THREE.Group) {
   box = new THREE.Box3().setFromObject(root);
   const center = box.getCenter(new THREE.Vector3());
   root.position.set(-center.x, -box.min.y - 0.015, -center.z);
+  // Mixamo 模型以 +Z 為正面；場景用 atan2(dx, dz) 讓角色面向玩家，不需額外旋轉。
+  root.rotation.set(0, 0, 0);
+}
+
+/**
+ * FBXLoader 走 FileLoader，若 `THREE.Cache` 被啟用，每個 17–25MB 的動作檔
+ * 都會以 ArrayBuffer 形式留在快取；載入完成後立刻移除，避免記憶體無法回收。
+ */
+function releaseLoaderCache(url: string) {
+  THREE.Cache.remove(url);
 }
 
 function cloneFirstClip(source: THREE.Group, key: string): THREE.AnimationClip | null {
@@ -152,12 +177,15 @@ export async function loadLoveFbxCharacter(npcId: LoveNpcId): Promise<LoveFbxCha
   const spec: LoveFbxCharacterSpec | undefined = LOVE_FBX_CHARACTERS[npcId];
   if (!spec) throw new Error(`No FBX action manifest for ${npcId}`);
 
-  const base = await createFbxLoader().loadAsync(`${MODEL_ROOT}${spec.baseFile}`);
+  const baseUrl = `${MODEL_ROOT}${spec.baseFile}`;
+  const base = await createFbxLoader().loadAsync(baseUrl);
+  releaseLoaderCache(baseUrl);
   const materials = collectMaterials(base);
   if (needsBorrowedTexture(materials)) {
     const texture = await borrowTextureFromGlb(npcId);
     applyBorrowedTexture(materials, texture);
   }
+  enableVertexColorsIfPresent(base, materials);
   alignToGround(base);
 
   const mixer = new THREE.AnimationMixer(base);
@@ -192,13 +220,16 @@ export async function loadLoveFbxCharacter(npcId: LoveNpcId): Promise<LoveFbxCha
     if (!actionSpec || disposed) return null;
 
     const task = (async () => {
+      const actionUrl = `${MODEL_ROOT}${actionSpec.file}`;
       try {
-        const source = await createFbxLoader().loadAsync(`${MODEL_ROOT}${actionSpec.file}`);
+        const source = await createFbxLoader().loadAsync(actionUrl);
+        releaseLoaderCache(actionUrl);
         if (disposed) {
           disposeObject3D(source);
           return null;
         }
         const clip = cloneFirstClip(source, key);
+        // 只保留動畫軌道，動作檔內重複的高面數 SkinnedMesh 與貼圖立刻銷毀。
         disposeObject3D(source);
         if (!clip) return null;
         const action = mixer.clipAction(clip);
@@ -207,6 +238,7 @@ export async function loadLoveFbxCharacter(npcId: LoveNpcId): Promise<LoveFbxCha
         actions.set(key, action);
         return action;
       } catch {
+        releaseLoaderCache(actionUrl);
         return null;
       } finally {
         pending.delete(key);
@@ -216,12 +248,17 @@ export async function loadLoveFbxCharacter(npcId: LoveNpcId): Promise<LoveFbxCha
     return task;
   };
 
-  const prefetch = () => {
+  const prefetch = (shouldContinue: () => boolean = () => true) => {
     if (disposed) return;
     const keys = spec.actions.map((action) => action.key);
     let index = 0;
     const runNext = () => {
       if (disposed || index >= keys.length) return;
+      // 玩家遠離時暫緩預載，避免在背景一次解析完所有 17–25MB 的動作檔。
+      if (!shouldContinue()) {
+        prefetchTimer = window.setTimeout(runNext, 3000);
+        return;
+      }
       const key = keys[index];
       index += 1;
       void loadAction(key).finally(() => {
@@ -262,10 +299,9 @@ function disposeObject3D(root: THREE.Object3D) {
   });
   geometries.forEach((geometry) => geometry.dispose());
   materials.forEach((material) => {
-    material.dispose();
-    if (material instanceof THREE.MeshStandardMaterial) {
-      material.map?.dispose();
-      material.emissiveMap?.dispose();
+    for (const value of Object.values(material as unknown as Record<string, unknown>)) {
+      if (value instanceof THREE.Texture) value.dispose();
     }
+    material.dispose();
   });
 }

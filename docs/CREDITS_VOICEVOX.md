@@ -24,6 +24,24 @@
 | reina | 東北きりたん | 清麗端莊的聲音 | VOICEVOX:東北きりたん | 1.15 / 0.98 |
 | haru | 離途 | 溫柔氣息感的聲音 | VOICEVOX:離途 | 1.02 / 0.95 |
 
+## 目前隨附語音的實際引擎
+
+CI／沙盒環境沒有 VOICEVOX ENGINE，因此本 PR 隨附的 102 句預錄 MP3 是使用
+`edge-tts` 的日文神經網路 TTS 生成（女聲 `ja-JP-NanamiNeural`、男聲
+`ja-JP-KeitaNeural`，依角色性格調整 rate / pitch），檔案位置與檔名完全符合下節結構。
+遊戲內 Voice Credit 區塊會同時標示「目前隨附檔案以 Edge 神經人聲預先生成」。
+
+若要在本機改用上表 VOICEVOX 聲源庫重錄：
+
+```bash
+# 1. 啟動 VOICEVOX ENGINE（預設 127.0.0.1:50021）
+# 2. 重新生成全部語音
+npm run audio:love -- --force
+```
+
+生成腳本會自動偵測引擎：偵測到 VOICEVOX 時依 `voicevoxName` 選用聲源庫，否則退回
+edge-tts。重錄後即可將上表 Credit 視為實際素材來源。
+
 ## 預錄音檔結構
 
 預錄 MP3 依角色與台詞 ID 放置：
@@ -33,7 +51,10 @@ public/audio/love/{characterId}/{lineId}.mp3
 ```
 
 - `characterId`：`haru` / `momo` / `ren` / `kotoha` / `shion` / `reina`
-- `lineId`：情境 ID（例如 `haru-cafe`）或選項 ID（例如 `haru-cafe-1`）
+- `lineId`：情境 ID（例如 `haru-cafe`）、選項 ID（例如 `haru-cafe-1`）、
+  `greeting`、氣泡台詞（`bubble-*`／`quote-*`）或送禮感謝（`gift-preferred`／`gift-plain`）
+- 完整清單由 `src/data/love/voiceLines.ts` 的 `buildLoveVoiceManifest()` 產生，
+  `src/tests/love/loveVoiceAssets.test.ts` 會確認每個鍵都有實際 MP3
 
 若對應 MP3 尚未生成（404 或播放失敗），`loveVoicePlayer.ts` 會自動無縫切換到 `window.speechSynthesis`（`lang = 'ja-JP'`），並套用上表的 pitch / rate。切換下一句或關閉對話框時會立即中斷上一句音訊。
 

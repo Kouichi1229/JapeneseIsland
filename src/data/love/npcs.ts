@@ -27,7 +27,10 @@ export type LoveNpcSpec = {
   schedule: LoveNpcSchedule;
   /** 沙盒座標（x, z）；高度由 loveLayout 的 getLoveGroundHeight 計算。 */
   position: [number, number];
-  /** 相對於 getLoveGroundHeight 的額外貼地高度微調（例如星光舞台木地板表面 +0.37m）。 */
+  /**
+   * 相對於 getLoveGroundHeight 的額外貼地微調；星光舞台木地板已納入地面高度，
+   * 一般角色留空即可。
+   */
   groundOffset?: number;
   rotation: number;
   palette: { primary: string; accent: string; hair: string };
@@ -147,7 +150,6 @@ export const LOVE_NPCS: LoveNpcSpec[] = [
     zone: 'stage',
     schedule: 'night',
     position: [38, -27],
-    groundOffset: 0.37,
     rotation: 0,
     palette: { primary: '#c9c2f5', accent: '#6d5bd0', hair: '#1f2436' },
     tagline: '夜海舞台的歌姬，把心動寫成一首首安可曲。',

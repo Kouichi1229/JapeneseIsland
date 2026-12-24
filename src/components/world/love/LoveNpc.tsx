@@ -40,6 +40,9 @@ function lerpAngle(from: number, to: number, alpha: number) {
   return from + diff * alpha;
 }
 
+/** 玩家超過這個距離就暫緩動作預載，避免在背景解析整批 17–25MB 的 FBX。 */
+const PREFETCH_RADIUS = 30;
+
 function specialKeysFor(npcId: LoveNpcSpec['id']): string[] {
   if (npcId === 'reina') return ['dance', 'sittingTalking'];
   if (npcId === 'ren') return ['sittingDrinking'];
@@ -121,9 +124,10 @@ export default function LoveNpc({
             return;
           }
           character = loaded;
-          optimizeNpcMaterials(loaded.root, night, npc.id);
+          // 高面數 FBX 角色關閉即時動態陰影，改用腳底圓形陰影貼片。
+          optimizeNpcMaterials(loaded.root, night, npc.id, { castShadow: false });
           setFbx(loaded);
-          loaded.prefetch();
+          loaded.prefetch(() => distanceRef.current < PREFETCH_RADIUS);
         })
         .catch(() => {
           if (!disposed) loadGlb();
@@ -141,8 +145,8 @@ export default function LoveNpc({
   }, [npc.id, npc.position, npcPositionsRef]);
 
   useEffect(() => {
-    if (model) optimizeNpcMaterials(model, night, npc.id);
-  }, [model, night, npc.id]);
+    if (model) optimizeNpcMaterials(model, night, npc.id, { castShadow: !fbx });
+  }, [model, night, npc.id, fbx]);
 
   useNpcAnimationState({
     npcId: npc.id,
@@ -279,6 +283,11 @@ export default function LoveNpc({
     <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
       <ringGeometry args={[0.52, 0.72, 24]} />
       <meshBasicMaterial color={night ? '#ffd79a' : '#ffd6e0'} transparent opacity={0.55} depthWrite={false} toneMapped={false} />
+    </mesh>
+    {/* 輕量腳底陰影貼片：取代高面數 FBX 角色的即時動態投射陰影。 */}
+    <mesh position={[0, 0.018, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
+      <circleGeometry args={[0.66, 20]} />
+      <meshBasicMaterial color="#241a18" transparent opacity={0.26} depthWrite={false} toneMapped={false} />
     </mesh>
     <mesh position={[0, 0.9, 0]} visible={false}>
       <capsuleGeometry args={[0.42, 1.1, 4, 8]} />

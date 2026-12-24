@@ -41,6 +41,8 @@ let ducked = false;
 let started = false;
 let fadeFrame: number | null = null;
 let playbackRetryArmed = false;
+/** 切到背景時由 loveVisibilityGuard 設為 true；回到前景才允許續播。 */
+let suspendedByVisibility = false;
 
 function effectiveVolume() {
   const volume = Math.max(0, Math.min(1, settings.volume));
@@ -54,15 +56,18 @@ function cancelFade() {
   }
 }
 
-function fadeAudioTo(target: number, durationMs: number, onDone?: () => void) {
-  if (!audio) return;
+function fadeElementTo(
+  element: HTMLAudioElement,
+  target: number,
+  durationMs: number,
+  onDone?: () => void,
+) {
   cancelFade();
-  const from = audio.volume;
+  const from = element.volume;
   const start = performance.now();
   const step = (now: number) => {
-    if (!audio) return;
     const progress = Math.min(1, (now - start) / Math.max(1, durationMs));
-    audio.volume = Math.max(0, Math.min(1, from + (target - from) * progress));
+    element.volume = Math.max(0, Math.min(1, from + (target - from) * progress));
     if (progress < 1) {
       fadeFrame = window.requestAnimationFrame(step);
     } else {
@@ -71,6 +76,23 @@ function fadeAudioTo(target: number, durationMs: number, onDone?: () => void) {
     }
   };
   fadeFrame = window.requestAnimationFrame(step);
+}
+
+function fadeAudioTo(target: number, durationMs: number, onDone?: () => void) {
+  if (!audio) return;
+  fadeElementTo(audio, target, durationMs, onDone);
+}
+
+/** 徹底釋放 audio 元素：暫停、歸零並清空 src，讓瀏覽器立刻收回解碼緩衝。 */
+function disposeAudioElement(element: HTMLAudioElement) {
+  try {
+    element.pause();
+    element.currentTime = 0;
+    element.removeAttribute('src');
+    element.load();
+  } catch {
+    // 元素已被瀏覽器回收時忽略。
+  }
 }
 
 function scheduleChord(ctx: AudioContext, master: GainNode, frequencies: number[], start: number) {
@@ -188,6 +210,7 @@ function startAudio() {
 
 export function startLoveBgm(next: LoveBgmSettings) {
   settings = { enabled: next.enabled, volume: Math.max(0, Math.min(1, next.volume)) };
+  suspendedByVisibility = false;
   if (!settings.enabled) {
     stopLoveBgm(200);
     return;
@@ -225,14 +248,39 @@ export function updateLoveBgmSettings(next: LoveBgmSettings) {
 export function stopLoveBgm(fadeMs = 700) {
   started = false;
   ducked = false;
+  suspendedByVisibility = false;
   cancelFade();
-  if (audio) {
-    const target = audio;
-    fadeAudioTo(0, Math.max(80, fadeMs), () => {
-      target.pause();
-    });
-  }
+  const target = audio;
+  // 先脫離模組狀態，任何進行中的 play／fade 都不會再摸到這個元素。
+  audio = null;
   stopSynth(fadeMs);
+  if (!target) return;
+  // 淡出後立刻 pause() + currentTime = 0 + 清空 src，讓瀏覽器收回解碼資源。
+  fadeElementTo(target, 0, Math.max(80, fadeMs), () => disposeAudioElement(target));
+}
+
+/** 切換分頁或縮到背景：立刻暫停 BGM（含合成軌），不破壞島嶼的播放狀態。 */
+export function suspendLoveBgm() {
+  if (!started || suspendedByVisibility) return;
+  suspendedByVisibility = true;
+  cancelFade();
+  if (audio && !audio.paused) audio.pause();
+  if (synth) stopSynth(150);
+}
+
+/** 回到前景且仍在島上、非靜音時續播 BGM。 */
+export function resumeLoveBgm() {
+  if (!suspendedByVisibility) return;
+  suspendedByVisibility = false;
+  if (!started || !settings.enabled) return;
+  unlockAudioContext();
+  if (audio && !audioFailed) {
+    if (audio.paused) startAudio();
+    else fadeAudioTo(effectiveVolume(), 400);
+    return;
+  }
+  if (audioFailed) startSynth();
+  else startAudio();
 }
 
 export function duckLoveBgm(value: boolean) {

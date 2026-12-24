@@ -1,6 +1,7 @@
 'use client';
 
 import * as THREE from 'three';
+import { markSharedMaterials } from '../../../utils/threeResources';
 import { KNOWLEDGE_MATERIALS } from './landmarks/knowledge/materials';
 
 /* ------------------------------------------------------------------ *
@@ -41,3 +42,5 @@ export const WORLD_SHARED_MATERIALS: ReadonlySet<THREE.Material> = new Set<THREE
   ...Object.values(KANA_NOREN),
   ...Object.values(KNOWLEDGE_MATERIALS),
 ]);
+
+markSharedMaterials(WORLD_SHARED_MATERIALS);

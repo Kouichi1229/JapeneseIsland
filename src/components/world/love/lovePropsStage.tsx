@@ -9,9 +9,11 @@ type Vec3 = [number, number, number];
 export function StarStage({ position, night = false }: { position: Vec3; night?: boolean }) {
   const planks = useMemo(() => Array.from({ length: 9 }, (_, index) => -0.5 + index / 8), []);
   return <group position={position}>
-    <mesh position={[0, 0.08, 0]} receiveShadow><cylinderGeometry args={[7.2, 7.4, 0.32, 32, 1, false, 0, Math.PI]} /><meshStandardMaterial color="#c99a6a" roughness={0.9} /></mesh>
-    <mesh position={[0, 0.28, 0]} receiveShadow><cylinderGeometry args={[6.4, 6.6, 0.18, 32, 1, false, 0, Math.PI]} /><meshStandardMaterial color={night ? '#9a6f58' : '#d8b08c'} roughness={0.85} /></mesh>
-    {planks.map((t, index) => <mesh key={index} position={[Math.cos(t * Math.PI) * 5.4, 0.4, Math.sin(t * Math.PI) * 5.4]} rotation={[0, -t * Math.PI, 0]}>
+    {/* 半圓朝 +Z 觀眾側（thetaStart = -π/2）；半徑與表面高度必須對齊
+        data/love/island.ts 的 LOVE_STAGE_STEP（頂面 0.74）與 LOVE_STAGE_PLATFORM（頂面 0.87）。 */}
+    <mesh position={[0, 0.08, 0]} receiveShadow><cylinderGeometry args={[7.2, 7.4, 0.32, 32, 1, false, -Math.PI / 2, Math.PI]} /><meshStandardMaterial color="#c99a6a" roughness={0.9} /></mesh>
+    <mesh position={[0, 0.28, 0]} receiveShadow><cylinderGeometry args={[6.4, 6.6, 0.18, 32, 1, false, -Math.PI / 2, Math.PI]} /><meshStandardMaterial color={night ? '#9a6f58' : '#d8b08c'} roughness={0.85} /></mesh>
+    {planks.map((t, index) => <mesh key={index} position={[Math.sin(t * Math.PI) * 5.4, 0.4, Math.cos(t * Math.PI) * 5.4]} rotation={[0, t * Math.PI, 0]}>
       <boxGeometry args={[0.6, 0.06, 1.0]} />
       <meshStandardMaterial color={index % 2 ? '#b98559' : '#a9744f'} roughness={0.9} />
     </mesh>)}

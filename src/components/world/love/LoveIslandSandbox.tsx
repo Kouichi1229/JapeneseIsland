@@ -18,6 +18,7 @@ import {
   updateLoveBgmSettings,
 } from '../../../features/love/audio/loveAudioManager';
 import { stopLoveVoice } from '../../../features/love/audio/loveVoicePlayer';
+import { bindLoveAudioVisibilityGuard } from '../../../features/love/audio/loveVisibilityGuard';
 import { useBgm } from '../../audio/bgmContext';
 import type { LoveNameSuffix } from '../../../features/love/types';
 import { canvasDpr, canvasGl } from '../../../utils/canvasQuality';
@@ -92,7 +93,9 @@ export default function LoveIslandSandbox({
   useEffect(() => {
     setDucked(true);
     startLoveBgm({ enabled: bgmOn, volume: bgmVolume });
+    const unbindVisibility = bindLoveAudioVisibilityGuard();
     return () => {
+      unbindVisibility();
       stopLoveBgm(800);
       stopLoveVoice();
       setDucked(false);

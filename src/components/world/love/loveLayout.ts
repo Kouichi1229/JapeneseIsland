@@ -10,6 +10,8 @@ import {
   LOVE_CANAL,
   LOVE_DOCK_END_Z,
   LOVE_PLAZA_RADIUS,
+  LOVE_STAGE_PLATFORM,
+  LOVE_STAGE_STEP,
   LOVE_STAIR,
   LOVE_ZONES,
   type LoveZoneId,
@@ -102,12 +104,27 @@ export function loveStairHeight(x: number, z: number): number | null {
   return Math.min(1, Math.max(0, ratio)) * LOVE_STAIR.height;
 }
 
+/** 夜海星光舞台：面向觀眾的 +Z 半圓木地板與外圈階梯；不在舞台範圍時回傳 null。 */
+export function loveStageHeight(x: number, z: number): number | null {
+  const dx = x - LOVE_STAGE_PLATFORM.x;
+  const dz = z - LOVE_STAGE_PLATFORM.z;
+  // 舞台是面向觀眾的 +Z 半圓；背板後方（dz < 0）仍是海灣鋪面。
+  if (dz < 0) return null;
+  const distance = Math.hypot(dx, dz);
+  if (distance <= LOVE_STAGE_PLATFORM.radius) return LOVE_STAGE_PLATFORM.y;
+  if (distance <= LOVE_STAGE_STEP.radius) return LOVE_STAGE_STEP.y;
+  return null;
+}
+
 export function getLoveGroundHeight(x: number, z: number): number {
   const bridge = loveBridgeHeight(x, z);
   if (bridge !== null) return bridge;
 
   const stair = loveStairHeight(x, z);
   if (stair !== null) return stair;
+
+  const stage = loveStageHeight(x, z);
+  if (stage !== null) return stage;
 
   if (insideRect(x, z, LOVE_HIGHLAND.minX, LOVE_HIGHLAND.maxX, LOVE_HIGHLAND.minZ, LOVE_HIGHLAND.maxZ)) {
     return LOVE_STAIR.height;
