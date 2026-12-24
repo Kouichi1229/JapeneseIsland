@@ -20,8 +20,8 @@ export function optimizeNpcMaterials(
 ) {
   const boostWarm = npcId !== 'shion';
   const emissiveTint = boostWarm ? '#fff0e6' : '#fff4f7';
-  const texIntensity = boostWarm ? (night ? 0.36 : 0.38) : (night ? 0.24 : 0.28);
-  const flatIntensity = boostWarm ? (night ? 0.22 : 0.24) : (night ? 0.14 : 0.16);
+  const texIntensity = boostWarm ? (night ? 0.5 : 0.52) : (night ? 0.34 : 0.38);
+  const flatIntensity = boostWarm ? (night ? 0.3 : 0.32) : (night ? 0.2 : 0.22);
   root.traverse((child) => {
     const mesh = child as THREE.Mesh;
     if (!mesh.isMesh) return;

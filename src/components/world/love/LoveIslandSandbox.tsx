@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
+import { useGLTF } from '@react-three/drei';
 import type { CharacterAppearance, Island } from '../../../types';
 import type { LoveNpcSpec } from '../../../data/love/npcs';
 import { LOVE_NPC_BY_ID, LOVE_NPCS } from '../../../data/love/npcs';
@@ -23,7 +24,7 @@ import { stopLoveVoice } from '../../../features/love/audio/loveVoicePlayer';
 import { bindLoveAudioVisibilityGuard } from '../../../features/love/audio/loveVisibilityGuard';
 import { useBgm } from '../../audio/bgmContext';
 import type { LoveNameSuffix } from '../../../features/love/types';
-import { canvasDpr, canvasGl } from '../../../utils/canvasQuality';
+import { canvasGl, LOVE_CANVAS_DPR } from '../../../utils/canvasQuality';
 import { guardWebGLContext } from '../../../utils/threeResources';
 import { usePageHidden } from '../../../hooks/usePageVisibility';
 import { playPortalWarp, playUiClick } from '../../../utils/soundEffects';
@@ -106,6 +107,11 @@ export default function LoveIslandSandbox({
   useEffect(() => {
     if (profileStore.needsProfile) setProfileModalOpen(true);
   }, [profileStore.needsProfile]);
+
+  useEffect(() => () => {
+    // 離開戀愛島時清空 drei GLTF 快取，避免 chibi-base 與貼圖在切換島嶼後仍佔記憶體。
+    useGLTF.clear('/models/chibi-base.glb');
+  }, []);
 
   useEffect(() => {
     setDucked(true);
@@ -208,7 +214,7 @@ export default function LoveIslandSandbox({
     <Canvas
       shadows="percentage"
       frameloop={paused || pageHidden ? 'never' : 'always'}
-      dpr={canvasDpr(mobile)}
+      dpr={LOVE_CANVAS_DPR}
       gl={canvasGl(mobile)}
       onCreated={guardWebGLContext}
       camera={{ position: [0, 7, 16], fov: 48 }}

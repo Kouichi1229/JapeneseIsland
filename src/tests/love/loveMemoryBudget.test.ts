@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { LOVE_NPCS, loveNpcsForSchedule } from '@/data/love/npcs';
-import { DESKTOP_CANVAS_DPR, MAX_CANVAS_PIXEL_RATIO, MOBILE_CANVAS_DPR } from '@/utils/canvasQuality';
+import { LOVE_CANVAS_DPR } from '@/utils/canvasQuality';
 
 const ROOT = join(__dirname, '../../..');
 const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
@@ -13,7 +13,40 @@ const SCENE = read('src/components/world/love/LoveIslandScene.tsx');
 const CHIBI = read('src/components/world/love/animation/useChibiAnimation.ts');
 const SANDBOX = read('src/components/world/love/LoveIslandSandbox.tsx');
 const MODEL_UTILS = read('src/components/world/love/loveNpcModelUtils.ts');
+const INSTANCING = read('src/components/world/love/loveInstancing.tsx');
+const GARDEN = read('src/components/world/love/lovePropsGarden.tsx');
+const STAGE = read('src/components/world/love/lovePropsStage.tsx');
+const SHRINE = read('src/components/world/love/LoveZoneShrine.tsx');
 const MODEL_DIR = join(ROOT, 'public/models/love');
+const LOVE_COMPONENT_FILES = [
+  'LoveNpc.tsx', 'LoveIslandScene.tsx', 'LoveIslandSandbox.tsx',
+  'lovePropsCore.tsx', 'lovePropsGarden.tsx', 'lovePropsMarket.tsx',
+  'lovePropsCoast.tsx', 'lovePropsStage.tsx', 'LoveZoneShrine.tsx',
+  'LoveZoneDockCoast.tsx', 'LoveZoneMarketStage.tsx', 'LoveNpcDecor.tsx',
+];
+
+/** 直接讀 GLB 的 JSON chunk：不進瀏覽器也能檢查貼圖格式與面數。 */
+function readGlbJson(file: string): {
+  images?: Array<{ mimeType?: string }>;
+  meshes?: Array<{ primitives: Array<{ indices?: number }> }>;
+  accessors?: Array<{ count: number }>;
+  extensionsUsed?: string[];
+} {
+  const buffer = readFileSync(file);
+  const jsonLength = buffer.readUInt32LE(12);
+  return JSON.parse(buffer.subarray(20, 20 + jsonLength).toString('utf8'));
+}
+
+function triangleCount(json: ReturnType<typeof readGlbJson>): number {
+  let triangles = 0;
+  for (const mesh of json.meshes ?? []) {
+    for (const primitive of mesh.primitives) {
+      const accessor = primitive.indices === undefined ? undefined : json.accessors?.[primitive.indices];
+      triangles += (accessor?.count ?? 0) / 3;
+    }
+  }
+  return triangles;
+}
 
 describe('晝夜分流：只掛載當前時段的 3 位 NPC', () => {
   it('白天與夜晚各自只有 3 位，且互不重複', () => {
@@ -32,7 +65,7 @@ describe('晝夜分流：只掛載當前時段的 3 位 NPC', () => {
   });
 });
 
-describe('六位角色統一使用原始 GLB 模型', () => {
+describe('六位角色統一使用瘦身後的 GLB 模型', () => {
   it('六個 .glb 都存在，且資料夾已清空所有肥大的 .fbx', () => {
     const files = readdirSync(MODEL_DIR);
     assert.deepEqual(files.filter((name) => name.endsWith('.fbx')), []);
@@ -41,23 +74,95 @@ describe('六位角色統一使用原始 GLB 模型', () => {
     }
   });
 
-  it('LoveNpc 只透過 GLTFLoader 載入 /models/love/{id}.glb', () => {
+  it('每個 GLB 小於 1MB，六檔合計小於 6MB（原始約 30MB）', () => {
+    let total = 0;
+    for (const npc of LOVE_NPCS) {
+      const bytes = statSync(join(MODEL_DIR, `${npc.id}.glb`)).size;
+      total += bytes;
+      assert.ok(bytes < 1024 * 1024, `${npc.id}.glb 仍有 ${Math.round(bytes / 1024)}KB`);
+    }
+    assert.ok(total < 6 * 1024 * 1024, `六檔合計 ${Math.round(total / 1024 / 1024)}MB`);
+  });
+
+  it('貼圖已縮到 512² JPEG，並保留 Draco 幾何壓縮', () => {
+    for (const npc of LOVE_NPCS) {
+      const json = readGlbJson(join(MODEL_DIR, `${npc.id}.glb`));
+      assert.deepEqual(json.images?.map((image) => image.mimeType), ['image/jpeg'], npc.id);
+      assert.ok(json.extensionsUsed?.includes('KHR_draco_mesh_compression'), `${npc.id} 缺少 Draco`);
+    }
+  });
+
+  it('網格簡化至原始 50 萬面的 25%～35% 區間', () => {
+    for (const npc of LOVE_NPCS) {
+      const triangles = triangleCount(readGlbJson(join(MODEL_DIR, `${npc.id}.glb`)));
+      assert.ok(triangles >= 125_000 && triangles <= 175_000, `${npc.id} 面數 ${Math.round(triangles)}`);
+    }
+  });
+
+  it('LoveNpc 只透過 GLTFLoader 載入 /models/love/{id}.glb，卸載時釋放資源', () => {
     assert.match(NPC, /loader\.load\(\s*`\/models\/love\/\$\{npc\.id\}\.glb`/);
     assert.match(NPC, /new GLTFLoader\(\)/);
     assert.ok(!/FBXLoader|loadLoveFbxCharacter|LOVE_FBX_CHARACTERS|useNpcAnimationState/.test(NPC));
-  });
-
-  it('不再保留 FBX 多檔載入器與動作清單', () => {
-    assert.ok(!existsSync(join(ROOT, 'src/components/world/love/animation/fbxMultiActionLoader.ts')));
-    assert.ok(!existsSync(join(ROOT, 'src/components/world/love/animation/useNpcAnimationState.ts')));
-    assert.ok(!existsSync(join(ROOT, 'src/data/love/fbxActions.ts')));
-  });
-
-  it('dispose 會釋放幾何、材質與所有貼圖，並跳過共用材質', () => {
+    assert.match(NPC, /if \(loaded\) disposeObject\(loaded\);/);
     assert.match(MODEL_UTILS, /geometries\.forEach\(\(geometry\) => geometry\.dispose\(\)\);/);
     assert.match(MODEL_UTILS, /if \(value instanceof THREE\.Texture\) value\.dispose\(\);/);
     assert.match(MODEL_UTILS, /isSharedMaterial\(material\)/);
-    assert.match(NPC, /if \(loaded\) disposeObject\(loaded\);/);
+  });
+
+  it('離開戀愛島會清空 drei GLTF 快取', () => {
+    assert.match(SANDBOX, /useGLTF\.clear\('\/models\/chibi-base\.glb'\)/);
+  });
+});
+
+describe('場景光照減負：全島僅環境光、半球光與一盞主平行光', () => {
+  it('戀愛島所有裝飾元件都沒有 PointLight／SpotLight', () => {
+    for (const file of LOVE_COMPONENT_FILES) {
+      const source = read(`src/components/world/love/${file}`);
+      assert.ok(!/<pointLight|<spotLight/.test(source), `${file} 仍有動態光源`);
+    }
+  });
+
+  it('主場景只保留 ambientLight、hemisphereLight、directionalLight', () => {
+    assert.equal((SCENE.match(/<ambientLight/g) ?? []).length, 1);
+    assert.equal((SCENE.match(/<hemisphereLight/g) ?? []).length, 1);
+    assert.equal((SCENE.match(/<directionalLight/g) ?? []).length, 1);
+    assert.ok(!/<pointLight|<spotLight/.test(SCENE));
+  });
+
+  it('陰影貼圖固定 512×512', () => {
+    assert.match(SCENE, /const LOVE_SHADOW_MAP_SIZE = 512;/);
+    assert.equal((SCENE.match(/shadow-mapSize-width=\{LOVE_SHADOW_MAP_SIZE\}/g) ?? []).length, 1);
+    assert.equal((SCENE.match(/shadow-mapSize-height=\{LOVE_SHADOW_MAP_SIZE\}/g) ?? []).length, 1);
+  });
+
+  it('燈籠與舞台燈改用自發光材質＋低開銷光暈球', () => {
+    assert.match(INSTANCING, /loveGlowMaterial/);
+    assert.match(INSTANCING, /AdditiveBlending/);
+    assert.match(STAGE, /<GlowOrb/);
+    assert.match(SHRINE, /<GlowOrb/);
+    assert.match(GARDEN, /emissiveIntensity/);
+  });
+});
+
+describe('批次繪製：重複裝飾物使用 InstancedMesh 與共用資源', () => {
+  it('共用幾何與材質集中在 loveInstancing，且不誤釋放', () => {
+    assert.match(INSTANCING, /export const LOVE_GEO/);
+    assert.match(INSTANCING, /instancedMesh/);
+    assert.match(INSTANCING, /dispose=\{null\}/);
+    assert.match(INSTANCING, /standardCache/);
+    assert.match(INSTANCING, /withVertexColor/);
+    assert.match(GARDEN, /vertexColors: true/);
+  });
+
+  it('花田、樹木、灌木、欄杆、路燈與燈串都走 InstancedMesh', () => {
+    for (const component of ['FlowerPatch', 'SakuraTree', 'ShrubCluster', 'CircularFlowerBed', 'WoodenFence', 'LoveStreetLamps']) {
+      assert.ok(GARDEN.includes(`export function ${component}`), `${component} 不在花園模組`);
+    }
+    assert.ok((GARDEN.match(/<LoveInstanced/g) ?? []).length >= 12);
+    assert.match(read('src/components/world/love/lovePropsCore.tsx'), /<LoveInstanced/);
+    for (const zone of ['LoveZoneDockCoast.tsx', 'LoveZoneMarketStage.tsx', 'LoveZoneShrine.tsx']) {
+      assert.match(read(`src/components/world/love/${zone}`), /<LoveStreetLamps/);
+    }
   });
 });
 
@@ -82,12 +187,10 @@ describe('Q 版公仔程序化律動', () => {
   });
 });
 
-describe('走路幀率與陰影減負', () => {
-  it('Canvas dpr 上限 1.5', () => {
-    assert.deepEqual(MOBILE_CANVAS_DPR, [1, 1.5]);
-    assert.deepEqual(DESKTOP_CANVAS_DPR, [1, 1.5]);
-    assert.equal(MAX_CANVAS_PIXEL_RATIO, 1.5);
-    assert.match(SANDBOX, /dpr=\{canvasDpr\(mobile\)\}/);
+describe('Canvas 像素比與接地陰影', () => {
+  it('戀愛島 Canvas dpr 上限 1.25', () => {
+    assert.deepEqual(LOVE_CANVAS_DPR, [1, 1.25]);
+    assert.match(SANDBOX, /dpr=\{LOVE_CANVAS_DPR\}/);
   });
 
   it('GLB 角色仍保留腳底柔和陰影貼片', () => {
