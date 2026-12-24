@@ -6,6 +6,8 @@
  * 每個播放鍵都有真實錄音，避免退回瀏覽器 speechSynthesis 機械音。
  */
 import { LOVE_SCENARIOS } from './dialogues';
+import { LOVE_DAILY_CHATS } from './dailyChats';
+import { LOVE_HEART_EVENTS } from './heartEvents';
 import { loveFirstMeetingFor } from './firstMeetings';
 import { LOVE_GIFT_PLAIN_REPLY, LOVE_GIFT_PREFERENCES } from './gifts';
 import { LOVE_BUBBLE_GREETINGS, LOVE_NPC_BUBBLE_QUOTES } from './loveNpcQuotes';
@@ -29,11 +31,20 @@ function spoken(text: string): string {
   return text.replace(/\{playerName\}/g, LOVE_VOICE_PLAYER_NAME).trim();
 }
 
-/** 蒐集初次見面、對話、氣泡台詞、問候語與送禮感謝，組成播放器實際會請求的檔案清單。 */
+/** 新版台詞只唸純粹台詞本體：整段移除 `{playerName}` 與緊接的頓號。 */
+export function stripLovePlayerName(text: string): string {
+  return text.replace(/\{playerName\}[、，,\s]*/g, '').replace(/^[、，,\s]+/, '').trim();
+}
+
+/** 蒐集初次見面、對話、日常閒聊、心動劇場、氣泡台詞與送禮感謝的檔案清單。 */
 export function buildLoveVoiceManifest(): LoveVoiceLine[] {
   const lines: LoveVoiceLine[] = [];
   const push = (npcId: LoveNpcId, lineId: string, text: string) => {
     const value = spoken(text);
+    if (value) lines.push({ npcId, lineId, text: value });
+  };
+  const pushPure = (npcId: LoveNpcId, lineId: string, text: string) => {
+    const value = stripLovePlayerName(text);
     if (value) lines.push({ npcId, lineId, text: value });
   };
 
@@ -43,6 +54,15 @@ export function buildLoveVoiceManifest(): LoveVoiceLine[] {
     for (const scenario of LOVE_SCENARIOS.filter((entry) => entry.npcId === npc.id)) {
       push(npc.id, scenario.id, scenario.situationJa.kanji);
       for (const option of scenario.options) push(npc.id, option.id, option.replyJa);
+    }
+    for (const chat of LOVE_DAILY_CHATS.filter((entry) => entry.npcId === npc.id)) {
+      pushPure(npc.id, chat.id, chat.lineJa);
+      for (const option of chat.options) pushPure(npc.id, option.id, option.replyJa);
+    }
+    for (const event of LOVE_HEART_EVENTS.filter((entry) => entry.npcId === npc.id)) {
+      for (const line of event.lines) pushPure(npc.id, line.id, line.ja);
+      for (const option of event.options) pushPure(npc.id, option.id, option.replyJa);
+      pushPure(npc.id, `${event.id}-close`, event.closing.ja);
     }
     for (const greeting of [...LOVE_BUBBLE_GREETINGS.day, ...LOVE_BUBBLE_GREETINGS.night]) {
       push(npc.id, greeting.id, greeting.ja);

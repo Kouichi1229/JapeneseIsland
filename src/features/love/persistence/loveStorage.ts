@@ -63,13 +63,16 @@ export function createDefaultLoveState(today: string = loveTodayKey()): LoveSave
   };
 }
 
+function normalizeStringIds(raw: unknown, limit = 64): string[] {
+  if (!Array.isArray(raw)) return [];
+  return [...new Set(raw.filter((id): id is string => typeof id === 'string' && id.length > 0))].slice(0, limit);
+}
+
 function normalizeNpc(raw: unknown): LoveNpcState {
   if (!raw || typeof raw !== 'object') return createLoveNpcState();
   const source = raw as Partial<LoveNpcState> & Record<string, unknown>;
   const affection = clampLoveAffection(Number(source.affection ?? 0));
-  const gifted = Array.isArray(source.giftedSouvenirIds)
-    ? [...new Set(source.giftedSouvenirIds.filter((id): id is string => typeof id === 'string' && id.length > 0))].slice(0, 64)
-    : [];
+  const gifted = normalizeStringIds(source.giftedSouvenirIds);
   const used = Number(source.talksUsedToday ?? 0);
   const talksUsedToday = Number.isFinite(used)
     ? Math.min(LOVE_DAILY_TALKS, Math.max(0, Math.floor(used)))
@@ -79,6 +82,9 @@ function normalizeNpc(raw: unknown): LoveNpcState {
     level: loveAffectionLevel(affection),
     giftedSouvenirIds: gifted,
     talksUsedToday,
+    // 舊存檔沒有這兩個欄位：補空陣列即可，不影響既有好感度與收藏。
+    viewedHeartEventIds: normalizeStringIds(source.viewedHeartEventIds),
+    recentDailyChatIds: normalizeStringIds(source.recentDailyChatIds, 24),
   };
 }
 

@@ -4,9 +4,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import type { CharacterAppearance, Island } from '../../../types';
 import type { LoveNpcSpec } from '../../../data/love/npcs';
+import { LOVE_NPC_BY_ID, LOVE_NPCS } from '../../../data/love/npcs';
 import { LOVE_BOTTLE_QUOTES, LOVE_ZONES } from '../../../data/love/island';
-import { LOVE_NPCS } from '../../../data/love/npcs';
 import { loveScenarioQuizId } from '../../../data/love/dialogues';
+import type { LoveHeartEvent } from '../../../data/love/heartEvents';
+import { loveNextPendingHeartEvent } from '../../../features/love/selectors/loveHeartEvents';
 import { buildLoveGiftList } from '../../../data/love/gifts';
 import { useLoveIslandState } from '../../../features/love/hooks/useLoveIslandState';
 import { useLovePlayerProfile } from '../../../features/love/hooks/useLovePlayerProfile';
@@ -38,6 +40,7 @@ import LoveNpcRadar from './LoveNpcRadar';
 import LoveOmikujiModal from './LoveOmikujiModal';
 import PlayerNameCardModal from './PlayerNameCardModal';
 import LoveVoiceCredit from './LoveVoiceCredit';
+import HeartEventCutscene from './HeartEventCutscene';
 import { LOVE_SPAWN } from './loveLayout';
 
 type LoveIslandSandboxProps = {
@@ -83,9 +86,22 @@ export default function LoveIslandSandbox({
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [specialSignals, setSpecialSignals] = useState<Record<string, number>>({});
   const [greetSignals, setGreetSignals] = useState<Record<string, number>>({});
+  const [activeHeartEvent, setActiveHeartEvent] = useState<LoveHeartEvent | null>(null);
+  const heartRestoreRef = useRef({ theme, x: LOVE_SPAWN[0], z: LOVE_SPAWN[1] });
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const teleportKey = useRef(0);
-  const paused = modalOpen || radarOpen || omikujiOpen || Boolean(selectedNpc) || bottleIndex !== null || profileModalOpen;
+  const paused = modalOpen || radarOpen || omikujiOpen || Boolean(selectedNpc) || bottleIndex !== null || profileModalOpen || Boolean(activeHeartEvent);
+
+  useEffect(() => {
+    if (activeHeartEvent || selectedNpc || radarOpen || omikujiOpen || bottleIndex !== null || profileModalOpen) return;
+    if (!profileStore.profile) return;
+    const pending = loveNextPendingHeartEvent(love.state);
+    if (!pending) return;
+    // 記住玩家原本所在位置與天色，劇場結束後平滑返回。
+    heartRestoreRef.current = { theme, x: playerPosition.x, z: playerPosition.z };
+    setActiveHeartEvent(pending.event);
+  }, [activeHeartEvent, bottleIndex, love.state, omikujiOpen, playerPosition, profileModalOpen, profileStore.profile, radarOpen, selectedNpc, theme]);
+
 
   useEffect(() => {
     if (profileStore.needsProfile) setProfileModalOpen(true);
@@ -158,6 +174,28 @@ export default function LoveIslandSandbox({
     onRecordMistake?.(loveScenarioQuizId(scenarioId));
   }, [onRecordMistake]);
 
+  const handleHeartSceneChange = useCallback((timeOfDay: 'day' | 'night', x: number, z: number, label: string) => {
+    onSetTheme(timeOfDay);
+    handleTeleport(x, z, label);
+  }, [handleTeleport, onSetTheme]);
+
+  const handleHeartAffection = useCallback((delta: number) => {
+    if (activeHeartEvent) love.applyAffection(activeHeartEvent.npcId, delta);
+  }, [activeHeartEvent, love]);
+
+  const handleHeartMistake = useCallback(() => {
+    if (activeHeartEvent) onRecordMistake?.(loveScenarioQuizId(activeHeartEvent.id));
+  }, [activeHeartEvent, onRecordMistake]);
+
+  const handleHeartComplete = useCallback(() => {
+    const event = activeHeartEvent;
+    if (!event) return;
+    love.markHeartEventViewed(event.npcId, event.id);
+    onSetTheme(heartRestoreRef.current.theme);
+    handleTeleport(heartRestoreRef.current.x, heartRestoreRef.current.z, t('返回探索位置'));
+    setActiveHeartEvent(null);
+  }, [activeHeartEvent, handleTeleport, love, onSetTheme, t]);
+
   const toggleTheme = () => {
     playUiClick();
     onSetTheme(night ? 'day' : 'night');
@@ -201,6 +239,7 @@ export default function LoveIslandSandbox({
     </Canvas>
     <SceneLoadingOverlay label={t('戀愛心動島載入中…')} hint={t('正在鋪設 140m × 110m 環狀箱庭')} minVisibleMs={800} waitForAssets={false} />
 
+    {!activeHeartEvent && <>
     <div className="walk-hud love-hud">
       <p className="eyebrow inline-flex items-center gap-1"><GameIcon name="heart" size={14} /> ときめき恋の島・140m × 110m 環狀箱庭</p>
       <h2>{island.name} <small>／ ときめき恋の島</small></h2>
@@ -229,6 +268,7 @@ export default function LoveIslandSandbox({
     </div>
 
     <p className="walk-hint"><GameIcon name="list" size={12} /> {t('WASD／方向鍵移動・拖曳鏡頭・點擊 NPC 對話・神社搖鈴抽籤・點擊戀愛公告欄開啟瞬移雷達')}</p>
+    </>}
     {mobile && !paused && <VirtualJoystick
       onChange={(vector) => { virtualMoveRef.current = vector; }}
       label={t('戀愛心動島虛擬搖桿：拖曳移動角色')}
@@ -298,5 +338,15 @@ export default function LoveIslandSandbox({
         </div>
       </section>
     </div>}
+    {activeHeartEvent && LOVE_NPC_BY_ID.get(activeHeartEvent.npcId) && <HeartEventCutscene
+      key={activeHeartEvent.id}
+      event={activeHeartEvent}
+      npc={LOVE_NPC_BY_ID.get(activeHeartEvent.npcId)!}
+      playerProfile={profileStore.profile}
+      onSceneChange={handleHeartSceneChange}
+      onApplyAffection={handleHeartAffection}
+      onMistake={handleHeartMistake}
+      onComplete={handleHeartComplete}
+    />}
   </section>;
 }

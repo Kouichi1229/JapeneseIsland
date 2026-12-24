@@ -26,6 +26,8 @@ import {
   withLoveTalkConsumed,
 } from '../selectors/loveProgress';
 import { drawLoveFortuneForDate } from '../../../data/love/omikuji';
+import { withLoveDailyChatSeen } from '../selectors/loveDailyChats';
+import { withLoveHeartEventViewed } from '../selectors/loveHeartEvents';
 import type { LoveNpcId, LoveNpcState, LoveOmikujiRecord, LoveSaveState } from '../types';
 
 export type LoveIslandStore = {
@@ -40,6 +42,10 @@ export type LoveIslandStore = {
   completeFirstMeeting: (npcId: LoveNpcId) => boolean;
   applyAffection: (npcId: LoveNpcId, delta: number) => void;
   recordGift: (npcId: LoveNpcId, souvenirId: string) => boolean;
+  /** 記錄剛看過的日常聊天話題，供不重複輪播使用。 */
+  recordDailyChatSeen: (npcId: LoveNpcId, chatId: string) => void;
+  /** 記錄已觀看的心動小劇場，避免同階段重複觸發。 */
+  markHeartEventViewed: (npcId: LoveNpcId, eventId: string) => void;
   collectBottle: (bottleId: string) => boolean;
   drawOmikuji: () => LoveOmikujiRecord | null;
   resetDailyTalks: () => void;
@@ -109,6 +115,14 @@ export function useLoveIslandState(): LoveIslandStore {
     return true;
   }, [commit]);
 
+  const recordDailyChatSeen = useCallback((npcId: LoveNpcId, chatId: string) => {
+    commit(withLoveDailyChatSeen(stateRef.current, npcId, chatId));
+  }, [commit]);
+
+  const markHeartEventViewed = useCallback((npcId: LoveNpcId, eventId: string) => {
+    commit(withLoveHeartEventViewed(stateRef.current, npcId, eventId));
+  }, [commit]);
+
   const collectBottle = useCallback((bottleId: string) => {
     if (stateRef.current.collectedBottleIds.includes(bottleId)) return false;
     commit(withLoveBottleCollected(stateRef.current, bottleId));
@@ -141,6 +155,8 @@ export function useLoveIslandState(): LoveIslandStore {
     completeFirstMeeting,
     applyAffection,
     recordGift,
+    recordDailyChatSeen,
+    markHeartEventViewed,
     collectBottle,
     drawOmikuji,
     resetDailyTalks,

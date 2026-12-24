@@ -8,8 +8,11 @@ import {
   LOVE_AFFECTION_MAX,
   LOVE_DAILY_TALKS,
   LOVE_FIRST_MEETING_BONUS,
+  LOVE_LEVEL_META,
+  LOVE_LEVEL_THRESHOLDS,
   LOVE_NPC_IDS,
   type LoveIntimacyLevel,
+  type LoveLevelMeta,
   type LoveNpcId,
   type LoveNpcState,
   type LoveSaveState,
@@ -20,13 +23,19 @@ export function clampLoveAffection(value: number): number {
   return Math.min(LOVE_AFFECTION_MAX, Math.max(0, Math.round(value)));
 }
 
-/** 0–24：Lv.1、25–49：Lv.2、50–74：Lv.3、75–100：Lv.4。 */
+/** 0–19：Lv.1、20–39：Lv.2、40–59：Lv.3、60–79：Lv.4、80–100：Lv.5。 */
 export function loveAffectionLevel(affection: number): LoveIntimacyLevel {
   const value = clampLoveAffection(affection);
-  if (value >= 75) return 4;
-  if (value >= 50) return 3;
-  if (value >= 25) return 2;
-  return 1;
+  let level: LoveIntimacyLevel = 1;
+  for (let index = 0; index < LOVE_LEVEL_THRESHOLDS.length; index += 1) {
+    if (value >= LOVE_LEVEL_THRESHOLDS[index]) level = (index + 1) as LoveIntimacyLevel;
+  }
+  return level;
+}
+
+/** 取得指定階段的愛心圖示、名稱與門檻（`LOVE_LEVEL_META` 為 0-based）。 */
+export function loveLevelMeta(level: LoveIntimacyLevel): LoveLevelMeta {
+  return LOVE_LEVEL_META[Math.min(LOVE_LEVEL_META.length, Math.max(1, level)) - 1];
 }
 
 export function createLoveNpcState(affection = 0): LoveNpcState {
@@ -36,6 +45,8 @@ export function createLoveNpcState(affection = 0): LoveNpcState {
     level: loveAffectionLevel(value),
     giftedSouvenirIds: [],
     talksUsedToday: 0,
+    viewedHeartEventIds: [],
+    recentDailyChatIds: [],
   };
 }
 

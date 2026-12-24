@@ -13,7 +13,6 @@ import {
   writeLovePlayerProfile,
   type LoveProfileStorageLike,
 } from '@/features/love/persistence/loveProfileStorage';
-import { LOVE_FBX_CHARACTERS } from '@/data/love/fbxActions';
 import { LOVE_VOICE_CREDITS, LOVE_VOICE_PROFILES } from '@/data/love/voiceCredits';
 import { LOVE_SCENARIOS } from '@/data/love/dialogues';
 import { LOVE_NPC_IDS } from '@/features/love/types';
@@ -72,19 +71,13 @@ describe('戀愛心動島主人翁名片', () => {
   });
 });
 
-describe('戀愛島 FBX 動作清單與 VOICEVOX 設定', () => {
-  it('五位 FBX 角色都有基礎模型與揮手動作，且檔案實際存在', () => {
+describe('戀愛島 GLB 模型與 VOICEVOX 設定', () => {
+  it('六位角色都有原始高顏值 GLB，且不再保留任何 FBX', () => {
     const modelDir = path.resolve(process.cwd(), 'public/models/love');
-    for (const npcId of ['haru', 'momo', 'ren', 'shion', 'reina'] as const) {
-      const spec = LOVE_FBX_CHARACTERS[npcId];
-      assert.ok(spec, `${npcId} 應有 FBX 清單`);
-      assert.ok(fs.existsSync(path.join(modelDir, spec.baseFile)), `${spec.baseFile} 應存在`);
-      assert.ok(spec.actions.some((action) => action.kind === 'wave'), `${npcId} 應有揮手動作`);
-      for (const action of spec.actions) {
-        assert.ok(fs.existsSync(path.join(modelDir, action.file)), `${action.file} 應存在`);
-      }
+    for (const npcId of LOVE_NPC_IDS) {
+      assert.ok(fs.existsSync(path.join(modelDir, `${npcId}.glb`)), `${npcId}.glb 應存在`);
     }
-    assert.equal(LOVE_FBX_CHARACTERS.kotoha, undefined);
+    assert.deepEqual(fs.readdirSync(modelDir).filter((name) => name.endsWith('.fbx')), []);
   });
 
   it('六位角色都有 VOICEVOX pitch / rate，Credit 清單完整', () => {
