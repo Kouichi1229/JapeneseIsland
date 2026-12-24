@@ -30,8 +30,11 @@ export type LoveHeartEventOption = {
 };
 
 export type LoveHeartEventLocation = {
+  /** 劇場角色站位（x, z）；高度由 getLoveGroundHeight 計算。 */
   x: number;
   z: number;
+  /** 玩家面對面站位：黑幕全暗時的傳送點，兩人相距約 1.8～2.0 單位。 */
+  player: { x: number; z: number };
   label: string;
   labelZh: string;
   labelEn: string;

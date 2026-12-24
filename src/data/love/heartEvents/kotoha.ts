@@ -5,12 +5,13 @@
  * Lv.5 浪漫告白並頒發專屬定情信物。型別與全島彙整見 `./index.ts`。
  */
 import type { LoveHeartEvent } from './types';
+import { LOVE_DATE_SPOTS } from '../heartEventStages';
 
 export const KOTOHA_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'kotoha-heart-lv1', npcId: 'kotoha', level: 1,
     titleZh: '燈籠下的初願', titleEn: 'The first wish under the lanterns',
-    location: { x: 2.6, z: -31.5, label: '紅結神社', labelZh: '紅結神社', labelEn: 'Kurenai Musubi Shrine' },
+    location: LOVE_DATE_SPOTS.kotoha,
     timeOfDay: 'night',
     lines: [
       { id: 'kotoha-heart-lv1-1', emotion: 'surprise', ja: 'まあ、{playerName}。夜の神社へようこそお越しくださいました。', zh: '哎呀，{playerName}。歡迎您來到夜晚的神社。', en: 'Oh my, {playerName}. Welcome to the shrine at night.' },
@@ -30,7 +31,7 @@ export const KOTOHA_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'kotoha-heart-lv2', npcId: 'kotoha', level: 2,
     titleZh: '兩人共繫的繪馬', titleEn: 'The ema we tie together',
-    location: { x: 2.6, z: -31.5, label: '紅結神社', labelZh: '紅結神社', labelEn: 'Kurenai Musubi Shrine' },
+    location: LOVE_DATE_SPOTS.kotoha,
     timeOfDay: 'night',
     lines: [
       { id: 'kotoha-heart-lv2-1', emotion: 'normal', ja: '今夜は、{playerName}にお見せしたいものがあります。', zh: '今晚，有東西想讓 {playerName} 看。', en: 'Tonight, there is something I want to show you, {playerName}.' },
@@ -50,7 +51,7 @@ export const KOTOHA_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'kotoha-heart-lv3', npcId: 'kotoha', level: 3,
     titleZh: '看不見自己的紅線', titleEn: 'The red thread she cannot see',
-    location: { x: 2.6, z: -31.5, label: '紅結神社', labelZh: '紅結神社', labelEn: 'Kurenai Musubi Shrine' },
+    location: LOVE_DATE_SPOTS.kotoha,
     timeOfDay: 'night',
     lines: [
       { id: 'kotoha-heart-lv3-1', emotion: 'normal', ja: '……今夜は、灯りが少し遠く見えますね。', zh: '……今晚的燈，看起來有點遠呢。', en: '...The lights look a little far away tonight.' },
@@ -70,7 +71,7 @@ export const KOTOHA_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'kotoha-heart-lv4', npcId: 'kotoha', level: 4,
     titleZh: '第一次為自己祈願', titleEn: 'The first wish for herself',
-    location: { x: 2.6, z: -31.5, label: '紅結神社', labelZh: '紅結神社', labelEn: 'Kurenai Musubi Shrine' },
+    location: LOVE_DATE_SPOTS.kotoha,
     timeOfDay: 'night',
     lines: [
       { id: 'kotoha-heart-lv4-1', emotion: 'normal', ja: '今夜は、誰の願いでもない、ひとつの願いをかけに来ました。', zh: '今晚我來，不是為了誰的願望，而是為了一個願望。', en: 'Tonight I came to make a wish that belongs to no one else.' },
@@ -90,7 +91,7 @@ export const KOTOHA_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'kotoha-heart-lv5', npcId: 'kotoha', level: 5,
     titleZh: '紅結神社的紅結御守', titleEn: 'The red-knot charm of the shrine',
-    location: { x: 2.6, z: -31.5, label: '紅結神社', labelZh: '紅結神社', labelEn: 'Kurenai Musubi Shrine' },
+    location: LOVE_DATE_SPOTS.kotoha,
     timeOfDay: 'night',
     rewardKeepsake: 'kotoha',
     lines: [

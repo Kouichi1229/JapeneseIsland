@@ -5,12 +5,13 @@
  * Lv.5 浪漫告白並頒發專屬定情信物。型別與全島彙整見 `./index.ts`。
  */
 import type { LoveHeartEvent } from './types';
+import { LOVE_DATE_SPOTS } from '../heartEventStages';
 
 export const REINA_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'reina-heart-lv1', npcId: 'reina', level: 1,
     titleZh: '獻給你的安可曲', titleEn: 'An encore for you',
-    location: { x: 38, z: -27, label: '夜海星光舞台', labelZh: '夜海星光舞台', labelEn: 'Starlight seaside stage' },
+    location: LOVE_DATE_SPOTS.reina,
     timeOfDay: 'night',
     lines: [
       { id: 'reina-heart-lv1-1', emotion: 'surprise', ja: '……あら、まだ残っていたの？　ステージはもう終わったわよ。', zh: '……哎呀，你還留著？舞台已經結束了喔。', en: '...Oh my, you are still here? The stage is over.' },
@@ -30,7 +31,7 @@ export const REINA_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'reina-heart-lv2', npcId: 'reina', level: 2,
     titleZh: '星空下的雙重唱', titleEn: 'A duet beneath the stars',
-    location: { x: 38, z: -27, label: '夜海星光舞台', labelZh: '夜海星光舞台', labelEn: 'Starlight seaside stage' },
+    location: LOVE_DATE_SPOTS.reina,
     timeOfDay: 'night',
     lines: [
       { id: 'reina-heart-lv2-1', emotion: 'normal', ja: '今夜は客席に、あなた一人だけ。……ちょっとプレッシャーね。', zh: '今晚觀眾席只有你一個人。……有點壓力呢。', en: 'Tonight there is only you in the audience. ...A little pressure.' },
@@ -50,7 +51,7 @@ export const REINA_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'reina-heart-lv3', npcId: 'reina', level: 3,
     titleZh: '唱不出來的安可曲', titleEn: 'The encore she cannot sing',
-    location: { x: 38, z: -27, label: '夜海星光舞台', labelZh: '夜海星光舞台', labelEn: 'Starlight seaside stage' },
+    location: LOVE_DATE_SPOTS.reina,
     timeOfDay: 'night',
     lines: [
       { id: 'reina-heart-lv3-1', emotion: 'sad', ja: '……今夜は、声が出ないの。ステージに立つの、初めて怖いって思った。', zh: '……今晚發不出聲音。第一次覺得站上舞台很可怕。', en: '...Tonight my voice will not come out. For the first time, I am afraid to stand on stage.' },
@@ -70,7 +71,7 @@ export const REINA_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'reina-heart-lv4', npcId: 'reina', level: 4,
     titleZh: '只有你在場才唱得出來', titleEn: 'A song only your presence can unlock',
-    location: { x: 38, z: -27, label: '夜海星光舞台', labelZh: '夜海星光舞台', labelEn: 'Starlight seaside stage' },
+    location: LOVE_DATE_SPOTS.reina,
     timeOfDay: 'night',
     lines: [
       { id: 'reina-heart-lv4-1', emotion: 'normal', ja: '{playerName}、今夜は新曲を披露する前に、ひとつだけ話していい？', zh: '{playerName}，今晚發表新歌之前，可以跟你說一件事嗎？', en: '{playerName}, before I perform the new song tonight, may I tell you something?' },
@@ -90,7 +91,7 @@ export const REINA_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'reina-heart-lv5', npcId: 'reina', level: 5,
     titleZh: '夜海星光舞台的最後一首', titleEn: 'The last song on the starlight stage',
-    location: { x: 38, z: -27, label: '夜海星光舞台', labelZh: '夜海星光舞台', labelEn: 'Starlight seaside stage' },
+    location: LOVE_DATE_SPOTS.reina,
     timeOfDay: 'night',
     rewardKeepsake: 'reina',
     lines: [

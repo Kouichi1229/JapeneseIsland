@@ -5,12 +5,13 @@
  * Lv.5 浪漫告白並頒發專屬定情信物。型別與全島彙整見 `./index.ts`。
  */
 import type { LoveHeartEvent } from './types';
+import { LOVE_DATE_SPOTS } from '../heartEventStages';
 
 export const REN_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'ren-heart-lv1', npcId: 'ren', level: 1,
     titleZh: '第一枚風鈴', titleEn: 'The first wind chime',
-    location: { x: 46, z: 7, label: '風鈴工坊', labelZh: '風鈴工坊', labelEn: 'Wind-chime workshop' },
+    location: LOVE_DATE_SPOTS.ren,
     timeOfDay: 'day',
     lines: [
       { id: 'ren-heart-lv1-1', emotion: 'surprise', ja: '……おう。来たのか。まあ、入れよ。', zh: '……喔。你來了啊。嘛，進來吧。', en: '...Oh. You came. Well, come in.' },
@@ -30,7 +31,7 @@ export const REN_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'ren-heart-lv2', npcId: 'ren', level: 2,
     titleZh: '你的顏色，你的聲音', titleEn: 'Your color, your sound',
-    location: { x: 46, z: 7, label: '風鈴工坊', labelZh: '風鈴工坊', labelEn: 'Wind-chime workshop' },
+    location: LOVE_DATE_SPOTS.ren,
     timeOfDay: 'day',
     lines: [
       { id: 'ren-heart-lv2-1', emotion: 'normal', ja: '……お前が前に「夕焼けの色が好き」って言ったの、覚えてる。', zh: '……你之前說「喜歡夕陽的顏色」，我記得。', en: '...I remember you said you liked the color of sunset.' },
@@ -50,7 +51,7 @@ export const REN_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'ren-heart-lv3', npcId: 'ren', level: 3,
     titleZh: '被說沒有靈魂的風鈴', titleEn: 'A wind chime called soulless',
-    location: { x: 46, z: 7, label: '風鈴工坊', labelZh: '風鈴工坊', labelEn: 'Wind-chime workshop' },
+    location: LOVE_DATE_SPOTS.ren,
     timeOfDay: 'day',
     lines: [
       { id: 'ren-heart-lv3-1', emotion: 'sad', ja: '……おう。悪い、今日は工房、片付けてた。', zh: '……喔。抱歉，今天在收拾工坊。', en: '...Hey. Sorry, I was clearing out the workshop today.' },
@@ -70,7 +71,7 @@ export const REN_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'ren-heart-lv4', npcId: 'ren', level: 4,
     titleZh: '失敗品的抽屜', titleEn: 'The drawer of failures',
-    location: { x: 46, z: 7, label: '風鈴工坊', labelZh: '風鈴工坊', labelEn: 'Wind-chime workshop' },
+    location: LOVE_DATE_SPOTS.ren,
     timeOfDay: 'day',
     lines: [
       { id: 'ren-heart-lv4-1', emotion: 'normal', ja: '……そこ、開けるなよ。いや、開けていい。お前だけになら。', zh: '……那裡別打開。不對，可以開。只給你開。', en: '...Do not open that. No — you can open it. Only you.' },
@@ -90,7 +91,7 @@ export const REN_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'ren-heart-lv5', npcId: 'ren', level: 5,
     titleZh: '小太陽玻璃風鈴，掛在腰間', titleEn: 'A little sun glass chime at your waist',
-    location: { x: 46, z: 7, label: '風鈴工坊', labelZh: '風鈴工坊', labelEn: 'Wind-chime workshop' },
+    location: LOVE_DATE_SPOTS.ren,
     timeOfDay: 'day',
     rewardKeepsake: 'ren',
     lines: [

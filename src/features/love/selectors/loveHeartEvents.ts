@@ -73,12 +73,16 @@ export function withLoveHeartEventViewed(
   };
 }
 
-/** 劇場轉場時要套用的天色與傳送座標。 */
+/**
+ * 劇場轉場時要套用的天色與傳送座標。
+ * 傳送點是玩家的面對面站位 `location.player`，不是角色站位，
+ * 避免玩家被送到橋下運河或家具碰撞體裡。
+ */
 export function loveHeartEventScene(event: LoveHeartEvent): LoveHeartEventScene {
   return {
     theme: event.timeOfDay,
-    x: event.location.x,
-    z: event.location.z,
+    x: event.location.player.x,
+    z: event.location.player.z,
     label: event.location.label,
   };
 }
