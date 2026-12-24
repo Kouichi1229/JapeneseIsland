@@ -15,6 +15,8 @@ export const LOVE_AFFECTION_MAX = 100;
 export const LOVE_DAILY_TALKS = 3;
 export const LOVE_GIFT_BONUS = 10;
 export const LOVE_GIFT_DEFAULT_BONUS = 2;
+/** 首次見面自我介紹跑完後的初識好感度加分。 */
+export const LOVE_FIRST_MEETING_BONUS = 10;
 
 export type LoveNpcState = {
   affection: number;
@@ -37,6 +39,8 @@ export type LoveSaveState = {
   npcs: Record<LoveNpcId, LoveNpcState>;
   collectedBottleIds: string[];
   omikuji: LoveOmikujiRecord | null;
+  /** 是否已跑完初次見面自我介紹；舊存檔缺這個欄位時全部視為尚未見面。 */
+  metCharacters: Record<LoveNpcId, boolean>;
 };
 
 /** 主人翁稱呼後綴；空字串代表直接叫名字。 */

@@ -1119,3 +1119,40 @@
   .love-namecard { padding: 16px; border-radius: 20px; }
   .love-namecard-head h3 { font-size: 18px; }
 }
+
+/* === 初次見面自我介紹 === */
+.love-intro { display: grid; gap: 10px; }
+.love-intro-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.love-intro-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffe3ec, #ffd0e0);
+  color: #b45870;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+.love-dialog.is-night .love-intro-chip { background: #33436e; color: #ffd6e4; }
+.love-intro-step { font-size: 10px; color: #8a6a76; }
+.love-dialog.is-night .love-intro-step { color: #b9c6ee; }
+.love-intro-translation { margin: 0; padding: 0 2px; font-size: 12px; line-height: 1.7; color: #6b4551; }
+.love-dialog.is-night .love-intro-translation { color: #dfe6ff; }
+.love-intro-footer { display: flex; justify-content: flex-end; }
+.love-intro-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid #e29ab2;
+  border-radius: 999px;
+  background: #fff6fa;
+  color: #a8465f;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.love-intro-next:hover { background: #ffe3ec; border-color: #d9809a; }
+.love-dialog.is-night .love-intro-next { border-color: #7f8fc0; background: #26304f; color: #ffd6e4; }

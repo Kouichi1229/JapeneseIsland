@@ -20,6 +20,8 @@ function makeStore(): LoveIslandStore {
     npcState: () => ({ affection: 40, level: 2, giftedSouvenirIds: [], talksUsedToday: 1 }),
     remainingTalks: () => 2,
     recordTalk: () => true,
+    hasMet: () => true,
+    completeFirstMeeting: () => true,
     applyAffection: () => {},
     recordGift: () => true,
     collectBottle: () => true,
@@ -50,6 +52,25 @@ describe('戀愛心動島介面初次渲染', () => {
     expect(html).toContain('甘さはひかえめで');
     expect(html).toContain('送禮');
     expect(html).toContain('好感度 40 / 100');
+  });
+
+  it('尚未見過面的角色先顯示初次見面自我介紹，而不是一般情境選項', () => {
+    const npc = LOVE_NPC_BY_ID.get('kotoha');
+    expect(npc).toBeTruthy();
+    const html = renderToStaticMarkup(
+      React.createElement(LocaleProvider, null, React.createElement(LoveNpcDialog, {
+        npc: npc!,
+        night: false,
+        love: { ...makeStore(), hasMet: () => false },
+        gifts: buildLoveGiftList([]),
+        onClose: () => {},
+        onMistake: () => {},
+      })),
+    );
+    expect(html).toContain('初次見面');
+    expect(html).toContain('紅結神社の見習い巫女');
+    expect(html).toContain('繼續聽');
+    expect(html).not.toContain('love-dialog-options');
   });
 
   it('主人翁名片稱呼會替換對話中的 {playerName}', () => {

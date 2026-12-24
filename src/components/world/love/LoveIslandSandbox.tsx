@@ -82,6 +82,7 @@ export default function LoveIslandSandbox({
   const [actionSignal, setActionSignal] = useState(0);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [specialSignals, setSpecialSignals] = useState<Record<string, number>>({});
+  const [greetSignals, setGreetSignals] = useState<Record<string, number>>({});
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const teleportKey = useRef(0);
   const paused = modalOpen || radarOpen || omikujiOpen || Boolean(selectedNpc) || bottleIndex !== null || profileModalOpen;
@@ -122,9 +123,13 @@ export default function LoveIslandSandbox({
 
   const handleSelectNpc = useCallback((npc: LoveNpcSpec) => {
     playLoveSe('dialogue_open');
+    // 初次見面時先讓角色點頭／揮手打招呼，再開啟自我介紹。
+    if (!love.hasMet(npc.id)) {
+      setGreetSignals((previous) => ({ ...previous, [npc.id]: (previous[npc.id] ?? 0) + 1 }));
+    }
     setSelectedNpc(npc);
     onNpcMessage?.(t(npc.tagline));
-  }, [onNpcMessage, t]);
+  }, [love, onNpcMessage, t]);
 
   const handleCloseDialog = useCallback(() => {
     stopLoveVoice();
@@ -182,6 +187,7 @@ export default function LoveIslandSandbox({
         talkingNpcId={selectedNpc?.id ?? null}
         npcLevels={npcLevels}
         specialSignals={specialSignals}
+        greetSignals={greetSignals}
         playerProfile={profileStore.profile}
         onSelectNpc={handleSelectNpc}
         onNpcWave={handleNpcWave}

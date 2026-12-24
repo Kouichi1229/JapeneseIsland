@@ -13,13 +13,14 @@ const MIN_VOICE_BYTES = 4096;
 describe("戀愛心動島日文語音檔", () => {
   const manifest = buildLoveVoiceManifest();
 
-  it("六位角色共 102 句台詞（含氣泡與問候語）都有對應 lineId", () => {
+  it("六位角色共 126 句台詞（含初次見面、氣泡與問候語）都有對應 lineId", () => {
     assert.equal(LOVE_NPCS.length, 6);
-    assert.equal(manifest.length, 102);
+    assert.equal(manifest.length, 126);
     for (const npc of LOVE_NPCS) {
       assert.ok(manifest.some((line) => line.npcId === npc.id && line.lineId === "greeting"));
       assert.ok(manifest.some((line) => line.npcId === npc.id && line.lineId === "gift-preferred"));
       assert.ok(manifest.some((line) => line.npcId === npc.id && line.lineId === "gift-plain"));
+      assert.ok(manifest.some((line) => line.npcId === npc.id && line.lineId === "first-meeting-4"));
     }
   });
 

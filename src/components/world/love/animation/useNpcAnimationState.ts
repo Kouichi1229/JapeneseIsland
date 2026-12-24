@@ -28,6 +28,10 @@ export type NpcAnimationStateOptions = {
   distanceRef: MutableRefObject<number>;
   talkingRef: MutableRefObject<boolean>;
   specialSignal: number;
+  /** 玩家進入這個半徑就揮手打招呼；預設 3.5。 */
+  senseRadius?: number;
+  /** 外部（例如初次見面）要求角色主動打招呼時遞增的訊號。 */
+  greetSignal?: number;
   onWave?: () => void;
 };
 
@@ -38,7 +42,7 @@ export type NpcAnimationStateOptions = {
  */
 export function useNpcAnimationState({
   npcId, mixer, actions, loadAction, idleKeys, dailyKeys, waveKey, specialKeys,
-  distanceRef, talkingRef, specialSignal, onWave,
+  distanceRef, talkingRef, specialSignal, senseRadius = WAVE_RADIUS, greetSignal = 0, onWave,
 }: NpcAnimationStateOptions) {
   const currentKey = useRef<string | null>(null);
   const currentAction = useRef<THREE.AnimationAction | null>(null);
@@ -48,6 +52,8 @@ export function useNpcAnimationState({
   const wasNear = useRef(false);
   const evaluateTimer = useRef(0);
   const specialSeen = useRef(specialSignal);
+  const greetSeen = useRef(greetSignal);
+  const pendingGreet = useRef(false);
   const requestToken = useRef(0);
   const onWaveRef = useRef(onWave);
   onWaveRef.current = onWave;
@@ -123,6 +129,12 @@ export function useNpcAnimationState({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [specialSignal, actions, specialKeys.join('|'), loadAction]);
 
+  useEffect(() => {
+    if (greetSignal <= 0 || greetSignal === greetSeen.current) return;
+    greetSeen.current = greetSignal;
+    pendingGreet.current = true;
+  }, [greetSignal]);
+
   useFrame((_, delta) => {
     if (!mixer) return;
     // 超過 22 單位就跳過骨骼計算；玩家走回來時自動從目前姿勢接續。
@@ -134,10 +146,12 @@ export function useNpcAnimationState({
     evaluateTimer.current = 0;
 
     waveCooldown.current = Math.max(0, waveCooldown.current - EVALUATE_INTERVAL);
-    const near = distanceRef.current < WAVE_RADIUS;
+    const near = distanceRef.current < senseRadius;
     const talking = talkingRef.current;
 
-    if (near && !wasNear.current && waveCooldown.current <= 0 && !oneShot.current) {
+    const greeted = pendingGreet.current;
+    pendingGreet.current = false;
+    if (((near && !wasNear.current) || greeted) && waveCooldown.current <= 0 && !oneShot.current) {
       const token = requestToken.current;
       const startWave = async () => {
         const action = actions.get(waveKey) ?? (loadAction ? await loadAction(waveKey) : null);
