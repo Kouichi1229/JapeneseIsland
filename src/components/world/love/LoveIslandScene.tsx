@@ -6,9 +6,9 @@ import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import type { OrbitControls as Controls } from 'three-stdlib';
 import type { CharacterAppearance } from '../../../types';
-import type { LovePlayerProfile } from '../../../features/love/types';
+import type { LovePlayerProfile, LoveNpcId } from '../../../features/love/types';
 import type { LoveNpcSpec } from '../../../data/love/npcs';
-import { loveNpcsForSchedule } from '../../../data/love/npcs';
+import { LOVE_NPC_BY_ID, loveNpcsForSchedule } from '../../../data/love/npcs';
 import { LOVE_BOTTLE_QUOTES } from '../../../data/love/island';
 import CharacterModel from '../CharacterModel';
 import { SkyDome, type WorldTheme } from '../WorldScene';
@@ -20,6 +20,7 @@ import { LoveCoastZone, LoveDockZone } from './LoveZoneDockCoast';
 import { LoveShrineZone } from './LoveZoneShrine';
 import { LoveMarketZone, LoveStageZone } from './LoveZoneMarketStage';
 import LoveNpc from './LoveNpc';
+import LoveCutsceneCamera from './LoveCutsceneCamera';
 import {
   LOVE_SPAWN,
   getLoveGroundHeight,
@@ -42,6 +43,8 @@ type LoveIslandSceneProps = {
   virtualMoveRef?: { current: { x: number; y: number } };
   actionSignal?: number;
   talkingNpcId?: string | null;
+  /** 心動劇場期間把指定 NPC 帶到約會地點，並交給電影運鏡。 */
+  heartCutscene?: { npcId: LoveNpcId; x: number; z: number } | null;
   npcLevels?: Record<string, number>;
   specialSignals?: Record<string, number>;
   greetSignals?: Record<string, number>;
@@ -64,7 +67,7 @@ const LOVE_SHADOW_MAP_SIZE = 512;
 
 export default function LoveIslandScene({
   theme, appearance, viewMode, mobile, modalOpen, teleportRequest,
-  virtualDirection = null, virtualMoveRef, actionSignal = 0, talkingNpcId = null,
+  virtualDirection = null, virtualMoveRef, actionSignal = 0, talkingNpcId = null, heartCutscene = null,
   npcLevels = {}, specialSignals = {}, greetSignals = {}, playerProfile = null,
   onSelectNpc, onNpcWave, onOpenRadar, onReadBottle, onDrawOmikuji, onPlayerPosition, onNotice, onContextActionChange,
 }: LoveIslandSceneProps) {
@@ -82,8 +85,17 @@ export default function LoveIslandScene({
   const reportedPosition = useRef({ x: Number.NaN, z: Number.NaN });
   const { camera, size } = useThree();
   const portrait = size.height > size.width;
-  const activeNpcs = useMemo(() => loveNpcsForSchedule(night ? 'night' : 'day'), [night]);
+  const activeNpcs = useMemo(() => loveNpcsForSchedule(night ? 'night' : 'day')
+    .filter((npc) => npc.id !== heartCutscene?.npcId), [heartCutscene?.npcId, night]);
+  const cutsceneSpec = useMemo<LoveNpcSpec | null>(() => {
+    if (!heartCutscene) return null;
+    const spec = LOVE_NPC_BY_ID.get(heartCutscene.npcId);
+    if (!spec) return null;
+    // 劇場角色不受晝夜班表限制，直接在約會地點面向玩家站立。
+    return { ...spec, position: [heartCutscene.x, heartCutscene.z], rotation: 0, stationary: true };
+  }, [heartCutscene?.npcId, heartCutscene?.x, heartCutscene?.z]);
   const npcPositionsRef = useRef<Record<string, { x: number; z: number }>>({});
+  const wasCutscene = useRef(false);
 
   const reportContext = useRef<string | null>(null);
   const setContext = useCallback((label: string | null) => {
@@ -148,6 +160,23 @@ export default function LoveIslandScene({
   }, [camera, mobile, portrait, spawn, viewMode]);
 
   useEffect(() => {
+    if (wasCutscene.current && !heartCutscene) {
+      const height = viewMode === 'god' ? (mobile && portrait ? 118 : 92) : (mobile && portrait ? 9.2 : 6.6);
+      const distance = viewMode === 'god' ? (mobile && portrait ? 168 : 118) : (mobile && portrait ? 16 : 11.4);
+      camera.position.set(actor.current.x, actor.current.y + height, actor.current.z + distance);
+      const target = viewMode === 'god'
+        ? new THREE.Vector3(0, 0, 6)
+        : new THREE.Vector3(actor.current.x, actor.current.y + 1.0, actor.current.z);
+      camera.lookAt(target);
+      if (controls.current) {
+        controls.current.target.copy(target);
+        controls.current.update();
+      }
+    }
+    wasCutscene.current = Boolean(heartCutscene);
+  }, [camera, heartCutscene, mobile, portrait, viewMode]);
+
+  useEffect(() => {
     const movementKeys: Record<string, string> = { w: 'w', a: 'a', s: 's', d: 'd', ArrowUp: 'w', ArrowLeft: 'a', ArrowDown: 's', ArrowRight: 'd' };
     const onKeyDown = (event: KeyboardEvent) => {
       if (modalOpen) return;
@@ -175,6 +204,7 @@ export default function LoveIslandScene({
   }, [modalOpen]);
 
   useFrame(({ camera: frameCamera }, delta) => {
+    if (heartCutscene) return;
     const virtualMove = virtualMoveRef?.current ?? null;
     const analogActive = Boolean(virtualMove && Math.hypot(virtualMove.x, virtualMove.y) > 0.01);
     const keyX = Number(keys.current.has('d')) - Number(keys.current.has('a')) + (analogActive ? 0 : Number(virtualDirection === 'd') - Number(virtualDirection === 'a'));
@@ -280,6 +310,7 @@ export default function LoveIslandScene({
     />
     <OrbitControls
       ref={controls}
+      enabled={!heartCutscene}
       enableDamping
       dampingFactor={0.12}
       enablePan={viewMode === 'god'}
@@ -314,15 +345,29 @@ export default function LoveIslandScene({
         onWave={onNpcWave}
       />
     ))}
-    <Player actor={actor} moving={moving} direction={direction} appearance={appearance} />
+    {cutsceneSpec && <LoveNpc
+      key={`heart-${cutsceneSpec.id}`}
+      npc={cutsceneSpec}
+      night={night}
+      playerRef={actor}
+      npcPositionsRef={npcPositionsRef}
+      talking
+      hideLabel
+      affectionLevel={npcLevels[cutsceneSpec.id] ?? 1}
+      playerProfile={playerProfile}
+      onSelect={() => {}}
+    />}
+    {heartCutscene && <LoveCutsceneCamera target={heartCutscene} player={actor} direction={direction} moving={moving} portrait={portrait} />}
+    <Player actor={actor} moving={moving} direction={direction} appearance={appearance} cutsceneFacing={Boolean(heartCutscene)} />
   </>;
 }
 
-function Player({ actor, moving, direction, appearance }: {
+function Player({ actor, moving, direction, appearance, cutsceneFacing = false }: {
   actor: React.MutableRefObject<THREE.Vector3>;
   moving: React.MutableRefObject<boolean>;
   direction: React.MutableRefObject<number>;
   appearance: CharacterAppearance;
+  cutsceneFacing?: boolean;
 }) {
   const root = useRef<THREE.Group>(null);
   const state = useRef({ moving: false });
@@ -332,7 +377,7 @@ function Player({ actor, moving, direction, appearance }: {
     state.current.moving = moving.current;
     root.current.position.copy(actor.current);
     root.current.position.y += moving.current ? Math.abs(Math.sin(t * 11)) * 0.04 : 0;
-    root.current.rotation.y = moving.current ? direction.current : Math.sin(t * 0.35) * 0.12;
+    root.current.rotation.y = moving.current || cutsceneFacing ? direction.current : Math.sin(t * 0.35) * 0.12;
   });
   return <group ref={root}><CharacterModel appearance={appearance} stateRef={state} /></group>;
 }

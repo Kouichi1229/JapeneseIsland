@@ -36,6 +36,18 @@ export function stripLovePlayerName(text: string): string {
   return text.replace(/\{playerName\}[、，,\s]*/g, '').replace(/^[、，,\s]+/, '').trim();
 }
 
+/**
+ * 送給 TTS 引擎前的正規化：字幕可以維持 `MOMO`，但日文聲優要唸成 `モモ`。
+ * 只修正拉丁字母名字並收斂半形空白；`、……！？〜` 等全形停頓符號原樣保留，
+ * 讓 VOICEVOX 依韻律自然斷句。
+ */
+export function ttsText(text: string): string {
+  return text
+    .replace(/MOMO/gi, 'モモ')
+    .replace(/[ \t]+/g, ' ')
+    .trim();
+}
+
 /** 蒐集初次見面、對話、日常閒聊、心動劇場、氣泡台詞與送禮感謝的檔案清單。 */
 export function buildLoveVoiceManifest(): LoveVoiceLine[] {
   const lines: LoveVoiceLine[] = [];

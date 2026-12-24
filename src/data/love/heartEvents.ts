@@ -70,7 +70,7 @@ export const LOVE_HEART_EVENTS: LoveHeartEvent[] = [
     options: [
       { id: 'haru-heart-lv1-opt-a', delta: 15, emotion: 'blush', labelJa: 'もちろん。ハルさんとお茶ができるなら、毎日でも来ます。', labelZh: '當然。如果能和 Haru 喝茶，我每天都想來。', labelEn: 'Of course. If I can have tea with you, I would come every day.', replyJa: '……毎日でも、か。そんなこと言われたら、本気にしちゃうよ。', replyZh: '……每天都想來啊。被你這樣說，我會當真的喔。', replyEn: '...Every day? If you say that, I will take it seriously.' },
       { id: 'haru-heart-lv1-opt-b', delta: 5, emotion: 'normal', labelJa: '時間があれば、また来ますね。', labelZh: '有時間的話，我會再來的。', labelEn: 'If I have time, I will come again.', replyJa: 'うん、待ってる。お茶を温めておくね。', replyZh: '嗯，我會等你。把茶溫著。', replyEn: 'Yes, I will wait. I will keep the tea warm.' },
-      { id: 'haru-heart-lv1-opt-c', delta: -10, emotion: 'surprise', labelJa: '旅人は、いつまでもいられないですからね。', labelZh: '旅人本來就不能一直待著吧。', labelEn: 'A traveller cannot stay forever, after all.', replyJa: '……そうだよね。うん、わかってる。', replyZh: '……也是啦。嗯，我明白的。', replyEn: '...Right. Yes, I understand.', tsukkomiZh: 'ハルはカップを両手で包んで、少しだけうつむいた。', tsukkomiEn: 'Haru wrapped both hands around his cup and lowered his eyes a little.' },
+      { id: 'haru-heart-lv1-opt-c', delta: -10, emotion: 'sad', labelJa: '旅人は、いつまでもいられないですからね。', labelZh: '旅人本來就不能一直待著吧。', labelEn: 'A traveller cannot stay forever, after all.', replyJa: '……そうだよね。うん、わかってる。', replyZh: '……也是啦。嗯，我明白的。', replyEn: '...Right. Yes, I understand.', tsukkomiZh: 'ハルはカップを両手で包んで、少しだけうつむいた。', tsukkomiEn: 'Haru wrapped both hands around his cup and lowered his eyes a little.' },
     ],
     closing: { ja: '今日のお茶、ちょっとだけ特別だったよ。……またね、{playerName}。', zh: '今天的茶，稍微特別了一點。……再見，{playerName}。', en: "Today's tea was a little special. ...See you, {playerName}." },
   },
@@ -90,7 +90,7 @@ export const LOVE_HEART_EVENTS: LoveHeartEvent[] = [
     options: [
       { id: 'haru-heart-lv2-opt-a', delta: 15, emotion: 'blush', labelJa: '嬉しいです。じゃあ、私のためだけの味にしてください。', labelZh: '好開心。那就請做成只屬於我的味道。', labelEn: 'I am happy. Then please make it a taste that is only mine.', replyJa: '……うん。君だけの味、ずっと守っていくよ。', replyZh: '……嗯。只屬於你的味道，我會一直守著。', replyEn: '...Yes. I will always protect a taste that belongs only to you.' },
       { id: 'haru-heart-lv2-opt-b', delta: 5, emotion: 'normal', labelJa: '光栄です。どんな名前になるんですか？', labelZh: '很榮幸。會取什麼名字呢？', labelEn: 'I am honored. What name will it be?', replyJa: 'ふふ、それは……飲みながら考えるね。', replyZh: '呵呵，那個嘛……一邊喝一邊想吧。', replyEn: 'Hehe, that... I will think about it while we drink.' },
-      { id: 'haru-heart-lv2-opt-c', delta: -10, emotion: 'surprise', labelJa: '名前をつけるほどの味じゃない気がします。', labelZh: '我覺得還沒到可以取名字的程度。', labelEn: 'I do not think it is good enough to name.', replyJa: '……そっか。うん、まだ修行が足りないね。', replyZh: '……這樣啊。嗯，我的修行還不夠呢。', replyEn: '...I see. Yes, I still need more practice.', tsukkomiZh: 'ハルは笑顔のまま、そっとブレンドのレシピを閉じた。', tsukkomiEn: 'Haru kept smiling and quietly closed the blend recipe.' },
+      { id: 'haru-heart-lv2-opt-c', delta: -10, emotion: 'sad', labelJa: '名前をつけるほどの味じゃない気がします。', labelZh: '我覺得還沒到可以取名字的程度。', labelEn: 'I do not think it is good enough to name.', replyJa: '……そっか。うん、まだ修行が足りないね。', replyZh: '……這樣啊。嗯，我的修行還不夠呢。', replyEn: '...I see. Yes, I still need more practice.', tsukkomiZh: 'ハルは笑顔のまま、そっとブレンドのレシピを閉じた。', tsukkomiEn: 'Haru kept smiling and quietly closed the blend recipe.' },
     ],
     closing: { ja: '次はもっと上手に淹れるね。……君の名前、大事にするよ。', zh: '下次我會泡得更好。……你的名字，我會好好珍惜。', en: 'I will brew it better next time. ...I will treasure your name.' },
   },
@@ -112,7 +112,7 @@ export const LOVE_HEART_EVENTS: LoveHeartEvent[] = [
     options: [
       { id: 'momo-heart-lv1-opt-a', delta: 15, emotion: 'blush', labelJa: 'はい、ぜひ。モモの手、あったかいですね。', labelZh: '好，請務必。Momo 的手好溫暖。', labelEn: 'Yes, please. Your hand is so warm, Momo.', replyJa: 'えへへ……モモ、今すっごく嬉しい！　この橋、もっと長ければいいのに！', replyZh: '嘿嘿……Momo 現在超級開心！這座橋再長一點就好了！', replyEn: 'Hehe... I am so happy right now! I wish this bridge were longer!' },
       { id: 'momo-heart-lv1-opt-b', delta: 5, emotion: 'normal', labelJa: 'じゃあ、ゆっくり渡りましょうか。', labelZh: '那我們慢慢過橋吧。', labelEn: 'Then let us cross slowly.', replyJa: 'うん！　ゆっくりね、ゆっくり！', replyZh: '嗯！慢慢來，慢慢來！', replyEn: 'Yes! Slowly, slowly!' },
-      { id: 'momo-heart-lv1-opt-c', delta: -10, emotion: 'surprise', labelJa: '手をつなぐのは、ちょっと……。', labelZh: '牽手的話，有點……', labelEn: 'Holding hands is a little...', replyJa: 'あ……うん、ごめんね。モモ、調子に乗りすぎた。', replyZh: '啊……嗯，抱歉。Momo 太得意忘形了。', replyEn: 'Ah... yeah, sorry. I got carried away.', tsukkomiZh: 'モモは手を引っ込めて、地図をぎゅっと握り直した。', tsukkomiEn: 'Momo pulled her hand back and gripped her map tightly.' },
+      { id: 'momo-heart-lv1-opt-c', delta: -10, emotion: 'sad', labelJa: '手をつなぐのは、ちょっと……。', labelZh: '牽手的話，有點……', labelEn: 'Holding hands is a little...', replyJa: 'あ……うん、ごめんね。モモ、調子に乗りすぎた。', replyZh: '啊……嗯，抱歉。Momo 太得意忘形了。', replyEn: 'Ah... yeah, sorry. I got carried away.', tsukkomiZh: 'モモは手を引っ込めて、地図をぎゅっと握り直した。', tsukkomiEn: 'Momo pulled her hand back and gripped her map tightly.' },
     ],
     closing: { ja: '今日の夕日、モモの宝物にするね。……また一緒に見ようね！', zh: '今天的夕陽，Momo 要當成寶物。……下次再一起看喔！', en: 'I will treasure today\'s sunset. ...Let us watch it together again!' },
   },
@@ -132,7 +132,7 @@ export const LOVE_HEART_EVENTS: LoveHeartEvent[] = [
     options: [
       { id: 'momo-heart-lv2-opt-a', delta: 15, emotion: 'blush', labelJa: 'お願いします。モモだけの、私だけのガイドでいてください。', labelZh: '拜託你了。請當只屬於我的、Momo 的導遊。', labelEn: 'Please do. Be my guide — only yours, only mine.', replyJa: '……うん！　モモ、この島いちばんの専属ガイドになるって約束する！', replyZh: '……嗯！Momo 發誓要成為這座島最棒的專屬導遊！', replyEn: '...Yes! I promise to be the best exclusive guide on this island!' },
       { id: 'momo-heart-lv2-opt-b', delta: 5, emotion: 'normal', labelJa: 'よろしくお願いします、ガイドさん。', labelZh: '請多指教，導遊小姐。', labelEn: 'I look forward to it, guide-san.', replyJa: 'えへへ、まかせて！　まずはどこから行く？', replyZh: '嘿嘿，交給我！首先要去哪裡？', replyEn: 'Hehe, leave it to me! Where shall we go first?' },
-      { id: 'momo-heart-lv2-opt-c', delta: -10, emotion: 'surprise', labelJa: '専属は、ちょっと重いかな……。', labelZh: '專屬的話，有點沉重耶……', labelEn: 'Exclusive sounds a little heavy...', replyJa: '……そっか。うん、モモ、図々しかったね。', replyZh: '……這樣啊。嗯，Momo 太厚臉皮了。', replyEn: '...I see. Yeah, I was too pushy.', tsukkomiZh: 'モモは地図をそっと畳んで、笑顔を作り直した。', tsukkomiEn: 'Momo quietly folded the map and rebuilt her smile.' },
+      { id: 'momo-heart-lv2-opt-c', delta: -10, emotion: 'sad', labelJa: '専属は、ちょっと重いかな……。', labelZh: '專屬的話，有點沉重耶……', labelEn: 'Exclusive sounds a little heavy...', replyJa: '……そっか。うん、モモ、図々しかったね。', replyZh: '……這樣啊。嗯，Momo 太厚臉皮了。', replyEn: '...I see. Yeah, I was too pushy.', tsukkomiZh: 'モモは地図をそっと畳んで、笑顔を作り直した。', tsukkomiEn: 'Momo quietly folded the map and rebuilt her smile.' },
     ],
     closing: { ja: '地図はあげるね。……モモのこと、忘れないでね、{playerName}。', zh: '地圖送你。……不要忘記 Momo 喔，{playerName}。', en: 'The map is yours. ...Do not forget me, {playerName}.' },
   },
@@ -154,7 +154,7 @@ export const LOVE_HEART_EVENTS: LoveHeartEvent[] = [
     options: [
       { id: 'ren-heart-lv1-opt-a', delta: 15, emotion: 'blush', labelJa: 'ほしいです。レンさんの初めての風鈴、宝物にします。', labelZh: '我要。Ren 第一枚風鈴，我會當成寶物。', labelEn: 'I want it. I will treasure your very first wind chime.', replyJa: '……宝物って。お前、そういうこと言うなよ。……でも、ありがとう。', replyZh: '……寶物咧。你不要說這種話啦。……不過，謝謝。', replyEn: '...A treasure. Do not say things like that. ...But thank you.' },
       { id: 'ren-heart-lv1-opt-b', delta: 5, emotion: 'normal', labelJa: 'ありがとうございます。大切にしますね。', labelZh: '謝謝，我會好好珍惜。', labelEn: 'Thank you. I will take good care of it.', replyJa: 'ああ。……ちゃんと、窓辺に吊るせよ。', replyZh: '嗯。……要好好掛在窗邊喔。', replyEn: 'Yeah. ...Hang it properly by the window.' },
-      { id: 'ren-heart-lv1-opt-c', delta: -10, emotion: 'surprise', labelJa: '売り物になるなら、売ったほうがいいんじゃないですか？', labelZh: '既然能賣，賣掉不是比較好嗎？', labelEn: 'If it is sellable, should you not sell it?', replyJa: '……そうだな。お前の言うとおりだ。', replyZh: '……也是。你說得對。', replyEn: '...Yeah. You are right.', tsukkomiZh: 'レンは風鈴を布に包み、戸棚の奥へしまった。', tsukkomiEn: 'Ren wrapped the wind chime in cloth and put it deep in the cupboard.' },
+      { id: 'ren-heart-lv1-opt-c', delta: -10, emotion: 'sad', labelJa: '売り物になるなら、売ったほうがいいんじゃないですか？', labelZh: '既然能賣，賣掉不是比較好嗎？', labelEn: 'If it is sellable, should you not sell it?', replyJa: '……そうだな。お前の言うとおりだ。', replyZh: '……也是。你說得對。', replyEn: '...Yeah. You are right.', tsukkomiZh: 'レンは風鈴を布に包み、戸棚の奥へしまった。', tsukkomiEn: 'Ren wrapped the wind chime in cloth and put it deep in the cupboard.' },
     ],
     closing: { ja: '……また来いよ。今度は、もっと上手い風鈴を作っておくから。', zh: '……再來啊。下次我會做出更好的風鈴等你。', en: '...Come again. I will make an even better wind chime for next time.' },
   },
@@ -174,7 +174,7 @@ export const LOVE_HEART_EVENTS: LoveHeartEvent[] = [
     options: [
       { id: 'ren-heart-lv2-opt-a', delta: 15, emotion: 'blush', labelJa: '受け取ります。レンさんの音を、ずっと聞いていたいです。', labelZh: '我願意收下。我想一直聽 Ren 的聲音。', labelEn: 'I will accept it. I want to keep hearing your sound, Ren.', replyJa: '……ああ。俺も、お前の隣で鳴らし続けるよ。', replyZh: '……嗯。我也會一直在你身邊響著。', replyEn: '...Yeah. I will keep ringing beside you.' },
       { id: 'ren-heart-lv2-opt-b', delta: 5, emotion: 'normal', labelJa: 'ありがとうございます。大事に聞きますね。', labelZh: '謝謝你。我會好好聆聽。', labelEn: 'Thank you. I will listen to it with care.', replyJa: 'ああ。……風が強い日は、特にいい音がするんだ。', replyZh: '嗯。……風大的日子，聲音特別好聽。', replyEn: 'Yeah. ...On windy days it sounds especially good.' },
-      { id: 'ren-heart-lv2-opt-c', delta: -10, emotion: 'surprise', labelJa: '「これから」は、ちょっと約束できないですね。', labelZh: '「今後」這種事，我有點無法承諾。', labelEn: 'I cannot really promise "the future".', replyJa: '……そうか。悪かった、重かったよな。', replyZh: '……這樣啊。抱歉，太沉重了吧。', replyEn: '...I see. My bad, that was heavy.', tsukkomiZh: 'レンは風鈴をそっと台に戻し、背を向けて作業を再開した。', tsukkomiEn: 'Ren gently returned the wind chime to the bench and turned back to his work.' },
+      { id: 'ren-heart-lv2-opt-c', delta: -10, emotion: 'sad', labelJa: '「これから」は、ちょっと約束できないですね。', labelZh: '「今後」這種事，我有點無法承諾。', labelEn: 'I cannot really promise "the future".', replyJa: '……そうか。悪かった、重かったよな。', replyZh: '……這樣啊。抱歉，太沉重了吧。', replyEn: '...I see. My bad, that was heavy.', tsukkomiZh: 'レンは風鈴をそっと台に戻し、背を向けて作業を再開した。', tsukkomiEn: 'Ren gently returned the wind chime to the bench and turned back to his work.' },
     ],
     closing: { ja: '……風鈴は、置いていくよ。鳴らすかどうかは、お前に任せる。', zh: '……風鈴我留在這裡。要不要讓它響，就交給你決定。', en: '...I will leave the wind chime here. Whether it rings is up to you.' },
   },
@@ -196,7 +196,7 @@ export const LOVE_HEART_EVENTS: LoveHeartEvent[] = [
     options: [
       { id: 'kotoha-heart-lv1-opt-a', delta: 15, emotion: 'blush', labelJa: 'コトハさんと、またここで会えますように。', labelZh: '希望能再和 Kotoha 在這裡見面。', labelEn: 'That I may meet you here again, Kotoha.', replyJa: '……まあ。その願いなら、私が叶えてしまいそうです。', replyZh: '……哎呀。那個願望，好像會由我來實現呢。', replyEn: '...Oh my. That is a wish I might grant myself.' },
       { id: 'kotoha-heart-lv1-opt-b', delta: 5, emotion: 'normal', labelJa: '旅の無事をお願いします。', labelZh: '祈禱旅途平安。', labelEn: 'For a safe journey.', replyJa: 'はい、きっと届きますよ。神様は優しいですから。', replyZh: '好，一定會傳達的。因為神明很溫柔。', replyEn: 'Yes, it will surely reach. The gods are kind.' },
-      { id: 'kotoha-heart-lv1-opt-c', delta: -10, emotion: 'surprise', labelJa: '願い事は、特にないです。', labelZh: '我沒什麼特別的願望。', labelEn: 'I do not have any particular wish.', replyJa: '……そうですか。では、私がお願いしておきますね。', replyZh: '……這樣啊。那由我來替您祈願吧。', replyEn: '...I see. Then I will pray on your behalf.', tsukkomiZh: 'コトハは少しだけ寂しそうに、灯籠の火を見つめた。', tsukkomiEn: 'Kotoha looked at the lantern flame with a touch of loneliness.' },
+      { id: 'kotoha-heart-lv1-opt-c', delta: -10, emotion: 'sad', labelJa: '願い事は、特にないです。', labelZh: '我沒什麼特別的願望。', labelEn: 'I do not have any particular wish.', replyJa: '……そうですか。では、私がお願いしておきますね。', replyZh: '……這樣啊。那由我來替您祈願吧。', replyEn: '...I see. Then I will pray on your behalf.', tsukkomiZh: 'コトハは少しだけ寂しそうに、灯籠の火を見つめた。', tsukkomiEn: 'Kotoha looked at the lantern flame with a touch of loneliness.' },
     ],
     closing: { ja: '今夜の灯籠、あなたの道を照らしますように。……またお越しくださいね。', zh: '願今晚的燈籠照亮您的路。……請再來喔。', en: 'May tonight\'s lanterns light your path. ...Please come again.' },
   },
@@ -216,7 +216,7 @@ export const LOVE_HEART_EVENTS: LoveHeartEvent[] = [
     options: [
       { id: 'kotoha-heart-lv2-opt-a', delta: 15, emotion: 'blush', labelJa: 'はい。この縁、私もほどきたくありません。', labelZh: '好。這份緣分，我也不想解開。', labelEn: 'Yes. I do not want this bond undone either.', replyJa: '……ありがとうございます。では、二人で。……神様、見ていてくださいね。', replyZh: '……謝謝您。那麼，兩人一起。……神明，請看著我們。', replyEn: '...Thank you. Then, together. ...Gods, please watch over us.' },
       { id: 'kotoha-heart-lv2-opt-b', delta: 5, emotion: 'normal', labelJa: 'いいですね。一緒に結びましょう。', labelZh: '好啊。一起繫上吧。', labelEn: 'That sounds nice. Let us tie it together.', replyJa: 'はい。……少し、高いところですから気をつけて。', replyZh: '好。……有點高，請小心。', replyEn: 'Yes. ...It is a little high, so be careful.' },
-      { id: 'kotoha-heart-lv2-opt-c', delta: -10, emotion: 'surprise', labelJa: '縁って、結局は気の持ちようだと思います。', labelZh: '緣分這種東西，說到底只是心情問題吧。', labelEn: 'Bonds are ultimately just a state of mind, I think.', replyJa: '……そうですね。では、私ひとりで結んでおきます。', replyZh: '……也是呢。那我就自己一個人繫上吧。', replyEn: '...I suppose so. Then I will tie it alone.', tsukkomiZh: 'コトハは絵馬を胸に抱え、灯籠の下でしばらく動かなかった。', tsukkomiEn: 'Kotoha held the ema to her chest and stood still beneath the lanterns.' },
+      { id: 'kotoha-heart-lv2-opt-c', delta: -10, emotion: 'sad', labelJa: '縁って、結局は気の持ちようだと思います。', labelZh: '緣分這種東西，說到底只是心情問題吧。', labelEn: 'Bonds are ultimately just a state of mind, I think.', replyJa: '……そうですね。では、私ひとりで結んでおきます。', replyZh: '……也是呢。那我就自己一個人繫上吧。', replyEn: '...I suppose so. Then I will tie it alone.', tsukkomiZh: 'コトハは絵馬を胸に抱え、灯籠の下でしばらく動かなかった。', tsukkomiEn: 'Kotoha held the ema to her chest and stood still beneath the lanterns.' },
     ],
     closing: { ja: '今夜のことは、私の大切な思い出にします。……おやすみなさい、{playerName}。', zh: '今晚的事，我會當成重要的回憶。……晚安，{playerName}。', en: 'I will keep tonight as a precious memory. ...Good night, {playerName}.' },
   },
@@ -238,7 +238,7 @@ export const LOVE_HEART_EVENTS: LoveHeartEvent[] = [
     options: [
       { id: 'reina-heart-lv1-opt-a', delta: 15, emotion: 'blush', labelJa: '鳥肌が立ちました。あの歌、私のためだけの宝物です。', labelZh: '我起了雞皮疙瘩。那首歌，是只屬於我的寶物。', labelEn: 'I got goosebumps. That song is a treasure just for me.', replyJa: '……そう。なら、今夜のステージは成功ね。', replyZh: '……這樣啊。那今晚的舞台就算成功了。', replyEn: '...I see. Then tonight\'s stage was a success.' },
       { id: 'reina-heart-lv1-opt-b', delta: 5, emotion: 'normal', labelJa: 'とても綺麗でした。また聴きたいです。', labelZh: '非常動聽。還想再聽。', labelEn: 'It was beautiful. I want to hear it again.', replyJa: 'ふふ、そう。じゃあ、また歌ってあげるわ。', replyZh: '呵呵，這樣啊。那再唱給你聽吧。', replyEn: 'Hehe, I see. Then I will sing for you again.' },
-      { id: 'reina-heart-lv1-opt-c', delta: -10, emotion: 'surprise', labelJa: '正直、途中で眠くなりました。', labelZh: '老實說，我中途有點想睡。', labelEn: 'Honestly, I got sleepy in the middle.', replyJa: '……そう。次は、もっと大きな音で歌うわね。', replyZh: '……這樣啊。下次我會唱得更大聲。', replyEn: '...I see. Next time I will sing louder.', tsukkomiZh: 'レイナはマイクを置き、夜景に背を向けた。', tsukkomiEn: 'Reina set down the microphone and turned her back to the night view.' },
+      { id: 'reina-heart-lv1-opt-c', delta: -10, emotion: 'sad', labelJa: '正直、途中で眠くなりました。', labelZh: '老實說，我中途有點想睡。', labelEn: 'Honestly, I got sleepy in the middle.', replyJa: '……そう。次は、もっと大きな音で歌うわね。', replyZh: '……這樣啊。下次我會唱得更大聲。', replyEn: '...I see. Next time I will sing louder.', tsukkomiZh: 'レイナはマイクを置き、夜景に背を向けた。', tsukkomiEn: 'Reina set down the microphone and turned her back to the night view.' },
     ],
     closing: { ja: '……おやすみ。次に来るときは、一番前で聴きなさいよ。', zh: '……晚安。下次來的時候，要在最前面聽喔。', en: '...Good night. Next time, listen from the front row.' },
   },
@@ -258,7 +258,7 @@ export const LOVE_HEART_EVENTS: LoveHeartEvent[] = [
     options: [
       { id: 'reina-heart-lv2-opt-a', delta: 15, emotion: 'blush', labelJa: '歌います。最後の一曲まで、ずっと隣にいます。', labelZh: '我唱。直到最後一首歌，我都會一直在你身邊。', labelEn: 'I will sing. Until the last song, I will stay beside you.', replyJa: '……ありがとう。じゃあ、いくわよ。……せーの。', replyZh: '……謝謝。那開始囉。……預備。', replyEn: '...Thank you. Then here we go. ...Ready.' },
       { id: 'reina-heart-lv2-opt-b', delta: 5, emotion: 'normal', labelJa: '音痴ですけど、よければ。', labelZh: '我唱歌有點走音，不嫌棄的話。', labelEn: 'I am tone-deaf, but if you do not mind.', replyJa: 'ふふ、大丈夫よ。音痴な人は、心がこもってるの。', replyZh: '呵呵，沒關係。走音的人，歌聲裡是有心的。', replyEn: 'Hehe, it is fine. People who sing off-key sing with their hearts.' },
-      { id: 'reina-heart-lv2-opt-c', delta: -10, emotion: 'surprise', labelJa: '歌は、聴くだけにします。', labelZh: '唱歌我還是聽就好。', labelEn: 'I will just listen.', replyJa: '……そう。じゃあ、ひとりで歌うわね。', replyZh: '……這樣啊。那我就一個人唱吧。', replyEn: '...I see. Then I will sing alone.', tsukkomiZh: 'レイナはステージの端まで歩いてから、静かに歌い始めた。', tsukkomiEn: 'Reina walked to the edge of the stage, then quietly began to sing.' },
+      { id: 'reina-heart-lv2-opt-c', delta: -10, emotion: 'sad', labelJa: '歌は、聴くだけにします。', labelZh: '唱歌我還是聽就好。', labelEn: 'I will just listen.', replyJa: '……そう。じゃあ、ひとりで歌うわね。', replyZh: '……這樣啊。那我就一個人唱吧。', replyEn: '...I see. Then I will sing alone.', tsukkomiZh: 'レイナはステージの端まで歩いてから、静かに歌い始めた。', tsukkomiEn: 'Reina walked to the edge of the stage, then quietly began to sing.' },
     ],
     closing: { ja: '今夜の歌声、星に届いたかしら。……またね、{playerName}。', zh: '今晚的歌聲，有傳達到星星那裡嗎。……再見，{playerName}。', en: 'I wonder if tonight\'s song reached the stars. ...See you, {playerName}.' },
   },
@@ -280,7 +280,7 @@ export const LOVE_HEART_EVENTS: LoveHeartEvent[] = [
     options: [
       { id: 'shion-heart-lv1-opt-a', delta: 15, emotion: 'blush', labelJa: '今、こうしてシオンさんの隣にいることです。', labelZh: '就是像現在這樣，待在 Shion 身邊。', labelEn: 'It is being beside you like this right now, Shion.', replyJa: '……それは、僕の答えと同じだよ。', replyZh: '……那和我的答案一樣喔。', replyEn: '...That is the same as my answer.' },
       { id: 'shion-heart-lv1-opt-b', delta: 5, emotion: 'normal', labelJa: '静かな夜に、ゆっくり本を読む時間です。', labelZh: '在安靜的夜裡慢慢讀書的時間。', labelEn: 'Time to read quietly on a still night.', replyJa: 'いい答えだね。……今度、一緒に読もうか。', replyZh: '好答案呢。……下次一起讀吧。', replyEn: 'That is a good answer. ...Shall we read together next time?' },
-      { id: 'shion-heart-lv1-opt-c', delta: -10, emotion: 'surprise', labelJa: '静かな幸せより、賑やかなほうが好きです。', labelZh: '比起安靜的幸福，我更喜歡熱鬧。', labelEn: 'I prefer lively things over quiet happiness.', replyJa: '……そうか。なら、たまには屋台街にも行ってみようか。', replyZh: '……這樣啊。那偶爾也去攤位街走走吧。', replyEn: '...I see. Then let us visit the stall street sometimes.', tsukkomiZh: 'シオンは本を閉じ、波の音だけが二人の間に残った。', tsukkomiEn: 'Shion closed his book, leaving only the sound of waves between them.' },
+      { id: 'shion-heart-lv1-opt-c', delta: -10, emotion: 'sad', labelJa: '静かな幸せより、賑やかなほうが好きです。', labelZh: '比起安靜的幸福，我更喜歡熱鬧。', labelEn: 'I prefer lively things over quiet happiness.', replyJa: '……そうか。なら、たまには屋台街にも行ってみようか。', replyZh: '……這樣啊。那偶爾也去攤位街走走吧。', replyEn: '...I see. Then let us visit the stall street sometimes.', tsukkomiZh: 'シオンは本を閉じ、波の音だけが二人の間に残った。', tsukkomiEn: 'Shion closed his book, leaving only the sound of waves between them.' },
     ],
     closing: { ja: '今夜の一節、君に読めてよかった。……気をつけて帰ってね。', zh: '今晚這一節，能唸給你聽真好。……回去小心喔。', en: 'I am glad I could read tonight\'s passage to you. ...Get home safely.' },
   },
@@ -300,7 +300,7 @@ export const LOVE_HEART_EVENTS: LoveHeartEvent[] = [
     options: [
       { id: 'shion-heart-lv2-opt-a', delta: 15, emotion: 'blush', labelJa: 'はい。この栞を挟んで、何度でもここへ来ます。', labelZh: '好。我會夾著這張書籤，一次又一次來這裡。', labelEn: 'Yes. I will mark the page and come here again and again.', replyJa: '……ありがとう。じゃあ、僕はこの夜を、ずっと待っていてもいいんだね。', replyZh: '……謝謝。那我可以一直等待這個夜晚了呢。', replyEn: '...Thank you. Then I may wait for this night forever.' },
       { id: 'shion-heart-lv2-opt-b', delta: 5, emotion: 'normal', labelJa: '栞、ありがとうございます。使いますね。', labelZh: '書籤，謝謝你。我會用的。', labelEn: 'Thank you for the bookmark. I will use it.', replyJa: 'うん。……使ってくれるだけで、十分だよ。', replyZh: '嗯。……你願意用，就已經足夠了。', replyEn: 'Yes. ...Just using it is enough.' },
-      { id: 'shion-heart-lv2-opt-c', delta: -10, emotion: 'surprise', labelJa: '毎晩は、約束できません。', labelZh: '每晚的話，我無法承諾。', labelEn: 'I cannot promise every night.', replyJa: '……そうだね。ごめん、勝手なことを言ったよ。', replyZh: '……也是呢。抱歉，我說了任性的話。', replyEn: '...Right. Sorry, I said something selfish.', tsukkomiZh: 'シオンは栞をポケットにしまい、波のほうへ目を向けた。', tsukkomiEn: 'Shion slipped the bookmark into his pocket and looked toward the waves.' },
+      { id: 'shion-heart-lv2-opt-c', delta: -10, emotion: 'sad', labelJa: '毎晩は、約束できません。', labelZh: '每晚的話，我無法承諾。', labelEn: 'I cannot promise every night.', replyJa: '……そうだね。ごめん、勝手なことを言ったよ。', replyZh: '……也是呢。抱歉，我說了任性的話。', replyEn: '...Right. Sorry, I said something selfish.', tsukkomiZh: 'シオンは栞をポケットにしまい、波のほうへ目を向けた。', tsukkomiEn: 'Shion slipped the bookmark into his pocket and looked toward the waves.' },
     ],
     closing: { ja: '栞は、君のものだよ。……良き夜を。', zh: '書籤是你的了。……願你有個好夜晚。', en: 'The bookmark is yours. ...Have a good night.' },
   },

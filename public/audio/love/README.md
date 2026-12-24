@@ -2,8 +2,10 @@
 
 ## BGM
 
-- `bgm/love_island_theme.mp3`：戀愛島專屬循環 BGM（可替換為 Suno 成品）。檔案缺席時，
+- `bgm/love_island_theme.mp3`：戀愛島日常探索循環 BGM（可替換為 Suno 成品）。檔案缺席時，
   `loveAudioManager.ts` 會自動改用 Web Audio API 合成 Fmaj7 → Em7 → Dm7 → G13 八音盒循環。
+- `bgm/love_event_theme.mp3`：心動小劇場專屬浪漫鋼琴 BGM。進入劇場時自動淡出日常曲並淡入這首；
+  結束後淡出並接回日常曲。檔案缺席時改用 Cmaj7 → Am7 → Fmaj7 → G7 的合成鋼琴備援。
 
 ## SE
 
@@ -12,14 +14,15 @@
 - `dialogue_open.mp3`
 - `dialogue_next.mp3`
 - `heart_up.mp3`
+- `heart_down.mp3`
 - `namecard_stamp.mp3`
 - `wave_greet.mp3`
 - `choice_select.mp3`
 
-## 角色語音（102 句預錄 MP3）
+## 角色語音（390 句預錄 MP3）
 
 `{characterId}/{lineId}.mp3`，例如 `haru/haru-cafe.mp3`。角色 ID：`haru`、`momo`、
-`ren`、`kotoha`、`shion`、`reina`。每位角色 17 個檔案，涵蓋：
+`ren`、`kotoha`、`shion`、`reina`。每位角色 65 個檔案，涵蓋：
 
 - `greeting`：初次搭話招呼語
 - 情境 ID 與選項 ID：例如 `haru-cafe`、`haru-cafe-1`（情境旁白＋三個選項回覆）
@@ -34,6 +37,7 @@
 ```bash
 npm run audio:love            # 只補缺少的檔案
 npm run audio:love -- --force # 全部重錄
+npm run audio:love -- --force --only=momo/first-meeting-1,momo/first-meeting-4 # 只重錄指定台詞
 ```
 
 - 有 VOICEVOX ENGINE（預設 `http://127.0.0.1:50021`）時依 `docs/CREDITS_VOICEVOX.md`

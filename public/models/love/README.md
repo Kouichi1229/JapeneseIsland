@@ -24,6 +24,8 @@ GLB 內已包含精緻的五官與服裝貼圖，請勿再混用 Mixamo `.fbx` �
 現在統一經過 `npm run optimize:love-models`（`scripts/optimize-love-models.mjs`）處理：
 
 - 貼圖縮到 512² JPEG（品質 85）。
-- 網格簡化至原始面數約 30%，保留 Q 版圓潤外觀。
+- 網格簡化至原始面數約 30%，保留 Q 版圓潤外觀；`ren` 因側臉下巴容易過度減面，
+  在 `scripts/optimize-love-models.mjs` 單獨保留 60% 面數（`SIMPLIFY_OVERRIDES`）。
 - `dedup`／`weld`／`prune` 清掉重複與未引用資源，最後重新 Draco 壓縮。
-- 六檔合計約 4MB；請勿直接覆蓋成未壓縮原始檔。
+- 六檔合計約 5MB；請勿直接覆蓋成未壓縮原始檔。
+- 只重做單一模型：`node scripts/optimize-love-models.mjs ren.glb`。

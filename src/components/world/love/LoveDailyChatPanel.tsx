@@ -11,6 +11,7 @@ import {
 } from '../../../features/love/selectors/loveDailyChats';
 import { playLoveVoice, stopLoveVoice } from '../../../features/love/audio/loveVoicePlayer';
 import { playLoveSe } from '../../../features/love/audio/loveAudioManager';
+import { loveReactionEmotion } from '../../../features/love/selectors/loveEmotion';
 import type { LoveIslandStore } from '../../../features/love/hooks/useLoveIslandState';
 import type { LovePlayerProfile } from '../../../features/love/types';
 import { useI18n } from '../../../i18n';
@@ -32,7 +33,7 @@ export default function LoveDailyChatPanel({ npc, love, playerProfile = null }: 
   const [notice, setNotice] = useState<string | null>(null);
   const remaining = love.remainingTalks(npc.id);
   const playerText = (text: string) => resolveLovePlayerText(text, playerProfile);
-  const emotion = chosen?.emotion ?? chat?.emotion ?? 'normal';
+  const emotion = loveReactionEmotion(chosen?.delta ?? 0, chosen?.emotion ?? chat?.emotion ?? 'normal');
   const portraitSrc = `/images/love/${npc.id}_${emotion}.png`;
 
   useEffect(() => {
@@ -63,7 +64,7 @@ export default function LoveDailyChatPanel({ npc, love, playerProfile = null }: 
     setChosen(option);
     setNotice(null);
     playLoveVoice(npc.id, option.id, resolveLovePlayerText(option.replyJa, playerProfile));
-    playLoveSe(option.delta > 0 ? 'heart_up' : 'choice_select');
+    playLoveSe(option.delta < 0 ? 'heart_down' : option.delta > 0 ? 'heart_up' : 'choice_select');
   };
 
   const nextChat = () => {

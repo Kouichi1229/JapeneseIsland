@@ -91,7 +91,9 @@ export default function LoveIslandSandbox({
   const heartRestoreRef = useRef({ theme, x: LOVE_SPAWN[0], z: LOVE_SPAWN[1] });
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const teleportKey = useRef(0);
-  const paused = modalOpen || radarOpen || omikujiOpen || Boolean(selectedNpc) || bottleIndex !== null || profileModalOpen || Boolean(activeHeartEvent);
+  const frozen = modalOpen || radarOpen || omikujiOpen || Boolean(selectedNpc) || bottleIndex !== null || profileModalOpen;
+  // 心動劇場進行中仍要即時渲染 3D 實景，只暫停玩家操作與鏡頭跟隨。
+  const paused = frozen || Boolean(activeHeartEvent);
 
   useEffect(() => {
     if (activeHeartEvent || selectedNpc || radarOpen || omikujiOpen || bottleIndex !== null || profileModalOpen) return;
@@ -213,7 +215,7 @@ export default function LoveIslandSandbox({
   return <section className={`walk-shell love-island-shell theme-${theme}`} aria-label={t('戀愛心動島 大型環狀箱庭沙盒')}>
     <Canvas
       shadows="percentage"
-      frameloop={paused || pageHidden ? 'never' : 'always'}
+      frameloop={frozen || pageHidden ? 'never' : 'always'}
       dpr={LOVE_CANVAS_DPR}
       gl={canvasGl(mobile)}
       onCreated={guardWebGLContext}
@@ -225,6 +227,9 @@ export default function LoveIslandSandbox({
         viewMode={viewMode}
         mobile={mobile}
         modalOpen={paused}
+        heartCutscene={activeHeartEvent
+          ? { npcId: activeHeartEvent.npcId, x: activeHeartEvent.location.x, z: activeHeartEvent.location.z }
+          : null}
         teleportRequest={teleportRequest}
         virtualMoveRef={virtualMoveRef}
         actionSignal={actionSignal}
@@ -349,6 +354,7 @@ export default function LoveIslandSandbox({
       event={activeHeartEvent}
       npc={LOVE_NPC_BY_ID.get(activeHeartEvent.npcId)!}
       playerProfile={profileStore.profile}
+      affectionLevel={love.npcState(activeHeartEvent.npcId).level}
       onSceneChange={handleHeartSceneChange}
       onApplyAffection={handleHeartAffection}
       onMistake={handleHeartMistake}

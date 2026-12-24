@@ -819,6 +819,7 @@ export const en: TranslationDictionary = {
   '微笑': 'Smile',
   '臉紅': 'Blush',
   '驚訝': 'Surprised',
+  '失落': 'Sad',
   '海風咖啡廳的第一杯': 'First cup at the sea-breeze café',
   '愛心拉花': 'Heart latte art',
   '心動廣場的導覽': 'A tour of Heartbeat Plaza',

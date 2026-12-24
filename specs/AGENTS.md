@@ -49,8 +49,9 @@ AGENTS.md — JapeneseIsland（太陽島ポカポカ）開發與架構規範
 四、 戀愛心動島資產與記憶體守則
 
 1. 六位角色只載入 `public/models/love/{id}.glb`；禁止再引入 Mixamo `.fbx`（UV 錯位且占空間）。
-2. GLB 一律維持「512² JPEG 貼圖＋約 30% 面數＋Draco」：修改模型後執行 `npm run optimize:love-models`，勿把未壓縮原始檔直接覆蓋進版控。
+2. GLB 一律維持「512² JPEG 貼圖＋約 30% 面數＋Draco」：修改模型後執行 `npm run optimize:love-models`，勿把未壓縮原始檔直接覆蓋進版控。`ren.glb` 為避免側臉下巴過度減面，於 `SIMPLIFY_OVERRIDES` 單獨保留 60% 面數。
 3. 戀愛島只允許 `ambientLight`、`hemisphereLight` 與 1 盞 `directionalLight`（512² 陰影）；裝飾燈籠／路燈一律用 `emissive` 加 `GlowOrb` 或 `LoveStreetLamps`，不得新增 `PointLight`／`SpotLight`。
 4. 重複裝飾物（花田、樹木、灌木、欄杆、路燈、燈串、木板）一律走 `loveInstancing.tsx` 的 `LoveInstanced`，共用 `LOVE_GEO` 與 `loveStandardMaterial`；共享資源的 mesh 必須 `dispose={null}`。
 5. 戀愛島 Canvas 固定 `dpr={LOVE_CANVAS_DPR}`（1～1.25）；NPC 模型卸載時要 dispose，離開島時呼叫 `useGLTF.clear()`。
 6. 記憶體與效能的靜態契約測試在 `src/tests/love/loveMemoryBudget.test.ts`，調整資產或光照設定時必須同步更新。
+7. 心動劇場必須保留即時 3D 實景，只允許 0.4s 黑幕轉場與上下 Letterbox；立繪一律用去背透明 PNG，事件 BGM 透過 `loveAudioManager.ts` 的雙軌道淡入淡出切換。
