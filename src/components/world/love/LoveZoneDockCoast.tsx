@@ -33,10 +33,10 @@ export function LoveDockZone({ night, onOpenRadar }: ZoneProps & { onOpenRadar: 
     <WelcomeArch position={[0, 0, 45.5]} night={night} />
     <Fountain position={[0, 0, 35]} night={night} />
     {[
-      { position: [0, 0, 27.4] as [number, number, number], rotation: Math.PI },
-      { position: [-7.4, 0, 35] as [number, number, number], rotation: Math.PI / 2 },
-      { position: [7.4, 0, 35] as [number, number, number], rotation: -Math.PI / 2 },
-      { position: [0, 0, 42.6] as [number, number, number], rotation: 0 },
+      { position: [-4.4, 0, 30.6] as [number, number, number], rotation: Math.PI * 0.75 },
+      { position: [4.4, 0, 30.6] as [number, number, number], rotation: -Math.PI * 0.75 },
+      { position: [-4.8, 0, 39.2] as [number, number, number], rotation: Math.PI * 0.25 },
+      { position: [4.8, 0, 39.2] as [number, number, number], rotation: -Math.PI * 0.25 },
     ].map((bench, index) => <ArcBench key={index} position={bench.position} rotation={bench.rotation} />)}
     <BulletinBoard position={[8.6, 0, 29.5]} rotation={-0.55} onOpen={onOpenRadar} night={night} />
     <InfoHut position={[-12.5, 0, 43.5]} rotation={0.55} night={night} />

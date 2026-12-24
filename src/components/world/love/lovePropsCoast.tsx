@@ -78,11 +78,22 @@ export function ShellArch({ position, rotation = 0, night = false }: {
   position: Vec3; rotation?: number; night?: boolean;
 }) {
   const shellColor = night ? '#e7d7f2' : '#fff4f2';
+  const pillarColor = night ? '#c8b8d6' : '#e8d7c6';
   return <group position={position} rotation={[0, rotation, 0]}>
-    {[-1, 1].map((side) => <mesh key={side} position={[side * 0.85, 1.55, 0]} rotation={[0, 0, side * 0.42]} castShadow>
-      <torusGeometry args={[1.1, 0.2, 8, 20, Math.PI * 0.95]} />
-      <meshStandardMaterial color={shellColor} roughness={0.55} metalness={0.08} emissive={night ? '#8d6aa0' : '#000000'} emissiveIntensity={night ? 0.25 : 0} />
-    </mesh>)}
+    {[-1, 1].map((side) => <group key={side}>
+      <mesh position={[side * 1.38, 0.85, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.16, 0.22, 1.7, 10]} />
+        <meshStandardMaterial color={pillarColor} roughness={0.78} />
+      </mesh>
+      <mesh position={[side * 1.38, 0.14, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.26, 0.3, 0.28, 10]} />
+        <meshStandardMaterial color="#d8c3a8" roughness={0.88} />
+      </mesh>
+      <mesh position={[side * 0.85, 1.55, 0]} rotation={[0, 0, side * 0.42]} castShadow>
+        <torusGeometry args={[1.1, 0.2, 8, 20, Math.PI * 0.95]} />
+        <meshStandardMaterial color={shellColor} roughness={0.55} metalness={0.08} emissive={night ? '#8d6aa0' : '#000000'} emissiveIntensity={night ? 0.25 : 0} />
+      </mesh>
+    </group>)}
     {Array.from({ length: 9 }, (_, index) => {
       const angle = Math.PI * (0.1 + (index / 8) * 0.8);
       return <mesh key={index} position={[Math.cos(angle) * 1.35, 1.55 + Math.sin(angle) * 1.35, 0.12]} scale={0.16}>

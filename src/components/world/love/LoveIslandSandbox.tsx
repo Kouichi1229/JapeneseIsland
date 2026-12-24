@@ -115,6 +115,7 @@ export default function LoveIslandSandbox({
         teleportRequest={teleportRequest}
         virtualMoveRef={virtualMoveRef}
         actionSignal={actionSignal}
+        talkingNpcId={selectedNpc?.id ?? null}
         onSelectNpc={handleSelectNpc}
         onOpenRadar={() => setRadarOpen(true)}
         onReadBottle={handleReadBottle}

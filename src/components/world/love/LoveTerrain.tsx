@@ -192,25 +192,37 @@ function Highland({ night }: { night: boolean }) {
   ];
 
   return <group>
-    {/* 內縮翠綠坡芯，確保山丘之間無縫隙 */}
-    <mesh position={[0, STAIR_SPEC.height / 2 - 0.1, centerZ - 1.5]} receiveShadow>
-      <boxGeometry args={[width - 5.5, STAIR_SPEC.height - 0.2, depth - 5.5]} />
+    {/* 內縮翠綠坡芯（避開階梯開口 x ∈ [-3.4, 3.4], z ∈ [-23, -13]） */}
+    <mesh position={[0, STAIR_SPEC.height / 2 - 0.1, -36.375]} receiveShadow>
+      <boxGeometry args={[width - 5.5, STAIR_SPEC.height - 0.2, 26.75]} />
       <meshStandardMaterial color={grassMid} roughness={0.98} />
     </mesh>
+    {[-12.325, 12.325].map((x) => (
+      <mesh key={`core-wing-${x}`} position={[x, STAIR_SPEC.height / 2 - 0.1, -20.125]} receiveShadow>
+        <boxGeometry args={[17.85, STAIR_SPEC.height - 0.2, 5.75]} />
+        <meshStandardMaterial color={grassMid} roughness={0.98} />
+      </mesh>
+    ))}
 
     {/* 多層次圓潤綠意山丘 */}
     {hillMounds.map((m, index) => (
       <HillMound key={index} x={m.x} y={m.y} z={m.z} rx={m.rx} ry={m.ry} rz={m.rz} color={m.c} />
     ))}
 
-    {/* 山頂翠綠草皮平台 */}
-    <mesh position={[0, STAIR_SPEC.height - 0.08, centerZ]} receiveShadow>
-      <boxGeometry args={[width - 1.2, 0.2, depth - 1.2]} />
+    {/* 山頂翠綠草皮平台（避開階梯開口 x ∈ [-3.4, 3.4], z ∈ [-23, -13]） */}
+    <mesh position={[0, STAIR_SPEC.height - 0.08, -36.7]} receiveShadow>
+      <boxGeometry args={[width - 1.2, 0.2, 27.4]} />
       <meshStandardMaterial color={grassTop} roughness={0.96} />
     </mesh>
+    {[-13.4, 13.4].map((x) => (
+      <mesh key={`top-wing-${x}`} position={[x, STAIR_SPEC.height - 0.08, -18.3]} receiveShadow>
+        <boxGeometry args={[20.0, 0.2, 9.4]} />
+        <meshStandardMaterial color={grassTop} roughness={0.96} />
+      </mesh>
+    ))}
 
     {/* 神社高地石板參道（從階梯頂端 z=-23 通往本殿 z=-40） */}
-    <PathBox x={0} z={-31.5} width={5.6} depth={17.5} y={6.01} color={night ? '#4b4a62' : '#f2e6d2'} edge={night ? '#5f5b78' : '#d9c3a0'} night={night} />
+    <PathBox x={0} z={-31.75} width={5.6} depth={17.5} y={6.01} color={night ? '#4b4a62' : '#f2e6d2'} edge={night ? '#5f5b78' : '#d9c3a0'} night={night} />
     <PathBox x={0} z={-32} width={40} depth={5.0} y={6.008} color={night ? '#4b4a62' : '#f2e6d2'} edge={night ? '#5f5b78' : '#d9c3a0'} night={night} />
     {Array.from({ length: 8 }, (_, index) => (
       <mesh key={index} position={[0, 6.042, -24.2 - index * 2.0]} receiveShadow>

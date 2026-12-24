@@ -179,14 +179,32 @@ export function BulletinBoard({ position, rotation = 0, onOpen, night = false }:
 
 export function ArcBench({ position, rotation = 0 }: { position: Vec3; rotation?: number }) {
   return <group position={position} rotation={[0, rotation, 0]}>
-    {Array.from({ length: 5 }, (_, index) => {
-      const angle = (index - 2) * 0.24;
-      return <mesh key={index} position={[Math.sin(angle) * 1.55, 0.46, Math.cos(angle) * 1.55 - 1.55]} rotation={[0, -angle, 0]} castShadow>
-        <boxGeometry args={[0.62, 0.12, 0.5]} />
-        <meshStandardMaterial color={WOOD} roughness={0.9} />
-      </mesh>;
-    })}
-    <mesh position={[0, 0.85, -2.75]} rotation={[-0.1, 0, 0]} castShadow><boxGeometry args={[3.2, 0.42, 0.12]} /><meshStandardMaterial color={WOOD_DARK} roughness={0.9} /></mesh>
+    {/* 椅座（三條實木橫板） */}
+    {[-0.16, 0, 0.16].map((z) => (
+      <mesh key={`seat-${z}`} position={[0, 0.44, z]} castShadow receiveShadow>
+        <boxGeometry args={[2.0, 0.06, 0.13]} />
+        <meshStandardMaterial color={WOOD} roughness={0.88} />
+      </mesh>
+    ))}
+    {/* 椅背（兩條實木橫板 + 兩根椅背立柱） */}
+    {[0.68, 0.88].map((y) => (
+      <mesh key={`back-${y}`} position={[0, y, -0.22]} rotation={[-0.12, 0, 0]} castShadow>
+        <boxGeometry args={[2.0, 0.12, 0.06]} />
+        <meshStandardMaterial color={WOOD} roughness={0.88} />
+      </mesh>
+    ))}
+    {[-0.78, 0.78].map((x) => (
+      <group key={`leg-${x}`}>
+        <mesh position={[x, 0.21, 0.16]} castShadow>
+          <boxGeometry args={[0.1, 0.42, 0.1]} />
+          <meshStandardMaterial color={WOOD_DARK} roughness={0.92} />
+        </mesh>
+        <mesh position={[x, 0.48, -0.2]} castShadow>
+          <boxGeometry args={[0.1, 0.96, 0.1]} />
+          <meshStandardMaterial color={WOOD_DARK} roughness={0.92} />
+        </mesh>
+      </group>
+    ))}
   </group>;
 }
 

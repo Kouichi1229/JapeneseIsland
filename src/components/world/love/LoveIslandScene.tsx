@@ -41,6 +41,7 @@ type LoveIslandSceneProps = {
   virtualDirection?: string | null;
   virtualMoveRef?: { current: { x: number; y: number } };
   actionSignal?: number;
+  talkingNpcId?: string | null;
   onSelectNpc: (npc: LoveNpcSpec) => void;
   onOpenRadar: () => void;
   onReadBottle: (index: number) => void;
@@ -56,7 +57,7 @@ const INTERACT_RADIUS = 2.9;
 
 export default function LoveIslandScene({
   theme, appearance, viewMode, mobile, modalOpen, teleportRequest,
-  virtualDirection = null, virtualMoveRef, actionSignal = 0,
+  virtualDirection = null, virtualMoveRef, actionSignal = 0, talkingNpcId = null,
   onSelectNpc, onOpenRadar, onReadBottle, onDrawOmikuji, onPlayerPosition, onNotice, onContextActionChange,
 }: LoveIslandSceneProps) {
   const night = theme === 'night';
@@ -74,6 +75,7 @@ export default function LoveIslandScene({
   const { camera, size } = useThree();
   const portrait = size.height > size.width;
   const activeNpcs = useMemo(() => loveNpcsForSchedule(night ? 'night' : 'day'), [night]);
+  const npcPositionsRef = useRef<Record<string, { x: number; z: number }>>({});
 
   const reportContext = useRef<string | null>(null);
   const setContext = useCallback((label: string | null) => {
@@ -86,7 +88,10 @@ export default function LoveIslandScene({
   const findTarget = useCallback(() => {
     const candidates: { distance: number; label: string; run: () => void }[] = [];
     for (const npc of activeNpcs) {
-      const distance = Math.hypot(actor.current.x - npc.position[0], actor.current.z - npc.position[1]);
+      const livePos = npcPositionsRef.current[npc.id];
+      const nx = livePos ? livePos.x : npc.position[0];
+      const nz = livePos ? livePos.z : npc.position[1];
+      const distance = Math.hypot(actor.current.x - nx, actor.current.z - nz);
       if (distance < INTERACT_RADIUS) candidates.push({ distance, label: t('和 {name} 聊聊', { name: npc.name }), run: () => { playUiClick(); onSelectNpc(npc); } });
     }
     LOVE_BOTTLE_QUOTES.forEach((bottle, index) => {
@@ -285,7 +290,17 @@ export default function LoveIslandScene({
     <LoveShrineZone night={night} onDrawOmikuji={() => { playUiClick(); onDrawOmikuji(); }} />
     <LoveMarketZone night={night} />
     <LoveStageZone night={night} />
-    {activeNpcs.map((npc) => <LoveNpc key={npc.id} npc={npc} night={night} onSelect={(selected) => { playUiClick(); onSelectNpc(selected); }} />)}
+    {activeNpcs.map((npc) => (
+      <LoveNpc
+        key={npc.id}
+        npc={npc}
+        night={night}
+        playerRef={actor}
+        npcPositionsRef={npcPositionsRef}
+        talking={talkingNpcId === npc.id}
+        onSelect={(selected) => { playUiClick(); onSelectNpc(selected); }}
+      />
+    ))}
     <Player actor={actor} moving={moving} direction={direction} appearance={appearance} />
   </>;
 }

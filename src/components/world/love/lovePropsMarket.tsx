@@ -149,21 +149,20 @@ export function CanalWater({ night = false }: { night?: boolean }) {
 export function CanalBridge({ point, rotation = 0, night = false }: {
   point: { x: number; z: number }; rotation?: number; night?: boolean;
 }) {
-  const planks = useMemo(() => Array.from({ length: 9 }, (_, index) => {
-    const t = index / 8;
-    const along = (t - 0.5) * 4.4;
-    return { along, y: 0.16 + Math.cos((along / 2.2) * Math.PI * 0.5) * 0.52 };
+  const planks = useMemo(() => Array.from({ length: 13 }, (_, index) => {
+    const t = index / 12;
+    const along = (t - 0.5) * 7.2;
+    return { along, y: 0.16 + Math.cos((along / 3.6) * Math.PI * 0.5) * 0.52 };
   }), []);
   return <group position={[point.x, 0, point.z]} rotation={[0, rotation, 0]}>
     {planks.map((plank, index) => <mesh key={index} position={[0, plank.y, plank.along]} castShadow>
-      <boxGeometry args={[5.2, 0.14, 0.58]} />
+      <boxGeometry args={[4.0, 0.14, 0.62]} />
       <meshStandardMaterial color={index % 2 ? '#b8564f' : '#c96a5f'} roughness={0.85} />
     </mesh>)}
-    {[-2.5, 2.5].map((x) => <group key={x}>
-      {planks.map((plank, index) => <mesh key={`rail-${index}`} position={[x, plank.y + 0.62, plank.along]}><boxGeometry args={[0.1, 0.1, 0.6]} /><meshStandardMaterial color="#a94335" roughness={0.85} /></mesh>)}
-      {[-2.2, 0, 2.2].map((along) => {
-        const t = (along / 4.4) + 0.5;
-        const y = 0.16 + Math.cos(((along / 2.2)) * Math.PI * 0.5) * 0.52;
+    {[-1.92, 1.92].map((x) => <group key={x}>
+      {planks.map((plank, index) => <mesh key={`rail-${index}`} position={[x, plank.y + 0.62, plank.along]}><boxGeometry args={[0.1, 0.1, 0.64]} /><meshStandardMaterial color="#a94335" roughness={0.85} /></mesh>)}
+      {[-3.4, -1.7, 0, 1.7, 3.4].map((along) => {
+        const y = 0.16 + Math.cos((along / 3.6) * Math.PI * 0.5) * 0.52;
         return <mesh key={along} position={[x, y + 0.32, along]}><cylinderGeometry args={[0.06, 0.07, 0.64, 6]} /><meshStandardMaterial color="#a94335" roughness={0.85} /></mesh>;
       })}
     </group>)}

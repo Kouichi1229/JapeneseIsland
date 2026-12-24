@@ -10,7 +10,7 @@ import { loveCanalPointAt } from './loveLayout';
 export function LoveMarketZone({ night }: { night: boolean }) {
   const bridges = useMemo(() => LOVE_BRIDGES.map((t) => {
     const point = loveCanalPointAt(t);
-    return { point, rotation: Math.atan2(point.tangent.x, point.tangent.z) };
+    return { point, rotation: Math.atan2(point.tangent.x, point.tangent.z) + Math.PI / 2 };
   }), []);
   return <group>
     <CanalWater night={night} />
