@@ -15,6 +15,7 @@
  */
 
 import type { EmaWish, GoshuinRecord, OmikujiTie } from '../features/culture/types';
+import type { LoveNpcId } from '../features/love/types';
 import type { JLPTLevel } from './language';
 
 export type { JLPTLevel };
@@ -109,6 +110,11 @@ export interface CharacterAppearance {
   outfit: CharacterOutfit;
   shirtColor: string;
   pet: CharacterPet;
+  /**
+   * 戀愛心動島 Lv.5 告白解鎖的定情信物（等於角色 ID）。
+   * 舊存檔沒有這個欄位時由 `mergeAppearance` 安全補成 null。
+   */
+  equippedKeepsake?: LoveNpcId | null;
 }
 export interface Island {
   id: string;

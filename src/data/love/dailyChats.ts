@@ -1,7 +1,8 @@
 /**
  * 戀愛心動島「分階日常聊天」對話池（純資料層）。
  *
- * 六位角色在 Lv.1（白心）與 Lv.2（粉心）各三組，全島共 36 組不重複輪播。
+ * 六位角色在 Lv.1～Lv.5（白心→粉心→雙粉心→閃耀心→滿溢紅心）各三組，
+ * 全島共 90 組不重複輪播。
  * 每組固定三個回答：大心動 +15、普通 +5、白目踩雷 -5（附角色專屬吐槽）。
  * 只匯入型別，不碰 React／window／Three.js；輪播規則在
  * `features/love/selectors/loveDailyChats.ts`。
@@ -36,7 +37,7 @@ export type LoveDailyChatOption = {
 export type LoveDailyChat = {
   id: string;
   npcId: LoveNpcId;
-  level: 1 | 2;
+  level: LoveIntimacyLevel;
   topicZh: string;
   topicEn: string;
   lineJa: string;

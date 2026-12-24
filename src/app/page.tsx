@@ -1312,6 +1312,7 @@ export default function Home() {
       onNpcMessage={setNpcMessage}
       onRecordMistake={(quizId) => markQuiz(quizId, false, LOVE_ISLAND_ID)}
       onOpenWardrobe={() => setCustomizerOpen(true)}
+      onEquipKeepsake={(keepsakeId) => setAppearance({ ...appearance, equippedKeepsake: keepsakeId })}
     />}
 
     {kyotoSandboxOpen && <KyotoSlopeSandbox
@@ -1501,6 +1502,8 @@ export default function Home() {
       okinawaUnlocked={okinawa.state.unlockedSouvenirIds}
       equippedHandProp={okinawa.state.equippedHandProp}
       onEquipHandProp={okinawa.equipHandProp}
+      equippedKeepsake={appearance.equippedKeepsake ?? null}
+      onEquipKeepsake={(keepsakeId) => setAppearance({ ...appearance, equippedKeepsake: keepsakeId })}
     />
 
     <ShopModal

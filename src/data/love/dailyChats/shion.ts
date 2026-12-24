@@ -1,5 +1,5 @@
 /**
- * shion 的 Lv.1／Lv.2 日常閒聊各三組（純資料）。
+ * シオン 的 Lv.1～Lv.5 日常閒聊各三組（純資料）。
  * 型別與全島彙整見 `../dailyChats.ts`。
  */
 import type { LoveDailyChat } from '../dailyChats';
@@ -81,6 +81,123 @@ export const SHION_DAILY_CHATS: LoveDailyChat[] = [
       { id: 'shion-daily-l2-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'ぜひお願いします。シオンさんと歩く夜道、好きです。', labelZh: '那就麻煩你了。我很喜歡和 Shion 一起走的夜路。', labelEn: 'Please do. I love the night road walked beside you.', replyJa: '……僕もだよ。この時間が、一日でいちばん好きになった。', replyZh: '……我也是。這段時間，成了我一天中最喜歡的時刻。', replyEn: '...So do I. This hour has become my favorite part of the day.' },
       { id: 'shion-daily-l2-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'ありがとうございます。お願いします。', labelZh: '謝謝你，麻煩你了。', labelEn: 'Thank you. Please do.', replyJa: 'うん。足元、気をつけてね。', replyZh: '嗯。注意腳下喔。', replyEn: 'Yes. Watch your step.' },
       { id: 'shion-daily-l2-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '一人で帰れます。大丈夫です。', labelZh: '我自己能回去，沒問題。', labelEn: 'I can go home alone. It is fine.', replyJa: '……そう。気をつけて。', replyZh: '……這樣啊。路上小心。', replyEn: '...I see. Take care.', tsukkomiZh: 'シオンは燈籠を少しだけ高く掲げて、静かに見送った。', tsukkomiEn: 'Shion lifted the lantern a little higher and quietly watched you go.' },
+    ],
+  },
+  {
+    id: 'shion-daily-l3-1', npcId: 'shion', level: 3,
+    topicZh: '茶席的燈', topicEn: 'The lamp of the tea seat',
+    lineJa: 'この灯り、今夜は少しだけ明るくしました。……{playerName}さんが来ると思ったので。',
+    lineZh: '這盞燈，今晚我稍微調亮了。……因為我想 {playerName} 會來。',
+    lineEn: 'I made this lamp a little brighter tonight. ...Because I thought you would come.',
+    emotion: 'blush',
+    options: [
+      { id: 'shion-daily-l3-1-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'その灯り、遠くからでも見えました。', labelZh: '那盞燈，從遠處就看見了。', labelEn: 'I could see that lamp from far away.', replyJa: '……では、これからも点けておきますね。', replyZh: '……那我今後也會一直點著。', replyEn: '...Then I will keep it lit from now on.' },
+      { id: 'shion-daily-l3-1-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '明るいと、お茶の色がよく見えますね。', labelZh: '亮一點，茶的顏色看得更清楚。', labelEn: 'Brighter makes the tea color easier to see.', replyJa: 'ええ。茶の色は、灯りで変わるんですよ。', replyZh: '是的。茶的顏色會隨燈光改變。', replyEn: 'Yes. The color of tea changes with the light.' },
+      { id: 'shion-daily-l3-1-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '灯りは、暗いほうが落ち着きますよね。', labelZh: '燈光暗一點比較放鬆吧。', labelEn: 'Dimmer light is more relaxing, right?', replyJa: '……では、少し落としましょうか。', replyZh: '……那我調暗一點吧。', replyEn: '...Then let me dim it.', tsukkomiZh: 'シオンは灯りを絞り、茶碗の影が濃くなった。', tsukkomiEn: 'Shion lowered the lamp and the shadow of the bowl deepened.' },
+    ],
+  },
+  {
+    id: 'shion-daily-l3-2', npcId: 'shion', level: 3,
+    topicZh: '生活日文：おかえり', topicEn: 'Everyday Japanese: okaeri',
+    lineJa: '「おかえりなさい」って、いい言葉ですよね。……ここで言っても、いいですか。',
+    lineZh: '「おかえりなさい（歡迎回來）」是好話呢。……在這裡說也可以嗎。',
+    lineEn: 'Okaerinasai is a lovely phrase. ...May I say it here?',
+    emotion: 'blush',
+    options: [
+      { id: 'shion-daily-l3-2-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'ぜひ言ってください。ただいま、って返します。', labelZh: '請務必說。我會回「ただいま」。', labelEn: 'Please do. I will answer with tadaima.', replyJa: '……ただいま、か。それは、うれしいですね。', replyZh: '……「ただいま」啊。那真令人開心。', replyEn: '...Tadaima. That makes me happy.' },
+      { id: 'shion-daily-l3-2-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'おかえりなさい、覚えました。', labelZh: '「おかえりなさい」，我記住了。', labelEn: 'I memorized okaerinasai.', replyJa: 'ふふ、では、明日から使ってみてください。', replyZh: '呵呵，那從明天開始用用看。', replyEn: 'Hehe, then try using it from tomorrow.' },
+      { id: 'shion-daily-l3-2-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: 'おかえりは、家で言う言葉ですよね。', labelZh: '「おかえり」是在家裡說的吧。', labelEn: 'Okaeri is for home, right?', replyJa: '……そうですね。ここは、家ではありませんから。', replyZh: '……是啊。這裡不是家。', replyEn: '...Right. This is not home.', tsukkomiZh: 'シオンは茶碗を拭いて、静かに棚へ戻した。', tsukkomiEn: 'Shion wiped the bowl and quietly put it back on the shelf.' },
+    ],
+  },
+  {
+    id: 'shion-daily-l3-3', npcId: 'shion', level: 3,
+    topicZh: '夜海的句子', topicEn: 'A sentence from the night sea',
+    lineJa: '今夜の海は、文章みたいだと思いませんか。……波が、句読点みたいで。',
+    lineZh: '今晚的海，不覺得像文章嗎？……波浪就像標點符號。',
+    lineEn: 'Does the sea tonight not look like prose? ...The waves are like punctuation.',
+    emotion: 'normal',
+    options: [
+      { id: 'shion-daily-l3-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'じゃあ、続きを聞かせてください。', labelZh: '那請讓我聽續篇。', labelEn: 'Then let me hear the continuation.', replyJa: '……では、君のための一節を、考えておきますね。', replyZh: '……那我會想一節給你。', replyEn: '...Then I will compose a passage for you.' },
+      { id: 'shion-daily-l3-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '海の音、ずっと聞いていたいです。', labelZh: '海的聲音，我想一直聽。', labelEn: 'I want to keep listening to the sea.', replyJa: 'ええ。夜の海は、話し相手になってくれますから。', replyZh: '是的。夜晚的海，會陪我說話。', replyEn: 'Yes. The night sea keeps me company.' },
+      { id: 'shion-daily-l3-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '海は、別に文章じゃないですよ。', labelZh: '海又不是文章。', labelEn: 'The sea is not prose.', replyJa: '……そうですね。海は、ただの海です。', replyZh: '……是啊。海只是海。', replyEn: '...Right. The sea is just the sea.', tsukkomiZh: 'シオンは本を閉じ、波の音だけが残った。', tsukkomiEn: 'Shion closed his book and only the waves remained.' },
+    ],
+  },
+  {
+    id: 'shion-daily-l4-1', npcId: 'shion', level: 4,
+    topicZh: '你的那一頁', topicEn: 'The page about you',
+    lineJa: '新しい章を書きました。……題は「{playerName}」です。',
+    lineZh: '我寫了新的一章。……標題是「{playerName}」。',
+    lineEn: 'I wrote a new chapter. ...Its title is your name.',
+    emotion: 'blush',
+    options: [
+      { id: 'shion-daily-l4-1-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: '光栄です。どんな話なんですか？', labelZh: '很榮幸。是怎樣的故事？', labelEn: 'I am honored. What kind of story is it?', replyJa: '……まだ書き始めたばかりです。一緒に書きますか。', replyZh: '……才剛開始寫。要一起寫嗎。', replyEn: '...I have only just begun. Shall we write it together?' },
+      { id: 'shion-daily-l4-1-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '恥ずかしいですけど、嬉しいです。', labelZh: '有點害羞，但很開心。', labelEn: 'It is embarrassing, but I am happy.', replyJa: 'ふふ、では、その気持ちも書き足しておきますね。', replyZh: '呵呵，那我把這份心情也寫進去。', replyEn: 'Hehe, then I will write that feeling in too.' },
+      { id: 'shion-daily-l4-1-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '人の名前を題名にするのは、どうかと思います。', labelZh: '用人的名字當標題，我覺得不太好。', labelEn: 'Using a name as a title is a bit much.', replyJa: '……そうですね。では、無題にしておきます。', replyZh: '……是啊。那就不取標題。', replyEn: '...Right. Then I will leave it untitled.', tsukkomiZh: 'シオンは原稿の題を、線で消した。', tsukkomiEn: 'Shion crossed out the title with a line.' },
+    ],
+  },
+  {
+    id: 'shion-daily-l4-2', npcId: 'shion', level: 4,
+    topicZh: '生活日文：読んでください', topicEn: 'Everyday Japanese: yonde kudasai',
+    lineJa: '「読んでください」って、頼まれると嬉しいんですよ。……今夜、読みましょうか。',
+    lineZh: '被拜託「読んでください（請讀給我聽）」我會很開心。……今晚要讀嗎？',
+    lineEn: 'Being asked yonde kudasai makes me happy. ...Shall I read tonight?',
+    emotion: 'blush',
+    options: [
+      { id: 'shion-daily-l4-2-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: '読んでください。毎晩でも。', labelZh: '請讀。每晚都可以。', labelEn: 'Please read. Every night, even.', replyJa: '……毎晩は、喉が持ちませんよ。ふふ。', replyZh: '……每晚的話，喉嚨可撐不住喔。呵呵。', replyEn: '...Every night would wear out my voice. Hehe.' },
+      { id: 'shion-daily-l4-2-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'ぜひ、お願いします。', labelZh: '請務必，拜託你了。', labelEn: 'Please do, I would love it.', replyJa: 'では、今夜は短い一節を。', replyZh: '那今晚讀短的一節。', replyEn: 'Then a short passage tonight.' },
+      { id: 'shion-daily-l4-2-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '読むより、自分で読みます。', labelZh: '比起聽你讀，我自己讀。', labelEn: 'I will read it myself.', replyJa: '……そうですか。では、ご自由に。', replyZh: '……是嗎。那請隨意。', replyEn: '...I see. Then as you like.', tsukkomiZh: 'シオンは本を机に置き、灯りを少し絞った。', tsukkomiEn: 'Shion set the book on the table and lowered the lamp a little.' },
+    ],
+  },
+  {
+    id: 'shion-daily-l4-3', npcId: 'shion', level: 4,
+    topicZh: '未完成的書名', topicEn: 'The unfinished title',
+    lineJa: '本の題名が、まだ決まりません。……君がつけてくれませんか。',
+    lineZh: '書的標題還沒決定。……可以請你取嗎？',
+    lineEn: 'The title is still undecided. ...Would you name it?',
+    emotion: 'blush',
+    options: [
+      { id: 'shion-daily-l4-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: '「夜の灯り」は、どうですか？', labelZh: '「夜の灯り（夜裡的燈）」怎麼樣？', labelEn: 'How about the lamp in the night?', replyJa: '……いいですね。では、その題で書きましょう。', replyZh: '……真好。那就用這個標題寫吧。', replyEn: '...That is lovely. Then I will write under that title.' },
+      { id: 'shion-daily-l4-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'シオンさんらしい題がいいと思います。', labelZh: '我覺得取有 Shion 風格的標題就好。', labelEn: 'I think a title that suits you is best.', replyJa: 'ふふ、では、もう少し考えてみますね。', replyZh: '呵呵，那我再想想。', replyEn: 'Hehe, then I will think a little more.' },
+      { id: 'shion-daily-l4-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '題名は、編集者が決めるものですよ。', labelZh: '標題是編輯決定的吧。', labelEn: 'The editor decides the title.', replyJa: '……そうですね。では、任せましょう。', replyZh: '……是啊。那就交給他們吧。', replyEn: '...Right. Then I will leave it to them.', tsukkomiZh: 'シオンは原稿の表紙を、裏返した。', tsukkomiEn: 'Shion turned the manuscript cover face down.' },
+    ],
+  },
+  {
+    id: 'shion-daily-l5-1', npcId: 'shion', level: 5,
+    topicZh: '兩個人的茶', topicEn: 'Tea for two',
+    lineJa: '今夜は、茶碗をふたつ出しました。……もう、ひとり分では足りないんです。',
+    lineZh: '今晚我拿了兩個茶碗。……已經，一份不夠了。',
+    lineEn: 'I set out two bowls tonight. ...One portion is no longer enough.',
+    emotion: 'blush',
+    options: [
+      { id: 'shion-daily-l5-1-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'じゃあ、これからは毎晩ふたつでお願いします。', labelZh: '那今後每晚都請準備兩個。', labelEn: 'Then please set out two every night from now on.', replyJa: '……はい。そのために、茶葉を増やしておきますね。', replyZh: '……好。為此我會多備一些茶葉。', replyEn: '...Yes. I will stock more tea leaves for that.' },
+      { id: 'shion-daily-l5-1-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'ふたつ並ぶと、温かく見えますね。', labelZh: '兩個並排，看起來很溫暖。', labelEn: 'Two side by side looks warm.', replyJa: 'ええ。茶碗も、さみしいのは嫌でしょうから。', replyZh: '是的。茶碗也不喜歡寂寞吧。', replyEn: 'Yes. Bowls dislike being lonely too.' },
+      { id: 'shion-daily-l5-1-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '茶碗は、ひとつで十分ですよ。', labelZh: '茶碗一個就夠了。', labelEn: 'One bowl is enough.', replyJa: '……そうですか。では、ひとつに戻しましょう。', replyZh: '……是嗎。那收回一個吧。', replyEn: '...I see. Then I will put one away.', tsukkomiZh: 'シオンは茶碗をひとつ、静かに下げた。', tsukkomiEn: 'Shion quietly took one bowl away.' },
+    ],
+  },
+  {
+    id: 'shion-daily-l5-2', npcId: 'shion', level: 5,
+    topicZh: '生活日文：これからも', topicEn: 'Everyday Japanese: korekara mo',
+    lineJa: '「これからも」って、未来の話ですよね。……君と使いたい言葉です。',
+    lineZh: '「これからも（今後也）」是關於未来的話吧。……我想和你一起用的詞。',
+    lineEn: 'Korekara mo is about the future. ...It is a phrase I want to use with you.',
+    emotion: 'blush',
+    options: [
+      { id: 'shion-daily-l5-2-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'これからも、よろしくお願いします。', labelZh: '今後也請多指教。', labelEn: 'Please stay with me from now on.', replyJa: '……はい。これからも、ずっと。', replyZh: '……好。今後也，一直。', replyEn: '...Yes. From now on, always.' },
+      { id: 'shion-daily-l5-2-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'いい言葉ですね。私も使います。', labelZh: '好話呢。我也會用。', labelEn: 'A good phrase. I will use it too.', replyJa: 'ふふ、では、ふたりで使っていきましょう。', replyZh: '呵呵，那我們兩個人一起用吧。', replyEn: 'Hehe, then let us both use it.' },
+      { id: 'shion-daily-l5-2-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: 'これからのことは、わかりませんからね。', labelZh: '今後的事，誰也不知道。', labelEn: 'No one knows the future.', replyJa: '……そうですね。では、今夜だけを大事にします。', replyZh: '……是啊。那我只珍惜今晚。', replyEn: '...Right. Then I will treasure only tonight.', tsukkomiZh: 'シオンは茶を一口含み、静かに目を閉じた。', tsukkomiEn: 'Shion took a sip of tea and quietly closed his eyes.' },
+    ],
+  },
+  {
+    id: 'shion-daily-l5-3', npcId: 'shion', level: 5,
+    topicZh: '長椅的約定', topicEn: 'A promise on the bench',
+    lineJa: 'この長椅、君の席にしておきました。……毎晩、隣で待っていますね。',
+    lineZh: '這張長椅，我留給你了。……每晚，我會在旁邊等你。',
+    lineEn: 'I have kept this bench for you. ...I will wait beside it every night.',
+    emotion: 'blush',
+    options: [
+      { id: 'shion-daily-l5-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'じゃあ、毎晩来ます。待っていてください。', labelZh: '那我每晚都來。請等著我。', labelEn: 'Then I will come every night. Please wait for me.', replyJa: '……はい。灯りを点けて、待っています。', replyZh: '……好。我會點著燈等你。', replyEn: '...Yes. I will light the lamp and wait.' },
+      { id: 'shion-daily-l5-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'その席、ありがたく使わせてもらいます。', labelZh: '那個位子，我就恭敬不如從命了。', labelEn: 'I will gratefully use that seat.', replyJa: 'どうぞ。……少し冷えるので、毛布も用意しますね。', replyZh: '請。……會有點冷，我也準備毯子。', replyEn: 'Please. ...It gets chilly, so I will prepare a blanket.' },
+      { id: 'shion-daily-l5-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '毎晩は、来られないかもしれません。', labelZh: '每晚的話，也許來不了。', labelEn: 'I might not be able to come every night.', replyJa: '……構いませんよ。来られる夜を、待っています。', replyZh: '……沒關係。我會等你能來的夜晚。', replyEn: '...That is fine. I will wait for the nights you can come.', tsukkomiZh: 'シオンは長椅の端を、そっと手で払った。', tsukkomiEn: 'Shion gently brushed the edge of the bench with his hand.' },
     ],
   },
 ];

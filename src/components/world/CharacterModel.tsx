@@ -27,6 +27,7 @@ import {
 } from '../avatar/ChibiHeadAndHair';
 import { createHeadgearMesh } from '../avatar/headgearFactory';
 import { createHandProp } from '../avatar/handProps';
+import { KeepsakeAttachment } from './keepsakeModels';
 import type { OkinawaHandPropId } from '../../data/okinawa';
 
 export const HAIR_COLOR_HEX: Record<CharacterHairColor, string> = {
@@ -410,6 +411,8 @@ function ChibiBody({
   heldFood,
   tasteKey,
   handProp,
+  moving = false,
+  movingRef,
   handAnchorsRef,
   battleStance = false,
   rightArmLiftRef,
@@ -420,6 +423,8 @@ function ChibiBody({
   heldFood: YataiFoodId | null;
   tasteKey: number;
   handProp: OkinawaHandPropId | null;
+  moving?: boolean;
+  movingRef?: React.MutableRefObject<{ moving: boolean }>;
   handAnchorsRef?: React.MutableRefObject<CheerHandAnchors | null>;
   battleStance?: boolean;
   rightArmLiftRef?: React.MutableRefObject<number>;
@@ -619,6 +624,14 @@ function ChibiBody({
     {handPropObject && <group ref={handPropRef}>
       <primitive object={handPropObject} />
     </group>}
+    <KeepsakeAttachment
+      keepsakeId={appearance.equippedKeepsake ?? null}
+      isMoving={moving}
+      movingRef={movingRef}
+      headCenter={[headCenter.x, headCenter.y, headCenter.z]}
+      headRadius={headRadius}
+      bodyHeight={height}
+    />
   </>;
 }
 
@@ -870,7 +883,7 @@ export default function CharacterModel({
   return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
     <group ref={inner}>
       <Suspense fallback={null}>
-        <ChibiBody appearance={appearance} hairColor={hairColor} pose={pose} heldFood={heldFood} handProp={handProp} tasteKey={tasteKey} handAnchorsRef={localCheerHands} battleStance={battleStance} rightArmLiftRef={rightArmLiftRef} />
+        <ChibiBody appearance={appearance} hairColor={hairColor} pose={pose} heldFood={heldFood} handProp={handProp} tasteKey={tasteKey} moving={moving} movingRef={stateRef} handAnchorsRef={localCheerHands} battleStance={battleStance} rightArmLiftRef={rightArmLiftRef} />
       </Suspense>
     </group>
     {showPet && appearance.pet !== 'none' && <PetCompanion pet={appearance.pet} />}

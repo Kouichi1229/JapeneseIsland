@@ -1414,3 +1414,170 @@
   .love-heart-script { max-height: 56vh; }
   .love-heart-line { font-size: 13px; line-height: 1.6; }
 }
+
+/* ── 定情信物：衣櫃裝飾品卡片與 Lv.5 獲得彈窗 ───────────────────────── */
+
+.keepsake-card-emoji {
+  background: radial-gradient(circle at 50% 35%, #fffaf1 0%, #ffe9ef 62%, #f6d9e2 100%);
+  line-height: 1;
+}
+
+.keepsake-reward-backdrop {
+  z-index: 78;
+}
+
+.keepsake-reward-card {
+  position: relative;
+  width: min(420px, 100%);
+  padding: 22px 20px 18px;
+  border: 2px solid #f2c6d4;
+  border-radius: 26px;
+  background: linear-gradient(160deg, #fffaf3 0%, #ffe6ee 60%, #ffd9e6 100%);
+  box-shadow: 0 26px 70px rgba(30, 16, 28, .45);
+  color: #4a3038;
+  text-align: center;
+  animation: keepsake-reward-pop .34s ease-out;
+}
+
+.keepsake-reward-card.is-night {
+  border-color: #6d5bd0;
+  background: linear-gradient(160deg, #2b2748 0%, #3a2f5c 60%, #4a3a72 100%);
+  color: #f4eeff;
+}
+
+@keyframes keepsake-reward-pop {
+  from { opacity: 0; transform: translateY(14px) scale(.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.keepsake-reward-eyebrow {
+  margin: 0 0 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: #c2456a;
+}
+
+.keepsake-reward-card.is-night .keepsake-reward-eyebrow {
+  color: #c9b6ff;
+}
+
+.keepsake-reward-card h3 {
+  margin: 2px 0 10px;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.keepsake-reward-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 108px;
+  height: 108px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #ffffff 0%, #ffe4ee 58%, #f7c9da 100%);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .7), 0 10px 24px rgba(190, 90, 120, .28);
+}
+
+.keepsake-reward-card.is-night .keepsake-reward-visual {
+  background: radial-gradient(circle at 50% 40%, #4b4276 0%, #3a2f5c 60%, #2a2344 100%);
+  box-shadow: inset 0 0 0 3px rgba(160, 140, 230, .45), 0 10px 26px rgba(20, 10, 40, .5);
+}
+
+.keepsake-reward-emoji {
+  font-size: 46px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 8px rgba(120, 60, 80, .28));
+}
+
+.keepsake-reward-shine {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px dashed rgba(230, 150, 180, .55);
+  animation: keepsake-reward-spin 9s linear infinite;
+}
+
+@keyframes keepsake-reward-spin {
+  to { transform: rotate(360deg); }
+}
+
+.keepsake-reward-name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.keepsake-reward-owner {
+  margin: 2px 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: .72;
+}
+
+.keepsake-reward-desc {
+  margin: 0 auto 8px;
+  max-width: 30ch;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.keepsake-reward-note {
+  margin: 0 0 14px;
+  font-size: 11px;
+  line-height: 1.55;
+  opacity: .78;
+}
+
+.keepsake-reward-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.keepsake-reward-equip,
+.keepsake-reward-later {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+
+.keepsake-reward-equip {
+  border: none;
+  background: linear-gradient(135deg, #ff8fab 0%, #e2557f 100%);
+  color: #fff8fb;
+  box-shadow: 0 8px 18px rgba(200, 70, 110, .35);
+}
+
+.keepsake-reward-later {
+  border: 1.5px solid rgba(120, 80, 95, .28);
+  background: rgba(255, 255, 255, .7);
+  color: inherit;
+}
+
+.keepsake-reward-card.is-night .keepsake-reward-later {
+  border-color: rgba(200, 180, 255, .35);
+  background: rgba(255, 255, 255, .1);
+}
+
+.keepsake-reward-equip:hover,
+.keepsake-reward-later:hover {
+  transform: translateY(-1px);
+}
+
+@media (max-width: 480px) {
+  .keepsake-reward-card { padding: 18px 14px 14px; }
+  .keepsake-reward-visual { width: 88px; height: 88px; }
+  .keepsake-reward-emoji { font-size: 38px; }
+}

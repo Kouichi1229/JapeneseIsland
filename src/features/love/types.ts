@@ -3,7 +3,8 @@
  *
  * 好感度以 0～100 儲存，換算成《牧場物語》式五階親密度 Lv.1～Lv.5；
  * 每位 NPC 每天最多 3 次對話（`talksUsedToday` 於跨日時歸零）。
- * 舊存檔缺少 `viewedHeartEventIds`／`recentDailyChatIds` 時由正規化補上空陣列。
+ * 舊存檔缺少 `viewedHeartEventIds`／`recentDailyChatIds`／`unlockedKeepsakes` 時，
+ * 由正規化補上空陣列，既有好感度與收藏完全不受影響。
  */
 
 export const LOVE_NPC_IDS = ['haru', 'momo', 'ren', 'kotoha', 'shion', 'reina'] as const;
@@ -65,6 +66,8 @@ export type LoveSaveState = {
   omikuji: LoveOmikujiRecord | null;
   /** 是否已跑完初次見面自我介紹；舊存檔缺這個欄位時全部視為尚未見面。 */
   metCharacters: Record<LoveNpcId, boolean>;
+  /** Lv.5 告白事件解鎖的定情信物；舊存檔缺這個欄位時視為尚未取得任何信物。 */
+  unlockedKeepsakes: LoveNpcId[];
 };
 
 /** 主人翁稱呼後綴；空字串代表直接叫名字。 */

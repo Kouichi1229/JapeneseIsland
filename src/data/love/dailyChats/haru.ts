@@ -1,5 +1,5 @@
 /**
- * haru 的 Lv.1／Lv.2 日常閒聊各三組（純資料）。
+ * ハル 的 Lv.1～Lv.5 日常閒聊各三組（純資料）。
  * 型別與全島彙整見 `../dailyChats.ts`。
  */
 import type { LoveDailyChat } from '../dailyChats';
@@ -81,6 +81,123 @@ export const HARU_DAILY_CHATS: LoveDailyChat[] = [
       { id: 'haru-daily-l2-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'ぜひ一緒に歩きたいです。夕日がきれいな時間ですもんね。', labelZh: '很想一起走。現在正是夕陽最美的時間呢。', labelEn: 'I would love to walk with you. The sunset is beautiful right now.', replyJa: 'うれしい…じゃあ、少し遠回りして、花畑のほうまで行こうか。', replyZh: '好開心……那我們稍微繞遠路，走到花田那邊吧。', replyEn: 'I am happy... then let us take a detour toward the flower field.' },
       { id: 'haru-daily-l2-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'いいですね。少しだけなら。', labelZh: '好啊，稍微走一下的話。', labelEn: 'Sounds good. Just for a little while.', replyJa: 'うん、少しだけでも嬉しいよ。', replyZh: '嗯，就算只有一下下我也很開心。', replyEn: 'Yes, even a little while makes me happy.' },
       { id: 'haru-daily-l2-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '閉店作業、一人でやってください。', labelZh: '打烊工作請你自己做吧。', labelEn: 'Please handle the closing work by yourself.', replyJa: 'あ…うん、そうだよね。ごめん、急に。', replyZh: '啊……嗯，也是啦。抱歉，突然約你。', replyEn: 'Oh... right. Sorry for asking so suddenly.', tsukkomiZh: 'ハル默默收起圍裙：「我是想約你散步，不是找免費工讀生啊…」', tsukkomiEn: 'Haru quietly folds his apron: "I was asking you for a walk, not hiring free help..."' },
+    ],
+  },
+  {
+    id: 'haru-daily-l3-1', npcId: 'haru', level: 3,
+    topicZh: '雨天的空店', topicEn: 'An empty shop on a rainy day',
+    lineJa: '雨だと、お客さんが来ないんだ。……{playerName}、よかったら、少しゆっくりしていかない？',
+    lineZh: '下雨就沒有客人。……{playerName}，要不要稍微多待一會？',
+    lineEn: 'Nobody comes when it rains. ...{playerName}, would you like to stay a little longer?',
+    emotion: 'blush',
+    options: [
+      { id: 'haru-daily-l3-1-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'じゃあ、雨が止むまでいさせてください。', labelZh: '那我就待到雨停吧。', labelEn: 'Then let me stay until the rain stops.', replyJa: 'ふふ、嬉しいな。じゃあ、雨の日は君の席を作っておくね。', replyZh: '呵呵，好開心。那雨天我就為你留個位子。', replyEn: 'Hehe, I am glad. Then I will keep a seat for you on rainy days.' },
+      { id: 'haru-daily-l3-1-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '雨の音、けっこう好きです。', labelZh: '雨聲，我挺喜歡的。', labelEn: 'I quite like the sound of rain.', replyJa: 'わかる。この店の雨音、ちょっと特別なんだ。', replyZh: '我懂。這家店的雨聲，有點特別。', replyEn: 'I get it. The rain here sounds a little special.' },
+      { id: 'haru-daily-l3-1-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '雨の日は、休みにしたらいいんじゃないですか？', labelZh: '下雨天乾脆休息不就好了？', labelEn: 'Why not just close on rainy days?', replyJa: '……そうだね。休みにしようかな。', replyZh: '……也是。那就休息吧。', replyEn: '...Right. Maybe I will close.', tsukkomiZh: 'ハルは窓の外を見たまま、静かに布巾を畳んだ。', tsukkomiEn: 'Haru kept looking out the window and quietly folded the cloth.' },
+    ],
+  },
+  {
+    id: 'haru-daily-l3-2', npcId: 'haru', level: 3,
+    topicZh: '生活日文：あいまい', topicEn: 'Everyday Japanese: aimai',
+    lineJa: '「あいまい」って言葉、知ってる？　コーヒーの好みにも、大事なんだよ。',
+    lineZh: '你知道「あいまい（曖昧）」這個詞嗎？對咖啡的喜好也很重要喔。',
+    lineEn: 'Do you know the word aimai? It matters for coffee preferences too.',
+    emotion: 'normal',
+    options: [
+      { id: 'haru-daily-l3-2-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'あいまいより、はっきり言います。ハルさんと話すのが好きです。', labelZh: '比起曖昧，我會說清楚。我喜歡和 Haru 說話。', labelEn: 'Rather than vague, I will say it clearly: I like talking with you.', replyJa: '……はっきり言われて、心臓に悪いな。でも、嬉しい。', replyZh: '……被你說得這麼清楚，心臟有點受不了。不過，很開心。', replyEn: '...Hearing it so clearly is bad for my heart. But I am glad.' },
+      { id: 'haru-daily-l3-2-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'あいまいな味も、悪くないですね。', labelZh: '曖昧的味道，也不錯呢。', labelEn: 'A vague taste is not bad either.', replyJa: 'そうでしょ。余韻がある味、僕は好きだよ。', replyZh: '對吧。有餘韻的味道，我喜歡。', replyEn: 'Right? I like flavors with a lingering note.' },
+      { id: 'haru-daily-l3-2-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: 'あいまいな人は、ちょっと苦手です。', labelZh: '我對曖昧的人有點不擅長。', labelEn: 'I am not good with vague people.', replyJa: '……気をつけるね。ごめん。', replyZh: '……我會注意。抱歉。', replyEn: '...I will be careful. Sorry.', tsukkomiZh: 'ハルはカップを拭く手を、いつもよりゆっくり動かした。', tsukkomiEn: 'Haru wiped the cup a little more slowly than usual.' },
+    ],
+  },
+  {
+    id: 'haru-daily-l3-3', npcId: 'haru', level: 3,
+    topicZh: '圍裙口袋的糖', topicEn: 'The candy in his apron pocket',
+    lineJa: 'ねえ、エプロンのポケット、開けてみて。……君の好きな飴、入れてあるの。',
+    lineZh: '欸，打開圍裙的口袋看看。……我放了你喜歡的糖。',
+    lineEn: 'Hey, open my apron pocket. ...I put your favorite candy in there.',
+    emotion: 'blush',
+    options: [
+      { id: 'haru-daily-l3-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'いつも入れてくれてるんですか？　嬉しいです。', labelZh: '你一直都放著嗎？好開心。', labelEn: 'You always keep some in there? I am happy.', replyJa: 'うん。君が来た日は、ひとつ減ってるんだ。', replyZh: '嗯。你來的日子，就會少一顆。', replyEn: 'Yes. On the days you come, one is gone.' },
+      { id: 'haru-daily-l3-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'ありがとうございます。いただきます。', labelZh: '謝謝你，我收下了。', labelEn: 'Thank you. I will take one.', replyJa: 'どうぞ。次は、違う味も入れておくね。', replyZh: '請。下次我會放別的口味。', replyEn: 'Go ahead. Next time I will add another flavor.' },
+      { id: 'haru-daily-l3-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '飴より、コーヒーが飲みたいです。', labelZh: '比起糖，我更想喝咖啡。', labelEn: 'I would rather have coffee than candy.', replyJa: 'あ、そっか。じゃあ、すぐ淹れるね。', replyZh: '啊，這樣啊。那我馬上泡。', replyEn: 'Ah, right. Then let me brew one right away.', tsukkomiZh: 'ハルは飴をポケットに戻し、豆を量り始めた。', tsukkomiEn: 'Haru put the candy back in his pocket and started weighing beans.' },
+    ],
+  },
+  {
+    id: 'haru-daily-l4-1', npcId: 'haru', level: 4,
+    topicZh: '打烊後的第二杯', topicEn: 'The second cup after closing',
+    lineJa: '閉店後にね、いつも一人でコーヒーを飲むんだ。……今日は、隣にいてくれる？',
+    lineZh: '打烊後我總會一個人喝咖啡。……今天，可以坐在我旁邊嗎？',
+    lineEn: 'After closing, I always drink coffee alone. ...Will you sit beside me today?',
+    emotion: 'blush',
+    options: [
+      { id: 'haru-daily-l4-1-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: '隣にいます。二人で飲むコーヒー、きっと美味しいです。', labelZh: '我會坐在旁邊。兩個人喝的咖啡，一定更好喝。', labelEn: 'I will sit beside you. Coffee for two will surely taste better.', replyJa: '……そうだね。今日のコーヒー、ちょっと濃いめに淹れるよ。', replyZh: '……是啊。今天的咖啡，我泡濃一點。', replyEn: '...Yes. I will brew today a little stronger.' },
+      { id: 'haru-daily-l4-1-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '一人の時間も、大事ですよね。', labelZh: '一個人的時間也很重要呢。', labelEn: 'Time alone matters too.', replyJa: 'うん。でも、今日は君がいるから、いいんだ。', replyZh: '嗯。不過今天有你在，就很好。', replyEn: 'Yes. But today you are here, so it is fine.' },
+      { id: 'haru-daily-l4-1-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '一人のほうが気楽ですよね。', labelZh: '一個人比較輕鬆吧。', labelEn: 'Being alone is easier, right?', replyJa: '……そうかもね。じゃあ、今日は一人で飲むよ。', replyZh: '……也許吧。那我今天一個人喝。', replyEn: '...Maybe. Then I will drink alone today.', tsukkomiZh: 'ハルは自分のカップだけを用意し、静かに豆を挽いた。', tsukkomiEn: 'Haru prepared only his own cup and quietly ground the beans.' },
+    ],
+  },
+  {
+    id: 'haru-daily-l4-2', npcId: 'haru', level: 4,
+    topicZh: '生活日文：特別扱い', topicEn: 'Everyday Japanese: tokubetsu atsukai',
+    lineJa: '「特別扱い」って、日本語で言える？　……僕は、君にだけしてるんだけど。',
+    lineZh: '「特別扱い（特別對待）」用日文會說嗎？……我只對你這樣做。',
+    lineEn: 'Can you say tokubetsu atsukai in Japanese? ...I only do it for you.',
+    emotion: 'blush',
+    options: [
+      { id: 'haru-daily-l4-2-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: '特別扱い、嬉しいです。私も、ハルさんだけ特別です。', labelZh: '被你特別對待，我很開心。我也只對 Haru 特別。', labelEn: 'I am glad to be treated specially. You are the only one special to me too.', replyJa: '……それ、ずるいよ。顔、赤くなっちゃう。', replyZh: '……那樣太犯規了。臉都紅了。', replyEn: '...That is unfair. My face is turning red.' },
+      { id: 'haru-daily-l4-2-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '特別扱い、覚えました。', labelZh: '「特別扱い」，我記住了。', labelEn: 'I memorized tokubetsu atsukai.', replyJa: 'ふふ、じゃあ、今日から使ってみて。', replyZh: '呵呵，那從今天開始用用看。', replyEn: 'Hehe, then try using it from today.' },
+      { id: 'haru-daily-l4-2-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '特別扱いって、ずるいですよね。', labelZh: '特別對待，有點不公平吧。', labelEn: 'Special treatment feels unfair.', replyJa: '……そうだね。気をつけるよ。', replyZh: '……也是。我會注意。', replyEn: '...Right. I will be careful.', tsukkomiZh: 'ハルは笑顔を作り直し、他の客のカップを洗い始めた。', tsukkomiEn: 'Haru rebuilt his smile and began washing other customers cups.' },
+    ],
+  },
+  {
+    id: 'haru-daily-l4-3', npcId: 'haru', level: 4,
+    topicZh: '奶奶的舊照片', topicEn: 'His grandmother old photo',
+    lineJa: 'これ、祖母と撮った写真。……君に見せたら、なんだか落ち着いたんだ。',
+    lineZh: '這是我和奶奶拍的照片。……給你看之後，我不知為何就安心了。',
+    lineEn: 'This is a photo with my grandmother. ...Showing it to you made me feel calm.',
+    emotion: 'normal',
+    options: [
+      { id: 'haru-daily-l4-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'とても優しい顔をしてますね。その顔、今のハルさんと一緒です。', labelZh: '她的表情很溫柔。和現在的 Haru 一樣。', labelEn: 'She looks so gentle. The same as you now.', replyJa: '……ありがとう。そう言ってもらえると、自信になるよ。', replyZh: '……謝謝。被這樣說，我會有自信。', replyEn: '...Thank you. Hearing that gives me confidence.' },
+      { id: 'haru-daily-l4-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '写真、大事にしているんですね。', labelZh: '你很珍惜這張照片呢。', labelEn: 'You treasure this photo.', replyJa: 'うん。この店を続ける理由のひとつなんだ。', replyZh: '嗯。這是繼續開店的理由之一。', replyEn: 'Yes. It is one reason I keep this shop going.' },
+      { id: 'haru-daily-l4-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '古い写真は、ちょっと暗いですね。', labelZh: '舊照片有點暗呢。', labelEn: 'Old photos are a bit dark.', replyJa: '……そうだね。古いからね。', replyZh: '……是啊。畢竟舊了。', replyEn: '...Yeah. It is old.', tsukkomiZh: 'ハルは写真をそっと財布に戻した。', tsukkomiEn: 'Haru slipped the photo back into his wallet.' },
+    ],
+  },
+  {
+    id: 'haru-daily-l5-1', npcId: 'haru', level: 5,
+    topicZh: '情侶座位', topicEn: 'The couples seat',
+    lineJa: '窓際の席、これからは「君の席」って呼んでいい？　……もう、そう決めてるけど。',
+    lineZh: '窗邊的位子，今後可以叫「你的位子」嗎？……雖然我已經這麼決定了。',
+    lineEn: 'May I call the window seat your seat from now on? ...I already decided, though.',
+    emotion: 'blush',
+    options: [
+      { id: 'haru-daily-l5-1-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'じゃあ、私は「ハルさんの隣」って呼びますね。', labelZh: '那我就叫它「Haru 的身邊」吧。', labelEn: 'Then I will call it beside you.', replyJa: '……それ、ずるい。もう、ずっとそこにいてよ。', replyZh: '……那太犯規了。以後就一直坐在那裡吧。', replyEn: '...That is unfair. Then stay there forever.' },
+      { id: 'haru-daily-l5-1-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '嬉しいです。窓際、好きですから。', labelZh: '好開心。我很喜歡窗邊。', labelEn: 'I am happy. I like the window seat.', replyJa: 'ふふ、知ってたよ。いつもそこに座ってるもんね。', replyZh: '呵呵，我知道。你總是坐在那裡。', replyEn: 'Hehe, I knew. You always sit there.' },
+      { id: 'haru-daily-l5-1-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '席の名前は、べつにいいんじゃないですか。', labelZh: '位子的名字，不取也無所謂吧。', labelEn: 'The seat does not really need a name.', replyJa: '……そうだね。席は、席だもんね。', replyZh: '……也是。位子就是位子。', replyEn: '...Right. A seat is a seat.', tsukkomiZh: 'ハルは窓際の椅子を、そっと元の位置に戻した。', tsukkomiEn: 'Haru quietly pushed the window chair back into place.' },
+    ],
+  },
+  {
+    id: 'haru-daily-l5-2', npcId: 'haru', level: 5,
+    topicZh: '生活日文：ずっと一緒に', topicEn: 'Everyday Japanese: zutto issho ni',
+    lineJa: '「ずっと一緒に」って、日本語で言ってみて。……僕も、同じことを言いたいから。',
+    lineZh: '用日文說說「ずっと一緒に（一直在一起）」看看。……因為我也想說同一句話。',
+    lineEn: 'Try saying zutto issho ni in Japanese. ...Because I want to say the same thing.',
+    emotion: 'blush',
+    options: [
+      { id: 'haru-daily-l5-2-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'ずっと一緒に、いてください。', labelZh: '請一直和我在一起。', labelEn: 'Please stay with me always.', replyJa: '……うん。ずっと一緒に。コーヒーも、花も、全部一緒に。', replyZh: '……嗯。一直在一起。咖啡、花，全部都一起。', replyEn: '...Yes. Always together. Coffee, flowers, all of it.' },
+      { id: 'haru-daily-l5-2-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'ずっと一緒に。……言えました。', labelZh: 'ずっと一緒に。……我說出來了。', labelEn: 'Zutto issho ni. ...I said it.', replyJa: 'はなまる。じゃあ、もう一回だけ聞かせて。', replyZh: '滿分。那再讓我聽一次。', replyEn: 'Perfect score. Then let me hear it once more.' },
+      { id: 'haru-daily-l5-2-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: 'ずっと、は約束できないですけどね。', labelZh: '「一直」這種事，無法保證吧。', labelEn: 'I cannot promise forever, though.', replyJa: '……そうだね。約束は、できないよね。', replyZh: '……是啊。承諾這種事，做不到呢。', replyEn: '...Right. Promises cannot be made.', tsukkomiZh: 'ハルはカップを置いて、窓の外の花畑を見ていた。', tsukkomiEn: 'Haru set down his cup and looked at the flower field outside.' },
+    ],
+  },
+  {
+    id: 'haru-daily-l5-3', npcId: 'haru', level: 5,
+    topicZh: '每天的第一杯', topicEn: 'The first cup of every day',
+    lineJa: '明日の朝、君の分の豆を挽いておくね。……毎朝、そうしていたいんだ。',
+    lineZh: '明天早上，我會先磨好你的豆子。……我想每天早上都這樣。',
+    lineEn: 'Tomorrow morning I will grind beans for you. ...I want to do that every morning.',
+    emotion: 'blush',
+    options: [
+      { id: 'haru-daily-l5-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'じゃあ、毎朝ここで待ち合わせましょう。', labelZh: '那我們每天早上在這裡碰面吧。', labelEn: 'Then let us meet here every morning.', replyJa: '……うん。僕、早起きするのが楽しみになったよ。', replyZh: '……嗯。我開始期待早起了。', replyEn: '...Yes. I have started looking forward to waking early.' },
+      { id: 'haru-daily-l5-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '朝は、少し苦手なんですけどね。', labelZh: '早上我其實有點不擅長。', labelEn: 'I am not great at mornings, though.', replyJa: 'ふふ、じゃあ、豆の香りで起こしてあげる。', replyZh: '呵呵，那我就用豆子的香氣叫醒你。', replyEn: 'Hehe, then I will wake you with the smell of beans.' },
+      { id: 'haru-daily-l5-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '毎朝は、ちょっと大変じゃないですか。', labelZh: '每天早上，不會有點辛苦嗎？', labelEn: 'Every morning sounds like a lot of work.', replyJa: '……そうだね。無理しない範囲でやるよ。', replyZh: '……也是。我會在不勉強的範圍內做。', replyEn: '...Right. I will do it as far as I can without strain.', tsukkomiZh: 'ハルはミルの蓋を閉じ、静かに棚へ戻した。', tsukkomiEn: 'Haru closed the mill lid and quietly put it back on the shelf.' },
     ],
   },
 ];

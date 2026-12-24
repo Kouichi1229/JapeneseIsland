@@ -26,16 +26,23 @@ class MemoryStorage implements LoveStorageLike {
 }
 
 describe('分階日常聊天資料', () => {
-  it('六位角色 Lv.1／Lv.2 各三組，全島共 36 組且 ID 不重複', () => {
-    assert.equal(LOVE_DAILY_CHATS.length, 36);
+  it('六位角色 Lv.1～Lv.5 各三組，全島共 90 組且 ID 不重複', () => {
+    assert.equal(LOVE_DAILY_CHATS.length, 90);
     const ids = new Set(LOVE_DAILY_CHATS.map((chat) => chat.id));
-    assert.equal(ids.size, 36);
+    assert.equal(ids.size, 90);
     for (const npcId of LOVE_NPC_IDS) {
       const chats = loveDailyChatsFor(npcId);
-      assert.equal(chats.length, 6, `${npcId} 不是 6 組`);
-      assert.equal(chats.filter((chat) => chat.level === 1).length, 3, `${npcId} Lv.1 不是 3 組`);
-      assert.equal(chats.filter((chat) => chat.level === 2).length, 3, `${npcId} Lv.2 不是 3 組`);
+      assert.equal(chats.length, 15, `${npcId} 不是 15 組`);
+      for (const level of [1, 2, 3, 4, 5] as const) {
+        assert.equal(chats.filter((chat) => chat.level === level).length, 3, `${npcId} Lv.${level} 不是 3 組`);
+      }
     }
+  });
+
+  it('Lv.3～Lv.5 的日常聊天會隨好感度升階解鎖', () => {
+    assert.equal(loveDailyChatsFor('haru', 3).length, 9);
+    assert.equal(loveDailyChatsFor('haru', 4).length, 12);
+    assert.equal(loveDailyChatsFor('haru', 5).length, 15);
   });
 
   it('每組固定 3 選 1：+15／+5／-5，踩雷附角色專屬吐槽', () => {

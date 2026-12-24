@@ -23,7 +23,7 @@ import {
 import { stopLoveVoice } from '../../../features/love/audio/loveVoicePlayer';
 import { bindLoveAudioVisibilityGuard } from '../../../features/love/audio/loveVisibilityGuard';
 import { useBgm } from '../../audio/bgmContext';
-import type { LoveNameSuffix } from '../../../features/love/types';
+import type { LoveNameSuffix, LoveNpcId } from '../../../features/love/types';
 import { canvasGl, LOVE_CANVAS_DPR } from '../../../utils/canvasQuality';
 import { guardWebGLContext } from '../../../utils/threeResources';
 import { usePageHidden } from '../../../hooks/usePageVisibility';
@@ -42,6 +42,7 @@ import LoveOmikujiModal from './LoveOmikujiModal';
 import PlayerNameCardModal from './PlayerNameCardModal';
 import LoveVoiceCredit from './LoveVoiceCredit';
 import HeartEventCutscene from './HeartEventCutscene';
+import KeepsakeRewardModal from './KeepsakeRewardModal';
 import { LOVE_SPAWN } from './loveLayout';
 
 type LoveIslandSandboxProps = {
@@ -57,12 +58,14 @@ type LoveIslandSandboxProps = {
   onNpcMessage?: (message: string) => void;
   onRecordMistake?: (quizId: string) => void;
   onOpenWardrobe?: () => void;
+  /** 告白事件後「立刻戴上」定情信物：寫入外觀存檔並套用到全島角色。 */
+  onEquipKeepsake?: (keepsakeId: LoveNpcId | null) => void;
 };
 
 export default function LoveIslandSandbox({
   island, theme, appearance, modalOpen, mobile = false,
   purchasedSouvenirIds = [], okinawaSouvenirIds = [],
-  onBack, onSetTheme, onNpcMessage, onRecordMistake, onOpenWardrobe,
+  onBack, onSetTheme, onNpcMessage, onRecordMistake, onOpenWardrobe, onEquipKeepsake,
 }: LoveIslandSandboxProps) {
   const night = theme === 'night';
   const { t, locale } = useI18n();
@@ -88,10 +91,11 @@ export default function LoveIslandSandbox({
   const [specialSignals, setSpecialSignals] = useState<Record<string, number>>({});
   const [greetSignals, setGreetSignals] = useState<Record<string, number>>({});
   const [activeHeartEvent, setActiveHeartEvent] = useState<LoveHeartEvent | null>(null);
+  const [keepsakeReward, setKeepsakeReward] = useState<LoveNpcId | null>(null);
   const heartRestoreRef = useRef({ theme, x: LOVE_SPAWN[0], z: LOVE_SPAWN[1] });
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const teleportKey = useRef(0);
-  const frozen = modalOpen || radarOpen || omikujiOpen || Boolean(selectedNpc) || bottleIndex !== null || profileModalOpen;
+  const frozen = modalOpen || radarOpen || omikujiOpen || Boolean(selectedNpc) || bottleIndex !== null || profileModalOpen || keepsakeReward !== null;
   // 心動劇場進行中仍要即時渲染 3D 實景，只暫停玩家操作與鏡頭跟隨。
   const paused = frozen || Boolean(activeHeartEvent);
 
@@ -199,10 +203,19 @@ export default function LoveIslandSandbox({
     const event = activeHeartEvent;
     if (!event) return;
     love.markHeartEventViewed(event.npcId, event.id);
+    // Lv.5 告白事件結束：正式解鎖定情信物，並跳出「獲得定情信物」祝賀彈窗。
+    if (event.rewardKeepsake && love.unlockKeepsake(event.rewardKeepsake)) {
+      setKeepsakeReward(event.rewardKeepsake);
+    }
     onSetTheme(heartRestoreRef.current.theme);
     handleTeleport(heartRestoreRef.current.x, heartRestoreRef.current.z, t('返回探索位置'));
     setActiveHeartEvent(null);
   }, [activeHeartEvent, handleTeleport, love, onSetTheme, t]);
+
+  const handleEquipKeepsakeNow = useCallback(() => {
+    if (keepsakeReward) onEquipKeepsake?.(keepsakeReward);
+    setKeepsakeReward(null);
+  }, [keepsakeReward, onEquipKeepsake]);
 
   const toggleTheme = () => {
     playUiClick();
@@ -349,6 +362,13 @@ export default function LoveIslandSandbox({
         </div>
       </section>
     </div>}
+    {keepsakeReward && <KeepsakeRewardModal
+      keepsakeId={keepsakeReward}
+      npcName={LOVE_NPC_BY_ID.get(keepsakeReward)?.name ?? ''}
+      night={night}
+      onEquipNow={handleEquipKeepsakeNow}
+      onClose={() => setKeepsakeReward(null)}
+    />}
     {activeHeartEvent && LOVE_NPC_BY_ID.get(activeHeartEvent.npcId) && <HeartEventCutscene
       key={activeHeartEvent.id}
       event={activeHeartEvent}
