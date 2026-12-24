@@ -2,10 +2,23 @@
 
 import { useMemo } from 'react';
 import { LOVE_BRIDGES } from '../../../data/love/island';
-import { Bench, FlowerPatch, SakuraTree, ShrubCluster, VintageStreetLamp, WoodenFence } from './lovePropsCore';
+import { Bench, FlowerPatch, LoveStreetLamps, SakuraTree, ShrubCluster, WoodenFence } from './lovePropsCore';
 import { BookstoreTownhouse, CanalBridge, CanalWater, LanternCanopy, YataiStall } from './lovePropsMarket';
 import { AudienceBenches, BayWater, StarStage } from './lovePropsStage';
 import { loveCanalPointAt } from './loveLayout';
+
+type Lamp = { position: [number, number, number]; scale?: number };
+
+const MARKET_LAMPS: Lamp[] = [
+  { position: [45.5, 0, 26], scale: 0.95 },
+  { position: [45.5, 0, 15], scale: 0.95 },
+  { position: [45.5, 0, 2], scale: 0.95 },
+  { position: [28, 0, -4], scale: 0.95 },
+];
+const STAGE_LAMPS: Lamp[] = [
+  { position: [27, 0.5, -18], scale: 0.92 },
+  { position: [49, 0.5, -18], scale: 0.92 },
+];
 
 export function LoveMarketZone({ night }: { night: boolean }) {
   const bridges = useMemo(() => LOVE_BRIDGES.map((t) => {
@@ -32,10 +45,7 @@ export function LoveMarketZone({ night }: { night: boolean }) {
     <SakuraTree position={[56, 0, 16]} scale={1.3} night={night} />
     <SakuraTree position={[56, 0, -4]} scale={1.2} night={night} />
     <SakuraTree position={[24.5, 0, 32]} scale={1.15} night={night} />
-    <VintageStreetLamp position={[45.5, 0, 26]} night={night} scale={0.95} />
-    <VintageStreetLamp position={[45.5, 0, 15]} night={night} scale={0.95} />
-    <VintageStreetLamp position={[45.5, 0, 2]} night={night} scale={0.95} />
-    <VintageStreetLamp position={[28, 0, -4]} night={night} scale={0.95} />
+    <LoveStreetLamps lamps={MARKET_LAMPS} night={night} />
     <ShrubCluster position={[51.5, 0, 27]} scale={0.95} night={night} bloom />
     <ShrubCluster position={[24.5, 0, 12]} scale={0.9} night={night} />
     <FlowerPatch position={[53, 0.02, 24]} scale={0.95} night={night} variant="warm" />
@@ -56,8 +66,7 @@ export function LoveStageZone({ night }: { night: boolean }) {
     {/* 星光舞台周圍櫻花樹、路燈、灌木與木柵欄 */}
     <SakuraTree position={[26.5, 0.5, -34]} scale={1.15} night={night} />
     <SakuraTree position={[49.5, 0.5, -34]} scale={1.15} night={night} />
-    <VintageStreetLamp position={[27, 0.5, -18]} night={night} scale={0.92} />
-    <VintageStreetLamp position={[49, 0.5, -18]} night={night} scale={0.92} />
+    <LoveStreetLamps lamps={STAGE_LAMPS} night={night} />
     <ShrubCluster position={[27.5, 0.5, -24]} scale={0.9} night={night} bloom />
     <ShrubCluster position={[48.5, 0.5, -24]} scale={0.9} night={night} bloom />
     <FlowerPatch position={[29, 0.52, -16.5]} scale={0.95} night={night} variant="sakura" />

@@ -2,9 +2,15 @@
 
 import { Html } from '@react-three/drei';
 import { useI18n } from '../../../i18n';
-import { Bench, FlowerPatch, Lantern, SakuraTree, ShrubCluster, StoneLantern, ToriiGate, VintageStreetLamp, WoodenFence } from './lovePropsCore';
+import { Bench, FlowerPatch, Lantern, LoveStreetLamps, SakuraTree, ShrubCluster, StoneLantern, ToriiGate, WoodenFence } from './lovePropsCore';
+import { GlowOrb } from './loveInstancing';
 
 type ShrineZoneProps = { night: boolean; onDrawOmikuji: () => void };
+
+const SHRINE_LAMPS: Array<{ position: [number, number, number]; scale?: number }> = [
+  { position: [-12, 6, -29], scale: 0.92 },
+  { position: [12, 6, -29], scale: 0.92 },
+];
 
 function ShrineHall({ night }: { night: boolean }) {
   return <group position={[0, 6, -40]}>
@@ -28,7 +34,8 @@ function ShrineHall({ night }: { night: boolean }) {
       <cylinderGeometry args={[0.08, 0.08, 5.2, 8]} />
       <meshStandardMaterial color="#dfc89e" roughness={0.95} />
     </mesh>
-    {night && <pointLight position={[0, 2.4, 3.4]} color="#ffcf8a" intensity={2.0} distance={10} decay={2} />}
+    {/* 神社境內改用自發光材質與光暈球，全島不再建立裝飾性動態光源。 */}
+    {night && <GlowOrb position={[0, 2.4, 3.4]} color="#ffcf8a" size={0.8} opacity={0.28} />}
   </group>;
 }
 
@@ -117,8 +124,7 @@ export function LoveShrineZone({ night, onDrawOmikuji }: ShrineZoneProps) {
     <ShrubCluster position={[6.5, 6, -41.5]} scale={1.1} night={night} />
     <FlowerPatch position={[-5.2, 6.02, -26.5]} scale={0.95} night={night} variant="sakura" />
     <FlowerPatch position={[5.2, 6.02, -26.5]} scale={0.95} night={night} variant="sakura" />
-    <VintageStreetLamp position={[-12, 6, -29]} night={night} scale={0.92} />
-    <VintageStreetLamp position={[12, 6, -29]} night={night} scale={0.92} />
+    <LoveStreetLamps lamps={SHRINE_LAMPS} night={night} />
     <WoodenFence position={[-13.5, 6, -14.2]} length={16} night={night} />
     <WoodenFence position={[13.5, 6, -14.2]} length={16} night={night} />
     <group position={[0, 6.03, -32]}>

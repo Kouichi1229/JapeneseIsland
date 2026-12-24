@@ -4,6 +4,9 @@ export const DESKTOP_CANVAS_DPR: [number, number] = [1, 1.5];
 
 /** 硬性上限：任何裝置都不得超過 1.5 倍像素比，否則手機 GPU 會持續過熱掉幀。 */
 export const MAX_CANVAS_PIXEL_RATIO = 1.5;
+
+/** 戀愛心動島專用：2.2GB 記憶體事故後再降一階，像素量僅 1.56 倍。 */
+export const LOVE_CANVAS_DPR: [number, number] = [1, 1.25];
 export const MAX_MOBILE_SEGMENTS = 20;
 
 /** 依裝置像素比設定 renderer，永遠鉗制在 1.5 倍以內。 */

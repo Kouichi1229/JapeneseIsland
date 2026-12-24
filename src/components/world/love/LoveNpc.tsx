@@ -262,14 +262,7 @@ export default function LoveNpc({
       ? <primitive object={model} />
       : <PlaceholderMarker npc={npc} failed={failed} night={night} />}
 
-    {/* 專屬柔和正面補光燈，確保鳥居下或夜間臉部與服裝粉嫩明亮不背光 */}
-    <pointLight
-      position={[0, 1.45, 1.45]}
-      color={night ? '#ffe4d6' : '#fff4eb'}
-      intensity={npc.id === 'shion' ? (night ? 2.4 : 2.0) : (night ? 3.2 : 2.8)}
-      distance={5.5}
-      decay={2}
-    />
+    {/* 角色不掛 PointLight：改由 optimizeNpcMaterials 提高自發光強度，維持粉嫩膚色又省下每幀光照。 */}
 
     <FloatingHearts geometry={heartGeometry} palette={npc.palette} night={night} />
 

@@ -45,3 +45,12 @@ AGENTS.md — JapeneseIsland（太陽島ポカポカ）開發與架構規範
 	• npm test（所有單元測試全數通過）
 	• npm run build（Next.js 正式打包成功）
 	• (註：在無頭沙盒環境中若遇 WebGL 逾時，可跳過 verify:eggs，但純邏輯腳本如 npm run verify:culture 應盡量執行確認。)
+
+四、 戀愛心動島資產與記憶體守則
+
+1. 六位角色只載入 `public/models/love/{id}.glb`；禁止再引入 Mixamo `.fbx`（UV 錯位且占空間）。
+2. GLB 一律維持「512² JPEG 貼圖＋約 30% 面數＋Draco」：修改模型後執行 `npm run optimize:love-models`，勿把未壓縮原始檔直接覆蓋進版控。
+3. 戀愛島只允許 `ambientLight`、`hemisphereLight` 與 1 盞 `directionalLight`（512² 陰影）；裝飾燈籠／路燈一律用 `emissive` 加 `GlowOrb` 或 `LoveStreetLamps`，不得新增 `PointLight`／`SpotLight`。
+4. 重複裝飾物（花田、樹木、灌木、欄杆、路燈、燈串、木板）一律走 `loveInstancing.tsx` 的 `LoveInstanced`，共用 `LOVE_GEO` 與 `loveStandardMaterial`；共享資源的 mesh 必須 `dispose={null}`。
+5. 戀愛島 Canvas 固定 `dpr={LOVE_CANVAS_DPR}`（1～1.25）；NPC 模型卸載時要 dispose，離開島時呼叫 `useGLTF.clear()`。
+6. 記憶體與效能的靜態契約測試在 `src/tests/love/loveMemoryBudget.test.ts`，調整資產或光照設定時必須同步更新。

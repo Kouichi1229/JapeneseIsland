@@ -13,7 +13,6 @@ import { LOVE_BOTTLE_QUOTES } from '../../../data/love/island';
 import CharacterModel from '../CharacterModel';
 import { SkyDome, type WorldTheme } from '../WorldScene';
 import { SceneResourceCleanup } from '../../../utils/threeResources';
-import { canvasShadowMapSize } from '../../../utils/canvasQuality';
 import { playUiClick } from '../../../utils/soundEffects';
 import { useI18n } from '../../../i18n';
 import LoveTerrain from './LoveTerrain';
@@ -60,6 +59,8 @@ type LoveIslandSceneProps = {
 const BULLETIN = { x: 8.6, z: 29.5 };
 const OMIKUJI_SPOT = { x: 0, z: -35.6 };
 const INTERACT_RADIUS = 2.9;
+/** 戀愛島固定 512² 陰影貼圖：低面數箱庭已足夠，也避免手機顯存翻倍。 */
+const LOVE_SHADOW_MAP_SIZE = 512;
 
 export default function LoveIslandScene({
   theme, appearance, viewMode, mobile, modalOpen, teleportRequest,
@@ -270,8 +271,8 @@ export default function LoveIslandScene({
       position={[-24, 46, 28]}
       intensity={night ? 0.95 : 2.25}
       color={night ? '#cfe0ff' : '#ffe1b8'}
-      shadow-mapSize-width={canvasShadowMapSize(mobile)}
-      shadow-mapSize-height={canvasShadowMapSize(mobile)}
+      shadow-mapSize-width={LOVE_SHADOW_MAP_SIZE}
+      shadow-mapSize-height={LOVE_SHADOW_MAP_SIZE}
       shadow-camera-left={-70}
       shadow-camera-right={70}
       shadow-camera-top={70}

@@ -9,7 +9,7 @@ import {
   SakuraTree,
   ShrubCluster,
   StringLights,
-  VintageStreetLamp,
+  LoveStreetLamps,
   WelcomeArch,
   WoodenFence,
 } from './lovePropsCore';
@@ -25,6 +25,18 @@ import {
 import { getLoveGroundHeight } from './loveLayout';
 
 type ZoneProps = { night: boolean };
+type Lamp = { position: [number, number, number]; scale?: number };
+
+const DOCK_LAMPS: Lamp[] = [
+  { position: [-4.5, 0, 14] }, { position: [4.5, 0, 14] },
+  { position: [-4.5, 0, -2] }, { position: [4.5, 0, -2] },
+  { position: [-16, 0, 18.5] }, { position: [16, 0, 16.5] },
+];
+const COAST_LAMPS: Lamp[] = [
+  { position: [-34.2, 0.28, 2], scale: 0.95 },
+  { position: [-34.2, 0.28, 15], scale: 0.95 },
+  { position: [-34.2, 0.28, 28], scale: 0.95 },
+];
 
 export function LoveDockZone({ night, onOpenRadar }: ZoneProps & { onOpenRadar: () => void }) {
   return <group>
@@ -52,12 +64,7 @@ export function LoveDockZone({ night, onOpenRadar }: ZoneProps & { onOpenRadar: 
     <SakuraTree position={[7.5, 0, 12]} scale={1.15} night={night} />
     <SakuraTree position={[-8.5, 0, -4]} scale={1.2} night={night} />
     <SakuraTree position={[8.5, 0, -4]} scale={1.1} night={night} />
-    <VintageStreetLamp position={[-4.5, 0, 14]} night={night} />
-    <VintageStreetLamp position={[4.5, 0, 14]} night={night} />
-    <VintageStreetLamp position={[-4.5, 0, -2]} night={night} />
-    <VintageStreetLamp position={[4.5, 0, -2]} night={night} />
-    <VintageStreetLamp position={[-16, 0, 18.5]} night={night} />
-    <VintageStreetLamp position={[16, 0, 16.5]} night={night} />
+    <LoveStreetLamps lamps={DOCK_LAMPS} night={night} />
     <ShrubCluster position={[-16.5, 0, 44.5]} scale={0.95} night={night} bloom />
     <ShrubCluster position={[-9.5, 0, 45]} scale={0.85} night={night} />
     <ShrubCluster position={[11.5, 0, 30]} scale={0.9} night={night} bloom />
@@ -95,9 +102,7 @@ export function LoveCoastZone({ night, onReadBottle }: ZoneProps & { onReadBottl
     <SakuraTree position={[-32, 0, 14]} scale={1.15} night={night} />
     <SakuraTree position={[-32, 0, 29]} scale={1.25} night={night} />
     <SakuraTree position={[-33, 0, -2]} scale={1.1} night={night} />
-    <VintageStreetLamp position={[-34.2, 0.28, 2]} night={night} scale={0.95} />
-    <VintageStreetLamp position={[-34.2, 0.28, 15]} night={night} scale={0.95} />
-    <VintageStreetLamp position={[-34.2, 0.28, 28]} night={night} scale={0.95} />
+    <LoveStreetLamps lamps={COAST_LAMPS} night={night} />
     <WoodenFence position={[-39.8, 0.26, 4]} rotation={Math.PI / 2} length={16} night={night} />
     <WoodenFence position={[-39.8, 0.26, 28]} rotation={Math.PI / 2} length={12} night={night} />
     <ShrubCluster position={[-41.5, getLoveGroundHeight(-41.5, 11), 11]} scale={0.9} night={night} bloom />
