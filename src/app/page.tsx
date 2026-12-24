@@ -1496,8 +1496,6 @@ export default function Home() {
       exportSaveCode={exportSaveCode}
       importProgress={importProgress}
       onDevAllUnlock={handleDevAllUnlock}
-      onLoveUnlock={handleLoveUnlock}
-      loveUnlocked={loveUnlocked}
       devSnapshotAvailable={devSnapshotAvailable}
       onRestoreDevSnapshot={handleRestoreDevSnapshot}
       okinawaUnlocked={okinawa.state.unlockedSouvenirIds}
