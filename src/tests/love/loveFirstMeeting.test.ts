@@ -103,7 +103,7 @@ describe('初次見面狀態與好感度', () => {
     const nearMax = withLoveAffection(createDefaultLoveState(TODAY), 'reina', 95);
     const met = withLoveFirstMet(nearMax, 'reina');
     assert.equal(met.npcs.reina.affection, 100);
-    assert.equal(met.npcs.reina.level, 4);
+    assert.equal(met.npcs.reina.level, 5);
     assert.equal(hasLoveMetCharacter(met, 'reina'), true);
   });
 });
@@ -122,7 +122,7 @@ describe('舊版存檔沒有 metCharacters 的向下相容', () => {
     }, TODAY);
 
     assert.equal(legacy.npcs.haru.affection, 42);
-    assert.equal(legacy.npcs.haru.level, 2);
+    assert.equal(legacy.npcs.haru.level, 3);
     assert.equal(legacy.npcs.haru.talksUsedToday, 2);
     assert.deepEqual(legacy.npcs.haru.giftedSouvenirIds, ['souvenir:uji-gyokuro']);
     assert.deepEqual(legacy.collectedBottleIds, ['bottle-1']);

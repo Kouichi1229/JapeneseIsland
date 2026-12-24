@@ -8,17 +8,11 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import type { LoveNpcSpec } from '../../../data/love/npcs';
 import type { LovePlayerProfile } from '../../../features/love/types';
-import { LOVE_FBX_CHARACTERS, loveFbxActionKeys } from '../../../data/love/fbxActions';
 import { useI18n } from '../../../i18n';
 import { disposeObject, fitGlbToGround, optimizeNpcMaterials } from './loveNpcModelUtils';
 import { FloatingHearts, PlaceholderMarker } from './LoveNpcDecor';
 import NpcBubbleDialogue from './NpcBubbleDialogue';
 import { getLoveGroundHeight, isLoveBlocked, resolveLoveWalk } from './loveLayout';
-import {
-  loadLoveFbxCharacter,
-  type LoveFbxCharacter,
-} from './animation/fbxMultiActionLoader';
-import { useNpcAnimationState } from './animation/useNpcAnimationState';
 import { useChibiAnimation } from './animation/useChibiAnimation';
 
 type LoveNpcProps = {
@@ -43,22 +37,17 @@ function lerpAngle(from: number, to: number, alpha: number) {
   return THREE.MathUtils.lerp(from, from + diff, alpha);
 }
 
-/** 玩家超過這個距離就暫緩動作預載，避免在背景解析整批 17–25MB 的 FBX。 */
-const PREFETCH_RADIUS = 30;
-
-function specialKeysFor(npcId: LoveNpcSpec['id']): string[] {
-  if (npcId === 'reina') return ['dance', 'sittingTalking'];
-  if (npcId === 'ren') return ['sittingDrinking'];
-  return [];
-}
-
+/**
+ * 戀愛島角色一律載入原始高顏值 `.glb` 模型。
+ * 精緻的五官與服裝貼圖完全沿用建模輸出，不再從 Mixamo FBX 借貼圖而錯位；
+ * 律動、走路小碎步、靠近轉向與鞠躬／歡喜彈跳全部由 `useChibiAnimation` 程序化演出。
+ */
 export default function LoveNpc({
   npc, night, playerRef, npcPositionsRef, talking = false, affectionLevel = 1,
   specialSignal = 0, greetSignal = 0, playerProfile = null, onSelect, onWave,
 }: LoveNpcProps) {
   const { locale } = useI18n();
-  const [fbx, setFbx] = useState<LoveFbxCharacter | null>(null);
-  const [glbModel, setGlbModel] = useState<THREE.Group | null>(null);
+  const [model, setModel] = useState<THREE.Group | null>(null);
   const [failed, setFailed] = useState(false);
   const group = useRef<THREE.Group>(null);
   const labelRef = useRef<HTMLButtonElement>(null);
@@ -72,10 +61,6 @@ export default function LoveNpc({
   const senseRadius = npc.senseRadius ?? 3.2;
   const groundY = getLoveGroundHeight(npc.position[0], npc.position[1]) + groundOffset;
   const homeY = groundY;
-  const emptyActions = useMemo(() => new Map<string, THREE.AnimationAction>(), []);
-  const dailyKeys = useMemo(() => loveFbxActionKeys(npc.id, 'daily'), [npc.id]);
-  const specialKeys = useMemo(() => specialKeysFor(npc.id), [npc.id]);
-  const model = fbx?.root ?? glbModel;
 
   const ai = useRef({
     x: npc.position[0],
@@ -94,91 +79,51 @@ export default function LoveNpc({
 
   useEffect(() => {
     let disposed = false;
-    let character: LoveFbxCharacter | null = null;
-    let loadedGlb: THREE.Group | null = null;
+    let loaded: THREE.Group | null = null;
     const draco = new DRACOLoader();
     draco.setDecoderPath('/draco/');
-
-    const loadGlb = () => {
-      const loader = new GLTFLoader();
-      loader.setDRACOLoader(draco);
-      loader.load(
-        `/models/love/${npc.id}.glb`,
-        (gltf) => {
-          if (disposed) {
-            disposeObject(gltf.scene);
-            return;
-          }
-          const root = gltf.scene;
-          optimizeNpcMaterials(root, night, npc.id);
-          fitGlbToGround(root);
-          loadedGlb = root;
-          setGlbModel(root);
-        },
-        undefined,
-        () => {
-          if (!disposed) setFailed(true);
-        },
-      );
-    };
-
-    if (LOVE_FBX_CHARACTERS[npc.id]) {
-      void loadLoveFbxCharacter(npc.id)
-        .then((loaded) => {
-          if (disposed) {
-            loaded.dispose();
-            return;
-          }
-          character = loaded;
-          // 高面數 FBX 角色關閉即時動態陰影，改用腳底圓形陰影貼片。
-          optimizeNpcMaterials(loaded.root, night, npc.id, { castShadow: false });
-          setFbx(loaded);
-          loaded.prefetch(() => distanceRef.current < PREFETCH_RADIUS);
-        })
-        .catch(() => {
-          if (!disposed) loadGlb();
-        });
-    } else {
-      loadGlb();
-    }
-
+    const loader = new GLTFLoader();
+    loader.setDRACOLoader(draco);
+    loader.load(
+      `/models/love/${npc.id}.glb`,
+      (gltf) => {
+        if (disposed) {
+          disposeObject(gltf.scene);
+          return;
+        }
+        const root = gltf.scene;
+        optimizeNpcMaterials(root, night, npc.id);
+        fitGlbToGround(root);
+        loaded = root;
+        setModel(root);
+      },
+      undefined,
+      () => {
+        if (!disposed) setFailed(true);
+      },
+    );
     return () => {
       disposed = true;
       draco.dispose();
-      character?.dispose();
-      if (loadedGlb) disposeObject(loadedGlb);
+      if (loaded) disposeObject(loaded);
     };
+    // 只依角色與位置重建模型；晝夜材質由下一個 effect 更新。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [npc.id, npc.position, npcPositionsRef]);
 
   useEffect(() => {
-    if (model) optimizeNpcMaterials(model, night, npc.id, { castShadow: !fbx });
-  }, [model, night, npc.id, fbx]);
-
-  useNpcAnimationState({
-    npcId: npc.id,
-    mixer: fbx?.mixer ?? null,
-    actions: fbx?.actions ?? emptyActions,
-    loadAction: fbx?.loadAction ?? null,
-    idleKeys: ['idle'],
-    dailyKeys,
-    waveKey: 'waving',
-    specialKeys,
-    distanceRef,
-    talkingRef,
-    specialSignal,
-    senseRadius: npc.senseRadius,
-    greetSignal,
-    onWave: () => onWave?.(npc),
-  });
+    if (model) optimizeNpcMaterials(model, night, npc.id);
+  }, [model, night, npc.id]);
 
   useChibiAnimation({
-    model: fbx ? null : glbModel,
+    model,
     distanceRef,
     talkingRef,
     movingRef,
     senseRadius,
     greeting: stationary ? 'bow' : 'wave',
     greetSignal,
+    specialSignal,
     onWave: () => onWave?.(npc),
   });
 
@@ -303,7 +248,7 @@ export default function LoveNpc({
       <ringGeometry args={[0.52, 0.72, 24]} />
       <meshBasicMaterial color={night ? '#ffd79a' : '#ffd6e0'} transparent opacity={0.55} depthWrite={false} toneMapped={false} />
     </mesh>
-    {/* 輕量腳底陰影貼片：取代高面數 FBX 角色的即時動態投射陰影。 */}
+    {/* 輕量腳底陰影貼片：讓 GLB 角色落腳更穩，也補足逆光時的接地感。 */}
     <mesh position={[0, 0.018, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
       <circleGeometry args={[0.66, 20]} />
       <meshBasicMaterial color="#241a18" transparent opacity={0.26} depthWrite={false} toneMapped={false} />

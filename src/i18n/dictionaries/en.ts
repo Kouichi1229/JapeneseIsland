@@ -832,6 +832,20 @@ export const en: TranslationDictionary = {
   '星光舞台的合唱邀請': 'A duet invitation on the starlight stage',
   '安可曲的時間': 'Time for an encore',
   '戀愛心動島': 'Love Heartbeat Island',
+  '日常閒聊': 'Daily chat',
+  '日常閒聊・Lv.{level}': 'Daily chat · Lv.{level}',
+  '情境練習': 'Scenario practice',
+  '換個話題': 'Change topic',
+  '繼續': 'Continue',
+  '選擇回應': 'Choose a reply',
+  '選擇你的回應：': 'Choose your reply:',
+  '心動時刻': 'Heartbeat moment',
+  '結束劇場': 'End scene',
+  '心動小劇場：{title}': 'Heart event: {title}',
+  '好感度上升 +{value}！': 'Affection +{value}!',
+  '好感度下降 {value}…': 'Affection {value}…',
+  '{name} 的日常立繪': '{name} daily portrait',
+  '返回探索位置': 'Return to where you were',
 };
 
 // Data-driven island, NPC and karaoke strings. Reviewed entries above win.

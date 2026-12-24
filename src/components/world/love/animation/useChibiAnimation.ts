@@ -10,6 +10,7 @@ const BOW_DURATION = 1.6;
 const BOW_ANGLE = THREE.MathUtils.degToRad(15);
 const CROUCH_INTERVAL = 13;
 const CROUCH_DURATION = 1.8;
+const SPECIAL_DURATION = 1.4;
 
 type BaseTransform = {
   position: THREE.Vector3;
@@ -18,12 +19,13 @@ type BaseTransform = {
 };
 
 /**
- * 尚無 FBX 動作檔的角色（kotoha 的 GLB）專用 Q 版公仔律動：
- * 呼吸起伏、微風輕晃、靠近揮手或日系巫女點頭鞠躬、閒置賞花微蹲。
+ * 全六位 GLB 角色專用 Q 版公仔律動：
+ * 自然呼吸起伏、微風輕晃、靠近揮手或日系巫女點頭鞠躬、歡喜彈跳打招呼、
+ * 走路小碎步彈跳與左右重心搖擺、閒置賞花微蹲。
  * `greeting: 'bow'` 會把靠近招呼換成 15° 前傾鞠躬搭配輕微彈跳。
  */
 export function useChibiAnimation({
-  model, distanceRef, talkingRef, movingRef, senseRadius = SENSE_RADIUS, greeting = 'wave', greetSignal = 0, onWave,
+  model, distanceRef, talkingRef, movingRef, senseRadius = SENSE_RADIUS, greeting = 'wave', greetSignal = 0, specialSignal = 0, onWave,
 }: {
   model: THREE.Group | null;
   distanceRef: MutableRefObject<number>;
@@ -32,6 +34,7 @@ export function useChibiAnimation({
   senseRadius?: number;
   greeting?: 'wave' | 'bow';
   greetSignal?: number;
+  specialSignal?: number;
   onWave?: () => void;
 }) {
   const base = useRef<BaseTransform | null>(null);
@@ -44,6 +47,9 @@ export function useChibiAnimation({
   const nextCrouch = useRef(CROUCH_INTERVAL);
   const seenGreetSignal = useRef(greetSignal);
   const pendingGreet = useRef(false);
+  const seenSpecialSignal = useRef(specialSignal);
+  const specialStart = useRef(-1);
+  const walkBlend = useRef(0);
   const onWaveRef = useRef(onWave);
   onWaveRef.current = onWave;
   const greetingRef = useRef(greeting);
@@ -66,6 +72,8 @@ export function useChibiAnimation({
     idleTime.current = 0;
     crouchStart.current = -1;
     nextCrouch.current = CROUCH_INTERVAL;
+    specialStart.current = -1;
+    walkBlend.current = 0;
   }, [model]);
 
   useEffect(() => {
@@ -73,6 +81,13 @@ export function useChibiAnimation({
     seenGreetSignal.current = greetSignal;
     pendingGreet.current = true;
   }, [greetSignal]);
+
+  useEffect(() => {
+    if (specialSignal <= 0 || specialSignal === seenSpecialSignal.current) return;
+    seenSpecialSignal.current = specialSignal;
+    // -2 代表「待播放」，在下一幀取得時鐘時間後才開始，避免 effect 內直接碰時鐘。
+    specialStart.current = -2;
+  }, [specialSignal]);
 
   useFrame(({ clock }, delta) => {
     const transform = base.current;
@@ -105,6 +120,11 @@ export function useChibiAnimation({
       nextCrouch.current = idleTime.current + CROUCH_INTERVAL;
     }
 
+    // 走路時用平滑權重淡入小碎步，停下時自然回到站姿。
+    walkBlend.current = THREE.MathUtils.lerp(walkBlend.current, moving ? 1 : 0, 1 - Math.exp(-dt * 9));
+    const walk = walkBlend.current;
+
+    let positionX = transform.position.x;
     let positionY = transform.position.y + Math.sin(time * 2.1) * 0.012;
     let rotationX = transform.rotation.x;
     // 微風輕晃：固定守望時也保持很淺的側向擺動。
@@ -112,9 +132,11 @@ export function useChibiAnimation({
     let scaleX = transform.scale.x;
     let scaleY = transform.scale.y + Math.sin(time * 2.1) * 0.012 * transform.scale.y;
 
-    if (moving) {
-      rotationZ += Math.sin(time * 10) * 0.045;
-      positionY += Math.abs(Math.sin(time * 10)) * 0.025;
+    if (walk > 0.001) {
+      // 可愛小碎步：左右重心搖擺＋微幅彈跳，頻率比移動速度稍快。
+      positionX += Math.sin(time * 8.5) * 0.035 * walk;
+      rotationZ += Math.sin(time * 8.5) * 0.07 * walk;
+      positionY += Math.abs(Math.sin(time * 8.5)) * 0.035 * walk;
     }
 
     const waveElapsed = waveStart.current >= 0 ? time - waveStart.current : WAVE_DURATION;
@@ -140,6 +162,20 @@ export function useChibiAnimation({
       bowStart.current = -1;
     }
 
+    // 好感度彩蛋／送禮成功時的歡喜彈跳。
+    if (specialStart.current === -2) specialStart.current = time;
+    const specialElapsed = specialStart.current >= 0 ? time - specialStart.current : SPECIAL_DURATION;
+    if (specialElapsed < SPECIAL_DURATION) {
+      const progress = specialElapsed / SPECIAL_DURATION;
+      const hop = Math.abs(Math.sin(progress * Math.PI * 3));
+      positionY += hop * 0.2;
+      rotationZ += Math.sin(progress * Math.PI * 6) * 0.09;
+      scaleY *= 1 + Math.sin(progress * Math.PI) * 0.06;
+      scaleX *= 1 - Math.sin(progress * Math.PI) * 0.03;
+    } else if (specialStart.current >= 0) {
+      specialStart.current = -1;
+    }
+
     const crouchElapsed = crouchStart.current >= 0 ? time - crouchStart.current : CROUCH_DURATION;
     if (crouchElapsed < CROUCH_DURATION) {
       const dip = Math.sin((crouchElapsed / CROUCH_DURATION) * Math.PI);
@@ -152,7 +188,7 @@ export function useChibiAnimation({
 
     if (talking) rotationX += Math.sin(time * 3.2) * 0.05;
 
-    model.position.set(transform.position.x, positionY, transform.position.z);
+    model.position.set(positionX, positionY, transform.position.z);
     model.rotation.set(rotationX, transform.rotation.y, rotationZ);
     model.scale.set(scaleX, scaleY, transform.scale.z);
   });

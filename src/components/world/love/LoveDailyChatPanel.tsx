@@ -1,0 +1,161 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { GameIcon } from '../../ui/GameIcons';
+import type { LoveNpcSpec } from '../../../data/love/npcs';
+import type { LoveDailyChat, LoveDailyChatOption } from '../../../data/love/dailyChats';
+import { resolveLovePlayerText } from '../../../features/love/persistence/loveProfileStorage';
+import {
+  loveRecentDailyChatIds,
+  pickLoveDailyChat,
+} from '../../../features/love/selectors/loveDailyChats';
+import { playLoveVoice, stopLoveVoice } from '../../../features/love/audio/loveVoicePlayer';
+import { playLoveSe } from '../../../features/love/audio/loveAudioManager';
+import type { LoveIslandStore } from '../../../features/love/hooks/useLoveIslandState';
+import type { LovePlayerProfile } from '../../../features/love/types';
+import { useI18n } from '../../../i18n';
+
+type LoveDailyChatPanelProps = {
+  npc: LoveNpcSpec;
+  love: LoveIslandStore;
+  playerProfile?: LovePlayerProfile | null;
+};
+
+/** 分階日常閒聊：不重複輪播、3 選 1（+15／+5／-5）與角色專屬吐槽。 */
+export default function LoveDailyChatPanel({ npc, love, playerProfile = null }: LoveDailyChatPanelProps) {
+  const { t, locale } = useI18n();
+  const npcState = love.npcState(npc.id);
+  const [chat, setChat] = useState<LoveDailyChat | null>(() => (
+    pickLoveDailyChat(npc.id, npcState.level, loveRecentDailyChatIds(love.state, npc.id))
+  ));
+  const [chosen, setChosen] = useState<LoveDailyChatOption | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const remaining = love.remainingTalks(npc.id);
+  const playerText = (text: string) => resolveLovePlayerText(text, playerProfile);
+  const emotion = chosen?.emotion ?? chat?.emotion ?? 'normal';
+  const portraitSrc = `/images/love/${npc.id}_${emotion}.png`;
+
+  useEffect(() => {
+    const next = pickLoveDailyChat(npc.id, npcState.level, loveRecentDailyChatIds(love.state, npc.id));
+    setChat(next);
+    setChosen(null);
+    setNotice(null);
+    if (next) love.recordDailyChatSeen(npc.id, next.id);
+    // 換角色才重新抽題；好感度與最近紀錄在選擇後由 nextChat 控制。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [npc.id]);
+
+  useEffect(() => {
+    if (!chat) return;
+    playLoveVoice(npc.id, chat.id, resolveLovePlayerText(chat.lineJa, playerProfile));
+    return () => stopLoveVoice();
+  }, [npc.id, chat?.id, playerProfile]);
+
+  if (!chat) return null;
+
+  const choose = (option: LoveDailyChatOption) => {
+    if (chosen) return;
+    if (!love.recordTalk(npc.id)) {
+      setNotice(t('今天的對話次數用完了，明天再來找 {name} 吧。', { name: npc.name }));
+      return;
+    }
+    love.applyAffection(npc.id, option.delta);
+    setChosen(option);
+    setNotice(null);
+    playLoveVoice(npc.id, option.id, resolveLovePlayerText(option.replyJa, playerProfile));
+    playLoveSe(option.delta > 0 ? 'heart_up' : 'choice_select');
+  };
+
+  const nextChat = () => {
+    const next = pickLoveDailyChat(npc.id, npcState.level, loveRecentDailyChatIds(love.state, npc.id));
+    playLoveSe('dialogue_next');
+    setChat(next);
+    setChosen(null);
+    setNotice(null);
+    if (next) love.recordDailyChatSeen(npc.id, next.id);
+  };
+
+  const reply = chosen?.replyJa ?? null;
+
+  return <div className="love-daily-chat">
+    <div className="love-dialog-toolbar">
+      <span className="love-scenario-chip">
+        <GameIcon name="heart" size={12} /> {t('日常閒聊・Lv.{level}', { level: npcState.level })}
+      </span>
+      <span className="love-daily-topic">{locale === 'en' ? chat.topicEn : chat.topicZh}</span>
+      <div className="love-dialog-tools">
+        <button
+          type="button"
+          className="love-voice-replay"
+          onClick={() => playLoveVoice(npc.id, chat.id, resolveLovePlayerText(chat.lineJa, playerProfile))}
+        >
+          <GameIcon name="sound" size={13} /> {t('重聽語音')}
+        </button>
+      </div>
+    </div>
+
+    <div className="love-daily-body">
+      <div className="love-daily-portrait" aria-hidden="true">
+        <img
+          className="love-portrait-img"
+          src={portraitSrc}
+          alt={t('{name} 的日常立繪', { name: npc.name })}
+          onError={(event) => { event.currentTarget.style.display = 'none'; }}
+        />
+      </div>
+      <div className="love-daily-script">
+        <p className="love-dialog-line" lang="ja">{playerText(chat.lineJa)}</p>
+        <p className="love-intro-translation">{playerText(locale === 'en' ? chat.lineEn : chat.lineZh)}</p>
+
+        {reply && <div className={`love-dialog-reply tone-${chosen?.delta === -5 ? 'awkward' : 'natural'}`}>
+          <p lang="ja">{playerText(reply)}</p>
+          <small>{playerText(locale === 'en' ? chosen?.replyEn ?? '' : chosen?.replyZh ?? '')}</small>
+        </div>}
+
+        {chosen?.kind === 'blunder' && (locale === 'en' ? chosen.tsukkomiEn : chosen.tsukkomiZh) &&
+          <p className="love-daily-tsukkomi">
+            <GameIcon name="sparkle" size={12} /> {playerText(locale === 'en' ? chosen.tsukkomiEn ?? '' : chosen.tsukkomiZh ?? '')}
+          </p>}
+
+        <div className="love-dialog-options">
+          {chat.options.map((option, index) => {
+            const isChosen = chosen?.id === option.id;
+            return <button
+              key={option.id}
+              type="button"
+              className={`love-option ${isChosen ? 'active' : ''} ${chosen && option.kind === 'blunder' ? 'is-awkward' : ''}`}
+              disabled={chosen !== null || remaining === 0}
+              onClick={() => choose(option)}
+            >
+              <span>{index + 1}</span>
+              <span className="love-option-body">
+                <span lang="ja">{playerText(option.labelJa)}</span>
+                <small>{playerText(locale === 'en' ? option.labelEn : option.labelZh)}</small>
+              </span>
+            </button>;
+          })}
+        </div>
+
+        {chosen && <p className={`love-dialog-hint ${chosen.delta < 0 ? 'is-mistake' : ''}`}>
+          <GameIcon name="heart" size={12} /> {chosen.delta > 0
+            ? t('好感度上升 +{value}！', { value: chosen.delta })
+            : t('好感度下降 {value}…', { value: chosen.delta })}
+        </p>}
+
+        {remaining === 0 && !chosen && <p className="love-dialog-hint">
+          <GameIcon name="heart" size={13} /> {t('今日對話次數已用完（每日 3 次），可用上方測試按鈕重置。')}
+        </p>}
+        {notice && <p className="love-dialog-notice"><GameIcon name="sparkle" size={13} /> {notice}</p>}
+
+        <div className="love-dialog-footer">
+          <button type="button" className="love-next-scenario" onClick={nextChat}>
+            <GameIcon name="arrowRight" size={13} /> {t('換個話題')}
+          </button>
+          <span className="love-talk-counter ${remaining === 0 ? 'is-empty' : ''}">
+            <GameIcon name="heart" size={12} /> {t('今日剩餘對話 {remaining}/3', { remaining })}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>;
+}

@@ -16,11 +16,13 @@ import {
   type LoveGift,
 } from '../../../data/love/gifts';
 import { LOVE_AFFECTION_MAX, type LoveEmotion, type LovePlayerProfile } from '../../../features/love/types';
+import { loveLevelMeta } from '../../../features/love/selectors/loveProgress';
 import { formatLovePlayerName, resolveLovePlayerText } from '../../../features/love/persistence/loveProfileStorage';
 import { playLoveVoice, stopLoveVoice } from '../../../features/love/audio/loveVoicePlayer';
 import { playLoveSe } from '../../../features/love/audio/loveAudioManager';
 import LoveVoiceCredit from './LoveVoiceCredit';
 import LoveFirstMeetingPanel from './LoveFirstMeetingPanel';
+import LoveDailyChatPanel from './LoveDailyChatPanel';
 import type { LoveIslandStore } from '../../../features/love/hooks/useLoveIslandState';
 import { useI18n } from '../../../i18n';
 
@@ -54,6 +56,7 @@ export default function LoveNpcDialog({
   const met = love.hasMet(npc.id);
 
   const [kana, setKana] = useState(false);
+  const [mode, setMode] = useState<'scenario' | 'daily'>('scenario');
   const [scenarioIndex, setScenarioIndex] = useState(0);
   const [chosenId, setChosenId] = useState<string | null>(null);
   const [emotion, setEmotion] = useState<LoveEmotion>('normal');
@@ -68,6 +71,7 @@ export default function LoveNpcDialog({
 
   useEffect(() => {
     setKana(false);
+    setMode('scenario');
     setScenarioIndex(0);
     setChosenId(null);
     setEmotion('normal');
@@ -176,6 +180,9 @@ export default function LoveNpcDialog({
 
       <div className="love-affection-bar">
         <span className="love-affection-level">{t('親密度 Lv.{level}', { level: npcState.level })}</span>
+        <span className="love-affection-hearts" title={loveLevelMeta(npcState.level).labelZh}>
+          {loveLevelMeta(npcState.level).heart}
+        </span>
         <span className="love-affection-meter" aria-label={t('好感度 {value} / 100', { value: npcState.affection })}>
           <i style={{ width: `${affectionPercent}%` }} />
         </span>
@@ -213,6 +220,25 @@ export default function LoveNpcDialog({
             onEmotionChange={setEmotion}
             onComplete={() => { love.completeFirstMeeting(npc.id); setEmotion('normal'); }}
           /> : <>
+          <div className="love-dialog-mode-tabs">
+            <button
+              type="button"
+              className={mode === 'daily' ? 'active' : ''}
+              onClick={() => { playLoveSe('dialogue_open'); setMode('daily'); }}
+            >
+              <GameIcon name="heart" size={12} /> {t('日常閒聊')}
+            </button>
+            <button
+              type="button"
+              className={mode === 'scenario' ? 'active' : ''}
+              onClick={() => { playLoveSe('dialogue_open'); setMode('scenario'); }}
+            >
+              <GameIcon name="book" size={12} /> {t('情境練習')}
+            </button>
+          </div>
+          {mode === 'daily'
+            ? <LoveDailyChatPanel npc={npc} love={love} playerProfile={playerProfile} />
+            : <>
           <div className="love-dialog-toolbar">
             <span className="love-scenario-chip">{scenario.level}・{t(scenario.titleZh)}</span>
             <div className="love-dialog-tools">
@@ -296,6 +322,7 @@ export default function LoveNpcDialog({
               })}
             </ul>
           </div>}
+          </>}
           </>}
         </div>
       </div>

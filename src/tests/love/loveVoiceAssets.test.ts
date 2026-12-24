@@ -3,6 +3,8 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { LOVE_NPCS } from "@/data/love/npcs";
+import { LOVE_DAILY_CHATS } from "@/data/love/dailyChats";
+import { LOVE_HEART_EVENTS } from "@/data/love/heartEvents";
 import { buildLoveVoiceManifest } from "@/data/love/voiceLines";
 
 const ROOT = join(__dirname, "../../..");
@@ -12,15 +14,24 @@ const MIN_VOICE_BYTES = 4096;
 
 describe("戀愛心動島日文語音檔", () => {
   const manifest = buildLoveVoiceManifest();
+  const has = (npcId: string, lineId: string) => manifest.some((line) => line.npcId === npcId && line.lineId === lineId);
 
-  it("六位角色共 126 句台詞（含初次見面、氣泡與問候語）都有對應 lineId", () => {
+  it("六位角色、日常閒聊與心動劇場的每句台詞都註冊進語音清單", () => {
     assert.equal(LOVE_NPCS.length, 6);
-    assert.equal(manifest.length, 126);
+    assert.ok(manifest.length > 300, `語音清單只有 ${manifest.length} 句`);
     for (const npc of LOVE_NPCS) {
-      assert.ok(manifest.some((line) => line.npcId === npc.id && line.lineId === "greeting"));
-      assert.ok(manifest.some((line) => line.npcId === npc.id && line.lineId === "gift-preferred"));
-      assert.ok(manifest.some((line) => line.npcId === npc.id && line.lineId === "gift-plain"));
-      assert.ok(manifest.some((line) => line.npcId === npc.id && line.lineId === "first-meeting-4"));
+      for (const id of ["greeting", "gift-preferred", "gift-plain", "first-meeting-4"]) {
+        assert.ok(has(npc.id, id), `${npc.id}/${id} 不在語音清單`);
+      }
+      for (const chat of LOVE_DAILY_CHATS.filter((entry) => entry.npcId === npc.id)) {
+        assert.ok(has(npc.id, chat.id), `${npc.id}/${chat.id} 閒聊缺少語音`);
+        for (const option of chat.options) assert.ok(has(npc.id, option.id), `${npc.id}/${option.id} 缺少語音`);
+      }
+      for (const event of LOVE_HEART_EVENTS.filter((entry) => entry.npcId === npc.id)) {
+        for (const line of event.lines) assert.ok(has(npc.id, line.id), `${npc.id}/${line.id} 缺少語音`);
+        for (const option of event.options) assert.ok(has(npc.id, option.id), `${npc.id}/${option.id} 缺少語音`);
+        assert.ok(has(npc.id, `${event.id}-close`), `${npc.id}/${event.id}-close 缺少語音`);
+      }
     }
   });
 
@@ -35,16 +46,16 @@ describe("戀愛心動島日文語音檔", () => {
     assert.deepEqual(missing, []);
   });
 
-  it("沒有殘留佔位檔，且每個角色目錄都有 mp3", () => {
+  it("每個角色目錄都有足夠的 mp3，且沒有殘留佔位檔", () => {
     for (const npc of LOVE_NPCS) {
       const dir = join(AUDIO_ROOT, npc.id);
       assert.ok(existsSync(dir), `${npc.id} 缺少語音目錄`);
       const mp3s = readdirSync(dir).filter((name) => name.endsWith(".mp3"));
-      assert.ok(mp3s.length >= 15, `${npc.id} 只有 ${mp3s.length} 個語音檔`);
+      assert.ok(mp3s.length >= 55, `${npc.id} 只有 ${mp3s.length} 個語音檔`);
     }
   });
 
-  it("台詞中的玩家稱呼已改寫成預設名片稱呼，不會唸出大括號", () => {
+  it("台詞中的玩家稱呼已剔除，不會唸出大括號或名字佔位符", () => {
     for (const line of manifest) {
       assert.ok(!line.text.includes("{playerName}"), `${line.npcId}/${line.lineId} 仍有佔位符`);
       assert.ok(line.text.trim().length > 0);
