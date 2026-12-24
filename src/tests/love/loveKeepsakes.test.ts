@@ -194,9 +194,12 @@ describe('Lv.5 心動事件完成解鎖定情信物', () => {
 
   it('沙盒在劇場結束時解鎖信物並顯示「立刻戴上」彈窗', () => {
     const sandbox = read('src/components/world/love/LoveIslandSandbox.tsx');
+    // 彈窗本身抽到 LoveIslandEventLayer，沙盒只負責解鎖、裝備與清理狀態。
+    const eventLayer = read('src/components/world/love/LoveIslandEventLayer.tsx');
     assert.match(sandbox, /love\.unlockKeepsake\(event\.rewardKeepsake\)/);
-    assert.match(sandbox, /<KeepsakeRewardModal/);
-    assert.match(sandbox, /onEquipKeepsake\?\.\(keepsakeReward\)/);
+    assert.match(eventLayer, /<KeepsakeRewardModal/);
+    assert.match(sandbox, /onEquipKeepsake\?\.\(keepsakeId\)/);
+    assert.match(sandbox, /dismissKeepsakeReward/);
     const modal = read('src/components/world/love/KeepsakeRewardModal.tsx');
     assert.match(modal, /t\('獲得定情信物！'\)/);
     assert.match(modal, /t\('立刻戴上'\)/);

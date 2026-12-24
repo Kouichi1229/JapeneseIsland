@@ -1423,7 +1423,8 @@
 }
 
 .keepsake-reward-backdrop {
-  z-index: 78;
+  /* 嚴格高於心動劇場（120）與所有對話遮罩（70）：祝賀彈窗永遠最上層且可點擊。 */
+  z-index: 200;
 }
 
 .keepsake-reward-card {
@@ -1580,4 +1581,219 @@
   .keepsake-reward-card { padding: 18px 14px 14px; }
   .keepsake-reward-visual { width: 88px; height: 88px; }
   .keepsake-reward-emoji { font-size: 38px; }
+}
+
+/* ── 夜海星光舞台：星光 Live 卡拉 OK 歌詞條 ───────────────────────────── */
+
+.love-karaoke {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 110;
+  width: min(940px, calc(100vw - 22px));
+  padding: 12px 18px 13px;
+  border-radius: 22px;
+  border: 1px solid rgba(185, 140, 255, .42);
+  background:
+    radial-gradient(circle at 12% 0%, rgba(255, 157, 226, .22), transparent 55%),
+    linear-gradient(160deg, rgba(28, 18, 56, .88), rgba(46, 26, 74, .8));
+  box-shadow: 0 22px 62px rgba(16, 8, 38, .55), inset 0 0 44px rgba(169, 120, 255, .16);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  color: #f7ecff;
+  pointer-events: auto;
+}
+
+/* 心動劇場進行中：縮成 Letterbox 下方的迷你歌詞條，不與對話框搶位置。 */
+.love-karaoke.is-compact {
+  bottom: auto;
+  top: calc(8vh + 8px);
+  z-index: 130;
+  width: min(720px, calc(100vw - 22px));
+  padding: 8px 14px 10px;
+  border-radius: 16px;
+}
+
+.love-karaoke-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.love-karaoke-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: #ffd6f2;
+  letter-spacing: .04em;
+}
+
+.love-karaoke-title small {
+  color: #cbb6ff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.love-karaoke-artist {
+  color: #d9c6ff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.love-karaoke-clock {
+  margin-left: auto;
+  color: #b79ee6;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .06em;
+}
+
+.love-karaoke-meter {
+  position: relative;
+  height: 4px;
+  margin: 7px 0 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .14);
+}
+
+.love-karaoke-meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ff9de2, #b98cff);
+  box-shadow: 0 0 12px rgba(255, 157, 226, .65);
+  transition: width .12s linear;
+}
+
+.love-karaoke-line {
+  margin: 0;
+  font-size: clamp(17px, 3vw, 27px);
+  font-weight: 900;
+  line-height: 1.4;
+  letter-spacing: .01em;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  -webkit-background-clip: text;
+  filter: drop-shadow(0 2px 12px rgba(255, 157, 226, .38));
+  transition: background-image .1s linear;
+}
+
+.love-karaoke-line.is-instrumental {
+  font-size: clamp(14px, 2.2vw, 19px);
+  letter-spacing: .18em;
+  opacity: .92;
+}
+
+.love-karaoke-translation {
+  margin: 2px 0 0;
+  color: rgba(246, 236, 255, .82);
+  font-size: clamp(11px, 1.5vw, 14px);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.love-karaoke-next {
+  margin: 4px 0 0;
+  color: rgba(203, 182, 255, .62);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.love-karaoke-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.love-karaoke-cheer,
+.love-karaoke-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 214, 242, .5);
+  font-size: 12px;
+  font-weight: 900;
+  transition: transform .14s ease, box-shadow .14s ease;
+}
+
+.love-karaoke-cheer {
+  background: linear-gradient(135deg, #ff9de2, #b98cff);
+  color: #241333;
+  box-shadow: 0 8px 20px rgba(255, 157, 226, .32);
+}
+
+.love-karaoke-close {
+  background: rgba(18, 12, 34, .6);
+  color: #f0e2ff;
+}
+
+.love-karaoke-cheer:hover,
+.love-karaoke-close:hover { transform: translateY(-1px); }
+
+.love-karaoke-particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.love-karaoke-particle {
+  position: absolute;
+  bottom: 8px;
+  font-size: 20px;
+  animation: love-karaoke-float 2.4s ease-out forwards;
+  filter: drop-shadow(0 0 10px rgba(255, 157, 226, .7));
+}
+
+@keyframes love-karaoke-float {
+  0% { opacity: 0; transform: translateY(0) scale(.6); }
+  18% { opacity: 1; transform: translateY(-22px) scale(1.05); }
+  100% { opacity: 0; transform: translateY(-170px) scale(.85); }
+}
+
+/* Reina 對話視窗的點歌按鈕。 */
+.love-live-request {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid #b98cff;
+  background: linear-gradient(135deg, #f0dcff, #d9b9ff);
+  color: #4a2b6d;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 6px 16px rgba(143, 79, 196, .22);
+}
+
+.love-live-request:hover { transform: translateY(-1px); }
+
+.love-dialog.is-night .love-live-request {
+  border-color: #cbb6ff;
+  background: linear-gradient(135deg, #6d5bd0, #9a7bff);
+  color: #fdf7ff;
+}
+
+@media (max-width: 767px) {
+  .love-karaoke { bottom: max(10px, env(safe-area-inset-bottom)); padding: 9px 13px 10px; border-radius: 18px; }
+  .love-karaoke.is-compact { top: calc(6vh + 6px); }
+  .love-karaoke-next { display: none; }
+  .love-karaoke-actions { margin-top: 8px; }
+  .love-karaoke-cheer, .love-karaoke-close { flex: 1 1 0; justify-content: center; min-height: 34px; padding: 6px 10px; font-size: 11px; }
+}
+
+@media (max-height: 520px) {
+  .love-karaoke.is-compact { top: calc(6vh + 4px); }
+  .love-karaoke-line { font-size: clamp(14px, 2.4vw, 20px); }
 }

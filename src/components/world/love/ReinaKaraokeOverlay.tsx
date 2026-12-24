@@ -1,0 +1,104 @@
+'use client';
+
+/**
+ * 夜海星光舞台的卡拉 OK 歌詞條。
+ *
+ * 畫面下方顯示半透明深紫星光歌詞欄：日文歌詞依播放進度由左至右漸層霓虹
+ * 紫粉填色（Karaoke Wipe）、下方同步中文翻譯，並提供「✨ 揮舞星光應援」
+ * 愛心星光粒子與「結束演唱」兩個按鈕。歌詞時間軸在
+ * data/love/reinaSongLyrics.ts，進度換算在 features/love/selectors/loveKaraoke.ts。
+ */
+import { useMemo, useState } from 'react';
+import { REINA_SONG_LYRICS, REINA_SONG_TITLE } from '../../../data/love/reinaSongLyrics';
+import { loveSongWipeGradient, resolveLoveSongFrame } from '../../../features/love/selectors/loveKaraoke';
+import { playLoveSe } from '../../../features/love/audio/loveAudioManager';
+import { GameIcon } from '../../ui/GameIcons';
+import { useI18n } from '../../../i18n';
+
+type ReinaKaraokeOverlayProps = {
+  currentTime: number;
+  duration: number;
+  /** 心動劇場進行中：縮成上方位於 Letterbox 下方的迷你歌詞條，避免蓋住對話框。 */
+  compact?: boolean;
+  onClose: () => void;
+};
+
+const CHEER_PARTICLES = ['💖', '✨', '💗', '⭐', '💫', '💖', '✨', '💗'];
+
+export default function ReinaKaraokeOverlay({
+  currentTime, duration, compact = false, onClose,
+}: ReinaKaraokeOverlayProps) {
+  const { t, locale } = useI18n();
+  const [cheerBursts, setCheerBursts] = useState<{ id: number; left: number; delay: number; emoji: string }[]>([]);
+  const frame = useMemo(
+    () => resolveLoveSongFrame(currentTime, duration, REINA_SONG_LYRICS),
+    [currentTime, duration],
+  );
+  const wipeStyle = useMemo(() => ({
+    backgroundImage: loveSongWipeGradient(frame.wipe),
+    WebkitBackgroundClip: 'text' as const,
+    backgroundClip: 'text' as const,
+  }), [frame.wipe]);
+
+  const cheer = () => {
+    playLoveSe('heart_up');
+    const burstId = Date.now();
+    setCheerBursts((previous) => [
+      ...previous.slice(-24),
+      ...CHEER_PARTICLES.map((emoji, index) => ({
+        id: burstId + index,
+        left: 6 + Math.random() * 88,
+        delay: index * 70,
+        emoji,
+      })),
+    ]);
+    window.setTimeout(() => {
+      setCheerBursts((previous) => previous.filter((particle) => particle.id < burstId));
+    }, 2600);
+  };
+
+  return <div className={`love-karaoke ${compact ? 'is-compact' : ''}`} role="region" aria-label={t('星光 Live 卡拉 OK 歌詞')}>
+    <div className="love-karaoke-particles" aria-hidden="true">
+      {cheerBursts.map((particle) => <span
+        key={particle.id}
+        className="love-karaoke-particle"
+        style={{ left: `${particle.left}%`, animationDelay: `${particle.delay}ms` }}
+      >{particle.emoji}</span>)}
+    </div>
+
+    <header className="love-karaoke-head">
+      <span className="love-karaoke-title">
+        <GameIcon name="music" size={13} /> {REINA_SONG_TITLE.ja}
+        <small>{locale === 'en' ? 'Starlight of the Night Sea' : REINA_SONG_TITLE.zh}</small>
+      </span>
+      <span className="love-karaoke-artist">{REINA_SONG_TITLE.artistZh}</span>
+      <span className="love-karaoke-clock">
+        {Math.floor(frame.ratio * 100)}%・{frame.index + 1}/{REINA_SONG_LYRICS.length}
+      </span>
+    </header>
+
+    <div className="love-karaoke-meter" aria-hidden="true">
+      <i style={{ width: `${Math.round(frame.ratio * 100)}%` }} />
+    </div>
+
+    <p
+      className={`love-karaoke-line ${frame.line.instrumental ? 'is-instrumental' : ''}`}
+      lang="ja"
+      style={wipeStyle}
+      data-wipe={frame.wipe.toFixed(3)}
+    >
+      {frame.line.ja}
+    </p>
+    <p className="love-karaoke-translation">{frame.line.zh}</p>
+    {frame.next && !compact && <p className="love-karaoke-next" lang="ja">▸ {frame.next.ja}</p>}
+
+    <div className="love-karaoke-actions">
+      <button type="button" className="love-karaoke-cheer" onClick={cheer}>
+        <GameIcon name="sparkle" size={13} /> {t('✨ 揮舞星光應援')}
+      </button>
+      <button type="button" className="love-karaoke-close" onClick={onClose}>
+        <GameIcon name="check" size={13} /> {t('結束演唱')}
+      </button>
+    </div>
+  </div>;
+}

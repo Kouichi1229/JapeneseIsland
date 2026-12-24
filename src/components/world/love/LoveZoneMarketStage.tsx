@@ -54,10 +54,10 @@ export function LoveMarketZone({ night }: { night: boolean }) {
   </group>;
 }
 
-export function LoveStageZone({ night }: { night: boolean }) {
+export function LoveStageZone({ night, live = false }: { night: boolean; live?: boolean }) {
   return <group>
     <BayWater night={night} />
-    <StarStage position={[38, 0.5, -28]} night={night} />
+    <StarStage position={[38, 0.5, -28]} night={night} live={live} />
     <AudienceBenches position={[38, 0.5, -15.5]} night={night} />
     <group position={[38, 0.5, -14]}>
       <mesh position={[0, 0.3, 0]} castShadow><boxGeometry args={[15, 0.6, 0.6]} /><meshStandardMaterial color={night ? '#5a4f66' : '#c99a6a'} roughness={0.9} /></mesh>

@@ -27,6 +27,8 @@ type LoveNpcProps = {
   greetSignal?: number;
   /** 心動劇場用：隱藏 3D 浮動名牌，避免遮住電影感特寫。 */
   hideLabel?: boolean;
+  /** 星光 Live 演唱中：站在麥克風前做持續的跟拍演唱律動。 */
+  performing?: boolean;
   playerProfile?: LovePlayerProfile | null;
   onSelect: (npc: LoveNpcSpec) => void;
   onWave?: (npc: LoveNpcSpec) => void;
@@ -46,7 +48,7 @@ function lerpAngle(from: number, to: number, alpha: number) {
  */
 export default function LoveNpc({
   npc, night, playerRef, npcPositionsRef, talking = false, affectionLevel = 1,
-  specialSignal = 0, greetSignal = 0, hideLabel = false, playerProfile = null, onSelect, onWave,
+  specialSignal = 0, greetSignal = 0, hideLabel = false, performing = false, playerProfile = null, onSelect, onWave,
 }: LoveNpcProps) {
   const { locale } = useI18n();
   const [model, setModel] = useState<THREE.Group | null>(null);
@@ -126,6 +128,7 @@ export default function LoveNpc({
     greeting: stationary ? 'bow' : 'wave',
     greetSignal,
     specialSignal,
+    performing,
     onWave: () => onWave?.(npc),
   });
 

@@ -48,6 +48,13 @@ export const LOVE_CANAL = { width: 6, halfWidth: 3 } as const;
  */
 export const LOVE_STAGE_PLATFORM = { x: 38, z: -28, radius: 6.4, y: 0.87 } as const;
 export const LOVE_STAGE_STEP = { x: 38, z: -28, radius: 7.2, y: 0.74 } as const;
+/**
+ * 立式搖滾麥克風架與歌姬站位（世界座標）。
+ * 麥克風是 lovePropsStage.tsx `RockMicStand` 相對舞台中心的偏移 [-0.85, 2.0]；
+ * 歌姬站在麥克風後半步、面向 +Z 觀眾側演唱。
+ */
+export const LOVE_STAGE_MIC = { x: LOVE_STAGE_PLATFORM.x - 0.85, z: LOVE_STAGE_PLATFORM.z + 2.0 } as const;
+export const LOVE_STAGE_SINGER = { x: LOVE_STAGE_MIC.x, z: LOVE_STAGE_MIC.z - 0.35 } as const;
 export const LOVE_CANAL_PATH: [number, number][] = [
   [30, 34], [35, 26], [33, 18], [37, 10], [34, 2], [39, -6], [37, -14],
 ];

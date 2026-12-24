@@ -20,10 +20,12 @@ import { LoveCoastZone, LoveDockZone } from './LoveZoneDockCoast';
 import { LoveShrineZone } from './LoveZoneShrine';
 import { LoveMarketZone, LoveStageZone } from './LoveZoneMarketStage';
 import LoveNpc from './LoveNpc';
+import LoveStageSinger from './LoveStageSinger';
 import LoveCutsceneCamera from './LoveCutsceneCamera';
 import {
   LOVE_SPAWN,
   getLoveGroundHeight,
+  loveStageSingerSpec,
   loveZoneAt,
   resolveLoveWalk,
 } from './loveLayout';
@@ -45,6 +47,10 @@ type LoveIslandSceneProps = {
   talkingNpcId?: string | null;
   /** 心動劇場期間把指定 NPC 帶到約會地點，並交給電影運鏡。 */
   heartCutscene?: { npcId: LoveNpcId; x: number; z: number } | null;
+  /** 星光 Live 模式：歌姬站上舞台麥克風前演唱，舞台燈光同步律動。 */
+  livePerform?: { npcId: LoveNpcId } | null;
+  /** 玩家走進夜海星光舞台時通知外層（夜間自動觸發 Live 模式）。 */
+  onEnterStageZone?: () => void;
   npcLevels?: Record<string, number>;
   specialSignals?: Record<string, number>;
   greetSignals?: Record<string, number>;
@@ -68,6 +74,7 @@ const LOVE_SHADOW_MAP_SIZE = 512;
 export default function LoveIslandScene({
   theme, appearance, viewMode, mobile, modalOpen, teleportRequest,
   virtualDirection = null, virtualMoveRef, actionSignal = 0, talkingNpcId = null, heartCutscene = null,
+  livePerform = null, onEnterStageZone,
   npcLevels = {}, specialSignals = {}, greetSignals = {}, playerProfile = null,
   onSelectNpc, onNpcWave, onOpenRadar, onReadBottle, onDrawOmikuji, onPlayerPosition, onNotice, onContextActionChange,
 }: LoveIslandSceneProps) {
@@ -86,7 +93,8 @@ export default function LoveIslandScene({
   const { camera, size } = useThree();
   const portrait = size.height > size.width;
   const activeNpcs = useMemo(() => loveNpcsForSchedule(night ? 'night' : 'day')
-    .filter((npc) => npc.id !== heartCutscene?.npcId), [heartCutscene?.npcId, night]);
+    .filter((npc) => npc.id !== heartCutscene?.npcId && npc.id !== livePerform?.npcId),
+  [heartCutscene?.npcId, livePerform?.npcId, night]);
   const cutsceneSpec = useMemo<LoveNpcSpec | null>(() => {
     if (!heartCutscene) return null;
     const spec = LOVE_NPC_BY_ID.get(heartCutscene.npcId);
@@ -94,6 +102,10 @@ export default function LoveIslandScene({
     // 劇場角色不受晝夜班表限制，直接在約會地點面向玩家站立。
     return { ...spec, position: [heartCutscene.x, heartCutscene.z], rotation: 0, stationary: true };
   }, [heartCutscene?.npcId, heartCutscene?.x, heartCutscene?.z]);
+  const singerSpec = useMemo(
+    () => (livePerform ? loveStageSingerSpec(livePerform.npcId) : null),
+    [livePerform?.npcId],
+  );
   const npcPositionsRef = useRef<Record<string, { x: number; z: number }>>({});
   const wasCutscene = useRef(false);
 
@@ -258,6 +270,7 @@ export default function LoveIslandScene({
         dock: t('心動廣場'), coast: t('海風木棧道'), shrine: t('結緣神社高地'), market: t('運河祭典街'), stage: t('夜海星光舞台'),
       };
       onNotice(t('抵達「{zone}」', { zone: labels[zone] ?? zone }));
+      if (zone === 'stage') onEnterStageZone?.();
     }
 
     if (Math.hypot(actor.current.x - reportedPosition.current.x, actor.current.z - reportedPosition.current.z) > 1.2 || Number.isNaN(reportedPosition.current.x)) {
@@ -328,7 +341,7 @@ export default function LoveIslandScene({
     <LoveCoastZone night={night} onReadBottle={onReadBottle} />
     <LoveShrineZone night={night} onDrawOmikuji={() => { playUiClick(); onDrawOmikuji(); }} />
     <LoveMarketZone night={night} />
-    <LoveStageZone night={night} />
+    <LoveStageZone night={night} live={Boolean(livePerform)} />
     {activeNpcs.map((npc) => (
       <LoveNpc
         key={npc.id}
@@ -357,6 +370,8 @@ export default function LoveIslandScene({
       playerProfile={playerProfile}
       onSelect={() => {}}
     />}
+    {singerSpec && <LoveStageSinger npc={singerSpec} night={night} playerRef={actor} npcPositionsRef={npcPositionsRef}
+      affectionLevel={npcLevels[singerSpec.id] ?? 1} playerProfile={playerProfile} />}
     {heartCutscene && <LoveCutsceneCamera target={heartCutscene} player={actor} direction={direction} moving={moving} portrait={portrait} />}
     <Player actor={actor} moving={moving} direction={direction} appearance={appearance} cutsceneFacing={Boolean(heartCutscene)} />
   </>;

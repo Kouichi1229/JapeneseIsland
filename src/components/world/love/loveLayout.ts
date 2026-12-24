@@ -4,6 +4,8 @@
  * 這裡不引入 three.js，讓單元測試可以直接驗證走道連通與高度；
  * 場景元件只負責把這些數值畫成 mesh。
  */
+import { LOVE_NPC_BY_ID, type LoveNpcSpec } from '../../../data/love/npcs';
+import type { LoveNpcId } from '../../../features/love/types';
 import {
   LOVE_BRIDGES,
   LOVE_CANAL_PATH,
@@ -12,10 +14,21 @@ import {
   LOVE_PLAZA_RADIUS,
   LOVE_STAGE_PLATFORM,
   LOVE_STAGE_STEP,
+  LOVE_STAGE_SINGER,
   LOVE_STAIR,
   LOVE_ZONES,
   type LoveZoneId,
 } from '../../../data/love/island';
+
+/**
+ * Live 演唱時的歌手站位：固定在舞台中央麥克風前、面向 +Z 觀眾側，
+ * 由 `performing` 律動帶動全身，不參與一般巡遊排班。
+ */
+export function loveStageSingerSpec(npcId: LoveNpcId): LoveNpcSpec | null {
+  const spec = LOVE_NPC_BY_ID.get(npcId);
+  if (!spec) return null;
+  return { ...spec, position: [LOVE_STAGE_SINGER.x, LOVE_STAGE_SINGER.z], rotation: 0, stationary: true };
+}
 
 export const LOVE_BOUNDS = { minX: -66, maxX: 66, minZ: -52, maxZ: 57 } as const;
 export const LOVE_SPAWN: [number, number] = [0, 48];

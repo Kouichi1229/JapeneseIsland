@@ -37,6 +37,8 @@ type LoveNpcDialogProps = {
   onMistake: (scenarioId: string) => void;
   onCelebrate?: (npcId: LoveNpcSpec['id']) => void;
   onOpenWardrobe?: () => void;
+  /** 夜晚向 Reina 點歌：關閉對話並切換到星光 Live 模式（播放 reina_theme.mp3）。 */
+  onStartLive?: (npcId: LoveNpcSpec['id']) => void;
 };
 
 type ReplyBlock = { ja: string; zh: string; en: string; tone: 'natural' | 'awkward' | 'gift' | 'preferred' };
@@ -49,7 +51,7 @@ const EMOTION_LABEL: Record<LoveEmotion, string> = {
 };
 
 export default function LoveNpcDialog({
-  npc, night, love, gifts, playerProfile = null, onClose, onMistake, onCelebrate, onOpenWardrobe,
+  npc, night, love, gifts, playerProfile = null, onClose, onMistake, onCelebrate, onOpenWardrobe, onStartLive,
 }: LoveNpcDialogProps) {
   const { t, locale } = useI18n();
   const scenarios = useMemo(() => loveScenariosForNpc(npc.id), [npc.id]);
@@ -295,6 +297,13 @@ export default function LoveNpcDialog({
           <LoveVoiceCredit compact />
 
           <div className="love-dialog-footer">
+            {npc.id === 'reina' && night && onStartLive && <button
+              type="button"
+              className="love-live-request"
+              onClick={() => { playLoveSe('dialogue_open'); onStartLive(npc.id); }}
+            >
+              <GameIcon name="mic" size={13} /> {t('ライブを聴く（點歌 Live 演唱）')}
+            </button>}
             <button type="button" className="love-next-scenario" onClick={nextScenario}>
               <GameIcon name="arrowRight" size={13} /> {t('下一組情境')}
             </button>

@@ -25,7 +25,7 @@ type BaseTransform = {
  * `greeting: 'bow'` 會把靠近招呼換成 15° 前傾鞠躬搭配輕微彈跳。
  */
 export function useChibiAnimation({
-  model, distanceRef, talkingRef, movingRef, senseRadius = SENSE_RADIUS, greeting = 'wave', greetSignal = 0, specialSignal = 0, onWave,
+  model, distanceRef, talkingRef, movingRef, senseRadius = SENSE_RADIUS, greeting = 'wave', greetSignal = 0, specialSignal = 0, performing = false, onWave,
 }: {
   model: THREE.Group | null;
   distanceRef: MutableRefObject<number>;
@@ -35,6 +35,8 @@ export function useChibiAnimation({
   greeting?: 'wave' | 'bow';
   greetSignal?: number;
   specialSignal?: number;
+  /** 星光 Live 演唱中：持續的跟拍彈跳與左右搖擺，取代一般待機微動。 */
+  performing?: boolean;
   onWave?: () => void;
 }) {
   const base = useRef<BaseTransform | null>(null);
@@ -54,6 +56,8 @@ export function useChibiAnimation({
   onWaveRef.current = onWave;
   const greetingRef = useRef(greeting);
   greetingRef.current = greeting;
+  const performingRef = useRef(performing);
+  performingRef.current = performing;
 
   useEffect(() => {
     if (!model) {
@@ -187,6 +191,17 @@ export function useChibiAnimation({
     }
 
     if (talking) rotationX += Math.sin(time * 3.2) * 0.05;
+
+    // 星光 Live 演唱律動：四拍子跟拍彈跳、身體左右搖擺、略微仰頭對著麥克風。
+    if (performingRef.current) {
+      const beat = Math.sin(time * 4.4);
+      const sway = Math.sin(time * 2.2);
+      positionY += Math.abs(beat) * 0.045;
+      rotationZ += sway * 0.06;
+      rotationX -= 0.07 + beat * 0.03;
+      scaleY *= 1 + beat * 0.014;
+      scaleX *= 1 - beat * 0.008;
+    }
 
     model.position.set(positionX, positionY, transform.position.z);
     model.rotation.set(rotationX, transform.rotation.y, rotationZ);
