@@ -1963,3 +1963,39 @@
   .love-director-play, .love-director-cancel { flex: 1 1 0; }
 }
 
+
+/* === Reina Live「打 Call」應援狀態 === */
+.love-karaoke-cheer.is-active {
+  background: linear-gradient(135deg, #c084fc, #ff9de2);
+  color: #2a1240;
+  border-color: rgba(255, 236, 255, .92);
+  box-shadow: 0 0 0 2px rgba(192, 132, 252, .35), 0 10px 26px rgba(192, 132, 252, .48);
+  animation: love-cheer-pulse 900ms ease-in-out infinite;
+}
+
+.love-karaoke.is-cheering .love-karaoke-particle {
+  filter: drop-shadow(0 0 14px rgba(192, 132, 252, .9));
+}
+
+@keyframes love-cheer-pulse {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .love-karaoke-cheer.is-active { animation: none; }
+}
+
+/* 未通過 Reina Lv.5 告白事件時的點歌解鎖提示。 */
+.love-live-locked {
+  flex: 1 1 100%;
+  margin: 6px 0 0;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 1px dashed rgba(203, 182, 255, .62);
+  background: rgba(35, 20, 58, .55);
+  color: #e6d8ff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.5;
+}

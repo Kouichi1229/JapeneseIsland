@@ -13,6 +13,12 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { LOVE_KEEPSAKE_BY_ID } from '../../data/love/keepsakes';
 import type { LoveNpcId } from '../../features/love/types';
+import { disposeKeepsakeObject, keepsakeMaterial, type KeepsakeBuild } from './keepsakeMaterials';
+import {
+  buildKotohaOmamori,
+  buildReinaHeadphones,
+  buildShionBrooch,
+} from './keepsakeAccessoryModels';
 
 export type KeepsakeId = LoveNpcId;
 
@@ -29,36 +35,18 @@ export type KeepsakeAttachmentProps = {
   scale?: number;
 };
 
-type BuiltKeepsake = {
-  root: THREE.Group;
-  update: (time: number, moving: boolean) => void;
-};
+type BuiltKeepsake = KeepsakeBuild;
 
 const DEFAULT_HEAD_CENTER: [number, number, number] = [0, 1.02, 0];
 const DEFAULT_HEAD_RADIUS = 0.42;
 const DEFAULT_BODY_HEIGHT = 1.45;
 
-function standard(
-  color: string,
-  options: { roughness?: number; metalness?: number; emissive?: string; emissiveIntensity?: number; transparent?: boolean; opacity?: number } = {},
-): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({
-    color,
-    roughness: options.roughness ?? 0.62,
-    metalness: options.metalness ?? 0.05,
-    emissive: options.emissive ?? '#000000',
-    emissiveIntensity: options.emissiveIntensity ?? 0,
-    transparent: options.transparent ?? false,
-    opacity: options.opacity ?? 1,
-  });
-}
-
 /** 🌼 洋甘菊花冠：十朵簡化雛菊繞藤圈，隨微風左右輕晃。 */
 function buildHaruCrown(accent: string, headRadius: number): BuiltKeepsake {
   const root = new THREE.Group();
-  const petalMat = standard('#fffdf4', { roughness: 0.78 });
-  const heartMat = standard(accent, { roughness: 0.55, emissive: accent, emissiveIntensity: 0.22 });
-  const vineMat = standard('#8fbf74', { roughness: 0.82 });
+  const petalMat = keepsakeMaterial('#fffdf4', { roughness: 0.78 });
+  const heartMat = keepsakeMaterial(accent, { roughness: 0.55, emissive: accent, emissiveIntensity: 0.22 });
+  const vineMat = keepsakeMaterial('#8fbf74', { roughness: 0.82 });
   const ring = new THREE.Group();
   const vine = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.07, 5, 22), vineMat);
   vine.rotation.x = Math.PI * 0.5;
@@ -87,10 +75,10 @@ function buildHaruCrown(accent: string, headRadius: number): BuiltKeepsake {
 /** 🍓 草莓雙星髮夾：兩顆微發光星星＋小草莓，瀏海側邊輕輕上下浮動。 */
 function buildMomoClip(accent: string, headRadius: number): BuiltKeepsake {
   const root = new THREE.Group();
-  const starMat = standard(accent, { roughness: 0.35, metalness: 0.15, emissive: accent, emissiveIntensity: 0.55 });
-  const berryMat = standard('#e94f6d', { roughness: 0.5, emissive: '#7a1226', emissiveIntensity: 0.18 });
-  const leafMat = standard('#6fae57', { roughness: 0.75 });
-  const clipMat = standard('#f4f0e6', { roughness: 0.45, metalness: 0.3 });
+  const starMat = keepsakeMaterial(accent, { roughness: 0.35, metalness: 0.15, emissive: accent, emissiveIntensity: 0.55 });
+  const berryMat = keepsakeMaterial('#e94f6d', { roughness: 0.5, emissive: '#7a1226', emissiveIntensity: 0.18 });
+  const leafMat = keepsakeMaterial('#6fae57', { roughness: 0.75 });
+  const clipMat = keepsakeMaterial('#f4f0e6', { roughness: 0.45, metalness: 0.3 });
   const stars = new THREE.Group();
   for (const [x, y, size] of [[0, 0.05, 1], [0.11, -0.02, 0.78]] as const) {
     const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.062 * size, 0), starMat);
@@ -123,7 +111,7 @@ function buildMomoClip(accent: string, headRadius: number): BuiltKeepsake {
 /** 🎐 小太陽玻璃風鈴：琉璃海藍鐘體＋金色風舌＋紅白和風短冊，移動時短冊鐘擺搖晃。 */
 function buildRenChime(accent: string, bodyHeight: number): BuiltKeepsake {
   const root = new THREE.Group();
-  const glassMat = standard('#2f8fd6', {
+  const glassMat = keepsakeMaterial('#2f8fd6', {
     roughness: 0.08,
     metalness: 0.35,
     transparent: true,
@@ -131,15 +119,15 @@ function buildRenChime(accent: string, bodyHeight: number): BuiltKeepsake {
     emissive: '#1d5f9e',
     emissiveIntensity: 0.2,
   });
-  const goldMat = standard('#ffd76b', {
+  const goldMat = keepsakeMaterial('#ffd76b', {
     roughness: 0.22,
     metalness: 0.78,
     emissive: '#d9a020',
     emissiveIntensity: 0.18,
   });
-  const cordMat = standard('#e6c46b', { roughness: 0.55, metalness: 0.35 });
-  const stripMat = standard('#fffdf7', { roughness: 0.85 });
-  const redMat = standard('#d84a5f', { roughness: 0.72, emissive: '#8f1f30', emissiveIntensity: 0.12 });
+  const cordMat = keepsakeMaterial('#e6c46b', { roughness: 0.55, metalness: 0.35 });
+  const stripMat = keepsakeMaterial('#fffdf7', { roughness: 0.85 });
+  const redMat = keepsakeMaterial('#d84a5f', { roughness: 0.72, emissive: '#8f1f30', emissiveIntensity: 0.12 });
   const bell = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.58), glassMat);
   bell.scale.set(1, 1.12, 1);
   root.add(bell);
@@ -179,105 +167,6 @@ function buildRenChime(accent: string, bodyHeight: number): BuiltKeepsake {
   };
 }
 
-/** 🎀 紅結姻緣御守：紅布御守＋金紅結＋流蘇，走動時整體擺動。 */
-function buildKotohaOmamori(accent: string, bodyHeight: number): BuiltKeepsake {
-  const root = new THREE.Group();
-  const fabricMat = standard(accent, { roughness: 0.72, emissive: '#3a0a10', emissiveIntensity: 0.12 });
-  const knotMat = standard('#e8c46a', { roughness: 0.32, metalness: 0.55 });
-  const cordMat = standard('#f4e7d2', { roughness: 0.8 });
-  const pouch = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.108, 0.026), fabricMat);
-  root.add(pouch);
-  const band = new THREE.Mesh(new THREE.BoxGeometry(0.086, 0.016, 0.03), knotMat);
-  band.position.y = 0.024;
-  root.add(band);
-  const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.019, 0.006, 32, 6), knotMat);
-  knot.position.y = 0.052;
-  knot.scale.set(1, 1, 0.6);
-  root.add(knot);
-  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.0032, 0.0032, 0.06, 4), cordMat);
-  cord.position.y = 0.085;
-  root.add(cord);
-  const tassel = new THREE.Mesh(new THREE.ConeGeometry(0.013, 0.05, 5), knotMat);
-  tassel.position.y = -0.075;
-  tassel.rotation.x = Math.PI;
-  root.add(tassel);
-  root.scale.setScalar(bodyHeight * 0.66);
-  return {
-    root,
-    update: (time, moving) => {
-      const swing = moving ? 0.32 : 0.09;
-      root.rotation.z = Math.sin(time * 3.1) * swing;
-      root.rotation.x = Math.sin(time * 2.05 + 0.6) * swing * 0.6;
-    },
-  };
-}
-
-/** 🎧 夜海星光頸掛耳機：頸環＋雙耳罩，耳罩外圈紫星光緩慢流轉。 */
-function buildReinaHeadphones(accent: string, bodyHeight: number): BuiltKeepsake {
-  const root = new THREE.Group();
-  const bandMat = standard('#2b2a3d', { roughness: 0.38, metalness: 0.4 });
-  const cupMat = standard('#3a3350', { roughness: 0.35, metalness: 0.35 });
-  const starMat = standard(accent, { roughness: 0.22, metalness: 0.25, emissive: accent, emissiveIntensity: 0.85 });
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.011, 6, 20, Math.PI), bandMat);
-  band.rotation.z = Math.PI;
-  band.rotation.x = Math.PI * 0.5;
-  root.add(band);
-  for (const side of [-1, 1] as const) {
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.024, 12), cupMat);
-    cup.position.set(side * 0.13, -0.01, 0);
-    cup.rotation.z = Math.PI * 0.5;
-    root.add(cup);
-    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.006, 5, 14), starMat);
-    halo.position.set(side * 0.144, -0.01, 0);
-    halo.rotation.y = Math.PI * 0.5;
-    root.add(halo);
-  }
-  root.scale.setScalar(bodyHeight * 0.7);
-  return {
-    root,
-    update: (time) => {
-      root.rotation.z = Math.sin(time * 0.85) * 0.02;
-      starMat.emissiveIntensity = 0.6 + Math.sin(time * 1.9) * 0.35;
-    },
-  };
-}
-
-/** 🪶 銀羽書籤領結胸針：高光澤銀羽＋書本徽章，光澤隨視角輕微流動。 */
-function buildShionBrooch(accent: string, bodyHeight: number): BuiltKeepsake {
-  const root = new THREE.Group();
-  const featherMat = standard(accent, { roughness: 0.18, metalness: 0.92 });
-  const shaftMat = standard('#f7f9fc', { roughness: 0.25, metalness: 0.8 });
-  const bookMat = standard('#2f3d5c', { roughness: 0.45, metalness: 0.2 });
-  const goldMat = standard('#d8b45c', { roughness: 0.3, metalness: 0.75, emissive: '#5a4310', emissiveIntensity: 0.2 });
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.004, 0.16, 5), shaftMat);
-  shaft.rotation.z = 0.35;
-  root.add(shaft);
-  for (let index = 0; index < 5; index += 1) {
-    const barb = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.075 - index * 0.008, 0.004), featherMat);
-    const offset = index - 2;
-    barb.position.set(0.018 + offset * 0.012, 0.038 - Math.abs(offset) * 0.018, 0);
-    barb.rotation.z = 0.35 - offset * 0.16;
-    root.add(barb);
-  }
-  const book = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.066, 0.014), bookMat);
-  book.position.set(-0.048, -0.036, 0.004);
-  book.rotation.z = -0.12;
-  root.add(book);
-  const spine = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.066, 0.016), goldMat);
-  spine.position.set(-0.072, -0.036, 0.004);
-  spine.rotation.z = -0.12;
-  root.add(spine);
-  root.scale.setScalar(bodyHeight * 0.6);
-  return {
-    root,
-    update: (time) => {
-      root.rotation.z = Math.sin(time * 1.05) * 0.035;
-      featherMat.metalness = 0.85 + Math.sin(time * 1.6) * 0.08;
-      goldMat.emissiveIntensity = 0.16 + Math.sin(time * 2.2) * 0.12;
-    },
-  };
-}
-
 export function buildKeepsakeModel(id: KeepsakeId, headRadius: number, bodyHeight: number): BuiltKeepsake {
   const accent = LOVE_KEEPSAKE_BY_ID.get(id)?.accent ?? '#f4d6bd';
   switch (id) {
@@ -306,13 +195,16 @@ export function keepsakeSlotPosition(
       return { position: [hx + headRadius * 0.65, hy + headRadius * 0.38, hz + headRadius * 0.72], rotation: [0, 0.6, -0.22] };
     case 'ren':
       return { position: [bodyHeight * 0.27, bodyHeight * 0.43, bodyHeight * 0.02], rotation: [0, -0.18, 0.08] };
+    // 三款外掛信物一律掛在衣料表面之外：X 往外側、Z 往前推，避免埋進外套與高領。
     case 'kotoha':
-      return { position: [-bodyHeight * 0.12, bodyHeight * 0.43, bodyHeight * 0.035], rotation: [0, 0, 0] };
+      return { position: [bodyHeight * 0.21, bodyHeight * 0.42, bodyHeight * 0.13], rotation: [0, 0.26, 0.06] };
     case 'reina':
-      return { position: [0, bodyHeight * 0.545, bodyHeight * 0.05], rotation: [0.12, 0, 0] };
+      // 頸環半徑需留在下巴（headStartY≈0.812）以下才不會切進臉頰，因此抬高到 0.55
+      // 後改由環徑放大與耳罩前推（模型內部 z=0.11）移出高領之外。
+      return { position: [0, bodyHeight * 0.55, bodyHeight * 0.03], rotation: [0.16, 0, 0] };
     case 'shion':
     default:
-      return { position: [-bodyHeight * 0.055, bodyHeight * 0.47, bodyHeight * 0.082], rotation: [0, -0.25, 0.12] };
+      return { position: [bodyHeight * 0.075, bodyHeight * 0.47, bodyHeight * 0.155], rotation: [0, 0.22, 0.1] };
   }
 }
 
@@ -347,14 +239,7 @@ export function KeepsakeAttachment({
   useEffect(() => {
     const model = built?.root;
     if (!model) return;
-    return () => {
-      model.traverse((child) => {
-        if (!(child instanceof THREE.Mesh)) return;
-        child.geometry.dispose();
-        const materials = Array.isArray(child.material) ? child.material : [child.material];
-        materials.forEach((material) => material.dispose());
-      });
-    };
+    return () => disposeKeepsakeObject(model);
   }, [built]);
 
   useFrame(({ clock }) => {

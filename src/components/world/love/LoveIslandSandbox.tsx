@@ -11,6 +11,7 @@ import { loveScenarioQuizId } from '../../../data/love/dialogues';
 import type { LoveHeartEvent } from '../../../data/love/heartEvents';
 import { loveNextPendingHeartEvent } from '../../../features/love/selectors/loveHeartEvents';
 import { canTriggerLoveEvent, isLoveEventQueueLocked } from '../../../features/love/selectors/loveEventQueue';
+import { LOVE_LIVE_LOCK_HINT } from '../../../features/love/selectors/loveLiveUnlock';
 import { useLoveLiveStage } from '../../../features/love/hooks/useLoveLiveStage';
 import { useLoveDirectorReplay } from '../../../features/love/hooks/useLoveDirectorReplay';
 import { buildLoveGiftList } from '../../../data/love/gifts';
@@ -96,10 +97,7 @@ export default function LoveIslandSandbox({
   // 心動劇場進行中仍要即時渲染 3D 實景，只暫停玩家操作與鏡頭跟隨。
   const paused = frozen || Boolean(activeHeartEvent);
 
-  /**
-   * 事件佇列互斥：定情信物祝賀彈窗開啟期間一律上鎖，任何 NPC 對話、下一場
-   * 心動劇場與 Live 演出都必須等玩家關閉彈窗後才允許觸發。
-   */
+  // 事件佇列互斥：祝賀彈窗開啟期間鎖住對話、下一場劇場與 Live 演出。
   const keepsakeOpen = keepsakeReward !== null;
   const foregroundOpen = Boolean(activeHeartEvent) || Boolean(selectedNpc)
     || radarOpen || omikujiOpen || bottleIndex !== null || profileModalOpen;
@@ -107,9 +105,11 @@ export default function LoveIslandSandbox({
     night,
     keepsakeOpen,
     blocked: foregroundOpen,
+    state: love.state,
     heartEventNpcId: activeHeartEvent?.npcId ?? null,
     heartEventLevel: activeHeartEvent?.level ?? 0,
     onStarted: () => setNotice(t('レイナ站上麥克風前，星光 Live 開始！')),
+    onLocked: () => setNotice(t(LOVE_LIVE_LOCK_HINT)),
   });
   const queue = {
     keepsakeRewardOpen: keepsakeOpen,
@@ -306,6 +306,7 @@ export default function LoveIslandSandbox({
           : null}
         teleportRequest={teleportRequest}
         livePerform={live.active ? { npcId: 'reina' } : null}
+        cheering={live.cheering}
         onEnterStageZone={live.enterStageZone}
         virtualMoveRef={virtualMoveRef}
         actionSignal={actionSignal}
@@ -365,6 +366,7 @@ export default function LoveIslandSandbox({
       onCelebrate={handleCelebrate}
       onOpenWardrobe={onOpenWardrobe}
       onStartLive={handleDialogLive}
+      liveUnlocked={live.unlocked}
       onTeleport={handleTeleport}
       onCloseRadar={() => setRadarOpen(false)}
       onCloseOmikuji={() => setOmikujiOpen(false)}
@@ -381,8 +383,7 @@ export default function LoveIslandSandbox({
       keepsakeReward={keepsakeReward}
       onEquipKeepsake={() => dismissKeepsakeReward(true)}
       onDismissKeepsake={() => dismissKeepsakeReward(false)}
-      live={live}
-      onStopLive={live.stop}
+      live={live} onStopLive={live.stop} cheering={live.cheering} onCheer={live.cheer}
       activeHeartEvent={activeHeartEvent}
       cutsceneNpc={activeHeartEvent ? LOVE_NPC_BY_ID.get(activeHeartEvent.npcId) : undefined}
       playerProfile={profileStore.profile}

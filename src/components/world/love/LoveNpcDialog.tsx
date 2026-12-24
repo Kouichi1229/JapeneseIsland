@@ -22,6 +22,7 @@ import { formatLovePlayerName, resolveLovePlayerText } from '../../../features/l
 import { playLoveVoice, stopLoveVoice } from '../../../features/love/audio/loveVoicePlayer';
 import { playLoveSe } from '../../../features/love/audio/loveAudioManager';
 import { loveReactionEmotion } from '../../../features/love/selectors/loveEmotion';
+import { LOVE_LIVE_LOCK_HINT } from '../../../features/love/selectors/loveLiveUnlock';
 import LoveVoiceCredit from './LoveVoiceCredit';
 import LoveFirstMeetingPanel from './LoveFirstMeetingPanel';
 import LoveDailyChatPanel from './LoveDailyChatPanel';
@@ -40,6 +41,8 @@ type LoveNpcDialogProps = {
   onOpenWardrobe?: () => void;
   /** 夜晚向 Reina 點歌：關閉對話並切換到星光 Live 模式（播放 reina_theme.mp3）。 */
   onStartLive?: (npcId: LoveNpcSpec['id']) => void;
+  /** Reina Lv.5 告白事件是否已通關：未通關前點歌按鈕改顯示解鎖提示。 */
+  liveUnlocked?: boolean;
 };
 
 type ReplyBlock = { ja: string; zh: string; en: string; tone: 'natural' | 'awkward' | 'gift' | 'preferred' };
@@ -52,7 +55,8 @@ const EMOTION_LABEL: Record<LoveEmotion, string> = {
 };
 
 export default function LoveNpcDialog({
-  npc, night, love, gifts, playerProfile = null, onClose, onMistake, onCelebrate, onOpenWardrobe, onStartLive,
+  npc, night, love, gifts, playerProfile = null, onClose, onMistake, onCelebrate, onOpenWardrobe,
+  onStartLive, liveUnlocked = false,
 }: LoveNpcDialogProps) {
   const { t, locale } = useI18n();
   const scenarios = useMemo(() => loveScenariosForNpc(npc.id), [npc.id]);
@@ -304,13 +308,15 @@ export default function LoveNpcDialog({
           <LoveVoiceCredit compact />
 
           <div className="love-dialog-footer">
-            {npc.id === 'reina' && night && onStartLive && <button
-              type="button"
-              className="love-live-request"
-              onClick={() => { playLoveSe('dialogue_open'); onStartLive(npc.id); }}
-            >
-              <GameIcon name="mic" size={13} /> {t('ライブを聴く（點歌 Live 演唱）')}
-            </button>}
+            {npc.id === 'reina' && night && onStartLive && (liveUnlocked
+              ? <button
+                type="button"
+                className="love-live-request"
+                onClick={() => { playLoveSe('dialogue_open'); onStartLive(npc.id); }}
+              >
+                <GameIcon name="mic" size={13} /> {t('ライブを聴く（點歌 Live 演唱）')}
+              </button>
+              : <p className="love-live-locked">{t(LOVE_LIVE_LOCK_HINT)}</p>)}
             <button type="button" className="love-next-scenario" onClick={nextScenario}>
               <GameIcon name="arrowRight" size={13} /> {t('下一組情境')}
             </button>

@@ -106,7 +106,8 @@ describe('定情信物 3D 程序化模型', () => {
       const box = new THREE.Box3().setFromObject(built.root);
       const size = box.getSize(new THREE.Vector3());
       assert.ok(size.x > 0.02 && size.x < 1, `${keepsake.id} 寬度異常 ${size.x}`);
-      assert.ok(size.y > 0.02 && size.y < 0.5, `${keepsake.id} 高度異常 ${size.y}`);
+      // 外掛信物（御守／胸針）依規格放大 1.45～1.6 倍，高度上限放寬到 0.7。
+      assert.ok(size.y > 0.02 && size.y < 0.7, `${keepsake.id} 高度異常 ${size.y}`);
 
       const slot = keepsakeSlotPosition(keepsake.id, [0, 1.02, 0], 0.42, 1.45);
       const centerY = slot.position[1];

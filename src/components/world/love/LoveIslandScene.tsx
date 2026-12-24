@@ -54,8 +54,10 @@ type LoveIslandSceneProps = {
   heartCutscene?: { npcId: LoveNpcId; x: number; z: number } | null;
   /** 星光 Live 模式：歌姬站上舞台麥克風前演唱，舞台燈光同步律動。 */
   livePerform?: { npcId: LoveNpcId } | null;
-  /** 玩家走進夜海星光舞台時通知外層（夜間自動觸發 Live 模式）。 */
+  /** 玩家走進夜海星光舞台時通知外層（夜間解鎖後自動觸發 Live 模式）。 */
   onEnterStageZone?: () => void;
+  /** 星光 Live 應援中：玩家右手高舉紫光螢光棒打 Call。 */
+  cheering?: boolean;
   npcLevels?: Record<string, number>;
   specialSignals?: Record<string, number>;
   greetSignals?: Record<string, number>;
@@ -79,7 +81,7 @@ const LOVE_SHADOW_MAP_SIZE = 512;
 export default function LoveIslandScene({
   theme, appearance, viewMode, mobile, modalOpen, teleportRequest,
   virtualDirection = null, virtualMoveRef, actionSignal = 0, talkingNpcId = null, heartCutscene = null,
-  livePerform = null, onEnterStageZone,
+  livePerform = null, onEnterStageZone, cheering = false,
   npcLevels = {}, specialSignals = {}, greetSignals = {}, playerProfile = null,
   onSelectNpc, onNpcWave, onOpenRadar, onReadBottle, onDrawOmikuji, onPlayerPosition, onNotice, onContextActionChange,
 }: LoveIslandSceneProps) {
@@ -388,7 +390,7 @@ export default function LoveIslandScene({
     {singerSpec && <LoveStageSinger npc={singerSpec} night={night} playerRef={actor} npcPositionsRef={npcPositionsRef}
       affectionLevel={npcLevels[singerSpec.id] ?? 1} playerProfile={playerProfile} />}
     {heartCutscene && <LoveCutsceneCamera target={heartCutscene} player={actor} direction={direction} moving={moving} portrait={portrait} />}
-    <LovePlayerActor actor={actor} moving={moving} direction={direction} appearance={appearance} cutsceneFacing={Boolean(heartCutscene)} />
+    <LovePlayerActor actor={actor} moving={moving} direction={direction} appearance={appearance} cutsceneFacing={Boolean(heartCutscene)} cheering={cheering} />
   </>;
 }
 

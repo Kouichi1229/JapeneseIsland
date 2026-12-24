@@ -21,6 +21,9 @@ type LoveIslandEventLayerProps = {
   onDismissKeepsake: () => void;
   live: { active: boolean; currentTime: number; duration: number };
   onStopLive: () => void;
+  /** 打 Call 應援：玩家 3D 小人舉手揮舞紫光螢光棒。 */
+  cheering: boolean;
+  onCheer: () => void;
   activeHeartEvent: LoveHeartEvent | null;
   cutsceneNpc: LoveNpcSpec | undefined;
   playerProfile: LovePlayerProfile | null;
@@ -33,7 +36,7 @@ type LoveIslandEventLayerProps = {
 
 export default function LoveIslandEventLayer({
   night, keepsakeReward, onEquipKeepsake, onDismissKeepsake,
-  live, onStopLive, activeHeartEvent, cutsceneNpc, playerProfile, affectionLevel,
+  live, onStopLive, cheering, onCheer, activeHeartEvent, cutsceneNpc, playerProfile, affectionLevel,
   onSceneChange, onApplyAffection, onMistake, onComplete,
 }: LoveIslandEventLayerProps) {
   return <>
@@ -49,6 +52,8 @@ export default function LoveIslandEventLayer({
       currentTime={live.currentTime}
       duration={live.duration}
       compact={Boolean(activeHeartEvent)}
+      cheering={cheering}
+      onCheer={onCheer}
       onClose={onStopLive}
     />}
     {activeHeartEvent && cutsceneNpc && <HeartEventCutscene
