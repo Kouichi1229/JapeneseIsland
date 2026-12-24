@@ -107,7 +107,6 @@ export function LoveShrineZone({ night, onDrawOmikuji }: ShrineZoneProps) {
       <meshStandardMaterial color={night ? '#5a3448' : '#b8433f'} roughness={0.9} transparent opacity={0.85} />
     </group>
     {[[-8, -26], [8, -26], [-8, -36], [8, -36], [-18, -32], [18, -32]].map(([x, z], index) => <StoneLantern key={index} position={[x, 6, z]} night={night} scale={0.85} />)}
-    {[[-20, -20], [20, -20], [-20, -44], [20, -44]].map(([x, z], index) => <Lantern key={index} position={[x, 6, z]} night={night} color="#f6ead7" scale={0.9} />)}
     {/* 高地櫻花樹、灌木、小花叢、路燈與木柵欄 */}
     <SakuraTree position={[-17.5, 6, -40]} scale={1.35} night={night} />
     <SakuraTree position={[-18.5, 6, -24]} scale={1.15} night={night} />

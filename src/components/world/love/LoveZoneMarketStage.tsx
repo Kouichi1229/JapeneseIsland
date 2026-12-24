@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { LOVE_BRIDGES } from '../../../data/love/island';
-import { Bench, FlowerPatch, Lantern, SakuraTree, ShrubCluster, VintageStreetLamp, WoodenFence } from './lovePropsCore';
+import { Bench, FlowerPatch, SakuraTree, ShrubCluster, VintageStreetLamp, WoodenFence } from './lovePropsCore';
 import { BookstoreTownhouse, CanalBridge, CanalWater, LanternCanopy, YataiStall } from './lovePropsMarket';
 import { AudienceBenches, BayWater, StarStage } from './lovePropsStage';
 import { loveCanalPointAt } from './loveLayout';
@@ -22,7 +22,6 @@ export function LoveMarketZone({ night }: { night: boolean }) {
     <YataiStall position={[28, 0, 26]} rotation={Math.PI / 2} variant="apple" night={night} />
     <BookstoreTownhouse position={[55, 0, 30]} rotation={-0.35} night={night} />
     <LanternCanopy night={night} />
-    {[[26, 8], [26, 18], [54, 14], [54, 2], [40, 32], [40, -4]].map(([x, z], index) => <Lantern key={index} position={[x, 0, z]} night={night} color={index % 2 ? '#f6ead7' : '#d9544f'} scale={0.85} />)}
     <Bench position={[44, 0, 32]} rotation={Math.PI} />
     <Bench position={[52, 0, -6]} rotation={0} />
     {[[24, 22], [24, 4], [54, 20], [54, -2]].map(([x, z], index) => <group key={index} position={[x, 0, z]}>
@@ -50,7 +49,6 @@ export function LoveStageZone({ night }: { night: boolean }) {
     <BayWater night={night} />
     <StarStage position={[38, 0.5, -28]} night={night} />
     <AudienceBenches position={[38, 0.5, -15.5]} night={night} />
-    {[[24, -20], [52, -20], [24, -36], [52, -36]].map(([x, z], index) => <Lantern key={index} position={[x, 0.5, z]} night={night} color={index % 2 ? '#f6ead7' : '#d9544f'} scale={0.9} />)}
     <group position={[38, 0.5, -14]}>
       <mesh position={[0, 0.3, 0]} castShadow><boxGeometry args={[15, 0.6, 0.6]} /><meshStandardMaterial color={night ? '#5a4f66' : '#c99a6a'} roughness={0.9} /></mesh>
       <mesh position={[0, 0.66, 0]}><boxGeometry args={[15.2, 0.08, 0.7]} /><meshStandardMaterial color={night ? '#ffd79a' : '#f6ead7'} emissive={night ? '#ffb066' : '#000000'} emissiveIntensity={night ? 0.6 : 0} /></mesh>

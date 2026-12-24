@@ -7,10 +7,12 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import type { LoveNpcSpec } from '../../../data/love/npcs';
+import type { LovePlayerProfile } from '../../../features/love/types';
 import { LOVE_FBX_CHARACTERS, loveFbxActionKeys } from '../../../data/love/fbxActions';
 import { useI18n } from '../../../i18n';
 import { disposeObject, fitGlbToGround, optimizeNpcMaterials } from './loveNpcModelUtils';
 import { FloatingHearts, PlaceholderMarker } from './LoveNpcDecor';
+import NpcBubbleDialogue from './NpcBubbleDialogue';
 import { getLoveGroundHeight, isLoveBlocked, resolveLoveWalk } from './loveLayout';
 import {
   loadLoveFbxCharacter,
@@ -27,6 +29,7 @@ type LoveNpcProps = {
   talking?: boolean;
   affectionLevel?: number;
   specialSignal?: number;
+  playerProfile?: LovePlayerProfile | null;
   onSelect: (npc: LoveNpcSpec) => void;
   onWave?: (npc: LoveNpcSpec) => void;
 };
@@ -45,7 +48,7 @@ function specialKeysFor(npcId: LoveNpcSpec['id']): string[] {
 
 export default function LoveNpc({
   npc, night, playerRef, npcPositionsRef, talking = false, affectionLevel = 1,
-  specialSignal = 0, onSelect, onWave,
+  specialSignal = 0, playerProfile = null, onSelect, onWave,
 }: LoveNpcProps) {
   const { locale } = useI18n();
   const [fbx, setFbx] = useState<LoveFbxCharacter | null>(null);
@@ -296,6 +299,15 @@ export default function LoveNpc({
     />
 
     <FloatingHearts geometry={heartGeometry} palette={npc.palette} night={night} />
+
+    <NpcBubbleDialogue
+      npcId={npc.id}
+      mode={night ? 'night' : 'day'}
+      accent={npc.palette.accent}
+      night={night}
+      distanceRef={distanceRef}
+      playerProfile={playerProfile}
+    />
 
     <Html position={[0, 2.65, 0]} center distanceFactor={11} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
       <button

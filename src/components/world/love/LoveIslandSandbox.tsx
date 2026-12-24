@@ -179,6 +179,7 @@ export default function LoveIslandSandbox({
         talkingNpcId={selectedNpc?.id ?? null}
         npcLevels={npcLevels}
         specialSignals={specialSignals}
+        playerProfile={profileStore.profile}
         onSelectNpc={handleSelectNpc}
         onNpcWave={handleNpcWave}
         onOpenRadar={() => setRadarOpen(true)}

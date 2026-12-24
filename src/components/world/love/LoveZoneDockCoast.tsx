@@ -6,7 +6,6 @@ import {
   DockBoardwalk,
   FlowerPatch,
   Fountain,
-  Lantern,
   SakuraTree,
   ShrubCluster,
   StringLights,
@@ -42,7 +41,6 @@ export function LoveDockZone({ night, onOpenRadar }: ZoneProps & { onOpenRadar: 
     <InfoHut position={[-12.5, 0, 43.5]} rotation={0.55} night={night} />
     <IceCreamCart position={[-6.2, 0, 46.5]} rotation={-0.35} night={night} />
     <StringLights from={[-8.8, 3.1, 29.5]} to={[8.8, 3.1, 29.5]} count={11} night={night} sag={0.7} />
-    {[[-18, 20], [18, 20], [-18, 49], [18, 49]].map(([x, z], index) => <Lantern key={index} position={[x, 0, z]} night={night} color={index % 2 ? '#f6ead7' : '#d9544f'} />)}
     {[[-17, 40], [17, 40], [-17, 27], [17, 27]].map(([x, z], index) => <group key={index} position={[x, 0, z]}>
       <mesh position={[0, 0.28, 0]} castShadow><cylinderGeometry args={[0.7, 0.55, 0.55, 12]} /><meshStandardMaterial color={night ? '#5a4f66' : '#d9a47a'} roughness={0.95} /></mesh>
       <mesh position={[0, 0.68, 0]}><icosahedronGeometry args={[0.5, 1]} /><meshStandardMaterial color={night ? '#7a5f80' : '#e8a9b8'} roughness={0.9} flatShading /></mesh>
@@ -87,7 +85,6 @@ export function LoveCoastZone({ night, onReadBottle }: ZoneProps & { onReadBottl
     <ShellArch position={[-46, getLoveGroundHeight(-46, 35), 35]} rotation={0.28} night={night} />
     <MessageBottleField night={night} onRead={onReadBottle} />
     <StringLights from={[-36.8, 3.2, -6]} to={[-36.8, 3.2, 36]} count={14} night={night} sag={0.55} />
-    {[-4, 8, 20, 32].map((z, index) => <Lantern key={z} position={[-36.6, 0.32, z]} night={night} color={index % 2 ? '#f6ead7' : '#e78f9c'} scale={0.8} />)}
     <group position={[-58, -0.34, 12]}>
       {[0, 1, 2].map((index) => <mesh key={index} position={[index * 2.2 - 2.2, 0, index % 2 ? 1.5 : -1.2]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.7, 0.85, 18]} />
