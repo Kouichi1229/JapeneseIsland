@@ -9,7 +9,7 @@
 /** 書櫃分類同時作為彈窗的程度篩選標籤。 */
 export type KnowledgeCategory = 'N5-N4入門' | 'N3-N2進階' | 'N1衝刺' | '單字文法工具';
 
-export type KnowledgeLevel = 'N5' | 'N4' | 'N5-N4' | 'N3' | 'N2' | 'N3-N2' | 'N1' | '單字' | '文法' | '工具';
+export type KnowledgeLevel = '初級入門' | '入門觀念' | 'N5' | 'N4' | 'N5-N4' | 'N3' | 'N2' | 'N3-N2' | 'N1' | '單字' | '文法' | '工具';
 
 export interface KnowledgeProduct {
   id: string;
@@ -40,6 +40,8 @@ export const KNOWLEDGE_CATEGORIES: readonly KnowledgeCategoryOption[] = [
 
 /** 商品清單先留空：站長填入真商品與真分潤連結後，書櫃才會開張。 */
 export const KNOWLEDGE_PRODUCTS: KnowledgeProduct[] = [
+  { id: 'wang-kele-beginner-3', imageUrl: 'https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/100764542282495-726aeaac-7896-4ebb-98b3-6df1909bf2e4.jpg', title: '王可樂日語 初級直達車3', level: '初級入門', category: 'N5-N4入門', godComment: '王可樂老師的初級文法書，詳盡文法加大量練習題，適合打基礎。', shopeeUrl: '', coupangUrl: 'https://coupa.ng/csbSCP' },
+  { id: 'wang-kele-illustrated', imageUrl: 'https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/sd_image/8784/8dca8388cd9b2263248b5a5221bf82ceabc273cc9ec7786ad3b2a838fe19.png', title: '王可樂的日文超圖解 學習館', level: '入門觀念', category: 'N5-N4入門', godComment: '用圖解整理 100 個核心觀念，單字、助詞、文法分類一次看懂。', shopeeUrl: '', coupangUrl: 'https://coupa.ng/csbSFR' },
   { id: 'jlpt-n4n5-vocab-2500', imageUrl: 'https://down-tw.img.susercontent.com/file/bfc95d3ab693f0bc81722565334b1e83', title: '新日檢JLPT N4 N5關鍵單字2,500（附主考官一定會考的單字隨身冊＋CD＋虛擬點讀筆APP）', level: 'N5-N4', category: 'N5-N4入門', godComment: '入門單字一次補齊，隨身冊帶著走，通勤也能複習。', shopeeUrl: 'https://s.shopee.tw/3Vmna2Y096', coupangUrl: '' },
   { id: 'jlpt-n4-540', imageUrl: 'https://down-tw.img.susercontent.com/file/b31310a365cd344891cc17fe93ea9635', title: '新日檢JLPT N4 關鍵540題：文字、語彙、文法、讀解、聽解一次到位（5回全真模擬試題+解析兩書+CD）', level: 'N4', category: 'N5-N4入門', godComment: '考前用 5 回模擬抓手感，解析本對照錯題最有效。', shopeeUrl: 'https://s.shopee.tw/7KzW91CIFI', coupangUrl: '' },
   { id: 'jlpt-n3-set', imageUrl: 'https://down-tw.img.susercontent.com/file/999493c24274de6fbec6d0b8c295ce83', title: '精選套書 新日檢JLPT N3關鍵540題+關鍵單字2,500（3書+2MP3）', level: 'N3', category: 'N3-N2進階', godComment: '單字加試題一組配好，N3 備考不用自己拼湊教材。', shopeeUrl: 'https://s.shopee.tw/60U8YgOANb', coupangUrl: '' },
