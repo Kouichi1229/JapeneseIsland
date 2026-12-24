@@ -17,7 +17,7 @@ import {
   requestAudioDuck,
 } from '../../audio/context/audioDucking';
 import { getSpeechSynthesis, wakeSpeechSynthesis } from '../../audio/speech/speechEngine';
-import { loveVoiceLinePath } from '../../../data/love/voiceLines';
+import { loveVoiceLinePath, ttsText } from '../../../data/love/voiceLines';
 import { loveVoiceProfile, type LoveVoiceProfile } from '../../../data/love/voiceCredits';
 import type { LoveNpcId } from '../types';
 
@@ -196,7 +196,7 @@ function tryMp3(src: string, text: string, profile: LoveVoiceProfile) {
 export function playLoveVoice(characterId: LoveNpcId, lineId: string, japaneseText: string) {
   if (typeof window === 'undefined') return;
   stopLoveVoice();
-  const text = japaneseText.trim();
+  const text = ttsText(japaneseText);
   if (!text) return;
   const profile = loveVoiceProfile(characterId);
   const src = loveVoiceLinePath(characterId, lineId);

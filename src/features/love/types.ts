@@ -9,7 +9,7 @@
 export const LOVE_NPC_IDS = ['haru', 'momo', 'ren', 'kotoha', 'shion', 'reina'] as const;
 export type LoveNpcId = (typeof LOVE_NPC_IDS)[number];
 
-export type LoveEmotion = 'normal' | 'blush' | 'surprise';
+export type LoveEmotion = 'normal' | 'blush' | 'surprise' | 'sad';
 export type LoveIntimacyLevel = 1 | 2 | 3 | 4 | 5;
 export type LoveTimeOfDay = 'day' | 'night';
 

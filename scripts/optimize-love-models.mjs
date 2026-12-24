@@ -3,8 +3,11 @@
  * 去重（dedup）、焊接頂點（weld）與清除未引用資源（prune），最後重新 Draco 壓縮。
  *
  * 用法：npm run optimize:love-models
+ *       node scripts/optimize-love-models.mjs ren.glb   # 只處理指定檔案
+ *
  * 原始 AI 生成模型為 2048² PNG ＋ 約 50 萬面，六檔合計約 30MB；
  * 手機 GPU 解碼後會膨脹到數百 MB，因此只保留 Q 版外觀仍圓潤的面數。
+ * ren 的側臉下巴在 30% 會過度減面成「厚道」，因此單獨保留 60% 面數。
  */
 import { NodeIO } from '@gltf-transform/core';
 import { KHRDracoMeshCompression } from '@gltf-transform/extensions';
@@ -19,6 +22,10 @@ const MODEL_DIR = 'public/models/love';
 const TEXTURE_SIZE = 512;
 const SIMPLIFY_RATIO = 0.3;
 const SIMPLIFY_ERROR = 0.005;
+/** 臉部輪廓較精緻的角色提高保留率，避免側面下巴被削成尖角。 */
+const SIMPLIFY_OVERRIDES = {
+  'ren.glb': { ratio: 0.6, error: 0.002 },
+};
 
 const io = new NodeIO()
   .registerExtensions([KHRDracoMeshCompression])
@@ -30,7 +37,10 @@ const io = new NodeIO()
 await MeshoptSimplifier.ready;
 
 const kb = (bytes) => `${Math.round(bytes / 1024)}KB`;
-const files = (await readdir(MODEL_DIR)).filter((name) => name.endsWith('.glb')).sort();
+const requested = process.argv.slice(2).filter((name) => name.endsWith('.glb'));
+const files = (await readdir(MODEL_DIR))
+  .filter((name) => name.endsWith('.glb') && (requested.length === 0 || requested.includes(name)))
+  .sort();
 
 let before = 0;
 let after = 0;
@@ -49,10 +59,11 @@ for (const name of files) {
     }
   }
 
+  const tuning = SIMPLIFY_OVERRIDES[name] ?? { ratio: SIMPLIFY_RATIO, error: SIMPLIFY_ERROR };
   await doc.transform(
     dedup(),
     weld(),
-    simplify({ simplifier: MeshoptSimplifier, ratio: SIMPLIFY_RATIO, error: SIMPLIFY_ERROR }),
+    simplify({ simplifier: MeshoptSimplifier, ratio: tuning.ratio, error: tuning.error }),
     textureCompress({
       encoder: sharp,
       targetFormat: 'jpeg',

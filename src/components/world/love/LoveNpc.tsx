@@ -25,6 +25,8 @@ type LoveNpcProps = {
   specialSignal?: number;
   /** 初次見面等場合要求角色主動打招呼時遞增的訊號。 */
   greetSignal?: number;
+  /** 心動劇場用：隱藏 3D 浮動名牌，避免遮住電影感特寫。 */
+  hideLabel?: boolean;
   playerProfile?: LovePlayerProfile | null;
   onSelect: (npc: LoveNpcSpec) => void;
   onWave?: (npc: LoveNpcSpec) => void;
@@ -44,7 +46,7 @@ function lerpAngle(from: number, to: number, alpha: number) {
  */
 export default function LoveNpc({
   npc, night, playerRef, npcPositionsRef, talking = false, affectionLevel = 1,
-  specialSignal = 0, greetSignal = 0, playerProfile = null, onSelect, onWave,
+  specialSignal = 0, greetSignal = 0, hideLabel = false, playerProfile = null, onSelect, onWave,
 }: LoveNpcProps) {
   const { locale } = useI18n();
   const [model, setModel] = useState<THREE.Group | null>(null);
@@ -275,7 +277,7 @@ export default function LoveNpc({
       playerProfile={playerProfile}
     />
 
-    <Html position={[0, 2.65, 0]} center distanceFactor={11} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
+    {!hideLabel && <Html position={[0, 2.65, 0]} center distanceFactor={11} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
       <button
         ref={labelRef}
         type="button"
@@ -289,6 +291,6 @@ export default function LoveNpc({
         <span className="love-npc-pill-name">{locale === 'en' ? npc.nameEn : npc.name}</span>
         <span className="love-npc-pill-sub">{locale === 'en' ? npc.name : npc.nameEn}</span>
       </button>
-    </Html>
+    </Html>}
   </group>;
 }

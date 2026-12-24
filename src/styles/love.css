@@ -1223,16 +1223,14 @@
 .love-dialog.is-night .love-daily-tsukkomi { background: rgba(109, 91, 208, .3); color: #ffd6e4; }
 .love-dialog.is-night .love-daily-portrait { border-color: #6f7fae; background: linear-gradient(160deg, #1a2340, #2a3358); }
 
-/* ── 心動小劇場（Heart Event Cutscene） ─────────────── */
+/* ── 心動小劇場（3D 實景 Galgame HUD） ─────────────── */
 .love-heart-event {
   position: fixed;
   inset: 0;
   z-index: 120;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 50% 24%, #3a2440 0%, #160f22 55%, #05040a 100%);
-  color: #ffe9f0;
   overflow: hidden;
+  color: #ffe9f0;
+  background: transparent;
 }
 
 .love-heart-letterbox {
@@ -1242,72 +1240,103 @@
   height: 8vh;
   background: #05040a;
   z-index: 2;
-  animation: love-letterbox-in .6s ease both;
+  pointer-events: none;
 }
-.love-heart-letterbox.is-top { top: 0; }
-.love-heart-letterbox.is-bottom { bottom: 0; }
-@keyframes love-letterbox-in { from { height: 0; } to { height: 8vh; } }
 
+/* 左下透明立繪＋右下毛玻璃對話框，只在畫面底部佔位，上方 3D 實景完整可見。 */
 .love-heart-stage {
-  position: relative;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8vh;
   z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 300px) minmax(0, 560px);
-  gap: 22px;
-  align-items: center;
-  width: min(94vw, 920px);
-  padding: 6vh 4vw;
-  animation: love-heart-rise .8s ease both;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(4px, 1.4vw, 18px);
+  padding: 0 clamp(6px, 3vw, 42px);
+  pointer-events: none;
+  animation: love-heart-rise .5s ease both;
 }
-@keyframes love-heart-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-.love-heart-stage.is-leaving { animation: love-heart-sink .6s ease both; }
-@keyframes love-heart-sink { to { opacity: 0; transform: translateY(12px); } }
+@keyframes love-heart-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.love-heart-stage.is-leaving { animation: love-heart-sink .4s ease both; }
+@keyframes love-heart-sink { to { opacity: 0; transform: translateY(10px); } }
 
 .love-heart-portrait {
-  position: relative;
-  aspect-ratio: 3 / 4;
-  border-radius: 22px;
-  border: 1px solid rgba(255, 214, 228, .5);
-  background: linear-gradient(160deg, rgba(255, 214, 228, .28), rgba(109, 91, 208, .3));
-  box-shadow: 0 18px 46px rgba(0, 0, 0, .5), inset 0 0 60px rgba(255, 214, 228, .18);
-  overflow: hidden;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: clamp(190px, 46vh, 440px);
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, .5));
 }
-.love-heart-portrait-img { width: 100%; height: 100%; object-fit: cover; transition: opacity .35s ease; }
-.love-heart-event-badge,
-.love-heart-location {
-  position: absolute;
+.love-heart-portrait-img {
+  height: 100%;
+  width: auto;
+  max-width: 32vw;
+  object-fit: contain;
+  transition: opacity .35s ease;
+  user-select: none;
+}
+
+.love-heart-script {
+  pointer-events: auto;
+  flex: 0 1 760px;
+  min-width: 0;
+  max-height: min(40vh, 330px);
+  overflow-y: auto;
+  display: grid;
+  gap: 10px;
+  padding: 14px 20px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 214, 228, .32);
+  background: linear-gradient(160deg, rgba(22, 15, 36, .64), rgba(35, 24, 52, .54));
+  backdrop-filter: blur(16px) saturate(1.25);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, .42), inset 0 0 40px rgba(255, 185, 207, .08);
+  scrollbar-width: thin;
+}
+
+.love-heart-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 10px; }
+.love-heart-name { font-size: 20px; font-weight: 800; letter-spacing: .04em; }
+.love-heart-name small { font-size: 11px; font-weight: 500; color: #ffb9cf; }
+.love-heart-tier {
+  margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 9px;
+  padding: 3px 9px;
   border-radius: 999px;
-  background: rgba(8, 6, 16, .72);
+  background: rgba(109, 91, 208, .3);
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffd6e4;
+}
+.love-heart-step { font-size: 11px; color: #d6b9e6; letter-spacing: .1em; }
+
+.love-heart-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.love-heart-event-badge,
+.love-heart-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(8, 6, 16, .5);
   color: #ffd6e4;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .04em;
 }
-.love-heart-event-badge { top: 10px; left: 10px; }
-.love-heart-location { bottom: 10px; right: 10px; }
 
-.love-heart-script { display: grid; gap: 14px; min-width: 0; }
-.love-heart-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.love-heart-name { font-size: 20px; font-weight: 800; letter-spacing: .04em; }
-.love-heart-name small { font-size: 11px; font-weight: 500; color: #ffb9cf; }
-.love-heart-step { font-size: 11px; color: #d6b9e6; letter-spacing: .1em; }
-
-.love-heart-lines { display: grid; gap: 12px; }
+.love-heart-lines { display: grid; gap: 10px; }
 .love-heart-line {
   margin: 0;
-  padding: 16px 18px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 214, 228, .28);
-  background: rgba(18, 12, 30, .72);
   font-family: var(--font-jp);
   font-size: 17px;
-  line-height: 1.9;
+  line-height: 1.85;
   color: #fff3f7;
-  box-shadow: inset 0 0 40px rgba(255, 185, 207, .08);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, .45);
 }
 .love-heart-translation { margin: 0; font-size: 12px; line-height: 1.7; color: #d9c7e4; }
 .love-heart-tsukkomi {
@@ -1358,18 +1387,30 @@
 .love-heart-fade {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 5;
   background: #000;
   opacity: 0;
   pointer-events: none;
-  transition: opacity .6s ease;
+  transition: opacity .4s ease;
 }
 .love-heart-fade.is-black { opacity: 1; }
 
 @media (max-width: 760px) {
-  .love-heart-stage { grid-template-columns: 1fr; gap: 12px; padding: 9vh 5vw; overflow-y: auto; max-height: 100%; }
-  .love-heart-portrait { aspect-ratio: 16 / 9; max-height: 30vh; }
-  .love-heart-line { font-size: 14px; line-height: 1.8; }
+  .love-heart-letterbox { height: 6vh; }
+  .love-heart-stage { bottom: 6vh; gap: 4px; padding: 0 6px; }
+  .love-heart-portrait { height: 34vh; }
+  .love-heart-portrait-img { max-width: 30vw; }
+  .love-heart-script { flex: 1 1 auto; max-height: 46vh; gap: 8px; padding: 10px 12px 12px; border-radius: 14px; }
+  .love-heart-name { font-size: 16px; }
+  .love-heart-line { font-size: 14px; line-height: 1.75; }
+  .love-heart-tier { margin-left: 0; font-size: 10px; }
+  .love-heart-option b { font-size: 11px; }
   .love-daily-body { grid-template-columns: 64px 1fr; }
   .love-daily-portrait { width: 64px; height: 88px; }
+}
+
+@media (max-height: 520px) {
+  .love-heart-portrait { height: 44vh; }
+  .love-heart-script { max-height: 56vh; }
+  .love-heart-line { font-size: 13px; line-height: 1.6; }
 }

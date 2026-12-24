@@ -74,12 +74,13 @@ describe('六位角色統一使用瘦身後的 GLB 模型', () => {
     }
   });
 
-  it('每個 GLB 小於 1MB，六檔合計小於 6MB（原始約 30MB）', () => {
+  it('每個 GLB 小於 1MB（ren 因保留 60% 面數放寬至 1.5MB），六檔合計小於 6MB', () => {
     let total = 0;
     for (const npc of LOVE_NPCS) {
       const bytes = statSync(join(MODEL_DIR, `${npc.id}.glb`)).size;
       total += bytes;
-      assert.ok(bytes < 1024 * 1024, `${npc.id}.glb 仍有 ${Math.round(bytes / 1024)}KB`);
+      const limit = npc.id === 'ren' ? 1.5 * 1024 * 1024 : 1024 * 1024;
+      assert.ok(bytes < limit, `${npc.id}.glb 仍有 ${Math.round(bytes / 1024)}KB`);
     }
     assert.ok(total < 6 * 1024 * 1024, `六檔合計 ${Math.round(total / 1024 / 1024)}MB`);
   });
@@ -92,9 +93,13 @@ describe('六位角色統一使用瘦身後的 GLB 模型', () => {
     }
   });
 
-  it('網格簡化至原始 50 萬面的 25%～35% 區間', () => {
+  it('網格簡化至原始 50 萬面：一般角色 25%～35%，ren 保留 55%～65% 維持下巴圓潤', () => {
     for (const npc of LOVE_NPCS) {
       const triangles = triangleCount(readGlbJson(join(MODEL_DIR, `${npc.id}.glb`)));
+      if (npc.id === 'ren') {
+        assert.ok(triangles >= 275_000 && triangles <= 325_000, `${npc.id} 面數 ${Math.round(triangles)}`);
+        continue;
+      }
       assert.ok(triangles >= 125_000 && triangles <= 175_000, `${npc.id} 面數 ${Math.round(triangles)}`);
     }
   });

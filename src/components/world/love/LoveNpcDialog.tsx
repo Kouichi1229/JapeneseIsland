@@ -20,6 +20,7 @@ import { loveLevelMeta } from '../../../features/love/selectors/loveProgress';
 import { formatLovePlayerName, resolveLovePlayerText } from '../../../features/love/persistence/loveProfileStorage';
 import { playLoveVoice, stopLoveVoice } from '../../../features/love/audio/loveVoicePlayer';
 import { playLoveSe } from '../../../features/love/audio/loveAudioManager';
+import { loveReactionEmotion } from '../../../features/love/selectors/loveEmotion';
 import LoveVoiceCredit from './LoveVoiceCredit';
 import LoveFirstMeetingPanel from './LoveFirstMeetingPanel';
 import LoveDailyChatPanel from './LoveDailyChatPanel';
@@ -44,6 +45,7 @@ const EMOTION_LABEL: Record<LoveEmotion, string> = {
   normal: '微笑',
   blush: '臉紅',
   surprise: '驚訝',
+  sad: '失落',
 };
 
 export default function LoveNpcDialog({
@@ -106,7 +108,7 @@ export default function LoveNpcDialog({
     }
     love.applyAffection(npc.id, option.delta);
     setChosenId(option.id);
-    setEmotion(option.emotion);
+    setEmotion(loveReactionEmotion(option.delta, option.emotion));
     setReply({
       ja: option.replyJa,
       zh: option.replyZh,
@@ -116,7 +118,7 @@ export default function LoveNpcDialog({
     const replyText = resolveLovePlayerText(option.replyJa, playerProfile);
     setVoiceLine({ id: option.id, text: replyText });
     playLoveVoice(npc.id, option.id, replyText);
-    playLoveSe(option.delta > 0 ? 'heart_up' : 'choice_select');
+    playLoveSe(option.delta < 0 ? 'heart_down' : option.delta > 0 ? 'heart_up' : 'choice_select');
     if (option.delta > 0) onCelebrate?.(npc.id);
     if (!option.natural) {
       onMistake(scenario.id);

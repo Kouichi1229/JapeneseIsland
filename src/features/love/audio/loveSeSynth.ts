@@ -4,6 +4,7 @@ export type LoveSeName =
   | 'dialogue_open'
   | 'dialogue_next'
   | 'heart_up'
+  | 'heart_down'
   | 'namecard_stamp'
   | 'wave_greet'
   | 'choice_select';
@@ -26,6 +27,13 @@ export function synthLoveSe(name: LoveSeName) {
         tone({ frequency, duration: 0.5 - index * 0.08, type: 'sine', gain: 0.085 - index * 0.018, delay: index * 0.09 });
         tone({ frequency: frequency * 2, duration: 0.3, type: 'triangle', gain: 0.025, delay: index * 0.09 + 0.01 });
       });
+      break;
+    case 'heart_down':
+      // 三個下行音：模擬心動值掉下來的失落感。
+      [880, 659.25, 440].forEach((frequency, index) => {
+        tone({ frequency, duration: 0.34 - index * 0.05, type: 'triangle', gain: 0.07 - index * 0.012, delay: index * 0.11, endFrequency: frequency * 0.82 });
+      });
+      noiseBurst(0.12, 0.035, 0.02, 1600);
       break;
     case 'namecard_stamp':
       noiseBurst(0.04, 0.22, 0, 3400);
