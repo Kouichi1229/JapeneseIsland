@@ -19,15 +19,20 @@
 - `wave_greet.mp3`
 - `choice_select.mp3`
 
-## 角色語音（390 句預錄 MP3）
+## 角色語音（786 句預錄 MP3）
 
 `{characterId}/{lineId}.mp3`，例如 `haru/haru-cafe.mp3`。角色 ID：`haru`、`momo`、
-`ren`、`kotoha`、`shion`、`reina`。每位角色 65 個檔案，涵蓋：
+`ren`、`kotoha`、`shion`、`reina`。每位角色 131 個檔案，涵蓋：
 
 - `greeting`：初次搭話招呼語
 - 情境 ID 與選項 ID：例如 `haru-cafe`、`haru-cafe-1`（情境旁白＋三個選項回覆）
 - 氣泡問候與閒聊：`bubble-*`、`quote-*`
 - 送禮感謝：`gift-preferred`、`gift-plain`
+- 心動劇場：`<eventId>`、`<eventId>-opt-*`、`<eventId>-close`
+
+送入 TTS 前會先經過 `voiceLines.ts` 的 `ttsText()` 正規化：對玩家的第二人稱「君」
+一律唸成平假名「きみ」，接在名字後面的稱謂「〜君（くん）」保持原樣；`MOMO` 唸成「モモ」。
+修改台詞或讀音後，請用 `npm run audio:love -- --force --only=<npcId>/<lineId>` 只重錄受影響的句子。
 
 檔案缺席或播放失敗時才退回 Web Speech API（`ja-JP`）。台詞清單由
 `src/data/love/voiceLines.ts` 的 `buildLoveVoiceManifest()` 定義，與播放器共用同一組鍵。
