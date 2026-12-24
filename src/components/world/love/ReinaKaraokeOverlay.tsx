@@ -5,10 +5,12 @@
  *
  * 畫面下方顯示半透明深紫星光歌詞欄：日文歌詞依播放進度由左至右漸層霓虹
  * 紫粉填色（Karaoke Wipe）、下方同步中文翻譯，並提供「✨ 揮舞星光應援」
- * 愛心星光粒子與「結束演唱」兩個按鈕。歌詞時間軸在
- * data/love/reinaSongLyrics.ts，進度換算在 features/love/selectors/loveKaraoke.ts。
+ * 愛心星光粒子與「結束演唱」兩個按鈕。應援期間玩家 3D 小人會舉手揮舞
+ * 紫光螢光棒（見 PenlightAttachment），按鈕同步顯示「應援中」。
+ * 歌詞時間軸在 data/love/reinaSongLyrics.ts，進度換算在
+ * features/love/selectors/loveKaraoke.ts。
  */
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { REINA_SONG_LYRICS, REINA_SONG_TITLE } from '../../../data/love/reinaSongLyrics';
 import { loveSongWipeGradient, resolveLoveSongFrame } from '../../../features/love/selectors/loveKaraoke';
 import { playLoveSe } from '../../../features/love/audio/loveAudioManager';
@@ -20,17 +22,22 @@ type ReinaKaraokeOverlayProps = {
   duration: number;
   /** 心動劇場進行中：縮成上方位於 Letterbox 下方的迷你歌詞條，避免蓋住對話框。 */
   compact?: boolean;
+  /** 玩家是否正在打 Call：按鈕顯示「應援中」並持續噴出紫色星光愛心。 */
+  cheering?: boolean;
+  onCheer?: () => void;
   onClose: () => void;
 };
 
 const CHEER_PARTICLES = ['💖', '✨', '💗', '⭐', '💫', '💖', '✨', '💗'];
+const CHEER_INTERVAL_MS = 640;
 
 export default function ReinaKaraokeOverlay({
-  currentTime, duration, compact = false, onClose,
+  currentTime, duration, compact = false, cheering = false, onCheer, onClose,
 }: ReinaKaraokeOverlayProps) {
   const { t, locale } = useI18n();
   const [cheerBursts, setCheerBursts] = useState<{ id: number; left: number; delay: number; emoji: string }[]>([]);
   const [offsetSeconds, setOffsetSeconds] = useState(0);
+  const burstTimers = useRef<number[]>([]);
   const nudgeOffset = (delta: number) => {
     setOffsetSeconds((previous) => Math.max(-5, Math.min(5, Math.round((previous + delta) * 10) / 10)));
   };
@@ -44,9 +51,8 @@ export default function ReinaKaraokeOverlay({
     backgroundClip: 'text' as const,
   }), [frame.wipe]);
 
-  const cheer = () => {
-    playLoveSe('heart_up');
-    const burstId = Date.now();
+  const spawnBurst = useCallback(() => {
+    const burstId = Date.now() + Math.floor(Math.random() * 1000);
     setCheerBursts((previous) => [
       ...previous.slice(-24),
       ...CHEER_PARTICLES.map((emoji, index) => ({
@@ -56,12 +62,31 @@ export default function ReinaKaraokeOverlay({
         emoji,
       })),
     ]);
-    window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
       setCheerBursts((previous) => previous.filter((particle) => particle.id < burstId));
     }, 2600);
+    burstTimers.current.push(timer);
+  }, []);
+
+  useEffect(() => () => {
+    burstTimers.current.forEach((timer) => window.clearTimeout(timer));
+    burstTimers.current = [];
+  }, []);
+
+  // 應援中持續噴出紫色星光愛心：每 640ms 一波，讓打 Call 有節拍感。
+  useEffect(() => {
+    if (!cheering) return;
+    spawnBurst();
+    const interval = window.setInterval(spawnBurst, CHEER_INTERVAL_MS);
+    return () => window.clearInterval(interval);
+  }, [cheering, spawnBurst]);
+
+  const cheer = () => {
+    playLoveSe('heart_up');
+    onCheer?.();
   };
 
-  return <div className={`love-karaoke ${compact ? 'is-compact' : ''}`} role="region" aria-label={t('星光 Live 卡拉 OK 歌詞')}>
+  return <div className={`love-karaoke ${compact ? 'is-compact' : ''} ${cheering ? 'is-cheering' : ''}`} role="region" aria-label={t('星光 Live 卡拉 OK 歌詞')}>
     <div className="love-karaoke-particles" aria-hidden="true">
       {cheerBursts.map((particle) => <span
         key={particle.id}
@@ -104,8 +129,13 @@ export default function ReinaKaraokeOverlay({
         </button>
         <button type="button" className="love-karaoke-offset" onClick={() => nudgeOffset(1)} aria-label={t('歌詞延後 1 秒')}>+1s</button>
       </div>
-      <button type="button" className="love-karaoke-cheer" onClick={cheer}>
-        <GameIcon name="sparkle" size={13} /> {t('✨ 揮舞星光應援')}
+      <button
+        type="button"
+        className={`love-karaoke-cheer ${cheering ? 'is-active' : ''}`}
+        aria-pressed={cheering}
+        onClick={cheer}
+      >
+        <GameIcon name="sparkle" size={13} /> {cheering ? t('✨ 應援中！紫光螢光棒揮舞中') : t('✨ 揮舞星光應援（打 Call）')}
       </button>
       <button type="button" className="love-karaoke-close" onClick={onClose}>
         <GameIcon name="check" size={13} /> {t('結束演唱')}

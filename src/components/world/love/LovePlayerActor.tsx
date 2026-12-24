@@ -16,10 +16,12 @@ type LovePlayerActorProps = {
   direction: React.MutableRefObject<number>;
   appearance: CharacterAppearance;
   cutsceneFacing?: boolean;
+  /** Reina Live 打 Call 應援：右手高舉紫光螢光棒隨拍揮舞。 */
+  cheering?: boolean;
 };
 
 export default function LovePlayerActor({
-  actor, moving, direction, appearance, cutsceneFacing = false,
+  actor, moving, direction, appearance, cutsceneFacing = false, cheering = false,
 }: LovePlayerActorProps) {
   const root = useRef<THREE.Group>(null);
   const state = useRef({ moving: false });
@@ -31,5 +33,5 @@ export default function LovePlayerActor({
     root.current.position.y += moving.current ? Math.abs(Math.sin(time * 11)) * 0.04 : 0;
     root.current.rotation.y = moving.current || cutsceneFacing ? direction.current : Math.sin(time * 0.35) * 0.12;
   });
-  return <group ref={root}><CharacterModel appearance={appearance} stateRef={state} /></group>;
+  return <group ref={root}><CharacterModel appearance={appearance} stateRef={state} penlightCheer={cheering} /></group>;
 }

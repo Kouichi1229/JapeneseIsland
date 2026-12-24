@@ -28,6 +28,7 @@ import {
 import { createHeadgearMesh } from '../avatar/headgearFactory';
 import { createHandProp } from '../avatar/handProps';
 import { KeepsakeAttachment } from './keepsakeModels';
+import PenlightAttachment, { PENLIGHT_ARM_RAISE, PENLIGHT_ARM_SWING } from './PenlightAttachment';
 import type { OkinawaHandPropId } from '../../data/okinawa';
 
 export const HAIR_COLOR_HEX: Record<CharacterHairColor, string> = {
@@ -416,6 +417,7 @@ function ChibiBody({
   handAnchorsRef,
   battleStance = false,
   rightArmLiftRef,
+  penlightCheer = false,
 }: {
   appearance: CharacterAppearance;
   hairColor: string;
@@ -428,6 +430,8 @@ function ChibiBody({
   handAnchorsRef?: React.MutableRefObject<CheerHandAnchors | null>;
   battleStance?: boolean;
   rightArmLiftRef?: React.MutableRefObject<number>;
+  /** Reina Live 應援：右手高舉紫光螢光棒，隨拍左右揮舞。 */
+  penlightCheer?: boolean;
 }) {
   const { scene } = useGLTF(CHIBI_HEAD_URL);
   const rig = useMemo(() => buildChibiBody(scene, appearance), [scene, appearance]);
@@ -436,6 +440,7 @@ function ChibiBody({
   const headRef = useRef<THREE.Group>(null);
   const foodRef = useRef<THREE.Group>(null);
   const handPropRef = useRef<THREE.Group>(null);
+  const rightHandPoint = useRef<THREE.Vector3 | null>(null);
   const handPropObject = useMemo(() => (handProp ? createHandProp(handProp) : null), [handProp]);
   const tasteStart = useRef(-1);
   const lastTasteKey = useRef(tasteKey);
@@ -531,6 +536,11 @@ function ChibiBody({
           targetZ = -0.85;
           targetX = 0.38;
         }
+        // 打 Call：右臂高舉到頭側，隨音樂節拍左右揮舞螢光棒；結束後平滑放下。
+        if (isRight && penlightCheer && pose === 'none' && !tasting) {
+          targetZ = PENLIGHT_ARM_RAISE + Math.sin(time * 6.4) * PENLIGHT_ARM_SWING;
+          targetX = 0.2;
+        }
       }
       const limbSettle = limb.kind === 'arm' && battleStance ? armSettle : settle;
       limb.group.rotation.z = THREE.MathUtils.lerp(limb.group.rotation.z, targetZ, limbSettle);
@@ -548,6 +558,18 @@ function ChibiBody({
         );
       };
       handAnchorsRef.current = { left: handAt(leftArm), right: handAt(rightArm) };
+    }
+
+    if (rightArm) {
+      // 掌心座標給 PenlightAttachment：右臂幾何由肩樞紐往外側延伸，位移需乘上 side。
+      const handAngle = rightArm.group.rotation.z;
+      rightHandPoint.current = new THREE.Vector3(
+        rightArm.pivot.x + rightArm.side * Math.cos(handAngle) * rightArm.length,
+        rightArm.pivot.y + rightArm.side * Math.sin(handAngle) * rightArm.length,
+        0.16,
+      );
+    } else {
+      rightHandPoint.current = null;
     }
 
     // rightHandAnchor：手持物原點就是掌心，跟著右手樞紐角度定位，不做個別偏移。
@@ -624,6 +646,7 @@ function ChibiBody({
     {handPropObject && <group ref={handPropRef}>
       <primitive object={handPropObject} />
     </group>}
+    <PenlightAttachment handRef={rightHandPoint} active={penlightCheer} />
     <KeepsakeAttachment
       keepsakeId={appearance.equippedKeepsake ?? null}
       isMoving={moving}
@@ -779,6 +802,8 @@ export interface CharacterModelProps {
   battleStance?: boolean;
   /** 0～1 的出招抬手量，戰鬥時由法師動作即時寫入（不觸發 React 重繪）。 */
   rightArmLiftRef?: React.MutableRefObject<number>;
+  /** Reina Live 打 Call 應援：右手高舉紫光螢光棒揮舞。 */
+  penlightCheer?: boolean;
   /** 回傳右手掌心位置（未套用外層 scale），供 3D 法器掛載點貼合手掌。 */
   rightHandRef?: React.MutableRefObject<THREE.Vector3 | null>;
 }
@@ -801,6 +826,7 @@ export default function CharacterModel({
   battleStance = false,
   rightArmLiftRef,
   rightHandRef,
+  penlightCheer = false,
 }: CharacterModelProps) {
   const inner = useRef<THREE.Group>(null);
   const localCheerHands = useRef<CheerHandAnchors | null>(null);
@@ -883,7 +909,7 @@ export default function CharacterModel({
   return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
     <group ref={inner}>
       <Suspense fallback={null}>
-        <ChibiBody appearance={appearance} hairColor={hairColor} pose={pose} heldFood={heldFood} handProp={handProp} tasteKey={tasteKey} moving={moving} movingRef={stateRef} handAnchorsRef={localCheerHands} battleStance={battleStance} rightArmLiftRef={rightArmLiftRef} />
+        <ChibiBody appearance={appearance} hairColor={hairColor} pose={pose} heldFood={heldFood} handProp={handProp} tasteKey={tasteKey} moving={moving} movingRef={stateRef} handAnchorsRef={localCheerHands} battleStance={battleStance} rightArmLiftRef={rightArmLiftRef} penlightCheer={penlightCheer} />
       </Suspense>
     </group>
     {showPet && appearance.pet !== 'none' && <PetCompanion pet={appearance.pet} />}

@@ -865,6 +865,10 @@ export const en: TranslationDictionary = {
   'レイナ站上麥克風前，星光 Live 開始！': 'Reina steps up to the mic — the starlight live begins!',
   '星光 Live 卡拉 OK 歌詞': 'Starlight live karaoke lyrics',
   '✨ 揮舞星光應援': '✨ Wave the starlight lights',
+  '✨ 揮舞星光應援（打 Call）': '✨ Wave the starlight penlight (cheer)',
+  '✨ 應援中！紫光螢光棒揮舞中': '✨ Cheering! Violet penlight waving',
+  '🔒 達成 Reina Lv.5 滿溢紅心告白事件後，即可隨時點播專屬主題曲《夜海のスターライト》':
+    '🔒 Clear Reina’s Lv.5 overflowing-heart confession to request her theme song “Starlight of the Night Sea” anytime.',
   '結束演唱': 'End the performance',
   '歌詞時間軸微調': 'Lyric timeline fine-tuning',
   '歌詞提前 1 秒': 'Advance lyrics by 1s',

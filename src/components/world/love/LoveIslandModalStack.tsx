@@ -31,6 +31,8 @@ type LoveIslandModalStackProps = {
   onCelebrate: (npcId: LoveNpcId) => void;
   onOpenWardrobe?: () => void;
   onStartLive: (npcId: LoveNpcId) => void;
+  /** Reina Lv.5 告白事件是否已通關：決定對話視窗能否直接點歌。 */
+  liveUnlocked: boolean;
   onTeleport: (x: number, z: number, label: string) => void;
   onCloseRadar: () => void;
   onCloseOmikuji: () => void;
@@ -43,7 +45,7 @@ type LoveIslandModalStackProps = {
 export default function LoveIslandModalStack({
   night, love, gifts, profile, profileModalOpen, selectedNpc, radarOpen, omikujiOpen,
   bottleIndex, playerPosition,
-  onCloseDialog, onMistake, onCelebrate, onOpenWardrobe, onStartLive, onTeleport,
+  onCloseDialog, onMistake, onCelebrate, onOpenWardrobe, onStartLive, liveUnlocked, onTeleport,
   onCloseRadar, onCloseOmikuji, onSaveProfile, onCloseProfile, onCloseBottle, onCollectBottle,
 }: LoveIslandModalStackProps) {
   const bottle = bottleIndex === null ? null : LOVE_BOTTLE_QUOTES[bottleIndex];
@@ -59,6 +61,7 @@ export default function LoveIslandModalStack({
       onCelebrate={onCelebrate}
       onOpenWardrobe={onOpenWardrobe}
       onStartLive={onStartLive}
+      liveUnlocked={liveUnlocked}
     />}
     {radarOpen && <LoveNpcRadar
       night={night}
