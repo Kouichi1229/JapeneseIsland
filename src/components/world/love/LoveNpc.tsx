@@ -7,8 +7,17 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import type { LoveNpcSpec } from '../../../data/love/npcs';
+import { LOVE_FBX_CHARACTERS, loveFbxActionKeys } from '../../../data/love/fbxActions';
 import { useI18n } from '../../../i18n';
+import { disposeObject, fitGlbToGround, optimizeNpcMaterials } from './loveNpcModelUtils';
+import { FloatingHearts, PlaceholderMarker } from './LoveNpcDecor';
 import { getLoveGroundHeight, isLoveBlocked, resolveLoveWalk } from './loveLayout';
+import {
+  loadLoveFbxCharacter,
+  type LoveFbxCharacter,
+} from './animation/fbxMultiActionLoader';
+import { useNpcAnimationState } from './animation/useNpcAnimationState';
+import { useChibiAnimation } from './animation/useChibiAnimation';
 
 type LoveNpcProps = {
   npc: LoveNpcSpec;
@@ -16,7 +25,10 @@ type LoveNpcProps = {
   playerRef: React.MutableRefObject<THREE.Vector3>;
   npcPositionsRef: React.MutableRefObject<Record<string, { x: number; z: number }>>;
   talking?: boolean;
+  affectionLevel?: number;
+  specialSignal?: number;
   onSelect: (npc: LoveNpcSpec) => void;
+  onWave?: (npc: LoveNpcSpec) => void;
 };
 
 function lerpAngle(from: number, to: number, alpha: number) {
@@ -25,15 +37,34 @@ function lerpAngle(from: number, to: number, alpha: number) {
   return from + diff * alpha;
 }
 
-/** 外部 GLB 熱插拔：檔案存在就顯示模型，404／解析失敗則降級為色票名牌。 */
-export default function LoveNpc({ npc, night, playerRef, npcPositionsRef, talking = false, onSelect }: LoveNpcProps) {
-  const { t } = useI18n();
-  const [model, setModel] = useState<THREE.Group | null>(null);
+function specialKeysFor(npcId: LoveNpcSpec['id']): string[] {
+  if (npcId === 'reina') return ['dance', 'sittingTalking'];
+  if (npcId === 'ren') return ['sittingDrinking'];
+  return [];
+}
+
+export default function LoveNpc({
+  npc, night, playerRef, npcPositionsRef, talking = false, affectionLevel = 1,
+  specialSignal = 0, onSelect, onWave,
+}: LoveNpcProps) {
+  const { locale } = useI18n();
+  const [fbx, setFbx] = useState<LoveFbxCharacter | null>(null);
+  const [glbModel, setGlbModel] = useState<THREE.Group | null>(null);
   const [failed, setFailed] = useState(false);
   const group = useRef<THREE.Group>(null);
+  const labelRef = useRef<HTMLButtonElement>(null);
+  const distanceRef = useRef(999);
+  const talkingRef = useRef(talking);
+  const movingRef = useRef(false);
+  talkingRef.current = talking;
   const groundOffset = npc.groundOffset ?? 0;
   const groundY = getLoveGroundHeight(npc.position[0], npc.position[1]) + groundOffset;
   const homeY = groundY;
+  const emptyActions = useMemo(() => new Map<string, THREE.AnimationAction>(), []);
+  const dailyKeys = useMemo(() => loveFbxActionKeys(npc.id, 'daily'), [npc.id]);
+  const specialKeys = useMemo(() => specialKeysFor(npc.id), [npc.id]);
+  const model = fbx?.root ?? glbModel;
+
   const ai = useRef({
     x: npc.position[0],
     z: npc.position[1],
@@ -51,48 +82,87 @@ export default function LoveNpc({ npc, night, playerRef, npcPositionsRef, talkin
 
   useEffect(() => {
     let disposed = false;
-    const loader = new GLTFLoader();
+    let character: LoveFbxCharacter | null = null;
+    let loadedGlb: THREE.Group | null = null;
     const draco = new DRACOLoader();
     draco.setDecoderPath('/draco/');
-    loader.setDRACOLoader(draco);
-    let loaded: THREE.Group | null = null;
 
-    loader.load(
-      `/models/love/${npc.id}.glb`,
-      (gltf) => {
-        if (disposed) {
-          disposeObject(gltf.scene);
-          return;
-        }
-        const root = gltf.scene;
-        optimizeNpcMaterials(root, night, npc.id);
-        const box = new THREE.Box3().setFromObject(root);
-        const size = box.getSize(new THREE.Vector3());
-        const scale = size.y > 0.001 ? 1.85 / size.y : 1;
-        root.scale.setScalar(scale);
-        root.updateMatrixWorld(true);
-        const scaledBox = new THREE.Box3().setFromObject(root);
-        const scaledCenter = scaledBox.getCenter(new THREE.Vector3());
-        root.position.set(-scaledCenter.x, -scaledBox.min.y - 0.015, -scaledCenter.z);
-        loaded = root;
-        setModel(root);
-      },
-      undefined,
-      () => {
-        if (!disposed) setFailed(true);
-      },
-    );
+    const loadGlb = () => {
+      const loader = new GLTFLoader();
+      loader.setDRACOLoader(draco);
+      loader.load(
+        `/models/love/${npc.id}.glb`,
+        (gltf) => {
+          if (disposed) {
+            disposeObject(gltf.scene);
+            return;
+          }
+          const root = gltf.scene;
+          optimizeNpcMaterials(root, night, npc.id);
+          fitGlbToGround(root);
+          loadedGlb = root;
+          setGlbModel(root);
+        },
+        undefined,
+        () => {
+          if (!disposed) setFailed(true);
+        },
+      );
+    };
+
+    if (LOVE_FBX_CHARACTERS[npc.id]) {
+      void loadLoveFbxCharacter(npc.id)
+        .then((loaded) => {
+          if (disposed) {
+            loaded.dispose();
+            return;
+          }
+          character = loaded;
+          optimizeNpcMaterials(loaded.root, night, npc.id);
+          setFbx(loaded);
+          loaded.prefetch();
+        })
+        .catch(() => {
+          if (!disposed) loadGlb();
+        });
+    } else {
+      loadGlb();
+    }
 
     return () => {
       disposed = true;
       draco.dispose();
-      if (loaded) disposeObject(loaded);
+      character?.dispose();
+      if (loadedGlb) disposeObject(loadedGlb);
     };
-  }, [npc.id]);
+  }, [npc.id, npc.position, npcPositionsRef]);
 
   useEffect(() => {
     if (model) optimizeNpcMaterials(model, night, npc.id);
   }, [model, night, npc.id]);
+
+  useNpcAnimationState({
+    npcId: npc.id,
+    mixer: fbx?.mixer ?? null,
+    actions: fbx?.actions ?? emptyActions,
+    loadAction: fbx?.loadAction ?? null,
+    idleKeys: ['idle'],
+    dailyKeys,
+    waveKey: 'waving',
+    specialKeys,
+    distanceRef,
+    talkingRef,
+    specialSignal,
+    onWave: () => onWave?.(npc),
+  });
+
+  useChibiAnimation({
+    model: fbx ? null : glbModel,
+    distanceRef,
+    talkingRef,
+    movingRef,
+    onWave: () => onWave?.(npc),
+  });
 
   useFrame(({ clock }, delta) => {
     if (!group.current) return;
@@ -101,6 +171,7 @@ export default function LoveNpc({ npc, night, playerRef, npcPositionsRef, talkin
     const dxP = playerRef.current.x - s.x;
     const dzP = playerRef.current.z - s.z;
     const distP = Math.hypot(dxP, dzP);
+    distanceRef.current = distP;
     let walkBob = 0;
 
     if (talking || distP < 3.2) {
@@ -165,10 +236,17 @@ export default function LoveNpc({ npc, night, playerRef, npcPositionsRef, talkin
       }
     }
 
+    movingRef.current = s.mode === 'walk';
     const y = getLoveGroundHeight(s.x, s.z) + groundOffset;
     group.current.position.set(s.x, y + walkBob, s.z);
     group.current.rotation.y = s.yaw;
     npcPositionsRef.current[npc.id] = { x: s.x, z: s.z };
+
+    if (labelRef.current) {
+      const opacity = distP > 18 ? 0 : distP > 12 ? (18 - distP) / 6 : 1;
+      labelRef.current.style.opacity = opacity.toFixed(2);
+      labelRef.current.style.pointerEvents = opacity > 0.15 ? 'auto' : 'none';
+    }
   });
 
   const heartGeometry = useMemo(() => {
@@ -221,117 +299,18 @@ export default function LoveNpc({ npc, night, playerRef, npcPositionsRef, talkin
 
     <Html position={[0, 2.65, 0]} center distanceFactor={11} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
       <button
+        ref={labelRef}
         type="button"
-        className={`love-npc-label ${night ? 'is-night' : ''}`}
+        className={`love-npc-pill ${night ? 'is-night' : ''}`}
         style={{ ['--npc-primary' as string]: npc.palette.primary, ['--npc-accent' as string]: npc.palette.accent }}
         onClick={(event) => { event.stopPropagation(); onSelect(npc); }}
       >
-        <span className="love-npc-label-name">{npc.name}</span>
-        <span className="love-npc-label-role">{t(npc.role)}</span>
-        <span className="love-npc-label-heart" aria-hidden="true">♥</span>
+        <span className="love-npc-pill-heart" aria-hidden="true">
+          ♥<b>Lv.{affectionLevel}</b>
+        </span>
+        <span className="love-npc-pill-name">{locale === 'en' ? npc.nameEn : npc.name}</span>
+        <span className="love-npc-pill-sub">{locale === 'en' ? npc.name : npc.nameEn}</span>
       </button>
     </Html>
   </group>;
-}
-
-function PlaceholderMarker({ npc, failed, night }: { npc: LoveNpcSpec; failed: boolean; night: boolean }) {
-  const { t } = useI18n();
-  return <group>
-    <mesh position={[0, 0.18, 0]} castShadow>
-      <cylinderGeometry args={[0.42, 0.5, 0.36, 12]} />
-      <meshStandardMaterial color={npc.palette.accent} roughness={0.7} />
-    </mesh>
-    <mesh position={[0, 1.0, 0]} castShadow>
-      <cylinderGeometry args={[0.3, 0.38, 1.15, 10]} />
-      <meshStandardMaterial color={npc.palette.primary} roughness={0.75} />
-    </mesh>
-    <mesh position={[0, 1.78, 0]} castShadow>
-      <sphereGeometry args={[0.31, 14, 12]} />
-      <meshStandardMaterial color={npc.palette.primary} roughness={0.7} />
-    </mesh>
-    <mesh position={[0, 1.94, -0.02]} castShadow>
-      <sphereGeometry args={[0.32, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
-      <meshStandardMaterial color={npc.palette.hair} roughness={0.8} />
-    </mesh>
-    <mesh position={[0, 1.28, 0.32]}>
-      <planeGeometry args={[0.5, 0.3]} />
-      <meshStandardMaterial color={night ? '#ffd79a' : '#fff6ea'} emissive={night ? '#ffb066' : '#000000'} emissiveIntensity={night ? 0.6 : 0} />
-    </mesh>
-    <Html position={[0, 0.62, 0.55]} center distanceFactor={12} zIndexRange={[15, 0]} style={{ pointerEvents: 'none' }}>
-      <span className={`love-npc-badge ${night ? 'is-night' : ''}`} style={{ ['--npc-accent' as string]: npc.palette.accent }}>
-        {failed ? t('模型待上傳 ·') : t('模型載入中 ·')} {npc.name}
-      </span>
-    </Html>
-  </group>;
-}
-
-function FloatingHearts({ geometry, palette, night }: {
-  geometry: THREE.BufferGeometry;
-  palette: LoveNpcSpec['palette'];
-  night: boolean;
-}) {
-  const group = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
-    if (!group.current) return;
-    group.current.children.forEach((child, index) => {
-      const phase = clock.elapsedTime * 0.9 + index * 1.7;
-      child.position.y = 1.4 + index * 0.42 + Math.sin(phase) * 0.14;
-      child.position.x = Math.sin(phase * 0.7) * (0.3 + index * 0.08);
-      child.rotation.y = Math.sin(phase * 0.5) * 0.5;
-    });
-  });
-  return <group ref={group}>
-    {[0, 1, 2].map((index) => <mesh key={index} geometry={geometry} scale={0.26 - index * 0.04}>
-      <meshStandardMaterial
-        color={index % 2 ? '#ff9fba' : palette.accent}
-        emissive={night ? '#ff7fa8' : '#e0607f'}
-        emissiveIntensity={night ? 0.9 : 0.35}
-        transparent
-        opacity={0.9}
-        roughness={0.4}
-      />
-    </mesh>)}
-  </group>;
-}
-
-function optimizeNpcMaterials(root: THREE.Object3D, night: boolean, npcId: string) {
-  const boostWarm = npcId !== 'shion';
-  const emissiveTint = boostWarm ? '#fff0e6' : '#fff4f7';
-  const texIntensity = boostWarm ? (night ? 0.36 : 0.38) : (night ? 0.24 : 0.28);
-  const flatIntensity = boostWarm ? (night ? 0.22 : 0.24) : (night ? 0.14 : 0.16);
-  root.traverse((child) => {
-    const mesh = child as THREE.Mesh;
-    if (!mesh.isMesh) return;
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-    for (const material of materials) {
-      if (!(material instanceof THREE.MeshStandardMaterial)) continue;
-      material.roughness = THREE.MathUtils.clamp(material.roughness * 0.76, 0.42, 0.76);
-      material.metalness = Math.min(material.metalness ?? 0, 0.08);
-      if (material.map) {
-        material.emissiveMap = material.map;
-        material.emissive = new THREE.Color(emissiveTint);
-        material.emissiveIntensity = texIntensity;
-      } else if (!material.emissiveMap && material.color.getHex() > 0x050505) {
-        material.emissive = material.color.clone().lerp(new THREE.Color(emissiveTint), 0.35);
-        material.emissiveIntensity = flatIntensity;
-      }
-      material.needsUpdate = true;
-    }
-  });
-}
-
-function disposeObject(root: THREE.Object3D) {
-  const geometries = new Set<THREE.BufferGeometry>();
-  const materials = new Set<THREE.Material>();
-  root.traverse((child) => {
-    const mesh = child as THREE.Mesh;
-    if (mesh.geometry) geometries.add(mesh.geometry);
-    const material = mesh.material;
-    if (Array.isArray(material)) material.forEach((entry) => materials.add(entry));
-    else if (material) materials.add(material);
-  });
-  geometries.forEach((geometry) => geometry.dispose());
-  materials.forEach((material) => material.dispose());
 }

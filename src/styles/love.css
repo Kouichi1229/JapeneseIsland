@@ -756,3 +756,287 @@
   font-size: 11px;
   font-weight: 900;
 }
+
+/* === 橫式圓角膠囊名牌（Pill Badge）=== */
+.love-npc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 5px;
+  border: 1.5px solid rgba(255, 143, 174, .85);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .62);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  box-shadow: 0 6px 18px rgba(120, 40, 70, .18), inset 0 1px 0 rgba(255, 255, 255, .9);
+  color: #3d2430;
+  font-family: var(--font-tc);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+  transform: translateZ(0);
+  transition: opacity .25s ease, transform .2s ease;
+}
+
+.love-npc-pill:hover { transform: translateY(-1px) scale(1.02); }
+
+.love-npc-pill-heart {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffd7e3, #ffb7c9);
+  color: #c02b57;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.love-npc-pill-heart b { font-size: 8px; letter-spacing: .02em; }
+.love-npc-pill-name { font-size: 13px; letter-spacing: .04em; }
+.love-npc-pill-sub { font-size: 8px; font-weight: 600; opacity: .55; letter-spacing: .04em; }
+
+.love-npc-pill.is-night {
+  border-color: rgba(255, 183, 210, .7);
+  background: rgba(26, 35, 58, .62);
+  color: #f4f7ff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .4), 0 0 16px rgba(255, 183, 210, .25);
+}
+
+.love-npc-pill.is-night .love-npc-pill-heart {
+  background: linear-gradient(135deg, #4a2a48, #6d3a5c);
+  color: #ffd6e4;
+}
+
+/* === HUD 主人翁名片 === */
+.love-hud { padding-top: 36px; }
+
+.love-hud-profile {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: calc(100% - 20px);
+  padding: 3px 4px 3px 8px;
+  border: 1px solid #f0c2cf;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .62);
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.love-hud-profile-label { color: #b45870; font-size: 8px; font-weight: 800; letter-spacing: .1em; }
+.love-hud-profile b { color: #5a3442; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.love-hud-profile-edit {
+  padding: 3px 8px;
+  border: 1px solid #e2a8b8;
+  border-radius: 999px;
+  background: #fff7f2;
+  color: #8a4058;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.love-island-shell.theme-night .love-hud-profile { border-color: #6f7fae; background: rgba(18, 26, 46, .7); }
+.love-island-shell.theme-night .love-hud-profile b { color: #f4f7ff; }
+.love-island-shell.theme-night .love-hud-profile-label { color: #ffc4d8; }
+.love-island-shell.theme-night .love-hud-profile-edit { border-color: #7f8fc0; background: #1a2340; color: #ffd6e4; }
+
+/* === VOICEVOX Credit === */
+.love-voice-credit-compact {
+  margin: 2px 0 0;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(180, 88, 112, .3);
+  color: #8a6a76;
+  font-size: 8px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.love-voice-credit-compact span { display: block; color: #b45870; font-size: 8px; font-weight: 900; letter-spacing: .12em; }
+.love-island-shell.theme-night .love-voice-credit-compact { border-color: rgba(255, 196, 216, .22); color: #b9c6ee; }
+.love-island-shell.theme-night .love-voice-credit-compact span { color: #ffc4d8; }
+
+.love-voice-credit {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid #e8bcc8;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .55);
+}
+
+.love-voice-credit header { display: grid; gap: 1px; }
+.love-voice-credit-eyebrow { color: #b45870; font-size: 8px; font-weight: 900; letter-spacing: .16em; }
+.love-voice-credit h4 { margin: 0; font-size: 12px; color: #5a3442; }
+.love-voice-credit-lead,
+.love-voice-credit-note { margin: 0; color: #7c5a66; font-size: 9px; line-height: 1.55; }
+.love-voice-credit-list { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.love-voice-credit-list li {
+  padding: 2px 7px;
+  border: 1px solid #f0c2cf;
+  border-radius: 999px;
+  background: #fffaf5;
+  color: #8a3f58;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.love-namecard.is-night .love-voice-credit { border-color: #6f7fae; background: rgba(18, 26, 46, .55); }
+.love-namecard.is-night .love-voice-credit h4 { color: #f4f7ff; }
+.love-namecard.is-night .love-voice-credit-lead,
+.love-namecard.is-night .love-voice-credit-note { color: #b9c6ee; }
+.love-namecard.is-night .love-voice-credit-list li { border-color: #6f7fae; background: #1a2340; color: #ffd6e4; }
+
+/* === 主人翁命名登記卡 === */
+.love-namecard-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(36, 20, 32, .58);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+
+.love-namecard {
+  position: relative;
+  width: min(620px, 100%);
+  max-height: min(90vh, 760px);
+  overflow: auto;
+  padding: 20px;
+  border: 2px solid #f0c2cf;
+  border-radius: 26px;
+  background:
+    linear-gradient(90deg, rgba(255, 214, 224, .22) 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(155deg, #fffaf2 0%, #ffe9ef 100%);
+  box-shadow: 0 26px 80px rgba(30, 16, 28, .5);
+  color: #4a3038;
+}
+
+.love-namecard.is-night {
+  border-color: #8fa6d8;
+  background:
+    linear-gradient(90deg, rgba(143, 166, 216, .12) 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(155deg, #1b2540 0%, #2b3155 100%);
+  color: #e9efff;
+}
+
+.love-namecard-head { display: grid; gap: 4px; padding-right: 38px; }
+.love-namecard-eyebrow { color: #b45870; font-size: 9px; font-weight: 900; letter-spacing: .18em; }
+.love-namecard-head h3 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 21px; }
+.love-namecard-head p { margin: 0; color: #7c5a66; font-size: 11px; line-height: 1.65; }
+.love-namecard.is-night .love-namecard-eyebrow { color: #ffc4d8; }
+.love-namecard.is-night .love-namecard-head p { color: #b9c6ee; }
+
+.love-namecard-body { display: grid; gap: 12px; margin-top: 14px; }
+.love-namecard-field { display: grid; gap: 5px; }
+.love-namecard-field > span { color: #8a4058; font-size: 11px; font-weight: 900; letter-spacing: .04em; }
+.love-namecard-field input {
+  width: 100%;
+  padding: 10px 13px;
+  border: 1.5px solid #e8bcc8;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .82);
+  color: #4a3038;
+  font-family: var(--font-jp);
+  font-size: 18px;
+  font-weight: 700;
+  outline: none;
+}
+.love-namecard-field input:focus { border-color: #ff8fae; box-shadow: 0 0 0 3px rgba(255, 143, 174, .18); }
+.love-namecard-field small { color: #8a6a76; font-size: 9px; }
+.love-namecard.is-night .love-namecard-field > span { color: #ffc4d8; }
+.love-namecard.is-night .love-namecard-field input { border-color: #6f7fae; background: rgba(14, 20, 38, .65); color: #f4f7ff; }
+.love-namecard.is-night .love-namecard-field small { color: #b9c6ee; }
+
+.love-namecard-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.love-namecard-presets button,
+.love-namecard-suffix button {
+  padding: 5px 11px;
+  border: 1px solid #e2a8b8;
+  border-radius: 999px;
+  background: #fff8f2;
+  color: #7c4054;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.love-namecard-presets button:hover,
+.love-namecard-suffix button:hover { border-color: #d9809a; background: #fff0f5; }
+.love-namecard-suffix { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; }
+.love-namecard-suffix legend { width: 100%; margin-bottom: 4px; color: #8a4058; font-size: 11px; font-weight: 900; }
+.love-namecard-suffix button.active { border-color: #d9809a; background: #ffe3ec; color: #a83e5b; }
+.love-namecard.is-night .love-namecard-presets button,
+.love-namecard.is-night .love-namecard-suffix button { border-color: #7f8fc0; background: #1a2340; color: #ffd6e4; }
+.love-namecard.is-night .love-namecard-suffix legend { color: #ffc4d8; }
+.love-namecard.is-night .love-namecard-suffix button.active { background: #33436e; border-color: #b6c6f2; }
+
+.love-namecard-preview {
+  display: grid;
+  gap: 2px;
+  padding: 11px 14px;
+  border: 1.5px dashed #e2a8b8;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .6);
+}
+.love-namecard-preview span { color: #b45870; font-size: 8px; font-weight: 900; letter-spacing: .14em; }
+.love-namecard-preview strong { color: #4a3038; font-family: var(--font-jp); font-size: 22px; letter-spacing: .06em; }
+.love-namecard-preview small { color: #8a6a76; font-size: 9px; }
+.love-namecard.is-night .love-namecard-preview { border-color: #7f8fc0; background: rgba(14, 20, 38, .55); }
+.love-namecard.is-night .love-namecard-preview strong { color: #f4f7ff; }
+.love-namecard.is-night .love-namecard-preview small { color: #b9c6ee; }
+
+.love-namecard-error { margin: 0; color: #c02b57; font-size: 10px; font-weight: 800; }
+.love-namecard-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.love-namecard-cancel,
+.love-namecard-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 16px;
+  border: 1px solid #e2a8b8;
+  border-radius: 999px;
+  background: #fff8f2;
+  color: #7c4054;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.love-namecard-save { border-color: #d9809a; background: linear-gradient(135deg, #ffd9e4, #ffb7c9); color: #8a2b4d; }
+.love-namecard.is-night .love-namecard-cancel { border-color: #7f8fc0; background: #1a2340; color: #ffd6e4; }
+
+/* === 對話框語音與稱呼 === */
+.love-dialog-player { color: #b45870; font-size: 10px; font-weight: 800; letter-spacing: .04em; }
+.love-dialog.is-night .love-dialog-player { color: #ffc4d8; }
+
+.love-voice-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid #e2a8b8;
+  border-radius: 999px;
+  background: #fff8f2;
+  color: #7c4054;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.love-voice-replay:disabled { opacity: .45; cursor: default; }
+.love-dialog.is-night .love-voice-replay { border-color: #7f8fc0; background: #1a2340; color: #ffd6e4; }
+
+@media (max-width: 640px) {
+  .love-hud-profile b { max-width: 96px; }
+  .love-namecard { padding: 16px; border-radius: 20px; }
+  .love-namecard-head h3 { font-size: 18px; }
+}

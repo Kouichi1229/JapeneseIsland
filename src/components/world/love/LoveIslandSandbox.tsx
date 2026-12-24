@@ -1,13 +1,25 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import type { CharacterAppearance, Island } from '../../../types';
 import type { LoveNpcSpec } from '../../../data/love/npcs';
 import { LOVE_BOTTLE_QUOTES, LOVE_ZONES } from '../../../data/love/island';
+import { LOVE_NPCS } from '../../../data/love/npcs';
 import { loveScenarioQuizId } from '../../../data/love/dialogues';
 import { buildLoveGiftList } from '../../../data/love/gifts';
 import { useLoveIslandState } from '../../../features/love/hooks/useLoveIslandState';
+import { useLovePlayerProfile } from '../../../features/love/hooks/useLovePlayerProfile';
+import { formatLovePlayerName } from '../../../features/love/persistence/loveProfileStorage';
+import {
+  playLoveSe,
+  startLoveBgm,
+  stopLoveBgm,
+  updateLoveBgmSettings,
+} from '../../../features/love/audio/loveAudioManager';
+import { stopLoveVoice } from '../../../features/love/audio/loveVoicePlayer';
+import { useBgm } from '../../audio/bgmContext';
+import type { LoveNameSuffix } from '../../../features/love/types';
 import { canvasDpr, canvasGl } from '../../../utils/canvasQuality';
 import { guardWebGLContext } from '../../../utils/threeResources';
 import { usePageHidden } from '../../../hooks/usePageVisibility';
@@ -23,6 +35,8 @@ import LoveIslandScene, { type LoveTeleportRequest, type LoveViewMode } from './
 import LoveNpcDialog from './LoveNpcDialog';
 import LoveNpcRadar from './LoveNpcRadar';
 import LoveOmikujiModal from './LoveOmikujiModal';
+import PlayerNameCardModal from './PlayerNameCardModal';
+import LoveVoiceCredit from './LoveVoiceCredit';
 import { LOVE_SPAWN } from './loveLayout';
 
 type LoveIslandSandboxProps = {
@@ -49,6 +63,8 @@ export default function LoveIslandSandbox({
   const { t, locale } = useI18n();
   const pageHidden = usePageHidden();
   const love = useLoveIslandState();
+  const profileStore = useLovePlayerProfile();
+  const { bgmOn, bgmVolume, setDucked } = useBgm();
   const gifts = useMemo(
     () => buildLoveGiftList(purchasedSouvenirIds, okinawaSouvenirIds),
     [purchasedSouvenirIds, okinawaSouvenirIds],
@@ -63,9 +79,36 @@ export default function LoveIslandSandbox({
   const [teleportRequest, setTeleportRequest] = useState<LoveTeleportRequest>(null);
   const [contextLabel, setContextLabel] = useState<string | null>(null);
   const [actionSignal, setActionSignal] = useState(0);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [specialSignals, setSpecialSignals] = useState<Record<string, number>>({});
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const teleportKey = useRef(0);
-  const paused = modalOpen || radarOpen || omikujiOpen || Boolean(selectedNpc) || bottleIndex !== null;
+  const paused = modalOpen || radarOpen || omikujiOpen || Boolean(selectedNpc) || bottleIndex !== null || profileModalOpen;
+
+  useEffect(() => {
+    if (profileStore.needsProfile) setProfileModalOpen(true);
+  }, [profileStore.needsProfile]);
+
+  useEffect(() => {
+    setDucked(true);
+    startLoveBgm({ enabled: bgmOn, volume: bgmVolume });
+    return () => {
+      stopLoveBgm(800);
+      stopLoveVoice();
+      setDucked(false);
+    };
+    // 只在進入／離開戀愛島時啟動與停止；音量變動由下一個 effect 處理。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    updateLoveBgmSettings({ enabled: bgmOn, volume: bgmVolume });
+  }, [bgmOn, bgmVolume]);
+
+  const npcLevels = useMemo(
+    () => Object.fromEntries(LOVE_NPCS.map((npc) => [npc.id, love.npcState(npc.id).level])) as Record<string, number>,
+    [love.state, love.npcState],
+  );
 
   const handleTeleport = useCallback((x: number, z: number, label: string) => {
     teleportKey.current += 1;
@@ -75,9 +118,27 @@ export default function LoveIslandSandbox({
   }, []);
 
   const handleSelectNpc = useCallback((npc: LoveNpcSpec) => {
+    playLoveSe('dialogue_open');
     setSelectedNpc(npc);
     onNpcMessage?.(t(npc.tagline));
   }, [onNpcMessage, t]);
+
+  const handleCloseDialog = useCallback(() => {
+    stopLoveVoice();
+    setSelectedNpc(null);
+  }, []);
+
+  const handleCelebrate = useCallback((npcId: string) => {
+    setSpecialSignals((previous) => ({ ...previous, [npcId]: (previous[npcId] ?? 0) + 1 }));
+  }, []);
+
+  const handleNpcWave = useCallback(() => {
+    playLoveSe('wave_greet');
+  }, []);
+
+  const handleSaveProfile = useCallback((name: string, suffix: LoveNameSuffix) => (
+    profileStore.saveProfile(name, suffix)
+  ), [profileStore]);
 
   const handleReadBottle = useCallback((index: number) => {
     setBottleIndex(index);
@@ -116,7 +177,10 @@ export default function LoveIslandSandbox({
         virtualMoveRef={virtualMoveRef}
         actionSignal={actionSignal}
         talkingNpcId={selectedNpc?.id ?? null}
+        npcLevels={npcLevels}
+        specialSignals={specialSignals}
         onSelectNpc={handleSelectNpc}
+        onNpcWave={handleNpcWave}
         onOpenRadar={() => setRadarOpen(true)}
         onReadBottle={handleReadBottle}
         onDrawOmikuji={() => setOmikujiOpen(true)}
@@ -130,6 +194,13 @@ export default function LoveIslandSandbox({
     <div className="walk-hud love-hud">
       <p className="eyebrow inline-flex items-center gap-1"><GameIcon name="heart" size={14} /> ときめき恋の島・140m × 110m 環狀箱庭</p>
       <h2>{island.name} <small>／ ときめき恋の島</small></h2>
+      <div className="love-hud-profile">
+        <span className="love-hud-profile-label">{t('主人翁')}</span>
+        <b>{formatLovePlayerName(profileStore.profile)}</b>
+        <button type="button" className="love-hud-profile-edit" onClick={() => { playLoveSe('dialogue_open'); setProfileModalOpen(true); }}>
+          {t('修改名片')}
+        </button>
+      </div>
       <p className="walk-progress"><GameIcon name="compass" size={13} /> {viewMode === 'god' ? t('上帝視角') : t('跟隨視角')}・{night ? t('夜海燈籠') : t('奶茶米晴日')}・{t('6 位 NPC')}・{t('漂流瓶收藏 {count}/5', { count: collectedBottles })}</p>
       <div className="love-zone-chips">
         {LOVE_ZONES.map((zone) => <span key={zone.id} className="love-zone-chip">
@@ -144,6 +215,7 @@ export default function LoveIslandSandbox({
         <button type="button" className="love-hud-button" onClick={() => { playUiClick(); setOmikujiOpen(true); }}><GameIcon name="bell" size={13} /> {t('戀愛御神籤')}</button>
       </div>
       {notice && <p className="walk-npc-tip love-notice"><GameIcon name="heart" size={13} /> {notice}</p>}
+      <LoveVoiceCredit compact />
     </div>
 
     <p className="walk-hint"><GameIcon name="list" size={12} /> {t('WASD／方向鍵移動・拖曳鏡頭・點擊 NPC 對話・神社搖鈴抽籤・點擊戀愛公告欄開啟瞬移雷達')}</p>
@@ -159,8 +231,10 @@ export default function LoveIslandSandbox({
       night={night}
       love={love}
       gifts={gifts}
-      onClose={() => setSelectedNpc(null)}
+      playerProfile={profileStore.profile}
+      onClose={handleCloseDialog}
       onMistake={handleMistake}
+      onCelebrate={handleCelebrate}
       onOpenWardrobe={onOpenWardrobe}
     />}
     {radarOpen && <LoveNpcRadar
@@ -176,6 +250,14 @@ export default function LoveIslandSandbox({
       onClose={() => setOmikujiOpen(false)}
       onOpenWardrobe={onOpenWardrobe}
     />}
+    <PlayerNameCardModal
+      open={profileModalOpen}
+      profile={profileStore.profile}
+      required={!profileStore.profile}
+      night={night}
+      onSave={handleSaveProfile}
+      onClose={() => setProfileModalOpen(false)}
+    />
     {bottle && <div className="love-radar-backdrop" role="presentation" onClick={() => setBottleIndex(null)}>
       <section className="love-bottle-card" role="dialog" aria-modal="true" aria-labelledby="love-bottle-title" onClick={(event) => event.stopPropagation()}>
         <button type="button" className="love-dialog-close" onClick={() => setBottleIndex(null)} aria-label={t('關閉語錄漂流瓶')}>×</button>
