@@ -847,6 +847,19 @@ export const en: TranslationDictionary = {
   '好感度下降 {value}…': 'Affection {value}…',
   '{name} 的日常立繪': '{name} daily portrait',
   '返回探索位置': 'Return to where you were',
+  // 戀愛心動島定情信物（衣櫃裝飾品分頁與 Lv.5 獲得彈窗）
+  '✨ 裝飾品（アクセサリー）': '✨ Accessories',
+  '✨ 裝飾品': '✨ Accessories',
+  '無（卸下）': 'None (unequip)',
+  '已解鎖・點擊試穿': 'Unlocked · tap to try on',
+  '與角色達成 Lv.5 滿溢紅心告白事件後解鎖；點選即可在 3D 預覽即時試穿。':
+    'Unlocks after a Lv.5 overflowing-heart confession event; tap to try it on in the 3D preview instantly.',
+  'Lv.5 滿溢紅心・告白成功': 'Lv.5 overflowing heart · Confession accepted',
+  '獲得定情信物！': 'You received a keepsake!',
+  '定情信物已放入衣櫃的「✨ 裝飾品」分頁，全島探索時都會戴在身上。':
+    'The keepsake is now in the wardrobe Accessories tab; it stays on you across the whole island.',
+  '立刻戴上': 'Wear it now',
+  '稍後再說': 'Maybe later',
 };
 
 // Data-driven island, NPC and karaoke strings. Reviewed entries above win.

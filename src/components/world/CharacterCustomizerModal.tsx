@@ -26,6 +26,9 @@ import {
 import { islandShops } from '../../data/islandShops';
 import { OKINAWA_PASSPORT_CARDS, OKINAWA_SOUVENIRS, type OkinawaHandPropId } from '../../data/okinawa';
 import CharacterModel from './CharacterModel';
+import KeepsakeAccessoryTab from './KeepsakeAccessoryTab';
+import { useLoveKeepsakes } from '../../features/love/hooks/useLoveKeepsakes';
+import type { LoveNpcId } from '../../features/love/types';
 import CosmeticThumbnail from './CosmeticThumbnail';
 import { CompanionPreviewSvg, HairPreviewSvg, HeadwearPreviewSvg } from '../avatar/AvatarUiIcons';
 import { AppleCandyHairpinPreview } from './CanalYataiArt';
@@ -344,6 +347,9 @@ export interface CharacterCustomizerModalProps {
   okinawaUnlocked?: string[];
   equippedHandProp?: OkinawaHandPropId | '';
   onEquipHandProp?: (handProp: OkinawaHandPropId | '') => void;
+  /** 戀愛心動島定情信物（存於外觀存檔，舊存檔無此欄位時視為 null）。 */
+  equippedKeepsake?: LoveNpcId | null;
+  onEquipKeepsake?: (keepsakeId: LoveNpcId | null) => void;
 }
 
 const DEV_ALL_UNLOCK_CODES = new Set(['POKA-DEV-ALL', 'SUNNY2026']);
@@ -363,11 +369,14 @@ export default function CharacterCustomizerModal({
   okinawaUnlocked = [],
   equippedHandProp = '',
   onEquipHandProp,
+  equippedKeepsake = null,
+  onEquipKeepsake,
 }: CharacterCustomizerModalProps) {
   const { t } = useI18n();
   const mobile = useMobileViewport();
+  const keepsakes = useLoveKeepsakes();
   const [tab, setTab] = useState<'wardrobe' | 'souvenirs'>('wardrobe');
-  const [wardrobeTab, setWardrobeTab] = useState<'hair' | 'face' | 'headwear' | 'outfit' | 'pet' | 'handprop'>('hair');
+  const [wardrobeTab, setWardrobeTab] = useState<'hair' | 'face' | 'headwear' | 'outfit' | 'pet' | 'handprop' | 'accessory'>('hair');
   const [celebrate, setCelebrate] = useState(0);
   const [stageThemeId, setStageThemeId] = useState<StageThemeId>('warm');
   const [saveInput, setSaveInput] = useState('');
@@ -489,6 +498,7 @@ export default function CharacterCustomizerModal({
     { id: 'outfit' as const, icon: 'yukata' as const, label: t('服裝') },
     { id: 'pet' as const, icon: 'paw' as const, label: t('小跟班') },
     { id: 'handprop' as const, icon: 'gift' as const, label: t('手持物') },
+    { id: 'accessory' as const, icon: 'heart' as const, label: t('✨ 裝飾品') },
   ];
 
   return <div className="daily-modal-backdrop customizer-backdrop" role="presentation" onClick={onClose}>
@@ -657,6 +667,12 @@ export default function CharacterCustomizerModal({
                 />;
               })}
             </div>}
+
+            {wardrobeTab === 'accessory' && <KeepsakeAccessoryTab
+              equippedKeepsake={equippedKeepsake}
+              unlockedKeepsakes={keepsakes.unlockedKeepsakes}
+              onEquipKeepsake={onEquipKeepsake}
+            />}
 
             {wardrobeTab === 'handprop' && <div className="customizer-option-row customizer-handprop-row flex overflow-x-auto gap-3 pb-2 snap-x">
               {([

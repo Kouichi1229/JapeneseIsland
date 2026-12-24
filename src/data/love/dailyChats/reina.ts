@@ -1,5 +1,5 @@
 /**
- * reina 的 Lv.1／Lv.2 日常閒聊各三組（純資料）。
+ * レイナ 的 Lv.1～Lv.5 日常閒聊各三組（純資料）。
  * 型別與全島彙整見 `../dailyChats.ts`。
  */
 import type { LoveDailyChat } from '../dailyChats';
@@ -81,6 +81,123 @@ export const REINA_DAILY_CHATS: LoveDailyChat[] = [
       { id: 'reina-daily-l2-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'レイナさんなら大丈夫です。私は、一番前で聴いていますから。', labelZh: 'Reina 一定沒問題。我會在最前面聽。', labelEn: 'You will be fine, Reina. I will be listening from the front row.', replyJa: '……ずるいわね。その言葉で、もう怖くなくなった。', replyZh: '……真狡猾。那句話讓我已經不害怕了。', replyEn: '...That is unfair. Those words already chased the fear away.' },
       { id: 'reina-daily-l2-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '緊張するのも、真剣な証拠ですよね。', labelZh: '會緊張，也是認真的證明吧。', labelEn: 'Being nervous is proof that you care, right?', replyJa: '……そうね。そう思うことにするわ。', replyZh: '……是啊。我就這麼想吧。', replyEn: '...I suppose. I will choose to think so.' },
       { id: 'reina-daily-l2-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '緊張するなら、やめたらどうですか？', labelZh: '會緊張的話，不如不要唱了？', labelEn: 'If you are nervous, why not just quit?', replyJa: '……あなた、たまに残酷ね。', replyZh: '……你偶爾還真殘酷呢。', replyEn: '...You are cruel sometimes.', tsukkomiZh: 'レイナはステージの袖で、ひとりでマイクを握り直した。', tsukkomiEn: 'Reina stood alone in the wings, regripping her microphone.' },
+    ],
+  },
+  {
+    id: 'reina-daily-l3-1', npcId: 'reina', level: 3,
+    topicZh: '安可之後', topicEn: 'After the encore',
+    lineJa: 'アンコールの後って、客席が静かになるの。……今夜は、あなたが残ってくれた。',
+    lineZh: '安可之後，觀眾席會變得很安靜。……今晚，你留下來了。',
+    lineEn: 'After the encore, the seats go quiet. ...Tonight, you stayed.',
+    emotion: 'blush',
+    options: [
+      { id: 'reina-daily-l3-1-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: '最後まで聞きたいので、いつも残ります。', labelZh: '我想聽到最後，所以總是留著。', labelEn: 'I always stay because I want to hear the end.', replyJa: '……じゃあ、これからはあなたのためだけに歌うね。', replyZh: '……那今後我只為你一個人唱。', replyEn: '...Then from now on I will sing only for you.' },
+      { id: 'reina-daily-l3-1-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'アンコール、とても良かったです。', labelZh: '安可非常棒。', labelEn: 'The encore was wonderful.', replyJa: 'ふふ、ありがとう。……少し、自信になった。', replyZh: '呵呵，謝謝。……有點自信了。', replyEn: 'Hehe, thank you. ...I feel a little confident.' },
+      { id: 'reina-daily-l3-1-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: 'アンコールは、長すぎるかも。', labelZh: '安可有點太長了吧。', labelEn: 'The encore might be too long.', replyJa: '……そう。次は短くするね。', replyZh: '……是嗎。下次我會縮短。', replyEn: '...I see. I will make it shorter next time.', tsukkomiZh: 'レイナはマイクをケースに戻し、ステージの灯りを消した。', tsukkomiEn: 'Reina put the microphone back in its case and turned off the stage light.' },
+    ],
+  },
+  {
+    id: 'reina-daily-l3-2', npcId: 'reina', level: 3,
+    topicZh: '生活日文：アンコール', topicEn: 'Everyday Japanese: encore',
+    lineJa: '「アンコール」って、日本語じゃないの。……でも、いちばん嬉しい言葉なの。',
+    lineZh: '「アンコール」不是日文。……但卻是最讓我開心的詞。',
+    lineEn: 'Encore is not Japanese. ...But it is the word that makes me happiest.',
+    emotion: 'blush',
+    options: [
+      { id: 'reina-daily-l3-2-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'じゃあ、私も叫びます。アンコール。', labelZh: '那我也會喊。安可。', labelEn: 'Then I will shout it too. Encore.', replyJa: '……もう、それだけで今夜は歌える。', replyZh: '……光是這樣，今晚就能唱了。', replyEn: '...That alone is enough to sing tonight.' },
+      { id: 'reina-daily-l3-2-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'アンコール、意味は知ってます。', labelZh: '「アンコール」的意思我知道。', labelEn: 'I know what encore means.', replyJa: 'えらい！　じゃあ、次は一緒に叫ぼうね。', replyZh: '很棒！那下次一起喊吧。', replyEn: 'Good! Then let us shout it together next time.' },
+      { id: 'reina-daily-l3-2-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: 'アンコールは、日本語で言ったほうがいいですよ。', labelZh: '安可還是用日文說比較好吧。', labelEn: 'You should say it in Japanese.', replyJa: '……そうね。「もう一度」って言うの。', replyZh: '……是啊。要說「もう一度」。', replyEn: '...Right. We say mou ichido.', tsukkomiZh: 'レイナは小さく「もう一度」と呟いた。', tsukkomiEn: 'Reina murmured mou ichido quietly.' },
+    ],
+  },
+  {
+    id: 'reina-daily-l3-3', npcId: 'reina', level: 3,
+    topicZh: '後台的靜默', topicEn: 'The silence backstage',
+    lineJa: 'ステージの後ろは、いつも静かなの。……そこに、あなたが来てくれると嬉しい。',
+    lineZh: '舞台後面總是很安靜。……如果你願意來，我會很開心。',
+    lineEn: 'Backstage is always quiet. ...I would be happy if you came there.',
+    emotion: 'blush',
+    options: [
+      { id: 'reina-daily-l3-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'じゃあ、毎回行きます。', labelZh: '那我每次都去。', labelEn: 'Then I will come every time.', replyJa: '……ほんと？　じゃあ、楽屋に椅子を増やすね。', replyZh: '……真的？那我在休息室加一張椅子。', replyEn: '...Really? Then I will add a chair to the dressing room.' },
+      { id: 'reina-daily-l3-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '後台の静けさも、嫌いじゃないです。', labelZh: '後台的安靜，我也不討厭。', labelEn: 'I do not mind the quiet backstage.', replyJa: 'ふふ、わかってくれるの、あなただけかも。', replyZh: '呵呵，懂這個的也許只有你。', replyEn: 'Hehe, maybe you are the only one who understands.' },
+      { id: 'reina-daily-l3-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '後台は、関係者だけですよね。', labelZh: '後台只有相關人員吧。', labelEn: 'Backstage is for staff only, right?', replyJa: '……そうね。ごめん、忘れて。', replyZh: '……是啊。抱歉，忘了吧。', replyEn: '...Right. Sorry, forget it.', tsukkomiZh: 'レイナは楽屋の扉を、静かに閉めた。', tsukkomiEn: 'Reina quietly closed the dressing room door.' },
+    ],
+  },
+  {
+    id: 'reina-daily-l4-1', npcId: 'reina', level: 4,
+    topicZh: '只為你唱', topicEn: 'A song only for you',
+    lineJa: '今夜は、客席がひとつだけ。……あなたのためだけのステージにしたの。',
+    lineZh: '今晚觀眾席只有一個。……我把它變成只為你一個人的舞台。',
+    lineEn: 'Tonight there is only one seat. ...I made it a stage for you alone.',
+    emotion: 'blush',
+    options: [
+      { id: 'reina-daily-l4-1-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: '光栄です。いちばん前で聞きます。', labelZh: '很榮幸。我會在最前面聽。', labelEn: 'I am honored. I will listen from the very front.', replyJa: '……じゃあ、歌うね。あなただけを見て。', replyZh: '……那我就唱了。只看著你。', replyEn: '...Then I will sing, looking only at you.' },
+      { id: 'reina-daily-l4-1-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'ひとりだけのステージ、贅沢ですね。', labelZh: '只有一個人的舞台，真奢侈。', labelEn: 'A stage for one person is a luxury.', replyJa: 'ふふ、そうでしょ。今夜は特別なの。', replyZh: '呵呵，對吧。今晚很特別。', replyEn: 'Hehe, right? Tonight is special.' },
+      { id: 'reina-daily-l4-1-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: 'ひとりだと、もったいないですよ。', labelZh: '只有一個人，太可惜了。', labelEn: 'Only one person is a waste.', replyJa: '……そうね。もったいないよね。', replyZh: '……是啊。是浪費呢。', replyEn: '...Right. It is a waste.', tsukkomiZh: 'レイナは客席の照明を、全部つけた。', tsukkomiEn: 'Reina turned on all the house lights.' },
+    ],
+  },
+  {
+    id: 'reina-daily-l4-2', npcId: 'reina', level: 4,
+    topicZh: '生活日文：あなたのためなら', topicEn: 'Everyday Japanese: anata no tame nara',
+    lineJa: '「あなたのためなら」って、歌の歌詞みたいでしょ？　……本当にそう思ってるの。',
+    lineZh: '「あなたのためなら（如果是為了你）」很像歌詞吧？……我真的這麼想。',
+    lineEn: 'Anata no tame nara sounds like a lyric, right? ...I really mean it.',
+    emotion: 'blush',
+    options: [
+      { id: 'reina-daily-l4-2-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'じゃあ、私も言います。あなたのためなら。', labelZh: '那我也要說。如果是為了你。', labelEn: 'Then I will say it too: for you.', replyJa: '……やめて、本気になっちゃう。', replyZh: '……別說了，我會當真。', replyEn: '...Stop, I will take it seriously.' },
+      { id: 'reina-daily-l4-2-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'いい歌詞ですね。覚えておきます。', labelZh: '好歌詞呢。我會記住。', labelEn: 'A good lyric. I will remember it.', replyJa: 'ふふ、次の曲に入れちゃおうかな。', replyZh: '呵呵，要不要放進下一首歌呢。', replyEn: 'Hehe, maybe I will put it in the next song.' },
+      { id: 'reina-daily-l4-2-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '歌詞と本音は、分けたほうがいいですよ。', labelZh: '歌詞和真心話還是分開比較好。', labelEn: 'Lyrics and true feelings should be kept apart.', replyJa: '……そうね。ステージの上だけにしておく。', replyZh: '……是啊。只留在舞台上。', replyEn: '...Right. I will keep it on stage only.', tsukkomiZh: 'レイナは歌詞カードを、そっと伏せた。', tsukkomiEn: 'Reina quietly laid the lyric sheet face down.' },
+    ],
+  },
+  {
+    id: 'reina-daily-l4-3', npcId: 'reina', level: 4,
+    topicZh: '耳機裡的一首歌', topicEn: 'One song in the headphones',
+    lineJa: 'このヘッドホン、新曲が入ってるの。……あなたに、最初に聞いてほしい。',
+    lineZh: '這副耳機裡有新歌。……我想讓你第一個聽。',
+    lineEn: 'These headphones have my new song. ...I want you to be the first to hear it.',
+    emotion: 'blush',
+    options: [
+      { id: 'reina-daily-l4-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'じゃあ、隣で聞きます。', labelZh: '那我在旁邊聽。', labelEn: 'Then I will listen beside you.', replyJa: '……うん。ちょっと、近いけど、いいよね。', replyZh: '……嗯。有點近，但可以吧。', replyEn: '...Yes. It is a little close, but that is fine.' },
+      { id: 'reina-daily-l4-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '新曲、楽しみにしています。', labelZh: '我很期待新歌。', labelEn: 'I am looking forward to the new song.', replyJa: 'ありがとう。……あなたの感想、いちばん聞きたいの。', replyZh: '謝謝。……我最想聽你的感想。', replyEn: 'Thank you. ...I most want to hear your thoughts.' },
+      { id: 'reina-daily-l4-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '新曲は、配信で聞きますよ。', labelZh: '新歌我在串流上聽就好。', labelEn: 'I will listen on streaming.', replyJa: '……そっか。じゃあ、配信を待っててね。', replyZh: '……這樣啊。那等串流上架吧。', replyEn: '...I see. Then wait for the release.', tsukkomiZh: 'レイナはヘッドホンをケースに戻した。', tsukkomiEn: 'Reina put the headphones back in their case.' },
+    ],
+  },
+  {
+    id: 'reina-daily-l5-1', npcId: 'reina', level: 5,
+    topicZh: '兩個人的合唱', topicEn: 'A duet for two',
+    lineJa: '次の曲、一緒に歌わない？　……わたし、あなたと歌いたいの。',
+    lineZh: '下一首歌，要不要一起唱？……我想和你一起唱。',
+    lineEn: 'Shall we sing the next song together? ...I want to sing with you.',
+    emotion: 'blush',
+    options: [
+      { id: 'reina-daily-l5-1-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: '歌います。下手でも、一緒に。', labelZh: '我唱。就算唱不好，也要一起。', labelEn: 'I will sing. Even if I am bad, together.', replyJa: '……ふふ、下手でもいいの。一緒がいいの。', replyZh: '……呵呵，唱不好也沒關係。一起就好。', replyEn: '...Hehe, it does not matter if you are bad. Together is what I want.' },
+      { id: 'reina-daily-l5-1-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '練習してからにします。', labelZh: '我練習之後再唱。', labelEn: 'Let me practice first.', replyJa: 'じゃあ、特訓ね！　わたしが先生だから！', replyZh: '那就特訓吧！我來當老師！', replyEn: 'Then special training! I will be the teacher!' },
+      { id: 'reina-daily-l5-1-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '歌は、一人で歌うものですよ。', labelZh: '歌是一個人唱的。', labelEn: 'Songs are sung alone.', replyJa: '……そうね。ソロで歌うわ。', replyZh: '……是啊。我會唱獨唱。', replyEn: '...Right. I will sing solo.', tsukkomiZh: 'レイナはマイクをひとつだけ、スタンドに残した。', tsukkomiEn: 'Reina left only one microphone on the stand.' },
+    ],
+  },
+  {
+    id: 'reina-daily-l5-2', npcId: 'reina', level: 5,
+    topicZh: '生活日文：ずっと歌う', topicEn: 'Everyday Japanese: zutto utau',
+    lineJa: '「ずっと歌う」って、約束できる？　……わたしは、あなたのそばで歌いたい。',
+    lineZh: '「ずっと歌う（一直唱下去）」，能承諾嗎？……我想在你身邊唱歌。',
+    lineEn: 'Can you promise to keep singing? ...I want to sing beside you.',
+    emotion: 'blush',
+    options: [
+      { id: 'reina-daily-l5-2-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: '約束します。ずっと、あなたの歌を聞きます。', labelZh: '我承諾。我會一直聽你的歌。', labelEn: 'I promise. I will always listen to your songs.', replyJa: '……じゃあ、ずっと歌い続けるね。あなたのために。', replyZh: '……那我就會一直唱下去。為你。', replyEn: '...Then I will keep singing. For you.' },
+      { id: 'reina-daily-l5-2-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'いい言葉ですね。覚えておきます。', labelZh: '好話呢。我會記住。', labelEn: 'A good phrase. I will remember it.', replyJa: 'ふふ、じゃあ、歌詞に入れちゃう。', replyZh: '呵呵，那我放進歌詞裡。', replyEn: 'Hehe, then I will put it in a lyric.' },
+      { id: 'reina-daily-l5-2-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: 'ずっとは、約束できないですよ。', labelZh: '「一直」無法承諾吧。', labelEn: 'I cannot promise forever.', replyJa: '……そうね。今の一曲を、大事にするわ。', replyZh: '……是啊。我會珍惜現在的每一首歌。', replyEn: '...Right. I will treasure each song now.', tsukkomiZh: 'レイナはステージの端で、静かに座った。', tsukkomiEn: 'Reina quietly sat at the edge of the stage.' },
+    ],
+  },
+  {
+    id: 'reina-daily-l5-3', npcId: 'reina', level: 5,
+    topicZh: '舞台的燈', topicEn: 'The stage light',
+    lineJa: '舞台の灯りって、消えるときが寂しいの。……でも、今日はあなたがいる。',
+    lineZh: '舞台的燈熄滅時很寂寞。……但今天有你在。',
+    lineEn: 'The stage light is lonely when it goes out. ...But today you are here.',
+    emotion: 'blush',
+    options: [
+      { id: 'reina-daily-l5-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'じゃあ、消えるまで一緒にいます。', labelZh: '那我會陪你到它熄滅。', labelEn: 'Then I will stay until it goes out.', replyJa: '……うれしい。じゃあ、もう少しだけ歌うね。', replyZh: '……好開心。那我再唱一會。', replyEn: '...I am happy. Then I will sing a little longer.' },
+      { id: 'reina-daily-l5-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '灯りが消えても、私はここにいます。', labelZh: '就算燈熄了，我也在這裡。', labelEn: 'Even when the lights go out, I am here.', replyJa: '……ずるい。そういうこと、さらっと言うんだから。', replyZh: '……太犯規了。這種話你說得這麼自然。', replyEn: '...Unfair. You say that so easily.' },
+      { id: 'reina-daily-l5-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '灯りは、早く消したほうが節約になりますよ。', labelZh: '燈早點關比較省電。', labelEn: 'Turning the lights off early saves power.', replyJa: '……そうね。じゃあ、消すわ。', replyZh: '……是啊。那就關掉吧。', replyEn: '...Right. I will turn them off.', tsukkomiZh: 'レイナはステージの灯りを、ひとつずつ消していった。', tsukkomiEn: 'Reina turned off the stage lights one by one.' },
     ],
   },
 ];

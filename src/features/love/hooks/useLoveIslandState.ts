@@ -28,6 +28,7 @@ import {
 import { drawLoveFortuneForDate } from '../../../data/love/omikuji';
 import { withLoveDailyChatSeen } from '../selectors/loveDailyChats';
 import { withLoveHeartEventViewed } from '../selectors/loveHeartEvents';
+import { isLoveKeepsakeUnlocked, withLoveKeepsakeUnlocked } from '../selectors/keepsakes';
 import type { LoveNpcId, LoveNpcState, LoveOmikujiRecord, LoveSaveState } from '../types';
 
 export type LoveIslandStore = {
@@ -46,6 +47,9 @@ export type LoveIslandStore = {
   recordDailyChatSeen: (npcId: LoveNpcId, chatId: string) => void;
   /** 記錄已觀看的心動小劇場，避免同階段重複觸發。 */
   markHeartEventViewed: (npcId: LoveNpcId, eventId: string) => void;
+  /** Lv.5 告白事件結束時解鎖定情信物；回傳是否為首次解鎖。 */
+  unlockKeepsake: (npcId: LoveNpcId) => boolean;
+  hasKeepsake: (npcId: LoveNpcId) => boolean;
   collectBottle: (bottleId: string) => boolean;
   drawOmikuji: () => LoveOmikujiRecord | null;
   resetDailyTalks: () => void;
@@ -123,6 +127,17 @@ export function useLoveIslandState(): LoveIslandStore {
     commit(withLoveHeartEventViewed(stateRef.current, npcId, eventId));
   }, [commit]);
 
+  const unlockKeepsake = useCallback((npcId: LoveNpcId) => {
+    if (isLoveKeepsakeUnlocked(stateRef.current, npcId)) return false;
+    commit(withLoveKeepsakeUnlocked(stateRef.current, npcId));
+    return true;
+  }, [commit]);
+
+  const hasKeepsake = useCallback(
+    (npcId: LoveNpcId) => isLoveKeepsakeUnlocked(state, npcId),
+    [state],
+  );
+
   const collectBottle = useCallback((bottleId: string) => {
     if (stateRef.current.collectedBottleIds.includes(bottleId)) return false;
     commit(withLoveBottleCollected(stateRef.current, bottleId));
@@ -157,6 +172,8 @@ export function useLoveIslandState(): LoveIslandStore {
     recordGift,
     recordDailyChatSeen,
     markHeartEventViewed,
+    unlockKeepsake,
+    hasKeepsake,
     collectBottle,
     drawOmikuji,
     resetDailyTalks,

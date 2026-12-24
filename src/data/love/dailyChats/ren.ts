@@ -1,5 +1,5 @@
 /**
- * ren 的 Lv.1／Lv.2 日常閒聊各三組（純資料）。
+ * レン 的 Lv.1～Lv.5 日常閒聊各三組（純資料）。
  * 型別與全島彙整見 `../dailyChats.ts`。
  */
 import type { LoveDailyChat } from '../dailyChats';
@@ -81,6 +81,123 @@ export const REN_DAILY_CHATS: LoveDailyChat[] = [
       { id: 'ren-daily-l2-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'ありがとうございます。レンさんの匂いがして、落ち着きます。', labelZh: '謝謝。有 Ren 的味道，讓人安心。', labelEn: 'Thank you. It smells like you, and it calms me.', replyJa: 'っ…お前、そういうこと軽々しく言うなって。……風邪ひくなよ。', replyZh: '唔……你不要那麼輕易說這種話。……別感冒了。', replyEn: 'Ugh... do not say that so carelessly. ...Do not catch a cold.' },
       { id: 'ren-daily-l2-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'ありがとうございます。少しだけ借ります。', labelZh: '謝謝，我借一下。', labelEn: 'Thank you. I will borrow it for a little while.', replyJa: 'ああ。返すのは、いつでもいい。', replyZh: '嗯。什麼時候還都可以。', replyEn: 'Yeah. Return it whenever.' },
       { id: 'ren-daily-l2-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: 'その上着、ちょっと臭くないですか？', labelZh: '那件外套，是不是有點臭？', labelEn: 'Isn\'t that jacket a little smelly?', replyJa: '……今日はもう帰れ。', replyZh: '……你今天先回去吧。', replyEn: '...Go home for today.', tsukkomiZh: 'レン把外套一把拿回去：「我洗過三次了啦！」', tsukkomiEn: 'Ren snatches the jacket back: "I washed it three times!"' },
+    ],
+  },
+  {
+    id: 'ren-daily-l3-1', npcId: 'ren', level: 3,
+    topicZh: '窯的溫度', topicEn: 'The temperature of the kiln',
+    lineJa: '窯の温度、見てろよ。……この二度の差で、音が変わるんだ。',
+    lineZh: '看著窯的溫度。……差這兩度，聲音就會不一樣。',
+    lineEn: 'Watch the kiln temperature. ...Two degrees changes the sound.',
+    emotion: 'normal',
+    options: [
+      { id: 'ren-daily-l3-1-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'レンさんの手、職人の手ですね。ずっと見ていたいです。', labelZh: 'Ren 的手，是職人的手呢。我想一直看著。', labelEn: 'Your hands are a craftsman hands. I want to keep watching.', replyJa: '……手を見られるの、慣れてないんだよ。', replyZh: '……被人盯著手看，我不習慣。', replyEn: '...I am not used to people staring at my hands.' },
+      { id: 'ren-daily-l3-1-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '二度で変わるなんて、繊細なんですね。', labelZh: '差兩度就變，真細膩。', labelEn: 'Two degrees makes a difference — so delicate.', replyJa: 'ああ。ガラスは正直なんだよ。', replyZh: '嗯。玻璃很誠實。', replyEn: 'Yeah. Glass is honest.' },
+      { id: 'ren-daily-l3-1-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '二度くらい、誤差じゃないですか？', labelZh: '兩度左右，算誤差吧？', labelEn: 'Two degrees is just a margin of error, right?', replyJa: '……そう思うなら、お前が吹いてみろよ。', replyZh: '……你這樣想的話，那你來吹看看。', replyEn: '...If you think so, you try blowing one.', tsukkomiZh: 'レンは窯のふたを閉め、腕を組んだ。', tsukkomiEn: 'Ren closed the kiln lid and crossed his arms.' },
+    ],
+  },
+  {
+    id: 'ren-daily-l3-2', npcId: 'ren', level: 3,
+    topicZh: '生活日文：音がきれい', topicEn: 'Everyday Japanese: oto ga kirei',
+    lineJa: '「音がきれい」って、日本語で褒める言葉、ほかにもあるぞ。……覚えるか？',
+    lineZh: '「音がきれい」之外，日文還有其他讚美的說法。……要記嗎？',
+    lineEn: 'There are other Japanese compliments for sound besides oto ga kirei. ...Want to learn them?',
+    emotion: 'normal',
+    options: [
+      { id: 'ren-daily-l3-2-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: '覚えたいです。レンさんの音を褒める言葉、全部。', labelZh: '我想記。所有能讚美 Ren 聲音的詞。', labelEn: 'I want to learn all the words that praise your sound.', replyJa: '……全部って。お前、そういうのさらっと言うよな。', replyZh: '……全部咧。你這種話還真能隨口說。', replyEn: '...All of them. You say things like that so casually.' },
+      { id: 'ren-daily-l3-2-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'じゃあ、ひとつ教えてください。', labelZh: '那請教我一個。', labelEn: 'Then teach me one.', replyJa: '「澄んでる」。……ガラスには、いちばんいい言葉だ。', replyZh: '「澄んでる（清澈）」。……對玻璃來說，是最好的詞。', replyEn: '"Sundeiru." ...For glass, it is the best word.' },
+      { id: 'ren-daily-l3-2-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '音の褒め言葉は、ひとつで十分です。', labelZh: '讚美聲音的詞，一個就夠了。', labelEn: 'One compliment for sound is enough.', replyJa: '……まあ、そうかもな。', replyZh: '……嘛，也許吧。', replyEn: '...Well, maybe.', tsukkomiZh: 'レンは金槌を置いて、黙ってガラスを回した。', tsukkomiEn: 'Ren put down the hammer and turned the glass in silence.' },
+    ],
+  },
+  {
+    id: 'ren-daily-l3-3', npcId: 'ren', level: 3,
+    topicZh: '夜工的安靜', topicEn: 'The quiet of night work',
+    lineJa: '夜は静かでな。……お前が来ると、工房の空気がちょっと変わる。',
+    lineZh: '夜晚很安靜。……你來的時候，工坊的空氣會有點不一樣。',
+    lineEn: 'Nights are quiet. ...When you come, the air in the workshop changes a little.',
+    emotion: 'blush',
+    options: [
+      { id: 'ren-daily-l3-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'じゃあ、これからも夜に来ますね。', labelZh: '那我以後也會在晚上來。', labelEn: 'Then I will keep coming at night.', replyJa: '……ああ。来いよ。ちゃんと、待ってるから。', replyZh: '……嗯。來吧。我會好好等著。', replyEn: '...Yeah. Come. I will be waiting.' },
+      { id: 'ren-daily-l3-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '静かな工房、落ち着きますね。', labelZh: '安靜的工坊，讓人放鬆。', labelEn: 'The quiet workshop is calming.', replyJa: 'だろ？　夜のガラスは、昼と違う顔をするんだ。', replyZh: '對吧？夜晚的玻璃，表情和白天不同。', replyEn: 'Right? Night glass has a different face.' },
+      { id: 'ren-daily-l3-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '夜に一人で作業するのは、危なくないですか？', labelZh: '晚上一個人工作不危險嗎？', labelEn: 'Is it not dangerous to work alone at night?', replyJa: '……危なくない。慣れてる。', replyZh: '……不危險。習慣了。', replyEn: '...It is not dangerous. I am used to it.', tsukkomiZh: 'レンはバーナーの火を少し弱めた。', tsukkomiEn: 'Ren turned the burner flame down a little.' },
+    ],
+  },
+  {
+    id: 'ren-daily-l4-1', npcId: 'ren', level: 4,
+    topicZh: '你的顏色', topicEn: 'Your color',
+    lineJa: 'この色、お前のイメージで作った。……名前、つけていいか？',
+    lineZh: '這個顏色，是照你的形象做的。……可以取名字嗎？',
+    lineEn: 'I made this color from my image of you. ...May I name it?',
+    emotion: 'blush',
+    options: [
+      { id: 'ren-daily-l4-1-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'ぜひ。私の名前をつけてください。', labelZh: '請務必。請用我的名字。', labelEn: 'Please do. Use my name.', replyJa: '……じゃあ、決まりだな。この色は、お前の色だ。', replyZh: '……那就決定了。這個顏色，是你的顏色。', replyEn: '...Then it is decided. This color is yours.' },
+      { id: 'ren-daily-l4-1-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'どんな名前になるんですか？', labelZh: '會取什麼名字呢？', labelEn: 'What name will it be?', replyJa: 'まだ秘密だ。……できてからのお楽しみ。', replyZh: '還是秘密。……做好之後再期待吧。', replyEn: 'It is still a secret. ...Wait until it is done.' },
+      { id: 'ren-daily-l4-1-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '色に名前をつけるのは、変じゃないですか？', labelZh: '給顏色取名字，不奇怪嗎？', labelEn: 'Naming a color is a bit odd, is it not?', replyJa: '……そうか？　まあ、いいや。', replyZh: '……是嗎？算了。', replyEn: '...Is it? Never mind.', tsukkomiZh: 'レンは色見本を引き出しに戻した。', tsukkomiEn: 'Ren put the color sample back in the drawer.' },
+    ],
+  },
+  {
+    id: 'ren-daily-l4-2', npcId: 'ren', level: 4,
+    topicZh: '生活日文：ひとつだけ', topicEn: 'Everyday Japanese: hitotsu dake',
+    lineJa: '「ひとつだけでいい」って、日本語で言えるか？　……俺は、ひとつじゃ足りないけどな。',
+    lineZh: '「ひとつだけでいい（只要一個就好）」用日文會說嗎？……我倒是覺得一個不夠。',
+    lineEn: 'Can you say hitotsu dake de ii in Japanese? ...For me, one is not enough.',
+    emotion: 'blush',
+    options: [
+      { id: 'ren-daily-l4-2-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'ひとつだけじゃ足りません。私も、もっと欲しいです。', labelZh: '一個不夠。我也想要更多。', labelEn: 'One is not enough. I want more too.', replyJa: '……お前、それ本気で言ってる？', replyZh: '……你，是認真的嗎？', replyEn: '...Are you serious?' },
+      { id: 'ren-daily-l4-2-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'ひとつだけでいいです。大切なものは。', labelZh: '只要一個就好。重要的東西。', labelEn: 'One is enough — for what matters.', replyJa: '……いい答えだな。', replyZh: '……好答案。', replyEn: '...Good answer.' },
+      { id: 'ren-daily-l4-2-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: 'ひとつで十分だと思います。', labelZh: '我覺得一個就夠了。', labelEn: 'I think one is plenty.', replyJa: '……そうだな。十分だよな。', replyZh: '……是啊。夠了。', replyEn: '...Yeah. It is plenty.', tsukkomiZh: 'レンは作業台の灯りを、少しだけ落とした。', tsukkomiEn: 'Ren dimmed the workbench light a little.' },
+    ],
+  },
+  {
+    id: 'ren-daily-l4-3', npcId: 'ren', level: 4,
+    topicZh: '工坊的備用鑰匙', topicEn: 'The spare workshop key',
+    lineJa: 'これ、工房の合鍵。……お前に預けておく。いつでも来ていいからな。',
+    lineZh: '這個，工坊的備用鑰匙。……交給你保管。隨時都可以來。',
+    lineEn: 'This is the spare key to the workshop. ...I am leaving it with you. Come anytime.',
+    emotion: 'blush',
+    options: [
+      { id: 'ren-daily-l4-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: '責任、重いですね。でも、嬉しいです。', labelZh: '責任有點重呢。不過，很開心。', labelEn: 'That is a heavy responsibility. But I am happy.', replyJa: '……重いか？　俺は、軽い気持ちで渡してる。', replyZh: '……重嗎？我可是很輕鬆地交給你。', replyEn: '...Heavy? I am giving it to you lightly.' },
+      { id: 'ren-daily-l4-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '大切にします。ありがとう。', labelZh: '我會珍惜。謝謝你。', labelEn: 'I will treasure it. Thank you.', replyJa: 'ああ。……なくすなよ。', replyZh: '嗯。……別弄丟了。', replyEn: 'Yeah. ...Do not lose it.' },
+      { id: 'ren-daily-l4-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '合鍵は、なくすと危ないですよ。', labelZh: '備用鑰匙弄丟會很危險喔。', labelEn: 'Losing a spare key is dangerous.', replyJa: '……そうだな。やっぱり、返してくれ。', replyZh: '……也是。還是還我吧。', replyEn: '...Right. Give it back, then.', tsukkomiZh: 'レンは鍵をポケットに戻し、黙って作業台に向かった。', tsukkomiEn: 'Ren put the key back in his pocket and silently turned to the bench.' },
+    ],
+  },
+  {
+    id: 'ren-daily-l5-1', npcId: 'ren', level: 5,
+    topicZh: '兩個人的風鈴', topicEn: 'A wind chime for two',
+    lineJa: '今、ふたつ目の風鈴を吹いてる。……お前のと、俺の。',
+    lineZh: '現在在吹第二個風鈴。……你的，和我的。',
+    lineEn: 'I am blowing a second chime now. ...Yours, and mine.',
+    emotion: 'blush',
+    options: [
+      { id: 'ren-daily-l5-1-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'ふたつ並べて、鳴らしましょう。', labelZh: '把兩個並排放，一起讓它響。', labelEn: 'Let us set them side by side and ring them.', replyJa: '……ああ。同じ風で、同じ音がするはずだ。', replyZh: '……嗯。同樣的風，會響出同樣的聲音。', replyEn: '...Yeah. The same wind will make the same sound.' },
+      { id: 'ren-daily-l5-1-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '私の分も、作ってくれるんですか？', labelZh: '我的份也幫我做嗎？', labelEn: 'You are making one for me too?', replyJa: '当たり前だろ。お前の音じゃないと、意味がない。', replyZh: '當然吧。不是你的聲音，就沒有意義。', replyEn: 'Of course. Without your sound, it means nothing.' },
+      { id: 'ren-daily-l5-1-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '風鈴は、ひとつあれば十分ですよ。', labelZh: '風鈴有一個就夠了。', labelEn: 'One wind chime is enough.', replyJa: '……そうか。じゃあ、ひとつにしておく。', replyZh: '……是嗎。那就做一個吧。', replyEn: '...I see. Then I will make one.', tsukkomiZh: 'レンは吹きかけのガラスを、ゆっくり冷ました。', tsukkomiEn: 'Ren slowly cooled the half-blown glass.' },
+    ],
+  },
+  {
+    id: 'ren-daily-l5-2', npcId: 'ren', level: 5,
+    topicZh: '生活日文：ずっと鳴らす', topicEn: 'Everyday Japanese: zutto narasu',
+    lineJa: '「ずっと鳴らす」って、約束の言葉になると思うか？　……俺は、そう思ってる。',
+    lineZh: '「ずっと鳴らす（一直讓它響）」，你覺得能當成承諾的話嗎？……我是這麼想的。',
+    lineEn: 'Do you think zutto narasu can be a promise? ...I think it can.',
+    emotion: 'blush',
+    options: [
+      { id: 'ren-daily-l5-2-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: '約束です。ずっと、鳴らしてください。', labelZh: '這是約定。請一直讓它響。', labelEn: 'That is a promise. Keep it ringing always.', replyJa: '……言質、取ったからな。', replyZh: '……你可是親口說了。', replyEn: '...I have your word now.' },
+      { id: 'ren-daily-l5-2-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'いい言葉ですね。覚えておきます。', labelZh: '好話呢。我會記住。', labelEn: 'That is a good phrase. I will remember it.', replyJa: '……使う機会、作るからな。', replyZh: '……我會製造使用它的機會。', replyEn: '...I will make an occasion to use it.' },
+      { id: 'ren-daily-l5-2-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '鳴らし続けるのは、難しくないですか？', labelZh: '一直讓它響，不難嗎？', labelEn: 'Keeping it ringing must be hard.', replyJa: '……難しくても、やるよ。', replyZh: '……就算難，我也會做。', replyEn: '...Even if it is hard, I will do it.', tsukkomiZh: 'レンは風鈴の紐を結び直し、少しだけ目を伏せた。', tsukkomiEn: 'Ren retied the chime cord and lowered his eyes a little.' },
+    ],
+  },
+  {
+    id: 'ren-daily-l5-3', npcId: 'ren', level: 5,
+    topicZh: '打烊後的工坊', topicEn: 'The workshop after hours',
+    lineJa: '今日は早めに店じまいする。……お前と、静かな夜を聞きたいんだ。',
+    lineZh: '今天早點收工。……我想和你一起聽安靜的夜晚。',
+    lineEn: 'I will close early today. ...I want to listen to a quiet night with you.',
+    emotion: 'blush',
+    options: [
+      { id: 'ren-daily-l5-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'じゃあ、一緒に聞きましょう。何時間でも。', labelZh: '那一起聽吧。幾小時都可以。', labelEn: 'Then let us listen together. For hours.', replyJa: '……お前、そういうこと言うから、離したくなくなるんだよ。', replyZh: '……就是因為你說這種話，我才更不想放你走。', replyEn: '...When you say that, I do not want to let you go.' },
+      { id: 'ren-daily-l5-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '静かな夜、いいですね。', labelZh: '安靜的夜晚，真好。', labelEn: 'A quiet night is nice.', replyJa: 'ああ。……お前がいると、もっといい。', replyZh: '嗯。……有你在，更好。', replyEn: 'Yeah. ...With you, even better.' },
+      { id: 'ren-daily-l5-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '早く閉めると、売り上げが減りますよ。', labelZh: '太早收工，營業額會減少喔。', labelEn: 'Closing early will hurt sales.', replyJa: '……そうだな。じゃあ、閉めないでおく。', replyZh: '……也是。那就不收工了。', replyEn: '...Right. Then I will stay open.', tsukkomiZh: 'レンは看板の灯りを点け直した。', tsukkomiEn: 'Ren turned the sign light back on.' },
     ],
   },
 ];

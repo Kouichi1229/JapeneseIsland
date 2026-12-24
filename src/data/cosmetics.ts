@@ -139,6 +139,7 @@ export const DEFAULT_APPEARANCE: CharacterAppearance = {
   outfit: 'indigo-haori',
   shirtColor: '#334b78',
   pet: 'rabbit',
+  equippedKeepsake: null,
 };
 
 /** 商店限定飾品的顯示名稱與簡介以 islandShops 為單一來源；id／value 必須維持不變以相容舊存檔。 */

@@ -20,6 +20,7 @@ import {
   loveAffectionLevel,
   withLoveNewDay,
 } from '../selectors/loveProgress';
+import { normalizeLoveKeepsakes } from '../selectors/keepsakes';
 
 export const LOVE_STORAGE_KEY = 'jli-love-island';
 /** 存檔碼匯入後通知畫面上的戀愛島元件重新讀取。 */
@@ -60,6 +61,7 @@ export function createDefaultLoveState(today: string = loveTodayKey()): LoveSave
     collectedBottleIds: [],
     omikuji: null,
     metCharacters: createMetCharacters(null),
+    unlockedKeepsakes: [],
   };
 }
 
@@ -114,7 +116,11 @@ export function normalizeLoveState(raw: unknown, today: string = loveTodayKey())
   const date = typeof source.date === 'string' && DATE_PATTERN.test(source.date) ? source.date : today;
   // 舊存檔沒有 metCharacters：全部補 false，玩家會重新體驗一次初次見面。
   const metCharacters = createMetCharacters(source.metCharacters);
-  return withLoveNewDay({ version: 1, date, npcs, collectedBottleIds, omikuji, metCharacters }, today);
+  // 舊存檔沒有 unlockedKeepsakes：補空陣列，已解鎖的信物不會被誤刪。
+  const unlockedKeepsakes = normalizeLoveKeepsakes(source.unlockedKeepsakes);
+  return withLoveNewDay({
+    version: 1, date, npcs, collectedBottleIds, omikuji, metCharacters, unlockedKeepsakes,
+  }, today);
 }
 
 export function getLoveBrowserStorage(): LoveStorageLike | null {

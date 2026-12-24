@@ -24,6 +24,7 @@ import {
   shirtColorForOutfit,
 } from '../../../data/cosmetics';
 import { OMAMORI_IDS } from '../../../data/culture/omamori';
+import { isLoveKeepsakeId } from '../../love/selectors/keepsakes';
 import {
   sanitizeEmaWishes,
   sanitizeOmamoriIds,
@@ -80,6 +81,8 @@ export function mergeAppearance(raw?: Partial<CharacterAppearance> | null): Char
   if (!isEyebrowStyleValue(merged.eyebrowStyle)) merged.eyebrowStyle = DEFAULT_APPEARANCE.eyebrowStyle;
   if (!isMouthStyleValue(merged.mouthStyle)) merged.mouthStyle = DEFAULT_APPEARANCE.mouthStyle;
   if (!isEyeColorValue(merged.eyeColor)) merged.eyeColor = DEFAULT_APPEARANCE.eyeColor;
+  // 舊存檔沒有 equippedKeepsake：安全預設為 null（卸下），未知角色 ID 也一律丟棄。
+  merged.equippedKeepsake = isLoveKeepsakeId(merged.equippedKeepsake) ? merged.equippedKeepsake : null;
   merged.shirtColor = shirtColorForOutfit(merged.outfit);
   return merged;
 }

@@ -1,5 +1,5 @@
 /**
- * momo 的 Lv.1／Lv.2 日常閒聊各三組（純資料）。
+ * モモ 的 Lv.1～Lv.5 日常閒聊各三組（純資料）。
  * 型別與全島彙整見 `../dailyChats.ts`。
  */
 import type { LoveDailyChat } from '../dailyChats';
@@ -81,6 +81,123 @@ export const MOMO_DAILY_CHATS: LoveDailyChat[] = [
       { id: 'momo-daily-l2-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'じゃあ、少し一緒に座ってもいいですか？', labelZh: '那可以一起坐一下嗎？', labelEn: 'Then may I sit with you for a while?', replyJa: 'うん！　はい、ここ。……ちょっと近い？　えへへ。', replyZh: '嗯！來，這裡。……會不會有點近？嘿嘿。', replyEn: 'Yes! Here. ...Is this a bit close? Hehe.' },
       { id: 'momo-daily-l2-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '少し休みましょうか。', labelZh: '稍微休息一下吧。', labelEn: 'Let us rest a little.', replyJa: 'うん、休憩休憩！　モモも隣に座るね。', replyZh: '嗯，休息休息！Momo 也坐你旁邊喔。', replyEn: 'Yes, rest time! I will sit next to you too.' },
       { id: 'momo-daily-l2-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '疲れてないです。まだまだ歩けます。', labelZh: '我不累，還能走很久。', labelEn: 'I am not tired. I can keep walking.', replyJa: 'むー、せっかく秘密の場所教えたのに。', replyZh: '哼——人家特地告訴你秘密地點的說。', replyEn: 'Hmph, and I told you my secret spot.', tsukkomiZh: 'モモ小聲嘀咕：「那張秘密地圖，我要收回來了喔…」', tsukkomiEn: 'Momo mutters: "I am taking that secret map back..."' },
+    ],
+  },
+  {
+    id: 'momo-daily-l3-1', npcId: 'momo', level: 3,
+    topicZh: '雨天的傘', topicEn: 'The umbrella on a rainy day',
+    lineJa: 'あ、雨！　{playerName}、傘ある？　モモの傘、ちょっと大きめなんだ！',
+    lineZh: '啊，下雨了！{playerName}，你有傘嗎？Momo 的傘有點大喔！',
+    lineEn: 'Ah, rain! Do you have an umbrella? Mine is a little big!',
+    emotion: 'surprise',
+    options: [
+      { id: 'momo-daily-l3-1-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'じゃあ、一緒に入れてください。', labelZh: '那請讓我一起躲。', labelEn: 'Then let me share it with you.', replyJa: 'えへへ、いいよ！　ちょっと寄って、肩が濡れないようにね。', replyZh: '嘿嘿，好啊！靠過來一點，別讓肩膀淋濕。', replyEn: 'Hehe, okay! Come closer so your shoulder does not get wet.' },
+      { id: 'momo-daily-l3-1-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '傘、持ってますよ。', labelZh: '我有帶傘。', labelEn: 'I have an umbrella.', replyJa: 'そっか！　じゃあ、並んで歩こうね。', replyZh: '這樣啊！那我們並肩走吧。', replyEn: 'Oh! Then let us walk side by side.' },
+      { id: 'momo-daily-l3-1-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '傘は、一人で使ったほうが濡れませんよ。', labelZh: '傘還是一個人用比較不會淋濕。', labelEn: 'An umbrella keeps you drier if you use it alone.', replyJa: '……そ、そっか。じゃあ、モモは走るね！', replyZh: '……這、這樣啊。那 Momo 跑回去！', replyEn: '...O-oh. Then I will run!', tsukkomiZh: 'モモは傘を高く掲げて、水たまりを跳ねながら走っていった。', tsukkomiEn: 'Momo raised her umbrella high and ran, splashing through puddles.' },
+    ],
+  },
+  {
+    id: 'momo-daily-l3-2', npcId: 'momo', level: 3,
+    topicZh: '生活日文：案内します', topicEn: 'Everyday Japanese: annai shimasu',
+    lineJa: '「案内します」って、モモの口ぐせなんだ。……でも、本当は「一緒に行きたい」って言いたいの。',
+    lineZh: '「案内します」是 Momo 的口頭禪。……但其實我想說的是「想一起去」。',
+    lineEn: 'Annai shimasu is my habit. ...But what I really want to say is I want to go with you.',
+    emotion: 'blush',
+    options: [
+      { id: 'momo-daily-l3-2-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'じゃあ、一緒に行きましょう。案内はいりません。', labelZh: '那我們一起去吧。不需要導覽。', labelEn: 'Then let us go together. No guide needed.', replyJa: '……それ、すごく嬉しい。モモ、今日はいちばんの笑顔！', replyZh: '……那好開心。Momo 今天是最大的笑容！', replyEn: '...That makes me so happy. Today is my biggest smile!' },
+      { id: 'momo-daily-l3-2-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '案内も、一緒なら嬉しいです。', labelZh: '導覽的話，一起也很開心。', labelEn: 'A guide is nice too, if it is with you.', replyJa: 'えへへ、じゃあ、半分案内・半分おしゃべりでいこう！', replyZh: '嘿嘿，那一半導覽、一半聊天吧！', replyEn: 'Hehe, then half guiding and half chatting!' },
+      { id: 'momo-daily-l3-2-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '案内は、仕事ですからね。', labelZh: '導覽是工作嘛。', labelEn: 'Guiding is work, after all.', replyJa: '……うん。そうだよね。お仕事、お仕事。', replyZh: '……嗯。也是。工作、工作。', replyEn: '...Yeah. Right. Work, work.', tsukkomiZh: 'モモは案内の旗を両手で握り直した。', tsukkomiEn: 'Momo gripped her guide flag with both hands again.' },
+    ],
+  },
+  {
+    id: 'momo-daily-l3-3', npcId: 'momo', level: 3,
+    topicZh: '口袋裡的糖果', topicEn: 'Candy in her pocket',
+    lineJa: 'はい、あめ玉！　{playerName}が来るかもって思って、いつもポケットに入れてるの。',
+    lineZh: '來，糖果！我想 {playerName} 也許會來，所以總是放在口袋裡。',
+    lineEn: 'Here, a candy! I always keep one in my pocket in case you come.',
+    emotion: 'blush',
+    options: [
+      { id: 'momo-daily-l3-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'じゃあ、私もモモに何かあげたいです。', labelZh: '那我也想給 Momo 什麼。', labelEn: 'Then I want to give you something too.', replyJa: 'ほんと！？　じゃあ、一緒に屋台見て回ろう！', replyZh: '真的！？那我們一起去逛攤位吧！', replyEn: 'Really!? Then let us look at the stalls together!' },
+      { id: 'momo-daily-l3-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'ありがとう。いただきます。', labelZh: '謝謝，我收下了。', labelEn: 'Thank you. I will take it.', replyJa: 'どうぞ！　レモン味、好きでしょ？', replyZh: '請！檸檬口味，你喜歡吧？', replyEn: 'Here! You like lemon, right?' },
+      { id: 'momo-daily-l3-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: 'あめ玉は、ちょっと子供っぽいかも。', labelZh: '糖果有點孩子氣吧。', labelEn: 'Candy is a bit childish.', replyJa: '……そっか。モモ、子供っぽいもんね。', replyZh: '……這樣啊。Momo 就是孩子氣嘛。', replyEn: '...I see. I am childish, after all.', tsukkomiZh: 'モモはあめ玉をポケットに戻し、笑顔を小さくした。', tsukkomiEn: 'Momo put the candy back in her pocket and made her smile smaller.' },
+    ],
+  },
+  {
+    id: 'momo-daily-l4-1', npcId: 'momo', level: 4,
+    topicZh: '只有兩個人的路線', topicEn: 'A route for only two',
+    lineJa: '今日はね、モモだけの特別ルートを考えてきたの。……他のお客さんには、内緒。',
+    lineZh: '今天啊，我準備了只有 Momo 知道的特別路線。……對其他客人保密。',
+    lineEn: 'Today I planned a special route only I know. ...A secret from other guests.',
+    emotion: 'blush',
+    options: [
+      { id: 'momo-daily-l4-1-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: '内緒のルート、すごく嬉しいです。', labelZh: '保密路線，我好開心。', labelEn: 'A secret route makes me really happy.', replyJa: 'えへへ、じゃあ出発！　手、離さないでね。', replyZh: '嘿嘿，那出發！手別放開喔。', replyEn: 'Hehe, then let us go! Do not let go of my hand.' },
+      { id: 'momo-daily-l4-1-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '特別ルート、楽しみです。', labelZh: '特別路線，我很期待。', labelEn: 'I am looking forward to the special route.', replyJa: 'でしょでしょ！　モモ、三日も考えたんだよ！', replyZh: '對吧對吧！Momo 想了三天喔！', replyEn: 'Right, right? I thought about it for three days!' },
+      { id: 'momo-daily-l4-1-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '他のお客さんにも教えてあげたほうがいいですよ。', labelZh: '也該告訴其他客人吧。', labelEn: 'You should tell other guests too.', replyJa: '……うん。そうだよね。あとで、地図に書いておくね。', replyZh: '……嗯。也是。之後我寫在地圖上。', replyEn: '...Yeah. Right. I will add it to the map later.', tsukkomiZh: 'モモは小さく折ったルート図を、ポケットの奥にしまった。', tsukkomiEn: 'Momo tucked the folded route map deep into her pocket.' },
+    ],
+  },
+  {
+    id: 'momo-daily-l4-2', npcId: 'momo', level: 4,
+    topicZh: '生活日文：隣にいて', topicEn: 'Everyday Japanese: soba ni ite',
+    lineJa: '「隣にいて」って、言われたことある？　……モモは、言われたいな。',
+    lineZh: '有人對你說過「隣にいて（待在我身邊）」嗎？……Momo 想被這樣說。',
+    lineEn: 'Has anyone said soba ni ite to you? ...I would like to hear it.',
+    emotion: 'blush',
+    options: [
+      { id: 'momo-daily-l4-2-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: '隣にいてください、モモ。', labelZh: '請待在我身邊，Momo。', labelEn: 'Please stay beside me, Momo.', replyJa: '……っ、ずるい！　そんな言い方、反則だよ！', replyZh: '……唔，太犯規了！那種說法太犯規了！', replyEn: '...That is unfair! Saying it like that is not allowed!' },
+      { id: 'momo-daily-l4-2-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'じゃあ、私が言いますね。隣にいて。', labelZh: '那我來說吧。待在我身邊。', labelEn: 'Then I will say it: stay beside me.', replyJa: 'えへへ、はい！　ずっと隣にいるね！', replyZh: '嘿嘿，好！我會一直在你身邊！', replyEn: 'Hehe, yes! I will stay beside you!' },
+      { id: 'momo-daily-l4-2-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '隣にいるのは、べつに誰でもいいですよね。', labelZh: '待在你身邊，其實誰都可以吧。', labelEn: 'Anyone could stay beside you, really.', replyJa: '……モモは、誰でもよくないよ。', replyZh: '……Momo 不是誰都可以。', replyEn: '...I am not just anyone.', tsukkomiZh: 'モモは歩幅を落として、少し後ろを歩き始めた。', tsukkomiEn: 'Momo shortened her steps and began walking a little behind.' },
+    ],
+  },
+  {
+    id: 'momo-daily-l4-3', npcId: 'momo', level: 4,
+    topicZh: '沒送出去的地圖', topicEn: 'The map she never gave',
+    lineJa: 'この前ね、渡せなかった地図があるの。……もらってくれる？',
+    lineZh: '之前啊，有一張沒能交給你的地圖。……你願意收下嗎？',
+    lineEn: 'There is a map I could not give you before. ...Will you take it?',
+    emotion: 'blush',
+    options: [
+      { id: 'momo-daily-l4-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'もちろん。世界で一枚だけの地図ですよね。', labelZh: '當然。這是全世界唯一一張地圖吧。', labelEn: 'Of course. It is the only map of its kind in the world.', replyJa: '……うん。モモが、{playerName}のためだけに描いたの。', replyZh: '……嗯。是 Momo 只為 {playerName} 畫的。', replyEn: '...Yes. I drew it only for you.' },
+      { id: 'momo-daily-l4-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'ありがとう。部屋に飾ります。', labelZh: '謝謝，我會掛在房間裡。', labelEn: 'Thank you. I will put it up in my room.', replyJa: 'ほんと！？　じゃあ、色を塗り直してくるね！', replyZh: '真的！？那我再去重新上色！', replyEn: 'Really!? Then I will recolor it!' },
+      { id: 'momo-daily-l4-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '地図なら、もう持ってます。', labelZh: '地圖的話，我已經有了。', labelEn: 'I already have a map.', replyJa: '……そっか。じゃあ、これはモモの記念にしておくね。', replyZh: '……這樣啊。那這張就留給 Momo 當紀念吧。', replyEn: '...I see. Then I will keep this one as my own memento.', tsukkomiZh: 'モモは地図を胸に抱えて、静かに歩き出した。', tsukkomiEn: 'Momo hugged the map to her chest and quietly walked on.' },
+    ],
+  },
+  {
+    id: 'momo-daily-l5-1', npcId: 'momo', level: 5,
+    topicZh: '牽手過橋', topicEn: 'Crossing the bridge hand in hand',
+    lineJa: 'ねえ、橋を渡るとき、手をつなぐの、もう習慣にしちゃおうよ。',
+    lineZh: '欸，過橋的時候牽手，乾脆變成習慣吧。',
+    lineEn: 'Hey, let us make holding hands on the bridge a habit.',
+    emotion: 'blush',
+    options: [
+      { id: 'momo-daily-l5-1-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'いいですね。じゃあ、毎日渡ります。', labelZh: '好啊。那我們每天過橋。', labelEn: 'Sounds good. Then let us cross every day.', replyJa: '……やった！　モモ、橋のたもとに住みたくなっちゃう！', replyZh: '……太好了！Momo 都想住在橋邊了！', replyEn: '...Yes! I want to live at the foot of the bridge!' },
+      { id: 'momo-daily-l5-1-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '習慣にするの、いいと思います。', labelZh: '變成習慣，我覺得不錯。', labelEn: 'Making it a habit sounds nice.', replyJa: 'えへへ、じゃあ、今日からね！', replyZh: '嘿嘿，那從今天開始！', replyEn: 'Hehe, starting today then!' },
+      { id: 'momo-daily-l5-1-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '手をつなぐのは、たまにでいいですよ。', labelZh: '牽手偶爾就好。', labelEn: 'Holding hands now and then is enough.', replyJa: '……たまに、か。うん、たまにでも嬉しいよ。', replyZh: '……偶爾啊。嗯，偶爾也很開心。', replyEn: '...Now and then. Yeah, even that makes me happy.', tsukkomiZh: 'モモは手を引っ込めて、欄干に手を置いた。', tsukkomiEn: 'Momo pulled her hand back and rested it on the railing.' },
+    ],
+  },
+  {
+    id: 'momo-daily-l5-2', npcId: 'momo', level: 5,
+    topicZh: '生活日文：大好き', topicEn: 'Everyday Japanese: daisuki',
+    lineJa: '「大好き」って、モモ、何回言っても足りないの。……聞いてくれる？',
+    lineZh: '「大好き（最喜歡）」這句話，Momo 說幾次都不夠。……你願意聽嗎？',
+    lineEn: 'Daisuki — I can never say it enough times. ...Will you listen?',
+    emotion: 'blush',
+    options: [
+      { id: 'momo-daily-l5-2-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: '何回でも言ってください。私も、毎日言います。', labelZh: '請說多少次都可以。我也會每天說。', labelEn: 'Say it as many times as you like. I will say it every day too.', replyJa: '……じゃあ、毎朝と毎晩ね！　約束！', replyZh: '……那每天早上和晚上！約定好了！', replyEn: '...Then every morning and every night! Promise!' },
+      { id: 'momo-daily-l5-2-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'もちろん聞きますよ。', labelZh: '當然會聽。', labelEn: 'Of course I will listen.', replyJa: 'えへへ、じゃあ、今から一回目！', replyZh: '嘿嘿，那現在第一句！', replyEn: 'Hehe, then here is the first one!' },
+      { id: 'momo-daily-l5-2-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '「大好き」は、友達にも使いますよね。', labelZh: '「大好き」對朋友也會用吧。', labelEn: 'Daisuki is used for friends too, right.', replyJa: '……うん。そうだよね。言葉って、難しいね。', replyZh: '……嗯。也是。語言真難。', replyEn: '...Yeah. Right. Words are hard.', tsukkomiZh: 'モモは口をつぐんで、橋の向こうの灯りを見ていた。', tsukkomiEn: 'Momo fell silent and looked at the lights across the bridge.' },
+    ],
+  },
+  {
+    id: 'momo-daily-l5-3', npcId: 'momo', level: 5,
+    topicZh: '今後的散步', topicEn: 'Walks from now on',
+    lineJa: 'モモの仕事、案内だけじゃなくなっちゃった。……{playerName}と歩くのが、いちばんの仕事だもん。',
+    lineZh: 'Momo 的工作已經不只是導覽了。……和 {playerName} 散步，才是最重要的工作。',
+    lineEn: 'My job is no longer just guiding. ...Walking with you is the most important job.',
+    emotion: 'blush',
+    options: [
+      { id: 'momo-daily-l5-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'じゃあ、毎日仕事をお願いします。', labelZh: '那每天就拜託你這個工作了。', labelEn: 'Then I will request that job every day.', replyJa: '……はい！　モモ、張り切って案内しちゃう！', replyZh: '……好！Momo 會很賣力地導覽！', replyEn: '...Yes! I will guide you with all my energy!' },
+      { id: 'momo-daily-l5-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'その仕事、私も手伝いますよ。', labelZh: '那個工作，我也會幫忙。', labelEn: 'I will help with that job too.', replyJa: 'ふふ、じゃあ、ふたりで仕事だね！', replyZh: '呵呵，那就是兩個人的工作了！', replyEn: 'Hehe, then it is a job for two!' },
+      { id: 'momo-daily-l5-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '案内の仕事は、ちゃんと続けてくださいね。', labelZh: '導覽的工作要好好繼續喔。', labelEn: 'Please keep doing the guiding job properly.', replyJa: '……うん。ちゃんと続けるよ。', replyZh: '……嗯。我會好好繼續。', replyEn: '...Yeah. I will keep at it.', tsukkomiZh: 'モモは案内の旗を立て直し、背筋を伸ばした。', tsukkomiEn: 'Momo straightened her guide flag and stood up tall.' },
     ],
   },
 ];

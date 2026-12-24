@@ -26,6 +26,8 @@ function makeStore(): LoveIslandStore {
     recordGift: () => true,
     recordDailyChatSeen: () => {},
     markHeartEventViewed: () => {},
+    unlockKeepsake: () => true,
+    hasKeepsake: () => false,
     collectBottle: () => true,
     drawOmikuji: () => null,
     resetDailyTalks: () => {},

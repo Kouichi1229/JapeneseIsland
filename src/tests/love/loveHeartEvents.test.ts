@@ -46,14 +46,23 @@ function metState(npcId: LoveNpcId, affection = 0) {
   return withLoveFirstMet(withLoveAffection(createDefaultLoveState(TODAY), npcId, affection), npcId);
 }
 
-describe('首波 12 場心動小劇場資料', () => {
-  it('六位角色各有 Lv.1／Lv.2 兩場，共 12 場且 ID 不重複', () => {
-    assert.equal(LOVE_HEART_EVENTS.length, 12);
-    assert.equal(new Set(LOVE_HEART_EVENTS.map((event) => event.id)).size, 12);
+describe('30 場心動小劇場資料', () => {
+  it('六位角色各有 Lv.1～Lv.5 五場，共 30 場且 ID 不重複', () => {
+    assert.equal(LOVE_HEART_EVENTS.length, 30);
+    assert.equal(new Set(LOVE_HEART_EVENTS.map((event) => event.id)).size, 30);
     for (const npcId of LOVE_NPC_IDS) {
       const events = loveHeartEventsFor(npcId);
-      assert.equal(events.length, 2, `${npcId} 不是兩場`);
-      assert.deepEqual(events.map((event) => event.level).sort(), [1, 2]);
+      assert.equal(events.length, 5, `${npcId} 不是五場`);
+      assert.deepEqual(events.map((event) => event.level).sort(), [1, 2, 3, 4, 5]);
+    }
+  });
+
+  it('只有 Lv.5 告白事件頒發對應角色的定情信物', () => {
+    const rewardEvents = LOVE_HEART_EVENTS.filter((event) => event.rewardKeepsake);
+    assert.equal(rewardEvents.length, 6);
+    for (const event of rewardEvents) {
+      assert.equal(event.level, 5, `${event.id} 不是 Lv.5`);
+      assert.equal(event.rewardKeepsake, event.npcId);
     }
   });
 

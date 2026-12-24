@@ -1,5 +1,5 @@
 /**
- * kotoha 的 Lv.1／Lv.2 日常閒聊各三組（純資料）。
+ * コトハ 的 Lv.1～Lv.5 日常閒聊各三組（純資料）。
  * 型別與全島彙整見 `../dailyChats.ts`。
  */
 import type { LoveDailyChat } from '../dailyChats';
@@ -81,6 +81,123 @@ export const KOTOHA_DAILY_CHATS: LoveDailyChat[] = [
       { id: 'kotoha-daily-l2-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'もちろんです。コトハさんと話していると、時間を忘れます。', labelZh: '當然可以。和 Kotoha 聊天時，我會忘記時間。', labelEn: 'Of course. Talking with you makes me lose track of time, Kotoha.', replyJa: '私もです。……夜がもう少し長ければいいのに、なんて。', replyZh: '我也是。……會想說，要是夜晚再長一點就好了。', replyEn: 'Me too. ...I find myself wishing the night were a little longer.' },
       { id: 'kotoha-daily-l2-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '少しだけなら大丈夫です。', labelZh: '一下下的話沒問題。', labelEn: 'A little while is fine.', replyJa: 'はい。では、温かいお茶を淹れましょうね。', replyZh: '好。那我來泡壺熱茶吧。', replyEn: 'Yes. Then let me brew some warm tea.' },
       { id: 'kotoha-daily-l2-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: 'もう遅いので、帰ります。', labelZh: '已經很晚了，我要回去了。', labelEn: 'It is late, so I am going home.', replyJa: '……そうですね。夜道、お気をつけて。', replyZh: '……也是呢。夜路請小心。', replyEn: '...I suppose so. Please be careful on the night road.', tsukkomiZh: 'コトハ望著你的背影，小聲說：「あと一言だけでも、聞きたかったな…」', tsukkomiEn: 'Kotoha watches your back and murmurs: "I wished for even one more word..."' },
+    ],
+  },
+  {
+    id: 'kotoha-daily-l3-1', npcId: 'kotoha', level: 3,
+    topicZh: '神社的鈴聲', topicEn: 'The bell of the shrine',
+    lineJa: 'この鈴を鳴らすと、願いが届くと言われています。……{playerName}さんも、鳴らしてみますか。',
+    lineZh: '據說搖這個鈴，願望就會送達。……{playerName} 也要搖搖看嗎？',
+    lineEn: 'They say ringing this bell delivers your wish. ...Would you like to ring it too?',
+    emotion: 'normal',
+    options: [
+      { id: 'kotoha-daily-l3-1-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'じゃあ、コトハさんと一緒に鳴らします。', labelZh: '那我和 Kotoha 一起搖。', labelEn: 'Then I will ring it together with you.', replyJa: '……はい。ふたりで鳴らすと、きっとよく届きますね。', replyZh: '……好。兩個人一起搖，一定能送達得更好。', replyEn: '...Yes. Ringing together must deliver it better.' },
+      { id: 'kotoha-daily-l3-1-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '鈴の音、とても澄んでいますね。', labelZh: '鈴聲非常清澈呢。', labelEn: 'The bell sounds very clear.', replyJa: 'ふふ、境内の音は、夜がいちばん澄んでいるんですよ。', replyZh: '呵呵，境內的聲音，夜晚最清澈喔。', replyEn: 'Hehe, the grounds sound clearest at night.' },
+      { id: 'kotoha-daily-l3-1-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '鈴って、うるさいですよね。', labelZh: '鈴聲有點吵吧。', labelEn: 'Bells are kind of noisy.', replyJa: '……そうですか。では、小さく鳴らしましょうね。', replyZh: '……是嗎。那我們小聲地搖吧。', replyEn: '...I see. Then let us ring it softly.', tsukkomiZh: 'コトハは鈴の緒をそっと握り、音を短く切った。', tsukkomiEn: 'Kotoha gently held the bell cord and cut the sound short.' },
+    ],
+  },
+  {
+    id: 'kotoha-daily-l3-2', npcId: 'kotoha', level: 3,
+    topicZh: '生活日文：おみくじ', topicEn: 'Everyday Japanese: omikuji',
+    lineJa: '「おみくじ」って、引いたことはありますか？　……私は、いつも大吉を願ってしまいます。',
+    lineZh: '你抽過「おみくじ（御神籤）」嗎？……我總是忍不住祈求大吉。',
+    lineEn: 'Have you ever drawn an omikuji? ...I always end up wishing for great fortune.',
+    emotion: 'blush',
+    options: [
+      { id: 'kotoha-daily-l3-2-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'じゃあ、一緒に引いて、見せ合いましょう。', labelZh: '那我們一起抽，互相看吧。', labelEn: 'Then let us draw together and show each other.', replyJa: '……いいですね。同じ結果だったら、嬉しいな。', replyZh: '……真不錯。如果結果一樣，我會很開心。', replyEn: '...That sounds nice. If we get the same, I would be happy.' },
+      { id: 'kotoha-daily-l3-2-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '大吉が出るといいですね。', labelZh: '希望能抽到大吉呢。', labelEn: 'I hope you get great fortune.', replyJa: 'ありがとうございます。……{playerName}さんも、大吉でありますように。', replyZh: '謝謝你。……願 {playerName} 也是大吉。', replyEn: 'Thank you. ...May you also draw great fortune.' },
+      { id: 'kotoha-daily-l3-2-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: 'おみくじは、ただの紙ですよね。', labelZh: '御神籤只是紙吧。', labelEn: 'An omikuji is just paper, right?', replyJa: '……そうですね。紙ですけど、気持ちは残ります。', replyZh: '……是啊。是紙，但心意會留下來。', replyEn: '...Yes. It is paper, but feelings remain.', tsukkomiZh: 'コトハは籤箱のふたを、静かに閉めた。', tsukkomiEn: 'Kotoha quietly closed the lid of the fortune box.' },
+    ],
+  },
+  {
+    id: 'kotoha-daily-l3-3', npcId: 'kotoha', level: 3,
+    topicZh: '夜裡的境內散步', topicEn: 'A night walk in the grounds',
+    lineJa: '今夜は、境内を一緒に歩きませんか。……誰もいないので、少しだけ話せることがあります。',
+    lineZh: '今晚要不要一起在境內散步？……因為沒有人，有些話可以稍微說。',
+    lineEn: 'Shall we walk the grounds together tonight? ...No one is here, so I can say a few things.',
+    emotion: 'blush',
+    options: [
+      { id: 'kotoha-daily-l3-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'ぜひ。コトハさんの話、聞きたいです。', labelZh: '請務必。我想聽 Kotoha 說話。', labelEn: 'Please. I want to hear what you have to say.', replyJa: '……ありがとうございます。では、桜の下まで歩きましょう。', replyZh: '……謝謝你。那我們走到櫻花樹下吧。', replyEn: '...Thank you. Then let us walk under the cherry tree.' },
+      { id: 'kotoha-daily-l3-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '夜の境内、静かでいいですね。', labelZh: '夜晚的境內，安靜真好。', labelEn: 'The grounds are nice and quiet at night.', replyJa: 'はい。夜の神社は、少しだけ秘密めいています。', replyZh: '是的。夜晚的神社，帶著一點秘密感。', replyEn: 'Yes. The shrine at night feels a little secret.' },
+      { id: 'kotoha-daily-l3-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '暗いので、昼間にしたほうがいいですよ。', labelZh: '太暗了，白天比較好吧。', labelEn: 'It is dark; daytime would be better.', replyJa: '……そうですね。では、昼間にしましょう。', replyZh: '……也是。那就白天吧。', replyEn: '...Right. Then let us do it in the daytime.', tsukkomiZh: 'コトハは提灯の灯りを、少しだけ強くした。', tsukkomiEn: 'Kotoha made the lantern glow a little stronger.' },
+    ],
+  },
+  {
+    id: 'kotoha-daily-l4-1', npcId: 'kotoha', level: 4,
+    topicZh: '為你寫的繪馬', topicEn: 'The ema written for you',
+    lineJa: 'この絵馬、実は{playerName}さんのために書きました。……願い事は、ないしょです。',
+    lineZh: '這塊繪馬，其實是為 {playerName} 寫的。……願望內容保密。',
+    lineEn: 'This ema is actually for you. ...The wish is a secret.',
+    emotion: 'blush',
+    options: [
+      { id: 'kotoha-daily-l4-1-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'ないしょでも、嬉しいです。私も書きます。', labelZh: '就算保密，我也很開心。我也要寫。', labelEn: 'Even if it is a secret, I am happy. I will write one too.', replyJa: '……では、並べて掛けましょう。ふたつで、ひとつみたいに。', replyZh: '……那我們並排掛吧。兩個，像一個一樣。', replyEn: '...Then let us hang them side by side. Two, like one.' },
+      { id: 'kotoha-daily-l4-1-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'どんな願いか、気になります。', labelZh: '是什麼願望，我很在意。', labelEn: 'I am curious what the wish is.', replyJa: 'ふふ、いつか話せる日が来たら、お話ししますね。', replyZh: '呵呵，等哪天能說的時候，我再告訴你。', replyEn: 'Hehe, when the day comes that I can tell you, I will.' },
+      { id: 'kotoha-daily-l4-1-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '絵馬は、自分の願いを書くものですよね。', labelZh: '繪馬是寫自己願望的吧。', labelEn: 'Ema are for your own wishes, right?', replyJa: '……そうですね。では、次は自分のを書きます。', replyZh: '……是啊。那下次我寫自己的。', replyEn: '...Yes. Then I will write my own next time.', tsukkomiZh: 'コトハは絵馬をそっと裏返した。', tsukkomiEn: 'Kotoha quietly turned the ema face down.' },
+    ],
+  },
+  {
+    id: 'kotoha-daily-l4-2', npcId: 'kotoha', level: 4,
+    topicZh: '生活日文：そばにいます', topicEn: 'Everyday Japanese: soba ni imasu',
+    lineJa: '「そばにいます」って、巫女の言葉みたいですけど……私の本音でもあります。',
+    lineZh: '「そばにいます（我在你身邊）」聽起來像巫女的話……但也是我的真心話。',
+    lineEn: 'Soba ni imasu sounds like a shrine maiden line... but it is also what I truly mean.',
+    emotion: 'blush',
+    options: [
+      { id: 'kotoha-daily-l4-2-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'じゃあ、私も言います。そばにいます。', labelZh: '那我也要說。我在你身邊。', labelEn: 'Then I will say it too: I am by your side.', replyJa: '……神様の前で、そんなこと言うんですね。', replyZh: '……在神明面前，你說這種話呢。', replyEn: '...Saying that in front of the gods.' },
+      { id: 'kotoha-daily-l4-2-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'いい言葉ですね。覚えておきます。', labelZh: '好話呢。我會記住。', labelEn: 'That is a good phrase. I will remember it.', replyJa: 'はい。……使う機会が、たくさんありますように。', replyZh: '好。……願有很多使用它的機會。', replyEn: 'Yes. ...May there be many chances to use it.' },
+      { id: 'kotoha-daily-l4-2-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '巫女の言葉は、誰にでも言うんですよね。', labelZh: '巫女的話，對誰都會說吧。', labelEn: 'Shrine maiden words are for everyone, right?', replyJa: '……いいえ。今のは、あなたにだけです。', replyZh: '……不。剛才那句，只對你說。', replyEn: '...No. That was only for you.', tsukkomiZh: 'コトハは袖の下で、そっと指を組んだ。', tsukkomiEn: 'Kotoha quietly laced her fingers beneath her sleeve.' },
+    ],
+  },
+  {
+    id: 'kotoha-daily-l4-3', npcId: 'kotoha', level: 4,
+    topicZh: '神社的雨', topicEn: 'Rain at the shrine',
+    lineJa: '雨の日の神社は、音がぜんぶ吸い込まれます。……{playerName}さんの声だけ、残ります。',
+    lineZh: '雨天的神社，所有聲音都會被吸走。……只留下 {playerName} 的聲音。',
+    lineEn: 'On rainy days the shrine swallows all sound. ...Only your voice remains.',
+    emotion: 'blush',
+    options: [
+      { id: 'kotoha-daily-l4-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'じゃあ、雨の日はたくさん話しますね。', labelZh: '那雨天我會多說一點話。', labelEn: 'Then I will talk a lot on rainy days.', replyJa: '……ふふ、楽しみにしています。', replyZh: '……呵呵，我會期待。', replyEn: '...Hehe, I will look forward to it.' },
+      { id: 'kotoha-daily-l4-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '雨の音、落ち着きますね。', labelZh: '雨聲，讓人放鬆。', labelEn: 'The rain sounds calming.', replyJa: 'はい。雨は、願いを流さないでくれますから。', replyZh: '是的。因為雨不會把願望沖走。', replyEn: 'Yes. Because rain does not wash wishes away.' },
+      { id: 'kotoha-daily-l4-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '雨の日は、客が減って大変ですよね。', labelZh: '雨天客人變少，很辛苦吧。', labelEn: 'Fewer visitors on rainy days must be hard.', replyJa: '……そうですね。でも、私は雨が好きです。', replyZh: '……是啊。不過我喜歡雨。', replyEn: '...Yes. But I like the rain.', tsukkomiZh: 'コトハは傘の雫を、指でそっと払った。', tsukkomiEn: 'Kotoha brushed a drop from her umbrella with a finger.' },
+    ],
+  },
+  {
+    id: 'kotoha-daily-l5-1', npcId: 'kotoha', level: 5,
+    topicZh: '兩個人的參拜', topicEn: 'A visit for two',
+    lineJa: 'これからは、参拝もふたりでしましょう。……神様も、きっと喜びます。',
+    lineZh: '今後參拜也兩個人一起吧。……神明一定也會高興。',
+    lineEn: 'From now on, let us do the visits together. ...The gods will surely be pleased.',
+    emotion: 'blush',
+    options: [
+      { id: 'kotoha-daily-l5-1-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'はい。毎日でも参ります。', labelZh: '好。我每天都來。', labelEn: 'Yes. I will come every day.', replyJa: '……毎日は、神様が驚いてしまいますよ。', replyZh: '……每天的話，神明會嚇到喔。', replyEn: '...Every day would surprise the gods.' },
+      { id: 'kotoha-daily-l5-1-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'ふたりで参拝、いいですね。', labelZh: '兩個人參拜，真好。', labelEn: 'Visiting together is nice.', replyJa: 'はい。お賽銭も、ふたつ入れましょうね。', replyZh: '好。香油錢也投兩份吧。', replyEn: 'Yes. Let us put in two offerings.' },
+      { id: 'kotoha-daily-l5-1-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '参拝は、一人のほうが静かでいいですよ。', labelZh: '參拜一個人比較安靜。', labelEn: 'Visiting alone is quieter.', replyJa: '……そうですね。では、無理には誘いません。', replyZh: '……是啊。那就不勉強邀請你了。', replyEn: '...I see. Then I will not press you.', tsukkomiZh: 'コトハは賽銭箱の前に、ひとりで立っていた。', tsukkomiEn: 'Kotoha stood alone before the offering box.' },
+    ],
+  },
+  {
+    id: 'kotoha-daily-l5-2', npcId: 'kotoha', level: 5,
+    topicZh: '生活日文：一生', topicEn: 'Everyday Japanese: isshou',
+    lineJa: '「一生」って言葉、重いですか？　……私は、軽い気持ちでは言いません。',
+    lineZh: '「一生」這個詞，會太重嗎？……我不會用輕鬆的心情說它。',
+    lineEn: 'Is the word isshou too heavy? ...I would not say it lightly.',
+    emotion: 'blush',
+    options: [
+      { id: 'kotoha-daily-l5-2-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: '重くないです。私も、同じ気持ちです。', labelZh: '不重。我也有同樣的心情。', labelEn: 'It is not heavy. I feel the same.', replyJa: '……では、ふたりで同じ言葉を、神様に預けましょう。', replyZh: '……那我們把同一句話，交給神明保管吧。', replyEn: '...Then let us entrust the same words to the gods.' },
+      { id: 'kotoha-daily-l5-2-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '少し重いけど、嬉しいです。', labelZh: '有點重，但很開心。', labelEn: 'A little heavy, but I am happy.', replyJa: 'ふふ、それでいいと思います。', replyZh: '呵呵，我覺得那樣就好。', replyEn: 'Hehe, I think that is fine.' },
+      { id: 'kotoha-daily-l5-2-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '一生は、さすがに重すぎます。', labelZh: '「一生」果然太重了。', labelEn: 'Isshou is too heavy after all.', replyJa: '……そうですよね。ごめんなさい、言い過ぎました。', replyZh: '……是啊。抱歉，說得太過了。', replyEn: '...Right. Sorry, I said too much.', tsukkomiZh: 'コトハは鈴の緒から手を離した。', tsukkomiEn: 'Kotoha let go of the bell cord.' },
+    ],
+  },
+  {
+    id: 'kotoha-daily-l5-3', npcId: 'kotoha', level: 5,
+    topicZh: '御神籤的結果', topicEn: 'The fortune we drew',
+    lineJa: '前に引いたおみくじ、覚えていますか。……私は「大吉・縁談あり」でした。',
+    lineZh: '之前抽的御神籤，你還記得嗎？……我是「大吉・有姻緣」。',
+    lineEn: 'Do you remember the fortune we drew? ...Mine said great fortune, with a match.',
+    emotion: 'blush',
+    options: [
+      { id: 'kotoha-daily-l5-3-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: '覚えています。私も「縁談あり」でした。', labelZh: '我記得。我也是「有姻緣」。', labelEn: 'I remember. Mine also said a match.', replyJa: '……では、その縁は、ここにあったんですね。', replyZh: '……那麼，那份緣分就在這裡呢。', replyEn: '...Then that bond was right here.' },
+      { id: 'kotoha-daily-l5-3-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '大吉、よかったですね。', labelZh: '大吉，太好了。', labelEn: 'Great fortune — that is good.', replyJa: 'はい。でも、いちばんは{playerName}さんに会えたことです。', replyZh: '是。不過最幸運的是遇見 {playerName}。', replyEn: 'Yes. But the best part was meeting you.' },
+      { id: 'kotoha-daily-l5-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: 'おみくじの結果は、気にしなくていいですよ。', labelZh: '御神籤的結果不用在意吧。', labelEn: 'You need not mind the fortune result.', replyJa: '……そうですね。結果より、今が大事ですから。', replyZh: '……是啊。比起結果，現在更重要。', replyEn: '...Right. The present matters more than the result.', tsukkomiZh: 'コトハはおみくじを、静かに文箱に戻した。', tsukkomiEn: 'Kotoha quietly returned the fortune slip to the box.' },
     ],
   },
 ];
