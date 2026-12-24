@@ -6,6 +6,7 @@ import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import type { OrbitControls as Controls } from 'three-stdlib';
 import type { CharacterAppearance } from '../../../types';
+import type { LovePlayerProfile } from '../../../features/love/types';
 import type { LoveNpcSpec } from '../../../data/love/npcs';
 import { loveNpcsForSchedule } from '../../../data/love/npcs';
 import { LOVE_BOTTLE_QUOTES } from '../../../data/love/island';
@@ -44,6 +45,7 @@ type LoveIslandSceneProps = {
   talkingNpcId?: string | null;
   npcLevels?: Record<string, number>;
   specialSignals?: Record<string, number>;
+  playerProfile?: LovePlayerProfile | null;
   onSelectNpc: (npc: LoveNpcSpec) => void;
   onNpcWave?: (npc: LoveNpcSpec) => void;
   onOpenRadar: () => void;
@@ -61,7 +63,7 @@ const INTERACT_RADIUS = 2.9;
 export default function LoveIslandScene({
   theme, appearance, viewMode, mobile, modalOpen, teleportRequest,
   virtualDirection = null, virtualMoveRef, actionSignal = 0, talkingNpcId = null,
-  npcLevels = {}, specialSignals = {},
+  npcLevels = {}, specialSignals = {}, playerProfile = null,
   onSelectNpc, onNpcWave, onOpenRadar, onReadBottle, onDrawOmikuji, onPlayerPosition, onNotice, onContextActionChange,
 }: LoveIslandSceneProps) {
   const night = theme === 'night';
@@ -304,6 +306,7 @@ export default function LoveIslandScene({
         talking={talkingNpcId === npc.id}
         affectionLevel={npcLevels[npc.id] ?? 1}
         specialSignal={specialSignals[npc.id] ?? 0}
+        playerProfile={playerProfile}
         onSelect={(selected) => { playUiClick(); onSelectNpc(selected); }}
         onWave={onNpcWave}
       />

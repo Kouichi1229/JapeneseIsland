@@ -810,6 +810,83 @@
   color: #ffd6e4;
 }
 
+/* === 靠近 NPC 的氣泡台詞框 === */
+.love-npc-bubble {
+  position: relative;
+  width: max-content;
+  min-width: 140px;
+  max-width: 232px;
+  padding: 8px 12px 7px;
+  border: 1.5px solid rgba(255, 143, 174, .82);
+  border-radius: 16px;
+  background: rgba(255, 251, 246, .82);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  backdrop-filter: blur(10px) saturate(1.15);
+  box-shadow: 0 8px 22px rgba(120, 40, 70, .2), inset 0 1px 0 rgba(255, 255, 255, .85);
+  text-align: left;
+  opacity: 0;
+  transform: translateY(8px) scale(.92);
+  transform-origin: 50% 100%;
+  transition: opacity .34s ease, transform .34s cubic-bezier(.2, .8, .3, 1);
+  will-change: opacity, transform;
+}
+
+.love-npc-bubble.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.love-npc-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  border-right: 1.5px solid rgba(255, 143, 174, .82);
+  border-bottom: 1.5px solid rgba(255, 143, 174, .82);
+  border-radius: 0 0 4px 0;
+  background: rgba(255, 251, 246, .82);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.love-npc-bubble-ja {
+  margin: 0;
+  color: #3d2430;
+  font-family: var(--font-jp, var(--font-tc));
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: .01em;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.love-npc-bubble-local {
+  margin: 3px 0 0;
+  color: #8a5a68;
+  font-family: var(--font-tc);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.45;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.love-npc-bubble.is-night {
+  border-color: rgba(255, 183, 210, .7);
+  background: rgba(24, 33, 56, .8);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .42), 0 0 16px rgba(255, 183, 210, .22);
+}
+
+.love-npc-bubble.is-night::after {
+  border-color: rgba(255, 183, 210, .7);
+  background: rgba(24, 33, 56, .8);
+}
+
+.love-npc-bubble.is-night .love-npc-bubble-ja { color: #f4f7ff; }
+.love-npc-bubble.is-night .love-npc-bubble-local { color: #c9d3ee; }
+
 /* === HUD 主人翁名片 === */
 .love-hud { padding-top: 36px; }
 

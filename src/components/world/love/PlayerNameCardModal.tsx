@@ -26,11 +26,10 @@ type PlayerNameCardModalProps = {
   onClose: () => void;
 };
 
-const PRESET_NAMES: readonly { label: string; name: string; suffix?: LoveNameSuffix }[] = [
-  { label: 'コウイチ', name: 'コウイチ' },
-  { label: '旅人さん', name: LOVE_PROFILE_DEFAULT_NAME, suffix: 'さん' },
-  { label: 'ミナト', name: 'ミナト' },
-  { label: 'さくら', name: 'さくら' },
+const PRESET_NAMES: readonly { label: string; name: string }[] = [
+  { label: 'ソラ', name: 'ソラ' },
+  { label: 'ユウ', name: 'ユウ' },
+  { label: LOVE_PROFILE_DEFAULT_NAME, name: LOVE_PROFILE_DEFAULT_NAME },
 ];
 
 const SUFFIX_LABEL: Record<LoveNameSuffix, string> = {
@@ -110,7 +109,6 @@ export default function PlayerNameCardModal({
             type="button"
             onClick={() => {
               setName(preset.name);
-              if (preset.suffix) setSuffix(preset.suffix);
               setError(false);
               playLoveSe('choice_select');
             }}
