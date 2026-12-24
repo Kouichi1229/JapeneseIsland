@@ -29,15 +29,18 @@ type LoveNpcProps = {
   talking?: boolean;
   affectionLevel?: number;
   specialSignal?: number;
+  /** 初次見面等場合要求角色主動打招呼時遞增的訊號。 */
+  greetSignal?: number;
   playerProfile?: LovePlayerProfile | null;
   onSelect: (npc: LoveNpcSpec) => void;
   onWave?: (npc: LoveNpcSpec) => void;
 };
 
+/** 以最短角度差插值，避免 0°/360° 交界時硬轉一圈。 */
 function lerpAngle(from: number, to: number, alpha: number) {
   let diff = ((to - from + Math.PI) % (Math.PI * 2)) - Math.PI;
   if (diff < -Math.PI) diff += Math.PI * 2;
-  return from + diff * alpha;
+  return THREE.MathUtils.lerp(from, from + diff, alpha);
 }
 
 /** 玩家超過這個距離就暫緩動作預載，避免在背景解析整批 17–25MB 的 FBX。 */
@@ -51,7 +54,7 @@ function specialKeysFor(npcId: LoveNpcSpec['id']): string[] {
 
 export default function LoveNpc({
   npc, night, playerRef, npcPositionsRef, talking = false, affectionLevel = 1,
-  specialSignal = 0, playerProfile = null, onSelect, onWave,
+  specialSignal = 0, greetSignal = 0, playerProfile = null, onSelect, onWave,
 }: LoveNpcProps) {
   const { locale } = useI18n();
   const [fbx, setFbx] = useState<LoveFbxCharacter | null>(null);
@@ -64,6 +67,9 @@ export default function LoveNpc({
   const movingRef = useRef(false);
   talkingRef.current = talking;
   const groundOffset = npc.groundOffset ?? 0;
+  // 守望型巫女沒有骨架，接近就原地柔和轉向，不長距離平移。
+  const stationary = npc.stationary === true;
+  const senseRadius = npc.senseRadius ?? 3.2;
   const groundY = getLoveGroundHeight(npc.position[0], npc.position[1]) + groundOffset;
   const homeY = groundY;
   const emptyActions = useMemo(() => new Map<string, THREE.AnimationAction>(), []);
@@ -160,6 +166,8 @@ export default function LoveNpc({
     distanceRef,
     talkingRef,
     specialSignal,
+    senseRadius: npc.senseRadius,
+    greetSignal,
     onWave: () => onWave?.(npc),
   });
 
@@ -168,6 +176,9 @@ export default function LoveNpc({
     distanceRef,
     talkingRef,
     movingRef,
+    senseRadius,
+    greeting: stationary ? 'bow' : 'wave',
+    greetSignal,
     onWave: () => onWave?.(npc),
   });
 
@@ -181,17 +192,25 @@ export default function LoveNpc({
     distanceRef.current = distP;
     let walkBob = 0;
 
-    if (talking || distP < 3.2) {
+    if (talking || distP < senseRadius) {
       s.mode = 'talk';
       const facePlayer = Math.atan2(dxP, dzP);
-      s.yaw = lerpAngle(s.yaw, facePlayer, 1 - Math.exp(-dt * 8));
+      s.yaw = lerpAngle(s.yaw, facePlayer, 1 - Math.exp(-dt * (stationary ? 3.4 : 8)));
     } else {
       if (s.mode === 'talk') {
         s.mode = 'idle';
         s.timer = 1.6 + Math.random() * 2.0;
         s.lookYaw = s.yaw;
       }
-      if (s.mode === 'idle') {
+      if (stationary) {
+        // 定點守望：只在原位置微微環視，徹底避免無關節模型滑行。
+        s.timer -= dt;
+        s.yaw = lerpAngle(s.yaw, s.lookYaw, 1 - Math.exp(-dt * 1.6));
+        if (s.timer <= 0) {
+          s.lookYaw = npc.rotation + (Math.random() - 0.5) * 0.5;
+          s.timer = 4.0 + Math.random() * 4.0;
+        }
+      } else if (s.mode === 'idle') {
         s.timer -= dt;
         s.yaw = lerpAngle(s.yaw, s.lookYaw, 1 - Math.exp(-dt * 3));
         if (s.timer <= 0) {

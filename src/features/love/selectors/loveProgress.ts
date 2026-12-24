@@ -7,6 +7,7 @@
 import {
   LOVE_AFFECTION_MAX,
   LOVE_DAILY_TALKS,
+  LOVE_FIRST_MEETING_BONUS,
   LOVE_NPC_IDS,
   type LoveIntimacyLevel,
   type LoveNpcId,
@@ -78,6 +79,28 @@ export function withLoveGift(state: LoveSaveState, npcId: LoveNpcId, souvenirId:
       ...state.npcs,
       [npcId]: { ...npc, giftedSouvenirIds: [...npc.giftedSouvenirIds, souvenirId] },
     },
+  };
+}
+
+/** 是否已跑完初次見面自我介紹；沒有欄位的舊資料一律視為尚未見面。 */
+export function hasLoveMetCharacter(state: LoveSaveState, npcId: LoveNpcId): boolean {
+  return state.metCharacters?.[npcId] === true;
+}
+
+/**
+ * 初次見面完成：標記 `metCharacters[npcId]` 並給予初識好感度加分。
+ * 已見過面的角色重複呼叫會回傳原狀態，避免反覆刷好感度。
+ */
+export function withLoveFirstMet(
+  state: LoveSaveState,
+  npcId: LoveNpcId,
+  bonus: number = LOVE_FIRST_MEETING_BONUS,
+): LoveSaveState {
+  if (!state.npcs[npcId] || hasLoveMetCharacter(state, npcId)) return state;
+  const rewarded = withLoveAffection(state, npcId, bonus);
+  return {
+    ...rewarded,
+    metCharacters: { ...(rewarded.metCharacters ?? {}), [npcId]: true } as Record<LoveNpcId, boolean>,
   };
 }
 

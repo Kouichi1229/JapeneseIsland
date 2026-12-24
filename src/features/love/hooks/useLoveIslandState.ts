@@ -16,9 +16,11 @@ import {
   writeLoveState,
 } from '../persistence/loveStorage';
 import {
+  hasLoveMetCharacter,
   loveTalksRemaining,
   withLoveAffection,
   withLoveBottleCollected,
+  withLoveFirstMet,
   withLoveGift,
   withLoveNewDay,
   withLoveTalkConsumed,
@@ -32,6 +34,10 @@ export type LoveIslandStore = {
   npcState: (npcId: LoveNpcId) => LoveNpcState;
   remainingTalks: (npcId: LoveNpcId) => number;
   recordTalk: (npcId: LoveNpcId) => boolean;
+  /** 是否已跑完該角色的初次見面自我介紹。 */
+  hasMet: (npcId: LoveNpcId) => boolean;
+  /** 初次見面結束：寫入 metCharacters 並加初識好感度；回傳是否為首次完成。 */
+  completeFirstMeeting: (npcId: LoveNpcId) => boolean;
   applyAffection: (npcId: LoveNpcId, delta: number) => void;
   recordGift: (npcId: LoveNpcId, souvenirId: string) => boolean;
   collectBottle: (bottleId: string) => boolean;
@@ -81,6 +87,17 @@ export function useLoveIslandState(): LoveIslandStore {
     return true;
   }, [commit]);
 
+  const hasMet = useCallback(
+    (npcId: LoveNpcId) => hasLoveMetCharacter(state, npcId),
+    [state],
+  );
+
+  const completeFirstMeeting = useCallback((npcId: LoveNpcId) => {
+    if (hasLoveMetCharacter(stateRef.current, npcId)) return false;
+    commit(withLoveFirstMet(stateRef.current, npcId));
+    return true;
+  }, [commit]);
+
   const applyAffection = useCallback((npcId: LoveNpcId, delta: number) => {
     commit(withLoveAffection(stateRef.current, npcId, delta));
   }, [commit]);
@@ -120,6 +137,8 @@ export function useLoveIslandState(): LoveIslandStore {
     npcState,
     remainingTalks,
     recordTalk,
+    hasMet,
+    completeFirstMeeting,
     applyAffection,
     recordGift,
     collectBottle,

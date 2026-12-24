@@ -20,6 +20,7 @@ import { formatLovePlayerName, resolveLovePlayerText } from '../../../features/l
 import { playLoveVoice, stopLoveVoice } from '../../../features/love/audio/loveVoicePlayer';
 import { playLoveSe } from '../../../features/love/audio/loveAudioManager';
 import LoveVoiceCredit from './LoveVoiceCredit';
+import LoveFirstMeetingPanel from './LoveFirstMeetingPanel';
 import type { LoveIslandStore } from '../../../features/love/hooks/useLoveIslandState';
 import { useI18n } from '../../../i18n';
 
@@ -50,6 +51,7 @@ export default function LoveNpcDialog({
   const scenarios = useMemo(() => loveScenariosForNpc(npc.id), [npc.id]);
   const npcState = love.npcState(npc.id);
   const remaining = love.remainingTalks(npc.id);
+  const met = love.hasMet(npc.id);
 
   const [kana, setKana] = useState(false);
   const [scenarioIndex, setScenarioIndex] = useState(0);
@@ -81,11 +83,13 @@ export default function LoveNpcDialog({
   const prompt = kana ? scenario.situationJa.kana : scenario.situationJa.kanji;
 
   useEffect(() => {
+    // 初次見面時的語音由 LoveFirstMeetingPanel 控制，避免兩段台詞互相打斷。
+    if (!met) return;
     const text = resolveLovePlayerText(scenario.situationJa.kanji, playerProfile);
     setVoiceLine({ id: scenario.id, text });
     playLoveVoice(npc.id, scenario.id, text);
     return () => stopLoveVoice();
-  }, [npc.id, scenario.id, scenario.situationJa.kanji, playerProfile]);
+  }, [met, npc.id, scenario.id, scenario.situationJa.kanji, playerProfile]);
   const portraitSrc = `/images/love/${npc.id}_${emotion}.png`;
   const portraitFailed = failedPortraits.includes(portraitSrc);
   const localized = (value: { zh: string; en: string }) => (locale === 'en' ? value.en : value.zh);
@@ -164,7 +168,8 @@ export default function LoveNpcDialog({
         <span className="love-dialog-eyebrow"><GameIcon name="heart" size={14} /> ときめきトーク</span>
         <h3 id="love-dialog-title">{npc.name} <small>{npc.kana}</small></h3>
         <span className="love-dialog-role">
-          {t(npc.role)}・{npc.schedule === 'day' ? t('晴朗白天') : t('夜海時段')}・{t('日文程度 {level}', { level: scenario.level })}
+          {t(npc.role)}・{npc.schedule === 'day' ? t('晴朗白天') : t('夜海時段')}
+          {met ? `・${t('日文程度 {level}', { level: scenario.level })}` : ''}
         </span>
         <span className="love-dialog-player">呼び名：{playerName}</span>
       </header>
@@ -202,6 +207,12 @@ export default function LoveNpcDialog({
         </div>
 
         <div className="love-dialog-text">
+          {!met ? <LoveFirstMeetingPanel
+            npcId={npc.id}
+            playerProfile={playerProfile}
+            onEmotionChange={setEmotion}
+            onComplete={() => { love.completeFirstMeeting(npc.id); setEmotion('normal'); }}
+          /> : <>
           <div className="love-dialog-toolbar">
             <span className="love-scenario-chip">{scenario.level}・{t(scenario.titleZh)}</span>
             <div className="love-dialog-tools">
@@ -285,6 +296,7 @@ export default function LoveNpcDialog({
               })}
             </ul>
           </div>}
+          </>}
         </div>
       </div>
     </section>

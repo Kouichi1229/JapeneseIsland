@@ -33,6 +33,10 @@ export type LoveNpcSpec = {
    */
   groundOffset?: number;
   rotation: number;
+  /** 固定守望型 NPC：不巡邏也不平移，只在定點面向玩家做律動。 */
+  stationary?: boolean;
+  /** 玩家進入這個半徑就柔和轉向並打招呼；預設 3.5，守望型巫女為 4.0。 */
+  senseRadius?: number;
   palette: { primary: string; accent: string; hair: string };
   tagline: string;
   lineKanji: string;
@@ -89,8 +93,11 @@ export const LOVE_NPCS: LoveNpcSpec[] = [
     role: '結緣神社巫女',
     zone: 'shrine',
     schedule: 'day',
-    position: [0, -27],
-    rotation: 0,
+    // 拜殿前的石階參道上（紅色鳥居之間），面向登島參拜方向守望。
+    position: [2.6, -31.5],
+    rotation: -0.22,
+    stationary: true,
+    senseRadius: 4.0,
     palette: { primary: '#fbe8ee', accent: '#c8464f', hair: '#2f2630' },
     tagline: '結緣神社的巫女，說話輕柔，會替旅人寫下心願。',
     lineKanji: 'この桜の下で願いをかけると、縁が結ばれると言われています。',

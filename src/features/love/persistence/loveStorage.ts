@@ -42,11 +42,25 @@ export function loveTodayKey(now: Date = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
+function createMetCharacters(raw: unknown): Record<LoveNpcId, boolean> {
+  const source = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  return Object.fromEntries(
+    LOVE_NPC_IDS.map((id) => [id, source[id] === true]),
+  ) as Record<LoveNpcId, boolean>;
+}
+
 export function createDefaultLoveState(today: string = loveTodayKey()): LoveSaveState {
   const npcs = Object.fromEntries(
     LOVE_NPC_IDS.map((id) => [id, createLoveNpcState()]),
   ) as Record<LoveNpcId, LoveNpcState>;
-  return { version: 1, date: today, npcs, collectedBottleIds: [], omikuji: null };
+  return {
+    version: 1,
+    date: today,
+    npcs,
+    collectedBottleIds: [],
+    omikuji: null,
+    metCharacters: createMetCharacters(null),
+  };
 }
 
 function normalizeNpc(raw: unknown): LoveNpcState {
@@ -92,7 +106,9 @@ export function normalizeLoveState(raw: unknown, today: string = loveTodayKey())
     : null;
 
   const date = typeof source.date === 'string' && DATE_PATTERN.test(source.date) ? source.date : today;
-  return withLoveNewDay({ version: 1, date, npcs, collectedBottleIds, omikuji }, today);
+  // 舊存檔沒有 metCharacters：全部補 false，玩家會重新體驗一次初次見面。
+  const metCharacters = createMetCharacters(source.metCharacters);
+  return withLoveNewDay({ version: 1, date, npcs, collectedBottleIds, omikuji, metCharacters }, today);
 }
 
 export function getLoveBrowserStorage(): LoveStorageLike | null {

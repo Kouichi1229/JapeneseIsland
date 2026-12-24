@@ -6,6 +6,7 @@
  * 每個播放鍵都有真實錄音，避免退回瀏覽器 speechSynthesis 機械音。
  */
 import { LOVE_SCENARIOS } from './dialogues';
+import { loveFirstMeetingFor } from './firstMeetings';
 import { LOVE_GIFT_PLAIN_REPLY, LOVE_GIFT_PREFERENCES } from './gifts';
 import { LOVE_BUBBLE_GREETINGS, LOVE_NPC_BUBBLE_QUOTES } from './loveNpcQuotes';
 import { LOVE_NPCS } from './npcs';
@@ -28,7 +29,7 @@ function spoken(text: string): string {
   return text.replace(/\{playerName\}/g, LOVE_VOICE_PLAYER_NAME).trim();
 }
 
-/** 蒐集對話、氣泡台詞、問候語與送禮感謝，組成播放器實際會請求的檔案清單。 */
+/** 蒐集初次見面、對話、氣泡台詞、問候語與送禮感謝，組成播放器實際會請求的檔案清單。 */
 export function buildLoveVoiceManifest(): LoveVoiceLine[] {
   const lines: LoveVoiceLine[] = [];
   const push = (npcId: LoveNpcId, lineId: string, text: string) => {
@@ -38,6 +39,7 @@ export function buildLoveVoiceManifest(): LoveVoiceLine[] {
 
   for (const npc of LOVE_NPCS) {
     push(npc.id, 'greeting', npc.lineKanji);
+    for (const intro of loveFirstMeetingFor(npc.id)) push(npc.id, intro.id, intro.ja);
     for (const scenario of LOVE_SCENARIOS.filter((entry) => entry.npcId === npc.id)) {
       push(npc.id, scenario.id, scenario.situationJa.kanji);
       for (const option of scenario.options) push(npc.id, option.id, option.replyJa);
