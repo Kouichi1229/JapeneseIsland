@@ -2,7 +2,7 @@
 
 import { Html } from '@react-three/drei';
 import { useI18n } from '../../../i18n';
-import { Bench, Lantern, SakuraTree, StoneLantern, ToriiGate } from './lovePropsCore';
+import { Bench, FlowerPatch, Lantern, SakuraTree, ShrubCluster, StoneLantern, ToriiGate, VintageStreetLamp, WoodenFence } from './lovePropsCore';
 
 type ShrineZoneProps = { night: boolean; onDrawOmikuji: () => void };
 
@@ -19,6 +19,15 @@ function ShrineHall({ night }: { night: boolean }) {
     <mesh position={[0, 1.1, 3.05]} castShadow><boxGeometry args={[2.2, 0.7, 1.0]} /><meshStandardMaterial color={night ? '#6b5a5a' : '#a9744f'} roughness={0.9} /></mesh>
     {[-0.55, 0, 0.55].map((x) => <mesh key={x} position={[x, 1.47, 3.05]}><boxGeometry args={[0.12, 0.06, 0.9]} /><meshStandardMaterial color="#5a3a2a" roughness={0.9} /></mesh>)}
     {[-4.2, 4.2].map((x) => <StoneLantern key={x} position={[x, 0, 3.6]} night={night} scale={0.9} />)}
+    {/* 神社屋簷燈籠與注連繩細節 */}
+    {[-3.2, -1.6, 1.6, 3.2].map((x) => <group key={`shrine-eave-${x}`}>
+      <mesh position={[x, 2.66, 2.95]}><cylinderGeometry args={[0.018, 0.018, 0.32, 4]} /><meshStandardMaterial color="#5a3a2a" roughness={0.9} /></mesh>
+      <Lantern position={[x, 2.15, 2.95]} night={night} color={Math.abs(x) > 2 ? '#d9544f' : '#f6ead7'} scale={0.62} />
+    </group>)}
+    <mesh position={[0, 2.58, 2.86]} rotation={[0, 0, Math.PI / 2]}>
+      <cylinderGeometry args={[0.08, 0.08, 5.2, 8]} />
+      <meshStandardMaterial color="#dfc89e" roughness={0.95} />
+    </mesh>
     {night && <pointLight position={[0, 2.4, 3.4]} color="#ffcf8a" intensity={2.0} distance={10} decay={2} />}
   </group>;
 }
@@ -99,6 +108,20 @@ export function LoveShrineZone({ night, onDrawOmikuji }: ShrineZoneProps) {
     </group>
     {[[-8, -26], [8, -26], [-8, -36], [8, -36], [-18, -32], [18, -32]].map(([x, z], index) => <StoneLantern key={index} position={[x, 6, z]} night={night} scale={0.85} />)}
     {[[-20, -20], [20, -20], [-20, -44], [20, -44]].map(([x, z], index) => <Lantern key={index} position={[x, 6, z]} night={night} color="#f6ead7" scale={0.9} />)}
+    {/* 高地櫻花樹、灌木、小花叢、路燈與木柵欄 */}
+    <SakuraTree position={[-17.5, 6, -40]} scale={1.35} night={night} />
+    <SakuraTree position={[-18.5, 6, -24]} scale={1.15} night={night} />
+    <SakuraTree position={[18.5, 6, -24]} scale={1.1} night={night} />
+    <ShrubCluster position={[-10.5, 6, -24.5]} scale={0.95} night={night} bloom />
+    <ShrubCluster position={[10.5, 6, -24.5]} scale={0.95} night={night} bloom />
+    <ShrubCluster position={[-6.5, 6, -41.5]} scale={1.1} night={night} />
+    <ShrubCluster position={[6.5, 6, -41.5]} scale={1.1} night={night} />
+    <FlowerPatch position={[-5.2, 6.02, -26.5]} scale={0.95} night={night} variant="sakura" />
+    <FlowerPatch position={[5.2, 6.02, -26.5]} scale={0.95} night={night} variant="sakura" />
+    <VintageStreetLamp position={[-12, 6, -29]} night={night} scale={0.92} />
+    <VintageStreetLamp position={[12, 6, -29]} night={night} scale={0.92} />
+    <WoodenFence position={[-13.5, 6, -14.2]} length={16} night={night} />
+    <WoodenFence position={[13.5, 6, -14.2]} length={16} night={night} />
     <group position={[0, 6.03, -32]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[3.6, 4.2, 32]} /><meshStandardMaterial color={night ? '#7a5a72' : '#e8d7c0'} roughness={0.9} /></mesh>
     </group>

@@ -198,3 +198,148 @@ export function WelcomeArch({ position, rotation = 0, night = false }: { positio
     {[-1.8, 1.8].map((x) => <mesh key={`lantern-${x}`} position={[x, 2.5, 0.2]}><sphereGeometry args={[0.16, 10, 8]} /><meshStandardMaterial color="#e05a58" emissive={night ? '#ff9d5c' : '#2a1010'} emissiveIntensity={night ? 1.4 : 0.1} /></mesh>)}
   </group>;
 }
+
+export function ShrubCluster({ position, scale = 1, night = false, bloom = false }: {
+  position: Vec3; scale?: number; night?: boolean; bloom?: boolean;
+}) {
+  const leafA = night ? '#2d4d42' : '#6ec458';
+  const leafB = night ? '#385d4f' : '#84d46c';
+  const leafC = night ? '#244037' : '#5cb048';
+  return <group position={position} scale={scale}>
+    <mesh position={[0, 0.42, 0]} castShadow receiveShadow>
+      <icosahedronGeometry args={[0.56, 1]} />
+      <meshStandardMaterial color={leafA} roughness={0.92} flatShading />
+    </mesh>
+    <mesh position={[-0.42, 0.32, 0.18]} castShadow receiveShadow>
+      <icosahedronGeometry args={[0.4, 1]} />
+      <meshStandardMaterial color={leafB} roughness={0.92} flatShading />
+    </mesh>
+    <mesh position={[0.4, 0.3, -0.14]} castShadow receiveShadow>
+      <icosahedronGeometry args={[0.38, 1]} />
+      <meshStandardMaterial color={leafC} roughness={0.92} flatShading />
+    </mesh>
+    {bloom && [[-0.2, 0.72, 0.28], [0.28, 0.65, 0.16], [0.05, 0.85, -0.12]].map(([x, y, z], index) => (
+      <mesh key={index} position={[x, y, z]}>
+        <icosahedronGeometry args={[0.12, 0]} />
+        <meshStandardMaterial color={index % 2 ? '#ffd6e4' : '#fff5de'} emissive={night ? '#6e455c' : '#000000'} emissiveIntensity={night ? 0.25 : 0} roughness={0.8} flatShading />
+      </mesh>
+    ))}
+  </group>;
+}
+
+export function FlowerPatch({ position, scale = 1, night = false, variant = 'pastel' }: {
+  position: Vec3; scale?: number; night?: boolean; variant?: 'pastel' | 'warm' | 'sakura';
+}) {
+  const palette = variant === 'sakura'
+    ? ['#ffd1e1', '#ffe8f0', '#f7b6cc', '#fff7e8']
+    : variant === 'warm'
+      ? ['#ffe08c', '#ffb6b9', '#fff4d2', '#ffcf96']
+      : ['#ffb8d0', '#ffe699', '#d6c6ff', '#fff6e8'];
+  const spots: [number, number, number][] = [
+    [0, 0.16, 0], [-0.36, 0.14, 0.24], [0.34, 0.15, 0.2], [-0.24, 0.14, -0.32], [0.28, 0.13, -0.26],
+  ];
+  return <group position={position} scale={scale}>
+    <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <circleGeometry args={[0.68, 12]} />
+      <meshStandardMaterial color={night ? '#2c473e' : '#73be5b'} roughness={0.95} />
+    </mesh>
+    {spots.map(([x, y, z], index) => <group key={index} position={[x, y, z]}>
+      <mesh position={[0, -0.05, 0]}>
+        <cylinderGeometry args={[0.02, 0.03, 0.12, 5]} />
+        <meshStandardMaterial color={night ? '#294436' : '#4e9644'} roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 0.04, 0]}>
+        <icosahedronGeometry args={[0.13, 0]} />
+        <meshStandardMaterial color={palette[index % palette.length]} emissive={night ? '#5a435c' : '#000000'} emissiveIntensity={night ? 0.22 : 0} roughness={0.78} flatShading />
+      </mesh>
+    </group>)}
+  </group>;
+}
+
+export function VintageStreetLamp({ position, rotation = 0, night = false, scale = 1 }: {
+  position: Vec3; rotation?: number; night?: boolean; scale?: number;
+}) {
+  return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
+    <mesh position={[0, 0.16, 0]} castShadow>
+      <cylinderGeometry args={[0.18, 0.26, 0.32, 8]} />
+      <meshStandardMaterial color="#3c3a45" roughness={0.75} metalness={0.25} />
+    </mesh>
+    <mesh position={[0, 1.55, 0]} castShadow>
+      <cylinderGeometry args={[0.06, 0.09, 2.55, 8]} />
+      <meshStandardMaterial color="#45434f" roughness={0.75} metalness={0.25} />
+    </mesh>
+    <mesh position={[0, 2.75, 0]}>
+      <boxGeometry args={[0.48, 0.07, 0.09]} />
+      <meshStandardMaterial color="#3c3a45" roughness={0.75} metalness={0.25} />
+    </mesh>
+    <mesh position={[0, 3.05, 0]} castShadow>
+      <cylinderGeometry args={[0.2, 0.15, 0.36, 6]} />
+      <meshStandardMaterial
+        color={night ? '#ffe9b8' : '#fff7e6'}
+        emissive={night ? '#ffc56b' : '#ffe3a8'}
+        emissiveIntensity={night ? 1.8 : 0.25}
+        roughness={0.35}
+        toneMapped={false}
+      />
+    </mesh>
+    <mesh position={[0, 3.3, 0]} castShadow>
+      <coneGeometry args={[0.25, 0.18, 6]} />
+      <meshStandardMaterial color="#3c3a45" roughness={0.75} metalness={0.25} />
+    </mesh>
+  </group>;
+}
+
+export function WoodenFence({ position, rotation = 0, length = 6, night = false }: {
+  position: Vec3; rotation?: number; length?: number; night?: boolean;
+}) {
+  const postCount = Math.max(2, Math.round(length / 1.5) + 1);
+  const postColor = night ? '#5c463d' : '#8a5c3e';
+  const railColor = night ? '#73574b' : '#b27c55';
+  return <group position={position} rotation={[0, rotation, 0]}>
+    {Array.from({ length: postCount }, (_, index) => {
+      const x = -length / 2 + (index / (postCount - 1)) * length;
+      return <mesh key={index} position={[x, 0.44, 0]} castShadow>
+        <cylinderGeometry args={[0.065, 0.075, 0.88, 6]} />
+        <meshStandardMaterial color={postColor} roughness={0.92} />
+      </mesh>;
+    })}
+    {[0.32, 0.68].map((y) => (
+      <mesh key={y} position={[0, y, 0]} castShadow>
+        <boxGeometry args={[length + 0.08, 0.08, 0.07]} />
+        <meshStandardMaterial color={railColor} roughness={0.9} />
+      </mesh>
+    ))}
+  </group>;
+}
+
+export function CircularFlowerBed({ position, radius = 2.3, night = false }: {
+  position: Vec3; radius?: number; night?: boolean;
+}) {
+  const flowerCount = 8;
+  const colors = ['#ffb6cc', '#ffe38e', '#fff6e8', '#d4c2ff'];
+  return <group position={position}>
+    <mesh position={[0, 0.16, 0]} receiveShadow castShadow>
+      <cylinderGeometry args={[radius, radius + 0.15, 0.32, 20]} />
+      <meshStandardMaterial color={night ? '#5a4d62' : '#d6b692'} roughness={0.9} />
+    </mesh>
+    <mesh position={[0, 0.33, 0]} receiveShadow>
+      <cylinderGeometry args={[radius - 0.22, radius - 0.2, 0.06, 20]} />
+      <meshStandardMaterial color={night ? '#2c473e' : '#6ebe58'} roughness={0.95} />
+    </mesh>
+    <ShrubCluster position={[0, 0.32, 0]} scale={0.78} night={night} bloom />
+    {Array.from({ length: flowerCount }, (_, index) => {
+      const angle = (index / flowerCount) * Math.PI * 2;
+      const r = radius - 0.62;
+      return <mesh key={index} position={[Math.cos(angle) * r, 0.44, Math.sin(angle) * r]}>
+        <icosahedronGeometry args={[0.18, 0]} />
+        <meshStandardMaterial
+          color={colors[index % colors.length]}
+          emissive={night ? '#59425c' : '#000000'}
+          emissiveIntensity={night ? 0.24 : 0}
+          roughness={0.8}
+          flatShading
+        />
+      </mesh>;
+    })}
+  </group>;
+}

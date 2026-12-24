@@ -25,7 +25,24 @@ export function YataiStall({ position, rotation = 0, variant, night = false }: {
     {[-1.45, 1.45].map((x) => <mesh key={x} position={[x, 1.95, 0]} castShadow><cylinderGeometry args={[0.07, 0.08, 2.1, 7]} /><meshStandardMaterial color="#6b4634" roughness={0.9} /></mesh>)}
     <mesh position={[0, 2.95, 0]} rotation={[0, 0, 0.03]} castShadow><boxGeometry args={[3.8, 0.14, 2.3]} /><meshStandardMaterial color={theme.roof} roughness={0.85} /></mesh>
     <mesh position={[0, 3.08, 0]} rotation={[0, 0, 0.03]}><boxGeometry args={[3.9, 0.08, 2.36]} /><meshStandardMaterial color={night ? '#e8d7c0' : '#fff3e2'} roughness={0.8} /></mesh>
-    {[-1.2, -0.4, 0.4, 1.2].map((x) => <Lantern key={x} position={[x, 2.25, 1.0]} night={night} color={variant === 'glass' ? '#e8d7f0' : '#d9544f'} scale={0.55} />)}
+    {/* 屋簷木椽與暖簾 */}
+    {[-1.5, -0.5, 0.5, 1.5].map((x) => (
+      <mesh key={`rafter-${x}`} position={[x, 2.86, 0.95]} rotation={[0.1, 0, 0]}>
+        <boxGeometry args={[0.1, 0.08, 0.45]} />
+        <meshStandardMaterial color="#6b4634" roughness={0.9} />
+      </mesh>
+    ))}
+    {[-1.05, -0.35, 0.35, 1.05].map((x) => (
+      <mesh key={`noren-${x}`} position={[x, 2.52, 0.88]}>
+        <boxGeometry args={[0.56, 0.38, 0.04]} />
+        <meshStandardMaterial color={theme.banner} roughness={0.88} />
+      </mesh>
+    ))}
+    {/* 屋簷垂掛燈籠與吊繩 */}
+    {[-1.3, -0.45, 0.45, 1.3].map((x) => <group key={`eave-${x}`}>
+      <mesh position={[x, 2.72, 1.08]}><cylinderGeometry args={[0.015, 0.015, 0.28, 4]} /><meshStandardMaterial color="#4a382c" roughness={0.9} /></mesh>
+      <Lantern position={[x, 2.2, 1.08]} night={night} color={variant === 'glass' ? '#e8d7f0' : '#d9544f'} scale={0.58} />
+    </group>)}
     {variant === 'takoyaki' && <>
       <mesh position={[0, 1.57, 0.15]}><boxGeometry args={[1.5, 0.12, 0.9]} /><meshStandardMaterial color="#3a3138" roughness={0.8} /></mesh>
       {Array.from({ length: 8 }, (_, index) => <mesh key={index} position={[-0.5 + (index % 4) * 0.34, 1.66, -0.1 + Math.floor(index / 4) * 0.34]}><sphereGeometry args={[0.1, 8, 6]} /><meshStandardMaterial color={theme.ware} roughness={0.8} /></mesh>)}
@@ -93,17 +110,39 @@ export function CanalWater({ night = false }: { night?: boolean }) {
     return new THREE.CatmullRomCurve3(points);
   }, []);
   const geometry = useMemo(() => new THREE.TubeGeometry(curve, 60, 3.0, 8, false), [curve]);
-  const bankGeometry = useMemo(() => new THREE.TubeGeometry(curve, 60, 3.42, 8, false), [curve]);
+  const bankGeometry = useMemo(() => new THREE.TubeGeometry(curve, 60, 3.72, 8, false), [curve]);
+  const innerTrimGeometry = useMemo(() => new THREE.TubeGeometry(curve, 60, 3.24, 8, false), [curve]);
+  const ripplePoints = useMemo(() => Array.from({ length: 10 }, (_, index) => {
+    const p = curve.getPoint((index + 0.5) / 10);
+    return { x: p.x, z: p.z };
+  }), [curve]);
   return <group>
-    <mesh geometry={bankGeometry} scale={[1, 0.014, 1]} position={[0, 0.03, 0]}>
-      <meshStandardMaterial color={night ? '#5a5268' : '#cbb08c'} roughness={0.95} />
+    {/* 木棧運河岸緣 */}
+    <mesh geometry={bankGeometry} scale={[1, 0.016, 1]} position={[0, 0.025, 0]} receiveShadow>
+      <meshStandardMaterial color={night ? '#6e584a' : '#b98559'} roughness={0.9} />
     </mesh>
-    <mesh geometry={geometry} scale={[1, 0.012, 1]} position={[0, 0.045, 0]}>
-      <meshStandardMaterial color={night ? '#26466e' : '#7fbfd6'} emissive={night ? '#16355c' : '#1d4d60'} emissiveIntensity={night ? 0.6 : 0.12} roughness={0.15} metalness={0.2} />
+    <mesh geometry={innerTrimGeometry} scale={[1, 0.018, 1]} position={[0, 0.032, 0]} receiveShadow>
+      <meshStandardMaterial color={night ? '#5a463a' : '#8a5c3e'} roughness={0.92} />
     </mesh>
-    <mesh geometry={geometry} scale={[1, 0.004, 1]} position={[0, 0.075, 0]}>
-      <meshBasicMaterial color={night ? '#6f9bd1' : '#e8f6fb'} transparent opacity={0.18} depthWrite={false} />
+    {/* 運河水體與水波光澤 */}
+    <mesh geometry={geometry} scale={[1, 0.012, 1]} position={[0, 0.048, 0]}>
+      <meshStandardMaterial
+        color={night ? '#26466e' : '#74c2da'}
+        emissive={night ? '#1a3b68' : '#2b6d84'}
+        emissiveIntensity={night ? 0.65 : 0.16}
+        roughness={0.08}
+        metalness={0.32}
+      />
     </mesh>
+    <mesh geometry={geometry} scale={[1, 0.004, 1]} position={[0, 0.078, 0]}>
+      <meshBasicMaterial color={night ? '#7faee4' : '#eefaff'} transparent opacity={0.26} depthWrite={false} />
+    </mesh>
+    {ripplePoints.map((pt, index) => (
+      <mesh key={index} position={[pt.x, 0.085, pt.z]} rotation={[-Math.PI / 2, 0, index * 0.4]}>
+        <ringGeometry args={[0.45 + (index % 2) * 0.2, 0.56 + (index % 2) * 0.2, 14]} />
+        <meshBasicMaterial color={night ? '#a8cff8' : '#ffffff'} transparent opacity={night ? 0.25 : 0.38} depthWrite={false} />
+      </mesh>
+    ))}
   </group>;
 }
 

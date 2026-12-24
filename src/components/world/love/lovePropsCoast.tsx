@@ -22,6 +22,21 @@ export function CoffeeTruck({ position, rotation = 0, night = false }: {
     <mesh position={[1.85, 1.25, 0.95]}><boxGeometry args={[0.12, 1.0, 0.9]} /><meshStandardMaterial color={night ? '#3a3550' : '#2f2a33'} roughness={0.85} /></mesh>
     <mesh position={[1.95, 1.35, 0.95]}><planeGeometry args={[0.7, 0.5]} /><meshStandardMaterial color={night ? '#ffd79a' : '#6b4a3a'} emissive={night ? '#ffb066' : '#000000'} emissiveIntensity={night ? 0.5 : 0} /></mesh>
     <mesh position={[-1.6, 1.15, 1.18]} rotation={[0, 0.2, 0]}><boxGeometry args={[0.9, 0.7, 0.06]} /><meshStandardMaterial color="#2f2a33" roughness={0.9} /></mesh>
+    {/* 屋簷暖光串燈與咖啡杯擺設 */}
+    {[-1.5, -0.5, 0.5, 1.5].map((x) => <group key={`lamp-${x}`}>
+      <mesh position={[x, 1.84, 1.04]}><cylinderGeometry args={[0.014, 0.014, 0.18, 4]} /><meshStandardMaterial color="#5a4638" roughness={0.9} /></mesh>
+      <mesh position={[x, 1.72, 1.04]}>
+        <sphereGeometry args={[0.095, 8, 6]} />
+        <meshStandardMaterial color={night ? '#ffe5aa' : '#fff6de'} emissive={night ? '#ffbf66' : '#ffe09c'} emissiveIntensity={night ? 1.5 : 0.22} toneMapped={false} />
+      </mesh>
+    </group>)}
+    {[-0.6, 0.1].map((x, idx) => (
+      <mesh key={`cup-${idx}`} position={[x, 1.24, 1.04]} castShadow>
+        <cylinderGeometry args={[0.07, 0.055, 0.15, 8]} />
+        <meshStandardMaterial color={idx === 0 ? '#fff6ea' : '#f4c6d4'} roughness={0.5} />
+      </mesh>
+    ))}
+    <mesh position={[0, 2.24, 0]} castShadow><boxGeometry args={[2.1, 0.34, 0.12]} /><meshStandardMaterial color={night ? '#ffe3b0' : '#f6ead7'} emissive={night ? '#ffbf72' : '#000000'} emissiveIntensity={night ? 0.5 : 0} roughness={0.75} /></mesh>
   </group>;
 }
 

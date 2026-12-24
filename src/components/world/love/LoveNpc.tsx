@@ -40,12 +40,7 @@ export default function LoveNpc({ npc, night, onSelect }: LoveNpcProps) {
           return;
         }
         const root = gltf.scene;
-        root.traverse((child) => {
-          if ((child as THREE.Mesh).isMesh) {
-            child.castShadow = true;
-            child.receiveShadow = true;
-          }
-        });
+        optimizeNpcMaterials(root, night);
         const box = new THREE.Box3().setFromObject(root);
         const size = box.getSize(new THREE.Vector3());
         const center = box.getCenter(new THREE.Vector3());
@@ -67,6 +62,10 @@ export default function LoveNpc({ npc, night, onSelect }: LoveNpcProps) {
       if (loaded) disposeObject(loaded);
     };
   }, [npc.id]);
+
+  useEffect(() => {
+    if (model) optimizeNpcMaterials(model, night);
+  }, [model, night]);
 
   const heartGeometry = useMemo(() => {
     const shape = new THREE.Shape();
@@ -98,6 +97,15 @@ export default function LoveNpc({ npc, night, onSelect }: LoveNpcProps) {
     {model
       ? <primitive object={model} />
       : <PlaceholderMarker npc={npc} failed={failed} night={night} />}
+
+    {/* 專屬柔和正面補光燈，確保鳥居下或夜間臉部與服裝粉嫩明亮不背光 */}
+    <pointLight
+      position={[0, 1.55, 1.45]}
+      color={night ? '#ffe4d6' : '#fff4eb'}
+      intensity={night ? 2.4 : 2.0}
+      distance={5.5}
+      decay={2}
+    />
 
     <FloatingHearts geometry={heartGeometry} palette={npc.palette} night={night} />
 
@@ -174,6 +182,30 @@ function FloatingHearts({ geometry, palette, night }: {
       />
     </mesh>)}
   </group>;
+}
+
+function optimizeNpcMaterials(root: THREE.Object3D, night: boolean) {
+  root.traverse((child) => {
+    const mesh = child as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for (const material of materials) {
+      if (!(material instanceof THREE.MeshStandardMaterial)) continue;
+      material.roughness = THREE.MathUtils.clamp(material.roughness * 0.76, 0.42, 0.76);
+      material.metalness = Math.min(material.metalness ?? 0, 0.08);
+      if (material.map) {
+        material.emissiveMap = material.map;
+        material.emissive = new THREE.Color('#fff4f7');
+        material.emissiveIntensity = night ? 0.24 : 0.28;
+      } else if (!material.emissiveMap && material.color.getHex() > 0x050505) {
+        material.emissive = material.color.clone().lerp(new THREE.Color('#fff4f7'), 0.35);
+        material.emissiveIntensity = night ? 0.14 : 0.16;
+      }
+      material.needsUpdate = true;
+    }
+  });
 }
 
 function disposeObject(root: THREE.Object3D) {
