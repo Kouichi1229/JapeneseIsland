@@ -69,4 +69,18 @@ describe('劇本重播器 UI 與沙盒接線', () => {
     assert.match(SANDBOX, /if \(!director\.activeRef\.current\) \{\s*love\.markHeartEventViewed/);
     assert.match(SANDBOX, /director\.finish\(\);/);
   });
+
+  it('重播前先收掉星光 Live，避免劇場 BGM、卡拉 OK 歌詞條與歌姬同時演出', () => {
+    assert.match(
+      SANDBOX,
+      /const event = director\.play\(npcId, level\);\s*if \(!event\) return;\s*\/\/[^\n]*\n\s*live\.stop\(\);/,
+    );
+  });
+
+  it('劇場 HUD 在導演模式顯示重播的階段，正式遊玩仍顯示實際好感度', () => {
+    assert.match(
+      SANDBOX,
+      /affectionLevel=\{activeHeartEvent\s*\?\s*\(director\.active \? activeHeartEvent\.level : love\.npcState\(activeHeartEvent\.npcId\)\.level\)/,
+    );
+  });
 });

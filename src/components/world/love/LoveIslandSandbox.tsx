@@ -240,10 +240,12 @@ export default function LoveIslandSandbox({
     }
     const event = director.play(npcId, level);
     if (!event) return;
+    // 先把正在進行的星光 Live 收乾淨，避免劇場 BGM 與卡拉 OK 歌詞條重疊演出。
+    live.stop();
     heartRestoreRef.current = { theme, x: playerPosition.x, z: playerPosition.z };
     setSelectedNpc(null);
     setActiveHeartEvent(event);
-  }, [director, playerPosition, t, theme]);
+  }, [director, live, playerPosition, t, theme]);
 
   const handleHeartComplete = useCallback(() => {
     const event = activeHeartEvent;
@@ -384,7 +386,9 @@ export default function LoveIslandSandbox({
       activeHeartEvent={activeHeartEvent}
       cutsceneNpc={activeHeartEvent ? LOVE_NPC_BY_ID.get(activeHeartEvent.npcId) : undefined}
       playerProfile={profileStore.profile}
-      affectionLevel={activeHeartEvent ? love.npcState(activeHeartEvent.npcId).level : 1}
+      affectionLevel={activeHeartEvent
+        ? (director.active ? activeHeartEvent.level : love.npcState(activeHeartEvent.npcId).level)
+        : 1}
       onSceneChange={handleHeartSceneChange}
       onApplyAffection={handleHeartAffection}
       onMistake={handleHeartMistake}

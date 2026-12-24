@@ -3,11 +3,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import LoveNpcDialog from '../../components/world/love/LoveNpcDialog';
 import LoveOmikujiModal from '../../components/world/love/LoveOmikujiModal';
+import HeartEventCutscene from '../../components/world/love/HeartEventCutscene';
+import LoveDirectorPanel from '../../components/world/love/LoveDirectorPanel';
 import { LocaleProvider } from '../../i18n/LocaleProvider';
 import { LOVE_NPC_BY_ID } from '../../data/love/npcs';
 import { buildLoveGiftList } from '../../data/love/gifts';
 import { createDefaultLoveState } from '../../features/love/persistence/loveStorage';
 import { createLovePlayerProfile } from '../../features/love/persistence/loveProfileStorage';
+import { loveDirectorEvent } from '../../features/love/selectors/loveDirector';
 import type { LoveIslandStore } from '../../features/love/hooks/useLoveIslandState';
 
 (globalThis as unknown as { React: typeof React }).React = React;
@@ -109,5 +112,46 @@ describe('戀愛心動島介面初次渲染', () => {
     );
     expect(html).toContain('搖鈴抽戀愛御神籤');
     expect(html).toContain('結緣神社・戀愛御神籤');
+  });
+});
+
+describe('心動劇場與 QA 導演模式的初次渲染', () => {
+  it('心動劇場立繪使用固定 3:4 容器與 contain 圖檔，不隨表情改變盒型', () => {
+    const event = loveDirectorEvent('reina', 5);
+    const npc = LOVE_NPC_BY_ID.get('reina');
+    expect(event).toBeTruthy();
+    expect(npc).toBeTruthy();
+    const html = renderToStaticMarkup(
+      React.createElement(LocaleProvider, null, React.createElement(HeartEventCutscene, {
+        event: event!,
+        npc: npc!,
+        affectionLevel: 5,
+        onSceneChange: () => {},
+        onApplyAffection: () => {},
+        onComplete: () => {},
+      })),
+    );
+    expect(html).toContain('love-heart-portrait');
+    expect(html).toContain('love-heart-portrait-img');
+    expect(html).toMatch(/src="\/images\/love\/reina_(normal|blush|surprise|sad)\.png"/);
+    expect(html).toContain('love-heart-letterbox is-top');
+    expect(html).toContain('Lv.5');
+    expect(html).toContain('繼續');
+  });
+
+  it('劇本重播器列出六位角色與五個階段，預設選取 Haru Lv.1', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(LocaleProvider, null, React.createElement(LoveDirectorPanel, {
+        onPlay: () => {},
+        onClose: () => {},
+      })),
+    );
+    for (const name of ['ハル', 'モモ', 'レン', 'コトハ', 'レイナ', 'シオン']) {
+      expect(html).toContain(name);
+    }
+    for (const level of [1, 2, 3, 4, 5]) expect(html).toContain(`Lv.${level}`);
+    expect(html).toContain('播放劇場');
+    expect(html).toContain('QA DIRECTOR MODE');
+    expect(html).toContain('love-director-level active');
   });
 });
