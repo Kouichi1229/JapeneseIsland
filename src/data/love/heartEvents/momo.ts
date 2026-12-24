@@ -5,12 +5,13 @@
  * Lv.5 浪漫告白並頒發專屬定情信物。型別與全島彙整見 `./index.ts`。
  */
 import type { LoveHeartEvent } from './types';
+import { LOVE_DATE_SPOTS } from '../heartEventStages';
 
 export const MOMO_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'momo-heart-lv1', npcId: 'momo', level: 1,
     titleZh: '紅橋中央的夕陽', titleEn: 'Sunset at the middle of the red bridge',
-    location: { x: 33, z: 20, label: '跨運河紅橋', labelZh: '跨運河紅橋', labelEn: 'Red canal bridge' },
+    location: LOVE_DATE_SPOTS.momo,
     timeOfDay: 'day',
     lines: [
       { id: 'momo-heart-lv1-1', emotion: 'surprise', ja: '{playerName}、来た来た！　ほら、橋の真ん中、空いてるよ！', zh: '{playerName}，來了來了！你看，橋中央有空位喔！', en: '{playerName}, you came! Look, the middle of the bridge is free!' },
@@ -30,7 +31,7 @@ export const MOMO_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'momo-heart-lv2', npcId: 'momo', level: 2,
     titleZh: '專屬導遊的繪本地圖', titleEn: 'The picture-book map of your own guide',
-    location: { x: 33, z: 20, label: '跨運河紅橋', labelZh: '跨運河紅橋', labelEn: 'Red canal bridge' },
+    location: LOVE_DATE_SPOTS.momo,
     timeOfDay: 'day',
     lines: [
       { id: 'momo-heart-lv2-1', emotion: 'normal', ja: 'じゃーん！　{playerName}専用の絵本地図、完成しました！', zh: '噹噹！{playerName} 專用的繪本地圖完成了！', en: 'Ta-da! Your very own picture-book map is done, {playerName}!' },
@@ -50,7 +51,7 @@ export const MOMO_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'momo-heart-lv3', npcId: 'momo', level: 3,
     titleZh: '藏起來的地圖', titleEn: 'The map she hid away',
-    location: { x: 33, z: 20, label: '跨運河紅橋', labelZh: '跨運河紅橋', labelEn: 'Red canal bridge' },
+    location: LOVE_DATE_SPOTS.momo,
     timeOfDay: 'day',
     lines: [
       { id: 'momo-heart-lv3-1', emotion: 'sad', ja: '……あ、{playerName}。ごめん、今日はあんまり元気じゃないの。', zh: '……啊，{playerName}。抱歉，今天沒什麼精神。', en: '...Oh, {playerName}. Sorry, I am not very energetic today.' },
@@ -70,7 +71,7 @@ export const MOMO_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'momo-heart-lv4', npcId: 'momo', level: 4,
     titleZh: '只有你看見的無聲導覽', titleEn: 'A silent tour only you can see',
-    location: { x: 33, z: 20, label: '跨運河紅橋', labelZh: '跨運河紅橋', labelEn: 'Red canal bridge' },
+    location: LOVE_DATE_SPOTS.momo,
     timeOfDay: 'day',
     lines: [
       { id: 'momo-heart-lv4-1', emotion: 'normal', ja: '{playerName}、今日はね、声を出さない案内をしてみようと思うの。', zh: '{playerName}，今天啊，我想試試不出聲的導覽。', en: '{playerName}, today I want to try guiding you without using my voice.' },
@@ -90,7 +91,7 @@ export const MOMO_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'momo-heart-lv5', npcId: 'momo', level: 5,
     titleZh: '紅橋中央的草莓雙星', titleEn: 'Strawberry twin stars on the red bridge',
-    location: { x: 33, z: 20, label: '跨運河紅橋', labelZh: '跨運河紅橋', labelEn: 'Red canal bridge' },
+    location: LOVE_DATE_SPOTS.momo,
     timeOfDay: 'day',
     rewardKeepsake: 'momo',
     lines: [

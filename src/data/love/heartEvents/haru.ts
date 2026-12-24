@@ -5,12 +5,13 @@
  * Lv.5 浪漫告白並頒發專屬定情信物。型別與全島彙整見 `./index.ts`。
  */
 import type { LoveHeartEvent } from './types';
+import { LOVE_DATE_SPOTS } from '../heartEventStages';
 
 export const HARU_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'haru-heart-lv1', npcId: 'haru', level: 1,
     titleZh: '花田涼亭的第一杯茶', titleEn: 'The first tea at the flower gazebo',
-    location: { x: -44, z: 24, label: '花田涼亭', labelZh: '花田涼亭', labelEn: 'Flower gazebo' },
+    location: LOVE_DATE_SPOTS.haru,
     timeOfDay: 'day',
     lines: [
       { id: 'haru-heart-lv1-1', emotion: 'surprise', ja: '{playerName}、来てくれたんだ。ここ、僕のいちばん好きな場所なんだよ。', zh: '{playerName}，你來了。這裡是我最喜歡的地方喔。', en: '{playerName}, you came. This is my favorite place.' },
@@ -30,7 +31,7 @@ export const HARU_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'haru-heart-lv2', npcId: 'haru', level: 2,
     titleZh: '為你調配的奶茶米', titleEn: 'The milk-tea blend made for you',
-    location: { x: -44, z: 24, label: '花田涼亭', labelZh: '花田涼亭', labelEn: 'Flower gazebo' },
+    location: LOVE_DATE_SPOTS.haru,
     timeOfDay: 'day',
     lines: [
       { id: 'haru-heart-lv2-1', emotion: 'normal', ja: '今日はね、君のためだけにブレンドを組んでみたんだ。', zh: '今天啊，我只為你調配了一款混合茶喔。', en: 'Today I made a blend just for you.' },
@@ -50,7 +51,7 @@ export const HARU_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'haru-heart-lv3', npcId: 'haru', level: 3,
     titleZh: '打烊後熄掉的那盞燈', titleEn: 'The lamp that went dark after closing',
-    location: { x: -44, z: 24, label: '花田涼亭', labelZh: '花田涼亭', labelEn: 'Flower gazebo' },
+    location: LOVE_DATE_SPOTS.haru,
     timeOfDay: 'day',
     lines: [
       { id: 'haru-heart-lv3-1', emotion: 'sad', ja: '……ごめん、今日はちょっと、うまく笑えないんだ。', zh: '……抱歉，今天有點沒辦法好好笑出來。', en: '...Sorry. Today I cannot quite smile properly.' },
@@ -70,7 +71,7 @@ export const HARU_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'haru-heart-lv4', npcId: 'haru', level: 4,
     titleZh: '只給你看的客人筆記', titleEn: 'The guest notebook only you may read',
-    location: { x: -44, z: 24, label: '花田涼亭', labelZh: '花田涼亭', labelEn: 'Flower gazebo' },
+    location: LOVE_DATE_SPOTS.haru,
     timeOfDay: 'day',
     lines: [
       { id: 'haru-heart-lv4-1', emotion: 'normal', ja: '今日は、誰にも見せていないものを見せたくて、ここに呼んだんだ。', zh: '今天想讓你看一樣沒給任何人看過的東西，所以約你來這裡。', en: 'Today I wanted to show you something no one else has seen, so I called you here.' },
@@ -91,7 +92,7 @@ export const HARU_HEART_EVENTS: LoveHeartEvent[] = [
     id: 'haru-heart-lv5', npcId: 'haru', level: 5,
     titleZh: '洋甘菊的花冠，戴上你的頭', titleEn: 'A chamomile crown for your head',
     rewardKeepsake: 'haru',
-    location: { x: -44, z: 24, label: '花田涼亭', labelZh: '花田涼亭', labelEn: 'Flower gazebo' },
+    location: LOVE_DATE_SPOTS.haru,
     timeOfDay: 'day',
     lines: [
       { id: 'haru-heart-lv5-1', emotion: 'surprise', ja: '{playerName}、今日は来てくれてありがとう。……この日のために、ずっと準備してたんだ。', zh: '{playerName}，謝謝你今天來。……我一直在為這一天做準備。', en: '{playerName}, thank you for coming today. ...I have been preparing for this day all along.' },

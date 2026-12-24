@@ -5,12 +5,13 @@
  * Lv.5 浪漫告白並頒發專屬定情信物。型別與全島彙整見 `./index.ts`。
  */
 import type { LoveHeartEvent } from './types';
+import { LOVE_DATE_SPOTS } from '../heartEventStages';
 
 export const SHION_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'shion-heart-lv1', npcId: 'shion', level: 1,
     titleZh: '海邊長椅的書頁', titleEn: 'The page on the seaside bench',
-    location: { x: -52, z: 12, label: '海邊靜謐長椅', labelZh: '海邊靜謐長椅', labelEn: 'Quiet seaside bench' },
+    location: LOVE_DATE_SPOTS.shion,
     timeOfDay: 'night',
     lines: [
       { id: 'shion-heart-lv1-1', emotion: 'surprise', ja: '……ああ、{playerName}。こんな時間に、海辺まで散歩かい？', zh: '……啊啊，{playerName}。這種時間來海邊散步嗎？', en: '...Ah, {playerName}. Out for a walk by the sea at this hour?' },
@@ -30,7 +31,7 @@ export const SHION_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'shion-heart-lv2', npcId: 'shion', level: 2,
     titleZh: '書籤與每晚的約定', titleEn: 'A bookmark and a nightly promise',
-    location: { x: -52, z: 12, label: '海邊靜謐長椅', labelZh: '海邊靜謐長椅', labelEn: 'Quiet seaside bench' },
+    location: LOVE_DATE_SPOTS.shion,
     timeOfDay: 'night',
     lines: [
       { id: 'shion-heart-lv2-1', emotion: 'normal', ja: '今夜も来てくれたね。……うん、うれしいな。', zh: '今晚你也來了呢。……嗯，好開心。', en: 'You came again tonight. ...Yes, I am happy.' },
@@ -50,7 +51,7 @@ export const SHION_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'shion-heart-lv3', npcId: 'shion', level: 3,
     titleZh: '被退回的手稿', titleEn: 'The returned manuscript',
-    location: { x: -52, z: 12, label: '海邊靜謐長椅', labelZh: '海邊靜謐長椅', labelEn: 'Quiet seaside bench' },
+    location: LOVE_DATE_SPOTS.shion,
     timeOfDay: 'night',
     lines: [
       { id: 'shion-heart-lv3-1', emotion: 'normal', ja: '今夜は、少しだけ灯りを落として待っていました。', zh: '今晚我把燈稍微調暗，等著你。', en: 'Tonight I dimmed the lamp a little and waited.' },
@@ -70,7 +71,7 @@ export const SHION_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'shion-heart-lv4', npcId: 'shion', level: 4,
     titleZh: '還沒寫完的那一頁', titleEn: 'The page not yet finished',
-    location: { x: -52, z: 12, label: '海邊靜謐長椅', labelZh: '海邊靜謐長椅', labelEn: 'Quiet seaside bench' },
+    location: LOVE_DATE_SPOTS.shion,
     timeOfDay: 'night',
     lines: [
       { id: 'shion-heart-lv4-1', emotion: 'normal', ja: '今夜は、書きかけの原稿を読んでもいいですか。……誰にも見せていないものです。', zh: '今晚可以唸我還沒寫完的稿子嗎。……是沒給任何人看過的。', en: 'Tonight, may I read you an unfinished draft? ...No one has seen it.' },
@@ -90,7 +91,7 @@ export const SHION_HEART_EVENTS: LoveHeartEvent[] = [
   {
     id: 'shion-heart-lv5', npcId: 'shion', level: 5,
     titleZh: '銀羽書籤，別在左胸', titleEn: 'A silver feather bookmark on your lapel',
-    location: { x: -52, z: 12, label: '海邊靜謐長椅', labelZh: '海邊靜謐長椅', labelEn: 'Quiet seaside bench' },
+    location: LOVE_DATE_SPOTS.shion,
     timeOfDay: 'night',
     rewardKeepsake: 'shion',
     lines: [

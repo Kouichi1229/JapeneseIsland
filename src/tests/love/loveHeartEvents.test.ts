@@ -140,8 +140,8 @@ describe('劇場晝夜與地點切換狀態', () => {
     const haru = loveHeartEventById('haru-heart-lv1')!;
     const haruScene = loveHeartEventScene(haru);
     assert.equal(haruScene.theme, 'day');
-    assert.equal(haruScene.x, haru.location.x);
-    assert.equal(haruScene.z, haru.location.z);
+    assert.equal(haruScene.x, haru.location.player.x);
+    assert.equal(haruScene.z, haru.location.player.z);
     assert.equal(haruScene.label, '花田涼亭');
 
     const kotoha = loveHeartEventById('kotoha-heart-lv1')!;

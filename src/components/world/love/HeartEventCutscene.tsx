@@ -9,6 +9,7 @@ import { resolveLovePlayerText } from '../../../features/love/persistence/lovePr
 import { playLoveVoice, stopLoveVoice } from '../../../features/love/audio/loveVoicePlayer';
 import { playLoveSe, startLoveEventBgm, stopLoveEventBgm } from '../../../features/love/audio/loveAudioManager';
 import { loveReactionEmotion } from '../../../features/love/selectors/loveEmotion';
+import { loveHeartEventScene } from '../../../features/love/selectors/loveHeartEvents';
 import { loveLevelMeta } from '../../../features/love/selectors/loveProgress';
 import type { LoveEmotion, LoveIntimacyLevel, LoveTimeOfDay, LovePlayerProfile } from '../../../features/love/types';
 import { useI18n } from '../../../i18n';
@@ -70,7 +71,8 @@ export default function HeartEventCutscene({
       secondFrame = window.requestAnimationFrame(() => {
         setFade('black');
         timer = window.setTimeout(() => {
-          onSceneChange(event.timeOfDay, event.location.x, event.location.z + 2.4, event.location.label);
+          const scene = loveHeartEventScene(event);
+          onSceneChange(scene.theme, scene.x, scene.z, scene.label);
           setEntered(true);
           setFade('clear');
         }, FADE_MS);
