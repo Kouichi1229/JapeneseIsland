@@ -15,17 +15,24 @@ type KeepsakeRewardModalProps = {
   keepsakeId: LoveNpcId;
   npcName: string;
   night?: boolean;
+  /** 嚴格高於心動劇場（120）與所有對話遮罩（70）的層級。 */
+  zIndex?: number;
   onEquipNow: () => void;
   onClose: () => void;
 };
 
 export default function KeepsakeRewardModal({
-  keepsakeId, npcName, night = false, onEquipNow, onClose,
+  keepsakeId, npcName, night = false, zIndex, onEquipNow, onClose,
 }: KeepsakeRewardModalProps) {
   const { t, locale } = useI18n();
   const keepsake = loveKeepsakeFor(keepsakeId);
 
-  return <div className="love-radar-backdrop keepsake-reward-backdrop" role="presentation" onClick={onClose}>
+  return <div
+    className="love-radar-backdrop keepsake-reward-backdrop"
+    role="presentation"
+    style={zIndex ? { zIndex } : undefined}
+    onClick={onClose}
+  >
     <section
       className={`keepsake-reward-card ${night ? 'is-night' : ''}`}
       role="dialog"

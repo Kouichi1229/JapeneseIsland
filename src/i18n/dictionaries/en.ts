@@ -860,6 +860,15 @@ export const en: TranslationDictionary = {
     'The keepsake is now in the wardrobe Accessories tab; it stays on you across the whole island.',
   '立刻戴上': 'Wear it now',
   '稍後再說': 'Maybe later',
+  // 夜海星光舞台：星光 Live 演唱與卡拉 OK 歌詞條
+  'ライブを聴く（點歌 Live 演唱）': 'Listen live (request a song)',
+  'レイナ站上麥克風前，星光 Live 開始！': 'Reina steps up to the mic — the starlight live begins!',
+  '星光 Live 卡拉 OK 歌詞': 'Starlight live karaoke lyrics',
+  '✨ 揮舞星光應援': '✨ Wave the starlight lights',
+  '結束演唱': 'End the performance',
+  '已解鎖 {count} 件定情信物': '{count} keepsakes unlocked',
+  '← 橫向滑動分類列，右側還有「✨ 裝飾品（定情信物）」分頁 →':
+    '← Swipe the category row; the ✨ Accessories (keepsakes) tab is on the right →',
 };
 
 // Data-driven island, NPC and karaoke strings. Reviewed entries above win.

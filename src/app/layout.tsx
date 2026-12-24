@@ -4,6 +4,7 @@ import { Noto_Sans_TC, Shippori_Mincho } from 'next/font/google';
 import SiteNav from '../components/layout/SiteNav';
 import SiteFooter from '../components/layout/SiteFooter';
 import LandscapeGate from '../components/ui/LandscapeGate';
+import ChunkLoadReloadGuard from '../components/layout/ChunkLoadReloadGuard';
 import VocabRpgPortalEntry from '../components/vocabRpg/VocabRpgPortalEntry';
 import { BgmProvider } from '../components/audio/BgmManager';
 import { LocaleProvider, LocaleHead, LegacyUiTranslator } from '../i18n';
@@ -61,6 +62,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="zh-Hant" data-theme="milk-tea" className={`font-tc ${notoSansTC.variable} ${shipporiMincho.variable}`}>
       <body>
+        {/* 新版部署後舊 JS chunk 失效時自動重整一次，避免玩家卡在白畫面。 */}
+        <ChunkLoadReloadGuard />
         <LocaleProvider>
           <LocaleHead />
           <LegacyUiTranslator />

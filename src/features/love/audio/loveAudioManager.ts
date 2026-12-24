@@ -61,6 +61,8 @@ const channels = [island, event];
 
 let settings: LoveBgmSettings = { enabled: true, volume: 0.18 };
 let ducked = false;
+/** 星光 Live 演唱期間：兩軌日常／劇場 BGM 完全靜音，讓主題曲獨佔。 */
+let liveSilenced = false;
 let started = false;
 let suspendedByVisibility = false;
 let playbackRetryArmed = false;
@@ -73,10 +75,12 @@ function effectiveVolume() {
 
 /** 劇場播放期間日常軌保持靜音，避免解除語音閃避時把日常 BGM 拉回來。 */
 function channelVolume(channel: BgmChannel) {
+  if (liveSilenced) return 0;
   return channel === island && event.started ? 0 : effectiveVolume();
 }
 
 function synthVolume(channel: BgmChannel) {
+  if (liveSilenced) return 0.0001;
   return channel === island && event.started ? 0.0001 : effectiveVolume() * 0.72;
 }
 
@@ -246,13 +250,13 @@ function startAudio(channel: BgmChannel) {
       startSynth(channel);
     });
   }
-  fadeChannelTo(channel, effectiveVolume(), 900);
+  fadeChannelTo(channel, channelVolume(channel), 900);
 }
 
 function switchToChannel(channel: BgmChannel, fadeMs: number) {
   if (channel.audio && !channel.failed) {
     if (channel.audio.paused) startAudio(channel);
-    else fadeChannelTo(channel, effectiveVolume(), Math.min(fadeMs, 500));
+    else fadeChannelTo(channel, channelVolume(channel), Math.min(fadeMs, 500));
     return;
   }
   if (channel.failed) {
@@ -296,6 +300,7 @@ export function updateLoveBgmSettings(next: LoveBgmSettings) {
 export function stopLoveBgm(fadeMs = 700) {
   started = false;
   ducked = false;
+  liveSilenced = false;
   suspendedByVisibility = false;
   cancelAllFades();
   // 先把兩軌的元素都脫離模組狀態，任何進行中的 play／fade 都不會再摸到它們。
@@ -356,6 +361,24 @@ export function resumeLoveBgm() {
   if (!started || !settings.enabled) return;
   if (event.started) switchToChannel(event, 400);
   else switchToChannel(island, 400);
+}
+
+/**
+ * 星光 Live 演唱開始／結束：把日常與劇場兩軌 BGM 淡出到 0，讓 reina_theme.mp3 獨佔，
+ * 結束後依原本的音量與劇場狀態平滑接回。分頁暫停仍由 loveVisibilityGuard 負責。
+ */
+export function silenceLoveBgmForLive(active: boolean, fadeMs = 700) {
+  if (liveSilenced === active) return;
+  liveSilenced = active;
+  if (!started) return;
+  for (const channel of channels) {
+    if (channel.audio && !channel.audio.paused) fadeChannelTo(channel, channelVolume(channel), fadeMs);
+    fadeSynthTo(channel, synthVolume(channel), fadeMs / 1000);
+  }
+}
+
+export function isLoveBgmLiveSilenced() {
+  return liveSilenced;
 }
 
 export function duckLoveBgm(value: boolean) {

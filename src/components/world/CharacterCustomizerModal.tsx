@@ -498,7 +498,7 @@ export default function CharacterCustomizerModal({
     { id: 'outfit' as const, icon: 'yukata' as const, label: t('服裝') },
     { id: 'pet' as const, icon: 'paw' as const, label: t('小跟班') },
     { id: 'handprop' as const, icon: 'gift' as const, label: t('手持物') },
-    { id: 'accessory' as const, icon: 'heart' as const, label: t('✨ 裝飾品') },
+    { id: 'accessory' as const, icon: 'heart' as const, label: t('✨ 裝飾品'), badge: keepsakes.unlockedKeepsakes.length },
   ];
 
   return <div className="daily-modal-backdrop customizer-backdrop" role="presentation" onClick={onClose}>
@@ -536,18 +536,22 @@ export default function CharacterCustomizerModal({
           <button type="button" role="tab" aria-selected={tab === 'souvenirs'} className={`customizer-tab ${tab === 'souvenirs' ? 'active' : ''}`} onClick={() => setTab('souvenirs')}><GameIcon name="gift" size={16} />{t('和風伴手禮圖鑑冊（{owned} / {total}）', { owned: souvenirOwned, total: souvenirTotal })}</button>
         </div>
 
-        {tab === 'wardrobe' && <div className="customizer-category-tabs" role="tablist" aria-label={t('換裝分類')}>
+        {tab === 'wardrobe' && <>
+        <div className="customizer-category-tabs" role="tablist" aria-label={t('換裝分類')}>
           {wardrobeTabs.map((item) => <button
             key={item.id}
             type="button"
             role="tab"
             aria-selected={wardrobeTab === item.id}
-            className={`customizer-category-tab ${wardrobeTab === item.id ? 'active' : ''}`}
+            className={`customizer-category-tab ${wardrobeTab === item.id ? 'active' : ''} ${item.id === 'accessory' ? 'is-keepsake' : ''}`}
             onClick={() => setWardrobeTab(item.id)}
           >
             <GameIcon name={item.icon} size={15} />{t(item.label)}
+            {(item.badge ?? 0) > 0 && <span className="customizer-category-badge" aria-label={t('已解鎖 {count} 件定情信物', { count: item.badge ?? 0 })}>{item.badge}</span>}
           </button>)}
-        </div>}
+        </div>
+        <p className="customizer-category-scroll-hint">{t('← 橫向滑動分類列，右側還有「✨ 裝飾品（定情信物）」分頁 →')}</p>
+        </>}
 
         <div className="customizer-scroll min-h-0 flex-1 overflow-y-auto pb-6 pr-0.5">
           {tab === 'wardrobe' ? <div role="tabpanel">

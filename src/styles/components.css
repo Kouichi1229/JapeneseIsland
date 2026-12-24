@@ -1223,9 +1223,17 @@
 .geo-info-sheet-handle{display:none}
 /* === Customizer: fixed preview + category tabs + horizontal card rail === */
 .customizer-modal.customizer-shell{display:flex;flex-direction:column;width:min(580px,100%);max-height:min(90vh,820px);max-height:min(90dvh,820px);overflow:hidden;padding:18px 18px 14px}
-.customizer-category-tabs{display:flex;gap:6px;margin:2px 0 10px;overflow-x:auto;padding-bottom:2px}
-.customizer-category-tab{display:inline-flex;align-items:center;gap:5px;flex:none;padding:7px 12px;border-radius:999px;border:1.5px solid #d8cbb4;background:#fffdf6;color:#6b5a43;font-size:.76rem;font-weight:800;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.customizer-category-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px;overflow-x:auto;padding-bottom:2px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.customizer-category-tab{display:inline-flex;align-items:center;gap:5px;flex:none;padding:7px 12px;border-radius:999px;border:1.5px solid #d8cbb4;background:#fffdf6;color:#6b5a43;font-size:.76rem;font-weight:800;transition:background .15s ease,border-color .15s ease,color .15s ease;scroll-snap-align:start;white-space:nowrap}
 .customizer-category-tab.active{background:linear-gradient(135deg,#c98a4f,#a9622f);border-color:#a9622f;color:#fff8ee;box-shadow:0 4px 10px rgba(169,98,47,.24)}
+/* 「✨ 裝飾品（定情信物）」分頁：粉紫外框加愛心徽章，永遠排在分類列最顯眼處。 */
+.customizer-category-tab.is-keepsake{border-color:#e7a8c6;background:linear-gradient(135deg,#fff7fb,#ffe6f1);color:#a2436b}
+.customizer-category-tab.is-keepsake.active{background:linear-gradient(135deg,#d1618f,#8f4fc4);border-color:#8f4fc4;color:#fff6fb;box-shadow:0 4px 12px rgba(143,79,196,.3)}
+.customizer-category-tab.is-keepsake .customizer-category-badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#8f4fc4;color:#fff;font-size:.6rem;font-weight:900}
+.customizer-category-tab.is-keepsake.active .customizer-category-badge{background:#fff;color:#8f4fc4}
+.customizer-category-scroll-hint{display:none;margin:0 0 8px;font-size:.62rem;font-weight:800;color:#a2896b;letter-spacing:.02em}
+@media(min-width:768px){.customizer-category-tabs{flex-wrap:wrap;overflow:visible}.customizer-category-scroll-hint{display:none}}
+@media(max-width:767px){.customizer-category-tabs{flex-wrap:nowrap;padding-right:26px;-webkit-overflow-scrolling:touch;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),transparent 100%);-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),transparent 100%)}.customizer-category-tabs::-webkit-scrollbar{display:none}.customizer-category-scroll-hint{display:block}}
 .cosmetic-card{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:128px;padding:6px;border-radius:14px;border:1.5px solid #e0d3bd;background:#fffdf8;color:#4a3f35;box-shadow:0 2px 0 rgba(120,95,60,.08);transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease}
 .cosmetic-card:hover:not(.locked){transform:translateY(-2px);border-color:#c98a4f;box-shadow:0 7px 16px rgba(169,98,47,.18)}
 .cosmetic-card.selected{border-color:#b8844f;background:#fff6e6;box-shadow:0 0 0 2px rgba(201,138,79,.28)}
