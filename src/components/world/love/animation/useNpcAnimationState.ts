@@ -8,6 +8,8 @@ const WAVE_RADIUS = 3.5;
 const WAVE_COOLDOWN = 15;
 const IDLE_ACTION_AFTER = 8;
 const EVALUATE_INTERVAL = 0.2;
+/** 玩家離 NPC 超過這個距離就凍結 mixer，省下高面數角色的骨骼計算。 */
+const MAX_ANIMATION_DISTANCE = 22;
 
 type OneShot = {
   action: THREE.AnimationAction;
@@ -123,6 +125,8 @@ export function useNpcAnimationState({
 
   useFrame((_, delta) => {
     if (!mixer) return;
+    // 超過 22 單位就跳過骨骼計算；玩家走回來時自動從目前姿勢接續。
+    if (distanceRef.current > MAX_ANIMATION_DISTANCE) return;
     const dt = Math.min(delta, 0.1);
     mixer.update(dt);
     evaluateTimer.current += dt;

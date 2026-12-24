@@ -309,7 +309,8 @@ function MarketGround({ night }: { night: boolean }) {
 
 function StageGround({ night }: { night: boolean }) {
   return <group>
-    <mesh position={[38, LOVE_STAGE.y - 0.02, -28]} receiveShadow>
+    {/* 頂面必須正好是 LOVE_STAGE.y，否則玩家會陷進海灣鋪面 7cm。 */}
+    <mesh position={[38, LOVE_STAGE.y - 0.09, -28]} receiveShadow>
       <boxGeometry args={[30, 0.18, 28]} />
       <meshStandardMaterial color={night ? '#3a3850' : '#e3d3b8'} roughness={0.98} />
     </mesh>

@@ -11,6 +11,17 @@ type SceneCleanupOptions = {
   keepGeometries?: ReadonlySet<THREE.BufferGeometry>;
 };
 
+const SHARED_MATERIAL_FLAG = 'jliSharedMaterial';
+
+/** 標記模組層級共用材質；任何場景卸載流程都不得 dispose 這些材質。 */
+export function markSharedMaterials(materials: Iterable<THREE.Material>) {
+  for (const material of materials) material.userData[SHARED_MATERIAL_FLAG] = true;
+}
+
+export function isSharedMaterial(material: THREE.Material): boolean {
+  return material.userData[SHARED_MATERIAL_FLAG] === true;
+}
+
 /**
  * 遞迴釋放整棵場景的 GPU 資源。R3F 只會處理自己建立的物件，
  * 透過 useMemo 產生並以 props 傳入的 geometry／material／texture 必須手動釋放。
@@ -26,7 +37,7 @@ export function disposeSceneResources(
     const material = renderable.material;
     const list = Array.isArray(material) ? material : material ? [material] : [];
     for (const entry of list) {
-      if (keepMaterials?.has(entry)) continue;
+      if (keepMaterials?.has(entry) || isSharedMaterial(entry)) continue;
       for (const value of Object.values(entry as unknown as Record<string, unknown>)) {
         if (value instanceof THREE.Texture) textures.add(value);
       }

@@ -17,6 +17,7 @@ import {
   requestAudioDuck,
 } from '../../audio/context/audioDucking';
 import { getSpeechSynthesis, wakeSpeechSynthesis } from '../../audio/speech/speechEngine';
+import { loveVoiceLinePath } from '../../../data/love/voiceLines';
 import { loveVoiceProfile, type LoveVoiceProfile } from '../../../data/love/voiceCredits';
 import type { LoveNpcId } from '../types';
 
@@ -25,6 +26,8 @@ let currentUtterance: SpeechSynthesisUtterance | null = null;
 let fallbackTimer: number | null = null;
 let safetyTimer: number | null = null;
 let voiceActive = false;
+/** 切到背景時暫停語音，回到前景再從同一句接續。 */
+let suspendedByVisibility = false;
 const unavailableSources = new Set<string>();
 
 function clearTimers() {
@@ -35,6 +38,18 @@ function clearTimers() {
   if (safetyTimer !== null) {
     window.clearTimeout(safetyTimer);
     safetyTimer = null;
+  }
+}
+
+/** 暫停、歸零並清空 src，讓瀏覽器立刻收回這句語音的解碼緩衝。 */
+function releaseVoiceElement(element: HTMLAudioElement) {
+  try {
+    element.pause();
+    element.currentTime = 0;
+    element.removeAttribute('src');
+    element.load();
+  } catch {
+    /* ignore */
   }
 }
 
@@ -155,11 +170,7 @@ function tryMp3(src: string, text: string, profile: LoveVoiceProfile) {
     if (settled) return;
     settled = true;
     cleanup();
-    try {
-      audio.pause();
-    } catch {
-      /* ignore */
-    }
+    releaseVoiceElement(audio);
     unavailableSources.add(src);
     speakJapaneseLine(text, profile);
   };
@@ -171,6 +182,7 @@ function tryMp3(src: string, text: string, profile: LoveVoiceProfile) {
   };
   audio.onended = () => {
     cleanup();
+    releaseVoiceElement(audio);
     endVoiceAudio();
   };
   audio.onerror = fallback;
@@ -187,7 +199,7 @@ export function playLoveVoice(characterId: LoveNpcId, lineId: string, japaneseTe
   const text = japaneseText.trim();
   if (!text) return;
   const profile = loveVoiceProfile(characterId);
-  const src = `/audio/love/${characterId}/${lineId}.mp3`;
+  const src = loveVoiceLinePath(characterId, lineId);
   if (unavailableSources.has(src)) {
     speakJapaneseLine(text, profile);
     return;
@@ -198,14 +210,11 @@ export function playLoveVoice(characterId: LoveNpcId, lineId: string, japaneseTe
 /** 切換下一句或關閉對話框時立刻中斷音訊。 */
 export function stopLoveVoice() {
   clearTimers();
+  suspendedByVisibility = false;
   if (currentAudio) {
-    try {
-      currentAudio.pause();
-      currentAudio.currentTime = 0;
-    } catch {
-      /* ignore */
-    }
+    const element = currentAudio;
     currentAudio = null;
+    releaseVoiceElement(element);
   }
   const synth = getSpeechSynthesis();
   if (synth) {
@@ -217,6 +226,47 @@ export function stopLoveVoice() {
   }
   currentUtterance = null;
   endVoiceAudio();
+}
+
+/** 切換分頁或縮到背景：暫停目前這句語音，不丟失播放位置。 */
+export function suspendLoveVoice() {
+  let paused = false;
+  if (currentAudio && !currentAudio.paused) {
+    try {
+      currentAudio.pause();
+      paused = true;
+    } catch {
+      /* ignore */
+    }
+  }
+  const synth = getSpeechSynthesis();
+  if (synth?.speaking) {
+    try {
+      synth.pause();
+      paused = true;
+    } catch {
+      /* ignore */
+    }
+  }
+  if (paused) suspendedByVisibility = true;
+}
+
+/** 回到前景時接續剛才被暫停的那一句。 */
+export function resumeLoveVoice() {
+  if (!suspendedByVisibility) return;
+  suspendedByVisibility = false;
+  if (currentAudio) {
+    void currentAudio.play().catch(() => undefined);
+    return;
+  }
+  const synth = getSpeechSynthesis();
+  if (synth?.paused) {
+    try {
+      synth.resume();
+    } catch {
+      /* ignore */
+    }
+  }
 }
 
 export function isLoveVoicePlaying() {

@@ -538,6 +538,7 @@ export const uiReviewedEn: TranslationDictionary = {
   "VOICEVOX 語音版權聲明": "VOICEVOX voice credits",
   "本作部分角色日文語音使用免費開源語音合成軟體 VOICEVOX 製作，依官方利用規約標示如下：": "Some Japanese character voices in this work were created with the free, open-source VOICEVOX speech synthesizer. In line with the official terms of use, credits are listed below:",
   "各聲源庫（雨晴はう、玄野武宏、冥鳴ひまり、剣崎雌雄、東北きりたん、離途）之利用規約與 VOICEVOX 官方規範均嚴格遵守。": "We strictly follow the terms of each voice library (Amehare Hau, Kurono Takehiro, Meimei Himari, Kenzaki Shiyuu, Tohoku Kiritan, Rito) and the official VOICEVOX guidelines.",
+  "本次隨附的日文語音以 Microsoft Edge 神經網路 TTS（ja-JP）預先生成；在本機啟動 VOICEVOX ENGINE 後執行 npm run audio:love，即會改用上表聲源庫重新錄製。": "The bundled Japanese lines were pre-rendered with Microsoft Edge neural TTS (ja-JP). Start a local VOICEVOX ENGINE and run npm run audio:love to re-record them with the voice libraries above.",
   "關閉主人翁命名卡": "Close the protagonist name card",
   "主人翁命名登記卡": "Protagonist name registration card",
   "歡迎第一次登上戀愛心動島。請在名片寫下名字，島上的居民才會記得你。": "Welcome to Love Island for the first time. Write your name on the card so the islanders can remember you.",

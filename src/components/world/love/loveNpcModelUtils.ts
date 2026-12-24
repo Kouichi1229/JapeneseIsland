@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { isSharedMaterial } from '../../../utils/threeResources';
 
 export function fitGlbToGround(root: THREE.Group) {
   const box = new THREE.Box3().setFromObject(root);
@@ -11,7 +12,12 @@ export function fitGlbToGround(root: THREE.Group) {
   root.position.set(-scaledCenter.x, -scaledBox.min.y - 0.015, -scaledCenter.z);
 }
 
-export function optimizeNpcMaterials(root: THREE.Object3D, night: boolean, npcId: string) {
+export function optimizeNpcMaterials(
+  root: THREE.Object3D,
+  night: boolean,
+  npcId: string,
+  { castShadow = true }: { castShadow?: boolean } = {},
+) {
   const boostWarm = npcId !== 'shion';
   const emissiveTint = boostWarm ? '#fff0e6' : '#fff4f7';
   const texIntensity = boostWarm ? (night ? 0.36 : 0.38) : (night ? 0.24 : 0.28);
@@ -19,7 +25,7 @@ export function optimizeNpcMaterials(root: THREE.Object3D, night: boolean, npcId
   root.traverse((child) => {
     const mesh = child as THREE.Mesh;
     if (!mesh.isMesh) return;
-    mesh.castShadow = true;
+    mesh.castShadow = castShadow;
     mesh.receiveShadow = true;
     const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     for (const material of materials) {
@@ -46,6 +52,7 @@ export function optimizeNpcMaterials(root: THREE.Object3D, night: boolean, npcId
   });
 }
 
+/** 只釋放本次載入建立的幾何與材質；模組共用材質（WORLD_SHARED_MATERIALS）一律跳過。 */
 export function disposeObject(root: THREE.Object3D) {
   const geometries = new Set<THREE.BufferGeometry>();
   const materials = new Set<THREE.Material>();
@@ -57,5 +64,11 @@ export function disposeObject(root: THREE.Object3D) {
     else if (material) materials.add(material);
   });
   geometries.forEach((geometry) => geometry.dispose());
-  materials.forEach((material) => material.dispose());
+  materials.forEach((material) => {
+    if (isSharedMaterial(material)) return;
+    for (const value of Object.values(material as unknown as Record<string, unknown>)) {
+      if (value instanceof THREE.Texture) value.dispose();
+    }
+    material.dispose();
+  });
 }

@@ -11,10 +11,15 @@ import {
   isInsideLoveCanal,
   isLoveBlocked,
   loveCanalPointAt,
+  loveStageHeight,
   loveStairHeight,
   loveZoneAt,
   resolveLoveWalk,
 } from "@/components/world/love/loveLayout";
+import {
+  LOVE_STAGE_PLATFORM,
+  LOVE_STAGE_STEP,
+} from "@/data/love/island";
 
 describe("戀愛心動島尺寸與五大區塊", () => {
   it("五個區塊都存在，且總面積對應 140m × 110m 沙盒", () => {
@@ -42,7 +47,7 @@ describe("戀愛心動島尺寸與五大區塊", () => {
     assert.equal(loveStairHeight(0, -23), 6);
     assert.equal(getLoveGroundHeight(0, -32), 6);
     assert.ok(getLoveGroundHeight(-42, 15) < 0.3);
-    assert.equal(getLoveGroundHeight(38, -28), 0.5);
+    assert.equal(getLoveGroundHeight(38, -28), LOVE_STAGE_PLATFORM.y);
   });
 
   it("18 階石階以外的高地斷崖不可直接穿越", () => {
@@ -84,5 +89,51 @@ describe("六位戀愛 NPC 的出沒時段", () => {
       assert.equal(npc.options.length, 3);
       assert.ok(npc.options.some((option) => option.affection > 0));
     }
+  });
+});
+
+describe("夜海星光舞台的地面高度", () => {
+  const { x: stageX, z: stageZ } = LOVE_STAGE_PLATFORM;
+
+  it("圓弧台面中心與台面內圈都回傳木地板表面高度", () => {
+    assert.equal(loveStageHeight(stageX, stageZ), LOVE_STAGE_PLATFORM.y);
+    assert.equal(loveStageHeight(stageX + 3, stageZ + 2), LOVE_STAGE_PLATFORM.y);
+    assert.equal(getLoveGroundHeight(stageX, stageZ), LOVE_STAGE_PLATFORM.y);
+    assert.equal(getLoveGroundHeight(stageX - 5.5, stageZ + 2), LOVE_STAGE_PLATFORM.y);
+  });
+
+  it("台面外圈的階梯回傳較低一階的高度，不會穿模也不會浮空", () => {
+    const stepZ = stageZ + 7;
+    assert.equal(loveStageHeight(stageX, stepZ), LOVE_STAGE_STEP.y);
+    assert.equal(getLoveGroundHeight(stageX, stepZ), LOVE_STAGE_STEP.y);
+    assert.ok(LOVE_STAGE_STEP.y < LOVE_STAGE_PLATFORM.y);
+  });
+
+  it("舞台外緣回到海灣鋪面高度，再往外回到島嶼基準地面", () => {
+    const outside = stageZ + LOVE_STAGE_STEP.radius + 2;
+    assert.equal(loveStageHeight(stageX, outside), null);
+    assert.ok(getLoveGroundHeight(stageX, outside) < LOVE_STAGE_STEP.y);
+    assert.equal(getLoveGroundHeight(stageX, outside), 0.5);
+    assert.equal(getLoveGroundHeight(-60, 50), 0);
+  });
+
+  it("背板後方（-Z 側）沒有台面，玩家不會浮在半空中", () => {
+    assert.equal(loveStageHeight(stageX, stageZ - 3), null);
+    assert.equal(getLoveGroundHeight(stageX, stageZ - 3), 0.5);
+  });
+
+  it("歌姬レイナ站在台面上，腳底正好落在木地板表面", () => {
+    const reina = LOVE_NPCS.find((npc) => npc.id === "reina");
+    assert.ok(reina);
+    assert.equal(reina.groundOffset ?? 0, 0);
+    assert.equal(getLoveGroundHeight(reina.position[0], reina.position[1]), LOVE_STAGE_PLATFORM.y);
+    assert.equal(isLoveBlocked(reina.position[0], reina.position[1]), false);
+  });
+
+  it("台面比海灣鋪面高 0.37m，玩家與 NPC 共用同一份高度計算", () => {
+    const bay = getLoveGroundHeight(stageX, stageZ + 10);
+    const deck = getLoveGroundHeight(stageX, stageZ);
+    assert.ok(deck > bay);
+    assert.equal(Math.round((deck - bay) * 100) / 100, 0.37);
   });
 });

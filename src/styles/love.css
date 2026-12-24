@@ -955,6 +955,7 @@
 .love-voice-credit h4 { margin: 0; font-size: 12px; color: #5a3442; }
 .love-voice-credit-lead,
 .love-voice-credit-note { margin: 0; color: #7c5a66; font-size: 9px; line-height: 1.55; }
+.love-voice-credit-engine { margin: 0; color: #9a6b7c; font-size: 9px; font-style: italic; line-height: 1.55; }
 .love-voice-credit-list { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .love-voice-credit-list li {
   padding: 2px 7px;
@@ -969,7 +970,8 @@
 .love-namecard.is-night .love-voice-credit { border-color: #6f7fae; background: rgba(18, 26, 46, .55); }
 .love-namecard.is-night .love-voice-credit h4 { color: #f4f7ff; }
 .love-namecard.is-night .love-voice-credit-lead,
-.love-namecard.is-night .love-voice-credit-note { color: #b9c6ee; }
+.love-namecard.is-night .love-voice-credit-note,
+.love-namecard.is-night .love-voice-credit-engine { color: #b9c6ee; }
 .love-namecard.is-night .love-voice-credit-list li { border-color: #6f7fae; background: #1a2340; color: #ffd6e4; }
 
 /* === 主人翁命名登記卡 === */

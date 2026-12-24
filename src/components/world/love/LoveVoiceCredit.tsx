@@ -1,6 +1,6 @@
 'use client';
 
-import { LOVE_VOICE_CREDITS } from '../../../data/love/voiceCredits';
+import { LOVE_VOICE_BUNDLED_ENGINE_NOTE, LOVE_VOICE_CREDITS } from '../../../data/love/voiceCredits';
 import { useI18n } from '../../../i18n';
 
 /** VOICEVOX 官方利用規約要求的 Credit 標示區塊。 */
@@ -26,5 +26,6 @@ export default function LoveVoiceCredit({ compact = false }: { compact?: boolean
     <p className="love-voice-credit-note">
       {t('各聲源庫（雨晴はう、玄野武宏、冥鳴ひまり、剣崎雌雄、東北きりたん、離途）之利用規約與 VOICEVOX 官方規範均嚴格遵守。')}
     </p>
+    <p className="love-voice-credit-engine">{t(LOVE_VOICE_BUNDLED_ENGINE_NOTE)}</p>
   </section>;
 }

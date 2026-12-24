@@ -88,3 +88,11 @@ export const LOVE_VOICE_CREDITS: readonly string[] = [
 export function loveVoiceProfile(npcId: LoveNpcId): LoveVoiceProfile {
   return LOVE_VOICE_PROFILES[npcId];
 }
+
+/**
+ * 隨附預錄檔實際使用的引擎。CI／沙盒沒有 VOICEVOX ENGINE，因此以 edge-tts
+ * 的日文神經人聲先錄製；在本機啟動 VOICEVOX 後執行 `npm run audio:love -- --force`
+ * 即可改用上表聲源庫重錄，Credit 標示才完全對應 VOICEVOX 素材。
+ */
+export const LOVE_VOICE_BUNDLED_ENGINE_NOTE =
+  '本次隨附的日文語音以 Microsoft Edge 神經網路 TTS（ja-JP）預先生成；在本機啟動 VOICEVOX ENGINE 後執行 npm run audio:love，即會改用上表聲源庫重新錄製。';

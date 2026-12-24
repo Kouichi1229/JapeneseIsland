@@ -40,6 +40,14 @@ export const LOVE_DOCK_END_Z = 52;
 export const LOVE_STAIR = { halfWidth: 3, startZ: -13, endZ: -23, steps: 18, height: 6 } as const;
 /** 右翼運河：寬 6m，彎曲穿過商店街。 */
 export const LOVE_CANAL = { width: 6, halfWidth: 3 } as const;
+/**
+ * 東南角「夜海星光舞台」的圓弧木質台面與外圈階梯。
+ * `y` 是可直接站立的木地板表面高度，供 loveLayout 的 getLoveGroundHeight 回傳。
+ * 舞台只鋪在觀眾側的 +Z 半圓（見 lovePropsStage.tsx 的 StarStage），
+ * 半徑與高度必須與該元件的幾何一致。
+ */
+export const LOVE_STAGE_PLATFORM = { x: 38, z: -28, radius: 6.4, y: 0.87 } as const;
+export const LOVE_STAGE_STEP = { x: 38, z: -28, radius: 7.2, y: 0.74 } as const;
 export const LOVE_CANAL_PATH: [number, number][] = [
   [30, 34], [35, 26], [33, 18], [37, 10], [34, 2], [39, -6], [37, -14],
 ];
