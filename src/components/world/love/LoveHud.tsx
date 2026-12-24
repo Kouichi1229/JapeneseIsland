@@ -4,11 +4,14 @@
  * 戀愛心動島的左上角 HUD：區域名稱、主人翁名片、視角／晝夜／雷達／御神籤按鈕。
  * 只負責顯示與事件上拋，狀態仍由 LoveIslandSandbox 統一管理。
  */
+import { useState } from 'react';
 import type { Island } from '../../../types';
 import { LOVE_ZONES } from '../../../data/love/island';
 import type { LoveViewMode } from './LoveIslandScene';
+import type { LoveIntimacyLevel, LoveNpcId } from '../../../features/love/types';
 import { GameIcon } from '../../ui/GameIcons';
 import LoveVoiceCredit from './LoveVoiceCredit';
+import LoveDirectorPanel from './LoveDirectorPanel';
 import { useI18n } from '../../../i18n';
 
 type LoveHudProps = {
@@ -24,14 +27,20 @@ type LoveHudProps = {
   onOpenRadar: () => void;
   onOpenOmikuji: () => void;
   onEditProfile: () => void;
+  /** QA 導演模式：開啟劇本重播器。 */
+  onOpenDirector: () => void;
+  onPlayDirector: (npcId: LoveNpcId, level: LoveIntimacyLevel) => void;
 };
 
 export default function LoveHud({
   island, night, viewMode, collectedBottles, notice, playerName,
-  onBack, onToggleTheme, onToggleView, onOpenRadar, onOpenOmikuji, onEditProfile,
+  onBack, onToggleTheme, onToggleView, onOpenRadar, onOpenOmikuji, onEditProfile, onOpenDirector,
+  onPlayDirector,
 }: LoveHudProps) {
   const { t } = useI18n();
-  return <div className="walk-hud love-hud">
+  const [directorOpen, setDirectorOpen] = useState(false);
+  return <>
+  <div className="walk-hud love-hud">
     <p className="eyebrow inline-flex items-center gap-1"><GameIcon name="heart" size={14} /> ときめき恋の島・140m × 110m 環狀箱庭</p>
     <h2>{island.name} <small>／ ときめき恋の島</small></h2>
     <div className="love-hud-profile">
@@ -53,8 +62,14 @@ export default function LoveHud({
       <button type="button" className={`love-hud-button ${viewMode === 'god' ? 'active' : ''}`} onClick={onToggleView}><GameIcon name="camera" size={13} /> {viewMode === 'god' ? t('上帝視角') : t('跟隨視角')}</button>
       <button type="button" className="love-hud-button" onClick={onOpenRadar}><GameIcon name="pin" size={13} /> {t('NPC 位置雷達')}</button>
       <button type="button" className="love-hud-button" onClick={onOpenOmikuji}><GameIcon name="bell" size={13} /> {t('戀愛御神籤')}</button>
+      <button type="button" className="love-hud-button love-hud-director" onClick={() => { onOpenDirector(); setDirectorOpen(true); }}><GameIcon name="video" size={13} /> {t('🎬 劇本重播器')}</button>
     </div>
     {notice && <p className="walk-npc-tip love-notice"><GameIcon name="heart" size={13} /> {notice}</p>}
     <LoveVoiceCredit compact />
-  </div>;
+  </div>
+  {directorOpen && <LoveDirectorPanel
+    onPlay={(npcId, level) => { setDirectorOpen(false); onPlayDirector(npcId, level); }}
+    onClose={() => setDirectorOpen(false)}
+  />}
+  </>;
 }

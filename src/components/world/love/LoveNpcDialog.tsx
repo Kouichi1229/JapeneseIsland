@@ -17,6 +17,7 @@ import {
 } from '../../../data/love/gifts';
 import { LOVE_AFFECTION_MAX, type LoveEmotion, type LovePlayerProfile } from '../../../features/love/types';
 import { loveLevelMeta } from '../../../features/love/selectors/loveProgress';
+import { canSendLoveGift, loveGiftSendStatus } from '../../../features/love/selectors/loveGifts';
 import { formatLovePlayerName, resolveLovePlayerText } from '../../../features/love/persistence/loveProfileStorage';
 import { playLoveVoice, stopLoveVoice } from '../../../features/love/audio/loveVoicePlayer';
 import { playLoveSe } from '../../../features/love/audio/loveAudioManager';
@@ -139,7 +140,8 @@ export default function LoveNpcDialog({
   };
 
   const sendGift = (gift: LoveGift) => {
-    if (!love.recordGift(npc.id, gift.id)) {
+    // 送禮不受心動劇場／Live 的佇列鎖影響，只檢查這件特產是否已送過。
+    if (!canSendLoveGift(npcState, gift.id) || !love.recordGift(npc.id, gift.id)) {
       setNotice(t('這件特產已經送給 {name} 過了，換一件試試吧。', { name: npc.name }));
       return;
     }
@@ -196,6 +198,14 @@ export default function LoveNpcDialog({
         </span>
         <button type="button" className="love-test-reset" onClick={() => { love.resetDailyTalks(); setNotice(t('已重置今日對話次數（測試用）。')); }}>
           {t('測試重置次數')}
+        </button>
+        <button
+          type="button"
+          className={`love-gift-toggle love-gift-entry ${giftOpen ? 'active' : ''}`}
+          disabled={!met}
+          onClick={() => { setGiftOpen((value) => !value); setNotice(null); }}
+        >
+          <GameIcon name="gift" size={13} /> {t('送禮')}
         </button>
       </div>
 
@@ -257,9 +267,6 @@ export default function LoveNpcDialog({
               >
                 <GameIcon name="sound" size={13} /> {t('重聽語音')}
               </button>
-              <button type="button" className={`love-gift-toggle ${giftOpen ? 'active' : ''}`} onClick={() => { setGiftOpen((value) => !value); setNotice(null); }}>
-                <GameIcon name="gift" size={13} /> {t('送禮')}
-              </button>
             </div>
           </div>
 
@@ -311,13 +318,14 @@ export default function LoveNpcDialog({
               <GameIcon name="shirt" size={13} /> {t('去裝扮小人')}
             </button>}
           </div>
+          </>}
 
           {giftOpen && <div className="love-gift-panel">
             <h4><GameIcon name="gift" size={14} /> {t('已解鎖的日本特產')}</h4>
             {gifts.length === 0 && <p className="love-gift-empty">{t('目前還沒有已解鎖的特產。到各座島嶼的伴手禮店逛逛，或挑戰沖繩旅行島吧！')}</p>}
             <ul className="love-gift-list">
               {gifts.map((gift) => {
-                const given = npcState.giftedSouvenirIds.includes(gift.id);
+                const given = loveGiftSendStatus(npcState, gift.id) === 'given';
                 const preferred = isLoveGiftPreferred(npc.id, gift);
                 return <li key={gift.id}>
                   <button type="button" className={`love-gift-item ${given ? 'is-given' : ''}`} disabled={given} onClick={() => sendGift(gift)}>
@@ -333,7 +341,6 @@ export default function LoveNpcDialog({
               })}
             </ul>
           </div>}
-          </>}
           </>}
         </div>
       </div>

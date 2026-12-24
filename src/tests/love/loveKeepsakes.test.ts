@@ -301,3 +301,30 @@ describe('舊存檔向下相容', () => {
     assert.equal(next?.event.level, 1);
   });
 });
+
+describe('ren 定情信物：小太陽玻璃風鈴放大與配色', () => {
+  it('放大約 1.6 倍並移到腰際外側，背影也看得見', () => {
+    const source = read('src/components/world/keepsakeModels.tsx');
+    assert.match(source, /bodyHeight \* 0\.62 \* 1\.6/);
+    assert.match(source, /bodyHeight \* 0\.27, bodyHeight \* 0\.43/);
+    const built = buildKeepsakeModel('ren', 0.42, 1.45);
+    const size = new THREE.Box3().setFromObject(built.root).getSize(new THREE.Vector3());
+    assert.ok(size.x > 0.24, `ren 風鈴寬度僅 ${size.x}`);
+  });
+
+  it('琉璃海藍鐘罩、金色風舌與紅白短冊的對比色都在模型中', () => {
+    const source = read('src/components/world/keepsakeModels.tsx');
+    assert.match(source, /#2f8fd6/);
+    assert.match(source, /#ffd76b/);
+    assert.match(source, /#d84a5f/);
+    assert.match(source, /#fffdf7/);
+    const built = buildKeepsakeModel('ren', 0.42, 1.45);
+    let hasRedBand = false;
+    built.root.traverse((child) => {
+      if (!(child instanceof THREE.Mesh)) return;
+      const material = child.material as THREE.MeshStandardMaterial;
+      if (material.color?.getHexString() === 'd84a5f') hasRedBand = true;
+    });
+    assert.equal(hasRedBand, true);
+  });
+});

@@ -12,6 +12,7 @@ import type { LoveHeartEvent } from '../../../data/love/heartEvents';
 import { loveNextPendingHeartEvent } from '../../../features/love/selectors/loveHeartEvents';
 import { canTriggerLoveEvent, isLoveEventQueueLocked } from '../../../features/love/selectors/loveEventQueue';
 import { useLoveLiveStage } from '../../../features/love/hooks/useLoveLiveStage';
+import { useLoveDirectorReplay } from '../../../features/love/hooks/useLoveDirectorReplay';
 import { buildLoveGiftList } from '../../../data/love/gifts';
 import { useLoveIslandState } from '../../../features/love/hooks/useLoveIslandState';
 import { useLovePlayerProfile } from '../../../features/love/hooks/useLovePlayerProfile';
@@ -25,28 +26,20 @@ import {
 import { stopLoveVoice } from '../../../features/love/audio/loveVoicePlayer';
 import { bindLoveAudioVisibilityGuard } from '../../../features/love/audio/loveVisibilityGuard';
 import { useBgm } from '../../audio/bgmContext';
-import type { LoveNameSuffix, LoveNpcId } from '../../../features/love/types';
+import type { LoveNameSuffix, LoveNpcId, LoveIntimacyLevel } from '../../../features/love/types';
 import { canvasGl, LOVE_CANVAS_DPR } from '../../../utils/canvasQuality';
 import { guardWebGLContext } from '../../../utils/threeResources';
 import { usePageHidden } from '../../../hooks/usePageVisibility';
 import { playPortalWarp, playUiClick } from '../../../utils/soundEffects';
+import type { JoystickVector } from '../../ui/VirtualJoystick';
 import { useI18n } from '../../../i18n';
-import { GameIcon } from '../../ui/GameIcons';
-import VirtualJoystick, { type JoystickVector } from '../../ui/VirtualJoystick';
-import MobileActionButton from '../../ui/MobileActionButton';
-import OrientationHint from '../../ui/OrientationHint';
 import SceneLoadingOverlay from '../SceneLoadingOverlay';
 import type { WorldTheme } from '../WorldScene';
 import LoveIslandScene, { type LoveTeleportRequest, type LoveViewMode } from './LoveIslandScene';
-import LoveNpcDialog from './LoveNpcDialog';
-import LoveNpcRadar from './LoveNpcRadar';
-import LoveOmikujiModal from './LoveOmikujiModal';
-import PlayerNameCardModal from './PlayerNameCardModal';
-import LoveVoiceCredit from './LoveVoiceCredit';
 import LoveIslandEventLayer from './LoveIslandEventLayer';
-import LoveHud from './LoveHud';
-import LoveBottleCard from './LoveBottleCard';
-import { LOVE_SPAWN } from './loveLayout';
+import LoveIslandChrome from './LoveIslandChrome';
+import LoveIslandModalStack from './LoveIslandModalStack';
+import { LOVE_SPAWN, loveCutscenePlacement } from './loveLayout';
 
 type LoveIslandSandboxProps = {
   island: Island;
@@ -74,6 +67,7 @@ export default function LoveIslandSandbox({
   const { t, locale } = useI18n();
   const pageHidden = usePageHidden();
   const love = useLoveIslandState();
+  const director = useLoveDirectorReplay();
   const profileStore = useLovePlayerProfile();
   const { bgmOn, bgmVolume, setDucked } = useBgm();
   const gifts = useMemo(
@@ -228,25 +222,45 @@ export default function LoveIslandSandbox({
   }, [handleTeleport, onSetTheme]);
 
   const handleHeartAffection = useCallback((delta: number) => {
+    // QA 導演模式只重播劇本，不寫入正式好感度。
+    if (director.activeRef.current) return;
     if (activeHeartEvent) love.applyAffection(activeHeartEvent.npcId, delta);
-  }, [activeHeartEvent, love]);
+  }, [activeHeartEvent, director, love]);
 
   const handleHeartMistake = useCallback(() => {
+    if (director.activeRef.current) return;
     if (activeHeartEvent) onRecordMistake?.(loveScenarioQuizId(activeHeartEvent.id));
-  }, [activeHeartEvent, onRecordMistake]);
+  }, [activeHeartEvent, director, onRecordMistake]);
+
+  /** 導演模式：無視好感度與已觀看紀錄，立即排入指定劇場。 */
+  const handleDirectorPlay = useCallback((npcId: LoveNpcId, level: LoveIntimacyLevel) => {
+    if (!loveCutscenePlacement(npcId)) {
+      setNotice(t('這個角色的約會站位尚未通過碰撞檢查，暫時無法播放。'));
+      return;
+    }
+    const event = director.play(npcId, level);
+    if (!event) return;
+    heartRestoreRef.current = { theme, x: playerPosition.x, z: playerPosition.z };
+    setSelectedNpc(null);
+    setActiveHeartEvent(event);
+  }, [director, playerPosition, t, theme]);
 
   const handleHeartComplete = useCallback(() => {
     const event = activeHeartEvent;
     if (!event) return;
-    love.markHeartEventViewed(event.npcId, event.id);
-    // Lv.5 告白事件結束：正式解鎖定情信物，並跳出「獲得定情信物」祝賀彈窗。
-    if (event.rewardKeepsake && love.unlockKeepsake(event.rewardKeepsake)) {
-      setKeepsakeReward(event.rewardKeepsake);
+    // 導演模式結束只返回探索位置；好感度、已觀看紀錄與信物全部保持原狀。
+    if (!director.activeRef.current) {
+      love.markHeartEventViewed(event.npcId, event.id);
+      // Lv.5 告白事件結束：正式解鎖定情信物，並跳出「獲得定情信物」祝賀彈窗。
+      if (event.rewardKeepsake && love.unlockKeepsake(event.rewardKeepsake)) {
+        setKeepsakeReward(event.rewardKeepsake);
+      }
     }
+    director.finish();
     onSetTheme(heartRestoreRef.current.theme);
     handleTeleport(heartRestoreRef.current.x, heartRestoreRef.current.z, t('返回探索位置'));
     setActiveHeartEvent(null);
-  }, [activeHeartEvent, handleTeleport, love, onSetTheme, t]);
+  }, [activeHeartEvent, director, handleTeleport, love, onSetTheme, t]);
 
   /** 對話視窗點歌：關閉對話後直接切到星光 Live 模式。 */
   const handleDialogLive = useCallback(() => {
@@ -268,7 +282,6 @@ export default function LoveIslandSandbox({
     playUiClick();
     onSetTheme(night ? 'day' : 'night');
   };
-  const bottle = bottleIndex === null ? null : LOVE_BOTTLE_QUOTES[bottleIndex];
   const collectedBottles = love.state.collectedBottleIds.length;
 
   return <section className={`walk-shell love-island-shell theme-${theme}`} aria-label={t('戀愛心動島 大型環狀箱庭沙盒')}>
@@ -311,74 +324,56 @@ export default function LoveIslandSandbox({
     </Canvas>
     <SceneLoadingOverlay label={t('戀愛心動島載入中…')} hint={t('正在鋪設 140m × 110m 環狀箱庭')} minVisibleMs={800} waitForAssets={false} />
 
-    {!activeHeartEvent && <>
-    <LoveHud
+    <LoveIslandChrome
       island={island}
       night={night}
       viewMode={viewMode}
       collectedBottles={collectedBottles}
       notice={notice}
       playerName={formatLovePlayerName(profileStore.profile)}
+      hidden={Boolean(activeHeartEvent)}
+      paused={paused}
+      mobile={mobile}
+      contextLabel={contextLabel}
       onBack={() => { playPortalWarp(); onBack(); }}
       onToggleTheme={toggleTheme}
       onToggleView={() => { playUiClick(); setViewMode(viewMode === 'god' ? 'follow' : 'god'); }}
       onOpenRadar={() => { playUiClick(); setRadarOpen(true); }}
       onOpenOmikuji={() => { playUiClick(); setOmikujiOpen(true); }}
+      onOpenDirector={() => playUiClick()}
+      onPlayDirector={handleDirectorPlay}
       onEditProfile={() => { playLoveSe('dialogue_open'); setProfileModalOpen(true); }}
+      onVirtualMove={(vector) => { virtualMoveRef.current = vector; }}
+      onAction={() => setActionSignal((value) => value + 1)}
     />
 
-    <p className="walk-hint"><GameIcon name="list" size={12} /> {t('WASD／方向鍵移動・拖曳鏡頭・點擊 NPC 對話・神社搖鈴抽籤・點擊戀愛公告欄開啟瞬移雷達')}</p>
-    </>}
-    {mobile && !paused && <VirtualJoystick
-      onChange={(vector) => { virtualMoveRef.current = vector; }}
-      label={t('戀愛心動島虛擬搖桿：拖曳移動角色')}
-    />}
-    {mobile && !paused && <MobileActionButton label={contextLabel} onClick={() => setActionSignal((value) => value + 1)} />}
-    {!paused && <OrientationHint className="orientation-hint-walk" />}
-
-    {selectedNpc && <LoveNpcDialog
-      npc={selectedNpc}
+    <LoveIslandModalStack
       night={night}
       love={love}
       gifts={gifts}
-      playerProfile={profileStore.profile}
-      onClose={handleCloseDialog}
+      profile={profileStore.profile}
+      profileModalOpen={profileModalOpen}
+      selectedNpc={selectedNpc}
+      radarOpen={radarOpen}
+      omikujiOpen={omikujiOpen}
+      bottleIndex={bottleIndex}
+      playerPosition={playerPosition}
+      onCloseDialog={handleCloseDialog}
       onMistake={handleMistake}
       onCelebrate={handleCelebrate}
       onOpenWardrobe={onOpenWardrobe}
       onStartLive={handleDialogLive}
-    />}
-    {radarOpen && <LoveNpcRadar
-      night={night}
-      schedule={night ? 'night' : 'day'}
-      playerPosition={playerPosition}
       onTeleport={handleTeleport}
-      onClose={() => setRadarOpen(false)}
-    />}
-    {omikujiOpen && <LoveOmikujiModal
-      night={night}
-      love={love}
-      onClose={() => setOmikujiOpen(false)}
-      onOpenWardrobe={onOpenWardrobe}
-    />}
-    <PlayerNameCardModal
-      open={profileModalOpen}
-      profile={profileStore.profile}
-      required={!profileStore.profile}
-      night={night}
-      onSave={handleSaveProfile}
-      onClose={() => setProfileModalOpen(false)}
-    />
-    {bottle && <LoveBottleCard
-      bottle={bottle}
-      index={bottleIndex ?? 0}
-      collected={love.state.collectedBottleIds.includes(bottle.id)}
-      onClose={() => setBottleIndex(null)}
-      onCollect={() => {
-        const added = love.collectBottle(bottle.id);
+      onCloseRadar={() => setRadarOpen(false)}
+      onCloseOmikuji={() => setOmikujiOpen(false)}
+      onSaveProfile={handleSaveProfile}
+      onCloseProfile={() => setProfileModalOpen(false)}
+      onCloseBottle={() => setBottleIndex(null)}
+      onCollectBottle={(bottleId) => {
+        const added = love.collectBottle(bottleId);
         setNotice(added ? t('已收藏這句話到漂流瓶收藏冊。') : t('這句話已經收藏過了。'));
       }}
-    />}
+    />
     <LoveIslandEventLayer
       night={night}
       keepsakeReward={keepsakeReward}

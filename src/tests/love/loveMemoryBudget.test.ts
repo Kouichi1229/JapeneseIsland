@@ -58,9 +58,10 @@ describe('晝夜分流：只掛載當前時段的 3 位 NPC', () => {
     assert.equal(LOVE_NPCS.length, 6);
   });
 
-  it('場景依 theme 篩選登場 NPC，切換晝夜即卸載另一批', () => {
+  it('場景依 theme 篩選登場 NPC，心動劇場／Live 時排除巡邏本體', () => {
     assert.match(SCENE, /const night = theme === 'night';/);
-    assert.match(SCENE, /activeNpcs = useMemo\(\(\) => loveNpcsForSchedule\(night \? 'night' : 'day'\)/);
+    assert.match(SCENE, /activeNpcs = useMemo\(\s*\(\) => loveCutscenePatrolNpcs\(/);
+    assert.match(SCENE, /loveNpcsForSchedule\(night \? 'night' : 'day'\)/);
     assert.match(SCENE, /activeNpcs\.map\(\(npc\) => \(/);
   });
 });

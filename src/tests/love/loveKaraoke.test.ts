@@ -36,9 +36,13 @@ describe('《夜海のスターライト》歌詞時間軸', () => {
     });
   });
 
-  it('包含前奏與間奏提示，以及指定的日文原文與中文翻譯', () => {
+  it('包含前奏、間奏與吉他獨奏提示，以及指定的日文原文與中文翻譯', () => {
     const instrumental = REINA_SONG_LYRICS.filter((line) => line.instrumental);
-    assert.deepEqual(instrumental.map((line) => line.ja), ['♪ 前奏', '♪ 間奏']);
+    assert.deepEqual(instrumental.map((line) => line.ja), ['♪ 前奏', '♪ 間奏', '[Guitar Solo] 🎸 ギターソロ']);
+    // 前奏保留約 9% 緩衝（208 秒 ≈ 19 秒），讓觀眾歡呼與燈光漸亮。
+    assert.ok(REINA_SONG_LYRICS[0].end >= 0.08 && REINA_SONG_LYRICS[0].end <= 0.1);
+    const solo = REINA_SONG_LYRICS.find((line) => line.ja.includes('Guitar Solo'));
+    assert.ok(solo && solo.end - solo.start >= 0.05 && solo.end - solo.start <= 0.09);
     const pairs = new Map(REINA_SONG_LYRICS.map((line) => [line.ja, line.zh]));
     assert.equal(pairs.get('都会のライト 眩しすぎて'), '都市的燈光太過刺眼');
     assert.equal(pairs.get('波音だけの 小さなステージ'), '只有海浪聲的小小舞台');
@@ -107,6 +111,15 @@ describe('卡拉 OK 歌詞條與 Live 觸發接線', () => {
     assert.match(OVERLAY, /love-karaoke-particle/);
   });
 
+  it('歌詞條提供 -1s／+1s 時間軸微調，並套用到目前歌詞影格', () => {
+    assert.match(OVERLAY, /resolveLoveSongFrame\(currentTime \+ offsetSeconds/);
+    assert.match(OVERLAY, /nudgeOffset\(-1\)/);
+    assert.match(OVERLAY, /nudgeOffset\(1\)/);
+    assert.match(OVERLAY, />-1s</);
+    assert.match(OVERLAY, />\+1s</);
+    assert.match(OVERLAY, /Math\.max\(-5, Math\.min\(5/);
+  });
+
   it('日常 BGM 在 Live 期間淡出、分頁切換暫停並在結束後接回', () => {
     assert.match(LIVE_HOOK, /silenceLoveBgmForLive\(true\)/);
     assert.match(LIVE_HOOK, /silenceLoveBgmForLive\(false\)/);
@@ -140,7 +153,7 @@ describe('卡拉 OK 歌詞條與 Live 觸發接線', () => {
     const singer = read('src/components/world/love/LoveStageSinger.tsx');
     const layout = read('src/components/world/love/loveLayout.ts');
     assert.match(SCENE, /livePerform\?: \{ npcId: LoveNpcId \} \| null;/);
-    assert.match(SCENE, /loveStageSingerSpec\(livePerform\.npcId\)/);
+    assert.match(SCENE, /loveStageSingerSpec\(singerId as LoveNpcId\)/);
     assert.match(SCENE, /<LoveStageZone night=\{night\} live=\{Boolean\(livePerform\)\} \/>/);
     assert.match(layout, /LOVE_STAGE_SINGER\.x, LOVE_STAGE_SINGER\.z/);
     assert.match(singer, /performing/);

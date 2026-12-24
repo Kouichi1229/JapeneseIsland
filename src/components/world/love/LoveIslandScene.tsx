@@ -10,7 +10,10 @@ import type { LovePlayerProfile, LoveNpcId } from '../../../features/love/types'
 import type { LoveNpcSpec } from '../../../data/love/npcs';
 import { LOVE_NPC_BY_ID, loveNpcsForSchedule } from '../../../data/love/npcs';
 import { LOVE_BOTTLE_QUOTES } from '../../../data/love/island';
-import CharacterModel from '../CharacterModel';
+import {
+  loveCutscenePatrolNpcs,
+  loveCutsceneSingerId,
+} from '../../../features/love/selectors/loveCutsceneCast';
 import { SkyDome, type WorldTheme } from '../WorldScene';
 import { SceneResourceCleanup } from '../../../utils/threeResources';
 import { playUiClick } from '../../../utils/soundEffects';
@@ -22,9 +25,11 @@ import { LoveMarketZone, LoveStageZone } from './LoveZoneMarketStage';
 import LoveNpc from './LoveNpc';
 import LoveStageSinger from './LoveStageSinger';
 import LoveCutsceneCamera from './LoveCutsceneCamera';
+import LovePlayerActor from './LovePlayerActor';
 import {
   LOVE_SPAWN,
   getLoveGroundHeight,
+  loveCutscenePlacement,
   loveStageSingerSpec,
   loveZoneAt,
   resolveLoveWalk,
@@ -92,19 +97,29 @@ export default function LoveIslandScene({
   const reportedPosition = useRef({ x: Number.NaN, z: Number.NaN });
   const { camera, size } = useThree();
   const portrait = size.height > size.width;
-  const activeNpcs = useMemo(() => loveNpcsForSchedule(night ? 'night' : 'day')
-    .filter((npc) => npc.id !== heartCutscene?.npcId && npc.id !== livePerform?.npcId),
-  [heartCutscene?.npcId, livePerform?.npcId, night]);
+  const activeNpcs = useMemo(
+    () => loveCutscenePatrolNpcs(
+      loveNpcsForSchedule(night ? 'night' : 'day'),
+      heartCutscene?.npcId,
+      livePerform?.npcId,
+    ),
+    [heartCutscene?.npcId, livePerform?.npcId, night],
+  );
   const cutsceneSpec = useMemo<LoveNpcSpec | null>(() => {
     if (!heartCutscene) return null;
     const spec = LOVE_NPC_BY_ID.get(heartCutscene.npcId);
     if (!spec) return null;
+    // 站位一律經 getLoveGroundHeight + isLoveBlocked 驗證，避免 momo 落水或 shion 陷沙。
+    const placement = loveCutscenePlacement(heartCutscene.npcId);
+    const x = placement?.npc.x ?? heartCutscene.x;
+    const z = placement?.npc.z ?? heartCutscene.z;
     // 劇場角色不受晝夜班表限制，直接在約會地點面向玩家站立。
-    return { ...spec, position: [heartCutscene.x, heartCutscene.z], rotation: 0, stationary: true };
+    return { ...spec, position: [x, z], rotation: 0, stationary: true };
   }, [heartCutscene?.npcId, heartCutscene?.x, heartCutscene?.z]);
+  const singerId = loveCutsceneSingerId(livePerform?.npcId, heartCutscene?.npcId);
   const singerSpec = useMemo(
-    () => (livePerform ? loveStageSingerSpec(livePerform.npcId) : null),
-    [livePerform?.npcId],
+    () => (singerId ? loveStageSingerSpec(singerId as LoveNpcId) : null),
+    [singerId],
   );
   const npcPositionsRef = useRef<Record<string, { x: number; z: number }>>({});
   const wasCutscene = useRef(false);
@@ -373,26 +388,7 @@ export default function LoveIslandScene({
     {singerSpec && <LoveStageSinger npc={singerSpec} night={night} playerRef={actor} npcPositionsRef={npcPositionsRef}
       affectionLevel={npcLevels[singerSpec.id] ?? 1} playerProfile={playerProfile} />}
     {heartCutscene && <LoveCutsceneCamera target={heartCutscene} player={actor} direction={direction} moving={moving} portrait={portrait} />}
-    <Player actor={actor} moving={moving} direction={direction} appearance={appearance} cutsceneFacing={Boolean(heartCutscene)} />
+    <LovePlayerActor actor={actor} moving={moving} direction={direction} appearance={appearance} cutsceneFacing={Boolean(heartCutscene)} />
   </>;
 }
 
-function Player({ actor, moving, direction, appearance, cutsceneFacing = false }: {
-  actor: React.MutableRefObject<THREE.Vector3>;
-  moving: React.MutableRefObject<boolean>;
-  direction: React.MutableRefObject<number>;
-  appearance: CharacterAppearance;
-  cutsceneFacing?: boolean;
-}) {
-  const root = useRef<THREE.Group>(null);
-  const state = useRef({ moving: false });
-  useFrame(({ clock }) => {
-    if (!root.current) return;
-    const t = clock.elapsedTime;
-    state.current.moving = moving.current;
-    root.current.position.copy(actor.current);
-    root.current.position.y += moving.current ? Math.abs(Math.sin(t * 11)) * 0.04 : 0;
-    root.current.rotation.y = moving.current || cutsceneFacing ? direction.current : Math.sin(t * 0.35) * 0.12;
-  });
-  return <group ref={root}><CharacterModel appearance={appearance} stateRef={state} /></group>;
-}
