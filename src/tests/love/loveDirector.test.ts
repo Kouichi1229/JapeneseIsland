@@ -51,10 +51,11 @@ describe('劇本重播器 UI 與沙盒接線', () => {
     assert.match(PANEL, /QA DIRECTOR MODE/);
   });
 
-  it('HUD 的 🎬 按鈕可開啟面板，沙盒以 director.play 直接排入劇場', () => {
-    assert.match(HUD, /🎬 劇本重播器/);
-    assert.match(HUD, /setDirectorOpen\(true\)/);
-    assert.match(HUD, /<LoveDirectorPanel/);
+  it('左上角 HUD 不再有 🎬 劇本重播器，重播只從心動相簿卡片進入', () => {
+    assert.equal(/🎬 劇本重播器/.test(HUD), false);
+    assert.equal(/LoveDirectorPanel|setDirectorOpen/.test(HUD), false);
+    assert.match(HUD, /<LoveCgGalleryModal/);
+    assert.match(HUD, /onReplay=\{\(npcId, level\) => \{ setGalleryOpen\(false\); onPlayDirector\(npcId, level\); \}\}/);
     assert.match(SANDBOX, /const director = useLoveDirectorReplay\(\);/);
     assert.match(SANDBOX, /const event = director\.play\(npcId, level\);/);
     assert.match(SANDBOX, /loveCutscenePlacement\(npcId\)/);

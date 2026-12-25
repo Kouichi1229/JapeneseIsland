@@ -4,8 +4,9 @@
  * 🖼️ 心動相簿：《落櫻散華抄》風格的粉櫻和風紀念相簿。
  *
  * 頂部 6 位主角圓形頭像 → 下方 2×2 白框明信片 CG 網格 → 點擊已解鎖卡片進入
- * 全螢幕賞圖；右側「▶」可直接重播該場心動劇場。純顯示元件，解鎖狀態由
- * `features/love/hooks/useLoveCgUnlocked` 提供，重播交給沙盒的劇本重播器。
+ * 全螢幕賞圖；右側「▶」可直接重播該場心動劇場（含 Lv.2～Lv.5 CG 演出）。
+ * 純顯示元件，解鎖狀態由 `features/love/hooks/useLoveCgUnlocked` 提供，
+ * 重播交給沙盒的心動劇場引擎。
  */
 import { useState, type CSSProperties } from 'react';
 import {

@@ -63,9 +63,9 @@ export const LOVE_KEEPSAKES: LoveKeepsakeSpec[] = [
     nameEn: 'Little sun glass wind chime',
     slot: 'waist-right',
     slotZh: '腰間右側',
-    descZh: '風鈴工坊吹製的玻璃風鈴，移動時短冊會物理鐘擺搖晃。',
-    descEn: 'A glass chime blown at the workshop; its strip swings as you walk.',
-    accent: '#7fc7e8',
+    descZh: '風鈴工坊吹製的琥珀金小太陽玻璃風鈴，移動時淡金短冊會物理鐘擺搖晃。',
+    descEn: 'An amber-gold glass sun chime blown at the workshop; its pale-gold strip swings as you walk.',
+    accent: '#f7b733',
     unlockLevel: 5,
   },
   {

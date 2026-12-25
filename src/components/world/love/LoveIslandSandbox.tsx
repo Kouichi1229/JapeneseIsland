@@ -340,7 +340,6 @@ export default function LoveIslandSandbox({
       onToggleView={() => { playUiClick(); setViewMode(viewMode === 'god' ? 'follow' : 'god'); }}
       onOpenRadar={() => { playUiClick(); setRadarOpen(true); }}
       onOpenOmikuji={() => { playUiClick(); setOmikujiOpen(true); }}
-      onOpenDirector={() => playUiClick()}
       onPlayDirector={handleDirectorPlay}
       unlockedCgIds={cgs.unlockedIds}
       onEditProfile={() => { playLoveSe('dialogue_open'); setProfileModalOpen(true); }}

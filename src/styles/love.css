@@ -2006,7 +2006,7 @@
 }
 
 /* === 🖼️ 心動相簿（CG Gallery）：粉櫻和風紀念相簿 === */
-/* HUD 入口按鈕：與劇本重播器並排的粉色系按鈕與解鎖徽章。 */
+/* HUD 入口按鈕：粉色和風膠囊、原創櫻花拍立得 SVG 與解鎖徽章。 */
 .love-hud-gallery {
   border-color: #f3a9c8 !important;
   background: linear-gradient(135deg, #ffd9e8, #ffc0d8) !important;
@@ -2016,6 +2016,14 @@
   border-color: #f3a9c8 !important;
   background: linear-gradient(135deg, #7a3355, #5d2746) !important;
   color: #ffe1ee !important;
+}
+.love-hud-gallery-icon {
+  flex: none;
+  vertical-align: -3px;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .7));
+}
+.love-island-shell.theme-night .love-hud-gallery-icon {
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .3)) brightness(1.1);
 }
 .love-hud-gallery-badge {
   margin-left: 4px;

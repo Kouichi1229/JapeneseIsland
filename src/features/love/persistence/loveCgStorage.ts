@@ -2,12 +2,12 @@
  * 「心動相簿」CG 解鎖狀態的 LocalStorage 讀寫（獨立 key：`jli_love_unlocked_cgs_v1`）。
  *
  * 本檔是 CG 解鎖唯一直接接觸瀏覽器儲存體的模組；不匯入 React。
- * 讀取時會把舊存檔中「好感度已達 Lv.2」或「已看過 Lv.2 心動事件」的角色
- * 自動視為解鎖 `heart2` CG 並同步寫回，讓老玩家不必重刷也能在相簿回味。
+ * 讀取時會把舊存檔中「好感度已達該階段」或「已看過該階段心動事件」的角色
+ * 自動視為解鎖 Lv.2～Lv.5 對應 CG 並同步寫回，讓老玩家不必重刷也能在相簿回味。
  * 無痕模式／壞 JSON／quota 一律回退安全值，不拋出例外。
  */
 
-import { LOVE_CG_BY_ID, LOVE_CG_IDS, loveCgId } from '../../../data/love/loveCgs';
+import { LOVE_CG_BY_ID, LOVE_CG_HEART_LEVELS, LOVE_CG_IDS, loveCgId } from '../../../data/love/loveCgs';
 import { LOVE_NPC_IDS, type LoveCgSaveState, type LoveNpcId, type LoveSaveState } from '../types';
 import { readLoveState } from './loveStorage';
 
@@ -49,15 +49,21 @@ export function normalizeLoveCgSaveState(raw: unknown): LoveCgSaveState {
   return { version: 1, unlockedCgIds: normalizeUnlockedCgIds(source.unlockedCgIds) };
 }
 
-/** 從舊存檔推導「早該解鎖」的 Lv.2 CG：好感度達 Lv.2 或已看過 Lv.2 心動事件。 */
+/** 從舊存檔推導「早該解鎖」的 Lv.2～Lv.5 CG：好感度達標或已看過該階段心動事件。 */
 export function loveStateUnlockedCgIds(loveState: LoveSaveState | null | undefined): string[] {
   if (!loveState) return [];
-  return LOVE_NPC_IDS.filter((npcId: LoveNpcId) => {
+  const ids: string[] = [];
+  for (const npcId of LOVE_NPC_IDS as readonly LoveNpcId[]) {
     const npc = loveState.npcs?.[npcId];
-    if (!npc) return false;
+    if (!npc) continue;
     const viewed = npc.viewedHeartEventIds ?? [];
-    return npc.level >= 2 || viewed.includes(`${npcId}-heart-lv2`);
-  }).map((npcId) => loveCgId(npcId, 2));
+    for (const level of LOVE_CG_HEART_LEVELS) {
+      if (npc.level >= level || viewed.includes(`${npcId}-heart-lv${level}`)) {
+        ids.push(loveCgId(npcId, level));
+      }
+    }
+  }
+  return normalizeUnlockedCgIds(ids);
 }
 
 function mergeCgIds(primary: readonly string[], extra: readonly string[]): string[] {
@@ -77,7 +83,7 @@ function resolveStorage(storage: LoveCgStorageLike | null | undefined): LoveCgSt
 }
 
 /**
- * 讀取 CG 解鎖狀態，並把舊存檔已達成的 Lv.2 CG 自動補進來（會同步寫回）。
+ * 讀取 CG 解鎖狀態，並把舊存檔已達成的 Lv.2～Lv.5 CG 自動補進來（會同步寫回）。
  * 傳入 `loveState: null` 可停用自動同步，適合純讀取／單元測試。
  */
 export function readLoveCgSaveState(
