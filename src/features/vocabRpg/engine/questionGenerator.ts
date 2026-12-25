@@ -1,13 +1,12 @@
 /**
  * 出題器：把題庫轉成純日語題目（漢字→假名、假名→漢字、日語例句填空）。
  *
- * 題幹與選項一律是日語；繁中／英文釋義只透過 `meaningText()` 提供給答錯後的解析抽屜。
- * 假名→漢字題不再直接顯示中文直譯，改以「目標單字挖空的日文例句」當語境線索；
- * 沒有例句時才退回詞性標籤。
+ * 作答前一律不提供中文直譯提示；題幹與選項都是日語，釋義只出現在答題後的解析抽屜。
+ * 假名→漢字題以「不殘留正解漢字的挖空例句」當語境線索，無例句才退回詞性標籤；
+ * 例句填空題靠 `exampleDistractors` 的詞性＋語意雙軸過濾，確保沒有第二個選項填得通。
  * 全部為純函式，同一組輸入與 seed 會產生完全相同的題目與選項順序。
  */
 import { distractorCandidates } from '../../../data/vocabRpg/kanjiDistractors';
-import { semanticCategoryOf } from '../../../data/vocabRpg/semanticCategories';
 import type { VocabRpgWord } from '../../../data/vocabRpg/types';
 import { deterministicShuffle } from '../../quiz/engine/optionShuffler';
 import { OPTION_COUNT } from '../../../data/vocabRpg/constants';
@@ -17,7 +16,10 @@ import type {
   VocabQuestion,
   VocabQuestionKind,
 } from '../types';
-import { maskTargetWord, partOfSpeechOf } from './wordHints';
+import { maskTargetWord, contextBlankSentence, partOfSpeechOf } from './wordHints';
+import { pickExampleDistractors } from './exampleDistractors';
+
+export { exampleDistractorCandidates, pickExampleDistractors } from './exampleDistractors';
 
 export const STAGE_KIND_ROTATION: VocabQuestionKind[] = ['reading', 'example'];
 export const ADVANCED_KIND_ROTATION: VocabQuestionKind[] = ['reading', 'example', 'kanji_reverse'];
@@ -29,21 +31,6 @@ const HAN = /[\u3400-\u9fff]/;
 
 export function meaningText(word: VocabRpgWord, locale: VocabRpgLocaleCode): string {
   return locale === 'en' ? word.meaning.en : word.meaning.zh ?? word.meaning.en;
-}
-
-/** 提示與正解共用同一個日文表記（如「文化」→ 提示：文化）會直接破梗。 */
-function clueRevealsAnswer(word: VocabRpgWord, clue: string): boolean {
-  return clue === word.word || clue.includes(word.word);
-}
-
-/**
- * 例句填空的語意提示：中日同形詞（如「文化」）的釋義就是答案本身，
- * 顯示出來等於直接送分，因此回傳 undefined 隱藏提示膠囊；
- * 非同形詞（如「今日」→ 今天）維持顯示，協助辨識唯一正解。
- */
-export function exampleClue(word: VocabRpgWord, locale: VocabRpgLocaleCode): string | undefined {
-  const clue = meaningText(word, locale);
-  return clueRevealsAnswer(word, clue) ? undefined : clue;
 }
 
 /** 例句填空：完整日語句子挖空，選項填入日語單字。 */
@@ -72,36 +59,6 @@ function optionTextFor(word: VocabRpgWord, kind: VocabQuestionKind): string {
   return kind === 'reading' ? word.reading : word.word;
 }
 
-function stableOffset(seed: string, length: number): number {
-  let hash = 0;
-  for (let index = 0; index < seed.length; index += 1) {
-    hash = (hash * 31 + seed.charCodeAt(index)) % 1000003;
-  }
-  return hash % length;
-}
-
-function rotated<T>(list: readonly T[], seed: string): T[] {
-  if (list.length === 0) return [];
-  const offset = stableOffset(seed, list.length);
-  return [...list.slice(offset), ...list.slice(0, offset)];
-}
-
-/**
- * 例句填空專用誘答：只取不同語意類別的單字（時間詞題目絕不混入其他時間詞），
- * 讓錯誤選項放進句子裡明顯不合邏輯，全場只剩提示膠囊指向的唯一正解。
- */
-export function exampleDistractorCandidates(
-  word: VocabRpgWord,
-  pool: readonly VocabRpgWord[],
-): VocabRpgWord[] {
-  const answerCategory = semanticCategoryOf(word);
-  const others = pool.filter((candidate) => candidate.id !== word.id);
-  const crossCategory = others.filter((candidate) => semanticCategoryOf(candidate) !== answerCategory);
-  if (crossCategory.length >= OPTION_COUNT - 1) return rotated(crossCategory, word.id);
-  const sameCategory = others.filter((candidate) => !crossCategory.includes(candidate));
-  return rotated([...crossCategory, ...sameCategory], word.id);
-}
-
 /**
  * 假名→漢字題的同音異義雙胞胎（如 かわ → 河／川 英文釋義都是 river）無法用提示區隔，
  * 必須排除，否則會出現兩個正解；比對中英釋義可確保切換語系後選項完全一致。
@@ -119,9 +76,11 @@ export function buildOptions(
   pool: readonly VocabRpgWord[],
 ): { options: string[]; answer: string } {
   const answer = optionTextFor(word, kind);
-  const candidates = kind === 'example'
-    ? exampleDistractorCandidates(word, pool)
-    : distractorCandidates(word, pool);
+  if (kind === 'example') {
+    const picked = pickExampleDistractors(word, pool).map((candidate) => candidate.word);
+    return { options: [answer, ...picked], answer };
+  }
+  const candidates = distractorCandidates(word, pool);
   const picked: string[] = [];
   for (const candidate of candidates) {
     const text = optionTextFor(candidate, kind);
@@ -211,17 +170,14 @@ export function generateQuestions({
     const { options, answer } = buildOptions(word, kind, pool);
     const shuffled = deterministicShuffle(options, `${seed}:${index}:${word.id}`);
     const sentence = kind === 'example' ? blankSentence(word) ?? undefined : undefined;
-    // 假名→漢字題的線索是「目標單字已挖空的例句」：中文直譯會讓中文母語者
-    // 直接對照漢字秒選，因此預設不顯示；沒有例句才退回詞性標籤。
-    const contextSentence = kind === 'kanji_reverse' ? blankSentence(word) ?? undefined : undefined;
+    // 假名→漢字題只給「不殘留正解漢字」的挖空例句；任何中文直譯都不顯示。
+    const contextSentence = kind === 'kanji_reverse' ? contextBlankSentence(word) ?? undefined : undefined;
     const pos = kind === 'kanji_reverse' && !contextSentence ? partOfSpeechOf(word) : undefined;
     const prompt = kind === 'example'
       ? sentence ?? word.word
       : kind === 'kanji_reverse'
         ? word.reading
         : word.word;
-    // 例句填空題保留語意提示（同形詞會破梗時隱藏）；逆向選字題一律不給釋義。
-    const clue = kind === 'example' ? exampleClue(word, locale) : undefined;
     return {
       id: `${stage.id}-q${index + 1}`,
       kind,
@@ -230,7 +186,6 @@ export function generateQuestions({
       sentence,
       contextSentence,
       pos,
-      clue,
       options: shuffled,
       answer,
       answerIndex: shuffled.indexOf(answer),

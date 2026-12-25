@@ -57,8 +57,20 @@ const HAND_FONT = [
   'cursive',
 ];
 
+const WAFU_SERIF = [
+  'Shippori Mincho',
+  'var(--font-goshuin)',
+  'Noto Serif JP',
+  'Noto Serif TC',
+  'Yu Mincho',
+  'Hiragino Mincho ProN',
+  'Songti TC',
+  'Noto Serif CJK TC',
+  'serif',
+];
+
 export default {
   content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
-  theme: { extend: { fontFamily: { sans: CJK_SANS, tc: CJK_SANS, jp: JP_SANS, hand: HAND_FONT } } },
+  theme: { extend: { fontFamily: { sans: CJK_SANS, tc: CJK_SANS, jp: JP_SANS, hand: HAND_FONT, serif: WAFU_SERIF } } },
   plugins: [],
 } satisfies Config;

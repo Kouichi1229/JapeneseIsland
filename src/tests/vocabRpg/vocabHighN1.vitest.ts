@@ -12,6 +12,7 @@ import type { VocabRpgWord } from '../../data/vocabRpg/types';
 import { blankSentence, generateQuestions } from '../../utils/vocabRpg/questionGenerator';
 
 const KANA_ONLY = /^[\u3040-\u30ff\u30fc]+$/;
+const KANJI = /[\u3400-\u9fff]/;
 const HAN = /[\u3400-\u9fff]/;
 const CJK_PUNCT = /[、。「」『』（）：；！？]/;
 
@@ -147,9 +148,16 @@ describe('N1 出題品質', () => {
       expect(question.kind).toBe('kanji_reverse');
       expect(question.timeLimitMs).toBe(7000);
       expect(question.prompt).toMatch(KANA_ONLY);
-      expect(question.clue, question.prompt).toBeUndefined();
-      expect(question.contextSentence, question.prompt).toContain('（　）');
-      expect(question.contextSentence, question.prompt).not.toContain(question.answer);
+      expect(question).not.toHaveProperty('clue');
+      if (question.contextSentence) {
+        expect(question.contextSentence, question.prompt).toContain('（　）');
+        expect(question.contextSentence, question.prompt).not.toContain(question.answer);
+        for (const char of [...question.answer].filter((entry) => KANJI.test(entry))) {
+          expect(question.contextSentence.includes(char), question.prompt).toBe(false);
+        }
+      } else {
+        expect(question.pos, question.prompt).toBeTruthy();
+      }
       const answer = VOCAB_HIGH_N1.find((word) => word.id === question.wordId)!;
       const traps = question.options.filter((option) => option !== question.answer
         && VOCAB_HIGH_N1.some((word) => word.word === option && word.reading === answer.reading));

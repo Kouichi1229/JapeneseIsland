@@ -56,7 +56,7 @@ export const ChapterMapView: React.FC<ChapterMapViewProps> = ({
       <BattleZoneTabs t={t} zone={zone} onChange={onZoneChange} />
 
       <div className="vrpg-map-hero">
-        <IslandOverviewCanvas theme={theme} />
+        <IslandOverviewCanvas theme={theme} chapterId={chapterId} />
         <p className="vrpg-map-hero-note">{t(zoneDef.chapterDescKey)}</p>
       </div>
 

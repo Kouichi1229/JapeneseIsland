@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BattleStage } from './BattleStage';
+import { BattleTopBar } from './BattleTopBar';
 import { OptionsGrid } from './OptionsGrid';
 import { QuestionCard } from './QuestionCard';
 import { ResultSheet } from './ResultSheet';
@@ -213,14 +214,13 @@ export const BattleView: React.FC<BattleViewProps> = ({
 
   return (
     <div className="vrpg-battle mx-auto w-full max-w-full overflow-x-hidden md:max-w-4xl" data-stage={stage.kind}>
-      <header className="vrpg-topbar">
-        <button type="button" onClick={retreat}>{t('vrpg.battle.retreat')}</button>
-        <span>{t('vrpg.battle.stageProgress', battle.progress)}</span>
-        <span className={reachedFever ? 'vrpg-fever' : 'vrpg-combo'}>
-          {reachedFever ? t('vrpg.battle.fever') : t('vrpg.battle.combo', { count: state.combo })}
-        </span>
-        <span aria-hidden="true">{enemyName}</span>
-      </header>
+      <BattleTopBar
+        t={t}
+        progress={battle.progress}
+        combo={state.combo}
+        reachedFever={reachedFever}
+        onRetreat={retreat}
+      />
 
       {blindTest ? (
         <p className="vrpg-blind-test" role="note">{t('vrpg.battle.blindTest')}</p>

@@ -71,6 +71,8 @@ describe('3D 單字冒險島浮空島（IslandHero3D）', () => {
   it('柔和投影與暖金主光＋天藍半球補光', () => {
     const canvas = read('src/components/vocabRpg/IslandOverviewCanvas.tsx');
     expect(canvas).toContain('createIslandHero3D');
+    expect(canvas).toContain('chapterIslandThemeOf');
+    expect(read('src/components/vocabRpg/art/islandHero/chapterIslandThemes.ts')).toContain('#BFDBFE');
     // 柔和陰影由共用 IslandCanvas 的 standard profile 統一開啟（PCFSoftShadowMap）。
     expect(canvas).toContain('<IslandCanvas');
     expect(canvas).toContain('profile="rpg"');
@@ -78,7 +80,6 @@ describe('3D 單字冒險島浮空島（IslandHero3D）', () => {
     expect(settings).toContain("shadowMapType: mobile ? 'pcf' : 'pcf-soft'");
     expect(read('src/components/world/shared/IslandCanvas.tsx')).toContain('THREE.PCFSoftShadowMap');
     expect(canvas).toContain('hemisphereLight');
-    expect(canvas).toContain('#BFDBFE');
     expect(canvas).toContain('castShadow');
     expect(canvas).toContain('shadow-mapSize');
   });

@@ -8,5 +8,7 @@
 :root{
   --font-tc:'JLI TC Hei Hint','JLI TC Hei Glyph','Noto Sans TC',var(--font-noto-tc),'PingFang TC','Microsoft JhengHei','Hiragino Sans TC','Noto Sans CJK TC','Source Han Sans TC','Hiragino Sans','Yu Gothic',system-ui,Arial,sans-serif;
   --font-jp:'Noto Sans JP','Hiragino Kaku Gothic ProN','Hiragino Sans','Yu Gothic','Noto Sans CJK JP','Noto Sans CJK TC','Noto Sans TC',var(--font-noto-tc),system-ui,Arial,sans-serif;
+  /* 和風明朝體：御朱印與妖怪討伐銘牌共用 Shippori Mincho，缺少時退回系統明朝體。 */
+  --font-serif:'Shippori Mincho',var(--font-goshuin),'Noto Serif JP','Noto Serif TC','Yu Mincho','Hiragino Mincho ProN','Songti TC','Noto Serif CJK TC',serif;
   --font-sans:var(--font-tc);
 }

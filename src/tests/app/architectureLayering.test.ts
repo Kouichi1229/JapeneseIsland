@@ -227,3 +227,45 @@ describe('PR4 四層架構清理守則', () => {
     assert.deepEqual(contract, component);
   });
 });
+
+/** 本章（單字冒險島出題純淨度、和風 HUD、三章浮空島）新增或改寫的檔案。 */
+const VOCAB_RPG_UI_FILES = [
+  'src/components/vocabRpg/BattleTopBar.tsx',
+  'src/components/vocabRpg/BattleView.tsx',
+  'src/components/vocabRpg/HpBars.tsx',
+  'src/components/vocabRpg/QuestionCard.tsx',
+  'src/components/vocabRpg/ChapterMapView.tsx',
+  'src/components/vocabRpg/art/IslandHero3D.ts',
+  'src/components/vocabRpg/art/SceneAtmosphere3D.ts',
+  'src/components/vocabRpg/art/islandHero/chapterIslandThemes.ts',
+  'src/components/vocabRpg/art/islandHero/autumnCapitalIsland3D.ts',
+  'src/components/vocabRpg/art/islandHero/divineRealmIsland3D.ts',
+  'src/features/vocabRpg/engine/exampleDistractors.ts',
+  'src/features/vocabRpg/engine/questionGenerator.ts',
+  'src/features/vocabRpg/engine/wordHints.ts',
+];
+
+describe('單字冒險島 UI 與出題引擎分層守則', () => {
+  it('本章所有檔案都在 400 行以內', () => {
+    const over = VOCAB_RPG_UI_FILES.map((path) => ({ path, lines: lineCount(path) }))
+      .filter((entry) => entry.lines > 400);
+    assert.deepEqual(over, []);
+  });
+
+  it('出題與干擾項邏輯留在 features/vocabRpg/engine，且不反向依賴 components', () => {
+    const engine = walk(join(ROOT, 'src/features/vocabRpg/engine'))
+      .filter((path) => /\.ts$/.test(path));
+    assert.ok(engine.some((path) => path.endsWith('exampleDistractors.ts')));
+    const offenders = engine.filter((path) => {
+      const code = stripComments(readFileSync(path, 'utf8'));
+      return /from\s+['"][^'"]*components\//.test(code);
+    });
+    assert.deepEqual(offenders, []);
+  });
+
+  it('3D 島嶼元件不直接寫 localStorage', () => {
+    const islandFiles = VOCAB_RPG_UI_FILES.filter((path) => /Island|Scene/.test(path));
+    const offenders = islandFiles.filter((path) => /localStorage/.test(stripComments(readFileSync(join(ROOT, path), 'utf8'))));
+    assert.deepEqual(offenders, []);
+  });
+});

@@ -69,18 +69,29 @@ function visibleText(html: string): string {
 }
 
 describe('同音字辨析：不再用中文直譯破題', () => {
-  it('全題庫假名→漢字題都沒有中文釋義提示，只給挖空例句', () => {
+  it('全題庫假名→漢字題都沒有中文釋義提示，語境例句必為不洩漏正解的挖空句', () => {
     const questions = allQuestions().filter((question) => question.kind === 'kanji_reverse');
     expect(questions.length).toBeGreaterThan(0);
+    let withContext = 0;
     for (const question of questions) {
-      expect(question.clue, question.prompt).toBeUndefined();
-      expect(question.contextSentence, question.prompt).toBeTruthy();
+      expect(question).not.toHaveProperty('clue');
+      if (!question.contextSentence) {
+        expect(question.pos, question.prompt).toBeTruthy();
+        continue;
+      }
+      withContext += 1;
       expect(question.contextSentence, question.prompt).toContain(BLANK_MARK);
+      // 挖空後若還殘留任何正解漢字（例如「大学の学生」），等於直接送分。
+      for (const char of [...question.answer].filter((entry) => HAN.test(entry))) {
+        expect(question.contextSentence.includes(char), `${question.answer} → ${question.contextSentence}`).toBe(false);
+      }
     }
+    expect(withContext).toBeGreaterThan(questions.length / 2);
   });
 
-  it('題目例句完全等於「原例句把所有目標單字挖空」的結果', () => {
+  it('有語境例句的題目，例句就是「原例句把所有目標單字挖空」的結果', () => {
     for (const question of allQuestions().filter((entry) => entry.kind === 'kanji_reverse')) {
+      if (!question.contextSentence) continue;
       const word = wordOfBank(question.wordId);
       const expected = word.example?.ja.split(word.word).join(BLANK_MARK);
       expect(question.contextSentence, question.prompt).toBe(expected);
@@ -104,8 +115,8 @@ describe('同音字辨析：不再用中文直譯破題', () => {
       expect(leftQuestion.contextSentence).not.toBe(rightQuestion.contextSentence);
       expect(leftQuestion.contextSentence).not.toContain(left);
       expect(rightQuestion.contextSentence).not.toContain(right);
-      expect(leftQuestion.clue).toBeUndefined();
-      expect(rightQuestion.clue).toBeUndefined();
+      expect(leftQuestion).not.toHaveProperty('clue');
+      expect(rightQuestion).not.toHaveProperty('clue');
     }
   });
 
@@ -140,7 +151,7 @@ describe('例句挖空遮罩', () => {
     const question = kanjiQuestionOf(desk, 'zh', VOCAB_LOW_CH1);
     expect(question.kind).toBe('kanji_reverse');
     expect(question.contextSentence).toBeUndefined();
-    expect(question.clue).toBeUndefined();
+    expect(question).not.toHaveProperty('clue');
     expect(question.pos).toBe('noun');
     const html = renderToStaticMarkup(React.createElement(QuestionCard, { t: zhT, question }));
     expect(html).toContain('[名詞]');
@@ -243,8 +254,8 @@ describe('答題後完整解析卡片', () => {
   });
 });
 
-describe('例句題提示不受影響', () => {
-  it('例句填空題仍保留非同形詞的語意提示', () => {
+describe('例句填空題不再提供語意提示', () => {
+  it('例句填空題沒有 clue 欄位，畫面上也不會出現任何提示文案', () => {
     const [question] = generateQuestions({
       stage: CHAPTER_1_STAGES[0],
       pool: VOCAB_LOW_CH1,
@@ -254,7 +265,10 @@ describe('例句題提示不受影響', () => {
       kindOverride: ['example'],
     });
     expect(question.kind).toBe('example');
-    expect(question.clue).toBe('今天');
+    expect(question).not.toHaveProperty('clue');
     expect(question.contextSentence).toBeUndefined();
+    const html = renderToStaticMarkup(React.createElement(QuestionCard, { t: zhT, question }));
+    expect(html).not.toContain('提示：');
+    expect(html).not.toContain('今天');
   });
 });

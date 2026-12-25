@@ -50,8 +50,6 @@ export interface VocabQuestion {
   contextSentence?: string;
   /** 沒有例句可挖空時的輔助詞性標籤（如 [他動詞]、[名詞]）。 */
   pos?: VocabWordPos;
-  /** 例句填空題的語意提示，僅在同形詞不會洩漏答案時顯示。 */
-  clue?: string;
   options: string[];
   answer: string;
   answerIndex: number;
