@@ -1610,10 +1610,11 @@
 
 /* ── 夜海星光舞台：星光 Live 卡拉 OK 歌詞條 ───────────────────────────── */
 
+/* 固定在畫面正下方、水平置中，並以 env() 預留手機安全區域（pb-safe）。 */
 .love-karaoke {
   position: fixed;
   left: 50%;
-  bottom: max(16px, env(safe-area-inset-bottom));
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   z-index: 110;
   width: min(940px, calc(100vw - 22px));
@@ -1628,16 +1629,6 @@
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   color: #f7ecff;
   pointer-events: auto;
-}
-
-/* 心動劇場進行中：縮成 Letterbox 下方的迷你歌詞條，不與對話框搶位置。 */
-.love-karaoke.is-compact {
-  bottom: auto;
-  top: calc(8vh + 8px);
-  z-index: 130;
-  width: min(720px, calc(100vw - 22px));
-  padding: 8px 14px 10px;
-  border-radius: 16px;
 }
 
 .love-karaoke-head {
@@ -1845,15 +1836,13 @@
 }
 
 @media (max-width: 767px) {
-  .love-karaoke { bottom: max(10px, env(safe-area-inset-bottom)); padding: 9px 13px 10px; border-radius: 18px; }
-  .love-karaoke.is-compact { top: calc(6vh + 6px); }
+  .love-karaoke { bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); padding: 9px 13px 10px; border-radius: 18px; }
   .love-karaoke-next { display: none; }
   .love-karaoke-actions { margin-top: 8px; }
   .love-karaoke-cheer, .love-karaoke-close { flex: 1 1 0; justify-content: center; min-height: 34px; padding: 6px 10px; font-size: 11px; }
 }
 
 @media (max-height: 520px) {
-  .love-karaoke.is-compact { top: calc(6vh + 4px); }
   .love-karaoke-line { font-size: clamp(14px, 2.4vw, 20px); }
 }
 

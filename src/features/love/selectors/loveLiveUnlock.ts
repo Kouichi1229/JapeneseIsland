@@ -19,3 +19,12 @@ export function isReinaLiveUnlocked(state: LoveSaveState): boolean {
   if (isLoveKeepsakeUnlocked(state, 'reina')) return true;
   return loveViewedHeartEventIds(state, 'reina').includes(REINA_LIVE_UNLOCK_EVENT_ID);
 }
+
+/**
+ * 是否為「劇場完全結束後自動開唱」的解鎖事件。
+ * 只有 Reina 的 Lv.5 告白劇場會無縫接上《夜海のスターライト》，
+ * 劇場播放期間一律不得開唱。
+ */
+export function isReinaLiveUnlockEvent(npcId: string, level: number): boolean {
+  return npcId === 'reina' && level === 5;
+}

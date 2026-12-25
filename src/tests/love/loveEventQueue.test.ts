@@ -105,7 +105,7 @@ describe('定情信物彈窗與心動劇場事件佇列互斥', () => {
   });
 
   it('Live 演出同樣被事件佇列互斥：祝賀彈窗或前景開啟時不得開唱', () => {
-    assert.match(LIVE_STAGE_HOOK, /if \(keepsakeOpen\) return;/);
+    assert.match(LIVE_STAGE_HOOK, /if \(keepsakeOpen \|\| heartEventOpen\) return;/);
     assert.match(LIVE_STAGE_HOOK, /if \(!night \|\| stagePlayed\.current \|\| active \|\| keepsakeOpen \|\| blocked\) return;/);
     assert.match(LIVE_STAGE_HOOK, /if \(keepsakeOpen\) stop\(\);/);
   });

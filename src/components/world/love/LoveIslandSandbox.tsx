@@ -104,8 +104,7 @@ export default function LoveIslandSandbox({
     keepsakeOpen,
     blocked: foregroundOpen,
     state: love.state,
-    heartEventNpcId: activeHeartEvent?.npcId ?? null,
-    heartEventLevel: activeHeartEvent?.level ?? 0,
+    heartEventOpen: Boolean(activeHeartEvent),
     onStarted: () => setNotice(t('レイナ站上麥克風前，星光 Live 開始！')),
     onLocked: () => setNotice(t(LOVE_LIVE_LOCK_HINT)),
   });
@@ -113,7 +112,7 @@ export default function LoveIslandSandbox({
     keepsakeRewardOpen: keepsakeOpen,
     heartEventOpen: Boolean(activeHeartEvent),
     dialogOpen: Boolean(selectedNpc),
-    liveShowOpen: live.active,
+    liveShowOpen: live.active || live.pendingEncore,
     radarOpen,
     omikujiOpen,
     bottleOpen: bottleIndex !== null,
@@ -252,6 +251,8 @@ export default function LoveIslandSandbox({
     // 導演模式結束只返回探索位置；好感度、已觀看紀錄與信物全部保持原狀。
     if (!director.activeRef.current) {
       love.markHeartEventViewed(event.npcId, event.id);
+      // 劇場完全關閉後才排入主題曲；Lv.5 解鎖演出會在這裡無縫接上星光 Live。
+      live.afterHeartEvent(event);
       // Lv.5 告白事件結束：正式解鎖定情信物，並跳出「獲得定情信物」祝賀彈窗。
       if (event.rewardKeepsake && love.unlockKeepsake(event.rewardKeepsake)) {
         setKeepsakeReward(event.rewardKeepsake);
@@ -261,7 +262,7 @@ export default function LoveIslandSandbox({
     onSetTheme(heartRestoreRef.current.theme);
     handleTeleport(heartRestoreRef.current.x, heartRestoreRef.current.z, t('返回探索位置'));
     setActiveHeartEvent(null);
-  }, [activeHeartEvent, director, handleTeleport, love, onSetTheme, t]);
+  }, [activeHeartEvent, director, handleTeleport, live, love, onSetTheme, t]);
 
   /** 對話視窗點歌：關閉對話後直接切到星光 Live 模式。 */
   const handleDialogLive = useCallback(() => {
