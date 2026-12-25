@@ -3,12 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CharacterAppearance, UserProgress } from '../../../types';
 import type { EmaWish, GoshuinRecord, OmikujiTie } from '../../culture/types';
-import { LOVE_UPDATED_EVENT, writeLoveState } from '../../love/persistence/loveStorage';
-import { attachLoveState, splitLoveState } from '../../love/persistence/loveSaveAdapter';
 import type { LoveNpcId } from '../../love/types';
-import { attachOkinawaState, splitOkinawaState } from '../../okinawa/adapters/saveCodeAdapter';
-import { OKINAWA_UPDATED_EVENT } from '../../okinawa/constants';
-import { writeOkinawaState } from '../../okinawa/persistence/okinawaStorage';
 import { PROGRESS_UPDATED_EVENT } from '../constants';
 import {
   createDefaultProgress,
@@ -16,6 +11,7 @@ import {
   encodeSaveCode,
   normalizeProgress,
 } from '../persistence/progressMigration';
+import { attachAllModuleStates, persistSplitModuleStates, splitAllModuleStates } from '../persistence/saveCodeBundle';
 import {
   clearDevSnapshot,
   hasDevSnapshot,
@@ -281,26 +277,15 @@ export function useProgress() {
 
   const importProgress = useCallback((jsonOrCode: string) => {
     const parsed = decodeSaveCode(jsonOrCode) as Record<string, unknown>;
-    const { rest, okinawa } = splitOkinawaState(parsed);
-    const { rest: progressRest, love } = splitLoveState(rest);
-    save(() => normalizeProgress(progressRest as Partial<UserProgress>));
-    // 沖繩旅行島與戀愛心動島狀態各自存在獨立 key；匯入時拆回自己的存檔。
-    if (okinawa) {
-      writeOkinawaState(okinawa);
-      window.dispatchEvent(new Event(OKINAWA_UPDATED_EVENT));
-    }
-    if (love) {
-      writeLoveState(love);
-      window.dispatchEvent(new Event(LOVE_UPDATED_EVENT));
-    }
+    const states = splitAllModuleStates(parsed);
+    save(() => normalizeProgress(states.rest as Partial<UserProgress>));
+    // 各領域狀態存在獨立 key；缺欄位的舊存檔碼不會覆蓋本機既有資料。
+    persistSplitModuleStates(states);
   }, [save]);
 
   const exportProgress = useCallback(() => JSON.stringify(progress, null, 2), [progress]);
-  // JLI1- 存檔碼附上沖繩島與戀愛心動島的狀態；jli-progress 本身結構不變。
-  const exportSaveCode = useCallback(
-    () => encodeSaveCode(attachLoveState(attachOkinawaState(progress))),
-    [progress],
-  );
+  // JLI1- 存檔碼附上各獨立模組狀態；jli-progress 本身結構不變。
+  const exportSaveCode = useCallback(() => encodeSaveCode(attachAllModuleStates(progress)), [progress]);
   const clearLastUnlocked = useCallback(() => setLastUnlocked(null), []);
 
   return {

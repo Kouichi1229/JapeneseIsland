@@ -31,6 +31,7 @@ AGENTS.md — JapeneseIsland（太陽島ポカポカ）開發與架構規範
 2. 存檔與資料向下相容（最高安全紅線）：
 	• 嚴禁隨意更改既有的 LocalStorage Key（如 jli-progress、jli-character、jli-daily-treasure:、jli-canal-yatai-tastings 等）。
 	• 擴充存檔欄位時，必須在 src/features/progress/persistence/progressMigration.ts 補上預設值與舊版資料相容處理，確保既有玩家的金幣、進度、換裝、御朱印與 JLI1- 存檔碼 100% 正常讀取。
+	• 領域存檔擴充採 **Adapter 模式**：已獨立存於專屬 key 的模組（jli-okinawa、jli-love-island、love_island_player_profile、jli-culture-progress、jli_vocab_rpg_v1 等），應在各自的 features/<領域>/adapters（或 persistence）建立 `attachXxxState`／`splitXxxState` 純函式 adapter，再由 src/features/progress/persistence/saveCodeBundle.ts 統一掛進 `useProgress` 的匯出／匯入流程。嚴禁把這些選填欄位寫進 `jli-progress` 核心結構；`JLI1-` 包裝層缺少欄位的舊存檔碼必須維持本機既有資料不覆蓋，壞資料必須經對應 migration／sanitizer 回到安全預設值。
 3. Three.js / React Three Fiber 效能與資源安全：
 	• 拆分或新增 3D 場景時，必須確保 dispose() 正確釋放動態建立的幾何與材質，同時嚴禁誤釋放模組層級的共用材質（如 WORLD_SHARED_MATERIALS）。
 	• 注意手機版 WebGL 效能與 RWD 橫直向操作體驗。

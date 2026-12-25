@@ -6,15 +6,23 @@
  * 舊存檔沒有 `love` 欄位時回傳 `null`，維持完全向下相容。
  */
 
-import { normalizeLoveState, readLoveState } from './loveStorage';
+import {
+  getLoveBrowserStorage,
+  normalizeLoveState,
+  readLoveState,
+  type LoveStorageLike,
+} from './loveStorage';
 import type { LoveSaveState } from '../types';
 
 export interface LoveSavePayload {
   love?: LoveSaveState;
 }
 
-export function attachLoveState<T extends object>(payload: T): T & { love: LoveSaveState } {
-  return { ...payload, love: readLoveState() };
+export function attachLoveState<T extends object>(
+  payload: T,
+  storage: LoveStorageLike | null | undefined = getLoveBrowserStorage(),
+): T & { love: LoveSaveState } {
+  return { ...payload, love: readLoveState(storage) };
 }
 
 export function splitLoveState(parsed: unknown): { rest: Record<string, unknown>; love: LoveSaveState | null } {
