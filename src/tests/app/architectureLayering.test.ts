@@ -349,3 +349,59 @@ describe('沖繩石獅子門柱與竹富島沙灘分層守則', () => {
     assert.equal(/TERRACE_ARC_FROM|function inTerraceGap/.test(coastPath), false);
   });
 });
+
+/** 心動相簿（CG Gallery）與 Lv.2 CG 演出：本次動到與新增的檔案。 */
+const LOVE_CG_FILES = [
+  'src/data/love/loveCgs.ts',
+  'src/features/love/types.ts',
+  'src/features/love/persistence/loveCgStorage.ts',
+  'src/features/love/persistence/loveCgSaveAdapter.ts',
+  'src/features/love/hooks/useLoveCgUnlocked.ts',
+  'src/features/progress/persistence/saveCodeBundle.ts',
+  'src/components/world/love/LoveCgGalleryModal.tsx',
+  'src/components/world/love/LoveCgCard.tsx',
+  'src/components/world/love/LoveCgLightbox.tsx',
+  'src/components/world/love/LoveCgAvatar.tsx',
+  'src/components/world/love/LoveCutsceneCgStage.tsx',
+  'src/components/world/love/HeartEventCutscene.tsx',
+  'src/components/world/love/LoveHud.tsx',
+  'src/components/world/love/LoveIslandChrome.tsx',
+  'src/components/world/love/LoveIslandEventLayer.tsx',
+  'src/components/world/love/LoveIslandSandbox.tsx',
+  'src/tests/love/loveCgStorage.test.ts',
+];
+
+describe('心動相簿與 CG 演出分層守則', () => {
+  it('本次新增與修改的檔案全部在 400 行以內', () => {
+    const over = LOVE_CG_FILES
+      .map((path) => ({ path, lines: lineCount(path) }))
+      .filter((entry) => entry.lines > 400);
+    assert.deepEqual(over, []);
+  });
+
+  it('CG 清單留在 data/love，且不引入 React／瀏覽器 API／Three.js', () => {
+    const code = stripComments(readFileSync(join(ROOT, 'src/data/love/loveCgs.ts'), 'utf8'));
+    assert.equal(/from\s+['"]react['"]|@react-three|from\s+['"]three['"]/.test(code), false);
+    assert.equal(/localStorage|window\./.test(code), false);
+    assert.ok(/export const LOVE_CGS/.test(code));
+  });
+
+  it('CG 解鎖持久化與 adapter 不反向依賴 components，也不讓元件直接碰 localStorage', () => {
+    const storageCode = stripComments(readFileSync(join(ROOT, 'src/features/love/persistence/loveCgStorage.ts'), 'utf8'));
+    const adapterCode = stripComments(readFileSync(join(ROOT, 'src/features/love/persistence/loveCgSaveAdapter.ts'), 'utf8'));
+    assert.equal(/from\s+['"][^'"]*components\//.test(storageCode), false);
+    assert.equal(/from\s+['"][^'"]*components\//.test(adapterCode), false);
+    assert.ok(/jli_love_unlocked_cgs_v1/.test(storageCode));
+
+    const offenders = LOVE_CG_FILES
+      .filter((path) => path.startsWith('src/components/'))
+      .filter((path) => /localStorage/.test(stripComments(readFileSync(join(ROOT, path), 'utf8'))));
+    assert.deepEqual(offenders, []);
+  });
+
+  it('CG adapter 已掛進 JLI1- 存檔碼標準流程', () => {
+    const code = stripComments(readFileSync(join(ROOT, 'src/features/progress/persistence/saveCodeBundle.ts'), 'utf8'));
+    assert.ok(/splitLoveCgState|attachLoveCgState|writeLoveCgState/.test(code));
+    assert.equal(/localStorage/.test(code), false);
+  });
+});

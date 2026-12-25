@@ -2004,3 +2004,504 @@
   font-weight: 800;
   line-height: 1.5;
 }
+
+/* === 🖼️ 心動相簿（CG Gallery）：粉櫻和風紀念相簿 === */
+/* HUD 入口按鈕：與劇本重播器並排的粉色系按鈕與解鎖徽章。 */
+.love-hud-gallery {
+  border-color: #f3a9c8 !important;
+  background: linear-gradient(135deg, #ffd9e8, #ffc0d8) !important;
+  color: #7a2f4a !important;
+}
+.love-island-shell.theme-night .love-hud-gallery {
+  border-color: #f3a9c8 !important;
+  background: linear-gradient(135deg, #7a3355, #5d2746) !important;
+  color: #ffe1ee !important;
+}
+.love-hud-gallery-badge {
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #d4568a;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.love-cg-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: rgba(64, 28, 46, .55);
+  backdrop-filter: blur(7px) saturate(1.1);
+  -webkit-backdrop-filter: blur(7px) saturate(1.1);
+}
+
+.love-cg-gallery {
+  position: relative;
+  width: min(980px, 100%);
+  max-height: min(92vh, 860px);
+  overflow: hidden auto;
+  padding: 0 0 16px;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, .7);
+  background: linear-gradient(165deg, #fff0f5 0%, #fce4ec 58%, #fbe0ea 100%);
+  box-shadow: 0 28px 80px rgba(94, 38, 62, .42), inset 0 0 60px rgba(255, 255, 255, .55);
+  color: #6b3b4e;
+  font-family: var(--font-jp);
+}
+
+/* 飄落櫻花花瓣：固定位置陣列，由元件端提供延遲與尺寸。 */
+.love-cg-petals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.love-cg-petal {
+  position: absolute;
+  border-radius: 60% 0 60% 0;
+  background: linear-gradient(140deg, #ffd3e2, #f8a8c6);
+  opacity: .55;
+  animation-name: love-cg-petal-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes love-cg-petal-fall {
+  0% { transform: translate3d(0, -18px, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: .6; }
+  100% { transform: translate3d(-26px, 64vh, 0) rotate(220deg); opacity: 0; }
+}
+
+.love-cg-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: linear-gradient(120deg, #f9c6da 0%, #f5b0cd 50%, #f6c3d8 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, .75);
+  box-shadow: 0 6px 18px rgba(196, 100, 140, .18);
+}
+.love-cg-back {
+  flex: 0 0 auto;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .9);
+  background: rgba(255, 255, 255, .72);
+  color: #7a2f4a;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.love-cg-back:hover { background: #fff; }
+.love-cg-heading { flex: 1 1 auto; display: grid; gap: 1px; text-align: center; }
+.love-cg-eyebrow { font-size: 9px; font-weight: 800; letter-spacing: .26em; color: #a8486b; }
+.love-cg-heading h3 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: .18em;
+  color: #7a2544;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .85);
+}
+.love-cg-progress {
+  flex: 0 0 auto;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid rgba(214, 120, 158, .4);
+  color: #c2457b;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.love-cg-progress b { font-size: 15px; font-weight: 900; }
+
+.love-cg-avatars {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(6px, 1.6vw, 18px);
+  padding: 16px 14px 6px;
+  flex-wrap: wrap;
+}
+.love-cg-avatar {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  width: 76px;
+  padding: 4px 2px 6px;
+  border: none;
+  border-radius: 18px;
+  background: transparent;
+  color: #7a4256;
+  cursor: pointer;
+  opacity: .62;
+  transition: transform .18s ease, opacity .18s ease;
+}
+.love-cg-avatar:hover { opacity: .9; transform: translateY(-2px); }
+.love-cg-avatar.is-active { opacity: 1; transform: scale(1.08); }
+.love-cg-avatar-ring {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, .92);
+  background: radial-gradient(circle at 34% 26%, #fff, var(--love-cg-soft, #ffe3ee));
+  box-shadow: 0 4px 12px rgba(160, 80, 112, .18);
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.love-cg-avatar.is-active .love-cg-avatar-ring {
+  border-color: #e6bb6b;
+  box-shadow: 0 0 0 3px rgba(230, 187, 107, .38), 0 8px 22px rgba(214, 126, 160, .46);
+}
+.love-cg-avatar-ring img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.love-cg-avatar-badge {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(150deg, var(--love-cg-soft, #ffe3ee), #fff);
+  color: var(--love-cg-theme, #a8486b);
+  font-size: 15px;
+  font-weight: 900;
+}
+.love-cg-avatar-name { font-size: 11px; font-weight: 800; letter-spacing: .04em; }
+.love-cg-avatar-count { font-size: 9px; font-weight: 800; color: #b06a86; font-variant-numeric: tabular-nums; }
+.love-cg-avatar.is-active .love-cg-avatar-count { color: #c2457b; }
+
+.love-cg-subtitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  margin: 2px 16px 10px;
+  font-size: 12px;
+  color: #8a4a63;
+}
+.love-cg-subtitle b { font-size: 14px; color: var(--love-cg-theme, #a8486b); }
+.love-cg-subtitle small { font-size: 10px; padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, .8); }
+.love-cg-subtitle span { font-size: 10px; opacity: .8; }
+
+.love-cg-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 0 16px;
+}
+.love-cg-card { min-width: 0; }
+.love-cg-card.is-unlocked { cursor: zoom-in; }
+.love-cg-card-frame {
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(214, 154, 178, .45);
+  background: #fff;
+  box-shadow: 0 10px 26px rgba(150, 76, 106, .16);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.love-cg-card.is-unlocked:hover .love-cg-card-frame { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(150, 76, 106, .26); }
+.love-cg-card-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: linear-gradient(150deg, #fbe3ee, #f6cfe0);
+}
+.love-cg-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.love-cg-card-number {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgba(28, 16, 24, .62);
+  color: #ffe9f2;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .06em;
+}
+.love-cg-card-envelope {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .55) 0 10px, rgba(255, 255, 255, .12) 10px 20px),
+    linear-gradient(150deg, #fce4ec, #f8cfe0);
+  border: 1px dashed rgba(214, 120, 158, .55);
+}
+.love-cg-envelope-icon { font-size: clamp(22px, 4vw, 34px); color: #d4789c; opacity: .9; }
+.love-cg-envelope-seal {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #e77ba3, #b53d68);
+  color: #ffe9f2;
+  font-size: 14px;
+  box-shadow: 0 3px 8px rgba(150, 60, 92, .4);
+}
+.love-cg-envelope-hint { font-size: 10px; font-weight: 800; color: #a8486b; }
+.love-cg-card-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(38, 24, 32, .82);
+  color: #ffe9f2;
+}
+.love-cg-card-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.love-cg-card-title b { color: #ffb7d1; font-size: 10px; font-variant-numeric: tabular-nums; }
+.love-cg-card-play {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #68a8f0, #3f7fd4);
+  color: #fff;
+  font-size: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(63, 127, 212, .5);
+}
+.love-cg-card-play:hover { filter: brightness(1.1); transform: scale(1.06); }
+
+.love-cg-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px 16px 0;
+  font-size: 10px;
+  font-weight: 700;
+  color: #9c5a76;
+  flex-wrap: wrap;
+}
+
+/* 全螢幕賞圖檢視器。 */
+.love-cg-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 2, 8, .94);
+  cursor: zoom-out;
+}
+.love-cg-lightbox.is-pure { cursor: pointer; }
+.love-cg-lightbox-img {
+  max-width: 94vw;
+  max-height: 88vh;
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .7);
+  object-fit: contain;
+}
+.love-cg-lightbox-fallback {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  width: min(88vw, 900px);
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  background: linear-gradient(150deg, #fce4ec, #d98cab);
+  color: #6b2c45;
+  font-size: 18px;
+  font-weight: 900;
+}
+.love-cg-lightbox-head {
+  position: absolute;
+  top: 18px;
+  left: 22px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  color: #ffe9f2;
+  font-size: 14px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .8);
+}
+.love-cg-lightbox-number { color: #ffb7d1; font-size: 11px; font-weight: 900; }
+.love-cg-lightbox-head small { opacity: .7; font-size: 10px; }
+.love-cg-lightbox-close {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .35);
+  background: rgba(20, 12, 24, .6);
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+}
+.love-cg-lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 64px;
+  border: none;
+  border-radius: 14px;
+  background: rgba(20, 12, 24, .5);
+  color: #fff;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+.love-cg-lightbox-nav.is-prev { left: 14px; }
+.love-cg-lightbox-nav.is-next { right: 14px; }
+.love-cg-lightbox-nav:hover { background: rgba(255, 183, 209, .34); }
+.love-cg-lightbox-tip {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(20, 12, 24, .5);
+  color: #ffd9e8;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* === 心動劇場 Lv.2 CG 高潮演出 === */
+.love-cg-cutscene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: love-cg-cutscene-in .6s ease both;
+}
+@keyframes love-cg-cutscene-in { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+.love-cg-cutscene-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.love-cg-cutscene.is-pure .love-cg-cutscene-img { object-fit: contain; background: #05040a; }
+.love-cg-cutscene-fallback {
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(150deg, #2a1830, #4a2542);
+  color: #ffe1ee;
+  font-size: 20px;
+  font-weight: 900;
+}
+.love-cg-cutscene-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(5, 4, 10, .55) 0%, transparent 18%, transparent 62%, rgba(5, 4, 10, .72) 100%);
+}
+.love-cg-cutscene-caption {
+  position: absolute;
+  top: calc(8vh + 14px);
+  left: clamp(14px, 3vw, 42px);
+  display: grid;
+  gap: 2px;
+  max-width: min(56vw, 460px);
+  padding: 10px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 214, 228, .35);
+  background: linear-gradient(145deg, rgba(30, 18, 34, .55), rgba(58, 30, 48, .34));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff3f7;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .6);
+}
+.love-cg-cutscene-badge { font-size: 10px; font-weight: 800; letter-spacing: .12em; color: #ffc4d8; }
+.love-cg-cutscene-caption b { font-size: clamp(14px, 2.2vw, 19px); font-weight: 900; }
+.love-cg-cutscene-unlocked {
+  justify-self: start;
+  margin-top: 3px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(214, 86, 138, .82);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  animation: love-cg-unlocked-pop .5s ease both;
+}
+@keyframes love-cg-unlocked-pop { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: none; } }
+
+.love-cg-subtitle-toggle {
+  position: absolute;
+  right: clamp(10px, 2.4vw, 30px);
+  bottom: calc(8vh + 12px);
+  z-index: 6;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 214, 228, .5);
+  background: rgba(22, 15, 36, .62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #ffe9f2;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.love-cg-subtitle-toggle:hover { background: rgba(214, 86, 138, .48); }
+.love-cg-subtitle-toggle.is-pure { bottom: calc(8vh + 10px); background: rgba(214, 86, 138, .7); }
+
+/* CG 高潮：全螢幕插畫已含人物，收起左下立繪，字幕框拉滿底部。 */
+.love-heart-stage.is-cg-visible .love-heart-portrait { display: none; }
+.love-heart-stage.is-cg-visible .love-heart-script { flex: 1 1 auto; max-width: 940px; }
+
+/* 純賞圖模式：收起立繪與字幕框，只留 CG 與右上角切換鈕。 */
+.love-heart-stage.is-cg-pure { opacity: 0; pointer-events: none; }
+
+@media (max-width: 720px) {
+  .love-cg-gallery { max-height: 94vh; border-radius: 20px; }
+  .love-cg-heading h3 { font-size: 18px; letter-spacing: .1em; }
+  .love-cg-avatar { width: 62px; }
+  .love-cg-avatar-ring { width: 50px; height: 50px; }
+  .love-cg-grid { gap: 10px; padding: 0 10px; }
+  .love-cg-card-info { padding: 6px 8px; }
+  .love-cg-card-title { font-size: 10px; }
+  .love-cg-card-play { width: 24px; height: 24px; }
+  .love-cg-cutscene-caption { max-width: 78vw; }
+  .love-cg-subtitle-toggle { font-size: 10px; padding: 6px 11px; }
+}
+
+@media (max-width: 430px) {
+  .love-cg-avatars { gap: 2px; }
+  .love-cg-avatar { width: 56px; }
+  .love-cg-avatar-ring { width: 44px; height: 44px; }
+  .love-cg-foot { justify-content: center; text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .love-cg-petal { animation: none; opacity: .3; }
+  .love-cg-cutscene { animation: none; }
+  .love-cg-cutscene-unlocked { animation: none; }
+}

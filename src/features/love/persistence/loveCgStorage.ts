@@ -1,0 +1,163 @@
+/**
+ * 「心動相簿」CG 解鎖狀態的 LocalStorage 讀寫（獨立 key：`jli_love_unlocked_cgs_v1`）。
+ *
+ * 本檔是 CG 解鎖唯一直接接觸瀏覽器儲存體的模組；不匯入 React。
+ * 讀取時會把舊存檔中「好感度已達 Lv.2」或「已看過 Lv.2 心動事件」的角色
+ * 自動視為解鎖 `heart2` CG 並同步寫回，讓老玩家不必重刷也能在相簿回味。
+ * 無痕模式／壞 JSON／quota 一律回退安全值，不拋出例外。
+ */
+
+import { LOVE_CG_BY_ID, LOVE_CG_IDS, loveCgId } from '../../../data/love/loveCgs';
+import { LOVE_NPC_IDS, type LoveCgSaveState, type LoveNpcId, type LoveSaveState } from '../types';
+import { readLoveState } from './loveStorage';
+
+export const LOVE_CG_STORAGE_KEY = 'jli_love_unlocked_cgs_v1';
+/** CG 解鎖狀態變動時通知相簿與徽章重新讀取。 */
+export const LOVE_CG_UPDATED_EVENT = 'jli-love-cg-updated';
+
+export interface LoveCgStorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+export function getLoveCgBrowserStorage(): LoveCgStorageLike | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function dispatchLoveCgUpdated(): void {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(LOVE_CG_UPDATED_EVENT));
+}
+
+/** 只保留合法 CG ID，去重並依相簿固定順序排序。 */
+export function normalizeUnlockedCgIds(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const unique = new Set(
+    raw.filter((id): id is string => typeof id === 'string' && LOVE_CG_BY_ID.has(id)),
+  );
+  return LOVE_CG_IDS.filter((id) => unique.has(id));
+}
+
+/** 把任何版本的資料正規化；未知／壞資料一律丟棄，合法資料原樣保留。 */
+export function normalizeLoveCgSaveState(raw: unknown): LoveCgSaveState {
+  const source = raw && typeof raw === 'object' ? raw as { unlockedCgIds?: unknown } : {};
+  return { version: 1, unlockedCgIds: normalizeUnlockedCgIds(source.unlockedCgIds) };
+}
+
+/** 從舊存檔推導「早該解鎖」的 Lv.2 CG：好感度達 Lv.2 或已看過 Lv.2 心動事件。 */
+export function loveStateUnlockedCgIds(loveState: LoveSaveState | null | undefined): string[] {
+  if (!loveState) return [];
+  return LOVE_NPC_IDS.filter((npcId: LoveNpcId) => {
+    const npc = loveState.npcs?.[npcId];
+    if (!npc) return false;
+    const viewed = npc.viewedHeartEventIds ?? [];
+    return npc.level >= 2 || viewed.includes(`${npcId}-heart-lv2`);
+  }).map((npcId) => loveCgId(npcId, 2));
+}
+
+function mergeCgIds(primary: readonly string[], extra: readonly string[]): string[] {
+  return normalizeUnlockedCgIds([...primary, ...extra]);
+}
+
+function resolveLoveState(
+  storage: LoveCgStorageLike | null | undefined,
+  loveState: LoveSaveState | null | undefined,
+): LoveSaveState | null {
+  if (loveState !== undefined) return loveState;
+  return readLoveState(storage);
+}
+
+function resolveStorage(storage: LoveCgStorageLike | null | undefined): LoveCgStorageLike | null {
+  return storage === undefined ? getLoveCgBrowserStorage() : storage;
+}
+
+/**
+ * 讀取 CG 解鎖狀態，並把舊存檔已達成的 Lv.2 CG 自動補進來（會同步寫回）。
+ * 傳入 `loveState: null` 可停用自動同步，適合純讀取／單元測試。
+ */
+export function readLoveCgSaveState(
+  storage?: LoveCgStorageLike | null,
+  loveState?: LoveSaveState | null,
+): LoveCgSaveState {
+  const target = resolveStorage(storage);
+  let stored: LoveCgSaveState = { version: 1, unlockedCgIds: [] };
+  if (target) {
+    try {
+      const raw = target.getItem(LOVE_CG_STORAGE_KEY);
+      if (raw) stored = normalizeLoveCgSaveState(JSON.parse(raw));
+    } catch {
+      stored = { version: 1, unlockedCgIds: [] };
+    }
+  }
+  const synced = mergeCgIds(stored.unlockedCgIds, loveStateUnlockedCgIds(resolveLoveState(storage, loveState)));
+  if (target && synced.length !== stored.unlockedCgIds.length) {
+    try {
+      target.setItem(LOVE_CG_STORAGE_KEY, JSON.stringify({ version: 1, unlockedCgIds: synced }));
+    } catch {
+      /* 無痕模式／quota：仍回傳記憶體結果 */
+    }
+  }
+  return { version: 1, unlockedCgIds: synced };
+}
+
+export function getUnlockedLoveCgs(
+  storage?: LoveCgStorageLike | null,
+  loveState?: LoveSaveState | null,
+): string[] {
+  return readLoveCgSaveState(storage, loveState).unlockedCgIds;
+}
+
+export function writeLoveCgState(
+  value: LoveCgSaveState | null,
+  storage?: LoveCgStorageLike | null,
+): boolean {
+  const target = resolveStorage(storage);
+  if (!target) return false;
+  try {
+    if (!value) {
+      target.removeItem(LOVE_CG_STORAGE_KEY);
+      return true;
+    }
+    target.setItem(LOVE_CG_STORAGE_KEY, JSON.stringify(normalizeLoveCgSaveState(value)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function clearLoveCgState(storage?: LoveCgStorageLike | null): void {
+  const target = resolveStorage(storage);
+  if (!target) return;
+  try {
+    target.removeItem(LOVE_CG_STORAGE_KEY);
+  } catch {
+    /* ignore quota / private mode errors */
+  }
+}
+
+/** 解鎖單張 CG；回傳是否為首次解鎖（已解鎖或非法 ID 皆回傳 false）。 */
+export function unlockLoveCg(
+  cgId: string,
+  storage?: LoveCgStorageLike | null,
+  loveState?: LoveSaveState | null,
+): boolean {
+  if (!LOVE_CG_BY_ID.has(cgId)) return false;
+  const current = readLoveCgSaveState(storage, loveState);
+  if (current.unlockedCgIds.includes(cgId)) return false;
+  writeLoveCgState({ version: 1, unlockedCgIds: [...current.unlockedCgIds, cgId] }, storage);
+  dispatchLoveCgUpdated();
+  return true;
+}
+
+export function isLoveCgUnlocked(
+  cgId: string,
+  storage?: LoveCgStorageLike | null,
+  loveState?: LoveSaveState | null,
+): boolean {
+  return getUnlockedLoveCgs(storage, loveState).includes(cgId);
+}

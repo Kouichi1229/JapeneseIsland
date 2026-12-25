@@ -46,6 +46,13 @@ export type LoveSaveState = {
 export const LOVE_NAME_SUFFIXES = ['', 'さん', 'くん', 'ちゃん'] as const;
 export type LoveNameSuffix = (typeof LOVE_NAME_SUFFIXES)[number];
 
+/** 心動相簿的 CG 解鎖紀錄，獨立存於 `jli_love_unlocked_cgs_v1`。 */
+export type LoveCgSaveState = {
+  version: 1;
+  /** 已解鎖的 CG ID（例如 `haru_heart2`）。 */
+  unlockedCgIds: string[];
+};
+
 /** 首次登島填寫的主人翁名片，獨立存於 `love_island_player_profile`。 */
 export type LovePlayerProfile = {
   version: 1;

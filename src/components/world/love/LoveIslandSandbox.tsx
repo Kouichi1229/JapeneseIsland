@@ -13,6 +13,7 @@ import { canTriggerLoveEvent, isLoveEventQueueLocked } from '../../../features/l
 import { LOVE_LIVE_LOCK_HINT } from '../../../features/love/selectors/loveLiveUnlock';
 import { useLoveLiveStage } from '../../../features/love/hooks/useLoveLiveStage';
 import { useLoveDirectorReplay } from '../../../features/love/hooks/useLoveDirectorReplay';
+import { useLoveCgUnlocked } from '../../../features/love/hooks/useLoveCgUnlocked';
 import { buildLoveGiftList } from '../../../data/love/gifts';
 import { useLoveIslandState } from '../../../features/love/hooks/useLoveIslandState';
 import { useLovePlayerProfile } from '../../../features/love/hooks/useLovePlayerProfile';
@@ -65,6 +66,7 @@ export default function LoveIslandSandbox({
   const { t, locale } = useI18n();
   const love = useLoveIslandState();
   const director = useLoveDirectorReplay();
+  const cgs = useLoveCgUnlocked(love.state);
   const profileStore = useLovePlayerProfile();
   const { bgmOn, bgmVolume, setDucked } = useBgm();
   const gifts = useMemo(
@@ -340,6 +342,7 @@ export default function LoveIslandSandbox({
       onOpenOmikuji={() => { playUiClick(); setOmikujiOpen(true); }}
       onOpenDirector={() => playUiClick()}
       onPlayDirector={handleDirectorPlay}
+      unlockedCgIds={cgs.unlockedIds}
       onEditProfile={() => { playLoveSe('dialogue_open'); setProfileModalOpen(true); }}
       onVirtualMove={(vector) => { virtualMoveRef.current = vector; }}
       onAction={() => setActionSignal((value) => value + 1)}
@@ -388,6 +391,7 @@ export default function LoveIslandSandbox({
       onSceneChange={handleHeartSceneChange}
       onApplyAffection={handleHeartAffection}
       onMistake={handleHeartMistake}
+      onCgUnlock={cgs.unlock}
       onComplete={handleHeartComplete}
     />
   </section>;
