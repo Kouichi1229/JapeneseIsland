@@ -6,6 +6,7 @@ import { SHRINE_BY_ID } from "@/data/culture/shrines";
 import { GEOGRAPHY_MASTER_GOSHUIN_ID, GEOGRAPHY_MASTER_STREAK_TARGET } from "../constants";
 import { toReiwaLabel } from "../date/japaneseEra";
 import { createAvatarWardrobeAdapter, isKnownCosmeticId } from "../adapters/avatarWardrobeAdapter";
+import { CULTURE_UPDATED_EVENT } from "../adapters/saveCodeAdapter";
 import { completeCraftWithStore } from "../crafts/craftCompletion";
 import { createPassportAdapter } from "../adapters/passportAdapter";
 import { isShrineRitualCompleted } from "../shrineRitualGate";
@@ -43,10 +44,15 @@ export function useCultureProgress(options: UseCultureProgressOptions = {}): Cul
   const { progress: userProgress, collectCulturalGoshuin, grantCosmetic } = useProgress();
 
   useEffect(() => {
-    const result = loadCultureProgress(getBrowserStorage());
-    progressRef.current = result.progress;
-    setProgress(result.progress);
-    setDiagnostics(result.diagnostics);
+    const sync = () => {
+      const result = loadCultureProgress(getBrowserStorage());
+      progressRef.current = result.progress;
+      setProgress(result.progress);
+      setDiagnostics(result.diagnostics);
+    };
+    sync();
+    window.addEventListener(CULTURE_UPDATED_EVENT, sync);
+    return () => window.removeEventListener(CULTURE_UPDATED_EVENT, sync);
   }, []);
 
   useEffect(() => {

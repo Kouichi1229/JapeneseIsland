@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createDefaultSave } from '../../../utils/vocabRpg/progressMigration';
 import { readVocabRpgSave, writeVocabRpgSave } from '../../../utils/vocabRpg/storage';
+import { VOCAB_RPG_UPDATED_EVENT } from '../../../utils/vocabRpg/saveCodeAdapter';
 import { applyEquip, applyItemPurchase, consumeItem } from '../../../utils/vocabRpg/equipment';
 import { applyStageClear } from '../../../utils/vocabRpg/stageFlow';
 import type { VocabRpgSaveData } from '../../../utils/vocabRpg/types';
@@ -20,6 +21,16 @@ export function useVocabRpgSave() {
   useEffect(() => {
     setSave(readVocabRpgSave());
     setLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    const sync = () => {
+      const stored = readVocabRpgSave();
+      saveRef.current = stored;
+      setSave(stored);
+    };
+    window.addEventListener(VOCAB_RPG_UPDATED_EVENT, sync);
+    return () => window.removeEventListener(VOCAB_RPG_UPDATED_EVENT, sync);
   }, []);
 
   const commit = useCallback((next: VocabRpgSaveData) => {
