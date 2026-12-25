@@ -284,6 +284,7 @@ export default function Home() {
     clearLastUnlocked,
     claimDailyBottleReward,
     setAppearance,
+    setEquippedKeepsake,
     purchaseCosmetic,
     purchaseSouvenir,
     purchaseOmamori,
@@ -1311,6 +1312,7 @@ export default function Home() {
       onSetTheme={setTheme}
       onNpcMessage={setNpcMessage}
       onRecordMistake={(quizId) => markQuiz(quizId, false, LOVE_ISLAND_ID)}
+      onEquipKeepsake={setEquippedKeepsake}
       onOpenWardrobe={() => setCustomizerOpen(true)}
     />}
 

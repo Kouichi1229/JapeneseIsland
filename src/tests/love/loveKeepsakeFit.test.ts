@@ -114,7 +114,9 @@ describe('信物模型資源生命週期', () => {
     const model = read('src/components/world/CharacterModel.tsx');
     assert.match(model, /<KeepsakeAttachment/);
     assert.match(model, /keepsakeId=\{appearance\.equippedKeepsake \?\? null\}/);
+    const preview = read('src/components/world/wardrobe/PreviewStage.tsx');
+    assert.match(preview, /<CharacterModel appearance=\{appearance\}/);
     const customizer = read('src/components/world/CharacterCustomizerModal.tsx');
-    assert.match(customizer, /CharacterModel/);
+    assert.match(customizer, /<PreviewStage/);
   });
 });

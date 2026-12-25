@@ -4,7 +4,12 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { LOVE_KEEPSAKES, loveKeepsakeUnlockHintZh } from '@/data/love/keepsakes';
 import { LOVE_NPC_BY_ID } from '@/data/love/npcs';
-import { isLoveKeepsakeId, resolveEquippedKeepsake } from '@/features/love/selectors/keepsakes';
+import {
+  isLoveKeepsakeId,
+  resolveEquippedKeepsake,
+  withEquippedKeepsake,
+} from '@/features/love/selectors/keepsakes';
+import { mergeAppearance } from '@/features/progress/persistence/progressMigration';
 import type { LoveNpcId } from '@/features/love/types';
 
 const ROOT = join(__dirname, '../../..');
@@ -13,6 +18,8 @@ const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 const CUSTOMIZER = read('src/components/world/CharacterCustomizerModal.tsx');
 const ACCESSORY_TAB = read('src/components/world/KeepsakeAccessoryTab.tsx');
 const COMPONENTS_CSS = read('src/styles/components.css');
+const PAGE = read('src/app/page.tsx');
+const PROGRESS_HOOK = read('src/features/progress/hooks/useProgress.ts');
 
 describe('衣櫃「✨ 裝飾品（定情信物）」分類分頁', () => {
   it('分類標籤列確實加入 accessory（keepsake）分頁，且顯示 ✨ 裝飾品', () => {
@@ -66,5 +73,38 @@ describe('衣櫃「✨ 裝飾品（定情信物）」分類分頁', () => {
     assert.equal(resolveEquippedKeepsake(null, unlocked), null);
     assert.equal(isLoveKeepsakeId('haru'), true);
     assert.equal(isLoveKeepsakeId('unknown'), false);
+  });
+
+  it('withEquippedKeepsake 只換信物欄位，未解鎖或未持有時退回卸下', () => {
+    const appearance = mergeAppearance({ headwear: 'straw-hat', outfit: 'hakone-yukata' });
+    const equipped = withEquippedKeepsake(appearance, 'haru', ['haru', 'ren']);
+    assert.equal(equipped.equippedKeepsake, 'haru');
+    assert.equal(equipped.headwear, appearance.headwear);
+    assert.equal(equipped.outfit, appearance.outfit);
+    assert.equal(withEquippedKeepsake(appearance, 'momo', ['haru']).equippedKeepsake, null);
+    assert.equal(withEquippedKeepsake(equipped, null, ['haru']).equippedKeepsake, null);
+  });
+
+  it('衣櫃點擊信物時透過 onAppearanceChange 立即寫回外觀存檔，不依賴外層額外接線', () => {
+    assert.match(CUSTOMIZER, /const keepsakeSelection = resolveEquippedKeepsake\(/);
+    assert.match(CUSTOMIZER, /const selectKeepsake = \(keepsakeId: LoveNpcId \| null\) => \{/);
+    assert.match(CUSTOMIZER, /withEquippedKeepsake\(appearance, keepsakeId, keepsakes\.unlockedKeepsakes\)/);
+    assert.match(CUSTOMIZER, /update\(next\);/);
+    assert.match(CUSTOMIZER, /onEquipKeepsake=\{selectKeepsake\}/);
+    assert.match(CUSTOMIZER, /const finishWardrobe = \(\) => \{[\s\S]*onAppearanceChange\(appearance\);[\s\S]*onClose\(\);[\s\S]*\};/);
+    assert.match(CUSTOMIZER, /onClick=\{finishWardrobe\}/);
+  });
+
+  it('存檔層提供只更新信物欄位的 action，完成衣櫃時不會被舊外觀覆蓋回 null', () => {
+    assert.match(PROGRESS_HOOK, /const setEquippedKeepsake = useCallback/);
+    assert.match(PROGRESS_HOOK, /appearance: \{ \.\.\.value\.appearance, equippedKeepsake: keepsakeId \}/);
+    assert.match(PAGE, /setEquippedKeepsake,/);
+    assert.match(PAGE, /onEquipKeepsake=\{setEquippedKeepsake\}/);
+  });
+
+  it('信物卡片帶 data-keepsake-id 與 aria-pressed，選中框使用藍框樣式', () => {
+    assert.match(ACCESSORY_TAB, /data-keepsake-id=\{key\}/);
+    assert.match(ACCESSORY_TAB, /aria-pressed=\{selected\}/);
+    assert.match(COMPONENTS_CSS, /\.keepsake-card\.selected\{[^}]*border-color:#5b8def/);
   });
 });
