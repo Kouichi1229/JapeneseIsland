@@ -10,7 +10,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  LOVE_LIVE_SONG_FALLBACK_SECONDS,
+  LOVE_LIVE_SONG_TOTAL_SECONDS,
   LOVE_LIVE_SONG_SRC,
 } from '../../../data/love/reinaSongLyrics';
 import { silenceLoveBgmForLive } from '../audio/loveAudioManager';
@@ -22,7 +22,7 @@ export type LoveLiveShowStore = {
   source: LoveLiveSource | null;
   currentTime: number;
   duration: number;
-  /** 0～1 的播放比例，供卡拉 OK 歌詞條使用。 */
+  /** 0～1 的音檔播放比例（僅供外層顯示用；卡拉 OK 歌詞條直接比對秒數）。 */
   progress: number;
   start: (source: LoveLiveSource) => void;
   stop: () => void;
@@ -33,7 +33,7 @@ const SONG_VOLUME = 0.8;
 export function useLoveLiveShow(): LoveLiveShowStore {
   const [active, setActive] = useState(false);
   const [source, setSource] = useState<LoveLiveSource | null>(null);
-  const [clock, setClock] = useState({ time: 0, duration: LOVE_LIVE_SONG_FALLBACK_SECONDS });
+  const [clock, setClock] = useState({ time: 0, duration: LOVE_LIVE_SONG_TOTAL_SECONDS });
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const startedAtRef = useRef(0);
   const stopRef = useRef<() => void>(() => {});
@@ -55,7 +55,7 @@ export function useLoveLiveShow(): LoveLiveShowStore {
     disposeAudio();
     setActive(false);
     setSource(null);
-    setClock({ time: 0, duration: LOVE_LIVE_SONG_FALLBACK_SECONDS });
+    setClock({ time: 0, duration: LOVE_LIVE_SONG_TOTAL_SECONDS });
     silenceLoveBgmForLive(false);
   }, [disposeAudio]);
   stopRef.current = stop;
@@ -73,7 +73,7 @@ export function useLoveLiveShow(): LoveLiveShowStore {
     startedAtRef.current = performance.now();
     setActive(true);
     setSource(next);
-    setClock({ time: 0, duration: LOVE_LIVE_SONG_FALLBACK_SECONDS });
+    setClock({ time: 0, duration: LOVE_LIVE_SONG_TOTAL_SECONDS });
     silenceLoveBgmForLive(true);
     const played = audio.play();
     // 自動播放被瀏覽器攔下或音檔缺席時，歌詞條仍依實際時間推進，不讓演出卡住。
@@ -84,9 +84,10 @@ export function useLoveLiveShow(): LoveLiveShowStore {
     if (!active) return;
     const timer = window.setInterval(() => {
       const audio = audioRef.current;
+      // 音檔長度尚未載入時，用打軸全曲長度當作播放終點。
       const duration = audio && Number.isFinite(audio.duration) && audio.duration > 1
         ? audio.duration
-        : LOVE_LIVE_SONG_FALLBACK_SECONDS;
+        : LOVE_LIVE_SONG_TOTAL_SECONDS;
       const played = audio && !audio.error && audio.currentTime > 0
         ? audio.currentTime
         : (performance.now() - startedAtRef.current) / 1000;

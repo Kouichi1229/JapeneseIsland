@@ -3,12 +3,12 @@
 /**
  * 夜海星光舞台的卡拉 OK 歌詞條。
  *
- * 畫面下方顯示半透明深紫星光歌詞欄：日文歌詞依播放進度由左至右漸層霓虹
- * 紫粉填色（Karaoke Wipe）、下方同步中文翻譯，並提供「✨ 揮舞星光應援」
- * 愛心星光粒子與「結束演唱」兩個按鈕。應援期間玩家 3D 小人會舉手揮舞
- * 紫光螢光棒（見 PenlightAttachment），按鈕同步顯示「應援中」。
- * 歌詞時間軸在 data/love/reinaSongLyrics.ts，進度換算在
- * features/love/selectors/loveKaraoke.ts。
+ * 畫面下方顯示半透明深紫星光歌詞欄：日文歌詞（不附羅馬拼音）依實際播放秒數
+ * 由左至右漸層霓虹紫粉填色（Karaoke Wipe）、下方同步中文翻譯，並提供
+ * 「✨ 揮舞星光應援」愛心星光粒子與「結束演唱」兩個按鈕。應援期間玩家 3D
+ * 小人會舉手揮舞紫光螢光棒（見 PenlightAttachment），按鈕同步顯示「應援中」。
+ * 歌詞時間軸（實際打軸秒數）在 data/love/reinaSongLyrics.ts，
+ * 進度換算在 features/love/selectors/loveKaraoke.ts。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { REINA_SONG_LYRICS, REINA_SONG_TITLE } from '../../../data/love/reinaSongLyrics';
@@ -19,7 +19,6 @@ import { useI18n } from '../../../i18n';
 
 type ReinaKaraokeOverlayProps = {
   currentTime: number;
-  duration: number;
   /** 心動劇場進行中：縮成上方位於 Letterbox 下方的迷你歌詞條，避免蓋住對話框。 */
   compact?: boolean;
   /** 玩家是否正在打 Call：按鈕顯示「應援中」並持續噴出紫色星光愛心。 */
@@ -32,7 +31,7 @@ const CHEER_PARTICLES = ['💖', '✨', '💗', '⭐', '💫', '💖', '✨', '�
 const CHEER_INTERVAL_MS = 640;
 
 export default function ReinaKaraokeOverlay({
-  currentTime, duration, compact = false, cheering = false, onCheer, onClose,
+  currentTime, compact = false, cheering = false, onCheer, onClose,
 }: ReinaKaraokeOverlayProps) {
   const { t, locale } = useI18n();
   const [cheerBursts, setCheerBursts] = useState<{ id: number; left: number; delay: number; emoji: string }[]>([]);
@@ -41,9 +40,10 @@ export default function ReinaKaraokeOverlay({
   const nudgeOffset = (delta: number) => {
     setOffsetSeconds((previous) => Math.max(-5, Math.min(5, Math.round((previous + delta) * 10) / 10)));
   };
+  // 歌詞時間軸就是實際音檔秒數：直接把 currentTime（含手動偏移）對照 [startTime, endTime)。
   const frame = useMemo(
-    () => resolveLoveSongFrame(currentTime + offsetSeconds, duration, REINA_SONG_LYRICS),
-    [currentTime, duration, offsetSeconds],
+    () => resolveLoveSongFrame(currentTime, offsetSeconds, REINA_SONG_LYRICS),
+    [currentTime, offsetSeconds],
   );
   const wipeStyle = useMemo(() => ({
     backgroundImage: loveSongWipeGradient(frame.wipe),

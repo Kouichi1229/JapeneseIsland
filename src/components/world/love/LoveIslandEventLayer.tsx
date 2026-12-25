@@ -19,7 +19,7 @@ type LoveIslandEventLayerProps = {
   keepsakeReward: LoveNpcId | null;
   onEquipKeepsake: () => void;
   onDismissKeepsake: () => void;
-  live: { active: boolean; currentTime: number; duration: number };
+  live: { active: boolean; currentTime: number };
   onStopLive: () => void;
   /** 打 Call 應援：玩家 3D 小人舉手揮舞紫光螢光棒。 */
   cheering: boolean;
@@ -50,7 +50,6 @@ export default function LoveIslandEventLayer({
     />}
     {live.active && !keepsakeReward && <ReinaKaraokeOverlay
       currentTime={live.currentTime}
-      duration={live.duration}
       compact={Boolean(activeHeartEvent)}
       cheering={cheering}
       onCheer={onCheer}
