@@ -57,12 +57,23 @@ export const vocabRpgEn: Record<string, string> = {
   'vrpg.battle.readingLabel': 'Reading',
   'vrpg.battle.meaningLabel': 'Meaning',
   'vrpg.battle.exampleLabel': 'Example',
+  'vrpg.battle.exampleTranslationLabel': 'Example translation',
+  'vrpg.battle.contextClue': 'Context clue',
   'vrpg.battle.ultimateUsed': 'Kotodama Art — purified!',
   'vrpg.battle.substituteUsed': 'The fox substitute shielded your combo!',
   'vrpg.battle.clue': 'Clue: {clue}',
   'vrpg.battle.damage': '{value}',
   'vrpg.battle.damageTaken': 'HP -{value}',
   'vrpg.battle.daifuku': 'Matcha Daifuku ({count})',
+
+  // Part-of-speech hints when a word has no example
+  'vrpg.pos.noun': '[noun]',
+  'vrpg.pos.verb': '[verb]',
+  'vrpg.pos.transitive_verb': '[transitive verb]',
+  'vrpg.pos.intransitive_verb': '[intransitive verb]',
+  'vrpg.pos.i_adjective': '[i-adjective]',
+  'vrpg.pos.na_adjective': '[na-adjective]',
+  'vrpg.pos.adverb': '[adverb]',
 
   // Question prompts
   'vrpg.prompt.reading': 'Choose the correct kana reading',

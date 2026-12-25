@@ -16,11 +16,20 @@ export interface SheetStat {
   value: string;
 }
 
+export interface SheetRevealRow {
+  label: string;
+  value: string;
+  /** 日文原文（漢字、讀音、例句）以日文字型呈現。 */
+  japanese?: boolean;
+}
+
 export interface ResultSheetProps {
   t: VrpgT;
   title: string;
   description?: string;
   stats?: SheetStat[];
+  /** 答題後的完整解析：正解、讀音、字義、例句與例句翻譯（長文以區塊直排）。 */
+  reveal?: SheetRevealRow[];
   wrongWords?: { word: string; meaning: string }[];
   actions: SheetAction[];
   /** 抽屜內額外內容（例如錯題特訓題目）。 */
@@ -36,6 +45,7 @@ export const ResultSheet: React.FC<ResultSheetProps> = ({
   title,
   description,
   stats,
+  reveal,
   wrongWords,
   actions,
   children,
@@ -51,6 +61,16 @@ export const ResultSheet: React.FC<ResultSheetProps> = ({
               <div key={stat.label} className="vrpg-stat-row">
                 <span>{stat.label}</span>
                 <strong>{stat.value}</strong>
+              </div>
+            ))}
+          </div>
+        ) : null}
+        {reveal && reveal.length > 0 ? (
+          <div className="vrpg-reveal">
+            {reveal.map((row) => (
+              <div key={row.label} className="vrpg-reveal-row">
+                <span className="vrpg-reveal-label">{row.label}</span>
+                <p className="vrpg-reveal-value" lang={row.japanese ? 'ja' : undefined}>{row.value}</p>
               </div>
             ))}
           </div>

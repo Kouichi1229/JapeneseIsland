@@ -17,6 +17,24 @@ export type VocabRpgLocaleCode = 'zh' | 'en';
 
 export type VocabQuestionKind = 'reading' | 'kanji_reverse' | 'example';
 
+/** 沒有例句時的輔助詞性標籤。 */
+export type VocabWordPos =
+  | 'noun'
+  | 'verb'
+  | 'transitive_verb'
+  | 'intransitive_verb'
+  | 'i_adjective'
+  | 'na_adjective'
+  | 'adverb';
+
+/** 解析卡片用的單字資料（頁面依語系組好後傳給戰鬥畫面）。 */
+export interface VocabGlossaryEntry {
+  reading: string;
+  meaning: string;
+  example?: string;
+  exampleTranslation?: string;
+}
+
 export interface VocabQuestion {
   id: string;
   kind: VocabQuestionKind;
@@ -26,9 +44,13 @@ export interface VocabQuestion {
   /** 例句填空題的完整日文句子（含空格符號）。 */
   sentence?: string;
   /**
-   * 語意提示（例：今天／Today）：逆向選字題一律顯示以區隔同音異義詞；
-   * 例句填空題僅在同形詞不會洩漏答案時顯示。
+   * 假名→漢字題的語境線索：目標單字已挖空的日文例句，
+   * 讓玩家依上下文分辨同音漢字，而不是靠中文直譯對照。
    */
+  contextSentence?: string;
+  /** 沒有例句可挖空時的輔助詞性標籤（如 [他動詞]、[名詞]）。 */
+  pos?: VocabWordPos;
+  /** 例句填空題的語意提示，僅在同形詞不會洩漏答案時顯示。 */
   clue?: string;
   options: string[];
   answer: string;
