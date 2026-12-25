@@ -2,8 +2,8 @@
  * 「心動相簿（CG Gallery）」的 24 張紀念 CG 清單（純資料，不引入 React／瀏覽器 API）。
  *
  * 六位主角 × Lv.2～Lv.5 四個心動階段；標題直接沿用對應心動劇場的劇本標題，
- * 避免相簿與劇場兩邊文案走鐘。目前只有 Lv.2（粉心）已有實圖，
- * Lv.3～Lv.5 先預留路徑並以「敬請期待」顯示。
+ * 避免相簿與劇場兩邊文案走鐘。24 張實圖皆已就位並全數開放，
+ * 相簿仍以「已解鎖」狀態決定是否顯示圖卡。
  */
 import { LOVE_NPCS } from './npcs';
 import { loveHeartEventsFor } from './heartEvents';
@@ -23,7 +23,7 @@ export type LoveCgMeta = {
   /** 點擊「▶ 播放重溫」會重播的心動劇場 ID。 */
   eventId: string;
   imageUrl: string;
-  /** 目前是否已有實圖；false 代表先顯示「敬請期待」封蠟卡。 */
+  /** 是否已有實圖；24 張皆為 true，未解鎖時改顯示封蠟卡。 */
   isAvailable: boolean;
   /** 未解鎖時顯示的條件文字。 */
   unlockHint: string;
@@ -95,7 +95,7 @@ function buildLoveCgs(): LoveCgMeta[] {
     const events = loveHeartEventsFor(characterId);
     return LOVE_CG_HEART_LEVELS.map((heartLevel) => {
       const event = events.find((item) => item.level === heartLevel);
-      const isAvailable = heartLevel === 2;
+      const isAvailable = true;
       return {
         id: loveCgId(characterId, heartLevel),
         characterId,
@@ -129,7 +129,7 @@ export function loveCgsForCharacter(characterId: LoveNpcId): LoveCgMeta[] {
   return LOVE_CGS.filter((cg) => cg.characterId === characterId);
 }
 
-/** 心動劇場高潮時要展示的 CG；沒有對應 CG 或還沒實圖時回傳 null。 */
+/** 心動劇場高潮時要展示的 CG；沒有對應 CG 或該階段尚未開放時回傳 null。 */
 export function loveCgForEvent(characterId: LoveNpcId, level: number): LoveCgMeta | null {
   if (level !== 2 && level !== 3 && level !== 4 && level !== 5) return null;
   const cg = LOVE_CG_BY_ID.get(loveCgId(characterId, level as LoveCgHeartLevel));

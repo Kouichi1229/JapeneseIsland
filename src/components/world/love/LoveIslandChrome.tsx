@@ -32,9 +32,8 @@ type LoveIslandChromeProps = {
   onToggleView: () => void;
   onOpenRadar: () => void;
   onOpenOmikuji: () => void;
-  onOpenDirector: () => void;
   onPlayDirector: (npcId: LoveNpcId, level: LoveIntimacyLevel) => void;
-  /** 已解鎖的 CG ID，供 HUD 的「🖼️ 心動相簿」徽章與相簿使用。 */
+  /** 已解鎖的 CG ID，供 HUD 的「心動相簿」徽章與相簿使用。 */
   unlockedCgIds: string[];
   onEditProfile: () => void;
   onVirtualMove: (vector: JoystickVector) => void;
@@ -44,7 +43,7 @@ type LoveIslandChromeProps = {
 export default function LoveIslandChrome({
   island, night, viewMode, collectedBottles, notice, playerName,
   hidden, paused, mobile, contextLabel,
-  onBack, onToggleTheme, onToggleView, onOpenRadar, onOpenOmikuji, onOpenDirector,
+  onBack, onToggleTheme, onToggleView, onOpenRadar, onOpenOmikuji,
   onPlayDirector, unlockedCgIds, onEditProfile, onVirtualMove, onAction,
 }: LoveIslandChromeProps) {
   const { t } = useI18n();
@@ -62,7 +61,6 @@ export default function LoveIslandChrome({
         onToggleView={onToggleView}
         onOpenRadar={onOpenRadar}
         onOpenOmikuji={onOpenOmikuji}
-        onOpenDirector={onOpenDirector}
         onPlayDirector={onPlayDirector}
         unlockedCgIds={unlockedCgIds}
         onEditProfile={onEditProfile}

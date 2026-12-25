@@ -11,7 +11,7 @@ import type { LoveViewMode } from './LoveIslandScene';
 import type { LoveIntimacyLevel, LoveNpcId } from '../../../features/love/types';
 import { GameIcon } from '../../ui/GameIcons';
 import LoveVoiceCredit from './LoveVoiceCredit';
-import LoveDirectorPanel from './LoveDirectorPanel';
+import LoveAlbumIcon from './LoveAlbumIcon';
 import LoveCgGalleryModal from './LoveCgGalleryModal';
 import { LOVE_CG_TOTAL } from '../../../data/love/loveCgs';
 import { useI18n } from '../../../i18n';
@@ -29,20 +29,18 @@ type LoveHudProps = {
   onOpenRadar: () => void;
   onOpenOmikuji: () => void;
   onEditProfile: () => void;
-  /** QA 導演模式：開啟劇本重播器。 */
-  onOpenDirector: () => void;
+  /** 心動相簿點擊卡片「▶」時，重播該階段心動劇場。 */
   onPlayDirector: (npcId: LoveNpcId, level: LoveIntimacyLevel) => void;
-  /** 已解鎖的 CG ID，用於「🖼️ 心動相簿」徽章與相簿內容。 */
+  /** 已解鎖的 CG ID，用於「心動相簿」徽章與相簿內容。 */
   unlockedCgIds: string[];
 };
 
 export default function LoveHud({
   island, night, viewMode, collectedBottles, notice, playerName,
-  onBack, onToggleTheme, onToggleView, onOpenRadar, onOpenOmikuji, onEditProfile, onOpenDirector,
+  onBack, onToggleTheme, onToggleView, onOpenRadar, onOpenOmikuji, onEditProfile,
   onPlayDirector, unlockedCgIds,
 }: LoveHudProps) {
   const { t } = useI18n();
-  const [directorOpen, setDirectorOpen] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
   return <>
   <div className="walk-hud love-hud">
@@ -67,19 +65,15 @@ export default function LoveHud({
       <button type="button" className={`love-hud-button ${viewMode === 'god' ? 'active' : ''}`} onClick={onToggleView}><GameIcon name="camera" size={13} /> {viewMode === 'god' ? t('上帝視角') : t('跟隨視角')}</button>
       <button type="button" className="love-hud-button" onClick={onOpenRadar}><GameIcon name="pin" size={13} /> {t('NPC 位置雷達')}</button>
       <button type="button" className="love-hud-button" onClick={onOpenOmikuji}><GameIcon name="bell" size={13} /> {t('戀愛御神籤')}</button>
-      <button type="button" className="love-hud-button love-hud-director" onClick={() => { onOpenDirector(); setDirectorOpen(true); }}><GameIcon name="video" size={13} /> {t('🎬 劇本重播器')}</button>
       <button type="button" className="love-hud-button love-hud-gallery" onClick={() => setGalleryOpen(true)}>
-        🖼️ {t('心動相簿')}
+        <LoveAlbumIcon size={18} className="love-hud-gallery-icon" />
+        {t('心動相簿')}
         <span className="love-hud-gallery-badge">{unlockedCgIds.length}/{LOVE_CG_TOTAL}</span>
       </button>
     </div>
     {notice && <p className="walk-npc-tip love-notice"><GameIcon name="heart" size={13} /> {notice}</p>}
     <LoveVoiceCredit compact />
   </div>
-  {directorOpen && <LoveDirectorPanel
-    onPlay={(npcId, level) => { setDirectorOpen(false); onPlayDirector(npcId, level); }}
-    onClose={() => setDirectorOpen(false)}
-  />}
   {galleryOpen && <LoveCgGalleryModal
     unlockedIds={unlockedCgIds}
     onClose={() => setGalleryOpen(false)}

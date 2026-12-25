@@ -303,29 +303,59 @@ describe('舊存檔向下相容', () => {
   });
 });
 
-describe('ren 定情信物：小太陽玻璃風鈴放大與配色', () => {
+describe('ren 定情信物：琥珀金小太陽玻璃風鈴', () => {
+  const CHIME = 'src/components/world/keepsakeSunChime.ts';
+
   it('放大約 1.6 倍並移到腰際外側，背影也看得見', () => {
-    const source = read('src/components/world/keepsakeModels.tsx');
+    const source = read(CHIME);
     assert.match(source, /bodyHeight \* 0\.62 \* 1\.6/);
-    assert.match(source, /bodyHeight \* 0\.27, bodyHeight \* 0\.43/);
+    assert.match(read('src/components/world/keepsakeModels.tsx'), /bodyHeight \* 0\.27, bodyHeight \* 0\.43/);
     const built = buildKeepsakeModel('ren', 0.42, 1.45);
     const size = new THREE.Box3().setFromObject(built.root).getSize(new THREE.Vector3());
     assert.ok(size.x > 0.24, `ren 風鈴寬度僅 ${size.x}`);
+    assert.ok(size.y < 0.7, `ren 風鈴高度 ${size.y} 超出腰際吊飾上限`);
   });
 
-  it('琉璃海藍鐘罩、金色風舌與紅白短冊的對比色都在模型中', () => {
-    const source = read('src/components/world/keepsakeModels.tsx');
-    assert.match(source, /#2f8fd6/);
-    assert.match(source, /#ffd76b/);
-    assert.match(source, /#d84a5f/);
-    assert.match(source, /#fffdf7/);
+  it('半透明琥珀金玻璃球＋內層暖光核心的材質都在模型中', () => {
+    const source = read(CHIME);
+    assert.match(source, /#f6a93b/);
+    assert.match(source, /#ffe4a3/);
+    assert.match(source, /transparent: true/);
+    assert.match(source, /emissiveIntensity: 1\.15/);
+
     const built = buildKeepsakeModel('ren', 0.42, 1.45);
-    let hasRedBand = false;
+    const materials: THREE.MeshStandardMaterial[] = [];
     built.root.traverse((child) => {
       if (!(child instanceof THREE.Mesh)) return;
-      const material = child.material as THREE.MeshStandardMaterial;
-      if (material.color?.getHexString() === 'd84a5f') hasRedBand = true;
+      materials.push(child.material as THREE.MeshStandardMaterial);
     });
-    assert.equal(hasRedBand, true);
+    const glass = materials.find((material) => material.color?.getHexString() === 'f6a93b');
+    assert.ok(glass, '缺少琥珀金玻璃主體材質');
+    assert.equal(glass?.transparent, true);
+    assert.ok((glass?.emissiveIntensity ?? 0) > 0.2);
+    const core = materials.find((material) => material.color?.getHexString() === 'ffe4a3');
+    assert.ok(core, '缺少內層暖光核心材質');
+    assert.ok((core?.emissiveIntensity ?? 0) >= 1, '暖光核心應該自發光');
+  });
+
+  it('8 道太陽光芒、金屬吊環與淡金和紙短冊的零件數量正確', () => {
+    const source = read(CHIME);
+    assert.match(source, /const RAY_COUNT = 8;/);
+    assert.match(source, /#fdf4d6/);
+
+    const built = buildKeepsakeModel('ren', 0.42, 1.45);
+    let rayCount = 0;
+    let ringCount = 0;
+    let washiCount = 0;
+    built.root.traverse((child) => {
+      if (!(child instanceof THREE.Mesh)) return;
+      const geometry = child.geometry as { type?: string; parameters?: { radialSegments?: number; height?: number } };
+      if (geometry.type === 'ConeGeometry') rayCount += 1;
+      if (geometry.type === 'TorusGeometry') ringCount += 1;
+      if (geometry.type === 'BoxGeometry' && (geometry.parameters?.height ?? 0) === 0.15) washiCount += 1;
+    });
+    assert.equal(rayCount, 8);
+    assert.ok(ringCount >= 2, `吊環與底部金環應至少 2 個，實際 ${ringCount}`);
+    assert.equal(washiCount, 1);
   });
 });

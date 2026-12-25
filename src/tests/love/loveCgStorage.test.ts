@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import {
   LOVE_CGS,
   LOVE_CG_CHARACTERS,
+  LOVE_CG_LEVEL_LABEL,
   LOVE_CG_GALLERY_ORDER,
   LOVE_CG_HEART_LEVELS,
   LOVE_CG_TOTAL,
@@ -64,12 +65,13 @@ describe('心動相簿 CG 資料表', () => {
       assert.equal(cgs[0].id, loveCgId(characterId, 2));
       for (const cg of cgs) {
         assert.equal(cg.imageUrl, `/images/love/cg/${characterId}_heart${cg.heartLevel}.jpg`);
-        assert.equal(cg.isAvailable, cg.heartLevel === 2);
+        assert.equal(cg.isAvailable, true, `${cg.id} 應已開放`);
+        assert.equal(cg.unlockHint, `♥ Lv.${cg.heartLevel} ${LOVE_CG_LEVEL_LABEL[cg.heartLevel]}事件解鎖`);
       }
     }
   });
 
-  it('CG 標題沿用同名心動劇場劇本，且 Lv.2 為實際可賞圖', () => {
+  it('CG 標題沿用同名心動劇場劇本，Lv.2～Lv.5 皆為實際可賞圖', () => {
     for (const characterId of LOVE_NPC_IDS) {
       const events = loveHeartEventsFor(characterId);
       for (const cg of LOVE_CGS.filter((item) => item.characterId === characterId)) {
@@ -77,11 +79,20 @@ describe('心動相簿 CG 資料表', () => {
         assert.ok(event, `${characterId} Lv.${cg.heartLevel} 應有劇場`);
         assert.equal(cg.titleZh, event?.titleZh);
         assert.equal(cg.eventId, event?.id);
+        const playable = loveCgForEvent(characterId, cg.heartLevel);
+        assert.equal(playable?.id, cg.id, `${cg.id} 應能在心動劇場高潮演出`);
+        assert.equal(playable?.imageUrl, cg.imageUrl);
       }
-      const heart2 = loveCgForEvent(characterId, 2);
-      assert.equal(heart2?.id, `${characterId}_heart2`);
       assert.equal(loveCgForEvent(characterId, 1), null);
-      assert.equal(loveCgForEvent(characterId, 3), null);
+      assert.equal(loveCgForEvent(characterId, 6), null);
+    }
+  });
+
+  it('24 張 CG 的 isAvailable 全為 true，且路徑規則一致', () => {
+    assert.equal(LOVE_CGS.filter((cg) => cg.isAvailable).length, 24);
+    assert.equal(new Set(LOVE_CGS.map((cg) => cg.imageUrl)).size, 24);
+    for (const cg of LOVE_CGS) {
+      assert.match(cg.imageUrl, /^\/images\/love\/cg\/[a-z]+_heart[2-5]\.jpg$/);
     }
   });
 
@@ -127,18 +138,31 @@ describe('CG 解鎖持久化', () => {
   });
 });
 
-describe('舊存檔自動同步 Lv.2 CG', () => {
-  it('好感度已達 Lv.2 或已看過 Lv.2 事件的角色自動解鎖 heart2 並寫回', () => {
+describe('舊存檔自動同步 Lv.2～Lv.5 CG', () => {
+  it('好感度達標的角色自動解鎖對應 Lv.2～Lv.5 CG 並寫回', () => {
     const storage = new MemoryStorage();
     let love = createDefaultLoveState(TODAY);
-    love = withLoveAffection(love, 'haru', 25);
-    love = withLoveHeartEventViewed(love, 'momo', 'momo-heart-lv2');
+    love = withLoveAffection(love, 'haru', 85);
+    love = withLoveAffection(love, 'momo', 45);
 
     const unlocked = getUnlockedLoveCgs(storage, love);
-    assert.deepEqual(unlocked, ['haru_heart2', 'momo_heart2']);
-    assert.equal(isLoveCgUnlocked('haru_heart2', storage, love), true);
+    assert.deepEqual(unlocked, [
+      'haru_heart2', 'haru_heart3', 'haru_heart4', 'haru_heart5',
+      'momo_heart2', 'momo_heart3',
+    ]);
+    assert.equal(isLoveCgUnlocked('haru_heart5', storage, love), true);
+    assert.equal(isLoveCgUnlocked('momo_heart4', storage, love), false);
     // 讀取時已同步寫入獨立 key，下次不必再靠戀愛存檔推導。
-    assert.deepEqual(getUnlockedLoveCgs(storage, null), ['haru_heart2', 'momo_heart2']);
+    assert.deepEqual(getUnlockedLoveCgs(storage, null), unlocked);
+  });
+
+  it('好感度不足但已看過該階段心動事件時仍會解鎖', () => {
+    const storage = new MemoryStorage();
+    let love = createDefaultLoveState(TODAY);
+    love = withLoveHeartEventViewed(love, 'momo', 'momo-heart-lv2');
+    love = withLoveHeartEventViewed(love, 'ren', 'ren-heart-lv4');
+
+    assert.deepEqual(getUnlockedLoveCgs(storage, love), ['momo_heart2', 'ren_heart4']);
   });
 
   it('未達 Lv.2 的角色不會被誤解鎖', () => {

@@ -19,6 +19,7 @@ import {
   buildReinaHeadphones,
   buildShionBrooch,
 } from './keepsakeAccessoryModels';
+import { buildRenSunChime } from './keepsakeSunChime';
 
 export type KeepsakeId = LoveNpcId;
 
@@ -108,71 +109,12 @@ function buildMomoClip(accent: string, headRadius: number): BuiltKeepsake {
   };
 }
 
-/** 🎐 小太陽玻璃風鈴：琉璃海藍鐘體＋金色風舌＋紅白和風短冊，移動時短冊鐘擺搖晃。 */
-function buildRenChime(accent: string, bodyHeight: number): BuiltKeepsake {
-  const root = new THREE.Group();
-  const glassMat = keepsakeMaterial('#2f8fd6', {
-    roughness: 0.08,
-    metalness: 0.35,
-    transparent: true,
-    opacity: 0.68,
-    emissive: '#1d5f9e',
-    emissiveIntensity: 0.2,
-  });
-  const goldMat = keepsakeMaterial('#ffd76b', {
-    roughness: 0.22,
-    metalness: 0.78,
-    emissive: '#d9a020',
-    emissiveIntensity: 0.18,
-  });
-  const cordMat = keepsakeMaterial('#e6c46b', { roughness: 0.55, metalness: 0.35 });
-  const stripMat = keepsakeMaterial('#fffdf7', { roughness: 0.85 });
-  const redMat = keepsakeMaterial('#d84a5f', { roughness: 0.72, emissive: '#8f1f30', emissiveIntensity: 0.12 });
-  const bell = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.58), glassMat);
-  bell.scale.set(1, 1.12, 1);
-  root.add(bell);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.006, 5, 14), goldMat);
-  rim.position.y = -0.036;
-  rim.rotation.x = Math.PI * 0.5;
-  root.add(rim);
-  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.075, 4), cordMat);
-  cord.position.y = 0.09;
-  root.add(cord);
-  const pivot = new THREE.Group();
-  pivot.position.y = -0.05;
-  const thread = new THREE.Mesh(new THREE.CylinderGeometry(0.0025, 0.0025, 0.05, 4), cordMat);
-  thread.position.y = -0.025;
-  pivot.add(thread);
-  const strip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, 0.004), stripMat);
-  strip.position.y = -0.107;
-  pivot.add(strip);
-  const redBand = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.034, 0.0044), redMat);
-  redBand.position.y = -0.064;
-  pivot.add(redBand);
-  const clapper = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), goldMat);
-  clapper.position.y = -0.012;
-  pivot.add(clapper);
-  root.add(pivot);
-  // 1.6 倍：腰際吊飾從「小配件」升級成背影也看得出的主要視覺焦點。
-  root.scale.setScalar(bodyHeight * 0.62 * 1.6);
-  root.rotation.y = -0.18;
-  return {
-    root,
-    update: (time, moving) => {
-      const swing = moving ? 0.42 : 0.1;
-      pivot.rotation.z = Math.sin(time * 3.7) * swing;
-      pivot.rotation.x = Math.sin(time * 2.3 + 1.1) * swing * 0.55;
-      root.rotation.z = Math.sin(time * 1.6) * 0.03;
-    },
-  };
-}
-
 export function buildKeepsakeModel(id: KeepsakeId, headRadius: number, bodyHeight: number): BuiltKeepsake {
   const accent = LOVE_KEEPSAKE_BY_ID.get(id)?.accent ?? '#f4d6bd';
   switch (id) {
     case 'haru': return buildHaruCrown(accent, headRadius);
     case 'momo': return buildMomoClip(accent, headRadius);
-    case 'ren': return buildRenChime(accent, bodyHeight);
+    case 'ren': return buildRenSunChime(accent, bodyHeight);
     case 'kotoha': return buildKotohaOmamori(accent, bodyHeight);
     case 'reina': return buildReinaHeadphones(accent, bodyHeight);
     case 'shion': return buildShionBrooch(accent, bodyHeight);

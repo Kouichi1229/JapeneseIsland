@@ -6,10 +6,12 @@
  * 列出「無（卸下）」與六位角色的 Lv.5 定情信物；未解鎖顯示灰階鎖定與
  * 解鎖條件，已解鎖點選即時套用到 3D 試穿預覽，再由衣櫃「完成」同步全島。
  */
+import type { ReactNode } from 'react';
 import { LOVE_KEEPSAKES, loveKeepsakeUnlockHintZh } from '../../data/love/keepsakes';
 import { LOVE_NPC_BY_ID } from '../../data/love/npcs';
 import type { LoveNpcId } from '../../features/love/types';
 import { GameIcon } from '../ui/GameIcons';
+import { RenSunChimeSvg } from '../avatar/KeepsakePreviewSvg';
 import { useI18n } from '../../i18n';
 
 type KeepsakeAccessoryTabProps = {
@@ -30,7 +32,7 @@ export default function KeepsakeAccessoryTab({
     key: string,
     selected: boolean,
     locked: boolean,
-    emoji: string,
+    thumb: ReactNode,
     label: string,
     hint: string,
     onClick: () => void,
@@ -50,7 +52,7 @@ export default function KeepsakeAccessoryTab({
         className="keepsake-card-emoji grid h-full w-full place-items-center text-3xl"
         style={{ filter: locked ? 'grayscale(1) opacity(.55)' : undefined }}
         aria-hidden="true"
-      >{emoji}</span>
+      >{thumb}</span>
       {locked && <span className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-white/90 shadow-sm"><GameIcon name="lock" size={12} /></span>}
     </span>
     <span className="line-clamp-2 w-full text-center text-[11px] font-bold leading-tight">{label}</span>
@@ -81,7 +83,7 @@ export default function KeepsakeAccessoryTab({
           keepsake.id,
           equipped === keepsake.id,
           !unlocked,
-          keepsake.emoji,
+          keepsake.id === 'ren' ? <RenSunChimeSvg /> : keepsake.emoji,
           `${locale === 'en' ? keepsake.nameEn : keepsake.nameZh}`,
           hint,
           () => onEquipKeepsake?.(keepsake.id),
