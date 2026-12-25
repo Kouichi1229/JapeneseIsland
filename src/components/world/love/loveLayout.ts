@@ -6,19 +6,42 @@
  */
 import { LOVE_NPC_BY_ID, type LoveNpcSpec } from '../../../data/love/npcs';
 import { loveDateStaging } from '../../../features/love/selectors/loveDateSpotStaging';
+import {
+  isLoveBayBlocked,
+  isLoveBeachBlocked,
+  isLoveHighlandWallBlocked,
+  loveBoardwalkHeight,
+  loveShrineLawnHeight,
+  loveStageStairHeight,
+} from '../../../features/love/selectors/loveTerrainRules';
 import type { LoveNpcId } from '../../../features/love/types';
 import {
   LOVE_BRIDGES,
   LOVE_CANAL_PATH,
   LOVE_CANAL,
+  LOVE_COAST,
   LOVE_DOCK_END_Z,
+  LOVE_HIGHLAND,
   LOVE_PLAZA_RADIUS,
+  LOVE_SAND_SURFACE_Y,
+  LOVE_SHRINE_LAWN,
+  LOVE_STAGE,
   LOVE_STAGE_PLATFORM,
+  LOVE_STAGE_STAIR,
   LOVE_STAGE_STEP,
   LOVE_STAGE_SINGER,
   LOVE_STAIR,
   LOVE_ZONES,
   type LoveZoneId,
+} from '../../../data/love/island';
+
+export {
+  LOVE_BOARDWALK_SURFACE_Y,
+  LOVE_COAST,
+  LOVE_HIGHLAND,
+  LOVE_SAND_SURFACE_Y,
+  LOVE_STAGE,
+  LOVE_STAGE_STAIR,
 } from '../../../data/love/island';
 
 /**
@@ -34,15 +57,8 @@ export function loveStageSingerSpec(npcId: LoveNpcId): LoveNpcSpec | null {
 export const LOVE_BOUNDS = { minX: -66, maxX: 66, minZ: -52, maxZ: 57 } as const;
 export const LOVE_SPAWN: [number, number] = [0, 48];
 export const LOVE_WATER_Y = -0.42;
-/** 左翼沙灘平面的實際頂面高度（LoveTerrain 的沙灘 mesh y = -0.28）。 */
-export const LOVE_SAND_SURFACE_Y = -0.28;
-/** 海岸木棧道木板的頂面高度（box 中心 0.24、厚 0.12）。 */
-export const LOVE_BOARDWALK_SURFACE_Y = 0.3;
 /** 紅橋木板半厚：碰撞高度回傳的是「可站立頂面」，不是板子中心。 */
 export const LOVE_BRIDGE_PLANK_HALF_THICKNESS = 0.07;
-export const LOVE_HIGHLAND = { minX: -24, maxX: 24, minZ: -51, maxZ: -13 } as const;
-export const LOVE_STAGE = { minX: 23, maxX: 53, minZ: -42, maxZ: -14, y: 0.5 } as const;
-export const LOVE_COAST = { boardwalkInnerX: -34, boardwalkOuterX: -40, beachOuterX: -58, minZ: -8, maxZ: 38 } as const;
 
 export function loveCanalLength(): number {
   let total = 0;
@@ -141,6 +157,14 @@ export function getLoveGroundHeight(x: number, z: number): number {
   const stage = loveStageHeight(x, z);
   if (stage !== null) return stage;
 
+  // 星光舞台旁的上山木階梯與頂端平台，必須比高地矩形先判斷。
+  const stageStair = loveStageStairHeight(x, z);
+  if (stageStair !== null) return stageStair;
+
+  // 拜殿後方草坪的草皮頂面比高地基準高 2cm，避免角色陷進草坡。
+  const lawn = loveShrineLawnHeight(x, z);
+  if (lawn !== null) return lawn;
+
   if (insideRect(x, z, LOVE_HIGHLAND.minX, LOVE_HIGHLAND.maxX, LOVE_HIGHLAND.minZ, LOVE_HIGHLAND.maxZ)) {
     return LOVE_STAIR.height;
   }
@@ -149,11 +173,12 @@ export function getLoveGroundHeight(x: number, z: number): number {
     return LOVE_STAGE.y;
   }
 
-  if (z >= LOVE_COAST.minZ && z <= LOVE_COAST.maxZ) {
-    // 沙灘與木棧道各自是一整片水平 mesh，高度必須回傳實際頂面，
-    // 否則 shion／haru 會陷進沙裡、走上木棧道又浮空。
-    if (x <= LOVE_COAST.boardwalkOuterX) return LOVE_SAND_SURFACE_Y;
-    if (x < LOVE_COAST.boardwalkInnerX) return LOVE_BOARDWALK_SURFACE_Y;
+  // 沙灘與木棧道各自是一整片水平 mesh，高度必須回傳實際頂面，
+  // 否則 shion／haru 會陷進沙裡、走上木棧道又浮空。
+  const boardwalk = loveBoardwalkHeight(x, z);
+  if (boardwalk !== null) return boardwalk;
+  if (z >= LOVE_COAST.minZ && z <= LOVE_COAST.maxZ && x < LOVE_COAST.boardwalkOuterX) {
+    return LOVE_SAND_SURFACE_Y;
   }
 
   return 0;
@@ -193,6 +218,12 @@ const LOVE_COLLIDERS: LoveCollider[] = [
   { kind: 'circle', x: 17, z: 40, r: 0.85 },
   { kind: 'circle', x: -17, z: 27, r: 0.85 },
   { kind: 'circle', x: 17, z: 27, r: 0.85 },
+  { kind: 'circle', x: -9.5, z: 31.8, r: 0.3 }, // 廣場燈串木柱
+  { kind: 'circle', x: 9.5, z: 31.8, r: 0.3 },
+  { kind: 'circle', x: 27, z: -4, r: 0.26 }, // 運河燈籠天幕木柱
+  { kind: 'circle', x: 35, z: -4, r: 0.26 },
+  { kind: 'circle', x: 27, z: 33.2, r: 0.26 },
+  { kind: 'circle', x: 35, z: 33.2, r: 0.26 },
   { kind: 'box', x: -14, z: 50, halfW: 7.2, halfD: 0.3 }, // 圍欄
   { kind: 'box', x: 14, z: 50, halfW: 7.2, halfD: 0.3 },
   { kind: 'box', x: -14, z: 18.2, halfW: 5.2, halfD: 0.3 },
@@ -254,6 +285,15 @@ const LOVE_COLLIDERS: LoveCollider[] = [
   { kind: 'box', x: 48, z: -40.5, halfW: 4.2, halfD: 0.3 },
   { kind: 'circle', x: 26.5, z: -34, r: 0.65 }, // 櫻花樹幹
   { kind: 'circle', x: 49.5, z: -34, r: 0.65 },
+
+  // 星光舞台側上山木階梯的扶手與頂端平台護欄（防止從階梯側邊摔落）
+  { kind: 'box', x: LOVE_STAGE_STAIR.maxX + 0.02, z: -22.0, halfW: 0.2, halfD: 7.6 },
+  { kind: 'box', x: 25.7, z: LOVE_STAGE_STAIR.landingMinZ - 0.16, halfW: 2.1, halfD: 0.16 },
+
+  // 紅結神社拜殿後方草坪外圍木柵欄（擋住斷崖邊緣）
+  { kind: 'box', x: 0, z: LOVE_SHRINE_LAWN.minZ - 0.18, halfW: 19.2, halfD: 0.22 },
+  { kind: 'box', x: LOVE_SHRINE_LAWN.minX + 0.18, z: -47.2, halfW: 0.22, halfD: 3.5 },
+  { kind: 'box', x: LOVE_SHRINE_LAWN.maxX - 0.18, z: -47.2, halfW: 0.22, halfD: 3.5 },
 ];
 
 function hitsCollider(x: number, z: number, col: LoveCollider): boolean {
@@ -273,9 +313,12 @@ function hitsCollider(x: number, z: number, col: LoveCollider): boolean {
   return Math.abs(lx) < col.halfW && Math.abs(lz) < col.halfD;
 }
 
-/** 玩家是否能站在這個座標；橋面與石階例外。 */
+/** 玩家是否能站在這個座標；橋面、石階、木階梯與沙灘例外。 */
 export function isLoveBlocked(x: number, z: number): boolean {
   if (x < LOVE_BOUNDS.minX || x > LOVE_BOUNDS.maxX || z < LOVE_BOUNDS.minZ || z > LOVE_BOUNDS.maxZ) return true;
+  if (isLoveBeachBlocked(x)) return true;
+  if (isLoveBayBlocked(x, z)) return true;
+  if (isLoveHighlandWallBlocked(x, z)) return true;
   if (isLoveCliffBlocked(x, z)) return true;
   if (isInsideLoveCanal(x, z) && loveBridgeHeight(x, z) === null) return true;
   for (const col of LOVE_COLLIDERS) {

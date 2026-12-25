@@ -22,6 +22,7 @@ import {
   ShellArch,
   UmbrellaSet,
 } from './lovePropsCoast';
+import { LOVE_LANTERN_POST_TOP, WoodenLanternPost } from './loveLanternPosts';
 import { getLoveGroundHeight } from './loveLayout';
 
 type ZoneProps = { night: boolean };
@@ -37,6 +38,10 @@ const COAST_LAMPS: Lamp[] = [
   { position: [-34.2, 0.28, 15], scale: 0.95 },
   { position: [-34.2, 0.28, 28], scale: 0.95 },
 ];
+/** 海岸路燈燈罩頂端高度：燈串端點必須精準綁在燈桿頂端。 */
+const COAST_LAMP_TOP_Y = 3.35;
+/** 廣場燈串的兩根對稱木製燈柱座標。 */
+const PLAZA_LANTERN_POSTS: [number, number][] = [[-9.5, 31.8], [9.5, 31.8]];
 
 export function LoveDockZone({ night, onOpenRadar }: ZoneProps & { onOpenRadar: () => void }) {
   return <group>
@@ -52,7 +57,8 @@ export function LoveDockZone({ night, onOpenRadar }: ZoneProps & { onOpenRadar: 
     <BulletinBoard position={[8.6, 0, 29.5]} rotation={-0.55} onOpen={onOpenRadar} night={night} />
     <InfoHut position={[-12.5, 0, 43.5]} rotation={0.55} night={night} />
     <IceCreamCart position={[-6.2, 0, 46.5]} rotation={-0.35} night={night} />
-    <StringLights from={[-8.8, 3.1, 29.5]} to={[8.8, 3.1, 29.5]} count={11} night={night} sag={0.7} />
+    <StringLights from={[-9.5, LOVE_LANTERN_POST_TOP, 31.8]} to={[9.5, LOVE_LANTERN_POST_TOP, 31.8]} count={11} night={night} sag={0.7} />
+    {PLAZA_LANTERN_POSTS.map(([x, z]) => <WoodenLanternPost key={`plaza-post-${x}`} position={[x, 0, z]} night={night} />)}
     {[[-17, 40], [17, 40], [-17, 27], [17, 27]].map(([x, z], index) => <group key={index} position={[x, 0, z]}>
       <mesh position={[0, 0.28, 0]} castShadow><cylinderGeometry args={[0.7, 0.55, 0.55, 12]} /><meshStandardMaterial color={night ? '#5a4f66' : '#d9a47a'} roughness={0.95} /></mesh>
       <mesh position={[0, 0.68, 0]}><icosahedronGeometry args={[0.5, 1]} /><meshStandardMaterial color={night ? '#7a5f80' : '#e8a9b8'} roughness={0.9} flatShading /></mesh>
@@ -91,7 +97,9 @@ export function LoveCoastZone({ night, onReadBottle }: ZoneProps & { onReadBottl
     <BeachSwing position={[-54, getLoveGroundHeight(-54, 19), 19]} rotation={0.45} />
     <ShellArch position={[-46, getLoveGroundHeight(-46, 35), 35]} rotation={0.28} night={night} />
     <MessageBottleField night={night} onRead={onReadBottle} />
-    <StringLights from={[-36.8, 3.2, -6]} to={[-36.8, 3.2, 36]} count={14} night={night} sag={0.55} />
+    {/* 海岸燈串：兩端精準綁在既有路燈燈罩頂端（z=2／15／28），不再有浮空電線。 */}
+    <StringLights from={[-34.2, COAST_LAMP_TOP_Y, 2]} to={[-34.2, COAST_LAMP_TOP_Y, 15]} count={7} night={night} sag={0.5} />
+    <StringLights from={[-34.2, COAST_LAMP_TOP_Y, 15]} to={[-34.2, COAST_LAMP_TOP_Y, 28]} count={7} night={night} sag={0.5} />
     <group position={[-58, -0.34, 12]}>
       {[0, 1, 2].map((index) => <mesh key={index} position={[index * 2.2 - 2.2, 0, index % 2 ? 1.5 : -1.2]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.7, 0.85, 18]} />

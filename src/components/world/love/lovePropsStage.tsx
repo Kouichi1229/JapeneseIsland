@@ -153,8 +153,9 @@ export function StarStage({ position, night = false, live = false }: { position:
     {[-6.8, 6.8].map((x) => <mesh key={x} position={[x, 2.0, -0.6]} castShadow><cylinderGeometry args={[0.1, 0.12, 3.8, 8]} /><meshStandardMaterial color="#4a3f46" roughness={0.8} /></mesh>)}
     <mesh position={[0, 3.8, -0.6]}><boxGeometry args={[13.8, 0.16, 0.2]} /><meshStandardMaterial color="#4a3f46" roughness={0.8} /></mesh>
     <mesh position={[0, 2.5, -1.3]}><boxGeometry args={[12.4, 2.2, 0.12]} /><meshStandardMaterial color={night ? '#1f2436' : '#3f4658'} roughness={0.85} /></mesh>
-    <StringLights from={[-6.4, 3.4, -1.0]} to={[6.4, 3.4, -1.0]} count={13} night={night} sag={0.5} />
-    <StringLights from={[-6.0, 2.9, -0.9]} to={[6.0, 2.9, -0.9]} count={11} night={night} sag={0.35} />
+    {/* 兩排串燈的兩端都綁在舞台兩側的實體立柱（x=±6.8, z=-0.6）上，不再浮空。 */}
+    <StringLights from={[-6.8, 3.55, -0.6]} to={[6.8, 3.55, -0.6]} count={13} night={night} sag={0.5} />
+    <StringLights from={[-6.8, 2.95, -0.6]} to={[6.8, 2.95, -0.6]} count={11} night={night} sag={0.35} />
 
     {/* Live 演唱硬體：紫羅蘭霓虹拱門、立式麥克風架、雙層音箱與弧形律動地燈。 */}
     <NeonArch night={night} live={live} />

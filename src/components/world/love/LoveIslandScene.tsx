@@ -26,6 +26,10 @@ import LoveNpc from './LoveNpc';
 import LoveStageSinger from './LoveStageSinger';
 import LoveCutsceneCamera from './LoveCutsceneCamera';
 import LovePlayerActor from './LovePlayerActor';
+import LoveStageStairs from './loveStageStairs';
+import { useLoveIslandCamera } from './useLoveIslandCamera';
+import LoveTheaterStage from './theater/LoveTheaterStage';
+import { loveTheaterFloorY, loveTheaterSceneFor, loveTheaterStageCenter } from '../../../features/love/selectors/loveTheaterScene';
 import {
   LOVE_SPAWN,
   getLoveGroundHeight,
@@ -118,13 +122,43 @@ export default function LoveIslandScene({
     // 劇場角色不受晝夜班表限制，直接在約會地點面向玩家站立。
     return { ...spec, position: [x, z], rotation: 0, stationary: true };
   }, [heartCutscene?.npcId, heartCutscene?.x, heartCutscene?.z]);
+  // haru／ren 的心動劇場會切換到劇場限定專屬場景；其餘四位角色沿用戀愛島實景。
+  const theaterKind = loveTheaterSceneFor(heartCutscene?.npcId);
+  const theaterStage = useMemo(() => {
+    if (!theaterKind || !heartCutscene) return null;
+    const placement = loveCutscenePlacement(heartCutscene.npcId);
+    if (!placement) return null;
+    const center = loveTheaterStageCenter({
+      x: placement.npc.x,
+      z: placement.npc.z,
+      player: { x: placement.player.x, z: placement.player.z },
+    });
+    return { kind: theaterKind, center, groundY: loveTheaterFloorY(center, getLoveGroundHeight) };
+  }, [heartCutscene?.npcId, theaterKind]);
   const singerId = loveCutsceneSingerId(livePerform?.npcId, heartCutscene?.npcId);
   const singerSpec = useMemo(
     () => (singerId ? loveStageSingerSpec(singerId as LoveNpcId) : null),
     [singerId],
   );
   const npcPositionsRef = useRef<Record<string, { x: number; z: number }>>({});
-  const wasCutscene = useRef(false);
+  const handleTeleported = useCallback((label: string) => {
+    onNotice(t('已瞬移到「{label}」', { label }));
+  }, [onNotice, t]);
+
+  useLoveIslandCamera({
+    camera,
+    controls,
+    followTarget,
+    actor,
+    walkTarget,
+    spawn,
+    viewMode,
+    mobile,
+    portrait,
+    teleportRequest,
+    heartCutsceneActive: Boolean(heartCutscene),
+    onTeleported: handleTeleported,
+  });
 
   const reportContext = useRef<string | null>(null);
   const setContext = useCallback((label: string | null) => {
@@ -161,49 +195,6 @@ export default function LoveIslandScene({
     handledAction.current = actionSignal;
     findTarget()?.run();
   }, [actionSignal, findTarget]);
-
-  useEffect(() => {
-    if (!teleportRequest) return;
-    const x = THREE.MathUtils.clamp(teleportRequest.x, -64, 64);
-    const z = THREE.MathUtils.clamp(teleportRequest.z, -50, 55);
-    actor.current.set(x, getLoveGroundHeight(x, z), z);
-    walkTarget.current = null;
-    followTarget.current.set(x, actor.current.y + 1.0, z);
-    if (controls.current) {
-      controls.current.target.copy(followTarget.current);
-      controls.current.update();
-    }
-    onNotice(t('已瞬移到「{label}」', { label: teleportRequest.label }));
-  }, [teleportRequest, onNotice, t]);
-
-  useEffect(() => {
-    const height = viewMode === 'god' ? (mobile && portrait ? 118 : 92) : (mobile && portrait ? 9.2 : 6.6);
-    const distance = viewMode === 'god' ? (mobile && portrait ? 168 : 118) : (mobile && portrait ? 16 : 11.4);
-    camera.position.set(spawn.x, spawn.y + height, spawn.z + distance);
-    const target = viewMode === 'god' ? new THREE.Vector3(0, 0, 6) : followTarget.current;
-    camera.lookAt(target);
-    if (controls.current) {
-      controls.current.target.copy(target);
-      controls.current.update();
-    }
-  }, [camera, mobile, portrait, spawn, viewMode]);
-
-  useEffect(() => {
-    if (wasCutscene.current && !heartCutscene) {
-      const height = viewMode === 'god' ? (mobile && portrait ? 118 : 92) : (mobile && portrait ? 9.2 : 6.6);
-      const distance = viewMode === 'god' ? (mobile && portrait ? 168 : 118) : (mobile && portrait ? 16 : 11.4);
-      camera.position.set(actor.current.x, actor.current.y + height, actor.current.z + distance);
-      const target = viewMode === 'god'
-        ? new THREE.Vector3(0, 0, 6)
-        : new THREE.Vector3(actor.current.x, actor.current.y + 1.0, actor.current.z);
-      camera.lookAt(target);
-      if (controls.current) {
-        controls.current.target.copy(target);
-        controls.current.update();
-      }
-    }
-    wasCutscene.current = Boolean(heartCutscene);
-  }, [camera, heartCutscene, mobile, portrait, viewMode]);
 
   useEffect(() => {
     const movementKeys: Record<string, string> = { w: 'w', a: 'a', s: 's', d: 'd', ArrowUp: 'w', ArrowLeft: 'a', ArrowDown: 's', ArrowRight: 'd' };
@@ -353,28 +344,38 @@ export default function LoveIslandScene({
       <planeGeometry args={[132, 109]} />
       <meshBasicMaterial transparent opacity={0} depthWrite={false} />
     </mesh>
-    <LoveTerrain night={night} />
-    <LoveDockZone night={night} onOpenRadar={onOpenRadar} />
-    <LoveCoastZone night={night} onReadBottle={onReadBottle} />
-    <LoveShrineZone night={night} onDrawOmikuji={() => { playUiClick(); onDrawOmikuji(); }} />
-    <LoveMarketZone night={night} />
-    <LoveStageZone night={night} live={Boolean(livePerform)} />
-    {activeNpcs.map((npc) => (
-      <LoveNpc
-        key={npc.id}
-        npc={npc}
-        night={night}
-        playerRef={actor}
-        npcPositionsRef={npcPositionsRef}
-        talking={talkingNpcId === npc.id}
-        affectionLevel={npcLevels[npc.id] ?? 1}
-        specialSignal={specialSignals[npc.id] ?? 0}
-        greetSignal={greetSignals[npc.id] ?? 0}
-        playerProfile={playerProfile}
-        onSelect={(selected) => { playUiClick(); onSelectNpc(selected); }}
-        onWave={onNpcWave}
-      />
-    ))}
+    {theaterStage
+      ? <LoveTheaterStage
+          kind={theaterStage.kind}
+          center={theaterStage.center}
+          groundY={theaterStage.groundY}
+          night={night}
+        />
+      : <>
+          <LoveTerrain night={night} />
+          <LoveStageStairs night={night} />
+          <LoveDockZone night={night} onOpenRadar={onOpenRadar} />
+          <LoveCoastZone night={night} onReadBottle={onReadBottle} />
+          <LoveShrineZone night={night} onDrawOmikuji={() => { playUiClick(); onDrawOmikuji(); }} />
+          <LoveMarketZone night={night} />
+          <LoveStageZone night={night} live={Boolean(livePerform)} />
+          {activeNpcs.map((npc) => (
+            <LoveNpc
+              key={npc.id}
+              npc={npc}
+              night={night}
+              playerRef={actor}
+              npcPositionsRef={npcPositionsRef}
+              talking={talkingNpcId === npc.id}
+              affectionLevel={npcLevels[npc.id] ?? 1}
+              specialSignal={specialSignals[npc.id] ?? 0}
+              greetSignal={greetSignals[npc.id] ?? 0}
+              playerProfile={playerProfile}
+              onSelect={(selected) => { playUiClick(); onSelectNpc(selected); }}
+              onWave={onNpcWave}
+            />
+          ))}
+        </>}
     {cutsceneSpec && <LoveNpc
       key={`heart-${cutsceneSpec.id}`}
       npc={cutsceneSpec}
@@ -387,7 +388,7 @@ export default function LoveIslandScene({
       playerProfile={playerProfile}
       onSelect={() => {}}
     />}
-    {singerSpec && <LoveStageSinger npc={singerSpec} night={night} playerRef={actor} npcPositionsRef={npcPositionsRef}
+    {!theaterStage && singerSpec && <LoveStageSinger npc={singerSpec} night={night} playerRef={actor} npcPositionsRef={npcPositionsRef}
       affectionLevel={npcLevels[singerSpec.id] ?? 1} playerProfile={playerProfile} />}
     {heartCutscene && <LoveCutsceneCamera target={heartCutscene} player={actor} direction={direction} moving={moving} portrait={portrait} />}
     <LovePlayerActor actor={actor} moving={moving} direction={direction} appearance={appearance} cutsceneFacing={Boolean(heartCutscene)} cheering={cheering} />
