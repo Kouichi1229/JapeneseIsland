@@ -34,6 +34,8 @@ type LoveIslandChromeProps = {
   onOpenOmikuji: () => void;
   onOpenDirector: () => void;
   onPlayDirector: (npcId: LoveNpcId, level: LoveIntimacyLevel) => void;
+  /** 已解鎖的 CG ID，供 HUD 的「🖼️ 心動相簿」徽章與相簿使用。 */
+  unlockedCgIds: string[];
   onEditProfile: () => void;
   onVirtualMove: (vector: JoystickVector) => void;
   onAction: () => void;
@@ -43,7 +45,7 @@ export default function LoveIslandChrome({
   island, night, viewMode, collectedBottles, notice, playerName,
   hidden, paused, mobile, contextLabel,
   onBack, onToggleTheme, onToggleView, onOpenRadar, onOpenOmikuji, onOpenDirector,
-  onPlayDirector, onEditProfile, onVirtualMove, onAction,
+  onPlayDirector, unlockedCgIds, onEditProfile, onVirtualMove, onAction,
 }: LoveIslandChromeProps) {
   const { t } = useI18n();
   return <>
@@ -62,6 +64,7 @@ export default function LoveIslandChrome({
         onOpenOmikuji={onOpenOmikuji}
         onOpenDirector={onOpenDirector}
         onPlayDirector={onPlayDirector}
+        unlockedCgIds={unlockedCgIds}
         onEditProfile={onEditProfile}
       />
       <p className="walk-hint"><GameIcon name="list" size={12} /> {t('WASD／方向鍵移動・拖曳鏡頭・點擊 NPC 對話・神社搖鈴抽籤・點擊戀愛公告欄開啟瞬移雷達')}</p>

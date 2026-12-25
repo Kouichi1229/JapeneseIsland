@@ -36,6 +36,11 @@ import {
   readLovePlayerProfile,
   writeLovePlayerProfile,
 } from "@/features/love/persistence/loveProfileStorage";
+import {
+  LOVE_CG_STORAGE_KEY,
+  readLoveCgSaveState,
+  unlockLoveCg,
+} from "@/features/love/persistence/loveCgStorage";
 import type { UserProgress } from "@/types";
 
 /** 同時滿足所有領域 storage 介面（含 ProgressStorageLike 的列舉需求）。 */
@@ -72,6 +77,7 @@ function stores(storage: MemoryStorage): SaveCodeStorages {
     okinawa: storage,
     love: storage,
     loveProfile: storage,
+    loveCgs: storage,
     culture: storage,
     vocabRpg: storage,
   };
@@ -116,6 +122,7 @@ describe("JLI1- 存檔碼：舊版缺少新模組欄位", () => {
     writeVocabRpgSave(RPG_SAVE, local);
     saveCultureProgress(local, CULTURE_SAVE);
     writeLovePlayerProfile(PLAYER_PROFILE, local);
+    unlockLoveCg("haru_heart2", local, null);
 
     // 舊版存檔碼：只有 jli-progress 核心欄位，沒有 vocabRpg／culture／loveProfile。
     const legacyCode = encodeSaveCode(createDefaultProgress());
@@ -125,12 +132,16 @@ describe("JLI1- 存檔碼：舊版缺少新模組欄位", () => {
     assert.equal(states.culture, null);
     assert.equal(states.loveProfilePresent, false);
     assert.equal(states.loveProfile, null);
+    assert.equal(states.loveCgsPresent, false);
+    assert.equal(states.loveCgs, null);
 
     persistSplitModuleStates(states, stores(local));
 
     assert.deepEqual(readVocabRpgSave(local), RPG_SAVE);
     assert.deepEqual(loadCultureProgress(local).progress, CULTURE_SAVE);
     assert.deepEqual(readLovePlayerProfile(local), PLAYER_PROFILE);
+    // 舊碼缺少 loveCgs 欄位時，本機已解鎖的 CG 不會被清掉。
+    assert.deepEqual(readLoveCgSaveState(local, null).unlockedCgIds, ["haru_heart2"]);
   });
 
   it("核心進度仍可正常還原，且不帶任何模組欄位", () => {
@@ -141,7 +152,7 @@ describe("JLI1- 存檔碼：舊版缺少新模組欄位", () => {
     };
     const states = splitAllModuleStates(decodeSaveCode(encodeSaveCode(progress)));
 
-    for (const key of ["vocabRpg", "culture", "loveProfile", "okinawa", "love"]) {
+    for (const key of ["vocabRpg", "culture", "loveProfile", "loveCgs", "okinawa", "love"]) {
       assert.equal(key in states.rest, false, `rest 不應含 ${key}`);
     }
     assert.equal(normalizeProgress(states.rest as Partial<UserProgress>).coins, 88);
@@ -186,17 +197,51 @@ describe("JLI1- 存檔碼：新版完整往返", () => {
     assert.equal(attached.coins, progress.coins);
     assert.deepEqual(attached.completedQuizIds, progress.completedQuizIds);
     assert.equal(attached.updatedAt, progress.updatedAt);
-    for (const key of ["vocabRpg", "culture", "loveProfile", "okinawa", "love"]) {
+    for (const key of ["vocabRpg", "culture", "loveProfile", "loveCgs", "okinawa", "love"]) {
       assert.equal(key in progress, false, `jli-progress 不應含 ${key}`);
     }
 
     // 只把核心進度寫回 jli-progress，包裝層欄位不得外洩。
     writeStoredProgress(progress, storage);
     const raw = JSON.parse(storage.getItem(PROGRESS_STORAGE_KEY) ?? "{}") as Record<string, unknown>;
-    for (const key of ["vocabRpg", "culture", "loveProfile", "okinawa", "love"]) {
+    for (const key of ["vocabRpg", "culture", "loveProfile", "loveCgs", "okinawa", "love"]) {
       assert.equal(key in raw, false, `jli-progress 寫入後不應含 ${key}`);
     }
     assert.equal(raw.coins, 12);
+  });
+});
+
+describe("JLI1- 存檔碼：心動相簿 CG 解鎖紀錄", () => {
+  it("新版存檔碼完整往返，且不寫進 jli-progress", () => {
+    const source = new MemoryStorage();
+    unlockLoveCg("haru_heart2", source, null);
+    unlockLoveCg("shion_heart2", source, null);
+
+    const progress: UserProgress = { ...createDefaultProgress(), coins: 45 };
+    const attached = attachAllModuleStates(progress, stores(source));
+    const code = encodeSaveCode(attached);
+    assert.ok(code.startsWith("JLI1-"));
+
+    const states = splitAllModuleStates(decodeSaveCode(code));
+    assert.equal(states.loveCgsPresent, true);
+    assert.deepEqual(states.loveCgs, { version: 1, unlockedCgIds: ["haru_heart2", "shion_heart2"] });
+    assert.equal("loveCgs" in states.rest, false);
+    assert.equal(normalizeProgress(states.rest as Partial<UserProgress>).coins, 45);
+
+    const target = new MemoryStorage();
+    persistSplitModuleStates(states, stores(target));
+    assert.deepEqual(readLoveCgSaveState(target, null).unlockedCgIds, ["haru_heart2", "shion_heart2"]);
+    assert.equal(LOVE_CG_STORAGE_KEY, "jli_love_unlocked_cgs_v1");
+  });
+
+  it("壞掉的 loveCgs 欄位回到空相簿，不影響其他模組", () => {
+    const states = splitAllModuleStates({ coins: 7, loveCgs: "not-an-object" });
+    assert.equal(states.loveCgsPresent, true);
+    assert.deepEqual(states.loveCgs, { version: 1, unlockedCgIds: [] });
+
+    const storage = new MemoryStorage();
+    assert.doesNotThrow(() => persistSplitModuleStates(states, stores(storage)));
+    assert.deepEqual(readLoveCgSaveState(storage, null).unlockedCgIds, []);
   });
 });
 

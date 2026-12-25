@@ -20,13 +20,22 @@ import type { CultureStorageLike } from '../../culture/persistence/cultureStorag
 import type { CultureProgress } from '../../culture/types';
 import { attachLoveState, splitLoveState } from '../../love/persistence/loveSaveAdapter';
 import {
+  attachLoveCgState,
+  splitLoveCgState,
+  writeLoveCgState,
+} from '../../love/persistence/loveCgSaveAdapter';
+import {
+  LOVE_CG_UPDATED_EVENT,
+  type LoveCgStorageLike,
+} from '../../love/persistence/loveCgStorage';
+import {
   attachLoveProfileState,
   splitLoveProfileState,
   writeLoveProfileState,
 } from '../../love/persistence/loveProfileSaveAdapter';
 import type { LoveProfileStorageLike } from '../../love/persistence/loveProfileStorage';
 import { LOVE_UPDATED_EVENT, writeLoveState, type LoveStorageLike } from '../../love/persistence/loveStorage';
-import type { LovePlayerProfile, LoveSaveState } from '../../love/types';
+import type { LoveCgSaveState, LovePlayerProfile, LoveSaveState } from '../../love/types';
 import { attachOkinawaState, splitOkinawaState } from '../../okinawa/adapters/saveCodeAdapter';
 import { OKINAWA_UPDATED_EVENT } from '../../okinawa/constants';
 import { writeOkinawaState, type OkinawaStorageLike } from '../../okinawa/persistence/okinawaStorage';
@@ -36,6 +45,7 @@ export interface SaveCodeStorages {
   okinawa?: OkinawaStorageLike | null;
   love?: LoveStorageLike | null;
   loveProfile?: LoveProfileStorageLike | null;
+  loveCgs?: LoveCgStorageLike | null;
   culture?: CultureStorageLike | null;
   vocabRpg?: VocabRpgStorageLike | null;
 }
@@ -46,6 +56,8 @@ export interface SplitModuleStates {
   love: LoveSaveState | null;
   loveProfile: LovePlayerProfile | null;
   loveProfilePresent: boolean;
+  loveCgs: LoveCgSaveState | null;
+  loveCgsPresent: boolean;
   culture: CultureProgress | null;
   vocabRpg: VocabRpgSaveData | null;
 }
@@ -62,13 +74,15 @@ export function attachAllModuleStates<T extends object>(
   okinawa: OkinawaSaveState;
   love: LoveSaveState;
   loveProfile: LovePlayerProfile | null;
+  loveCgs: LoveCgSaveState;
   culture: CultureProgress;
   vocabRpg: VocabRpgSaveData;
 } {
   const withOkinawa = attachOkinawaState(payload, storages.okinawa);
   const withLove = attachLoveState(withOkinawa, storages.love);
   const withProfile = attachLoveProfileState(withLove, storages.loveProfile);
-  const withCulture = attachCultureState(withProfile, storages.culture);
+  const withCgs = attachLoveCgState(withProfile, storages.loveCgs);
+  const withCulture = attachCultureState(withCgs, storages.culture);
   return attachVocabRpgState(withCulture, storages.vocabRpg);
 }
 
@@ -77,7 +91,8 @@ export function splitAllModuleStates(parsed: unknown): SplitModuleStates {
   const okinawaSplit = splitOkinawaState(parsed);
   const loveSplit = splitLoveState(okinawaSplit.rest);
   const profileSplit = splitLoveProfileState(loveSplit.rest);
-  const cultureSplit = splitCultureState(profileSplit.rest);
+  const cgSplit = splitLoveCgState(profileSplit.rest);
+  const cultureSplit = splitCultureState(cgSplit.rest);
   const vocabSplit = splitVocabRpgState(cultureSplit.rest);
   return {
     rest: vocabSplit.rest,
@@ -85,6 +100,8 @@ export function splitAllModuleStates(parsed: unknown): SplitModuleStates {
     love: loveSplit.love,
     loveProfile: profileSplit.profile,
     loveProfilePresent: profileSplit.present,
+    loveCgs: cgSplit.cgs,
+    loveCgsPresent: cgSplit.present,
     culture: cultureSplit.culture,
     vocabRpg: vocabSplit.vocabRpg,
   };
@@ -108,6 +125,10 @@ export function persistSplitModuleStates(
   }
   if (states.loveProfilePresent) {
     writeLoveProfileState(states.loveProfile, storages.loveProfile);
+  }
+  if (states.loveCgsPresent) {
+    writeLoveCgState(states.loveCgs, storages.loveCgs);
+    dispatch(LOVE_CG_UPDATED_EVENT);
   }
   if (states.culture) {
     writeCultureState(states.culture, storages.culture);

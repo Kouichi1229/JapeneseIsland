@@ -11,8 +11,10 @@ import { playLoveSe, startLoveEventBgm, stopLoveEventBgm } from '../../../featur
 import { loveReactionEmotion } from '../../../features/love/selectors/loveEmotion';
 import { loveHeartEventScene } from '../../../features/love/selectors/loveHeartEvents';
 import { loveLevelMeta } from '../../../features/love/selectors/loveProgress';
+import { loveCgForEvent } from '../../../data/love/loveCgs';
 import type { LoveEmotion, LoveIntimacyLevel, LoveTimeOfDay, LovePlayerProfile } from '../../../features/love/types';
 import { useI18n } from '../../../i18n';
+import LoveCutsceneCgStage from './LoveCutsceneCgStage';
 
 type HeartEventCutsceneProps = {
   event: LoveHeartEvent;
@@ -24,6 +26,8 @@ type HeartEventCutsceneProps = {
   onSceneChange: (timeOfDay: LoveTimeOfDay, x: number, z: number, label: string) => void;
   onApplyAffection: (delta: number) => void;
   onMistake?: () => void;
+  /** 劇場高潮時解鎖對應 CG（含劇本重播器重溫）。 */
+  onCgUnlock?: (cgId: string) => void;
   /** 淡出完成後才呼叫；父層負責還原天色、位置與記錄已觀看。 */
   onComplete: () => void;
 };
@@ -44,7 +48,7 @@ const EMOTION_LABEL: Record<LoveEmotion, string> = {
  */
 export default function HeartEventCutscene({
   event, npc, playerProfile = null, affectionLevel = 1,
-  onSceneChange, onApplyAffection, onMistake, onComplete,
+  onSceneChange, onApplyAffection, onMistake, onCgUnlock, onComplete,
 }: HeartEventCutsceneProps) {
   const { t, locale } = useI18n();
   const [entered, setEntered] = useState(false);
@@ -53,7 +57,11 @@ export default function HeartEventCutscene({
   const [lineIndex, setLineIndex] = useState(0);
   const [phase, setPhase] = useState<'lines' | 'choice' | 'reply' | 'closing'>('lines');
   const [chosen, setChosen] = useState<LoveHeartEventOption | null>(null);
+  const [subtitleHidden, setSubtitleHidden] = useState(false);
+  const [cgUnlocked, setCgUnlocked] = useState(false);
   const completed = useRef(false);
+  const cgMeta = loveCgForEvent(npc.id, event.level);
+  const cgVisible = Boolean(cgMeta) && (phase === 'reply' || phase === 'closing');
   const playerText = (text: string) => resolveLovePlayerText(text, playerProfile);
   const spokenText = (text: string) => stripLovePlayerName(playerText(text));
   const tier = loveLevelMeta(affectionLevel);
@@ -104,6 +112,13 @@ export default function HeartEventCutscene({
 
   useEffect(() => () => stopLoveVoice(), []);
 
+  // 選完互動選項進入臉紅回應／收尾句時解鎖 CG；重播器重溫同樣會補收藏。
+  useEffect(() => {
+    if (!cgVisible || !cgMeta || cgUnlocked) return;
+    setCgUnlocked(true);
+    onCgUnlock?.(cgMeta.id);
+  }, [cgMeta, cgUnlocked, cgVisible, onCgUnlock]);
+
   const startExit = () => {
     if (completed.current) return;
     setLeaving(true);
@@ -148,7 +163,15 @@ export default function HeartEventCutscene({
     <div className="love-heart-letterbox is-top" aria-hidden="true" />
     <div className="love-heart-letterbox is-bottom" aria-hidden="true" />
 
-    <div className={`love-heart-stage ${leaving ? 'is-leaving' : ''}`}>
+    {cgMeta && <LoveCutsceneCgStage
+      meta={cgMeta}
+      visible={cgVisible}
+      subtitleHidden={subtitleHidden}
+      justUnlocked={cgUnlocked}
+      onToggleSubtitle={() => setSubtitleHidden((value) => !value)}
+    />}
+
+    <div className={`love-heart-stage ${leaving ? 'is-leaving' : ''} ${cgVisible ? 'is-cg-visible' : ''} ${subtitleHidden && cgVisible ? 'is-cg-pure' : ''}`}>
       <div className="love-heart-portrait" aria-hidden="true">
         <img
           key={portraitSrc}

@@ -31,13 +31,14 @@ type LoveIslandEventLayerProps = {
   onSceneChange: (timeOfDay: 'day' | 'night', x: number, z: number, label: string) => void;
   onApplyAffection: (delta: number) => void;
   onMistake: () => void;
+  onCgUnlock?: (cgId: string) => void;
   onComplete: () => void;
 };
 
 export default function LoveIslandEventLayer({
   night, keepsakeReward, onEquipKeepsake, onDismissKeepsake,
   live, onStopLive, cheering, onCheer, activeHeartEvent, cutsceneNpc, playerProfile, affectionLevel,
-  onSceneChange, onApplyAffection, onMistake, onComplete,
+  onSceneChange, onApplyAffection, onMistake, onCgUnlock, onComplete,
 }: LoveIslandEventLayerProps) {
   return <>
     {keepsakeReward && <KeepsakeRewardModal
@@ -64,6 +65,7 @@ export default function LoveIslandEventLayer({
       onSceneChange={onSceneChange}
       onApplyAffection={onApplyAffection}
       onMistake={onMistake}
+      onCgUnlock={onCgUnlock}
       onComplete={onComplete}
     />}
   </>;
