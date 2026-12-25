@@ -39,8 +39,11 @@ export default function KeepsakeAccessoryTab({
     type="button"
     disabled={locked}
     title={hint}
+    data-keepsake-id={key}
+    aria-pressed={selected}
     onClick={onClick}
-    className={`cosmetic-card w-28 shrink-0 snap-start ${selected ? 'selected' : ''} ${locked ? 'locked' : ''}`}
+    className={`cosmetic-card keepsake-card w-28 shrink-0 snap-start ${selected ? 'selected' : ''} ${locked ? 'locked' : ''}`}
+    style={{ touchAction: 'manipulation' }}
   >
     <span className="cosmetic-card-thumb relative block h-16 w-full overflow-hidden rounded-xl">
       <span

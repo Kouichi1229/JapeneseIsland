@@ -5,6 +5,7 @@ import type { CharacterAppearance, UserProgress } from '../../../types';
 import type { EmaWish, GoshuinRecord, OmikujiTie } from '../../culture/types';
 import { LOVE_UPDATED_EVENT, writeLoveState } from '../../love/persistence/loveStorage';
 import { attachLoveState, splitLoveState } from '../../love/persistence/loveSaveAdapter';
+import type { LoveNpcId } from '../../love/types';
 import { attachOkinawaState, splitOkinawaState } from '../../okinawa/adapters/saveCodeAdapter';
 import { OKINAWA_UPDATED_EVENT } from '../../okinawa/constants';
 import { writeOkinawaState } from '../../okinawa/persistence/okinawaStorage';
@@ -149,6 +150,14 @@ export function useProgress() {
 
   const setAppearance = useCallback((appearance: CharacterAppearance) => {
     save((value) => ({ ...value, appearance }));
+  }, [save]);
+
+  /**
+   * 只更新裝備信物欄位：以函式更新讀取最新存檔，
+   * 避免衣櫃關閉時用整份舊外觀把剛選好的信物覆蓋回 null。
+   */
+  const setEquippedKeepsake = useCallback((keepsakeId: LoveNpcId | null) => {
+    save((value) => ({ ...value, appearance: { ...value.appearance, equippedKeepsake: keepsakeId } }));
   }, [save]);
 
   const purchaseCosmetic = useCallback((id: string, price: number): boolean => {
@@ -304,6 +313,7 @@ export function useProgress() {
     markQuiz,
     claimDailyBottleReward,
     setAppearance,
+    setEquippedKeepsake,
     purchaseCosmetic,
     grantCosmetic,
     unlockCosmetic,

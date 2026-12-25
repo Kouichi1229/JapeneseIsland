@@ -5,6 +5,7 @@
  * 本檔不碰 React／window／Three.js，方便存檔模組與單元測試重用。
  */
 import { LOVE_KEEPSAKES } from '../../../data/love/keepsakes';
+import type { CharacterAppearance } from '../../../types';
 import { LOVE_NPC_IDS, type LoveNpcId, type LoveSaveState } from '../types';
 
 const KEEPSAKE_IDS = new Set<string>(LOVE_KEEPSAKES.map((keepsake) => keepsake.id));
@@ -36,4 +37,16 @@ export function resolveEquippedKeepsake(
   unlocked: readonly LoveNpcId[],
 ): LoveNpcId | null {
   return isLoveKeepsakeId(equipped) && unlocked.includes(equipped) ? equipped : null;
+}
+
+/**
+ * 回傳換上／卸下信物後的外觀；其餘欄位原樣保留，
+ * 點擊當下即可寫回 `jli-progress`，不必等衣櫃關閉。
+ */
+export function withEquippedKeepsake(
+  appearance: CharacterAppearance,
+  keepsakeId: LoveNpcId | null | undefined,
+  unlocked: readonly LoveNpcId[],
+): CharacterAppearance {
+  return { ...appearance, equippedKeepsake: resolveEquippedKeepsake(keepsakeId, unlocked) };
 }

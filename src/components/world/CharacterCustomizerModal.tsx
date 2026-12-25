@@ -1,11 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { HandPropIcon, type HandPropIconId } from '../svg/HandPropIcons';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { ContactShadows } from '@react-three/drei';
-import * as THREE from 'three';
-import type { CharacterAppearance, CharacterMouthStyle, UserProgress } from '../../types';
+import type { CharacterAppearance, UserProgress } from '../../types';
 import {
   BASE_HAIRSTYLE_OPTIONS,
   COSMETIC_ITEMS,
@@ -25,311 +22,21 @@ import {
 } from '../../data/cosmetics';
 import { islandShops } from '../../data/islandShops';
 import { OKINAWA_PASSPORT_CARDS, OKINAWA_SOUVENIRS, type OkinawaHandPropId } from '../../data/okinawa';
-import CharacterModel from './CharacterModel';
 import KeepsakeAccessoryTab from './KeepsakeAccessoryTab';
 import { useLoveKeepsakes } from '../../features/love/hooks/useLoveKeepsakes';
+import { resolveEquippedKeepsake, withEquippedKeepsake } from '../../features/love/selectors/keepsakes';
 import type { LoveNpcId } from '../../features/love/types';
 import CosmeticThumbnail from './CosmeticThumbnail';
 import { CompanionPreviewSvg, HairPreviewSvg, HeadwearPreviewSvg } from '../avatar/AvatarUiIcons';
 import { AppleCandyHairpinPreview } from './CanalYataiArt';
 import SouvenirCollectionModal from '../shop/SouvenirCollectionModal';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
-import { usePageHidden } from '../../hooks/usePageVisibility';
-import { canvasDpr, canvasGl } from '../../utils/canvasQuality';
-import { SceneResourceCleanup, guardWebGLContext } from '../../utils/threeResources';
 import { GameIcon } from '../ui/GameIcons';
+import PreviewStage from './wardrobe/PreviewStage';
+import { CosmeticCard, EyeStyleThumb, MouthStyleThumb } from './wardrobe/cosmeticCards';
+import { STAGE_THEMES, readStageTheme, writeStageTheme, type StageThemeId } from './wardrobe/stageThemes';
+import SaveCodePanel from './wardrobe/SaveCodePanel';
 import { useI18n } from '../../i18n';
-
-/** 展示台背景調色：base 為主要底色，glow／rim 疊出柔和光暈與邊緣。 */
-const STAGE_THEMES = [
-  {
-    id: 'warm',
-    label: '暖米杏色',
-    base: '#efe7d6',
-    glow: '#fdf7e8',
-    rim: '#dccbb2',
-    scene: '#efe7d6',
-    fog: '#f7f0e2',
-  },
-  {
-    id: 'sakura',
-    label: '櫻花粉霧',
-    base: '#fce7f3',
-    glow: '#fff5fa',
-    rim: '#f3c9dd',
-    scene: '#fce7f3',
-    fog: '#fdeff6',
-  },
-  {
-    id: 'matcha',
-    label: '抹茶新綠',
-    base: '#dcfce7',
-    glow: '#f2fff7',
-    rim: '#bfeccd',
-    scene: '#dcfce7',
-    fog: '#eafbf0',
-  },
-  {
-    id: 'sky',
-    label: '晴空水藍',
-    base: '#e0f2fe',
-    glow: '#f4fbff',
-    rim: '#bfe3f7',
-    scene: '#e0f2fe',
-    fog: '#eff9ff',
-  },
-] as const;
-
-type StageThemeId = (typeof STAGE_THEMES)[number]['id'];
-
-const STAGE_THEME_STORAGE_KEY = 'jli-customizer-stage-theme';
-
-function isStageThemeId(value: string | null): value is StageThemeId {
-  return STAGE_THEMES.some((theme) => theme.id === value);
-}
-
-function readStageTheme(): StageThemeId {
-  try {
-    const saved = window.localStorage.getItem(STAGE_THEME_STORAGE_KEY);
-    return isStageThemeId(saved) ? saved : 'warm';
-  } catch {
-    return 'warm';
-  }
-}
-
-function CameraLook() {
-  const { camera } = useThree();
-  useEffect(() => {
-    camera.lookAt(0, 0.8, 0);
-  }, [camera]);
-  return null;
-}
-
-function Turntable({
-  spin,
-  children,
-}: {
-  spin: React.MutableRefObject<{ current: number; target: number }>;
-  children: React.ReactNode;
-}) {
-  const group = useRef<THREE.Group>(null);
-  useFrame((_, delta) => {
-    // 完全交由玩家拖曳控制；不自動回正或自轉，阻尼拉高讓手機觸控更跟手。
-    spin.current.current = THREE.MathUtils.damp(spin.current.current, spin.current.target, 14, delta);
-    if (group.current) group.current.rotation.y = spin.current.current;
-  });
-  return <group ref={group}>{children}</group>;
-}
-
-function CosmeticCard({
-  selected,
-  locked,
-  label,
-  hint,
-  thumbnail,
-  onClick,
-  eventLimited,
-  wide,
-}: {
-  selected: boolean;
-  locked?: boolean;
-  label: string;
-  hint?: string;
-  thumbnail: React.ReactNode;
-  onClick: () => void;
-  eventLimited?: boolean;
-  wide?: boolean;
-}) {
-  return <button
-    type="button"
-    disabled={locked}
-    title={hint}
-    data-event-limited={eventLimited ? 'true' : undefined}
-    onClick={onClick}
-    className={`cosmetic-card ${wide ? 'w-[7.5rem]' : 'w-28'} shrink-0 snap-start ${selected ? 'selected' : ''} ${locked ? 'locked' : ''}`}
-  >
-    <span className="cosmetic-card-thumb relative block h-16 w-full overflow-hidden rounded-xl">
-      {thumbnail}
-      {locked && <span className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-white/90 shadow-sm"><GameIcon name="lock" size={12} /></span>}
-    </span>
-    <span className="line-clamp-2 w-full text-center text-[11px] font-bold leading-tight">{label}</span>
-    {locked && hint && <span className="line-clamp-2 w-full text-center text-[9px] font-medium leading-tight text-stone-500">{hint}</span>}
-  </button>;
-}
-
-/** 動森風無眼白大眼：左右對稱的雙眼＋眉型預覽，對應 ChibiHeadAndHair 的 eyeStyle 1～4。 */
-function EyeStyleThumb({ index }: { index: number }) {
-  const style = Math.max(1, Math.min(4, index + 1));
-  const gradientId = `eye-preview-gradient-${style}`;
-  const gradient = style === 3
-    ? ['#5a7fc0', '#2f4b7c', '#16253f']
-    : style === 4
-      ? ['#f0b85a', '#c98a2e', '#5f3510']
-      : ['#a8703f', '#6b4423', '#3a2112'];
-
-  return <svg viewBox="0 0 200 112" className="mx-auto block h-full w-full" aria-hidden="true">
-    <defs>
-      <radialGradient id={gradientId} cx="36%" cy="28%" r="80%">
-        <stop offset="0%" stopColor={gradient[0]} />
-        <stop offset="62%" stopColor={gradient[1]} />
-        <stop offset="100%" stopColor={gradient[2]} />
-      </radialGradient>
-    </defs>
-    <g transform="translate(58 64)">
-      <EyePreviewShape style={style} gradientId={gradientId} />
-    </g>
-    <g transform="translate(142 64) scale(-1 1)">
-      <EyePreviewShape style={style} gradientId={gradientId} />
-    </g>
-  </svg>;
-}
-
-function EyePreviewShape({ style, gradientId }: { style: number; gradientId: string }) {
-  const fill = `url(#${gradientId})`;
-  return <>
-    {style === 1 && <>
-      <ellipse cx="0" cy="-1" rx="20" ry="22" fill={fill} stroke="#4a3525" strokeWidth="2.4" />
-      <circle cx="-7" cy="-9" r="6.5" fill="#ffffff" opacity="0.95" />
-      <path d="M-24,-29 Q-6,-38 20,-33" fill="none" stroke="#4a3525" strokeWidth="4.4" strokeLinecap="round" />
-    </>}
-
-    {style === 2 && <>
-      <ellipse cx="0" cy="-2" rx="22" ry="23" fill={fill} stroke="#4a3525" strokeWidth="2.2" />
-      <circle cx="-8" cy="-10" r="8" fill="#ffffff" opacity="0.96" />
-      <circle cx="7" cy="6" r="3.6" fill="#ffffff" opacity="0.88" />
-      <path d="M-22,-21 l-6,-7 M20,-20 l6,-7" fill="none" stroke="#4a3525" strokeWidth="2.8" strokeLinecap="round" />
-      <path d="M-23,-33 Q0,-43 23,-33" fill="none" stroke="#4a3525" strokeWidth="4.2" strokeLinecap="round" />
-    </>}
-
-    {style === 3 && <>
-      <path d="M-24,-4 A24,24 0 0 0 24,-4 Z" fill={fill} stroke="#4a3525" strokeWidth="2.2" strokeLinejoin="round" />
-      <path d="M-27,-5 H27" fill="none" stroke="#1c2c4a" strokeWidth="5" strokeLinecap="round" />
-      <circle cx="-8" cy="1" r="4.8" fill="#ffffff" opacity="0.92" />
-      <path d="M-26,-38 L24,-30" fill="none" stroke="#4a3525" strokeWidth="4.6" strokeLinecap="round" />
-    </>}
-
-    {style === 4 && <>
-      <path d="M-26,-8 Q-6,-20 22,0 Q4,16 -14,10 Q-24,6 -26,-8 Z" fill={fill} stroke="#4a3525" strokeWidth="2.2" strokeLinejoin="round" />
-      <path d="M-35,-16 L-28,-9 Q-2,-23 24,-1" fill="none" stroke="#4a3525" strokeWidth="3.8" strokeLinecap="round" />
-      <circle cx="-10" cy="-6" r="4.4" fill="#ffffff" opacity="0.9" />
-      <path d="M-27,-31 L-2,-40 L24,-33" fill="none" stroke="#4a3525" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
-    </>}
-  </>;
-}
-
-/** 四款日系線條嘴型預覽，與 ChibiHeadAndHair 的 mouthStyle 一一對應。 */
-function MouthStyleThumb({ style }: { style: CharacterMouthStyle }) {
-  return <span className="flex h-full w-full items-center justify-center" aria-hidden="true">
-    <svg viewBox="0 0 32 32" className="h-9 w-9">
-      <g fill="none" stroke="#5b4636" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-        {style === 1 && <path d="M8 14 Q16 22 24 14" />}
-        {style === 2 && <>
-          <path d="M7 14 Q11.5 19.5 16 14" />
-          <path d="M16 14 Q20.5 19.5 25 14" />
-        </>}
-        {style === 3 && <path d="M10 13 Q16 24 22 13 Z" fill="#8a5a48" />}
-        {style === 4 && <path d="M9 16 Q16 13 23 16" />}
-      </g>
-    </svg>
-  </span>;
-}
-
-function PreviewStage({
-  appearance,
-  celebrate,
-  handProp,
-  mobile,
-  stageTheme,
-  onStageThemeChange,
-}: {
-  appearance: CharacterAppearance;
-  celebrate: number;
-  handProp: OkinawaHandPropId | null;
-  mobile: boolean;
-  stageTheme: (typeof STAGE_THEMES)[number];
-  onStageThemeChange: (id: StageThemeId) => void;
-}) {
-  const { t } = useI18n();
-  const pageHidden = usePageHidden();
-  const spin = useRef({ current: 0, target: 0 });
-  const dragging = useRef(false);
-  const lastX = useRef(0);
-
-  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    dragging.current = true;
-    lastX.current = event.clientX;
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging.current) return;
-    const delta = event.clientX - lastX.current;
-    lastX.current = event.clientX;
-    // 觸控 rotateSpeed ≈ 1.6：手指滑動的位移直接反映在旋轉角度上。
-    spin.current.target += delta * 0.0224;
-  };
-  const stop = (event: React.PointerEvent<HTMLDivElement>) => {
-    dragging.current = false;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-  };
-
-  return <div
-    className="character-stage"
-    role="img"
-    aria-label={t('360 度角色換裝預覽台')}
-    style={{ background: `radial-gradient(circle at 50% 22%, ${stageTheme.glow}, ${stageTheme.base} 70%, ${stageTheme.rim})` }}
-    onPointerDown={onPointerDown}
-    onPointerMove={onPointerMove}
-    onPointerUp={stop}
-    onPointerCancel={stop}
-    onPointerLeave={stop}
-  >
-    <Canvas shadows="percentage" frameloop={pageHidden ? 'never' : 'always'} dpr={canvasDpr(mobile)} camera={{ position: [0, 1.15, 3.2], fov: 36 }} gl={canvasGl(mobile)} onCreated={guardWebGLContext}>
-      <SceneResourceCleanup />
-      <CameraLook />
-      <color attach="background" args={[stageTheme.scene]} />
-      <fog attach="fog" args={[stageTheme.fog, 3.6, 8]} />
-      <ambientLight intensity={0.5} />
-      <hemisphereLight args={['#fff4e0', '#7f9479', 0.8]} />
-      <directionalLight castShadow position={[2.4, 3.8, 2.6]} intensity={2.3} shadow-mapSize-width={512} shadow-mapSize-height={512} />
-      <directionalLight position={[-2.6, 1.8, -2.2]} intensity={0.55} color="#ffd9b0" />
-      <directionalLight position={[-1.2, 0.6, 2.4]} intensity={0.3} color="#e8f4ff" />
-      <Turntable spin={spin}>
-        <group position={[0, 0.02, 0]}>
-          <CharacterModel appearance={appearance} celebrate={celebrate} handProp={handProp} />
-        </group>
-      </Turntable>
-      <mesh position={[0, -0.04, 0]} receiveShadow>
-        <cylinderGeometry args={[0.86, 0.9, 0.07, 28]} />
-        <meshStandardMaterial color="#8fb87a" roughness={0.95} />
-      </mesh>
-      <mesh position={[0, -0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.88, 0.98, 32]} />
-        <meshStandardMaterial color="#6f9a5e" roughness={0.95} side={THREE.DoubleSide} />
-      </mesh>
-      {Array.from({ length: 7 }, (_, i) => {
-        const angle = (i / 7) * Math.PI * 2;
-        return <mesh key={i} position={[Math.cos(angle) * 0.66, 0.02, Math.sin(angle) * 0.66]}>
-          <coneGeometry args={[0.035, 0.11, 4]} />
-          <meshStandardMaterial color={i % 2 ? '#7cae68' : '#a7cf86'} roughness={0.9} />
-        </mesh>;
-      })}
-      <ContactShadows position={[0, 0.005, 0]} opacity={0.35} scale={2.4} blur={2.4} far={1.2} resolution={256} color="#33422c" />
-    </Canvas>
-    <div className="character-stage-swatches absolute left-2 top-1/2 z-[3] flex -translate-y-1/2 flex-col items-center gap-1.5 rounded-full bg-white/70 px-1 py-2 shadow-[0_2px_8px_#3e363922] backdrop-blur-[3px]" role="group" aria-label={t('展示台背景色調')} onPointerDown={(event) => event.stopPropagation()}>
-      {STAGE_THEMES.map((theme) => <button
-        key={theme.id}
-        type="button"
-        title={t('{name}背景', { name: t(theme.label) })}
-        aria-label={t('{name}背景', { name: t(theme.label) })}
-        aria-pressed={stageTheme.id === theme.id}
-        className={`character-stage-swatch h-4 w-4 shrink-0 rounded-full border-2 border-[#4a3525]/30 p-0 transition-transform hover:scale-110 sm:h-[18px] sm:w-[18px] ${stageTheme.id === theme.id ? 'ring-2 ring-[#b8844f] ring-offset-1 ring-offset-white' : ''}`}
-        style={{ background: theme.base }}
-        onClick={() => onStageThemeChange(theme.id)}
-      />)}
-    </div>
-    <span className="character-stage-hint">{t('↔ 拖曳自由旋轉 360°，手機觸控更跟手')}</span>
-  </div>;
-}
 
 export interface CharacterCustomizerModalProps {
   open: boolean;
@@ -349,10 +56,9 @@ export interface CharacterCustomizerModalProps {
   onEquipHandProp?: (handProp: OkinawaHandPropId | '') => void;
   /** 戀愛心動島定情信物（存於外觀存檔，舊存檔無此欄位時視為 null）。 */
   equippedKeepsake?: LoveNpcId | null;
+  /** 選取信物後的通知回呼；實際存檔一律走 `onAppearanceChange`。 */
   onEquipKeepsake?: (keepsakeId: LoveNpcId | null) => void;
 }
-
-const DEV_ALL_UNLOCK_CODES = new Set(['POKA-DEV-ALL', 'SUNNY2026']);
 
 export default function CharacterCustomizerModal({
   open,
@@ -377,10 +83,9 @@ export default function CharacterCustomizerModal({
   const keepsakes = useLoveKeepsakes();
   const [tab, setTab] = useState<'wardrobe' | 'souvenirs'>('wardrobe');
   const [wardrobeTab, setWardrobeTab] = useState<'hair' | 'face' | 'headwear' | 'outfit' | 'pet' | 'handprop' | 'accessory'>('hair');
+  const keepsakeSelection = resolveEquippedKeepsake(equippedKeepsake ?? appearance.equippedKeepsake, keepsakes.unlockedKeepsakes);
   const [celebrate, setCelebrate] = useState(0);
   const [stageThemeId, setStageThemeId] = useState<StageThemeId>('warm');
-  const [saveInput, setSaveInput] = useState('');
-  const [saveNotice, setSaveNotice] = useState('');
   const unlockedIds = useMemo(
     () => new Set([...unlockedSet, ...progress.unlockedCosmetics]),
     [unlockedSet, progress.unlockedCosmetics],
@@ -404,64 +109,36 @@ export default function CharacterCustomizerModal({
     if (!open) return;
     setTab('wardrobe');
     setWardrobeTab('hair');
-    setSaveNotice('');
   }, [open]);
 
   if (!open) return null;
 
   const stageTheme = STAGE_THEMES.find((theme) => theme.id === stageThemeId) ?? STAGE_THEMES[0];
 
-  const chooseStageTheme = (id: StageThemeId) => {
-    setStageThemeId(id);
-    try {
-      window.localStorage.setItem(STAGE_THEME_STORAGE_KEY, id);
-    } catch {
-      // 私密瀏覽模式可能停用 localStorage，色票仍可在本次瀏覽中切換。
-    }
-  };
+  const chooseStageTheme = (id: StageThemeId) => { setStageThemeId(id); writeStageTheme(id); };
 
   const update = (next: CharacterAppearance) => {
     onAppearanceChange({ ...next, shirtColor: shirtColorForOutfit(next.outfit) });
     setCelebrate((value) => value + 1);
   };
 
+  /** 「完成」時再 flush 一次目前外觀，確保最後選取的信物已寫入存檔。 */
+  const finishWardrobe = () => {
+    onAppearanceChange(appearance);
+    onClose();
+  };
+
+  /** 點選信物：立即寫回外觀存檔（3D 預覽與「完成」共用同一份狀態）。 */
+  const selectKeepsake = (keepsakeId: LoveNpcId | null) => {
+    const next = withEquippedKeepsake(appearance, keepsakeId, keepsakes.unlockedKeepsakes);
+    update(next);
+    onEquipKeepsake?.(next.equippedKeepsake ?? null);
+  };
+
   const headwearItems = COSMETIC_ITEMS.filter((item) => item.category === 'headwear');
   const outfitItems = COSMETIC_ITEMS.filter((item) => item.category === 'outfit');
   const petItems = COSMETIC_ITEMS.filter((item) => item.category === 'pet');
   const hairColorHex = HAIR_COLOR_OPTIONS.find((item) => item.value === appearance.hairColor)?.hex ?? '#6b4226';
-
-  const copySaveCode = async () => {
-    try {
-      await navigator.clipboard.writeText(exportSaveCode());
-      setSaveNotice(t('已複製存檔代碼到剪貼簿！'));
-    } catch {
-      setSaveInput(exportSaveCode());
-      setSaveNotice(t('已將存檔代碼顯示在下方欄位，請手動全選複製。'));
-    }
-  };
-
-  const applySaveCode = () => {
-    const value = saveInput.trim();
-    if (!value) return;
-    if (DEV_ALL_UNLOCK_CODES.has(value.toUpperCase())) {
-      if (!onDevAllUnlock) {
-        setSaveNotice(t('此裝置未啟用站長密技。'));
-        return;
-      }
-      onDevAllUnlock();
-      setSaveNotice(t('站長測試模式：全道具已解鎖（42 件外觀、圖鑑、御朱印、99999 金幣）。'));
-      setSaveInput('');
-      return;
-    }
-    try {
-      importProgress(value);
-      setSaveNotice(t('存檔代碼匯入成功！進度、名產與裝扮已還原。'));
-      setSaveInput('');
-    } catch {
-      setSaveNotice(t('存檔代碼格式無效，請確認完整貼上。'));
-    }
-  };
-
   const randomOutfit = () => {
     const pick = <T,>(items: T[]): T | undefined => items[Math.floor(Math.random() * items.length)];
     const heads = headwearItems.filter((item) => unlockedIds.has(item.id));
@@ -673,9 +350,9 @@ export default function CharacterCustomizerModal({
             </div>}
 
             {wardrobeTab === 'accessory' && <KeepsakeAccessoryTab
-              equippedKeepsake={equippedKeepsake}
+              equippedKeepsake={keepsakeSelection}
               unlockedKeepsakes={keepsakes.unlockedKeepsakes}
-              onEquipKeepsake={onEquipKeepsake}
+              onEquipKeepsake={selectKeepsake}
             />}
 
             {wardrobeTab === 'handprop' && <div className="customizer-option-row customizer-handprop-row flex overflow-x-auto gap-3 pb-2 snap-x">
@@ -703,24 +380,18 @@ export default function CharacterCustomizerModal({
             </div>}
           </div> : <SouvenirCollectionModal purchasedIds={purchasedSouvenirs} okinawaUnlocked={okinawaUnlocked} />}
 
-        <details className="savecode-box customizer-savecode">
-          <summary className="inline-flex items-center gap-1.5"><GameIcon name="save" size={15} />{t('存檔代碼 / 匯入')}</summary>
-          <div className="savecode-actions mt-2">
-            <button type="button" className="tag" onClick={copySaveCode}><GameIcon name="copy" size={14} />{t('複製存檔代碼')}</button>
-            <input value={saveInput} onChange={(event) => setSaveInput(event.target.value)} placeholder={t('貼上 JLI1-... 存檔代碼還原進度')} aria-label={t('存檔代碼')} />
-            <button type="button" className="tag" onClick={applySaveCode}><GameIcon name="download" size={14} />{t('匯入')}</button>
-          </div>
-          {devSnapshotAvailable && <div className="dev-unlock-row">
-            <span>{t('已啟用站長預覽模式')}</span>
-            <button type="button" className="tag" onClick={onRestoreDevSnapshot}>{t('一鍵恢復一般模式')}</button>
-          </div>}
-          {saveNotice && <p className="savecode-notice">{saveNotice}</p>}
-        </details>
+        <SaveCodePanel
+          exportSaveCode={exportSaveCode}
+          importProgress={importProgress}
+          onDevAllUnlock={onDevAllUnlock}
+          devSnapshotAvailable={devSnapshotAvailable}
+          onRestoreDevSnapshot={onRestoreDevSnapshot}
+        />
       </div>
 
           <div className="customizer-footer shrink-0">
             <button type="button" className="random-outfit-button" onClick={randomOutfit}><GameIcon name="dice" size={15} />{t('隨機搭配（已解鎖）')}</button>
-            <button type="button" className="customizer-done-button" onClick={onClose}>{t('完成')}</button>
+            <button type="button" className="customizer-done-button" onClick={finishWardrobe}>{t('完成')}</button>
           </div>
         </div>
       </div>
