@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { LOVE_NPCS } from '@/data/love/npcs';
 import {
+  LOVE_BOARDWALK_SURFACE_Y,
   LOVE_SAND_SURFACE_Y,
   getLoveGroundHeight,
   isLoveBlocked,
@@ -41,12 +42,14 @@ describe('心動劇場約會站位：貼地與碰撞', () => {
     assert.ok(placement.npc.y > 0.5);
   });
 
-  it('shion 站在海邊平坦沙面，不陷進沙子也不被碰撞體阻擋', () => {
+  it('shion 站在海風木棧道甲板中央，不陷進沙灘也不被碰撞體阻擋', () => {
     const placement = loveCutscenePlacement('shion');
     assert.ok(placement);
-    assert.equal(placement.npc.y, LOVE_SAND_SURFACE_Y);
-    assert.ok(placement.npc.y >= LOVE_SAND_SURFACE_Y);
+    assert.equal(placement.npc.y, LOVE_BOARDWALK_SURFACE_Y);
+    assert.equal(placement.player.y, LOVE_BOARDWALK_SURFACE_Y);
+    assert.ok(placement.npc.y > LOVE_SAND_SURFACE_Y);
     assert.equal(isLoveBlocked(placement.npc.x, placement.npc.z), false);
+    assert.equal(isLoveBlocked(placement.player.x, placement.player.z), false);
   });
 
   it('純邏輯站位會注入 groundHeight／isBlocked，不寫死 Y 值', () => {

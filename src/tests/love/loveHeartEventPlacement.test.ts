@@ -7,6 +7,7 @@ import { LOVE_DATE_SPOTS } from '@/data/love/heartEventStages';
 import { LOVE_STAGE_PLATFORM, LOVE_STAIR } from '@/data/love/island';
 import { LOVE_NPC_IDS } from '@/features/love/types';
 import {
+  LOVE_BOARDWALK_SURFACE_Y,
   LOVE_BRIDGE_POINTS,
   LOVE_WATER_Y,
   getLoveGroundHeight,
@@ -108,11 +109,18 @@ describe('其他約會地點精準貼合場景表面', () => {
     assert.equal(getLoveGroundHeight(spot.player.x, spot.player.z), LOVE_STAIR.height);
   });
 
-  it('shion 站在海邊沙灘、haru 站在花田旁、ren 站在風鈴工坊前，皆為島嶼基準地面', () => {
-    for (const npcId of ['haru', 'ren', 'shion'] as const) {
+  it('haru 站在花田旁、ren 站在風鈴工坊前，皆為島嶼基準地面', () => {
+    for (const npcId of ['haru', 'ren'] as const) {
       const spot = LOVE_DATE_SPOTS[npcId];
       assert.equal(getLoveGroundHeight(spot.x, spot.z), getLoveGroundHeight(spot.player.x, spot.player.z));
       assert.ok(getLoveGroundHeight(spot.x, spot.z) >= -0.31);
+    }
+  });
+
+  it('shion 站在海風木棧道甲板上，脫離沙灘斜坡且完全水平', () => {
+    const spot = LOVE_DATE_SPOTS.shion;
+    for (const [x, z] of [[spot.x, spot.z], [spot.player.x, spot.player.z]] as const) {
+      assert.equal(getLoveGroundHeight(x, z), LOVE_BOARDWALK_SURFACE_Y);
     }
   });
 });

@@ -24,6 +24,7 @@ import {
 } from './lovePropsCoast';
 import { LOVE_LANTERN_POST_TOP, WoodenLanternPost } from './loveLanternPosts';
 import { getLoveGroundHeight } from './loveLayout';
+import { LOVE_BOARDWALK_SURFACE_Y } from '../../../data/love/island';
 
 type ZoneProps = { night: boolean };
 type Lamp = { position: [number, number, number]; scale?: number };
@@ -90,6 +91,8 @@ export function LoveDockZone({ night, onOpenRadar }: ZoneProps & { onOpenRadar: 
 export function LoveCoastZone({ night, onReadBottle }: ZoneProps & { onReadBottle: (index: number) => void }) {
   const truckY = getLoveGroundHeight(-44, 16);
   return <group>
+    {/* 海景長椅：坐在木棧道甲板上面向大海，也是 shion 心動劇場的約會地標。 */}
+    <ArcBench position={[-39.3, LOVE_BOARDWALK_SURFACE_Y, 16.4]} rotation={-Math.PI / 2} />
     <CoffeeTruck position={[-44, truckY, 16]} rotation={0.18} night={night} />
     <UmbrellaSet position={[-47, getLoveGroundHeight(-47, 6), 6]} rotation={0.3} night={night} />
     <UmbrellaSet position={[-50, getLoveGroundHeight(-50, 24), 24]} rotation={-0.4} night={night} />

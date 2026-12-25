@@ -241,6 +241,7 @@ const LOVE_COLLIDERS: LoveCollider[] = [
   { kind: 'circle', x: -50, z: 24, r: 1.35 },
   { kind: 'circle', x: -43, z: 31, r: 1.35 },
   { kind: 'box', x: -54, z: 19, halfW: 1.45, halfD: 0.85, rot: 0.45 }, // 海灘鞦韆
+  { kind: 'box', x: -39.3, z: 16.4, halfW: 1.15, halfD: 0.5, rot: -Math.PI / 2 }, // 木棧道海景長椅
   { kind: 'box', x: -39.8, z: 4, halfW: 8.2, halfD: 0.3, rot: Math.PI / 2 }, // 木棧道圍欄
   { kind: 'box', x: -39.8, z: 28, halfW: 6.2, halfD: 0.3, rot: Math.PI / 2 },
   { kind: 'circle', x: -32, z: 14, r: 0.65 }, // 櫻花樹幹

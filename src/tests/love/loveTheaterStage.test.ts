@@ -161,12 +161,35 @@ describe("浮空燈串修復：兩端都固定在實體支撐物", () => {
   });
 });
 
-describe("入口第一道拱門的「ときめきじま」匾額", () => {
-  it("以 CanvasTexture 繪製日文島名，並在卸載時釋放紋理", () => {
+describe("入口第一道紅色拱門的「ときめきじま」匾額", () => {
+  it("匾額掛在紅色拱門頂梁正上方，木拱門與原本空白白板都已移除", () => {
     assert.match(CORE_PROPS, /const WELCOME_PLAQUE_TEXT = 'ときめきじま';/);
+    // 紅色拱門（VERMILION 立柱＋6.5 寬頂梁）正上方掛匾額。
+    assert.match(CORE_PROPS, /<mesh position=\{\[0, 3\.0, 0\]\} castShadow><boxGeometry args=\{\[6\.5, 0\.26, 0\.3\]\}/);
+    assert.match(CORE_PROPS, /<group position=\{\[0, 3\.68, 0\]\}>\s*<WelcomePlaque night=\{night\} \/>/);
+    // 舊的空白白板與橋後木拱門上的匾額都不再存在。
+    assert.doesNotMatch(CORE_PROPS, /args=\{\[3\.4, 0\.5, 0\.12\]\}/);
+    assert.doesNotMatch(CORE_PROPS, /3\.34/);
+    const arch = CORE_PROPS.slice(CORE_PROPS.indexOf('export function WelcomeArch'));
+    assert.doesNotMatch(arch, /plaqueMaterials|CanvasTexture|planeGeometry/);
+  });
+
+  it("以 CanvasTexture 繪製日文島名，並在卸載時釋放紋理與材質", () => {
     assert.match(CORE_PROPS, /new THREE\.CanvasTexture\(canvas\)/);
     assert.match(CORE_PROPS, /textures\?\.front\.dispose\(\)/);
     assert.match(CORE_PROPS, /textures\?\.back\.dispose\(\)/);
     assert.match(CORE_PROPS, /plaqueMaterials\.front\.dispose\(\)/);
+  });
+
+  it("字型換成可愛日系圓體，並加上櫻花粉與暖金描邊、圓潤字距", () => {
+    assert.match(CORE_PROPS, /"Zen Maru Gothic", "Kiwi Maru", "Yusei Magic"/);
+    assert.match(CORE_PROPS, /document\.fonts\.load\(WELCOME_PLAQUE_FONT_SPEC, text\)/);
+    assert.match(CORE_PROPS, /ctx\.letterSpacing = '0\.08em'/);
+    assert.match(CORE_PROPS, /WELCOME_PLAQUE_SAKURA/);
+    assert.match(CORE_PROPS, /WELCOME_PLAQUE_GOLD/);
+    // 字型在 globals.css 以 Google Fonts 載入，Canvas 才能取用。
+    const globals = read("src/app/globals.css");
+    assert.match(globals, /family=Zen\+Maru\+Gothic:wght@700;900/);
+    assert.match(globals, /family=Kiwi\+Maru:wght@500/);
   });
 });
