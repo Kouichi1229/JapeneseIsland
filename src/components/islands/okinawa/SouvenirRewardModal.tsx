@@ -1,13 +1,14 @@
 'use client';
 
 import { useRef } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { isOkinawaHandPropId, type OkinawaHandPropId, type OkinawaSouvenir, type OkinawaSvgId } from '../../../data/okinawa';
 import { OkinawaSouvenirCard } from '../../svg/OkinawaSouvenirCards';
 import OkinawaHandProp from './OkinawaHandProps';
 import type { ActiveLocale } from '../../../i18n/types';
 import { getOkinawaCopy } from './okinawaCopy';
+import IslandCanvas from '../../world/shared/IslandCanvas';
 
 function RotatingProp({ id }: { id: OkinawaHandPropId }) {
   const group = useRef<THREE.Group>(null);
@@ -49,11 +50,11 @@ export default function SouvenirRewardModal({
 
       <div className="okinawa-reward-stage mt-3">
         {isHandProp
-          ? <Canvas dpr={[1, 1.6]} camera={{ position: [0, 0.35, 1.35], fov: 42 }} gl={{ alpha: true, antialias: true }}>
+          ? <IslandCanvas profile="standard" shadows={false} cleanup camera={{ position: [0, 0.35, 1.35], fov: 42 }}>
             <ambientLight intensity={1.1} />
             <directionalLight position={[2, 3, 2]} intensity={1.8} />
             <RotatingProp id={souvenir.id as OkinawaHandPropId} />
-          </Canvas>
+          </IslandCanvas>
           : <div className="flex h-full items-center justify-center p-4">
             <OkinawaSouvenirCard id={souvenir.id as OkinawaSvgId} unlocked className="h-full w-auto max-w-[230px]" />
           </div>}

@@ -11,6 +11,7 @@ import {
 const ROOT = join(__dirname, '../../..');
 const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 const SCENE = read('src/components/world/love/LoveIslandScene.tsx');
+const CAST = read('src/components/world/love/LoveIslandCast.tsx');
 
 const SCHEDULED = ['haru', 'momo', 'ren', 'kotoha', 'reina', 'shion'].map((id) => ({ id }));
 
@@ -52,6 +53,7 @@ describe('心動劇場角色卡司：同一時間只有一個演出實例', () =
     assert.match(SCENE, /loveCutsceneSingerId\(livePerform\?\.npcId, heartCutscene\?\.npcId\)/);
     // 劇場限定場景（haru／ren）期間舞台歌姬一併卸載，避免歌姬浮在專屬場景外。
     assert.match(SCENE, /\{!theaterStage && singerSpec && <LoveStageSinger/);
-    assert.match(SCENE, /\{activeNpcs\.map\(\(npc\) => \(/);
+    assert.match(SCENE, /npcs=\{theaterStage \? \[\] : activeNpcs\}/);
+    assert.match(CAST, /\{npcs\.map\(\(npc\) => \(/);
   });
 });

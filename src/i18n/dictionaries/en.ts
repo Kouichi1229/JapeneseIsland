@@ -874,6 +874,10 @@ export const en: TranslationDictionary = {
   '歌詞提前 1 秒': 'Advance lyrics by 1s',
   '歌詞延後 1 秒': 'Delay lyrics by 1s',
   '歌詞時間軸歸零': 'Reset lyric timeline',
+  // 共用 3D Canvas（IslandCanvas）：錯誤邊界與 WebGL context lost 復原
+  '3D 場景載入失敗，請重新整理頁面。': 'The 3D scene failed to load. Please reload the page.',
+  '3D 畫面暫時中斷，正在嘗試恢復。': 'The 3D view was interrupted. Trying to recover…',
+  '重新載入 3D': 'Reload 3D',
   // QA 導演模式：劇本重播器
   '🎬 劇本重播器': '🎬 Script replay',
   '劇本重播器': 'Script replay',

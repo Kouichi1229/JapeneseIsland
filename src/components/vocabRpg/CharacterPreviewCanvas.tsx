@@ -1,15 +1,12 @@
 'use client';
 
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import CharacterModel from '../world/CharacterModel';
 import { createBattleWeapon } from './art/battle/WeaponProps3D';
-import { guardWebGLContext, SceneResourceCleanup } from '../../utils/threeResources';
-import { applyCanvasPixelRatio, setLowDetailMode } from '../../utils/canvasQuality';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
-import { usePageHidden } from '../../hooks/usePageVisibility';
-import { useSoloWebGLCanvas } from './webglLifecycle';
+import IslandCanvas from '../world/shared/IslandCanvas';
 import { previewYawAt } from './previewPose';
 import type { CharacterAppearance } from '../../types';
 import type { VocabRpgTheme } from '../../utils/vocabRpg/types';
@@ -102,21 +99,17 @@ export default function CharacterPreviewCanvas({
   sway = true,
 }: CharacterPreviewCanvasProps) {
   const isNight = theme === 'night-sea';
-  const active = useSoloWebGLCanvas();
-  const hidden = usePageHidden();
   const mobile = useMobileViewport();
-  useMemo(() => setLowDetailMode(mobile), [mobile]);
-  if (!active) return <div className="vrpg-canvas-placeholder" aria-hidden="true" />;
   return (
-    <Canvas
-      dpr={[1, 1.5]}
-      frameloop={hidden ? 'never' : 'always'}
+    <IslandCanvas
+      profile="rpg"
+      solo
+      mobile={mobile}
+      lowDetail
+      shadows={false}
+      cleanup
+      placeholderClassName="vrpg-canvas-placeholder"
       camera={{ position: [0, 1.02, 3.15], fov: 32 }}
-      gl={{ antialias: !mobile, powerPreference: 'low-power', alpha: true }}
-      onCreated={(state) => {
-        guardWebGLContext(state);
-        applyCanvasPixelRatio(state.gl);
-      }}
     >
       <color attach="background" args={[BACKGROUND[theme]]} />
       <hemisphereLight args={['#FFF7E6', isNight ? '#1E3A8A' : '#FBCFE8', isNight ? 0.5 : 0.85]} />
@@ -129,7 +122,6 @@ export default function CharacterPreviewCanvas({
       </mesh>
       <PreviewCameraRig />
       <PreviewActor appearance={appearance} weaponId={weaponId} theme={theme} sway={sway} />
-      <SceneResourceCleanup />
-    </Canvas>
+    </IslandCanvas>
   );
 }

@@ -1,13 +1,10 @@
 'use client';
 
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { guardWebGLContext, SceneResourceCleanup } from '../../utils/threeResources';
-import { applyCanvasPixelRatio } from '../../utils/canvasQuality';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
-import { usePageHidden } from '../../hooks/usePageVisibility';
-import { useSoloWebGLCanvas } from './webglLifecycle';
+import IslandCanvas from '../world/shared/IslandCanvas';
 import { createTeaShop3D, frameTeaShopCamera } from './art/TeaShop3D';
 import { createDepthFog } from './art/SceneAtmosphere3D';
 import type { VocabRpgTheme } from '../../utils/vocabRpg/types';
@@ -56,21 +53,17 @@ export default function TeaShopCanvas({
   celebration?: number;
 }) {
   const isNight = theme === 'night-sea';
-  const active = useSoloWebGLCanvas();
-  const hidden = usePageHidden();
   const mobile = useMobileViewport();
   const fog = useMemo(() => createDepthFog(theme), [theme]);
-  if (!active) return <div className="vrpg-canvas-placeholder" aria-hidden="true" />;
   return (
-    <Canvas
-      dpr={[1, 1.5]}
-      frameloop={hidden ? 'never' : 'always'}
+    <IslandCanvas
+      profile="rpg"
+      solo
+      mobile={mobile}
+      shadows={false}
+      cleanup
+      placeholderClassName="vrpg-canvas-placeholder"
       camera={{ position: [0, 2.05, 5.8], fov: 44 }}
-      gl={{ antialias: !mobile, powerPreference: 'low-power' }}
-      onCreated={(state) => {
-        guardWebGLContext(state);
-        applyCanvasPixelRatio(state.gl);
-      }}
     >
       <color attach="background" args={[BACKGROUND[theme]]} />
       <primitive object={fog} attach="fog" />
@@ -83,7 +76,6 @@ export default function TeaShopCanvas({
       <Suspense fallback={null}>
         <TeaShopScene theme={theme} celebration={celebration} mobile={mobile} />
       </Suspense>
-      <SceneResourceCleanup />
-    </Canvas>
+    </IslandCanvas>
   );
 }

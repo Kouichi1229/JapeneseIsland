@@ -1,5 +1,5 @@
 /**
- * 戀愛心動島專屬 BGM 與心動 SE。
+ * 戀愛心動島專屬 BGM 與心動 SE 的對外 Facade。
  *
  * 島上日常 BGM 為 `/audio/love/bgm/love_island_theme.mp3`；心動小劇場開始時
  * 淡出日常軌並淡入 `/audio/love/bgm/love_event_theme.mp3`，結束後再平滑接回。
@@ -7,53 +7,38 @@
  * → Dm7 → G13；劇場 Cmaj7 → Am7 → Fmaj7 → G7 鋼琴）。語音播放期間由
  * loveVoicePlayer 呼叫 duckLoveBgm(true)，BGM 平滑降到 30%；
  * loveVisibilityGuard 切到背景時 suspendLoveBgm() 會同時暫停兩軌。
+ *
+ * 實作依職責拆在 `./bgm/`：音量與讓位規則（loveBgmMix）、元素淡入淡出
+ * （loveBgmFade）、合成軌（loveBgmSynth）、單軌播放狀態機（loveBgmChannel）。
+ * 本檔只保留設定狀態與公開 API，呼叫端（島嶼、劇場、卡拉 OK）完全不用改。
  */
 import { getSharedAudioContext, unlockAudioContext } from '../../audio/context/audioSession';
 import { isSoundEnabled } from '../../audio/sfx/synth';
 import { playRecordedSound } from '../../audio/recorded/recordedSound';
 import { synthLoveSe, type LoveSeName } from './loveSeSynth';
+import { cancelAllFades, cancelFade, disposeAudioElement, fadeElementTo } from './bgm/loveBgmFade';
+import {
+  clampLoveBgmVolume,
+  loveBgmChannelVolume,
+  loveBgmShouldResume,
+  loveBgmShouldSuspend,
+  loveBgmSynthVolume,
+  type LoveBgmMixState,
+} from './bgm/loveBgmMix';
+import { EVENT_CHORDS, ISLAND_CHORDS, fadeSynthTo, stopSynth } from './bgm/loveBgmSynth';
+import {
+  fadeChannelTo,
+  makeChannel,
+  switchToChannel,
+  type BgmChannel,
+  type LoveBgmChannelMix,
+} from './bgm/loveBgmChannel';
 
 export type LoveBgmSettings = { enabled: boolean; volume: number };
 export type { LoveSeName };
 
 const BGM_SRC = '/audio/love/bgm/love_island_theme.mp3';
 const EVENT_BGM_SRC = '/audio/love/bgm/love_event_theme.mp3';
-const DUCK_RATIO = 0.3;
-const CHORD_SECONDS = 2.9;
-const CHORD_LOOKAHEAD = 3;
-const ISLAND_CHORDS: number[][] = [
-  [174.61, 220.0, 261.63, 329.63], // Fmaj7
-  [164.81, 196.0, 246.94, 293.66], // Em7
-  [146.83, 174.61, 220.0, 261.63], // Dm7
-  [196.0, 246.94, 293.66, 349.23, 329.63], // G13
-];
-const EVENT_CHORDS: number[][] = [
-  [130.81, 164.81, 196.0, 246.94], // Cmaj7
-  [110.0, 130.81, 164.81, 196.0], // Am7
-  [174.61, 220.0, 261.63, 329.63], // Fmaj7
-  [196.0, 246.94, 293.66, 349.23], // G7
-];
-
-type SynthState = {
-  ctx: AudioContext;
-  master: GainNode;
-  timer: number | null;
-  nextTime: number;
-  chordIndex: number;
-};
-
-type BgmChannel = {
-  src: string;
-  chords: number[][];
-  audio: HTMLAudioElement | null;
-  failed: boolean;
-  synth: SynthState | null;
-  started: boolean;
-};
-
-function makeChannel(src: string, chords: number[][]): BgmChannel {
-  return { src, chords, audio: null, failed: false, synth: null, started: false };
-}
 
 const island = makeChannel(BGM_SRC, ISLAND_CHORDS);
 const event = makeChannel(EVENT_BGM_SRC, EVENT_CHORDS);
@@ -65,210 +50,35 @@ let ducked = false;
 let liveSilenced = false;
 let started = false;
 let suspendedByVisibility = false;
-let playbackRetryArmed = false;
-const fadeFrames = new Map<HTMLAudioElement, number>();
 
-function effectiveVolume() {
-  const volume = Math.max(0, Math.min(1, settings.volume));
-  return volume * (ducked ? DUCK_RATIO : 1);
+function mixState(): LoveBgmMixState {
+  return { volume: settings.volume, ducked, liveSilenced };
 }
 
 /** 劇場播放期間日常軌保持靜音，避免解除語音閃避時把日常 BGM 拉回來。 */
-function channelVolume(channel: BgmChannel) {
-  if (liveSilenced) return 0;
-  return channel === island && event.started ? 0 : effectiveVolume();
+function channelMix(channel: BgmChannel): LoveBgmChannelMix {
+  const track = { isIslandChannel: channel === island, eventStarted: event.started };
+  const state = mixState();
+  return { audio: loveBgmChannelVolume(state, track), synth: loveBgmSynthVolume(state, track) };
 }
 
-function synthVolume(channel: BgmChannel) {
-  if (liveSilenced) return 0.0001;
-  return channel === island && event.started ? 0.0001 : effectiveVolume() * 0.72;
+/** 尚未手勢解鎖時，下一次觸控才重試；靜音或已離開島上就不重試。 */
+function canRetryPlayback() {
+  return island.started && settings.enabled && !suspendedByVisibility;
 }
 
-function cancelFade(element: HTMLAudioElement) {
-  const frame = fadeFrames.get(element);
-  if (frame !== undefined) {
-    window.cancelAnimationFrame(frame);
-    fadeFrames.delete(element);
-  }
-}
-
-function cancelAllFades() {
-  for (const frame of fadeFrames.values()) window.cancelAnimationFrame(frame);
-  fadeFrames.clear();
-}
-
-function fadeElementTo(element: HTMLAudioElement, target: number, durationMs: number, onDone?: () => void) {
-  cancelFade(element);
-  const from = element.volume;
-  const start = performance.now();
-  const step = (now: number) => {
-    const progress = Math.min(1, (now - start) / Math.max(1, durationMs));
-    element.volume = Math.max(0, Math.min(1, from + (target - from) * progress));
-    if (progress < 1) {
-      fadeFrames.set(element, window.requestAnimationFrame(step));
-    } else {
-      fadeFrames.delete(element);
-      onDone?.();
+function applyMix(fadeMs: number) {
+  for (const channel of channels) {
+    const mix = channelMix(channel);
+    if (channel.audio && !channel.audio.paused) {
+      fadeElementTo(channel.audio, mix.audio, fadeMs);
     }
-  };
-  fadeFrames.set(element, window.requestAnimationFrame(step));
-}
-
-function fadeChannelTo(channel: BgmChannel, target: number, durationMs: number, onDone?: () => void) {
-  if (!channel.audio) return;
-  fadeElementTo(channel.audio, target, durationMs, onDone);
-}
-
-/** 徹底釋放 audio 元素：暫停、歸零並清空 src，讓瀏覽器立刻收回解碼緩衝。 */
-function disposeAudioElement(element: HTMLAudioElement) {
-  try {
-    element.pause();
-    element.currentTime = 0;
-    element.removeAttribute('src');
-    element.load();
-  } catch {
-    // 元素已被瀏覽器回收時忽略。
+    fadeSynthTo(channel, mix.synth, fadeMs / 1000);
   }
-}
-
-function scheduleChord(ctx: AudioContext, master: GainNode, frequencies: number[], start: number) {
-  frequencies.forEach((frequency, index) => {
-    const pad = ctx.createOscillator();
-    const padGain = ctx.createGain();
-    pad.type = 'triangle';
-    pad.frequency.value = frequency;
-    padGain.gain.setValueAtTime(0.0001, start);
-    padGain.gain.exponentialRampToValueAtTime(0.018, start + 0.1);
-    padGain.gain.exponentialRampToValueAtTime(0.0001, start + CHORD_SECONDS * 0.96);
-    pad.connect(padGain).connect(master);
-    pad.start(start);
-    pad.stop(start + CHORD_SECONDS);
-
-    const bellTime = start + index * 0.24;
-    const bell = ctx.createOscillator();
-    const bellGain = ctx.createGain();
-    bell.type = 'sine';
-    bell.frequency.value = frequency * 2;
-    bellGain.gain.setValueAtTime(0.0001, bellTime);
-    bellGain.gain.exponentialRampToValueAtTime(0.022, bellTime + 0.01);
-    bellGain.gain.exponentialRampToValueAtTime(0.0001, bellTime + 0.46);
-    bell.connect(bellGain).connect(master);
-    bell.start(bellTime);
-    bell.stop(bellTime + 0.5);
-  });
-}
-
-function startSynth(channel: BgmChannel, volumeRatio = 1) {
-  if (channel.synth) return;
-  const ctx = getSharedAudioContext();
-  if (!ctx) return;
-  const master = ctx.createGain();
-  master.gain.setValueAtTime(0.0001, ctx.currentTime);
-  master.connect(ctx.destination);
-  const state: SynthState = {
-    ctx,
-    master,
-    timer: null,
-    nextTime: ctx.currentTime + 0.12,
-    chordIndex: 0,
-  };
-  channel.synth = state;
-  const tick = () => {
-    if (channel.synth !== state) return;
-    while (state.nextTime < ctx.currentTime + CHORD_LOOKAHEAD) {
-      scheduleChord(ctx, master, channel.chords[state.chordIndex % channel.chords.length], state.nextTime);
-      state.nextTime += CHORD_SECONDS;
-      state.chordIndex += 1;
-    }
-  };
-  tick();
-  state.timer = window.setInterval(tick, 900);
-  master.gain.linearRampToValueAtTime(effectiveVolume() * 0.72 * volumeRatio, ctx.currentTime + 1.2);
-}
-
-function stopSynth(channel: BgmChannel, fadeMs: number) {
-  const state = channel.synth;
-  channel.synth = null;
-  if (!state) return;
-  if (state.timer !== null) window.clearInterval(state.timer);
-  const now = state.ctx.currentTime;
-  state.master.gain.cancelScheduledValues(now);
-  state.master.gain.setValueAtTime(Math.max(0.0001, state.master.gain.value), now);
-  state.master.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.05, fadeMs / 1000));
-  window.setTimeout(() => {
-    try {
-      state.master.disconnect();
-    } catch {
-      /* already disconnected */
-    }
-  }, fadeMs + 120);
-}
-
-function fadeSynthTo(channel: BgmChannel, target: number, seconds: number) {
-  if (!channel.synth) return;
-  const now = channel.synth.ctx.currentTime;
-  channel.synth.master.gain.cancelScheduledValues(now);
-  channel.synth.master.gain.setValueAtTime(Math.max(0.0001, channel.synth.master.gain.value), now);
-  channel.synth.master.gain.linearRampToValueAtTime(Math.max(0.0001, target), now + Math.max(0.05, seconds));
-}
-
-function armPlaybackRetry(channel: BgmChannel) {
-  if (playbackRetryArmed || typeof window === 'undefined') return;
-  playbackRetryArmed = true;
-  const retry = () => {
-    playbackRetryArmed = false;
-    window.removeEventListener('pointerdown', retry);
-    const audio = channel.audio;
-    if (channel.started && settings.enabled && audio && audio.paused) startAudio(channel);
-  };
-  window.addEventListener('pointerdown', retry, { once: true });
-}
-
-function startAudio(channel: BgmChannel) {
-  if (!channel.audio) {
-    channel.audio = new Audio(channel.src);
-    channel.audio.loop = true;
-    channel.audio.preload = 'auto';
-    channel.audio.setAttribute('playsinline', '');
-    channel.audio.volume = 0;
-    channel.audio.addEventListener('error', () => {
-      channel.failed = true;
-      channel.audio?.pause();
-      startSynth(channel);
-    });
-  }
-  const played = channel.audio.play();
-  if (played) {
-    played.catch((error: unknown) => {
-      // 行動瀏覽器常把「尚未手勢解鎖」回報為 NotAllowedError；此時不能判定音檔損壞，
-      // 改在下一次 pointerdown 重試，避免誤切到合成 BGM。
-      if ((error as DOMException | undefined)?.name === 'NotAllowedError') {
-        armPlaybackRetry(channel);
-        return;
-      }
-      channel.failed = true;
-      startSynth(channel);
-    });
-  }
-  fadeChannelTo(channel, channelVolume(channel), 900);
-}
-
-function switchToChannel(channel: BgmChannel, fadeMs: number) {
-  if (channel.audio && !channel.failed) {
-    if (channel.audio.paused) startAudio(channel);
-    else fadeChannelTo(channel, channelVolume(channel), Math.min(fadeMs, 500));
-    return;
-  }
-  if (channel.failed) {
-    startSynth(channel);
-    fadeSynthTo(channel, synthVolume(channel), Math.min(0.6, fadeMs / 1000));
-    return;
-  }
-  startAudio(channel);
 }
 
 export function startLoveBgm(next: LoveBgmSettings) {
-  settings = { enabled: next.enabled, volume: Math.max(0, Math.min(1, next.volume)) };
+  settings = { enabled: next.enabled, volume: clampLoveBgmVolume(next.volume) };
   suspendedByVisibility = false;
   if (!settings.enabled) {
     stopLoveBgm(200);
@@ -276,13 +86,14 @@ export function startLoveBgm(next: LoveBgmSettings) {
   }
   started = true;
   island.started = true;
+  // iOS 必須在同一個手勢內 resume + 播放緩衝，否則之後整段 BGM 會靜音。
   unlockAudioContext();
-  switchToChannel(island, 900);
+  switchToChannel(island, 900, channelMix(island), canRetryPlayback);
 }
 
 export function updateLoveBgmSettings(next: LoveBgmSettings) {
   const wasEnabled = settings.enabled;
-  settings = { enabled: next.enabled, volume: Math.max(0, Math.min(1, next.volume)) };
+  settings = { enabled: next.enabled, volume: clampLoveBgmVolume(next.volume) };
   if (!settings.enabled) {
     stopLoveBgm(250);
     return;
@@ -291,10 +102,7 @@ export function updateLoveBgmSettings(next: LoveBgmSettings) {
     startLoveBgm(settings);
     return;
   }
-  for (const channel of channels) {
-    if (channel.audio && !channel.audio.paused) fadeChannelTo(channel, channelVolume(channel), 350);
-    fadeSynthTo(channel, synthVolume(channel), 0.35);
-  }
+  applyMix(350);
 }
 
 export function stopLoveBgm(fadeMs = 700) {
@@ -323,7 +131,7 @@ export function startLoveEventBgm(fadeMs = 700) {
   suspendedByVisibility = false;
   event.started = true;
   unlockAudioContext();
-  switchToChannel(event, fadeMs);
+  switchToChannel(event, fadeMs, channelMix(event), canRetryPlayback);
   if (island.audio && !island.audio.paused) fadeChannelTo(island, 0, fadeMs);
   fadeSynthTo(island, 0.0001, fadeMs / 1000);
 }
@@ -338,13 +146,13 @@ export function stopLoveEventBgm(fadeMs = 800) {
   stopSynth(event, fadeMs);
   if (target) fadeElementTo(target, 0, Math.max(80, fadeMs), () => disposeAudioElement(target));
   if (!wasStarted || !started || !settings.enabled || suspendedByVisibility) return;
-  switchToChannel(island, fadeMs);
-  fadeSynthTo(island, synthVolume(island), fadeMs / 1000);
+  switchToChannel(island, fadeMs, channelMix(island), canRetryPlayback);
+  fadeSynthTo(island, channelMix(island).synth, fadeMs / 1000);
 }
 
 /** 切換分頁或縮到背景：立刻暫停兩軌 BGM（含合成軌），不破壞播放狀態。 */
 export function suspendLoveBgm() {
-  if (!started || suspendedByVisibility) return;
+  if (!loveBgmShouldSuspend({ started, suspended: suspendedByVisibility })) return;
   suspendedByVisibility = true;
   cancelAllFades();
   for (const channel of channels) {
@@ -356,11 +164,15 @@ export function suspendLoveBgm() {
 
 /** 回到前景且仍在島上、非靜音時續播 BGM；劇場開啟時只續播劇場曲。 */
 export function resumeLoveBgm() {
-  if (!suspendedByVisibility) return;
+  if (!loveBgmShouldResume({ started, enabled: settings.enabled, suspended: suspendedByVisibility })) {
+    suspendedByVisibility = false;
+    return;
+  }
   suspendedByVisibility = false;
-  if (!started || !settings.enabled) return;
-  if (event.started) switchToChannel(event, 400);
-  else switchToChannel(island, 400);
+  // 通話或鎖屏後 iOS 常把 AudioContext 留在 interrupted，先解鎖再續播。
+  unlockAudioContext();
+  if (event.started) switchToChannel(event, 400, channelMix(event), canRetryPlayback);
+  else switchToChannel(island, 400, channelMix(island), canRetryPlayback);
 }
 
 /**
@@ -371,10 +183,7 @@ export function silenceLoveBgmForLive(active: boolean, fadeMs = 700) {
   if (liveSilenced === active) return;
   liveSilenced = active;
   if (!started) return;
-  for (const channel of channels) {
-    if (channel.audio && !channel.audio.paused) fadeChannelTo(channel, channelVolume(channel), fadeMs);
-    fadeSynthTo(channel, synthVolume(channel), fadeMs / 1000);
-  }
+  applyMix(fadeMs);
 }
 
 export function isLoveBgmLiveSilenced() {
@@ -385,11 +194,7 @@ export function duckLoveBgm(value: boolean) {
   if (ducked === value) return;
   ducked = value;
   if (!started) return;
-  for (const channel of channels) {
-    const audio = channel.audio;
-    if (audio && !audio.paused) fadeChannelTo(channel, channelVolume(channel), value ? 300 : 650);
-    fadeSynthTo(channel, synthVolume(channel), value ? 0.3 : 0.65);
-  }
+  applyMix(value ? 300 : 650);
 }
 
 export function isLoveBgmStarted() {
@@ -405,4 +210,9 @@ export function playLoveSe(name: LoveSeName) {
   if (!isSoundEnabled()) return;
   unlockAudioContext();
   playRecordedSound(`/audio/love/se/${name}.mp3`, () => synthLoveSe(name), 0.8);
+}
+
+/** 音訊工作階段健檢用：目前共用的 AudioContext 是否已就緒。 */
+export function isLoveAudioContextRunning() {
+  return getSharedAudioContext()?.state === 'running';
 }

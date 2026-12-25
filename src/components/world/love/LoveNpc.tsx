@@ -5,7 +5,6 @@ import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import type { LoveNpcSpec } from '../../../data/love/npcs';
 import type { LovePlayerProfile } from '../../../features/love/types';
 import { useI18n } from '../../../i18n';
@@ -14,6 +13,7 @@ import { FloatingHearts, PlaceholderMarker } from './LoveNpcDecor';
 import NpcBubbleDialogue from './NpcBubbleDialogue';
 import { getLoveGroundHeight, isLoveBlocked, resolveLoveWalk } from './loveLayout';
 import { useChibiAnimation } from './animation/useChibiAnimation';
+import { acquireDracoLoader, releaseDracoLoader } from '../../../utils/dracoLoader';
 
 type LoveNpcProps = {
   npc: LoveNpcSpec;
@@ -84,10 +84,9 @@ export default function LoveNpc({
   useEffect(() => {
     let disposed = false;
     let loaded: THREE.Group | null = null;
-    const draco = new DRACOLoader();
-    draco.setDecoderPath('/draco/');
+    // 全站共用同一個 Draco 解碼器；卸載只歸還引用，不會殺掉其他角色仍在用的 Worker。
     const loader = new GLTFLoader();
-    loader.setDRACOLoader(draco);
+    loader.setDRACOLoader(acquireDracoLoader());
     loader.load(
       `/models/love/${npc.id}.glb`,
       (gltf) => {
@@ -108,7 +107,7 @@ export default function LoveNpc({
     );
     return () => {
       disposed = true;
-      draco.dispose();
+      releaseDracoLoader();
       if (loaded) disposeObject(loaded);
     };
     // 只依角色與位置重建模型；晝夜材質由下一個 effect 更新。

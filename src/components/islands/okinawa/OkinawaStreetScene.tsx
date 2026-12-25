@@ -1,7 +1,6 @@
 'use client';
 
 import { Suspense, useEffect, useMemo } from 'react';
-import { Canvas } from '@react-three/fiber';
 import CharacterModel from '../../world/CharacterModel';
 import NpcSpeechBubble from '../../world/NpcSpeechBubble';
 import { createRandomAppearance } from '../../../data/cosmetics';
@@ -11,13 +10,13 @@ import { OKINAWA_SCENE_LAYOUT } from '../../../data/okinawaSceneLayout';
 import type { CharacterAppearance } from '../../../types';
 import type { ActiveLocale } from '../../../i18n/types';
 import { playVillagerBlip } from '../../../utils/soundEffects';
-import { SceneResourceCleanup } from '../../../utils/threeResources';
 import { Hibiscus, OkinawaAwning, OkinawaHouse, PalmTree, ShisaWorkbench, SobaStand, SouvenirStall, StarSandSpot } from './okinawaModels';
 import { CustomsBooth, FloatingBase, LaundryLine, Noren, Postbox, SignBoard, UtilityPole, Wire, YuiRailStation } from './okinawaStreetModels';
 import PlayerRig from './okinawaPlayerRig';
 import { CoastalWalkway } from './okinawaCoastalPath';
 import { ShisaGuardianPair } from '../../world/scenes/okinawa/ShisaStatue';
 import { getOkinawaCopy } from './okinawaCopy';
+import IslandCanvas from '../../world/shared/IslandCanvas';
 
 function seededRandom(seed: number) {
   let value = seed >>> 0;
@@ -123,6 +122,7 @@ export default function OkinawaStreetScene({
   onNearChange,
   focusRequest,
   locale,
+  paused = false,
 }: {
   appearance: CharacterAppearance;
   handProp: OkinawaHandPropId | null;
@@ -131,9 +131,10 @@ export default function OkinawaStreetScene({
   onNearChange: (levelId: string | null) => void;
   focusRequest: { id: string; nonce: number } | null;
   locale: ActiveLocale;
+  /** 獎勵彈窗開啟時凍結街景迴圈，避免同頁第二顆 Canvas 一起燒 GPU。 */
+  paused?: boolean;
 }) {
-  return <Canvas shadows="percentage" dpr={[1, 1.75]} camera={{ position: [4.1, 5.9, 13.9], fov: 46 }} gl={{ antialias: true }}>
-    <SceneResourceCleanup />
+  return <IslandCanvas profile="standard" paused={paused} cleanup camera={{ position: [4.1, 5.9, 13.9], fov: 46 }}>
     <color attach="background" args={['#bfe3ef']} />
     <fog attach="fog" args={['#cfe9f2', 20, 46]} />
     <ambientLight intensity={0.7} />
@@ -153,5 +154,5 @@ export default function OkinawaStreetScene({
       <NpcFigure key={level.id} level={level} near={nearLevelId === level.id} locale={locale} />
     ))}
     <PlayerRig appearance={appearance} handProp={handProp} virtualMoveRef={virtualMoveRef} onNearChange={onNearChange} focusRequest={focusRequest} />
-  </Canvas>;
+  </IslandCanvas>;
 }

@@ -1789,3 +1789,8 @@ button .game-icon,a .game-icon{pointer-events:none}
 .knowledge-shelf-label{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;border:1px solid #ffe58a;background:#fff8d9ee;color:#694b11;font-size:10.5px;font-weight:900;white-space:nowrap;box-shadow:0 0 16px #ffda617a}
 .knowledge-shelf-label:hover{background:#fff2b8}
 .knowledge-product-image{width:100%;aspect-ratio:1;object-fit:contain;border-radius:12px;background:#fff}
+/* IslandCanvas：單一 WebGL 名額佔位與 context lost 復原提示 */
+.island-canvas-placeholder{position:absolute;inset:0;width:100%;height:100%;background:#0b1b26}
+.island-canvas-context-lost{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:999px;background:#1b1526ee;border:1px solid #a98fd0;color:#f4ead7;font-size:11.5px;font-weight:800;box-shadow:0 8px 24px #00000055}
+.island-canvas-context-lost button{padding:5px 12px;border-radius:999px;border:1px solid #ffd79a;background:#3a2b52;color:#ffe9c4;font-size:11px;font-weight:900;touch-action:manipulation}
+.island-canvas-context-lost button:hover{background:#4b3a68}

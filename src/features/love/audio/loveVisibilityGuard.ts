@@ -38,12 +38,20 @@ export function bindLoveAudioVisibilityGuard(): () => void {
   const onPageShow = () => {
     if (!document.hidden) resumeLoveAudio();
   };
+  // Page Lifecycle API（Chrome／Android）：頁面被凍結時同樣要停止音訊，
+  // 否則背景分頁仍會佔住 Web Audio 的播放名額。
+  const onFreeze = () => suspendLoveAudio();
+  const onResume = () => {
+    if (!document.hidden) resumeLoveAudio();
+  };
 
   document.addEventListener('visibilitychange', onVisibilityChange);
   window.addEventListener('pagehide', onPageHide);
   window.addEventListener('blur', onBlur);
   window.addEventListener('focus', onFocus);
   window.addEventListener('pageshow', onPageShow);
+  document.addEventListener('freeze', onFreeze);
+  document.addEventListener('resume', onResume);
 
   return () => {
     bound = false;
@@ -52,5 +60,7 @@ export function bindLoveAudioVisibilityGuard(): () => void {
     window.removeEventListener('blur', onBlur);
     window.removeEventListener('focus', onFocus);
     window.removeEventListener('pageshow', onPageShow);
+    document.removeEventListener('freeze', onFreeze);
+    document.removeEventListener('resume', onResume);
   };
 }

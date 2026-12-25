@@ -120,6 +120,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
         onNearChange={setNearLevelId}
         focusRequest={focusRequest}
         locale={locale}
+        paused={Boolean(reward)}
       />
     </section>
 
