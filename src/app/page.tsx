@@ -1312,7 +1312,6 @@ export default function Home() {
       onNpcMessage={setNpcMessage}
       onRecordMistake={(quizId) => markQuiz(quizId, false, LOVE_ISLAND_ID)}
       onOpenWardrobe={() => setCustomizerOpen(true)}
-      onEquipKeepsake={(keepsakeId) => setAppearance({ ...appearance, equippedKeepsake: keepsakeId })}
     />}
 
     {kyotoSandboxOpen && <KyotoSlopeSandbox
@@ -1418,7 +1417,7 @@ export default function Home() {
       </section>
     </div>}
 
-    {dailyOpen && <div className="daily-modal-backdrop" role="presentation" onClick={() => setDailyOpen(false)}><section className="daily-modal panel" role="dialog" aria-modal="true" aria-labelledby="daily-title" onClick={(event) => event.stopPropagation()}>
+    {dailyOpen && <div className="daily-modal-backdrop" role="presentation" onClick={() => setDailyOpen(false)}><section className="daily-modal panel drift-bottle-modal" role="dialog" aria-modal="true" aria-labelledby="daily-title" onClick={(event) => event.stopPropagation()}>
       <button className="daily-modal-close" onClick={() => setDailyOpen(false)} aria-label="關閉">×</button><p className="eyebrow">{today} · {t('每日限定')}</p><h2 id="daily-title" className="inline-flex items-center gap-2"><GameIcon name="bottle" size={20} />{t('今日漂流瓶：N5～N1 一題挑戰')}</h2><p className="daily-prompt">{question.prompt}</p>
       <div className="daily-options">{deterministicShuffle(question.options, today || localDate()).map((option) => <button key={option} className={`daily-option ${dailyAnswer === option ? (option === question.answer ? 'correct' : 'wrong') : ''}`} disabled={daily.claimedDate === today} onClick={() => answerDaily(option)}>{option}</button>)}</div>
       {dailyFeedback && <p className={`daily-feedback ${dailyAnswer === question.answer ? 'success' : ''}`}>{dailyFeedback}</p>}
@@ -1502,8 +1501,6 @@ export default function Home() {
       okinawaUnlocked={okinawa.state.unlockedSouvenirIds}
       equippedHandProp={okinawa.state.equippedHandProp}
       onEquipHandProp={okinawa.equipHandProp}
-      equippedKeepsake={appearance.equippedKeepsake ?? null}
-      onEquipKeepsake={(keepsakeId) => setAppearance({ ...appearance, equippedKeepsake: keepsakeId })}
     />
 
     <ShopModal
