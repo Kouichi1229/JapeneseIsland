@@ -16,12 +16,29 @@ describe('2D 立繪比例：所有表情共用 contain 盒', () => {
     assert.match(CSS, /\.love-heart-portrait-img \{[^}]*object-fit: contain;[^}]*object-position: bottom center;/);
   });
 
-  it('立繪容器固定 3:4 比例，切換 normal／blush／surprise／sad 不會改變盒子', () => {
-    for (const selector of ['\\.love-portrait', '\\.love-heart-portrait', '\\.love-daily-portrait']) {
-      const rule = ruleFor(selector);
-      assert.match(CSS, rule, `${selector} 缺少立繪容器規則`);
-      assert.match(CSS, new RegExp(`${selector} \\{[\\s\\S]*?aspect-ratio: 3 \\/ 4;`), `${selector} 缺少 3:4 固定比例`);
-    }
+  it('對話框立繪欄位與展示盒都是固定尺寸，切換 normal／blush／surprise／sad 不會改變盒子', () => {
+    const body = ruleFor('\\.love-dialog-body').exec(CSS)?.[0] ?? '';
+    assert.match(body, /grid-template-columns: 244px minmax\(0, 1fr\);/, '左側立繪欄位必須固定 244px');
+    assert.match(CSS, /\.love-portrait \{[^}]*width: 220px;[^}]*height: 280px;/, '.love-portrait 必須固定 220×280');
+    assert.match(CSS, /\.love-daily-portrait \{[^}]*width: 84px;[^}]*height: 112px;/, '.love-daily-portrait 必須固定 84×112');
+    assert.match(
+      CSS,
+      /\.love-heart-portrait \{[^}]*width: calc\(var\(--love-heart-portrait-h\) \* 3 \/ 4\);[^}]*height: var\(--love-heart-portrait-h\);/,
+      '.love-heart-portrait 必須由同一個變數推導寬高，維持 3:4 固定盒',
+    );
+    assert.match(CSS, /\.love-heart-portrait \{[^}]*aspect-ratio: 3 \/ 4;/, '.love-heart-portrait 缺少 3:4 比例');
+    assert.match(CSS, /\.love-daily-portrait \{[^}]*aspect-ratio: 3 \/ 4;/, '.love-daily-portrait 缺少 3:4 比例');
+  });
+
+  it('立繪圖片填滿固定盒且不靠 max-width 縮圖，避免不同表情可見尺寸跳動', () => {
+    assert.match(CSS, /\.love-portrait-img,[\s\S]*?\{[^}]*width: 100%;[^}]*height: 100%;/);
+    assert.equal(/\.love-(heart-)?portrait[^{]*\{[^}]*max-width: \d+vw/.test(CSS), false, '立繪圖片不得用 max-width 縮圖');
+  });
+
+  it('手機端立繪盒同樣固定尺寸，不會回到依圖片撐開的狀態', () => {
+    const mobile = CSS.match(/@media \(max-width: 640px\) \{[\s\S]*?\n\}/)?.[0] ?? '';
+    assert.match(mobile, /\.love-portrait \{ width: 180px; height: 240px; \}/);
+    assert.equal(/min-height: 1[0-9]{2}px/.test(mobile), false, '手機端不得用 min-height 撐開立繪盒');
   });
 
   it('不使用會拉長變形的 object-fit: fill', () => {

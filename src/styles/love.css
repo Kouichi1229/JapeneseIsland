@@ -194,17 +194,19 @@
 
 .love-dialog-body {
   display: grid;
-  grid-template-columns: 210px 1fr;
+  /* 左側立繪欄位固定 244px：立繪盒 220px 置中留白，右側文字欄位吃掉剩餘寬度。 */
+  grid-template-columns: 244px minmax(0, 1fr);
   gap: 16px;
   margin-top: 14px;
+  align-items: start;
 }
 
+/* 立繪展示盒固定 220×280：6 位角色 × 4 種表情共用同一個盒子，永不隨原圖長寬比伸縮。 */
 .love-portrait {
   position: relative;
-  display: grid;
-  align-content: end;
-  min-height: 260px;
-  aspect-ratio: 3 / 4;
+  display: block;
+  width: 220px;
+  height: 280px;
   border: 2px solid var(--npc-accent, #d9809a);
   border-radius: 18px;
   overflow: hidden;
@@ -212,7 +214,7 @@
 }
 
 .love-portrait img { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; display: block; }
-/* 六種表情立繪共用同一個 3:4 盒；contain 保證切換表情時絕不拉長變形。 */
+/* 所有表情立繪共用同一個固定盒；contain 保證切換表情時絕不拉長變形。 */
 .love-portrait-img,
 .love-heart-portrait-img,
 .love-daily-portrait .love-portrait-img {
@@ -226,7 +228,7 @@
   display: grid;
   place-items: center;
   gap: 6px;
-  min-height: 260px;
+  height: 100%;
   background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .35) 0 10px, transparent 10px 20px), linear-gradient(160deg, var(--npc-primary, #ffe4ec), #fff8f2);
 }
 
@@ -404,9 +406,10 @@
 }
 
 @media (max-width: 640px) {
-  .love-dialog-body { grid-template-columns: 1fr; }
-  .love-portrait { min-height: 170px; }
-  .love-portrait-fallback { min-height: 170px; }
+  .love-dialog-body { grid-template-columns: 1fr; justify-items: start; }
+  /* 手機端同樣是固定盒（180×240），只等比縮小、不隨圖片長寬比變形。 */
+  .love-portrait { width: 180px; height: 240px; }
+  .love-portrait-fallback { height: 100%; }
   .love-portrait-initial { font-size: 44px; }
   .love-hud { max-width: calc(100vw - 24px); }
   .love-zone-chips { display: none; }
@@ -1217,7 +1220,8 @@
 .love-daily-topic { flex: 1; font-size: 12px; font-weight: 700; color: #8a4c60; }
 .love-dialog.is-night .love-daily-topic { color: #ffc4d8; }
 
-.love-daily-body { display: grid; grid-template-columns: 84px 1fr; gap: 10px; align-items: start; }
+.love-daily-body { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px; align-items: start; }
+/* 日常聊天立繪固定 84×112（3:4），與對話框立繪同一套 contain 契約。 */
 .love-daily-portrait {
   width: 84px;
   height: 112px;
@@ -1280,19 +1284,21 @@
 .love-heart-stage.is-leaving { animation: love-heart-sink .4s ease both; }
 @keyframes love-heart-sink { to { opacity: 0; transform: translateY(10px); } }
 
+/* 立繪盒固定 3:4（寬高都由 --love-heart-portrait-h 推導），切換表情時盒型不變。 */
 .love-heart-portrait {
+  --love-heart-portrait-h: clamp(190px, 46vh, 440px);
   flex: 0 0 auto;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  height: clamp(190px, 46vh, 440px);
+  width: calc(var(--love-heart-portrait-h) * 3 / 4);
+  height: var(--love-heart-portrait-h);
   aspect-ratio: 3 / 4;
   filter: drop-shadow(0 12px 26px rgba(0, 0, 0, .5));
 }
 .love-heart-portrait-img {
   width: 100%;
   height: 100%;
-  max-width: 32vw;
   object-fit: contain;
   object-position: bottom center;
   transition: opacity .35s ease;
@@ -1418,19 +1424,18 @@
 @media (max-width: 760px) {
   .love-heart-letterbox { height: 6vh; }
   .love-heart-stage { bottom: 6vh; gap: 4px; padding: 0 6px; }
-  .love-heart-portrait { height: 34vh; }
-  .love-heart-portrait-img { max-width: 30vw; }
+  .love-heart-portrait { --love-heart-portrait-h: min(34vh, 52vw); }
   .love-heart-script { flex: 1 1 auto; max-height: 46vh; gap: 8px; padding: 10px 12px 12px; border-radius: 14px; }
   .love-heart-name { font-size: 16px; }
   .love-heart-line { font-size: 14px; line-height: 1.75; }
   .love-heart-tier { margin-left: 0; font-size: 10px; }
   .love-heart-option b { font-size: 11px; }
-  .love-daily-body { grid-template-columns: 64px 1fr; }
-  .love-daily-portrait { width: 64px; height: 88px; }
+  .love-daily-body { grid-template-columns: 66px minmax(0, 1fr); }
+  .love-daily-portrait { width: 66px; height: 88px; }
 }
 
 @media (max-height: 520px) {
-  .love-heart-portrait { height: 44vh; }
+  .love-heart-portrait { --love-heart-portrait-h: 44vh; }
   .love-heart-script { max-height: 56vh; }
   .love-heart-line { font-size: 13px; line-height: 1.6; }
 }
