@@ -9,6 +9,8 @@
  * - momo：跨運河紅橋（運河參數 0.3）的橋心約為 (33.44, 19.77)，橋面沿運河切線方向拱起。
  *   兩人改站在橋心正中央、以橋心為對稱點沿「橫跨運河」方向各退 0.9，避免掉進橋下運河水裡。
  * - reina：避開舞台中央的立式麥克風架 (37.15, -26)，改站在台面偏右後方的寬敞木地板。
+ * - shion：原本站在沙灘斜坡上會陷腳，改到海風木棧道甲板中央（甲板頂面 0.3m、x -40.1～-33.9），
+ *   就在海景長椅與海岸路燈旁。甲板是一整片水平 box，兩點高度完全相同、周圍 0.6m 也零高低差。
  */
 import type { LoveHeartEventLocation } from './heartEvents/types';
 import type { LoveNpcId } from '../../features/love/types';
@@ -36,8 +38,10 @@ export const LOVE_DATE_SPOTS: Record<LoveNpcId, LoveHeartEventLocation> = {
     label: '紅結神社', labelZh: '紅結神社', labelEn: 'Kurenai Musubi Shrine',
   },
   shion: {
-    x: -52, z: 12,
-    player: { x: -52, z: 13.9 },
+    // 海風木棧道甲板中央（甲板頂面 0.3m、x -40.1～-33.9），海景長椅與海岸路燈旁；
+    // 甲板是水平 box，兩點與周圍 0.6m 高度完全一致，雙腳不會陷進沙灘斜坡。
+    x: -37.2, z: 15.6,
+    player: { x: -37.2, z: 17.4 },
     label: '海邊靜謐長椅', labelZh: '海邊靜謐長椅', labelEn: 'Quiet seaside bench',
   },
   reina: {

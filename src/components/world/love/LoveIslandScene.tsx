@@ -14,6 +14,7 @@ import {
   loveCutscenePatrolNpcs,
   loveCutsceneSingerId,
 } from '../../../features/love/selectors/loveCutsceneCast';
+import { LOVE_CUTSCENE_GROUND_OFFSET } from '../../../features/love/constants';
 import { SkyDome, type WorldTheme } from '../WorldScene';
 import { SceneResourceCleanup } from '../../../utils/threeResources';
 import { playUiClick } from '../../../utils/soundEffects';
@@ -41,7 +42,14 @@ import {
 
 export type LoveViewMode = 'god' | 'follow';
 
-export type LoveTeleportRequest = { x: number; z: number; label: string; key: number } | null;
+export type LoveTeleportRequest = {
+  x: number;
+  z: number;
+  label: string;
+  key: number;
+  /** 心動劇場傳送：腳底改用 getLoveGroundHeight + LOVE_CUTSCENE_GROUND_OFFSET 貼地。 */
+  cutscene?: boolean;
+} | null;
 
 type LoveIslandSceneProps = {
   theme: WorldTheme;
@@ -119,8 +127,9 @@ export default function LoveIslandScene({
     const placement = loveCutscenePlacement(heartCutscene.npcId);
     const x = placement?.npc.x ?? heartCutscene.x;
     const z = placement?.npc.z ?? heartCutscene.z;
-    // 劇場角色不受晝夜班表限制，直接在約會地點面向玩家站立。
-    return { ...spec, position: [x, z], rotation: 0, stationary: true };
+    // 劇場角色不受晝夜班表限制，直接在約會地點面向玩家站立；
+    // groundOffset 與玩家的傳送貼地偏移共用同一份常數，任何角度都踩在同一片表面。
+    return { ...spec, position: [x, z], rotation: 0, stationary: true, groundOffset: LOVE_CUTSCENE_GROUND_OFFSET };
   }, [heartCutscene?.npcId, heartCutscene?.x, heartCutscene?.z]);
   // haru／ren 的心動劇場會切換到劇場限定專屬場景；其餘四位角色沿用戀愛島實景。
   const theaterKind = loveTheaterSceneFor(heartCutscene?.npcId);

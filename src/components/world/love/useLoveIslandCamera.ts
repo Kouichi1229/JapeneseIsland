@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import type { OrbitControls as Controls } from 'three-stdlib';
 import type { LoveTeleportRequest, LoveViewMode } from './LoveIslandScene';
 import { getLoveGroundHeight } from './loveLayout';
+import { loveCutsceneGroundY } from '../../../features/love/selectors/loveCutsceneGrounding';
 
 /** 戀愛島鏡頭高度與距離：上帝視角俯瞰全島，跟隨視角貼近角色。 */
 export function loveCameraRigPose(viewMode: LoveViewMode, mobile: boolean, portrait: boolean) {
@@ -45,7 +46,11 @@ export function useLoveIslandCamera({
     if (!teleportRequest) return;
     const x = THREE.MathUtils.clamp(teleportRequest.x, -64, 64);
     const z = THREE.MathUtils.clamp(teleportRequest.z, -50, 55);
-    actor.current.set(x, getLoveGroundHeight(x, z), z);
+    // 心動劇場傳送時，玩家腳底與演出 NPC 共用 getLoveGroundHeight + 安全貼地偏移。
+    const y = teleportRequest.cutscene
+      ? loveCutsceneGroundY(x, z, getLoveGroundHeight)
+      : getLoveGroundHeight(x, z);
+    actor.current.set(x, y, z);
     walkTarget.current = null;
     followTarget.current.set(x, actor.current.y + 1.0, z);
     if (controls.current) {
