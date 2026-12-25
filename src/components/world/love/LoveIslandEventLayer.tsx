@@ -51,7 +51,6 @@ export default function LoveIslandEventLayer({
     />}
     {live.active && !keepsakeReward && <ReinaKaraokeOverlay
       currentTime={live.currentTime}
-      compact={Boolean(activeHeartEvent)}
       cheering={cheering}
       onCheer={onCheer}
       onClose={onStopLive}

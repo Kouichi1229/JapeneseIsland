@@ -3,11 +3,12 @@
 /**
  * 夜海星光舞台的卡拉 OK 歌詞條。
  *
- * 畫面下方顯示半透明深紫星光歌詞欄：日文歌詞（不附羅馬拼音）依實際播放秒數
- * 由左至右漸層霓虹紫粉填色（Karaoke Wipe）、下方同步中文翻譯，並提供
- * 「✨ 揮舞星光應援」愛心星光粒子與「結束演唱」兩個按鈕。應援期間玩家 3D
- * 小人會舉手揮舞紫光螢光棒（見 PenlightAttachment），按鈕同步顯示「應援中」。
- * 歌詞時間軸（實際打軸秒數）在 data/love/reinaSongLyrics.ts，
+ * 固定在畫面正下方（水平置中並預留手機安全區域）顯示半透明深紫星光歌詞欄：
+ * 日文歌詞（不附羅馬拼音）依實際播放秒數由左至右漸層霓虹紫粉填色
+ * （Karaoke Wipe）、下方同步中文翻譯，並提供「✨ 揮舞星光應援」愛心星光粒子與
+ * 「結束演唱」兩個按鈕。中上方舞台視野完全淨空，留給 3D 舞台與打 Call 動作。
+ * 應援期間玩家 3D 小人會舉手揮舞紫光螢光棒（見 PenlightAttachment），按鈕同步
+ * 顯示「應援中」。歌詞時間軸（實際打軸秒數）在 data/love/reinaSongLyrics.ts，
  * 進度換算在 features/love/selectors/loveKaraoke.ts。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -19,8 +20,6 @@ import { useI18n } from '../../../i18n';
 
 type ReinaKaraokeOverlayProps = {
   currentTime: number;
-  /** 心動劇場進行中：縮成上方位於 Letterbox 下方的迷你歌詞條，避免蓋住對話框。 */
-  compact?: boolean;
   /** 玩家是否正在打 Call：按鈕顯示「應援中」並持續噴出紫色星光愛心。 */
   cheering?: boolean;
   onCheer?: () => void;
@@ -31,7 +30,7 @@ const CHEER_PARTICLES = ['💖', '✨', '💗', '⭐', '💫', '💖', '✨', '�
 const CHEER_INTERVAL_MS = 640;
 
 export default function ReinaKaraokeOverlay({
-  currentTime, compact = false, cheering = false, onCheer, onClose,
+  currentTime, cheering = false, onCheer, onClose,
 }: ReinaKaraokeOverlayProps) {
   const { t, locale } = useI18n();
   const [cheerBursts, setCheerBursts] = useState<{ id: number; left: number; delay: number; emoji: string }[]>([]);
@@ -86,7 +85,7 @@ export default function ReinaKaraokeOverlay({
     onCheer?.();
   };
 
-  return <div className={`love-karaoke ${compact ? 'is-compact' : ''} ${cheering ? 'is-cheering' : ''}`} role="region" aria-label={t('星光 Live 卡拉 OK 歌詞')}>
+  return <div className={`love-karaoke ${cheering ? 'is-cheering' : ''}`} role="region" aria-label={t('星光 Live 卡拉 OK 歌詞')}>
     <div className="love-karaoke-particles" aria-hidden="true">
       {cheerBursts.map((particle) => <span
         key={particle.id}
@@ -119,7 +118,7 @@ export default function ReinaKaraokeOverlay({
       {frame.line.ja}
     </p>
     <p className="love-karaoke-translation">{frame.line.zh}</p>
-    {frame.next && !compact && <p className="love-karaoke-next" lang="ja">▸ {frame.next.ja}</p>}
+    {frame.next && <p className="love-karaoke-next" lang="ja">▸ {frame.next.ja}</p>}
 
     <div className="love-karaoke-actions">
       <div className="love-karaoke-offsets" role="group" aria-label={t('歌詞時間軸微調')}>

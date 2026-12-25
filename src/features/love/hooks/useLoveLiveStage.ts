@@ -5,11 +5,13 @@
  *
  * - 對話點歌：`request('dialog')`（需先通過 Reina Lv.5 告白事件）
  * - 夜間走上舞台：由 LoveIslandScene 的 `onEnterStageZone` 呼叫 `enterStageZone()`
- * - Reina Lv.5 告白事件：偵測到事件層級自動開唱（事件本身就是解鎖演出）
+ * - Reina Lv.5 告白事件：劇場完全結束後才由沙盒呼叫 `afterHeartEvent(event)`
+ *   排入待辦，等劇場關閉、祝賀彈窗與其他前景都收乾淨才自動開唱。
  *
- * 定情信物祝賀彈窗或任何前景開啟時不得開唱；祝賀彈窗一出現、離開島嶼時
- * 一律停止演唱並把 BGM 淡回原本音量。應援（打 Call）狀態也由這裡管理，
- * 讓沙盒只訂閱 `cheering` 與呼叫 `cheer()`。
+ * 定情信物祝賀彈窗或任何前景開啟時不得開唱；心動劇場播放期間同樣嚴禁開唱，
+ * 歌詞條不會提前疊在 CG 畫面上。祝賀彈窗一出現、離開島嶼時一律停止演唱並把
+ * BGM 淡回原本音量。應援（打 Call）狀態也由這裡管理，讓沙盒只訂閱
+ * `cheering` 與呼叫 `cheer()`。
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -19,8 +21,8 @@ import {
   withLoveCheerStopped,
   type LoveCheerState,
 } from '../selectors/loveCheer';
-import { isReinaLiveUnlocked } from '../selectors/loveLiveUnlock';
-import type { LoveSaveState } from '../types';
+import { isReinaLiveUnlockEvent, isReinaLiveUnlocked } from '../selectors/loveLiveUnlock';
+import type { LoveIntimacyLevel, LoveNpcId, LoveSaveState } from '../types';
 import { useLoveLiveShow, type LoveLiveShowStore, type LoveLiveSource } from './useLoveLiveShow';
 
 type LoveLiveStageOptions = {
@@ -29,10 +31,10 @@ type LoveLiveStageOptions = {
   keepsakeOpen: boolean;
   /** 其他前景（對話／雷達／御神籤／漂流瓶／名片／劇場）是否開啟。 */
   blocked: boolean;
+  /** 心動劇場是否仍在播放：播放期間嚴禁啟動主題曲與卡拉 OK 歌詞條。 */
+  heartEventOpen: boolean;
   /** 戀愛島存檔：用來判斷 Reina Lv.5 告白事件是否已通關。 */
   state: LoveSaveState;
-  heartEventNpcId?: string | null;
-  heartEventLevel?: number;
   /** 唱歌開始時外層要顯示的提示（例如「レイナ站上麥克風前」）。 */
   onStarted?: (source: LoveLiveSource) => void;
   /** 尚未通關 Lv.5 就想點歌時，外層顯示的解鎖提示。 */
@@ -44,6 +46,10 @@ export type LoveLiveStageStore = LoveLiveShowStore & {
   request: (source: LoveLiveSource) => void;
   /** 玩家走進舞台時呼叫；夜間、已解鎖且佇列乾淨才會觸發一次。 */
   enterStageZone: () => void;
+  /** 心動劇場完全關閉時呼叫；Reina Lv.5 會排入「結束後自動開唱」待辦。 */
+  afterHeartEvent: (event: { npcId: LoveNpcId; level: LoveIntimacyLevel }) => void;
+  /** 是否已有劇場結束後的開唱待辦（事件佇列必須視為前景，避免插播下一場劇場）。 */
+  pendingEncore: boolean;
   /** Reina Lv.5 告白事件是否已通關（決定能否重複點歌）。 */
   unlocked: boolean;
   /** 是否正在舉手揮舞紫光螢光棒打 Call。 */
@@ -53,7 +59,7 @@ export type LoveLiveStageStore = LoveLiveShowStore & {
 };
 
 export function useLoveLiveStage({
-  night, keepsakeOpen, blocked, state, heartEventNpcId = null, heartEventLevel = 0, onStarted, onLocked,
+  night, keepsakeOpen, blocked, heartEventOpen, state, onStarted, onLocked,
 }: LoveLiveStageOptions): LoveLiveStageStore {
   const live = useLoveLiveShow();
   const { active, start, stop } = live;
@@ -67,6 +73,7 @@ export function useLoveLiveStage({
   unlockedRef.current = unlocked;
 
   const [cheer, setCheer] = useState<LoveCheerState>(LOVE_CHEER_IDLE);
+  const [pendingEncore, setPendingEncore] = useState(false);
   const cheerTimer = useRef<number | null>(null);
 
   const clearCheerTimer = useCallback(() => {
@@ -87,14 +94,15 @@ export function useLoveLiveStage({
   }, [active, clearCheerTimer]);
 
   const request = useCallback((source: LoveLiveSource) => {
-    if (keepsakeOpen) return;
+    // 心動劇場播放期間與祝賀彈窗開啟時一律不得開唱。
+    if (keepsakeOpen || heartEventOpen) return;
     if (!unlockedRef.current) {
       lockedCallback.current?.();
       return;
     }
     start(source);
     startedCallback.current?.(source);
-  }, [keepsakeOpen, start]);
+  }, [heartEventOpen, keepsakeOpen, start]);
 
   const enterStageZone = useCallback(() => {
     if (!night || stagePlayed.current || active || keepsakeOpen || blocked) return;
@@ -107,11 +115,20 @@ export function useLoveLiveStage({
     request('stage');
   }, [active, blocked, keepsakeOpen, night, request]);
 
+  const afterHeartEvent = useCallback((event: { npcId: LoveNpcId; level: LoveIntimacyLevel }) => {
+    // 只有 Reina Lv.5 告白劇場會在完全結束後接上主題曲，其餘劇場維持原樣。
+    if (!isReinaLiveUnlockEvent(event.npcId, event.level)) return;
+    setPendingEncore(true);
+  }, []);
+
   useEffect(() => {
-    if (heartEventNpcId !== 'reina' || heartEventLevel !== 5) return;
-    // 告白劇場內部事件：不受前景佇列與解鎖檢查限制，直接開唱。
+    if (!pendingEncore || heartEventOpen || keepsakeOpen || blocked) return;
+    setPendingEncore(false);
+    // 已經在演唱中（例如玩家同時點歌）就不重複開場。
+    if (active) return;
     start('heart-event');
-  }, [heartEventLevel, heartEventNpcId, start]);
+    startedCallback.current?.('heart-event');
+  }, [active, blocked, heartEventOpen, keepsakeOpen, pendingEncore, start]);
 
   useEffect(() => {
     if (keepsakeOpen) stop();
@@ -132,6 +149,8 @@ export function useLoveLiveStage({
     ...live,
     request,
     enterStageZone,
+    afterHeartEvent,
+    pendingEncore,
     unlocked,
     cheering: cheer.active,
     cheer: cheerNow,

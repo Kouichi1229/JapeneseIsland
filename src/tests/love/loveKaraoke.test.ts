@@ -23,6 +23,7 @@ const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 const codeOnly = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 const OVERLAY = read('src/components/world/love/ReinaKaraokeOverlay.tsx');
+const LOVE_CSS = read('src/styles/love.css');
 const SELECTOR = read('src/features/love/selectors/loveKaraoke.ts');
 const STAGE = read('src/components/world/love/lovePropsStage.tsx');
 const AUDIO = read('src/features/love/audio/loveAudioManager.ts');
@@ -192,6 +193,18 @@ describe('卡拉 OK 歌詞條與 Live 觸發接線', () => {
     assert.match(OVERLAY, />-1s</);
     assert.match(OVERLAY, />\+1s</);
     assert.match(OVERLAY, /Math\.max\(-5, Math\.min\(5/);
+  });
+
+  it('歌詞條固定在畫面正下方，保留手機安全區域且不再有上方迷你模式', () => {
+    // 上方迷你歌詞條（心動劇場期間）已移除，避免提前疊在 CG 畫面上。
+    assert.ok(!/compact/.test(codeOnly(OVERLAY)), '歌詞條元件不應再有 compact 迷你模式');
+    const block = /\.love-karaoke \{([\s\S]*?)\n\}/.exec(LOVE_CSS)?.[1] ?? '';
+    assert.match(block, /position: fixed;/);
+    assert.match(block, /left: 50%;/);
+    assert.match(block, /transform: translateX\(-50%\);/);
+    assert.match(block, /bottom: calc\(1\.5rem \+ env\(safe-area-inset-bottom, 0px\)\);/);
+    assert.ok(!/top:/.test(block), '歌詞條不得再定位在畫面頂部');
+    assert.ok(!/\.love-karaoke\.is-compact/.test(LOVE_CSS), '上方迷你歌詞條的 CSS 應一併移除');
   });
 
   it('Live Hook 以打軸全曲長度作為音檔未載入時的播放終點', () => {

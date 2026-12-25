@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import {
   LOVE_LIVE_LOCK_HINT,
   REINA_LIVE_UNLOCK_EVENT_ID,
+  isReinaLiveUnlockEvent,
   isReinaLiveUnlocked,
 } from '@/features/love/selectors/loveLiveUnlock';
 import {
@@ -70,6 +71,16 @@ describe('Reina 主題曲《夜海のスターライト》Lv.5 解鎖條件', ()
     assert.match(LOVE_LIVE_LOCK_HINT, /滿溢紅心告白事件/);
     assert.match(LOVE_LIVE_LOCK_HINT, /夜海のスターライト/);
   });
+
+  it('只有 Reina Lv.5 告白劇場結束後才會自動接上主題曲', () => {
+    assert.equal(isReinaLiveUnlockEvent('reina', 5), true);
+    assert.equal(isReinaLiveUnlockEvent('reina', 4), false);
+    assert.equal(isReinaLiveUnlockEvent('reina', 1), false);
+    for (const npcId of LOVE_NPC_IDS) {
+      if (npcId === 'reina') continue;
+      assert.equal(isReinaLiveUnlockEvent(npcId, 5), false, `${npcId} Lv.5 不應自動開唱`);
+    }
+  });
 });
 
 describe('點歌解鎖接線：對話、舞台與解鎖提示', () => {
@@ -82,10 +93,31 @@ describe('點歌解鎖接線：對話、舞台與解鎖提示', () => {
     assert.match(hook, /const unlocked = isReinaLiveUnlocked\(state\);/);
     assert.match(hook, /if \(!unlockedRef\.current\) \{/);
     assert.match(hook, /lockedCallback\.current\?\.\(\);/);
-    // 告白事件本身的演出不受解鎖檢查限制。
-    assert.match(hook, /start\('heart-event'\)/);
     // 未解鎖時不得消耗「本場只自動開唱一次」的額度，解鎖後仍能自動開唱。
     assert.match(hook, /if \(!unlockedRef\.current\) \{[\s\S]*return;[\s\S]*stagePlayed\.current = true;/);
+  });
+
+  it('心動劇場播放期間嚴禁開唱，結束後才由 afterHeartEvent 排入等待', () => {
+    // 舊行為：偵測到 heartEventNpcId／Level 就立刻 start，已移除。
+    assert.ok(!/heartEventNpcId|heartEventLevel/.test(hook), '劇場開始時不得提前開唱');
+    assert.match(hook, /heartEventOpen: boolean;/);
+    assert.match(hook, /if \(keepsakeOpen \|\| heartEventOpen\) return;/);
+    assert.match(hook, /const afterHeartEvent = useCallback\(\(event: \{ npcId: LoveNpcId; level: LoveIntimacyLevel \}\) => \{/);
+    assert.match(hook, /if \(!isReinaLiveUnlockEvent\(event\.npcId, event\.level\)\) return;/);
+    assert.match(hook, /setPendingEncore\(true\);/);
+    // 劇場、祝賀彈窗或其他前景仍開啟時必須繼續等待。
+    assert.match(hook, /if \(!pendingEncore \|\| heartEventOpen \|\| keepsakeOpen \|\| blocked\) return;/);
+    assert.match(hook, /start\('heart-event'\)/);
+    assert.match(hook, /pendingEncore,/);
+  });
+
+  it('沙盒在劇場完全關閉後才呼叫 afterHeartEvent，並把待辦視為前景', () => {
+    assert.match(sandbox, /heartEventOpen: Boolean\(activeHeartEvent\),/);
+    assert.match(sandbox, /liveShowOpen: live\.active \|\| live\.pendingEncore,/);
+    assert.match(sandbox, /live\.afterHeartEvent\(event\);/);
+    // 呼叫點必須在 markHeartEventViewed 之後、導演模式重播不觸發。
+    assert.match(sandbox, /love\.markHeartEventViewed\(event\.npcId, event\.id\);[\s\S]*live\.afterHeartEvent\(event\);/);
+    assert.match(sandbox, /if \(event\.rewardKeepsake && love\.unlockKeepsake\(event\.rewardKeepsake\)\) \{/);
   });
 
   it('沙盒把戀愛島存檔交給 Live Hook，並以優雅提示回報鎖住狀態', () => {
