@@ -2,7 +2,35 @@
 
 import * as THREE from 'three';
 
-/** 那霸機場・海關入境：藍白航廈屋頂、塔台與小飛機。 */
+const DOOR_FRAME = '#2f6fb0';
+const DOOR_GLASS = '#bfe6ff';
+
+/**
+ * 正門的藍白入境自動門：兩根門柱、上框與兩片玻璃橫拉門貼齊航廈前牆，
+ * 只往前突出 2 公分，不佔用角色行走的廣場空間。
+ */
+function ArrivalSlidingDoor() {
+  return <group position={[0, 0.12, 0.575]}>
+    {[-0.38, 0.38].map((x) => <mesh key={`arrival-door-post-${x}`} position={[x, 0.34, 0]} castShadow>
+      <boxGeometry args={[0.06, 0.68, 0.05]} />
+      <meshStandardMaterial color={DOOR_FRAME} roughness={0.5} />
+    </mesh>)}
+    <mesh position={[0, 0.7, 0]} castShadow>
+      <boxGeometry args={[0.82, 0.06, 0.06]} />
+      <meshStandardMaterial color={DOOR_FRAME} roughness={0.5} />
+    </mesh>
+    {[-0.16, 0.16].map((x) => <mesh key={`arrival-door-panel-${x}`} position={[x, 0.37, 0]}>
+      <boxGeometry args={[0.3, 0.6, 0.02]} />
+      <meshStandardMaterial color={DOOR_GLASS} emissive={DOOR_GLASS} emissiveIntensity={0.18} transparent opacity={0.75} roughness={0.2} />
+    </mesh>)}
+    <mesh position={[0, 0.04, 0.01]}>
+      <boxGeometry args={[0.82, 0.08, 0.04]} />
+      <meshStandardMaterial color="#f7fbff" roughness={0.7} />
+    </mesh>
+  </group>;
+}
+
+/** 那霸機場・海關入境：藍白航廈屋頂、塔台與正門的入境自動門。 */
 export function AirportLandmark() {
   return <group>
     <mesh position={[0, 0.06, 0]} receiveShadow>
@@ -13,10 +41,11 @@ export function AirportLandmark() {
       <boxGeometry args={[2.2, 0.86, 1.3]} />
       <meshStandardMaterial color="#f4f7f9" roughness={0.7} />
     </mesh>
-    {[-0.5, 0, 0.5].map((x) => <mesh key={`window-${x}`} position={[x, 0.56, 0.56]}>
+    {[-0.78, 0.78].map((x) => <mesh key={`window-${x}`} position={[x, 0.6, 0.56]}>
       <boxGeometry args={[0.36, 0.34, 0.03]} />
       <meshStandardMaterial color="#7cc6fe" emissive="#4a9fd8" emissiveIntensity={0.25} roughness={0.25} />
     </mesh>)}
+    <ArrivalSlidingDoor />
     <mesh position={[0, 1.06, -0.36]} rotation={[0.42, 0, 0]} castShadow>
       <boxGeometry args={[2.36, 0.1, 0.9]} />
       <meshStandardMaterial color="#2f6fb0" roughness={0.55} />
@@ -47,26 +76,6 @@ export function AirportLandmark() {
       <sphereGeometry args={[0.05, 8, 6]} />
       <meshStandardMaterial color="#e0473c" emissive="#c0392b" emissiveIntensity={0.6} />
     </mesh>
-
-    {/* 跑道上的小飛機 */}
-    <group position={[0.72, 0.22, 0.62]} rotation={[0, -0.35, 0]}>
-      <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
-        <cylinderGeometry args={[0.08, 0.08, 0.66, 10]} />
-        <meshStandardMaterial color="#fbfdff" roughness={0.5} />
-      </mesh>
-      <mesh position={[0, 0, 0]} castShadow>
-        <boxGeometry args={[0.62, 0.04, 0.2]} />
-        <meshStandardMaterial color="#e6edf2" roughness={0.6} />
-      </mesh>
-      <mesh position={[-0.28, 0.02, 0]} castShadow>
-        <boxGeometry args={[0.12, 0.16, 0.04]} />
-        <meshStandardMaterial color="#2f6fb0" roughness={0.6} />
-      </mesh>
-      <mesh position={[0.28, 0.04, 0]}>
-        <boxGeometry args={[0.1, 0.08, 0.04]} />
-        <meshStandardMaterial color="#7cc6fe" roughness={0.3} />
-      </mesh>
-    </group>
 
     <mesh position={[0, 0.13, 0.86]} rotation={[-Math.PI / 2, 0, 0]}>
       <planeGeometry args={[2.4, 0.16]} />

@@ -1,6 +1,10 @@
 'use client';
 
+import { SHISA_HALF_TURN_Y } from '../../../../../features/okinawa/engine/shisaFacing';
 import { ShisaGatePair } from '../ShisaGate';
+
+/** 壺屋通工房門墩沿著立面微微斜放的角度。 */
+const TSUBOYA_GATE_YAW = 0.1;
 
 /** 壺屋通・陶藝工房：窯爐、やちむん展示架，以及鎮守入口的成對門柱石獅子。 */
 export function TsuboyaWorkshopLandmark() {
@@ -66,7 +70,8 @@ export function TsuboyaWorkshopLandmark() {
       </mesh>)}
     </group>
 
-    {/* 工房門口：僅保留這一對門柱石獅子，左閉口招福、右張口驅邪 */}
-    <ShisaGatePair position={[0.42, 0, 0.68]} rotation={0.1} scale={0.62} spacing={2.5} statueScale={0.7} />
+    {/* 工房門口：僅保留這一對門柱石獅子，左閉口招福、右張口驅邪。
+        舊版整組背對玩家，這裡在原本的 0.1 弧度上加 180 度，讓臉轉向步道一側。 */}
+    <ShisaGatePair position={[0.42, 0, 0.68]} rotation={TSUBOYA_GATE_YAW + SHISA_HALF_TURN_Y} scale={0.62} spacing={2.5} statueScale={0.7} />
   </group>;
 }
