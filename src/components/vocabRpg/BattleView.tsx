@@ -18,20 +18,13 @@ import type { CharacterAppearance } from '../../types';
 import type {
   VocabQuestion,
   VocabRpgBattleSetup,
-  VocabRpgReward,
   VocabRpgStageDef,
   VocabRpgTheme,
 } from '../../utils/vocabRpg/types';
+import type { VocabRpgBattleOutcome } from '../../features/vocabRpg/engine/battleSettlement';
 
-export interface BattleOutcome {
-  kind: 'victory' | 'retreat';
-  /** 立即入帳的獎勵（撤退時已折半）。 */
-  reward: VocabRpgReward;
-  /** 撤退時暫存、由錯題特訓領回的另一半。 */
-  pendingReward?: VocabRpgReward;
-  wrongWordIds: string[];
-  lanternSync: boolean;
-}
+/** 戰鬥結果契約由結算 reducer 定義，UI 端沿用同一個型別。 */
+export type BattleOutcome = VocabRpgBattleOutcome;
 
 export interface BattleViewProps {
   t: VrpgT;

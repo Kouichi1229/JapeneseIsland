@@ -6,14 +6,14 @@ import { useProgress } from '../../hooks/useProgress';
 import { VOCAB_LOW_CH1 } from '../../data/vocabRpg/vocabLow';
 import { VOCAB_MID_N3 } from '../../data/vocabRpg/vocab-mid-n3';
 import { VOCAB_HIGH_N1 } from '../../data/vocabRpg/vocab-high-n1';
-import { chapterPool, chapterReview, findStageDef, stageWords } from '../../data/vocabRpg/chapters';
+import { chapterPool, findStageDef, stageWords } from '../../data/vocabRpg/chapters';
 import { findVocabRpgItem, WEAPON_GAUGE_VARIANT } from '../../data/vocabRpg/equipment';
 import { generateQuestions, meaningText } from '../../utils/vocabRpg/questionGenerator';
 import { resolveBattleSetup, showsFuriganaForStage } from '../../utils/vocabRpg/equipment';
 import { nextStageId, wrongWordIdsOf } from '../../utils/vocabRpg/stageFlow';
 import { CHAPTER_1_ID, CHAPTER_2_ID, CHAPTER_3_ID } from '../../utils/vocabRpg/constants';
 import { applyAdminUnlock, lockAdminState, readAdminUnlock, resolveAdminUnlock } from '../../utils/vocabRpg/adminLock';
-import { withWrongWords, withoutWrongWords } from '../../utils/vocabRpg/storage';
+import { settleBattle } from '../../features/vocabRpg/engine/battleSettlement';
 import { useBgm } from '../audio/BgmManager';
 import { playShopEquip } from '../../utils/soundEffects';
 import { useVocabRpgSave } from './hooks/useVocabRpgSave';
@@ -100,46 +100,19 @@ export default function VocabRpgIslandPage() {
 
   const finishBattle = (outcome: BattleOutcome) => {
     if (!session) return;
-    const chapterId = session.stage.chapterId;
-    const pool = chapterPool(chapterId);
-    addCoins(outcome.reward.gold);
-    const purifiedDuringReview = session.stage.kind === 'review'
-      ? session.questions
-        .map((question) => question.wordId)
-        .filter((wordId) => !outcome.wrongWordIds.includes(wordId))
-      : [];
-    update((current) => {
-      const withNewMistakes = withWrongWords(current, chapterId, outcome.wrongWordIds);
-      // 錯題淨化戰答對的單字會從錯題清單移除，代表這次真的記住了。
-      return purifiedDuringReview.length > 0
-        ? withoutWrongWords(withNewMistakes, chapterId, purifiedDuringReview)
-        : withNewMistakes;
+    const settlement = settleBattle({
+      save,
+      stage: session.stage,
+      questions: session.questions,
+      outcome,
+      locale: lang,
     });
-    if (outcome.kind === 'victory') {
-      update((current) => ({
-        ...current,
-        clearedStages: {
-          ...current.clearedStages,
-          [session.stage.id]: Math.max(current.clearedStages[session.stage.id] ?? 0, outcome.reward.stars),
-        },
-      }));
-    } else if (outcome.pendingReward) {
-      setPendingReward(outcome.pendingReward);
-    }
-    if (outcome.lanternSync && outcome.wrongWordIds.length > 0) {
-      outcome.wrongWordIds.forEach((wordId) => markQuiz(`vocab-rpg:${wordId}`, false, 'vocab-rpg-island'));
-    }
-    const drillWords = pool.filter((word) => outcome.wrongWordIds.includes(word.id));
-    const drillQuestions = outcome.kind === 'retreat' && drillWords.length > 0
-      ? generateQuestions({
-        stage: chapterReview(chapterId),
-        pool,
-        targetWords: drillWords,
-        locale: lang,
-        seed: 'drill',
-      })
-      : [];
-    setResult({ outcome, stage: session.stage, drillQuestions });
+    addCoins(settlement.goldEarned);
+    // 結算 reducer 已把錯題、淨化與星數算完，這裡只負責落地。
+    update(() => settlement.save);
+    if (settlement.pendingReward) setPendingReward(settlement.pendingReward);
+    settlement.notebookWrongWordIds.forEach((wordId) => markQuiz(`vocab-rpg:${wordId}`, false, 'vocab-rpg-island'));
+    setResult({ outcome, stage: session.stage, drillQuestions: settlement.drillQuestions });
     setSession(null);
     setView('map');
   };

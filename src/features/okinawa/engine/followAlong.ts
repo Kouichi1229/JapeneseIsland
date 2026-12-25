@@ -1,15 +1,14 @@
 /**
  * 沖繩跟讀評分。
  *
- * 刻意重用卡拉 OK 模式 A 的語音辨識與模糊比對：
- * `normalizeHeard`、`hiraganaSimilarity` 與 65% 門檻都直接從 `karaokeVoice`
- * 取用，不另外複製一套語音引擎或評分公式。
+ * 刻意重用卡拉 OK 朗讀模式的比對純函式：`normalizeHeard`、`hiraganaSimilarity`
+ * 與 65% 門檻都直接從 `features/karaoke` 的純邏輯層取用，
+ * 不另外複製一套語音引擎或評分公式，也不反向依賴 `components/`。
  */
 
 import { toHiragana, type KaraokeLine } from '../../../data/karaokeSongs';
 import type { OkinawaExample } from '../../../data/okinawa';
-import { hiraganaSimilarity, normalizeHeard } from '../../../components/games/karaoke/karaokeVoice';
-import type { MicStatus } from '../../../components/games/karaoke/karaokeTypes';
+import { hiraganaSimilarity, normalizeHeard, type MicStatus } from '../../karaoke/engine/voiceMatch';
 import { OKINAWA_FALLBACK_AFTER_FAILURES, OKINAWA_PASS_THRESHOLD } from '../constants';
 
 export interface FollowAlongResult {
