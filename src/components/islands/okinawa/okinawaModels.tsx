@@ -311,7 +311,12 @@ export function SouvenirStall({ position = [0, 0, 0], rotation = 0 }: { position
   </group>;
 }
 
-/** 第 6 關：壺屋通石獅子工房的小工作桌。 */
+/**
+ * 第 6 關：壺屋通石獅子工房的小工作桌。
+ *
+ * 桌上只留一尊還沒開臉的素坯與工具，成品石獅子全部集中在入口門柱，
+ * 避免同一個角落堆著一排大小不一的複製品。
+ */
 export function ShisaWorkbench({ position = [0, 0, 0], rotation = 0 }: { position?: [number, number, number]; rotation?: number }) {
   return <group position={position} rotation={[0, rotation, 0]}>
     <mesh position={[0, 0.42, 0]} castShadow receiveShadow>
@@ -322,8 +327,29 @@ export function ShisaWorkbench({ position = [0, 0, 0], rotation = 0 }: { positio
       <boxGeometry args={[0.1, 0.4, 0.5]} />
       <meshStandardMaterial color="#5a3a24" roughness={0.9} />
     </mesh>)}
-    <Shisa position={[-0.36, 0.48, 0.02]} scale={0.62} rotation={0.3} color="#c85a32" />
-    <Shisa position={[0.28, 0.48, 0.04]} scale={0.5} rotation={-0.5} color="#d8c7ac" />
+
+    {/* 轆轤上的素坯：只有黏土粗形與耳朵，還沒有眼睛與嘴巴 */}
+    <mesh position={[-0.34, 0.5, 0.02]} castShadow receiveShadow>
+      <cylinderGeometry args={[0.17, 0.19, 0.03, 14]} />
+      <meshStandardMaterial color="#8f7355" roughness={0.95} />
+    </mesh>
+    <mesh position={[-0.34, 0.62, 0.02]} scale={[1, 0.9, 1]} castShadow>
+      <sphereGeometry args={[0.13, 12, 10]} />
+      <meshStandardMaterial color="#c98a63" roughness={0.95} flatShading />
+    </mesh>
+    <mesh position={[-0.34, 0.7, 0.02]} castShadow>
+      <cylinderGeometry args={[0.1, 0.13, 0.12, 10]} />
+      <meshStandardMaterial color="#c98a63" roughness={0.95} flatShading />
+    </mesh>
+    {[-0.07, 0.07].map((x) => <mesh key={`blank-ear-${x}`} position={[-0.34 + x, 0.78, 0.02]} rotation={[0, 0, x > 0 ? -0.4 : 0.4]}>
+      <coneGeometry args={[0.035, 0.08, 5]} />
+      <meshStandardMaterial color="#c98a63" roughness={0.95} flatShading />
+    </mesh>)}
+
+    <mesh position={[0.24, 0.51, -0.02]} castShadow>
+      <cylinderGeometry args={[0.06, 0.05, 0.1, 10]} />
+      <meshStandardMaterial color="#b8632f" roughness={0.7} />
+    </mesh>
     <mesh position={[0.02, 0.5, -0.22]} rotation={[0, 0, 0.2]}>
       <cylinderGeometry args={[0.035, 0.045, 0.18, 6]} />
       <meshStandardMaterial color="#7a5a3a" roughness={0.9} />
@@ -335,42 +361,12 @@ export function ShisaWorkbench({ position = [0, 0, 0], rotation = 0 }: { positio
   </group>;
 }
 
-/** 第 7 關：竹富島星砂海灘的一小片淺灘與星砂。 */
-export function StarSandSpot({ position = [0, 0, 0] }: { position?: [number, number, number] }) {
-  const stars: [number, number, number][] = [
-    [-0.8, 0.02, 0.2], [-0.35, 0.02, -0.35], [0.15, 0.02, 0.38], [0.62, 0.02, -0.18],
-    [0.95, 0.02, 0.28], [-0.1, 0.02, -0.72], [0.45, 0.02, 0.78], [-0.95, 0.02, -0.55],
-  ];
-  return <group position={position}>
-    <mesh position={[0, -0.29, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-      <circleGeometry args={[1.45, 32]} />
-      <meshStandardMaterial color="#f7e6bf" roughness={1} />
-    </mesh>
-    <mesh position={[0, -0.28, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-      <circleGeometry args={[1.12, 32]} />
-      <meshStandardMaterial color="#8ed8ea" roughness={0.25} metalness={0.05} transparent opacity={0.9} />
-    </mesh>
-    {stars.map(([x, y, z], index) => <mesh key={`star-sand-${index}`} position={[x, y - 0.26, z]} rotation={[-Math.PI / 2, 0, index * 0.7]}>
-      <octahedronGeometry args={[0.07, 0]} />
-      <meshStandardMaterial color="#f2c14e" roughness={0.5} metalness={0.15} />
-    </mesh>)}
-    <mesh position={[1.18, 0.28, 0.42]} rotation={[0, 0.4, 0.18]} castShadow>
-      <cylinderGeometry args={[0.025, 0.03, 1.15, 6]} />
-      <meshStandardMaterial color="#7a5a3a" roughness={0.9} />
-    </mesh>
-    <mesh position={[1.36, 0.86, 0.3]} rotation={[0.1, 0.4, 0]}>
-      <coneGeometry args={[0.55, 0.3, 8]} />
-      <meshStandardMaterial color="#e04f33" roughness={0.8} side={THREE.DoubleSide} />
-    </mesh>
-  </group>;
-}
-
 /** 世界地圖上的沖繩小地標：紅瓦屋＋石獅子＋棕櫚＋扶桑花。 */
 export function OkinawaStreetLandmark() {
   return <group>
     <OkinawaHouse position={[0, 0.02, -0.35]} scale={1.25} />
-    <Shisa position={[1.65, 0.02, 0.65]} scale={1.05} rotation={-0.4} />
-    <Shisa position={[-1.6, 0.02, 0.55]} scale={0.9} rotation={0.5} color="#d8c7ac" />
+    <Shisa position={[1.62, 0.02, 0.62]} scale={0.95} rotation={-0.4} />
+    <Shisa position={[-1.62, 0.02, 0.62]} scale={0.95} rotation={0.4} />
     <PalmTree position={[-2.0, 0.02, -0.7]} scale={0.9} />
     <Hibiscus position={[1.5, 0.02, -0.8]} scale={1.05} />
     <CoralWall position={[0, 0.02, 1.35]} length={3.4} height={0.5} />
