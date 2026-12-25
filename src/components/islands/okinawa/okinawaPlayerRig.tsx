@@ -104,15 +104,16 @@ export default function PlayerRig({
       yaw.current += diff * Math.min(1, delta * 10);
     }
 
+    const groundY = OKINAWA_WALK_SURFACE.heightAt(position.current.x, position.current.z);
     if (group.current) {
-      group.current.position.set(position.current.x, 0, position.current.z);
+      group.current.position.set(position.current.x, groundY, position.current.z);
       group.current.rotation.y = yaw.current;
     }
 
-    const desired = new THREE.Vector3(position.current.x + 4.1, 5.9, position.current.z + 7.4);
+    const desired = new THREE.Vector3(position.current.x + 4.1, groundY + 5.9, position.current.z + 7.4);
     const settle = 1 - Math.exp(-delta * 3.4);
     camera.position.lerp(desired, settle);
-    camera.lookAt(position.current.x, 0.95, position.current.z);
+    camera.lookAt(position.current.x, groundY + 0.95, position.current.z);
 
     const nearest = findNearest(position.current, NEAR_TARGETS)?.id ?? null;
     if (nearest !== nearestRef.current) {

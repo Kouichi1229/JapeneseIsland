@@ -15,6 +15,8 @@ import { CustomsBooth, FloatingBase, LaundryLine, Noren, Postbox, SignBoard, Uti
 import PlayerRig from './okinawaPlayerRig';
 import { CoastalWalkway } from './okinawaCoastalPath';
 import { ShisaGuardianPair } from '../../world/scenes/okinawa/ShisaStatue';
+import { SenagaTerraceLandmark } from '../../world/scenes/okinawa/landmarks/senagaTerrace';
+import { SENAGA_TERRACE } from '../../../features/okinawa/engine/okinawaWalkSurface';
 import { getOkinawaCopy } from './okinawaCopy';
 import IslandCanvas from '../../world/shared/IslandCanvas';
 
@@ -84,6 +86,7 @@ function RouteLandmarks() {
     <ShisaWorkbench position={layout.shisaWorkbench} rotation={facing(at('directions'), layout.shisaWorkbench)} />
     <ShisaGuardianPair position={layout.shisaPair} rotation={facing(at('directions'), layout.shisaWorkbench)} scale={0.72} />
     <StarSandSpot position={layout.starSandSpot} />
+    <SenagaTerraceLandmark position={[SENAGA_TERRACE.x, 0, SENAGA_TERRACE.z]} />
 
     <SignBoard position={layout.shoppingSign} text="国際通り" />
     <SignBoard position={layout.railSign} text="ゆいレール" color="#d93829" />
@@ -101,10 +104,10 @@ function RouteDecor() {
     <UtilityPole position={rightPole} />
     <Wire from={[-6.4, 3.8, -1.0]} to={[rightPole[0], 3.8, rightPole[2]]} sag={0.6} />
     <Wire from={[-6.4, 3.55, -1.0]} to={[rightPole[0], 3.55, rightPole[2]]} sag={0.5} />
-    <LaundryLine position={[-3.2, 2.3, -5.5]} />
+    <LaundryLine position={[-4.6, 2.3, -4.9]} />
     <PalmTree position={[-6.0, 0, 3.0]} scale={1.05} />
     <PalmTree position={[6.4, 0, 1.2]} scale={0.95} />
-    <PalmTree position={[-2.2, 0, -6.6]} scale={0.85} />
+    <PalmTree position={[-4.9, 0, -7.4]} scale={0.85} />
     <PalmTree position={OKINAWA_SCENE_LAYOUT.beachPalm} scale={0.9} />
     <Hibiscus position={[-4.4, 0, 5.6]} scale={1.1} />
     <Hibiscus position={[5.0, 0, 5.0]} scale={1.0} />

@@ -269,3 +269,36 @@ describe('單字冒險島 UI 與出題引擎分層守則', () => {
     assert.deepEqual(offenders, []);
   });
 });
+
+/** 沖繩島半徑擴充與瀨長島白色露台：本次動到的檔案。 */
+const OKINAWA_TERRACE_FILES = [
+  'src/features/okinawa/engine/okinawaWalkSurface.ts',
+  'src/components/world/scenes/okinawa/landmarks/senagaTerrace.tsx',
+  'src/components/world/scenes/okinawa/landmarks/sobaShop.tsx',
+  'src/components/islands/okinawa/OkinawaStreetScene.tsx',
+  'src/components/islands/okinawa/okinawaPlayerRig.tsx',
+  'src/components/islands/okinawa/okinawaCoastalPath.tsx',
+  'src/components/islands/okinawa/okinawaStreetModels.tsx',
+  'src/data/okinawaSceneLayout.ts',
+  'src/tests/okinawa/okinawaWalkSurface.test.ts',
+];
+
+describe('沖繩瀨長島露台分層守則', () => {
+  it('本次動到的檔案全部在 400 行以內', () => {
+    const over = OKINAWA_TERRACE_FILES
+      .map((path) => ({ path, lines: lineCount(path) }))
+      .filter((entry) => entry.lines > 400);
+    assert.deepEqual(over, []);
+  });
+
+  it('地形高度純計算留在 features/okinawa/engine，不引入 three 或 React', () => {
+    const code = stripComments(readFileSync(join(ROOT, 'src/features/okinawa/engine/okinawaWalkSurface.ts'), 'utf8'));
+    assert.equal(/from\s+['"]three['"]|from\s+['"]react['"]|from\s+['"]@react-three/.test(code), false);
+    assert.equal(/localStorage/.test(code), false);
+  });
+
+  it('3D 場景只透過 features 的常數取得露台尺寸，不自己硬寫高度', () => {
+    const code = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/OkinawaStreetScene.tsx'), 'utf8'));
+    assert.ok(/from\s+['"][^'"]*features\/okinawa\/engine\/okinawaWalkSurface['"]/.test(code));
+  });
+});
