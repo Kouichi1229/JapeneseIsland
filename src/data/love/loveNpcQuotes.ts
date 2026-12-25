@@ -4,7 +4,7 @@
  * 依遊戲內晝夜模式抽出對應問候語，再與角色專屬語錄混合；
  * 每次進入 4.0 單位感應圈時由 UI 隨機抽取一句，`{playerName}` 由名片稱呼替換。
  */
-import type { LoveNpcId } from '../../features/love/types';
+import type { LoveNpcId } from './types';
 import type { LoveNpcSchedule } from './npcs';
 
 export type LoveNpcBubbleLine = {

@@ -13,7 +13,7 @@
  *   就在海景長椅與海岸路燈旁。甲板是一整片水平 box，兩點高度完全相同、周圍 0.6m 也零高低差。
  */
 import type { LoveHeartEventLocation } from './heartEvents/types';
-import type { LoveNpcId } from '../../features/love/types';
+import type { LoveNpcId } from './types';
 
 export const LOVE_DATE_SPOTS: Record<LoveNpcId, LoveHeartEventLocation> = {
   haru: {

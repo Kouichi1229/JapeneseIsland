@@ -7,15 +7,15 @@
  * - 錯題淨化戰只移除「這次答對」的單字，答錯的仍留在錯題清單。
  */
 import { chapterPool, chapterReview } from '../../../data/vocabRpg/chapters';
-import { generateQuestions } from '../../../utils/vocabRpg/questionGenerator';
-import { withWrongWords, withoutWrongWords } from '../../../utils/vocabRpg/storage';
+import { generateQuestions } from './questionGenerator';
+import { withWrongWords, withoutWrongWords } from '../persistence/storage';
 import type {
   VocabQuestion,
   VocabRpgLocaleCode,
   VocabRpgReward,
   VocabRpgSaveData,
   VocabRpgStageDef,
-} from '../../../utils/vocabRpg/types';
+} from '../types';
 
 export interface VocabRpgBattleOutcome {
   kind: 'victory' | 'retreat';

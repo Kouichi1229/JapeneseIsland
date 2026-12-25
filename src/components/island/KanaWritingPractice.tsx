@@ -10,6 +10,15 @@ import {
   type KanaAudioError,
 } from '../../utils/kanaAudio';
 import { playStampSound } from '../../utils/soundEffects';
+import {
+  drawGrid,
+  drawSeal,
+  drawStrokeSegment,
+  drawStrokes,
+  type Stroke,
+  type StrokePoint,
+} from '../../features/writing/canvas/kanaCanvas';
+import { addKanaWritingDone, readKanaWritingDone } from '../../features/writing/persistence/kanaWritingStorage';
 
 type Script = 'hiragana' | 'katakana';
 
@@ -19,16 +28,6 @@ interface PracticeKana {
   romaji: string;
 }
 
-interface StrokePoint {
-  x: number;
-  y: number;
-  width: number;
-}
-
-interface Stroke {
-  points: StrokePoint[];
-}
-
 const PRACTICE_KANA: PracticeKana[] = [
   ...kanaChartData.seionRows.flatMap((row) =>
     row.map(({ hiragana, katakana, romaji }) => ({ hiragana, katakana, romaji })),
@@ -36,92 +35,11 @@ const PRACTICE_KANA: PracticeKana[] = [
   { hiragana: 'ん', katakana: 'ン', romaji: 'n' },
 ];
 
-const STORAGE_KEY = 'jli-kana-writing-done';
-const INK = 'rgba(38, 34, 30, 0.92)';
-
 const HINTS: Record<KanaAudioError, string> = {
   blocked: '瀏覽器阻擋了發音播放，請關閉手機靜音模式後再點一次',
   'no-voice': '此裝置沒有日語語音包，暫以提示音代替發音',
   'file-error': '發音檔播放失敗，請確認網路後再點一次',
 };
-
-function loadDoneKeys(): string[] {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-
-function drawGrid(context: CanvasRenderingContext2D, x: number, y: number, size: number) {
-  context.save();
-  context.lineWidth = 1;
-  context.strokeStyle = 'rgba(176, 132, 120, 0.5)';
-  context.strokeRect(x, y, size, size);
-  context.setLineDash([7, 7]);
-  context.strokeStyle = 'rgba(176, 132, 120, 0.34)';
-  context.beginPath();
-  context.moveTo(x + size / 2, y);
-  context.lineTo(x + size / 2, y + size);
-  context.moveTo(x, y + size / 2);
-  context.lineTo(x + size, y + size / 2);
-  context.moveTo(x, y);
-  context.lineTo(x + size, y + size);
-  context.moveTo(x + size, y);
-  context.lineTo(x, y + size);
-  context.stroke();
-  context.restore();
-}
-
-function drawStrokeSegment(context: CanvasRenderingContext2D, from: StrokePoint, to: StrokePoint) {
-  context.strokeStyle = INK;
-  context.lineCap = 'round';
-  context.lineJoin = 'round';
-  context.lineWidth = Math.max(0.7, (from.width + to.width) / 2);
-  context.beginPath();
-  context.moveTo(from.x, from.y);
-  context.lineTo(to.x, to.y);
-  context.stroke();
-}
-
-function drawStrokes(context: CanvasRenderingContext2D, strokes: Stroke[]) {
-  for (const stroke of strokes) {
-    const points = stroke.points;
-    if (points.length === 1) {
-      context.fillStyle = INK;
-      context.beginPath();
-      context.arc(points[0].x, points[0].y, Math.max(0.9, points[0].width / 2), 0, Math.PI * 2);
-      context.fill();
-      continue;
-    }
-    for (let index = 1; index < points.length; index += 1) {
-      drawStrokeSegment(context, points[index - 1], points[index]);
-    }
-  }
-}
-
-/** 畫布右下角的紅色「練字達成」和風印章。 */
-function drawSeal(context: CanvasRenderingContext2D, width: number, height: number) {
-  const size = Math.min(width, height) * 0.2;
-  context.save();
-  context.translate(width - size * 0.86, height - size * 0.86);
-  context.rotate(-0.12);
-  context.globalAlpha = 0.9;
-  context.strokeStyle = '#b83b2f';
-  context.lineWidth = Math.max(2, size * 0.06);
-  context.strokeRect(-size / 2, -size / 2, size, size);
-  context.strokeRect(-size / 2 + size * 0.09, -size / 2 + size * 0.09, size * 0.82, size * 0.82);
-  context.fillStyle = '#b83b2f';
-  context.font = `700 ${Math.round(size * 0.27)}px "Klee One", "Noto Sans JP", "Noto Sans TC", "Noto Sans CJK TC", sans-serif`;
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
-  context.fillText('練字', 0, -size * 0.17);
-  context.fillText('達成', 0, size * 0.19);
-  context.restore();
-}
 
 export interface KanaWritingPracticeProps {
   /** 目前練習的假名（以平假名為 key）。 */
@@ -231,7 +149,7 @@ export default function KanaWritingPractice({ kana, onSelectKana, landscape = fa
   }, [redraw]);
 
   useEffect(() => {
-    setDoneKeys(loadDoneKeys());
+    setDoneKeys(readKanaWritingDone());
   }, []);
 
   useEffect(() => {
@@ -361,13 +279,7 @@ export default function KanaWritingPractice({ kana, onSelectKana, landscape = fa
     playStampSound();
     if (typeof navigator !== 'undefined') navigator.vibrate?.(30);
     if (!doneKeys.includes(doneKey)) {
-      const next = [...doneKeys, doneKey];
-      setDoneKeys(next);
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // 無痕模式可能無法寫入，忽略即可。
-      }
+      setDoneKeys(addKanaWritingDone(doneKey));
     }
     showHint('蓋章完成！這個假名已記錄在字帖進度中。');
   };

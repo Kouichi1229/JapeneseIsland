@@ -5,7 +5,7 @@
  * 之後才進入 `dialogues.ts` 的日常情境對話。每句都有獨立語音播放鍵
  * `/audio/love/{npcId}/{id}.mp3`，由 `scripts/generate-love-voice.mts` 生成。
  */
-import type { LoveEmotion, LoveNpcId } from '../../features/love/types';
+import type { LoveEmotion, LoveNpcId } from './types';
 
 export type LoveFirstMeetingLine = {
   id: string;

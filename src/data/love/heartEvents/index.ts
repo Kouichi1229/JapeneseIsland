@@ -6,7 +6,7 @@
  * 角色劇本分檔放在 `heartEvents/{id}.ts`，避免單檔超過 400 行。
  * 本檔只含資料，不碰 React／window／Three.js。
  */
-import type { LoveNpcId } from '../../../features/love/types';
+import type { LoveNpcId } from '../types';
 import type { LoveHeartEvent } from './types';
 import { HARU_HEART_EVENTS } from './haru';
 import { MOMO_HEART_EVENTS } from './momo';

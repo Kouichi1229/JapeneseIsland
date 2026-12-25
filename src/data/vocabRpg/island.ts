@@ -1,4 +1,4 @@
-import { VOCAB_RPG_ISLAND_ID } from '../../utils/vocabRpg/constants';
+import { VOCAB_RPG_ISLAND_ID } from './constants';
 
 /**
  * 單字冒險島的島嶼描述。

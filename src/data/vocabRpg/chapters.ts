@@ -12,8 +12,8 @@ import {
   REVIEW_QUESTION_COUNT,
   STAGE_COUNT_PER_CHAPTER,
   STAGE_QUESTION_COUNT,
-} from '../../utils/vocabRpg/constants';
-import type { VocabRpgStageDef } from '../../utils/vocabRpg/types';
+} from './constants';
+import type { VocabRpgStageDef } from './types';
 import type { VocabRpgWord } from './types';
 import { VOCAB_LOW_CH1 } from './vocabLow';
 import { VOCAB_MID_N3 } from './vocab-mid-n3';

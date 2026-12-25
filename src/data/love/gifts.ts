@@ -11,7 +11,7 @@ import {
   LOVE_GIFT_BONUS,
   LOVE_GIFT_DEFAULT_BONUS,
   type LoveNpcId,
-} from '../../features/love/types';
+} from './types';
 
 export type LoveGiftSource = 'shop' | 'okinawa';
 

@@ -6,7 +6,7 @@
  * 場景會自動降級為色票名牌與立繪預留框。
  */
 import type { LoveZoneId } from './island';
-import type { LoveNpcId } from '../../features/love/types';
+import type { LoveNpcId } from './types';
 
 export type LoveNpcSchedule = 'day' | 'night';
 

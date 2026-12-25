@@ -1,43 +1,15 @@
 /**
- * 戀愛心動島的存檔型別契約（純型別與常數，不含瀏覽器 API）。
+ * 戀愛心動島的存檔型別契約（純型別，不含瀏覽器 API）。
  *
- * 好感度以 0～100 儲存，換算成《牧場物語》式五階親密度 Lv.1～Lv.5；
- * 每位 NPC 每天最多 3 次對話（`talksUsedToday` 於跨日時歸零）。
+ * 共用型別與數值（NPC ID、好感度門檻、稱呼後綴）定義在 `src/data/love/types.ts`，
+ * 這裡只保留存檔結構，並 re-export 共用部分讓既有 import 維持可用。
  * 舊存檔缺少 `viewedHeartEventIds`／`recentDailyChatIds`／`unlockedKeepsakes` 時，
  * 由正規化補上空陣列，既有好感度與收藏完全不受影響。
  */
 
-export const LOVE_NPC_IDS = ['haru', 'momo', 'ren', 'kotoha', 'shion', 'reina'] as const;
-export type LoveNpcId = (typeof LOVE_NPC_IDS)[number];
+import type { LoveIntimacyLevel, LoveNpcId } from '../../data/love/types';
 
-export type LoveEmotion = 'normal' | 'blush' | 'surprise' | 'sad';
-export type LoveIntimacyLevel = 1 | 2 | 3 | 4 | 5;
-export type LoveTimeOfDay = 'day' | 'night';
-
-export const LOVE_AFFECTION_MAX = 100;
-export const LOVE_DAILY_TALKS = 3;
-export const LOVE_GIFT_BONUS = 10;
-export const LOVE_GIFT_DEFAULT_BONUS = 2;
-/** 首次見面自我介紹跑完後的初識好感度加分。 */
-export const LOVE_FIRST_MEETING_BONUS = 10;
-
-/** 五階好感度門檻；陣列索引 + 1 即為 Lv. */
-export const LOVE_LEVEL_THRESHOLDS = [0, 20, 40, 60, 80] as const;
-
-export type LoveLevelMeta = {
-  level: LoveIntimacyLevel;
-  threshold: number;
-  heart: string;
-  labelZh: string;
-};
-
-export const LOVE_LEVEL_META: readonly LoveLevelMeta[] = [
-  { level: 1, threshold: 0, heart: '♡', labelZh: '白心初識' },
-  { level: 2, threshold: 20, heart: '🩷', labelZh: '粉心好感' },
-  { level: 3, threshold: 40, heart: '💕', labelZh: '雙粉心曖昧' },
-  { level: 4, threshold: 60, heart: '💖', labelZh: '閃耀心動' },
-  { level: 5, threshold: 80, heart: '❤️‍🔥', labelZh: '滿溢紅心' },
-];
+export * from '../../data/love/types';
 
 export type LoveNpcState = {
   affection: number;

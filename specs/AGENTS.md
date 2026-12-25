@@ -29,9 +29,27 @@ AGENTS.md — JapeneseIsland（太陽島ポカポカ）開發與架構規範
 	• 任何單一 .tsx 或 .ts 檔案（純靜態資料檔除外）建議控制在 400 行以內。
 	• 若新增功能導致檔案即將超過 400～500 行，必須主動抽離子元件、自訂 Hook 或純函式工具。
 2. 存檔與資料向下相容（最高安全紅線）：
-	• 嚴禁隨意更改既有的 LocalStorage Key（如 jli-progress、jli-character、jli-daily-treasure:、jli-canal-yatai-tastings 等）。
+	• 嚴禁隨意更改既有的 LocalStorage Key（如 jli-progress、jli-character、jli-daily-treasure:、jli-canal-yatai-tastings、jli-visited-islands、jli-site-theme、jli-bgm-on／jli-sfx-on／jli-bgm-volume-v2、jli-customizer-stage-theme、jli-kana-writing-done、jli-karaoke-records／jli-karaoke-offsets、jli-canal-island-unlocked 等）。
 	• 擴充存檔欄位時，必須在 src/features/progress/persistence/progressMigration.ts 補上預設值與舊版資料相容處理，確保既有玩家的金幣、進度、換裝、御朱印與 JLI1- 存檔碼 100% 正常讀取。
 	• 領域存檔擴充採 **Adapter 模式**：已獨立存於專屬 key 的模組（jli-okinawa、jli-love-island、love_island_player_profile、jli-culture-progress、jli_vocab_rpg_v1 等），應在各自的 features/<領域>/adapters（或 persistence）建立 `attachXxxState`／`splitXxxState` 純函式 adapter，再由 src/features/progress/persistence/saveCodeBundle.ts 統一掛進 `useProgress` 的匯出／匯入流程。嚴禁把這些選填欄位寫進 `jli-progress` 核心結構；`JLI1-` 包裝層缺少欄位的舊存檔碼必須維持本機既有資料不覆蓋，壞資料必須經對應 migration／sanitizer 回到安全預設值。
+2-1. 新增一個存檔 adapter 的標準流程（照抄即可，勿另創新寫法）：
+	• 在 `src/features/<領域>/persistence/xxxSaveAdapter.ts` 匯出三個純函式：`attachXxxState(payload, storage?)`（匯出時把選填欄位附在進度物件上）、`splitXxxState(parsed)`（匯入時拆回欄位，缺欄位回傳 `present: false`）、`writeXxxState(value, storage?)`（寫回該領域獨立 key，`null` 代表清除）。
+	• 所有讀寫函式都要能注入 `storage`（測試用記憶體儲存體），瀏覽器端預設 `window.localStorage`；無痕模式／壞 JSON／quota 一律回退安全預設值。
+	• 在 `src/features/progress/persistence/saveCodeBundle.ts` 的 `attachAllModuleStates`／`splitAllModuleStates`／`persistSplitModuleStates` 依序掛上，並在 `SaveCodeStorages` 補對應欄位。
+	• 匯入採**覆蓋**策略：`split` 得到 `null` 或 `present === false` 時不得覆蓋本機既有資料。
+	• 在 `src/tests/progress/saveCodeBundle.test.ts` 補三種案例：舊碼缺欄位不覆蓋、新碼往返一致、壞資料回安全值；並確認新欄位不會寫進 `jli-progress`。
+	• 現況：okinawa、love、loveProfile（`love_island_player_profile`）、culture、vocabRpg 皆已掛上，新增領域請比照辦理。
+
+2-2. 共用 3D Canvas 與 Draco 單例：
+	• 新的 3D 場景一律使用 `src/components/world/shared/IslandCanvas.tsx`，不要自己寫 `<Canvas>`。`profile`（standard／love／rpg）決定 dpr、`gl`、shadows 與 frameloop；分頁隱藏或彈窗開啟時傳 `paused`；同頁多個 3D 區塊時傳 `solo`（全站同時只允許一個 WebGLRenderer，名額狀態機在 `soloCanvasLock.ts`）；卸載要釋放整棵場景時傳 `cleanup`。
+	• Canvas 設定本身是純函式（`islandCanvasSettings.ts`）：調整 dpr／antialias／shadows 請改設定表並同步 `src/tests/world/islandCanvasSettings.test.ts`，不要在元件內硬寫數字。
+	• 讀取 Draco 壓縮模型一律走 `src/utils/dracoLoader.ts` 的 `acquireDracoLoader()`／`releaseDracoLoader()`（引用計數單例）。**嚴禁在元件內 `new DRACOLoader()`**；每次 acquire 必須配對一次 release，最後一位使用者離開才會 dispose Worker。
+
+2-3. 依賴方向與新檔案落點（PR4 起以 `src/tests/app/architectureLayering.test.ts` 守門）：
+	• 允許方向：`components/` → `features/` → `data/`／`types/`。`features/` 不得 import `components/`；`data/` 不得 import `components/`、`features/`、`utils/`、`hooks/`（純 re-export 的相容 barrel 除外）。
+	• `src/utils/` 只保留跨領域通用工具（shuffle、soundEffects、canvasQuality、dracoLoader 等），**不得再新增領域邏輯**；領域邏輯請放 `features/<領域>/`。`utils/vocabRpg/`、`utils/karaokeIsland.ts`、`utils/canalIsland.ts` 僅為相容 re-export。
+	• 元件不得直接呼叫 `localStorage`；一律經 `features/<領域>/persistence/`（例如主題 `features/theme`、音訊偏好 `features/audio/persistence`、換裝色票 `features/wardrobe/persistence`、字帖 `features/writing/persistence`、造訪紀錄 `features/progress/persistence/visitedIslandsStorage.ts`）。
+
 3. Three.js / React Three Fiber 效能與資源安全：
 	• 拆分或新增 3D 場景時，必須確保 dispose() 正確釋放動態建立的幾何與材質，同時嚴禁誤釋放模組層級的共用材質（如 WORLD_SHARED_MATERIALS）。
 	• 注意手機版 WebGL 效能與 RWD 橫直向操作體驗。

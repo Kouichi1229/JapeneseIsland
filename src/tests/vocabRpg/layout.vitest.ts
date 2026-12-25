@@ -23,8 +23,9 @@ describe('既有系統與資料隔離', () => {
   });
 
   it('不更動既有存檔鍵，也不寫進護照計數資料', () => {
-    const constants = read('src/utils/vocabRpg/constants.ts');
-    const storage = read('src/utils/vocabRpg/storage.ts');
+    // 常數與存檔實作已下沉到 features/vocabRpg；utils 只留相容 re-export。
+    const constants = read('src/data/vocabRpg/constants.ts');
+    const storage = read('src/features/vocabRpg/persistence/storage.ts');
     expect(constants).toContain("VOCAB_RPG_STORAGE_KEY = 'jli_vocab_rpg_v1'");
     expect(storage).toContain('VOCAB_RPG_STORAGE_KEY');
     const passportSources = ['src/app/page.tsx', 'src/data/islands.ts', 'src/data/islandsDataA.ts', 'src/data/islandsDataB.ts']

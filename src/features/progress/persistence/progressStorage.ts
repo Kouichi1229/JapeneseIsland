@@ -6,7 +6,7 @@
  * 讀寫失敗（無痕模式、quota、壞資料）一律回退安全值，不拋出例外。
  */
 
-import { SECRET_ISLAND_STORAGE_KEY } from '../../../utils/canalIsland';
+import { SECRET_ISLAND_STORAGE_KEY } from '../../canal/constants';
 import type { CharacterAppearance, UserProgress } from '../../../types';
 import {
   DAILY_TREASURE_STORAGE_PREFIX,
