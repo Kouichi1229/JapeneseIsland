@@ -15,6 +15,7 @@ import { CustomsBooth, FloatingBase, LaundryLine, Noren, Postbox, SignBoard, Uti
 import PlayerRig from './okinawaPlayerRig';
 import { CoastalWalkway } from './okinawaCoastalPath';
 import { ShisaGatePair } from '../../world/scenes/okinawa/ShisaGate';
+import { SHISA_FACE_FORWARD_Y } from '../../../features/okinawa/engine/shisaFacing';
 import { TaketomiCoastalBeach } from '../../world/scenes/okinawa/landmarks/taketomi/coastalBeach';
 import { SenagaTerraceLandmark } from '../../world/scenes/okinawa/landmarks/senagaTerrace';
 import { SENAGA_TERRACE } from '../../../features/okinawa/engine/okinawaWalkSurface';
@@ -150,8 +151,9 @@ export default function OkinawaStreetScene({
     <RouteLandmarks />
     <RouteDecor />
 
-    {/* 學習沙盒入口：僅此一對門柱石獅子鎮守，左閉口「吽」招福、右張口「阿」驅邪 */}
-    <ShisaGatePair position={[0, 0, 7.0]} rotation={Math.PI} scale={0.95} spacing={3.0} />
+    {/* 學習沙盒入口：僅此一對門柱石獅子鎮守，左閉口「吽」招福、右張口「阿」驅邪。
+        門墩維持 rotation 0，兩尊石獅子的臉、眼與張口／閉口表情正面朝向步道與玩家。 */}
+    <ShisaGatePair position={[0, 0, 7.0]} rotation={SHISA_FACE_FORWARD_Y} scale={0.95} spacing={3.0} />
 
     {OKINAWA_LEVELS.filter((level) => level.implemented).map((level) => (
       <NpcFigure key={level.id} level={level} near={nearLevelId === level.id} locale={locale} />
