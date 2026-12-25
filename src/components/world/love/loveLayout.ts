@@ -11,6 +11,7 @@ import {
   isLoveBeachBlocked,
   isLoveHighlandWallBlocked,
   loveBoardwalkHeight,
+  loveSandHeight,
   loveShrineLawnHeight,
   loveStageStairHeight,
 } from '../../../features/love/selectors/loveTerrainRules';
@@ -19,11 +20,9 @@ import {
   LOVE_BRIDGES,
   LOVE_CANAL_PATH,
   LOVE_CANAL,
-  LOVE_COAST,
   LOVE_DOCK_END_Z,
   LOVE_HIGHLAND,
   LOVE_PLAZA_RADIUS,
-  LOVE_SAND_SURFACE_Y,
   LOVE_SHRINE_LAWN,
   LOVE_STAGE,
   LOVE_STAGE_PLATFORM,
@@ -177,9 +176,8 @@ export function getLoveGroundHeight(x: number, z: number): number {
   // 否則 shion／haru 會陷進沙裡、走上木棧道又浮空。
   const boardwalk = loveBoardwalkHeight(x, z);
   if (boardwalk !== null) return boardwalk;
-  if (z >= LOVE_COAST.minZ && z <= LOVE_COAST.maxZ && x < LOVE_COAST.boardwalkOuterX) {
-    return LOVE_SAND_SURFACE_Y;
-  }
+  const sand = loveSandHeight(x, z);
+  if (sand !== null) return sand;
 
   return 0;
 }

@@ -204,7 +204,9 @@ export function keepsakeSlotPosition(
       return { position: [0, bodyHeight * 0.55, bodyHeight * 0.03], rotation: [0.16, 0, 0] };
     case 'shion':
     default:
-      return { position: [bodyHeight * 0.075, bodyHeight * 0.47, bodyHeight * 0.155], rotation: [0, 0.22, 0.1] };
+      // 🪶 銀羽書籤胸針（古典精裝書＋白銀羽毛筆，見 keepsakeAccessoryModels）：
+      // 略向外轉並右傾 8°，像真的別在左胸外套翻領上。
+      return { position: [bodyHeight * 0.075, bodyHeight * 0.47, bodyHeight * 0.155], rotation: [0, 0.22, 0.14] };
   }
 }
 

@@ -11,6 +11,7 @@ import {
   LOVE_COAST,
   LOVE_HIGHLAND,
   LOVE_HIGHLAND_WALL_THICKNESS,
+  LOVE_SAND_SURFACE_Y,
   LOVE_SHRINE_LAWN,
   LOVE_STAGE_STAIR,
   LOVE_STAIR,
@@ -34,6 +35,17 @@ export function loveBoardwalkHeight(x: number, z: number): number | null {
 /** 左翼沙灘海岸線以西是海域，禁止角色走出沙灘穿模入海。 */
 export function isLoveBeachBlocked(x: number): boolean {
   return x < LOVE_BEACH_SHORELINE_X;
+}
+
+/**
+ * 左翼沙灘平面：回傳可站立的沙面高度，否則 null。
+ * 邊界與 LoveTerrain 的沙灘 mesh（中心 x=-46、寬 40、深 46）一致，
+ * 高度直接沿用 `LOVE_SAND_SURFACE_Y`，確保視覺沙面與碰撞高度是同一個值。
+ */
+export function loveSandHeight(x: number, z: number): number | null {
+  if (z < LOVE_COAST.minZ || z > LOVE_COAST.maxZ) return null;
+  if (x >= LOVE_COAST.boardwalkOuterX) return null;
+  return LOVE_SAND_SURFACE_Y;
 }
 
 /** 星光舞台後方海灣：舞台鋪面以外是海水，避免從長椅縫隙走進海裡。 */
