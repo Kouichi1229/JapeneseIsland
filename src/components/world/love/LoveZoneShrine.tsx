@@ -127,6 +127,14 @@ export function LoveShrineZone({ night, onDrawOmikuji }: ShrineZoneProps) {
     <LoveStreetLamps lamps={SHRINE_LAMPS} night={night} />
     <WoodenFence position={[-13.5, 6, -14.2]} length={16} night={night} />
     <WoodenFence position={[13.5, 6, -14.2]} length={16} night={night} />
+    {/* 拜殿後方草坪外圍木柵欄：對應 loveLayout 的斷崖碰撞體，角色不會走出草坪。 */}
+    <WoodenFence position={[0, 6.02, -50.55]} length={38} night={night} />
+    <WoodenFence position={[-19.15, 6.02, -47.2]} rotation={Math.PI / 2} length={7} night={night} />
+    <WoodenFence position={[19.15, 6.02, -47.2]} rotation={Math.PI / 2} length={7} night={night} />
+    <ShrubCluster position={[-7.5, 6.02, -48.4]} scale={0.9} night={night} bloom />
+    <ShrubCluster position={[7.5, 6.02, -48.4]} scale={0.9} night={night} />
+    <FlowerPatch position={[-2.6, 6.04, -47.6]} scale={0.9} night={night} variant="sakura" />
+    <FlowerPatch position={[2.6, 6.04, -47.6]} scale={0.9} night={night} variant="sakura" />
     <group position={[0, 6.03, -32]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[3.6, 4.2, 32]} /><meshStandardMaterial color={night ? '#7a5a72' : '#e8d7c0'} roughness={0.9} /></mesh>
     </group>

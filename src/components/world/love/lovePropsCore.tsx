@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { LOVE_GEO, LoveInstanced, GlowOrb, loveStandardMaterial, type LoveInstance } from './loveInstancing';
 
@@ -12,6 +12,59 @@ const WOOD = '#a9744f';
 const WOOD_DARK = '#7b4f35';
 const VERMILION = '#c8464f';
 const CREAM = '#f6ead7';
+/** 登島第一道拱門匾額上的島名。 */
+const WELCOME_PLAQUE_TEXT = 'ときめきじま';
+
+/**
+ * 以 CanvasTexture 繪製和風木匾文字（正面與背面各一張，背面鏡像翻轉才不會左右顛倒）。
+ * 兩張紋理都在元件卸載（或文字變更）時 dispose()，不會殘留在 GPU 記憶體。
+ */
+function useWelcomePlaqueTextures(text: string) {
+  const textures = useMemo(() => {
+    if (typeof document === 'undefined') return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = 768;
+    canvas.height = 192;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.fillStyle = '#f4e5c6';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = 'rgba(160,118,74,0.18)';
+    ctx.lineWidth = 3;
+    for (let y = 14; y < canvas.height; y += 22) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(canvas.width, y + (y % 44 === 0 ? 4 : -3));
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(96,62,38,0.5)';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+    ctx.fillStyle = '#3d2718';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 112px "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
+    ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 8);
+    const make = (mirrored: boolean) => {
+      const canvasTexture = new THREE.CanvasTexture(canvas);
+      canvasTexture.colorSpace = THREE.SRGBColorSpace;
+      canvasTexture.anisotropy = 4;
+      if (mirrored) {
+        canvasTexture.wrapS = THREE.RepeatWrapping;
+        canvasTexture.repeat.x = -1;
+        canvasTexture.offset.x = 1;
+      }
+      canvasTexture.needsUpdate = true;
+      return canvasTexture;
+    };
+    return { front: make(false), back: make(true) };
+  }, [text]);
+  useEffect(() => () => {
+    textures?.front.dispose();
+    textures?.back.dispose();
+  }, [textures]);
+  return textures;
+}
 
 export function ToriiGate({ position, rotation = 0, scale = 1, night = false }: {
   position: Vec3; rotation?: number; scale?: number; night?: boolean;
@@ -214,10 +267,34 @@ export function ArcBench({ position, rotation = 0 }: { position: Vec3; rotation?
 }
 
 export function WelcomeArch({ position, rotation = 0, night = false }: { position: Vec3; rotation?: number; night?: boolean }) {
+  const plaqueTextures = useWelcomePlaqueTextures(WELCOME_PLAQUE_TEXT);
+  const plaqueMaterials = useMemo(() => {
+    const build = (map: THREE.Texture | null) => new THREE.MeshStandardMaterial({
+      map,
+      color: map ? '#ffffff' : '#f4e5c6',
+      roughness: 0.82,
+      metalness: 0,
+    });
+    return { front: build(plaqueTextures?.front ?? null), back: build(plaqueTextures?.back ?? null) };
+  }, [plaqueTextures]);
+  useEffect(() => () => {
+    plaqueMaterials.front.dispose();
+    plaqueMaterials.back.dispose();
+  }, [plaqueMaterials]);
+  const frameMaterial = useMemo(() => loveStandardMaterial('#5c3a24', { roughness: 0.9 }), []);
   return <group position={position} rotation={[0, rotation, 0]}>
     {[-2.6, 2.6].map((x) => <mesh key={x} position={[x, 1.4, 0]} castShadow><cylinderGeometry args={[0.14, 0.18, 2.8, 8]} /><meshStandardMaterial color={WOOD_DARK} roughness={0.9} /></mesh>)}
     <mesh position={[0, 2.75, 0]} castShadow><boxGeometry args={[5.8, 0.22, 0.3]} /><meshStandardMaterial color={WOOD} roughness={0.9} /></mesh>
-    <mesh position={[0, 3.05, 0]}><boxGeometry args={[3.2, 0.44, 0.14]} /><meshStandardMaterial color={night ? '#ffe3b0' : '#f6ead7'} emissive={night ? '#ffbf72' : '#000000'} emissiveIntensity={night ? 0.7 : 0} /></mesh>
+    {/* 第一道歡迎拱門正上方的和風木匾：深木外框＋暖米牌面，兩面都以 CanvasTexture 呈現「ときめきじま」。 */}
+    <mesh position={[0, 3.34, 0]} material={frameMaterial} dispose={null} castShadow>
+      <boxGeometry args={[3.62, 1.12, 0.18]} />
+    </mesh>
+    <mesh position={[0, 3.34, 0.095]} material={plaqueMaterials.front}>
+      <planeGeometry args={[3.32, 0.82]} />
+    </mesh>
+    <mesh position={[0, 3.34, -0.095]} rotation={[0, Math.PI, 0]} material={plaqueMaterials.back}>
+      <planeGeometry args={[3.32, 0.82]} />
+    </mesh>
     {[-1.8, 1.8].map((x) => <mesh key={`lantern-${x}`} position={[x, 2.5, 0.2]}><sphereGeometry args={[0.16, 10, 8]} /><meshStandardMaterial color="#e05a58" emissive={night ? '#ff9d5c' : '#2a1010'} emissiveIntensity={night ? 1.4 : 0.1} /></mesh>)}
   </group>;
 }

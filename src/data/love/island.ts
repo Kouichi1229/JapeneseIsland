@@ -38,6 +38,50 @@ export const LOVE_PLAZA_RADIUS = 22;
 export const LOVE_DOCK_END_Z = 52;
 /** 連結廣場與神社高地的石階：18 階、寬 6m、總升高 6m。 */
 export const LOVE_STAIR = { halfWidth: 3, startZ: -13, endZ: -23, steps: 18, height: 6 } as const;
+
+/** 神社高地的可站立範圍；外圈由山壁碰撞阻擋，只能從中央石階或東南側木階梯上下。 */
+export const LOVE_HIGHLAND = { minX: -24, maxX: 24, minZ: -51, maxZ: -13 } as const;
+/** 高地外圈山壁碰撞帶寬（公尺）：足以擋住一幀位移，避免玩家直接彈上高台。 */
+export const LOVE_HIGHLAND_WALL_THICKNESS = 1.2;
+/** 東南角海灣鋪面（夜海星光舞台所在），頂面高度 0.5m。 */
+export const LOVE_STAGE = { minX: 23, maxX: 53, minZ: -42, maxZ: -14, y: 0.5 } as const;
+
+/**
+ * 星光舞台旁通往神社高地的木質登山小階梯。
+ *
+ * 走道沿 -Z 方向爬升：舞台鋪面 0.5m → 高地 6.0m，頂端接一小段平台，
+ * 讓玩家能從舞台側順暢走上神社，不必繞回中央石階。
+ * 高度與碰撞分別由 loveTerrainRules 的 `loveStageStairHeight` 與 loveLayout 的扶手碰撞體負責。
+ */
+export const LOVE_STAGE_STAIR = {
+  minX: 24.2,
+  maxX: 27.4,
+  bottomZ: -14.6,
+  topZ: -26.8,
+  bottomY: LOVE_STAGE.y,
+  topY: 6,
+  steps: 16,
+  landingMinZ: -29.2,
+  landingMaxZ: -26.8,
+} as const;
+
+/** 紅結神社拜殿後方草坪：頂面與高地草皮同高（6.02m），外圍以木柵欄擋住斷崖。 */
+export const LOVE_SHRINE_LAWN = { minX: -19, maxX: 19, minZ: -50.4, maxZ: -43.9, y: 6.02 } as const;
+
+/** 左翼海岸沙灘平面頂面高度（LoveTerrain 的沙灘 mesh y = -0.28）。 */
+export const LOVE_SAND_SURFACE_Y = -0.28;
+/** 海岸木棧道木板的頂面高度（box 中心 0.24、厚 0.12）。 */
+export const LOVE_BOARDWALK_SURFACE_Y = 0.3;
+/** 海岸木棧道與沙灘的分界：甲板內外緣座標（與 LoveTerrain 的甲板幾何一致）。 */
+export const LOVE_COAST = {
+  boardwalkInnerX: -33.9,
+  boardwalkOuterX: -40.1,
+  beachOuterX: -58,
+  minZ: -8,
+  maxZ: 38,
+} as const;
+/** 左翼沙灘海岸線：再往西就是海域，禁止角色走出沙灘穿模入海。 */
+export const LOVE_BEACH_SHORELINE_X = -54.6;
 /** 右翼運河：寬 6m，彎曲穿過商店街。 */
 export const LOVE_CANAL = { width: 6, halfWidth: 3 } as const;
 /**

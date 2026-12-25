@@ -50,7 +50,8 @@ describe('心動劇場角色卡司：同一時間只有一個演出實例', () =
   it('場景把巡邏名單與歌姬 ID 交給卡司選擇器，不再直接 map 全部 NPC', () => {
     assert.match(SCENE, /const activeNpcs = useMemo\(\s*\(\) => loveCutscenePatrolNpcs\(/);
     assert.match(SCENE, /loveCutsceneSingerId\(livePerform\?\.npcId, heartCutscene\?\.npcId\)/);
-    assert.match(SCENE, /\{singerSpec && <LoveStageSinger/);
+    // 劇場限定場景（haru／ren）期間舞台歌姬一併卸載，避免歌姬浮在專屬場景外。
+    assert.match(SCENE, /\{!theaterStage && singerSpec && <LoveStageSinger/);
     assert.match(SCENE, /\{activeNpcs\.map\(\(npc\) => \(/);
   });
 });

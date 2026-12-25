@@ -149,11 +149,11 @@ function Highland({ night }: { night: boolean }) {
     { x: -23.0, y: 1.8, z: -45.0, rx: 5.4, ry: 2.9, rz: 7.2, c: grassMid },
     { x: -21.0, y: 4.2, z: -28.0, rx: 4.8, ry: 2.1, rz: 8.5, c: grassBright },
     { x: -21.0, y: 4.2, z: -41.0, rx: 4.8, ry: 2.1, rz: 8.0, c: grassTop },
-    // 東側草坡
-    { x: 23.5, y: 1.8, z: -23.5, rx: 5.2, ry: 2.9, rz: 7.6, c: grassMid },
+    // 東側草坡（x 24.2～27.4 讓出星光舞台側木階梯的走道，避免草丘穿出踏板）
+    { x: 22.2, y: 1.8, z: -23.5, rx: 1.9, ry: 2.9, rz: 7.6, c: grassMid },
     { x: 23.5, y: 1.8, z: -34.5, rx: 5.4, ry: 2.9, rz: 8.2, c: grassTop },
     { x: 23.0, y: 1.8, z: -45.0, rx: 5.4, ry: 2.9, rz: 7.2, c: grassMid },
-    { x: 21.0, y: 4.2, z: -28.0, rx: 4.8, ry: 2.1, rz: 8.5, c: grassBright },
+    { x: 21.0, y: 4.2, z: -28.0, rx: 3.1, ry: 2.1, rz: 8.5, c: grassBright },
     { x: 21.0, y: 4.2, z: -41.0, rx: 4.8, ry: 2.1, rz: 8.0, c: grassTop },
     // 北側後山坡
     { x: -13.0, y: 2.0, z: -50.5, rx: 9.5, ry: 3.1, rz: 5.0, c: grassMid },
@@ -172,8 +172,8 @@ function Highland({ night }: { night: boolean }) {
     { pos: [-23.8, 1.5, -39.0], scale: 1.3 },
     { pos: [8.5, 2.2, -14.8], scale: 1.1 },
     { pos: [15.5, 2.0, -14.5], scale: 1.25 },
-    { pos: [22.5, 1.4, -18.5], scale: 1.35 },
-    { pos: [24.0, 1.5, -28.0], scale: 1.4 },
+    { pos: [21.6, 1.4, -18.5], scale: 1.35 },
+    { pos: [21.8, 1.5, -32.5], scale: 1.4 },
     { pos: [23.8, 1.5, -39.0], scale: 1.25 },
     { pos: [-14.0, 6.0, -47.5], scale: 1.45 },
     { pos: [14.0, 6.0, -47.5], scale: 1.45 },

@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import { Lantern } from './lovePropsCore';
+import { WoodenLanternPost } from './loveLanternPosts';
 
 type Vec3 = [number, number, number];
 type StallVariant = 'takoyaki' | 'goldfish' | 'apple' | 'glass';
@@ -81,13 +82,17 @@ export function BookstoreTownhouse({ position, rotation = 0, night = false }: {
 }
 
 export function LanternCanopy({ night = false }: { night?: boolean }) {
+  /** 兩排燈籠天幕的實體木柱：z 兩端與電線端點完全一致，燈串不再懸空。 */
+  const postZ = [-4, 33.2];
+  const postX = [27, 35];
+  const wireY = 5.0;
   const lanterns = useMemo(() => {
     const rows: { x: number; z: number; color: string; scale: number }[] = [];
     for (let row = 0; row < 2; row++) {
       for (let index = 0; index < 7; index++) {
         rows.push({
           x: 27 + row * 8,
-          z: -6 + index * 6.2,
+          z: -4 + index * 6.2,
           color: (row + index) % 2 ? '#f6ead7' : '#d9544f',
           scale: 0.7,
         });
@@ -96,9 +101,25 @@ export function LanternCanopy({ night = false }: { night?: boolean }) {
     return rows;
   }, []);
   return <group>
-    {lanterns.map((lantern, index) => <Lantern key={index} position={[lantern.x, 4.6, lantern.z]} night={night} color={lantern.color} scale={lantern.scale} />)}
-    {[27, 35].map((x) => <mesh key={x} position={[x, 5.0, 12]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.02, 0.02, 44, 4]} /><meshStandardMaterial color="#5a4a3a" roughness={0.9} /></mesh>)}
-    {[27, 35].flatMap((x) => [-6, 31].map((z) => <mesh key={`${x}-${z}`} position={[x, 4.9, z]}><cylinderGeometry args={[0.06, 0.08, 0.5, 6]} /><meshStandardMaterial color="#6b4634" roughness={0.9} /></mesh>))}
+    {lanterns.map((lantern, index) => <group key={index}>
+      {/* 吊繩：從電線（y=5.0）精準接到燈籠頂端。 */}
+      <mesh position={[lantern.x, wireY - 0.07, lantern.z]}>
+        <cylinderGeometry args={[0.012, 0.012, 0.14, 4]} />
+        <meshStandardMaterial color="#4a382c" roughness={0.9} />
+      </mesh>
+      <Lantern position={[lantern.x, wireY - 0.64, lantern.z]} night={night} color={lantern.color} scale={lantern.scale} />
+    </group>)}
+    {postX.map((x) => <mesh key={`wire-${x}`} position={[x, wireY, 14.6]} rotation={[Math.PI / 2, 0, 0]}>
+      <cylinderGeometry args={[0.02, 0.02, 37.2, 4]} />
+      <meshStandardMaterial color="#5a4a3a" roughness={0.9} />
+    </mesh>)}
+    {postX.flatMap((x) => postZ.map((z) => <WoodenLanternPost
+      key={`canopy-post-${x}-${z}`}
+      position={[x, 0, z]}
+      night={night}
+      height={wireY + 0.05}
+      lantern={false}
+    />))}
   </group>;
 }
 
