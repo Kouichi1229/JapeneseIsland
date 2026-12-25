@@ -26,6 +26,7 @@ const OVERLAY = read('src/components/world/love/ReinaKaraokeOverlay.tsx');
 const SELECTOR = read('src/features/love/selectors/loveKaraoke.ts');
 const STAGE = read('src/components/world/love/lovePropsStage.tsx');
 const AUDIO = read('src/features/love/audio/loveAudioManager.ts');
+const BGM_MIX = read('src/features/love/audio/bgm/loveBgmMix.ts');
 const LIVE_HOOK = read('src/features/love/hooks/useLoveLiveShow.ts');
 const DIALOG = read('src/components/world/love/LoveNpcDialog.tsx');
 const SCENE = read('src/components/world/love/LoveIslandScene.tsx');
@@ -200,7 +201,7 @@ describe('卡拉 OK 歌詞條與 Live 觸發接線', () => {
     assert.match(LIVE_HOOK, /document\.addEventListener\('visibilitychange'/);
     assert.match(LIVE_HOOK, /audio\.pause\(\)/);
     assert.match(AUDIO, /export function silenceLoveBgmForLive/);
-    assert.match(AUDIO, /if \(liveSilenced\) return 0;/);
+    assert.match(BGM_MIX, /if \(state\.liveSilenced\) return 0;/);
   });
 
   it('Reina 對話視窗提供「ライブを聴く（點歌 Live 演唱）」', () => {

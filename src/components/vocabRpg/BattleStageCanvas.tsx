@@ -1,13 +1,9 @@
 'use client';
 
 import React, { Suspense, useMemo } from 'react';
-import { Canvas } from '@react-three/fiber';
-import * as THREE from 'three';
-import { guardWebGLContext, SceneResourceCleanup } from '../../utils/threeResources';
-import { applyCanvasPixelRatio, canvasShadowMapSize, setLowDetailMode } from '../../utils/canvasQuality';
+import { canvasShadowMapSize } from '../../utils/canvasQuality';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
-import { usePageHidden } from '../../hooks/usePageVisibility';
-import { useSoloWebGLCanvas } from './webglLifecycle';
+import IslandCanvas from '../world/shared/IslandCanvas';
 import { BattleActors } from './BattleActors';
 import { BattleCameraRig } from './BattleCameraRig';
 import { BATTLE_CAMERA } from './art/BattleStage3D';
@@ -50,25 +46,17 @@ export default function BattleStageCanvas({
   enemyDefeated,
 }: BattleStageCanvasProps) {
   const isNight = theme === 'night-sea';
-  const active = useSoloWebGLCanvas();
-  const hidden = usePageHidden();
   const mobile = useMobileViewport();
   const fog = useMemo(() => createDepthFog(theme), [theme]);
-  useMemo(() => setLowDetailMode(mobile), [mobile]);
-  if (!active) return <div className="vrpg-canvas-placeholder" aria-hidden="true" />;
   return (
-    <Canvas
-      shadows="soft"
-      dpr={[1, 1.5]}
-      frameloop={hidden ? 'never' : 'always'}
+    <IslandCanvas
+      profile="rpg"
+      solo
+      mobile={mobile}
+      lowDetail
+      cleanup
+      placeholderClassName="vrpg-canvas-placeholder"
       camera={{ position: [BATTLE_CAMERA.home.x, BATTLE_CAMERA.home.y, BATTLE_CAMERA.home.z], fov: BATTLE_CAMERA.fov }}
-      gl={{ antialias: !mobile, powerPreference: 'low-power' }}
-      onCreated={(state) => {
-        guardWebGLContext(state);
-        applyCanvasPixelRatio(state.gl);
-        state.gl.shadowMap.enabled = true;
-        state.gl.shadowMap.type = mobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
-      }}
     >
       <color attach="background" args={[BACKGROUND[theme]]} />
       <primitive object={fog} attach="fog" />
@@ -105,7 +93,6 @@ export default function BattleStageCanvas({
           enemyDefeated={enemyDefeated}
         />
       </Suspense>
-      <SceneResourceCleanup />
-    </Canvas>
+    </IslandCanvas>
   );
 }

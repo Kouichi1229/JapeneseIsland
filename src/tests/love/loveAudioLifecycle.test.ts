@@ -8,6 +8,8 @@ const ROOT = join(__dirname, "../../..");
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
 const BGM = read("src/features/love/audio/loveAudioManager.ts");
+const BGM_FADE = read("src/features/love/audio/bgm/loveBgmFade.ts");
+const BGM_MIX = read("src/features/love/audio/bgm/loveBgmMix.ts");
 const VOICE = read("src/features/love/audio/loveVoicePlayer.ts");
 const GUARD = read("src/features/love/audio/loveVisibilityGuard.ts");
 const SANDBOX = read("src/components/world/love/LoveIslandSandbox.tsx");
@@ -21,15 +23,19 @@ describe("戀愛心動島 BGM 生命週期", () => {
   });
 
   it("離開島嶼時 pause、currentTime 歸零並清空 src", () => {
-    assert.match(BGM, /element\.pause\(\);/);
-    assert.match(BGM, /element\.currentTime = 0;/);
-    assert.match(BGM, /element\.removeAttribute\('src'\);/);
-    assert.match(BGM, /element\.load\(\);/);
-    assert.match(BGM, /audio = null;/);
+    assert.match(BGM, /fadeElementTo\(target, 0, Math\.max\(80, fadeMs\), \(\) => disposeAudioElement\(target\)\)/);
+    assert.match(BGM, /channel\.audio = null;/);
+    // 元素層的釋放集中在 loveBgmFade：暫停、歸零、清空 src 後重新 load。
+    assert.match(BGM_FADE, /element\.pause\(\);/);
+    assert.match(BGM_FADE, /element\.currentTime = 0;/);
+    assert.match(BGM_FADE, /element\.removeAttribute\('src'\);/);
+    assert.match(BGM_FADE, /element\.load\(\);/);
   });
 
   it("回到前景且仍非靜音時才續播", () => {
-    assert.match(BGM, /if \(!started \|\| !settings\.enabled\) return;/);
+    // 續播條件（仍在島上、非靜音、確實是切分頁暫停）抽成純函式，可單獨測試。
+    assert.match(BGM, /loveBgmShouldResume\(\{ started, enabled: settings\.enabled, suspended: suspendedByVisibility \}\)/);
+    assert.match(BGM_MIX, /return suspended && started && enabled;/);
   });
 });
 

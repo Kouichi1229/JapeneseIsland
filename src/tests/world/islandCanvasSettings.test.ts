@@ -1,0 +1,39 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { resolveIslandCanvasSettings } from '@/components/world/shared/islandCanvasSettings';
+import { LOVE_CANVAS_DPR, MAX_CANVAS_PIXEL_RATIO } from '@/utils/canvasQuality';
+
+describe('共用 3D Canvas 設定', () => {
+  it('三個 profile 各自套用自己的 dpr 上限', () => {
+    assert.deepEqual(resolveIslandCanvasSettings({ profile: 'love', mobile: false }).dpr, LOVE_CANVAS_DPR);
+    assert.deepEqual(resolveIslandCanvasSettings({ profile: 'rpg', mobile: false }).dpr, [1, 1.5]);
+    const standard = resolveIslandCanvasSettings({ profile: 'standard', mobile: false }).dpr;
+    assert.ok(standard[1] <= MAX_CANVAS_PIXEL_RATIO);
+  });
+
+  it('手機端關閉反鋸齒並改用 low-power', () => {
+    const mobile = resolveIslandCanvasSettings({ profile: 'rpg', mobile: true });
+    assert.equal(mobile.gl.antialias, false);
+    assert.equal(mobile.gl.powerPreference, 'low-power');
+    const desktop = resolveIslandCanvasSettings({ profile: 'rpg', mobile: false });
+    assert.equal(desktop.gl.antialias, true);
+  });
+
+  it('RPG 手機端陰影降階為 PCF，桌機用 PCFSoft', () => {
+    assert.equal(resolveIslandCanvasSettings({ profile: 'rpg', mobile: true }).shadowMapType, 'pcf');
+    assert.equal(resolveIslandCanvasSettings({ profile: 'rpg', mobile: false }).shadowMapType, 'pcf-soft');
+    assert.equal(resolveIslandCanvasSettings({ profile: 'love', mobile: true }).shadowMapType, null);
+  });
+
+  it('彈窗凍結或分頁隱藏時 frameloop 一律 never', () => {
+    assert.equal(resolveIslandCanvasSettings({ profile: 'love', mobile: false }).frameloop, 'always');
+    assert.equal(resolveIslandCanvasSettings({ profile: 'love', mobile: false, paused: true }).frameloop, 'never');
+    assert.equal(resolveIslandCanvasSettings({ profile: 'standard', mobile: true, hidden: true }).frameloop, 'never');
+  });
+
+  it('可覆寫陰影模式（純預覽關閉陰影）', () => {
+    assert.equal(resolveIslandCanvasSettings({ profile: 'rpg', mobile: false, shadows: false }).shadows, false);
+    assert.equal(resolveIslandCanvasSettings({ profile: 'rpg', mobile: false }).shadows, 'soft');
+    assert.equal(resolveIslandCanvasSettings({ profile: 'love', mobile: false }).shadows, 'percentage');
+  });
+});

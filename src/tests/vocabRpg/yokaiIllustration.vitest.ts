@@ -102,9 +102,11 @@ describe('3/4 過肩透視 3D 戰鬥鏡頭與真實光影', () => {
 
   it('開啟 PCFSoftShadowMap 並由平行光投射陰影', () => {
     const canvas = read('src/components/vocabRpg/BattleStageCanvas.tsx');
-    expect(canvas).toContain('shadows="soft"');
-    expect(canvas).toContain('THREE.PCFSoftShadowMap');
-    expect(canvas).toContain('shadowMap.enabled = true');
+    // 柔和陰影（PCFSoftShadowMap）由共用 IslandCanvas 的 standard profile 統一開啟。
+    expect(canvas).toContain('<IslandCanvas');
+    const settings = read('src/components/world/shared/islandCanvasSettings.ts');
+    expect(settings).toContain("shadowMapType: mobile ? 'pcf' : 'pcf-soft'");
+    expect(read('src/components/world/shared/IslandCanvas.tsx')).toContain('THREE.PCFSoftShadowMap');
     expect(canvas).toContain('shadow-mapSize');
     expect(canvas).toContain('castShadow');
   });

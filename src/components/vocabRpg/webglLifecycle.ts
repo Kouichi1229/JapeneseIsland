@@ -1,43 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
-let activeId: number | null = null;
-let nextId = 1;
-const listeners = new Map<number, () => void>();
-
-function wakeWaiters() {
-  listeners.forEach((notify) => notify());
-}
-
 /**
- * 全島同時最多只允許 1 個活躍的 WebGLRenderer。
- * 先掛載的 Canvas 搶到名額；其他 Canvas 先渲染佔位元素，
- * 等目前持有者卸載（釋放 context）後才接手，避免兩顆 3D 場景在背景空轉。
+ * 相容層：單一名額的 WebGL 鎖已上移到 `components/world/shared/`，
+ * 這裡保留原路徑 re-export，RPG 的四個 Canvas 不需要改 import。
  */
-export function useSoloWebGLCanvas(): boolean {
-  const [id] = useState(() => nextId++);
-  const [active, setActive] = useState(false);
-
-  useEffect(() => {
-    const claim = () => {
-      if (activeId === null) {
-        activeId = id;
-        setActive(true);
-      } else {
-        setActive(activeId === id);
-      }
-    };
-    listeners.set(id, claim);
-    claim();
-    return () => {
-      listeners.delete(id);
-      if (activeId !== id) return;
-      activeId = null;
-      setActive(false);
-      wakeWaiters();
-    };
-  }, [id]);
-
-  return active;
-}
+export { useSoloWebGLCanvas } from '../world/shared/useSoloWebGLCanvas';

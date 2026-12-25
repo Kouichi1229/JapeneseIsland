@@ -172,8 +172,8 @@ describe("六位 NPC 的貼地高度", () => {
     assert.match(npc, /group\.current\.position\.set\(s\.x, y \+ walkBob, s\.z\);/);
     assert.match(npc, /const groundY = getLoveGroundHeight\(npc\.position\[0\], npc\.position\[1\]\) \+ groundOffset;/);
 
-    const scene = read("src/components/world/love/LoveIslandScene.tsx");
-    assert.match(scene, /actor\.current\.set\(next\.x, getLoveGroundHeight\(next\.x, next\.z\), next\.z\);/);
+    const walker = read("src/components/world/love/useLoveWalker.ts");
+    assert.match(walker, /actor\.current\.set\(next\.x, getLoveGroundHeight\(next\.x, next\.z\), next\.z\);/);
   });
 
   it("LoveTerrain 的沙灘 mesh 與基準平面共用高度常數", () => {

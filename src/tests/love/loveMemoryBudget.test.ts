@@ -10,6 +10,9 @@ const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 
 const NPC = read('src/components/world/love/LoveNpc.tsx');
 const SCENE = read('src/components/world/love/LoveIslandScene.tsx');
+const ENV = read('src/components/world/love/LoveIslandEnvironment.tsx');
+const CAST = read('src/components/world/love/LoveIslandCast.tsx');
+const CANVAS_SETTINGS = read('src/components/world/shared/islandCanvasSettings.ts');
 const CHIBI = read('src/components/world/love/animation/useChibiAnimation.ts');
 const SANDBOX = read('src/components/world/love/LoveIslandSandbox.tsx');
 const MODEL_UTILS = read('src/components/world/love/loveNpcModelUtils.ts');
@@ -62,7 +65,8 @@ describe('晝夜分流：只掛載當前時段的 3 位 NPC', () => {
     assert.match(SCENE, /const night = theme === 'night';/);
     assert.match(SCENE, /activeNpcs = useMemo\(\s*\(\) => loveCutscenePatrolNpcs\(/);
     assert.match(SCENE, /loveNpcsForSchedule\(night \? 'night' : 'day'\)/);
-    assert.match(SCENE, /activeNpcs\.map\(\(npc\) => \(/);
+    assert.match(SCENE, /npcs=\{theaterStage \? \[\] : activeNpcs\}/);
+    assert.match(CAST, /\{npcs\.map\(\(npc\) => \(/);
   });
 });
 
@@ -129,16 +133,18 @@ describe('場景光照減負：全島僅環境光、半球光與一盞主平行�
   });
 
   it('主場景只保留 ambientLight、hemisphereLight、directionalLight', () => {
-    assert.equal((SCENE.match(/<ambientLight/g) ?? []).length, 1);
-    assert.equal((SCENE.match(/<hemisphereLight/g) ?? []).length, 1);
-    assert.equal((SCENE.match(/<directionalLight/g) ?? []).length, 1);
-    assert.ok(!/<pointLight|<spotLight/.test(SCENE));
+    // 光源集中在 LoveIslandEnvironment；場景組裝層不得再自建光源。
+    assert.equal((ENV.match(/<ambientLight/g) ?? []).length, 1);
+    assert.equal((ENV.match(/<hemisphereLight/g) ?? []).length, 1);
+    assert.equal((ENV.match(/<directionalLight/g) ?? []).length, 1);
+    assert.ok(!/<pointLight|<spotLight/.test(ENV));
+    assert.ok(!/<ambientLight|<hemisphereLight|<directionalLight|<pointLight|<spotLight/.test(SCENE));
   });
 
   it('陰影貼圖固定 512×512', () => {
-    assert.match(SCENE, /const LOVE_SHADOW_MAP_SIZE = 512;/);
-    assert.equal((SCENE.match(/shadow-mapSize-width=\{LOVE_SHADOW_MAP_SIZE\}/g) ?? []).length, 1);
-    assert.equal((SCENE.match(/shadow-mapSize-height=\{LOVE_SHADOW_MAP_SIZE\}/g) ?? []).length, 1);
+    assert.match(ENV, /export const LOVE_SHADOW_MAP_SIZE = 512;/);
+    assert.equal((ENV.match(/shadow-mapSize-width=\{LOVE_SHADOW_MAP_SIZE\}/g) ?? []).length, 1);
+    assert.equal((ENV.match(/shadow-mapSize-height=\{LOVE_SHADOW_MAP_SIZE\}/g) ?? []).length, 1);
   });
 
   it('燈籠與舞台燈改用自發光材質＋低開銷光暈球', () => {
@@ -196,7 +202,10 @@ describe('Q 版公仔程序化律動', () => {
 describe('Canvas 像素比與接地陰影', () => {
   it('戀愛島 Canvas dpr 上限 1.25', () => {
     assert.deepEqual(LOVE_CANVAS_DPR, [1, 1.25]);
-    assert.match(SANDBOX, /dpr=\{LOVE_CANVAS_DPR\}/);
+    // dpr 由共用 IslandCanvas 依 profile 解析；戀愛島固定走 love profile。
+    assert.match(SANDBOX, /<IslandCanvas/);
+    assert.match(SANDBOX, /profile="love"/);
+    assert.match(CANVAS_SETTINGS, /dpr: LOVE_CANVAS_DPR,/);
   });
 
   it('GLB 角色仍保留腳底柔和陰影貼片', () => {

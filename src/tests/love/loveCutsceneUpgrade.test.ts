@@ -115,7 +115,7 @@ describe('心動劇場專屬 BGM 與 3D 實景演出', () => {
     assert.match(bgm, /export function startLoveEventBgm/);
     assert.match(bgm, /export function stopLoveEventBgm/);
     assert.match(bgm, /fadeChannelTo\(island, 0, fadeMs\)/);
-    assert.match(bgm, /if \(event\.started\) switchToChannel\(event, 400\)/);
+    assert.match(bgm, /if \(event\.started\) switchToChannel\(event, 400, channelMix\(event\)/);
     assert.match(bgm, /fadeSynthTo\(island, 0\.0001/);
 
     const cutscene = read('src/components/world/love/HeartEventCutscene.tsx');
@@ -142,7 +142,10 @@ describe('心動劇場專屬 BGM 與 3D 實景演出', () => {
     assert.match(scene, /<LoveCutsceneCamera/);
     assert.match(camera, /camera\.position\.lerp\(desired\.current/);
     assert.match(camera, /Math\.sin\(time \* 0\.26\)/);
-    assert.match(sandbox, /frameloop=\{frozen \|\| pageHidden \? 'never' : 'always'\}/);
+    // 分頁隱藏與彈窗凍結已由共用 IslandCanvas 依 paused／hidden 解析 frameloop。
+    assert.match(sandbox, /<IslandCanvas/);
+    assert.match(sandbox, /profile="love"/);
+    assert.match(sandbox, /paused=\{frozen\}/);
     assert.match(sandbox, /heartCutscene=\{activeHeartEvent/);
   });
 });

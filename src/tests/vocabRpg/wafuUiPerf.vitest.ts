@@ -61,27 +61,38 @@ describe('全島和風 UI 按鈕美容', () => {
 
 describe('手機端 WebGL 與 GPU 生命週期', () => {
   it('四個 Canvas 共用單一活躍名額、暫停背景迴圈並在卸載時釋放資源', () => {
+    // 四個 Canvas 統一走共用 IslandCanvas（solo 名額、背景凍結、像素比、資源釋放）。
     for (const path of CANVASES) {
       const source = read(path);
-      expect(source, path).toContain('useSoloWebGLCanvas');
-      expect(source, path).toContain("frameloop={hidden ? 'never' : 'always'}");
-      expect(source, path).toContain('applyCanvasPixelRatio');
-      expect(source, path).toContain('<SceneResourceCleanup />');
-      expect(source, path).toContain('usePageHidden');
+      expect(source, path).toContain("import IslandCanvas from '../world/shared/IslandCanvas'");
+      expect(source, path).toContain('profile="rpg"');
+      expect(source, path).toContain('solo');
     }
-    const lifecycle = read('src/components/vocabRpg/webglLifecycle.ts');
+    const canvas = read('src/components/world/shared/IslandCanvas.tsx');
+    expect(canvas).toContain('useSoloWebGLCanvas');
+    expect(canvas).toContain('usePageHidden');
+    expect(canvas).toContain('applyCanvasPixelRatio');
+    expect(canvas).toContain('<SceneResourceCleanup />');
+    expect(canvas).toContain('frameloop');
+    const lifecycle = read('src/components/world/shared/soloCanvasLock.ts');
     expect(lifecycle).toContain('activeId');
     expect(lifecycle).toContain('wakeWaiters');
+    // 舊路徑保留相容 re-export，外部 import 不會壞。
+    expect(read('src/components/vocabRpg/webglLifecycle.ts')).toContain('useSoloWebGLCanvas');
   });
 
   it('renderer 像素比硬性鉗制在 1.5 倍以內', () => {
     const quality = read('src/utils/canvasQuality.ts');
     expect(quality).toContain('Math.min(window.devicePixelRatio, 1.5)');
-    for (const path of CANVASES) expect(read(path), path).toContain('dpr={[1, 1.5]}');
+    const settings = read('src/components/world/shared/islandCanvasSettings.ts');
+    expect(settings).toContain('const RPG_CANVAS_DPR: [number, number] = [1, 1.5];');
+    expect(read('src/components/world/shared/IslandCanvas.tsx')).toContain('applyCanvasPixelRatio');
   });
 
   it('手機端即時陰影降階為 512²＋PCF，幾何分段不超過 20', () => {
-    expect(read('src/components/vocabRpg/IslandOverviewCanvas.tsx')).toContain('THREE.PCFShadowMap');
+    const settings = read('src/components/world/shared/islandCanvasSettings.ts');
+    expect(settings).toContain("shadowMapType: mobile ? 'pcf' : 'pcf-soft'");
+    expect(read('src/components/world/shared/IslandCanvas.tsx')).toContain('THREE.PCFShadowMap');
     expect(read('src/components/vocabRpg/BattleStageCanvas.tsx')).toContain('canvasShadowMapSize(mobile)');
     setLowDetailMode(true);
     expect(capSegments(64)).toBe(MAX_MOBILE_SEGMENTS);

@@ -1,14 +1,12 @@
 'use client';
 
 import { Suspense, useEffect, useLayoutEffect, useMemo } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { guardWebGLContext, SceneResourceCleanup } from '../../utils/threeResources';
-import { applyCanvasPixelRatio, canvasShadowMapSize } from '../../utils/canvasQuality';
+import { canvasShadowMapSize } from '../../utils/canvasQuality';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
-import { usePageHidden } from '../../hooks/usePageVisibility';
-import { useSoloWebGLCanvas } from './webglLifecycle';
-import { createIslandHero3D, frameIslandCamera, type IslandHeroRig } from './art/IslandHero3D';
+import IslandCanvas from '../world/shared/IslandCanvas';
+import { createIslandHero3D, frameIslandCamera } from './art/IslandHero3D';
 import { createDepthFog } from './art/SceneAtmosphere3D';
 import type { VocabRpgTheme } from '../../utils/vocabRpg/types';
 
@@ -25,7 +23,8 @@ function HeroCameraRig() {
   return null;
 }
 
-function HeroScene({ rig }: { rig: IslandHeroRig }) {
+function HeroScene({ theme, mobile }: { theme: VocabRpgTheme; mobile: boolean }) {
+  const rig = useMemo(() => createIslandHero3D(theme, mobile), [mobile, theme]);
   useFrame(({ clock }) => rig.update(clock.elapsedTime));
   useEffect(() => () => {
     rig.root.traverse((object) => {
@@ -42,25 +41,16 @@ function HeroScene({ rig }: { rig: IslandHeroRig }) {
 /** 章節地圖的 3D 單字冒險島浮空島全景（純程式碼幾何，無外部模型）。 */
 export default function IslandOverviewCanvas({ theme }: { theme: VocabRpgTheme }) {
   const isNight = theme === 'night-sea';
-  const active = useSoloWebGLCanvas();
-  const hidden = usePageHidden();
   const mobile = useMobileViewport();
   const fog = useMemo(() => createDepthFog(theme), [theme]);
-  const rig = useMemo(() => (active ? createIslandHero3D(theme, mobile) : null), [active, mobile, theme]);
-  if (!active || !rig) return <div className="vrpg-canvas-placeholder" aria-hidden="true" />;
   return (
-    <Canvas
-      shadows="soft"
-      dpr={[1, 1.5]}
-      frameloop={hidden ? 'never' : 'always'}
+    <IslandCanvas
+      profile="rpg"
+      solo
+      mobile={mobile}
+      cleanup
+      placeholderClassName="vrpg-canvas-placeholder"
       camera={{ position: [0, 3.4, 8.6], fov: 43 }}
-      gl={{ antialias: !mobile, powerPreference: 'low-power' }}
-      onCreated={(state) => {
-        guardWebGLContext(state);
-        applyCanvasPixelRatio(state.gl);
-        state.gl.shadowMap.enabled = true;
-        state.gl.shadowMap.type = mobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
-      }}
     >
       <color attach="background" args={[BACKGROUND[theme]]} />
       <primitive object={fog} attach="fog" />
@@ -83,9 +73,8 @@ export default function IslandOverviewCanvas({ theme }: { theme: VocabRpgTheme }
       <directionalLight position={[-4, 2.5, -3]} intensity={isNight ? 0.5 : 0.35} color={isNight ? '#64DFDF' : '#BAE6FD'} />
       <HeroCameraRig />
       <Suspense fallback={null}>
-        <HeroScene rig={rig} />
+        <HeroScene theme={theme} mobile={mobile} />
       </Suspense>
-      <SceneResourceCleanup />
-    </Canvas>
+    </IslandCanvas>
   );
 }

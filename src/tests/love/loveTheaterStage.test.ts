@@ -22,6 +22,7 @@ import {
 const ROOT = join(__dirname, "../../..");
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 const SCENE = read("src/components/world/love/LoveIslandScene.tsx");
+const ENV = read("src/components/world/love/LoveIslandEnvironment.tsx");
 const STAGE = read("src/components/world/love/theater/LoveTheaterStage.tsx");
 const GAZEBO = read("src/components/world/love/theater/LoveFlowerGazebo.tsx");
 const WORKSHOP = read("src/components/world/love/theater/LoveWindChimeWorkshop.tsx");
@@ -137,8 +138,8 @@ describe("劇場場景資源釋放（dispose）", () => {
     for (const source of [STAGE, GAZEBO, WORKSHOP]) {
       assert.ok(!/<pointLight|<spotLight/.test(source));
     }
-    assert.equal((SCENE.match(/<ambientLight/g) ?? []).length, 1);
-    assert.equal((SCENE.match(/<directionalLight/g) ?? []).length, 1);
+    assert.equal((ENV.match(/<ambientLight/g) ?? []).length, 1);
+    assert.equal((ENV.match(/<directionalLight/g) ?? []).length, 1);
   });
 });
 

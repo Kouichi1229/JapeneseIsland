@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import type { CharacterAppearance, Island } from '../../../types';
 import type { LoveNpcSpec } from '../../../data/love/npcs';
@@ -28,13 +27,11 @@ import { stopLoveVoice } from '../../../features/love/audio/loveVoicePlayer';
 import { bindLoveAudioVisibilityGuard } from '../../../features/love/audio/loveVisibilityGuard';
 import { useBgm } from '../../audio/bgmContext';
 import type { LoveNameSuffix, LoveNpcId, LoveIntimacyLevel } from '../../../features/love/types';
-import { canvasGl, LOVE_CANVAS_DPR } from '../../../utils/canvasQuality';
-import { guardWebGLContext } from '../../../utils/threeResources';
-import { usePageHidden } from '../../../hooks/usePageVisibility';
 import { playPortalWarp, playUiClick } from '../../../utils/soundEffects';
 import type { JoystickVector } from '../../ui/VirtualJoystick';
 import { useI18n } from '../../../i18n';
 import SceneLoadingOverlay from '../SceneLoadingOverlay';
+import IslandCanvas from '../shared/IslandCanvas';
 import type { WorldTheme } from '../WorldScene';
 import LoveIslandScene, { type LoveTeleportRequest, type LoveViewMode } from './LoveIslandScene';
 import LoveIslandEventLayer from './LoveIslandEventLayer';
@@ -66,7 +63,6 @@ export default function LoveIslandSandbox({
 }: LoveIslandSandboxProps) {
   const night = theme === 'night';
   const { t, locale } = useI18n();
-  const pageHidden = usePageHidden();
   const love = useLoveIslandState();
   const director = useLoveDirectorReplay();
   const profileStore = useLovePlayerProfile();
@@ -288,12 +284,10 @@ export default function LoveIslandSandbox({
   const collectedBottles = love.state.collectedBottleIds.length;
 
   return <section className={`walk-shell love-island-shell theme-${theme}`} aria-label={t('戀愛心動島 大型環狀箱庭沙盒')}>
-    <Canvas
-      shadows="percentage"
-      frameloop={frozen || pageHidden ? 'never' : 'always'}
-      dpr={LOVE_CANVAS_DPR}
-      gl={canvasGl(mobile)}
-      onCreated={guardWebGLContext}
+    <IslandCanvas
+      profile="love"
+      mobile={mobile}
+      paused={frozen}
       camera={{ position: [0, 7, 16], fov: 48 }}
     >
       <LoveIslandScene
@@ -325,7 +319,7 @@ export default function LoveIslandSandbox({
         onNotice={setNotice}
         onContextActionChange={setContextLabel}
       />
-    </Canvas>
+    </IslandCanvas>
     <SceneLoadingOverlay label={t('戀愛心動島載入中…')} hint={t('正在鋪設 140m × 110m 環狀箱庭')} minVisibleMs={800} waitForAssets={false} />
 
     <LoveIslandChrome
