@@ -67,14 +67,17 @@ const CLOUD_PUFFS: [number, number, number, number][] = [
   [-9.4, -0.9, 2.2, 0.8], [9.5, -1.0, -0.5, 0.9], [-2.0, -1.1, -9.6, 1.0], [5.5, -0.8, 8.4, 0.85],
 ];
 
+/** 島嶼半徑擴大後，雲朵跟著往外繞，避免整片雲埋進島底。 */
+const CLOUD_ORBIT = 1.45;
+
 export function FloatingBase() {
   return <group>
     <mesh position={[0, -2.59, 0]} rotation={[Math.PI, 0, 0]} castShadow receiveShadow>
-      <coneGeometry args={[8.55, 4.5, 40, 1, true]} />
+      <coneGeometry args={[10.75, 5.1, 44, 1, true]} />
       <meshStandardMaterial color="#a9825c" roughness={1} flatShading side={THREE.DoubleSide} />
     </mesh>
     {[-1.3, -2.2, -3.1, -3.9].map((y, index) => <mesh key={`strata-${y}`} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}>
-      <torusGeometry args={[8.2 - index * 0.9, 0.07, 6, 40]} />
+      <torusGeometry args={[10.3 - index * 1.15, 0.08, 6, 44]} />
       <meshStandardMaterial color={index % 2 ? '#8c6848' : '#b99772'} roughness={1} />
     </mesh>)}
     {[-4.2, -1.8, 1.6, 4.0].map((x, index) => <mesh key={`root-${x}`} position={[x, -1.2 - index * 0.25, 3.2 - index * 0.4]} rotation={[0, 0, 0.18 - index * 0.12]}>
@@ -85,7 +88,7 @@ export function FloatingBase() {
       <circleGeometry args={[70, 40]} />
       <meshStandardMaterial color="#f7fbff" roughness={1} transparent opacity={0.92} />
     </mesh>
-    {CLOUD_PUFFS.map(([x, y, z, scale], index) => <group key={`cloud-${index}`} position={[x, y, z]} scale={scale}>
+    {CLOUD_PUFFS.map(([x, y, z, scale], index) => <group key={`cloud-${index}`} position={[x * CLOUD_ORBIT, y, z * CLOUD_ORBIT]} scale={scale}>
       <mesh><sphereGeometry args={[0.9, 10, 8]} /><meshStandardMaterial color="#ffffff" roughness={1} transparent opacity={0.9} /></mesh>
       <mesh position={[0.75, -0.1, 0.1]}><sphereGeometry args={[0.62, 10, 8]} /><meshStandardMaterial color="#ffffff" roughness={1} transparent opacity={0.85} /></mesh>
       <mesh position={[-0.7, -0.08, -0.05]}><sphereGeometry args={[0.55, 10, 8]} /><meshStandardMaterial color="#ffffff" roughness={1} transparent opacity={0.85} /></mesh>

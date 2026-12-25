@@ -11,7 +11,7 @@ import { TsuboyaWorkshopLandmark } from './tsuboya';
 import { TaketomiBeachLandmark } from './taketomiBeach';
 import { SenagaTerraceLandmark } from './senagaTerrace';
 
-const OKINAWA_SPOT_LANDMARKS: Record<string, () => ReactElement> = {
+const OKINAWA_SPOT_LANDMARKS: Record<string, (props: { position?: [number, number, number] }) => ReactElement> = {
   'okinawa-spot-1': AirportLandmark,
   'okinawa-spot-2': YuiRailLandmark,
   'okinawa-spot-3': MinshukuLandmark,

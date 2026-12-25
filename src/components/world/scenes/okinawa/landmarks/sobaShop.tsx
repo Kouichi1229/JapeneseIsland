@@ -1,6 +1,5 @@
 'use client';
 
-import * as THREE from 'three';
 import { SobaStand } from '../../../../islands/okinawa/okinawaModels';
 
 /** 首里・沖繩そば屋：暖簾店面、木桌椅與拉麵碗模型。 */
@@ -43,9 +42,5 @@ export function ShuriSobaLandmark() {
         <meshStandardMaterial color="#f4c95d" roughness={0.7} />
       </mesh>
     </group>)}
-    <mesh position={[0.9, 1.1, 0.42]} rotation={[0, -0.5, 0]}>
-      <planeGeometry args={[0.4, 0.72]} />
-      <meshStandardMaterial color="#d94a38" roughness={0.9} side={THREE.DoubleSide} />
-    </mesh>
   </group>;
 }
