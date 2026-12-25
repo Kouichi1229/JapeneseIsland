@@ -57,12 +57,23 @@ export const vocabRpgZh: Record<string, string> = {
   'vrpg.battle.readingLabel': '假名讀音',
   'vrpg.battle.meaningLabel': '字義',
   'vrpg.battle.exampleLabel': '例句解析',
+  'vrpg.battle.exampleTranslationLabel': '例句翻譯',
+  'vrpg.battle.contextClue': '語境線索',
   'vrpg.battle.ultimateUsed': '言靈奧義・淨化完成！',
   'vrpg.battle.substituteUsed': '白狐替身術替你擋下一次失誤！',
   'vrpg.battle.clue': '提示：{clue}',
   'vrpg.battle.damage': '{value}',
   'vrpg.battle.damageTaken': '元氣 -{value}',
   'vrpg.battle.daifuku': '抹茶大福（{count}）',
+
+  // 沒有例句時的詞性線索
+  'vrpg.pos.noun': '[名詞]',
+  'vrpg.pos.verb': '[動詞]',
+  'vrpg.pos.transitive_verb': '[他動詞]',
+  'vrpg.pos.intransitive_verb': '[自動詞]',
+  'vrpg.pos.i_adjective': '[形容詞]',
+  'vrpg.pos.na_adjective': '[形容動詞]',
+  'vrpg.pos.adverb': '[副詞]',
 
   // 題型提示
   'vrpg.prompt.reading': '請選出正確的假名讀音',

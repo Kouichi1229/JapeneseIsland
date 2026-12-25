@@ -2,6 +2,8 @@
  * 出題器：把題庫轉成純日語題目（漢字→假名、假名→漢字、日語例句填空）。
  *
  * 題幹與選項一律是日語；繁中／英文釋義只透過 `meaningText()` 提供給答錯後的解析抽屜。
+ * 假名→漢字題不再直接顯示中文直譯，改以「目標單字挖空的日文例句」當語境線索；
+ * 沒有例句時才退回詞性標籤。
  * 全部為純函式，同一組輸入與 seed 會產生完全相同的題目與選項順序。
  */
 import { distractorCandidates } from '../../../data/vocabRpg/kanjiDistractors';
@@ -15,6 +17,7 @@ import type {
   VocabQuestion,
   VocabQuestionKind,
 } from '../types';
+import { maskTargetWord, partOfSpeechOf } from './wordHints';
 
 export const STAGE_KIND_ROTATION: VocabQuestionKind[] = ['reading', 'example'];
 export const ADVANCED_KIND_ROTATION: VocabQuestionKind[] = ['reading', 'example', 'kanji_reverse'];
@@ -45,9 +48,14 @@ export function exampleClue(word: VocabRpgWord, locale: VocabRpgLocaleCode): str
 
 /** 例句填空：完整日語句子挖空，選項填入日語單字。 */
 export function blankSentence(word: VocabRpgWord): string | null {
-  const ja = word.example?.ja;
-  if (!ja || !ja.includes(word.word)) return null;
-  return ja.replace(word.word, '（　）');
+  return maskTargetWord(word.example?.ja, word.word);
+}
+
+/** 解析卡片用的例句翻譯，缺該語系時退回另一語系。 */
+export function exampleTranslationText(word: VocabRpgWord, locale: VocabRpgLocaleCode): string | undefined {
+  return locale === 'en'
+    ? word.example?.en ?? word.example?.zh
+    : word.example?.zh ?? word.example?.en;
 }
 
 /** 該詞是否能出「漢字→假名」題（表記必須含漢字）。 */
@@ -203,24 +211,25 @@ export function generateQuestions({
     const { options, answer } = buildOptions(word, kind, pool);
     const shuffled = deterministicShuffle(options, `${seed}:${index}:${word.id}`);
     const sentence = kind === 'example' ? blankSentence(word) ?? undefined : undefined;
+    // 假名→漢字題的線索是「目標單字已挖空的例句」：中文直譯會讓中文母語者
+    // 直接對照漢字秒選，因此預設不顯示；沒有例句才退回詞性標籤。
+    const contextSentence = kind === 'kanji_reverse' ? blankSentence(word) ?? undefined : undefined;
+    const pos = kind === 'kanji_reverse' && !contextSentence ? partOfSpeechOf(word) : undefined;
     const prompt = kind === 'example'
       ? sentence ?? word.word
       : kind === 'kanji_reverse'
         ? word.reading
         : word.word;
-    // 逆向選字題的題幹是假名，提示只說明語意、不洩漏答案漢字寫法；
-    // 例句題則套用同形詞防破梗規則。
-    const clue = kind === 'example'
-      ? exampleClue(word, locale)
-      : kind === 'kanji_reverse'
-        ? meaningText(word, locale)
-        : undefined;
+    // 例句填空題保留語意提示（同形詞會破梗時隱藏）；逆向選字題一律不給釋義。
+    const clue = kind === 'example' ? exampleClue(word, locale) : undefined;
     return {
       id: `${stage.id}-q${index + 1}`,
       kind,
       wordId: word.id,
       prompt,
       sentence,
+      contextSentence,
+      pos,
       clue,
       options: shuffled,
       answer,

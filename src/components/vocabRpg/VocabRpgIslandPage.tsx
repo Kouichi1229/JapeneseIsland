@@ -8,7 +8,7 @@ import { VOCAB_MID_N3 } from '../../data/vocabRpg/vocab-mid-n3';
 import { VOCAB_HIGH_N1 } from '../../data/vocabRpg/vocab-high-n1';
 import { chapterPool, findStageDef, stageWords } from '../../data/vocabRpg/chapters';
 import { findVocabRpgItem, WEAPON_GAUGE_VARIANT } from '../../data/vocabRpg/equipment';
-import { generateQuestions, meaningText } from '../../utils/vocabRpg/questionGenerator';
+import { generateQuestions, meaningText, exampleTranslationText } from '../../utils/vocabRpg/questionGenerator';
 import { resolveBattleSetup, showsFuriganaForStage } from '../../utils/vocabRpg/equipment';
 import { nextStageId, wrongWordIdsOf } from '../../utils/vocabRpg/stageFlow';
 import { CHAPTER_1_ID, CHAPTER_2_ID, CHAPTER_3_ID } from '../../utils/vocabRpg/constants';
@@ -78,7 +78,12 @@ export default function VocabRpgIslandPage() {
   const glossary = useMemo(() => Object.fromEntries(
     [...VOCAB_LOW_CH1, ...VOCAB_MID_N3, ...VOCAB_HIGH_N1].map((word) => [
       word.id,
-      { reading: word.reading, meaning: meaningText(word, lang), example: word.example?.ja },
+      {
+        reading: word.reading,
+        meaning: meaningText(word, lang),
+        example: word.example?.ja,
+        exampleTranslation: exampleTranslationText(word, lang),
+      },
     ]),
   ), [lang]);
 

@@ -243,17 +243,19 @@ describe('假名→漢字（kanjiReverse）：同音異義防雙胞胎', () => {
     return question;
   }
 
-  it('全題庫逆向選字題一律附帶語意提示（題幹是假名，不會洩漏漢字寫法）', () => {
+  it('全題庫逆向選字題不再給中文直譯，改以挖空例句作語境線索', () => {
     const questions = allQuestions().filter((question) => question.kind === 'kanji_reverse');
     expect(questions.length).toBeGreaterThan(0);
     for (const question of questions) {
       const word = wordOfBank(question.wordId);
       expect(question.prompt).toBe(word.reading);
-      expect(question.clue, question.prompt).toBe(meaningText(word, 'zh'));
+      expect(question.clue, question.prompt).toBeUndefined();
+      expect(question.contextSentence, question.prompt).toContain('（　）');
+      expect(question.contextSentence, question.prompt).not.toContain(word.word);
     }
   });
 
-  it('全題庫：kanjiReverse 的同音選項釋義都與正解提示不同', () => {
+  it('全題庫：kanjiReverse 的同音選項釋義都與正解不同（不會出現兩個正解）', () => {
     for (const locale of ['zh', 'en'] as const) {
       const questions = allQuestions(locale).filter((question) => question.kind === 'kanji_reverse');
       for (const question of questions) {
@@ -262,29 +264,32 @@ describe('假名→漢字（kanjiReverse）：同音異義防雙胞胎', () => {
           if (option === question.answer) continue;
           const other = FULL_BANK.find((entry) => entry.word === option);
           if (!other || other.reading !== word.reading) continue;
-          expect(meaningText(other, locale), `${locale} ${question.prompt} → ${option}`).not.toBe(question.clue);
+          expect(meaningText(other, locale), `${locale} ${question.prompt} → ${option}`)
+            .not.toBe(meaningText(word, locale));
         }
       }
     }
   });
 
-  it('あう 的同音誘答以提示區隔：会う＝見面、合う＝合適', () => {
+  it('あう 的同音誘答以語境例句區隔：会う 與 合う 的挖空句子不同', () => {
     const question = kanjiQuestionOf('会う');
     expect(question.prompt).toBe('あう');
     expect(question.answer).toBe('会う');
-    expect(question.clue).toBe('見面');
+    expect(question.clue).toBeUndefined();
+    expect(question.contextSentence).toBe(blankSentence(wordOfBank(question.wordId)));
+    expect(question.contextSentence).not.toContain('会う');
     expect(question.options.filter((option) => option === question.answer)).toHaveLength(1);
-    const meetClue = meaningText(FULL_BANK.find((word) => word.word === '会う')!, 'zh');
-    const matchClue = meaningText(FULL_BANK.find((word) => word.word === '合う')!, 'zh');
-    expect(meetClue).not.toBe(matchClue);
-    if (question.options.includes('合う')) expect(matchClue).not.toBe(question.clue);
+    const match = kanjiQuestionOf('合う');
+    expect(match.contextSentence).not.toBe(question.contextSentence);
+    expect(match.contextSentence).not.toContain('合う');
   });
 
   it('真實題庫的 かわ：英文釋義同為 river 的 川 不會與 河 同時出現', () => {
     const question = kanjiQuestionOf('河');
     expect(question.prompt).toBe('かわ');
     expect(question.answer).toBe('河');
-    expect(question.clue).toBe('河');
+    expect(question.clue).toBeUndefined();
+    expect(question.contextSentence).toContain('（　）');
     expect(question.options).not.toContain('川');
   });
 
@@ -300,13 +305,14 @@ describe('假名→漢字（kanjiReverse）：同音異義防雙胞胎', () => {
     expect(options).not.toContain('川');
   });
 
-  it('英文模式在假名下方輸出「Clue: to meet」且零中文殘留', () => {
+  it('英文模式輸出「Context clue」與挖空例句，且零中文殘留', () => {
     const html = renderToStaticMarkup(React.createElement(QuestionCard, {
       t: (key: string, vars?: Record<string, string | number>) => vocabRpgT('en', key, vars),
       question: kanjiQuestionOf('会う', 'en'),
     }));
-    expect(html).toContain('Clue: to meet');
-    expect(html).toContain('vrpg-clue-badge');
+    expect(html).toContain('Context clue');
+    expect(html).toContain('（　）');
+    expect(html).not.toContain('Clue: to meet');
     expect(HAN.test(visibleText(html))).toBe(false);
   });
 });

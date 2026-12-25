@@ -14,8 +14,10 @@ import type { VrpgT } from './text';
 import { isBlindTestStage } from '../../utils/vocabRpg/equipment';
 import { computeStageReward, splitRetreatReward } from '../../utils/vocabRpg/rewards';
 import { reviveCost } from '../../utils/vocabRpg/battleEngine';
+import { buildRevealRows, type VocabRevealRowKey } from '../../features/vocabRpg/engine/answerReveal';
 import type { CharacterAppearance } from '../../types';
 import type {
+  VocabGlossaryEntry,
   VocabQuestion,
   VocabRpgBattleSetup,
   VocabRpgStageDef,
@@ -25,6 +27,17 @@ import type { VocabRpgBattleOutcome } from '../../features/vocabRpg/engine/battl
 
 /** 戰鬥結果契約由結算 reducer 定義，UI 端沿用同一個型別。 */
 export type BattleOutcome = VocabRpgBattleOutcome;
+
+/** 解析卡片的列標題；答對與答錯共用同一組完整解析。 */
+const REVEAL_LABEL_KEY: Record<VocabRevealRowKey, string> = {
+  answer: 'vrpg.battle.answerReveal',
+  reading: 'vrpg.battle.readingLabel',
+  meaning: 'vrpg.battle.meaningLabel',
+  example: 'vrpg.battle.exampleLabel',
+  exampleTranslation: 'vrpg.battle.exampleTranslationLabel',
+};
+
+const JAPANESE_REVEAL_KEYS: ReadonlySet<VocabRevealRowKey> = new Set(['answer', 'example']);
 
 export interface BattleViewProps {
   t: VrpgT;
@@ -37,8 +50,8 @@ export interface BattleViewProps {
   gaugeVariant: WeaponVisualVariant;
   gold: number;
   daifukuCount: number;
-  /** wordId → 讀音、釋義與例句（只在答錯後的解析抽屜顯示）。 */
-  glossary: Record<string, { reading: string; meaning: string; example?: string }>;
+  /** wordId → 讀音、釋義與例句（只在答題後的解析抽屜顯示）。 */
+  glossary: Record<string, VocabGlossaryEntry>;
   /** 振假名放大鏡是否生效；神域盲測關卡由頁面先算成 false。 */
   showFurigana?: boolean;
   onSpendGold: (amount: number) => boolean;
@@ -314,14 +327,11 @@ export const BattleView: React.FC<BattleViewProps> = ({
           t={t}
           title={feedback.correct ? t('vrpg.battle.correct') : t('vrpg.battle.wrong')}
           description={feedback.resolution?.substituteConsumed ? t('vrpg.battle.substituteUsed') : undefined}
-          stats={(feedback.correct ? [
-            { label: t('vrpg.battle.answerReveal'), value: question?.answer ?? '' },
-          ] : [
-            { label: t('vrpg.battle.answerReveal'), value: question?.answer ?? '' },
-            { label: t('vrpg.battle.readingLabel'), value: glossaryEntry?.reading ?? '' },
-            { label: t('vrpg.battle.meaningLabel'), value: glossaryEntry?.meaning ?? '' },
-            { label: t('vrpg.battle.exampleLabel'), value: glossaryEntry?.example ?? '' },
-          ]).filter((stat) => stat.value.length > 0)}
+          reveal={buildRevealRows(question?.answer ?? '', glossaryEntry).map((row) => ({
+            label: t(REVEAL_LABEL_KEY[row.key]),
+            value: row.value,
+            japanese: JAPANESE_REVEAL_KEYS.has(row.key),
+          }))}
           actions={[{ label: t('vrpg.battle.next'), onClick: battle.next, variant: 'primary' }]}
         />
       ) : null}

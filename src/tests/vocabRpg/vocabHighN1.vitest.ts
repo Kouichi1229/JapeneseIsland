@@ -147,7 +147,9 @@ describe('N1 出題品質', () => {
       expect(question.kind).toBe('kanji_reverse');
       expect(question.timeLimitMs).toBe(7000);
       expect(question.prompt).toMatch(KANA_ONLY);
-      expect(question.clue, question.prompt).toBeTruthy();
+      expect(question.clue, question.prompt).toBeUndefined();
+      expect(question.contextSentence, question.prompt).toContain('（　）');
+      expect(question.contextSentence, question.prompt).not.toContain(question.answer);
       const answer = VOCAB_HIGH_N1.find((word) => word.id === question.wordId)!;
       const traps = question.options.filter((option) => option !== question.answer
         && VOCAB_HIGH_N1.some((word) => word.word === option && word.reading === answer.reading));
