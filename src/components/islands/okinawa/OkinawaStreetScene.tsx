@@ -10,11 +10,12 @@ import { OKINAWA_SCENE_LAYOUT } from '../../../data/okinawaSceneLayout';
 import type { CharacterAppearance } from '../../../types';
 import type { ActiveLocale } from '../../../i18n/types';
 import { playVillagerBlip } from '../../../utils/soundEffects';
-import { Hibiscus, OkinawaAwning, OkinawaHouse, PalmTree, ShisaWorkbench, SobaStand, SouvenirStall, StarSandSpot } from './okinawaModels';
+import { Hibiscus, OkinawaAwning, OkinawaHouse, PalmTree, ShisaWorkbench, SobaStand, SouvenirStall } from './okinawaModels';
 import { CustomsBooth, FloatingBase, LaundryLine, Noren, Postbox, SignBoard, UtilityPole, Wire, YuiRailStation } from './okinawaStreetModels';
 import PlayerRig from './okinawaPlayerRig';
 import { CoastalWalkway } from './okinawaCoastalPath';
-import { ShisaGuardianPair } from '../../world/scenes/okinawa/ShisaStatue';
+import { ShisaGatePair } from '../../world/scenes/okinawa/ShisaGate';
+import { TaketomiCoastalBeach } from '../../world/scenes/okinawa/landmarks/taketomi/coastalBeach';
 import { SenagaTerraceLandmark } from '../../world/scenes/okinawa/landmarks/senagaTerrace';
 import { SENAGA_TERRACE } from '../../../features/okinawa/engine/okinawaWalkSurface';
 import { getOkinawaCopy } from './okinawaCopy';
@@ -84,8 +85,7 @@ function RouteLandmarks() {
     <SobaStand position={layout.sobaStand} rotation={facing(at('restaurant'), layout.sobaStand)} />
     <SouvenirStall position={layout.souvenirStall} rotation={facing(at('shopping'), layout.souvenirStall)} />
     <ShisaWorkbench position={layout.shisaWorkbench} rotation={facing(at('directions'), layout.shisaWorkbench)} />
-    <ShisaGuardianPair position={layout.shisaPair} rotation={facing(at('directions'), layout.shisaWorkbench)} scale={0.72} />
-    <StarSandSpot position={layout.starSandSpot} />
+    <TaketomiCoastalBeach />
     <SenagaTerraceLandmark position={[SENAGA_TERRACE.x, 0, SENAGA_TERRACE.z]} />
 
     <SignBoard position={layout.shoppingSign} text="国際通り" />
@@ -150,8 +150,8 @@ export default function OkinawaStreetScene({
     <RouteLandmarks />
     <RouteDecor />
 
-    {/* 學習沙盒入口：成對守護石獅子，左閉口招福、右張口驅邪 */}
-    <ShisaGuardianPair position={[0, 0, 7.0]} rotation={Math.PI} scale={0.95} spacing={2.6} />
+    {/* 學習沙盒入口：僅此一對門柱石獅子鎮守，左閉口「吽」招福、右張口「阿」驅邪 */}
+    <ShisaGatePair position={[0, 0, 7.0]} rotation={Math.PI} scale={0.95} spacing={3.0} />
 
     {OKINAWA_LEVELS.filter((level) => level.implemented).map((level) => (
       <NpcFigure key={level.id} level={level} near={nearLevelId === level.id} locale={locale} />

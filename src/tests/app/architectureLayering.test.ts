@@ -302,3 +302,50 @@ describe('沖繩瀨長島露台分層守則', () => {
     assert.ok(/from\s+['"][^'"]*features\/okinawa\/engine\/okinawaWalkSurface['"]/.test(code));
   });
 });
+
+/** 沖繩石獅子門柱與竹富島星砂海灘重製：本次動到的檔案。 */
+const OKINAWA_SHISA_BEACH_FILES = [
+  'src/components/world/scenes/okinawa/ShisaGate.tsx',
+  'src/components/world/scenes/okinawa/landmarks/tsuboya.tsx',
+  'src/components/world/scenes/okinawa/landmarks/taketomiBeach.tsx',
+  'src/components/islands/okinawa/OkinawaStreetScene.tsx',
+  'src/components/islands/okinawa/okinawaModels.tsx',
+  'src/components/islands/okinawa/okinawaCoastalPath.tsx',
+  'src/features/okinawa/engine/okinawaCoast.ts',
+  'src/data/okinawaSceneLayout.ts',
+  'src/tests/okinawa/okinawaCoast.test.ts',
+];
+
+/** 竹富島海灘零件資料夾：裡面每個檔案都必須 < 400 行。 */
+const OKINAWA_SHISA_BEACH_DIRS = [
+  'src/components/world/scenes/okinawa/landmarks/taketomi',
+];
+
+describe('沖繩石獅子門柱與竹富島沙灘分層守則', () => {
+  it('本次動到的檔案與新增模組全部在 400 行以內', () => {
+    const dirFiles = OKINAWA_SHISA_BEACH_DIRS.flatMap((dir) => walk(join(ROOT, dir))
+      .filter((path) => /\.(ts|tsx)$/.test(path))
+      .map((path) => relative(ROOT, path)));
+    const over = [...new Set([...OKINAWA_SHISA_BEACH_FILES, ...dirFiles])]
+      .map((path) => ({ path, lines: lineCount(path) }))
+      .filter((entry) => entry.lines > 400);
+    assert.deepEqual(over, []);
+  });
+
+  it('沙灘幾何純計算留在 features/okinawa/engine，不引入 three 或 React', () => {
+    const code = stripComments(readFileSync(join(ROOT, 'src/features/okinawa/engine/okinawaCoast.ts'), 'utf8'));
+    assert.equal(/from\s+['"]three['"]|from\s+['"]react['"]|from\s+['"]@react-three/.test(code), false);
+    assert.equal(/localStorage/.test(code), false);
+  });
+
+  it('沙灘場景只透過 features 的常數取得扇區角度，不自己硬寫半徑', () => {
+    const code = stripComments(readFileSync(join(ROOT, 'src/components/world/scenes/okinawa/landmarks/taketomi/coastalBeach.tsx'), 'utf8'));
+    assert.ok(/from\s+['"][^'"]*features\/okinawa\/engine\/okinawaCoast['"]/.test(code));
+  });
+
+  it('海堤護欄的缺口判斷只在 features 定義一次，場景不重複實作', () => {
+    const coastPath = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/okinawaCoastalPath.tsx'), 'utf8'));
+    assert.ok(/from\s+['"][^'"]*features\/okinawa\/engine\/okinawaCoast['"]/.test(coastPath));
+    assert.equal(/TERRACE_ARC_FROM|function inTerraceGap/.test(coastPath), false);
+  });
+});

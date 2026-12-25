@@ -1,9 +1,8 @@
 'use client';
 
-import * as THREE from 'three';
-import { ShisaGuardianPair, ShisaStatue } from '../ShisaStatue';
+import { ShisaGatePair } from '../ShisaGate';
 
-/** 壺屋通・石獅子工房：陶藝窯爐、展示架與多尊精緻石獅子。 */
+/** 壺屋通・陶藝工房：窯爐、やちむん展示架，以及鎮守入口的成對門柱石獅子。 */
 export function TsuboyaWorkshopLandmark() {
   return <group>
     <mesh position={[0, 0.05, 0]} receiveShadow>
@@ -35,7 +34,7 @@ export function TsuboyaWorkshopLandmark() {
       </mesh>
     </group>
 
-    {/* 展示架 */}
+    {/* やちむん展示架：只擺陶器，石獅子全部退到入口門柱上 */}
     <group position={[0.62, 0.05, -0.15]}>
       <mesh position={[0, 0.62, 0]} castShadow receiveShadow>
         <boxGeometry args={[1.0, 0.08, 0.42]} />
@@ -49,17 +48,25 @@ export function TsuboyaWorkshopLandmark() {
         <boxGeometry args={[0.06, 0.6, 0.06]} />
         <meshStandardMaterial color="#5a3a24" roughness={0.9} />
       </mesh>)}
-      <ShisaGuardianPair position={[0, 0.66, 0]} scale={0.42} spacing={0.5} />
-      <ShisaStatue variant="open" position={[-0.3, 0.33, 0]} scale={0.3} rotation={0.3} bodyColor="#d8c7ac" />
-      <ShisaStatue variant="closed" position={[0.06, 0.33, 0.02]} scale={0.26} rotation={-0.25} bodyColor="#c85a32" />
+
+      {[-0.32, 0.02, 0.34].map((dx, index) => <group key={`jar-${dx}`} position={[dx, 0.645, 0]}>
+        <mesh position={[0, 0.1, 0]} castShadow>
+          <sphereGeometry args={[0.085 - index * 0.008, 12, 10]} />
+          <meshStandardMaterial color={index % 2 ? '#a9552f' : '#5c6f7a'} roughness={0.7} />
+        </mesh>
+        <mesh position={[0, 0.19, 0]} castShadow>
+          <cylinderGeometry args={[0.032, 0.045, 0.07, 10]} />
+          <meshStandardMaterial color={index % 2 ? '#8f4526' : '#4a5b66'} roughness={0.7} />
+        </mesh>
+      </group>)}
+
+      {[-0.3, 0, 0.3].map((dx, index) => <mesh key={`bowl-${dx}`} position={[dx, 0.36, 0]} castShadow>
+        <cylinderGeometry args={[0.085, 0.055, 0.06, 14]} />
+        <meshStandardMaterial color={index % 2 ? '#e8dcc0' : '#7f8f74'} roughness={0.6} />
+      </mesh>)}
     </group>
 
-    <mesh position={[1.1, 0.2, 0.62]} rotation={[0, -0.4, 0]}>
-      <planeGeometry args={[0.34, 0.72]} />
-      <meshStandardMaterial color="#2b5b84" roughness={0.9} side={THREE.DoubleSide} />
-    </mesh>
-
-    {/* 工房門口：成對守護石獅子，左閉口招福、右張口驅邪 */}
-    <ShisaGuardianPair position={[0.55, 0, 1.02]} rotation={0.12} scale={0.62} spacing={1.1} />
+    {/* 工房門口：僅保留這一對門柱石獅子，左閉口招福、右張口驅邪 */}
+    <ShisaGatePair position={[0.42, 0, 0.68]} rotation={0.1} scale={0.62} spacing={2.5} statueScale={0.7} />
   </group>;
 }
