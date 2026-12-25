@@ -5,7 +5,7 @@
  * `rewardKeepsake` 指定的定情信物，由 `features/love/selectors/keepsakes.ts`
  * 寫進 `jli-love-island` 的 `unlockedKeepsakes`。
  */
-import type { LoveEmotion, LoveNpcId, LoveTimeOfDay } from '../../../features/love/types';
+import type { LoveEmotion, LoveNpcId, LoveTimeOfDay } from '../types';
 
 export type LoveHeartEventLine = {
   id: string;

@@ -8,9 +8,13 @@
  * 所有函式皆可注入 storage，方便在 node 環境以記憶體儲存體做單元測試。
  */
 
-import { attachVocabRpgState, splitVocabRpgState, writeVocabRpgState } from '../../../utils/vocabRpg/saveCodeAdapter';
-import type { VocabRpgStorageLike } from '../../../utils/vocabRpg/adminLock';
-import type { VocabRpgSaveData } from '../../../utils/vocabRpg/types';
+import {
+  attachVocabRpgState,
+  splitVocabRpgState,
+  writeVocabRpgState,
+} from '../../vocabRpg/persistence/saveCodeAdapter';
+import type { VocabRpgStorageLike } from '../../vocabRpg/persistence/adminLock';
+import type { VocabRpgSaveData } from '../../vocabRpg/types';
 import { attachCultureState, splitCultureState, writeCultureState } from '../../culture/adapters/saveCodeAdapter';
 import type { CultureStorageLike } from '../../culture/persistence/cultureStorage';
 import type { CultureProgress } from '../../culture/types';

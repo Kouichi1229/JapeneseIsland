@@ -2,30 +2,29 @@
 
 import { useEffect, useState } from 'react';
 import { GameIcon } from '../ui/GameIcons';
+import {
+  SITE_THEME_DEFAULT,
+  applySiteTheme,
+  readSiteTheme,
+  writeSiteTheme,
+  type SiteTheme,
+} from '../../features/theme/persistence/siteThemeStorage';
 
-export type SiteTheme = 'milk-tea' | 'night-sea';
+export type { SiteTheme };
 
 export default function ThemeSwitcher() {
-  const [theme, setTheme] = useState<SiteTheme>('milk-tea');
+  const [theme, setTheme] = useState<SiteTheme>(SITE_THEME_DEFAULT);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('jli-site-theme') as SiteTheme | null;
-      const initial: SiteTheme = saved === 'night-sea' ? 'night-sea' : 'milk-tea';
-      setTheme(initial);
-      document.documentElement.dataset.theme = initial;
-    } catch {
-      document.documentElement.dataset.theme = 'milk-tea';
-    }
+    const initial = readSiteTheme();
+    setTheme(initial);
+    applySiteTheme(initial, false);
   }, []);
 
   const choose = (next: SiteTheme) => {
     setTheme(next);
-    document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem('jli-site-theme', next);
-    } catch { /* ignore */ }
-    window.dispatchEvent(new CustomEvent('jli-theme-change', { detail: next }));
+    writeSiteTheme(next);
+    applySiteTheme(next);
   };
 
   return (

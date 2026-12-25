@@ -12,7 +12,7 @@ import { loveFirstMeetingFor } from './firstMeetings';
 import { LOVE_GIFT_PLAIN_REPLY, LOVE_GIFT_PREFERENCES } from './gifts';
 import { LOVE_BUBBLE_GREETINGS, LOVE_NPC_BUBBLE_QUOTES } from './loveNpcQuotes';
 import { LOVE_NPCS } from './npcs';
-import type { LoveNpcId } from '../../features/love/types';
+import type { LoveNpcId } from './types';
 
 /** 預錄檔無法即時替換玩家稱呼，統一以名片預設值錄製。 */
 export const LOVE_VOICE_PLAYER_NAME = '旅人さん';

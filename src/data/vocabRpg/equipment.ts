@@ -1,4 +1,4 @@
-import type { VocabRpgItemDef, VocabRpgItemId } from '../../utils/vocabRpg/types';
+import type { VocabRpgItemDef, VocabRpgItemId } from './types';
 
 /**
  * RPG 專屬裝備庫（PRD 4.1～4.3）。僅限單字冒險島內生效，價格以全站旅行金幣計價。

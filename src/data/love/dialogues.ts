@@ -5,7 +5,7 @@
  * 中英雙語提示與反應台詞，以及簡短日文語氣解析。標記 `natural: false`
  * 的選項會被對話框收進網站既有的錯題複習本。
  */
-import type { LoveEmotion, LoveNpcId } from '../../features/love/types';
+import type { LoveEmotion, LoveNpcId } from './types';
 
 export type LoveScenarioLevel = 'N5' | 'N4' | 'N3' | 'N2';
 

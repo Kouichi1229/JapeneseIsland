@@ -4,7 +4,7 @@
  * 預錄 MP3 尚未生成時，Web Speech API 會依 `pitch` / `rate` 模擬各角色氣質；
  * 官方利用規約要求顯示的 Credit 也集中在這裡，供 HUD 與命名卡共用。
  */
-import type { LoveNpcId } from '../../features/love/types';
+import type { LoveNpcId } from './types';
 
 export type LoveVoiceProfile = {
   npcId: LoveNpcId;

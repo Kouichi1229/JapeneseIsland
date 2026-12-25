@@ -6,7 +6,7 @@
  * `jli-character`／`jli-progress` 的外觀欄位 `equippedKeepsake`。
  * 3D 程序化模型在 `components/world/keepsakeModels.tsx`，本檔不碰 Three.js。
  */
-import type { LoveNpcId } from '../../features/love/types';
+import type { LoveNpcId } from './types';
 
 /** 信物在角色身上的掛載位置。 */
 export type LoveKeepsakeSlot = 'head' | 'hair' | 'waist-right' | 'waist-left' | 'neck' | 'chest';

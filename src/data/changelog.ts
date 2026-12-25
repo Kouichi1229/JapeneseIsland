@@ -1,4 +1,4 @@
-import type { GameIconName } from "@/components/ui/GameIcons";
+import type { GameIconName } from "@/types/icons";
 
 export type ChangelogLink = {
   /** 按鈕前的項目名稱，例如「日本地理觀光島」。 */

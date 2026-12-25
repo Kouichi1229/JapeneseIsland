@@ -16,6 +16,14 @@ import {
   subscribeAudioDuck,
 } from '../../features/audio/context/audioDucking';
 import {
+  readBgmEnabled,
+  readBgmVolume,
+  readSfxEnabled,
+  writeBgmEnabled,
+  writeBgmVolume,
+  writeSfxEnabled,
+} from '../../features/audio/persistence/audioPreferencesStorage';
+import {
   BGM_BASE_VOLUME,
   BgmContext,
   type BgmContextValue,
@@ -39,9 +47,6 @@ const TRACKS: Record<BgmScene, string> = {
 };
 
 const FALLBACK_TRACK = TRACKS.islands;
-const BGM_STORAGE_KEY = 'jli-bgm-on';
-const SFX_STORAGE_KEY = 'jli-sfx-on';
-const BGM_VOLUME_STORAGE_KEY = 'jli-bgm-volume-v2';
 const BASE_VOLUME = BGM_BASE_VOLUME;
 const FADE_IN = 800;
 const FADE_OUT = 800;
@@ -56,24 +61,6 @@ const RESTORE_FADE_MS = 600;
 const SILENT_KEEPALIVE_SRC =
   'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
 const KEEPALIVE_VOLUME = 0.0001;
-
-function readStoredFlag(key: string, fallback: boolean) {
-  try {
-    const stored = localStorage.getItem(key);
-    return stored === null ? fallback : stored === '1';
-  } catch {
-    return fallback;
-  }
-}
-
-function readStoredVolume() {
-  try {
-    const stored = Number(localStorage.getItem(BGM_VOLUME_STORAGE_KEY));
-    return Number.isFinite(stored) && stored > 0 && stored <= 1 ? stored : BASE_VOLUME;
-  } catch {
-    return BASE_VOLUME;
-  }
-}
 
 export function BgmProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -106,39 +93,27 @@ export function BgmProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const storedBgm = readStoredFlag(BGM_STORAGE_KEY, true);
-    const storedSfx = readStoredFlag(SFX_STORAGE_KEY, true);
+    const storedBgm = readBgmEnabled(true);
+    const storedSfx = readSfxEnabled(true);
     setBgmOn(storedBgm);
     setSfxOn(storedSfx);
-    setBgmVolume(readStoredVolume());
+    setBgmVolume(readBgmVolume(BASE_VOLUME));
     setSoundEnabled(storedSfx);
   }, []);
 
   useEffect(() => subscribeAudioDuck(setAudioDucked), []);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(BGM_VOLUME_STORAGE_KEY, String(bgmVolume));
-    } catch {
-      /* ignore quota errors */
-    }
+    writeBgmVolume(bgmVolume);
   }, [bgmVolume]);
 
   useEffect(() => {
     setSoundEnabled(sfxOn);
-    try {
-      localStorage.setItem(SFX_STORAGE_KEY, sfxOn ? '1' : '0');
-    } catch {
-      /* ignore quota errors */
-    }
+    writeSfxEnabled(sfxOn);
   }, [sfxOn]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(BGM_STORAGE_KEY, bgmOn ? '1' : '0');
-    } catch {
-      /* ignore quota errors */
-    }
+    writeBgmEnabled(bgmOn);
   }, [bgmOn]);
 
   useEffect(() => {

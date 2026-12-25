@@ -8,7 +8,7 @@
  * `features/love/selectors/loveDailyChats.ts`。
  * 角色資料分檔放在 `data/love/dailyChats/`，避免單檔超過 400 行。
  */
-import type { LoveEmotion, LoveIntimacyLevel, LoveNpcId } from '../../features/love/types';
+import type { LoveEmotion, LoveIntimacyLevel, LoveNpcId } from './types';
 import { HARU_DAILY_CHATS } from './dailyChats/haru';
 import { MOMO_DAILY_CHATS } from './dailyChats/momo';
 import { REN_DAILY_CHATS } from './dailyChats/ren';

@@ -34,7 +34,7 @@ import { useMobileViewport } from '../../hooks/useMobileViewport';
 import { GameIcon } from '../ui/GameIcons';
 import PreviewStage from './wardrobe/PreviewStage';
 import { CosmeticCard, EyeStyleThumb, MouthStyleThumb } from './wardrobe/cosmeticCards';
-import { STAGE_THEMES, readStageTheme, writeStageTheme, type StageThemeId } from './wardrobe/stageThemes';
+import { STAGE_THEMES, readStageTheme, writeStageTheme, type StageThemeId } from '../../features/wardrobe/stageThemes';
 import SaveCodePanel from './wardrobe/SaveCodePanel';
 import { useI18n } from '../../i18n';
 

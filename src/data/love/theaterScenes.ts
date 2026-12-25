@@ -6,7 +6,7 @@
  * `getLoveGroundHeight` 現場計算後整組平移，因此不會浮空也不會陷地。
  * 幾何與材質的建立／釋放放在 components/world/love/theater/。
  */
-import type { LoveNpcId } from '../../features/love/types';
+import type { LoveNpcId } from './types';
 
 export type LoveTheaterSceneKind = 'flower-gazebo' | 'wind-chime-workshop';
 
