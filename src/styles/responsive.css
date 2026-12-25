@@ -3659,3 +3659,27 @@
   .paper-plane-stack .verb-dojo-clear-retry{padding:8px 14px;font-size:.76rem}
   .paper-plane-stack .verb-dojo-clear-close{top:6px;right:8px;width:28px;height:28px;font-size:13px}
 }
+
+/* 今日漂流瓶：手機一屏（專屬 class，不影響其他 daily-modal） */
+@media(max-width:767px){
+  .drift-bottle-modal{max-height:calc(100dvh - 24px)!important;overflow:hidden;padding:14px 16px calc(12px + env(safe-area-inset-bottom))}
+  .drift-bottle-modal .eyebrow{margin:0;font-size:11px}
+  .drift-bottle-modal h2{margin:2px 36px 8px 0;font-size:18px}
+  .drift-bottle-modal .daily-prompt{margin:0 0 10px;font-size:15px;line-height:1.5}
+  .drift-bottle-modal .daily-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .drift-bottle-modal .daily-option{min-height:44px;padding:8px 10px;font-size:15px}
+  .drift-bottle-modal .daily-feedback{margin:10px 0 0;padding:8px 10px;font-size:14px;line-height:1.45}
+  .drift-bottle-modal .daily-reward-note{margin:8px 0 0;font-size:11px;line-height:1.4}
+}
+@media(orientation:landscape) and (max-height:540px){
+  .daily-modal-backdrop:has(.drift-bottle-modal){padding:8px}
+  .drift-bottle-modal{width:min(820px,calc(100vw - 16px));max-width:calc(100vw - 16px);height:calc(100dvh - 16px);max-height:calc(100dvh - 16px)!important;overflow:hidden;padding:12px 18px;display:grid;grid-template-columns:1.05fr .95fr;grid-template-rows:auto auto minmax(0,1fr) auto auto;column-gap:18px;align-content:start}
+  .drift-bottle-modal .eyebrow{grid-column:1/-1;margin:0;font-size:11px}
+  .drift-bottle-modal h2{grid-column:1/-1;margin:2px 40px 6px 0;font-size:19px}
+  .drift-bottle-modal .daily-prompt{margin:0;font-size:15px;line-height:1.5;align-self:center}
+  .drift-bottle-modal .daily-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-self:center}
+  .drift-bottle-modal .daily-option{min-height:48px;padding:8px 10px;font-size:16px}
+  .drift-bottle-modal .daily-feedback{grid-column:1/-1;margin:8px 0 0;padding:7px 10px;font-size:14px;line-height:1.4}
+  .drift-bottle-modal .daily-reward-note{grid-column:1/-1;margin:6px 0 0;font-size:11px;line-height:1.35}
+  .drift-bottle-modal .daily-modal-close{top:4px;right:8px}
+}
