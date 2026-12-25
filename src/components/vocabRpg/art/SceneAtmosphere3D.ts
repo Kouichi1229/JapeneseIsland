@@ -38,9 +38,12 @@ const FRAGMENT_SHADER = `
   }
 `;
 
-/** 包住整個場景的漸層天空球，取代死灰單色背景。 */
-export function createGradientSky(theme: VocabRpgTheme, radius = 28): THREE.Mesh {
-  const palette = SKY_PALETTE[theme];
+/**
+ * 包住整個場景的漸層天空球，取代死灰單色背景。
+ * `paletteOverride` 讓章節浮空島（秋暮、神域）使用自己的天空色，不必改動主題字典。
+ */
+export function createGradientSky(theme: VocabRpgTheme, radius = 28, paletteOverride?: SkyPalette): THREE.Mesh {
+  const palette = paletteOverride ?? SKY_PALETTE[theme];
   const material = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
@@ -58,8 +61,8 @@ export function createGradientSky(theme: VocabRpgTheme, radius = 28): THREE.Mesh
   return sky;
 }
 
-/** 依主題建立指數霧，替戰鬥與茶屋補上柔和景深。 */
-export function createDepthFog(theme: VocabRpgTheme): THREE.FogExp2 {
-  const palette = SKY_PALETTE[theme];
+/** 依主題建立指數霧，替戰鬥與茶屋補上柔和景深；章節島可傳入專屬調色盤。 */
+export function createDepthFog(theme: VocabRpgTheme, paletteOverride?: SkyPalette): THREE.FogExp2 {
+  const palette = paletteOverride ?? SKY_PALETTE[theme];
   return new THREE.FogExp2(palette.fog, palette.fogDensity);
 }

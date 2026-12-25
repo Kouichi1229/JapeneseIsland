@@ -8,12 +8,9 @@ import { useMobileViewport } from '../../hooks/useMobileViewport';
 import IslandCanvas from '../world/shared/IslandCanvas';
 import { createIslandHero3D, frameIslandCamera } from './art/IslandHero3D';
 import { createDepthFog } from './art/SceneAtmosphere3D';
+import { chapterIslandThemeOf } from './art/islandHero/chapterIslandThemes';
+import { CHAPTER_1_ID } from '../../data/vocabRpg/constants';
 import type { VocabRpgTheme } from '../../utils/vocabRpg/types';
-
-const BACKGROUND: Record<VocabRpgTheme, string> = {
-  'milk-tea': '#FDF6E3',
-  'night-sea': '#0F172A',
-};
 
 function HeroCameraRig() {
   const camera = useThree((state) => state.camera);
@@ -23,8 +20,8 @@ function HeroCameraRig() {
   return null;
 }
 
-function HeroScene({ theme, mobile }: { theme: VocabRpgTheme; mobile: boolean }) {
-  const rig = useMemo(() => createIslandHero3D(theme, mobile), [mobile, theme]);
+function HeroScene({ theme, mobile, chapterId }: { theme: VocabRpgTheme; mobile: boolean; chapterId: string }) {
+  const rig = useMemo(() => createIslandHero3D(theme, mobile, chapterId), [chapterId, mobile, theme]);
   useFrame(({ clock }) => rig.update(clock.elapsedTime));
   useEffect(() => () => {
     rig.root.traverse((object) => {
@@ -38,11 +35,19 @@ function HeroScene({ theme, mobile }: { theme: VocabRpgTheme; mobile: boolean })
   return <primitive object={rig.root} />;
 }
 
+export interface IslandOverviewCanvasProps {
+  theme: VocabRpgTheme;
+  /** 目前選取的章節；三章各自對應不同島型、天空與打光。 */
+  chapterId?: string;
+}
+
 /** 章節地圖的 3D 單字冒險島浮空島全景（純程式碼幾何，無外部模型）。 */
-export default function IslandOverviewCanvas({ theme }: { theme: VocabRpgTheme }) {
-  const isNight = theme === 'night-sea';
+export default function IslandOverviewCanvas({ theme, chapterId = CHAPTER_1_ID }: IslandOverviewCanvasProps) {
   const mobile = useMobileViewport();
-  const fog = useMemo(() => createDepthFog(theme), [theme]);
+  const themeDef = useMemo(() => chapterIslandThemeOf(chapterId), [chapterId]);
+  const sky = themeDef.sky[theme];
+  const light = themeDef.lighting[theme];
+  const fog = useMemo(() => createDepthFog(theme, sky), [sky, theme]);
   return (
     <IslandCanvas
       profile="rpg"
@@ -52,15 +57,15 @@ export default function IslandOverviewCanvas({ theme }: { theme: VocabRpgTheme }
       placeholderClassName="vrpg-canvas-placeholder"
       camera={{ position: [0, 3.4, 8.6], fov: 43 }}
     >
-      <color attach="background" args={[BACKGROUND[theme]]} />
+      <color attach="background" args={[light.background]} />
       <primitive object={fog} attach="fog" />
-      <hemisphereLight args={['#BFDBFE', isNight ? '#1E1B4B' : '#FDE68A', isNight ? 0.55 : 0.75]} />
-      <ambientLight intensity={isNight ? 0.35 : 0.45} color="#BFDBFE" />
+      <hemisphereLight args={[light.hemisphereSky, light.hemisphereGround, light.hemisphereIntensity]} />
+      <ambientLight intensity={light.ambientIntensity} color={light.ambientColor} />
       <directionalLight
         castShadow
         position={[5, 7, 6]}
-        intensity={isNight ? 0.8 : 1.25}
-        color="#FFF1D6"
+        intensity={light.keyIntensity}
+        color={light.keyColor}
         shadow-mapSize={[canvasShadowMapSize(mobile), canvasShadowMapSize(mobile)]}
         shadow-camera-left={-7}
         shadow-camera-right={7}
@@ -70,10 +75,10 @@ export default function IslandOverviewCanvas({ theme }: { theme: VocabRpgTheme }
         shadow-camera-far={28}
         shadow-bias={-0.0006}
       />
-      <directionalLight position={[-4, 2.5, -3]} intensity={isNight ? 0.5 : 0.35} color={isNight ? '#64DFDF' : '#BAE6FD'} />
+      <directionalLight position={[-4, 2.5, -3]} intensity={light.rimIntensity} color={light.rimColor} />
       <HeroCameraRig />
       <Suspense fallback={null}>
-        <HeroScene theme={theme} mobile={mobile} />
+        <HeroScene theme={theme} mobile={mobile} chapterId={chapterId} />
       </Suspense>
     </IslandCanvas>
   );

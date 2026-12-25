@@ -49,7 +49,8 @@ describe('單字冒險島雙語字典', () => {
 
   it('插值變數正確套用', () => {
     expect(vocabRpgT('zh', 'vrpg.battle.combo', { count: 4 })).toContain('4');
-    expect(vocabRpgT('en', 'vrpg.battle.stageProgress', { current: 3, total: 10 })).toBe('3 / 10');
+    expect(vocabRpgT('en', 'vrpg.battle.stageProgress', { current: 3, total: 10 })).toBe('Battle 3 / 10');
+    expect(vocabRpgT('zh', 'vrpg.battle.stageProgress', { current: 3, total: 10 })).toBe('第 3 / 10 戰');
     expect(vocabRpgT('en', 'vrpg.shop.buy', { price: 120 })).toContain('120');
   });
 

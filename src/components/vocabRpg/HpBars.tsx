@@ -38,8 +38,13 @@ export const HpBars: React.FC<HpBarsProps> = ({
       </div>
     </div>
     <div className="vrpg-hp enemy">
+      <div className="vrpg-enemy-plate">
+        <span className="vrpg-enemy-plate-rank" aria-hidden="true">{t('vrpg.battle.yokaiRank')}</span>
+        <span className="vrpg-enemy-plate-name font-serif font-extrabold tracking-wider">{enemyName}</span>
+        <span className="vrpg-enemy-plate-tag">{t('vrpg.battle.yokaiPlate')}</span>
+      </div>
       <div className="vrpg-hp-label">
-        <span>{enemyName}</span>
+        <span>{t('vrpg.battle.enemyHp')}</span>
         <span>{Math.max(0, enemyHp)} / {enemyMaxHp}</span>
       </div>
       <div className="vrpg-hp-track" role="progressbar" aria-valuenow={Math.max(0, enemyHp)} aria-valuemin={0} aria-valuemax={enemyMaxHp} aria-label={t('vrpg.battle.enemyHp')}>

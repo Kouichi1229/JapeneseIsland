@@ -43,9 +43,6 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({ t, question, remaini
     {question.pos ? (
       <p className="vrpg-clue-badge">{t(POS_KEY[question.pos])}</p>
     ) : null}
-    {question.clue ? (
-      <p className="vrpg-clue-badge">{t('vrpg.battle.clue', { clue: question.clue })}</p>
-    ) : null}
     {typeof remainingMs === 'number' ? (
       <p className="vrpg-question-sub" role="timer">{t('vrpg.battle.timeLeft', { sec: Math.ceil(remainingMs / 1000) })}</p>
     ) : null}

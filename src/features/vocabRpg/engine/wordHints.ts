@@ -21,6 +21,24 @@ export function maskTargetWord(sentence: string | undefined, word: string): stri
   return sentence.split(word).join(BLANK_MARK);
 }
 
+const HAN_CHAR = /[\u3400-\u9fff]/;
+
+/**
+ * 挖空後仍殘留正解漢字，代表例句裡的另一個詞（如「大学の学生」中的「大学」）
+ * 已經把答案的第一個字送出去了；這種線索必須丟棄，改用詞性標籤。
+ */
+export function blankedSentenceLeaksAnswer(masked: string, word: string): boolean {
+  const kanji = [...word].filter((char) => HAN_CHAR.test(char));
+  return kanji.some((char) => masked.includes(char));
+}
+
+/** 同音字辨析題的語境例句：挖空且保證不殘留任何正解漢字。 */
+export function contextBlankSentence(word: VocabRpgWord): string | null {
+  const masked = maskTargetWord(word.example?.ja, word.word);
+  if (!masked || blankedSentenceLeaksAnswer(masked, word.word)) return null;
+  return masked;
+}
+
 const INTRANSITIVE = /\bintransitive\b/i;
 const TRANSITIVE = /\btransitive\b/i;
 const ADVERB = /\badverb\b/i;
