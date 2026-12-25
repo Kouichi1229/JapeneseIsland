@@ -76,57 +76,96 @@ export function buildKotohaOmamori(accent: string, bodyHeight: number): Keepsake
   };
 }
 
-/** 🪶 銀羽書籤領結胸針：金屬銀羽＋精裝小書徽章＋緞帶領結，完整浮現在左胸外套表面。 */
+/**
+ * 🪶 銀羽書籤胸針：古典精裝書＋白銀羽毛筆，斜別在左胸前。
+ *
+ * 書本由金色封邊底片、深海軍藍封面、米白書頁厚度、金色書脊與酒紅書籤緞帶組成；
+ * 羽毛筆用細長金色羽軸貫穿中央，兩側對稱排列流線型橢圓羽瓣（珍珠白／亮銀交錯），
+ * 底端的金屬筆尖斜插進書頁之間。羽瓣是柔滑的橢圓球體而非尖銳角錐，
+ * 因此遠看就是一根清楚的羽毛書籤，不再是一堆灰色三角片。
+ */
 export function buildShionBrooch(accent: string, bodyHeight: number): KeepsakeBuild {
   const root = new THREE.Group();
-  const featherMat = keepsakeMaterial(accent, { roughness: 0.16, metalness: 0.94 });
-  const shaftMat = keepsakeMaterial('#f7f9fc', { roughness: 0.24, metalness: 0.84 });
-  const bookMat = keepsakeMaterial('#2f3d5c', { roughness: 0.42, metalness: 0.22 });
-  const goldMat = keepsakeMaterial('#d8b45c', { roughness: 0.28, metalness: 0.78, emissive: '#6a4f12', emissiveIntensity: 0.28 });
-  const ribbonMat = keepsakeMaterial('#8fa8d8', { roughness: 0.34, metalness: 0.52, emissive: '#26385c', emissiveIntensity: 0.22 });
+  const coverMat = keepsakeMaterial('#22304f', { roughness: 0.4, metalness: 0.34, emissive: '#0d1730', emissiveIntensity: 0.2 });
+  const wineMat = keepsakeMaterial('#6d2233', { roughness: 0.5, metalness: 0.2, emissive: '#3a0c16', emissiveIntensity: 0.18 });
+  const goldMat = keepsakeMaterial('#d8b45c', { roughness: 0.24, metalness: 0.82, emissive: '#6a4f12', emissiveIntensity: 0.3 });
+  const pageMat = keepsakeMaterial('#f7eeda', { roughness: 0.84 });
+  const pearlMat = keepsakeMaterial('#f8fbff', { roughness: 0.18, metalness: 0.58, emissive: '#93a9c4', emissiveIntensity: 0.14 });
+  const silverMat = keepsakeMaterial(accent, { roughness: 0.14, metalness: 0.9, emissive: '#8fa8c8', emissiveIntensity: 0.12 });
 
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0078, 0.005, 0.24, 6), shaftMat);
-  shaft.rotation.z = 0.38;
-  root.add(shaft);
-  for (let index = 0; index < 7; index += 1) {
-    const offset = index - 3;
-    const barb = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.115 - Math.abs(offset) * 0.012, 0.005), featherMat);
-    barb.position.set(0.026 + offset * 0.017, 0.058 - Math.abs(offset) * 0.026, 0);
-    barb.rotation.z = 0.38 - offset * 0.145;
-    root.add(barb);
-  }
-
-  const book = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.09, 0.02), bookMat);
-  book.position.set(-0.066, -0.05, 0.008);
-  book.rotation.z = -0.14;
+  // 立體精裝書：金邊底片 → 深藍封面 → 米白書頁 → 金色書脊，略微傾斜。
+  const book = new THREE.Group();
+  book.position.set(-0.072, -0.045, 0.004);
+  book.rotation.z = -0.16;
   root.add(book);
-  const pages = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.078, 0.008), goldMat);
-  pages.position.set(-0.06, -0.05, 0.014);
-  pages.rotation.z = -0.14;
-  root.add(pages);
-  const spine = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.09, 0.024), goldMat);
-  spine.position.set(-0.1, -0.05, 0.01);
-  spine.rotation.z = -0.14;
-  root.add(spine);
 
-  for (const side of [-1, 1] as const) {
-    const loop = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.062, 5), ribbonMat);
-    loop.position.set(side * 0.052, -0.098, 0.006);
-    loop.rotation.set(Math.PI * 0.5, 0, side * 1.05);
-    root.add(loop);
+  const gilt = new THREE.Mesh(new THREE.BoxGeometry(0.112, 0.12, 0.01), goldMat);
+  gilt.position.z = -0.008;
+  book.add(gilt);
+
+  const cover = new THREE.Mesh(new THREE.BoxGeometry(0.104, 0.112, 0.022), coverMat);
+  book.add(cover);
+
+  // 米白書頁：比封面往書口（+X）多露出一條紙張厚度。
+  const pages = new THREE.Mesh(new THREE.BoxGeometry(0.102, 0.104, 0.016), pageMat);
+  pages.position.set(0.008, 0, 0.002);
+  book.add(pages);
+
+  const spine = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.116, 0.028), goldMat);
+  spine.position.set(-0.052, 0, 0.002);
+  book.add(spine);
+
+  const inlay = new THREE.Mesh(new THREE.BoxGeometry(0.054, 0.05, 0.004), wineMat);
+  inlay.position.set(0.008, 0.012, 0.0125);
+  book.add(inlay);
+
+  // 酒紅書籤緞帶：從書頁下緣垂出來，補強「書籤」的識別度。
+  const ribbon = new THREE.Mesh(new THREE.BoxGeometry(0.013, 0.06, 0.003), wineMat);
+  ribbon.position.set(0.04, -0.075, 0.006);
+  ribbon.rotation.z = 0.1;
+  book.add(ribbon);
+
+  // 白銀羽毛筆：金色羽軸貫穿中央，筆尖斜插進書頁之間。
+  const feather = new THREE.Group();
+  feather.position.set(0.02, 0, 0.03);
+  feather.rotation.z = -0.46;
+  feather.rotation.x = -0.1;
+  root.add(feather);
+
+  const rachis = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.0028, 0.22, 8), goldMat);
+  rachis.position.y = 0.01;
+  feather.add(rachis);
+
+  const nib = new THREE.Mesh(new THREE.ConeGeometry(0.007, 0.026, 6), goldMat);
+  nib.position.y = -0.115;
+  nib.rotation.x = Math.PI;
+  feather.add(nib);
+
+  // 左右對稱的橢圓羽瓣：越往羽尖越短越薄，形成流線型羽毛輪廓。
+  const lobes = 7;
+  for (let index = 0; index < lobes; index += 1) {
+    const t = index / (lobes - 1);
+    const y = -0.075 + t * 0.19;
+    const span = 0.075 * (1 - t * 0.5);
+    const sweep = 0.64 - t * 0.4;
+    for (const side of [-1, 1] as const) {
+      const vane = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), index % 2 === 0 ? pearlMat : silverMat);
+      vane.scale.set(span * 0.5, 0.0115 * (1 - t * 0.28), 0.0072);
+      vane.position.set(side * (span * 0.44 + 0.003), y, 0);
+      vane.rotation.z = side === 1 ? sweep : Math.PI - sweep;
+      feather.add(vane);
+    }
   }
-  const ribbonKnot = new THREE.Mesh(new THREE.SphereGeometry(0.017, 8, 6), ribbonMat);
-  ribbonKnot.position.set(0, -0.098, 0.012);
-  root.add(ribbonKnot);
 
   // 1.5 倍：胸針不再需要貼齊衣料，Z 軸外推後整枚徽章浮在左胸外套外。
   root.scale.setScalar(bodyHeight * 0.6 * 1.5);
   return {
     root,
     update: (time) => {
-      root.rotation.z = Math.sin(time * 1.05) * 0.04;
-      featherMat.metalness = 0.86 + Math.sin(time * 1.6) * 0.08;
-      goldMat.emissiveIntensity = 0.2 + Math.sin(time * 2.2) * 0.14;
+      root.rotation.z = Math.sin(time * 0.9) * 0.035;
+      feather.rotation.y = Math.sin(time * 1.15) * 0.07;
+      goldMat.emissiveIntensity = 0.22 + Math.sin(time * 2.1) * 0.12;
+      silverMat.metalness = 0.84 + Math.sin(time * 1.7) * 0.08;
     },
   };
 }

@@ -46,7 +46,7 @@ describe("海風木棧道甲板：雙腳踩在木板表面，不陷進甲板", (
     assert.ok(LOVE_BOARDWALK_SURFACE_Y > LOVE_SAND_SURFACE_Y);
     assert.equal(
       Math.round((LOVE_BOARDWALK_SURFACE_Y - LOVE_SAND_SURFACE_Y) * 100) / 100,
-      0.58,
+      0.3,
     );
     assert.equal(isLoveBlocked(-37, 15), false);
   });

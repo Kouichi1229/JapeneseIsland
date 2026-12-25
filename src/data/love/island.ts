@@ -68,8 +68,18 @@ export const LOVE_STAGE_STAIR = {
 /** 紅結神社拜殿後方草坪：頂面與高地草皮同高（6.02m），外圍以木柵欄擋住斷崖。 */
 export const LOVE_SHRINE_LAWN = { minX: -19, maxX: 19, minZ: -50.4, maxZ: -43.9, y: 6.02 } as const;
 
-/** 左翼海岸沙灘平面頂面高度（LoveTerrain 的沙灘 mesh y = -0.28）。 */
-export const LOVE_SAND_SURFACE_Y = -0.28;
+/**
+ * 全島地形基準平面的頂面高度（LoveTerrain 最底層的地面 mesh）。
+ * 任何加蓋在基準平面上的地表（沙灘、木棧道、舞台鋪面）都必須高於這個值，
+ * 否則會被基準平面蓋住，出現「看得到的地表比碰撞高度還高」的陷腳穿模。
+ */
+export const LOVE_TERRAIN_PLANE_Y = -0.04;
+/**
+ * 左翼海岸沙灘平面頂面高度（LoveTerrain 的沙灘 mesh y）。
+ * 與 `getLoveGroundHeight` 回傳的沙灘高度是同一個常數，且高於基準平面，
+ * 玩家、跟隨寵物與 NPC 的鞋底才會完整踩在沙面上，不會陷進沙裡。
+ */
+export const LOVE_SAND_SURFACE_Y = 0;
 /** 海岸木棧道木板的頂面高度（box 中心 0.24、厚 0.12）。 */
 export const LOVE_BOARDWALK_SURFACE_Y = 0.3;
 /** 海岸木棧道與沙灘的分界：甲板內外緣座標（與 LoveTerrain 的甲板幾何一致）。 */

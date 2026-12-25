@@ -8,7 +8,7 @@ import {
   LOVE_SAND_SURFACE_Y,
   LOVE_STAGE,
 } from './loveLayout';
-import { LOVE_STAIR as STAIR_SPEC } from '../../../data/love/island';
+import { LOVE_STAIR as STAIR_SPEC, LOVE_TERRAIN_PLANE_Y } from '../../../data/love/island';
 import { CircularFlowerBed, FlowerPatch, SakuraTree, ShrubCluster } from './lovePropsCore';
 
 type LoveTerrainProps = { night: boolean };
@@ -21,7 +21,8 @@ export default function LoveTerrain({ night }: LoveTerrainProps) {
   const pathEdge = night ? '#5f5b78' : '#d9c3a0';
 
   return <group>
-    <mesh position={[0, -0.04, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+    {/* 全島地形基準平面：沙灘、木棧道等加蓋地表都必須高於這個高度才不會被蓋住。 */}
+    <mesh position={[0, LOVE_TERRAIN_PLANE_Y, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
       <planeGeometry args={[width, depth]} />
       <meshStandardMaterial color={ground} roughness={1} />
     </mesh>
@@ -78,9 +79,9 @@ function PathBox({ x, z, width, depth, y, color, edge, night }: {
 
 function CoastGround({ night }: { night: boolean }) {
   return <group>
-    {/* 金黃沙灘 */}
-    <mesh position={[-46, LOVE_SAND_SURFACE_Y, 15]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-      <planeGeometry args={[40, 46]} />
+    {/* 金黃沙灘：頂面與 getLoveGroundHeight 的沙灘高度完全同值，薄板收邊避免邊緣鏤空。 */}
+    <mesh position={[-46, LOVE_SAND_SURFACE_Y - 0.04, 15]} receiveShadow>
+      <boxGeometry args={[40, 0.08, 46]} />
       <meshStandardMaterial color={night ? '#544b5a' : '#f5dc9c'} roughness={0.98} />
     </mesh>
     {/* 海岸木棧道 */}
