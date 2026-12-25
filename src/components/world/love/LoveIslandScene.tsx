@@ -31,13 +31,14 @@ import LoveStageStairs from './loveStageStairs';
 import { useLoveIslandCamera } from './useLoveIslandCamera';
 import LoveTheaterStage from './theater/LoveTheaterStage';
 import { loveTheaterFloorY, loveTheaterSceneFor, loveTheaterStageCenter } from '../../../features/love/selectors/loveTheaterScene';
+import { findNearest, type WalkTarget } from '../../../features/world/engine/walkSurface';
 import {
   LOVE_SPAWN,
+  LOVE_WALK_SURFACE,
   getLoveGroundHeight,
   loveCutscenePlacement,
   loveStageSingerSpec,
   loveZoneAt,
-  resolveLoveWalk,
 } from './loveLayout';
 
 export type LoveViewMode = 'god' | 'follow';
@@ -83,6 +84,9 @@ type LoveIslandSceneProps = {
   onNotice: (message: string) => void;
   onContextActionChange?: (label: string | null) => void;
 };
+
+/** 場景內的互動熱點：NPC 與固定的公告欄／御神籤共用同一組感應判定。 */
+type LoveActionCandidate = WalkTarget & { label: string; run: () => void };
 
 const BULLETIN = { x: 8.6, z: 29.5 };
 const OMIKUJI_SPOT = { x: 0, z: -35.6 };
@@ -178,24 +182,26 @@ export default function LoveIslandScene({
   useEffect(() => () => onContextActionChange?.(null), [onContextActionChange]);
 
   const findTarget = useCallback(() => {
-    const candidates: { distance: number; label: string; run: () => void }[] = [];
-    for (const npc of activeNpcs) {
+    const candidates: LoveActionCandidate[] = activeNpcs.map((npc) => {
       const livePos = npcPositionsRef.current[npc.id];
-      const nx = livePos ? livePos.x : npc.position[0];
-      const nz = livePos ? livePos.z : npc.position[1];
-      const distance = Math.hypot(actor.current.x - nx, actor.current.z - nz);
-      if (distance < INTERACT_RADIUS) candidates.push({ distance, label: t('和 {name} 聊聊', { name: npc.name }), run: () => { playUiClick(); onSelectNpc(npc); } });
-    }
-    LOVE_BOTTLE_QUOTES.forEach((bottle, index) => {
-      const distance = Math.hypot(actor.current.x - bottle.x, actor.current.z - bottle.z);
-      if (distance < 2.2) candidates.push({ distance, label: t('讀取語錄漂流瓶'), run: () => { playUiClick(); onReadBottle(index); } });
+      return {
+        id: `npc:${npc.id}`,
+        x: livePos ? livePos.x : npc.position[0],
+        z: livePos ? livePos.z : npc.position[1],
+        radius: INTERACT_RADIUS,
+        label: t('和 {name} 聊聊', { name: npc.name }),
+        run: () => { playUiClick(); onSelectNpc(npc); },
+      };
     });
-    const boardDistance = Math.hypot(actor.current.x - BULLETIN.x, actor.current.z - BULLETIN.z);
-    if (boardDistance < 3.2) candidates.push({ distance: boardDistance, label: t('查看戀愛公告欄'), run: () => { playUiClick(); onOpenRadar(); } });
-    const omikujiDistance = Math.hypot(actor.current.x - OMIKUJI_SPOT.x, actor.current.z - OMIKUJI_SPOT.z);
-    if (omikujiDistance < 3.4) candidates.push({ distance: omikujiDistance, label: t('搖鈴抽戀愛御神籤'), run: () => { playUiClick(); onDrawOmikuji(); } });
-    candidates.sort((a, b) => a.distance - b.distance);
-    return candidates[0] ?? null;
+    LOVE_BOTTLE_QUOTES.forEach((bottle, index) => candidates.push({
+      id: `bottle:${index}`, x: bottle.x, z: bottle.z, radius: 2.2,
+      label: t('讀取語錄漂流瓶'), run: () => { playUiClick(); onReadBottle(index); },
+    }));
+    candidates.push(
+      { id: 'bulletin', x: BULLETIN.x, z: BULLETIN.z, radius: 3.2, label: t('查看戀愛公告欄'), run: () => { playUiClick(); onOpenRadar(); } },
+      { id: 'omikuji', x: OMIKUJI_SPOT.x, z: OMIKUJI_SPOT.z, radius: 3.4, label: t('搖鈴抽戀愛御神籤'), run: () => { playUiClick(); onDrawOmikuji(); } },
+    );
+    return findNearest(actor.current, candidates);
   }, [activeNpcs, onDrawOmikuji, onOpenRadar, onReadBottle, onSelectNpc, t]);
 
   const handledAction = useRef(0);
@@ -272,7 +278,7 @@ export default function LoveIslandScene({
       const magnitude = Math.hypot(moveX, moveZ);
       if (magnitude > 1) { moveX /= magnitude; moveZ /= magnitude; }
       const speed = 5.6;
-      const next = resolveLoveWalk(actor.current.x, actor.current.z, actor.current.x + moveX * speed * delta, actor.current.z + moveZ * speed * delta);
+      const next = LOVE_WALK_SURFACE.resolve(actor.current.x, actor.current.z, actor.current.x + moveX * speed * delta, actor.current.z + moveZ * speed * delta);
       actor.current.set(next.x, getLoveGroundHeight(next.x, next.z), next.z);
       direction.current = Math.atan2(moveX, moveZ);
       moving.current = true;

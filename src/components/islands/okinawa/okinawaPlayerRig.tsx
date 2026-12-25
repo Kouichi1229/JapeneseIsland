@@ -6,11 +6,21 @@ import * as THREE from 'three';
 import CharacterModel from '../../world/CharacterModel';
 import { OKINAWA_LEVELS, type OkinawaHandPropId } from '../../../data/okinawa';
 import { OKINAWA_WALK_START } from '../../../data/okinawaRoute';
+import {
+  OKINAWA_SANDBOX_RADIUS,
+  OKINAWA_WALK_SURFACE,
+} from '../../../features/okinawa/engine/okinawaWalkSurface';
+import { findNearest, type WalkTarget } from '../../../features/world/engine/walkSurface';
 import type { CharacterAppearance } from '../../../types';
 
-export const SANDBOX_RADIUS = 8.6;
+export const SANDBOX_RADIUS = OKINAWA_SANDBOX_RADIUS;
 const NEAR_DISTANCE = 2.2;
 const MOVE_SPEED = 2.5;
+
+/** 可互動村民的感應圈：半徑沿用原本的 2.2m，邊界維持嚴格小於。 */
+const NEAR_TARGETS: WalkTarget[] = OKINAWA_LEVELS
+  .filter((level) => level.implemented)
+  .map((level) => ({ id: level.id, x: level.npcPosition[0], z: level.npcPosition[1], radius: NEAR_DISTANCE }));
 
 export default function PlayerRig({
   appearance,
@@ -79,13 +89,14 @@ export default function PlayerRig({
     if (moving) {
       const nx = moveX / Math.max(length, 1);
       const nz = moveZ / Math.max(length, 1);
-      position.current.x += nx * MOVE_SPEED * delta;
-      position.current.z += nz * MOVE_SPEED * delta;
-      const radius = Math.hypot(position.current.x, position.current.z);
-      if (radius > SANDBOX_RADIUS) {
-        position.current.x = (position.current.x / radius) * SANDBOX_RADIUS;
-        position.current.z = (position.current.z / radius) * SANDBOX_RADIUS;
-      }
+      const next = OKINAWA_WALK_SURFACE.resolve(
+        position.current.x,
+        position.current.z,
+        position.current.x + nx * MOVE_SPEED * delta,
+        position.current.z + nz * MOVE_SPEED * delta,
+      );
+      position.current.x = next.x;
+      position.current.z = next.z;
       const targetYaw = Math.atan2(nx, nz);
       let diff = targetYaw - yaw.current;
       while (diff > Math.PI) diff -= Math.PI * 2;
@@ -103,16 +114,7 @@ export default function PlayerRig({
     camera.position.lerp(desired, settle);
     camera.lookAt(position.current.x, 0.95, position.current.z);
 
-    let nearest: string | null = null;
-    let nearestDistance = NEAR_DISTANCE;
-    for (const level of OKINAWA_LEVELS) {
-      if (!level.implemented) continue;
-      const distance = Math.hypot(position.current.x - level.npcPosition[0], position.current.z - level.npcPosition[1]);
-      if (distance < nearestDistance) {
-        nearest = level.id;
-        nearestDistance = distance;
-      }
-    }
+    const nearest = findNearest(position.current, NEAR_TARGETS)?.id ?? null;
     if (nearest !== nearestRef.current) {
       nearestRef.current = nearest;
       onNearChange(nearest);

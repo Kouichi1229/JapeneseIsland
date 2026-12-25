@@ -101,8 +101,11 @@ describe('戰區切換接線', () => {
     const page = read('src/components/vocabRpg/VocabRpgIslandPage.tsx');
     expect(page).toContain("useState<VocabRpgZoneId>('low')");
     expect(page).toContain('onZoneChange={setZone}');
-    expect(page).toContain('chapterPool(stage.chapterId)');
-    expect(page).toContain('chapterReview(chapterId)');
+    expect(page).toContain('settleBattle({');
+    // 章節題庫與錯題復習戰的取用随結算邏輯下沉到 features/ 的純 reducer。
+    const settlement = read('src/features/vocabRpg/engine/battleSettlement.ts');
+    expect(settlement).toContain('chapterPool(chapterId)');
+    expect(settlement).toContain('chapterReview(chapterId)');
     const view = read('src/components/vocabRpg/BattleView.tsx');
     expect(view).toContain("env={stage.env ?? 'shrine'}");
   });
