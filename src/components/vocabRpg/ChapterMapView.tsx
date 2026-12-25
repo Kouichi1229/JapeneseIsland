@@ -57,7 +57,10 @@ export const ChapterMapView: React.FC<ChapterMapViewProps> = ({
 
       <div className="vrpg-map-hero">
         <IslandOverviewCanvas theme={theme} chapterId={chapterId} />
-        <p className="vrpg-map-hero-note">{t(zoneDef.chapterDescKey)}</p>
+        {/* 章節說明疊在會隨章節變色的 3D 畫布上，需自帶深色磨砂襯底才能在三章背景都維持對比。 */}
+        <p className="vrpg-map-hero-note text-amber-50 font-medium bg-stone-950/65 backdrop-blur-sm border border-amber-200/30 rounded-lg px-3 py-1.5">
+          {t(zoneDef.chapterDescKey)}
+        </p>
       </div>
 
       <StageGrid t={t} save={save} chapterId={chapterId} onSelectStage={onSelectStage} />

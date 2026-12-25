@@ -57,6 +57,18 @@ describe('全島和風 UI 按鈕美容', () => {
     expect(vocabRpgT('zh', 'vrpg.map.bossSeal')).toBe('首');
     expect(vocabRpgT('en', 'vrpg.map.bossSeal')).toBe('B');
   });
+
+  it('章節浮空島說明文字採高對比淺色字與深色磨砂膠囊，晴空／秋暮／神域三背景皆可讀', () => {
+    const view = read('src/components/vocabRpg/ChapterMapView.tsx');
+    expect(view).toContain('vrpg-map-hero-note');
+    expect(view).toContain('text-amber-50');
+    expect(view).toContain('font-medium');
+    expect(view).toContain('bg-stone-950/65');
+    expect(view).toContain('backdrop-blur-sm');
+    expect(view).toContain('border-amber-200/30');
+    expect(CSS).toMatch(/\.vrpg-map-hero-note\{[^}]*color:#FFFBEB/);
+    expect(CSS).toMatch(/\.vrpg-map-hero-note\{[^}]*text-shadow/);
+  });
 });
 
 describe('手機端 WebGL 與 GPU 生命週期', () => {
