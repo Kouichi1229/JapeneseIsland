@@ -71,7 +71,8 @@ export function TsuboyaWorkshopLandmark() {
     </group>
 
     {/* 工房門口：僅保留這一對門柱石獅子，左閉口招福、右張口驅邪。
-        舊版整組背對玩家，這裡在原本的 0.1 弧度上加 180 度，讓臉轉向步道一側。 */}
-    <ShisaGatePair position={[0.42, 0, 0.68]} rotation={TSUBOYA_GATE_YAW + SHISA_HALF_TURN_Y} scale={0.62} spacing={2.5} statueScale={0.7} />
+        群島總覽（進入學習模式前）的鏡頭與步道入口都在 +Z，舊版整組多轉了 180 度，
+        尾巴與後腦捲毛朝向鏡頭；再補 180 度後臉、眼與表情才正面迎賓。 */}
+    <ShisaGatePair position={[0.42, 0, 0.68]} rotation={TSUBOYA_GATE_YAW + SHISA_HALF_TURN_Y + Math.PI} scale={0.62} spacing={2.5} statueScale={0.7} />
   </group>;
 }

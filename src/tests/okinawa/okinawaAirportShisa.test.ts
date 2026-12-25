@@ -54,14 +54,15 @@ describe('沖繩石獅子朝向', () => {
     }
   });
 
-  it('沖繩島壺屋通門墩：原本的傾角再加 180 度，臉轉向玩家一側', () => {
+  it('主島群島總覽門墩：舊版半圈上再補 180 度，臉轉向 +Z 的鏡頭與步道入口', () => {
     const tag = shisaGateTag(TSUBOYA);
-    assert.ok(/SHISA_HALF_TURN_Y/.test(tag), '壺屋通門墩必須加上 180 度修正');
+    assert.ok(/SHISA_HALF_TURN_Y/.test(tag), '壺屋通門墩必須保留立面傾角與舊版半圈');
+    assert.ok(/Math\.PI/.test(tag), '主島外觀門墩必須再加 180 度修正');
     assert.equal(/rotation=\{0\.1\}/.test(tag), false, '舊的背對玩家角度必須移除');
-    const gateRotation = 0.1 + SHISA_HALF_TURN_Y;
+    const gateRotation = 0.1 + SHISA_HALF_TURN_Y + Math.PI;
     for (const side of [-1, 1] as const) {
       const facing = shisaGateFacing(side, gateRotation);
-      assert.ok(facing.z < -0.9, `side=${side} 必須轉向世界地圖玩家所在的 -Z 一側，實際 z=${facing.z}`);
+      assert.ok(facing.z > 0.9, `side=${side} 必須正面朝向 +Z 的鏡頭與步道入口，實際 z=${facing.z}`);
     }
   });
 
