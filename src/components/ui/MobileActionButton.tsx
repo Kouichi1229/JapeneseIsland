@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { GameIcon } from './GameIcons';
 
 /**
@@ -10,10 +11,13 @@ export default function MobileActionButton({
   label,
   onClick,
   className = '',
+  icon = null,
 }: {
   label: string | null;
   onClick: () => void;
   className?: string;
+  /** 情境專屬的原創 SVG 小圖標（例如長椅、繪馬），顯示在文字前。 */
+  icon?: ReactNode;
 }) {
   if (!label) return null;
   return <button
@@ -25,6 +29,7 @@ export default function MobileActionButton({
       onClick();
     }}
   >
+    {icon && <span className="mobile-context-action-icon" aria-hidden="true">{icon}</span>}
     <span className="mobile-context-action-label">{label}</span>
     <span className="mobile-context-action-arrow" aria-hidden="true"><GameIcon name="arrowRight" size={18} /></span>
   </button>;

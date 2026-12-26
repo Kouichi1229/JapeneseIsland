@@ -1,11 +1,14 @@
 'use client';
 
+import { useMemo } from 'react';
+import type { ThreeEvent } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { useI18n } from '../../../i18n';
-import { Bench, FlowerPatch, Lantern, LoveStreetLamps, SakuraTree, ShrubCluster, StoneLantern, ToriiGate, WoodenFence } from './lovePropsCore';
-import { GlowOrb } from './loveInstancing';
+import { FlowerPatch, Lantern, LoveStreetLamps, SakuraTree, ShrubCluster, StoneLantern, ToriiGate, WoodenFence } from './lovePropsCore';
+import { LOVE_GEO, GlowOrb, LoveInstanced, loveStandardMaterial } from './loveInstancing';
+import LoveBench from './LoveBench';
 
-type ShrineZoneProps = { night: boolean; onDrawOmikuji: () => void };
+type ShrineZoneProps = { night: boolean; onDrawOmikuji: () => void; emaCount: number; onOpenEma: () => void; onSitBench?: (spotId: string) => void };
 
 const SHRINE_LAMPS: Array<{ position: [number, number, number]; scale?: number }> = [
   { position: [-12, 6, -29], scale: 0.92 },
@@ -39,15 +42,71 @@ function ShrineHall({ night }: { night: boolean }) {
   </group>;
 }
 
-function EmaWall({ night }: { night: boolean }) {
-  return <group position={[-13, 6, -31]} rotation={[0, 0.55, 0]}>
+/** 繪馬架掛牌槽位：6 欄 × 2 列，Kotoha 的三面固定佔前三個位置。 */
+const EMA_COLUMNS = 6;
+const EMA_SLOTS = 12;
+const EMA_KOTOHA_CARDS = 3;
+const EMA_WOOD_COLORS = ['#F5EBDD', '#EAD7BE'];
+const EMA_SEAL_COLOR = '#e3a5aa';
+const EMA_CARD_MATERIAL = loveStandardMaterial('#ffffff', { vertexColors: true, roughness: 0.85 });
+const EMA_STRING_MATERIAL = loveStandardMaterial('#ffffff', { vertexColors: true, roughness: 0.7 });
+const EMA_SEAL_MATERIAL = loveStandardMaterial('#ffffff', { vertexColors: true, roughness: 0.8 });
+
+function EmaWall({ wishCount, night, onOpen }: { wishCount: number; night: boolean; onOpen?: () => void }) {
+  const visible = Math.min(EMA_SLOTS, EMA_KOTOHA_CARDS + Math.max(0, wishCount));
+  const board = useMemo(() => Array.from({ length: visible }, (_, index) => {
+    const column = index % EMA_COLUMNS;
+    const row = Math.floor(index / EMA_COLUMNS);
+    return {
+      x: -2.0 + column * 0.8,
+      y: 1.9 - row * 0.66,
+      wood: EMA_WOOD_COLORS[index % EMA_WOOD_COLORS.length],
+    };
+  }), [visible]);
+  const cards = useMemo(() => board.map((item) => ({
+    position: [item.x, item.y, 0] as [number, number, number],
+    scale: [0.52, 0.36, 0.045] as [number, number, number],
+    color: item.wood,
+  })), [board]);
+  const strings = useMemo(() => board.map((item) => ({
+    position: [item.x, item.y + 0.19, 0.03] as [number, number, number],
+    scale: [0.56, 0.016, 0.016] as [number, number, number],
+    color: '#c8464f',
+  })), [board]);
+  // 角落的極淡紅結印記：兩道細線交叉成小小的結，不用貼圖也不壓過白木留白。
+  const seals = useMemo(() => board.flatMap((item) => [0.785, -0.785].map((rotationZ) => ({
+    position: [item.x + 0.18, item.y - 0.11, 0.028] as [number, number, number],
+    rotation: [0, 0, rotationZ] as [number, number, number],
+    scale: [0.062, 0.007, 0.003] as [number, number, number],
+    color: EMA_SEAL_COLOR,
+  }))), [board]);
+
+  const open = (event: ThreeEvent<MouseEvent>) => {
+    event.stopPropagation();
+    onOpen?.();
+  };
+
+  return <group
+    position={[-13, 6.04, -31]}
+    rotation={[0, 0.55, 0]}
+    onClick={open}
+    onPointerOver={(event) => { event.stopPropagation(); document.body.style.cursor = 'pointer'; }}
+    onPointerOut={() => { document.body.style.cursor = ''; }}
+  >
     {[-2.2, 2.2].map((x) => <mesh key={x} position={[x, 1.2, 0]} castShadow><cylinderGeometry args={[0.08, 0.1, 2.4, 7]} /><meshStandardMaterial color="#7b4f35" roughness={0.9} /></mesh>)}
     <mesh position={[0, 2.25, 0]} castShadow><boxGeometry args={[4.8, 0.12, 0.16]} /><meshStandardMaterial color="#7b4f35" roughness={0.9} /></mesh>
     <mesh position={[0, 1.55, 0]} castShadow><boxGeometry args={[4.8, 0.1, 0.14]} /><meshStandardMaterial color="#7b4f35" roughness={0.9} /></mesh>
-    {Array.from({ length: 8 }, (_, index) => <mesh key={index} position={[-1.85 + (index % 4) * 1.2, index < 4 ? 1.95 : 1.24, 0.06]} rotation={[0, 0, (index % 3 - 1) * 0.05]}>
-      <planeGeometry args={[0.62, 0.42]} />
-      <meshStandardMaterial color={index % 2 ? '#f2d9b8' : '#e8c9a8'} roughness={0.9} />
+    <mesh position={[0, 1.05, -0.05]} receiveShadow>
+      <boxGeometry args={[5.4, 2.1, 0.04]} />
+      <meshStandardMaterial color={night ? '#8d7458' : '#efe0c9'} roughness={0.92} />
+    </mesh>
+    <LoveInstanced geometry={LOVE_GEO.box} material={EMA_CARD_MATERIAL} instances={cards} castShadow />
+    {board.map((item) => <mesh key={`knot-${item.x}-${item.y}`} position={[item.x, item.y + 0.19, 0.045]} scale={0.034}>
+      <sphereGeometry args={[1, 6, 4]} />
+      <meshStandardMaterial color="#c8464f" roughness={0.6} />
     </mesh>)}
+    <LoveInstanced geometry={LOVE_GEO.box} material={EMA_STRING_MATERIAL} instances={strings} />
+    <LoveInstanced geometry={LOVE_GEO.box} material={EMA_SEAL_MATERIAL} instances={seals} />
   </group>;
 }
 
@@ -98,17 +157,17 @@ function OmikujiRitual({ night, onDraw }: { night: boolean; onDraw: () => void }
   </group>;
 }
 
-export function LoveShrineZone({ night, onDrawOmikuji }: ShrineZoneProps) {
+export function LoveShrineZone({ night, onDrawOmikuji, emaCount, onOpenEma, onSitBench }: ShrineZoneProps) {
   return <group>
     <ToriiGate position={[0, 6, -24.5]} night={night} scale={1.0} />
     <ToriiGate position={[0, 6, -29]} night={night} scale={0.95} />
     <ToriiGate position={[0, 6, -33.5]} night={night} scale={0.9} />
     <ShrineHall night={night} />
-    <EmaWall night={night} />
+    <EmaWall night={night} wishCount={emaCount} onOpen={onOpenEma} />
     <OmikujiRitual night={night} onDraw={onDrawOmikuji} />
     <SakuraTree position={[16, 6, -39]} scale={1.6} night={night} />
-    <Bench position={[13, 6, -34.2]} rotation={-0.9} color="#a94335" />
-    <Bench position={[10.4, 6, -36.6]} rotation={-0.3} color="#a94335" />
+    <LoveBench spotId="shrine-bench-1" onActivate={onSitBench} />
+    <LoveBench spotId="shrine-bench-2" onActivate={onSitBench} />
     <group position={[13, 6.02, -35.5]} rotation={[-Math.PI / 2, 0, 0]}>
       <circleGeometry args={[2.4, 24]} />
       <meshStandardMaterial color={night ? '#5a3448' : '#b8433f'} roughness={0.9} transparent opacity={0.85} />

@@ -14,6 +14,7 @@ export type LoveForegroundKind =
   | 'dialog'
   | 'radar'
   | 'omikuji'
+  | 'ema'
   | 'bottle'
   | 'profile';
 
@@ -25,13 +26,14 @@ export const LOVE_OVERLAY_Z_INDEX: Record<LoveForegroundKind, number> = {
   dialog: 70,
   radar: 70,
   omikuji: 70,
+  ema: 70,
   bottle: 70,
   profile: 90,
 };
 
 /** 疊層優先序：數字越小越底層，用於決定同時開啟時誰該被收掉。 */
 const KIND_PRIORITY: LoveForegroundKind[] = [
-  'dialog', 'radar', 'omikuji', 'bottle', 'profile', 'live-show', 'heart-event', 'keepsake-reward',
+  'dialog', 'radar', 'omikuji', 'ema', 'bottle', 'profile', 'live-show', 'heart-event', 'keepsake-reward',
 ];
 
 export type LoveEventQueueSnapshot = {
@@ -41,6 +43,7 @@ export type LoveEventQueueSnapshot = {
   liveShowOpen: boolean;
   radarOpen?: boolean;
   omikujiOpen?: boolean;
+  emaOpen?: boolean;
   bottleOpen?: boolean;
   profileOpen?: boolean;
 };
@@ -59,6 +62,7 @@ export function loveForegroundOverlay(snapshot: LoveEventQueueSnapshot): LoveFor
     dialog: snapshot.dialogOpen,
     radar: snapshot.radarOpen === true,
     omikuji: snapshot.omikujiOpen === true,
+    ema: snapshot.emaOpen === true,
     bottle: snapshot.bottleOpen === true,
     profile: snapshot.profileOpen === true,
   };

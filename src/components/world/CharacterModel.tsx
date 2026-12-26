@@ -497,7 +497,8 @@ function ChibiBody({
       let targetX = 0;
       if (limb.kind === 'leg') {
         if (pose === 'sit') {
-          targetX = -1.32;
+          // 坐上長椅：大腿水平前伸（約 90°），雙腳自然垂在椅面外。
+          targetX = -Math.PI / 2;
           targetZ = limb.side * 0.05;
         }
       } else {
@@ -510,7 +511,7 @@ function ChibiBody({
         else if (pose === 'peace' && isRight) targetZ = -0.79;
         else if (pose === 'sit') {
           targetZ = -limb.side * 0.95;
-          targetX = -0.55;
+          targetX = -0.35;
         }
         if (isRight && tasting) {
           // 試吃：右手在 0.45 秒內抬到嘴邊，停頓咬一口，再慢慢放下。

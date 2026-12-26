@@ -309,7 +309,8 @@ describe('ren 定情信物：琥珀金小太陽玻璃風鈴', () => {
   it('放大約 1.6 倍並移到腰際外側，背影也看得見', () => {
     const source = read(CHIME);
     assert.match(source, /bodyHeight \* 0\.62 \* 1\.6/);
-    assert.match(read('src/components/world/keepsakeModels.tsx'), /bodyHeight \* 0\.27, bodyHeight \* 0\.43/);
+    // 掛載點再往外側與前方推開，玻璃球與光芒尖角不再插進左腰與袖子。
+    assert.match(read('src/components/world/keepsakeModels.tsx'), /bodyHeight \* 0\.4, bodyHeight \* 0\.44, bodyHeight \* 0\.075/);
     const built = buildKeepsakeModel('ren', 0.42, 1.45);
     const size = new THREE.Box3().setFromObject(built.root).getSize(new THREE.Vector3());
     assert.ok(size.x > 0.24, `ren 風鈴寬度僅 ${size.x}`);

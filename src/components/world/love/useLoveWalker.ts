@@ -28,6 +28,11 @@ export type LoveWalkerOptions = {
   modalOpen: boolean;
   /** 心動劇場進行中：停止自由移動，把鏡頭交給電影運鏡。 */
   paused: boolean;
+  /** 坐在長椅上：輸入任意移動指令時先站起來，再恢復自由移動。 */
+  sitting?: boolean;
+  /** 坐姿面向：入座期間鎖定長椅正前方，避免模型轉回背板。 */
+  sittingYaw?: number | null;
+  onStandUp?: () => void;
   virtualDirection?: string | null;
   virtualMoveRef?: MutableRefObject<{ x: number; y: number }>;
   /** 目前可互動目標的按鈕文字；沒有目標時回傳 null。 */
@@ -53,6 +58,9 @@ export function useLoveWalker({
   viewMode,
   modalOpen,
   paused,
+  sitting = false,
+  sittingYaw = null,
+  onStandUp,
   virtualDirection = null,
   virtualMoveRef,
   findContextLabel,
@@ -102,7 +110,12 @@ export function useLoveWalker({
     const input = new THREE.Vector2(keyX + (virtualMove?.x ?? 0), keyY + (virtualMove?.y ?? 0));
     let moveX = 0;
     let moveZ = 0;
-    if (input.lengthSq() && !modalOpen) {
+    if (sitting) {
+      // 坐著時任何移動意圖（方向鍵、WASD、點擊地面）都先起身。
+      if (!modalOpen && (input.lengthSq() > 0 || walkTarget.current)) onStandUp?.();
+      if (sittingYaw !== null) direction.current = sittingYaw;
+      moving.current = false;
+    } else if (input.lengthSq() && !modalOpen) {
       input.normalize();
       walkTarget.current = null;
       if (analogActive) {

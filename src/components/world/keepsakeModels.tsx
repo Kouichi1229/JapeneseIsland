@@ -136,7 +136,9 @@ export function keepsakeSlotPosition(
     case 'momo':
       return { position: [hx + headRadius * 0.65, hy + headRadius * 0.38, hz + headRadius * 0.72], rotation: [0, 0.6, -0.22] };
     case 'ren':
-      return { position: [bodyHeight * 0.27, bodyHeight * 0.43, bodyHeight * 0.02], rotation: [0, -0.18, 0.08] };
+      // 小太陽玻璃風鈴原本貼在腰際內側，球體與光芒尖角會切進左腰與垂下的手臂；
+      // 往外側 0.4、往前 0.075 推開，讓整顆玻璃球與短冊懸在手臂外側。
+      return { position: [bodyHeight * 0.4, bodyHeight * 0.44, bodyHeight * 0.075], rotation: [0, -0.34, 0.08] };
     // 三款外掛信物一律掛在衣料表面之外：X 往外側、Z 往前推，避免埋進外套與高領。
     case 'kotoha':
       return { position: [bodyHeight * 0.21, bodyHeight * 0.42, bodyHeight * 0.13], rotation: [0, 0.26, 0.06] };
