@@ -65,7 +65,7 @@ export default function LoveNpcDialog({
   const met = love.hasMet(npc.id);
 
   const [kana, setKana] = useState(false);
-  const [mode, setMode] = useState<'scenario' | 'daily'>('scenario');
+  const [mode, setMode] = useState<'scenario' | 'daily'>(remaining === 0 ? 'daily' : 'scenario');
   const [scenarioIndex, setScenarioIndex] = useState(0);
   const [chosenId, setChosenId] = useState<string | null>(null);
   const [emotion, setEmotion] = useState<LoveEmotion>('normal');
@@ -99,13 +99,14 @@ export default function LoveNpcDialog({
   const prompt = kana ? scenario.situationJa.kana : scenario.situationJa.kanji;
 
   useEffect(() => {
-    // 初次見面時的語音由 LoveFirstMeetingPanel 控制，避免兩段台詞互相打斷。
-    if (!met) return;
+    // 初次見面時的語音由 LoveFirstMeetingPanel 控制，避免兩段台詞互相打斷；
+    // 日常／純閒聊模式則由對應面板獨佔播音，父層不得再播情境句。
+    if (!met || mode !== 'scenario') return;
     const text = resolveLovePlayerText(scenario.situationJa.kanji, playerProfile);
     setVoiceLine({ id: scenario.id, text });
     playLoveVoice(npc.id, scenario.id, text);
     return () => stopLoveVoice();
-  }, [met, npc.id, scenario.id, scenario.situationJa.kanji, playerProfile]);
+  }, [met, mode, npc.id, scenario.id, scenario.situationJa.kanji, playerProfile]);
   const portraitSrc = `/images/love/${npc.id}_${emotion}.png`;
   const portraitFailed = failedPortraits.includes(portraitSrc);
   const localized = (value: { zh: string; en: string }) => (locale === 'en' ? value.en : value.zh);
