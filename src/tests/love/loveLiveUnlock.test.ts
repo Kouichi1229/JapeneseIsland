@@ -168,6 +168,7 @@ describe('打 Call 應援狀態切換', () => {
     const scene = read('src/components/world/love/LoveIslandScene.tsx');
     const actor = read('src/components/world/love/LovePlayerActor.tsx');
     const model = read('src/components/world/CharacterModel.tsx');
+    const body = read('src/components/world/character/ChibiBody.tsx');
     const overlay = read('src/components/world/love/ReinaKaraokeOverlay.tsx');
     const eventLayer = read('src/components/world/love/LoveIslandEventLayer.tsx');
 
@@ -178,8 +179,8 @@ describe('打 Call 應援狀態切換', () => {
     assert.match(scene, /cheering=\{cheering\}/);
     assert.match(actor, /penlightCheer=\{cheering\}/);
     assert.match(model, /penlightCheer\?: boolean;/);
-    assert.match(model, /PENLIGHT_ARM_RAISE \+ Math\.sin\(time \* 6\.4\) \* PENLIGHT_ARM_SWING/);
-    assert.match(model, /<PenlightAttachment handRef=\{rightHandPoint\} active=\{penlightCheer\} \/>/);
+    assert.match(body, /PENLIGHT_ARM_RAISE \+ Math\.sin\(time \* 6\.4\) \* PENLIGHT_ARM_SWING/);
+    assert.match(body, /<PenlightAttachment handRef=\{rightHandPoint\} active=\{penlightCheer\} \/>/);
     assert.match(overlay, /✨ 揮舞星光應援（打 Call）/);
     assert.match(overlay, /✨ 應援中！紫光螢光棒揮舞中/);
     assert.match(overlay, /aria-pressed=\{cheering\}/);

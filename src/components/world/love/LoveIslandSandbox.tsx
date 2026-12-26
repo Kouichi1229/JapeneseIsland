@@ -163,9 +163,9 @@ export default function LoveIslandSandbox({
     [love.state, love.npcState],
   );
 
-  const handleTeleport = useCallback((x: number, z: number, label: string, cutscene = false) => {
+  const handleTeleport = useCallback((x: number, z: number, label: string, yaw?: number, cutscene = false) => {
     teleportKey.current += 1;
-    setTeleportRequest({ x, z, label, key: teleportKey.current, cutscene });
+    setTeleportRequest({ x, z, label, key: teleportKey.current, yaw, cutscene });
     setRadarOpen(false);
     playPortalWarp();
   }, []);
@@ -212,7 +212,7 @@ export default function LoveIslandSandbox({
   const handleHeartSceneChange = useCallback((timeOfDay: 'day' | 'night', x: number, z: number, label: string) => {
     onSetTheme(timeOfDay);
     // 劇場傳送帶上 cutscene 標記，讓玩家腳底與演出 NPC 用同一組貼地偏移。
-    handleTeleport(x, z, label, true);
+    handleTeleport(x, z, label, undefined, true);
   }, [handleTeleport, onSetTheme]);
 
   const handleHeartAffection = useCallback((delta: number) => {

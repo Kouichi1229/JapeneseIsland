@@ -247,9 +247,9 @@ describe('衣櫃裝飾品穿脫狀態', () => {
   });
 
   it('玩家角色模型掛載 KeepsakeAttachment，全島共用同一個外觀欄位', () => {
-    const model = read('src/components/world/CharacterModel.tsx');
-    assert.match(model, /<KeepsakeAttachment/);
-    assert.match(model, /keepsakeId=\{appearance\.equippedKeepsake \?\? null\}/);
+    const body = read('src/components/world/character/ChibiBody.tsx');
+    assert.match(body, /<KeepsakeAttachment/);
+    assert.match(body, /keepsakeId=\{appearance\.equippedKeepsake \?\? null\}/);
     const keepsakeModels = read('src/components/world/keepsakeModels.tsx');
     assert.match(keepsakeModels, /geometry\.dispose\(\)/);
     assert.match(keepsakeModels, /material\)\.dispose\(\)|material\.dispose\(\)/);

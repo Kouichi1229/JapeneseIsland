@@ -111,9 +111,9 @@ describe('信物模型資源生命週期', () => {
   });
 
   it('衣櫃試穿與全島角色共用同一個 KeepsakeAttachment 掛載點', () => {
-    const model = read('src/components/world/CharacterModel.tsx');
-    assert.match(model, /<KeepsakeAttachment/);
-    assert.match(model, /keepsakeId=\{appearance\.equippedKeepsake \?\? null\}/);
+    const body = read('src/components/world/character/ChibiBody.tsx');
+    assert.match(body, /<KeepsakeAttachment/);
+    assert.match(body, /keepsakeId=\{appearance\.equippedKeepsake \?\? null\}/);
     const preview = read('src/components/world/wardrobe/PreviewStage.tsx');
     assert.match(preview, /<CharacterModel appearance=\{appearance\}/);
     const customizer = read('src/components/world/CharacterCustomizerModal.tsx');
