@@ -2065,19 +2065,17 @@
   .love-karaoke-cheer.is-active { animation: none; }
 }
 
-/* 未通過 Reina Lv.5 告白事件時的點歌解鎖提示。 */
-.love-live-locked {
-  flex: 1 1 100%;
-  margin: 6px 0 0;
-  padding: 8px 12px;
-  border-radius: 14px;
-  border: 1px dashed rgba(203, 182, 255, .62);
-  background: rgba(35, 20, 58, .55);
-  color: #e6d8ff;
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 1.5;
+/* 親密度未達 Lv.5：點歌按鈕轉灰階鎖定，仍可點擊取得解鎖說明。 */
+.love-live-request.is-locked,
+.love-dialog.is-night .love-live-request.is-locked {
+  border-color: #b9b4c6;
+  background: linear-gradient(135deg, #e6e3ec, #cfcbdb);
+  color: #6b6478;
+  box-shadow: none;
+  filter: grayscale(.35);
+  cursor: not-allowed;
 }
+.love-live-request.is-locked:hover { transform: none; }
 
 /* === 🖼️ 心動相簿（CG Gallery）：粉櫻和風紀念相簿 === */
 /* HUD 入口按鈕：粉色和風膠囊、原創櫻花拍立得 SVG 與解鎖徽章。 */
@@ -2571,29 +2569,38 @@
 }
 .love-cg-subtitle-toggle:hover { background: rgba(214, 86, 138, .48); }
 .love-cg-subtitle-toggle.is-pure { bottom: calc(8vh + 10px); background: rgba(214, 86, 138, .7); }
+/* CG 解鎖提示：正常文流排在操作列按鈕右側，不再絕對定位壓在中文台詞上。
+   窄螢幕放不下時由 flex-wrap 換行到按鈕下方，日文台詞與中文翻譯永遠完整露出。 */
+.love-heart-actions-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+  min-width: 0;
+}
 .love-cg-hint {
-  position: absolute;
-  left: 50%;
-  bottom: calc(8vh + 62px);
-  z-index: 6;
+  flex: 0 1 auto;
+  max-width: min(100%, 320px);
   margin: 0;
-  padding: 8px 16px;
+  padding: 7px 14px;
   border-radius: 999px;
   border: 1px solid rgba(255, 214, 228, .45);
   background: rgba(28, 18, 32, .68);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   color: #ffe6f0;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  white-space: nowrap;
+  line-height: 1.45;
+  text-align: left;
   pointer-events: none;
-  transform: translate(-50%, 0);
   animation: love-cg-hint-in .45s ease both;
 }
 @keyframes love-cg-hint-in {
-  from { opacity: 0; transform: translate(-50%, 8px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* CG 高潮：全螢幕插畫已含人物，收起左下立繪，字幕框拉滿底部。 */

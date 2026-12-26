@@ -35,7 +35,7 @@ type LoveIslandModalStackProps = {
   onCelebrate: (npcId: LoveNpcId) => void;
   onOpenWardrobe?: () => void;
   onStartLive: (npcId: LoveNpcId) => void;
-  /** Reina Lv.5 告白事件是否已通關：決定對話視窗能否直接點歌。 */
+  /** Reina 親密度是否已達 Lv.5（或已通過告白事件）：決定對話視窗能否直接點歌。 */
   liveUnlocked: boolean;
   onTeleport: (x: number, z: number, label: string, yaw?: number) => void;
   onCloseRadar: () => void;

@@ -1,4 +1,6 @@
 import type { Island, IslandSeason, IslandSpot } from '../../types';
+import { okinawaWalkTerraceHeightAt } from '../../features/okinawa/engine/okinawaWalkSurface';
+import { isOkinawaIslandId } from '../../utils/okinawaIsland';
 import {
   KNOWLEDGE_NPC_POSITION,
   KNOWLEDGE_SPOT_OFFSETS,
@@ -1280,6 +1282,8 @@ export function resolveCanalWalkPosition(
 /** 玩家實際站立高度（世界座標需再乘上觀光場景的 SCALE）。 */
 export function islandGroundHeight(island: Island, x: number, z: number): number {
   // 京都島在大世界與登島漫遊維持平整的圓形造景；二年坂・三年坂的階梯地形只存在於獨立沙盒。
+  // 沖繩旅行島在觀光漫遊時會踩上瀨長島白色階梯；高度與沙盒共用同一組 SENAGA_TERRACE 尺寸。
+  if (isOkinawaIslandId(island.id)) return ISLAND_SURFACE_Y + okinawaWalkTerraceHeightAt(x, z);
   if (island.id === 'particle-island') return getMiyajimaTerrainHeight(x, z);
   if (island.id === 'reason-island') return getFukuiTerrainHeight(x, z);
   if (island.id === 'voice-island') return getBeppuTerrainHeight(x, z);
@@ -1288,6 +1292,15 @@ export function islandGroundHeight(island: Island, x: number, z: number): number
   if (island.landmarkType === 'craft-workshops') return getCraftsTerrainHeight(x, z);
   if (island.landmarkType === 'knowledge-island') return getKnowledgeTerrainHeight(x, z, ISLAND_SURFACE_Y);
   return ISLAND_SURFACE_Y;
+}
+
+/**
+ * 景點地標群組的基準高度：會自繪登頂階梯的景點（沖繩瀨長島白色露台）
+ * 一律貼齊島面，角色踩上階梯後的高度改由 `islandGroundHeight` 回報。
+ */
+export function islandLandmarkBaseY(island: Island, spot: IslandSpot): number {
+  if (isOkinawaIslandId(island.id) && spot.id === 'okinawa-spot-8') return ISLAND_SURFACE_Y;
+  return islandGroundHeight(island, spot.offset[0], spot.offset[1]);
 }
 
 /** 環島樹木配置（+Z 方向保留為入口廣場，不種樹） */
@@ -1443,6 +1456,8 @@ export function islandObstacles(island: Island, includeSpots = false, walkMode =
       if (island.id === 'voice-island') continue;
       // 台場與金澤的打卡點位於木棧道、橋面與池畔，實體地標已有碰撞，不再額外阻擋通行動線。
       if (island.id === 'conjecture-island' || island.id === 'keigo-island') continue;
+      // 沖繩瀨長島白色露台是可登頂的階梯，阻擋圓圈會正好卡在階梯入口，改由地形高度帶角色登頂。
+      if (isOkinawaIslandId(island.id) && spot.id === 'okinawa-spot-8') continue;
       obstacles.push({ x: spot.offset[0], z: spot.offset[1], radius: 1.05 });
     }
   }

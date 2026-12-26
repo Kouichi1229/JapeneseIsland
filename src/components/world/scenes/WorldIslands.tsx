@@ -11,6 +11,7 @@ import {
   ISLAND_SURFACE_Y,
   SEASON_STYLE,
   islandGroundHeight,
+  islandLandmarkBaseY,
   islandNpcPosition,
   islandShopPosition,
   resolveIslandSpots,
@@ -196,7 +197,9 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
         // 打卡點只標示位置，島上不再出現重複的迷你紅鳥居與黑色方塊碑。
         return <ThemedSpotMarker key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => tapVisit(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])} />;
       }
-      return <SpotLandmarkMesh key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => tapVisit(spot)} groundY={islandGroundHeight(item, spot.offset[0], spot.offset[1])} />;
+      // 地標基準高度由 islandLandmarkBaseY 決定：會自繪登頂階梯的景點（沖繩瀨長島白色露台）
+      // 固定在島面，階梯高度只影響角色站立高度，群組本身不會被抬高。
+      return <SpotLandmarkMesh key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => tapVisit(spot)} groundY={islandLandmarkBaseY(item, spot)} />;
     })}
     {!natural && item.landmarkType !== 'energy-dome' && !['keigo-island', 'conjecture-island'].includes(item.id) && [[-radius * 0.78, 0.58, -radius * 0.04], [radius * 0.78, 0.58, -radius * 0.04]].map((position, i) => <Lantern key={`season-lantern-${i}`} position={position as [number, number, number]} night={night || mastered} />)}
     {natural && night && <Fireflies position={[0, 0.62, 0]} radius={radius * 0.7} count={mobile ? 12 : 22} />}

@@ -4,8 +4,12 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import * as THREE from 'three';
 import {
-  LOVE_LIVE_LOCK_HINT,
+  LOVE_LIVE_LOCK_LABEL,
+  LOVE_LIVE_LOCK_NOTICE,
+  REINA_LIVE_MIN_AFFECTION,
+  REINA_LIVE_MIN_LEVEL,
   REINA_LIVE_UNLOCK_EVENT_ID,
+  isReinaLiveLevelUnlocked,
   isReinaLiveUnlockEvent,
   isReinaLiveUnlocked,
 } from '@/features/love/selectors/loveLiveUnlock';
@@ -17,7 +21,7 @@ import {
   withLoveCheerStopped,
 } from '@/features/love/selectors/loveCheer';
 import { createDefaultLoveState } from '@/features/love/persistence/loveStorage';
-import { withLoveAffection, withLoveFirstMet } from '@/features/love/selectors/loveProgress';
+import { loveAffectionLevel, withLoveAffection, withLoveFirstMet } from '@/features/love/selectors/loveProgress';
 import { withLoveHeartEventViewed } from '@/features/love/selectors/loveHeartEvents';
 import { withLoveKeepsakeUnlocked } from '@/features/love/selectors/keepsakes';
 import { LOVE_NPC_IDS, type LoveIntimacyLevel, type LoveNpcId } from '@/features/love/types';
@@ -35,16 +39,51 @@ function reinaAtLevel(topLevel: LoveIntimacyLevel) {
   return state;
 }
 
+/** Reina 停在指定好感度（不動已看事件與信物）。 */
+function reinaWithAffection(affection: number) {
+  const base = withLoveFirstMet(createDefaultLoveState(TODAY), 'reina');
+  return {
+    ...base,
+    npcs: {
+      ...base.npcs,
+      reina: { ...base.npcs.reina, affection, level: loveAffectionLevel(affection) },
+    },
+  };
+}
+
 function anyKeepsakeOnly(npcId: LoveNpcId) {
   return withLoveKeepsakeUnlocked(createDefaultLoveState(TODAY), npcId);
 }
 
 describe('Reina 主題曲《夜海のスターライト》Lv.5 解鎖條件', () => {
-  it('尚未看過 Reina Lv.5 告白事件時一律鎖住點歌', () => {
+  it('親密度 Lv.1～Lv.4 一律鎖住點歌', () => {
     assert.equal(isReinaLiveUnlocked(createDefaultLoveState(TODAY)), false);
     assert.equal(isReinaLiveUnlocked(reinaAtLevel(1)), false);
     assert.equal(isReinaLiveUnlocked(reinaAtLevel(4)), false);
+    for (const affection of [0, 30, 99, 100, 250, 399]) {
+      const locked = reinaWithAffection(affection);
+      assert.equal(isReinaLiveLevelUnlocked(locked), false, `好感度 ${affection} 不該開放點歌`);
+      assert.equal(isReinaLiveUnlocked(locked), false, `好感度 ${affection} 不該開放點歌`);
+    }
     assert.equal(REINA_LIVE_UNLOCK_EVENT_ID, 'reina-heart-lv5');
+  });
+
+  it('親密度達到 Lv.5（好感度 400 以上）就開放點歌，不必先跑完告白事件', () => {
+    assert.equal(REINA_LIVE_MIN_LEVEL, 5);
+    assert.equal(REINA_LIVE_MIN_AFFECTION, 400);
+    for (const affection of [400, 451, 500]) {
+      const unlocked = reinaWithAffection(affection);
+      assert.equal(isReinaLiveLevelUnlocked(unlocked), true, `好感度 ${affection} 應開放點歌`);
+      assert.equal(isReinaLiveUnlocked(unlocked), true, `好感度 ${affection} 應開放點歌`);
+      assert.deepEqual(unlocked.npcs.reina.viewedHeartEventIds, []);
+    }
+  });
+
+  it('存檔只寫了 level=5（舊版遷移）時同樣視為已達 Lv.5', () => {
+    const base = withLoveFirstMet(createDefaultLoveState(TODAY), 'reina');
+    const migrated = { ...base, npcs: { ...base.npcs, reina: { ...base.npcs.reina, affection: 0, level: 5 as LoveIntimacyLevel } } };
+    assert.equal(isReinaLiveLevelUnlocked(migrated), true);
+    assert.equal(isReinaLiveUnlocked(migrated), true);
   });
 
   it('看完 reina-heart-lv5 後永久解鎖，可無限次重複點歌', () => {
@@ -65,11 +104,13 @@ describe('Reina 主題曲《夜海のスターライト》Lv.5 解鎖條件', ()
     }
   });
 
-  it('未解鎖提示明確寫出 Lv.5 告白事件與曲名', () => {
-    assert.match(LOVE_LIVE_LOCK_HINT, /🔒/);
-    assert.match(LOVE_LIVE_LOCK_HINT, /Reina Lv\.5/);
-    assert.match(LOVE_LIVE_LOCK_HINT, /滿溢紅心告白事件/);
-    assert.match(LOVE_LIVE_LOCK_HINT, /夜海のスターライト/);
+  it('未達 Lv.5 的按鈕顯示灰階鎖定標籤，點擊時說明 Lv.5 才能開唱', () => {
+    assert.match(LOVE_LIVE_LOCK_LABEL, /🔒/);
+    assert.match(LOVE_LIVE_LOCK_LABEL, /Lv\.5/);
+    assert.match(LOVE_LIVE_LOCK_LABEL, /點歌 Live/);
+    assert.match(LOVE_LIVE_LOCK_NOTICE, /レイナ/);
+    assert.match(LOVE_LIVE_LOCK_NOTICE, /Lv\.5/);
+    assert.match(LOVE_LIVE_LOCK_NOTICE, /專屬演唱會/);
   });
 
   it('只有 Reina Lv.5 告白劇場結束後才會自動接上主題曲', () => {
@@ -122,15 +163,23 @@ describe('點歌解鎖接線：對話、舞台與解鎖提示', () => {
 
   it('沙盒把戀愛島存檔交給 Live Hook，並以優雅提示回報鎖住狀態', () => {
     assert.match(sandbox, /state: love\.state,/);
-    assert.match(sandbox, /onLocked: \(\) => setNotice\(t\(LOVE_LIVE_LOCK_HINT\)\)/);
+    assert.match(sandbox, /onLocked: \(\) => setNotice\(t\(LOVE_LIVE_LOCK_NOTICE\)\)/);
     assert.match(sandbox, /liveUnlocked=\{live\.unlocked\}/);
   });
 
-  it('對話視窗未解鎖時顯示鎖頭提示，解鎖後才出現點歌按鈕', () => {
+  it('對話視窗未達 Lv.5 時顯示灰階鎖定按鈕，達到 Lv.5 才出現點歌按鈕', () => {
+    const button = read('src/components/world/love/LoveLiveRequestButton.tsx');
     assert.match(dialog, /liveUnlocked = false/);
-    assert.match(dialog, /liveUnlocked\n\s*\? <button/);
-    assert.match(dialog, /<p className="love-live-locked">\{t\(LOVE_LIVE_LOCK_HINT\)\}<\/p>/);
     assert.match(dialog, /npc\.id === 'reina' && night && onStartLive/);
+    assert.match(dialog, /<LoveLiveRequestButton\n\s*unlocked=\{liveUnlocked\}/);
+    assert.match(dialog, /onLocked=\{\(\) => \{ playLoveSe\('choice_select'\); setNotice\(t\(LOVE_LIVE_LOCK_NOTICE\)\); \}\}/);
+    // 鎖定態：灰階禁用樣式、點擊只顯示 Lv.5 說明，不會啟動演唱會。
+    assert.match(button, /className="love-live-request is-locked"/);
+    assert.match(button, /aria-disabled="true"/);
+    assert.match(button, /onClick=\{onLocked\}/);
+    assert.match(button, /if \(!unlocked\) \{/);
+    assert.match(button, /<GameIcon name="lock" size=\{12\} \/> \{t\(LOVE_LIVE_LOCK_LABEL\)\}/);
+    assert.match(button, /<GameIcon name="mic" size=\{13\} \/> \{t\('ライブを聴く（點歌 Live 演唱）'\)\}/);
     assert.match(modalStack, /liveUnlocked=\{liveUnlocked\}/);
   });
 });
