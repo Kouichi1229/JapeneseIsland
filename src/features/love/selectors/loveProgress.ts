@@ -24,7 +24,7 @@ export function clampLoveAffection(value: number): number {
   return Math.min(LOVE_AFFECTION_MAX, Math.max(0, Math.round(value)));
 }
 
-/** 0–19：Lv.1、20–39：Lv.2、40–59：Lv.3、60–79：Lv.4、80–100：Lv.5。 */
+/** 0–99：Lv.1、100–199：Lv.2、200–299：Lv.3、300–399：Lv.4、400–500：Lv.5。 */
 export function loveAffectionLevel(affection: number): LoveIntimacyLevel {
   const value = clampLoveAffection(affection);
   let level: LoveIntimacyLevel = 1;

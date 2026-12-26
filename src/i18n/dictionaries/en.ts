@@ -790,7 +790,7 @@ export const en: TranslationDictionary = {
   '今日幸運色': 'Today’s lucky colour',
   '去裝扮小人': 'Open wardrobe',
   '去裝扮小人，換上幸運色': 'Open the wardrobe and wear your lucky colour',
-  '好感度 {value} / 100': 'Affection {value} / 100',
+  '好感度 {value} / {max}': 'Affection {value} / {max}',
   '已收藏這句話到漂流瓶收藏冊。': 'Line saved to your bottle collection.',
   '已解鎖的日本特產': 'Unlocked Japanese souvenirs',
   '已贈送': 'gifted',

@@ -67,8 +67,8 @@ export function buildLoveVoiceManifest(): LoveVoiceLine[] {
   for (const npc of LOVE_NPCS) {
     push(npc.id, 'greeting', npc.lineKanji);
     for (const intro of loveFirstMeetingFor(npc.id)) push(npc.id, intro.id, intro.ja);
-    // 新擴充情境尚無 VOICEVOX 預錄檔，先由瀏覽器日文 TTS 朗讀（hasVoice: false）。
-    for (const scenario of LOVE_SCENARIOS.filter((entry) => entry.npcId === npc.id && entry.hasVoice !== false)) {
+    // 全 36 組情境練習（含新增 24 組）都納入清單，`npm run audio:love` 會補齊語音。
+    for (const scenario of LOVE_SCENARIOS.filter((entry) => entry.npcId === npc.id)) {
       push(npc.id, scenario.id, scenario.situationJa.kanji);
       for (const option of scenario.options) push(npc.id, option.id, option.replyJa);
     }

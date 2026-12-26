@@ -208,10 +208,10 @@ export default function LoveNpcDialog({
         <span className="love-affection-hearts" title={loveLevelMeta(npcState.level).labelZh}>
           {loveLevelMeta(npcState.level).heart}
         </span>
-        <span className="love-affection-meter" aria-label={t('好感度 {value} / 100', { value: npcState.affection })}>
+        <span className="love-affection-meter" aria-label={t('好感度 {value} / {max}', { value: npcState.affection, max: LOVE_AFFECTION_MAX })}>
           <i style={{ width: `${affectionPercent}%` }} />
         </span>
-        <b>{npcState.affection}<small>/100</small></b>
+        <b>{npcState.affection}<small>/{LOVE_AFFECTION_MAX}</small></b>
         <span className={`love-talk-counter ${remaining === 0 ? 'is-empty' : ''}`}>
           <GameIcon name="heart" size={12} /> {t('今日剩餘對話 {remaining}/3', { remaining })}
         </span>

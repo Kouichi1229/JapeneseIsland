@@ -54,8 +54,9 @@ export type LoveScenario = {
   hintEn: string;
   options: LoveScenarioOption[];
   /**
-   * 是否已有 VOICEVOX 預錄語音；新擴充題目先以瀏覽器日文 TTS 朗讀，
-   * 語音清單只收錄已存在 MP3 的台詞。未標記時視為 true。
+   * 是否已有 VOICEVOX 預錄語音；新擴充題目先以瀏覽器日文 TTS 朗讀。
+   * 語音清單仍收錄全部情境，`false` 只代表待執行 `npm run audio:love` 補檔。
+   * 未標記時視為 true。
    */
   hasVoice?: boolean;
 };
