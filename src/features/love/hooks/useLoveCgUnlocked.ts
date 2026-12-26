@@ -3,7 +3,8 @@
 /**
  * 心動相簿的 CG 解鎖狀態 Hook：讀取、解鎖與徽章計數。
  *
- * 讀取時會帶入目前戀愛島存檔，讓舊玩家已達 Lv.2～Lv.5 的角色自動補上對應 CG。
+ * 讀取時一律以 `jli-love-island` 存檔為準，讓舊玩家已達 Lv.2～Lv.5 的角色
+ * 自動補上對應 CG；除錯工具把好感度歸零後也不會被舊狀態補回來。
  * 存檔碼匯入（`jli-love-cg-updated`）或跨分頁變動（`storage`）時自動重新整理。
  */
 
@@ -13,7 +14,7 @@ import {
   getUnlockedLoveCgs,
   unlockLoveCg,
 } from '../persistence/loveCgStorage';
-import { LOVE_UPDATED_EVENT } from '../persistence/loveStorage';
+import { LOVE_UPDATED_EVENT, readLoveState } from '../persistence/loveStorage';
 import type { LoveSaveState } from '../types';
 
 export type LoveCgUnlockedStore = {
@@ -37,8 +38,10 @@ export function useLoveCgUnlocked(loveState: LoveSaveState | null): LoveCgUnlock
   }, []);
 
   const refresh = useCallback(() => {
-    apply(getUnlockedLoveCgs(undefined, loveState));
-  }, [apply, loveState]);
+    // 好感度可能被除錯工具直接下修：事件發生時 React 狀態還沒更新，
+    // 一律以存檔為準，才不會用舊等級把剛清掉的心動 CG 補回來。
+    apply(getUnlockedLoveCgs(undefined, readLoveState()));
+  }, [apply]);
 
   useEffect(() => {
     refresh();

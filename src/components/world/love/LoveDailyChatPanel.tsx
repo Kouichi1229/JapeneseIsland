@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GameIcon } from '../../ui/GameIcons';
 import type { LoveNpcSpec } from '../../../data/love/npcs';
 import type { LoveDailyChat, LoveDailyChatOption } from '../../../data/love/dailyChats';
@@ -14,6 +14,7 @@ import { playLoveSe } from '../../../features/love/audio/loveAudioManager';
 import { loveReactionEmotion } from '../../../features/love/selectors/loveEmotion';
 import type { LoveIslandStore } from '../../../features/love/hooks/useLoveIslandState';
 import type { LovePlayerProfile } from '../../../features/love/types';
+import type { LoveSpokenLine } from '../../../features/love/selectors/loveReplayVoice';
 import { useI18n } from '../../../i18n';
 import LoveCasualChatPanel from './LoveCasualChatPanel';
 
@@ -24,6 +25,12 @@ type LoveDailyChatPanelProps = {
   /** 同一場對話剛發生的學習事件：交給純閒聊模式挑情境句。 */
   situationHint?: 'grammar' | 'mistake' | null;
   night?: boolean;
+  /** 回報目前顯示的日常台詞，讓對話框的「重聽語音」精準重播這一句。 */
+  onLineShown?: (line: LoveSpokenLine | null) => void;
+  /** 換到純閒聊模式後，回報目前顯示的純閒聊台詞。 */
+  onCasualLineShown?: (line: LoveSpokenLine | null) => void;
+  /** 由對話框統一分派重聽語音，面板不自行猜測台詞 ID。 */
+  onReplayVoice?: (line: LoveSpokenLine) => void;
 };
 
 /**
@@ -32,6 +39,7 @@ type LoveDailyChatPanelProps = {
  */
 export default function LoveDailyChatPanel({
   npc, love, playerProfile = null, situationHint = null, night = false,
+  onLineShown, onCasualLineShown, onReplayVoice,
 }: LoveDailyChatPanelProps) {
   const { t, locale } = useI18n();
   const npcState = love.npcState(npc.id);
@@ -43,6 +51,8 @@ export default function LoveDailyChatPanel({
   const [chosen, setChosen] = useState<LoveDailyChatOption | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const remaining = love.remainingTalks(npc.id);
+  /** 追蹤今日次數的變化，才知道是不是從「純閒聊」被除錯工具補回 3/3。 */
+  const previousRemainingRef = useRef(remaining);
   const playerText = (text: string) => resolveLovePlayerText(text, playerProfile);
   const emotion = loveReactionEmotion(chosen?.delta ?? 0, chosen?.emotion ?? chat?.emotion ?? 'normal');
   const portraitSrc = `/images/love/${npc.id}_${emotion}.png`;
@@ -57,6 +67,22 @@ export default function LoveDailyChatPanel({
     // 換角色才重新抽題；好感度與最近紀錄在選擇後由 nextChat 控制。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [npc.id]);
+
+  useEffect(() => {
+    onLineShown?.(chat ? { id: chat.id, lineJa: chat.lineJa } : null);
+  }, [chat, onLineShown]);
+
+  useEffect(() => {
+    // 除錯工具把今日次數從 0 補回 3/3（重置次數或歸零重測）時，
+    // 面板是從純閒聊回來的空狀態，必須補抽一句日常聊天才不會一片空白。
+    const previous = previousRemainingRef.current;
+    previousRemainingRef.current = remaining;
+    if (previous > 0 || remaining === 0 || chat) return;
+    const next = pickLoveDailyChat(npc.id, npcState.level, loveRecentDailyChatIds(love.state, npc.id));
+    setChat(next);
+    if (next) love.recordDailyChatSeen(npc.id, next.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [remaining, chat]);
 
   useEffect(() => {
     // 次數用完後改由 LoveCasualChatPanel 單獨播音，父層面板不得再播日常句。
@@ -75,6 +101,8 @@ export default function LoveDailyChatPanel({
       playerProfile={playerProfile}
       situationHint={situationHint}
       night={night}
+      onLineShown={onCasualLineShown}
+      onReplayVoice={onReplayVoice}
     />;
   }
   if (!chat) return null;
@@ -118,7 +146,9 @@ export default function LoveDailyChatPanel({
         <button
           type="button"
           className="love-voice-replay"
-          onClick={() => playLoveVoice(npc.id, chat.id, resolveLovePlayerText(chat.lineJa, playerProfile))}
+          onClick={() => (onReplayVoice
+            ? onReplayVoice({ id: chat.id, lineJa: chat.lineJa })
+            : playLoveVoice(npc.id, chat.id, resolveLovePlayerText(chat.lineJa, playerProfile)))}
         >
           <GameIcon name="sound" size={13} /> {t('重聽語音')}
         </button>

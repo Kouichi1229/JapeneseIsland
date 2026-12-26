@@ -22,3 +22,17 @@ export const LOVE_SAKURA_CROWN = {
  * 不會與地面 mesh 交錯（z-fighting）或陷進表面。
  */
 export const LOVE_CUTSCENE_GROUND_OFFSET = 0.02;
+
+/**
+ * 除錯面板「好感等級直達」每個等級寫入的好感度分數。
+ *
+ * 數值刻意落在各等級門檻之上（Lv.3 45 分、Lv.4 75 分），
+ * 方便開發者直接驗收該層的純閒聊台詞、心動劇場與語音。
+ */
+export const LOVE_DEBUG_AFFECTION_BY_LEVEL = {
+  1: 0,
+  2: 20,
+  3: 45,
+  4: 75,
+  5: 100,
+} as const;

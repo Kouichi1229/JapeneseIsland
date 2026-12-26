@@ -29,7 +29,17 @@ import { drawLoveFortuneForDate } from '../../../data/love/omikuji';
 import { withLoveDailyChatSeen } from '../selectors/loveDailyChats';
 import { withLoveHeartEventViewed } from '../selectors/loveHeartEvents';
 import { isLoveKeepsakeUnlocked, withLoveKeepsakeUnlocked } from '../selectors/keepsakes';
-import type { LoveNpcId, LoveNpcState, LoveOmikujiRecord, LoveSaveState } from '../types';
+import {
+  resetLoveNpcProgress as resetLoveNpcProgressInStorage,
+  setLoveAffectionLevel as setLoveAffectionLevelInStorage,
+} from '../persistence/loveDebugStorage';
+import type {
+  LoveIntimacyLevel,
+  LoveNpcId,
+  LoveNpcState,
+  LoveOmikujiRecord,
+  LoveSaveState,
+} from '../types';
 
 export type LoveIslandStore = {
   state: LoveSaveState;
@@ -54,6 +64,10 @@ export type LoveIslandStore = {
   drawOmikuji: () => LoveOmikujiRecord | null;
   resetDailyTalks: () => void;
   resetAll: () => void;
+  /** 除錯工具：把該角色好感度直接設為指定親密度等級。 */
+  setAffectionLevel: (npcId: LoveNpcId, level: LoveIntimacyLevel) => void;
+  /** 除錯工具：該角色歸零重測（好感度、今日次數、心動事件與 CG 解鎖）。 */
+  resetNpcProgress: (npcId: LoveNpcId) => void;
 };
 
 export function useLoveIslandState(): LoveIslandStore {
@@ -160,6 +174,21 @@ export function useLoveIslandState(): LoveIslandStore {
     commit(createDefaultLoveState(today));
   }, [commit, today]);
 
+  /** 除錯操作已即時寫入存檔，這裡直接採用回傳狀態，避免多繞一次 storage 讀取。 */
+  const adopt = useCallback((next: LoveSaveState | null) => {
+    if (!next) return;
+    stateRef.current = next;
+    setState(next);
+  }, []);
+
+  const setAffectionLevel = useCallback((npcId: LoveNpcId, level: LoveIntimacyLevel) => {
+    adopt(setLoveAffectionLevelInStorage(npcId, level, undefined, today));
+  }, [adopt, today]);
+
+  const resetNpcProgress = useCallback((npcId: LoveNpcId) => {
+    adopt(resetLoveNpcProgressInStorage(npcId, undefined, today));
+  }, [adopt, today]);
+
   return {
     state,
     today,
@@ -178,5 +207,7 @@ export function useLoveIslandState(): LoveIslandStore {
     drawOmikuji,
     resetDailyTalks,
     resetAll,
+    setAffectionLevel,
+    resetNpcProgress,
   };
 }

@@ -17,6 +17,7 @@ import {
   pickLoveCasualChat,
 } from '../../../features/love/selectors/casualChatSelector';
 import { resolveLovePlayerText } from '../../../features/love/persistence/loveProfileStorage';
+import type { LoveSpokenLine } from '../../../features/love/selectors/loveReplayVoice';
 import { playLoveVoice, stopLoveVoice } from '../../../features/love/audio/loveVoicePlayer';
 import { playLoveSe } from '../../../features/love/audio/loveAudioManager';
 import type { LoveIslandStore } from '../../../features/love/hooks/useLoveIslandState';
@@ -30,6 +31,10 @@ type LoveCasualChatPanelProps = {
   situationHint?: 'grammar' | 'mistake' | null;
   /** 島上是否已入夜；由沙盒傳入，避免元件自己猜時段。 */
   night?: boolean;
+  /** 回報目前顯示的純閒聊台詞，讓對話框的「重聽語音」重播同一句。 */
+  onLineShown?: (line: LoveSpokenLine | null) => void;
+  /** 由對話框統一分派重聽語音；未提供時面板自行播放當前台詞。 */
+  onReplayVoice?: (line: LoveSpokenLine) => void;
 };
 
 const SITUATION_LABEL: Record<LoveCasualChatSituation, string> = {
@@ -65,6 +70,8 @@ export default function LoveCasualChatPanel({
   playerProfile = null,
   situationHint = null,
   night = false,
+  onLineShown,
+  onReplayVoice,
 }: LoveCasualChatPanelProps) {
   const { t } = useI18n();
   const level = love.npcState(npc.id).level;
@@ -82,11 +89,15 @@ export default function LoveCasualChatPanel({
     if (!entry) return;
     setChat(entry);
     setChatSeq((seq) => seq + 1);
+    // 同步回報這一句，讓對話框的「重聽語音」不會停留在上一句（含舊 dailyChats）ID。
+    onLineShown?.({ id: entry.id, lineJa: entry.lineJa });
     const next = recordLoveCasualChatSeen(historyRef.current, npc.id, entry.id, today);
     historyRef.current = next;
     setHistory(next);
     writeLoveCasualHistory(next);
-  }, [npc.id, today]);
+  }, [npc.id, onLineShown, today]);
+
+  useEffect(() => () => onLineShown?.(null), [onLineShown]);
 
   useEffect(() => {
     const stored = readLoveCasualHistory(undefined, today);
@@ -140,7 +151,9 @@ export default function LoveCasualChatPanel({
         <button
           type="button"
           className="love-voice-replay"
-          onClick={() => playLoveVoice(npc.id, chat.id, playerText(chat.lineJa))}
+          onClick={() => (onReplayVoice
+            ? onReplayVoice({ id: chat.id, lineJa: chat.lineJa })
+            : playLoveVoice(npc.id, chat.id, playerText(chat.lineJa)))}
         >
           <GameIcon name="sound" size={13} /> {t('重聽語音')}
         </button>
