@@ -27,13 +27,15 @@ type LoveCutsceneDialogProps = {
   chosen: LoveHeartEventOption | null;
   activeLine: { ja?: string } | null;
   localizedLine?: string;
+  /** 錯過 CG 時的解鎖提示；由劇場層判斷時機後傳入，排在操作列按鈕右側。 */
+  cgHint?: string | null;
   onChoose: (option: LoveHeartEventOption) => void;
   onAdvance: () => void;
 };
 
 export default function LoveCutsceneDialog({
   hidden, npc, event, affectionLevel, playerProfile = null,
-  phase, lineIndex, chosen, activeLine, localizedLine, onChoose, onAdvance,
+  phase, lineIndex, chosen, activeLine, localizedLine, cgHint = null, onChoose, onAdvance,
 }: LoveCutsceneDialogProps) {
   const { t, locale } = useI18n();
   if (hidden) return null;
@@ -89,10 +91,13 @@ export default function LoveCutsceneDialog({
             {phase === 'reply' && <span className={`love-heart-delta ${chosen && chosen.delta < 0 ? 'is-down' : ''}`}>
               {chosen && chosen.delta > 0 ? `♥ +${chosen.delta}` : `♥ ${chosen?.delta ?? 0}`}
             </span>}
-            <button type="button" className="love-heart-next" onClick={onAdvance}>
-              <GameIcon name="arrowRight" size={13} />
-              {phase === 'closing' ? t('結束劇場') : phase === 'lines' && lineIndex >= event.lines.length - 1 ? t('選擇回應') : t('繼續')}
-            </button>
+            <div className="love-heart-actions-main">
+              <button type="button" className="love-heart-next" onClick={onAdvance}>
+                <GameIcon name="arrowRight" size={13} />
+                {phase === 'closing' ? t('結束劇場') : phase === 'lines' && lineIndex >= event.lines.length - 1 ? t('選擇回應') : t('繼續')}
+              </button>
+              {cgHint && <p className="love-cg-hint" role="status">{cgHint}</p>}
+            </div>
           </div>
         </div>}
   </div>;

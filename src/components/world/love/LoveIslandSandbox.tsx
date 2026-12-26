@@ -9,7 +9,7 @@ import { LOVE_BOTTLE_QUOTES } from '../../../data/love/island';
 import { loveScenarioQuizId } from '../../../data/love/dialogues';
 import type { LoveHeartEvent } from '../../../data/love/heartEvents';
 import { canTriggerLoveEvent, isLoveEventQueueLocked } from '../../../features/love/selectors/loveEventQueue';
-import { LOVE_LIVE_LOCK_HINT } from '../../../features/love/selectors/loveLiveUnlock';
+import { LOVE_LIVE_LOCK_NOTICE } from '../../../features/love/selectors/loveLiveUnlock';
 import { useLoveLiveStage } from '../../../features/love/hooks/useLoveLiveStage';
 import { useLoveDirectorReplay } from '../../../features/love/hooks/useLoveDirectorReplay';
 import { useLoveCgUnlocked } from '../../../features/love/hooks/useLoveCgUnlocked';
@@ -106,7 +106,7 @@ export default function LoveIslandSandbox({
     state: love.state,
     heartEventOpen: Boolean(activeHeartEvent),
     onStarted: () => setNotice(t('レイナ站上麥克風前，星光 Live 開始！')),
-    onLocked: () => setNotice(t(LOVE_LIVE_LOCK_HINT)),
+    onLocked: () => setNotice(t(LOVE_LIVE_LOCK_NOTICE)),
   });
   const queue = {
     keepsakeRewardOpen: keepsakeOpen, heartEventOpen: Boolean(activeHeartEvent),

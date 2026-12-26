@@ -177,9 +177,6 @@ export default function HeartEventCutscene({
     <div className="love-heart-letterbox is-top" aria-hidden="true" />
     <div className="love-heart-letterbox is-bottom" aria-hidden="true" />
 
-    {showCgHint && <p className="love-cg-hint" role="status">
-      {t('選擇最心動的回應即可解鎖專屬事件 CG')}
-    </p>}
     {cgMeta && <LoveCutsceneCgStage
       meta={cgMeta}
       visible={cgVisible}
@@ -210,6 +207,7 @@ export default function HeartEventCutscene({
         chosen={chosen}
         activeLine={activeLine}
         localizedLine={localizedLine}
+        cgHint={showCgHint ? t('選擇最心動的回應即可解鎖專屬事件 CG') : null}
         onChoose={choose}
         onAdvance={advance}
       />

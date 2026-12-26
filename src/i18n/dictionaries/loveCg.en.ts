@@ -14,4 +14,7 @@ export const loveCgEn: TranslationDictionary = {
   '🌸 選最心動的回應即可收藏該階段 CG': 'Pick the most heart-fluttering reply to collect this stage CG.',
   '重新挑戰解鎖 CG': 'Retry to unlock CG',
   '重新挑戰 {title} 解鎖 CG': 'Retry {title} to unlock its CG',
+  '🔒 親密度 Lv.5 開放點歌 Live': '🔒 Live request unlocks at affection Lv.5',
+  '需與レイナ達到 Lv.5 親密度才會為你舉辦專屬演唱會':
+    'Reina will hold a private live for you only after your affection reaches Lv.5.',
 };

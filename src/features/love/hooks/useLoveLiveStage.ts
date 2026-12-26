@@ -3,7 +3,7 @@
 /**
  * 夜海星光舞台「星光 Live 模式」的三個觸發入口與收尾規則。
  *
- * - 對話點歌：`request('dialog')`（需先通過 Reina Lv.5 告白事件）
+ * - 對話點歌：`request('dialog')`（Reina 親密度需達 Lv.5，或已通過 Lv.5 告白事件）
  * - 夜間走上舞台：由 LoveIslandScene 的 `onEnterStageZone` 呼叫 `enterStageZone()`
  * - Reina Lv.5 告白事件：劇場完全結束後才由沙盒呼叫 `afterHeartEvent(event)`
  *   排入待辦，等劇場關閉、祝賀彈窗與其他前景都收乾淨才自動開唱。
@@ -33,11 +33,11 @@ type LoveLiveStageOptions = {
   blocked: boolean;
   /** 心動劇場是否仍在播放：播放期間嚴禁啟動主題曲與卡拉 OK 歌詞條。 */
   heartEventOpen: boolean;
-  /** 戀愛島存檔：用來判斷 Reina Lv.5 告白事件是否已通關。 */
+  /** 戀愛島存檔：用來判斷 Reina 親密度是否已達 Lv.5（或已通過告白事件）。 */
   state: LoveSaveState;
   /** 唱歌開始時外層要顯示的提示（例如「レイナ站上麥克風前」）。 */
   onStarted?: (source: LoveLiveSource) => void;
-  /** 尚未通關 Lv.5 就想點歌時，外層顯示的解鎖提示。 */
+  /** 親密度未達 Lv.5 就想點歌時，外層顯示的解鎖提示。 */
   onLocked?: () => void;
 };
 
@@ -50,7 +50,7 @@ export type LoveLiveStageStore = LoveLiveShowStore & {
   afterHeartEvent: (event: { npcId: LoveNpcId; level: LoveIntimacyLevel }) => void;
   /** 是否已有劇場結束後的開唱待辦（事件佇列必須視為前景，避免插播下一場劇場）。 */
   pendingEncore: boolean;
-  /** Reina Lv.5 告白事件是否已通關（決定能否重複點歌）。 */
+  /** Reina 是否已達點歌門檻：親密度 Lv.5，或已通過 Lv.5 告白事件。 */
   unlocked: boolean;
   /** 是否正在舉手揮舞紫光螢光棒打 Call。 */
   cheering: boolean;

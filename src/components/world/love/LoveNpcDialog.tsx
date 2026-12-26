@@ -22,11 +22,12 @@ import { formatLovePlayerName, resolveLovePlayerText } from '../../../features/l
 import { playLoveVoice, stopLoveVoice } from '../../../features/love/audio/loveVoicePlayer';
 import { playLoveSe } from '../../../features/love/audio/loveAudioManager';
 import { loveReactionEmotion } from '../../../features/love/selectors/loveEmotion';
-import { LOVE_LIVE_LOCK_HINT } from '../../../features/love/selectors/loveLiveUnlock';
+import { LOVE_LIVE_LOCK_NOTICE } from '../../../features/love/selectors/loveLiveUnlock';
 import LoveVoiceCredit from './LoveVoiceCredit';
 import LoveFirstMeetingPanel from './LoveFirstMeetingPanel';
 import LoveDailyChatPanel from './LoveDailyChatPanel';
 import LoveDebugPanel from './LoveDebugPanel';
+import LoveLiveRequestButton from './LoveLiveRequestButton';
 import { useLoveReplayVoice } from '../../../features/love/hooks/useLoveReplayVoice';
 import type { LoveIslandStore } from '../../../features/love/hooks/useLoveIslandState';
 import { useI18n } from '../../../i18n';
@@ -43,7 +44,7 @@ type LoveNpcDialogProps = {
   onOpenWardrobe?: () => void;
   /** 夜晚向 Reina 點歌：關閉對話並切換到星光 Live 模式（播放 reina_theme.mp3）。 */
   onStartLive?: (npcId: LoveNpcSpec['id']) => void;
-  /** Reina Lv.5 告白事件是否已通關：未通關前點歌按鈕改顯示解鎖提示。 */
+  /** Reina 親密度是否已達 Lv.5：未達門檻前點歌按鈕顯示灰階鎖定樣式。 */
   liveUnlocked?: boolean;
 };
 
@@ -350,15 +351,11 @@ export default function LoveNpcDialog({
           <LoveVoiceCredit compact />
 
           <div className="love-dialog-footer">
-            {npc.id === 'reina' && night && onStartLive && (liveUnlocked
-              ? <button
-                type="button"
-                className="love-live-request"
-                onClick={() => { playLoveSe('dialogue_open'); onStartLive(npc.id); }}
-              >
-                <GameIcon name="mic" size={13} /> {t('ライブを聴く（點歌 Live 演唱）')}
-              </button>
-              : <p className="love-live-locked">{t(LOVE_LIVE_LOCK_HINT)}</p>)}
+            {npc.id === 'reina' && night && onStartLive && <LoveLiveRequestButton
+              unlocked={liveUnlocked}
+              onStartLive={() => { playLoveSe('dialogue_open'); onStartLive(npc.id); }}
+              onLocked={() => { playLoveSe('choice_select'); setNotice(t(LOVE_LIVE_LOCK_NOTICE)); }}
+            />}
             <button type="button" className="love-next-scenario" onClick={nextScenario}>
               <GameIcon name="arrowRight" size={13} /> {t('下一組情境')}
             </button>

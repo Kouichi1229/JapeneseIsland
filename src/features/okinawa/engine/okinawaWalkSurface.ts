@@ -61,6 +61,26 @@ export function okinawaHeightAt(x: number, z: number): number {
   return senagaTerraceHeightAt(x, z);
 }
 
+/**
+ * 登島觀光漫遊（單島箱庭）時瀨長島露台的落點：島嶼本地座標，
+ * 與景點資料 `okinawa-spot-8` 的 offset 一致，3D 地標群組以這裡為原點組裝。
+ */
+export const OKINAWA_WALK_TERRACE_ORIGIN = { x: 0, z: -7.6 } as const;
+
+/**
+ * 登島觀光漫遊的瀨長島露台高度（相對島面草地 0）。
+ *
+ * 漫遊場景沿用同一組 `SENAGA_TERRACE` 尺寸組裝白色階梯，只是搬到景點落點，
+ * 因此這裡把本地座標平移回沙盒座標後再查階梯高度：角色踩上白色階梯時
+ * Y 會逐階抬升，平台頂端為 `SENAGA_TERRACE_PLATFORM_Y`。
+ */
+export function okinawaWalkTerraceHeightAt(x: number, z: number): number {
+  return senagaTerraceHeightAt(
+    x + (SENAGA_TERRACE.x - OKINAWA_WALK_TERRACE_ORIGIN.x),
+    z + (SENAGA_TERRACE.z - OKINAWA_WALK_TERRACE_ORIGIN.z),
+  );
+}
+
 function clampToRadius(x: number, z: number): { x: number; z: number } {
   const radius = Math.hypot(x, z);
   if (radius <= OKINAWA_SANDBOX_RADIUS) return { x, z };

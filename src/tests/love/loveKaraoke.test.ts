@@ -30,6 +30,7 @@ const AUDIO = read('src/features/love/audio/loveAudioManager.ts');
 const BGM_MIX = read('src/features/love/audio/bgm/loveBgmMix.ts');
 const LIVE_HOOK = read('src/features/love/hooks/useLoveLiveShow.ts');
 const DIALOG = read('src/components/world/love/LoveNpcDialog.tsx');
+const LIVE_BUTTON = read('src/components/world/love/LoveLiveRequestButton.tsx');
 const SCENE = read('src/components/world/love/LoveIslandScene.tsx');
 
 /** 實際打軸測得的毫秒級秒數（1:1 對應 reina_theme.mp3）。 */
@@ -217,9 +218,12 @@ describe('卡拉 OK 歌詞條與 Live 觸發接線', () => {
     assert.match(BGM_MIX, /if \(state\.liveSilenced\) return 0;/);
   });
 
-  it('Reina 對話視窗提供「ライブを聴く（點歌 Live 演唱）」', () => {
+  it('Reina 對話視窗提供「ライブを聴く（點歌 Live 演唱）」，未達 Lv.5 時改為鎖定按鈕', () => {
     assert.match(DIALOG, /npc\.id === 'reina' && night && onStartLive/);
-    assert.match(DIALOG, /ライブを聴く（點歌 Live 演唱）/);
+    assert.match(DIALOG, /<LoveLiveRequestButton/);
+    assert.match(LIVE_BUTTON, /ライブを聴く（點歌 Live 演唱）/);
+    assert.match(LIVE_BUTTON, /LOVE_LIVE_LOCK_LABEL/);
+    assert.match(LIVE_BUTTON, /is-locked/);
   });
 
   it('3D 舞台升級：立式麥克風架、雙層音箱、紫霓虹拱門與弧形律動地燈', () => {
