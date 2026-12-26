@@ -129,7 +129,12 @@ describe('心動劇場專屬 BGM 與 3D 實景演出', () => {
     assert.match(cutscene, /const FADE_MS = 400;/);
     assert.match(cutscene, /love-heart-letterbox is-top/);
     assert.match(cutscene, /love-heart-portrait/);
-    assert.match(cutscene, /love-heart-script/);
+    // 底部台詞框已抽成 LoveCutsceneDialog，並由純賞圖狀態 hidden 控制是否渲染。
+    const dialog = read('src/components/world/love/LoveCutsceneDialog.tsx');
+    assert.match(dialog, /love-heart-script/);
+    assert.match(dialog, /if \(hidden\) return null;/);
+    assert.match(cutscene, /<LoveCutsceneDialog/);
+    assert.match(cutscene, /pureView/);
     assert.match(css, /\.love-heart-event \{[^}]*background: transparent;/);
     assert.match(css, /\.love-heart-fade \{[^}]*transition: opacity \.4s ease;/);
   });

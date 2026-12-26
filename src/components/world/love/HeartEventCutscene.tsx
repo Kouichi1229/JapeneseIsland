@@ -10,11 +10,11 @@ import { playLoveVoice, stopLoveVoice } from '../../../features/love/audio/loveV
 import { playLoveSe, startLoveEventBgm, stopLoveEventBgm } from '../../../features/love/audio/loveAudioManager';
 import { loveReactionEmotion } from '../../../features/love/selectors/loveEmotion';
 import { loveHeartEventScene } from '../../../features/love/selectors/loveHeartEvents';
-import { loveLevelMeta } from '../../../features/love/selectors/loveProgress';
 import { loveCgForEvent } from '../../../data/love/loveCgs';
 import type { LoveEmotion, LoveIntimacyLevel, LoveTimeOfDay, LovePlayerProfile } from '../../../features/love/types';
 import { useI18n } from '../../../i18n';
 import LoveCutsceneCgStage from './LoveCutsceneCgStage';
+import LoveCutsceneDialog from './LoveCutsceneDialog';
 
 type HeartEventCutsceneProps = {
   event: LoveHeartEvent;
@@ -64,7 +64,8 @@ export default function HeartEventCutscene({
   const cgVisible = Boolean(cgMeta) && (phase === 'reply' || phase === 'closing');
   const playerText = (text: string) => resolveLovePlayerText(text, playerProfile);
   const spokenText = (text: string) => stripLovePlayerName(playerText(text));
-  const tier = loveLevelMeta(affectionLevel);
+  /** 純賞圖：CG 可見且玩家按下「隱藏字幕純賞圖」，左上標籤與底部台詞框一起收起。 */
+  const pureView = subtitleHidden && cgVisible;
 
   useEffect(() => {
     startLoveEventBgm();
@@ -171,7 +172,7 @@ export default function HeartEventCutscene({
       onToggleSubtitle={() => setSubtitleHidden((value) => !value)}
     />}
 
-    <div className={`love-heart-stage ${leaving ? 'is-leaving' : ''} ${cgVisible ? 'is-cg-visible' : ''} ${subtitleHidden && cgVisible ? 'is-cg-pure' : ''}`}>
+    <div className={`love-heart-stage ${leaving ? 'is-leaving' : ''} ${cgVisible ? 'is-cg-visible' : ''} ${pureView ? 'is-cg-pure' : ''}`}>
       <div className="love-heart-portrait" aria-hidden="true">
         <img
           key={portraitSrc}
@@ -182,60 +183,20 @@ export default function HeartEventCutscene({
         />
       </div>
 
-      <div className="love-heart-script">
-        <header className="love-heart-head">
-          <span className="love-heart-name">{npc.name} <small>{npc.kana}</small></span>
-          <span className="love-heart-tier">
-            <GameIcon name="heart" size={12} /> Lv.{affectionLevel}・{tier.heart} {tier.labelZh}
-          </span>
-          <span className="love-heart-step">
-            {phase === 'lines' ? `${lineIndex + 1} / ${event.lines.length}` : t('心動時刻')}
-          </span>
-        </header>
-        <div className="love-heart-meta">
-          <span className="love-heart-event-badge"><GameIcon name="heart" size={11} /> Lv.{event.level}・{eventTitle}</span>
-          <span className="love-heart-location">
-            <GameIcon name={event.timeOfDay === 'night' ? 'moon' : 'sun'} size={11} />
-            {locale === 'en' ? event.location.labelEn : event.location.labelZh}
-          </span>
-        </div>
-
-        {phase === 'choice'
-          ? <>
-              <p className="love-heart-prompt">{t('選擇你的回應：')}</p>
-              <div className="love-heart-options">
-                {event.options.map((option, index) => <button
-                  key={option.id}
-                  type="button"
-                  className="love-heart-option"
-                  onClick={() => choose(option)}
-                >
-                  <span className="love-heart-option-index">{index + 1}</span>
-                  <span>
-                    <b lang="ja">{playerText(option.labelJa)}</b>
-                    <small>{playerText(locale === 'en' ? option.labelEn : option.labelZh)}</small>
-                  </span>
-                </button>)}
-              </div>
-            </>
-          : <div className="love-heart-lines">
-              <p className="love-heart-line" lang="ja">{playerText(activeLine?.ja ?? '')}</p>
-              {localizedLine && <p className="love-heart-translation">{playerText(localizedLine)}</p>}
-              {phase === 'reply' && chosen?.delta === -10 && (locale === 'en' ? chosen.tsukkomiEn : chosen.tsukkomiZh) &&
-                <p className="love-heart-tsukkomi">
-                  <GameIcon name="sparkle" size={12} /> {playerText(locale === 'en' ? chosen.tsukkomiEn ?? '' : chosen.tsukkomiZh ?? '')}
-                </p>}
-              <div className="love-heart-actions">
-                {phase === 'reply' && <span className={`love-heart-delta ${chosen && chosen.delta < 0 ? 'is-down' : ''}`}>
-                  {chosen && chosen.delta > 0 ? `♥ +${chosen.delta}` : `♥ ${chosen?.delta ?? 0}`}
-                </span>}
-                <button type="button" className="love-heart-next" onClick={advance}>
-                  <GameIcon name="arrowRight" size={13} />
-                  {phase === 'closing' ? t('結束劇場') : phase === 'lines' && lineIndex >= event.lines.length - 1 ? t('選擇回應') : t('繼續')}
-                </button>
-              </div>
-            </div>}
-      </div>
+      <LoveCutsceneDialog
+        hidden={pureView}
+        npc={npc}
+        event={event}
+        affectionLevel={affectionLevel}
+        playerProfile={playerProfile}
+        phase={phase}
+        lineIndex={lineIndex}
+        chosen={chosen}
+        activeLine={activeLine}
+        localizedLine={localizedLine}
+        onChoose={choose}
+        onAdvance={advance}
+      />
     </div>
 
     <div className={`love-heart-fade ${fade === 'black' ? 'is-black' : ''}`} aria-hidden="true" />

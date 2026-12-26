@@ -558,6 +558,18 @@
 .love-dialog-reply small { display: block; font-size: 10px; line-height: 1.55; color: #7a5262; }
 .love-dialog.is-night .love-dialog-reply small { color: #cdd8ff; }
 .love-dialog-reply.tone-awkward { border-left-color: #b58adf; }
+.love-dialog-tsukkomi {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(181, 138, 223, .45);
+  font-size: 11px;
+  line-height: 1.55;
+  color: #9a5fb6;
+}
+.love-dialog.is-night .love-dialog-tsukkomi { color: #dcc4ff; }
 .love-dialog-reply.tone-preferred { border-left-color: #ff6f97; box-shadow: 0 0 0 1px rgba(255, 111, 151, .2); }
 
 .love-dialog-hint.is-mistake { color: #8a4b9a; }
@@ -2435,7 +2447,7 @@
   color: #fff3f7;
   text-shadow: 0 1px 10px rgba(0, 0, 0, .6);
 }
-.love-cg-cutscene-badge { font-size: 10px; font-weight: 800; letter-spacing: .12em; color: #ffc4d8; }
+.love-cg-cutscene-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 800; letter-spacing: .12em; color: #ffc4d8; }
 .love-cg-cutscene-caption b { font-size: clamp(14px, 2.2vw, 19px); font-weight: 900; }
 .love-cg-cutscene-unlocked {
   justify-self: start;
@@ -2464,6 +2476,9 @@
   color: #ffe9f2;
   font-size: 11px;
   font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   cursor: pointer;
   pointer-events: auto;
 }
@@ -2474,8 +2489,9 @@
 .love-heart-stage.is-cg-visible .love-heart-portrait { display: none; }
 .love-heart-stage.is-cg-visible .love-heart-script { flex: 1 1 auto; max-width: 940px; }
 
-/* 純賞圖模式：收起立繪與字幕框，只留 CG 與右上角切換鈕。 */
-.love-heart-stage.is-cg-pure { opacity: 0; pointer-events: none; }
+/* 純賞圖模式：收起立繪與台詞對話框，只留 CG 與右下角切換鈕。
+   `animation: none` 必須保留，否則進場動畫的 fill-mode 會把 opacity 蓋回 1。 */
+.love-heart-stage.is-cg-pure { opacity: 0; visibility: hidden; pointer-events: none; animation: none; }
 
 @media (max-width: 720px) {
   .love-cg-gallery { max-height: 94vh; border-radius: 20px; }

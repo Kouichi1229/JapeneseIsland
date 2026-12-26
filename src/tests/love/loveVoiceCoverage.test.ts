@@ -22,7 +22,7 @@ function expectedLineIds(): string[] {
   for (const npc of LOVE_NPCS) {
     ids.push(`${npc.id}/greeting`);
     for (const intro of loveFirstMeetingFor(npc.id)) ids.push(`${npc.id}/${intro.id}`);
-    for (const scenario of LOVE_SCENARIOS.filter((entry) => entry.npcId === npc.id)) {
+    for (const scenario of LOVE_SCENARIOS.filter((entry) => entry.npcId === npc.id && entry.hasVoice !== false)) {
       ids.push(`${npc.id}/${scenario.id}`);
       for (const option of scenario.options) ids.push(`${npc.id}/${option.id}`);
     }

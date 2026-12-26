@@ -45,7 +45,7 @@ type LoveNpcDialogProps = {
   liveUnlocked?: boolean;
 };
 
-type ReplyBlock = { ja: string; zh: string; en: string; tone: 'natural' | 'awkward' | 'gift' | 'preferred' };
+type ReplyBlock = { ja: string; zh: string; en: string; tone: 'natural' | 'awkward' | 'gift' | 'preferred'; tsukkomiZh?: string; tsukkomiEn?: string };
 
 const EMOTION_LABEL: Record<LoveEmotion, string> = {
   normal: '微笑',
@@ -124,6 +124,8 @@ export default function LoveNpcDialog({
       zh: option.replyZh,
       en: option.replyEn,
       tone: option.natural ? 'natural' : 'awkward',
+      tsukkomiZh: option.tsukkomiZh,
+      tsukkomiEn: option.tsukkomiEn,
     });
     const replyText = resolveLovePlayerText(option.replyJa, playerProfile);
     setVoiceLine({ id: option.id, text: replyText });
@@ -291,6 +293,10 @@ export default function LoveNpcDialog({
           {reply && <div className={`love-dialog-reply tone-${reply.tone}`}>
             <p lang="ja">{playerText(reply.ja)}</p>
             <small>{playerText(localized(reply))}</small>
+            {reply.tone === 'awkward' && (locale === 'en' ? reply.tsukkomiEn : reply.tsukkomiZh) &&
+              <p className="love-dialog-tsukkomi">
+                <GameIcon name="sparkle" size={12} /> {playerText(locale === 'en' ? reply.tsukkomiEn ?? '' : reply.tsukkomiZh ?? '')}
+              </p>}
           </div>}
 
           <div className="love-dialog-options">

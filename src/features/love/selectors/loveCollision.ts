@@ -72,7 +72,6 @@ const LOVE_COLLIDERS: LoveCollider[] = [
 
   // 北側結緣神社區
   { kind: 'box', x: 0, z: -40, halfW: 5.2, halfD: 3.75 }, // 神社本殿
-  { kind: 'box', x: 0, z: -34.85, halfW: 0.9, halfD: 0.55 }, // 賽錢箱
   { kind: 'box', x: -13, z: -31, halfW: 2.5, halfD: 0.4, rot: 0.55 }, // 繪馬牆
   { kind: 'box', x: 13, z: -34.2, halfW: 1.1, halfD: 0.45, rot: -0.9 }, // 茶席長椅
   { kind: 'box', x: 10.4, z: -36.6, halfW: 1.1, halfD: 0.45, rot: -0.3 },
