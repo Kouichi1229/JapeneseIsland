@@ -81,6 +81,26 @@ export type LoveInstance = {
   color?: string;
 };
 
+/** 把整份實例清單寫進 mesh：位置、旋轉、縮放與逐實例顏色。 */
+export function applyLoveInstances(mesh: THREE.InstancedMesh, instances: LoveInstance[]) {
+  const dummy = new THREE.Object3D();
+  const color = new THREE.Color();
+  instances.forEach((item, index) => {
+    dummy.position.set(...item.position);
+    dummy.rotation.set(...(item.rotation ?? [0, 0, 0]));
+    const scale = item.scale ?? 1;
+    if (Array.isArray(scale)) dummy.scale.set(...scale);
+    else dummy.scale.setScalar(scale);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(index, dummy.matrix);
+    if (item.color) mesh.setColorAt(index, color.set(item.color));
+  });
+  mesh.count = instances.length;
+  mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  mesh.computeBoundingSphere();
+}
+
 export function LoveInstanced({
   geometry, material, instances, castShadow = false, receiveShadow = false,
 }: {
@@ -91,30 +111,20 @@ export function LoveInstanced({
   receiveShadow?: boolean;
 }) {
   const ref = useRef<THREE.InstancedMesh>(null);
+  const count = instances.length;
 
   useLayoutEffect(() => {
-    const mesh = ref.current;
-    if (!mesh) return;
-    const dummy = new THREE.Object3D();
-    const color = new THREE.Color();
-    instances.forEach((item, index) => {
-      dummy.position.set(...item.position);
-      dummy.rotation.set(...(item.rotation ?? [0, 0, 0]));
-      const scale = item.scale ?? 1;
-      if (Array.isArray(scale)) dummy.scale.set(...scale);
-      else dummy.scale.setScalar(scale);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(index, dummy.matrix);
-      if (item.color) mesh.setColorAt(index, color.set(item.color));
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    mesh.computeBoundingSphere();
-  }, [instances]);
+    if (ref.current) applyLoveInstances(ref.current, instances);
+  }, [instances, count]);
 
   return <instancedMesh
     ref={ref}
-    args={[geometry, material, instances.length]}
+    // args 只帶數量，幾何與材質走 props 就地更新：若把 material 放進 args，
+    // 晝夜換材質時 R3F 會依 args 重建 mesh，把 instanceMatrix 全部歸零，
+    // 櫻花冠與花叢就會塌成樹根／花壇原點的一顆白球。
+    args={[undefined, undefined, Math.max(count, 1)]}
+    geometry={geometry}
+    material={material}
     castShadow={castShadow}
     receiveShadow={receiveShadow}
     dispose={null}
