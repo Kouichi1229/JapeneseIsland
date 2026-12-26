@@ -1,0 +1,80 @@
+/**
+ * 沖繩旅行島五大觀光沙盒區的世界座標佈局（純計算）。
+ *
+ * 這裡只放座標與尺寸：地形高度在 `okinawaWalkSurface.ts`，
+ * 可走邊界、建築外牆與欄杆碰撞也都在同一個引擎層完成。
+ * 本檔禁止引入 three／React／瀏覽器 API。
+ */
+import type { OkinawaTourZoneId } from '../../../data/okinawa/tourZones';
+
+/** 可走沙盒半徑：直徑 45m 的五大連通觀光區。 */
+export const OKINAWA_SANDBOX_RADIUS = 22.5;
+/** 島面草地（含沙灘與海岸護欄）的視覺半徑，外圈才是海。 */
+export const OKINAWA_VISUAL_RADIUS = 23.9;
+/** 海面高度，比草地低一階。 */
+export const OKINAWA_WATER_Y = -0.42;
+
+export interface OkinawaZoneLayout {
+  id: OkinawaTourZoneId;
+  center: { x: number; z: number };
+  radius: number;
+}
+
+/** 五大觀光區的中心與活動半徑。 */
+export const OKINAWA_ZONE_LAYOUT: readonly OkinawaZoneLayout[] = [
+  { id: 'naha-airport', center: { x: 3.0, z: 15.0 }, radius: 6.2 },
+  { id: 'kokusai-dori', center: { x: 0, z: 2.4 }, radius: 7.4 },
+  { id: 'shuri-street', center: { x: 12.0, z: -7.6 }, radius: 6.8 },
+  { id: 'senagajima', center: { x: -14.0, z: 10.2 }, radius: 5.8 },
+  { id: 'taketomi-beach', center: { x: 0, z: -32.0 }, radius: 6.6 },
+];
+
+export const OKINAWA_ZONE_BY_ID = new Map(OKINAWA_ZONE_LAYOUT.map((zone) => [zone.id, zone]));
+
+/**
+ * 首里古街的緩坡丘陵：南側石疊坡道爬升到赤瓦古民家平台，北側再緩降到壺屋陶藝巷。
+ * 高度只沿 z 變化，整座丘陵的 x／z 邊界同時是碰撞外牆（一階高度差限制）。
+ */
+export const OKINAWA_SHURI_HILL = {
+  minX: 8.5,
+  maxX: 15.5,
+  rampUpStartZ: -0.5,
+  plateauStartZ: -5.5,
+  plateauEndZ: -10.0,
+  rampDownEndZ: -14.5,
+  topY: 1.0,
+} as const;
+
+/** 石疊坡道的視覺階數（3D 場景與高度函式共用同一組邊界）。 */
+export const OKINAWA_SHURI_SLOPE_STEPS = 7;
+
+/** 竹富島星砂沙洲：主島北岬外海的小島，只能走跨海木橋過去。 */
+export const OKINAWA_TAKETOMI_ISLET = { x: 0, z: -32.0, radius: 6.4 } as const;
+
+/** 跨海弧形木橋：橋面在中段抬高，兩端貼齊海岸與沙洲。 */
+export const OKINAWA_TAKETOMI_BRIDGE = {
+  halfWidth: 1.35,
+  nearZ: -22.3,
+  farZ: -25.7,
+  rise: 0.55,
+} as const;
+
+/**
+ * 瀨長島白色階梯露台在沙盒中的落點與朝向。
+ * `rotation = Math.PI` 讓露台正面朝 +z 的西南海岸與海面，玩家從島內側（-z）走上階梯。
+ */
+export const OKINAWA_TERRACE_ZONE = { x: -14.0, z: 8.0, rotation: Math.PI } as const;
+
+/** 最近的觀光區（超出活動半徑仍回傳最近者，供導覽雷達標記）。 */
+export function nearestOkinawaZone(x: number, z: number): OkinawaZoneLayout {
+  let nearest = OKINAWA_ZONE_LAYOUT[0];
+  let best = Infinity;
+  for (const zone of OKINAWA_ZONE_LAYOUT) {
+    const distance = Math.hypot(x - zone.center.x, z - zone.center.z);
+    if (distance < best) {
+      best = distance;
+      nearest = zone;
+    }
+  }
+  return nearest;
+}

@@ -1,51 +1,78 @@
 import type { OkinawaLevelId } from './okinawa';
 
 /**
- * 學習沙盒的蜿蜒海岸觀光步道（島嶼本地座標，x／z）。
+ * 沖繩旅行島的五大觀光區散步主幹道（島嶼本地座標，x／z）。
  *
- * 前 8 個轉角依序擺放第 1～8 關村民，玩家從起點沿路散步就會自然依序遇見，
- * 不需要依賴右上角關卡清單點擊跳關。最後三段是回程繞回中央的散步路線。
+ * 石板主幹道依序串起：那霸空港（1、2 關）→ 首里古街石疊緩坡（3 關）
+ * → 國際通（4、5 關）→ 壺屋陶藝巷（6 關）→ 瀨長島露台（7 關）
+ * → 回到空港（8 關）。沿路散步就會依序遇見第 1～8 關的村民。
  */
 export interface OkinawaRoutePoint {
   x: number;
   z: number;
 }
 
-export const OKINAWA_WALK_START: [number, number] = [0, 6.6];
+export const OKINAWA_WALK_START: [number, number] = [0, 18.4];
 
 export const OKINAWA_COASTAL_ROUTE: OkinawaRoutePoint[] = [
-  { x: 0, z: 6.6 },
-  { x: -2.6, z: 6.0 },
-  { x: -5.2, z: 4.0 },
-  { x: -6.2, z: 1.2 },
-  { x: -4.8, z: -1.4 },
-  { x: -1.8, z: -2.8 },
-  { x: 1.4, z: -4.4 },
-  { x: 4.4, z: -3.8 },
-  { x: 6.0, z: -1.4 },
-  { x: 5.6, z: 1.8 },
-  { x: 3.2, z: 3.8 },
-  { x: 0.4, z: 4.4 },
+  { x: 0, z: 18.4 },
+  { x: 0, z: 14.4 },
+  { x: 3.0, z: 13.6 },
+  { x: 5.2, z: 12.4 },
+  { x: 9.4, z: 11.8 },
+  { x: 13.6, z: 10.2 },
+  { x: 15.8, z: 5.0 },
+  { x: 14.4, z: 0.4 },
+  { x: 13.0, z: -2.0 },
+  { x: 11.2, z: -7.4 },
+  { x: 12.6, z: -9.6 },
+  { x: 12.4, z: -12.6 },
+  { x: 12.8, z: -14.9 },
+  { x: 10.4, z: -16.6 },
+  { x: 5.2, z: -15.8 },
+  { x: 3.2, z: -9.0 },
+  { x: 2.6, z: -2.0 },
+  { x: 2.6, z: 3.6 },
+  { x: 4.4, z: 2.6 },
+  { x: 5.8, z: 1.2 },
+  { x: 7.2, z: -4.4 },
+  { x: 8.1, z: -9.4 },
+  { x: 8.0, z: -12.6 },
+  { x: 3.0, z: -16.4 },
+  { x: -5.0, z: -11.4 },
+  { x: -10.6, z: -2.4 },
+  { x: -10.4, z: 5.0 },
+  { x: -9.0, z: 10.4 },
+  { x: -6.2, z: 16.4 },
+  { x: -1.6, z: 17.4 },
 ];
 
-/** 第 N 關村民站在步道的第 N 個轉角。 */
-const LEVEL_ROUTE_INDEX: Record<OkinawaLevelId, number> = {
-  customs: 1,
-  'yui-rail': 2,
-  minshuku: 3,
-  restaurant: 4,
-  shopping: 5,
-  directions: 6,
-  sightseeing: 7,
-  return: 8,
+/**
+ * 八位主線 NPC 在五大觀光區的位置：
+ * 1、2、8 關在那霸空港，3、6 關在首里／壺屋，4、5 關在國際通，7 關在瀨長島。
+ */
+export const OKINAWA_NPC_POSITIONS: Record<OkinawaLevelId, [number, number]> = {
+  customs: [0, 14.4],
+  'yui-rail': [5.2, 12.4],
+  minshuku: [11.2, -7.4],
+  restaurant: [2.6, 3.6],
+  shopping: [5.8, 1.2],
+  directions: [8.0, -12.6],
+  sightseeing: [-10.4, 5.0],
+  return: [-5.6, 13.8],
 };
 
-export const OKINAWA_NPC_POSITIONS: Record<OkinawaLevelId, [number, number]> = Object.fromEntries(
-  (Object.entries(LEVEL_ROUTE_INDEX) as [OkinawaLevelId, number][]).map(([id, index]) => {
-    const point = OKINAWA_COASTAL_ROUTE[index];
-    return [id, [point.x, point.z]];
-  }),
-) as Record<OkinawaLevelId, [number, number]>;
+/** 每位村民沿主幹道出現的順序（與關卡編號一致）。 */
+const LEVEL_ROUTE_INDEX: Record<OkinawaLevelId, number> = {
+  customs: 1,
+  'yui-rail': 3,
+  minshuku: 9,
+  restaurant: 17,
+  shopping: 19,
+  directions: 22,
+  sightseeing: 26,
+  return: 28,
+};
 
 /** 沿步道前進時，依序第一次靠近的村民順序；提供給測試與除錯使用。 */
 export function okinawaEncounterOrder(threshold = 2.2, step = 0.05): OkinawaLevelId[] {
@@ -84,7 +111,7 @@ export function okinawaEncounterOrder(threshold = 2.2, step = 0.05): OkinawaLeve
   return encountered;
 }
 
-/** 步道折線轉為連續取樣點，供 3D 場景鋪設步道石板。 */
+/** 步道折線轉為連續取樣點，供 3D 場景鋪設石板主幹道。 */
 export function sampleOkinawaRoute(spacing = 0.42): { x: number; z: number; angle: number }[] {
   const points: { x: number; z: number; angle: number }[] = [];
   for (let index = 0; index < OKINAWA_COASTAL_ROUTE.length - 1; index += 1) {

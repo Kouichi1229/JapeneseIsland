@@ -4,23 +4,36 @@ import { Suspense, useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import CharacterModel from '../../world/CharacterModel';
-import { OKINAWA_LEVELS, type OkinawaHandPropId } from '../../../data/okinawa';
+import { OKINAWA_LEVELS, type OkinawaHandPropId, type OkinawaLevelId } from '../../../data/okinawa';
 import { OKINAWA_WALK_START } from '../../../data/okinawaRoute';
 import {
   OKINAWA_SANDBOX_RADIUS,
   OKINAWA_WALK_SURFACE,
+  okinawaHeightAt,
 } from '../../../features/okinawa/engine/okinawaWalkSurface';
+import {
+  OKINAWA_CAMERA,
+  clampOkinawaCameraDistance,
+  clampOkinawaCameraPitch,
+  okinawaCameraClearDistance,
+  okinawaCameraOffset,
+  okinawaCameraSafeY,
+  okinawaCameraYawBehind,
+} from '../../../features/okinawa/engine/okinawaFollowCamera';
+import { okinawaNpcTeleport } from '../../../features/okinawa/engine/okinawaRadarTargets';
 import { findNearest, type WalkTarget } from '../../../features/world/engine/walkSurface';
 import type { CharacterAppearance } from '../../../types';
 
 export const SANDBOX_RADIUS = OKINAWA_SANDBOX_RADIUS;
 const NEAR_DISTANCE = 2.2;
-const MOVE_SPEED = 2.5;
+const MOVE_SPEED = 3.2;
 
-/** 可互動村民的感應圈：半徑沿用原本的 2.2m，邊界維持嚴格小於。 */
+/** 可互動村民的感應圈：半徑沿用原本的 2.2m。 */
 const NEAR_TARGETS: WalkTarget[] = OKINAWA_LEVELS
   .filter((level) => level.implemented)
   .map((level) => ({ id: level.id, x: level.npcPosition[0], z: level.npcPosition[1], radius: NEAR_DISTANCE }));
+
+export type OkinawaTeleportRequest = { x: number; z: number; yaw: number; nonce: number } | null;
 
 export default function PlayerRig({
   appearance,
@@ -28,29 +41,50 @@ export default function PlayerRig({
   virtualMoveRef,
   onNearChange,
   focusRequest,
+  teleportRequest,
 }: {
   appearance: CharacterAppearance;
   handProp: OkinawaHandPropId | null;
   virtualMoveRef: React.MutableRefObject<{ x: number; y: number }>;
   onNearChange: (levelId: string | null) => void;
-  focusRequest: { id: string; nonce: number } | null;
+  /** 點關卡清單「前往」時把角色帶到該村民前方。 */
+  focusRequest: { id: OkinawaLevelId; nonce: number } | null;
+  /** 導覽雷達的快捷傳送（景點或村民）。 */
+  teleportRequest: OkinawaTeleportRequest;
 }) {
   const group = useRef<THREE.Group>(null);
   const stateRef = useRef({ moving: false });
   const position = useRef(new THREE.Vector3(OKINAWA_WALK_START[0], 0, OKINAWA_WALK_START[1]));
   const yaw = useRef(Math.PI);
+  const cameraYaw = useRef(0);
+  const cameraPitch = useRef<number>(OKINAWA_CAMERA.defaultPitch);
+  const cameraDistance = useRef<number>(OKINAWA_CAMERA.defaultDistance);
+  const snapCamera = useRef(true);
   const keys = useRef<Record<string, boolean>>({});
   const nearestRef = useRef<string | null>(null);
-  const { camera } = useThree();
+  const desiredCamera = useRef(new THREE.Vector3());
+  const { camera, gl } = useThree();
 
-  // 點關卡「前往」時把角色移到村民前方，讓對話泡泡與跟讀面板都能立刻使用。
+  const placePlayer = (x: number, z: number, facing: number) => {
+    position.current.set(x, 0, z);
+    yaw.current = facing;
+    cameraYaw.current = okinawaCameraYawBehind(facing);
+    cameraPitch.current = OKINAWA_CAMERA.defaultPitch;
+    snapCamera.current = true;
+  };
+
   useEffect(() => {
     if (!focusRequest) return;
-    const level = OKINAWA_LEVELS.find((item) => item.id === focusRequest.id);
-    if (!level) return;
-    position.current.set(level.npcPosition[0], 0, level.npcPosition[1] + 1.7);
-    yaw.current = Math.PI;
+    const target = okinawaNpcTeleport(focusRequest.id);
+    placePlayer(target.x, target.z, target.yaw);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusRequest?.nonce, focusRequest?.id]);
+
+  useEffect(() => {
+    if (!teleportRequest) return;
+    placePlayer(teleportRequest.x, teleportRequest.z, teleportRequest.yaw);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [teleportRequest?.nonce]);
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
@@ -72,23 +106,82 @@ export default function PlayerRig({
     };
   }, []);
 
-  useFrame((_, delta) => {
-    let moveX = 0;
-    let moveZ = 0;
-    if (keys.current.w || keys.current.arrowup) moveZ -= 1;
-    if (keys.current.s || keys.current.arrowdown) moveZ += 1;
-    if (keys.current.a || keys.current.arrowleft) moveX -= 1;
-    if (keys.current.d || keys.current.arrowright) moveX += 1;
-    const analog = virtualMoveRef.current;
-    moveX += analog.x;
-    moveZ += analog.y;
+  // 跟隨相機操作：單指／滑鼠拖曳旋轉水平角與俯角，雙指縮放或滾輪調整距離。
+  useEffect(() => {
+    const canvas = gl.domElement;
+    const pointers = new Map<number, { x: number; y: number }>();
+    const spreadOf = () => {
+      const [a, b] = Array.from(pointers.values());
+      return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+    };
+    let pinch = 0;
 
-    const length = Math.hypot(moveX, moveZ);
-    const moving = length > 0.06;
+    const onDown = (event: PointerEvent) => {
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pointers.size === 2) pinch = spreadOf();
+    };
+    const onMove = (event: PointerEvent) => {
+      const previous = pointers.get(event.pointerId);
+      if (!previous) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pointers.size === 1) {
+        cameraYaw.current -= (event.clientX - previous.x) * 0.006;
+        cameraPitch.current = clampOkinawaCameraPitch(cameraPitch.current + (event.clientY - previous.y) * 0.005);
+        return;
+      }
+      const spread = spreadOf();
+      if (pinch > 0 && spread > 0) {
+        cameraDistance.current = clampOkinawaCameraDistance(cameraDistance.current * (pinch / spread));
+      }
+      pinch = spread;
+    };
+    const onUp = (event: PointerEvent) => {
+      pointers.delete(event.pointerId);
+      if (pointers.size < 2) pinch = 0;
+    };
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      cameraDistance.current = clampOkinawaCameraDistance(cameraDistance.current + event.deltaY * 0.01);
+    };
+
+    canvas.addEventListener('pointerdown', onDown);
+    canvas.addEventListener('pointermove', onMove);
+    canvas.addEventListener('pointerup', onUp);
+    canvas.addEventListener('pointercancel', onUp);
+    canvas.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      canvas.removeEventListener('pointerdown', onDown);
+      canvas.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointercancel', onUp);
+      canvas.removeEventListener('wheel', onWheel);
+    };
+  }, [gl]);
+
+  useFrame((_, delta) => {
+    const cameraOffset = okinawaCameraOffset(cameraYaw.current);
+    const forwardX = -cameraOffset.x;
+    const forwardZ = -cameraOffset.z;
+    const rightX = cameraOffset.z;
+    const rightZ = -cameraOffset.x;
+
+    let intentForward = 0;
+    let intentRight = 0;
+    if (keys.current.w || keys.current.arrowup) intentForward += 1;
+    if (keys.current.s || keys.current.arrowdown) intentForward -= 1;
+    if (keys.current.d || keys.current.arrowright) intentRight += 1;
+    if (keys.current.a || keys.current.arrowleft) intentRight -= 1;
+    const analog = virtualMoveRef.current;
+    intentForward += -analog.y;
+    intentRight += analog.x;
+
+    const magnitude = Math.hypot(intentForward, intentRight);
+    const moving = magnitude > 0.08;
     stateRef.current.moving = moving;
+
     if (moving) {
-      const nx = moveX / Math.max(length, 1);
-      const nz = moveZ / Math.max(length, 1);
+      const nx = (forwardX * intentForward + rightX * intentRight) / Math.max(magnitude, 1);
+      const nz = (forwardZ * intentForward + rightZ * intentRight) / Math.max(magnitude, 1);
       const next = OKINAWA_WALK_SURFACE.resolve(
         position.current.x,
         position.current.z,
@@ -104,16 +197,39 @@ export default function PlayerRig({
       yaw.current += diff * Math.min(1, delta * 10);
     }
 
-    const groundY = OKINAWA_WALK_SURFACE.heightAt(position.current.x, position.current.z);
+    const groundY = okinawaHeightAt(position.current.x, position.current.z);
     if (group.current) {
       group.current.position.set(position.current.x, groundY, position.current.z);
       group.current.rotation.y = yaw.current;
     }
 
-    const desired = new THREE.Vector3(position.current.x + 4.1, groundY + 5.9, position.current.z + 7.4);
-    const settle = 1 - Math.exp(-delta * 3.4);
-    camera.position.lerp(desired, settle);
-    camera.lookAt(position.current.x, groundY + 0.95, position.current.z);
+    const offset = okinawaCameraOffset(cameraYaw.current);
+    const distance = okinawaCameraClearDistance(
+      position.current.x,
+      position.current.z,
+      offset.x,
+      offset.z,
+      clampOkinawaCameraDistance(cameraDistance.current),
+    );
+    const pitch = clampOkinawaCameraPitch(cameraPitch.current);
+    const targetY = groundY + OKINAWA_CAMERA.focusHeight;
+    const flat = distance * Math.cos(pitch);
+    const desired = desiredCamera.current.set(
+      position.current.x + offset.x * flat,
+      okinawaCameraSafeY(
+        position.current.x + offset.x * flat,
+        position.current.z + offset.z * flat,
+        targetY + Math.sin(pitch) * distance,
+      ),
+      position.current.z + offset.z * flat,
+    );
+    if (snapCamera.current) {
+      camera.position.copy(desired);
+      snapCamera.current = false;
+    } else {
+      camera.position.lerp(desired, 1 - Math.exp(-delta * 7));
+    }
+    camera.lookAt(position.current.x, targetY, position.current.z);
 
     const nearest = findNearest(position.current, NEAR_TARGETS)?.id ?? null;
     if (nearest !== nearestRef.current) {
@@ -122,24 +238,9 @@ export default function PlayerRig({
     }
   });
 
-  return <>
-    <group ref={group}>
-      <Suspense fallback={null}>
-        <CharacterModel appearance={appearance} handProp={handProp} stateRef={stateRef} />
-      </Suspense>
-    </group>
-    <mesh position={[0, -0.34, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-      <circleGeometry args={[SANDBOX_RADIUS + 0.1, 56]} />
-      <meshStandardMaterial color="#a9c47f" roughness={1} />
-    </mesh>
-    {[[-5.0, 3.0, 2.2], [4.6, 4.1, 1.8], [-4.2, -2.0, 1.6], [5.0, -1.0, 2.0], [1.5, 3.2, 1.3], [-1.5, -3.8, 1.5], [3.0, 1.2, 1.1], [-3.6, 5.4, 1.0]].map(([x, z, radius], index) => <mesh key={`grass-${index}`} position={[x, -0.33, z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-      <circleGeometry args={[radius, 24]} />
-      <meshStandardMaterial color={index % 2 ? '#8fb56a' : '#9cc077'} roughness={1} />
-    </mesh>)}
-    {[[-2.4, 5.2], [2.6, 5.0], [-5.2, 0.4], [5.3, 0.6], [-1.0, -1.2], [1.0, -1.4]].map(([x, z], index) => <group key={`stone-lantern-${index}`} position={[x, -0.32, z]}>
-      <mesh position={[0, 0.12, 0]} castShadow><cylinderGeometry args={[0.16, 0.2, 0.24, 8]} /><meshStandardMaterial color="#b9b1a3" roughness={1} /></mesh>
-      <mesh position={[0, 0.42, 0]} castShadow><boxGeometry args={[0.28, 0.34, 0.28]} /><meshStandardMaterial color="#c9c2b4" roughness={1} /></mesh>
-      <mesh position={[0, 0.64, 0]} castShadow><coneGeometry args={[0.24, 0.16, 4]} /><meshStandardMaterial color="#a79d8d" roughness={1} /></mesh>
-    </group>)}
-  </>;
+  return <group ref={group}>
+    <Suspense fallback={null}>
+      <CharacterModel appearance={appearance} handProp={handProp} stateRef={stateRef} />
+    </Suspense>
+  </group>;
 }

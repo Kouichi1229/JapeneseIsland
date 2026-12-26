@@ -40,6 +40,17 @@ export interface OkinawaCopy {
     talk: string;
     jump: string;
   };
+  radar: {
+    button: string;
+    title: string;
+    subtitle: string;
+    zones: string;
+    levels: string;
+    teleport: string;
+    done: string;
+    close: string;
+    hint: string;
+  };
   hud: {
     near: string;
     pressTalk: string;
@@ -132,13 +143,24 @@ const zh: OkinawaCopy = {
   },
   levels: {
     title: '旅遊關卡',
-    hint: '沿著蜿蜒海岸步道散步，會依序遇見第 1～8 關村民；右上角清單可查看進度或快速前往。',
+    hint: '沿五大觀光區的石板主幹道散步，會依序遇見第 1～8 關村民；右上角清單可查看進度或快速前往。',
     completed: '已通關',
     current: '可挑戰',
     locked: '尚未開放',
     comingSoon: '施工中',
     talk: '跟村民對話',
     jump: '前往',
+  },
+  radar: {
+    button: '導覽雷達',
+    title: '沖繩觀光導覽雷達',
+    subtitle: '點擊觀光區或任務 NPC，就能安全傳送到景點前方的開闊空地。',
+    zones: '五大觀光區',
+    levels: '八個主線任務',
+    teleport: '傳送',
+    done: '已完成',
+    close: '關閉導覽雷達',
+    hint: '傳送點一律避開建築與欄杆，散步探索與一鍵直達兩種玩法都保留。',
   },
   hud: {
     near: '靠近了',
@@ -232,13 +254,24 @@ const en: OkinawaCopy = {
   },
   levels: {
     title: 'Travel levels',
-    hint: 'Stroll along the winding coastal path to meet villagers in levels 1–8 in order; the level list on the right shows progress and quick jumps.',
+    hint: 'Stroll down the stone trunk road through the five sightseeing zones to meet villagers in levels 1–8 in order; the list on the right shows progress and quick jumps.',
     completed: 'Cleared',
     current: 'Ready',
     locked: 'Not open yet',
     comingSoon: 'Under construction',
     talk: 'Talk to villager',
     jump: 'Go',
+  },
+  radar: {
+    button: 'Guide radar',
+    title: 'Okinawa sightseeing guide radar',
+    subtitle: 'Tap a sightseeing zone or a main-quest NPC to warp safely to the open ground in front of it.',
+    zones: 'Five sightseeing zones',
+    levels: 'Eight main quests',
+    teleport: 'Warp',
+    done: 'Cleared',
+    close: 'Close guide radar',
+    hint: 'Every warp point avoids buildings and railings, so strolling and one-tap travel both stay available.',
   },
   hud: {
     near: 'Nearby',

@@ -499,3 +499,199 @@
   .okinawa-levels { width: 148px; }
   .okinawa-book-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* 沖繩觀光導覽雷達：右上角可展開面板，與左上角資訊框保持距離。 */
+.okinawa-chip-radar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.okinawa-radar {
+  position: absolute;
+  z-index: 26;
+  top: 96px;
+  right: 10px;
+  width: min(88vw, 268px);
+  max-height: calc(100dvh - 132px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 2px solid #e8c9a0;
+  border-radius: 16px;
+  background: rgba(255, 250, 236, 0.95);
+  padding: 9px 10px;
+  box-shadow: 0 10px 26px rgba(90, 60, 30, 0.22);
+  backdrop-filter: blur(5px);
+}
+
+.okinawa-radar-head {
+  position: relative;
+  display: grid;
+  gap: 1px;
+}
+
+.okinawa-radar-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  color: #2f7d8c;
+}
+
+.okinawa-radar-title {
+  font-size: 14px;
+  font-weight: 900;
+  color: #3d2b1f;
+}
+
+.okinawa-radar-subtitle {
+  font-size: 10px;
+  line-height: 1.45;
+  color: #7a5a3a;
+}
+
+.okinawa-radar-close {
+  position: absolute;
+  top: -2px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid #e0c8a4;
+  border-radius: 999px;
+  background: #fff8e7;
+  color: #8a5a28;
+}
+
+.okinawa-radar-body {
+  display: grid;
+  gap: 6px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.okinawa-radar-section {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #8a5a28;
+}
+
+.okinawa-radar-list {
+  display: grid;
+  gap: 3px;
+  margin-top: 2px;
+}
+
+.okinawa-radar-row {
+  --radar-accent: #3f7d54;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  border: 1.5px solid #e8c9a0;
+  border-radius: 11px;
+  background: rgba(255, 253, 245, 0.94);
+  padding: 4px 6px;
+  text-align: left;
+}
+
+.okinawa-radar-row:hover,
+.okinawa-radar-row:focus-visible {
+  border-color: var(--radar-accent);
+  background: #fff6e0;
+}
+
+.okinawa-radar-row.is-done {
+  border-color: #8bb88f;
+  background: rgba(238, 250, 236, 0.94);
+}
+
+.okinawa-radar-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--radar-accent);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+}
+
+.okinawa-radar-order {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  flex: none;
+  border-radius: 999px;
+  background: #3f7d54;
+  font-size: 10px;
+  font-weight: 900;
+  color: #fff8e7;
+}
+
+.okinawa-radar-main {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+
+.okinawa-radar-main b {
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 900;
+  color: #3d2b1f;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.okinawa-radar-main small {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
+  font-size: 9px;
+  font-weight: 700;
+  color: #8a6a45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.okinawa-radar-warp,
+.okinawa-radar-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  border-radius: 999px;
+  background: #fff3dc;
+  padding: 2px 7px;
+  font-size: 9px;
+  font-weight: 900;
+  color: #b06a1f;
+}
+
+.okinawa-radar-status.is-done {
+  background: #e4f6e0;
+  color: #3f7d54;
+}
+
+.okinawa-radar-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  border-radius: 10px;
+  background: #fff3dc;
+  padding: 4px 6px;
+  font-size: 9px;
+  line-height: 1.4;
+  color: #7a5a3a;
+}
+
+@media (max-width: 720px) {
+  .okinawa-radar { top: 62px; width: min(90vw, 244px); max-height: calc(100dvh - 96px); }
+  .okinawa-radar-subtitle { display: none; }
+}
