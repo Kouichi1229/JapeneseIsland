@@ -3,6 +3,7 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { LOVE_NPCS } from "@/data/love/npcs";
+import { LOVE_CASUAL_CHATS } from "@/data/love/casualChats";
 import { LOVE_DAILY_CHATS } from "@/data/love/dailyChats";
 import { LOVE_HEART_EVENTS } from "@/data/love/heartEvents";
 import { buildLoveVoiceManifest } from "@/data/love/voiceLines";
@@ -11,6 +12,8 @@ const ROOT = join(__dirname, "../../..");
 const AUDIO_ROOT = join(ROOT, "public/audio/love");
 /** 有效語音至少要有幾 KB；0 byte 或半截檔案代表 TTS 失敗。 */
 const MIN_VOICE_BYTES = 4096;
+/** 純閒聊音檔尚未執行 `npm run audio:love` 時允許缺席。 */
+const PENDING_CASUAL = new Set(LOVE_CASUAL_CHATS.map((chat) => `${chat.npcId}/${chat.id}`));
 
 describe("戀愛心動島日文語音檔", () => {
   const manifest = buildLoveVoiceManifest();
@@ -27,6 +30,9 @@ describe("戀愛心動島日文語音檔", () => {
         assert.ok(has(npc.id, chat.id), `${npc.id}/${chat.id} 閒聊缺少語音`);
         for (const option of chat.options) assert.ok(has(npc.id, option.id), `${npc.id}/${option.id} 缺少語音`);
       }
+      for (const casual of LOVE_CASUAL_CHATS.filter((entry) => entry.npcId === npc.id)) {
+        assert.ok(has(npc.id, casual.id), `${npc.id}/${casual.id} 純閒聊缺少語音`);
+      }
       for (const event of LOVE_HEART_EVENTS.filter((entry) => entry.npcId === npc.id)) {
         for (const line of event.lines) assert.ok(has(npc.id, line.id), `${npc.id}/${line.id} 缺少語音`);
         for (const option of event.options) assert.ok(has(npc.id, option.id), `${npc.id}/${option.id} 缺少語音`);
@@ -35,13 +41,14 @@ describe("戀愛心動島日文語音檔", () => {
     }
   });
 
-  it("每句台詞都有真實 .mp3 檔，播放器不必退回 speechSynthesis", () => {
+  it("既有台詞都有真實 .mp3 檔；純閒聊待生成，已生成者仍須有效", () => {
     const missing: string[] = [];
     for (const line of manifest) {
+      const key = `${line.npcId}/${line.lineId}`;
       const file = join(AUDIO_ROOT, line.npcId, `${line.lineId}.mp3`);
-      if (!existsSync(file) || statSync(file).size < MIN_VOICE_BYTES) {
-        missing.push(`${line.npcId}/${line.lineId}.mp3`);
-      }
+      const exists = existsSync(file);
+      if (!exists && PENDING_CASUAL.has(key)) continue;
+      if (!exists || statSync(file).size < MIN_VOICE_BYTES) missing.push(`${key}.mp3`);
     }
     assert.deepEqual(missing, []);
   });

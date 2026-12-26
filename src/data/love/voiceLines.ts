@@ -5,6 +5,7 @@
  * `scripts/generate-love-voice.mts` 批次生成；清單同時供單元測試確認
  * 每個播放鍵都有真實錄音，避免退回瀏覽器 speechSynthesis 機械音。
  */
+import { LOVE_CASUAL_CHATS } from './casualChats';
 import { LOVE_SCENARIOS } from './dialogues';
 import { LOVE_DAILY_CHATS } from './dailyChats';
 import { LOVE_HEART_EVENTS } from './heartEvents';
@@ -51,7 +52,7 @@ export function ttsText(text: string): string {
     .trim();
 }
 
-/** 蒐集初次見面、對話、日常閒聊、心動劇場、氣泡台詞與送禮感謝的檔案清單。 */
+/** 蒐集初次見面、對話、日常閒聊、純閒聊、心動劇場、氣泡台詞與送禮感謝的檔案清單。 */
 export function buildLoveVoiceManifest(): LoveVoiceLine[] {
   const lines: LoveVoiceLine[] = [];
   const push = (npcId: LoveNpcId, lineId: string, text: string) => {
@@ -74,6 +75,10 @@ export function buildLoveVoiceManifest(): LoveVoiceLine[] {
     for (const chat of LOVE_DAILY_CHATS.filter((entry) => entry.npcId === npc.id)) {
       pushPure(npc.id, chat.id, chat.lineJa);
       for (const option of chat.options) pushPure(npc.id, option.id, option.replyJa);
+    }
+    // 純閒聊 192 句（6 角色 × 32）：`npm run audio:love` 會依此清單增量生成。
+    for (const casual of LOVE_CASUAL_CHATS.filter((entry) => entry.npcId === npc.id)) {
+      pushPure(npc.id, casual.id, casual.lineJa);
     }
     for (const event of LOVE_HEART_EVENTS.filter((entry) => entry.npcId === npc.id)) {
       for (const line of event.lines) pushPure(npc.id, line.id, line.ja);

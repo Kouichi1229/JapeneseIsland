@@ -107,6 +107,15 @@ describe('純閒聊台詞資料完整性', () => {
     }
   });
 
+  it('純閒聊顯示與換話題都會透過 loveVoicePlayer 播放 chat.id', () => {
+    const source = readFileSync(join(ROOT, 'src/components/world/love/LoveCasualChatPanel.tsx'), 'utf8');
+    assert.match(source, /playLoveVoice\(npc\.id, chat\.id, resolveLovePlayerText\(chat\.lineJa, playerProfile\)\)/);
+    assert.match(source, /const \[chatSeq, setChatSeq\] = useState\(0\);/);
+    assert.match(source, /setChatSeq\(\(seq\) => seq \+ 1\);/);
+    assert.match(source, /return \(\) => stopLoveVoice\(\);/);
+    assert.match(source, /\[npc\.id, chat, playerProfile, chatSeq\]/);
+  });
+
   it('新增與修改的檔案都維持在 400 行以內', () => {
     const files = [
       'src/data/love/casualChats.ts',
