@@ -36,7 +36,9 @@ export default function LoveDailyChatPanel({
   const { t, locale } = useI18n();
   const npcState = love.npcState(npc.id);
   const [chat, setChat] = useState<LoveDailyChat | null>(() => (
-    pickLoveDailyChat(npc.id, npcState.level, loveRecentDailyChatIds(love.state, npc.id))
+    love.remainingTalks(npc.id) === 0
+      ? null
+      : pickLoveDailyChat(npc.id, npcState.level, loveRecentDailyChatIds(love.state, npc.id))
   ));
   const [chosen, setChosen] = useState<LoveDailyChatOption | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -57,9 +59,12 @@ export default function LoveDailyChatPanel({
   }, [npc.id]);
 
   useEffect(() => {
-    if (!chat) return;
+    // 次數用完後改由 LoveCasualChatPanel 單獨播音，父層面板不得再播日常句。
+    if (!chat || remaining === 0) return;
     playLoveVoice(npc.id, chat.id, resolveLovePlayerText(chat.lineJa, playerProfile));
     return () => stopLoveVoice();
+    // remaining 只在抽新題時一起判斷，避免用完次數的瞬間停掉剛播的選項回覆。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [npc.id, chat?.id, playerProfile]);
 
   if (remaining === 0 && !chosen) {

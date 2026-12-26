@@ -47,10 +47,34 @@ describe("戀愛心動島語音生命週期", () => {
     assert.match(VOICE, /element\.currentTime = 0;/);
   });
 
-  it("預錄檔優先於 speechSynthesis，路徑為 /audio/love/{characterId}/{lineId}.mp3", () => {
+  it("只播放預錄 MP3，不再退回 speechSynthesis 機械音", () => {
     assert.match(VOICE, /const src = loveVoiceLinePath\(characterId, lineId\);/);
-    assert.match(VOICE, /tryMp3\(src, text, profile\)/);
+    assert.match(VOICE, /tryMp3\(src, requestId\)/);
+    assert.equal(VOICE.includes("new SpeechSynthesisUtterance"), false);
+    assert.equal(VOICE.includes(".speak("), false);
+    // 停止時仍保留 cancel()，清掉其他流程可能殘留的合成語音。
+    assert.match(VOICE, /window\.speechSynthesis\?\.cancel\(\);/);
     assert.equal(loveVoiceLinePath("momo", "greeting"), "/audio/love/momo/greeting.mp3");
+  });
+
+  it("以遞增序號鎖取消過期請求，避免兩條音軌重疊", () => {
+    assert.match(VOICE, /let playRequestId = 0;/);
+    assert.match(VOICE, /const requestId = \+\+playRequestId;/);
+    assert.match(VOICE, /requestId === playRequestId/);
+    assert.match(VOICE, /abandonIfStale/);
+    assert.match(VOICE, /audio\.oncanplaythrough = \(\) => \{/);
+    assert.match(VOICE, /played\.then\(\(\) => \{/);
+  });
+});
+
+describe("純閒聊模式播音互斥", () => {
+  const DIALOG = read("src/components/world/love/LoveNpcDialog.tsx");
+  const DAILY = read("src/components/world/love/LoveDailyChatPanel.tsx");
+
+  it("remaining === 0 時父層不再播情境句，日常面板也不再播日常句", () => {
+    assert.match(DIALOG, /if \(!met \|\| mode !== 'scenario'\) return;/);
+    assert.match(DAILY, /if \(!chat \|\| remaining === 0\) return;/);
+    assert.match(DAILY, /love\.remainingTalks\(npc\.id\) === 0/);
   });
 });
 
