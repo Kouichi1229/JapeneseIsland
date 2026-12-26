@@ -1,14 +1,19 @@
 'use client';
 
 import { useMemo } from 'react';
+import { loveSakuraCrown } from '../../../features/love/selectors/loveSakuraSeason';
 import { LOVE_GEO, LoveInstanced, loveGlowMaterial, loveStandardMaterial, type LoveInstance } from './loveInstancing';
 
 type Vec3 = [number, number, number];
 
-/** 櫻花樹：樹幹與枝條保留獨立網格，七團花冠合併成一次 InstancedMesh 繪製。 */
+/**
+ * 櫻花樹：樹幹與枝條保留獨立網格，七團花冠合併成一次 InstancedMesh 繪製。
+ * 全島永久春季，花冠在白天與夜晚都完整存在，晝夜只換花色與夜櫻自發光。
+ */
 export function SakuraTree({ position, scale = 1, night = false }: {
   position: Vec3; scale?: number; night?: boolean;
 }) {
+  const crown = loveSakuraCrown(night);
   const blossoms = useMemo(() => ([
     [0, 3.1, 0, 1.35], [-0.9, 2.6, 0.3, 0.9], [0.85, 2.7, -0.2, 0.95],
     [0.2, 3.5, 0.7, 0.8], [-0.4, 3.3, -0.75, 0.75], [1.3, 2.2, 0.5, 0.7],
@@ -16,16 +21,16 @@ export function SakuraTree({ position, scale = 1, night = false }: {
   ] as Array<[number, number, number, number]>).map(([x, y, z, radius], index): LoveInstance => ({
     position: [x, y, z],
     scale: radius,
-    color: index % 2 ? '#f7c6d6' : '#fbe0e8',
-  })), []);
+    color: crown.colors[index % crown.colors.length],
+  })), [crown]);
   const blossomMaterial = useMemo(
     () => loveStandardMaterial('#ffffff', { vertexColors: true,
-      emissive: night ? '#8f5b78' : '#000000',
-      emissiveIntensity: night ? 0.22 : 0,
+      emissive: crown.emissive,
+      emissiveIntensity: crown.emissiveIntensity,
       roughness: 0.9,
       flatShading: true,
     }),
-    [night],
+    [crown],
   );
   const trunkMaterial = useMemo(() => loveStandardMaterial('#6b4634', { roughness: 0.95 }), []);
   const branchMaterial = useMemo(() => loveStandardMaterial('#7a5140', { roughness: 0.95 }), []);
@@ -44,6 +49,7 @@ export function SakuraTree({ position, scale = 1, night = false }: {
       <cylinderGeometry args={[0.08, 0.16, 1.5, 7]} />
     </mesh>)}
     <LoveInstanced geometry={LOVE_GEO.leaf} material={blossomMaterial} instances={blossoms} castShadow />
+    {/* 樹根僅有平貼地面的土壤陰影圓盤，沒有任何立體積雪球，角色可直接走過。 */}
     <mesh position={[0, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]} material={loveStandardMaterial(night ? '#3b2b3a' : '#d9c3a0', { roughness: 1 })} dispose={null}>
       <circleGeometry args={[2.1, 20]} />
     </mesh>
