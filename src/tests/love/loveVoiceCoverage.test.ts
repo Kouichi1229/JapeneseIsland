@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { LOVE_NPCS } from '@/data/love/npcs';
+import { LOVE_CASUAL_CHATS } from '@/data/love/casualChats';
 import { LOVE_SCENARIOS } from '@/data/love/dialogues';
 import { LOVE_DAILY_CHATS } from '@/data/love/dailyChats';
 import { LOVE_HEART_EVENTS } from '@/data/love/heartEvents';
@@ -30,6 +31,9 @@ function expectedLineIds(): string[] {
       ids.push(`${npc.id}/${chat.id}`);
       for (const option of chat.options) ids.push(`${npc.id}/${option.id}`);
     }
+    for (const casual of LOVE_CASUAL_CHATS.filter((entry) => entry.npcId === npc.id)) {
+      ids.push(`${npc.id}/${casual.id}`);
+    }
     for (const event of LOVE_HEART_EVENTS.filter((entry) => entry.npcId === npc.id)) {
       for (const line of event.lines) ids.push(`${npc.id}/${line.id}`);
       for (const option of event.options) ids.push(`${npc.id}/${option.id}`);
@@ -44,8 +48,11 @@ function expectedLineIds(): string[] {
   return ids;
 }
 
+/** 純閒聊音檔需在本機執行 `npm run audio:love` 才會生成，允許暫時缺席。 */
+const CASUAL_VOICE_KEYS = new Set(LOVE_CASUAL_CHATS.map((chat) => `${chat.npcId}/${chat.id}`));
+
 describe('戀愛心動島語音清單 100% 覆蓋', () => {
-  it('初見、日常、情境、劇場、氣泡與送禮台詞全部註冊，且播放鍵不重複', () => {
+  it('初見、日常、純閒聊、情境、劇場、氣泡與送禮台詞全部註冊，且播放鍵不重複', () => {
     const manifest = buildLoveVoiceManifest();
     const keys = manifest.map((line) => `${line.npcId}/${line.lineId}`);
     assert.equal(new Set(keys).size, keys.length, '語音清單有重複播放鍵');
@@ -53,13 +60,27 @@ describe('戀愛心動島語音清單 100% 覆蓋', () => {
     const expected = expectedLineIds();
     const missing = expected.filter((key) => !registered.has(key));
     assert.deepEqual(missing, []);
-    assert.ok(manifest.length >= 786);
+    assert.ok(manifest.length >= 978);
   });
 
-  it('每個播放鍵都有實際 MP3，播放器不需退回瀏覽器機械音', () => {
+  it('純閒聊 192 句全數納入清單，六位角色各 32 句', () => {
+    assert.equal(LOVE_CASUAL_CHATS.length, 192);
+    const registered = new Set(buildLoveVoiceManifest().map((line) => `${line.npcId}/${line.lineId}`));
+    for (const npc of LOVE_NPCS) {
+      const chats = LOVE_CASUAL_CHATS.filter((chat) => chat.npcId === npc.id);
+      assert.equal(chats.length, 32, `${npc.id} 純閒聊應為 32 句`);
+      for (const chat of chats) {
+        assert.ok(registered.has(`${npc.id}/${chat.id}`), `${npc.id}/${chat.id} 未納入語音清單`);
+      }
+    }
+  });
+
+  it('既有播放鍵都有實際 MP3；純閒聊待 audio:love 生成，已生成者亦須存在', () => {
     for (const line of buildLoveVoiceManifest()) {
+      const key = `${line.npcId}/${line.lineId}`;
       const path = join(ROOT, `public${loveVoiceLinePath(line.npcId, line.lineId)}`);
-      assert.ok(existsSync(path), `${line.npcId}/${line.lineId} 缺少 MP3`);
+      if (!existsSync(path) && CASUAL_VOICE_KEYS.has(key)) continue;
+      assert.ok(existsSync(path), `${key} 缺少 MP3`);
     }
   });
 

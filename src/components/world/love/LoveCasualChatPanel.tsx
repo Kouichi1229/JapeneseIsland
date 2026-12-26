@@ -75,10 +75,13 @@ export default function LoveCasualChatPanel({
   const [chat, setChat] = useState<LoveCasualChat | null>(() => (
     pickLoveCasualChat({ npcId: npc.id, level }, () => 0.5)
   ));
+  /** 每次顯示台詞（即使換話題後抽中同一句）都遞增，確保重新觸發語音。 */
+  const [chatSeq, setChatSeq] = useState(0);
 
   const showChat = useCallback((entry: LoveCasualChat | null) => {
     if (!entry) return;
     setChat(entry);
+    setChatSeq((seq) => seq + 1);
     const next = recordLoveCasualChatSeen(historyRef.current, npc.id, entry.id, today);
     historyRef.current = next;
     setHistory(next);
@@ -104,7 +107,7 @@ export default function LoveCasualChatPanel({
     if (!chat) return;
     playLoveVoice(npc.id, chat.id, resolveLovePlayerText(chat.lineJa, playerProfile));
     return () => stopLoveVoice();
-  }, [npc.id, chat, playerProfile]);
+  }, [npc.id, chat, playerProfile, chatSeq]);
 
   const playerText = (text: string) => resolveLovePlayerText(text, playerProfile);
   const switchTopic = () => {
