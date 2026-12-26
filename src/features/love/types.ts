@@ -60,3 +60,25 @@ export type LovePlayerProfile = {
   suffix: LoveNameSuffix;
   updatedAt: string;
 };
+
+/** 單一角色的純閒聊輪替紀錄（包含嚴格排除用的昨日出現句）。 */
+export type LoveCasualChatNpcHistory = {
+  /** 最近顯示的一句；下一次抽句嚴格排除。 */
+  lastId: string;
+  /** 今天已聊過的句子（最新在前）。 */
+  todayIds: string[];
+  /** 昨天出現過的句子；跨日輪替時嚴格排除。 */
+  yesterdayIds: string[];
+  /** 連續登入天數（含今天）。 */
+  streak: number;
+  /** 最後一次閒聊的本地日期（YYYY-MM-DD）。 */
+  lastSeenDate: string;
+};
+
+/** 純閒聊紀錄，獨立存於 `jli_love_casual_chat_history_v1`。 */
+export type LoveCasualChatHistory = {
+  version: 1;
+  /** `todayIds` 所屬的本地日期。 */
+  date: string;
+  npcs: Partial<Record<LoveNpcId, LoveCasualChatNpcHistory>>;
+};

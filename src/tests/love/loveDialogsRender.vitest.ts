@@ -2,6 +2,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import LoveNpcDialog from '../../components/world/love/LoveNpcDialog';
+import LoveDailyChatPanel from '../../components/world/love/LoveDailyChatPanel';
 import LoveOmikujiModal from '../../components/world/love/LoveOmikujiModal';
 import HeartEventCutscene from '../../components/world/love/HeartEventCutscene';
 import LoveDirectorPanel from '../../components/world/love/LoveDirectorPanel';
@@ -153,5 +154,44 @@ describe('心動劇場與 QA 導演模式的初次渲染', () => {
     expect(html).toContain('播放劇場');
     expect(html).toContain('QA DIRECTOR MODE');
     expect(html).toContain('love-director-level active');
+  });
+});
+
+describe('純閒聊模式（每日 3 次好感對話用完後）', () => {
+  it('剩餘次數為 0 時改顯示無限純閒聊與文法小筆記卡片，而不是鎖死的對話框', () => {
+    const npc = LOVE_NPC_BY_ID.get('haru');
+    expect(npc).toBeTruthy();
+    const html = renderToStaticMarkup(
+      React.createElement(LocaleProvider, null, React.createElement(LoveDailyChatPanel, {
+        npc: npc!,
+        love: { ...makeStore(), remainingTalks: () => 0 },
+        playerProfile: createLovePlayerProfile('コウイチ', 'くん'),
+        night: false,
+      })),
+    );
+    expect(html).toContain('純閒聊・無限');
+    expect(html).toContain('love-casual-chat');
+    expect(html).toContain('love-grammar-note');
+    expect(html).toContain('文法小筆記');
+    expect(html).toContain('N5–N3・日常會話複習');
+    expect(html).toContain('換個話題');
+    expect(html).toContain('/images/love/haru_normal.png');
+    expect(html).not.toContain('今日對話次數已用完');
+  });
+
+  it('還有剩餘次數時維持原本的三選一好感互動', () => {
+    const npc = LOVE_NPC_BY_ID.get('haru');
+    expect(npc).toBeTruthy();
+    const html = renderToStaticMarkup(
+      React.createElement(LocaleProvider, null, React.createElement(LoveDailyChatPanel, {
+        npc: npc!,
+        love: makeStore(),
+        playerProfile: createLovePlayerProfile('コウイチ', 'くん'),
+        night: false,
+      })),
+    );
+    expect(html).toContain('love-daily-chat');
+    expect(html).toContain('love-dialog-options');
+    expect(html).not.toContain('love-grammar-note');
   });
 });

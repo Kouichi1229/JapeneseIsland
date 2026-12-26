@@ -15,15 +15,24 @@ import { loveReactionEmotion } from '../../../features/love/selectors/loveEmotio
 import type { LoveIslandStore } from '../../../features/love/hooks/useLoveIslandState';
 import type { LovePlayerProfile } from '../../../features/love/types';
 import { useI18n } from '../../../i18n';
+import LoveCasualChatPanel from './LoveCasualChatPanel';
 
 type LoveDailyChatPanelProps = {
   npc: LoveNpcSpec;
   love: LoveIslandStore;
   playerProfile?: LovePlayerProfile | null;
+  /** 同一場對話剛發生的學習事件：交給純閒聊模式挑情境句。 */
+  situationHint?: 'grammar' | 'mistake' | null;
+  night?: boolean;
 };
 
-/** 分階日常閒聊：不重複輪播、3 選 1（+15／+5／-5）與角色專屬吐槽。 */
-export default function LoveDailyChatPanel({ npc, love, playerProfile = null }: LoveDailyChatPanelProps) {
+/**
+ * 分階日常閒聊：不重複輪播、3 選 1（+15／+5／-5）與角色專屬吐槽。
+ * 今日 3 次用完後不再鎖死對話框，改由 `LoveCasualChatPanel` 接手無限純閒聊。
+ */
+export default function LoveDailyChatPanel({
+  npc, love, playerProfile = null, situationHint = null, night = false,
+}: LoveDailyChatPanelProps) {
   const { t, locale } = useI18n();
   const npcState = love.npcState(npc.id);
   const [chat, setChat] = useState<LoveDailyChat | null>(() => (
@@ -37,6 +46,7 @@ export default function LoveDailyChatPanel({ npc, love, playerProfile = null }: 
   const portraitSrc = `/images/love/${npc.id}_${emotion}.png`;
 
   useEffect(() => {
+    if (remaining === 0) return;
     const next = pickLoveDailyChat(npc.id, npcState.level, loveRecentDailyChatIds(love.state, npc.id));
     setChat(next);
     setChosen(null);
@@ -52,6 +62,16 @@ export default function LoveDailyChatPanel({ npc, love, playerProfile = null }: 
     return () => stopLoveVoice();
   }, [npc.id, chat?.id, playerProfile]);
 
+  if (remaining === 0 && !chosen) {
+    return <LoveCasualChatPanel
+      key={npc.id}
+      npc={npc}
+      love={love}
+      playerProfile={playerProfile}
+      situationHint={situationHint}
+      night={night}
+    />;
+  }
   if (!chat) return null;
 
   const choose = (option: LoveDailyChatOption) => {
@@ -68,8 +88,13 @@ export default function LoveDailyChatPanel({ npc, love, playerProfile = null }: 
   };
 
   const nextChat = () => {
-    const next = pickLoveDailyChat(npc.id, npcState.level, loveRecentDailyChatIds(love.state, npc.id));
     playLoveSe('dialogue_next');
+    if (remaining === 0) {
+      setChosen(null);
+      setNotice(null);
+      return;
+    }
+    const next = pickLoveDailyChat(npc.id, npcState.level, loveRecentDailyChatIds(love.state, npc.id));
     setChat(next);
     setChosen(null);
     setNotice(null);
@@ -143,8 +168,8 @@ export default function LoveDailyChatPanel({ npc, love, playerProfile = null }: 
             : t('好感度下降 {value}…', { value: chosen.delta })}
         </p>}
 
-        {remaining === 0 && !chosen && <p className="love-dialog-hint">
-          <GameIcon name="heart" size={13} /> {t('今日對話次數已用完（每日 3 次），可用上方測試按鈕重置。')}
+        {remaining === 0 && chosen && <p className="love-dialog-hint">
+          <GameIcon name="sparkle" size={13} /> {t('純閒聊模式已解鎖：點「換個話題」繼續無限聊天，不消耗次數。')}
         </p>}
         {notice && <p className="love-dialog-notice"><GameIcon name="sparkle" size={13} /> {notice}</p>}
 
