@@ -1,0 +1,70 @@
+/*
+ * 戀愛心動島「純閒聊模式」樣式。
+ *
+ * 只在每日 3 次好感對話用完後出現：一句日文＋中譯，下方固定一張文法小筆記卡片。
+ * 由 `src/app/globals.css` 緊接 love.css 之後載入，不與其他分區互相覆寫。
+ */
+
+.love-casual-chat { display: grid; gap: 9px; }
+.love-casual-topic { flex: 1; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: #a3566d; }
+.love-dialog.is-night .love-casual-topic { color: #ffc4d8; }
+.love-casual-script { display: grid; gap: 9px; min-width: 0; }
+
+.love-grammar-note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 9px;
+  align-items: start;
+  padding: 9px 11px;
+  border: 1px solid #e6c9a6;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #fffaf1 0%, #fdf0dd 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75);
+}
+.love-grammar-note.is-night { border-color: #56628c; background: linear-gradient(160deg, #1e2742 0%, #262f52 100%); }
+
+.love-grammar-note-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid #f0c6d4;
+  border-radius: 9px;
+  background: #ffe6ee;
+}
+.love-grammar-note.is-night .love-grammar-note-icon { border-color: #6f7fae; background: #33436e; }
+
+.love-grammar-note-text { display: grid; gap: 3px; min-width: 0; }
+.love-grammar-note-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  color: #8a4c60;
+}
+.love-grammar-note-title small { font-size: 9px; font-weight: 700; letter-spacing: .04em; opacity: .62; }
+.love-grammar-note.is-night .love-grammar-note-title { color: #ffc4d8; }
+
+.love-grammar-note-body {
+  margin: 0;
+  font-family: var(--font-jp);
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: #5b4130;
+  overflow-wrap: anywhere;
+}
+.love-grammar-note.is-night .love-grammar-note-body { color: #dfe6ff; }
+
+.love-casual-count { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: #8a6a76; }
+.love-dialog.is-night .love-casual-count { color: #b9c6ee; }
+.love-casual-hint { display: flex; align-items: center; gap: 5px; margin: 0; font-size: 10px; line-height: 1.5; color: #8a6a76; }
+.love-dialog.is-night .love-casual-hint { color: #b9c6ee; }
+
+@media (max-width: 640px) {
+  .love-grammar-note { padding: 8px 9px; }
+  .love-grammar-note-body { font-size: 11px; }
+}

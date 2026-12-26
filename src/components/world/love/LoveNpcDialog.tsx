@@ -74,13 +74,15 @@ export default function LoveNpcDialog({
   const [giftOpen, setGiftOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [mistakeLogged, setMistakeLogged] = useState(false);
+  const [grammarPracticed, setGrammarPracticed] = useState(false);
   const [voiceLine, setVoiceLine] = useState<{ id: string; text: string } | null>(null);
   const playerName = formatLovePlayerName(playerProfile);
   const playerText = (text: string) => resolveLovePlayerText(text, playerProfile);
 
   useEffect(() => {
     setKana(false);
-    setMode('scenario');
+    // 今日好感對話用完時直接開在日常閒聊（純閒聊）分頁，不讓對話框停在鎖死狀態。
+    setMode(remaining === 0 ? 'daily' : 'scenario');
     setScenarioIndex(0);
     setChosenId(null);
     setEmotion('normal');
@@ -89,6 +91,7 @@ export default function LoveNpcDialog({
     setGiftOpen(false);
     setNotice(null);
     setMistakeLogged(false);
+    setGrammarPracticed(false);
     setVoiceLine(null);
   }, [npc.id]);
 
@@ -127,6 +130,7 @@ export default function LoveNpcDialog({
     playLoveVoice(npc.id, option.id, replyText);
     playLoveSe(option.delta < 0 ? 'heart_down' : option.delta > 0 ? 'heart_up' : 'choice_select');
     if (option.delta > 0) onCelebrate?.(npc.id);
+    setGrammarPracticed(option.natural);
     if (!option.natural) {
       onMistake(scenario.id);
       setMistakeLogged(true);
@@ -140,6 +144,7 @@ export default function LoveNpcDialog({
     setEmotion('normal');
     setReply(null);
     setMistakeLogged(false);
+    setGrammarPracticed(false);
     setNotice(null);
   };
 
@@ -255,7 +260,13 @@ export default function LoveNpcDialog({
             </button>
           </div>
           {mode === 'daily'
-            ? <LoveDailyChatPanel npc={npc} love={love} playerProfile={playerProfile} />
+            ? <LoveDailyChatPanel
+                npc={npc}
+                love={love}
+                playerProfile={playerProfile}
+                night={night}
+                situationHint={mistakeLogged ? 'mistake' : grammarPracticed ? 'grammar' : null}
+              />
             : <>
           <div className="love-dialog-toolbar">
             <span className="love-scenario-chip">{scenario.level}・{t(scenario.titleZh)}</span>
@@ -301,7 +312,7 @@ export default function LoveNpcDialog({
             })}
           </div>
 
-          {remaining === 0 && !chosenId && <p className="love-dialog-hint"><GameIcon name="heart" size={13} /> {t('今日對話次數已用完（每日 3 次），可用上方測試按鈕重置。')}</p>}
+          {remaining === 0 && !chosenId && <p className="love-dialog-hint"><GameIcon name="sparkle" size={13} /> {t('今日對話次數已用完，切到「日常閒聊」分頁就能無限純閒聊。')}</p>}
           {mistakeLogged && <p className="love-dialog-hint is-mistake"><GameIcon name="book" size={13} /> {t('這個回應不太自然，已收入錯題複習本（來源：戀愛心動島）。')}</p>}
           {notice && <p className="love-dialog-notice"><GameIcon name="sparkle" size={13} /> {notice}</p>}
 

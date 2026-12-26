@@ -626,4 +626,22 @@ export const uiReviewedEn: TranslationDictionary = {
   "站長測試模式：全道具與戀愛心動島已解鎖": "Admin test mode: all items and Love Island unlocked",
   "密技碼錯誤，請輸入 LOVE2026、POKA-DEV-ALL 或 SUNNY2026": "Invalid code. Enter LOVE2026, POKA-DEV-ALL, or SUNNY2026.",
 
+  // Love Island free chat (after the daily 3 affection chats are used up)
+  '純閒聊・無限': 'Free chat · unlimited',
+  '久違回訪': 'Back after a while',
+  '連續登入': 'Visit streak',
+  '深夜時光': 'Late night',
+  '清晨問候': 'Early morning',
+  '剛學完文法': 'Just studied grammar',
+  '剛答錯題目': 'Just missed a question',
+  '雨天': 'Rainy day',
+  '稀有台詞': 'Rare line',
+  '好感度第 {tier} 層': 'Affection tier {tier}',
+  '文法小筆記': 'Grammar note',
+  'N5–N3・日常會話複習': 'N5–N3 · everyday conversation review',
+  '今天已聊 {count} 個話題': '{count} topics chatted today',
+  '純閒聊不消耗今日對話次數，也不會改變好感度。': 'Free chat never uses up your daily chats and never changes affection.',
+  '純閒聊模式已解鎖：點「換個話題」繼續無限聊天，不消耗次數。': 'Free chat unlocked: tap “Next topic” to keep chatting with no limit.',
+  '今日對話次數已用完，切到「日常閒聊」分頁就能無限純閒聊。': 'Today’s chats are used up. Switch to the “Everyday chat” tab for unlimited free chat.',
+
 };
