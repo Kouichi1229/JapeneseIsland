@@ -10,14 +10,15 @@ import { LOVE_QUIZ_ITEMS } from '@/features/love/quiz';
 import { LOVE_BOTTLE_QUOTES } from '@/data/love/island';
 import { LOVE_FORTUNES, LOVE_LUCKY_COLORS } from '@/data/love/omikuji';
 
-const EMOTIONS = new Set(['normal', 'blush', 'surprise']);
+const EMOTIONS = new Set(['normal', 'blush', 'surprise', 'sad']);
 const LEVELS = new Set(['N5', 'N4', 'N3', 'N2']);
 
 describe('戀愛心動島劇本資料', () => {
-  it('6 位角色各有至少 2 組情境，且程度在 N5～N2', () => {
+  it('6 位角色各有 6 組情境（全島 36 組），且程度在 N5～N2', () => {
+    assert.equal(LOVE_SCENARIOS.length, 36, `全島應為 36 組，實際 ${LOVE_SCENARIOS.length}`);
     for (const npcId of LOVE_NPC_IDS) {
       const scenarios = loveScenariosForNpc(npcId);
-      assert.ok(scenarios.length >= 2, `${npcId} 只有 ${scenarios.length} 組情境`);
+      assert.equal(scenarios.length, 6, `${npcId} 只有 ${scenarios.length} 組情境`);
       for (const scenario of scenarios) {
         assert.equal(scenario.npcId, npcId);
         assert.ok(LEVELS.has(scenario.level), scenario.id);
@@ -50,6 +51,28 @@ describe('戀愛心動島劇本資料', () => {
         assert.ok(option.grammarNoteEn.length > 0, option.id);
         if (!option.natural) assert.ok(option.delta < 0, option.id);
       }
+    }
+  });
+
+  it('每組固定 big／normal／blunder 三選一，數值與吐槽完整', () => {
+    const expected = [
+      { kind: 'big', delta: 15, emotion: 'blush', natural: true },
+      { kind: 'normal', delta: 5, emotion: 'normal', natural: true },
+      { kind: 'blunder', delta: -5, emotion: 'sad', natural: false },
+    ];
+    for (const scenario of LOVE_SCENARIOS) {
+      assert.equal(scenario.options.length, 3, scenario.id);
+      scenario.options.forEach((option, index) => {
+        const want = expected[index];
+        assert.equal(option.kind, want.kind, option.id);
+        assert.equal(option.delta, want.delta, option.id);
+        assert.equal(option.emotion, want.emotion, option.id);
+        assert.equal(option.natural, want.natural, option.id);
+        if (want.kind === 'blunder') {
+          assert.ok((option.tsukkomiZh ?? '').length > 0, `${option.id} 缺少吐槽`);
+          assert.ok((option.tsukkomiEn ?? '').length > 0, `${option.id} 缺少英文吐槽`);
+        }
+      });
     }
   });
 

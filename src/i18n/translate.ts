@@ -1,7 +1,12 @@
 import { DEFAULT_LOCALE } from './config';
 import { en } from './dictionaries/en';
+import { loveCgEn } from './dictionaries/loveCg.en';
 import { zhTW } from './dictionaries/zh-TW';
 import type { ActiveLocale, Locale, TranslationVars } from './types';
+
+for (const [key, value] of Object.entries(loveCgEn)) {
+  if (!(key in en)) en[key] = value;
+}
 
 const missingKeys = new Set<string>();
 const HAN = /[\u3400-\u9fff]/;

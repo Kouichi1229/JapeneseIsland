@@ -15,7 +15,8 @@ const SHRINE_LAMPS: Array<{ position: [number, number, number]; scale?: number }
   { position: [12, 6, -29], scale: 0.92 },
 ];
 
-function ShrineHall({ night }: { night: boolean }) {
+function ShrineHall({ night, onDrawOmikuji }: { night: boolean; onDrawOmikuji: () => void }) {
+  const { t } = useI18n();
   return <group position={[0, 6, -40]}>
     <mesh position={[0, 0.35, 0]} receiveShadow><boxGeometry args={[10, 0.7, 7.2]} /><meshStandardMaterial color={night ? '#5a4f66' : '#d9c3a0'} roughness={0.95} /></mesh>
     <mesh position={[0, 1.7, 0]} castShadow><boxGeometry args={[8.2, 2.2, 5.4]} /><meshStandardMaterial color={night ? '#e2d2c2' : '#f7ead8'} roughness={0.9} /></mesh>
@@ -23,10 +24,24 @@ function ShrineHall({ night }: { night: boolean }) {
     <mesh position={[0, 3.58, 0]}><boxGeometry args={[8.8, 0.2, 1.0]} /><meshStandardMaterial color={night ? '#4a4458' : '#7b4f35'} roughness={0.9} /></mesh>
     {[-3.2, 0, 3.2].map((x) => <mesh key={x} position={[x, 1.7, 2.72]}><boxGeometry args={[0.28, 2.0, 0.2]} /><meshStandardMaterial color="#c8464f" roughness={0.8} /></mesh>)}
     <mesh position={[0, 1.6, 2.75]}><boxGeometry args={[6.4, 0.12, 0.14]} /><meshStandardMaterial color="#f6ead7" roughness={0.8} /></mesh>
-    <mesh position={[0, 2.45, 2.85]}><cylinderGeometry args={[0.06, 0.06, 1.0, 6]} /><meshStandardMaterial color="#6b4a3a" roughness={0.9} /></mesh>
-    <mesh position={[0, 2.02, 2.85]}><sphereGeometry args={[0.2, 10, 8]} /><meshStandardMaterial color="#e8c46a" metalness={0.5} roughness={0.35} emissive={night ? '#ffd27a' : '#000000'} emissiveIntensity={night ? 0.5 : 0} /></mesh>
-    <mesh position={[0, 1.1, 3.05]} castShadow><boxGeometry args={[2.2, 0.7, 1.0]} /><meshStandardMaterial color={night ? '#6b5a5a' : '#a9744f'} roughness={0.9} /></mesh>
-    {[-0.55, 0, 0.55].map((x) => <mesh key={x} position={[x, 1.47, 3.05]}><boxGeometry args={[0.12, 0.06, 0.9]} /><meshStandardMaterial color="#5a3a2a" roughness={0.9} /></mesh>)}
+    {/* 屋簷下正宗的金鈴鐺＋賽錢箱：搖鈴抽御神籤的唯一熱點與浮動標籤都對齊這裡。 */}
+    <group
+      onClick={(event) => { event.stopPropagation(); onDrawOmikuji(); }}
+      onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
+      onPointerOut={() => { document.body.style.cursor = ''; }}
+    >
+      <mesh position={[0, 0.02, 3.9]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.9, 1.15, 24]} />
+        <meshBasicMaterial color={night ? '#ffd79a' : '#ffd6e0'} transparent opacity={0.5} depthWrite={false} toneMapped={false} />
+      </mesh>
+      <mesh position={[0, 2.45, 2.85]}><cylinderGeometry args={[0.06, 0.06, 1.0, 6]} /><meshStandardMaterial color="#6b4a3a" roughness={0.9} /></mesh>
+      <mesh position={[0, 2.02, 2.85]}><sphereGeometry args={[0.2, 10, 8]} /><meshStandardMaterial color="#e8c46a" metalness={0.5} roughness={0.35} emissive={night ? '#ffd27a' : '#000000'} emissiveIntensity={night ? 0.5 : 0} /></mesh>
+      <mesh position={[0, 1.1, 3.05]} castShadow><boxGeometry args={[2.2, 0.7, 1.0]} /><meshStandardMaterial color={night ? '#6b5a5a' : '#a9744f'} roughness={0.9} /></mesh>
+      {[-0.55, 0, 0.55].map((x) => <mesh key={x} position={[x, 1.47, 3.05]}><boxGeometry args={[0.12, 0.06, 0.9]} /><meshStandardMaterial color="#5a3a2a" roughness={0.9} /></mesh>)}
+      <Html position={[0, 3.0, 2.95]} center distanceFactor={11} zIndexRange={[15, 0]} style={{ pointerEvents: 'none' }}>
+        <span className={`love-npc-badge ${night ? 'is-night' : ''}`}>{t('搖鈴抽戀愛御神籤')}</span>
+      </Html>
+    </group>
     {[-4.2, 4.2].map((x) => <StoneLantern key={x} position={[x, 0, 3.6]} night={night} scale={0.9} />)}
     {/* 神社屋簷燈籠與注連繩細節 */}
     {[-3.2, -1.6, 1.6, 3.2].map((x) => <group key={`shrine-eave-${x}`}>
@@ -110,61 +125,13 @@ function EmaWall({ wishCount, night, onOpen }: { wishCount: number; night: boole
   </group>;
 }
 
-/** 搖鈴繩＋賽錢箱：點擊抽今日的戀愛御神籤。 */
-function OmikujiRitual({ night, onDraw }: { night: boolean; onDraw: () => void }) {
-  const { t } = useI18n();
-  return <group
-    position={[0, 6, -35.4]}
-    onClick={(event) => { event.stopPropagation(); onDraw(); }}
-    onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
-    onPointerOut={() => { document.body.style.cursor = ''; }}
-  >
-    <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-      <ringGeometry args={[0.9, 1.15, 24]} />
-      <meshBasicMaterial color={night ? '#ffd79a' : '#ffd6e0'} transparent opacity={0.5} depthWrite={false} toneMapped={false} />
-    </mesh>
-    {[-0.65, 0.65].map((x) => <mesh key={x} position={[x, 1.5, 0]} castShadow>
-      <cylinderGeometry args={[0.06, 0.07, 2.4, 7]} />
-      <meshStandardMaterial color="#7b4f35" roughness={0.9} />
-    </mesh>)}
-    <mesh position={[0, 2.7, 0]} castShadow>
-      <boxGeometry args={[1.5, 0.12, 0.16]} />
-      <meshStandardMaterial color="#7b4f35" roughness={0.9} />
-    </mesh>
-    <mesh position={[0, 2.74, 0]}>
-      <boxGeometry args={[0.5, 0.12, 0.5]} />
-      <meshStandardMaterial color="#f6ead7" roughness={0.8} />
-    </mesh>
-    {[0, 1, 2].map((index) => <mesh key={index} position={[0, 2.5 - index * 0.16, 0]}>
-      <cylinderGeometry args={[0.03, 0.03, 0.22, 6]} />
-      <meshStandardMaterial color={index % 2 ? '#c8464f' : '#fff6ea'} roughness={0.85} />
-    </mesh>)}
-    <mesh position={[0, 2.05, 0]} castShadow>
-      <sphereGeometry args={[0.19, 14, 12]} />
-      <meshStandardMaterial color="#e8c46a" metalness={0.55} roughness={0.3} emissive={night ? '#ffcf8a' : '#000000'} emissiveIntensity={night ? 0.55 : 0} />
-    </mesh>
-    <mesh position={[0, 0.42, 0.55]} castShadow>
-      <boxGeometry args={[1.5, 0.8, 0.9]} />
-      <meshStandardMaterial color={night ? '#6b5a5a' : '#a9744f'} roughness={0.9} />
-    </mesh>
-    {[-0.4, 0, 0.4].map((x) => <mesh key={x} position={[x, 0.83, 0.55]}>
-      <boxGeometry args={[0.16, 0.06, 0.8]} />
-      <meshStandardMaterial color="#5a3a2a" roughness={0.9} />
-    </mesh>)}
-    <Html position={[0, 3.15, 0]} center distanceFactor={11} zIndexRange={[15, 0]} style={{ pointerEvents: 'none' }}>
-      <span className={`love-npc-badge ${night ? 'is-night' : ''}`}>{t('搖鈴抽戀愛御神籤')}</span>
-    </Html>
-  </group>;
-}
-
 export function LoveShrineZone({ night, onDrawOmikuji, emaCount, onOpenEma, onSitBench }: ShrineZoneProps) {
   return <group>
     <ToriiGate position={[0, 6, -24.5]} night={night} scale={1.0} />
     <ToriiGate position={[0, 6, -29]} night={night} scale={0.95} />
     <ToriiGate position={[0, 6, -33.5]} night={night} scale={0.9} />
-    <ShrineHall night={night} />
+    <ShrineHall night={night} onDrawOmikuji={onDrawOmikuji} />
     <EmaWall night={night} wishCount={emaCount} onOpen={onOpenEma} />
-    <OmikujiRitual night={night} onDraw={onDrawOmikuji} />
     <SakuraTree position={[16, 6, -39]} scale={1.6} night={night} />
     <LoveBench spotId="shrine-bench-1" onActivate={onSitBench} />
     <LoveBench spotId="shrine-bench-2" onActivate={onSitBench} />

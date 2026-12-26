@@ -19,8 +19,8 @@ export const LOVE_INTERACT_RADIUS = {
 
 /** 戀愛公告欄（心動廣場旁）。 */
 export const LOVE_BULLETIN_SPOT = { x: 8.6, z: 29.5 } as const;
-/** 結緣神社的御神籤搖鈴。 */
-export const LOVE_OMIKUJI_SPOT = { x: 0, z: -35.6 } as const;
+/** 結緣神社本殿屋簷下正宗金鈴鐺＋賽錢箱的搖鈴熱點。 */
+export const LOVE_OMIKUJI_SPOT = { x: 0, z: -36.9 } as const;
 /** 結緣神社境內左側的素雅白木繪馬架。 */
 export const LOVE_EMA_SPOT = { x: -13, z: -31 } as const;
 

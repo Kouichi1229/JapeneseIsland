@@ -66,7 +66,8 @@ export function buildLoveVoiceManifest(): LoveVoiceLine[] {
   for (const npc of LOVE_NPCS) {
     push(npc.id, 'greeting', npc.lineKanji);
     for (const intro of loveFirstMeetingFor(npc.id)) push(npc.id, intro.id, intro.ja);
-    for (const scenario of LOVE_SCENARIOS.filter((entry) => entry.npcId === npc.id)) {
+    // 新擴充情境尚無 VOICEVOX 預錄檔，先由瀏覽器日文 TTS 朗讀（hasVoice: false）。
+    for (const scenario of LOVE_SCENARIOS.filter((entry) => entry.npcId === npc.id && entry.hasVoice !== false)) {
       push(npc.id, scenario.id, scenario.situationJa.kanji);
       for (const option of scenario.options) push(npc.id, option.id, option.replyJa);
     }
