@@ -55,15 +55,14 @@ describe('findNearest 共用感應判定', () => {
 });
 
 describe('各島 WalkSurface 實作', () => {
-  it('沖繩島是固定高度的平面沙盒，圓形邊界把座標投影回圓周', () => {
+  it('沖繩島以 22.5m 圓形海岸線擋住超出沙盒的位移', () => {
     assert.equal(OKINAWA_WALK_SURFACE.heightAt(3, -4), 0);
     assert.deepEqual(resolveOkinawaWalk(0, 0, 3, 4), { x: 3, z: 4 });
-    const clamped = resolveOkinawaWalk(0, 0, 0, 20);
-    assert.equal(clamped.x, 0);
-    assert.equal(Number(clamped.z.toFixed(6)), OKINAWA_SANDBOX_RADIUS);
-    const diagonal = resolveOkinawaWalk(0, 0, 30, 40);
-    assert.ok(Math.abs(Math.hypot(diagonal.x, diagonal.z) - OKINAWA_SANDBOX_RADIUS) < 1e-9);
-    assert.ok(diagonal.x > 0 && diagonal.z > 0);
+    const nearShore = resolveOkinawaWalk(12, 10, 18, 12.5);
+    assert.deepEqual(nearShore, { x: 18, z: 12.5 });
+    const intoSea = resolveOkinawaWalk(18, 12.5, 20, 14);
+    assert.ok(Math.hypot(intoSea.x, intoSea.z) <= OKINAWA_SANDBOX_RADIUS + 1e-9);
+    assert.notDeepEqual(intoSea, { x: 20, z: 14 });
   });
 
   it('戀愛島地形資料沒有被合併進共用介面，仍各自回傳自己的高度', () => {

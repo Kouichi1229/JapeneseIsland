@@ -7,112 +7,228 @@ import {
   OKINAWA_MAX_STEP_RISE,
   OKINAWA_SANDBOX_RADIUS,
   OKINAWA_WALK_SURFACE,
+  OKINAWA_TERRACE_ZONE,
   SENAGA_TERRACE,
-  SENAGA_TERRACE_BACK_Z,
   SENAGA_TERRACE_PLATFORM_Y,
   SENAGA_TERRACE_STAIRS_DEPTH,
+  SENAGA_TERRACE_TOTAL_DEPTH,
+  SENAGA_ZONE_PLATFORM_CENTER,
   okinawaHeightAt,
   OKINAWA_WALK_TERRACE_ORIGIN,
   okinawaWalkTerraceHeightAt,
   resolveOkinawaWalk,
   senagaTerraceHeightAt,
+  senagaZoneApproachPoint,
+  senagaZoneHeightAt,
+  senagaZonePoint,
+  senagaZoneStepCenter,
+  shuriHillHeightAt,
+  taketomiBridgeHeightAt,
 } from '@/features/okinawa/engine/okinawaWalkSurface';
+import { OKINAWA_TAKETOMI_BRIDGE, OKINAWA_TAKETOMI_ISLET } from '@/features/okinawa/engine/okinawaWorldLayout';
 
-/** 從前緣往海側逐格走，回傳每一步的高度；用來驗證「只能走階梯」。 */
-function walkAlong(x: number, fromZ: number, toZ: number, step = 0.1) {
-  let z = fromZ;
-  const heights = [okinawaHeightAt(x, z)];
-  const direction = Math.sign(toZ - fromZ);
-  while (Math.abs(toZ - z) > 1e-9) {
-    const nextZ = Math.abs(toZ - z) <= step ? toZ : z + direction * step;
-    const next = OKINAWA_WALK_SURFACE.resolve(x, z, x, nextZ);
-    assert.equal(next.x, x, '沿著露台中線走不該被推離');
-    assert.ok(Math.abs(next.z - nextZ) < 1e-9, `z=${z.toFixed(2)} 走到 ${nextZ.toFixed(2)} 被擋住`);
-    z = next.z;
-    heights.push(okinawaHeightAt(x, z));
+/** 從露台正前方往平台方向逐格走，回傳每一步的高度；驗證「只能走正面階梯」。 */
+function walkTerrace(fromDepth: number, toDepth: number, step = 0.1) {
+  const pointAt = (depth: number) => senagaZonePoint(SENAGA_TERRACE.x, SENAGA_TERRACE.z - depth);
+  let depth = fromDepth;
+  const heights = [senagaZoneHeightAt(pointAt(depth).x, pointAt(depth).z)];
+  const direction = Math.sign(toDepth - fromDepth);
+  while (Math.abs(toDepth - depth) > 1e-9) {
+    const nextDepth = Math.abs(toDepth - depth) <= step ? toDepth : depth + direction * step;
+    const from = pointAt(depth);
+    const to = pointAt(nextDepth);
+    const next = OKINAWA_WALK_SURFACE.resolve(from.x, from.z, to.x, to.z);
+    assert.ok(
+      Math.hypot(next.x - to.x, next.z - to.z) < 1e-6,
+      `露台深度 ${depth.toFixed(2)} 走到 ${nextDepth.toFixed(2)} 被擋住`,
+    );
+    depth = nextDepth;
+    heights.push(okinawaHeightAt(next.x, next.z));
   }
   return heights;
 }
 
-describe('沖繩島半徑往外擴充', () => {
-  it('沙盒半徑由 8.6m 擴充到 10.8m', () => {
-    assert.equal(OKINAWA_SANDBOX_RADIUS, 10.8);
-    assert.ok(OKINAWA_SANDBOX_RADIUS > 8.6);
+describe('沖繩五大觀光沙盒島的可走邊界', () => {
+  it('沙盒由半徑 10.8m 擴建為直徑 45m 的五大觀光區', () => {
+    assert.equal(OKINAWA_SANDBOX_RADIUS, 22.5);
+    assert.equal(OKINAWA_SANDBOX_RADIUS * 2, 45);
   });
 
-  it('超出半徑的座標仍投影回圓周，圈內座標原樣保留', () => {
+  it('圈內座標原樣保留，超出海岸線的位移會被擋在岸邊', () => {
     assert.deepEqual(resolveOkinawaWalk(0, 0, 3, 4), { x: 3, z: 4 });
-    const clamped = resolveOkinawaWalk(0, 0, 0, 20);
-    assert.equal(clamped.x, 0);
-    assert.equal(Number(clamped.z.toFixed(6)), OKINAWA_SANDBOX_RADIUS);
-    const diagonal = resolveOkinawaWalk(0, 0, 30, 40);
-    assert.ok(Math.abs(Math.hypot(diagonal.x, diagonal.z) - OKINAWA_SANDBOX_RADIUS) < 1e-9);
-    assert.ok(diagonal.x > 0 && diagonal.z > 0);
+    const blocked = resolveOkinawaWalk(0, 0, 0, 60);
+    assert.equal(blocked.x, 0);
+    assert.equal(blocked.z, 0);
+    const shore = resolveOkinawaWalk(14, 10, 18, 12.5);
+    assert.equal(Number(shore.x.toFixed(4)), 18);
+    const intoSea = resolveOkinawaWalk(18, 12.5, 19, 13);
+    assert.ok(Math.hypot(intoSea.x, intoSea.z) <= OKINAWA_SANDBOX_RADIUS, '不能走出海岸線');
+    assert.notDeepEqual({ x: intoSea.x, z: intoSea.z }, { x: 19, z: 13 });
   });
 
-  it('瀨長島露台整座都落在新的可走動半徑內', () => {
-    assert.ok(SENAGA_TERRACE_BACK_Z < 0);
-    const corner = Math.hypot(SENAGA_TERRACE_BACK_Z, Math.abs(SENAGA_TERRACE.x) + SENAGA_TERRACE.halfWidth);
-    assert.ok(corner < OKINAWA_SANDBOX_RADIUS, `露台角落 ${corner.toFixed(2)} 超出可走半徑`);
-    assert.equal(OKINAWA_WALK_SURFACE.heightAt(SENAGA_TERRACE.x, SENAGA_TERRACE_BACK_Z + 0.1), SENAGA_TERRACE_PLATFORM_Y);
+  it('瀨長島露台整座都落在新的可走範圍內', () => {
+    const backCorner = senagaZonePoint(SENAGA_TERRACE.x + SENAGA_TERRACE.halfWidth, SENAGA_TERRACE.z - SENAGA_TERRACE_TOTAL_DEPTH);
+    assert.ok(Math.hypot(backCorner.x, backCorner.z) < OKINAWA_SANDBOX_RADIUS);
+    assert.equal(OKINAWA_TERRACE_ZONE.rotation, Math.PI);
+    assert.equal(senagaZoneHeightAt(SENAGA_ZONE_PLATFORM_CENTER.x, SENAGA_ZONE_PLATFORM_CENTER.z), SENAGA_TERRACE_PLATFORM_Y);
+  });
+
+  it('露台以外的平地高度固定為 0', () => {
+    assert.equal(OKINAWA_GROUND_Y, 0);
+    for (const [x, z] of [[3, -4], [0, 0], [0, 18], [-6, 12], [4, -20]]) {
+      assert.equal(okinawaHeightAt(x, z), 0, `(${x}, ${z}) 應為平地`);
+    }
   });
 });
 
-describe('瀨長島白色階梯露台的可走高度', () => {
-  it('露台以外的地面高度固定為 0', () => {
-    assert.equal(OKINAWA_GROUND_Y, 0);
-    assert.equal(okinawaHeightAt(3, -4), 0);
-    assert.equal(okinawaHeightAt(0, 0), 0);
-    assert.equal(okinawaHeightAt(SENAGA_TERRACE.x, SENAGA_TERRACE.z + 0.5), 0);
-    assert.equal(okinawaHeightAt(SENAGA_TERRACE.halfWidth + 0.4, -8), 0);
+describe('瀨長島白色階梯露台：每一階都踩得到', () => {
+  it('每一階踏面中心的 world 座標高度大於 0 且逐階遞增', () => {
+    const heights = Array.from({ length: SENAGA_TERRACE.stepCount }, (_, index) => {
+      const point = senagaZoneStepCenter(index);
+      const height = OKINAWA_WALK_SURFACE.heightAt(point.x, point.z);
+      assert.ok(height > 0, `第 ${index + 1} 階高度不該是 0`);
+      return height;
+    });
+    assert.deepEqual(heights, [0.22, 0.44, 0.66, 0.88, 1.1]);
   });
 
-  it('高度沿階梯逐階遞增，平台頂端為 1.1m', () => {
-    const expected = Array.from(
-      { length: SENAGA_TERRACE.stepCount },
-      (_, index) => (index + 1) * SENAGA_TERRACE.stepRise,
-    );
-    assert.deepEqual(expected, [0.22, 0.44, 0.66, 0.88, 1.1]);
-    for (let index = 0; index < SENAGA_TERRACE.stepCount; index += 1) {
-      const midZ = SENAGA_TERRACE.z - (index + 0.5) * SENAGA_TERRACE.stepDepth;
-      assert.equal(senagaTerraceHeightAt(SENAGA_TERRACE.x, midZ), expected[index]);
-    }
-    assert.equal(SENAGA_TERRACE_PLATFORM_Y, 1.1);
-    assert.equal(senagaTerraceHeightAt(SENAGA_TERRACE.x, SENAGA_TERRACE_BACK_Z + 0.2), SENAGA_TERRACE_PLATFORM_Y);
-  });
-
-  it('平台後緣之外回到地面高度', () => {
-    assert.equal(senagaTerraceHeightAt(SENAGA_TERRACE.x, SENAGA_TERRACE_BACK_Z - 0.05), 0);
-    assert.equal(senagaTerraceHeightAt(SENAGA_TERRACE.x, -14), 0);
-  });
-
-  it('階梯全寬度（含左右兩側扶手邊緣）都回傳正確階梯高度，不會踩空穿模', () => {
-    const edges = [0, -0.99, -0.5, 0, 0.5, 0.99];
+  it('階梯全寬度（含左右扶手邊緣）都回傳正確高度，不會踩空穿模', () => {
     for (let index = 0; index < SENAGA_TERRACE.stepCount; index += 1) {
       const expected = (index + 1) * SENAGA_TERRACE.stepRise;
-      const midZ = SENAGA_TERRACE.z - (index + 0.5) * SENAGA_TERRACE.stepDepth;
-      for (const ratio of edges) {
-        const x = SENAGA_TERRACE.x + ratio * SENAGA_TERRACE.halfWidth;
-        const height = OKINAWA_WALK_SURFACE.heightAt(x, midZ);
-        assert.equal(height, expected, `x=${x.toFixed(2)} 第 ${index + 1} 階高度錯誤`);
-        assert.ok(height > 0, `x=${x.toFixed(2)} 第 ${index + 1} 階仍回傳平地高度`);
+      for (const ratio of [-0.99, -0.5, 0, 0.5, 0.99]) {
+        const point = senagaZonePoint(
+          SENAGA_TERRACE.x + ratio * SENAGA_TERRACE.halfWidth,
+          SENAGA_TERRACE.z - (index + 0.5) * SENAGA_TERRACE.stepDepth,
+        );
+        assert.equal(OKINAWA_WALK_SURFACE.heightAt(point.x, point.z), expected, `第 ${index + 1} 階全寬度高度錯誤`);
       }
-    }
-    // 頂端平台同樣要在全寬度站得住腳。
-    const platformZ = SENAGA_TERRACE_BACK_Z + SENAGA_TERRACE.platformDepth / 2;
-    for (const ratio of edges) {
-      const x = SENAGA_TERRACE.x + ratio * SENAGA_TERRACE.halfWidth;
-      assert.equal(OKINAWA_WALK_SURFACE.heightAt(x, platformZ), SENAGA_TERRACE_PLATFORM_Y);
     }
   });
 
-  it('每階之間的台階邊界連續，沒有會讓角色掉回平地的縫隙', () => {
-    const totalDepth = SENAGA_TERRACE_STAIRS_DEPTH;
-    for (let offset = 0; offset <= totalDepth; offset += 0.02) {
-      const z = SENAGA_TERRACE.z - offset;
-      const height = OKINAWA_WALK_SURFACE.heightAt(SENAGA_TERRACE.x, z);
-      assert.ok(height > 0, `z=${z.toFixed(2)} 出現高度 0 的縫隙`);
+  it('階梯與平台之間沒有會讓角色掉回平地的縫隙', () => {
+    for (let depth = 0; depth <= SENAGA_TERRACE_TOTAL_DEPTH; depth += 0.02) {
+      const point = senagaZonePoint(SENAGA_TERRACE.x, SENAGA_TERRACE.z - depth);
+      assert.ok(senagaZoneHeightAt(point.x, point.z) > 0, `深度 ${depth.toFixed(2)} 出現高度 0 的縫隙`);
     }
+  });
+
+  it('沿正面階梯一路走到平台，高度從 0 遞增至 1.1 再走回地面', () => {
+    const up = walkTerrace(-0.6, SENAGA_TERRACE_TOTAL_DEPTH - 0.2);
+    assert.equal(up[0], 0);
+    assert.equal(up[up.length - 1], SENAGA_TERRACE_PLATFORM_Y);
+    for (let index = 1; index < up.length; index += 1) {
+      assert.ok(up[index] >= up[index - 1], '高度不該倒退');
+      assert.ok(up[index] - up[index - 1] <= OKINAWA_MAX_STEP_RISE);
+    }
+    const down = walkTerrace(SENAGA_TERRACE_TOTAL_DEPTH - 0.2, -0.6);
+    assert.equal(down[0], SENAGA_TERRACE_PLATFORM_Y);
+    assert.equal(down[down.length - 1], 0);
+  });
+
+  it('側面欄杆與後方護欄擋住角色，無法從側面穿牆上高台', () => {
+    const platformDepth = SENAGA_TERRACE_STAIRS_DEPTH + SENAGA_TERRACE.platformDepth / 2;
+    const outsideX = senagaZonePoint(SENAGA_TERRACE.x + SENAGA_TERRACE.halfWidth + 0.9, SENAGA_TERRACE.z - platformDepth);
+    const insideX = senagaZonePoint(SENAGA_TERRACE.x, SENAGA_TERRACE.z - platformDepth);
+    const side = resolveOkinawaWalk(outsideX.x, outsideX.z, insideX.x, insideX.z);
+    assert.equal(Number(side.x.toFixed(6)), Number(outsideX.x.toFixed(6)));
+    assert.equal(Number(side.z.toFixed(6)), Number(outsideX.z.toFixed(6)));
+
+    const behind = senagaZonePoint(SENAGA_TERRACE.x, SENAGA_TERRACE.z - SENAGA_TERRACE_TOTAL_DEPTH - 0.8);
+    const platformEdge = senagaZonePoint(SENAGA_TERRACE.x, SENAGA_TERRACE.z - SENAGA_TERRACE_TOTAL_DEPTH + 0.2);
+    const back = resolveOkinawaWalk(behind.x, behind.z, platformEdge.x, platformEdge.z);
+    assert.equal(Number(back.z.toFixed(6)), Number(behind.z.toFixed(6)));
+
+    const front = senagaZoneApproachPoint(1.4);
+    const teleport = resolveOkinawaWalk(front.x, front.z, insideX.x, insideX.z);
+    assert.equal(Number(teleport.z.toFixed(6)), Number(front.z.toFixed(6)), '不能從平地一步瞬移上平台');
+  });
+
+  it('被擋住時仍可沿著露台側面滑行', () => {
+    const platformDepth = SENAGA_TERRACE_STAIRS_DEPTH + SENAGA_TERRACE.platformDepth / 2;
+    const from = senagaZonePoint(SENAGA_TERRACE.x + SENAGA_TERRACE.halfWidth + 0.6, SENAGA_TERRACE.z - platformDepth);
+    const slide = resolveOkinawaWalk(from.x, from.z, from.x - 0.4, from.z - 0.6);
+    assert.ok(Math.abs(slide.z - from.z) > 1e-6, '沿露台側面的位移要保留');
+    assert.ok(Math.abs(slide.x - from.x) > 1e-6, '側面滑行仍需遠離露台');
+  });
+});
+
+describe('首里古街石疊緩坡', () => {
+  it('南坡上升、平台持平、北坡下降，坡度都在一階以內', () => {
+    const ridge = [0.2, -1.0, -2.5, -4.0, -5.5, -7.5, -10.0, -11.5, -13.0, -14.5];
+    const heights = ridge.map((z) => shuriHillHeightAt(12, z));
+    assert.equal(heights[0], 0);
+    assert.equal(heights[4], 1.0);
+    assert.equal(heights[6], 1.0);
+    assert.equal(heights[heights.length - 1], 0);
+    for (let index = 1; index <= 4; index += 1) {
+      assert.ok(heights[index] >= heights[index - 1], '南坡高度應遞增');
+    }
+    for (let index = 7; index < heights.length; index += 1) {
+      assert.ok(heights[index] <= heights[index - 1], '北坡高度應遞減');
+    }
+    for (let index = 1; index < heights.length; index += 1) {
+      assert.ok(Math.abs(heights[index] - heights[index - 1]) <= OKINAWA_MAX_STEP_RISE + 0.05);
+    }
+    assert.equal(shuriHillHeightAt(7.9, -5), 0, '丘陵外側仍是平地');
+  });
+
+  it('角色可以走上緩坡抵達古民家平台，兩側斷崖會擋住橫切', () => {
+    const climb = resolveOkinawaWalk(12, 0.4, 12, -0.4);
+    assert.ok(climb.z < 0, '坡道入口可以直接走上去');
+    const sideways = resolveOkinawaWalk(12, -5.2, 16.8, -5.2);
+    assert.equal(sideways.x, 12, '平台邊緣的斷崖應擋住橫切');
+  });
+});
+
+describe('竹富島跨海弧形木橋', () => {
+  const bridge = OKINAWA_TAKETOMI_BRIDGE;
+
+  it('橋面中段抬高、兩端貼齊海岸與沙洲', () => {
+    assert.ok(Math.abs(taketomiBridgeHeightAt(0, bridge.nearZ)) < 1e-6);
+    assert.ok(Math.abs(taketomiBridgeHeightAt(0, bridge.farZ)) < 1e-6);
+    const mid = taketomiBridgeHeightAt(0, (bridge.nearZ + bridge.farZ) / 2);
+    assert.ok(mid > 0.4, `橋面中段高度 ${mid.toFixed(2)} 太低`);
+    for (let z = bridge.nearZ; z >= bridge.farZ; z -= 0.1) {
+      assert.ok(taketomiBridgeHeightAt(0, z) >= 0);
+      assert.ok(taketomiBridgeHeightAt(bridge.halfWidth + 0.4, z) === 0, '橋外側不該有橋面高度');
+    }
+  });
+
+  it('弧形木橋的每一步高度都大於 0 且坡度小於一階限制', () => {
+    let previous = taketomiBridgeHeightAt(0, bridge.nearZ);
+    for (let z = bridge.nearZ - 0.1; z >= bridge.farZ; z -= 0.1) {
+      const height = taketomiBridgeHeightAt(0, z);
+      assert.ok(height >= 0);
+      assert.ok(Math.abs(height - previous) <= OKINAWA_MAX_STEP_RISE);
+      previous = height;
+    }
+  });
+
+  it('角色可以從主島走過木橋登島，但橫向會被護欄擋住', () => {
+    let z = -21.4;
+    const points = [z];
+    while (z > -27.5) {
+      const next = resolveOkinawaWalk(0, z, 0, z - 0.1);
+      assert.ok(next.z < z, `z=${z.toFixed(2)} 過橋時被擋住`);
+      z = next.z;
+      points.push(z);
+    }
+    assert.ok(points[points.length - 1] <= OKINAWA_TAKETOMI_ISLET.z + OKINAWA_TAKETOMI_ISLET.radius);
+
+    const mid = (bridge.nearZ + bridge.farZ) / 2;
+    const sideways = resolveOkinawaWalk(0, mid, 2.6, mid);
+    assert.equal(sideways.x, 0, '木橋護欄外是海水，不能走出去');
+  });
+});
+
+describe('建築外牆碰撞', () => {
+  it('無法走進那霸空港航廈、國際通伴手禮店與首里民宿', () => {
+    const terminal = resolveOkinawaWalk(5.4, 17.4, 8.6, 17.4);
+    assert.equal(terminal.x, 5.4, '航廈外牆應擋住角色');
+    const shop = resolveOkinawaWalk(-7.2, 3.4, -7.2, 0.4);
+    assert.equal(shop.z, 3.4, '伴手禮店外牆應擋住角色');
+    const minshuku = resolveOkinawaWalk(12.0, -7.4, 14.3, -7.4);
+    assert.ok(minshuku.x < 13.0, '首里民宿外牆應擋住角色');
   });
 });
 
@@ -142,43 +258,14 @@ describe('登島觀光漫遊（單島箱庭）的瀨長島露台高度', () => {
       }
     }
   });
-});
 
-describe('角色可以走階梯登頂，但不能穿牆', () => {
-  it('沿正面階梯一路走到平台，高度從 0 遞增至 1.1', () => {
-    const heights = walkAlong(0, SENAGA_TERRACE.z + 0.6, SENAGA_TERRACE_BACK_Z + 0.3);
-    assert.equal(heights[0], 0);
-    assert.equal(heights[heights.length - 1], SENAGA_TERRACE_PLATFORM_Y);
-    for (let index = 1; index < heights.length; index += 1) {
-      assert.ok(heights[index] >= heights[index - 1], '高度不該倒退');
-      assert.ok(heights[index] - heights[index - 1] <= OKINAWA_MAX_STEP_RISE);
-    }
-  });
-
-  it('從平台沿同一道階梯走回地面', () => {
-    const heights = walkAlong(0, SENAGA_TERRACE_BACK_Z + 0.3, SENAGA_TERRACE.z + 0.6);
-    assert.equal(heights[0], SENAGA_TERRACE_PLATFORM_Y);
-    assert.equal(heights[heights.length - 1], 0);
-  });
-
-  it('平台側面與後方欄杆會擋住角色，無法直接走進高台', () => {
-    const sideX = SENAGA_TERRACE.halfWidth + 0.4;
-    const blocked = resolveOkinawaWalk(sideX, -9, SENAGA_TERRACE.x, -9);
-    assert.equal(blocked.x, sideX, '側面應該擋住');
-    assert.equal(blocked.z, -9);
-
-    const back = resolveOkinawaWalk(SENAGA_TERRACE.x, -9, SENAGA_TERRACE.x, SENAGA_TERRACE_BACK_Z - 0.4);
-    assert.equal(back.z, -9, '後方欄杆應該擋住');
-
-    const teleport = resolveOkinawaWalk(SENAGA_TERRACE.x, -4, SENAGA_TERRACE.x, -9);
-    assert.equal(teleport.z, -4, '不能從正面平地直接瞬移上平台');
-  });
-
-  it('被擋住時仍可沿著露台側面滑行', () => {
-    const sideX = SENAGA_TERRACE.halfWidth + 0.4;
-    const slide = resolveOkinawaWalk(sideX, -9, SENAGA_TERRACE.x - 0.1, -9.3);
-    assert.ok(slide.z < -9, '沿 z 軸的位移要保留');
-    assert.ok(slide.x > SENAGA_TERRACE.halfWidth, '不能穿進平台');
+  it('景點箱庭的露台高度與沙盒露台使用同一組台階尺寸', () => {
+    const { x, z } = OKINAWA_WALK_TERRACE_ORIGIN;
+    const mockStep = senagaTerraceHeightAt(
+      x + (SENAGA_TERRACE.x - OKINAWA_WALK_TERRACE_ORIGIN.x),
+      z + (SENAGA_TERRACE.z - OKINAWA_WALK_TERRACE_ORIGIN.z) - 0.2,
+    );
+    assert.equal(mockStep, SENAGA_TERRACE.stepRise);
   });
 });
 

@@ -22,6 +22,10 @@ import OkinawaStreetScene from './OkinawaStreetScene';
 import FollowAlongPanel from './FollowAlongPanel';
 import SouvenirRewardModal from './SouvenirRewardModal';
 import OkinawaSouvenirBook from './OkinawaSouvenirBook';
+import OkinawaGuideRadar, { OkinawaCompassIcon } from './OkinawaGuideRadar';
+import type { OkinawaTeleportRequest } from './okinawaPlayerRig';
+import { OKINAWA_ZONE_TELEPORT_BY_ID } from '../../../features/okinawa/engine/okinawaRadarTargets';
+import type { OkinawaTourZoneId } from '../../../data/okinawa/tourZones';
 import { getOkinawaCopy } from './okinawaCopy';
 
 function UnderConstruction({ onUnlock, locale }: { onUnlock: (code: string) => boolean; locale: 'zh-TW' | 'en' }) {
@@ -75,6 +79,9 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   const focusNonce = useRef(0);
   const [rewardId, setRewardId] = useState<OkinawaSouvenirId | null>(null);
   const [bookOpen, setBookOpen] = useState(false);
+  const [radarOpen, setRadarOpen] = useState(false);
+  const [teleportRequest, setTeleportRequest] = useState<OkinawaTeleportRequest>(null);
+  const teleportNonce = useRef(0);
 
   const appearance = progress.appearance ?? DEFAULT_APPEARANCE;
   const handProp: OkinawaHandPropId | null = state.equippedHandProp || null;
@@ -110,6 +117,15 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
     setActiveLevelId(levelId);
   };
 
+  /** 導覽雷達的觀光區傳送：只把角色放到景點前方的無碰撞空地。 */
+  const teleportToZone = (zoneId: OkinawaTourZoneId) => {
+    const target = OKINAWA_ZONE_TELEPORT_BY_ID.get(zoneId);
+    if (!target) return;
+    teleportNonce.current += 1;
+    setTeleportRequest({ x: target.x, z: target.z, yaw: target.yaw, nonce: teleportNonce.current });
+    setRadarOpen(false);
+  };
+
   return <main className="okinawa-page" data-locale={locale}>
     <section className="okinawa-stage" aria-label={island.name}>
       <OkinawaStreetScene
@@ -119,6 +135,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
         nearLevelId={nearLevelId}
         onNearChange={setNearLevelId}
         focusRequest={focusRequest}
+        teleportRequest={teleportRequest}
         locale={locale}
         paused={Boolean(reward)}
       />
@@ -132,13 +149,24 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <span className="okinawa-progress-pill">{copy.header.progress(state.completedLevelIds.length, OKINAWA_LEVELS.length)}</span>
           <button type="button" onClick={() => setBookOpen(true)} className="okinawa-chip">📖 {copy.header.book}</button>
+          <button type="button" onClick={() => setRadarOpen((open) => !open)} className="okinawa-chip okinawa-chip-radar" aria-pressed={radarOpen}>
+            <OkinawaCompassIcon size={13} /> {copy.radar.button}
+          </button>
           <span className="okinawa-admin-pill">{copy.header.adminBadge}</span>
         </div>
       </div>
       <Link href="/?island=okinawa-island" className="okinawa-chip">{copy.backToExploration}</Link>
     </header>
 
-    <aside className="okinawa-levels" aria-label={copy.levels.title}>
+    {radarOpen && <OkinawaGuideRadar
+      locale={locale}
+      completedLevelIds={state.completedLevelIds}
+      onTeleportZone={teleportToZone}
+      onSelectLevel={(levelId) => { goToLevel(levelId); setRadarOpen(false); }}
+      onClose={() => setRadarOpen(false)}
+    />}
+
+    {!radarOpen && <aside className="okinawa-levels" aria-label={copy.levels.title}>
       <p className="okinawa-levels-title">{copy.levels.title}</p>
       {OKINAWA_LEVELS.map((level) => {
         const done = state.completedLevelIds.includes(level.id);
@@ -156,7 +184,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
         </div>;
       })}
       <p className="okinawa-levels-hint">{copy.levels.hint}</p>
-    </aside>
+    </aside>}
 
     <div className="okinawa-joystick">
       <VirtualJoystick onChange={(vector) => { virtualMoveRef.current = vector; }} label={copy.hud.moveHint} />

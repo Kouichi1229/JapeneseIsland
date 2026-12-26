@@ -6,7 +6,11 @@
  * 本檔為純計算，禁止引入 three／React。
  */
 import { OKINAWA_SCENE_LAYOUT } from '../../../data/okinawaSceneLayout';
-import { SENAGA_TERRACE, SENAGA_TERRACE_BACK_Z } from './okinawaWalkSurface';
+import {
+  SENAGA_TERRACE,
+  SENAGA_TERRACE_BACK_Z,
+  senagaZonePoint,
+} from './okinawaWalkSurface';
 
 export const TWO_PI = Math.PI * 2;
 
@@ -14,15 +18,15 @@ export const TWO_PI = Math.PI * 2;
 export const OKINAWA_BEACH_HALF_ARC = 0.3;
 
 /** 白沙範圍：從步道外側一路鋪到海岸砂圈，玩家可以直接踩在沙上。 */
-export const OKINAWA_BEACH_SAND_INNER = 6.6;
-export const OKINAWA_BEACH_SAND_OUTER = 10.4;
+export const OKINAWA_BEACH_SAND_INNER = 18.8;
+export const OKINAWA_BEACH_SAND_OUTER = 21.5;
 
 /** 淺藍浪花帶：從溼沙外緣延伸到海岸砂圈外緣。 */
-export const OKINAWA_BEACH_SURF_INNER = 9.85;
-export const OKINAWA_BEACH_SURF_OUTER = 10.95;
+export const OKINAWA_BEACH_SURF_INNER = 20.7;
+export const OKINAWA_BEACH_SURF_OUTER = 22.6;
 
-/** 海堤護欄半徑，與 `CoastalWalkway` 的實際木樁一致。 */
-export const OKINAWA_COAST_RAIL_RADIUS = 10.7;
+/** 海堤護欄半徑，與 `OkinawaWorldGround` 的實際木樁一致。 */
+export const OKINAWA_COAST_RAIL_RADIUS = 22.0;
 
 export interface CoastArc {
   from: number;
@@ -44,10 +48,17 @@ export const OKINAWA_BEACH_ARC: CoastArc = {
   to: wrapAngle(OKINAWA_BEACH_CENTER_ANGLE + OKINAWA_BEACH_HALF_ARC),
 };
 
-/** 瀨長島露台佔用的方位角區間；護欄在這裡同樣要留缺口。 */
+/** 瀨長島露台佔用的方位角區間（由沙盒落點的四個角落換算）；護欄在這裡留缺口。 */
+const TERRACE_CORNER_ANGLES = [
+  senagaZonePoint(SENAGA_TERRACE.x - SENAGA_TERRACE.halfWidth, SENAGA_TERRACE.z),
+  senagaZonePoint(SENAGA_TERRACE.x + SENAGA_TERRACE.halfWidth, SENAGA_TERRACE.z),
+  senagaZonePoint(SENAGA_TERRACE.x - SENAGA_TERRACE.halfWidth, SENAGA_TERRACE_BACK_Z),
+  senagaZonePoint(SENAGA_TERRACE.x + SENAGA_TERRACE.halfWidth, SENAGA_TERRACE_BACK_Z),
+].map((point) => Math.atan2(point.z, point.x));
+
 export const OKINAWA_TERRACE_ARC: CoastArc = {
-  from: wrapAngle(Math.atan2(SENAGA_TERRACE_BACK_Z, SENAGA_TERRACE.x - SENAGA_TERRACE.halfWidth)),
-  to: wrapAngle(Math.atan2(SENAGA_TERRACE_BACK_Z, SENAGA_TERRACE.x + SENAGA_TERRACE.halfWidth)),
+  from: wrapAngle(Math.min(...TERRACE_CORNER_ANGLES)),
+  to: wrapAngle(Math.max(...TERRACE_CORNER_ANGLES)),
 };
 
 export function angleInArc(angle: number, arc: CoastArc): boolean {

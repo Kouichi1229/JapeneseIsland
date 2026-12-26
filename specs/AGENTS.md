@@ -50,6 +50,12 @@ AGENTS.md — JapeneseIsland（太陽島ポカポカ）開發與架構規範
 	• `src/utils/` 只保留跨領域通用工具（shuffle、soundEffects、canvasQuality、dracoLoader 等），**不得再新增領域邏輯**；領域邏輯請放 `features/<領域>/`。`utils/vocabRpg/`、`utils/karaokeIsland.ts`、`utils/canalIsland.ts` 僅為相容 re-export。
 	• 元件不得直接呼叫 `localStorage`；一律經 `features/<領域>/persistence/`（例如主題 `features/theme`、音訊偏好 `features/audio/persistence`、換裝色票 `features/wardrobe/persistence`、字帖 `features/writing/persistence`、造訪紀錄 `features/progress/persistence/visitedIslandsStorage.ts`）。
 
+2-4. 沖繩旅行島（旅行島）五大觀光沙盒模組落點（PRD v2.0 PR A 起）：
+        • 世界佈局與地形純計算：`features/okinawa/engine/okinawaWorldLayout.ts`（五區中心、首里丘陵、跨海木橋、露台落點）、`okinawaWalkSurface.ts`（`heightAt`／`resolve`／露台座標換算）、`okinawaCoast.ts`（海岸扇區與護欄缺口）、`okinawaFollowCamera.ts`（跟隨相機掩蔽收鏡）、`okinawaRadarTargets.ts`（導覽雷達傳送點與安全驗證）。以上一律純 TS，禁止 three／React。
+        • 純資料：`data/okinawa/tourZones.ts`（五區文案）、`data/okinawa/worldProps.ts`（道具座標與碰撞箱，引擎直接共用）。舊呼叫端需要的 `data/okinawaRoute.ts`／`okinawaSceneLayout.ts` 保留原匯出形狀。
+        • 3D 場景：`components/islands/okinawa/zones/` 依區域拆成 `NahaAirportZone`、`KokusaiDoriZone`、`ShuriStreetZone`、`SenagajimaZone`、`TaketomiBeachZone`，共用 `okinawaPalette.ts`（`markSharedMaterials` 標記的單例材質）與 `OkinawaStreetScene.tsx` 組裝；跟隨相機在 `okinawaPlayerRig.tsx`，導覽雷達在 `OkinawaGuideRadar.tsx`。
+        • 守門測試：`src/tests/okinawa/okinawaWalkSurface.test.ts`（階梯／緩坡／木橋高度與碰撞）、`okinawaGuideRadar.test.ts`（傳送點皆為無碰撞空地）、`src/tests/app/okinawaSandboxLayering.test.ts`（≤400 行與分層）。
+
 3. Three.js / React Three Fiber 效能與資源安全：
 	• 拆分或新增 3D 場景時，必須確保 dispose() 正確釋放動態建立的幾何與材質，同時嚴禁誤釋放模組層級的共用材質（如 WORLD_SHARED_MATERIALS）。
 	• 注意手機版 WebGL 效能與 RWD 橫直向操作體驗。

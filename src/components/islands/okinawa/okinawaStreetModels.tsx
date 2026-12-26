@@ -67,28 +67,34 @@ const CLOUD_PUFFS: [number, number, number, number][] = [
   [-9.4, -0.9, 2.2, 0.8], [9.5, -1.0, -0.5, 0.9], [-2.0, -1.1, -9.6, 1.0], [5.5, -0.8, 8.4, 0.85],
 ];
 
-/** 島嶼半徑擴大後，雲朵跟著往外繞，避免整片雲埋進島底。 */
-const CLOUD_ORBIT = 1.45;
+/**
+ * 島底岩盤與雲海：半徑由呼叫端決定，五大觀光沙盒島與舊版小島共用同一份幾何。
+ * 雲朵依島嶼半徑往外繞，避免整片雲埋進島底。
+ */
+const CLOUD_RADIUS_RATIO = 23.6;
+const CLOUD_BASE_ORBIT = 1.45;
 
-export function FloatingBase() {
+export function FloatingBase({ radius = CLOUD_RADIUS_RATIO }: { radius?: number } = {}) {
+  const coneHeight = radius * 0.29;
+  const scale = radius / CLOUD_RADIUS_RATIO;
   return <group>
-    <mesh position={[0, -2.59, 0]} rotation={[Math.PI, 0, 0]} castShadow receiveShadow>
-      <coneGeometry args={[10.75, 5.1, 44, 1, true]} />
+    <mesh position={[0, -coneHeight / 2 + 0.06, 0]} rotation={[Math.PI, 0, 0]} castShadow receiveShadow>
+      <coneGeometry args={[radius, coneHeight, 56, 1, true]} />
       <meshStandardMaterial color="#a9825c" roughness={1} flatShading side={THREE.DoubleSide} />
     </mesh>
-    {[-1.3, -2.2, -3.1, -3.9].map((y, index) => <mesh key={`strata-${y}`} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}>
-      <torusGeometry args={[10.3 - index * 1.15, 0.08, 6, 44]} />
+    {[0.1, 0.26, 0.42, 0.58].map((ratio, index) => <mesh key={`strata-${ratio}`} position={[0, -ratio * coneHeight, 0]} rotation={[Math.PI / 2, 0, 0]}>
+      <torusGeometry args={[radius * (0.96 - index * 0.1), radius * 0.007 + 0.03, 6, 56]} />
       <meshStandardMaterial color={index % 2 ? '#8c6848' : '#b99772'} roughness={1} />
     </mesh>)}
-    {[-4.2, -1.8, 1.6, 4.0].map((x, index) => <mesh key={`root-${x}`} position={[x, -1.2 - index * 0.25, 3.2 - index * 0.4]} rotation={[0, 0, 0.18 - index * 0.12]}>
+    {[-0.42, -0.18, 0.16, 0.4].map((offset, index) => <mesh key={`root-${offset}`} position={[radius * offset, -coneHeight * 0.2 - index * 0.25, radius * (0.15 - index * 0.03)]} rotation={[0, 0, 0.18 - index * 0.12]}>
       <cylinderGeometry args={[0.03, 0.05, 1.1 + index * 0.25, 5]} />
       <meshStandardMaterial color="#5f7a3e" roughness={1} />
     </mesh>)}
-    <mesh position={[0, -7.2, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-      <circleGeometry args={[70, 40]} />
+    <mesh position={[0, -coneHeight - 1.6, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <circleGeometry args={[36 + radius * 2, 40]} />
       <meshStandardMaterial color="#f7fbff" roughness={1} transparent opacity={0.92} />
     </mesh>
-    {CLOUD_PUFFS.map(([x, y, z, scale], index) => <group key={`cloud-${index}`} position={[x * CLOUD_ORBIT, y, z * CLOUD_ORBIT]} scale={scale}>
+    {CLOUD_PUFFS.map(([x, y, z, puffScale], index) => <group key={`cloud-${index}`} position={[x * CLOUD_BASE_ORBIT * scale, y * scale, z * CLOUD_BASE_ORBIT * scale]} scale={puffScale * Math.max(0.8, scale)}>
       <mesh><sphereGeometry args={[0.9, 10, 8]} /><meshStandardMaterial color="#ffffff" roughness={1} transparent opacity={0.9} /></mesh>
       <mesh position={[0.75, -0.1, 0.1]}><sphereGeometry args={[0.62, 10, 8]} /><meshStandardMaterial color="#ffffff" roughness={1} transparent opacity={0.85} /></mesh>
       <mesh position={[-0.7, -0.08, -0.05]}><sphereGeometry args={[0.55, 10, 8]} /><meshStandardMaterial color="#ffffff" roughness={1} transparent opacity={0.85} /></mesh>
