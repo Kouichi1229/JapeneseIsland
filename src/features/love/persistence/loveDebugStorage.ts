@@ -9,6 +9,7 @@
 import { LOVE_UPDATED_EVENT, loveTodayKey, readLoveState, writeLoveState } from './loveStorage';
 import { removeLoveNpcUnlockedCgs } from './loveCgStorage';
 import { withLoveAffectionLevel, withLoveNpcProgressReset } from '../selectors/loveProgress';
+import { withLovePriorHeartEventsViewed } from '../selectors/loveHeartEvents';
 import type { LoveIntimacyLevel, LoveNpcId, LoveSaveState } from '../types';
 
 export interface LoveDebugStorageLike {
@@ -24,6 +25,9 @@ function dispatchLoveUpdated(): void {
 /**
  * 把指定角色好感度直接設為某個等級（Lv.1 0 分／Lv.2 100 分／Lv.3 200 分／
  * Lv.4 300 分／Lv.5 450 分），寫回存檔並回傳新狀態。
+ *
+ * 跳級時同步把低於該等級的前置心動事件標記為已看過（不預先解鎖前置 CG），
+ * 下一次互動才會立刻排入目標等級的劇場，而不是被 Lv.1 事件卡住。
  */
 export function setLoveAffectionLevel(
   npcId: LoveNpcId,
@@ -33,7 +37,7 @@ export function setLoveAffectionLevel(
 ): LoveSaveState | null {
   const state = readLoveState(storage, today);
   if (!state.npcs[npcId]) return null;
-  const next = withLoveAffectionLevel(state, npcId, level);
+  const next = withLoveAffectionLevel(withLovePriorHeartEventsViewed(state, npcId, level), npcId, level);
   writeLoveState(next, storage, today);
   dispatchLoveUpdated();
   return next;

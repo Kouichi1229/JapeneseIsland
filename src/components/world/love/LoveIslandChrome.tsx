@@ -13,7 +13,7 @@ import { LoveEmaIcon, LoveSitBenchIcon, LoveStandIcon } from './LoveInteractionI
 import OrientationHint from '../../ui/OrientationHint';
 import LoveHud from './LoveHud';
 import type { Island } from '../../../types';
-import type { LoveIntimacyLevel, LoveNpcId } from '../../../features/love/types';
+import type { LoveHeartEventPlayMode, LoveIntimacyLevel, LoveNpcId } from '../../../features/love/types';
 import type { LoveViewMode } from './LoveIslandScene';
 import { useI18n } from '../../../i18n';
 
@@ -33,9 +33,11 @@ type LoveIslandChromeProps = {
   onToggleView: () => void;
   onOpenRadar: () => void;
   onOpenOmikuji: () => void;
-  onPlayDirector: (npcId: LoveNpcId, level: LoveIntimacyLevel) => void;
+  onPlayHeartEvent: (npcId: LoveNpcId, level: LoveIntimacyLevel, mode?: LoveHeartEventPlayMode) => void;
   /** 已解鎖的 CG ID，供 HUD 的「心動相簿」徽章與相簿使用。 */
   unlockedCgIds: string[];
+  /** 尚未解鎖但可重新挑戰的 CG ID。 */
+  rechallengeCgIds?: string[];
   onEditProfile: () => void;
   onVirtualMove: (vector: JoystickVector) => void;
   onAction: () => void;
@@ -45,7 +47,7 @@ export default function LoveIslandChrome({
   island, night, viewMode, collectedBottles, notice, playerName,
   hidden, paused, mobile, contextLabel,
   onBack, onToggleTheme, onToggleView, onOpenRadar, onOpenOmikuji,
-  onPlayDirector, unlockedCgIds, onEditProfile, onVirtualMove, onAction,
+  onPlayHeartEvent, unlockedCgIds, rechallengeCgIds = [], onEditProfile, onVirtualMove, onAction,
 }: LoveIslandChromeProps) {
   const { t } = useI18n();
   const contextIcon = contextLabel === t('起身離開') ? <LoveStandIcon size={17} />
@@ -65,8 +67,9 @@ export default function LoveIslandChrome({
         onToggleView={onToggleView}
         onOpenRadar={onOpenRadar}
         onOpenOmikuji={onOpenOmikuji}
-        onPlayDirector={onPlayDirector}
+        onPlayHeartEvent={onPlayHeartEvent}
         unlockedCgIds={unlockedCgIds}
+        rechallengeCgIds={rechallengeCgIds}
         onEditProfile={onEditProfile}
       />
       <p className="walk-hint"><GameIcon name="list" size={12} /> {t('WASD／方向鍵移動・拖曳鏡頭・點擊 NPC 對話・神社搖鈴抽籤・點擊戀愛公告欄開啟瞬移雷達')}</p>

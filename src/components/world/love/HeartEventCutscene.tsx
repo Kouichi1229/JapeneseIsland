@@ -10,7 +10,9 @@ import { playLoveVoice, stopLoveVoice } from '../../../features/love/audio/loveV
 import { playLoveSe, startLoveEventBgm, stopLoveEventBgm } from '../../../features/love/audio/loveAudioManager';
 import { loveReactionEmotion } from '../../../features/love/selectors/loveEmotion';
 import { loveHeartEventScene } from '../../../features/love/selectors/loveHeartEvents';
+import { loveChoiceUnlocksCg } from '../../../features/love/selectors/loveCgGate';
 import { loveCgForEvent } from '../../../data/love/loveCgs';
+import { isLoveCgUnlocked } from '../../../features/love/persistence/loveCgStorage';
 import type { LoveEmotion, LoveIntimacyLevel, LoveTimeOfDay, LovePlayerProfile } from '../../../features/love/types';
 import { useI18n } from '../../../i18n';
 import LoveCutsceneCgStage from './LoveCutsceneCgStage';
@@ -26,8 +28,10 @@ type HeartEventCutsceneProps = {
   onSceneChange: (timeOfDay: LoveTimeOfDay, x: number, z: number, label: string) => void;
   onApplyAffection: (delta: number) => void;
   onMistake?: () => void;
-  /** 劇場高潮時解鎖對應 CG（含劇本重播器重溫）。 */
+  /** 劇場高潮時解鎖對應 CG（僅限選到最心動選項）。 */
   onCgUnlock?: (cgId: string) => void;
+  /** 相簿「▶ 播放重溫」：已解鎖的 CG 直接播放，不再重新解鎖。 */
+  cgReplay?: boolean;
   /** 淡出完成後才呼叫；父層負責還原天色、位置與記錄已觀看。 */
   onComplete: () => void;
 };
@@ -48,7 +52,7 @@ const EMOTION_LABEL: Record<LoveEmotion, string> = {
  */
 export default function HeartEventCutscene({
   event, npc, playerProfile = null, affectionLevel = 1,
-  onSceneChange, onApplyAffection, onMistake, onCgUnlock, onComplete,
+  onSceneChange, onApplyAffection, onMistake, onCgUnlock, cgReplay = false, onComplete,
 }: HeartEventCutsceneProps) {
   const { t, locale } = useI18n();
   const [entered, setEntered] = useState(false);
@@ -61,7 +65,16 @@ export default function HeartEventCutscene({
   const [cgUnlocked, setCgUnlocked] = useState(false);
   const completed = useRef(false);
   const cgMeta = loveCgForEvent(npc.id, event.level);
-  const cgVisible = Boolean(cgMeta) && (phase === 'reply' || phase === 'closing');
+  /**
+   * 只有選到該事件的最心動選項（最高好感加成、角色臉紅心動回應）才會在
+   * 高潮／收尾段切換全螢幕事件 CG；普通與扣分選項維持 3D 實景＋立繪收尾。
+   * 相簿重溫已解鎖的 CG 時（cgReplay）不受選項限制。
+   */
+  const bestChoice = loveChoiceUnlocksCg(event, chosen?.id);
+  const cgVisible = Boolean(cgMeta) && (cgReplay || bestChoice) && (phase === 'reply' || phase === 'closing');
+  const [cgOwned] = useState(() => (cgMeta ? isLoveCgUnlocked(cgMeta.id) : false));
+  /** 選了普通／扣分選項而錯過 CG 時，收尾輕巧提示可以重新挑戰。 */
+  const showCgHint = Boolean(cgMeta) && !cgReplay && !cgOwned && Boolean(chosen) && phase === 'closing' && !cgVisible;
   const playerText = (text: string) => resolveLovePlayerText(text, playerProfile);
   const spokenText = (text: string) => stripLovePlayerName(playerText(text));
   /** 純賞圖：CG 可見且玩家按下「隱藏字幕純賞圖」，左上標籤與底部台詞框一起收起。 */
@@ -113,12 +126,12 @@ export default function HeartEventCutscene({
 
   useEffect(() => () => stopLoveVoice(), []);
 
-  // 選完互動選項進入臉紅回應／收尾句時解鎖 CG；重播器重溫同樣會補收藏。
+  // 僅在走最心動選項、CG 真的演出時解鎖；相簿重溫不重複解鎖。
   useEffect(() => {
-    if (!cgVisible || !cgMeta || cgUnlocked) return;
+    if (!cgVisible || !cgMeta || cgUnlocked || cgReplay) return;
     setCgUnlocked(true);
     onCgUnlock?.(cgMeta.id);
-  }, [cgMeta, cgUnlocked, cgVisible, onCgUnlock]);
+  }, [cgMeta, cgReplay, cgUnlocked, cgVisible, onCgUnlock]);
 
   const startExit = () => {
     if (completed.current) return;
@@ -164,6 +177,9 @@ export default function HeartEventCutscene({
     <div className="love-heart-letterbox is-top" aria-hidden="true" />
     <div className="love-heart-letterbox is-bottom" aria-hidden="true" />
 
+    {showCgHint && <p className="love-cg-hint" role="status">
+      {t('選擇最心動的回應即可解鎖專屬事件 CG')}
+    </p>}
     {cgMeta && <LoveCutsceneCgStage
       meta={cgMeta}
       visible={cgVisible}

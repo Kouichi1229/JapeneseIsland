@@ -32,13 +32,15 @@ type LoveIslandEventLayerProps = {
   onApplyAffection: (delta: number) => void;
   onMistake: () => void;
   onCgUnlock?: (cgId: string) => void;
+  /** 相簿重溫已解鎖的 CG：高潮必定播放，但不重新解鎖。 */
+  cgReplay?: boolean;
   onComplete: () => void;
 };
 
 export default function LoveIslandEventLayer({
   night, keepsakeReward, onEquipKeepsake, onDismissKeepsake,
   live, onStopLive, cheering, onCheer, activeHeartEvent, cutsceneNpc, playerProfile, affectionLevel,
-  onSceneChange, onApplyAffection, onMistake, onCgUnlock, onComplete,
+  onSceneChange, onApplyAffection, onMistake, onCgUnlock, cgReplay = false, onComplete,
 }: LoveIslandEventLayerProps) {
   return <>
     {keepsakeReward && <KeepsakeRewardModal

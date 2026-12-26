@@ -55,9 +55,11 @@ describe('劇本重播器 UI 與沙盒接線', () => {
     assert.equal(/🎬 劇本重播器/.test(HUD), false);
     assert.equal(/LoveDirectorPanel|setDirectorOpen/.test(HUD), false);
     assert.match(HUD, /<LoveCgGalleryModal/);
-    assert.match(HUD, /onReplay=\{\(npcId, level\) => \{ setGalleryOpen\(false\); onPlayDirector\(npcId, level\); \}\}/);
+    assert.match(HUD, /onReplay=\{\(npcId, level\) => \{ setGalleryOpen\(false\); onPlayHeartEvent\(npcId, level, 'replay'\); \}\}/);
+    assert.match(HUD, /onRechallenge=\{\(npcId, level\) => \{ setGalleryOpen\(false\); onPlayHeartEvent\(npcId, level, 'challenge'\); \}\}/);
     assert.match(SANDBOX, /const director = useLoveDirectorReplay\(\);/);
-    assert.match(SANDBOX, /const event = director\.play\(npcId, level\);/);
+    assert.match(SANDBOX, /director\.play\(npcId, level, mode === 'replay'\)/);
+    assert.match(SANDBOX, /director\.challenge\(npcId, level\)/);
     assert.match(SANDBOX, /loveCutscenePlacement\(npcId\)/);
     assert.match(HOOK, /activeRef\.current = true/);
     assert.match(HOOK, /setActive\(true\)/);
@@ -74,7 +76,7 @@ describe('劇本重播器 UI 與沙盒接線', () => {
   it('重播前先收掉星光 Live，避免劇場 BGM、卡拉 OK 歌詞條與歌姬同時演出', () => {
     assert.match(
       SANDBOX,
-      /const event = director\.play\(npcId, level\);\s*if \(!event\) return;\s*\/\/[^\n]*\n\s*live\.stop\(\);/,
+      /const event = mode === 'challenge'\s*\? director\.challenge\(npcId, level\)\s*: director\.play\(npcId, level, mode === 'replay'\);\s*if \(!event\) return;\s*\/\/[^\n]*\n\s*live\.stop\(\);/,
     );
   });
 

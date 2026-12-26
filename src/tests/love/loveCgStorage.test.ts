@@ -138,8 +138,8 @@ describe('CG 解鎖持久化', () => {
   });
 });
 
-describe('舊存檔自動同步 Lv.2～Lv.5 CG', () => {
-  it('好感度達標的角色自動解鎖對應 Lv.2～Lv.5 CG 並寫回', () => {
+describe('舊存檔一次性遷移與 CG 解鎖嚴格條件', () => {
+  it('第一次讀取（尚未建立 key）時，好感度達標的角色補上對應 Lv.2～Lv.5 CG 並寫回', () => {
     const storage = new MemoryStorage();
     let love = createDefaultLoveState(TODAY);
     love = withLoveAffection(love, 'haru', 485);
@@ -156,13 +156,38 @@ describe('舊存檔自動同步 Lv.2～Lv.5 CG', () => {
     assert.deepEqual(getUnlockedLoveCgs(storage, null), unlocked);
   });
 
-  it('好感度不足但已看過該階段心動事件時仍會解鎖', () => {
+  it('已看過事件但沒走最心動選項時不會被誤判解鎖', () => {
     const storage = new MemoryStorage();
     let love = createDefaultLoveState(TODAY);
     love = withLoveHeartEventViewed(love, 'momo', 'momo-heart-lv2');
     love = withLoveHeartEventViewed(love, 'ren', 'ren-heart-lv4');
+    love = withLoveAffection(love, 'momo', 120);
 
-    assert.deepEqual(getUnlockedLoveCgs(storage, love), ['momo_heart2', 'ren_heart4']);
+    // 看過事件只代表劇場演完，不代表選過最心動選項：相簿必須維持未解鎖。
+    assert.deepEqual(getUnlockedLoveCgs(storage, love), ['momo_heart2']);
+    assert.equal(isLoveCgUnlocked('ren_heart4', storage, love), false);
+  });
+
+  it('首次遷移後就改以實際解鎖紀錄為準，之後升等不會補發 CG', () => {
+    const storage = new MemoryStorage();
+    const start = withLoveAffection(createDefaultLoveState(TODAY), 'haru', 120);
+    // 第一次讀取建立只有 haru_heart2 的存檔。
+    assert.deepEqual(getUnlockedLoveCgs(storage, start), ['haru_heart2']);
+
+    const leveledUp = withLoveAffection(start, 'haru', 485);
+    assert.deepEqual(getUnlockedLoveCgs(storage, leveledUp), ['haru_heart2']);
+    assert.equal(isLoveCgUnlocked('haru_heart5', storage, leveledUp), false);
+
+    // 真的選到最心動選項時才會解鎖。
+    assert.equal(unlockLoveCg('haru_heart5', storage, leveledUp), true);
+    assert.equal(isLoveCgUnlocked('haru_heart5', storage, leveledUp), true);
+  });
+
+  it('壞掉或已存在的 CG key 不會被好感度覆蓋', () => {
+    const storage = new MemoryStorage();
+    storage.setItem(LOVE_CG_STORAGE_KEY, JSON.stringify({ version: 1, unlockedCgIds: [] }));
+    const love = withLoveAffection(createDefaultLoveState(TODAY), 'shion', 500);
+    assert.deepEqual(getUnlockedLoveCgs(storage, love), []);
   });
 
   it('未達 Lv.2 的角色不會被誤解鎖', () => {

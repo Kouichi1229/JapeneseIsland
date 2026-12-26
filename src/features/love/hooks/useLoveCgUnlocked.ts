@@ -8,13 +8,14 @@
  * 存檔碼匯入（`jli-love-cg-updated`）或跨分頁變動（`storage`）時自動重新整理。
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   LOVE_CG_UPDATED_EVENT,
   getUnlockedLoveCgs,
   unlockLoveCg,
 } from '../persistence/loveCgStorage';
 import { LOVE_UPDATED_EVENT, readLoveState } from '../persistence/loveStorage';
+import { loveCgRechallengeIds } from '../selectors/loveCgGate';
 import type { LoveSaveState } from '../types';
 
 export type LoveCgUnlockedStore = {
@@ -23,6 +24,8 @@ export type LoveCgUnlockedStore = {
   isUnlocked: (cgId: string) => boolean;
   /** 回傳是否為首次解鎖。 */
   unlock: (cgId: string) => boolean;
+  /** 尚未解鎖、但已達成事件等級而能重新挑戰的 CG ID（防永久錯過）。 */
+  rechallengeIds: string[];
   refresh: () => void;
 };
 
@@ -64,5 +67,10 @@ export function useLoveCgUnlocked(loveState: LoveSaveState | null): LoveCgUnlock
     return added;
   }, [loveState, refresh]);
 
-  return { unlockedIds, count: unlockedIds.length, isUnlocked, unlock, refresh };
+  const rechallengeIds = useMemo(
+    () => loveCgRechallengeIds(loveState, unlockedIds),
+    [loveState, unlockedIds],
+  );
+
+  return { unlockedIds, count: unlockedIds.length, isUnlocked, unlock, rechallengeIds, refresh };
 }

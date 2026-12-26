@@ -8,7 +8,6 @@ import { LOVE_NPC_BY_ID, LOVE_NPCS } from '../../../data/love/npcs';
 import { LOVE_BOTTLE_QUOTES } from '../../../data/love/island';
 import { loveScenarioQuizId } from '../../../data/love/dialogues';
 import type { LoveHeartEvent } from '../../../data/love/heartEvents';
-import { loveNextPendingHeartEvent } from '../../../features/love/selectors/loveHeartEvents';
 import { canTriggerLoveEvent, isLoveEventQueueLocked } from '../../../features/love/selectors/loveEventQueue';
 import { LOVE_LIVE_LOCK_HINT } from '../../../features/love/selectors/loveLiveUnlock';
 import { useLoveLiveStage } from '../../../features/love/hooks/useLoveLiveStage';
@@ -28,7 +27,7 @@ import {
 import { stopLoveVoice } from '../../../features/love/audio/loveVoicePlayer';
 import { bindLoveAudioVisibilityGuard } from '../../../features/love/audio/loveVisibilityGuard';
 import { useBgm } from '../../audio/bgmContext';
-import type { LoveNameSuffix, LoveNpcId, LoveIntimacyLevel } from '../../../features/love/types';
+import type { LoveHeartEventPlayMode, LoveNameSuffix, LoveNpcId, LoveIntimacyLevel } from '../../../features/love/types';
 import { playPortalWarp, playUiClick } from '../../../utils/soundEffects';
 import type { JoystickVector } from '../../ui/VirtualJoystick';
 import { useI18n } from '../../../i18n';
@@ -39,6 +38,7 @@ import LoveIslandScene, { type LoveTeleportRequest, type LoveViewMode } from './
 import LoveIslandEventLayer from './LoveIslandEventLayer';
 import LoveIslandChrome from './LoveIslandChrome';
 import LoveIslandModalStack from './LoveIslandModalStack';
+import { useLoveHeartEventAutoStart } from './useLoveHeartEventAutoStart';
 import { LOVE_SPAWN, loveCutscenePlacement } from './loveLayout';
 type LoveIslandSandboxProps = {
   island: Island;
@@ -90,7 +90,6 @@ export default function LoveIslandSandbox({
   const [greetSignals, setGreetSignals] = useState<Record<string, number>>({});
   const [activeHeartEvent, setActiveHeartEvent] = useState<LoveHeartEvent | null>(null);
   const [keepsakeReward, setKeepsakeReward] = useState<LoveNpcId | null>(null);
-  const heartRestoreRef = useRef({ theme, x: LOVE_SPAWN[0], z: LOVE_SPAWN[1] });
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const teleportKey = useRef(0);
   const frozen = modalOpen || radarOpen || omikujiOpen || emaOpen || Boolean(selectedNpc) || bottleIndex !== null || profileModalOpen || keepsakeReward !== null;
@@ -116,20 +115,10 @@ export default function LoveIslandSandbox({
   };
   const queueLocked = isLoveEventQueueLocked(queue);
 
-  useEffect(() => {
-    if (!canTriggerLoveEvent(queue)) return;
-    if (!profileStore.profile) return;
-    const pending = loveNextPendingHeartEvent(love.state);
-    if (!pending) return;
-    // 記住玩家原本所在位置與天色，劇場結束後平滑返回。
-    heartRestoreRef.current = { theme, x: playerPosition.x, z: playerPosition.z };
-    setActiveHeartEvent(pending.event);
-    // queue 由每個前景旗標組成，逐一列出避免物件 identity 造成每帧重跑。
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    activeHeartEvent, bottleIndex, emaOpen, live.active, keepsakeReward, love.state, omikujiOpen,
-    playerPosition, profileModalOpen, profileStore.profile, radarOpen, selectedNpc, theme,
-  ]);
+  const heartRestoreRef = useLoveHeartEventAutoStart({
+    canStart: canTriggerLoveEvent(queue), profileReady: Boolean(profileStore.profile),
+    state: love.state, theme, playerPosition, onStart: setActiveHeartEvent,
+  });
 
   useEffect(() => {
     if (profileStore.needsProfile) setProfileModalOpen(true);
@@ -226,13 +215,22 @@ export default function LoveIslandSandbox({
     if (activeHeartEvent) onRecordMistake?.(loveScenarioQuizId(activeHeartEvent.id));
   }, [activeHeartEvent, director, onRecordMistake]);
 
-  /** 導演模式：無視好感度與已觀看紀錄，立即排入指定劇場。 */
-  const handleDirectorPlay = useCallback((npcId: LoveNpcId, level: LoveIntimacyLevel) => {
+  /**
+   * 播放指定劇場：導演模式（不寫存檔）、相簿重溫（播放已解鎖 CG）
+   * 或相簿重新挑戰（正式流程，選最心動選項才會解鎖 CG）。
+   */
+  const handleHeartPlay = useCallback((
+    npcId: LoveNpcId,
+    level: LoveIntimacyLevel,
+    mode: LoveHeartEventPlayMode = 'director',
+  ) => {
     if (!loveCutscenePlacement(npcId)) {
       setNotice(t('這個角色的約會站位尚未通過碰撞檢查，暫時無法播放。'));
       return;
     }
-    const event = director.play(npcId, level);
+    const event = mode === 'challenge'
+      ? director.challenge(npcId, level)
+      : director.play(npcId, level, mode === 'replay');
     if (!event) return;
     // 先把正在進行的星光 Live 收乾淨，避免劇場 BGM 與卡拉 OK 歌詞條重疊演出。
     live.stop();
@@ -339,8 +337,9 @@ export default function LoveIslandSandbox({
       onToggleView={() => { playUiClick(); setViewMode(viewMode === 'god' ? 'follow' : 'god'); }}
       onOpenRadar={() => { playUiClick(); setRadarOpen(true); }}
       onOpenOmikuji={() => { playUiClick(); setOmikujiOpen(true); }}
-      onPlayDirector={handleDirectorPlay}
+      onPlayHeartEvent={handleHeartPlay}
       unlockedCgIds={cgs.unlockedIds}
+      rechallengeCgIds={cgs.rechallengeIds}
       onEditProfile={() => { playLoveSe('dialogue_open'); setProfileModalOpen(true); }}
       onVirtualMove={(vector) => { virtualMoveRef.current = vector; }}
       onAction={() => setActionSignal((value) => value + 1)}

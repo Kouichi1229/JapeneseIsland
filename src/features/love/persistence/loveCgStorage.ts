@@ -2,8 +2,9 @@
  * 「心動相簿」CG 解鎖狀態的 LocalStorage 讀寫（獨立 key：`jli_love_unlocked_cgs_v1`）。
  *
  * 本檔是 CG 解鎖唯一直接接觸瀏覽器儲存體的模組；不匯入 React。
- * 讀取時會把舊存檔中「好感度已達該階段」或「已看過該階段心動事件」的角色
- * 自動視為解鎖 Lv.2～Lv.5 對應 CG 並同步寫回，讓老玩家不必重刷也能在相簿回味。
+ * CG 一律由「選到最心動選項」的劇場高潮明確解鎖；舊存檔（瀏覽器尚未建立
+ * 本 key）只在第一次讀取時，依好感度已達的階段一次性補上對應 CG，
+ * 之後完全以實際解鎖紀錄為準，選普通／扣分選項不會被誤判為已解鎖。
  * 無痕模式／壞 JSON／quota 一律回退安全值，不拋出例外。
  */
 
@@ -49,18 +50,20 @@ export function normalizeLoveCgSaveState(raw: unknown): LoveCgSaveState {
   return { version: 1, unlockedCgIds: normalizeUnlockedCgIds(source.unlockedCgIds) };
 }
 
-/** 從舊存檔推導「早該解鎖」的 Lv.2～Lv.5 CG：好感度達標或已看過該階段心動事件。 */
+/**
+ * 舊存檔一次性遷移：只依「好感度已達 Lv.2～Lv.5」補上對應 CG。
+ *
+ * 絕對不看 `viewedHeartEventIds`：看過事件不代表走過最心動選項，
+ * 若以已觀看推導就會把普通／扣分選項的劇場誤判成已解鎖。
+ */
 export function loveStateUnlockedCgIds(loveState: LoveSaveState | null | undefined): string[] {
   if (!loveState) return [];
   const ids: string[] = [];
   for (const npcId of LOVE_NPC_IDS as readonly LoveNpcId[]) {
     const npc = loveState.npcs?.[npcId];
     if (!npc) continue;
-    const viewed = npc.viewedHeartEventIds ?? [];
     for (const level of LOVE_CG_HEART_LEVELS) {
-      if (npc.level >= level || viewed.includes(`${npcId}-heart-lv${level}`)) {
-        ids.push(loveCgId(npcId, level));
-      }
+      if (npc.level >= level) ids.push(loveCgId(npcId, level));
     }
   }
   return normalizeUnlockedCgIds(ids);
@@ -83,25 +86,32 @@ function resolveStorage(storage: LoveCgStorageLike | null | undefined): LoveCgSt
 }
 
 /**
- * 讀取 CG 解鎖狀態，並把舊存檔已達成的 Lv.2～Lv.5 CG 自動補進來（會同步寫回）。
- * 傳入 `loveState: null` 可停用自動同步，適合純讀取／單元測試。
+ * 讀取 CG 解鎖狀態。
+ *
+ * 只有「尚未建立本 key」的舊存檔會在第一次讀取時依好感度遷移一次，
+ * 並立刻把結果（即使為空）寫回；之後的讀取一律以實際解鎖紀錄為準。
+ * 傳入 `loveState: null` 可停用遷移，適合純讀取／單元測試。
  */
 export function readLoveCgSaveState(
   storage?: LoveCgStorageLike | null,
   loveState?: LoveSaveState | null,
 ): LoveCgSaveState {
   const target = resolveStorage(storage);
+  let raw: string | null = null;
   let stored: LoveCgSaveState = { version: 1, unlockedCgIds: [] };
   if (target) {
     try {
-      const raw = target.getItem(LOVE_CG_STORAGE_KEY);
+      raw = target.getItem(LOVE_CG_STORAGE_KEY);
       if (raw) stored = normalizeLoveCgSaveState(JSON.parse(raw));
     } catch {
       stored = { version: 1, unlockedCgIds: [] };
     }
   }
-  const synced = mergeCgIds(stored.unlockedCgIds, loveStateUnlockedCgIds(resolveLoveState(storage, loveState)));
-  if (target && synced.length !== stored.unlockedCgIds.length) {
+  const legacy = raw === null
+    ? loveStateUnlockedCgIds(resolveLoveState(storage, loveState))
+    : [];
+  const synced = mergeCgIds(stored.unlockedCgIds, legacy);
+  if (target && (raw === null || synced.length !== stored.unlockedCgIds.length)) {
     try {
       target.setItem(LOVE_CG_STORAGE_KEY, JSON.stringify({ version: 1, unlockedCgIds: synced }));
     } catch {

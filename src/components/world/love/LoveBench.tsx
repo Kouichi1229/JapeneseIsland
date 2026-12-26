@@ -10,6 +10,7 @@
 import type { ThreeEvent } from '@react-three/fiber';
 import { LOVE_BENCH_SPOT_BY_ID } from '../../../data/love/benchSpots';
 import { ArcBench, Bench } from './lovePropsCore';
+import { BleacherBench } from './loveStageBleachers';
 
 type LoveBenchProps = {
   spotId: string;
@@ -35,6 +36,8 @@ export default function LoveBench({ spotId, onActivate }: LoveBenchProps) {
   >
     {spot.kind === 'arc'
       ? <ArcBench position={[0, 0, 0]} />
-      : <Bench position={[0, 0, 0]} color={spot.color} />}
+      : spot.kind === 'bleacher'
+        ? <BleacherBench position={[0, 0, 0]} width={spot.width} color={spot.color} />
+        : <Bench position={[0, 0, 0]} color={spot.color} />}
   </group>;
 }

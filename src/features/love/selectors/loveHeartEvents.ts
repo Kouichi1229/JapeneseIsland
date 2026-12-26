@@ -7,6 +7,7 @@
 import { loveHeartEventsFor, type LoveHeartEvent } from '../../../data/love/heartEvents';
 import {
   LOVE_NPC_IDS,
+  type LoveIntimacyLevel,
   type LoveNpcId,
   type LoveNpcState,
   type LoveSaveState,
@@ -68,6 +69,38 @@ export function withLoveHeartEventViewed(
       [npcId]: {
         ...npc,
         viewedHeartEventIds: [...(npc.viewedHeartEventIds ?? []), eventId],
+      } as LoveNpcState,
+    },
+  };
+}
+
+/**
+ * 除錯跳級用：把低於目標等級的心動事件全部標記為已看過。
+ *
+ * 跳級只是為了立刻驗收目標等級的劇場與 CG，因此**不解鎖任何前置 CG**：
+ * CG 仍只會在真的選到最心動選項時解鎖。若不先清掉前置事件，
+ * 佇列會依等級由低到高排隊，玩家點 Lv.4 卻先被 Lv.1 劇場擋住。
+ */
+export function withLovePriorHeartEventsViewed(
+  state: LoveSaveState,
+  npcId: LoveNpcId,
+  level: LoveIntimacyLevel,
+): LoveSaveState {
+  const npc = state.npcs[npcId];
+  if (!npc) return state;
+  const viewed = new Set(npc.viewedHeartEventIds ?? []);
+  const priorIds = loveHeartEventsFor(npcId)
+    .filter((event) => event.level < level)
+    .map((event) => event.id);
+  const missing = priorIds.filter((id) => !viewed.has(id));
+  if (!missing.length) return state;
+  return {
+    ...state,
+    npcs: {
+      ...state.npcs,
+      [npcId]: {
+        ...npc,
+        viewedHeartEventIds: [...(npc.viewedHeartEventIds ?? []), ...missing],
       } as LoveNpcState,
     },
   };

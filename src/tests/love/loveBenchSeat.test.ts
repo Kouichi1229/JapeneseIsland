@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { LOVE_BENCH_SPOTS, LOVE_BENCH_SPOT_BY_ID } from '@/data/love/benchSpots';
+import { LOVE_STAGE_BLEACHER } from '@/data/love/stageBleachers';
 import {
   LOVE_BENCH_SEAT_CLEARANCE,
   LOVE_BENCH_SEAT_FORWARD,
@@ -23,10 +24,14 @@ const ZONE_FILES = [
 ];
 
 describe('長椅入座座標：髖部剛好落在椅面，不浮空也不穿椅背', () => {
-  it('每張長椅的 ID 唯一，且涵蓋四個分區', () => {
+  it('每張長椅的 ID 唯一，且涵蓋五個分區（含星光舞台看台）', () => {
     assert.equal(LOVE_BENCH_SPOT_BY_ID.size, LOVE_BENCH_SPOTS.length);
     const zones = new Set(LOVE_BENCH_SPOTS.map((spot) => spot.zone));
-    assert.deepEqual([...zones].sort(), ['coast', 'dock', 'market', 'shrine']);
+    assert.deepEqual([...zones].sort(), ['coast', 'dock', 'market', 'shrine', 'stage']);
+    const bleacher = LOVE_BENCH_SPOTS.filter((spot) => spot.kind === 'bleacher');
+    assert.deepEqual(bleacher.map((spot) => spot.id), ['stage-bleacher-front']);
+    assert.equal(bleacher[0].zone, 'stage');
+    assert.ok((bleacher[0].width ?? 0) > 8, '看台長椅應為橫向長椅');
   });
 
   it('髖部略高於座面，大腿前伸後剛好貼在椅板上', () => {
@@ -52,13 +57,23 @@ describe('長椅入座座標：髖部剛好落在椅面，不浮空也不穿椅�
     }
   });
 
-  it('長椅座標貼合各分區地面高度', () => {
+  it('長椅座標貼合各分區地面高度（看台長椅落在台面上）', () => {
     for (const spot of LOVE_BENCH_SPOTS) {
+      const ground = getLoveGroundHeight(spot.x, spot.z);
+      // 看台第一排長椅立在貼地低台的台面（0.34m）上，不是舞台鋪面。
+      const expected = spot.kind === 'bleacher' ? ground + LOVE_STAGE_BLEACHER.front.top : ground;
       assert.ok(
-        Math.abs(getLoveGroundHeight(spot.x, spot.z) - spot.baseY) < 0.05,
+        Math.abs(expected - spot.baseY) < 0.05,
         `${spot.id} 的 baseY=${spot.baseY} 與地形高度不合`,
       );
     }
+  });
+
+  it('看台長椅座面與 loveStageBleachers 的 BleacherBench 幾何一致', () => {
+    const bleachers = read('src/components/world/love/loveStageBleachers.tsx');
+    assert.match(bleachers, /position=\{\[0, seat - 0\.06, 0\]\}/);
+    assert.match(bleachers, /<boxGeometry args=\{\[width, 0\.12, 0\.58\]\} \/>/);
+    assert.equal(LOVE_BENCH_SEAT_TOP.bleacher, 0.46 + 0.06);
   });
 
   it('座面高度與 lovePropsCore 的 Bench／ArcBench 幾何一致', () => {

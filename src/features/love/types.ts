@@ -46,6 +46,12 @@ export type LoveSaveState = {
 export const LOVE_NAME_SUFFIXES = ['', 'さん', 'くん', 'ちゃん'] as const;
 export type LoveNameSuffix = (typeof LOVE_NAME_SUFFIXES)[number];
 
+/**
+ * 心動劇場的播放來源：QA 導演模式（不寫存檔）、相簿重溫（播放已解鎖 CG）
+ * 與相簿重新挑戰（走正式流程，選最心動選項才會解鎖 CG）。
+ */
+export type LoveHeartEventPlayMode = 'director' | 'replay' | 'challenge';
+
 /** 心動相簿的 CG 解鎖紀錄，獨立存於 `jli_love_unlocked_cgs_v1`。 */
 export type LoveCgSaveState = {
   version: 1;

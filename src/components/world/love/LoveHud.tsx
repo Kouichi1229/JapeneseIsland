@@ -8,7 +8,7 @@ import { useState } from 'react';
 import type { Island } from '../../../types';
 import { LOVE_ZONES } from '../../../data/love/island';
 import type { LoveViewMode } from './LoveIslandScene';
-import type { LoveIntimacyLevel, LoveNpcId } from '../../../features/love/types';
+import type { LoveHeartEventPlayMode, LoveIntimacyLevel, LoveNpcId } from '../../../features/love/types';
 import { GameIcon } from '../../ui/GameIcons';
 import LoveVoiceCredit from './LoveVoiceCredit';
 import LoveAlbumIcon from './LoveAlbumIcon';
@@ -29,16 +29,18 @@ type LoveHudProps = {
   onOpenRadar: () => void;
   onOpenOmikuji: () => void;
   onEditProfile: () => void;
-  /** 心動相簿點擊卡片「▶」時，重播該階段心動劇場。 */
-  onPlayDirector: (npcId: LoveNpcId, level: LoveIntimacyLevel) => void;
+  /** 播放心動劇場：相簿重溫（replay）或重新挑戰（challenge）。 */
+  onPlayHeartEvent: (npcId: LoveNpcId, level: LoveIntimacyLevel, mode?: LoveHeartEventPlayMode) => void;
   /** 已解鎖的 CG ID，用於「心動相簿」徽章與相簿內容。 */
   unlockedCgIds: string[];
+  /** 尚未解鎖但可重新挑戰的 CG ID。 */
+  rechallengeCgIds?: string[];
 };
 
 export default function LoveHud({
   island, night, viewMode, collectedBottles, notice, playerName,
   onBack, onToggleTheme, onToggleView, onOpenRadar, onOpenOmikuji, onEditProfile,
-  onPlayDirector, unlockedCgIds,
+  onPlayHeartEvent, unlockedCgIds, rechallengeCgIds = [],
 }: LoveHudProps) {
   const { t } = useI18n();
   const [galleryOpen, setGalleryOpen] = useState(false);
@@ -76,8 +78,10 @@ export default function LoveHud({
   </div>
   {galleryOpen && <LoveCgGalleryModal
     unlockedIds={unlockedCgIds}
+    rechallengeIds={rechallengeCgIds}
     onClose={() => setGalleryOpen(false)}
-    onReplay={(npcId, level) => { setGalleryOpen(false); onPlayDirector(npcId, level); }}
+    onReplay={(npcId, level) => { setGalleryOpen(false); onPlayHeartEvent(npcId, level, 'replay'); }}
+    onRechallenge={(npcId, level) => { setGalleryOpen(false); onPlayHeartEvent(npcId, level, 'challenge'); }}
   />}
   </>;
 }
