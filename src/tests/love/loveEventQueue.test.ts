@@ -85,7 +85,9 @@ describe('定情信物彈窗與心動劇場事件佇列互斥', () => {
   it('沙盒用 canTriggerLoveEvent 擋住下一場劇場，並用佇列鎖擋住新的 NPC 對話', () => {
     assert.match(SANDBOX, /const queue = \{/);
     assert.match(SANDBOX, /keepsakeRewardOpen: keepsakeOpen/);
-    assert.match(SANDBOX, /if \(!canTriggerLoveEvent\(queue\)\) return;/);
+    assert.match(SANDBOX, /canStart: canTriggerLoveEvent\(queue\)/);
+    const autoStart = readFileSync(join(__dirname, '../../components/world/love/useLoveHeartEventAutoStart.ts'), 'utf8');
+    assert.match(autoStart, /if \(!canStart \|\| !profileReady\) return;/);
     assert.match(SANDBOX, /const queueLocked = isLoveEventQueueLocked\(queue\);/);
     assert.match(SANDBOX, /if \(queueLocked\) return;/);
   });

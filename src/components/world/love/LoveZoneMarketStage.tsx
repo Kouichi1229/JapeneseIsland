@@ -5,7 +5,8 @@ import { LOVE_BRIDGES } from '../../../data/love/island';
 import { FlowerPatch, LoveStreetLamps, SakuraTree, ShrubCluster, WoodenFence } from './lovePropsCore';
 import LoveBench from './LoveBench';
 import { BookstoreTownhouse, CanalBridge, CanalWater, LanternCanopy, YataiStall } from './lovePropsMarket';
-import { AudienceBenches, BayWater, StarStage } from './lovePropsStage';
+import { BayWater, StarStage } from './lovePropsStage';
+import { AudienceBleachers } from './loveStageBleachers';
 import { loveCanalPointAt } from './loveLayout';
 
 type Lamp = { position: [number, number, number]; scale?: number };
@@ -56,15 +57,17 @@ export function LoveMarketZone({ night, onSitBench }: { night: boolean; onSitBen
   </group>;
 }
 
-export function LoveStageZone({ night, live = false }: { night: boolean; live?: boolean }) {
+export function LoveStageZone({ night, live = false, onSitBench }: {
+  night: boolean;
+  live?: boolean;
+  onSitBench?: (spotId: string) => void;
+}) {
   return <group>
     <BayWater night={night} />
     <StarStage position={[38, 0.5, -28]} night={night} live={live} />
-    <AudienceBenches position={[38, 0.5, -15.5]} night={night} />
-    <group position={[38, 0.5, -14]}>
-      <mesh position={[0, 0.3, 0]} castShadow><boxGeometry args={[15, 0.6, 0.6]} /><meshStandardMaterial color={night ? '#5a4f66' : '#c99a6a'} roughness={0.9} /></mesh>
-      <mesh position={[0, 0.66, 0]}><boxGeometry args={[15.2, 0.08, 0.7]} /><meshStandardMaterial color={night ? '#ffd79a' : '#f6ead7'} emissive={night ? '#ffb066' : '#000000'} emissiveIntensity={night ? 0.6 : 0} /></mesh>
-    </group>
+    <AudienceBleachers position={[38, 0.5, -15.5]} night={night} />
+    {/* 看台第一排長椅可入座：坐著看 Reina 的星光 Live。 */}
+    <LoveBench spotId="stage-bleacher-front" onActivate={onSitBench} />
     {/* 星光舞台周圍櫻花樹、路燈、灌木與木柵欄 */}
     <SakuraTree position={[26.5, 0.5, -34]} scale={1.15} night={night} />
     <SakuraTree position={[49.5, 0.5, -34]} scale={1.15} night={night} />

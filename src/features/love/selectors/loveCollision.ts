@@ -5,6 +5,7 @@
  * 讓角色沿著牆面滑動而不是整個卡住。
  */
 import { LOVE_HIGHLAND, LOVE_SHRINE_LAWN, LOVE_STAGE_STAIR, LOVE_STAIR } from '../../../data/love/island';
+import { LOVE_STAGE_BLEACHER } from '../../../data/love/stageBleachers';
 import { loveBridgeHeight, isInsideLoveCanal } from './loveCanalGeometry';
 import { isLoveBayBlocked, isLoveBeachBlocked, isLoveHighlandWallBlocked } from './loveTerrainRules';
 
@@ -100,9 +101,25 @@ const LOVE_COLLIDERS: LoveCollider[] = [
   { kind: 'box', x: 38, z: -29.3, halfW: 6.4, halfD: 0.45 }, // 舞台背景牆
   { kind: 'box', x: 33.8, z: -26.2, halfW: 0.6, halfD: 0.55 }, // 舞台左音箱
   { kind: 'box', x: 42.2, z: -26.2, halfW: 0.6, halfD: 0.55 }, // 舞台右音箱
-  { kind: 'box', x: 38, z: -15.5, halfW: 6.6, halfD: 0.65 }, // 觀眾席長椅三層
-  { kind: 'box', x: 38, z: -12.9, halfW: 6.0, halfD: 0.65 },
-  { kind: 'box', x: 38, z: -10.3, halfW: 5.4, halfD: 0.65 },
+  // 兩階木棧看台：碰撞箱由 data/love/stageBleachers 的台面尺寸換算，
+  // 前排貼地低台與後排封板高台各一個，含 0.15～0.2m 角色半徑緩衝。
+  {
+    kind: 'box',
+    x: LOVE_STAGE_BLEACHER.centerX,
+    z: LOVE_STAGE_BLEACHER.front.z,
+    halfW: LOVE_STAGE_BLEACHER.front.width / 2 + 0.15,
+    halfD: LOVE_STAGE_BLEACHER.front.depth / 2 + 0.2,
+  },
+  {
+    kind: 'box',
+    x: LOVE_STAGE_BLEACHER.centerX,
+    z: LOVE_STAGE_BLEACHER.back.z,
+    halfW: LOVE_STAGE_BLEACHER.back.width / 2 + 0.15,
+    halfD: LOVE_STAGE_BLEACHER.back.depth / 2 + 0.2,
+  },
+  // 看台左右兩端的星光燈柱。
+  { kind: 'circle', x: LOVE_STAGE_BLEACHER.centerX - LOVE_STAGE_BLEACHER.postOffsetX, z: LOVE_STAGE_BLEACHER.front.z, r: LOVE_STAGE_BLEACHER.postRadius },
+  { kind: 'circle', x: LOVE_STAGE_BLEACHER.centerX + LOVE_STAGE_BLEACHER.postOffsetX, z: LOVE_STAGE_BLEACHER.front.z, r: LOVE_STAGE_BLEACHER.postRadius },
   { kind: 'box', x: 28, z: -40.5, halfW: 4.2, halfD: 0.3 }, // 舞台後圍欄
   { kind: 'box', x: 48, z: -40.5, halfW: 4.2, halfD: 0.3 },
   { kind: 'circle', x: 26.5, z: -34, r: 0.65 }, // 櫻花樹幹

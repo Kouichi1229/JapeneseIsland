@@ -64,9 +64,17 @@ describe('setLoveAffectionLevel（除錯用好感等級直達）', () => {
     assert.ok(next);
     assert.equal(next.npcs.haru.giftedSouvenirIds.length, 1);
     assert.equal(next.npcs.haru.talksUsedToday, 2);
-    assert.deepEqual(next.npcs.haru.viewedHeartEventIds, ['haru-heart-lv2']);
+    // 跳級會把低於 Lv.4 的前置事件補記為已看過，避免下一次被 Lv.1 劇場卡住；
+    // 原本已看過的事件與其他角色完全不變。
+    assert.ok(next.npcs.haru.viewedHeartEventIds.includes('haru-heart-lv2'));
+    for (const id of ['haru-heart-lv1', 'haru-heart-lv3']) {
+      assert.ok(next.npcs.haru.viewedHeartEventIds.includes(id), `${id} 應標記為已看過`);
+    }
+    assert.equal(next.npcs.haru.viewedHeartEventIds.includes('haru-heart-lv4'), false);
+    assert.equal(next.npcs.haru.viewedHeartEventIds.includes('haru-heart-lv5'), false);
     assert.equal(next.npcs.momo.affection, 0);
     assert.equal(next.npcs.momo.level, 1);
+    assert.deepEqual(next.npcs.momo.viewedHeartEventIds, []);
   });
 
   it('未知角色回傳 null 且不改動既有存檔', () => {

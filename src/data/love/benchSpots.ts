@@ -5,12 +5,13 @@
  * 椅面高度與坐姿換算由 `features/love/engine/loveBench.ts` 的純函式負責，
  * 這裡只描述長椅在哪裡、面向哪個方向、以及使用哪一款木椅幾何。
  */
+import { LOVE_STAGE_BLEACHER, LOVE_STAGE_BLEACHER_FRONT_SEAT, LOVE_STAGE_BLEACHER_TOPS } from './stageBleachers';
 
-export type LoveBenchKind = 'bench' | 'arc';
+export type LoveBenchKind = 'bench' | 'arc' | 'bleacher';
 
 export type LoveBenchSpot = {
   id: string;
-  zone: 'dock' | 'coast' | 'shrine' | 'market';
+  zone: 'dock' | 'coast' | 'shrine' | 'market' | 'stage';
   kind: LoveBenchKind;
   x: number;
   z: number;
@@ -20,6 +21,8 @@ export type LoveBenchSpot = {
   rotation: number;
   /** 神社紅木椅等自訂椅色。 */
   color?: string;
+  /** 看台長椅的總寬度（公尺）；其他椅款沿用固定幾何。 */
+  width?: number;
 };
 
 export const LOVE_BENCH_SPOTS: LoveBenchSpot[] = [
@@ -36,6 +39,17 @@ export const LOVE_BENCH_SPOTS: LoveBenchSpot[] = [
   // 運河祭典街的兩張木椅。
   { id: 'market-bench-1', zone: 'market', kind: 'bench', x: 44, z: 32, baseY: 0, rotation: Math.PI },
   { id: 'market-bench-2', zone: 'market', kind: 'bench', x: 52, z: -6, baseY: 0, rotation: 0 },
+  // 夜海星光舞台前看台第一排：坐著看 Reina 的星光 Live（面向 -Z 的舞台）。
+  {
+    id: 'stage-bleacher-front',
+    zone: 'stage',
+    kind: 'bleacher',
+    x: LOVE_STAGE_BLEACHER_FRONT_SEAT.x,
+    z: LOVE_STAGE_BLEACHER_FRONT_SEAT.z,
+    baseY: LOVE_STAGE_BLEACHER_TOPS.front,
+    rotation: Math.PI,
+    width: LOVE_STAGE_BLEACHER.front.width - 1.2,
+  },
 ];
 
 export const LOVE_BENCH_SPOT_BY_ID = new Map(LOVE_BENCH_SPOTS.map((spot) => [spot.id, spot]));

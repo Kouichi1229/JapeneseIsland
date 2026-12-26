@@ -242,7 +242,7 @@ describe('卡拉 OK 歌詞條與 Live 觸發接線', () => {
     const layout = read('src/components/world/love/loveLayout.ts');
     assert.match(SCENE, /livePerform\?: \{ npcId: LoveNpcId \} \| null;/);
     assert.match(SCENE, /loveStageSingerSpec\(singerId as LoveNpcId\)/);
-    assert.match(SCENE, /<LoveStageZone night=\{night\} live=\{Boolean\(livePerform\)\} \/>/);
+    assert.match(SCENE, /<LoveStageZone night=\{night\} live=\{Boolean\(livePerform\)\} onSitBench=\{activateBench\} \/>/);
     assert.match(layout, /LOVE_STAGE_SINGER\.x, LOVE_STAGE_SINGER\.z/);
     assert.match(singer, /performing/);
     assert.match(read('src/components/world/love/animation/useChibiAnimation.ts'), /performingRef\.current/);

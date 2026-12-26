@@ -2373,6 +2373,20 @@
   box-shadow: 0 4px 12px rgba(63, 127, 212, .5);
 }
 .love-cg-card-play:hover { filter: brightness(1.1); transform: scale(1.06); }
+.love-cg-card-rechallenge {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  line-height: 1.2;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 183, 209, .6);
+  background: linear-gradient(135deg, rgba(214, 86, 138, .84), rgba(140, 92, 170, .8));
+  color: #fff4f9;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.love-cg-card-rechallenge:hover { filter: brightness(1.08); }
 
 .love-cg-foot {
   display: flex;
@@ -2557,6 +2571,30 @@
 }
 .love-cg-subtitle-toggle:hover { background: rgba(214, 86, 138, .48); }
 .love-cg-subtitle-toggle.is-pure { bottom: calc(8vh + 10px); background: rgba(214, 86, 138, .7); }
+.love-cg-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(8vh + 62px);
+  z-index: 6;
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 214, 228, .45);
+  background: rgba(28, 18, 32, .68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #ffe6f0;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, 0);
+  animation: love-cg-hint-in .45s ease both;
+}
+@keyframes love-cg-hint-in {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
 
 /* CG 高潮：全螢幕插畫已含人物，收起左下立繪，字幕框拉滿底部。 */
 .love-heart-stage.is-cg-visible .love-heart-portrait { display: none; }
@@ -2575,6 +2613,7 @@
   .love-cg-card-info { padding: 6px 8px; }
   .love-cg-card-title { font-size: 10px; }
   .love-cg-card-play { width: 24px; height: 24px; }
+  .love-cg-card-rechallenge { padding: 3px 7px; font-size: 9px; }
   .love-cg-cutscene-caption { max-width: 78vw; }
   .love-cg-subtitle-toggle { font-size: 10px; padding: 6px 11px; }
 }

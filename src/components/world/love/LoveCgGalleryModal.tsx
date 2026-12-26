@@ -5,8 +5,10 @@
  *
  * 頂部 6 位主角圓形頭像 → 下方 2×2 白框明信片 CG 網格 → 點擊已解鎖卡片進入
  * 全螢幕賞圖；右側「▶」可直接重播該場心動劇場（含 Lv.2～Lv.5 CG 演出）。
- * 純顯示元件，解鎖狀態由 `features/love/hooks/useLoveCgUnlocked` 提供，
- * 重播交給沙盒的心動劇場引擎。
+ * 尚未解鎖但已達事件等級的卡片會顯示「重新挑戰解鎖 CG」按鈕，
+ * 讓玩家再選一次最心動的回應，絕不會因為一次選錯就永久錯過。
+ * 解鎖狀態由 `features/love/hooks/useLoveCgUnlocked` 提供，重播／重新挑戰
+ * 都交給沙盒的心動劇場引擎。
  */
 import { useState, type CSSProperties } from 'react';
 import {
@@ -24,8 +26,11 @@ import LoveCgLightbox from './LoveCgLightbox';
 
 type LoveCgGalleryModalProps = {
   unlockedIds: string[];
+  /** 尚未解鎖、但已達成事件等級而能重新挑戰的 CG ID。 */
+  rechallengeIds?: string[];
   onClose: () => void;
   onReplay: (npcId: LoveNpcId, level: LoveIntimacyLevel) => void;
+  onRechallenge?: (npcId: LoveNpcId, level: LoveIntimacyLevel) => void;
 };
 
 /** 固定花瓣位置，避免每次渲染／SSR 產生不同版面。 */
@@ -44,12 +49,15 @@ const PETALS = [
   { left: 95, top: 66, size: 11, delay: 3.2, duration: 15 },
 ];
 
-export default function LoveCgGalleryModal({ unlockedIds, onClose, onReplay }: LoveCgGalleryModalProps) {
+export default function LoveCgGalleryModal({
+  unlockedIds, rechallengeIds = [], onClose, onReplay, onRechallenge,
+}: LoveCgGalleryModalProps) {
   const { t } = useI18n();
   const [characterId, setCharacterId] = useState<LoveNpcId>('haru');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const unlocked = new Set(unlockedIds);
+  const rechallenge = new Set(rechallengeIds);
   const character = LOVE_CG_CHARACTERS.find((item) => item.characterId === characterId) ?? LOVE_CG_CHARACTERS[0];
   const cgs = loveCgsForCharacter(character.characterId);
   const viewable: LoveCgMeta[] = LOVE_CGS.filter((cg) => cg.isAvailable && unlocked.has(cg.id));
@@ -121,13 +129,15 @@ export default function LoveCgGalleryModal({ unlockedIds, onClose, onReplay }: L
           cg={cg}
           character={character}
           unlocked={unlocked.has(cg.id)}
+          rechallenge={rechallenge.has(cg.id)}
           onOpen={() => openLightbox(cg)}
           onReplay={() => onReplay(cg.characterId, cg.heartLevel)}
+          onRechallenge={() => onRechallenge?.(cg.characterId, cg.heartLevel)}
         />)}
       </div>
 
       <footer className="love-cg-foot">
-        <span>{t('🌸 解鎖心動劇場即可收藏該階段 CG')}</span>
+        <span>{t('🌸 選最心動的回應即可收藏該階段 CG')}</span>
         <span>{t('目前可賞圖 {count} 張', { count: viewable.length })}</span>
       </footer>
     </section>

@@ -10,4 +10,8 @@ export const loveCgEn: TranslationDictionary = {
   'CG 回憶 {number}': 'CG memory {number}',
   '隱藏字幕純賞圖': 'Hide subtitles (view only)',
   '顯示字幕': 'Show subtitles',
+  '選擇最心動的回應即可解鎖專屬事件 CG': 'Choose the most heart-fluttering reply to unlock this event CG.',
+  '🌸 選最心動的回應即可收藏該階段 CG': 'Pick the most heart-fluttering reply to collect this stage CG.',
+  '重新挑戰解鎖 CG': 'Retry to unlock CG',
+  '重新挑戰 {title} 解鎖 CG': 'Retry {title} to unlock its CG',
 };

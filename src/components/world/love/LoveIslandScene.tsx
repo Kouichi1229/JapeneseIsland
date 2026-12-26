@@ -274,7 +274,7 @@ export default function LoveIslandScene({
           <LoveCoastZone night={night} onReadBottle={onReadBottle} onSitBench={activateBench} />
           <LoveShrineZone night={night} emaCount={emaCount} onOpenEma={onOpenEma} onSitBench={activateBench} onDrawOmikuji={() => { playUiClick(); onDrawOmikuji(); }} />
           <LoveMarketZone night={night} onSitBench={activateBench} />
-          <LoveStageZone night={night} live={Boolean(livePerform)} />
+          <LoveStageZone night={night} live={Boolean(livePerform)} onSitBench={activateBench} />
         </>}
     <LoveIslandCast
       npcs={theaterStage ? [] : activeNpcs}

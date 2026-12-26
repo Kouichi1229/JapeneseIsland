@@ -24,7 +24,7 @@ const MODEL_DIR = join(ROOT, 'public/models/love');
 const LOVE_COMPONENT_FILES = [
   'LoveNpc.tsx', 'LoveIslandScene.tsx', 'LoveIslandSandbox.tsx',
   'lovePropsCore.tsx', 'lovePropsGarden.tsx', 'lovePropsMarket.tsx',
-  'lovePropsCoast.tsx', 'lovePropsStage.tsx', 'LoveZoneShrine.tsx',
+  'lovePropsCoast.tsx', 'lovePropsStage.tsx', 'loveStageBleachers.tsx', 'LoveZoneShrine.tsx',
   'LoveZoneDockCoast.tsx', 'LoveZoneMarketStage.tsx', 'LoveNpcDecor.tsx',
 ];
 

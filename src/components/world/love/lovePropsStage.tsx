@@ -175,19 +175,6 @@ export function StarStage({ position, night = false, live = false }: { position:
   </group>;
 }
 
-export function AudienceBenches({ position, night = false }: { position: Vec3; night?: boolean }) {
-  return <group position={position}>
-    {[0, 1, 2].map((tier) => {
-      const z = tier * 2.6;
-      const y = tier * 0.42;
-      return <group key={tier} position={[0, y, z]}>
-        <mesh position={[0, 0.22, 0]} castShadow><boxGeometry args={[13 - tier * 1.2, 0.42, 1.1]} /><meshStandardMaterial color={tier % 2 ? '#a9744f' : '#b98559'} roughness={0.9} /></mesh>
-        {[-5.4, -2.7, 0, 2.7, 5.4].map((x) => <mesh key={x} position={[x, 0.62, -0.45]} castShadow><boxGeometry args={[0.1, 0.5, 0.1]} /><meshStandardMaterial color="#7b4f35" roughness={0.9} /></mesh>)}
-      </group>;
-    })}
-  </group>;
-}
-
 export function BayWater({ night = false }: { night?: boolean }) {
   const rings = useMemo((): LoveInstance[] => Array.from({ length: 7 }, (_, index) => ({
     position: [22 + (index % 3) * 9, -0.36, -46 - Math.floor(index / 3) * 3.2],

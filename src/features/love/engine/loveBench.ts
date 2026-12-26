@@ -15,7 +15,7 @@ export const LOVE_CHIBI_HIP_HEIGHT = LOVE_CHIBI_HEIGHT * LOVE_CHIBI_HIP_RATIO;
 /** 坐姿時整個人偶下移量，對應 CharacterModel 的 `pose === 'sit'`。 */
 export const LOVE_CHIBI_SIT_DROP = 0.3;
 /** 座面頂端相對長椅原點的高度。 */
-export const LOVE_BENCH_SEAT_TOP = { bench: 0.52, arc: 0.47 } as const;
+export const LOVE_BENCH_SEAT_TOP = { bench: 0.52, arc: 0.47, bleacher: 0.52 } as const;
 /**
  * 髖部抬高量：大腿前轉 90° 後仍有厚度，抬 6cm 讓大腿下緣貼在座面上，
  * 同時屁股仍微微陷入椅墊，看起來是坐著而不是浮在半空。

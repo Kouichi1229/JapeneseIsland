@@ -4,7 +4,8 @@
  * 相簿的一張 16:9 白框明信片。
  *
  * 已解鎖：顯示事件 CG 與底部深色資訊條，右側藍色「▶」可重播該場心動劇場。
- * 未解鎖：顯示櫻花粉封蠟信封與解鎖條件；圖檔缺席時自動降級為和風佔位卡。
+ * 未解鎖：顯示櫻花粉封蠟信封與解鎖條件；若已達成該事件等級，資訊條會出現
+ * 「重新挑戰解鎖 CG」，讓玩家再選一次最心動的回應，不會永久錯過。
  */
 import { useState, type CSSProperties } from 'react';
 import type { LoveCgCharacterMeta, LoveCgMeta } from '../../../data/love/loveCgs';
@@ -15,11 +16,16 @@ type LoveCgCardProps = {
   cg: LoveCgMeta;
   character: LoveCgCharacterMeta;
   unlocked: boolean;
+  /** 尚未解鎖但玩家已達成事件等級：可重新挑戰。 */
+  rechallenge: boolean;
   onOpen: () => void;
   onReplay: () => void;
+  onRechallenge: () => void;
 };
 
-export default function LoveCgCard({ cg, character, unlocked, onOpen, onReplay }: LoveCgCardProps) {
+export default function LoveCgCard({
+  cg, character, unlocked, rechallenge, onOpen, onReplay, onRechallenge,
+}: LoveCgCardProps) {
   const { t, locale } = useI18n();
   const [failed, setFailed] = useState(false);
   const title = locale === 'en' ? cg.titleEn : cg.titleZh;
@@ -69,6 +75,13 @@ export default function LoveCgCard({ cg, character, unlocked, onOpen, onReplay }
           aria-label={t('重播 {title}', { title })}
           title={t('播放重溫')}
         >▶</button>}
+        {!showImage && rechallenge && <button
+          type="button"
+          className="love-cg-card-rechallenge"
+          onClick={(event) => { event.stopPropagation(); onRechallenge(); }}
+          aria-label={t('重新挑戰 {title} 解鎖 CG', { title })}
+          title={t('重新挑戰解鎖 CG')}
+        >{t('重新挑戰解鎖 CG')}</button>}
       </div>
     </div>
   </div>;
