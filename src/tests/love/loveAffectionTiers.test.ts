@@ -29,11 +29,11 @@ class MemoryStorage implements LoveStorageLike {
 }
 
 describe('五階好感度進度條', () => {
-  it('門檻為 0／20／40／60／80，換算 Lv.1～Lv.5', () => {
-    assert.deepEqual([...LOVE_LEVEL_THRESHOLDS], [0, 20, 40, 60, 80]);
+  it('門檻為 0／100／200／300／400，換算 Lv.1～Lv.5', () => {
+    assert.deepEqual([...LOVE_LEVEL_THRESHOLDS], [0, 100, 200, 300, 400]);
     const cases: Array<[number, number]> = [
-      [0, 1], [19, 1], [20, 2], [39, 2], [40, 3],
-      [59, 3], [60, 4], [79, 4], [80, 5], [100, 5],
+      [0, 1], [99, 1], [100, 2], [199, 2], [200, 3],
+      [299, 3], [300, 4], [399, 4], [400, 5], [500, 5],
     ];
     for (const [affection, level] of cases) {
       assert.equal(loveAffectionLevel(affection), level, `affection ${affection}`);
@@ -47,8 +47,8 @@ describe('五階好感度進度條', () => {
   });
 
   it('新建角色狀態含五階所需的新欄位', () => {
-    const npc = createLoveNpcState(45);
-    assert.equal(npc.affection, 45);
+    const npc = createLoveNpcState(250);
+    assert.equal(npc.affection, 250);
     assert.equal(npc.level, 3);
     assert.deepEqual(npc.viewedHeartEventIds, []);
     assert.deepEqual(npc.recentDailyChatIds, []);
@@ -56,26 +56,26 @@ describe('五階好感度進度條', () => {
 });
 
 describe('好感度升降與扣分下限保護', () => {
-  it('升到 Lv.5 後仍夾在 100，扣分不會低於 0', () => {
+  it('升到 Lv.5 後仍夾在 500，扣分不會低於 0', () => {
     let state = createDefaultLoveState(TODAY);
-    state = withLoveAffection(state, 'haru', 95);
+    state = withLoveAffection(state, 'haru', 495);
     assert.equal(state.npcs.haru.level, 5);
     state = withLoveAffection(state, 'haru', 50);
-    assert.equal(state.npcs.haru.affection, 100);
+    assert.equal(state.npcs.haru.affection, 500);
     assert.equal(state.npcs.haru.level, 5);
 
-    state = withLoveAffection(state, 'haru', -500);
+    state = withLoveAffection(state, 'haru', -900);
     assert.equal(state.npcs.haru.affection, 0);
     assert.equal(state.npcs.haru.level, 1);
     // 已在 0 再扣分時回傳原物件，避免無意義寫入。
     assert.equal(withLoveAffection(state, 'haru', -5), state);
   });
 
-  it('降階會即時反映在 level 上（例如 41 → 39 由 Lv.3 變 Lv.2）', () => {
-    let state = withLoveAffection(createDefaultLoveState(TODAY), 'momo', 41);
+  it('降階會即時反映在 level 上（例如 205 → 195 由 Lv.3 變 Lv.2）', () => {
+    let state = withLoveAffection(createDefaultLoveState(TODAY), 'momo', 205);
     assert.equal(state.npcs.momo.level, 3);
-    state = withLoveAffection(state, 'momo', -5);
-    assert.equal(state.npcs.momo.affection, 36);
+    state = withLoveAffection(state, 'momo', -10);
+    assert.equal(state.npcs.momo.affection, 195);
     assert.equal(state.npcs.momo.level, 2);
   });
 
@@ -92,15 +92,15 @@ describe('舊存檔向下相容', () => {
       version: 1,
       date: TODAY,
       npcs: {
-        haru: { affection: 42, level: 2, giftedSouvenirIds: ['souvenir:a'], talksUsedToday: 1 },
-        reina: { affection: 80, level: 4 },
+        haru: { affection: 142, level: 2, giftedSouvenirIds: ['souvenir:a'], talksUsedToday: 1 },
+        reina: { affection: 480, level: 4 },
       },
       collectedBottleIds: ['bottle-1'],
       omikuji: null,
     }, TODAY);
-    assert.equal(legacy.npcs.haru.level, 3);
+    assert.equal(legacy.npcs.haru.level, 2);
     assert.equal(legacy.npcs.reina.level, 5);
-    assert.equal(legacy.npcs.haru.affection, 42);
+    assert.equal(legacy.npcs.haru.affection, 142);
     assert.deepEqual(legacy.npcs.haru.giftedSouvenirIds, ['souvenir:a']);
     assert.equal(legacy.npcs.haru.talksUsedToday, 1);
     // 舊存檔沒有新欄位：補空陣列且不影響收藏。
@@ -116,14 +116,14 @@ describe('舊存檔向下相容', () => {
     storage.setItem('jli-love-island', JSON.stringify({
       version: 1,
       date: TODAY,
-      npcs: { kotoha: { affection: 65, level: 3, giftedSouvenirIds: [], talksUsedToday: 0 } },
+      npcs: { kotoha: { affection: 265, level: 3, giftedSouvenirIds: [], talksUsedToday: 0 } },
     }));
     const loaded = readLoveState(storage, TODAY);
-    assert.equal(loaded.npcs.kotoha.affection, 65);
-    assert.equal(loaded.npcs.kotoha.level, 4);
+    assert.equal(loaded.npcs.kotoha.affection, 265);
+    assert.equal(loaded.npcs.kotoha.level, 3);
     assert.equal(writeLoveState(loaded, storage, TODAY), true);
     const again = readLoveState(storage, TODAY);
-    assert.equal(again.npcs.kotoha.level, 4);
-    assert.equal(again.npcs.kotoha.affection, 65);
+    assert.equal(again.npcs.kotoha.level, 3);
+    assert.equal(again.npcs.kotoha.affection, 265);
   });
 });

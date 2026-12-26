@@ -112,7 +112,7 @@ describe('心動小劇場觸發規則', () => {
     // 好感度未滿 Lv.2 時第二場還不會排隊。
     assert.equal(lovePendingHeartEvent(viewed, 'haru'), null);
 
-    const leveled = withLoveAffection(viewed, 'haru', 15);
+    const leveled = withLoveAffection(viewed, 'haru', 115);
     assert.equal(leveled.npcs.haru.level, 2);
     assert.equal(lovePendingHeartEvent(leveled, 'haru')?.id, 'haru-heart-lv2');
   });
@@ -128,7 +128,7 @@ describe('心動小劇場觸發規則', () => {
   it('已觀看的事件不會重複觸發', () => {
     let state = metState('reina');
     state = withLoveHeartEventViewed(state, 'reina', 'reina-heart-lv1');
-    state = withLoveAffection(state, 'reina', 20);
+    state = withLoveAffection(state, 'reina', 120);
     state = withLoveHeartEventViewed(state, 'reina', 'reina-heart-lv2');
     assert.equal(lovePendingHeartEvent(state, 'reina'), null);
     assert.deepEqual(loveViewedHeartEventIds(state, 'reina'), ['reina-heart-lv1', 'reina-heart-lv2']);

@@ -23,7 +23,7 @@ function expectedLineIds(): string[] {
   for (const npc of LOVE_NPCS) {
     ids.push(`${npc.id}/greeting`);
     for (const intro of loveFirstMeetingFor(npc.id)) ids.push(`${npc.id}/${intro.id}`);
-    for (const scenario of LOVE_SCENARIOS.filter((entry) => entry.npcId === npc.id && entry.hasVoice !== false)) {
+    for (const scenario of LOVE_SCENARIOS.filter((entry) => entry.npcId === npc.id)) {
       ids.push(`${npc.id}/${scenario.id}`);
       for (const option of scenario.options) ids.push(`${npc.id}/${option.id}`);
     }
@@ -51,8 +51,16 @@ function expectedLineIds(): string[] {
 /** 純閒聊音檔需在本機執行 `npm run audio:love` 才會生成，允許暫時缺席。 */
 const CASUAL_VOICE_KEYS = new Set(LOVE_CASUAL_CHATS.map((chat) => `${chat.npcId}/${chat.id}`));
 
+/** 新增的 24 組情境尚未預錄，需執行 `npm run audio:love` 生成，允許暫時缺席。 */
+const PENDING_SCENARIO_VOICE_KEYS = new Set(
+  LOVE_SCENARIOS
+    .filter((scenario) => scenario.hasVoice === false)
+    .flatMap((scenario) => [scenario.id, ...scenario.options.map((option) => option.id)]
+      .map((lineId) => `${scenario.npcId}/${lineId}`)),
+);
+
 describe('戀愛心動島語音清單 100% 覆蓋', () => {
-  it('初見、日常、純閒聊、情境、劇場、氣泡與送禮台詞全部註冊，且播放鍵不重複', () => {
+  it('初見、日常、純閒聊、36 組情境、劇場、氣泡與送禮台詞全部註冊，且播放鍵不重複', () => {
     const manifest = buildLoveVoiceManifest();
     const keys = manifest.map((line) => `${line.npcId}/${line.lineId}`);
     assert.equal(new Set(keys).size, keys.length, '語音清單有重複播放鍵');
@@ -60,7 +68,14 @@ describe('戀愛心動島語音清單 100% 覆蓋', () => {
     const expected = expectedLineIds();
     const missing = expected.filter((key) => !registered.has(key));
     assert.deepEqual(missing, []);
-    assert.ok(manifest.length >= 978);
+    assert.equal(LOVE_SCENARIOS.length, 36);
+    for (const scenario of LOVE_SCENARIOS) {
+      assert.ok(registered.has(`${scenario.npcId}/${scenario.id}`), `${scenario.id} 未納入語音清單`);
+      for (const option of scenario.options) {
+        assert.ok(registered.has(`${scenario.npcId}/${option.id}`), `${option.id} 未納入語音清單`);
+      }
+    }
+    assert.ok(manifest.length >= 1074);
   });
 
   it('純閒聊 192 句全數納入清單，六位角色各 32 句', () => {
@@ -75,11 +90,11 @@ describe('戀愛心動島語音清單 100% 覆蓋', () => {
     }
   });
 
-  it('既有播放鍵都有實際 MP3；純閒聊待 audio:love 生成，已生成者亦須存在', () => {
+  it('既有播放鍵都有實際 MP3；純閒聊與待補情境待 audio:love 生成，已生成者亦須存在', () => {
     for (const line of buildLoveVoiceManifest()) {
       const key = `${line.npcId}/${line.lineId}`;
       const path = join(ROOT, `public${loveVoiceLinePath(line.npcId, line.lineId)}`);
-      if (!existsSync(path) && CASUAL_VOICE_KEYS.has(key)) continue;
+      if (!existsSync(path) && (CASUAL_VOICE_KEYS.has(key) || PENDING_SCENARIO_VOICE_KEYS.has(key))) continue;
       assert.ok(existsSync(path), `${key} 缺少 MP3`);
     }
   });

@@ -90,19 +90,19 @@ describe('初次見面狀態與好感度', () => {
   });
 
   it('已見過面的角色不會重複加分，且不影響親密度換算', () => {
-    let state = withLoveAffection(createDefaultLoveState(TODAY), 'haru', 20);
+    let state = withLoveAffection(createDefaultLoveState(TODAY), 'haru', 120);
     state = withLoveFirstMet(state, 'haru');
-    assert.equal(state.npcs.haru.affection, 20 + LOVE_FIRST_MEETING_BONUS);
+    assert.equal(state.npcs.haru.affection, 120 + LOVE_FIRST_MEETING_BONUS);
     assert.equal(state.npcs.haru.level, 2);
     const again = withLoveFirstMet(state, 'haru');
     assert.equal(again, state);
-    assert.equal(again.npcs.haru.affection, 30);
+    assert.equal(again.npcs.haru.affection, 130);
   });
 
-  it('初識加分不會超過好感度上限 100', () => {
-    const nearMax = withLoveAffection(createDefaultLoveState(TODAY), 'reina', 95);
+  it('初識加分不會超過好感度上限 500', () => {
+    const nearMax = withLoveAffection(createDefaultLoveState(TODAY), 'reina', 495);
     const met = withLoveFirstMet(nearMax, 'reina');
-    assert.equal(met.npcs.reina.affection, 100);
+    assert.equal(met.npcs.reina.affection, 500);
     assert.equal(met.npcs.reina.level, 5);
     assert.equal(hasLoveMetCharacter(met, 'reina'), true);
   });
@@ -122,7 +122,7 @@ describe('舊版存檔沒有 metCharacters 的向下相容', () => {
     }, TODAY);
 
     assert.equal(legacy.npcs.haru.affection, 42);
-    assert.equal(legacy.npcs.haru.level, 3);
+    assert.equal(legacy.npcs.haru.level, 1);
     assert.equal(legacy.npcs.haru.talksUsedToday, 2);
     assert.deepEqual(legacy.npcs.haru.giftedSouvenirIds, ['souvenir:uji-gyokuro']);
     assert.deepEqual(legacy.collectedBottleIds, ['bottle-1']);

@@ -22,8 +22,8 @@ function dispatchLoveUpdated(): void {
 }
 
 /**
- * 把指定角色好感度直接設為某個等級（Lv.1 0 分／Lv.2 20 分／Lv.3 45 分／
- * Lv.4 75 分／Lv.5 100 分），寫回存檔並回傳新狀態。
+ * 把指定角色好感度直接設為某個等級（Lv.1 0 分／Lv.2 100 分／Lv.3 200 分／
+ * Lv.4 300 分／Lv.5 450 分），寫回存檔並回傳新狀態。
  */
 export function setLoveAffectionLevel(
   npcId: LoveNpcId,

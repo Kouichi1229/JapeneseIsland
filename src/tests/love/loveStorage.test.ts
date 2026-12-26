@@ -65,23 +65,23 @@ describe('戀愛心動島存檔正規化', () => {
     assert.equal(state.omikuji, null);
   });
 
-  it('好感度夾在 0～100，親密度換算五階 Lv.1～Lv.5', () => {
+  it('好感度夾在 0～500，親密度換算五階 Lv.1～Lv.5', () => {
     assert.equal(loveAffectionLevel(0), 1);
-    assert.equal(loveAffectionLevel(19), 1);
-    assert.equal(loveAffectionLevel(20), 2);
-    assert.equal(loveAffectionLevel(39), 2);
-    assert.equal(loveAffectionLevel(40), 3);
-    assert.equal(loveAffectionLevel(59), 3);
-    assert.equal(loveAffectionLevel(60), 4);
-    assert.equal(loveAffectionLevel(79), 4);
-    assert.equal(loveAffectionLevel(80), 5);
-    assert.equal(loveAffectionLevel(100), 5);
+    assert.equal(loveAffectionLevel(99), 1);
+    assert.equal(loveAffectionLevel(100), 2);
+    assert.equal(loveAffectionLevel(199), 2);
+    assert.equal(loveAffectionLevel(200), 3);
+    assert.equal(loveAffectionLevel(299), 3);
+    assert.equal(loveAffectionLevel(300), 4);
+    assert.equal(loveAffectionLevel(399), 4);
+    assert.equal(loveAffectionLevel(400), 5);
+    assert.equal(loveAffectionLevel(500), 5);
 
     let state = createDefaultLoveState(TODAY);
-    state = withLoveAffection(state, 'haru', 130);
-    assert.equal(state.npcs.haru.affection, 100);
+    state = withLoveAffection(state, 'haru', 630);
+    assert.equal(state.npcs.haru.affection, 500);
     assert.equal(state.npcs.haru.level, 5);
-    state = withLoveAffection(state, 'haru', -500);
+    state = withLoveAffection(state, 'haru', -900);
     assert.equal(state.npcs.haru.affection, 0);
     assert.equal(state.npcs.haru.level, 1);
   });
@@ -91,7 +91,7 @@ describe('戀愛心動島存檔正規化', () => {
       version: 99,
       date: 'not-a-date',
       npcs: {
-        haru: { affection: '88', giftedSouvenirIds: ['souvenir:x', 'souvenir:x', 5], talksUsedToday: 99 },
+        haru: { affection: '488', giftedSouvenirIds: ['souvenir:x', 'souvenir:x', 5], talksUsedToday: 99 },
         ghost: { affection: 50 },
       },
       collectedBottleIds: ['bottle-1', 'bottle-404', 'bottle-1'],
@@ -99,7 +99,7 @@ describe('戀愛心動島存檔正規化', () => {
     }, TODAY);
     assert.equal(normalized.version, 1);
     assert.equal(normalized.date, TODAY);
-    assert.equal(normalized.npcs.haru.affection, 88);
+    assert.equal(normalized.npcs.haru.affection, 488);
     assert.equal(normalized.npcs.haru.level, 5);
     assert.deepEqual(normalized.npcs.haru.giftedSouvenirIds, ['souvenir:x']);
     assert.equal(normalized.npcs.haru.talksUsedToday, LOVE_DAILY_TALKS);
@@ -137,13 +137,13 @@ describe('戀愛心動島 localStorage 讀寫', () => {
     const storage = new MemoryStorage();
     const original = readLoveState(storage, TODAY);
     assert.equal(original.date, TODAY);
-    const next = withLoveAffection(original, 'ren', 42);
+    const next = withLoveAffection(original, 'ren', 142);
     assert.equal(writeLoveState(next, storage, TODAY), true);
     const raw = storage.map.get(LOVE_STORAGE_KEY);
     assert.ok(raw);
     const loaded = readLoveState(storage, TODAY);
-    assert.equal(loaded.npcs.ren.affection, 42);
-    assert.equal(loaded.npcs.ren.level, 3);
+    assert.equal(loaded.npcs.ren.affection, 142);
+    assert.equal(loaded.npcs.ren.level, 2);
   });
 
   it('讀寫失敗與壞 JSON 都回退安全值', () => {
@@ -163,11 +163,11 @@ describe('戀愛心動島 localStorage 讀寫', () => {
 
     const withLove = splitLoveState({
       coins: 120,
-      love: { date: TODAY, npcs: { haru: { affection: 60 } }, collectedBottleIds: ['bottle-1'] },
+      love: { date: TODAY, npcs: { haru: { affection: 360 } }, collectedBottleIds: ['bottle-1'] },
     });
     assert.deepEqual(withLove.rest, { coins: 120 });
     assert.ok(withLove.love);
-    assert.equal(withLove.love?.npcs.haru.affection, 60);
+    assert.equal(withLove.love?.npcs.haru.affection, 360);
     assert.equal(withLove.love?.npcs.haru.level, 4);
     assert.deepEqual(withLove.love?.collectedBottleIds, ['bottle-1']);
   });

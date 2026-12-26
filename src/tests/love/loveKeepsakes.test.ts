@@ -146,7 +146,7 @@ describe('定情信物 3D 程序化模型', () => {
 describe('Lv.5 心動事件完成解鎖定情信物', () => {
   it('好感度升到 Lv.5 時，下一個待演事件就是該角色的告白事件', () => {
     for (const npcId of LOVE_NPC_IDS) {
-      let state = reachedLevel(npcId, 80);
+      let state = reachedLevel(npcId, 480);
       assert.equal(state.npcs[npcId].level, 5);
       for (const level of [1, 2, 3, 4]) {
         const pending = lovePendingHeartEvent(state, npcId);
@@ -164,7 +164,7 @@ describe('Lv.5 心動事件完成解鎖定情信物', () => {
     const finale = loveHeartEventById('haru-heart-lv5');
     assert.equal(finale?.rewardKeepsake, 'haru');
 
-    let state = reachedLevel('haru', 80);
+    let state = reachedLevel('haru', 480);
     assert.equal(isLoveKeepsakeUnlocked(state, 'haru'), false);
     state = withLoveKeepsakeUnlocked(state, 'haru');
     state = withLoveHeartEventViewed(state, 'haru', 'haru-heart-lv5');

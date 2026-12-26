@@ -21,7 +21,7 @@ function makeStore(): LoveIslandStore {
   return {
     state,
     today: '2026-05-20',
-    npcState: () => ({ affection: 40, level: 2, giftedSouvenirIds: [], talksUsedToday: 1, viewedHeartEventIds: [], recentDailyChatIds: [] }),
+    npcState: () => ({ affection: 140, level: 2, giftedSouvenirIds: [], talksUsedToday: 1, viewedHeartEventIds: [], recentDailyChatIds: [] }),
     remainingTalks: () => 2,
     recordTalk: () => true,
     hasMet: () => true,
@@ -61,7 +61,7 @@ describe('戀愛心動島介面初次渲染', () => {
     expect(html).toContain('今日剩餘對話');
     expect(html).toContain('甘さはひかえめで');
     expect(html).toContain('送禮');
-    expect(html).toContain('好感度 40 / 100');
+    expect(html).toContain('好感度 140 / 500');
   });
 
   it('尚未見過面的角色先顯示初次見面自我介紹，而不是一般情境選項', () => {

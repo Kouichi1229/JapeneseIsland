@@ -31,8 +31,8 @@ function seedState(overrides: Partial<LoveSaveState> = {}): LoveSaveState {
 }
 
 describe('setLoveAffectionLevel（除錯用好感等級直達）', () => {
-  it('Lv.1～Lv.5 分別寫入 0／20／45／75／100 分並同步更新等級', () => {
-    const expected: Record<LoveIntimacyLevel, number> = { 1: 0, 2: 20, 3: 45, 4: 75, 5: 100 };
+  it('Lv.1～Lv.5 分別寫入 0／100／200／300／450 分並同步更新等級', () => {
+    const expected: Record<LoveIntimacyLevel, number> = { 1: 0, 2: 100, 3: 200, 4: 300, 5: 450 };
     assert.deepEqual({ ...LOVE_DEBUG_AFFECTION_BY_LEVEL }, expected);
 
     for (const level of [1, 2, 3, 4, 5] as LoveIntimacyLevel[]) {
@@ -84,7 +84,7 @@ describe('resetLoveNpcProgress（除錯用歸零重測）', () => {
     const storage = createMemoryStorage();
     const seeded = seedState({ metCharacters: { haru: true, momo: true } as Record<LoveNpcId, boolean> });
     seeded.npcs.haru = {
-      affection: 100,
+      affection: 500,
       level: 5,
       giftedSouvenirIds: ['souvenir:kitsune-senbei'],
       talksUsedToday: 2,
@@ -92,7 +92,7 @@ describe('resetLoveNpcProgress（除錯用歸零重測）', () => {
       recentDailyChatIds: ['haru-daily-1'],
     };
     seeded.npcs.momo = {
-      affection: 60,
+      affection: 300,
       level: 4,
       giftedSouvenirIds: [],
       talksUsedToday: 1,
@@ -132,7 +132,7 @@ describe('resetLoveNpcProgress（除錯用歸零重測）', () => {
     const { storage } = seedProgress();
     const next = resetLoveNpcProgress('haru', storage, TODAY);
     assert.ok(next);
-    assert.equal(next.npcs.momo.affection, 60);
+    assert.equal(next.npcs.momo.affection, 300);
     assert.equal(next.npcs.momo.level, 4);
     assert.equal(next.npcs.momo.talksUsedToday, 1);
     assert.deepEqual(next.npcs.momo.viewedHeartEventIds, ['momo-heart-lv4']);

@@ -142,8 +142,8 @@ describe('舊存檔自動同步 Lv.2～Lv.5 CG', () => {
   it('好感度達標的角色自動解鎖對應 Lv.2～Lv.5 CG 並寫回', () => {
     const storage = new MemoryStorage();
     let love = createDefaultLoveState(TODAY);
-    love = withLoveAffection(love, 'haru', 85);
-    love = withLoveAffection(love, 'momo', 45);
+    love = withLoveAffection(love, 'haru', 485);
+    love = withLoveAffection(love, 'momo', 245);
 
     const unlocked = getUnlockedLoveCgs(storage, love);
     assert.deepEqual(unlocked, [
