@@ -18,10 +18,12 @@ type LovePlayerActorProps = {
   cutsceneFacing?: boolean;
   /** Reina Live 打 Call 應援：右手高舉紫光螢光棒隨拍揮舞。 */
   cheering?: boolean;
+  /** 坐在長椅上：套用程序化坐姿（大腿前轉 90°、手臂微前傾）。 */
+  sitting?: boolean;
 };
 
 export default function LovePlayerActor({
-  actor, moving, direction, appearance, cutsceneFacing = false, cheering = false,
+  actor, moving, direction, appearance, cutsceneFacing = false, cheering = false, sitting = false,
 }: LovePlayerActorProps) {
   const root = useRef<THREE.Group>(null);
   const state = useRef({ moving: false });
@@ -31,7 +33,7 @@ export default function LovePlayerActor({
     state.current.moving = moving.current;
     root.current.position.copy(actor.current);
     root.current.position.y += moving.current ? Math.abs(Math.sin(time * 11)) * 0.04 : 0;
-    root.current.rotation.y = moving.current || cutsceneFacing ? direction.current : Math.sin(time * 0.35) * 0.12;
+    root.current.rotation.y = moving.current || cutsceneFacing || sitting ? direction.current : Math.sin(time * 0.35) * 0.12;
   });
-  return <group ref={root}><CharacterModel appearance={appearance} stateRef={state} penlightCheer={cheering} /></group>;
+  return <group ref={root}><CharacterModel appearance={appearance} stateRef={state} penlightCheer={cheering} pose={sitting ? 'sit' : 'none'} /></group>;
 }

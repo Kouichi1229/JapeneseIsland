@@ -2,17 +2,21 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   LOVE_BULLETIN_SPOT,
+  LOVE_EMA_SPOT,
   LOVE_INTERACT_RADIUS,
   LOVE_OMIKUJI_SPOT,
   buildLoveInteractCandidates,
   findLoveTarget,
 } from '@/features/love/engine/loveInteractTargets';
+import { LOVE_BENCH_SPOTS } from '@/data/love/benchSpots';
 
 const LABELS = {
   npc: (name: string) => `和 ${name} 聊聊`,
   bottle: '讀取語錄漂流瓶',
   bulletin: '查看戀愛公告欄',
   omikuji: '搖鈴抽戀愛御神籤',
+  bench: '坐下休息',
+  ema: '繪馬祈願',
 };
 
 const NPCS = [
@@ -26,7 +30,7 @@ function candidates(npcPositions: Record<string, { x: number; z: number }> = {})
 }
 
 describe('findLoveTarget 互動熱點搜尋', () => {
-  it('候選清單包含 NPC、漂流瓶、公告欄與御神籤', () => {
+  it('候選清單包含 NPC、漂流瓶、公告欄、御神籤、繪馬架與所有長椅', () => {
     const list = candidates();
     assert.deepEqual(list.map((entry) => entry.id), [
       'npc:haru',
@@ -34,7 +38,13 @@ describe('findLoveTarget 互動熱點搜尋', () => {
       'bottle:0',
       'bulletin',
       'omikuji',
+      'ema',
+      ...LOVE_BENCH_SPOTS.map((spot) => `bench:${spot.id}`),
     ]);
+    assert.equal(list[5].kind, 'ema');
+    assert.equal(list[5].x, LOVE_EMA_SPOT.x);
+    assert.equal(list[6].kind, 'bench');
+    assert.equal(list[6].label, '坐下休息');
     assert.equal(list[0].label, '和 ハル 聊聊');
     assert.equal(list[2].label, '讀取語錄漂流瓶');
     assert.equal(list[2].bottleIndex, 0);
@@ -62,6 +72,23 @@ describe('findLoveTarget 互動熱點搜尋', () => {
     assert.equal(target?.npcId, 'momo');
     // 同一個位置在未覆蓋的清單裡，最近的仍是站在原點的 haru。
     assert.equal(findLoveTarget({ x: 0, z: 2 }, candidates())?.npcId, 'haru');
+  });
+
+  it('靠近長椅回傳可入座的 bench 目標與長椅 ID', () => {
+    const spot = LOVE_BENCH_SPOTS[0];
+    const target = findLoveTarget({ x: spot.x, z: spot.z }, candidates());
+    assert.equal(target?.kind, 'bench');
+    assert.equal(target?.benchId, spot.id);
+    assert.equal(target?.radius, LOVE_INTERACT_RADIUS.bench);
+  });
+
+  it('繪馬架使用獨立的感應半徑與在地化標籤', () => {
+    const target = findLoveTarget(
+      { x: LOVE_EMA_SPOT.x, z: LOVE_EMA_SPOT.z - LOVE_INTERACT_RADIUS.ema + 0.05 },
+      candidates(),
+    );
+    assert.equal(target?.kind, 'ema');
+    assert.equal(target?.label, '繪馬祈願');
   });
 
   it('公告欄與御神籤各自使用自己的感應半徑', () => {

@@ -8,10 +8,12 @@ import { LOVE_BOTTLE_QUOTES } from '../../../data/love/island';
 import type { LoveNpcSpec } from '../../../data/love/npcs';
 import type { LoveGift } from '../../../data/love/gifts';
 import type { LoveIslandStore } from '../../../features/love/hooks/useLoveIslandState';
+import type { LoveEmaStore } from '../../../features/love/hooks/useLoveEmaWishes';
 import type { LoveNameSuffix, LoveNpcId, LovePlayerProfile } from '../../../features/love/types';
 import LoveNpcDialog from './LoveNpcDialog';
 import LoveNpcRadar from './LoveNpcRadar';
 import LoveOmikujiModal from './LoveOmikujiModal';
+import LoveEmaModal from './LoveEmaModal';
 import PlayerNameCardModal from './PlayerNameCardModal';
 import LoveBottleCard from './LoveBottleCard';
 
@@ -24,6 +26,8 @@ type LoveIslandModalStackProps = {
   selectedNpc: LoveNpcSpec | null;
   radarOpen: boolean;
   omikujiOpen: boolean;
+  emaOpen: boolean;
+  ema: LoveEmaStore;
   bottleIndex: number | null;
   playerPosition: { x: number; z: number };
   onCloseDialog: () => void;
@@ -36,6 +40,7 @@ type LoveIslandModalStackProps = {
   onTeleport: (x: number, z: number, label: string) => void;
   onCloseRadar: () => void;
   onCloseOmikuji: () => void;
+  onCloseEma: () => void;
   onSaveProfile: (name: string, suffix: LoveNameSuffix) => boolean;
   onCloseProfile: () => void;
   onCloseBottle: () => void;
@@ -43,10 +48,10 @@ type LoveIslandModalStackProps = {
 };
 
 export default function LoveIslandModalStack({
-  night, love, gifts, profile, profileModalOpen, selectedNpc, radarOpen, omikujiOpen,
+  night, love, gifts, profile, profileModalOpen, selectedNpc, radarOpen, omikujiOpen, emaOpen, ema,
   bottleIndex, playerPosition,
   onCloseDialog, onMistake, onCelebrate, onOpenWardrobe, onStartLive, liveUnlocked, onTeleport,
-  onCloseRadar, onCloseOmikuji, onSaveProfile, onCloseProfile, onCloseBottle, onCollectBottle,
+  onCloseRadar, onCloseOmikuji, onCloseEma, onSaveProfile, onCloseProfile, onCloseBottle, onCollectBottle,
 }: LoveIslandModalStackProps) {
   const bottle = bottleIndex === null ? null : LOVE_BOTTLE_QUOTES[bottleIndex];
   return <>
@@ -75,6 +80,13 @@ export default function LoveIslandModalStack({
       love={love}
       onClose={onCloseOmikuji}
       onOpenWardrobe={onOpenWardrobe}
+    />}
+    {emaOpen && <LoveEmaModal
+      night={night}
+      wishes={ema.wishes}
+      kotohaWishes={ema.kotohaWishes}
+      onAddWish={ema.addWish}
+      onClose={onCloseEma}
     />}
     <PlayerNameCardModal
       open={profileModalOpen}

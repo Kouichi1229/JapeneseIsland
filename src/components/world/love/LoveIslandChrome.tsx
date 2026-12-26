@@ -9,6 +9,7 @@
 import { GameIcon } from '../../ui/GameIcons';
 import VirtualJoystick, { type JoystickVector } from '../../ui/VirtualJoystick';
 import MobileActionButton from '../../ui/MobileActionButton';
+import { LoveEmaIcon, LoveSitBenchIcon, LoveStandIcon } from './LoveInteractionIcons';
 import OrientationHint from '../../ui/OrientationHint';
 import LoveHud from './LoveHud';
 import type { Island } from '../../../types';
@@ -47,6 +48,9 @@ export default function LoveIslandChrome({
   onPlayDirector, unlockedCgIds, onEditProfile, onVirtualMove, onAction,
 }: LoveIslandChromeProps) {
   const { t } = useI18n();
+  const contextIcon = contextLabel === t('起身離開') ? <LoveStandIcon size={17} />
+    : contextLabel === t('坐下休息') ? <LoveSitBenchIcon size={17} />
+      : contextLabel === t('繪馬祈願') ? <LoveEmaIcon size={17} /> : null;
   return <>
     {!hidden && <>
       <LoveHud
@@ -71,7 +75,7 @@ export default function LoveIslandChrome({
       onChange={onVirtualMove}
       label={t('戀愛心動島虛擬搖桿：拖曳移動角色')}
     />}
-    {mobile && !paused && <MobileActionButton label={contextLabel} onClick={onAction} />}
+    {mobile && !paused && <MobileActionButton label={contextLabel} icon={contextIcon} onClick={onAction} />}
     {!paused && <OrientationHint className="orientation-hint-walk" />}
   </>;
 }

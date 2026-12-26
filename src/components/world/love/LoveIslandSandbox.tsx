@@ -14,6 +14,7 @@ import { LOVE_LIVE_LOCK_HINT } from '../../../features/love/selectors/loveLiveUn
 import { useLoveLiveStage } from '../../../features/love/hooks/useLoveLiveStage';
 import { useLoveDirectorReplay } from '../../../features/love/hooks/useLoveDirectorReplay';
 import { useLoveCgUnlocked } from '../../../features/love/hooks/useLoveCgUnlocked';
+import { useLoveEmaWishes } from '../../../features/love/hooks/useLoveEmaWishes';
 import { buildLoveGiftList } from '../../../data/love/gifts';
 import { useLoveIslandState } from '../../../features/love/hooks/useLoveIslandState';
 import { useLovePlayerProfile } from '../../../features/love/hooks/useLovePlayerProfile';
@@ -39,7 +40,6 @@ import LoveIslandEventLayer from './LoveIslandEventLayer';
 import LoveIslandChrome from './LoveIslandChrome';
 import LoveIslandModalStack from './LoveIslandModalStack';
 import { LOVE_SPAWN, loveCutscenePlacement } from './loveLayout';
-
 type LoveIslandSandboxProps = {
   island: Island;
   theme: WorldTheme;
@@ -77,6 +77,8 @@ export default function LoveIslandSandbox({
   const [selectedNpc, setSelectedNpc] = useState<LoveNpcSpec | null>(null);
   const [radarOpen, setRadarOpen] = useState(false);
   const [omikujiOpen, setOmikujiOpen] = useState(false);
+  const [emaOpen, setEmaOpen] = useState(false);
+  const ema = useLoveEmaWishes();
   const [notice, setNotice] = useState('');
   const [bottleIndex, setBottleIndex] = useState<number | null>(null);
   const [playerPosition, setPlayerPosition] = useState({ x: LOVE_SPAWN[0], z: LOVE_SPAWN[1] });
@@ -91,14 +93,13 @@ export default function LoveIslandSandbox({
   const heartRestoreRef = useRef({ theme, x: LOVE_SPAWN[0], z: LOVE_SPAWN[1] });
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const teleportKey = useRef(0);
-  const frozen = modalOpen || radarOpen || omikujiOpen || Boolean(selectedNpc) || bottleIndex !== null || profileModalOpen || keepsakeReward !== null;
+  const frozen = modalOpen || radarOpen || omikujiOpen || emaOpen || Boolean(selectedNpc) || bottleIndex !== null || profileModalOpen || keepsakeReward !== null;
   // 心動劇場進行中仍要即時渲染 3D 實景，只暫停玩家操作與鏡頭跟隨。
   const paused = frozen || Boolean(activeHeartEvent);
-
   // 事件佇列互斥：祝賀彈窗開啟期間鎖住對話、下一場劇場與 Live 演出。
   const keepsakeOpen = keepsakeReward !== null;
   const foregroundOpen = Boolean(activeHeartEvent) || Boolean(selectedNpc)
-    || radarOpen || omikujiOpen || bottleIndex !== null || profileModalOpen;
+    || radarOpen || omikujiOpen || emaOpen || bottleIndex !== null || profileModalOpen;
   const live = useLoveLiveStage({
     night,
     keepsakeOpen,
@@ -109,14 +110,9 @@ export default function LoveIslandSandbox({
     onLocked: () => setNotice(t(LOVE_LIVE_LOCK_HINT)),
   });
   const queue = {
-    keepsakeRewardOpen: keepsakeOpen,
-    heartEventOpen: Boolean(activeHeartEvent),
-    dialogOpen: Boolean(selectedNpc),
-    liveShowOpen: live.active || live.pendingEncore,
-    radarOpen,
-    omikujiOpen,
-    bottleOpen: bottleIndex !== null,
-    profileOpen: profileModalOpen,
+    keepsakeRewardOpen: keepsakeOpen, heartEventOpen: Boolean(activeHeartEvent),
+    dialogOpen: Boolean(selectedNpc), liveShowOpen: live.active || live.pendingEncore,
+    radarOpen, omikujiOpen, emaOpen, bottleOpen: bottleIndex !== null, profileOpen: profileModalOpen,
   };
   const queueLocked = isLoveEventQueueLocked(queue);
 
@@ -131,7 +127,7 @@ export default function LoveIslandSandbox({
     // queue 由每個前景旗標組成，逐一列出避免物件 identity 造成每帧重跑。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
-    activeHeartEvent, bottleIndex, live.active, keepsakeReward, love.state, omikujiOpen,
+    activeHeartEvent, bottleIndex, emaOpen, live.active, keepsakeReward, love.state, omikujiOpen,
     playerPosition, profileModalOpen, profileStore.profile, radarOpen, selectedNpc, theme,
   ]);
 
@@ -318,6 +314,8 @@ export default function LoveIslandSandbox({
         onOpenRadar={() => setRadarOpen(true)}
         onReadBottle={handleReadBottle}
         onDrawOmikuji={() => setOmikujiOpen(true)}
+        emaCount={ema.wishes.length}
+        onOpenEma={() => setEmaOpen(true)}
         onPlayerPosition={(x, z) => setPlayerPosition({ x, z })}
         onNotice={setNotice}
         onContextActionChange={setContextLabel}
@@ -357,6 +355,8 @@ export default function LoveIslandSandbox({
       selectedNpc={selectedNpc}
       radarOpen={radarOpen}
       omikujiOpen={omikujiOpen}
+      emaOpen={emaOpen}
+      ema={ema}
       bottleIndex={bottleIndex}
       playerPosition={playerPosition}
       onCloseDialog={handleCloseDialog}
@@ -368,6 +368,7 @@ export default function LoveIslandSandbox({
       onTeleport={handleTeleport}
       onCloseRadar={() => setRadarOpen(false)}
       onCloseOmikuji={() => setOmikujiOpen(false)}
+      onCloseEma={() => setEmaOpen(false)}
       onSaveProfile={handleSaveProfile}
       onCloseProfile={() => setProfileModalOpen(false)}
       onCloseBottle={() => setBottleIndex(null)}

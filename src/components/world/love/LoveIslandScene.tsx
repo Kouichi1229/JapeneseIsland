@@ -16,17 +16,11 @@ import type { CharacterAppearance } from '../../../types';
 import type { LovePlayerProfile, LoveNpcId } from '../../../features/love/types';
 import type { LoveNpcSpec } from '../../../data/love/npcs';
 import { LOVE_NPC_BY_ID, loveNpcsForSchedule } from '../../../data/love/npcs';
-import { LOVE_BOTTLE_QUOTES } from '../../../data/love/island';
 import {
   loveCutscenePatrolNpcs,
   loveCutsceneSingerId,
 } from '../../../features/love/selectors/loveCutsceneCast';
 import { LOVE_CUTSCENE_GROUND_OFFSET } from '../../../features/love/constants';
-import {
-  buildLoveInteractCandidates,
-  findLoveTarget,
-  type LoveInteractCandidate,
-} from '../../../features/love/engine/loveInteractTargets';
 import { playUiClick } from '../../../utils/soundEffects';
 import type { WorldTheme } from '../WorldScene';
 import { useI18n } from '../../../i18n';
@@ -42,6 +36,8 @@ import LovePlayerActor from './LovePlayerActor';
 import LoveStageStairs from './loveStageStairs';
 import { useLoveIslandCamera } from './useLoveIslandCamera';
 import { useLoveWalker } from './useLoveWalker';
+import { useLoveBenchSitting } from './useLoveBenchSitting';
+import { useLoveInteractTargets } from './useLoveInteractTargets';
 import LoveTheaterStage from './theater/LoveTheaterStage';
 import { loveTheaterFloorY, loveTheaterSceneFor, loveTheaterStageCenter } from '../../../features/love/selectors/loveTheaterScene';
 import {
@@ -90,6 +86,9 @@ type LoveIslandSceneProps = {
   onOpenRadar: () => void;
   onReadBottle: (index: number) => void;
   onDrawOmikuji: () => void;
+  /** 玩家已掛上的繪馬數量：驅動 3D 繪馬架的小白木繪馬。 */
+  emaCount?: number;
+  onOpenEma: () => void;
   onPlayerPosition: (x: number, z: number) => void;
   onNotice: (message: string) => void;
   onContextActionChange?: (label: string | null) => void;
@@ -100,7 +99,7 @@ export default function LoveIslandScene({
   virtualDirection = null, virtualMoveRef, actionSignal = 0, talkingNpcId = null, heartCutscene = null,
   livePerform = null, onEnterStageZone, cheering = false,
   npcLevels = {}, specialSignals = {}, greetSignals = {}, playerProfile = null,
-  onSelectNpc, onNpcWave, onOpenRadar, onReadBottle, onDrawOmikuji, onPlayerPosition, onNotice, onContextActionChange,
+  onSelectNpc, onNpcWave, onOpenRadar, onReadBottle, onDrawOmikuji, emaCount = 0, onOpenEma, onPlayerPosition, onNotice, onContextActionChange,
 }: LoveIslandSceneProps) {
   const night = theme === 'night';
   const { t } = useI18n();
@@ -109,6 +108,9 @@ export default function LoveIslandScene({
   const walkTarget = useRef<THREE.Vector3 | null>(null);
   const controls = useRef<Controls>(null);
   const followTarget = useRef(new THREE.Vector3(spawn.x, spawn.y + 1.0, spawn.z));
+  const { sittingSpot, seatingYaw, standUp, activateBench } = useLoveBenchSitting({
+    actor, walkTarget, followTarget, teleportKey: teleportRequest?.key, cutsceneActive: Boolean(heartCutscene),
+  });
   const { camera, size } = useThree();
   const portrait = size.height > size.width;
   const activeNpcs = useMemo(
@@ -177,43 +179,22 @@ export default function LoveIslandScene({
   }, [onContextActionChange]);
   useEffect(() => () => onContextActionChange?.(null), [onContextActionChange]);
 
-  const findTarget = useCallback(() => findLoveTarget(actor.current, buildLoveInteractCandidates({
-    npcs: activeNpcs,
-    npcPositions: npcPositionsRef.current,
-    bottles: LOVE_BOTTLE_QUOTES,
-    labels: {
-      npc: (name) => t('和 {name} 聊聊', { name }),
-      bottle: t('讀取語錄漂流瓶'),
-      bulletin: t('查看戀愛公告欄'),
-      omikuji: t('搖鈴抽戀愛御神籤'),
-    },
-  })), [activeNpcs, t]);
-
-  const runTarget = useCallback((target: LoveInteractCandidate) => {
-    playUiClick();
-    if (target.kind === 'npc') {
-      const npc = target.npcId ? LOVE_NPC_BY_ID.get(target.npcId as LoveNpcId) : null;
-      if (npc) onSelectNpc(npc);
-      return;
-    }
-    if (target.kind === 'bottle' && target.bottleIndex !== undefined) {
-      onReadBottle(target.bottleIndex);
-      return;
-    }
-    if (target.kind === 'bulletin') {
-      onOpenRadar();
-      return;
-    }
-    onDrawOmikuji();
-  }, [onDrawOmikuji, onOpenRadar, onReadBottle, onSelectNpc]);
+  const { findFrom, runTarget } = useLoveInteractTargets({
+    npcs: activeNpcs, npcPositions: npcPositionsRef.current,
+    onSelectNpc, onOpenRadar, onReadBottle, onDrawOmikuji, onOpenEma, onSitBench: activateBench,
+  });
 
   const handledAction = useRef(0);
   useEffect(() => {
     if (!actionSignal || actionSignal === handledAction.current) return;
     handledAction.current = actionSignal;
-    const target = findTarget();
+    if (sittingSpot) {
+      standUp();
+      return;
+    }
+    const target = findFrom(actor.current);
     if (target) runTarget(target);
-  }, [actionSignal, findTarget, runTarget]);
+  }, [actionSignal, findFrom, runTarget, sittingSpot, standUp]);
 
   const zoneLabels = useMemo<Record<string, string>>(() => ({
     dock: t('心動廣場'),
@@ -235,9 +216,12 @@ export default function LoveIslandScene({
     viewMode,
     modalOpen,
     paused: Boolean(heartCutscene),
+    sitting: Boolean(sittingSpot),
+    sittingYaw: seatingYaw,
+    onStandUp: standUp,
     virtualDirection,
     virtualMoveRef,
-    findContextLabel: () => findTarget()?.label ?? null,
+    findContextLabel: () => (sittingSpot ? t('起身離開') : findFrom(actor.current)?.label ?? null),
     onContextActionChange: setContext,
     onZoneEnter: handleZoneEnter,
     onEnterStageZone,
@@ -276,10 +260,10 @@ export default function LoveIslandScene({
       : <>
           <LoveTerrain night={night} />
           <LoveStageStairs night={night} />
-          <LoveDockZone night={night} onOpenRadar={onOpenRadar} />
-          <LoveCoastZone night={night} onReadBottle={onReadBottle} />
-          <LoveShrineZone night={night} onDrawOmikuji={() => { playUiClick(); onDrawOmikuji(); }} />
-          <LoveMarketZone night={night} />
+          <LoveDockZone night={night} onOpenRadar={onOpenRadar} onSitBench={activateBench} />
+          <LoveCoastZone night={night} onReadBottle={onReadBottle} onSitBench={activateBench} />
+          <LoveShrineZone night={night} emaCount={emaCount} onOpenEma={onOpenEma} onSitBench={activateBench} onDrawOmikuji={() => { playUiClick(); onDrawOmikuji(); }} />
+          <LoveMarketZone night={night} onSitBench={activateBench} />
           <LoveStageZone night={night} live={Boolean(livePerform)} />
         </>}
     <LoveIslandCast
@@ -299,6 +283,6 @@ export default function LoveIslandScene({
     {!theaterStage && singerSpec && <LoveStageSinger npc={singerSpec} night={night} playerRef={actor} npcPositionsRef={npcPositionsRef}
       affectionLevel={npcLevels[singerSpec.id] ?? 1} playerProfile={playerProfile} />}
     {heartCutscene && <LoveCutsceneCamera target={heartCutscene} player={actor} direction={direction} moving={moving} portrait={portrait} />}
-    <LovePlayerActor actor={actor} moving={moving} direction={direction} appearance={appearance} cutsceneFacing={Boolean(heartCutscene)} cheering={cheering} />
+    <LovePlayerActor actor={actor} moving={moving} direction={direction} appearance={appearance} cutsceneFacing={Boolean(heartCutscene)} cheering={cheering} sitting={Boolean(sittingSpot)} />
   </>;
 }

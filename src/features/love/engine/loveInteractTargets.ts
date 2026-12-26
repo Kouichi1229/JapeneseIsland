@@ -5,6 +5,7 @@
  * 再交給 `findNearest` 取最近且在感應半徑內的目標。在地化字串由呼叫端
  * 以 `labels` 傳入，因此本模組可以完全以純資料測試。
  */
+import { LOVE_BENCH_SPOTS } from '../../../data/love/benchSpots';
 import { findNearest, type WalkPoint, type WalkTarget } from '../../world/engine/walkSurface';
 
 export const LOVE_INTERACT_RADIUS = {
@@ -12,14 +13,18 @@ export const LOVE_INTERACT_RADIUS = {
   bottle: 2.2,
   bulletin: 3.2,
   omikuji: 3.4,
+  bench: 2.5,
+  ema: 3.0,
 } as const;
 
 /** 戀愛公告欄（心動廣場旁）。 */
 export const LOVE_BULLETIN_SPOT = { x: 8.6, z: 29.5 } as const;
 /** 結緣神社的御神籤搖鈴。 */
 export const LOVE_OMIKUJI_SPOT = { x: 0, z: -35.6 } as const;
+/** 結緣神社境內左側的素雅白木繪馬架。 */
+export const LOVE_EMA_SPOT = { x: -13, z: -31 } as const;
 
-export type LoveInteractKind = 'npc' | 'bottle' | 'bulletin' | 'omikuji';
+export type LoveInteractKind = 'npc' | 'bottle' | 'bulletin' | 'omikuji' | 'bench' | 'ema';
 
 export type LoveInteractCandidate = WalkTarget & {
   kind: LoveInteractKind;
@@ -27,6 +32,8 @@ export type LoveInteractCandidate = WalkTarget & {
   label: string;
   npcId?: string;
   bottleIndex?: number;
+  /** 入座目標的長椅 ID；只有 kind === 'bench' 時有值。 */
+  benchId?: string;
 };
 
 export type LoveInteractNpc = {
@@ -41,6 +48,8 @@ export type LoveInteractLabels = {
   bottle: string;
   bulletin: string;
   omikuji: string;
+  bench: string;
+  ema: string;
 };
 
 export type LoveInteractInput = {
@@ -97,7 +106,26 @@ export function buildLoveInteractCandidates({
       radius: LOVE_INTERACT_RADIUS.omikuji,
       label: labels.omikuji,
     },
+    {
+      id: 'ema',
+      kind: 'ema',
+      x: LOVE_EMA_SPOT.x,
+      z: LOVE_EMA_SPOT.z,
+      radius: LOVE_INTERACT_RADIUS.ema,
+      label: labels.ema,
+    },
   );
+  for (const spot of LOVE_BENCH_SPOTS) {
+    candidates.push({
+      id: `bench:${spot.id}`,
+      kind: 'bench',
+      benchId: spot.id,
+      x: spot.x,
+      z: spot.z,
+      radius: LOVE_INTERACT_RADIUS.bench,
+      label: labels.bench,
+    });
+  }
   return candidates;
 }
 

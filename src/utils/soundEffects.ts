@@ -1,5 +1,5 @@
 import { unlockAudioContext } from '../features/audio/context/audioSession';
-import { SHRINE_RECORDINGS, playRecordedSound } from '../features/audio/recorded/recordedSound';
+import { SHRINE_RECORDINGS, playRecordedClip, playRecordedSound } from '../features/audio/recorded/recordedSound';
 import { isSoundEnabled, noiseBurst, tone } from '../features/audio/sfx/synth';
 
 /**
@@ -196,25 +196,10 @@ function synthWoodClap(strength: number) {
   tone({ frequency: 2480, duration: 0.05, type: 'square', gain: 0.045, delay: 0.004, endFrequency: 900 });
 }
 
-/** 神社參拜：優先播放真實搖鈴錄音，載入失敗才退回合成鈴聲。 */
+/** 神社參拜：直接播放 public/audio/shrine/shrine-bell.mp3，不再使用合成鈴聲。 */
 export function playSuzuBell() {
   if (!isSoundEnabled()) return;
-  playRecordedSound(SHRINE_RECORDINGS.bell, synthSuzuBell, 0.85);
-}
-
-/** 合成 fallback：搖響鈴緒的清脆鈴聲 */
-function synthSuzuBell() {
-  noiseBurst(0.2, 0.07, 0, 6200);
-  [1568, 2093, 2637, 3136].forEach((frequency, index) => {
-    tone({
-      frequency,
-      duration: 0.46 - index * 0.06,
-      type: 'sine',
-      gain: 0.055 - index * 0.008,
-      delay: index * 0.022,
-    });
-  });
-  tone({ frequency: 392, duration: 0.26, type: 'triangle', gain: 0.05, delay: 0.02 });
+  playRecordedClip(SHRINE_RECORDINGS.bell, 0.9);
 }
 
 /** 按鈕點擊／分頁切換：極輕柔的木質按鍵聲 */

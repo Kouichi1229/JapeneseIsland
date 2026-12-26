@@ -2,7 +2,8 @@
 
 import { useMemo } from 'react';
 import { LOVE_BRIDGES } from '../../../data/love/island';
-import { Bench, FlowerPatch, LoveStreetLamps, SakuraTree, ShrubCluster, WoodenFence } from './lovePropsCore';
+import { FlowerPatch, LoveStreetLamps, SakuraTree, ShrubCluster, WoodenFence } from './lovePropsCore';
+import LoveBench from './LoveBench';
 import { BookstoreTownhouse, CanalBridge, CanalWater, LanternCanopy, YataiStall } from './lovePropsMarket';
 import { AudienceBenches, BayWater, StarStage } from './lovePropsStage';
 import { loveCanalPointAt } from './loveLayout';
@@ -16,11 +17,12 @@ const MARKET_LAMPS: Lamp[] = [
   { position: [28, 0, -4], scale: 0.95 },
 ];
 const STAGE_LAMPS: Lamp[] = [
-  { position: [27, 0.5, -18], scale: 0.92 },
+  // 原本 x=27 直接插進木階梯（24.2～27.4）踏面與扶手內；外移到樓梯右側平地 1.0m。
+  { position: [28.4, 0.5, -18], scale: 0.92 },
   { position: [49, 0.5, -18], scale: 0.92 },
 ];
 
-export function LoveMarketZone({ night }: { night: boolean }) {
+export function LoveMarketZone({ night, onSitBench }: { night: boolean; onSitBench?: (spotId: string) => void }) {
   const bridges = useMemo(() => LOVE_BRIDGES.map((t) => {
     const point = loveCanalPointAt(t);
     return { point, rotation: Math.atan2(point.tangent.x, point.tangent.z) + Math.PI / 2 };
@@ -35,8 +37,8 @@ export function LoveMarketZone({ night }: { night: boolean }) {
     <YataiStall position={[28, 0, 26]} rotation={Math.PI / 2} variant="apple" night={night} />
     <BookstoreTownhouse position={[55, 0, 30]} rotation={-0.35} night={night} />
     <LanternCanopy night={night} />
-    <Bench position={[44, 0, 32]} rotation={Math.PI} />
-    <Bench position={[52, 0, -6]} rotation={0} />
+    <LoveBench spotId="market-bench-1" onActivate={onSitBench} />
+    <LoveBench spotId="market-bench-2" onActivate={onSitBench} />
     {[[24, 22], [24, 4], [54, 20], [54, -2]].map(([x, z], index) => <group key={index} position={[x, 0, z]}>
       <mesh position={[0, 0.28, 0]} castShadow><boxGeometry args={[0.8, 0.56, 0.8]} /><meshStandardMaterial color={night ? '#6b5a6a' : '#b98559'} roughness={0.95} /></mesh>
       <mesh position={[0, 0.58, 0]}><boxGeometry args={[0.84, 0.06, 0.84]} /><meshStandardMaterial color={night ? '#8a7a8a' : '#d9b98e'} roughness={0.9} /></mesh>

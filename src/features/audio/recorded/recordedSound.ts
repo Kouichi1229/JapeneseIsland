@@ -71,3 +71,24 @@ export function playRecordedSound(src: string, fallback: () => void, volume = 0.
   }
   return true;
 }
+
+/**
+ * 只播放 `public/` 內的真實錄音（HTMLAudioElement），不產生任何 Web Audio 合成音。
+ * 結緣神社搖鈴使用這條路徑；音檔缺失或播放被瀏覽器拒絕時保持安靜。
+ */
+export function playRecordedClip(src: string, volume = 0.85): boolean {
+  if (typeof window === 'undefined' || unavailable.has(src)) return false;
+  const audio = getElement(src);
+  if (!audio) return false;
+
+  try {
+    audio.volume = Math.min(1, Math.max(0, volume));
+    audio.currentTime = 0;
+  } catch {
+    // 尚未可 seek 時 play() 仍會從頭播放。
+  }
+
+  const played = audio.play();
+  if (played) played.catch(() => { unavailable.add(src); });
+  return Boolean(played);
+}

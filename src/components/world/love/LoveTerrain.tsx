@@ -279,7 +279,8 @@ function Highland({ night }: { night: boolean }) {
               <cylinderGeometry args={[0.06, 0.072, height, 8]} />
               <meshStandardMaterial color="#a94335" roughness={0.85} />
             </mesh>
-            {(index === 0 || index === 6) && (
+            {/* 只在階梯頂端的扶手柱加銅球；階梯口（index 0）的球會從石階牆緣探出變成白色半圓異物。 */}
+            {index === 6 && (
               <mesh position={[railX, top + 0.06, z]} castShadow>
                 <sphereGeometry args={[0.095, 10, 8]} />
                 <meshStandardMaterial color="#e8c46a" metalness={0.45} roughness={0.35} />

@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  ArcBench,
   BulletinBoard,
   DockBoardwalk,
   FlowerPatch,
@@ -13,6 +12,7 @@ import {
   WelcomeArch,
   WoodenFence,
 } from './lovePropsCore';
+import LoveBench from './LoveBench';
 import {
   BeachSwing,
   CoffeeTruck,
@@ -24,7 +24,6 @@ import {
 } from './lovePropsCoast';
 import { LOVE_LANTERN_POST_TOP, WoodenLanternPost } from './loveLanternPosts';
 import { getLoveGroundHeight } from './loveLayout';
-import { LOVE_BOARDWALK_SURFACE_Y } from '../../../data/love/island';
 
 type ZoneProps = { night: boolean };
 type Lamp = { position: [number, number, number]; scale?: number };
@@ -44,17 +43,12 @@ const COAST_LAMP_TOP_Y = 3.35;
 /** 廣場燈串的兩根對稱木製燈柱座標。 */
 const PLAZA_LANTERN_POSTS: [number, number][] = [[-9.5, 31.8], [9.5, 31.8]];
 
-export function LoveDockZone({ night, onOpenRadar }: ZoneProps & { onOpenRadar: () => void }) {
+export function LoveDockZone({ night, onOpenRadar, onSitBench }: ZoneProps & { onOpenRadar: () => void; onSitBench?: (spotId: string) => void }) {
   return <group>
     <DockBoardwalk night={night} />
     <WelcomeArch position={[0, 0, 45.5]} night={night} />
     <Fountain position={[0, 0, 35]} night={night} />
-    {[
-      { position: [-4.4, 0, 30.6] as [number, number, number], rotation: Math.PI * 0.75 },
-      { position: [4.4, 0, 30.6] as [number, number, number], rotation: -Math.PI * 0.75 },
-      { position: [-4.8, 0, 39.2] as [number, number, number], rotation: Math.PI * 0.25 },
-      { position: [4.8, 0, 39.2] as [number, number, number], rotation: -Math.PI * 0.25 },
-    ].map((bench, index) => <ArcBench key={index} position={bench.position} rotation={bench.rotation} />)}
+    {[1, 2, 3, 4].map((index) => <LoveBench key={index} spotId={`dock-bench-${index}`} onActivate={onSitBench} />)}
     <BulletinBoard position={[8.6, 0, 29.5]} rotation={-0.55} onOpen={onOpenRadar} night={night} />
     <InfoHut position={[-12.5, 0, 43.5]} rotation={0.55} night={night} />
     <IceCreamCart position={[-6.2, 0, 46.5]} rotation={-0.35} night={night} />
@@ -88,11 +82,11 @@ export function LoveDockZone({ night, onOpenRadar }: ZoneProps & { onOpenRadar: 
   </group>;
 }
 
-export function LoveCoastZone({ night, onReadBottle }: ZoneProps & { onReadBottle: (index: number) => void }) {
+export function LoveCoastZone({ night, onReadBottle, onSitBench }: ZoneProps & { onReadBottle: (index: number) => void; onSitBench?: (spotId: string) => void }) {
   const truckY = getLoveGroundHeight(-44, 16);
   return <group>
     {/* 海景長椅：坐在木棧道甲板上面向大海，也是 shion 心動劇場的約會地標。 */}
-    <ArcBench position={[-39.3, LOVE_BOARDWALK_SURFACE_Y, 16.4]} rotation={-Math.PI / 2} />
+    <LoveBench spotId="coast-bench" onActivate={onSitBench} />
     <CoffeeTruck position={[-44, truckY, 16]} rotation={0.18} night={night} />
     <UmbrellaSet position={[-47, getLoveGroundHeight(-47, 6), 6]} rotation={0.3} night={night} />
     <UmbrellaSet position={[-50, getLoveGroundHeight(-50, 24), 24]} rotation={-0.4} night={night} />
