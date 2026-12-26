@@ -167,3 +167,23 @@ export function isLoveCgUnlocked(
 ): boolean {
   return getUnlockedLoveCgs(storage, loveState).includes(cgId);
 }
+
+/**
+ * 除錯用：清除單一角色 Lv.2～Lv.5 的 CG 解鎖紀錄，讓該角色能從頭重看心動劇場。
+ *
+ * 呼叫端必須傳入「已重置」的戀愛存檔，否則 `readLoveCgSaveState` 會依舊好感度
+ * 把剛刪掉的 CG 自動補回來。回傳清除後仍保留的 CG 清單。
+ */
+export function removeLoveNpcUnlockedCgs(
+  npcId: LoveNpcId,
+  storage?: LoveCgStorageLike | null,
+  loveState?: LoveSaveState | null,
+): string[] {
+  const current = readLoveCgSaveState(storage, loveState).unlockedCgIds;
+  const npcCgIds = new Set<string>(LOVE_CG_HEART_LEVELS.map((level) => loveCgId(npcId, level)));
+  const kept = current.filter((id) => !npcCgIds.has(id));
+  if (kept.length === current.length) return current;
+  writeLoveCgState({ version: 1, unlockedCgIds: kept }, storage);
+  dispatchLoveCgUpdated();
+  return kept;
+}

@@ -26,6 +26,8 @@ import { LOVE_LIVE_LOCK_HINT } from '../../../features/love/selectors/loveLiveUn
 import LoveVoiceCredit from './LoveVoiceCredit';
 import LoveFirstMeetingPanel from './LoveFirstMeetingPanel';
 import LoveDailyChatPanel from './LoveDailyChatPanel';
+import LoveDebugPanel from './LoveDebugPanel';
+import { useLoveReplayVoice } from '../../../features/love/hooks/useLoveReplayVoice';
 import type { LoveIslandStore } from '../../../features/love/hooks/useLoveIslandState';
 import { useI18n } from '../../../i18n';
 
@@ -78,6 +80,11 @@ export default function LoveNpcDialog({
   const [voiceLine, setVoiceLine] = useState<{ id: string; text: string } | null>(null);
   const playerName = formatLovePlayerName(playerProfile);
   const playerText = (text: string) => resolveLovePlayerText(text, playerProfile);
+  // 今日 3 次好感對話用完時畫面由純閒聊接手，重聽語音必須跟著換成純閒聊台詞。
+  const casualMode = mode === 'daily' && remaining === 0;
+  const { setCasualLine, setDailyLine, onReplayVoice } = useLoveReplayVoice({
+    npcId: npc.id, mode, casualMode, scenarioLine: voiceLine, playerProfile,
+  });
 
   useEffect(() => {
     setKana(false);
@@ -208,9 +215,23 @@ export default function LoveNpcDialog({
         <span className={`love-talk-counter ${remaining === 0 ? 'is-empty' : ''}`}>
           <GameIcon name="heart" size={12} /> {t('今日剩餘對話 {remaining}/3', { remaining })}
         </span>
-        <button type="button" className="love-test-reset" onClick={() => { love.resetDailyTalks(); setNotice(t('已重置今日對話次數（測試用）。')); }}>
-          {t('測試重置次數')}
-        </button>
+        <LoveDebugPanel
+          npcState={npcState}
+          night={night}
+          onSetLevel={(level) => {
+            love.setAffectionLevel(npc.id, level);
+            setNotice(t('已將親密度設為 Lv.{level}（測試用）。', { level }));
+          }}
+          onResetDailyTalks={() => { love.resetDailyTalks(); setNotice(t('已重置今日對話次數（測試用）。')); }}
+          onResetProgress={() => {
+            love.resetNpcProgress(npc.id);
+            setChosenId(null);
+            setReply(null);
+            setVoiceLine(null);
+            setEmotion('normal');
+            setNotice(t('已重置 {name} 的進度，可以從 1 心重新驗收。', { name: npc.name }));
+          }}
+        />
         <button
           type="button"
           className={`love-gift-toggle love-gift-entry ${giftOpen ? 'active' : ''}`}
@@ -269,6 +290,9 @@ export default function LoveNpcDialog({
                 playerProfile={playerProfile}
                 night={night}
                 situationHint={mistakeLogged ? 'mistake' : grammarPracticed ? 'grammar' : null}
+                onLineShown={setDailyLine}
+                onCasualLineShown={setCasualLine}
+                onReplayVoice={onReplayVoice}
               />
             : <>
           <div className="love-dialog-toolbar">
@@ -281,7 +305,7 @@ export default function LoveNpcDialog({
                 type="button"
                 className="love-voice-replay"
                 disabled={!voiceLine}
-                onClick={() => { if (voiceLine) playLoveVoice(npc.id, voiceLine.id, voiceLine.text); }}
+                onClick={() => onReplayVoice()}
               >
                 <GameIcon name="sound" size={13} /> {t('重聽語音')}
               </button>

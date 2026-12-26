@@ -461,23 +461,96 @@
   font-weight: 700;
 }
 .love-talk-counter.is-empty { background: #eee2e6; color: #8b737c; }
-.love-test-reset {
-  padding: 3px 8px;
+/* === 除錯工具：好感等級直達／次數與事件重置 === */
+.love-debug { position: relative; display: inline-flex; }
+.love-debug-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
   border: 1px dashed #d9a3b2;
   border-radius: 999px;
   background: transparent;
   color: #8a5a68;
   font-size: 10px;
+  font-weight: 700;
   cursor: pointer;
 }
-.love-test-reset:hover { background: #fff0f5; }
+.love-debug-toggle:hover,
+.love-debug-toggle.active { border-color: #e28ba3; background: #fff0f5; color: #a83e5b; }
+.love-debug-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 12;
+  display: grid;
+  gap: 6px;
+  width: 208px;
+  max-width: 78vw;
+  padding: 10px 11px;
+  border: 1px solid #e6bcc8;
+  border-radius: 14px;
+  background: #fffaf6;
+  box-shadow: 0 10px 26px rgba(96, 44, 60, .18);
+  text-align: left;
+}
+.love-debug-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0;
+  color: #8a3f58;
+  font-size: 11px;
+  font-weight: 800;
+}
+.love-debug-title small { color: #b4798a; font-size: 9px; font-weight: 700; }
+.love-debug-levels { display: flex; gap: 4px; }
+.love-debug-level {
+  flex: 1;
+  padding: 4px 0;
+  border: 1px solid #e2a8b8;
+  border-radius: 8px;
+  background: #fff;
+  color: #7c4054;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.love-debug-level.active { border-color: #ff6f97; background: #ffe3ec; color: #b02b52; box-shadow: inset 0 0 0 1px #ff9dbc; }
+.love-debug-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 1px solid #e2a8b8;
+  border-radius: 9px;
+  background: #fff;
+  color: #7c4054;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.love-debug-action:hover { background: #fff0f5; }
+.love-debug-action.is-danger { border-color: #d9809a; background: #ffeef3; color: #a01f45; }
+.love-debug-note { margin: 0; color: #a4798a; font-size: 9px; line-height: 1.5; }
 
 .love-dialog.is-night .love-affection-bar { border-color: #6f7fae; background: rgba(18, 26, 46, .55); }
 .love-dialog.is-night .love-affection-level,
 .love-dialog.is-night .love-affection-bar b { color: #ffc4d8; }
 .love-dialog.is-night .love-affection-meter { background: #3a4468; }
 .love-dialog.is-night .love-talk-counter { background: #33436e; color: #ffd6e4; }
-.love-dialog.is-night .love-test-reset { border-color: #7f8fc0; color: #c9d6ff; }
+.love-dialog.is-night .love-debug-toggle { border-color: #7f8fc0; color: #c9d6ff; }
+.love-dialog.is-night .love-debug-toggle:hover,
+.love-dialog.is-night .love-debug-toggle.active { background: #1a2340; color: #ffd6e4; }
+.love-dialog.is-night .love-debug-popover { border-color: #4d5c8c; background: #161f38; box-shadow: 0 10px 26px rgba(0, 0, 0, .45); }
+.love-dialog.is-night .love-debug-title { color: #ffc4d8; }
+.love-dialog.is-night .love-debug-title small { color: #b9c6ea; }
+.love-dialog.is-night .love-debug-level,
+.love-dialog.is-night .love-debug-action { border-color: #7f8fc0; background: #1a2340; color: #ffd6e4; }
+.love-dialog.is-night .love-debug-level.active { border-color: #ff9dbc; background: #3c2a52; }
+.love-dialog.is-night .love-debug-action.is-danger { border-color: #d9809a; background: #3a1e2c; }
+.love-dialog.is-night .love-debug-note { color: #9fb0d8; }
 
 /* === 表情立繪切換 === */
 .love-portrait-img { animation: love-portrait-fade .32s ease; }

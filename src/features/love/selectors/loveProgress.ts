@@ -17,6 +17,7 @@ import {
   type LoveNpcState,
   type LoveSaveState,
 } from '../types';
+import { LOVE_DEBUG_AFFECTION_BY_LEVEL } from '../constants';
 
 export function clampLoveAffection(value: number): number {
   if (!Number.isFinite(value)) return 0;
@@ -76,6 +77,54 @@ export function withLoveAffection(state: LoveSaveState, npcId: LoveNpcId, delta:
     npcs: {
       ...state.npcs,
       [npcId]: { ...npc, affection, level: loveAffectionLevel(affection) },
+    },
+  };
+}
+
+/**
+ * 除錯用：把指定角色直接跳到某個親密度等級。
+ *
+ * 只覆寫好感度與等級，送禮紀錄、今日次數與已看事件全部保留，
+ * 讓開發者能安心來回切換 Lv.1～Lv.5 驗收各層台詞。
+ */
+export function withLoveAffectionLevel(
+  state: LoveSaveState,
+  npcId: LoveNpcId,
+  level: LoveIntimacyLevel,
+): LoveSaveState {
+  const npc = state.npcs[npcId];
+  if (!npc) return state;
+  const affection = clampLoveAffection(LOVE_DEBUG_AFFECTION_BY_LEVEL[level] ?? 0);
+  return {
+    ...state,
+    npcs: {
+      ...state.npcs,
+      [npcId]: { ...npc, affection, level: loveAffectionLevel(affection) },
+    },
+  };
+}
+
+/**
+ * 除錯用：把單一角色歸零重測。
+ *
+ * 好感度歸零、今日對話次數回到 3/3、清空心動事件與日常輪替紀錄；
+ * 送禮紀錄與「已見過面」狀態保留，才不用重跑初次見面就能重看 1～5 心劇情。
+ */
+export function withLoveNpcProgressReset(state: LoveSaveState, npcId: LoveNpcId): LoveSaveState {
+  const npc = state.npcs[npcId];
+  if (!npc) return state;
+  return {
+    ...state,
+    npcs: {
+      ...state.npcs,
+      [npcId]: {
+        ...npc,
+        affection: 0,
+        level: 1,
+        talksUsedToday: 0,
+        viewedHeartEventIds: [],
+        recentDailyChatIds: [],
+      },
     },
   };
 }

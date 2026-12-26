@@ -36,6 +36,8 @@ function makeStore(): LoveIslandStore {
     drawOmikuji: () => null,
     resetDailyTalks: () => {},
     resetAll: () => {},
+    setAffectionLevel: () => {},
+    resetNpcProgress: () => {},
   };
 }
 
@@ -177,6 +179,28 @@ describe('純閒聊模式（每日 3 次好感對話用完後）', () => {
     expect(html).toContain('換個話題');
     expect(html).toContain('/images/love/haru_normal.png');
     expect(html).not.toContain('今日對話次數已用完');
+  });
+
+  it('純閒聊分頁的「重聽語音」與除錯工具都會出現在對話框上', () => {
+    const npc = LOVE_NPC_BY_ID.get('haru');
+    expect(npc).toBeTruthy();
+    const html = renderToStaticMarkup(
+      React.createElement(LocaleProvider, null, React.createElement(LoveNpcDialog, {
+        npc: npc!,
+        night: false,
+        love: { ...makeStore(), remainingTalks: () => 0 },
+        gifts: buildLoveGiftList([]),
+        playerProfile: createLovePlayerProfile('コウイチ', 'くん'),
+        onClose: () => {},
+        onMistake: () => {},
+      })),
+    );
+    expect(html).toContain('純閒聊・無限');
+    expect(html).toContain('重聽語音');
+    expect(html).toContain('除錯工具');
+    expect(html).toContain('love-debug-toggle');
+    // 舊的「測試重置次數」按鈕已被除錯工具氣泡面板取代。
+    expect(html).not.toContain('測試重置次數');
   });
 
   it('還有剩餘次數時維持原本的三選一好感互動', () => {
