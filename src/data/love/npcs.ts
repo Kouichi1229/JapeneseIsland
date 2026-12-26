@@ -53,8 +53,9 @@ export const LOVE_NPCS: LoveNpcSpec[] = [
     role: '咖啡餐車店長',
     zone: 'coast',
     schedule: 'day',
-    position: [-43, 18],
-    rotation: 0.7,
+    // 站在咖啡餐車窗口正前方、面向木棧道；與車體保持 1.6m 淨空。
+    position: [-43.705, 17.623],
+    rotation: Math.PI / 2,
     palette: { primary: '#f4d6bd', accent: '#b56f4c', hair: '#5a3a2a' },
     tagline: '海風咖啡廳的溫柔店長，總記得你喜歡的甜度。',
     lineKanji: 'いらっしゃいませ。今日はミルクティーラテ、いかがですか？',

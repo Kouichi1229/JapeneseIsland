@@ -54,6 +54,8 @@ export type LoveTeleportRequest = {
   z: number;
   label: string;
   key: number;
+  /** 傳送落地後的角色面向（弧度）；undefined 保留原本面向。 */
+  yaw?: number;
   /** 心動劇場傳送：腳底改用 getLoveGroundHeight + LOVE_CUTSCENE_GROUND_OFFSET 貼地。 */
   cutscene?: boolean;
 } | null;
@@ -228,6 +230,14 @@ export default function LoveIslandScene({
     onPlayerPosition,
   });
 
+  // 雷達傳送可指定面向： Haru 面前回頭看 Haru、舞台前正面對 Reina。
+  // 固定面向會保留到玩家開始移動為止，站著時不會被待機擺頭蓋掉。
+  const teleportFacing = useRef<number | null>(null);
+  useEffect(() => {
+    teleportFacing.current = teleportRequest?.yaw ?? null;
+    if (teleportRequest?.yaw !== undefined) direction.current = teleportRequest.yaw;
+  }, [teleportRequest, direction]);
+
   const groundClick = useCallback((event: { point: THREE.Vector3; stopPropagation: () => void }) => {
     if (modalOpen || viewMode === 'god') return;
     event.stopPropagation();
@@ -283,6 +293,6 @@ export default function LoveIslandScene({
     {!theaterStage && singerSpec && <LoveStageSinger npc={singerSpec} night={night} playerRef={actor} npcPositionsRef={npcPositionsRef}
       affectionLevel={npcLevels[singerSpec.id] ?? 1} playerProfile={playerProfile} />}
     {heartCutscene && <LoveCutsceneCamera target={heartCutscene} player={actor} direction={direction} moving={moving} portrait={portrait} />}
-    <LovePlayerActor actor={actor} moving={moving} direction={direction} appearance={appearance} cutsceneFacing={Boolean(heartCutscene)} cheering={cheering} sitting={Boolean(sittingSpot)} />
+    <LovePlayerActor actor={actor} moving={moving} direction={direction} appearance={appearance} cutsceneFacing={Boolean(heartCutscene)} cheering={cheering} sitting={Boolean(sittingSpot)} facingOverride={teleportFacing} />
   </>;
 }

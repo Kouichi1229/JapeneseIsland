@@ -71,18 +71,22 @@ describe('長椅入座座標：髖部剛好落在椅面，不浮空也不穿椅�
 });
 
 describe('坐姿由獨立幾何部件旋轉呈現', () => {
-  it('站起與坐下共用 pose="sit"：雙腿前轉 90°、手臂前傾 0.35', () => {
+  it('站起與坐下共用 pose="sit"：大腿前轉 90°、膝蓋再彎折 90°、手臂前傾 0.35', () => {
     const model = read('src/components/world/CharacterModel.tsx');
-    assert.match(model, /targetX = -Math\.PI \/ 2;/);
-    assert.match(model, /targetZ = limb\.side \* 0\.05;/);
-    assert.match(model, /targetX = -0\.35;/);
+    const body = read('src/components/world/character/ChibiBody.tsx');
+    assert.match(body, /targetX = -Math\.PI \/ 2;/);
+    assert.match(body, /targetZ = limb\.side \* 0\.05;/);
+    assert.match(body, /kneeTargetX = Math\.PI \/ 2;/);
+    assert.match(body, /limb\.knee\.rotation\.x/);
+    assert.match(body, /targetX = -0\.35;/);
     assert.match(model, /const targetY = \(pose === 'sit' \? -0\.3 : 0\)/);
   });
 
   it('玩家小人偶在入座時套用坐姿並固定面向長椅前方', () => {
     const actor = read('src/components/world/love/LovePlayerActor.tsx');
     assert.match(actor, /pose=\{sitting \? 'sit' : 'none'\}/);
-    assert.match(actor, /moving\.current \|\| cutsceneFacing \|\| sitting \? direction\.current/);
+    assert.match(actor, /moving\.current \|\| cutsceneFacing \|\| sitting \|\| forcedFacing/);
+    assert.match(actor, /facingOverride/);
   });
 
   it('方向鍵／WASD／點擊地面都會先起身（walker 監聽 onStandUp）', () => {

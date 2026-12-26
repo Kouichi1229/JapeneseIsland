@@ -29,7 +29,7 @@ const WALKABLE_SAND_MAX_X = LOVE_COAST.boardwalkOuterX;
 
 /** Haru 的巡邏區（咖啡屋台前方沙灘）與海邊長椅、海岸線周邊的取樣座標。 */
 const BEACH_SAMPLES: [string, number, number][] = [
-  ["Haru 站位", -43, 18],
+  ["Haru 站位", -43.705, 17.623],
   ["咖啡餐車前方", -44, 16],
   ["Haru 約會站位", -44, 24],
   ["Haru 約會玩家站位", -44, 25.9],
@@ -144,7 +144,9 @@ describe("六位 NPC 的貼地高度", () => {
   });
 
   it("Haru 在沙灘巡邏範圍內每一步都踩在沙面上，不會走進海裡", () => {
-    const [homeX, homeZ] = [-43, 18];
+    const haru = LOVE_NPCS.find((npc) => npc.id === "haru");
+    assert.ok(haru, "缺少 Haru 角色資料");
+    const [homeX, homeZ] = haru!.position;
     let walkable = 0;
     for (let index = 0; index < 24; index += 1) {
       const angle = (index / 24) * Math.PI * 2;

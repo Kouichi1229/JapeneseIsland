@@ -114,7 +114,7 @@ describe('心動劇場貼地實作：NPC 與玩家共用 getLoveGroundHeight + �
     assert.match(SCENE, /groundOffset: LOVE_CUTSCENE_GROUND_OFFSET/);
     assert.match(SCENE, /import \{ LOVE_CUTSCENE_GROUND_OFFSET \} from '\.\.\/\.\.\/\.\.\/features\/love\/constants'/);
     assert.match(CAMERA, /loveCutsceneGroundY\(x, z, getLoveGroundHeight\)/);
-    assert.match(SANDBOX, /handleTeleport\(x, z, label, true\)/);
+    assert.match(SANDBOX, /handleTeleport\(x, z, label, undefined, true\)/);
   });
 
   it('貼地偏移只作用於劇場傳送，一般瞬移仍精準踩在地面', () => {

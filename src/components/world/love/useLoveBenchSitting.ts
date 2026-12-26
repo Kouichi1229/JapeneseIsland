@@ -5,11 +5,12 @@
  *
  * 座標換算在 `features/love/engine/loveBench`；本 hook 只把結果寫進場景的
  * actor 與跟隨鏡頭，並回傳給 walker 的 `sitting`／`sittingYaw`。
+ * 起身時沿長椅正前方退出 1.2m，角色不會站起來後仍卡在長椅碰撞箱內。
  */
 import { useCallback, useEffect, useState, type MutableRefObject } from 'react';
 import * as THREE from 'three';
-import { LOVE_BENCH_SPOT_BY_ID } from '../../../data/love/benchSpots';
-import { loveBenchSeat } from '../../../features/love/engine/loveBench';
+import { LOVE_BENCH_SPOT_BY_ID, type LoveBenchSpot } from '../../../data/love/benchSpots';
+import { loveBenchExit, loveBenchSeat } from '../../../features/love/engine/loveBench';
 import { playUiClick } from '../../../utils/soundEffects';
 import { getLoveGroundHeight } from './loveLayout';
 
@@ -38,18 +39,28 @@ export function useLoveBenchSitting({
   const [sittingSpot, setSittingSpot] = useState<string | null>(null);
   const seatingYaw = sittingSpot ? LOVE_BENCH_SPOT_BY_ID.get(sittingSpot)?.rotation ?? null : null;
 
+  const leaveSeat = useCallback((spot: LoveBenchSpot) => {
+    const exit = loveBenchExit(spot);
+    const y = getLoveGroundHeight(exit.x, exit.z);
+    actor.current.set(exit.x, y, exit.z);
+    followTarget.current.set(exit.x, y + 1.0, exit.z);
+  }, [actor, followTarget]);
+
   const standUp = useCallback(() => {
+    const spot = sittingSpot ? LOVE_BENCH_SPOT_BY_ID.get(sittingSpot) : null;
+    if (spot) leaveSeat(spot);
+    else actor.current.y = getLoveGroundHeight(actor.current.x, actor.current.z);
     setSittingSpot(null);
-    actor.current.y = getLoveGroundHeight(actor.current.x, actor.current.z);
-  }, [actor]);
+  }, [sittingSpot, leaveSeat, actor]);
 
   const activateBench = useCallback((spotId: string) => {
     playUiClick();
-    setSittingSpot((current) => {
-      if (current === spotId) return null;
-      return LOVE_BENCH_SPOT_BY_ID.has(spotId) ? spotId : current;
-    });
-  }, []);
+    if (sittingSpot === spotId) {
+      standUp();
+      return;
+    }
+    if (LOVE_BENCH_SPOT_BY_ID.has(spotId)) setSittingSpot(spotId);
+  }, [sittingSpot, standUp]);
 
   // 入座：把 actor 對齊椅面、面向長椅前方，並清掉尚未走完的點擊路徑。
   useEffect(() => {

@@ -2,6 +2,7 @@
 
 import { GameIcon } from '../../ui/GameIcons';
 import { LOVE_LANDMARKS } from './loveLayout';
+import { loveNpcTeleportTarget } from '../../../features/love/engine/loveTeleportTargets';
 import { LOVE_ZONE_BY_ID } from '../../../data/love/island';
 import { LOVE_NPCS, type LoveNpcSchedule } from '../../../data/love/npcs';
 import { useI18n } from '../../../i18n';
@@ -10,7 +11,7 @@ type LoveNpcRadarProps = {
   night: boolean;
   schedule: LoveNpcSchedule;
   playerPosition: { x: number; z: number };
-  onTeleport: (x: number, z: number, label: string) => void;
+  onTeleport: (x: number, z: number, label: string, yaw?: number) => void;
   onClose: () => void;
 };
 
@@ -33,11 +34,12 @@ export default function LoveNpcRadar({ night, schedule, playerPosition, onTelepo
               const zone = LOVE_ZONE_BY_ID.get(npc.zone);
               const active = npc.schedule === schedule;
               const distance = Math.hypot(playerPosition.x - npc.position[0], playerPosition.z - npc.position[1]);
+              const target = loveNpcTeleportTarget(npc.id);
               return <button
                 key={npc.id}
                 type="button"
                 className={`love-radar-row ${active ? 'active' : 'sleeping'}`}
-                onClick={() => onTeleport(npc.position[0], npc.position[1] - 2.2, npc.name)}
+                onClick={() => target && onTeleport(target.x, target.z, npc.name, target.yaw)}
               >
                 <span className="love-radar-dot" style={{ background: npc.palette.accent }} />
                 <span className="love-radar-main">
@@ -60,7 +62,7 @@ export default function LoveNpcRadar({ night, schedule, playerPosition, onTelepo
               key={landmark.id}
               type="button"
               className="love-radar-landmark"
-              onClick={() => onTeleport(landmark.x, landmark.z, t(landmark.name))}
+              onClick={() => onTeleport(landmark.x, landmark.z, t(landmark.name), landmark.yaw)}
             >
               <GameIcon name="bolt" size={13} /> {t(landmark.name)}
             </button>)}

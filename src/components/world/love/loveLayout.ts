@@ -7,6 +7,7 @@
  */
 import { LOVE_NPC_BY_ID, type LoveNpcSpec } from '../../../data/love/npcs';
 import { loveDateStaging } from '../../../features/love/selectors/loveDateSpotStaging';
+import { LOVE_STAGE_FRONT_TARGET } from '../../../features/love/engine/loveTeleportTargets';
 import { isLoveBlocked } from '../../../features/love/selectors/loveCollision';
 import { getLoveGroundHeight } from '../../../features/love/selectors/loveTerrainHeights';
 import type { LoveNpcId } from '../../../features/love/types';
@@ -86,17 +87,19 @@ export function loveCutscenePlacement(npcId: LoveNpcId) {
   return staging;
 }
 
+export type LoveLandmark = { id: string; name: string; x: number; z: number; yaw?: number };
+
 /** 碼頭末端與五個區塊的傳送點；雷達面板與測試會共用。 */
-export const LOVE_LANDMARKS = [
+export const LOVE_LANDMARKS: readonly LoveLandmark[] = [
   { id: 'dock', name: '心動廣場噴水池', x: 0, z: 40.2 },
   { id: 'dock-end', name: '木棧道碼頭末端', x: 0, z: LOVE_DOCK_END_Z },
   { id: 'coast', name: '海風露天咖啡廳', x: -41, z: 15 },
   { id: 'shrine', name: '結緣神社本殿', x: 0, z: -30 },
   { id: 'market', name: '運河祭典街', x: 43, z: 12 },
-  { id: 'stage', name: '星光舞台', x: 38, z: -27 },
-] as const;
+  { id: 'stage', name: '星光舞台', x: LOVE_STAGE_FRONT_TARGET.x, z: LOVE_STAGE_FRONT_TARGET.z, yaw: LOVE_STAGE_FRONT_TARGET.yaw },
+];
 
-export function loveTeleportPoint(id: string): { x: number; z: number } | null {
+export function loveTeleportPoint(id: string): { x: number; z: number; yaw?: number } | null {
   const landmark = LOVE_LANDMARKS.find((entry) => entry.id === id);
-  return landmark ? { x: landmark.x, z: landmark.z } : null;
+  return landmark ? { x: landmark.x, z: landmark.z, yaw: landmark.yaw } : null;
 }
