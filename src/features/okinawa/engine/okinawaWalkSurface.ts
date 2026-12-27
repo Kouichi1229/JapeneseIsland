@@ -1,11 +1,12 @@
 /**
  * 沖繩旅行島五大觀光沙盒區的地形高度與碰撞（純計算）。
  *
- * 可站立高度由四塊立體地形組成：
- * 1. 瀨長島・展望海角的純白階梯露台（逐階台階＋頂端平台）。
+ * 可站立高度由五塊立體地形組成：
+ * 1. 瀬長島藍白希臘風階梯露台聚落（三層露台＋石階＋山頂木棧台）。
  * 2. 首里古街的石疊緩坡丘陵（南坡上升、平台、北坡下降）。
- * 3. 竹富島跨海弧形木橋（中段抬高的弧線）。
- * 4. ゆいレール三座高架月台（2m 踏面＋8 階登車階梯，見 `okinawaYuiRailPlatform`）。
+ * 3. 首里城正殿與門前三階（可走進大廳參觀御差床）。
+ * 4. 竹富島跨海弧形木橋（中段抬高的弧線）。
+ * 5. ゆいレール三座高架月台（2m 踏面＋8 階登車階梯，見 `okinawaYuiRailPlatform`）。
  *
  * 可走邊界是「主島圓盤 ∪ 星砂沙洲 ∪ 跨海木橋」，建築外牆與露台側面另有碰撞箱；
  * 本檔禁止引入 three／React／瀏覽器 API。
@@ -20,6 +21,8 @@ import {
   OKINAWA_TERRACE_ZONE,
 } from './okinawaWorldLayout';
 import { railPlatformHeightAt } from './okinawaYuiRailPlatform';
+import { senagaClusterHeightAt } from './okinawaSenagaTerrace';
+import { shuriCastleHeightAt } from './okinawaShuriCastle';
 
 export { OKINAWA_SANDBOX_RADIUS, OKINAWA_SHURI_HILL, OKINAWA_TAKETOMI_BRIDGE, OKINAWA_TAKETOMI_ISLET, OKINAWA_TERRACE_ZONE };
 
@@ -141,8 +144,9 @@ export function taketomiBridgeHeightAt(x: number, z: number): number {
 export function okinawaHeightAt(x: number, z: number): number {
   return Math.max(
     OKINAWA_GROUND_Y,
-    senagaZoneHeightAt(x, z),
+    senagaClusterHeightAt(x, z),
     shuriHillHeightAt(x, z),
+    shuriCastleHeightAt(x, z),
     taketomiBridgeHeightAt(x, z),
     railPlatformHeightAt(x, z),
   );
@@ -165,23 +169,6 @@ export function isOkinawaBlocked(x: number, z: number, radius = OKINAWA_ACTOR_RA
   ));
 }
 
-function insideTerraceFootprint(local: { x: number; z: number }): boolean {
-  return Math.abs(local.x - SENAGA_TERRACE.x) <= SENAGA_TERRACE.halfWidth
-    && local.z <= SENAGA_TERRACE.z
-    && local.z >= SENAGA_TERRACE.z - SENAGA_TERRACE_TOTAL_DEPTH;
-}
-
-/**
- * 白色露台的側面與後方是欄杆：只能從正面階梯走上高台。
- * 從側面或後方切入台階一律擋下，避免角色穿牆瞬移上平台。
- */
-function terraceSideBlocked(fromX: number, fromZ: number, toX: number, toZ: number): boolean {
-  const from = senagaTerraceLocalPoint(fromX, fromZ);
-  const to = senagaTerraceLocalPoint(toX, toZ);
-  if (!insideTerraceFootprint(to) || insideTerraceFootprint(from)) return false;
-  return from.z <= SENAGA_TERRACE.z;
-}
-
 export interface OkinawaWalkFilter {
   /** 自訂可走邊界（分區地圖用）；預設整個沙盒。 */
   walkable?: (x: number, z: number) => boolean;
@@ -200,7 +187,6 @@ function attemptStep(
   const blocked = filter?.blocked ?? isOkinawaBlocked;
   if (!walkable(toX, toZ)) return null;
   if (blocked(toX, toZ, OKINAWA_ACTOR_RADIUS)) return null;
-  if (terraceSideBlocked(fromX, fromZ, toX, toZ)) return null;
   const climb = okinawaHeightAt(toX, toZ) - okinawaHeightAt(fromX, fromZ);
   if (Math.abs(climb) > OKINAWA_MAX_STEP_RISE) return null;
   return { x: toX, z: toZ };
@@ -210,7 +196,7 @@ function attemptStep(
  * 把一次位移套用到五大觀光區的地形上。
  *
  * 被擋住時依序退回單軸位移，讓角色能沿著外牆、護欄與丘陵邊坡滑行；
- * 因此上露台只能走正面階梯，過海只能走木橋。
+ * 因此上露台只能走正面石階，過海只能走木橋，進正殿只能走敞開的大門。
  * `filter` 供分區地圖替換可走邊界與碰撞箱，預設維持整座沙盒。
  */
 export function resolveOkinawaWalk(

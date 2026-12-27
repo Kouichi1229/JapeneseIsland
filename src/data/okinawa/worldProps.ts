@@ -4,6 +4,20 @@
  * 3D 場景與 `features/okinawa/engine/` 的碰撞判定共用同一組數字，
  * 因此建築外牆、門墩與街景道具的位置永遠不會走位。
  */
+import {
+  KOKUSAI_ARCADE,
+  KOKUSAI_ARCH,
+  KOKUSAI_BOLLARDS,
+  KOKUSAI_PALMS,
+  KOKUSAI_PLANTERS,
+  KOKUSAI_SHOP_BOXES,
+  KOKUSAI_SHOP_FRONT_X,
+  KOKUSAI_SHOPS,
+  KOKUSAI_STREET_SIGNS,
+  KOKUSAI_UTILITY_POLES,
+} from './kokusaiDori';
+import { SHURI_CASTLE_WALL_BOXES, SHURI_CASTLE_RAMPARTS } from './shuriCastle';
+import { SENAGA_CLUSTER_SHOP_BOXES } from './senagaTerrace';
 
 export interface OkinawaObstacleBox {
   id: string;
@@ -43,16 +57,8 @@ export function obstacleBox(
 const NAHA_TERMINAL = { x: 8.6, z: 17.4 };
 const NAHA_SHISA_GATE = { x: 0, z: 16.5 };
 const NAHA_CUSTOMS_BOOTH = { x: -3.0, z: 16.5 };
-const NAHA_BUS_STOP = { x: 2.6, z: 12.0 };
+const NAHA_BUS_STOP = { x: 2.6, z: 11.2 };
 const NAHA_DEPARTURE = { x: -8.6, z: 17.4 };
-
-const KOKUSAI_ARCH = { x: 0, z: 8.6 };
-const KOKUSAI_SOBA = { x: -3.0, z: 7.2 };
-const KOKUSAI_SOUVENIR = { x: -7.2, z: 0.4 };
-const KOKUSAI_KONBINI = { x: 9.4, z: 2.2 };
-const KOKUSAI_VENDING = { x: 4.4, z: 4.9 };
-const KOKUSAI_POLE_WEST = { x: -5.5, z: 5.0 };
-const KOKUSAI_POLE_EAST = { x: 5.5, z: 8.0 };
 
 const SHURI_MINSHUKU = { x: 13.9, z: -8.0 };
 const SHURI_TSUBOYA = { x: 5.6, z: -12.4 };
@@ -61,6 +67,12 @@ const TAKETOMI_CORAL_WEST = { x: -2.9, z: -29.6 };
 const TAKETOMI_CORAL_EAST = { x: 2.9, z: -29.6 };
 const TAKETOMI_BUFFALO = { x: 3.1, z: -33.6 };
 
+/** 商店街拱廊入口的兩根門柱（走進拱廊後由底牆擋住）。 */
+const KOKUSAI_ARCADE_POSTS = [-1, 1].map((side) => ({
+  x: KOKUSAI_SHOP_FRONT_X,
+  z: KOKUSAI_ARCADE.z + side * KOKUSAI_ARCADE.postInset,
+}));
+
 /** 建築外牆、門墩與大型街景道具的碰撞箱（角色不可穿越）。 */
 export const OKINAWA_OBSTACLE_BOXES: OkinawaObstacleBox[] = [
   obstacleBox('airport-terminal', NAHA_TERMINAL.x, NAHA_TERMINAL.z, 4.4, 6.2),
@@ -68,16 +80,30 @@ export const OKINAWA_OBSTACLE_BOXES: OkinawaObstacleBox[] = [
   obstacleBox('airport-customs-booth', NAHA_CUSTOMS_BOOTH.x, NAHA_CUSTOMS_BOOTH.z, 1.7, 0.9),
   obstacleBox('airport-shisa-west', NAHA_SHISA_GATE.x - 1.5, NAHA_SHISA_GATE.z, 0.7, 0.7),
   obstacleBox('airport-shisa-east', NAHA_SHISA_GATE.x + 1.5, NAHA_SHISA_GATE.z, 0.7, 0.7),
-  obstacleBox('kokusai-arch-west', KOKUSAI_ARCH.x - 3.1, KOKUSAI_ARCH.z, 0.6, 0.7),
-  obstacleBox('kokusai-arch-east', KOKUSAI_ARCH.x + 3.1, KOKUSAI_ARCH.z, 0.6, 0.7),
-  obstacleBox('kokusai-soba-stand', KOKUSAI_SOBA.x, KOKUSAI_SOBA.z, 2.6, 1.8),
-  obstacleBox('kokusai-souvenir-shop', KOKUSAI_SOUVENIR.x, KOKUSAI_SOUVENIR.z, 3.8, 3.0),
-  obstacleBox('kokusai-konbini', KOKUSAI_KONBINI.x, KOKUSAI_KONBINI.z, 3.4, 2.8),
-  obstacleBox('kokusai-vending', KOKUSAI_VENDING.x, KOKUSAI_VENDING.z, 0.9, 0.9),
-  obstacleBox('kokusai-pole-west', KOKUSAI_POLE_WEST.x, KOKUSAI_POLE_WEST.z, 0.5, 0.5),
-  obstacleBox('kokusai-pole-east', KOKUSAI_POLE_EAST.x, KOKUSAI_POLE_EAST.z, 0.5, 0.5),
+  obstacleBox('kokusai-arch-west', -KOKUSAI_ARCH.width / 2, KOKUSAI_ARCH.z, 0.6, 0.7),
+  obstacleBox('kokusai-arch-east', KOKUSAI_ARCH.width / 2, KOKUSAI_ARCH.z, 0.6, 0.7),
+  ...KOKUSAI_SHOP_BOXES.map((box) => ({ ...box })),
+  ...KOKUSAI_ARCADE_POSTS.map(({ x, z }, index) => obstacleBox(`kokusai-arcade-post-${index}`, x, z, 0.42, 0.42)),
+  obstacleBox('kokusai-arcade-back', KOKUSAI_SHOP_FRONT_X + 3.6, KOKUSAI_ARCADE.z, 0.5, KOKUSAI_ARCADE.width),
+  ...[-1, 1].map((side) => obstacleBox(
+    `kokusai-arcade-wall-${side}`,
+    KOKUSAI_SHOP_FRONT_X + 1.8,
+    KOKUSAI_ARCADE.z + side * KOKUSAI_ARCADE.width / 2,
+    3.6,
+    0.2,
+  )),
+  obstacleBox('kokusai-vending', KOKUSAI_SHOP_FRONT_X - 0.6, -4.0, 0.9, 0.9),
   obstacleBox('shuri-minshuku', SHURI_MINSHUKU.x, SHURI_MINSHUKU.z, 3.2, 3.0),
   obstacleBox('shuri-tsuboya-rack', SHURI_TSUBOYA.x, SHURI_TSUBOYA.z, 2.0, 1.8),
+  ...SHURI_CASTLE_WALL_BOXES.map((box) => ({ ...box })),
+  ...SHURI_CASTLE_RAMPARTS.map((box, index) => ({
+    id: `shuri-rampart-${index}`,
+    minX: box.minX,
+    maxX: box.maxX,
+    minZ: box.minZ,
+    maxZ: box.maxZ,
+  })),
+  ...SENAGA_CLUSTER_SHOP_BOXES.map((box) => ({ ...box })),
   obstacleBox('taketomi-coral-west', TAKETOMI_CORAL_WEST.x, TAKETOMI_CORAL_WEST.z, 2.0, 0.6),
   obstacleBox('taketomi-coral-east', TAKETOMI_CORAL_EAST.x, TAKETOMI_CORAL_EAST.z, 2.0, 0.6),
   obstacleBox('taketomi-buffalo-cart', TAKETOMI_BUFFALO.x, TAKETOMI_BUFFALO.z, 1.8, 1.6),
@@ -91,79 +117,80 @@ export const NAHA_AIRPORT_PROPS = {
   departure: { ...NAHA_DEPARTURE, scale: 1.25, rotation: Math.PI / 2 },
   customsBooth: { ...NAHA_CUSTOMS_BOOTH, rotation: Math.PI },
   hibiscus: [
-    { x: 2.2, z: 17.6 },
-    { x: -2.2, z: 18.4 },
-    { x: -5.4, z: 15.2 },
-    { x: 5.0, z: 18.8 },
+    { x: 2.2, z: 18.4 },
+    { x: -2.2, z: 19.2 },
+    { x: -6.4, z: 13.6 },
+    { x: 6.0, z: 20.2 },
+    { x: -11.0, z: 12.2 },
   ] as OkinawaProp2[],
   palms: [
-    { x: 11.4, z: 20.2 },
-    { x: -11.2, z: 14.6 },
+    { x: 11.8, z: 21.0 },
+    { x: -12.0, z: 14.0 },
+    { x: 12.6, z: 12.6 },
   ] as OkinawaProp2[],
   signs: [
-    { x: 6.0, z: 15.0, text: '那覇空港', color: '#2f6fb0' },
-    { x: -6.4, z: 18.6, text: '到着ロビー', color: '#3f86c9' },
+    { x: 6.2, z: 14.4, text: '那覇空港', color: '#2f6fb0' },
+    { x: -6.6, z: 19.2, text: '到着ロビー', color: '#3f86c9' },
   ] as OkinawaSignProp[],
 };
 
-/** Zone 2（中央大道）國際通＆牧志公設市場的道具座標。 */
+/** Zone 2（中央大道）国際通り商店街的道具座標。 */
 export const KOKUSAI_DORI_PROPS = {
-  arch: { ...KOKUSAI_ARCH, width: 7.0, height: 4.4 },
-  soba: { ...KOKUSAI_SOBA, rotation: 0.18, scale: 1.5 },
-  souvenir: { ...KOKUSAI_SOUVENIR, rotation: Math.PI / 2, scale: 1.5 },
-  konbini: { ...KOKUSAI_KONBINI, rotation: -Math.PI / 2, scale: 1.4 },
-  vending: [
-    { ...KOKUSAI_VENDING, rotation: -0.5 },
-    { x: 12.0, z: 5.4, rotation: -1.1 },
-  ],
-  utilityPoles: [KOKUSAI_POLE_WEST, KOKUSAI_POLE_EAST] as OkinawaProp2[],
-  palms: [
-    { x: -9.6, z: 6.6 },
-    { x: 9.8, z: -3.8 },
-  ] as OkinawaProp2[],
-  hibiscus: [
-    { x: -4.6, z: -2.6 },
-    { x: 3.2, z: 6.4 },
-    { x: 8.0, z: 6.2 },
-  ] as OkinawaProp2[],
-  signs: [
-    { x: 3.0, z: 5.6, text: '国際通り', color: '#d9532f' },
-    { x: -4.6, z: 5.4, text: '沖縄そば', color: '#9c3a2c' },
-    { x: 6.4, z: -6.4, text: '牧志市場', color: '#3f7d54' },
-  ] as OkinawaSignProp[],
+  arch: { x: 0, z: KOKUSAI_ARCH.z, width: KOKUSAI_ARCH.width, height: KOKUSAI_ARCH.height },
+  arcade: { ...KOKUSAI_ARCADE },
+  shops: KOKUSAI_SHOPS,
+  bollards: KOKUSAI_BOLLARDS,
+  palms: KOKUSAI_PALMS,
+  planters: KOKUSAI_PLANTERS,
+  utilityPoles: KOKUSAI_UTILITY_POLES as OkinawaProp2[],
+  signs: KOKUSAI_STREET_SIGNS,
 };
 
-/** Zone 3（東丘高地）首里紅瓦古街＆壺屋陶藝巷的道具座標（山丘高度見引擎）。 */
+/** Zone 3（東丘高地）首里古街＆壺屋陶藝巷的道具座標（山丘高度見引擎）。 */
 export const SHURI_STREET_PROPS = {
   minshuku: { ...SHURI_MINSHUKU, y: 1.0, scale: 1.42, rotation: Math.PI * 0.92 },
   tsuboya: { ...SHURI_TSUBOYA, rotation: 0.42, scale: 1.6 },
   palms: [
-    { x: 8.6, z: -6.6 },
-    { x: 15.0, z: -3.4 },
+    { x: 8.5, z: -4.6 },
+    { x: 15.4, z: -4.0 },
     { x: 6.4, z: -9.0 },
+    { x: 8.6, z: -14.4 },
+    { x: 16.8, z: -13.2 },
+    { x: 8.6, z: -22.6 },
+    { x: 16.4, z: -29.6 },
   ] as OkinawaProp2[],
   hibiscus: [
-    { x: 9.6, z: -10.6 },
-    { x: 13.6, z: -11.4 },
-    { x: 7.0, z: -16.0 },
+    { x: 9.6, z: -11.6 },
+    { x: 13.6, z: -12.2 },
+    { x: 7.0, z: -16.2 },
+    { x: 16.2, z: -18.6 },
+    { x: 8.2, z: -18.4 },
   ] as OkinawaProp2[],
   signs: [
-    { x: 9.0, z: -13.0, text: 'やちむん', color: '#e09f3e' },
-    { x: 15.6, z: -10.6, text: '首里城公園', color: '#b3402a' },
+    { x: 6.2, z: -14.6, text: '金城町石畳道', color: '#e09f3e' },
+    { x: 15.6, z: -12.0, text: '首里城公園', color: '#b3402a' },
+    { x: 6.2, z: -9.4, text: 'やちむん', color: '#b07d1c' },
   ] as OkinawaSignProp[],
 };
 
-/** Zone 4（西南海岸）瀨長島露台周邊的造景（露台本體由引擎常數組裝）。 */
+/** Zone 4（西南海岸）瀬長島露台周邊的造景（露台本體由資料與引擎常數組裝）。 */
 export const SENAGA_PROPS = {
   palms: [
-    { x: -8.6, z: 11.6 },
-    { x: -19.0, z: 6.0 },
+    { x: -19.6, z: 13.8 },
+    { x: -8.4, z: 14.2 },
+    { x: -8.0, z: 6.0 },
+    { x: -20.0, z: 2.4 },
   ] as OkinawaProp2[],
   hibiscus: [
-    { x: -10.8, z: 2.6 },
-    { x: -18.2, z: 3.2 },
+    { x: -19.2, z: 10.8 },
+    { x: -8.6, z: 10.4 },
+    { x: -19.4, z: 5.0 },
+    { x: -8.8, z: 1.0 },
   ] as OkinawaProp2[],
-  signs: [{ x: -10.6, z: 6.2, text: '瀬長島', color: '#2f9fb5' }] as OkinawaSignProp[],
+  signs: [
+    { x: -14.0, z: 16.2, text: '瀬長島 ウミカジテラス', color: '#2f9fb5' },
+    { x: -14.0, z: 12.0, text: '青の洞窟 Gelato', color: '#1f6fb2' },
+  ] as OkinawaSignProp[],
 };
 
 /** Zone 5（北岬秘境）竹富島星砂海灘的造景（橋與沙洲尺寸見引擎常數）。 */
@@ -185,24 +212,37 @@ export const TAKETOMI_PROPS = {
   signs: [{ x: -2.4, z: -27.6, text: '星砂の浜', color: '#e0a33a' }] as OkinawaSignProp[],
 };
 
-/** 需要與 NPC 保持 1.0 以上中心距離的裝飾物（測試守門用）。 */
+/** 需要與 NPC 保持 1.0 以上中心距離的店面與地標（測試守門用）。 */
 export const OKINAWA_NPC_OBSTACLES: { id: string; position: [number, number] }[] = [
   { id: 'entrance-shisa-gate', position: [NAHA_SHISA_GATE.x, NAHA_SHISA_GATE.z] },
   { id: 'entrance-shisa-west', position: [NAHA_SHISA_GATE.x - 1.5, NAHA_SHISA_GATE.z] },
   { id: 'entrance-shisa-east', position: [NAHA_SHISA_GATE.x + 1.5, NAHA_SHISA_GATE.z] },
   { id: 'airport-terminal', position: [NAHA_TERMINAL.x, NAHA_TERMINAL.z] },
+  { id: 'airport-customs-booth', position: [NAHA_CUSTOMS_BOOTH.x, NAHA_CUSTOMS_BOOTH.z] },
   { id: 'airport-bus-stop', position: [NAHA_BUS_STOP.x, NAHA_BUS_STOP.z] },
   { id: 'airport-departure', position: [NAHA_DEPARTURE.x, NAHA_DEPARTURE.z] },
-  { id: 'kokusai-arch', position: [KOKUSAI_ARCH.x, KOKUSAI_ARCH.z] },
-  { id: 'kokusai-soba-stand', position: [KOKUSAI_SOBA.x, KOKUSAI_SOBA.z] },
-  { id: 'kokusai-souvenir-shop', position: [KOKUSAI_SOUVENIR.x, KOKUSAI_SOUVENIR.z] },
-  { id: 'kokusai-konbini', position: [KOKUSAI_KONBINI.x, KOKUSAI_KONBINI.z] },
-  { id: 'kokusai-vending', position: [KOKUSAI_VENDING.x, KOKUSAI_VENDING.z] },
+  { id: 'kokusai-arch-west', position: [-KOKUSAI_ARCH.width / 2, KOKUSAI_ARCH.z] },
+  { id: 'kokusai-arch-east', position: [KOKUSAI_ARCH.width / 2, KOKUSAI_ARCH.z] },
+  ...KOKUSAI_SHOPS.map((shop) => ({
+    id: `kokusai-shop-${shop.id}`,
+    position: [shop.side * KOKUSAI_SHOP_FRONT_X, shop.z] as [number, number],
+  })),
+  ...KOKUSAI_ARCADE_POSTS.map(({ x, z }, index) => ({
+    id: `kokusai-arcade-post-${index}`,
+    position: [x, z] as [number, number],
+  })),
   { id: 'shuri-minshuku', position: [SHURI_MINSHUKU.x, SHURI_MINSHUKU.z] },
   { id: 'shuri-tsuboya-rack', position: [SHURI_TSUBOYA.x, SHURI_TSUBOYA.z] },
+  { id: 'shuri-gate', position: [12.0, -16.0] },
+  { id: 'shuri-inner-gate', position: [12.0, -19.8] },
+  { id: 'shuri-hall-entrance', position: [12.0, -24.2] },
+  ...SENAGA_CLUSTER_SHOP_BOXES.map((box) => ({
+    id: box.id,
+    position: [(box.minX + box.maxX) / 2, (box.minZ + box.maxZ) / 2] as [number, number],
+  })),
+  { id: 'senaga-terrace', position: [-14.0, 13.0] },
   { id: 'taketomi-beach', position: [0, -30.0] },
   { id: 'taketomi-coral-wall-west', position: [TAKETOMI_CORAL_WEST.x, TAKETOMI_CORAL_WEST.z] },
   { id: 'taketomi-coral-wall-east', position: [TAKETOMI_CORAL_EAST.x, TAKETOMI_CORAL_EAST.z] },
   { id: 'taketomi-buffalo-cart', position: [TAKETOMI_BUFFALO.x, TAKETOMI_BUFFALO.z] },
-  { id: 'senaga-terrace', position: [-14.0, 10.2] },
 ];

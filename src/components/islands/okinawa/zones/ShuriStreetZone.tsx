@@ -7,8 +7,14 @@ import { SignBoard } from '../okinawaStreetModels';
 import { SHURI_STREET_PROPS } from '../../../../data/okinawa/worldProps';
 import { OKINAWA_SHURI_HILL, shuriHillHeightAt } from '../../../../features/okinawa/engine/okinawaWalkSurface';
 import { OKINAWA_SHURI_SLOPE_STEPS } from '../../../../features/okinawa/engine/okinawaWorldLayout';
+import { SHURI_CASTLE } from '../../../../data/okinawa/shuriCastle';
 import { OKINAWA_MATS as M } from './okinawaPalette';
 import { Billboard } from './okinawaBillboard';
+import { ShuriCastleGates } from './shuri/ShuriCastleGates';
+import { ShuriCastleWalls } from './shuri/ShuriCastleWalls';
+import { ShuriCastleCourtyard } from './shuri/ShuriCastleCourtyard';
+import { ShuriCastleHall } from './shuri/ShuriCastleHall';
+import { ShuriCastlePlaques } from './shuri/ShuriPlaques';
 
 const HILL_WIDTH = OKINAWA_SHURI_HILL.maxX - OKINAWA_SHURI_HILL.minX;
 const HILL_CENTER_X = (OKINAWA_SHURI_HILL.minX + OKINAWA_SHURI_HILL.maxX) / 2;
@@ -50,7 +56,33 @@ function StoneSlope({ startZ, endZ, direction }: { startZ: number; endZ: number;
   </group>;
 }
 
-/** 首里古街＆壺屋陶藝巷：石疊緩坡、赤瓦古民家民宿與陶器展示架（首里站月台由 `rail/` 組裝）。 */
+/** 金城町石疊道延伸到首里城的石板參道與兩側石燈籠。 */
+function CastleApproach() {
+  const startZ = OKINAWA_SHURI_HILL.rampDownEndZ;
+  const endZ = SHURI_CASTLE.gate.z + 0.8;
+  const length = Math.abs(endZ - startZ);
+  const centerZ = (startZ + endZ) / 2;
+  return <group>
+    <mesh position={[12.0, 0.012, centerZ]} rotation={[-Math.PI / 2, 0, 0]} material={M.stoneLight} receiveShadow>
+      <planeGeometry args={[4.2, length]} />
+    </mesh>
+    {Array.from({ length: 7 }, (_, index) => index).map((index) => {
+      const z = startZ - 0.6 - index * ((length - 0.8) / 7);
+      return <group key={`stone-lantern-${index}`} position={[12.0 + (index % 2 === 0 ? -2.4 : 2.4), 0, z]}>
+        <mesh position={[0, 0.24, 0]} material={M.stoneDark} castShadow><boxGeometry args={[0.42, 0.48, 0.42]} /></mesh>
+        <mesh position={[0, 0.62, 0]} material={M.stone} castShadow><boxGeometry args={[0.3, 0.3, 0.3]} /></mesh>
+        <mesh position={[0, 0.82, 0]} material={M.stoneLight} castShadow><coneGeometry args={[0.3, 0.18, 4]} /></mesh>
+        <mesh position={[0, 0.62, 0]} material={M.glow}><sphereGeometry args={[0.1, 8, 6]} /></mesh>
+      </group>;
+    })}
+    <Billboard text="首里城こうえん" color="#b3402a" width={2.6} height={0.5} position={[12.0, 1.8, startZ - 1.2]} rotation={Math.PI} />
+  </group>;
+}
+
+/**
+ * 首里分區：首里站 → 金城町石疊道 → 守禮門／奉神門 → 御庭 → 首里城正殿。
+ * 正殿大門敞開，玩家可以走進大廳參觀御差床（首里站月台由 `rail/` 組裝）。
+ */
 export function ShuriStreetZone() {
   const props = SHURI_STREET_PROPS;
   const hill = OKINAWA_SHURI_HILL;
@@ -94,8 +126,15 @@ export function ShuriStreetZone() {
       <TsuboyaWorkshopLandmark />
     </group>
 
-    {props.palms.map(({ x, z }) => <PalmTree key={`shuri-palm-${x}`} position={[x, shuriHillHeightAt(x, z), z]} scale={0.95} />)}
-    {props.hibiscus.map(({ x, z }) => <Hibiscus key={`shuri-hibiscus-${x}`} position={[x, shuriHillHeightAt(x, z), z]} scale={0.9} />)}
-    {props.signs.map(({ x, z, text, color }) => <SignBoard key={text} position={[x, shuriHillHeightAt(x, z), z]} text={text} color={color} />)}
+    <CastleApproach />
+    <ShuriCastleGates />
+    <ShuriCastleWalls />
+    <ShuriCastleCourtyard />
+    <ShuriCastleHall />
+    <ShuriCastlePlaques />
+
+    {props.palms.map(({ x, z }) => <PalmTree key={`shuri-palm-${x}-${z}`} position={[x, shuriHillHeightAt(x, z), z]} scale={0.95} />)}
+    {props.hibiscus.map(({ x, z }) => <Hibiscus key={`shuri-hibiscus-${x}-${z}`} position={[x, shuriHillHeightAt(x, z), z]} scale={0.9} />)}
+    {props.signs.map(({ x, z, text, color }) => <SignBoard key={`${text}-${x}-${z}`} position={[x, shuriHillHeightAt(x, z), z]} text={text} color={color} />)}
   </group>;
 }

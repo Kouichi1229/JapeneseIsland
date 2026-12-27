@@ -46,8 +46,8 @@ export const OKINAWA_TOUR_ZONES: OkinawaTourZoneCopy[] = [
     chipJa: '国際通り',
     chipZh: '國際通',
     chipEn: 'Kokusai-dori',
-    blurbZh: '紅瓦牌樓、沖繩麵屋台、紅型伴手禮店、便利商店與牧志站月台。',
-    blurbEn: 'Red-tile arch, Okinawa soba stand, bingata souvenir shop, convenience store and Makishi platform.',
+    blurbZh: '筆直商店街大道：雙黃線柏油路、椰子樹人行道、平和通拱廊與七間連棟特色商家。',
+    blurbEn: 'A straight shopping avenue with a double-yellow road, palm-lined sidewalks, the Heiwa-dori arcade and seven connected shops.',
     accent: '#d9532f',
   },
   {
@@ -58,8 +58,8 @@ export const OKINAWA_TOUR_ZONES: OkinawaTourZoneCopy[] = [
     chipJa: '首里古街',
     chipZh: '首里古街',
     chipEn: 'Shuri',
-    blurbZh: '石疊緩坡、赤瓦古民家民宿、壺屋燒展示架與首里站月台。',
-    blurbEn: 'Stone-paved slope, red-tile minshuku, yachimun pottery racks and the Shuri platform.',
+    blurbZh: '金城町石疊道、朱紅守禮門與奉神門、紅白御庭，以及可走進大廳參觀御差床的首里城正殿。',
+    blurbEn: 'Kinjo stone path, vermilion gates, the red-and-white Una courtyard and a Seiden hall you can walk inside.',
     accent: '#b3402a',
   },
   {
@@ -70,8 +70,8 @@ export const OKINAWA_TOUR_ZONES: OkinawaTourZoneCopy[] = [
     chipJa: '瀬長島',
     chipZh: '瀨長島',
     chipEn: 'Senagajima',
-    blurbZh: '沿海岸線延伸的純白階梯露台、白色遮陽傘與海景木長椅。',
-    blurbEn: 'White stepped terrace along the coast with parasols and ocean-view benches.',
+    blurbZh: '藍白希臘風三層純白露台、海景咖啡座、冰淇淋與塔可飯小店，以及通往星砂海灘的木棧道。',
+    blurbEn: 'Three tiers of whitewashed Greek-style terraces with ocean cafes, gelato and taco-rice shops, plus a boardwalk to the star-sand beach.',
     accent: '#2f9fb5',
   },
   {

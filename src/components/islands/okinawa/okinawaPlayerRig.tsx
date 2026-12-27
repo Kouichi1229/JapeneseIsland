@@ -20,6 +20,7 @@ import {
   okinawaCameraYawBehind,
 } from '../../../features/okinawa/engine/okinawaFollowCamera';
 import { okinawaNpcTeleport } from '../../../features/okinawa/engine/okinawaRadarTargets';
+import { isInsideShuriCastleHall } from '../../../features/okinawa/engine/okinawaShuriCastle';
 import { railStationDoorPoint } from '../../../features/okinawa/engine/okinawaYuiRailPlatform';
 import { nearestOkinawaCasualNpc } from '../../../features/okinawa/travelChats/casualNpcProximity';
 import { OKINAWA_NORMAL_WALK_SPEED } from '../../../features/okinawa/engine/okinawaWorldSpeed';
@@ -40,6 +41,7 @@ import {
   type OkinawaDialogueFocusPoint,
 } from '../../../features/okinawa/engine/okinawaDialogueFocus';
 import { pickOkinawaGroundPoint } from './okinawaGroundPick';
+import { OKINAWA_PLAYER_TRACKER } from './okinawaPlayerTracker';
 import { useOkinawaCameraControls } from './useOkinawaCameraControls';
 import { findNearest, type WalkTarget } from '../../../features/world/engine/walkSurface';
 import type { CharacterAppearance } from '../../../types';
@@ -287,6 +289,8 @@ export default function PlayerRig({
     }
 
     const groundY = okinawaHeightAt(position.current.x, position.current.z);
+    OKINAWA_PLAYER_TRACKER.x = position.current.x;
+    OKINAWA_PLAYER_TRACKER.z = position.current.z;
     if (group.current) {
       group.current.position.set(position.current.x, groundY, position.current.z);
       group.current.rotation.y = yaw.current;
@@ -309,7 +313,10 @@ export default function PlayerRig({
       position.current.z,
       offset.x,
       offset.z,
-      clampOkinawaCameraDistance(cameraDistance.current),
+      clampOkinawaCameraDistance(
+        cameraDistance.current,
+        isInsideShuriCastleHall(position.current.x, position.current.z),
+      ),
       blockedByMap,
     );
     const pitch = clampOkinawaCameraPitch(cameraPitch.current);

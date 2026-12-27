@@ -17,10 +17,13 @@ export const OKINAWA_CAMERA = {
   focusHeight: 1.15,
   /** 鏡頭離地的最小高度，避免鑽進草地或階梯。 */
   minGroundClearance: 0.8,
+  /** 走進首里城正殿室內時鏡頭自動收近的比例（避免被屋頂與牆面遮住）。 */
+  indoorDistanceFactor: 0.62,
 } as const;
 
-export function clampOkinawaCameraDistance(distance: number): number {
-  return Math.min(OKINAWA_CAMERA.maxDistance, Math.max(OKINAWA_CAMERA.minDistance, distance));
+export function clampOkinawaCameraDistance(distance: number, indoor = false): number {
+  const scaled = indoor ? distance * OKINAWA_CAMERA.indoorDistanceFactor : distance;
+  return Math.min(OKINAWA_CAMERA.maxDistance, Math.max(OKINAWA_CAMERA.minDistance, scaled));
 }
 
 export function clampOkinawaCameraPitch(pitch: number): number {

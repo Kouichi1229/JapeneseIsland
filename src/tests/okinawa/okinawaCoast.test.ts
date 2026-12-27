@@ -18,7 +18,11 @@ import {
   coastRailArcs,
   coastRailGapAt,
 } from "@/features/okinawa/engine/okinawaCoast";
-import { OKINAWA_SANDBOX_RADIUS, OKINAWA_WALK_SURFACE } from "@/features/okinawa/engine/okinawaWalkSurface";
+import { OKINAWA_SANDBOX_RADIUS } from "@/features/okinawa/engine/okinawaWalkSurface";
+import { createOkinawaSceneWalkSurface } from "@/features/okinawa/engine/okinawaSceneMaps";
+
+/** 沙灘位於瀬長島度假區地圖，用該地圖的走面驗證（只擋 senaga／taketomi 的設施）。 */
+const RESORT_SURFACE = createOkinawaSceneWalkSurface('senaga-resort');
 
 describe("竹富島沙灘扇區", () => {
   it("沙灘中心就落在星砂海灘的 layout 座標上", () => {
@@ -80,12 +84,12 @@ describe("沙灘造景不卡住玩家", () => {
       const offset = (step / 8 - 0.5) * 2 * OKINAWA_BEACH_HALF_ARC;
       for (const radius of [OKINAWA_BEACH_SAND_INNER, 8, 9.5, OKINAWA_BEACH_SAND_OUTER]) {
         const [x, z] = beachPoint(offset, radius);
-        const moved = OKINAWA_WALK_SURFACE.resolve(x - 0.2, z, x, z);
+        const moved = RESORT_SURFACE.resolve(x - 0.2, z, x, z);
         assert.ok(
           Math.abs(moved.x - x) < 1e-9 && Math.abs(moved.z - z) < 1e-9,
           `沙灘座標 (${x.toFixed(2)}, ${z.toFixed(2)}) 走不進去`,
         );
-        assert.equal(OKINAWA_WALK_SURFACE.heightAt(x, z), 0);
+        assert.equal(RESORT_SURFACE.heightAt(x, z), 0);
       }
     }
   });

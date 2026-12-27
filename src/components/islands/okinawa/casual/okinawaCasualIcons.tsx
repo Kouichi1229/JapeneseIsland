@@ -65,6 +65,49 @@ export function CasualSparkIcon({ size = 13 }: { size?: number }) {
   </svg>;
 }
 
+/**
+ * 《ポカポカGO》精靈夥伴之友的原創雙色徽章。
+ *
+ * 以金色獎章與深海藍底描繪雷達波紋、閃耀星芒、兩對漫步足跡與沖繩黑糖星砂，
+ * 未解鎖時整枚徽章轉為低彩度的石灰色，仍保留完整的徽章浮雕細節。
+ */
+export function PokagoFriendBadge({ size = 40, unlocked = true }: { size?: number; unlocked?: boolean }) {
+  const gold = unlocked ? '#e7b859' : '#cfc4b2';
+  const goldDeep = unlocked ? '#c08a22' : '#a89d8b';
+  const ocean = unlocked ? '#1f6fb2' : '#8f8578';
+  const oceanDeep = unlocked ? '#155a93' : '#6f675d';
+  const shine = unlocked ? '#fff7da' : '#efe9dd';
+  return <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+    {/* 緞帶與外圈獎章 */}
+    <path d="M16.4 34.6 12.8 45l6.8-3.4 2.4 4.6 3.2-8.3-3.4-1.2M31.6 34.6 35.2 45l-6.8-3.4-2.4 4.6-3.2-8.3 3.4-1.2" fill={oceanDeep} opacity="0.85" />
+    <circle cx="24" cy="21" r="15.2" fill={gold} />
+    <circle cx="24" cy="21" r="12.6" fill={ocean} />
+    <circle cx="24" cy="21" r="12.6" stroke={shine} strokeWidth="1" opacity="0.55" />
+    {/* 雷達波紋 */}
+    <path d="M31.9 27.4a9.4 9.4 0 0 0 0-12.8M34.8 30.2a13.2 13.2 0 0 0 0-18.4" stroke={shine} strokeWidth="1.5" strokeLinecap="round" opacity="0.8" />
+    <path d="M17.2 14.6a9.4 9.4 0 0 0 0 12.8" stroke={shine} strokeWidth="1.5" strokeLinecap="round" opacity="0.55" />
+    {/* 閃耀星芒 */}
+    <path d="M24 7.4c.9 4.6 2.8 6.5 7.4 7.4-4.6.9-6.5 2.8-7.4 7.4-.9-4.6-2.8-6.5-7.4-7.4 4.6-.9 6.5-2.8 7.4-7.4Z" fill={shine} />
+    {/* 兩對漫步足跡 */}
+    <g fill={shine} opacity="0.92">
+      <ellipse cx="20.6" cy="25.2" rx="1.7" ry="2.7" transform="rotate(-18 20.6 25.2)" />
+      <ellipse cx="24.6" cy="29.4" rx="1.5" ry="2.4" transform="rotate(-18 24.6 29.4)" />
+      <ellipse cx="27.4" cy="24.4" rx="1.6" ry="2.6" transform="rotate(14 27.4 24.4)" />
+      <ellipse cx="30.6" cy="28.4" rx="1.4" ry="2.3" transform="rotate(14 30.6 28.4)" />
+    </g>
+    {/* 沖繩黑糖星砂 */}
+    <circle cx="14.4" cy="22.6" r="1" fill={gold} />
+    <circle cx="33.6" cy="18.2" r="0.9" fill={gold} />
+    <circle cx="16.2" cy="29.2" r="0.75" fill={goldDeep} />
+    <circle cx="31.2" cy="31.4" r="0.8" fill={gold} />
+    {!unlocked && <g>
+      <rect x="20.2" y="24.8" width="7.6" height="5.4" rx="1.2" fill={oceanDeep} opacity="0.92" />
+      <path d="M22 24.8v-1.6a2 2 0 0 1 4 0v1.6" stroke={shine} strokeWidth="1.2" strokeLinecap="round" />
+      <circle cx="24" cy="27.4" r="0.7" fill={shine} />
+    </g>}
+  </svg>;
+}
+
 /** 拐杖小圖標，成就小卡用來標記老奶奶彩蛋。 */
 export function GrandmaCaneIcon({ size = 16 }: { size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">

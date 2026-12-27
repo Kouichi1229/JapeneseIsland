@@ -43,16 +43,21 @@ import {
 import {
   OKINAWA_MAX_STEP_RISE,
   OKINAWA_WALK_SURFACE,
-  isOkinawaBlocked,
   isOkinawaWalkable,
   okinawaHeightAt,
 } from '@/features/okinawa/engine/okinawaWalkSurface';
+import {
+  createOkinawaSceneWalkSurface,
+  isOkinawaSceneBlocked,
+  sceneMapForStation,
+} from '@/features/okinawa/engine/okinawaSceneMaps';
 
 const STATIONS = ['naha_airport', 'makishi', 'shuri'] as const;
 
-/** 沿月台本地座標走一段：每一步都用 `OKINAWA_WALK_SURFACE.resolve` 模擬玩家移動。 */
+/** 沿月台本地座標走一段：每一步都用該車站分區地圖的走面模擬玩家移動。 */
 function walkLocal(stationId: OkinawaRailStationId, from: { u: number; v: number }, to: { u: number; v: number }, steps = 90) {
   const frame = railStationFrame(stationId);
+  const surface = createOkinawaSceneWalkSurface(sceneMapForStation(stationId));
   let current = railStationWorldPoint(frame, from.u, from.v);
   const heights = [okinawaHeightAt(current.x, current.z)];
   let blocked = false;
@@ -63,7 +68,7 @@ function walkLocal(stationId: OkinawaRailStationId, from: { u: number; v: number
       from.u + (to.u - from.u) * ratio,
       from.v + (to.v - from.v) * ratio,
     );
-    const next = OKINAWA_WALK_SURFACE.resolve(current.x, current.z, target.x, target.z);
+    const next = surface.resolve(current.x, current.z, target.x, target.z);
     if (Math.hypot(next.x - target.x, next.z - target.z) > 1e-6) blocked = true;
     current = next;
     heights.push(okinawaHeightAt(next.x, next.z));
@@ -201,7 +206,7 @@ describe('ゆいレール 月台登車高度與到站落地安全', () => {
       for (const spot of [railStationBoardPoint(station.id), railStationTicketPoint(station.id), railStationLandingPoint(station.id)]) {
         assert.equal(OKINAWA_WALK_SURFACE.heightAt(spot.x, spot.z), OKINAWA_RAIL_PLATFORM_Y, `${station.id} 落點不在月台踏面`);
         assert.equal(isOkinawaWalkable(spot.x, spot.z), true, `${station.id} 落點在海裡`);
-        assert.equal(isOkinawaBlocked(spot.x, spot.z), false, `${station.id} 落點卡進建築`);
+        assert.equal(isOkinawaSceneBlocked(sceneMapForStation(station.id), spot.x, spot.z), false, `${station.id} 落點卡進建築`);
         assert.equal(isOnAnyRailPlatform(spot.x, spot.z), true);
       }
     }
@@ -212,7 +217,7 @@ describe('ゆいレール 月台登車高度與到站落地安全', () => {
       const foot = railStationStairFoot(station.id);
       assert.equal(okinawaHeightAt(foot.x, foot.z), 0);
       assert.equal(isOkinawaWalkable(foot.x, foot.z), true);
-      assert.equal(isOkinawaBlocked(foot.x, foot.z), false);
+      assert.equal(isOkinawaSceneBlocked(sceneMapForStation(station.id), foot.x, foot.z), false);
       const frame = railStationFrame(station.id);
       const v = station.platformInset + station.platformWidth / 2;
       const from = { u: station.stairEnd * (station.platformLength / 2 + OKINAWA_RAIL_STAIR_RUN + 0.3), v };
@@ -272,7 +277,8 @@ describe('ゆいレール 月台登車高度與到站落地安全', () => {
       const landing = railStationLandingPoint(station.id);
       const forwardX = Math.sin(landing.yaw);
       const forwardZ = Math.cos(landing.yaw);
-      const next = OKINAWA_WALK_SURFACE.resolve(
+      const surface = createOkinawaSceneWalkSurface(sceneMapForStation(station.id));
+      const next = surface.resolve(
         landing.x,
         landing.z,
         landing.x + forwardX * 0.25,
