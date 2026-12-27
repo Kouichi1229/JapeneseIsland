@@ -43,6 +43,7 @@ import {
   okinawaSceneShuttleAvailable,
   sceneMapForLevel,
   sceneMapForStation,
+  sceneMapStation,
   type OkinawaSceneMapId,
 } from '../../../features/okinawa/engine/okinawaSceneMaps';
 import { okinawaSceneZoneTravel } from '../../../features/okinawa/engine/okinawaSceneTravel';
@@ -75,7 +76,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   const [teleportRequest, setTeleportRequest] = useState<OkinawaTeleportRequest>(null);
   const teleportNonce = useRef(0);
   const [railNear, setRailNear] = useState<OkinawaRailStationId | null>(null);
-  const [railPanelOpen, setRailPanelOpen] = useState(false);
+  const [railPanelStation, setRailPanelStation] = useState<OkinawaRailStationId | null>(null);
   const [railHint, setRailHint] = useState<OkinawaRailStationId | null>(null);
   const [nearCasualId, setNearCasualId] = useState<string | null>(null);
   const [activeCasualId, setActiveCasualId] = useState<string | null>(null);
@@ -99,7 +100,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
     setNearLevelId(null);
     setNearCasualId(null);
     setRailNear(null);
-    setRailPanelOpen(false);
+    setRailPanelStation(null);
   }, [mapId]);
 
   /** 到站下車：列車停穩後切換到目標車站地圖，並把玩家放回月台出口。 */
@@ -107,12 +108,38 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
     const landing = railStationLandingPoint(stationId);
     switchMap(sceneMapForStation(stationId));
     teleportTo(landing);
-    setRailPanelOpen(false);
+    setRailPanelStation(null);
     setActiveLevelId(null);
     if (!state.completedLevelIds.includes('yui-rail')) setRailHint(stationId);
   };
   const rail = useOkinawaYuiRail(handleRailArrive);
   const railRideDestination = rail.ride ? OKINAWA_RAIL_STATION_BY_ID.get(rail.ride.to) ?? null : null;
+
+  /** 點擊 3D 電車或月台提示按鈕：先進入選站狀態，再開路線圖。 */
+  const openRailPanel = (station: OkinawaRailStationId) => {
+    setRailPanelStation(station);
+    rail.select(station);
+    setActiveLevelId(null);
+  };
+  const closeRailPanel = () => {
+    setRailPanelStation(null);
+    rail.cancel();
+  };
+
+  // 桌面版鍵盤快捷鍵：站上月台靠近車門時按 E 直接開路線圖。
+  useEffect(() => {
+    if (!railNear || rail.ride || railPanelStation) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== 'e' || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+      event.preventDefault();
+      setRailPanelStation(railNear);
+      rail.select(railNear);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [railNear, rail.ride, railPanelStation, rail.select]);
 
   /** 接駁巴士／跨圖過場：結束後切到度假區地圖並落在露台前。 */
   const shuttle = useOkinawaSceneTravel((landing) => {
@@ -206,8 +233,9 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
         teleportRequest={teleportRequest}
         locale={locale}
         railRide={rail.ride}
-        railParkedStation={rail.parked}
+        railParkedStation={sceneMapStation(mapId)?.id ?? rail.parked}
         onNearRailChange={(id) => setRailNear(id as OkinawaRailStationId | null)}
+        onSelectTrain={() => openRailPanel(sceneMapStation(mapId)?.id ?? rail.parked)}
         nearCasualId={nearCasualId}
         onNearCasualChange={setNearCasualId}
         mapId={mapId}
@@ -249,7 +277,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
       railRideActive={Boolean(rail.ride)}
       railNear={Boolean(railNear)}
       railPrompt={railCopy.prompt}
-      onOpenRail={() => setRailPanelOpen(true)}
+      onOpenRail={() => { if (railNear) openRailPanel(railNear); }}
       nearLevelId={nearLevelId}
       talkLabel={copy.levels.talk}
       onTalkLevel={() => { if (nearLevelId) goToLevel(nearLevelId as OkinawaLevelId); }}
@@ -280,26 +308,27 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
       onClose={() => setRewardId(null)}
     />}
 
-    {railPanelOpen && railNear && <OkinawaRailMapPanel
+    {railPanelStation && <OkinawaRailMapPanel
       locale={locale}
-      current={railNear}
+      current={railPanelStation}
       onBuy={(to) => {
-        setRailPanelOpen(false);
+        const from = railPanelStation;
+        setRailPanelStation(null);
         setActiveLevelId(null);
-        rail.start(railNear, to);
+        rail.start(from, to);
       }}
-      onShuttle={okinawaSceneShuttleAvailable(railNear) ? () => {
-        setRailPanelOpen(false);
+      onShuttle={okinawaSceneShuttleAvailable(railPanelStation) ? () => {
+        closeRailPanel();
         setActiveLevelId(null);
         shuttle.begin(mapId, { kind: 'resort' });
       } : undefined}
-      onClose={() => setRailPanelOpen(false)}
+      onClose={closeRailPanel}
     />}
 
     {rail.ride && railRideDestination && <OkinawaRailRideOverlay
       locale={locale}
       destination={railRideDestination}
-      phase={rail.phase === 'idle' ? 'riding' : rail.phase}
+      phase={rail.phase === 'idle' || rail.phase === 'selecting' ? 'boarding' : rail.phase}
       progress={rail.progress}
       onSkip={rail.skip}
     />}
@@ -307,7 +336,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
     {shuttle.travel && <OkinawaRailRideOverlay
       locale={locale}
       destination={shuttleDestination}
-      phase={shuttle.phase === 'idle' ? 'riding' : shuttle.phase}
+      phase={shuttle.phase === 'idle' ? 'boarding' : shuttle.phase === 'arrived' ? 'arriving' : shuttle.phase}
       progress={shuttle.progress}
       onSkip={shuttle.skip}
     />}

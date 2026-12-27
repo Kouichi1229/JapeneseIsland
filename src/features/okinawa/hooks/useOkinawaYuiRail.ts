@@ -3,10 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { OkinawaRailStationId } from '../../../data/okinawa/railStations';
 import {
-  OKINAWA_RAIL_BOARDING_SECONDS,
-  OKINAWA_RAIL_RIDE_SECONDS,
-  type OkinawaRailRidePhase,
-} from '../engine/okinawaYuiRailRide';
+  advanceRailTransition,
+  beginRailSelection,
+  confirmRailBoarding,
+  createRailTransitionIdle,
+  isRailTransitionComplete,
+  type OkinawaRailTransitionPhase,
+  type OkinawaRailTransitionState,
+} from '../engine/okinawaRailRideTransition';
 
 export interface OkinawaRailRideRequest {
   from: OkinawaRailStationId;
@@ -18,8 +22,12 @@ export interface OkinawaYuiRailController {
   ride: OkinawaRailRideRequest | null;
   /** 列車目前停靠的車站（沒有乘車時就停在這裡）。 */
   parked: OkinawaRailStationId;
-  phase: OkinawaRailRidePhase | 'idle';
+  phase: OkinawaRailTransitionPhase;
   progress: number;
+  /** 開啟路線圖、進入選站狀態。 */
+  select: (from: OkinawaRailStationId) => void;
+  /** 關閉路線圖，回到待機。 */
+  cancel: () => void;
   start: (from: OkinawaRailStationId, to: OkinawaRailStationId) => void;
   skip: () => void;
 }
@@ -27,15 +35,16 @@ export interface OkinawaYuiRailController {
 /**
  * 購票上車的演出時鐘。
  *
- * 只持有「哪一段乘車、播到哪裡」的狀態；實際列車位置由 3D 端用同一個狀態機推進，
- * 到站後呼叫 `onArrive` 讓頁面把玩家放回月台出口。這裡不碰 localStorage。
+ * 狀態機（idle → selecting → boarding → riding → arriving）與時間軸都在
+ * `features/okinawa/engine/okinawaRailRideTransition.ts`；這裡只負責計時、
+ * 每 0.1 秒推一次 UI 狀態，到站後呼叫 `onArrive` 讓頁面切換地圖。不碰 localStorage。
  */
 export function useOkinawaYuiRail(
   onArrive: (to: OkinawaRailStationId) => void,
 ): OkinawaYuiRailController {
   const [ride, setRide] = useState<OkinawaRailRideRequest | null>(null);
   const [parked, setParked] = useState<OkinawaRailStationId>('naha_airport');
-  const [phase, setPhase] = useState<OkinawaRailRidePhase | 'idle'>('idle');
+  const [transition, setTransition] = useState<OkinawaRailTransitionState>(createRailTransitionIdle);
   const [progress, setProgress] = useState(0);
   const nonce = useRef(0);
   const rideRef = useRef<OkinawaRailRideRequest | null>(null);
@@ -48,24 +57,24 @@ export function useOkinawaYuiRail(
   useEffect(() => {
     rideRef.current = ride;
     if (!ride) return;
-    const startedAt = performance.now();
-    const span = Math.max(0.001, OKINAWA_RAIL_RIDE_SECONDS - OKINAWA_RAIL_BOARDING_SECONDS);
-    let frame = 0;
+    let state = confirmRailBoarding(beginRailSelection(createRailTransitionIdle(), ride.from), ride.to);
     let lastPainted = -1;
+    let frame = 0;
+    const startedAt = performance.now();
     const tick = () => {
       const elapsed = (performance.now() - startedAt) / 1000;
-      const ratio = Math.min(1, Math.max(0, (elapsed - OKINAWA_RAIL_BOARDING_SECONDS) / span));
+      state = advanceRailTransition(state, elapsed - state.elapsed);
       // 每 0.1 秒才推一次 UI 狀態，避免整頁跟著 60fps 重繪。
-      if (elapsed - lastPainted >= 0.1) {
+      if (elapsed - lastPainted >= 0.1 || isRailTransitionComplete(state)) {
         lastPainted = elapsed;
-        setProgress(ratio);
-        setPhase(elapsed >= OKINAWA_RAIL_RIDE_SECONDS ? 'arrived' : elapsed <= OKINAWA_RAIL_BOARDING_SECONDS ? 'boarding' : 'riding');
+        setTransition(state);
+        setProgress(state.progress);
       }
-      if (elapsed >= OKINAWA_RAIL_RIDE_SECONDS) {
+      if (isRailTransitionComplete(state)) {
         rideRef.current = null;
         setRide(null);
         setParked(ride.to);
-        setPhase('idle');
+        setTransition(createRailTransitionIdle());
         setProgress(0);
         arriveRef.current(ride.to);
         return;
@@ -76,10 +85,20 @@ export function useOkinawaYuiRail(
     return () => cancelAnimationFrame(frame);
   }, [ride]);
 
+  const select = useCallback((from: OkinawaRailStationId) => {
+    setProgress(0);
+    setTransition(beginRailSelection(createRailTransitionIdle(), from));
+  }, []);
+
+  const cancel = useCallback(() => {
+    setTransition(createRailTransitionIdle());
+    setProgress(0);
+  }, []);
+
   const start = useCallback((from: OkinawaRailStationId, to: OkinawaRailStationId) => {
     nonce.current += 1;
     setProgress(0);
-    setPhase('boarding');
+    setTransition(confirmRailBoarding(beginRailSelection(createRailTransitionIdle(), from), to));
     setRide({ from, to, nonce: nonce.current });
   }, []);
 
@@ -89,10 +108,19 @@ export function useOkinawaYuiRail(
     rideRef.current = null;
     setRide(null);
     setParked(current.to);
-    setPhase('idle');
+    setTransition(createRailTransitionIdle());
     setProgress(0);
     arriveRef.current(current.to);
   }, []);
 
-  return { ride, parked, phase, progress, start, skip };
+  return {
+    ride,
+    parked,
+    phase: transition.phase,
+    progress,
+    select,
+    cancel,
+    start,
+    skip,
+  };
 }

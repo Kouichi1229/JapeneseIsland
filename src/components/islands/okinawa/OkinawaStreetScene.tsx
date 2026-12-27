@@ -105,6 +105,7 @@ export default function OkinawaStreetScene({
   railRide,
   railParkedStation,
   onNearRailChange,
+  onSelectTrain,
   nearCasualId,
   onNearCasualChange,
   mapId,
@@ -125,6 +126,8 @@ export default function OkinawaStreetScene({
   railParkedStation: OkinawaRailStationId;
   /** 站上月台靠近車門時回報車站。 */
   onNearRailChange: (stationId: string | null) => void;
+  /** 直接點擊 3D 電車車廂時開啟選站面板。 */
+  onSelectTrain: () => void;
   /** 靠近 12 位自由對話 NPC 之一時回報導覽提示。 */
   nearCasualId: string | null;
   onNearCasualChange: (npcId: string | null) => void;
@@ -164,7 +167,14 @@ export default function OkinawaStreetScene({
       const Zone = ZONE_COMPONENTS[zoneId];
       return <Zone key={zoneId} />;
     })}
-    <OkinawaRailSystem ride={railRide} parked={railParkedStation} mapId={mapId} />
+    <OkinawaRailSystem
+      ride={railRide}
+      parked={railParkedStation}
+      mapId={mapId}
+      appearance={appearance}
+      handProp={handProp}
+      onSelectTrain={onSelectTrain}
+    />
 
     {/* 學習沙盒入口：僅空港地圖有此一對門柱石獅子鎮守，左閉口「吽」招福、右張口「阿」驅邪。 */}
     {mapId === 'naha-airport' && <ShisaGatePair position={[NAHA_AIRPORT_PROPS.gate.x, 0, NAHA_AIRPORT_PROPS.gate.z]} rotation={SHISA_FACE_FORWARD_Y} scale={0.95} spacing={NAHA_AIRPORT_PROPS.gate.spacing} />}

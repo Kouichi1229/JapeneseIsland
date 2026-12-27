@@ -185,12 +185,43 @@
   border: 2px solid #fff3d6;
   border-radius: 999px;
   background: linear-gradient(180deg, #ef8a45, #d9532f);
-  padding: 8px 20px;
-  font-size: 14px;
+  padding: 10px 22px;
+  font-size: 15px;
   font-weight: 900;
   color: #fff;
   box-shadow: 0 8px 20px rgba(150, 60, 25, 0.35);
   animation: okinawa-bob 1.6s ease-in-out infinite;
+}
+
+.okinawa-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.55em;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  border-radius: 7px;
+  background: rgba(255, 253, 244, 0.22);
+  padding: 0 0.32em;
+  font-size: 0.78em;
+  font-weight: 900;
+  line-height: 1.5;
+  letter-spacing: 0;
+  box-shadow: inset 0 -2px 0 rgba(90, 40, 20, 0.28);
+}
+
+/* 電腦大螢幕：互動提示膠囊放大、加粗、加微光邊框，站務提示一眼可見。 */
+@media (min-width: 768px) {
+  .okinawa-talk-btn {
+    padding: 13px 28px;
+    border-width: 3px;
+    font-size: 1.125rem;
+    letter-spacing: 0.02em;
+    box-shadow: 0 0 0 3px rgba(255, 236, 194, 0.32), 0 12px 28px rgba(150, 60, 25, 0.4);
+  }
+  .okinawa-rail-entry {
+    gap: 9px;
+    padding: 15px 32px;
+    font-size: 1.25rem;
+  }
 }
 
 .okinawa-footer-credit {
@@ -990,6 +1021,19 @@
   font-size: 10px;
   font-weight: 800;
   color: #fff8e7;
+}
+
+.okinawa-rail-skip-top {
+  position: fixed;
+  z-index: 59;
+  top: calc(12px + env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(20, 30, 36, 0.86);
+  padding: 9px 15px;
+  font-size: 12px;
+  box-shadow: 0 8px 22px rgba(12, 20, 24, 0.4);
+  backdrop-filter: blur(6px);
 }
 
 .okinawa-rail-hint {

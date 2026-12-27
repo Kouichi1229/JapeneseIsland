@@ -84,17 +84,23 @@ const OKINAWA_RAIL_FILES = [
   'src/features/okinawa/engine/okinawaYuiRailPath.ts',
   'src/features/okinawa/engine/okinawaYuiRailPlatform.ts',
   'src/features/okinawa/engine/okinawaYuiRailRide.ts',
+  'src/features/okinawa/engine/okinawaRailRideTransition.ts',
+  'src/features/okinawa/engine/okinawaInputMode.ts',
   'src/features/okinawa/hooks/useOkinawaYuiRail.ts',
+  'src/features/okinawa/hooks/useOkinawaVirtualJoystick.ts',
   'src/components/islands/okinawa/rail/okinawaRailCopy.ts',
   'src/components/islands/okinawa/rail/okinawaRailIcons.tsx',
   'src/components/islands/okinawa/rail/OkinawaRailGuideway.tsx',
   'src/components/islands/okinawa/rail/OkinawaRailStation.tsx',
   'src/components/islands/okinawa/rail/OkinawaRailSystem.tsx',
   'src/components/islands/okinawa/rail/OkinawaRailRideTrain.tsx',
+  'src/components/islands/okinawa/rail/OkinawaRailCarInterior.tsx',
   'src/components/islands/okinawa/rail/OkinawaYuiRailTrain.tsx',
   'src/components/islands/okinawa/rail/OkinawaRailMapPanel.tsx',
   'src/components/islands/okinawa/rail/OkinawaRailRideOverlay.tsx',
   'src/tests/okinawa/okinawaYuiRail.test.ts',
+  'src/tests/okinawa/okinawaRailRideTransition.test.ts',
+  'src/tests/okinawa/okinawaInputMode.test.ts',
 ];
 
 const OKINAWA_RAIL_ENGINE = [
@@ -102,6 +108,7 @@ const OKINAWA_RAIL_ENGINE = [
   'src/features/okinawa/engine/okinawaYuiRailPath.ts',
   'src/features/okinawa/engine/okinawaYuiRailPlatform.ts',
   'src/features/okinawa/engine/okinawaYuiRailRide.ts',
+  'src/features/okinawa/engine/okinawaRailRideTransition.ts',
 ];
 
 describe('沖繩五大觀光沙盒島分層守則', () => {
@@ -204,6 +211,20 @@ describe('沖繩五大觀光沙盒島分層守則', () => {
     assert.ok(/railStationLandingPoint/.test(page), '到站落點必須來自引擎');
     assert.ok(/setActiveLevelId\(null\)/.test(page), '上車前必須關閉村民對話彈窗');
     assert.ok(/OkinawaRailRideOverlay/.test(page) && /OkinawaRailMapPanel/.test(page));
+  });
+
+  it('桌面隱藏搖桿、放大搭車提示、3D 電車可點擊且車內過場由引擎驅動', () => {
+    const hud = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/OkinawaStageHud.tsx'), 'utf8'));
+    assert.ok(/useOkinawaVirtualJoystick/.test(hud) && /showJoystick/.test(hud), '搖桿必須依觸控裝置顯示');
+    assert.ok(/okinawa-kbd/.test(hud), '桌面提示必須包含鍵盤快捷鍵');
+    const page = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/OkinawaIslandPage.tsx'), 'utf8'));
+    assert.ok(/onSelectTrain/.test(page) && /openRailPanel/.test(page), '點擊電車必須開啟選站面板');
+    assert.ok(/sceneMapStation/.test(page) && /rail\.select/.test(page));
+    const train = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/rail/OkinawaRailRideTrain.tsx'), 'utf8'));
+    assert.ok(/onPointerOver/.test(train) && /onClick/.test(train), '列車必須有游標提示與點擊射線');
+    assert.ok(/railRideInteriorCameraPose/.test(train) && /OkinawaRailCarInterior/.test(train), '乘車時必須切到車內視角');
+    const overlay = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/rail/OkinawaRailRideOverlay.tsx'), 'utf8'));
+    assert.ok(/okinawa-rail-skip-top/.test(overlay), '略過演出必須固定在右上角');
   });
 
   it('觀光導覽雷達的傳送點由共用引擎計算驗證', () => {
