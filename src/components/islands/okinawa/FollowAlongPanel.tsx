@@ -184,7 +184,7 @@ export default function FollowAlongPanel({
     setPhase('result');
   };
 
-  return <div className={`okinawa-panel ${phase === 'fallback' ? 'is-fallback' : ''}`} role="dialog" aria-modal="true" aria-label={copy.follow.title}>
+  return <div className={`okinawa-panel okinawa-panel-dock ${phase === 'fallback' ? 'is-fallback' : ''}`} role="dialog" aria-modal="true" aria-label={copy.follow.title}>
     <div className="flex items-start justify-between gap-3">
       <div>
         <p className="okinawa-panel-eyebrow text-[11px] font-black tracking-[0.18em] text-[#c1572f]">{copy.follow.title}</p>

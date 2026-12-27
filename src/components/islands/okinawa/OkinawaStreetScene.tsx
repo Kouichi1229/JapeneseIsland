@@ -9,7 +9,7 @@ import { NAHA_AIRPORT_PROPS } from '../../../data/okinawa/worldProps';
 import type { CharacterAppearance } from '../../../types';
 import type { ActiveLocale } from '../../../i18n/types';
 import { playVillagerBlip } from '../../../utils/soundEffects';
-import { OkinawaWorldGround } from './zones/okinawaWorldGround';
+import { OkinawaMapGround } from './zones/okinawaMapGround';
 import { NahaAirportZone } from './zones/NahaAirportZone';
 import { KokusaiDoriZone } from './zones/KokusaiDoriZone';
 import { ShuriStreetZone } from './zones/ShuriStreetZone';
@@ -25,6 +25,11 @@ import type { OkinawaRailStationId } from '../../../data/okinawa/railStations';
 import { OkinawaRailSystem } from './rail/OkinawaRailSystem';
 import OkinawaCasualNpcs from './casual/OkinawaCasualNpcs';
 import { nearestOkinawaZone } from '../../../features/okinawa/engine/okinawaWorldLayout';
+import {
+  okinawaSceneMap,
+  sceneMapForLevel,
+  type OkinawaSceneMapId,
+} from '../../../features/okinawa/engine/okinawaSceneMaps';
 import { getOkinawaCopy } from './okinawaCopy';
 import IslandCanvas from '../../world/shared/IslandCanvas';
 
@@ -80,15 +85,13 @@ function NpcFigure({ level, near, locale }: { level: OkinawaLevel; near: boolean
   </group>;
 }
 
-function OkinawaZones() {
-  return <>
-    <NahaAirportZone />
-    <KokusaiDoriZone />
-    <ShuriStreetZone />
-    <SenagajimaZone />
-    <TaketomiBeachZone />
-  </>;
-}
+const ZONE_COMPONENTS = {
+  'naha-airport': NahaAirportZone,
+  'kokusai-dori': KokusaiDoriZone,
+  'shuri-street': ShuriStreetZone,
+  'senagajima': SenagajimaZone,
+  'taketomi-beach': TaketomiBeachZone,
+} as const;
 
 export default function OkinawaStreetScene({
   appearance,
@@ -104,6 +107,8 @@ export default function OkinawaStreetScene({
   onNearRailChange,
   nearCasualId,
   onNearCasualChange,
+  mapId,
+  dialogueFocusId,
   paused = false,
 }: {
   appearance: CharacterAppearance;
@@ -123,9 +128,15 @@ export default function OkinawaStreetScene({
   /** 靠近 12 位自由對話 NPC 之一時回報導覽提示。 */
   nearCasualId: string | null;
   onNearCasualChange: (npcId: string | null) => void;
+  /** 目前載入的獨立分區地圖；換圖時整棵舊場景卸載。 */
+  mapId: OkinawaSceneMapId;
+  /** 對話面板開啟時的對焦對象（NPC id），相機改對焦人物中上方。 */
+  dialogueFocusId: string | null;
   /** 獎勵彈窗開啟時凍結街景迴圈，避免同頁第二顆 Canvas 一起燒 GPU。 */
   paused?: boolean;
 }) {
+  const map = okinawaSceneMap(mapId);
+  const levels = OKINAWA_LEVELS.filter((level) => level.implemented && sceneMapForLevel(level.id) === mapId);
   return <IslandCanvas profile="standard" paused={paused} cleanup camera={{ position: [0, 10.5, 30], fov: 48, far: 460 }}>
     <color attach="background" args={['#bfe3ef']} />
     <fog attach="fog" args={['#cfe9f2', 46, 104]} />
@@ -146,19 +157,22 @@ export default function OkinawaStreetScene({
     />
     <directionalLight position={[-18, 12, -14]} intensity={0.42} color="#ffd9b0" />
 
-    <FloatingBase radius={23.6} />
-    <OkinawaWorldGround />
-    <OkinawaZones />
-    <OkinawaRailSystem ride={railRide} parked={railParkedStation} />
+    <FloatingBase radius={map.openIsland ? 23.6 : map.radius + 1.2} />
+    <OkinawaMapGround map={map} />
+    {/* 只組裝當前地圖的觀光區：其餘區域整張卸載，畫面乾淨、手機效能更好。 */}
+    {map.zoneIds.map((zoneId) => {
+      const Zone = ZONE_COMPONENTS[zoneId];
+      return <Zone key={zoneId} />;
+    })}
+    <OkinawaRailSystem ride={railRide} parked={railParkedStation} mapId={mapId} />
 
-    {/* 學習沙盒入口：僅此一對門柱石獅子鎮守，左閉口「吽」招福、右張口「阿」驅邪。
-        門墩維持 rotation 0，兩尊石獅子的臉、眼與張口／閉口表情正面朝向步道與玩家。 */}
-    <ShisaGatePair position={[NAHA_AIRPORT_PROPS.gate.x, 0, NAHA_AIRPORT_PROPS.gate.z]} rotation={SHISA_FACE_FORWARD_Y} scale={0.95} spacing={NAHA_AIRPORT_PROPS.gate.spacing} />
+    {/* 學習沙盒入口：僅空港地圖有此一對門柱石獅子鎮守，左閉口「吽」招福、右張口「阿」驅邪。 */}
+    {mapId === 'naha-airport' && <ShisaGatePair position={[NAHA_AIRPORT_PROPS.gate.x, 0, NAHA_AIRPORT_PROPS.gate.z]} rotation={SHISA_FACE_FORWARD_Y} scale={0.95} spacing={NAHA_AIRPORT_PROPS.gate.spacing} />}
 
-    {OKINAWA_LEVELS.filter((level) => level.implemented).map((level) => (
+    {levels.map((level) => (
       <NpcFigure key={level.id} level={level} near={nearLevelId === level.id} locale={locale} />
     ))}
-    <OkinawaCasualNpcs nearId={nearCasualId} locale={locale} />
+    <OkinawaCasualNpcs nearId={nearCasualId} locale={locale} mapId={mapId} />
     <PlayerRig
       appearance={appearance}
       handProp={handProp}
@@ -169,6 +183,8 @@ export default function OkinawaStreetScene({
       onNearRailChange={onNearRailChange}
       onNearCasualChange={onNearCasualChange}
       rideActive={Boolean(railRide)}
+      mapId={mapId}
+      dialogueFocusId={dialogueFocusId}
     />
   </IslandCanvas>;
 }

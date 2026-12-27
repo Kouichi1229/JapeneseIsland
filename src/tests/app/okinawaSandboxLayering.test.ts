@@ -40,7 +40,20 @@ const OKINAWA_SANDBOX_FILES = [
   'src/components/world/scenes/okinawa/landmarks/taketomi/coastalBeach.tsx',
   'src/tests/okinawa/okinawaWalkSurface.test.ts',
   'src/tests/okinawa/okinawaGuideRadar.test.ts',
+  'src/tests/okinawa/okinawaSceneMaps.test.ts',
   'src/tests/app/okinawaSandboxLayering.test.ts',
+  'src/features/okinawa/engine/okinawaSceneMaps.ts',
+  'src/features/okinawa/engine/okinawaSceneTravel.ts',
+  'src/features/okinawa/engine/okinawaLocomotion.ts',
+  'src/features/okinawa/engine/okinawaDialogueFocus.ts',
+  'src/features/okinawa/hooks/useOkinawaSceneTravel.ts',
+  'src/components/islands/okinawa/okinawaGroundPick.ts',
+  'src/components/islands/okinawa/useOkinawaCameraControls.ts',
+  'src/components/islands/okinawa/OkinawaAdminGate.tsx',
+  'src/components/islands/okinawa/OkinawaStageHeader.tsx',
+  'src/components/islands/okinawa/OkinawaLevelList.tsx',
+  'src/components/islands/okinawa/OkinawaStageHud.tsx',
+  'src/components/islands/okinawa/zones/okinawaMapGround.tsx',
 ];
 
 /** 五大觀光區的建築模組、資料與引擎層：資料夾內每個檔案都必須 < 400 行。 */
@@ -271,10 +284,11 @@ describe('沖繩自由對話 NPC 與ポカポカGO 彩蛋分層守則', () => {
     assert.ok(/scale=\{0\.88\}/.test(mesh), '老奶奶身高必須是 0.88 倍');
     assert.ok(/rotation=\{\[0\.35, 0, 0\]\}/.test(mesh), '上半身必須前傾 0.35 rad（約 20°）');
     assert.ok(/#E5E7EB/.test(mesh), '銀白髮色必須是 #E5E7EB');
-    assert.ok(/createGrandmaFaceTexture/.test(mesh) && /createPokagoScreenTexture/.test(mesh));
+    assert.ok(/createGrandmaFaceTexture/.test(mesh) && /createPhoneScreenTexture/.test(mesh));
     assert.ok(/cylinderGeometry/.test(mesh), '拐杖必須是幾何圓柱');
     const textures = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/casual/grandmaTextures.ts'), 'utf8'));
     assert.ok(/drawSmilingEye/.test(textures) && /quadraticCurveTo/.test(textures), '臉部貼圖必須畫彎月眯眼與皺紋');
+    assert.equal(/精靈球|PokagoBall|ポカGO/.test(textures), false, '手機螢幕不可再畫精靈球或精靈球商標');
     const patrol = stripComments(readFileSync(join(ROOT, 'src/features/okinawa/engine/okinawaGrandmaPatrol.ts'), 'utf8'));
     assert.ok(/OKINAWA_GRANDMA_SPEED_FACTOR = 0\.35/.test(patrol), '巡邏速度必須是一般速度的 0.35 倍');
   });

@@ -23,6 +23,15 @@ export interface OkinawaRailCopy {
   goAttendant: string;
   dismiss: string;
   rideBadge: string;
+  shuttleTitle: string;
+  shuttleBody: string;
+  shuttleCta: string;
+  shuttleBadge: string;
+  shuttleAnnouncementJa: string;
+  shuttleAnnouncementZh: string;
+  shuttleNameJa: string;
+  shuttleNameZh: string;
+  shuttleNameEn: string;
 }
 
 const zh: OkinawaRailCopy = {
@@ -42,6 +51,15 @@ const zh: OkinawaRailCopy = {
   goAttendant: '去找站務員',
   dismiss: '知道了',
   rideBadge: '車內廣播',
+  shuttleTitle: '瀬長島接駁巴士',
+  shuttleBody: '從牧志站或首里站轉乘免費接駁，沿跨海木橋前往瀬長島露台與星砂海灘。',
+  shuttleCta: '搭接駁前往瀬長島',
+  shuttleBadge: '接駁車內廣播',
+  shuttleAnnouncementJa: 'まもなく、瀬長島、ウミカジテラスです。海風の白い階段をお楽しみください。',
+  shuttleAnnouncementZh: '即將抵達瀬長島海景露台，請慢慢享受海風與白色階梯。',
+  shuttleNameJa: '瀬長島・ウミカジテラス',
+  shuttleNameZh: '瀬長島海景露台',
+  shuttleNameEn: 'Senagajima Terrace',
 };
 
 const en: OkinawaRailCopy = {
@@ -61,6 +79,15 @@ const en: OkinawaRailCopy = {
   goAttendant: 'Find the attendant',
   dismiss: 'Got it',
   rideBadge: 'In-car announcement',
+  shuttleTitle: 'Senagajima shuttle bus',
+  shuttleBody: 'Transfer from Makishi or Shuri station for a free shuttle across the wooden sea bridge to the Senagajima terrace and Star Sand Beach.',
+  shuttleCta: 'Take the shuttle to Senagajima',
+  shuttleBadge: 'Shuttle announcement',
+  shuttleAnnouncementJa: 'まもなく、瀬長島、ウミカジテラスです。海風の白い階段をお楽しみください。',
+  shuttleAnnouncementZh: '即將抵達瀬長島海景露台，請慢慢享受海風與白色階梯。',
+  shuttleNameJa: '瀬長島・ウミカジテラス',
+  shuttleNameZh: '瀬長島海景露台',
+  shuttleNameEn: 'Senagajima Terrace',
 };
 
 export function getOkinawaRailCopy(locale: ActiveLocale): OkinawaRailCopy {

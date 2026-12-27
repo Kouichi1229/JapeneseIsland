@@ -1,6 +1,12 @@
 'use client';
 
-import type { OkinawaRailStation } from '../../../../data/okinawa/railStations';
+/** 演出字幕只需站名與車內／車內接駁廣播，不綁定實際車站資料。 */
+export interface OkinawaRideDestinationCopy {
+  nameJa: string;
+  nameZh: string;
+  announcementJa: string;
+  announcementZh: string;
+}
 import type { ActiveLocale } from '../../../../i18n/types';
 import type { OkinawaRailRidePhase } from '../../../../features/okinawa/engine/okinawaYuiRailRide';
 import { getOkinawaRailCopy } from './okinawaRailCopy';
@@ -18,7 +24,7 @@ export default function OkinawaRailRideOverlay({
   onSkip,
 }: {
   locale: ActiveLocale;
-  destination: OkinawaRailStation;
+  destination: OkinawaRideDestinationCopy;
   phase: OkinawaRailRidePhase;
   progress: number;
   onSkip: () => void;

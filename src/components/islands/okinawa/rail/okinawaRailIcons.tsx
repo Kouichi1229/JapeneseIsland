@@ -42,3 +42,14 @@ export function RailStationDot({ current = false, size = 18 }: { current?: boole
     {current && <circle cx="12" cy="12" r="3.2" fill="#fff8e7" />}
   </svg>;
 }
+
+/** 接駁巴士：圓角車身＋車窗與兩顆輪子，用於瀬長島轉乘按鈕。 */
+export function BusIcon({ size = 16 }: { size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <rect x="3.4" y="4.4" width="17.2" height="13" rx="2.4" stroke="currentColor" strokeWidth="1.7" />
+    <path d="M5.6 14.4h12.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M6.8 7.2h4.2v3.4H6.8zM13 7.2h4.2v3.4H13z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+    <circle cx="7.4" cy="19.2" r="1.6" stroke="currentColor" strokeWidth="1.5" />
+    <circle cx="16.6" cy="19.2" r="1.6" stroke="currentColor" strokeWidth="1.5" />
+  </svg>;
+}
