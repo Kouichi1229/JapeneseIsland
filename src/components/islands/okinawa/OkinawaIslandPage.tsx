@@ -38,7 +38,6 @@ import type { OkinawaTeleportRequest } from './okinawaPlayerRig';
 import {
   OKINAWA_INITIAL_SCENE_MAP,
   okinawaSceneMapSpawn,
-  okinawaSceneShuttleAvailable,
   sceneMapForLevel,
   sceneMapForStation,
   sceneMapStation,
@@ -328,12 +327,6 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
       locale={locale}
       panelStation={railPanelStation}
       onBuy={buyRailTicket}
-      onShuttle={railPanelStation && okinawaSceneShuttleAvailable(railPanelStation) ? () => {
-        closeRailPanel();
-        setActiveLevelId(null);
-        playOkinawaRailBroadcast('senagajima');
-        shuttle.begin(mapId, { kind: 'resort' });
-      } : undefined}
       onClosePanel={closeRailPanel}
       ride={rail.ride ? { broadcastId: rail.ride.to, stage: railStage, progress: rail.progress } : null}
       onSkipRide={rail.skip}
