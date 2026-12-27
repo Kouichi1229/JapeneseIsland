@@ -8,11 +8,12 @@
 import type { OkinawaRailStationId } from '../../../data/okinawa/railStations';
 import { OKINAWA_RAIL_STATION_PROGRESS, angleDelta, railBeamHeightAt, railPathPointAt } from './okinawaYuiRailPath';
 import { OKINAWA_RAIL_BEAM_THICKNESS, OKINAWA_RAIL_TRAIN_LIFT } from './okinawaYuiRailLayout';
+import { OKINAWA_RAIL_BOARDING_SECONDS, OKINAWA_RAIL_RIDE_TOTAL_SECONDS } from './okinawaRailTimeline';
 
-/** 整段演出長度（秒）：含關門與加減速。 */
-export const OKINAWA_RAIL_RIDE_SECONDS = 3.5;
-/** 開頭關門、列車尚未移動的時間。 */
-export const OKINAWA_RAIL_BOARDING_SECONDS = 0.45;
+/** 整段演出長度（秒）：6.5 秒完整發車→巡航→進站節奏。 */
+export const OKINAWA_RAIL_RIDE_SECONDS = OKINAWA_RAIL_RIDE_TOTAL_SECONDS;
+
+export { OKINAWA_RAIL_BOARDING_SECONDS } from './okinawaRailTimeline';
 
 export type OkinawaRailRidePhase = 'boarding' | 'riding' | 'arrived';
 

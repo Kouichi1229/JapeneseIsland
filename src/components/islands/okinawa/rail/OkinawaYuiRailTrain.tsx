@@ -18,14 +18,19 @@ function RailCar({ index, front }: { index: number; front: boolean }) {
     <mesh position={[0, BODY_HEIGHT * 0.34, 0]} material={M.red}>
       <boxGeometry args={[CAR_WIDTH + 0.03, 0.2, CAR_LENGTH + 0.01]} />
     </mesh>
-    <mesh position={[0, BODY_HEIGHT * 0.62, front ? CAR_LENGTH / 2 + 0.01 : CAR_LENGTH / 2 + 0.01]} material={front ? M.red : M.white}>
-      <boxGeometry args={[CAR_WIDTH, 0.26, 0.04]} />
-    </mesh>
+    {/* 車頭紅鼻留在擋風玻璃下緣，避免遮住前面展望席的視野。 */}
+    {front
+      ? <mesh position={[0, 0.2, CAR_LENGTH / 2 + 0.03]} material={M.red}>
+        <boxGeometry args={[CAR_WIDTH * 0.92, 0.12, 0.05]} />
+      </mesh>
+      : <mesh position={[0, BODY_HEIGHT * 0.62, CAR_LENGTH / 2 + 0.01]} material={M.white}>
+        <boxGeometry args={[CAR_WIDTH, 0.26, 0.04]} />
+      </mesh>}
     {/* 車窗帶：兩側與車頭擋風玻璃 */}
-    {[-1, 1].map((side) => <mesh key={`window-${side}`} position={[(side * (CAR_WIDTH + 0.02)) / 2, BODY_HEIGHT * 0.68, 0]} material={M.dark}>
+    {[-1, 1].map((side) => <mesh key={`window-${side}`} position={[(side * (CAR_WIDTH + 0.02)) / 2, BODY_HEIGHT * 0.68, 0]} material={M.railGlass}>
       <boxGeometry args={[0.03, 0.34, CAR_LENGTH * 0.76]} />
     </mesh>)}
-    <mesh position={[0, BODY_HEIGHT * 0.68, CAR_LENGTH / 2 + 0.02]} material={M.dark}>
+    <mesh position={[0, BODY_HEIGHT * 0.68, CAR_LENGTH / 2 + 0.02]} material={M.railGlass}>
       <boxGeometry args={[CAR_WIDTH * 0.72, 0.32, 0.04]} />
     </mesh>
     {/* 車門：兩側各一道紅框滑門 */}

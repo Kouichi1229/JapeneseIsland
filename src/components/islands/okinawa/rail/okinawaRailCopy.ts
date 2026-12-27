@@ -13,6 +13,10 @@ export interface OkinawaRailCopy {
   current: string;
   fareLabel: string;
   fare: (yen: number) => string;
+  fareCoins: (coins: number) => string;
+  realFareNote: (yen: number) => string;
+  freePassNotice: string;
+  boardingJa: string;
   phraseLabel: string;
   buy: string;
   close: string;
@@ -41,6 +45,10 @@ const zh: OkinawaRailCopy = {
   current: '目前所在站',
   fareLabel: '票價',
   fare: (yen) => `${yen} 円`,
+  fareCoins: (coins) => `${coins} 金幣`,
+  realFareNote: (yen) => `真實票價約 ${yen} 円（語言學習參考）`,
+  freePassNotice: '持有金幣不足，已為您啟用【新手免費觀光體驗券】免費搭乘。',
+  boardingJa: 'ドアが閉まります。ご注意ください。',
   phraseLabel: '售票機實用句型',
   buy: '購票上車',
   close: '關閉路線圖',
@@ -69,6 +77,10 @@ const en: OkinawaRailCopy = {
   current: 'You are here',
   fareLabel: 'Fare',
   fare: (yen) => `${yen} ¥`,
+  fareCoins: (coins) => `${coins} coins`,
+  realFareNote: (yen) => `Real fare about ¥${yen} (learning reference)`,
+  freePassNotice: 'Not enough coins. The beginner free sightseeing pass has been activated — ride for free.',
+  boardingJa: 'ドアが閉まります。ご注意ください。',
   phraseLabel: 'Useful ticket-machine phrase',
   buy: 'Buy a ticket and board',
   close: 'Close the route map',

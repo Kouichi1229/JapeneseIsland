@@ -10,6 +10,7 @@ import type { CharacterAppearance } from '../../../types';
 import type { ActiveLocale } from '../../../i18n/types';
 import { playVillagerBlip } from '../../../utils/soundEffects';
 import { OkinawaMapGround } from './zones/okinawaMapGround';
+import { OkinawaWorldGround } from './zones/okinawaWorldGround';
 import { NahaAirportZone } from './zones/NahaAirportZone';
 import { KokusaiDoriZone } from './zones/KokusaiDoriZone';
 import { ShuriStreetZone } from './zones/ShuriStreetZone';
@@ -23,7 +24,9 @@ import { okinawaHeightAt } from '../../../features/okinawa/engine/okinawaWalkSur
 import { sanitizeOkinawaTouristAppearance } from '../../../features/okinawa/engine/okinawaTouristAppearance';
 import type { OkinawaRailRideRequest } from '../../../features/okinawa/hooks/useOkinawaYuiRail';
 import type { OkinawaRailStationId } from '../../../data/okinawa/railStations';
+import type { OkinawaTourZoneId } from '../../../data/okinawa/tourZones';
 import { OkinawaRailSystem } from './rail/OkinawaRailSystem';
+import { OkinawaRailSkyClouds } from './rail/OkinawaRailSkyClouds';
 import OkinawaCasualNpcs from './casual/OkinawaCasualNpcs';
 import { nearestOkinawaZone } from '../../../features/okinawa/engine/okinawaWorldLayout';
 import {
@@ -146,6 +149,12 @@ export default function OkinawaStreetScene({
 }) {
   const map = okinawaSceneMap(mapId);
   const levels = OKINAWA_LEVELS.filter((level) => level.implemented && sceneMapForLevel(level.id) === mapId);
+  // 乘車演出時整條高架會橫跨多張分區地圖，沿線必須鋪滿整座島的地表與五區建築，
+  // 窗外才有連續的棕櫚樹、低層街景與海景向後流動。
+  const rideScenery = Boolean(railRide);
+  const zoneIds: readonly OkinawaTourZoneId[] = rideScenery
+    ? Object.keys(ZONE_COMPONENTS) as OkinawaTourZoneId[]
+    : map.zoneIds;
   return <IslandCanvas profile="standard" paused={paused} cleanup camera={{ position: [0, 10.5, 30], fov: 48, far: 460 }}>
     <color attach="background" args={['#bfe3ef']} />
     <fog attach="fog" args={['#cfe9f2', 46, 104]} />
@@ -166,10 +175,12 @@ export default function OkinawaStreetScene({
     />
     <directionalLight position={[-18, 12, -14]} intensity={0.42} color="#ffd9b0" />
 
-    <FloatingBase radius={map.openIsland ? 23.6 : map.radius + 1.2} />
-    <OkinawaMapGround map={map} />
-    {/* 只組裝當前地圖的觀光區：其餘區域整張卸載，畫面乾淨、手機效能更好。 */}
-    {map.zoneIds.map((zoneId) => {
+    <FloatingBase radius={rideScenery || map.openIsland ? 23.6 : map.radius + 1.2} />
+    {rideScenery ? <OkinawaWorldGround /> : <OkinawaMapGround map={map} />}
+    {rideScenery && <OkinawaRailSkyClouds />}
+    {/* 只組裝當前地圖的觀光區：其餘區域整張卸載，畫面乾淨、手機效能更好。
+        乘車期間例外：沿線五區全部上場，讓窗外風景連續流動。 */}
+    {zoneIds.map((zoneId) => {
       const Zone = ZONE_COMPONENTS[zoneId];
       return <Zone key={zoneId} />;
     })}

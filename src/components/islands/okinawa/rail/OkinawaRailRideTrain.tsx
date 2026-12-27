@@ -1,12 +1,11 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { OkinawaRailStationId } from '../../../../data/okinawa/railStations';
 import type { OkinawaHandPropId } from '../../../../data/okinawa';
 import type { CharacterAppearance } from '../../../../types';
-import CharacterModel from '../../../world/CharacterModel';
 import type { OkinawaRailRideRequest } from '../../../../features/okinawa/hooks/useOkinawaYuiRail';
 import {
   advanceRailTransition,
@@ -21,14 +20,12 @@ import { createRailRide, railRideTrainTransform } from '../../../../features/oki
 import { YuiRailTrain } from './OkinawaYuiRailTrain';
 import { OkinawaRailCarInterior } from './OkinawaRailCarInterior';
 
-const PASSENGER_SCALE = 0.5;
-
 /**
  * ゆいレール 列車本體＋乘車演出控制。
  *
  * 沒有乘車時列車停靠在 `parked` 車站，車廂可被滑鼠點擊（游標變 pointer）開啟路線圖。
- * 乘車時沿軌道加速、巡航、減速進站，相機切到前車廂的車窗側視角，
- * 同時顯示車廂內裝、乘客角色與窗外流動街景；演出結束後由頁面切換地圖。
+ * 乘車時沿軌道加速、巡航、減速進站，相機切到車頭第一排「前面展望席」主觀視角，
+ * 越過藍色絨布椅背、駕駛台與前擋風玻璃看著高架軌道向前延伸；演出結束後由頁面切換地圖。
  */
 export function OkinawaRailRideTrain({
   ride,
@@ -53,7 +50,6 @@ export function OkinawaRailRideTrain({
   const rideKey = useRef<number | null>(null);
   const desired = useRef(new THREE.Vector3());
   const focus = useRef(new THREE.Vector3());
-  const passengerState = useRef({ moving: false });
   const parkedTransform = useMemo(
     () => railRideTrainTransform(createRailRide(parked, parked)),
     [parked],
@@ -109,10 +105,5 @@ export function OkinawaRailRideTrain({
   >
     <YuiRailTrain />
     {ride && <OkinawaRailCarInterior />}
-    {ride && <group position={[0.38, 0.08, 1.45]} rotation={[0, Math.PI / 2, 0]} scale={PASSENGER_SCALE}>
-      <Suspense fallback={null}>
-        <CharacterModel appearance={appearance} handProp={handProp} pose="sit" showPet={false} stateRef={passengerState} />
-      </Suspense>
-    </group>}
   </group>;
 }

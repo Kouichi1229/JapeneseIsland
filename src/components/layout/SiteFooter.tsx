@@ -1,17 +1,33 @@
 'use client';
 
 import { GameIcon } from '../ui/GameIcons';
-import { useI18n } from '../../i18n';
+import { useI18nOrDefault } from '../../i18n';
+import { SITE_NOTICES } from '../../data/siteNotices';
 
 export default function SiteFooter() {
-  const { t } = useI18n();
+  const { t, locale } = useI18nOrDefault();
+  const notices = SITE_NOTICES[locale === 'en' ? 'en' : 'zh'];
 
   return <footer className="site-footer">
     <div className="site-footer-inner">
       <div>
         <strong><span className="font-jp">{t('太陽島ポカポカ')} · {t('ポカポカ太陽島')}</span>｜{t('陪你日語旅行成長')}</strong>
         <p>{t('以語意主題群島串連 N5～N1 的日語學習平台。學習進度、金幣、名產收藏與穿搭解鎖皆儲存在你的瀏覽器（localStorage）與 JLI1- 存檔代碼中。')}</p>
+        <p className="site-footer-legal">{notices.copyright}</p>
+        <p className="site-footer-legal site-footer-voices">{notices.voiceCredits}</p>
       </div>
+
+      <details className="site-footer-notices">
+        <summary className="inline-flex items-center gap-1.5">
+          <GameIcon name="scroll" size={15} />
+          {notices.noticesSummary}
+        </summary>
+        <div className="site-footer-notice-body">
+          <p><span className="site-footer-notice-tag">AI</span>{notices.aiStatement}</p>
+          <p><span className="site-footer-notice-tag">NOTICE</span>{notices.disclaimer}</p>
+        </div>
+      </details>
+
       <details className="license-box">
         <summary className="inline-flex items-center gap-1.5"><GameIcon name="scroll" size={15} />{t('開源資料來源與授權宣告（Open Data Attribution）')}</summary>
         <ul>

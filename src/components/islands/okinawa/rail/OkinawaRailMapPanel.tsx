@@ -9,6 +9,7 @@ import {
   type OkinawaRailStationId,
 } from '../../../../data/okinawa/railStations';
 import type { ActiveLocale } from '../../../../i18n/types';
+import { OKINAWA_RAIL_TICKET_COINS } from '../../../../features/okinawa/engine/okinawaRailTicket';
 import { getOkinawaRailCopy } from './okinawaRailCopy';
 import { BusIcon, MonorailIcon, RailCloseIcon, RailStationDot, TicketIcon } from './okinawaRailIcons';
 
@@ -37,7 +38,7 @@ export default function OkinawaRailMapPanel({
   const destinations = useMemo(() => okinawaRailDestinations(current), [current]);
   const [selectedId, setSelectedId] = useState<OkinawaRailStationId>(destinations[0]?.id ?? current);
   const selected = destinations.find((station) => station.id === selectedId) ?? destinations[0];
-  const fare = selected ? okinawaRailFare(current, selected.id) : 0;
+  const realFare = selected ? okinawaRailFare(current, selected.id) : 0;
 
   return <div className="okinawa-rail-backdrop" role="dialog" aria-modal="true" aria-label={copy.panelTitle}>
     <div className="okinawa-rail-panel">
@@ -74,7 +75,7 @@ export default function OkinawaRailMapPanel({
             </button>
             {isCurrent
               ? <span className="okinawa-rail-badge">{copy.current}</span>
-              : <span className="okinawa-rail-fare-tag">{copy.fare(okinawaRailFare(current, station.id))}</span>}
+              : <span className="okinawa-rail-fare-tag">{copy.fareCoins(OKINAWA_RAIL_TICKET_COINS)}</span>}
           </li>;
         })}
       </ol>
@@ -84,7 +85,8 @@ export default function OkinawaRailMapPanel({
           <StationHeading station={selected} locale={locale} />
           <span className="okinawa-rail-fare">
             <span className="text-[9px] font-black tracking-wider text-[#8a6a45]">{copy.fareLabel}</span>
-            <strong className="font-jp text-[17px] font-black leading-none text-[#c1572f]" lang="ja">{copy.fare(fare)}</strong>
+            <strong className="font-jp text-[17px] font-black leading-none text-[#c1572f]" lang="ja">{copy.fareCoins(OKINAWA_RAIL_TICKET_COINS)}</strong>
+            <span className="text-[9px] font-semibold leading-tight text-[#8a6a45]">{copy.realFareNote(realFare)}</span>
           </span>
         </div>
         <p className="mt-2 text-[9px] font-black tracking-wider text-[#8a6a45]">{copy.phraseLabel}</p>

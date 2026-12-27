@@ -34,6 +34,14 @@ function PinIcon() {
   </svg>;
 }
 
+/** 原創燈泡圖標：新手免費觀光體驗券提示。 */
+function BulbIcon() {
+  return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M12 3.2a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.2 1.2 2h4.8c.1-.8.5-1.5 1.2-2A6 6 0 0 0 12 3.2Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+    <path d="M9.8 19h4.4M10.6 21.2h2.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>;
+}
+
 function CheckIcon() {
   return <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <path d="m4.8 12.6 4.4 4.4 10-10.4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -95,6 +103,7 @@ export default function OkinawaGuideRadar({
             </button>;
           })}
         </div>
+        <p className="okinawa-radar-tip"><BulbIcon /> {copy.railTip}</p>
       </section>
 
       <section>

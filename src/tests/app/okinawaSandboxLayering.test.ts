@@ -85,7 +85,12 @@ const OKINAWA_RAIL_FILES = [
   'src/features/okinawa/engine/okinawaYuiRailPlatform.ts',
   'src/features/okinawa/engine/okinawaYuiRailRide.ts',
   'src/features/okinawa/engine/okinawaRailRideTransition.ts',
+  'src/features/okinawa/engine/okinawaRailBroadcast.ts',
+  'src/features/okinawa/engine/okinawaRailTimeline.ts',
+  'src/features/okinawa/engine/okinawaRailTicket.ts',
   'src/features/okinawa/engine/okinawaInputMode.ts',
+  'src/features/okinawa/audio/okinawaRailBroadcastPlayer.ts',
+  'src/features/okinawa/hooks/useOkinawaRailBroadcast.ts',
   'src/features/okinawa/hooks/useOkinawaYuiRail.ts',
   'src/features/okinawa/hooks/useOkinawaVirtualJoystick.ts',
   'src/components/islands/okinawa/rail/okinawaRailCopy.ts',
@@ -95,10 +100,15 @@ const OKINAWA_RAIL_FILES = [
   'src/components/islands/okinawa/rail/OkinawaRailSystem.tsx',
   'src/components/islands/okinawa/rail/OkinawaRailRideTrain.tsx',
   'src/components/islands/okinawa/rail/OkinawaRailCarInterior.tsx',
+  'src/components/islands/okinawa/rail/OkinawaRailCockpit.tsx',
+  'src/components/islands/okinawa/rail/OkinawaRailLedBoard.tsx',
+  'src/components/islands/okinawa/rail/OkinawaRailOverlays.tsx',
+  'src/components/islands/okinawa/rail/OkinawaRailSkyClouds.tsx',
   'src/components/islands/okinawa/rail/OkinawaYuiRailTrain.tsx',
   'src/components/islands/okinawa/rail/OkinawaRailMapPanel.tsx',
   'src/components/islands/okinawa/rail/OkinawaRailRideOverlay.tsx',
   'src/tests/okinawa/okinawaYuiRail.test.ts',
+  'src/tests/okinawa/okinawaRailBroadcast.test.ts',
   'src/tests/okinawa/okinawaRailRideTransition.test.ts',
   'src/tests/okinawa/okinawaInputMode.test.ts',
 ];
@@ -210,7 +220,10 @@ describe('沖繩五大觀光沙盒島分層守則', () => {
     assert.ok(/useOkinawaYuiRail/.test(page), '頁面必須使用乘車 hook');
     assert.ok(/railStationLandingPoint/.test(page), '到站落點必須來自引擎');
     assert.ok(/setActiveLevelId\(null\)/.test(page), '上車前必須關閉村民對話彈窗');
-    assert.ok(/OkinawaRailRideOverlay/.test(page) && /OkinawaRailMapPanel/.test(page));
+    assert.ok(/OkinawaRailOverlays/.test(page), '頁面必須組裝乘車 UI 層');
+    const overlays = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/rail/OkinawaRailOverlays.tsx'), 'utf8'));
+    assert.ok(/OkinawaRailRideOverlay/.test(overlays) && /OkinawaRailMapPanel/.test(overlays));
+    assert.ok(/useOkinawaRailBroadcast/.test(overlays), '乘車 UI 層必須播放站員廣播');
   });
 
   it('桌面隱藏搖桿、放大搭車提示、3D 電車可點擊且車內過場由引擎驅動', () => {

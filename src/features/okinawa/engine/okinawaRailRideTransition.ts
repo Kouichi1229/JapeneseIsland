@@ -8,13 +8,16 @@
  */
 import type { OkinawaRailStationId } from '../../../data/okinawa/railStations';
 import {
-  OKINAWA_RAIL_BOARDING_SECONDS,
   OKINAWA_RAIL_RIDE_SECONDS,
   advanceRailRide,
   createRailRide,
   railRideTrainTransform,
   type OkinawaRailTrainTransform,
 } from './okinawaYuiRailRide';
+import {
+  OKINAWA_RAIL_ARRIVING_START_SECONDS,
+  OKINAWA_RAIL_BOARDING_SECONDS,
+} from './okinawaRailTimeline';
 
 export type OkinawaRailTransitionPhase = 'idle' | 'selecting' | 'boarding' | 'riding' | 'arriving';
 
@@ -29,16 +32,20 @@ export interface OkinawaRailTransitionState {
 
 /** 總演出時間（秒），與列車位置狀態機共用同一條時間軸。 */
 export const OKINAWA_RAIL_TRANSITION_SECONDS = OKINAWA_RAIL_RIDE_SECONDS;
-/** 進站減速階段的起點（秒）。 */
-export const OKINAWA_RAIL_ARRIVING_SECONDS = 2.6;
+/** 進站減速階段的起點（秒）：6.5 − 1.3。 */
+export const OKINAWA_RAIL_ARRIVING_SECONDS = OKINAWA_RAIL_ARRIVING_START_SECONDS;
 
 /** 列車組中心到前車廂中心的距離（兩節車廂長 2.24m＋間隙 0.18m）。 */
 export const OKINAWA_RAIL_FRONT_CAR_OFFSET_Z = 1.21;
-/** 乘客坐在前車廂右側靠窗的位置（列車本地座標，+z 為車頭方向）。 */
-export const OKINAWA_RAIL_PASSENGER_LOCAL = { x: 0.38, y: 0.02, z: 1.55, yaw: Math.PI / 2 } as const;
+/** 同行的旅伴坐在右側靠窗座位（列車本地座標，+z 為車頭方向）。 */
+export const OKINAWA_RAIL_PASSENGER_LOCAL = { x: 0.5, y: 0.02, z: 0.72, yaw: Math.PI / 2 } as const;
 
-const CAMERA_LOCAL = { x: -0.62, y: 0.78, z: 0.42 } as const;
-const CAMERA_LOOK_LOCAL = { x: 0.34, y: 0.5, z: 1.68 } as const;
+/**
+ * 車頭第一排「前面展望席」主觀視角：眼睛略高於座椅、貼近中央走道，
+ * 望向傾斜前擋風玻璃外的延伸軌道。視角留在前車廂內，不會穿出車殼。
+ */
+const CAMERA_LOCAL = { x: 0, y: 0.7, z: 0.95 } as const;
+const CAMERA_LOOK_LOCAL = { x: 0, y: 0.46, z: 4.2 } as const;
 
 export function createRailTransitionIdle(): OkinawaRailTransitionState {
   return { phase: 'idle', from: null, to: null, elapsed: 0, progress: 0 };

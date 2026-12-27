@@ -59,6 +59,16 @@
 .site-footer-inner{max-width:1080px;margin:0 auto;display:grid;gap:14px}
 .site-footer strong{font-size:.95rem;color:#3E3639}
 .site-footer p{margin:4px 0 0;line-height:1.7}
+.site-footer-legal{font-size:.78rem;line-height:1.65;color:#6b6165}
+.site-footer-voices{color:#7a6a55}
+.site-footer-notices{border:1px dashed rgba(145,129,138,.5);border-radius:12px;background:rgba(250,248,212,.42);padding:8px 12px}
+.site-footer-notices summary{cursor:pointer;font-weight:750;color:#3E3639}
+.site-footer-notice-body{display:grid;gap:7px;margin-top:8px}
+.site-footer-notice-body p{margin:0;font-size:.78rem;line-height:1.7;color:#5C5357}
+.site-footer-notice-tag{display:inline-block;margin-right:6px;border-radius:4px;background:#91818A;padding:1px 5px;font-size:.62rem;font-weight:800;letter-spacing:.06em;color:#fff}
+html[data-theme="night-sea"] .site-footer-notices{background:rgba(51,65,85,.4);border-color:#475569}
+html[data-theme="night-sea"] .site-footer-notices summary{color:#E2E8F0}
+html[data-theme="night-sea"] .site-footer-notice-body p{color:#CBD5E1}
 /* === Shop entry buttons === */
 .preview-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .preview-shop-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid #C3BAAA;background:#FAF8D4;color:#3E3639;border-radius:12px;padding:10px 14px;font-weight:800;font-size:.86rem;transition:all .16s ease}
