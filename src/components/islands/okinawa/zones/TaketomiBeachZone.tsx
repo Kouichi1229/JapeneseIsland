@@ -7,6 +7,7 @@ import { RopeBoardwalk } from '../../../world/scenes/okinawa/landmarks/taketomi/
 import { BuffaloCart, BuffaloCartSign } from '../../../world/scenes/okinawa/landmarks/taketomi/buffaloCart';
 import { CoralStoneWall, PandanusTree } from '../../../world/scenes/okinawa/landmarks/taketomi/coralGarden';
 import { TAKETOMI_PROPS } from '../../../../data/okinawa/worldProps';
+import { TAKETOMI_BEACH_STONE_BENCHES } from '../../../../data/okinawa/stoneBenches';
 import {
   OKINAWA_TAKETOMI_BRIDGE,
   OKINAWA_TAKETOMI_ISLET,
@@ -14,6 +15,7 @@ import {
 } from '../../../../features/okinawa/engine/okinawaWalkSurface';
 import { OKINAWA_MATS as M } from './okinawaPalette';
 import { Billboard } from './okinawaBillboard';
+import { StoneBench } from './okinawaStoneBench';
 
 const PLANK_COUNT = 26;
 const RAIL_POST_COUNT = 9;
@@ -100,7 +102,15 @@ function StarSandIslet() {
     <group position={[props.buffaloCart.x - islet.x, 0.02, props.buffaloCart.z - islet.z]} rotation={[0, props.buffaloCart.rotation, 0]} scale={props.buffaloCart.scale}>
       <BuffaloCart position={[0, 0, 0]} rotation={0} scale={1} />
     </group>
-    <BuffaloCartSign position={[-1.4, 0.02, 1.8]} rotation={-0.4} />
+    <BuffaloCartSign position={[props.buffaloSign.x - islet.x, 0.02, props.buffaloSign.z - islet.z]} rotation={props.buffaloSign.rotation} />
+    {TAKETOMI_BEACH_STONE_BENCHES.map((bench) => <StoneBench
+      key={bench.id}
+      x={bench.x - islet.x}
+      z={bench.z - islet.z}
+      rotation={bench.rotation}
+      width={bench.width}
+      y={0.02}
+    />)}
 
     {props.starSand.map(({ x, z, radius, seed }) => <StarSandCluster key={`islet-star-${seed}`} position={[x - islet.x, 0.012, z - islet.z]} radius={radius} count={14} seed={seed} />)}
     <Starfish position={[1.2, 0.014, -1.4]} rotation={0.8} scale={0.9} />

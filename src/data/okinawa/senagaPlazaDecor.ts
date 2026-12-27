@@ -38,20 +38,31 @@ export const SENAGA_PLAZA_FLOWER_WALLS: readonly SenagaPlazaPropBox[] = [
   { id: 'senaga-flower-wall-east', x: 5.85, z: 19.3, width: 0.9, depth: 1.0 },
 ];
 
-/** 中央南國棕櫚花圃休憩島：圓形石砌花圃＋一棵南國棕櫚。 */
+/** 中央南國太陽花鐘噴水池花圃：圓形石砌水池＋棕櫚＋北／東／西三面可坐石椅（南側留給花圃分隔帶）。 */
 export const SENAGA_PLAZA_REST_ISLAND = {
   x: -7.2,
   z: 11.6,
-  radius: 0.95,
-  wallHeight: 0.42,
-  /** 花圃中央棕櫚的尺寸。 */
+  radius: 1.65,
+  wallHeight: 0.45,
+  /** 花圃外圈石椅的半徑：座面背板貼著水池矮牆。 */
+  benchRingRadius: 1.95,
+  /** 池水與中央花鐘的高度。 */
+  waterY: 0.36,
+  clockY: 1.02,
+  fountainTopY: 1.62,
   palmScale: 1.15,
 } as const;
 
-/** 花圃海側的兩張木製長椅：正面迎向海風，背後就是花圃與棕櫚。 */
+/** 花圃兩側的南國棕櫚：與石椅交錯，讓中央景觀更有層次。 */
+export const SENAGA_PLAZA_FOUNTAIN_PALMS = [
+  { x: -9.0, z: 10.7, scale: 0.9 },
+  { x: -5.4, z: 10.7, scale: 0.85 },
+] as const;
+
+/** 海風大道旁的兩張木製長椅：正面迎向海風，背後就是中央噴水池花圃。 */
 export const SENAGA_PLAZA_REST_BENCHES = [
-  { id: 'senaga-rest-bench-west', x: -9.1, z: 12.1, rotation: 0 },
-  { id: 'senaga-rest-bench-east', x: -5.3, z: 12.1, rotation: 0 },
+  { id: 'senaga-rest-bench-west', x: -9.0, z: 14.0, rotation: 0 },
+  { id: 'senaga-rest-bench-east', x: 5.0, z: 12.4, rotation: 0 },
 ] as const;
 
 /** 南側海風小型木棧舞台：低矮木台＋兩根涼亭立柱，舞台上不再橫掛任何招牌。 */
@@ -118,13 +129,6 @@ export const SENAGA_PLAZA_DECOR_BOXES = [
     width: SENAGA_PLAZA_REST_ISLAND.radius * 2,
     depth: SENAGA_PLAZA_REST_ISLAND.radius * 2,
   },
-  ...SENAGA_PLAZA_REST_BENCHES.map((bench) => ({
-    id: bench.id,
-    x: bench.x,
-    z: bench.z,
-    width: 0.5,
-    depth: 1.3,
-  })),
   {
     id: 'senaga-plaza-stage',
     x: SENAGA_PLAZA_STAGE.x,

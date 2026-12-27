@@ -8,8 +8,27 @@ import type { OkinawaTourZoneId } from './tourZones';
 import { KOKUSAI_SIDEWALK_MID } from './kokusaiDori';
 import { SENAGA_PLAZA_BENCHES } from './senagaPlaza';
 import { SENAGA_PLAZA_REST_BENCHES } from './senagaPlazaDecor';
+import {
+  SENAGA_FOUNTAIN_STONE_BENCHES,
+  TAKETOMI_BEACH_STONE_BENCHES,
+  type OkinawaStoneBenchDef,
+} from './stoneBenches';
 
-export type OkinawaBenchKind = 'seaside' | 'rest' | 'sidewalk' | 'platform';
+export type OkinawaBenchKind = 'seaside' | 'rest' | 'sidewalk' | 'platform' | 'stone';
+
+function fromStoneBench(bench: OkinawaStoneBenchDef): OkinawaBenchSpot {
+  return {
+    id: bench.id,
+    zoneId: bench.zoneId,
+    kind: 'stone',
+    x: bench.x,
+    z: bench.z,
+    rotation: bench.rotation,
+    baseY: 0,
+    seatTop: bench.seatTop,
+    width: bench.width,
+  };
+}
 
 export interface OkinawaBenchSpot {
   id: string;
@@ -30,7 +49,7 @@ export const OKINAWA_STATIC_BENCH_SPOTS: readonly OkinawaBenchSpot[] = [
   ...SENAGA_PLAZA_BENCHES.map((bench) => ({
     id: bench.id,
     zoneId: 'senagajima' as const,
-    kind: 'seaside' as const,
+    kind: 'stone' as const,
     x: bench.x,
     z: bench.z,
     rotation: bench.rotation,
@@ -49,6 +68,8 @@ export const OKINAWA_STATIC_BENCH_SPOTS: readonly OkinawaBenchSpot[] = [
     seatTop: 0.46,
     width: 1.3,
   })),
+  ...SENAGA_FOUNTAIN_STONE_BENCHES.map(fromStoneBench),
+  ...TAKETOMI_BEACH_STONE_BENCHES.map(fromStoneBench),
   {
     id: 'kokusai-bench-west',
     zoneId: 'kokusai-dori',

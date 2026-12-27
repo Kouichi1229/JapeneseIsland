@@ -20,7 +20,6 @@ import {
 } from '../../../../../../features/okinawa/engine/okinawaCoast';
 import { ArcBand, BEACH_PALETTE, BeachParasol, Shell, StarSandCluster, Starfish } from './beachProps';
 import { RopeBoardwalk } from './boardwalk';
-import { BuffaloCart, BuffaloCartSign } from './buffaloCart';
 import { CoralStoneWall, PandanusTree } from './coralGarden';
 
 const SAND_Y = -0.3;
@@ -109,9 +108,6 @@ export function TaketomiCoastalBeach() {
     <PalmTree position={at(-0.275, 8.15)} scale={0.85} />
     <PandanusTree position={at(-0.225, 8.95)} rotation={0.6} scale={0.95} />
     <PandanusTree position={at(0.25, 7.1)} rotation={-0.4} scale={0.8} />
-
-    <BuffaloCart position={at(0.19, 9.1)} rotation={beachFacing(0.19) + Math.PI / 2} scale={0.95} />
-    <BuffaloCartSign position={at(0.145, 7.95)} rotation={beachFacing(0.145) + Math.PI / 2} />
 
     {STAR_SAND.map(([offset, legacy, spread, seed]) => <StarSandCluster key={`beach-star-sand-${seed}`} position={at(offset, legacy, SAND_Y + 0.006)} radius={spread} count={12} seed={seed} />)}
     <Starfish position={at(-0.13, 9.25, SAND_Y + 0.014)} rotation={0.6} scale={1} />

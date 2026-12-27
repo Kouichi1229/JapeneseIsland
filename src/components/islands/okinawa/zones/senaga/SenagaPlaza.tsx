@@ -18,6 +18,9 @@ import { createOkinawaTouristAppearance } from '../../../../../features/okinawa/
 import { OKINAWA_MATS as M } from '../okinawaPalette';
 import { SenagaPlazaDecor } from './SenagaPlazaDecor';
 import { SenagaShavedIceStand } from './SenagaShavedIceStand';
+import { SenagaPlazaPaving } from './SenagaPlazaPaving';
+import { SENAGA_PLAZA_AVENUE_PARASOLS } from '../../../../../data/okinawa/senagaPlazaAvenue';
+import { StoneBench } from '../okinawaStoneBench';
 
 /** 藍白遮陽傘＋木桌＋兩張椅子＋冰飲，一組就是一席海景座位。 */
 function ParasolTable({ x, z, rotation }: { x: number; z: number; rotation: number }) {
@@ -50,11 +53,7 @@ function CoinBinocular({ x, z, rotation }: { x: number; z: number; rotation: num
 
 /** 海邊木長椅。 */
 function SeasideBench({ x, z, rotation }: { x: number; z: number; rotation: number }) {
-  return <group position={[x, 0, z]} rotation={[0, rotation, 0]}>
-    <mesh position={[0, 0.42, 0]} material={M.wood} castShadow receiveShadow><boxGeometry args={[1.6, 0.08, 0.44]} /></mesh>
-    <mesh position={[0, 0.62, -0.18]} rotation={[-0.14, 0, 0]} material={M.woodLight} castShadow><boxGeometry args={[1.6, 0.34, 0.06]} /></mesh>
-    {[-0.62, 0.62].map((side) => <mesh key={`bench-leg-${side}`} position={[side, 0.2, 0]} material={M.woodDark}><boxGeometry args={[0.09, 0.4, 0.34]} /></mesh>)}
-  </group>;
+  return <StoneBench x={x} z={z} rotation={rotation} width={1.6} />;
 }
 
 /** 石板平原海側的藍白矮欄杆：白色立柱＋愛琴海藍扶手，觀光客在此看海拍照。 */
@@ -132,6 +131,8 @@ export function SenagaPlaza({ onSelectShavedIce }: { onSelectShavedIce?: () => v
     </mesh>
 
     {SENAGA_PLAZA_PARASOLS.map((prop) => <ParasolTable key={`parasol-${prop.x}-${prop.z}`} {...prop} />)}
+    {SENAGA_PLAZA_AVENUE_PARASOLS.map((prop) => <ParasolTable key={`avenue-parasol-${prop.x}-${prop.z}`} {...prop} />)}
+    <SenagaPlazaPaving />
     <SenagaShavedIceStand onSelect={onSelectShavedIce} />
     <SenagaPlazaDecor />
     {SENAGA_PLAZA_BINOCULARS.map((prop) => <CoinBinocular key={`binocular-${prop.x}-${prop.z}`} {...prop} />)}
