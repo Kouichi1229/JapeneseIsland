@@ -36,6 +36,12 @@ export interface OkinawaRailCopy {
   shuttleNameJa: string;
   shuttleNameZh: string;
   shuttleNameEn: string;
+  /** 乘車字幕卡的「重聽廣播」按鈕。 */
+  replayBroadcast: string;
+  /** 尚未放入站員 MP3 時的親切降級提示。 */
+  audioMissingNotice: string;
+  /** Autoplay 被瀏覽器擋下時的提示。 */
+  audioBlockedNotice: string;
 }
 
 const zh: OkinawaRailCopy = {
@@ -68,6 +74,9 @@ const zh: OkinawaRailCopy = {
   shuttleNameJa: '瀬長島・ウミカジテラス',
   shuttleNameZh: '瀬長島海景露台',
   shuttleNameEn: 'Senagajima Terrace',
+  replayBroadcast: '重聽廣播',
+  audioMissingNotice: '尚未放入站員語音檔，目前顯示雙語字幕。',
+  audioBlockedNotice: '瀏覽器暫時擋下自動播放，點「重聽廣播」即可再聽一次。',
 };
 
 const en: OkinawaRailCopy = {
@@ -100,6 +109,9 @@ const en: OkinawaRailCopy = {
   shuttleNameJa: '瀬長島・ウミカジテラス',
   shuttleNameZh: '瀬長島海景露台',
   shuttleNameEn: 'Senagajima Terrace',
+  replayBroadcast: '重聽廣播',
+  audioMissingNotice: '尚未放入站員語音檔，目前顯示雙語字幕。',
+  audioBlockedNotice: '瀏覽器暫時擋下自動播放，點「重聽廣播」即可再聽一次。',
 };
 
 export function getOkinawaRailCopy(locale: ActiveLocale): OkinawaRailCopy {

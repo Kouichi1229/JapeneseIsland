@@ -5,18 +5,29 @@
  * 絕不呼叫 `speechSynthesis` 或任何瀏覽器機械 TTS。音檔缺失（404）、
  * 自動播放被瀏覽器攔截或 Web Audio 濾波失敗時一律靜默失敗，
  * 乘車動畫、LED 跑馬燈與字幕完全不受影響。
+ *
+ * 本檔只負責「建立音源並播放一次」；同步觸發、重聽與狀態機在
+ * `okinawaRailBroadcastController.ts`，測試可注入假的音源。
  */
 import { releaseAudioDuck, requestAudioDuck } from '../../audio/context/audioDucking';
 import { getSharedAudioContext } from '../../audio/context/audioSession';
 import { readBgmVolume, readSfxEnabled } from '../../audio/persistence/audioPreferencesStorage';
 import { okinawaRailBroadcast, type OkinawaRailBroadcastId } from '../engine/okinawaRailBroadcast';
 
+export type OkinawaRailBroadcastFailure = 'missing' | 'blocked';
+
+export interface OkinawaRailBroadcastHandlers {
+  /** 正常播完。 */
+  onEnded?: () => void;
+  /** 音檔不存在（missing）或被瀏覽器擋下（blocked）。 */
+  onError?: (reason: OkinawaRailBroadcastFailure) => void;
+}
+
 export interface OkinawaRailBroadcastPlayback {
   stop: () => void;
 }
 
 const DUCK_REASON = 'yui-rail-broadcast';
-const NOOP_PLAYBACK: OkinawaRailBroadcastPlayback = { stop: () => undefined };
 
 function releaseResource(resource: { disconnect?: () => void } | null) {
   try {
@@ -28,11 +39,16 @@ function releaseResource(resource: { disconnect?: () => void } | null) {
 
 /**
  * 播放一次站員廣播；回傳的 `stop()` 會立刻停止並釋放音訊節點。
- * 必須由使用者互動（購票）觸發，手機才會允許播放。
+ *
+ * 必須由使用者互動（點「確認搭乘」）**同步**呼叫，手機才會允許播放；
+ * 環境不支援或玩家關閉音效時回傳 null，呼叫端改以雙語字幕降級。
  */
-export function startOkinawaRailBroadcast(id: OkinawaRailBroadcastId): OkinawaRailBroadcastPlayback {
-  if (typeof window === 'undefined' || typeof Audio === 'undefined') return NOOP_PLAYBACK;
-  if (!readSfxEnabled(true)) return NOOP_PLAYBACK;
+export function startOkinawaRailBroadcast(
+  id: OkinawaRailBroadcastId,
+  handlers: OkinawaRailBroadcastHandlers = {},
+): OkinawaRailBroadcastPlayback | null {
+  if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
+  if (!readSfxEnabled(true)) return null;
 
   const broadcast = okinawaRailBroadcast(id);
   const volume = Math.min(1, Math.max(0, readBgmVolume(0.85)));
@@ -63,10 +79,14 @@ export function startOkinawaRailBroadcast(id: OkinawaRailBroadcastId): OkinawaRa
   }
 
   let stopped = false;
+  let manualStop = false;
   const stop = () => {
     if (stopped) return;
     stopped = true;
     releaseAudioDuck(DUCK_REASON);
+    // 404／解碼失敗時 `audio.error` 會先被設定，藉此區分「沒有音檔」與「播放被擋」。
+    const missing = Boolean(audio.error);
+    const ended = Boolean(audio.ended);
     try {
       audio.pause();
       audio.currentTime = 0;
@@ -81,6 +101,9 @@ export function startOkinawaRailBroadcast(id: OkinawaRailBroadcastId): OkinawaRa
     releaseResource(source);
     filter = null;
     source = null;
+    if (missing) handlers.onError?.('missing');
+    else if (!manualStop && !ended) handlers.onError?.('blocked');
+    else handlers.onEnded?.();
   };
 
   requestAudioDuck(DUCK_REASON);
@@ -93,5 +116,10 @@ export function startOkinawaRailBroadcast(id: OkinawaRailBroadcastId): OkinawaRa
   } catch {
     stop();
   }
-  return { stop };
+  return {
+    stop: () => {
+      manualStop = true;
+      stop();
+    },
+  };
 }

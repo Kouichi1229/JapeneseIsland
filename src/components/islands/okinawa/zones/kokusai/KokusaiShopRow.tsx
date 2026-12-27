@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  KOKUSAI_AWNING,
   KOKUSAI_SHOP_CENTER_X,
   KOKUSAI_SHOP_FRONT_X,
   KOKUSAI_SHOPS,
@@ -9,7 +10,7 @@ import {
 } from '../../../../../data/okinawa/kokusaiDori';
 import { Shisa } from '../../okinawaModels';
 import { OKINAWA_MATS as M } from '../okinawaPalette';
-import { ShopWallSign, VerticalSign } from './KokusaiSign';
+import { ShopWallSign, SodeKanban } from './KokusaiSign';
 
 const WALL_HEIGHT = 2.9;
 
@@ -121,15 +122,25 @@ export function KokusaiShopRow() {
         <mesh position={[side * (KOKUSAI_SHOP_FRONT_X - 0.02), 0.85, shop.z - shop.width * 0.32]} material={M.woodDark}>
           <boxGeometry args={[0.08, 1.6, 0.5]} />
         </mesh>
-        {/* 遮陽棚：條紋帆布伸到人行道上空 */}
-        <mesh position={[side * (KOKUSAI_SHOP_FRONT_X - 0.5), 2.36, shop.z]} rotation={[0, 0, side * 0.14]} material={M.white} castShadow>
-          <boxGeometry args={[1.1, 0.07, shop.width * 0.94]} />
+        {/* 遮陽棚：條紋帆布伸到人行道上空（尺寸與招牌稽核共用 KOKUSAI_AWNING） */}
+        <mesh
+          position={[side * (KOKUSAI_SHOP_FRONT_X - KOKUSAI_AWNING.inset), KOKUSAI_AWNING.centerY, shop.z]}
+          rotation={[0, 0, side * KOKUSAI_AWNING.tilt]}
+          material={M.white}
+          castShadow
+        >
+          <boxGeometry args={[KOKUSAI_AWNING.depth, KOKUSAI_AWNING.canopyThickness, shop.width * KOKUSAI_AWNING.widthRatio]} />
         </mesh>
-        {[-0.32, 0.32].map((ratio) => <mesh key={`awning-stripe-${ratio}`} position={[side * (KOKUSAI_SHOP_FRONT_X - 0.5), 2.4, shop.z + ratio * shop.width]} rotation={[0, 0, side * 0.14]} material={shop.accent === '#8e3f7a' ? M.beniimo : M.clothRed}>
-          <boxGeometry args={[1.12, 0.072, 0.18]} />
+        {[-KOKUSAI_AWNING.stripeRatio, KOKUSAI_AWNING.stripeRatio].map((ratio) => <mesh
+          key={`awning-stripe-${ratio}`}
+          position={[side * (KOKUSAI_SHOP_FRONT_X - KOKUSAI_AWNING.inset), KOKUSAI_AWNING.stripeCenterY, shop.z + ratio * shop.width]}
+          rotation={[0, 0, side * KOKUSAI_AWNING.tilt]}
+          material={shop.accent === '#8e3f7a' ? M.beniimo : M.clothRed}
+        >
+          <boxGeometry args={[KOKUSAI_AWNING.depth + 0.02, KOKUSAI_AWNING.stripeThickness, KOKUSAI_AWNING.stripeDepth]} />
         </mesh>)}
         {shop.signStyle === 'vertical'
-          ? <VerticalSign text={shop.signJa} color={shop.accent} x={side * (KOKUSAI_SHOP_FRONT_X - 0.05)} z={shop.z + shop.width * 0.34} side={side} />
+          ? <SodeKanban text={shop.signJa} color={shop.accent} z={shop.z} side={side} />
           : <ShopWallSign
             text={shop.signJa}
             color={shop.accent}
@@ -137,6 +148,8 @@ export function KokusaiShopRow() {
             z={shop.z}
             side={side}
             width={Math.min(shop.width * 0.86, 3.0)}
+            height={0.34}
+            y={2.7}
           />}
         <ShopDetail shop={shop} />
       </group>;

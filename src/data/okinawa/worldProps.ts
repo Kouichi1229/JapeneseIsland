@@ -19,6 +19,7 @@ import {
 import { SHURI_CASTLE_WALL_BOXES, SHURI_CASTLE_RAMPARTS } from './shuriCastle';
 import { SENAGA_CLUSTER_SHOP_BOXES } from './senagaTerrace';
 import { SENAGA_PLAZA_OBSTACLE_BOXES } from './senagaPlaza';
+import { SENAGA_PLAZA_DECOR_BOXES } from './senagaPlazaDecor';
 
 export interface OkinawaObstacleBox {
   id: string;
@@ -107,6 +108,13 @@ export const OKINAWA_OBSTACLE_BOXES: OkinawaObstacleBox[] = [
   })),
   ...SENAGA_CLUSTER_SHOP_BOXES.map((box) => ({ ...box })),
   ...SENAGA_PLAZA_OBSTACLE_BOXES.map((box) => ({ ...box })),
+  ...SENAGA_PLAZA_DECOR_BOXES.map((box) => ({
+    id: box.id,
+    minX: box.x - box.width / 2,
+    maxX: box.x + box.width / 2,
+    minZ: box.z - box.depth / 2,
+    maxZ: box.z + box.depth / 2,
+  })),
   obstacleBox('taketomi-coral-west', TAKETOMI_CORAL_WEST.x, TAKETOMI_CORAL_WEST.z, 2.0, 0.6),
   obstacleBox('taketomi-coral-east', TAKETOMI_CORAL_EAST.x, TAKETOMI_CORAL_EAST.z, 2.0, 0.6),
   obstacleBox('taketomi-buffalo-cart', TAKETOMI_BUFFALO.x, TAKETOMI_BUFFALO.z, 1.8, 1.6),

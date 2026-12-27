@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import type { CharacterAppearance, CharacterHairColor, CharacterPose } from '../../types';
 import type { YataiFoodId } from './CanalYataiArt';
 import type { OkinawaHandPropId } from '../../data/okinawa';
+import type { OkinawaShavedIceFlavorId } from '../../data/okinawa/shavedIce';
 import ChibiBody from './character/ChibiBody';
 import PetCompanion from './character/CharacterPet';
 import type { CheerHandAnchors } from './character/chibiBodyRig';
@@ -38,6 +39,8 @@ export interface CharacterModelProps {
   heldFood?: YataiFoodId | null;
   /** 右手持有的沖繩 3D 紀念品；null 代表空手。 */
   handProp?: OkinawaHandPropId | null;
+  /** 右手拿著的 3D 刨冰口味（比紀念品優先顯示）；null 代表沒有。 */
+  heldShavedIce?: OkinawaShavedIceFlavorId | null;
   /** 遞增即觸發一次 2.5 秒試吃動畫（抬手、咬一口、跳躍）。 */
   tasteKey?: number;
   showPet?: boolean;
@@ -65,6 +68,7 @@ export default function CharacterModel({
   pose = 'none',
   heldFood = null,
   handProp = null,
+  heldShavedIce = null,
   tasteKey = 0,
   showPet = true,
   scale = 1,
@@ -157,7 +161,7 @@ export default function CharacterModel({
   return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
     <group ref={inner}>
       <Suspense fallback={null}>
-        <ChibiBody appearance={appearance} hairColor={hairColor} pose={pose} heldFood={heldFood} handProp={handProp} tasteKey={tasteKey} moving={moving} movingRef={stateRef} handAnchorsRef={localCheerHands} battleStance={battleStance} rightArmLiftRef={rightArmLiftRef} penlightCheer={penlightCheer} />
+        <ChibiBody appearance={appearance} hairColor={hairColor} pose={pose} heldFood={heldFood} handProp={handProp} heldShavedIce={heldShavedIce} tasteKey={tasteKey} moving={moving} movingRef={stateRef} handAnchorsRef={localCheerHands} battleStance={battleStance} rightArmLiftRef={rightArmLiftRef} penlightCheer={penlightCheer} />
       </Suspense>
     </group>
     {showPet && appearance.pet !== 'none' && <PetCompanion pet={appearance.pet} />}

@@ -12,6 +12,13 @@ import {
   type OkinawaSignColumn,
   type OkinawaSignSpec,
 } from '../../../data/okinawa/signRegistry';
+import {
+  KOKUSAI_AWNING,
+  KOKUSAI_SHOP_FRONT_X,
+  KOKUSAI_SHOPS,
+  KOKUSAI_SODE_KANBAN,
+  kokusaiSodeKanbanX,
+} from '../../../data/okinawa/kokusaiDori';
 import { OKINAWA_SENAGA_SIGNS } from '../../../data/okinawa/signRegistrySenaga';
 import {
   OKINAWA_RAIL_STATIONS,
@@ -52,6 +59,113 @@ export function okinawaSignBox(sign: OkinawaSignSpec): OkinawaSignBox {
     minZ: sign.z - halfZ,
     maxZ: sign.z + halfZ,
   };
+}
+
+export interface OkinawaAwningBox extends OkinawaSignBox {
+  id: string;
+  shopId: string;
+}
+
+/** 以傾斜角計算旋轉帆布的世界軸包圍盒（含兩條滾邊條紋）。 */
+function tiltedBox(
+  centerX: number,
+  centerY: number,
+  centerZ: number,
+  sizeX: number,
+  sizeY: number,
+  sizeZ: number,
+): OkinawaSignBox {
+  const cos = Math.cos(KOKUSAI_AWNING.tilt);
+  const sin = Math.sin(KOKUSAI_AWNING.tilt);
+  const halfX = (sizeX * cos + sizeY * sin) / 2;
+  const halfY = (sizeY * cos + sizeX * sin) / 2;
+  return {
+    minX: centerX - halfX,
+    maxX: centerX + halfX,
+    minY: centerY - halfY,
+    maxY: centerY + halfY,
+    minZ: centerZ - sizeZ / 2,
+    maxZ: centerZ + sizeZ / 2,
+  };
+}
+
+/** 國際通り七間店面的白色遮陽棚包圍盒（帆布＋滾邊條紋取聯集）。 */
+export function kokusaiAwningBoxes(): OkinawaAwningBox[] {
+  const awning = KOKUSAI_AWNING;
+  const stripeWidth = awning.depth + 0.02;
+  return KOKUSAI_SHOPS.map((shop) => {
+    const centerX = shop.side * (KOKUSAI_SHOP_FRONT_X - awning.inset);
+    const canopy = tiltedBox(
+      centerX,
+      awning.centerY,
+      shop.z,
+      awning.depth,
+      awning.canopyThickness,
+      shop.width * awning.widthRatio,
+    );
+    const stripe = tiltedBox(
+      centerX,
+      awning.stripeCenterY,
+      shop.z,
+      stripeWidth,
+      awning.stripeThickness,
+      shop.width,
+    );
+    return {
+      id: `kokusai-awning-${shop.id}`,
+      shopId: shop.id,
+      minX: Math.min(canopy.minX, stripe.minX),
+      maxX: Math.max(canopy.maxX, stripe.maxX),
+      minY: Math.min(canopy.minY, stripe.minY),
+      maxY: Math.max(canopy.maxY, stripe.maxY),
+      minZ: Math.min(canopy.minZ, stripe.minZ),
+      maxZ: Math.max(canopy.maxZ, stripe.maxZ),
+    };
+  });
+}
+
+/** 招牌是否被任何一塊白色遮雨棚切斷（包圍盒相交即視為遮擋）。 */
+export function findOkinawaSignsClippedByAwnings(
+  signs: readonly OkinawaSignSpec[] = allOkinawaSigns(),
+  awnings: readonly OkinawaAwningBox[] = kokusaiAwningBoxes(),
+): { signId: string; awningId: string }[] {
+  const clipped: { signId: string; awningId: string }[] = [];
+  for (const sign of signs) {
+    const box = okinawaSignBox(sign);
+    for (const awning of awnings) {
+      if (boxesOverlap(box, awning)) clipped.push({ signId: sign.id, awningId: awning.id });
+    }
+  }
+  return clipped;
+}
+
+export interface OkinawaSodeKanbanArm {
+  id: string;
+  /** 支架中心的世界座標。 */
+  x: number;
+  y: number;
+  z: number;
+  /** 支架沿 x 方向的長度。 */
+  length: number;
+  radius: number;
+}
+
+/** 直式袖看板的兩根短水平金屬支架：從牆柱往外鎖到牌面。 */
+export function sodeKanbanArmSpecs(): OkinawaSodeKanbanArm[] {
+  return KOKUSAI_SHOPS
+    .filter((shop) => shop.signStyle === 'vertical')
+    .flatMap((shop) => KOKUSAI_SODE_KANBAN.armYs.map((y, index) => {
+      const wallX = shop.side * KOKUSAI_SHOP_FRONT_X;
+      const signX = kokusaiSodeKanbanX(shop.side);
+      return {
+        id: `kokusai-sode-arm-${shop.id}-${index}`,
+        x: (wallX + signX) / 2,
+        y,
+        z: shop.z,
+        length: Math.abs(wallX - signX),
+        radius: KOKUSAI_SODE_KANBAN.armRadius,
+      };
+    }));
 }
 
 function boxesOverlap(a: OkinawaSignBox, b: OkinawaSignBox): boolean {

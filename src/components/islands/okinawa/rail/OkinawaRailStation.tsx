@@ -55,9 +55,9 @@ export function OkinawaRailStation({ station }: { station: OkinawaRailStation })
 
   return <group position={[frame.x, 0, frame.z]} rotation={[0, frame.heading, 0]}>
 
-    {/* 月台基座與踏面：上緣與 `OKINAWA_RAIL_PLATFORM_Y` 齊平 */}
-    <mesh position={[mx(centerV), (OKINAWA_RAIL_PLATFORM_Y - 0.24) / 2, 0]} material={M.stone} castShadow receiveShadow>
-      <boxGeometry args={[station.platformWidth - 0.1, OKINAWA_RAIL_PLATFORM_Y - 0.24, station.platformLength]} />
+    {/* 月台基座與踏面：底緣沉入人行道鋪面 4cm，避免與鋪面共面而閃爍 */}
+    <mesh position={[mx(centerV), (OKINAWA_RAIL_PLATFORM_Y - 0.2) / 2 - 0.04, 0]} material={M.stone} castShadow receiveShadow>
+      <boxGeometry args={[station.platformWidth - 0.1, OKINAWA_RAIL_PLATFORM_Y - 0.2 + 0.08, station.platformLength]} />
     </mesh>
     <mesh position={[mx(centerV), OKINAWA_RAIL_PLATFORM_Y - 0.11, 0]} material={M.stoneLight} castShadow receiveShadow>
       <boxGeometry args={[station.platformWidth + 0.12, 0.22, station.platformLength + 0.12]} />
@@ -68,8 +68,17 @@ export function OkinawaRailStation({ station }: { station: OkinawaRailStation })
     </mesh>
 
     {/* 登車階梯：8 階實心階梯＋兩側護欄，只能從階梯走上月台 */}
-    {steps.map((step) => <mesh key={step.key} position={[mx(centerV), step.top / 2, step.u]} material={M.stoneDark} castShadow receiveShadow>
-      <boxGeometry args={[station.stairWidth, step.top, OKINAWA_RAIL_STAIR_DEPTH + 0.01]} />
+    {/* 階梯底座：一整塊混凝土矮台沉進鋪面，階梯不會與地面切出灰白破面 */}
+    <mesh
+      position={[mx(centerV), 0.02, railU]}
+      material={M.stone}
+      castShadow
+      receiveShadow
+    >
+      <boxGeometry args={[station.stairWidth + 0.18, 0.12, OKINAWA_RAIL_STAIR_RUN + 0.24]} />
+    </mesh>
+    {steps.map((step) => <mesh key={step.key} position={[mx(centerV), (step.top - 0.06) / 2, step.u]} material={M.stoneDark} castShadow receiveShadow>
+      <boxGeometry args={[station.stairWidth, step.top + 0.06, OKINAWA_RAIL_STAIR_DEPTH + 0.02]} />
     </mesh>)}
     {[-1, 1].map((side) => {
       const v = mx(centerV + (side * station.stairWidth) / 2);

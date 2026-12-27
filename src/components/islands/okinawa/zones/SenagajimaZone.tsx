@@ -56,7 +56,7 @@ function CoastalBoardwalk() {
  * 瀬長島・ウミカジテラス：藍白希臘風三層純白露台、海景咖啡座、
  * 冰淇淋與塔可飯小店、山頂木棧觀景台，以及通往星砂海灘的海岸木棧道。
  */
-export function SenagajimaZone() {
+export function SenagajimaZone({ onSelectShavedIce }: { onSelectShavedIce?: () => void }) {
   return <group>
     {/* 沙廣場與海岸泡沫 */}
     <mesh position={[SENAGA_CLUSTER.centerX, -0.004, SENAGA_CLUSTER.frontZ + 2.2]} rotation={[-Math.PI / 2, 0, 0]} material={M.sand} receiveShadow>
@@ -71,7 +71,7 @@ export function SenagajimaZone() {
 
     <SenagaTerraces />
     <SenagaShops />
-    <SenagaPlaza />
+    <SenagaPlaza onSelectShavedIce={onSelectShavedIce} />
     <CoastalBoardwalk />
 
     {SENAGA_CLUSTER_PALMS.map(({ x, z, scale }) => <PalmTree key={`senaga-cluster-palm-${x}-${z}`} position={[x, 0, z]} scale={scale} />)}

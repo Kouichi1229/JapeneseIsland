@@ -122,6 +122,7 @@ describe("沖繩存檔正規化", () => {
       completedLevelIds: [],
       unlockedSouvenirIds: [],
       equippedHandProp: "",
+      heldShavedIceId: null,
     });
   });
 

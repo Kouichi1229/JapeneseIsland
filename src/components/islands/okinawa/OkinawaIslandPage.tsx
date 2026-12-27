@@ -52,7 +52,17 @@ import OkinawaAchievementsCard from './casual/OkinawaAchievementsCard';
 import { getOkinawaCasualCopy } from './casual/okinawaCasualCopy';
 import { findOkinawaCasualNpc } from '../../../data/okinawa/travelCasualChats';
 import { useOkinawaEasterEggs } from '../../../features/okinawa/hooks/useOkinawaEasterEggs';
-import { OKINAWA_GRANDMA_ACHIEVEMENT_ID } from '../../../features/okinawa/persistence/okinawaEasterEggStorage';
+import { playOkinawaRailBroadcast } from '../../../features/okinawa/hooks/useOkinawaRailBroadcast';
+import { useOkinawaShavedIce } from '../../../features/okinawa/hooks/useOkinawaShavedIce';
+import { OKINAWA_GOYA_ACHIEVEMENT_ID } from '../../../data/okinawa/shavedIce';
+import SenagaShavedIceLayer from './senaga/SenagaShavedIceLayer';
+import {
+  OKINAWA_GRANDMA_ACHIEVEMENT_ID,
+  type OkinawaEasterEggId,
+} from '../../../features/okinawa/persistence/okinawaEasterEggStorage';
+
+/** 會出現在頂端慶祝橫幅的成就 ID。 */
+type OkinawaEasterEggBannerId = Extract<OkinawaEasterEggId, 'pokago-friend' | 'goya-challenger'>;
 
 export default function OkinawaIslandPage({ island }: { island: Island }) {
   const { locale } = useI18n();
@@ -60,7 +70,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   const railCopy = getOkinawaRailCopy(locale);
   const casualCopy = getOkinawaCasualCopy(locale);
   const { progress, markGrammar, addCoins, spendCoins } = useProgress();
-  const { state, ready, unlockAdmin, completeLevel, equipHandProp } = useOkinawaProgress();
+  const { state, ready, unlockAdmin, completeLevel, equipHandProp, setHeldShavedIce } = useOkinawaProgress();
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const [mapId, setMapId] = useState<OkinawaSceneMapId>(OKINAWA_INITIAL_SCENE_MAP);
   const [fadeNonce, setFadeNonce] = useState(0);
@@ -80,8 +90,19 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   const [nearCasualId, setNearCasualId] = useState<string | null>(null);
   const [activeCasualId, setActiveCasualId] = useState<string | null>(null);
   const [achievementsOpen, setAchievementsOpen] = useState(false);
-  const [achievementBanner, setAchievementBanner] = useState(false);
+  const [achievementBannerId, setAchievementBannerId] = useState<OkinawaEasterEggBannerId | null>(null);
   const easterEggs = useOkinawaEasterEggs();
+  const shavedIce = useOkinawaShavedIce({
+    state,
+    coins: progress.coins,
+    spendCoins,
+    onHold: setHeldShavedIce,
+    unlockedAchievementIds: easterEggs.state.unlockedIds,
+    onUnlockAchievement: () => {
+      if (easterEggs.unlock(OKINAWA_GOYA_ACHIEVEMENT_ID)) setAchievementBannerId('goya-challenger');
+    },
+  });
+  const heldShavedIce = state.heldShavedIceId;
 
   const teleportTo = (spot: { x: number; z: number; yaw: number }) => {
     teleportNonce.current += 1;
@@ -128,6 +149,8 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
     setFreePassNotice(!paid);
     setRailPanelStation(null);
     setActiveLevelId(null);
+    // 必須在點擊事件的同一個手勢中同步建立並播放 MP3，才不會被 Autoplay 政策攔截。
+    playOkinawaRailBroadcast(to);
     rail.start(from, to);
   };
 
@@ -201,7 +224,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
 
   /** 老奶奶彩蛋：選「溫柔教她」才解鎖；只有第一次解鎖會彈金色橫幅。 */
   const handleGrandmaHelp = () => {
-    if (easterEggs.unlock(OKINAWA_GRANDMA_ACHIEVEMENT_ID)) setAchievementBanner(true);
+    if (easterEggs.unlock(OKINAWA_GRANDMA_ACHIEVEMENT_ID)) setAchievementBannerId('pokago-friend');
   };
 
   /** 前往關卡：若村民在別張地圖，先切圖再對焦到 NPC 前方。 */
@@ -225,6 +248,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
       <OkinawaStreetScene
         appearance={appearance}
         handProp={handProp}
+        heldShavedIce={heldShavedIce}
         virtualMoveRef={virtualMoveRef}
         nearLevelId={nearLevelId}
         onNearChange={setNearLevelId}
@@ -237,6 +261,8 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
         onSelectTrain={() => openRailPanel(sceneMapStation(mapId)?.id ?? rail.parked)}
         nearCasualId={nearCasualId}
         onNearCasualChange={setNearCasualId}
+        onNearShavedIceChange={shavedIce.updateNear}
+        onSelectShavedIce={shavedIce.openStand}
         mapId={mapId}
         dialogueFocusId={dialogueFocusId}
         paused={Boolean(reward)}
@@ -315,6 +341,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
       onShuttle={railPanelStation && okinawaSceneShuttleAvailable(railPanelStation) ? () => {
         closeRailPanel();
         setActiveLevelId(null);
+        playOkinawaRailBroadcast('senagajima');
         shuttle.begin(mapId, { kind: 'resort' });
       } : undefined}
       onClosePanel={closeRailPanel}
@@ -337,7 +364,19 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
       onClose={() => setActiveCasualId(null)}
     />}
 
-    {achievementBanner && <OkinawaAchievementBanner locale={locale} onClose={() => setAchievementBanner(false)} />}
+    <SenagaShavedIceLayer
+      locale={locale}
+      coins={progress.coins}
+      shavedIce={shavedIce}
+      heldFlavorId={heldShavedIce}
+      hidden={Boolean(activeLevel || activeCasual || rail.ride || shuttle.travel)}
+    />
+
+    {achievementBannerId && <OkinawaAchievementBanner
+      locale={locale}
+      achievementId={achievementBannerId}
+      onClose={() => setAchievementBannerId(null)}
+    />}
 
     {achievementsOpen && <OkinawaAchievementsCard
       locale={locale}

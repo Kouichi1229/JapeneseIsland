@@ -11,14 +11,13 @@ import {
   SENAGA_PLAZA_EAST_RAILING,
   SENAGA_PLAZA_PARASOLS,
   SENAGA_PLAZA_PAVING,
-  SENAGA_PLAZA_SIGN,
   SENAGA_PLAZA_TOURISTS,
-  SENAGA_PLAZA_TRUCK,
   type SenagaPlazaTourist,
 } from '../../../../../data/okinawa/senagaPlaza';
 import { createOkinawaTouristAppearance } from '../../../../../features/okinawa/engine/okinawaTouristAppearance';
 import { OKINAWA_MATS as M } from '../okinawaPalette';
-import { Billboard } from '../okinawaBillboard';
+import { SenagaPlazaDecor } from './SenagaPlazaDecor';
+import { SenagaShavedIceStand } from './SenagaShavedIceStand';
 
 /** 藍白遮陽傘＋木桌＋兩張椅子＋冰飲，一組就是一席海景座位。 */
 function ParasolTable({ x, z, rotation }: { x: number; z: number; rotation: number }) {
@@ -34,24 +33,6 @@ function ParasolTable({ x, z, rotation }: { x: number; z: number; rotation: numb
     </group>)}
     <mesh position={[-0.16, 0.52, 0.06]} material={M.skyBlue}><cylinderGeometry args={[0.07, 0.06, 0.22, 8]} /></mesh>
     <mesh position={[0.15, 0.5, -0.05]} material={M.clothYellow}><cylinderGeometry args={[0.07, 0.06, 0.18, 8]} /></mesh>
-  </group>;
-}
-
-/** 南國冷飲餐車：白藍車身、遮陽棚、刨冰燈箱與外帶窗口。 */
-function ShavedIceTruck({ x, z, rotation }: { x: number; z: number; rotation: number }) {
-  return <group position={[x, 0, z]} rotation={[0, rotation, 0]}>
-    <mesh position={[0, 0.95, 0]} material={M.white} castShadow receiveShadow><boxGeometry args={[2.3, 1.5, 1.2]} /></mesh>
-    <mesh position={[0, 1.35, 0]} material={M.aegean}><boxGeometry args={[2.32, 0.26, 1.22]} /></mesh>
-    <mesh position={[0, 0.62, 0.62]} material={M.aegeanDeep}><boxGeometry args={[1.1, 0.62, 0.04]} /></mesh>
-    <mesh position={[0, 0.62, 0.64]} material={M.glass}><boxGeometry args={[0.96, 0.5, 0.02]} /></mesh>
-    <mesh position={[0, 1.78, 0]} material={M.white} castShadow><boxGeometry args={[2.5, 0.08, 1.5]} /></mesh>
-    {[-0.72, 0.72].map((side) => <mesh key={`truck-wheel-${side}`} position={[side, 0.2, 0.55]} rotation={[Math.PI / 2, 0, 0]} material={M.dark}>
-      <cylinderGeometry args={[0.22, 0.22, 0.16, 10]} />
-    </mesh>)}
-    {[-0.72, 0.72].map((side) => <mesh key={`truck-wheel-back-${side}`} position={[side, 0.2, -0.55]} rotation={[Math.PI / 2, 0, 0]} material={M.dark}>
-      <cylinderGeometry args={[0.22, 0.22, 0.16, 10]} />
-    </mesh>)}
-    <Billboard text="かき氷・冷たいジュース" color="#1f6fb2" width={2.1} height={0.4} position={[0, 2.0, 0.24]} rotation={0} fontSize={40} />
   </group>;
 }
 
@@ -137,8 +118,8 @@ function PlazaTourist({ tourist }: { tourist: SenagaPlazaTourist }) {
   </group>;
 }
 
-/** 瀬長島海邊石板廣場：遮陽傘桌椅、刨冰餐車、望遠鏡、海景長椅與 3 位觀光客。 */
-export function SenagaPlaza() {
+/** 瀬長島海邊石板廣場：遮陽傘桌椅、刨冰攤車、打卡地標、休憩島、木棧舞台與 3 位觀光客。 */
+export function SenagaPlaza({ onSelectShavedIce }: { onSelectShavedIce?: () => void }) {
   return <group>
     <mesh position={[SENAGA_PLAZA_PAVING.x, 0.006, SENAGA_PLAZA_PAVING.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.stone} receiveShadow>
       <circleGeometry args={[SENAGA_PLAZA_PAVING.radius, 40]} />
@@ -151,7 +132,8 @@ export function SenagaPlaza() {
     </mesh>
 
     {SENAGA_PLAZA_PARASOLS.map((prop) => <ParasolTable key={`parasol-${prop.x}-${prop.z}`} {...prop} />)}
-    <ShavedIceTruck {...SENAGA_PLAZA_TRUCK} />
+    <SenagaShavedIceStand onSelect={onSelectShavedIce} />
+    <SenagaPlazaDecor />
     {SENAGA_PLAZA_BINOCULARS.map((prop) => <CoinBinocular key={`binocular-${prop.x}-${prop.z}`} {...prop} />)}
     {SENAGA_PLAZA_BENCHES.map((prop) => <SeasideBench key={`bench-${prop.x}-${prop.z}`} {...prop} />)}
 
@@ -167,11 +149,6 @@ export function SenagaPlaza() {
     </mesh>
 
     <SeasideRailing />
-
-    <Billboard text="瀬長島 ビーチテラス" color="#2f9fb5" width={1.9} height={0.38} position={[SENAGA_PLAZA_SIGN.x, 1.35, SENAGA_PLAZA_SIGN.z]} rotation={SENAGA_PLAZA_SIGN.rotation} fontSize={42} />
-    <mesh position={[SENAGA_PLAZA_SIGN.x, 0.57, SENAGA_PLAZA_SIGN.z]} material={M.woodDark} castShadow>
-      <boxGeometry args={[0.08, 1.14, 0.08]} />
-    </mesh>
 
     {SENAGA_PLAZA_TOURISTS.map((tourist) => <PlazaTourist key={tourist.id} tourist={tourist} />)}
   </group>;

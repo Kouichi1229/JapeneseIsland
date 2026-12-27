@@ -10,6 +10,8 @@ import {
   type OkinawaLevelId,
   type OkinawaSouvenirId,
 } from '../../data/okinawa';
+import type { OkinawaShavedIceFlavorId } from '../../data/okinawa/shavedIce';
+import { holdShavedIce } from './engine/shavedIcePurchase';
 import type { OkinawaSaveState } from './types';
 
 export interface LevelClearResult {
@@ -42,6 +44,14 @@ export function applyLevelClear(state: OkinawaSaveState, levelId: OkinawaLevelId
 export function applyHandPropEquip(state: OkinawaSaveState, handProp: OkinawaHandPropId | ''): OkinawaSaveState {
   if (handProp !== '' && !state.unlockedSouvenirIds.includes(handProp)) return state;
   return { ...state, equippedHandProp: handProp };
+}
+
+/** 拿起／收起刨冰：只改寫手持口味，其他進度與紀念品完全不動。 */
+export function applyHeldShavedIce(
+  state: OkinawaSaveState,
+  flavorId: OkinawaShavedIceFlavorId | null,
+): OkinawaSaveState {
+  return holdShavedIce(state, flavorId);
 }
 
 export function isLevelCompleted(state: OkinawaSaveState, levelId: OkinawaLevelId): boolean {
