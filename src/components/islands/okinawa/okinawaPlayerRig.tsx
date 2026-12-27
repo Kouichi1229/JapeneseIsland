@@ -22,6 +22,8 @@ import {
 } from '../../../features/okinawa/engine/okinawaFollowCamera';
 import { okinawaNpcTeleport } from '../../../features/okinawa/engine/okinawaRadarTargets';
 import { railStationDoorPoint } from '../../../features/okinawa/engine/okinawaYuiRailPlatform';
+import { nearestOkinawaCasualNpc } from '../../../features/okinawa/travelChats/casualNpcProximity';
+import { OKINAWA_NORMAL_WALK_SPEED } from '../../../features/okinawa/engine/okinawaWorldSpeed';
 import { OKINAWA_RAIL_PLATFORM_Y } from '../../../features/okinawa/engine/okinawaYuiRailLayout';
 import { OKINAWA_RAIL_STATIONS } from '../../../data/okinawa/railStations';
 import { findNearest, type WalkTarget } from '../../../features/world/engine/walkSurface';
@@ -29,7 +31,7 @@ import type { CharacterAppearance } from '../../../types';
 
 export const SANDBOX_RADIUS = OKINAWA_SANDBOX_RADIUS;
 const NEAR_DISTANCE = 2.2;
-const MOVE_SPEED = 3.2;
+const MOVE_SPEED = OKINAWA_NORMAL_WALK_SPEED;
 
 /** 可互動村民的感應圈：半徑沿用原本的 2.2m。 */
 const NEAR_TARGETS: WalkTarget[] = OKINAWA_LEVELS
@@ -54,6 +56,7 @@ export default function PlayerRig({
   focusRequest,
   teleportRequest,
   onNearRailChange,
+  onNearCasualChange,
   rideActive,
 }: {
   appearance: CharacterAppearance;
@@ -66,6 +69,8 @@ export default function PlayerRig({
   teleportRequest: OkinawaTeleportRequest;
   /** 站上月台且靠近車門／售票機時回報車站 ID。 */
   onNearRailChange: (stationId: string | null) => void;
+  /** 靠近 12 位自由對話 NPC 之一時回報其 ID（慢步老奶奶用即時巡邏座標）。 */
+  onNearCasualChange: (npcId: string | null) => void;
   /** ゆいレール行駛演出期間：角色收進車廂、交出相機控制權。 */
   rideActive: boolean;
 }) {
@@ -80,6 +85,7 @@ export default function PlayerRig({
   const keys = useRef<Record<string, boolean>>({});
   const nearestRef = useRef<string | null>(null);
   const nearestRailRef = useRef<string | null>(null);
+  const nearestCasualRef = useRef<string | null>(null);
   const desiredCamera = useRef(new THREE.Vector3());
   const { camera, gl } = useThree();
 
@@ -176,7 +182,7 @@ export default function PlayerRig({
     };
   }, [gl]);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     if (rideActive) {
       if (group.current && group.current.visible) group.current.visible = false;
       if (nearestRef.current !== null) {
@@ -186,6 +192,10 @@ export default function PlayerRig({
       if (nearestRailRef.current !== null) {
         nearestRailRef.current = null;
         onNearRailChange(null);
+      }
+      if (nearestCasualRef.current !== null) {
+        nearestCasualRef.current = null;
+        onNearCasualChange(null);
       }
       return;
     }
@@ -275,6 +285,17 @@ export default function PlayerRig({
     if (nearestRail !== nearestRailRef.current) {
       nearestRailRef.current = nearestRail;
       onNearRailChange(nearestRail);
+    }
+
+    // 自由對話 NPC：老奶奶沿步道巡邏，因此每幀用同一個巡邏函式算即時座標。
+    const nearestCasual = nearestOkinawaCasualNpc(
+      position.current.x,
+      position.current.z,
+      state.clock.elapsedTime,
+    );
+    if (nearestCasual !== nearestCasualRef.current) {
+      nearestCasualRef.current = nearestCasual;
+      onNearCasualChange(nearestCasual);
     }
   });
 

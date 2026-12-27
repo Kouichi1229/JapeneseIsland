@@ -37,6 +37,14 @@ import type { OkinawaTeleportRequest } from './okinawaPlayerRig';
 import { OKINAWA_ZONE_TELEPORT_BY_ID } from '../../../features/okinawa/engine/okinawaRadarTargets';
 import type { OkinawaTourZoneId } from '../../../data/okinawa/tourZones';
 import { getOkinawaCopy } from './okinawaCopy';
+import OkinawaCasualChatPanel from './casual/OkinawaCasualChatPanel';
+import OkinawaAchievementBanner from './casual/OkinawaAchievementBanner';
+import OkinawaAchievementsCard from './casual/OkinawaAchievementsCard';
+import { getOkinawaCasualCopy } from './casual/okinawaCasualCopy';
+import { AchievementMedalIcon, CasualChatIcon } from './casual/okinawaCasualIcons';
+import { findOkinawaCasualNpc } from '../../../data/okinawa/travelCasualChats';
+import { useOkinawaEasterEggs } from '../../../features/okinawa/hooks/useOkinawaEasterEggs';
+import { OKINAWA_GRANDMA_ACHIEVEMENT_ID } from '../../../features/okinawa/persistence/okinawaEasterEggStorage';
 
 function UnderConstruction({ onUnlock, locale }: { onUnlock: (code: string) => boolean; locale: 'zh-TW' | 'en' }) {
   const copy = getOkinawaCopy(locale);
@@ -81,6 +89,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   const { locale } = useI18n();
   const copy = getOkinawaCopy(locale);
   const railCopy = getOkinawaRailCopy(locale);
+  const casualCopy = getOkinawaCasualCopy(locale);
   const { progress, markGrammar, addCoins } = useProgress();
   const { state, ready, unlockAdmin, completeLevel, equipHandProp } = useOkinawaProgress();
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
@@ -96,6 +105,11 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   const [railNear, setRailNear] = useState<OkinawaRailStationId | null>(null);
   const [railPanelOpen, setRailPanelOpen] = useState(false);
   const [railHint, setRailHint] = useState<OkinawaRailStationId | null>(null);
+  const [nearCasualId, setNearCasualId] = useState<string | null>(null);
+  const [activeCasualId, setActiveCasualId] = useState<string | null>(null);
+  const [achievementsOpen, setAchievementsOpen] = useState(false);
+  const [achievementBanner, setAchievementBanner] = useState(false);
+  const easterEggs = useOkinawaEasterEggs();
 
   /** 到站下車：列車停穩後把玩家放回目標站月台出口的無碰撞空地。 */
   const handleRailArrive = (stationId: OkinawaRailStationId) => {
@@ -114,6 +128,8 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   const reward = rewardId ? findOkinawaSouvenir(rewardId) ?? null : null;
   const rewardLevel = reward ? findOkinawaLevel(reward.levelId) : null;
   const rewardGrammar = rewardLevel ? getGrammarById(rewardLevel.grammarId) : undefined;
+  const activeCasual = activeCasualId ? findOkinawaCasualNpc(activeCasualId) ?? null : null;
+  const grandmaUnlocked = easterEggs.isUnlocked(OKINAWA_GRANDMA_ACHIEVEMENT_ID);
   const activeNextLevel = activeLevel
     ? OKINAWA_LEVELS.find((level) => level.order === activeLevel.order + 1 && level.implemented) ?? null
     : null;
@@ -134,6 +150,11 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
     markGrammar(level.grammarId);
     if (firstClear) addCoins(OKINAWA_LEVEL_COIN_REWARD);
     if (newlyUnlocked) setRewardId(newlyUnlocked);
+  };
+
+  /** 老奶奶彩蛋：選「溫柔教她」才解鎖；只有第一次解鎖會彈金色橫幅。 */
+  const handleGrandmaHelp = () => {
+    if (easterEggs.unlock(OKINAWA_GRANDMA_ACHIEVEMENT_ID)) setAchievementBanner(true);
   };
 
   const goToLevel = (levelId: OkinawaLevelId) => {
@@ -165,6 +186,8 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
         railRide={rail.ride}
         railParkedStation={rail.parked}
         onNearRailChange={(id) => setRailNear(id as OkinawaRailStationId | null)}
+        nearCasualId={nearCasualId}
+        onNearCasualChange={setNearCasualId}
         paused={Boolean(reward)}
       />
     </section>
@@ -179,6 +202,9 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
           <button type="button" onClick={() => setBookOpen(true)} className="okinawa-chip">📖 {copy.header.book}</button>
           <button type="button" onClick={() => setRadarOpen((open) => !open)} className="okinawa-chip okinawa-chip-radar" aria-pressed={radarOpen}>
             <OkinawaCompassIcon size={13} /> {copy.radar.button}
+          </button>
+          <button type="button" onClick={() => setAchievementsOpen(true)} className="okinawa-chip">
+            <AchievementMedalIcon size={13} /> {casualCopy.achievementHud}
           </button>
           <span className="okinawa-admin-pill">{copy.header.adminBadge}</span>
         </div>
@@ -229,7 +255,11 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
             ? <button type="button" className="okinawa-talk-btn" onClick={() => goToLevel(nearLevelId as OkinawaLevelId)}>
               💬 {copy.levels.talk}
             </button>
-            : <p className="okinawa-move-hint">{copy.hud.moveHint}</p>}
+            : nearCasualId
+              ? <button type="button" className="okinawa-talk-btn" onClick={() => setActiveCasualId(nearCasualId)}>
+                <CasualChatIcon size={17} /> {casualCopy.talk}
+              </button>
+              : <p className="okinawa-move-hint">{copy.hud.moveHint}</p>}
     </div>
 
     <p className="okinawa-footer-credit">{copy.hud.voiceCredit}</p>
@@ -282,6 +312,23 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
         <button type="button" className="okinawa-chip" onClick={() => setRailHint(null)}>{railCopy.dismiss}</button>
       </div>
     </div>}
+
+    {activeCasual && <OkinawaCasualChatPanel
+      key={activeCasual.id}
+      npc={activeCasual}
+      locale={locale}
+      grandmaUnlocked={grandmaUnlocked}
+      onGrandmaHelp={handleGrandmaHelp}
+      onClose={() => setActiveCasualId(null)}
+    />}
+
+    {achievementBanner && <OkinawaAchievementBanner locale={locale} onClose={() => setAchievementBanner(false)} />}
+
+    {achievementsOpen && <OkinawaAchievementsCard
+      locale={locale}
+      unlockedIds={easterEggs.state.unlockedIds}
+      onClose={() => setAchievementsOpen(false)}
+    />}
 
     {bookOpen && <OkinawaSouvenirBook
       locale={locale}
