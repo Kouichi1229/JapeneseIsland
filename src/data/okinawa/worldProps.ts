@@ -18,6 +18,7 @@ import {
 } from './kokusaiDori';
 import { SHURI_CASTLE_WALL_BOXES, SHURI_CASTLE_RAMPARTS } from './shuriCastle';
 import { SENAGA_CLUSTER_SHOP_BOXES } from './senagaTerrace';
+import { SENAGA_PLAZA_OBSTACLE_BOXES } from './senagaPlaza';
 
 export interface OkinawaObstacleBox {
   id: string;
@@ -35,6 +36,7 @@ export interface OkinawaProp2 {
 export interface OkinawaSignProp extends OkinawaProp2 {
   text: string;
   color: string;
+  rotation?: number;
 }
 
 /** 以中心點與寬深建立碰撞箱；寬深不含角色半徑，由引擎統一外擴。 */
@@ -104,6 +106,7 @@ export const OKINAWA_OBSTACLE_BOXES: OkinawaObstacleBox[] = [
     maxZ: box.maxZ,
   })),
   ...SENAGA_CLUSTER_SHOP_BOXES.map((box) => ({ ...box })),
+  ...SENAGA_PLAZA_OBSTACLE_BOXES.map((box) => ({ ...box })),
   obstacleBox('taketomi-coral-west', TAKETOMI_CORAL_WEST.x, TAKETOMI_CORAL_WEST.z, 2.0, 0.6),
   obstacleBox('taketomi-coral-east', TAKETOMI_CORAL_EAST.x, TAKETOMI_CORAL_EAST.z, 2.0, 0.6),
   obstacleBox('taketomi-buffalo-cart', TAKETOMI_BUFFALO.x, TAKETOMI_BUFFALO.z, 1.8, 1.6),
@@ -188,8 +191,7 @@ export const SENAGA_PROPS = {
     { x: -8.8, z: 1.0 },
   ] as OkinawaProp2[],
   signs: [
-    { x: -14.0, z: 16.2, text: '瀬長島 ウミカジテラス', color: '#2f9fb5' },
-    { x: -14.0, z: 12.0, text: '青の洞窟 Gelato', color: '#1f6fb2' },
+    { x: -8.0, z: 13.6, text: 'ウミカジテラス', color: '#2f9fb5' },
   ] as OkinawaSignProp[],
 };
 

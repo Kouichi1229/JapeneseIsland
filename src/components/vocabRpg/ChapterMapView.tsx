@@ -5,6 +5,8 @@ import dynamic from 'next/dynamic';
 import { StageGrid } from './StageGrid';
 import { VrpgNavButton } from './VrpgNavButton';
 import { BattleZoneTabs } from './BattleZoneTabs';
+import { VrpgMapHeader } from './VrpgMapHeader';
+import { PrepShopBanner } from './PrepShopBanner';
 import { zoneDefOf, type VocabRpgZoneId } from './zones';
 import { CHAPTER_1_ID } from '../../utils/vocabRpg/constants';
 import type { VrpgT } from './text';
@@ -25,7 +27,7 @@ export interface ChapterMapViewProps {
   onExit: () => void;
 }
 
-/** 島嶼首頁：戰區分頁、浮空島全景、章節資訊、10 小關＋首領＋錯題戰與茶屋入口。 */
+/** 島嶼首頁：和風標題區、戰區分頁＋行前整備橫幅、浮空島全景、10 小關＋首領＋錯題戰。 */
 export const ChapterMapView: React.FC<ChapterMapViewProps> = ({
   t,
   theme,
@@ -43,17 +45,19 @@ export const ChapterMapView: React.FC<ChapterMapViewProps> = ({
   return (
     <main className="vrpg-shell vrpg-map">
       <div className="vrpg-map-head">
-        <div>
-          <p className="vrpg-eyebrow">{t('vrpg.island.subtitle')}</p>
-          <h1>{t('vrpg.island.name')}</h1>
-          <p className="vrpg-sub" style={{ margin: 0, fontSize: 12 }}>
-            {t(zoneDef.chapterNameKey)} · {t(zoneDef.chapterLevelKey)}
-          </p>
-        </div>
+        <VrpgMapHeader
+          t={t}
+          zone={zone}
+          chapterNameKey={zoneDef.chapterNameKey}
+          chapterLevelKey={zoneDef.chapterLevelKey}
+        />
         <VrpgNavButton icon="torii" label={t('vrpg.island.backHome')} onClick={onExit} />
       </div>
 
-      <BattleZoneTabs t={t} zone={zone} onChange={onZoneChange} />
+      <div className="vrpg-map-toolbar">
+        <BattleZoneTabs t={t} zone={zone} onChange={onZoneChange} />
+        <PrepShopBanner t={t} gold={gold} onOpenShop={onOpenShop} />
+      </div>
 
       <div className="vrpg-map-hero">
         <IslandOverviewCanvas theme={theme} chapterId={chapterId} />
@@ -64,15 +68,6 @@ export const ChapterMapView: React.FC<ChapterMapViewProps> = ({
       </div>
 
       <StageGrid t={t} save={save} chapterId={chapterId} onSelectStage={onSelectStage} />
-
-      <div className="vrpg-map-actions">
-        <button type="button" className="vrpg-btn primary" onClick={onOpenShop}>
-          {t('vrpg.map.teaShop')}
-        </button>
-        <span className="vrpg-sub" style={{ alignSelf: 'center', fontSize: 12 }}>
-          {t('vrpg.map.teaShopDesc')} · {t('vrpg.shop.gold', { gold })}
-        </span>
-      </div>
 
       <p className="vrpg-sub" style={{ fontSize: 11, margin: 0 }}>{t('vrpg.island.credits')}</p>
     </main>

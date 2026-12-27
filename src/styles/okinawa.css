@@ -1062,3 +1062,58 @@
   gap: 7px;
   margin-top: 8px;
 }
+
+/* 景點說明卡：純繁體中文、緊湊小卡釘在畫面下方安全區，不再遮住 3D 建築。 */
+.okinawa-spot-card{
+  position: fixed;
+  z-index: 55;
+  left: 50%;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: min(88vw, 340px);
+  padding: 8px 12px 9px;
+  border-radius: 14px;
+  border: 1px solid rgba(176, 138, 82, 0.55);
+  background: linear-gradient(180deg, rgba(255, 251, 240, 0.97), rgba(248, 238, 214, 0.97));
+  box-shadow: 0 8px 20px rgba(58, 40, 20, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+  text-align: left;
+}
+
+.okinawa-spot-card-ja{
+  margin: 0;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #9c3a2c;
+}
+
+.okinawa-spot-card-title{
+  margin: 1px 0 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #4a3121;
+  line-height: 1.35;
+}
+
+.okinawa-spot-card-body{
+  margin: 3px 0 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: #5c4a38;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .okinawa-spot-card{
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    width: min(92vw, 320px);
+    padding: 7px 10px 8px;
+  }
+  .okinawa-spot-card-body{
+    -webkit-line-clamp: 2;
+  }
+}

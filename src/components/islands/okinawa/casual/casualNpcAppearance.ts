@@ -1,4 +1,5 @@
 import { createRandomAppearance } from '../../../../data/cosmetics';
+import { sanitizeOkinawaTouristAppearance } from '../../../../features/okinawa/engine/okinawaTouristAppearance';
 import type { OkinawaCasualNpcId } from '../../../../data/okinawa/travelCasualChats';
 import type { CharacterAppearance } from '../../../../types';
 
@@ -6,12 +7,12 @@ import type { CharacterAppearance } from '../../../../types';
 const OVERRIDES: Partial<Record<OkinawaCasualNpcId, Partial<CharacterAppearance>>> = {
   'airport-ground-staff': { outfit: 'indigo-haori', headwear: 'none', hairStyle: 'short', hairColor: 'charcoal', mouthStyle: 1 },
   'arriving-tourist': { outfit: 'matcha-cape', headwear: 'straw-hat', hairStyle: 'bob', hairColor: 'milk-tea', mouthStyle: 4 },
-  'soba-stall-owner': { outfit: 'indigo-haori', headwear: 'headband', hairStyle: 'short', hairColor: 'charcoal', mouthStyle: 1 },
+  'soba-stall-owner': { outfit: 'indigo-haori', headwear: 'none', hairStyle: 'short', hairColor: 'charcoal', mouthStyle: 1 },
   'bingata-clerk': { outfit: 'matcha-cape', headwear: 'none', hairStyle: 'bob', hairColor: 'milk-tea', mouthStyle: 4 },
-  'konbini-clerk': { outfit: 'hakone-yukata', headwear: 'headband', hairStyle: 'parted', hairColor: 'chestnut', mouthStyle: 1 },
-  'tsuboya-potter': { outfit: 'indigo-haori', headwear: 'headband', hairStyle: 'parted', hairColor: 'charcoal', mouthStyle: 1 },
+  'konbini-clerk': { outfit: 'hakone-yukata', headwear: 'none', hairStyle: 'parted', hairColor: 'chestnut', mouthStyle: 1 },
+  'tsuboya-potter': { outfit: 'indigo-haori', headwear: 'none', hairStyle: 'parted', hairColor: 'charcoal', mouthStyle: 1 },
   'shuri-grandma': { outfit: 'hakone-yukata', headwear: 'none', hairStyle: 'buns', hairColor: 'milk-tea', mouthStyle: 4 },
-  'minshuku-helper': { outfit: 'hakone-yukata', headwear: 'headband', hairStyle: 'bob', hairColor: 'chestnut', mouthStyle: 4 },
+  'minshuku-helper': { outfit: 'hakone-yukata', headwear: 'none', hairStyle: 'bob', hairColor: 'chestnut', mouthStyle: 4 },
   'senaga-cafe-clerk': { outfit: 'matcha-cape', headwear: 'none', hairStyle: 'bob', hairColor: 'milk-tea', mouthStyle: 4 },
   'sunset-photographer': { outfit: 'matcha-cape', headwear: 'straw-hat', hairStyle: 'short', hairColor: 'charcoal', mouthStyle: 1 },
   'taketomi-guide': { outfit: 'indigo-haori', headwear: 'straw-hat', hairStyle: 'parted', hairColor: 'charcoal', mouthStyle: 4 },
@@ -36,9 +37,10 @@ function idSeed(id: string): number {
 
 /** 同一位 NPC 每次載入都長一樣，避免每次進島外觀跳動。 */
 export function casualNpcAppearance(id: OkinawaCasualNpcId): CharacterAppearance {
-  return {
-    ...createRandomAppearance(seededRandom(idSeed(id))),
+  const random = seededRandom(idSeed(id));
+  return sanitizeOkinawaTouristAppearance({
+    ...createRandomAppearance(random),
     pet: 'none',
     ...(OVERRIDES[id] ?? {}),
-  };
+  }, random);
 }

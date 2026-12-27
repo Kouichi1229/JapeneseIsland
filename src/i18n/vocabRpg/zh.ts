@@ -33,6 +33,9 @@ export const vocabRpgZh: Record<string, string> = {
   'vrpg.map.enterReview': '淨化錯題',
   'vrpg.map.teaShop': '行前整備道具屋',
   'vrpg.map.teaShopDesc': '挑選法器、護符與補給品',
+  'vrpg.map.prepEyebrow': '行前整備',
+  'vrpg.map.goldLabel': '旅行金幣',
+  'vrpg.map.prepSubtitle': '裝備法器・佩戴護符・強化淨化戰力',
   'vrpg.map.progressLabel': '章節淨化進度',
   'vrpg.map.noWrongWords': '目前沒有錯題，繼續挑戰關卡吧！',
 

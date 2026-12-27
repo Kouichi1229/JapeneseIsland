@@ -33,6 +33,9 @@ export const vocabRpgEn: Record<string, string> = {
   'vrpg.map.enterReview': 'Purify mistakes',
   'vrpg.map.teaShop': 'Preparation Prop Shop',
   'vrpg.map.teaShopDesc': 'Pick relics, talismans and supplies',
+  'vrpg.map.prepEyebrow': 'PREP',
+  'vrpg.map.goldLabel': 'Travel Gold',
+  'vrpg.map.prepSubtitle': 'Equip relics · wear talismans · boost purification power',
   'vrpg.map.progressLabel': 'Chapter purification',
   'vrpg.map.noWrongWords': 'No mistakes yet. Keep clearing stages!',
 

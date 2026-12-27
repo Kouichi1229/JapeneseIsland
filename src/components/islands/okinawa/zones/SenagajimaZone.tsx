@@ -8,11 +8,13 @@ import {
   SENAGA_CLUSTER,
   SENAGA_CLUSTER_PALMS,
   SENAGA_DECK,
+  senagaLevelCenter,
 } from '../../../../data/okinawa/senagaTerrace';
 import { OKINAWA_MATS as M } from './okinawaPalette';
 import { Billboard } from './okinawaBillboard';
 import { SenagaTerraces } from './senaga/SenagaTerraces';
 import { SenagaShops } from './senaga/SenagaShops';
+import { SenagaPlaza } from './senaga/SenagaPlaza';
 
 /** 通往跨海木橋的海岸木棧道：沿沙灘一路鋪向星砂海灘。 */
 const BOARDWALK: [number, number][] = [
@@ -70,6 +72,7 @@ export function SenagajimaZone() {
 
     <SenagaTerraces />
     <SenagaShops />
+    <SenagaPlaza />
     <CoastalBoardwalk />
 
     {SENAGA_CLUSTER_PALMS.map(({ x, z, scale }) => <PalmTree key={`senaga-cluster-palm-${x}-${z}`} position={[x, 0, z]} scale={scale} />)}
@@ -91,6 +94,16 @@ export function SenagajimaZone() {
       <cylinderGeometry args={[0.04, 0.05, 3.2, 6]} />
     </mesh>
 
-    <Billboard text="瀬長島 ウミカジテラス" color="#2f9fb5" width={3.8} height={0.56} position={[SENAGA_APPROACH.x, 1.6, SENAGA_APPROACH.z - 0.2]} rotation={Math.PI} />
+    {/* ウミカジテラス 大看板：唯一一塊，鎖在最高一層白露台的屋頂支架上，
+        讓逛廣場的遊客越過前兩層屋簷就看得到，也不壓到階梯或棕櫚樹。 */}
+    <group position={[SENAGA_CLUSTER.centerX, 3.0, senagaLevelCenter(3).z]}>
+      {[-1, 1].map((side) => <mesh key={`terrace-sign-post-${side}`} position={[side * 1.05, 0.32, 0]} material={M.metal} castShadow>
+        <boxGeometry args={[0.08, 0.64, 0.08]} />
+      </mesh>)}
+      <mesh position={[0, 0.86, -0.03]} material={M.white} castShadow>
+        <boxGeometry args={[2.72, 0.5, 0.06]} />
+      </mesh>
+      <Billboard text="ウミカジテラス" color="#1f6fb2" width={2.56} height={0.42} position={[0, 0.86, 0.02]} rotation={0} fontSize={40} />
+    </group>
   </group>;
 }

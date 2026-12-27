@@ -82,6 +82,6 @@ export function KokusaiDoriZone() {
     <SidewalkBench x={-KOKUSAI_SIDEWALK_MID} z={-7.4} rotation={Math.PI / 2} />
     <SidewalkBench x={KOKUSAI_SIDEWALK_MID} z={-8.4} rotation={-Math.PI / 2} />
 
-    {props.signs.map(({ x, z, text, color }) => <SignBoard key={`${text}-${x}-${z}`} position={[x, 0, z]} text={text} color={color} />)}
+    {props.signs.map(({ x, z, text, color, rotation }) => <SignBoard key={`${text}-${x}-${z}`} position={[x, 0, z]} text={text} color={color} rotation={rotation ?? 0} />)}
   </group>;
 }

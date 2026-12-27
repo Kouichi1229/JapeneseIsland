@@ -36,6 +36,37 @@ function useVerticalSignTexture(text: string, color: string) {
 }
 
 /**
+ * 橫式店招貼圖：直接以招牌實際寬高繪製 Canvas，
+ * 文字完整填滿牌面、不因貼圖比例被拉扁或糊掉。
+ */
+function useHorizontalSignTexture(text: string, color: string, aspect: number) {
+  return useMemo(() => {
+    if (typeof document === 'undefined') return null;
+    const canvas = document.createElement('canvas');
+    const height = 128;
+    canvas.width = Math.max(128, Math.round(height * Math.max(aspect, 0.6)));
+    canvas.height = height;
+    const context = canvas.getContext('2d');
+    if (context) {
+      context.fillStyle = color;
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.strokeStyle = '#fff8e7';
+      context.lineWidth = 7;
+      context.strokeRect(5, 5, canvas.width - 10, canvas.height - 10);
+      context.fillStyle = '#fff8e7';
+      const fontSize = Math.min(76, Math.floor((canvas.width - 34) / Math.max(Array.from(text).length, 1)));
+      context.font = `bold ${fontSize}px "Noto Sans JP", sans-serif`;
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillText(text, canvas.width / 2, canvas.height / 2 + 2);
+    }
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  }, [text, color, aspect]);
+}
+
+/**
  * 店面外牆的直立式招牌：細長金屬框＋直排日文店名，面朝街道。
  * `side` 為 -1（西側）或 1（東側），招牌會自動翻向馬路。
  */
@@ -45,7 +76,8 @@ export function VerticalSign({
   x,
   z,
   side,
-  height = 2.0,
+  height = 1.5,
+  y = 2.05,
 }: {
   text: string;
   color: string;
@@ -53,27 +85,66 @@ export function VerticalSign({
   z: number;
   side: -1 | 1;
   height?: number;
+  y?: number;
 }) {
   const texture = useVerticalSignTexture(text, color);
   useEffect(() => () => texture?.dispose(), [texture]);
   const width = height * 0.28;
   return <group position={[x, 0, z]} rotation={[0, side > 0 ? -Math.PI / 2 : Math.PI / 2, 0]}>
-    <mesh position={[0, 2.2, -0.04]} material={M.metal} castShadow>
+    <mesh position={[0, y, -0.04]} material={M.metal} castShadow>
       <boxGeometry args={[width + 0.12, height + 0.16, 0.06]} />
     </mesh>
-    <mesh position={[0, 2.2, 0]} castShadow>
+    <mesh position={[0, y, 0]} castShadow>
       <boxGeometry args={[width, height, 0.04]} />
       {texture
         ? <meshStandardMaterial map={texture} roughness={0.6} />
         : <meshStandardMaterial color={color} roughness={0.6} />}
     </mesh>
-    <mesh position={[0, 1.12, 0]} material={M.metal}>
-      <cylinderGeometry args={[0.02, 0.02, 0.2, 5]} />
+    <mesh position={[0, y - height / 2 - 0.08, 0]} material={M.metal}>
+      <cylinderGeometry args={[0.02, 0.02, 0.16, 5]} />
     </mesh>
   </group>;
 }
 
-/** 懸掛在遮陽棚下的橫式小招牌。 */
+/**
+ * 平貼在店面外牆的橫式店招：牌面尺寸與貼圖比例一致，
+ * 完整掛在遮陽棚上方的白牆，不會插進柱子或被拉長變形。
+ */
+export function ShopWallSign({
+  text,
+  color,
+  x,
+  z,
+  side,
+  width,
+  height = 0.4,
+  y = 2.64,
+}: {
+  text: string;
+  color: string;
+  x: number;
+  z: number;
+  side: -1 | 1;
+  width: number;
+  height?: number;
+  y?: number;
+}) {
+  const texture = useHorizontalSignTexture(text, color, width / height);
+  useEffect(() => () => texture?.dispose(), [texture]);
+  return <group position={[x, y, z]} rotation={[0, side > 0 ? -Math.PI / 2 : Math.PI / 2, 0]}>
+    <mesh material={M.woodDark} castShadow position={[0, 0, -0.02]}>
+      <boxGeometry args={[width + 0.08, height + 0.08, 0.03]} />
+    </mesh>
+    <mesh castShadow>
+      <boxGeometry args={[width, height, 0.04]} />
+      {texture
+        ? <meshStandardMaterial map={texture} roughness={0.6} />
+        : <meshStandardMaterial color={color} roughness={0.6} />}
+    </mesh>
+  </group>;
+}
+
+/** 懸掛在遮陽棚下的橫式小招牌（保留給需要的店家）。 */
 export function HangingSign({
   text,
   color,
@@ -87,14 +158,5 @@ export function HangingSign({
   z: number;
   side: -1 | 1;
 }) {
-  const texture = useVerticalSignTexture(text, color);
-  useEffect(() => () => texture?.dispose(), [texture]);
-  return <group position={[x, 2.62, z]} rotation={[0, side > 0 ? -Math.PI / 2 : Math.PI / 2, 0]}>
-    <mesh material={M.metal}>
-      <boxGeometry args={[1.4, 0.34, 0.04]} />
-      {texture
-        ? <meshStandardMaterial map={texture} roughness={0.6} />
-        : <meshStandardMaterial color={color} roughness={0.6} />}
-    </mesh>
-  </group>;
+  return <ShopWallSign text={text} color={color} x={x} z={z} side={side} width={1.4} height={0.34} y={2.3} />;
 }
