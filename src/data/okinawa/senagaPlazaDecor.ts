@@ -19,10 +19,10 @@ export interface SenagaPlazaPropBox {
   depth: number;
 }
 
-/** 面向大海的純白相框拱門＋幸福海風鐘：設在石板平原東側靠海圍欄的觀景點。 */
+/** 面向大海的純白相框拱門＋幸福海風鐘：設在廣場靠海側正中央的觀景點。 */
 export const SENAGA_PLAZA_PHOTO_FRAME = {
-  x: 4.0,
-  z: 19.4,
+  x: 0.0,
+  z: 16.0,
   width: 2.4,
   height: 2.7,
   pillarSize: 0.24,
@@ -34,14 +34,14 @@ export const SENAGA_PLAZA_PHOTO_FRAME = {
 
 /** 相框兩側的花圃矮牆：白色矮牆＋扶桑花與觀葉植物。 */
 export const SENAGA_PLAZA_FLOWER_WALLS: readonly SenagaPlazaPropBox[] = [
-  { id: 'senaga-flower-wall-west', x: 2.15, z: 19.3, width: 0.9, depth: 1.0 },
-  { id: 'senaga-flower-wall-east', x: 5.85, z: 19.3, width: 0.9, depth: 1.0 },
+  { id: 'senaga-flower-wall-west', x: -1.85, z: 16.0, width: 0.9, depth: 1.0 },
+  { id: 'senaga-flower-wall-east', x: 1.85, z: 16.0, width: 0.9, depth: 1.0 },
 ];
 
-/** 中央南國太陽花鐘噴水池花圃：圓形石砌水池＋棕櫚＋北／東／西三面可坐石椅（南側留給花圃分隔帶）。 */
+/** 廣場正中央的南國太陽花鐘噴水池花圃：圓形石砌水池＋棕櫚＋弧形可坐石椅。 */
 export const SENAGA_PLAZA_REST_ISLAND = {
-  x: -7.2,
-  z: 11.6,
+  x: 0,
+  z: 6,
   radius: 1.65,
   wallHeight: 0.45,
   /** 花圃外圈石椅的半徑：座面背板貼著水池矮牆。 */
@@ -53,22 +53,24 @@ export const SENAGA_PLAZA_REST_ISLAND = {
   palmScale: 1.15,
 } as const;
 
-/** 花圃兩側的南國棕櫚：與石椅交錯，讓中央景觀更有層次。 */
+/** 花圃四周的南國棕櫚：與石椅交錯，讓中央景觀更有層次。 */
 export const SENAGA_PLAZA_FOUNTAIN_PALMS = [
-  { x: -9.0, z: 10.7, scale: 0.9 },
-  { x: -5.4, z: 10.7, scale: 0.85 },
+  { x: -2.9, z: 4.3, scale: 1.0 },
+  { x: 2.9, z: 4.3, scale: 0.95 },
+  { x: -2.9, z: 7.7, scale: 0.92 },
+  { x: 2.9, z: 7.7, scale: 0.98 },
 ] as const;
 
-/** 海風大道旁的兩張木製長椅：正面迎向海風，背後就是中央噴水池花圃。 */
+/** 廣場兩側的兩張木製長椅：正面迎向海風，背後是中央噴水池花圃。 */
 export const SENAGA_PLAZA_REST_BENCHES = [
-  { id: 'senaga-rest-bench-west', x: -9.0, z: 14.0, rotation: 0 },
-  { id: 'senaga-rest-bench-east', x: 5.0, z: 12.4, rotation: 0 },
+  { id: 'senaga-rest-bench-west', x: -9.0, z: 13.5, rotation: 0 },
+  { id: 'senaga-rest-bench-east', x: 9.0, z: 13.5, rotation: 0 },
 ] as const;
 
-/** 南側海風小型木棧舞台：低矮木台＋兩根涼亭立柱，舞台上不再橫掛任何招牌。 */
+/** 東側海風小型木棧舞台：低矮木台＋兩根涼亭立柱，舞台上不再橫掛任何招牌。 */
 const SENAGA_STAGE_BASE = {
-  x: -5.4,
-  z: 19.45,
+  x: 8.5,
+  z: 9.5,
   width: 1.9,
   depth: 1.5,
   height: 0.24,
@@ -97,13 +99,24 @@ export const SENAGA_PLAZA_BUSKER = {
 /** 攤車旁的海風市集木箱與遮陽傘（賣在地水果與黑糖點心）。 */
 export const SENAGA_PLAZA_MARKET_CART: SenagaPlazaPropBox = {
   id: 'senaga-market-cart',
-  x: -13.8,
-  z: 18.0,
+  x: -12.0,
+  z: 11.6,
   width: 1.0,
   depth: 0.8,
 };
 
-/** 廣場設施的碰撞箱：立柱、花圃矮牆、花圃、長椅、舞台與市集木箱。 */
+/** 西側對稱的沖繩紅瓦海風涼亭：木柱、紅瓦四坡屋頂與木桌椅休憩區。 */
+export const SENAGA_PLAZA_PAVILION = {
+  x: -8.5,
+  z: 9.5,
+  width: 3.0,
+  depth: 3.0,
+  postHeight: 2.5,
+  roofHeight: 0.9,
+  postSize: 0.16,
+} as const;
+
+/** 廣場設施的碰撞箱：立柱、花圃矮牆、花圃、涼亭、舞台與市集木箱。 */
 export const SENAGA_PLAZA_DECOR_BOXES = [
   ...[-1, 1].map((side) => {
     const size = SENAGA_PLAZA_PHOTO_FRAME.pillarSize + 0.1;
@@ -128,6 +141,13 @@ export const SENAGA_PLAZA_DECOR_BOXES = [
     z: SENAGA_PLAZA_REST_ISLAND.z,
     width: SENAGA_PLAZA_REST_ISLAND.radius * 2,
     depth: SENAGA_PLAZA_REST_ISLAND.radius * 2,
+  },
+  {
+    id: 'senaga-pavilion',
+    x: SENAGA_PLAZA_PAVILION.x,
+    z: SENAGA_PLAZA_PAVILION.z,
+    width: SENAGA_PLAZA_PAVILION.width,
+    depth: SENAGA_PLAZA_PAVILION.depth,
   },
   {
     id: 'senaga-plaza-stage',

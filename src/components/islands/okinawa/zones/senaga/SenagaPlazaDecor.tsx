@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
 import CharacterModel from '../../../../world/CharacterModel';
@@ -12,6 +12,7 @@ import {
   SENAGA_PLAZA_REST_BENCHES,
   SENAGA_PLAZA_REST_ISLAND,
   SENAGA_PLAZA_STAGE,
+  SENAGA_PLAZA_PAVILION,
 } from '../../../../../data/okinawa/senagaPlazaDecor';
 import { SENAGA_PLAZA_SIGN } from '../../../../../data/okinawa/senagaPlaza';
 import { SENAGA_FOUNTAIN_STONE_BENCHES } from '../../../../../data/okinawa/stoneBenches';
@@ -20,6 +21,7 @@ import { OKINAWA_MATS as M } from '../okinawaPalette';
 import { Billboard } from '../okinawaBillboard';
 import { Hibiscus, PalmTree } from '../../okinawaModels';
 import { StoneBench } from '../okinawaStoneBench';
+import { createHipRoofGeometry } from '../shuri/shuriHipRoof';
 
 /** 海景白框打卡地標：純白拱門＋懸掛的幸福海風鐘，兩側是花圃矮牆。 */
 function PhotoFrameGate() {
@@ -228,11 +230,52 @@ function StreetBusker() {
   </group>;
 }
 
+/** 沖繩紅瓦海風涼亭：四根木柱、四坡赤瓦屋頂與木桌椅休憩區。 */
+function SeasidePavilion() {
+  const p = SENAGA_PLAZA_PAVILION;
+  const roof = useMemo(() => createHipRoofGeometry(
+    p.width + 0.7,
+    p.depth + 0.7,
+    p.width / 2 - 0.5,
+    p.postHeight,
+    p.postHeight + p.roofHeight,
+  ), [p]);
+  useEffect(() => () => roof.dispose(), [roof]);
+  const postXs = [-p.width / 2 + 0.3, p.width / 2 - 0.3];
+  const postZs = [-p.depth / 2 + 0.3, p.depth / 2 - 0.3];
+  return <group position={[p.x, 0, p.z]}>
+    <mesh position={[0, 0.1, 0]} material={M.stoneLight} castShadow receiveShadow>
+      <boxGeometry args={[p.width, 0.2, p.depth]} />
+    </mesh>
+    {postXs.flatMap((x) => postZs.map((z) => <mesh key={`pavilion-post-${x}-${z}`} position={[x, p.postHeight / 2, z]} material={M.woodDark} castShadow>
+      <boxGeometry args={[p.postSize, p.postHeight, p.postSize]} />
+    </mesh>))}
+    <mesh geometry={roof} position={[0, 0, 0]} castShadow receiveShadow>
+      <meshStandardMaterial color="#a83a2a" roughness={0.76} side={2} />
+    </mesh>
+    <mesh position={[0, p.postHeight + p.roofHeight + 0.16, 0]} material={M.white} castShadow>
+      <boxGeometry args={[p.width * 0.5, 0.14, 0.22]} />
+    </mesh>
+    <mesh position={[0, 0.46, 0]} material={M.wood} castShadow receiveShadow>
+      <boxGeometry args={[1.2, 0.1, 0.78]} />
+    </mesh>
+    {[[-0.45, -0.28], [0.45, -0.28], [-0.45, 0.28], [0.45, 0.28]].map(([x, z], index) => <mesh key={`pavilion-table-leg-${index}`} position={[x, 0.24, z]} material={M.woodDark} castShadow>
+      <boxGeometry args={[0.08, 0.46, 0.08]} />
+    </mesh>)}
+    {[-1, 1].map((side) => <mesh key={`pavilion-bench-${side}`} position={[0, 0.3, side * 0.68]} material={M.woodLight} castShadow receiveShadow>
+      <boxGeometry args={[1.1, 0.1, 0.32]} />
+    </mesh>)}
+    <Hibiscus position={[p.width / 2 - 0.25, 0.03, 0]} scale={0.55} />
+    <Hibiscus position={[-p.width / 2 + 0.25, 0.03, 0]} scale={0.5} />
+  </group>;
+}
+
 /** 瀬長島右側石板廣場的觀光設施：打卡地標、花圃休憩島、木棧舞台與街頭藝人。 */
 export function SenagaPlazaDecor() {
   return <group>
     <PhotoFrameGate />
     <RestIsland />
+    <SeasidePavilion />
     <SeasideStage />
     <PlazaSignGate />
     <StreetBusker />

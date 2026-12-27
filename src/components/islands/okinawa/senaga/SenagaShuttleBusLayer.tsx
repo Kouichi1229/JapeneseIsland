@@ -7,10 +7,10 @@
  * 購票扣款仍交給頁面的 `spendCoins`，搭車狀態機在 features/okinawa。
  */
 import type { ActiveLocale } from '../../../../i18n/types';
+import type { OkinawaShuttleBusDestinationId } from '../../../../data/okinawa/shuttleBus';
+import type { OkinawaShuttleDestination } from '../../../../data/okinawa/shuttleBus';
 import type { OkinawaShuttleBusRideRequest } from '../../../../features/okinawa/hooks/useOkinawaShuttleBus';
 import type { OkinawaShuttleBusStage } from '../../../../features/okinawa/engine/okinawaShuttleBus';
-import type { OkinawaRailStationId } from '../../../../data/okinawa/railStations';
-import { OKINAWA_RAIL_STATION_BY_ID } from '../../../../data/okinawa/railStations';
 import { getOkinawaShuttleBusCopy } from './okinawaShuttleBusCopy';
 import { BusIcon } from '../rail/okinawaRailIcons';
 import SenagaShuttleBusPanel from './SenagaShuttleBusPanel';
@@ -22,6 +22,8 @@ export default function SenagaShuttleBusLayer({
   near,
   panelOpen,
   ride,
+  destinations,
+  stopLabelJa,
   stage,
   progress,
   hidden = false,
@@ -35,16 +37,18 @@ export default function SenagaShuttleBusLayer({
   near: boolean;
   panelOpen: boolean;
   ride: OkinawaShuttleBusRideRequest | null;
+  destinations: readonly OkinawaShuttleDestination[];
+  stopLabelJa: string;
   stage: OkinawaShuttleBusStage;
   progress: number;
   hidden?: boolean;
   onOpen: () => void;
   onClose: () => void;
-  onBuy: (destination: OkinawaRailStationId) => void;
+  onBuy: (destination: OkinawaShuttleBusDestinationId) => void;
   onSkip: () => void;
 }) {
   const copy = getOkinawaShuttleBusCopy(locale);
-  const station = ride ? OKINAWA_RAIL_STATION_BY_ID.get(ride.destination) ?? null : null;
+  const destination = ride ? destinations.find((entry) => entry.id === ride.destination) ?? null : null;
   return <>
     {near && !panelOpen && !ride && !hidden && <button
       type="button"
@@ -53,15 +57,22 @@ export default function SenagaShuttleBusLayer({
     >
       <span className="okinawa-bench-prompt-icon" aria-hidden="true"><BusIcon size={22} /></span>
       <span>
-        <span className="font-jp block text-[12px] font-black leading-tight" lang="ja">瀬長島シャトルバス</span>
+        <span className="font-jp block text-[12px] font-black leading-tight" lang="ja">{stopLabelJa}</span>
         <span className="block text-[10px] font-bold opacity-85">{copy.prompt}</span>
       </span>
     </button>}
 
-    {panelOpen && <SenagaShuttleBusPanel locale={locale} coins={coins} onBuy={onBuy} onClose={onClose} />}
-    {ride && station && <SenagaShuttleBusOverlay
+    {panelOpen && <SenagaShuttleBusPanel
       locale={locale}
-      station={station}
+      coins={coins}
+      destinations={destinations}
+      stopLabelJa={stopLabelJa}
+      onBuy={onBuy}
+      onClose={onClose}
+    />}
+    {ride && destination && <SenagaShuttleBusOverlay
+      locale={locale}
+      destination={destination}
       stage={stage}
       progress={progress}
       onSkip={onSkip}

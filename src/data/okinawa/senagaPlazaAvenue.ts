@@ -18,13 +18,13 @@ export const SENAGA_PLAZA_AVENUE = {
   curb: 0.16,
 } as const;
 
-/** 廣場內陸側的花圃分隔帶：低矮石牆＋扶桑花，把廣場與草皮整齊切開。 */
+/** 廣場內陸側的花圃分隔帶：低矮石牆＋扶桑花，把整片大廣場與草皮整齊切開。 */
 export const SENAGA_PLAZA_PLANTER_BANDS = [
-  { id: 'senaga-planter-inland', x: -1.5, z: 9.35, width: 14.2, depth: 0.8, wallHeight: 0.32 },
+  { id: 'senaga-planter-inland', x: 0, z: -5.1, width: 26, depth: 0.8, wallHeight: 0.32 },
 ] as const;
 
 /** 廣場兩側對稱的海風遮陽傘露天座（中央動線保持淨空）。 */
 export const SENAGA_PLAZA_AVENUE_PARASOLS: readonly SenagaPlazaProp[] = [
-  { x: -8.4, z: 17.7, rotation: 0.14 },
-  { x: 5.2, z: 17.6, rotation: -0.18 },
+  { x: -6.2, z: 15.0, rotation: 0.14 },
+  { x: 6.2, z: 15.0, rotation: -0.18 },
 ];

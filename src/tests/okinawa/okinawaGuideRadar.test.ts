@@ -74,12 +74,11 @@ describe('沖繩觀光導覽雷達：八個主線任務 NPC', () => {
     }
   });
 
-  it('傳送點的站立高度等於 NPC 所在的地形高度（首里民宿在 1m 平台上）', () => {
+  it('傳送點的站立高度等於 NPC 所在的地形高度（首里民宿搬到站前平地）', () => {
     const minshuku = okinawaNpcTeleport('minshuku');
     const [nx, nz] = OKINAWA_NPC_POSITIONS.minshuku;
-    assert.equal(okinawaHeightAt(nx, nz), 1);
-    assert.ok(okinawaHeightAt(minshuku.x, minshuku.z) > 0.8);
-    assert.ok(okinawaHeightAt(minshuku.x, minshuku.z) <= 1);
+    assert.equal(okinawaHeightAt(nx, nz), 0);
+    assert.equal(okinawaHeightAt(minshuku.x, minshuku.z), 0);
   });
 
   it('關卡 ID 與既有八關完全一致，沒有新增或改名', () => {

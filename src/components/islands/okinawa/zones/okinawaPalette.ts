@@ -52,6 +52,9 @@ export const OKINAWA_MATS = {
   skyBlue: standard('#5bb4de', { roughness: 0.75 }),
   vermilion: standard('#c8321f', { roughness: 0.6 }),
   castleWall: standard('#cfc4a8', { roughness: 1, flatShading: true }),
+  tatami: standard('#b7b56a', { roughness: 0.98 }),
+  tatamiTrim: standard('#5f5a2e', { roughness: 0.95 }),
+  shojiPaper: standard('#f4efe1', { roughness: 0.85, emissive: '#fff7df', emissiveIntensity: 0.08 }),
 } as const;
 
 markSharedMaterials(Object.values(OKINAWA_MATS));

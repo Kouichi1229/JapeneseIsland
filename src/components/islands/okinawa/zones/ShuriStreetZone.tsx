@@ -1,6 +1,5 @@
 'use client';
 
-import { MinshukuLandmark } from '../../../world/scenes/okinawa/landmarks/minshuku';
 import { TsuboyaWorkshopLandmark } from '../../../world/scenes/okinawa/landmarks/tsuboya';
 import { Hibiscus, PalmTree, CoralWall } from '../okinawaModels';
 import { SignBoard } from '../okinawaStreetModels';
@@ -9,12 +8,12 @@ import { OKINAWA_SHURI_HILL, shuriHillHeightAt } from '../../../../features/okin
 import { OKINAWA_SHURI_SLOPE_STEPS } from '../../../../features/okinawa/engine/okinawaWorldLayout';
 import { SHURI_CASTLE } from '../../../../data/okinawa/shuriCastle';
 import { OKINAWA_MATS as M } from './okinawaPalette';
-import { Billboard } from './okinawaBillboard';
 import { ShuriCastleGates } from './shuri/ShuriCastleGates';
 import { ShuriCastleWalls } from './shuri/ShuriCastleWalls';
 import { ShuriCastleCourtyard } from './shuri/ShuriCastleCourtyard';
 import { ShuriCastleHall } from './shuri/ShuriCastleHall';
 import { ShuriCastlePlaques } from './shuri/ShuriPlaques';
+import { ShuriMinshukuKominka } from './shuri/ShuriMinshukuKominka';
 
 const HILL_WIDTH = OKINAWA_SHURI_HILL.maxX - OKINAWA_SHURI_HILL.minX;
 const HILL_CENTER_X = (OKINAWA_SHURI_HILL.minX + OKINAWA_SHURI_HILL.maxX) / 2;
@@ -75,13 +74,6 @@ function CastleApproach() {
         <mesh position={[0, 0.62, 0]} material={M.glow}><sphereGeometry args={[0.1, 8, 6]} /></mesh>
       </group>;
     })}
-    {/* 首里城參道的觀光大看板：兩根立柱落在牌面左右兩端外側 */}
-    <group position={[12.0, 0, startZ - 1.2]}>
-      {[-1, 1].map((side) => <mesh key={`shuri-park-post-${side}`} position={[side * 1.36, 0.975, 0]} material={M.metal} castShadow>
-        <cylinderGeometry args={[0.05, 0.06, 1.95, 6]} />
-      </mesh>)}
-      <Billboard text="首里城公園" color="#b3402a" width={2.6} height={0.5} position={[0, 1.8, 0]} rotation={Math.PI} />
-    </group>
   </group>;
 }
 
@@ -124,14 +116,7 @@ export function ShuriStreetZone() {
     />)}
 
     <group position={[props.minshuku.x, props.minshuku.y, props.minshuku.z]} rotation={[0, props.minshuku.rotation, 0]} scale={props.minshuku.scale}>
-      <MinshukuLandmark />
-    </group>
-    {/* 民宿屋前的木牌：兩根立柱接到牌面下緣，不從牌面中間穿出 */}
-    <group position={[props.minshuku.x, 0, props.minshuku.z + 0.9]}>
-      {[-1, 1].map((side) => <mesh key={`shuri-minshuku-post-${side}`} position={[side * 0.95, props.minshuku.y + 0.845, 0]} material={M.woodDark} castShadow>
-        <cylinderGeometry args={[0.05, 0.06, 1.69, 6]} />
-      </mesh>)}
-      <Billboard text="首里の宿" color="#b3402a" width={1.8} height={0.42} position={[0, 2.9, 0]} rotation={Math.PI} />
+      <ShuriMinshukuKominka />
     </group>
 
     <group position={[props.tsuboya.x, 0, props.tsuboya.z]} rotation={[0, props.tsuboya.rotation, 0]} scale={props.tsuboya.scale}>

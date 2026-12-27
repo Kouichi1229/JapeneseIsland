@@ -32,7 +32,7 @@ export interface OkinawaRailTransitionState {
 
 /** 總演出時間（秒），與列車位置狀態機共用同一條時間軸。 */
 export const OKINAWA_RAIL_TRANSITION_SECONDS = OKINAWA_RAIL_RIDE_SECONDS;
-/** 進站減速階段的起點（秒）：6.5 − 1.3。 */
+/** 進站減速階段的起點（秒）：11.5 − 1.8。 */
 export const OKINAWA_RAIL_ARRIVING_SECONDS = OKINAWA_RAIL_ARRIVING_START_SECONDS;
 
 /** 列車組中心到前車廂中心的距離（兩節車廂長 2.24m＋間隙 0.18m）。 */

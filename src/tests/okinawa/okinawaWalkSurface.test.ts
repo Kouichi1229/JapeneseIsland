@@ -240,8 +240,8 @@ describe('建築外牆碰撞（分區地圖各自的碰撞箱）', () => {
     assert.equal(shop.z, 0.4, '伴手禮店外牆應擋住角色');
 
     const shuri = createOkinawaSceneWalkSurface('shuri-oldtown');
-    const minshuku = shuri.resolve(11.0, -7.4, 14.3, -7.4);
-    assert.ok(minshuku.x < 13.0, '首里民宿外牆應擋住角色');
+    const minshuku = shuri.resolve(16.0, 8.4, 16.0, 5.0);
+    assert.ok(minshuku.z > 6.5, '首里古民家外牆應擋住角色');
   });
 });
 

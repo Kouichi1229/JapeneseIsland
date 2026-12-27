@@ -22,32 +22,32 @@ export const SENAGA_PLAZA_PAVING = {
 } as const;
 
 /**
- * 露台建築群「右側（東側）」的開闊石板步道平原：
- * 位於白色露台以東、通往海岸矮欄杆的整片石板平台，所有打卡地標、
- * 花圃休憩島、木棧舞台與漫步觀光客都分散配置在這塊平原上。
- * `radius` 供巡邏與測試換算，實際鋪面是 `width × depth` 的矩形平原。
+ * 露台建築群「右側（東側）」的整片海濱觀景大廣場：
+ * 以 28m × 24m 的完整方正淺暖沙色石材鋪面取代原本零碎的斜交窄石板，
+ * 中央設太陽花鐘噴水池，四周以緣石與花圃收邊。
+ * `radius` 供巡邏與測試換算，實際鋪面是 `width × depth` 的矩形廣場。
  */
 export const SENAGA_PLAZA_EAST_PLAIN = {
-  x: -1.5,
-  z: 15.1,
-  width: 15.4,
-  depth: 10.4,
-  radius: 7.7,
-  ringRadius: 8.1,
+  x: 0,
+  z: 6,
+  width: 28,
+  depth: 24,
+  radius: 18.5,
+  ringRadius: 18.9,
 } as const;
 
-/** 石板平原海側的藍白矮欄杆：觀光客站在這裡看海、拍飛機。 */
+/** 廣場海側的藍白矮欄杆：觀光客站在這裡看海、拍飛機（東側留給接駁巴士缺口）。 */
 export const SENAGA_PLAZA_EAST_RAILING = {
-  z: 20.4,
-  minX: -9.6,
-  maxX: 4.4,
+  z: 17.5,
+  minX: -9.4,
+  maxX: 4.6,
   height: 0.95,
 } as const;
 
 /** 藍白遮陽傘木桌椅組：沿石板廣場兩側排開，中央動線保持淨空。 */
 export const SENAGA_PLAZA_PARASOLS: readonly SenagaPlazaProp[] = [
-  { x: -16.6, z: 14.6, rotation: 0.12 },
-  { x: -11.2, z: 16.4, rotation: -0.16 },
+  { x: -6.0, z: 12.8, rotation: 0.12 },
+  { x: 6.0, z: 12.8, rotation: -0.16 },
 ];
 
 /** 南國冷飲餐車：停在廣場東北角，外帶窗口與招牌朝向廣場與海邊。 */
@@ -67,13 +67,13 @@ export const SENAGA_SHAVED_ICE_STAND = {
 
 /** 面向大海的投幣式觀景望遠鏡。 */
 export const SENAGA_PLAZA_BINOCULARS: readonly SenagaPlazaProp[] = [
-  { x: -14.2, z: 16.6, rotation: 0 },
+  { x: -12.0, z: 16.6, rotation: 0 },
 ];
 
-/** 海邊木長椅：貼著右側石板平原的海側矮欄杆，椅背朝內陸、正面迎向海風。 */
+/** 海邊木長椅：貼著右側大廣場的海側矮欄杆，椅背朝內陸、正面迎向海風。 */
 export const SENAGA_PLAZA_BENCHES: readonly (SenagaPlazaProp & { id: string })[] = [
-  { id: 'senaga-seaside-bench-west', x: -8.6, z: 19.2, rotation: 0 },
-  { id: 'senaga-seaside-bench-east', x: -0.6, z: 19.2, rotation: 0 },
+  { id: 'senaga-seaside-bench-west', x: -8.6, z: 16.7, rotation: 0 },
+  { id: 'senaga-seaside-bench-east', x: 6.2, z: 16.7, rotation: 0 },
 ];
 
 /**
@@ -141,24 +141,24 @@ export const SENAGA_PLAZA_TOURISTS: readonly SenagaPlazaTourist[] = [
   {
     id: 'senaga-stroller-a',
     seed: 137,
-    from: { x: -4.0, z: 15.5 },
-    to: { x: 3.0, z: 15.5 },
+    from: { x: -6.0, z: 11.4 },
+    to: { x: 6.0, z: 11.4 },
     periodSeconds: 18,
     facing: Math.PI,
   },
   {
     id: 'senaga-stroller-b',
     seed: 251,
-    from: { x: 3.6, z: 17.4 },
-    to: { x: 3.6, z: 18.8 },
+    from: { x: 11.6, z: 12.0 },
+    to: { x: 11.6, z: 14.6 },
     periodSeconds: 20,
     facing: Math.PI / 2,
   },
   {
     id: 'senaga-photographer',
     seed: 419,
-    from: { x: 1.0, z: 19.4 },
-    to: { x: 1.0, z: 19.4 },
+    from: { x: 0.0, z: 14.8 },
+    to: { x: 0.0, z: 14.8 },
     periodSeconds: 0,
     facing: 0,
   },

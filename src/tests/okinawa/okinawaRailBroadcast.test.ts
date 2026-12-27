@@ -68,14 +68,14 @@ describe('ゆいレール AivisSpeech 廣播對應表', () => {
   });
 });
 
-describe('ゆいレール 6.5 秒三階段時間軸', () => {
-  it('發車 1.2 秒 → 巡航 4.0 秒 → 進站 1.3 秒，合計 6.5 秒', () => {
-    assert.equal(OKINAWA_RAIL_BOARDING_SECONDS, 1.2);
-    assert.equal(OKINAWA_RAIL_CRUISE_SECONDS, 4);
-    assert.equal(OKINAWA_RAIL_ARRIVAL_SECONDS, 1.3);
-    assert.equal(OKINAWA_RAIL_RIDE_TOTAL_SECONDS, 6.5);
+describe('ゆいレール 11.5 秒三階段時間軸', () => {
+  it('發車 1.5 秒 → 巡航 8.2 秒 → 進站 1.8 秒，合計 11.5 秒', () => {
+    assert.equal(OKINAWA_RAIL_BOARDING_SECONDS, 1.5);
+    assert.equal(OKINAWA_RAIL_CRUISE_SECONDS, 8.2);
+    assert.equal(OKINAWA_RAIL_ARRIVAL_SECONDS, 1.8);
+    assert.equal(OKINAWA_RAIL_RIDE_TOTAL_SECONDS, 11.5);
     const total = OKINAWA_RAIL_STAGE_WINDOWS.reduce((sum, window) => sum + window.seconds, 0);
-    assert.ok(Math.abs(total - 6.5) < 1e-9);
+    assert.ok(Math.abs(total - 11.5) < 1e-9);
     assert.deepEqual(OKINAWA_RAIL_STAGE_WINDOWS.map((window) => window.stage), ['boarding', 'cruise', 'arriving']);
     for (let index = 1; index < OKINAWA_RAIL_STAGE_WINDOWS.length; index += 1) {
       assert.equal(OKINAWA_RAIL_STAGE_WINDOWS[index].start, OKINAWA_RAIL_STAGE_WINDOWS[index - 1].end);
@@ -84,15 +84,15 @@ describe('ゆいレール 6.5 秒三階段時間軸', () => {
 
   it('階段切換點與階段內進度正確', () => {
     assert.equal(okinawaRailRideStageAt(0), 'boarding');
-    assert.equal(okinawaRailRideStageAt(1.19), 'boarding');
-    assert.equal(okinawaRailRideStageAt(1.2), 'cruise');
-    assert.equal(okinawaRailRideStageAt(5.19), 'cruise');
-    assert.equal(okinawaRailRideStageAt(5.2), 'arriving');
-    assert.equal(okinawaRailRideStageAt(6.5), 'arriving');
+    assert.equal(okinawaRailRideStageAt(1.49), 'boarding');
+    assert.equal(okinawaRailRideStageAt(1.5), 'cruise');
+    assert.equal(okinawaRailRideStageAt(9.69), 'cruise');
+    assert.equal(okinawaRailRideStageAt(9.7), 'arriving');
+    assert.equal(okinawaRailRideStageAt(11.5), 'arriving');
     assert.equal(okinawaRailRideStageAt(99), 'arriving');
-    assert.ok(Math.abs(okinawaRailStageProgress(2.2) - 0.25) < 1e-9);
+    assert.ok(Math.abs(okinawaRailStageProgress(1.5 + 8.2 / 4) - 0.25) < 1e-9);
     assert.equal(okinawaRailStageProgress(0), 0);
-    assert.equal(okinawaRailStageProgress(6.5), 1);
+    assert.equal(okinawaRailStageProgress(11.5), 1);
   });
 });
 

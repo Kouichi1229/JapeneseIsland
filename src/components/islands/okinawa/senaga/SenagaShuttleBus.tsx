@@ -1,30 +1,32 @@
 'use client';
 
 /**
- * 瀬長島接駁巴士站牌與停靠的 3D 車體。
+ * 接駁巴士站牌與停靠的 3D 車體（三座地圖共用）。
  *
- * 站牌立在廣場入口的臨海道路邊，牌面寫著「瀬長島シャトルバス乗り場」；
- * 點擊巴士或靠近車門按提示即可開啟目的地面板。乘車時車體換成車內視角，
+ * 依 `mapId` 讀取該站牌的停靠位置、車道與站牌座標：
+ * 瀬長島海濱廣場、那霸空港站外車道與牧志國際通入口。
+ * 點擊巴士或靠近車門按提示即可開啟目的地面板；乘車時車體換成車內視角，
  * 由 `SenagaShuttleBusInterior` 接手相機並播放 5.5 秒車內過渡。
  */
 import { useEffect } from 'react';
 import type { ThreeEvent } from '@react-three/fiber';
 import type { OkinawaShuttleBusRideRequest } from '../../../../features/okinawa/hooks/useOkinawaShuttleBus';
 import {
-  OKINAWA_SHUTTLE_BUS_PARK,
-  OKINAWA_SHUTTLE_BUS_ROAD,
-  OKINAWA_SHUTTLE_BUS_SIGN,
   OKINAWA_SHUTTLE_BUS_STOP_LABEL_JA,
+  shuttleBusStopForMap,
+  type OkinawaShuttleBusStop,
 } from '../../../../data/okinawa/shuttleBus';
 import { OKINAWA_MATS as M } from '../zones/okinawaPalette';
 import { Billboard } from '../zones/okinawaBillboard';
 import { SenagaShuttleBusModel } from './SenagaShuttleBusModel';
 import { SenagaShuttleBusInterior } from './SenagaShuttleBusInterior';
 
-function ShuttleBusStopSign() {
-  return <group position={[OKINAWA_SHUTTLE_BUS_SIGN.x - OKINAWA_SHUTTLE_BUS_PARK.x, 0, OKINAWA_SHUTTLE_BUS_SIGN.z - OKINAWA_SHUTTLE_BUS_PARK.z]} rotation={[0, OKINAWA_SHUTTLE_BUS_SIGN.rotation, 0]}>
-    <mesh position={[0, OKINAWA_SHUTTLE_BUS_SIGN.postHeight / 2, 0]} material={M.metal} castShadow>
-      <cylinderGeometry args={[0.05, 0.06, OKINAWA_SHUTTLE_BUS_SIGN.postHeight, 8]} />
+function ShuttleBusStopSign({ stop }: { stop: OkinawaShuttleBusStop }) {
+  const x = stop.sign.x - stop.park.x;
+  const z = stop.sign.z - stop.park.z;
+  return <group position={[x, 0, z]} rotation={[0, stop.sign.rotation, 0]}>
+    <mesh position={[0, stop.sign.postHeight / 2, 0]} material={M.metal} castShadow>
+      <cylinderGeometry args={[0.05, 0.06, stop.sign.postHeight, 8]} />
     </mesh>
     <Billboard
       text={OKINAWA_SHUTTLE_BUS_STOP_LABEL_JA}
@@ -57,13 +59,16 @@ function ShuttleBusStopSign() {
 }
 
 export function SenagaShuttleBusStop({
+  mapId,
   ride,
   onSelect,
 }: {
+  mapId: string;
   ride: OkinawaShuttleBusRideRequest | null;
   onSelect?: () => void;
 }) {
-  const canSelect = Boolean(onSelect) && !ride;
+  const stop = shuttleBusStopForMap(mapId);
+  const canSelect = Boolean(onSelect) && !ride && Boolean(stop);
   const setCursor = (value: string) => {
     if (typeof document !== 'undefined') document.body.style.cursor = value;
   };
@@ -75,20 +80,22 @@ export function SenagaShuttleBusStop({
     if (canSelect) onSelect?.();
   };
 
+  if (!stop) return null;
+
   return <group>
-    {/* 臨海道路鋪面與停靠格線 */}
-    <mesh position={[OKINAWA_SHUTTLE_BUS_ROAD.x, 0.006, OKINAWA_SHUTTLE_BUS_ROAD.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.asphalt} receiveShadow>
-      <planeGeometry args={[OKINAWA_SHUTTLE_BUS_ROAD.width, OKINAWA_SHUTTLE_BUS_ROAD.depth]} />
+    {/* 巴士專用道鋪面與停靠格線 */}
+    <mesh position={[stop.road.x, 0.006, stop.road.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.asphalt} receiveShadow>
+      <planeGeometry args={[stop.road.width, stop.road.depth]} />
     </mesh>
-    <mesh position={[OKINAWA_SHUTTLE_BUS_ROAD.x, 0.009, OKINAWA_SHUTTLE_BUS_ROAD.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.roadLine}>
-      <planeGeometry args={[0.08, OKINAWA_SHUTTLE_BUS_ROAD.depth - 0.4]} />
+    <mesh position={[stop.road.x, 0.009, stop.road.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.roadLine}>
+      <planeGeometry args={[0.08, stop.road.depth - 0.4]} />
     </mesh>
-    <mesh position={[OKINAWA_SHUTTLE_BUS_ROAD.x - OKINAWA_SHUTTLE_BUS_ROAD.width / 2 + 0.12, 0.01, OKINAWA_SHUTTLE_BUS_ROAD.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.crosswalk}>
-      <planeGeometry args={[0.12, OKINAWA_SHUTTLE_BUS_ROAD.depth - 0.3]} />
+    <mesh position={[stop.road.x - stop.road.width / 2 + 0.12, 0.01, stop.road.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.crosswalk}>
+      <planeGeometry args={[0.12, stop.road.depth - 0.3]} />
     </mesh>
 
-    <group position={[OKINAWA_SHUTTLE_BUS_PARK.x, 0, OKINAWA_SHUTTLE_BUS_PARK.z]} rotation={[0, OKINAWA_SHUTTLE_BUS_PARK.heading, 0]}>
-      <ShuttleBusStopSign />
+    <group position={[stop.park.x, 0, stop.park.z]} rotation={[0, stop.park.heading, 0]}>
+      <ShuttleBusStopSign stop={stop} />
       {!ride && <group
         onClick={canSelect ? handleClick : undefined}
         onPointerOver={canSelect ? (event) => { event.stopPropagation(); setCursor('pointer'); } : undefined}

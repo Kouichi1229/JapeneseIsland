@@ -82,7 +82,7 @@ export function SenagajimaZone({
     <SenagaTerraces />
     <SenagaShops />
     <SenagaPlaza onSelectShavedIce={onSelectShavedIce} />
-    <SenagaShuttleBusStop ride={shuttleRide} onSelect={onSelectShuttleBus} />
+    <SenagaShuttleBusStop mapId="senaga-resort" ride={shuttleRide} onSelect={onSelectShuttleBus} />
     <CoastalBoardwalk />
 
     {SENAGA_CLUSTER_PALMS.map(({ x, z, scale }) => <PalmTree key={`senaga-cluster-palm-${x}-${z}`} position={[x, 0, z]} scale={scale} />)}

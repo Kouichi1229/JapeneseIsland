@@ -15,7 +15,7 @@ import { getOkinawaRailCopy } from '../../components/islands/okinawa/rail/okinaw
 import { getOkinawaCasualCopy } from '../../components/islands/okinawa/casual/okinawaCasualCopy';
 import { getOkinawaShavedIceCopy } from '../../components/islands/okinawa/senaga/okinawaShavedIceCopy';
 import { getOkinawaShuttleBusCopy } from '../../components/islands/okinawa/senaga/okinawaShuttleBusCopy';
-import { OKINAWA_SHUTTLE_BUS_DESTINATIONS } from '../../data/okinawa/shuttleBus';
+import { shuttleBusDestinationsForMap, shuttleBusStopForMap } from '../../data/okinawa/shuttleBus';
 import SenagaShuttleBusPanel from '../../components/islands/okinawa/senaga/SenagaShuttleBusPanel';
 import SenagaShuttleBusOverlay from '../../components/islands/okinawa/senaga/SenagaShuttleBusOverlay';
 import { OkinawaSpotCardView } from '../../components/islands/okinawa/OkinawaSpotCard';
@@ -285,23 +285,25 @@ describe('沖繩旅行島英文版零中文殘留守門', () => {
 
   it('接駁巴士目的地面板與車內廣播字幕 en 模式都無中文', () => {
     const failures: string[] = [];
+    const destinations = shuttleBusDestinationsForMap('naha-airport');
+    const stopLabelJa = shuttleBusStopForMap('naha-airport')?.labelJa ?? '';
     for (const coins of [0, 20, 999]) {
       failures.push(...markupResidue(renderToStaticMarkup(React.createElement(SenagaShuttleBusPanel, {
-        locale: 'en', coins, onBuy: () => {}, onClose: () => {},
+        locale: 'en', coins, destinations, stopLabelJa, onBuy: () => {}, onClose: () => {},
       }))).map((value) => `panel/${coins}: ${value}`));
     }
-    for (const station of OKINAWA_SHUTTLE_BUS_DESTINATIONS) {
+    for (const destination of destinations) {
       for (const stage of ['boarding', 'cruise', 'arriving'] as const) {
         const html = renderToStaticMarkup(React.createElement(SenagaShuttleBusOverlay, {
-          locale: 'en', station, stage, progress: 0.5, onSkip: () => {},
+          locale: 'en', destination, stage, progress: 0.5, onSkip: () => {},
         }));
-        if (stage !== 'boarding' && !html.includes(station.announcementEn)) {
-          failures.push(`${station.id}/${stage}: 字幕缺少英文到站提示`);
+        if (stage !== 'boarding' && !html.includes(destination.announcementEn)) {
+          failures.push(`${destination.id}/${stage}: 字幕缺少英文到站提示`);
         }
-        if (html.includes(station.announcementZh)) {
-          failures.push(`${station.id}/${stage}: 字幕仍顯示中文翻譯`);
+        if (html.includes(destination.announcementZh)) {
+          failures.push(`${destination.id}/${stage}: 字幕仍顯示中文翻譯`);
         }
-        failures.push(...markupResidue(html).map((value) => `${station.id}/${stage}: ${value}`));
+        failures.push(...markupResidue(html).map((value) => `${destination.id}/${stage}: ${value}`));
       }
     }
     expect([...new Set(failures)]).toEqual([]);

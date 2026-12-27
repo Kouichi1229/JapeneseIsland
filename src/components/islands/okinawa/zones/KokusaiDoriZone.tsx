@@ -9,6 +9,8 @@ import { Billboard } from './okinawaBillboard';
 import { KokusaiRoad } from './kokusai/KokusaiRoad';
 import { KokusaiShopRow } from './kokusai/KokusaiShopRow';
 import { KokusaiArcade } from './kokusai/KokusaiArcade';
+import { SenagaShuttleBusStop } from '../senaga/SenagaShuttleBus';
+import type { OkinawaShuttleBusRideRequest } from '../../../../features/okinawa/hooks/useOkinawaShuttleBus';
 
 const props = KOKUSAI_DORI_PROPS;
 
@@ -51,12 +53,21 @@ function SidewalkBench({ x, z, rotation }: { x: number; z: number; rotation: num
  * 国際通り＆牧志公設市場：筆直商店街大道、連棟商家、藍天白雲拱廊、
  * 兩排南國椰子樹與花圃（牧志站月台由 `rail/` 組裝）。
  */
-export function KokusaiDoriZone() {
+export function KokusaiDoriZone({
+  mapId,
+  shuttleRide = null,
+  onSelectShuttleBus,
+}: {
+  mapId: string;
+  shuttleRide?: OkinawaShuttleBusRideRequest | null;
+  onSelectShuttleBus?: () => void;
+}) {
   return <group>
     <KokusaiArch x={props.arch.x} z={props.arch.z} width={props.arch.width} height={props.arch.height} />
     <KokusaiRoad />
     <KokusaiShopRow />
     <KokusaiArcade />
+    <SenagaShuttleBusStop mapId={mapId} ride={shuttleRide} onSelect={onSelectShuttleBus} />
 
     {props.palms.map(({ x, z, scale }) => <group key={`kokusai-palm-${x}-${z}`}>
       <mesh position={[x, 0.05, z]} material={M.stoneDark} receiveShadow><boxGeometry args={[1.1, 0.1, 1.1]} /></mesh>

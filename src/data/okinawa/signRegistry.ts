@@ -24,6 +24,7 @@ import {
 } from './worldProps';
 import { SENAGA_CLUSTER_PALMS } from './senagaTerrace';
 import { SHURI_CASTLE, SHURI_CASTLE_PLAQUES } from './shuriCastle';
+import { SHURI_MINSHUKU, SHURI_MINSHUKU_FRONT_Z } from './shuriMinshuku';
 
 /** 木牌式路標（`SignBoard`）的共用尺寸：立柱只接到牌面下緣。 */
 export const SIGNBOARD_PANEL = {
@@ -271,44 +272,18 @@ export const OKINAWA_SIGNS: readonly OkinawaSignSpec[] = [
   },
   ...signBoardSpecs('shuri-street', SHURI_STREET_PROPS.signs),
   {
-    id: 'shuri-park-billboard',
-    zoneId: 'shuri-street',
-    label: '首里城公園',
-    mount: 'post',
-    x: 12.0,
-    y: 1.8,
-    z: -15.7,
-    width: 2.6,
-    height: 0.5,
-    thickness: 0.06,
-    yaw: Math.PI,
-    posts: [-1, 1].map((side) => ({
-      id: `shuri-park-post-${side}`,
-      x: 12.0 + side * 1.36,
-      z: -15.7,
-      radius: 0.05,
-      topY: 1.95,
-    })),
-  },
-  {
     id: 'shuri-minshuku-billboard',
     zoneId: 'shuri-street',
-    label: '首里の宿',
-    mount: 'post',
-    x: SHURI_STREET_PROPS.minshuku.x,
-    y: 2.9,
-    z: SHURI_STREET_PROPS.minshuku.z + 0.9,
-    width: 1.8,
-    height: 0.42,
+    label: '美ら島の宿',
+    mount: 'wall',
+    x: SHURI_MINSHUKU.x,
+    y: SHURI_MINSHUKU.signY,
+    z: SHURI_MINSHUKU_FRONT_Z + SHURI_MINSHUKU.signZ,
+    width: 1.9,
+    height: 0.44,
     thickness: 0.06,
-    yaw: Math.PI,
-    posts: [-1, 1].map((side) => ({
-      id: `shuri-minshuku-post-${side}`,
-      x: SHURI_STREET_PROPS.minshuku.x + side * 0.95,
-      z: SHURI_STREET_PROPS.minshuku.z + 0.9,
-      radius: 0.05,
-      topY: 2.69,
-    })),
+    yaw: 0,
+    posts: [],
   },
   ...SHURI_GATE_SIGNS,
   ...SHURI_HALL_SIGNS,

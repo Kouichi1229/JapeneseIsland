@@ -1,55 +1,50 @@
 'use client';
 
 /**
- * 接駁巴士車內字幕層：右上角「略過動畫」＋底部中日／中英雙語到站廣播。
- *
- * 到站台詞沿用三座車站的日文廣播原文；英文模式只顯示英文翻譯，
- * 日文站名仍保留為語言學習內容。動畫與字幕共用同一條 5.5 秒時間軸。
+ * 車內乘車過場：藍色高背座椅的巴士內裝提示＋雙語字幕＋右上角略過動畫。
+ * 3D 車內鏡頭由 `OkinawaStreetScene` 依同一條 5.5 秒時間軸擺放；
+ * 這裡只負責顯示目的地、階段字幕與進度，不含中文殘留。
  */
 import type { ActiveLocale } from '../../../../i18n/types';
-import type { OkinawaRailStation } from '../../../../data/okinawa/railStations';
-import { OKINAWA_SHUTTLE_BUS_BOARDING_JA } from '../../../../data/okinawa/shuttleBus';
+import type { OkinawaShuttleDestination } from '../../../../data/okinawa/shuttleBus';
 import type { OkinawaShuttleBusStage } from '../../../../features/okinawa/engine/okinawaShuttleBus';
 import { getOkinawaShuttleBusCopy } from './okinawaShuttleBusCopy';
-import { BusIcon, SkipIcon } from '../rail/okinawaRailIcons';
 
 export default function SenagaShuttleBusOverlay({
   locale,
-  station,
+  destination,
   stage,
   progress,
   onSkip,
 }: {
   locale: ActiveLocale;
-  station: OkinawaRailStation;
+  destination: OkinawaShuttleDestination;
   stage: OkinawaShuttleBusStage;
   progress: number;
   onSkip: () => void;
 }) {
   const copy = getOkinawaShuttleBusCopy(locale);
-  const boarding = stage === 'boarding';
-  return <>
-    <button type="button" className="okinawa-rail-skip okinawa-rail-skip-top" onClick={onSkip}>
-      <SkipIcon size={14} /> {copy.skip}
-    </button>
-    <div className="okinawa-rail-broadcast" role="status" aria-live="polite">
-      <div className="okinawa-rail-broadcast-bar" aria-hidden="true">
+  const line = stage === 'boarding'
+    ? copy.boarding
+    : stage === 'arriving' ? copy.arriving : copy.cruise;
+  const announcement = locale === 'zh-TW' ? destination.announcementZh : destination.announcementEn;
+  const destinationName = locale === 'zh-TW' ? destination.nameZh : destination.nameEn;
+  return <div className="okinawa-shuttle-bus-overlay" aria-live="polite">
+    <div className="okinawa-shuttle-bus-overlay-top">
+      <p className="okinawa-shuttle-bus-overlay-destination">
+        <span className="font-jp" lang="ja">{destination.nameJa}</span>
+        <span className="opacity-80"> ・ {destinationName}</span>
+      </p>
+      <button type="button" className="okinawa-shuttle-bus-skip" onClick={onSkip}>
+        {copy.skip}
+      </button>
+    </div>
+    <div className="okinawa-shuttle-bus-overlay-bottom">
+      <p className="okinawa-shuttle-bus-overlay-line">{line}</p>
+      <p className="okinawa-shuttle-bus-overlay-announcement" lang={locale === 'zh-TW' ? 'zh-Hant' : 'en'}>{announcement}</p>
+      <div className="okinawa-shuttle-bus-overlay-progress" aria-hidden="true">
         <span style={{ width: `${Math.round(progress * 100)}%` }} />
       </div>
-      <div className="okinawa-rail-broadcast-body">
-        <span className="okinawa-rail-broadcast-mark" style={{ background: 'rgba(47, 159, 181, 0.92)' }}>
-          <BusIcon size={18} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[9px] font-black tracking-[0.18em] text-[#f0c75e]">{copy.rideBadge}</p>
-          <p className="font-jp mt-0.5 text-[13px] font-bold leading-snug text-white" lang="ja">
-            {boarding ? OKINAWA_SHUTTLE_BUS_BOARDING_JA : station.announcementJa}
-          </p>
-          <p className="mt-0.5 text-[11px] leading-snug text-[#e9e2d4]">
-            {boarding ? copy.boarding : locale === 'en' ? station.announcementEn : station.announcementZh}
-          </p>
-        </div>
-      </div>
     </div>
-  </>;
+  </div>;
 }

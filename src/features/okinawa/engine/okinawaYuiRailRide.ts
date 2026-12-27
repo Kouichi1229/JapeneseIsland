@@ -1,7 +1,7 @@
 /**
  * ゆいレール 乘車狀態機（純計算）。
  *
- * 購票上車後播放約 3.5 秒行駛演出：關門 → 沿高架軌道加速、巡航、減速進站 → 到站。
+ * 購票上車後播放 11.5 秒行駛演出：關門 → 沿高架軌道加速、巡航、減速進站 → 到站。
  * 狀態機只吐「列車世界座標／朝向／行進比例」，3D 場景與 UI 都讀同一份結果，
  * 因此車內廣播字幕與列車位置永遠同步。本檔禁止引入 three／React／瀏覽器 API。
  */
@@ -10,7 +10,7 @@ import { OKINAWA_RAIL_STATION_PROGRESS, angleDelta, railBeamHeightAt, railPathPo
 import { OKINAWA_RAIL_BEAM_THICKNESS, OKINAWA_RAIL_TRAIN_LIFT } from './okinawaYuiRailLayout';
 import { OKINAWA_RAIL_BOARDING_SECONDS, OKINAWA_RAIL_RIDE_TOTAL_SECONDS } from './okinawaRailTimeline';
 
-/** 整段演出長度（秒）：6.5 秒完整發車→巡航→進站節奏。 */
+/** 整段演出長度（秒）：11.5 秒完整發車→巡航→進站節奏。 */
 export const OKINAWA_RAIL_RIDE_SECONDS = OKINAWA_RAIL_RIDE_TOTAL_SECONDS;
 
 export { OKINAWA_RAIL_BOARDING_SECONDS } from './okinawaRailTimeline';

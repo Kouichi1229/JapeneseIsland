@@ -120,7 +120,7 @@ export const SHURI_STREET_CASUAL_NPCS: OkinawaCasualNpc[] = [
     nameEn: 'Guesthouse Helper',
     roleZh: '首里赤瓦古民家民宿',
     roleEn: 'Red-tile guesthouse in Shuri',
-    position: [11.4, -6.8],
+    position: [16.0, 1.2],
     facing: Math.PI * 1.1,
     accent: '#c85a32',
     kind: 'villager',

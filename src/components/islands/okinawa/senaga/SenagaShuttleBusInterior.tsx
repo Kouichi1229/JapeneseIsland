@@ -37,7 +37,7 @@ export function SenagaShuttleBusInterior({ ride }: { ride: OkinawaShuttleBusRide
     }
     if (rideKey.current !== ride.nonce) {
       rideKey.current = ride.nonce;
-      rideState.current = confirmShuttleBusBoarding(createShuttleBusIdle(), ride.destination);
+      rideState.current = confirmShuttleBusBoarding(createShuttleBusIdle(), ride.destination, ride.fromMapId);
     }
     const next = advanceShuttleBusRide(rideState.current ?? createShuttleBusIdle(), delta);
     rideState.current = next;

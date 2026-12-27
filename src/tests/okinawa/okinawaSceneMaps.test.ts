@@ -177,10 +177,10 @@ describe('分區地圖切換狀態機', () => {
     assert.equal(boarding.progress, 0);
   });
 
-  it('接駁巴士只在牧志與首里站提供，空港站必須先搭一站轉乘', () => {
+  it('三座單軌車站外都能直接搭瀬長島接駁巴士', () => {
+    assert.equal(okinawaSceneShuttleAvailable('naha_airport'), true);
     assert.equal(okinawaSceneShuttleAvailable('makishi'), true);
     assert.equal(okinawaSceneShuttleAvailable('shuri'), true);
-    assert.equal(okinawaSceneShuttleAvailable('naha_airport'), false);
   });
 
   it('接駁到瀬長島度假區會落在白色露台前的安全平地', () => {

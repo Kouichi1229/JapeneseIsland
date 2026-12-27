@@ -17,10 +17,11 @@ import {
   KOKUSAI_UTILITY_POLES,
 } from './kokusaiDori';
 import { SHURI_CASTLE_WALL_BOXES, SHURI_CASTLE_RAMPARTS } from './shuriCastle';
+import { SHURI_MINSHUKU, SHURI_MINSHUKU_OBSTACLE } from './shuriMinshuku';
 import { SENAGA_CLUSTER_SHOP_BOXES } from './senagaTerrace';
 import { SENAGA_PLAZA_OBSTACLE_BOXES } from './senagaPlaza';
 import { SENAGA_PLAZA_DECOR_BOXES } from './senagaPlazaDecor';
-import { OKINAWA_SHUTTLE_BUS_OBSTACLE_BOXES } from './shuttleBus';
+import { OKINAWA_SENAGA_SHUTTLE_BUS_OBSTACLE_BOXES } from './shuttleBus';
 
 export interface OkinawaObstacleBox {
   id: string;
@@ -64,7 +65,7 @@ const NAHA_CUSTOMS_BOOTH = { x: -3.0, z: 16.5 };
 const NAHA_BUS_STOP = { x: 2.6, z: 11.2 };
 const NAHA_DEPARTURE = { x: -8.6, z: 17.4 };
 
-const SHURI_MINSHUKU = { x: 13.9, z: -8.0 };
+const SHURI_MINSHUKU_POS = SHURI_MINSHUKU;
 const SHURI_TSUBOYA = { x: 5.6, z: -12.4 };
 
 const TAKETOMI_CORAL_WEST = { x: -2.9, z: -29.6 };
@@ -97,7 +98,7 @@ export const OKINAWA_OBSTACLE_BOXES: OkinawaObstacleBox[] = [
     0.2,
   )),
   obstacleBox('kokusai-vending', KOKUSAI_SHOP_FRONT_X - 0.6, -4.0, 0.9, 0.9),
-  obstacleBox('shuri-minshuku', SHURI_MINSHUKU.x, SHURI_MINSHUKU.z, 3.2, 3.0),
+  { id: 'shuri-minshuku', ...SHURI_MINSHUKU_OBSTACLE },
   obstacleBox('shuri-tsuboya-rack', SHURI_TSUBOYA.x, SHURI_TSUBOYA.z, 2.0, 1.8),
   ...SHURI_CASTLE_WALL_BOXES.map((box) => ({ ...box })),
   ...SHURI_CASTLE_RAMPARTS.map((box, index) => ({
@@ -116,7 +117,7 @@ export const OKINAWA_OBSTACLE_BOXES: OkinawaObstacleBox[] = [
     minZ: box.z - box.depth / 2,
     maxZ: box.z + box.depth / 2,
   })),
-  ...OKINAWA_SHUTTLE_BUS_OBSTACLE_BOXES.map((box) => ({ ...box })),
+  ...OKINAWA_SENAGA_SHUTTLE_BUS_OBSTACLE_BOXES.map((box) => ({ ...box })),
   obstacleBox('taketomi-coral-west', TAKETOMI_CORAL_WEST.x, TAKETOMI_CORAL_WEST.z, 2.0, 0.6),
   obstacleBox('taketomi-coral-east', TAKETOMI_CORAL_EAST.x, TAKETOMI_CORAL_EAST.z, 2.0, 0.6),
   obstacleBox('taketomi-buffalo-cart', TAKETOMI_BUFFALO.x, TAKETOMI_BUFFALO.z, 1.8, 1.6),
@@ -161,7 +162,7 @@ export const KOKUSAI_DORI_PROPS = {
 
 /** Zone 3（東丘高地）首里古街＆壺屋陶藝巷的道具座標（山丘高度見引擎）。 */
 export const SHURI_STREET_PROPS = {
-  minshuku: { ...SHURI_MINSHUKU, y: 1.0, scale: 1.42, rotation: Math.PI * 0.92 },
+  minshuku: { x: SHURI_MINSHUKU_POS.x, z: SHURI_MINSHUKU_POS.z, y: 0, scale: 1, rotation: 0 },
   tsuboya: { ...SHURI_TSUBOYA, rotation: 0.42, scale: 1.6 },
   palms: [
     { x: 8.5, z: -4.6 },
@@ -181,7 +182,7 @@ export const SHURI_STREET_PROPS = {
   ] as OkinawaProp2[],
   signs: [
     { x: 6.2, z: -14.6, text: '金城町石畳道', color: '#e09f3e' },
-    { x: 15.6, z: -12.0, text: '首里城公園', color: '#b3402a' },
+    { x: 12.0, z: 0.8, text: '首里城公園', color: '#b3402a' },
     { x: 6.2, z: -11.4, text: 'やちむん', color: '#b07d1c' },
   ] as OkinawaSignProp[],
 };
@@ -243,7 +244,7 @@ export const OKINAWA_NPC_OBSTACLES: { id: string; position: [number, number] }[]
     id: `kokusai-arcade-post-${index}`,
     position: [x, z] as [number, number],
   })),
-  { id: 'shuri-minshuku', position: [SHURI_MINSHUKU.x, SHURI_MINSHUKU.z] },
+  { id: 'shuri-minshuku', position: [SHURI_MINSHUKU_POS.x, SHURI_MINSHUKU_POS.z] },
   { id: 'shuri-tsuboya-rack', position: [SHURI_TSUBOYA.x, SHURI_TSUBOYA.z] },
   { id: 'shuri-gate', position: [12.0, -16.0] },
   { id: 'shuri-inner-gate', position: [12.0, -19.8] },
