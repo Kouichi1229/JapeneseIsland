@@ -21,8 +21,8 @@ export interface OkinawaRailOverlayRide {
 /**
  * ゆいレール 乘車 UI 層：路線圖購票面板、LED 跑馬燈字幕、站員廣播與新手免費體驗券提示。
  *
- * 乘車開始時由 `useOkinawaRailBroadcast` 播放對應 AivisSpeech MP3；
- * 換站、略過或演出結束即停止播放。純計算與資料都在 `features/okinawa/`。
+ * 站員 MP3 已在玩家點「確認搭乘」的同一個手勢中同步播放（解除 Autoplay 限制）；
+ * 這裡只訂閱播放狀態、提供「重聽廣播」，並在換站、略過或演出結束時停止播放。
  */
 export default function OkinawaRailOverlays({
   locale,
@@ -54,7 +54,7 @@ export default function OkinawaRailOverlays({
   onDismissHint: () => void;
 }) {
   const copy = getOkinawaRailCopy(locale);
-  useOkinawaRailBroadcast(ride?.broadcastId ?? shuttle?.broadcastId ?? null);
+  const railBroadcast = useOkinawaRailBroadcast(ride?.broadcastId ?? shuttle?.broadcastId ?? null);
   return <>
     {panelStation && <OkinawaRailMapPanel
       locale={locale}
@@ -70,6 +70,8 @@ export default function OkinawaRailOverlays({
       stage={ride.stage}
       progress={ride.progress}
       onSkip={onSkipRide}
+      onReplay={railBroadcast.replay}
+      audioStatus={railBroadcast.status}
     />}
 
     {shuttle && <OkinawaRailRideOverlay
@@ -78,6 +80,8 @@ export default function OkinawaRailOverlays({
       stage={shuttle.stage}
       progress={shuttle.progress}
       onSkip={onSkipShuttle}
+      onReplay={railBroadcast.replay}
+      audioStatus={railBroadcast.status}
     />}
 
     {showFreePassNotice && <div className="okinawa-rail-ticket-notice" role="status">

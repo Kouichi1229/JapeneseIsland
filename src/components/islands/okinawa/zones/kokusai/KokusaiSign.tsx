@@ -2,6 +2,11 @@
 
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
+import {
+  KOKUSAI_SHOP_FRONT_X,
+  KOKUSAI_SODE_KANBAN,
+  kokusaiSodeKanbanX,
+} from '../../../../../data/okinawa/kokusaiDori';
 import { OKINAWA_MATS as M } from '../okinawaPalette';
 
 /** 直立式日文招牌的貼圖：把店名逐字直排畫進 128×512 的 Canvas。 */
@@ -67,41 +72,46 @@ function useHorizontalSignTexture(text: string, color: string, aspect: number) {
 }
 
 /**
- * 店面外牆的直立式招牌：細長金屬框＋直排日文店名，面朝街道。
- * `side` 為 -1（西側）或 1（東側），招牌會自動翻向馬路。
+ * 日本商店街的「突出式袖看板」：牌面與外牆垂直、往人行道上空外推，
+ * 懸掛在白色遮陽棚外緣之外的二樓高度，並用兩根短水平金屬支架鎖回牆柱。
+ * 因此從街道正面或側面觀看都不會被遮雨棚切斷。
  */
-export function VerticalSign({
+export function SodeKanban({
   text,
   color,
-  x,
   z,
   side,
-  height = 1.5,
-  y = 2.05,
 }: {
   text: string;
   color: string;
-  x: number;
   z: number;
   side: -1 | 1;
-  height?: number;
-  y?: number;
 }) {
   const texture = useVerticalSignTexture(text, color);
   useEffect(() => () => texture?.dispose(), [texture]);
-  const width = height * 0.28;
-  return <group position={[x, 0, z]} rotation={[0, side > 0 ? -Math.PI / 2 : Math.PI / 2, 0]}>
-    <mesh position={[0, y, -0.04]} material={M.metal} castShadow>
-      <boxGeometry args={[width + 0.12, height + 0.16, 0.06]} />
+  const signX = kokusaiSodeKanbanX(side);
+  const wallX = side * KOKUSAI_SHOP_FRONT_X;
+  const armLength = Math.abs(wallX - signX);
+  const armCenterX = (wallX + signX) / 2;
+  return <group position={[0, 0, z]}>
+    {KOKUSAI_SODE_KANBAN.armYs.map((y, index) => <mesh
+      key={`sode-arm-${index}`}
+      position={[armCenterX, y, 0]}
+      rotation={[0, 0, Math.PI / 2]}
+      material={M.metal}
+      castShadow
+    >
+      <cylinderGeometry args={[KOKUSAI_SODE_KANBAN.armRadius, KOKUSAI_SODE_KANBAN.armRadius, armLength, 6]} />
+    </mesh>)}
+    {/* 金屬外框比牌面薄，牌面正反兩面都完整露出文字 */}
+    <mesh position={[signX, KOKUSAI_SODE_KANBAN.centerY, 0]} material={M.metal} castShadow>
+      <boxGeometry args={[KOKUSAI_SODE_KANBAN.width + 0.12, KOKUSAI_SODE_KANBAN.height + 0.16, 0.05]} />
     </mesh>
-    <mesh position={[0, y, 0]} castShadow>
-      <boxGeometry args={[width, height, 0.04]} />
+    <mesh position={[signX, KOKUSAI_SODE_KANBAN.centerY, 0]} castShadow>
+      <boxGeometry args={[KOKUSAI_SODE_KANBAN.width, KOKUSAI_SODE_KANBAN.height, 0.06]} />
       {texture
         ? <meshStandardMaterial map={texture} roughness={0.6} />
         : <meshStandardMaterial color={color} roughness={0.6} />}
-    </mesh>
-    <mesh position={[0, y - height / 2 - 0.08, 0]} material={M.metal}>
-      <cylinderGeometry args={[0.02, 0.02, 0.16, 5]} />
     </mesh>
   </group>;
 }

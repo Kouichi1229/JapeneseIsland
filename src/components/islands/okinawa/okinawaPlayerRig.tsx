@@ -23,6 +23,8 @@ import { okinawaNpcTeleport } from '../../../features/okinawa/engine/okinawaRada
 import { isInsideShuriCastleHall } from '../../../features/okinawa/engine/okinawaShuriCastle';
 import { railStationDoorPoint } from '../../../features/okinawa/engine/okinawaYuiRailPlatform';
 import { nearestOkinawaCasualNpc } from '../../../features/okinawa/travelChats/casualNpcProximity';
+import { isNearShavedIceOnMap } from '../../../features/okinawa/engine/okinawaShavedIceStand';
+import type { OkinawaShavedIceFlavorId } from '../../../data/okinawa/shavedIce';
 import { OKINAWA_NORMAL_WALK_SPEED } from '../../../features/okinawa/engine/okinawaWorldSpeed';
 import { OKINAWA_RAIL_PLATFORM_Y } from '../../../features/okinawa/engine/okinawaYuiRailLayout';
 import { OKINAWA_RAIL_STATION_IDS, type OkinawaRailStationId } from '../../../data/okinawa/railStations';
@@ -67,18 +69,22 @@ export type OkinawaTeleportRequest = { x: number; z: number; yaw: number; nonce:
 export default function PlayerRig({
   appearance,
   handProp,
+  heldShavedIce,
   virtualMoveRef,
   onNearChange,
   focusRequest,
   teleportRequest,
   onNearRailChange,
   onNearCasualChange,
+  onNearShavedIceChange,
   rideActive,
   mapId,
   dialogueFocusId,
 }: {
   appearance: CharacterAppearance;
   handProp: OkinawaHandPropId | null;
+  /** 右手拿著的刨冰口味；切換地圖時仍持續拿在手上。 */
+  heldShavedIce: OkinawaShavedIceFlavorId | null;
   virtualMoveRef: React.MutableRefObject<{ x: number; y: number }>;
   onNearChange: (levelId: string | null) => void;
   /** 點關卡清單「前往」時把角色帶到該村民前方。 */
@@ -89,6 +95,8 @@ export default function PlayerRig({
   onNearRailChange: (stationId: string | null) => void;
   /** 靠近自由對話 NPC 時回報其 ID（慢步老奶奶用即時巡邏座標）。 */
   onNearCasualChange: (npcId: string | null) => void;
+  /** 走到瀬長島刨冰攤車窗口前時回報 true。 */
+  onNearShavedIceChange: (near: boolean) => void;
   /** ゆいレール行駛演出期間：角色收進車廂、交出相機控制權。 */
   rideActive: boolean;
   /** 目前載入的獨立分區地圖。 */
@@ -109,6 +117,19 @@ export default function PlayerRig({
   const nearestRef = useRef<string | null>(null);
   const nearestRailRef = useRef<string | null>(null);
   const nearestCasualRef = useRef<string | null>(null);
+  const nearestShavedIceRef = useRef(false);
+
+  /** 只有狀態真的改變時才回報，避免每一幀都觸發 React 重新渲染。 */
+  const setCasualNear = (npcId: string | null) => {
+    if (npcId === nearestCasualRef.current) return;
+    nearestCasualRef.current = npcId;
+    onNearCasualChange(npcId);
+  };
+  const setShavedIceNear = (near: boolean) => {
+    if (near === nearestShavedIceRef.current) return;
+    nearestShavedIceRef.current = near;
+    onNearShavedIceChange(near);
+  };
   const moveTarget = useRef<{ x: number; z: number } | null>(null);
   const dialogueBlend = useRef(0);
   const dialogueFocusRef = useRef<OkinawaDialogueFocusPoint | null>(null);
@@ -192,18 +213,10 @@ export default function PlayerRig({
       if (group.current && group.current.visible) group.current.visible = false;
       if (ring.current) ring.current.visible = false;
       dialogueBlend.current = 0;
-      if (nearestRef.current !== null) {
-        nearestRef.current = null;
-        onNearChange(null);
-      }
-      if (nearestRailRef.current !== null) {
-        nearestRailRef.current = null;
-        onNearRailChange(null);
-      }
-      if (nearestCasualRef.current !== null) {
-        nearestCasualRef.current = null;
-        onNearCasualChange(null);
-      }
+      if (nearestRef.current !== null) { nearestRef.current = null; onNearChange(null); }
+      if (nearestRailRef.current !== null) { nearestRailRef.current = null; onNearRailChange(null); }
+      setCasualNear(null);
+      setShavedIceNear(false);
       return;
     }
     if (group.current && !group.current.visible) group.current.visible = true;
@@ -361,23 +374,18 @@ export default function PlayerRig({
     // 單軌月台：只有站在 2m 高的月台踏面上才算，地面上的行人不會誤觸。
     const onPlatform = groundY >= OKINAWA_RAIL_PLATFORM_Y - 0.02;
     const nearestRail = onPlatform ? findNearest(position.current, railTargets)?.id ?? null : null;
-    if (nearestRail !== nearestRailRef.current) {
-      nearestRailRef.current = nearestRail;
-      onNearRailChange(nearestRail);
-    }
+    if (nearestRail !== nearestRailRef.current) { nearestRailRef.current = nearestRail; onNearRailChange(nearestRail); }
 
     const casual = nearestOkinawaCasualNpc(position.current.x, position.current.z, state.clock.elapsedTime);
-    const nearestCasual = casual && sceneMapForCasualNpc(casual) === mapId ? casual : null;
-    if (nearestCasual !== nearestCasualRef.current) {
-      nearestCasualRef.current = nearestCasual;
-      onNearCasualChange(nearestCasual);
-    }
+    setCasualNear(casual && sceneMapForCasualNpc(casual) === mapId ? casual : null);
+    // 瀬長島刨冰攤位：站在餐車外帶窗口前才亮起放大版購買提示。
+    setShavedIceNear(isNearShavedIceOnMap(mapId, position.current.x, position.current.z));
   });
 
   return <>
     <group ref={group}>
       <Suspense fallback={null}>
-        <CharacterModel appearance={appearance} handProp={handProp} stateRef={stateRef} />
+        <CharacterModel appearance={appearance} handProp={handProp} heldShavedIce={heldShavedIce} stateRef={stateRef} />
       </Suspense>
     </group>
     {/* 點擊移動的柔和目標光圈 */}

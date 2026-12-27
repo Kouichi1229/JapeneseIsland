@@ -11,9 +11,11 @@ import { CharacterClothing } from '../characterArt';
 import { YataiFoodModel, type YataiFoodId } from '../CanalYataiArt';
 import { createHeadgearMesh } from '../../avatar/headgearFactory';
 import { createHandProp } from '../../avatar/handProps';
+import { createShavedIceHandProp, disposeShavedIceHandProp } from '../../avatar/shavedIceHandProp';
 import { KeepsakeAttachment } from '../keepsakeModels';
 import PenlightAttachment, { PENLIGHT_ARM_RAISE, PENLIGHT_ARM_SWING } from '../PenlightAttachment';
 import type { OkinawaHandPropId } from '../../../data/okinawa';
+import type { OkinawaShavedIceFlavorId } from '../../../data/okinawa/shavedIce';
 import { SKIN_TONE_HEX } from '../../../data/cosmetics';
 import { HEAD_RADIUS, ChibiHead, disposeChibiObject } from './ChibiHead';
 import { ARM_DOWN_ANGLE, buildChibiBody, type CheerHandAnchors, type ChibiLimb } from './chibiBodyRig';
@@ -62,6 +64,7 @@ function ChibiBody({
   heldFood,
   tasteKey,
   handProp,
+  heldShavedIce = null,
   moving = false,
   movingRef,
   handAnchorsRef,
@@ -75,6 +78,8 @@ function ChibiBody({
   heldFood: YataiFoodId | null;
   tasteKey: number;
   handProp: OkinawaHandPropId | null;
+  /** 右手拿著的刨冰口味；比紀念品優先顯示，換口味時直接替換模型。 */
+  heldShavedIce?: OkinawaShavedIceFlavorId | null;
   moving?: boolean;
   movingRef?: React.MutableRefObject<{ moving: boolean }>;
   handAnchorsRef?: React.MutableRefObject<CheerHandAnchors | null>;
@@ -92,6 +97,9 @@ function ChibiBody({
   const handPropRef = useRef<THREE.Group>(null);
   const rightHandPoint = useRef<THREE.Vector3 | null>(null);
   const handPropObject = useMemo(() => (handProp ? createHandProp(handProp) : null), [handProp]);
+  const shavedIceObject = useMemo(() => createShavedIceHandProp(heldShavedIce), [heldShavedIce]);
+  const handItemObject = shavedIceObject ?? handPropObject;
+  useEffect(() => () => disposeShavedIceHandProp(shavedIceObject), [shavedIceObject]);
   const tasteStart = useRef(-1);
   const lastTasteKey = useRef(tasteKey);
   const [tastingMouth, setTastingMouth] = useState(false);
@@ -185,7 +193,7 @@ function ChibiBody({
           }
         }
         // 裝備手持物時右手微抬至胸前；小跟班在角色左後方，不會與胸前的手重疊。
-        if (isRight && handProp && pose === 'none' && !tasting) {
+        if (isRight && (handProp || heldShavedIce) && pose === 'none' && !tasting) {
           targetZ = -0.85;
           targetX = 0.38;
         }
@@ -299,8 +307,8 @@ function ChibiBody({
     {heldFood && <group ref={foodRef} visible={false}>
       <YataiFoodModel id={heldFood} scale={0.95} />
     </group>}
-    {handPropObject && <group ref={handPropRef}>
-      <primitive object={handPropObject} />
+    {handItemObject && <group ref={handPropRef}>
+      <primitive object={handItemObject} />
     </group>}
     <PenlightAttachment handRef={rightHandPoint} active={penlightCheer} />
     <KeepsakeAttachment

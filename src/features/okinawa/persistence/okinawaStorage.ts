@@ -12,6 +12,7 @@ import {
   isOkinawaSouvenirId,
 } from '../../../data/okinawa';
 import type { OkinawaHandPropId, OkinawaLevelId, OkinawaSouvenirId } from '../../../data/okinawa';
+import { isOkinawaShavedIceFlavorId } from '../../../data/okinawa/shavedIce';
 import { OKINAWA_STORAGE_KEY } from '../constants';
 import type { OkinawaSaveState } from '../types';
 
@@ -30,6 +31,7 @@ export function createDefaultOkinawaState(): OkinawaSaveState {
     completedLevelIds: [],
     unlockedSouvenirIds: [],
     equippedHandProp: '',
+    heldShavedIceId: null,
   };
 }
 
@@ -72,6 +74,10 @@ export function normalizeOkinawaState(raw: unknown): OkinawaSaveState {
   const equippedHandProp: OkinawaHandPropId | '' = isOkinawaHandPropId(rawProp) && unlocked.includes(rawProp)
     ? rawProp
     : '';
+  // 舊存檔沒有 heldShavedIceId 欄位時一律視為空手；未知口味也回安全值。
+  const heldShavedIceId = isOkinawaShavedIceFlavorId(source.heldShavedIceId)
+    ? source.heldShavedIceId
+    : null;
 
   return {
     version: 1,
@@ -79,6 +85,7 @@ export function normalizeOkinawaState(raw: unknown): OkinawaSaveState {
     completedLevelIds,
     unlockedSouvenirIds: unlocked,
     equippedHandProp,
+    heldShavedIceId,
   };
 }
 

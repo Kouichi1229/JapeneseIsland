@@ -46,8 +46,20 @@ export const SENAGA_PLAZA_PARASOLS: readonly SenagaPlazaProp[] = [
   { x: -11.2, z: 16.4, rotation: -0.16 },
 ];
 
-/** 南國冷飲餐車：停在廣場東北角，車頭朝向露台。 */
-export const SENAGA_PLAZA_TRUCK: SenagaPlazaProp = { x: -11.0, z: 17.8, rotation: 0.4 };
+/** 南國冷飲餐車：停在廣場東北角，外帶窗口與招牌朝向廣場與海邊。 */
+export const SENAGA_PLAZA_TRUCK: SenagaPlazaProp = { x: -11.0, z: 17.8, rotation: Math.PI };
+
+/**
+ * 「かき氷・冷たいジュース」攤位的互動點：站在餐車外帶窗口前的沙岸平台，
+ * 靠近即亮起放大版購買提示。半徑與 3D 提示共用同一組數字。
+ */
+export const SENAGA_SHAVED_ICE_STAND = {
+  x: SENAGA_PLAZA_TRUCK.x,
+  z: SENAGA_PLAZA_TRUCK.z,
+  /** 外帶窗口前的最後站立點（餐車碰撞箱之外）。 */
+  service: { x: -11.0, z: 16.55 },
+  nearRadius: 1.9,
+} as const;
 
 /** 面向大海的投幣式觀景望遠鏡。 */
 export const SENAGA_PLAZA_BINOCULARS: readonly SenagaPlazaProp[] = [
@@ -60,8 +72,20 @@ export const SENAGA_PLAZA_BENCHES: readonly SenagaPlazaProp[] = [
   { x: -9.9, z: 15.0, rotation: Math.PI },
 ];
 
-/** 廣場入口的藍白導覽立牌（貼地而立，不擋住中央動線）。 */
-export const SENAGA_PLAZA_SIGN: SenagaPlazaProp = { x: -9.4, z: 16.8, rotation: 0.18 };
+/**
+ * 廣場入口的藍白橫幅「瀬長島 ビーチテラス」。
+ *
+ * 從原本被棕櫚葉貫穿的沙岸立牌，改掛在海邊木棧舞台的涼亭立柱上：
+ * 牌面兩端各鎖在一根木柱，視線與陽光都不再被葉片切斷。
+ */
+export const SENAGA_PLAZA_SIGN = {
+  x: -3.9,
+  z: 12.48,
+  y: 2.0,
+  rotation: 0,
+  width: 1.55,
+  height: 0.34,
+} as const;
 
 /** 餐車與海側矮欄杆的碰撞箱：實體車輛與欄杆會阻擋玩家。 */
 export const SENAGA_PLAZA_OBSTACLE_BOXES = [
@@ -99,24 +123,24 @@ export const SENAGA_PLAZA_TOURISTS: readonly SenagaPlazaTourist[] = [
   {
     id: 'senaga-stroller-a',
     seed: 137,
-    from: { x: -7.2, z: 14.8 },
-    to: { x: -5.0, z: 14.8 },
+    from: { x: -8.5, z: 15.15 },
+    to: { x: -6.4, z: 15.15 },
     periodSeconds: 16,
     facing: Math.PI,
   },
   {
     id: 'senaga-stroller-b',
     seed: 251,
-    from: { x: -6.4, z: 16.6 },
-    to: { x: -4.6, z: 16.8 },
+    from: { x: -6.5, z: 16.6 },
+    to: { x: -6.5, z: 17.4 },
     periodSeconds: 20,
     facing: Math.PI / 2,
   },
   {
     id: 'senaga-photographer',
     seed: 419,
-    from: { x: -4.4, z: 18.3 },
-    to: { x: -4.4, z: 18.3 },
+    from: { x: -3.6, z: 17.6 },
+    to: { x: -3.6, z: 17.6 },
     periodSeconds: 0,
     facing: 0,
   },

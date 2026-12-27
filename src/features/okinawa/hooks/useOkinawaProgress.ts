@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { OkinawaHandPropId, OkinawaLevelId, OkinawaSouvenirId } from '../../../data/okinawa';
+import type { OkinawaShavedIceFlavorId } from '../../../data/okinawa/shavedIce';
 import { OKINAWA_ADMIN_CODE, OKINAWA_UPDATED_EVENT } from '../constants';
-import { applyHandPropEquip, applyLevelClear } from '../progress';
+import { applyHandPropEquip, applyHeldShavedIce, applyLevelClear } from '../progress';
 import {
   createDefaultOkinawaState,
   normalizeOkinawaState,
@@ -78,6 +79,11 @@ export function useOkinawaProgress() {
     save((value) => applyHandPropEquip(value, handProp));
   }, [save]);
 
+  /** 拿起／收起刨冰（購買成功或「享用完畢」）。 */
+  const setHeldShavedIce = useCallback((flavorId: OkinawaShavedIceFlavorId | null) => {
+    save((value) => applyHeldShavedIce(value, flavorId));
+  }, [save]);
+
   const reset = useCallback(() => {
     save(() => createDefaultOkinawaState());
   }, [save]);
@@ -89,6 +95,7 @@ export function useOkinawaProgress() {
     completeLevel,
     grantSouvenir,
     equipHandProp,
+    setHeldShavedIce,
     reset,
   };
 }

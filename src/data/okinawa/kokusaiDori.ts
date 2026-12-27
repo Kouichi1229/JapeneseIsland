@@ -62,6 +62,56 @@ export const KOKUSAI_SHOP_FRONT_X = KOKUSAI_SIDEWALK_OUTER + KOKUSAI_STREET.shop
 export const KOKUSAI_SHOP_CENTER_X = KOKUSAI_SHOP_FRONT_X + KOKUSAI_STREET.shopDepth / 2;
 
 /**
+ * 一樓白色遮陽棚的實際尺寸（3D 幾何與招牌稽核共用）。
+ *
+ * 帆布以店家立面為基準往人行道外推，並微微向街道傾斜 0.14 rad，
+ * 因此包圍盒上緣比中心高度再高出約 11cm；任何招牌都不可與這個盒子相交。
+ */
+export const KOKUSAI_AWNING = {
+  /** 帆布中心離店家立面的水平距離。 */
+  inset: 0.5,
+  /** 帆布沿街道垂直方向的深度（伸到人行道上空）。 */
+  depth: 1.1,
+  canopyThickness: 0.07,
+  stripeThickness: 0.072,
+  stripeDepth: 0.18,
+  /** 往街道方向的傾斜角。 */
+  tilt: 0.14,
+  centerY: 2.36,
+  stripeCenterY: 2.4,
+  /** 帆布沿街道方向的覆蓋比例（店面寬 × 比例）。 */
+  widthRatio: 0.94,
+  /** 兩條滾邊條紋的位置比例（店面寬 × 比例）。 */
+  stripeRatio: 0.32,
+} as const;
+
+/** 遮陽棚外緣（最靠近馬路）的 x。 */
+export const KOKUSAI_AWNING_OUTER_X = KOKUSAI_SHOP_FRONT_X - KOKUSAI_AWNING.inset - KOKUSAI_AWNING.depth / 2;
+
+/**
+ * 直式招牌的「突出式袖看板」尺寸：整塊牌面外推到遮陽棚外緣之外、
+ * 掛在帆布上方的二樓牆面高度，並用兩根短水平金屬支架鎖回牆柱。
+ */
+export const KOKUSAI_SODE_KANBAN = {
+  /** 牌面中心離店家立面的外推距離（比遮陽棚外緣再遠 14cm）。 */
+  outwardOffset: 1.46,
+  centerY: 3.3,
+  width: 0.5,
+  height: 1.4,
+  thickness: 0.05,
+  /** 兩根支架的世界高度：都落在遮陽棚上緣之上、紅瓦屋簷之下。 */
+  armYs: [2.72, 3.72],
+  armRadius: 0.03,
+  /** 牌面外框比牌面每邊多出的寬度。 */
+  framePadding: 0.05,
+} as const;
+
+/** 袖看板牌面中心的世界 x（西側為負、東側為正）。 */
+export function kokusaiSodeKanbanX(side: -1 | 1): number {
+  return side * (KOKUSAI_SHOP_FRONT_X - KOKUSAI_SODE_KANBAN.outwardOffset);
+}
+
+/**
  * 街道北端的「国際通り」紅瓦牌樓。
  * 牌樓獨立站在商店街最北端（店家最北只到 z = 10.3），柱子與屋簷都不會插進店頂；
  * 與牧志站月台（z ≈ 1.8）也保持安全距離。

@@ -12,6 +12,8 @@ import {
   KOKUSAI_ARCH,
   KOKUSAI_SHOP_FRONT_X,
   KOKUSAI_SHOPS,
+  KOKUSAI_SODE_KANBAN,
+  kokusaiSodeKanbanX,
 } from './kokusaiDori';
 import {
   KOKUSAI_DORI_PROPS,
@@ -38,7 +40,7 @@ export const SIGNBOARD_PANEL = {
   },
 } as const;
 
-export type OkinawaSignMount = 'post' | 'wall' | 'roof' | 'gate';
+export type OkinawaSignMount = 'post' | 'wall' | 'roof' | 'gate' | 'blade';
 
 export interface OkinawaSignPost {
   id: string;
@@ -120,21 +122,28 @@ export function signBoardSpecs(
   ));
 }
 
-/** 国際通り七間連棟商家的外牆招牌：每間店只有一塊（直立或橫式）。 */
+/**
+ * 国際通り七間連棟商家的外牆招牌：每間店只有一塊。
+ *
+ * 直式店名一律改成日本商店街的「突出式袖看板」：牌面與外牆垂直、
+ * 往人行道上空外推到白色遮雨棚外緣之外，並掛在帆布上方的二樓高度，
+ * 因此從街頭正面或側面看都不會被遮雨棚切斷。橫式店招則抬到帆布上緣之上。
+ */
 const KOKUSAI_SHOP_SIGNS: OkinawaSignSpec[] = KOKUSAI_SHOPS.map((shop) => {
   const vertical = shop.signStyle === 'vertical';
   return {
     id: `kokusai-shop-sign-${shop.id}`,
     zoneId: 'kokusai-dori' as const,
     label: shop.signJa,
-    mount: 'wall' as const,
-    x: shop.side * (KOKUSAI_SHOP_FRONT_X - 0.05),
-    y: vertical ? 2.05 : 2.64,
-    z: vertical ? shop.z + shop.width * 0.34 : shop.z,
-    width: vertical ? 0.42 : Math.min(shop.width * 0.86, 3.0),
-    height: vertical ? 1.5 : 0.4,
-    thickness: 0.05,
-    yaw: shop.side > 0 ? -Math.PI / 2 : Math.PI / 2,
+    mount: vertical ? 'blade' as const : 'wall' as const,
+    x: vertical ? kokusaiSodeKanbanX(shop.side) : shop.side * (KOKUSAI_SHOP_FRONT_X - 0.05),
+    y: vertical ? KOKUSAI_SODE_KANBAN.centerY : 2.7,
+    z: shop.z,
+    width: vertical ? KOKUSAI_SODE_KANBAN.width : Math.min(shop.width * 0.86, 3.0),
+    height: vertical ? KOKUSAI_SODE_KANBAN.height : 0.34,
+    thickness: vertical ? KOKUSAI_SODE_KANBAN.thickness : 0.05,
+    // 袖看板與外牆垂直（牌面朝街道方向），走路逛商店街時文字完整可讀。
+    yaw: vertical ? 0 : shop.side > 0 ? -Math.PI / 2 : Math.PI / 2,
     posts: [],
   };
 });

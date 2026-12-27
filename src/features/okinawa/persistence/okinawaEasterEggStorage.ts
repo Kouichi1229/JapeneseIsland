@@ -12,9 +12,9 @@ export const OKINAWA_EASTER_EGG_STORAGE_KEY = 'jli_okinawa_easter_eggs_v1';
 /** 同一分頁多個 hook 實例的同步事件。 */
 export const OKINAWA_EASTER_EGG_UPDATED_EVENT = 'jli-okinawa-easter-eggs-updated';
 
-export type OkinawaEasterEggId = 'pokago-friend';
+export type OkinawaEasterEggId = 'pokago-friend' | 'goya-challenger';
 
-export const OKINAWA_EASTER_EGG_IDS: readonly OkinawaEasterEggId[] = ['pokago-friend'];
+export const OKINAWA_EASTER_EGG_IDS: readonly OkinawaEasterEggId[] = ['pokago-friend', 'goya-challenger'];
 
 export interface OkinawaEasterEggState {
   version: 1;

@@ -5,6 +5,7 @@ import CharacterModel from '../../world/CharacterModel';
 import NpcSpeechBubble from '../../world/NpcSpeechBubble';
 import { createRandomAppearance } from '../../../data/cosmetics';
 import { OKINAWA_LEVELS, type OkinawaHandPropId, type OkinawaLevel, type OkinawaLevelId } from '../../../data/okinawa';
+import type { OkinawaShavedIceFlavorId } from '../../../data/okinawa/shavedIce';
 import { NAHA_AIRPORT_PROPS } from '../../../data/okinawa/worldProps';
 import type { CharacterAppearance } from '../../../types';
 import type { ActiveLocale } from '../../../i18n/types';
@@ -105,6 +106,7 @@ const ZONE_COMPONENTS = {
 export default function OkinawaStreetScene({
   appearance,
   handProp,
+  heldShavedIce,
   virtualMoveRef,
   nearLevelId,
   onNearChange,
@@ -117,12 +119,16 @@ export default function OkinawaStreetScene({
   onSelectTrain,
   nearCasualId,
   onNearCasualChange,
+  onNearShavedIceChange,
+  onSelectShavedIce,
   mapId,
   dialogueFocusId,
   paused = false,
 }: {
   appearance: CharacterAppearance;
   handProp: OkinawaHandPropId | null;
+  /** 右手拿著的刨冰口味；切換分區地圖時仍持續拿在手上。 */
+  heldShavedIce: OkinawaShavedIceFlavorId | null;
   virtualMoveRef: React.MutableRefObject<{ x: number; y: number }>;
   nearLevelId: string | null;
   onNearChange: (levelId: string | null) => void;
@@ -140,6 +146,10 @@ export default function OkinawaStreetScene({
   /** 靠近 12 位自由對話 NPC 之一時回報導覽提示。 */
   nearCasualId: string | null;
   onNearCasualChange: (npcId: string | null) => void;
+  /** 走到瀬長島刨冰攤車窗口前時回報 true。 */
+  onNearShavedIceChange: (near: boolean) => void;
+  /** 點擊 3D 刨冰攤車時開啟六種口味購買面板。 */
+  onSelectShavedIce: () => void;
   /** 目前載入的獨立分區地圖；換圖時整棵舊場景卸載。 */
   mapId: OkinawaSceneMapId;
   /** 對話面板開啟時的對焦對象（NPC id），相機改對焦人物中上方。 */
@@ -182,7 +192,9 @@ export default function OkinawaStreetScene({
         乘車期間例外：沿線五區全部上場，讓窗外風景連續流動。 */}
     {zoneIds.map((zoneId) => {
       const Zone = ZONE_COMPONENTS[zoneId];
-      return <Zone key={zoneId} />;
+      return zoneId === 'senagajima'
+        ? <SenagajimaZone key={zoneId} onSelectShavedIce={onSelectShavedIce} />
+        : <Zone key={zoneId} />;
     })}
     <OkinawaRailSystem
       ride={railRide}
@@ -203,12 +215,14 @@ export default function OkinawaStreetScene({
     <PlayerRig
       appearance={appearance}
       handProp={handProp}
+      heldShavedIce={heldShavedIce}
       virtualMoveRef={virtualMoveRef}
       onNearChange={onNearChange}
       focusRequest={focusRequest}
       teleportRequest={teleportRequest}
       onNearRailChange={onNearRailChange}
       onNearCasualChange={onNearCasualChange}
+      onNearShavedIceChange={onNearShavedIceChange}
       rideActive={Boolean(railRide)}
       mapId={mapId}
       dialogueFocusId={dialogueFocusId}

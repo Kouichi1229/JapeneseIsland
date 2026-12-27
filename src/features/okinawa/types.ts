@@ -1,4 +1,5 @@
 import type { OkinawaHandPropId, OkinawaLevelId, OkinawaSouvenirId } from '../../data/okinawa';
+import type { OkinawaShavedIceFlavorId } from '../../data/okinawa/shavedIce';
 
 /**
  * 沖繩旅行島存檔（`jli-okinawa`）。
@@ -14,4 +15,9 @@ export interface OkinawaSaveState {
   unlockedSouvenirIds: OkinawaSouvenirId[];
   /** 目前裝備的 3D 手持物；空字串代表空手。 */
   equippedHandProp: OkinawaHandPropId | '';
+  /**
+   * 目前拿在手上邊走邊逛的刨冰口味；null 代表空手。
+   * 舊存檔沒有這個欄位時一律視為空手，絕不影響既有進度。
+   */
+  heldShavedIceId: OkinawaShavedIceFlavorId | null;
 }

@@ -53,3 +53,11 @@ export function BusIcon({ size = 16 }: { size?: number }) {
     <circle cx="16.6" cy="19.2" r="1.6" stroke="currentColor" strokeWidth="1.5" />
   </svg>;
 }
+
+/** 站員廣播喇叭：三層聲波線條，用於乘車字幕卡的「重聽廣播」按鈕。 */
+export function SpeakerIcon({ size = 14 }: { size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M4 9.6h3.2L12 5.6v12.8L7.2 14.4H4Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+    <path d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.8a7.4 7.4 0 0 1 0 10.4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>;
+}
