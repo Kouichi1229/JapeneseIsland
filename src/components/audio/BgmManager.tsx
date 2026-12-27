@@ -92,6 +92,17 @@ export function BgmProvider({ children }: { children: ReactNode }) {
     if (keepAlive.paused) void keepAlive.play().catch(() => undefined);
   }, []);
 
+  /**
+   * BGM 經 MediaElementSource → GainNode 輸出，gain 用的 AudioContext 與
+   * 全站共用 context 是兩個實例。切換分頁／視窗後瀏覽器可能只暫停其中一個：
+   * 元素看起來還在播放，但 gain context suspended 時實際輸出是靜音，
+   * 所以每次回到前景、watchdog 巡檢時都要把這個 context 一起喚醒。
+   */
+  const resumeGainContext = useCallback(() => {
+    const ctx = gainCtxRef.current;
+    if (ctx && ctx.state !== 'running') void ctx.resume().catch(() => undefined);
+  }, []);
+
   useEffect(() => {
     const storedBgm = readBgmEnabled(true);
     const storedSfx = readSfxEnabled(true);
@@ -135,7 +146,7 @@ export function BgmProvider({ children }: { children: ReactNode }) {
           audio.volume = 1;
         } catch { /* 不支援時退回 element.volume */ }
       }
-      if (gainCtxRef.current?.state === 'suspended') void gainCtxRef.current.resume().catch(() => undefined);
+      resumeGainContext();
       setStarted(true);
     };
     window.addEventListener('pointerdown', unlock);
@@ -146,7 +157,7 @@ export function BgmProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('keydown', unlock);
       window.removeEventListener('touchstart', unlock);
     };
-  }, [ensureMediaKeepAlive]);
+  }, [ensureMediaKeepAlive, resumeGainContext]);
 
   useEffect(() => registerSpeechFocusHandler({
     suspend: () => {
@@ -179,6 +190,7 @@ export function BgmProvider({ children }: { children: ReactNode }) {
         return;
       }
       unlockAudioContext();
+      resumeGainContext();
       if (speechFocusRef.current) return;
       ensureMediaKeepAlive();
       if (resumeOnVisible.current) {
@@ -190,6 +202,7 @@ export function BgmProvider({ children }: { children: ReactNode }) {
       const audio = audioRef.current;
       if (!audio || !started || speechFocusRef.current) return;
       unlockAudioContext();
+      resumeGainContext();
       ensureMediaKeepAlive();
       resumeOnVisible.current = false;
       if (!bgmOn || ducked) return;
@@ -201,6 +214,7 @@ export function BgmProvider({ children }: { children: ReactNode }) {
     // 行動瀏覽器可能因音訊 session 被搶走而自行暫停元素，前景時定期把它接回。
     const watchdog = window.setInterval(() => {
       if (document.hidden || !started || speechFocusRef.current) return;
+      resumeGainContext();
       ensureMediaKeepAlive();
       const audio = audioRef.current;
       if (!audio || !bgmOn || ducked) return;
@@ -214,7 +228,7 @@ export function BgmProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('pageshow', onPageShow);
       window.clearInterval(watchdog);
     };
-  }, [bgmOn, ducked, ensureMediaKeepAlive, started]);
+  }, [bgmOn, ducked, ensureMediaKeepAlive, resumeGainContext, started]);
 
   useEffect(() => {
     const resume = () => {
@@ -222,11 +236,13 @@ export function BgmProvider({ children }: { children: ReactNode }) {
       if (!audio || !started || !bgmOn || ducked || speechFocusRef.current) return;
       // iOS 可能只是把元素靜音而不設 paused；直接 play() 才能重新取得音訊 session。
       audio.muted = false;
-      if (audio.volume < 0.01) audio.volume = bgmVolume * (audioDucked ? DUCK_VOLUME_RATIO : 1);
+      if (gainRef.current) audio.volume = 1;
+      else if (audio.volume < 0.01) audio.volume = bgmVolume * (audioDucked ? DUCK_VOLUME_RATIO : 1);
+      resumeGainContext();
       void audio.play().catch(() => undefined);
     };
     return registerBgmResumeHandler(resume);
-  }, [audioDucked, bgmOn, bgmVolume, ducked, started]);
+  }, [audioDucked, bgmOn, bgmVolume, ducked, resumeGainContext, started]);
 
   const fadeTo = useCallback((target: number, duration: number, onDone?: () => void) => {
     const audio = audioRef.current;
@@ -300,11 +316,14 @@ export function BgmProvider({ children }: { children: ReactNode }) {
       srcRef.current = target;
       fallbackUsed.current = false;
       audio.load();
-      audio.volume = 0;
+      // 有 GainNode 時音量由 gain 控制，元素 volume 必須維持 1；
+      // 若在這裡歸零，fade 只拉 gain、元素仍是 0，切換場景後 BGM 會永久靜音。
+      if (!gainRef.current) audio.volume = 0;
+      resumeGainContext();
       void audio.play().catch(() => undefined);
       fadeTo(targetVolume, audioDucked ? DUCK_FADE_MS : FADE_IN);
     });
-  }, [audioDucked, bgmOn, bgmVolume, ducked, fadeTo, scene, started]);
+  }, [audioDucked, bgmOn, bgmVolume, ducked, fadeTo, resumeGainContext, scene, started]);
 
   useEffect(() => () => {
     if (fadeFrame.current !== null) window.cancelAnimationFrame(fadeFrame.current);
@@ -319,11 +338,12 @@ export function BgmProvider({ children }: { children: ReactNode }) {
     srcRef.current = FALLBACK_TRACK;
     audio.load();
     if (started && bgmOn && !ducked) {
-      audio.volume = 0;
+      if (!gainRef.current) audio.volume = 0;
+      resumeGainContext();
       void audio.play().catch(() => undefined);
       fadeTo(bgmVolume * (audioDucked ? DUCK_VOLUME_RATIO : 1), FADE_IN);
     }
-  }, [audioDucked, bgmOn, bgmVolume, ducked, fadeTo, started]);
+  }, [audioDucked, bgmOn, bgmVolume, ducked, fadeTo, resumeGainContext, started]);
 
   const toggleBgm = useCallback(() => {
     playUiClick();
