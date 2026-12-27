@@ -4,6 +4,9 @@ import VirtualJoystick, { type JoystickVector } from '../../ui/VirtualJoystick';
 import { useOkinawaVirtualJoystick } from '../../../features/okinawa/hooks/useOkinawaVirtualJoystick';
 import { MonorailIcon } from './rail/okinawaRailIcons';
 import { CasualChatIcon } from './casual/okinawaCasualIcons';
+import OkinawaBenchPrompt from './OkinawaBenchPrompt';
+import type { ActiveLocale } from '../../../i18n/types';
+import type { OkinawaBenchController } from '../../../features/okinawa/hooks/useOkinawaBenchSitting';
 
 /** 街景底部操作列：虛擬搖桿、搭車／對話提示與語音版權標註。 */
 export default function OkinawaStageHud({
@@ -20,6 +23,8 @@ export default function OkinawaStageHud({
   onTalkCasual,
   moveHint,
   voiceCredit,
+  bench,
+  locale,
 }: {
   virtualMoveRef: React.MutableRefObject<JoystickVector>;
   railRideActive: boolean;
@@ -34,9 +39,12 @@ export default function OkinawaStageHud({
   onTalkCasual: () => void;
   moveHint: string;
   voiceCredit: string;
+  bench: OkinawaBenchController;
+  locale: ActiveLocale;
 }) {
   const { showJoystick, showKeyHint } = useOkinawaVirtualJoystick();
   return <>
+    <OkinawaBenchPrompt bench={bench} locale={locale} />
     {showJoystick && <div className="okinawa-joystick">
       <VirtualJoystick onChange={(vector) => { virtualMoveRef.current = vector; }} label={moveHint} />
     </div>}<div className="okinawa-hud-bottom">

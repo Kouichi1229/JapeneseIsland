@@ -9,6 +9,8 @@ import {
   OKINAWA_BEACH_SAND_OUTER,
   OKINAWA_BEACH_SURF_INNER,
   OKINAWA_BEACH_SURF_OUTER,
+  OKINAWA_BRIDGE_ARC,
+  OKINAWA_BRIDGE_GAP_HALF_ARC,
   OKINAWA_COAST_RAIL_RADIUS,
   OKINAWA_TERRACE_ARC,
   TWO_PI,
@@ -16,7 +18,10 @@ import {
   beachFacing,
   beachPoint,
   coastRailArcs,
+  coastRailGapArcs,
   coastRailGapAt,
+  coastRailPostAngles,
+  wrapAngle,
 } from "@/features/okinawa/engine/okinawaCoast";
 import { OKINAWA_SANDBOX_RADIUS } from "@/features/okinawa/engine/okinawaWalkSurface";
 import { createOkinawaSceneWalkSurface } from "@/features/okinawa/engine/okinawaSceneMaps";
@@ -55,21 +60,45 @@ describe("竹富島沙灘扇區", () => {
 });
 
 describe("海堤護欄缺口", () => {
-  it("沙灘與露台正前方都不立木樁", () => {
+  it("沙灘、露台正前方與跨海木橋入口都不立木樁", () => {
     assert.equal(coastRailGapAt(OKINAWA_BEACH_CENTER_ANGLE), true);
     assert.equal(coastRailGapAt((OKINAWA_TERRACE_ARC.from + OKINAWA_TERRACE_ARC.to) / 2), true);
+    assert.equal(coastRailGapAt((OKINAWA_BRIDGE_ARC.from + OKINAWA_BRIDGE_ARC.to) / 2), true);
     assert.equal(coastRailGapAt(0), false);
   });
 
-  it("麻繩只鋪在缺口以外，總長等於圓周扣掉兩個缺口", () => {
+  it("麻繩只鋪在缺口以外，總長等於圓周扣掉三個缺口的聯集", () => {
     const arcs = coastRailArcs();
     const total = arcs.reduce((sum, arc) => sum + (arc.to - arc.from), 0);
-    const gaps = OKINAWA_BEACH_HALF_ARC * 2 + (OKINAWA_TERRACE_ARC.to - OKINAWA_TERRACE_ARC.from);
+    const gaps = coastRailGapArcs().reduce((sum, gap) => sum + (gap.to - gap.from), 0);
     assert.ok(Math.abs(total - (TWO_PI - gaps)) < 1e-9);
     for (const arc of arcs) {
       assert.ok(arc.to > arc.from, "弧段必須由小到大");
       assert.equal(coastRailGapAt((arc.from + arc.to) / 2), false);
     }
+  });
+
+  it("木樁立在每段麻繩的兩端，繩尾不懸空、沒有細桿橫過木橋入口", () => {
+    const posts = coastRailPostAngles();
+    assert.ok(posts.length > 0);
+    // 收邊木樁正好落在缺口邊界，只要沒有整根陷進缺口即可。
+    const deepInGap = (angle: number) => coastRailGapAt(angle + 0.01) && coastRailGapAt(angle - 0.01);
+    for (const angle of posts) {
+      assert.equal(deepInGap(angle), false, `木樁 ${angle} 落在缺口內`);
+    }
+    for (const arc of coastRailArcs()) {
+      assert.ok(posts.some((angle) => Math.abs(wrapAngle(angle - arc.from)) < 1e-9), "麻繩起點缺少收邊立柱");
+      assert.ok(posts.some((angle) => Math.abs(wrapAngle(angle - arc.to)) < 1e-9), "麻繩終點缺少收邊立柱");
+    }
+    // 木橋入口兩側的立柱恰好收在橋面與星砂の浜牌樓之外。
+    const bridgeEdge = coastRailPostAngles()
+      .map((angle) => [Math.cos(angle) * OKINAWA_COAST_RAIL_RADIUS, Math.sin(angle) * OKINAWA_COAST_RAIL_RADIUS])
+      .filter(([, z]) => z < -20 && z > -23);
+    assert.ok(bridgeEdge.length >= 2, "木橋入口兩側應各有一根收邊立柱");
+    for (const [x] of bridgeEdge) {
+      assert.ok(Math.abs(x) > 3.6, `木橋入口立柱 (${x.toFixed(2)}) 仍插進橋面或牌樓`);
+    }
+    assert.ok(Math.abs(OKINAWA_BRIDGE_GAP_HALF_ARC - 0.21) < 1e-9);
   });
 
   it("護欄半徑貼著海岸砂圈，仍在可走邊界內", () => {

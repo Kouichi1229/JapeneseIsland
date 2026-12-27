@@ -1502,3 +1502,60 @@
     width: min(86vw, 320px);
   }
 }
+
+/* 長椅坐下互動：靠近時浮出放大版「坐下休息」，坐下後原地換成「起身繼續觀光」 */
+.okinawa-bench-prompt {
+  position: fixed;
+  z-index: 58;
+  left: 50%;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transform: translateX(-50%);
+  border: 2px solid #ffe6b8;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff6e0, #ffe1ad);
+  padding: 10px 20px;
+  font-size: 15px;
+  font-weight: 900;
+  color: #6a4318;
+  box-shadow: 0 12px 26px rgba(120, 78, 30, 0.32);
+  cursor: pointer;
+  touch-action: manipulation;
+  animation: okinawa-bench-pop 0.22s ease-out;
+}
+
+.okinawa-bench-prompt:hover {
+  filter: brightness(1.04);
+  transform: translateX(-50%) translateY(-1px);
+}
+
+.okinawa-bench-prompt:active {
+  transform: translateX(-50%) translateY(2px);
+  box-shadow: 0 6px 14px rgba(120, 78, 30, 0.3);
+}
+
+.okinawa-bench-prompt.is-sitting {
+  border-color: #bfe6f5;
+  background: linear-gradient(180deg, #ffffff, #dff1fb);
+  color: #123f63;
+  box-shadow: 0 12px 26px rgba(20, 70, 100, 0.32);
+}
+
+.okinawa-bench-prompt-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+@media (min-width: 768px) {
+  .okinawa-bench-prompt {
+    padding: 12px 26px;
+    font-size: 17px;
+  }
+}
+
+@keyframes okinawa-bench-pop {
+  from { transform: translateX(-50%) scale(0.9); opacity: 0; }
+  to { transform: translateX(-50%) scale(1); opacity: 1; }
+}

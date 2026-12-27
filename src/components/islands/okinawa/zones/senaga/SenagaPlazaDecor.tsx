@@ -22,32 +22,34 @@ import { Hibiscus, PalmTree } from '../../okinawaModels';
 function PhotoFrameGate() {
   const frame = SENAGA_PLAZA_PHOTO_FRAME;
   const half = frame.width / 2;
-  return <group position={[frame.x, 0, frame.z]}>
-    {[-1, 1].map((side) => <mesh
-      key={`photo-pillar-${side}`}
-      position={[side * half, frame.height / 2, 0]}
-      material={M.white}
-      castShadow
-      receiveShadow
-    >
-      <boxGeometry args={[frame.pillarSize, frame.height, frame.pillarSize]} />
-    </mesh>)}
-    <mesh position={[0, frame.height + frame.beamHeight / 2, 0]} material={M.white} castShadow>
-      <boxGeometry args={[frame.width + frame.pillarSize, frame.beamHeight, frame.pillarSize]} />
-    </mesh>
-    {/* 幸福海風鐘：黃銅鐘身＋白色鐘繩，掛在拱門正中央 */}
-    <mesh position={[0, frame.height - 0.06, 0]} material={M.white}>
-      <boxGeometry args={[0.06, 0.06, 0.06]} />
-    </mesh>
-    <mesh position={[0, frame.bellY + 0.12, 0]} material={M.woodLight}>
-      <cylinderGeometry args={[0.012, 0.012, 0.24, 6]} />
-    </mesh>
-    <mesh position={[0, frame.bellY, 0]} material={M.gold} castShadow>
-      <sphereGeometry args={[frame.bellRadius, 12, 10, 0, Math.PI * 2, 0, Math.PI / 1.6]} />
-    </mesh>
-    <mesh position={[0, frame.bellY - frame.bellRadius * 0.72, 0]} material={M.gold}>
-      <cylinderGeometry args={[0.035, 0.035, 0.03, 8]} />
-    </mesh>
+  return <group>
+    <group position={[frame.x, 0, frame.z]}>
+      {[-1, 1].map((side) => <mesh
+        key={`photo-pillar-${side}`}
+        position={[side * half, frame.height / 2, 0]}
+        material={M.white}
+        castShadow
+        receiveShadow
+      >
+        <boxGeometry args={[frame.pillarSize, frame.height, frame.pillarSize]} />
+      </mesh>)}
+      <mesh position={[0, frame.height + frame.beamHeight / 2, 0]} material={M.white} castShadow>
+        <boxGeometry args={[frame.width + frame.pillarSize, frame.beamHeight, frame.pillarSize]} />
+      </mesh>
+      {/* 幸福海風鐘：黃銅鐘身＋白色鐘繩，掛在拱門正中央 */}
+      <mesh position={[0, frame.height - 0.06, 0]} material={M.white}>
+        <boxGeometry args={[0.06, 0.06, 0.06]} />
+      </mesh>
+      <mesh position={[0, frame.bellY + 0.12, 0]} material={M.woodLight}>
+        <cylinderGeometry args={[0.012, 0.012, 0.24, 6]} />
+      </mesh>
+      <mesh position={[0, frame.bellY, 0]} material={M.gold} castShadow>
+        <sphereGeometry args={[frame.bellRadius, 12, 10, 0, Math.PI * 2, 0, Math.PI / 1.6]} />
+      </mesh>
+      <mesh position={[0, frame.bellY - frame.bellRadius * 0.72, 0]} material={M.gold}>
+        <cylinderGeometry args={[0.035, 0.035, 0.03, 8]} />
+      </mesh>
+    </group>
     {SENAGA_PLAZA_FLOWER_WALLS.map((wall) => <group key={wall.id} position={[wall.x, 0, wall.z]}>
       <mesh position={[0, 0.22, 0]} material={M.stoneLight} castShadow receiveShadow>
         <boxGeometry args={[wall.width, 0.44, wall.depth]} />
@@ -89,7 +91,7 @@ function RestIsland() {
   </>;
 }
 
-/** 海邊木棧舞台：低矮木台＋兩根涼亭立柱，藍白橫幅鎖在立柱上。 */
+/** 海風小型木棧舞台：低矮木台＋兩根涼亭立柱，上方保持淨空不掛招牌。 */
 function SeasideStage() {
   const stage = SENAGA_PLAZA_STAGE;
   return <group position={[stage.x, 0, stage.z]}>
@@ -103,24 +105,39 @@ function SeasideStage() {
     >
       <boxGeometry args={[stage.width, 0.02, 0.27]} />
     </mesh>)}
-    {stage.postXs.map((x) => <mesh
-      key={`stage-post-${x}`}
-      position={[x - stage.x, stage.postHeight / 2, stage.postZ - stage.z]}
+    {stage.postOffsetXs.map((offset) => <mesh
+      key={`stage-post-${offset}`}
+      position={[offset, stage.postHeight / 2, stage.postOffsetZ]}
       material={M.woodDark}
       castShadow
     >
       <boxGeometry args={[stage.postSize, stage.postHeight, stage.postSize]} />
     </mesh>)}
-    <mesh position={[0, stage.postHeight, stage.postZ - stage.z]} material={M.woodDark} castShadow>
-      <boxGeometry args={[stage.postXs[1] - stage.postXs[0] + stage.postSize, 0.1, 0.12]} />
+    <mesh position={[0, stage.postHeight, stage.postOffsetZ]} material={M.woodDark} castShadow>
+      <boxGeometry args={[stage.postOffsetXs[1] - stage.postOffsetXs[0] + stage.postSize, 0.1, 0.12]} />
     </mesh>
+  </group>;
+}
+
+/** 石板平原入口的藍白立牌：兩根木柱鎖住牌面兩端，不壓在舞台上。 */
+function PlazaSignGate() {
+  const sign = SENAGA_PLAZA_SIGN;
+  return <group position={[sign.x, 0, sign.z]}>
+    {[-1, 1].map((side) => <mesh
+      key={`plaza-sign-post-${side}`}
+      position={[side * sign.postOffsetX, sign.postHeight / 2, 0]}
+      material={M.woodDark}
+      castShadow
+    >
+      <boxGeometry args={[sign.postSize, sign.postHeight, sign.postSize]} />
+    </mesh>)}
     <Billboard
       text="瀬長島 ビーチテラス"
       color="#2f9fb5"
-      width={SENAGA_PLAZA_SIGN.width}
-      height={SENAGA_PLAZA_SIGN.height}
-      position={[SENAGA_PLAZA_SIGN.x - stage.x, SENAGA_PLAZA_SIGN.y, SENAGA_PLAZA_SIGN.z - stage.z]}
-      rotation={SENAGA_PLAZA_SIGN.rotation}
+      width={sign.width}
+      height={sign.height}
+      position={[0, sign.y, 0]}
+      rotation={sign.rotation}
       fontSize={40}
     />
   </group>;
@@ -159,6 +176,7 @@ export function SenagaPlazaDecor() {
     <PhotoFrameGate />
     <RestIsland />
     <SeasideStage />
+    <PlazaSignGate />
     <StreetBusker />
   </group>;
 }

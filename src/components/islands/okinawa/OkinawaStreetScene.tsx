@@ -24,6 +24,7 @@ import { SHISA_FACE_FORWARD_Y } from '../../../features/okinawa/engine/shisaFaci
 import { okinawaHeightAt } from '../../../features/okinawa/engine/okinawaWalkSurface';
 import { sanitizeOkinawaTouristAppearance } from '../../../features/okinawa/engine/okinawaTouristAppearance';
 import type { OkinawaRailRideRequest } from '../../../features/okinawa/hooks/useOkinawaYuiRail';
+import type { OkinawaBenchController } from '../../../features/okinawa/hooks/useOkinawaBenchSitting';
 import type { OkinawaRailStationId } from '../../../data/okinawa/railStations';
 import type { OkinawaTourZoneId } from '../../../data/okinawa/tourZones';
 import { OkinawaRailSystem } from './rail/OkinawaRailSystem';
@@ -123,6 +124,7 @@ export default function OkinawaStreetScene({
   onSelectShavedIce,
   mapId,
   dialogueFocusId,
+  bench,
   paused = false,
 }: {
   appearance: CharacterAppearance;
@@ -154,6 +156,8 @@ export default function OkinawaStreetScene({
   mapId: OkinawaSceneMapId;
   /** 對話面板開啟時的對焦對象（NPC id），相機改對焦人物中上方。 */
   dialogueFocusId: string | null;
+  /** 長椅坐下狀態：靠近提示、點擊長椅與起身。 */
+  bench: OkinawaBenchController;
   /** 獎勵彈窗開啟時凍結街景迴圈，避免同頁第二顆 Canvas 一起燒 GPU。 */
   paused?: boolean;
 }) {
@@ -226,6 +230,7 @@ export default function OkinawaStreetScene({
       rideActive={Boolean(railRide)}
       mapId={mapId}
       dialogueFocusId={dialogueFocusId}
+      bench={bench}
     />
   </IslandCanvas>;
 }

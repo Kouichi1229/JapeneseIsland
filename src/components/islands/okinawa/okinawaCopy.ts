@@ -58,6 +58,8 @@ export interface OkinawaCopy {
     moveHint: string;
     voiceCredit: string;
     loading: string;
+    benchSit: string;
+    benchStand: string;
   };
   follow: {
     title: string;
@@ -170,6 +172,8 @@ const zh: OkinawaCopy = {
     moveHint: '點擊地面移動，拖曳旋轉視角（WASD／搖桿也可）',
     voiceCredit: 'VOICEVOX:雀松朱司',
     loading: '紅瓦街景載入中…',
+    benchSit: '坐下休息',
+    benchStand: '起身繼續觀光',
   },
   follow: {
     title: '村民對話跟讀',
@@ -282,6 +286,8 @@ const en: OkinawaCopy = {
     moveHint: 'Click the ground to move, drag to orbit (WASD / joystick also work)',
     voiceCredit: 'VOICEVOX:雀松朱司',
     loading: 'Loading the red-tile street…',
+    benchSit: 'Sit and rest',
+    benchStand: 'Stand up and keep exploring',
   },
   follow: {
     title: 'Villager dialogue follow-along',

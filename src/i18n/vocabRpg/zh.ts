@@ -123,6 +123,8 @@ export const vocabRpgZh: Record<string, string> = {
   'vrpg.shop.equip': '裝備',
   'vrpg.shop.equipped': '裝備中',
   'vrpg.shop.owned': '持有 {count}',
+  'vrpg.shop.priceTag': '{price} 金幣',
+  'vrpg.shop.buyAction': '購買',
   'vrpg.shop.notEnoughGold': '金幣不足',
   'vrpg.shop.close': '回到地圖',
   'vrpg.shop.gold': '旅行金幣 {gold}',

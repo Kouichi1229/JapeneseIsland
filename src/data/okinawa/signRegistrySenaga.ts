@@ -71,8 +71,8 @@ export const OKINAWA_SENAGA_SIGNS: readonly OkinawaSignSpec[] = [
     id: 'senaga-plaza-billboard',
     zoneId: 'senagajima',
     label: '瀬長島 ビーチテラス',
-    // 改掛在海邊木棧舞台的涼亭立柱上：牌面兩端各鎖一根木柱，
-    // 不再立在人行道旁被棕櫚葉貫穿。
+    // 立在石板平原西側入口的兩根木柱上：牌面不再橫掛在木棧舞台上方，
+    // 街頭藝人與海景白框都不會被招牌切斷。
     mount: 'gate',
     x: SENAGA_PLAZA_SIGN.x,
     y: SENAGA_PLAZA_SIGN.y,
@@ -81,7 +81,13 @@ export const OKINAWA_SENAGA_SIGNS: readonly OkinawaSignSpec[] = [
     height: SENAGA_PLAZA_SIGN.height,
     thickness: 0.05,
     yaw: SENAGA_PLAZA_SIGN.rotation,
-    posts: [],
+    posts: [-1, 1].map((side) => ({
+      id: `senaga-plaza-post-${side}`,
+      x: SENAGA_PLAZA_SIGN.x + side * SENAGA_PLAZA_SIGN.postOffsetX,
+      z: SENAGA_PLAZA_SIGN.z,
+      radius: SENAGA_PLAZA_SIGN.postSize / 2,
+      topY: SENAGA_PLAZA_SIGN.postHeight,
+    })),
   },
   senagaTruckSign,
   ...signBoardSpecs('taketomi-beach', TAKETOMI_PROPS.signs),

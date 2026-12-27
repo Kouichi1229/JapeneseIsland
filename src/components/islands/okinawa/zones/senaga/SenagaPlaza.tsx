@@ -135,18 +135,29 @@ export function SenagaPlaza({ onSelectShavedIce }: { onSelectShavedIce?: () => v
     <SenagaShavedIceStand onSelect={onSelectShavedIce} />
     <SenagaPlazaDecor />
     {SENAGA_PLAZA_BINOCULARS.map((prop) => <CoinBinocular key={`binocular-${prop.x}-${prop.z}`} {...prop} />)}
-    {SENAGA_PLAZA_BENCHES.map((prop) => <SeasideBench key={`bench-${prop.x}-${prop.z}`} {...prop} />)}
+    {SENAGA_PLAZA_BENCHES.map((prop) => <SeasideBench key={prop.id} {...prop} />)}
 
-    {/* 露台右側的開闊石板步道平原：鋪面、滾邊與海側藍白矮欄杆 */}
+    {/* 露台右側的開闊石板步道平原：整片矩形鋪面、深色滾邊與海側藍白矮欄杆 */}
     <mesh position={[SENAGA_PLAZA_EAST_PLAIN.x, 0.006, SENAGA_PLAZA_EAST_PLAIN.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.stone} receiveShadow>
-      <circleGeometry args={[SENAGA_PLAZA_EAST_PLAIN.radius, 36]} />
+      <planeGeometry args={[SENAGA_PLAZA_EAST_PLAIN.width, SENAGA_PLAZA_EAST_PLAIN.depth]} />
     </mesh>
-    <mesh position={[SENAGA_PLAZA_EAST_PLAIN.x, 0.008, SENAGA_PLAZA_EAST_PLAIN.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.stoneLight} receiveShadow>
-      <ringGeometry args={[SENAGA_PLAZA_EAST_PLAIN.radius - 0.5, SENAGA_PLAZA_EAST_PLAIN.radius, 36]} />
+    <mesh position={[SENAGA_PLAZA_EAST_PLAIN.x, 0.009, SENAGA_PLAZA_EAST_PLAIN.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.stoneLight} receiveShadow>
+      <planeGeometry args={[SENAGA_PLAZA_EAST_PLAIN.width - 0.7, SENAGA_PLAZA_EAST_PLAIN.depth - 0.7]} />
     </mesh>
-    <mesh position={[SENAGA_PLAZA_EAST_PLAIN.x, 0.01, SENAGA_PLAZA_EAST_PLAIN.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.stoneDark}>
-      <ringGeometry args={[SENAGA_PLAZA_EAST_PLAIN.ringRadius - 0.07, SENAGA_PLAZA_EAST_PLAIN.ringRadius, 36]} />
-    </mesh>
+    {[
+      [0, -SENAGA_PLAZA_EAST_PLAIN.depth / 2, SENAGA_PLAZA_EAST_PLAIN.width, 0.16],
+      [0, SENAGA_PLAZA_EAST_PLAIN.depth / 2, SENAGA_PLAZA_EAST_PLAIN.width, 0.16],
+      [-SENAGA_PLAZA_EAST_PLAIN.width / 2, 0, 0.16, SENAGA_PLAZA_EAST_PLAIN.depth - 0.32],
+      [SENAGA_PLAZA_EAST_PLAIN.width / 2, 0, 0.16, SENAGA_PLAZA_EAST_PLAIN.depth - 0.32],
+    ].map(([offsetX, offsetZ, width, depth], index) => <mesh
+      key={`east-plain-edge-${index}`}
+      position={[SENAGA_PLAZA_EAST_PLAIN.x + offsetX, 0.012, SENAGA_PLAZA_EAST_PLAIN.z + offsetZ]}
+      rotation={[-Math.PI / 2, 0, 0]}
+      material={M.stoneDark}
+      receiveShadow
+    >
+      <planeGeometry args={[width, depth]} />
+    </mesh>)}
 
     <SeasideRailing />
 

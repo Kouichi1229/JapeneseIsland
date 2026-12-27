@@ -14,12 +14,14 @@ import { SENAGA_CLUSTER, SENAGA_CLUSTER_SHOPS } from '@/data/okinawa/senagaTerra
 import {
   SENAGA_PLAZA_BENCHES,
   SENAGA_PLAZA_BINOCULARS,
+  SENAGA_PLAZA_EAST_PLAIN,
   SENAGA_PLAZA_PARASOLS,
   SENAGA_PLAZA_TOURISTS,
   SENAGA_PLAZA_TRUCK,
 } from '@/data/okinawa/senagaPlaza';
 import { OKINAWA_CASUAL_NPCS } from '@/data/okinawa/travelCasualChats';
 import { OKINAWA_OBSTACLE_BOXES } from '@/data/okinawa/worldProps';
+import { isOkinawaSceneBlocked } from '@/features/okinawa/engine/okinawaSceneMaps';
 import {
   LOVE_KEEPSAKE_IDS,
   OKINAWA_TOURIST_HEADWEAR,
@@ -173,20 +175,22 @@ describe('瀬長島招牌與石板廣場', () => {
     assert.ok(SENAGA_PLAZA_TRUCK.z > SENAGA_CLUSTER.frontZ);
     for (const prop of [...SENAGA_PLAZA_PARASOLS, ...SENAGA_PLAZA_BINOCULARS, ...SENAGA_PLAZA_BENCHES]) {
       assert.equal(isOkinawaWalkable(prop.x, prop.z), true, `設施 ${prop.x},${prop.z} 掉到海裡`);
-      assert.equal(isOkinawaBlocked(prop.x, prop.z), false);
+      assert.equal(isOkinawaSceneBlocked('senaga-resort', prop.x, prop.z), false);
     }
   });
 
   it('廣場上有 3 位觀光客，站位與散步路線都不穿模', () => {
     assert.equal(SENAGA_PLAZA_TOURISTS.length, 3);
-    const zone = OKINAWA_ZONE_LAYOUT.find((entry) => entry.id === 'senagajima');
-    assert.ok(zone);
     for (const tourist of SENAGA_PLAZA_TOURISTS) {
       for (const point of [tourist.from, tourist.to]) {
         assert.equal(isOkinawaWalkable(point.x, point.z), true, `${tourist.id} 走出島外`);
         assert.equal(isOkinawaBlocked(point.x, point.z), false, `${tourist.id} 卡進設施`);
         assert.equal(okinawaHeightAt(point.x, point.z), 0);
-        assert.ok(Math.hypot(point.x - zone.center.x, point.z - zone.center.z) <= zone.radius + 3);
+        const plainDistance = Math.hypot(
+          point.x - SENAGA_PLAZA_EAST_PLAIN.x,
+          point.z - SENAGA_PLAZA_EAST_PLAIN.z,
+        );
+        assert.ok(plainDistance <= SENAGA_PLAZA_EAST_PLAIN.radius, `${tourist.id} 不在右側石板平原`);
       }
       for (const box of OKINAWA_OBSTACLE_BOXES) {
         for (const point of [tourist.from, tourist.to]) {

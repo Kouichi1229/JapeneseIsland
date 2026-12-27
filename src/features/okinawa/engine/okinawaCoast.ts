@@ -48,6 +48,24 @@ export const OKINAWA_BEACH_ARC: CoastArc = {
   to: wrapAngle(OKINAWA_BEACH_CENTER_ANGLE + OKINAWA_BEACH_HALF_ARC),
 };
 
+/**
+ * 跨海木橋入口的護欄缺口：以橋面中線（x=0）的海岸點為中心，
+ * 半角剛好框住「星砂の浜」牌樓與木棧道起點，讓麻繩與木樁整齊收邊在兩側，
+ * 不再有一根細繩橫過橋頭或懸空突出。
+ */
+export const OKINAWA_BRIDGE_GAP_HALF_ARC = 0.21;
+
+export const OKINAWA_BRIDGE_ARC: CoastArc = (() => {
+  const center = wrapAngle(Math.atan2(-OKINAWA_COAST_RAIL_RADIUS, 0));
+  return {
+    from: wrapAngle(center - OKINAWA_BRIDGE_GAP_HALF_ARC),
+    to: wrapAngle(center + OKINAWA_BRIDGE_GAP_HALF_ARC),
+  };
+})();
+
+/** 實際鋪設麻繩的木樁間距（公尺）。 */
+export const OKINAWA_COAST_RAIL_POST_SPACING = 1.05;
+
 /** 瀨長島露台佔用的方位角區間（由沙盒落點的四個角落換算）；護欄在這裡留缺口。 */
 const TERRACE_CORNER_ANGLES = [
   senagaZonePoint(SENAGA_TERRACE.x - SENAGA_TERRACE.halfWidth, SENAGA_TERRACE.z),
@@ -66,25 +84,53 @@ export function angleInArc(angle: number, arc: CoastArc): boolean {
   return wrapAngle(angle - arc.from) <= span;
 }
 
-/** 海堤護欄的缺口：露台與沙灘都不鋪木樁與麻繩。 */
+/** 海堤護欄的缺口：露台、沙灘與跨海木橋入口都不鋪木樁與麻繩。 */
 export function coastRailGapAt(angle: number): boolean {
-  return angleInArc(angle, OKINAWA_TERRACE_ARC) || angleInArc(angle, OKINAWA_BEACH_ARC);
+  return angleInArc(angle, OKINAWA_TERRACE_ARC)
+    || angleInArc(angle, OKINAWA_BEACH_ARC)
+    || angleInArc(angle, OKINAWA_BRIDGE_ARC);
 }
 
-/** 實際要鋪麻繩的弧段；缺口以外的部分依序切開，避免繩子橫過沙灘入口。 */
-export function coastRailArcs(): CoastArc[] {
-  const gaps = [OKINAWA_TERRACE_ARC, OKINAWA_BEACH_ARC]
+/** 三個缺口的聯集（重疊處合併），供 3D 場景與測試共用。 */
+export function coastRailGapArcs(): CoastArc[] {
+  const spans = [OKINAWA_TERRACE_ARC, OKINAWA_BEACH_ARC, OKINAWA_BRIDGE_ARC]
     .map((arc) => ({ from: arc.from, to: arc.from + wrapAngle(arc.to - arc.from) }))
     .sort((a, b) => a.from - b.from);
 
+  const merged: CoastArc[] = [];
+  for (const span of spans) {
+    const last = merged[merged.length - 1];
+    if (last && span.from <= last.to) last.to = Math.max(last.to, span.to);
+    else merged.push({ ...span });
+  }
+  return merged;
+}
+
+/** 實際要鋪麻繩的弧段：缺口以外的部分依序切開，繩子絕不橫過沙灘或木橋入口。 */
+export function coastRailArcs(): CoastArc[] {
   const arcs: CoastArc[] = [];
   let cursor = 0;
-  for (const gap of gaps) {
+  for (const gap of coastRailGapArcs()) {
     if (gap.from > cursor) arcs.push({ from: cursor, to: gap.from });
     cursor = Math.max(cursor, gap.to);
   }
   if (cursor < TWO_PI) arcs.push({ from: cursor, to: TWO_PI });
   return arcs;
+}
+
+/**
+ * 木樁角度：每段麻繩的兩端一定有立柱收邊，繩尾不會懸空。
+ * 回傳的角度皆落在缺口之外，兩兩距離約一根樁的間距。
+ */
+export function coastRailPostAngles(
+  spacing = OKINAWA_COAST_RAIL_POST_SPACING,
+  radius = OKINAWA_COAST_RAIL_RADIUS,
+): number[] {
+  return coastRailArcs().flatMap((arc) => {
+    const span = arc.to - arc.from;
+    const count = Math.max(1, Math.round((span * radius) / spacing));
+    return Array.from({ length: count + 1 }, (_, index) => arc.from + (span * index) / count);
+  });
 }
 
 /** 沙灘座標：以島心為圓心，`angleOffset` 為相對沙灘中心的方位偏移。 */

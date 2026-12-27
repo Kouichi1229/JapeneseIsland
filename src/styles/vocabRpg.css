@@ -540,3 +540,21 @@ html[data-theme="night-sea"] .vrpg-stat-delta{color:#4ADE80}
   html[data-theme="night-sea"] .vrpg-hp{background:rgba(15,23,42,.9)}
   .vrpg-map-hero,.vrpg-shop-hero,.vrpg-equip-portrait{box-shadow:none}
 }
+
+/* ---------- 道具屋商品卡：右上持有印章＋底部價格標籤／購買鈕雙欄 ---------- */
+.vrpg-shop-item{position:relative;isolation:isolate}
+.vrpg-shop-item-body{flex:1 1 auto}
+.vrpg-shop-seal{position:absolute;z-index:1;top:8px;right:8px;display:inline-flex;align-items:center;min-height:20px;padding:2px 8px;border-radius:5px;border:1.5px solid currentColor;background:rgba(255,250,241,.92);font-size:10px;font-weight:900;letter-spacing:.04em;color:var(--vrpg-red);box-shadow:0 2px 5px rgba(122,45,24,.16);transform:rotate(-2deg);white-space:nowrap}
+.vrpg-shop-item.equipped .vrpg-shop-seal{color:#8A6D22;background:rgba(255,248,225,.96)}
+.vrpg-shop-item-actions{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;gap:6px;margin-top:auto;padding-top:7px}
+.vrpg-shop-price{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:32px;padding:0 9px;border-radius:8px;border:1.5px solid #D9B65A;background:linear-gradient(180deg,#FFF6D8 0%,#F4DE9B 100%);font-size:11px;font-weight:900;color:#6B4E12;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 2px 5px rgba(140,104,30,.16)}
+.vrpg-shop-price-coin{font-size:11px;line-height:1;filter:saturate(1.15)}
+.vrpg-shop-price.is-short{border-color:#C9BFAF;background:linear-gradient(180deg,#F4F0E8 0%,#E2DBD0 100%);color:#8C8274;box-shadow:none}
+.vrpg-shop-buy{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px;border-radius:8px;border:1.5px solid #C0452B;border-bottom-width:3px;border-bottom-color:#8E2E1B;background:linear-gradient(180deg,#F0836A 0%,#D4553A 100%);color:#FFF8F1;font-size:12px;font-weight:900;letter-spacing:.04em;white-space:nowrap;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 6px rgba(150,52,30,.24);transition:transform .12s ease,filter .12s ease,box-shadow .12s ease}
+.vrpg-shop-buy:hover:not(:disabled){filter:brightness(1.05);transform:translateY(-1px)}
+.vrpg-shop-buy:active:not(:disabled){transform:translateY(1px);border-bottom-width:1.5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 3px rgba(150,52,30,.2)}
+.vrpg-shop-buy:disabled{border-color:#BDB4A6;border-bottom-color:#9C9488;background:linear-gradient(180deg,#E8E1D5 0%,#CFC7BA 100%);color:#7E7668;box-shadow:none;cursor:not-allowed}
+.vrpg-shop-buy.is-owned{border-color:#D9B65A;border-bottom-color:#B08E35;background:linear-gradient(180deg,#FFF6D8 0%,#F0D68D 100%);color:#6B4E12;cursor:default;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+html[data-theme="night-sea"] .vrpg-shop-seal{background:rgba(15,23,42,.9);color:#FCA5A5;border-color:#FCA5A5}
+html[data-theme="night-sea"] .vrpg-shop-price{border-color:#8A6D22;background:linear-gradient(180deg,#3B3418 0%,#272212 100%);color:#FDE68A;box-shadow:none}
+html[data-theme="night-sea"] .vrpg-shop-price.is-short{border-color:#475569;background:linear-gradient(180deg,#27303F 0%,#1B2331 100%);color:#94A3B8}
