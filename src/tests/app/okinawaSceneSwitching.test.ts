@@ -51,8 +51,8 @@ describe('沖繩分區地圖切換與操作手感分層守則', () => {
 
   it('場景只渲染當前地圖的觀光區、車站與 NPC', () => {
     const scene = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/OkinawaStreetScene.tsx'), 'utf8'));
-    assert.ok(/map\.zoneIds\.map/.test(scene), '場景必須只組裝當前地圖的觀光區');
-    assert.ok(/OkinawaMapGround/.test(scene) && /sceneMapForLevel/.test(scene));
+    assert.ok(/map\.zoneIds/.test(scene) && /zoneIds\.map/.test(scene), '場景只組裝當前地圖的觀光區');
+    assert.ok(/OkinawaMapGround/.test(scene) && /OkinawaWorldGround/.test(scene) && /sceneMapForLevel/.test(scene));
     const rail = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/rail/OkinawaRailSystem.tsx'), 'utf8'));
     assert.ok(/sceneMapStation/.test(rail), '車站必須依目前地圖載入');
   });

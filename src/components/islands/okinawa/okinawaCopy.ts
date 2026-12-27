@@ -50,6 +50,7 @@ export interface OkinawaCopy {
     done: string;
     close: string;
     hint: string;
+    railTip: string;
   };
   hud: {
     near: string;
@@ -161,6 +162,7 @@ const zh: OkinawaCopy = {
     done: '已完成',
     close: '關閉導覽雷達',
     hint: '傳送點一律避開建築與欄杆，散步探索與一鍵直達兩種玩法都保留。',
+    railTip: '想欣賞前面展望風景與日本站員廣播？歡迎前往月台搭乘ゆいレール（僅需 20 金幣，新手不足額免費）！',
   },
   hud: {
     near: '靠近了',
@@ -272,6 +274,7 @@ const en: OkinawaCopy = {
     done: 'Cleared',
     close: 'Close guide radar',
     hint: 'Every warp point avoids buildings and railings, so strolling and one-tap travel both stay available.',
+    railTip: 'Want the front-row observation view and real Japanese station announcements? Ride the Yui Rail from any platform — only 20 coins, and free for beginners who are short on coins!',
   },
   hud: {
     near: 'Nearby',

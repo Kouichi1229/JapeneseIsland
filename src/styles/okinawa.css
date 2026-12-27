@@ -1063,6 +1063,108 @@
   margin-top: 8px;
 }
 
+
+/* === ゆいレール LED 跑馬燈與新手免費體驗券提示 === */
+.okinawa-rail-led {
+  position: fixed;
+  z-index: 58;
+  top: calc(56px + env(safe-area-inset-top));
+  left: 50%;
+  display: flex;
+  width: min(88vw, 420px);
+  transform: translateX(-50%);
+  flex-direction: column;
+  gap: 1px;
+  overflow: hidden;
+  border: 2px solid #14181b;
+  border-radius: 10px;
+  padding: 7px 14px;
+  background: radial-gradient(circle at 50% 0%, #232a2e, #080a0b 72%);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.92), 0 10px 24px rgba(6, 10, 12, 0.45);
+  text-align: center;
+}
+
+.okinawa-rail-led-ja {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #ffb03a;
+  text-shadow: 0 0 6px rgba(255, 150, 40, 0.92), 0 0 15px rgba(255, 110, 20, 0.55);
+  animation: okinawa-rail-led-pulse 1.8s ease-in-out infinite;
+}
+
+.okinawa-rail-led-en {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #7ff0a8;
+  text-shadow: 0 0 6px rgba(90, 240, 150, 0.8);
+}
+
+.okinawa-rail-led.is-boarding .okinawa-rail-led-ja {
+  color: #ffd36b;
+  text-shadow: 0 0 6px rgba(255, 200, 90, 0.9);
+}
+
+.okinawa-rail-led.is-arriving .okinawa-rail-led-ja {
+  color: #8af0b4;
+  text-shadow: 0 0 6px rgba(110, 240, 160, 0.9);
+}
+
+.okinawa-rail-led-glow {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.34) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+
+@keyframes okinawa-rail-led-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.86; }
+}
+
+.okinawa-radar-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 8px;
+  border: 1px solid #f0d39a;
+  border-radius: 10px;
+  background: #fff3d6;
+  padding: 7px 9px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #7a4a12;
+}
+
+.okinawa-radar-tip svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: #d99a1f;
+}
+
+.okinawa-rail-ticket-notice {
+  position: fixed;
+  z-index: 63;
+  top: calc(112px + env(safe-area-inset-top));
+  left: 50%;
+  width: min(90vw, 420px);
+  transform: translateX(-50%);
+  border: 1.5px solid #f0c75e;
+  border-radius: 12px;
+  background: rgba(42, 29, 10, 0.93);
+  padding: 9px 12px;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.5;
+  color: #ffe8b0;
+  text-align: center;
+  box-shadow: 0 12px 28px rgba(20, 12, 2, 0.42);
+  backdrop-filter: blur(5px);
+}
+
 /* 景點說明卡：純繁體中文、緊湊小卡釘在畫面下方安全區，不再遮住 3D 建築。 */
 .okinawa-spot-card{
   position: fixed;

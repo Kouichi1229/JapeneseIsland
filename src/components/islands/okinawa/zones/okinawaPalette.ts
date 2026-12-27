@@ -29,6 +29,7 @@ export const OKINAWA_MATS = {
   roofDark: standard('#8c2f22', { roughness: 0.8 }),
   red: standard('#d93829', { roughness: 0.55 }),
   glass: standard('#bfe6ff', { emissive: '#7cc6fe', emissiveIntensity: 0.25, roughness: 0.2 }),
+  railGlass: standard('#dff3fb', { transparent: true, opacity: 0.26, roughness: 0.12, metalness: 0.08, depthWrite: false }),
   metal: standard('#6e737b', { metalness: 0.35, roughness: 0.5 }),
   dark: standard('#263238', { roughness: 0.25 }),
   leaf: standard('#4f8a44', { roughness: 0.9, flatShading: true }),

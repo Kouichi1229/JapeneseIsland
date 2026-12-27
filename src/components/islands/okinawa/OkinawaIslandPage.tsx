@@ -28,11 +28,11 @@ import SouvenirRewardModal from './SouvenirRewardModal';
 import OkinawaSpotCard from './OkinawaSpotCard';
 import OkinawaSouvenirBook from './OkinawaSouvenirBook';
 import OkinawaGuideRadar from './OkinawaGuideRadar';
-import OkinawaRailMapPanel from './rail/OkinawaRailMapPanel';
-import OkinawaRailRideOverlay from './rail/OkinawaRailRideOverlay';
+import OkinawaRailOverlays from './rail/OkinawaRailOverlays';
 import { getOkinawaRailCopy } from './rail/okinawaRailCopy';
-import { OKINAWA_RAIL_STATION_BY_ID, type OkinawaRailStationId } from '../../../data/okinawa/railStations';
+import type { OkinawaRailStationId } from '../../../data/okinawa/railStations';
 import { railStationLandingPoint } from '../../../features/okinawa/engine/okinawaYuiRailPlatform';
+import { purchaseOkinawaRailTicket } from '../../../features/okinawa/engine/okinawaRailTicket';
 import { useOkinawaYuiRail } from '../../../features/okinawa/hooks/useOkinawaYuiRail';
 import type { OkinawaTeleportRequest } from './okinawaPlayerRig';
 import {
@@ -59,7 +59,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   const copy = getOkinawaCopy(locale);
   const railCopy = getOkinawaRailCopy(locale);
   const casualCopy = getOkinawaCasualCopy(locale);
-  const { progress, markGrammar, addCoins } = useProgress();
+  const { progress, markGrammar, addCoins, spendCoins } = useProgress();
   const { state, ready, unlockAdmin, completeLevel, equipHandProp } = useOkinawaProgress();
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const [mapId, setMapId] = useState<OkinawaSceneMapId>(OKINAWA_INITIAL_SCENE_MAP);
@@ -76,6 +76,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   const [railNear, setRailNear] = useState<OkinawaRailStationId | null>(null);
   const [railPanelStation, setRailPanelStation] = useState<OkinawaRailStationId | null>(null);
   const [railHint, setRailHint] = useState<OkinawaRailStationId | null>(null);
+  const [freePassNotice, setFreePassNotice] = useState(false);
   const [nearCasualId, setNearCasualId] = useState<string | null>(null);
   const [activeCasualId, setActiveCasualId] = useState<string | null>(null);
   const [achievementsOpen, setAchievementsOpen] = useState(false);
@@ -111,7 +112,26 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
     if (!state.completedLevelIds.includes('yui-rail')) setRailHint(stationId);
   };
   const rail = useOkinawaYuiRail(handleRailArrive);
-  const railRideDestination = rail.ride ? OKINAWA_RAIL_STATION_BY_ID.get(rail.ride.to) ?? null : null;
+
+  useEffect(() => {
+    if (!freePassNotice) return;
+    const timer = window.setTimeout(() => setFreePassNotice(false), 6500);
+    return () => window.clearTimeout(timer);
+  }, [freePassNotice]);
+
+  /** 購票上車：20 金幣；不足額自動改用新手免費觀光體驗券（不扣款）。 */
+  const buyRailTicket = (to: OkinawaRailStationId) => {
+    const from = railPanelStation;
+    if (!from) return;
+    const ticket = purchaseOkinawaRailTicket(progress.coins);
+    const paid = ticket.freePass ? false : spendCoins(ticket.charged);
+    setFreePassNotice(!paid);
+    setRailPanelStation(null);
+    setActiveLevelId(null);
+    rail.start(from, to);
+  };
+
+  const railStage = rail.phase === 'arriving' ? 'arriving' : rail.phase === 'boarding' ? 'boarding' : 'cruise';
 
   /** 點擊 3D 電車或月台提示按鈕：先進入選站狀態，再開路線圖。 */
   const openRailPanel = (station: OkinawaRailStationId) => {
@@ -144,6 +164,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
     switchMap(landing.mapId);
     teleportTo(landing);
   });
+  const shuttleStage = shuttle.phase === 'arrived' ? 'arriving' : shuttle.phase === 'boarding' ? 'boarding' : 'cruise';
 
   const appearance = progress.appearance ?? DEFAULT_APPEARANCE;
   const handProp: OkinawaHandPropId | null = state.equippedHandProp || null;
@@ -197,13 +218,6 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
     switchMap(next);
     teleportTo(okinawaSceneMapSpawn(next));
     setRadarOpen(false);
-  };
-
-  const shuttleDestination = {
-    nameJa: railCopy.shuttleNameJa,
-    nameZh: locale === 'en' ? railCopy.shuttleNameEn : railCopy.shuttleNameZh,
-    announcementJa: railCopy.shuttleAnnouncementJa,
-    announcementZh: railCopy.shuttleAnnouncementZh,
   };
 
   return <main className="okinawa-page" data-locale={locale}>
@@ -294,48 +308,25 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
       onClose={() => setRewardId(null)}
     />}
 
-    {railPanelStation && <OkinawaRailMapPanel
+    <OkinawaRailOverlays
       locale={locale}
-      current={railPanelStation}
-      onBuy={(to) => {
-        const from = railPanelStation;
-        setRailPanelStation(null);
-        setActiveLevelId(null);
-        rail.start(from, to);
-      }}
-      onShuttle={okinawaSceneShuttleAvailable(railPanelStation) ? () => {
+      panelStation={railPanelStation}
+      onBuy={buyRailTicket}
+      onShuttle={railPanelStation && okinawaSceneShuttleAvailable(railPanelStation) ? () => {
         closeRailPanel();
         setActiveLevelId(null);
         shuttle.begin(mapId, { kind: 'resort' });
       } : undefined}
-      onClose={closeRailPanel}
-    />}
-
-    {rail.ride && railRideDestination && <OkinawaRailRideOverlay
-      locale={locale}
-      destination={railRideDestination}
-      phase={rail.phase === 'idle' || rail.phase === 'selecting' ? 'boarding' : rail.phase}
-      progress={rail.progress}
-      onSkip={rail.skip}
-    />}
-
-    {shuttle.travel && <OkinawaRailRideOverlay
-      locale={locale}
-      destination={shuttleDestination}
-      phase={shuttle.phase === 'idle' ? 'boarding' : shuttle.phase === 'arrived' ? 'arriving' : shuttle.phase}
-      progress={shuttle.progress}
-      onSkip={shuttle.skip}
-    />}
-
-    {railHint && <div className="okinawa-rail-hint" role="status">
-      <p className="okinawa-rail-hint-text">{railCopy.levelHint}</p>
-      <div className="okinawa-rail-hint-actions">
-        <button type="button" className="okinawa-primary" onClick={() => { setRailHint(null); goToLevel('yui-rail'); }}>
-          {railCopy.goAttendant}
-        </button>
-        <button type="button" className="okinawa-chip" onClick={() => setRailHint(null)}>{railCopy.dismiss}</button>
-      </div>
-    </div>}
+      onClosePanel={closeRailPanel}
+      ride={rail.ride ? { broadcastId: rail.ride.to, stage: railStage, progress: rail.progress } : null}
+      onSkipRide={rail.skip}
+      shuttle={shuttle.travel ? { broadcastId: 'senagajima', stage: shuttleStage, progress: shuttle.progress } : null}
+      onSkipShuttle={shuttle.skip}
+      showFreePassNotice={freePassNotice}
+      hintStation={railHint}
+      onGoAttendant={() => { setRailHint(null); goToLevel('yui-rail'); }}
+      onDismissHint={() => setRailHint(null)}
+    />
 
     {activeCasual && <OkinawaCasualChatPanel
       key={activeCasual.id}
