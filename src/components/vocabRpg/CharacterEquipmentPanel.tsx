@@ -57,7 +57,8 @@ export const CharacterEquipmentPanel: React.FC<CharacterEquipmentPanelProps> = (
 
         <div className="vrpg-equip-portrait">
           <CharacterPreviewCanvas appearance={appearance} weaponId={save.equippedWeapon} theme={theme} />
-          <p className="vrpg-equip-portrait-tag">
+          <span className="vrpg-equip-portrait-halo" aria-hidden="true" />
+          <p className="vrpg-equip-portrait-tag vrpg-equip-nameplate">
             {weapon ? t(`vrpg.item.${weapon.id}.name`) : t('vrpg.equip.slotEmpty')}
           </p>
         </div>

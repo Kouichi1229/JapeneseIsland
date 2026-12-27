@@ -4,7 +4,11 @@ import React from 'react';
 import type { VrpgT } from './text';
 import type { VocabRpgZoneId } from './zones';
 
-const CHAPTER_SEAL: Record<VocabRpgZoneId, string> = { low: 'I', mid: 'II', high: 'III' };
+const CHAPTER_SEAL_KEY: Record<VocabRpgZoneId, string> = {
+  low: 'vrpg.map.chapterSealLow',
+  mid: 'vrpg.map.chapterSealMid',
+  high: 'vrpg.map.chapterSealHigh',
+};
 
 export interface VrpgMapHeaderProps {
   t: VrpgT;
@@ -14,8 +18,8 @@ export interface VrpgMapHeaderProps {
 }
 
 /**
- * 和風奇幻標題區：朱紅金邊小徽章＋放大墨色島名＋章節印章與裝飾線，
- * 副標改成易讀的捲軸膠囊，與右側「回到群島地圖」形成對稱重心。
+ * 和風奇幻標題區：朱紅金邊小徽章＋放大墨色島名＋「第貳章」和風章節膠囊，
+ * 副標改用暖金底襯的捲軸膠囊，與右側「回到群島地圖」形成對稱重心。
  */
 export const VrpgMapHeader: React.FC<VrpgMapHeaderProps> = ({ t, zone, chapterNameKey, chapterLevelKey }) => (
   <div className="vrpg-map-title">
@@ -23,11 +27,13 @@ export const VrpgMapHeader: React.FC<VrpgMapHeaderProps> = ({ t, zone, chapterNa
     <div className="vrpg-title-row">
       <h1 className="vrpg-title-name">{t('vrpg.island.name')}</h1>
       <span className="vrpg-title-rule" aria-hidden="true" />
-      <span className="vrpg-title-seal" aria-hidden="true">{CHAPTER_SEAL[zone]}</span>
+      <span className="vrpg-title-seal">{t(CHAPTER_SEAL_KEY[zone])}</span>
     </div>
     <p className="vrpg-title-scroll">
       <span className="vrpg-title-scroll-knot" aria-hidden="true" />
-      {t(chapterNameKey)} · {t(chapterLevelKey)}
+      <span className="vrpg-title-scroll-text">
+        {t(chapterNameKey)} · {t(chapterLevelKey)}
+      </span>
     </p>
   </div>
 );

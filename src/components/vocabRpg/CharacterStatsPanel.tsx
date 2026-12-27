@@ -1,4 +1,5 @@
 import React from 'react';
+import { StatIcon } from './art/StatIcons';
 import type { LoadoutStatDelta, LoadoutStatKey } from '../../utils/vocabRpg/loadoutStats';
 import type { VrpgT } from './text';
 
@@ -58,7 +59,7 @@ export interface CharacterStatsPanelProps {
   deltas: LoadoutStatDelta[];
 }
 
-/** 角色戰鬥屬性面板：依目前裝備即時計算，強化中的數值以綠色高亮並標出變化量。 */
+/** 角色戰鬥屬性六宮格：每格配置專屬小圖示、標籤與放大數值，加成項目加高光邊框與徽章。 */
 export const CharacterStatsPanel: React.FC<CharacterStatsPanelProps> = ({ t, deltas }) => {
   const byKey = new Map(deltas.map((entry) => [entry.key, entry]));
   return (
@@ -73,8 +74,14 @@ export const CharacterStatsPanel: React.FC<CharacterStatsPanelProps> = ({ t, del
           // 從裸裝基準起算時，數值本身即為裝備加成（例如 +40%），不必再重複顯示差值。
           const showDelta = improved && delta !== value;
           return (
-            <div key={key} className={`vrpg-stat-card${improved ? ' improved' : ''}`}>
-              <span className="vrpg-stat-label">{t(LABEL_KEY[key])}</span>
+            <div key={key} className={`vrpg-stat-card${improved ? ' improved' : ''}`} data-vrpg-stat={key}>
+              <div className="vrpg-stat-head">
+                <span className="vrpg-stat-icon" aria-hidden="true">
+                  <StatIcon stat={key} />
+                </span>
+                <span className="vrpg-stat-label">{t(LABEL_KEY[key])}</span>
+                {improved ? <span className="vrpg-stat-bonus">{t('vrpg.equip.statBonus')}</span> : null}
+              </div>
               <strong className="vrpg-stat-value">
                 {valueText(key, value, t)}
                 {showDelta ? <em className="vrpg-stat-delta">{deltaText(key, delta, t)}</em> : null}
