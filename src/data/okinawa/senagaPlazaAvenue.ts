@@ -23,3 +23,17 @@ export const SENAGA_PLAZA_AVENUE_PARASOLS: readonly SenagaPlazaProp[] = [
   { x: -6.2, z: 15.0, rotation: 0.14 },
   { x: 6.2, z: 15.0, rotation: -0.18 },
 ];
+
+/**
+ * 通往跨海木橋的海岸木棧道（x／z 控制點）。
+ *
+ * 從廣場南緣的沙岸出發，沿沙灘一路鋪向星砂海灘：整條路線都在廣場石板鋪面
+ * 與白色露台建築群之外，舊版斜切進露台底部、還橫越廣場的紅磚步道已刪除。
+ */
+export const SENAGA_COAST_BOARDWALK: readonly (readonly [number, number])[] = [
+  [-7.2, -6.6],
+  [-6.2, -10.0],
+  [-5.0, -13.6],
+  [-3.2, -17.0],
+  [-1.0, -20.6],
+];

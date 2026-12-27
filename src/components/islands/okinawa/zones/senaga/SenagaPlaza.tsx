@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useMemo, useRef } from 'react';
+import { Suspense, useCallback, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
 import CharacterModel from '../../../../world/CharacterModel';
@@ -14,11 +14,15 @@ import {
   type SenagaPlazaTourist,
 } from '../../../../../data/okinawa/senagaPlaza';
 import { createOkinawaTouristAppearance } from '../../../../../features/okinawa/engine/okinawaTouristAppearance';
+import { senagaPlazaTouristPoint } from '../../../../../features/okinawa/engine/okinawaSenagaGround';
 import { OKINAWA_MATS as M } from '../okinawaPalette';
 import { SenagaPlazaDecor } from './SenagaPlazaDecor';
 import { SenagaShavedIceStand } from './SenagaShavedIceStand';
 import { SENAGA_PLAZA_AVENUE_PARASOLS } from '../../../../../data/okinawa/senagaPlazaAvenue';
 import { StoneBench } from '../okinawaStoneBench';
+import { OkinawaGreetingBubble } from '../../casual/OkinawaGreetingBubble';
+import { usePasserbyGreeting } from '../../casual/usePasserbyGreeting';
+import type { ActiveLocale } from '../../../../../i18n/types';
 
 /** 藍白遮陽傘＋木桌＋兩張椅子＋冰飲，一組就是一席海景座位。 */
 function ParasolTable({ x, z, rotation }: { x: number; z: number; rotation: number }) {
@@ -78,7 +82,7 @@ function SeasideRailing() {
 }
 
 /** 沿石板廣場來回散步的觀光客；站定的遊客面向海面看海拍照。 */
-function PlazaTourist({ tourist }: { tourist: SenagaPlazaTourist }) {
+function PlazaTourist({ tourist, locale }: { tourist: SenagaPlazaTourist; locale: ActiveLocale }) {
   const groupRef = useRef<Group>(null);
   const appearance = useMemo(() => {
     let seed = tourist.seed >>> 0;
@@ -89,34 +93,35 @@ function PlazaTourist({ tourist }: { tourist: SenagaPlazaTourist }) {
     return createOkinawaTouristAppearance(random);
   }, [tourist.seed]);
   const walking = tourist.periodSeconds > 0;
-  const direction = Math.atan2(tourist.to.x - tourist.from.x, tourist.to.z - tourist.from.z);
+  const pointAt = useCallback(
+    (elapsed: number) => senagaPlazaTouristPoint(tourist, elapsed),
+    [tourist],
+  );
+  const greeting = usePasserbyGreeting(tourist.id, locale, pointAt);
 
   useFrame(({ clock }) => {
     if (!groupRef.current) return;
-    if (!walking) {
-      groupRef.current.position.set(tourist.from.x, 0, tourist.from.z);
-      groupRef.current.rotation.y = tourist.facing;
-      return;
-    }
-    const t = (clock.elapsedTime / tourist.periodSeconds) % 1;
-    const pingPong = t < 0.5 ? t * 2 : (1 - t) * 2;
-    groupRef.current.position.set(
-      tourist.from.x + (tourist.to.x - tourist.from.x) * pingPong,
-      0,
-      tourist.from.z + (tourist.to.z - tourist.from.z) * pingPong,
-    );
-    groupRef.current.rotation.y = t < 0.5 ? direction : direction + Math.PI;
+    const point = senagaPlazaTouristPoint(tourist, clock.elapsedTime);
+    groupRef.current.position.set(point.x, 0, point.z);
+    groupRef.current.rotation.y = point.yaw;
   });
 
   return <group ref={groupRef} position={[tourist.from.x, 0, tourist.from.z]}>
     <Suspense fallback={null}>
       <CharacterModel appearance={appearance} moving={walking} showPet={false} />
     </Suspense>
+    {greeting && <OkinawaGreetingBubble bubble={greeting} />}
   </group>;
 }
 
 /** 瀬長島海邊石板廣場：遮陽傘桌椅、刨冰攤車、打卡地標、休憩島、木棧舞台與 3 位觀光客。 */
-export function SenagaPlaza({ onSelectShavedIce }: { onSelectShavedIce?: () => void }) {
+export function SenagaPlaza({
+  onSelectShavedIce,
+  locale,
+}: {
+  onSelectShavedIce?: () => void;
+  locale: ActiveLocale;
+}) {
   return <group>
     {/* 單一層淺暖色石材廣場：整片矩形鋪面同時涵蓋露台前緣與東側大廣場，
         舊版圓形疊層與斜交灰石板條已全部移除，不再有兩層地板打架的 Z-fighting。 */}
@@ -127,12 +132,12 @@ export function SenagaPlaza({ onSelectShavedIce }: { onSelectShavedIce?: () => v
     {SENAGA_PLAZA_PARASOLS.map((prop) => <ParasolTable key={`parasol-${prop.x}-${prop.z}`} {...prop} />)}
     {SENAGA_PLAZA_AVENUE_PARASOLS.map((prop) => <ParasolTable key={`avenue-parasol-${prop.x}-${prop.z}`} {...prop} />)}
     <SenagaShavedIceStand onSelect={onSelectShavedIce} />
-    <SenagaPlazaDecor />
+    <SenagaPlazaDecor locale={locale} />
     {SENAGA_PLAZA_BINOCULARS.map((prop) => <CoinBinocular key={`binocular-${prop.x}-${prop.z}`} {...prop} />)}
     {SENAGA_PLAZA_BENCHES.map((prop) => <SeasideBench key={prop.id} {...prop} />)}
 
     <SeasideRailing />
 
-    {SENAGA_PLAZA_TOURISTS.map((tourist) => <PlazaTourist key={tourist.id} tourist={tourist} />)}
+    {SENAGA_PLAZA_TOURISTS.map((tourist) => <PlazaTourist key={tourist.id} tourist={tourist} locale={locale} />)}
   </group>;
 }

@@ -21,6 +21,10 @@ import { OKINAWA_MATS as M } from '../okinawaPalette';
 import { Billboard } from '../okinawaBillboard';
 import { Hibiscus, PalmTree } from '../../okinawaModels';
 import { StoneBench } from '../okinawaStoneBench';
+import { OkinawaGreetingBubble } from '../../casual/OkinawaGreetingBubble';
+import { usePasserbyGreeting } from '../../casual/usePasserbyGreeting';
+import { OKINAWA_PLAZA_BUSKER_GREETING_ID } from '../../../../../data/okinawa/passerbyGreetings';
+import type { ActiveLocale } from '../../../../../i18n/types';
 import { createHipRoofGeometry } from '../shuri/shuriHipRoof';
 
 /** 海景白框打卡地標：純白拱門＋懸掛的幸福海風鐘，兩側是花圃矮牆。 */
@@ -204,7 +208,7 @@ function PlazaSignGate() {
 }
 
 /** 舞台上抱著三線琴的街頭藝人：固定種子外觀，隨節拍輕輕搖擺。 */
-function StreetBusker() {
+function StreetBusker({ locale }: { locale: ActiveLocale }) {
   const groupRef = useRef<Group>(null);
   const appearance = useMemo(() => {
     let seed = SENAGA_PLAZA_BUSKER.seed >>> 0;
@@ -214,6 +218,8 @@ function StreetBusker() {
     };
     return createOkinawaTouristAppearance(random);
   }, []);
+  const standPoint = useMemo(() => ({ x: SENAGA_PLAZA_BUSKER.x, z: SENAGA_PLAZA_BUSKER.z }), []);
+  const greeting = usePasserbyGreeting(OKINAWA_PLAZA_BUSKER_GREETING_ID, locale, () => standPoint);
   useFrame(({ clock }) => {
     if (!groupRef.current) return;
     groupRef.current.rotation.z = Math.sin(clock.elapsedTime * 1.6) * 0.03;
@@ -227,6 +233,7 @@ function StreetBusker() {
     <Suspense fallback={null}>
       <CharacterModel appearance={appearance} handProp="sanshin" showPet={false} />
     </Suspense>
+    {greeting && <OkinawaGreetingBubble bubble={greeting} />}
   </group>;
 }
 
@@ -271,13 +278,13 @@ function SeasidePavilion() {
 }
 
 /** 瀬長島右側石板廣場的觀光設施：打卡地標、花圃休憩島、木棧舞台與街頭藝人。 */
-export function SenagaPlazaDecor() {
+export function SenagaPlazaDecor({ locale }: { locale: ActiveLocale }) {
   return <group>
     <PhotoFrameGate />
     <RestIsland />
     <SeasidePavilion />
     <SeasideStage />
     <PlazaSignGate />
-    <StreetBusker />
+    <StreetBusker locale={locale} />
   </group>;
 }

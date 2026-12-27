@@ -6,10 +6,7 @@ import * as THREE from 'three';
 import CharacterModel from '../../world/CharacterModel';
 import { OKINAWA_LEVELS, type OkinawaHandPropId, type OkinawaLevelId } from '../../../data/okinawa';
 import { OKINAWA_WALK_START } from '../../../data/okinawaRoute';
-import {
-  OKINAWA_SANDBOX_RADIUS,
-  okinawaHeightAt,
-} from '../../../features/okinawa/engine/okinawaWalkSurface';
+import { OKINAWA_SANDBOX_RADIUS } from '../../../features/okinawa/engine/okinawaWalkSurface';
 import {
   OKINAWA_CAMERA,
   clampOkinawaCameraDistance,
@@ -61,6 +58,8 @@ export const SANDBOX_RADIUS = OKINAWA_SANDBOX_RADIUS;
 const NEAR_DISTANCE = 2.2;
 const MOVE_SPEED = OKINAWA_NORMAL_WALK_SPEED;
 const CLICK_STOP_DISTANCE = 0.14;
+/** 乘車演出時把玩家追蹤座標推到島外，讓所有靠近感應（問候氣泡、提示牌）暫時關閉。 */
+const RIDE_TRACKER_XZ = 1000;
 
 /** 可互動村民的感應圈：半徑沿用原本的 2.2m。 */
 const NEAR_TARGETS: WalkTarget[] = OKINAWA_LEVELS
@@ -180,6 +179,9 @@ export default function PlayerRig({
       if (group.current && group.current.visible) group.current.visible = false;
       if (ring.current) ring.current.visible = false;
       dialogueBlend.current = 0;
+      // 乘車演出時角色不在島上，把追蹤座標推到很遠處，路人問候氣泡才不會留在月台上。
+      OKINAWA_PLAYER_TRACKER.x = RIDE_TRACKER_XZ;
+      OKINAWA_PLAYER_TRACKER.z = RIDE_TRACKER_XZ;
       if (nearestRef.current !== null) { nearestRef.current = null; onNearChange(null); }
       if (nearestRailRef.current !== null) { nearestRailRef.current = null; onNearRailChange(null); }
       setCasualNear(null);
@@ -282,7 +284,7 @@ export default function PlayerRig({
       yaw.current += diff * Math.min(1, delta * 10);
     }
 
-    const groundY = sittingPose ? sittingPose.y : okinawaHeightAt(position.current.x, position.current.z);
+    const groundY = sittingPose ? sittingPose.y : surface.heightAt(position.current.x, position.current.z);
     OKINAWA_PLAYER_TRACKER.x = position.current.x;
     OKINAWA_PLAYER_TRACKER.z = position.current.z;
     if (group.current) {
@@ -293,7 +295,7 @@ export default function PlayerRig({
       if (moveTarget.current) {
         const target = moveTarget.current;
         ring.current.visible = true;
-        ring.current.position.set(target.x, okinawaHeightAt(target.x, target.z) + 0.035, target.z);
+        ring.current.position.set(target.x, surface.heightAt(target.x, target.z) + 0.035, target.z);
         ring.current.scale.setScalar(1 + Math.sin(state.clock.elapsedTime * 4.2) * 0.08);
       } else {
         ring.current.visible = false;

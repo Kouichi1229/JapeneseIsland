@@ -3,12 +3,12 @@
 import { Hibiscus, PalmTree } from '../okinawaModels';
 import { SENAGA_PROPS } from '../../../../data/okinawa/worldProps';
 import {
-  SENAGA_APPROACH,
   SENAGA_CLUSTER,
   SENAGA_CLUSTER_PALMS,
   SENAGA_DECK,
   senagaLevelCenter,
 } from '../../../../data/okinawa/senagaTerrace';
+import { SENAGA_COAST_BOARDWALK } from '../../../../data/okinawa/senagaPlazaAvenue';
 import { OKINAWA_MATS as M } from './okinawaPalette';
 import { Billboard } from './okinawaBillboard';
 import { SenagaTerraces } from './senaga/SenagaTerraces';
@@ -18,17 +18,10 @@ import { SenagaShuttleBusStop } from '../senaga/SenagaShuttleBus';
 import { StoneBench } from './okinawaStoneBench';
 import { SENAGA_BOARDWALK_STONE_BENCHES } from '../../../../data/okinawa/stoneBenches';
 import type { OkinawaShuttleBusRideRequest } from '../../../../features/okinawa/hooks/useOkinawaShuttleBus';
+import type { ActiveLocale } from '../../../../i18n/types';
 
 /** 通往跨海木橋的海岸木棧道：沿沙灘一路鋪向星砂海灘。 */
-const BOARDWALK: [number, number][] = [
-  [SENAGA_APPROACH.x, SENAGA_APPROACH.z + 0.4],
-  [-12.0, 13.0],
-  [-9.6, 7.0],
-  [-8.0, 0.0],
-  [-6.4, -8.0],
-  [-3.6, -15.0],
-  [-1.0, -20.6],
-];
+const BOARDWALK = SENAGA_COAST_BOARDWALK;
 
 function CoastalBoardwalk() {
   const planks: { x: number; z: number; angle: number }[] = [];
@@ -64,10 +57,13 @@ export function SenagajimaZone({
   onSelectShavedIce,
   shuttleRide = null,
   onSelectShuttleBus,
+  locale,
 }: {
   onSelectShavedIce?: () => void;
   shuttleRide?: OkinawaShuttleBusRideRequest | null;
   onSelectShuttleBus?: () => void;
+  /** 路人靠近問候氣泡的語言（中文模式＝日文＋繁中，英文模式＝日文＋英文）。 */
+  locale: ActiveLocale;
 }) {
   return <group>
     {/* 沙廣場與海岸泡沫：壓在石板廣場之下，避免與廣場鋪面共面閃爍 */}
@@ -83,7 +79,7 @@ export function SenagajimaZone({
 
     <SenagaTerraces />
     <SenagaShops />
-    <SenagaPlaza onSelectShavedIce={onSelectShavedIce} />
+    <SenagaPlaza onSelectShavedIce={onSelectShavedIce} locale={locale} />
     <SenagaShuttleBusStop mapId="senaga-resort" ride={shuttleRide} onSelect={onSelectShuttleBus} />
     <CoastalBoardwalk />
     {SENAGA_BOARDWALK_STONE_BENCHES.map((bench) => <StoneBench

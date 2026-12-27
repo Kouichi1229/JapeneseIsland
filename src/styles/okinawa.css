@@ -1714,3 +1714,20 @@
   background: linear-gradient(90deg, #5bb4de, #1f6fb2);
   transition: width 0.12s linear;
 }
+
+/* 路人靠近自動問候氣泡：小巧的半透明卡片，淡入淡出不擋視線 */
+.okinawa-greeting-bubble {
+  animation: okinawa-greeting-fade 0.18s ease-out;
+  box-shadow: 0 4px 12px rgba(63, 53, 39, 0.16);
+}
+
+@keyframes okinawa-greeting-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

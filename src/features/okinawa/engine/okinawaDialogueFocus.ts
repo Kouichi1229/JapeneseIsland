@@ -8,7 +8,12 @@
 import { OKINAWA_LEVEL_BY_ID, type OkinawaLevelId } from '../../../data/okinawa';
 import { OKINAWA_CASUAL_NPC_BY_ID } from '../../../data/okinawa/travelCasualChats';
 import { okinawaGrandmaPatrolPoint } from './okinawaGrandmaPatrol';
-import { okinawaHeightAt } from './okinawaWalkSurface';
+import {
+  okinawaSceneHeightAt,
+  sceneMapForCasualNpc,
+  sceneMapForLevel,
+  type OkinawaSceneMapId,
+} from './okinawaSceneMaps';
 
 export interface OkinawaDialogueFocusPoint {
   x: number;
@@ -27,18 +32,18 @@ export function okinawaDialogueFocusPoint(
   const level = OKINAWA_LEVEL_BY_ID.get(focusId as OkinawaLevelId);
   if (level) {
     const [x, z] = level.npcPosition;
-    return focusAt(x, z);
+    return focusAt(sceneMapForLevel(level.id), x, z);
   }
   const npc = OKINAWA_CASUAL_NPC_BY_ID.get(focusId);
   if (!npc) return null;
   const point = npc.id === 'pokago-grandma'
     ? okinawaGrandmaPatrolPoint(elapsedSeconds)
     : { x: npc.position[0], z: npc.position[1] };
-  return focusAt(point.x, point.z);
+  return focusAt(sceneMapForCasualNpc(npc.id), point.x, point.z);
 }
 
-function focusAt(x: number, z: number): OkinawaDialogueFocusPoint {
-  const groundY = okinawaHeightAt(x, z);
+function focusAt(mapId: OkinawaSceneMapId, x: number, z: number): OkinawaDialogueFocusPoint {
+  const groundY = okinawaSceneHeightAt(mapId, x, z);
   return { x, z, groundY, lookY: groundY - 0.45 };
 }
 
