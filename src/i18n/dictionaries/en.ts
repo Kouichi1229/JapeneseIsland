@@ -131,6 +131,8 @@ export const en: TranslationDictionary = {
   '觀光手冊': 'Sightseeing guide',
   '景點': 'spots',
   '今日漂流瓶': "Today's drifting bottle",
+  '今日漂流瓶已漂到岸邊，答對可領 50 EXP 與紀念章！': "Today's drifting bottle has washed ashore — answer correctly for 50 EXP and a stamp!",
+  '立即作答': 'Answer now',
   '尚未領取': 'Not claimed yet',
   '已領取': 'Claimed',
   '玩法導覽': 'How to play',
