@@ -12,7 +12,13 @@ import {
   OKINAWA_RAIL_STAIR_RUN,
   OKINAWA_RAIL_STAIR_STEPS,
 } from '../../../../features/okinawa/engine/okinawaYuiRailLayout';
-import { railStationFixtureLocal, railStationFrame } from '../../../../features/okinawa/engine/okinawaYuiRailPlatform';
+import {
+  railStationCanopyPostVs,
+  railStationFixtureLocal,
+  railStationFrame,
+  railStationSignU,
+  railStationSignWidth,
+} from '../../../../features/okinawa/engine/okinawaYuiRailPlatform';
 
 /**
  * 一座ゆいレール高架月台：混凝土月台、紅白雨棚、售票機、站名牌與 8 階登車階梯。
@@ -42,9 +48,10 @@ export function OkinawaRailStation({ station }: { station: OkinawaRailStation })
   const fixture = railStationFixtureLocal(station.id);
   // 站名牌直接鎖在月台雨棚外緣：`signGateU` 只拿來決定靠哪一側，
   // 夾回月台長度內，不再把人行道中央立一支重複的「牧志駅」紅牌。
-  const canopySignU = Math.sign(fixture.signGateU) * Math.min(Math.abs(fixture.signGateU), halfLength - 0.15);
-  // 雨棚立柱移到月台可走寬度之外，玩家走在月台上不會穿過柱子。
-  const canopyV = [station.platformInset - 0.18, station.platformInset + station.platformWidth + 0.18];
+  const canopySignU = railStationSignU(station);
+  // 雨棚立柱移到站名牌左右兩端外側，牌面文字完整露出、不被柱子遮住。
+  const canopyV = railStationCanopyPostVs(station);
+  const signWidth = railStationSignWidth(station);
 
   return <group position={[frame.x, 0, frame.z]} rotation={[0, frame.heading, 0]}>
 
@@ -95,15 +102,15 @@ export function OkinawaRailStation({ station }: { station: OkinawaRailStation })
     <mesh position={[mx(centerV), OKINAWA_RAIL_PLATFORM_Y + 1.86, 0]} material={M.white}>
       <boxGeometry args={[station.platformWidth + 0.5, 0.05, station.platformLength + 0.3]} />
     </mesh>
-    {/* 唯一一塊站名牌：平貼雨棚前端，位於月台正上方，不再重複插在人行道 */}
+    {/* 唯一一塊站名牌：平貼雨棚前端，簡潔標示「那覇空港駅／牧志駅／首里駅」 */}
     <Billboard
-      text={`${station.nameJa} ${station.kana}`}
+      text={station.nameJa}
       color="#d93829"
-      width={Math.min(2.4, station.platformLength)}
+      width={signWidth}
       height={0.4}
       position={[mx(centerV), OKINAWA_RAIL_PLATFORM_Y + 1.62, canopySignU]}
       rotation={signYaw}
-      fontSize={44}
+      fontSize={46}
     />
 
     {/* 自動售票機：靠近階梯一端，玩家走近即可購票 */}

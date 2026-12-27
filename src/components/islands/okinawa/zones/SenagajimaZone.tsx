@@ -1,7 +1,6 @@
 'use client';
 
 import { Hibiscus, PalmTree } from '../okinawaModels';
-import { SignBoard } from '../okinawaStreetModels';
 import { SENAGA_PROPS } from '../../../../data/okinawa/worldProps';
 import {
   SENAGA_APPROACH,
@@ -78,7 +77,6 @@ export function SenagajimaZone() {
     {SENAGA_CLUSTER_PALMS.map(({ x, z, scale }) => <PalmTree key={`senaga-cluster-palm-${x}-${z}`} position={[x, 0, z]} scale={scale} />)}
     {SENAGA_PROPS.palms.map(({ x, z }) => <PalmTree key={`senaga-palm-${x}-${z}`} position={[x, 0, z]} scale={1.0} />)}
     {SENAGA_PROPS.hibiscus.map(({ x, z }) => <Hibiscus key={`senaga-hibiscus-${x}-${z}`} position={[x, 0, z]} scale={0.95} />)}
-    {SENAGA_PROPS.signs.map(({ x, z, text, color }) => <SignBoard key={`${text}-${x}-${z}`} position={[x, 0, z]} text={text} color={color} />)}
 
     {/* 山頂木棧台的觀景望遠鏡與藍白旗 */}
     <group position={[SENAGA_CLUSTER.centerX + 2.2, SENAGA_DECK.y, SENAGA_DECK.z - 0.4]}>
@@ -97,8 +95,8 @@ export function SenagajimaZone() {
     {/* ウミカジテラス 大看板：唯一一塊，鎖在最高一層白露台的屋頂支架上，
         讓逛廣場的遊客越過前兩層屋簷就看得到，也不壓到階梯或棕櫚樹。 */}
     <group position={[SENAGA_CLUSTER.centerX, 3.0, senagaLevelCenter(3).z]}>
-      {[-1, 1].map((side) => <mesh key={`terrace-sign-post-${side}`} position={[side * 1.05, 0.32, 0]} material={M.metal} castShadow>
-        <boxGeometry args={[0.08, 0.64, 0.08]} />
+      {[-1, 1].map((side) => <mesh key={`terrace-sign-post-${side}`} position={[side * 1.05, 0.3, 0]} material={M.metal} castShadow>
+        <boxGeometry args={[0.08, 0.6, 0.08]} />
       </mesh>)}
       <mesh position={[0, 0.86, -0.03]} material={M.white} castShadow>
         <boxGeometry args={[2.72, 0.5, 0.06]} />

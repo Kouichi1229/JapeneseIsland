@@ -7,6 +7,8 @@ import CharacterModel from '../../../../world/CharacterModel';
 import {
   SENAGA_PLAZA_BENCHES,
   SENAGA_PLAZA_BINOCULARS,
+  SENAGA_PLAZA_EAST_PLAIN,
+  SENAGA_PLAZA_EAST_RAILING,
   SENAGA_PLAZA_PARASOLS,
   SENAGA_PLAZA_PAVING,
   SENAGA_PLAZA_SIGN,
@@ -74,6 +76,29 @@ function SeasideBench({ x, z, rotation }: { x: number; z: number; rotation: numb
   </group>;
 }
 
+/** 石板平原海側的藍白矮欄杆：白色立柱＋愛琴海藍扶手，觀光客在此看海拍照。 */
+function SeasideRailing() {
+  const { z, minX, maxX, height } = SENAGA_PLAZA_EAST_RAILING;
+  const length = maxX - minX;
+  const postCount = Math.round(length / 1.05) + 1;
+  return <group position={[(minX + maxX) / 2, 0, z]}>
+    {Array.from({ length: postCount }, (_, index) => -length / 2 + (index / (postCount - 1)) * length).map((offset) => <mesh
+      key={`east-rail-post-${offset.toFixed(2)}`}
+      position={[offset, height / 2, 0]}
+      material={M.white}
+      castShadow
+    >
+      <boxGeometry args={[0.09, height, 0.09]} />
+    </mesh>)}
+    <mesh position={[0, height, 0]} material={M.aegean} castShadow>
+      <boxGeometry args={[length + 0.12, 0.08, 0.14]} />
+    </mesh>
+    <mesh position={[0, height * 0.55, 0]} material={M.white}>
+      <boxGeometry args={[length, 0.06, 0.1]} />
+    </mesh>
+  </group>;
+}
+
 /** 沿石板廣場來回散步的觀光客；站定的遊客面向海面看海拍照。 */
 function PlazaTourist({ tourist }: { tourist: SenagaPlazaTourist }) {
   const groupRef = useRef<Group>(null);
@@ -129,9 +154,23 @@ export function SenagaPlaza() {
     <ShavedIceTruck {...SENAGA_PLAZA_TRUCK} />
     {SENAGA_PLAZA_BINOCULARS.map((prop) => <CoinBinocular key={`binocular-${prop.x}-${prop.z}`} {...prop} />)}
     {SENAGA_PLAZA_BENCHES.map((prop) => <SeasideBench key={`bench-${prop.x}-${prop.z}`} {...prop} />)}
+
+    {/* 露台右側的開闊石板步道平原：鋪面、滾邊與海側藍白矮欄杆 */}
+    <mesh position={[SENAGA_PLAZA_EAST_PLAIN.x, 0.006, SENAGA_PLAZA_EAST_PLAIN.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.stone} receiveShadow>
+      <circleGeometry args={[SENAGA_PLAZA_EAST_PLAIN.radius, 36]} />
+    </mesh>
+    <mesh position={[SENAGA_PLAZA_EAST_PLAIN.x, 0.008, SENAGA_PLAZA_EAST_PLAIN.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.stoneLight} receiveShadow>
+      <ringGeometry args={[SENAGA_PLAZA_EAST_PLAIN.radius - 0.5, SENAGA_PLAZA_EAST_PLAIN.radius, 36]} />
+    </mesh>
+    <mesh position={[SENAGA_PLAZA_EAST_PLAIN.x, 0.01, SENAGA_PLAZA_EAST_PLAIN.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.stoneDark}>
+      <ringGeometry args={[SENAGA_PLAZA_EAST_PLAIN.ringRadius - 0.07, SENAGA_PLAZA_EAST_PLAIN.ringRadius, 36]} />
+    </mesh>
+
+    <SeasideRailing />
+
     <Billboard text="瀬長島 ビーチテラス" color="#2f9fb5" width={1.9} height={0.38} position={[SENAGA_PLAZA_SIGN.x, 1.35, SENAGA_PLAZA_SIGN.z]} rotation={SENAGA_PLAZA_SIGN.rotation} fontSize={42} />
-    <mesh position={[SENAGA_PLAZA_SIGN.x, 0.62, SENAGA_PLAZA_SIGN.z]} material={M.woodDark} castShadow>
-      <boxGeometry args={[0.08, 1.24, 0.08]} />
+    <mesh position={[SENAGA_PLAZA_SIGN.x, 0.57, SENAGA_PLAZA_SIGN.z]} material={M.woodDark} castShadow>
+      <boxGeometry args={[0.08, 1.14, 0.08]} />
     </mesh>
 
     {SENAGA_PLAZA_TOURISTS.map((tourist) => <PlazaTourist key={tourist.id} tourist={tourist} />)}

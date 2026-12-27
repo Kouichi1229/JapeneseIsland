@@ -55,6 +55,6 @@ export function ShuriCastleGates() {
   const { gate, innerGate } = SHURI_CASTLE;
   return <group>
     <VermilionGate x={gate.x} z={gate.z} halfWidth={gate.postInset} height={gate.height} roofWidth={gate.halfWidth * 2} plaque="守礼の邦" />
-    <VermilionGate x={innerGate.x} z={innerGate.z} halfWidth={innerGate.postInset} height={innerGate.height} roofWidth={innerGate.halfWidth * 2} plaque="ほうしんもん" />
+    <VermilionGate x={innerGate.x} z={innerGate.z} halfWidth={innerGate.postInset} height={innerGate.height} roofWidth={innerGate.halfWidth * 2} plaque="奉神門" />
   </group>;
 }

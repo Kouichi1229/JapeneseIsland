@@ -35,11 +35,8 @@ import { OKINAWA_RAIL_STATION_BY_ID, type OkinawaRailStationId } from '../../../
 import { railStationLandingPoint } from '../../../features/okinawa/engine/okinawaYuiRailPlatform';
 import { useOkinawaYuiRail } from '../../../features/okinawa/hooks/useOkinawaYuiRail';
 import type { OkinawaTeleportRequest } from './okinawaPlayerRig';
-import type { OkinawaTourZoneId } from '../../../data/okinawa/tourZones';
-import { OKINAWA_TOUR_ZONE_BY_ID } from '../../../data/okinawa/tourZones';
 import {
   OKINAWA_INITIAL_SCENE_MAP,
-  okinawaSceneMap,
   okinawaSceneMapSpawn,
   okinawaSceneShuttleAvailable,
   sceneMapForLevel,
@@ -47,7 +44,7 @@ import {
   sceneMapStation,
   type OkinawaSceneMapId,
 } from '../../../features/okinawa/engine/okinawaSceneMaps';
-import { okinawaSceneZoneTravel } from '../../../features/okinawa/engine/okinawaSceneTravel';
+import { OKINAWA_RADAR_MAP_ENTRIES } from '../../../features/okinawa/engine/okinawaRadarTargets';
 import { getOkinawaCopy } from './okinawaCopy';
 import OkinawaCasualChatPanel from './casual/OkinawaCasualChatPanel';
 import OkinawaAchievementBanner from './casual/OkinawaAchievementBanner';
@@ -159,12 +156,8 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   const activeNextLevel = activeLevel
     ? OKINAWA_LEVELS.find((level) => level.order === activeLevel.order + 1 && level.implemented) ?? null
     : null;
-  const currentMap = okinawaSceneMap(mapId);
-  const mapName = currentMap.zoneIds
-    .map((zoneId) => OKINAWA_TOUR_ZONE_BY_ID.get(zoneId))
-    .filter(Boolean)
-    .map((zone) => (locale === 'en' ? zone!.nameEn : zone!.nameZh))
-    .join(' · ');
+  const mapEntry = OKINAWA_RADAR_MAP_ENTRIES.find((entry) => entry.mapId === mapId);
+  const mapName = mapEntry ? (locale === 'en' ? mapEntry.titleEn : mapEntry.titleZh) : mapId;
   const dialogueFocusId = activeCasualId ?? activeLevelId ?? null;
 
   if (!ready) {
@@ -196,15 +189,6 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
     focusNonce.current += 1;
     setFocusRequest({ id: levelId, nonce: focusNonce.current });
     setActiveLevelId(levelId);
-    setRadarOpen(false);
-  };
-
-  /** 導覽雷達的觀光區快傳：同時切換到該區所屬地圖。 */
-  const teleportToZone = (zoneId: OkinawaTourZoneId) => {
-    const landing = okinawaSceneZoneTravel(zoneId);
-    if (!landing) return;
-    switchMap(landing.mapId);
-    teleportTo(landing);
     setRadarOpen(false);
   };
 
@@ -261,7 +245,6 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
       locale={locale}
       mapId={mapId}
       completedLevelIds={state.completedLevelIds}
-      onTeleportZone={teleportToZone}
       onSelectMap={teleportToSceneMap}
       onSelectLevel={goToLevel}
       onClose={() => setRadarOpen(false)}

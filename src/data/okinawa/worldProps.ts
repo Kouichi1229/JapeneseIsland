@@ -132,8 +132,8 @@ export const NAHA_AIRPORT_PROPS = {
     { x: 12.6, z: 12.6 },
   ] as OkinawaProp2[],
   signs: [
-    { x: 6.2, z: 14.4, text: '那覇空港', color: '#2f6fb0' },
-    { x: -6.6, z: 19.2, text: '到着ロビー', color: '#3f86c9' },
+    { x: 5.2, z: 13.2, text: '那覇空港', color: '#2f6fb0' },
+    { x: 4.6, z: 17.4, text: '到着ロビー', color: '#3f86c9' },
   ] as OkinawaSignProp[],
 };
 
@@ -172,7 +172,7 @@ export const SHURI_STREET_PROPS = {
   signs: [
     { x: 6.2, z: -14.6, text: '金城町石畳道', color: '#e09f3e' },
     { x: 15.6, z: -12.0, text: '首里城公園', color: '#b3402a' },
-    { x: 6.2, z: -9.4, text: 'やちむん', color: '#b07d1c' },
+    { x: 6.2, z: -11.4, text: 'やちむん', color: '#b07d1c' },
   ] as OkinawaSignProp[],
 };
 
@@ -190,9 +190,7 @@ export const SENAGA_PROPS = {
     { x: -19.4, z: 5.0 },
     { x: -8.8, z: 1.0 },
   ] as OkinawaProp2[],
-  signs: [
-    { x: -8.0, z: 13.6, text: 'ウミカジテラス', color: '#2f9fb5' },
-  ] as OkinawaSignProp[],
+  signs: [] as OkinawaSignProp[],
 };
 
 /** Zone 5（北岬秘境）竹富島星砂海灘的造景（橋與沙洲尺寸見引擎常數）。 */
@@ -211,7 +209,7 @@ export const TAKETOMI_PROPS = {
     { x: -4.4, z: -33.2 },
     { x: 4.6, z: -29.8 },
   ] as OkinawaProp2[],
-  signs: [{ x: -2.4, z: -27.6, text: '星砂の浜', color: '#e0a33a' }] as OkinawaSignProp[],
+  signs: [] as OkinawaSignProp[],
 };
 
 /** 需要與 NPC 保持 1.0 以上中心距離的店面與地標（測試守門用）。 */

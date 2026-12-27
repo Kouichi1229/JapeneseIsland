@@ -33,8 +33,8 @@ function Plaque({ plaque }: { plaque: (typeof SHURI_CASTLE_PLAQUES)[number] }) {
   useEffect(() => () => clearOkinawaSpotCard(plaque.id), [plaque.id]);
 
   return <group position={[plaque.x, plaque.y, plaque.z]}>
-    <mesh position={[0, 0.45, 0]} material={M.woodDark} castShadow>
-      <cylinderGeometry args={[0.035, 0.045, 0.9, 6]} />
+    <mesh position={[0, 0.39, 0]} material={M.woodDark} castShadow>
+      <cylinderGeometry args={[0.035, 0.045, 0.78, 6]} />
     </mesh>
     <mesh position={[0, 1.02, 0]} rotation={[-0.35, 0, 0]} material={M.woodLight} castShadow>
       <boxGeometry args={[0.72, 0.48, 0.05]} />

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
+import { SIGNBOARD_PANEL } from '../../../data/okinawa/signRegistry';
 
 /** 學習沙盒沿路的小型街景道具；全部以 Three.js 內建幾何體拼裝。 */
 
@@ -132,28 +133,36 @@ export function SignBoard({ position, text, color = '#2b5b84', rotation = 0 }: {
   const texture = useMemo(() => {
     if (typeof document === 'undefined') return null;
     const canvas = document.createElement('canvas');
-    canvas.width = 256;
-    canvas.height = 96;
+    canvas.width = 512;
+    canvas.height = Math.round((512 * SIGNBOARD_PANEL.height) / SIGNBOARD_PANEL.width);
     const context = canvas.getContext('2d');
     if (context) {
       context.fillStyle = color;
-      context.fillRect(0, 0, 256, 96);
+      context.fillRect(0, 0, canvas.width, canvas.height);
       context.strokeStyle = '#f7f1e3';
-      context.lineWidth = 5;
-      context.strokeRect(7, 7, 242, 82);
+      context.lineWidth = 14;
+      context.strokeRect(9, 9, canvas.width - 18, canvas.height - 18);
       context.fillStyle = '#f7f1e3';
-      context.font = 'bold 42px "Noto Sans JP", sans-serif';
+      const fontSize = Math.min(96, Math.floor((canvas.width - 48) / Math.max(Array.from(text).length, 1)));
+      context.font = `bold ${fontSize}px "Noto Sans JP", sans-serif`;
       context.textAlign = 'center';
       context.textBaseline = 'middle';
-      context.fillText(text, 128, 50);
+      context.fillText(text, canvas.width / 2, canvas.height / 2 + 2);
     }
     const map = new THREE.CanvasTexture(canvas);
     map.colorSpace = THREE.SRGBColorSpace;
     return map;
   }, [text, color]);
   useEffect(() => () => texture?.dispose(), [texture]);
+  const panelBottom = SIGNBOARD_PANEL.centerY - SIGNBOARD_PANEL.height / 2;
+  const postHeight = panelBottom - SIGNBOARD_PANEL.postGap;
   return <group position={position} rotation={[0, rotation, 0]}>
-    <mesh position={[0, 1.25, 0]} castShadow><cylinderGeometry args={[0.035, 0.045, 2.5, 6]} /><meshStandardMaterial color="#6e737b" roughness={0.8} /></mesh>
-    <mesh position={[0, 2.05, 0]} castShadow><boxGeometry args={[1.0, 0.38, 0.05]} /><meshStandardMaterial map={texture ?? undefined} color={texture ? '#ffffff' : color} roughness={0.7} /></mesh>
+    {/* 立柱只接到牌面下緣，T 型托架從下方撐住木牌，絕不穿過牌面。 */}
+    <mesh position={[0, postHeight / 2, 0]} castShadow><cylinderGeometry args={[0.045, 0.055, postHeight, 6]} /><meshStandardMaterial color="#6e737b" roughness={0.8} /></mesh>
+    <mesh position={[0, panelBottom - SIGNBOARD_PANEL.postGap / 2, 0]} castShadow><boxGeometry args={[SIGNBOARD_PANEL.width * 0.9, 0.05, SIGNBOARD_PANEL.thickness]} /><meshStandardMaterial color="#6e737b" roughness={0.8} /></mesh>
+    <mesh position={[0, SIGNBOARD_PANEL.centerY, 0]} castShadow>
+      <boxGeometry args={[SIGNBOARD_PANEL.width, SIGNBOARD_PANEL.height, SIGNBOARD_PANEL.thickness]} />
+      <meshStandardMaterial map={texture ?? undefined} color={texture ? '#ffffff' : color} roughness={0.7} />
+    </mesh>
   </group>;
 }

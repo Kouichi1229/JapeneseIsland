@@ -1,7 +1,6 @@
 'use client';
 
 import { Hibiscus, PalmTree } from '../okinawaModels';
-import { SignBoard } from '../okinawaStreetModels';
 import { TaketomiCoastalBeach } from '../../../world/scenes/okinawa/landmarks/taketomi/coastalBeach';
 import { BeachParasol, StarSandCluster, Starfish } from '../../../world/scenes/okinawa/landmarks/taketomi/beachProps';
 import { RopeBoardwalk } from '../../../world/scenes/okinawa/landmarks/taketomi/boardwalk';
@@ -116,20 +115,24 @@ function StarSandIslet() {
 
 /** Zone 5（北岬秘境）竹富島・星砂海灘：北岸沙灘、跨海弧形木橋與星砂沙洲。 */
 export function TaketomiBeachZone() {
-  const props = TAKETOMI_PROPS;
   return <group>
     <TaketomiCoastalBeach />
     <ArcBridge />
     <StarSandIslet />
 
-    <Billboard
-      text="星砂の浜"
-      color="#e0a33a"
-      width={2.8}
-      height={0.5}
-      position={[OKINAWA_TAKETOMI_BRIDGE.halfWidth + 1.6, 1.4, OKINAWA_TAKETOMI_BRIDGE.nearZ + 0.6]}
-      rotation={Math.PI}
-    />
-    {props.signs.map(({ x, z, text, color }) => <SignBoard key={text} position={[x, 0, z]} text={text} color={color} />)}
+    {/* 星砂の浜大看板：兩根立柱站在牌面左右兩端外側，不插進跨海木橋 */}
+    <group position={[OKINAWA_TAKETOMI_BRIDGE.halfWidth + 1.6, 0, OKINAWA_TAKETOMI_BRIDGE.nearZ + 0.6]}>
+      {[-1, 1].map((side) => <mesh key={`taketomi-beach-post-${side}`} position={[side * 1.48, 0.575, 0]} material={M.woodDark} castShadow>
+        <cylinderGeometry args={[0.05, 0.06, 1.15, 6]} />
+      </mesh>)}
+      <Billboard
+        text="星砂の浜"
+        color="#e0a33a"
+        width={2.8}
+        height={0.5}
+        position={[0, 1.4, 0]}
+        rotation={Math.PI}
+      />
+    </group>
   </group>;
 }

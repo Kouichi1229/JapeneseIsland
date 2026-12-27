@@ -131,8 +131,9 @@ describe('国際通り招牌、牌樓與車站座標', () => {
 
   it('車站只保留一面鎖在雨棚的站名牌，人行道中央不再有重複紅牌', () => {
     const station = read('src/components/islands/okinawa/rail/OkinawaRailStation.tsx');
-    assert.equal((station.match(/text=\{station\.nameJa\}/g) ?? []).length, 0, '仍有一塊站名牌插在人行道');
-    assert.equal((station.match(/canopySignU/g) ?? []).length >= 2, true, '站名牌必須鎖在雨棚上');
+    assert.equal((station.match(/text=\{station\.nameJa\}/g) ?? []).length, 1, '每座車站只保留一面站名牌');
+    assert.match(station, /railStationSignU\(station\)/);
+    assert.match(station, /railStationSignWidth\(station\)/);
     const platform = read('src/features/okinawa/engine/okinawaYuiRailPlatform.ts');
     assert.equal(/signPostSpread/.test(platform.split('export function isRailStationFixtureBlocked')[1] ?? ''), false, '站名牌柱不該再佔用月台走道');
   });

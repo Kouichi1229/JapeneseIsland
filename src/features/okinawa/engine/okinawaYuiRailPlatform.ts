@@ -13,6 +13,7 @@ import {
   type OkinawaRailStationId,
 } from '../../../data/okinawa/railStations';
 import {
+  OKINAWA_RAIL_CANOPY_POST_INSET,
   OKINAWA_RAIL_PLATFORM_Y,
   OKINAWA_RAIL_STAIR_DEPTH,
   OKINAWA_RAIL_STAIR_RISE,
@@ -143,6 +144,25 @@ export interface OkinawaRailSpot {
   x: number;
   z: number;
   yaw: number;
+}
+
+/** 站名牌的牌面寬度：夾在兩側雨棚立柱之間，5 個漢字完整顯示。 */
+export function railStationSignWidth(station: OkinawaRailStation): number {
+  return Math.min(2.0, station.platformLength - 0.4);
+}
+
+/** 站名牌在月台本地 `u` 軸的位置：沿用招牌原本的偏心設定，但夾回月台長度內。 */
+export function railStationSignU(station: OkinawaRailStation): number {
+  const wanted = railStationFixtureLocal(station.id).signGateU;
+  return Math.sign(wanted) * Math.min(Math.abs(wanted), station.platformLength / 2 - 0.15);
+}
+
+/** 雨棚兩排立柱的月台本地 `v` 座標（站名牌左右兩端外側）。 */
+export function railStationCanopyPostVs(station: OkinawaRailStation): number[] {
+  return [
+    station.platformInset - OKINAWA_RAIL_CANOPY_POST_INSET,
+    station.platformInset + station.platformWidth + OKINAWA_RAIL_CANOPY_POST_INSET,
+  ];
 }
 
 /** 售票機位置：月台靠階梯一端的角落，與列車車門保持距離。 */

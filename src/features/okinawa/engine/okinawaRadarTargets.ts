@@ -6,7 +6,8 @@
  * 因此傳送後角色一定站在可走的平地上，不會卡進建築或掉進海裡。
  */
 import type { OkinawaLevelId } from '../../../data/okinawa';
-import type { OkinawaTourZoneId } from '../../../data/okinawa/tourZones';
+import { OKINAWA_TOUR_ZONE_BY_ID, type OkinawaTourZoneId } from '../../../data/okinawa/tourZones';
+import { OKINAWA_SCENE_MAPS, type OkinawaSceneMapId } from './okinawaSceneMaps';
 import { isOkinawaBlocked, isOkinawaWalkable, okinawaHeightAt } from './okinawaWalkSurface';
 
 export interface OkinawaTeleportTarget {
@@ -20,7 +21,7 @@ export interface OkinawaZoneTeleport extends OkinawaTeleportTarget {
   id: OkinawaTourZoneId;
 }
 
-/** 五大觀光區的傳送空地：站在景點前方，抬頭就能看到地標。 */
+/** 各分區地圖的傳送空地：站在景點前方，抬頭就能看到地標。 */
 export const OKINAWA_ZONE_TELEPORTS: readonly OkinawaZoneTeleport[] = [
   { id: 'naha-airport', x: 4.6, z: 13.8, yaw: Math.PI / 2 },
   { id: 'kokusai-dori', x: 0, z: -6.0, yaw: 0 },
@@ -30,6 +31,54 @@ export const OKINAWA_ZONE_TELEPORTS: readonly OkinawaZoneTeleport[] = [
 ];
 
 export const OKINAWA_ZONE_TELEPORT_BY_ID = new Map(OKINAWA_ZONE_TELEPORTS.map((entry) => [entry.id, entry]));
+
+/** 導覽雷達的四大分區地圖清單：與 `OKINAWA_SCENE_MAPS` 一一對應。 */
+export interface OkinawaRadarMapEntry {
+  mapId: OkinawaSceneMapId;
+  titleZh: string;
+  titleJa: string;
+  titleEn: string;
+  subtitleZh: string;
+  subtitleEn: string;
+  accent: string;
+}
+
+const RADAR_MAP_COPY: Record<OkinawaSceneMapId, Omit<OkinawaRadarMapEntry, 'mapId' | 'accent'>> = {
+  'naha-airport': {
+    titleZh: '那霸空港・空港駅',
+    titleJa: '那覇空港・空港駅',
+    titleEn: 'Naha Airport & Airport Station',
+    subtitleZh: '入境大廳＆單軌起點',
+    subtitleEn: 'Arrival hall & monorail origin',
+  },
+  'makishi-dori': {
+    titleZh: '牧志駅・國際通商店街',
+    titleJa: '牧志駅・国際通り商店街',
+    titleEn: 'Makishi Station & Kokusai-dori',
+    subtitleZh: '國際通大道＆伴手禮街',
+    subtitleEn: 'Kokusai-dori avenue & souvenir street',
+  },
+  'shuri-oldtown': {
+    titleZh: '首里駅・首里城公園',
+    titleJa: '首里駅・首里城公園',
+    titleEn: 'Shuri Station & Shurijo Park',
+    subtitleZh: '金城町石疊道＆首里城正殿',
+    subtitleEn: 'Kinjo stone path & the Seiden hall',
+  },
+  'senaga-resort': {
+    titleZh: '瀬長島・海景露台',
+    titleJa: '瀬長島・海景テラス',
+    titleEn: 'Senagajima Ocean Terrace',
+    subtitleZh: '藍白海岸露台＆海景廣場',
+    subtitleEn: 'Blue-and-white terraces & ocean plaza',
+  },
+};
+
+export const OKINAWA_RADAR_MAP_ENTRIES: readonly OkinawaRadarMapEntry[] = OKINAWA_SCENE_MAPS.map((map) => ({
+  mapId: map.id,
+  ...RADAR_MAP_COPY[map.id],
+  accent: OKINAWA_TOUR_ZONE_BY_ID.get(map.zoneIds[0])?.accent ?? '#2f9fb5',
+}));
 
 /** 八位主線 NPC 的傳送空地：站在 NPC 前方 1.7～2.2m，立刻可觸發對話。 */
 export const OKINAWA_NPC_TELEPORTS: Record<OkinawaLevelId, OkinawaTeleportTarget> = {

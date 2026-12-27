@@ -79,7 +79,7 @@ function Throne() {
       <mesh material={M.vermilion}><boxGeometry args={[1.1, 2.1, 0.1]} /></mesh>
       <mesh position={[0, 0, 0.06]} material={M.gold}><boxGeometry args={[0.9, 1.8, 0.04]} /></mesh>
     </group>)}
-    <Billboard text="うさすか" color="#b3402a" width={1.5} height={0.3} position={[0, 2.95, -0.3]} rotation={0} fontSize={48} />
+    <Billboard text="御差床" color="#b3402a" width={1.5} height={0.3} position={[0, 2.95, -0.46]} rotation={0} fontSize={48} />
   </group>;
 }
 
@@ -126,9 +126,18 @@ export function ShuriCastleHall() {
     {[hall.minX, hall.maxX].map((x) => <mesh key={`hall-beam-x-${x}`} position={[x, hallFloorY + WALL_HEIGHT, FRONT_Z - 0.3]} material={M.vermilion} castShadow>
       <boxGeometry args={[0.34, 0.3, 0.34]} />
     </mesh>)}
-    {[1.2, 2.4, 3.6].map((y) => <mesh key={`hall-tie-${y}`} position={[CENTER_X, hallFloorY + y, FRONT_Z - 0.02]} material={M.vermilion}>
+    {[1.2, 2.4].map((y) => <group key={`hall-tie-${y}`}>
+      {[
+        { key: 'west', x: hall.minX + frontLeftWidth / 2, width: frontLeftWidth },
+        { key: 'east', x: doorMaxX + frontRightWidth / 2, width: frontRightWidth },
+      ].map((segment) => <mesh key={`hall-tie-${y}-${segment.key}`} position={[segment.x, hallFloorY + y, FRONT_Z - 0.02]} material={M.vermilion}>
+        <boxGeometry args={[segment.width, 0.14, 0.12]} />
+      </mesh>)}
+    </group>)}
+    {/* 大門正上方只有一道高於視線的門楣，兩條低橫樑已退出門洞，御庭視野完全敞開。 */}
+    <mesh position={[CENTER_X, hallFloorY + 3.6, FRONT_Z - 0.02]} material={M.vermilion}>
       <boxGeometry args={[WIDTH, 0.14, 0.12]} />
-    </mesh>)}
+    </mesh>
     {/* 唐破風入口：金色弧形屋簷罩住敞開的大門 */}
     <group position={[doorCenterX, hallFloorY + 3.5, FRONT_Z + 0.1]}>
       <mesh rotation={[0, 0, 0]} material={M.roof} castShadow>
@@ -137,7 +146,7 @@ export function ShuriCastleHall() {
       <mesh position={[0, 0.16, 0]} material={M.gold}>
         <boxGeometry args={[3.1, 0.1, 0.16]} />
       </mesh>
-      <Billboard text="首里城 せいでん" color="#b3402a" width={2.4} height={0.36} position={[0, 0.42, 0.12]} rotation={0} fontSize={50} />
+      <Billboard text="首里城 正殿" color="#b3402a" width={2.4} height={0.36} position={[0, 0.42, 0.12]} rotation={0} fontSize={50} />
     </group>
     {/* 大廳內部 */}
     <WallScrolls />
