@@ -33,6 +33,7 @@ export interface OkinawaRailCopy {
   shuttleBadge: string;
   shuttleAnnouncementJa: string;
   shuttleAnnouncementZh: string;
+  shuttleAnnouncementEn: string;
   shuttleNameJa: string;
   shuttleNameZh: string;
   shuttleNameEn: string;
@@ -71,6 +72,7 @@ const zh: OkinawaRailCopy = {
   shuttleBadge: '接駁車內廣播',
   shuttleAnnouncementJa: 'まもなく、瀬長島、ウミカジテラスです。海風の白い階段をお楽しみください。',
   shuttleAnnouncementZh: '即將抵達瀬長島海景露台，請慢慢享受海風與白色階梯。',
+  shuttleAnnouncementEn: 'We are arriving at Senagajima Umikaji Terrace. Please enjoy the sea breeze and the white stairs.',
   shuttleNameJa: '瀬長島・ウミカジテラス',
   shuttleNameZh: '瀬長島海景露台',
   shuttleNameEn: 'Senagajima Terrace',
@@ -106,12 +108,13 @@ const en: OkinawaRailCopy = {
   shuttleBadge: 'Shuttle announcement',
   shuttleAnnouncementJa: 'まもなく、瀬長島、ウミカジテラスです。海風の白い階段をお楽しみください。',
   shuttleAnnouncementZh: '即將抵達瀬長島海景露台，請慢慢享受海風與白色階梯。',
+  shuttleAnnouncementEn: 'We are arriving at Senagajima Umikaji Terrace. Please enjoy the sea breeze and the white stairs.',
   shuttleNameJa: '瀬長島・ウミカジテラス',
   shuttleNameZh: '瀬長島海景露台',
   shuttleNameEn: 'Senagajima Terrace',
-  replayBroadcast: '重聽廣播',
-  audioMissingNotice: '尚未放入站員語音檔，目前顯示雙語字幕。',
-  audioBlockedNotice: '瀏覽器暫時擋下自動播放，點「重聽廣播」即可再聽一次。',
+  replayBroadcast: 'Replay announcement',
+  audioMissingNotice: 'The station voice file is not installed yet, so bilingual subtitles are shown.',
+  audioBlockedNotice: 'The browser blocked autoplay. Tap “Replay announcement” to listen again.',
 };
 
 export function getOkinawaRailCopy(locale: ActiveLocale): OkinawaRailCopy {

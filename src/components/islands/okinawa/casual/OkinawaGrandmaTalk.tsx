@@ -57,7 +57,7 @@ export default function OkinawaGrandmaTalk({
     <div
       className="okinawa-dialogue-card rounded-[26px] border-[3px] border-[#e0b483] bg-[#fffaf0] p-4 shadow-[0_22px_60px_rgba(60,32,14,0.4)]"
       role="dialog"
-      aria-label={`${npc.nameJa} ${npc.nameZh}`}
+      aria-label={`${npc.nameJa} ${locale === 'en' ? npc.nameEn : npc.nameZh}`}
     >
       <header className="flex items-start gap-2.5">
         <span className="grid h-10 w-10 flex-none place-items-center rounded-full border-2 border-[#f0c98f] bg-[#fff3d6] text-[#a35a24]">
@@ -112,7 +112,7 @@ export default function OkinawaGrandmaTalk({
             {locale === 'en' ? encounter.achievement.descriptionEn : encounter.achievement.descriptionZh}
           </p>
           <p className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#fffaf0] px-2.5 py-1 text-[10px] font-black text-[#8a5a12]">
-            <CasualSparkIcon size={11} /> {copy.reward}：{locale === 'en' ? encounter.achievement.rewardEn : encounter.achievement.rewardZh}
+            <CasualSparkIcon size={11} /> {copy.reward}{locale === 'en' ? ': ' : '：'}{locale === 'en' ? encounter.achievement.rewardEn : encounter.achievement.rewardZh}
           </p>
         </div>
         <button type="button" onClick={onClose} className="okinawa-primary mt-3 w-full">{copy.close}</button>

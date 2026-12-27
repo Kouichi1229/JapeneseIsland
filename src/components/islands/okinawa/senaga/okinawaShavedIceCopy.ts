@@ -10,9 +10,9 @@ export interface OkinawaShavedIceCopy {
   close: string;
   insufficient: string;
   backToIslands: string;
-  purchased: (nameZh: string) => string;
+  purchased: (name: string) => string;
   heldTitle: string;
-  heldBody: (nameZh: string) => string;
+  heldBody: (name: string) => string;
   finish: string;
   change: string;
   openPrompt: string;
@@ -29,9 +29,9 @@ const zh: OkinawaShavedIceCopy = {
   close: '收起菜單',
   insufficient: '旅行金幣不足！快前往單字冒險島、戀愛心動島或每日簽到學習日文賺取金幣再來品嘗吧！',
   backToIslands: '回群島地圖賺金幣',
-  purchased: (nameZh) => `已買到${nameZh}，拿在手上一起逛瀬長島吧！`,
+  purchased: (name) => `已買到${name}，拿在手上一起逛瀬長島吧！`,
   heldTitle: '手上的沖繩刨冰',
-  heldBody: (nameZh) => `正拿著${nameZh}在海風裡散步。`,
+  heldBody: (name) => `正拿著${name}在海風裡散步。`,
   finish: '享用完畢',
   change: '換個口味',
   openPrompt: '買刨冰・選口味',
@@ -48,9 +48,9 @@ const en: OkinawaShavedIceCopy = {
   close: 'Close menu',
   insufficient: 'Not enough travel coins yet! Visit the Vocabulary Adventure Island, Love Island or the daily check-in to earn coins, then come back for a treat.',
   backToIslands: 'Back to the island map',
-  purchased: (nameZh) => `You bought ${nameZh}! Carry it around Senagajima.`,
+  purchased: (name) => `You bought ${name}! Carry it around Senagajima.`,
   heldTitle: 'Shaved ice in hand',
-  heldBody: (nameZh) => `You are walking through the sea breeze with ${nameZh}.`,
+  heldBody: (name) => `You are walking through the sea breeze with ${name}.`,
   finish: 'Finished',
   change: 'Change flavour',
   openPrompt: 'Buy shaved ice',

@@ -213,15 +213,16 @@ describe('瀬長島招牌與石板廣場', () => {
 });
 
 describe('景點說明卡片', () => {
-  it('四張首里城說明卡只保留繁體中文與日文專有名詞，不含英文段落', () => {
+  it('四張首里城說明卡同時提供中英文，中文版不含英文段落、英文版不含中文', () => {
     assert.equal(OKINAWA_SPOT_CARDS.length, 4);
     for (const card of OKINAWA_SPOT_CARDS) {
       assert.ok(card.titleZh.trim().length > 0);
       assert.ok(card.bodyZh.trim().length > 0);
       assert.equal(containsEnglishText(card.titleZh), false, `${card.id} 標題夾帶英文`);
       assert.equal(containsEnglishText(card.bodyZh), false, `${card.id} 內文夾帶英文`);
-      assert.equal('titleEn' in card, false);
-      assert.equal('bodyEn' in card, false);
+      assert.ok(card.titleEn.trim().length > 0, `${card.id} 缺少英文標題`);
+      assert.ok(card.bodyEn.trim().length > 0, `${card.id} 缺少英文內文`);
+      assert.equal(/[\u3400-\u9fff]/.test(card.titleEn + card.bodyEn), false, `${card.id} 英文版夾帶中文`);
     }
     const usasuka = OKINAWA_SPOT_CARDS.find((card) => card.id === 'shuri-plaque-throne');
     assert.ok(usasuka?.bodyZh.includes('御差床') || usasuka?.titleZh.includes('御差床'));
@@ -235,7 +236,9 @@ describe('景點說明卡片', () => {
     assert.match(plaques, /setOkinawaSpotCard/);
     const card = read('src/components/islands/okinawa/OkinawaSpotCard.tsx');
     assert.match(card, /okinawa-spot-card/);
-    assert.equal(/En\b/.test(card), false);
+    assert.match(card, /card\.titleEn/, '英文模式必須渲染英文標題');
+    assert.match(card, /card\.bodyEn/, '英文模式必須渲染英文內文');
+    assert.match(card, /locale === 'en'/, '說明卡必須依語系切換');
     const css = read('src/styles/okinawa.css');
     assert.match(css, /\.okinawa-spot-card\{[^}]*position:\s*fixed/);
     assert.match(css, /\.okinawa-spot-card\{[^}]*bottom:\s*calc\(84px/);

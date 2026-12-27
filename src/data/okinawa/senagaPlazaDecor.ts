@@ -141,6 +141,7 @@ export const SENAGA_SHAVED_ICE_COUNTER = {
   z: SENAGA_PLAZA_TRUCK.z + 0.7,
   labelJa: 'かき氷・冷たいジュース',
   labelZh: '刨冰・冷飲',
+  labelEn: 'Shaved ice & cold drinks',
 } as const;
 
 /** 平原入口的藍白橫幅：獨立兩根木柱，不再橫掛在舞台上方。 */

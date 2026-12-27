@@ -38,7 +38,7 @@ export default function OkinawaCasualChatCard({
     <div
       className="okinawa-dialogue-card rounded-[26px] border-[3px] border-[#e0b483] bg-[#fffaf0] p-4 shadow-[0_22px_60px_rgba(60,32,14,0.4)]"
       role="dialog"
-      aria-label={`${npc.nameJa} ${npc.nameZh}`}
+      aria-label={`${npc.nameJa} ${locale === 'en' ? npc.nameEn : npc.nameZh}`}
     >
       <header className="flex items-start gap-2.5">
         <span className="grid h-10 w-10 flex-none place-items-center rounded-full border-2 border-[#f0c98f] bg-[#fff3d6] text-[#a35a24]">
@@ -57,7 +57,6 @@ export default function OkinawaCasualChatCard({
       <div className="mt-3 rounded-2xl border border-[#f0d3a6] bg-[#fff4dc] px-3.5 py-3">
         <p className="font-jp text-[15px] font-black leading-relaxed text-[#3d2b1f]" lang="ja">{line.jp}</p>
         <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#5b4430]">{locale === 'en' ? line.en : line.zh}</p>
-        {locale === 'en' && <p className="mt-1 text-[11px] leading-relaxed text-[#8a705a]">{line.zh}</p>}
       </div>
 
       <button

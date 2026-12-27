@@ -19,6 +19,7 @@ export interface SenagaTerraceShop {
   depth: number;
   nameJa: string;
   nameZh: string;
+  nameEn: string;
   accent: string;
   wall: string;
 }
@@ -79,6 +80,7 @@ export const SENAGA_CLUSTER_SHOPS: readonly SenagaTerraceShop[] = [
     depth: 2.2,
     nameJa: 'ジェラート 青の洞窟',
     nameZh: '手工義式冰淇淋',
+    nameEn: 'Gelato Blue Grotto',
     accent: '#2f9fb5',
     wall: '#fbfdff',
   },
@@ -92,6 +94,7 @@ export const SENAGA_CLUSTER_SHOPS: readonly SenagaTerraceShop[] = [
     depth: 2.2,
     nameJa: 'タコライス食堂',
     nameZh: '塔可飯小店',
+    nameEn: 'Taco Rice Diner',
     accent: '#d9532f',
     wall: '#fbfdff',
   },
@@ -105,6 +108,7 @@ export const SENAGA_CLUSTER_SHOPS: readonly SenagaTerraceShop[] = [
     depth: 1.6,
     nameJa: 'オーシャンカフェ',
     nameZh: '海景咖啡座',
+    nameEn: 'Ocean View Cafe',
     accent: '#155a93',
     wall: '#fbfdff',
   },

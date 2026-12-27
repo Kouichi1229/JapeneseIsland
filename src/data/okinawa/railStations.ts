@@ -41,9 +41,11 @@ export interface OkinawaRailStation {
   /** 在月台售票機買票時要說的實用句型。 */
   phraseJa: string;
   phraseZh: string;
+  phraseEn: string;
   /** 列車接近該站時的車內廣播。 */
   announcementJa: string;
   announcementZh: string;
+  announcementEn: string;
 }
 
 /** 那霸空港駅：Zone 1 機場航廈南側的高架月台。 */
@@ -65,8 +67,10 @@ export const NAHA_AIRPORT_STATION: OkinawaRailStation = {
   stairWidth: 1.3,
   phraseJa: '牧志駅まで行きたいのですが。',
   phraseZh: '我想去牧志站，可以嗎？',
+  phraseEn: 'I would like to go to Makishi Station.',
   announcementJa: '次は、那覇空港、那覇空港です。空港ターミナルはお降りください。',
   announcementZh: '下一站是那霸機場、那霸機場。前往機場航廈的旅客請下車。',
+  announcementEn: 'Next stop: Naha Airport, Naha Airport. Passengers for the airport terminal, please get off here.',
 };
 
 /** 牧志駅：Zone 2 國際通入口的高架月台。 */
@@ -88,8 +92,10 @@ export const MAKISHI_STATION: OkinawaRailStation = {
   stairWidth: 1.3,
   phraseJa: '国際通りへは、どちらの出口ですか。',
   phraseZh: '請問往國際通要從哪個出口走？',
+  phraseEn: 'Which exit should I use for Kokusai-dori?',
   announcementJa: '次は、牧志、牧志です。国際通り方面はお降りください。',
   announcementZh: '下一站是牧志、牧志。前往國際通方向的旅客請下車。',
+  announcementEn: 'Next stop: Makishi, Makishi. Passengers heading for Kokusai-dori, please get off here.',
 };
 
 /** 首里駅：Zone 3 首里古街民宿區的高架月台。 */
@@ -111,8 +117,10 @@ export const SHURI_STATION: OkinawaRailStation = {
   stairWidth: 1.3,
   phraseJa: '首里駅まで大人一枚お願いします。',
   phraseZh: '我要一張到首里站的大人車票。',
+  phraseEn: 'One adult ticket to Shuri Station, please.',
   announcementJa: '次は、首里、首里です。古城・民宿方面はお降りください。',
   announcementZh: '下一站是首里、首里。前往古城與民宿方向的旅客請下車。',
+  announcementEn: 'Next stop: Shuri, Shuri. Passengers heading for the old town and guesthouses, please get off here.',
 };
 
 /** 依路線順序排列的三座車站（那霸空港 → 牧志 → 首里）。 */
