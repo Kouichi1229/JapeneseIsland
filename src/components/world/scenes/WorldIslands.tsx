@@ -5,6 +5,7 @@ import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { islands } from '../../../data/islands';
+import { ISLAND_TOTALS } from '../../../data/cosmetics';
 import { DIRECT_ENTER_ISLAND_IDS, ISLAND_HITBOX_SCALE } from '../../../data/worldArchipelagoLayout';
 import type { IslandShop } from '../../../data/islandShops';
 import {
@@ -120,7 +121,9 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
   const foundation = item.region === 'foundation';
   const seasonStyle = SEASON_STYLE[item.season];
   const mastered = completion >= 100;
-  const dimmed = completion === 0;
+  // 只有文法島（有完成度計算）未開始時才塗灰；戀愛島、沖繩等體驗島不塗灰，
+  // 否則心形沙灘與鐘樓會被灰色底座蓋成石板。
+  const dimmed = completion === 0 && item.id in ISLAND_TOTALS;
   const hasGuide = Object.prototype.hasOwnProperty.call(NPC_LINES, item.id);
   const night = theme === 'night';
   const natural = isNaturalIsland(item.id);
