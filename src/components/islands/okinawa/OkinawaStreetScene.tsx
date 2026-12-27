@@ -23,6 +23,7 @@ import { okinawaHeightAt } from '../../../features/okinawa/engine/okinawaWalkSur
 import type { OkinawaRailRideRequest } from '../../../features/okinawa/hooks/useOkinawaYuiRail';
 import type { OkinawaRailStationId } from '../../../data/okinawa/railStations';
 import { OkinawaRailSystem } from './rail/OkinawaRailSystem';
+import OkinawaCasualNpcs from './casual/OkinawaCasualNpcs';
 import { nearestOkinawaZone } from '../../../features/okinawa/engine/okinawaWorldLayout';
 import { getOkinawaCopy } from './okinawaCopy';
 import IslandCanvas from '../../world/shared/IslandCanvas';
@@ -101,6 +102,8 @@ export default function OkinawaStreetScene({
   railRide,
   railParkedStation,
   onNearRailChange,
+  nearCasualId,
+  onNearCasualChange,
   paused = false,
 }: {
   appearance: CharacterAppearance;
@@ -117,6 +120,9 @@ export default function OkinawaStreetScene({
   railParkedStation: OkinawaRailStationId;
   /** 站上月台靠近車門時回報車站。 */
   onNearRailChange: (stationId: string | null) => void;
+  /** 靠近 12 位自由對話 NPC 之一時回報導覽提示。 */
+  nearCasualId: string | null;
+  onNearCasualChange: (npcId: string | null) => void;
   /** 獎勵彈窗開啟時凍結街景迴圈，避免同頁第二顆 Canvas 一起燒 GPU。 */
   paused?: boolean;
 }) {
@@ -152,6 +158,7 @@ export default function OkinawaStreetScene({
     {OKINAWA_LEVELS.filter((level) => level.implemented).map((level) => (
       <NpcFigure key={level.id} level={level} near={nearLevelId === level.id} locale={locale} />
     ))}
+    <OkinawaCasualNpcs nearId={nearCasualId} locale={locale} />
     <PlayerRig
       appearance={appearance}
       handProp={handProp}
@@ -160,6 +167,7 @@ export default function OkinawaStreetScene({
       focusRequest={focusRequest}
       teleportRequest={teleportRequest}
       onNearRailChange={onNearRailChange}
+      onNearCasualChange={onNearCasualChange}
       rideActive={Boolean(railRide)}
     />
   </IslandCanvas>;

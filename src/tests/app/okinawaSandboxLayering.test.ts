@@ -47,7 +47,11 @@ const OKINAWA_SANDBOX_FILES = [
 const OKINAWA_SANDBOX_DIRS = [
   'src/data/okinawa',
   'src/features/okinawa/engine',
+  'src/features/okinawa/travelChats',
+  'src/features/okinawa/persistence',
+  'src/features/okinawa/hooks',
   'src/components/islands/okinawa/zones',
+  'src/components/islands/okinawa/casual',
 ];
 
 const OKINAWA_ZONE_MODULES = [
@@ -193,5 +197,108 @@ describe('沖繩五大觀光沙盒島分層守則', () => {
     const code = stripComments(readFileSync(join(ROOT, 'src/features/okinawa/engine/okinawaRadarTargets.ts'), 'utf8'));
     assert.ok(/isSafeOkinawaTeleport/.test(code));
     assert.ok(/isOkinawaWalkable/.test(code) && /isOkinawaBlocked/.test(code));
+  });
+});
+
+/** PR C：12 位自由對話 NPC、60 句旅遊日常與慢步老奶奶《ポカポカGO》彩蛋。 */
+const OKINAWA_CASUAL_FILES = [
+  'src/data/okinawa/travelCasualChats/types.ts',
+  'src/data/okinawa/travelCasualChats/index.ts',
+  'src/data/okinawa/travelCasualChats/zoneNahaAirport.ts',
+  'src/data/okinawa/travelCasualChats/zoneKokusaiDori.ts',
+  'src/data/okinawa/travelCasualChats/zoneShuri.ts',
+  'src/data/okinawa/travelCasualChats/zoneSenagajima.ts',
+  'src/data/okinawa/travelCasualChats/zoneTaketomi.ts',
+  'src/data/okinawa/travelCasualChats/grandmaEncounter.ts',
+  'src/features/okinawa/engine/okinawaGrandmaPatrol.ts',
+  'src/features/okinawa/engine/okinawaWorldSpeed.ts',
+  'src/features/okinawa/travelChats/casualChatRotation.ts',
+  'src/features/okinawa/travelChats/casualNpcProximity.ts',
+  'src/features/okinawa/travelChats/grandmaEncounter.ts',
+  'src/features/okinawa/persistence/okinawaEasterEggStorage.ts',
+  'src/features/okinawa/hooks/useOkinawaEasterEggs.ts',
+  'src/components/islands/okinawa/casual/okinawaCasualCopy.ts',
+  'src/components/islands/okinawa/casual/okinawaCasualIcons.tsx',
+  'src/components/islands/okinawa/casual/OkinawaCasualChatCard.tsx',
+  'src/components/islands/okinawa/casual/OkinawaCasualChatPanel.tsx',
+  'src/components/islands/okinawa/casual/OkinawaGrandmaTalk.tsx',
+  'src/components/islands/okinawa/casual/OkinawaGrandmaMesh.tsx',
+  'src/components/islands/okinawa/casual/grandmaTextures.ts',
+  'src/components/islands/okinawa/casual/casualNpcAppearance.ts',
+  'src/components/islands/okinawa/casual/OkinawaCasualNpcs.tsx',
+  'src/components/islands/okinawa/casual/OkinawaAchievementBanner.tsx',
+  'src/components/islands/okinawa/casual/OkinawaAchievementsCard.tsx',
+  'src/components/islands/okinawa/OkinawaStreetScene.tsx',
+  'src/components/islands/okinawa/OkinawaIslandPage.tsx',
+  'src/components/islands/okinawa/okinawaPlayerRig.tsx',
+  'src/tests/okinawa/okinawaCasualNpcs.test.ts',
+];
+
+const OKINAWA_CASUAL_UI_FILES = OKINAWA_CASUAL_FILES
+  .filter((path) => path.startsWith('src/components/islands/okinawa/casual/'));
+
+describe('沖繩自由對話 NPC 與ポカポカGO 彩蛋分層守則', () => {
+  it('PR C 新增與修改的檔案全部在 400 行以內', () => {
+    const over = OKINAWA_CASUAL_FILES
+      .map((path) => ({ path, lines: lineCount(path) }))
+      .filter((entry) => entry.lines > 400);
+    assert.deepEqual(over, []);
+  });
+
+  it('自由對話 UI 使用原創 SVG 圖標，且不使用 emoji 當按鈕圖標', () => {
+    const icons = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/casual/okinawaCasualIcons.tsx'), 'utf8'));
+    assert.ok(/<svg/.test(icons), '圖標必須是原創 SVG');
+    for (const path of OKINAWA_CASUAL_UI_FILES) {
+      const code = stripComments(readFileSync(join(ROOT, path), 'utf8'));
+      if (path.endsWith('.tsx')) {
+        assert.equal(EMOJI_PATTERN.test(code), false, `${path} 不可使用 emoji`);
+      }
+    }
+  });
+
+  it('UI 元件不直接呼叫 localStorage，彩蛋成就只經 features 的持久化模組', () => {
+    const offenders = OKINAWA_CASUAL_UI_FILES
+      .filter((path) => /localStorage/.test(stripComments(readFileSync(join(ROOT, path), 'utf8'))));
+    assert.deepEqual(offenders, []);
+    const storage = stripComments(readFileSync(join(ROOT, 'src/features/okinawa/persistence/okinawaEasterEggStorage.ts'), 'utf8'));
+    assert.ok(/jli_okinawa_easter_eggs_v1/.test(storage));
+    const hook = stripComments(readFileSync(join(ROOT, 'src/features/okinawa/hooks/useOkinawaEasterEggs.ts'), 'utf8'));
+    assert.equal(/localStorage/.test(hook), false);
+  });
+
+  it('慢步老奶奶保留 0.88 身高、20° 前傾、銀白髮色與動態臉部貼圖', () => {
+    const mesh = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/casual/OkinawaGrandmaMesh.tsx'), 'utf8'));
+    assert.ok(/scale=\{0\.88\}/.test(mesh), '老奶奶身高必須是 0.88 倍');
+    assert.ok(/rotation=\{\[0\.35, 0, 0\]\}/.test(mesh), '上半身必須前傾 0.35 rad（約 20°）');
+    assert.ok(/#E5E7EB/.test(mesh), '銀白髮色必須是 #E5E7EB');
+    assert.ok(/createGrandmaFaceTexture/.test(mesh) && /createPokagoScreenTexture/.test(mesh));
+    assert.ok(/cylinderGeometry/.test(mesh), '拐杖必須是幾何圓柱');
+    const textures = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/casual/grandmaTextures.ts'), 'utf8'));
+    assert.ok(/drawSmilingEye/.test(textures) && /quadraticCurveTo/.test(textures), '臉部貼圖必須畫彎月眯眼與皺紋');
+    const patrol = stripComments(readFileSync(join(ROOT, 'src/features/okinawa/engine/okinawaGrandmaPatrol.ts'), 'utf8'));
+    assert.ok(/OKINAWA_GRANDMA_SPEED_FACTOR = 0\.35/.test(patrol), '巡邏速度必須是一般速度的 0.35 倍');
+  });
+
+  it('場景與頁面已組裝自由對話 NPC、對話面板與成就橫幅', () => {
+    const scene = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/OkinawaStreetScene.tsx'), 'utf8'));
+    assert.ok(/OkinawaCasualNpcs/.test(scene) && /nearCasualId/.test(scene));
+    const page = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/OkinawaIslandPage.tsx'), 'utf8'));
+    assert.ok(/OkinawaCasualChatPanel/.test(page));
+    assert.ok(/useOkinawaEasterEggs/.test(page) && /OkinawaAchievementBanner/.test(page));
+    assert.ok(/OkinawaAchievementsCard/.test(page));
+    const rig = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/okinawaPlayerRig.tsx'), 'utf8'));
+    assert.ok(/nearestOkinawaCasualNpc/.test(rig) && /onNearCasualChange/.test(rig));
+  });
+
+  it('自由對話資料為純資料，輪替與彩蛋邏輯留在 features', () => {
+    const dataCode = OKINAWA_CASUAL_FILES
+      .filter((path) => path.startsWith('src/data/'))
+      .map((path) => stripComments(readFileSync(join(ROOT, path), 'utf8')))
+      .join('\n');
+    assert.equal(/from\s+['"]react['"]|from\s+['"]three['"]|@react-three|localStorage|window\./.test(dataCode), false);
+    const rotation = stripComments(readFileSync(join(ROOT, 'src/features/okinawa/travelChats/casualChatRotation.ts'), 'utf8'));
+    assert.ok(/nextCasualChatIndex/.test(rotation));
+    const encounter = stripComments(readFileSync(join(ROOT, 'src/features/okinawa/travelChats/grandmaEncounter.ts'), 'utf8'));
+    assert.ok(/resolveOkinawaGrandmaEncounter/.test(encounter));
   });
 });
