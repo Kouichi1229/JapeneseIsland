@@ -100,7 +100,7 @@ function WoodenDeck() {
       </mesh>
     </group>
     {/* 躺椅 */}
-    {[-1.7, 1.7].map((x) => <group key={`lounger-${x}`} position={[SENAGA_CLUSTER.centerX + x, deckY, deckZ - 0.6]}>
+    {[-1.7, 1.7].map((x) => <group key={`lounger-${x}`} position={[SENAGA_CLUSTER.centerX + x, deckY, deckZ + 0.2]}>
       <mesh position={[0, 0.25, 0]} rotation={[-0.18, 0, 0]} material={M.white} castShadow><boxGeometry args={[0.7, 0.14, 1.1]} /></mesh>
       <mesh position={[0, 0.5, 0.45]} rotation={[-0.6, 0, 0]} material={M.white} castShadow><boxGeometry args={[0.7, 0.1, 0.6]} /></mesh>
     </group>)}

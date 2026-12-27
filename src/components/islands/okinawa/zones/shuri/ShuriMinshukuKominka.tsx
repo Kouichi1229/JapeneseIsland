@@ -11,7 +11,11 @@ import { useEffect, useMemo } from 'react';
 import { PalmTree, Shisa } from '../../okinawaModels';
 import { OKINAWA_MATS as M } from '../okinawaPalette';
 import { Billboard } from '../okinawaBillboard';
-import { SHURI_MINSHUKU, SHURI_MINSHUKU_GARDEN } from '../../../../../data/okinawa/shuriMinshuku';
+import {
+  SHURI_MINSHUKU,
+  SHURI_MINSHUKU_FRONT_STOOL,
+  SHURI_MINSHUKU_GARDEN,
+} from '../../../../../data/okinawa/shuriMinshuku';
 import { createHipRoofGeometry, SHURI_ROOF_TILE_LINES } from './shuriHipRoof';
 
 const POSTS = [-4.2, -2.1, 2.1, 4.2];
@@ -67,8 +71,8 @@ function EngawaDeck({ width, depth }: { width: number; depth: number }) {
     <mesh position={[0, 2.02, 4.1]} material={M.wood} castShadow>
       <boxGeometry args={[width + 0.3, 0.14, 0.16]} />
     </mesh>
-    <mesh position={[0, SHURI_MINSHUKU.floorY / 2, 4.85]} material={M.stoneLight} castShadow receiveShadow>
-      <boxGeometry args={[2.4, SHURI_MINSHUKU.floorY, 0.5]} />
+    <mesh position={[0, SHURI_MINSHUKU.floorY / 2, SHURI_MINSHUKU_FRONT_STOOL.z - SHURI_MINSHUKU.z]} material={M.stoneLight} castShadow receiveShadow>
+      <boxGeometry args={[SHURI_MINSHUKU_FRONT_STOOL.width, SHURI_MINSHUKU.floorY, SHURI_MINSHUKU_FRONT_STOOL.depth]} />
     </mesh>
   </group>;
 }
@@ -195,12 +199,12 @@ export function ShuriMinshukuKominka() {
       {[[-0.7, -0.32], [0.7, -0.32], [-0.7, 0.32], [0.7, 0.32]].map(([x, z], index) => <mesh key={`garden-table-leg-${index}`} position={[x, 0.21, z]} material={M.woodDark} castShadow>
         <boxGeometry args={[0.1, 0.42, 0.1]} />
       </mesh>)}
-      {[-1, 1].map((side) => <group key={`garden-bench-${side}`} position={[0, 0, side * 0.82]}>
-        <mesh position={[0, 0.3, 0]} material={M.woodLight} castShadow receiveShadow>
-          <boxGeometry args={[1.5, 0.1, 0.36]} />
+      {[-1, 1].map((side) => <group key={`garden-bench-${side}`} position={[0, 0, side * SHURI_MINSHUKU_GARDEN.benchOffset]}>
+        <mesh position={[0, SHURI_MINSHUKU_GARDEN.benchSeatTop - 0.05, 0]} material={M.woodLight} castShadow receiveShadow>
+          <boxGeometry args={[SHURI_MINSHUKU_GARDEN.benchWidth, 0.1, 0.36]} />
         </mesh>
         <mesh position={[0, 0.5, side * 0.14]} rotation={[-side * 0.12, 0, 0]} material={M.wood} castShadow>
-          <boxGeometry args={[1.5, 0.34, 0.06]} />
+          <boxGeometry args={[SHURI_MINSHUKU_GARDEN.benchWidth, 0.34, 0.06]} />
         </mesh>
       </group>)}
     </group>

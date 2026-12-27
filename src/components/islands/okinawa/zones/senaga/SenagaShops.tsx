@@ -3,7 +3,7 @@
 import {
   SENAGA_CLUSTER,
   SENAGA_CLUSTER_SHOPS,
-  SENAGA_CLUSTER_UMBRELLAS,
+  SENAGA_CAFE_TABLES,
   senagaLevelY,
   type SenagaTerraceShop,
 } from '../../../../../data/okinawa/senagaTerrace';
@@ -65,10 +65,10 @@ export function SenagaShops() {
   return <group>
     {SENAGA_CLUSTER_SHOPS.map((shop) => <ShopCounter key={shop.id} shop={shop} />)}
     {/* 每層遮陽傘下都有一組海景咖啡座 */}
-    {SENAGA_CLUSTER_UMBRELLAS.map(({ x, z, y }, index) => <CafeTable
+    {SENAGA_CAFE_TABLES.map(({ x, z, y }, index) => <CafeTable
       key={`cafe-table-${index}`}
-      x={x + (index % 2 === 0 ? -0.2 : 0.2)}
-      z={z - 0.45}
+      x={x}
+      z={z}
       y={y}
     />)}
     {/* 第一層白牆前的立式菜單板（大看板統一掛在露台正面，不再重複） */}

@@ -123,8 +123,9 @@ describe('全島白色石長椅都納入坐下互動清冊', () => {
 });
 
 describe('瀬長島接駁巴士：目的地、票價與 5.5 秒車內動畫', () => {
-  it('可前往牧志駅、那霸空港駅與首里駅，票價與單軌同為 20 金幣', () => {
-    assert.deepEqual([...OKINAWA_SHUTTLE_BUS_DESTINATION_IDS], ['makishi', 'naha_airport', 'shuri']);
+  it('瀬長島只開往那霸空港駅與牧志駅，票價與單軌同為 20 金幣', () => {
+    assert.deepEqual([...OKINAWA_SHUTTLE_BUS_DESTINATION_IDS], ['naha_airport', 'makishi']);
+    assert.equal(OKINAWA_SHUTTLE_BUS_DESTINATION_IDS.includes('shuri'), false, '首里沒有接駁巴士');
     assert.equal(OKINAWA_SHUTTLE_BUS_FARE_COINS, 20);
     const paid = purchaseOkinawaShuttleBusTicket(20);
     assert.equal(paid.freePass, false);
@@ -175,7 +176,7 @@ describe('瀬長島接駁巴士：目的地、票價與 5.5 秒車內動畫', ()
 
   it('車內鏡頭望向藍色座椅與前擋風玻璃，車身中段有輕微上下律動', () => {
     const state = advanceShuttleBusRide(
-      confirmShuttleBusBoarding(createShuttleBusIdle(), 'shuri'),
+      confirmShuttleBusBoarding(createShuttleBusIdle(), 'makishi'),
       2.8,
     );
     const pose = shuttleBusInteriorCameraPose(state);

@@ -8,6 +8,10 @@
  */
 import { OKINAWA_MATS as M } from '../zones/okinawaPalette';
 import { Billboard } from '../zones/okinawaBillboard';
+import {
+  OKINAWA_SHUTTLE_BUS_LIGHTBOX,
+  OKINAWA_SHUTTLE_BUS_ROOF_TOP,
+} from '../../../../data/okinawa/shuttleBus';
 
 export function SenagaShuttleBusModel() {
   return <group>
@@ -82,12 +86,16 @@ export function SenagaShuttleBusModel() {
       <mesh position={[side * 0.12, 0, 0]} material={M.dark}><boxGeometry args={[0.05, 0.22, 0.14]} /></mesh>
     </group>)}
 
+    {/* 車頂燈箱：底座貼齊最高車頂，牌面完整浮在車頂正上方，文字不再被切半。 */}
+    <mesh position={[0, OKINAWA_SHUTTLE_BUS_ROOF_TOP + 0.03, 1.35]} material={M.aegeanDeep} castShadow>
+      <boxGeometry args={[OKINAWA_SHUTTLE_BUS_LIGHTBOX.width + 0.08, 0.06, 0.12]} />
+    </mesh>
     <Billboard
       text="シャトルバス"
       color="#2f9fb5"
-      width={1.5}
-      height={0.26}
-      position={[0, 2.47, 1.35]}
+      width={OKINAWA_SHUTTLE_BUS_LIGHTBOX.width}
+      height={OKINAWA_SHUTTLE_BUS_LIGHTBOX.height}
+      position={[0, OKINAWA_SHUTTLE_BUS_LIGHTBOX.y, 1.35]}
       rotation={0}
       fontSize={52}
     />

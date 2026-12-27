@@ -27,7 +27,7 @@ export interface OkinawaShuttleBusCopy {
 
 const zh: OkinawaShuttleBusCopy = {
   title: '瀬長島接駁巴士',
-  subtitle: '海風小巴停在廣場入口，可直達牧志駅、那霸空港駅與首里駅。',
+  subtitle: '海風小巴往返那霸空港駅、牧志駅（國際通）與瀬長島；首里沒有接駁，請先搭單軌轉乘。',
   prompt: '搭接駁巴士',
   stopLabel: '乘車處',
   panelTitle: '瀬長島接駁巴士 目的地',
@@ -51,7 +51,7 @@ const zh: OkinawaShuttleBusCopy = {
 
 const en: OkinawaShuttleBusCopy = {
   title: 'Senagajima Shuttle Bus',
-  subtitle: 'The sea-breeze minibus waits at the plaza entrance and runs to Makishi, Naha Airport and Shuri stations.',
+  subtitle: 'The sea-breeze minibus links Naha Airport, Makishi (Kokusai-dori) and Senagajima. Shuri has no shuttle; transfer by monorail first.',
   prompt: 'Board the shuttle bus',
   stopLabel: 'Bus stop',
   panelTitle: 'Senagajima Shuttle Bus destinations',

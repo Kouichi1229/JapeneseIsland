@@ -113,11 +113,24 @@ export function okinawaBenchExit(
     { x: -forward.z, z: forward.x },
   ];
   const clearPath = (x: number, z: number) => {
-    const steps = Math.max(1, Math.ceil(Math.hypot(x - seat.x, z - seat.z) / 0.25));
+    const total = Math.hypot(x - seat.x, z - seat.z);
+    const steps = Math.max(1, Math.ceil(total / 0.25));
+    const stepLength = total / steps;
+    // 座面本身可能被長椅或桌子的碰撞箱覆蓋：允許最多 0.75m 的椅內重疊，
+    // 但更長的封閉帶（例如海側欄杆、建築外牆）一律視為不可通行。
+    let blockedPrefix = 0;
+    let escaped = false;
     for (let i = 1; i <= steps; i += 1) {
-      if (blocked(seat.x + ((x - seat.x) * i) / steps, seat.z + ((z - seat.z) * i) / steps)) return false;
+      const blockedPoint = blocked(seat.x + ((x - seat.x) * i) / steps, seat.z + ((z - seat.z) * i) / steps);
+      if (blockedPoint) {
+        if (escaped) return false;
+        blockedPrefix += stepLength;
+        if (blockedPrefix > 0.75) return false;
+        continue;
+      }
+      escaped = true;
     }
-    return true;
+    return escaped;
   };
   for (const direction of directions) {
     for (const distance of [1.2, 1.6, 2.0, 2.4]) {

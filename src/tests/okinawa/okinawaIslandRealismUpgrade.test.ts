@@ -161,25 +161,25 @@ describe('ゆいレール 11.5 秒廣播時間軸', () => {
 
 describe('那霸空港與牧志國際通的瀬長島接駁巴士', () => {
   for (const mapId of ['naha-airport', 'makishi-dori'] as const) {
-    it(`${mapId} 有站牌、可互動車門與往瀬長島路線`, () => {
+    it(`${mapId} 有站牌、可互動車門，且只開往瀬長島`, () => {
       const stop = shuttleBusStopForMap(mapId);
       assert.ok(stop);
       assert.equal(stop?.labelJa, OKINAWA_SHUTTLE_BUS_STOP_LABEL_JA);
       assert.equal(isNearOkinawaShuttleBusOnMap(mapId, stop!.door.x, stop!.door.z), true);
       const ids = shuttleBusDestinationsForMap(mapId).map((destination) => destination.id);
-      assert.ok(ids.includes('senagajima'), `${mapId} 缺少往瀬長島的路線`);
-      const otherStations = ['naha_airport', 'makishi', 'shuri'].filter((id) => id !== mapId.replace('-dori', '').replace('-airport', '_airport'));
-      for (const stationId of otherStations) {
-        assert.ok(ids.includes(stationId as typeof ids[number]), `${mapId} 缺少往返 ${stationId} 的路線`);
-      }
-      assert.ok(OKINAWA_SHUTTLE_BUS_DESTINATIONS_BY_MAP[mapId].length >= 2);
+      assert.deepEqual([...ids], ['senagajima'], `${mapId} 只能開往瀬長島`);
+      assert.equal(ids.includes('shuri'), false, `${mapId} 不可出現首里接駁`);
+      assert.deepEqual(
+        OKINAWA_SHUTTLE_BUS_DESTINATIONS_BY_MAP[mapId].map((destination) => destination.id),
+        ['senagajima'],
+      );
     });
   }
 
-  it('三座單軌車站外都能直接搭接駁巴士', () => {
-    for (const stationId of ['naha_airport', 'makishi', 'shuri'] as const) {
-      assert.equal(okinawaSceneShuttleAvailable(stationId), true);
-    }
+  it('只有空港與牧志站外能搭接駁巴士，首里沒有接駁', () => {
+    assert.equal(okinawaSceneShuttleAvailable('naha_airport'), true);
+    assert.equal(okinawaSceneShuttleAvailable('makishi'), true);
+    assert.equal(okinawaSceneShuttleAvailable('shuri'), false);
   });
 
   it('從那霸或牧志上車，5.5 秒車內過場後都落在瀬長島', () => {

@@ -79,14 +79,11 @@ export function FloatingBase({ radius = CLOUD_RADIUS_RATIO }: { radius?: number 
   const coneHeight = radius * 0.29;
   const scale = radius / CLOUD_RADIUS_RATIO;
   return <group>
-    <mesh position={[0, -coneHeight / 2 + 0.06, 0]} rotation={[Math.PI, 0, 0]} castShadow receiveShadow>
+    {/* 島底岩盤：頂緣壓在草地／沙圈下方，不再露出一圈深咖啡色邊框。 */}
+    <mesh position={[0, -coneHeight / 2 - 0.03, 0]} rotation={[Math.PI, 0, 0]} castShadow receiveShadow>
       <coneGeometry args={[radius, coneHeight, 56, 1, true]} />
       <meshStandardMaterial color="#a9825c" roughness={1} flatShading side={THREE.DoubleSide} />
     </mesh>
-    {[0.1, 0.26, 0.42, 0.58].map((ratio, index) => <mesh key={`strata-${ratio}`} position={[0, -ratio * coneHeight, 0]} rotation={[Math.PI / 2, 0, 0]}>
-      <torusGeometry args={[radius * (0.96 - index * 0.1), radius * 0.007 + 0.03, 6, 56]} />
-      <meshStandardMaterial color={index % 2 ? '#8c6848' : '#b99772'} roughness={1} />
-    </mesh>)}
     {[-0.42, -0.18, 0.16, 0.4].map((offset, index) => <mesh key={`root-${offset}`} position={[radius * offset, -coneHeight * 0.2 - index * 0.25, radius * (0.15 - index * 0.03)]} rotation={[0, 0, 0.18 - index * 0.12]}>
       <cylinderGeometry args={[0.03, 0.05, 1.1 + index * 0.25, 5]} />
       <meshStandardMaterial color="#5f7a3e" roughness={1} />

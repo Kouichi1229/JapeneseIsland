@@ -29,7 +29,7 @@ export default function OkinawaRailMapPanel({
   locale: ActiveLocale;
   current: OkinawaRailStationId;
   onBuy: (to: OkinawaRailStationId) => void;
-  /** 牧志／首里站可轉乘接駁巴士前往瀬長島度假區地圖；其他站不提供。 */
+  /** 只有那霸空港與牧志站可轉乘接駁巴士前往瀬長島；首里沒有接駁。 */
   onShuttle?: () => void;
   onClose: () => void;
 }) {

@@ -20,7 +20,7 @@ import {
 } from '../../../../../../features/okinawa/engine/okinawaCoast';
 import { ArcBand, BEACH_PALETTE, BeachParasol, Shell, StarSandCluster, Starfish } from './beachProps';
 import { RopeBoardwalk } from './boardwalk';
-import { CoralStoneWall, PandanusTree } from './coralGarden';
+import { PandanusTree } from './coralGarden';
 
 const SAND_Y = -0.3;
 const WET_SAND_Y = -0.296;
@@ -50,11 +50,6 @@ const STAR_SAND: [number, number, number, number][] = [
 function at(offset: number, legacyRadius: number, y = SAND_Y): [number, number, number] {
   const [x, z] = beachPoint(offset, shore(legacyRadius));
   return [x, y, z];
-}
-
-/** local +X 指向外海的旋轉；珊瑚石矮牆沿著小徑方向砌。 */
-function radialFacing(offset: number): number {
-  return beachFacing(offset) - Math.PI / 2;
 }
 
 export function TaketomiCoastalBeach() {
@@ -98,8 +93,6 @@ export function TaketomiCoastalBeach() {
     </mesh>)}
 
     <RopeBoardwalk position={at(0, 8.5, SAND_Y + 0.01)} rotation={beachFacing(0)} length={2.7} width={1.15} />
-
-    {[-1, 1].map((side) => <CoralStoneWall key={`beach-coral-wall-${side}`} position={at(side * 0.155, 6.95, SAND_Y)} rotation={radialFacing(side * 0.155)} length={1.55} height={0.55} />)}
 
     <Hibiscus position={at(-0.215, 6.5)} scale={1.0} />
     <Hibiscus position={at(0.225, 7.5)} scale={0.95} />

@@ -75,13 +75,23 @@ describe('接駁巴士：點擊／靠近都能開啟目的地，車體與站牌�
     }
   });
 
-  it('每個站牌都能從車門觸發，且目的地清單至少兩個', () => {
+  it('每個站牌都能從車門觸發，且路線符合真實沖繩營運（首里沒有接駁）', () => {
+    const expected: Record<OkinawaShuttleBusMapId, string[]> = {
+      'senaga-resort': ['naha_airport', 'makishi'],
+      'naha-airport': ['senagajima'],
+      'makishi-dori': ['senagajima'],
+    };
     for (const mapId of MAPS) {
       const stop = shuttleBusStopForMap(mapId);
       assert.ok(stop);
       assert.equal(isNearOkinawaShuttleBusOnMap(mapId, stop!.door.x, stop!.door.z), true);
-      assert.ok(shuttleBusDestinationsForMap(mapId).length >= 2);
-      assert.ok(OKINAWA_SHUTTLE_BUS_DESTINATIONS_BY_MAP[mapId].length >= 2);
+      const ids = shuttleBusDestinationsForMap(mapId).map((destination) => destination.id);
+      assert.deepEqual([...ids], expected[mapId], `${mapId} 接駁路線不符`);
+      assert.equal(ids.includes('shuri'), false, `${mapId} 不可出現首里接駁`);
+      assert.deepEqual(
+        OKINAWA_SHUTTLE_BUS_DESTINATIONS_BY_MAP[mapId].map((destination) => destination.id),
+        expected[mapId],
+      );
     }
   });
 

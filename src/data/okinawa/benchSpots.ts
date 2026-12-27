@@ -15,8 +15,9 @@ import {
   type OkinawaStoneBenchDef,
 } from './stoneBenches';
 import { SHURI_ENGAWA_BENCHES } from './shuriMinshuku';
+import { OKINAWA_EXTRA_SEAT_SPOTS } from './seatRegistry';
 
-export type OkinawaBenchKind = 'seaside' | 'rest' | 'sidewalk' | 'platform' | 'stone' | 'engawa';
+export type OkinawaBenchKind = 'seaside' | 'rest' | 'sidewalk' | 'platform' | 'stone' | 'engawa' | 'chair';
 
 function fromStoneBench(bench: OkinawaStoneBenchDef): OkinawaBenchSpot {
   return {
@@ -106,4 +107,7 @@ export const OKINAWA_STATIC_BENCH_SPOTS: readonly OkinawaBenchSpot[] = [
     seatTop: 0.44,
     width: 1.4,
   },
+  // 其餘只在 3D 場景出現過的椅子（巴士站候車椅、古民家白石凳與庭院木椅、
+  // 涼亭長凳、遮陽傘與露台咖啡座）由集中清冊補進同一份坐下互動資料。
+  ...OKINAWA_EXTRA_SEAT_SPOTS.map((seat) => ({ ...seat })),
 ];
