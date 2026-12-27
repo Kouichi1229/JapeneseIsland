@@ -1,6 +1,7 @@
 'use client';
 
 import VirtualJoystick, { type JoystickVector } from '../../ui/VirtualJoystick';
+import { useOkinawaVirtualJoystick } from '../../../features/okinawa/hooks/useOkinawaVirtualJoystick';
 import { MonorailIcon } from './rail/okinawaRailIcons';
 import { CasualChatIcon } from './casual/okinawaCasualIcons';
 
@@ -34,15 +35,16 @@ export default function OkinawaStageHud({
   moveHint: string;
   voiceCredit: string;
 }) {
+  const { showJoystick, showKeyHint } = useOkinawaVirtualJoystick();
   return <>
-    <div className="okinawa-joystick">
+    {showJoystick && <div className="okinawa-joystick">
       <VirtualJoystick onChange={(vector) => { virtualMoveRef.current = vector; }} label={moveHint} />
-    </div><div className="okinawa-hud-bottom">
+    </div>}<div className="okinawa-hud-bottom">
       {railRideActive
         ? null
         : railNear
           ? <button type="button" className="okinawa-talk-btn okinawa-rail-entry" onClick={onOpenRail}>
-            <MonorailIcon size={17} /> {railPrompt}
+            <MonorailIcon size={22} /> {showKeyHint && <kbd className="okinawa-kbd" aria-hidden="true">E</kbd>} {railPrompt}
           </button>
           : nearLevelId
             ? <button type="button" className="okinawa-talk-btn" onClick={onTalkLevel}>

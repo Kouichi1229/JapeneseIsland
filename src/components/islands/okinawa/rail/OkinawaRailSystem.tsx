@@ -1,6 +1,8 @@
 'use client';
 
 import type { OkinawaRailStationId } from '../../../../data/okinawa/railStations';
+import type { OkinawaHandPropId } from '../../../../data/okinawa';
+import type { CharacterAppearance } from '../../../../types';
 import { OkinawaRailGuideway } from './OkinawaRailGuideway';
 import { OkinawaRailStation } from './OkinawaRailStation';
 import type { OkinawaRailRideRequest } from '../../../../features/okinawa/hooks/useOkinawaYuiRail';
@@ -18,15 +20,28 @@ export function OkinawaRailSystem({
   ride,
   parked,
   mapId,
+  appearance,
+  handProp,
+  onSelectTrain,
 }: {
   ride: OkinawaRailRideRequest | null;
   parked: OkinawaRailStationId;
   mapId: OkinawaSceneMapId;
+  appearance: CharacterAppearance;
+  handProp: OkinawaHandPropId | null;
+  onSelectTrain?: () => void;
 }) {
   const station = sceneMapStation(mapId);
   return <group>
     {(station || ride) && <OkinawaRailGuideway mapId={mapId} full={Boolean(ride)} />}
     {station && <OkinawaRailStation key={station.id} station={station} />}
-    <OkinawaRailRideTrain ride={ride} parked={parked} showParked={Boolean(station && station.id === parked)} />
+    <OkinawaRailRideTrain
+      ride={ride}
+      parked={parked}
+      showParked={Boolean(station && station.id === parked)}
+      appearance={appearance}
+      handProp={handProp}
+      onSelectTrain={onSelectTrain}
+    />
   </group>;
 }
