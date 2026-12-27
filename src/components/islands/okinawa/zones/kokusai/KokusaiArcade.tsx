@@ -58,7 +58,7 @@ export function KokusaiArcade() {
     <mesh position={[KOKUSAI_SHOP_FRONT_X - 0.2, KOKUSAI_ARCADE.height + 0.2, z]} rotation={[0, -Math.PI / 2, 0]} material={M.aegean}>
       <planeGeometry args={[KOKUSAI_ARCADE.width, 0.9]} />
     </mesh>
-    <Billboard text="平和通り" color="#2f6fb0" width={2.2} height={0.4} position={[KOKUSAI_SHOP_FRONT_X - 0.24, KOKUSAI_ARCADE.height + 0.2, z + 0.7]} rotation={-Math.PI / 2} />
-    <Billboard text="市場本通り" color="#3f7d54" width={2.2} height={0.4} position={[KOKUSAI_SHOP_FRONT_X - 0.24, KOKUSAI_ARCADE.height + 0.2, z - 0.7]} rotation={-Math.PI / 2} />
+    {/* 拱廊只有一塊主招牌：兩條商店街名合併在同一塊藍白匾額，不再前後交疊 */}
+    <Billboard text="平和通り・市場本通り" color="#2f6fb0" width={2.6} height={0.5} position={[KOKUSAI_SHOP_FRONT_X - 0.24, KOKUSAI_ARCADE.height + 0.2, z]} rotation={-Math.PI / 2} fontSize={40} />
   </group>;
 }

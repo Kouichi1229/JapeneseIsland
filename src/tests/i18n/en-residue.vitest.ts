@@ -24,6 +24,7 @@ const JAPANESE_UI_ALLOWLIST = new Set([
   '封', '魔', '退', '散', '百', '目', '酒',
   '団子', '祭', '茶', '和', '菓', '子',
   '沖縄到着記念', '沖縄旅行',
+  '首里城公園', '奉神門', '御差床', '首里城 正殿',
 ]);
 
 (globalThis as unknown as { React: typeof React }).React = React;

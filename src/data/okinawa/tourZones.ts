@@ -29,7 +29,7 @@ export const OKINAWA_TOUR_ZONES: OkinawaTourZoneCopy[] = [
   {
     id: 'naha-airport',
     nameJa: '那覇空港＆空港駅',
-    nameZh: '南門起點・那霸空港',
+    nameZh: '那霸空港・空港駅',
     nameEn: 'Naha Airport',
     chipJa: '那覇空港',
     chipZh: '那霸空港',
@@ -41,7 +41,7 @@ export const OKINAWA_TOUR_ZONES: OkinawaTourZoneCopy[] = [
   {
     id: 'kokusai-dori',
     nameJa: '国際通り＆牧志市場',
-    nameZh: '中央大道・國際通',
+    nameZh: '牧志駅・國際通商店街',
     nameEn: 'Kokusai-dori',
     chipJa: '国際通り',
     chipZh: '國際通',
@@ -53,7 +53,7 @@ export const OKINAWA_TOUR_ZONES: OkinawaTourZoneCopy[] = [
   {
     id: 'shuri-street',
     nameJa: '首里古街＆壺屋陶芸',
-    nameZh: '東丘高地・首里古街',
+    nameZh: '首里駅・首里城公園',
     nameEn: 'Shuri & Tsuboya',
     chipJa: '首里古街',
     chipZh: '首里古街',
@@ -65,7 +65,7 @@ export const OKINAWA_TOUR_ZONES: OkinawaTourZoneCopy[] = [
   {
     id: 'senagajima',
     nameJa: '瀬長島・展望テラス',
-    nameZh: '西南海岸・瀨長島露台',
+    nameZh: '瀬長島・海景露台',
     nameEn: 'Senagajima Terrace',
     chipJa: '瀬長島',
     chipZh: '瀨長島',
@@ -77,7 +77,7 @@ export const OKINAWA_TOUR_ZONES: OkinawaTourZoneCopy[] = [
   {
     id: 'taketomi-beach',
     nameJa: '竹富島・星砂ビーチ',
-    nameZh: '北岬秘境・星砂海灘',
+    nameZh: '竹富島・星砂海灘',
     nameEn: 'Taketomi Star Sand Beach',
     chipJa: '星砂ビーチ',
     chipZh: '星砂海灘',

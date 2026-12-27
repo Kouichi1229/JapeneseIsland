@@ -62,7 +62,7 @@ describe('沖繩分區地圖切換與操作手感分層守則', () => {
     assert.ok(/switchMap/.test(page) && /useOkinawaSceneTravel/.test(page));
     assert.ok(/okinawaSceneShuttleAvailable/.test(page), '接駁巴士只能在牧志／首里站提供');
     const radar = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/OkinawaGuideRadar.tsx'), 'utf8'));
-    assert.ok(/OKINAWA_SCENE_MAPS/.test(radar) && /onSelectMap/.test(radar), '導覽雷達必須支援跨地圖傳送');
+    assert.ok(/OKINAWA_RADAR_MAP_ENTRIES/.test(radar) && /onSelectMap/.test(radar), '導覽雷達必須支援跨地圖傳送');
     assert.equal(EMOJI_PATTERN.test(radar), false, '導覽雷達不可使用 emoji');
   });
 
@@ -92,7 +92,7 @@ describe('沖繩分區地圖切換與操作手感分層守則', () => {
 
   it('車站階梯 3D 與引擎共用起點、寬度、斜率，且站名牌不擋樓梯口', () => {
     const station = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/rail/OkinawaRailStation.tsx'), 'utf8'));
-    assert.ok(/railStationFixtureLocal/.test(station) && /fixture\.signGateU/.test(station));
+    assert.ok(/railStationFixtureLocal/.test(station) && /railStationSignU\(station\)/.test(station));
     const platform = stripComments(readFileSync(join(ROOT, 'src/features/okinawa/engine/okinawaYuiRailPlatform.ts'), 'utf8'));
     assert.ok(/OKINAWA_RAIL_STAIR_RAIL_MARGIN/.test(platform), '可站立階梯寬度必須內縮避開扶手');
     assert.ok(/isRailStationFixtureBlocked/.test(platform), '月台長椅與站名牌柱必須有碰撞');

@@ -7,9 +7,9 @@
 import {
   KOKUSAI_DORI_PROPS,
   OKINAWA_NPC_OBSTACLES,
-  SENAGA_PROPS,
   TAKETOMI_PROPS,
 } from './okinawa/worldProps';
+import { SENAGA_PLAZA_SIGN } from './okinawa/senagaPlaza';
 
 export type ScenePoint = [number, number, number];
 
@@ -21,7 +21,7 @@ export const OKINAWA_SCENE_LAYOUT = {
   starSandSpot: STAR_SAND_SPOT,
   beachPalm: [TAKETOMI_PROPS.palms[0].x, 0, TAKETOMI_PROPS.palms[0].z] as ScenePoint,
   kokusaiArch: [KOKUSAI_DORI_PROPS.arch.x, 0, KOKUSAI_DORI_PROPS.arch.z] as ScenePoint,
-  senagaSign: [SENAGA_PROPS.signs[0].x, 0, SENAGA_PROPS.signs[0].z] as ScenePoint,
+  senagaSign: [SENAGA_PLAZA_SIGN.x, 0, SENAGA_PLAZA_SIGN.z] as ScenePoint,
 } as const;
 
 export { OKINAWA_NPC_OBSTACLES };

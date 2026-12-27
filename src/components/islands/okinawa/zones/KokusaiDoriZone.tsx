@@ -33,8 +33,8 @@ function KokusaiArch({ x, z, width, height }: { x: number; z: number; width: num
       <boxGeometry args={[width + 1.8, 0.18, 1.7]} />
     </mesh>
     {[-1, 1].map((side) => <Shisa key={`arch-shisa-${side}`} position={[(side * (width + 0.9)) / 2, height + 0.48, 0]} rotation={side > 0 ? -Math.PI / 2 : Math.PI / 2} scale={0.5} />)}
-    <Billboard text="国際通り" color="#d9532f" width={4.9} height={0.95} position={[0, height - 0.7, 0.08]} rotation={Math.PI} />
-    <Billboard text="国際通り" color="#d9532f" width={4.9} height={0.95} position={[0, height - 0.7, -0.08]} rotation={0} />
+    <Billboard text="国際通り" color="#d9532f" width={4.9} height={0.95} position={[0, height - 0.7, 0.12]} rotation={Math.PI} />
+    <Billboard text="国際通り" color="#d9532f" width={4.9} height={0.95} position={[0, height - 0.7, -0.12]} rotation={0} />
   </group>;
 }
 

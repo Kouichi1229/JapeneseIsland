@@ -8,6 +8,9 @@
 /** 月台踏面高度：列車停穩後車門地板與月台齊平。 */
 export const OKINAWA_RAIL_PLATFORM_Y = 2.0;
 
+/** 雨棚立柱往月台外側偏移量：立柱落在站名牌左右兩端外側，不遮擋站名。 */
+export const OKINAWA_RAIL_CANOPY_POST_INSET = 0.26;
+
 /** 月台階梯：8 階，每階 0.25m（低於引擎 0.3m 的可跨越高度差）。 */
 export const OKINAWA_RAIL_STAIR_STEPS = 8;
 export const OKINAWA_RAIL_STAIR_RISE = OKINAWA_RAIL_PLATFORM_Y / OKINAWA_RAIL_STAIR_STEPS;

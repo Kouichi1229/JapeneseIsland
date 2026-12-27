@@ -45,7 +45,6 @@ export interface OkinawaCopy {
     title: string;
     subtitle: string;
     maps: string;
-    zones: string;
     levels: string;
     teleport: string;
     done: string;
@@ -144,7 +143,7 @@ const zh: OkinawaCopy = {
   },
   levels: {
     title: '旅遊關卡',
-    hint: '沿五大觀光區的石板主幹道散步，會依序遇見第 1～8 關村民；右上角清單可查看進度或快速前往。',
+    hint: '沿四大分區地圖的石板步道散步，會依序遇見第 1～8 關村民；右上角清單可查看進度或快速前往。',
     completed: '已通關',
     current: '可挑戰',
     locked: '尚未開放',
@@ -155,9 +154,8 @@ const zh: OkinawaCopy = {
   radar: {
     button: '導覽雷達',
     title: '沖繩觀光導覽雷達',
-    subtitle: '點擊觀光區或任務 NPC，就能安全傳送到景點前方的開闊空地。',
-    maps: '分區地圖（跨圖快速傳送）',
-    zones: '五大觀光區',
+    subtitle: '四大分區地圖一鍵跨圖傳送，八個主線任務直接走到村民面前。',
+    maps: '四大分區地圖（跨圖快速傳送）',
     levels: '八個主線任務',
     teleport: '傳送',
     done: '已完成',
@@ -256,7 +254,7 @@ const en: OkinawaCopy = {
   },
   levels: {
     title: 'Travel levels',
-    hint: 'Stroll down the stone trunk road through the five sightseeing zones to meet villagers in levels 1–8 in order; the list on the right shows progress and quick jumps.',
+    hint: 'Walk the stone paths of the four scene maps to meet villagers in levels 1–8 in order; the list on the right shows progress and quick jumps.',
     completed: 'Cleared',
     current: 'Ready',
     locked: 'Not open yet',
@@ -267,9 +265,8 @@ const en: OkinawaCopy = {
   radar: {
     button: 'Guide radar',
     title: 'Okinawa sightseeing guide radar',
-    subtitle: 'Tap a sightseeing zone or a main-quest NPC to warp safely to the open ground in front of it.',
-    maps: 'Scene maps (cross-map warp)',
-    zones: 'Five sightseeing zones',
+    subtitle: 'Warp between the four scene maps and walk straight to any of the eight main-quest villagers.',
+    maps: 'Four scene maps (cross-map warp)',
     levels: 'Eight main quests',
     teleport: 'Warp',
     done: 'Cleared',

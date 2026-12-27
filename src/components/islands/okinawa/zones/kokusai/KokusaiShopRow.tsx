@@ -129,11 +129,11 @@ export function KokusaiShopRow() {
           <boxGeometry args={[1.12, 0.072, 0.18]} />
         </mesh>)}
         {shop.signStyle === 'vertical'
-          ? <VerticalSign text={shop.signJa} color={shop.accent} x={side * (KOKUSAI_SHOP_FRONT_X - 0.06)} z={shop.z + shop.width * 0.34} side={side} />
+          ? <VerticalSign text={shop.signJa} color={shop.accent} x={side * (KOKUSAI_SHOP_FRONT_X - 0.05)} z={shop.z + shop.width * 0.34} side={side} />
           : <ShopWallSign
             text={shop.signJa}
             color={shop.accent}
-            x={side * (KOKUSAI_SHOP_FRONT_X - 0.04)}
+            x={side * (KOKUSAI_SHOP_FRONT_X - 0.05)}
             z={shop.z}
             side={side}
             width={Math.min(shop.width * 0.86, 3.0)}

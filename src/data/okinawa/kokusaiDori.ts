@@ -233,16 +233,11 @@ export interface OkinawaKokusaiStreetSign {
 
 /** 路緣邊的立牌座標：貼著人行道外側緣石，整支牌面朝馬路轉正。 */
 const CURB_WEST = -(KOKUSAI_SIDEWALK_OUTER - 0.42);
-const CURB_EAST = KOKUSAI_SIDEWALK_OUTER - 0.42;
 
-/** 街上立牌全部退到人行道緣石邊，車道與雙黃線保持淨空。 */
+/** 街上的立牌全部退到人行道緣石邊，車道與雙黃線保持淨空。
+ * 商店名稱只留在店面主招牌上，路邊不再重複掛同一間店的第二塊牌子。 */
 export const KOKUSAI_STREET_SIGNS: readonly OkinawaKokusaiStreetSign[] = [
   { x: CURB_WEST, z: KOKUSAI_ARCH.z - 1.0, text: '国際通り', color: '#d9532f', rotation: Math.PI / 2 },
-  { x: CURB_EAST, z: KOKUSAI_ARCADE.z, text: '平和通り', color: '#2f6fb0', rotation: -Math.PI / 2 },
-  { x: CURB_EAST, z: KOKUSAI_ARCADE.z - 1.0, text: '市場本通り', color: '#3f7d54', rotation: -Math.PI / 2 },
-  { x: CURB_WEST, z: 8.2, text: '沖縄そば', color: '#9c3a2c', rotation: Math.PI / 2 },
-  { x: CURB_WEST, z: -3.4, text: '御菓子御殿', color: '#b3402a', rotation: Math.PI / 2 },
-  { x: CURB_EAST, z: 4.6, text: '紅芋タルト', color: '#8e3f7a', rotation: -Math.PI / 2 },
 ];
 
 /** 店面量體中心的世界座標（碰撞箱與 3D 共用）。 */
