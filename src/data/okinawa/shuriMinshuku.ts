@@ -72,4 +72,17 @@ export const SHURI_ENGAWA_BENCHES: readonly ShuriEngawaBenchDef[] = [13.6, 16.0,
 export const SHURI_MINSHUKU_GARDEN = {
   table: { x: SHURI_MINSHUKU.x + 1.0, z: SHURI_MINSHUKU_FRONT_Z + 3.2 },
   tree: { x: SHURI_MINSHUKU.x - 4.4, z: SHURI_MINSHUKU_FRONT_Z + 2.4, scale: 1.25 },
+  /** 南北長椅離桌心的距離、座面高度與座寬（3D 與可坐清冊共用）。 */
+  benchOffset: 0.82,
+  benchSeatTop: 0.35,
+  benchWidth: 1.5,
+} as const;
+
+/** 古民家正前方的無椅背白石凳（緣側石階）：3D 幾何與坐下互動點共用同一組數字。 */
+export const SHURI_MINSHUKU_FRONT_STOOL = {
+  x: SHURI_MINSHUKU.x,
+  z: SHURI_MINSHUKU.z + 4.85,
+  width: 2.4,
+  depth: 0.5,
+  seatTop: SHURI_MINSHUKU.floorY,
 } as const;

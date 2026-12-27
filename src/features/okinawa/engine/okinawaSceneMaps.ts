@@ -220,7 +220,10 @@ export function okinawaSceneDestinationLanding(
   return { mapId, ...spawn };
 }
 
-/** 三座單軌車站外都有瀬長島接駁巴士站牌。 */
+/**
+ * 只有那霸空港與牧志站外有瀬長島接駁巴士站牌。
+ * 首里沒有接駁巴士，想去瀬長島必須先搭ゆいレール到空港或牧志轉乘。
+ */
 export function okinawaSceneShuttleAvailable(stationId: OkinawaRailStationId): boolean {
-  return stationId === 'naha_airport' || stationId === 'makishi' || stationId === 'shuri';
+  return stationId === 'naha_airport' || stationId === 'makishi';
 }

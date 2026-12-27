@@ -140,12 +140,25 @@ export const SENAGA_PLAZA_DECOR_BOXES = [
     width: SENAGA_PLAZA_REST_ISLAND.radius * 2,
     depth: SENAGA_PLAZA_REST_ISLAND.radius * 2,
   },
+  // 涼亭只擋四根立柱與中央木桌，讓玩家能走進涼亭坐上南北長凳。
+  ...([
+    ['west', -1, 'south', -1],
+    ['west', -1, 'north', 1],
+    ['east', 1, 'south', -1],
+    ['east', 1, 'north', 1],
+  ] as const).map(([sideName, side, endName, end]) => ({
+    id: `senaga-pavilion-post-${sideName}-${endName}`,
+    x: SENAGA_PLAZA_PAVILION.x + side * (SENAGA_PLAZA_PAVILION.width / 2 - 0.3),
+    z: SENAGA_PLAZA_PAVILION.z + end * (SENAGA_PLAZA_PAVILION.depth / 2 - 0.3),
+    width: 0.22,
+    depth: 0.22,
+  })),
   {
-    id: 'senaga-pavilion',
+    id: 'senaga-pavilion-table',
     x: SENAGA_PLAZA_PAVILION.x,
     z: SENAGA_PLAZA_PAVILION.z,
-    width: SENAGA_PLAZA_PAVILION.width,
-    depth: SENAGA_PLAZA_PAVILION.depth,
+    width: 1.2,
+    depth: 0.7,
   },
   {
     id: 'senaga-plaza-stage',

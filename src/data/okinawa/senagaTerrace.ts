@@ -133,6 +133,15 @@ export const SENAGA_CLUSTER_UMBRELLAS: readonly { x: number; z: number; y: numbe
   { x: -12.3, z: 2.1, y: senagaLevelY(3) },
 ];
 
+/** 遮陽傘下的木桌座標（3D 與可坐清冊共用）；桌子兩側各一張椅子。 */
+export const SENAGA_CAFE_TABLES: readonly { x: number; z: number; y: number }[] = SENAGA_CLUSTER_UMBRELLAS.map(
+  (umbrella, index) => ({
+    x: umbrella.x + (index % 2 === 0 ? -0.2 : 0.2),
+    z: umbrella.z - 0.45,
+    y: umbrella.y,
+  }),
+);
+
 /** 露台群旁的棕櫚樹（由沙廣場一路種到山頂）。 */
 export const SENAGA_CLUSTER_PALMS: readonly { x: number; z: number; scale: number }[] = [
   { x: -17.4, z: 12.6, scale: 1.05 },

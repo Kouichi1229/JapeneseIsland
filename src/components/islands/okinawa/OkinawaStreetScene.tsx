@@ -196,7 +196,8 @@ export default function OkinawaStreetScene({
     />
     <directionalLight position={[-18, 12, -14]} intensity={0.42} color="#ffd9b0" />
 
-    <FloatingBase radius={rideScenery || map.openIsland ? 23.6 : map.radius + 1.2} />
+    {/* 島底岩盤半徑收在沙圈內緣，頂緣藏在草地／沙地底下，四張地圖都不再露出咖啡色外圍圓環。 */}
+    <FloatingBase radius={rideScenery || map.openIsland ? 23.6 : map.radius + 0.35} />
     {rideScenery ? <OkinawaWorldGround /> : <OkinawaMapGround map={map} />}
     {rideScenery && <OkinawaRailSkyClouds />}
     {/* 只組裝當前地圖的觀光區：其餘區域整張卸載，畫面乾淨、手機效能更好。
