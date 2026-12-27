@@ -1,9 +1,10 @@
 /**
- * 瀬長島接駁巴士（シャトルバス）的站牌、車輛與目的地資料（純資料層）。
+ * 沖繩旅行島接駁巴士（シャトルバス）的站牌、車輛與目的地資料（純資料層）。
  *
- * 巴士停在右側海濱廣場入口的臨海道路邊，可前往牧志駅、那霸空港駅與首里駅；
- * 票價與單軌電車同為 20 金幣，金幣不足時沿用新手免費觀光體驗券。
- * 乘車狀態機、車內鏡頭與落點在 `features/okinawa/engine/okinawaShuttleBus.ts`；
+ * 巴士分別停靠在瀬長島海濱廣場、那霸空港站外車道與牧志國際通入口路邊；
+ * 可互相往返那霸空港、牧志、首里與瀬長島。票價與單軌同為 20 金幣，
+ * 金幣不足時沿用新手免費觀光體驗券。乘車狀態機、車內鏡頭與落點在
+ * `features/okinawa/engine/okinawaShuttleBus.ts`；
  * 本檔不得引入 React、瀏覽器 API 或 Three.js。
  */
 import {
@@ -12,75 +13,181 @@ import {
   type OkinawaRailStationId,
 } from './railStations';
 
-/** 巴士停靠位置：廣場東側臨海道路邊，車頭朝 +z（海側）。 */
-export const OKINAWA_SHUTTLE_BUS_PARK = { x: 8.4, z: 16.4, heading: 0 } as const;
+export type OkinawaShuttleBusMapId = 'naha-airport' | 'makishi-dori' | 'senaga-resort';
+export type OkinawaShuttleBusDestinationId = OkinawaRailStationId | 'senagajima';
 
-/** 車體尺寸（公尺）：含後照鏡的實際碰撞寬度另由 collision 決定。 */
+export interface OkinawaShuttleBusStop {
+  mapId: OkinawaShuttleBusMapId;
+  /** 巴士停靠位置與車頭朝向（heading 0 = 車頭朝 +z）。 */
+  park: { x: number; z: number; heading: number };
+  /** 面向廣場的車門踏板。 */
+  door: { x: number; z: number };
+  /** 靠近車門多近時亮起「搭接駁巴士」提示。 */
+  nearRadius: number;
+  /** 站牌座標與牌面朝向。 */
+  sign: { x: number; z: number; rotation: number; postHeight: number };
+  /** 巴士專用的臨海道路鋪面。 */
+  road: { x: number; z: number; width: number; depth: number };
+  labelJa: string;
+}
+
+/** 車體尺寸（公尺）。 */
 export const OKINAWA_SHUTTLE_BUS_SIZE = {
   width: 2.3,
   length: 4.8,
   height: 2.5,
 } as const;
 
-/** 乘客上車的車門踏板（面向廣場西側）。 */
-export const OKINAWA_SHUTTLE_BUS_DOOR = { x: 6.95, z: 17.3 } as const;
-
-/** 靠近車門多近時亮起「搭接駁巴士」提示。 */
-export const OKINAWA_SHUTTLE_BUS_NEAR_RADIUS = 2.2;
-
-/** 站牌：立在巴士南側路邊，牌面朝廣場。 */
-export const OKINAWA_SHUTTLE_BUS_SIGN = {
-  x: 6.8,
-  z: 18.5,
-  rotation: -Math.PI / 2,
-  postHeight: 2.5,
-} as const;
-
 /** 站牌上的日文名稱（語言學習內容，中英文介面都保留）。 */
 export const OKINAWA_SHUTTLE_BUS_STOP_LABEL_JA = '瀬長島シャトルバス乗り場';
-
 /** 發車前的日文車內廣播（語言學習內容）。 */
 export const OKINAWA_SHUTTLE_BUS_BOARDING_JA = 'ドアが閉まります。シートにお掛けください。';
-
-/** 巴士專用的臨海道路鋪面。 */
-export const OKINAWA_SHUTTLE_BUS_ROAD = {
-  x: 8.5,
-  z: 16.4,
-  width: 2.8,
-  depth: 8.2,
-} as const;
-
 /** 單程票價（金幣），與ゆいレール一致。 */
 export const OKINAWA_SHUTTLE_BUS_FARE_COINS = 20;
 
-/** 三個可搭乘目的地（牧志駅／那霸空港駅／首里駅）。 */
+const SENAGA_STOP: OkinawaShuttleBusStop = {
+  mapId: 'senaga-resort',
+  park: { x: 8.4, z: 16.4, heading: 0 },
+  door: { x: 6.95, z: 17.3 },
+  nearRadius: 2.2,
+  sign: { x: 6.8, z: 18.5, rotation: -Math.PI / 2, postHeight: 2.5 },
+  road: { x: 8.5, z: 16.4, width: 2.8, depth: 8.2 },
+  labelJa: OKINAWA_SHUTTLE_BUS_STOP_LABEL_JA,
+};
+
+/** 那霸空港站外車道旁：航廈前的巴士停靠格。 */
+const NAHA_STOP: OkinawaShuttleBusStop = {
+  mapId: 'naha-airport',
+  park: { x: -5.0, z: 8.0, heading: 0 },
+  door: { x: -6.45, z: 8.9 },
+  nearRadius: 2.2,
+  sign: { x: -6.7, z: 10.2, rotation: Math.PI / 2, postHeight: 2.5 },
+  road: { x: -4.9, z: 8.0, width: 2.8, depth: 8.2 },
+  labelJa: OKINAWA_SHUTTLE_BUS_STOP_LABEL_JA,
+};
+
+/** 牧志國際通入口路邊：紅牌樓旁的臨時停靠格。 */
+const MAKISHI_STOP: OkinawaShuttleBusStop = {
+  mapId: 'makishi-dori',
+  park: { x: -7.0, z: 13.5, heading: 0 },
+  door: { x: -5.55, z: 14.4 },
+  nearRadius: 2.2,
+  sign: { x: -5.55, z: 15.8, rotation: Math.PI / 2, postHeight: 2.5 },
+  road: { x: -7.0, z: 13.5, width: 2.8, depth: 4.4 },
+  labelJa: OKINAWA_SHUTTLE_BUS_STOP_LABEL_JA,
+};
+
+export const OKINAWA_SHUTTLE_BUS_STOPS: readonly OkinawaShuttleBusStop[] = [
+  SENAGA_STOP,
+  NAHA_STOP,
+  MAKISHI_STOP,
+];
+
+export function shuttleBusStopForMap(mapId: string): OkinawaShuttleBusStop | null {
+  return OKINAWA_SHUTTLE_BUS_STOPS.find((stop) => stop.mapId === mapId) ?? null;
+}
+
+/** 瀬長島站牌的既有匯出（相容舊呼叫端）。 */
+export const OKINAWA_SHUTTLE_BUS_PARK = SENAGA_STOP.park;
+export const OKINAWA_SHUTTLE_BUS_DOOR = SENAGA_STOP.door;
+export const OKINAWA_SHUTTLE_BUS_NEAR_RADIUS = SENAGA_STOP.nearRadius;
+export const OKINAWA_SHUTTLE_BUS_SIGN = SENAGA_STOP.sign;
+export const OKINAWA_SHUTTLE_BUS_ROAD = SENAGA_STOP.road;
+
+export interface OkinawaShuttleDestination {
+  id: OkinawaShuttleBusDestinationId;
+  nameJa: string;
+  kana: string;
+  romaji: string;
+  nameZh: string;
+  nameEn: string;
+  accent: string;
+  phraseJa: string;
+  phraseZh: string;
+  phraseEn: string;
+  announcementJa: string;
+  announcementZh: string;
+  announcementEn: string;
+}
+
+const fromStation = (station: OkinawaRailStation): OkinawaShuttleDestination => ({ ...station });
+
+/** 專屬的瀬長島目的地（不在單軌三站之內）。 */
+export const OKINAWA_SENAGAJIMA_DESTINATION: OkinawaShuttleDestination = {
+  id: 'senagajima',
+  nameJa: '瀬長島',
+  kana: 'せながじま',
+  romaji: 'Senagajima',
+  nameZh: '瀬長島',
+  nameEn: 'Senagajima',
+  accent: '#2f9fb5',
+  phraseJa: '瀬長島のシャトルバスに乗りたいです。',
+  phraseZh: '我想搭接駁巴士到瀬長島。',
+  phraseEn: 'I would like to take the shuttle bus to Senagajima.',
+  announcementJa: '次は、終点、瀬長島です。海の見える広場はお降りください。',
+  announcementZh: '下一站是終點瀬長島。想前往海景廣場的旅客請下車。',
+  announcementEn: 'Next stop, the last stop: Senagajima. Passengers for the ocean plaza, please get off here.',
+};
+
+const STATION_DESTINATIONS = OKINAWA_RAIL_STATIONS.map(fromStation);
+const DESTINATION_BY_ID = new Map<OkinawaShuttleBusDestinationId, OkinawaShuttleDestination>([
+  ...STATION_DESTINATIONS.map((destination) => [destination.id, destination] as const),
+  [OKINAWA_SENAGAJIMA_DESTINATION.id, OKINAWA_SENAGAJIMA_DESTINATION],
+]);
+
+/** 瀬長島出發可到三座車站；空港與牧志出發則以瀬長島為第一目的地。 */
+export const OKINAWA_SHUTTLE_BUS_DESTINATIONS_BY_MAP: Record<OkinawaShuttleBusMapId, readonly OkinawaShuttleDestination[]> = {
+  'senaga-resort': ['makishi', 'naha_airport', 'shuri'].map((id) => DESTINATION_BY_ID.get(id as OkinawaRailStationId)!),
+  'naha-airport': [OKINAWA_SENAGAJIMA_DESTINATION, ...STATION_DESTINATIONS.filter((station) => station.id !== 'naha_airport')],
+  'makishi-dori': [OKINAWA_SENAGAJIMA_DESTINATION, ...STATION_DESTINATIONS.filter((station) => station.id !== 'makishi')],
+};
+
+export function shuttleBusDestinationsForMap(mapId: string): readonly OkinawaShuttleDestination[] {
+  return OKINAWA_SHUTTLE_BUS_DESTINATIONS_BY_MAP[mapId as OkinawaShuttleBusMapId] ?? [];
+}
+
+export const OKINAWA_SHUTTLE_BUS_DESTINATIONS = OKINAWA_SHUTTLE_BUS_DESTINATIONS_BY_MAP['senaga-resort'];
+
+/** 三個單軌車站目的地（相容舊測試與舊呼叫端）。 */
 export const OKINAWA_SHUTTLE_BUS_DESTINATION_IDS: readonly OkinawaRailStationId[] = [
   'makishi',
   'naha_airport',
   'shuri',
 ];
 
-export const OKINAWA_SHUTTLE_BUS_DESTINATIONS: readonly OkinawaRailStation[] =
-  OKINAWA_RAIL_STATIONS.filter((station) => OKINAWA_SHUTTLE_BUS_DESTINATION_IDS.includes(station.id));
-
 export function isOkinawaShuttleBusDestination(value: string): value is OkinawaRailStationId {
   return (OKINAWA_SHUTTLE_BUS_DESTINATION_IDS as readonly string[]).includes(value);
 }
 
+export function isOkinawaShuttleBusDestinationForMap(
+  mapId: string,
+  value: string,
+): value is OkinawaShuttleBusDestinationId {
+  return shuttleBusDestinationsForMap(mapId).some((destination) => destination.id === value);
+}
+
 /** 巴士車體與站牌立柱的碰撞箱（引擎與 3D 共用同一組數字）。 */
-export const OKINAWA_SHUTTLE_BUS_OBSTACLE_BOXES = [
-  {
-    id: 'senaga-shuttle-bus',
-    minX: OKINAWA_SHUTTLE_BUS_PARK.x - OKINAWA_SHUTTLE_BUS_SIZE.width / 2 - 0.05,
-    maxX: OKINAWA_SHUTTLE_BUS_PARK.x + OKINAWA_SHUTTLE_BUS_SIZE.width / 2 + 0.05,
-    minZ: OKINAWA_SHUTTLE_BUS_PARK.z - OKINAWA_SHUTTLE_BUS_SIZE.length / 2 - 0.05,
-    maxZ: OKINAWA_SHUTTLE_BUS_PARK.z + OKINAWA_SHUTTLE_BUS_SIZE.length / 2 + 0.05,
-  },
-  {
-    id: 'senaga-shuttle-bus-sign',
-    minX: OKINAWA_SHUTTLE_BUS_SIGN.x - 0.16,
-    maxX: OKINAWA_SHUTTLE_BUS_SIGN.x + 0.16,
-    minZ: OKINAWA_SHUTTLE_BUS_SIGN.z - 0.16,
-    maxZ: OKINAWA_SHUTTLE_BUS_SIGN.z + 0.16,
-  },
-] as const;
+export const OKINAWA_SHUTTLE_BUS_OBSTACLE_BOXES = OKINAWA_SHUTTLE_BUS_STOPS.flatMap((stop) => {
+  const prefix = stop.mapId === 'senaga-resort' ? 'senaga' : stop.mapId === 'naha-airport' ? 'airport' : 'kokusai';
+  return [
+    {
+      id: `${prefix}-shuttle-bus`,
+      minX: stop.park.x - OKINAWA_SHUTTLE_BUS_SIZE.width / 2 - 0.05,
+      maxX: stop.park.x + OKINAWA_SHUTTLE_BUS_SIZE.width / 2 + 0.05,
+      minZ: stop.park.z - OKINAWA_SHUTTLE_BUS_SIZE.length / 2 - 0.05,
+      maxZ: stop.park.z + OKINAWA_SHUTTLE_BUS_SIZE.length / 2 + 0.05,
+    },
+    {
+      id: `${prefix}-shuttle-bus-sign`,
+      minX: stop.sign.x - 0.16,
+      maxX: stop.sign.x + 0.16,
+      minZ: stop.sign.z - 0.16,
+      maxZ: stop.sign.z + 0.16,
+    },
+  ];
+});
+
+
+/** 只有瀬長島站牌放進全域碰撞箱；空港與牧志的站牌由分區地圖自行組裝。 */
+export const OKINAWA_SENAGA_SHUTTLE_BUS_OBSTACLE_BOXES = OKINAWA_SHUTTLE_BUS_OBSTACLE_BOXES
+  .filter((box) => box.id.startsWith('senaga-'));

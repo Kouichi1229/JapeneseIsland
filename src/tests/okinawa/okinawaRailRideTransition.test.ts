@@ -50,11 +50,11 @@ describe('ゆいレール 乘車過場狀態機', () => {
     state = advanceRailTransition(state, 0.2);
     assert.equal(state.phase, 'boarding');
 
-    state = advanceRailTransition(state, 1.1);
+    state = advanceRailTransition(state, 1.4);
     assert.equal(state.phase, 'riding');
     assert.ok(state.progress > 0 && state.progress < 1);
 
-    state = advanceRailTransition(state, 4);
+    state = advanceRailTransition(state, 8.2);
     assert.equal(state.phase, 'arriving');
     assert.ok(state.elapsed >= OKINAWA_RAIL_ARRIVING_SECONDS);
     assert.equal(isRailTransitionComplete(state), false);

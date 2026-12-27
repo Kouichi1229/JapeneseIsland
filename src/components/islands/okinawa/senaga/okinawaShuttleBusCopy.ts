@@ -7,12 +7,17 @@ export interface OkinawaShuttleBusCopy {
   prompt: string;
   stopLabel: string;
   panelTitle: string;
+  panelSub: string;
   fareLabel: string;
+  fare: string;
+  freePass: string;
   fareCoins: (coins: number) => string;
   coinsLabel: (coins: number) => string;
   buy: string;
   close: string;
   boarding: string;
+  cruise: string;
+  arriving: string;
   rideBadge: string;
   skip: string;
   phraseLabel: string;
@@ -26,12 +31,17 @@ const zh: OkinawaShuttleBusCopy = {
   prompt: '搭接駁巴士',
   stopLabel: '乘車處',
   panelTitle: '瀬長島接駁巴士 目的地',
+  panelSub: '選擇目的地，巴士會直接送你到站牌旁。',
   fareLabel: '票價',
+  fare: '票價 {n} 金幣',
+  freePass: '金幣不足，將使用新手免費觀光體驗券免費搭乘。',
   fareCoins: (coins) => `${coins} 金幣`,
   coinsLabel: (coins) => `旅行金幣 ${coins}`,
   buy: '上車出發',
   close: '關閉目的地',
   boarding: '車門即將關閉，請小心月台間隙，坐穩後出發囉。',
+  cruise: '沿著海岸公路前行，窗外是流動的沖繩海景。',
+  arriving: '即將到站，請準備下車。',
   rideBadge: '接駁巴士車內廣播',
   skip: '略過動畫',
   phraseLabel: '上車實用句型',
@@ -45,12 +55,17 @@ const en: OkinawaShuttleBusCopy = {
   prompt: 'Board the shuttle bus',
   stopLabel: 'Bus stop',
   panelTitle: 'Senagajima Shuttle Bus destinations',
+  panelSub: 'Choose a destination and the bus will drop you right by the stop.',
   fareLabel: 'Fare',
+  fare: 'Fare: {n} coins',
+  freePass: 'Not enough coins. The beginner free sightseeing pass will be used for a free ride.',
   fareCoins: (coins) => `${coins} coins`,
   coinsLabel: (coins) => `Travel coins ${coins}`,
   buy: 'Board and depart',
   close: 'Close destinations',
   boarding: 'The doors are closing. Please mind the gap and take your seat.',
+  cruise: 'The bus follows the coastal road while Okinawan scenery rolls past the windows.',
+  arriving: 'Arriving soon. Please get ready to step off.',
   rideBadge: 'Shuttle bus announcement',
   skip: 'Skip the ride',
   phraseLabel: 'Useful boarding phrase',

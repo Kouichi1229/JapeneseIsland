@@ -24,7 +24,7 @@ export const OKINAWA_STONE_BENCH_SEAT_TOP = 0.46;
 
 /** 中央噴水池外圍的石砌長椅：座面貼著花圃矮牆，面向外側廣場（南側留給花圃分隔帶）。 */
 const FOUNTAIN_SEAT_RADIUS = SENAGA_PLAZA_REST_ISLAND.radius + 0.3;
-const FOUNTAIN_SEAT_ANGLES = [0, Math.PI / 2, -Math.PI / 2] as const;
+const FOUNTAIN_SEAT_ANGLES = [0, Math.PI / 3, -Math.PI / 3, (2 * Math.PI) / 3, (-2 * Math.PI) / 3] as const;
 
 export const SENAGA_FOUNTAIN_STONE_BENCHES: readonly OkinawaStoneBenchDef[] = FOUNTAIN_SEAT_ANGLES.map(
   (angle, index) => ({

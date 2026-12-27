@@ -124,7 +124,7 @@ describe('分區尺度擴建與 NPC 分散配置', () => {
     const anchors: Record<string, [number, number]> = {
       customs: [-3.0, 16.5],
       'yui-rail': [6.0, 13.0],
-      minshuku: [13.9, -8.0],
+      minshuku: [16.5, 8.5],
       restaurant: [-5.0, 8.6],
       shopping: [5.0, 3.6],
       directions: [5.6, -12.4],

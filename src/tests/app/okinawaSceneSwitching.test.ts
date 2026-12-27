@@ -60,7 +60,7 @@ describe('沖繩分區地圖切換與操作手感分層守則', () => {
   it('頁面用分區地圖狀態機換圖，並支援接駁與雷達跨圖傳送', () => {
     const page = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/OkinawaIslandPage.tsx'), 'utf8'));
     assert.ok(/switchMap/.test(page) && /useOkinawaSceneTravel/.test(page));
-    assert.ok(/okinawaSceneShuttleAvailable/.test(page), '接駁巴士只能在牧志／首里站提供');
+    assert.ok(/okinawaSceneShuttleAvailable/.test(page), '接駁巴士站牌由所在分區判斷');
     const radar = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/OkinawaGuideRadar.tsx'), 'utf8'));
     assert.ok(/OKINAWA_RADAR_MAP_ENTRIES/.test(radar) && /onSelectMap/.test(radar), '導覽雷達必須支援跨地圖傳送');
     assert.equal(EMOJI_PATTERN.test(radar), false, '導覽雷達不可使用 emoji');

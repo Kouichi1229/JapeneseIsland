@@ -1,18 +1,21 @@
 /**
- * 瀬長島接駁巴士乘車狀態機與車內鏡頭（純計算）。
+ * 接駁巴士乘車狀態機與車內鏡頭（純計算）。
  *
  * 5.5 秒完整節奏：關門發車 1.0 秒 → 海岸公路巡航 3.3 秒 → 減速進站 1.2 秒。
  * 車內主觀鏡頭、車身晃動與目的地落點都讀同一條時間軸，字幕與 3D 內裝永遠同步。
+ * 巴士可從瀬長島、那霸空港與牧志國際通的站牌發車，彼此往返。
  * 本檔禁止引入 three／React／瀏覽器 API。
  */
 import type { OkinawaRailStationId } from '../../../data/okinawa/railStations';
 import {
-  OKINAWA_SHUTTLE_BUS_DOOR,
-  OKINAWA_SHUTTLE_BUS_NEAR_RADIUS,
-  OKINAWA_SHUTTLE_BUS_PARK,
+  shuttleBusStopForMap,
+  type OkinawaShuttleBusDestinationId,
 } from '../../../data/okinawa/shuttleBus';
 import { purchaseOkinawaRailTicket, type OkinawaRailTicketResult } from './okinawaRailTicket';
-import { okinawaSceneDestinationLanding } from './okinawaSceneMaps';
+import {
+  okinawaSceneDestinationLanding,
+  type OkinawaSceneMapId,
+} from './okinawaSceneMaps';
 
 /** 整段車內乘車演出長度。 */
 export const OKINAWA_SHUTTLE_BUS_SECONDS = 5.5;
@@ -28,29 +31,32 @@ export type OkinawaShuttleBusStage = 'boarding' | 'cruise' | 'arriving';
 
 export interface OkinawaShuttleBusRideState {
   phase: OkinawaShuttleBusPhase;
-  destination: OkinawaRailStationId | null;
+  destination: OkinawaShuttleBusDestinationId | null;
+  /** 發車站牌所在的地圖；車內鏡頭以該站牌座標為原點。 */
+  fromMapId: OkinawaSceneMapId | null;
   elapsed: number;
   /** 0 → 1 的行進比例。 */
   progress: number;
 }
 
 export function createShuttleBusIdle(): OkinawaShuttleBusRideState {
-  return { phase: 'idle', destination: null, elapsed: 0, progress: 0 };
+  return { phase: 'idle', destination: null, fromMapId: null, elapsed: 0, progress: 0 };
 }
 
 /** 打開目的地面板，等待玩家選站。 */
 export function beginShuttleBusSelection(
   state: OkinawaShuttleBusRideState,
 ): OkinawaShuttleBusRideState {
-  return { phase: 'selecting', destination: state.destination, elapsed: 0, progress: 0 };
+  return { ...state, phase: 'selecting', elapsed: 0, progress: 0 };
 }
 
 /** 確認目的地：關門、發車。 */
 export function confirmShuttleBusBoarding(
   state: OkinawaShuttleBusRideState,
-  destination: OkinawaRailStationId,
+  destination: OkinawaShuttleBusDestinationId,
+  fromMapId: OkinawaSceneMapId = 'senaga-resort',
 ): OkinawaShuttleBusRideState {
-  return { phase: 'boarding', destination, elapsed: 0, progress: 0 };
+  return { phase: 'boarding', destination, fromMapId, elapsed: 0, progress: 0 };
 }
 
 function smoothstep(value: number): number {
@@ -104,16 +110,25 @@ export function shuttleBusStageAt(state: OkinawaShuttleBusRideState): OkinawaShu
   return 'cruise';
 }
 
-/** 到站落點：沿用引擎已驗證的車站月台出口。 */
+/** 到站落點：瀬長島回度假區，單軌三站則回各自的月台出口。 */
 export function shuttleBusLanding(state: OkinawaShuttleBusRideState) {
   if (!state.destination || !isShuttleBusRideComplete(state)) return null;
+  if (state.destination === 'senagajima') {
+    return okinawaSceneDestinationLanding({ kind: 'resort' });
+  }
   return okinawaSceneDestinationLanding({ kind: 'station', stationId: state.destination });
 }
 
-/** 巴士是否停在站牌旁：玩家在車門前才會亮起搭乘提示。 */
+/** 巴士是否停在瀬長島站牌旁（相容舊呼叫端）。 */
 export function isNearOkinawaShuttleBus(x: number, z: number): boolean {
-  return Math.hypot(x - OKINAWA_SHUTTLE_BUS_DOOR.x, z - OKINAWA_SHUTTLE_BUS_DOOR.z)
-    <= OKINAWA_SHUTTLE_BUS_NEAR_RADIUS;
+  return isNearOkinawaShuttleBusOnMap('senaga-resort', x, z);
+}
+
+/** 依地圖判斷玩家是否站在該地圖的巴士車門旁。 */
+export function isNearOkinawaShuttleBusOnMap(mapId: string, x: number, z: number): boolean {
+  const stop = shuttleBusStopForMap(mapId);
+  if (!stop) return false;
+  return Math.hypot(x - stop.door.x, z - stop.door.z) <= stop.nearRadius;
 }
 
 /** 車身晃動：起步與進站歸零，巡航時最明顯（Y 上下、Z 輕微側傾）。 */
@@ -144,16 +159,18 @@ export function shuttleBusInteriorCameraPose(
   state: OkinawaShuttleBusRideState,
 ): OkinawaShuttleBusCameraPose | null {
   if (state.phase === 'idle' || state.phase === 'selecting') return null;
+  const stop = shuttleBusStopForMap(state.fromMapId ?? 'senaga-resort');
+  if (!stop) return null;
   const sway = shuttleBusSway(state);
-  const heading = OKINAWA_SHUTTLE_BUS_PARK.heading;
+  const heading = stop.park.heading;
   const forwardX = Math.sin(heading);
   const forwardZ = Math.cos(heading);
   const rightX = Math.cos(heading);
   const rightZ = -Math.sin(heading);
   const toWorld = (localX: number, localY: number, localZ: number) => ({
-    x: OKINAWA_SHUTTLE_BUS_PARK.x + rightX * localX + forwardX * localZ,
+    x: stop.park.x + rightX * localX + forwardX * localZ,
     y: localY + sway.y,
-    z: OKINAWA_SHUTTLE_BUS_PARK.z + rightZ * localX + forwardZ * localZ,
+    z: stop.park.z + rightZ * localX + forwardZ * localZ,
   });
   const camera = toWorld(CAMERA_LOCAL.x, CAMERA_LOCAL.y, CAMERA_LOCAL.z);
   const look = toWorld(LOOK_LOCAL.x, LOOK_LOCAL.y, LOOK_LOCAL.z);
@@ -163,4 +180,11 @@ export function shuttleBusInteriorCameraPose(
 /** 接駁巴士票價：與單軌同價，金幣不足自動啟用新手免費觀光體驗券。 */
 export function purchaseOkinawaShuttleBusTicket(coins: number): OkinawaRailTicketResult {
   return purchaseOkinawaRailTicket(coins);
+}
+
+/** 目的地是否為單軌車站（給頁面決定落點型別）。 */
+export function isShuttleBusRailDestination(
+  destination: OkinawaShuttleBusDestinationId,
+): destination is OkinawaRailStationId {
+  return destination !== 'senagajima';
 }

@@ -84,7 +84,7 @@ export const OKINAWA_RADAR_MAP_ENTRIES: readonly OkinawaRadarMapEntry[] = OKINAW
 export const OKINAWA_NPC_TELEPORTS: Record<OkinawaLevelId, OkinawaTeleportTarget> = {
   customs: { x: -1.0, z: 15.0, yaw: Math.atan2(-1.2, -0.4) },
   'yui-rail': { x: 6.0, z: 13.0, yaw: Math.atan2(2.4, -0.4) },
-  minshuku: { x: 11.6, z: -7.6, yaw: Math.PI },
+  minshuku: { x: 17.8, z: 12.6, yaw: Math.PI },
   restaurant: { x: -3.5, z: 7.4, yaw: 0 },
   shopping: { x: 3.6, z: 3.0, yaw: 0 },
   directions: { x: 9.0, z: -11.6, yaw: Math.PI },

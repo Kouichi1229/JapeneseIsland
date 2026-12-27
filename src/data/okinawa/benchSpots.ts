@@ -13,8 +13,9 @@ import {
   TAKETOMI_BEACH_STONE_BENCHES,
   type OkinawaStoneBenchDef,
 } from './stoneBenches';
+import { SHURI_ENGAWA_BENCHES } from './shuriMinshuku';
 
-export type OkinawaBenchKind = 'seaside' | 'rest' | 'sidewalk' | 'platform' | 'stone';
+export type OkinawaBenchKind = 'seaside' | 'rest' | 'sidewalk' | 'platform' | 'stone' | 'engawa';
 
 function fromStoneBench(bench: OkinawaStoneBenchDef): OkinawaBenchSpot {
   return {
@@ -70,6 +71,17 @@ export const OKINAWA_STATIC_BENCH_SPOTS: readonly OkinawaBenchSpot[] = [
   })),
   ...SENAGA_FOUNTAIN_STONE_BENCHES.map(fromStoneBench),
   ...TAKETOMI_BEACH_STONE_BENCHES.map(fromStoneBench),
+  ...SHURI_ENGAWA_BENCHES.map((bench) => ({
+    id: bench.id,
+    zoneId: bench.zoneId,
+    kind: 'engawa' as const,
+    x: bench.x,
+    z: bench.z,
+    rotation: bench.rotation,
+    baseY: 0,
+    seatTop: bench.seatTop,
+    width: bench.width,
+  })),
   {
     id: 'kokusai-bench-west',
     zoneId: 'kokusai-dori',

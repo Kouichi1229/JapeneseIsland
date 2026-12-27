@@ -202,15 +202,32 @@ export default function OkinawaStreetScene({
     {/* 只組裝當前地圖的觀光區：其餘區域整張卸載，畫面乾淨、手機效能更好。
         乘車期間例外：沿線五區全部上場，讓窗外風景連續流動。 */}
     {zoneIds.map((zoneId) => {
-      const Zone = ZONE_COMPONENTS[zoneId];
-      return zoneId === 'senagajima'
-        ? <SenagajimaZone
+      if (zoneId === 'senagajima') {
+        return <SenagajimaZone
           key={zoneId}
           onSelectShavedIce={onSelectShavedIce}
           shuttleRide={shuttleRide}
           onSelectShuttleBus={onSelectShuttleBus}
-        />
-        : <Zone key={zoneId} />;
+        />;
+      }
+      if (zoneId === 'naha-airport') {
+        return <NahaAirportZone
+          key={zoneId}
+          mapId={mapId}
+          shuttleRide={shuttleRide}
+          onSelectShuttleBus={onSelectShuttleBus}
+        />;
+      }
+      if (zoneId === 'kokusai-dori') {
+        return <KokusaiDoriZone
+          key={zoneId}
+          mapId={mapId}
+          shuttleRide={shuttleRide}
+          onSelectShuttleBus={onSelectShuttleBus}
+        />;
+      }
+      const Zone = ZONE_COMPONENTS[zoneId];
+      return <Zone key={zoneId} />;
     })}
     <OkinawaRailSystem
       ride={railRide}

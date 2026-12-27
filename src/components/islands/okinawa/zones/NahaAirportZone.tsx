@@ -6,6 +6,8 @@ import { CustomsBooth, SignBoard } from '../okinawaStreetModels';
 import { NAHA_AIRPORT_PROPS } from '../../../../data/okinawa/worldProps';
 import { OKINAWA_MATS as M } from './okinawaPalette';
 import { Billboard } from './okinawaBillboard';
+import { SenagaShuttleBusStop } from '../senaga/SenagaShuttleBus';
+import type { OkinawaShuttleBusRideRequest } from '../../../../features/okinawa/hooks/useOkinawaShuttleBus';
 
 function BusStop({ x, z }: { x: number; z: number }) {
   return <group position={[x, 0, z]}>
@@ -54,7 +56,15 @@ function DepartureWing() {
 }
 
 /** 那霸空港：入境航廈、出境附屬航廈、巴士站與扶桑花叢（高架單軌月台由 `rail/` 的車站模組組裝）。 */
-export function NahaAirportZone() {
+export function NahaAirportZone({
+  mapId,
+  shuttleRide = null,
+  onSelectShuttleBus,
+}: {
+  mapId: string;
+  shuttleRide?: OkinawaShuttleBusRideRequest | null;
+  onSelectShuttleBus?: () => void;
+}) {
   const props = NAHA_AIRPORT_PROPS;
   return <group>
     <group position={[props.terminal.x, 0, props.terminal.z]} rotation={[0, props.terminal.rotation, 0]} scale={props.terminal.scale}>
@@ -64,6 +74,7 @@ export function NahaAirportZone() {
 
     <CustomsBooth position={[props.customsBooth.x, 0, props.customsBooth.z]} />
     <BusStop x={props.busStop.x} z={props.busStop.z} />
+    <SenagaShuttleBusStop mapId={mapId} ride={shuttleRide} onSelect={onSelectShuttleBus} />
 
     {props.hibiscus.map(({ x, z }, index) => <Hibiscus key={`naha-hibiscus-${x}`} position={[x, 0, z]} scale={0.9 + index * 0.06} />)}
     {props.palms.map(({ x, z }) => <PalmTree key={`naha-palm-${x}`} position={[x, 0, z]} scale={1.05} />)}

@@ -202,7 +202,7 @@ describe('瀬長島接駁巴士：目的地、票價與 5.5 秒車內動畫', ()
 
   it('車內字幕英文模式使用英文到站詞，英文分支不含中文翻譯欄位', () => {
     const overlay = read('src/components/islands/okinawa/senaga/SenagaShuttleBusOverlay.tsx');
-    assert.match(overlay, /locale === 'en' \? station\.announcementEn : station\.announcementZh/);
+    assert.match(overlay, /locale === 'zh-TW' \? destination\.announcementZh : destination\.announcementEn/);
     assert.match(overlay, /copy\.skip/);
   });
 });

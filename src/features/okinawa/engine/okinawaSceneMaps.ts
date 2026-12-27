@@ -14,6 +14,7 @@ import {
 } from '../../../data/okinawa/railStations';
 import { OKINAWA_CASUAL_NPCS } from '../../../data/okinawa/travelCasualChats';
 import { OKINAWA_OBSTACLE_BOXES, type OkinawaObstacleBox } from '../../../data/okinawa/worldProps';
+import { OKINAWA_SHUTTLE_BUS_OBSTACLE_BOXES } from '../../../data/okinawa/shuttleBus';
 import type { WalkSurface } from '../../world/engine/walkSurface';
 import {
   isOkinawaBlocked,
@@ -110,7 +111,11 @@ export function okinawaSceneMap(mapId: OkinawaSceneMapId): OkinawaSceneMap {
 export function okinawaSceneObstacleBoxes(mapId: OkinawaSceneMapId): OkinawaObstacleBox[] {
   const prefixes = MAP_OBSTACLE_PREFIX[mapId];
   const props = OKINAWA_OBSTACLE_BOXES.filter((box) => prefixes.some((prefix) => box.id.startsWith(prefix)));
-  return props;
+  const known = new Set(props.map((box) => box.id));
+  const bus = OKINAWA_SHUTTLE_BUS_OBSTACLE_BOXES.filter((box) => (
+    prefixes.some((prefix) => box.id.startsWith(prefix)) && !known.has(box.id)
+  ));
+  return [...props, ...bus];
 }
 
 export function isOkinawaSceneBlocked(
@@ -215,7 +220,7 @@ export function okinawaSceneDestinationLanding(
   return { mapId, ...spawn };
 }
 
-/** 接駁巴士只在牧志與首里兩站發車（那霸空港直接飛回不行）。 */
+/** 三座單軌車站外都有瀬長島接駁巴士站牌。 */
 export function okinawaSceneShuttleAvailable(stationId: OkinawaRailStationId): boolean {
-  return stationId === 'makishi' || stationId === 'shuri';
+  return stationId === 'naha_airport' || stationId === 'makishi' || stationId === 'shuri';
 }

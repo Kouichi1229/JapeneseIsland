@@ -60,6 +60,7 @@ import SenagaShavedIceLayer from './senaga/SenagaShavedIceLayer';
 import SenagaShuttleBusFeature from './senaga/SenagaShuttleBusFeature';
 import { OKINAWA_PLAYER_TRACKER } from './okinawaPlayerTracker';
 import type { OkinawaShuttleBusRideRequest } from '../../../features/okinawa/hooks/useOkinawaShuttleBus';
+import type { OkinawaShuttleBusDestinationId } from '../../../data/okinawa/shuttleBus';
 import {
   OKINAWA_GRANDMA_ACHIEVEMENT_ID,
   type OkinawaEasterEggId,
@@ -138,9 +139,16 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   };
   const rail = useOkinawaYuiRail(handleRailArrive);
 
-  /** 搭接駁巴士到站：切到目標車站地圖，角色出現在巴士站／月台旁。 */
-  const handleShuttleArrive = (stationId: OkinawaRailStationId) => {
-    switchMap(sceneMapForStation(stationId)); teleportTo(railStationLandingPoint(stationId)); setActiveLevelId(null);
+  /** 搭接駁巴士到站：瀬長島回度假區，單軌三站則切到該站地圖並落在出口旁。 */
+  const handleShuttleArrive = (destination: OkinawaShuttleBusDestinationId) => {
+    if (destination === 'senagajima') {
+      switchMap('senaga-resort');
+      teleportTo(okinawaSceneMapSpawn('senaga-resort'));
+    } else {
+      switchMap(sceneMapForStation(destination));
+      teleportTo(railStationLandingPoint(destination));
+    }
+    setActiveLevelId(null);
   };
 
   /** 購票上車：20 金幣；不足額自動改用新手免費觀光體驗券（不扣款）。 */
