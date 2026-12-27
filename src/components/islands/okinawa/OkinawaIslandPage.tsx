@@ -23,6 +23,16 @@ import FollowAlongPanel from './FollowAlongPanel';
 import SouvenirRewardModal from './SouvenirRewardModal';
 import OkinawaSouvenirBook from './OkinawaSouvenirBook';
 import OkinawaGuideRadar, { OkinawaCompassIcon } from './OkinawaGuideRadar';
+import OkinawaRailMapPanel from './rail/OkinawaRailMapPanel';
+import OkinawaRailRideOverlay from './rail/OkinawaRailRideOverlay';
+import { MonorailIcon } from './rail/okinawaRailIcons';
+import { getOkinawaRailCopy } from './rail/okinawaRailCopy';
+import {
+  OKINAWA_RAIL_STATION_BY_ID,
+  type OkinawaRailStationId,
+} from '../../../data/okinawa/railStations';
+import { railStationLandingPoint } from '../../../features/okinawa/engine/okinawaYuiRailPlatform';
+import { useOkinawaYuiRail } from '../../../features/okinawa/hooks/useOkinawaYuiRail';
 import type { OkinawaTeleportRequest } from './okinawaPlayerRig';
 import { OKINAWA_ZONE_TELEPORT_BY_ID } from '../../../features/okinawa/engine/okinawaRadarTargets';
 import type { OkinawaTourZoneId } from '../../../data/okinawa/tourZones';
@@ -70,6 +80,7 @@ function UnderConstruction({ onUnlock, locale }: { onUnlock: (code: string) => b
 export default function OkinawaIslandPage({ island }: { island: Island }) {
   const { locale } = useI18n();
   const copy = getOkinawaCopy(locale);
+  const railCopy = getOkinawaRailCopy(locale);
   const { progress, markGrammar, addCoins } = useProgress();
   const { state, ready, unlockAdmin, completeLevel, equipHandProp } = useOkinawaProgress();
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
@@ -82,6 +93,20 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   const [radarOpen, setRadarOpen] = useState(false);
   const [teleportRequest, setTeleportRequest] = useState<OkinawaTeleportRequest>(null);
   const teleportNonce = useRef(0);
+  const [railNear, setRailNear] = useState<OkinawaRailStationId | null>(null);
+  const [railPanelOpen, setRailPanelOpen] = useState(false);
+  const [railHint, setRailHint] = useState<OkinawaRailStationId | null>(null);
+
+  /** 到站下車：列車停穩後把玩家放回目標站月台出口的無碰撞空地。 */
+  const handleRailArrive = (stationId: OkinawaRailStationId) => {
+    const landing = railStationLandingPoint(stationId);
+    teleportNonce.current += 1;
+    setTeleportRequest({ x: landing.x, z: landing.z, yaw: landing.yaw, nonce: teleportNonce.current });
+    setRailPanelOpen(false);
+    if (!state.completedLevelIds.includes('yui-rail')) setRailHint(stationId);
+  };
+  const rail = useOkinawaYuiRail(handleRailArrive);
+  const railRideDestination = rail.ride ? OKINAWA_RAIL_STATION_BY_ID.get(rail.ride.to) ?? null : null;
 
   const appearance = progress.appearance ?? DEFAULT_APPEARANCE;
   const handProp: OkinawaHandPropId | null = state.equippedHandProp || null;
@@ -137,6 +162,9 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
         focusRequest={focusRequest}
         teleportRequest={teleportRequest}
         locale={locale}
+        railRide={rail.ride}
+        railParkedStation={rail.parked}
+        onNearRailChange={(id) => setRailNear(id as OkinawaRailStationId | null)}
         paused={Boolean(reward)}
       />
     </section>
@@ -191,11 +219,17 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
     </div>
 
     <div className="okinawa-hud-bottom">
-      {nearLevelId
-        ? <button type="button" className="okinawa-talk-btn" onClick={() => goToLevel(nearLevelId as OkinawaLevelId)}>
-          💬 {copy.levels.talk}
-        </button>
-        : <p className="okinawa-move-hint">{copy.hud.moveHint}</p>}
+      {rail.ride
+        ? null
+        : railNear
+          ? <button type="button" className="okinawa-talk-btn okinawa-rail-entry" onClick={() => setRailPanelOpen(true)}>
+            <MonorailIcon size={17} /> {railCopy.prompt}
+          </button>
+          : nearLevelId
+            ? <button type="button" className="okinawa-talk-btn" onClick={() => goToLevel(nearLevelId as OkinawaLevelId)}>
+              💬 {copy.levels.talk}
+            </button>
+            : <p className="okinawa-move-hint">{copy.hud.moveHint}</p>}
     </div>
 
     <p className="okinawa-footer-credit">{copy.hud.voiceCredit}</p>
@@ -219,6 +253,35 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
       onStore={() => setRewardId(null)}
       onClose={() => setRewardId(null)}
     />}
+
+    {railPanelOpen && railNear && <OkinawaRailMapPanel
+      locale={locale}
+      current={railNear}
+      onBuy={(to) => {
+        setRailPanelOpen(false);
+        setActiveLevelId(null);
+        rail.start(railNear, to);
+      }}
+      onClose={() => setRailPanelOpen(false)}
+    />}
+
+    {rail.ride && railRideDestination && <OkinawaRailRideOverlay
+      locale={locale}
+      destination={railRideDestination}
+      phase={rail.phase === 'idle' ? 'riding' : rail.phase}
+      progress={rail.progress}
+      onSkip={rail.skip}
+    />}
+
+    {railHint && <div className="okinawa-rail-hint" role="status">
+      <p className="okinawa-rail-hint-text">{railCopy.levelHint}</p>
+      <div className="okinawa-rail-hint-actions">
+        <button type="button" className="okinawa-primary" onClick={() => { setRailHint(null); goToLevel('yui-rail'); }}>
+          {railCopy.goAttendant}
+        </button>
+        <button type="button" className="okinawa-chip" onClick={() => setRailHint(null)}>{railCopy.dismiss}</button>
+      </div>
+    </div>}
 
     {bookOpen && <OkinawaSouvenirBook
       locale={locale}

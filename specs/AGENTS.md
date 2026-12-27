@@ -54,7 +54,8 @@ AGENTS.md — JapeneseIsland（太陽島ポカポカ）開發與架構規範
         • 世界佈局與地形純計算：`features/okinawa/engine/okinawaWorldLayout.ts`（五區中心、首里丘陵、跨海木橋、露台落點）、`okinawaWalkSurface.ts`（`heightAt`／`resolve`／露台座標換算）、`okinawaCoast.ts`（海岸扇區與護欄缺口）、`okinawaFollowCamera.ts`（跟隨相機掩蔽收鏡）、`okinawaRadarTargets.ts`（導覽雷達傳送點與安全驗證）。以上一律純 TS，禁止 three／React。
         • 純資料：`data/okinawa/tourZones.ts`（五區文案）、`data/okinawa/worldProps.ts`（道具座標與碰撞箱，引擎直接共用）。舊呼叫端需要的 `data/okinawaRoute.ts`／`okinawaSceneLayout.ts` 保留原匯出形狀。
         • 3D 場景：`components/islands/okinawa/zones/` 依區域拆成 `NahaAirportZone`、`KokusaiDoriZone`、`ShuriStreetZone`、`SenagajimaZone`、`TaketomiBeachZone`，共用 `okinawaPalette.ts`（`markSharedMaterials` 標記的單例材質）與 `OkinawaStreetScene.tsx` 組裝；跟隨相機在 `okinawaPlayerRig.tsx`，導覽雷達在 `OkinawaGuideRadar.tsx`。
-        • 守門測試：`src/tests/okinawa/okinawaWalkSurface.test.ts`（階梯／緩坡／木橋高度與碰撞）、`okinawaGuideRadar.test.ts`（傳送點皆為無碰撞空地）、`src/tests/app/okinawaSandboxLayering.test.ts`（≤400 行與分層）。
+        • ゆいレール 乘車系統（PRD v2.0 PR B）：純資料 `data/okinawa/railStations.ts`（三站站名／假名／票價／句型／車內廣播／軌道控制點）；純計算 `features/okinawa/engine/okinawaYuiRailLayout.ts`（月台 2m、8 階梯、樑高）、`okinawaYuiRailPath.ts`（centripetal Catmull-Rom 弧長插值＋進站降樑）、`okinawaYuiRailPlatform.ts`（月台／階梯高度、登車點、到站落地點）、`okinawaYuiRailRide.ts`（3.5 秒乘車狀態機與列車座標）；UI 在 `components/islands/okinawa/rail/`（導軌、月台、紅白列車、路線圖彈窗、車內廣播條、SVG 圖標、文案）。`okinawaWalkSurface.ts` 以 `railPlatformHeightAt` 疊上月台高度，階梯是唯一上車路徑，月台側面靠高低差自動形成護欄。
+        • 守門測試：`src/tests/okinawa/okinawaWalkSurface.test.ts`（階梯／緩坡／木橋高度與碰撞）、`okinawaGuideRadar.test.ts`（傳送點皆為無碰撞空地）、`okinawaYuiRail.test.ts`（三站資料、軌道插值、乘車狀態機、月台與到站落地安全）、`src/tests/app/okinawaSandboxLayering.test.ts`（≤400 行與分層）。
 
 3. Three.js / React Three Fiber 效能與資源安全：
 	• 拆分或新增 3D 場景時，必須確保 dispose() 正確釋放動態建立的幾何與材質，同時嚴禁誤釋放模組層級的共用材質（如 WORLD_SHARED_MATERIALS）。

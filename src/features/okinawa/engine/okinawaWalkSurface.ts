@@ -1,10 +1,11 @@
 /**
  * 沖繩旅行島五大觀光沙盒區的地形高度與碰撞（純計算）。
  *
- * 可站立高度由三塊立體地形組成：
+ * 可站立高度由四塊立體地形組成：
  * 1. 瀨長島・展望海角的純白階梯露台（逐階台階＋頂端平台）。
  * 2. 首里古街的石疊緩坡丘陵（南坡上升、平台、北坡下降）。
  * 3. 竹富島跨海弧形木橋（中段抬高的弧線）。
+ * 4. ゆいレール三座高架月台（2m 踏面＋8 階登車階梯，見 `okinawaYuiRailPlatform`）。
  *
  * 可走邊界是「主島圓盤 ∪ 星砂沙洲 ∪ 跨海木橋」，建築外牆與露台側面另有碰撞箱；
  * 本檔禁止引入 three／React／瀏覽器 API。
@@ -18,6 +19,7 @@ import {
   OKINAWA_TAKETOMI_ISLET,
   OKINAWA_TERRACE_ZONE,
 } from './okinawaWorldLayout';
+import { railPlatformHeightAt } from './okinawaYuiRailPlatform';
 
 export { OKINAWA_SANDBOX_RADIUS, OKINAWA_SHURI_HILL, OKINAWA_TAKETOMI_BRIDGE, OKINAWA_TAKETOMI_ISLET, OKINAWA_TERRACE_ZONE };
 
@@ -142,6 +144,7 @@ export function okinawaHeightAt(x: number, z: number): number {
     senagaZoneHeightAt(x, z),
     shuriHillHeightAt(x, z),
     taketomiBridgeHeightAt(x, z),
+    railPlatformHeightAt(x, z),
   );
 }
 

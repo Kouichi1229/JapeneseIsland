@@ -41,7 +41,6 @@ export function obstacleBox(
 }
 
 const NAHA_TERMINAL = { x: 8.6, z: 17.4 };
-const NAHA_MONORAIL = { x: 14.2, z: 12.4 };
 const NAHA_SHISA_GATE = { x: 0, z: 16.5 };
 const NAHA_CUSTOMS_BOOTH = { x: -3.0, z: 16.5 };
 const NAHA_BUS_STOP = { x: 2.6, z: 12.0 };
@@ -54,11 +53,9 @@ const KOKUSAI_KONBINI = { x: 9.4, z: 2.2 };
 const KOKUSAI_VENDING = { x: 4.4, z: 4.9 };
 const KOKUSAI_POLE_WEST = { x: -5.5, z: 5.0 };
 const KOKUSAI_POLE_EAST = { x: 5.5, z: 8.0 };
-const MAKISHI_STATION = { x: 6.6, z: 9.0 };
 
 const SHURI_MINSHUKU = { x: 13.9, z: -8.0 };
 const SHURI_TSUBOYA = { x: 5.6, z: -12.4 };
-const SHURI_STATION = { x: 16.8, z: -13.4 };
 
 const TAKETOMI_CORAL_WEST = { x: -2.9, z: -29.6 };
 const TAKETOMI_CORAL_EAST = { x: 2.9, z: -29.6 };
@@ -71,7 +68,6 @@ export const OKINAWA_OBSTACLE_BOXES: OkinawaObstacleBox[] = [
   obstacleBox('airport-customs-booth', NAHA_CUSTOMS_BOOTH.x, NAHA_CUSTOMS_BOOTH.z, 1.7, 0.9),
   obstacleBox('airport-shisa-west', NAHA_SHISA_GATE.x - 1.5, NAHA_SHISA_GATE.z, 0.7, 0.7),
   obstacleBox('airport-shisa-east', NAHA_SHISA_GATE.x + 1.5, NAHA_SHISA_GATE.z, 0.7, 0.7),
-  obstacleBox('airport-monorail', NAHA_MONORAIL.x, NAHA_MONORAIL.z, 1.8, 1.8),
   obstacleBox('kokusai-arch-west', KOKUSAI_ARCH.x - 3.1, KOKUSAI_ARCH.z, 0.6, 0.7),
   obstacleBox('kokusai-arch-east', KOKUSAI_ARCH.x + 3.1, KOKUSAI_ARCH.z, 0.6, 0.7),
   obstacleBox('kokusai-soba-stand', KOKUSAI_SOBA.x, KOKUSAI_SOBA.z, 2.6, 1.8),
@@ -80,10 +76,8 @@ export const OKINAWA_OBSTACLE_BOXES: OkinawaObstacleBox[] = [
   obstacleBox('kokusai-vending', KOKUSAI_VENDING.x, KOKUSAI_VENDING.z, 0.9, 0.9),
   obstacleBox('kokusai-pole-west', KOKUSAI_POLE_WEST.x, KOKUSAI_POLE_WEST.z, 0.5, 0.5),
   obstacleBox('kokusai-pole-east', KOKUSAI_POLE_EAST.x, KOKUSAI_POLE_EAST.z, 0.5, 0.5),
-  obstacleBox('makishi-station', MAKISHI_STATION.x, MAKISHI_STATION.z, 1.8, 1.6),
   obstacleBox('shuri-minshuku', SHURI_MINSHUKU.x, SHURI_MINSHUKU.z, 3.2, 3.0),
   obstacleBox('shuri-tsuboya-rack', SHURI_TSUBOYA.x, SHURI_TSUBOYA.z, 2.0, 1.8),
-  obstacleBox('shuri-station', SHURI_STATION.x, SHURI_STATION.z, 1.8, 1.8),
   obstacleBox('taketomi-coral-west', TAKETOMI_CORAL_WEST.x, TAKETOMI_CORAL_WEST.z, 2.0, 0.6),
   obstacleBox('taketomi-coral-east', TAKETOMI_CORAL_EAST.x, TAKETOMI_CORAL_EAST.z, 2.0, 0.6),
   obstacleBox('taketomi-buffalo-cart', TAKETOMI_BUFFALO.x, TAKETOMI_BUFFALO.z, 1.8, 1.6),
@@ -92,7 +86,6 @@ export const OKINAWA_OBSTACLE_BOXES: OkinawaObstacleBox[] = [
 /** Zone 1（南門起點）那霸空港的道具座標。 */
 export const NAHA_AIRPORT_PROPS = {
   terminal: { ...NAHA_TERMINAL, scale: 2.3, rotation: -Math.PI / 2 },
-  monorail: { ...NAHA_MONORAIL, scale: 1.7, rotation: -Math.PI / 2 },
   gate: { x: NAHA_SHISA_GATE.x, z: NAHA_SHISA_GATE.z, spacing: 3.0 },
   busStop: NAHA_BUS_STOP,
   departure: { ...NAHA_DEPARTURE, scale: 1.25, rotation: Math.PI / 2 },
@@ -124,7 +117,6 @@ export const KOKUSAI_DORI_PROPS = {
     { x: 12.0, z: 5.4, rotation: -1.1 },
   ],
   utilityPoles: [KOKUSAI_POLE_WEST, KOKUSAI_POLE_EAST] as OkinawaProp2[],
-  makishiStation: { ...MAKISHI_STATION, scale: 1.5, rotation: -Math.PI / 2 },
   palms: [
     { x: -9.6, z: 6.6 },
     { x: 9.8, z: -3.8 },
@@ -145,7 +137,6 @@ export const KOKUSAI_DORI_PROPS = {
 export const SHURI_STREET_PROPS = {
   minshuku: { ...SHURI_MINSHUKU, y: 1.0, scale: 1.42, rotation: Math.PI * 0.92 },
   tsuboya: { ...SHURI_TSUBOYA, rotation: 0.42, scale: 1.6 },
-  station: { ...SHURI_STATION, scale: 1.6, rotation: 0 },
   palms: [
     { x: 8.6, z: -6.6 },
     { x: 15.0, z: -3.4 },
@@ -200,7 +191,6 @@ export const OKINAWA_NPC_OBSTACLES: { id: string; position: [number, number] }[]
   { id: 'entrance-shisa-west', position: [NAHA_SHISA_GATE.x - 1.5, NAHA_SHISA_GATE.z] },
   { id: 'entrance-shisa-east', position: [NAHA_SHISA_GATE.x + 1.5, NAHA_SHISA_GATE.z] },
   { id: 'airport-terminal', position: [NAHA_TERMINAL.x, NAHA_TERMINAL.z] },
-  { id: 'airport-monorail', position: [NAHA_MONORAIL.x, NAHA_MONORAIL.z] },
   { id: 'airport-bus-stop', position: [NAHA_BUS_STOP.x, NAHA_BUS_STOP.z] },
   { id: 'airport-departure', position: [NAHA_DEPARTURE.x, NAHA_DEPARTURE.z] },
   { id: 'kokusai-arch', position: [KOKUSAI_ARCH.x, KOKUSAI_ARCH.z] },
@@ -208,10 +198,8 @@ export const OKINAWA_NPC_OBSTACLES: { id: string; position: [number, number] }[]
   { id: 'kokusai-souvenir-shop', position: [KOKUSAI_SOUVENIR.x, KOKUSAI_SOUVENIR.z] },
   { id: 'kokusai-konbini', position: [KOKUSAI_KONBINI.x, KOKUSAI_KONBINI.z] },
   { id: 'kokusai-vending', position: [KOKUSAI_VENDING.x, KOKUSAI_VENDING.z] },
-  { id: 'makishi-station', position: [MAKISHI_STATION.x, MAKISHI_STATION.z] },
   { id: 'shuri-minshuku', position: [SHURI_MINSHUKU.x, SHURI_MINSHUKU.z] },
   { id: 'shuri-tsuboya-rack', position: [SHURI_TSUBOYA.x, SHURI_TSUBOYA.z] },
-  { id: 'shuri-station', position: [SHURI_STATION.x, SHURI_STATION.z] },
   { id: 'taketomi-beach', position: [0, -30.0] },
   { id: 'taketomi-coral-wall-west', position: [TAKETOMI_CORAL_WEST.x, TAKETOMI_CORAL_WEST.z] },
   { id: 'taketomi-coral-wall-east', position: [TAKETOMI_CORAL_EAST.x, TAKETOMI_CORAL_EAST.z] },
