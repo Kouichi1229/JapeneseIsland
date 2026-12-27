@@ -79,7 +79,7 @@ html[data-theme="night-sea"] .vrpg-seal-badge{border-color:#FB7185;color:#FECDD3
 
 /* ---------- 站長預覽徽章 ---------- */
 .vrpg-admin-badge{position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:80;display:flex;gap:8px;align-items:center;background:rgba(224,122,95,.94);color:#FFF8F1;border:none;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(62,54,57,.24);cursor:pointer}
-.vrpg-portal-entry{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:16px;border:1px solid #C3BAAA;background:rgba(224,122,95,.95);color:#FFF8F1;font-weight:800;font-size:13px;box-shadow:0 10px 26px rgba(62,54,57,.26);cursor:pointer;text-decoration:none}
+.vrpg-portal-entry{position:fixed;left:12px;bottom:calc(132px + env(safe-area-inset-bottom));z-index:60;display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:16px;border:1px solid #C3BAAA;background:rgba(224,122,95,.95);color:#FFF8F1;font-weight:800;font-size:13px;box-shadow:0 10px 26px rgba(62,54,57,.26);cursor:pointer;text-decoration:none}
 .vrpg-portal-entry small{font-size:10px;font-weight:600;opacity:.9}
 
 /* ---------- 鎖島畫面 ---------- */

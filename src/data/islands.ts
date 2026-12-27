@@ -1,30 +1,35 @@
 import type { Island } from "../types";
 
+import { LOVE_ISLAND } from './love/island';
+import { VOCAB_RPG_MAP_ISLAND } from './vocabRpg/island';
 import { ISLANDS_A } from './islandsDataA';
 import { ISLANDS_B } from './islandsDataB';
 
-export const islands: Island[] = [...ISLANDS_A, ...ISLANDS_B];
+export const islands: Island[] = [
+  ...ISLANDS_A,
+  ...ISLANDS_B,
+  LOVE_ISLAND,
+  VOCAB_RPG_MAP_ISLAND,
+];
 
 export const islandBridges: [string, string][] = [
-  // 基礎群島：寬敞方陣
+  // 分區 A：基礎學習島鏈，由左至右 3 座木橋串成微弧入門航線。
   ["kana-island", "particle-island"],
   ["particle-island", "verb-island"],
   ["verb-island", "adjective-island"],
-  ["adjective-island", "kana-island"],
-  // 單一主跨海橋銜接基礎聚落與語意聚落（中點旁設港口傳送陣）
+  // 主木橋：銜接前排基礎島鏈與中後排語意島鏈。
   ["particle-island", "voice-island"],
-  // 文化群島：獨立於文法群島之外，僅在地理島 ↔ 神社島 ↔ 職人島之間彼此串聯
-  ["japan-geography", "shrine-goshuin"],
-  ["shrine-goshuin", "traditional-crafts"],
-  // 語意群島：九邊形外環依序串連，中央為富士山雲端試煉神殿
+  // 分區 B：語意進階島鏈，前排 5 島 → 右側折返 → 後排 5 島的 S 型串聯。
   ["voice-island", "extent-island"],
-  ["extent-island", "conjecture-island"],
-  ["conjecture-island", "condition-island"],
-  ["condition-island", "time-island"],
-  ["time-island", "contrast-island"],
-  ["contrast-island", "reason-island"],
-  ["reason-island", "keigo-island"],
-  ["keigo-island", "onomatopoeia-island"],
-  ["onomatopoeia-island", "voice-island"],
+  ["extent-island", "onomatopoeia-island"],
+  ["onomatopoeia-island", "conjecture-island"],
+  ["conjecture-island", "keigo-island"],
   ["keigo-island", "n1-challenge-island"],
+  ["n1-challenge-island", "reason-island"],
+  ["reason-island", "contrast-island"],
+  ["contrast-island", "time-island"],
+  ["time-island", "condition-island"],
+  // 分區 C：文化體驗三連島，兩座跨海木橋筆直串成一線。
+  ["shrine-goshuin", "japan-geography"],
+  ["japan-geography", "traditional-crafts"],
 ];

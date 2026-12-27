@@ -5,6 +5,7 @@ import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { islands } from '../../../data/islands';
+import { DIRECT_ENTER_ISLAND_IDS, ISLAND_HITBOX_SCALE } from '../../../data/worldArchipelagoLayout';
 import type { IslandShop } from '../../../data/islandShops';
 import {
   FUJI_MIHO_MATSUBARA,
@@ -136,6 +137,13 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
   }, [night, seasonStyle.grass]);
   useFrame(({ clock }) => { if (root.current) root.current.position.y = y + (float ? Math.sin(clock.elapsedTime * 0.8 + index) * 0.13 : 0); });
   const grand = item.id === 'n1-challenge-island';
+  const directEnter = DIRECT_ENTER_ISLAND_IDS.includes(item.id);
+  const immersiveModel = item.landmarkType === 'love-island' || item.landmarkType === 'vocab-rpg';
+  const tapIsland = () => {
+    playIslandTap();
+    if (directEnter && onEnterWalk) { onEnterWalk(item.id); return; }
+    onTravel(item.id);
+  };
   // 只有真的有神社地標的島嶼才會在入口廣場旁立紅色鳥居；
   // 地標本身已自帶鳥居的島嶼（京都千本鳥居、宮島海上大鳥居、富士淺間、神社島、別府入口鳥居）不重複擺放。
   const entranceTorii = Boolean(item.hasShrine) && !['fushimi-torii', 'itsukushima', 'fuji-shrine', 'shrine-goshuin', 'arashiyama-bridge'].includes(item.landmarkType);
@@ -143,10 +151,8 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
   <group ref={root} position={[x, y, z]} scale={float ? [1, 0.94 + (index % 3) * 0.07, 1] : [1, 1, 1]}
     onClick={(event) => {
       event.stopPropagation();
-      if (mobile) return;
       if (onGroundClick) { onGroundClick(event.point.x, event.point.z); return; }
-      playIslandTap();
-      onTravel(item.id);
+      tapIsland();
     }}
     onDoubleClick={mobile ? undefined : (event) => { event.stopPropagation(); onEnterWalk?.(item.id); }}
     onPointerOver={(event) => { event.stopPropagation(); setHover(true); document.body.style.cursor = 'pointer'; }}
@@ -155,9 +161,9 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
     <mesh position={[0, 0.02, 0]} castShadow receiveShadow><cylinderGeometry args={[radius * 0.91, radius * 1.07, 0.72, 10, 2]} /><meshStandardMaterial color={item.season === 'winter' ? '#a8c1cc' : item.season === 'autumn' ? '#a38354' : foundation ? '#92785d' : '#77718f'} flatShading roughness={0.94} /></mesh>
     <mesh position={[0, 0.43, 0]} castShadow receiveShadow><cylinderGeometry args={[radius, radius, 0.24, 12]} /><meshStandardMaterial color={dimmed ? '#64716f' : groundTint} flatShading roughness={0.94} emissive={mastered ? '#b48c32' : natural && night ? '#3d5a86' : '#000000'} emissiveIntensity={mastered ? 0.16 : natural && night ? 0.24 : 0} /></mesh>
     {item.hidden && item.landmarkType !== 'energy-dome' && <SecretCloudHalo radius={radius} unlocked={!locked} />}
-    {item.landmarkType !== 'energy-dome' && <SeasonalLandscaping season={item.season} radius={radius} spots={spots} night={night} groundDetail={item.id === 'keigo-island' ? 4 : 14} avoid={item.id === 'voice-island' ? BEPPU_SEASONAL_AVOID : undefined} treeAvoid={item.landmarkType === 'fuji-shrine' ? FUJI_MIHO_MATSUBARA.treeAvoid : undefined} />}
+    {item.landmarkType !== 'energy-dome' && !immersiveModel && <SeasonalLandscaping season={item.season} radius={radius} spots={spots} night={night} groundDetail={item.id === 'keigo-island' ? 4 : 14} avoid={item.id === 'voice-island' ? BEPPU_SEASONAL_AVOID : undefined} treeAvoid={item.landmarkType === 'fuji-shrine' ? FUJI_MIHO_MATSUBARA.treeAvoid : undefined} />}
     {/* 別府島的步道、池畔與溪谷全部由地標自繪，不再疊加通用造景水池。 */}
-    {item.landmarkType !== 'shrine-goshuin' && item.landmarkType !== 'japan-map' && item.landmarkType !== 'fuji-shrine' && item.landmarkType !== 'knowledge-island' && !['kana-island', 'keigo-island', 'conjecture-island', 'voice-island'].includes(item.id) && <IslandPathwork radius={radius} spots={spots} naturalSpotIds={natural ? naturalSpotSet : NATURAL_SPOT_IDS} />}
+    {!immersiveModel && item.landmarkType !== 'shrine-goshuin' && item.landmarkType !== 'japan-map' && item.landmarkType !== 'fuji-shrine' && item.landmarkType !== 'knowledge-island' && !['kana-island', 'keigo-island', 'conjecture-island', 'voice-island'].includes(item.id) && <IslandPathwork radius={radius} spots={spots} naturalSpotIds={natural ? naturalSpotSet : NATURAL_SPOT_IDS} />}
     {spots.map((spot) => {
       if (spot.id === 'particle-spot-2') {
         return <group key={spot.id}>
@@ -208,7 +214,7 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
       <pointLight position={[0, 2.4, radius * 0.32]} color={NIGHT_AMBER} intensity={2.6} distance={radius * 1.6} decay={1.7} />
       {shopSpot && <pointLight position={[shopSpot[0], 1.35, shopSpot[1]]} color={NIGHT_AMBER} intensity={1.8} distance={radius * 0.9} decay={1.7} />}
     </>}
-    <Landmark item={item} theme={theme} walkMode={walkMode} modalOpen={modalOpen} onOpenKnowledgeShop={onOpenKnowledgeShop} />
+    <Landmark item={item} theme={theme} walkMode={walkMode} modalOpen={modalOpen} onOpenKnowledgeShop={onOpenKnowledgeShop} hovered={hover} />
     {!walkMode && entranceTorii && <Torii position={[0, 0.58, radius * 0.72]} scale={1.05} />}
     {/* 傳送光圈只在「登島觀光漫遊」的京都島內出現：先逛千本鳥居與十石舟，再走進光圈進入二年坂沙盒 */}
     {walkMode && item.id === 'kana-island' && onEnterKyotoSlope && <KyotoSlopePortal modalOpen={modalOpen} onEnter={onEnterKyotoSlope} />}
@@ -227,8 +233,17 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
       <mesh position={[0.8, 0.59, -0.48]}><boxGeometry args={[0.28, 0.3, 0.06]} /><meshStandardMaterial color="#ffe59a" emissive="#ffc44d" emissiveIntensity={2.2} /></mesh>
     </>}
     {!mastered && theme === 'night' && <><mesh position={[-0.8, 0.59, -0.48]}><boxGeometry args={[0.26, 0.28, 0.06]} /><meshStandardMaterial color="#b8bdad" emissive="#ffcf68" emissiveIntensity={dimmed ? 0.1 : 1} /></mesh><mesh position={[0.8, 0.59, -0.48]}><boxGeometry args={[0.26, 0.28, 0.06]} /><meshStandardMaterial color="#b8bdad" emissive="#ffcf68" emissiveIntensity={dimmed ? 0.1 : 1} /></mesh></>}
+    {mobile && !walkMode && <mesh
+      position={[0, 1.15, 0]}
+      onPointerOver={(event) => { event.stopPropagation(); setHover(true); }}
+      onPointerOut={() => setHover(false)}
+      onClick={(event) => { event.stopPropagation(); tapIsland(); }}
+    >
+      <cylinderGeometry args={[radius * ISLAND_HITBOX_SCALE, radius * ISLAND_HITBOX_SCALE, 2.7, 20]} />
+      <meshBasicMaterial transparent opacity={0} depthWrite={false} color="#ffffff" />
+    </mesh>}
     {showLabel && <Html position={[0, grand ? 12.2 : item.landmarkType === 'energy-dome' ? 13.4 : item.landmarkType === 'fuji-tv' ? 7.2 : item.landmarkType === 'shrine-goshuin' ? 6.6 : item.landmarkType === 'japan-map' ? 5.1 : item.landmarkType === 'craft-workshops' ? 4.4 : 4.2, 0]} center distanceFactor={grand ? 24 : 18} zIndexRange={[1, 10]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
-      <button className={`island-float-label ${WORLD_FLOAT_LABEL_CLASS} ${grand ? 'challenge-island-label' : ''} ${hover ? 'island-float-label-active' : ''}`} onClick={(event) => { event.stopPropagation(); onTravel(item.id); }}>
+      <button className={`island-float-label ${WORLD_FLOAT_LABEL_CLASS} ${grand ? 'challenge-island-label' : ''} ${hover ? 'island-float-label-active' : ''}`} onClick={(event) => { event.stopPropagation(); tapIsland(); }}>
         <span className="island-label-title">{mastered ? <GameIcon name="crown" size={12} /> : null}{item.hidden ? (locked ? <GameIcon name="lock" size={12} /> : <GameIcon name="sparkle" size={12} />) : null}{grand ? t('N1～N5 綜合試煉神殿') : item.name}<i className={`season-badge season-${item.season}`} title={`${seasonStyle.label}季`}><EmojiIcon emoji={seasonStyle.icon} size={12} /></i></span><small>{item.prefecture} · {item.landmarkName}{completion > 0 ? ` · ${completion}%` : ''}</small>
       </button>
     </Html>}

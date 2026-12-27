@@ -764,3 +764,18 @@ html[data-theme="night-sea"] .site-footer-notice-body p{color:#CBD5E1}
   .language-switcher{padding:2px}
   .language-switcher-option{min-width:34px;padding:6px 8px;font-size:11px}
 }
+
+/* === 世界群島底部雙排導覽 Dock（分類列＋島嶼列） === */
+.home-shell{padding-bottom:150px}
+.island-quick-nav{max-width:min(1040px,calc(100vw - max(28px,8vw)))}
+.quick-nav-dock{display:flex;flex-direction:column;gap:5px;width:min(1040px,calc(100vw - max(28px,8vw)));padding:6px 8px;border:1px solid #C3BAAAe0;border-radius:20px;background:rgba(255,252,242,.95);color:#2D2926;box-shadow:0 12px 34px #1e3c5029;backdrop-filter:blur(12px) saturate(1.15);-webkit-backdrop-filter:blur(12px) saturate(1.15)}
+.quick-nav-row{display:flex;align-items:center;gap:6px;min-width:0}
+.quick-nav-row-filters{padding-bottom:5px;border-bottom:1px solid #C3BAAA8f}
+.quick-nav-row-filters .quick-nav-filters{display:flex;align-items:center;gap:3px;flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;padding-right:0;border-right:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.quick-nav-row-filters .quick-nav-filters::-webkit-scrollbar{display:none}
+.quick-nav-filter{display:inline-flex;align-items:center;gap:4px;flex:none}
+.quick-nav-hide{margin-left:auto;flex:none}
+.quick-nav-row-islands{width:100%}
+.quick-nav-row-islands .quick-nav-scroll{flex:1 1 auto;width:100%;min-width:0}
+.quick-nav-arrow{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;padding:0}
+.quick-nav-tail{display:block;width:8px;flex:none}

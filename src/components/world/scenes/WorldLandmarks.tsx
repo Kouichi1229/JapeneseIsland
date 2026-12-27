@@ -27,6 +27,8 @@ import { FujiTvTower, OdaibaRainbowBridge, OdaibaSeasidePark, OdaibaLibertyStatu
 import { DomeLightBeams, HigashiChayaStreet, Kanazawa21CMuseum, KanazawaSnowPaths, KanazawaTsuzumiGate, KenrokuenGarden } from './landmarks/kanazawa';
 import { KanaIslandScenery } from './landmarks/kyoto';
 import KnowledgeIslandLandmark from './landmarks/knowledgeIsland';
+import LoveIslandWorldLandmark from './landmarks/loveIsland';
+import VocabAdventureIslandLandmark from './landmarks/vocabAdventureIsland';
 import { OkinawaStreetLandmark } from '../../islands/okinawa/okinawaModels';
 import { ShizuokaFujiLandmark } from './landmarks/fuji';
 import { GlowOrb, Lantern, Roof, Steam, Torii, Tree } from './worldDecor';
@@ -54,7 +56,7 @@ export function ThemedSpotMarker({ spot, visited, onVisit, groundY, children }: 
   </group>;
 }
 
-export function Landmark({ item, theme, walkMode = false, modalOpen = false, onOpenKnowledgeShop }: { item: (typeof islands)[number]; theme: WorldTheme; walkMode?: boolean; modalOpen?: boolean; onOpenKnowledgeShop?: () => void }) {
+export function Landmark({ item, theme, walkMode = false, modalOpen = false, onOpenKnowledgeShop, hovered = false }: { item: (typeof islands)[number]; theme: WorldTheme; walkMode?: boolean; modalOpen?: boolean; onOpenKnowledgeShop?: () => void; hovered?: boolean }) {
   const radius = item.radius ?? 3.5;
   const night = theme === 'night';
   const windowEmissive = night ? NIGHT_AMBER : '#000000';
@@ -201,6 +203,10 @@ export function Landmark({ item, theme, walkMode = false, modalOpen = false, onO
       return <KnowledgeIslandLandmark night={night} walkMode={walkMode} modalOpen={modalOpen} onOpenShop={onOpenKnowledgeShop} />;
     case 'okinawa-street':
       return <OkinawaStreetLandmark />;
+    case 'love-island':
+      return <LoveIslandWorldLandmark hovered={hovered} />;
+    case 'vocab-rpg':
+      return <VocabAdventureIslandLandmark hovered={hovered} />;
     case 'canal': return <group scale={Math.max(1, radius / 6)}>
       {/* 四季彩運河島：狹長藍色水道、和風小木橋與四季樹影 */}
       <mesh position={[0, 0.63, 0]}><boxGeometry args={[1.7, 0.08, 8.6]} /><meshStandardMaterial color="#5fb7cd" roughness={0.2} metalness={0.35} /></mesh>

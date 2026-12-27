@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import Link from 'next/link';
 import { useProgress } from '../../hooks/useProgress';
 import { islands as baseIslands } from '../../data/islands';
-import { LOVE_ISLAND } from '../../data/love/island';
 import { LOVE_QUIZ_ITEMS } from '../../features/love/quiz';
 import { deterministicShuffle } from '../../utils/shuffle';
 import { getSharedAudioContext } from '../../utils/soundEffects';
@@ -214,11 +213,7 @@ function ExplanationBody({ text }: { text: string }) {
 export default function ReviewPage() {
   const { t, locale } = useI18n();
   const { progress, markQuiz } = useProgress();
-  const hasLoveMistakes = progress.incorrectQuizIds.some((id) => id.startsWith('love:'));
-  const islands = useMemo(
-    () => localizeIslands(hasLoveMistakes ? [...baseIslands, LOVE_ISLAND] : baseIslands, locale),
-    [hasLoveMistakes, locale],
-  );
+  const islands = useMemo(() => localizeIslands(baseIslands, locale), [locale]);
   const islandNames = useMemo(() => new Map(islands.map((island) => [island.id, island.name])), [islands]);
   const [islandFilter, setIslandFilter] = useState('all');
   const [levelFilter, setLevelFilter] = useState<LevelFilter>('all');

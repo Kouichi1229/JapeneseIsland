@@ -16,9 +16,11 @@ function filesUnder(dir: string): string[] {
 }
 
 describe('既有系統與資料隔離', () => {
-  it('群島地圖註冊表不含單字冒險島，一般玩家看不到也進不去', () => {
-    expect(islands.some((island) => island.id === VOCAB_RPG_ISLAND_ID)).toBe(false);
-    expect(islands.some((island) => /vocab-rpg|冒險島/i.test(island.name))).toBe(false);
+  it('單字冒險島已納入秘境分類，且維持無橋與預設開放', () => {
+    const vocab = islands.find((island) => island.id === VOCAB_RPG_ISLAND_ID);
+    expect(vocab?.region).toBe('secret');
+    expect(vocab?.hidden).toBe(true);
+    expect(vocab?.alwaysUnlocked).toBe(true);
     expect(islandBridges.flat().includes(VOCAB_RPG_ISLAND_ID)).toBe(false);
   });
 
@@ -31,7 +33,8 @@ describe('既有系統與資料隔離', () => {
     const passportSources = ['src/app/page.tsx', 'src/data/islands.ts', 'src/data/islandsDataA.ts', 'src/data/islandsDataB.ts']
       .map((path) => read(path))
       .join('\n');
-    expect(passportSources).not.toContain('vocab-rpg-island');
+    expect(passportSources).not.toContain("'vocab-rpg-island': {");
+    expect(read('src/data/cosmetics.ts')).not.toContain("'vocab-rpg-island'");
   });
 });
 
