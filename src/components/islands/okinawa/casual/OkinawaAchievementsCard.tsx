@@ -113,7 +113,7 @@ export default function OkinawaAchievementsCard({
               </span>
             </div>
             {entry.rewardZh && <p className="mt-2 rounded-full bg-[#fffaf0] px-2.5 py-1 text-[9.5px] font-black text-[#8a5a12]">
-              {copy.reward}：{locale === 'en' ? entry.rewardEn : entry.rewardZh}
+              {copy.reward}{locale === 'en' ? ': ' : '：'}{locale === 'en' ? entry.rewardEn : entry.rewardZh}
             </p>}
           </div>;
         })}

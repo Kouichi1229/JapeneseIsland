@@ -37,6 +37,19 @@ describe('全站 Footer 正式聲明', () => {
     expect(SITE_NOTICES.zh.copyright).toContain('太陽島（JapeneseIsland）');
   });
 
+  it('語音授權署名完整標註 AivisSpeech: 水巻咲（© TakoeProject）', () => {
+    const html = renderToStaticMarkup(React.createElement(SiteFooter));
+    expect(html).toContain('2026/12/13');
+    expect(html).toContain('AivisSpeech: 水巻咲（© TakoeProject）');
+    expect(SITE_NOTICES.zh.voiceCredits).toContain('AivisSpeech: 水巻咲（© TakoeProject）');
+    expect(SITE_NOTICES.zh.voiceCredits).toBe(
+      'Voice Credits：沖繩旅行島電車廣播使用 AivisSpeech: 水巻咲（© TakoeProject）製作；戀愛心動島角色配音使用 VOICEVOX 製作。',
+    );
+    expect(SITE_NOTICES.en.voiceCredits).toBe(
+      'Voice Credits: Okinawa Travel Island train announcements voiced with AivisSpeech: 水巻咲 (© TakoeProject); Romance Island character voices powered by VOICEVOX.',
+    );
+  });
+
   it('Footer 相關檔案維持 400 行以內', () => {
     for (const path of [
       'src/components/layout/SiteFooter.tsx',

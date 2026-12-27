@@ -24,9 +24,10 @@ export interface OkinawaRailBroadcast {
   /** 車門上方 LED 跑馬燈（日文＋英文）。 */
   ledJa: string;
   ledEn: string;
-  /** 車內廣播台詞（日文原文＋繁體中文翻譯）。 */
+  /** 車內廣播台詞（日文原文＋繁體中文／英文翻譯）。 */
   lineJa: string;
   lineZh: string;
+  lineEn: string;
 }
 
 export const OKINAWA_RAIL_AUDIO_PATHS: Record<OkinawaRailBroadcastId, string> = {
@@ -44,6 +45,7 @@ function fromStation(station: OkinawaRailStation): OkinawaRailBroadcast {
     ledEn: `Next: ${station.nameEn}`,
     lineJa: station.announcementJa,
     lineZh: station.announcementZh,
+    lineEn: station.announcementEn,
   };
 }
 
@@ -55,6 +57,7 @@ export const SENAGAJIMA_RAIL_BROADCAST: OkinawaRailBroadcast = {
   ledEn: 'Next: Senagajima',
   lineJa: 'まもなく、瀬長島、ウミカジテラスです。海風の白い階段をお楽しみください。',
   lineZh: '即將抵達瀬長島海景露台，請慢慢享受海風與白色階梯。',
+  lineEn: 'We are arriving at Senagajima Umikaji Terrace. Please enjoy the sea breeze and the white stairs.',
 };
 
 export const OKINAWA_RAIL_BROADCASTS: Record<OkinawaRailBroadcastId, OkinawaRailBroadcast> = {

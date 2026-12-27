@@ -26,6 +26,7 @@ export interface OkinawaKokusaiShop {
   width: number;
   nameJa: string;
   nameZh: string;
+  nameEn: string;
   /** 直立式招牌的日文店名（逐字直排）。 */
   signJa: string;
   kind: OkinawaKokusaiShopKind;
@@ -140,6 +141,7 @@ export const KOKUSAI_SHOPS: readonly OkinawaKokusaiShop[] = [
     width: 3.4,
     nameJa: '沖縄そば食堂',
     nameZh: '沖繩麵食堂',
+    nameEn: 'Okinawa Soba Diner',
     signJa: '沖縄そば',
     kind: 'soba',
     wall: '#f3e3c6',
@@ -155,6 +157,7 @@ export const KOKUSAI_SHOPS: readonly OkinawaKokusaiShop[] = [
     width: 3.0,
     nameJa: '南国アロハシャツ店',
     nameZh: '南國花襯衫店',
+    nameEn: 'Tropical Aloha Shirt Shop',
     signJa: 'かりゆし',
     kind: 'aloha',
     wall: '#f7f1e3',
@@ -170,6 +173,7 @@ export const KOKUSAI_SHOPS: readonly OkinawaKokusaiShop[] = [
     width: 3.4,
     nameJa: '御菓子御殿 紅芋タルト',
     nameZh: '御菓子御殿 紅芋塔',
+    nameEn: 'Okashigoten Beni-imo Tart',
     signJa: '御菓子御殿',
     kind: 'wagashi',
     wall: '#f6e8d2',
@@ -185,6 +189,7 @@ export const KOKUSAI_SHOPS: readonly OkinawaKokusaiShop[] = [
     width: 3.2,
     nameJa: 'ドラッグストア',
     nameZh: '藥妝店',
+    nameEn: 'Drugstore',
     signJa: '薬',
     kind: 'drugstore',
     wall: '#fbfdff',
@@ -200,6 +205,7 @@ export const KOKUSAI_SHOPS: readonly OkinawaKokusaiShop[] = [
     width: 3.6,
     nameJa: '紅芋タルト おみやげ店',
     nameZh: '紅芋塔伴手禮店',
+    nameEn: 'Beni-imo Tart Souvenir Shop',
     signJa: '紅芋タルト',
     kind: 'beniimo',
     wall: '#fdf3e4',
@@ -215,6 +221,7 @@ export const KOKUSAI_SHOPS: readonly OkinawaKokusaiShop[] = [
     width: 3.2,
     nameJa: 'コンビニ',
     nameZh: '便利商店',
+    nameEn: 'Convenience Store',
     signJa: 'コンビニ',
     kind: 'konbini',
     wall: '#fbfdff',
@@ -230,6 +237,7 @@ export const KOKUSAI_SHOPS: readonly OkinawaKokusaiShop[] = [
     width: 3.2,
     nameJa: 'シーサー工房',
     nameZh: '石獅子工房',
+    nameEn: 'Shisa Workshop',
     signJa: 'シーサー',
     kind: 'shisa',
     wall: '#f3e6cf',

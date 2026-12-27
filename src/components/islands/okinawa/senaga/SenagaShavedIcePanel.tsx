@@ -67,7 +67,7 @@ export default function SenagaShavedIcePanel({
             </span>
             <div className="min-w-0 flex-1">
               <p className="font-jp text-[12.5px] font-black leading-tight text-[#123f63]" lang="ja">{flavor.nameJa}</p>
-              <p className="mt-0.5 text-[11px] font-bold leading-tight text-[#2f5f80]">{flavor.nameZh}</p>
+              <p className="mt-0.5 text-[11px] font-bold leading-tight text-[#2f5f80]">{locale === 'en' ? flavor.nameEn : flavor.nameZh}</p>
               <p className="mt-1 text-[10px] leading-snug text-[#4f708a]">{locale === 'en' ? flavor.noteEn : flavor.noteZh}</p>
               {flavor.badgeZh && <p className="okinawa-shaved-ice-badge">
                 <IceSparkIcon size={10} /> {locale === 'en' ? flavor.badgeEn : flavor.badgeZh}

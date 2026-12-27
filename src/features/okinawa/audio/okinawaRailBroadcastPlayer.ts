@@ -13,6 +13,7 @@ import { releaseAudioDuck, requestAudioDuck } from '../../audio/context/audioDuc
 import { getSharedAudioContext } from '../../audio/context/audioSession';
 import { readBgmVolume, readSfxEnabled } from '../../audio/persistence/audioPreferencesStorage';
 import { okinawaRailBroadcast, type OkinawaRailBroadcastId } from '../engine/okinawaRailBroadcast';
+import { okinawaRailBroadcastGain } from './okinawaRailBroadcastGain';
 
 export type OkinawaRailBroadcastFailure = 'missing' | 'blocked';
 
@@ -54,12 +55,15 @@ export function startOkinawaRailBroadcast(
   const volume = Math.min(1, Math.max(0, readBgmVolume(0.85)));
   const audio = new Audio(`/${broadcast.audioSrc}`);
   audio.preload = 'auto';
-  audio.volume = volume;
+  // 音量衰減全部交給 GainNode，元素本身維持 1.0 才不會二次壓低響度。
+  audio.volume = 1;
   audio.setAttribute('playsinline', '');
   audio.setAttribute('webkit-playsinline', '');
 
   let source: MediaElementAudioSourceNode | null = null;
   let filter: BiquadFilterNode | null = null;
+  let gain: GainNode | null = null;
+  let compressor: DynamicsCompressorNode | null = null;
   const context = getSharedAudioContext();
   if (context) {
     try {
@@ -68,11 +72,25 @@ export function startOkinawaRailBroadcast(
       filter.type = 'bandpass';
       filter.frequency.value = 1250;
       filter.Q.value = 0.6;
+      gain = context.createGain();
+      gain.gain.value = okinawaRailBroadcastGain({ enabled: true, volume });
+      compressor = context.createDynamicsCompressor();
+      compressor.threshold.value = -14;
+      compressor.knee.value = 12;
+      compressor.ratio.value = 12;
+      compressor.attack.value = 0.003;
+      compressor.release.value = 0.25;
       source.connect(filter);
-      filter.connect(context.destination);
+      filter.connect(gain);
+      gain.connect(compressor);
+      compressor.connect(context.destination);
     } catch {
+      releaseResource(compressor);
+      releaseResource(gain);
       releaseResource(filter);
       releaseResource(source);
+      compressor = null;
+      gain = null;
       filter = null;
       source = null;
     }
@@ -97,8 +115,12 @@ export function startOkinawaRailBroadcast(
     } catch {
       // 尚未可 seek 的元素直接略過。
     }
+    releaseResource(compressor);
+    releaseResource(gain);
     releaseResource(filter);
     releaseResource(source);
+    compressor = null;
+    gain = null;
     filter = null;
     source = null;
     if (missing) handlers.onError?.('missing');

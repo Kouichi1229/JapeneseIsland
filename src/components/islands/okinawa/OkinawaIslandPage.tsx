@@ -316,7 +316,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
       voiceCredit={copy.hud.voiceCredit}
     />
 
-    <OkinawaSpotCard />
+    <OkinawaSpotCard locale={locale} />
 
     {activeLevel && <FollowAlongPanel
       key={activeLevel.id}

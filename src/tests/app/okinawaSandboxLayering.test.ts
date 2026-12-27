@@ -90,6 +90,7 @@ const OKINAWA_RAIL_FILES = [
   'src/features/okinawa/engine/okinawaRailTicket.ts',
   'src/features/okinawa/engine/okinawaInputMode.ts',
   'src/features/okinawa/audio/okinawaRailBroadcastPlayer.ts',
+  'src/features/okinawa/audio/okinawaRailBroadcastGain.ts',
   'src/features/okinawa/hooks/useOkinawaRailBroadcast.ts',
   'src/features/okinawa/hooks/useOkinawaYuiRail.ts',
   'src/features/okinawa/hooks/useOkinawaVirtualJoystick.ts',

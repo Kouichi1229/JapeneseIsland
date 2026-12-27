@@ -93,7 +93,7 @@ export default function OkinawaRailMapPanel({
         <p className="font-jp mt-0.5 rounded-lg bg-[#fff3d6] px-2.5 py-1.5 text-[13px] font-bold leading-snug text-[#3d2b1f]" lang="ja">
           {selected.phraseJa}
         </p>
-        <p className="mt-1 text-[11px] leading-snug text-[#6b5844]">{selected.phraseZh}</p>
+        <p className="mt-1 text-[11px] leading-snug text-[#6b5844]">{locale === 'en' ? selected.phraseEn : selected.phraseZh}</p>
         <button type="button" className="okinawa-rail-buy" onClick={() => onBuy(selected.id)}>
           <TicketIcon size={15} /> {copy.buy}
         </button>

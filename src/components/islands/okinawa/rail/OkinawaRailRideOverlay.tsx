@@ -58,7 +58,7 @@ export default function OkinawaRailRideOverlay({
             {boarding ? copy.boardingJa : broadcast.lineJa}
           </p>
           <p className="mt-0.5 text-[11px] leading-snug text-[#e9e2d4]">
-            {boarding ? copy.boarding : broadcast.lineZh}
+            {boarding ? copy.boarding : locale === 'en' ? broadcast.lineEn : broadcast.lineZh}
           </p>
           {audioNotice && <p className="okinawa-rail-audio-notice">{audioNotice}</p>}
         </div>

@@ -16,6 +16,7 @@ import {
   LOCALE_QUERY_KEY,
   LOCALE_STORAGE_KEY,
 } from './config';
+import { resolveInitialLocale, readBrowserLanguages } from './detectLocale';
 import { resolveActiveLocale, withLocaleParam } from './routing';
 import { translate } from './translate';
 import type { ActiveLocale, TranslationVars } from './types';
@@ -31,20 +32,37 @@ interface LocaleContextValue {
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
-function readStoredLocale(): ActiveLocale | null {
-  try {
-    return resolveActiveLocale(window.localStorage.getItem(LOCALE_STORAGE_KEY));
-  } catch {
-    return null;
-  }
-}
-
 function readUrlLocale(): ActiveLocale | null {
   try {
     return resolveActiveLocale(new URLSearchParams(window.location.search).get(LOCALE_QUERY_KEY));
   } catch {
     return null;
   }
+}
+
+function readStoredRaw(): string | null {
+  try {
+    return window.localStorage.getItem(LOCALE_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function readUrlRaw(): string | null {
+  try {
+    return new URLSearchParams(window.location.search).get(LOCALE_QUERY_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** URL → saved manual preference → browser language detection. */
+function resolveCurrentLocale(): ActiveLocale {
+  return resolveInitialLocale({
+    urlLocale: readUrlRaw(),
+    storedLocale: readStoredRaw(),
+    browserLanguages: readBrowserLanguages(),
+  }).locale;
 }
 
 function syncUrl(locale: ActiveLocale) {
@@ -64,8 +82,9 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   const [localeReady, setLocaleReady] = useState(false);
 
   useEffect(() => {
-    // URL wins over the stored preference so shared English links open in English.
-    const initial = readUrlLocale() ?? readStoredLocale() ?? DEFAULT_LOCALE;
+    // URL wins over the stored preference so shared English links open in English;
+    // a first visit without either falls back to the browser language.
+    const initial = resolveCurrentLocale();
     setLocaleState(initial);
     setLocaleReady(true);
     document.documentElement.lang = HTML_LANG[initial];
@@ -85,8 +104,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const onPopState = () => {
-      const next = readUrlLocale() ?? readStoredLocale() ?? DEFAULT_LOCALE;
-      setLocaleState(next);
+      setLocaleState(resolveCurrentLocale());
     };
     const onExternalChange = (event: Event) => {
       const detail = (event as CustomEvent<{ locale?: ActiveLocale }>).detail;

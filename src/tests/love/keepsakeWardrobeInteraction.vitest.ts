@@ -112,6 +112,8 @@ describe('衣櫃「✨ 裝飾品」分頁點擊切換與保存', () => {
 
   beforeEach(() => {
     window.localStorage.clear();
+    // 這個測試檢查繁體中文介面的衣櫃流程；釘住手動語系，避免瀏覽器語系偵測把它切成英文。
+    window.localStorage.setItem('jli-locale', 'zh-TW');
     writeLoveState({ ...createDefaultLoveState('2026-05-20'), unlockedKeepsakes: UNLOCKED });
     harness = { lastSaved: null, closeCount: 0 };
     container = document.createElement('div');
