@@ -29,7 +29,7 @@ function CafeTable({ x, z, y }: { x: number; z: number; y: number }) {
 /** 手工義式冰淇淋冰櫃、塔可飯展示與咖啡吧檯。 */
 function ShopCounter({ shop }: { shop: SenagaTerraceShop }) {
   const baseY = senagaLevelY(shop.level);
-  const signZ = shop.z + shop.depth / 2 + 0.02;
+  const signZ = shop.depth / 2 + 0.03;
   return <group position={[shop.x, baseY, shop.z]}>
     <mesh position={[0, 0.95, 0]} material={M.white} castShadow receiveShadow>
       <boxGeometry args={[shop.width, 1.9, shop.depth]} />
@@ -71,8 +71,7 @@ export function SenagaShops() {
       z={z - 0.45}
       y={y}
     />)}
-    {/* 沙廣場前的藍白招牌與立式菜單板 */}
-    <Billboard text="ウミカジテラス" color="#1f6fb2" width={3.4} height={0.5} position={[SENAGA_CLUSTER.centerX, 2.2, SENAGA_CLUSTER.frontZ + 1.4]} rotation={Math.PI} />
+    {/* 第一層白牆前的立式菜單板（大看板統一掛在露台正面，不再重複） */}
     {[-1, 1].map((side) => <group key={`menu-board-${side}`} position={[SENAGA_CLUSTER.centerX + side * 2.2, 0, SENAGA_CLUSTER.frontZ + 0.7]} rotation={[0, side > 0 ? -0.4 : 0.4, 0]}>
       <mesh position={[0, 0.55, 0]} material={M.woodDark} castShadow><boxGeometry args={[0.5, 1.0, 0.06]} /></mesh>
       <mesh position={[0, 0.62, 0.035]} material={M.white}><planeGeometry args={[0.4, 0.7]} /></mesh>

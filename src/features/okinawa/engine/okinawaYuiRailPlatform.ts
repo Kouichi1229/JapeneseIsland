@@ -245,7 +245,7 @@ function insideLocalRect(
     && Math.abs(local.v - rect.v) < rect.halfV + radius;
 }
 
-/** 月台上的實體設施碰撞：長椅與兩根站名牌柱；門柱中間仍可通行。 */
+/** 月台上的實體設施碰撞：只有長椅；站名牌已改鎖在雨棚上，不再佔用月台走道。 */
 export function isRailStationFixtureBlocked(
   stationId: OkinawaRailStationId,
   x: number,
@@ -253,15 +253,7 @@ export function isRailStationFixtureBlocked(
   radius = 0.32,
 ): boolean {
   const frame = FRAMES[stationId];
-  const fixture = railStationFixtureLocal(stationId);
-  const centerV = frame.station.platformInset + frame.station.platformWidth / 2;
   const local = railStationLocalPoint(frame, x, z);
-  if (insideLocalRect(local, fixture.bench, radius)) return true;
-  return [-1, 1].some((side) => insideLocalRect(local, {
-    u: fixture.signGateU,
-    v: centerV + side * fixture.signPostSpread,
-    halfU: 0.09,
-    halfV: 0.09,
-  }, radius));
+  return insideLocalRect(local, railStationFixtureLocal(stationId).bench, radius);
 }
 

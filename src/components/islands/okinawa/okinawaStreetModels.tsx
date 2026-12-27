@@ -128,7 +128,7 @@ export function Postbox({ position }: { position: [number, number, number] }) {
   </group>;
 }
 
-export function SignBoard({ position, text, color = '#2b5b84' }: { position: [number, number, number]; text: string; color?: string }) {
+export function SignBoard({ position, text, color = '#2b5b84', rotation = 0 }: { position: [number, number, number]; text: string; color?: string; rotation?: number }) {
   const texture = useMemo(() => {
     if (typeof document === 'undefined') return null;
     const canvas = document.createElement('canvas');
@@ -152,7 +152,7 @@ export function SignBoard({ position, text, color = '#2b5b84' }: { position: [nu
     return map;
   }, [text, color]);
   useEffect(() => () => texture?.dispose(), [texture]);
-  return <group position={position}>
+  return <group position={position} rotation={[0, rotation, 0]}>
     <mesh position={[0, 1.25, 0]} castShadow><cylinderGeometry args={[0.035, 0.045, 2.5, 6]} /><meshStandardMaterial color="#6e737b" roughness={0.8} /></mesh>
     <mesh position={[0, 2.05, 0]} castShadow><boxGeometry args={[1.0, 0.38, 0.05]} /><meshStandardMaterial map={texture ?? undefined} color={texture ? '#ffffff' : color} roughness={0.7} /></mesh>
   </group>;

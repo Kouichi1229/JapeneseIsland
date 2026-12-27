@@ -40,6 +40,9 @@ export function OkinawaRailStation({ station }: { station: OkinawaRailStation })
   const railY = OKINAWA_RAIL_PLATFORM_Y / 2 + 0.92;
   const signYaw = stairSide > 0 ? 0 : Math.PI;
   const fixture = railStationFixtureLocal(station.id);
+  // 站名牌直接鎖在月台雨棚外緣：`signGateU` 只拿來決定靠哪一側，
+  // 夾回月台長度內，不再把人行道中央立一支重複的「牧志駅」紅牌。
+  const canopySignU = Math.sign(fixture.signGateU) * Math.min(Math.abs(fixture.signGateU), halfLength - 0.15);
   // 雨棚立柱移到月台可走寬度之外，玩家走在月台上不會穿過柱子。
   const canopyV = [station.platformInset - 0.18, station.platformInset + station.platformWidth + 0.18];
 
@@ -77,24 +80,6 @@ export function OkinawaRailStation({ station }: { station: OkinawaRailStation })
         })}
       </group>;
     })}
-    {/* 月台出口的站名牌：兩根立柱站在階梯兩側，玩家從中間穿過，不會卡在樓梯口 */}
-    {[-1, 1].map((side) => <mesh
-      key={`sign-post-${side}`}
-      position={[mx(centerV + side * fixture.signPostSpread), 0.95, fixture.signGateU]}
-      material={M.metal}
-      castShadow
-    >
-      <boxGeometry args={[0.09, 1.9, 0.09]} />
-    </mesh>)}
-    <Billboard
-      text={station.nameJa}
-      color="#d93829"
-      width={2.1}
-      height={0.46}
-      position={[mx(centerV), 1.86, fixture.signGateU]}
-      rotation={signYaw}
-    />
-
     {/* 雨棚：四根立柱＋紅瓦屋頂，立柱落在月台走道外側，屋頂只覆蓋月台側 */}
     {[-1, 1].map((uSide) => canopyV.map((v) => <mesh
       key={`canopy-post-${uSide}-${v.toFixed(2)}`}
@@ -110,12 +95,13 @@ export function OkinawaRailStation({ station }: { station: OkinawaRailStation })
     <mesh position={[mx(centerV), OKINAWA_RAIL_PLATFORM_Y + 1.86, 0]} material={M.white}>
       <boxGeometry args={[station.platformWidth + 0.5, 0.05, station.platformLength + 0.3]} />
     </mesh>
+    {/* 唯一一塊站名牌：平貼雨棚前端，位於月台正上方，不再重複插在人行道 */}
     <Billboard
       text={`${station.nameJa} ${station.kana}`}
-      color="#263238"
+      color="#d93829"
       width={Math.min(2.4, station.platformLength)}
       height={0.4}
-      position={[mx(centerV), OKINAWA_RAIL_PLATFORM_Y + 1.62, stairSide * (halfLength + 0.05)]}
+      position={[mx(centerV), OKINAWA_RAIL_PLATFORM_Y + 1.62, canopySignU]}
       rotation={signYaw}
       fontSize={44}
     />

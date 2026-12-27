@@ -61,8 +61,12 @@ export const KOKUSAI_SHOP_FRONT_X = KOKUSAI_SIDEWALK_OUTER + KOKUSAI_STREET.shop
 /** 店家量體中心離街道中心線的距離。 */
 export const KOKUSAI_SHOP_CENTER_X = KOKUSAI_SHOP_FRONT_X + KOKUSAI_STREET.shopDepth / 2;
 
-/** 街道北端的「国際通り」紅瓦牌樓。 */
-export const KOKUSAI_ARCH = { z: 10.6, width: 7.4, height: 4.8 } as const;
+/**
+ * 街道北端的「国際通り」紅瓦牌樓。
+ * 牌樓獨立站在商店街最北端（店家最北只到 z = 10.3），柱子與屋簷都不會插進店頂；
+ * 與牧志站月台（z ≈ 1.8）也保持安全距離。
+ */
+export const KOKUSAI_ARCH = { z: 12.0, width: 7.4, height: 4.8 } as const;
 
 /** 藍天白雲拱廊「平和通り／市場本通り」入口（東側人行道，可走進拱廊）。 */
 export const KOKUSAI_ARCADE = {
@@ -218,14 +222,27 @@ export const KOKUSAI_UTILITY_POLES: readonly { x: number; z: number }[] = [
   { x: -(KOKUSAI_SIDEWALK_OUTER - 0.35), z: -8.6 },
 ];
 
-/** 街上直立式／懸掛式日文招牌。 */
-export const KOKUSAI_STREET_SIGNS: readonly { x: number; z: number; text: string; color: string }[] = [
-  { x: 0, z: KOKUSAI_ARCH.z + 0.2, text: '国際通り', color: '#d9532f' },
-  { x: KOKUSAI_SIDEWALK_OUTER + 0.2, z: KOKUSAI_ARCADE.z, text: '平和通り', color: '#2f6fb0' },
-  { x: KOKUSAI_SIDEWALK_OUTER + 0.2, z: KOKUSAI_ARCADE.z - 1.0, text: '市場本通り', color: '#3f7d54' },
-  { x: -KOKUSAI_SIDEWALK_OUTER - 0.2, z: 8.8, text: '沖縄そば', color: '#9c3a2c' },
-  { x: -KOKUSAI_SIDEWALK_OUTER - 0.2, z: -2.6, text: '御菓子御殿', color: '#b3402a' },
-  { x: KOKUSAI_SIDEWALK_OUTER + 0.2, z: 3.8, text: '紅芋タルト', color: '#8e3f7a' },
+export interface OkinawaKokusaiStreetSign {
+  x: number;
+  z: number;
+  text: string;
+  color: string;
+  /** 立牌面向：往街道中心轉正，不再斜插在人行道或雙黃線上。 */
+  rotation: number;
+}
+
+/** 路緣邊的立牌座標：貼著人行道外側緣石，整支牌面朝馬路轉正。 */
+const CURB_WEST = -(KOKUSAI_SIDEWALK_OUTER - 0.42);
+const CURB_EAST = KOKUSAI_SIDEWALK_OUTER - 0.42;
+
+/** 街上立牌全部退到人行道緣石邊，車道與雙黃線保持淨空。 */
+export const KOKUSAI_STREET_SIGNS: readonly OkinawaKokusaiStreetSign[] = [
+  { x: CURB_WEST, z: KOKUSAI_ARCH.z - 1.0, text: '国際通り', color: '#d9532f', rotation: Math.PI / 2 },
+  { x: CURB_EAST, z: KOKUSAI_ARCADE.z, text: '平和通り', color: '#2f6fb0', rotation: -Math.PI / 2 },
+  { x: CURB_EAST, z: KOKUSAI_ARCADE.z - 1.0, text: '市場本通り', color: '#3f7d54', rotation: -Math.PI / 2 },
+  { x: CURB_WEST, z: 8.2, text: '沖縄そば', color: '#9c3a2c', rotation: Math.PI / 2 },
+  { x: CURB_WEST, z: -3.4, text: '御菓子御殿', color: '#b3402a', rotation: Math.PI / 2 },
+  { x: CURB_EAST, z: 4.6, text: '紅芋タルト', color: '#8e3f7a', rotation: -Math.PI / 2 },
 ];
 
 /** 店面量體中心的世界座標（碰撞箱與 3D 共用）。 */

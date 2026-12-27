@@ -9,7 +9,7 @@ import {
 } from '../../../../../data/okinawa/kokusaiDori';
 import { Shisa } from '../../okinawaModels';
 import { OKINAWA_MATS as M } from '../okinawaPalette';
-import { HangingSign, VerticalSign } from './KokusaiSign';
+import { ShopWallSign, VerticalSign } from './KokusaiSign';
 
 const WALL_HEIGHT = 2.9;
 
@@ -129,11 +129,15 @@ export function KokusaiShopRow() {
           <boxGeometry args={[1.12, 0.072, 0.18]} />
         </mesh>)}
         {shop.signStyle === 'vertical'
-          ? <VerticalSign text={shop.signJa} color={shop.accent} x={side * (KOKUSAI_SHOP_FRONT_X + 0.12)} z={shop.z + shop.width * 0.34} side={side} />
-          : <HangingSign text={shop.signJa} color={shop.accent} x={side * (KOKUSAI_SHOP_FRONT_X - 0.5)} z={shop.z + shop.width * 0.3} side={side} />}
-        {shop.signStyle === 'roof' && <group position={[side * frontX, 3.2, shop.z]} rotation={[0, side > 0 ? -Math.PI / 2 : Math.PI / 2, 0]}>
-          <mesh material={M.gold}><boxGeometry args={[shop.width * 0.7, 0.42, 0.08]} /></mesh>
-        </group>}
+          ? <VerticalSign text={shop.signJa} color={shop.accent} x={side * (KOKUSAI_SHOP_FRONT_X - 0.06)} z={shop.z + shop.width * 0.34} side={side} />
+          : <ShopWallSign
+            text={shop.signJa}
+            color={shop.accent}
+            x={side * (KOKUSAI_SHOP_FRONT_X - 0.04)}
+            z={shop.z}
+            side={side}
+            width={Math.min(shop.width * 0.86, 3.0)}
+          />}
         <ShopDetail shop={shop} />
       </group>;
     })}

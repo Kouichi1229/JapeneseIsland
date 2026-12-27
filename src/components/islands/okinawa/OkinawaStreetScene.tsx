@@ -20,6 +20,7 @@ import PlayerRig, { type OkinawaTeleportRequest } from './okinawaPlayerRig';
 import { ShisaGatePair } from '../../world/scenes/okinawa/ShisaGate';
 import { SHISA_FACE_FORWARD_Y } from '../../../features/okinawa/engine/shisaFacing';
 import { okinawaHeightAt } from '../../../features/okinawa/engine/okinawaWalkSurface';
+import { sanitizeOkinawaTouristAppearance } from '../../../features/okinawa/engine/okinawaTouristAppearance';
 import type { OkinawaRailRideRequest } from '../../../features/okinawa/hooks/useOkinawaYuiRail';
 import type { OkinawaRailStationId } from '../../../data/okinawa/railStations';
 import { OkinawaRailSystem } from './rail/OkinawaRailSystem';
@@ -45,18 +46,23 @@ function seededRandom(seed: number) {
 }
 
 const NPC_OVERRIDES: Record<string, Partial<CharacterAppearance>> = {
-  customs: { outfit: 'indigo-haori', headwear: 'headband', hairStyle: 'parted', hairColor: 'charcoal', mouthStyle: 4 },
+  customs: { outfit: 'indigo-haori', headwear: 'straw-hat', hairStyle: 'parted', hairColor: 'charcoal', mouthStyle: 4 },
   'yui-rail': { outfit: 'matcha-cape', headwear: 'straw-hat', hairStyle: 'bob', hairColor: 'milk-tea', mouthStyle: 1 },
   minshuku: { outfit: 'hakone-yukata', headwear: 'none', hairStyle: 'buns', hairColor: 'chestnut', mouthStyle: 1 },
-  restaurant: { outfit: 'indigo-haori', headwear: 'headband', hairStyle: 'short', hairColor: 'charcoal', mouthStyle: 1 },
+  restaurant: { outfit: 'indigo-haori', headwear: 'straw-hat', hairStyle: 'short', hairColor: 'charcoal', mouthStyle: 1 },
   shopping: { outfit: 'matcha-cape', headwear: 'none', hairStyle: 'bob', hairColor: 'milk-tea', mouthStyle: 4 },
-  directions: { outfit: 'hakone-yukata', headwear: 'headband', hairStyle: 'parted', hairColor: 'chestnut', mouthStyle: 1 },
+  directions: { outfit: 'hakone-yukata', headwear: 'straw-hat', hairStyle: 'parted', hairColor: 'chestnut', mouthStyle: 1 },
   sightseeing: { outfit: 'matcha-cape', headwear: 'straw-hat', hairStyle: 'buns', hairColor: 'charcoal', mouthStyle: 4 },
   return: { outfit: 'hakone-yukata', headwear: 'none', hairStyle: 'buns', hairColor: 'chestnut', mouthStyle: 1 },
 };
 
 function npcAppearance(levelId: string, seed: number): CharacterAppearance {
-  return { ...createRandomAppearance(seededRandom(seed)), pet: 'none', ...NPC_OVERRIDES[levelId] };
+  const random = seededRandom(seed);
+  return sanitizeOkinawaTouristAppearance({
+    ...createRandomAppearance(random),
+    pet: 'none',
+    ...NPC_OVERRIDES[levelId],
+  }, random);
 }
 
 function NpcFigure({ level, near, locale }: { level: OkinawaLevel; near: boolean; locale: ActiveLocale }) {

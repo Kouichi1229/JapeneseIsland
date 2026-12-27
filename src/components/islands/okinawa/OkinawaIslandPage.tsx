@@ -25,6 +25,7 @@ import OkinawaLevelList from './OkinawaLevelList';
 import OkinawaStageHud from './OkinawaStageHud';
 import FollowAlongPanel from './FollowAlongPanel';
 import SouvenirRewardModal from './SouvenirRewardModal';
+import OkinawaSpotCard from './OkinawaSpotCard';
 import OkinawaSouvenirBook from './OkinawaSouvenirBook';
 import OkinawaGuideRadar from './OkinawaGuideRadar';
 import OkinawaRailMapPanel from './rail/OkinawaRailMapPanel';
@@ -287,6 +288,8 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
       moveHint={copy.hud.moveHint}
       voiceCredit={copy.hud.voiceCredit}
     />
+
+    <OkinawaSpotCard />
 
     {activeLevel && <FollowAlongPanel
       key={activeLevel.id}

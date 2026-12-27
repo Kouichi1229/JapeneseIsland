@@ -89,7 +89,7 @@ html[data-theme="night-sea"] .vrpg-lock-error{color:#FCA5A5}
 /* ---------- 章節地圖 ---------- */
 .vrpg-map{padding:16px 16px calc(22px + env(safe-area-inset-bottom));max-width:1024px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .vrpg-map-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.vrpg-map-head h1{font-size:20px;margin:0}
+.vrpg-map-head .vrpg-title-name{font-size:26px;margin:0}
 
 
 /* ---------- 戰區分頁（低階／中階／高階） ---------- */
@@ -108,6 +108,77 @@ html[data-theme="night-sea"] .vrpg-lock-error{color:#FCA5A5}
 .vrpg-zone-tab-badge{font-size:10px;font-weight:900;letter-spacing:.08em;padding:2px 7px;border-radius:999px;border:1px solid var(--vrpg-gold-edge);color:var(--vrpg-gold);background:rgba(212,175,55,.12)}
 html[data-theme="night-sea"] .vrpg-zone-tab.active{background:linear-gradient(180deg,#FDE68A 0%,#D4AF37 100%);border-color:#8A6D22;border-bottom-color:#5E4A12;color:#0B1220}
 html[data-theme="night-sea"] .vrpg-zone-tab-badge{color:#FCD34D;border-color:#D4AF37;background:rgba(212,175,55,.18)}
+/* ---------- 和風奇幻標題區與行前整備橫幅 ---------- */
+.vrpg-map-title{display:flex;flex-direction:column;gap:4px;min-width:0}
+.vrpg-title-badge{
+  display:inline-flex;align-self:flex-start;align-items:center;padding:3px 11px;border-radius:999px;
+  border:1.5px solid var(--vrpg-gold-edge);color:#FFF3D6;font-size:10.5px;font-weight:900;letter-spacing:.18em;
+  background:linear-gradient(180deg,#D9532F 0%,#8E2318 100%);
+  box-shadow:0 2px 7px rgba(124,45,24,.34),inset 0 0 0 1px rgba(255,243,214,.32);
+}
+.vrpg-title-row{display:flex;align-items:center;gap:10px;min-width:0}
+.vrpg-title-name{margin:0;font-size:26px;line-height:1.15;font-weight:900;letter-spacing:.02em;color:var(--vrpg-ink);text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.vrpg-title-rule{flex:1 1 auto;max-width:130px;height:2px;border-radius:999px;background:linear-gradient(90deg,var(--vrpg-gold-edge),rgba(212,175,55,0))}
+.vrpg-title-seal{
+  flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;border:2px solid var(--vrpg-red);
+  color:var(--vrpg-red);background:rgba(192,57,43,.08);font-size:12px;font-weight:900;letter-spacing:.05em;
+  transform:rotate(-4deg);box-shadow:inset 0 0 0 1px rgba(192,57,43,.22);
+}
+.vrpg-title-scroll{
+  display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin:1px 0 0;padding:4px 12px;border-radius:999px;
+  border:1px solid #C9A46A;background:linear-gradient(180deg,#FFF9EA 0%,#F1E1C2 100%);color:#5C4632;
+  font-size:11.5px;font-weight:800;line-height:1.3;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 1px 3px rgba(72,52,28,.12);
+}
+.vrpg-title-scroll-knot{width:7px;height:7px;flex:none;border-radius:50%;background:var(--vrpg-red);box-shadow:0 0 0 2px rgba(192,57,43,.18)}
+html[data-theme="night-sea"] .vrpg-title-badge{border-color:#FCD34D;background:linear-gradient(180deg,#9F1239 0%,#4C0519 100%);color:#FFE9B0}
+html[data-theme="night-sea"] .vrpg-title-name{text-shadow:0 1px 0 rgba(0,0,0,.5)}
+html[data-theme="night-sea"] .vrpg-title-seal{border-color:#FCD34D;color:#FCD34D;background:rgba(252,211,77,.1);box-shadow:inset 0 0 0 1px rgba(252,211,77,.28)}
+html[data-theme="night-sea"] .vrpg-title-scroll{border-color:#8A6D22;background:linear-gradient(180deg,#243B63 0%,#14213D 100%);color:#F7E7B0}
+html[data-theme="night-sea"] .vrpg-title-scroll-knot{background:#FCD34D;box-shadow:0 0 0 2px rgba(252,211,77,.22)}
+.vrpg-map-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.vrpg-map-toolbar .vrpg-zone-tabs{flex:1 1 300px;align-content:flex-start}
+.vrpg-prep-banner{
+  flex:1 1 320px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:9px 11px;border-radius:16px;
+  border:1.5px solid #C9A46A;background:linear-gradient(160deg,#FFF9EA 0%,#F1E1C2 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),inset 0 0 0 4px rgba(197,158,102,.18),0 2px 6px rgba(72,52,28,.1);
+}
+.vrpg-prep-cta{
+  flex:1 1 170px;display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;cursor:pointer;
+  border:2px solid var(--vrpg-red);border-bottom-width:4px;border-bottom-color:var(--vrpg-red-dark);
+  background:linear-gradient(180deg,#F2957C 0%,#D95F41 100%);color:#FFF8F1;text-align:left;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 8px rgba(160,52,32,.26);
+  transition:transform .12s ease,filter .12s ease;touch-action:manipulation;
+}
+.vrpg-prep-cta:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.vrpg-prep-cta:active{transform:translateY(2px);border-bottom-width:2px}
+.vrpg-prep-cta-icon{display:inline-flex;width:22px;height:22px;flex:none;color:#FFE9B0}
+.vrpg-prep-cta-icon svg{width:100%;height:100%;display:block}
+.vrpg-prep-cta-text{display:flex;flex-direction:column;line-height:1.15}
+.vrpg-prep-cta-text small{font-size:9.5px;font-weight:900;letter-spacing:.16em;opacity:.9}
+.vrpg-prep-cta-text b{font-size:13px;font-weight:900;letter-spacing:.02em}
+.vrpg-coin-badge{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 8px;border-radius:12px;
+  border:1.5px solid var(--vrpg-gold-edge);background:linear-gradient(180deg,#FFFBEA 0%,#F7DFA0 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 2px 7px rgba(161,98,7,.22);
+}
+.vrpg-coin-icon{display:inline-flex;width:24px;height:24px;flex:none;color:#B7791F}
+.vrpg-coin-icon svg{width:100%;height:100%;display:block}
+.vrpg-coin-text{display:flex;flex-direction:column;line-height:1.1}
+.vrpg-coin-text small{font-size:9px;font-weight:900;letter-spacing:.1em;color:#8A5A12}
+.vrpg-coin-text b{font-size:15px;font-weight:900;color:#7C4A0B;font-variant-numeric:tabular-nums}
+.vrpg-prep-sub{flex:1 1 100%;margin:0;font-size:11px;font-weight:700;line-height:1.4;color:#8A5A12}
+html[data-theme="night-sea"] .vrpg-prep-banner{border-color:#475569;background:linear-gradient(160deg,#1E293B 0%,#0F172A 100%);box-shadow:inset 0 0 0 1px rgba(148,163,184,.25),0 2px 8px rgba(0,0,0,.42)}
+html[data-theme="night-sea"] .vrpg-prep-cta{border-color:#FCD34D;border-bottom-color:#8A6D22;background:linear-gradient(180deg,#FDE68A 0%,#D4AF37 100%);color:#0B1220}
+html[data-theme="night-sea"] .vrpg-prep-cta-icon{color:#5E4A12}
+html[data-theme="night-sea"] .vrpg-coin-badge{border-color:#8A6D22;background:linear-gradient(180deg,#243B63 0%,#14213D 100%);box-shadow:inset 0 0 0 1px rgba(252,211,77,.25)}
+html[data-theme="night-sea"] .vrpg-coin-icon{color:#FCD34D}
+html[data-theme="night-sea"] .vrpg-coin-text small,html[data-theme="night-sea"] .vrpg-coin-text b,html[data-theme="night-sea"] .vrpg-prep-sub{color:#FCD34D}
+@media (max-width:640px){
+  .vrpg-title-name{font-size:22px}
+  .vrpg-title-rule{max-width:60px}
+  .vrpg-map-toolbar .vrpg-zone-tabs,.vrpg-prep-banner{flex:1 1 100%}
+}
 .vrpg-map-hero{height:200px;border-radius:18px;overflow:hidden;position:relative;border:1px solid var(--vrpg-border);background:var(--vrpg-stage-bg)}
 .vrpg-map-hero-note{position:absolute;left:12px;bottom:10px;right:auto;max-width:min(30rem,calc(100% - 24px));font-size:12px;line-height:1.5;color:#FFFBEB;text-shadow:0 1px 2px rgba(0,0,0,.7),0 0 6px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(4px)}
 .vrpg-progress-bar{height:8px;border-radius:999px;background:rgba(120,113,108,.24);overflow:hidden}
