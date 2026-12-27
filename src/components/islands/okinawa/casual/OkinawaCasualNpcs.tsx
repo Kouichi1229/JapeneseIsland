@@ -8,8 +8,9 @@ import {
   OKINAWA_GRANDMA_NPC_ID,
   type OkinawaCasualNpc,
 } from '../../../../data/okinawa/travelCasualChats';
-import { okinawaHeightAt } from '../../../../features/okinawa/engine/okinawaWalkSurface';
+import { okinawaGrandmaPatrolPoint } from '../../../../features/okinawa/engine/okinawaGrandmaPatrol';
 import {
+  okinawaSceneHeightAt,
   sceneMapForCasualNpc,
   type OkinawaSceneMapId,
 } from '../../../../features/okinawa/engine/okinawaSceneMaps';
@@ -17,7 +18,9 @@ import type { ActiveLocale } from '../../../../i18n/types';
 import { playVillagerBlip } from '../../../../utils/soundEffects';
 import { getOkinawaCasualCopy } from './okinawaCasualCopy';
 import { OkinawaGrandmaMesh } from './OkinawaGrandmaMesh';
+import { OkinawaGreetingBubble } from './OkinawaGreetingBubble';
 import { casualNpcAppearance } from './casualNpcAppearance';
+import { usePasserbyGreeting } from './usePasserbyGreeting';
 import { CasualChatIcon, PhoneGlowIcon } from './okinawaCasualIcons';
 
 function CasualBubble({ npc, locale }: { npc: OkinawaCasualNpc; locale: ActiveLocale }) {
@@ -32,9 +35,20 @@ function CasualBubble({ npc, locale }: { npc: OkinawaCasualNpc; locale: ActiveLo
   </NpcSpeechBubble>;
 }
 
-function CasualVillager({ npc, near, locale }: { npc: OkinawaCasualNpc; near: boolean; locale: ActiveLocale }) {
+function CasualVillager({
+  npc,
+  near,
+  locale,
+  talking,
+}: {
+  npc: OkinawaCasualNpc;
+  near: boolean;
+  locale: ActiveLocale;
+  talking: boolean;
+}) {
   const [x, z] = npc.position;
-  const y = okinawaHeightAt(x, z);
+  const y = okinawaSceneHeightAt(sceneMapForCasualNpc(npc.id), x, z);
+  const greeting = usePasserbyGreeting(npc.id, locale, () => ({ x, z }), talking);
   useEffect(() => {
     if (near) playVillagerBlip();
   }, [near]);
@@ -43,31 +57,57 @@ function CasualVillager({ npc, near, locale }: { npc: OkinawaCasualNpc; near: bo
     <Suspense fallback={null}>
       <CharacterModel appearance={casualNpcAppearance(npc.id)} wave={near} showPet={false} />
     </Suspense>
+    {greeting && <OkinawaGreetingBubble bubble={greeting} />}
     {near && <CasualBubble npc={npc} locale={locale} />}
   </group>;
+}
+
+/** 慢步老奶奶的靠近問候：沿巡邏曲線即時計算玩家與她的距離。 */
+function GrandmaGreeting({ locale, talking }: { locale: ActiveLocale; talking: boolean }) {
+  const greeting = usePasserbyGreeting(
+    OKINAWA_GRANDMA_NPC_ID,
+    locale,
+    (elapsed) => okinawaGrandmaPatrolPoint(elapsed),
+    talking,
+  );
+  if (!greeting) return null;
+  return <OkinawaGreetingBubble bubble={greeting} position={[0.25, 2.35, 0.15]} />;
 }
 
 /**
  * 12 位自由對話 NPC 依分區地圖載入：
  * 一般島民由既定外觀模型站定，慢步老奶奶使用專屬幾何模型沿步道巡邏。
+ * 玩家走進 3.8m 內時，路人頭頂自動浮現一句日文＋當地語言的問候氣泡；
+ * 進入正式對話面板（`talkingId`）時該位路人的氣泡立刻收起。
  */
 export default function OkinawaCasualNpcs({
   nearId,
   locale,
   mapId,
+  talkingId = null,
 }: {
   nearId: string | null;
   locale: ActiveLocale;
   /** 只生成當前分區地圖的自由對話 NPC。 */
   mapId: OkinawaSceneMapId;
+  /** 正在進行正式對話的 NPC：其靠近問候氣泡要讓位給對話面板。 */
+  talkingId?: string | null;
 }) {
   return <>
     {OKINAWA_CASUAL_NPCS.filter((npc) => sceneMapForCasualNpc(npc.id) === mapId).map((npc) => {
+      const talking = talkingId === npc.id;
       if (npc.id === OKINAWA_GRANDMA_NPC_ID) {
         const near = nearId === npc.id;
-        return <OkinawaGrandmaMesh key={npc.id} near={near} bubble={near ? <CasualBubble npc={npc} locale={locale} /> : undefined} />;
+        return <OkinawaGrandmaMesh
+          key={npc.id}
+          near={near}
+          bubble={<>
+            {near && <CasualBubble npc={npc} locale={locale} />}
+            <GrandmaGreeting locale={locale} talking={talking} />
+          </>}
+        />;
       }
-      return <CasualVillager key={npc.id} npc={npc} near={nearId === npc.id} locale={locale} />;
+      return <CasualVillager key={npc.id} npc={npc} near={nearId === npc.id} locale={locale} talking={talking} />;
     })}
   </>;
 }

@@ -174,6 +174,8 @@ export interface OkinawaWalkFilter {
   walkable?: (x: number, z: number) => boolean;
   /** 自訂碰撞判定（分區地圖只擋當前地圖的建築）。 */
   blocked?: (x: number, z: number, radius: number) => boolean;
+  /** 自訂地面高度（分區地圖只認自己島上的地形）；預設整座沙盒的地形。 */
+  heightAt?: (x: number, z: number) => number;
 }
 
 function attemptStep(
@@ -185,9 +187,10 @@ function attemptStep(
 ): { x: number; z: number } | null {
   const walkable = filter?.walkable ?? isOkinawaWalkable;
   const blocked = filter?.blocked ?? isOkinawaBlocked;
+  const heightAt = filter?.heightAt ?? okinawaHeightAt;
   if (!walkable(toX, toZ)) return null;
   if (blocked(toX, toZ, OKINAWA_ACTOR_RADIUS)) return null;
-  const climb = okinawaHeightAt(toX, toZ) - okinawaHeightAt(fromX, fromZ);
+  const climb = heightAt(toX, toZ) - heightAt(fromX, fromZ);
   if (Math.abs(climb) > OKINAWA_MAX_STEP_RISE) return null;
   return { x: toX, z: toZ };
 }

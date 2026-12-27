@@ -153,9 +153,9 @@ describe('瀬長島下車落點：刪除矮花圃、貼齊 y=0 平地', () => {
     assert.match(plaza, /SENAGA_PLAZA_EAST_PLAIN\.width, SENAGA_PLAZA_EAST_PLAIN\.depth/);
   });
 
-  it('斜交灰石板條在廣場範圍內被剔除，噴水池椰子樹最多保留 2 棵對稱', () => {
+  it('斜交灰石板主幹道整條移除，噴水池椰子樹最多保留 2 棵對稱', () => {
     const coastal = stripComments(read('src/components/islands/okinawa/okinawaCoastalPath.tsx'));
-    assert.match(coastal, /isInsideSenagaPlazaFloor/);
+    assert.equal(/ROAD_SAMPLES|ROAD_HALF_WIDTH/.test(coastal), false, '廣場仍鋪著斜交灰石板條');
     assert.ok(SENAGA_PLAZA_FOUNTAIN_PALMS.length <= 2);
     assert.ok(SENAGA_PLAZA_FOUNTAIN_PALMS.length >= 1);
     const xs = SENAGA_PLAZA_FOUNTAIN_PALMS.map((palm) => palm.x);

@@ -23,6 +23,7 @@ import {
   resolveOkinawaWalk,
 } from './okinawaWalkSurface';
 import { senagaApproachPoint } from './okinawaSenagaTerrace';
+import { senagaResortHeightAt } from './okinawaSenagaGround';
 import {
   isRailStationFixtureBlocked,
   railStationLandingPoint,
@@ -140,13 +141,24 @@ export function isPointInOkinawaSceneMap(mapId: OkinawaSceneMapId, x: number, z:
   return Math.hypot(x - map.center.x, z - map.center.z) <= map.radius;
 }
 
-/** 這張地圖專屬的走面：高度沿用全域地形，但邊界與碰撞只認當前地圖。 */
+/**
+ * 這張地圖實際踩得到的地面高度。
+ *
+ * 度假區只有白色露台的石階與木棧台有高度，廣場與外圍草地嚴格為 0；
+ * 其餘三張地圖沿用該區自己的丘陵、首里城、木橋與月台高度。
+ */
+export function okinawaSceneHeightAt(mapId: OkinawaSceneMapId, x: number, z: number): number {
+  return mapId === 'senaga-resort' ? senagaResortHeightAt(x, z) : okinawaHeightAt(x, z);
+}
+
+/** 這張地圖專屬的走面：高度只認這座島上的地形，邊界與碰撞也只認當前地圖。 */
 export function createOkinawaSceneWalkSurface(mapId: OkinawaSceneMapId): WalkSurface {
   return {
-    heightAt: okinawaHeightAt,
+    heightAt: (x, z) => okinawaSceneHeightAt(mapId, x, z),
     resolve: (fromX, fromZ, toX, toZ) => resolveOkinawaWalk(fromX, fromZ, toX, toZ, {
       walkable: (x, z) => isPointInOkinawaSceneMap(mapId, x, z),
       blocked: (x, z, radius) => isOkinawaSceneBlocked(mapId, x, z, radius),
+      heightAt: (x, z) => okinawaSceneHeightAt(mapId, x, z),
     }),
   };
 }

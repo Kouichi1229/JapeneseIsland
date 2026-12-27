@@ -1,10 +1,10 @@
 'use client';
 
 import * as THREE from 'three';
-import { okinawaHeightAt } from '../../../features/okinawa/engine/okinawaWalkSurface';
 import {
   isOkinawaSceneBlocked,
   isPointInOkinawaSceneMap,
+  okinawaSceneHeightAt,
   type OkinawaSceneMapId,
 } from '../../../features/okinawa/engine/okinawaSceneMaps';
 
@@ -41,7 +41,7 @@ export function pickOkinawaGroundPoint(
     const x = origin.x + direction.x * t;
     const z = origin.z + direction.z * t;
     if (!isPointInOkinawaSceneMap(mapId, x, z)) continue;
-    const height = okinawaHeightAt(x, z);
+    const height = okinawaSceneHeightAt(mapId, x, z);
     if (Math.abs(height - planeY) > HEIGHT_TOLERANCE) continue;
     if (isOkinawaSceneBlocked(mapId, x, z)) continue;
     return { x, z, y: height };

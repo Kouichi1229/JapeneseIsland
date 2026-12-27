@@ -21,7 +21,6 @@ import { FloatingBase } from './okinawaStreetModels';
 import PlayerRig, { type OkinawaTeleportRequest } from './okinawaPlayerRig';
 import { ShisaGatePair } from '../../world/scenes/okinawa/ShisaGate';
 import { SHISA_FACE_FORWARD_Y } from '../../../features/okinawa/engine/shisaFacing';
-import { okinawaHeightAt } from '../../../features/okinawa/engine/okinawaWalkSurface';
 import { sanitizeOkinawaTouristAppearance } from '../../../features/okinawa/engine/okinawaTouristAppearance';
 import type { OkinawaRailRideRequest } from '../../../features/okinawa/hooks/useOkinawaYuiRail';
 import type { OkinawaShuttleBusRideRequest } from '../../../features/okinawa/hooks/useOkinawaShuttleBus';
@@ -32,7 +31,9 @@ import { OkinawaRailSystem } from './rail/OkinawaRailSystem';
 import { OkinawaRailSkyClouds } from './rail/OkinawaRailSkyClouds';
 import OkinawaCasualNpcs from './casual/OkinawaCasualNpcs';
 import { nearestOkinawaZone } from '../../../features/okinawa/engine/okinawaWorldLayout';
+import { OKINAWA_GROUND_Y } from '../../../features/okinawa/engine/okinawaWalkSurface';
 import {
+  okinawaSceneHeightAt,
   okinawaSceneMap,
   sceneMapForLevel,
   type OkinawaSceneMapId,
@@ -71,11 +72,21 @@ function npcAppearance(levelId: string, seed: number): CharacterAppearance {
   }, random);
 }
 
-function NpcFigure({ level, near, locale }: { level: OkinawaLevel; near: boolean; locale: ActiveLocale }) {
+function NpcFigure({
+  level,
+  near,
+  locale,
+  mapId,
+}: {
+  level: OkinawaLevel;
+  near: boolean;
+  locale: ActiveLocale;
+  mapId: OkinawaSceneMapId;
+}) {
   const appearance = useMemo(() => npcAppearance(level.id, level.order * 97 + 13), [level.id, level.order]);
   const copy = getOkinawaCopy(locale);
   const [x, z] = level.npcPosition;
-  const y = okinawaHeightAt(x, z);
+  const y = okinawaSceneHeightAt(mapId, x, z);
   const zone = nearestOkinawaZone(x, z);
   // 村民面向各自的觀光區外側步道，玩家走近時不會只看到背影。
   const facing = Math.atan2(x - zone.center.x, z - zone.center.z);
@@ -209,6 +220,7 @@ export default function OkinawaStreetScene({
           onSelectShavedIce={onSelectShavedIce}
           shuttleRide={shuttleRide}
           onSelectShuttleBus={onSelectShuttleBus}
+          locale={locale}
         />;
       }
       if (zoneId === 'naha-airport') {
@@ -240,12 +252,12 @@ export default function OkinawaStreetScene({
     />
 
     {/* 學習沙盒入口：僅空港地圖有此一對門柱石獅子鎮守，左閉口「吽」招福、右張口「阿」驅邪。 */}
-    {mapId === 'naha-airport' && <ShisaGatePair position={[NAHA_AIRPORT_PROPS.gate.x, 0, NAHA_AIRPORT_PROPS.gate.z]} rotation={SHISA_FACE_FORWARD_Y} scale={0.95} spacing={NAHA_AIRPORT_PROPS.gate.spacing} />}
+    {mapId === 'naha-airport' && <ShisaGatePair position={[NAHA_AIRPORT_PROPS.gate.x, OKINAWA_GROUND_Y, NAHA_AIRPORT_PROPS.gate.z]} rotation={SHISA_FACE_FORWARD_Y} scale={0.95} spacing={NAHA_AIRPORT_PROPS.gate.spacing} />}
 
     {levels.map((level) => (
-      <NpcFigure key={level.id} level={level} near={nearLevelId === level.id} locale={locale} />
+      <NpcFigure key={level.id} level={level} near={nearLevelId === level.id} locale={locale} mapId={mapId} />
     ))}
-    <OkinawaCasualNpcs nearId={nearCasualId} locale={locale} mapId={mapId} />
+    <OkinawaCasualNpcs nearId={nearCasualId} locale={locale} mapId={mapId} talkingId={dialogueFocusId} />
     <PlayerRig
       appearance={appearance}
       handProp={handProp}
