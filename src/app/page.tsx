@@ -35,6 +35,7 @@ import OnboardingModal from '../components/layout/OnboardingModal';
 import RouteCtaBar from '../components/onboarding/RouteCtaBar';
 import ThemeSwitcher from '../components/layout/ThemeSwitcher';
 import SupportNav from '../components/layout/SupportNav';
+import IslandQuickNav from '../components/layout/IslandQuickNav';
 import VirtualJoystick, { type JoystickVector } from '../components/ui/VirtualJoystick';
 import MobileActionButton from '../components/ui/MobileActionButton';
 import CanalIslandWalk from '../components/world/CanalIslandWalk';
@@ -43,6 +44,7 @@ import KyotoSlopeSandbox from '../components/world/KyotoSlopeSandbox';
 import { BgmControls, useBgm } from '../components/audio/BgmManager';
 import { GameIcon, type GameIconName } from '../components/ui/GameIcons';
 import { KARAOKE_ISLAND_ID } from '../utils/karaokeIsland';
+import { VOCAB_RPG_ISLAND_ID } from '../data/vocabRpg/constants';
 import { isOkinawaIslandId } from '../utils/okinawaIsland';
 import { playIslandTap, playPortalWarp, playSpotCheckIn, playTreasureChime, playUiClick, unlockAudioContext } from '../utils/soundEffects';
 import type { DailyTreasureSpot } from '../utils/dailyTreasure';
@@ -64,13 +66,11 @@ import { readRouteCtaDismissedDate, writeRouteCtaDismissedDate } from '../featur
 import { selectNextRouteIsland } from '../features/onboarding/selectors/nextRouteIsland';
 import type { OnboardingAnswers } from '../features/onboarding/types';
 import { LATEST_CHANGELOG_VERSION } from '../data/changelog';
-import { PASSPORT_TOTAL, islandCatalogGroups, islandRegionCounts } from '../features/world/islandCatalog';
-import { LOVE_ISLAND } from '../data/love/island';
+import { PASSPORT_TOTAL, islandCatalogGroups } from '../features/world/islandCatalog';
 import {
   LOVE_ISLAND_ID,
   isLoveAccessCode,
   parseLoveUnlockParam,
-  readLoveIslandUnlocked,
   writeLoveIslandUnlocked,
 } from '../features/love/persistence/loveAccess';
 import { useI18n } from '../i18n';
@@ -84,7 +84,6 @@ const LoveIslandSandbox = dynamic(() => import('../components/world/love/LoveIsl
 const labels: Record<WorldTheme, string> = { day: '晴朗白天', sunset: '橘紅黃昏', night: '星空夜晚' };
 const themeIcons: Record<WorldTheme, GameIconName> = { day: 'sun', sunset: 'sunset', night: 'moon' };
 const next: Record<WorldTheme, WorldTheme> = { day: 'sunset', sunset: 'night', night: 'day' };
-type NavFilter = 'all' | 'foundation' | 'semantic' | 'culture' | 'secret';
 
 type DailyState = { lastOpenedDate: string; streak: number; claimedDate: string; exp: number; stamps: number };
 type DailyQuestion = { prompt: string; options: string[]; answer: string; explanation: string };
@@ -169,7 +168,6 @@ export default function Home() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [landscapeMenuOpen]);
   const [navCollapsed, setNavCollapsed] = useState(false);
-  const [navFilter, setNavFilter] = useState<NavFilter>('all');
   const [changelogOpen, setChangelogOpen] = useState(false);
   const [hasUnseenChangelog, setHasUnseenChangelog] = useState(false);
   const [virtualDirection, setVirtualDirection] = useState<string | null>(null);
@@ -192,8 +190,6 @@ export default function Home() {
   const [ctaDismissedDate, setCtaDismissedDate] = useState('');
   const { recommendation, ready: recommendationReady, save: saveRecommendation } = useOnboardingRecommendation();
   const [secretUnlocked, setSecretUnlocked] = useState(false);
-  /** 戀愛心動島站長碼：預設 false，未解鎖時完全不進入島嶼清單、傳送門與導覽列。 */
-  const [loveUnlocked, setLoveUnlocked] = useState(false);
   const [walkShrineModal, setWalkShrineModal] = useState<'omamori' | 'ema' | 'omikuji' | null>(null);
   const [walkEmaViewId, setWalkEmaViewId] = useState<string | null>(null);
   const [secretToast, setSecretToast] = useState('');
@@ -203,8 +199,6 @@ export default function Home() {
   const brandTapCount = useRef(0);
   const brandTapTimer = useRef<number | null>(null);
   const walkTimers = useRef<number[]>([]);
-  const quickNavScrollRef = useRef<HTMLDivElement | null>(null);
-  const [quickNavEdge, setQuickNavEdge] = useState({ start: false, end: false });
   /** 手機首屏閘門：pending → welcome（歡迎啟動畫面）→ ready（掛載 3D Canvas）。 */
   const [mobileBoot, setMobileBoot] = useState<'pending' | 'welcome' | 'ready'>('pending');
   const [mobilePassportOpen, setMobilePassportOpen] = useState(false);
@@ -238,45 +232,6 @@ export default function Home() {
   /** 推動搖桿時自動收合底部導覽列，把最大視野還給遊戲。 */
   const collapseNavForMovement = useCallback(() => setNavCollapsed(true), []);
 
-  const syncQuickNavEdges = useCallback(() => {
-    const el = quickNavScrollRef.current;
-    if (!el) return;
-    const max = el.scrollWidth - el.clientWidth;
-    setQuickNavEdge({ start: el.scrollLeft <= 2, end: max <= 2 || el.scrollLeft >= max - 2 });
-  }, []);
-
-  const scrollQuickNav = useCallback((direction: -1 | 1) => {
-    const el = quickNavScrollRef.current;
-    if (!el) return;
-    el.scrollBy({ left: direction * Math.max(180, el.clientWidth * 0.72), behavior: 'smooth' });
-  }, []);
-
-  useEffect(() => {
-    const el = quickNavScrollRef.current;
-    if (!el) return;
-    const onWheel = (event: WheelEvent) => {
-      if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-      const max = el.scrollWidth - el.clientWidth;
-      if (max <= 0) return;
-      const target = Math.min(max, Math.max(0, el.scrollLeft + event.deltaY));
-      if (target === el.scrollLeft) return;
-      event.preventDefault();
-      // 滾輪需要即時跟手，暫時關閉 scroll-behavior:smooth，箭頭仍保留平滑捲動。
-      const previousBehavior = el.style.scrollBehavior;
-      el.style.scrollBehavior = 'auto';
-      el.scrollLeft = target;
-      el.style.scrollBehavior = previousBehavior;
-      syncQuickNavEdges();
-    };
-    el.addEventListener('wheel', onWheel, { passive: false });
-    syncQuickNavEdges();
-    const onResize = () => syncQuickNavEdges();
-    window.addEventListener('resize', onResize);
-    return () => {
-      el.removeEventListener('wheel', onWheel);
-      window.removeEventListener('resize', onResize);
-    };
-  }, [syncQuickNavEdges, navCollapsed, navFilter]);
 
   const {
     progress,
@@ -308,12 +263,7 @@ export default function Home() {
   const { setScene } = useBgm();
   const router = useRouter();
   const { t, locale } = useI18n();
-  const islands = useMemo(
-    () => localizeIslands(loveUnlocked ? [...baseIslands, LOVE_ISLAND] : baseIslands, locale),
-    [locale, loveUnlocked],
-  );
-  const islandTotal = islands.length;
-  const regionCounts = useMemo(() => islandRegionCounts(islands), [islands]);
+  const islands = useMemo(() => localizeIslands(baseIslands, locale), [locale]);
   const culture = useCultureProgress();
   const okinawa = useOkinawaProgress();
   const isIslandLocked = useCallback(
@@ -326,7 +276,6 @@ export default function Home() {
   const totalSpots = useMemo(() => islands.reduce((sum, island) => sum + island.spots.length, 0), [islands]);
   const unlockedSet = useMemo(() => new Set(progress.unlockedCosmetics), [progress.unlockedCosmetics]);
   const current = islands.find((island) => island.id === selected);
-  const navIslands = navFilter === 'all' ? islands : islands.filter((island) => island.region === navFilter);
   const shop = shopIslandId ? findIslandShop(shopIslandId) ?? null : null;
   const landscapePortalGroups = useMemo(() => islandCatalogGroups(islands)
     .map((group) => ({
@@ -382,12 +331,10 @@ export default function Home() {
 
   // 站長碼：?unlock=LOVE2026 或 localStorage 既有的 jli_dev_love_island。
   useEffect(() => {
-    let unlocked = readLoveIslandUnlocked();
     let unlockedFromUrl = false;
     try {
       if (parseLoveUnlockParam(window.location.search) || parseLoveUnlockParam(window.location.hash)) {
         writeLoveIslandUnlocked();
-        unlocked = true;
         unlockedFromUrl = true;
         const url = new URL(window.location.href);
         url.searchParams.delete('unlock');
@@ -398,7 +345,6 @@ export default function Home() {
     } catch {
       /* 無痕模式或嚴格 CSP 下仍允許使用 localStorage 既有旗標 */
     }
-    setLoveUnlocked(unlocked);
     if (unlockedFromUrl) setDevNotice('站長碼驗證成功：🌸 戀愛心動島已解鎖');
   }, []);
 
@@ -582,7 +528,6 @@ export default function Home() {
 
   const handleLoveUnlock = useCallback(() => {
     writeLoveIslandUnlocked();
-    setLoveUnlocked(true);
     setDevNotice('站長碼驗證成功：🌸 戀愛心動島已解鎖');
   }, []);
 
@@ -681,6 +626,10 @@ export default function Home() {
 
   const enterWalk = useCallback((id: string) => {
     playPortalWarp();
+    if (id === VOCAB_RPG_ISLAND_ID) {
+      router.push('/vocab-rpg');
+      return;
+    }
     clearWalkTimers();
     setWalkShrineModal(null);
     setWalkEmaViewId(null);
@@ -696,7 +645,7 @@ export default function Home() {
       setWalkFade('leave');
       walkTimers.current.push(window.setTimeout(() => setWalkFade('idle'), 400));
     }, 320));
-  }, [clearWalkTimers]);
+  }, [clearWalkTimers, router]);
 
   const goToIsland = useCallback((islandId: string) => {
     const island = islands.find((item) => item.id === islandId);
@@ -1142,60 +1091,19 @@ export default function Home() {
         </div>}
         <p>{current.region === 'foundation' ? t('基礎根基群島') : current.region === 'secret' ? <><GameIcon name="flower" size={13} /> {t('海外秘境 · 無橋島嶼')}</> : current.region === 'culture' ? <><GameIcon name="castle" size={13} /> {t('文化探索群島 · 地理／神社／工藝／知識／特色體驗')}</> : t('語意與痛點群島')} · {completionByIsland[current.id] ?? 0}% {t('已點亮')}</p>
         <div className="preview-actions">
-          <button type="button" className="preview-walk-button" disabled={isIslandLocked(current)} onClick={() => enterWalk(current.id)}>{isIslandLocked(current) ? <><GameIcon name="lock" size={15} /> {t('尚未解鎖秘境')}</> : current.id === KARAOKE_ISLAND_ID ? <><GameIcon name="mic" size={15} /> {t('登島進入 Disco 舞廳')}</> : current.id === LOVE_ISLAND_ID ? <><GameIcon name="heart" size={15} /> {t('登島心動漫遊')}</> : <><GameIcon name="hiker" size={15} /> {t('登島觀光漫遊')}</>}</button>
+          <button type="button" className="preview-walk-button" disabled={isIslandLocked(current)} onClick={() => enterWalk(current.id)}>{isIslandLocked(current) ? <><GameIcon name="lock" size={15} /> {t('尚未解鎖秘境')}</> : current.id === KARAOKE_ISLAND_ID ? <><GameIcon name="mic" size={15} /> {t('登島進入 Disco 舞廳')}</> : current.id === LOVE_ISLAND_ID ? <><GameIcon name="heart" size={15} /> {t('登島心動漫遊')}</> : current.id === VOCAB_RPG_ISLAND_ID ? <><GameIcon name="sword" size={15} /> {t('進入單字冒險')}</> : <><GameIcon name="hiker" size={15} /> {t('登島觀光漫遊')}</>}</button>
           {!current.hidden && current.id !== LOVE_ISLAND_ID && <Link href={`/island/${current.id}`}><button className="panel inline-flex items-center gap-1.5"><GameIcon name="book" size={15} />{t('開始學習（文法／測驗）')}</button></Link>}
           {!current.hidden && current.id !== LOVE_ISLAND_ID && !ISLANDS_WITHOUT_EXTERNAL_SHOP.has(current.id) && <button type="button" className="preview-shop-button" onClick={() => setShopIslandId(current.id)}><GameIcon name="shop" size={15} /> {t('逛特產店')}</button>}
         </div>
       </aside>}
     </div>
-    <nav className={`island-quick-nav ${navCollapsed ? 'is-collapsed' : ''}`} aria-label={t('群島快速導覽')}>
-      {navCollapsed ? (
-        <button className="quick-nav-expand" onClick={() => setNavCollapsed(false)}><GameIcon name="map" size={15} /> {t('群島捷徑')}</button>
-      ) : (
-        <div className="quick-nav-bar max-[767px]:flex-wrap">
-          <div className="quick-nav-filters max-[767px]:!basis-full max-[767px]:!border-r-0" role="group" aria-label={t('群島分類')}>
-            <button className={`quick-nav-filter ${navFilter === 'all' ? 'active' : ''}`} onClick={() => setNavFilter('all')}>{t('全部')} ({islandTotal})</button>
-            <button className={`quick-nav-filter ${navFilter === 'foundation' ? 'active' : ''}`} onClick={() => setNavFilter('foundation')}><GameIcon name="sprout" size={13} /> {t('基礎')} {regionCounts.foundation}</button>
-            <button className={`quick-nav-filter ${navFilter === 'semantic' ? 'active' : ''}`} onClick={() => setNavFilter('semantic')}><GameIcon name="flower" size={13} /> {t('語意')} {regionCounts.semantic}</button>
-            {regionCounts.culture > 0 && <button className={`quick-nav-filter ${navFilter === 'culture' ? 'active' : ''}`} onClick={() => setNavFilter('culture')}><GameIcon name="castle" size={13} /> {t('文化 / 特色體驗')} {regionCounts.culture}</button>}
-            {regionCounts.secret > 0 && <button className={`quick-nav-filter ${navFilter === 'secret' ? 'active' : ''}`} onClick={() => setNavFilter('secret')}><GameIcon name="sparkle" size={13} /> {t('秘境')} {regionCounts.secret}</button>}
-            <button type="button" className="quick-nav-collapse quick-nav-collapse-inline" onClick={() => setNavCollapsed(true)} aria-label={t('隱藏群島快速導覽')}><GameIcon name="chevronDown" size={13} /></button>
-          </div>
-          <button
-            type="button"
-            className="quick-nav-collapse quick-nav-arrow shrink-0 !px-0 w-8 justify-center disabled:opacity-40 disabled:cursor-default"
-            aria-label={t('向左捲動島嶼列表')}
-            disabled={quickNavEdge.start}
-            onClick={() => scrollQuickNav(-1)}
-          >◀</button>
-          <div
-            ref={quickNavScrollRef}
-            className="quick-nav-scroll flex flex-nowrap overflow-x-auto scroll-smooth !pr-4"
-            onScroll={syncQuickNavEdges}
-          >
-            {navIslands.map((island) => (
-              <button
-                key={island.id}
-                className={`quick-nav-chip ${selected === island.id ? 'active' : ''}`}
-                onClick={() => select(island.id)}
-              >
-                <span aria-hidden="true"><GameIcon name={seasonIcon[island.season]} size={13} /></span>
-                {island.name}
-              </button>
-            ))}
-            <span aria-hidden="true" className="block w-4 shrink-0" />
-          </div>
-          <button
-            type="button"
-            className="quick-nav-collapse quick-nav-arrow shrink-0 !px-0 w-8 justify-center disabled:opacity-40 disabled:cursor-default"
-            aria-label={t('向右捲動島嶼列表')}
-            disabled={quickNavEdge.end}
-            onClick={() => scrollQuickNav(1)}
-          >▶</button>
-          <button className="quick-nav-collapse quick-nav-collapse-wide shrink-0" onClick={() => setNavCollapsed(true)} aria-label={t('隱藏群島快速導覽')}><GameIcon name="chevronDown" size={13} /> <span>{t('隱藏導覽')}</span></button>
-        </div>
-      )}
-    </nav>
+    <IslandQuickNav
+      islands={islands}
+      selected={selected}
+      onSelect={select}
+      collapsed={navCollapsed}
+      onCollapsedChange={setNavCollapsed}
+    />
 
     {mobile && iosSafari && !standalone && <button type="button" className="pwa-install-pill" onClick={() => setInstallHintOpen(true)}><GameIcon name="phone" size={14} /> {t('設為主畫面 App')}</button>}
 

@@ -332,6 +332,7 @@ html[data-theme="night-sea"] .changelog-dot{box-shadow:0 0 0 2px #0F172A}
 html[data-theme="night-sea"] .world-controls-hint{background:rgba(15,23,42,.55);color:#CBD5E1}
 html[data-theme="night-sea"] .world-controls-hint b{color:#B2A3B5}
 html[data-theme="night-sea"] .quick-nav-bar,
+html[data-theme="night-sea"] .quick-nav-dock,
 html[data-theme="night-sea"] .quick-nav-expand{background:rgba(15,23,42,.92);border-color:#475569;color:#E2E8F0;box-shadow:0 10px 30px #00000073}
 html[data-theme="night-sea"] .quick-nav-filters{border-right-color:#475569}
 html[data-theme="night-sea"] .quick-nav-filter{color:#CBD5E1}

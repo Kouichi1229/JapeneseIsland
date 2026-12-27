@@ -3,6 +3,7 @@
  */
 
 import type { Island } from '../types';
+import { WORLD_ISLAND_POSITIONS } from './worldArchipelagoLayout';
 
 export const ISLANDS_A: Island[] = [
   {
@@ -13,7 +14,7 @@ export const ISLANDS_A: Island[] = [
     "description": "沿著二年坂、三年坂的石板坡道穿過層疊町家，一路爬上東山。",
     "themeColor": "#7c9b72",
     "radius": 10.5,
-    "position": [-106, 0, 22],
+    "position": WORLD_ISLAND_POSITIONS['kana-island'],
     "landmarkType": "fushimi-torii",
     "landmarkName": "京都・二年坂／三年坂",
     "season": "spring",
@@ -33,7 +34,7 @@ export const ISLANDS_A: Island[] = [
     "description": "從格助詞到複合助詞，由基礎一路連結進階用法。",
     "themeColor": "#7c9b72",
     "radius": 10.5,
-    "position": [-66, 1, 22],
+    "position": WORLD_ISLAND_POSITIONS['particle-island'],
     "landmarkType": "itsukushima",
     "landmarkName": "嚴島・海上大鳥居",
     "season": "summer",
@@ -53,7 +54,7 @@ export const ISLANDS_A: Island[] = [
     "description": "動詞活用與句型，由基礎一路連結進階用法。",
     "themeColor": "#7c9b72",
     "radius": 10.5,
-    "position": [-66, 2, -22],
+    "position": WORLD_ISLAND_POSITIONS['verb-island'],
     "landmarkType": "himeji-castle",
     "landmarkName": "姬路城・白鷺天守",
     "season": "spring",
@@ -72,7 +73,7 @@ export const ISLANDS_A: Island[] = [
     "description": "形容詞活用與表達，由基礎一路連結進階用法。",
     "themeColor": "#7c9b72",
     "radius": 10.5,
-    "position": [-106, 0, -22],
+    "position": WORLD_ISLAND_POSITIONS['adjective-island'],
     "landmarkType": "furano-flower",
     "landmarkName": "富良野・彩虹花田",
     "season": "spring",
@@ -91,7 +92,7 @@ export const ISLANDS_A: Island[] = [
     "description": "比較因果表達的語氣，由基礎一路連結進階用法。",
     "themeColor": "#7866a8",
     "radius": 10.5,
-    "position": [69, 0, -49],
+    "position": WORLD_ISLAND_POSITIONS['reason-island'],
     "landmarkType": "kinkakuji",
     "landmarkName": "福井縣立恐龍博物館・銀色巨蛋",
     "season": "autumn",
@@ -111,7 +112,7 @@ export const ISLANDS_A: Island[] = [
     "description": "從口語轉折到書面讓步，由基礎一路連結進階用法。",
     "themeColor": "#7866a8",
     "radius": 10.5,
-    "position": [95, 0, -19],
+    "position": WORLD_ISLAND_POSITIONS['contrast-island'],
     "landmarkType": "nara-pagoda",
     "landmarkName": "奈良・五重塔紅葉庭園",
     "season": "autumn",
@@ -130,7 +131,7 @@ export const ISLANDS_A: Island[] = [
     "description": "事件先後與瞬間契機，由基礎一路連結進階用法。",
     "themeColor": "#7866a8",
     "radius": 10.5,
-    "position": [95, 0, 19],
+    "position": WORLD_ISLAND_POSITIONS['time-island'],
     "landmarkType": "kawagoe-clock",
     "landmarkName": "川越・時之鐘",
     "season": "autumn",
@@ -150,7 +151,7 @@ export const ISLANDS_A: Island[] = [
     "description": "條件句與假定表達，由基礎一路連結進階用法。",
     "themeColor": "#7866a8",
     "radius": 10.5,
-    "position": [69, 0, 49],
+    "position": WORLD_ISLAND_POSITIONS['condition-island'],
     "landmarkType": "shirakawa-house",
     "landmarkName": "白川鄉・合掌村",
     "season": "winter",

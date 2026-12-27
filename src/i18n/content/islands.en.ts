@@ -270,6 +270,18 @@ export const islandEn: Record<string, IslandTranslation> = {
       'knowledge-spot-3': { name: 'Vermilion Drum Bridge & Sacred Ox', description: 'A vermilion drum bridge crosses the pond, with a reclining ox and red-and-white plums beside it.' },
     },
   },
+  'vocab-rpg-island': {
+    name: 'Word Adventure Island',
+    subtitle: 'Spirit-word purification trials · Japanese yokai RPG',
+    description: 'A spirit-word trial island in the left secret bay: a vermilion torii and a three-tier Word-Spirit Keep stand on an octagonal blue-stone ley-line base, ringed by a glowing cyan rune circle. Choose meanings, readings and example blanks, then face the boss in reverse word battles to purify the yokai haunting the island.',
+    landmarkName: 'Word-Spirit Keep · Cyan Rune Circle',
+    prefecture: 'Spirit-Word Island · Trial Bay',
+    spots: {
+      'vocab-spot-1': { name: 'Vermilion Torii Stone Steps', description: 'Climb the blue-stone steps through the vermilion torii and begin the spirit-word trials.' },
+      'vocab-spot-2': { name: 'Cyan Spirit-Word Rune Circle', description: 'A rotating rune circle on the octagonal base turns vocabulary into spirit power against the yokai.' },
+      'vocab-spot-3': { name: 'Word-Spirit Keep', description: 'A three-tier Japanese keep with a golden spirit crystal floating above its roof.' },
+    },
+  },
   'love-island': {
     name: 'Love Island',
     subtitle: 'Tokimeki Koi no Shima · large ring diorama',

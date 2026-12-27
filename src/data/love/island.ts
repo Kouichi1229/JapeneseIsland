@@ -5,6 +5,7 @@
  * 場景幾何、高度與碰撞計算放在 components/world/love/loveLayout.ts。
  */
 import type { Island } from '../../types';
+import { WORLD_ISLAND_POSITIONS } from '../worldArchipelagoLayout';
 
 export const LOVE_ISLAND_ID = 'love-island';
 
@@ -197,8 +198,8 @@ export const LOVE_ISLAND: Island = {
   description:
     '奶茶米晴日與夜海燈籠交錯的心動環狀沙盒：登島碼頭、海風咖啡廳、結緣神社、運河祭典街與星光舞台，沿著 5m 主走道一路心動到底。',
   themeColor: '#f2a9bd',
-  radius: 70,
-  position: [0, 0, 0],
+  radius: 12,
+  position: WORLD_ISLAND_POSITIONS['love-island'],
   landmarkType: 'love-island',
   landmarkName: 'ときめき恋の島・心動灣',
   season: 'spring',
