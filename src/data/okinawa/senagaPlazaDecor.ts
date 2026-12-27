@@ -19,10 +19,10 @@ export interface SenagaPlazaPropBox {
   depth: number;
 }
 
-/** 面向大海的純白相框拱門＋幸福海風鐘。 */
+/** 面向大海的純白相框拱門＋幸福海風鐘：設在石板平原東側靠海圍欄的觀景點。 */
 export const SENAGA_PLAZA_PHOTO_FRAME = {
-  x: -6.6,
-  z: 18.0,
+  x: 4.0,
+  z: 19.4,
   width: 2.4,
   height: 2.7,
   pillarSize: 0.24,
@@ -34,38 +34,44 @@ export const SENAGA_PLAZA_PHOTO_FRAME = {
 
 /** 相框兩側的花圃矮牆：白色矮牆＋扶桑花與觀葉植物。 */
 export const SENAGA_PLAZA_FLOWER_WALLS: readonly SenagaPlazaPropBox[] = [
-  { id: 'senaga-flower-wall-west', x: -8.45, z: 17.9, width: 0.9, depth: 1.0 },
-  { id: 'senaga-flower-wall-east', x: -4.75, z: 17.9, width: 0.9, depth: 1.0 },
+  { id: 'senaga-flower-wall-west', x: 2.15, z: 19.3, width: 0.9, depth: 1.0 },
+  { id: 'senaga-flower-wall-east', x: 5.85, z: 19.3, width: 0.9, depth: 1.0 },
 ];
 
 /** 中央南國棕櫚花圃休憩島：圓形石砌花圃＋一棵南國棕櫚。 */
 export const SENAGA_PLAZA_REST_ISLAND = {
-  x: -7.6,
-  z: 13.6,
+  x: -7.2,
+  z: 11.6,
   radius: 0.95,
   wallHeight: 0.42,
   /** 花圃中央棕櫚的尺寸。 */
   palmScale: 1.15,
 } as const;
 
-/** 花圃兩側的木製長椅：椅面朝花圃，背後仍留有 1.5m 的散步通道。 */
+/** 花圃海側的兩張木製長椅：正面迎向海風，背後就是花圃與棕櫚。 */
 export const SENAGA_PLAZA_REST_BENCHES = [
-  { id: 'senaga-rest-bench-west', x: -9.5, z: 13.6, rotation: Math.PI / 2 },
-  { id: 'senaga-rest-bench-east', x: -6.15, z: 13.6, rotation: -Math.PI / 2 },
+  { id: 'senaga-rest-bench-west', x: -9.1, z: 12.1, rotation: 0 },
+  { id: 'senaga-rest-bench-east', x: -5.3, z: 12.1, rotation: 0 },
 ] as const;
 
-/** 海邊木棧舞台：低矮木台＋兩根涼亭立柱，藍白橫幅鎖在立柱上。 */
-export const SENAGA_PLAZA_STAGE = {
-  x: -3.9,
-  z: 13.1,
+/** 南側海風小型木棧舞台：低矮木台＋兩根涼亭立柱，舞台上不再橫掛任何招牌。 */
+const SENAGA_STAGE_BASE = {
+  x: -5.4,
+  z: 19.45,
   width: 1.9,
   depth: 1.5,
   height: 0.24,
   postHeight: 2.3,
   postSize: 0.16,
-  /** 兩根立柱的 x（橫幅兩端）。 */
-  postXs: [-4.7, -3.1] as const,
-  postZ: 12.48,
+  /** 兩根立柱相對舞台中心的 x 偏移（橫幅不掛在這裡）。 */
+  postOffsetXs: [-0.8, 0.8] as const,
+  postOffsetZ: -0.62,
+} as const;
+
+export const SENAGA_PLAZA_STAGE = {
+  ...SENAGA_STAGE_BASE,
+  postXs: SENAGA_STAGE_BASE.postOffsetXs.map((offset) => SENAGA_STAGE_BASE.x + offset),
+  postZ: SENAGA_STAGE_BASE.z + SENAGA_STAGE_BASE.postOffsetZ,
 } as const;
 
 /** 站在舞台上抱著三線琴的街頭藝人；固定種子讓外觀每次都一樣。 */
@@ -73,7 +79,7 @@ export const SENAGA_PLAZA_BUSKER = {
   x: SENAGA_PLAZA_STAGE.x,
   z: SENAGA_PLAZA_STAGE.z + 0.1,
   seed: 733,
-  facing: -Math.PI / 2,
+  facing: Math.PI / 2,
   scale: 1,
 } as const;
 
@@ -137,7 +143,7 @@ export const SENAGA_SHAVED_ICE_COUNTER = {
   labelZh: '刨冰・冷飲',
 } as const;
 
-/** 舞台橫幅（原本被棕櫚葉貫穿的藍白招牌）掛在涼亭立柱上。 */
+/** 平原入口的藍白橫幅：獨立兩根木柱，不再橫掛在舞台上方。 */
 export const SENAGA_PLAZA_BANNER = {
   x: SENAGA_PLAZA_SIGN.x,
   y: SENAGA_PLAZA_SIGN.y,
@@ -145,4 +151,7 @@ export const SENAGA_PLAZA_BANNER = {
   width: SENAGA_PLAZA_SIGN.width,
   height: SENAGA_PLAZA_SIGN.height,
   rotation: SENAGA_PLAZA_SIGN.rotation,
+  postXs: [-1, 1].map((side) => SENAGA_PLAZA_SIGN.x + side * SENAGA_PLAZA_SIGN.postOffsetX),
+  postZ: SENAGA_PLAZA_SIGN.z,
+  postHeight: SENAGA_PLAZA_SIGN.postHeight,
 } as const;

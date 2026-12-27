@@ -23,20 +23,24 @@ export const SENAGA_PLAZA_PAVING = {
 
 /**
  * 露台建築群「右側（東側）」的開闊石板步道平原：
- * 位於白色露台以東、通往海岸矮欄杆的緩坡平台，人潮不再全擠在左側走廊。
+ * 位於白色露台以東、通往海岸矮欄杆的整片石板平台，所有打卡地標、
+ * 花圃休憩島、木棧舞台與漫步觀光客都分散配置在這塊平原上。
+ * `radius` 供巡邏與測試換算，實際鋪面是 `width × depth` 的矩形平原。
  */
 export const SENAGA_PLAZA_EAST_PLAIN = {
-  x: -6.4,
-  z: 15.6,
-  radius: 3.6,
-  ringRadius: 4.0,
+  x: -1.5,
+  z: 15.1,
+  width: 15.4,
+  depth: 10.4,
+  radius: 7.7,
+  ringRadius: 8.1,
 } as const;
 
 /** 石板平原海側的藍白矮欄杆：觀光客站在這裡看海、拍飛機。 */
 export const SENAGA_PLAZA_EAST_RAILING = {
-  z: 19.0,
-  minX: -9.8,
-  maxX: -3.0,
+  z: 20.4,
+  minX: -9.6,
+  maxX: 4.4,
   height: 0.95,
 } as const;
 
@@ -66,28 +70,31 @@ export const SENAGA_PLAZA_BINOCULARS: readonly SenagaPlazaProp[] = [
   { x: -14.2, z: 16.6, rotation: 0 },
 ];
 
-/** 海邊木長椅：貼著廣場外緣，背向露台、面向海面。 */
-export const SENAGA_PLAZA_BENCHES: readonly SenagaPlazaProp[] = [
-  { x: -17.4, z: 13.2, rotation: Math.PI },
-  { x: -9.9, z: 15.0, rotation: Math.PI },
+/** 海邊木長椅：貼著右側石板平原的海側矮欄杆，椅背朝內陸、正面迎向海風。 */
+export const SENAGA_PLAZA_BENCHES: readonly (SenagaPlazaProp & { id: string })[] = [
+  { id: 'senaga-seaside-bench-west', x: -8.6, z: 19.2, rotation: 0 },
+  { id: 'senaga-seaside-bench-east', x: -0.6, z: 19.2, rotation: 0 },
 ];
 
 /**
- * 廣場入口的藍白橫幅「瀬長島 ビーチテラス」。
+ * 右側石板平原入口的藍白橫幅「瀬長島 ビーチテラス」。
  *
- * 從原本被棕櫚葉貫穿的沙岸立牌，改掛在海邊木棧舞台的涼亭立柱上：
- * 牌面兩端各鎖在一根木柱，視線與陽光都不再被葉片切斷。
+ * 不再掛在木棧舞台正上方遮住街頭藝人，改立在石板平原東側入口的兩根木柱上，
+ * 牌面朝向平原動線，遊客從島內走進來就看得到。
  */
 export const SENAGA_PLAZA_SIGN = {
-  x: -3.9,
-  z: 12.48,
-  y: 2.0,
-  rotation: 0,
+  x: 2.2,
+  z: 13.6,
+  y: 1.8,
+  rotation: Math.PI,
   width: 1.55,
   height: 0.34,
+  postOffsetX: 0.86,
+  postHeight: 1.98,
+  postSize: 0.1,
 } as const;
 
-/** 餐車與海側矮欄杆的碰撞箱：實體車輛與欄杆會阻擋玩家。 */
+/** 餐車、海側矮欄杆與橫幅立柱的碰撞箱：實體車輛與欄杆會阻擋玩家。 */
 export const SENAGA_PLAZA_OBSTACLE_BOXES = [
   {
     id: 'senaga-plaza-truck',
@@ -103,6 +110,17 @@ export const SENAGA_PLAZA_OBSTACLE_BOXES = [
     minZ: SENAGA_PLAZA_EAST_RAILING.z - 0.15,
     maxZ: SENAGA_PLAZA_EAST_RAILING.z + 0.15,
   },
+  ...[-1, 1].map((side) => {
+    const half = SENAGA_PLAZA_SIGN.postSize / 2;
+    const x = SENAGA_PLAZA_SIGN.x + side * SENAGA_PLAZA_SIGN.postOffsetX;
+    return {
+      id: `senaga-plaza-sign-post-${side > 0 ? 'east' : 'west'}`,
+      minX: x - half,
+      maxX: x + half,
+      minZ: SENAGA_PLAZA_SIGN.z - half,
+      maxZ: SENAGA_PLAZA_SIGN.z + half,
+    };
+  }),
 ] as const;
 
 export interface SenagaPlazaTourist {
@@ -123,24 +141,24 @@ export const SENAGA_PLAZA_TOURISTS: readonly SenagaPlazaTourist[] = [
   {
     id: 'senaga-stroller-a',
     seed: 137,
-    from: { x: -8.5, z: 15.15 },
-    to: { x: -6.4, z: 15.15 },
-    periodSeconds: 16,
+    from: { x: -4.0, z: 15.5 },
+    to: { x: 3.0, z: 15.5 },
+    periodSeconds: 18,
     facing: Math.PI,
   },
   {
     id: 'senaga-stroller-b',
     seed: 251,
-    from: { x: -6.5, z: 16.6 },
-    to: { x: -6.5, z: 17.4 },
+    from: { x: 4.4, z: 17.4 },
+    to: { x: 4.4, z: 18.8 },
     periodSeconds: 20,
     facing: Math.PI / 2,
   },
   {
     id: 'senaga-photographer',
     seed: 419,
-    from: { x: -3.6, z: 17.6 },
-    to: { x: -3.6, z: 17.6 },
+    from: { x: 1.0, z: 19.4 },
+    to: { x: 1.0, z: 19.4 },
     periodSeconds: 0,
     facing: 0,
   },

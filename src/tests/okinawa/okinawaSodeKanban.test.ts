@@ -97,14 +97,27 @@ describe('国際通り直式招牌改用突出式袖看板', () => {
   });
 });
 
-describe('瀬長島藍白橫幅改掛木棧舞台涼亭立柱', () => {
-  it('橫幅兩端鎖在舞台兩根立柱的 z 位置，且高於遊客頭頂', () => {
-    assert.equal(SENAGA_PLAZA_BANNER.z, SENAGA_PLAZA_STAGE.postZ);
+describe('瀬長島藍白橫幅改立平原入口，不再壓在舞台上', () => {
+  it('橫幅兩端鎖在獨立木柱上，且高於遊客頭頂', () => {
+    assert.equal(SENAGA_PLAZA_BANNER.z, SENAGA_PLAZA_BANNER.postZ);
     assert.ok(SENAGA_PLAZA_BANNER.y >= 1.8, '橫幅必須高於遊客頭頂');
-    const [left, right] = SENAGA_PLAZA_STAGE.postXs;
-    assert.ok(SENAGA_PLAZA_BANNER.x > left && SENAGA_PLAZA_BANNER.x < right, '橫幅必須落在兩根立柱之間');
-    assert.ok(SENAGA_PLAZA_BANNER.width < right - left + SENAGA_PLAZA_STAGE.postSize);
-    assert.ok(SENAGA_PLAZA_BANNER.y + SENAGA_PLAZA_BANNER.height / 2 < SENAGA_PLAZA_STAGE.postHeight);
+    const [left, right] = SENAGA_PLAZA_BANNER.postXs;
+    assert.ok(SENAGA_PLAZA_BANNER.x > left && SENAGA_PLAZA_BANNER.x < right, '橫幅必須落在兩根木柱之間');
+    assert.ok(SENAGA_PLAZA_BANNER.width < right - left + 0.2);
+    assert.ok(SENAGA_PLAZA_BANNER.y + SENAGA_PLAZA_BANNER.height / 2 < SENAGA_PLAZA_BANNER.postHeight);
+  });
+
+  it('橫幅不橫穿舞台：牌面與舞台保持安全距離，不會遮住街頭藝人', () => {
+    const distance = Math.hypot(
+      SENAGA_PLAZA_BANNER.x - SENAGA_PLAZA_STAGE.x,
+      SENAGA_PLAZA_BANNER.z - SENAGA_PLAZA_STAGE.z,
+    );
+    assert.ok(distance > 4, `橫幅離舞台只有 ${distance.toFixed(2)}m，會擋住歌手`);
+    assert.notEqual(SENAGA_PLAZA_BANNER.z, SENAGA_PLAZA_STAGE.postZ);
+    assert.ok(
+      Math.abs(SENAGA_PLAZA_BANNER.x - SENAGA_PLAZA_STAGE.x) > SENAGA_PLAZA_STAGE.width,
+      '橫幅不可落在舞台正上方',
+    );
   });
 
   it('橫幅不再被棕櫚樹葉貫穿：與所有瀬長島棕櫚保持安全距離', () => {

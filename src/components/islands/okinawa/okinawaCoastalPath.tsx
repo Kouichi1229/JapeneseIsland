@@ -10,17 +10,18 @@ import { sampleOkinawaRoute } from '../../../data/okinawaRoute';
 import {
   OKINAWA_COAST_RAIL_RADIUS,
   coastRailArcs,
-  coastRailGapAt,
+  coastRailPostAngles,
 } from '../../../features/okinawa/engine/okinawaCoast';
 import { OKINAWA_VISUAL_RADIUS, OKINAWA_WATER_Y } from '../../../features/okinawa/engine/okinawaWorldLayout';
 import { OKINAWA_MATS as M } from './zones/okinawaPalette';
 
 const PATH_SAMPLES = sampleOkinawaRoute(0.62);
 const COAST_RADIUS = OKINAWA_COAST_RAIL_RADIUS;
-const COAST_POSTS = 96;
 const ROAD_HALF_WIDTH = 1.3;
-/** 露台與沙灘入口都會在護欄上留缺口，麻繩因此分成數段鋪設。 */
+/** 露台、沙灘與木橋入口都會在護欄上留缺口，麻繩因此分成數段鋪設。 */
 const RAIL_ARCS = coastRailArcs();
+/** 木樁一律立在每段麻繩的兩端與中段，繩尾不會懸空。 */
+const RAIL_POST_ANGLES = coastRailPostAngles();
 
 /** 蜿蜒海岸觀光步道：淺灘海水、沙色海岸圈、木樁繩欄與石板主幹道。 */
 export function CoastalWalkway() {
@@ -46,9 +47,7 @@ export function CoastalWalkway() {
         args={[COAST_RADIUS, 0.04, 6, Math.max(10, Math.round((arc.to - arc.from) * 34)), arc.to - arc.from]}
       />
     </mesh>)}
-    {Array.from({ length: COAST_POSTS }, (_, index) => (index / COAST_POSTS) * Math.PI * 2)
-      .filter((angle) => !coastRailGapAt(angle))
-      .map((angle) => <group key={`coast-post-${angle.toFixed(3)}`} position={[Math.cos(angle) * COAST_RADIUS, 0, Math.sin(angle) * COAST_RADIUS]}>
+    {RAIL_POST_ANGLES.map((angle) => <group key={`coast-post-${angle.toFixed(3)}`} position={[Math.cos(angle) * COAST_RADIUS, 0, Math.sin(angle) * COAST_RADIUS]}>
         <mesh position={[0, 0.32, 0]} material={M.wood} castShadow>
           <cylinderGeometry args={[0.05, 0.06, 0.64, 6]} />
         </mesh>

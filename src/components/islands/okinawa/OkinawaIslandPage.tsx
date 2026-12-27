@@ -54,6 +54,7 @@ import { findOkinawaCasualNpc } from '../../../data/okinawa/travelCasualChats';
 import { useOkinawaEasterEggs } from '../../../features/okinawa/hooks/useOkinawaEasterEggs';
 import { playOkinawaRailBroadcast } from '../../../features/okinawa/hooks/useOkinawaRailBroadcast';
 import { useOkinawaShavedIce } from '../../../features/okinawa/hooks/useOkinawaShavedIce';
+import { useOkinawaBenchSitting } from '../../../features/okinawa/hooks/useOkinawaBenchSitting';
 import { OKINAWA_GOYA_ACHIEVEMENT_ID } from '../../../data/okinawa/shavedIce';
 import SenagaShavedIceLayer from './senaga/SenagaShavedIceLayer';
 import {
@@ -73,6 +74,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   const { state, ready, unlockAdmin, completeLevel, equipHandProp, setHeldShavedIce } = useOkinawaProgress();
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const [mapId, setMapId] = useState<OkinawaSceneMapId>(OKINAWA_INITIAL_SCENE_MAP);
+  const bench = useOkinawaBenchSitting(mapId);
   const [fadeNonce, setFadeNonce] = useState(0);
   const [nearLevelId, setNearLevelId] = useState<string | null>(null);
   const [activeLevelId, setActiveLevelId] = useState<OkinawaLevelId | null>(null);
@@ -265,6 +267,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
         onSelectShavedIce={shavedIce.openStand}
         mapId={mapId}
         dialogueFocusId={dialogueFocusId}
+        bench={bench}
         paused={Boolean(reward)}
       />
     </section>
@@ -297,6 +300,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
     />}
 
     <OkinawaStageHud
+      bench={bench} locale={locale}
       virtualMoveRef={virtualMoveRef}
       railRideActive={Boolean(rail.ride)}
       railNear={Boolean(railNear)}

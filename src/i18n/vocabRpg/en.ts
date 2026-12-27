@@ -123,6 +123,8 @@ export const vocabRpgEn: Record<string, string> = {
   'vrpg.shop.equip': 'Equip',
   'vrpg.shop.equipped': 'Equipped',
   'vrpg.shop.owned': 'Owned {count}',
+  'vrpg.shop.priceTag': '{price} gold',
+  'vrpg.shop.buyAction': 'Buy',
   'vrpg.shop.notEnoughGold': 'Not enough gold',
   'vrpg.shop.close': 'Back to map',
   'vrpg.shop.gold': 'Travel gold {gold}',

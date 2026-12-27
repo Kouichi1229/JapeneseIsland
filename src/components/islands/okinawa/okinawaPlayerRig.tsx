@@ -19,7 +19,6 @@ import {
   okinawaCameraSafeY,
   okinawaCameraYawBehind,
 } from '../../../features/okinawa/engine/okinawaFollowCamera';
-import { okinawaNpcTeleport } from '../../../features/okinawa/engine/okinawaRadarTargets';
 import { isInsideShuriCastleHall } from '../../../features/okinawa/engine/okinawaShuriCastle';
 import { railStationDoorPoint } from '../../../features/okinawa/engine/okinawaYuiRailPlatform';
 import { nearestOkinawaCasualNpc } from '../../../features/okinawa/travelChats/casualNpcProximity';
@@ -45,6 +44,16 @@ import {
 import { pickOkinawaGroundPoint } from './okinawaGroundPick';
 import { OKINAWA_PLAYER_TRACKER } from './okinawaPlayerTracker';
 import { useOkinawaCameraControls } from './useOkinawaCameraControls';
+import { useOkinawaWalkKeys } from './useOkinawaWalkKeys';
+import { useOkinawaRigPlacement } from './useOkinawaRigPlacement';
+import { useOkinawaSittingSeat } from './useOkinawaSittingSeat';
+import OkinawaBenchHitboxes from './OkinawaBenchHitboxes';
+import {
+  nearestOkinawaBench,
+  okinawaBenchesForMap,
+  okinawaBenchSeatPose,
+} from '../../../features/okinawa/engine/okinawaBenchSeat';
+import type { OkinawaBenchController } from '../../../features/okinawa/hooks/useOkinawaBenchSitting';
 import { findNearest, type WalkTarget } from '../../../features/world/engine/walkSurface';
 import type { CharacterAppearance } from '../../../types';
 
@@ -80,6 +89,7 @@ export default function PlayerRig({
   rideActive,
   mapId,
   dialogueFocusId,
+  bench,
 }: {
   appearance: CharacterAppearance;
   handProp: OkinawaHandPropId | null;
@@ -103,6 +113,8 @@ export default function PlayerRig({
   mapId: OkinawaSceneMapId;
   /** 對話面板對焦的 NPC ID。 */
   dialogueFocusId: string | null;
+  /** 長椅坐下狀態：靠近提示、點擊坐下與起身都由這裡驅動。 */
+  bench: OkinawaBenchController;
 }) {
   const group = useRef<THREE.Group>(null);
   const ring = useRef<THREE.Mesh>(null);
@@ -141,61 +153,16 @@ export default function PlayerRig({
   const { camera, gl } = useThree();
 
   const surface = useMemo(() => createOkinawaSceneWalkSurface(mapId), [mapId]);
-  const nearTargets = useMemo(
-    () => NEAR_TARGETS.filter((target) => sceneMapForLevel(target.id as OkinawaLevelId) === mapId),
-    [mapId],
-  );
+  const nearTargets = useMemo(() => NEAR_TARGETS.filter((target) => sceneMapForLevel(target.id as OkinawaLevelId) === mapId), [mapId]);
   const railTargets = useMemo(() => {
     const station = sceneMapStation(mapId);
     return station ? RAIL_PROMPT_TARGETS.filter((target) => target.id === station.id) : [];
   }, [mapId]);
-
-  const placePlayer = (x: number, z: number, facing: number) => {
-    position.current.set(x, 0, z);
-    yaw.current = facing;
-    cameraYaw.current = okinawaCameraYawBehind(facing);
-    cameraPitch.current = OKINAWA_CAMERA.defaultPitch;
-    snapCamera.current = true;
-    moveTarget.current = null;
-  };
-
-  useEffect(() => {
-    if (!focusRequest) return;
-    const target = okinawaNpcTeleport(focusRequest.id);
-    placePlayer(target.x, target.z, target.yaw);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focusRequest?.nonce, focusRequest?.id]);
-
-  useEffect(() => {
-    if (!teleportRequest) return;
-    placePlayer(teleportRequest.x, teleportRequest.z, teleportRequest.yaw);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [teleportRequest?.nonce]);
-
-  useEffect(() => {
-    moveTarget.current = null;
-    if (ring.current) ring.current.visible = false;
-  }, [mapId]);
-
-  useEffect(() => {
-    const down = (event: KeyboardEvent) => {
-      const key = event.key.toLowerCase();
-      if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
-        keys.current[key] = true;
-        if (key.startsWith('arrow')) event.preventDefault();
-      }
-    };
-    const up = (event: KeyboardEvent) => { keys.current[event.key.toLowerCase()] = false; };
-    const blur = () => { keys.current = {}; };
-    window.addEventListener('keydown', down);
-    window.addEventListener('keyup', up);
-    window.addEventListener('blur', blur);
-    return () => {
-      window.removeEventListener('keydown', down);
-      window.removeEventListener('keyup', up);
-      window.removeEventListener('blur', blur);
-    };
-  }, []);
+  useOkinawaRigPlacement({ position, yaw, cameraYaw, cameraPitch, snapCamera, moveTarget, ring, focusRequest, teleportRequest, mapId });
+  useOkinawaWalkKeys(keys, !rideActive);
+  const benches = useMemo(() => okinawaBenchesForMap(mapId), [mapId]);
+  const nearestBenchRef = useRef<string | null>(null);
+  useOkinawaSittingSeat({ bench, mapId, position, yaw, cameraYaw, cameraPitch, snapCamera, moveTarget, ring, movingState: stateRef });
 
   useOkinawaCameraControls(
     gl,
@@ -217,6 +184,8 @@ export default function PlayerRig({
       if (nearestRailRef.current !== null) { nearestRailRef.current = null; onNearRailChange(null); }
       setCasualNear(null);
       setShavedIceNear(false);
+      if (bench.sittingSpot) bench.stand();
+      if (nearestBenchRef.current !== null) { nearestBenchRef.current = null; bench.setNearBenchId(null); }
       return;
     }
     if (group.current && !group.current.visible) group.current.visible = true;
@@ -246,6 +215,18 @@ export default function PlayerRig({
     }
 
     const magnitude = Math.hypot(intentForward, intentRight);
+    const wantsMove = magnitude > 0.08 || Boolean(moveTarget.current);
+    if (bench.sittingSpot && wantsMove && !inDialogue) {
+      bench.stand();
+      return;
+    }
+    const sittingPose = bench.sittingSpot ? okinawaBenchSeatPose(bench.sittingSpot) : null;
+    if (sittingPose) {
+      position.current.set(sittingPose.x, 0, sittingPose.z);
+      yaw.current = sittingPose.yaw;
+      moveTarget.current = null;
+    }
+
     let moving = false;
     let facingX = 0;
     let facingZ = 0;
@@ -301,7 +282,7 @@ export default function PlayerRig({
       yaw.current += diff * Math.min(1, delta * 10);
     }
 
-    const groundY = okinawaHeightAt(position.current.x, position.current.z);
+    const groundY = sittingPose ? sittingPose.y : okinawaHeightAt(position.current.x, position.current.z);
     OKINAWA_PLAYER_TRACKER.x = position.current.x;
     OKINAWA_PLAYER_TRACKER.z = position.current.z;
     if (group.current) {
@@ -380,14 +361,22 @@ export default function PlayerRig({
     setCasualNear(casual && sceneMapForCasualNpc(casual) === mapId ? casual : null);
     // 瀬長島刨冰攤位：站在餐車外帶窗口前才亮起放大版購買提示。
     setShavedIceNear(isNearShavedIceOnMap(mapId, position.current.x, position.current.z));
+    // 長椅：靠近時亮起「坐下休息」，坐下後改為「起身繼續觀光」。
+    const benchNear = bench.sittingSpot ? null : nearestOkinawaBench(mapId, position.current.x, position.current.z);
+    const benchNearId = benchNear?.id ?? null;
+    if (benchNearId !== nearestBenchRef.current) {
+      nearestBenchRef.current = benchNearId;
+      bench.setNearBenchId(benchNearId);
+    }
   });
 
   return <>
     <group ref={group}>
       <Suspense fallback={null}>
-        <CharacterModel appearance={appearance} handProp={handProp} heldShavedIce={heldShavedIce} stateRef={stateRef} />
+        <CharacterModel appearance={appearance} handProp={handProp} heldShavedIce={heldShavedIce} stateRef={stateRef} pose={bench.sittingSpot ? 'sit' : 'none'} />
       </Suspense>
     </group>
+    <OkinawaBenchHitboxes benches={benches} onSit={bench.sit} sittingId={bench.sittingId} />
     {/* 點擊移動的柔和目標光圈 */}
     <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} visible={false}>
       <ringGeometry args={[0.26, 0.4, 32]} />
