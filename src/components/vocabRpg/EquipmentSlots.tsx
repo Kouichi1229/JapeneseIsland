@@ -7,7 +7,7 @@ import type { VocabRpgSaveData, VocabRpgTheme } from '../../utils/vocabRpg/types
 export type EquipmentSlotId = 'weapon' | 'talisman';
 
 interface SlotCardProps {
-  index: string;
+  seal: string;
   label: string;
   iconId: IconItemId | null;
   name: string;
@@ -18,17 +18,19 @@ interface SlotCardProps {
   theme: VocabRpgTheme;
 }
 
-function SlotCard({ index, label, iconId, name, hint, empty = false, equipped = false, onClick, theme }: SlotCardProps) {
-  const className = `vrpg-equip-slot${empty ? '' : ' filled'}${equipped ? ' equipped' : ''}${onClick ? ' actionable' : ''}`;
+function SlotCard({ seal, label, iconId, name, hint, empty = false, equipped = false, onClick, theme }: SlotCardProps) {
+  const className = `vrpg-equip-slot vrpg-lacquer-slot${empty ? '' : ' filled'}${equipped ? ' equipped' : ''}${onClick ? ' actionable' : ''}`;
   const body = (
     <>
-      <span className="vrpg-equip-slot-index">{index}</span>
+      <span className="vrpg-equip-slot-seal" aria-hidden="true">{seal}</span>
       <span className="vrpg-equip-slot-label">{label}</span>
-      {iconId ? (
-        <EquipmentIcon itemId={iconId} theme={theme} className="w-10 h-10" />
-      ) : (
-        <span className="vrpg-equip-slot-placeholder" aria-hidden="true">✧</span>
-      )}
+      <span className="vrpg-equip-slot-figure">
+        {iconId ? (
+          <EquipmentIcon itemId={iconId} theme={theme} className="w-14 h-14" />
+        ) : (
+          <span className="vrpg-equip-slot-placeholder" aria-hidden="true">✧</span>
+        )}
+      </span>
       <span className={empty ? 'vrpg-equip-slot-empty' : 'vrpg-equip-slot-name'}>{name}</span>
       {hint ? <span className="vrpg-equip-slot-hint">{hint}</span> : null}
     </>
@@ -59,7 +61,7 @@ export const EquipmentColumn: React.FC<EquipmentColumnProps> = ({ t, theme, save
   const weaponCard = (
     <SlotCard
       key="weapon"
-      index="①"
+      seal={t('vrpg.equip.slotSeal1')}
       label={t('vrpg.equip.slotWeapon')}
       iconId={weapon ? weapon.id : null}
       name={weapon ? t(`vrpg.item.${weapon.id}.name`) : t('vrpg.equip.slotEmpty')}
@@ -73,7 +75,7 @@ export const EquipmentColumn: React.FC<EquipmentColumnProps> = ({ t, theme, save
   const daifukuCard = (
     <SlotCard
       key="daifuku"
-      index="②"
+      seal={t('vrpg.equip.slotSeal2')}
       label={t('vrpg.equip.slotDaifuku')}
       iconId="matcha_daifuku"
       name={daifuku > 0 ? t('vrpg.equip.stockCount', { count: daifuku }) : t('vrpg.equip.stockEmpty')}
@@ -84,7 +86,7 @@ export const EquipmentColumn: React.FC<EquipmentColumnProps> = ({ t, theme, save
   const talismanCard = (
     <SlotCard
       key="talisman"
-      index="③"
+      seal={t('vrpg.equip.slotSeal3')}
       label={t('vrpg.equip.slotTalisman')}
       iconId={talisman ? talisman.id : null}
       name={talisman ? t(`vrpg.item.${talisman.id}.name`) : t('vrpg.equip.slotEmpty')}
@@ -98,7 +100,7 @@ export const EquipmentColumn: React.FC<EquipmentColumnProps> = ({ t, theme, save
   const omikujiCard = (
     <SlotCard
       key="omikuji"
-      index="④"
+      seal={t('vrpg.equip.slotSeal4')}
       label={t('vrpg.equip.slotOmikuji')}
       iconId="lucky_omikuji"
       name={omikuji > 0 ? t('vrpg.equip.stockCount', { count: omikuji }) : t('vrpg.equip.stockEmpty')}

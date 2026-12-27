@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { CharacterEquipmentPanel } from './CharacterEquipmentPanel';
 import { ShopStorefront } from './ShopStorefront';
+import { CoinPurse } from './CoinPurse';
 import { VrpgNavButton } from './VrpgNavButton';
 import type { VrpgT } from './text';
 import type { CharacterAppearance } from '../../types';
@@ -42,12 +43,15 @@ export const TeaShopView: React.FC<TeaShopViewProps> = ({
 
   return (
     <main className="vrpg-shell vrpg-shop">
-      <div className="vrpg-map-head">
-        <div>
-          <p className="vrpg-eyebrow">{t('vrpg.shop.gold', { gold })}</p>
-          <h1 style={{ margin: 0, fontSize: 20 }}>{t(active.titleKey)}</h1>
+      <div className="vrpg-map-head vrpg-prep-head">
+        <div className="vrpg-prep-head-title">
+          <h1 className="vrpg-prep-head-name">{t(active.titleKey)}</h1>
+          <span className="vrpg-prep-head-rule" aria-hidden="true" />
         </div>
-        <VrpgNavButton icon="compass" label={t('vrpg.shop.close')} onClick={onClose} />
+        <div className="vrpg-prep-head-actions">
+          <CoinPurse t={t} gold={gold} size="lg" />
+          <VrpgNavButton icon="compass" label={t('vrpg.shop.close')} onClick={onClose} />
+        </div>
       </div>
 
       <div className="vrpg-prep-tabs" role="tablist" aria-label={t('vrpg.prep.tabsLabel')}>
