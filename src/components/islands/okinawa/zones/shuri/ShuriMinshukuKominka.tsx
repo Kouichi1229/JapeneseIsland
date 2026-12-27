@@ -61,15 +61,61 @@ function EngawaDeck({ width, depth }: { width: number; depth: number }) {
         <boxGeometry args={[0.08, 0.012, depth]} />
       </mesh>
     ))}
-    {POSTS.map((x) => <mesh key={`engawa-post-${x}`} position={[x, 1.3, 4.1]} material={M.woodDark} castShadow>
+    {POSTS.map((x) => <mesh key={`engawa-post-${x}`} position={[x, 1.3, 4.1]} material={M.wood} castShadow>
       <boxGeometry args={[0.16, 2.6, 0.16]} />
     </mesh>)}
-    <mesh position={[0, 2.02, 4.1]} material={M.woodDark} castShadow>
+    <mesh position={[0, 2.02, 4.1]} material={M.wood} castShadow>
       <boxGeometry args={[width + 0.3, 0.14, 0.16]} />
     </mesh>
     <mesh position={[0, SHURI_MINSHUKU.floorY / 2, 4.85]} material={M.stoneLight} castShadow receiveShadow>
       <boxGeometry args={[2.4, SHURI_MINSHUKU.floorY, 0.5]} />
     </mesh>
+  </group>;
+}
+
+/**
+ * 正面明亮和風立面：淺米白漆喰牆搭配暖原木格柵拉門。
+ *
+ * 中央兩扇拉門敞開，透出溫暖燈光與榻榻米色調；兩側貼上暖白障子紙，
+ * 取代原本整排深褐色、像封死鐵皮屋的木板牆。
+ */
+function FrontFacade({ width, height, frontZ }: { width: number; height: number; frontZ: number }) {
+  const bays = [-3.9, -1.3, 1.3, 3.9];
+  const posts = [-5.2, -2.6, 0, 2.6, 5.2];
+  return <group position={[0, 0, frontZ]}>
+    {/* 門楣與腰牆的明亮漆喰橫帶 */}
+    <mesh position={[0, height - 0.2, 0]} material={M.plaster} castShadow receiveShadow>
+      <boxGeometry args={[width + 0.1, 0.34, 0.12]} />
+    </mesh>
+    <mesh position={[0, 0.2, 0]} material={M.plaster} castShadow receiveShadow>
+      <boxGeometry args={[width + 0.1, 0.4, 0.12]} />
+    </mesh>
+    {bays.map((centerX, index) => {
+      const open = index === 1 || index === 2;
+      return <group key={`minshuku-bay-${centerX}`} position={[centerX, 1.25, 0.02]}>
+        <mesh material={M.woodLight} castShadow receiveShadow>
+          <boxGeometry args={[2.5, 1.7, 0.08]} />
+        </mesh>
+        <mesh position={[0, 0, 0.05]}>
+          <boxGeometry args={[2.26, 1.46, 0.03]} />
+          <meshStandardMaterial
+            color={open ? '#d9cf8f' : '#f4efe1'}
+            emissive={open ? '#ffe0a3' : '#fff7df'}
+            emissiveIntensity={open ? 0.55 : 0.26}
+            roughness={0.85}
+          />
+        </mesh>
+        {[-0.75, -0.25, 0.25, 0.75].map((x) => <mesh key={`lattice-v-${centerX}-${x}`} position={[x, 0, 0.08]} material={M.wood}>
+          <boxGeometry args={[0.05, 1.5, 0.03]} />
+        </mesh>)}
+        {[-0.5, 0, 0.5].map((y) => <mesh key={`lattice-h-${centerX}-${y}`} position={[0, y, 0.08]} material={M.wood}>
+          <boxGeometry args={[2.3, 0.04, 0.03]} />
+        </mesh>)}
+      </group>;
+    })}
+    {posts.map((x) => <mesh key={`minshuku-post-${x}`} position={[x, 1.3, 0.06]} material={M.wood} castShadow>
+      <boxGeometry args={[0.2, 2.2, 0.16]} />
+    </mesh>)}
   </group>;
 }
 
@@ -98,9 +144,8 @@ export function ShuriMinshukuKominka() {
     <mesh position={[0, m.bodyHeight / 2 + 0.2, -0.05]} material={M.plaster} castShadow receiveShadow>
       <boxGeometry args={[m.bodyWidth, m.bodyHeight, m.bodyDepth - 0.5]} />
     </mesh>
-    <mesh position={[0, m.bodyHeight / 2 + 0.2, m.bodyDepth / 2 - 0.12]} material={M.woodDark} castShadow>
-      <boxGeometry args={[m.bodyWidth + 0.1, m.bodyHeight, 0.12]} />
-    </mesh>
+    {/* 明亮和風正面：淺米白漆喰牆＋暖原木格柵拉門，取代整排深褐色封死木板牆 */}
+    <FrontFacade width={m.bodyWidth} height={m.bodyHeight} frontZ={m.bodyDepth / 2 - 0.18} />
     <TatamiFloor width={m.bodyWidth - 0.4} depth={m.bodyDepth - 0.9} />
     <ShojiBackWall width={m.bodyWidth - 0.6} height={m.bodyHeight - 0.3} />
 

@@ -10,6 +10,7 @@ import { SENAGA_PLAZA_BENCHES } from './senagaPlaza';
 import { SENAGA_PLAZA_REST_BENCHES } from './senagaPlazaDecor';
 import {
   SENAGA_FOUNTAIN_STONE_BENCHES,
+  SENAGA_BOARDWALK_STONE_BENCHES,
   TAKETOMI_BEACH_STONE_BENCHES,
   type OkinawaStoneBenchDef,
 } from './stoneBenches';
@@ -70,6 +71,7 @@ export const OKINAWA_STATIC_BENCH_SPOTS: readonly OkinawaBenchSpot[] = [
     width: 1.3,
   })),
   ...SENAGA_FOUNTAIN_STONE_BENCHES.map(fromStoneBench),
+  ...SENAGA_BOARDWALK_STONE_BENCHES.map(fromStoneBench),
   ...TAKETOMI_BEACH_STONE_BENCHES.map(fromStoneBench),
   ...SHURI_ENGAWA_BENCHES.map((bench) => ({
     id: bench.id,

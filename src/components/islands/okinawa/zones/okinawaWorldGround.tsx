@@ -48,7 +48,7 @@ export function OkinawaWorldGround() {
     <RimScenery />
     {PLAZAS.map(([x, z], index) => <mesh
       key={`plaza-${index}`}
-      position={[x, 0.008, z]}
+      position={[x, -0.002, z]}
       rotation={[-Math.PI / 2, 0, 0]}
       material={M.sandLight}
       receiveShadow

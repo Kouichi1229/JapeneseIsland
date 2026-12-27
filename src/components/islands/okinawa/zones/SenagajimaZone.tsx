@@ -15,6 +15,8 @@ import { SenagaTerraces } from './senaga/SenagaTerraces';
 import { SenagaShops } from './senaga/SenagaShops';
 import { SenagaPlaza } from './senaga/SenagaPlaza';
 import { SenagaShuttleBusStop } from '../senaga/SenagaShuttleBus';
+import { StoneBench } from './okinawaStoneBench';
+import { SENAGA_BOARDWALK_STONE_BENCHES } from '../../../../data/okinawa/stoneBenches';
 import type { OkinawaShuttleBusRideRequest } from '../../../../features/okinawa/hooks/useOkinawaShuttleBus';
 
 /** 通往跨海木橋的海岸木棧道：沿沙灘一路鋪向星砂海灘。 */
@@ -68,11 +70,11 @@ export function SenagajimaZone({
   onSelectShuttleBus?: () => void;
 }) {
   return <group>
-    {/* 沙廣場與海岸泡沫 */}
-    <mesh position={[SENAGA_CLUSTER.centerX, -0.004, SENAGA_CLUSTER.frontZ + 2.2]} rotation={[-Math.PI / 2, 0, 0]} material={M.sand} receiveShadow>
+    {/* 沙廣場與海岸泡沫：壓在石板廣場之下，避免與廣場鋪面共面閃爍 */}
+    <mesh position={[SENAGA_CLUSTER.centerX, -0.014, SENAGA_CLUSTER.frontZ + 2.2]} rotation={[-Math.PI / 2, 0, 0]} material={M.sand} receiveShadow>
       <circleGeometry args={[6.4, 40]} />
     </mesh>
-    <mesh position={[SENAGA_CLUSTER.centerX, 0.002, SENAGA_CLUSTER.frontZ + 2.0]} rotation={[-Math.PI / 2, 0, 0]} material={M.sandLight} receiveShadow>
+    <mesh position={[SENAGA_CLUSTER.centerX, -0.006, SENAGA_CLUSTER.frontZ + 2.0]} rotation={[-Math.PI / 2, 0, 0]} material={M.sandLight} receiveShadow>
       <circleGeometry args={[4.6, 36]} />
     </mesh>
     <mesh position={[SENAGA_CLUSTER.centerX, -0.32, SENAGA_CLUSTER.frontZ + 6.4]} rotation={[-Math.PI / 2, 0, 0]} material={M.foam}>
@@ -84,6 +86,14 @@ export function SenagajimaZone({
     <SenagaPlaza onSelectShavedIce={onSelectShavedIce} />
     <SenagaShuttleBusStop mapId="senaga-resort" ride={shuttleRide} onSelect={onSelectShuttleBus} />
     <CoastalBoardwalk />
+    {SENAGA_BOARDWALK_STONE_BENCHES.map((bench) => <StoneBench
+      key={bench.id}
+      x={bench.x}
+      z={bench.z}
+      rotation={bench.rotation}
+      width={bench.width}
+      backless={bench.backless}
+    />)}
 
     {SENAGA_CLUSTER_PALMS.map(({ x, z, scale }) => <PalmTree key={`senaga-cluster-palm-${x}-${z}`} position={[x, 0, z]} scale={scale} />)}
     {SENAGA_PROPS.palms.map(({ x, z }) => <PalmTree key={`senaga-palm-${x}-${z}`} position={[x, 0, z]} scale={1.0} />)}

@@ -21,9 +21,9 @@ export const SHURI_MINSHUKU = {
   floorY: 0.42,
   /** 正面開放式木緣側的進深。 */
   engawaDepth: 1.0,
-  /** 屋簷外伸量與屋頂坡度高度。 */
-  roofOverhang: 0.9,
-  roofRise: 1.35,
+  /** 屋簷外伸量與屋頂坡度高度（略收低讓赤瓦屋頂更輕巧）。 */
+  roofOverhang: 1.0,
+  roofRise: 1.0,
   /** 屋脊半長；兩端各安座一尊風獅爺。 */
   ridgeHalf: 3.2,
   roofEaveY: 2.55,

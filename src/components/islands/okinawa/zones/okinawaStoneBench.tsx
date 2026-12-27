@@ -15,12 +15,15 @@ export function StoneBench({
   rotation = 0,
   width = 1.5,
   y = 0,
+  backless = false,
 }: {
   x?: number;
   z?: number;
   rotation?: number;
   width?: number;
   y?: number;
+  /** true = 無椅背長條石凳（海邊步道與沙灘休憩用）。 */
+  backless?: boolean;
 }) {
   const legOffset = Math.max(0.22, width / 2 - 0.22);
   return <group position={[x, y, z]} rotation={[0, rotation, 0]}>
@@ -33,12 +36,12 @@ export function StoneBench({
     <mesh position={[0, 0.3, 0.215]} material={M.stoneDark}>
       <boxGeometry args={[width - 0.08, 0.16, 0.05]} />
     </mesh>
-    <mesh position={[0, 0.64, -0.2]} rotation={[-0.12, 0, 0]} material={M.stoneLight} castShadow>
+    {!backless && <mesh position={[0, 0.64, -0.2]} rotation={[-0.12, 0, 0]} material={M.stoneLight} castShadow>
       <boxGeometry args={[width, 0.36, 0.08]} />
-    </mesh>
-    <mesh position={[0, 0.83, -0.22]} rotation={[-0.12, 0, 0]} material={M.white} castShadow>
+    </mesh>}
+    {!backless && <mesh position={[0, 0.83, -0.22]} rotation={[-0.12, 0, 0]} material={M.white} castShadow>
       <boxGeometry args={[width + 0.04, 0.06, 0.11]} />
-    </mesh>
+    </mesh>}
     {[-1, 1].map((side) => <mesh
       key={`stone-bench-leg-${side}`}
       position={[side * legOffset, 0.18, 0]}
@@ -47,7 +50,7 @@ export function StoneBench({
     >
       <boxGeometry args={[0.16, 0.36, 0.42]} />
     </mesh>)}
-    {[-1, 1].map((side) => <mesh
+    {!backless && [-1, 1].map((side) => <mesh
       key={`stone-bench-arm-${side}`}
       position={[side * (width / 2 - 0.04), 0.52, -0.02]}
       material={M.stoneLight}
