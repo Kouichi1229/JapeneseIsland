@@ -29,7 +29,6 @@ export default function OkinawaRailOverlays({
   locale,
   panelStation,
   onBuy,
-  onShuttle,
   onClosePanel,
   ride,
   onSkipRide,
@@ -44,7 +43,6 @@ export default function OkinawaRailOverlays({
   locale: ActiveLocale;
   panelStation: OkinawaRailStationId | null;
   onBuy: (to: OkinawaRailStationId) => void;
-  onShuttle?: () => void;
   onClosePanel: () => void;
   ride: OkinawaRailOverlayRide | null;
   onSkipRide: () => void;
@@ -70,7 +68,6 @@ export default function OkinawaRailOverlays({
       locale={locale}
       current={panelStation}
       onBuy={onBuy}
-      onShuttle={onShuttle}
       onClose={onClosePanel}
     />}
 

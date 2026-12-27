@@ -11,7 +11,7 @@ import {
 import type { ActiveLocale } from '../../../../i18n/types';
 import { OKINAWA_RAIL_TICKET_COINS } from '../../../../features/okinawa/engine/okinawaRailTicket';
 import { getOkinawaRailCopy } from './okinawaRailCopy';
-import { BusIcon, MonorailIcon, RailCloseIcon, RailStationDot, TicketIcon } from './okinawaRailIcons';
+import { MonorailIcon, RailCloseIcon, RailStationDot, TicketIcon } from './okinawaRailIcons';
 
 /**
  * 「ゆいレール 沖繩都市單軌電車路線圖」彈窗。
@@ -23,14 +23,12 @@ export default function OkinawaRailMapPanel({
   locale,
   current,
   onBuy,
-  onShuttle,
   onClose,
 }: {
   locale: ActiveLocale;
   current: OkinawaRailStationId;
   onBuy: (to: OkinawaRailStationId) => void;
-  /** 只有那霸空港與牧志站可轉乘接駁巴士前往瀬長島；首里沒有接駁。 */
-  onShuttle?: () => void;
+  /** 接駁巴士不在電車面板提供：玩家須走到正確的巴士站牌搭乘（SenagaShuttleBusFeature）。 */
   onClose: () => void;
 }) {
   const copy = getOkinawaRailCopy(locale);
@@ -99,18 +97,6 @@ export default function OkinawaRailMapPanel({
         </button>
       </div>}
 
-      {onShuttle && <div className="okinawa-rail-shuttle">
-        <div className="flex items-start gap-2">
-          <span className="mt-0.5 text-[#2f9fb5]"><BusIcon size={18} /></span>
-          <div className="min-w-0 flex-1">
-            <p className="font-jp text-[12px] font-black text-[#3d2b1f]" lang="ja">{copy.shuttleTitle}</p>
-            <p className="mt-0.5 text-[11px] leading-snug text-[#6b5844]">{copy.shuttleBody}</p>
-          </div>
-        </div>
-        <button type="button" className="okinawa-rail-buy is-shuttle mt-2" onClick={onShuttle}>
-          <BusIcon size={15} /> {copy.shuttleCta}
-        </button>
-      </div>}
     </div>
   </div>;
 }
