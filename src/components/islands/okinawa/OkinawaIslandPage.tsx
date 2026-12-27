@@ -57,6 +57,9 @@ import { useOkinawaShavedIce } from '../../../features/okinawa/hooks/useOkinawaS
 import { useOkinawaBenchSitting } from '../../../features/okinawa/hooks/useOkinawaBenchSitting';
 import { OKINAWA_GOYA_ACHIEVEMENT_ID } from '../../../data/okinawa/shavedIce';
 import SenagaShavedIceLayer from './senaga/SenagaShavedIceLayer';
+import SenagaShuttleBusFeature from './senaga/SenagaShuttleBusFeature';
+import { OKINAWA_PLAYER_TRACKER } from './okinawaPlayerTracker';
+import type { OkinawaShuttleBusRideRequest } from '../../../features/okinawa/hooks/useOkinawaShuttleBus';
 import {
   OKINAWA_GRANDMA_ACHIEVEMENT_ID,
   type OkinawaEasterEggId,
@@ -89,16 +92,15 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   const [railPanelStation, setRailPanelStation] = useState<OkinawaRailStationId | null>(null);
   const [railHint, setRailHint] = useState<OkinawaRailStationId | null>(null);
   const [freePassNotice, setFreePassNotice] = useState(false);
+  const [shuttleBusRide, setShuttleBusRide] = useState<OkinawaShuttleBusRideRequest | null>(null);
+  const [shuttleBusOpenSignal, setShuttleBusOpenSignal] = useState(0);
   const [nearCasualId, setNearCasualId] = useState<string | null>(null);
   const [activeCasualId, setActiveCasualId] = useState<string | null>(null);
   const [achievementsOpen, setAchievementsOpen] = useState(false);
   const [achievementBannerId, setAchievementBannerId] = useState<OkinawaEasterEggBannerId | null>(null);
   const easterEggs = useOkinawaEasterEggs();
   const shavedIce = useOkinawaShavedIce({
-    state,
-    coins: progress.coins,
-    spendCoins,
-    onHold: setHeldShavedIce,
+    state, coins: progress.coins, spendCoins, onHold: setHeldShavedIce,
     unlockedAchievementIds: easterEggs.state.unlockedIds,
     onUnlockAchievement: () => {
       if (easterEggs.unlock(OKINAWA_GOYA_ACHIEVEMENT_ID)) setAchievementBannerId('goya-challenger');
@@ -136,11 +138,10 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   };
   const rail = useOkinawaYuiRail(handleRailArrive);
 
-  useEffect(() => {
-    if (!freePassNotice) return;
-    const timer = window.setTimeout(() => setFreePassNotice(false), 6500);
-    return () => window.clearTimeout(timer);
-  }, [freePassNotice]);
+  /** 搭接駁巴士到站：切到目標車站地圖，角色出現在巴士站／月台旁。 */
+  const handleShuttleArrive = (stationId: OkinawaRailStationId) => {
+    switchMap(sceneMapForStation(stationId)); teleportTo(railStationLandingPoint(stationId)); setActiveLevelId(null);
+  };
 
   /** 購票上車：20 金幣；不足額自動改用新手免費觀光體驗券（不扣款）。 */
   const buyRailTicket = (to: OkinawaRailStationId) => {
@@ -247,29 +248,16 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
 
   return <main className="okinawa-page" data-locale={locale}>
     <section className="okinawa-stage" aria-label={island.name}>
-      <OkinawaStreetScene
-        appearance={appearance}
-        handProp={handProp}
-        heldShavedIce={heldShavedIce}
-        virtualMoveRef={virtualMoveRef}
-        nearLevelId={nearLevelId}
-        onNearChange={setNearLevelId}
-        focusRequest={focusRequest}
-        teleportRequest={teleportRequest}
-        locale={locale}
-        railRide={rail.ride}
-        railParkedStation={sceneMapStation(mapId)?.id ?? rail.parked}
+      <OkinawaStreetScene appearance={appearance} handProp={handProp} heldShavedIce={heldShavedIce}
+        virtualMoveRef={virtualMoveRef} nearLevelId={nearLevelId} onNearChange={setNearLevelId}
+        focusRequest={focusRequest} teleportRequest={teleportRequest} locale={locale}
+        railRide={rail.ride} railParkedStation={sceneMapStation(mapId)?.id ?? rail.parked}
         onNearRailChange={(id) => setRailNear(id as OkinawaRailStationId | null)}
         onSelectTrain={() => openRailPanel(sceneMapStation(mapId)?.id ?? rail.parked)}
-        nearCasualId={nearCasualId}
-        onNearCasualChange={setNearCasualId}
-        onNearShavedIceChange={shavedIce.updateNear}
-        onSelectShavedIce={shavedIce.openStand}
-        mapId={mapId}
-        dialogueFocusId={dialogueFocusId}
-        bench={bench}
-        paused={Boolean(reward)}
-      />
+        shuttleRide={shuttleBusRide} onSelectShuttleBus={() => setShuttleBusOpenSignal((signal) => signal + 1)}
+        nearCasualId={nearCasualId} onNearCasualChange={setNearCasualId}
+        onNearShavedIceChange={shavedIce.updateNear} onSelectShavedIce={shavedIce.openStand}
+        mapId={mapId} dialogueFocusId={dialogueFocusId} bench={bench} paused={Boolean(reward)} />
     </section>
 
     <OkinawaStageHeader
@@ -299,22 +287,12 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
       onGoLevel={goToLevel}
     />}
 
-    <OkinawaStageHud
-      bench={bench} locale={locale}
-      virtualMoveRef={virtualMoveRef}
-      railRideActive={Boolean(rail.ride)}
-      railNear={Boolean(railNear)}
-      railPrompt={railCopy.prompt}
-      onOpenRail={() => { if (railNear) openRailPanel(railNear); }}
-      nearLevelId={nearLevelId}
-      talkLabel={copy.levels.talk}
-      onTalkLevel={() => { if (nearLevelId) goToLevel(nearLevelId as OkinawaLevelId); }}
-      nearCasualId={nearCasualId}
-      casualTalkLabel={casualCopy.talk}
-      onTalkCasual={() => setActiveCasualId(nearCasualId)}
-      moveHint={copy.hud.moveHint}
-      voiceCredit={copy.hud.voiceCredit}
-    />
+    <OkinawaStageHud bench={bench} locale={locale} virtualMoveRef={virtualMoveRef}
+      railRideActive={Boolean(rail.ride || shuttleBusRide)} railNear={Boolean(railNear)} railPrompt={railCopy.prompt}
+      onOpenRail={() => { if (railNear) openRailPanel(railNear); }} nearLevelId={nearLevelId}
+      talkLabel={copy.levels.talk} onTalkLevel={() => { if (nearLevelId) goToLevel(nearLevelId as OkinawaLevelId); }}
+      nearCasualId={nearCasualId} casualTalkLabel={casualCopy.talk} onTalkCasual={() => setActiveCasualId(nearCasualId)}
+      moveHint={copy.hud.moveHint} voiceCredit={copy.hud.voiceCredit} />
 
     <OkinawaSpotCard locale={locale} />
 
@@ -357,7 +335,14 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
       hintStation={railHint}
       onGoAttendant={() => { setRailHint(null); goToLevel('yui-rail'); }}
       onDismissHint={() => setRailHint(null)}
+      onFreePassNoticeExpire={() => setFreePassNotice(false)}
     />
+
+    <SenagaShuttleBusFeature locale={locale} mapId={mapId} coins={progress.coins} spendCoins={spendCoins}
+      tracker={OKINAWA_PLAYER_TRACKER} openSignal={shuttleBusOpenSignal}
+      hidden={Boolean(activeLevel || activeCasual || rail.ride || shuttle.travel)}
+      onRideChange={setShuttleBusRide} onArrive={handleShuttleArrive}
+      onTicketPaid={setFreePassNotice} />
 
     {activeCasual && <OkinawaCasualChatPanel
       key={activeCasual.id}
@@ -373,7 +358,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
       coins={progress.coins}
       shavedIce={shavedIce}
       heldFlavorId={heldShavedIce}
-      hidden={Boolean(activeLevel || activeCasual || rail.ride || shuttle.travel)}
+      hidden={Boolean(activeLevel || activeCasual || rail.ride || shuttle.travel || shuttleBusRide)}
     />
 
     {achievementBannerId && <OkinawaAchievementBanner

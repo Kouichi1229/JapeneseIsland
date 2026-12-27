@@ -24,6 +24,7 @@ import { SHISA_FACE_FORWARD_Y } from '../../../features/okinawa/engine/shisaFaci
 import { okinawaHeightAt } from '../../../features/okinawa/engine/okinawaWalkSurface';
 import { sanitizeOkinawaTouristAppearance } from '../../../features/okinawa/engine/okinawaTouristAppearance';
 import type { OkinawaRailRideRequest } from '../../../features/okinawa/hooks/useOkinawaYuiRail';
+import type { OkinawaShuttleBusRideRequest } from '../../../features/okinawa/hooks/useOkinawaShuttleBus';
 import type { OkinawaBenchController } from '../../../features/okinawa/hooks/useOkinawaBenchSitting';
 import type { OkinawaRailStationId } from '../../../data/okinawa/railStations';
 import type { OkinawaTourZoneId } from '../../../data/okinawa/tourZones';
@@ -118,6 +119,8 @@ export default function OkinawaStreetScene({
   railParkedStation,
   onNearRailChange,
   onSelectTrain,
+  shuttleRide,
+  onSelectShuttleBus,
   nearCasualId,
   onNearCasualChange,
   onNearShavedIceChange,
@@ -145,6 +148,10 @@ export default function OkinawaStreetScene({
   onNearRailChange: (stationId: string | null) => void;
   /** 直接點擊 3D 電車車廂時開啟選站面板。 */
   onSelectTrain: () => void;
+  /** 瀬長島接駁巴士車內演出請求；有值時相機切進車廂。 */
+  shuttleRide: OkinawaShuttleBusRideRequest | null;
+  /** 直接點擊 3D 巴士時開啟目的地面板。 */
+  onSelectShuttleBus?: () => void;
   /** 靠近 12 位自由對話 NPC 之一時回報導覽提示。 */
   nearCasualId: string | null;
   onNearCasualChange: (npcId: string | null) => void;
@@ -197,7 +204,12 @@ export default function OkinawaStreetScene({
     {zoneIds.map((zoneId) => {
       const Zone = ZONE_COMPONENTS[zoneId];
       return zoneId === 'senagajima'
-        ? <SenagajimaZone key={zoneId} onSelectShavedIce={onSelectShavedIce} />
+        ? <SenagajimaZone
+          key={zoneId}
+          onSelectShavedIce={onSelectShavedIce}
+          shuttleRide={shuttleRide}
+          onSelectShuttleBus={onSelectShuttleBus}
+        />
         : <Zone key={zoneId} />;
     })}
     <OkinawaRailSystem
@@ -227,7 +239,7 @@ export default function OkinawaStreetScene({
       onNearRailChange={onNearRailChange}
       onNearCasualChange={onNearCasualChange}
       onNearShavedIceChange={onNearShavedIceChange}
-      rideActive={Boolean(railRide)}
+      rideActive={Boolean(railRide || shuttleRide)}
       mapId={mapId}
       dialogueFocusId={dialogueFocusId}
       bench={bench}

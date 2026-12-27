@@ -14,6 +14,8 @@ import { Billboard } from './okinawaBillboard';
 import { SenagaTerraces } from './senaga/SenagaTerraces';
 import { SenagaShops } from './senaga/SenagaShops';
 import { SenagaPlaza } from './senaga/SenagaPlaza';
+import { SenagaShuttleBusStop } from '../senaga/SenagaShuttleBus';
+import type { OkinawaShuttleBusRideRequest } from '../../../../features/okinawa/hooks/useOkinawaShuttleBus';
 
 /** 通往跨海木橋的海岸木棧道：沿沙灘一路鋪向星砂海灘。 */
 const BOARDWALK: [number, number][] = [
@@ -56,7 +58,15 @@ function CoastalBoardwalk() {
  * 瀬長島・ウミカジテラス：藍白希臘風三層純白露台、海景咖啡座、
  * 冰淇淋與塔可飯小店、山頂木棧觀景台，以及通往星砂海灘的海岸木棧道。
  */
-export function SenagajimaZone({ onSelectShavedIce }: { onSelectShavedIce?: () => void }) {
+export function SenagajimaZone({
+  onSelectShavedIce,
+  shuttleRide = null,
+  onSelectShuttleBus,
+}: {
+  onSelectShavedIce?: () => void;
+  shuttleRide?: OkinawaShuttleBusRideRequest | null;
+  onSelectShuttleBus?: () => void;
+}) {
   return <group>
     {/* 沙廣場與海岸泡沫 */}
     <mesh position={[SENAGA_CLUSTER.centerX, -0.004, SENAGA_CLUSTER.frontZ + 2.2]} rotation={[-Math.PI / 2, 0, 0]} material={M.sand} receiveShadow>
@@ -72,6 +82,7 @@ export function SenagajimaZone({ onSelectShavedIce }: { onSelectShavedIce?: () =
     <SenagaTerraces />
     <SenagaShops />
     <SenagaPlaza onSelectShavedIce={onSelectShavedIce} />
+    <SenagaShuttleBusStop ride={shuttleRide} onSelect={onSelectShuttleBus} />
     <CoastalBoardwalk />
 
     {SENAGA_CLUSTER_PALMS.map(({ x, z, scale }) => <PalmTree key={`senaga-cluster-palm-${x}-${z}`} position={[x, 0, z]} scale={scale} />)}

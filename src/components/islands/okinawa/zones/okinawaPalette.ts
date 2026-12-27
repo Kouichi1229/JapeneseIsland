@@ -15,6 +15,7 @@ export const OKINAWA_MATS = {
   sandLight: standard('#fdfaf1', { roughness: 0.95 }),
   sea: standard('#8ed8ea', { transparent: true, opacity: 0.86, roughness: 0.28, metalness: 0.05 }),
   seaDeep: standard('#5fb6d4', { roughness: 0.35 }),
+  sky: standard('#c7ecf6', { roughness: 1 }),
   foam: standard('#ffffff', { transparent: true, opacity: 0.72, depthWrite: false }),
   stone: standard('#c9c2b4', { roughness: 0.98 }),
   stoneDark: standard('#a79d8d', { roughness: 0.98 }),

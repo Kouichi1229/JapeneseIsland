@@ -14,6 +14,10 @@ import { getOkinawaCopy } from '../../components/islands/okinawa/okinawaCopy';
 import { getOkinawaRailCopy } from '../../components/islands/okinawa/rail/okinawaRailCopy';
 import { getOkinawaCasualCopy } from '../../components/islands/okinawa/casual/okinawaCasualCopy';
 import { getOkinawaShavedIceCopy } from '../../components/islands/okinawa/senaga/okinawaShavedIceCopy';
+import { getOkinawaShuttleBusCopy } from '../../components/islands/okinawa/senaga/okinawaShuttleBusCopy';
+import { OKINAWA_SHUTTLE_BUS_DESTINATIONS } from '../../data/okinawa/shuttleBus';
+import SenagaShuttleBusPanel from '../../components/islands/okinawa/senaga/SenagaShuttleBusPanel';
+import SenagaShuttleBusOverlay from '../../components/islands/okinawa/senaga/SenagaShuttleBusOverlay';
 import { OkinawaSpotCardView } from '../../components/islands/okinawa/OkinawaSpotCard';
 import OkinawaCasualChatCard from '../../components/islands/okinawa/casual/OkinawaCasualChatCard';
 import OkinawaGrandmaTalk from '../../components/islands/okinawa/casual/OkinawaGrandmaTalk';
@@ -153,6 +157,7 @@ describe('沖繩旅行島英文版零中文殘留守門', () => {
     for (const source of [
       getOkinawaCopy('en'), getOkinawaRailCopy('en'),
       getOkinawaCasualCopy('en'), getOkinawaShavedIceCopy('en'),
+      getOkinawaShuttleBusCopy('en'),
     ]) {
       walkEnglishFields(source, '', 'copy', failures);
     }
@@ -273,6 +278,30 @@ describe('沖繩旅行島英文版零中文殘留守門', () => {
         }
         if (html.includes(broadcast.lineZh)) failures.push(`${id}: 字幕仍顯示中文翻譯`);
         failures.push(...markupResidue(html).map((value) => `${id}/${stage}: ${value}`));
+      }
+    }
+    expect([...new Set(failures)]).toEqual([]);
+  });
+
+  it('接駁巴士目的地面板與車內廣播字幕 en 模式都無中文', () => {
+    const failures: string[] = [];
+    for (const coins of [0, 20, 999]) {
+      failures.push(...markupResidue(renderToStaticMarkup(React.createElement(SenagaShuttleBusPanel, {
+        locale: 'en', coins, onBuy: () => {}, onClose: () => {},
+      }))).map((value) => `panel/${coins}: ${value}`));
+    }
+    for (const station of OKINAWA_SHUTTLE_BUS_DESTINATIONS) {
+      for (const stage of ['boarding', 'cruise', 'arriving'] as const) {
+        const html = renderToStaticMarkup(React.createElement(SenagaShuttleBusOverlay, {
+          locale: 'en', station, stage, progress: 0.5, onSkip: () => {},
+        }));
+        if (stage !== 'boarding' && !html.includes(station.announcementEn)) {
+          failures.push(`${station.id}/${stage}: 字幕缺少英文到站提示`);
+        }
+        if (html.includes(station.announcementZh)) {
+          failures.push(`${station.id}/${stage}: 字幕仍顯示中文翻譯`);
+        }
+        failures.push(...markupResidue(html).map((value) => `${station.id}/${stage}: ${value}`));
       }
     }
     expect([...new Set(failures)]).toEqual([]);

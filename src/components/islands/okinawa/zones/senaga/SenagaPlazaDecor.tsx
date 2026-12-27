@@ -7,16 +7,19 @@ import CharacterModel from '../../../../world/CharacterModel';
 import {
   SENAGA_PLAZA_BUSKER,
   SENAGA_PLAZA_FLOWER_WALLS,
+  SENAGA_PLAZA_FOUNTAIN_PALMS,
   SENAGA_PLAZA_PHOTO_FRAME,
   SENAGA_PLAZA_REST_BENCHES,
   SENAGA_PLAZA_REST_ISLAND,
   SENAGA_PLAZA_STAGE,
 } from '../../../../../data/okinawa/senagaPlazaDecor';
 import { SENAGA_PLAZA_SIGN } from '../../../../../data/okinawa/senagaPlaza';
+import { SENAGA_FOUNTAIN_STONE_BENCHES } from '../../../../../data/okinawa/stoneBenches';
 import { createOkinawaTouristAppearance } from '../../../../../features/okinawa/engine/okinawaTouristAppearance';
 import { OKINAWA_MATS as M } from '../okinawaPalette';
 import { Billboard } from '../okinawaBillboard';
 import { Hibiscus, PalmTree } from '../../okinawaModels';
+import { StoneBench } from '../okinawaStoneBench';
 
 /** 海景白框打卡地標：純白拱門＋懸掛的幸福海風鐘，兩側是花圃矮牆。 */
 function PhotoFrameGate() {
@@ -63,24 +66,79 @@ function PhotoFrameGate() {
   </group>;
 }
 
-/** 中央南國棕櫚花圃休憩島：圓形石砌花圃＋棕櫚，兩側各一張木長椅。 */
-function RestIsland() {
+/** 中央南國太陽花鐘噴水池：石砌水池＋四向水柱＋金色太陽花鐘。 */
+function SunflowerFountain() {
   const island = SENAGA_PLAZA_REST_ISLAND;
-  return <>
-    <group position={[island.x, 0, island.z]}>
-      <mesh position={[0, island.wallHeight / 2, 0]} material={M.stone} castShadow receiveShadow>
-        <cylinderGeometry args={[island.radius, island.radius, island.wallHeight, 20]} />
+  const petals = Array.from({ length: 12 }, (_, index) => (index / 12) * Math.PI * 2);
+  return <group position={[island.x, 0, island.z]}>
+    <mesh position={[0, island.wallHeight / 2, 0]} material={M.stone} castShadow receiveShadow>
+      <cylinderGeometry args={[island.radius, island.radius + 0.04, island.wallHeight, 28]} />
+    </mesh>
+    <mesh position={[0, island.wallHeight + 0.01, 0]} material={M.stoneLight} castShadow>
+      <cylinderGeometry args={[island.radius - 0.05, island.radius - 0.05, 0.08, 28]} />
+    </mesh>
+    <mesh position={[0, island.waterY, 0]} material={M.skyBlue}>
+      <cylinderGeometry args={[island.radius - 0.14, island.radius - 0.14, 0.05, 28]} />
+    </mesh>
+    {petals.filter((_, index) => index % 3 === 0).map((angle) => <group key={`fountain-jet-${angle.toFixed(2)}`} position={[Math.sin(angle) * 1.12, island.waterY, Math.cos(angle) * 1.12]}>
+      <mesh position={[0, 0.16, 0]} material={M.white}>
+        <cylinderGeometry args={[0.03, 0.045, 0.32, 6]} />
       </mesh>
-      <mesh position={[0, island.wallHeight + 0.01, 0]} material={M.stoneLight}>
-        <cylinderGeometry args={[island.radius - 0.06, island.radius - 0.06, 0.06, 20]} />
+      <mesh position={[0, 0.34, 0]} material={M.glass}>
+        <sphereGeometry args={[0.07, 8, 6]} />
       </mesh>
-      <mesh position={[0, island.wallHeight + 0.04, 0]} material={M.leaf}>
-        <cylinderGeometry args={[island.radius - 0.18, island.radius - 0.18, 0.04, 18]} />
+    </group>)}
+    <mesh position={[0, 0.78, 0]} material={M.stoneLight} castShadow>
+      <cylinderGeometry args={[0.34, 0.5, 1.1, 16]} />
+    </mesh>
+    <mesh position={[0, 1.36, 0]} material={M.stone} castShadow>
+      <cylinderGeometry args={[0.62, 0.4, 0.12, 18]} />
+    </mesh>
+    {/* 金色太陽花鐘：十二片花瓣環繞鐘面，正面朝向海風大道 */}
+    <group position={[0, island.fountainTopY, 0]}>
+      <mesh position={[0, 0.02, 0]} rotation={[Math.PI / 2, 0, 0]} material={M.gold} castShadow>
+        <cylinderGeometry args={[0.4, 0.4, 0.08, 24]} />
       </mesh>
-      <PalmTree position={[0, island.wallHeight, 0]} scale={island.palmScale} />
-      <Hibiscus position={[0.5, island.wallHeight + 0.03, 0.3]} scale={0.5} />
-      <Hibiscus position={[-0.45, island.wallHeight + 0.03, -0.25]} scale={0.45} />
+      {petals.map((angle, index) => <mesh
+        key={`sunflower-petal-${index}`}
+        position={[Math.sin(angle) * 0.5, 0, Math.cos(angle) * 0.5]}
+        rotation={[0, angle, 0]}
+        material={index % 2 ? M.gold : M.clothYellow}
+        castShadow
+      >
+        <boxGeometry args={[0.14, 0.05, 0.22]} />
+      </mesh>)}
+      <mesh position={[0, 0.05, 0.03]} rotation={[Math.PI / 2, 0, 0]} material={M.white}>
+        <cylinderGeometry args={[0.34, 0.34, 0.04, 24]} />
+      </mesh>
+      <mesh position={[0, 0.12, 0.06]} rotation={[0, 0, 0.5]} material={M.stoneDark}>
+        <boxGeometry args={[0.04, 0.24, 0.02]} />
+      </mesh>
+      <mesh position={[0.08, 0.12, 0.07]} rotation={[0, 0, -1.1]} material={M.stoneDark}>
+        <boxGeometry args={[0.03, 0.16, 0.02]} />
+      </mesh>
     </group>
+  </group>;
+}
+
+/** 中央南國花圃休憩島：太陽花鐘噴水池＋兩側棕櫚＋一圈白色石砌長椅。 */
+function RestIsland() {
+  return <>
+    <SunflowerFountain />
+    {SENAGA_PLAZA_FOUNTAIN_PALMS.map((palm, index) => <PalmTree
+      key={`fountain-palm-${index}`}
+      position={[palm.x, 0, palm.z]}
+      scale={palm.scale}
+    />)}
+    {SENAGA_FOUNTAIN_STONE_BENCHES.map((bench) => <StoneBench
+      key={bench.id}
+      x={bench.x}
+      z={bench.z}
+      rotation={bench.rotation}
+      width={bench.width}
+    />)}
+    <Hibiscus position={[SENAGA_PLAZA_REST_ISLAND.x + 1.3, 0.03, SENAGA_PLAZA_REST_ISLAND.z - 1.1]} scale={0.5} />
+    <Hibiscus position={[SENAGA_PLAZA_REST_ISLAND.x - 1.4, 0.03, SENAGA_PLAZA_REST_ISLAND.z + 1.0]} scale={0.45} />
     {SENAGA_PLAZA_REST_BENCHES.map((bench) => <group key={bench.id} position={[bench.x, 0, bench.z]} rotation={[0, bench.rotation, 0]}>
       <mesh position={[0, 0.42, 0]} material={M.wood} castShadow receiveShadow><boxGeometry args={[1.3, 0.08, 0.44]} /></mesh>
       <mesh position={[0, 0.62, -0.18]} rotation={[-0.14, 0, 0]} material={M.woodLight} castShadow><boxGeometry args={[1.3, 0.34, 0.06]} /></mesh>

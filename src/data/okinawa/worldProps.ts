@@ -20,6 +20,7 @@ import { SHURI_CASTLE_WALL_BOXES, SHURI_CASTLE_RAMPARTS } from './shuriCastle';
 import { SENAGA_CLUSTER_SHOP_BOXES } from './senagaTerrace';
 import { SENAGA_PLAZA_OBSTACLE_BOXES } from './senagaPlaza';
 import { SENAGA_PLAZA_DECOR_BOXES } from './senagaPlazaDecor';
+import { OKINAWA_SHUTTLE_BUS_OBSTACLE_BOXES } from './shuttleBus';
 
 export interface OkinawaObstacleBox {
   id: string;
@@ -115,6 +116,7 @@ export const OKINAWA_OBSTACLE_BOXES: OkinawaObstacleBox[] = [
     minZ: box.z - box.depth / 2,
     maxZ: box.z + box.depth / 2,
   })),
+  ...OKINAWA_SHUTTLE_BUS_OBSTACLE_BOXES.map((box) => ({ ...box })),
   obstacleBox('taketomi-coral-west', TAKETOMI_CORAL_WEST.x, TAKETOMI_CORAL_WEST.z, 2.0, 0.6),
   obstacleBox('taketomi-coral-east', TAKETOMI_CORAL_EAST.x, TAKETOMI_CORAL_EAST.z, 2.0, 0.6),
   obstacleBox('taketomi-buffalo-cart', TAKETOMI_BUFFALO.x, TAKETOMI_BUFFALO.z, 1.8, 1.6),
@@ -204,6 +206,8 @@ export const SENAGA_PROPS = {
 /** Zone 5（北岬秘境）竹富島星砂海灘的造景（橋與沙洲尺寸見引擎常數）。 */
 export const TAKETOMI_PROPS = {
   buffaloCart: { ...TAKETOMI_BUFFALO, rotation: 0.7, scale: 0.9 },
+  /** 星砂沙洲上唯一的「水牛車 のりば」木牌（木橋這一側不再重複擺放）。 */
+  buffaloSign: { x: -1.4, z: -30.2, rotation: -0.4 },
   coralWalls: [
     { ...TAKETOMI_CORAL_WEST, rotation: 0.08 },
     { ...TAKETOMI_CORAL_EAST, rotation: -0.08 },

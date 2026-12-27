@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import type { OkinawaRailStationId } from '../../../../data/okinawa/railStations';
 import type { ActiveLocale } from '../../../../i18n/types';
 import {
@@ -38,6 +39,7 @@ export default function OkinawaRailOverlays({
   hintStation,
   onGoAttendant,
   onDismissHint,
+  onFreePassNoticeExpire,
 }: {
   locale: ActiveLocale;
   panelStation: OkinawaRailStationId | null;
@@ -52,9 +54,17 @@ export default function OkinawaRailOverlays({
   hintStation: OkinawaRailStationId | null;
   onGoAttendant: () => void;
   onDismissHint: () => void;
+  onFreePassNoticeExpire: () => void;
 }) {
   const copy = getOkinawaRailCopy(locale);
   const railBroadcast = useOkinawaRailBroadcast(ride?.broadcastId ?? shuttle?.broadcastId ?? null);
+
+  useEffect(() => {
+    if (!showFreePassNotice) return;
+    const timer = window.setTimeout(onFreePassNoticeExpire, 6500);
+    return () => window.clearTimeout(timer);
+  }, [onFreePassNoticeExpire, showFreePassNotice]);
+
   return <>
     {panelStation && <OkinawaRailMapPanel
       locale={locale}
