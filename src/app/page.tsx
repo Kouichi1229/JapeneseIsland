@@ -21,7 +21,6 @@ import {
 } from '../data/cosmetics';
 import type { Island, IslandSpot } from '../types';
 import { deterministicShuffle } from '../utils/shuffle';
-import { dailyBottleIndex, shouldRemindDailyBottle } from '../features/daily/dailyBottle';
 import WorldScene, { type WorldTheme } from '../components/world/WorldScene';
 import IslandWalkScene from '../components/world/IslandWalkScene';
 import SceneLoadingOverlay from '../components/world/SceneLoadingOverlay';
@@ -131,7 +130,7 @@ function previousDate(date = new Date()) {
   return localDate(previous);
 }
 function dailyIndex(date: string) {
-  return dailyBottleIndex(date, dailyQuestions.length);
+  return date.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0) % dailyQuestions.length;
 }
 
 export default function Home() {
@@ -142,7 +141,6 @@ export default function Home() {
   const [daily, setDaily] = useState(emptyDaily);
   const [today, setToday] = useState('');
   const [dailyOpen, setDailyOpen] = useState(false);
-  const [dailyReminder, setDailyReminder] = useState(false);
   const [dailyAnswer, setDailyAnswer] = useState('');
   const [dailyFeedback, setDailyFeedback] = useState('');
   const [npcMessage, setNpcMessage] = useState('');
@@ -454,7 +452,6 @@ export default function Home() {
       const streak = previous.lastOpenedDate === date ? previous.streak : previous.lastOpenedDate === previousDate() ? previous.streak + 1 : 1;
       const nextDaily = { ...previous, lastOpenedDate: date, streak };
       setDaily(nextDaily);
-      if (shouldRemindDailyBottle(previous, date)) setDailyReminder(true);
       localStorage.setItem('jli-daily-mystery', JSON.stringify(nextDaily));
       const ids = JSON.parse(localStorage.getItem('jli-visited-islands') || '[]') as string[];
       setVisited(ids);
@@ -853,7 +850,6 @@ export default function Home() {
   }, [markOmikujiFreeDraw, progress.omikujiLastFreeDate, spendCoins]);
 
   const openDaily = useCallback(() => {
-    setDailyReminder(false);
     if (daily.claimedDate === today) {
       setDailyFeedback('今天的漂流瓶已經開過了，明天再來看看吧！');
     } else {
@@ -914,14 +910,6 @@ export default function Home() {
     </div>}
 
     {webglRecovering && <div className="webgl-recovery-note" role="status"><GameIcon name="rotate" size={15} /> 3D 畫面資源重新載入中，請稍候…</div>}
-
-    {dailyReminder && bottleAvailable && !overlayOpen && <div className="unlock-toast" role="status">
-      <span className="inline-flex items-center gap-1.5"><GameIcon name="bottle" size={16} />{t('今日漂流瓶已漂到岸邊，答對可領 50 EXP 與紀念章！')}</span>
-      <div>
-        <button className="unlock-toast-btn" onClick={openDaily}>{t('立即作答')}</button>
-        <button className="unlock-toast-close" onClick={() => setDailyReminder(false)} aria-label={t('關閉通知')}>×</button>
-      </div>
-    </div>}
 
     {lastUnlocked && <div className="unlock-toast" role="status">
       <span className="inline-flex items-center gap-1.5"><GameIcon name="sparkle" size={16} />獲得新裝扮配件：<strong>{lastUnlocked}</strong>！</span>
@@ -1103,8 +1091,8 @@ export default function Home() {
         </div>}
         <p>{current.region === 'foundation' ? t('基礎根基群島') : current.region === 'secret' ? <><GameIcon name="flower" size={13} /> {t('海外秘境 · 無橋島嶼')}</> : current.region === 'culture' ? <><GameIcon name="castle" size={13} /> {t('文化探索群島 · 地理／神社／工藝／知識／特色體驗')}</> : t('語意與痛點群島')} · {completionByIsland[current.id] ?? 0}% {t('已點亮')}</p>
         <div className="preview-actions">
-          <button type="button" className="preview-walk-button" disabled={isIslandLocked(current)} onClick={() => enterWalk(current.id)}>{isIslandLocked(current) ? <><GameIcon name="lock" size={15} /> {t('尚未解鎖秘境')}</> : current.id === KARAOKE_ISLAND_ID ? <><GameIcon name="mic" size={15} /> {t('登島進入 Disco 舞廳')}</> : current.id === LOVE_ISLAND_ID ? <><GameIcon name="heart" size={15} /> {t('登島心動漫遊')}</> : current.id === VOCAB_RPG_ISLAND_ID ? <><GameIcon name="sword" size={15} /> {t('進入單字冒險')}</> : <><GameIcon name="hiker" size={15} /> {t('登島觀光漫遊')}</>}</button>
-          {!current.hidden && current.id !== LOVE_ISLAND_ID && <Link href={`/island/${current.id}`}><button className="panel inline-flex items-center gap-1.5"><GameIcon name="book" size={15} />{t('開始學習（文法／測驗）')}</button></Link>}
+          <button type="button" className={current.id === 'okinawa-island' ? 'panel inline-flex items-center gap-1.5' : 'preview-walk-button'} disabled={isIslandLocked(current)} onClick={() => enterWalk(current.id)}>{isIslandLocked(current) ? <><GameIcon name="lock" size={15} /> {t('尚未解鎖秘境')}</> : current.id === KARAOKE_ISLAND_ID ? <><GameIcon name="mic" size={15} /> {t('登島進入 Disco 舞廳')}</> : current.id === LOVE_ISLAND_ID ? <><GameIcon name="heart" size={15} /> {t('登島心動漫遊')}</> : current.id === VOCAB_RPG_ISLAND_ID ? <><GameIcon name="sword" size={15} /> {t('進入單字冒險')}</> : current.id === 'okinawa-island' ? <><GameIcon name="hiker" size={15} /> {t('逛逛島嶼外觀')}</> : <><GameIcon name="hiker" size={15} /> {t('登島觀光漫遊')}</>}</button>
+          {!current.hidden && current.id !== LOVE_ISLAND_ID && <Link href={`/island/${current.id}`}><button className={current.id === 'okinawa-island' ? 'preview-walk-button' : 'panel inline-flex items-center gap-1.5'}>{current.id === 'okinawa-island' ? <><GameIcon name="hiker" size={15} /> {t('進入沖繩大地遊戲')}</> : <><GameIcon name="book" size={15} />{t('開始學習（文法／測驗）')}</>}</button></Link>}
           {!current.hidden && current.id !== LOVE_ISLAND_ID && !ISLANDS_WITHOUT_EXTERNAL_SHOP.has(current.id) && <button type="button" className="preview-shop-button" onClick={() => setShopIslandId(current.id)}><GameIcon name="shop" size={15} /> {t('逛特產店')}</button>}
         </div>
       </aside>}
