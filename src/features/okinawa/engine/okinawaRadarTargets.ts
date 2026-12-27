@@ -22,10 +22,10 @@ export interface OkinawaZoneTeleport extends OkinawaTeleportTarget {
 
 /** 五大觀光區的傳送空地：站在景點前方，抬頭就能看到地標。 */
 export const OKINAWA_ZONE_TELEPORTS: readonly OkinawaZoneTeleport[] = [
-  { id: 'naha-airport', x: 4.2, z: 15.6, yaw: Math.PI / 2 },
-  { id: 'kokusai-dori', x: 0, z: 5.6, yaw: 0 },
-  { id: 'shuri-street', x: 7.6, z: -2.6, yaw: Math.PI / 2 },
-  { id: 'senagajima', x: -14.0, z: 6.0, yaw: 0 },
+  { id: 'naha-airport', x: 4.6, z: 13.8, yaw: Math.PI / 2 },
+  { id: 'kokusai-dori', x: 0, z: -6.0, yaw: 0 },
+  { id: 'shuri-street', x: 7.6, z: -3.4, yaw: Math.PI / 2 },
+  { id: 'senagajima', x: -14.0, z: 14.8, yaw: Math.PI },
   { id: 'taketomi-beach', x: 0, z: -30.2, yaw: Math.PI },
 ];
 
@@ -33,14 +33,14 @@ export const OKINAWA_ZONE_TELEPORT_BY_ID = new Map(OKINAWA_ZONE_TELEPORTS.map((e
 
 /** 八位主線 NPC 的傳送空地：站在 NPC 前方 1.7～2.2m，立刻可觸發對話。 */
 export const OKINAWA_NPC_TELEPORTS: Record<OkinawaLevelId, OkinawaTeleportTarget> = {
-  customs: { x: 0, z: 16.2, yaw: Math.PI },
-  'yui-rail': { x: 5.2, z: 14.0, yaw: Math.PI },
-  minshuku: { x: 11.2, z: -5.2, yaw: Math.PI },
-  restaurant: { x: 2.6, z: 5.4, yaw: Math.PI },
-  shopping: { x: 5.8, z: 3.0, yaw: Math.PI },
-  directions: { x: 8.0, z: -10.4, yaw: Math.PI },
-  sightseeing: { x: -10.4, z: 6.8, yaw: Math.PI },
-  return: { x: -5.6, z: 12.0, yaw: 0 },
+  customs: { x: -1.0, z: 15.0, yaw: Math.atan2(-1.2, -0.4) },
+  'yui-rail': { x: 6.0, z: 13.0, yaw: Math.atan2(2.4, -0.4) },
+  minshuku: { x: 11.6, z: -7.6, yaw: Math.PI },
+  restaurant: { x: -3.5, z: 7.4, yaw: 0 },
+  shopping: { x: 3.6, z: 3.0, yaw: 0 },
+  directions: { x: 9.0, z: -11.6, yaw: Math.PI },
+  sightseeing: { x: -14.0, z: 7.0, yaw: Math.PI },
+  return: { x: -5.4, z: 13.6, yaw: 0 },
 };
 
 export function okinawaNpcTeleport(levelId: OkinawaLevelId): OkinawaTeleportTarget {

@@ -1,10 +1,13 @@
 /**
- * 慢步老奶奶在國際通步道的巡邏曲線（純計算）。
+ * 慢步老奶奶在国際通り商店街人行道的巡邏曲線（純計算）。
  *
- * 步道三點來回折返，中段以一般島民的 `0.35x` 速度慢慢走，
- * 兩端各停下 2.5 秒假裝滑手機。3D 人物與玩家感應圈共用同一個函式，
- * 因此她停下來時感應位置也同步停住。本檔禁止引入 three／React／瀏覽器 API。
+ * 她沿著西側石板人行道中線三點來回折返，全程都在 y = 0 的平地，
+ * 絕對不會跨上牧志站月台、階梯或商店街以外的斜坡。
+ * 中段以一般島民的 `0.35x` 速度慢慢走，兩端各停下 2.5 秒假裝滑手機。
+ * 3D 人物與玩家感應圈共用同一個函式，因此她停下來時感應位置也同步停住。
+ * 本檔禁止引入 three／React／瀏覽器 API。
  */
+import { KOKUSAI_GRANDMA_WALK_PATH } from './okinawaKokusaiDori';
 import { OKINAWA_NORMAL_WALK_SPEED } from './okinawaWorldSpeed';
 
 export interface OkinawaGrandmaPatrolPoint {
@@ -19,12 +22,8 @@ export const OKINAWA_GRANDMA_SPEED = OKINAWA_NORMAL_WALK_SPEED * OKINAWA_GRANDMA
 /** 走到步道兩端時停下來看手機的時間。 */
 export const OKINAWA_GRANDMA_DWELL_SECONDS = 2.5;
 
-/** 國際通屋台前方到伴手禮店前的來回短步道（皆為無碰撞街面）。 */
-export const OKINAWA_GRANDMA_PATROL_PATH: readonly { x: number; z: number }[] = [
-  { x: -0.2, z: 3.6 },
-  { x: 0.6, z: 2.6 },
-  { x: 1.6, z: 1.2 },
-];
+/** 國際通西側人行道的來回長步道（全程平地、不經車站月台）。 */
+export const OKINAWA_GRANDMA_PATROL_PATH: readonly { x: number; z: number }[] = KOKUSAI_GRANDMA_WALK_PATH;
 
 const SEGMENTS = OKINAWA_GRANDMA_PATROL_PATH.slice(0, -1).map((from, index) => {
   const to = OKINAWA_GRANDMA_PATROL_PATH[index + 1];

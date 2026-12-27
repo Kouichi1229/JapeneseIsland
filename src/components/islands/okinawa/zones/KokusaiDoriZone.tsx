@@ -1,96 +1,87 @@
 'use client';
 
-import { Hibiscus, PalmTree, SouvenirStall, SobaStand, VendingMachine } from '../okinawaModels';
+import { Hibiscus, PalmTree, Shisa, VendingMachine } from '../okinawaModels';
 import { SignBoard, UtilityPole, Wire } from '../okinawaStreetModels';
 import { KOKUSAI_DORI_PROPS } from '../../../../data/okinawa/worldProps';
+import { KOKUSAI_SIDEWALK_MID } from '../../../../data/okinawa/kokusaiDori';
 import { OKINAWA_MATS as M } from './okinawaPalette';
 import { Billboard } from './okinawaBillboard';
+import { KokusaiRoad } from './kokusai/KokusaiRoad';
+import { KokusaiShopRow } from './kokusai/KokusaiShopRow';
+import { KokusaiArcade } from './kokusai/KokusaiArcade';
 
+const props = KOKUSAI_DORI_PROPS;
+
+/** 街道北端的「国際通り」紅瓦牌樓：朱紅漆柱、紅瓦屋頂與屋脊石獅子。 */
 function KokusaiArch({ x, z, width, height }: { x: number; z: number; width: number; height: number }) {
   return <group position={[x, 0, z]}>
     {[-1, 1].map((side) => <group key={`arch-post-${side}`} position={[(side * width) / 2, 0, 0]}>
-      <mesh position={[0, height / 2, 0]} material={M.stone} castShadow>
-        <boxGeometry args={[0.36, height, 0.36]} />
+      <mesh position={[0, height / 2, 0]} material={M.red} castShadow>
+        <boxGeometry args={[0.42, height, 0.42]} />
       </mesh>
-      <mesh position={[0, 0.16, 0]} material={M.stoneDark} castShadow>
-        <boxGeometry args={[0.66, 0.32, 0.66]} />
+      <mesh position={[0, 0.18, 0]} material={M.stoneDark} castShadow>
+        <boxGeometry args={[0.74, 0.36, 0.74]} />
       </mesh>
-      <mesh position={[0, height - 0.55, 0.24]} material={M.clothRed}>
-        <sphereGeometry args={[0.2, 10, 8]} />
+      <mesh position={[0, height - 0.4, 0]} material={M.gold}>
+        <boxGeometry args={[0.5, 0.14, 0.5]} />
       </mesh>
     </group>)}
-    <mesh position={[0, height + 0.08, 0]} material={M.roof} castShadow>
-      <boxGeometry args={[width + 0.9, 0.22, 0.9]} />
+    <mesh position={[0, height + 0.06, 0]} material={M.roof} castShadow>
+      <boxGeometry args={[width + 1.2, 0.24, 1.0]} />
     </mesh>
-    <mesh position={[0, height + 0.34, 0]} rotation={[0.16, 0, 0]} material={M.roofDark} castShadow>
-      <boxGeometry args={[width + 1.4, 0.16, 1.5]} />
+    <mesh position={[0, height + 0.38, 0]} rotation={[0.16, 0, 0]} material={M.roofDark} castShadow>
+      <boxGeometry args={[width + 1.8, 0.18, 1.7]} />
     </mesh>
-    <Billboard text="国際通り" width={4.6} height={0.92} position={[0, height - 0.62, 0.06]} rotation={Math.PI} />
+    {[-1, 1].map((side) => <Shisa key={`arch-shisa-${side}`} position={[(side * (width + 0.9)) / 2, height + 0.48, 0]} rotation={side > 0 ? -Math.PI / 2 : Math.PI / 2} scale={0.5} />)}
+    <Billboard text="国際通り" color="#d9532f" width={4.9} height={0.95} position={[0, height - 0.7, 0.08]} rotation={Math.PI} />
+    <Billboard text="国際通り" color="#d9532f" width={4.9} height={0.95} position={[0, height - 0.7, -0.08]} rotation={0} />
   </group>;
 }
 
-/** 日式便利商店：白牆配藍綠條紋、整面玻璃櫥窗與屋頂招牌。 */
-function Konbini({ x, z, rotation }: { x: number; z: number; rotation: number }) {
+/** 人行道上的木長椅與花圃，讓逛街動線有休息點。 */
+function SidewalkBench({ x, z, rotation }: { x: number; z: number; rotation: number }) {
   return <group position={[x, 0, z]} rotation={[0, rotation, 0]}>
-    <mesh position={[0, 1.35, 0]} material={M.plaster} castShadow receiveShadow>
-      <boxGeometry args={[3.4, 2.7, 2.8]} />
-    </mesh>
-    <mesh position={[0, 2.78, 0]} material={M.stone} castShadow>
-      <boxGeometry args={[3.7, 0.2, 3.1]} />
-    </mesh>
-    <mesh position={[0, 1.05, 1.42]} material={M.glass}>
-      <boxGeometry args={[2.9, 1.7, 0.06]} />
-    </mesh>
-    {[-1.05, 0, 1.05].map((dx) => <mesh key={`konbini-mullion-${dx}`} position={[dx, 1.05, 1.45]} material={M.metal}>
-      <boxGeometry args={[0.07, 1.7, 0.04]} />
-    </mesh>)}
-    {[1.9, 2.1, 2.3].map((y, index) => <mesh key={`konbini-stripe-${y}`} position={[0, y, 1.41]} material={index === 1 ? M.clothYellow : M.clothBlue}>
-      <boxGeometry args={[3.42, 0.12, 0.04]} />
-    </mesh>)}
-    <mesh position={[0, 2.92, 1.5]} material={M.white}>
-      <boxGeometry args={[2.6, 0.4, 0.08]} />
-    </mesh>
-    <Billboard text="コンビニ" color="#3f7d54" width={2.0} height={0.34} position={[0, 2.92, 1.55]} />
-    <mesh position={[0, 0.05, 2.2]} rotation={[-Math.PI / 2, 0, 0]} material={M.stoneLight} receiveShadow>
-      <boxGeometry args={[4.2, 1.6, 0.02]} />
-    </mesh>
+    <mesh position={[0, 0.4, 0]} material={M.wood} castShadow receiveShadow><boxGeometry args={[1.4, 0.08, 0.42]} /></mesh>
+    <mesh position={[0, 0.06, 0]} material={M.woodDark}><boxGeometry args={[1.2, 0.12, 0.3]} /></mesh>
+    <mesh position={[0, 0.64, 0.19]} rotation={[-0.16, 0, 0]} material={M.woodLight} castShadow><boxGeometry args={[1.4, 0.3, 0.06]} /></mesh>
   </group>;
 }
 
-/** 國際通＆牧志公設市場：牌樓、麵屋台、伴手禮店、便利商店與販賣機（牧志站月台由 `rail/` 組裝）。 */
+/**
+ * 国際通り＆牧志公設市場：筆直商店街大道、連棟商家、藍天白雲拱廊、
+ * 兩排南國椰子樹與花圃（牧志站月台由 `rail/` 組裝）。
+ */
 export function KokusaiDoriZone() {
-  const props = KOKUSAI_DORI_PROPS;
   return <group>
     <KokusaiArch x={props.arch.x} z={props.arch.z} width={props.arch.width} height={props.arch.height} />
+    <KokusaiRoad />
+    <KokusaiShopRow />
+    <KokusaiArcade />
 
-    <group position={[props.soba.x, 0, props.soba.z]} rotation={[0, props.soba.rotation, 0]} scale={props.soba.scale}>
-      <SobaStand position={[0, 0, 0]} rotation={0} />
-    </group>
-    <Billboard text="沖縄そば" color="#9c3a2c" width={2.2} height={0.5} position={[props.soba.x, 2.5, props.soba.z + 1.1]} rotation={Math.PI} />
+    {props.palms.map(({ x, z, scale }) => <group key={`kokusai-palm-${x}-${z}`}>
+      <mesh position={[x, 0.05, z]} material={M.stoneDark} receiveShadow><boxGeometry args={[1.1, 0.1, 1.1]} /></mesh>
+      <PalmTree position={[x, 0.08, z]} scale={scale} />
+    </group>)}
+    {props.planters.map(({ x, z }, index) => <group key={`kokusai-planter-${index}`} position={[x, 0.04, z]}>
+      <mesh material={M.stoneLight} receiveShadow><boxGeometry args={[0.9, 0.22, 0.9]} /></mesh>
+      <Hibiscus position={[0, 0.12, 0]} scale={0.85} />
+    </group>)}
 
-    <group position={[props.souvenir.x, 0, props.souvenir.z]} rotation={[0, props.souvenir.rotation, 0]} scale={props.souvenir.scale}>
-      <SouvenirStall position={[0, 0, 0]} rotation={0} />
-    </group>
-    {/* 紅型染布旗：伴手禮店門口的晒布架 */}
-    {[-1.1, -0.36, 0.38, 1.12].map((offset, index) => <mesh
-      key={`bingata-${offset}`}
-      position={[props.souvenir.x - 1.6, 1.6, props.souvenir.z + offset]}
-      rotation={[0, props.souvenir.rotation, 0]}
-      material={index % 2 ? M.clothRed : M.clothBlue}
-    >
-      <planeGeometry args={[0.34, 0.9]} />
-    </mesh>)}
+    {props.utilityPoles.map(({ x, z }) => <UtilityPole key={`pole-${x}-${z}`} position={[x, 0, z]} />)}
+    {[0, 1].map((index) => {
+      const from = props.utilityPoles[index];
+      const to = props.utilityPoles[index + 1] ?? props.utilityPoles[0];
+      return <group key={`wire-${index}`}>
+        <Wire from={[from.x, 4.1, from.z]} to={[to.x, 4.1, to.z]} sag={1.0} />
+        <Wire from={[from.x, 3.8, from.z]} to={[to.x, 3.8, to.z]} sag={0.8} />
+      </group>;
+    })}
 
-    <Konbini x={props.konbini.x} z={props.konbini.z} rotation={props.konbini.rotation} />
+    <VendingMachine position={[4.1, 0.04, -4.0]} rotation={-Math.PI / 2} />
+    <VendingMachine position={[-4.1, 0.04, 1.8]} rotation={Math.PI / 2} />
+    <SidewalkBench x={-KOKUSAI_SIDEWALK_MID} z={-7.4} rotation={Math.PI / 2} />
+    <SidewalkBench x={KOKUSAI_SIDEWALK_MID} z={-8.4} rotation={-Math.PI / 2} />
 
-    {props.vending.map(({ x, z, rotation }) => <VendingMachine key={`vending-${x}`} position={[x, 0, z]} rotation={rotation} />)}
-
-    {props.utilityPoles.map(({ x, z }) => <UtilityPole key={`pole-${x}`} position={[x, 0, z]} />)}
-    <Wire from={[props.utilityPoles[0].x, 3.8, props.utilityPoles[0].z]} to={[props.utilityPoles[1].x, 3.8, props.utilityPoles[1].z]} sag={0.9} />
-    <Wire from={[props.utilityPoles[0].x, 3.5, props.utilityPoles[0].z]} to={[props.utilityPoles[1].x, 3.5, props.utilityPoles[1].z]} sag={0.7} />
-
-    {props.palms.map(({ x, z }) => <PalmTree key={`kokusai-palm-${x}`} position={[x, 0, z]} scale={1.0} />)}
-    {props.hibiscus.map(({ x, z }) => <Hibiscus key={`kokusai-hibiscus-${x}`} position={[x, 0, z]} scale={0.95} />)}
-    {props.signs.map(({ x, z, text, color }) => <SignBoard key={text} position={[x, 0, z]} text={text} color={color} />)}
+    {props.signs.map(({ x, z, text, color }) => <SignBoard key={`${text}-${x}-${z}`} position={[x, 0, z]} text={text} color={color} />)}
   </group>;
 }

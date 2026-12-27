@@ -7,9 +7,8 @@ import { getOkinawaCasualCopy } from './okinawaCasualCopy';
 import {
   AchievementMedalIcon,
   CasualCloseIcon,
-  CasualLockIcon,
-  GrandmaCaneIcon,
   PhoneGlowIcon,
+  PokagoFriendBadge,
 } from './okinawaCasualIcons';
 
 /** 護照／成就小卡：查看已解鎖的沖繩隱藏稱號。 */
@@ -50,8 +49,8 @@ export default function OkinawaAchievementsCard({
         ? 'border-[#e7b859] bg-[linear-gradient(135deg,#fff7da,#ffe7ae)]'
         : 'border-[#dcc7a7] bg-[#fffdf6] opacity-85'}`}>
         <div className="flex items-start gap-2.5">
-          <span className={`grid h-10 w-10 flex-none place-items-center rounded-full border ${unlocked ? 'border-[#e7b859] bg-[#fffaf0] text-[#b07d1c]' : 'border-[#d9c3a2] bg-[#f6efe2] text-[#9b8064]'}`}>
-            {unlocked ? <GrandmaCaneIcon size={19} /> : <CasualLockIcon size={17} />}
+          <span className={`grid h-12 w-12 flex-none place-items-center rounded-full border-2 ${unlocked ? 'border-[#e7b859] bg-[#fffaf0] shadow-[0_2px_6px_rgba(176,125,28,0.25)]' : 'border-[#d9c3a2] bg-[#f6efe2]'}`}>
+            <PokagoFriendBadge size={40} unlocked={unlocked} />
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-black leading-tight text-[#4a341f]">

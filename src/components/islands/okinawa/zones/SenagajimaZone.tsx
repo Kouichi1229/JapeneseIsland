@@ -1,70 +1,96 @@
 'use client';
 
-import { SenagaTerraceLandmark } from '../../../world/scenes/okinawa/landmarks/senagaTerrace';
 import { Hibiscus, PalmTree } from '../okinawaModels';
 import { SignBoard } from '../okinawaStreetModels';
 import { SENAGA_PROPS } from '../../../../data/okinawa/worldProps';
 import {
-  OKINAWA_TERRACE_ZONE,
-  SENAGA_TERRACE,
-  SENAGA_TERRACE_PLATFORM_Y,
-  SENAGA_TERRACE_STAIRS_DEPTH,
-  senagaZoneApproachPoint,
-  senagaZonePoint,
-} from '../../../../features/okinawa/engine/okinawaWalkSurface';
+  SENAGA_APPROACH,
+  SENAGA_CLUSTER,
+  SENAGA_CLUSTER_PALMS,
+  SENAGA_DECK,
+} from '../../../../data/okinawa/senagaTerrace';
 import { OKINAWA_MATS as M } from './okinawaPalette';
 import { Billboard } from './okinawaBillboard';
+import { SenagaTerraces } from './senaga/SenagaTerraces';
+import { SenagaShops } from './senaga/SenagaShops';
 
-const PLATFORM_LOCAL_Z = -(SENAGA_TERRACE_STAIRS_DEPTH + SENAGA_TERRACE.platformDepth * 0.3);
+/** 通往跨海木橋的海岸木棧道：沿沙灘一路鋪向星砂海灘。 */
+const BOARDWALK: [number, number][] = [
+  [SENAGA_APPROACH.x, SENAGA_APPROACH.z + 0.4],
+  [-12.0, 13.0],
+  [-9.6, 7.0],
+  [-8.0, 0.0],
+  [-6.4, -8.0],
+  [-3.6, -15.0],
+  [-1.0, -20.6],
+];
 
-/** 海景木長椅：面向外海（露台本地 -z），椅背朝島內。 */
-function OceanBench({ position, rotation }: { position: [number, number, number]; rotation: number }) {
-  return <group position={position} rotation={[0, rotation, 0]}>
-    <mesh position={[0, 0.42, 0]} material={M.wood} castShadow receiveShadow>
-      <boxGeometry args={[1.15, 0.08, 0.42]} />
-    </mesh>
-    <mesh position={[0, 0.68, 0.2]} rotation={[-0.18, 0, 0]} material={M.woodLight} castShadow>
-      <boxGeometry args={[1.15, 0.34, 0.07]} />
-    </mesh>
-    {[-0.46, 0.46].map((dx) => <mesh key={`bench-leg-${dx}`} position={[dx, 0.2, 0]} material={M.woodDark} castShadow>
-      <boxGeometry args={[0.07, 0.4, 0.36]} />
+function CoastalBoardwalk() {
+  const planks: { x: number; z: number; angle: number }[] = [];
+  for (let index = 0; index < BOARDWALK.length - 1; index += 1) {
+    const [fromX, fromZ] = BOARDWALK[index];
+    const [toX, toZ] = BOARDWALK[index + 1];
+    const length = Math.hypot(toX - fromX, toZ - fromZ);
+    const count = Math.max(1, Math.round(length / 0.55));
+    const angle = Math.atan2(toX - fromX, toZ - fromZ);
+    for (let step = 0; step < count; step += 1) {
+      const t = step / count;
+      planks.push({ x: fromX + (toX - fromX) * t, z: fromZ + (toZ - fromZ) * t, angle });
+    }
+  }
+  return <group>
+    {planks.map(({ x, z, angle }, index) => <mesh
+      key={`boardwalk-${index}`}
+      position={[x, 0.02, z]}
+      rotation={[0, angle, 0]}
+      material={index % 2 ? M.wood : M.woodLight}
+      receiveShadow
+    >
+      <boxGeometry args={[1.5, 0.05, 0.58]} />
     </mesh>)}
   </group>;
 }
 
-/** 瀨長島・展望海角：純白階梯露台、白色遮陽傘、海景木長椅與海岸沙廣場。 */
+/**
+ * 瀬長島・ウミカジテラス：藍白希臘風三層純白露台、海景咖啡座、
+ * 冰淇淋與塔可飯小店、山頂木棧觀景台，以及通往星砂海灘的海岸木棧道。
+ */
 export function SenagajimaZone() {
-  const props = SENAGA_PROPS;
-  const zone = OKINAWA_TERRACE_ZONE;
-  const approach = senagaZoneApproachPoint(1.5);
-  const plaza = senagaZonePoint(SENAGA_TERRACE.x, SENAGA_TERRACE.z - 0.4);
-  const seaEdge = senagaZonePoint(SENAGA_TERRACE.x, SENAGA_TERRACE.z - SENAGA_TERRACE_STAIRS_DEPTH - 1.4);
-
   return <group>
-    {/* 海角沙廣場與白色鋪面：階梯基座往下補平，看起來不會懸空 */}
-    <mesh position={[plaza.x, -0.004, plaza.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.sand} receiveShadow>
-      <circleGeometry args={[5.4, 40]} />
+    {/* 沙廣場與海岸泡沫 */}
+    <mesh position={[SENAGA_CLUSTER.centerX, -0.004, SENAGA_CLUSTER.frontZ + 2.2]} rotation={[-Math.PI / 2, 0, 0]} material={M.sand} receiveShadow>
+      <circleGeometry args={[6.4, 40]} />
     </mesh>
-    <mesh position={[plaza.x, 0.002, plaza.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.sandLight} receiveShadow>
-      <circleGeometry args={[4.2, 36]} />
+    <mesh position={[SENAGA_CLUSTER.centerX, 0.002, SENAGA_CLUSTER.frontZ + 2.0]} rotation={[-Math.PI / 2, 0, 0]} material={M.sandLight} receiveShadow>
+      <circleGeometry args={[4.6, 36]} />
     </mesh>
-    <mesh position={[seaEdge.x, -0.3, seaEdge.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.foam}>
-      <ringGeometry args={[1.6, 2.1, 24]} />
+    <mesh position={[SENAGA_CLUSTER.centerX, -0.32, SENAGA_CLUSTER.frontZ + 6.4]} rotation={[-Math.PI / 2, 0, 0]} material={M.foam}>
+      <ringGeometry args={[2.4, 3.0, 24]} />
     </mesh>
 
-    <group position={[zone.x, 0, zone.z]} rotation={[0, zone.rotation, 0]}>
-      <SenagaTerraceLandmark position={[0, 0, 0]} />
-      {[-2.0, 0, 2.0].map((dx) => <OceanBench
-        key={`senaga-bench-${dx}`}
-        position={[dx, SENAGA_TERRACE_PLATFORM_Y, PLATFORM_LOCAL_Z]}
-        rotation={Math.PI}
-      />)}
+    <SenagaTerraces />
+    <SenagaShops />
+    <CoastalBoardwalk />
+
+    {SENAGA_CLUSTER_PALMS.map(({ x, z, scale }) => <PalmTree key={`senaga-cluster-palm-${x}-${z}`} position={[x, 0, z]} scale={scale} />)}
+    {SENAGA_PROPS.palms.map(({ x, z }) => <PalmTree key={`senaga-palm-${x}-${z}`} position={[x, 0, z]} scale={1.0} />)}
+    {SENAGA_PROPS.hibiscus.map(({ x, z }) => <Hibiscus key={`senaga-hibiscus-${x}-${z}`} position={[x, 0, z]} scale={0.95} />)}
+    {SENAGA_PROPS.signs.map(({ x, z, text, color }) => <SignBoard key={`${text}-${x}-${z}`} position={[x, 0, z]} text={text} color={color} />)}
+
+    {/* 山頂木棧台的觀景望遠鏡與藍白旗 */}
+    <group position={[SENAGA_CLUSTER.centerX + 2.2, SENAGA_DECK.y, SENAGA_DECK.z - 0.4]}>
+      <mesh position={[0, 0.6, 0]} material={M.metal} castShadow><cylinderGeometry args={[0.06, 0.08, 1.2, 6]} /></mesh>
+      <mesh position={[0, 1.25, 0.1]} rotation={[0.3, 0, 0]} material={M.aegeanDeep} castShadow>
+        <cylinderGeometry args={[0.09, 0.13, 0.62, 10]} />
+      </mesh>
     </group>
+    <mesh position={[SENAGA_CLUSTER.centerX - 2.4, SENAGA_DECK.y + 1.6, SENAGA_DECK.z]} material={M.aegean}>
+      <planeGeometry args={[0.7, 1.0]} />
+    </mesh>
+    <mesh position={[SENAGA_CLUSTER.centerX - 2.4, SENAGA_DECK.y + 0.8, SENAGA_DECK.z]} material={M.white} castShadow>
+      <cylinderGeometry args={[0.04, 0.05, 3.2, 6]} />
+    </mesh>
 
-    <Billboard text="瀬長島 ウミカジテラス" color="#2f9fb5" width={3.6} height={0.56} position={[approach.x, 1.5, approach.z - 0.2]} rotation={Math.PI} />
-
-    {props.palms.map(({ x, z }) => <PalmTree key={`senaga-palm-${x}`} position={[x, 0, z]} scale={1.0} />)}
-    {props.hibiscus.map(({ x, z }) => <Hibiscus key={`senaga-hibiscus-${x}`} position={[x, 0, z]} scale={0.95} />)}
-    {props.signs.map(({ x, z, text, color }) => <SignBoard key={text} position={[x, 0, z]} text={text} color={color} />)}
+    <Billboard text="瀬長島 ウミカジテラス" color="#2f9fb5" width={3.8} height={0.56} position={[SENAGA_APPROACH.x, 1.6, SENAGA_APPROACH.z - 0.2]} rotation={Math.PI} />
   </group>;
 }

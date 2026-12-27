@@ -22,10 +22,10 @@ import {
   OKINAWA_RAIL_PLATFORM_Y,
 } from '@/features/okinawa/engine/okinawaYuiRailLayout';
 import {
-  isOkinawaBlocked,
   isOkinawaWalkable,
 } from '@/features/okinawa/engine/okinawaWalkSurface';
 import {
+  isOkinawaSceneBlocked,
   sceneMapForStation,
 } from '@/features/okinawa/engine/okinawaSceneMaps';
 import { OKINAWA_WALK_SURFACE } from '@/features/okinawa/engine/okinawaWalkSurface';
@@ -143,7 +143,7 @@ describe('ゆいレール 到站後的分區地圖與月台落點', () => {
       const landing = railStationLandingPoint(stationId);
       assert.equal(OKINAWA_WALK_SURFACE.heightAt(landing.x, landing.z), OKINAWA_RAIL_PLATFORM_Y);
       assert.equal(isOkinawaWalkable(landing.x, landing.z), true);
-      assert.equal(isOkinawaBlocked(landing.x, landing.z), false);
+      assert.equal(isOkinawaSceneBlocked(sceneMapForStation(stationId), landing.x, landing.z), false);
     }
   });
 

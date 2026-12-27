@@ -39,6 +39,17 @@ export const OKINAWA_MATS = {
   coral: standard('#d9cbb2', { roughness: 0.98 }),
   coralDark: standard('#bfae92', { roughness: 0.95 }),
   glow: standard('#ffd27a', { emissive: '#ffb44d', emissiveIntensity: 0.85, roughness: 0.4 }),
+  asphalt: standard('#4a4b50', { roughness: 0.98 }),
+  asphaltLight: standard('#5b5c62', { roughness: 0.98 }),
+  roadLine: standard('#f0c75e', { roughness: 0.85 }),
+  crosswalk: standard('#f5f3ea', { roughness: 0.9 }),
+  beniimo: standard('#8e3f7a', { roughness: 0.85 }),
+  gold: standard('#d8b24a', { metalness: 0.35, roughness: 0.4 }),
+  aegean: standard('#1f6fb2', { roughness: 0.6 }),
+  aegeanDeep: standard('#155a93', { roughness: 0.6 }),
+  skyBlue: standard('#5bb4de', { roughness: 0.75 }),
+  vermilion: standard('#c8321f', { roughness: 0.6 }),
+  castleWall: standard('#cfc4a8', { roughness: 1, flatShading: true }),
 } as const;
 
 markSharedMaterials(Object.values(OKINAWA_MATS));

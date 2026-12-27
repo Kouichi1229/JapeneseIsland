@@ -12,6 +12,7 @@ import {
 } from '@/features/okinawa/engine/okinawaRadarTargets';
 import { OKINAWA_ZONE_BY_ID } from '@/features/okinawa/engine/okinawaWorldLayout';
 import { okinawaHeightAt } from '@/features/okinawa/engine/okinawaWalkSurface';
+import { SENAGA_CLUSTER } from '@/data/okinawa/senagaTerrace';
 
 function facingVector(yaw: number) {
   return { x: Math.sin(yaw), z: Math.cos(yaw) };
@@ -40,7 +41,11 @@ describe('沖繩觀光導覽雷達：五大觀光區', () => {
   it('瀨長島傳送點站在露台正前方的平地，不會直接生成在階梯上', () => {
     const target = OKINAWA_ZONE_TELEPORT_BY_ID.get('senagajima')!;
     assert.equal(okinawaHeightAt(target.x, target.z), 0);
-    assert.ok(facingVector(target.yaw).z > 0.9, '必須面向 +z 的白色階梯');
+    const facing = facingVector(target.yaw);
+    const toTerrace = { x: SENAGA_CLUSTER.centerX - target.x, z: SENAGA_CLUSTER.frontZ - target.z };
+    const length = Math.hypot(toTerrace.x, toTerrace.z);
+    const dot = (facing.x * toTerrace.x + facing.z * toTerrace.z) / length;
+    assert.ok(dot > 0.9, '必須面向白色階梯');
   });
 });
 

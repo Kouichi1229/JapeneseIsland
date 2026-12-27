@@ -20,8 +20,8 @@ import {
   isOkinawaWalkable,
   okinawaHeightAt,
   resolveOkinawaWalk,
-  senagaZoneApproachPoint,
 } from './okinawaWalkSurface';
+import { senagaApproachPoint } from './okinawaSenagaTerrace';
 import {
   isRailStationFixtureBlocked,
   railStationLandingPoint,
@@ -56,7 +56,7 @@ export const OKINAWA_SCENE_MAPS: readonly OkinawaSceneMap[] = [
     stationId: 'naha_airport',
     levelIds: ['customs', 'yui-rail', 'return'],
     center: { x: 3.0, z: 15.0 },
-    radius: 13.5,
+    radius: 18.0,
   },
   {
     id: 'makishi-dori',
@@ -64,15 +64,15 @@ export const OKINAWA_SCENE_MAPS: readonly OkinawaSceneMap[] = [
     stationId: 'makishi',
     levelIds: ['restaurant', 'shopping'],
     center: { x: 0, z: 2.4 },
-    radius: 13,
+    radius: 19.0,
   },
   {
     id: 'shuri-oldtown',
     zoneIds: ['shuri-street'],
     stationId: 'shuri',
     levelIds: ['minshuku', 'directions'],
-    center: { x: 12.0, z: -7.6 },
-    radius: 12,
+    center: { x: 12.0, z: -8.5 },
+    radius: 24.0,
   },
   {
     id: 'senaga-resort',
@@ -80,7 +80,7 @@ export const OKINAWA_SCENE_MAPS: readonly OkinawaSceneMap[] = [
     stationId: null,
     levelIds: ['sightseeing'],
     center: { x: 0, z: -10 },
-    radius: 24,
+    radius: 26,
     openIsland: true,
   },
 ];
@@ -192,7 +192,7 @@ export function okinawaSceneMapSpawn(mapId: OkinawaSceneMapId): { x: number; z: 
     const landing = railStationLandingPoint(stationId);
     return { x: landing.x, z: landing.z, yaw: landing.yaw };
   }
-  const approach = senagaZoneApproachPoint(1.6);
+  const approach = senagaApproachPoint(1.8);
   return { x: approach.x, z: approach.z, yaw: Math.PI };
 }
 
