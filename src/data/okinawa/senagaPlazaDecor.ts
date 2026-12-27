@@ -53,12 +53,10 @@ export const SENAGA_PLAZA_REST_ISLAND = {
   palmScale: 1.15,
 } as const;
 
-/** 花圃四周的南國棕櫚：與石椅交錯，讓中央景觀更有層次。 */
+/** 花圃四周的南國棕櫚：只保留左右對稱的 2 棵點綴，讓噴水池與石椅視野開闊。 */
 export const SENAGA_PLAZA_FOUNTAIN_PALMS = [
   { x: -2.9, z: 4.3, scale: 1.0 },
   { x: 2.9, z: 4.3, scale: 0.95 },
-  { x: -2.9, z: 7.7, scale: 0.92 },
-  { x: 2.9, z: 7.7, scale: 0.98 },
 ] as const;
 
 /** 廣場兩側的兩張木製長椅：正面迎向海風，背後是中央噴水池花圃。 */

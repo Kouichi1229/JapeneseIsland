@@ -1559,3 +1559,158 @@
   from { transform: translateX(-50%) scale(0.9); opacity: 0; }
   to { transform: translateX(-50%) scale(1); opacity: 1; }
 }
+
+/* 瀬長島接駁巴士：目的地面板、購票清單與車內字幕。 */
+.okinawa-shuttle-bus-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 64;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgba(38, 24, 12, 0.48);
+  backdrop-filter: blur(3px);
+}
+
+.okinawa-shuttle-bus-panel {
+  width: min(94vw, 440px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  border: 3px solid #a9dced;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #ffffff, #eef9fe);
+  padding: 13px;
+  box-shadow: 0 22px 60px rgba(20, 60, 84, 0.42);
+}
+
+.okinawa-shuttle-bus-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 9px;
+}
+
+.okinawa-shuttle-bus-fare {
+  margin: 9px 0 0;
+  border-radius: 12px;
+  background: #fff3d0;
+  padding: 7px 10px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #8a5a12;
+}
+
+.okinawa-shuttle-bus-destinations {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.okinawa-shuttle-bus-destination {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 9px;
+  border: 2px solid #cfe9f5;
+  border-radius: 16px;
+  background: #fffdf8;
+  padding: 9px 11px;
+  text-align: left;
+  color: #244a63;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.okinawa-shuttle-bus-destination:hover {
+  filter: brightness(1.03);
+  border-color: #9fd6ec;
+}
+
+.okinawa-shuttle-bus-destination:active {
+  transform: translateY(1px);
+}
+
+.okinawa-shuttle-bus-destination-dot {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  box-shadow: 0 0 0 3px rgba(47, 159, 181, 0.16);
+}
+
+.okinawa-shuttle-bus-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 63;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(14px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+  pointer-events: none;
+  color: #123f63;
+}
+
+.okinawa-shuttle-bus-overlay-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.okinawa-shuttle-bus-overlay-destination {
+  border-radius: 14px;
+  background: rgba(255, 253, 246, 0.92);
+  padding: 7px 12px;
+  font-size: 14px;
+  font-weight: 900;
+  box-shadow: 0 10px 24px rgba(20, 60, 84, 0.28);
+}
+
+.okinawa-shuttle-bus-skip {
+  pointer-events: auto;
+  border: 2px solid #a9dced;
+  border-radius: 999px;
+  background: rgba(255, 253, 246, 0.94);
+  padding: 7px 15px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #1f6fb2;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.okinawa-shuttle-bus-overlay-bottom {
+  border-radius: 18px;
+  background: rgba(255, 253, 246, 0.94);
+  padding: 11px 14px;
+  box-shadow: 0 14px 32px rgba(20, 60, 84, 0.3);
+}
+
+.okinawa-shuttle-bus-overlay-line {
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.okinawa-shuttle-bus-overlay-announcement {
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.82;
+}
+
+.okinawa-shuttle-bus-overlay-progress {
+  margin-top: 8px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #dcecf3;
+}
+
+.okinawa-shuttle-bus-overlay-progress span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5bb4de, #1f6fb2);
+  transition: width 0.12s linear;
+}

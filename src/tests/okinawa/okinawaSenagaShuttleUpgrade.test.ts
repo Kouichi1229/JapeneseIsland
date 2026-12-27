@@ -135,7 +135,7 @@ describe('瀬長島接駁巴士：目的地、票價與 5.5 秒車內動畫', ()
   });
 
   it('站牌、車門與道路都位在廣場入口路邊，提示可從廣場邊緣觸發', () => {
-    assert.equal(OKINAWA_SHUTTLE_BUS_STOP_LABEL_JA, '瀬長島シャトルバス乗り場');
+    assert.equal(OKINAWA_SHUTTLE_BUS_STOP_LABEL_JA, 'シャトルバス乗り場');
     assert.ok(OKINAWA_SHUTTLE_BUS_DOOR.x < OKINAWA_SHUTTLE_BUS_ROAD.x);
     assert.ok(Math.abs(OKINAWA_SHUTTLE_BUS_DOOR.z - OKINAWA_SHUTTLE_BUS_ROAD.z) < 1.2);
     const busBox = OKINAWA_OBSTACLE_BOXES.find((box) => box.id === 'senaga-shuttle-bus');

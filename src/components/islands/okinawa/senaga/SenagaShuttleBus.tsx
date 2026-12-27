@@ -31,11 +31,11 @@ function ShuttleBusStopSign({ stop }: { stop: OkinawaShuttleBusStop }) {
     <Billboard
       text={OKINAWA_SHUTTLE_BUS_STOP_LABEL_JA}
       color="#2f9fb5"
-      width={1.9}
+      width={2.1}
       height={0.34}
       position={[0, 2.18, 0.02]}
       rotation={0}
-      fontSize={44}
+      fontSize={38}
     />
     <mesh position={[0, 2.75, 0.04]} rotation={[0, 0, Math.PI / 2]} material={M.white} castShadow>
       <cylinderGeometry args={[0.3, 0.3, 0.04, 20]} />
@@ -83,19 +83,30 @@ export function SenagaShuttleBusStop({
   if (!stop) return null;
 
   return <group>
-    {/* 巴士專用道鋪面與停靠格線 */}
-    <mesh position={[stop.road.x, 0.006, stop.road.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.asphalt} receiveShadow>
+    {/* 巴士專用道鋪面與停靠格線：抬到石板廣場之上，避免與廣場鋪面共面閃爍 */}
+    <mesh position={[stop.road.x, 0.02, stop.road.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.asphalt} receiveShadow>
       <planeGeometry args={[stop.road.width, stop.road.depth]} />
     </mesh>
-    <mesh position={[stop.road.x, 0.009, stop.road.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.roadLine}>
+    <mesh position={[stop.road.x, 0.024, stop.road.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.roadLine}>
       <planeGeometry args={[0.08, stop.road.depth - 0.4]} />
     </mesh>
-    <mesh position={[stop.road.x - stop.road.width / 2 + 0.12, 0.01, stop.road.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.crosswalk}>
+    <mesh position={[stop.road.x - stop.road.width / 2 + 0.12, 0.026, stop.road.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.crosswalk}>
       <planeGeometry args={[0.12, stop.road.depth - 0.3]} />
     </mesh>
 
     <group position={[stop.park.x, 0, stop.park.z]} rotation={[0, stop.park.heading, 0]}>
-      <ShuttleBusStopSign stop={stop} />
+      {/* 站牌同樣可點擊：透明熱區讓玩家點牌面或立柱都能開啟目的地面板 */}
+      <group
+        onClick={canSelect ? handleClick : undefined}
+        onPointerOver={canSelect ? (event) => { event.stopPropagation(); setCursor('pointer'); } : undefined}
+        onPointerOut={canSelect ? () => setCursor('') : undefined}
+      >
+        <ShuttleBusStopSign stop={stop} />
+        <mesh position={[0, 1.9, 0]}>
+          <boxGeometry args={[2.3, 2.3, 0.5]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </group>
       {!ride && <group
         onClick={canSelect ? handleClick : undefined}
         onPointerOver={canSelect ? (event) => { event.stopPropagation(); setCursor('pointer'); } : undefined}

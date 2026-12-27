@@ -23,18 +23,27 @@ export const SENAGA_PLAZA_PAVING = {
 
 /**
  * 露台建築群「右側（東側）」的整片海濱觀景大廣場：
- * 以 28m × 24m 的完整方正淺暖沙色石材鋪面取代原本零碎的斜交窄石板，
+ * 以 30m × 24m 的完整方正淺暖沙色石材鋪面取代原本零碎的斜交窄石板，
  * 中央設太陽花鐘噴水池，四周以緣石與花圃收邊。
  * `radius` 供巡邏與測試換算，實際鋪面是 `width × depth` 的矩形廣場。
+ *
+ * 整座廣場只鋪這一層石材：往西延伸到露台前緣，讓下車落點也踩在同一片平地上；
+ * 舊版的圓形疊層、斜交灰石板條與內縮飾板全部移除，不再有 Z-fighting 閃爍。
  */
 export const SENAGA_PLAZA_EAST_PLAIN = {
-  x: 0,
+  x: -1,
   z: 6,
-  width: 28,
+  width: 30,
   depth: 24,
   radius: 18.5,
   ringRadius: 18.9,
 } as const;
+
+/** 是否落在瀬長島廣場的單層石板鋪面內（供 3D 與引擎共用）。 */
+export function isInsideSenagaPlazaFloor(x: number, z: number, margin = 0): boolean {
+  return Math.abs(x - SENAGA_PLAZA_EAST_PLAIN.x) <= SENAGA_PLAZA_EAST_PLAIN.width / 2 + margin
+    && Math.abs(z - SENAGA_PLAZA_EAST_PLAIN.z) <= SENAGA_PLAZA_EAST_PLAIN.depth / 2 + margin;
+}
 
 /** 廣場海側的藍白矮欄杆：觀光客站在這裡看海、拍飛機（東側留給接駁巴士缺口）。 */
 export const SENAGA_PLAZA_EAST_RAILING = {

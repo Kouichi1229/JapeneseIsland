@@ -10,7 +10,6 @@ import {
   SENAGA_PLAZA_EAST_PLAIN,
   SENAGA_PLAZA_EAST_RAILING,
   SENAGA_PLAZA_PARASOLS,
-  SENAGA_PLAZA_PAVING,
   SENAGA_PLAZA_TOURISTS,
   type SenagaPlazaTourist,
 } from '../../../../../data/okinawa/senagaPlaza';
@@ -18,7 +17,6 @@ import { createOkinawaTouristAppearance } from '../../../../../features/okinawa/
 import { OKINAWA_MATS as M } from '../okinawaPalette';
 import { SenagaPlazaDecor } from './SenagaPlazaDecor';
 import { SenagaShavedIceStand } from './SenagaShavedIceStand';
-import { SenagaPlazaPaving } from './SenagaPlazaPaving';
 import { SENAGA_PLAZA_AVENUE_PARASOLS } from '../../../../../data/okinawa/senagaPlazaAvenue';
 import { StoneBench } from '../okinawaStoneBench';
 
@@ -120,45 +118,18 @@ function PlazaTourist({ tourist }: { tourist: SenagaPlazaTourist }) {
 /** 瀬長島海邊石板廣場：遮陽傘桌椅、刨冰攤車、打卡地標、休憩島、木棧舞台與 3 位觀光客。 */
 export function SenagaPlaza({ onSelectShavedIce }: { onSelectShavedIce?: () => void }) {
   return <group>
-    <mesh position={[SENAGA_PLAZA_PAVING.x, 0.006, SENAGA_PLAZA_PAVING.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.stone} receiveShadow>
-      <circleGeometry args={[SENAGA_PLAZA_PAVING.radius, 40]} />
-    </mesh>
-    <mesh position={[SENAGA_PLAZA_PAVING.x, 0.008, SENAGA_PLAZA_PAVING.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.stoneLight} receiveShadow>
-      <ringGeometry args={[SENAGA_PLAZA_PAVING.radius - 0.55, SENAGA_PLAZA_PAVING.radius, 40]} />
-    </mesh>
-    <mesh position={[SENAGA_PLAZA_PAVING.x, 0.01, SENAGA_PLAZA_PAVING.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.stoneDark}>
-      <ringGeometry args={[SENAGA_PLAZA_PAVING.ringRadius - 0.08, SENAGA_PLAZA_PAVING.ringRadius, 40]} />
+    {/* 單一層淺暖色石材廣場：整片矩形鋪面同時涵蓋露台前緣與東側大廣場，
+        舊版圓形疊層與斜交灰石板條已全部移除，不再有兩層地板打架的 Z-fighting。 */}
+    <mesh position={[SENAGA_PLAZA_EAST_PLAIN.x, 0.006, SENAGA_PLAZA_EAST_PLAIN.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.stoneLight} receiveShadow>
+      <planeGeometry args={[SENAGA_PLAZA_EAST_PLAIN.width, SENAGA_PLAZA_EAST_PLAIN.depth]} />
     </mesh>
 
     {SENAGA_PLAZA_PARASOLS.map((prop) => <ParasolTable key={`parasol-${prop.x}-${prop.z}`} {...prop} />)}
     {SENAGA_PLAZA_AVENUE_PARASOLS.map((prop) => <ParasolTable key={`avenue-parasol-${prop.x}-${prop.z}`} {...prop} />)}
-    <SenagaPlazaPaving />
     <SenagaShavedIceStand onSelect={onSelectShavedIce} />
     <SenagaPlazaDecor />
     {SENAGA_PLAZA_BINOCULARS.map((prop) => <CoinBinocular key={`binocular-${prop.x}-${prop.z}`} {...prop} />)}
     {SENAGA_PLAZA_BENCHES.map((prop) => <SeasideBench key={prop.id} {...prop} />)}
-
-    {/* 露台右側的開闊石板步道平原：整片矩形鋪面、深色滾邊與海側藍白矮欄杆 */}
-    <mesh position={[SENAGA_PLAZA_EAST_PLAIN.x, 0.006, SENAGA_PLAZA_EAST_PLAIN.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.stone} receiveShadow>
-      <planeGeometry args={[SENAGA_PLAZA_EAST_PLAIN.width, SENAGA_PLAZA_EAST_PLAIN.depth]} />
-    </mesh>
-    <mesh position={[SENAGA_PLAZA_EAST_PLAIN.x, 0.009, SENAGA_PLAZA_EAST_PLAIN.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.stoneLight} receiveShadow>
-      <planeGeometry args={[SENAGA_PLAZA_EAST_PLAIN.width - 0.7, SENAGA_PLAZA_EAST_PLAIN.depth - 0.7]} />
-    </mesh>
-    {[
-      [0, -SENAGA_PLAZA_EAST_PLAIN.depth / 2, SENAGA_PLAZA_EAST_PLAIN.width, 0.16],
-      [0, SENAGA_PLAZA_EAST_PLAIN.depth / 2, SENAGA_PLAZA_EAST_PLAIN.width, 0.16],
-      [-SENAGA_PLAZA_EAST_PLAIN.width / 2, 0, 0.16, SENAGA_PLAZA_EAST_PLAIN.depth - 0.32],
-      [SENAGA_PLAZA_EAST_PLAIN.width / 2, 0, 0.16, SENAGA_PLAZA_EAST_PLAIN.depth - 0.32],
-    ].map(([offsetX, offsetZ, width, depth], index) => <mesh
-      key={`east-plain-edge-${index}`}
-      position={[SENAGA_PLAZA_EAST_PLAIN.x + offsetX, 0.012, SENAGA_PLAZA_EAST_PLAIN.z + offsetZ]}
-      rotation={[-Math.PI / 2, 0, 0]}
-      material={M.stoneDark}
-      receiveShadow
-    >
-      <planeGeometry args={[width, depth]} />
-    </mesh>)}
 
     <SeasideRailing />
 

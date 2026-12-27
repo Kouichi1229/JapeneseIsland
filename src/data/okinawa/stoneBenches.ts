@@ -17,6 +17,8 @@ export interface OkinawaStoneBenchDef {
   rotation: number;
   width: number;
   seatTop: number;
+  /** true = 沒有椅背的長條石凳（海邊步道、沙灘休憩用）。 */
+  backless?: boolean;
 }
 
 /** 石椅椅面高度：與木長椅相同，角色 `pose="sit"` 直接對齊。 */
@@ -48,6 +50,44 @@ export const TAKETOMI_BEACH_STONE_BENCHES: readonly OkinawaStoneBenchDef[] = [
     rotation: Math.PI,
     width: 1.5,
     seatTop: OKINAWA_STONE_BENCH_SEAT_TOP,
+  },
+  {
+    // 星砂沙洲南側的無椅背長條石凳：面向外海，讓玩沙的旅客可以並肩休息。
+    id: 'taketomi-flat-stone-bench',
+    zoneId: 'taketomi-beach',
+    x: 3.4,
+    z: -35.4,
+    rotation: Math.PI,
+    width: 1.6,
+    seatTop: OKINAWA_STONE_BENCH_SEAT_TOP,
+    backless: true,
+  },
+];
+
+/**
+ * 瀬長島海邊步道的無椅背長條石凳：沿著通往星砂海灘的木棧道兩側擺放，
+ * 座面高度與其他石椅一致，全部註冊進 `benchSpots` 的可坐清冊。
+ */
+export const SENAGA_BOARDWALK_STONE_BENCHES: readonly OkinawaStoneBenchDef[] = [
+  {
+    id: 'senaga-boardwalk-flat-bench-north',
+    zoneId: 'senagajima',
+    x: -9.0,
+    z: -3.0,
+    rotation: Math.PI / 2,
+    width: 1.6,
+    seatTop: OKINAWA_STONE_BENCH_SEAT_TOP,
+    backless: true,
+  },
+  {
+    id: 'senaga-boardwalk-flat-bench-south',
+    zoneId: 'senagajima',
+    x: -9.2,
+    z: -8.0,
+    rotation: Math.PI / 2,
+    width: 1.6,
+    seatTop: OKINAWA_STONE_BENCH_SEAT_TOP,
+    backless: true,
   },
 ];
 

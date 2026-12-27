@@ -109,6 +109,7 @@ function StarSandIslet() {
       z={bench.z - islet.z}
       rotation={bench.rotation}
       width={bench.width}
+      backless={bench.backless}
       y={0.02}
     />)}
 

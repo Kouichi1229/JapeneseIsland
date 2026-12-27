@@ -39,7 +39,7 @@ export const OKINAWA_SHUTTLE_BUS_SIZE = {
 } as const;
 
 /** 站牌上的日文名稱（語言學習內容，中英文介面都保留）。 */
-export const OKINAWA_SHUTTLE_BUS_STOP_LABEL_JA = '瀬長島シャトルバス乗り場';
+export const OKINAWA_SHUTTLE_BUS_STOP_LABEL_JA = 'シャトルバス乗り場';
 /** 發車前的日文車內廣播（語言學習內容）。 */
 export const OKINAWA_SHUTTLE_BUS_BOARDING_JA = 'ドアが閉まります。シートにお掛けください。';
 /** 單程票價（金幣），與ゆいレール一致。 */
@@ -48,9 +48,10 @@ export const OKINAWA_SHUTTLE_BUS_FARE_COINS = 20;
 const SENAGA_STOP: OkinawaShuttleBusStop = {
   mapId: 'senaga-resort',
   park: { x: 8.4, z: 16.4, heading: 0 },
-  door: { x: 6.95, z: 17.3 },
+  door: { x: 6.85, z: 17.3 },
   nearRadius: 2.2,
-  sign: { x: 6.8, z: 18.5, rotation: -Math.PI / 2, postHeight: 2.5 },
+  // 站牌往廣場內陸側移開，與車體至少保留 2m 的人行空間，車頭不再壓在牌面上。
+  sign: { x: 4.9, z: 16.4, rotation: -Math.PI / 2, postHeight: 2.5 },
   road: { x: 8.5, z: 16.4, width: 2.8, depth: 8.2 },
   labelJa: OKINAWA_SHUTTLE_BUS_STOP_LABEL_JA,
 };
@@ -59,9 +60,9 @@ const SENAGA_STOP: OkinawaShuttleBusStop = {
 const NAHA_STOP: OkinawaShuttleBusStop = {
   mapId: 'naha-airport',
   park: { x: -5.0, z: 8.0, heading: 0 },
-  door: { x: -6.45, z: 8.9 },
+  door: { x: -6.55, z: 8.9 },
   nearRadius: 2.2,
-  sign: { x: -6.7, z: 10.2, rotation: Math.PI / 2, postHeight: 2.5 },
+  sign: { x: -8.5, z: 8.0, rotation: Math.PI / 2, postHeight: 2.5 },
   road: { x: -4.9, z: 8.0, width: 2.8, depth: 8.2 },
   labelJa: OKINAWA_SHUTTLE_BUS_STOP_LABEL_JA,
 };
@@ -70,10 +71,10 @@ const NAHA_STOP: OkinawaShuttleBusStop = {
 const MAKISHI_STOP: OkinawaShuttleBusStop = {
   mapId: 'makishi-dori',
   park: { x: -7.0, z: 13.5, heading: 0 },
-  door: { x: -5.55, z: 14.4 },
+  door: { x: -8.55, z: 14.4 },
   nearRadius: 2.2,
-  sign: { x: -5.55, z: 15.8, rotation: Math.PI / 2, postHeight: 2.5 },
-  road: { x: -7.0, z: 13.5, width: 2.8, depth: 4.4 },
+  sign: { x: -10.5, z: 13.5, rotation: Math.PI / 2, postHeight: 2.5 },
+  road: { x: -7.0, z: 13.5, width: 2.8, depth: 6.0 },
   labelJa: OKINAWA_SHUTTLE_BUS_STOP_LABEL_JA,
 };
 
