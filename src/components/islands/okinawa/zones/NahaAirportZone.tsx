@@ -1,12 +1,10 @@
 'use client';
 
 import { AirportLandmark } from '../../../world/scenes/okinawa/landmarks/airport';
-import { YuiRailLandmark } from '../../../world/scenes/okinawa/landmarks/yuiRail';
 import { Hibiscus, PalmTree } from '../okinawaModels';
 import { CustomsBooth, SignBoard } from '../okinawaStreetModels';
 import { NAHA_AIRPORT_PROPS } from '../../../../data/okinawa/worldProps';
 import { OKINAWA_MATS as M } from './okinawaPalette';
-import { RailGuideway } from './okinawaRailGuideway';
 import { Billboard } from './okinawaBillboard';
 
 function BusStop({ x, z }: { x: number; z: number }) {
@@ -55,7 +53,7 @@ function DepartureWing() {
   </group>;
 }
 
-/** 那霸空港＆機場單軌站：入境航廈、出境附屬航廈、高架月台、巴士站與扶桑花叢。 */
+/** 那霸空港：入境航廈、出境附屬航廈、巴士站與扶桑花叢（高架單軌月台由 `rail/` 的車站模組組裝）。 */
 export function NahaAirportZone() {
   const props = NAHA_AIRPORT_PROPS;
   return <group>
@@ -63,13 +61,6 @@ export function NahaAirportZone() {
       <AirportLandmark />
     </group>
     <DepartureWing />
-
-    <group position={[props.monorail.x, 0, props.monorail.z]} rotation={[0, props.monorail.rotation, 0]} scale={props.monorail.scale}>
-      <YuiRailLandmark />
-    </group>
-    {/* 高架導軌：往西接國際通牧志站、往東接首里站（PR B 的列車會跑在這條線上） */}
-    <RailGuideway from={[4.8, 15.2]} to={[16.6, 12.4]} height={3.7} columns={3} />
-    <Billboard text="ゆいレール 那覇空港駅" color="#d93829" width={3.4} height={0.6} position={[14.2, 3.05, 11.2]} />
 
     <CustomsBooth position={[props.customsBooth.x, 0, props.customsBooth.z]} />
     <BusStop x={props.busStop.x} z={props.busStop.z} />

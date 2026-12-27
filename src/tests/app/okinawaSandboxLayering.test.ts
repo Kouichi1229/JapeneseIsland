@@ -60,6 +60,33 @@ const OKINAWA_ZONE_MODULES = [
 
 const EMOJI_PATTERN = /[\u{1F300}-\u{1FAFF}\u{1F900}-\u{1F9FF}\u{2600}-\u{26FF}]/u;
 
+/** PR B：ゆいレール 沖繩都市單軌電車真實搭乘系統。 */
+const OKINAWA_RAIL_FILES = [
+  'src/data/okinawa/railStations.ts',
+  'src/features/okinawa/engine/okinawaYuiRailLayout.ts',
+  'src/features/okinawa/engine/okinawaYuiRailPath.ts',
+  'src/features/okinawa/engine/okinawaYuiRailPlatform.ts',
+  'src/features/okinawa/engine/okinawaYuiRailRide.ts',
+  'src/features/okinawa/hooks/useOkinawaYuiRail.ts',
+  'src/components/islands/okinawa/rail/okinawaRailCopy.ts',
+  'src/components/islands/okinawa/rail/okinawaRailIcons.tsx',
+  'src/components/islands/okinawa/rail/OkinawaRailGuideway.tsx',
+  'src/components/islands/okinawa/rail/OkinawaRailStation.tsx',
+  'src/components/islands/okinawa/rail/OkinawaRailSystem.tsx',
+  'src/components/islands/okinawa/rail/OkinawaRailRideTrain.tsx',
+  'src/components/islands/okinawa/rail/OkinawaYuiRailTrain.tsx',
+  'src/components/islands/okinawa/rail/OkinawaRailMapPanel.tsx',
+  'src/components/islands/okinawa/rail/OkinawaRailRideOverlay.tsx',
+  'src/tests/okinawa/okinawaYuiRail.test.ts',
+];
+
+const OKINAWA_RAIL_ENGINE = [
+  'src/features/okinawa/engine/okinawaYuiRailLayout.ts',
+  'src/features/okinawa/engine/okinawaYuiRailPath.ts',
+  'src/features/okinawa/engine/okinawaYuiRailPlatform.ts',
+  'src/features/okinawa/engine/okinawaYuiRailRide.ts',
+];
+
 describe('沖繩五大觀光沙盒島分層守則', () => {
   it('本次修改與新增的檔案（含三個資料夾）全部在 400 行以內', () => {
     const dirFiles = OKINAWA_SANDBOX_DIRS.flatMap((dir) => walk(join(ROOT, dir))
@@ -111,6 +138,55 @@ describe('沖繩五大觀光沙盒島分層守則', () => {
       .filter((path) => path.startsWith('src/components/'))
       .filter((path) => /localStorage/.test(stripComments(readFileSync(join(ROOT, path), 'utf8'))));
     assert.deepEqual(offenders, []);
+  });
+
+  it('PR B 的ゆいレール 檔案（含 rail 資料夾）全部在 400 行以內', () => {
+    const dirFiles = walk(join(ROOT, 'src/components/islands/okinawa/rail'))
+      .filter((path) => /\.(ts|tsx)$/.test(path))
+      .map((path) => relative(ROOT, path));
+    const over = [...new Set([...OKINAWA_RAIL_FILES, ...dirFiles])]
+      .map((path) => ({ path, lines: lineCount(path) }))
+      .filter((entry) => entry.lines > 400);
+    assert.deepEqual(over, []);
+  });
+
+  it('軌道插值、月台高度與乘車狀態機留在 features/okinawa/engine，不引入 three／React', () => {
+    for (const path of OKINAWA_RAIL_ENGINE) {
+      const code = stripComments(readFileSync(join(ROOT, path), 'utf8'));
+      assert.equal(/from\s+['"]three['"]|from\s+['"]react['"]|@react-three|localStorage/.test(code), false, `${path} 引入了禁止依賴`);
+    }
+    const platform = stripComments(readFileSync(join(ROOT, OKINAWA_RAIL_ENGINE[2]), 'utf8'));
+    assert.ok(/railStationLandingPoint/.test(platform), '月台安全落地座標必須由引擎計算');
+    const ride = stripComments(readFileSync(join(ROOT, OKINAWA_RAIL_ENGINE[3]), 'utf8'));
+    assert.ok(/advanceRailRide/.test(ride) && /railRideTrainTransform/.test(ride), '乘車狀態機必須提供推進與列車座標');
+  });
+
+  it('ゆいレール 的 UI 按鈕使用原創 SVG 圖標，且元件不直接呼叫 localStorage', () => {
+    const icons = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/rail/okinawaRailIcons.tsx'), 'utf8'));
+    assert.ok(/<svg/.test(icons), '圖標必須是原創 SVG');
+    for (const path of [
+      'src/components/islands/okinawa/rail/OkinawaRailMapPanel.tsx',
+      'src/components/islands/okinawa/rail/OkinawaRailRideOverlay.tsx',
+    ]) {
+      const code = stripComments(readFileSync(join(ROOT, path), 'utf8'));
+      assert.ok(/okinawaRailIcons/.test(code), `${path} 必須使用共用 SVG 圖標`);
+      assert.equal(EMOJI_PATTERN.test(code), false, `${path} 不可使用 emoji 當按鈕圖標`);
+    }
+    const offenders = OKINAWA_RAIL_FILES
+      .filter((path) => path.startsWith('src/components/'))
+      .filter((path) => /localStorage/.test(stripComments(readFileSync(join(ROOT, path), 'utf8'))));
+    assert.deepEqual(offenders, []);
+  });
+
+  it('場景組裝ゆいレール，頁面用引擎落點傳送玩家、演出不與村民對話彈窗衝突', () => {
+    const scene = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/OkinawaStreetScene.tsx'), 'utf8'));
+    assert.ok(/OkinawaRailSystem/.test(scene), '場景必須組裝ゆいレール');
+    assert.ok(/railRide/.test(scene) && /onNearRailChange/.test(scene));
+    const page = stripComments(readFileSync(join(ROOT, 'src/components/islands/okinawa/OkinawaIslandPage.tsx'), 'utf8'));
+    assert.ok(/useOkinawaYuiRail/.test(page), '頁面必須使用乘車 hook');
+    assert.ok(/railStationLandingPoint/.test(page), '到站落點必須來自引擎');
+    assert.ok(/setActiveLevelId\(null\)/.test(page), '上車前必須關閉村民對話彈窗');
+    assert.ok(/OkinawaRailRideOverlay/.test(page) && /OkinawaRailMapPanel/.test(page));
   });
 
   it('觀光導覽雷達的傳送點由共用引擎計算驗證', () => {

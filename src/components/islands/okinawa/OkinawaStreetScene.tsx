@@ -20,6 +20,9 @@ import PlayerRig, { type OkinawaTeleportRequest } from './okinawaPlayerRig';
 import { ShisaGatePair } from '../../world/scenes/okinawa/ShisaGate';
 import { SHISA_FACE_FORWARD_Y } from '../../../features/okinawa/engine/shisaFacing';
 import { okinawaHeightAt } from '../../../features/okinawa/engine/okinawaWalkSurface';
+import type { OkinawaRailRideRequest } from '../../../features/okinawa/hooks/useOkinawaYuiRail';
+import type { OkinawaRailStationId } from '../../../data/okinawa/railStations';
+import { OkinawaRailSystem } from './rail/OkinawaRailSystem';
 import { nearestOkinawaZone } from '../../../features/okinawa/engine/okinawaWorldLayout';
 import { getOkinawaCopy } from './okinawaCopy';
 import IslandCanvas from '../../world/shared/IslandCanvas';
@@ -95,6 +98,9 @@ export default function OkinawaStreetScene({
   focusRequest,
   teleportRequest,
   locale,
+  railRide,
+  railParkedStation,
+  onNearRailChange,
   paused = false,
 }: {
   appearance: CharacterAppearance;
@@ -105,6 +111,12 @@ export default function OkinawaStreetScene({
   focusRequest: { id: OkinawaLevelId; nonce: number } | null;
   teleportRequest: OkinawaTeleportRequest;
   locale: ActiveLocale;
+  /** ゆいレール乘車演出請求；有值時列車開始行駛、角色收進車廂。 */
+  railRide: OkinawaRailRideRequest | null;
+  /** 列車目前停靠的車站。 */
+  railParkedStation: OkinawaRailStationId;
+  /** 站上月台靠近車門時回報車站。 */
+  onNearRailChange: (stationId: string | null) => void;
   /** 獎勵彈窗開啟時凍結街景迴圈，避免同頁第二顆 Canvas 一起燒 GPU。 */
   paused?: boolean;
 }) {
@@ -131,6 +143,7 @@ export default function OkinawaStreetScene({
     <FloatingBase radius={23.6} />
     <OkinawaWorldGround />
     <OkinawaZones />
+    <OkinawaRailSystem ride={railRide} parked={railParkedStation} />
 
     {/* 學習沙盒入口：僅此一對門柱石獅子鎮守，左閉口「吽」招福、右張口「阿」驅邪。
         門墩維持 rotation 0，兩尊石獅子的臉、眼與張口／閉口表情正面朝向步道與玩家。 */}
@@ -146,6 +159,8 @@ export default function OkinawaStreetScene({
       onNearChange={onNearChange}
       focusRequest={focusRequest}
       teleportRequest={teleportRequest}
+      onNearRailChange={onNearRailChange}
+      rideActive={Boolean(railRide)}
     />
   </IslandCanvas>;
 }

@@ -1,11 +1,9 @@
 'use client';
 
-import { YuiRailLandmark } from '../../../world/scenes/okinawa/landmarks/yuiRail';
 import { Hibiscus, PalmTree, SouvenirStall, SobaStand, VendingMachine } from '../okinawaModels';
 import { SignBoard, UtilityPole, Wire } from '../okinawaStreetModels';
 import { KOKUSAI_DORI_PROPS } from '../../../../data/okinawa/worldProps';
 import { OKINAWA_MATS as M } from './okinawaPalette';
-import { RailGuideway } from './okinawaRailGuideway';
 import { Billboard } from './okinawaBillboard';
 
 function KokusaiArch({ x, z, width, height }: { x: number; z: number; width: number; height: number }) {
@@ -59,7 +57,7 @@ function Konbini({ x, z, rotation }: { x: number; z: number; rotation: number })
   </group>;
 }
 
-/** 國際通＆牧志公設市場：牌樓、麵屋台、伴手禮店、便利商店、販賣機與牧志站月台。 */
+/** 國際通＆牧志公設市場：牌樓、麵屋台、伴手禮店、便利商店與販賣機（牧志站月台由 `rail/` 組裝）。 */
 export function KokusaiDoriZone() {
   const props = KOKUSAI_DORI_PROPS;
   return <group>
@@ -90,12 +88,6 @@ export function KokusaiDoriZone() {
     {props.utilityPoles.map(({ x, z }) => <UtilityPole key={`pole-${x}`} position={[x, 0, z]} />)}
     <Wire from={[props.utilityPoles[0].x, 3.8, props.utilityPoles[0].z]} to={[props.utilityPoles[1].x, 3.8, props.utilityPoles[1].z]} sag={0.9} />
     <Wire from={[props.utilityPoles[0].x, 3.5, props.utilityPoles[0].z]} to={[props.utilityPoles[1].x, 3.5, props.utilityPoles[1].z]} sag={0.7} />
-
-    <group position={[props.makishiStation.x, 0, props.makishiStation.z]} rotation={[0, props.makishiStation.rotation, 0]} scale={props.makishiStation.scale}>
-      <YuiRailLandmark />
-    </group>
-    <RailGuideway from={[-9.0, 10.4]} to={[5.4, 9.4]} height={3.7} columns={2} />
-    <Billboard text="牧志駅 まきしえき" color="#d93829" width={2.4} height={0.5} position={[props.makishiStation.x, 3.0, props.makishiStation.z - 1.3]} rotation={Math.PI} />
 
     {props.palms.map(({ x, z }) => <PalmTree key={`kokusai-palm-${x}`} position={[x, 0, z]} scale={1.0} />)}
     {props.hibiscus.map(({ x, z }) => <Hibiscus key={`kokusai-hibiscus-${x}`} position={[x, 0, z]} scale={0.95} />)}

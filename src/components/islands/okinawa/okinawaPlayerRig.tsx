@@ -21,6 +21,9 @@ import {
   okinawaCameraYawBehind,
 } from '../../../features/okinawa/engine/okinawaFollowCamera';
 import { okinawaNpcTeleport } from '../../../features/okinawa/engine/okinawaRadarTargets';
+import { railStationDoorPoint } from '../../../features/okinawa/engine/okinawaYuiRailPlatform';
+import { OKINAWA_RAIL_PLATFORM_Y } from '../../../features/okinawa/engine/okinawaYuiRailLayout';
+import { OKINAWA_RAIL_STATIONS } from '../../../data/okinawa/railStations';
 import { findNearest, type WalkTarget } from '../../../features/world/engine/walkSurface';
 import type { CharacterAppearance } from '../../../types';
 
@@ -35,6 +38,14 @@ const NEAR_TARGETS: WalkTarget[] = OKINAWA_LEVELS
 
 export type OkinawaTeleportRequest = { x: number; z: number; yaw: number; nonce: number } | null;
 
+/** 三座單軌車站的乘車感應圈：站在月台踏面上靠近車門／售票機才會亮起提示。 */
+const RAIL_PROMPT_TARGETS: WalkTarget[] = OKINAWA_RAIL_STATIONS.map((station) => ({
+  id: station.id,
+  x: railStationDoorPoint(station.id).x,
+  z: railStationDoorPoint(station.id).z,
+  radius: 2.6,
+}));
+
 export default function PlayerRig({
   appearance,
   handProp,
@@ -42,6 +53,8 @@ export default function PlayerRig({
   onNearChange,
   focusRequest,
   teleportRequest,
+  onNearRailChange,
+  rideActive,
 }: {
   appearance: CharacterAppearance;
   handProp: OkinawaHandPropId | null;
@@ -51,6 +64,10 @@ export default function PlayerRig({
   focusRequest: { id: OkinawaLevelId; nonce: number } | null;
   /** 導覽雷達的快捷傳送（景點或村民）。 */
   teleportRequest: OkinawaTeleportRequest;
+  /** 站上月台且靠近車門／售票機時回報車站 ID。 */
+  onNearRailChange: (stationId: string | null) => void;
+  /** ゆいレール行駛演出期間：角色收進車廂、交出相機控制權。 */
+  rideActive: boolean;
 }) {
   const group = useRef<THREE.Group>(null);
   const stateRef = useRef({ moving: false });
@@ -62,6 +79,7 @@ export default function PlayerRig({
   const snapCamera = useRef(true);
   const keys = useRef<Record<string, boolean>>({});
   const nearestRef = useRef<string | null>(null);
+  const nearestRailRef = useRef<string | null>(null);
   const desiredCamera = useRef(new THREE.Vector3());
   const { camera, gl } = useThree();
 
@@ -159,6 +177,20 @@ export default function PlayerRig({
   }, [gl]);
 
   useFrame((_, delta) => {
+    if (rideActive) {
+      if (group.current && group.current.visible) group.current.visible = false;
+      if (nearestRef.current !== null) {
+        nearestRef.current = null;
+        onNearChange(null);
+      }
+      if (nearestRailRef.current !== null) {
+        nearestRailRef.current = null;
+        onNearRailChange(null);
+      }
+      return;
+    }
+    if (group.current && !group.current.visible) group.current.visible = true;
+
     const cameraOffset = okinawaCameraOffset(cameraYaw.current);
     const forwardX = -cameraOffset.x;
     const forwardZ = -cameraOffset.z;
@@ -235,6 +267,14 @@ export default function PlayerRig({
     if (nearest !== nearestRef.current) {
       nearestRef.current = nearest;
       onNearChange(nearest);
+    }
+
+    // 單軌月台：只有站在 2m 高的月台踏面上才算，地面上的行人不會誤觸。
+    const onPlatform = groundY >= OKINAWA_RAIL_PLATFORM_Y - 0.02;
+    const nearestRail = onPlatform ? findNearest(position.current, RAIL_PROMPT_TARGETS)?.id ?? null : null;
+    if (nearestRail !== nearestRailRef.current) {
+      nearestRailRef.current = nearestRail;
+      onNearRailChange(nearestRail);
     }
   });
 

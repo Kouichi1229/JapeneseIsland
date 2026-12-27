@@ -2,14 +2,12 @@
 
 import { MinshukuLandmark } from '../../../world/scenes/okinawa/landmarks/minshuku';
 import { TsuboyaWorkshopLandmark } from '../../../world/scenes/okinawa/landmarks/tsuboya';
-import { YuiRailLandmark } from '../../../world/scenes/okinawa/landmarks/yuiRail';
 import { Hibiscus, PalmTree, CoralWall } from '../okinawaModels';
 import { SignBoard } from '../okinawaStreetModels';
 import { SHURI_STREET_PROPS } from '../../../../data/okinawa/worldProps';
 import { OKINAWA_SHURI_HILL, shuriHillHeightAt } from '../../../../features/okinawa/engine/okinawaWalkSurface';
 import { OKINAWA_SHURI_SLOPE_STEPS } from '../../../../features/okinawa/engine/okinawaWorldLayout';
 import { OKINAWA_MATS as M } from './okinawaPalette';
-import { RailGuideway } from './okinawaRailGuideway';
 import { Billboard } from './okinawaBillboard';
 
 const HILL_WIDTH = OKINAWA_SHURI_HILL.maxX - OKINAWA_SHURI_HILL.minX;
@@ -52,7 +50,7 @@ function StoneSlope({ startZ, endZ, direction }: { startZ: number; endZ: number;
   </group>;
 }
 
-/** 首里古街＆壺屋陶藝巷：石疊緩坡、赤瓦古民家民宿、陶器展示架與首里站月台。 */
+/** 首里古街＆壺屋陶藝巷：石疊緩坡、赤瓦古民家民宿與陶器展示架（首里站月台由 `rail/` 組裝）。 */
 export function ShuriStreetZone() {
   const props = SHURI_STREET_PROPS;
   const hill = OKINAWA_SHURI_HILL;
@@ -95,12 +93,6 @@ export function ShuriStreetZone() {
     <group position={[props.tsuboya.x, 0, props.tsuboya.z]} rotation={[0, props.tsuboya.rotation, 0]} scale={props.tsuboya.scale}>
       <TsuboyaWorkshopLandmark />
     </group>
-
-    <group position={[props.station.x, 0, props.station.z]} rotation={[0, props.station.rotation, 0]} scale={props.station.scale}>
-      <YuiRailLandmark />
-    </group>
-    <RailGuideway from={[8.4, -13.4]} to={[16.8, -13.4]} height={3.7} columns={2} />
-    <Billboard text="首里駅 しゅりえき" color="#d93829" width={2.2} height={0.46} position={[props.station.x, 3.0, props.station.z - 1.2]} rotation={Math.PI} />
 
     {props.palms.map(({ x, z }) => <PalmTree key={`shuri-palm-${x}`} position={[x, shuriHillHeightAt(x, z), z]} scale={0.95} />)}
     {props.hibiscus.map(({ x, z }) => <Hibiscus key={`shuri-hibiscus-${x}`} position={[x, shuriHillHeightAt(x, z), z]} scale={0.9} />)}
