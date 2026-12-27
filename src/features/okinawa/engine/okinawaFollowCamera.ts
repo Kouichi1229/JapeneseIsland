@@ -47,10 +47,11 @@ export function okinawaCameraClearDistance(
   dirX: number,
   dirZ: number,
   distance: number,
+  blocked: (x: number, z: number, radius: number) => boolean = isOkinawaBlocked,
 ): number {
   const step = 0.45;
   for (let travelled = 1.1; travelled <= distance; travelled += step) {
-    if (isOkinawaBlocked(targetX + dirX * travelled, targetZ + dirZ * travelled, 0.45)) {
+    if (blocked(targetX + dirX * travelled, targetZ + dirZ * travelled, 0.45)) {
       return Math.max(1.1, travelled - step);
     }
   }

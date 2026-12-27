@@ -4,7 +4,7 @@
  * 慢步老奶奶的專屬 3D 幾何外觀（`OkinawaGrandmaMesh`）。
  *
  * 不使用年輕島民的預設模型：整體 0.88 倍身高、上半身前傾 20°、
- * 銀白髮髻、琉球藍開襟上衣、深色長裙、右手拐杖、左手發亮手機，
+ * 銀白髮髻、琉球藍開襟上衣、深色長裙、右手拐杖、左手捧著微光手機，
  * 臉部以動態 Canvas 貼圖畫出彎月眯眼與皺紋。沿 Zone 2 步道以 0.35x 速度散步。
  */
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
@@ -12,7 +12,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { okinawaGrandmaPatrolPoint } from '../../../../features/okinawa/engine/okinawaGrandmaPatrol';
 import { okinawaHeightAt } from '../../../../features/okinawa/engine/okinawaWalkSurface';
-import { createGrandmaFaceTexture, createPokagoScreenTexture } from './grandmaTextures';
+import { createGrandmaFaceTexture, createPhoneScreenTexture } from './grandmaTextures';
 
 export function OkinawaGrandmaMesh({ near = false, bubble }: { near?: boolean; bubble?: ReactNode }) {
   const group = useRef<THREE.Group>(null);
@@ -21,7 +21,7 @@ export function OkinawaGrandmaMesh({ near = false, bubble }: { near?: boolean; b
   const lookUp = useRef(0);
 
   const faceTexture = useMemo(() => createGrandmaFaceTexture(), []);
-  const screenTexture = useMemo(() => createPokagoScreenTexture(), []);
+  const screenTexture = useMemo(() => createPhoneScreenTexture(), []);
   const materials = useMemo(() => ({
     skin: new THREE.MeshStandardMaterial({ color: '#f2d5c0', roughness: 0.92 }),
     hair: new THREE.MeshStandardMaterial({ color: '#E5E7EB', roughness: 0.8 }),

@@ -9,7 +9,7 @@ import {
   CasualCloseIcon,
   CasualLockIcon,
   GrandmaCaneIcon,
-  PokagoBallIcon,
+  PhoneGlowIcon,
 } from './okinawaCasualIcons';
 
 /** 護照／成就小卡：查看已解鎖的沖繩隱藏稱號。 */
@@ -58,7 +58,7 @@ export default function OkinawaAchievementsCard({
               {locale === 'en' ? achievement.nameEn : achievement.nameZh}
             </p>
             <p className="font-jp mt-0.5 flex items-center gap-1 text-[10px] font-bold text-[#8a6a2a]" lang="ja">
-              <PokagoBallIcon size={10} /> {achievement.nameJa}
+              <PhoneGlowIcon size={10} /> {achievement.nameJa}
             </p>
             <p className="mt-1 text-[10.5px] leading-relaxed text-[#6b5236]">
               {locale === 'en' ? achievement.descriptionEn : achievement.descriptionZh}

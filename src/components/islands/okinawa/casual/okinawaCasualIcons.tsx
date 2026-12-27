@@ -31,13 +31,13 @@ export function CasualCloseIcon({ size = 15 }: { size?: number }) {
   </svg>;
 }
 
-/** 《ポカポカGO》精靈球：上紅下白、中央圓鈕。 */
-export function PokagoBallIcon({ size = 18 }: { size?: number }) {
+/** 老奶奶發亮的手機：圓角螢幕與柔和光暈，不使用任何精靈球圖案。 */
+export function PhoneGlowIcon({ size = 18 }: { size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <circle cx="12" cy="12" r="8.6" stroke="currentColor" strokeWidth="1.7" />
-    <path d="M3.4 12h5.1M15.5 12h5.1" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-    <path d="M12 3.4a8.6 8.6 0 0 0 0 17.2Z" fill="currentColor" opacity="0.25" />
-    <circle cx="12" cy="12" r="2.5" stroke="currentColor" strokeWidth="1.7" />
+    <rect x="7" y="2.6" width="10" height="18.8" rx="2.4" stroke="currentColor" strokeWidth="1.7" />
+    <rect x="9.1" y="5.4" width="5.8" height="10.4" rx="1" fill="currentColor" opacity="0.22" />
+    <path d="M11.9 5.9v3.1M11.9 10.2v1.4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    <path d="M19.6 5.2c1.1.9 1.1 4 0 4.9M4.4 5.2c-1.1.9-1.1 4 0 4.9" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.65" />
   </svg>;
 }
 

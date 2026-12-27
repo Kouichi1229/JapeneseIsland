@@ -3,7 +3,7 @@
 /**
  * 慢步老奶奶的兩張動態 Canvas 貼圖：
  * 1. 透明背景的臉部貼圖（彎月慈祥眯眼、魚尾紋、法令紋與腮紅）。
- * 2. 手機螢幕的《ポカポカGO》精靈球畫面。
+ * 2. 手機螢幕的柔和淺藍綠微光（不畫任何精靈球或商標圖案）。
  *
  * 貼圖在元件卸載時由呼叫端 dispose；這裡只負責繪製。
  */
@@ -115,56 +115,34 @@ export function createGrandmaFaceTexture(): THREE.CanvasTexture {
   return finish(canvas);
 }
 
-export function createPokagoScreenTexture(): THREE.CanvasTexture {
+export function createPhoneScreenTexture(): THREE.CanvasTexture {
   const { canvas, context: ctx } = createCanvas(128, 192);
   const panel = ctx.createLinearGradient(0, 0, 0, 192);
-  panel.addColorStop(0, '#fff7dd');
-  panel.addColorStop(1, '#ffe2a8');
+  panel.addColorStop(0, '#e3fbf7');
+  panel.addColorStop(0.55, '#b8efe9');
+  panel.addColorStop(1, '#8fdcd7');
   ctx.fillStyle = panel;
   ctx.fillRect(0, 0, 128, 192);
 
-  // 精靈球
-  const cx = 64;
-  const cy = 82;
-  const radius = 38;
-  ctx.fillStyle = '#e0453a';
+  // 螢幕中央的柔光，只暗示「螢幕亮著」，不畫任何球體或標誌。
+  const glow = ctx.createRadialGradient(64, 92, 6, 64, 92, 78);
+  glow.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+  glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = glow;
   ctx.beginPath();
-  ctx.arc(cx, cy, radius, Math.PI, 0);
+  ctx.arc(64, 92, 78, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#fdfdfb';
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, Math.PI);
-  ctx.fill();
-  ctx.strokeStyle = '#2c2a33';
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(cx - radius, cy);
-  ctx.lineTo(cx + radius, cy);
-  ctx.stroke();
-  ctx.fillStyle = '#fdfdfb';
-  ctx.beginPath();
-  ctx.arc(cx, cy, 12, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
 
-  // 太陽光芒與驚嘆號，暗示「抓到新精靈」
-  ctx.strokeStyle = '#e79a2c';
-  ctx.lineWidth = 4;
-  ctx.lineCap = 'round';
-  for (let index = 0; index < 8; index += 1) {
-    const angle = (index / 8) * Math.PI * 2;
+  // 淡淡的介面分區與通知點，看起來像普通的通訊 App。
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+  ctx.fillRect(18, 26, 92, 26);
+  ctx.fillRect(18, 62, 70, 10);
+  ctx.fillRect(18, 80, 84, 10);
+  ctx.fillStyle = 'rgba(120, 205, 198, 0.9)';
+  for (let index = 0; index < 3; index += 1) {
     ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(angle) * 52, cy - 6 + Math.sin(angle) * 52);
-    ctx.lineTo(cx + Math.cos(angle) * 62, cy - 6 + Math.sin(angle) * 62);
-    ctx.stroke();
+    ctx.arc(28 + index * 22, 154, 6, 0, Math.PI * 2);
+    ctx.fill();
   }
-  ctx.fillStyle = '#6b4a2a';
-  ctx.font = 'bold 22px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('ポカGO', 64, 164);
-
   return finish(canvas);
 }

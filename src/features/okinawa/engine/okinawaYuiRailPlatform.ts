@@ -79,10 +79,17 @@ export function railStationWorldPoint(
   };
 }
 
-/** 階梯在本地座標的 `v` 範圍（置中於月台寬度）。 */
+/** 階梯兩側護欄的半寬；可站立區往內縮，角色不會貼著扶手穿模。 */
+export const OKINAWA_RAIL_STAIR_RAIL_MARGIN = 0.09;
+/** 站名牌與長椅在月台本地座標的位置（3D 與碰撞箱共用）。 */
+export const OKINAWA_RAIL_SIGN_GATE_OFFSET = 1.35;
+export const OKINAWA_RAIL_SIGN_POST_SPREAD = 0.85;
+
+/** 階梯在本地座標的 `v` 範圍（置中於月台寬度，兩側各留護欄寬度）。 */
 function stairBand(station: OkinawaRailStation): { min: number; max: number } {
   const center = station.platformInset + station.platformWidth / 2;
-  return { min: center - station.stairWidth / 2, max: center + station.stairWidth / 2 };
+  const half = station.stairWidth / 2 - OKINAWA_RAIL_STAIR_RAIL_MARGIN;
+  return { min: center - half, max: center + half };
 }
 
 /** 是否落在月台踏面上。 */
@@ -202,3 +209,59 @@ export function railStationDoorPoint(stationId: OkinawaRailStationId): OkinawaRa
   const point = railStationWorldPoint(frame, 0, v);
   return { ...point, yaw: Math.atan2(-frame.normalX, -frame.normalZ) };
 }
+
+/** 月台上實體設施的本地座標：售票機、長椅與站名牌柱。 */
+export function railStationFixtureLocal(stationId: OkinawaRailStationId): {
+  ticket: { u: number; v: number };
+  bench: { u: number; v: number; halfU: number; halfV: number };
+  signGateU: number;
+  signPostSpread: number;
+} {
+  const { station } = FRAMES[stationId];
+  const halfLength = station.platformLength / 2;
+  return {
+    ticket: {
+      u: station.stairEnd * (halfLength - 0.5),
+      v: station.platformInset + station.platformWidth - 0.32,
+    },
+    bench: {
+      u: -station.stairEnd * (halfLength - 0.75),
+      v: station.platformInset + station.platformWidth - 0.25,
+      halfU: 0.52,
+      halfV: 0.18,
+    },
+    signGateU: station.stairEnd * (halfLength + OKINAWA_RAIL_STAIR_RUN + OKINAWA_RAIL_SIGN_GATE_OFFSET),
+    signPostSpread: OKINAWA_RAIL_SIGN_POST_SPREAD,
+  };
+}
+
+/** 月台長椅與站名牌柱是旋轉過的本地矩形，直接用月台本地座標判定，避免 AABB 誤擋通道。 */
+function insideLocalRect(
+  local: { u: number; v: number },
+  rect: { u: number; v: number; halfU: number; halfV: number },
+  radius: number,
+): boolean {
+  return Math.abs(local.u - rect.u) < rect.halfU + radius
+    && Math.abs(local.v - rect.v) < rect.halfV + radius;
+}
+
+/** 月台上的實體設施碰撞：長椅與兩根站名牌柱；門柱中間仍可通行。 */
+export function isRailStationFixtureBlocked(
+  stationId: OkinawaRailStationId,
+  x: number,
+  z: number,
+  radius = 0.32,
+): boolean {
+  const frame = FRAMES[stationId];
+  const fixture = railStationFixtureLocal(stationId);
+  const centerV = frame.station.platformInset + frame.station.platformWidth / 2;
+  const local = railStationLocalPoint(frame, x, z);
+  if (insideLocalRect(local, fixture.bench, radius)) return true;
+  return [-1, 1].some((side) => insideLocalRect(local, {
+    u: fixture.signGateU,
+    v: centerV + side * fixture.signPostSpread,
+    halfU: 0.09,
+    halfV: 0.09,
+  }, radius));
+}
+

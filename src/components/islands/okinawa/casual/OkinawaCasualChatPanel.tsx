@@ -10,7 +10,7 @@ import { nextCasualChatIndex } from '../../../../features/okinawa/travelChats/ca
 import OkinawaCasualChatCard from './OkinawaCasualChatCard';
 import OkinawaGrandmaTalk from './OkinawaGrandmaTalk';
 import { getOkinawaCasualCopy } from './okinawaCasualCopy';
-import { PokagoBallIcon } from './okinawaCasualIcons';
+import { PhoneGlowIcon } from './okinawaCasualIcons';
 
 /**
  * 自由對話的唯一面板入口：
@@ -42,7 +42,7 @@ export default function OkinawaCasualChatPanel({
   const line = npc.lines[index] ?? npc.lines[0];
   const headerBadge = npc.kind === 'grandma'
     ? <p className="mt-1 inline-flex items-center gap-1 rounded-full border border-[#e7b859] bg-[#fff3cf] px-2 py-0.5 text-[9.5px] font-black text-[#8a5a12]">
-      <PokagoBallIcon size={11} />
+      <PhoneGlowIcon size={11} />
       {locale === 'en' ? OKINAWA_GRANDMA_ENCOUNTER.achievement.nameEn : OKINAWA_GRANDMA_ENCOUNTER.achievement.nameZh}
     </p>
     : undefined;

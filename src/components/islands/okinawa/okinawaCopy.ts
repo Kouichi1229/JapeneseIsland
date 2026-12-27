@@ -44,6 +44,7 @@ export interface OkinawaCopy {
     button: string;
     title: string;
     subtitle: string;
+    maps: string;
     zones: string;
     levels: string;
     teleport: string;
@@ -155,6 +156,7 @@ const zh: OkinawaCopy = {
     button: '導覽雷達',
     title: '沖繩觀光導覽雷達',
     subtitle: '點擊觀光區或任務 NPC，就能安全傳送到景點前方的開闊空地。',
+    maps: '分區地圖（跨圖快速傳送）',
     zones: '五大觀光區',
     levels: '八個主線任務',
     teleport: '傳送',
@@ -165,7 +167,7 @@ const zh: OkinawaCopy = {
   hud: {
     near: '靠近了',
     pressTalk: '按「開始跟讀」和村民練習',
-    moveHint: 'WASD／方向鍵移動，或拖曳左側搖桿',
+    moveHint: '點擊地面移動，拖曳旋轉視角（WASD／搖桿也可）',
     voiceCredit: 'VOICEVOX:雀松朱司',
     loading: '紅瓦街景載入中…',
   },
@@ -266,6 +268,7 @@ const en: OkinawaCopy = {
     button: 'Guide radar',
     title: 'Okinawa sightseeing guide radar',
     subtitle: 'Tap a sightseeing zone or a main-quest NPC to warp safely to the open ground in front of it.',
+    maps: 'Scene maps (cross-map warp)',
     zones: 'Five sightseeing zones',
     levels: 'Eight main quests',
     teleport: 'Warp',
@@ -276,7 +279,7 @@ const en: OkinawaCopy = {
   hud: {
     near: 'Nearby',
     pressTalk: 'Press “Start follow-along” to practise with the villager',
-    moveHint: 'Move with WASD / arrow keys, or drag the joystick',
+    moveHint: 'Click the ground to move, drag to orbit (WASD / joystick also work)',
     voiceCredit: 'VOICEVOX:雀松朱司',
     loading: 'Loading the red-tile street…',
   },

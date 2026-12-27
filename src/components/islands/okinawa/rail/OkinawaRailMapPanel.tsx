@@ -10,7 +10,7 @@ import {
 } from '../../../../data/okinawa/railStations';
 import type { ActiveLocale } from '../../../../i18n/types';
 import { getOkinawaRailCopy } from './okinawaRailCopy';
-import { MonorailIcon, RailCloseIcon, RailStationDot, TicketIcon } from './okinawaRailIcons';
+import { BusIcon, MonorailIcon, RailCloseIcon, RailStationDot, TicketIcon } from './okinawaRailIcons';
 
 /**
  * 「ゆいレール 沖繩都市單軌電車路線圖」彈窗。
@@ -22,11 +22,14 @@ export default function OkinawaRailMapPanel({
   locale,
   current,
   onBuy,
+  onShuttle,
   onClose,
 }: {
   locale: ActiveLocale;
   current: OkinawaRailStationId;
   onBuy: (to: OkinawaRailStationId) => void;
+  /** 牧志／首里站可轉乘接駁巴士前往瀬長島度假區地圖；其他站不提供。 */
+  onShuttle?: () => void;
   onClose: () => void;
 }) {
   const copy = getOkinawaRailCopy(locale);
@@ -91,6 +94,19 @@ export default function OkinawaRailMapPanel({
         <p className="mt-1 text-[11px] leading-snug text-[#6b5844]">{selected.phraseZh}</p>
         <button type="button" className="okinawa-rail-buy" onClick={() => onBuy(selected.id)}>
           <TicketIcon size={15} /> {copy.buy}
+        </button>
+      </div>}
+
+      {onShuttle && <div className="okinawa-rail-shuttle">
+        <div className="flex items-start gap-2">
+          <span className="mt-0.5 text-[#2f9fb5]"><BusIcon size={18} /></span>
+          <div className="min-w-0 flex-1">
+            <p className="font-jp text-[12px] font-black text-[#3d2b1f]" lang="ja">{copy.shuttleTitle}</p>
+            <p className="mt-0.5 text-[11px] leading-snug text-[#6b5844]">{copy.shuttleBody}</p>
+          </div>
+        </div>
+        <button type="button" className="okinawa-rail-buy is-shuttle mt-2" onClick={onShuttle}>
+          <BusIcon size={15} /> {copy.shuttleCta}
         </button>
       </div>}
     </div>

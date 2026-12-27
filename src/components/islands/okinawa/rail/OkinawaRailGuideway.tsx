@@ -10,6 +10,10 @@ import {
   OKINAWA_RAIL_PATH,
   railBeamHeightAt,
 } from '../../../../features/okinawa/engine/okinawaYuiRailPath';
+import {
+  isPointInOkinawaSceneMap,
+  type OkinawaSceneMapId,
+} from '../../../../features/okinawa/engine/okinawaSceneMaps';
 
 interface BeamSegment {
   key: string;
@@ -70,10 +74,12 @@ function buildPillars(): Pillar[] {
 const SEGMENTS = buildSegments();
 const PILLARS = buildPillars();
 
-/** ゆいレール 全線高架導軌：紅白塗裝的水泥樑、鋼軌與沿線橋墩。 */
-export function OkinawaRailGuideway() {
+/** ゆいレール 高架導軌：只鋪當前地圖這一段，其他站之間的高架不在畫面上。 */
+export function OkinawaRailGuideway({ mapId, full = false }: { mapId: OkinawaSceneMapId; full?: boolean }) {
+  const segments = full ? SEGMENTS : SEGMENTS.filter((segment) => isPointInOkinawaSceneMap(mapId, segment.x, segment.z));
+  const pillars = full ? PILLARS : PILLARS.filter((pillar) => isPointInOkinawaSceneMap(mapId, pillar.x, pillar.z));
   return <group>
-    {SEGMENTS.map((segment) => <group key={segment.key} position={[segment.x, segment.y, segment.z]} rotation={[0, segment.heading, 0]}>
+    {segments.map((segment) => <group key={segment.key} position={[segment.x, segment.y, segment.z]} rotation={[0, segment.heading, 0]}>
       <mesh material={M.stoneLight} castShadow receiveShadow>
         <boxGeometry args={[OKINAWA_RAIL_BEAM_WIDTH, OKINAWA_RAIL_BEAM_THICKNESS, segment.length]} />
       </mesh>
@@ -85,7 +91,7 @@ export function OkinawaRailGuideway() {
       </mesh>)}
     </group>)}
 
-    {PILLARS.map((pillar) => <group key={pillar.key} position={[pillar.x, 0, pillar.z]}>
+    {pillars.map((pillar) => <group key={pillar.key} position={[pillar.x, 0, pillar.z]}>
       <mesh position={[0, pillar.height / 2, 0]} material={M.stone} castShadow>
         <boxGeometry args={[0.42, pillar.height, 0.42]} />
       </mesh>

@@ -222,6 +222,72 @@
   box-shadow: 0 20px 54px rgba(70, 40, 20, 0.34);
 }
 
+/* 分區地圖切換的柔和白霧轉場 */
+.okinawa-map-fade {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: #f7fbfd;
+  animation: okinawa-map-fade 0.42s ease-out forwards;
+}
+
+@keyframes okinawa-map-fade {
+  0% { opacity: 0; }
+  35% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+.okinawa-rail-shuttle {
+  margin-top: 10px;
+  border-top: 2px dashed #e0c9a4;
+  padding-top: 10px;
+}
+
+.okinawa-rail-buy.is-shuttle {
+  background: linear-gradient(180deg, #4fb6c9, #2f9fb5);
+}
+
+.okinawa-map-pill {
+  border-radius: 999px;
+  border: 1px solid #cfe3ea;
+  background: rgba(255, 255, 255, 0.82);
+  padding: 3px 9px;
+  font-size: 10px;
+  font-weight: 900;
+  color: #2f6f80;
+}
+
+/* NPC 對話固定在畫面最下方，3D 人物保持完整可見；外框不攔截場景操作。 */
+.okinawa-dialogue-dock {
+  position: fixed;
+  z-index: 60;
+  left: 0;
+  right: 0;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
+  pointer-events: none;
+}
+
+.okinawa-dialogue-dock > * {
+  pointer-events: auto;
+}
+
+.okinawa-dialogue-card {
+  width: min(94vw, 560px);
+  max-height: min(46dvh, 430px);
+  overflow-y: auto;
+}
+
+.okinawa-panel.okinawa-panel-dock {
+  top: auto;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  max-height: min(52dvh, 560px);
+}
+
 .okinawa-modal-backdrop {
   position: fixed;
   inset: 0;

@@ -182,14 +182,24 @@ function terraceSideBlocked(fromX: number, fromZ: number, toX: number, toZ: numb
   return from.z <= SENAGA_TERRACE.z;
 }
 
+export interface OkinawaWalkFilter {
+  /** 自訂可走邊界（分區地圖用）；預設整個沙盒。 */
+  walkable?: (x: number, z: number) => boolean;
+  /** 自訂碰撞判定（分區地圖只擋當前地圖的建築）。 */
+  blocked?: (x: number, z: number, radius: number) => boolean;
+}
+
 function attemptStep(
   fromX: number,
   fromZ: number,
   toX: number,
   toZ: number,
+  filter?: OkinawaWalkFilter,
 ): { x: number; z: number } | null {
-  if (!isOkinawaWalkable(toX, toZ)) return null;
-  if (isOkinawaBlocked(toX, toZ)) return null;
+  const walkable = filter?.walkable ?? isOkinawaWalkable;
+  const blocked = filter?.blocked ?? isOkinawaBlocked;
+  if (!walkable(toX, toZ)) return null;
+  if (blocked(toX, toZ, OKINAWA_ACTOR_RADIUS)) return null;
   if (terraceSideBlocked(fromX, fromZ, toX, toZ)) return null;
   const climb = okinawaHeightAt(toX, toZ) - okinawaHeightAt(fromX, fromZ);
   if (Math.abs(climb) > OKINAWA_MAX_STEP_RISE) return null;
@@ -201,16 +211,18 @@ function attemptStep(
  *
  * 被擋住時依序退回單軸位移，讓角色能沿著外牆、護欄與丘陵邊坡滑行；
  * 因此上露台只能走正面階梯，過海只能走木橋。
+ * `filter` 供分區地圖替換可走邊界與碰撞箱，預設維持整座沙盒。
  */
 export function resolveOkinawaWalk(
   fromX: number,
   fromZ: number,
   toX: number,
   toZ: number,
+  filter?: OkinawaWalkFilter,
 ): { x: number; z: number } {
-  return attemptStep(fromX, fromZ, toX, toZ)
-    ?? attemptStep(fromX, fromZ, toX, fromZ)
-    ?? attemptStep(fromX, fromZ, fromX, toZ)
+  return attemptStep(fromX, fromZ, toX, toZ, filter)
+    ?? attemptStep(fromX, fromZ, toX, fromZ, filter)
+    ?? attemptStep(fromX, fromZ, fromX, toZ, filter)
     ?? { x: fromX, z: fromZ };
 }
 

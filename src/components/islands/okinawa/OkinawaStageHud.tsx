@@ -1,0 +1,59 @@
+'use client';
+
+import VirtualJoystick, { type JoystickVector } from '../../ui/VirtualJoystick';
+import { MonorailIcon } from './rail/okinawaRailIcons';
+import { CasualChatIcon } from './casual/okinawaCasualIcons';
+
+/** 街景底部操作列：虛擬搖桿、搭車／對話提示與語音版權標註。 */
+export default function OkinawaStageHud({
+  virtualMoveRef,
+  railRideActive,
+  railNear,
+  railPrompt,
+  onOpenRail,
+  nearLevelId,
+  talkLabel,
+  onTalkLevel,
+  nearCasualId,
+  casualTalkLabel,
+  onTalkCasual,
+  moveHint,
+  voiceCredit,
+}: {
+  virtualMoveRef: React.MutableRefObject<JoystickVector>;
+  railRideActive: boolean;
+  railNear: boolean;
+  railPrompt: string;
+  onOpenRail: () => void;
+  nearLevelId: string | null;
+  talkLabel: string;
+  onTalkLevel: () => void;
+  nearCasualId: string | null;
+  casualTalkLabel: string;
+  onTalkCasual: () => void;
+  moveHint: string;
+  voiceCredit: string;
+}) {
+  return <>
+    <div className="okinawa-joystick">
+      <VirtualJoystick onChange={(vector) => { virtualMoveRef.current = vector; }} label={moveHint} />
+    </div><div className="okinawa-hud-bottom">
+      {railRideActive
+        ? null
+        : railNear
+          ? <button type="button" className="okinawa-talk-btn okinawa-rail-entry" onClick={onOpenRail}>
+            <MonorailIcon size={17} /> {railPrompt}
+          </button>
+          : nearLevelId
+            ? <button type="button" className="okinawa-talk-btn" onClick={onTalkLevel}>
+              💬 {talkLabel}
+            </button>
+            : nearCasualId
+              ? <button type="button" className="okinawa-talk-btn" onClick={onTalkCasual}>
+                <CasualChatIcon size={17} /> {casualTalkLabel}
+              </button>
+              : <p className="okinawa-move-hint">{moveHint}</p>}
+    </div>
+    <p className="okinawa-footer-credit">{voiceCredit}</p>
+  </>;
+}

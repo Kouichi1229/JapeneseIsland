@@ -8,7 +8,7 @@ import {
   AchievementMedalIcon,
   CasualCloseIcon,
   CasualSparkIcon,
-  PokagoBallIcon,
+  PhoneGlowIcon,
 } from './okinawaCasualIcons';
 
 /** 首次協助老奶奶後，畫面頂端的金色隱藏成就橫幅（全原創 SVG，無 emoji）。 */
@@ -42,7 +42,7 @@ export default function OkinawaAchievementBanner({
           {locale === 'en' ? achievement.nameEn : achievement.nameZh}
         </p>
         <p className="font-jp flex items-center gap-1 text-[10px] font-bold text-[#8a6a2a]" lang="ja">
-          <PokagoBallIcon size={10} /> {achievement.nameJa}
+          <PhoneGlowIcon size={10} /> {achievement.nameJa}
         </p>
       </div>
       <button type="button" onClick={onClose} className="okinawa-icon-btn" aria-label={copy.close}>

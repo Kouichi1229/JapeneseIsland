@@ -23,9 +23,12 @@ import { YuiRailTrain } from './OkinawaYuiRailTrain';
 export function OkinawaRailRideTrain({
   ride,
   parked,
+  showParked = true,
 }: {
   ride: OkinawaRailRideRequest | null;
   parked: OkinawaRailStationId;
+  /** 停靠中的列車只在目前地圖有車站時顯示。 */
+  showParked?: boolean;
 }) {
   const group = useRef<THREE.Group>(null);
   const camera = useThree((state) => state.camera);
@@ -58,6 +61,7 @@ export function OkinawaRailRideTrain({
       rideState.current = null;
     }
     if (!group.current) return;
+    group.current.visible = Boolean(ride) || showParked;
     group.current.position.set(transform.x, transform.y, transform.z);
     group.current.rotation.y = transform.heading;
   });

@@ -1,10 +1,14 @@
 'use client';
 
-import { OKINAWA_RAIL_STATIONS, type OkinawaRailStationId } from '../../../../data/okinawa/railStations';
+import type { OkinawaRailStationId } from '../../../../data/okinawa/railStations';
 import { OkinawaRailGuideway } from './OkinawaRailGuideway';
 import { OkinawaRailStation } from './OkinawaRailStation';
 import type { OkinawaRailRideRequest } from '../../../../features/okinawa/hooks/useOkinawaYuiRail';
 import { OkinawaRailRideTrain } from './OkinawaRailRideTrain';
+import {
+  sceneMapStation,
+  type OkinawaSceneMapId,
+} from '../../../../features/okinawa/engine/okinawaSceneMaps';
 
 /**
  * ゆいレール 全線：高架導軌、三座可走上去的月台與紅白列車。
@@ -13,13 +17,16 @@ import { OkinawaRailRideTrain } from './OkinawaRailRideTrain';
 export function OkinawaRailSystem({
   ride,
   parked,
+  mapId,
 }: {
   ride: OkinawaRailRideRequest | null;
   parked: OkinawaRailStationId;
+  mapId: OkinawaSceneMapId;
 }) {
+  const station = sceneMapStation(mapId);
   return <group>
-    <OkinawaRailGuideway />
-    {OKINAWA_RAIL_STATIONS.map((station) => <OkinawaRailStation key={station.id} station={station} />)}
-    <OkinawaRailRideTrain ride={ride} parked={parked} />
+    {(station || ride) && <OkinawaRailGuideway mapId={mapId} full={Boolean(ride)} />}
+    {station && <OkinawaRailStation key={station.id} station={station} />}
+    <OkinawaRailRideTrain ride={ride} parked={parked} showParked={Boolean(station && station.id === parked)} />
   </group>;
 }

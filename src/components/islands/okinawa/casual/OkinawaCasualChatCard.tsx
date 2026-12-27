@@ -34,13 +34,11 @@ export default function OkinawaCasualChatCard({
   const copy = getOkinawaCasualCopy(locale);
   const [noteOpen, setNoteOpen] = useState(false);
 
-  return <div className="okinawa-modal-backdrop" role="presentation" onClick={onClose}>
+  return <div className="okinawa-dialogue-dock" role="presentation">
     <div
-      className="max-h-[calc(100dvh-24px)] w-[min(94vw,520px)] overflow-y-auto rounded-[26px] border-[3px] border-[#e0b483] bg-[#fffaf0] p-4 shadow-[0_22px_60px_rgba(60,32,14,0.4)]"
+      className="okinawa-dialogue-card rounded-[26px] border-[3px] border-[#e0b483] bg-[#fffaf0] p-4 shadow-[0_22px_60px_rgba(60,32,14,0.4)]"
       role="dialog"
-      aria-modal="true"
       aria-label={`${npc.nameJa} ${npc.nameZh}`}
-      onClick={(event) => event.stopPropagation()}
     >
       <header className="flex items-start gap-2.5">
         <span className="grid h-10 w-10 flex-none place-items-center rounded-full border-2 border-[#f0c98f] bg-[#fff3d6] text-[#a35a24]">

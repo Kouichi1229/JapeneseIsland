@@ -13,7 +13,7 @@ import {
   CasualCloseIcon,
   CasualSparkIcon,
   GrandmaCaneIcon,
-  PokagoBallIcon,
+  PhoneGlowIcon,
 } from './okinawaCasualIcons';
 
 type GrandmaStage = 'question' | 'helped' | 'declined';
@@ -53,13 +53,11 @@ export default function OkinawaGrandmaTalk({
     setStage('helped');
   };
 
-  return <div className="okinawa-modal-backdrop" role="presentation" onClick={onClose}>
+  return <div className="okinawa-dialogue-dock" role="presentation">
     <div
-      className="max-h-[calc(100dvh-24px)] w-[min(94vw,530px)] overflow-y-auto rounded-[26px] border-[3px] border-[#e0b483] bg-[#fffaf0] p-4 shadow-[0_22px_60px_rgba(60,32,14,0.4)]"
+      className="okinawa-dialogue-card rounded-[26px] border-[3px] border-[#e0b483] bg-[#fffaf0] p-4 shadow-[0_22px_60px_rgba(60,32,14,0.4)]"
       role="dialog"
-      aria-modal="true"
       aria-label={`${npc.nameJa} ${npc.nameZh}`}
-      onClick={(event) => event.stopPropagation()}
     >
       <header className="flex items-start gap-2.5">
         <span className="grid h-10 w-10 flex-none place-items-center rounded-full border-2 border-[#f0c98f] bg-[#fff3d6] text-[#a35a24]">
@@ -82,7 +80,7 @@ export default function OkinawaGrandmaTalk({
 
         <div className="mt-3 space-y-2">
           <button type="button" onClick={chooseHelp} className="flex w-full items-start gap-2 rounded-xl border-2 border-[#e5a35a] bg-[#fff7e6] px-3 py-2 text-left transition hover:bg-[#ffefd3]">
-            <span className="mt-0.5 flex-none text-[#d9532f]"><PokagoBallIcon size={16} /></span>
+            <span className="mt-0.5 flex-none text-[#d9532f]"><PhoneGlowIcon size={16} /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-[11px] font-black text-[#a34a22]">{copy.helpChoice}</span>
               <span className="font-jp mt-0.5 block text-[11px] leading-snug text-[#5b4430]" lang="ja">{encounter.choices.help.jp}</span>

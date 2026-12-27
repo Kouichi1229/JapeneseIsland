@@ -1,7 +1,11 @@
 'use client';
 
 import { OKINAWA_LEVELS, type OkinawaLevelId } from '../../../data/okinawa';
-import { OKINAWA_TOUR_ZONES, type OkinawaTourZoneId } from '../../../data/okinawa/tourZones';
+import { OKINAWA_TOUR_ZONE_BY_ID, OKINAWA_TOUR_ZONES, type OkinawaTourZoneId } from '../../../data/okinawa/tourZones';
+import {
+  OKINAWA_SCENE_MAPS,
+  type OkinawaSceneMapId,
+} from '../../../features/okinawa/engine/okinawaSceneMaps';
 import type { ActiveLocale } from '../../../i18n/types';
 import { getOkinawaCopy } from './okinawaCopy';
 
@@ -38,14 +42,20 @@ function CheckIcon() {
 
 export default function OkinawaGuideRadar({
   locale,
+  mapId,
   completedLevelIds,
   onTeleportZone,
+  onSelectMap,
   onSelectLevel,
   onClose,
 }: {
   locale: ActiveLocale;
+  /** 目前載入的獨立分區地圖。 */
+  mapId: OkinawaSceneMapId;
   completedLevelIds: string[];
   onTeleportZone: (zoneId: OkinawaTourZoneId) => void;
+  /** 跨地圖快速傳送：直接切換到目標分區地圖並落在安全入口。 */
+  onSelectMap: (mapId: OkinawaSceneMapId) => void;
   onSelectLevel: (levelId: OkinawaLevelId) => void;
   onClose: () => void;
 }) {
@@ -63,6 +73,33 @@ export default function OkinawaGuideRadar({
     </div>
 
     <div className="okinawa-radar-body">
+      <section>
+        <p className="okinawa-radar-section">{copy.maps}</p>
+        <div className="okinawa-radar-list">
+          {OKINAWA_SCENE_MAPS.map((map) => {
+            const zone = OKINAWA_TOUR_ZONE_BY_ID.get(map.zoneIds[0]);
+            const active = map.id === mapId;
+            return <button
+              key={map.id}
+              type="button"
+              className={`okinawa-radar-row is-map ${active ? 'is-current' : ''}`}
+              onClick={() => onSelectMap(map.id)}
+              disabled={active}
+              style={{ ['--radar-accent' as string]: zone?.accent ?? '#2f9fb5' }}
+            >
+              <span className="okinawa-radar-dot" />
+              <span className="okinawa-radar-main">
+                <b>{locale === 'en' ? (zone?.nameEn ?? map.id) : (zone?.nameZh ?? map.id)}</b>
+                <small>{map.zoneIds.map((id) => OKINAWA_TOUR_ZONE_BY_ID.get(id)?.nameJa ?? id).join('・')}</small>
+              </span>
+              <span className="okinawa-radar-warp">
+                {active ? copy.done : <><WarpIcon /> {copy.teleport}</>}
+              </span>
+            </button>;
+          })}
+        </div>
+      </section>
+
       <section>
         <p className="okinawa-radar-section">{copy.zones}</p>
         <div className="okinawa-radar-list">
