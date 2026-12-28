@@ -68,6 +68,12 @@ import type { OnboardingAnswers } from '../features/onboarding/types';
 import { LATEST_CHANGELOG_VERSION } from '../data/changelog';
 import { PASSPORT_TOTAL, islandCatalogGroups } from '../features/world/islandCatalog';
 import {
+  WALK_FADE_IN_MS,
+  WALK_FADE_OUT_MS,
+  WALK_TRANSITION_WATCHDOG_MS,
+  planWalkReturn,
+} from '../features/world/engine/walkTransition';
+import {
   LOVE_ISLAND_ID,
   isLoveAccessCode,
   parseLoveUnlockParam,
@@ -109,13 +115,16 @@ const ISLANDS_WITHOUT_EXTERNAL_SHOP = new Set(['japan-geography', 'traditional-c
 /** 只在 Canvas 真正畫出第一幀後通知一次，之後的 re-render 不重複觸發。 */
 function FirstFrameSignal({ onFirstFrame }: { onFirstFrame: () => void }) {
   const fired = useRef(false);
+  const notify = useRef(onFirstFrame);
   const fire = useCallback(() => {
     if (fired.current) return;
     fired.current = true;
-    onFirstFrame();
-  }, [onFirstFrame]);
+    notify.current();
+  }, []);
+  useEffect(() => { notify.current = onFirstFrame; }, [onFirstFrame]);
   useFrame(fire);
   // frameloop='never'（教學或更新日誌彈窗開啟時）useFrame 不會跑；保險避免遮罩停到 6 秒。
+  // fire 的識別值固定，父層 re-render 不會重設這個保險計時器。
   useEffect(() => {
     const timer = window.setTimeout(fire, 1200);
     return () => window.clearTimeout(timer);
@@ -630,6 +639,38 @@ export default function Home() {
     walkTimers.current = [];
   }, []);
 
+  /**
+   * 島嶼場景 ↔ 群島地圖的黑幕轉場：先鋪黑幕，WALK_FADE_IN_MS 後切換場景再淡出。
+   * 另掛保險計時器：時序若因分頁凍結或計時器被清掉而中斷，也會強制收黑幕，
+   * 避免 .walk-fade（pointer-events:auto 的全屏黑幕）把玩家鎖在轉場中。
+   */
+  const playWalkTransition = useCallback((prepare: () => void, commit: () => void) => {
+    clearWalkTimers();
+    prepare();
+    setWalkFade('enter');
+    walkTimers.current.push(window.setTimeout(() => {
+      commit();
+      setWalkFade('leave');
+      walkTimers.current.push(window.setTimeout(() => setWalkFade('idle'), WALK_FADE_OUT_MS));
+    }, WALK_FADE_IN_MS));
+    walkTimers.current.push(window.setTimeout(() => setWalkFade('idle'), WALK_TRANSITION_WATCHDOG_MS));
+  }, [clearWalkTimers]);
+
+  /**
+   * 返回群島總覽時強制復位載入旗標與鏡頭：群島 Canvas 是重新掛載的，
+   * 不能沿用島嶼場景的就緒旗標，也不該留著進島前的巡航／跟隨視角。
+   */
+  const resetWorldOverview = useCallback((focusIslandId: string | null) => {
+    const plan = planWalkReturn(focusIslandId);
+    setWalkSceneReady(plan.walkSceneReady);
+    setWorldFirstFrame(plan.worldFirstFrame);
+    setFollowTraveler(plan.followTraveler);
+    setCruise(plan.cruise);
+    setFocus(islands.find((island) => island.id === plan.focusIslandId)?.position ?? null);
+    // 島嶼場景的 3D 物件在 hover 時改寫 body 游標，卸載時不會補發 pointerout。
+    document.body.style.cursor = '';
+  }, [islands]);
+
   const enterWalk = useCallback((id: string) => {
     if (id === LOVE_ISLAND_ID && !readLoveIslandUnlocked()) return;
     playPortalWarp();
@@ -637,22 +678,17 @@ export default function Home() {
       router.push('/vocab-rpg');
       return;
     }
-    clearWalkTimers();
-    setWalkShrineModal(null);
-    setWalkEmaViewId(null);
-    setWorldContextLabel(null);
-    setWalkContextLabel(null);
-    setSelected(id);
-    setCruise(false);
-    setFollowTraveler(false);
-    setWalkFade('enter');
-    setWalkSceneReady(false);
-    walkTimers.current.push(window.setTimeout(() => {
-      setWalkIslandId(id);
-      setWalkFade('leave');
-      walkTimers.current.push(window.setTimeout(() => setWalkFade('idle'), 400));
-    }, 320));
-  }, [clearWalkTimers, router]);
+    playWalkTransition(() => {
+      setWalkShrineModal(null);
+      setWalkEmaViewId(null);
+      setWorldContextLabel(null);
+      setWalkContextLabel(null);
+      setSelected(id);
+      setCruise(false);
+      setFollowTraveler(false);
+      setWalkSceneReady(false);
+    }, () => setWalkIslandId(id));
+  }, [playWalkTransition, router]);
 
   const goToIsland = useCallback((islandId: string) => {
     const island = islands.find((item) => item.id === islandId);
@@ -699,18 +735,15 @@ export default function Home() {
   }, [enterWalk, islands]);
 
   const exitWalk = useCallback(() => {
-    clearWalkTimers();
-    setWalkShrineModal(null);
-    setWalkEmaViewId(null);
-    setWalkContextLabel(null);
     resetVirtualMove();
-    setWalkFade('enter');
-    walkTimers.current.push(window.setTimeout(() => {
-      setWalkIslandId(null);
-      setWalkFade('leave');
-      walkTimers.current.push(window.setTimeout(() => setWalkFade('idle'), 400));
-    }, 320));
-  }, [clearWalkTimers, resetVirtualMove]);
+    playWalkTransition(() => {
+      setWalkShrineModal(null);
+      setWalkEmaViewId(null);
+      setWalkContextLabel(null);
+      setWorldContextLabel(null);
+      resetWorldOverview(walkIslandId);
+    }, () => setWalkIslandId(null));
+  }, [playWalkTransition, resetVirtualMove, resetWorldOverview, walkIslandId]);
 
   const teleportFromMenu = useCallback((id: string) => {
     playUiClick();
@@ -725,35 +758,24 @@ export default function Home() {
 
   const enterKyotoSandbox = useCallback(() => {
     playPortalWarp();
-    clearWalkTimers();
-    setWalkShrineModal(null);
-    setWalkEmaViewId(null);
-    setWorldContextLabel(null);
-    setWalkContextLabel(null);
-    setSelected('kana-island');
-    setCruise(false);
-    setFollowTraveler(false);
-    // 先卸載京都島漫遊場景，避免兩個場景同時接收鍵盤事件
-    setWalkIslandId(null);
-    setWalkFade('enter');
-    walkTimers.current.push(window.setTimeout(() => {
-      setKyotoSandboxOpen(true);
-      setWalkFade('leave');
-      walkTimers.current.push(window.setTimeout(() => setWalkFade('idle'), 400));
-    }, 320));
-  }, [clearWalkTimers]);
+    playWalkTransition(() => {
+      setWalkShrineModal(null);
+      setWalkEmaViewId(null);
+      setWorldContextLabel(null);
+      setWalkContextLabel(null);
+      setSelected('kana-island');
+      setCruise(false);
+      setFollowTraveler(false);
+      setWalkSceneReady(false);
+      // 先卸載京都島漫遊場景，避免兩個場景同時接收鍵盤事件
+      setWalkIslandId(null);
+    }, () => setKyotoSandboxOpen(true));
+  }, [playWalkTransition]);
 
   const exitKyotoSandbox = useCallback(() => {
-    clearWalkTimers();
-    setWalkFade('enter');
-    walkTimers.current.push(window.setTimeout(() => {
-      setKyotoSandboxOpen(false);
-      // 回到大世界時把鏡頭與冒險者留在京都島
-      setFocus(islands.find((island) => island.id === 'kana-island')?.position ?? null);
-      setWalkFade('leave');
-      walkTimers.current.push(window.setTimeout(() => setWalkFade('idle'), 400));
-    }, 320));
-  }, [clearWalkTimers]);
+    // 回到大世界時把鏡頭與冒險者留在京都島，並強制復位載入旗標
+    playWalkTransition(() => resetWorldOverview('kana-island'), () => setKyotoSandboxOpen(false));
+  }, [playWalkTransition, resetWorldOverview]);
 
   useEffect(() => () => clearWalkTimers(), [clearWalkTimers]);
 
