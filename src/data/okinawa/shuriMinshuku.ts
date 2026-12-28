@@ -55,18 +55,30 @@ export interface ShuriEngawaBenchDef {
 
 const ENGAWA_SEAT_Z = SHURI_MINSHUKU_FRONT_Z + 0.42;
 
-/** 緣側邊緣的三個可坐互動座：面向庭院，坐下後可望見南國大樹。 */
-export const SHURI_ENGAWA_BENCHES: readonly ShuriEngawaBenchDef[] = [13.6, 16.0, 18.4].map(
-  (x, index) => ({
-    id: `shuri-engawa-bench-${index}`,
-    zoneId: 'shuri-street' as const,
-    x,
+/**
+ * 緣側只有左右兩側各一張長椅：中央留給「入住古民家」的門牆點擊熱區，
+ * 坐下互動點與拉門熱區互不重疊（見 art-fix 熱區測試）。
+ */
+export const SHURI_ENGAWA_BENCHES: readonly ShuriEngawaBenchDef[] = [
+  {
+    id: 'shuri-engawa-bench-west',
+    zoneId: 'shuri-street',
+    x: 13.0,
     z: ENGAWA_SEAT_Z,
     rotation: 0,
-    width: 1.5,
+    width: 2,
     seatTop: SHURI_MINSHUKU.floorY,
-  }),
-);
+  },
+  {
+    id: 'shuri-engawa-bench-east',
+    zoneId: 'shuri-street',
+    x: 19.9,
+    z: ENGAWA_SEAT_Z,
+    rotation: 0,
+    width: 2,
+    seatTop: SHURI_MINSHUKU.floorY,
+  },
+];
 
 /** 庭院木桌的座標：長椅與大樹分居左右，中央保留散步動線。 */
 export const SHURI_MINSHUKU_GARDEN = {

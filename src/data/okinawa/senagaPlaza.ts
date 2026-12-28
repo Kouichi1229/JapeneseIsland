@@ -39,6 +39,20 @@ export const SENAGA_PLAZA_EAST_PLAIN = {
   ringRadius: 18.9,
 } as const;
 
+/**
+ * 廣場 3D 鋪面的有機橢圓外框（取代原本 30×24m 的灰色矩形地板）。
+ * 中央設施、遮陽傘、攤車與長椅都落在這個橢圓內，外緣以漸層色帶
+ * 過渡到沙地與草地；南側木棧道與星砂海灘入口恢復成自然草地。
+ */
+export const SENAGA_PLAZA_ORGANIC = {
+  centerX: 0,
+  centerZ: 11.5,
+  radiusX: 14,
+  radiusZ: 8,
+  blendSteps: 6,
+  blendInnerRatio: 0.8,
+} as const;
+
 /** 是否落在瀬長島廣場的單層石板鋪面內（供 3D 與引擎共用）。 */
 export function isInsideSenagaPlazaFloor(x: number, z: number, margin = 0): boolean {
   return Math.abs(x - SENAGA_PLAZA_EAST_PLAIN.x) <= SENAGA_PLAZA_EAST_PLAIN.width / 2 + margin

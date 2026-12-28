@@ -316,7 +316,7 @@
 
 /* 對話卡開啟時收起「起身繼續觀光」與民宿入口等浮動提示，避免蓋住卡片或誤觸。 */
 .okinawa-page.is-dialogue-open .okinawa-bench-prompt,
-.okinawa-page.is-dialogue-open .okinawa-inn-door-hint {
+.okinawa-page.is-dialogue-open .okinawa-inn-door-marker {
   display: none;
 }
 

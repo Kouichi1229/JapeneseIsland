@@ -149,8 +149,9 @@ describe('瀬長島下車落點：刪除矮花圃、貼齊 y=0 平地', () => {
     assert.equal(/PLANTER|Hibiscus|PalmTree/.test(paving), false, '收邊模組仍在畫花圃');
     const plaza = stripComments(read('src/components/islands/okinawa/zones/senaga/SenagaPlaza.tsx'));
     assert.equal(/SENAGA_PLAZA_PAVING/.test(plaza), false, '舊圓形鋪面仍存在');
-    assert.equal(/ringGeometry/.test(plaza), false, '廣場仍有疊層環狀地板');
-    assert.match(plaza, /SENAGA_PLAZA_EAST_PLAIN\.width, SENAGA_PLAZA_EAST_PLAIN\.depth/);
+    assert.equal(/<planeGeometry/.test(plaza), false, '灰色矩形地板已移除');
+    assert.match(plaza, /GroundBlendBands/);
+    assert.match(plaza, /SENAGA_PLAZA_ORGANIC/);
   });
 
   it('斜交灰石板主幹道整條移除，噴水池椰子樹最多保留 2 棵對稱', () => {
@@ -162,7 +163,7 @@ describe('瀬長島下車落點：刪除矮花圃、貼齊 y=0 平地', () => {
     assert.ok(Math.abs(xs.reduce((sum, x) => sum + x, 0)) < 1e-9, '椰子樹需左右對稱');
   });
 
-  it('廣場仍保留方正鋪面、噴水池與觀光客', () => {
+  it('廣場仍保留足量可走鋪面、噴水池與觀光客', () => {
     assert.ok(SENAGA_PLAZA_EAST_PLAIN.width >= 28);
     assert.ok(SENAGA_PLAZA_EAST_PLAIN.depth >= 24);
     assert.equal(SENAGA_PLAZA_TOURISTS.length, 3);

@@ -66,7 +66,12 @@ const NAHA_BUS_STOP = { x: 2.6, z: 11.2 };
 const NAHA_DEPARTURE = { x: -8.6, z: 17.4 };
 
 const SHURI_MINSHUKU_POS = SHURI_MINSHUKU;
-const SHURI_TSUBOYA = { x: 5.6, z: -12.4 };
+
+/**
+ * 壺屋陶藝巷的窯前空地：移到首里站西南側的平坦草地，
+ * 與ゆいレール高架軌道及首里月台保留約 4m 淨空（見 art-fix 碰撞取樣測試）。
+ */
+const SHURI_TSUBOYA = { x: 2.0, z: -16.0 };
 
 /** 窯前やちむん工坊的本地尺度與世界座標；3D 場景與對話 NPC 共用同一份數字。 */
 const YACHIMUN_ROTATION = 0.42;

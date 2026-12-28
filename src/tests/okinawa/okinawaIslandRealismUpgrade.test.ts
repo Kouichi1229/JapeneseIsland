@@ -22,6 +22,7 @@ import { okinawaSceneShuttleAvailable } from '@/features/okinawa/engine/okinawaS
 import {
   SENAGA_PLAZA_BENCHES,
   SENAGA_PLAZA_EAST_PLAIN,
+  SENAGA_PLAZA_ORGANIC,
   SENAGA_PLAZA_PARASOLS,
   SENAGA_PLAZA_TOURISTS,
 } from '@/data/okinawa/senagaPlaza';
@@ -81,7 +82,7 @@ describe('首里分區：唯一導覽牌與寫實赤瓦古民家民宿', () => {
     assert.ok(SHURI_MINSHUKU.bodyDepth + SHURI_MINSHUKU.engawaDepth >= 7);
     assert.ok(SHURI_MINSHUKU.roofRise > 0.8, '四面斜降屋頂必須有明顯坡度');
     assert.ok(SHURI_MINSHUKU_FRONT_Z >= SHURI_MINSHUKU_OBSTACLE.maxZ - 0.01);
-    assert.ok(SHURI_ENGAWA_BENCHES.length >= 3);
+    assert.ok(SHURI_ENGAWA_BENCHES.length >= 2, '緣側左右兩側各一張可坐長椅');
     for (const bench of SHURI_ENGAWA_BENCHES) {
       const spot = okinawaBenchSpotById(bench.id);
       assert.ok(spot, `${bench.id} 未註冊為可坐座`);
@@ -114,12 +115,20 @@ describe('瀬長島：白石長椅清冊與方正海濱大廣場', () => {
     }
   });
 
-  it('廣場是 28m × 24m 方正鋪面，沒有斜交窄石板條', () => {
-    assert.ok(SENAGA_PLAZA_EAST_PLAIN.width >= 28);
+  it('廣場改為有機橢圓鋪面＋草地/沙灘漸層，灰色矩形地板已移除', () => {
+    assert.ok(SENAGA_PLAZA_EAST_PLAIN.width >= 28, '可走碎石平原的資料邊界仍需涵蓋設施');
     assert.ok(SENAGA_PLAZA_EAST_PLAIN.depth >= 24);
+    assert.ok(SENAGA_PLAZA_ORGANIC.radiusX > 8 && SENAGA_PLAZA_ORGANIC.radiusZ > 4);
+    assert.ok(SENAGA_PLAZA_ORGANIC.blendSteps >= 4);
     const plaza = stripComments(read('src/components/islands/okinawa/zones/senaga/SenagaPlaza.tsx'));
     const paving = stripComments(read('src/components/islands/okinawa/zones/senaga/SenagaPlazaPaving.tsx'));
-    assert.match(plaza, /SENAGA_PLAZA_EAST_PLAIN\.width, SENAGA_PLAZA_EAST_PLAIN\.depth/);
+    assert.equal(
+      /<planeGeometry args=\{\[SENAGA_PLAZA_EAST_PLAIN\.width, SENAGA_PLAZA_EAST_PLAIN\.depth\]\}/.test(plaza),
+      false,
+      '灰色矩形地板必須移除',
+    );
+    assert.match(plaza, /GroundBlendBands/);
+    assert.match(plaza, /SENAGA_PLAZA_ORGANIC/);
     assert.equal(/Math\.PI \/ (3|4|6)/.test(plaza + paving), false, '廣場鋪面不可再有斜向石板');
     for (const bench of [...SENAGA_PLAZA_BENCHES, ...SENAGA_PLAZA_REST_BENCHES]) {
       assert.ok(Math.abs(bench.x - SENAGA_PLAZA_EAST_PLAIN.x) <= SENAGA_PLAZA_EAST_PLAIN.width / 2);
