@@ -939,7 +939,7 @@ export default function Home() {
         <header className="landscape-menu-head">
           <div>
             <p className="eyebrow">{t('GAME SYSTEM MENU')}</p>
-            <h2 id="landscape-menu-title" className="inline-flex items-center gap-2" onClick={handleBrandTap} title={t('連續點擊 5 次開啟站長密技')}><GameIcon name="gamepad" size={18} />{t('遊戲選單')}</h2>
+            <h2 id="landscape-menu-title" className="inline-flex items-center gap-2" onClick={handleBrandTap}><GameIcon name="gamepad" size={18} />{t('遊戲選單')}</h2>
           </div>
           <button type="button" className="landscape-menu-close" onClick={closeLandscapeMenu} aria-label="關閉遊戲選單">×</button>
         </header>
@@ -1005,7 +1005,7 @@ export default function Home() {
         <button type="button" className="passport-sheet-close" onClick={() => setMobilePassportOpen(false)} aria-label={t('收起冒險者護照')}>×</button>
         <Image src={brandIcon} alt="太陽島ポカポカ品牌徽章" className="passport-avatar passport-brand-logo" priority />
         <div className="passport-main">
-          <strong className="passport-brand-line passport-brand-tap" onClick={handleBrandTap} title={t('連續點擊 5 次開啟站長密技')}>
+          <strong className="passport-brand-line passport-brand-tap" onClick={handleBrandTap}>
             <span className="passport-brand-name">{t('太陽島ポカポカ')}</span>
             <span className="passport-brand-kana">{t('ポカポカ太陽島')}</span>
             <span className="passport-brand-tagline">陪你日語旅行成長</span>
