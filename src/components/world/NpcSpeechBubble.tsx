@@ -26,12 +26,15 @@ export default function NpcSpeechBubble({
   distanceFactor = 12,
   tone = 'light',
   className = '',
+  lang = 'ja',
 }: {
   children: ReactNode;
   position?: [number, number, number];
   distanceFactor?: number;
   tone?: NpcBubbleTone;
   className?: string;
+  /** 氣泡內容的主要語言；英文模式傳 `en` 讓輔助技術正確朗讀。 */
+  lang?: string;
 }) {
   return <ClampedHtml
     position={position}
@@ -43,7 +46,7 @@ export default function NpcSpeechBubble({
     style={{ width: 'max-content', maxWidth: NPC_BUBBLE_MAX_WIDTH_PX }}
   >
     <div
-      lang="ja"
+      lang={lang}
       className={`npc-speech-panel font-jp mx-auto w-fit min-w-0 max-w-[240px] whitespace-normal break-words text-left leading-relaxed px-3.5 py-2.5 rounded-2xl shadow-lg ${TONE_CLASS[tone]} ${className}`}
       style={{ writingMode: 'horizontal-tb' }}
     >
