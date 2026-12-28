@@ -25,13 +25,13 @@ export interface OkinawaZoneLayout {
 /**
  * 五大觀光區的中心與活動半徑。
  * 各區半徑較初版放大約 1.5～2 倍，店家、NPC 與步道不再擠在中央一小圈。
- * 首里區從石疊坡一路延伸到民宿南側面海空地，因此加一個南側據點，
- * 讓工坊與陶藝職人仍歸在首里，而不是被判定成機場區。
+ * 首里區從石疊坡一路延伸到民宿前的開闊草地，因此加一個西側據點，
+ * 讓民宿與車站之間草地上的工坊與陶藝職人仍歸在首里，而不是被判定成機場區。
  */
 export const OKINAWA_ZONE_LAYOUT: readonly OkinawaZoneLayout[] = [
   { id: 'naha-airport', center: { x: 3.0, z: 15.5 }, radius: 9.4 },
   { id: 'kokusai-dori', center: { x: 0, z: 2.4 }, radius: 11.5 },
-  { id: 'shuri-street', center: { x: 12.0, z: -8.5 }, radius: 15.0, anchors: [{ x: 14.0, z: 13.2 }] },
+  { id: 'shuri-street', center: { x: 12.0, z: -8.5 }, radius: 15.0, anchors: [{ x: 8.4, z: 1.7 }] },
   { id: 'senagajima', center: { x: -14.0, z: 9.0 }, radius: 11.0 },
   { id: 'taketomi-beach', center: { x: 0, z: -32.0 }, radius: 7.2 },
 ];

@@ -21,12 +21,12 @@ const WORKSHOP_ROOF = gableRoofAcrossX({
 });
 
 /** 拉坯台：木腳踏座＋會慢慢旋轉的轆轤盤，盤上留一團待拉的陶土。 */
-function PotteryWheel({ x, z }: { x: number; z: number }) {
+function PotteryWheel({ x, z, baseY }: { x: number; z: number; baseY: number }) {
   const disc = useRef<THREE.Mesh>(null);
   useFrame((_, delta) => {
     if (disc.current) disc.current.rotation.y += delta * 1.4;
   });
-  return <group position={[x, 0.05, z]}>
+  return <group position={[x, baseY, z]}>
     <mesh position={[0, 0.18, 0]} castShadow>
       <boxGeometry args={[0.42, 0.36, 0.42]} />
       <meshStandardMaterial color="#6b4a35" roughness={0.9} />
@@ -47,8 +47,8 @@ function PotteryWheel({ x, z }: { x: number; z: number }) {
 }
 
 /** 陶器架：三層木架，擺放剛拉好的壺、碗與花器。 */
-function PotteryRack({ x, z }: { x: number; z: number }) {
-  return <group position={[x, 0.05, z]}>
+function PotteryRack({ x, z, baseY }: { x: number; z: number; baseY: number }) {
+  return <group position={[x, baseY, z]}>
     {[-0.72, 0.72].map((dx) => <group key={`rack-post-${dx}`}>
       {[-0.28, 0.28].map((dz) => <mesh key={`rack-leg-${dz}`} position={[dx, 0.82, dz]} castShadow>
         <boxGeometry args={[0.07, 1.64, 0.07]} />
@@ -119,11 +119,13 @@ function KilnSmoke() {
 /** 窯前的やちむん工坊：木柱屋頂、拉坯台、陶器架與站在裡面的陶藝師父。 */
 function YachimunWorkshop() {
   const { centerX, centerZ, width, depth, postHeight } = WORKSHOP;
+  const deck = SHURI_YACHIMUN_WORKSHOP.deck;
   const postXs = [-width / 2 + 0.1, width / 2 - 0.1];
   const postZs = [-depth / 2 + 0.1, depth / 2 - 0.1];
   return <group position={[centerX, 0, centerZ]}>
-    <mesh position={[0, 0.11, 0]} receiveShadow>
-      <boxGeometry args={[width, 0.12, depth]} />
+    {/* 木地板：踏板上緣就是師父雙腳站立的高度 */}
+    <mesh position={[0, deck.topLocalY - deck.thickness / 2, 0]} receiveShadow>
+      <boxGeometry args={[width, deck.thickness, depth]} />
       <meshStandardMaterial color="#b99a72" roughness={0.95} />
     </mesh>
     {postXs.flatMap((x) => postZs.map((z) => <mesh key={`workshop-post-${x}-${z}`} position={[x, postHeight / 2, z]} castShadow>
@@ -145,8 +147,8 @@ function YachimunWorkshop() {
       <boxGeometry args={[0.14, 0.16, depth + 0.58]} />
       <meshStandardMaterial color="#6f4630" roughness={0.9} />
     </mesh>
-    <PotteryWheel x={WORKSHOP.wheelLocal.x - centerX} z={WORKSHOP.wheelLocal.z - centerZ} />
-    <PotteryRack x={WORKSHOP.rackLocal.x - centerX} z={WORKSHOP.rackLocal.z - centerZ} />
+    <PotteryWheel x={WORKSHOP.wheelLocal.x - centerX} z={WORKSHOP.wheelLocal.z - centerZ} baseY={deck.topLocalY} />
+    <PotteryRack x={WORKSHOP.rackLocal.x - centerX} z={WORKSHOP.rackLocal.z - centerZ} baseY={deck.topLocalY} />
   </group>;
 }
 

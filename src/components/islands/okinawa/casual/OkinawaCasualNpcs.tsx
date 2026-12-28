@@ -57,7 +57,7 @@ function CasualVillager({
   talking: boolean;
 }) {
   const [x, z] = npc.position;
-  const y = okinawaSceneHeightAt(sceneMapForCasualNpc(npc.id), x, z);
+  const y = okinawaSceneHeightAt(sceneMapForCasualNpc(npc.id), x, z) + (npc.standY ?? 0);
   const greeting = usePasserbyGreeting(npc.id, locale, () => ({ x, z }), talking);
   useEffect(() => {
     if (near) playVillagerBlip();

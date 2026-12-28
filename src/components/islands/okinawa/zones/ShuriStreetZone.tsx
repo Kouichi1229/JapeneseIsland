@@ -14,6 +14,7 @@ import { ShuriCastleCourtyard } from './shuri/ShuriCastleCourtyard';
 import { ShuriCastleHall } from './shuri/ShuriCastleHall';
 import { ShuriCastlePlaques } from './shuri/ShuriPlaques';
 import { ShuriMinshukuKominka } from './shuri/ShuriMinshukuKominka';
+import { KinjoStonePath } from './shuri/KinjoStonePath';
 
 const HILL_WIDTH = OKINAWA_SHURI_HILL.maxX - OKINAWA_SHURI_HILL.minX;
 const HILL_CENTER_X = (OKINAWA_SHURI_HILL.minX + OKINAWA_SHURI_HILL.maxX) / 2;
@@ -110,6 +111,9 @@ export function ShuriStreetZone({
 
     <StoneSlope startZ={hill.rampUpStartZ} endZ={hill.plateauStartZ} direction={1} />
     <StoneSlope startZ={hill.rampDownEndZ} endZ={hill.plateauEndZ} direction={-1} />
+
+    {/* 金城町石畳道本體：木牌旁的前庭轉上北坡，石板一路鋪到平台北緣 */}
+    <KinjoStonePath />
 
     {/* 坡道兩側的珊瑚石矮牆：把石疊道框成一條古街巷弄 */}
     {[-1, 1].map((side) => <CoralWall
