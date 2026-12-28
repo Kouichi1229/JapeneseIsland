@@ -1795,3 +1795,19 @@ button .game-icon,a .game-icon{pointer-events:none}
 .island-canvas-context-lost{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:999px;background:#1b1526ee;border:1px solid #a98fd0;color:#f4ead7;font-size:11.5px;font-weight:800;box-shadow:0 8px 24px #00000055}
 .island-canvas-context-lost button{padding:5px 12px;border-radius:999px;border:1px solid #ffd79a;background:#3a2b52;color:#ffe9c4;font-size:11px;font-weight:900;touch-action:manipulation}
 .island-canvas-context-lost button:hover{background:#4b3a68}
+
+/* COMING SOON 預告徽章（世界地圖標籤與底部導覽膠囊共用） */
+.coming-soon-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f59e0b, #ec4899);
+  color: #fff;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  vertical-align: middle;
+  white-space: nowrap;
+}

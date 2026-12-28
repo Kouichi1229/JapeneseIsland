@@ -5,6 +5,7 @@ import type { Island } from '../../types';
 import { ISLAND_REGION_ORDER, islandRegionCounts, type IslandRegion } from '../../features/world/islandCatalog';
 import { useI18n } from '../../i18n';
 import { GameIcon } from '../ui/GameIcons';
+import { COMING_SOON_ISLAND_IDS } from '../../data/worldArchipelagoLayout';
 
 type Filter = IslandRegion | 'all';
 
@@ -135,6 +136,7 @@ export default function IslandQuickNav({ islands, selected, onSelect, collapsed,
             >
               <span aria-hidden="true"><GameIcon name={seasonIcon[island.season]} size={13} /></span>
               {island.name}
+              {COMING_SOON_ISLAND_IDS.includes(island.id) && <em className="coming-soon-badge">COMING SOON</em>}
             </button>
           ))}
           <span aria-hidden="true" className="quick-nav-tail" />
