@@ -1,6 +1,13 @@
 import type { ReactNode } from "react";
 import * as THREE from "three";
-import { clampFloatLabelToViewport, type FloatLabelHudRect } from "./floatLabelLayout";
+import {
+  FLOAT_LABEL_BOTTOM_HUD_RESERVE_PX,
+  NPC_BUBBLE_BOTTOM_INSET_PX,
+  NPC_BUBBLE_SIDE_INSET_PX,
+  NPC_BUBBLE_TOP_INSET_PX,
+  clampFloatLabelToViewport,
+  type FloatLabelHudRect,
+} from "./floatLabelLayout";
 
 /**
  * 3D 場景浮動名牌的統一彈性容器樣式。
@@ -43,21 +50,49 @@ function measureTopLeftHud(): FloatLabelHudRect | null {
   return rect;
 }
 
+function projectToScreen(
+  element: THREE.Object3D,
+  camera: THREE.Camera,
+  size: { width: number; height: number },
+): { x: number; y: number } {
+  labelProjection.setFromMatrixPosition(element.matrixWorld).project(camera);
+  return {
+    x: (labelProjection.x * 0.5 + 0.5) * size.width,
+    y: (-labelProjection.y * 0.5 + 0.5) * size.height,
+  };
+}
+
 /**
  * <Html> 標籤的投影位置夾制：先限制在畫面留白內，再讓開左上角固定控制面板，
  * 靠邊或靠面板的地標（例如瀨長島・展望海角）就不會被切掉文字。
+ * 底部再保留固定導覽列的高度，標籤不會壓在導覽按鈕上。
  */
 export function clampLabelPosition(
   element: THREE.Object3D,
   camera: THREE.Camera,
   size: { width: number; height: number },
 ): [number, number] {
-  labelProjection.setFromMatrixPosition(element.matrixWorld).project(camera);
-  const projected = {
-    x: (labelProjection.x * 0.5 + 0.5) * size.width,
-    y: (-labelProjection.y * 0.5 + 0.5) * size.height,
-  };
-  return clampFloatLabelToViewport(projected, size, measureTopLeftHud());
+  return clampFloatLabelToViewport(projectToScreen(element, camera, size), size, measureTopLeftHud(), {
+    bottom: FLOAT_LABEL_BOTTOM_HUD_RESERVE_PX,
+  });
+}
+
+/**
+ * NPC 對話氣泡的投影位置夾制：氣泡最寬 240px，因此左右各留半個氣泡寬，
+ * 上下也保留頂部 HUD 與底部導覽列／對話按鈕的空間，貼近 NPC 時不會糊滿螢幕。
+ */
+export function clampBubblePosition(
+  element: THREE.Object3D,
+  camera: THREE.Camera,
+  size: { width: number; height: number },
+): [number, number] {
+  const side = Math.min(NPC_BUBBLE_SIDE_INSET_PX, size.width / 2);
+  return clampFloatLabelToViewport(projectToScreen(element, camera, size), size, measureTopLeftHud(), {
+    top: NPC_BUBBLE_TOP_INSET_PX,
+    bottom: NPC_BUBBLE_BOTTOM_INSET_PX,
+    left: side,
+    right: side,
+  });
 }
 
 export default function WorldFloatLabel({ children, className = "" }: { children: ReactNode; className?: string }) {

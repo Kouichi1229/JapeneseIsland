@@ -1,7 +1,9 @@
 'use client';
 
-import { Html } from '@react-three/drei';
 import type { ReactNode } from 'react';
+import ClampedHtml from './ClampedHtml';
+import { clampBubblePosition } from './WorldFloatLabel';
+import { NPC_BUBBLE_MAX_WIDTH_PX } from './floatLabelScale';
 
 export type NpcBubbleTone = 'light' | 'tourist' | 'easter' | 'karaoke';
 
@@ -14,8 +16,9 @@ const TONE_CLASS: Record<NpcBubbleTone, string> = {
 
 /**
  * 3D 場景共用的 NPC 對話氣泡。
- * 外層 Html 沒有寬度，若內層沒有明確橫向寬度，CJK 文字會被壓成一條細長直條並蓋住角色臉部，
- * 因此這裡固定 min/max 寬度、禁止直排並讓氣泡往角色右上方偏移。
+ * 縮放由 `ClampedHtml` 夾制：貼近 NPC 時最多維持原始尺寸，不再糊滿螢幕；
+ * 寬度固定上限 240px、禁止直排並往角色右上方偏移，文字完整換行不裁切。
+ * 氣泡中心另經 `clampBubblePosition` 避開頂部 HUD 與底部導覽列／對話按鈕。
  */
 export default function NpcSpeechBubble({
   children,
@@ -30,9 +33,21 @@ export default function NpcSpeechBubble({
   tone?: NpcBubbleTone;
   className?: string;
 }) {
-  return <Html position={position} center distanceFactor={distanceFactor} zIndexRange={[1, 10]} style={{ pointerEvents: 'none', width: 'max-content', maxWidth: 'min(82vw, 440px)' }}>
-    <div lang="ja" className={`npc-speech-panel font-jp mx-auto w-fit min-w-[200px] max-w-[min(82vw,440px)] whitespace-normal break-words text-left leading-relaxed px-3.5 py-2.5 rounded-2xl shadow-lg ${TONE_CLASS[tone]} ${className}`} style={{ writingMode: 'horizontal-tb' }}>
+  return <ClampedHtml
+    position={position}
+    distanceFactor={distanceFactor}
+    minScale={0.5}
+    maxScale={1}
+    zIndexRange={[10, 0]}
+    calculatePosition={clampBubblePosition}
+    style={{ width: 'max-content', maxWidth: NPC_BUBBLE_MAX_WIDTH_PX }}
+  >
+    <div
+      lang="ja"
+      className={`npc-speech-panel font-jp mx-auto w-fit min-w-0 max-w-[240px] whitespace-normal break-words text-left leading-relaxed px-3.5 py-2.5 rounded-2xl shadow-lg ${TONE_CLASS[tone]} ${className}`}
+      style={{ writingMode: 'horizontal-tb' }}
+    >
       {children}
     </div>
-  </Html>;
+  </ClampedHtml>;
 }

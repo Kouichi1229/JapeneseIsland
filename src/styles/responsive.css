@@ -88,7 +88,7 @@
   .walk-shell .mobile-dpad{bottom:calc(14px + env(safe-area-inset-bottom))}
 }
 @media (max-width:767px), (pointer:coarse) and (max-height:540px){
-  .npc-speech-panel{width:min(85vw,480px);max-width:min(85vw,480px);padding:8px 12px;font-size:12px;line-height:1.6}
+  .npc-speech-panel{width:fit-content;max-width:240px;padding:8px 12px;font-size:12px;line-height:1.6}
 }
 @keyframes hanamaru-stamp{0%{opacity:0;transform:scale(2.3) rotate(-30deg)}55%{opacity:1;transform:scale(.92) rotate(-9deg)}72%{transform:scale(1.06) rotate(-14deg)}100%{opacity:1;transform:scale(1) rotate(-12deg)}}
 @keyframes hanamaru-ripple{0%{opacity:.65;transform:scale(.65)}100%{opacity:0;transform:scale(1.55)}}
@@ -902,7 +902,7 @@
   .season-badge{width:16px;height:16px;font-size:9px}
   .portal-label,.shop-booth-sign{font-size:9px;padding:4px 8px;max-width:min(42vw,220px)}
   .canal-spot-label,.karaoke-spot-label{font-size:8px;padding:2px 6px}
-  .npc-speech-panel{font-size:11px;line-height:1.55}
+  .npc-speech-panel{font-size:11px;line-height:1.55;max-width:240px}
 }
 /* ===================================================================== */
 /* === 職人島小遊戲：直向零捲動 HUD === */
@@ -2827,8 +2827,8 @@
   .world-float-label{padding:3px 8px;font-size:10.5px;line-height:1.25}
   .world-float-label.spot-name-tag{padding:4px 10px;font-size:11px}
 }
-.npc-speech-panel{width:fit-content;min-width:200px;max-width:min(82vw,440px);margin-left:auto;margin-right:auto}
-@media (max-width:520px){.npc-speech-panel{min-width:min(200px,72vw)}}
+.npc-speech-panel{width:fit-content;min-width:0;max-width:240px;margin-left:auto;margin-right:auto}
+@media (max-width:520px){.npc-speech-panel{min-width:0;max-width:240px}}
 .karaoke-joystick .virtual-joystick-knob{width:50px;height:50px}
 @media (orientation:landscape) and (max-height:540px){
   .karaoke-joystick{width:94px;height:94px;left:max(8px,env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom))}
