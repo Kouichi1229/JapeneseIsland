@@ -1,10 +1,8 @@
 'use client';
 
 import { useMemo, useRef } from 'react';
-import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { GameIcon } from '../../ui/GameIcons';
 import type { IslandSpot } from '../../../types';
 import {
   HALF_LENGTH,
@@ -120,9 +118,6 @@ export function SpotHalo({ spot, position, visited }: { spot: IslandSpot; positi
         <meshBasicMaterial color="#ffffff" transparent opacity={0.5} depthWrite={false} toneMapped={false} />
       </mesh>
     </group>
-    <Html position={[0, 1.7, 0]} center distanceFactor={18} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
-      <span className={`canal-spot-label ${visited ? 'visited' : ''}`}>{visited ? <GameIcon name="check" size={12} /> : <GameIcon name="camera" size={12} />} {spot.name}</span>
-    </Html>
   </group>;
 }
 

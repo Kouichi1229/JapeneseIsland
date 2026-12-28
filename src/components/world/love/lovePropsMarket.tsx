@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import * as THREE from 'three';
+import { LOVE_CANAL_LAYERS } from '../../../data/love/island';
 import { Lantern } from './lovePropsCore';
 import { WoodenLanternPost } from './loveLanternPosts';
 
@@ -124,12 +125,13 @@ export function LanternCanopy({ night = false }: { night?: boolean }) {
 }
 
 export function CanalWater({ night = false }: { night?: boolean }) {
+  const layer = LOVE_CANAL_LAYERS;
   const curve = useMemo(() => {
     const points = [
       [30, 34], [35, 26], [33, 18], [37, 10], [34, 2], [39, -6], [37, -14],
-    ].map(([x, z]) => new THREE.Vector3(x, -0.36, z));
+    ].map(([x, z]) => new THREE.Vector3(x, layer.bedCenterY, z));
     return new THREE.CatmullRomCurve3(points);
-  }, []);
+  }, [layer.bedCenterY]);
   const geometry = useMemo(() => new THREE.TubeGeometry(curve, 60, 3.0, 8, false), [curve]);
   const bankGeometry = useMemo(() => new THREE.TubeGeometry(curve, 60, 3.72, 8, false), [curve]);
   const innerTrimGeometry = useMemo(() => new THREE.TubeGeometry(curve, 60, 3.24, 8, false), [curve]);
@@ -138,15 +140,15 @@ export function CanalWater({ night = false }: { night?: boolean }) {
     return { x: p.x, z: p.z };
   }), [curve]);
   return <group>
-    {/* 木棧運河岸緣 */}
-    <mesh geometry={bankGeometry} scale={[1, 0.016, 1]} position={[0, 0.025, 0]} receiveShadow>
+    {/* 木棧運河岸緣、內緣與水體：每層保持 1cm 以上的高度差，不與水面共面 */}
+    <mesh geometry={bankGeometry} scale={[1, layer.bankFlatten, 1]} position={[0, layer.bankCenterY, 0]} receiveShadow>
       <meshStandardMaterial color={night ? '#6e584a' : '#b98559'} roughness={0.9} />
     </mesh>
-    <mesh geometry={innerTrimGeometry} scale={[1, 0.018, 1]} position={[0, 0.032, 0]} receiveShadow>
+    <mesh geometry={innerTrimGeometry} scale={[1, layer.trimFlatten, 1]} position={[0, layer.trimCenterY, 0]} receiveShadow>
       <meshStandardMaterial color={night ? '#5a463a' : '#8a5c3e'} roughness={0.92} />
     </mesh>
     {/* 運河水體與水波光澤 */}
-    <mesh geometry={geometry} scale={[1, 0.012, 1]} position={[0, 0.048, 0]}>
+    <mesh geometry={geometry} scale={[1, layer.waterFlatten, 1]} position={[0, layer.waterCenterY, 0]}>
       <meshStandardMaterial
         color={night ? '#26466e' : '#74c2da'}
         emissive={night ? '#1a3b68' : '#2b6d84'}
@@ -155,11 +157,11 @@ export function CanalWater({ night = false }: { night?: boolean }) {
         metalness={0.32}
       />
     </mesh>
-    <mesh geometry={geometry} scale={[1, 0.004, 1]} position={[0, 0.078, 0]}>
+    <mesh geometry={geometry} scale={[1, layer.sheenFlatten, 1]} position={[0, layer.sheenCenterY, 0]}>
       <meshBasicMaterial color={night ? '#7faee4' : '#eefaff'} transparent opacity={0.26} depthWrite={false} />
     </mesh>
     {ripplePoints.map((pt, index) => (
-      <mesh key={index} position={[pt.x, 0.085, pt.z]} rotation={[-Math.PI / 2, 0, index * 0.4]}>
+      <mesh key={index} position={[pt.x, layer.rippleY, pt.z]} rotation={[-Math.PI / 2, 0, index * 0.4]}>
         <ringGeometry args={[0.45 + (index % 2) * 0.2, 0.56 + (index % 2) * 0.2, 14]} />
         <meshBasicMaterial color={night ? '#a8cff8' : '#ffffff'} transparent opacity={night ? 0.25 : 0.38} depthWrite={false} />
       </mesh>

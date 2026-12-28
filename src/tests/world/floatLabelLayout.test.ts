@@ -62,11 +62,19 @@ describe('3D 地標膠囊的螢幕邊界避讓', () => {
 const ROOT = join(__dirname, '../../..');
 const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 
-describe('左上角控制面板與 3D 地標膠囊的層級關係', () => {
-  it('所有景點膠囊都套用地標避讓計算', () => {
-    const mesh = read('src/components/world/SpotLandmarkMesh.tsx');
-    assert.match(mesh, /calculatePosition=\{clampLabelPosition\}/);
-    assert.match(mesh, /zIndexRange=\{\[9, 0\]\}/);
+describe('左上角控制面板與 3D 標籤的層級關係', () => {
+  it('群島景點小標籤已移除，只保留島名浮動標籤', () => {
+    for (const path of [
+      'src/components/world/SpotLandmarkMesh.tsx',
+      'src/components/world/scenes/WorldLandmarks.tsx',
+      'src/components/world/scenes/landmarks/kyoto.tsx',
+      'src/components/world/scenes/landmarks/miyajima.tsx',
+      'src/components/world/KyotoNinenzaka.tsx',
+    ]) {
+      const source = read(path);
+      assert.equal(/SPOT_LANDMARK_CLASS|spot-name-tag|spot-name-text/.test(source), false, `${path} 仍有景點小標籤`);
+    }
+    assert.match(read('src/components/world/scenes/WorldIslands.tsx'), /island-float-label/);
     assert.match(read('src/components/world/WorldFloatLabel.tsx'), /measureTopLeftHud\(\)/);
   });
 

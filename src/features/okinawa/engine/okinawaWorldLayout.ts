@@ -18,16 +18,20 @@ export interface OkinawaZoneLayout {
   id: OkinawaTourZoneId;
   center: { x: number; z: number };
   radius: number;
+  /** 狹長觀光區的附加據點；最近觀光區判定會一併比較，活動半徑仍以中心為準。 */
+  anchors?: readonly { x: number; z: number }[];
 }
 
 /**
  * 五大觀光區的中心與活動半徑。
  * 各區半徑較初版放大約 1.5～2 倍，店家、NPC 與步道不再擠在中央一小圈。
+ * 首里區從石疊坡一路延伸到民宿南側面海空地，因此加一個南側據點，
+ * 讓工坊與陶藝職人仍歸在首里，而不是被判定成機場區。
  */
 export const OKINAWA_ZONE_LAYOUT: readonly OkinawaZoneLayout[] = [
   { id: 'naha-airport', center: { x: 3.0, z: 15.5 }, radius: 9.4 },
   { id: 'kokusai-dori', center: { x: 0, z: 2.4 }, radius: 11.5 },
-  { id: 'shuri-street', center: { x: 12.0, z: -8.5 }, radius: 15.0 },
+  { id: 'shuri-street', center: { x: 12.0, z: -8.5 }, radius: 15.0, anchors: [{ x: 14.0, z: 13.2 }] },
   { id: 'senagajima', center: { x: -14.0, z: 9.0 }, radius: 11.0 },
   { id: 'taketomi-beach', center: { x: 0, z: -32.0 }, radius: 7.2 },
 ];
@@ -73,7 +77,10 @@ export function nearestOkinawaZone(x: number, z: number): OkinawaZoneLayout {
   let nearest = OKINAWA_ZONE_LAYOUT[0];
   let best = Infinity;
   for (const zone of OKINAWA_ZONE_LAYOUT) {
-    const distance = Math.hypot(x - zone.center.x, z - zone.center.z);
+    const distance = Math.min(
+      Math.hypot(x - zone.center.x, z - zone.center.z),
+      ...(zone.anchors ?? []).map((anchor) => Math.hypot(x - anchor.x, z - anchor.z)),
+    );
     if (distance < best) {
       best = distance;
       nearest = zone;

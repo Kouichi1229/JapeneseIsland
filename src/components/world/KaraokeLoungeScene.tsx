@@ -333,9 +333,6 @@ function SpotHalo({ spot, position, visited }: { spot: IslandSpot; position: [nu
         <meshBasicMaterial color={visited ? '#8ee6b0' : '#ffd98a'} transparent opacity={0.85} depthWrite={false} toneMapped={false} />
       </mesh>
     </group>
-    <Html position={[0, 1.5, 0]} center distanceFactor={18} zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
-      <span className={`karaoke-spot-label ${visited ? 'visited' : ''}`}>{visited ? <GameIcon name="check" size={12} /> : <GameIcon name="camera" size={12} />} {spot.name}</span>
-    </Html>
   </group>;
 }
 

@@ -5,6 +5,8 @@ import {
   SENAGA_COAST_BOARDWALK,
   SENAGA_COAST_BOARDWALK_BENCHES,
   SENAGA_COAST_BOARDWALK_CLEARANCE,
+  SENAGA_COAST_BOARDWALK_DECK_TOP_Y,
+  SENAGA_COAST_BOARDWALK_ENTRANCE,
   SENAGA_COAST_BOARDWALK_PALMS,
   SENAGA_COAST_BOARDWALK_WIDTH,
 } from '@/data/okinawa/senagaPlazaAvenue';
@@ -27,7 +29,7 @@ import {
   SHURI_STREET_PROPS,
   SHURI_YACHIMUN_WORKSHOP,
 } from '@/data/okinawa/worldProps';
-import { SHURI_MINSHUKU_OBSTACLE } from '@/data/okinawa/shuriMinshuku';
+import { SHURI_MINSHUKU_OBSTACLE, SHURI_MINSHUKU_FRONT_STOOL } from '@/data/okinawa/shuriMinshuku';
 import {
   railStationFrame,
   railStationStairFoot,
@@ -151,6 +153,32 @@ describe('瀬長島海岸木棧道：單一弧線、清空板面植物', () => {
       assert.ok(distanceToSenagaCoastBoardwalk(plant.x, plant.z) >= clearance);
     }
   });
+
+  it('入口設在路線起點，帶可走上去的短斜坡與清楚木牌', () => {
+    const entry = SENAGA_COAST_BOARDWALK_ENTRANCE;
+    const first = samples[0];
+    assert.equal(entry.x, first.x);
+    assert.equal(entry.z, first.z);
+    assert.ok(Number.isFinite(entry.heading));
+    assert.ok(entry.rampLength >= 1.2, '入口斜坡太短，玩家看不出可以走上去');
+    assert.ok(entry.rampEndY > entry.rampStartY, '入口斜坡沒有抬高');
+    assert.equal(entry.rampEndY, SENAGA_COAST_BOARDWALK_DECK_TOP_Y);
+    assert.ok(entry.rampEndY - entry.rampStartY <= 0.3, '入口斜坡超過可跨越高度');
+    assert.ok(entry.labelJa.length > 0 && entry.labelZh.length > 0 && entry.labelEn.length > 0);
+    assert.equal(isInsideSenagaTerraceFootprint(entry.x, entry.z, 0.2), false);
+    assert.equal(isInsideSenagaPlazaFloor(entry.x, entry.z, 0.2), false);
+    assert.ok(isOkinawaWalkable(entry.x, entry.z));
+  });
+
+  it('入口斜坡與木牌實際出現在 3D 木棧道元件，且避開第一片木板共面', () => {
+    const zone = stripComments(read('src/components/islands/okinawa/zones/SenagajimaZone.tsx'));
+    assert.match(zone, /function CoastalBoardwalkEntrance/);
+    assert.match(zone, /SENAGA_COAST_BOARDWALK_ENTRANCE/);
+    assert.match(zone, /SENAGA_COAST_BOARDWALK_DECK_TOP_Y/);
+    assert.match(zone, /<Billboard/);
+    assert.match(zone, /rampLength/);
+    assert.match(zone, /distance >= SENAGA_COAST_BOARDWALK_ENTRANCE\.rampLength/);
+  });
 });
 
 describe('やちむん工坊：首里南側面海空地、師父貼地、櫃子不穿模', () => {
@@ -169,13 +197,36 @@ describe('やちむん工坊：首里南側面海空地、師父貼地、櫃子�
     world(centerX + width / 2, centerZ + depth / 2),
   ];
 
-  it('搬到首里區南側空地，正面朝外海且與民宿保持淨空', () => {
-    assert.ok(workshop.origin.z >= 0);
+  it('搬到首里民宿正前方南側空地，正面朝外海且與民宿保持淨空', () => {
+    assert.ok(workshop.origin.z > SHURI_MINSHUKU_OBSTACLE.maxZ + 1, '工坊仍在民宿後方或緊貼牆面');
     assert.equal(workshop.rotation, 0);
-    const maxX = Math.max(...corners.map((corner) => corner.x));
-    assert.ok(maxX <= SHURI_MINSHUKU_OBSTACLE.minX - 0.5, '工坊與首里民宿牆面重疊');
     for (const corner of corners) {
+      assert.ok(corner.z > SHURI_MINSHUKU_OBSTACLE.maxZ, '工坊外框仍有部分落在民宿後方');
       assert.ok(isOkinawaWalkable(corner.x, corner.z));
+    }
+    const nearestStool = Math.min(
+      ...corners.map((corner) => distanceToRect(
+        corner.x,
+        corner.z,
+        SHURI_MINSHUKU_FRONT_STOOL.x - SHURI_MINSHUKU_FRONT_STOOL.width / 2,
+        SHURI_MINSHUKU_FRONT_STOOL.x + SHURI_MINSHUKU_FRONT_STOOL.width / 2,
+        SHURI_MINSHUKU_FRONT_STOOL.z - SHURI_MINSHUKU_FRONT_STOOL.depth / 2,
+        SHURI_MINSHUKU_FRONT_STOOL.z + SHURI_MINSHUKU_FRONT_STOOL.depth / 2,
+      )),
+    );
+    assert.ok(nearestStool >= 0.5, '工坊壓在民宿緣側前的石階上');
+  });
+
+  it('民宿與工坊之間沒有被ゆいレール軌道隔開', () => {
+    const start = { x: 16.0, z: SHURI_MINSHUKU_OBSTACLE.maxZ - 0.4 };
+    const end = { x: workshop.origin.x, z: workshop.origin.z };
+    for (let step = 0; step <= 40; step += 1) {
+      const ratio = step / 40;
+      const x = start.x + (end.x - start.x) * ratio;
+      const z = start.z + (end.z - start.z) * ratio;
+      for (const point of OKINAWA_RAIL_PATH) {
+        assert.ok(Math.hypot(point.x - x, point.z - z) > 1.0, '民宿到工坊的動線被軌道切斷');
+      }
     }
   });
 

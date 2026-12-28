@@ -95,6 +95,26 @@ export const LOVE_COAST = {
 export const LOVE_BEACH_SHORELINE_X = -54.6;
 /** 右翼運河：寬 6m，彎曲穿過商店街。 */
 export const LOVE_CANAL = { width: 6, halfWidth: 3 } as const;
+
+/**
+ * 運河各層的高度與縱向壓扁係數。
+ *
+ * 河床中心線、木岸、內緣、水體、水光與波紋以往靠彼此相差 0.002～0.03 的
+ * 平面堆疊，水面與木岸頂端幾乎同高而閃爍。這裡把每一層拉開：
+ * 水體明顯低於木岸，水光只浮在水面之上，波紋再高 9mm，任何兩層都不共面。
+ */
+export const LOVE_CANAL_LAYERS = {
+  bedCenterY: -0.36,
+  bankCenterY: 0.02,
+  bankFlatten: 0.014,
+  trimCenterY: 0.055,
+  trimFlatten: 0.012,
+  waterCenterY: 0.012,
+  waterFlatten: 0.01,
+  sheenCenterY: 0.046,
+  sheenFlatten: 0.003,
+  rippleY: 0.064,
+} as const;
 /**
  * 東南角「夜海星光舞台」的圓弧木質台面與外圈階梯。
  * `y` 是可直接站立的木地板表面高度，供 loveLayout 的 getLoveGroundHeight 回傳。

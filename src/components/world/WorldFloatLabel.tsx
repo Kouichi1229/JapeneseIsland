@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import * as THREE from "three";
 import {
-  FLOAT_LABEL_BOTTOM_HUD_RESERVE_PX,
   NPC_BUBBLE_BOTTOM_INSET_PX,
   NPC_BUBBLE_SIDE_INSET_PX,
   NPC_BUBBLE_TOP_INSET_PX,
@@ -15,10 +14,6 @@ import {
  */
 export const WORLD_FLOAT_LABEL_CLASS =
   "world-float-label inline-flex flex-col items-center w-max max-w-[160px] sm:max-w-[220px] px-2.5 py-1 text-center break-words whitespace-normal";
-
-/** 島內頂部中央地標膠囊：比一般 3D 名牌更寬，長名稱以兩行緊湊顯示。 */
-export const SPOT_LANDMARK_CLASS =
-  "spot-name-tag world-float-label inline-flex items-center justify-center gap-1 w-fit max-w-[42vw] px-3 py-1 text-xs text-center";
 
 const labelProjection = new THREE.Vector3();
 
@@ -60,21 +55,6 @@ function projectToScreen(
     x: (labelProjection.x * 0.5 + 0.5) * size.width,
     y: (-labelProjection.y * 0.5 + 0.5) * size.height,
   };
-}
-
-/**
- * <Html> 標籤的投影位置夾制：先限制在畫面留白內，再讓開左上角固定控制面板，
- * 靠邊或靠面板的地標（例如瀨長島・展望海角）就不會被切掉文字。
- * 底部再保留固定導覽列的高度，標籤不會壓在導覽按鈕上。
- */
-export function clampLabelPosition(
-  element: THREE.Object3D,
-  camera: THREE.Camera,
-  size: { width: number; height: number },
-): [number, number] {
-  return clampFloatLabelToViewport(projectToScreen(element, camera, size), size, measureTopLeftHud(), {
-    bottom: FLOAT_LABEL_BOTTOM_HUD_RESERVE_PX,
-  });
 }
 
 /**

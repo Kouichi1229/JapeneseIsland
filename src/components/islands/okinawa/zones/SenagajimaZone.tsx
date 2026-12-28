@@ -9,6 +9,8 @@ import {
   senagaLevelCenter,
 } from '../../../../data/okinawa/senagaTerrace';
 import {
+  SENAGA_COAST_BOARDWALK_DECK_TOP_Y,
+  SENAGA_COAST_BOARDWALK_ENTRANCE,
   SENAGA_COAST_BOARDWALK_PALMS,
   SENAGA_COAST_BOARDWALK_WIDTH,
 } from '../../../../data/okinawa/senagaPlazaAvenue';
@@ -24,23 +26,76 @@ import { SENAGA_BOARDWALK_STONE_BENCHES } from '../../../../data/okinawa/stoneBe
 import type { OkinawaShuttleBusRideRequest } from '../../../../features/okinawa/hooks/useOkinawaShuttleBus';
 import type { ActiveLocale } from '../../../../i18n/types';
 
+/** 木棧道入口：短斜坡、兩根白頂木樁與跨在步道上的「海へぬける木道」牌。 */
+function CoastalBoardwalkEntrance() {
+  const entry = SENAGA_COAST_BOARDWALK_ENTRANCE;
+  const rise = entry.rampEndY - entry.rampStartY;
+  const slope = Math.atan2(rise, entry.rampLength);
+  const midY = (entry.rampStartY + entry.rampEndY) / 2;
+  const half = entry.width / 2;
+  const postX = half + 0.12;
+  const postZ = -0.14;
+  return <group position={[entry.x, 0, entry.z]} rotation={[0, entry.heading, 0]}>
+    {/* 入口斜坡：從草地抬升到板面頂端，和第一片木板同高 */}
+    <mesh position={[0, midY - 0.025, entry.rampLength / 2]} rotation={[-slope, 0, 0]} material={M.woodLight} castShadow receiveShadow>
+      <boxGeometry args={[entry.width, 0.05, entry.rampLength]} />
+    </mesh>
+    {[0.2, 0.5, 0.8].map((ratio) => <mesh
+      key={`boardwalk-ramp-tread-${ratio}`}
+      position={[0, entry.rampStartY + rise * ratio + 0.006, entry.rampLength * ratio]}
+      rotation={[-slope, 0, 0]}
+      material={M.woodDark}
+    >
+      <boxGeometry args={[entry.width - 0.08, 0.018, 0.09]} />
+    </mesh>)}
+    {/* 入口兩側木樁：白色樁頭與板面上的護欄柱一致，遠看就知道是步道入口 */}
+    {[-1, 1].map((side) => <group key={`boardwalk-entry-post-${side}`} position={[side * postX, 0, postZ]}>
+      <mesh position={[0, entry.postHeight / 2, 0]} material={M.woodDark} castShadow>
+        <cylinderGeometry args={[0.05, 0.065, entry.postHeight, 6]} />
+      </mesh>
+      <mesh position={[0, entry.postHeight + 0.035, 0]} material={M.white}>
+        <sphereGeometry args={[0.065, 8, 6]} />
+      </mesh>
+    </group>)}
+    <mesh position={[0, entry.postHeight + 0.06, postZ]} material={M.wood} castShadow>
+      <boxGeometry args={[postX * 2, 0.09, 0.09]} />
+    </mesh>
+    <Billboard
+      text={entry.labelJa}
+      color="#1f6fb2"
+      width={entry.signWidth}
+      height={entry.signHeight}
+      position={[0, entry.signY, postZ]}
+      rotation={Math.PI}
+      fontSize={44}
+    />
+    {/* 板面上的白色箭頭，明確指出前進方向 */}
+    <mesh position={[0, entry.rampEndY + 0.02, entry.rampLength + 0.42]} rotation={[-Math.PI / 2, 0, 0]} material={M.white}>
+      <circleGeometry args={[0.2, 3]} />
+    </mesh>
+  </group>;
+}
+
 /** 通往跨海木橋的海岸木棧道：沿沙灘弧線一路鋪向星砂海灘。 */
 function CoastalBoardwalk() {
   return <group>
-    {SENAGA_COAST_BOARDWALK_SAMPLES.map(({ x, z, heading }, index) => {
-      // 每片木板長短與側向偏移都略有不同，讓靠海一側形成自然的不規則邊緣。
-      const width = SENAGA_COAST_BOARDWALK_WIDTH + Math.sin(index * 1.7) * 0.1;
-      const offset = Math.sin(index * 1.1) * 0.06;
-      return <mesh
-        key={`boardwalk-${index}`}
-        position={[x + Math.cos(heading) * offset, 0.02, z - Math.sin(heading) * offset]}
-        rotation={[0, heading, 0]}
-        material={index % 2 ? M.wood : M.woodLight}
-        receiveShadow
-      >
-        <boxGeometry args={[width, 0.05, 0.46]} />
-      </mesh>;
-    })}
+    {SENAGA_COAST_BOARDWALK_SAMPLES
+      .filter(({ distance }) => distance >= SENAGA_COAST_BOARDWALK_ENTRANCE.rampLength + 0.1)
+      .map(({ x, z, heading }, index) => {
+        // 每片木板長短與側向偏移都略有不同，讓靠海一側形成自然的不規則邊緣。
+        const width = SENAGA_COAST_BOARDWALK_WIDTH + Math.sin(index * 1.7) * 0.1;
+        const offset = Math.sin(index * 1.1) * 0.06;
+        return <mesh
+          key={`boardwalk-${index}`}
+          position={[x + Math.cos(heading) * offset, SENAGA_COAST_BOARDWALK_DECK_TOP_Y - 0.025, z - Math.sin(heading) * offset]}
+          rotation={[0, heading, 0]}
+          material={index % 2 ? M.wood : M.woodLight}
+          receiveShadow
+        >
+          <boxGeometry args={[width, 0.05, 0.46]} />
+        </mesh>;
+      })}
+    <CoastalBoardwalkEntrance />
   </group>;
 }
 

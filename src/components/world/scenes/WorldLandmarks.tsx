@@ -20,7 +20,7 @@ import { NIGHT_AMBER, NIGHT_AMBER_INTENSITY } from '../nightLighting';
 import { ShirakawaVillage } from '../ShirakawaVillage';
 import { GameIcon } from '../../ui/GameIcons';
 import { useI18n } from '../../../i18n';
-import { SPOT_LANDMARK_CLASS, WORLD_FLOAT_LABEL_CLASS } from '../WorldFloatLabel';
+import { WORLD_FLOAT_LABEL_CLASS } from '../WorldFloatLabel';
 import { BeppuJigokuLandmark } from './landmarks/beppu';
 import { FukuiDinosaurLandmark } from './landmarks/fukui';
 import { FujiTvTower, OdaibaRainbowBridge, OdaibaSeasidePark, OdaibaLibertyStatue } from './landmarks/odaiba';
@@ -45,13 +45,6 @@ export function ThemedSpotMarker({ spot, visited, onVisit, groundY, children }: 
     <group ref={marker} position={[0, 2.9, 0]}>
       <mesh><sphereGeometry args={[0.12, 12, 10]} /><meshBasicMaterial color={visited ? '#facc15' : '#38bdf8'} toneMapped={false} /></mesh>
       <mesh rotation={[0, 0, Math.PI / 4]}><torusGeometry args={[0.19, 0.025, 5, 16]} /><meshBasicMaterial color={visited ? '#fde68a' : '#bae6fd'} transparent opacity={0.9} toneMapped={false} /></mesh>
-      <Html position={[0, 0.38, 0]} center distanceFactor={17} zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}>
-        <span className={`${SPOT_LANDMARK_CLASS} ${visited ? 'visited' : ''}`} title={spot.name}>
-          <GameIcon name="camera" size={12} />
-          {visited ? <GameIcon name="check" size={11} /> : null}
-          <span className="spot-name-text">{spot.name}</span>
-        </span>
-      </Html>
     </group>
   </group>;
 }
