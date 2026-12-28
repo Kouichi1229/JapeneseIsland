@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect } from 'react';
+
 import type { ActiveLocale } from '../../../../i18n/types';
 import type { OkinawaInnStayController } from '../../../../features/okinawa/hooks/useOkinawaInnStay';
 import {
@@ -37,6 +39,12 @@ export default function ShuriInnStayPanel({
   const copy = getOkinawaInnCopy(locale);
   const act = okinawaInnAct(inn.actId);
   const actIndex = OKINAWA_INN_STAY_ACTS.findIndex((entry) => entry.id === act.id) + 1;
+  useEffect(() => {
+    const src = { welcome: '/audio/okinawa/inn-midori-welcome.mp3', dinner: '/audio/okinawa/inn-midori-meal.mp3', farewell: '/audio/okinawa/inn-midori-morning.mp3' }[act.id];
+    const audio = new Audio(src);
+    audio.play().catch(() => {});
+    return () => { audio.pause(); };
+  }, [act.id]);
   const reply = inn.replyId ? act.replies?.find((entry) => entry.id === inn.replyId) ?? null : null;
 
   return <div className="okinawa-inn-dock">
@@ -107,7 +115,7 @@ export default function ShuriInnStayPanel({
       </div>}
 
       <footer className="okinawa-inn-foot">
-        <p className="okinawa-inn-exit-hint">{copy.exitHint}</p>
+        <p className="okinawa-inn-exit-hint">{copy.exitHint} · Voice: AivisSpeech AI声優-金苗</p>
         {inn.actId === 'farewell'
           ? <button type="button" className="okinawa-primary okinawa-inn-next" onClick={onExit}>
             {copy.finish} <NextIcon />
