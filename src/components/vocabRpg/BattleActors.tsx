@@ -148,7 +148,12 @@ function YokaiActor({
   enemyDefeated: boolean;
 }) {
   const model = useMemo(() => createYokai3D(enemyId), [enemyId]);
-  const emote = useMemo(() => createYokaiEmote(enemyId), [enemyId]);
+  // 模型已對齊地面（可能被抬高或壓低），暈眩表情要跟著同一個位移才不會離開臉。
+  const emote = useMemo(() => {
+    const rig = createYokaiEmote(enemyId);
+    rig.group.position.y += model.groundOffset ?? 0;
+    return rig;
+  }, [enemyId, model]);
   const mood = useRef<YokaiMood>('idle');
   const hitAt = useRef(-10);
   const seen = useRef(hitPulse);

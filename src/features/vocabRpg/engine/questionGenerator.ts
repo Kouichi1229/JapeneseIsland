@@ -126,8 +126,9 @@ export interface GenerateQuestionsInput {
 
 /**
  * 決定這一關要依序考哪些單字。
- * Boss 戰優先抽「有同音詞」且「有漢字表記」的單字，確保逆向選字一定會出現同音陷阱；
- * 其他關卡照錯題／關卡順序循環。
+ * 目標單字先以 seed 洗牌，同一關重打才不會永遠照題庫原始順序出題；
+ * 洗牌只重排「已經挑好」的目標單字（複習戰仍只考錯題，錯題優先的規則不變）。
+ * Boss 戰另外把「有同音詞」且「有漢字表記」的單字拉到最前面，確保逆向選字一定出現同音陷阱。
  */
 export function buildWordSequence(
   stage: VocabRpgStageDef,
@@ -135,20 +136,26 @@ export function buildWordSequence(
   seed: string,
 ): VocabRpgWord[] {
   if (targetWords.length === 0) return [];
+  const shuffled = deterministicShuffle(targetWords, `${seed}:words`);
   let ordered: VocabRpgWord[];
   if (stage.kind === 'boss') {
-    const kanjiWords = targetWords.filter((word) => supportsKanji(word));
-    const homophoneBearing = kanjiWords.filter((word) => (
-      kanjiWords.some((other) => other.id !== word.id && other.reading === word.reading)
+    const kanjiWords = shuffled.filter((word) => supportsKanji(word));
+    // 同音雙胞胎（如 川／河 釋義相同）會被 buildOptions 排除，無法當陷阱，
+    // 這種詞只能排到後面，才不會佔掉 Boss 前幾題卻做不出同音誘答。
+    const hasUsableTwin = (word: VocabRpgWord) => kanjiWords.some((other) => (
+      other.id !== word.id
+      && other.reading === word.reading
+      && !isAmbiguousTwin(other, word, 'kanji_reverse')
     ));
-    const bearingIds = new Set(homophoneBearing.map((word) => word.id));
-    const rest = kanjiWords.filter((word) => !bearingIds.has(word.id));
+    const trapBearing = kanjiWords.filter(hasUsableTwin);
+    const trapIds = new Set(trapBearing.map((word) => word.id));
+    const rest = kanjiWords.filter((word) => !trapIds.has(word.id));
     ordered = [
-      ...deterministicShuffle(homophoneBearing, `${seed}:homophone`),
+      ...deterministicShuffle(trapBearing, `${seed}:homophone`),
       ...deterministicShuffle(rest, `${seed}:rest`),
     ];
   } else {
-    ordered = [...targetWords];
+    ordered = shuffled;
   }
   if (ordered.length === 0) return [];
   return Array.from({ length: stage.questionCount }, (_, index) => ordered[index % ordered.length]);
@@ -194,12 +201,13 @@ export function generateQuestions({
   });
 }
 
-/** 複習戰：錯題單字、混合題型。 */
+/** 複習戰：錯題單字、混合題型；種子可覆寫，讓同一批錯題重刷時順序也會變。 */
 export function generateReviewQuestions(
   stage: VocabRpgStageDef,
   pool: readonly VocabRpgWord[],
   wrongWords: readonly VocabRpgWord[],
   locale: VocabRpgLocaleCode,
+  seed = `${stage.id}:review`,
 ): VocabQuestion[] {
-  return generateQuestions({ stage, pool, targetWords: wrongWords, locale, seed: `${stage.id}:review` });
+  return generateQuestions({ stage, pool, targetWords: wrongWords, locale, seed });
 }

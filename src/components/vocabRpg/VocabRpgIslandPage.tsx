@@ -9,6 +9,7 @@ import { VOCAB_HIGH_N1 } from '../../data/vocabRpg/vocab-high-n1';
 import { chapterPool, findStageDef, stageWords } from '../../data/vocabRpg/chapters';
 import { findVocabRpgItem, WEAPON_GAUGE_VARIANT } from '../../data/vocabRpg/equipment';
 import { generateQuestions, meaningText, exampleTranslationText } from '../../utils/vocabRpg/questionGenerator';
+import { createRunSeed } from '../../features/vocabRpg/engine/runSeed';
 import { resolveBattleSetup, showsFuriganaForStage } from '../../utils/vocabRpg/equipment';
 import { nextStageId, wrongWordIdsOf } from '../../utils/vocabRpg/stageFlow';
 import { CHAPTER_1_ID, CHAPTER_2_ID, CHAPTER_3_ID } from '../../utils/vocabRpg/constants';
@@ -97,7 +98,8 @@ export default function VocabRpgIslandPage() {
       targets = pool.filter((word) => wrongIds.includes(word.id));
       if (targets.length === 0) return;
     }
-    const questions = generateQuestions({ stage, pool, targetWords: targets, locale: lang });
+    // 每次進關取新的隨機種子：同一關重打時題目順序與選項排列都會不同。
+    const questions = generateQuestions({ stage, pool, targetWords: targets, locale: lang, seed: createRunSeed(stage.id) });
     setSession({ stage, questions });
     setResult(null);
     setView('battle');

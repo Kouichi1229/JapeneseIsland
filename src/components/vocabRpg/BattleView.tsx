@@ -16,6 +16,7 @@ import { isBlindTestStage } from '../../utils/vocabRpg/equipment';
 import { computeStageReward, splitRetreatReward } from '../../utils/vocabRpg/rewards';
 import { reviveCost } from '../../utils/vocabRpg/battleEngine';
 import { buildRevealRows, type VocabRevealRowKey } from '../../features/vocabRpg/engine/answerReveal';
+import { battleFurigana } from '../../features/vocabRpg/engine/furiganaHint';
 import type { CharacterAppearance } from '../../types';
 import type {
   VocabGlossaryEntry,
@@ -136,10 +137,13 @@ export const BattleView: React.FC<BattleViewProps> = ({
   const glossaryEntry = question ? glossary[question.wordId] : undefined;
   const enemyName = t(OPPONENT_LABEL_KEY[stage.enemyId]);
   const blindTest = isBlindTestStage(stage);
-  // 逆向選字題的題幹本身就是平假名，再標一次讀音只會變成送分；盲測時一律不顯示。
-  const furigana = showFurigana && !blindTest && question && question.kind !== 'kanji_reverse'
-    ? glossaryEntry?.reading ?? null
-    : null;
+  // 只有例句填空題顯示讀音；讀音題／逆向選字題的正解就是讀音或漢字，標註會洩漏答案。
+  const furigana = battleFurigana({
+    enabled: showFurigana,
+    blindTest,
+    question,
+    reading: glossaryEntry?.reading,
+  });
 
   useEffect(() => {
     setHiddenOption(null);

@@ -23,8 +23,8 @@ const EMOTE_SPEC: Record<YokaiId, YokaiEmoteSpec> = {
     markColor: 0x2b1b17,
   },
   tanuki: {
-    eyes: [{ x: -0.16, y: 1.16, z: 0.35, radius: 0.065 }, { x: 0.16, y: 1.16, z: 0.35, radius: 0.065 }],
-    top: 1.74,
+    eyes: [{ x: -0.16, y: 1.32, z: 0.35, radius: 0.065 }, { x: 0.16, y: 1.32, z: 0.35, radius: 0.065 }],
+    top: 1.9,
     markColor: 0xf2c14e,
   },
   chochin: {

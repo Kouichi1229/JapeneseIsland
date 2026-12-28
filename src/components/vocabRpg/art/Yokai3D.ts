@@ -7,7 +7,7 @@ import { createScrollBoss3D } from './yokai3d/ScrollBoss3D';
 import { createTanuki3D } from './yokai3d/Tanuki3D';
 import { createTenguMask3D } from './yokai3d/Tengu3D';
 import { createTenguBoss3D } from './yokai3d/TenguBoss3D';
-import type { Yokai3DModel, YokaiMood } from './yokai3d/shared';
+import { groundYokai, type Yokai3DModel, type YokaiMood } from './yokai3d/shared';
 
 export type YokaiId =
   | 'daruma'
@@ -36,6 +36,12 @@ export const YOKAI_SCALE: Record<YokaiId, number> = {
 
 /** 妖怪雕塑入口：依 enemyId 回傳多部件 3D 幾何組（絕不使用 PlaneGeometry 貼紙）。 */
 export function createYokai3D(enemyId: YokaiId): Yokai3DModel {
+  const model = createYokaiModel(enemyId);
+  // 每隻妖怪組裝完都量一次最低點並對齊 y = 0，腳底才不會陷進石舞台。
+  return { ...model, groundOffset: groundYokai(model.group) };
+}
+
+function createYokaiModel(enemyId: YokaiId): Yokai3DModel {
   switch (enemyId) {
     case 'tanuki':
       return createTanuki3D();
