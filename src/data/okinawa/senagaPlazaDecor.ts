@@ -19,25 +19,6 @@ export interface SenagaPlazaPropBox {
   depth: number;
 }
 
-/** 面向大海的純白相框拱門＋幸福海風鐘：設在廣場靠海側正中央的觀景點。 */
-export const SENAGA_PLAZA_PHOTO_FRAME = {
-  x: 0.0,
-  z: 16.0,
-  width: 2.4,
-  height: 2.7,
-  pillarSize: 0.24,
-  beamHeight: 0.26,
-  /** 鐘繩與黃銅風鐘的懸掛高度。 */
-  bellY: 2.06,
-  bellRadius: 0.2,
-} as const;
-
-/** 相框兩側的花圃矮牆：白色矮牆＋扶桑花與觀葉植物。 */
-export const SENAGA_PLAZA_FLOWER_WALLS: readonly SenagaPlazaPropBox[] = [
-  { id: 'senaga-flower-wall-west', x: -1.85, z: 16.0, width: 0.9, depth: 1.0 },
-  { id: 'senaga-flower-wall-east', x: 1.85, z: 16.0, width: 0.9, depth: 1.0 },
-];
-
 /** 廣場正中央的南國太陽花鐘噴水池花圃：圓形石砌水池＋棕櫚＋弧形可坐石椅。 */
 export const SENAGA_PLAZA_REST_ISLAND = {
   x: 0,
@@ -114,25 +95,8 @@ export const SENAGA_PLAZA_PAVILION = {
   postSize: 0.16,
 } as const;
 
-/** 廣場設施的碰撞箱：立柱、花圃矮牆、花圃、涼亭、舞台與市集木箱。 */
+/** 廣場設施的碰撞箱：花圃、涼亭、舞台與市集木箱（白框鳥居已移除）。 */
 export const SENAGA_PLAZA_DECOR_BOXES = [
-  ...[-1, 1].map((side) => {
-    const size = SENAGA_PLAZA_PHOTO_FRAME.pillarSize + 0.1;
-    return {
-      id: `senaga-photo-frame-pillar-${side > 0 ? 'east' : 'west'}`,
-      x: SENAGA_PLAZA_PHOTO_FRAME.x + (side * SENAGA_PLAZA_PHOTO_FRAME.width) / 2,
-      z: SENAGA_PLAZA_PHOTO_FRAME.z,
-      width: size,
-      depth: size,
-    };
-  }),
-  ...SENAGA_PLAZA_FLOWER_WALLS.map((wall) => ({
-    id: wall.id,
-    x: wall.x,
-    z: wall.z,
-    width: wall.width,
-    depth: wall.depth,
-  })),
   {
     id: 'senaga-rest-island',
     x: SENAGA_PLAZA_REST_ISLAND.x,

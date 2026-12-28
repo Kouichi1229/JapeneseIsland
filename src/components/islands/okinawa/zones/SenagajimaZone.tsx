@@ -37,15 +37,22 @@ function CoastalBoardwalk() {
     }
   }
   return <group>
-    {planks.map(({ x, z, angle }, index) => <mesh
-      key={`boardwalk-${index}`}
-      position={[x, 0.02, z]}
-      rotation={[0, angle, 0]}
-      material={index % 2 ? M.wood : M.woodLight}
-      receiveShadow
-    >
-      <boxGeometry args={[1.5, 0.05, 0.58]} />
-    </mesh>)}
+    {planks.map(({ x, z, angle }, index) => {
+      // 每片木板長短與側向偏移都略有不同，讓靠海一側形成自然的不規則邊緣。
+      const width = 1.5 + Math.sin(index * 1.7) * 0.2 + (index % 3 === 0 ? 0.14 : 0);
+      const offset = Math.sin(index * 1.1) * 0.12;
+      const offsetX = Math.cos(angle) * offset;
+      const offsetZ = -Math.sin(angle) * offset;
+      return <mesh
+        key={`boardwalk-${index}`}
+        position={[x + offsetX, 0.02, z + offsetZ]}
+        rotation={[0, angle, 0]}
+        material={index % 2 ? M.wood : M.woodLight}
+        receiveShadow
+      >
+        <boxGeometry args={[width, 0.05, 0.58]} />
+      </mesh>;
+    })}
   </group>;
 }
 
@@ -95,13 +102,6 @@ export function SenagajimaZone({
     {SENAGA_PROPS.palms.map(({ x, z }) => <PalmTree key={`senaga-palm-${x}-${z}`} position={[x, 0, z]} scale={1.0} />)}
     {SENAGA_PROPS.hibiscus.map(({ x, z }) => <Hibiscus key={`senaga-hibiscus-${x}-${z}`} position={[x, 0, z]} scale={0.95} />)}
 
-    {/* 山頂木棧台的觀景望遠鏡與藍白旗 */}
-    <group position={[SENAGA_CLUSTER.centerX + 2.2, SENAGA_DECK.y, SENAGA_DECK.z - 0.4]}>
-      <mesh position={[0, 0.6, 0]} material={M.metal} castShadow><cylinderGeometry args={[0.06, 0.08, 1.2, 6]} /></mesh>
-      <mesh position={[0, 1.25, 0.1]} rotation={[0.3, 0, 0]} material={M.aegeanDeep} castShadow>
-        <cylinderGeometry args={[0.09, 0.13, 0.62, 10]} />
-      </mesh>
-    </group>
     <mesh position={[SENAGA_CLUSTER.centerX - 2.4, SENAGA_DECK.y + 1.6, SENAGA_DECK.z]} material={M.aegean}>
       <planeGeometry args={[0.7, 1.0]} />
     </mesh>

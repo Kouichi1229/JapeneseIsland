@@ -6,7 +6,7 @@
  * 與街上街景互斥掛載（進屋時整個街景卸載），因此全站仍只有一顆 WebGL Canvas。
  * 三幕的時間感由燈光與天色切換：傍晚暖橙 → 深夜藍 → 清晨淡金。
  */
-import { Suspense, useMemo, useRef } from 'react';
+import { Suspense, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import IslandCanvas from '../../../world/shared/IslandCanvas';
@@ -21,6 +21,8 @@ import {
 import { OKINAWA_MATS as M } from '../zones/okinawaPalette';
 import { markSharedMaterials } from '../../../../utils/threeResources';
 import { getOkinawaInnCopy } from './okinawaInnCopy';
+import InnGuestFigure from './InnGuestFigure';
+import InnBookmarkAcquisition from './InnBookmarkAcquisition';
 
 const INN_MATS = {
   lantern: new THREE.MeshStandardMaterial({ color: '#ffe1a3', emissive: '#ffb24d', emissiveIntensity: 1.15, roughness: 0.6 }),
@@ -342,6 +344,7 @@ export default function ShuriInnInteriorStage({
 }) {
   const mood = MOOD[actId];
   const served = actId !== 'welcome';
+  const [bookmarkHeld, setBookmarkHeld] = useState(false);
   return <div className="okinawa-inn-stage">
     <IslandCanvas profile="standard" cleanup camera={{ position: [0, 2.15, 6.4], fov: 58, near: 0.1, far: 40 }}>
       <color attach="background" args={[mood.background]} />
@@ -353,6 +356,7 @@ export default function ShuriInnInteriorStage({
       <MealTable served={served} />
       {served && <Futon />}
       <InnExitDoor locale={locale} onExit={onExit} />
+      <InnBookmarkAcquisition active={actId === 'farewell'} onAcquired={() => setBookmarkHeld(true)} />
       <Suspense fallback={null}>
         <CharacterModel
           appearance={OKINAWA_INN_HOSTESS_APPEARANCE}
@@ -361,11 +365,10 @@ export default function ShuriInnInteriorStage({
           wave={actId === 'welcome'}
           showPet={false}
         />
-        <CharacterModel
+        <InnGuestFigure
           appearance={appearance}
-          position={[-1.2, 0, 1.45]}
-          rotation={2.0}
-          showPet={false}
+          faceCamera={actId === 'farewell'}
+          heldBookmark={bookmarkHeld}
         />
       </Suspense>
     </IslandCanvas>

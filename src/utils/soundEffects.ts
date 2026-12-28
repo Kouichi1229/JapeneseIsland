@@ -328,3 +328,16 @@ export function playVillagerBlip() {
   tone({ frequency: base * 1.18, duration: 0.08, type: 'square', gain: 0.045, delay: 0.1 });
   tone({ frequency: base * 0.92, duration: 0.1, type: 'square', gain: 0.04, delay: 0.2 });
 }
+
+/**
+ * 動森式獲得紀念品：上升琶音（ドミソドミ）＋細碎金光。
+ * 住宿第三幕書籤升到玩家頭頂時播放一次。
+ */
+export function playKeepsakeFanfare() {
+  if (!isSoundEnabled()) return;
+  [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((frequency, index) => {
+    tone({ frequency, duration: 0.22, type: 'triangle', gain: 0.1 - index * 0.008, delay: index * 0.085 });
+    tone({ frequency: frequency * 2, duration: 0.16, type: 'sine', gain: 0.03, delay: index * 0.085 + 0.012 });
+  });
+  noiseBurst(0.2, 0.07, 0.3, 7600);
+}

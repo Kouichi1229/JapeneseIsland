@@ -23,6 +23,16 @@ import { casualNpcAppearance } from './casualNpcAppearance';
 import { usePasserbyGreeting } from './usePasserbyGreeting';
 import { CasualChatIcon, PhoneGlowIcon } from './okinawaCasualIcons';
 
+/** 首里動線上的常駐對話記號：玩家還沒靠近時，頭頂先浮一個小氣泡提示可對話。 */
+function ShuriChatMarker() {
+  return <NpcSpeechBubble tone="tourist" position={[0.16, 2.12, 0.12]} distanceFactor={14} className="!min-w-0 !rounded-full !px-2 !py-1.5">
+    <span className="flex items-center gap-0.5 font-black leading-none text-[#b06a1f]">
+      <CasualChatIcon size={12} />
+      <span className="text-[9px] tracking-[0.12em]">...</span>
+    </span>
+  </NpcSpeechBubble>;
+}
+
 function CasualBubble({ npc, locale }: { npc: OkinawaCasualNpc; locale: ActiveLocale }) {
   const copy = getOkinawaCasualCopy(locale);
   return <NpcSpeechBubble tone="tourist" position={[0.35, 1.75, 0.25]} distanceFactor={12}>
@@ -58,6 +68,7 @@ function CasualVillager({
       <CharacterModel appearance={casualNpcAppearance(npc.id)} wave={near} showPet={false} />
     </Suspense>
     {greeting && <OkinawaGreetingBubble bubble={greeting} />}
+    {npc.zoneId === 'shuri-street' && !near && !talking && <ShuriChatMarker />}
     {near && <CasualBubble npc={npc} locale={locale} />}
   </group>;
 }

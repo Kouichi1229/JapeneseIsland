@@ -41,6 +41,8 @@ export interface CharacterModelProps {
   handProp?: OkinawaHandPropId | null;
   /** 右手拿著的 3D 刨冰口味（比紀念品優先顯示）；null 代表沒有。 */
   heldShavedIce?: OkinawaShavedIceFlavorId | null;
+  /** 首里民宿第三幕獲得的三線書籤：演出結束後掛在右手。 */
+  heldBookmark?: boolean;
   /** 遞增即觸發一次 2.5 秒試吃動畫（抬手、咬一口、跳躍）。 */
   tasteKey?: number;
   showPet?: boolean;
@@ -69,6 +71,7 @@ export default function CharacterModel({
   heldFood = null,
   handProp = null,
   heldShavedIce = null,
+  heldBookmark = false,
   tasteKey = 0,
   showPet = true,
   scale = 1,
@@ -161,7 +164,7 @@ export default function CharacterModel({
   return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
     <group ref={inner}>
       <Suspense fallback={null}>
-        <ChibiBody appearance={appearance} hairColor={hairColor} pose={pose} heldFood={heldFood} handProp={handProp} heldShavedIce={heldShavedIce} tasteKey={tasteKey} moving={moving} movingRef={stateRef} handAnchorsRef={localCheerHands} battleStance={battleStance} rightArmLiftRef={rightArmLiftRef} penlightCheer={penlightCheer} />
+        <ChibiBody appearance={appearance} hairColor={hairColor} pose={pose} heldFood={heldFood} handProp={handProp} heldShavedIce={heldShavedIce} heldBookmark={heldBookmark} tasteKey={tasteKey} moving={moving} movingRef={stateRef} handAnchorsRef={localCheerHands} battleStance={battleStance} rightArmLiftRef={rightArmLiftRef} penlightCheer={penlightCheer} />
       </Suspense>
     </group>
     {showPet && appearance.pet !== 'none' && <PetCompanion pet={appearance.pet} />}

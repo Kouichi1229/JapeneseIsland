@@ -6,9 +6,7 @@ import type { Group } from 'three';
 import CharacterModel from '../../../../world/CharacterModel';
 import {
   SENAGA_PLAZA_BUSKER,
-  SENAGA_PLAZA_FLOWER_WALLS,
   SENAGA_PLAZA_FOUNTAIN_PALMS,
-  SENAGA_PLAZA_PHOTO_FRAME,
   SENAGA_PLAZA_REST_BENCHES,
   SENAGA_PLAZA_REST_ISLAND,
   SENAGA_PLAZA_STAGE,
@@ -26,51 +24,6 @@ import { usePasserbyGreeting } from '../../casual/usePasserbyGreeting';
 import { OKINAWA_PLAZA_BUSKER_GREETING_ID } from '../../../../../data/okinawa/passerbyGreetings';
 import type { ActiveLocale } from '../../../../../i18n/types';
 import { createHipRoofGeometry } from '../shuri/shuriHipRoof';
-
-/** 海景白框打卡地標：純白拱門＋懸掛的幸福海風鐘，兩側是花圃矮牆。 */
-function PhotoFrameGate() {
-  const frame = SENAGA_PLAZA_PHOTO_FRAME;
-  const half = frame.width / 2;
-  return <group>
-    <group position={[frame.x, 0, frame.z]}>
-      {[-1, 1].map((side) => <mesh
-        key={`photo-pillar-${side}`}
-        position={[side * half, frame.height / 2, 0]}
-        material={M.white}
-        castShadow
-        receiveShadow
-      >
-        <boxGeometry args={[frame.pillarSize, frame.height, frame.pillarSize]} />
-      </mesh>)}
-      <mesh position={[0, frame.height + frame.beamHeight / 2, 0]} material={M.white} castShadow>
-        <boxGeometry args={[frame.width + frame.pillarSize, frame.beamHeight, frame.pillarSize]} />
-      </mesh>
-      {/* 幸福海風鐘：黃銅鐘身＋白色鐘繩，掛在拱門正中央 */}
-      <mesh position={[0, frame.height - 0.06, 0]} material={M.white}>
-        <boxGeometry args={[0.06, 0.06, 0.06]} />
-      </mesh>
-      <mesh position={[0, frame.bellY + 0.12, 0]} material={M.woodLight}>
-        <cylinderGeometry args={[0.012, 0.012, 0.24, 6]} />
-      </mesh>
-      <mesh position={[0, frame.bellY, 0]} material={M.gold} castShadow>
-        <sphereGeometry args={[frame.bellRadius, 12, 10, 0, Math.PI * 2, 0, Math.PI / 1.6]} />
-      </mesh>
-      <mesh position={[0, frame.bellY - frame.bellRadius * 0.72, 0]} material={M.gold}>
-        <cylinderGeometry args={[0.035, 0.035, 0.03, 8]} />
-      </mesh>
-    </group>
-    {SENAGA_PLAZA_FLOWER_WALLS.map((wall) => <group key={wall.id} position={[wall.x, 0, wall.z]}>
-      <mesh position={[0, 0.22, 0]} material={M.stoneLight} castShadow receiveShadow>
-        <boxGeometry args={[wall.width, 0.44, wall.depth]} />
-      </mesh>
-      <mesh position={[0, 0.46, 0]} material={M.leaf}>
-        <boxGeometry args={[wall.width - 0.12, 0.1, wall.depth - 0.12]} />
-      </mesh>
-      <Hibiscus position={[-0.18, 0.5, 0]} scale={0.5} />
-      <Hibiscus position={[0.2, 0.5, 0.1]} scale={0.42} />
-    </group>)}
-  </group>;
-}
 
 /** 中央南國太陽花鐘噴水池：石砌水池＋四向水柱＋金色太陽花鐘。 */
 function SunflowerFountain() {
@@ -277,10 +230,9 @@ function SeasidePavilion() {
   </group>;
 }
 
-/** 瀬長島右側石板廣場的觀光設施：打卡地標、花圃休憩島、木棧舞台與街頭藝人。 */
+/** 瀬長島右側石板廣場的觀光設施：花圃休憩島、木棧舞台與街頭藝人。 */
 export function SenagaPlazaDecor({ locale }: { locale: ActiveLocale }) {
   return <group>
-    <PhotoFrameGate />
     <RestIsland />
     <SeasidePavilion />
     <SeasideStage />

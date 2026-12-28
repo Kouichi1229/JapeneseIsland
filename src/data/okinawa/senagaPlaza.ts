@@ -59,8 +59,8 @@ export const SENAGA_PLAZA_PARASOLS: readonly SenagaPlazaProp[] = [
   { x: 6.0, z: 12.8, rotation: -0.16 },
 ];
 
-/** 南國冷飲餐車：停在廣場東北角，外帶窗口與招牌朝向廣場與海邊。 */
-export const SENAGA_PLAZA_TRUCK: SenagaPlazaProp = { x: -11.0, z: 17.8, rotation: Math.PI };
+/** 南國冷飲餐車：停在廣場路口旁，外帶窗口與招牌朝向廣場動線。 */
+export const SENAGA_PLAZA_TRUCK: SenagaPlazaProp = { x: 2.9, z: 16.1, rotation: Math.PI };
 
 /**
  * 「かき氷・冷たいジュース」攤位的互動點：站在餐車外帶窗口前的沙岸平台，
@@ -70,7 +70,7 @@ export const SENAGA_SHAVED_ICE_STAND = {
   x: SENAGA_PLAZA_TRUCK.x,
   z: SENAGA_PLAZA_TRUCK.z,
   /** 外帶窗口前的最後站立點（餐車碰撞箱之外）。 */
-  service: { x: -11.0, z: 16.55 },
+  service: { x: 2.9, z: 14.85 },
   nearRadius: 1.9,
 } as const;
 

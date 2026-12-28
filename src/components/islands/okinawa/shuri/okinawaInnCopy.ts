@@ -34,9 +34,9 @@ const ZH: OkinawaInnCopy = {
   exitHint: '點擊屋內拉門，或按「走出民宿」回到島上',
   voiceCredit: '語音：AivisSpeech AI 声優-金苗',
   dialogLabel: '首里古民家住宿劇情',
-  keepsakeTitle: '獲得紀念品',
-  keepsakeSubtitle: 'Keepsake acquired',
-  keepsakeBag: '收進背包',
+  keepsakeTitle: '獲得三味線書籤',
+  keepsakeSubtitle: 'Get sanshin bookmark',
+  keepsakeBag: '收進口袋',
 };
 
 const EN: OkinawaInnCopy = {
@@ -53,9 +53,9 @@ const EN: OkinawaInnCopy = {
   exitHint: 'Click the sliding door inside, or press “Step outside” to return to the island',
   voiceCredit: 'Voice: AivisSpeech AI · Kanae',
   dialogLabel: 'Shuri kominka inn stay story',
-  keepsakeTitle: 'Keepsake acquired',
+  keepsakeTitle: 'Get sanshin bookmark',
   keepsakeSubtitle: 'Sanshin bookmark',
-  keepsakeBag: 'Into your bag',
+  keepsakeBag: 'Into your pocket',
 };
 
 export function getOkinawaInnCopy(locale: ActiveLocale): OkinawaInnCopy {
