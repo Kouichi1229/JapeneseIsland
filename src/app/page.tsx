@@ -270,9 +270,9 @@ export default function Home() {
   const okinawa = useOkinawaProgress();
   const isIslandLocked = useCallback(
     (island: Island) =>
-      (island.id === LOVE_ISLAND_ID && !loveUnlocked) ||
+      (island.id === LOVE_ISLAND_ID && !loveUnlocked && daily.exp < 300) ||
       (Boolean(island.hidden) && !island.alwaysUnlocked && !secretUnlocked),
-    [loveUnlocked, secretUnlocked],
+    [daily.exp, loveUnlocked, secretUnlocked],
   );
 
   const appearance = progress.appearance;
@@ -631,7 +631,7 @@ export default function Home() {
   }, []);
 
   const enterWalk = useCallback((id: string) => {
-    if (id === LOVE_ISLAND_ID && !readLoveIslandUnlocked()) return;
+    if (id === LOVE_ISLAND_ID && !readLoveIslandUnlocked() && daily.exp < 300) return;
     playPortalWarp();
     if (id === VOCAB_RPG_ISLAND_ID) {
       router.push('/vocab-rpg');
@@ -652,7 +652,7 @@ export default function Home() {
       setWalkFade('leave');
       walkTimers.current.push(window.setTimeout(() => setWalkFade('idle'), 400));
     }, 320));
-  }, [clearWalkTimers, router]);
+  }, [clearWalkTimers, daily.exp, router]);
 
   const goToIsland = useCallback((islandId: string) => {
     const island = islands.find((item) => item.id === islandId);
@@ -1098,7 +1098,7 @@ export default function Home() {
         </div>}
         <p>{current.region === 'foundation' ? t('基礎根基群島') : current.region === 'secret' ? <><GameIcon name="flower" size={13} /> {t('海外秘境 · 無橋島嶼')}</> : current.region === 'culture' ? <><GameIcon name="castle" size={13} /> {t('文化探索群島 · 地理／神社／工藝／知識／特色體驗')}</> : t('語意與痛點群島')} · {completionByIsland[current.id] ?? 0}% {t('已點亮')}</p>
         <div className="preview-actions">
-          <button type="button" className={current.id === 'okinawa-island' ? 'panel inline-flex items-center gap-1.5' : 'preview-walk-button'} disabled={isIslandLocked(current)} onClick={() => enterWalk(current.id)}>{isIslandLocked(current) ? <><GameIcon name="lock" size={15} /> {current.id === LOVE_ISLAND_ID ? t('COMING SOON') : t('尚未解鎖秘境')}</> : current.id === KARAOKE_ISLAND_ID ? <><GameIcon name="mic" size={15} /> {t('登島進入 Disco 舞廳')}</> : current.id === LOVE_ISLAND_ID ? <><GameIcon name="heart" size={15} /> {t('登島心動漫遊')}</> : current.id === VOCAB_RPG_ISLAND_ID ? <><GameIcon name="sword" size={15} /> {t('進入單字冒險')}</> : current.id === 'okinawa-island' ? <><GameIcon name="hiker" size={15} /> {t('逛逛島嶼外觀')}</> : <><GameIcon name="hiker" size={15} /> {t('登島觀光漫遊')}</>}</button>
+          <button type="button" className={current.id === 'okinawa-island' ? 'panel inline-flex items-center gap-1.5' : 'preview-walk-button'} disabled={isIslandLocked(current)} onClick={() => enterWalk(current.id)}>{isIslandLocked(current) ? <><GameIcon name="lock" size={15} /> {current.id === LOVE_ISLAND_ID ? t('累積 300 EXP 後開放') : t('尚未解鎖秘境')}</> : current.id === KARAOKE_ISLAND_ID ? <><GameIcon name="mic" size={15} /> {t('登島進入 Disco 舞廳')}</> : current.id === LOVE_ISLAND_ID ? <><GameIcon name="heart" size={15} /> {t('登島心動漫遊')}</> : current.id === VOCAB_RPG_ISLAND_ID ? <><GameIcon name="sword" size={15} /> {t('進入單字冒險')}</> : current.id === 'okinawa-island' ? <><GameIcon name="hiker" size={15} /> {t('逛逛島嶼外觀')}</> : <><GameIcon name="hiker" size={15} /> {t('登島觀光漫遊')}</>}</button>
           {!current.hidden && current.id !== LOVE_ISLAND_ID && <Link href={`/island/${current.id}`}><button className={current.id === 'okinawa-island' ? 'preview-walk-button' : 'panel inline-flex items-center gap-1.5'}>{current.id === 'okinawa-island' ? <><GameIcon name="hiker" size={15} /> {t('進入沖繩大地遊戲')}</> : <><GameIcon name="book" size={15} />{t('開始學習（文法／測驗）')}</>}</button></Link>}
           {!current.hidden && current.id !== LOVE_ISLAND_ID && !ISLANDS_WITHOUT_EXTERNAL_SHOP.has(current.id) && <button type="button" className="preview-shop-button" onClick={() => setShopIslandId(current.id)}><GameIcon name="shop" size={15} /> {t('逛特產店')}</button>}
         </div>
