@@ -7,8 +7,8 @@ import CharacterModel from '../../../../world/CharacterModel';
 import {
   SENAGA_PLAZA_BENCHES,
   SENAGA_PLAZA_BINOCULARS,
-  SENAGA_PLAZA_EAST_PLAIN,
   SENAGA_PLAZA_EAST_RAILING,
+  SENAGA_PLAZA_ORGANIC,
   SENAGA_PLAZA_PARASOLS,
   SENAGA_PLAZA_TOURISTS,
   type SenagaPlazaTourist,
@@ -23,6 +23,18 @@ import { StoneBench } from '../okinawaStoneBench';
 import { OkinawaGreetingBubble } from '../../casual/OkinawaGreetingBubble';
 import { usePasserbyGreeting } from '../../casual/usePasserbyGreeting';
 import type { ActiveLocale } from '../../../../../i18n/types';
+import { GroundBlendBands, ScatterMeadow } from '../okinawaGroundDecor';
+
+/**
+ * 廣場外圍的花草散佈避讓圈：廣場本體、白色露台、跨海木橋與星砂沙洲。
+ * 讓花草只長在真正的空地上，不會穿進鋪面或沙洲。
+ */
+const PLAZA_MEADOW_AVOID = [
+  { x: SENAGA_PLAZA_ORGANIC.centerX, z: SENAGA_PLAZA_ORGANIC.centerZ, radius: SENAGA_PLAZA_ORGANIC.radiusX + 1 },
+  { x: -14, z: 6, radius: 9 },
+  { x: 0, z: -22, radius: 4 },
+  { x: 0, z: -31, radius: 9 },
+] as const;
 
 /** 藍白遮陽傘＋木桌＋兩張椅子＋冰飲，一組就是一席海景座位。 */
 function ParasolTable({ x, z, rotation }: { x: number; z: number; rotation: number }) {
@@ -123,11 +135,21 @@ export function SenagaPlaza({
   locale: ActiveLocale;
 }) {
   return <group>
-    {/* 單一層淺暖色石材廣場：整片矩形鋪面同時涵蓋露台前緣與東側大廣場，
-        舊版圓形疊層與斜交灰石板條已全部移除，不再有兩層地板打架的 Z-fighting。 */}
-    <mesh position={[SENAGA_PLAZA_EAST_PLAIN.x, 0.006, SENAGA_PLAZA_EAST_PLAIN.z]} rotation={[-Math.PI / 2, 0, 0]} material={M.stoneLight} receiveShadow>
-      <planeGeometry args={[SENAGA_PLAZA_EAST_PLAIN.width, SENAGA_PLAZA_EAST_PLAIN.depth]} />
-    </mesh>
+    {/* 有機橢圓石板廣場：移除原本 30×24m 的灰色矩形地板，
+        外緣以石板→沙地→草地的多圈漸層過渡，南側不再壓到木棧道與星砂海灘。 */}
+    <GroundBlendBands
+      centerX={SENAGA_PLAZA_ORGANIC.centerX}
+      centerZ={SENAGA_PLAZA_ORGANIC.centerZ}
+      radiusX={SENAGA_PLAZA_ORGANIC.radiusX}
+      radiusZ={SENAGA_PLAZA_ORGANIC.radiusZ}
+      fromColor="#e6ddc8"
+      toColor="#a9c47f"
+      innerRatio={SENAGA_PLAZA_ORGANIC.blendInnerRatio}
+      steps={SENAGA_PLAZA_ORGANIC.blendSteps}
+      y={-0.004}
+      solidColor="#e6ddc8"
+    />
+    <ScatterMeadow seed={921} count={16} minRadius={11} maxRadius={21} avoid={PLAZA_MEADOW_AVOID} y={0.01} />
 
     {SENAGA_PLAZA_PARASOLS.map((prop) => <ParasolTable key={`parasol-${prop.x}-${prop.z}`} {...prop} />)}
     {SENAGA_PLAZA_AVENUE_PARASOLS.map((prop) => <ParasolTable key={`avenue-parasol-${prop.x}-${prop.z}`} {...prop} />)}

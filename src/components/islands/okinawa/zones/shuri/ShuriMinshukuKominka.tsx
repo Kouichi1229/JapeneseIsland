@@ -21,6 +21,7 @@ import {
 } from '../../../../../data/okinawa/shuriMinshuku';
 import { createHipRoofGeometry, SHURI_ROOF_TILE_LINES } from './shuriHipRoof';
 import { isNearOkinawaInnDoor } from '../../../../../features/okinawa/engine/okinawaInnStay';
+import { OKINAWA_INN_DOOR_HOTZONE } from '../../../../../data/okinawa/shuriInnStay';
 import { OKINAWA_PLAYER_TRACKER } from '../../okinawaPlayerTracker';
 
 const POSTS = [-4.2, -2.1, 2.1, 4.2];
@@ -169,7 +170,19 @@ function InnEntrance({
     window.setTimeout(onEnter, 420);
   };
 
+  const doorHalfWidth = (OKINAWA_INN_DOOR_HOTZONE.maxX - OKINAWA_INN_DOOR_HOTZONE.minX) / 2;
+
   return <group position={[1.3, 0, SHURI_MINSHUKU.bodyDepth / 2 - 0.04]}>
+    {/* 整面門牆的透明點擊板：點在門框、門楣或兩片拉門任何一處都能入住。 */}
+    <mesh
+      position={[0, 1.15, -0.02]}
+      onClick={openAndEnter}
+      onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
+      onPointerOut={() => { document.body.style.cursor = 'auto'; }}
+    >
+      <boxGeometry args={[doorHalfWidth * 2, 2.3, 0.2]} />
+      <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+    </mesh>
     <mesh position={[0, 1.22, -0.02]} material={M.woodDark} castShadow>
       <boxGeometry args={[2.46, 1.62, 0.06]} />
     </mesh>
@@ -208,12 +221,18 @@ function InnEntrance({
     <mesh position={[0, 1.82, 0.17]} material={M.white}>
       <boxGeometry args={[0.16, 0.4, 0.032]} />
     </mesh>
-    {near && <ClampedHtml position={[0, 2.62, 0.3]} distanceFactor={10} minScale={0.58} maxScale={1}>
-      <div className="okinawa-inn-door-hint">
-        <strong>{label}</strong>
-        <span>{hint}</span>
+    {/* 門上方常駐的閃爍向下箭頭＋放大「入住古民家」字卡；走近再補一行操作提示。 */}
+    <ClampedHtml position={[0, 2.98, 0.36]} distanceFactor={11} minScale={0.6} maxScale={1.05}>
+      <div className={`okinawa-inn-door-marker${near ? ' is-near' : ''}`}>
+        <span className="okinawa-inn-door-marker-arrow" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3v13M6 11l6 6 6-6" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+        <strong className="okinawa-inn-door-marker-title">{label}</strong>
+        {near && <span className="okinawa-inn-door-marker-hint">{hint}</span>}
       </div>
-    </ClampedHtml>}
+    </ClampedHtml>
   </group>;
 }
 

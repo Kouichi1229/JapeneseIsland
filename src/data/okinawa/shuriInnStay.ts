@@ -247,3 +247,14 @@ export const OKINAWA_INN_ENTRANCE = {
   /** 靠近拉門多近才顯示「入住」提示氣泡（公尺）。 */
   promptRadius: 2.6,
 } as const;
+
+/**
+ * 整面拉門牆的點擊熱區：只要點在這片門牆上都能入住，不必精準點兩片門扇。
+ * 緣側兩側長椅的坐下熱區都在這個範圍之外，兩種互動不會互相搶點擊。
+ */
+export const OKINAWA_INN_DOOR_HOTZONE = {
+  minX: OKINAWA_INN_ENTRANCE.doorX - 1.25,
+  maxX: OKINAWA_INN_ENTRANCE.doorX + 1.25,
+  minZ: OKINAWA_INN_ENTRANCE.doorZ - 0.24,
+  maxZ: OKINAWA_INN_ENTRANCE.doorZ + 0.12,
+} as const;

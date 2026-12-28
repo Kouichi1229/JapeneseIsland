@@ -53,15 +53,20 @@ export function RopeBoardwalk({
   const postZ = Array.from({ length: postCount }, (_, index) => -length / 2 + (length / (postCount - 1)) * index);
 
   return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
-    {Array.from({ length: plankCount }, (_, index) => <mesh
-      key={`deck-plank-${index}`}
-      position={[0, 0.015, -length / 2 + plankDepth * (index + 0.5)]}
-      receiveShadow
-      castShadow
-    >
-      <boxGeometry args={[width, 0.05, plankDepth * 0.86]} />
-      <meshStandardMaterial color={index % 2 ? BEACH_PALETTE.deck : BEACH_PALETTE.deckAlt} roughness={0.92} />
-    </mesh>)}
+    {Array.from({ length: plankCount }, (_, index) => {
+      // 每片木板長短與側向偏移都略有不同，海側邊緣自然參差，不再是一整排等長直邊。
+      const plankWidth = width * (0.84 + ((index * 37) % 13) / 78);
+      const offset = Math.sin(index * 1.3) * 0.05;
+      return <mesh
+        key={`deck-plank-${index}`}
+        position={[offset, 0.015, -length / 2 + plankDepth * (index + 0.5) + Math.sin(index * 1.9) * 0.012]}
+        receiveShadow
+        castShadow
+      >
+        <boxGeometry args={[plankWidth, 0.05, plankDepth * (0.78 + ((index * 17) % 7) / 28)]} />
+        <meshStandardMaterial color={index % 2 ? BEACH_PALETTE.deck : BEACH_PALETTE.deckAlt} roughness={0.92} />
+      </mesh>;
+    })}
 
     {[-1, 1].map((side) => <group key={`deck-rail-${side}`} position={[(side * width) / 2, 0, 0]}>
       {postZ.map((z) => <group key={`deck-post-${side}-${z}`} position={[0, 0, z]}>

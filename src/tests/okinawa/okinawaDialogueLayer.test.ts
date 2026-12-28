@@ -45,7 +45,7 @@ describe('NPC 對話卡的圖層與浮動按鈕互斥', () => {
     const hideBlocks = CSS.match(/\.okinawa-page\.is-dialogue-open[^{]*\{[^}]*\}/g) ?? [];
     const hidden = hideBlocks.join('\n');
     assert.match(hidden, /\.okinawa-bench-prompt/);
-    assert.match(hidden, /\.okinawa-inn-door-hint/);
+    assert.match(hidden, /\.okinawa-inn-door-marker/);
     assert.match(hidden, /display:\s*none/);
   });
 
@@ -60,6 +60,6 @@ describe('NPC 對話卡的圖層與浮動按鈕互斥', () => {
     const bench = read('src/components/islands/okinawa/OkinawaBenchPrompt.tsx');
     assert.match(bench, /className=\{`okinawa-bench-prompt/);
     const inn = read('src/components/islands/okinawa/zones/shuri/ShuriMinshukuKominka.tsx');
-    assert.match(inn, /className="okinawa-inn-door-hint"/);
+    assert.match(inn, /className=\{`okinawa-inn-door-marker/);
   });
 });
