@@ -58,6 +58,12 @@ AGENTS.md — JapeneseIsland（太陽島ポカポカ）開發與架構規範
         • 瀬長島度假區地面與路人問候：純計算 `features/okinawa/engine/okinawaSenagaGround.ts`（度假區 `heightAt`：中央石板大廣場與外圍草地嚴格 `y = 0`，只保留白色露台石階與木棧台），`okinawaSceneMaps.okinawaSceneHeightAt(mapId, x, z)` 讓每張分區地圖只認自己島上的地形（角色、NPC、點擊落點都走這條）；純資料 `data/okinawa/passerbyGreetings.ts`（日文＋繁中＋英文問候）與純計算 `features/okinawa/travelChats/passerbyGreeting.ts`（3.8m 自動亮起、4.5m 淡出的感應狀態機），3D 在 `components/islands/okinawa/casual/`（`usePasserbyGreeting`＋`OkinawaGreetingBubble`）。
         • 守門測試：`src/tests/okinawa/okinawaWalkSurface.test.ts`（階梯／緩坡／木橋高度與碰撞）、`okinawaSenagaGroundCleanup.test.ts`（度假區零浮空高度與殘留石板清除）、`okinawaPasserbyGreeting.test.ts`（路人靠近問候氣泡的多語系與感應半徑）、`okinawaGuideRadar.test.ts`（傳送點皆為無碰撞空地）、`okinawaYuiRail.test.ts`（三站資料、軌道插值、乘車狀態機、月台與到站落地安全）、`src/tests/app/okinawaSandboxLayering.test.ts`（≤400 行與分層）。
 
+
+2-5. 世界群島沉浸式主島量體（戀愛心動島／單字冒險島）：
+        • 島基半徑、建築包圍盒、覆蓋率與入口落點全部集中在 `src/features/world/engine/islandLandmarkPlan.ts`（純 TS，禁 three／React）；3D 地標與 `src/tests/world/islandLandmarkPresentation.test.ts` 共用同一份計畫，禁止在元件內另寫一套尺寸。
+        • `entrance` 必須等於 `islandSpawnPoint(island.radius)`，且不可被 `structure`／`grove` 量體佔住；`surfaceY` 要和島面高度一致，玩家點擊島嶼移動時才會自然站在入口。
+        • 覆蓋率門檻：戀愛島 ≥ 75%、單字冒險島 ≥ 70%（以島基圓面積格點取樣計算），避免建築再次縮成中央一小撮。
+
 3. Three.js / React Three Fiber 效能與資源安全：
 	• 拆分或新增 3D 場景時，必須確保 dispose() 正確釋放動態建立的幾何與材質，同時嚴禁誤釋放模組層級的共用材質（如 WORLD_SHARED_MATERIALS）。
 	• 注意手機版 WebGL 效能與 RWD 橫直向操作體驗。

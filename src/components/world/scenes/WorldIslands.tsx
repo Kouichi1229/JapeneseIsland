@@ -18,6 +18,7 @@ import {
   islandShopPosition,
   resolveIslandSpots,
 } from '../islandLayout';
+import { LOVE_LANDMARK_PLAN, WORD_ADVENTURE_LANDMARK_PLAN } from '../../../features/world/engine/islandLandmarkPlan';
 import { NATURAL_SPOT_IDS, NIGHT_AMBER, NightModeContext, isNaturalIsland, isNaturalSpot } from '../nightLighting';
 import NpcSpeechBubble from '../NpcSpeechBubble';
 import { playIslandTap } from '../../../utils/soundEffects';
@@ -142,8 +143,11 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
   const grand = item.id === 'n1-challenge-island';
   const directEnter = DIRECT_ENTER_ISLAND_IDS.includes(item.id);
   const immersiveModel = item.landmarkType === 'love-island' || item.landmarkType === 'vocab-rpg';
-  // 沉浸式地標的實際島面（白沙 5.2／青石 5.2）比通用島半徑小，裝飾與花瓣都貼齊這層島面。
-  const surfaceRadius = immersiveModel ? 5.2 : radius;
+  // 沉浸式地標（戀愛島／單字冒險島）自繪大島基，裝飾與花瓣都貼齊這層島面。
+  const immersiveRadius = item.landmarkType === 'love-island'
+    ? LOVE_LANDMARK_PLAN.baseRadius
+    : item.landmarkType === 'vocab-rpg' ? WORD_ADVENTURE_LANDMARK_PLAN.baseRadius : radius;
+  const surfaceRadius = immersiveModel ? immersiveRadius : radius;
   const showSpotPins = !immersiveModel;
   const tapIsland = () => {
     playIslandTap();
@@ -251,7 +255,7 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
       <cylinderGeometry args={[radius * ISLAND_HITBOX_SCALE, radius * ISLAND_HITBOX_SCALE, 2.7, 20]} />
       <meshBasicMaterial transparent opacity={0} depthWrite={false} color="#ffffff" />
     </mesh>}
-    {showLabel && <Html position={[0, grand ? 12.2 : item.landmarkType === 'energy-dome' ? 13.4 : item.landmarkType === 'fuji-tv' ? 7.2 : item.landmarkType === 'shrine-goshuin' ? 6.6 : item.landmarkType === 'japan-map' ? 5.1 : item.landmarkType === 'craft-workshops' ? 4.4 : item.landmarkType === 'love-island' ? 7.4 : item.landmarkType === 'vocab-rpg' ? 8.2 : 4.2, 0]} center distanceFactor={grand ? 24 : 18} zIndexRange={[1, 10]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
+    {showLabel && <Html position={[0, grand ? 12.2 : item.landmarkType === 'energy-dome' ? 13.4 : item.landmarkType === 'fuji-tv' ? 7.2 : item.landmarkType === 'shrine-goshuin' ? 6.6 : item.landmarkType === 'japan-map' ? 5.1 : item.landmarkType === 'craft-workshops' ? 4.4 : item.landmarkType === 'love-island' ? 13.4 : item.landmarkType === 'vocab-rpg' ? 13.2 : 4.2, 0]} center distanceFactor={grand ? 24 : 18} zIndexRange={[1, 10]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
       <button className={`island-float-label ${WORLD_FLOAT_LABEL_CLASS} ${grand ? 'challenge-island-label' : ''} ${hover ? 'island-float-label-active' : ''}`} onClick={(event) => { event.stopPropagation(); tapIsland(); }}>
         <span className="island-label-title">{mastered ? <GameIcon name="crown" size={12} /> : null}{item.hidden ? (locked ? <GameIcon name="lock" size={12} /> : <GameIcon name="sparkle" size={12} />) : null}{grand ? t('N1～N5 綜合試煉神殿') : item.name}{COMING_SOON_ISLAND_IDS.includes(item.id) ? <em className="coming-soon-badge">COMING SOON</em> : null}<i className={`season-badge season-${item.season}`} title={`${seasonStyle.label}季`}><EmojiIcon emoji={seasonStyle.icon} size={12} /></i></span><small>{item.prefecture} · {item.landmarkName}{completion > 0 ? ` · ${completion}%` : ''}</small>
       </button>

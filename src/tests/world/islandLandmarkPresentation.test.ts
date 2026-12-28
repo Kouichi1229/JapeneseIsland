@@ -2,6 +2,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
+import { islands } from '@/data/islands';
+import { DIRECT_ENTER_ISLAND_IDS } from '@/data/worldArchipelagoLayout';
+import {
+  LOVE_LANDMARK_PLAN,
+  WORD_ADVENTURE_LANDMARK_PLAN,
+  entranceBlocked,
+  landmarkBuildingFootprint,
+  landmarkCoverage,
+  landmarkFootprint,
+} from '@/features/world/engine/islandLandmarkPlan';
+import { islandSpawnPoint } from '@/components/world/islandLayout';
+import { KNOWLEDGE_HALL } from '@/components/world/knowledgeIslandLayout';
 
 const ROOT = join(__dirname, '../../..');
 const HAN = /[\u3400-\u9fff]/;
@@ -12,63 +24,108 @@ const wordAdventure = read('src/components/world/scenes/landmarks/WordAdventureL
 const worldIslands = read('src/components/world/scenes/WorldIslands.tsx');
 const worldLandmarks = read('src/components/world/scenes/WorldLandmarks.tsx');
 
-function countMatches(source: string, pattern: RegExp): number {
-  return source.match(pattern)?.length ?? 0;
-}
+const loveIsland = islands.find((island) => island.id === 'love-island')!;
+const vocabIsland = islands.find((island) => island.id === 'vocab-rpg-island')!;
 
-describe('戀愛心動島世界地圖地標', () => {
-  it('雙層島基為暖白沙灘 5.2 與粉櫻草地 4.4', () => {
-    assert.match(romance, /const SAND_RADIUS = 5\.2;/);
-    assert.match(romance, /const GRASS_RADIUS = 4\.4;/);
+describe('戀愛心動島世界地圖地標量體', () => {
+  it('自繪島基半徑對齊世界群島島嶼半徑，不再縮成中央小島', () => {
+    assert.ok(LOVE_LANDMARK_PLAN.baseRadius >= (loveIsland.radius ?? 0) * 0.9);
+    assert.ok(LOVE_LANDMARK_PLAN.baseRadius > 10, '戀愛島島基必須覆蓋整座大島');
+    assert.match(romance, /const \{ baseRadius, lawnRadius, surfaceY \} = LOVE_LANDMARK_PLAN;/);
   });
 
-  it('純白海誓鐘樓教堂尺寸符合主殿 3.2×2.4×2.6 與鐘樓 1.2×1.2×4.6', () => {
-    assert.match(romance, /const MAIN_HALL = \{ width: 3\.2, height: 2\.6, depth: 2\.4 \};/);
-    assert.match(romance, /const BELL_TOWER = \{ width: 1\.2, height: 4\.6, depth: 1\.2 \};/);
+  it('主體建築群覆蓋島基 75% 以上面積，包圍盒跨距也達 75%', () => {
+    const coverage = landmarkCoverage(LOVE_LANDMARK_PLAN);
+    assert.ok(coverage >= 0.75, `戀愛島建築群覆蓋率僅 ${(coverage * 100).toFixed(1)}%`);
+    const footprint = landmarkFootprint(LOVE_LANDMARK_PLAN);
+    assert.ok(footprint.width >= LOVE_LANDMARK_PLAN.baseRadius * 1.5);
+    assert.ok(Math.min(footprint.width, footprint.depth) / (LOVE_LANDMARK_PLAN.baseRadius * 2) >= 0.75);
   });
 
-  it('教堂鐘樓佔島面 60% 以上，並有粉色花拱門與 6–8 棵球冠粉櫻樹', () => {
-    const trees = romance.slice(romance.indexOf('const SAKURA_TREES'), romance.indexOf('];', romance.indexOf('const SAKURA_TREES')));
-    const treeCount = countMatches(trees, /\{ x: /g);
-    assert.ok(treeCount >= 6 && treeCount <= 8, `粉櫻樹應為 6–8 棵，實際 ${treeCount}`);
-    assert.match(romance, /function FlowerArch/);
-    assert.match(romance, /sphereGeometry args=\{\[0\.88/);
+  it('純白海誓鐘樓教堂與鐘樓量體至少與知識之島大殿同級', () => {
+    assert.ok(LOVE_LANDMARK_PLAN.cathedral.width >= KNOWLEDGE_HALL.halfWidth * 2);
+    assert.ok(LOVE_LANDMARK_PLAN.cathedral.bodyHeight >= KNOWLEDGE_HALL.bodyHeight);
+    const towerTop = LOVE_LANDMARK_PLAN.surfaceY + 0.3 + LOVE_LANDMARK_PLAN.bellTower.shaftHeight + 2.05;
+    assert.ok(towerTop >= 10, `鐘樓總高僅 ${towerTop.toFixed(2)}`);
   });
 
-  it('保留懸停發光並沿用瀏覽器的雙語浮動標籤', () => {
+  it('所有量體都留在島基範圍內，不會浮出海岸線', () => {
+    for (const mass of LOVE_LANDMARK_PLAN.masses) {
+      assert.ok(Math.abs(mass.x) + mass.width / 2 <= LOVE_LANDMARK_PLAN.baseRadius + 0.01, `${mass.kind} 量體超出島基`);
+      assert.ok(Math.abs(mass.z) + mass.depth / 2 <= LOVE_LANDMARK_PLAN.baseRadius + 0.01, `${mass.kind} 量體超出島基`);
+    }
+  });
+
+  it('中庭三座花拱門與 10～12 棵大型粉櫻填滿左右', () => {
+    assert.equal(LOVE_LANDMARK_PLAN.arches.length, 3);
+    assert.ok(LOVE_LANDMARK_PLAN.sakura.length >= 10 && LOVE_LANDMARK_PLAN.sakura.length <= 12);
+    assert.match(read('src/components/world/scenes/landmarks/romance/SakuraGrove.tsx'), /LoveInstanced/);
+    assert.match(read('src/components/world/scenes/landmarks/romance/HeartGarden.tsx'), /function FlowerArch/);
+  });
+});
+
+describe('單字冒險島世界地圖地標量體', () => {
+  it('八角島基與青石城垣基座鋪滿島嶼主體', () => {
+    assert.ok(WORD_ADVENTURE_LANDMARK_PLAN.baseRadius >= (vocabIsland.radius ?? 0) * 0.9);
+    assert.equal(WORD_ADVENTURE_LANDMARK_PLAN.bailey.radius, 10.5);
+    assert.match(wordAdventure, /const \{ baseRadius, bailey, surfaceY \} = WORD_ADVENTURE_LANDMARK_PLAN;/);
+  });
+
+  it('三層言靈天守閣與城垣、鳥居、靈石柱覆蓋島基 70% 以上', () => {
+    const coverage = landmarkCoverage(WORD_ADVENTURE_LANDMARK_PLAN);
+    assert.ok(coverage >= 0.7, `單字冒險島建築群覆蓋率僅 ${(coverage * 100).toFixed(1)}%`);
+    const building = landmarkBuildingFootprint(WORD_ADVENTURE_LANDMARK_PLAN);
+    assert.ok(building.width >= WORD_ADVENTURE_LANDMARK_PLAN.baseRadius * 1.5);
+  });
+
+  it('天守閣三層尺寸與知識之島主殿同一量級', () => {
+    const [tierOne, , tierThree] = WORD_ADVENTURE_LANDMARK_PLAN.keep.tiers;
+    assert.ok(tierOne.width >= KNOWLEDGE_HALL.halfWidth * 2);
+    assert.ok(tierOne.height + WORD_ADVENTURE_LANDMARK_PLAN.keep.tiers[1].height >= KNOWLEDGE_HALL.bodyHeight);
+    assert.ok(tierThree.width >= 3.6);
+    assert.equal(WORD_ADVENTURE_LANDMARK_PLAN.runeRing.count, 6);
+    assert.match(read('src/components/world/scenes/landmarks/wordAdventure/RunePillarRing.tsx'), /RunePillar/);
+  });
+});
+
+describe('玩家點擊島嶼移動與進島互動', () => {
+  it('入口站立點就是角色移動既有的登島落點，且不被建築或樹木佔住', () => {
+    for (const [plan, island] of [
+      [LOVE_LANDMARK_PLAN, loveIsland],
+      [WORD_ADVENTURE_LANDMARK_PLAN, vocabIsland],
+    ] as const) {
+      const [spawnX, spawnZ] = islandSpawnPoint(island.radius ?? 3.5);
+      assert.ok(Math.abs(plan.entrance.x - spawnX) < 1e-6);
+      assert.ok(Math.abs(plan.entrance.z - spawnZ) < 1e-6);
+      assert.equal(entranceBlocked(plan), false, `${plan.id} 的登島落點被建築擋住`);
+    }
+  });
+
+  it('兩座島仍走「點擊島嶼 → 角色移動 → 進島」既有流程', () => {
+    assert.ok(DIRECT_ENTER_ISLAND_IDS.includes('love-island'));
+    assert.ok(DIRECT_ENTER_ISLAND_IDS.includes('vocab-rpg-island'));
+    assert.match(worldIslands, /const tapIsland = \(\) => \{/);
+    assert.match(worldIslands, /if \(directEnter && onEnterWalk\) \{ onEnterWalk\(item\.id\); return; \}/);
+    assert.match(worldIslands, /onGroundClick\(event\.point\.x, event\.point\.z\)/);
+    assert.match(worldIslands, /onTravel\(item\.id\)/);
+  });
+
+  it('地標仍接收懸停狀態，點擊與浮動島名沿用既有入口', () => {
+    assert.match(worldLandmarks, /case 'love-island':\s*\n\s*return <LoveIslandWorldLandmark hovered=\{hovered\} \/>;/);
+    assert.match(worldLandmarks, /case 'vocab-rpg':\s*\n\s*return <VocabAdventureIslandLandmark hovered=\{hovered\} \/>;/);
     assert.match(romance, /hovered = false/);
-    assert.match(romance, /const glow = hovered \?/);
+    assert.match(wordAdventure, /hovered = false/);
     assert.match(worldIslands, /island-float-label/);
   });
-});
 
-describe('單字冒險島世界地圖地標', () => {
-  it('雙層島基為青石岩盤 5.2 與苔綠高台 4.2', () => {
-    assert.match(wordAdventure, /const BASE_RADIUS = 5\.2;/);
-    assert.match(wordAdventure, /const PLATFORM_RADIUS = 4\.2;/);
-  });
-
-  it('六根青藍發光符文石柱環繞島面', () => {
-    assert.match(wordAdventure, /const RUNE_PILLAR_COUNT = 6;/);
-    assert.match(wordAdventure, /RUNE_PILLARS\.map/);
-    assert.match(wordAdventure, /emissive="#28d8ef"/);
-  });
-
-  it('三層言靈天守閣尺寸與懸浮旋轉金色菱形水晶', () => {
-    assert.match(wordAdventure, /const TIER_ONE = \{ width: 3\.6, depth: 3\.6, height: 1\.4 \};/);
-    assert.match(wordAdventure, /const TIER_TWO = \{ width: 2\.8, depth: 2\.8, height: 1\.4 \};/);
-    assert.match(wordAdventure, /octahedronGeometry args=\{\[0\.42/);
-    assert.match(wordAdventure, /crystal\.current\.rotation\.y = clock\.elapsedTime \* 0\.9;/);
-  });
-
-  it('正面保留朱紅鳥居與石階', () => {
-    assert.match(wordAdventure, /<Torii position=\{\[0, PLATFORM_TOP, 3\.5\]\} scale=\{1\.15\} \/>/);
-    assert.match(wordAdventure, /function StoneSteps/);
-    assert.match(wordAdventure, /hovered = false/);
+  it('沉浸式島嶼的實際島面半徑改由量體計畫提供，不再硬寫 5.2', () => {
+    assert.match(worldIslands, /LOVE_LANDMARK_PLAN\.baseRadius/);
+    assert.match(worldIslands, /WORD_ADVENTURE_LANDMARK_PLAN\.baseRadius/);
+    assert.equal(/const surfaceRadius = immersiveModel \? 5\.2 : radius;/.test(worldIslands), false);
   });
 });
 
-describe('世界地圖沉浸式島嶼外觀清理', () => {
+describe('沉浸式島嶼外觀與分層守則', () => {
   it('不再為戀愛島與單字冒險島疊上通用灰色八角岩盤', () => {
     const guard = worldIslands.indexOf('{!immersiveModel && <>');
     const base = worldIslands.indexOf('cylinderGeometry args={[radius * 0.91');
@@ -79,25 +136,37 @@ describe('世界地圖沉浸式島嶼外觀清理', () => {
     assert.match(worldIslands, /\{showSpotPins && spots\.map/);
   });
 
-  it('地標仍接收懸停狀態，點擊與標籤沿用既有流程', () => {
-    assert.match(worldLandmarks, /case 'love-island':\s*\n\s*return <LoveIslandWorldLandmark hovered=\{hovered\} \/>;/);
-    assert.match(worldLandmarks, /case 'vocab-rpg':\s*\n\s*return <VocabAdventureIslandLandmark hovered=\{hovered\} \/>;/);
-    assert.match(worldIslands, /tapIsland\(\)/);
-  });
-
   it('舊地標檔案以 barrel 形式保留相容匯出', () => {
     assert.match(read('src/components/world/scenes/landmarks/loveIsland.tsx'), /export \{ default \} from '\.\/RomanceIslandLandmark';/);
     assert.match(read('src/components/world/scenes/landmarks/vocabAdventureIsland.tsx'), /export \{ default \} from '\.\/WordAdventureLandmark';/);
   });
 
-  it('兩個新地標檔案 ≤ 400 行，且畫面文字零中文殘留', () => {
-    for (const [path, source] of [
-      ['src/components/world/scenes/landmarks/RomanceIslandLandmark.tsx', romance],
-      ['src/components/world/scenes/landmarks/WordAdventureLandmark.tsx', wordAdventure],
-    ] as const) {
+  it('島基不與知識之島重疊，維持海上間距', () => {
+    const knowledge = islands.find((island) => island.id === 'knowledge-island')!;
+    const distance = Math.hypot(loveIsland.position[0] - knowledge.position[0], loveIsland.position[2] - knowledge.position[2]);
+    assert.ok(distance > LOVE_LANDMARK_PLAN.baseRadius + (knowledge.radius ?? 0));
+  });
+
+  it('本次新增與修改的檔案皆 ≤ 400 行，且地標畫面字串零中文殘留', () => {
+    const files = [
+      'src/features/world/engine/islandLandmarkPlan.ts',
+      'src/components/world/scenes/landmarks/RomanceIslandLandmark.tsx',
+      'src/components/world/scenes/landmarks/WordAdventureLandmark.tsx',
+      'src/components/world/scenes/landmarks/romance/SeasideCathedral.tsx',
+      'src/components/world/scenes/landmarks/romance/HeartGarden.tsx',
+      'src/components/world/scenes/landmarks/romance/SakuraGrove.tsx',
+      'src/components/world/scenes/landmarks/wordAdventure/KotodamaKeep.tsx',
+      'src/components/world/scenes/landmarks/wordAdventure/RunePillarRing.tsx',
+      'src/components/world/scenes/WorldIslands.tsx',
+      'src/tests/world/islandLandmarkPresentation.test.ts',
+    ];
+    for (const path of files) {
+      const source = read(path);
       assert.ok(source.replace(/\n$/, '').split('\n').length <= 400, `${path} 超過 400 行`);
-      const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-      assert.equal(HAN.test(code), false, `${path} 的畫面字串仍有中文`);
+      if (path.startsWith('src/components/world/scenes/landmarks/')) {
+        const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+        assert.equal(HAN.test(code), false, `${path} 的畫面字串仍有中文`);
+      }
     }
   });
 });
