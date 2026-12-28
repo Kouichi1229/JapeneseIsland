@@ -254,6 +254,145 @@ export const uiReviewedEn: TranslationDictionary = {
   '{speed}s 搶牌': 'Card grab in {speed}s',
   '剩餘 {time} 秒': '{time}s left',
 
+  // Paper-plane range (verb dojo) practice scope and tips
+  '② 全活用綜合變形（ない・ます・可能・意向）':
+    '② Full conjugation mix (nai, masu, potential, volitional)',
+  '💡 一段動詞：去掉る＋て': '💡 Ichidan verb: drop る + て',
+  '💡 一段動詞：去掉る＋た': '💡 Ichidan verb: drop る + た',
+  '💡 一段動詞：去掉る＋ない': '💡 Ichidan verb: drop る + ない',
+  '💡 一段動詞：去掉る＋ます': '💡 Ichidan verb: drop る + ます',
+  '💡 一段動詞：去掉る＋られる': '💡 Ichidan verb: drop る + られる',
+  '💡 一段動詞：去掉る＋よう': '💡 Ichidan verb: drop る + よう',
+  '💡 う・つ・る 促音變 → って': '💡 う・つ・る → geminate って',
+  '💡 む・ぶ・ぬ 鼻音變 → んで': '💡 む・ぶ・ぬ → nasal んで',
+  '💡 く イ音便 → いて（行く例外：行って）': '💡 く → いて (exception: 行く → 行って)',
+  '💡 ぐ イ音便 → いで': '💡 ぐ → いで',
+  '💡 す → して': '💡 す → して',
+  '💡 う・つ・る 促音變 → った': '💡 う・つ・る → geminate った',
+  '💡 む・ぶ・ぬ 鼻音變 → んだ': '💡 む・ぶ・ぬ → nasal んだ',
+  '💡 く イ音便 → いた（行く例外：行った）': '💡 く → いた (exception: 行く → 行った)',
+  '💡 ぐ イ音便 → いだ': '💡 ぐ → いだ',
+  '💡 す → した': '💡 す → した',
+  '💡 五段：う → わ＋ない（買う→買わない）': '💡 Godan: う → わ + ない (買う → 買わない)',
+  '💡 五段：う段 → あ段＋ない': '💡 Godan: u-row → a-row + ない',
+  '💡 五段：う段 → い段＋ます': '💡 Godan: u-row → i-row + ます',
+  '💡 五段：う段 → え段＋る': '💡 Godan: u-row → e-row + る',
+  '💡 五段：う段 → お段＋う': '💡 Godan: u-row → o-row + う',
+  '💡 不規則（サ變）：{verb} → {answer}': '💡 Irregular (suru): {verb} → {answer}',
+  '💡 不規則（カ變）：{verb} → {answer}': '💡 Irregular (kuru): {verb} → {answer}',
+
+  // Karuta verb-form labels, prompts and formula hints
+  'ます／て／ない／た／可能形': 'masu / te / nai / ta / potential',
+  '意向／命令／使役／被動／使役被動／ざるを得ない／まい':
+    'volitional / imperative / causative / passive / causative-passive / ざるを得ない / まい',
+  'ます形': 'Masu form',
+  'て形': 'Te form',
+  'ない形': 'Nai form',
+  'た形': 'Ta form',
+  'ない形（普通形）': 'Nai form (plain)',
+  'た形（普通形）': 'Ta form (plain)',
+  '五段音便：く→いた／ぐ→いだ／う・つ・る→った／む・ぶ・ぬ→んだ／す→した':
+    'Godan sound changes: く→いた / ぐ→いだ / う・つ・る→った / む・ぶ・ぬ→んだ / す→した',
+  '可能形': 'Potential form',
+  '意向形': 'Volitional form',
+  '命令形': 'Imperative form',
+  '使役形': 'Causative form',
+  '被動形': 'Passive form',
+  '使役被動形': 'Causative-passive form',
+  '使役被動': 'Causative-passive',
+  '〜ざるを得ない': '〜ざるを得ない (must)',
+  'ざるを得ない': 'ざるを得ない',
+  '〜まい': '〜まい',
+  'まい': 'まい',
+  '請變成：「{meaning}」（て形）': 'Change it to: “{meaning}” (te form)',
+  '請變成：「{negative}」（ない形）': 'Change it to: “{negative}” (nai form)',
+  '請變成：「{meaning}了」（た形）': 'Change it to: “{meaning}” (ta form)',
+  '請變成：「能{meaning}」（可能形）': 'Change it to the potential form of “{meaning}”',
+  '請變成：「{meaning}」的意向形（〜吧）': 'Change it to the volitional form of “{meaning}”',
+  '請變成：「{meaning}」的命令形': 'Change it to the imperative form of “{meaning}”',
+  '請變成：「{meaning}」的使役形': 'Change it to the causative form of “{meaning}”',
+  '請變成：「{meaning}」的被動形': 'Change it to the passive form of “{meaning}”',
+  '請變成：「{meaning}」的使役被動形': 'Change it to the causative-passive form of “{meaning}”',
+  '請變成：「{meaning}」的ざるを得ない形': 'Change it to the ざるを得ない form of “{meaning}”',
+  '請變成：「{meaning}」的まい形（強烈否定）': 'Change it to the まい form of “{meaning}” (strong negative)',
+  '五段：語尾 u 段 → i 段＋ます；一段：去る＋ます；する→します':
+    'Godan: u-row → i-row + ます; ichidan: drop る + ます; する → します',
+  '五段：語尾 u 段 → a 段＋ない；一段：去る＋ない；来る→来ない':
+    'Godan: u-row → a-row + ない; ichidan: drop る + ない; 来る → 来ない',
+  '五段：語尾 u 段 → e 段＋る；一段：去る＋られる；する→できる':
+    'Godan: u-row → e-row + る; ichidan: drop る + られる; する → できる',
+  '五段：語尾 u 段 → o 段＋う；一段：去る＋よう；する→しよう':
+    'Godan: u-row → o-row + う; ichidan: drop る + よう; する → しよう',
+  '五段：語尾 u 段 → e 段；一段：去る＋ろ；する→しろ／来る→来い':
+    'Godan: u-row → e-row; ichidan: drop る + ろ; する → しろ / 来る → 来い',
+  '五段：語尾 u 段 → a 段＋せる；一段：去る＋させる；する→させる':
+    'Godan: u-row → a-row + せる; ichidan: drop る + させる; する → させる',
+  '五段：語尾 u 段 → a 段＋れる；一段：去る＋られる；する→される':
+    'Godan: u-row → a-row + れる; ichidan: drop る + られる; する → される',
+  '五段：a 段＋せられる；一段：去る＋させられる；する→させられる':
+    'Godan: a-row + せられる; ichidan: drop る + させられる; する → させられる',
+  'ない形語幹＋ざるを得ない（する→せざるを得ない）':
+    'Nai-stem + ざるを得ない (する → せざるを得ない)',
+  '五段：辞書形＋まい；一段：去る＋まい；する→するまい':
+    'Godan: dictionary form + まい; ichidan: drop る + まい; する → するまい',
+  '不規則動詞「来る」：来る → {answer}': 'Irregular verb 来る: 来る → {answer}',
+  'サ變「する」：する → {answer}': 'Suru verb する: する → {answer}',
+  'サ變「{dictionary}」：する → {suffix} → {answer}':
+    'Suru verb “{dictionary}”: する → {suffix} → {answer}',
+  '一段動詞「{dictionary}」：去掉「る」＋「{suffix}」→ {answer}':
+    'Ichidan verb “{dictionary}”: drop る + “{suffix}” → {answer}',
+  '五段動詞「{dictionary}」：語尾「{last}」→「{x}」→ {answer}':
+    'Godan verb “{dictionary}”: ending “{last}” → “{x}” → {answer}',
+  '五段動詞「{dictionary}」：語尾「{last}」→「{x}」＋ます → {answer}':
+    'Godan verb “{dictionary}”: ending “{last}” → “{x}” + ます → {answer}',
+  '五段動詞「{dictionary}」：語尾「{last}」→「{x}」＋ない → {answer}':
+    'Godan verb “{dictionary}”: ending “{last}” → “{x}” + ない → {answer}',
+  '五段動詞「{dictionary}」：語尾「{last}」→「{x}」＋る → {answer}':
+    'Godan verb “{dictionary}”: ending “{last}” → “{x}” + る → {answer}',
+  '五段動詞「{dictionary}」：語尾「{last}」→「{x}」＋う → {answer}':
+    'Godan verb “{dictionary}”: ending “{last}” → “{x}” + う → {answer}',
+  '五段動詞「{dictionary}」：語尾「{last}」→「{x}」＋せる → {answer}':
+    'Godan verb “{dictionary}”: ending “{last}” → “{x}” + せる → {answer}',
+  '五段動詞「{dictionary}」：語尾「{last}」→「{x}」＋れる → {answer}':
+    'Godan verb “{dictionary}”: ending “{last}” → “{x}” + れる → {answer}',
+  '五段動詞「{dictionary}」：語尾「{last}」→「{x}」＋せられる → {answer}':
+    'Godan verb “{dictionary}”: ending “{last}” → “{x}” + せられる → {answer}',
+  '五段動詞「{dictionary}」：語尾「{last}」→「{x}」＋ざるを得ない → {answer}':
+    'Godan verb “{dictionary}”: ending “{last}” → “{x}” + ざるを得ない → {answer}',
+  '五段動詞「{dictionary}」：辞書形＋まい → {answer}':
+    'Godan verb “{dictionary}”: dictionary form + まい → {answer}',
+
+  // Secret code panel
+  'COMING SOON': 'COMING SOON',
+  '密技碼錯誤': 'Invalid secret code',
+  '兌換': 'Redeem',
+
+  // Knowledge island bookshelf
+  '知識之島・日語教材與學習好物分潤書櫃':
+    'Knowledge Island · Japanese learning materials bookshelf',
+  '書櫃整理中，敬請期待': 'Bookshelf being organised — coming soon',
+  '聯盟行銷揭露：透過書櫃連結購買不會增加你的花費，並能支持太陽島ポカポカ持續營運。':
+    'Affiliate disclosure: buying through these links costs you nothing extra and supports Sun Island Pokapoka.',
+  'N5-N4 入門': 'N5–N4 starter',
+  '從五十音到基礎句型，打好旅行日語的底子。':
+    'From kana to basic sentence patterns — build a solid base for travel Japanese.',
+  'N3-N2 進階': 'N3–N2 intermediate',
+  '把語感與長句連接詞練順，讀懂日常與新聞。':
+    'Smooth out nuance and long-sentence connectors to read daily life and news.',
+  'N1 衝刺': 'N1 sprint',
+  '高階辨析、書面語與考試節奏的最後一哩。':
+    'The final mile of advanced nuance, written style and exam pacing.',
+  '單字文法工具': 'Vocabulary & grammar tools',
+  '字典、單字卡與文法整理，讀書桌旁的好幫手。':
+    'Dictionaries, flashcards and grammar notes — handy helpers at your desk.',
+
+  // Island entry chrome with running counts
+  '句型字卡 ({current}/{total})': 'Pattern cards ({current}/{total})',
+  '隨堂測驗 ({done}/{total})': 'Practice quiz ({done}/{total})',
+  '測驗 {n} / {total}': 'Quiz {n} / {total}',
+  '動詞活用資料庫（{count} 組・由開源資料轉換）':
+    'Verb conjugation library ({count} sets · converted from open data)',
+
   // Grammar card / kana practice / quiz
   '例句填空：「{sentence}」空格中應填入哪個句型？':
     'Fill the example: which pattern belongs in the blank in “{sentence}”?',

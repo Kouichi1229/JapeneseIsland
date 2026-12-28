@@ -6,6 +6,7 @@ import { deterministicShuffle } from '../../utils/shuffle';
 import { parseQuizQuestion, splitExplanation } from '../../utils/quizQuestion';
 import { playKarutaMiss, playStampSound } from '../../utils/soundEffects';
 import { JLPT_TONE } from '../../features/study/catalog';
+import { useI18n } from '../../i18n';
 import { GameIcon } from '../ui/GameIcons';
 
 interface LandscapeQuizCardProps {
@@ -19,6 +20,7 @@ interface LandscapeQuizCardProps {
 
 /** 手機橫向單屏測驗卡：左欄題目、右欄四選項，作答後在原位顯示解析。 */
 export default function LandscapeQuizCard({ quiz, index, total, mastered, onAnswer, onNext }: LandscapeQuizCardProps) {
+  const { t } = useI18n();
   const [phase, setPhase] = useState<'front' | 'correct' | 'wrong'>('front');
   const [selected, setSelected] = useState('');
   const [input, setInput] = useState('');
@@ -51,7 +53,7 @@ export default function LandscapeQuizCard({ quiz, index, total, mastered, onAnsw
   return <article className={`landscape-quiz-card is-${phase}`}>
     <section className="lqc-panel lqc-question">
       <header className="lqc-head">
-        <span className="lqc-index">測驗 {index + 1} / {total}</span>
+        <span className="lqc-index">{t('測驗 {n} / {total}', { n: index + 1, total })}</span>
         <span className={`jlpt-badge jlpt-${JLPT_TONE[quiz.jlptLevel]}`}>{quiz.jlptLevel}</span>
         {mastered && <span className="lqc-mastered inline-flex items-center gap-1"><GameIcon name="check" size={12} />已掌握</span>}
       </header>
