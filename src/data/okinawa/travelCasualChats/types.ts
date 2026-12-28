@@ -43,6 +43,8 @@ export interface OkinawaCasualNpc {
   roleEn: string;
   /** 場景座標（x, z）；慢步老奶奶這欄是巡邏步道的參考點。 */
   position: [number, number];
+  /** 雙腳要離地面多高（公尺）；站在高起的木地板／平台上時等於板面高度。 */
+  standY?: number;
   /** 站定時的面向（local +z 為 0）。 */
   facing: number;
   accent: string;

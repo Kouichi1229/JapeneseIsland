@@ -3,16 +3,9 @@
 import { CoastalWalkway } from '../okinawaCoastalPath';
 import { OKINAWA_VISUAL_RADIUS, OKINAWA_WATER_Y } from '../../../../features/okinawa/engine/okinawaWorldLayout';
 import type { OkinawaSceneMap } from '../../../../features/okinawa/engine/okinawaSceneMaps';
+import { RESORT_MEADOW_AVOID } from '../../../../features/okinawa/engine/okinawaResortMeadow';
 import { OKINAWA_MATS as M } from './okinawaPalette';
 import { GroundBlendBands, ScatterMeadow } from './okinawaGroundDecor';
-
-/** 度假區空地花草避讓圈：廣場、白色露台、跨海木橋與星砂沙洲。 */
-const RESORT_MEADOW_AVOID = [
-  { x: 0, z: 11.5, radius: 15 },
-  { x: -14, z: 6, radius: 9 },
-  { x: 0, z: -22, radius: 4 },
-  { x: 0, z: -31, radius: 9 },
-] as const;
 
 /**
  * 分區地圖的地表：每張獨立地圖只鋪自己的草地圓盤、沙灘與海面，

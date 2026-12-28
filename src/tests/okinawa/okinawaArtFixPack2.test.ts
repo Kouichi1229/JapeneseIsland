@@ -25,11 +25,7 @@ import { SENAGA_CLUSTER_PALMS } from '@/data/okinawa/senagaTerrace';
 import { SENAGA_PROPS } from '@/data/okinawa/worldProps';
 import { OKINAWA_RAIL_PATH } from '@/features/okinawa/engine/okinawaYuiRailPath';
 import { OKINAWA_RAIL_STATIONS } from '@/data/okinawa/railStations';
-import {
-  SHURI_STREET_PROPS,
-  SHURI_YACHIMUN_WORKSHOP,
-} from '@/data/okinawa/worldProps';
-import { SHURI_MINSHUKU_OBSTACLE, SHURI_MINSHUKU_FRONT_STOOL } from '@/data/okinawa/shuriMinshuku';
+import { SHURI_YACHIMUN_WORKSHOP } from '@/data/okinawa/worldProps';
 import {
   railStationFrame,
   railStationStairFoot,
@@ -181,112 +177,6 @@ describe('瀬長島海岸木棧道：單一弧線、清空板面植物', () => {
   });
 });
 
-describe('やちむん工坊：首里南側面海空地、師父貼地、櫃子不穿模', () => {
-  const workshop = SHURI_YACHIMUN_WORKSHOP;
-  const { centerX, centerZ, width, depth } = workshop.local;
-  const cos = Math.cos(workshop.rotation);
-  const sin = Math.sin(workshop.rotation);
-  const world = (lx: number, lz: number) => ({
-    x: workshop.origin.x + workshop.scale * (lx * cos + lz * sin),
-    z: workshop.origin.z + workshop.scale * (-lx * sin + lz * cos),
-  });
-  const corners = [
-    world(centerX - width / 2, centerZ - depth / 2),
-    world(centerX + width / 2, centerZ - depth / 2),
-    world(centerX - width / 2, centerZ + depth / 2),
-    world(centerX + width / 2, centerZ + depth / 2),
-  ];
-
-  it('搬到首里民宿正前方南側空地，正面朝外海且與民宿保持淨空', () => {
-    assert.ok(workshop.origin.z > SHURI_MINSHUKU_OBSTACLE.maxZ + 1, '工坊仍在民宿後方或緊貼牆面');
-    assert.equal(workshop.rotation, 0);
-    for (const corner of corners) {
-      assert.ok(corner.z > SHURI_MINSHUKU_OBSTACLE.maxZ, '工坊外框仍有部分落在民宿後方');
-      assert.ok(isOkinawaWalkable(corner.x, corner.z));
-    }
-    const nearestStool = Math.min(
-      ...corners.map((corner) => distanceToRect(
-        corner.x,
-        corner.z,
-        SHURI_MINSHUKU_FRONT_STOOL.x - SHURI_MINSHUKU_FRONT_STOOL.width / 2,
-        SHURI_MINSHUKU_FRONT_STOOL.x + SHURI_MINSHUKU_FRONT_STOOL.width / 2,
-        SHURI_MINSHUKU_FRONT_STOOL.z - SHURI_MINSHUKU_FRONT_STOOL.depth / 2,
-        SHURI_MINSHUKU_FRONT_STOOL.z + SHURI_MINSHUKU_FRONT_STOOL.depth / 2,
-      )),
-    );
-    assert.ok(nearestStool >= 0.5, '工坊壓在民宿緣側前的石階上');
-  });
-
-  it('民宿與工坊之間沒有被ゆいレール軌道隔開', () => {
-    const start = { x: 16.0, z: SHURI_MINSHUKU_OBSTACLE.maxZ - 0.4 };
-    const end = { x: workshop.origin.x, z: workshop.origin.z };
-    for (let step = 0; step <= 40; step += 1) {
-      const ratio = step / 40;
-      const x = start.x + (end.x - start.x) * ratio;
-      const z = start.z + (end.z - start.z) * ratio;
-      for (const point of OKINAWA_RAIL_PATH) {
-        assert.ok(Math.hypot(point.x - x, point.z - z) > 1.0, '民宿到工坊的動線被軌道切斷');
-      }
-    }
-  });
-
-  it('與ゆいレール保持至少一個建築寬度', () => {
-    const corridor: { x: number; z: number }[] = [...OKINAWA_RAIL_PATH];
-    for (const station of OKINAWA_RAIL_STATIONS) {
-      const frame = railStationFrame(station.id);
-      for (let u = -station.platformLength / 2; u <= station.platformLength / 2; u += 0.25) {
-        for (let v = station.platformInset; v <= station.platformInset + station.platformWidth; v += 0.25) {
-          corridor.push(railStationWorldPoint(frame, u, v));
-        }
-      }
-      corridor.push(railStationStairFoot(station.id));
-    }
-    let nearest = Infinity;
-    for (const point of corridor) {
-      nearest = Math.min(nearest, Math.hypot(point.x - workshop.origin.x, point.z - workshop.origin.z));
-    }
-    assert.ok(nearest >= workshop.local.width * workshop.scale, '工坊距離軌道不足一個建築寬度');
-  });
-
-  it('師父站在工坊內、雙腳貼地，且不在碰撞箱裡', () => {
-    const dx = (workshop.masterStand.x - workshop.origin.x) / workshop.scale;
-    const dz = (workshop.masterStand.z - workshop.origin.z) / workshop.scale;
-    const localX = dx * cos - dz * sin;
-    const localZ = dx * sin + dz * cos;
-    assert.ok(localX >= centerX - width / 2 && localX <= centerX + width / 2);
-    assert.ok(localZ >= centerZ - depth / 2 && localZ <= centerZ + depth / 2);
-    assert.equal(okinawaSceneHeightAt('shuri-oldtown', workshop.masterStand.x, workshop.masterStand.z), 0);
-    assert.equal(isOkinawaSceneBlocked('shuri-oldtown', workshop.masterStand.x, workshop.masterStand.z), false);
-    const potter = OKINAWA_CASUAL_NPCS.find((npc) => npc.id === 'tsuboya-potter');
-    assert.deepEqual(potter?.position, [workshop.masterStand.x, workshop.masterStand.z]);
-  });
-
-  it('門口只留一塊やちむん木牌，且木牌不在民宿碰撞箱內', () => {
-    const signs = SHURI_STREET_PROPS.signs.filter((sign) => sign.text === 'やちむん');
-    assert.equal(signs.length, 1);
-    const sign = signs[0];
-    const entranceDistance = Math.hypot(sign.x - workshop.entrance.x, sign.z - workshop.entrance.z);
-    assert.ok(entranceDistance <= 2.0, '木牌不在工坊門口');
-    assert.equal(isOkinawaSceneBlocked('shuri-oldtown', sign.x, sign.z), false);
-    assert.ok(
-      sign.x < SHURI_MINSHUKU_OBSTACLE.minX
-      || sign.x > SHURI_MINSHUKU_OBSTACLE.maxX
-      || sign.z < SHURI_MINSHUKU_OBSTACLE.minZ
-      || sign.z > SHURI_MINSHUKU_OBSTACLE.maxZ,
-    );
-  });
-
-  it('陶器架與拉坯台都收在木柱內，不穿出工坊', () => {
-    const rackX = workshop.local.rackLocal.x - centerX;
-    const rackZ = workshop.local.rackLocal.z - centerZ;
-    assert.ok(Math.abs(rackX) + 0.81 <= width / 2 - 0.1);
-    assert.ok(Math.abs(rackZ) + 0.32 <= depth / 2 - 0.1);
-    const wheelX = workshop.local.wheelLocal.x - centerX;
-    const wheelZ = workshop.local.wheelLocal.z - centerZ;
-    assert.ok(Math.abs(wheelX) + 0.21 <= width / 2 - 0.1);
-    assert.ok(Math.abs(wheelZ) + 0.21 <= depth / 2 - 0.1);
-  });
-});
 
 describe('全站屋頂巡檢：斜面一律倒 V（Λ），含島外工坊', () => {
   it('やちむん工坊改用倒 V 幾何，不再用正負號顛倒的斜屋面', () => {

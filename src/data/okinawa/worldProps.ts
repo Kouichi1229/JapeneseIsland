@@ -68,16 +68,17 @@ const NAHA_DEPARTURE = { x: -8.6, z: 17.4 };
 const SHURI_MINSHUKU_POS = SHURI_MINSHUKU;
 
 /**
- * 壺屋やちむん工坊：首里民宿正前方的南側面海空地。
- * 工坊座落在民宿圍牆外、臨海步道內側，正面朝 +z 外海；
- * 不放在民宿後方，也不讓ゆいレール軌道隔在民宿與工坊之間。
- * 與軌道、首里月台仍保留一個建築寬度以上的淨空。
+ * 壺屋やちむん工坊：首里民宿與首里站之間的開闊草地中央。
+ * 工坊落在民宿西側的平地綠地正中央，正面朝 +z 外海的草坡；
+ * 與軌道、首里月台保留一個建築寬度以上的淨空，也不壓到民宿與丘陵邊坡。
  */
-const SHURI_TSUBOYA = { x: 14.0, z: 13.2 };
+const SHURI_TSUBOYA = { x: 8.4, z: 1.7 };
 
 /** 窯前やちむん工坊的本地尺度與世界座標；3D 場景與對話 NPC 共用同一份數字。 */
 const YACHIMUN_ROTATION = 0;
 const YACHIMUN_SCALE = 0.8;
+/** 工坊木地板：踏板厚度與頂面高度（本地尺度，乘上 `YACHIMUN_SCALE` 才是世界高度）。 */
+const YACHIMUN_DECK = { thickness: 0.12, topLocalY: 0.17 } as const;
 function yachimunWorldPoint(localX: number, localZ: number): OkinawaProp2 {
   const cos = Math.cos(YACHIMUN_ROTATION);
   const sin = Math.sin(YACHIMUN_ROTATION);
@@ -92,6 +93,13 @@ export const SHURI_YACHIMUN_WORKSHOP = {
   rotation: YACHIMUN_ROTATION,
   scale: YACHIMUN_SCALE,
   kilnLocal: { x: -0.82, z: -0.32 },
+  /** 木地板：師父、拉坯台與陶器架都踩在同一個板面上。 */
+  deck: {
+    thickness: YACHIMUN_DECK.thickness,
+    topLocalY: YACHIMUN_DECK.topLocalY,
+    /** 世界座標的板面高度；師父雙腳齊平踩在這裡，不陷不浮。 */
+    topY: YACHIMUN_DECK.topLocalY * YACHIMUN_SCALE,
+  },
   local: {
     centerX: 0.35,
     centerZ: 1.95,
@@ -102,7 +110,7 @@ export const SHURI_YACHIMUN_WORKSHOP = {
     rackLocal: { x: 0.35, z: 2.35 },
     masterLocal: { x: 1.4, z: 1.5 },
   },
-  /** 師父站在工坊屋簷下、雙腳貼地；位置在拉坯台與陶器架之間。 */
+  /** 師父站在木地板上、雙腳貼齊板面；位置在拉坯台與陶器架之間。 */
   masterStand: yachimunWorldPoint(1.4, 1.5),
   wheelStand: yachimunWorldPoint(-0.62, 1.62),
   rackStand: yachimunWorldPoint(0.35, 2.35),
@@ -212,15 +220,16 @@ export const SHURI_STREET_PROPS = {
     { x: 8.5, z: -4.6 },
     { x: 15.4, z: -4.0 },
     { x: 6.4, z: -9.0 },
-    { x: 8.6, z: -14.4 },
+    { x: 7.2, z: -13.6 },
     { x: 16.8, z: -13.2 },
     { x: 8.6, z: -22.6 },
     { x: 16.4, z: -29.6 },
   ] as OkinawaProp2[],
+  /** 花草都讓開金城町石畳道的石板步道（見 `data/okinawa/kinjoStonePath.ts`）。 */
   hibiscus: [
-    { x: 9.6, z: -11.6 },
+    { x: 12.0, z: -11.6 },
     { x: 13.6, z: -12.2 },
-    { x: 7.0, z: -16.2 },
+    { x: 5.2, z: -16.8 },
     { x: 16.2, z: -18.6 },
     { x: 8.2, z: -18.4 },
   ] as OkinawaProp2[],
