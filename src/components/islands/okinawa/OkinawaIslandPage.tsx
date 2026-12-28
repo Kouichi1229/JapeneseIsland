@@ -57,6 +57,9 @@ import { useOkinawaBenchSitting } from '../../../features/okinawa/hooks/useOkina
 import { OKINAWA_GOYA_ACHIEVEMENT_ID } from '../../../data/okinawa/shavedIce';
 import SenagaShavedIceLayer from './senaga/SenagaShavedIceLayer';
 import SenagaShuttleBusFeature from './senaga/SenagaShuttleBusFeature';
+import { useOkinawaInnStay } from '../../../features/okinawa/hooks/useOkinawaInnStay';
+import { okinawaInnExitStandPoint } from '../../../features/okinawa/engine/okinawaInnStay';
+import ShuriInnStayLayer from './shuri/ShuriInnStayLayer';
 import { OKINAWA_PLAYER_TRACKER } from './okinawaPlayerTracker';
 import type { OkinawaShuttleBusRideRequest } from '../../../features/okinawa/hooks/useOkinawaShuttleBus';
 import type { OkinawaShuttleBusDestinationId } from '../../../data/okinawa/shuttleBus';
@@ -76,6 +79,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   const { progress, markGrammar, addCoins, spendCoins } = useProgress();
   const { state, ready, unlockAdmin, completeLevel, equipHandProp, setHeldShavedIce } = useOkinawaProgress();
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
+  const innStay = useOkinawaInnStay();
   const [mapId, setMapId] = useState<OkinawaSceneMapId>(OKINAWA_INITIAL_SCENE_MAP);
   const bench = useOkinawaBenchSitting(mapId);
   const [fadeNonce, setFadeNonce] = useState(0);
@@ -254,6 +258,8 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   };
 
   return <main className="okinawa-page" data-locale={locale}>
+    {innStay.inside ? <ShuriInnStayLayer appearance={appearance} locale={locale} inn={innStay}
+      onExit={() => { innStay.leave(); teleportTo(okinawaInnExitStandPoint()); }} /> : <>
     <section className="okinawa-stage" aria-label={island.name}>
       <OkinawaStreetScene appearance={appearance} handProp={handProp} heldShavedIce={heldShavedIce}
         virtualMoveRef={virtualMoveRef} nearLevelId={nearLevelId} onNearChange={setNearLevelId}
@@ -264,7 +270,8 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
         shuttleRide={shuttleBusRide} onSelectShuttleBus={() => setShuttleBusOpenSignal((signal) => signal + 1)}
         nearCasualId={nearCasualId} onNearCasualChange={setNearCasualId}
         onNearShavedIceChange={shavedIce.updateNear} onSelectShavedIce={shavedIce.openStand}
-        mapId={mapId} dialogueFocusId={dialogueFocusId} bench={bench} paused={Boolean(reward)} />
+        mapId={mapId} dialogueFocusId={dialogueFocusId} bench={bench} onEnterInn={innStay.enter}
+        paused={Boolean(reward)} />
     </section>
 
     <OkinawaStageHeader
@@ -380,6 +387,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
       onClose={() => setBookOpen(false)}
     />}
 
+    </>}
     {fadeNonce > 0 && <div key={fadeNonce} className="okinawa-map-fade" aria-hidden="true" />}
   </main>;
 }

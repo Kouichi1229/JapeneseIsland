@@ -81,7 +81,12 @@ function CastleApproach() {
  * 首里分區：首里站 → 金城町石疊道 → 守禮門／奉神門 → 御庭 → 首里城正殿。
  * 正殿大門敞開，玩家可以走進大廳參觀御差床（首里站月台由 `rail/` 組裝）。
  */
-export function ShuriStreetZone() {
+export function ShuriStreetZone({
+  innEntrance,
+}: {
+  /** 古民家正面的住宿入口；未提供時只保留原本的建築外觀。 */
+  innEntrance?: { label: string; hint: string; onEnter: () => void };
+} = {}) {
   const props = SHURI_STREET_PROPS;
   const hill = OKINAWA_SHURI_HILL;
   return <group>
@@ -116,7 +121,7 @@ export function ShuriStreetZone() {
     />)}
 
     <group position={[props.minshuku.x, props.minshuku.y, props.minshuku.z]} rotation={[0, props.minshuku.rotation, 0]} scale={props.minshuku.scale}>
-      <ShuriMinshukuKominka />
+      <ShuriMinshukuKominka innEntrance={innEntrance} />
     </group>
 
     <group position={[props.tsuboya.x, 0, props.tsuboya.z]} rotation={[0, props.tsuboya.rotation, 0]} scale={props.tsuboya.scale}>

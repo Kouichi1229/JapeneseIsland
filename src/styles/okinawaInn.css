@@ -1,0 +1,339 @@
+/**
+ * 首里古民家民宿住宿劇情：屋內 3D 場景用的固定對話卡與拉門提示氣泡。
+ * 全部樣式都掛在 `.okinawa-inn-*` 之下，從 globals.css 於 okinawa.css 之後載入。
+ */
+.okinawa-inn-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.okinawa-inn-stage canvas {
+  touch-action: none;
+}
+
+.okinawa-inn-dock {
+  position: fixed;
+  z-index: 60;
+  left: 0;
+  right: 0;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  justify-content: center;
+  padding: 0 10px;
+  pointer-events: none;
+}
+
+.okinawa-inn-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(96vw, 640px);
+  max-height: min(68dvh, 460px);
+  overflow: hidden;
+  border: 3px solid #e0b483;
+  border-radius: 22px;
+  background: #fffaf0;
+  padding: 10px 12px;
+  box-shadow: 0 22px 60px rgba(60, 32, 14, 0.42);
+  pointer-events: auto;
+}
+
+.okinawa-inn-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.okinawa-inn-act {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: #a35a24;
+  padding: 2px 8px;
+  color: #fff6e2;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.okinawa-inn-who {
+  min-width: 0;
+  flex: 1;
+}
+
+.okinawa-inn-who p:first-child {
+  font-size: clamp(11px, 3vw, 13px);
+  font-weight: 900;
+  line-height: 1.2;
+  color: #3d2b1f;
+}
+
+.okinawa-inn-who p:last-child {
+  overflow: hidden;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #8a6a45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.okinawa-inn-title {
+  font-size: clamp(10.5px, 2.9vw, 12px);
+  font-weight: 900;
+  color: #b06a1f;
+}
+
+.okinawa-inn-title-trans {
+  font-size: 10px;
+  font-weight: 700;
+  color: #8a6a45;
+}
+
+.okinawa-inn-script {
+  min-height: 0;
+  border-radius: 14px;
+  border: 1px solid #f0d3a6;
+  background: #fff4dc;
+  padding: 6px 9px;
+}
+
+.okinawa-inn-line + .okinawa-inn-line {
+  margin-top: 5px;
+  border-top: 1px dashed #e6cba0;
+  padding-top: 5px;
+}
+
+.okinawa-inn-line > p:first-child {
+  font-size: clamp(10.5px, 3vw, 12.5px);
+  font-weight: 800;
+  line-height: 1.35;
+  color: #3d2b1f;
+}
+
+.okinawa-inn-trans {
+  margin-top: 2px;
+  font-size: clamp(9.5px, 2.7vw, 11.5px);
+  line-height: 1.35;
+  color: #5b4430;
+}
+
+.okinawa-inn-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.okinawa-inn-hint {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #8a6a45;
+}
+
+.okinawa-inn-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border-radius: 12px;
+  border: 1.5px solid #e0b483;
+  background: #fffdf6;
+  padding: 5px 9px;
+  text-align: left;
+}
+
+.okinawa-inn-choice:active {
+  background: #fdeecd;
+}
+
+.okinawa-inn-choice > span:first-child {
+  font-size: clamp(10.5px, 2.9vw, 12px);
+  font-weight: 800;
+  line-height: 1.3;
+  color: #3d2b1f;
+}
+
+.okinawa-inn-choice-trans {
+  font-size: 10px;
+  line-height: 1.3;
+  color: #7a5a3a;
+}
+
+.okinawa-inn-reply,
+.okinawa-inn-note,
+.okinawa-inn-reward {
+  min-height: 0;
+  border-radius: 14px;
+  border: 1px solid #e6cba0;
+  background: #fffdf6;
+  padding: 6px 9px;
+}
+
+.okinawa-inn-reply > p:not(.okinawa-inn-badge) {
+  font-size: clamp(10px, 2.9vw, 12px);
+  font-weight: 700;
+  line-height: 1.35;
+  color: #3d2b1f;
+}
+
+.okinawa-inn-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: #f3e2c6;
+  padding: 1px 7px;
+  font-size: 9px;
+  font-weight: 900;
+  color: #8a5a12;
+}
+
+.okinawa-inn-note-body {
+  margin-top: 3px;
+  font-size: clamp(9.5px, 2.7vw, 11px);
+  line-height: 1.35;
+  color: #5b4430;
+}
+
+.okinawa-inn-terms {
+  display: grid;
+  gap: 2px;
+  margin-top: 3px;
+  list-style: none;
+  padding: 0;
+}
+
+.okinawa-inn-terms li {
+  display: grid;
+  grid-template-columns: 4.6em 1fr;
+  gap: 6px;
+  font-size: clamp(9px, 2.6vw, 10.5px);
+  line-height: 1.3;
+  color: #6b5236;
+}
+
+.okinawa-inn-terms li > span:first-child {
+  font-weight: 900;
+  color: #a35a24;
+}
+
+.okinawa-inn-reward-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: clamp(10px, 2.9vw, 11.5px);
+  font-weight: 900;
+  color: #8a4a2a;
+}
+
+.okinawa-inn-recovered {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+  font-size: clamp(9.5px, 2.7vw, 11px);
+  line-height: 1.35;
+  color: #3f7d54;
+  font-weight: 800;
+}
+
+.okinawa-inn-note-line {
+  margin-top: 2px;
+  font-size: 9px;
+  line-height: 1.3;
+  color: #9b7c58;
+}
+
+.okinawa-inn-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.okinawa-inn-exit-hint {
+  flex: 1;
+  font-size: 9px;
+  line-height: 1.25;
+  color: #9b7c58;
+}
+
+.okinawa-inn-next {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.okinawa-inn-next:disabled {
+  opacity: 0.45;
+  filter: grayscale(0.4);
+}
+
+.okinawa-inn-door-hint {
+  display: grid;
+  width: max-content;
+  max-width: 186px;
+  gap: 1px;
+  border-radius: 12px;
+  border: 2px solid #f0c98f;
+  background: rgba(255, 250, 236, 0.96);
+  padding: 4px 9px;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(60, 32, 14, 0.24);
+}
+
+.okinawa-inn-door-hint strong {
+  font-size: 11px;
+  font-weight: 900;
+  color: #a35a24;
+}
+
+.okinawa-inn-door-hint span {
+  font-size: 9px;
+  line-height: 1.25;
+  color: #7a5a3a;
+}
+
+.okinawa-inn-door-pill {
+  width: max-content;
+  border-radius: 999px;
+  border: 2px solid #f0c98f;
+  background: rgba(255, 250, 236, 0.96);
+  padding: 3px 10px;
+  font-size: 10px;
+  font-weight: 900;
+  color: #a35a24;
+  box-shadow: 0 6px 16px rgba(60, 32, 14, 0.22);
+}
+
+@media (max-height: 640px) {
+  .okinawa-inn-card {
+    max-height: 72dvh;
+    gap: 4px;
+    padding: 8px 10px;
+  }
+
+  .okinawa-inn-terms li:nth-child(3) {
+    display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .okinawa-inn-card {
+    max-height: calc(100dvh - 12px);
+    gap: 3px;
+    padding: 7px 10px;
+  }
+
+  .okinawa-inn-line > p:first-child {
+    font-size: 11px;
+  }
+
+  .okinawa-inn-trans {
+    font-size: 10px;
+  }
+
+  .okinawa-inn-terms li:nth-child(3) {
+    display: none;
+  }
+}
