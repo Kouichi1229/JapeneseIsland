@@ -11,6 +11,8 @@ export interface Yokai3DModel {
   group: THREE.Group;
   /** 妖怪眼睛高度，供鏡頭與命中特效對焦。 */
   focusHeight: number;
+  /** 對齊地面時施加在 group 上的 Y 位移（由 `groundYokai` 量測回填）。 */
+  groundOffset?: number;
   update: (elapsed: number, mood: YokaiMood) => void;
 }
 
@@ -136,9 +138,30 @@ export function markShadows(root: THREE.Object3D) {
   });
 }
 
-/** 妖怪整體呼吸、命中彈跳與暈眩搖晃。 */
+/**
+ * 把妖怪模型的最低點對齊到 y = 0 的石舞台台面。
+ * 各零件的原點高低不一（例如卷軸本體以腰身為中心、河童的腳尖略低於 0），
+ * 不校正就會有一半陷進地板、接觸陰影也跟腳底分離。回傳實際施加的 Y 位移。
+ */
+export function groundYokai(root: THREE.Object3D): number {
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root);
+  if (!Number.isFinite(box.min.y)) return 0;
+  const shift = -box.min.y;
+  if (Math.abs(shift) > 1e-4) {
+    root.position.y += shift;
+    root.updateMatrixWorld(true);
+  }
+  return shift;
+}
+
+/**
+ * 妖怪整體呼吸、命中彈跳與暈眩搖晃。
+ * 呼吸與彈跳只往上起伏（0～0.07），模型最低點永遠貼著地面，接觸陰影不會被地板切掉。
+ */
 export function breatheYokai(root: THREE.Object3D, elapsed: number, mood: YokaiMood, baseY: number) {
-  const breathe = Math.sin(elapsed * 1.9) * 0.035;
-  root.position.y = baseY + breathe + (mood === 'hit' ? Math.sin(elapsed * 30) * 0.04 : 0);
+  const breathe = (Math.sin(elapsed * 1.9) + 1) * 0.035;
+  const hop = mood === 'hit' ? Math.abs(Math.sin(elapsed * 30)) * 0.05 : 0;
+  root.position.y = baseY + breathe + hop;
   root.rotation.z = mood === 'stunned' ? Math.sin(elapsed * 6) * 0.06 : 0;
 }
