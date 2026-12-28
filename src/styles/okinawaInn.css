@@ -337,3 +337,179 @@
     display: none;
   }
 }
+
+/**
+ * 第三幕紀念品演出：三線書籤從老闆娘身旁起飛、飛到玩家眼前放大停留，
+ * 再縮小收進右下角背包；字卡同時亮出「獲得紀念品 / Keepsake acquired」。
+ * 時間長度由 features/okinawa/engine/okinawaInnKeepsake.ts 注入的 CSS 變數決定。
+ */
+.okinawa-keepsake {
+  position: fixed;
+  inset: 0;
+  z-index: 66;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.okinawa-keepsake-icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  opacity: 0;
+  filter: drop-shadow(0 10px 18px rgba(90, 50, 15, 0.36));
+  transform: translate(18vw, 7vh) scale(0.5);
+  transition: transform var(--keepsake-fly) cubic-bezier(0.22, 0.9, 0.24, 1), opacity 220ms ease-out;
+  will-change: transform, opacity;
+}
+
+/* 飛到玩家眼前（畫面中央偏左的玩家位置）並放大停留。 */
+.okinawa-keepsake[data-phase='flying'] .okinawa-keepsake-icon,
+.okinawa-keepsake[data-phase='holding'] .okinawa-keepsake-icon {
+  opacity: 1;
+  transform: translate(-14vw, -8vh) scale(2.05);
+}
+
+.okinawa-keepsake[data-phase='holding'] .okinawa-keepsake-icon {
+  animation: okinawa-keepsake-shine 1.2s ease-in-out infinite;
+}
+
+/* 收進背包：往右下角縮小淡出。 */
+.okinawa-keepsake[data-phase='stowing'] .okinawa-keepsake-icon {
+  opacity: 0;
+  transform: translate(38vw, 30vh) scale(0.12);
+  transition: transform var(--keepsake-stow) cubic-bezier(0.4, 0, 0.8, 0.4), opacity var(--keepsake-stow) ease-in;
+}
+
+.okinawa-keepsake-card {
+  position: absolute;
+  left: 50%;
+  top: 16%;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: min(88vw, 360px);
+  transform: translateX(-50%);
+  border: 2px solid #e6c07a;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255, 251, 238, 0.97), rgba(255, 238, 204, 0.95));
+  padding: 8px 16px 9px;
+  text-align: center;
+  box-shadow: 0 16px 38px rgba(70, 40, 15, 0.32);
+  animation: okinawa-keepsake-card-in 0.46s ease-out both;
+}
+
+.okinawa-keepsake-title {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #8a4a12;
+}
+
+.okinawa-keepsake-subtitle {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #a2703c;
+}
+
+.okinawa-keepsake-name {
+  font-size: 10px;
+  font-weight: 700;
+  color: #7a5a3a;
+}
+
+.okinawa-keepsake-bag {
+  position: absolute;
+  right: 14px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: 2px solid #e6c07a;
+  border-radius: 16px;
+  background: rgba(255, 250, 236, 0.95);
+  color: #a35a24;
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 200ms ease-out, transform 200ms ease-out;
+}
+
+.okinawa-keepsake-bag[data-visible='true'] {
+  opacity: 0.62;
+  transform: scale(0.88);
+}
+
+.okinawa-keepsake[data-phase='stowing'] .okinawa-keepsake-bag {
+  opacity: 1;
+  transform: scale(1.12);
+  animation: okinawa-keepsake-bag-pop var(--keepsake-stow) ease-out;
+}
+
+.okinawa-keepsake-bag-plus {
+  position: absolute;
+  top: -9px;
+  right: -7px;
+  border-radius: 999px;
+  background: #d9532f;
+  padding: 0 5px;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 15px;
+  color: #fff8e7;
+  box-shadow: 0 3px 8px rgba(120, 45, 20, 0.32);
+}
+
+.okinawa-keepsake-bag-label {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  white-space: nowrap;
+  border-radius: 999px;
+  background: rgba(255, 250, 236, 0.96);
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 900;
+  color: #8a4a12;
+}
+
+@keyframes okinawa-keepsake-shine {
+  0%, 100% { filter: drop-shadow(0 10px 18px rgba(90, 50, 15, 0.36)); }
+  50% { filter: drop-shadow(0 0 18px rgba(246, 200, 68, 0.95)); }
+}
+
+@keyframes okinawa-keepsake-card-in {
+  from { opacity: 0; transform: translate(-50%, -8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@keyframes okinawa-keepsake-bag-pop {
+  0% { transform: scale(0.88); }
+  45% { transform: scale(1.22); }
+  100% { transform: scale(1.06); }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .okinawa-keepsake-card {
+    top: 8%;
+    padding: 6px 12px;
+  }
+
+  .okinawa-keepsake-title {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .okinawa-keepsake-icon,
+  .okinawa-keepsake-bag,
+  .okinawa-keepsake-card {
+    transition: none;
+    animation: none;
+  }
+}
