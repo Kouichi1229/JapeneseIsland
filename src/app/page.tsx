@@ -71,6 +71,7 @@ import {
   LOVE_ISLAND_ID,
   isLoveAccessCode,
   parseLoveUnlockParam,
+  readLoveIslandUnlocked,
   writeLoveIslandUnlocked,
 } from '../features/love/persistence/loveAccess';
 import { useI18n } from '../i18n';
@@ -190,6 +191,7 @@ export default function Home() {
   const [ctaDismissedDate, setCtaDismissedDate] = useState('');
   const { recommendation, ready: recommendationReady, save: saveRecommendation } = useOnboardingRecommendation();
   const [secretUnlocked, setSecretUnlocked] = useState(false);
+  const [loveUnlocked, setLoveUnlocked] = useState(false);
   const [walkShrineModal, setWalkShrineModal] = useState<'omamori' | 'ema' | 'omikuji' | null>(null);
   const [walkEmaViewId, setWalkEmaViewId] = useState<string | null>(null);
   const [secretToast, setSecretToast] = useState('');
@@ -267,8 +269,10 @@ export default function Home() {
   const culture = useCultureProgress();
   const okinawa = useOkinawaProgress();
   const isIslandLocked = useCallback(
-    (island: Island) => Boolean(island.hidden) && !island.alwaysUnlocked && !secretUnlocked,
-    [secretUnlocked],
+    (island: Island) =>
+      (island.id === LOVE_ISLAND_ID && !loveUnlocked) ||
+      (Boolean(island.hidden) && !island.alwaysUnlocked && !secretUnlocked),
+    [loveUnlocked, secretUnlocked],
   );
 
   const appearance = progress.appearance;
@@ -327,6 +331,7 @@ export default function Home() {
       setOnboardingOpen(true);
     }
     setSecretUnlocked(readSecretIslandUnlocked());
+    setLoveUnlocked(readLoveIslandUnlocked());
   }, []);
 
   // 站長碼：?unlock=LOVE2026 或 localStorage 既有的 jli_dev_love_island。
@@ -528,6 +533,7 @@ export default function Home() {
 
   const handleLoveUnlock = useCallback(() => {
     writeLoveIslandUnlocked();
+    setLoveUnlocked(true);
     setDevNotice('站長碼驗證成功：🌸 戀愛心動島已解鎖');
   }, []);
 
@@ -574,7 +580,7 @@ export default function Home() {
       return;
     }
     if (!DEV_ALL_UNLOCK_CODES.includes(code.toUpperCase() as (typeof DEV_ALL_UNLOCK_CODES)[number])) {
-      setDevNotice('密技碼錯誤，請輸入 LOVE2026、POKA-DEV-ALL 或 SUNNY2026');
+      setDevNotice('密技碼錯誤');
       return;
     }
     handleDevAllUnlock();
@@ -625,6 +631,7 @@ export default function Home() {
   }, []);
 
   const enterWalk = useCallback((id: string) => {
+    if (id === LOVE_ISLAND_ID && !readLoveIslandUnlocked()) return;
     playPortalWarp();
     if (id === VOCAB_RPG_ISLAND_ID) {
       router.push('/vocab-rpg');
@@ -1091,7 +1098,7 @@ export default function Home() {
         </div>}
         <p>{current.region === 'foundation' ? t('基礎根基群島') : current.region === 'secret' ? <><GameIcon name="flower" size={13} /> {t('海外秘境 · 無橋島嶼')}</> : current.region === 'culture' ? <><GameIcon name="castle" size={13} /> {t('文化探索群島 · 地理／神社／工藝／知識／特色體驗')}</> : t('語意與痛點群島')} · {completionByIsland[current.id] ?? 0}% {t('已點亮')}</p>
         <div className="preview-actions">
-          <button type="button" className={current.id === 'okinawa-island' ? 'panel inline-flex items-center gap-1.5' : 'preview-walk-button'} disabled={isIslandLocked(current)} onClick={() => enterWalk(current.id)}>{isIslandLocked(current) ? <><GameIcon name="lock" size={15} /> {t('尚未解鎖秘境')}</> : current.id === KARAOKE_ISLAND_ID ? <><GameIcon name="mic" size={15} /> {t('登島進入 Disco 舞廳')}</> : current.id === LOVE_ISLAND_ID ? <><GameIcon name="heart" size={15} /> {t('登島心動漫遊')}</> : current.id === VOCAB_RPG_ISLAND_ID ? <><GameIcon name="sword" size={15} /> {t('進入單字冒險')}</> : current.id === 'okinawa-island' ? <><GameIcon name="hiker" size={15} /> {t('逛逛島嶼外觀')}</> : <><GameIcon name="hiker" size={15} /> {t('登島觀光漫遊')}</>}</button>
+          <button type="button" className={current.id === 'okinawa-island' ? 'panel inline-flex items-center gap-1.5' : 'preview-walk-button'} disabled={isIslandLocked(current)} onClick={() => enterWalk(current.id)}>{isIslandLocked(current) ? <><GameIcon name="lock" size={15} /> {current.id === LOVE_ISLAND_ID ? t('COMING SOON') : t('尚未解鎖秘境')}</> : current.id === KARAOKE_ISLAND_ID ? <><GameIcon name="mic" size={15} /> {t('登島進入 Disco 舞廳')}</> : current.id === LOVE_ISLAND_ID ? <><GameIcon name="heart" size={15} /> {t('登島心動漫遊')}</> : current.id === VOCAB_RPG_ISLAND_ID ? <><GameIcon name="sword" size={15} /> {t('進入單字冒險')}</> : current.id === 'okinawa-island' ? <><GameIcon name="hiker" size={15} /> {t('逛逛島嶼外觀')}</> : <><GameIcon name="hiker" size={15} /> {t('登島觀光漫遊')}</>}</button>
           {!current.hidden && current.id !== LOVE_ISLAND_ID && <Link href={`/island/${current.id}`}><button className={current.id === 'okinawa-island' ? 'preview-walk-button' : 'panel inline-flex items-center gap-1.5'}>{current.id === 'okinawa-island' ? <><GameIcon name="hiker" size={15} /> {t('進入沖繩大地遊戲')}</> : <><GameIcon name="book" size={15} />{t('開始學習（文法／測驗）')}</>}</button></Link>}
           {!current.hidden && current.id !== LOVE_ISLAND_ID && !ISLANDS_WITHOUT_EXTERNAL_SHOP.has(current.id) && <button type="button" className="preview-shop-button" onClick={() => setShopIslandId(current.id)}><GameIcon name="shop" size={15} /> {t('逛特產店')}</button>}
         </div>
@@ -1370,13 +1377,13 @@ export default function Home() {
         <button className="daily-modal-close" onClick={() => setDevCodeOpen(false)} aria-label="關閉">×</button>
         <p className="eyebrow">ADMIN / DEVELOPER</p>
         <h2 id="dev-code-title" className="inline-flex items-center gap-2"><GameIcon name="key" size={20} />{t('站長全解鎖密技')}</h2>
-        <p className="section-hint">{t('輸入')} <b>LOVE2026</b> {t('，只解鎖「🌸 戀愛心動島」；或輸入')} <b>POKA-DEV-ALL</b> / <b>SUNNY2026</b> {t('全解鎖 42 件外觀、伴手禮圖鑑、御朱印與島嶼傳送權限，並獲得 99999 測試金幣。')}</p>
+        <p className="section-hint">{t('輸入站長碼以解鎖開發測試內容。')}</p>
         <div className="dev-code-form">
           <input
             value={devCodeInput}
             onChange={(event) => setDevCodeInput(event.target.value)}
             onKeyDown={(event) => { if (event.key === 'Enter') applyDevCode(); }}
-            placeholder="LOVE2026 / POKA-DEV-ALL"
+            placeholder="ADMIN CODE"
             aria-label={t('站長密技碼')}
             autoFocus
           />
