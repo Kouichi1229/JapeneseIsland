@@ -25,3 +25,5 @@
 - 日文：おはようございます！よく眠れましたか？いってらっしゃい、今日も素敵な沖縄の旅になりますように！
 - 中文：早安！昨晚睡得好嗎？一路順風，祝你今天也有一趟美好的沖繩之旅！
 - 英文：Good morning! Did you sleep well? Have a wonderful trip—may your Okinawan adventure today be filled with joy!
+
+> 實作註記：三語為資料來源，畫面依語言只顯示一種（日文主行＋對應翻譯副行）。英文模式不顯示中文，中文模式不顯示英文。
