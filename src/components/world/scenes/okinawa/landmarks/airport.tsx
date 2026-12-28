@@ -1,9 +1,15 @@
 'use client';
 
 import * as THREE from 'three';
+import {
+  OKINAWA_AIRPORT_RIDGE_CAP_HEIGHT,
+  OKINAWA_AIRPORT_RIDGE_CAP_Y,
+  OKINAWA_AIRPORT_ROOF,
+} from '../../../../islands/okinawa/okinawaGableRoof';
 
 const DOOR_FRAME = '#2f6fb0';
 const DOOR_GLASS = '#bfe6ff';
+const ROOF_BLUE = '#2f6fb0';
 
 /**
  * 正門的藍白入境自動門：兩根門柱、上框與兩片玻璃橫拉門貼齊航廈前牆，
@@ -46,16 +52,15 @@ export function AirportLandmark() {
       <meshStandardMaterial color="#7cc6fe" emissive="#4a9fd8" emissiveIntensity={0.25} roughness={0.25} />
     </mesh>)}
     <ArrivalSlidingDoor />
-    <mesh position={[0, 1.06, -0.36]} rotation={[0.42, 0, 0]} castShadow>
-      <boxGeometry args={[2.36, 0.1, 0.9]} />
-      <meshStandardMaterial color="#2f6fb0" roughness={0.55} />
-    </mesh>
-    <mesh position={[0, 1.06, 0.36]} rotation={[-0.42, 0, 0]} castShadow>
-      <boxGeometry args={[2.36, 0.1, 0.9]} />
-      <meshStandardMaterial color="#3f86c9" roughness={0.55} />
-    </mesh>
-    <mesh position={[0, 1.2, 0]} castShadow>
-      <boxGeometry args={[2.5, 0.09, 0.14]} />
+    {/* 海關藍屋頂：屋脊在中央最高，兩片同色斜板向屋簷斜降 */}
+    {OKINAWA_AIRPORT_ROOF.panels.map((panel, index) => (
+      <mesh key={`terminal-roof-panel-${index}`} position={panel.position} rotation={[panel.rotationX, 0, 0]} castShadow>
+        <boxGeometry args={[2.36, 0.1, 0.9]} />
+        <meshStandardMaterial color={ROOF_BLUE} roughness={0.55} />
+      </mesh>
+    ))}
+    <mesh position={[0, OKINAWA_AIRPORT_RIDGE_CAP_Y, 0]} castShadow>
+      <boxGeometry args={[2.5, OKINAWA_AIRPORT_RIDGE_CAP_HEIGHT, 0.2]} />
       <meshStandardMaterial color="#f7fbff" roughness={0.6} />
     </mesh>
 

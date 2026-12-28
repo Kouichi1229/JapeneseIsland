@@ -8,6 +8,12 @@
  */
 
 import * as THREE from 'three';
+import {
+  OKINAWA_HOUSE_RIDGE_CAP_HEIGHT,
+  OKINAWA_HOUSE_RIDGE_CAP_Y,
+  OKINAWA_HOUSE_RIDGE_TOP_Y,
+  OKINAWA_HOUSE_ROOF,
+} from './okinawaGableRoof';
 
 const TILE = '#a83a2a';
 const TILE_DARK = '#8d2f22';
@@ -64,23 +70,23 @@ export function OkinawaHouse({
       <boxGeometry args={[0.72, 0.12, 0.3]} />
       <meshStandardMaterial color="#c9bda6" roughness={0.98} />
     </mesh>
-    {/* 紅瓦屋頂：兩片斜屋面＋屋脊 */}
-    <mesh position={[0, 1.5, -0.48]} rotation={[0.5, 0, 0]} castShadow receiveShadow>
-      <boxGeometry args={[2.6, 0.14, 1.1]} />
-      <meshStandardMaterial color={roofColor} roughness={0.75} />
-    </mesh>
-    <mesh position={[0, 1.5, 0.48]} rotation={[-0.5, 0, 0]} castShadow receiveShadow>
-      <boxGeometry args={[2.6, 0.14, 1.1]} />
-      <meshStandardMaterial color={roofColor} roughness={0.75} />
-    </mesh>
-    <mesh position={[0, 1.76, 0]} castShadow>
-      <boxGeometry args={[2.72, 0.12, 0.16]} />
+    {/* 紅瓦屋頂：屋脊在中央最高，兩片斜板向屋簷斜降（Λ 形） */}
+    {OKINAWA_HOUSE_ROOF.panels.map((panel, index) => (
+      <mesh key={`roof-panel-${index}`} position={panel.position} rotation={[panel.rotationX, 0, 0]} castShadow receiveShadow>
+        <boxGeometry args={[2.6, 0.14, 1.1]} />
+        <meshStandardMaterial color={roofColor} roughness={0.75} />
+      </mesh>
+    ))}
+    <mesh position={[0, OKINAWA_HOUSE_RIDGE_CAP_Y, 0]} castShadow>
+      <boxGeometry args={[2.72, OKINAWA_HOUSE_RIDGE_CAP_HEIGHT, 0.2]} />
       <meshStandardMaterial color={TILE_DARK} roughness={0.7} />
     </mesh>
-    {[-1.15, 1.15].map((x) => <mesh key={`roof-end-${x}`} position={[x, 1.42, 0]}>
-      <boxGeometry args={[0.1, 0.5, 1.9]} />
-      <meshStandardMaterial color={TILE_DARK} roughness={0.78} />
-    </mesh>)}
+    {[-1.15, 1.15].flatMap((x) => OKINAWA_HOUSE_ROOF.panels.map((panel, index) => (
+      <mesh key={`roof-verge-${x}-${index}`} position={[x, panel.position[1], panel.position[2]]} rotation={[panel.rotationX, 0, 0]}>
+        <boxGeometry args={[0.1, 0.2, 1.16]} />
+        <meshStandardMaterial color={TILE_DARK} roughness={0.78} />
+      </mesh>
+    )))}
     {/* 屋簷下的木樑與燈籠 */}
     <mesh position={[0, 1.28, 0.88]}>
       <boxGeometry args={[2.3, 0.08, 0.08]} />
@@ -90,8 +96,8 @@ export function OkinawaHouse({
       <sphereGeometry args={[0.11, 10, 8]} />
       <meshStandardMaterial color="#ffe1a8" emissive="#ffb44d" emissiveIntensity={0.5} roughness={0.6} />
     </mesh>
-    {/* 屋頂石獅子 */}
-    <Shisa position={[0, 1.86, 0]} scale={0.42} rotation={Math.PI} />
+    {/* 屋頂石獅子：坐在屋脊壓條頂面 */}
+    <Shisa position={[0, OKINAWA_HOUSE_RIDGE_TOP_Y, 0]} scale={0.42} rotation={Math.PI} />
   </group>;
 }
 
