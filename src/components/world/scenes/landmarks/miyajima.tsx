@@ -1,11 +1,9 @@
 'use client';
 
 import { useMemo, useRef } from 'react';
-import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { IslandSpot } from '../../../../types';
-import { GameIcon } from '../../../ui/GameIcons';
 import {
   ISLAND_SURFACE_Y,
   MIYAJIMA_BASE_RADIUS,
@@ -19,7 +17,6 @@ import {
   getMiyajimaTerrainHeight,
 } from '../../islandLayout';
 import { NIGHT_AMBER, NIGHT_AMBER_INTENSITY } from '../../nightLighting';
-import { SPOT_LANDMARK_CLASS } from '../../WorldFloatLabel';
 import { Lantern, Tree } from '../worldDecor';
 
 /**
@@ -135,13 +132,6 @@ export function MiyajimaSummitMarker({ spot, visited, onVisit }: { spot: IslandS
         <torusGeometry args={[0.19, 0.025, 5, 16]} />
         <meshBasicMaterial color={visited ? '#fde68a' : '#bae6fd'} transparent opacity={0.9} toneMapped={false} />
       </mesh>
-      <Html position={[0, 0.38, 0]} center distanceFactor={17} zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}>
-        <span className={`${SPOT_LANDMARK_CLASS} ${visited ? 'visited' : ''}`} title={spot.name}>
-          <GameIcon name="camera" size={12} />
-          {visited ? <GameIcon name="check" size={11} /> : null}
-          <span className="spot-name-text">{spot.name}</span>
-        </span>
-      </Html>
     </group>
   </group>;
 }

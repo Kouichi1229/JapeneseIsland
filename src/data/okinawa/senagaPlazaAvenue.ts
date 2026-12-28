@@ -47,6 +47,32 @@ export const SENAGA_COAST_BOARDWALK: readonly (readonly [number, number])[] = [
 /** 木棧道寬度（公尺）；3D 木板、植物淨空與測試共用。 */
 export const SENAGA_COAST_BOARDWALK_WIDTH = 1.55;
 
+/** 木棧道板面頂端高度；入口斜坡與每一片木板的頂面都對齊這個高度。 */
+export const SENAGA_COAST_BOARDWALK_DECK_TOP_Y = 0.045;
+
+/**
+ * 木棧道入口：從海岸草地走上板面的短斜坡、兩側木樁與跨在步道上的木牌。
+ * `heading` 與第一段路線同向，斜坡沿前進方向抬升到 `deckTopY`。
+ */
+const BOARDWALK_ENTRY_FROM = SENAGA_COAST_BOARDWALK[0];
+const BOARDWALK_ENTRY_TO = SENAGA_COAST_BOARDWALK[1];
+export const SENAGA_COAST_BOARDWALK_ENTRANCE = {
+  x: BOARDWALK_ENTRY_FROM[0],
+  z: BOARDWALK_ENTRY_FROM[1],
+  heading: Math.atan2(BOARDWALK_ENTRY_TO[0] - BOARDWALK_ENTRY_FROM[0], BOARDWALK_ENTRY_TO[1] - BOARDWALK_ENTRY_FROM[1]),
+  width: SENAGA_COAST_BOARDWALK_WIDTH + 0.34,
+  rampLength: 1.65,
+  rampStartY: -0.012,
+  rampEndY: SENAGA_COAST_BOARDWALK_DECK_TOP_Y,
+  postHeight: 1.12,
+  signWidth: 1.48,
+  signHeight: 0.3,
+  signY: 1.34,
+  labelJa: '海へぬける木道',
+  labelZh: '通往海邊的木棧道',
+  labelEn: 'Coastal boardwalk',
+} as const;
+
 /** 木棧道板面兩側不可長出花草或擺放道具的淨空帶。 */
 export const SENAGA_COAST_BOARDWALK_CLEARANCE = 1.05;
 

@@ -26,6 +26,15 @@ export const OKINAWA_RAIL_BEAM_BLEND_M = 4.2;
 /** 列車車身底盤離軌道樑頂的高度（讓車輪／裙板看起來貼在樑上）。 */
 export const OKINAWA_RAIL_TRAIN_LIFT = 0.06;
 
+/** 月台基座底緣沉入地面的深度。 */
+export const OKINAWA_RAIL_STATION_BASE_SINK = 0.08;
+/** 月台踏面板厚度；頂面固定在 `OKINAWA_RAIL_PLATFORM_Y`。 */
+export const OKINAWA_RAIL_STATION_SLAB_THICKNESS = 0.2;
+/** 基座頂面與踏面板底面之間的淨空，避免兩塊量體共面閃爍。 */
+export const OKINAWA_RAIL_STATION_BASE_GAP = 0.04;
+export const OKINAWA_RAIL_STATION_SLAB_BOTTOM_Y = OKINAWA_RAIL_PLATFORM_Y - OKINAWA_RAIL_STATION_SLAB_THICKNESS;
+export const OKINAWA_RAIL_STATION_BASE_TOP_Y = OKINAWA_RAIL_STATION_SLAB_BOTTOM_Y - OKINAWA_RAIL_STATION_BASE_GAP;
+
 /** 軌道樑斷面（寬 × 厚）。 */
 export const OKINAWA_RAIL_BEAM_WIDTH = 0.78;
 export const OKINAWA_RAIL_BEAM_THICKNESS = 0.34;

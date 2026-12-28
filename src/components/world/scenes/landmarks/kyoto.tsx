@@ -1,11 +1,9 @@
 'use client';
 
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { IslandSpot } from '../../../../types';
-import { GameIcon } from '../../../ui/GameIcons';
 import {
   ISLAND_SURFACE_Y,
   KANA_CENTER_PLAZA_RADIUS,
@@ -22,7 +20,6 @@ import {
   kanaToriiPlacements,
 } from '../../islandLayout';
 import { NIGHT_AMBER, NIGHT_AMBER_INTENSITY } from '../../nightLighting';
-import { SPOT_LANDMARK_CLASS, clampLabelPosition } from '../../WorldFloatLabel';
 import { KANA_MATERIALS, KANA_NOREN } from '../worldMaterials';
 
 export type BlockTransform = {
@@ -281,13 +278,6 @@ export function KanaSpotMarker({ spot, visited, onVisit }: { spot: IslandSpot; v
     <group ref={marker}>
       <mesh><sphereGeometry args={[0.11, 12, 10]} /><meshBasicMaterial color={color} toneMapped={false} /></mesh>
       <mesh rotation={[0, 0, Math.PI / 4]}><torusGeometry args={[0.18, 0.024, 5, 16]} /><meshBasicMaterial color={visited ? '#fde68a' : '#bae6fd'} transparent opacity={0.9} toneMapped={false} /></mesh>
-      <Html position={[0, 0.36, 0]} center distanceFactor={16} zIndexRange={[1, 10]} calculatePosition={clampLabelPosition} style={{ pointerEvents: 'none' }}>
-        <span className={`${SPOT_LANDMARK_CLASS} ${visited ? 'visited' : ''}`} title={spot.name}>
-          <GameIcon name="camera" size={12} />
-          {visited ? <GameIcon name="check" size={11} /> : null}
-          <span className="spot-name-text">{spot.name}</span>
-        </span>
-      </Html>
     </group>
   </group>;
 }

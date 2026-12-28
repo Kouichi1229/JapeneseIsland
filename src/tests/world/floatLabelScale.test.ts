@@ -97,12 +97,12 @@ describe('ClampedHtml 與共用氣泡／標籤的實作契約', () => {
     assert.match(css, /\.npc-speech-panel\{[^}]*max-width:240px/);
   });
 
-  it('探索景點標籤改用 ClampedHtml，仍套用地標避讓與較低的 z-index', () => {
+  it('探索景點小標籤已移除，NPC 氣泡仍套用 ClampedHtml 與較低 z-index', () => {
     const mesh = read('src/components/world/SpotLandmarkMesh.tsx');
-    assert.match(mesh, /<ClampedHtml/);
-    assert.match(mesh, /calculatePosition=\{clampLabelPosition\}/);
-    assert.match(mesh, /maxScale=\{1\}/);
-    assert.match(mesh, /zIndexRange=\{\[9, 0\]\}/);
+    assert.equal(/<ClampedHtml|clampLabelPosition|spot-name-tag/.test(mesh), false);
+    const bubble = read('src/components/world/NpcSpeechBubble.tsx');
+    assert.match(bubble, /<ClampedHtml/);
+    assert.match(bubble, /zIndexRange=\{\[10, 0\]\}/);
   });
 
   it('底部導覽列 z-index 高於所有浮動標籤，泡泡不會蓋住導覽按鈕', () => {

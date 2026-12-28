@@ -7,6 +7,9 @@ import {
   OKINAWA_RAIL_BEAM_THICKNESS,
   OKINAWA_RAIL_BEAM_WIDTH,
   OKINAWA_RAIL_PLATFORM_Y,
+  OKINAWA_RAIL_STATION_BASE_SINK,
+  OKINAWA_RAIL_STATION_BASE_TOP_Y,
+  OKINAWA_RAIL_STATION_SLAB_THICKNESS,
   OKINAWA_RAIL_STAIR_DEPTH,
   OKINAWA_RAIL_STAIR_RISE,
   OKINAWA_RAIL_STAIR_RUN,
@@ -52,15 +55,17 @@ export function OkinawaRailStation({ station }: { station: OkinawaRailStation })
   // 雨棚立柱移到站名牌左右兩端外側，牌面文字完整露出、不被柱子遮住。
   const canopyV = railStationCanopyPostVs(station);
   const signWidth = railStationSignWidth(station);
+  const baseBottomY = -OKINAWA_RAIL_STATION_BASE_SINK;
+  const baseHeight = OKINAWA_RAIL_STATION_BASE_TOP_Y - baseBottomY;
 
   return <group position={[frame.x, 0, frame.z]} rotation={[0, frame.heading, 0]}>
 
-    {/* 月台基座與踏面：底緣沉入人行道鋪面 4cm，避免與鋪面共面而閃爍 */}
-    <mesh position={[mx(centerV), (OKINAWA_RAIL_PLATFORM_Y - 0.2) / 2 - 0.04, 0]} material={M.stone} castShadow receiveShadow>
-      <boxGeometry args={[station.platformWidth - 0.1, OKINAWA_RAIL_PLATFORM_Y - 0.2 + 0.08, station.platformLength]} />
+    {/* 月台基座與踏面：基座頂面比踏面板底面低 4cm，兩塊量體不共面而閃爍 */}
+    <mesh position={[mx(centerV), (OKINAWA_RAIL_STATION_BASE_TOP_Y + baseBottomY) / 2, 0]} material={M.stone} castShadow receiveShadow>
+      <boxGeometry args={[station.platformWidth - 0.1, baseHeight, station.platformLength]} />
     </mesh>
-    <mesh position={[mx(centerV), OKINAWA_RAIL_PLATFORM_Y - 0.11, 0]} material={M.stoneLight} castShadow receiveShadow>
-      <boxGeometry args={[station.platformWidth + 0.12, 0.22, station.platformLength + 0.12]} />
+    <mesh position={[mx(centerV), OKINAWA_RAIL_PLATFORM_Y - OKINAWA_RAIL_STATION_SLAB_THICKNESS / 2, 0]} material={M.stoneLight} castShadow receiveShadow>
+      <boxGeometry args={[station.platformWidth + 0.12, OKINAWA_RAIL_STATION_SLAB_THICKNESS, station.platformLength + 0.12]} />
     </mesh>
     {/* 月台邊緣警示線（靠列車一側） */}
     <mesh position={[mx(station.platformInset + 0.14), OKINAWA_RAIL_PLATFORM_Y + 0.012, 0]} material={M.clothYellow}>
@@ -108,7 +113,7 @@ export function OkinawaRailStation({ station }: { station: OkinawaRailStation })
     <mesh position={[mx(centerV), OKINAWA_RAIL_PLATFORM_Y + 1.94, 0]} material={M.roof} castShadow>
       <boxGeometry args={[station.platformWidth + 0.7, 0.1, station.platformLength + 0.5]} />
     </mesh>
-    <mesh position={[mx(centerV), OKINAWA_RAIL_PLATFORM_Y + 1.86, 0]} material={M.white}>
+    <mesh position={[mx(centerV), OKINAWA_RAIL_PLATFORM_Y + 1.85, 0]} material={M.white}>
       <boxGeometry args={[station.platformWidth + 0.5, 0.05, station.platformLength + 0.3]} />
     </mesh>
     {/* 唯一一塊站名牌：平貼雨棚前端，簡潔標示「那覇空港駅／牧志駅／首里駅」 */}
