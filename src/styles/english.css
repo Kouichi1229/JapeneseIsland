@@ -273,8 +273,8 @@ html:is([lang="en"], [data-locale="en"]) :is(
   .karaoke-npc-bubble,
   .passport-npc-tip
 ) {
-  font-size: .82rem;
-  line-height: 1.6;
+  font-size: .78rem;
+  line-height: 1.55;
 }
 
 /* === Modals and cards: more padding, gap and list air === */

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Html, OrbitControls } from '@react-three/drei';
+import { OrbitControls } from '@react-three/drei';
 import { GameIcon } from '../ui/GameIcons';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -12,6 +12,7 @@ import { createRandomAppearance } from '../../data/cosmetics';
 import { canvasShadowMapSize } from '../../utils/canvasQuality';
 import { shopByIslandId } from '../../data/islandShops';
 import CharacterModel from './CharacterModel';
+import ClampedHtml from './ClampedHtml';
 import EasterEggCast, { easterEggSlotsForIsland } from './EasterEggNpc';
 import NpcSpeechBubble from './NpcSpeechBubble';
 import TreasureField, { type TreasureBurstMark } from './TreasureField';
@@ -275,9 +276,9 @@ function EntrancePlaza({ z, theme, showTorii = true, stoneTorii = false, stoneRi
         <mesh position={[0, 1.92, 0]} castShadow><boxGeometry args={[2.55, 0.2, 0.34]} /><meshStandardMaterial color="#8c3327" roughness={0.85} flatShading /></mesh>
         <mesh position={[0, 1.68, 0]}><boxGeometry args={[1.95, 0.12, 0.26]} /><meshStandardMaterial color="#e26d51" roughness={0.85} flatShading /></mesh>
       </group>)}
-    <Html position={[0, 0.14, tagZ]} center distanceFactor={26} zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}>
+    <ClampedHtml position={[0, 0.14, tagZ]} distanceFactor={26} maxScale={1} zIndexRange={[9, 0]}>
       <span className={`walk-plaza-tag ${WORLD_FLOAT_LABEL_CLASS}`}><GameIcon name="torii" size={12} /> 入口廣場</span>
-    </Html>
+    </ClampedHtml>
   </group>;
 }
 

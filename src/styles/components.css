@@ -258,7 +258,10 @@
 .dev-code-restore{border:1px dashed #b9905a;border-radius:999px;padding:7px 12px;background:#fff7e2;color:#6b4a20;font-size:11px;font-weight:850}
 /* 觀光客 NPC 招呼氣泡 */
 /* 3D NPC 對話氣泡：固定橫向寬度，避免 CJK 文字被壓成細長直條遮住角色臉部 */
-.npc-speech-panel{display:block;width:min(280px,100%);min-width:0;max-width:min(85vw,480px);writing-mode:horizontal-tb;white-space:normal;overflow-wrap:anywhere;word-break:break-word;text-align:left;font-size:11.5px;font-weight:750;line-height:1.65}
+.npc-speech-panel{display:block;width:fit-content;min-width:0;max-width:240px;writing-mode:horizontal-tb;white-space:normal;overflow-wrap:anywhere;word-break:break-word;text-align:left;font-size:11.5px;font-weight:750;line-height:1.62;box-sizing:border-box}
+/* ClampedHtml：3D 懸浮標籤的外層容器不吃觸控，底部導覽與場景按鈕永遠可點。 */
+.clamped-float-html{pointer-events:none!important}
+.clamped-float-html .float-label-scaler{display:inline-block;max-width:100%;pointer-events:none}
 .tourist-bubble{border-color:#ffd98a;background:rgba(255,250,232,.96);color:#4a3a20;box-shadow:0 6px 20px rgba(255,183,77,.28)}
 .review-eyebrow{margin:0;font-size:.72rem;letter-spacing:.24em;font-weight:800;color:var(--accent)}
 .review-stat{display:inline-flex;align-items:baseline;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--accent-soft);background:var(--filter-bg);color:var(--ink-soft);font-size:.8rem;font-weight:700;box-shadow:0 2px 8px rgba(90,70,40,.08)}
