@@ -1,7 +1,9 @@
 import type { GrammarItem, Island } from '../types';
 import type { ActiveLocale } from './types';
+import { grammarCardsEn } from './content/grammarCards.en';
 import { islandEn } from './content/islands.en';
 import { openJlptEn } from './content/openjlpt.en';
+import { translate } from './translate';
 
 export function localizeIsland(island: Island, locale: ActiveLocale): Island {
   if (locale !== 'en') return island;
@@ -30,25 +32,64 @@ export function islandNameFor(islandId: string, locale: ActiveLocale, fallback: 
 }
 
 /**
- * English grammar content comes from the upstream OpenJLPT dataset. Legacy
- * hand-written island cards stay in Chinese: they are Japanese teaching content
- * and are not machine-translated here.
+ * English grammar content comes from the upstream OpenJLPT dataset. Hand-written
+ * island cards use the first English batch in `content/grammarCards.en.ts`;
+ * cards still waiting for a translation are marked `English Beta` and hide
+ * every Chinese teaching field instead of falling back to Chinese.
  */
 export function localizeGrammar(grammar: GrammarItem, locale: ActiveLocale): GrammarItem {
   if (locale !== 'en') return grammar;
   const english = openJlptEn[grammar.id];
-  if (!english) return grammar;
-  const explanation = english.notes?.trim() || `${english.meaning} Formation: ${english.formation}`;
+  if (english) {
+    const explanation = english.notes?.trim() || `${english.meaning} Formation: ${english.formation}`;
+    return {
+      ...grammar,
+      meaningZh: english.meaning,
+      connection: english.formation || grammar.connection,
+      explanationZh: explanation,
+      comparisonNote: english.notes?.trim() || english.meaning,
+      nuanceTags: english.tags.length ? english.tags : grammar.nuanceTags,
+      englishStatus: 'available',
+      examples: grammar.examples.map((example, index) => ({
+        ...example,
+        chinese: english.examples[index]?.en ?? example.chinese,
+      })),
+    };
+  }
+
+  const card = grammarCardsEn[grammar.id];
+  if (card) {
+    return {
+      ...grammar,
+      connection: card.connection,
+      explanationZh: card.explanation,
+      comparisonNote: card.comparisonNote,
+      nuanceTags: card.tags,
+      restrictions: card.restriction ?? '',
+      meaningZh: undefined,
+      englishStatus: 'available',
+      examples: grammar.examples.map((example, index) => ({
+        ...example,
+        chinese: card.examples[index]?.en ?? '',
+        context: card.examples[index]?.context ?? '',
+      })),
+    };
+  }
+
+  const beta = translate('en', 'grammar.englishBetaShort');
   return {
     ...grammar,
-    meaningZh: english.meaning,
-    connection: english.formation || grammar.connection,
-    explanationZh: explanation,
-    comparisonNote: english.notes?.trim() || english.meaning,
-    nuanceTags: english.tags.length ? english.tags : grammar.nuanceTags,
-    examples: grammar.examples.map((example, index) => ({
+    connection: '',
+    explanationZh: translate('en', 'grammar.englishBetaNotice'),
+    comparisonNote: beta,
+    nuanceTags: [beta],
+    restrictions: '',
+    meaningZh: undefined,
+    englishStatus: 'beta',
+    examples: grammar.examples.map((example) => ({
       ...example,
-      chinese: english.examples[index]?.en ?? example.chinese,
+      chinese: '',
+      context: '',
     })),
   };
 }

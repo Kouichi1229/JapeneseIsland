@@ -154,7 +154,7 @@ export interface GrammarQuickCheck {
   correctIndex: 0 | 1;
   hint?: string;
 }
-export interface GrammarItem { id: string; islandId: string; pattern: string; jlptLevel: JLPTLevel; connection: string; nuanceTags: string[]; explanationZh: string; comparisonNote: string; restrictions?: string; examples: GrammarExample[]; relatedIds: string[]; interactiveType?: InteractiveWidgetType; quickCheck?: GrammarQuickCheck; disableQuiz?: boolean; /** 開源資料匯入時提供的中文釋義；既有教材卡未使用。 */ meaningZh?: string }
+export interface GrammarItem { id: string; islandId: string; pattern: string; jlptLevel: JLPTLevel; connection: string; nuanceTags: string[]; explanationZh: string; comparisonNote: string; restrictions?: string; examples: GrammarExample[]; relatedIds: string[]; interactiveType?: InteractiveWidgetType; quickCheck?: GrammarQuickCheck; disableQuiz?: boolean; /** 開源資料匯入時提供的中文釋義；既有教材卡未使用。 */ meaningZh?: string; /** 英文模式的教材翻譯狀態；未翻的手寫卡標為 beta，不顯示中文。 */ englishStatus?: 'available' | 'beta' }
 export interface UserProgress {
   /** 文化島御朱印（神社 + 地理達人）。選用欄位，舊存檔缺欄位時視為空陣列。 */
   culturalGoshuin?: GoshuinRecord[];

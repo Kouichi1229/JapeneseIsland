@@ -81,6 +81,9 @@ export const en: TranslationDictionary = {
   'karaoke.translationPending': 'English translation pending — we do not publish unverified lyric translations.',
   'karaoke.translationPendingShort': 'Translation pending',
   'karaoke.translationStatus': 'Translation status',
+  'grammar.englishBetaShort': 'English Beta',
+  'grammar.englishBetaNotice':
+    'English Beta — this hand-written card is being translated. Japanese examples remain available; Chinese notes stay hidden in English mode.',
   'openjlpt.credit':
     'Grammar data: OpenJLPT (CC BY-SA 4.0). English meanings, formation notes and examples come from the upstream OpenJLPT dataset.',
   'openjlpt.creditZh': 'Grammar data: OpenJLPT (CC BY-SA 4.0). Chinese notes are maintained by this project.',
