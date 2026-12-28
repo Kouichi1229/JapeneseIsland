@@ -24,6 +24,33 @@ export type ChangelogEntry = {
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: 'v2.6',
+    date: '2026-12-27',
+    title: '世界群島緊湊重排 × 三大主島 Coming Soon × 雙排導覽',
+    highlights: [
+      '世界群島地圖緊湊重排：島嶼間距收斂、航行路線更順，一眼就能掌握整座群島。',
+      '戀愛心動島、單字冒險島與沖繩旅行島三大主島掛上 Coming Soon 標示，敬請期待正式開放。',
+      '底部群島導覽改為雙排配置：分類膠囊與島嶼列各自捲動，手機與桌面都能單屏瀏覽。',
+    ],
+    links: [
+      { label: '戀愛島', href: '/?island=love-island', icon: 'heart' },
+      { label: '單字冒險島', href: '/vocab-rpg', icon: 'sword' },
+    ],
+  },
+  {
+    version: 'v2.5',
+    date: '2026-12-26',
+    title: '沖繩四大分區 × ゆいレール展望席與 AivisSpeech 廣播 × 瀬長島廣場手持刨冰',
+    highlights: [
+      '沖繩旅行島擴充為四大分區：那霸空港、國際通、首里老街與瀬長島各有專屬觀光路線與地標。',
+      'ゆいレール新增車頭展望席視角與 AivisSpeech 預錄車內廣播，沿途欣賞海岸與街景。',
+      '瀬長島廣場新增刨冰攤位，購買後可手持沖繩刨冰散步，享受南國甜味。',
+    ],
+    links: [
+      { label: '沖繩島', href: '/island/okinawa-island', icon: 'hiker' },
+    ],
+  },
+  {
     version: 'v2.4',
     date: '2026-12-22',
     title: '卡啦OK島大修 × 助詞小遊戲上線 × 全站字體統一',
