@@ -122,7 +122,6 @@ export const en: TranslationDictionary = {
   '立即換裝': 'Wear it now',
   '關閉通知': 'Close notification',
   'GAME SYSTEM MENU': 'GAME SYSTEM MENU',
-  '連續點擊 5 次開啟站長密技': 'Tap 5 times to open the developer code',
   '遊戲選單': 'Game menu',
   '關閉遊戲選單': 'Close game menu',
   '玩家與收藏': 'Player & collection',
