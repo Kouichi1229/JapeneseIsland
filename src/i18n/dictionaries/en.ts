@@ -157,6 +157,7 @@ export const en: TranslationDictionary = {
   '有新的更新': 'New update available',
   '收合島嶼詳情，回到全地圖俯瞰': 'Collapse island details and return to the map',
   '收合': 'Hide',
+  '展開': 'Expand',
   '秘境航道尚未開啟（達成任一條件即可）': 'Secret route locked (meet any one condition)',
   '前往快速解鎖': 'Go to quick unlock',
   '基礎根基群島': 'Foundation Archipelago',
@@ -960,6 +961,8 @@ export const en: TranslationDictionary = {
   '星光舞台歌姬': 'Starlight stage singer',
   '← 橫向滑動分類列，右側還有「✨ 裝飾品（定情信物）」分頁 →':
     '← Swipe the category row; the ✨ Accessories (keepsakes) tab is on the right →',
+  '累積 300 EXP 後開放': 'Unlocks at 300 total EXP',
+  '輸入站長碼以解鎖開發測試內容。': 'Enter the owner code to unlock developer test content.',
 };
 
 // Data-driven island, NPC and karaoke strings. Reviewed entries above win.

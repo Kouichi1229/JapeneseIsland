@@ -558,7 +558,7 @@
 }
 
 /* 手機橫式：壓縮到一屏，主頁不捲動。 */
-@media (max-height: 540px) and (orientation: landscape) {
+@media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
   .okinawa-header { padding: 6px 10px; }
   .okinawa-title-card { max-width: 52vw; padding: 5px 9px; border-radius: 14px; }
   .okinawa-title-card h1 { font-size: 16px; }
@@ -1729,5 +1729,139 @@
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+/* === 手機不遮擋：左上資訊卡與右側關卡列可收合 === */
+.okinawa-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.okinawa-title-main {
+  min-width: 0;
+}
+
+.okinawa-collapse-toggle {
+  display: none;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  border: 1px solid #e8c9a0;
+  border-radius: 999px;
+  background: #fff8e7;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 900;
+  color: #8a5a28;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.okinawa-collapse-toggle svg {
+  transition: transform .18s ease;
+}
+
+.okinawa-header.is-open .okinawa-collapse-toggle svg {
+  transform: rotate(180deg);
+}
+
+.okinawa-levels-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.okinawa-levels-head .okinawa-levels-title {
+  margin: 0;
+}
+
+.okinawa-levels-collapse,
+.okinawa-levels-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 1.5px solid #e8c9a0;
+  border-radius: 999px;
+  background: rgba(255, 250, 236, 0.94);
+  padding: 4px 9px;
+  font-size: 10px;
+  font-weight: 900;
+  color: #8a5a28;
+  white-space: nowrap;
+  box-shadow: 0 3px 9px rgba(90, 60, 30, 0.12);
+  cursor: pointer;
+}
+
+.okinawa-levels-toggle span {
+  border-radius: 999px;
+  background: #e07a3f;
+  padding: 0 5px;
+  color: #fff8e7;
+  font-variant-numeric: tabular-nums;
+}
+
+.okinawa-levels.is-collapsed {
+  width: auto;
+  justify-items: end;
+}
+
+@media (max-width: 767px) {
+  .okinawa-collapse-toggle,
+  .okinawa-levels-collapse {
+    display: inline-flex;
+  }
+
+  .okinawa-header.is-collapsed .okinawa-title-card {
+    max-width: calc(100vw - 72px);
+    padding: 6px 9px;
+  }
+
+  .okinawa-header.is-collapsed .okinawa-title-card h1 {
+    font-size: 16px;
+  }
+
+  .okinawa-levels.is-collapsed {
+    top: 64px;
+    width: auto;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
+  .okinawa-collapse-toggle,
+  .okinawa-levels-collapse {
+    display: inline-flex;
+  }
+
+  .okinawa-header.is-collapsed {
+    padding: 5px 8px;
+  }
+
+  .okinawa-header.is-collapsed .okinawa-title-card {
+    max-width: 46vw;
+    padding: 4px 8px;
+  }
+
+  .okinawa-levels.is-collapsed {
+    top: 50px;
+    width: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  /* 收合後只留島名，不再讓英文小標佔掉兩行高度。 */
+  .okinawa-header.is-collapsed .okinawa-title-main > p:first-child {
+    display: none;
+  }
+
+  .okinawa-header.is-collapsed > a {
+    max-width: 72px;
+    padding: 3px 6px;
+    font-size: 10px;
+    line-height: 1.25;
+    text-align: center;
   }
 }

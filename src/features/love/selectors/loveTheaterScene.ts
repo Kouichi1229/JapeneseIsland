@@ -6,6 +6,7 @@
  * - `loveTheaterReturnPoint`：劇場結束後要傳回的戀愛島原座標（呼叫端傳入演出前的位置）。
  */
 import { LOVE_THEATER_NPC_IDS, LOVE_THEATER_SCENES, type LoveTheaterSceneKind } from '../../../data/love/theaterScenes';
+import type { LoveCameraBounds, LoveCameraKeepOutCircle, LoveCameraObstacle } from './loveCameraCollision';
 import type { LoveNpcId } from '../types';
 
 export function loveTheaterSceneFor(npcId: string | null | undefined): LoveTheaterSceneKind | null {
@@ -45,4 +46,47 @@ export function loveTheaterFloorY(
   groundHeight: (x: number, z: number) => number,
 ): number {
   return groundHeight(center.x, center.z);
+}
+
+export type LoveTheaterCameraLimits = {
+  bounds?: LoveCameraBounds;
+  outside?: LoveCameraKeepOutCircle;
+  obstacles: LoveCameraObstacle[];
+};
+
+/**
+ * 劇場鏡頭的安全活動範圍。
+ *
+ * - 花田涼亭：鏡頭必須留在屋簷外，四根木柱列入視線遮蔽檢查，
+ *   避免近身對話時鏡頭鑽進柱列、背景只剩柱子。
+ * - 風鈴工坊：鏡頭限制在四面牆內（保留 0.9m 緩衝），
+ *   原本固定在 +Z 的鏡頭才不會插進前牆。
+ */
+export function loveTheaterCameraLimits(
+  kind: LoveTheaterSceneKind | null,
+  center: { x: number; z: number },
+): LoveTheaterCameraLimits {
+  if (kind === 'flower-gazebo') {
+    return {
+      outside: { x: center.x, z: center.z, r: 6.2 },
+      obstacles: [[-2.6, -2.8], [2.6, -2.8], [-2.6, 2.4], [2.6, 2.4]].map(([x, z]) => ({
+        kind: 'circle' as const,
+        x: center.x + x,
+        z: center.z + z,
+        r: 0.22,
+      })),
+    };
+  }
+  if (kind === 'wind-chime-workshop') {
+    return {
+      bounds: {
+        minX: center.x - 5.7,
+        maxX: center.x + 5.7,
+        minZ: center.z - 4.7,
+        maxZ: center.z + 4.7,
+      },
+      obstacles: [],
+    };
+  }
+  return { obstacles: [] };
 }

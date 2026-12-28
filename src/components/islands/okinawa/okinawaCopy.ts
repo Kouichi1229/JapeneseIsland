@@ -29,6 +29,8 @@ export interface OkinawaCopy {
     book: string;
     reset: string;
     adminBadge: string;
+    expand: string;
+    collapse: string;
   };
   levels: {
     title: string;
@@ -143,6 +145,8 @@ const zh: OkinawaCopy = {
     book: '打開伴手禮圖鑑',
     reset: '重置檢查進度',
     adminBadge: '站長檢查模式',
+    expand: '展開',
+    collapse: '收合',
   },
   levels: {
     title: '旅遊關卡',
@@ -257,6 +261,8 @@ const en: OkinawaCopy = {
     book: 'Open souvenir book',
     reset: 'Reset inspection progress',
     adminBadge: 'Owner inspection mode',
+    expand: 'Expand',
+    collapse: 'Collapse',
   },
   levels: {
     title: 'Travel levels',

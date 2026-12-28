@@ -292,7 +292,7 @@ export default function LoveIslandScene({
     />
     {!theaterStage && singerSpec && <LoveStageSinger npc={singerSpec} night={night} playerRef={actor} npcPositionsRef={npcPositionsRef}
       affectionLevel={npcLevels[singerSpec.id] ?? 1} playerProfile={playerProfile} />}
-    {heartCutscene && <LoveCutsceneCamera target={heartCutscene} player={actor} direction={direction} moving={moving} portrait={portrait} />}
+    {heartCutscene && <LoveCutsceneCamera npcId={heartCutscene.npcId} target={heartCutscene} player={actor} direction={direction} moving={moving} portrait={portrait} />}
     <LovePlayerActor actor={actor} moving={moving} direction={direction} appearance={appearance} cutsceneFacing={Boolean(heartCutscene)} cheering={cheering} sitting={Boolean(sittingSpot)} facingOverride={teleportFacing} />
   </>;
 }

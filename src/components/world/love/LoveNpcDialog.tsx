@@ -187,7 +187,7 @@ export default function LoveNpcDialog({
 
   return <div className="love-dialog-backdrop" role="presentation" onClick={onClose}>
     <section
-      className={`love-dialog ${night ? 'is-night' : ''}`}
+      className={`love-dialog ${night ? 'is-night' : ''} ${!met ? 'is-first-meeting' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="love-dialog-title"
