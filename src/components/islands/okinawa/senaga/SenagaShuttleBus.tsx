@@ -6,7 +6,7 @@
  * 依 `mapId` 讀取該站牌的停靠位置、車道與站牌座標：
  * 瀬長島海濱廣場、那霸空港站外車道與牧志國際通入口。
  * 點擊巴士或靠近車門按提示即可開啟目的地面板；乘車時車體換成車內視角，
- * 由 `SenagaShuttleBusInterior` 接手相機並播放 5.5 秒車內過渡。
+ * 由 `SenagaShuttleBusInterior` 接手相機並播放對齊廣播長度的車內過渡。
  */
 import { useEffect } from 'react';
 import type { ThreeEvent } from '@react-three/fiber';

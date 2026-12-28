@@ -36,6 +36,7 @@ import {
   shuttleBusLanding,
   shuttleBusSway,
   skipShuttleBusRide,
+  okinawaShuttleBusTimingPlan,
 } from '@/features/okinawa/engine/okinawaShuttleBus';
 import { sceneMapForStation } from '@/features/okinawa/engine/okinawaSceneMaps';
 import { getOkinawaShuttleBusCopy } from '@/components/islands/okinawa/senaga/okinawaShuttleBusCopy';
@@ -122,7 +123,7 @@ describe('全島白色石長椅都納入坐下互動清冊', () => {
   });
 });
 
-describe('瀬長島接駁巴士：目的地、票價與 5.5 秒車內動畫', () => {
+describe('瀬長島接駁巴士：目的地、票價與對齊廣播的車內動畫', () => {
   it('瀬長島只開往那霸空港駅與牧志駅，票價與單軌同為 20 金幣', () => {
     assert.deepEqual([...OKINAWA_SHUTTLE_BUS_DESTINATION_IDS], ['naha_airport', 'makishi']);
     assert.equal(OKINAWA_SHUTTLE_BUS_DESTINATION_IDS.includes('shuri'), false, '首里沒有接駁巴士');
@@ -144,18 +145,24 @@ describe('瀬長島接駁巴士：目的地、票價與 5.5 秒車內動畫', ()
     assert.ok(busBox!.minX >= OKINAWA_SHUTTLE_BUS_ROAD.x - OKINAWA_SHUTTLE_BUS_ROAD.width);
   });
 
-  it('時間軸依序經過 boarding → riding → arriving，總長 5.5 秒', () => {
-    assert.equal(OKINAWA_SHUTTLE_BUS_SECONDS, 5.5);
-    let state = confirmShuttleBusBoarding(createShuttleBusIdle(), 'makishi');
+  it('時間軸依序經過 boarding → riding → arriving，長度對齊車內廣播', () => {
+    const plan = okinawaShuttleBusTimingPlan('makishi');
+    assert.equal(plan.source, 'audio');
+    assert.ok(plan.totalSeconds > plan.broadcastEndSeconds, '車程必須長於廣播');
+    assert.ok(plan.arrivingStartSeconds <= plan.broadcastEndSeconds, '廣播結束時應已進站減速');
+    // 相容常數是最長的一趟，推進這個秒數必定到站。
+    assert.ok(OKINAWA_SHUTTLE_BUS_SECONDS >= plan.totalSeconds);
+
+    let state = confirmShuttleBusBoarding(createShuttleBusIdle(), 'makishi', 'senaga-resort', plan);
     assert.equal(state.phase, 'boarding');
     state = advanceShuttleBusRide(state, 0.5);
     assert.equal(state.phase, 'boarding');
-    state = advanceShuttleBusRide(state, 3.5);
+    state = advanceShuttleBusRide(state, plan.cruiseSeconds / 2);
     assert.equal(state.phase, 'riding');
-    state = advanceShuttleBusRide(state, 0.5);
+    state = advanceShuttleBusRide(state, plan.broadcastEndSeconds - state.elapsed);
     assert.equal(state.phase, 'arriving');
-    assert.equal(isShuttleBusRideComplete(state), false);
-    state = advanceShuttleBusRide(state, 1.0);
+    assert.equal(isShuttleBusRideComplete(state), false, '巴士不可在廣播播完前到站');
+    state = advanceShuttleBusRide(state, plan.totalSeconds);
     assert.equal(isShuttleBusRideComplete(state), true);
     assert.equal(state.progress, 1);
     const landing = shuttleBusLanding(state);

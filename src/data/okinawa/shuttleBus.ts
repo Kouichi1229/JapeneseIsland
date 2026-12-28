@@ -61,6 +61,17 @@ export const OKINAWA_SHUTTLE_BUS_AUDIO_PATHS: Record<OkinawaShuttleBusAudioId, s
   makishi: 'audio/okinawa/shuttle-bus-makishi.mp3',
 };
 
+/**
+ * 三個目的地車內廣播 MP3 的實測長度（秒）。
+ * 巴士動畫長度由此反推（見 `features/okinawa/engine/okinawaShuttleBus.ts`）；
+ * `npm run audio:measure-broadcast` 可重新量測，測試會比對實際音檔。
+ */
+export const OKINAWA_SHUTTLE_BUS_AUDIO_SECONDS: Record<OkinawaShuttleBusAudioId, number> = {
+  senagajima: 12.3,
+  naha_airport: 12.36,
+  makishi: 12.85,
+};
+
 /** 取得目的地的廣播音檔路徑；首里等未營運路線回傳 null。 */
 export function okinawaShuttleBusAudioSrc(
   id: OkinawaShuttleBusDestinationId,
@@ -168,6 +179,13 @@ const DESTINATION_BY_ID = new Map<OkinawaShuttleBusDestinationId, OkinawaShuttle
 ]);
 
 const stationDestination = (id: OkinawaRailStationId): OkinawaShuttleDestination => DESTINATION_BY_ID.get(id)!;
+
+/** 依目的地 ID 取得站名與車內廣播台詞；未知 ID 回傳 null。 */
+export function okinawaShuttleDestination(
+  id: OkinawaShuttleBusDestinationId,
+): OkinawaShuttleDestination | null {
+  return DESTINATION_BY_ID.get(id) ?? null;
+}
 
 /**
  * 真實營運路線：空港與牧志只開往瀬長島；瀬長島只開往那霸空港與牧志（國際通）。

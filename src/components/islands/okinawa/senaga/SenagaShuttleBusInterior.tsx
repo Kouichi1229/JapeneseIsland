@@ -2,7 +2,7 @@
 
 /**
  * 接駁巴士車內乘車過場：把相機放進中後排乘客座位，
- * 依引擎時間軸推進 5.5 秒的車內主觀鏡頭與車身晃動。
+ * 依引擎時間軸（長度由目的地廣播反推）推進車內主觀鏡頭與車身晃動。
  *
  * 內裝由外殼、藍色高背座椅與流動窗景三個檔案組成；本檔只負責鏡頭與時間軸，
  * 這一層不含任何 UI（字幕與略過按鈕在 `SenagaShuttleBusOverlay`）。
@@ -18,6 +18,7 @@ import {
   shuttleBusInteriorCameraPose,
   shuttleBusSway,
   type OkinawaShuttleBusRideState,
+  type OkinawaShuttleBusTimingPlan,
 } from '../../../../features/okinawa/engine/okinawaShuttleBus';
 import { SenagaShuttleBusShell } from './SenagaShuttleBusShell';
 import { SenagaShuttleBusSeats } from './SenagaShuttleBusSeats';
@@ -28,16 +29,32 @@ export function SenagaShuttleBusInterior({ ride }: { ride: OkinawaShuttleBusRide
   const camera = useThree((state) => state.camera);
   const rideState = useRef<OkinawaShuttleBusRideState | null>(null);
   const rideKey = useRef<number | null>(null);
+  const ridePlan = useRef<OkinawaShuttleBusTimingPlan | null>(null);
 
   useFrame((_, delta) => {
     if (!ride) {
       rideKey.current = null;
+      ridePlan.current = null;
       rideState.current = null;
       return;
     }
     if (rideKey.current !== ride.nonce) {
       rideKey.current = ride.nonce;
-      rideState.current = confirmShuttleBusBoarding(createShuttleBusIdle(), ride.destination, ride.fromMapId);
+      ridePlan.current = ride.plan;
+      rideState.current = confirmShuttleBusBoarding(
+        createShuttleBusIdle(),
+        ride.destination,
+        ride.fromMapId,
+        ride.plan,
+      );
+    } else if (ridePlan.current !== ride.plan) {
+      // 換成字幕估算的較短計畫時保留已跑秒數，鏡頭不會跳回起點。
+      ridePlan.current = ride.plan;
+      const elapsed = rideState.current?.elapsed ?? 0;
+      rideState.current = advanceShuttleBusRide(
+        confirmShuttleBusBoarding(createShuttleBusIdle(), ride.destination, ride.fromMapId, ride.plan),
+        elapsed,
+      );
     }
     const next = advanceShuttleBusRide(rideState.current ?? createShuttleBusIdle(), delta);
     rideState.current = next;

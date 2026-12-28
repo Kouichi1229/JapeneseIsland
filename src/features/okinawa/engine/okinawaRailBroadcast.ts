@@ -37,6 +37,20 @@ export const OKINAWA_RAIL_AUDIO_PATHS: Record<OkinawaRailBroadcastId, string> = 
   senagajima: 'audio/okinawa/yui-rail-senagajima.mp3',
 };
 
+/**
+ * 各段站員廣播 MP3 的實測長度（秒）。
+ *
+ * 這是乘車動畫的長度來源：廣播講完才進站停穩（見 `okinawaRailTimeline.ts`）。
+ * 由 `npm run audio:measure-broadcast` 量測；`okinawaBroadcastTiming.test.ts`
+ * 會重新解析 `public/` 的音檔比對，換了音檔卻沒更新這張表就會失敗。
+ */
+export const OKINAWA_RAIL_BROADCAST_AUDIO_SECONDS: Record<OkinawaRailBroadcastId, number> = {
+  naha_airport: 15.96,
+  makishi: 12.64,
+  shuri: 11.78,
+  senagajima: 13.82,
+};
+
 function fromStation(station: OkinawaRailStation): OkinawaRailBroadcast {
   return {
     id: station.id,

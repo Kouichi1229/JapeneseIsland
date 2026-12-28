@@ -34,6 +34,19 @@ export function stopOkinawaRailBroadcast() {
   controller.stop();
 }
 
+/**
+ * 只訂閱站員廣播狀態（不負責啟停）。
+ *
+ * 乘車頁面用它把「有沒有聲音」交給乘車時間軸：廣播變成 missing／blocked
+ * 就改用字幕估算長度，列車不會為了等一段沒聲音的廣播而卡住。
+ * 真正的啟停與重聽仍由 `useOkinawaRailBroadcast`（`OkinawaRailOverlays`）管理。
+ */
+export function useOkinawaRailBroadcastStatus(): OkinawaRailBroadcastControllerState['status'] {
+  const [status, setStatus] = useState(controller.getState().status);
+  useEffect(() => controller.subscribe(() => setStatus(controller.getState().status)), []);
+  return status;
+}
+
 export interface OkinawaRailBroadcastState {
   status: OkinawaRailBroadcastControllerState['status'];
   broadcastId: OkinawaRailBroadcastId | null;

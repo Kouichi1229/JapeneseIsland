@@ -77,9 +77,11 @@ describe('接駁巴士三目的地 AivisSpeech 廣播', () => {
     const body = buy.slice(0, buy.indexOf('}, ['));
     assert.match(body, /startOkinawaShuttleBusBroadcast\(destination\)/);
     assert.ok(
-      body.indexOf('startOkinawaShuttleBusBroadcast(destination)') < body.indexOf('bus.start(destination, mapId)'),
+      body.indexOf('startOkinawaShuttleBusBroadcast(destination)') < body.indexOf('bus.start(destination, mapId'),
       '必須先在手勢內開播，再啟動乘車動畫',
     );
+    assert.match(body, /okinawaShuttleBusTimingPlan\(destination, \{ audio: Boolean\(playback\) \}\)/,
+      '車程長度必須依廣播是否真的開播來決定');
     assert.equal(/useEffect\([^)]*startOkinawaShuttleBusBroadcast/.test(feature), false, '不可只在 useEffect 裡播放');
   });
 

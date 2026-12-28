@@ -33,13 +33,13 @@ import {
   railPlatformHeightAt,
 } from '@/features/okinawa/engine/okinawaYuiRailPlatform';
 import {
-  OKINAWA_RAIL_RIDE_SECONDS,
   advanceRailRide,
   createRailRide,
   railRideAlignmentError,
   railRidePathProgress,
   railRideTrainTransform,
 } from '@/features/okinawa/engine/okinawaYuiRailRide';
+import { okinawaRailTimingPlan } from '@/features/okinawa/engine/okinawaRailTimeline';
 import {
   OKINAWA_MAX_STEP_RISE,
   OKINAWA_WALK_SURFACE,
@@ -144,9 +144,11 @@ describe('ゆいレール 軌道路徑插值', () => {
 });
 
 describe('ゆいレール 乘車狀態機', () => {
-  it('11.5 秒演出：關門 → 巡航 → 進站', () => {
-    assert.equal(OKINAWA_RAIL_RIDE_SECONDS, 11.5);
+  it('演出長度跟著目的地廣播走：關門 → 巡航 → 進站，廣播講完才到站', () => {
+    const plan = okinawaRailTimingPlan('makishi');
+    assert.ok(plan.totalSeconds > plan.broadcastEndSeconds);
     let state = createRailRide('naha_airport', 'makishi');
+    assert.equal(state.plan.totalSeconds, plan.totalSeconds);
     assert.equal(state.phase, 'boarding');
     assert.equal(state.progress, 0);
     state = advanceRailRide(state, 0.2);
@@ -156,15 +158,18 @@ describe('ゆいレール 乘車狀態機', () => {
     assert.ok(state.progress > 0 && state.progress < 1);
     const halfway = advanceRailRide(state, 4.2);
     assert.ok(halfway.progress > state.progress, '列車必須持續前進');
-    const arrived = advanceRailRide(halfway, 8);
+    const atBroadcastEnd = advanceRailRide(createRailRide('naha_airport', 'makishi'), plan.broadcastEndSeconds);
+    assert.equal(atBroadcastEnd.phase, 'riding', '廣播還沒播完不可到站');
+    const arrived = advanceRailRide(halfway, plan.totalSeconds);
     assert.equal(arrived.phase, 'arrived');
     assert.equal(arrived.progress, 1);
-    assert.ok(Math.abs(arrived.elapsed - OKINAWA_RAIL_RIDE_SECONDS) < 1e-9);
+    assert.ok(Math.abs(arrived.elapsed - plan.totalSeconds) < 1e-9);
   });
 
   it('列車沿軌道切線轉向，並在目標站停穩', () => {
+    const plan = okinawaRailTimingPlan('shuri');
     let state = createRailRide('naha_airport', 'shuri');
-    for (let step = 0; step < Math.ceil(OKINAWA_RAIL_RIDE_SECONDS / 0.1) + 1; step += 1) {
+    for (let step = 0; step < Math.ceil(plan.totalSeconds / 0.1) + 1; step += 1) {
       state = advanceRailRide(state, 0.1);
       assert.ok(railRideAlignmentError(state) < 1e-6, '車頭必須沿軌道切線');
     }
@@ -180,7 +185,7 @@ describe('ゆいレール 乘車狀態機', () => {
     state = advanceRailRide(state, 2.0);
     const midProgress = railRidePathProgress(state);
     assert.ok(midProgress < startProgress, '反向搭乘的弧長比例必須遞減');
-    state = advanceRailRide(state, 10);
+    state = advanceRailRide(state, okinawaRailTimingPlan('naha_airport').totalSeconds);
     assert.equal(state.phase, 'arrived');
     const transform = railRideTrainTransform(state);
     const airport = OKINAWA_RAIL_STATION_BY_ID.get('naha_airport');

@@ -2,7 +2,7 @@
 
 /**
  * 車內乘車過場：藍色高背座椅的巴士內裝提示＋雙語字幕＋右上角略過動畫。
- * 3D 車內鏡頭由 `OkinawaStreetScene` 依同一條 5.5 秒時間軸擺放；
+ * 3D 車內鏡頭由 `OkinawaStreetScene` 依同一條（對齊廣播的）時間軸擺放；
  * 這裡只負責顯示目的地、階段字幕與進度，不含中文殘留。
  */
 import type { ActiveLocale } from '../../../../i18n/types';

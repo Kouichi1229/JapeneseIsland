@@ -5,13 +5,10 @@ import { describe, it } from 'node:test';
 import { OKINAWA_RAIL_STATION_BY_ID } from '@/data/okinawa/railStations';
 import {
   OKINAWA_RAIL_ARRIVAL_SECONDS,
-  OKINAWA_RAIL_ARRIVING_START_SECONDS,
   OKINAWA_RAIL_BOARDING_SECONDS,
-  OKINAWA_RAIL_CRUISE_SECONDS,
-  OKINAWA_RAIL_RIDE_TOTAL_SECONDS,
   okinawaRailRideStageAt,
+  okinawaRailTimingPlan,
 } from '@/features/okinawa/engine/okinawaRailTimeline';
-import { OKINAWA_RAIL_RIDE_SECONDS } from '@/features/okinawa/engine/okinawaYuiRailRide';
 import { SHURI_CASTLE } from '@/data/okinawa/shuriCastle';
 import {
   SHURI_ENGAWA_BENCHES,
@@ -142,20 +139,20 @@ describe('瀬長島：白石長椅清冊與方正海濱大廣場', () => {
   });
 });
 
-describe('ゆいレール 11.5 秒廣播時間軸', () => {
-  it('關門 1.5 秒＋巡航 8.2 秒＋進站 1.8 秒，總長剛好 11500ms', () => {
-    assert.equal(OKINAWA_RAIL_BOARDING_SECONDS, 1.5);
-    assert.equal(OKINAWA_RAIL_CRUISE_SECONDS, 8.2);
-    assert.equal(OKINAWA_RAIL_ARRIVAL_SECONDS, 1.8);
-    assert.equal(OKINAWA_RAIL_RIDE_TOTAL_SECONDS, 11.5);
-    assert.equal(OKINAWA_RAIL_RIDE_SECONDS, 11.5);
-    assert.equal(Math.round(OKINAWA_RAIL_RIDE_SECONDS * 1000), 11500);
-    assert.equal(OKINAWA_RAIL_ARRIVING_START_SECONDS, 9.7);
-    assert.equal(okinawaRailRideStageAt(0.2), 'boarding');
-    assert.equal(okinawaRailRideStageAt(2.0), 'cruise');
-    assert.equal(okinawaRailRideStageAt(9.69), 'cruise');
-    assert.equal(okinawaRailRideStageAt(9.7), 'arriving');
-    assert.equal(okinawaRailRideStageAt(11.5), 'arriving');
+describe('ゆいレール 演出長度對齊站員廣播', () => {
+  it('關門 1.5 秒＋巡航＋進站 1.8 秒，整段至少涵蓋 16 秒的那霸空港廣播', () => {
+    const plan = okinawaRailTimingPlan('naha_airport');
+    assert.equal(plan.boardingSeconds, OKINAWA_RAIL_BOARDING_SECONDS);
+    assert.equal(plan.arrivalSeconds, OKINAWA_RAIL_ARRIVAL_SECONDS);
+    assert.equal(plan.source, 'audio');
+    assert.ok(plan.totalSeconds >= 16, `演出只有 ${plan.totalSeconds} 秒，播不完廣播`);
+    assert.ok(plan.totalSeconds - plan.broadcastEndSeconds >= 0.3, '收尾留白不足');
+    assert.ok(plan.arrivingStartSeconds <= plan.broadcastEndSeconds, '廣播結束時必須已在進站減速');
+    assert.equal(okinawaRailRideStageAt(0.2, plan), 'boarding');
+    assert.equal(okinawaRailRideStageAt(2.0, plan), 'cruise');
+    assert.equal(okinawaRailRideStageAt(plan.arrivingStartSeconds - 0.01, plan), 'cruise');
+    assert.equal(okinawaRailRideStageAt(plan.arrivingStartSeconds, plan), 'arriving');
+    assert.equal(okinawaRailRideStageAt(plan.totalSeconds, plan), 'arriving');
   });
 });
 
@@ -182,7 +179,7 @@ describe('那霸空港與牧志國際通的瀬長島接駁巴士', () => {
     assert.equal(okinawaSceneShuttleAvailable('shuri'), false);
   });
 
-  it('從那霸或牧志上車，5.5 秒車內過場後都落在瀬長島', () => {
+  it('從那霸或牧志上車，車內過場（對齊廣播長度）後都落在瀬長島', () => {
     for (const fromMapId of ['naha-airport', 'makishi-dori'] as const) {
       let state = confirmShuttleBusBoarding(createShuttleBusIdle(), 'senagajima', fromMapId);
       const pose = shuttleBusInteriorCameraPose(state);

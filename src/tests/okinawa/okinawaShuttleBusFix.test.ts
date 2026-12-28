@@ -95,7 +95,7 @@ describe('接駁巴士：點擊／靠近都能開啟目的地，車體與站牌�
     }
   });
 
-  it('選定目的地後會進入 5.5 秒乘車狀態機，並落在對應地圖', () => {
+  it('選定目的地後會進入對齊廣播的乘車狀態機，並落在對應地圖', () => {
     for (const stop of OKINAWA_SHUTTLE_BUS_STOPS) {
       const destinations = shuttleBusDestinationsForMap(stop.mapId);
       for (const destination of destinations) {
