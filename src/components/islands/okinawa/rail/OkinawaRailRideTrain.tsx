@@ -17,6 +17,7 @@ import {
   type OkinawaRailTransitionState,
 } from '../../../../features/okinawa/engine/okinawaRailRideTransition';
 import { createRailRide, railRideTrainTransform } from '../../../../features/okinawa/engine/okinawaYuiRailRide';
+import type { OkinawaRailTimingPlan } from '../../../../features/okinawa/engine/okinawaRailTimeline';
 import { YuiRailTrain } from './OkinawaYuiRailTrain';
 import { OkinawaRailCarInterior } from './OkinawaRailCarInterior';
 
@@ -48,6 +49,7 @@ export function OkinawaRailRideTrain({
   const camera = useThree((state) => state.camera);
   const rideState = useRef<OkinawaRailTransitionState | null>(null);
   const rideKey = useRef<number | null>(null);
+  const ridePlan = useRef<OkinawaRailTimingPlan | null>(null);
   const desired = useRef(new THREE.Vector3());
   const focus = useRef(new THREE.Vector3());
   const parkedTransform = useMemo(
@@ -66,8 +68,18 @@ export function OkinawaRailRideTrain({
     if (ride) {
       if (rideKey.current !== ride.nonce) {
         rideKey.current = ride.nonce;
+        ridePlan.current = ride.plan;
         const idle = createRailTransitionIdle();
-        rideState.current = confirmRailBoarding(beginRailSelection(idle, ride.from), ride.to);
+        rideState.current = confirmRailBoarding(beginRailSelection(idle, ride.from), ride.to, ride.plan);
+      } else if (ridePlan.current !== ride.plan) {
+        // 廣播失敗時頁面會換成字幕估算的較短計畫；保留已跑秒數重新對齊。
+        ridePlan.current = ride.plan;
+        const elapsed = rideState.current?.elapsed ?? 0;
+        const idle = createRailTransitionIdle();
+        rideState.current = advanceRailTransition(
+          confirmRailBoarding(beginRailSelection(idle, ride.from), ride.to, ride.plan),
+          elapsed,
+        );
       }
       const state = advanceRailTransition(rideState.current ?? createRailTransitionIdle(), delta);
       rideState.current = state;
@@ -81,6 +93,7 @@ export function OkinawaRailRideTrain({
       }
     } else {
       rideKey.current = null;
+      ridePlan.current = null;
       rideState.current = null;
     }
     if (!group.current) return;

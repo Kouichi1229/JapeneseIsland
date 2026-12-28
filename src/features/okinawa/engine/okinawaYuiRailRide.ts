@@ -1,17 +1,20 @@
 /**
  * ゆいレール 乘車狀態機（純計算）。
  *
- * 購票上車後播放 11.5 秒行駛演出：關門 → 沿高架軌道加速、巡航、減速進站 → 到站。
- * 狀態機只吐「列車世界座標／朝向／行進比例」，3D 場景與 UI 都讀同一份結果，
- * 因此車內廣播字幕與列車位置永遠同步。本檔禁止引入 three／React／瀏覽器 API。
+ * 購票上車後播出整段行駛演出：關門 → 沿高架軌道加速、巡航、減速進站 → 到站。
+ * 演出長度由目的地站員廣播反推（`okinawaRailTimingPlan`），因此列車停穩的
+ * 那一刻正好是廣播收尾的時間點。狀態機只吐「列車世界座標／朝向／行進比例」，
+ * 3D 場景與 UI 都讀同一份結果，字幕與列車位置永遠同步。
+ * 本檔禁止引入 three／React／瀏覽器 API。
  */
 import type { OkinawaRailStationId } from '../../../data/okinawa/railStations';
 import { OKINAWA_RAIL_STATION_PROGRESS, angleDelta, railBeamHeightAt, railPathPointAt } from './okinawaYuiRailPath';
 import { OKINAWA_RAIL_BEAM_THICKNESS, OKINAWA_RAIL_TRAIN_LIFT } from './okinawaYuiRailLayout';
-import { OKINAWA_RAIL_BOARDING_SECONDS, OKINAWA_RAIL_RIDE_TOTAL_SECONDS } from './okinawaRailTimeline';
-
-/** 整段演出長度（秒）：11.5 秒完整發車→巡航→進站節奏。 */
-export const OKINAWA_RAIL_RIDE_SECONDS = OKINAWA_RAIL_RIDE_TOTAL_SECONDS;
+import {
+  okinawaRailRideProgressAt,
+  okinawaRailTimingPlan,
+  type OkinawaRailTimingPlan,
+} from './okinawaRailTimeline';
 
 export { OKINAWA_RAIL_BOARDING_SECONDS } from './okinawaRailTimeline';
 
@@ -24,6 +27,8 @@ export interface OkinawaRailRideState {
   elapsed: number;
   /** 列車沿軌道行進的比例（0 = 出發站、1 = 目標站）。 */
   progress: number;
+  /** 本次演出的三段時間軸（含廣播長度）。 */
+  plan: OkinawaRailTimingPlan;
 }
 
 export interface OkinawaRailTrainTransform {
@@ -36,25 +41,24 @@ export interface OkinawaRailTrainTransform {
   phase: OkinawaRailRidePhase;
 }
 
-function smoothstep(value: number): number {
-  const t = Math.min(1, Math.max(0, value));
-  return t * t * (3 - 2 * t);
-}
-
-export function createRailRide(from: OkinawaRailStationId, to: OkinawaRailStationId): OkinawaRailRideState {
-  return { from, to, phase: 'boarding', elapsed: 0, progress: 0 };
+export function createRailRide(
+  from: OkinawaRailStationId,
+  to: OkinawaRailStationId,
+  plan: OkinawaRailTimingPlan = okinawaRailTimingPlan(to),
+): OkinawaRailRideState {
+  return { from, to, phase: 'boarding', elapsed: 0, progress: 0, plan };
 }
 
 /** 推進狀態機：回傳新狀態，不修改傳入物件。 */
 export function advanceRailRide(state: OkinawaRailRideState, delta: number): OkinawaRailRideState {
-  const elapsed = Math.min(OKINAWA_RAIL_RIDE_SECONDS, state.elapsed + Math.max(0, delta));
-  const moving = Math.max(0, elapsed - OKINAWA_RAIL_BOARDING_SECONDS);
-  const span = OKINAWA_RAIL_RIDE_SECONDS - OKINAWA_RAIL_BOARDING_SECONDS;
-  const progress = span <= 0 ? 1 : smoothstep(moving / span);
-  const phase: OkinawaRailRidePhase = elapsed <= OKINAWA_RAIL_BOARDING_SECONDS
+  const plan = state.plan ?? okinawaRailTimingPlan(state.to);
+  const step = Number.isFinite(delta) ? Math.max(0, delta) : 0;
+  const elapsed = Math.min(plan.totalSeconds, state.elapsed + step);
+  const progress = okinawaRailRideProgressAt(elapsed, plan);
+  const phase: OkinawaRailRidePhase = elapsed <= plan.boardingSeconds
     ? 'boarding'
-    : elapsed >= OKINAWA_RAIL_RIDE_SECONDS ? 'arrived' : 'riding';
-  return { ...state, elapsed, progress, phase };
+    : elapsed >= plan.totalSeconds ? 'arrived' : 'riding';
+  return { ...state, plan, elapsed, progress, phase };
 }
 
 /** 目前列車所在的軌道弧長比例（含出發站與目標站的實際位置）。 */

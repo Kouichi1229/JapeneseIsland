@@ -12,11 +12,10 @@ import {
 import {
   OKINAWA_RAIL_ARRIVAL_SECONDS,
   OKINAWA_RAIL_BOARDING_SECONDS,
-  OKINAWA_RAIL_CRUISE_SECONDS,
-  OKINAWA_RAIL_RIDE_TOTAL_SECONDS,
-  OKINAWA_RAIL_STAGE_WINDOWS,
   okinawaRailRideStageAt,
   okinawaRailStageProgress,
+  okinawaRailStageWindows,
+  okinawaRailTimingPlan,
 } from '@/features/okinawa/engine/okinawaRailTimeline';
 import {
   OKINAWA_RAIL_TICKET_COINS,
@@ -68,31 +67,39 @@ describe('ゆいレール AivisSpeech 廣播對應表', () => {
   });
 });
 
-describe('ゆいレール 11.5 秒三階段時間軸', () => {
-  it('發車 1.5 秒 → 巡航 8.2 秒 → 進站 1.8 秒，合計 11.5 秒', () => {
-    assert.equal(OKINAWA_RAIL_BOARDING_SECONDS, 1.5);
-    assert.equal(OKINAWA_RAIL_CRUISE_SECONDS, 8.2);
-    assert.equal(OKINAWA_RAIL_ARRIVAL_SECONDS, 1.8);
-    assert.equal(OKINAWA_RAIL_RIDE_TOTAL_SECONDS, 11.5);
-    const total = OKINAWA_RAIL_STAGE_WINDOWS.reduce((sum, window) => sum + window.seconds, 0);
-    assert.ok(Math.abs(total - 11.5) < 1e-9);
-    assert.deepEqual(OKINAWA_RAIL_STAGE_WINDOWS.map((window) => window.stage), ['boarding', 'cruise', 'arriving']);
-    for (let index = 1; index < OKINAWA_RAIL_STAGE_WINDOWS.length; index += 1) {
-      assert.equal(OKINAWA_RAIL_STAGE_WINDOWS[index].start, OKINAWA_RAIL_STAGE_WINDOWS[index - 1].end);
+describe('ゆいレール 演出時間軸對齊站員廣播', () => {
+  it('每一站依廣播長度排關門 → 巡航 → 進站，廣播講完才到站', () => {
+    for (const id of OKINAWA_RAIL_BROADCAST_IDS) {
+      const plan = okinawaRailTimingPlan(id);
+      assert.equal(plan.source, 'audio', `${id} 必須用音檔長度排時間軸`);
+      assert.equal(plan.boardingSeconds, OKINAWA_RAIL_BOARDING_SECONDS);
+      assert.equal(plan.arrivalSeconds, OKINAWA_RAIL_ARRIVAL_SECONDS);
+      assert.ok(plan.totalSeconds > plan.broadcastEndSeconds, `${id} 演出比廣播短`);
+      assert.ok(plan.arrivingStartSeconds <= plan.broadcastEndSeconds, `${id} 廣播結束時應已進站減速`);
+      const windows = okinawaRailStageWindows(plan);
+      assert.deepEqual(windows.map((window) => window.stage), ['boarding', 'cruise', 'arriving']);
+      const total = windows.reduce((sum, window) => sum + window.seconds, 0);
+      assert.ok(Math.abs(total - plan.totalSeconds) < 1e-9, `${id} 時間窗加總 ${total}`);
+      for (let index = 1; index < windows.length; index += 1) {
+        assert.equal(windows[index].start, windows[index - 1].end);
+      }
     }
+    // 舊版固定 11.5 秒會把 12～16 秒的廣播切在半句話，這裡守住「最長的一段一定夠長」。
+    assert.ok(okinawaRailTimingPlan('naha_airport').totalSeconds >= 15.96);
   });
 
-  it('階段切換點與階段內進度正確', () => {
-    assert.equal(okinawaRailRideStageAt(0), 'boarding');
-    assert.equal(okinawaRailRideStageAt(1.49), 'boarding');
-    assert.equal(okinawaRailRideStageAt(1.5), 'cruise');
-    assert.equal(okinawaRailRideStageAt(9.69), 'cruise');
-    assert.equal(okinawaRailRideStageAt(9.7), 'arriving');
-    assert.equal(okinawaRailRideStageAt(11.5), 'arriving');
-    assert.equal(okinawaRailRideStageAt(99), 'arriving');
-    assert.ok(Math.abs(okinawaRailStageProgress(1.5 + 8.2 / 4) - 0.25) < 1e-9);
-    assert.equal(okinawaRailStageProgress(0), 0);
-    assert.equal(okinawaRailStageProgress(11.5), 1);
+  it('階段切換點與階段內進度正確（以那霸空港為例）', () => {
+    const plan = okinawaRailTimingPlan('naha_airport');
+    assert.equal(okinawaRailRideStageAt(0, plan), 'boarding');
+    assert.equal(okinawaRailRideStageAt(plan.boardingSeconds - 0.01, plan), 'boarding');
+    assert.equal(okinawaRailRideStageAt(plan.boardingSeconds + 0.01, plan), 'cruise');
+    assert.equal(okinawaRailRideStageAt(plan.arrivingStartSeconds - 0.01, plan), 'cruise');
+    assert.equal(okinawaRailRideStageAt(plan.arrivingStartSeconds, plan), 'arriving');
+    assert.equal(okinawaRailRideStageAt(plan.totalSeconds, plan), 'arriving');
+    assert.equal(okinawaRailRideStageAt(99, plan), 'arriving');
+    assert.ok(Math.abs(okinawaRailStageProgress(plan.boardingSeconds + plan.cruiseSeconds / 4, plan) - 0.25) < 1e-9);
+    assert.equal(okinawaRailStageProgress(0, plan), 0);
+    assert.equal(okinawaRailStageProgress(plan.totalSeconds, plan), 1);
   });
 });
 

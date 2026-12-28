@@ -14,7 +14,10 @@ import { useOkinawaShuttleBusProximity } from '../../../../features/okinawa/hook
 import type { OkinawaSceneMapId } from '../../../../features/okinawa/engine/okinawaSceneMaps';
 import type { OkinawaShuttleBusRideRequest } from '../../../../features/okinawa/hooks/useOkinawaShuttleBus';
 import type { OkinawaShuttleBusStage } from '../../../../features/okinawa/engine/okinawaShuttleBus';
-import { purchaseOkinawaShuttleBusTicket } from '../../../../features/okinawa/engine/okinawaShuttleBus';
+import {
+  okinawaShuttleBusTimingPlan,
+  purchaseOkinawaShuttleBusTicket,
+} from '../../../../features/okinawa/engine/okinawaShuttleBus';
 import {
   startOkinawaShuttleBusBroadcast,
   type OkinawaShuttleBusBroadcastPlayback,
@@ -84,8 +87,10 @@ export default function SenagaShuttleBusFeature({
     onTicketPaid(!paid);
     // 必須在點擊事件的同一個手勢中同步建立並播放 MP3，才不會被 Autoplay 政策攔截。
     stopBroadcast();
-    broadcastRef.current = startOkinawaShuttleBusBroadcast(destination);
-    bus.start(destination, mapId);
+    const playback = startOkinawaShuttleBusBroadcast(destination);
+    broadcastRef.current = playback;
+    // 車程長度對齊廣播：真的開播才用音檔長度，沒有音檔就改用字幕估算。
+    bus.start(destination, mapId, okinawaShuttleBusTimingPlan(destination, { audio: Boolean(playback) }));
   }, [coins, mapId, onTicketPaid, spendCoins, bus, stopBroadcast]);
 
   const skip = useCallback(() => {

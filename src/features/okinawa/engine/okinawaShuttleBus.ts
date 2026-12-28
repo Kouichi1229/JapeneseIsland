@@ -1,30 +1,79 @@
 /**
  * 接駁巴士乘車狀態機與車內鏡頭（純計算）。
  *
- * 5.5 秒完整節奏：關門發車 1.0 秒 → 海岸公路巡航 3.3 秒 → 減速進站 1.2 秒。
+ * 演出長度不再固定 5.5 秒，而是由目的地的車內廣播實測長度反推：
+ * 關門發車 1.0 秒 → 海岸公路巡航 → 減速進站 1.6 秒停穩，
+ * 整段長度＝廣播長度＋0.4 秒收尾，因此廣播講完才到站。
  * 車內主觀鏡頭、車身晃動與目的地落點都讀同一條時間軸，字幕與 3D 內裝永遠同步。
  * 巴士可從瀬長島、那霸空港與牧志國際通的站牌發車，彼此往返。
  * 本檔禁止引入 three／React／瀏覽器 API。
  */
 import type { OkinawaRailStationId } from '../../../data/okinawa/railStations';
 import {
+  OKINAWA_SHUTTLE_BUS_AUDIO_SECONDS,
+  okinawaShuttleBusAudioSrc,
+  okinawaShuttleDestination,
   shuttleBusStopForMap,
+  type OkinawaShuttleBusAudioId,
   type OkinawaShuttleBusDestinationId,
 } from '../../../data/okinawa/shuttleBus';
+import {
+  broadcastRideProgressAt,
+  planBroadcastRide,
+  type OkinawaBroadcastRidePlan,
+} from './okinawaBroadcastTiming';
 import { purchaseOkinawaRailTicket, type OkinawaRailTicketResult } from './okinawaRailTicket';
 import {
   okinawaSceneDestinationLanding,
   type OkinawaSceneMapId,
 } from './okinawaSceneMaps';
 
-/** 整段車內乘車演出長度。 */
-export const OKINAWA_SHUTTLE_BUS_SECONDS = 5.5;
+/** 關門發車（巴士尚未移動）的秒數。 */
 export const OKINAWA_SHUTTLE_BUS_BOARDING_SECONDS = 1.0;
-export const OKINAWA_SHUTTLE_BUS_CRUISE_SECONDS = 3.3;
-export const OKINAWA_SHUTTLE_BUS_ARRIVING_SECONDS = 1.2;
-/** 進站減速起點（4.3 秒）。 */
-export const OKINAWA_SHUTTLE_BUS_ARRIVING_START = OKINAWA_SHUTTLE_BUS_BOARDING_SECONDS
-  + OKINAWA_SHUTTLE_BUS_CRUISE_SECONDS;
+/** 減速進站到停穩的秒數；永遠是整段演出的最後 1.6 秒。 */
+export const OKINAWA_SHUTTLE_BUS_ARRIVAL_SECONDS = 1.6;
+/** 巡航段最短秒數（廣播太短時的保底車程）。 */
+export const OKINAWA_SHUTTLE_BUS_MIN_CRUISE_SECONDS = 2.5;
+
+export interface OkinawaShuttleBusTimingPlan extends OkinawaBroadcastRidePlan {
+  destination: OkinawaShuttleBusDestinationId;
+}
+
+export interface OkinawaShuttleBusTimingOptions {
+  /** `false` 代表這段車沒有音檔可用，改用字幕估算長度。 */
+  audio?: boolean;
+}
+
+/** 目的地對應的乘車時間軸；沒有接駁路線（首里）時仍回傳字幕估算的計畫。 */
+export function okinawaShuttleBusTimingPlan(
+  destination: OkinawaShuttleBusDestinationId,
+  options: OkinawaShuttleBusTimingOptions = {},
+): OkinawaShuttleBusTimingPlan {
+  const src = okinawaShuttleBusAudioSrc(destination);
+  const audioSeconds = options.audio === false || !src
+    ? null
+    : OKINAWA_SHUTTLE_BUS_AUDIO_SECONDS[destination as OkinawaShuttleBusAudioId];
+  return {
+    destination,
+    ...planBroadcastRide({
+      audioSeconds,
+      subtitle: okinawaShuttleDestination(destination)?.announcementJa ?? '',
+      boardingSeconds: OKINAWA_SHUTTLE_BUS_BOARDING_SECONDS,
+      arrivalSeconds: OKINAWA_SHUTTLE_BUS_ARRIVAL_SECONDS,
+      minCruiseSeconds: OKINAWA_SHUTTLE_BUS_MIN_CRUISE_SECONDS,
+    }),
+  };
+}
+
+/**
+ * 相容舊呼叫端：最長的一趟接駁車程（推進這個秒數必定抵達任何目的地）。
+ * 逐站的實際長度請用 `okinawaShuttleBusTimingPlan(destination).totalSeconds`。
+ */
+export const OKINAWA_SHUTTLE_BUS_SECONDS = Math.max(
+  okinawaShuttleBusTimingPlan('senagajima').totalSeconds,
+  okinawaShuttleBusTimingPlan('naha_airport').totalSeconds,
+  okinawaShuttleBusTimingPlan('makishi').totalSeconds,
+);
 
 export type OkinawaShuttleBusPhase = 'idle' | 'selecting' | 'boarding' | 'riding' | 'arriving';
 export type OkinawaShuttleBusStage = 'boarding' | 'cruise' | 'arriving';
@@ -37,43 +86,51 @@ export interface OkinawaShuttleBusRideState {
   elapsed: number;
   /** 0 → 1 的行進比例。 */
   progress: number;
+  /** 本次乘車的時間軸（含廣播長度）；idle／selecting 時為 null。 */
+  plan: OkinawaShuttleBusTimingPlan | null;
 }
 
 export function createShuttleBusIdle(): OkinawaShuttleBusRideState {
-  return { phase: 'idle', destination: null, fromMapId: null, elapsed: 0, progress: 0 };
+  return { phase: 'idle', destination: null, fromMapId: null, elapsed: 0, progress: 0, plan: null };
 }
 
 /** 打開目的地面板，等待玩家選站。 */
 export function beginShuttleBusSelection(
   state: OkinawaShuttleBusRideState,
 ): OkinawaShuttleBusRideState {
-  return { ...state, phase: 'selecting', elapsed: 0, progress: 0 };
+  return { ...state, phase: 'selecting', elapsed: 0, progress: 0, plan: null };
 }
 
-/** 確認目的地：關門、發車。 */
+/**
+ * 確認目的地：關門、發車。
+ *
+ * `plan` 由呼叫端帶入（廣播真的開播才用音檔長度，否則用字幕估算）。
+ */
 export function confirmShuttleBusBoarding(
   state: OkinawaShuttleBusRideState,
   destination: OkinawaShuttleBusDestinationId,
   fromMapId: OkinawaSceneMapId = 'senaga-resort',
+  plan?: OkinawaShuttleBusTimingPlan,
 ): OkinawaShuttleBusRideState {
-  return { phase: 'boarding', destination, fromMapId, elapsed: 0, progress: 0 };
+  return {
+    phase: 'boarding',
+    destination,
+    fromMapId,
+    elapsed: 0,
+    progress: 0,
+    plan: plan ?? okinawaShuttleBusTimingPlan(destination),
+  };
 }
 
-function smoothstep(value: number): number {
-  const t = Math.min(1, Math.max(0, value));
-  return t * t * (3 - 2 * t);
+function planFor(state: OkinawaShuttleBusRideState): OkinawaShuttleBusTimingPlan | null {
+  if (state.plan) return state.plan;
+  return state.destination ? okinawaShuttleBusTimingPlan(state.destination) : null;
 }
 
-function phaseAt(elapsed: number): OkinawaShuttleBusPhase {
-  if (elapsed <= OKINAWA_SHUTTLE_BUS_BOARDING_SECONDS) return 'boarding';
-  if (elapsed >= OKINAWA_SHUTTLE_BUS_ARRIVING_START) return 'arriving';
+function phaseAt(elapsed: number, plan: OkinawaShuttleBusTimingPlan): OkinawaShuttleBusPhase {
+  if (elapsed <= plan.boardingSeconds) return 'boarding';
+  if (elapsed >= plan.arrivingStartSeconds) return 'arriving';
   return 'riding';
-}
-
-function progressAt(elapsed: number): number {
-  const moving = Math.max(0, elapsed - OKINAWA_SHUTTLE_BUS_BOARDING_SECONDS);
-  const span = OKINAWA_SHUTTLE_BUS_SECONDS - OKINAWA_SHUTTLE_BUS_BOARDING_SECONDS;
-  return span <= 0 ? 1 : smoothstep(moving / span);
 }
 
 /** 推進時間軸；只有 boarding／riding／arriving 會前進。 */
@@ -82,8 +139,17 @@ export function advanceShuttleBusRide(
   delta: number,
 ): OkinawaShuttleBusRideState {
   if (!state.destination || state.phase === 'idle' || state.phase === 'selecting') return state;
-  const elapsed = Math.min(OKINAWA_SHUTTLE_BUS_SECONDS, state.elapsed + Math.max(0, delta));
-  return { ...state, elapsed, progress: progressAt(elapsed), phase: phaseAt(elapsed) };
+  const plan = planFor(state);
+  if (!plan) return state;
+  const step = Number.isFinite(delta) ? Math.max(0, delta) : 0;
+  const elapsed = Math.min(plan.totalSeconds, state.elapsed + step);
+  return {
+    ...state,
+    plan,
+    elapsed,
+    progress: broadcastRideProgressAt(elapsed, plan),
+    phase: phaseAt(elapsed, plan),
+  };
 }
 
 /** 「略過動畫」：直接跳到進站停穩，仍由頁面播放換圖。 */
@@ -91,16 +157,20 @@ export function skipShuttleBusRide(
   state: OkinawaShuttleBusRideState,
 ): OkinawaShuttleBusRideState {
   if (state.phase === 'idle' || state.phase === 'selecting') return state;
+  const plan = planFor(state);
+  if (!plan) return state;
   return {
     ...state,
+    plan,
     phase: 'arriving',
-    elapsed: OKINAWA_SHUTTLE_BUS_SECONDS,
+    elapsed: plan.totalSeconds,
     progress: 1,
   };
 }
 
 export function isShuttleBusRideComplete(state: OkinawaShuttleBusRideState): boolean {
-  return state.phase === 'arriving' && state.elapsed >= OKINAWA_SHUTTLE_BUS_SECONDS - 1e-9;
+  const plan = planFor(state);
+  return state.phase === 'arriving' && plan !== null && state.elapsed >= plan.totalSeconds - 1e-9;
 }
 
 /** 字幕階段：關門／巡航／進站。 */

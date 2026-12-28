@@ -164,8 +164,9 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
     setRailPanelStation(null);
     setActiveLevelId(null);
     // 必須在點擊事件的同一個手勢中同步建立並播放 MP3，才不會被 Autoplay 政策攔截。
-    playOkinawaRailBroadcast(to);
-    rail.start(from, to);
+    const broadcast = playOkinawaRailBroadcast(to);
+    // 演出長度對齊廣播：真的開播才用音檔長度，否則改用字幕估算。
+    rail.start(from, to, { audio: broadcast === 'playing' });
   };
 
   const railStage = rail.phase === 'arriving' ? 'arriving' : rail.phase === 'boarding' ? 'boarding' : 'cruise';

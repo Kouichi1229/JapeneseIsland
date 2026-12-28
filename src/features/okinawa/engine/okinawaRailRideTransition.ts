@@ -4,19 +4,20 @@
  * 完整生命週期：idle → selecting → boarding → riding → arriving。
  * 玩家點擊 3D 電車或「搭乘ゆいレール」按鈕後先進入選站（selecting），
  * 確認目的地才關門發車；演出尾聲進站減速（arriving）後由頁面切換分區地圖。
+ * 演出長度由目的地廣播長度決定（`plan` 隨狀態一起走），因此列車停穩與
+ * 廣播收尾同步；無音檔時改用字幕估算的計畫，演出照樣跑完。
  * 本檔只吐列車座標、車內乘客與鏡頭插值，禁止引入 three／React／瀏覽器 API。
  */
 import type { OkinawaRailStationId } from '../../../data/okinawa/railStations';
 import {
-  OKINAWA_RAIL_RIDE_SECONDS,
   advanceRailRide,
   createRailRide,
   railRideTrainTransform,
   type OkinawaRailTrainTransform,
 } from './okinawaYuiRailRide';
 import {
-  OKINAWA_RAIL_ARRIVING_START_SECONDS,
-  OKINAWA_RAIL_BOARDING_SECONDS,
+  okinawaRailTimingPlan,
+  type OkinawaRailTimingPlan,
 } from './okinawaRailTimeline';
 
 export type OkinawaRailTransitionPhase = 'idle' | 'selecting' | 'boarding' | 'riding' | 'arriving';
@@ -28,12 +29,9 @@ export interface OkinawaRailTransitionState {
   elapsed: number;
   /** 列車沿軌道行進比例（0 = 出發站、1 = 目標站）。 */
   progress: number;
+  /** 本次演出的時間軸；idle／selecting 時為 null。 */
+  plan: OkinawaRailTimingPlan | null;
 }
-
-/** 總演出時間（秒），與列車位置狀態機共用同一條時間軸。 */
-export const OKINAWA_RAIL_TRANSITION_SECONDS = OKINAWA_RAIL_RIDE_SECONDS;
-/** 進站減速階段的起點（秒）：11.5 − 1.8。 */
-export const OKINAWA_RAIL_ARRIVING_SECONDS = OKINAWA_RAIL_ARRIVING_START_SECONDS;
 
 /** 列車組中心到前車廂中心的距離（兩節車廂長 2.24m＋間隙 0.18m）。 */
 export const OKINAWA_RAIL_FRONT_CAR_OFFSET_Z = 1.21;
@@ -48,7 +46,7 @@ const CAMERA_LOCAL = { x: 0, y: 0.7, z: 0.95 } as const;
 const CAMERA_LOOK_LOCAL = { x: 0, y: 0.46, z: 4.2 } as const;
 
 export function createRailTransitionIdle(): OkinawaRailTransitionState {
-  return { phase: 'idle', from: null, to: null, elapsed: 0, progress: 0 };
+  return { phase: 'idle', from: null, to: null, elapsed: 0, progress: 0, plan: null };
 }
 
 /** 開啟路線圖、等待玩家選站。 */
@@ -56,21 +54,27 @@ export function beginRailSelection(
   state: OkinawaRailTransitionState,
   from: OkinawaRailStationId,
 ): OkinawaRailTransitionState {
-  return { phase: 'selecting', from, to: null, elapsed: 0, progress: 0 };
+  return { phase: 'selecting', from, to: null, elapsed: 0, progress: 0, plan: null };
 }
 
-/** 確認目的地：關門、發車。 */
+/**
+ * 確認目的地：關門、發車。
+ *
+ * `plan` 由呼叫端帶入（頁面依廣播是否真的開播決定用音檔長度或字幕估算）；
+ * 沒帶就依目的地站員廣播的實測長度排時間軸。
+ */
 export function confirmRailBoarding(
   state: OkinawaRailTransitionState,
   to: OkinawaRailStationId,
+  plan?: OkinawaRailTimingPlan,
 ): OkinawaRailTransitionState {
   if (!state.from || state.from === to) return state;
-  return { phase: 'boarding', from: state.from, to, elapsed: 0, progress: 0 };
+  return { phase: 'boarding', from: state.from, to, elapsed: 0, progress: 0, plan: plan ?? okinawaRailTimingPlan(to) };
 }
 
-function phaseAt(elapsed: number): OkinawaRailTransitionPhase {
-  if (elapsed <= OKINAWA_RAIL_BOARDING_SECONDS) return 'boarding';
-  if (elapsed >= OKINAWA_RAIL_ARRIVING_SECONDS) return 'arriving';
+function phaseAt(elapsed: number, plan: OkinawaRailTimingPlan): OkinawaRailTransitionPhase {
+  if (elapsed <= plan.boardingSeconds) return 'boarding';
+  if (elapsed >= plan.arrivingStartSeconds) return 'arriving';
   return 'riding';
 }
 
@@ -80,9 +84,11 @@ export function advanceRailTransition(
   delta: number,
 ): OkinawaRailTransitionState {
   if (!state.from || !state.to || state.phase === 'idle' || state.phase === 'selecting') return state;
-  const elapsed = Math.min(OKINAWA_RAIL_TRANSITION_SECONDS, state.elapsed + Math.max(0, delta));
-  const ride = advanceRailRide(createRailRide(state.from, state.to), elapsed);
-  return { ...state, elapsed, progress: ride.progress, phase: phaseAt(elapsed) };
+  const plan = state.plan ?? okinawaRailTimingPlan(state.to);
+  const step = Number.isFinite(delta) ? Math.max(0, delta) : 0;
+  const elapsed = Math.min(plan.totalSeconds, state.elapsed + step);
+  const ride = advanceRailRide(createRailRide(state.from, state.to, plan), elapsed);
+  return { ...state, plan, elapsed, progress: ride.progress, phase: phaseAt(elapsed, plan) };
 }
 
 /** 「略過動畫」：直接跳到進站停穩，仍由頁面播放換圖。 */
@@ -90,16 +96,20 @@ export function skipRailTransition(
   state: OkinawaRailTransitionState,
 ): OkinawaRailTransitionState {
   if (state.phase === 'idle' || state.phase === 'selecting') return state;
+  const plan = state.plan ?? (state.to ? okinawaRailTimingPlan(state.to) : null);
+  if (!plan) return state;
   return {
     ...state,
     phase: 'arriving',
-    elapsed: OKINAWA_RAIL_TRANSITION_SECONDS,
+    elapsed: plan.totalSeconds,
     progress: 1,
   };
 }
 
 export function isRailTransitionComplete(state: OkinawaRailTransitionState): boolean {
-  return state.phase === 'arriving' && state.elapsed >= OKINAWA_RAIL_TRANSITION_SECONDS - 1e-9;
+  return state.phase === 'arriving'
+    && state.plan !== null
+    && state.elapsed >= state.plan.totalSeconds - 1e-9;
 }
 
 /** 給 3D 列車本體：與舊狀態機共用同一份軌道插值。 */
@@ -107,7 +117,7 @@ export function railTransitionTrainTransform(
   state: OkinawaRailTransitionState,
 ): OkinawaRailTrainTransform | null {
   if (!state.from || !state.to) return null;
-  return railRideTrainTransform(advanceRailRide(createRailRide(state.from, state.to), state.elapsed));
+  return railRideTrainTransform(advanceRailRide(createRailRide(state.from, state.to, state.plan ?? undefined), state.elapsed));
 }
 
 /** 車廂晃動：起步與進站時歸零，巡航時最明顯。 */

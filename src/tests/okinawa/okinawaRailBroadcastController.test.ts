@@ -118,9 +118,11 @@ describe('ゆいレール 廣播與點擊搭乘同步的接線', () => {
     const body = buy.slice(0, buy.indexOf('};'));
     assert.match(body, /playOkinawaRailBroadcast\(to\)/, '點擊確認搭乘當下必須同步播放站員廣播');
     assert.ok(
-      body.indexOf('playOkinawaRailBroadcast(to)') < body.indexOf('rail.start(from, to)'),
+      body.indexOf('playOkinawaRailBroadcast(to)') < body.indexOf('rail.start(from, to'),
       '必須先在手勢內開播，再啟動乘車動畫',
     );
+    assert.match(body, /rail\.start\(from, to, \{ audio: broadcast === 'playing' \}\)/,
+      '演出長度必須依廣播是否真的開播來決定');
     assert.equal(/useEffect\([^)]*playOkinawaRailBroadcast/.test(page), false, '不可只在 useEffect 裡播放');
   });
 

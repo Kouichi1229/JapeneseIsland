@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { okinawaRailTimingPlan } from '@/features/okinawa/engine/okinawaRailTimeline';
 import {
-  OKINAWA_RAIL_ARRIVING_SECONDS,
   OKINAWA_RAIL_PASSENGER_LOCAL,
-  OKINAWA_RAIL_TRANSITION_SECONDS,
   advanceRailTransition,
   beginRailSelection,
   confirmRailBoarding,
@@ -35,8 +34,10 @@ const STATIONS = ['naha_airport', 'makishi', 'shuri'] as const;
 
 describe('ゆいレール 乘車過場狀態機', () => {
   it('完整流轉：idle → selecting → boarding → riding → arriving', () => {
+    const plan = okinawaRailTimingPlan('makishi');
     let state = createRailTransitionIdle();
     assert.equal(state.phase, 'idle');
+    assert.equal(state.plan, null);
 
     state = beginRailSelection(state, 'naha_airport');
     assert.equal(state.phase, 'selecting');
@@ -46,6 +47,7 @@ describe('ゆいレール 乘車過場狀態機', () => {
     state = confirmRailBoarding(state, 'makishi');
     assert.equal(state.phase, 'boarding');
     assert.equal(state.to, 'makishi');
+    assert.equal(state.plan?.totalSeconds, plan.totalSeconds);
 
     state = advanceRailTransition(state, 0.2);
     assert.equal(state.phase, 'boarding');
@@ -54,16 +56,18 @@ describe('ゆいレール 乘車過場狀態機', () => {
     assert.equal(state.phase, 'riding');
     assert.ok(state.progress > 0 && state.progress < 1);
 
-    state = advanceRailTransition(state, 8.2);
+    state = advanceRailTransition(state, plan.arrivingStartSeconds - state.elapsed);
     assert.equal(state.phase, 'arriving');
-    assert.ok(state.elapsed >= OKINAWA_RAIL_ARRIVING_SECONDS);
+    assert.ok(state.elapsed >= plan.arrivingStartSeconds);
     assert.equal(isRailTransitionComplete(state), false);
 
-    state = advanceRailTransition(state, 2);
+    state = advanceRailTransition(state, plan.totalSeconds);
     assert.equal(state.phase, 'arriving');
     assert.equal(state.progress, 1);
-    assert.ok(Math.abs(state.elapsed - OKINAWA_RAIL_TRANSITION_SECONDS) < 1e-9);
+    assert.ok(Math.abs(state.elapsed - plan.totalSeconds) < 1e-9);
     assert.equal(isRailTransitionComplete(state), true);
+    // 停穩的時間點＝廣播講完＋0.4 秒收尾，廣播不會被切在半句話。
+    assert.ok(state.elapsed > plan.broadcastEndSeconds);
   });
 
   it('中途略過動畫會直接跳到進站停穩', () => {
@@ -75,7 +79,7 @@ describe('ゆいレール 乘車過場狀態機', () => {
     const skipped = skipRailTransition(state);
     assert.equal(skipped.phase, 'arriving');
     assert.equal(skipped.progress, 1);
-    assert.equal(skipped.elapsed, OKINAWA_RAIL_TRANSITION_SECONDS);
+    assert.equal(skipped.elapsed, okinawaRailTimingPlan('naha_airport').totalSeconds);
     assert.equal(isRailTransitionComplete(skipped), true);
   });
 
@@ -150,7 +154,7 @@ describe('ゆいレール 到站後的分區地圖與月台落點', () => {
   it('反向搭乘抵達首里後，列車座標停在首里站月台旁', () => {
     let state = beginRailSelection(createRailTransitionIdle(), 'naha_airport');
     state = confirmRailBoarding(state, 'shuri');
-    state = advanceRailTransition(state, OKINAWA_RAIL_TRANSITION_SECONDS);
+    state = advanceRailTransition(state, okinawaRailTimingPlan('shuri').totalSeconds);
     const train = railTransitionTrainTransform(state);
     const shuri = OKINAWA_RAIL_STATION_BY_ID.get('shuri');
     assert.ok(train && shuri);
