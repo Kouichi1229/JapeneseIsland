@@ -31,7 +31,7 @@ import {
 import { allGrammarItems, LANDSCAPE_LEVELS } from '../../../features/study/catalog';
 import { useIslandStudy } from '../../../features/study/hooks/useIslandStudy';
 import { useI18n } from '../../../i18n';
-import { localizeIsland, localizeIslands } from '../../../i18n/localize';
+import { localizeGrammars, localizeIsland, localizeIslands } from '../../../i18n/localize';
 import { vocabMeaning } from '../../../i18n/sourceMeanings';
 import { isOkinawaIslandId } from '../../../utils/okinawaIsland';
 import { playUiClick } from '../../../utils/soundEffects';
@@ -47,6 +47,7 @@ export default function IslandPage() {
   const baseIsland = islands.find((x) => x.id === islandId);
   const island = baseIsland ? localizeIsland(baseIsland, locale) : undefined;
   const localizedIslands = useMemo(() => localizeIslands(islands, locale), [locale]);
+  const localizedAllGrammar = useMemo(() => localizeGrammars(allGrammarItems, locale), [locale]);
   const landscape = useLandscapeViewport();
   const {
     progress,
@@ -58,7 +59,7 @@ export default function IslandPage() {
     purchaseSouvenir,
     addCoins,
   } = useProgress();
-  const study = useIslandStudy({ islandId, progress, markQuiz });
+  const study = useIslandStudy({ islandId, progress, markQuiz, locale });
   const [shopOpen, setShopOpen] = useState(false);
 
   useEffect(() => {
@@ -116,6 +117,7 @@ export default function IslandPage() {
       purchaseSouvenir={purchaseSouvenir}
       addCoins={addCoins}
       t={t}
+      locale={locale}
     />;
   }
 
@@ -177,7 +179,7 @@ export default function IslandPage() {
 
       <section className="knowledge-section">
         <h2>{t('句型知識卡')} <span className="count-pill">{visible.length}</span></h2>
-        {visible.map((g) => <GrammarCard key={g.id} grammar={g} islands={localizedIslands} allGrammar={allGrammarItems} />)}
+        {visible.map((g) => <GrammarCard key={g.id} grammar={g} islands={localizedIslands} allGrammar={localizedAllGrammar} />)}
       </section>
     </>}
 

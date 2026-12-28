@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState, type TouchEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
 import type { GrammarItem, QuizItem, UserProgress } from '../../../types';
+import type { ActiveLocale } from '../../../i18n/types';
+import { localizeGrammars } from '../../../i18n/localize';
 import { markIslandVisited } from '../../progress/persistence/visitedIslandsStorage';
 import { filterGrammarByLevel, grammarsForIsland, quizzesForIsland } from '../catalog';
 
@@ -20,6 +22,7 @@ export interface UseIslandStudyOptions {
   islandId: string;
   progress: UserProgress;
   markQuiz: (id: string, correct: boolean, island: string) => void;
+  locale: ActiveLocale;
 }
 
 /**
@@ -28,7 +31,7 @@ export interface UseIslandStudyOptions {
  * 只保留 React 狀態與事件處理，題庫索引在 `catalog.ts`、造訪紀錄在
  * `features/progress/persistence/visitedIslandsStorage.ts`。
  */
-export function useIslandStudy({ islandId, progress, markQuiz }: UseIslandStudyOptions) {
+export function useIslandStudy({ islandId, progress, markQuiz, locale }: UseIslandStudyOptions) {
   const [tab, setTab] = useState<IslandTab>('learn');
   const [practiceKana, setPracticeKana] = useState('あ');
   const [level, setLevel] = useState('all');
@@ -38,7 +41,10 @@ export function useIslandStudy({ islandId, progress, markQuiz }: UseIslandStudyO
   const [visibleVerbCount, setVisibleVerbCount] = useState(24);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
 
-  const grammars = grammarsForIsland(islandId);
+  const grammars = useMemo(
+    () => localizeGrammars(grammarsForIsland(islandId), locale),
+    [islandId, locale],
+  );
   const quizzes = quizzesForIsland(islandId);
   const visible = filterGrammarByLevel(grammars, level);
   const masteredCount = quizzes.filter((quiz) => progress.completedQuizIds.includes(quiz.id)).length;

@@ -70,6 +70,8 @@ export const zhTW: TranslationDictionary = {
   'karaoke.translationPending': 'English translation pending — we do not publish unverified lyric translations.',
   'karaoke.translationPendingShort': 'Translation pending',
   'karaoke.translationStatus': 'Translation status',
+  'grammar.englishBetaShort': 'English Beta',
+  'grammar.englishBetaNotice': 'English Beta：這張手寫文法卡正在翻譯中；英文模式先隱藏中文說明，只保留日文例句。',
   'openjlpt.credit':
     'Grammar data: OpenJLPT (CC BY-SA 4.0). English meanings, formation notes and examples come from the upstream OpenJLPT dataset.',
   'openjlpt.creditZh': '文法資料來源：OpenJLPT（CC BY-SA 4.0）；中文釋義與接續說明由本專案整理。',

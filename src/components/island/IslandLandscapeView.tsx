@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { CharacterAppearance, Island, UserProgress } from '../../types';
 import { islands } from '../../data/islands';
@@ -8,7 +8,8 @@ import { findIslandShop } from '../../data/islandShops';
 import { allGrammarItems, JLPT_TONE, LANDSCAPE_LEVELS } from '../../features/study/catalog';
 import type { IslandStudy } from '../../features/study/hooks/useIslandStudy';
 import { playUiClick } from '../../utils/soundEffects';
-import type { TranslationVars } from '../../i18n';
+import type { ActiveLocale, TranslationVars } from '../../i18n';
+import { localizeGrammars, localizeIslands } from '../../i18n/localize';
 import { GameIcon } from '../ui/GameIcons';
 import { GrammarLandscapeCard } from './GrammarCard';
 import KanaChart from './KanaChart';
@@ -31,6 +32,7 @@ export interface IslandLandscapeViewProps {
   purchaseSouvenir: (id: string, price: number) => boolean;
   addCoins: (amount: number) => void;
   t: (key: string, vars?: TranslationVars) => string;
+  locale?: ActiveLocale;
 }
 
 /** 手機橫向單屏模式：字卡／測驗／小遊戲共用一個工具列與舞台。 */
@@ -46,6 +48,7 @@ export default function IslandLandscapeView({
   purchaseSouvenir,
   addCoins,
   t,
+  locale = 'zh-TW',
 }: IslandLandscapeViewProps) {
   const {
     tab,
@@ -71,6 +74,8 @@ export default function IslandLandscapeView({
   } = study;
   const [shopOpen, setShopOpen] = useState(false);
   const shop = findIslandShop(islandId);
+  const localizedAllGrammar = useMemo(() => localizeGrammars(allGrammarItems, locale), [locale]);
+  const localizedIslands = useMemo(() => localizeIslands(islands, locale), [locale]);
 
     const currentGrammar = visible[deckIndex];
     const currentQuiz = quizzes[quizIndex];
@@ -155,7 +160,7 @@ export default function IslandLandscapeView({
 
       <section className="island-ls-stage" onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
         {tab === 'learn' && (currentGrammar
-          ? <GrammarLandscapeCard key={currentGrammar.id} grammar={currentGrammar} allGrammar={allGrammarItems} islands={islands} index={deckIndex} total={visible.length} />
+          ? <GrammarLandscapeCard key={currentGrammar.id} grammar={currentGrammar} allGrammar={localizedAllGrammar} islands={localizedIslands} index={deckIndex} total={visible.length} />
           : <p className="island-ls-empty">目前程度沒有句型，請從「文法目錄」切換程度。</p>)}
         {tab === 'quiz' && (currentQuiz
           ? <LandscapeQuizCard
