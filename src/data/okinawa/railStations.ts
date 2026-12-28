@@ -58,7 +58,7 @@ export const NAHA_AIRPORT_STATION: OkinawaRailStation = {
   nameEn: 'Naha Airport',
   zone: 'naha-airport',
   accent: '#2f6fb0',
-  stop: { x: 11, z: 9.6 },
+  stop: { x: 9.3, z: 9.6 },
   platformSide: 1,
   platformLength: 3.4,
   platformWidth: 1.7,

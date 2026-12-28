@@ -68,6 +68,39 @@ const NAHA_DEPARTURE = { x: -8.6, z: 17.4 };
 const SHURI_MINSHUKU_POS = SHURI_MINSHUKU;
 const SHURI_TSUBOYA = { x: 5.6, z: -12.4 };
 
+/** 窯前やちむん工坊的本地尺度與世界座標；3D 場景與對話 NPC 共用同一份數字。 */
+const YACHIMUN_ROTATION = 0.42;
+const YACHIMUN_SCALE = 1.6;
+function yachimunWorldPoint(localX: number, localZ: number): OkinawaProp2 {
+  const cos = Math.cos(YACHIMUN_ROTATION);
+  const sin = Math.sin(YACHIMUN_ROTATION);
+  return {
+    x: SHURI_TSUBOYA.x + YACHIMUN_SCALE * (localX * cos + localZ * sin),
+    z: SHURI_TSUBOYA.z + YACHIMUN_SCALE * (-localX * sin + localZ * cos),
+  };
+}
+
+export const SHURI_YACHIMUN_WORKSHOP = {
+  origin: { ...SHURI_TSUBOYA },
+  rotation: YACHIMUN_ROTATION,
+  scale: YACHIMUN_SCALE,
+  kilnLocal: { x: -0.82, z: -0.32 },
+  local: {
+    centerX: 0.35,
+    centerZ: 1.95,
+    width: 2.6,
+    depth: 1.7,
+    postHeight: 2.15,
+    wheelLocal: { x: -0.75, z: 1.9 },
+    rackLocal: { x: 0.95, z: 1.9 },
+    masterLocal: { x: 0.1, z: 1.7 },
+  },
+  /** 師父站在工坊屋簷下的世界座標（拉坯台與陶器架之間）。 */
+  masterStand: yachimunWorldPoint(0.1, 1.7),
+  wheelStand: yachimunWorldPoint(-0.75, 1.9),
+  rackStand: yachimunWorldPoint(0.95, 1.9),
+} as const;
+
 const TAKETOMI_CORAL_WEST = { x: -2.9, z: -29.6 };
 const TAKETOMI_CORAL_EAST = { x: 2.9, z: -29.6 };
 const TAKETOMI_BUFFALO = { x: 3.1, z: -33.6 };
@@ -100,6 +133,8 @@ export const OKINAWA_OBSTACLE_BOXES: OkinawaObstacleBox[] = [
   obstacleBox('kokusai-vending', KOKUSAI_SHOP_FRONT_X - 0.6, -4.0, 0.9, 0.9),
   { id: 'shuri-minshuku', ...SHURI_MINSHUKU_OBSTACLE },
   obstacleBox('shuri-tsuboya-rack', SHURI_TSUBOYA.x, SHURI_TSUBOYA.z, 2.0, 1.8),
+  obstacleBox('shuri-yachimun-wheel', SHURI_YACHIMUN_WORKSHOP.wheelStand.x, SHURI_YACHIMUN_WORKSHOP.wheelStand.z, 0.8, 0.8),
+  obstacleBox('shuri-yachimun-rack', SHURI_YACHIMUN_WORKSHOP.rackStand.x, SHURI_YACHIMUN_WORKSHOP.rackStand.z, 1.7, 1.0),
   ...SHURI_CASTLE_WALL_BOXES.map((box) => ({ ...box })),
   ...SHURI_CASTLE_RAMPARTS.map((box, index) => ({
     id: `shuri-rampart-${index}`,
@@ -163,7 +198,7 @@ export const KOKUSAI_DORI_PROPS = {
 /** Zone 3（東丘高地）首里古街＆壺屋陶藝巷的道具座標（山丘高度見引擎）。 */
 export const SHURI_STREET_PROPS = {
   minshuku: { x: SHURI_MINSHUKU_POS.x, z: SHURI_MINSHUKU_POS.z, y: 0, scale: 1, rotation: 0 },
-  tsuboya: { ...SHURI_TSUBOYA, rotation: 0.42, scale: 1.6 },
+  tsuboya: { ...SHURI_TSUBOYA, rotation: SHURI_YACHIMUN_WORKSHOP.rotation, scale: SHURI_YACHIMUN_WORKSHOP.scale },
   palms: [
     { x: 8.5, z: -4.6 },
     { x: 15.4, z: -4.0 },
@@ -246,6 +281,8 @@ export const OKINAWA_NPC_OBSTACLES: { id: string; position: [number, number] }[]
   })),
   { id: 'shuri-minshuku', position: [SHURI_MINSHUKU_POS.x, SHURI_MINSHUKU_POS.z] },
   { id: 'shuri-tsuboya-rack', position: [SHURI_TSUBOYA.x, SHURI_TSUBOYA.z] },
+  { id: 'shuri-yachimun-wheel', position: [SHURI_YACHIMUN_WORKSHOP.wheelStand.x, SHURI_YACHIMUN_WORKSHOP.wheelStand.z] },
+  { id: 'shuri-yachimun-rack', position: [SHURI_YACHIMUN_WORKSHOP.rackStand.x, SHURI_YACHIMUN_WORKSHOP.rackStand.z] },
   { id: 'shuri-gate', position: [12.0, -16.0] },
   { id: 'shuri-inner-gate', position: [12.0, -19.8] },
   { id: 'shuri-hall-entrance', position: [12.0, -24.2] },

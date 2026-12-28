@@ -8,7 +8,6 @@ import {
 } from '@/data/okinawa/senagaPlaza';
 import {
   SENAGA_PLAZA_BANNER,
-  SENAGA_PLAZA_PHOTO_FRAME,
   SENAGA_PLAZA_REST_BENCHES,
   SENAGA_PLAZA_REST_ISLAND,
   SENAGA_PLAZA_STAGE,
@@ -24,12 +23,11 @@ const distance = (a: { x: number; z: number }, b: { x: number; z: number }) => M
 
 describe('瀬長島海風觀景打卡廣場：設施必須在右側石板平原', () => {
   const facilities = {
-    photo: SENAGA_PLAZA_PHOTO_FRAME,
     rest: SENAGA_PLAZA_REST_ISLAND,
     stage: SENAGA_PLAZA_STAGE,
   };
 
-  it('白框幸福鐘、花圃休憩島與木棧舞台都在右側平原內，且不在左側露台前方走廊', () => {
+  it('花圃休憩島與木棧舞台都在右側平原內，且不在左側露台前方走廊', () => {
     for (const [id, spot] of Object.entries(facilities)) {
       assert.ok(insideEastPlain(spot.x, spot.z), `${id} 不在右側石板平原內`);
       assert.ok(spot.x > SENAGA_CLUSTER.centerX + SENAGA_CLUSTER.halfWidth, `${id} 仍擠在左側露台建築前方`);

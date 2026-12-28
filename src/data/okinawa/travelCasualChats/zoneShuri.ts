@@ -1,4 +1,5 @@
 import type { OkinawaCasualNpc } from './types';
+import { SHURI_YACHIMUN_WORKSHOP } from '../worldProps';
 
 /** Zone 3 首里古街＆壺屋：陶藝職人、首里在地老奶奶、民宿小幫手。 */
 export const SHURI_STREET_CASUAL_NPCS: OkinawaCasualNpc[] = [
@@ -10,8 +11,8 @@ export const SHURI_STREET_CASUAL_NPCS: OkinawaCasualNpc[] = [
     nameEn: 'Tsuboya Potter',
     roleZh: '壺屋やちむん通り',
     roleEn: 'Tsuboya Yachimun Street',
-    position: [6.6, -10.4],
-    facing: Math.PI * 0.9,
+    position: [SHURI_YACHIMUN_WORKSHOP.masterStand.x, SHURI_YACHIMUN_WORKSHOP.masterStand.z],
+    facing: Math.PI * 0.15,
     accent: '#e09f3e',
     kind: 'villager',
     lines: [
@@ -65,8 +66,8 @@ export const SHURI_STREET_CASUAL_NPCS: OkinawaCasualNpc[] = [
     nameEn: 'Shuri Neighbourhood Grandma',
     roleZh: '首里石疊道旁的老居民',
     roleEn: 'Long-time resident by the Shuri stone path',
-    position: [12.0, -2.8],
-    facing: Math.PI * 0.5,
+    position: [6.8, -3.6],
+    facing: -Math.PI / 2,
     accent: '#b3402a',
     kind: 'villager',
     lines: [
@@ -120,8 +121,8 @@ export const SHURI_STREET_CASUAL_NPCS: OkinawaCasualNpc[] = [
     nameEn: 'Guesthouse Helper',
     roleZh: '首里赤瓦古民家民宿',
     roleEn: 'Red-tile guesthouse in Shuri',
-    position: [16.0, 1.2],
-    facing: Math.PI * 1.1,
+    position: [10.4, -19.0],
+    facing: 0,
     accent: '#c85a32',
     kind: 'villager',
     lines: [

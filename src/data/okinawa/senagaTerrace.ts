@@ -159,3 +159,38 @@ export const SENAGA_DECK = {
   y: SENAGA_TOP_Y,
   depth: 2.8,
 } as const;
+
+/** 山頂木棧道：以不等長木板拼出不規則海岸邊緣（不鋪一整塊矩形地板）。 */
+export const SENAGA_COAST_BOARDWALK = {
+  x: SENAGA_CLUSTER.centerX,
+  z: SENAGA_DECK.z,
+  y: SENAGA_DECK.y,
+  halfWidth: SENAGA_DECK.halfWidth,
+  depth: SENAGA_DECK.depth,
+  plankCount: 11,
+  /** 每一片木板向海側多伸出的長度，讓外緣像自然海岸一樣參差。 */
+  edgeVariants: [-0.34, 0.12, -0.08, 0.38, 0.02, -0.42, 0.2, -0.16, 0.3, -0.05, 0.24] as const,
+} as const;
+
+/** 吊床固定在棕櫚樹冠下，而非木棧道正中央。 */
+export const SENAGA_DECK_HAMMOCK = {
+  x: SENAGA_CLUSTER.centerX - 1.0,
+  z: SENAGA_DECK.z - 1.0,
+  y: SENAGA_DECK.y,
+} as const;
+
+export const SENAGA_DECK_HAMMOCK_PALM = {
+  x: SENAGA_CLUSTER.centerX - 1.62,
+  z: SENAGA_DECK.z - 1.18,
+  scale: 1.06,
+} as const;
+
+/** 木棧道最外側（靠海端）的小型瞭望台，望遠鏡面向水平線。 */
+export const SENAGA_COAST_LOOKOUT = {
+  x: SENAGA_CLUSTER.centerX + 1.35,
+  z: SENAGA_DECK.z - SENAGA_DECK.depth / 2 + 0.55,
+  y: SENAGA_DECK.y,
+  width: 1.15,
+  depth: 0.95,
+  postHeight: 1.95,
+} as const;
