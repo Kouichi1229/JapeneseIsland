@@ -55,6 +55,9 @@ export function SceneResourceCleanup({ keepMaterials, keepGeometries }: SceneCle
     disposeSceneResources(scene, { keepMaterials, keepGeometries });
     // 停掉任何自訂動畫迴圈；R3F 卸載時亦會 cancelAnimationFrame 已排程的下一幀。
     gl.setAnimationLoop(null);
+    // 這裡是「刻意拆場景」，不是真的資源中斷：先標記起來，
+    // guardWebGLContext 才不會把它當成 context lost 而跳出復原提示。
+    gl.domElement.dataset.jliTeardown = '1';
     // context 已遺失時再呼叫 dispose／forceContextLoss 會重複觸發 loseContext 錯誤。
     if (gl.getContext()?.isContextLost()) return;
     try {
@@ -78,9 +81,13 @@ export function guardWebGLContext({ gl, invalidate }: RootState) {
   canvas.addEventListener('webglcontextlost', (event) => {
     event.preventDefault();
     if (!canvas.isConnected) return;
+    // 卸載場景時的刻意 context loss 會晚一步派送事件，此時 canvas 可能還在 DOM 上；
+    // 標記為 teardown 的一律不當成真的中斷，否則每次返回群島總覽都會跳出復原提示。
+    if (canvas.dataset.jliTeardown === '1') return;
     window.dispatchEvent(new Event('jli-webgl-lost'));
   });
   canvas.addEventListener('webglcontextrestored', () => {
+    delete canvas.dataset.jliTeardown;
     gl.resetState();
     invalidate();
     window.dispatchEvent(new Event('jli-webgl-restored'));
