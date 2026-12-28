@@ -8,6 +8,8 @@
  * - D 左側海灣：秘境大型主島群（2×2 菱形方陣）
  *
  * 右側下方與左側外側各保留一格未來擴充水域，不放置任何島嶼。
+ * 2026-12-28 緊湊收攏：座標整體縮至原 55%（島半徑 10.5，相鄰間距約 26，
+ * 木橋淨距約 5），手機一屏可覽；原藍圖間距 12–13 會讓島體重疊，故不採用。
  */
 
 export type WorldIslandPosition = [number, number, number];
@@ -20,47 +22,50 @@ export const DIRECT_ENTER_ISLAND_IDS: readonly string[] = ['love-island', 'vocab
 
 export const WORLD_ISLAND_POSITIONS: Record<string, WorldIslandPosition> = {
   // A — 前排中央海域：基礎學習島鏈
-  'kana-island': [-144, 0, 150],
-  'particle-island': [-96, 0, 136],
-  'verb-island': [-48, 0, 136],
-  'adjective-island': [0, 0, 150],
+  'kana-island': [-79, 0, 82],
+  'particle-island': [-53, 0, 75],
+  'verb-island': [-26, 0, 75],
+  'adjective-island': [0, 0, 82],
 
   // B — 中後排中央海域：語意進階島鏈（前排 5 ＋ 後排 5）
-  'voice-island': [-96, 0, 55],
-  'extent-island': [-48, 0, 55],
-  'onomatopoeia-island': [0, 0, 55],
-  'conjecture-island': [48, 0, 55],
-  'keigo-island': [96, 0, 55],
-  'n1-challenge-island': [96, 0, -25],
-  'reason-island': [48, 0, -25],
-  'contrast-island': [0, 0, -25],
-  'time-island': [-48, 0, -25],
-  'condition-island': [-96, 0, -25],
+  'voice-island': [-53, 0, 30],
+  'extent-island': [-26, 0, 30],
+  'onomatopoeia-island': [0, 0, 30],
+  'conjecture-island': [26, 0, 30],
+  'keigo-island': [53, 0, 30],
+  'n1-challenge-island': [53, 0, -14],
+  'reason-island': [26, 0, -14],
+  'contrast-island': [0, 0, -14],
+  'time-island': [-26, 0, -14],
+  'condition-island': [-53, 0, -14],
 
   // C — 右側獨立海域：上方三連島＋下方雙特色島
-  'shrine-goshuin': [150, 0, 55],
-  'japan-geography': [150, 0, 0],
-  'traditional-crafts': [150, 0, -55],
-  'knowledge-island': [125, 0, -140],
-  'love-island': [195, 0, -140],
+  'shrine-goshuin': [82, 0, 30],
+  'japan-geography': [82, 0, 0],
+  'traditional-crafts': [82, 0, -30],
+  'knowledge-island': [69, 0, -77],
+  'love-island': [107, 0, -77],
 
   // D — 左側專屬海灣：秘境大型主島群（2×2 菱形）
-  'okinawa-island': [-175, 0, 55],
-  'photogenic-canal-island': [-215, 0, 0],
-  'karaoke-island': [-175, 0, -55],
-  'vocab-rpg-island': [-135, 0, 0],
+  'okinawa-island': [-96, 0, 30],
+  'photogenic-canal-island': [-118, 0, 0],
+  'karaoke-island': [-96, 0, -30],
+  'vocab-rpg-island': [-74, 0, 0],
 };
 
 /** 四大海域的參考中心，供鏡頭巡航與未來分區擴充使用。 */
 export const WORLD_SEA_ZONES = {
-  foundation: { center: [-72, 0, 143], label: '基礎學習島鏈' },
-  semantic: { center: [0, 0, 15], label: '語意進階島鏈' },
-  culture: { center: [170, 0, -42], label: '文化與特色體驗海域' },
-  secret: { center: [-175, 0, 0], label: '秘境主島海灣' },
+  foundation: { center: [-40, 0, 79], label: '基礎學習島鏈' },
+  semantic: { center: [0, 0, 8], label: '語意進階島鏈' },
+  culture: { center: [94, 0, -23], label: '文化與特色體驗海域' },
+  secret: { center: [-96, 0, 0], label: '秘境主島海灣' },
 } as const;
+
+/** 開發測試預告態的主島：標籤與導覽顯示 COMING SOON，仍可點擊預覽。 */
+export const COMING_SOON_ISLAND_IDS: readonly string[] = ['love-island', 'vocab-rpg-island', 'okinawa-island'];
 
 /** 未來擴充水域：目前刻意留空，不放置島嶼。 */
 export const WORLD_FUTURE_EXPANSION_SLOTS = {
-  rightLower: [255, 0, -140],
-  leftOuter: [-255, 0, 0],
+  rightLower: [140, 0, -77],
+  leftOuter: [-140, 0, 0],
 } as const satisfies Record<string, WorldIslandPosition>;

@@ -6,7 +6,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { islands } from '../../../data/islands';
 import { ISLAND_TOTALS } from '../../../data/cosmetics';
-import { DIRECT_ENTER_ISLAND_IDS, ISLAND_HITBOX_SCALE } from '../../../data/worldArchipelagoLayout';
+import { COMING_SOON_ISLAND_IDS, DIRECT_ENTER_ISLAND_IDS, ISLAND_HITBOX_SCALE } from '../../../data/worldArchipelagoLayout';
 import type { IslandShop } from '../../../data/islandShops';
 import {
   FUJI_MIHO_MATSUBARA,
@@ -247,7 +247,7 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
     </mesh>}
     {showLabel && <Html position={[0, grand ? 12.2 : item.landmarkType === 'energy-dome' ? 13.4 : item.landmarkType === 'fuji-tv' ? 7.2 : item.landmarkType === 'shrine-goshuin' ? 6.6 : item.landmarkType === 'japan-map' ? 5.1 : item.landmarkType === 'craft-workshops' ? 4.4 : 4.2, 0]} center distanceFactor={grand ? 24 : 18} zIndexRange={[1, 10]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
       <button className={`island-float-label ${WORLD_FLOAT_LABEL_CLASS} ${grand ? 'challenge-island-label' : ''} ${hover ? 'island-float-label-active' : ''}`} onClick={(event) => { event.stopPropagation(); tapIsland(); }}>
-        <span className="island-label-title">{mastered ? <GameIcon name="crown" size={12} /> : null}{item.hidden ? (locked ? <GameIcon name="lock" size={12} /> : <GameIcon name="sparkle" size={12} />) : null}{grand ? t('N1～N5 綜合試煉神殿') : item.name}<i className={`season-badge season-${item.season}`} title={`${seasonStyle.label}季`}><EmojiIcon emoji={seasonStyle.icon} size={12} /></i></span><small>{item.prefecture} · {item.landmarkName}{completion > 0 ? ` · ${completion}%` : ''}</small>
+        <span className="island-label-title">{mastered ? <GameIcon name="crown" size={12} /> : null}{item.hidden ? (locked ? <GameIcon name="lock" size={12} /> : <GameIcon name="sparkle" size={12} />) : null}{grand ? t('N1～N5 綜合試煉神殿') : item.name}{COMING_SOON_ISLAND_IDS.includes(item.id) ? <em className="coming-soon-badge">COMING SOON</em> : null}<i className={`season-badge season-${item.season}`} title={`${seasonStyle.label}季`}><EmojiIcon emoji={seasonStyle.icon} size={12} /></i></span><small>{item.prefecture} · {item.landmarkName}{completion > 0 ? ` · ${completion}%` : ''}</small>
       </button>
     </Html>}
   </group>
