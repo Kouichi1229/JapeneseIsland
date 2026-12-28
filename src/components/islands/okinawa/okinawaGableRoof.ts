@@ -90,3 +90,51 @@ export const OKINAWA_HOUSE_RIDGE_TOP_Y = OKINAWA_HOUSE_RIDGE_CAP_Y + OKINAWA_HOU
 
 export const OKINAWA_AIRPORT_RIDGE_CAP_HEIGHT = 0.1;
 export const OKINAWA_AIRPORT_RIDGE_CAP_Y = OKINAWA_AIRPORT_ROOF.ridgeY + OKINAWA_AIRPORT_RIDGE_CAP_HEIGHT / 2;
+
+export type GableRoofPanelAcrossX = {
+  /** 斜板中心座標（屋頂群組座標）。 */
+  position: [number, number, number];
+  /** 繞 Z 軸傾角：內緣抬向屋脊，外緣落在屋簷。 */
+  rotationZ: number;
+};
+
+export type GableRoofAcrossX = {
+  /** 依序為 -X 斜面與 +X 斜面，兩片內緣在屋脊相接。 */
+  panels: [GableRoofPanelAcrossX, GableRoofPanelAcrossX];
+  ridgeY: number;
+  eaveY: number;
+  halfSpan: number;
+  panelCenterY: number;
+  tilt: number;
+};
+
+/** 屋脊沿 Z 軸、斜面往 ±X 斜降的切妻屋頂（例如やちむん工坊）。 */
+export function gableRoofAcrossX({
+  halfWidth,
+  thickness,
+  tilt,
+  ridgeY,
+}: {
+  /** 斜板沿斜面寬度的一半。 */
+  halfWidth: number;
+  thickness: number;
+  tilt: number;
+  ridgeY: number;
+}): GableRoofAcrossX {
+  const halfSpan = halfWidth * Math.cos(tilt);
+  const rise = halfWidth * Math.sin(tilt);
+  const halfThickness = (thickness / 2) * Math.cos(tilt);
+  const panelCenterY = ridgeY - rise - halfThickness;
+  const panel = (side: -1 | 1): GableRoofPanelAcrossX => ({
+    position: [side * halfSpan, panelCenterY, 0],
+    rotationZ: -side * tilt,
+  });
+  return {
+    panels: [panel(-1), panel(1)],
+    ridgeY,
+    eaveY: panelCenterY - rise - halfThickness,
+    halfSpan,
+    panelCenterY,
+    tilt,
+  };
+}

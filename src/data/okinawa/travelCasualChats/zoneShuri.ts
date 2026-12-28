@@ -12,7 +12,7 @@ export const SHURI_STREET_CASUAL_NPCS: OkinawaCasualNpc[] = [
     roleZh: '壺屋やちむん通り',
     roleEn: 'Tsuboya Yachimun Street',
     position: [SHURI_YACHIMUN_WORKSHOP.masterStand.x, SHURI_YACHIMUN_WORKSHOP.masterStand.z],
-    facing: Math.PI * 0.15,
+    facing: SHURI_YACHIMUN_WORKSHOP.rotation,
     accent: '#e09f3e',
     kind: 'villager',
     lines: [

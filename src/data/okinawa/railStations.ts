@@ -139,10 +139,14 @@ export const OKINAWA_RAIL_STATION_IDS: OkinawaRailStationId[] = OKINAWA_RAIL_STA
 /** 軌道曲線控制點；`station` 有值代表該控制點就是該站的停車位置。 */
 export const OKINAWA_RAIL_ROUTE: readonly { point: OkinawaRailPoint; station?: OkinawaRailStationId }[] = [
   { point: NAHA_AIRPORT_STATION.stop, station: 'naha_airport' },
-  { point: { x: 7.4, z: 4.8 } },
+  // 沿機場站原切線離開月台，再從商店街北側與西側外緣轉進馬路中央。
+  { point: { x: 8.4, z: 7.6 } },
+  { point: { x: 4.0, z: 6.0 } },
+  { point: { x: 4.0, z: 3.3 } },
   { point: MAKISHI_STATION.stop, station: 'makishi' },
   { point: { x: 2.6, z: -3.4 } },
-  { point: { x: 4.4, z: -6.6 } },
+  { point: { x: 3.6, z: -5.6 } },
+  { point: { x: 4.2, z: -7.0 } },
   { point: SHURI_STATION.stop, station: 'shuri' },
 ];
 

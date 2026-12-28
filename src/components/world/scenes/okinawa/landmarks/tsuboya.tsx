@@ -3,6 +3,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { gableRoofAcrossX } from '../../../../islands/okinawa/okinawaGableRoof';
 import { SHISA_HALF_TURN_Y } from '../../../../../features/okinawa/engine/shisaFacing';
 import { SHURI_YACHIMUN_WORKSHOP } from '../../../../../data/okinawa/worldProps';
 import { ShisaGatePair } from '../ShisaGate';
@@ -12,6 +13,12 @@ const TSUBOYA_GATE_YAW = 0.1;
 
 const WORKSHOP = SHURI_YACHIMUN_WORKSHOP.local;
 const KILN = SHURI_YACHIMUN_WORKSHOP.kilnLocal;
+const WORKSHOP_ROOF = gableRoofAcrossX({
+  halfWidth: WORKSHOP.width * 0.28,
+  thickness: 0.09,
+  tilt: 0.24,
+  ridgeY: WORKSHOP.postHeight + 0.38,
+});
 
 /** 拉坯台：木腳踏座＋會慢慢旋轉的轆轤盤，盤上留一團待拉的陶土。 */
 function PotteryWheel({ x, z }: { x: number; z: number }) {
@@ -123,23 +130,23 @@ function YachimunWorkshop() {
       <boxGeometry args={[0.1, postHeight, 0.1]} />
       <meshStandardMaterial color="#5a3a24" roughness={0.92} />
     </mesh>))}
-    {/* 赤瓦屋頂：兩片斜屋面在中央屋脊交會，屋簷略伸出木柱外 */}
-    {[-1, 1].map((side) => <mesh
-      key={`workshop-roof-${side}`}
-      position={[side * width * 0.24, postHeight + 0.22, 0]}
-      rotation={[0, 0, side * 0.24]}
+    {/* 赤瓦屋頂：兩片斜屋面在中央屋脊交會（Λ），屋簷略伸出木柱外 */}
+    {WORKSHOP_ROOF.panels.map((panel, index) => <mesh
+      key={`workshop-roof-${index}`}
+      position={panel.position}
+      rotation={[0, 0, panel.rotationZ]}
       castShadow
       receiveShadow
     >
       <boxGeometry args={[width * 0.56, 0.09, depth + 0.5]} />
       <meshStandardMaterial color="#a83a2a" roughness={0.78} />
     </mesh>)}
-    <mesh position={[0, postHeight + 0.38, 0]} castShadow>
+    <mesh position={[0, WORKSHOP_ROOF.ridgeY, 0]} castShadow>
       <boxGeometry args={[0.14, 0.16, depth + 0.58]} />
       <meshStandardMaterial color="#6f4630" roughness={0.9} />
     </mesh>
-    <PotteryWheel x={WORKSHOP.wheelLocal.x} z={WORKSHOP.wheelLocal.z} />
-    <PotteryRack x={WORKSHOP.rackLocal.x} z={WORKSHOP.rackLocal.z} />
+    <PotteryWheel x={WORKSHOP.wheelLocal.x - centerX} z={WORKSHOP.wheelLocal.z - centerZ} />
+    <PotteryRack x={WORKSHOP.rackLocal.x - centerX} z={WORKSHOP.rackLocal.z - centerZ} />
   </group>;
 }
 

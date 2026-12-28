@@ -12,7 +12,7 @@ import {
   drawOmikuji,
   type OmikujiFortune,
 } from "@/data/culture/omikuji";
-import { playDangoChime, playUiClick, playWaterPour } from "@/utils/soundEffects";
+import { playDangoChime, playOmikujiRattle, playUiClick, playWaterPour } from "@/utils/soundEffects";
 
 export interface OmikujiModalProps {
   coins: number;
@@ -71,6 +71,7 @@ export default function OmikujiModal({
       return;
     }
     playUiClick();
+    playOmikujiRattle();
     setNotice(null);
     setResult(null);
     setPhase("shaking");

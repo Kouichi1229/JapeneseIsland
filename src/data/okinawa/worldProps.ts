@@ -68,14 +68,14 @@ const NAHA_DEPARTURE = { x: -8.6, z: 17.4 };
 const SHURI_MINSHUKU_POS = SHURI_MINSHUKU;
 
 /**
- * 壺屋陶藝巷的窯前空地：移到首里站西南側的平坦草地，
- * 與ゆいレール高架軌道及首里月台保留約 4m 淨空（見 art-fix 碰撞取樣測試）。
+ * 壺屋やちむん工坊：首里區南側面海空地。
+ * 工坊正面朝外海，與ゆいレール軌道、首里月台至少保留一個建築寬度的淨空。
  */
-const SHURI_TSUBOYA = { x: 2.0, z: -16.0 };
+const SHURI_TSUBOYA = { x: 8.8, z: 0.0 };
 
 /** 窯前やちむん工坊的本地尺度與世界座標；3D 場景與對話 NPC 共用同一份數字。 */
-const YACHIMUN_ROTATION = 0.42;
-const YACHIMUN_SCALE = 1.6;
+const YACHIMUN_ROTATION = 0;
+const YACHIMUN_SCALE = 0.8;
 function yachimunWorldPoint(localX: number, localZ: number): OkinawaProp2 {
   const cos = Math.cos(YACHIMUN_ROTATION);
   const sin = Math.sin(YACHIMUN_ROTATION);
@@ -96,14 +96,17 @@ export const SHURI_YACHIMUN_WORKSHOP = {
     width: 2.6,
     depth: 1.7,
     postHeight: 2.15,
-    wheelLocal: { x: -0.75, z: 1.9 },
-    rackLocal: { x: 0.95, z: 1.9 },
-    masterLocal: { x: 0.1, z: 1.7 },
+    wheelLocal: { x: -0.62, z: 1.62 },
+    rackLocal: { x: 0.35, z: 2.35 },
+    masterLocal: { x: 1.4, z: 1.5 },
   },
-  /** 師父站在工坊屋簷下的世界座標（拉坯台與陶器架之間）。 */
-  masterStand: yachimunWorldPoint(0.1, 1.7),
-  wheelStand: yachimunWorldPoint(-0.75, 1.9),
-  rackStand: yachimunWorldPoint(0.95, 1.9),
+  /** 師父站在工坊屋簷下、雙腳貼地；位置在拉坯台與陶器架之間。 */
+  masterStand: yachimunWorldPoint(1.4, 1.5),
+  wheelStand: yachimunWorldPoint(-0.62, 1.62),
+  rackStand: yachimunWorldPoint(0.35, 2.35),
+  /** 門口石獅子與唯一一塊「やちむん」木牌的位置。 */
+  entrance: yachimunWorldPoint(0.42, 0.68),
+  signStand: yachimunWorldPoint(1.0, -0.05),
 } as const;
 
 const TAKETOMI_CORAL_WEST = { x: -2.9, z: -29.6 };
@@ -137,9 +140,8 @@ export const OKINAWA_OBSTACLE_BOXES: OkinawaObstacleBox[] = [
   )),
   obstacleBox('kokusai-vending', KOKUSAI_SHOP_FRONT_X - 0.6, -4.0, 0.9, 0.9),
   { id: 'shuri-minshuku', ...SHURI_MINSHUKU_OBSTACLE },
-  obstacleBox('shuri-tsuboya-rack', SHURI_TSUBOYA.x, SHURI_TSUBOYA.z, 2.0, 1.8),
-  obstacleBox('shuri-yachimun-wheel', SHURI_YACHIMUN_WORKSHOP.wheelStand.x, SHURI_YACHIMUN_WORKSHOP.wheelStand.z, 0.8, 0.8),
-  obstacleBox('shuri-yachimun-rack', SHURI_YACHIMUN_WORKSHOP.rackStand.x, SHURI_YACHIMUN_WORKSHOP.rackStand.z, 1.7, 1.0),
+  obstacleBox('shuri-yachimun-wheel', SHURI_YACHIMUN_WORKSHOP.wheelStand.x, SHURI_YACHIMUN_WORKSHOP.wheelStand.z, 0.42 * YACHIMUN_SCALE, 0.42 * YACHIMUN_SCALE),
+  obstacleBox('shuri-yachimun-rack', SHURI_YACHIMUN_WORKSHOP.rackStand.x, SHURI_YACHIMUN_WORKSHOP.rackStand.z, 1.62 * YACHIMUN_SCALE, 0.64 * YACHIMUN_SCALE),
   ...SHURI_CASTLE_WALL_BOXES.map((box) => ({ ...box })),
   ...SHURI_CASTLE_RAMPARTS.map((box, index) => ({
     id: `shuri-rampart-${index}`,
@@ -223,7 +225,7 @@ export const SHURI_STREET_PROPS = {
   signs: [
     { x: 6.2, z: -14.6, text: '金城町石畳道', color: '#e09f3e' },
     { x: 12.0, z: 0.8, text: '首里城公園', color: '#b3402a' },
-    { x: 6.2, z: -11.4, text: 'やちむん', color: '#b07d1c' },
+    { x: SHURI_YACHIMUN_WORKSHOP.signStand.x, z: SHURI_YACHIMUN_WORKSHOP.signStand.z, text: 'やちむん', color: '#b07d1c' },
   ] as OkinawaSignProp[],
 };
 
@@ -285,7 +287,6 @@ export const OKINAWA_NPC_OBSTACLES: { id: string; position: [number, number] }[]
     position: [x, z] as [number, number],
   })),
   { id: 'shuri-minshuku', position: [SHURI_MINSHUKU_POS.x, SHURI_MINSHUKU_POS.z] },
-  { id: 'shuri-tsuboya-rack', position: [SHURI_TSUBOYA.x, SHURI_TSUBOYA.z] },
   { id: 'shuri-yachimun-wheel', position: [SHURI_YACHIMUN_WORKSHOP.wheelStand.x, SHURI_YACHIMUN_WORKSHOP.wheelStand.z] },
   { id: 'shuri-yachimun-rack', position: [SHURI_YACHIMUN_WORKSHOP.rackStand.x, SHURI_YACHIMUN_WORKSHOP.rackStand.z] },
   { id: 'shuri-gate', position: [12.0, -16.0] },

@@ -8,7 +8,11 @@ import {
   SENAGA_DECK,
   senagaLevelCenter,
 } from '../../../../data/okinawa/senagaTerrace';
-import { SENAGA_COAST_BOARDWALK } from '../../../../data/okinawa/senagaPlazaAvenue';
+import {
+  SENAGA_COAST_BOARDWALK_PALMS,
+  SENAGA_COAST_BOARDWALK_WIDTH,
+} from '../../../../data/okinawa/senagaPlazaAvenue';
+import { SENAGA_COAST_BOARDWALK_SAMPLES } from '../../../../features/okinawa/engine/okinawaSenagaBoardwalk';
 import { OKINAWA_MATS as M } from './okinawaPalette';
 import { Billboard } from './okinawaBillboard';
 import { SenagaTerraces } from './senaga/SenagaTerraces';
@@ -20,37 +24,21 @@ import { SENAGA_BOARDWALK_STONE_BENCHES } from '../../../../data/okinawa/stoneBe
 import type { OkinawaShuttleBusRideRequest } from '../../../../features/okinawa/hooks/useOkinawaShuttleBus';
 import type { ActiveLocale } from '../../../../i18n/types';
 
-/** 通往跨海木橋的海岸木棧道：沿沙灘一路鋪向星砂海灘。 */
-const BOARDWALK = SENAGA_COAST_BOARDWALK;
-
+/** 通往跨海木橋的海岸木棧道：沿沙灘弧線一路鋪向星砂海灘。 */
 function CoastalBoardwalk() {
-  const planks: { x: number; z: number; angle: number }[] = [];
-  for (let index = 0; index < BOARDWALK.length - 1; index += 1) {
-    const [fromX, fromZ] = BOARDWALK[index];
-    const [toX, toZ] = BOARDWALK[index + 1];
-    const length = Math.hypot(toX - fromX, toZ - fromZ);
-    const count = Math.max(1, Math.round(length / 0.55));
-    const angle = Math.atan2(toX - fromX, toZ - fromZ);
-    for (let step = 0; step < count; step += 1) {
-      const t = step / count;
-      planks.push({ x: fromX + (toX - fromX) * t, z: fromZ + (toZ - fromZ) * t, angle });
-    }
-  }
   return <group>
-    {planks.map(({ x, z, angle }, index) => {
+    {SENAGA_COAST_BOARDWALK_SAMPLES.map(({ x, z, heading }, index) => {
       // 每片木板長短與側向偏移都略有不同，讓靠海一側形成自然的不規則邊緣。
-      const width = 1.5 + Math.sin(index * 1.7) * 0.2 + (index % 3 === 0 ? 0.14 : 0);
-      const offset = Math.sin(index * 1.1) * 0.12;
-      const offsetX = Math.cos(angle) * offset;
-      const offsetZ = -Math.sin(angle) * offset;
+      const width = SENAGA_COAST_BOARDWALK_WIDTH + Math.sin(index * 1.7) * 0.1;
+      const offset = Math.sin(index * 1.1) * 0.06;
       return <mesh
         key={`boardwalk-${index}`}
-        position={[x + offsetX, 0.02, z + offsetZ]}
-        rotation={[0, angle, 0]}
+        position={[x + Math.cos(heading) * offset, 0.02, z - Math.sin(heading) * offset]}
+        rotation={[0, heading, 0]}
         material={index % 2 ? M.wood : M.woodLight}
         receiveShadow
       >
-        <boxGeometry args={[width, 0.05, 0.58]} />
+        <boxGeometry args={[width, 0.05, 0.46]} />
       </mesh>;
     })}
   </group>;
@@ -96,6 +84,11 @@ export function SenagajimaZone({
       rotation={bench.rotation}
       width={bench.width}
       backless={bench.backless}
+    />)}
+    {SENAGA_COAST_BOARDWALK_PALMS.map(({ x, z, scale }) => <PalmTree
+      key={`senaga-boardwalk-palm-${x}-${z}`}
+      position={[x, 0, z]}
+      scale={scale}
     />)}
 
     {SENAGA_CLUSTER_PALMS.map(({ x, z, scale }) => <PalmTree key={`senaga-cluster-palm-${x}-${z}`} position={[x, 0, z]} scale={scale} />)}

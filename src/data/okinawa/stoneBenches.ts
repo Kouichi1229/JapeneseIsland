@@ -7,6 +7,7 @@
  */
 import type { OkinawaTourZoneId } from './tourZones';
 import { SENAGA_PLAZA_REST_ISLAND } from './senagaPlazaDecor';
+import { SENAGA_COAST_BOARDWALK_BENCHES } from './senagaPlazaAvenue';
 
 export interface OkinawaStoneBenchDef {
   id: string;
@@ -65,30 +66,20 @@ export const TAKETOMI_BEACH_STONE_BENCHES: readonly OkinawaStoneBenchDef[] = [
 ];
 
 /**
- * 瀬長島海邊步道的無椅背長條石凳：沿著通往星砂海灘的木棧道兩側擺放，
- * 座面高度與其他石椅一致，全部註冊進 `benchSpots` 的可坐清冊。
+ * 瀬長島海邊步道的無椅背長條石凳：坐在弧線木棧道的兩處轉彎外側，
+ * 面向外海，座面高度與其他石椅一致，全部註冊進 `benchSpots` 的可坐清冊。
  */
-export const SENAGA_BOARDWALK_STONE_BENCHES: readonly OkinawaStoneBenchDef[] = [
-  {
-    id: 'senaga-boardwalk-flat-bench-north',
-    zoneId: 'senagajima',
-    x: -9.0,
-    z: -3.0,
-    rotation: Math.PI / 2,
-    width: 1.6,
+export const SENAGA_BOARDWALK_STONE_BENCHES: readonly OkinawaStoneBenchDef[] = (
+  SENAGA_COAST_BOARDWALK_BENCHES.map((bench) => ({
+    id: bench.id,
+    zoneId: 'senagajima' as const,
+    x: bench.x,
+    z: bench.z,
+    rotation: bench.rotation,
+    width: bench.width,
     seatTop: OKINAWA_STONE_BENCH_SEAT_TOP,
     backless: true,
-  },
-  {
-    id: 'senaga-boardwalk-flat-bench-south',
-    zoneId: 'senagajima',
-    x: -9.2,
-    z: -8.0,
-    rotation: Math.PI / 2,
-    width: 1.6,
-    seatTop: OKINAWA_STONE_BENCH_SEAT_TOP,
-    backless: true,
-  },
-];
+  }))
+);
 
 export const OKINAWA_FOUNTAIN_BENCH_COUNT = SENAGA_FOUNTAIN_STONE_BENCHES.length;
