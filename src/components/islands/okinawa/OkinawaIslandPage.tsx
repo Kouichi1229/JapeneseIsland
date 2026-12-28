@@ -217,6 +217,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   const mapEntry = OKINAWA_RADAR_MAP_ENTRIES.find((entry) => entry.mapId === mapId);
   const mapName = mapEntry ? (locale === 'en' ? mapEntry.titleEn : mapEntry.titleZh) : mapId;
   const dialogueFocusId = activeCasualId ?? activeLevelId ?? null;
+  const dialogueCardOpen = Boolean(activeCasual || activeLevel);
 
   if (!ready) {
     return <main className="okinawa-page" data-locale={locale}><div className="okinawa-loading">{copy.hud.loading}</div></main>;
@@ -257,7 +258,8 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
     setRadarOpen(false);
   };
 
-  return <main className="okinawa-page" data-locale={locale}>
+  return <main className={`okinawa-page${dialogueCardOpen ? ' is-dialogue-open' : ''}`} data-locale={locale}
+    data-dialogue-open={dialogueCardOpen ? 'true' : 'false'}>
     {innStay.inside ? <ShuriInnStayLayer appearance={appearance} locale={locale} inn={innStay}
       onExit={() => { innStay.leave(); teleportTo(okinawaInnExitStandPoint()); }} /> : <>
     <section className="okinawa-stage" aria-label={island.name}>

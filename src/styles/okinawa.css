@@ -289,10 +289,12 @@
   color: #2f6f80;
 }
 
-/* NPC 對話固定在畫面最下方，3D 人物保持完整可見；外框不攔截場景操作。 */
+/* NPC 對話固定在畫面最下方，3D 人物保持完整可見；外框不攔截場景操作。
+   z-index 65 高於所有浮動提示（刨冰 57、長椅 58、車站提示 62、票券通知 63、
+   接駁巴士與列車底板 64），對話卡永遠壓在按鈕之上。 */
 .okinawa-dialogue-dock {
   position: fixed;
-  z-index: 60;
+  z-index: 65;
   left: 0;
   right: 0;
   bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
@@ -310,6 +312,12 @@
   width: min(94vw, 560px);
   max-height: min(46dvh, 430px);
   overflow-y: auto;
+}
+
+/* 對話卡開啟時收起「起身繼續觀光」與民宿入口等浮動提示，避免蓋住卡片或誤觸。 */
+.okinawa-page.is-dialogue-open .okinawa-bench-prompt,
+.okinawa-page.is-dialogue-open .okinawa-inn-door-hint {
+  display: none;
 }
 
 .okinawa-panel.okinawa-panel-dock {
