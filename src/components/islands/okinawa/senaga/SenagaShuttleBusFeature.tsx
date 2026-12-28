@@ -5,7 +5,7 @@
  * 島嶼頁面只要接收 `onRideChange`（給 3D 場景）與 `onArrive`（換圖）。
  * 同一組元件同時服務瀬長島、那霸空港與牧志國際通三座站牌。
  */
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { OkinawaShuttleBusDestinationId } from '../../../../data/okinawa/shuttleBus';
 import { shuttleBusDestinationsForMap, shuttleBusStopForMap } from '../../../../data/okinawa/shuttleBus';
 import type { ActiveLocale } from '../../../../i18n/types';
@@ -15,6 +15,10 @@ import type { OkinawaSceneMapId } from '../../../../features/okinawa/engine/okin
 import type { OkinawaShuttleBusRideRequest } from '../../../../features/okinawa/hooks/useOkinawaShuttleBus';
 import type { OkinawaShuttleBusStage } from '../../../../features/okinawa/engine/okinawaShuttleBus';
 import { purchaseOkinawaShuttleBusTicket } from '../../../../features/okinawa/engine/okinawaShuttleBus';
+import {
+  startOkinawaShuttleBusBroadcast,
+  type OkinawaShuttleBusBroadcastPlayback,
+} from '../../../../features/okinawa/audio/okinawaShuttleBusBroadcastPlayer';
 import SenagaShuttleBusLayer from './SenagaShuttleBusLayer';
 
 export default function SenagaShuttleBusFeature({
@@ -48,6 +52,12 @@ export default function SenagaShuttleBusFeature({
     mapId,
     !bus.ride && !bus.panelOpen && !hidden,
   );
+  const broadcastRef = useRef<OkinawaShuttleBusBroadcastPlayback | null>(null);
+
+  const stopBroadcast = useCallback(() => {
+    broadcastRef.current?.stop();
+    broadcastRef.current = null;
+  }, []);
 
   useEffect(() => {
     if (openSignal > 0 && !hidden) bus.open();
@@ -61,12 +71,27 @@ export default function SenagaShuttleBusFeature({
     onRideChange(bus.ride);
   }, [bus.ride, onRideChange]);
 
+  // 乘車演出結束、略過或離島時立刻收掉廣播，避免車已到站聲音還在播。
+  useEffect(() => {
+    if (!bus.ride) stopBroadcast();
+  }, [bus.ride, stopBroadcast]);
+
+  useEffect(() => stopBroadcast, [stopBroadcast]);
+
   const buy = useCallback((destination: OkinawaShuttleBusDestinationId) => {
     const ticket = purchaseOkinawaShuttleBusTicket(coins);
     const paid = ticket.freePass ? false : spendCoins(ticket.charged);
     onTicketPaid(!paid);
+    // 必須在點擊事件的同一個手勢中同步建立並播放 MP3，才不會被 Autoplay 政策攔截。
+    stopBroadcast();
+    broadcastRef.current = startOkinawaShuttleBusBroadcast(destination);
     bus.start(destination, mapId);
-  }, [coins, mapId, onTicketPaid, spendCoins, bus]);
+  }, [coins, mapId, onTicketPaid, spendCoins, bus, stopBroadcast]);
+
+  const skip = useCallback(() => {
+    stopBroadcast();
+    bus.skip();
+  }, [bus, stopBroadcast]);
 
   const stage: OkinawaShuttleBusStage = bus.phase === 'arriving'
     ? 'arriving'
@@ -86,6 +111,6 @@ export default function SenagaShuttleBusFeature({
     onOpen={bus.open}
     onClose={bus.close}
     onBuy={buy}
-    onSkip={bus.skip}
+    onSkip={skip}
   />;
 }

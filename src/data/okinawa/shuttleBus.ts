@@ -50,6 +50,27 @@ export const OKINAWA_SHUTTLE_BUS_LIGHTBOX = {
 
 /** 站牌上的日文名稱（語言學習內容，中英文介面都保留）。 */
 export const OKINAWA_SHUTTLE_BUS_STOP_LABEL_JA = 'シャトルバス乗り場';
+
+/** 接駁巴士實際營運的三個目的地（首里沒有接駁）。 */
+export type OkinawaShuttleBusAudioId = 'senagajima' | 'naha_airport' | 'makishi';
+
+/** 三個目的地各自對應的 AivisSpeech 預錄車內廣播（相對 `public/`）。 */
+export const OKINAWA_SHUTTLE_BUS_AUDIO_PATHS: Record<OkinawaShuttleBusAudioId, string> = {
+  senagajima: 'audio/okinawa/shuttle-bus-senagajima.mp3',
+  naha_airport: 'audio/okinawa/shuttle-bus-naha-airport.mp3',
+  makishi: 'audio/okinawa/shuttle-bus-makishi.mp3',
+};
+
+/** 取得目的地的廣播音檔路徑；首里等未營運路線回傳 null。 */
+export function okinawaShuttleBusAudioSrc(
+  id: OkinawaShuttleBusDestinationId,
+): string | null {
+  if (id === 'senagajima' || id === 'naha_airport' || id === 'makishi') {
+    return OKINAWA_SHUTTLE_BUS_AUDIO_PATHS[id];
+  }
+  return null;
+}
+
 /** 發車前的日文車內廣播（語言學習內容）。 */
 export const OKINAWA_SHUTTLE_BUS_BOARDING_JA = 'ドアが閉まります。シートにお掛けください。';
 /** 單程票價（金幣），與ゆいレール一致。 */

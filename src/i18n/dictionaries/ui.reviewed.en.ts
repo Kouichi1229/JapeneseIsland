@@ -644,4 +644,25 @@ export const uiReviewedEn: TranslationDictionary = {
   '純閒聊模式已解鎖：點「換個話題」繼續無限聊天，不消耗次數。': 'Free chat unlocked: tap “Next topic” to keep chatting with no limit.',
   '今日對話次數已用完，切到「日常閒聊」分頁就能無限純閒聊。': 'Today’s chats are used up. Switch to the “Everyday chat” tab for unlimited free chat.',
 
+  // Changelog v2.6 / v2.5
+  '世界群島緊湊重排 × 三大主島 Coming Soon × 雙排導覽':
+    'Compact world archipelago × Three flagship islands Coming Soon × Two-row navigation',
+  '世界群島地圖緊湊重排：島嶼間距收斂、航行路線更順，一眼就能掌握整座群島。':
+    'The world map has been compacted: island spacing is tighter and sailing routes flow more smoothly, so the whole archipelago fits in one glance.',
+  '戀愛心動島、單字冒險島與沖繩旅行島三大主島掛上 Coming Soon 標示，敬請期待正式開放。':
+    'Love Island, Word Adventure Island and Okinawa Travel Island now carry Coming Soon badges. Stay tuned for their full opening.',
+  '底部群島導覽改為雙排配置：分類膠囊與島嶼列各自捲動，手機與桌面都能單屏瀏覽。':
+    'The bottom archipelago navigation now uses two rows: category pills and the island strip scroll independently, so it fits on one screen on phones and desktop.',
+  '戀愛島': 'Love Island',
+  '單字冒險島': 'Word Adventure Island',
+  '沖繩四大分區 × ゆいレール展望席與 AivisSpeech 廣播 × 瀬長島廣場手持刨冰':
+    'Okinawa four districts × Yui Rail front-view seats with AivisSpeech announcements × Handheld shaved ice at Senagajima Plaza',
+  '沖繩旅行島擴充為四大分區：那霸空港、國際通、首里老街與瀬長島各有專屬觀光路線與地標。':
+    'Okinawa Travel Island now spans four districts: Naha Airport, Kokusai-dori, Shuri Old Town and Senagajima each have their own sightseeing route and landmarks.',
+  'ゆいレール新增車頭展望席視角與 AivisSpeech 預錄車內廣播，沿途欣賞海岸與街景。':
+    'Yui Rail adds a front-row observation-seat view and pre-recorded AivisSpeech onboard announcements, so you can enjoy the coast and streets along the way.',
+  '瀬長島廣場新增刨冰攤位，購買後可手持沖繩刨冰散步，享受南國甜味。':
+    'Senagajima Plaza now has a shaved-ice stand: buy a cup and stroll with Okinawan shaved ice in hand for a taste of the tropics.',
+  '沖繩島': 'Okinawa Island',
+
 };
