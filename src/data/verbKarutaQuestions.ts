@@ -233,9 +233,11 @@ export function buildRevengeRounds(rounds: KarutaRound[]): KarutaRound[] {
   return rounds.map((round, index) => ({ ...round, id: `${round.id}-revenge-${index}` }));
 }
 
-export function formatTargetZh(round: KarutaRound) {
-  const meaning = round.entry.meaningZh.split(/[、，]/)[0];
-  const negative = meaning.startsWith('不') ? `並非${meaning}` : `不${meaning}`;
+export function formatTargetZh(round: KarutaRound, meaningOverride?: string) {
+  const meaning = (meaningOverride ?? round.entry.meaningZh).split(/[、，;]/)[0];
+  const negative = meaningOverride
+    ? `not ${meaning}`
+    : meaning.startsWith('不') ? `並非${meaning}` : `不${meaning}`;
   return round.form.targetZh.replace('{meaning}', meaning).replace('{negative}', negative);
 }
 

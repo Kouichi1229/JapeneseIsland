@@ -115,7 +115,7 @@ export default function ShuriInnStayPanel({
       </div>}
 
       <footer className="okinawa-inn-foot">
-        <p className="okinawa-inn-exit-hint">{copy.exitHint} · Voice: AivisSpeech AI声優-金苗</p>
+        <p className="okinawa-inn-exit-hint">{copy.exitHint} · {copy.voiceCredit}</p>
         {inn.actId === 'farewell'
           ? <button type="button" className="okinawa-primary okinawa-inn-next" onClick={onExit}>
             {copy.finish} <NextIcon />

@@ -487,7 +487,7 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
         <img className="karuta-master pixel-art" src="/images/karuta/master.png" alt="道場師傅小管家" />
         <div className="karuta-theater-copy">
           <p className="karuta-scenario"><GameIcon name="face" size={13} /> {round.entry.scenarioZh}</p>
-          <p className="karuta-target">{formatTargetZh(round)}</p>
+          <p className="karuta-target">{formatTargetZh(round, vocabMeaning(locale, round.entry.dictionary, round.entry.meaningZh))}</p>
           <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
             <p className="karuta-sentence font-jp" lang="ja" style={{ flex: "1 1 auto", minWidth: 0 }}>{chantText}</p>
             <button

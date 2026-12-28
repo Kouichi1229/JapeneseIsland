@@ -216,7 +216,7 @@ export default function IslandPage() {
 
       {islandId === 'verb-island' && tab !== 'karuta' && (
         <details className="verb-library panel">
-          <summary className="inline-flex items-center gap-1.5"><GameIcon name="book" size={15} />{t('動詞活用資料庫')}（{verbKarutaData.length} {t('組・由開源資料轉換')}）</summary>
+          <summary className="inline-flex items-center gap-1.5"><GameIcon name="book" size={15} />{t('動詞活用資料庫（{count} 組・由開源資料轉換）', { count: verbKarutaData.length })}</summary>
           <p className="verb-library-hint">{t('資料來源：jkindrix/japanese-language-data（CC BY-SA 4.0）。每張卡含辭書形、動詞類別、ます形／て形／た形／ない形與情境記憶句，可作為歌牌道場的練習底稿。')}</p>
           <div className="verb-library-grid">
             {verbKarutaData.slice(0, visibleVerbCount).map((verb) => (

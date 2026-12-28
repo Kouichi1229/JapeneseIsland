@@ -8,6 +8,7 @@ import { findIslandShop } from '../../data/islandShops';
 import { allGrammarItems, JLPT_TONE, LANDSCAPE_LEVELS } from '../../features/study/catalog';
 import type { IslandStudy } from '../../features/study/hooks/useIslandStudy';
 import { playUiClick } from '../../utils/soundEffects';
+import type { TranslationVars } from '../../i18n';
 import { GameIcon } from '../ui/GameIcons';
 import { GrammarLandscapeCard } from './GrammarCard';
 import KanaChart from './KanaChart';
@@ -29,7 +30,7 @@ export interface IslandLandscapeViewProps {
   purchaseCosmetic: (id: string, price: number) => boolean;
   purchaseSouvenir: (id: string, price: number) => boolean;
   addCoins: (amount: number) => void;
-  t: (key: string) => string;
+  t: (key: string, vars?: TranslationVars) => string;
 }
 
 /** 手機橫向單屏模式：字卡／測驗／小遊戲共用一個工具列與舞台。 */
@@ -96,14 +97,14 @@ export default function IslandLandscapeView({
             aria-selected={tab === 'learn'}
             className={`island-ls-tab ${tab === 'learn' ? 'active' : ''}`}
             onClick={() => { playUiClick(); setTab('learn'); setDirectoryOpen(false); }}
-          ><GameIcon name="book" size={13} /> 句型字卡 ({visible.length ? deckIndex + 1 : 0}/{visible.length})</button>
+          ><GameIcon name="book" size={13} /> {t('句型字卡 ({current}/{total})', { current: visible.length ? deckIndex + 1 : 0, total: visible.length })}</button>
           <button
             type="button"
             role="tab"
             aria-selected={tab === 'quiz'}
             className={`island-ls-tab ${tab === 'quiz' ? 'active' : ''}`}
             onClick={() => { playUiClick(); setTab('quiz'); setDirectoryOpen(false); }}
-          ><GameIcon name="pencil" size={13} /> 隨堂測驗 ({masteredCount}/{quizzes.length})</button>
+          ><GameIcon name="pencil" size={13} /> {t('隨堂測驗 ({done}/{total})', { done: masteredCount, total: quizzes.length })}</button>
           {islandId === 'verb-island' && <button type="button" role="tab" aria-selected={tab === 'secret'} className={`island-ls-tab ${tab === 'secret' ? 'active' : ''}`} onClick={() => { playUiClick(); setTab('secret'); setDirectoryOpen(false); }}><GameIcon name="sparkle" size={13} /> {t('變形秘笈')}</button>}
           {islandId === 'n1-challenge-island' && <button
             type="button"

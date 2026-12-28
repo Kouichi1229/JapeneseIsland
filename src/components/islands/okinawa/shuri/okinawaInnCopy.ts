@@ -13,6 +13,7 @@ export interface OkinawaInnCopy {
   next: string;
   finish: string;
   exitHint: string;
+  voiceCredit: string;
   dialogLabel: string;
 }
 
@@ -28,6 +29,7 @@ const ZH: OkinawaInnCopy = {
   next: '繼續',
   finish: '走出民宿',
   exitHint: '點擊屋內拉門，或按「走出民宿」回到島上',
+  voiceCredit: '語音：AivisSpeech AI 声優-金苗',
   dialogLabel: '首里古民家住宿劇情',
 };
 
@@ -43,6 +45,7 @@ const EN: OkinawaInnCopy = {
   next: 'Continue',
   finish: 'Step outside',
   exitHint: 'Click the sliding door inside, or press “Step outside” to return to the island',
+  voiceCredit: 'Voice: AivisSpeech AI · Kanae',
   dialogLabel: 'Shuri kominka inn stay story',
 };
 

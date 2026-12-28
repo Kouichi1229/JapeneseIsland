@@ -6,6 +6,7 @@ import { cultureEnGenerated } from './culture.en.generated';
 import { shopsEnGenerated } from './shops.en.generated';
 import { uiExtraEnGenerated } from './ui.extra.en.generated';
 import { uiReviewedEn } from './ui.reviewed.en';
+import { quizInstructionEn } from './quizInstruction.en';
 
 /**
  * English dictionary.
@@ -973,6 +974,11 @@ for (const [key, value] of Object.entries(contentEn)) {
 // Reviewed entries for strings that the draft missed, including the
 // `{placeholder}` patterns used by the legacy DOM bridge for dynamic text.
 for (const [key, value] of Object.entries(uiReviewedEn)) {
+  if (!(key in en)) en[key] = value;
+}
+
+// Reviewed English quiz instructions keyed by their Chinese source stem.
+for (const [key, value] of Object.entries(quizInstructionEn)) {
   if (!(key in en)) en[key] = value;
 }
 
