@@ -39,6 +39,7 @@ import {
   type OkinawaSceneMapId,
 } from '../../../features/okinawa/engine/okinawaSceneMaps';
 import { getOkinawaCopy } from './okinawaCopy';
+import { getOkinawaInnCopy } from './shuri/okinawaInnCopy';
 import IslandCanvas from '../../world/shared/IslandCanvas';
 
 function seededRandom(seed: number) {
@@ -51,6 +52,9 @@ function seededRandom(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+/** 乘車演出時窗外的首里街景只是佈景，拉門不開放進入民宿。 */
+const noopInnEnter = () => {};
 
 const NPC_OVERRIDES: Record<string, Partial<CharacterAppearance>> = {
   customs: { outfit: 'indigo-haori', headwear: 'straw-hat', hairStyle: 'parted', hairColor: 'charcoal', mouthStyle: 4 },
@@ -139,6 +143,7 @@ export default function OkinawaStreetScene({
   mapId,
   dialogueFocusId,
   bench,
+  onEnterInn,
   paused = false,
 }: {
   appearance: CharacterAppearance;
@@ -176,6 +181,8 @@ export default function OkinawaStreetScene({
   dialogueFocusId: string | null;
   /** 長椅坐下狀態：靠近提示、點擊長椅與起身。 */
   bench: OkinawaBenchController;
+  /** 點擊首里古民家的格柵拉門：切換到屋內住宿劇情場景。 */
+  onEnterInn: () => void;
   /** 獎勵彈窗開啟時凍結街景迴圈，避免同頁第二顆 Canvas 一起燒 GPU。 */
   paused?: boolean;
 }) {
@@ -237,6 +244,17 @@ export default function OkinawaStreetScene({
           mapId={mapId}
           shuttleRide={shuttleRide}
           onSelectShuttleBus={onSelectShuttleBus}
+        />;
+      }
+      if (zoneId === 'shuri-street') {
+        const innCopy = getOkinawaInnCopy(locale);
+        return <ShuriStreetZone
+          key={zoneId}
+          innEntrance={{
+            label: innCopy.doorPrompt,
+            hint: innCopy.doorHint,
+            onEnter: rideScenery ? noopInnEnter : onEnterInn,
+          }}
         />;
       }
       const Zone = ZONE_COMPONENTS[zoneId];

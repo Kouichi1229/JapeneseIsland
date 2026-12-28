@@ -7,8 +7,11 @@
  * 以及敞開的深色木緣側與榻榻米室內。建築正面朝向 +z 的庭院，
  * 木匾懸在屋簷下；緣側座位由 `data/okinawa/shuriMinshuku.ts` 註冊為可坐互動點。
  */
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
 import { PalmTree, Shisa } from '../../okinawaModels';
+import ClampedHtml from '../../../../world/ClampedHtml';
 import { OKINAWA_MATS as M } from '../okinawaPalette';
 import { Billboard } from '../okinawaBillboard';
 import {
@@ -17,6 +20,8 @@ import {
   SHURI_MINSHUKU_GARDEN,
 } from '../../../../../data/okinawa/shuriMinshuku';
 import { createHipRoofGeometry, SHURI_ROOF_TILE_LINES } from './shuriHipRoof';
+import { isNearOkinawaInnDoor } from '../../../../../features/okinawa/engine/okinawaInnStay';
+import { OKINAWA_PLAYER_TRACKER } from '../../okinawaPlayerTracker';
 
 const POSTS = [-4.2, -2.1, 2.1, 4.2];
 
@@ -123,7 +128,100 @@ function FrontFacade({ width, height, frontZ }: { width: number; height: number;
   </group>;
 }
 
-export function ShuriMinshukuKominka() {
+/**
+ * 正面的格柵拉門：點擊後兩扇門輕輕滑開，再切換進屋內場景。
+ * 門扇滑動由 useFrame 插值，不新增任何材質或貼圖。
+ */
+function InnEntrance({
+  label,
+  hint,
+  onEnter,
+}: {
+  label: string;
+  hint: string;
+  onEnter: () => void;
+}) {
+  const leftPanel = useRef<THREE.Mesh>(null);
+  const rightPanel = useRef<THREE.Mesh>(null);
+  const opening = useRef(false);
+  const nearRef = useRef(false);
+  const [near, setNear] = useState(false);
+  const [hinted, setHinted] = useState(false);
+
+  useFrame((_, delta) => {
+    // 只有走到門前才亮出「入住」氣泡，遠看不會滿天飛字。
+    const isNear = isNearOkinawaInnDoor(OKINAWA_PLAYER_TRACKER.x, OKINAWA_PLAYER_TRACKER.z);
+    if (isNear !== nearRef.current) {
+      nearRef.current = isNear;
+      setNear(isNear);
+    }
+    if (!opening.current) return;
+    const step = Math.min(1, delta * 6);
+    if (leftPanel.current) leftPanel.current.position.x = THREE.MathUtils.lerp(leftPanel.current.position.x, -1.62, step);
+    if (rightPanel.current) rightPanel.current.position.x = THREE.MathUtils.lerp(rightPanel.current.position.x, 1.62, step);
+  });
+
+  const openAndEnter = (event: { stopPropagation: () => void }) => {
+    event.stopPropagation();
+    if (opening.current || !nearRef.current) return;
+    opening.current = true;
+    setHinted(true);
+    window.setTimeout(onEnter, 420);
+  };
+
+  return <group position={[1.3, 0, SHURI_MINSHUKU.bodyDepth / 2 - 0.04]}>
+    <mesh position={[0, 1.22, -0.02]} material={M.woodDark} castShadow>
+      <boxGeometry args={[2.46, 1.62, 0.06]} />
+    </mesh>
+    <mesh position={[0, 1.22, 0.02]}>
+      <boxGeometry args={[2.26, 1.46, 0.04]} />
+      <meshStandardMaterial color="#ffe6b8" emissive="#ffc46b" emissiveIntensity={hinted ? 0.95 : 0.5} roughness={0.82} />
+    </mesh>
+    {[
+      { ref: leftPanel, x: -0.56 },
+      { ref: rightPanel, x: 0.56 },
+    ].map(({ ref, x }, index) => <mesh
+      key={`inn-door-panel-${index}`}
+      ref={ref}
+      position={[x, 1.22, 0.09]}
+      onClick={openAndEnter}
+      onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
+      onPointerOut={() => { document.body.style.cursor = 'auto'; }}
+      castShadow
+    >
+      <boxGeometry args={[1.12, 1.44, 0.045]} />
+      <meshStandardMaterial color="#f7eed4" emissive="#ffe2a6" emissiveIntensity={0.16} roughness={0.86} />
+      {[-0.34, 0, 0.34].map((bar) => <mesh key={`door-v-${bar}`} position={[bar, 0, 0.03]} material={M.wood}>
+        <boxGeometry args={[0.045, 1.44, 0.02]} />
+      </mesh>)}
+      {[-0.4, 0, 0.4].map((bar) => <mesh key={`door-h-${bar}`} position={[0, bar, 0.03]} material={M.wood}>
+        <boxGeometry args={[1.12, 0.04, 0.02]} />
+      </mesh>)}
+    </mesh>)}
+    {/* 門楣木框與藏青色暖簾 */}
+    <mesh position={[0, 2.06, 0.14]} material={M.wood} castShadow>
+      <boxGeometry args={[2.66, 0.14, 0.16]} />
+    </mesh>
+    {[-0.62, 0.62].map((x) => <mesh key={`noren-${x}`} position={[x, 1.78, 0.17]} material={M.clothBlue}>
+      <boxGeometry args={[1.12, 0.48, 0.03]} />
+    </mesh>)}
+    <mesh position={[0, 1.82, 0.17]} material={M.white}>
+      <boxGeometry args={[0.16, 0.4, 0.032]} />
+    </mesh>
+    {near && <ClampedHtml position={[0, 2.62, 0.3]} distanceFactor={10} minScale={0.58} maxScale={1}>
+      <div className="okinawa-inn-door-hint">
+        <strong>{label}</strong>
+        <span>{hint}</span>
+      </div>
+    </ClampedHtml>}
+  </group>;
+}
+
+export function ShuriMinshukuKominka({
+  innEntrance,
+}: {
+  innEntrance?: { label: string; hint: string; onEnter: () => void };
+} = {}) {
   const m = SHURI_MINSHUKU;
   const roof = useMemo(() => createHipRoofGeometry(
     m.bodyWidth + m.roofOverhang * 2,
@@ -150,6 +248,7 @@ export function ShuriMinshukuKominka() {
     </mesh>
     {/* 明亮和風正面：淺米白漆喰牆＋暖原木格柵拉門，取代整排深褐色封死木板牆 */}
     <FrontFacade width={m.bodyWidth} height={m.bodyHeight} frontZ={m.bodyDepth / 2 - 0.18} />
+    {innEntrance && <InnEntrance label={innEntrance.label} hint={innEntrance.hint} onEnter={innEntrance.onEnter} />}
     <TatamiFloor width={m.bodyWidth - 0.4} depth={m.bodyDepth - 0.9} />
     <ShojiBackWall width={m.bodyWidth - 0.6} height={m.bodyHeight - 0.3} />
 

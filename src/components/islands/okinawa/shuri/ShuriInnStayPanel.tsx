@@ -1,0 +1,126 @@
+'use client';
+
+import type { ActiveLocale } from '../../../../i18n/types';
+import type { OkinawaInnStayController } from '../../../../features/okinawa/hooks/useOkinawaInnStay';
+import {
+  OKINAWA_INN_HOSTESS,
+  OKINAWA_INN_STAY_ACTS,
+  okinawaInnAct,
+} from '../../../../data/okinawa/shuriInnStay';
+import { getOkinawaInnCopy } from './okinawaInnCopy';
+
+function NextIcon({ size = 14 }: { size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>;
+}
+
+function CloseIcon({ size = 14 }: { size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+  </svg>;
+}
+
+/**
+ * 住宿劇情對話卡：固定在畫面下方，桌機與手機都只佔一屏、不產生捲軸。
+ * 內容依幕次切換：迎賓二選一 → 送餐學習卡 → 清晨道別紀念獎勵。
+ */
+export default function ShuriInnStayPanel({
+  locale,
+  inn,
+  onExit,
+}: {
+  locale: ActiveLocale;
+  inn: OkinawaInnStayController;
+  onExit: () => void;
+}) {
+  const copy = getOkinawaInnCopy(locale);
+  const act = okinawaInnAct(inn.actId);
+  const actIndex = OKINAWA_INN_STAY_ACTS.findIndex((entry) => entry.id === act.id) + 1;
+  const reply = inn.replyId ? act.replies?.find((entry) => entry.id === inn.replyId) ?? null : null;
+
+  return <div className="okinawa-inn-dock">
+    <div className="okinawa-inn-card" role="dialog" aria-label={copy.dialogLabel}>
+      <header className="okinawa-inn-head">
+        <span className="okinawa-inn-act">{copy.actLabel(actIndex, OKINAWA_INN_STAY_ACTS.length)}</span>
+        <div className="okinawa-inn-who">
+          <p className="font-jp" lang="ja">{OKINAWA_INN_HOSTESS.nameJa}</p>
+          <p>{locale === 'en' ? OKINAWA_INN_HOSTESS.roleEn : OKINAWA_INN_HOSTESS.roleZh}</p>
+        </div>
+        <button type="button" className="okinawa-icon-btn" onClick={onExit} aria-label={copy.finish}>
+          <CloseIcon />
+        </button>
+      </header>
+
+      <p className="okinawa-inn-title font-jp" lang="ja">{act.title.ja}
+        <span className="okinawa-inn-title-trans">・{locale === 'en' ? act.title.en : act.title.zh}</span>
+      </p>
+
+      <div className="okinawa-inn-script">
+        {act.lines.map((line) => <div key={line.ja} className="okinawa-inn-line">
+          <p className="font-jp" lang="ja">{line.ja}</p>
+          <p className="okinawa-inn-trans">{locale === 'en' ? line.en : line.zh}</p>
+        </div>)}
+      </div>
+
+      {act.replies && !reply && <div className="okinawa-inn-choices">
+        <p className="okinawa-inn-hint">{copy.chooseHint}</p>
+        {act.replies.map((choice) => <button
+          key={choice.id}
+          type="button"
+          className="okinawa-inn-choice"
+          onClick={() => inn.reply(choice.id)}
+        >
+          <span className="font-jp" lang="ja">{choice.label.ja}</span>
+          <span className="okinawa-inn-choice-trans">{locale === 'en' ? choice.label.en : choice.label.zh}</span>
+        </button>)}
+      </div>}
+
+      {reply && <div className="okinawa-inn-reply">
+        <p className="okinawa-inn-badge">{copy.replyLabel}</p>
+        <p className="font-jp" lang="ja">{reply.reply.ja}</p>
+        <p className="okinawa-inn-trans">{locale === 'en' ? reply.reply.en : reply.reply.zh}</p>
+      </div>}
+
+      {act.learning && <div className="okinawa-inn-note">
+        <p className="okinawa-inn-badge">{copy.learningTitle}</p>
+        <p className="okinawa-inn-note-body">{locale === 'en' ? act.learning.body.en : act.learning.body.zh}</p>
+        <ul className="okinawa-inn-terms">
+          {act.learning.terms.map((term) => <li key={term.term}>
+            <span className="font-jp" lang="ja">{term.term}</span>
+            <span>{locale === 'en' ? term.note.en : term.note.zh}</span>
+          </li>)}
+        </ul>
+      </div>}
+
+      {act.reward && <div className="okinawa-inn-reward">
+        <p className="okinawa-inn-badge">{copy.rewardTitle}</p>
+        <p className="okinawa-inn-reward-name">
+          <span className="font-jp" lang="ja">{act.reward.nameJa}</span>
+          <span>{locale === 'en' ? act.reward.nameEn : act.reward.nameZh}</span>
+        </p>
+        <p className="okinawa-inn-recovered">
+          <span>{copy.recoveredLabel}</span>
+          <span>{locale === 'en' ? act.reward.recovered.en : act.reward.recovered.zh}</span>
+        </p>
+        <p className="okinawa-inn-note-line">{locale === 'en' ? act.reward.note.en : act.reward.note.zh}</p>
+      </div>}
+
+      <footer className="okinawa-inn-foot">
+        <p className="okinawa-inn-exit-hint">{copy.exitHint}</p>
+        {inn.actId === 'farewell'
+          ? <button type="button" className="okinawa-primary okinawa-inn-next" onClick={onExit}>
+            {copy.finish} <NextIcon />
+          </button>
+          : <button
+            type="button"
+            className="okinawa-primary okinawa-inn-next"
+            onClick={inn.advance}
+            disabled={!inn.canAdvance}
+          >
+            {copy.next} <NextIcon />
+          </button>}
+      </footer>
+    </div>
+  </div>;
+}
