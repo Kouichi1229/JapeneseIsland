@@ -38,6 +38,7 @@ import type { OkinawaTeleportRequest } from './okinawaPlayerRig';
 import {
   OKINAWA_INITIAL_SCENE_MAP,
   okinawaSceneMapSpawn,
+  okinawaSceneShuttleAvailable,
   sceneMapForLevel,
   sceneMapForStation,
   sceneMapStation,
@@ -215,6 +216,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   const activeNextLevel = activeLevel
     ? OKINAWA_LEVELS.find((level) => level.order === activeLevel.order + 1 && level.implemented) ?? null
     : null;
+  const shuttleStation = sceneMapStation(mapId);
   const mapEntry = OKINAWA_RADAR_MAP_ENTRIES.find((entry) => entry.mapId === mapId);
   const mapName = mapEntry ? (locale === 'en' ? mapEntry.titleEn : mapEntry.titleZh) : mapId;
   const dialogueFocusId = activeCasualId ?? activeLevelId ?? null;
@@ -351,7 +353,8 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
 
     <SenagaShuttleBusFeature locale={locale} mapId={mapId} coins={progress.coins} spendCoins={spendCoins}
       tracker={OKINAWA_PLAYER_TRACKER} openSignal={shuttleBusOpenSignal}
-      hidden={Boolean(activeLevel || activeCasual || rail.ride || shuttle.travel)}
+      hidden={Boolean(activeLevel || activeCasual || rail.ride || shuttle.travel)
+        || Boolean(shuttleStation && !okinawaSceneShuttleAvailable(shuttleStation.id))}
       onRideChange={setShuttleBusRide} onArrive={handleShuttleArrive}
       onTicketPaid={setFreePassNotice} />
 

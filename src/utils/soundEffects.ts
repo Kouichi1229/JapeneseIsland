@@ -202,6 +202,12 @@ export function playSuzuBell() {
   playRecordedClip(SHRINE_RECORDINGS.bell, 0.9);
 }
 
+/** 神社抽籤：播放 public/audio/shrine/shrine-omikuji.mp3 的籤筒搖動聲。 */
+export function playOmikujiRattle() {
+  if (!isSoundEnabled()) return;
+  playRecordedClip(SHRINE_RECORDINGS.omikuji, 0.9);
+}
+
 /** 按鈕點擊／分頁切換：極輕柔的木質按鍵聲 */
 export function playUiClick() {
   if (!isSoundEnabled()) return;

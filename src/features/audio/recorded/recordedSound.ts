@@ -5,6 +5,7 @@ export const SHRINE_RECORDINGS = {
   coin: '/audio/shrine/shrine-coin.mp3',
   bell: '/audio/shrine/shrine-bell.mp3',
   clap: '/audio/shrine/shrine-clap.mp3',
+  omikuji: '/audio/shrine/shrine-omikuji.mp3',
 } as const;
 
 const elements = new Map<string, HTMLAudioElement>();
@@ -25,7 +26,7 @@ function getElement(src: string): HTMLAudioElement | null {
   return audio;
 }
 
-/** 在神社頁面掛載時預載三段真實錄音；不阻塞首次互動。 */
+/** 在神社頁面掛載時預載四段真實錄音；不阻塞首次互動。 */
 export function primeShrineRecordings() {
   if (typeof window === 'undefined') return;
   Object.values(SHRINE_RECORDINGS).forEach((src) => getElement(src));
