@@ -4,6 +4,7 @@ import { useState, type KeyboardEvent } from 'react';
 import type { QuizItem } from '../../types';
 import { GameIcon } from '../ui/GameIcons';
 import { matchesFillAnswer } from '../../features/quiz/engine/answerEvaluator';
+import { useI18nOrDefault } from '../../i18n';
 
 export default function FillInQuiz({
   quiz,
@@ -16,6 +17,7 @@ export default function FillInQuiz({
   showFeedback?: boolean;
   disabled?: boolean;
 }) {
+  const { t } = useI18nOrDefault();
   const [value, setValue] = useState('');
   const [result, setResult] = useState<boolean | null>(null);
 
@@ -31,7 +33,7 @@ export default function FillInQuiz({
       <input
         className="fillin-input"
         aria-label="填空答案"
-        placeholder="請輸入日文（平／片假名皆可）..."
+        placeholder={t('請輸入日文（平／片假名皆可）...')}
         value={value}
         disabled={disabled}
         autoComplete="off"
@@ -41,7 +43,7 @@ export default function FillInQuiz({
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => e.key === 'Enter' && submit()}
       />
-      <button type="button" className="fillin-submit" onClick={submit} disabled={disabled}>送出答案</button>
+      <button type="button" className="fillin-submit" onClick={submit} disabled={disabled}>{t('送出答案')}</button>
     </div>
     {showFeedback && result !== null && (
       <div role="status" className={`quiz-feedback ${result ? 'correct' : 'incorrect'}`}>

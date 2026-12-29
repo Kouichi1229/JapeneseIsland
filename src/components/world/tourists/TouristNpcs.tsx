@@ -139,12 +139,10 @@ function TouristNpc({
       <boxGeometry args={[0.16, 0.11, 0.08]} /><meshStandardMaterial color="#2f3439" roughness={0.5} />
     </mesh>
     {bubble && <NpcSpeechBubble tone="tourist" distanceFactor={12} lang={locale}>
-      {locale === 'en'
-        ? <p lang="en" className="text-[13px] leading-snug">{bubble.en}</p>
-        : <>
-          <p lang="ja" className="font-jp text-[13px] leading-snug">{bubble.ja}</p>
-          <p className="mt-0.5 text-[12px] leading-snug opacity-85">{touristLineText(bubble, locale)}</p>
-        </>}
+      <p lang="ja" className="font-jp text-[13px] leading-snug">{bubble.ja}</p>
+      <p lang={locale === 'en' ? 'en' : undefined} className="mt-0.5 text-[12px] leading-snug opacity-85">
+        {locale === 'en' ? bubble.en : touristLineText(bubble, locale)}
+      </p>
     </NpcSpeechBubble>}
   </group>;
 }

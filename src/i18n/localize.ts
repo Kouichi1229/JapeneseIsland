@@ -97,3 +97,19 @@ export function localizeGrammar(grammar: GrammarItem, locale: ActiveLocale): Gra
 export function localizeGrammars(grammars: GrammarItem[], locale: ActiveLocale): GrammarItem[] {
   return locale === 'en' ? grammars.map((grammar) => localizeGrammar(grammar, locale)) : grammars;
 }
+
+/** Kana-island comparison rows are category names, not patterns to keep in Japanese. */
+const KANA_CATEGORY_EN: Record<string, string> = {
+  'あ行・か行': 'A-row & ka-row',
+  '濁音・半濁音': 'Voiced & semi-voiced sounds',
+  '拗音': 'Contracted sounds (yōon)',
+  '長音': 'Long vowels',
+  '促音': 'Geminate consonants',
+  '片假名外來語': 'Katakana loanwords',
+  '送り仮名': 'Okurigana',
+  '振り仮名': 'Furigana',
+};
+
+export function localizeKanaCategory(pattern: string, locale: ActiveLocale): string {
+  return locale === 'en' ? KANA_CATEGORY_EN[pattern] ?? pattern : pattern;
+}

@@ -3,6 +3,8 @@
 import { useMemo, useRef, useState } from 'react';
 import type { GrammarItem, JLPTLevel } from '../../types';
 import { GameIcon, type GameIconName } from '../ui/GameIcons';
+import { localizeKanaCategory } from '../../i18n/localize';
+import { useI18nOrDefault } from '../../i18n';
 
 const LEVEL_ORDER: Record<JLPTLevel, number> = { 'pre-jlpt': 0, N5: 1, N4: 2, N3: 3, N2: 4, N1: 5 };
 const levelTone: Record<string, string> = { 'pre-jlpt': 'pre', N5: 'n5', N4: 'n4', N3: 'n3', N2: 'n2', N1: 'n1' };
@@ -31,6 +33,7 @@ function resolveTone(tags: string[]): ToneKey {
 }
 
 export default function ComparisonTable({ grammars }: { grammars: GrammarItem[] }) {
+  const { locale } = useI18nOrDefault();
   const sorted = useMemo(
     () => grammars
       .map((grammar, index) => ({ grammar, index }))
@@ -137,6 +140,8 @@ export default function ComparisonTable({ grammars }: { grammars: GrammarItem[] 
         <thead><tr><th>句型</th><th>級別</th><th>語氣標籤</th><th>差異重點</th></tr></thead>
         <tbody>{sorted.map((grammar, index) => {
           const isActive = index === activeIndex;
+          const label = localizeKanaCategory(grammar.pattern, locale);
+          const translated = label !== grammar.pattern;
           return <tr
             key={grammar.id}
             ref={(element) => { rowRefs.current[grammar.id] = element; }}
@@ -151,7 +156,7 @@ export default function ComparisonTable({ grammars }: { grammars: GrammarItem[] 
             tabIndex={0}
             aria-current={isActive ? 'true' : undefined}
           >
-            <td><a href={`#${grammar.id}`} lang="ja" className="font-jp">{grammar.pattern}</a></td>
+            <td><a href={`#${grammar.id}`} lang={translated ? 'en' : 'ja'} className={translated ? '' : 'font-jp'}>{label}</a></td>
             <td><span className={`jlpt-badge jlpt-${levelTone[grammar.jlptLevel]}`}>{grammar.jlptLevel}</span></td>
             <td>{grammar.nuanceTags.map((tag) => <span className="nuance-chip" key={tag}>{tag}</span>)}</td>
             <td>{grammar.comparisonNote}</td>
