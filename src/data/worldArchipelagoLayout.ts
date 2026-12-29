@@ -67,5 +67,6 @@ export const COMING_SOON_ISLAND_IDS: readonly string[] = ['love-island', 'vocab-
 /** 未來擴充水域：目前刻意留空，不放置島嶼。 */
 export const WORLD_FUTURE_EXPANSION_SLOTS = {
   rightLower: [140, 0, -77],
-  leftOuter: [-140, 0, 0],
+  /** 運河島在 -118，這格再往左退一格，維持 30 以上的淨空航道。 */
+  leftOuter: [-160, 0, 0],
 } as const satisfies Record<string, WorldIslandPosition>;

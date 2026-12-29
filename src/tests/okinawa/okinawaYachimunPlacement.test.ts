@@ -6,6 +6,8 @@ import {
   SHURI_YACHIMUN_WORKSHOP,
 } from '@/data/okinawa/worldProps';
 import { SHURI_MINSHUKU, SHURI_MINSHUKU_OBSTACLE } from '@/data/okinawa/shuriMinshuku';
+import { SHURI_CASTLE } from '@/data/okinawa/shuriCastle';
+import { KOKUSAI_SHOP_BOXES } from '@/data/okinawa/kokusaiDori';
 import { OKINAWA_RAIL_STATIONS } from '@/data/okinawa/railStations';
 import { OKINAWA_RAIL_PATH } from '@/features/okinawa/engine/okinawaYuiRailPath';
 import {
@@ -18,7 +20,7 @@ import {
   okinawaSceneHeightAt,
 } from '@/features/okinawa/engine/okinawaSceneMaps';
 import { isOkinawaWalkable } from '@/features/okinawa/engine/okinawaWalkSurface';
-import { OKINAWA_SHURI_HILL } from '@/features/okinawa/engine/okinawaWorldLayout';
+import { nearestOkinawaZone } from '@/features/okinawa/engine/okinawaWorldLayout';
 import { OKINAWA_CASUAL_NPCS } from '@/data/okinawa/travelCasualChats';
 import { meadowScatterPositions } from '@/features/okinawa/engine/okinawaGroundBlend';
 import { distanceToSenagaCoastBoardwalk, SENAGA_COAST_BOARDWALK_SAMPLES } from '@/features/okinawa/engine/okinawaSenagaBoardwalk';
@@ -43,6 +45,13 @@ function distanceToBox(
   return Math.hypot(dx, dz);
 }
 
+function overlaps(
+  a: { minX: number; maxX: number; minZ: number; maxZ: number },
+  b: { minX: number; maxX: number; minZ: number; maxZ: number },
+) {
+  return !(a.maxX < b.minX || a.minX > b.maxX || a.maxZ < b.minZ || a.minZ > b.maxZ);
+}
+
 /** 整條ゆいレール走廊（軌道＋三座月台＋階梯口）的取樣點。 */
 function railCorridor(): { x: number; z: number }[] {
   const points: { x: number; z: number }[] = OKINAWA_RAIL_PATH.map(({ x, z }) => ({ x, z }));
@@ -58,7 +67,14 @@ function railCorridor(): { x: number; z: number }[] {
   return points;
 }
 
-describe('やちむん工坊：民宿與首里站之間的開闊草地、面海、師父貼齊木地板', () => {
+/** 守禮門門柱與「首里城公園」立牌的碰撞外框。 */
+const GATE_AND_SIGN_BOXES = [
+  { id: 'gate-west', minX: 10.0, maxX: 10.4, minZ: SHURI_CASTLE.gate.z - 0.2, maxZ: SHURI_CASTLE.gate.z + 0.2 },
+  { id: 'gate-east', minX: 13.6, maxX: 14.0, minZ: SHURI_CASTLE.gate.z - 0.2, maxZ: SHURI_CASTLE.gate.z + 0.2 },
+  { id: 'shuri-park-sign', minX: 11.0, maxX: 13.0, minZ: -0.2, maxZ: 1.8 },
+];
+
+describe('やちむん工坊：搬到首里駅高架軌道後方的開闊空地', () => {
   const workshop = SHURI_YACHIMUN_WORKSHOP;
   const { centerX, centerZ, width, depth } = workshop.local;
   const station = OKINAWA_RAIL_STATIONS.find((entry) => entry.id === 'shuri')!;
@@ -75,58 +91,83 @@ describe('やちむん工坊：民宿與首里站之間的開闊草地、面海�
     world(-1.35, 3.05),
     world(1.65, 3.05),
   ];
-  const shedMaxX = Math.max(...corners.map((point) => point.x));
-  const shedMinZ = Math.min(...corners.map((point) => point.z));
-  const shedFrontZ = Math.max(...corners.map((point) => point.z));
+  const workshopBox = {
+    minX: Math.min(...corners.map((point) => point.x)),
+    maxX: Math.max(...corners.map((point) => point.x)),
+    minZ: Math.min(...corners.map((point) => point.z)),
+    maxZ: Math.max(...corners.map((point) => point.z)),
+  };
 
-  it('搬到民宿與首里站之間的開闊草地中央，整座外框都在平地', () => {
-    assert.equal(workshop.rotation, 0);
+  it('與古民家民宿「美ら島の宿」中心距離 >= 18m，包圍盒完全分開', () => {
+    const distance = Math.hypot(workshop.origin.x - SHURI_MINSHUKU.x, workshop.origin.z - SHURI_MINSHUKU.z);
+    assert.ok(distance >= 18, `工坊離民宿只有 ${distance.toFixed(2)}m`);
+    assert.equal(overlaps(workshopBox, SHURI_MINSHUKU_OBSTACLE), false, '工坊外框壓進民宿');
+    assert.ok(distanceToBox(workshop.origin.x, workshop.origin.z, SHURI_MINSHUKU_OBSTACLE) >= 12);
+    for (const point of corners) {
+      assert.ok(distanceToBox(point.x, point.z, SHURI_MINSHUKU_OBSTACLE) >= 8, '工坊一角貼近民宿');
+    }
+  });
+
+  it('整組搬到位於輕軌高架軌道後方（月台另一側）的空地中央', () => {
+    const frame = railStationFrame('shuri');
+    const local = {
+      u: (workshop.origin.x - frame.x) * Math.sin(frame.heading) + (workshop.origin.z - frame.z) * Math.cos(frame.heading),
+      v: (workshop.origin.x - frame.x) * frame.normalX + (workshop.origin.z - frame.z) * frame.normalZ,
+    };
+    assert.ok(local.v <= -3.5, `工坊在月台同一側（v=${local.v.toFixed(2)}）`);
     assert.equal(SHURI_STREET_PROPS.tsuboya.x, workshop.origin.x);
     assert.equal(SHURI_STREET_PROPS.tsuboya.z, workshop.origin.z);
-    assert.ok(workshop.origin.x > station.stop.x && workshop.origin.x < SHURI_MINSHUKU.x, '工坊不在民宿與車站之間');
-    assert.ok(workshop.origin.z > station.stop.z && workshop.origin.z < SHURI_MINSHUKU.z, '工坊不在民宿與車站之間');
+    assert.ok(Math.hypot(workshop.origin.x - station.stop.x, workshop.origin.z - station.stop.z) >= 10);
+  });
+
+  it('與輕軌軌道／月台保留 5m ~ 14m 的淨空，外框不穿模', () => {
+    const corridor = railCorridor();
+    const centerDistance = Math.min(...corridor.map((point) => (
+      Math.hypot(point.x - workshop.origin.x, point.z - workshop.origin.z)
+    )));
+    assert.ok(centerDistance >= 5, `工坊離軌道只有 ${centerDistance.toFixed(2)}m`);
+    assert.ok(centerDistance <= 14, `工坊離軌道 ${centerDistance.toFixed(2)}m，已經離開車站後方的空地`);
+    let nearestFootprint = Infinity;
+    for (const point of corners) {
+      nearestFootprint = Math.min(nearestFootprint, ...corridor.map((rail) => Math.hypot(point.x - rail.x, point.z - rail.z)));
+    }
+    assert.ok(nearestFootprint >= 5, `工坊外框離軌道/月台只有 ${nearestFootprint.toFixed(2)}m`);
+  });
+
+  it('整座外框都在平地、可走，也不壓進守禮門或「首里城公園」立牌', () => {
     for (const corner of corners) {
       assert.equal(okinawaSceneHeightAt('shuri-oldtown', corner.x, corner.z), 0, '工坊有一角浮空或陷進坡面');
       assert.equal(isOkinawaWalkable(corner.x, corner.z), true);
       assert.equal(isOkinawaSceneBlocked('shuri-oldtown', corner.x, corner.z), false);
     }
-    assert.ok(shedMinZ > OKINAWA_SHURI_HILL.rampUpStartZ + 0.8, '工坊壓到首里丘陵的坡腳');
-    const gapToMinshuku = distanceToBox(workshop.origin.x, workshop.origin.z, SHURI_MINSHUKU_OBSTACLE);
-    assert.ok(gapToMinshuku >= 0.6, '工坊貼在民宿牆面上，沒有留出草地');
-    assert.ok(gapToMinshuku <= 3, '工坊離民宿太遠，不在兩棟建築之間的草地上');
-    assert.ok(shedMaxX < SHURI_MINSHUKU_OBSTACLE.minX, '工坊外框壓進民宿碰撞箱');
-  });
-
-  it('與ゆいレール保持至少一個建築寬度', () => {
-    const buildingWidth = width * workshop.scale;
-    let nearest = Infinity;
-    for (const point of railCorridor()) {
-      nearest = Math.min(nearest, Math.hypot(point.x - workshop.origin.x, point.z - workshop.origin.z));
+    for (const box of GATE_AND_SIGN_BOXES) {
+      assert.equal(overlaps(workshopBox, box), false, `工坊壓進 ${box.id}`);
     }
-    assert.ok(nearest >= buildingWidth, `工坊距離軌道只有 ${nearest.toFixed(2)}m`);
-
-    const gapToRail = nearest;
-    const gapToMinshuku = distanceToBox(workshop.origin.x, workshop.origin.z, SHURI_MINSHUKU_OBSTACLE);
-    assert.ok(Math.abs(gapToRail - gapToMinshuku) <= 2.2, '工坊沒有落草地中央，偏靠其中一側');
   });
 
-  it('正面朝 +z 的外海，門口前方是沒有障礙的平地草地', () => {
-    // 工坊正面（門柱石獅子與拉坯工坊）朝 +z，走過去就是南側的開闊草地與海岸。
+  it('外框完全避開国際通り兩側店家的碰撞箱，不會嵌進店面', () => {
+    for (const shop of KOKUSAI_SHOP_BOXES) {
+      assert.equal(overlaps(workshopBox, shop), false, `工坊壓進 ${shop.id}`);
+      for (const point of corners) {
+        assert.ok(distanceToBox(point.x, point.z, shop) >= 0.3, `工坊一角貼在 ${shop.id} 牆上`);
+      }
+    }
+  });
+
+  it('正面朝外海（-z）：門口前方是沒有障礙的平地草地', () => {
+    const frontZ = workshopBox.minZ;
     for (let dz = 0.4; dz <= 3; dz += 0.2) {
-      for (let dx = -1.2; dx <= 1.2; dx += 0.2) {
+      for (let dx = -1.0; dx <= 1.0; dx += 0.2) {
         const x = workshop.origin.x + dx;
-        const z = shedFrontZ + dz;
+        const z = frontZ - dz;
         assert.equal(isOkinawaWalkable(x, z), true, `工坊正前方 z=${z.toFixed(2)} 走出島外`);
         assert.equal(okinawaSceneHeightAt('shuri-oldtown', x, z), 0, '工坊門口前方不是平地');
         assert.equal(isOkinawaSceneBlocked('shuri-oldtown', x, z), false, '工坊門口被建築擋住');
       }
     }
-    let coastZ = shedFrontZ;
-    while (coastZ < 30 && isOkinawaWalkable(workshop.origin.x, coastZ)) coastZ += 0.1;
-    assert.ok(coastZ - shedFrontZ >= 10, '工坊正前方沒有足夠的草地面向海岸');
   });
 
-  it('師父站在木地板上，腳底與板面齊平，不陷不浮', () => {
+  it('師父站在木地板上，腳底與板面齊平，且仍歸在首里觀光區', () => {
     assert.equal(workshop.deck.topY, workshop.deck.topLocalY * workshop.scale);
     assert.ok(workshop.deck.topY > 0.1, '木地板高度不合理');
     assert.equal(okinawaSceneHeightAt('shuri-oldtown', workshop.masterStand.x, workshop.masterStand.z), 0);
@@ -135,6 +176,8 @@ describe('やちむん工坊：民宿與首里站之間的開闊草地、面海�
     assert.ok(potter);
     assert.deepEqual(potter.position, [workshop.masterStand.x, workshop.masterStand.z]);
     assert.equal(potter.standY, workshop.deck.topY);
+    assert.equal(nearestOkinawaZone(workshop.origin.x, workshop.origin.z).id, 'shuri-street');
+    assert.equal(nearestOkinawaZone(potter.position[0], potter.position[1]).id, 'shuri-street');
 
     const workshopSource = stripComments(read('src/components/world/scenes/okinawa/landmarks/tsuboya.tsx'));
     assert.match(workshopSource, /deck\.topLocalY - deck\.thickness \/ 2/, '木地板沒有依板面高度組裝');
@@ -161,14 +204,14 @@ describe('やちむん工坊：民宿與首里站之間的開闊草地、面海�
     assert.ok(Math.abs(wheelZ) + 0.21 <= depth / 2 - 0.1);
   });
 
-  it('門口只留一塊やちむん木牌，且木牌不在民宿碰撞箱內', () => {
+  it('門口只留一塊やちむん木牌，且木牌與工坊一起離開民宿', () => {
     const signs = SHURI_STREET_PROPS.signs.filter((sign) => sign.text === 'やちむん');
     assert.equal(signs.length, 1);
     const [sign] = signs;
     const entranceDistance = Math.hypot(sign.x - workshop.entrance.x, sign.z - workshop.entrance.z);
     assert.ok(entranceDistance <= 2.0, '木牌不在工坊門口');
     assert.equal(isOkinawaSceneBlocked('shuri-oldtown', sign.x, sign.z), false);
-    assert.ok(distanceToBox(sign.x, sign.z, SHURI_MINSHUKU_OBSTACLE) > 0, '木牌壓在民宿牆上');
+    assert.ok(distanceToBox(sign.x, sign.z, SHURI_MINSHUKU_OBSTACLE) >= 10, '木牌還留在民宿旁邊');
   });
 });
 

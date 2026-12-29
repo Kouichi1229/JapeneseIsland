@@ -17,7 +17,7 @@ import { SENAGA_FOUNTAIN_STONE_BENCHES } from '../../../../../data/okinawa/stone
 import { createOkinawaTouristAppearance } from '../../../../../features/okinawa/engine/okinawaTouristAppearance';
 import { OKINAWA_MATS as M } from '../okinawaPalette';
 import { Billboard } from '../okinawaBillboard';
-import { Hibiscus, PalmTree } from '../../okinawaModels';
+import { PalmTree } from '../../okinawaModels';
 import { StoneBench } from '../okinawaStoneBench';
 import { OkinawaGreetingBubble } from '../../casual/OkinawaGreetingBubble';
 import { usePasserbyGreeting } from '../../casual/usePasserbyGreeting';
@@ -96,8 +96,8 @@ function RestIsland() {
       rotation={bench.rotation}
       width={bench.width}
     />)}
-    <Hibiscus position={[SENAGA_PLAZA_REST_ISLAND.x + 1.3, 0.03, SENAGA_PLAZA_REST_ISLAND.z - 1.1]} scale={0.5} />
-    <Hibiscus position={[SENAGA_PLAZA_REST_ISLAND.x - 1.4, 0.03, SENAGA_PLAZA_REST_ISLAND.z + 1.0]} scale={0.45} />
+    {/* 花圃外圈的石椅就在池畔，這裡不再種任何花叢：花朵只留在花圃中央的太陽花鐘上，
+        石椅前後 2.2m 內保持乾淨，坐下時不會有花叢穿過椅背。 */}
     {SENAGA_PLAZA_REST_BENCHES.map((bench) => <group key={bench.id} position={[bench.x, 0, bench.z]} rotation={[0, bench.rotation, 0]}>
       <mesh position={[0, 0.42, 0]} material={M.wood} castShadow receiveShadow><boxGeometry args={[1.3, 0.08, 0.44]} /></mesh>
       <mesh position={[0, 0.62, -0.18]} rotation={[-0.14, 0, 0]} material={M.woodLight} castShadow><boxGeometry args={[1.3, 0.34, 0.06]} /></mesh>
@@ -225,8 +225,8 @@ function SeasidePavilion() {
     {[-1, 1].map((side) => <mesh key={`pavilion-bench-${side}`} position={[0, 0.3, side * 0.68]} material={M.woodLight} castShadow receiveShadow>
       <boxGeometry args={[1.1, 0.1, 0.32]} />
     </mesh>)}
-    <Hibiscus position={[p.width / 2 - 0.25, 0.03, 0]} scale={0.55} />
-    <Hibiscus position={[-p.width / 2 + 0.25, 0.03, 0]} scale={0.5} />
+    {/* 涼亭的木桌椅就在這裡，桌椅四周不再擺任何花叢：
+        花叢會穿過長凳與桌腳，玩家坐下時整個人都埋在花葉裡。 */}
   </group>;
 }
 

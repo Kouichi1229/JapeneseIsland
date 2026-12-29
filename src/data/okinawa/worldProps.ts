@@ -68,14 +68,16 @@ const NAHA_DEPARTURE = { x: -8.6, z: 17.4 };
 const SHURI_MINSHUKU_POS = SHURI_MINSHUKU;
 
 /**
- * 壺屋やちむん工坊：首里民宿與首里站之間的開闊草地中央。
- * 工坊落在民宿西側的平地綠地正中央，正面朝 +z 外海的草坡；
- * 與軌道、首里月台保留一個建築寬度以上的淨空，也不壓到民宿與丘陵邊坡。
+ * 壺屋やちむん工坊：首里駅高架軌道後方（月台另一側）的開闊草地。
+ * 工坊落在軌道西側、国際通り連棟商家後方的海側草地，正面朝 -z（外海）；
+ * 與軌道／月台保留 5～14m 的淨空、離古民家民宿「美ら島の宿」29m，
+ * 外框也完全避開每一棟店家的碰撞箱。
+ * 舊版擠在民宿左側、壓在民宿牆邊的工坊與立牌已整組搬離。
  */
-const SHURI_TSUBOYA = { x: 8.4, z: 1.7 };
+const SHURI_TSUBOYA = { x: -11.2, z: -4.3 };
 
 /** 窯前やちむん工坊的本地尺度與世界座標；3D 場景與對話 NPC 共用同一份數字。 */
-const YACHIMUN_ROTATION = 0;
+const YACHIMUN_ROTATION = Math.PI;
 const YACHIMUN_SCALE = 0.8;
 /** 工坊木地板：踏板厚度與頂面高度（本地尺度，乘上 `YACHIMUN_SCALE` 才是世界高度）。 */
 const YACHIMUN_DECK = { thickness: 0.12, topLocalY: 0.17 } as const;
@@ -229,7 +231,7 @@ export const SHURI_STREET_PROPS = {
   hibiscus: [
     { x: 12.0, z: -11.6 },
     { x: 13.6, z: -12.2 },
-    { x: 5.2, z: -16.8 },
+    { x: 1.2, z: -12.4 },
     { x: 16.2, z: -18.6 },
     { x: 8.2, z: -18.4 },
   ] as OkinawaProp2[],
@@ -250,7 +252,7 @@ export const SENAGA_PROPS = {
   ] as OkinawaProp2[],
   hibiscus: [
     { x: -19.2, z: 10.8 },
-    { x: -8.6, z: 10.4 },
+    { x: -4.6, z: 3.4 },
     { x: -19.4, z: 5.0 },
     { x: -8.8, z: 1.0 },
   ] as OkinawaProp2[],

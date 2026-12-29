@@ -76,14 +76,17 @@ export const SENAGA_COAST_BOARDWALK_ENTRANCE = {
 /** 木棧道板面兩側不可長出花草或擺放道具的淨空帶。 */
 export const SENAGA_COAST_BOARDWALK_CLEARANCE = 1.05;
 
+/** 花草與草叢要再退開的距離：板面半寬＋1.2m 以上，木板表面與邊緣 100% 乾淨。 */
+export const SENAGA_COAST_BOARDWALK_PLANT_CLEARANCE = 1.3;
+
 /** 木棧道轉彎處的休息長椅：面向外海，座面同一高度。 */
 export const SENAGA_COAST_BOARDWALK_BENCHES = [
   { id: 'senaga-boardwalk-bend-bench-a', x: -16.92, z: -11.57, rotation: -2.08, width: 1.5 },
   { id: 'senaga-boardwalk-bend-bench-b', x: -10.56, z: -19.07, rotation: -2.47, width: 1.5 },
 ] as const;
 
-/** 轉彎處長椅後方的兩棵棕櫚；樹幹與樹冠都退到板面淨空帶之外。 */
+/** 轉彎處長椅後方的兩棵棕櫚：樹幹與樹冠都退到板面淨空帶之外（離中心線 2.6m）。 */
 export const SENAGA_COAST_BOARDWALK_PALMS = [
-  { x: -16.15, z: -12.86, scale: 0.94 },
-  { x: -9.35, z: -19.97, scale: 0.9 },
+  { x: -16.68, z: -13.3, scale: 0.94 },
+  { x: -9.87, z: -20.44, scale: 0.9 },
 ] as const;
