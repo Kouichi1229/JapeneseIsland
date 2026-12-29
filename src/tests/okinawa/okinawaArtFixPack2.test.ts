@@ -7,7 +7,6 @@ import {
   SENAGA_COAST_BOARDWALK_CLEARANCE,
   SENAGA_COAST_BOARDWALK_DECK_TOP_Y,
   SENAGA_COAST_BOARDWALK_ENTRANCE,
-  SENAGA_COAST_BOARDWALK_PALMS,
   SENAGA_COAST_BOARDWALK_WIDTH,
 } from '@/data/okinawa/senagaPlazaAvenue';
 import {
@@ -129,24 +128,19 @@ describe('瀬長島海岸木棧道：單一弧線、清空板面植物', () => {
     }
   });
 
-  it('轉彎處的長椅與棕櫚都退到板面淨空帶之外', () => {
+  it('轉彎處的長椅退到板面淨空帶之外，木棧道 3.5m 內沒有植物', () => {
     const clearance = SENAGA_COAST_BOARDWALK_WIDTH / 2 + SENAGA_COAST_BOARDWALK_CLEARANCE;
     assert.equal(SENAGA_COAST_BOARDWALK_BENCHES.length, 2);
-    assert.equal(SENAGA_COAST_BOARDWALK_PALMS.length, 2);
     for (const bench of SENAGA_COAST_BOARDWALK_BENCHES) {
       assert.ok(distanceToSenagaCoastBoardwalk(bench.x, bench.z) >= clearance);
-    }
-    for (const palm of SENAGA_COAST_BOARDWALK_PALMS) {
-      assert.ok(distanceToSenagaCoastBoardwalk(palm.x, palm.z) >= clearance);
     }
     const plants = [
       ...SENAGA_PROPS.palms,
       ...SENAGA_PROPS.hibiscus,
       ...SENAGA_CLUSTER_PALMS,
-      ...SENAGA_COAST_BOARDWALK_PALMS,
     ];
     for (const plant of plants) {
-      assert.ok(distanceToSenagaCoastBoardwalk(plant.x, plant.z) >= clearance);
+      assert.ok(distanceToSenagaCoastBoardwalk(plant.x, plant.z) >= 3.5);
     }
   });
 

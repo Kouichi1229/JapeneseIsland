@@ -12,7 +12,6 @@ import {
   SENAGA_COAST_BOARDWALK_DECK_TOP_Y,
   SENAGA_COAST_BOARDWALK_ENTRANCE,
   SENAGA_COAST_BOARDWALK_GATE_BEAM_Y,
-  SENAGA_COAST_BOARDWALK_PALMS,
   SENAGA_COAST_BOARDWALK_WIDTH,
 } from '../../../../data/okinawa/senagaPlazaAvenue';
 import { SENAGA_COAST_BOARDWALK_SAMPLES } from '../../../../features/okinawa/engine/okinawaSenagaBoardwalk';
@@ -147,12 +146,6 @@ export function SenagajimaZone({
       width={bench.width}
       backless={bench.backless}
     />)}
-    {SENAGA_COAST_BOARDWALK_PALMS.map(({ x, z, scale }) => <PalmTree
-      key={`senaga-boardwalk-palm-${x}-${z}`}
-      position={[x, 0, z]}
-      scale={scale}
-    />)}
-
     {SENAGA_CLUSTER_PALMS.map(({ x, z, scale }) => <PalmTree key={`senaga-cluster-palm-${x}-${z}`} position={[x, 0, z]} scale={scale} />)}
     {SENAGA_PROPS.palms.map(({ x, z }) => <PalmTree key={`senaga-palm-${x}-${z}`} position={[x, 0, z]} scale={1.0} />)}
     {SENAGA_PROPS.hibiscus.map(({ x, z }) => <Hibiscus key={`senaga-hibiscus-${x}-${z}`} position={[x, 0, z]} scale={0.95} />)}

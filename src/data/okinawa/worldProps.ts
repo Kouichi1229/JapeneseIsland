@@ -68,17 +68,21 @@ const NAHA_DEPARTURE = { x: -8.6, z: 17.4 };
 const SHURI_MINSHUKU_POS = SHURI_MINSHUKU;
 
 /**
- * 壺屋やちむん工坊：首里駅高架軌道後方（月台另一側）的開闊草地。
- * 工坊原本貼在首里地圖西側的沙灘邊緣，現在整組往內陸草地移進 4.5m，
- * 落在沙圈內側的平坦綠草地上；正面朝 -z（外海），
- * 與軌道／月台保留 5～14m 的淨空、離古民家民宿「美ら島の宿」約 28m。
+ * 壺屋やちむん工坊：首里駅高架軌道西側的開闊草地。
+ * 整組往石疊道與輕軌這一側平移約 4.5m（舊座標 −6.7, −4.3），
+ * 落在石疊道與高架軌道之間的舒適草地：
+ * 與石疊道最近的外框角留 5m、離古民家民宿「美ら島の宿」約 28m、
+ * 離首里站階梯落地點約 12m，不會擋住月台樓梯，也不壓到国際通的散步道。
  * 建築、登窯、展示架與招牌整體等比放大 1.4 倍，看起來更真實大氣。
- * 舊版擠在民宿左側、壓在民宿牆邊的工坊與立牌已整組搬離。
  */
-const SHURI_TSUBOYA = { x: -6.7, z: -4.3 };
+const SHURI_TSUBOYA = { x: -7.5, z: -8.75 };
 
-/** 窯前やちむん工坊的本地尺度與世界座標；3D 場景與對話 NPC 共用同一份數字。 */
-const YACHIMUN_ROTATION = Math.PI;
+/**
+ * 工坊正面（木地板、拉坯台、展示架與陶藝師父所在的 local +Z 面）
+ * 正對首里站高架軌道：`(sin θ, cos θ) ≈ (0.915, 0.403)` 指向最近的軌道取樣點。
+ * 這個角度由 `okinawaYachimunPlacement.test.ts` 守門。
+ */
+const YACHIMUN_ROTATION = 1.157832;
 /** 0.8 → 1.12：整體等比放大 1.4 倍。 */
 const YACHIMUN_SCALE = 1.12;
 /** 工坊木地板：踏板厚度與頂面高度（本地尺度，乘上 `YACHIMUN_SCALE` 才是世界高度）。 */
@@ -120,7 +124,8 @@ export const SHURI_YACHIMUN_WORKSHOP = {
   rackStand: yachimunWorldPoint(0.35, 2.35),
   /** 門口石獅子與唯一一塊「やちむん」木牌的位置。 */
   entrance: yachimunWorldPoint(0.42, 0.68),
-  signStand: yachimunWorldPoint(1.0, -0.05),
+  /** 木牌搬到木地板正前方（local +Z），和工坊正面一起正對輕軌。 */
+  signStand: yachimunWorldPoint(1.35, 3.15),
 } as const;
 
 const TAKETOMI_CORAL_WEST = { x: -2.9, z: -29.6 };
@@ -240,7 +245,7 @@ export const SHURI_STREET_PROPS = {
   signs: [
     { x: 6.2, z: -14.6, text: '金城町石畳道', color: '#e09f3e' },
     { x: 12.0, z: 0.8, text: '首里城公園', color: '#b3402a' },
-    { x: SHURI_YACHIMUN_WORKSHOP.signStand.x, z: SHURI_YACHIMUN_WORKSHOP.signStand.z, text: 'やちむん', color: '#b07d1c' },
+    { x: SHURI_YACHIMUN_WORKSHOP.signStand.x, z: SHURI_YACHIMUN_WORKSHOP.signStand.z, text: 'やちむん', color: '#b07d1c', rotation: YACHIMUN_ROTATION },
   ] as OkinawaSignProp[],
 };
 

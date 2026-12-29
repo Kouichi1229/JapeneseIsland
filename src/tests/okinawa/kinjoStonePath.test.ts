@@ -6,6 +6,7 @@ import {
   KINJO_STONE_PATH_END,
   KINJO_STONE_PATH_LANTERNS,
   KINJO_STONE_PATH_LENGTH,
+  KINJO_STONE_PATH_ROCKS,
   KINJO_STONE_PATH_SLABS,
   KINJO_STONE_PATH_START,
   KINJO_STONE_PATH_WALLS,
@@ -108,26 +109,40 @@ describe('金城町石畳道：木牌旁 3.0m 寬的 L 型琉球石灰岩古道'
     assert.ok(KINJO_STONE_PATH_START.x > KINJO_STONE_PATH_END.x, 'L 型沒有往西展開');
   });
 
-  it('兩段步道都有低矮石垣與石燈籠，且整齊收在石板外側', () => {
-    assert.equal(KINJO_STONE_PATH_WALLS.length, 4, '兩段各需左右兩道石垣');
+  it('石疊道兩側完全開放：沒有水泥長牆，只留石燈籠與天然小石塊', () => {
+    assert.equal(KINJO_STONE_PATH_WALLS.length, 0, '石疊道還留著厚重水泥長牆');
     assert.equal(KINJO_STONE_PATH_LANTERNS.length, 4, '兩段各需兩座石燈籠');
-    for (const wall of KINJO_STONE_PATH_WALLS) {
-      assert.ok(wall.height <= 0.6, '石垣太高，擋住古道視線');
-      const distance = distanceToKinjoStonePath(wall.x, wall.z);
-      assert.ok(distance >= KINJO_STONE_PATH.width / 2 + wall.width / 2, '石垣壓在石板上');
-      assert.equal(shuriHillHeightAt(wall.x, wall.z), 0);
-    }
+    assert.ok(KINJO_STONE_PATH_ROCKS.length >= 6, '石疊道兩側的小石塊太少');
     for (const lantern of KINJO_STONE_PATH_LANTERNS) {
       assert.ok(distanceToKinjoStonePath(lantern.x, lantern.z) >= KINJO_STONE_PATH.width / 2 + 0.5);
       assert.ok(Math.hypot(lantern.x, lantern.z) <= 22, '石燈籠立到海岸線外');
       assert.ok(Math.hypot(lantern.x - sign.x, lantern.z - sign.z) >= 1.2, '石燈籠撞到木牌');
+    }
+    for (const rock of KINJO_STONE_PATH_ROCKS) {
+      assert.ok(rock.scale >= 0.12 && rock.scale <= 0.34, `小石塊尺寸 ${rock.scale} 不合理`);
+      assert.ok(
+        distanceToKinjoStonePath(rock.x, rock.z) >= KINJO_STONE_PATH.width / 2 + rock.scale,
+        '小石塊壓在石板上',
+      );
+      assert.equal(shuriHillHeightAt(rock.x, rock.z), 0, '小石塊掉到坡面外');
+      assert.ok(Math.hypot(rock.x - sign.x, rock.z - sign.z) >= 0.7, '小石塊撞到木牌');
     }
   });
 
   it('包圍盒不碰守禮門門柱與民宿，也不和陶藝工坊穿模', () => {
     const workshop = SHURI_YACHIMUN_WORKSHOP.origin;
     const nearest = Math.min(...KINJO_STONE_PATH_SLABS.map((slab) => Math.hypot(slab.x - workshop.x, slab.z - workshop.z)));
-    assert.ok(nearest >= 8, `步道離工坊只有 ${nearest.toFixed(2)}m`);
+    assert.ok(nearest >= 5, `步道離工坊只有 ${nearest.toFixed(2)}m`);
+    const cosW = Math.cos(SHURI_YACHIMUN_WORKSHOP.rotation);
+    const sinW = Math.sin(SHURI_YACHIMUN_WORKSHOP.rotation);
+    const workshopCorner = (lx: number, lz: number) => ({
+      x: workshop.x + SHURI_YACHIMUN_WORKSHOP.scale * (lx * cosW + lz * sinW),
+      z: workshop.z + SHURI_YACHIMUN_WORKSHOP.scale * (-lx * sinW + lz * cosW),
+    });
+    for (const [lx, lz] of [[-1.35, -1.0], [1.65, -1.0], [-1.35, 3.05], [1.65, 3.05]] as const) {
+      const corner = workshopCorner(lx, lz);
+      assert.ok(distanceToKinjoStonePath(corner.x, corner.z) >= 3.5, '工坊外框貼到石疊道');
+    }
     for (const post of GATE_POST_BOXES) {
       assert.equal(overlaps(bounds, post), false, '步道壓進守禮門門柱');
     }
@@ -151,13 +166,16 @@ describe('金城町石畳道：木牌旁 3.0m 寬的 L 型琉球石灰岩古道'
     }
   });
 
-  it('3D 場景真的把兩段石板、石垣與石燈籠鋪出來', () => {
+  it('3D 場景真的把兩段石板、石燈籠與天然小石塊鋪出來，且沒有水泥長牆', () => {
     const zone = stripComments(read('src/components/islands/okinawa/zones/ShuriStreetZone.tsx'));
     assert.match(zone, /<KinjoStonePath \/>/);
     const path = stripComments(read('src/components/islands/okinawa/zones/shuri/KinjoStonePath.tsx'));
     assert.match(path, /KINJO_STONE_PATH_SLABS/);
-    assert.match(path, /KINJO_STONE_PATH_WALLS/);
     assert.match(path, /KINJO_STONE_PATH_LANTERNS/);
+    assert.match(path, /KINJO_STONE_PATH_ROCKS/);
+    assert.match(path, /<dodecahedronGeometry args=\{\[rock\.scale, 0\]\} \/>/);
+    assert.equal(/KINJO_STONE_PATH_WALLS/.test(path), false, '3D 場景還留著水泥長牆');
+    assert.equal(/kinjo-wall/.test(path), false, '3D 場景還留著水泥長牆 mesh');
     assert.match(path, /<boxGeometry args=\{\[slab\.width, thickness, slab\.depth\]\} \/>/);
   });
 });

@@ -5,7 +5,8 @@
  * 步道從木牌旁的水平前庭出發，往西南側的開闊綠草地延伸約 8m，
  * 再從西側端點朝左前方（遠離守禮門與城牆的開闊草地內側）直角轉彎，
  * 續鋪約 7m，形成一條優雅的 L 型琉球石灰岩古道。
- * 兩段都維持統一 3.0m 寬，兩側各配一道低矮石垣與石燈籠。
+ * 兩段都維持統一 3.0m 寬；兩側完全開放，只點綴和風石燈籠與天然小石塊，
+ * 不再有把古道圍成排水溝的水泥長牆。
  * 石板排列與高度在 `features/okinawa/engine/kinjoStonePath.ts` 計算，
  * 3D 組裝在 `components/islands/okinawa/zones/shuri/KinjoStonePath.tsx`。
  * 本檔不得引入 three／React／瀏覽器 API。
@@ -36,24 +37,21 @@ export const KINJO_STONE_PATH = {
   /** 石材色階的循環數（對應 `OKINAWA_MATS` 的 stone 系列）。 */
   tones: 3,
   /**
-   * 兩側低矮的琉球石垣矮牆：`from`／`to` 是沿步道的比例（0 = 起點、1 = 終點）。
-   * 木牌那一側（`side: 1`）的牆從 0.14 起鋪，讓木牌與石垣之間留出站立的空隙；
-   * 兩道牆都提前一點收邊，牆尾不碰到海岸護欄。
+   * 石疊道改為開放式：兩側不再有水泥長牆，只留石燈籠與天然小石塊。
+   * 天然小石塊沿步道每 `spacing` 公尺點綴一顆，`offset` 是石板邊緣再往外的距離，
+   * 尺寸在 `minScale`～`maxScale` 之間交錯。
    */
-  walls: {
-    spans: [
-      { side: -1, from: 0, to: 0.92 },
-      { side: 1, from: 0.14, to: 0.95 },
-    ],
-    gap: 0.08,
-    width: 0.34,
-    height: 0.42,
+  rocks: {
+    spacing: 1.35,
+    offset: 0.36,
+    minScale: 0.16,
+    maxScale: 0.3,
   },
   /** 每一段步道的 1/3 與 2/3 處各立一座和風石燈籠，兩段合計四座。 */
   lanterns: {
     stations: [0.33, 0.67],
     sides: [-1, 1],
-    offset: 0.55,
+    offset: 0.82,
     baseWidth: 0.42,
     baseHeight: 0.34,
     capWidth: 0.34,
