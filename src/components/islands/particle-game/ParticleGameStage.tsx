@@ -19,13 +19,11 @@ import {
   PARTICLE_SENTENCE_EN,
 } from '../../../i18n/content/particleGame.en';
 import { useI18n } from '../../../i18n';
-import type {
-  ParticleChoice,
-  ParticleGameQuestion,
-} from '../../../data/particleGameQuestions';
+import type { ParticleChoice } from '../../../data/particleGameQuestions';
+import type { ParticleRoundQuestion } from '../../../features/particleGame/engine/roundBuilder';
 import type { ParticleFeedback } from '../../../features/particleGame/hooks/useParticleGame';
 
-const GROUP_LABEL: Record<ParticleGameQuestion['group'], string> = {
+const GROUP_LABEL: Record<ParticleRoundQuestion['group'], string> = {
   'wa-ga': '聚光燈 · は／が',
   'ni-de': '場所 · に／で',
   'wo-ga': '對象 · を／が',
@@ -55,7 +53,7 @@ export function ParticleGameStage({
   onRetry,
   onNext,
 }: {
-  question: ParticleGameQuestion;
+  question: ParticleRoundQuestion;
   feedback: ParticleFeedback | null;
   questionNumber: number;
   total: number;
@@ -96,7 +94,7 @@ export function ParticleGameStage({
         </div>
 
         <div className="pg-choices" role="group" aria-label={t('選一個助詞')}>
-          {question.choices.map((choice) => <button
+          {question.displayChoices.map((choice) => <button
             key={choice}
             type="button"
             lang="ja"

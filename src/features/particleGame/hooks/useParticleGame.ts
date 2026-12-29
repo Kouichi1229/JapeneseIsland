@@ -12,10 +12,9 @@ import { useCallback, useRef, useState } from 'react';
 import {
   PARTICLE_GAME_QUESTIONS,
   type ParticleChoice,
-  type ParticleGameQuestion,
   type ParticleGameSceneId,
 } from '../../../data/particleGameQuestions';
-import { buildParticleRound } from '../engine/roundBuilder';
+import { buildParticleRound, type ParticleRoundQuestion } from '../engine/roundBuilder';
 import {
   isParticleChoiceAccepted,
   recordParticleCorrectAnswer,
@@ -50,8 +49,8 @@ export interface UseParticleGameOptions {
 }
 
 export interface ParticleGameController {
-  round: readonly ParticleGameQuestion[];
-  question: ParticleGameQuestion;
+  round: readonly ParticleRoundQuestion[];
+  question: ParticleRoundQuestion;
   index: number;
   total: number;
   feedback: ParticleFeedback | null;
@@ -73,7 +72,9 @@ export function useParticleGame({
   markGrammar,
   random,
 }: UseParticleGameOptions): ParticleGameController {
-  const [round, setRound] = useState(() => buildParticleRound(PARTICLE_GAME_QUESTIONS, { random }));
+  const [round, setRound] = useState<ParticleRoundQuestion[]>(() =>
+    buildParticleRound(PARTICLE_GAME_QUESTIONS, { random }),
+  );
   const [index, setIndex] = useState(0);
   const [wrongAttempts, setWrongAttempts] = useState(0);
   const [feedback, setFeedback] = useState<ParticleFeedback | null>(null);
@@ -155,14 +156,18 @@ export function useParticleGame({
 
   const restart = useCallback(() => {
     lockedRef.current = false;
-    setRound(buildParticleRound(PARTICLE_GAME_QUESTIONS, { random }));
+    // 再來一輪沿用本輪題目當「上一輪」，至少換掉 2 題且出題順序不同。
+    setRound(buildParticleRound(PARTICLE_GAME_QUESTIONS, {
+      random,
+      previousQuestionIds: round.map((item) => item.id),
+    }));
     setIndex(0);
     setWrongAttempts(0);
     setFeedback(null);
     setRecords([]);
     setSummary(null);
     setHighlights([]);
-  }, [random]);
+  }, [random, round]);
 
   return {
     round,

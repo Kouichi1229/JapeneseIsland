@@ -267,3 +267,72 @@ describe('助詞小遊戲題庫完整性', () => {
     assert.deepEqual(whale.acceptedChoices, ['で']);
   });
 });
+
+describe('助詞小遊戲再來一輪（不重複）', () => {
+  const roundIds = (round: readonly { id: string }[]) => round.map((item) => item.id);
+
+  it('連續兩輪至少換掉 2 題，且出題順序不同', () => {
+    for (let seed = 1; seed <= 30; seed += 1) {
+      const random = seededRandom(seed);
+      const first = buildParticleRound(PARTICLE_GAME_QUESTIONS, { random });
+      const second = buildParticleRound(PARTICLE_GAME_QUESTIONS, {
+        random,
+        previousQuestionIds: roundIds(first),
+      });
+
+      const firstIds = new Set(roundIds(first));
+      const replaced = roundIds(second).filter((id) => !firstIds.has(id));
+      assert.ok(replaced.length >= 2, `seed ${seed} 只換掉 ${replaced.length} 題`);
+      assert.notDeepEqual(roundIds(second), roundIds(first), `seed ${seed} 的出題順序不應相同`);
+      assert.equal(second.length, 8);
+      assert.equal(new Set(roundIds(second)).size, 8);
+      assert.ok(second.some((item) => item.id === PARTICLE_WHALE_QUESTION_ID));
+
+      const counts = Object.fromEntries(
+        PARTICLE_GAME_GROUPS.map((group) => [group, second.filter((item) => item.group === group).length]),
+      );
+      assert.deepEqual(counts, { 'wa-ga': 2, 'ni-de': 2, 'wo-ga': 2, 'he-ni': 2 });
+    }
+  });
+
+  it('一路再玩 5 輪，每一輪都與前一輪不同', () => {
+    const random = seededRandom(2026);
+    let previous = roundIds(buildParticleRound(PARTICLE_GAME_QUESTIONS, { random }));
+    for (let roundIndex = 2; roundIndex <= 6; roundIndex += 1) {
+      const next = buildParticleRound(PARTICLE_GAME_QUESTIONS, { random, previousQuestionIds: previous });
+      const previousSet = new Set(previous);
+      const replaced = roundIds(next).filter((id) => !previousSet.has(id));
+      assert.ok(replaced.length >= 2, `第 ${roundIndex} 輪只換掉 ${replaced.length} 題`);
+      assert.notDeepEqual(roundIds(next), previous, `第 ${roundIndex} 輪的出題順序不應相同`);
+      previous = roundIds(next);
+    }
+  });
+
+  it('每題選項順序都會打亂，內容與題庫一致', () => {
+    let reshuffled = 0;
+    for (let seed = 1; seed <= 30; seed += 1) {
+      const round = buildParticleRound(PARTICLE_GAME_QUESTIONS, { random: seededRandom(seed) });
+      for (const item of round) {
+        assert.deepEqual([...item.displayChoices].sort(), [...item.choices].sort(), `${item.id} 選項內容不應改變`);
+        assert.equal(item.displayChoices.length, item.choices.length);
+        if (item.displayChoices.some((choice, index) => choice !== item.choices[index])) reshuffled += 1;
+      }
+    }
+    assert.ok(reshuffled > 0, '至少要有一題的選項順序被洗牌');
+  });
+
+  it('同一個 seed 的選項順序可重現，換 seed 會換排列', () => {
+    const first = buildParticleRound(PARTICLE_GAME_QUESTIONS, { random: seededRandom(17) });
+    const same = buildParticleRound(PARTICLE_GAME_QUESTIONS, { random: seededRandom(17) });
+    assert.deepEqual(
+      first.map((item) => item.displayChoices),
+      same.map((item) => item.displayChoices),
+    );
+
+    const other = buildParticleRound(PARTICLE_GAME_QUESTIONS, { random: seededRandom(18) });
+    assert.notDeepEqual(
+      first.map((item) => `${item.id}:${item.displayChoices.join('')}`),
+      other.map((item) => `${item.id}:${item.displayChoices.join('')}`),
+    );
+  });
+});
