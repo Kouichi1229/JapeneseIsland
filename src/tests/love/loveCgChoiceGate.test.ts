@@ -119,18 +119,18 @@ describe('CG 演出層與相簿接線', () => {
     assert.match(cutscene, /選擇最心動的回應即可解鎖專屬事件 CG/);
   });
 
-  it('CG 提示膠囊排在操作列按鈕右側，不再絕對定位壓住中文台詞', () => {
-    assert.match(cutscene, /cgHint=\{showCgHint \? t\('選擇最心動的回應即可解鎖專屬事件 CG'\) : null\}/);
-    assert.match(dialog, /<div className="love-heart-actions-main">/);
-    assert.match(dialog, /\{cgHint && <p className="love-cg-hint" role="status">\{cgHint\}<\/p>\}/);
-    // 提示與「→ 結束劇場」同一個 flex 容器，窄螢幕由 flex-wrap 換行到按鈕下方。
-    const actionsMain = /\.love-heart-actions-main \{[^}]*\}/.exec(css)?.[0] ?? '';
-    assert.match(actionsMain, /flex-wrap: wrap/);
-    const hintRule = /\.love-cg-hint \{[^}]*\}/.exec(css)?.[0] ?? '';
-    assert.ok(hintRule.length > 0, '找不到 .love-cg-hint 樣式');
-    assert.ok(!/position:\s*absolute/.test(hintRule), '提示不得再使用絕對定位');
-    assert.ok(!/left:\s*50%/.test(hintRule), '提示不得再用 left:50% 浮在對話框中央');
-    assert.match(hintRule, /flex: 0 1 auto/);
+  it('CG 提示縮成右上角小圖示，不再佔用台詞框', () => {
+    assert.match(cutscene, /const cgHintText = t\('選擇最心動的回應即可解鎖專屬事件 CG'\);/);
+    assert.ok(cutscene.includes('showCgHint && <div className="love-heart-cg-hint" role="status"'));
+    assert.ok(cutscene.includes('title={cgHintText} aria-label={cgHintText}'));
+    assert.doesNotMatch(dialog, /love-cg-hint/);
+    assert.doesNotMatch(dialog, /cgHint/);
+    const hintRule = /\.love-heart-cg-hint \{[^}]*\}/.exec(css)?.[0] ?? '';
+    assert.ok(hintRule.length > 0, '找不到 .love-heart-cg-hint 樣式');
+    assert.match(hintRule, /position: absolute/);
+    assert.match(hintRule, /top: calc\(8vh \+ 10px\)/);
+    // 小圖示貼右上角，避開底部台詞框與中央選項浮層。
+    assert.match(hintRule, /right: 14px/);
   });
 
   it('心動相簿卡片提供「重新挑戰解鎖 CG」，解鎖後改為「▶ 播放重溫」', () => {

@@ -17,11 +17,13 @@ describe('手機橫式一屏：版面契約', () => {
     assert.match(LANDSCAPE_CSS, /@media \(orientation: landscape\) and \(max-height: 540px\)/);
   });
 
-  it('特殊劇情 CG：插畫完整露出、對話框貼底且不超過畫面 40%', () => {
+  it('特殊劇情 CG：插畫完整露出、對話框貼底且壓在畫面 38% 內', () => {
     assert.match(LANDSCAPE_CSS, /\.love-cg-cutscene-img \{ object-fit: contain; background: #05040a; \}/);
     assert.match(LANDSCAPE_CSS, /\.love-heart-stage \{[\s\S]*?bottom: 0;[\s\S]*?align-items: flex-end/);
-    assert.match(LANDSCAPE_CSS, /\.love-heart-script \{[\s\S]*?max-height: 40dvh/);
-    assert.match(LANDSCAPE_CSS, /\.love-heart-head \{[\s\S]*?position: sticky;[\s\S]*?top: 0/);
+    assert.match(LANDSCAPE_CSS, /\.love-heart-script \{[\s\S]*?max-height: 38dvh/);
+    assert.match(LANDSCAPE_CSS, /\.love-heart-head \{[\s\S]*?flex-wrap: nowrap/);
+    assert.match(LANDSCAPE_CSS, /\.love-heart-portrait \{ --love-heart-portrait-h: min\(30dvh, 30vw\); \}/);
+    assert.match(LANDSCAPE_CSS, /\.love-heart-choice-layer \{[\s\S]*?padding: 4px 6vw 33dvh/);
     assert.match(LANDSCAPE_CSS, /\.love-cg-subtitle-toggle \{[\s\S]*?top: calc\(6px \+ env\(safe-area-inset-top\)\);[\s\S]*?bottom: auto/);
   });
 

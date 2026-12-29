@@ -151,40 +151,39 @@
   .love-heart-script {
     flex: 1 1 auto;
     max-width: none;
-    max-height: 40dvh;
+    max-height: 38dvh;
+    overflow: hidden;
     gap: 4px;
     padding: 6px 10px 7px;
     border-radius: 16px 16px 0 0;
   }
   .love-heart-stage.is-cg-visible .love-heart-script { max-width: none; }
-  .love-heart-portrait { --love-heart-portrait-h: min(38dvh, 30vw); }
-  .love-heart-head {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    gap: 2px 8px;
-    margin: -6px -10px 0;
-    padding: 6px 10px 2px;
-    background: linear-gradient(180deg, rgba(22, 15, 36, .96) 0%, rgba(22, 15, 36, .82) 72%, rgba(22, 15, 36, 0) 100%);
-  }
+  .love-heart-portrait { --love-heart-portrait-h: min(30dvh, 30vw); }
+  .love-heart-head { flex-wrap: nowrap; gap: 5px; }
   .love-heart-name { font-size: 13px; }
   .love-heart-name small { font-size: 8.5px; }
-  .love-heart-tier { margin-left: 0; padding: 1px 5px; font-size: 8.5px; }
+  .love-heart-tier { margin-left: auto; padding: 1px 6px; font-size: 8.5px; }
   .love-heart-step { font-size: 8.5px; }
-  .love-heart-meta { display: none; }
-  .love-heart-lines { gap: 4px; }
-  .love-heart-line { font-size: 12px; line-height: 1.5; }
-  .love-heart-translation { font-size: 10px; line-height: 1.4; }
-  .love-heart-prompt { font-size: 9.5px; }
-  .love-heart-options { gap: 2px; }
-  .love-heart-option { grid-template-columns: 16px 1fr; gap: 5px; padding: 2px 7px; border-radius: 8px; }
-  .love-heart-option-index { width: 16px; height: 16px; font-size: 8.5px; }
+  .love-heart-next-icon { width: 26px; height: 26px; }
+  .love-heart-delta { font-size: 10px; }
+  .love-heart-hud { display: none; }
+  .love-heart-cg-hint {
+    top: calc(6px + env(safe-area-inset-top));
+    right: calc(6px + env(safe-area-inset-right));
+    padding: 3px 7px;
+    font-size: 8.5px;
+  }
+  .love-heart-lines { gap: 3px; }
+  .love-heart-line { font-size: 11.5px; line-height: 1.45; }
+  .love-heart-translation { font-size: 9.5px; line-height: 1.35; }
+  .love-heart-tsukkomi { padding: 4px 8px; font-size: 9px; line-height: 1.35; }
+  .love-heart-choice-layer { gap: 5px; padding: 4px 6vw 33dvh; }
+  .love-heart-choice-title { padding: 2px 10px; font-size: 9.5px; }
+  .love-heart-options { width: min(560px, 72vw); gap: 3px; }
+  .love-heart-option { grid-template-columns: 18px minmax(0, 1fr); gap: 6px; padding: 5px 9px; border-radius: 10px; }
+  .love-heart-option-index { width: 18px; height: 18px; font-size: 8.5px; }
   .love-heart-option b { font-size: 10.5px; line-height: 1.3; }
-  .love-heart-option small { margin-top: 0; font-size: 8px; line-height: 1.25; }
-  .love-heart-actions { gap: 6px; }
-  .love-heart-next { padding: 6px 12px; font-size: 11px; }
-  .love-heart-delta { font-size: 11px; }
-  .love-cg-hint { padding: 4px 9px; font-size: 9px; }
+  .love-heart-option small { margin-top: 0; font-size: 8.5px; line-height: 1.25; }
   .love-cg-cutscene-img { object-fit: contain; background: #05040a; }
   .love-cg-cutscene-vignette {
     background: linear-gradient(180deg, rgba(5, 4, 10, .5) 0%, transparent 14%, transparent 60%, rgba(5, 4, 10, .55) 100%);
