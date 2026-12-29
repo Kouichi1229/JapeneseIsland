@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import type { OkinawaCasualChatLine, OkinawaCasualNpc } from '../../../../data/okinawa/travelCasualChats';
 import type { ActiveLocale } from '../../../../i18n/types';
 import { getOkinawaCasualCopy } from './okinawaCasualCopy';
+import OkinawaFuriganaText from './OkinawaFuriganaText';
 import {
   CasualChatIcon,
   CasualCloseIcon,
@@ -54,16 +55,18 @@ export default function OkinawaCasualChatCard({
         </button>
       </header>
 
-      <div className="mt-3 rounded-2xl border border-[#f0d3a6] bg-[#fff4dc] px-3.5 py-3">
-        <p className="font-jp text-[15px] font-black leading-relaxed text-[#3d2b1f]" lang="ja">{line.jp}</p>
-        <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#5b4430]">{locale === 'en' ? line.en : line.zh}</p>
+      <div className="okinawa-casual-line mt-3 rounded-2xl border border-[#f0d3a6] bg-[#fff4dc] px-3.5 py-3">
+        <p className="okinawa-casual-jp font-jp text-[15px] font-black leading-relaxed text-[#3d2b1f]" lang="ja">
+          <OkinawaFuriganaText text={line.jp} />
+        </p>
+        <p className="okinawa-casual-trans mt-1.5 text-[12.5px] leading-relaxed text-[#5b4430]">{locale === 'en' ? line.en : line.zh}</p>
       </div>
 
       <button
         type="button"
         aria-expanded={noteOpen}
         onClick={() => setNoteOpen((open) => !open)}
-        className="mt-2.5 flex w-full items-center gap-2 rounded-xl border border-[#e6cba0] bg-[#fffdf6] px-3 py-2 text-left"
+        className="okinawa-casual-note-toggle mt-2.5 flex w-full items-center gap-2 rounded-xl border border-[#e6cba0] bg-[#fffdf6] px-3 py-2 text-left"
       >
         <span className="text-[#b06a1f]"><CasualNoteIcon size={15} /></span>
         <span className="flex-1 text-[11.5px] font-black text-[#7a4a22]">{copy.note}</span>

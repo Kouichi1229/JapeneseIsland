@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 import type { ActiveLocale } from '../../../../i18n/types';
 import type { OkinawaInnStayController } from '../../../../features/okinawa/hooks/useOkinawaInnStay';
@@ -23,6 +23,12 @@ function CloseIcon({ size = 14 }: { size?: number }) {
   </svg>;
 }
 
+function CollapseIcon({ size = 14 }: { size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>;
+}
+
 /**
  * 住宿劇情對話卡：固定在畫面下方，桌機與手機都只佔一屏、不產生捲軸。
  * 內容依幕次切換：迎賓二選一 → 送餐學習卡 → 清晨道別紀念獎勵。
@@ -39,6 +45,7 @@ export default function ShuriInnStayPanel({
   const copy = getOkinawaInnCopy(locale);
   const act = okinawaInnAct(inn.actId);
   const actIndex = OKINAWA_INN_STAY_ACTS.findIndex((entry) => entry.id === act.id) + 1;
+  const [collapsed, setCollapsed] = useState(false);
   useEffect(() => {
     const src = { welcome: '/audio/okinawa/inn-midori-welcome.mp3', dinner: '/audio/okinawa/inn-midori-meal.mp3', farewell: '/audio/okinawa/inn-midori-morning.mp3' }[act.id];
     const audio = new Audio(src);
@@ -47,7 +54,15 @@ export default function ShuriInnStayPanel({
   }, [act.id]);
   const reply = inn.replyId ? act.replies?.find((entry) => entry.id === inn.replyId) ?? null : null;
 
-  return <div className="okinawa-inn-dock">
+  return <div className={`okinawa-inn-dock${collapsed ? ' is-collapsed' : ''}`}>
+    <button type="button" className="okinawa-inn-tab" onClick={() => setCollapsed(false)} aria-label={copy.expand}>
+      <span className="okinawa-inn-tab-badge">{copy.actLabel(actIndex, OKINAWA_INN_STAY_ACTS.length)}</span>
+      <span className="okinawa-inn-tab-title font-jp" lang="ja">
+        {locale === 'en' ? OKINAWA_INN_HOSTESS.nameEn : OKINAWA_INN_HOSTESS.nameJa}
+      </span>
+      <span className="okinawa-inn-tab-open">{copy.expand}</span>
+    </button>
+
     <div className="okinawa-inn-card" role="dialog" aria-label={copy.dialogLabel}>
       <header className="okinawa-inn-head">
         <span className="okinawa-inn-act">{copy.actLabel(actIndex, OKINAWA_INN_STAY_ACTS.length)}</span>
@@ -55,6 +70,9 @@ export default function ShuriInnStayPanel({
           <p className="font-jp" lang="ja">{OKINAWA_INN_HOSTESS.nameJa}</p>
           <p>{locale === 'en' ? OKINAWA_INN_HOSTESS.roleEn : OKINAWA_INN_HOSTESS.roleZh}</p>
         </div>
+        <button type="button" className="okinawa-inn-collapse" onClick={() => setCollapsed(true)} aria-label={copy.collapse}>
+          <CollapseIcon />
+        </button>
         <button type="button" className="okinawa-icon-btn" onClick={onExit} aria-label={copy.finish}>
           <CloseIcon />
         </button>
