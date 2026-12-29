@@ -1,0 +1,211 @@
+/**
+ * 戀愛心動島：手機橫式一屏優化（844×390、932×430 等短螢幕橫向）。
+ *
+ * 只覆寫 `(orientation: landscape) and (max-height: 540px)` 的短螢幕，
+ * 桌機與手機直式一律沿用 love.css 的原始版面。
+ * 由 `src/app/globals.css` 緊接 love.css／loveCasual.css 之後載入。
+ */
+
+/* ── 繪馬：日文心願搭配中文小字副行（桌機直式同樣適用） ───────────── */
+.love-ema-preview-words { display: grid; justify-items: center; gap: 2px; }
+.love-ema-preview-zh { font-size: 10.5px; line-height: 1.4; color: #8a6a4d; opacity: .8; }
+.love-ema-card-zh { font-size: 9px !important; line-height: 1.4; opacity: .55 !important; }
+.love-ema-modal.is-night .love-ema-preview-zh { color: #e2cba8; }
+
+@media (orientation: landscape) and (max-height: 540px) {
+  /* ── 選單按鈕讓位給彈窗：避免蓋住右上角 ✕，也避免壓在 CG 插畫上 ── */
+  body:has(.love-radar-backdrop) .landscape-menu-toggle,
+  body:has(.love-dialog-backdrop) .landscape-menu-toggle,
+  body:has(.love-namecard-backdrop) .landscape-menu-toggle,
+  body:has(.love-heart-event) .landscape-menu-toggle,
+  body:has(.love-cg-backdrop) .landscape-menu-toggle { display: none; }
+
+  /* ── 左側預覽徽章讓位：彈窗／劇場開啟時收起 HUD，內容不會被徽章壓住 ── */
+  body:has(.love-radar-backdrop) .love-hud,
+  body:has(.love-namecard-backdrop) .love-hud,
+  body:has(.love-cg-backdrop) .love-hud { display: none; }
+
+  .love-radar-backdrop,
+  .love-dialog-backdrop { padding: 8px; }
+  .love-dialog,
+  .love-radar,
+  .love-omikuji,
+  .love-ema-modal {
+    max-height: calc(100dvh - 16px);
+    padding: 10px 14px 12px;
+    border-radius: 18px;
+  }
+  .love-dialog-close { top: 6px; right: 8px; width: 26px; height: 26px; font-size: 16px; }
+  .love-dialog-eyebrow { font-size: 9px; letter-spacing: .1em; }
+  .love-radar-head,
+  .love-ema-head,
+  .love-dialog-head { gap: 2px; padding-right: 30px; }
+  .love-radar-head h3,
+  .love-ema-head h3,
+  .love-dialog-head h3 { font-size: 15px; }
+  .love-radar-head p,
+  .love-ema-head p { font-size: 9.5px; line-height: 1.45; }
+
+  /* ── 戀愛公告欄（NPC 雷達）：緊湊列 ＋ 雙欄 ───────────────────── */
+  .love-radar { width: min(900px, 100%); }
+  .love-radar-body {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+    gap: 10px;
+    margin-top: 6px;
+    align-items: start;
+  }
+  .love-radar-body h4 { margin: 0 0 3px; font-size: 10px; }
+  .love-radar-list { gap: 3px; }
+  .love-radar-row { gap: 7px; padding: 4px 8px; border-radius: 9px; }
+  .love-radar-main b { font-size: 11.5px; }
+  .love-radar-main small { font-size: 8px; line-height: 1.35; }
+  .love-radar-meta em { font-size: 9px; }
+  .love-radar-meta i { font-size: 8px; }
+  .love-radar-landmarks { gap: 4px; }
+  .love-radar-landmark { padding: 4px 8px; border-radius: 8px; font-size: 10px; }
+  .love-radar-hint { margin: 6px 0 0; font-size: 9px; }
+
+  /* ── 戀愛御神籤：鈴繩與籤詩橫向排，結果一屏看完 ─────────────── */
+  .love-omikuji { width: min(760px, 100%); }
+  .love-omikuji-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 6px 0 8px;
+  }
+  .love-bell-rig { grid-auto-flow: column; align-items: center; gap: 8px; }
+  .love-bell-rope { width: 14px; height: 18px; }
+  .love-bell-body svg { width: 28px; height: 28px; }
+  .love-saisen-box { margin-top: 0; padding: 3px 10px; font-size: 9px; }
+  .love-omikuji-draw { padding: 6px 14px; font-size: 12px; }
+  .love-omikuji-result { gap: 5px; margin-top: 3px; }
+  .love-omikuji-badge { padding: 3px 12px; border-radius: 10px; }
+  .love-omikuji-badge span { font-size: 20px; }
+  .love-omikuji-badge small { font-size: 8px; }
+  .love-omikuji-message { font-size: 12px; line-height: 1.5; }
+  .love-omikuji-message-local { font-size: 10px; line-height: 1.45; }
+  .love-omikuji-details { gap: 6px; }
+  .love-lucky-color,
+  .love-outfit-hint { padding: 5px 8px; border-radius: 9px; }
+  .love-lucky-swatch { width: 20px; height: 20px; }
+  .love-lucky-color b { font-size: 11px; }
+  .love-lucky-color small,
+  .love-outfit-hint small { font-size: 8px; }
+  .love-outfit-hint p { margin: 1px 0 0; font-size: 10px; line-height: 1.4; }
+  .love-omikuji-outfit-ja { font-size: 10px; }
+  .love-omikuji-note { font-size: 8.5px; }
+  .love-omikuji-wardrobe { padding: 5px 12px; font-size: 10px; }
+
+  /* ── 白木繪馬：左右雙欄壓在同一屏，繪馬牆自己捲動 ───────────── */
+  .love-ema-modal { width: min(860px, 100%); }
+  .love-ema-body {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .love-ema-compose { gap: 5px; }
+  .love-ema-preview { min-height: 56px; padding: 15px 14px 9px; }
+  .love-ema-preview-text { font-size: 12px; line-height: 1.45; }
+  .love-ema-preview-zh { font-size: 9px; }
+  .love-ema-label { font-size: 9px; }
+  .love-ema-input { padding: 5px 8px; font-size: 11px; line-height: 1.45; }
+  .love-ema-templates { gap: 3px; }
+  .love-ema-chip { padding: 3px 7px; font-size: 9px; }
+  .love-ema-submit { padding: 5px 12px; font-size: 10px; }
+  .love-ema-notice { font-size: 9px; }
+  .love-ema-wall { padding-left: 10px; }
+  .love-ema-wall h4 { margin: 0 0 4px; font-size: 11px; }
+  .love-ema-wall ul { gap: 4px; max-height: calc(100dvh - 178px); }
+  .love-ema-card { padding: 11px 9px 6px; }
+  .love-ema-card p { font-size: 10px; line-height: 1.45; }
+  .love-ema-card small { margin-top: 1px; font-size: 8px; }
+  .love-ema-card-zh { font-size: 8.5px !important; }
+
+  /* ── 主人翁命名卡：短螢幕縮成單屏，語音名單留在 HUD ───────────── */
+  .love-namecard-backdrop { padding: 8px; }
+  .love-namecard { max-height: calc(100dvh - 16px); padding: 12px 16px; border-radius: 18px; }
+  .love-namecard-head { gap: 2px; }
+  .love-namecard-head h3 { font-size: 16px; }
+  .love-namecard-head p { font-size: 10px; line-height: 1.4; }
+  .love-namecard-body { gap: 7px; margin-top: 8px; }
+  .love-namecard-field { gap: 3px; }
+  .love-namecard-field > span { font-size: 9px; }
+  .love-namecard-field input { padding: 6px 10px; border-radius: 10px; font-size: 14px; }
+  .love-namecard-presets button,
+  .love-namecard-suffix button { padding: 3px 9px; font-size: 10px; }
+  .love-namecard-suffix legend { margin-bottom: 2px; font-size: 9px; }
+  .love-namecard-preview { padding: 6px 10px; border-radius: 12px; }
+  .love-namecard-preview strong { font-size: 16px; }
+  .love-namecard-actions button { padding: 6px 14px; font-size: 11px; }
+  .love-namecard .love-voice-credit { display: none; }
+
+  /* ── 特殊劇情 CG：整張插畫完整露出，對話框改底部 dock ────────── */
+  .love-heart-letterbox { height: 0; }
+  .love-heart-stage {
+    bottom: 0;
+    gap: 6px;
+    padding: 0 6px;
+    align-items: flex-end;
+  }
+  .love-heart-script {
+    flex: 1 1 auto;
+    max-width: none;
+    max-height: 40dvh;
+    gap: 4px;
+    padding: 6px 10px 7px;
+    border-radius: 16px 16px 0 0;
+  }
+  .love-heart-stage.is-cg-visible .love-heart-script { max-width: none; }
+  .love-heart-portrait { --love-heart-portrait-h: min(38dvh, 30vw); }
+  .love-heart-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    gap: 2px 8px;
+    margin: -6px -10px 0;
+    padding: 6px 10px 2px;
+    background: linear-gradient(180deg, rgba(22, 15, 36, .96) 0%, rgba(22, 15, 36, .82) 72%, rgba(22, 15, 36, 0) 100%);
+  }
+  .love-heart-name { font-size: 13px; }
+  .love-heart-name small { font-size: 8.5px; }
+  .love-heart-tier { margin-left: 0; padding: 1px 5px; font-size: 8.5px; }
+  .love-heart-step { font-size: 8.5px; }
+  .love-heart-meta { display: none; }
+  .love-heart-lines { gap: 4px; }
+  .love-heart-line { font-size: 12px; line-height: 1.5; }
+  .love-heart-translation { font-size: 10px; line-height: 1.4; }
+  .love-heart-prompt { font-size: 9.5px; }
+  .love-heart-options { gap: 2px; }
+  .love-heart-option { grid-template-columns: 16px 1fr; gap: 5px; padding: 2px 7px; border-radius: 8px; }
+  .love-heart-option-index { width: 16px; height: 16px; font-size: 8.5px; }
+  .love-heart-option b { font-size: 10.5px; line-height: 1.3; }
+  .love-heart-option small { margin-top: 0; font-size: 8px; line-height: 1.25; }
+  .love-heart-actions { gap: 6px; }
+  .love-heart-next { padding: 6px 12px; font-size: 11px; }
+  .love-heart-delta { font-size: 11px; }
+  .love-cg-hint { padding: 4px 9px; font-size: 9px; }
+  .love-cg-cutscene-img { object-fit: contain; background: #05040a; }
+  .love-cg-cutscene-vignette {
+    background: linear-gradient(180deg, rgba(5, 4, 10, .5) 0%, transparent 14%, transparent 60%, rgba(5, 4, 10, .55) 100%);
+  }
+  .love-cg-cutscene-caption {
+    top: calc(6px + env(safe-area-inset-top));
+    left: calc(6px + env(safe-area-inset-left));
+    gap: 0;
+    max-width: min(52vw, 360px);
+    padding: 5px 9px;
+    border-radius: 10px;
+  }
+  .love-cg-cutscene-badge { font-size: 8px; }
+  .love-cg-cutscene-caption b { font-size: 12px; }
+  .love-cg-cutscene-unlocked { margin-top: 1px; padding: 1px 6px; font-size: 8px; }
+  .love-cg-subtitle-toggle {
+    top: calc(6px + env(safe-area-inset-top));
+    right: calc(6px + env(safe-area-inset-right));
+    bottom: auto;
+    padding: 4px 9px;
+    font-size: 9px;
+  }
+  .love-cg-subtitle-toggle.is-pure { bottom: auto; }
+}

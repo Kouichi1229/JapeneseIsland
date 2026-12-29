@@ -13,6 +13,7 @@ import {
   LOVE_EMA_WALL_CAPACITY,
 } from '../../../data/love/ema';
 import type { LoveEmaWish } from '../../../features/love/persistence/loveEmaStorage';
+import { loveEmaWishSubtitleZh } from '../../../features/love/selectors/loveEmaWishes';
 import { useI18n } from '../../../i18n';
 import { LoveEmaIcon } from './LoveInteractionIcons';
 
@@ -25,7 +26,7 @@ type LoveEmaModalProps = {
 };
 
 export default function LoveEmaModal({ night, wishes, kotohaWishes, onAddWish, onClose }: LoveEmaModalProps) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const [draft, setDraft] = useState('');
   const [notice, setNotice] = useState('');
   const full = wishes.length >= LOVE_EMA_WALL_CAPACITY;
@@ -33,9 +34,10 @@ export default function LoveEmaModal({ night, wishes, kotohaWishes, onAddWish, o
   const fillTemplate = (id: string) => {
     const template = LOVE_EMA_TEMPLATES.find((item) => item.id === id);
     if (!template) return;
-    setDraft(locale === 'zh-TW' ? template.textZh : template.textJa);
+    setDraft(template.textJa);
     setNotice('');
   };
+  const draftSubtitle = loveEmaWishSubtitleZh(draft);
 
   const submit = () => {
     if (!draft.trim()) {
@@ -69,13 +71,17 @@ export default function LoveEmaModal({ night, wishes, kotohaWishes, onAddWish, o
         <div className="love-ema-compose">
           <div className="love-ema-preview" aria-hidden="true">
             <span className="love-ema-preview-string" />
-            <span className="love-ema-preview-text">{draft.trim() || t('心願尚未寫下')}</span>
+            <span className="love-ema-preview-words">
+              <span className="love-ema-preview-text" lang="ja">{draft.trim() || t('心願尚未寫下')}</span>
+              {draftSubtitle && <span className="love-ema-preview-zh" lang="zh-Hant">{draftSubtitle}</span>}
+            </span>
             <span className="love-ema-preview-seal" />
           </div>
           <label className="love-ema-label" htmlFor="love-ema-input">{t('寫下心願')}</label>
           <textarea
             id="love-ema-input"
             className="love-ema-input"
+            lang="ja"
             value={draft}
             maxLength={LOVE_EMA_MAX_LENGTH}
             placeholder={t('例：願能與喜歡的人一起看這座島的夕陽。')}
@@ -109,12 +115,16 @@ export default function LoveEmaModal({ night, wishes, kotohaWishes, onAddWish, o
               <small>{wish.author}</small>
               <span className="love-ema-card-seal" />
             </li>)}
-            {wishes.map((wish) => <li key={wish.id} className="love-ema-card">
-              <span className="love-ema-card-string" />
-              <p>{wish.text}</p>
-              <small>{t('旅人')}</small>
-              <span className="love-ema-card-seal" />
-            </li>)}
+            {wishes.map((wish) => {
+              const subtitle = loveEmaWishSubtitleZh(wish.text);
+              return <li key={wish.id} className="love-ema-card">
+                <span className="love-ema-card-string" />
+                <p lang="ja">{wish.text}</p>
+                {subtitle && <small className="love-ema-card-zh" lang="zh-Hant">{subtitle}</small>}
+                <small className="love-ema-card-author">{t('旅人')}</small>
+                <span className="love-ema-card-seal" />
+              </li>;
+            })}
           </ul>
           {!wishes.length && <p className="love-ema-empty">{t('まだ誰も掛けていない。最初の願いを掛けてみよう。')}</p>}
         </div>
