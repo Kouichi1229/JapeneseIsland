@@ -3,8 +3,8 @@
    Latin copy needs a looser leading, a shorter measure and stronger heading contrast than CJK. */
 
 html:is([lang="en"], [data-locale="en"]) {
-  --en-leading-body: 1.7;
-  --en-leading-copy: 1.65;
+  --en-leading-body: 1.8;
+  --en-leading-copy: 1.8;
   --en-leading-ui: 1.45;
   --en-measure: 66ch;
   --en-measure-narrow: 56ch;
@@ -12,11 +12,44 @@ html:is([lang="en"], [data-locale="en"]) {
   --en-hud-size: 0.8rem;
 }
 
-/* === Base rhythm === */
+/* === Latin copy uses Inter; Japanese sub-lines keep Noto Sans JP === */
 html:is([lang="en"], [data-locale="en"]) body {
-  line-height: 1.65;
+  font-family: var(--font-en);
+  line-height: var(--en-leading-body);
   letter-spacing: .003em;
   word-spacing: .01em;
+}
+
+html:is([lang="en"], [data-locale="en"]) :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-en);
+}
+
+/* 日文例句／標題在英文模式仍走 Noto Sans JP，避免漢字落到拉丁字型的系統備援。 */
+html:is([lang="en"], [data-locale="en"]) :is([lang="ja"], .font-jp):not(.font-serif) {
+  font-family: var(--font-jp);
+}
+
+/* 英文說明文字：與中文共用同一組字重與行距節奏，並禁止在撇號處拆字。 */
+html:is([lang="en"], [data-locale="en"]) :is(
+  .section-hint,
+  .grammar-explanation,
+  .connection-block p,
+  .example-chinese,
+  .example-context,
+  .interactive-explain,
+  .tone-scene-role,
+  .tone-example-zh,
+  .tone-note,
+  .comparison-table td:last-child,
+  .craft-step-copy,
+  .craft-note
+) {
+  font-family: var(--font-en);
+  font-weight: var(--copy-weight);
+  line-height: var(--copy-leading);
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: none;
 }
 
 html:is([lang="en"], [data-locale="en"]) :is(p, li, dd, dt, blockquote, figcaption, td, th, label) {

@@ -155,6 +155,7 @@ function choiceDirectionQuestion(prefecture: PrefectureCultureItem): GeographyCh
     focusZh: prefecture.capitalZh,
     promptJa: `「${regionName(prefecture, "nameJa")}」に位置し、県庁が「${prefecture.capitalJa}」、${neighborLabel}に隣接する県はどこですか。`,
     promptZh: `位於${regionName(prefecture, "nameZh")}、縣廳為${prefecture.capitalJa}，與${neighborLabel}相鄰的縣市是？`,
+    direction: { regionJa: regionName(prefecture, "nameJa"), capitalJa: prefecture.capitalJa, neighborsJa: neighbors },
     choices: buildChoiceOptions(prefecture.id, seed),
     answer: prefecture.id,
     explanationZh: `正解是${prefecture.nameZh}（${prefecture.nameJa}・${prefecture.reading}）。${prefecture.locationHintZh ?? ""}`,

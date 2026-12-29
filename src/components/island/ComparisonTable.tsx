@@ -120,18 +120,23 @@ export default function ComparisonTable({ grammars }: { grammars: GrammarItem[] 
         aria-valuetext={active ? `${active.pattern}，${active.jlptLevel}` : undefined}
       />
       <div className="tone-ticks" role="group" aria-label="句型刻度" ref={ticksRef}>
-        {sorted.map((grammar, index) => <button
-          key={grammar.id}
-          type="button"
-          className={`tone-tick ${index === activeIndex ? 'is-active' : ''}`}
-          ref={(element) => { tickRefs.current[grammar.id] = element; }}
-          onClick={() => select(index, true)}
-          aria-pressed={index === activeIndex}
-        >
-          <span className="tone-tick-dot" aria-hidden="true" />
-          <span className="tone-tick-pattern font-jp" lang="ja">{grammar.pattern}</span>
-          <span className="tone-tick-level">{grammar.jlptLevel}</span>
-        </button>)}
+        {sorted.map((grammar, index) => {
+          const label = localizeKanaCategory(grammar.pattern, locale);
+          const translated = label !== grammar.pattern;
+          return <button
+            key={grammar.id}
+            type="button"
+            className={`tone-tick ${index === activeIndex ? 'is-active' : ''}`}
+            ref={(element) => { tickRefs.current[grammar.id] = element; }}
+            onClick={() => select(index, true)}
+            aria-pressed={index === activeIndex}
+          >
+            <span className="tone-tick-dot" aria-hidden="true" />
+            <span className={`tone-tick-pattern ${translated ? '' : 'font-jp'}`} lang={translated ? 'en' : 'ja'}>{label}</span>
+            {translated && <span className="tone-tick-sub font-jp" lang="ja">{grammar.pattern}</span>}
+            <span className="tone-tick-level">{grammar.jlptLevel}</span>
+          </button>;
+        })}
       </div>
     </div>}
 

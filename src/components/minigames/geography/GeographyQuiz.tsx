@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocalizedDataText } from "@/i18n/useLocalizedDataText";
+import { useI18n } from "@/i18n";
 import { GEOGRAPHY_MASTER_STREAK_TARGET } from "@/features/culture/constants";
 import { PREFECTURE_BY_ID, getRegion } from "@/features/culture/selectors";
 import type { PrefectureId } from "@/features/culture/types";
@@ -38,6 +39,7 @@ export default function GeographyQuiz({
   masterUnlocked,
 }: GeographyQuizProps) {
   const L = useLocalizedDataText();
+  const { t, locale } = useI18n();
   const [sessionSeed, setSessionSeed] = useState(() => Math.random().toString(36).slice(2));
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<PrefectureId | null>(null);
@@ -55,6 +57,13 @@ export default function GeographyQuiz({
     [sessionSeed],
   );
   const question = questions[index];
+  const prompt = locale === "en" && question.direction
+    ? t("位於{region}、縣廳為{capital}，與{neighbors}相鄰的縣市是？", {
+      region: L(question.direction.regionJa),
+      capital: L(question.direction.capitalJa),
+      neighbors: question.direction.neighborsJa.map((name) => L(name)).join(", "),
+    })
+    : L(question.promptZh);
   const answered = picked !== null;
   const correct = answered && picked === question.answer;
   const answerPrefecture = PREFECTURE_BY_ID[question.answer];
@@ -200,7 +209,7 @@ export default function GeographyQuiz({
 
         <span className="geo-map-quiz-category">{L(question.categoryLabel)}</span>
         <p className="geo-quiz-prompt-ja font-jp" lang="ja">{question.promptJa}</p>
-        <p className="geo-quiz-prompt-zh">{L(question.promptZh)}</p>
+        <p className="geo-quiz-prompt-zh">{prompt}</p>
         </div>
 
         <div className="geo-quiz-ls-side geo-geography-ls-side">
