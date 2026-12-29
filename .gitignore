@@ -10,3 +10,5 @@ exam-studio/
 
 .env*
 tsconfig.tsbuildinfo
+
+artifacts/
