@@ -24,20 +24,7 @@ import { OkinawaGreetingBubble } from '../../casual/OkinawaGreetingBubble';
 import { usePasserbyGreeting } from '../../casual/usePasserbyGreeting';
 import type { ActiveLocale } from '../../../../../i18n/types';
 import { GroundBlendBands, ScatterMeadow } from '../okinawaGroundDecor';
-import { senagaBoardwalkAvoidCircles } from '../../../../../features/okinawa/engine/okinawaSenagaBoardwalk';
-import { SENAGA_COAST_BOARDWALK_CLEARANCE, SENAGA_COAST_BOARDWALK_WIDTH } from '../../../../../data/okinawa/senagaPlazaAvenue';
-
-/**
- * 廣場外圍的花草散佈避讓圈：廣場本體、白色露台、跨海木橋與星砂沙洲。
- * 讓花草只長在真正的空地上，不會穿進鋪面或沙洲。
- */
-const PLAZA_MEADOW_AVOID = [
-  { x: SENAGA_PLAZA_ORGANIC.centerX, z: SENAGA_PLAZA_ORGANIC.centerZ, radius: SENAGA_PLAZA_ORGANIC.radiusX + 1 },
-  { x: -14, z: 6, radius: 9 },
-  { x: 0, z: -22, radius: 4 },
-  { x: 0, z: -31, radius: 9 },
-  ...senagaBoardwalkAvoidCircles(SENAGA_COAST_BOARDWALK_WIDTH / 2 + SENAGA_COAST_BOARDWALK_CLEARANCE),
-];
+import { RESORT_MEADOW_AVOID } from '../../../../../features/okinawa/engine/okinawaResortMeadow';
 
 /** 藍白遮陽傘＋木桌＋兩張椅子＋冰飲，一組就是一席海景座位。 */
 function ParasolTable({ x, z, rotation }: { x: number; z: number; rotation: number }) {
@@ -152,7 +139,7 @@ export function SenagaPlaza({
       y={-0.004}
       solidColor="#e6ddc8"
     />
-    <ScatterMeadow seed={921} count={16} minRadius={11} maxRadius={21} avoid={PLAZA_MEADOW_AVOID} y={0.01} />
+    <ScatterMeadow seed={921} count={16} minRadius={11} maxRadius={21} avoid={RESORT_MEADOW_AVOID} y={0.01} />
 
     {SENAGA_PLAZA_PARASOLS.map((prop) => <ParasolTable key={`parasol-${prop.x}-${prop.z}`} {...prop} />)}
     {SENAGA_PLAZA_AVENUE_PARASOLS.map((prop) => <ParasolTable key={`avenue-parasol-${prop.x}-${prop.z}`} {...prop} />)}

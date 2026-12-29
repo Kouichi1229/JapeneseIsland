@@ -6,6 +6,7 @@
  * 本檔禁止引入 three／React／瀏覽器 API。
  */
 import type { OkinawaTourZoneId } from '../../../data/okinawa/tourZones';
+import { SHURI_YACHIMUN_WORKSHOP } from '../../../data/okinawa/worldProps';
 
 /** 可走沙盒半徑：直徑 45m 的五大連通觀光區。 */
 export const OKINAWA_SANDBOX_RADIUS = 22.5;
@@ -14,24 +15,45 @@ export const OKINAWA_VISUAL_RADIUS = 23.9;
 /** 海面高度，比草地低一階。 */
 export const OKINAWA_WATER_Y = -0.42;
 
+/**
+ * 狹長觀光區的附加據點。
+ * `radius` 有值時只涵蓋據點周邊這一圈，不會把隔壁觀光區的街道一起吞掉；
+ * 未給 `radius` 代表無限延伸（舊行為，僅供相容）。
+ */
+export interface OkinawaZoneAnchor {
+  x: number;
+  z: number;
+  radius?: number;
+}
+
 export interface OkinawaZoneLayout {
   id: OkinawaTourZoneId;
   center: { x: number; z: number };
   radius: number;
   /** 狹長觀光區的附加據點；最近觀光區判定會一併比較，活動半徑仍以中心為準。 */
-  anchors?: readonly { x: number; z: number }[];
+  anchors?: readonly OkinawaZoneAnchor[];
 }
 
 /**
  * 五大觀光區的中心與活動半徑。
  * 各區半徑較初版放大約 1.5～2 倍，店家、NPC 與步道不再擠在中央一小圈。
- * 首里區從石疊坡一路延伸到民宿前的開闊草地，因此加一個西側據點，
- * 讓民宿與車站之間草地上的工坊與陶藝職人仍歸在首里，而不是被判定成機場區。
+ * 首里區從石疊坡一路延伸到軌道後方的開闊草地，因此加一個西側據點：
+ * 搬到軌道後方的やちむん工坊與陶藝職人仍歸在首里，但據點半徑只涵蓋
+ * 工坊周邊，不會把國際通西側人行道一起算進首里。
  */
 export const OKINAWA_ZONE_LAYOUT: readonly OkinawaZoneLayout[] = [
   { id: 'naha-airport', center: { x: 3.0, z: 15.5 }, radius: 9.4 },
   { id: 'kokusai-dori', center: { x: 0, z: 2.4 }, radius: 11.5 },
-  { id: 'shuri-street', center: { x: 12.0, z: -8.5 }, radius: 15.0, anchors: [{ x: 8.4, z: 1.7 }] },
+  {
+    id: 'shuri-street',
+    center: { x: 12.0, z: -8.5 },
+    radius: 15.0,
+    anchors: [{
+      x: SHURI_YACHIMUN_WORKSHOP.origin.x,
+      z: SHURI_YACHIMUN_WORKSHOP.origin.z,
+      radius: 4.0,
+    }],
+  },
   { id: 'senagajima', center: { x: -14.0, z: 9.0 }, radius: 11.0 },
   { id: 'taketomi-beach', center: { x: 0, z: -32.0 }, radius: 7.2 },
 ];
@@ -77,10 +99,11 @@ export function nearestOkinawaZone(x: number, z: number): OkinawaZoneLayout {
   let nearest = OKINAWA_ZONE_LAYOUT[0];
   let best = Infinity;
   for (const zone of OKINAWA_ZONE_LAYOUT) {
-    const distance = Math.min(
-      Math.hypot(x - zone.center.x, z - zone.center.z),
-      ...(zone.anchors ?? []).map((anchor) => Math.hypot(x - anchor.x, z - anchor.z)),
-    );
+    const anchorDistances = (zone.anchors ?? [])
+      .map((anchor) => ({ anchor, distance: Math.hypot(x - anchor.x, z - anchor.z) }))
+      .filter(({ anchor, distance }) => anchor.radius === undefined || distance <= anchor.radius)
+      .map(({ distance }) => distance);
+    const distance = Math.min(Math.hypot(x - zone.center.x, z - zone.center.z), ...anchorDistances);
     if (distance < best) {
       best = distance;
       nearest = zone;
