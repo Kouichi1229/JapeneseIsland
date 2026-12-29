@@ -35,7 +35,7 @@ export const OKINAWA_GRANDMA_ENCOUNTER: OkinawaGrandmaEncounter = {
   question: {
     jp: 'あら……旅の方(たびのかた)かしら？　ちょっと聞いて(きいて)もいい？　この『ポカポカGO』のボール、どうやって投げれば(なげれば)いいの？',
     kana: 'あら……たびのかたかしら？　ちょっときいてもいい？　この「ぽかぽかごー」のぼーる、どうやってなげればいいの？',
-    zh: '哎呀……你是來旅行的嗎？可以稍微問你一下嗎？這個《ポカポカGO》的精靈球，到底該怎麼丟出去呀？',
+    zh: '哎呀……你是來旅行的嗎？可以稍微問你一下嗎？這個《ポカポカGO》的波卡球，到底該怎麼丟出去呀？',
     en: 'Oh my… are you a traveler? May I ask you something? How do you throw the ball in this "Pokapoka GO"?',
   },
   choices: {
@@ -67,9 +67,9 @@ export const OKINAWA_GRANDMA_ENCOUNTER: OkinawaGrandmaEncounter = {
   achievement: {
     id: 'pokago-friend',
     nameJa: 'ポカGOの友',
-    nameZh: '精靈夥伴之友',
-    nameEn: 'PokéGO Friend',
-    descriptionZh: '在國際通停下腳步，教會慢步老奶奶怎麼丟精靈球，成為她的《ポカポカGO》夥伴。',
+    nameZh: '波卡GO之友',
+    nameEn: 'Pokapoka GO Friend',
+    descriptionZh: '在國際通停下腳步，教會慢步老奶奶怎麼丟波卡球，成為她的《ポカポカGO》夥伴。',
     descriptionEn: 'You stopped on Kokusai-dori to teach the slow-walking grandma how to throw a ball, becoming her Pokapoka GO friend.',
     rewardZh: '沖繩黑糖糖果',
     rewardEn: 'Okinawan brown-sugar candy',

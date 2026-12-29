@@ -314,6 +314,331 @@
   overflow-y: auto;
 }
 
+/* 老奶奶彩蛋全屏 CG：圖片鋪滿整個畫面，底部對話框硬性不超過 40dvh，
+   名字、日文主行與翻譯副行都放在不透明底板內；手機橫式一屏看完、不捲動。 */
+.okinawa-grandma-cg {
+  position: fixed;
+  inset: 0;
+  z-index: 68;
+  overflow: hidden;
+  background: #140d08;
+  overscroll-behavior: contain;
+  touch-action: manipulation;
+}
+
+.okinawa-grandma-cg-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 34%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.okinawa-grandma-cg-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(20, 13, 8, 0.28) 0%, rgba(20, 13, 8, 0) 34%, rgba(20, 13, 8, 0.5) 72%, rgba(20, 13, 8, 0.86) 100%);
+}
+
+.okinawa-grandma-cg-top {
+  position: absolute;
+  z-index: 2;
+  top: calc(0.55rem + env(safe-area-inset-top, 0px));
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 12px;
+  pointer-events: none;
+}
+
+.okinawa-grandma-cg-top > * {
+  pointer-events: auto;
+}
+
+.okinawa-grandma-cg-plate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 240, 210, 0.6);
+  background: rgba(28, 18, 10, 0.72);
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #fff4dc;
+  backdrop-filter: blur(4px);
+}
+
+.okinawa-grandma-cg-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 240, 210, 0.7);
+  background: rgba(28, 18, 10, 0.72);
+  color: #fff4dc;
+  backdrop-filter: blur(4px);
+}
+
+.okinawa-grandma-cg-close:hover {
+  background: rgba(60, 38, 20, 0.9);
+}
+
+.okinawa-grandma-cg-panel {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  box-sizing: border-box;
+  max-height: 40vh;
+  max-height: 40dvh;
+  overflow: hidden;
+  padding: 9px max(12px, env(safe-area-inset-right, 0px)) calc(9px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  border-top: 3px solid #e0b483;
+  border-radius: 20px 20px 0 0;
+  background: #fffaf0;
+  box-shadow: 0 -18px 44px rgba(20, 13, 8, 0.45);
+}
+
+.okinawa-grandma-cg-line {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+}
+
+.okinawa-grandma-cg-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  min-width: 0;
+}
+
+.okinawa-grandma-cg-avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 999px;
+  border: 2px solid #f0c98f;
+  background: #fff3d6;
+  color: #a35a24;
+}
+
+.okinawa-grandma-cg-name-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.okinawa-grandma-cg-counter {
+  flex: none;
+  border-radius: 999px;
+  background: #f5e4c6;
+  padding: 2px 8px;
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #8a5a12;
+}
+
+.okinawa-grandma-cg-jp {
+  margin: 0;
+  min-height: 0;
+  font-size: 15px;
+  line-height: 1.42;
+  font-weight: 900;
+  color: #3d2b1f;
+}
+
+.okinawa-grandma-cg-sub {
+  margin: 0;
+  min-height: 0;
+  font-size: 12px;
+  line-height: 1.38;
+  color: #5b4430;
+}
+
+.okinawa-grandma-cg-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: none;
+}
+
+.okinawa-grandma-cg-start {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.okinawa-grandma-cg-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #b06a1f;
+}
+
+.okinawa-grandma-cg-start-hint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #7a5a3a;
+}
+
+.okinawa-grandma-cg-choice-box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 0;
+}
+
+.okinawa-grandma-cg-choice-prompt {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 800;
+  color: #3d2b1f;
+}
+
+.okinawa-grandma-cg-choices {
+  display: flex;
+  gap: 8px;
+}
+
+.okinawa-grandma-cg-choice {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 12px;
+  border: 1px solid #d9c3a2;
+  background: #fffdf6;
+  padding: 6px 9px;
+  text-align: left;
+}
+
+.okinawa-grandma-cg-choice.is-help {
+  border: 2px solid #e5a35a;
+  background: #fff7e6;
+}
+
+.okinawa-grandma-cg-choice-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #a34a22;
+}
+
+.okinawa-grandma-cg-choice-jp {
+  font-size: 10px;
+  line-height: 1.25;
+  color: #5b4430;
+}
+
+.okinawa-grandma-cg-achievement {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 0;
+}
+
+.okinawa-grandma-cg-achievement-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.okinawa-grandma-cg-achievement-medal {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 999px;
+  border: 2px solid #e7b859;
+  background: #fff4cf;
+  color: #b07d1c;
+}
+
+.okinawa-grandma-cg-achievement-desc {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: #6b5236;
+}
+
+.okinawa-grandma-cg-reward {
+  margin-right: auto;
+  font-size: 10px;
+  font-weight: 900;
+  color: #8a5a12;
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .okinawa-grandma-cg-panel {
+    gap: 2px;
+    padding: 4px max(10px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
+    border-top-width: 2px;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .okinawa-grandma-cg-panel .okinawa-primary {
+    padding: 5px 13px;
+    font-size: 12.5px;
+  }
+
+  .okinawa-grandma-cg-jp {
+    font-size: 12.5px;
+    line-height: 1.3;
+  }
+
+  .okinawa-grandma-cg-sub {
+    font-size: 10.5px;
+    line-height: 1.28;
+  }
+
+  .okinawa-grandma-cg-start-hint,
+  .okinawa-grandma-cg-choice-jp,
+  .okinawa-grandma-cg-achievement-desc {
+    display: none;
+  }
+
+  .okinawa-grandma-cg-choice-prompt {
+    font-size: 10.5px;
+  }
+
+  .okinawa-grandma-cg-choice {
+    padding: 5px 8px;
+  }
+
+  .okinawa-grandma-cg-avatar {
+    width: 22px;
+    height: 22px;
+  }
+}
+
 /* 對話卡開啟時收起「起身繼續觀光」與民宿入口等浮動提示，避免蓋住卡片或誤觸。 */
 .okinawa-page.is-dialogue-open .okinawa-bench-prompt,
 .okinawa-page.is-dialogue-open .okinawa-inn-door-marker {
