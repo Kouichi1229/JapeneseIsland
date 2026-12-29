@@ -954,7 +954,7 @@ export default function Home() {
       aria-expanded={landscapeMenuOpen}
       aria-controls="landscape-menu-dialog"
       onClick={() => setLandscapeMenuOpen((open) => !open)}
-    >{landscapeMenuOpen ? <><GameIcon name="close" size={15} /> 收起</> : <><GameIcon name="list" size={15} /> 選單</>}</button>}
+    >{landscapeMenuOpen ? <><GameIcon name="close" size={15} /> {t('收起')}</> : <><GameIcon name="list" size={15} /> {t('選單')}</>}</button>}
     {landscape && landscapeMenuOpen && <>
       <button type="button" className="landscape-menu-scrim" aria-label={t('關閉遊戲選單')} onClick={closeLandscapeMenu} />
       <section id="landscape-menu-dialog" className="landscape-menu-dialog" role="dialog" aria-modal="true" aria-labelledby="landscape-menu-title">
@@ -1185,7 +1185,7 @@ export default function Home() {
               : ISLANDS_WITHOUT_EXTERNAL_SHOP.has(walkIsland.id)
                 ? null
                 : <button type="button" className="walk-shop-button" onClick={() => setShopIslandId(walkIsland.id)}><GameIcon name="shop" size={14} /> {t('特產店')}</button>}
-          {walkIsland.id !== 'knowledge-island' && <Link className="walk-learn-link" href={`/island/${walkIsland.id}`}><GameIcon name="book" size={14} /> 開始學習</Link>}
+          {walkIsland.id !== 'knowledge-island' && <Link className="walk-learn-link" href={`/island/${walkIsland.id}`}><GameIcon name="book" size={14} /> {t('開始學習')}</Link>}
         </div>
         {npcMessage && <p className="walk-npc-tip"><GameIcon name="face" size={14} /> {npcMessage}</p>}
       </div>

@@ -1,6 +1,7 @@
 import type { GrammarItem, Island } from '../types';
 import type { ActiveLocale } from './types';
 import { grammarCardsEn } from './content/grammarCards.en';
+import { grammarPatternTitlesEn } from './content/grammarPatternTitles.en';
 import { islandEn } from './content/islands.en';
 import { openJlptEn } from './content/openjlpt.en';
 import { translate } from './translate';
@@ -98,18 +99,22 @@ export function localizeGrammars(grammars: GrammarItem[], locale: ActiveLocale):
   return locale === 'en' ? grammars.map((grammar) => localizeGrammar(grammar, locale)) : grammars;
 }
 
-/** Kana-island comparison rows are category names, not patterns to keep in Japanese. */
-const KANA_CATEGORY_EN: Record<string, string> = {
-  'あ行・か行': 'A-row & ka-row',
-  '濁音・半濁音': 'Voiced & semi-voiced sounds',
-  '拗音': 'Contracted sounds (yōon)',
-  '長音': 'Long vowels',
-  '促音': 'Geminate consonants',
-  '片假名外來語': 'Katakana loanwords',
-  '送り仮名': 'Okurigana',
-  '振り仮名': 'Furigana',
-};
+export interface GrammarPatternLabel {
+  /** Primary line: English title in English mode, the Japanese pattern otherwise. */
+  title: string;
+  /** Japanese term kept as a small subtitle when a title is shown. */
+  japanese: string;
+  translated: boolean;
+}
 
+/** Grammar terminology (conjugation forms, tone categories) gets an English title. */
+export function localizeGrammarPattern(pattern: string, locale: ActiveLocale): GrammarPatternLabel {
+  const title = locale === 'en' ? grammarPatternTitlesEn[pattern] : undefined;
+  if (!title) return { title: pattern, japanese: pattern, translated: false };
+  return { title, japanese: pattern, translated: true };
+}
+
+/** Kana-island comparison rows are category names, not patterns to keep in Japanese. */
 export function localizeKanaCategory(pattern: string, locale: ActiveLocale): string {
-  return locale === 'en' ? KANA_CATEGORY_EN[pattern] ?? pattern : pattern;
+  return localizeGrammarPattern(pattern, locale).title;
 }

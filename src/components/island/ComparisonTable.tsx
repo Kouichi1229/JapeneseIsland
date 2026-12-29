@@ -3,7 +3,8 @@
 import { useMemo, useRef, useState } from 'react';
 import type { GrammarItem, JLPTLevel } from '../../types';
 import { GameIcon, type GameIconName } from '../ui/GameIcons';
-import { localizeKanaCategory } from '../../i18n/localize';
+import { GrammarPatternLabel } from './GrammarPatternLabel';
+import { localizeGrammarPattern } from '../../i18n/localize';
 import { useI18nOrDefault } from '../../i18n';
 
 const LEVEL_ORDER: Record<JLPTLevel, number> = { 'pre-jlpt': 0, N5: 1, N4: 2, N3: 3, N2: 4, N1: 5 };
@@ -92,7 +93,7 @@ export default function ComparisonTable({ grammars }: { grammars: GrammarItem[] 
           <span className={`jlpt-badge jlpt-${levelTone[active.jlptLevel]}`}>{active.jlptLevel}</span>
         </div>
         <p className="tone-scene-role">{scene.role}</p>
-        <h3 className="tone-pattern font-jp" lang="ja">{active.pattern}</h3>
+        <h3 className="tone-pattern"><GrammarPatternLabel pattern={active.pattern} locale={locale} /></h3>
         {example
           ? <>
             <p className="tone-example font-jp" lang="ja">{example.japanese}</p>
@@ -121,8 +122,7 @@ export default function ComparisonTable({ grammars }: { grammars: GrammarItem[] 
       />
       <div className="tone-ticks" role="group" aria-label="句型刻度" ref={ticksRef}>
         {sorted.map((grammar, index) => {
-          const label = localizeKanaCategory(grammar.pattern, locale);
-          const translated = label !== grammar.pattern;
+          const label = localizeGrammarPattern(grammar.pattern, locale);
           return <button
             key={grammar.id}
             type="button"
@@ -132,8 +132,8 @@ export default function ComparisonTable({ grammars }: { grammars: GrammarItem[] 
             aria-pressed={index === activeIndex}
           >
             <span className="tone-tick-dot" aria-hidden="true" />
-            <span className={`tone-tick-pattern ${translated ? '' : 'font-jp'}`} lang={translated ? 'en' : 'ja'}>{label}</span>
-            {translated && <span className="tone-tick-sub font-jp" lang="ja">{grammar.pattern}</span>}
+            <span className={`tone-tick-pattern ${label.translated ? '' : 'font-jp'}`} lang={label.translated ? 'en' : 'ja'}>{label.title}</span>
+            {label.translated && <span className="tone-tick-sub font-jp" lang="ja">{label.japanese}</span>}
             <span className="tone-tick-level">{grammar.jlptLevel}</span>
           </button>;
         })}
@@ -145,8 +145,6 @@ export default function ComparisonTable({ grammars }: { grammars: GrammarItem[] 
         <thead><tr><th>句型</th><th>級別</th><th>語氣標籤</th><th>差異重點</th></tr></thead>
         <tbody>{sorted.map((grammar, index) => {
           const isActive = index === activeIndex;
-          const label = localizeKanaCategory(grammar.pattern, locale);
-          const translated = label !== grammar.pattern;
           return <tr
             key={grammar.id}
             ref={(element) => { rowRefs.current[grammar.id] = element; }}
@@ -161,7 +159,7 @@ export default function ComparisonTable({ grammars }: { grammars: GrammarItem[] 
             tabIndex={0}
             aria-current={isActive ? 'true' : undefined}
           >
-            <td><a href={`#${grammar.id}`} lang={translated ? 'en' : 'ja'} className={translated ? '' : 'font-jp'}>{label}</a></td>
+            <td><a href={`#${grammar.id}`} className="comparison-pattern-link"><GrammarPatternLabel pattern={grammar.pattern} locale={locale} /></a></td>
             <td><span className={`jlpt-badge jlpt-${levelTone[grammar.jlptLevel]}`}>{grammar.jlptLevel}</span></td>
             <td>{grammar.nuanceTags.map((tag) => <span className="nuance-chip" key={tag}>{tag}</span>)}</td>
             <td>{grammar.comparisonNote}</td>

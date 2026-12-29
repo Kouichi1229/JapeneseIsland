@@ -67,7 +67,7 @@ export default function IslandPage() {
     return () => setScene('islands');
   }, [islandId, setScene]);
 
-  if (!island) return <main className="island-page"><Link href="/">← {t('回地圖')}</Link><h1>{t('找不到島嶼')}</h1></main>;
+  if (!island) return <main className="island-page"><Link href="/" className="back-link">← {t('回地圖')}</Link><h1>{t('找不到島嶼')}</h1></main>;
 
   // 文化島沿用既有動態路由，不建立平行的 /islands/* app tree（見 EXISTING_SYSTEM_AUDIT.md §2）。
   if (islandId === 'japan-geography') return <GeographyIslandPage island={island} />;

@@ -8,6 +8,8 @@ import { useProgress } from '../../hooks/useProgress';
 import { playKarutaMiss, playStampSound } from '../../utils/soundEffects';
 import { speakJapanese, stopJapaneseSpeech } from '../../utils/japaneseSpeech';
 import InteractiveWidget from './InteractiveWidget';
+import { GrammarPatternLabel } from './GrammarPatternLabel';
+import { StampIcon, renderJapaneseSegments } from './grammarCardBits';
 import { useI18n } from '../../i18n';
 import { buildGrammarQuiz, findKeyword } from '../../features/grammar/engine/grammarQuiz';
 
@@ -82,7 +84,7 @@ export default function GrammarCard({ grammar, islands, allGrammar }: { grammar:
             <span>{t('習得')}</span>
             <small>{locale === 'en' ? 'GRAMMAR' : 'MASTERED'}</small>
           </span>}
-          <header className="grammar-card-heading"><h3 lang="ja" className="font-jp">{grammar.pattern}</h3><span className={`jlpt-badge jlpt-${levelTone[grammar.jlptLevel]}`}>{grammar.jlptLevel}</span></header>
+          <header className="grammar-card-heading"><h3 className="grammar-pattern-heading"><GrammarPatternLabel pattern={grammar.pattern} locale={locale} /></h3><span className={`jlpt-badge jlpt-${levelTone[grammar.jlptLevel]}`}>{grammar.jlptLevel}</span></header>
           <div className="grammar-tags">{grammar.nuanceTags.map((tag) => <span className="nuance-chip" key={tag}>{tag}</span>)}</div>
           <div className="connection-block"><b>接續方式</b><p>{grammar.connection}</p></div>
           <p className="grammar-explanation">{grammar.explanationZh}</p>
@@ -115,7 +117,7 @@ export default function GrammarCard({ grammar, islands, allGrammar }: { grammar:
             </div>;
           })}
           <InteractiveWidget grammar={grammar} />
-          {related.length > 0 && <footer className="related-knowledge"><b>關聯知識</b><div>{related.map((item) => <Link className="related-link" key={item.id} href={`/island/${item.islandId}#${item.id}`}>{item.islandId === grammar.islandId ? '同島近義：' : '前置基礎：'}{islands.find((island) => island.id === item.islandId)?.name} · <span lang="ja" className="font-jp">{item.pattern}</span></Link>)}</div></footer>}
+          {related.length > 0 && <footer className="related-knowledge"><b>關聯知識</b><div>{related.map((item) => <Link className="related-link" key={item.id} href={`/island/${item.islandId}#${item.id}`}>{item.islandId === grammar.islandId ? '同島近義：' : '前置基礎：'}{islands.find((island) => island.id === item.islandId)?.name} · <GrammarPatternLabel pattern={item.pattern} locale={locale} className="related-pattern" /></Link>)}</div></footer>}
           <div className="grammar-challenge-row">
             <button
               type="button"
@@ -276,7 +278,7 @@ export function GrammarLandscapeCard({ grammar, allGrammar, islands, index, tota
         <span className="lgc-index">句型 {index + 1} / {total}</span>
         <span className={`jlpt-badge jlpt-${levelTone[grammar.jlptLevel]}`}>{grammar.jlptLevel}</span>
       </header>
-      <h3 lang="ja" className="font-jp lgc-pattern">{grammar.pattern}</h3>
+      <h3 className="lgc-pattern"><GrammarPatternLabel pattern={grammar.pattern} locale={locale} /></h3>
       <div className="grammar-tags">{grammar.nuanceTags.map((tag) => <span className="nuance-chip" key={tag}>{tag}</span>)}</div>
       <div className="connection-block"><b>接續方式</b><p>{grammar.connection}</p></div>
       <p className="lgc-explanation">{grammar.explanationZh}</p>
@@ -285,7 +287,7 @@ export function GrammarLandscapeCard({ grammar, allGrammar, islands, index, tota
         <b>關聯知識</b>
         <div>
           {related.map((item) => <Link className="related-link" key={item.id} href={`/island/${item.islandId}#${item.id}`}>
-            {item.islandId === grammar.islandId ? '同島近義：' : '前置基礎：'}{islands.find((island) => island.id === item.islandId)?.name} · <span lang="ja" className="font-jp">{item.pattern}</span>
+            {item.islandId === grammar.islandId ? '同島近義：' : '前置基礎：'}{islands.find((island) => island.id === item.islandId)?.name} · <GrammarPatternLabel pattern={item.pattern} locale={locale} className="related-pattern" />
           </Link>)}
         </div>
       </footer>}
@@ -384,17 +386,4 @@ export function GrammarLandscapeCard({ grammar, allGrammar, islands, index, tota
       </div>
     </div>}
   </article>;
-}
-
-function renderJapaneseSegments(text: string) {
-  return text.split(/(「[^」]*」)/g).map((part, index) => part.startsWith('「')
-    ? <span key={index} lang="ja" className="font-jp">{part}</span>
-    : part);
-}
-
-function StampIcon() {
-  return <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
-    <path d="M9 3.5h6l-1 5.2h2.4a2.1 2.1 0 0 1 2.1 2.1v1.4H5.5v-1.4a2.1 2.1 0 0 1 2.1-2.1H10z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-    <path d="M5 14.6h14v2.2a1.7 1.7 0 0 1-1.7 1.7H6.7A1.7 1.7 0 0 1 5 16.8z" fill="currentColor" />
-  </svg>;
 }
