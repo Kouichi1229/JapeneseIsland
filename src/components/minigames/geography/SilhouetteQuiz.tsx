@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useLocalizedDataText } from "@/i18n/useLocalizedDataText";
 import {
   PREFECTURES,
   getPrefectureShape,
@@ -41,6 +42,7 @@ function buildChoices(answer: PrefectureCultureItem, seed: string): PrefectureCu
  * 角落的指北針會同步旋轉，提供方向線索；三階段提示不扣分，降低盲猜挫折。
  */
 export default function SilhouetteQuiz({ onClose, onRecordAnswer, bestStreak }: SilhouetteQuizProps) {
+  const L = useLocalizedDataText();
   const [sessionSeed] = useState(() => Math.random().toString(36).slice(2));
   const [mode, setMode] = useState<SilhouetteMode>("normal");
   const [index, setIndex] = useState(0);
@@ -199,7 +201,7 @@ export default function SilhouetteQuiz({ onClose, onRecordAnswer, bestStreak }: 
           {!hintFood && !hintSpot ? "此縣市未收錄美食與名勝關鍵字。" : null}
         </p>}
         {hintLevel >= 3 && (question.silhouetteHintJa
-          ? <p>🧩 形狀聯想：<span lang="ja" className="font-jp">{question.silhouetteHintJa}</span>{question.silhouetteHintZh ? `（${question.silhouetteHintZh}）` : ""}</p>
+          ? <p>🧩 形狀聯想：<span lang="ja" className="font-jp">{question.silhouetteHintJa}</span>{question.silhouetteHintZh ? `（${L(question.silhouetteHintZh)}）` : ""}</p>
           : <p>🧩 形狀聯想：此縣市未收錄趣味聯想，觀察輪廓的凹凸與比例吧。</p>)}
       </div>}
 
@@ -229,7 +231,7 @@ export default function SilhouetteQuiz({ onClose, onRecordAnswer, bestStreak }: 
         <strong>{correct ? "⭕ 答對了！" : "❌ 再確認一下！"}</strong>
         <p>正解：<span lang="ja" className="font-jp">{question.nameJa}（{question.reading}）・{region?.nameJa}</span>／{question.nameZh}</p>
         {question.silhouetteHintJa
-          ? <p className="geo-silhouette-hint">💡 <span lang="ja" className="font-jp">{question.silhouetteHintJa}</span>{question.silhouetteHintZh ? `（${question.silhouetteHintZh}）` : ""}</p>
+          ? <p className="geo-silhouette-hint">💡 <span lang="ja" className="font-jp">{question.silhouetteHintJa}</span>{question.silhouetteHintZh ? `（${L(question.silhouetteHintZh)}）` : ""}</p>
           : <p className="geo-silhouette-hint geo-info-muted">這個縣市的輪廓沒有收錄趣味聯想，記住它的外形吧。</p>}
       </div>}
 

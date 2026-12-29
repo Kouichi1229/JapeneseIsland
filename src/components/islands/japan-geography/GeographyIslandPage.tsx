@@ -17,6 +17,8 @@ import DataSourceCredits from "./DataSourceCredits";
 import GeographyQuiz from "@/components/minigames/geography/GeographyQuiz";
 import SilhouetteQuiz from "@/components/minigames/geography/SilhouetteQuiz";
 import PrefectureMapQuiz from "@/components/minigames/geography/PrefectureMapQuiz";
+import { useI18n } from "@/i18n";
+import { useLocalizedDataText } from "@/i18n/useLocalizedDataText";
 
 /**
  * 日本地理觀光島頁面（掛在既有 /island/japan-geography 動態路由下）。
@@ -25,6 +27,8 @@ import PrefectureMapQuiz from "@/components/minigames/geography/PrefectureMapQui
  * 一般 DOM，因此手機不會被 WebGL 圖層攔截點擊。
  */
 export default function GeographyIslandPage({ island }: { island: Island }) {
+  const { t } = useI18n();
+  const L = useLocalizedDataText();
   const mobile = useMobileViewport();
   const culture = useCultureProgress();
   const { addCoins } = useProgress();
@@ -75,11 +79,11 @@ export default function GeographyIslandPage({ island }: { island: Island }) {
       <p className="eyebrow">CULTURE ARCHIPELAGO · {island.landmarkName}</p>
       <h1>{island.name}</h1>
       <p>{island.description}</p>
-      <p className="geo-disclaimer-badge"><GameIcon name="warning" size={13} /> {MAP_DISCLAIMER_ZH}</p>
+      <p className="geo-disclaimer-badge"><GameIcon name="warning" size={13} /> {t(MAP_DISCLAIMER_ZH)}</p>
       <div className="geo-island-stats">
-        <span className="inline-flex items-center gap-1"><GameIcon name="compass" size={13} />已探索 <b>{culture.exploredPrefectureIds.length}</b> / {PREFECTURES.length} 縣市</span>
-        <span className="inline-flex items-center gap-1"><GameIcon name="flame" size={13} />問答最佳連續 <b>{culture.geographyQuizBestStreak}</b> 題</span>
-        <span className="inline-flex items-center gap-1"><GameIcon name="map" size={13} />剪影最佳連續 <b>{culture.silhouetteQuizBestStreak}</b> 題</span>
+        <span className="inline-flex items-center gap-1"><GameIcon name="compass" size={13} />{t("已探索 {done} / {total} 縣市", { done: culture.exploredPrefectureIds.length, total: PREFECTURES.length })}</span>
+        <span className="inline-flex items-center gap-1"><GameIcon name="flame" size={13} />{t("問答最佳連續 {count} 題", { count: culture.geographyQuizBestStreak })}</span>
+        <span className="inline-flex items-center gap-1"><GameIcon name="map" size={13} />{t("剪影最佳連續 {count} 題", { count: culture.silhouetteQuizBestStreak })}</span>
         {masterUnlocked
           ? <span className="geo-master-badge inline-flex items-center gap-1"><GameIcon name="medal" size={13} />地理達人御朱印已收藏</span>
           : <span className="geo-master-hint">連續答對 3 題可解鎖地理達人御朱印</span>}

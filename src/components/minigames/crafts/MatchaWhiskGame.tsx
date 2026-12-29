@@ -25,6 +25,7 @@ import {
 } from "@/features/culture/crafts/matchaWhisk";
 import { playBeatHit, playDangoChime, playIslandTap, playKarutaVictory, playUiClick } from "@/utils/soundEffects";
 import { useMobileAutoCenter } from "@/hooks/useMobileAutoCenter";
+import { useI18n } from "@/i18n";
 import { useCraftFeedback } from "./craftFeedback";
 import { clamp, svgPoint, toPercent, type CraftPoint as Point } from "./craftMath";
 import { detectWebGL, useIsMobile, stagePoint } from "./matcha/matchaEnvironment";
@@ -49,6 +50,7 @@ export interface MatchaWhiskGameProps {
 }
 
 export default function MatchaWhiskGame({ craft, onFinished }: MatchaWhiskGameProps) {
+  const { t } = useI18n();
   const { bursts, burst } = useCraftFeedback();
   const mobile = useIsMobile();
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -326,7 +328,7 @@ export default function MatchaWhiskGame({ craft, onFinished }: MatchaWhiskGamePr
   };
 
   return <div ref={rootRef} className="matcha-game">
-    <ol className="craft-step-track" aria-label="抹茶點茶步驟">
+    <ol className="craft-step-track" aria-label={t("抹茶點茶步驟")}>
       {STEPS.map((entry) => <li
         key={entry.id}
         className={entry.id === step ? "is-current" : STEPS.findIndex((item) => item.id === step) > STEPS.findIndex((item) => item.id === entry.id) ? "is-done" : ""}

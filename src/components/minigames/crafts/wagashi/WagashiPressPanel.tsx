@@ -21,6 +21,7 @@ import {
 import { WagashiCanvas, type CanvasHandlers } from "./WagashiCanvas";
 import { StagePlaceholder } from "./WagashiStagePlaceholder";
 import { WagashiStage3D } from "./three/WagashiStage3D";
+import { useI18n } from "@/i18n";
 
 export interface WagashiPressPanelProps {
   season: WagashiSeason;
@@ -71,9 +72,10 @@ export function WagashiPressPanel({
   onReset,
   onCanvasError,
 }: WagashiPressPanelProps) {
+  const { t } = useI18n();
   return <div className="craft-step-panel">
       <p className="craft-step-copy">
-        {use3d ? PRESS_INSTRUCTIONS[season.id] : "沿著引導線壓出這款和菓子的紋路。"}（{state.pressStrokes.length} / {WAGASHI_PRESS_TARGET} 道）。需要檢查側面凹痕時，點右下角「🔄 轉動木盤」。
+        {t(use3d ? PRESS_INSTRUCTIONS[season.id] : "沿著引導線壓出這款和菓子的紋路。")}（{state.pressStrokes.length} / {WAGASHI_PRESS_TARGET} {t("道")}）。{t("需要檢查側面凹痕時，點右下角「🔄 轉動木盤」。")}
         <span className="craft-ja">三角棒で模様を押します。</span>
       </p>
       <div className="craft-stage">
@@ -121,13 +123,13 @@ export function WagashiPressPanel({
           className="craft-primary-button"
           disabled={state.pressStrokes.length < WAGASHI_PRESS_TARGET}
           onClick={onNext}
-        >花瓣壓好了，點金箔 →</button>
+        >{t("花瓣壓好了，點金箔 →")}</button>
         <button
           type="button"
           className="craft-secondary-button"
           disabled={state.pressStrokes.length === 0}
           onClick={onReset}
-        >重壓花紋</button>
+        >{t("重壓花紋")}</button>
       </div>
       {notice && <p className="craft-notice" role="status">{notice}</p>}
     </div>;

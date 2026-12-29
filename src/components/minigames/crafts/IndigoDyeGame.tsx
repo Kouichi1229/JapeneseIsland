@@ -29,6 +29,7 @@ import {
 } from "@/features/culture/crafts/indigoDye";
 import { playDangoChime, playIslandTap, playKarutaVictory, playUiClick } from "@/utils/soundEffects";
 import { useMobileAutoCenter } from "@/hooks/useMobileAutoCenter";
+import { useI18n } from "@/i18n";
 import { useCraftFeedback } from "./craftFeedback";
 import { clamp, mixHex, svgPoint, type CraftPoint as Point } from "./craftMath";
 import { buildPinchedClothPath } from "./indigo/indigoClothGeometry";
@@ -55,6 +56,7 @@ export interface IndigoDyeGameProps {
 }
 
 export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps) {
+  const { t } = useI18n();
   const { bursts, burst } = useCraftFeedback();
   const mobile = useIsMobile();
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -132,7 +134,7 @@ export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps)
       setDyeMs(0);
       setClothOffset(0);
       setDroplets(false);
-      setNotice(`只浸了 ${(elapsed / 1000).toFixed(1)} 秒，布還沒吃色（至少要 ${INDIGO_MIN_DYE_MS / 1000} 秒）。再拉進染缸一次。`);
+      setNotice(t("只浸了 {seconds} 秒，布還沒吃色（至少要 {min} 秒）。再拉進染缸一次。", { seconds: (elapsed / 1000).toFixed(1), min: INDIGO_MIN_DYE_MS / 1000 }));
       return;
     }
     setPattern(buildIndigoPatternFromBands(foldType, elapsed, bands));
@@ -179,11 +181,11 @@ export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps)
     const distance = Math.hypot(dx, dy);
     setDrag(null);
     if (distance < TIE_MIN_DISTANCE) {
-      setNotice("再拉長一點，橡皮筋才會緊緊箍住布。");
+      setNotice(t("再拉長一點，橡皮筋才會緊緊箍住布。"));
       return;
     }
     if (bands.length >= INDIGO_MAX_BANDS) {
-      setNotice(`最多綁 ${INDIGO_MAX_BANDS} 條橡皮筋，這樣就夠了。`);
+      setNotice(t("最多綁 {max} 條橡皮筋，這樣就夠了。", { max: INDIGO_MAX_BANDS }));
       return;
     }
     const mid = { x: (start.x + current.x) / 2, y: (start.y + current.y) / 2 };
@@ -315,7 +317,7 @@ export default function IndigoDyeGame({ craft, onFinished }: IndigoDyeGameProps)
   const finishGame = () => { playUiClick(); onFinished(); };
 
   return <div ref={rootRef} className="indigo-game">
-    <ol className="craft-step-track" aria-label="藍染步驟">
+    <ol className="craft-step-track" aria-label={t("藍染步驟")}>
       {INDIGO_STEPS.map((entry, index) => <li
         key={entry.id}
         className={entry.id === step ? "is-current" : INDIGO_STEPS.findIndex((item) => item.id === step) > index ? "is-done" : ""}

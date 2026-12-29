@@ -27,7 +27,6 @@ export default function SenagaShuttleBusOverlay({
   const line = stage === 'boarding'
     ? copy.boarding
     : stage === 'arriving' ? copy.arriving : copy.cruise;
-  const announcement = locale === 'zh-TW' ? destination.announcementZh : destination.announcementEn;
   const destinationName = locale === 'zh-TW' ? destination.nameZh : destination.nameEn;
   return <div className="okinawa-shuttle-bus-overlay" aria-live="polite">
     <div className="okinawa-shuttle-bus-overlay-top">
@@ -41,7 +40,12 @@ export default function SenagaShuttleBusOverlay({
     </div>
     <div className="okinawa-shuttle-bus-overlay-bottom">
       <p className="okinawa-shuttle-bus-overlay-line">{line}</p>
-      <p className="okinawa-shuttle-bus-overlay-announcement" lang={locale === 'zh-TW' ? 'zh-Hant' : 'en'}>{announcement}</p>
+      {locale === 'zh-TW'
+        ? <p className="okinawa-shuttle-bus-overlay-announcement" lang="zh-Hant">{destination.announcementZh}</p>
+        : <>
+          <p className="okinawa-shuttle-bus-overlay-announcement font-jp" lang="ja">{destination.announcementJa}</p>
+          <p className="okinawa-shuttle-bus-overlay-announcement" lang="en">{destination.announcementEn}</p>
+        </>}
       <div className="okinawa-shuttle-bus-overlay-progress" aria-hidden="true">
         <span style={{ width: `${Math.round(progress * 100)}%` }} />
       </div>

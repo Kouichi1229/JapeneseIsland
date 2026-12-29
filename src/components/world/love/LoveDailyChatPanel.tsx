@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { GameIcon } from '../../ui/GameIcons';
 import type { LoveNpcSpec } from '../../../data/love/npcs';
 import type { LoveDailyChat, LoveDailyChatOption } from '../../../data/love/dailyChats';
@@ -8,6 +8,7 @@ import { resolveLovePlayerText } from '../../../features/love/persistence/lovePr
 import {
   loveRecentDailyChatIds,
   pickLoveDailyChat,
+  shuffleLoveChatOptions,
 } from '../../../features/love/selectors/loveDailyChats';
 import { playLoveVoice, stopLoveVoice } from '../../../features/love/audio/loveVoicePlayer';
 import { playLoveSe } from '../../../features/love/audio/loveAudioManager';
@@ -135,6 +136,8 @@ export default function LoveDailyChatPanel({
   };
 
   const reply = chosen?.replyJa ?? null;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const options = useMemo(() => shuffleLoveChatOptions(chat?.options ?? []), [chat?.id]);
 
   return <div className="love-daily-chat">
     <div className="love-dialog-toolbar">
@@ -179,7 +182,7 @@ export default function LoveDailyChatPanel({
           </p>}
 
         <div className="love-dialog-options">
-          {chat.options.map((option, index) => {
+          {options.map((option, index) => {
             const isChosen = chosen?.id === option.id;
             return <button
               key={option.id}

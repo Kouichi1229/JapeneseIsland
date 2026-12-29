@@ -21,6 +21,7 @@ import {
 import { IndigoVatCanvas } from "./IndigoVatCanvas";
 import { StagePlaceholder } from "./IndigoStagePlaceholder";
 import { IndigoStage3D } from "./three/IndigoStage3D";
+import { useI18n } from "@/i18n";
 
 export interface IndigoDyePanelProps {
   fold: IndigoFoldDefinition;
@@ -75,9 +76,10 @@ export function IndigoDyePanel({
   onDyeUp,
   onCanvasError,
 }: IndigoDyePanelProps) {
+  const { t } = useI18n();
   return <div className="craft-step-panel">
       <p className="craft-step-copy">
-        按住布塊往下拖進染缸，或按住布塊不放讓它慢慢沉入；維持按壓，顏色會從水色漸變成濃紺。放開即決定深淺（最長 {INDIGO_MAX_DYE_MS / 1000} 秒）。
+        {t("按住布塊往下拖進染缸，或按住布塊不放讓它慢慢沉入；維持按壓，顏色會從水色漸變成濃紺。放開即決定深淺（最長 {seconds} 秒）。", { seconds: INDIGO_MAX_DYE_MS / 1000 })}
         <span className="craft-ja">藍に浸します。</span>
       </p>
       <div className="craft-stage">
@@ -118,15 +120,15 @@ export function IndigoDyePanel({
         <CraftBurstLayer bursts={bursts} />
       </div>
       <div className="indigo-dye-meta">
-        <p className="indigo-timer">浸染 {(dyeMs / 1000).toFixed(1)} 秒</p>
-        <p className="indigo-level">{liveLevel ? LEVEL_LABEL[liveLevel] : UNDYED_LABEL}</p>
+        <p className="indigo-timer">{t("浸染 {seconds} 秒", { seconds: (dyeMs / 1000).toFixed(1) })}</p>
+        <p className="indigo-level">{t(liveLevel ? LEVEL_LABEL[liveLevel] : UNDYED_LABEL)}</p>
         <div className="indigo-dye-marks" aria-hidden="true">
           <span style={{ left: `${(INDIGO_DYE_LIGHT_MS / INDIGO_MAX_DYE_MS) * 100}%` }}>{INDIGO_DYE_LIGHT_MS / 1000}s</span>
           <span style={{ left: `${(INDIGO_DYE_DEEP_MS / INDIGO_MAX_DYE_MS) * 100}%` }}>{INDIGO_DYE_DEEP_MS / 1000}s</span>
           <i style={{ width: `${Math.min(100, dyeProgress * 100)}%` }} />
         </div>
       </div>
-      <p className="craft-note">{dragging ? DYE_NOTE.active : DYE_NOTE.idle}</p>
+      <p className="craft-note">{t(dragging ? DYE_NOTE.active : DYE_NOTE.idle)}</p>
       {notice && <p className="craft-notice" role="status">{notice}</p>}
     </div>;
 }

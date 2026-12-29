@@ -6,6 +6,8 @@ import { getPrefectureIslands, getRegion } from "@/features/culture/selectors";
 import { PREFECTURE_SHAPES } from "@/data/culture/prefectureShapes";
 import type { LocalizedName, PrefectureCultureItem } from "@/features/culture/types";
 import { REGION_COLORS } from "./regionPalette";
+import { useLocalizedDataText } from "@/i18n/useLocalizedDataText";
+import { useI18n } from "@/i18n";
 
 export interface PrefectureInfoPanelProps {
   prefecture: PrefectureCultureItem | null;
@@ -34,20 +36,23 @@ function NameWithReading({
   zh?: string;
   heading?: boolean;
 }) {
-  const showZh = Boolean(zh) && zh !== ja;
+  const L = useLocalizedDataText();
+  const zhText = L(zh);
+  const showZh = Boolean(zhText) && zhText !== ja;
   return <span className="geo-name-inline">
     <ruby lang="ja" className={`font-jp ${heading ? "geo-name-ja" : "geo-name-item"}`}>
       {ja}
       {reading ? <rt className="geo-name-reading">{reading}</rt> : null}
     </ruby>
-    {showZh && <span className="geo-name-zh">{zh}</span>}
+    {showZh && <span className="geo-name-zh">{zhText}</span>}
   </span>;
 }
 
 function ItemCard({ item, description }: { item: LocalizedName; description: string }) {
+  const L = useLocalizedDataText();
   return <li className="geo-info-item-card">
     <NameWithReading ja={item.nameJa} reading={item.reading} zh={item.nameZh} />
-    <p>{description}</p>
+    <p>{L(description)}</p>
   </li>;
 }
 
@@ -61,6 +66,8 @@ function SilhouettePreview({
   accent: string;
   regionName?: string;
 }) {
+  const { t } = useI18n();
+  const L = useLocalizedDataText();
   const shape = PREFECTURE_SHAPES.find((entry) => entry.prefectureId === prefecture.id);
   if (!shape) return null;
 
@@ -82,7 +89,7 @@ function SilhouettePreview({
         className="w-full h-full"
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`${prefecture.nameZh || prefecture.nameJa} 輪廓剪影`}
+        aria-label={t("{name} 輪廓剪影", { name: L(prefecture.nameZh) || prefecture.nameJa })}
         style={{ display: "block" }}
       >
         {shape.svgPaths.map((path, index) => <path
@@ -99,10 +106,10 @@ function SilhouettePreview({
     </div>
     <div className="min-w-0 flex-1">
       <p className="m-0 text-[.72rem] font-extrabold tracking-[.06em]" style={{ color: "var(--geo-accent)" }}>
-        縣市輪廓特徵
+        {t("縣市輪廓特徵")}
       </p>
       <p className="m-0 mt-1 text-[.78rem] leading-relaxed" style={{ color: "var(--geo-muted)" }}>
-        {hintZh}
+        {L(hintZh)}
       </p>
     </div>
   </div>;
@@ -119,6 +126,8 @@ function SilhouettePreview({
  * 文案為「前往〔島嶼名稱〕（〔景點名稱〕）」，不再使用「特產店」字樣。
  */
 export default function PrefectureInfoPanel({ prefecture, explored, onClose }: PrefectureInfoPanelProps) {
+  const { t } = useI18n();
+  const L = useLocalizedDataText();
   const [tab, setTab] = useState<InfoTabId>("basic");
 
   useEffect(() => {
@@ -127,9 +136,9 @@ export default function PrefectureInfoPanel({ prefecture, explored, onClose }: P
 
   if (!prefecture) {
     return <aside className="geo-info-panel geo-info-empty" aria-live="polite">
-      <h2>縣市探索資訊卡</h2>
-      <p>點擊 3D 地圖上的縣市 marker，或使用上方縣市清單，即可查看讀音、地方、美食與名勝。</p>
-      <p className="geo-info-note">地圖為學習用示意圖，縣界與位置僅供辨識，不可作為行政或測量依據。</p>
+      <h2>{t("縣市探索資訊卡")}</h2>
+      <p>{t("點擊 3D 地圖上的縣市 marker，或使用上方縣市清單，即可查看讀音、地方、美食與名勝。")}</p>
+      <p className="geo-info-note">{t("地圖為學習用示意圖，縣界與位置僅供辨識，不可作為行政或測量依據。")}</p>
     </aside>;
   }
 
@@ -139,7 +148,7 @@ export default function PrefectureInfoPanel({ prefecture, explored, onClose }: P
 
   return <aside className="geo-info-panel" aria-live="polite">
     <span className="geo-info-sheet-handle" aria-hidden="true" />
-    <button type="button" className="geo-info-close" onClick={onClose} aria-label="關閉縣市資訊卡">×</button>
+    <button type="button" className="geo-info-close" onClick={onClose} aria-label={t("關閉縣市資訊卡")}>×</button>
     <p className="geo-info-region" style={{ borderColor: regionColor }}>
       <i style={{ background: regionColor }} aria-hidden="true" />
       <span lang="ja" className="font-jp">{region?.nameJa ?? prefecture.regionId}</span>
@@ -148,9 +157,9 @@ export default function PrefectureInfoPanel({ prefecture, explored, onClose }: P
     <h2 className="text-2xl font-bold tracking-wide">
       <NameWithReading ja={prefecture.nameJa} reading={prefecture.reading} zh={prefecture.nameZh} heading />
     </h2>
-    <p className="geo-info-explored">{explored ? "✓ 已探索，已記錄到地理護照" : "尚未探索：本次點擊會記錄至地理護照"}</p>
+    <p className="geo-info-explored">{explored ? t("✓ 已探索，已記錄到地理護照") : t("尚未探索：本次點擊會記錄至地理護照")}</p>
 
-    <div className="geo-info-tabs grid grid-cols-3" role="tablist" aria-label="縣市資訊分類">
+    <div className="geo-info-tabs" role="tablist" aria-label={t("縣市資訊分類")}>
       {INFO_TABS.map((item) => <button
         key={item.id}
         type="button"
@@ -158,10 +167,10 @@ export default function PrefectureInfoPanel({ prefecture, explored, onClose }: P
         id={`geo-info-tab-${item.id}`}
         aria-selected={tab === item.id}
         aria-controls={`geo-info-panel-${item.id}`}
-        className={`geo-info-tab min-w-0 px-1.5 text-xs whitespace-nowrap ${tab === item.id ? "active" : ""}`}
+        className={`geo-info-tab px-1.5 text-xs ${tab === item.id ? "active" : ""}`}
         onClick={() => setTab(item.id)}
       >
-        <span aria-hidden="true">{item.icon}</span>{item.label}
+        <span aria-hidden="true">{item.icon}</span>{t(item.label)}
       </button>)}
     </div>
 
@@ -177,28 +186,28 @@ export default function PrefectureInfoPanel({ prefecture, explored, onClose }: P
           <dd className="text-sm leading-relaxed">
             <span className="geo-name-inline">
               <span lang="ja" className="font-jp geo-name-item">{prefecture.capitalJa}</span>
-              {prefecture.capitalZh !== prefecture.capitalJa && <span className="geo-name-zh">{prefecture.capitalZh}</span>}
+              {prefecture.capitalZh !== prefecture.capitalJa && <span className="geo-name-zh">{L(prefecture.capitalZh)}</span>}
             </span>
           </dd>
         </div>
         <div className="geo-info-fact-pair">
           <div>
             <dt>面積</dt>
-            <dd>約 {prefecture.areaKm2.toLocaleString("en-US")} km²</dd>
+            <dd>{t("約 {area} km²", { area: prefecture.areaKm2.toLocaleString("en-US") })}</dd>
           </div>
           <div>
             <dt>人口</dt>
-            <dd>{prefecture.populationApprox}</dd>
+            <dd>{L(prefecture.populationApprox)}</dd>
           </div>
         </div>
         <div>
           <dt>關鍵字</dt>
-          <dd className="geo-info-tags">{prefecture.tags.map((tag) => <span key={tag}>{tag}</span>)}</dd>
+          <dd className="geo-info-tags">{prefecture.tags.map((tag) => <span key={tag}>{L(tag)}</span>)}</dd>
         </div>
         <div>
           <dt>縣市輪廓剪影</dt>
           <dd>
-            <SilhouettePreview prefecture={prefecture} accent={regionColor} regionName={region?.nameZh ?? region?.nameJa} />
+            <SilhouettePreview prefecture={prefecture} accent={regionColor} regionName={L(region?.nameZh) || region?.nameJa} />
           </dd>
         </div>
       </dl>}
@@ -209,7 +218,7 @@ export default function PrefectureInfoPanel({ prefecture, explored, onClose }: P
           <dd>
             <ul className="geo-info-item-list">
               {prefecture.specialtyFood
-                ? <ItemCard item={prefecture.specialtyFood} description={prefecture.specialtyFood.descriptionZh} />
+                ? <ItemCard item={prefecture.specialtyFood} description={L(prefecture.specialtyFood.descriptionZh)} />
                 : <li className="geo-info-item-card"><p>當地代表美食資料建置中。</p></li>}
             </ul>
           </dd>
@@ -218,7 +227,7 @@ export default function PrefectureInfoPanel({ prefecture, explored, onClose }: P
           <dt>名勝</dt>
           <dd>
             <ul className="geo-info-item-list">
-              {prefecture.famousSpots.slice(0, 3).map((spot) => <ItemCard key={spot.nameJa} item={spot} description={`${spot.descriptionZh}｜${spot.quizHintJa}`} />)}
+              {prefecture.famousSpots.slice(0, 3).map((spot) => <ItemCard key={spot.nameJa} item={spot} description={`${L(spot.descriptionZh)}｜${spot.quizHintJa}`} />)}
             </ul>
           </dd>
         </div>
@@ -229,21 +238,21 @@ export default function PrefectureInfoPanel({ prefecture, explored, onClose }: P
           <dt>代表祭典／活動</dt>
           <dd>
             <ul className="geo-info-item-list">
-              {prefecture.festivals.map((festival) => <ItemCard key={festival.nameJa} item={festival} description={festival.descriptionZh} />)}
+              {prefecture.festivals.map((festival) => <ItemCard key={festival.nameJa} item={festival} description={L(festival.descriptionZh)} />)}
             </ul>
           </dd>
         </div>
         {prefecture.silhouetteHintZh && <div>
           <dt>輪廓小知識</dt>
           <dd className="geo-info-hint-card">
-            <p>{prefecture.silhouetteHintZh}</p>
+            <p>{L(prefecture.silhouetteHintZh)}</p>
             {prefecture.silhouetteHintJa && <p lang="ja" className="font-jp">{prefecture.silhouetteHintJa}</p>}
           </dd>
         </div>}
         {prefecture.locationHintZh && <div>
           <dt>方位線索</dt>
           <dd className="geo-info-hint-card">
-            <p>{prefecture.locationHintZh}</p>
+            <p>{L(prefecture.locationHintZh)}</p>
             {prefecture.locationHintJa && <p lang="ja" className="font-jp">{prefecture.locationHintJa}</p>}
           </dd>
         </div>}

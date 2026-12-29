@@ -75,7 +75,7 @@
 .world-map{height:640px;min-width:0;flex:1 1 650px;padding:0;overflow:hidden}
 .island-link-list{display:flex;flex-wrap:wrap;gap:6px}
 .daily-bottle-label{display:block;padding:5px 9px;border:1px solid #ffe58a;border-radius:999px;background:#fff8d9d9;color:#694b11;font-size:10px;font-weight:900;white-space:nowrap;box-shadow:0 0 16px #ffda617a}
-.npc-speech-bubble{display:block;width:min(280px,100%);min-width:0;max-width:min(85vw,480px);padding:9px 12px;border:1px solid #fff;border-radius:13px;background:rgba(255,251,228,.94);color:#3c3c36;font-size:11px;font-weight:750;line-height:1.6;text-align:left;white-space:normal;overflow-wrap:anywhere;word-break:break-word;writing-mode:horizontal-tb;box-shadow:0 5px 18px #293b4d42}
+.npc-speech-bubble{display:block;width:min(280px,100%);min-width:0;max-width:min(85vw,480px);padding:9px 12px;border:1px solid #fff;border-radius:13px;background:rgba(255,251,228,.94);color:#3c3c36;font-size:11px;font-weight:750;line-height:1.6;text-align:left;white-space:pre-line;overflow-wrap:anywhere;word-break:break-word;writing-mode:horizontal-tb;box-shadow:0 5px 18px #293b4d42}
 .daily-modal-backdrop{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;background:#07111ccc;backdrop-filter:blur(8px)}
 .daily-modal{position:relative;width:min(560px,100%);padding:26px;background:linear-gradient(145deg,#fff8e8,#eaf7f4);color:#263844;border-color:#efd48c;box-shadow:0 24px 75px #0008}
 .daily-modal h2{margin:.2rem 0 16px;color:#3c4e4b}
@@ -258,7 +258,8 @@
 .dev-code-restore{border:1px dashed #b9905a;border-radius:999px;padding:7px 12px;background:#fff7e2;color:#6b4a20;font-size:11px;font-weight:850}
 /* 觀光客 NPC 招呼氣泡 */
 /* 3D NPC 對話氣泡：固定橫向寬度，避免 CJK 文字被壓成細長直條遮住角色臉部 */
-.npc-speech-panel{display:block;width:fit-content;min-width:0;max-width:240px;writing-mode:horizontal-tb;white-space:normal;overflow-wrap:anywhere;word-break:break-word;text-align:left;font-size:11.5px;font-weight:750;line-height:1.62;box-sizing:border-box}
+.npc-line-en{display:block;margin-top:2px;font-size:.86em;font-weight:600;line-height:1.4;opacity:.72}
+.npc-speech-panel{display:block;width:fit-content;min-width:0;max-width:240px;writing-mode:horizontal-tb;white-space:pre-line;overflow-wrap:anywhere;word-break:break-word;text-align:left;font-size:11.5px;font-weight:750;line-height:1.62;box-sizing:border-box}
 /* ClampedHtml：3D 懸浮標籤的外層容器不吃觸控，底部導覽與場景按鈕永遠可點。 */
 .clamped-float-html{pointer-events:none!important}
 .clamped-float-html .float-label-scaler{display:inline-block;max-width:100%;pointer-events:none}
@@ -466,6 +467,7 @@
 .canal-yatai-sign{display:inline-block;padding:5px 10px;border:1px solid #ffd9a3;border-radius:999px;background:rgba(255,248,228,.94);color:#6b4a1f;font-size:10px;font-weight:900;white-space:nowrap;box-shadow:0 4px 14px rgba(90,50,20,.25);transition:transform .15s ease,box-shadow .15s ease}
 .canal-yatai-sign.active{background:#fff2c9;box-shadow:0 0 18px rgba(255,205,120,.8)}
 .canal-yatai-prompt{display:inline-block;padding:7px 12px;border:1px solid #ffcf7a;border-radius:999px;background:linear-gradient(135deg,#fff3cf,#ffdca1);color:#6a4310;font-size:11px;font-weight:900;white-space:nowrap;box-shadow:0 8px 20px rgba(255,170,60,.35);animation:canal-prompt-pop .5s ease}
+.canal-yatai-sign,.canal-yatai-prompt{writing-mode:horizontal-tb!important;text-orientation:mixed;word-break:normal;text-wrap:balance}
 .canal-spot-label{display:inline-block;padding:4px 9px;border:1px solid #ffe2a8;border-radius:999px;background:rgba(255,251,235,.94);color:#6d4f1f;font-size:10px;font-weight:900;white-space:nowrap;box-shadow:0 4px 12px rgba(90,60,20,.24)}
 .canal-spot-label.visited{border-color:#a7e3bd;background:rgba(233,251,240,.95);color:#276b45}
 /* === 全域 BGM 與音效控制膠囊 === */
@@ -598,7 +600,8 @@
 .geo-launch-button.is-primary small{color:#7a5a1c}
 .geo-region-selector{background:var(--geo-surface);border:1px solid var(--geo-border);border-radius:18px;padding:14px;margin-bottom:14px}
 .geo-region-buttons{display:flex;flex-wrap:wrap;gap:8px}
-.geo-region-button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 12px;border-radius:999px;border:1px solid var(--geo-border);background:transparent;color:var(--geo-text);font-size:.8rem;font-weight:700}
+.geo-region-button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 12px;border-radius:999px;border:1px solid var(--geo-border);background:transparent;color:var(--geo-text);font-size:.8rem;font-weight:700;white-space:nowrap}
+.geo-ls-modes button{white-space:nowrap}
 .geo-region-button i{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px #0000001f}
 .geo-region-button small{color:var(--geo-muted);font-size:.7rem}
 .geo-region-button.active{background:var(--geo-accent);border-color:var(--geo-accent);color:#082f49}
@@ -626,8 +629,8 @@
 .geo-info-facts dd em{display:block;font-style:normal;color:var(--geo-muted);font-size:.78rem}
 .geo-info-facts ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
 .geo-info-facts li span{display:block;font-size:.78rem;color:var(--geo-muted)}
-.geo-info-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 10px;padding:4px;border-radius:12px;background:var(--geo-surface-2);border:1px solid var(--geo-border);overflow:hidden}
-.geo-info-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:44px;padding:5px .375rem;border:0;border-radius:9px;background:transparent;color:var(--geo-muted);font-size:.75rem;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.geo-info-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 10px;padding:4px;border-radius:12px;background:var(--geo-surface-2);border:1px solid var(--geo-border)}
+.geo-info-tab{display:flex;flex:1 1 0;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:5.5rem;min-height:44px;padding:5px .375rem;border:0;border-radius:9px;background:transparent;color:var(--geo-muted);font-size:.75rem;font-weight:800;line-height:1.25;white-space:normal;overflow-wrap:break-word;text-align:center}
 .geo-info-tab>span{font-size:.95rem;line-height:1.1}
 .geo-info-tab.active{background:var(--geo-accent);color:#082f49}
 .geo-info-tab-body{min-height:198px}
@@ -971,7 +974,7 @@
 .grammar-flip-back{display:flex;align-items:center;padding:4px 0;transform:rotateY(180deg)}
 .grammar-flip-inner:not(.is-flipped) .grammar-flip-back{visibility:hidden;pointer-events:none;transition:visibility 0s linear .34s}
 .grammar-flip-inner.is-flipped .grammar-flip-front{visibility:hidden;pointer-events:none;transition:visibility 0s linear .34s}
-.grammar-mastery-stamp{position:absolute;top:0;right:0;z-index:4;display:grid;place-items:center;width:66px;height:66px;border:2px solid #e0575f;border-radius:50%;background:radial-gradient(circle at 50% 38%,rgba(224,87,95,.16),rgba(224,87,95,.04));color:#f0525c;font-family:var(--font-hand);line-height:1;transform:rotate(-12deg);box-shadow:inset 0 0 0 2px rgba(224,87,95,.28),0 4px 14px rgba(224,87,95,.18);animation:grammar-stamp-in .62s cubic-bezier(.18,1.4,.36,1) both;pointer-events:none}
+.grammar-mastery-stamp{position:absolute;top:0;right:0;z-index:4;display:grid;place-items:center;width:66px;height:66px;border:2px solid #e0575f;border-radius:50%;background:radial-gradient(circle at 50% 38%,rgba(224,87,95,.16),rgba(224,87,95,.04));color:#f0525c;font-family:var(--font-hand);line-height:1;transform:rotate(-12deg);box-shadow:inset 0 0 0 2px rgba(224,87,95,.28),0 4px 14px rgba(224,87,95,.18);pointer-events:none}
 .grammar-mastery-stamp span{font-size:1.02rem;font-weight:900;letter-spacing:.12em}
 .grammar-mastery-stamp small{margin-top:2px;font-size:.44rem;font-weight:800;letter-spacing:.14em;opacity:.9}
 .grammar-mastery-stamp::after{content:'';position:absolute;inset:6px;border:1px dashed currentColor;border-radius:50%;opacity:.55}
@@ -1357,7 +1360,7 @@ button .game-icon,a .game-icon{pointer-events:none}
 .shrine-route-body{display:grid;gap:1px;font-size:.7rem;color:var(--shrine-muted);line-height:1.45;min-width:0}
 .shrine-route-body strong{display:flex;align-items:baseline;gap:5px;color:var(--shrine-text);font-size:.82rem;font-weight:900}
 .shrine-route-body strong small{font-size:.62rem;font-weight:600;color:var(--shrine-muted)}
-.shrine-route-body > span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.shrine-route-body > span{display:block;overflow-wrap:anywhere}
 .shrine-approach-hint{margin-top:10px;padding:8px 10px;border-radius:12px;background:linear-gradient(160deg,#2b211c,#1b1410);border:1px solid #4b3d37}
 .shrine-approach-hint-title{margin:0;display:flex;align-items:baseline;gap:6px;font-size:.8rem;font-weight:900;color:var(--shrine-text)}
 .shrine-approach-hint-title small{font-size:.64rem;font-weight:700;color:var(--shrine-muted)}

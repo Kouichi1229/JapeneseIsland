@@ -19,6 +19,7 @@ import {
 import { WagashiCanvas, type CanvasHandlers } from "./WagashiCanvas";
 import { StagePlaceholder } from "./WagashiStagePlaceholder";
 import { WagashiStage3D } from "./three/WagashiStage3D";
+import { useI18n } from "@/i18n";
 
 export interface WagashiGoldPanelProps {
   season: WagashiSeason;
@@ -55,9 +56,10 @@ export function WagashiGoldPanel({
   onPointerUp,
   onCanvasError,
 }: WagashiGoldPanelProps) {
+  const { t } = useI18n();
   return <div className="craft-step-panel">
       <p className="craft-step-copy">
-        用竹鑷子夾起金箔，點擊或拖曳放到喜歡的位置（{state.goldPlacements.length} / {WAGASHI_GOLD_TARGET} 片）。
+        {t("用竹鑷子夾起金箔，點擊或拖曳放到喜歡的位置（{done} / {target} 片）。", { done: state.goldPlacements.length, target: WAGASHI_GOLD_TARGET })}
         <span className="craft-ja">金箔を飾ります。</span>
       </p>
       <div className="craft-stage">
@@ -88,6 +90,6 @@ export function WagashiGoldPanel({
             />}
         <CraftBurstLayer bursts={bursts} />
       </div>
-      <p className="craft-note">金箔越靠近菓子中心越亮；拖曳可連續撒上多片。</p>
+      <p className="craft-note">{t("金箔越靠近菓子中心越亮；拖曳可連續撒上多片。")}</p>
     </div>;
 }

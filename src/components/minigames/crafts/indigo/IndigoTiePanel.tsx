@@ -15,6 +15,7 @@ import {
 import { IndigoTieCanvas } from "./IndigoTieCanvas";
 import { StagePlaceholder } from "./IndigoStagePlaceholder";
 import { IndigoStage3D } from "./three/IndigoStage3D";
+import { useI18n } from "@/i18n";
 
 export interface IndigoTiePanelProps {
   fold: IndigoFoldDefinition;
@@ -61,9 +62,10 @@ export function IndigoTiePanel({
   onReset,
   onCanvasError,
 }: IndigoTiePanelProps) {
+  const { t } = useI18n();
   return <div className="craft-step-panel">
       <p className="craft-step-copy">
-        用手指或滑鼠從布的一側往任意方向拉出綁線：橫向、縱向或斜角交叉都可以，最多綁 {INDIGO_MAX_BANDS} 條。拖曳時布面會亮起預覽綁線，拉得越長越緊越亮。放開就「ギュッ！」箍住布。
+        {t("用手指或滑鼠從布的一側往任意方向拉出綁線：橫向、縱向或斜角交叉都可以，最多綁 {max} 條。拖曳時布面會亮起預覽綁線，拉得越長越緊越亮。放開就「ギュッ！」箍住布。", { max: INDIGO_MAX_BANDS })}
         <span className="craft-ja">輪ゴムで縛ります。</span>
       </p>
       <div className="craft-stage">
@@ -99,20 +101,20 @@ export function IndigoTiePanel({
           />}
         <CraftBurstLayer bursts={bursts} />
       </div>
-      <p className="craft-note">已綁 {bands.length} / {INDIGO_MAX_BANDS} 條・每條的角度、位置與緊度都會改變展開後的防染白紋（交叉綁會多出星芒）</p>
+      <p className="craft-note">{t("已綁 {done} / {max} 條・每條的角度、位置與緊度都會改變展開後的防染白紋（交叉綁會多出星芒）", { done: bands.length, max: INDIGO_MAX_BANDS })}</p>
       <div className="craft-button-row">
         <button
           type="button"
           className="craft-primary-button"
           onClick={onNext}
           disabled={bands.length === 0}
-        >綁好了，下一步（染缸へ）</button>
+        >{t("綁好了，下一步（染缸へ）")}</button>
         <button
           type="button"
           className="craft-secondary-button"
           onClick={onReset}
           disabled={bands.length === 0}
-        >全部拆掉重綁</button>
+        >{t("全部拆掉重綁")}</button>
       </div>
       {notice && <p className="craft-notice" role="status">{notice}</p>}
     </div>;

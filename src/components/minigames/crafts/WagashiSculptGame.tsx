@@ -31,6 +31,7 @@ import {
 } from "@/features/culture/crafts/wagashiSculpt";
 import { playBeatHit, playDangoChime, playIslandTap, playKarutaVictory, playUiClick } from "@/utils/soundEffects";
 import { useMobileAutoCenter } from "@/hooks/useMobileAutoCenter";
+import { useI18n } from "@/i18n";
 import { useCraftFeedback } from "./craftFeedback";
 import { clamp, svgPoint, toPercent, type CraftPoint as Point } from "./craftMath";
 import { detectWebGL, useIsMobile } from "./wagashi/wagashiEnvironment";
@@ -58,6 +59,7 @@ export interface WagashiSculptGameProps {
 }
 
 export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGameProps) {
+  const { t } = useI18n();
   const { bursts, burst } = useCraftFeedback();
   const mobile = useIsMobile();
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -159,7 +161,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
     const point = svgPoint(event, WAGASHI_VIEW);
     const distance = Math.hypot(point.x - 100, point.y - 100);
     if (distance > PRESS_START_RADIUS) {
-      setNotice("請從和菓子的中心往外劃，像用三角棒壓出花瓣。");
+      setNotice(t("請從和菓子的中心往外劃，像用三角棒壓出花瓣。"));
       return;
     }
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -250,7 +252,7 @@ export default function WagashiSculptGame({ craft, onFinished }: WagashiSculptGa
   const stepIndex = STEP_ORDER.indexOf(step);
 
   return <div ref={rootRef} className="wagashi-game">
-    <ol className="craft-step-track" aria-label="和菓子步驟">
+    <ol className="craft-step-track" aria-label={t("和菓子步驟")}>
       {STEP_LABELS.map((label, index) => <li
         key={label}
         className={index === stepIndex ? "is-current" : stepIndex > index ? "is-done" : ""}

@@ -208,9 +208,11 @@ describe('瀬長島接駁巴士：目的地、票價與對齊廣播的車內動�
     assert.match(copy.skip, /skip/i);
   });
 
-  it('車內字幕英文模式使用英文到站詞，英文分支不含中文翻譯欄位', () => {
+  it('車內字幕英文模式以日文主行搭配英文副行，中文模式保留中文到站詞', () => {
     const overlay = read('src/components/islands/okinawa/senaga/SenagaShuttleBusOverlay.tsx');
-    assert.match(overlay, /locale === 'zh-TW' \? destination\.announcementZh : destination\.announcementEn/);
+    assert.match(overlay, /destination\.announcementZh/);
+    assert.match(overlay, /destination\.announcementJa/);
+    assert.match(overlay, /destination\.announcementEn/);
     assert.match(overlay, /copy\.skip/);
   });
 });

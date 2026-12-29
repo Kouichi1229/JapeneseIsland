@@ -4,6 +4,7 @@
 
 import { MatchaStage, type MatchaStageProps } from "./MatchaStage";
 import { POWDER_TARGET, WEBGL_FALLBACK_NOTE } from "./matchaGameData";
+import { useI18n } from "@/i18n";
 
 export interface MatchaPowderPanelProps {
   stage: MatchaStageProps;
@@ -11,9 +12,10 @@ export interface MatchaPowderPanelProps {
 }
 
 export function MatchaPowderPanel({ stage, showFallbackNote }: MatchaPowderPanelProps) {
+  const { t } = useI18n();
   return <div className="craft-step-panel">
       <p className="craft-step-copy">
-        在碗內來回輕點或拖曳，把抹茶粉篩進碗裡（{stage.motes.length} / {POWDER_TARGET}）。粉越細，之後的泡沫越綿密。
+        {t("在碗內來回輕點或拖曳，把抹茶粉篩進碗裡（{done} / {target}）。粉越細，之後的泡沫越綿密。", { done: stage.motes.length, target: POWDER_TARGET })}
         <span className="craft-ja">抹茶の粉をふるいます。</span>
       </p>
 

@@ -13,6 +13,7 @@ import {
 } from "./wagashiGameData";
 import { StagePlaceholder } from "./WagashiStagePlaceholder";
 import { WagashiStage3D } from "./three/WagashiStage3D";
+import { useI18n } from "@/i18n";
 
 export interface WagashiSeasonPanelProps {
   glStatus: GlStatus;
@@ -31,8 +32,9 @@ export function WagashiSeasonPanel({
   onChooseSeason,
   onCanvasError,
 }: WagashiSeasonPanelProps) {
+  const { t } = useI18n();
   return <div className="craft-step-panel">
-      <p className="craft-step-copy">選一個季節主題。和菓子最重視「季節感」，顏色與紋樣都跟著季節走。<span className="craft-ja">季節を選びます。</span></p>
+      <p className="craft-step-copy">{t("選一個季節主題。和菓子最重視「季節感」，顏色與紋樣都跟著季節走。")}<span className="craft-ja">季節を選びます。</span></p>
       {glStatus === "checking"
         ? <div className="craft-stage"><StagePlaceholder label={STAGE_PREPARING_LABEL} /></div>
         : use3d && <div className="craft-stage craft-stage-preview">

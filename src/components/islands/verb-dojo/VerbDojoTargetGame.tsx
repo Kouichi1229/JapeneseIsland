@@ -64,7 +64,7 @@ export default function VerbDojoTargetGame({
   onEarnCoins: (amount: number) => void;
   onGoKaruta: () => void;
 }) {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const mobile = useMobileViewport();
   const portrait = usePortraitViewport();
   const compact = mobile && portrait;
@@ -135,8 +135,8 @@ export default function VerbDojoTargetGame({
       setFeedback({
         kind: 'correct',
         text: entersFire
-          ? `💥 命中！連續 ${nextCombo} 題，紙飛機進入火焰狀態！ -${damage} HP`
-          : `💥 命中！ -${damage} HP`,
+          ? t('💥 命中！連續 {combo} 題，紙飛機進入火焰狀態！ -{damage} HP', { combo: nextCombo, damage })
+          : t('💥 命中！ -{damage} HP', { damage }),
       });
       setShot({ id: shotId, kind: 'hit', fire: fireMode, start: performance.now() });
 
@@ -198,25 +198,25 @@ export default function VerbDojoTargetGame({
   };
   const hpPercent = Math.max(0, Math.min(100, hp));
 
-  return <section className={`verb-dojo-section ${compact ? 'is-compact' : ''}`.trim()} aria-label="3D 和風紙飛機動詞靶場">
+  return <section className={`verb-dojo-section ${compact ? 'is-compact' : ''}`.trim()} aria-label={t("3D 和風紙飛機動詞靶場")}>
     <header className="verb-dojo-head">
       <div>
         <p className="verb-dojo-eyebrow">WARM WASHI DOJO · 3D TARGET RANGE</p>
-        <h2>3D 和風紙飛機動詞靶場</h2>
+        <h2>{t("3D 和風紙飛機動詞靶場")}</h2>
         {compact
           ? <details className="verb-dojo-rules-accordion">
-            <summary>❓ 玩法說明</summary>
-            <p className="verb-dojo-lead">選出正確的變化字尾，讓摺紙飛機命中道場木偶。連續答對 3 題會點燃火焰紙飛機，傷害提升至 -25 HP。</p>
+            <summary>{t("❓ 玩法說明")}</summary>
+            <p className="verb-dojo-lead">{t("選出正確的變化字尾，讓摺紙飛機命中道場木偶。連續答對 3 題會點燃火焰紙飛機，傷害提升至 -25 HP。")}</p>
           </details>
-          : <p className="verb-dojo-lead">選出正確的變化字尾，讓摺紙飛機命中道場木偶。連續答對 3 題會點燃火焰紙飛機，傷害提升至 -25 HP。</p>}
+          : <p className="verb-dojo-lead">{t("選出正確的變化字尾，讓摺紙飛機命中道場木偶。連續答對 3 題會點燃火焰紙飛機，傷害提升至 -25 HP。")}</p>}
       </div>
-      <div className="verb-dojo-stats" aria-label="目前戰況">
+      <div className="verb-dojo-stats" aria-label={t("目前戰況")}>
         <span className="verb-dojo-hp-chip">HP {hp} / 100</span>
         <span className={`verb-dojo-combo ${fireMode ? 'is-fire' : ''}`}>🔥 COMBO {combo}</span>
       </div>
     </header>
 
-    <div className="verb-dojo-mode-row" role="tablist" aria-label="練習模式">
+    <div className="verb-dojo-mode-row" role="tablist" aria-label={t("練習模式")}>
       {(Object.keys(DOJO_MODE_LABELS) as DojoMode[]).map((key) => <button
         key={key}
         type="button"
@@ -225,9 +225,9 @@ export default function VerbDojoTargetGame({
         className={`verb-dojo-mode ${mode === key ? 'active' : ''}`}
         onClick={() => resetRun(key)}
       >
-        {DOJO_MODE_LABELS[key]}
+        {t(DOJO_MODE_LABELS[key])}
       </button>)}
-      <button type="button" className="verb-dojo-reset" onClick={() => resetRun(mode)}>↻ 重新開始</button>
+      <button type="button" className="verb-dojo-reset" onClick={() => resetRun(mode)}>↻ {t("重新開始")}</button>
     </div>
 
     <div className="verb-dojo-stage">
@@ -247,20 +247,20 @@ export default function VerbDojoTargetGame({
         <span className={`dojo-2d-combo ${fireMode ? 'is-fire' : ''}`}>🔥 COMBO {combo}</span>
         <span className="dojo-2d-question">【<span lang="ja">{hudQuestion.dictionary} → </span>{hudQuestion.formLabel}】<span lang="ja">{hudQuestion.reading}</span>・{hudQuestion.meaning}</span>
       </div>
-      {cleared && <div className="verb-dojo-clear" role="dialog" aria-modal="true" aria-label="道場通關獎勵">
-        <div className="verb-dojo-clear-card"><button type="button" className="verb-dojo-clear-close" aria-label="關閉" onClick={() => setCleared(false)}>✕</button>
-          <p className="verb-dojo-clear-kicker">道場突破</p>
-          <h3>木偶靶 HP 歸零！</h3>
-          <p>通關獎勵 <b>+15 金幣</b> 已存入現有存檔。</p>
+      {cleared && <div className="verb-dojo-clear" role="dialog" aria-modal="true" aria-label={t("道場通關獎勵")}>
+        <div className="verb-dojo-clear-card"><button type="button" className="verb-dojo-clear-close" aria-label={t("關閉")} onClick={() => setCleared(false)}>✕</button>
+          <p className="verb-dojo-clear-kicker">{t("道場突破")}</p>
+          <h3>{t("木偶靶 HP 歸零！")}</h3>
+          <p>{t("通關獎勵")} <b>{t("+15 金幣")}</b> {t("已存入現有存檔。")}</p>
           <div className="verb-dojo-clear-actions">
-            <button type="button" className="verb-dojo-karuta-link" onClick={onGoKaruta}>前往【和風歌牌道場】實戰 →</button>
-            <button type="button" className="verb-dojo-clear-retry" onClick={() => resetRun(mode)}>再練一次</button>
+            <button type="button" className="verb-dojo-karuta-link" onClick={onGoKaruta}>{t("前往【和風歌牌道場】實戰 →")}</button>
+            <button type="button" className="verb-dojo-clear-retry" onClick={() => resetRun(mode)}>{t("再練一次")}</button>
           </div>
         </div>
       </div>}
     </div>
 
-    <div className="verb-dojo-options" role="group" aria-label="變化字尾選項">
+    <div className="verb-dojo-options" role="group" aria-label={t("變化字尾選項")}>
       {question.options.map((option) => {
         const state = selected === option
           ? option === question.correctSuffix ? 'is-correct' : 'is-wrong'
@@ -279,7 +279,7 @@ export default function VerbDojoTargetGame({
     </div>
 
     <div className={`verb-dojo-feedback ${feedback?.kind ?? 'idle'}`} role="status" aria-live="polite">
-      {feedback?.text ?? (locked ? '紙飛機出發中…' : '選擇正確字尾，讓紙飛機命中木偶靶！')}
+      {feedback?.text ?? (locked ? t('紙飛機出發中…') : t('選擇正確字尾，讓紙飛機命中木偶靶！'))}
     </div>
   </section>;
 }

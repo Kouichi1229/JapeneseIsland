@@ -7,8 +7,10 @@ import { playDangoChime, playWaterPour } from "@/utils/soundEffects";
 import { CineCamera } from "./eggCamera";
 import { DoneBadge, EggCanvas, EggLights, FloatingTag, Ground, Ripple } from "./eggStage";
 import { WashiPaper } from "./models/props";
+import { useI18n } from "@/i18n";
 
 export default function WaterFortuneEgg({ shrine, finished, onFinish }: { shrine: ShrineCultureItem; finished: boolean; onFinish: () => void }) {
+  const { t } = useI18n();
   const [phase, setPhase] = useState<"idle" | "soaking" | "revealed">(finished ? "revealed" : "idle");
   const timerRef = useRef<number | null>(null);
 
@@ -51,12 +53,12 @@ export default function WaterFortuneEgg({ shrine, finished, onFinish }: { shrine
       <FloatingTag position={[1.8, 1.9, 0.2]}>御手洗川・水みくじ</FloatingTag>
     </EggCanvas>
     <div className="shrine-egg-hud">
-      <p className="shrine-egg-hud-hint">{phase === "idle" ? "點擊漂浮在水面的空白和紙，讓御手洗川的清水浮現運勢" : phase === "soaking" ? "和紙沉入水面，字跡正一筆一筆浮現…" : "水面浮現「大吉・縁結び」"}</p>
+      <p className="shrine-egg-hud-hint">{phase === "idle" ? t("點擊漂浮在水面的空白和紙，讓御手洗川的清水浮現運勢") : phase === "soaking" ? t("和紙沉入水面，字跡正一筆一筆浮現…") : t("水面浮現「大吉・縁結び」")}</p>
       <div className="shrine-egg-hud-actions">
         {phase === "revealed"
-          ? <DoneBadge>運勢已浮現・大吉</DoneBadge>
+          ? <DoneBadge>{t("運勢已浮現・大吉")}</DoneBadge>
           : <button type="button" className="shrine-primary-button" onClick={soak} disabled={phase !== "idle"}>
-            {phase === "idle" ? "把和紙浸入御手洗川" : "字跡浮現中…"}
+            {phase === "idle" ? t("把和紙浸入御手洗川") : t("字跡浮現中…")}
           </button>}
       </div>
     </div>
