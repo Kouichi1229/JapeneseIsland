@@ -67,6 +67,7 @@ export default function LoveIslandCast({
       npcPositionsRef={npcPositionsRef}
       talking
       hideLabel
+      hideBubble
       affectionLevel={npcLevels[cutsceneSpec.id] ?? 1}
       playerProfile={playerProfile}
       onSelect={() => {}}

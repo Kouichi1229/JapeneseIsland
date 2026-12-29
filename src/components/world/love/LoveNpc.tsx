@@ -27,6 +27,8 @@ type LoveNpcProps = {
   greetSignal?: number;
   /** 心動劇場用：隱藏 3D 浮動名牌，避免遮住電影感特寫。 */
   hideLabel?: boolean;
+  /** 心動劇場用：收起台詞泡泡，避免低角度特寫時泡泡被畫面頂端裁切。 */
+  hideBubble?: boolean;
   /** 星光 Live 演唱中：站在麥克風前做持續的跟拍演唱律動。 */
   performing?: boolean;
   playerProfile?: LovePlayerProfile | null;
@@ -48,7 +50,7 @@ function lerpAngle(from: number, to: number, alpha: number) {
  */
 export default function LoveNpc({
   npc, night, playerRef, npcPositionsRef, talking = false, affectionLevel = 1,
-  specialSignal = 0, greetSignal = 0, hideLabel = false, performing = false, playerProfile = null, onSelect, onWave,
+  specialSignal = 0, greetSignal = 0, hideLabel = false, hideBubble = false, performing = false, playerProfile = null, onSelect, onWave,
 }: LoveNpcProps) {
   const { locale } = useI18n();
   const [model, setModel] = useState<THREE.Group | null>(null);
@@ -270,14 +272,14 @@ export default function LoveNpc({
 
     <FloatingHearts geometry={heartGeometry} palette={npc.palette} night={night} />
 
-    <NpcBubbleDialogue
+    {!hideBubble && <NpcBubbleDialogue
       npcId={npc.id}
       mode={night ? 'night' : 'day'}
       accent={npc.palette.accent}
       night={night}
       distanceRef={distanceRef}
       playerProfile={playerProfile}
-    />
+    />}
 
     {!hideLabel && <Html position={[0, 2.65, 0]} center distanceFactor={11} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
       <button
