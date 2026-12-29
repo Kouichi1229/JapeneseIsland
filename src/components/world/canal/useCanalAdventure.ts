@@ -63,7 +63,7 @@ export function useCanalAdventure({
   onDango,
   onBack,
 }: CanalAdventureOptions) {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const stallLine = (stall: YataiStall) => (locale === 'en' ? stall.lineEn : stall.line);
   const actor = useRef(new THREE.Vector3(SPAWN.x, WALK_Y, SPAWN.z));
   const moving = useRef(false);
@@ -172,7 +172,7 @@ export function useCanalAdventure({
     }
     if (nearest) {
       walkTo(nearest.x, nearest.z);
-      onNpcMessage(`前往最近的景點：${nearest.spot.name}`);
+      onNpcMessage(t('前往最近的景點：{name}', { name: nearest.spot.name }));
     }
   }, [buyYatai, collectTreasure, onNpcMessage, spotPoints, visibleTreasureSpots, walkTo]);
 

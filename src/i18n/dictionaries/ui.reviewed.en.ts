@@ -9,6 +9,10 @@ import type { TranslationDictionary } from '../types';
  */
 export const uiReviewedEn: TranslationDictionary = {
   // Dictionary corrections
+  '請輸入日文（平／片假名皆可）...': 'Type your answer in Japanese…',
+  '請輸入日文（平／片假名皆可）…': 'Type your answer in Japanese…',
+  '清音 46 音': '46 basic sounds',
+  '平片假名對照': 'Hiragana–katakana comparison',
   '關閉': 'Close',
   '已啟用站長預覽模式': 'Station-master preview mode is on',
   '一鍵恢復一般模式': 'Restore normal mode',
