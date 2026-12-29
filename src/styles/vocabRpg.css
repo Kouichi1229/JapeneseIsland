@@ -263,6 +263,9 @@ html[data-theme="night-sea"] .vrpg-shop-tab.active{background:linear-gradient(18
 .vrpg-control-panel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:6px 12px 0;box-sizing:border-box}
 .vrpg-topbar{flex:0 0 auto;height:calc(40px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:6px;padding-inline:12px;font-size:12px;line-height:1;white-space:nowrap;overflow:hidden}
 
+/* 金幣徽章只在短螢幕橫式戰鬥頂列出現在（桌機與直向沿用 ChapterMapView 的橫幅） */
+.vrpg-battle-coins{display:none}
+
 /* 撤退：朱紅印章＋和紙捲軸底，底部立體厚度與按壓回饋 */
 .vrpg-retreat-btn{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;min-height:30px;padding:3px 9px 3px 6px;border-radius:9px;border:2px solid var(--vrpg-btn-edge);border-bottom-width:4px;border-bottom-color:var(--vrpg-btn-edge-dark);background:linear-gradient(180deg,var(--vrpg-btn-hi) 0%,var(--vrpg-btn-face) 100%);color:var(--vrpg-red);cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 2px 6px rgba(122,45,24,.24);transition:transform .12s ease,box-shadow .12s ease,border-bottom-width .12s ease}
 .vrpg-retreat-btn:active{transform:translateY(2px);border-bottom-width:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 2px rgba(122,45,24,.24)}

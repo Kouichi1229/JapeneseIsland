@@ -224,6 +224,7 @@ export const BattleView: React.FC<BattleViewProps> = ({
         combo={state.combo}
         reachedFever={reachedFever}
         onRetreat={retreat}
+        gold={gold}
       />
 
       {blindTest ? (

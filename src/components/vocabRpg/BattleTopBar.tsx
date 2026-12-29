@@ -1,4 +1,5 @@
 import React from 'react';
+import { CoinPurse } from './CoinPurse';
 import type { VrpgT } from './text';
 
 export interface BattleTopBarProps {
@@ -8,6 +9,8 @@ export interface BattleTopBarProps {
   /** 連擊達門檻時改用金橘火焰徽章的 FEVER 文案。 */
   reachedFever: boolean;
   onRetreat: () => void;
+  /** 旅行金幣；僅短螢幕橫式顯示，讓金幣與血量、格數同在一屏。 */
+  gold?: number;
 }
 
 function RetreatIcon() {
@@ -49,6 +52,7 @@ export const BattleTopBar: React.FC<BattleTopBarProps> = ({
   combo,
   reachedFever,
   onRetreat,
+  gold,
 }) => (
   <header className="vrpg-topbar">
     <button
@@ -68,6 +72,8 @@ export const BattleTopBar: React.FC<BattleTopBarProps> = ({
         {t('vrpg.battle.stageProgress', progress)}
       </span>
     </span>
+
+    {typeof gold === 'number' ? <CoinPurse t={t} gold={gold} className="vrpg-battle-coins" /> : null}
 
     <span className={reachedFever ? 'vrpg-combo-flame fever' : 'vrpg-combo-flame'}>
       <FlameIcon />
