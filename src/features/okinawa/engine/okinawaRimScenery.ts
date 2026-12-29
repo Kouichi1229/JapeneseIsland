@@ -7,6 +7,7 @@
  * 本檔禁止引入 three／React／瀏覽器 API。
  */
 import { OKINAWA_ZONE_LAYOUT } from './okinawaWorldLayout';
+import { distanceToSenagaCoastBoardwalk } from './okinawaSenagaBoardwalk';
 
 export type OkinawaRimPropKind = 'shrub' | 'rock' | 'palm';
 
@@ -32,6 +33,10 @@ export function isRimAngleInsideZone(angle: number): boolean {
   ));
 }
 
+/** 海岸木棧道中心線 3.5m 內不留任何收邊灌木與椰子樹；岩石只要不壓在板面上即可。 */
+const BOARDWALK_CLEARANCE = 3.5;
+const BOARDWALK_ROCK_CLEARANCE = 1.5;
+
 /** 外圈收邊景觀：每隔一個方位擺一組，椰子樹每三組出現一次。 */
 export const OKINAWA_RIM_PROPS: readonly OkinawaRimProp[] = Array.from(
   { length: RIM_SLOTS },
@@ -49,4 +54,8 @@ export const OKINAWA_RIM_PROPS: readonly OkinawaRimProp[] = Array.from(
       scale: kind === 'palm' ? 0.82 + (index % 3) * 0.06 : 0.75 + (index % 4) * 0.12,
       rotation: angle + Math.PI / 2,
     }];
+  })
+  .filter((prop) => {
+    const distance = distanceToSenagaCoastBoardwalk(prop.x, prop.z);
+    return prop.kind === 'rock' ? distance >= BOARDWALK_ROCK_CLEARANCE : distance >= BOARDWALK_CLEARANCE;
   });

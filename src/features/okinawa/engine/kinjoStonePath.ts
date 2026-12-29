@@ -3,7 +3,7 @@
  *
  * 沿 `KINJO_STONE_PATH.runs` 逐段鋪石板：每一列是橫跨步道的三塊石板，
  * 板面高度直接取 `shuriHillHeightAt`，因此步道一定貼著地面，
- * 不會浮空也不會陷進土裡。兩側石垣與石燈籠也由同一份資料換算。
+ * 不會浮空也不會陷進土裡。兩側只留石燈籠與天然小石塊，古道完全開放。
  * 3D 場景與測試共用同一份排列。
  * 本檔禁止引入 three／React／瀏覽器 API。
  */
@@ -26,11 +26,13 @@ export interface KinjoStoneSlab {
   tone: number;
 }
 
-/** 每一列的石板寬度比例：三列循環，讓石縫交錯而不是切在同一條線上。 */
+/** 每一列的石板寬度比例：五組循環，大小塊錯落，石縫不會切在同一條線上。 */
 const ROW_PATTERNS: readonly (readonly number[])[] = [
-  [0.62, 0.64, 0.64],
-  [0.64, 0.62, 0.64],
-  [0.64, 0.64, 0.62],
+  [0.42, 0.78, 0.72],
+  [0.74, 0.46, 0.74],
+  [0.68, 0.72, 0.48],
+  [0.56, 0.82, 0.6],
+  [0.8, 0.6, 0.58],
 ];
 
 interface RowStation {
@@ -153,35 +155,16 @@ function acrossPoint(from: { x: number; z: number }, to: { x: number; z: number 
   };
 }
 
-/** 兩側低矮石垣：依資料的比例切成段落，長度與位置都在這裡算好。 */
-export function kinjoStonePathWalls(): KinjoStonePathWall[] {
-  const { walls } = KINJO_STONE_PATH;
-  const { width } = KINJO_STONE_PATH;
-  const offset = width / 2 + walls.gap + walls.width / 2;
-  const result: KinjoStonePathWall[] = [];
-  for (const run of KINJO_STONE_PATH.runs) {
-    for (let index = 0; index < run.length - 1; index += 1) {
-      const from = run[index];
-      const to = run[index + 1];
-      const { length, yaw } = runFrame(from, to);
-      for (const span of walls.spans) {
-        const spanLength = (span.to - span.from) * length;
-        if (spanLength <= 0.1) continue;
-        const center = acrossPoint(from, to, (span.from + span.to) / 2 * length, span.side * offset);
-        result.push({ x: center.x, z: center.z, yaw, length: spanLength, width: walls.width, height: walls.height });
-      }
-    }
-  }
-  return result;
-}
+/** 步道兩側不再有水泥長牆；保留空清單讓場景與測試共用同一個契約。 */
+export const KINJO_STONE_PATH_WALLS: readonly KinjoStonePathWall[] = [];
 
 /**
- * 和風石燈籠：立在石垣外側，沿每一段步道的 1/3 與 2/3 處點綴。
+ * 和風石燈籠：立在步道外側，沿每一段步道的 1/3 與 2/3 處點綴。
  * L 型的兩段各自配置兩座，轉角處自然留出一塊小空地。
  */
 export function kinjoStonePathLanterns(): KinjoStonePathLantern[] {
-  const { lanterns, walls, width } = KINJO_STONE_PATH;
-  const offset = width / 2 + walls.gap + walls.width + lanterns.offset;
+  const { lanterns, width } = KINJO_STONE_PATH;
+  const offset = width / 2 + lanterns.offset;
   const result: KinjoStonePathLantern[] = [];
   KINJO_STONE_PATH.runs.forEach((run, runIndex) => {
     const from = run[0];
@@ -196,10 +179,55 @@ export function kinjoStonePathLanterns(): KinjoStonePathLantern[] {
   return result;
 }
 
-export const KINJO_STONE_PATH_WALLS: readonly KinjoStonePathWall[] = kinjoStonePathWalls();
-export const KINJO_STONE_PATH_LANTERNS: readonly KinjoStonePathLantern[] = kinjoStonePathLanterns();
+export interface KinjoStonePathRock {
+  x: number;
+  z: number;
+  /** 貼地高度（古道全程為 y = 0 的平地）。 */
+  y: number;
+  scale: number;
+  rotation: number;
+}
 
-/** 步道（含兩側石垣）的包圍盒；測試用來確認不與守禮門、民宿或工坊重疊。 */
+/**
+ * 兩側天然小石塊：沿每一段步道每 1.35m 點綴一顆，左右交錯、大小不一，
+ * 並自動避開石燈籠與兩端轉角，讓古道兩側保持開放自然。
+ */
+export function kinjoStonePathRocks(): KinjoStonePathRock[] {
+  const { rocks, width } = KINJO_STONE_PATH;
+  const base = width / 2 + rocks.offset;
+  const lanterns = kinjoStonePathLanterns();
+  const result: KinjoStonePathRock[] = [];
+  KINJO_STONE_PATH.runs.forEach((run, runIndex) => {
+    const from = run[0];
+    const to = run[run.length - 1];
+    const { length } = runFrame(from, to);
+    const count = Math.max(1, Math.floor(length / rocks.spacing));
+    for (let index = 0; index < count; index += 1) {
+      const along = ((index + 0.5) / count) * length;
+      if (along < 0.45 || along > length - 0.45) continue;
+      const side = (index + runIndex) % 2 === 0 ? 1 : -1;
+      const point = acrossPoint(from, to, along, side * (base + (index % 3) * 0.11));
+      const scale = rocks.minScale + (((index * 7 + runIndex * 3) % 5) / 4) * (rocks.maxScale - rocks.minScale);
+      // 轉角處兩段步道互相靠近，小石塊要退到「最近一段」的板面外才算乾淨。
+      if (distanceToKinjoStonePath(point.x, point.z) < width / 2 + scale) continue;
+      if (Math.hypot(point.x - KINJO_STONE_PATH_START.x, point.z - KINJO_STONE_PATH_START.z) < 1.05) continue;
+      if (lanterns.some((lantern) => Math.hypot(lantern.x - point.x, lantern.z - point.z) < 0.72)) continue;
+      result.push({
+        x: point.x,
+        z: point.z,
+        y: shuriHillHeightAt(point.x, point.z),
+        scale,
+        rotation: (index * 0.83 + runIndex * 1.27) % (Math.PI * 2),
+      });
+    }
+  });
+  return result;
+}
+
+export const KINJO_STONE_PATH_LANTERNS: readonly KinjoStonePathLantern[] = kinjoStonePathLanterns();
+export const KINJO_STONE_PATH_ROCKS: readonly KinjoStonePathRock[] = kinjoStonePathRocks();
+
+/** 步道石板的包圍盒；測試用來確認不與守禮門、民宿或工坊重疊。 */
 export function kinjoStonePathBounds(margin = 0) {
   const xs = KINJO_STONE_PATH_SLABS.flatMap((slab) => [
     slab.x - Math.abs(Math.cos(slab.yaw)) * slab.width / 2 - Math.abs(Math.sin(slab.yaw)) * slab.depth / 2,

@@ -21,6 +21,7 @@ import {
   okinawaSceneMap,
 } from '@/features/okinawa/engine/okinawaSceneMaps';
 import { isOkinawaWalkable } from '@/features/okinawa/engine/okinawaWalkSurface';
+import { distanceToKinjoStonePath } from '@/features/okinawa/engine/kinjoStonePath';
 import { nearestOkinawaZone } from '@/features/okinawa/engine/okinawaWorldLayout';
 import { OKINAWA_CASUAL_NPCS } from '@/data/okinawa/travelCasualChats';
 import { meadowScatterPositions } from '@/features/okinawa/engine/okinawaGroundBlend';
@@ -76,7 +77,7 @@ const GATE_AND_SIGN_BOXES = [
   { id: 'shuri-park-sign', minX: 11.0, maxX: 13.0, minZ: -0.2, maxZ: 1.8 },
 ];
 
-describe('やちむん工坊：搬到首里駅高架軌道後方的開闊空地', () => {
+describe('やちむん工坊：往左移到石疊道與輕軌之間的開闊草地，正面對準輕軌', () => {
   const workshop = SHURI_YACHIMUN_WORKSHOP;
   const { centerX, centerZ, width, depth } = workshop.local;
   const station = OKINAWA_RAIL_STATIONS.find((entry) => entry.id === 'shuri')!;
@@ -110,7 +111,7 @@ describe('やちむん工坊：搬到首里駅高架軌道後方的開闊空地'
     }
   });
 
-  it('整組搬到位於輕軌高架軌道後方（月台另一側）的空地中央', () => {
+  it('整組位在輕軌高架軌道西側（月台另一側）的開闊草地中央', () => {
     const frame = railStationFrame('shuri');
     const local = {
       u: (workshop.origin.x - frame.x) * Math.sin(frame.heading) + (workshop.origin.z - frame.z) * Math.cos(frame.heading),
@@ -122,7 +123,7 @@ describe('やちむん工坊：搬到首里駅高架軌道後方的開闊空地'
     assert.ok(Math.hypot(workshop.origin.x - station.stop.x, workshop.origin.z - station.stop.z) >= 10);
   });
 
-  it('與輕軌軌道／月台保留 5m ~ 14m 的淨空，外框不穿模', () => {
+  it('與輕軌軌道／月台保留 4m ~ 14m 的淨空，外框不穿模', () => {
     const corridor = railCorridor();
     const centerDistance = Math.min(...corridor.map((point) => (
       Math.hypot(point.x - workshop.origin.x, point.z - workshop.origin.z)
@@ -133,7 +134,10 @@ describe('やちむん工坊：搬到首里駅高架軌道後方的開闊空地'
     for (const point of corners) {
       nearestFootprint = Math.min(nearestFootprint, ...corridor.map((rail) => Math.hypot(point.x - rail.x, point.z - rail.z)));
     }
-    assert.ok(nearestFootprint >= 5, `工坊外框離軌道/月台只有 ${nearestFootprint.toFixed(2)}m`);
+    assert.ok(nearestFootprint >= 4, `工坊外框離軌道/月台只有 ${nearestFootprint.toFixed(2)}m`);
+    const stairFoot = railStationStairFoot('shuri');
+    const stairDistance = Math.hypot(workshop.origin.x - stairFoot.x, workshop.origin.z - stairFoot.z);
+    assert.ok(stairDistance >= 6, `工坊離月台階梯只有 ${stairDistance.toFixed(2)}m，會擋住上下月台`);
   });
 
   it('整座外框都在平地、可走，也不壓進守禮門或「首里城公園」立牌', () => {
@@ -157,20 +161,53 @@ describe('やちむん工坊：搬到首里駅高架軌道後方的開闊空地'
       assert.ok(distance <= grassRadius - 0.5, `工坊一角離沙灘線只剩 ${(grassRadius - distance).toFixed(2)}m`);
       assert.equal(isPointInOkinawaSceneMap('shuri-oldtown', point.x, point.z), true);
     }
-    const moved = Math.hypot(workshop.origin.x - (-11.2), workshop.origin.z - (-4.3));
+    const moved = Math.hypot(workshop.origin.x - (-6.7), workshop.origin.z - (-4.3));
     assert.ok(moved >= 4 && moved <= 5, `工坊只移動了 ${moved.toFixed(2)}m，不是約 4.5m`);
     assert.ok(Math.abs(workshop.scale - 1.12) < 1e-9, `工坊縮放為 ${workshop.scale}，不是原本的 1.4 倍`);
     assert.ok(Math.abs(workshop.scale / 0.8 - 1.4) < 1e-9, '工坊沒有等比放大 1.4 倍');
     assert.equal(SHURI_STREET_PROPS.tsuboya.scale, workshop.scale);
   });
 
-  it('正面朝外海（-z）：門口前方是沒有障礙的平地草地', () => {
-    const frontZ = workshopBox.minZ;
-    for (let dz = 0.4; dz <= 3; dz += 0.2) {
-      for (let dx = -1.0; dx <= 1.0; dx += 0.2) {
-        const x = workshop.origin.x + dx;
-        const z = frontZ - dz;
-        assert.equal(isOkinawaWalkable(x, z), true, `工坊正前方 z=${z.toFixed(2)} 走出島外`);
+  it('正面與やちむん木牌正對輕軌高架軌道，門口前方是沒有障礙的平地草地', () => {
+    const corridor = railCorridor();
+    let nearest = corridor[0];
+    let nearestDistance = Infinity;
+    for (const point of corridor) {
+      const distance = Math.hypot(point.x - workshop.origin.x, point.z - workshop.origin.z);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearest = point;
+      }
+    }
+    const toRail = {
+      x: (nearest.x - workshop.origin.x) / nearestDistance,
+      z: (nearest.z - workshop.origin.z) / nearestDistance,
+    };
+    const front = { x: sin, z: cos };
+    assert.ok(
+      front.x * toRail.x + front.z * toRail.z >= 0.999,
+      `工坊正面沒有對準輕軌：dot=${(front.x * toRail.x + front.z * toRail.z).toFixed(3)}`,
+    );
+    const [sign] = SHURI_STREET_PROPS.signs.filter((entry) => entry.text === 'やちむん');
+    assert.ok(sign.rotation !== undefined, 'やちむん木牌沒有指定朝向');
+    assert.ok(
+      Math.sin(sign.rotation) * toRail.x + Math.cos(sign.rotation) * toRail.z >= 0.999,
+      'やちむん木牌沒有正對輕軌',
+    );
+    const potter = OKINAWA_CASUAL_NPCS.find((npc) => npc.id === 'tsuboya-potter')!;
+    assert.ok(
+      Math.sin(potter.facing) * toRail.x + Math.cos(potter.facing) * toRail.z >= 0.999,
+      '陶藝師父沒有面向輕軌',
+    );
+
+    const maxFront = Math.max(...corners.map((corner) => (
+      (corner.x - workshop.origin.x) * front.x + (corner.z - workshop.origin.z) * front.z
+    )));
+    for (let depth = maxFront + 0.6; depth <= maxFront + 2.4; depth += 0.2) {
+      for (let side = -1.0; side <= 1.0; side += 0.2) {
+        const x = workshop.origin.x + front.x * depth + cos * side;
+        const z = workshop.origin.z + front.z * depth - sin * side;
+        assert.equal(isOkinawaWalkable(x, z), true, `工坊正前方 ${x.toFixed(2)}, ${z.toFixed(2)} 走出島外`);
         assert.equal(okinawaSceneHeightAt('shuri-oldtown', x, z), 0, '工坊門口前方不是平地');
         assert.equal(isOkinawaSceneBlocked('shuri-oldtown', x, z), false, '工坊門口被建築擋住');
       }
@@ -214,14 +251,19 @@ describe('やちむん工坊：搬到首里駅高架軌道後方的開闊空地'
     assert.ok(Math.abs(wheelZ) + 0.21 <= depth / 2 - 0.1);
   });
 
-  it('門口只留一塊やちむん木牌，且木牌與工坊一起離開民宿', () => {
+  it('門口只留一塊やちむん木牌，木牌站在工坊正前方且與民宿、石疊道保持距離', () => {
     const signs = SHURI_STREET_PROPS.signs.filter((sign) => sign.text === 'やちむん');
     assert.equal(signs.length, 1);
     const [sign] = signs;
-    const entranceDistance = Math.hypot(sign.x - workshop.entrance.x, sign.z - workshop.entrance.z);
-    assert.ok(entranceDistance <= 2.0, '木牌不在工坊門口');
+    const front = { x: sin, z: cos };
+    const projection = (sign.x - workshop.origin.x) * front.x + (sign.z - workshop.origin.z) * front.z;
+    const maxFront = Math.max(...corners.map((corner) => (
+      (corner.x - workshop.origin.x) * front.x + (corner.z - workshop.origin.z) * front.z
+    )));
+    assert.ok(projection >= maxFront - 0.05, '木牌沒有站在工坊正面');
     assert.equal(isOkinawaSceneBlocked('shuri-oldtown', sign.x, sign.z), false);
     assert.ok(distanceToBox(sign.x, sign.z, SHURI_MINSHUKU_OBSTACLE) >= 10, '木牌還留在民宿旁邊');
+    assert.ok(distanceToKinjoStonePath(sign.x, sign.z) >= 3.5, '木牌貼到金城町石疊道');
   });
 });
 

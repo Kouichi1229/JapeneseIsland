@@ -3,17 +3,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { OKINAWA_STATIC_BENCH_SPOTS } from '@/data/okinawa/benchSpots';
 import { SENAGA_PROPS } from '@/data/okinawa/worldProps';
-import { SENAGA_CLUSTER_PALMS } from '@/data/okinawa/senagaTerrace';
+import { SENAGA_CLUSTER_PALMS, SENAGA_DECK_HAMMOCK_PALM } from '@/data/okinawa/senagaTerrace';
 import { SENAGA_PLAZA_FOUNTAIN_PALMS } from '@/data/okinawa/senagaPlazaDecor';
 import {
   SENAGA_COAST_BOARDWALK_ENTRANCE,
   SENAGA_COAST_BOARDWALK_GATE_BEAM_Y,
   SENAGA_COAST_BOARDWALK_GATE_CLEARANCE_Y,
-  SENAGA_COAST_BOARDWALK_PALMS,
+  SENAGA_COAST_BOARDWALK_PLANT_CLEARANCE,
   SENAGA_COAST_BOARDWALK_WIDTH,
 } from '@/data/okinawa/senagaPlazaAvenue';
 import { meadowScatterPositions } from '@/features/okinawa/engine/okinawaGroundBlend';
 import { RESORT_MEADOW_AVOID } from '@/features/okinawa/engine/okinawaResortMeadow';
+import { OKINAWA_RIM_PROPS } from '@/features/okinawa/engine/okinawaRimScenery';
 import { distanceToSenagaCoastBoardwalk } from '@/features/okinawa/engine/okinawaSenagaBoardwalk';
 
 const stripComments = (source: string) => source
@@ -23,8 +24,8 @@ const read = (path: string) => stripComments(readFileSync(path, 'utf8'));
 
 /** 座椅淨空：任何花叢都要離椅子 2.2m 以上。 */
 const SEAT_CLEARANCE = 2.2;
-/** 木棧道淨空：板面半寬＋1.8m 之內不得有草叢或植物。 */
-const BOARDWALK_PLANT_CLEARANCE = SENAGA_COAST_BOARDWALK_WIDTH / 2 + 1.8;
+/** 木棧道淨空：板面半寬＋2.8m（中心線 3.5m）之內不得有草叢或植物。 */
+const BOARDWALK_PLANT_CLEARANCE = SENAGA_COAST_BOARDWALK_WIDTH / 2 + SENAGA_COAST_BOARDWALK_PLANT_CLEARANCE;
 
 const SENAGA_SEATS = OKINAWA_STATIC_BENCH_SPOTS.filter((seat) => seat.zoneId === 'senagajima');
 /** 兩個草地散佈種子（地表與廣場）實際長出來的花草。 */
@@ -44,7 +45,10 @@ const PLANTS = [
   ...SENAGA_PROPS.hibiscus.map((prop, index) => ({ id: `senaga-hibiscus-${index}`, x: prop.x, z: prop.z })),
   ...SENAGA_CLUSTER_PALMS.map((prop, index) => ({ id: `cluster-palm-${index}`, x: prop.x, z: prop.z })),
   ...SENAGA_PLAZA_FOUNTAIN_PALMS.map((prop, index) => ({ id: `fountain-palm-${index}`, x: prop.x, z: prop.z })),
-  ...SENAGA_COAST_BOARDWALK_PALMS.map((prop, index) => ({ id: `boardwalk-palm-${index}`, x: prop.x, z: prop.z })),
+  { id: 'deck-hammock-palm', x: SENAGA_DECK_HAMMOCK_PALM.x, z: SENAGA_DECK_HAMMOCK_PALM.z },
+  ...OKINAWA_RIM_PROPS
+    .filter((prop) => prop.kind !== 'rock')
+    .map((prop, index) => ({ id: `rim-${prop.kind}-${index}`, x: prop.x, z: prop.z })),
 ];
 
 describe('瀬長島：椅子上不長花叢', () => {
@@ -70,7 +74,7 @@ describe('瀬長島：椅子上不長花叢', () => {
 });
 
 describe('瀬長島：木棧道板面不長植物', () => {
-  it('所有草叢與植物都退到板面半寬＋1.8m 之外', () => {
+  it('所有草叢與植物都退到板面半寬＋2.8m 之外', () => {
     for (const plant of PLANTS) {
       const distance = distanceToSenagaCoastBoardwalk(plant.x, plant.z);
       assert.ok(
@@ -80,10 +84,10 @@ describe('瀬長島：木棧道板面不長植物', () => {
     }
   });
 
-  it('木棧道中心線 2.6m 內沒有任何紅花灌木、草叢或棕櫚樹', () => {
+  it('木棧道中心線 3.5m 內沒有任何紅花灌木、草叢或棕櫚樹', () => {
     for (const plant of PLANTS) {
       const distance = distanceToSenagaCoastBoardwalk(plant.x, plant.z);
-      assert.ok(distance >= 2.6, `${plant.id} 離木棧道中心線只有 ${distance.toFixed(2)}m`);
+      assert.ok(distance >= 3.5, `${plant.id} 離木棧道中心線只有 ${distance.toFixed(2)}m`);
     }
   });
 

@@ -200,8 +200,10 @@ describe('瀬長島招牌與石板廣場', () => {
     }
   });
 
-  it('外圈收邊景觀貼著海岸線，不會長進五大觀光區', () => {
-    assert.ok(OKINAWA_RIM_PROPS.length >= 6);
+  it('外圈收邊景觀貼著海岸線，不會長進五大觀光區，也不壓到海岸木棧道', () => {
+    // 木棧道佔用西側海岸後，收邊景觀只剩北側與東側；仍要保留三種素材。
+    assert.ok(OKINAWA_RIM_PROPS.length >= 5);
+    assert.ok(new Set(OKINAWA_RIM_PROPS.map((prop) => prop.kind)).size >= 3);
     for (const prop of OKINAWA_RIM_PROPS) {
       const radius = Math.hypot(prop.x, prop.z);
       assert.ok(radius > 20.8 && radius < 21.9, `收邊景觀半徑 ${radius.toFixed(2)} 不對`);

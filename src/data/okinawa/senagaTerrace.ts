@@ -148,8 +148,6 @@ export const SENAGA_CLUSTER_PALMS: readonly { x: number; z: number; scale: numbe
   { x: -10.6, z: 12.4, scale: 0.98 },
   { x: -17.2, z: 6.2, scale: 0.92 },
   { x: -10.8, z: 3.4, scale: 0.9 },
-  /** 原本貼在木棧道入口旁（離中心線 2.06m），往沙灘外側退 2.8m 清空板面。 */
-  { x: -20.2, z: -0.6, scale: 1.0 },
   { x: -10.6, z: -1.2, scale: 0.94 },
 ];
 
@@ -173,7 +171,7 @@ export const SENAGA_COAST_BOARDWALK = {
   edgeVariants: [-0.34, 0.12, -0.08, 0.38, 0.02, -0.42, 0.2, -0.16, 0.3, -0.05, 0.24] as const,
 } as const;
 
-/** 吊床固定在棕櫚樹冠下，而非木棧道正中央。 */
+/** 吊床固定在棕櫚樹冠下；棕櫚往內陸退 2m，樹冠不再垂到海岸木棧道上方。 */
 export const SENAGA_DECK_HAMMOCK = {
   x: SENAGA_CLUSTER.centerX - 1.0,
   z: SENAGA_DECK.z - 1.0,
@@ -181,8 +179,8 @@ export const SENAGA_DECK_HAMMOCK = {
 } as const;
 
 export const SENAGA_DECK_HAMMOCK_PALM = {
-  x: SENAGA_CLUSTER.centerX - 1.62,
-  z: SENAGA_DECK.z - 1.18,
+  x: SENAGA_CLUSTER.centerX - 1.2,
+  z: SENAGA_DECK.z + 1.1,
   scale: 1.06,
 } as const;
 

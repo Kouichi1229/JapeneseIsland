@@ -141,6 +141,6 @@ export function ShuriStreetZone({
 
     {props.palms.map(({ x, z }) => <PalmTree key={`shuri-palm-${x}-${z}`} position={[x, shuriHillHeightAt(x, z), z]} scale={0.95} />)}
     {props.hibiscus.map(({ x, z }) => <Hibiscus key={`shuri-hibiscus-${x}-${z}`} position={[x, shuriHillHeightAt(x, z), z]} scale={0.9} />)}
-    {props.signs.map(({ x, z, text, color }) => <SignBoard key={`${text}-${x}-${z}`} position={[x, shuriHillHeightAt(x, z), z]} text={text} color={color} />)}
+    {props.signs.map(({ x, z, text, color, rotation }) => <SignBoard key={`${text}-${x}-${z}`} position={[x, shuriHillHeightAt(x, z), z]} text={text} color={color} rotation={rotation ?? 0} />)}
   </group>;
 }
