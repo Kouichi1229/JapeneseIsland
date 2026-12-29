@@ -297,6 +297,7 @@ html[data-theme="night-sea"] .site-footer-notice-body p{color:#CBD5E1}
 /* ===== v2.1 ComparisonTable：互動語氣調音台 ===== */
 .tone-tuner-section{position:relative}
 .dojo-target-hud{width:280px;display:grid;gap:6px;text-align:center;pointer-events:none;font-family:var(--font-sans)}
+.dojo-target-hud.is-en{width:336px}
 /* === Header 許願箱與贊助入口 === */
 .site-nav-tools{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto;min-width:0}
 .site-nav-support{display:flex;align-items:center;gap:7px;min-width:0}

@@ -43,6 +43,7 @@ const PHASE_LABELS: Array<{ id: Exclude<RitualPhase, "done">; label: string }> =
   { id: "egg", label: "彩蛋" },
 ];
 
+
 /**
  * 參拜流程：鳥居前一禮 → 手水舍 → 拜殿 → 境內專屬彩蛋 → 社務所。
  *
@@ -85,20 +86,20 @@ export default function ShrineRitualFlow({
       aria-labelledby="shrine-ritual-title"
       onClick={(event) => event.stopPropagation()}
     >
-      <button type="button" className="daily-modal-close" onClick={onClose} aria-label="關閉參拜流程">×</button>
+      <button type="button" className="daily-modal-close" onClick={onClose} aria-label={t("關閉參拜流程")}>×</button>
       <div className="shrine-ritual-shell">
         <header className="shrine-ritual-modal-head">
           <p className="eyebrow">SHRINE ETIQUETTE · 参拝の作法</p>
-          <h2 id="shrine-ritual-title"><span lang="ja" className="font-jp">{shrine.nameJa}</span>・參拜練習</h2>
+          <h2 id="shrine-ritual-title"><span lang="ja" className="font-jp">{shrine.nameJa}</span>・{t("參拜練習")}</h2>
 
-          <div className="shrine-flow-progress" aria-label="參拜流程進度">
+          <div className="shrine-flow-progress" aria-label={t("參拜流程進度")}>
             {PHASE_LABELS.map((entry, index) => <span
               key={entry.id}
               className={`${phase === "done" || index < phaseIndex ? "is-done" : ""} ${entry.id === phase ? "is-current" : ""}`}
             >
-              {index + 1}. {entry.label}
+              {index + 1}. {t(entry.label)}
             </span>)}
-            <span className={phase === "done" ? "is-done is-current" : ""}>5. 社務所</span>
+            <span className={phase === "done" ? "is-done is-current" : ""}>5. {t("社務所")}</span>
           </div>
 
           {ancient && <p className="shrine-ancient-banner" role="note">
@@ -106,16 +107,18 @@ export default function ShrineRitualFlow({
             <small>{IZUMO_ANCIENT_RITE.bodyZh}</small>
           </p>}
 
-          {exception && !ancient && <p className="shrine-exception-note" role="note">{variant.appliesToZh}例外：{variant.noteZh}</p>}
+          {exception && !ancient && <p className="shrine-exception-note" role="note">
+            {t("{applies}例外：{note}", { applies: t(variant.appliesToZh), note: t(variant.noteZh) })}
+          </p>}
         </header>
 
         <div className="shrine-ritual-phase">
-          {phase === "torii" && <section className="shrine-ritual-panel is-static" aria-label="鳥居禮儀">
+          {phase === "torii" && <section className="shrine-ritual-panel is-static" aria-label={t("鳥居禮儀")}>
             <header className="shrine-ritual-head">
               <h3 lang="ja" className="font-jp">{TORII_ETIQUETTE.titleJa}</h3>
-              <p className="shrine-ritual-copy">{TORII_ETIQUETTE.bodyZh}</p>
+              <p className="shrine-ritual-copy">{t(TORII_ETIQUETTE.bodyZh)}</p>
             </header>
-            <p className="shrine-npc-hint">💬 {SHRINE_NPC_NAME_ZH}：先輕輕一禮，再從參道側邊走進去。</p>
+            <p className="shrine-npc-hint">💬 {t("{npc}：先輕輕一禮，再從參道側邊走進去。", { npc: t(SHRINE_NPC_NAME_ZH) })}</p>
             <button
               type="button"
               className="shrine-primary-button"
@@ -124,7 +127,7 @@ export default function ShrineRitualFlow({
                 setPhase("temizu");
               }}
             >
-              一禮，進入參道 →
+              {t("一禮，進入參道 →")}
             </button>
           </section>}
 
@@ -152,14 +155,14 @@ export default function ShrineRitualFlow({
             onOpenEma={onOpenEma}
           />}
 
-          {phase === "done" && <section className="shrine-ritual-panel is-static" aria-label="參拜完成">
+          {phase === "done" && <section className="shrine-ritual-panel is-static" aria-label={t("參拜完成")}>
             <div className="shrine-ritual-done" role="status">
-              <strong>🎉 <span lang="ja" className="font-jp">{shrine.nameJa}</span>・參拜完成</strong>
+              <strong>🎉 <span lang="ja" className="font-jp">{shrine.nameJa}</span>・{t("參拜完成")}</strong>
               <p>{t("{name}與境內彩蛋都已完成，已記錄為造訪過的神社（不會宣稱你真的到訪）。", { name: t(variant.summaryZh) })}</p>
-              <p className="shrine-ritual-note">社務所可以蓋章頒發這座神社的遊戲原創御朱印；御朱印不是神社官方授與品。</p>
+              <p className="shrine-ritual-note">{t("社務所可以蓋章頒發這座神社的遊戲原創御朱印；御朱印不是神社官方授與品。")}</p>
               <div className="shrine-ritual-actions">
-                <button type="button" className="shrine-primary-button shrine-cta-button" onClick={onOpenGoshuin}>前往社務所領御朱印</button>
-                <button type="button" className="shrine-ghost-button" onClick={onClose}>結束參拜</button>
+                <button type="button" className="shrine-primary-button shrine-cta-button" onClick={onOpenGoshuin}>{t("前往社務所領御朱印")}</button>
+                <button type="button" className="shrine-ghost-button" onClick={onClose}>{t("結束參拜")}</button>
               </div>
             </div>
           </section>}

@@ -93,7 +93,7 @@ export function WagashiPressPanel({
               turntableDeg={turntableDeg}
               tutorialActive={tutorialActive}
               interactive
-              hint={tutorialActive ? PRESS_HINTS[season.id].guide : PRESS_HINTS[season.id].idle}
+              hint={t(tutorialActive ? PRESS_HINTS[season.id].guide : PRESS_HINTS[season.id].idle)}
               showTurnButton
               onTurn={onTurn}
               onPointerDown={onPointerDown}

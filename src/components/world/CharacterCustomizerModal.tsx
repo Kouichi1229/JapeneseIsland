@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { HandPropIcon, type HandPropIconId } from '../svg/HandPropIcons';
+import { HandPropIcon } from '../svg/HandPropIcons';
 import type { CharacterAppearance, UserProgress } from '../../types';
 import {
   BASE_HAIRSTYLE_OPTIONS,
@@ -36,6 +36,7 @@ import PreviewStage from './wardrobe/PreviewStage';
 import { CosmeticCard, EyeStyleThumb, MouthStyleThumb } from './wardrobe/cosmeticCards';
 import { STAGE_THEMES, readStageTheme, writeStageTheme, type StageThemeId } from '../../features/wardrobe/stageThemes';
 import SaveCodePanel from './wardrobe/SaveCodePanel';
+import { HAND_PROP_OPTIONS } from './wardrobe/handPropItems';
 import { useI18n } from '../../i18n';
 
 export interface CharacterCustomizerModalProps {
@@ -358,20 +359,15 @@ export default function CharacterCustomizerModal({
             />}
 
             {wardrobeTab === 'handprop' && <div className="customizer-option-row customizer-handprop-row flex overflow-x-auto gap-3 pb-2 snap-x">
-              {([
-                { id: 'none', label: t('空手（卸下）'), hint: t('目前裝備'), level: 0 },
-                { id: 'yui_rail', label: 'ゆいレール列車', hint: t('旅行島第 {level} 關獎勵', { level: 2 }), level: 2 },
-                { id: 'sanshin', label: t('迷你三線琴'), hint: t('旅行島第 {level} 關獎勵', { level: 3 }), level: 3 },
-                { id: 'blue_seal_icecream', label: t('雙球冰淇淋'), hint: t('旅行島第 {level} 關獎勵', { level: 4 }), level: 4 },
-                { id: 'shisa_figurine', label: t('Q版石獅子'), hint: t('旅行島第 {level} 關獎勵', { level: 6 }), level: 6 },
-              ] as { id: HandPropIconId; label: string; hint: string; level: number }[]).map((item) => {
+              {HAND_PROP_OPTIONS.map((item) => {
                 const unlocked = item.id === 'none' || okinawaUnlocked.includes(item.id);
+                const hint = item.rewardHint ? t(item.rewardHint, { level: item.level }) : t('目前裝備');
                 return <CosmeticCard
                   key={item.id}
                   selected={item.id === 'none' ? !equippedHandProp : item.id === equippedHandProp}
                   locked={!unlocked}
                   label={t(item.label)}
-                  hint={unlocked ? (item.id === 'none' ? t('目前裝備') : t('已解鎖・點擊裝備')) : item.hint}
+                  hint={unlocked ? (item.id === 'none' ? hint : t('已解鎖・點擊裝備')) : hint}
                   thumbnail={<HandPropIcon id={item.id} />}
                   onClick={() => {
                     if (!unlocked || !onEquipHandProp) return;

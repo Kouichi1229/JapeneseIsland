@@ -1,4 +1,6 @@
 import type { OmamoriItem, OmamoriMotif } from "@/features/culture/types";
+import { omamoriLabelLayout } from "@/features/culture/omamoriLabel";
+import { useI18n } from "@/i18n";
 
 function Motif({ motif, accent }: { motif: OmamoriMotif; accent: string }) {
   switch (motif) {
@@ -46,13 +48,15 @@ function Motif({ motif, accent }: { motif: OmamoriMotif; accent: string }) {
  * 顏色與圖紋皆由資料決定，不使用外部圖片，也不含任何使用者輸入。
  */
 export default function OmamoriSvg({ omamori, className }: { omamori: OmamoriItem; className?: string }) {
+  const { locale, t } = useI18n();
   const gradientId = `omamori-${omamori.id.replace(/[^a-zA-Z0-9]/g, "-")}-gradient`;
+  const label = omamoriLabelLayout(t(omamori.blessingZh), locale === "en");
 
   return <svg
     className={className ?? "omamori-svg"}
     viewBox="0 0 120 160"
     role="img"
-    aria-label={`${omamori.nameZh}原創錦袋插畫`}
+    aria-label={t("{name}原創錦袋插畫", { name: t(omamori.nameZh) })}
   >
     <defs>
       <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
@@ -91,17 +95,18 @@ export default function OmamoriSvg({ omamori, className }: { omamori: OmamoriIte
 
     {/* 底部品名帶 */}
     <rect x="34" y="112" width="52" height="22" rx="5" fill="#fffaf0" fillOpacity="0.92" stroke={omamori.accentColor} strokeWidth="1.2" />
-    <text
+    {label.lines.map((line, index) => <text
+      key={`${index}-${line}`}
       x="60"
-      y="127"
+      y={label.baselines[index]}
       textAnchor="middle"
-      fontSize="10.5"
+      fontSize={label.fontSize}
       fontWeight="800"
       fill={omamori.primaryColor}
       fontFamily="'Noto Sans TC','Hiragino Sans',sans-serif"
     >
-      {omamori.blessingZh}
-    </text>
+      {line}
+    </text>)}
 
     {/* 小鈴與流蘇 */}
     <circle cx="60" cy="100" r="3.4" fill={omamori.accentColor} />

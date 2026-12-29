@@ -7,6 +7,7 @@ import { Html } from '@react-three/drei';
 import { canvasDpr, canvasGl } from '../../../utils/canvasQuality';
 import { SceneResourceCleanup, guardWebGLContext } from '../../../utils/threeResources';
 import { usePageHidden } from '../../../hooks/usePageVisibility';
+import { useI18n } from '../../../i18n';
 
 export interface DojoShot {
   id: number;
@@ -280,26 +281,27 @@ function WoodenPuppet({ impactKey }: { impactKey: number }) {
 }
 
 function TargetHud({ hp, fireMode, question, mobile }: { hp: number; fireMode: boolean; question: DojoHudQuestion; mobile?: boolean }) {
+  const { locale, t } = useI18n();
   if (hp <= 0) return null;
   const hpPercent = Math.max(0, Math.min(100, hp));
   return <Html position={[0, mobile ? 3.15 : 2.8, -2.35]} center distanceFactor={mobile ? 3.6 : 6.2} zIndexRange={[30, 0]} style={{ pointerEvents: 'none' }}>
-    <div className="dojo-target-hud">
+    <div className={`dojo-target-hud ${locale === 'en' ? 'is-en' : ''}`}>
       <div className="dojo-hp-row">
         <span className="dojo-hp-tag">HP</span>
         <div className="dojo-hp-track"><i style={{ width: `${hpPercent}%` }} /></div>
         <strong>{hp}</strong>
       </div>
-      <div className={`dojo-question-plaque ${fireMode ? 'is-fire' : ''}`}>
-        <span className="dojo-plaque-kicker">動詞鍛造題目</span>
+      <div className={`dojo-question-plaque ${fireMode ? 'is-fire' : ''} ${locale === 'en' ? 'is-en' : ''}`}>
+        <span className="dojo-plaque-kicker">{t('動詞鍛造題目')}</span>
         <div className="dojo-plaque-main">
           <span className="dojo-plaque-bracket">【</span>
           <b lang="ja" className="font-jp">{question.dictionary}</b>
-          <span>→ {question.formLabel}</span>
+          <span className="dojo-plaque-form">→ {question.formLabel}</span>
           <span className="dojo-plaque-bracket">】</span>
         </div>
         <small><span lang="ja" className="font-jp">{question.reading}</span>・{question.meaning}</small>
       </div>
-      {fireMode && <div className="dojo-fire-badge">🔥 火焰紙飛機 · 傷害 -25</div>}
+      {fireMode && <div className="dojo-fire-badge">{t("🔥 火焰紙飛機 · 傷害 -25")}</div>}
     </div>
   </Html>;
 }

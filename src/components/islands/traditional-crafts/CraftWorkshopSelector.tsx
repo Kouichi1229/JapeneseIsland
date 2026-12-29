@@ -3,6 +3,7 @@
 import { CRAFT_BY_ID, CRAFTS } from "@/data/culture/crafts";
 import { CRAFT_WORKSHOPS } from "@/data/culture/craftWorkshops";
 import type { CraftId } from "@/features/culture/types";
+import { useI18n } from "@/i18n";
 
 const CRAFT_ICON: Record<CraftId, string> = {
   matcha: "🍵",
@@ -26,6 +27,7 @@ export default function CraftWorkshopSelector({
   onSelect,
   onOpen,
 }: CraftWorkshopSelectorProps) {
+  const { t } = useI18n();
   return <section className="craft-catalog" aria-label="三棟職人工坊">
     <div className="craft-catalog-head">
       <div>
@@ -49,31 +51,31 @@ export default function CraftWorkshopSelector({
           <header className="craft-workshop-head">
             <span className="craft-workshop-icon" aria-hidden="true">{CRAFT_ICON[craft.id]}</span>
             <div>
-              <h3>{workshop.buildingZh}</h3>
+              <h3>{t(workshop.buildingZh)}</h3>
               <p><span lang="ja" className="font-jp">{workshop.buildingJa}・{craft.nameJa}</span></p>
             </div>
-            {completed && <span className="craft-completed-pill">✓ 已完成</span>}
+            {completed && <span className="craft-completed-pill">✓ {t("已完成")}</span>}
           </header>
 
-          <p className="craft-workshop-blurb">{workshop.blurbZh}</p>
+          <p className="craft-workshop-blurb">{t(workshop.blurbZh)}</p>
 
-          <ul className="craft-workshop-vocab" aria-label={`${craft.nameZh}日語詞彙`}>
+          <ul className="craft-workshop-vocab" aria-label={t("{name}日語詞彙", { name: t(craft.nameZh) })}>
             {craft.vocabulary.slice(0, 3).map((word) => <li key={word.ja}>
               <strong lang="ja" className="font-jp">{word.ja}</strong><small lang="ja" className="font-jp">{word.reading}</small>
             </li>)}
           </ul>
 
           <p className={`craft-workshop-reward ${unlocked ? "is-unlocked" : ""}`}>
-            {unlocked ? "🎁 配件已解鎖：" : "🎁 完成解鎖："}{craft.reward.nameZh}
-            <small>（{craft.reward.slot}）</small>
+            {`${unlocked ? t("🎁 配件已解鎖：") : t("🎁 完成解鎖：")} ${t(craft.reward.nameZh)}`}
+            <small>{` (${t(`craft.slot.${craft.reward.slot}`)})`}</small>
           </p>
 
           <div className="craft-workshop-actions">
             <button type="button" className="craft-ghost-button" onClick={() => onSelect(craft.id)}>
-              查看說明
+              {t("查看說明")}
             </button>
             <button type="button" className="craft-primary-button" onClick={() => onOpen(craft.id)}>
-              {completed ? "再玩一次" : "進入工坊"}
+              {completed ? t("再玩一次") : t("進入工坊")}
             </button>
           </div>
         </article>;

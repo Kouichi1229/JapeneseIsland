@@ -7,6 +7,7 @@ import { shopsEnGenerated } from './shops.en.generated';
 import { uiExtraEnGenerated } from './ui.extra.en.generated';
 import { uiReviewedEn } from './ui.reviewed.en';
 import { uiAreasEn } from './ui.areas.en';
+import { uiPolishEn } from './ui.polish.en';
 import { quizInstructionEn } from './quizInstruction.en';
 
 /**
@@ -968,7 +969,21 @@ export const en: TranslationDictionary = {
     '← Swipe the category row; the ✨ Accessories (keepsakes) tab is on the right →',
   '累積 300 EXP 後開放': 'Unlocks at 300 total EXP',
   '輸入站長碼以解鎖開發測試內容。': 'Enter the owner code to unlock developer test content.',
+  '再玩一次': 'Play again',
+  '已完成工藝': 'Crafts completed',
+  '🎁 完成解鎖：': '🎁 Complete unlocking:',
+  '藍染體驗': 'Indigo dyeing',
+  '練切和菓子': 'Nerikiri sweets',
+  'WORKSHOPS · 三棟工坊': 'WORKSHOPS · Three workshops',
+  '選一棟工坊，開始手作體驗': 'Pick a workshop and start a hands-on session',
+  '格子上拉門的町家，玻璃櫃裡陳列著四季練切。':
+    'Behind a lattice sliding door, the glass cabinet shows nerikiri sweets for all four seasons.',
 };
+
+// Latest English-mode polish pass (shrine, craft, Verb Dojo, stamps). First win.
+for (const [key, value] of Object.entries(uiPolishEn)) {
+  if (!(key in en)) en[key] = value;
+}
 
 // Data-driven island, NPC and karaoke strings. Reviewed entries above win.
 for (const [key, value] of Object.entries(contentEn)) {

@@ -78,9 +78,9 @@ export default function GrammarCard({ grammar, islands, allGrammar }: { grammar:
     <div className="grammar-flip-viewport">
       <div className={`grammar-flip-inner ${flipped ? 'is-flipped' : ''}`}>
         <section className="grammar-flip-face grammar-flip-front" aria-hidden={flipped}>
-          {learned && <span className="grammar-mastery-stamp" role="status" aria-label="已習得">
-            <span>習得</span>
-            <small>MASTERED</small>
+          {learned && <span className={`grammar-mastery-stamp ${locale === 'en' ? 'is-latin' : ''}`} role="status" aria-label={t('已習得')}>
+            <span>{t('習得')}</span>
+            <small>{locale === 'en' ? 'GRAMMAR' : 'MASTERED'}</small>
           </span>}
           <header className="grammar-card-heading"><h3 lang="ja" className="font-jp">{grammar.pattern}</h3><span className={`jlpt-badge jlpt-${levelTone[grammar.jlptLevel]}`}>{grammar.jlptLevel}</span></header>
           <div className="grammar-tags">{grammar.nuanceTags.map((tag) => <span className="nuance-chip" key={tag}>{tag}</span>)}</div>
@@ -267,9 +267,9 @@ export function GrammarLandscapeCard({ grammar, allGrammar, islands, index, tota
   };
 
   return <article id={grammar.id} className={`landscape-grammar-card ${learned ? 'is-learned' : ''}`} aria-label={`句型字卡 ${index + 1} / ${total}`}>
-    {learned && <span className="grammar-mastery-stamp lgc-mastery-stamp" role="status" aria-label="已習得">
-      <span>習得</span>
-      <small>MASTERED</small>
+    {learned && <span className={`grammar-mastery-stamp lgc-mastery-stamp ${locale === 'en' ? 'is-latin' : ''}`} role="status" aria-label={t('已習得')}>
+      <span>{t('習得')}</span>
+      <small>{locale === 'en' ? 'GRAMMAR' : 'MASTERED'}</small>
     </span>}
     <section className="lgc-panel lgc-left">
       <header className="lgc-head">

@@ -83,7 +83,7 @@ export default function QuizFlashcard({
   variant = 'island',
   sourceLabel,
 }: QuizFlashcardProps) {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const quiz = useMemo(() => localizeQuiz(sourceQuiz, locale), [sourceQuiz, locale]);
   const [phase, setPhase] = useState<FlashcardPhase>('front');
   const [selected, setSelected] = useState<string | null>(null);
@@ -107,6 +107,8 @@ export default function QuizFlashcard({
   );
   const furiganaAvailable = useMemo(() => hasFurigana(parts.jaSentence), [parts.jaSentence]);
   const stampLabel = useMemo(() => (hashString(quiz.id) % 2 === 0 ? '正解！' : '合格！'), [quiz.id]);
+  const stampText = locale === 'en' ? 'Correct!' : stampLabel;
+  const stampCaption = locale === 'en' ? 'PASS' : '合格';
   const speakText = parts.jaSentence || quiz.correctAnswers[0] || '';
   const wrongOptions = choices.filter((choice) => !quiz.correctAnswers.includes(choice));
 
@@ -275,14 +277,14 @@ export default function QuizFlashcard({
 
           {phase === 'correct' && <div className="flashcard-stamp-wrap" aria-hidden="true">
             <div className="flashcard-stamp">
-              <span className="flashcard-stamp-inner">
-                <b>{stampLabel}</b>
-                <small>合格</small>
+              <span className={`flashcard-stamp-inner ${locale === 'en' ? 'is-latin' : ''}`}>
+                <b>{stampText}</b>
+                <small>{stampCaption}</small>
               </span>
             </div>
             <span className="flashcard-stamp-ring" />
           </div>}
-          <span className="sr-only" role="status">{phase === 'correct' ? `答對了，${stampLabel}` : ''}</span>
+          <span className="sr-only" role="status">{phase === 'correct' ? t('答對了，{label}', { label: stampText }) : ''}</span>
 
           {phase === 'correct' && <div className="flashcard-verdict flashcard-verdict-correct">
             <div className="flashcard-verdict-head">

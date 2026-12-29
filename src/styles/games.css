@@ -667,6 +667,7 @@
 .sanpai-rhythm-cursor{position:absolute;left:50%;width:28px;height:28px;margin-left:-14px;border-radius:50%;border:2px solid #fff3c4;background:radial-gradient(circle at 34% 30%,#fff0b8,#e8c04c 58%,#a97a16);box-shadow:0 0 12px #ffd86acc;transform:translateY(50%);will-change:bottom}
 .sanpai-rhythm-cursor::after{content:"";position:absolute;inset:9px;border-radius:50%;background:#2b1e10}
 .sanpai-rhythm-button{width:100%;min-height:34px;padding:6px 4px;border:0;border-radius:999px;background:#c9a227;color:#3d2c00;font-weight:900;font-size:.7rem;line-height:1.25}
+.sanpai-rhythm-button.is-en{font-size:.6rem;word-break:keep-all;overflow-wrap:normal;hyphens:none}
 .sanpai-rhythm-button:hover{background:#dbb637}
 .sanpai-rhythm-button:disabled{opacity:.6;cursor:not-allowed}
 /* ── 和風職人體驗島（PR 4） ───────────────────────────────────────── */
@@ -908,6 +909,9 @@
 .flashcard-stamp-inner{display:flex;align-items:center;justify-content:center;gap:1px;text-align:center;line-height:1}
 .flashcard-stamp-inner b{writing-mode:vertical-rl;text-orientation:upright;font-size:1.32rem;letter-spacing:.08em;font-weight:900}
 .flashcard-stamp-inner small{writing-mode:vertical-rl;text-orientation:upright;font-size:.54rem;letter-spacing:.24em;font-weight:800;opacity:.72}
+.flashcard-stamp-inner.is-latin{flex-direction:column;gap:2px}
+.flashcard-stamp-inner.is-latin b{writing-mode:horizontal-tb;text-orientation:mixed;font-family:var(--font-sans);font-size:1.15rem;letter-spacing:0;line-height:1}
+.flashcard-stamp-inner.is-latin small{writing-mode:horizontal-tb;text-orientation:mixed;font-family:var(--font-sans);font-size:.5rem;letter-spacing:.16em;line-height:1}
 .flashcard-stamp-ring{position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(180,35,24,.5);animation:flashcard-stamp-ring .8s ease-out both}
 .flashcard-verdict{margin-top:16px;padding:16px;border-radius:16px;border:1px solid #a9d3b6;background:linear-gradient(160deg,#f3fbf4,#e4f4e9);color:#1f4d31;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
 .flashcard-verdict-head{display:flex;gap:10px;align-items:flex-start}
