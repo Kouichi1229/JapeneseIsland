@@ -7,6 +7,8 @@
 
 import type { ExplanationParts, QuizQuestionParts } from '../types';
 
+const ENGLISH_INSTRUCTION = /^(Choose|Fill|Type|Note|Pay|Avoid)\b/;
+
 const EMPTY_PARTS: QuizQuestionParts = {
   titleTag: '',
   zhHint: '',
@@ -31,7 +33,7 @@ export function parseQuizQuestion(raw: string): QuizQuestionParts {
       parts.contextHint = line.replace(/^(情境|日文語境)：/, '');
     } else if (line === '日文克漏句：') {
       expectJaNext = true;
-    } else if (line.startsWith('請選出') || line.startsWith('請填入') || line.startsWith('請注意') || line.startsWith('請輸入')) {
+    } else if (line.startsWith('請') || ENGLISH_INSTRUCTION.test(line)) {
       parts.instruction = line;
     } else if (expectJaNext) {
       jaLines.push(line);

@@ -109,7 +109,7 @@ const PACE_TEXT_EN: Record<OnboardingDailyMinutes, string> = {
   20: 'twenty minutes a day, one island lesson',
 };
 
-function buildReasonText(
+export function buildReasonText(
   startIslandId: string,
   goal: OnboardingGoal,
   dailyMinutes: OnboardingDailyMinutes,

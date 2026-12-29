@@ -809,4 +809,14 @@ export const uiReviewedEn: TranslationDictionary = {
     'Senagajima Plaza now has a shaved-ice stand: buy a cup and stroll with Okinawan shaved ice in hand for a taste of the tropics.',
   '沖繩島': 'Okinawa Island',
 
+  '文法點亮 {lit} / {total}': 'Grammar unlocked {lit} / {total}',
+  '我的路線': 'My route',
+  '中文句意': 'English sentence meaning',
+  '三島學習路線': 'Three-island learning route',
+
+  '草書': 'cursive form',
+  '省畫': 'abbreviated form',
+  '平假名演變': 'Hiragana evolution',
+  '片假名演變': 'Katakana evolution',
+
 };

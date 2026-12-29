@@ -3,15 +3,13 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { GameIcon } from '../ui/GameIcons';
 import { useBgm } from '../audio/BgmManager';
-import { useI18n } from '../../i18n';
-import { vocabMeaning } from '../../i18n/sourceMeanings';
+import { useI18n, verbMeaningText, verbScenarioText, verbTargetText } from '../../i18n';
 import {
   KARUTA_SPEEDS,
   buildKarutaRounds,
   buildRevengeRounds,
   formatExampleJa,
   formatMistakeTip,
-  formatTargetZh,
   type KarutaDifficulty,
   type KarutaRound,
 } from '../../data/verbKarutaQuestions';
@@ -486,8 +484,8 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
       <div className="karuta-theater">
         <img className="karuta-master pixel-art" src="/images/karuta/master.png" alt="道場師傅小管家" />
         <div className="karuta-theater-copy">
-          <p className="karuta-scenario"><GameIcon name="face" size={13} /> {round.entry.scenarioZh}</p>
-          <p className="karuta-target">{formatTargetZh(round, vocabMeaning(locale, round.entry.dictionary, round.entry.meaningZh))}</p>
+          <p className="karuta-scenario"><GameIcon name="face" size={13} /> {verbScenarioText(locale, round.entry.dictionary, round.entry.scenarioZh)}</p>
+          <p className="karuta-target">{verbTargetText(locale, round, verbMeaningText(locale, round.entry.dictionary, round.entry.meaningZh))}</p>
           <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
             <p className="karuta-sentence font-jp" lang="ja" style={{ flex: "1 1 auto", minWidth: 0 }}>{chantText}</p>
             <button
@@ -510,7 +508,7 @@ export default function VerbKarutaGame({ onEarnCoins }: { onEarnCoins: (amount: 
               }}
             ><GameIcon name="sound" size={15} /></button>
           </div>
-          <p className="karuta-origin">{t('原形：')}<span className="font-jp" lang="ja">{round.entry.dictionary}（{round.entry.reading}）</span>・{vocabMeaning(locale, round.entry.dictionary, round.entry.meaningZh)}</p>
+          <p className="karuta-origin">{t('原形：')}<span className="font-jp" lang="ja">{round.entry.dictionary}（{round.entry.reading}）</span>・{verbMeaningText(locale, round.entry.dictionary, round.entry.meaningZh)}</p>
         </div>
         <div className="karuta-dictionary">
           <span>動詞原形</span>

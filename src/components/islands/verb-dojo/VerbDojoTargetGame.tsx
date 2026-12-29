@@ -10,7 +10,7 @@ import {
   type DojoQuestion,
 } from './dojoQuestions';
 import VerbDojoScene, { type DojoShot } from './VerbDojoScene';
-import { useI18n } from '../../../i18n';
+import { useI18n, verbFormLabel, verbMeaningText } from '../../../i18n';
 import { vocabMeaning } from '../../../i18n/sourceMeanings';
 
 interface Feedback {
@@ -22,6 +22,40 @@ const HIT_IMPACT_MS = 600;
 const SHOT_SETTLE_MS = 1450;
 const MISS_TIP_MS = 1000;
 const MISS_SETTLE_MS = 1600;
+
+
+/** English version of the dojo tip; keeps the Japanese form name in place. */
+function englishDojoTip(question: DojoQuestion): string {
+  const { entry, formKey, answer } = question;
+  if (entry.group === 'suru') return `💡 Irregular (suru): ${entry.dictionary} → ${answer}`;
+  if (entry.group === 'kuru') return `💡 Irregular (kuru): ${entry.dictionary} → ${answer}`;
+  if (entry.group === 'ichidan') {
+    const suffix: Record<typeof formKey, string> = {
+      te: 'drop る + て', ta: 'drop る + た', nai: 'drop る + ない',
+      polite: 'drop る + ます', potential: 'drop る + られる', volitional: 'drop る + よう',
+    };
+    return `💡 Ichidan: ${suffix[formKey]}`;
+  }
+  const last = entry.dictionary.slice(-1);
+  if (formKey === 'te') {
+    if (['う', 'つ', 'る'].includes(last)) return '💡 Godan: う・つ・る → って (geminate)';
+    if (['む', 'ぶ', 'ぬ'].includes(last)) return '💡 Godan: む・ぶ・ぬ → んで (nasal)';
+    if (last === 'く') return '💡 Godan: く → いて (iku is the exception: 行って)';
+    if (last === 'ぐ') return '💡 Godan: ぐ → いで';
+    if (last === 'す') return '💡 Godan: す → して';
+  }
+  if (formKey === 'ta') {
+    if (['う', 'つ', 'る'].includes(last)) return '💡 Godan: う・つ・る → った (geminate)';
+    if (['む', 'ぶ', 'ぬ'].includes(last)) return '💡 Godan: む・ぶ・ぬ → んだ (nasal)';
+    if (last === 'く') return '💡 Godan: く → いた (iku is the exception: 行った)';
+    if (last === 'ぐ') return '💡 Godan: ぐ → いだ';
+    if (last === 'す') return '💡 Godan: す → した';
+  }
+  if (formKey === 'nai') return last === 'う' ? '💡 Godan: う → わ + ない' : '💡 Godan: う-row → あ-row + ない';
+  if (formKey === 'polite') return '💡 Godan: う-row → い-row + ます';
+  if (formKey === 'potential') return '💡 Godan: う-row → え-row + る';
+  return '💡 Godan: う-row → お-row + う';
+}
 
 export default function VerbDojoTargetGame({
   onEarnCoins,
@@ -140,7 +174,12 @@ export default function VerbDojoTargetGame({
     setShot({ id: shotId, kind: 'miss', fire: false, start: performance.now() });
 
     schedule(() => {
-      setFeedback({ kind: 'miss', text: `${question.tip}　正確：${question.answer}` });
+      setFeedback({
+        kind: 'miss',
+        text: locale === 'en'
+          ? `${englishDojoTip(question)}　Correct: ${question.answer}`
+          : `${question.tip}　正確：${question.answer}`,
+      });
     }, MISS_TIP_MS);
 
     schedule(() => {
@@ -154,8 +193,8 @@ export default function VerbDojoTargetGame({
   const hudQuestion = {
     dictionary: question.entry.dictionary,
     reading: question.entry.reading,
-    meaning: vocabMeaning(locale, question.entry.dictionary, question.entry.meaningZh).split(/[、，;]/)[0],
-    formLabel: question.formLabel,
+    meaning: verbMeaningText(locale, question.entry.dictionary, vocabMeaning(locale, question.entry.dictionary, question.entry.meaningZh).split(/[、，;]/)[0]),
+    formLabel: verbFormLabel(locale, question.formLabel),
   };
   const hpPercent = Math.max(0, Math.min(100, hp));
 
@@ -206,7 +245,7 @@ export default function VerbDojoTargetGame({
           <div className="dojo-2d-hp-track"><i style={{ width: `${hpPercent}%` }} /></div>
         </div>
         <span className={`dojo-2d-combo ${fireMode ? 'is-fire' : ''}`}>🔥 COMBO {combo}</span>
-        <span className="dojo-2d-question" lang="ja">【{hudQuestion.dictionary} → {hudQuestion.formLabel}】{hudQuestion.reading}・{hudQuestion.meaning}</span>
+        <span className="dojo-2d-question">【<span lang="ja">{hudQuestion.dictionary} → </span>{hudQuestion.formLabel}】<span lang="ja">{hudQuestion.reading}</span>・{hudQuestion.meaning}</span>
       </div>
       {cleared && <div className="verb-dojo-clear" role="dialog" aria-modal="true" aria-label="道場通關獎勵">
         <div className="verb-dojo-clear-card"><button type="button" className="verb-dojo-clear-close" aria-label="關閉" onClick={() => setCleared(false)}>✕</button>
