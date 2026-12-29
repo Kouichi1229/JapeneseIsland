@@ -31,7 +31,7 @@ export const SITE_NOTICES: Record<SiteNoticeLocale, SiteNoticeCopy> = {
     disclaimer: '島嶼場景靈感取材自日本各地風土文化，出現之真實地名、車站與設施名稱僅作語言學習與虛擬觀光情境使用，與各該官方機構、鐵道公司或商業品牌無任何隸屬或合作關係。',
   },
   en: {
-    copyright: '© 2026 JapeneseIsland (太陽島) | Island created 2026/12/13 · An original Japanese-learning project',
+    copyright: '© 2026 JapeneseIsland (Pokapoka Sun Island) | Island created 2026/12/13 · An original Japanese-learning project',
     voiceCredits: 'Voice Credits: Okinawa Travel Island train/shuttle announcements voiced with AivisSpeech: 水巻咲 (© TakoeProject); Shuri inn hostess Midori voiced with AivisSpeech: AI声優-金苗; Okinawa Island male voices powered by VOICEVOX: 雀松朱司; Romance Island character voices powered by VOICEVOX (Momo: 雨晴はう / Ren: 玄野武宏 / Kotoha: 冥鳴ひまり / Shion: 剣崎雌雄 / Reina: 東北きりたん / Haru: 離途).',
     noticesSummary: 'AI collaboration statement and real-place disclaimer',
     aiStatement: 'The creator led the planning, world-building and interaction design of this project, with AI tools assisting code development and visual ideation. Every scene, story and interface is original work, and no unlicensed third-party commercial assets are used.',

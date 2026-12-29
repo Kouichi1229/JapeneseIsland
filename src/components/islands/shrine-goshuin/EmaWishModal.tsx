@@ -4,6 +4,7 @@ import { GameIcon, EmojiIcon } from "@/components/ui/GameIcons";
 
 import { useEffect, useMemo, useState } from "react";
 import JapaneseDateLabel from "@/components/culture/JapaneseDateLabel";
+import { useI18n } from "@/i18n";
 import {
   EMA_DISCLAIMER_ZH,
   EMA_MOTIF_OPTIONS,
@@ -34,6 +35,7 @@ function newWishId() {
  * 願望只寫入既有 `jli-progress`，不會上傳；已掛上的繪馬可隨時回來查看。
  */
 export default function EmaWishModal({ wishes, initialWishId = null, onClose, onSubmit }: EmaWishModalProps) {
+  const { t } = useI18n();
   const [viewingId, setViewingId] = useState<string | null>(initialWishId);
   const [motif, setMotif] = useState<EmaMotif>("torii");
   const [text, setText] = useState("");
@@ -121,7 +123,7 @@ export default function EmaWishModal({ wishes, initialWishId = null, onClose, on
           </div>
         </div>
       </section> : <section className="ema-form" aria-label="繪馬許願表單">
-        <p className="ema-copy">選一塊繪馬圖案，寫下日語或中文願望。掛上後，3D 繪馬架會多出屬於你的那一塊；架上展示最近 {EMA_RACK_DISPLAY_LIMIT} 塊，全部願望都保存在護照進度中。</p>
+        <p className="ema-copy">{t('選一塊繪馬圖案，寫下日語或中文願望。掛上後，3D 繪馬架會多出屬於你的那一塊；架上展示最近 {count} 塊，全部願望都保存在護照進度中。', { count: EMA_RACK_DISPLAY_LIMIT })}</p>
 
         <fieldset className="ema-motifs">
           <legend>1. 選擇繪馬圖案</legend>
@@ -144,7 +146,7 @@ export default function EmaWishModal({ wishes, initialWishId = null, onClose, on
         </fieldset>
 
         <label className="ema-text-field">
-          <span>2. 寫下願望（{remaining} 字以內）</span>
+          <span>{t('2. 寫下願望（{count} 字以內）', { count: remaining })}</span>
           <textarea
             value={text}
             maxLength={EMA_WISH_MAX_LENGTH}

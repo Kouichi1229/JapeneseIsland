@@ -1285,8 +1285,8 @@ export default function Home() {
 
     {stampOpen && <div className="daily-modal-backdrop" role="presentation" onClick={() => setStampOpen(false)}>
       <section className="portal-modal panel" role="dialog" aria-modal="true" aria-labelledby="stamp-title" onClick={(event) => event.stopPropagation()}>
-        <button className="daily-modal-close" onClick={() => setStampOpen(false)} aria-label="關閉">×</button>
-        <p className="eyebrow">JAPAN SIGHTSEEING PASSPORT · {visitedSpotIds.length} / {totalSpots} 景點</p>
+        <button className="daily-modal-close" onClick={() => setStampOpen(false)} aria-label={t('關閉')}>×</button>
+        <p className="eyebrow">JAPAN SIGHTSEEING PASSPORT · {visitedSpotIds.length} / {totalSpots} {t('景點')}</p>
         <h2 id="stamp-title" className="inline-flex items-center gap-2"><GameIcon name="book" size={20} />{t('日本縣市觀光集章手冊')}</h2>
         <p className="section-hint">{t('在 3D 群島漫遊走近發光景點光圈（或直接點擊景點），即可打卡獲得 +10 金幣與紀念印章！')}</p>
         <div className="stamp-pref-list">
@@ -1313,7 +1313,7 @@ export default function Home() {
 
     {portalOpen && <div className="daily-modal-backdrop" role="presentation" onClick={() => setPortalOpen(false)}>
       <section className="portal-modal panel" role="dialog" aria-modal="true" aria-labelledby="portal-title" onClick={(event) => event.stopPropagation()}>
-        <button className="daily-modal-close" onClick={() => setPortalOpen(false)} aria-label="關閉">×</button>
+        <button className="daily-modal-close" onClick={() => setPortalOpen(false)} aria-label={t('關閉')}>×</button>
         <p className="eyebrow">FAST TRAVEL PORTAL</p>
         <h2 id="portal-title" className="inline-flex items-center gap-2"><GameIcon name="bolt" size={20} />{t('群島快速傳送門')}</h2>
         <p className="section-hint">{t('選擇任一座島嶼，立即伴隨藍光傳送特效瞬移至該島嶼廣場並切換相機視角。')}</p>
@@ -1357,7 +1357,7 @@ export default function Home() {
     </div>}
 
     {dailyOpen && <div className="daily-modal-backdrop" role="presentation" onClick={() => setDailyOpen(false)}><section className="daily-modal panel drift-bottle-modal" role="dialog" aria-modal="true" aria-labelledby="daily-title" onClick={(event) => event.stopPropagation()}>
-      <button className="daily-modal-close" onClick={() => setDailyOpen(false)} aria-label="關閉">×</button><p className="eyebrow">{today} · {t('每日限定')}</p><h2 id="daily-title" className="inline-flex items-center gap-2"><GameIcon name="bottle" size={20} />{t('今日漂流瓶：N5～N1 一題挑戰')}</h2><p className="daily-prompt">{question.prompt}</p>
+      <button className="daily-modal-close" onClick={() => setDailyOpen(false)} aria-label={t('關閉')}>×</button><p className="eyebrow">{today} · {t('每日限定')}</p><h2 id="daily-title" className="inline-flex items-center gap-2"><GameIcon name="bottle" size={20} />{t('今日漂流瓶：N5～N1 一題挑戰')}</h2><p className="daily-prompt">{question.prompt}</p>
       <div className="daily-options">{deterministicShuffle(question.options, today || localDate()).map((option) => <button key={option} className={`daily-option ${dailyAnswer === option ? (option === question.answer ? 'correct' : 'wrong') : ''}`} disabled={daily.claimedDate === today} onClick={() => answerDaily(option)}>{option}</button>)}</div>
       {dailyFeedback && <p className={`daily-feedback ${dailyAnswer === question.answer ? 'success' : ''}`}>{dailyFeedback}</p>}
       <p className="daily-reward-note">{t('答對可收集紀念章、獲得 50 EXP ＋ 50 金幣，並自動解鎖一件稀有裝扮配件！已收集 {count} 枚。', { count: daily.stamps })}</p>
@@ -1381,7 +1381,7 @@ export default function Home() {
 
     {installHintOpen && <div className="daily-modal-backdrop" role="presentation" onClick={() => setInstallHintOpen(false)}>
       <section className="portal-modal panel pwa-guide" role="dialog" aria-modal="true" aria-labelledby="pwa-guide-title" onClick={(event) => event.stopPropagation()}>
-        <button className="daily-modal-close" onClick={() => setInstallHintOpen(false)} aria-label="關閉">×</button>
+        <button className="daily-modal-close" onClick={() => setInstallHintOpen(false)} aria-label={t('關閉')}>×</button>
         <p className="eyebrow">ADD TO HOME SCREEN</p>
         <h2 id="pwa-guide-title" className="inline-flex items-center gap-2"><GameIcon name="phone" size={20} />{t('把太陽島加到主畫面')}</h2>
         <p className="section-hint">{t('加到主畫面後會以全螢幕 App 方式開啟，載入更快，也比較不容易被 iOS 回收 3D 記憶體。')}</p>
@@ -1396,7 +1396,7 @@ export default function Home() {
 
     {devCodeOpen && <div className="daily-modal-backdrop" role="presentation" onClick={() => setDevCodeOpen(false)}>
       <section className="daily-modal panel dev-code-modal" role="dialog" aria-modal="true" aria-labelledby="dev-code-title" onClick={(event) => event.stopPropagation()}>
-        <button className="daily-modal-close" onClick={() => setDevCodeOpen(false)} aria-label="關閉">×</button>
+        <button className="daily-modal-close" onClick={() => setDevCodeOpen(false)} aria-label={t('關閉')}>×</button>
         <p className="eyebrow">ADMIN / DEVELOPER</p>
         <h2 id="dev-code-title" className="inline-flex items-center gap-2"><GameIcon name="key" size={20} />{t('站長全解鎖密技')}</h2>
         <p className="section-hint">{t('輸入站長碼以解鎖開發測試內容。')}</p>

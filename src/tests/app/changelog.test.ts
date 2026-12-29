@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { CHANGELOG_ENTRIES, type ChangelogHighlight } from '@/data/changelog';
+import { changelogEn } from '@/i18n/content/changelog.en';
+import { localizeChangelogEntry } from '@/i18n/localizeChangelog';
 import { resolveEnglishText } from '@/i18n/translate';
 
 const HAN = /[\u3400-\u9fff]/;
+const KANA = /[\u3040-\u30ff]/;
 
 function highlightText(highlight: ChangelogHighlight): string {
   return typeof highlight === 'string' ? highlight : highlight.text;
@@ -39,6 +42,39 @@ describe('群島更新日誌 v2.6 / v2.5', () => {
         assert.ok(english, `${entry.version} 缺少英文翻譯：${value}`);
         assert.equal(HAN.test(english), false, `${entry.version} 英文仍含中文：${english}`);
       }
+    }
+  });
+});
+
+describe('更新日誌全量英文化', () => {
+  it('每一筆版本都有英文標題、等量亮點與按鈕標籤', () => {
+    for (const entry of CHANGELOG_ENTRIES) {
+      const english = changelogEn[entry.version];
+      assert.ok(english, `${entry.version} 缺少 changelogEn 條目`);
+      assert.equal(english.highlights.length, entry.highlights.length, `${entry.version} 亮點數量不符`);
+      for (const link of entry.links ?? []) {
+        assert.ok(english.links?.[link.href], `${entry.version} 缺少按鈕英文：${link.href}`);
+      }
+    }
+  });
+
+  it('英文模式渲染的標題、亮點與按鈕不含純中文', () => {
+    for (const entry of CHANGELOG_ENTRIES) {
+      const localized = localizeChangelogEntry(entry, 'en');
+      const strings = [
+        localized.title,
+        ...localized.highlights.map(highlightText),
+        ...(localized.links ?? []).map((link) => link.label),
+      ];
+      for (const value of strings) {
+        assert.equal(HAN.test(value) && !KANA.test(value), false, `${entry.version} 英文仍含中文：${value}`);
+      }
+    }
+  });
+
+  it('中文模式完整保留原始文案', () => {
+    for (const entry of CHANGELOG_ENTRIES) {
+      assert.deepEqual(localizeChangelogEntry(entry, 'zh-TW'), entry);
     }
   });
 });

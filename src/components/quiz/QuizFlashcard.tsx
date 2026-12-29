@@ -342,7 +342,7 @@ export default function QuizFlashcard({
                 </ul>
                 : <p>{explanation.comparison || explanation.raw}</p>}
               {comparisons.length === 0 && wrongOptions.length > 0 && <p className="flashcard-wrong-summary">
-                其他選項：{wrongOptions.join('／')}，都不符合本題的接續與語境。
+                {t('其他選項：{options}，都不符合本題的接續與語境。', { options: wrongOptions.join('／') })}
               </p>}
             </section>}
           </div>
