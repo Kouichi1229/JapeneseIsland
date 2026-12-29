@@ -7,3 +7,7 @@ export { LocaleProvider, useI18n, useI18nOrDefault } from './LocaleProvider';
 export { default as LanguageSwitcher } from './LanguageSwitcher';
 export { default as LocaleHead } from './LocaleHead';
 export { default as LegacyUiTranslator } from './LegacyUiTranslator';
+
+export * from './localizeQuiz';
+export * from './localizeVerbKaruta';
+export * from './localizeKana';

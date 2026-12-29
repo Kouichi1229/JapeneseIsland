@@ -11,7 +11,7 @@ import {
 } from '../../utils/kanaAudio';
 import KanaWritingPractice from './KanaWritingPractice';
 import { GameIcon } from '../ui/GameIcons';
-import { useI18n } from '../../i18n';
+import { kanaMnemonicText, useI18n } from '../../i18n';
 import { kanjiMeaning } from '../../i18n/sourceMeanings';
 
 function OriginReadings({ kanji }: { kanji: string }) {
@@ -49,6 +49,7 @@ const HINTS: Record<KanaAudioError, string> = {
 };
 
 export default function KanaChart({ landscape = false, onRequestPractice }: { landscape?: boolean; onRequestPractice?: (kana: string) => void }) {
+  const { t, locale } = useI18n();
   const [group, G] = useState<Group>('seion');
   const [mode, M] = useState<Mode>('both');
   const [selected, S] = useState('あ');
@@ -246,17 +247,17 @@ export default function KanaChart({ landscape = false, onRequestPractice }: { la
               <section>
                 <h4>平假名演變</h4>
                 <p className="origin-formula">
-                  「<span lang="ja" className="font-jp">{origin.hiraganaOrigin}</span>」草書 → <b lang="ja" className="font-jp">{origin.hiragana}</b>
+                  「<span lang="ja" className="font-jp">{origin.hiraganaOrigin}</span>」{t('草書')} → <b lang="ja" className="font-jp">{origin.hiragana}</b>
                 </p>
-                <p>{origin.hiraganaMnemonic}</p>
+                <p>{kanaMnemonicText(locale, origin.hiragana, 'hiragana', origin.hiraganaMnemonic)}</p>
                 <OriginReadings kanji={origin.hiraganaOrigin} />
               </section>
               <section>
                 <h4>片假名演變</h4>
                 <p className="origin-formula">
-                  「<span lang="ja" className="font-jp">{origin.katakanaOrigin}</span>」省畫 → <b lang="ja" className="font-jp">{origin.katakana}</b>
+                  「<span lang="ja" className="font-jp">{origin.katakanaOrigin}</span>」{t('省畫')} → <b lang="ja" className="font-jp">{origin.katakana}</b>
                 </p>
-                <p>{origin.katakanaMnemonic}</p>
+                <p>{kanaMnemonicText(locale, origin.hiragana, 'katakana', origin.katakanaMnemonic)}</p>
                 <OriginReadings kanji={origin.katakanaOrigin} />
               </section>
             </div>

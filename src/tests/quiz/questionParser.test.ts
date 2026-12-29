@@ -26,6 +26,22 @@ describe("題庫字串解析（questionParser）", () => {
     assert.equal(parts.instruction, "請選出正確的助詞");
   });
 
+  it("認得英文模式的作答指示，不併入日文例句", () => {
+    const raw = [
+      "【N5 particles】",
+      "中文句意：I study at school.",
+      "情境：In a classroom",
+      "日文克漏句：",
+      "私は学校（　）勉強します。",
+      "Choose the correct particle.",
+    ].join("\n");
+
+    const parts = parseQuizQuestion(raw);
+
+    assert.equal(parts.jaSentence, "私は学校（　）勉強します。");
+    assert.equal(parts.instruction, "Choose the correct particle.");
+  });
+
   it("沒有標籤的行會併入日文例句", () => {
     const parts = parseQuizQuestion("彼は学生です。\n請選出正確的讀音");
     assert.equal(parts.jaSentence, "彼は学生です。");

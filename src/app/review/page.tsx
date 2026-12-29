@@ -8,7 +8,7 @@ import { LOVE_QUIZ_ITEMS } from '../../features/love/quiz';
 import { deterministicShuffle } from '../../utils/shuffle';
 import { getSharedAudioContext } from '../../utils/soundEffects';
 import { GameIcon } from '../../components/ui/GameIcons';
-import { useI18n } from '../../i18n';
+import { localizeQuiz, useI18n } from '../../i18n';
 import { localizeIslands } from '../../i18n/localize';
 import type { JLPTLevel, QuizItem } from '../../types';
 import { isOptionCorrect, matchesFillAnswer } from '../../features/quiz/engine/answerEvaluator';
@@ -234,7 +234,11 @@ export default function ReviewPage() {
 
   const total = filtered.length;
   const safePage = total === 0 ? 0 : Math.min(page, total - 1);
-  const current: QuizItem | undefined = filtered[safePage];
+  const baseCurrent: QuizItem | undefined = filtered[safePage];
+  const current = useMemo(
+    () => (baseCurrent ? localizeQuiz(baseCurrent, locale) : undefined),
+    [baseCurrent, locale],
+  );
   const attempt = current ? attempts[current.id] ?? EMPTY_ATTEMPT : EMPTY_ATTEMPT;
   const parsed = useMemo(() => (current ? parseQuestion(current.question) : EMPTY_PARSED), [current]);
   const shuffledOptions = useMemo(
@@ -483,7 +487,7 @@ export default function ReviewPage() {
               )}
 
               <div className="review-prompt">
-                <span className="review-prompt-label">中文句意</span>
+                <span className="review-prompt-label">{t('中文句意')}</span>
                 <p className="review-chinese">{parsed.chinese || parsed.instruction}</p>
               </div>
 

@@ -14,6 +14,7 @@ import {
 import { playKarutaMiss, playStampSound, playUiClick } from '../../utils/soundEffects';
 import FillInQuiz from './FillInQuiz';
 import FuriganaText from './FuriganaText';
+import { localizeQuiz, localizeQuizOption, useI18n } from '../../i18n';
 
 type FlashcardPhase = 'front' | 'correct' | 'wrong';
 
@@ -66,7 +67,7 @@ function hashString(text: string): number {
 }
 
 export default function QuizFlashcard({
-  quiz,
+  quiz: sourceQuiz,
   index,
   total,
   mastered = false,
@@ -82,6 +83,8 @@ export default function QuizFlashcard({
   variant = 'island',
   sourceLabel,
 }: QuizFlashcardProps) {
+  const { locale } = useI18n();
+  const quiz = useMemo(() => localizeQuiz(sourceQuiz, locale), [sourceQuiz, locale]);
   const [phase, setPhase] = useState<FlashcardPhase>('front');
   const [selected, setSelected] = useState<string | null>(null);
   const [fillInKey, setFillInKey] = useState(0);
@@ -97,8 +100,10 @@ export default function QuizFlashcard({
     [explanation.comparison],
   );
   const choices = useMemo(
-    () => options ?? deterministicShuffle(quiz.options ?? [], quiz.id),
-    [options, quiz.id, quiz.options],
+    () => options
+      ? options.map((option) => localizeQuizOption(option, locale))
+      : deterministicShuffle(quiz.options ?? [], quiz.id),
+    [options, quiz.id, quiz.options, locale],
   );
   const furiganaAvailable = useMemo(() => hasFurigana(parts.jaSentence), [parts.jaSentence]);
   const stampLabel = useMemo(() => (hashString(quiz.id) % 2 === 0 ? '正解！' : '合格！'), [quiz.id]);
@@ -184,7 +189,7 @@ export default function QuizFlashcard({
               <p className="flashcard-kicker">FLASHCARD {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</p>
               <div className="flashcard-badges">
                 <span className={`jlpt-badge jlpt-${LEVEL_TONE[quiz.jlptLevel] ?? 'n5'}`}>{quiz.jlptLevel}</span>
-                {parts.titleTag && <span className="flashcard-title-tag font-jp" lang="ja">{parts.titleTag.replace(/[【】]/g, '')}</span>}
+                {parts.titleTag && <span className={`flashcard-title-tag ${locale === 'en' ? '' : 'font-jp'}`.trim()} lang={locale === 'en' ? 'en' : 'ja'}>{parts.titleTag.replace(/[【】]/g, '')}</span>}
                 {mastered && <span className="quiz-mastered-pill inline-flex items-center gap-1"><GameIcon name="check" size={12} />已掌握</span>}
                 {sourceLabel && <span className="flashcard-source">{sourceLabel}</span>}
               </div>

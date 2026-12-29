@@ -6,7 +6,7 @@ import { deterministicShuffle } from '../../utils/shuffle';
 import { parseQuizQuestion, splitExplanation } from '../../utils/quizQuestion';
 import { playKarutaMiss, playStampSound } from '../../utils/soundEffects';
 import { JLPT_TONE } from '../../features/study/catalog';
-import { useI18n } from '../../i18n';
+import { localizeQuiz, useI18n } from '../../i18n';
 import { GameIcon } from '../ui/GameIcons';
 
 interface LandscapeQuizCardProps {
@@ -19,8 +19,9 @@ interface LandscapeQuizCardProps {
 }
 
 /** 手機橫向單屏測驗卡：左欄題目、右欄四選項，作答後在原位顯示解析。 */
-export default function LandscapeQuizCard({ quiz, index, total, mastered, onAnswer, onNext }: LandscapeQuizCardProps) {
-  const { t } = useI18n();
+export default function LandscapeQuizCard({ quiz: sourceQuiz, index, total, mastered, onAnswer, onNext }: LandscapeQuizCardProps) {
+  const { t, locale } = useI18n();
+  const quiz = useMemo(() => localizeQuiz(sourceQuiz, locale), [sourceQuiz, locale]);
   const [phase, setPhase] = useState<'front' | 'correct' | 'wrong'>('front');
   const [selected, setSelected] = useState('');
   const [input, setInput] = useState('');
@@ -57,7 +58,7 @@ export default function LandscapeQuizCard({ quiz, index, total, mastered, onAnsw
         <span className={`jlpt-badge jlpt-${JLPT_TONE[quiz.jlptLevel]}`}>{quiz.jlptLevel}</span>
         {mastered && <span className="lqc-mastered inline-flex items-center gap-1"><GameIcon name="check" size={12} />已掌握</span>}
       </header>
-      {parts.titleTag && <p lang="ja" className="font-jp lqc-title-tag">{parts.titleTag.replace(/[【】]/g, '')}</p>}
+      {parts.titleTag && <p lang={locale === 'en' ? 'en' : 'ja'} className={`lqc-title-tag ${locale === 'en' ? '' : 'font-jp'}`.trim()}>{parts.titleTag.replace(/[【】]/g, '')}</p>}
       {parts.contextHint && <p className="lqc-context"><GameIcon name="face" size={12} /> {parts.contextHint}</p>}
       {parts.jaSentence && <p lang="ja" className="font-jp lqc-sentence">{parts.jaSentence}</p>}
       {parts.zhHint && <p className="lqc-zh"><GameIcon name="face" size={12} /> {parts.zhHint}</p>}
@@ -104,7 +105,7 @@ export default function LandscapeQuizCard({ quiz, index, total, mastered, onAnsw
 
       {phase !== 'front' && <div className={`lqc-feedback ${phase === 'correct' ? 'is-correct' : 'is-wrong'}`} role="status">
         <strong className="inline-flex items-center gap-1">{phase === 'correct' ? <><GameIcon name="check" size={13} /> 正解！</> : '再記一次，下次就會了。'}</strong>
-        {isFillIn && phase === 'wrong' && <p>正確答案：<b lang="ja" className="font-jp">{quiz.correctAnswers.join('／')}</b></p>}
+        {isFillIn && phase === 'wrong' && <p>{t('正確答案：')}<b lang="ja" className="font-jp">{quiz.correctAnswers.join('／')}</b></p>}
         <p>{explanation.lead || explanation.raw}</p>
         {(explanation.keyPoint || explanation.comparison) && <p>{explanation.keyPoint || explanation.comparison}</p>}
         <button type="button" onClick={onNext}>下一題 <GameIcon name="arrowRight" size={13} /></button>
