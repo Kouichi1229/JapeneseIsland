@@ -11,6 +11,7 @@ import {
 import {
   SENAGA_COAST_BOARDWALK_DECK_TOP_Y,
   SENAGA_COAST_BOARDWALK_ENTRANCE,
+  SENAGA_COAST_BOARDWALK_GATE_BEAM_Y,
   SENAGA_COAST_BOARDWALK_PALMS,
   SENAGA_COAST_BOARDWALK_WIDTH,
 } from '../../../../data/okinawa/senagaPlazaAvenue';
@@ -27,6 +28,8 @@ import type { OkinawaShuttleBusRideRequest } from '../../../../features/okinawa/
 import type { ActiveLocale } from '../../../../i18n/types';
 
 /** 木棧道入口：短斜坡、兩根白頂木樁與跨在步道上的「海へぬける木道」牌。 */
+const BOARDWALK_PLANK_DEPTH = 0.46;
+
 function CoastalBoardwalkEntrance() {
   const entry = SENAGA_COAST_BOARDWALK_ENTRANCE;
   const rise = entry.rampEndY - entry.rampStartY;
@@ -48,17 +51,25 @@ function CoastalBoardwalkEntrance() {
     >
       <boxGeometry args={[entry.width - 0.08, 0.018, 0.09]} />
     </mesh>)}
+    {/* 第一片木板：近緣正好貼齊斜坡終點，板面同高，接縫不再留下白色破面 */}
+    <mesh
+      position={[0, entry.rampEndY - 0.025, entry.rampLength + BOARDWALK_PLANK_DEPTH / 2]}
+      material={M.wood}
+      receiveShadow
+    >
+      <boxGeometry args={[SENAGA_COAST_BOARDWALK_WIDTH, 0.05, BOARDWALK_PLANK_DEPTH]} />
+    </mesh>
     {/* 入口兩側木樁：白色樁頭與板面上的護欄柱一致，遠看就知道是步道入口 */}
     {[-1, 1].map((side) => <group key={`boardwalk-entry-post-${side}`} position={[side * postX, 0, postZ]}>
       <mesh position={[0, entry.postHeight / 2, 0]} material={M.woodDark} castShadow>
         <cylinderGeometry args={[0.05, 0.065, entry.postHeight, 6]} />
       </mesh>
-      <mesh position={[0, entry.postHeight + 0.035, 0]} material={M.white}>
+      <mesh position={[0, SENAGA_COAST_BOARDWALK_GATE_BEAM_Y + entry.beamThickness / 2 + 0.05, 0]} material={M.white}>
         <sphereGeometry args={[0.065, 8, 6]} />
       </mesh>
     </group>)}
-    <mesh position={[0, entry.postHeight + 0.06, postZ]} material={M.wood} castShadow>
-      <boxGeometry args={[postX * 2, 0.09, 0.09]} />
+    <mesh position={[0, SENAGA_COAST_BOARDWALK_GATE_BEAM_Y, postZ]} material={M.wood} castShadow>
+      <boxGeometry args={[postX * 2, entry.beamThickness, 0.09]} />
     </mesh>
     <Billboard
       text={entry.labelJa}
@@ -69,10 +80,6 @@ function CoastalBoardwalkEntrance() {
       rotation={Math.PI}
       fontSize={44}
     />
-    {/* 板面上的白色箭頭，明確指出前進方向 */}
-    <mesh position={[0, entry.rampEndY + 0.02, entry.rampLength + 0.42]} rotation={[-Math.PI / 2, 0, 0]} material={M.white}>
-      <circleGeometry args={[0.2, 3]} />
-    </mesh>
   </group>;
 }
 
@@ -80,7 +87,7 @@ function CoastalBoardwalkEntrance() {
 function CoastalBoardwalk() {
   return <group>
     {SENAGA_COAST_BOARDWALK_SAMPLES
-      .filter(({ distance }) => distance >= SENAGA_COAST_BOARDWALK_ENTRANCE.rampLength + 0.1)
+      .filter(({ distance }) => distance >= SENAGA_COAST_BOARDWALK_ENTRANCE.rampLength + BOARDWALK_PLANK_DEPTH)
       .map(({ x, z, heading }, index) => {
         // 每片木板長短與側向偏移都略有不同，讓靠海一側形成自然的不規則邊緣。
         const width = SENAGA_COAST_BOARDWALK_WIDTH + Math.sin(index * 1.7) * 0.1;
@@ -92,7 +99,7 @@ function CoastalBoardwalk() {
           material={index % 2 ? M.wood : M.woodLight}
           receiveShadow
         >
-          <boxGeometry args={[width, 0.05, 0.46]} />
+          <boxGeometry args={[width, 0.05, BOARDWALK_PLANK_DEPTH]} />
         </mesh>;
       })}
     <CoastalBoardwalkEntrance />

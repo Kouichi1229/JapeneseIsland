@@ -13,11 +13,11 @@ import {
   SHURI_YACHIMUN_WORKSHOP,
 } from '@/data/okinawa/worldProps';
 import {
-  isOkinawaBlocked,
   isOkinawaWalkable,
   okinawaHeightAt,
   OKINAWA_TAKETOMI_ISLET,
 } from '@/features/okinawa/engine/okinawaWalkSurface';
+import { isOkinawaSceneBlocked } from '@/features/okinawa/engine/okinawaSceneMaps';
 import { SHURI_ENGAWA_BENCHES, SHURI_MINSHUKU } from '@/data/okinawa/shuriMinshuku';
 import {
   OKINAWA_INN_DOOR_HOTZONE,
@@ -117,7 +117,7 @@ describe('沖繩美術修正包 1：やちむん工坊遠離輕軌，星砂海�
     assert.ok(local.masterLocal.z < local.centerZ + local.depth / 2);
     const potter = SHURI_STREET_CASUAL_NPCS.find((npc) => npc.id === 'tsuboya-potter')!;
     assert.equal(isOkinawaWalkable(potter.position[0], potter.position[1]), true);
-    assert.equal(isOkinawaBlocked(potter.position[0], potter.position[1]), false);
+    assert.equal(isOkinawaSceneBlocked('shuri-oldtown', potter.position[0], potter.position[1]), false);
     assert.ok(okinawaHeightAt(potter.position[0], potter.position[1]) >= 0);
     assert.match(stripComments(read(TSUBOYA)), /<YachimunWorkshop \/>/);
   });

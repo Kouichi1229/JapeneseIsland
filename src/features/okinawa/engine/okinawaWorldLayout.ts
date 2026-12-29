@@ -51,7 +51,8 @@ export const OKINAWA_ZONE_LAYOUT: readonly OkinawaZoneLayout[] = [
     anchors: [{
       x: SHURI_YACHIMUN_WORKSHOP.origin.x,
       z: SHURI_YACHIMUN_WORKSHOP.origin.z,
-      radius: 4.0,
+      /** 只涵蓋工坊與陶藝職人，避免把旁邊的国際通り人行道一起算進首里。 */
+      radius: 2.6,
     }],
   },
   { id: 'senagajima', center: { x: -14.0, z: 9.0 }, radius: 11.0 },

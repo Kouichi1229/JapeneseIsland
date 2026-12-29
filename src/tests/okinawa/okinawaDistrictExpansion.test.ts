@@ -23,6 +23,8 @@ import {
   createOkinawaSceneWalkSurface,
   isOkinawaSceneBlocked,
   isPointInOkinawaSceneMap,
+  sceneMapForLevel,
+  sceneMapForZone,
 } from '@/features/okinawa/engine/okinawaSceneMaps';
 import {
   OKINAWA_GRANDMA_CYCLE_SECONDS,
@@ -102,8 +104,16 @@ describe('分區尺度擴建與 NPC 分散配置', () => {
 
   it('八位主線與 12 位自由對話 NPC 彼此保持 1.6m 以上間距，沒有重疊站位', () => {
     const all = [
-      ...OKINAWA_LEVELS.map((level) => ({ id: level.id, position: level.npcPosition })),
-      ...OKINAWA_CASUAL_NPCS.map((npc) => ({ id: npc.id, position: npc.position })),
+      ...OKINAWA_LEVELS.map((level) => ({
+        id: level.id,
+        position: level.npcPosition,
+        mapId: sceneMapForLevel(level.id),
+      })),
+      ...OKINAWA_CASUAL_NPCS.map((npc) => ({
+        id: npc.id,
+        position: npc.position,
+        mapId: sceneMapForZone(npc.zoneId),
+      })),
     ];
     for (let a = 0; a < all.length; a += 1) {
       for (let b = a + 1; b < all.length; b += 1) {
@@ -116,7 +126,11 @@ describe('分區尺度擴建與 NPC 分散配置', () => {
     }
     for (const entry of all) {
       assert.equal(isOkinawaWalkable(entry.position[0], entry.position[1]), true, `${entry.id} 不在可走區域`);
-      assert.equal(isOkinawaBlocked(entry.position[0], entry.position[1]), false, `${entry.id} 卡進建築`);
+      assert.equal(
+        isOkinawaSceneBlocked(entry.mapId, entry.position[0], entry.position[1]),
+        false,
+        `${entry.id} 卡進建築`,
+      );
     }
   });
 

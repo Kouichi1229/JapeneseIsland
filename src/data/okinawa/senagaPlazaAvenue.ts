@@ -64,20 +64,35 @@ export const SENAGA_COAST_BOARDWALK_ENTRANCE = {
   rampLength: 1.65,
   rampStartY: -0.012,
   rampEndY: SENAGA_COAST_BOARDWALK_DECK_TOP_Y,
-  postHeight: 1.12,
+  /**
+   * 牌樓立柱高度：橫樑下緣必須 >= 2.8m，玩家走過時頭頂留有充足淨空。
+   * 立柱頂端 = 橫樑下緣，兩根柱子一起把牌樓抬到 2.86m。
+   */
+  postHeight: 2.86,
+  /** 牌樓橫樑厚度；橫樑中心 = postHeight + beamThickness / 2。 */
+  beamThickness: 0.09,
+  /** 牌面高度：掛在橫樑上緣之上，不擋住通行淨空。 */
+  signY: 3.19,
   signWidth: 1.48,
   signHeight: 0.3,
-  signY: 1.34,
   labelJa: '海へぬける木道',
   labelZh: '通往海邊的木棧道',
   labelEn: 'Coastal boardwalk',
 } as const;
 
+/** 牌樓橫樑中心高度：立柱頂端再往上半根橫樑。 */
+export const SENAGA_COAST_BOARDWALK_GATE_BEAM_Y =
+  SENAGA_COAST_BOARDWALK_ENTRANCE.postHeight + SENAGA_COAST_BOARDWALK_ENTRANCE.beamThickness / 2;
+
+/** 橫樑下緣的淨空高度（測試守門：>= 2.8m）。 */
+export const SENAGA_COAST_BOARDWALK_GATE_CLEARANCE_Y =
+  SENAGA_COAST_BOARDWALK_GATE_BEAM_Y - SENAGA_COAST_BOARDWALK_ENTRANCE.beamThickness / 2;
+
 /** 木棧道板面兩側不可長出花草或擺放道具的淨空帶。 */
 export const SENAGA_COAST_BOARDWALK_CLEARANCE = 1.05;
 
-/** 花草與草叢要再退開的距離：板面半寬＋1.2m 以上，木板表面與邊緣 100% 乾淨。 */
-export const SENAGA_COAST_BOARDWALK_PLANT_CLEARANCE = 1.3;
+/** 花草與草叢要再退開的距離：板面半寬＋1.8m 以上，木板表面與兩側邊緣 100% 乾淨。 */
+export const SENAGA_COAST_BOARDWALK_PLANT_CLEARANCE = 1.8;
 
 /** 木棧道轉彎處的休息長椅：面向外海，座面同一高度。 */
 export const SENAGA_COAST_BOARDWALK_BENCHES = [
