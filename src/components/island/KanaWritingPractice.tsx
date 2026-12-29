@@ -19,6 +19,7 @@ import {
   type StrokePoint,
 } from '../../features/writing/canvas/kanaCanvas';
 import { addKanaWritingDone, readKanaWritingDone } from '../../features/writing/persistence/kanaWritingStorage';
+import { useI18nOrDefault } from '../../i18n';
 
 type Script = 'hiragana' | 'katakana';
 
@@ -50,6 +51,7 @@ export interface KanaWritingPracticeProps {
 }
 
 export default function KanaWritingPractice({ kana, onSelectKana, landscape = false }: KanaWritingPracticeProps) {
+  const { t } = useI18nOrDefault();
   const [script, setScript] = useState<Script>('hiragana');
   const [showGuide, setShowGuide] = useState(true);
   const [stamped, setStamped] = useState(false);
@@ -316,7 +318,7 @@ export default function KanaWritingPractice({ kana, onSelectKana, landscape = fa
         >
           {showGuide ? <><GameIcon name="pencil" size={13} /> 顯示描紅底字（初學）</> : <><GameIcon name="bulb" size={13} /> 隱藏底字（默寫挑戰）</>}
         </button>
-        <span className="kana-writing-progress">已練完 {doneCount} / {PRACTICE_KANA.length} 個假名</span>
+        <span className="kana-writing-progress">{t('已練完 {done} / {total} 個假名', { done: doneCount, total: PRACTICE_KANA.length })}</span>
       </div>
 
       <div className="kana-writing-body">
@@ -324,7 +326,7 @@ export default function KanaWritingPractice({ kana, onSelectKana, landscape = fa
           <div className="kana-writing-kana">
             <strong lang="ja" className="font-jp">{displayKana}</strong>
             <span>{current.romaji}</span>
-            {isDone && <em className="kana-writing-check inline-flex items-center gap-1"><GameIcon name="check" size={11} />已完成</em>}
+            {isDone && <em className="kana-writing-check inline-flex items-center gap-1"><GameIcon name="check" size={11} />{t('已完成')}</em>}
           </div>
           <canvas
             ref={canvasRef}
