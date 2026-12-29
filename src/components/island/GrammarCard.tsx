@@ -5,124 +5,13 @@ import Link from 'next/link';
 import { GameIcon } from '../ui/GameIcons';
 import type { GrammarItem, Island } from '../../types';
 import { useProgress } from '../../hooks/useProgress';
-import { deterministicShuffle } from '../../utils/shuffle';
 import { playKarutaMiss, playStampSound } from '../../utils/soundEffects';
 import { speakJapanese, stopJapaneseSpeech } from '../../utils/japaneseSpeech';
 import InteractiveWidget from './InteractiveWidget';
 import { useI18n } from '../../i18n';
+import { buildGrammarQuiz, findKeyword } from '../../features/grammar/engine/grammarQuiz';
 
 const levelTone: Record<string, string> = { 'pre-jlpt': 'pre', N5: 'n5', N4: 'n4', N3: 'n3', N2: 'n2', N1: 'n1' };
-
-const PARTICLE_TOKENS = new Set(['は', 'が', 'に', 'で', 'を', 'も', 'と', 'へ', 'や', 'の']);
-
-interface QuizView {
-  question: string;
-  options: [string, string];
-  correctIndex: 0 | 1;
-  hint?: string;
-}
-
-function hashString(text: string): number {
-  let hash = 0;
-  for (let index = 0; index < text.length; index += 1) {
-    hash = (hash * 31 + text.charCodeAt(index)) >>> 0;
-  }
-  return hash;
-}
-
-function stripTildes(pattern: string): string {
-  return pattern.replace(/[〜~～]/g, '').trim();
-}
-
-/** 從句型（如「〜だけ／〜ほど」）取出可出現在例句中的關鍵字，長字優先。 */
-function patternKeywords(pattern: string): string[] {
-  const tokens = pattern
-    .replace(/[（(][^）)]*[）)]/g, ' ')
-    .split(/[／/・、，,\s：:＋+]+/u)
-    .map((part) => stripTildes(part))
-    .filter(Boolean);
-  return [...new Set(tokens)].sort((a, b) => b.length - a.length);
-}
-
-function findKeyword(sentence: string, pattern: string): string | null {
-  const tokens = patternKeywords(pattern);
-  const particleOnly = tokens.length > 0 && tokens.every((token) => PARTICLE_TOKENS.has(token));
-  for (const token of tokens) {
-    const usable = token.length >= 2
-      || (particleOnly && PARTICLE_TOKENS.has(token))
-      || stripTildes(pattern) === token;
-    if (usable && sentence.includes(token)) return token;
-  }
-  return null;
-}
-
-function blankSentence(sentence: string, keyword: string): string {
-  return sentence.replace(keyword, '＿＿');
-}
-
-const QUIZ_NOTE_MAX = 42;
-
-function truncateQuizNote(text: string, max = QUIZ_NOTE_MAX): string {
-  const trimmed = text.trim();
-  return trimmed.length > max ? `${trimmed.slice(0, max)}...` : trimmed;
-}
-
-function buildQuiz(grammar: GrammarItem, siblings: GrammarItem[], locale: 'zh-TW' | 'en' = 'zh-TW'): QuizView {
-  if (grammar.quickCheck) return grammar.quickCheck;
-
-  const example = grammar.examples[0];
-  const keyword = example ? findKeyword(example.japanese, grammar.pattern) : null;
-  const correctIndex = (hashString(grammar.id) % 2) as 0 | 1;
-
-  if (example && keyword) {
-    const pool = siblings.filter((item) => item.id !== grammar.id && item.pattern !== grammar.pattern);
-    const sameLevel = pool.filter((item) => item.jlptLevel === grammar.jlptLevel);
-    const candidates = sameLevel.length > 0 ? sameLevel : pool;
-    const distractor = candidates.length > 0 ? deterministicShuffle(candidates, grammar.id)[0].pattern : '其他句型';
-    const options: [string, string] = correctIndex === 0
-      ? [grammar.pattern, distractor]
-      : [distractor, grammar.pattern];
-
-    return {
-      question: locale === 'en'
-        ? `Example cloze: “${blankSentence(example.japanese, keyword)}” — which pattern fills the blank?`
-        : `例句填空：「${blankSentence(example.japanese, keyword)}」空格中應填入哪個句型？`,
-      options,
-      correctIndex,
-      hint: example.chinese
-        ? (locale === 'en' ? `Translation: ${example.chinese}` : `中譯：${example.chinese}`)
-        : grammar.comparisonNote,
-    };
-  }
-
-  // 概念卡（如「五段動詞」）無法從例句挖空，改考核心用法與差異重點。
-  const correct = truncateQuizNote(grammar.comparisonNote || grammar.explanationZh || grammar.connection);
-  const pool = siblings.filter((item) =>
-    item.id !== grammar.id
-    && item.comparisonNote.trim().length > 0
-    && truncateQuizNote(item.comparisonNote) !== correct,
-  );
-  const sameLevel = pool.filter((item) => item.jlptLevel === grammar.jlptLevel);
-  const candidates = sameLevel.length > 0 ? sameLevel : pool;
-  const distractor = candidates.length > 0
-    ? truncateQuizNote(deterministicShuffle(candidates, grammar.id)[0].comparisonNote)
-    : '其他句型的用法與差異重點';
-  const options: [string, string] = correctIndex === 0
-    ? [correct, distractor]
-    : [distractor, correct];
-
-  return {
-    question: locale === 'en'
-      ? `What is the core usage or key difference of “${grammar.pattern}”?`
-      : `「${grammar.pattern}」的核心用法或差異重點是？`,
-    options,
-    correctIndex,
-    hint: example?.chinese
-      ? (locale === 'en' ? `Example translation: ${example.chinese}` : `例句中譯：${example.chinese}`)
-      : (locale === 'en' ? `Formation: ${grammar.connection}` : `接續方式：${grammar.connection}`),
-  };
-}
-
 export default function GrammarCard({ grammar, islands, allGrammar }: { grammar: GrammarItem; islands: Island[]; allGrammar: GrammarItem[] }) {
   const { t, locale } = useI18n();
   const related = grammar.relatedIds.map((id) => allGrammar.find((item) => item.id === id)).filter((item): item is GrammarItem => !!item);
@@ -138,7 +27,7 @@ export default function GrammarCard({ grammar, islands, allGrammar }: { grammar:
     () => allGrammar.filter((item) => item.islandId === grammar.islandId),
     [allGrammar, grammar.islandId],
   );
-  const quiz = useMemo(() => buildQuiz(grammar, siblings, locale), [grammar, siblings, locale]);
+  const quiz = useMemo(() => buildGrammarQuiz(grammar, siblings, locale), [grammar, siblings, locale]);
 
   const openChallenge = () => {
     setSelectedIndex(null);
@@ -303,11 +192,7 @@ export interface GrammarLandscapeCardProps {
   index: number;
   total: number;
 }
-
-/**
- * 手機橫向單屏句型卡：左欄解說、右欄例句與發音，快速挑戰以覆蓋層呈現，
- * 讓整張卡固定在 100dvh 內不需垂直捲動頁面。
- */
+/** 手機橫向單屏句型卡：固定 100dvh，快速挑戰以覆蓋層呈現。 */
 export function GrammarLandscapeCard({ grammar, allGrammar, islands, index, total }: GrammarLandscapeCardProps) {
   const { t, locale } = useI18n();
   const { progress, markGrammar } = useProgress();
@@ -319,7 +204,6 @@ export function GrammarLandscapeCard({ grammar, allGrammar, islands, index, tota
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
   const [speechNote, setSpeechNote] = useState('');
   const [revealedExamples, setRevealedExamples] = useState<Record<number, boolean>>({});
-
   const related = grammar.relatedIds
     .map((id) => allGrammar.find((item) => item.id === id))
     .filter((item): item is GrammarItem => !!item);
@@ -328,7 +212,7 @@ export function GrammarLandscapeCard({ grammar, allGrammar, islands, index, tota
     () => allGrammar.filter((item) => item.islandId === grammar.islandId),
     [allGrammar, grammar.islandId],
   );
-  const quiz = useMemo(() => buildQuiz(grammar, siblings, locale), [grammar, siblings, locale]);
+  const quiz = useMemo(() => buildGrammarQuiz(grammar, siblings, locale), [grammar, siblings, locale]);
 
   useEffect(() => () => stopJapaneseSpeech(), []);
   useEffect(() => {

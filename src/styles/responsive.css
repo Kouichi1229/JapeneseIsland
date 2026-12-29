@@ -294,7 +294,10 @@
 @media(max-width:767px){
   .karaoke-game{padding:0;place-items:stretch}
   .karaoke-game-inner{width:100%;max-height:100vh;height:100%;border-radius:0;padding:14px 13px 22px}
+  .karaoke-header{flex-direction:column;align-items:stretch;gap:6px}
+  .karaoke-header .eyebrow{display:none}
   .karaoke-header h2{font-size:1.15rem}
+  .karaoke-header-back{align-self:flex-start}
   .karaoke-line-text{font-size:1.05rem;line-height:2}
   .karaoke-lyrics{max-height:40vh}
   .karaoke-falling-notes{height:210px}
@@ -1874,6 +1877,9 @@
   .island-ls-title{flex:none;display:grid;line-height:1.12;max-width:22vw}
   .island-ls-title strong{font-size:.74rem;color:#3E332B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .island-ls-title small{font-size:.54rem;color:#7A6A5C;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* 橫向手機高度有限：只留島名，避免地標副標鑽到分頁膠囊底下。 */
+  .island-ls-title small{display:none}
+  .island-ls-title{max-width:18vw}
   .island-ls-tabs{flex:1;min-width:0;display:flex;justify-content:center;gap:4px}
   .island-ls-tab{border:1px solid #C3BAAA;background:#FBF6EA;color:#5C4A3C}
   .island-ls-tab.active{border-color:#91818A;background:linear-gradient(135deg,#B2A3B5,#91818A);color:#FFFDF8}
@@ -3693,4 +3699,24 @@
   .quick-nav-arrow{display:inline-flex;width:34px}
   .quick-nav-hide span{display:inline}
   .world-map .island-float-label{pointer-events:auto}
+}
+
+/* 社務所御朱印：手機直式縮圖，讓說明與按鈕同屏可見 */
+@media (max-width:767px) and (orientation:portrait){
+  .shrine-stamp-figure{max-height:36dvh}
+  .shrine-stamp-figure .goshuin-svg{height:36dvh!important;width:auto!important;max-width:100%;max-height:100%}
+}
+
+/* 社務所御朱印：桌機左右雙欄，避免說明被推到首屏之外 */
+@media (min-width:768px){
+  .shrine-stamp-modal{width:min(980px,100%)}
+  .shrine-stamp-layout{grid-template-columns:minmax(0,42%) minmax(0,58%);align-items:center;gap:20px}
+  .shrine-stamp-figure .goshuin-svg{max-height:min(74dvh,680px);width:auto;margin:0 auto}
+}
+
+/* 地理點擊測驗：手機直式加高對話框、縮圖並把縮放鈕移到上方，避免壓住圖例 */
+@media (max-width:767px){
+  .geo-map-quiz-modal.geo-map-quiz-mobile{height:96dvh!important;max-height:96dvh!important}
+  .geo-map-quiz-svg{height:31vh;min-height:31vh;max-height:33vh}
+  .geo-map-quiz-zoom{top:8px;right:8px;bottom:auto}
 }

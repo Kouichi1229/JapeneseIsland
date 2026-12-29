@@ -1,3 +1,11 @@
+/**
+ * Checks every `t('…')` key that contains Chinese for an English dictionary
+ * entry or interpolatable pattern. This covers `.ts` domain strings that
+ * `scan-residue.mts` (JSX text nodes) intentionally skips.
+ *
+ * Usage: npx tsx scripts/scan-tkeys.mts [dir-or-file...]
+ * Exits non-zero when a key has no English translation.
+ */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { resolveEnglishText } from '../src/i18n/translate';

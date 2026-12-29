@@ -19,6 +19,7 @@ import {
 import { REGION_PASTEL_COLORS } from "@/components/islands/japan-geography/regionPalette";
 import { useLocalizedDataText } from "@/i18n/useLocalizedDataText";
 import { useI18n } from "@/i18n";
+import { resolveEnglishText } from "@/i18n/translate";
 
 export interface PrefectureMapQuizProps {
   onClose: () => void;
@@ -202,7 +203,7 @@ export default function PrefectureMapQuiz({
   bestStreak,
   masterGoshuinCollected,
 }: PrefectureMapQuizProps) {
-  const { t } = useI18n();
+  const { t, isEnglish } = useI18n();
   const L = useLocalizedDataText();
   const [mobile, setMobile] = useState(false);
   const [phase, setPhase] = useState<Phase>("setup");
@@ -535,6 +536,19 @@ export default function PrefectureMapQuiz({
   const bestRecord = Math.max(bestStreak, roundBestStreak);
   const goshuinUnlocked = masterGoshuinCollected || unlockedThisRound;
 
+  // Direction clues interpolate Japanese prefecture names; localise each name before the template.
+  const localizeNeighborText = (text: string, question: GeographyMapQuestion) => {
+    if (!isEnglish || question.category !== "direction") return L(text);
+    const prefecture = PREFECTURE_BY_ID[question.answer];
+    let localized = text;
+    for (const id of prefecture?.neighbors?.slice(0, 2) ?? []) {
+      const name = PREFECTURE_BY_ID[id]?.nameJa;
+      const english = name ? resolveEnglishText(name) : null;
+      if (name && english) localized = localized.replace(name, english);
+    }
+    return (L(localized) ?? localized).replace(/、/g, ", ");
+  };
+
   const handlePointerEnter = (id: PrefectureId, pointerType: string) => {
     if (pointerType === "mouse") setHoveredId(id);
   };
@@ -584,7 +598,7 @@ export default function PrefectureMapQuiz({
     >
       <button type="button" className="daily-modal-close" onClick={onClose} aria-label="關閉地圖點擊測驗">×</button>
       <div className="shrink-0 pr-10">
-        <p className="eyebrow">PREFECTURE MAP QUIZ · 日本地図クリッククイズ</p>
+        <p className="eyebrow">PREFECTURE MAP QUIZ · 日本地図クイズ</p>
         <h2 id="geo-map-quiz-title">🗺️ 日本地圖點擊測驗</h2>
       </div>
 
@@ -622,14 +636,13 @@ export default function PrefectureMapQuiz({
         </div>
 
         <p className="geo-map-quiz-note">
-          依題目顯示的縣名讀音、代表美食、名勝祭典或方位線索，直接點擊地圖上的縣市。
-          作答期間不顯示縣名；連續答對 {GEOGRAPHY_MASTER_STREAK_TARGET} 題可解鎖地理達人御朱印。
+          {t('依題目顯示的縣名讀音、代表美食、名勝祭典或方位線索，直接點擊地圖上的縣市。 作答期間不顯示縣名；連續答對 {count} 題可解鎖地理達人御朱印。', { count: GEOGRAPHY_MASTER_STREAK_TARGET })}
         </p>
         <div className="geo-map-quiz-setup-meta">
-          <span>🔥 歷史最佳連續 <b>{bestStreak}</b> 題</span>
+          <span>🔥 {t('歷史最佳連續 {count} 題', { count: bestStreak })}</span>
           {goshuinUnlocked
-            ? <span className="geo-map-quiz-badge">🏅 地理達人御朱印已收藏</span>
-            : <span>🏅 再連續答對 {GEOGRAPHY_MASTER_STREAK_TARGET} 題即可解鎖御朱印</span>}
+            ? <span className="geo-map-quiz-badge">🏅 {t('地理達人御朱印已收藏')}</span>
+            : <span>🏅 {t('再連續答對 {count} 題即可解鎖御朱印', { count: GEOGRAPHY_MASTER_STREAK_TARGET })}</span>}
         </div>
         </div>
         <div className="geo-map-quiz-actions geo-map-quiz-footer">
@@ -657,7 +670,7 @@ export default function PrefectureMapQuiz({
           </div>
           <div className="geo-map-quiz-stat">
             <dt>最佳紀錄</dt>
-            <dd>{bestRecord} 連</dd>
+            <dd>{t('{count} 連', { count: bestRecord })}</dd>
           </div>
         </dl>
         <div className="geo-map-quiz-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent}>
@@ -669,7 +682,7 @@ export default function PrefectureMapQuiz({
           <p className="geo-map-quiz-focus-ja font-jp" lang="ja">{question.focusJa}</p>
           {question.focusReading && <p className="geo-map-quiz-focus-reading font-jp" lang="ja">{question.focusReading}</p>}
           {question.focusZh && question.focusZh !== question.focusJa && <p className="geo-map-quiz-focus-zh">{L(question.focusZh)}</p>}
-          <p className="geo-map-quiz-prompt">{L(question.promptZh)}</p>
+          <p className="geo-map-quiz-prompt">{localizeNeighborText(question.promptZh, question)}</p>
         </div>
         </div>
 
@@ -745,7 +758,7 @@ export default function PrefectureMapQuiz({
                 {question.cultureNoteJa
                   ? <span lang="ja" className="font-jp">{question.cultureNoteJa}</span>
                   : null}
-                {question.cultureNoteZh ? <span>{L(question.cultureNoteZh)}</span> : null}
+                {question.cultureNoteZh ? <span>{localizeNeighborText(question.cultureNoteZh, question)}</span> : null}
               </p>
             </>}
             {!mobile && feedback.tone === "wrong" && revealAnswer && <p className="geo-map-quiz-reveal-hint">💡 正確縣市已在地圖上閃爍提示，看看它的位置與鄰縣。</p>}

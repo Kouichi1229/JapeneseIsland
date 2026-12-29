@@ -15,6 +15,7 @@ import {
   resolveIslandSpots,
 } from '../islandLayout';
 import { getNpcLines } from './WorldActors';
+import { worldContextLabel } from '../../../features/world/engine/worldContextLabels';
 import type { ActiveLocale } from '../../../i18n/types';
 import {
   AUTO_CRUISE_INTERVAL_SECONDS,
@@ -100,13 +101,13 @@ export function useWorldController({ pick, focus, selectedIslandId, autoCruise, 
     const candidates: ContextTarget[] = [];
 
     const portalDistance = Math.hypot(actor.current.x - WORLD_PORTAL_POSITION.x, actor.current.z - WORLD_PORTAL_POSITION.z);
-    if (portalDistance < 4.5) candidates.push({ distance: portalDistance, label: '群島傳送門', run: onOpenPortal });
+    if (portalDistance < 4.5) candidates.push({ distance: portalDistance, label: worldContextLabel('portal', locale), run: onOpenPortal });
 
     const shop = shopByIslandId[currentIsland.current];
     if (shop) {
       const [shopX, shopZ] = islandShopPosition(radius, island);
       const distance = Math.hypot(actor.current.x - (base.x + shopX), actor.current.z - (base.z + shopZ));
-      if (distance < 2.4) candidates.push({ distance, label: '逛特產店', run: () => onOpenShop(currentIsland.current) });
+      if (distance < 2.4) candidates.push({ distance, label: worldContextLabel('shop', locale), run: () => onOpenShop(currentIsland.current) });
     }
 
     const npcLines = getNpcLines(currentIsland.current, locale);
@@ -117,7 +118,7 @@ export function useWorldController({ pick, focus, selectedIslandId, autoCruise, 
       if (distance < 2.6) {
         candidates.push({
           distance,
-          label: '與島民聊聊',
+          label: worldContextLabel('npc', locale),
           run: () => {
             const line = npcLines[Math.floor(Math.random() * npcLines.length)];
             setNpcConversation({ islandId: currentIsland.current, line });
@@ -131,14 +132,14 @@ export function useWorldController({ pick, focus, selectedIslandId, autoCruise, 
     if (landmarkDistance < radius * 0.6) {
       candidates.push({
         distance: landmarkDistance,
-        label: `進入 ${island.name}`,
+        label: worldContextLabel('enter', locale, island),
         run: () => (onEnterWalk ? onEnterWalk(currentIsland.current) : pick(currentIsland.current)),
       });
     }
 
     candidates.sort((a, b) => a.distance - b.distance);
     return candidates[0] ?? null;
-  }, [onEnterWalk, onNpcMessage, onOpenPortal, onOpenShop, pick]);
+  }, [locale, onEnterWalk, onNpcMessage, onOpenPortal, onOpenShop, pick]);
 
   useEffect(() => {
     if (!actionSignal || actionSignal === handledAction.current) return;

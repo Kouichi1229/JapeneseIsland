@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { CharacterAppearance, Island, UserProgress } from '../../types';
 import { islands } from '../../data/islands';
@@ -73,9 +73,19 @@ export default function IslandLandscapeView({
     onSwipeEnd,
   } = study;
   const [shopOpen, setShopOpen] = useState(false);
+  const tabsRef = useRef<HTMLDivElement>(null);
   const shop = findIslandShop(islandId);
   const localizedAllGrammar = useMemo(() => localizeGrammars(allGrammarItems, locale), [locale]);
   const localizedIslands = useMemo(() => localizeIslands(islands, locale), [locale]);
+
+    useEffect(() => {
+      const container = tabsRef.current;
+      const activeTab = container?.querySelector<HTMLElement>('.island-ls-tab.active');
+      if (!container || !activeTab) return;
+      const containerRect = container.getBoundingClientRect();
+      const tabRect = activeTab.getBoundingClientRect();
+      container.scrollLeft += tabRect.left - containerRect.left - (containerRect.width - tabRect.width) / 2;
+    }, [tab]);
 
     const currentGrammar = visible[deckIndex];
     const currentQuiz = quizzes[quizIndex];
@@ -95,7 +105,7 @@ export default function IslandLandscapeView({
           <small>{island.landmarkName}</small>
         </div>
         {shop && <button type="button" className="island-ls-tool-button" onClick={() => setShopOpen(true)}><GameIcon name="shop" size={13} /> {t('名產店')}</button>}
-        <div className="island-ls-tabs" role="tablist" aria-label={t('學習模式切換')}>
+        <div className="island-ls-tabs" role="tablist" aria-label={t('學習模式切換')} ref={tabsRef}>
           <button
             type="button"
             role="tab"

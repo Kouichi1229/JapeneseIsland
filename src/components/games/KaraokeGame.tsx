@@ -366,7 +366,7 @@ export default function KaraokeGame({
     const accuracy = Math.round((statsRef.current.wordsHit / Math.max(1, totalWords)) * 100);
     const clamped = Math.max(0, Math.min(100, accuracy));
     const coins = karaokeCoins(clamped);
-    const title = karaokeTitle(clamped, song.year);
+    const title = karaokeTitle(clamped, song.year, locale);
     setResult({ accuracy: clamped, title, coins, songId: song.id });
     setScreen('result');
     setRecords(saveKaraokeRecord(song.id, {
@@ -381,7 +381,7 @@ export default function KaraokeGame({
     backingRef.current = null;
     clockRef.current = { base: clockRef.current.base, startedAt: 0, running: false };
     playKaraokeVictory();
-  }, [markGrammar, onEarnCoins, song, totalWords]);
+  }, [locale, markGrammar, onEarnCoins, song, totalWords]);
 
   useEffect(() => {
     finishRef.current = finishSong;
@@ -1071,16 +1071,16 @@ export default function KaraokeGame({
     return '準備播放原曲';
   }, [backingPaused, fallback, playerState, playerStatus]);
 
-  return <div className="karaoke-game" role="dialog" aria-modal="true" aria-label="MARUMARU 和風卡拉 OK">
+  return <div className="karaoke-game" role="dialog" aria-modal="true" aria-label={t('MARUMARU 和風卡拉 OK')}>
     <div className={`karaoke-game-inner ${screen === 'play' && isMobile ? 'is-mobile-play' : ''} ${screen === 'play' && !isMobile ? 'is-desktop-play' : ''}`}>
       {!(screen === 'play' && isMobile) && <header className="karaoke-header">
         <div>
-          <p className="eyebrow">KARAOKE ISLAND · 紅白歌合戰主舞台</p>
-          <h2 className="inline-flex items-center gap-2"><GameIcon name="mic" size={20} />MARUMARU 和風卡拉 OK</h2>
+          <p className="eyebrow">{t('KARAOKE ISLAND · 紅白歌合戰主舞台')}</p>
+          <h2 className="inline-flex items-center gap-2"><GameIcon name="mic" size={20} />{t('MARUMARU 和風卡拉 OK')}</h2>
         </div>
         {isMobile
-          ? <button type="button" className="karaoke-header-back" onClick={() => { playUiClick(); onClose(); }}><GameIcon name="arrowLeft" size={13} /> 回到大廳</button>
-          : <button type="button" className="karaoke-close" onClick={() => { playUiClick(); onClose(); }} aria-label="關閉卡拉 OK">×</button>}
+          ? <button type="button" className="karaoke-header-back" onClick={() => { playUiClick(); onClose(); }}><GameIcon name="arrowLeft" size={13} /> {t('回到大廳')}</button>
+          : <button type="button" className="karaoke-close" onClick={() => { playUiClick(); onClose(); }} aria-label={t('關閉卡拉 OK')}>×</button>}
       </header>}
 
       {screen === 'library' && <KaraokeSongSelect

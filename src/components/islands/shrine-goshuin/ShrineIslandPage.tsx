@@ -8,6 +8,7 @@ import type { Island } from "@/types";
 import { useBgm } from "@/components/audio/BgmManager";
 import { useMobileViewport } from "@/hooks/useMobileViewport";
 import { useProgress } from "@/hooks/useProgress";
+import { useI18n } from "@/i18n";
 import { useCultureProgress } from "@/features/culture/hooks/useCultureProgress";
 import { GOSHUIN_DISCLAIMER_ZH, GEOGRAPHY_MASTER_GOSHUIN_ID } from "@/features/culture/constants";
 import { SHRINE_BY_ID } from "@/data/culture/shrines";
@@ -45,6 +46,7 @@ const NODE_RITUAL_PHASE: Partial<Record<ShrineRouteNodeId, RitualPhase>> = {
  * 完成後寫入文化進度（visitedShrineIds／completedShrineEggIds／collectedGoshuin）。
  */
 export default function ShrineIslandPage({ island }: { island: Island }) {
+  const { t } = useI18n();
   const mobile = useMobileViewport();
   const culture = useCultureProgress();
   const userProgress = useProgress();
@@ -343,7 +345,7 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
                 setCatalogOpen(true);
               }}
             >
-              <GameIcon name="torii" size={14} /> 切換神社（{collectedCount}/{shrines.length}）
+              <GameIcon name="torii" size={14} /> {t('切換神社（{done}/{total}）', { done: collectedCount, total: shrines.length })}
             </button>
             <span className="shrine-hud-pill">{selectedShrine.nameZh}</span>
             {nearNodeLabel && <span className="shrine-hud-pill is-near">靠近：{nearNodeLabel}</span>}

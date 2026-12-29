@@ -150,7 +150,7 @@ export function KaraokeMobileStage({
 
     <div className="karaoke-mobile-console">
       {needsPlayTap && <p className="karaoke-mobile-guide" role="status">
-        請輕點一下影片中央的播放按鈕，音樂響起後遊戲與歌詞就會自動同步啟動！
+        {t('請輕點一下影片中央的播放按鈕，音樂響起後遊戲與歌詞就會自動同步啟動！')}
       </p>}
 
       <div className="karaoke-mobile-top">
@@ -158,11 +158,11 @@ export function KaraokeMobileStage({
           <div ref={playerHostRef} className="karaoke-yt-host" />
           {playerStatus !== 'ready' && <div className="karaoke-yt-placeholder">
             <span>{playerStatus === 'error' ? <GameIcon name="warning" size={18} /> : <GameIcon name="video" size={18} />}</span>
-            <p>{playerStatus === 'error' ? '無法嵌入播放' : '載入原曲…'}</p>
+            <p>{playerStatus === 'error' ? t('無法嵌入播放') : t('載入原曲…')}</p>
           </div>}
           {needsPlayTap && <button type="button" className="karaoke-mobile-play-overlay" onClick={onRequestMobilePlay}>
             <span><GameIcon name="play" size={18} /></span>
-            <b>輕點播放</b>
+            <b>{t('輕點播放')}</b>
           </button>}
         </div>
         <div className="karaoke-mobile-hud">
@@ -172,23 +172,23 @@ export function KaraokeMobileStage({
           </div>
           <div className="karaoke-mobile-stats">
             {micBlocked
-              ? <span className="inline-flex items-center gap-1"><GameIcon name="warning" size={12} />麥克風未開啟</span>
+              ? <span className="inline-flex items-center gap-1"><GameIcon name="warning" size={12} />{t('麥克風未開啟')}</span>
               : <span className="inline-flex items-center gap-1"><GameIcon name="target" size={12} />{liveAccuracy}%</span>}
             <span className="inline-flex items-center gap-1"><GameIcon name="flame" size={12} />{combo} COMBO</span>
           </div>
           <div className="karaoke-mobile-hud-actions">
-            <button type="button" onClick={onTogglePlayback}>{playing ? '⏸ 暫停' : '▶ 播放'}</button>
-            <button type="button" className="is-stop" onClick={onStop}>⏹ 停止</button>
+            <button type="button" onClick={onTogglePlayback}>{playing ? t('⏸ 暫停') : t('▶ 播放')}</button>
+            <button type="button" className="is-stop" onClick={onStop}>{t('⏹ 停止')}</button>
           </div>
         </div>
       </div>
 
       <div className="karaoke-mobile-focus">
         <div className="karaoke-mobile-focus-head">
-          <span>第 {activeIndex + 1 > 0 ? activeIndex + 1 : 1} / {song.lines.length} 句</span>
+          <span>{t('第 {current} / {total} 句', { current: activeIndex + 1 > 0 ? activeIndex + 1 : 1, total: song.lines.length })}</span>
           <span className="inline-flex items-center gap-1">
             {micBlocked
-              ? <><GameIcon name="warning" size={12} />麥克風未開啟 ·</>
+              ? <><GameIcon name="warning" size={12} />{t('麥克風未開啟')} ·</>
               : <><GameIcon name="target" size={12} />{liveAccuracy}% ·</>}
             <GameIcon name="flame" size={12} />{combo}
           </span>

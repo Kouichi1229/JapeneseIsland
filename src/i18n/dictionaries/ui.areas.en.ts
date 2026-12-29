@@ -19,7 +19,7 @@ export const uiAreasEn: TranslationDictionary = {
   '答對題數': 'Correct answers',
   '總分': 'Total score',
   '一次答對': 'First-try correct',
-  '本輪點亮文法': 'Grammar lit this round',
+  '本輪點亮文法': 'Grammar discovered this round',
   '新點亮': 'New',
   '已點亮': 'Lit',
   '再玩一輪': 'Play again',
@@ -33,7 +33,7 @@ export const uiAreasEn: TranslationDictionary = {
   '① て形／た形音變專練': '① Te-form / ta-form sound changes',
   '② 全活用綜合變形（ない・ます・可能・意向）': '② All conjugations (nai, masu, potential, volitional)',
   '重新開始': 'Restart',
-  '道場通關獎勵': 'Dojo clear reward',
+  '道場通關獎勵': 'Dojo completion reward',
   '關閉': 'Close',
   '道場突破': 'Dojo cleared',
   '桜': 'Cherry blossom',
@@ -53,7 +53,7 @@ export const uiAreasEn: TranslationDictionary = {
   '{fold}＋{level}，展開後是旋轉 180° 仍對稱的放射花紋。': '{fold} + {level} opens into a radial pattern that stays symmetrical when rotated 180°.',
   '{fold}＋{level}，展開後是上下鏡射的條紋花紋。': '{fold} + {level} opens into striped bands mirrored top to bottom.',
   '茶面鼓起細緻泡沫，就是「ふわふわ」的完成狀態。喝起來會帶一點「苦い」回甘。':
-    'When the surface rises into fine foam, the matcha is ふわふわ and ready. It tastes a little 苦い with a sweet finish.',
+    'When the surface rises into fine ふわふわ foam, the matcha is ready. It tastes faintly 苦い with a sweet finish.',
   '泡沫 {percent}%': 'Foam {percent}%',
   '{season} 練切完成！「{ja}」（{reading}）就是這款菓子的季節主題。':
     '{season} nerikiri complete! The word 「{ja}」 ({reading}) is this sweet’s seasonal theme.',
@@ -99,6 +99,7 @@ export const uiAreasEn: TranslationDictionary = {
     'You got {count} of eight right on the first try. Play again to get more comfortable with particles.',
 
   // ── 紙飛機靶場 ─────────────────────────────────────────────
+  '與島民聊聊': 'Chat with a local',
   '紙飛機靶場': 'Paper-Plane Range',
   '玩法說明': 'How to play',
   '↻ 重新開始': '↻ Restart',
@@ -124,7 +125,7 @@ export const uiAreasEn: TranslationDictionary = {
   'パリパリ！（脆脆的！）': 'Pari pari! (crisp!)',
   'あつあつ！（熱騰騰！）': 'Atsu atsu! (piping hot!)',
   '糰子原是獻給神明的供品；三色象徵櫻花、白雪與紅葉，是花見祭典的定番甜點。':
-    'Dango began as an offering to the gods. Its three colours stand for cherry blossoms, white snow and autumn leaves, making it a classic hanami festival treat.',
+    'Dango began as an offering to the gods. Its three colours stand for cherry blossoms, snow and autumn leaves, making it a classic hanami festival treat.',
   '蘋果糖自明治時代的祭典攤位流傳至今，糖衣冷卻後像玻璃一樣脆，咬下會有清脆聲響。':
     'Candy apples have been sold at festival stalls since the Meiji era. The sugar coating cools into a glassy shell that cracks loudly when you bite it.',
   '日式炒麵是戰後鐵板攤販文化的代表，醬汁香氣與紅薑絲是祭典夜晚最熟悉的氣味。':
@@ -153,12 +154,28 @@ export const uiAreasEn: TranslationDictionary = {
   '這一場還沒有點亮文法，唱對整句就能把文法收進收藏！':
     'No grammar lit this session yet — sing a whole line correctly to collect its grammar!',
   '再唱一次': 'Sing again',
+  '無法嵌入播放': 'This video cannot be embedded',
+  '載入原曲…': 'Loading the original song…',
+  '輕點播放': 'Tap to play',
+  '麥克風未開啟': 'Microphone off',
+  '⏸ 暫停': '⏸ Pause',
+  '▶ 播放': '▶ Play',
+  '⏹ 停止': '⏹ Stop',
+  '第 {current} / {total} 句': 'Line {current} / {total}',
+  '⏳ 正在載入 YouTube 原曲…': '⏳ Loading the original YouTube track…',
+  '影片無法播放，已切換內建導唱': 'The video cannot play, so the built-in guide melody is playing',
+  '▶ 原曲播放中': '▶ Original track playing',
+  '⏸ 已暫停': '⏸ Paused',
+  '⏳ 緩衝中…': '⏳ Buffering…',
+  '準備播放原曲': 'Ready to play the original track',
+  '請輕點一下影片中央的播放按鈕，音樂響起後遊戲與歌詞就會自動同步啟動！':
+    'Tap the play button in the centre of the video; once the music starts, the game and lyrics sync automatically.',
   '回到歌單': 'Back to the song list',
   '離開舞台': 'Leave the stage',
 
   // ── 神社與御朱印 ────────────────────────────────────────────
   '參拜流程：鳥居前一禮 → 手水舍 → 拜殿（賽錢 → 搖鈴 → 二拜 → 拍手 → 許願 → 一拜）→ 境內專屬彩蛋 → 社務所蓋章頒發御朱印。':
-    'Worship flow: bow before the torii → temizu pavilion → worship hall (offering → bell → two bows → two claps → prayer → one bow) → the shrine’s own easter egg → get your goshuin stamped at the shrine office.',
+    'Worship flow: bow before the torii → temizu pavilion → worship hall (offering → bell → two bows → two claps → prayer → one bow) → the shrine’s own easter egg → goshuin stamp at the shrine office.',
   '出雲大社為「二拜四拍手一拜」，其餘七社為「二拜二拍手一拜」；走入模式可用虛擬搖桿或方向鍵，右側動線可快捷跳轉。':
     'Izumo Taisha uses two bows, four claps and one bow; the other seven shrines use two bows, two claps and one bow. In walk mode use the virtual joystick or arrow keys, and the route list on the right jumps you ahead.',
   '御朱印必須完成參拜與彩蛋後才能收藏。': 'You can only collect the goshuin after finishing the worship and the easter egg.',
@@ -167,7 +184,7 @@ export const uiAreasEn: TranslationDictionary = {
   '江戸風籤詩': 'Edo-style fortune slip',
   '二拝四拍手': 'two bows, four claps',
   '此神社常見 {count} 次拍手，依現場指引完成。':
-    'This shrine commonly uses {count} claps; follow the on-site guidance to complete it.',
+    'This shrine traditionally uses {count} claps; follow the on-site guidance.',
   '{count} 次拍手': '{count} claps',
   '{count} 次鞠躬': '{count} bows',
   '{count}拝': '{count} bows',
@@ -197,7 +214,7 @@ export const uiAreasEn: TranslationDictionary = {
   '祭典「{name}」在哪個縣市舉辦？': 'In which prefecture is the festival “{name}” held?',
   '請在地圖上點擊「{name}」的位置。': 'Tap the location of “{name}” on the map.',
   '位於{region}、縣廳為{capital}，與{neighbors}相鄰的縣市是？':
-    'Which prefecture is in {region}, has its capital at {capital}, and borders {neighbors}?',
+    'Which prefecture is in the {region}, has its capital at {capital}, and borders {neighbors}?',
   '正解是{prefecture}（{nameJa}）。{description}':
     'The answer is {prefecture} ({nameJa}). {description}',
   '正解是{prefecture}（{nameJa}）。縣廳所在地為{capital}（{capitalJa}），屬於{region}。':
@@ -211,6 +228,25 @@ export const uiAreasEn: TranslationDictionary = {
   '已探索 {done} / {total} 縣市': 'Explored {done} / {total} prefectures',
   '問答最佳連續 {count} 題': 'Best Q&A streak: {count}',
   '剪影最佳連續 {count} 題': 'Best silhouette streak: {count}',
+  '分數': 'Score',
+  '經過時間': 'Elapsed time',
+  '問題': 'Question',
+  '最佳紀錄': 'Best streak',
+  '本局最高連勝': 'Best streak this round',
+  '歷史最佳連勝': 'All-time best streak',
+  '本局狀態': 'Round status',
+  '歷史最佳連續 {count} 題': 'Best streak: {count}',
+  '全部混合': 'Mix all',
+  '看縣名漢字與平假名找位置': 'Read the kanji and hiragana, then find it on the map',
+  '看名物找產地縣市': 'Find the prefecture that produces each signature food',
+  '看名勝與祭典找所在縣市': 'Find the prefecture for each landmark and festival',
+  '用地方、縣廳與鄰縣推理': 'Use the region, capital and neighbouring prefectures to narrow it down',
+  '10 題快速局': '10-question quick round',
+  '20 題完整局': '20-question full round',
+  '📍 位置與讀音': '📍 Location and reading',
+  '🍜 代表美食': '🍜 Signature food',
+  '⛩️ 名勝與祭典': '⛩️ Landmarks and festivals',
+  '🧭 方位與鄰縣': '🧭 Direction and neighbouring prefectures',
   '學習用示意地圖': 'Illustrative learning map',
   '沖繩・離島': 'Okinawa & islands',
   '縣市輪廓特徵': 'Prefecture outline',
@@ -237,6 +273,18 @@ export const uiAreasEn: TranslationDictionary = {
   '關閉縣市資訊卡': 'Close prefecture info card',
   '✓ 已探索，已記錄到地理護照': '✓ Explored — recorded in your geography passport',
   '尚未探索：本次點擊會記錄至地理護照': 'Not explored yet — this tap will record it in your geography passport',
+  '北海道地方': 'Hokkaidō region',
+  '東北地方': 'Tōhoku region',
+  '關東地方': 'Kantō region',
+  '中部地方': 'Chūbu region',
+  '近畿地方': 'Kinki region',
+  '中國地方': 'Chūgoku region',
+  '四國地方': 'Shikoku region',
+  '九州・沖繩地方': 'Kyūshū and Okinawa region',
+  '點擊地圖上的縣市作答（可雙指縮放／拖曳平移）':
+    'Tap a prefecture on the map to answer (pinch to zoom, drag to pan)',
+  '💡 正確縣市已在地圖上閃爍提示，看看它的位置與鄰縣。':
+    '💡 The correct prefecture is flashing on the map — compare its position with its neighbours.',
   '八大地方與縣市選單': 'Regions and prefecture menu',
   '八大地方篩選': 'Filter by region',
   '全部 47': 'All 47',
@@ -254,27 +302,29 @@ export const uiAreasEn: TranslationDictionary = {
   '：縣界、位置與離島取捨皆經簡化，不可作為行政界線或測量依據。':
     ': borders, positions and island selections are simplified and must not be used as administrative boundaries or survey references.',
   '地理達人御朱印已收藏': 'Geography Master goshuin collected',
-  '一般模式／職人困難模式（隨機旋轉）': 'Normal / expert hard mode (random rotation)',
+  '一般模式／職人困難模式（隨機旋轉）': 'Normal / artisan hard mode (random rotation)',
   '學習用示意地圖｜地圖輪廓資料：Natural Earth・Public Domain｜文化與題庫參考：kijtra/prefectures.json、ひなテックGames 都道府県クイズ及日本政府公開統計資料':
     'Schematic map for study | Map outlines: Natural Earth · Public Domain | Culture and quiz references: kijtra/prefectures.json, Hinata Tech Games prefecture quiz, and Japanese government public statistics',
   '縣市輪廓剪影': 'Prefecture silhouette',
   '所屬{region}，觀察海岸線與邊界形狀以便在剪影猜謎中快速辨識':
-    'In {region}; study the coastline and border shape to recognise it quickly in the silhouette quiz.',
+    '{region}; study the coastline and border shape so you can recognise it quickly in the silhouette quiz.',
   '觀察海岸線與邊界形狀以便在剪影猜謎中快速辨識':
     'Study the coastline and border shape to recognise it quickly in the silhouette quiz.',
   '輪廓剪影': 'Silhouette',
   '前往{island}（{landmark}）→': 'Visit {island} ({landmark}) →',
   '/ {total} 題': '/ {total}',
   '{count} 題': '{count} questions',
-  '{count} 連': '{count} streak',
-  '最佳連續 {count}': 'Best streak {count}',
+  '{count} 連': '{count} in a row',
+  '最佳連續 {count}': 'Best streak: {count}',
   '（單局上限）': ' (round cap)',
-  '答對 {correct} 題 × 5 = +{coins}': 'Correct {correct} × 5 = +{coins}',
+  '答對 {correct} 題 × 5 = +{coins}': 'Correct answers {correct} × 5 = +{coins}',
   '最高連勝 {best} 題（達 {target} 題 +10）= +{bonus}':
     'Best streak {best} (reach {target} for +10) = +{bonus}',
   '全對獎勵（{done}/{total} +15）= +{bonus}': 'Perfect bonus ({done}/{total} +15) = +{bonus}',
   '再連續答對 {count} 題，即可解鎖地理達人御朱印':
     'Answer {count} more in a row to unlock the Geography Master goshuin',
+  '再連續答對 {count} 題即可解鎖御朱印':
+    'Answer {count} more in a row to unlock the goshuin',
   '🏅 再連續答對 {count} 題即可解鎖御朱印':
     '🏅 Answer {count} more in a row to unlock the goshuin',
   '依題目顯示的縣名讀音、代表美食、名勝祭典或方位線索，直接點擊地圖上的縣市。 作答期間不顯示縣名；連續答對 {count} 題可解鎖地理達人御朱印。':
@@ -331,7 +381,7 @@ export const uiAreasEn: TranslationDictionary = {
     'Press along the two symmetrical arcs on the back to create a rounded spine pattern.',
   '花瓣壓好了，點金箔 →': 'Petals pressed — add gold leaf →',
   '重壓花紋': 'Re-press the pattern',
-  '綁好了，下一步（染缸へ）': 'Tied — next (to the vat)',
+  '綁好了，下一步（染缸へ）': 'Tied — next: the dye vat',
   '全部拆掉重綁': 'Untie all and redo',
   '完成並領取獎勵': 'Finish and claim reward',
   '轉動木盤': 'Rotate the wooden tray',
@@ -353,6 +403,16 @@ export const uiAreasEn: TranslationDictionary = {
   '再記一次': 'Review again',
 
   // ── 文法字卡 ────────────────────────────────────────────────
+  '助詞聚光燈': 'Particle spotlight',
+  '切換助詞視角': 'Switch particle view',
+  '主題廣角光': 'Topic wide-angle light',
+  '焦點聚光燈': 'Focus spotlight',
+  '廣角光・照亮整個話題': 'Wide-angle light · lights up the whole topic',
+  '聚光燈・鎖定新資訊焦點': 'Spotlight · locks onto the new information',
+  '「は」像廣角光，把雙方已知的話題整片照亮：田中さん是我們正在聊的人，重點在後面的「先生です」。':
+    '「は」 works like a wide-angle light that illuminates the topic both sides already know: Tanaka-san is the person we are talking about, and the focus falls on 「先生です」 at the end.',
+  '「が」像聚光燈，把新資訊打亮：當老師的人是田中さん，焦點落在「が」前面的名詞，語氣帶有發現或對比感。':
+    '「が」 works like a spotlight on new information: Tanaka-san is the one who is the teacher, and the focus falls on the noun before 「が」, with a sense of discovery or contrast.',
   '例句填空：「{sentence}」空格中應填入哪個句型？':
     'Example cloze: “{sentence}” — which pattern fills the blank?',
   '「{pattern}」的核心用法或差異重點是？': 'What is the core usage or key difference of “{pattern}”?',
@@ -446,15 +506,15 @@ export const uiAreasEn: TranslationDictionary = {
   '搓圓': 'roll into a ball',
   '按壓': 'press',
   '季節感': 'sense of the season',
-  '抹茶點茶步驟': 'Matcha tea-making steps',
+  '抹茶點茶步驟': 'Matcha whisking steps',
   '藍染步驟': 'Indigo dyeing steps',
   '和菓子步驟': 'Wagashi steps',
   '🍵 完成並領取獎勵': '🍵 Finish and claim reward',
   '🌀 完成並領取獎勵': '🌀 Finish and claim reward',
   '🌸 完成並領取獎勵': '🌸 Finish and claim reward',
-  '茶面鼓起細緻泡沫，就是「': 'The tea surface puffs up with fine foam — the “',
-  '」的完成狀態。喝起來會帶一點「': '” finished state. It tastes with a faint “',
-  '」回甘。': '” sweetness.',
+  '茶面鼓起細緻泡沫，就是「': 'The tea surface puffs into fine foam — the “',
+  '」的完成狀態。喝起來會帶一點「': '” finished state. It tastes faintly “',
+  '」回甘。': '” with a sweet finish.',
   '{season}練切完成！「': '{season} nerikiri complete! The “',
   '」就是這款菓子的季節主題。': '” is this sweet’s seasonal theme.',
   '折法': 'Fold',
@@ -522,9 +582,33 @@ export const uiAreasEn: TranslationDictionary = {
   '🔍 預覽御朱印': '🔍 Preview goshuin',
   '前往社務所領御朱印': 'Go to the shrine office for your goshuin',
 
+
+  // ── 神社／地理／運河的動態資料文案（以 DOM bridge 翻譯）────────
+  '請先完成參拜祈願（手水 → 賽錢 → 搖鈴 → 二拜二拍手一拜），社務所才會蓋章頒發御朱印。':
+    'Complete the worship ritual first (temizu → offering → bell → two bows, two claps, one bow), and the shrine office will stamp your goshuin.',
+  '參拜已完成，社務所可以蓋章頒發這座神社的御朱印。':
+    'Worship is complete; the shrine office can now stamp this shrine’s goshuin.',
+  '這枚御朱印已收藏在護照中。': 'This goshuin is already in your passport.',
+  '請先完成參拜禮儀（鳥居一禮 → 手水舍 → 拜殿），社務所才會受理御朱印。':
+    'Complete the worship steps first (bow at the torii → temizu → worship hall), and the shrine office will process your goshuin.',
+  '參拜已完成，再到境內完成這座神社的專屬彩蛋，社務所就會蓋章頒發御朱印。':
+    'Worship is complete. Finish this shrine’s own easter egg, and the shrine office will stamp your goshuin.',
+  '參拜與境內彩蛋都完成了，社務所可以蓋章頒發這座神社的御朱印。':
+    'Worship and the shrine easter egg are both complete; the shrine office can stamp this shrine’s goshuin.',
+  '這枚御朱印已收藏在《御朱印收藏冊》中。': 'This goshuin is already in your Goshuin Collection.',
+  '縣廳：{capital}。{hint}': 'Capital: {capital}. {hint}',
+  '鄰縣：{neighbors}。{hint}': 'Neighbouring prefectures: {neighbors}. {hint}',
+  '答對 5 題測驗': 'Answer 5 quiz questions correctly',
+  '或完成 1 次每日漂流瓶': 'or complete 1 daily drift bottle',
+  '打卡 3 個縣市景點': 'Check in at 3 prefecture spots',
+  '登島漫遊靠近景點光圈即可': 'Walk near a spot ring while roaming',
+  '購買 1 件特產': 'Buy 1 local speciality',
+  '名產圖鑑或限定裝扮皆可': 'A souvenir or a limited outfit counts',
+  '前往最近的景點：{name}': 'Head to the nearest spot: {name}',
+
   // ── 神社彩蛋動態文案 ────────────────────────────────────────
   '{egg}・已完成': '{egg} · Completed',
-  '3D 互動・{ja}・{zh}': '3D interaction · {ja} · {zh}',
+  '3D 互動・{ja}・{zh}': '3D interaction · {ja}',
   '江戶風籤詩：人の和を大切にすれば道は開く':
     'An Edo-style fortune poem: If you value harmony with others, the way will open.',
   '水面浮現「大吉・縁結び」': 'The water reveals “Great blessing · a good match”.',
