@@ -6,9 +6,19 @@
    Noto Sans JP 專供日文題目／例句／選項，避免「厳・戸・児」等新字體在繁中字型缺字時
    退回系統明朝體；繁中內容則固定使用 Noto Sans TC，並保留自託管「檔」字子集。 */
 :root{
-  --font-tc:'JLI TC Hei Hint','JLI TC Hei Glyph','Noto Sans TC',var(--font-noto-tc),'PingFang TC','Microsoft JhengHei','Hiragino Sans TC','Noto Sans CJK TC','Source Han Sans TC','Hiragino Sans','Yu Gothic',system-ui,Arial,sans-serif;
-  --font-jp:'Noto Sans JP','Hiragino Kaku Gothic ProN','Hiragino Sans','Yu Gothic','Noto Sans CJK JP','Noto Sans CJK TC','Noto Sans TC',var(--font-noto-tc),system-ui,Arial,sans-serif;
+  /* 說明文字：中文 Noto Sans TC、日文 Noto Sans JP、英文 Inter；標題使用 Noto Serif TC。
+     字型皆由 next/font 依 unicode-range 切片自託管，只下載頁面實際用到的子集。 */
+  --font-tc:'Noto Sans TC',var(--font-noto-tc),'JLI TC Hei Hint','JLI TC Hei Glyph','PingFang TC','Microsoft JhengHei','Hiragino Sans TC','Noto Sans CJK TC','Source Han Sans TC','Hiragino Sans','Yu Gothic',system-ui,Arial,sans-serif;
+  --font-jp:'Noto Sans JP',var(--font-noto-jp),'Hiragino Kaku Gothic ProN','Hiragino Sans','Yu Gothic','Noto Sans CJK JP','Noto Sans CJK TC','Noto Sans TC',var(--font-noto-tc),system-ui,Arial,sans-serif;
+  --font-en:'Inter',var(--font-inter),'Noto Sans JP',var(--font-noto-jp),'Noto Sans TC',var(--font-noto-tc),system-ui,'Segoe UI',Arial,sans-serif;
   /* 和風明朝體：御朱印與妖怪討伐銘牌共用 Shippori Mincho，缺少時退回系統明朝體。 */
   --font-serif:'Shippori Mincho',var(--font-goshuin),'Noto Serif JP','Noto Serif TC','Yu Mincho','Hiragino Mincho ProN','Songti TC','Noto Serif CJK TC',serif;
+  /* 標題：繁中標題統一 Noto Serif TC。 */
+  --font-heading:'Noto Serif TC',var(--font-noto-serif-tc),'Noto Serif JP','Shippori Mincho',var(--font-goshuin),'Yu Mincho','Hiragino Mincho ProN','Songti TC','Noto Serif CJK TC',serif;
   --font-sans:var(--font-tc);
+  /* 說明文字的統一字重與行距（中英文共用同一組節奏）。 */
+  --copy-weight:500;
+  --copy-leading:1.8;
+  --heading-weight:700;
+  --heading-leading:1.3;
 }

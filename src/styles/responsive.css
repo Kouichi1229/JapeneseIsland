@@ -671,10 +671,11 @@
   .tone-pattern{font-size:1.25rem}
   .tone-note{flex-direction:column;gap:3px}
   .tone-tuner{padding:12px 12px 8px}
-  .tone-ticks{flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none}
+  .tone-ticks{flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;padding-top:6px}
   .tone-ticks::-webkit-scrollbar{display:none}
-  .tone-tick{flex:0 0 auto;min-width:54px;max-width:120px}
-  .tone-tick-pattern{max-width:76px;font-size:.7rem}
+  .tone-tick{flex:0 0 auto;min-width:96px;max-width:150px;padding:4px 8px 6px}
+  .tone-tick-pattern{max-width:none;font-size:.7rem;white-space:normal;text-overflow:clip;overflow:visible}
+  .tone-tick-sub{font-size:.57rem}
   .tone-range{height:40px}
 }
 @media(prefers-reduced-motion:reduce){

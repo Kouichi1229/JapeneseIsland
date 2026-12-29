@@ -1030,11 +1030,13 @@
 .tone-tick:hover{background:#17293a;color:#e2e8f0}
 .tone-tick:focus-visible{outline:2px solid #7dd3fc;outline-offset:1px}
 .tone-tick-dot{width:8px;height:8px;border-radius:50%;background:#475569;transition:transform .16s,background .16s,box-shadow .16s}
-.tone-tick-pattern{max-width:100%;overflow:hidden;font-size:.74rem;font-weight:700;white-space:nowrap;text-overflow:ellipsis}
+.tone-tick-pattern{max-width:100%;overflow:visible;font-size:.74rem;font-weight:700;line-height:1.25;white-space:normal;text-align:center;text-overflow:clip;overflow-wrap:break-word;word-break:normal}
+.tone-tick-sub{max-width:100%;font-size:.62rem;font-weight:500;line-height:1.25;color:inherit;opacity:.66;text-align:center;white-space:normal;overflow-wrap:break-word}
 .tone-tick-level{color:#64748b;font-size:.62rem;letter-spacing:.06em}
 .tone-tick.is-active{border-color:#0ea5e9;background:#17293a;color:#e0f2fe}
 .tone-tick.is-active .tone-tick-dot{transform:scale(1.35);background:#38bdf8;box-shadow:0 0 0 4px rgba(56,189,248,.18)}
 .tone-tick.is-active .tone-tick-level{color:#7dd3fc}
+.tone-tick.is-active .tone-tick-sub{color:#7dd3fc;opacity:1}
 .comparison-table tbody tr{cursor:pointer;transition:background .18s,box-shadow .18s}
 .comparison-table tbody tr:hover td{background:rgba(56,189,248,.06)}
 .comparison-table tbody tr:focus-visible{outline:2px solid #7dd3fc;outline-offset:-2px}

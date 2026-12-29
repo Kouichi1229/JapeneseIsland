@@ -40,6 +40,8 @@ export interface GeographyChoiceQuestion {
   focusZh?: string;
   promptJa: string;
   promptZh: string;
+  /** Direction prompts expose the pieces so English mode can translate each place name. */
+  direction?: { regionJa: string; capitalJa: string; neighborsJa: string[] };
   choices: PrefectureId[];
   answer: PrefectureId;
   explanationZh: string;

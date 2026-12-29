@@ -12,5 +12,8 @@
 @font-face{font-family:'JLI TC Hei Glyph';font-style:normal;font-weight:900;font-display:swap;src:url('/fonts/jli-tc-hei-hint-900.woff2') format('woff2');unicode-range:U+6A94}
 html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 body{margin:0;background:#101923;color:#f0f3ee;font-family:var(--font-sans)}
+h1,h2,h3,h4,h5,h6{font-family:var(--font-heading);font-weight:var(--heading-weight);line-height:var(--heading-leading);letter-spacing:.01em}
+/* 說明文字：全站統一字型、字重與行距；日文子行由 .font-jp／[lang="ja"] 覆寫。 */
+:is(.section-hint,.grammar-explanation,.connection-block p,.example-chinese,.example-context,.interactive-explain,.tone-scene-role,.tone-example-zh,.tone-note,.comparison-table td:last-child){font-family:var(--font-tc);font-weight:var(--copy-weight);line-height:var(--copy-leading)}
 a{color:inherit;text-decoration:none}
 button{cursor:pointer}
