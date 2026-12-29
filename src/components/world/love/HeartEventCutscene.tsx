@@ -173,9 +173,24 @@ export default function HeartEventCutscene({
     ? (phase === 'reply' ? chosen?.replyEn : phase === 'closing' ? event.closing.en : event.lines[lineIndex]?.en)
     : (phase === 'reply' ? chosen?.replyZh : phase === 'closing' ? event.closing.zh : event.lines[lineIndex]?.zh));
 
+  const cgHintText = t('選擇最心動的回應即可解鎖專屬事件 CG');
+
   return <div className="love-heart-event" role="dialog" aria-modal="true" aria-label={t('心動小劇場：{title}', { title: eventTitle })}>
     <div className="love-heart-letterbox is-top" aria-hidden="true" />
     <div className="love-heart-letterbox is-bottom" aria-hidden="true" />
+
+    <div className="love-heart-hud" aria-hidden="true">
+      <span className="love-heart-event-badge">
+        <GameIcon name="heart" size={11} /> Lv.{event.level}・{eventTitle}
+      </span>
+      <span className="love-heart-location">
+        <GameIcon name={event.timeOfDay === 'night' ? 'moon' : 'sun'} size={11} />
+        {locale === 'en' ? event.location.labelEn : event.location.labelZh}
+      </span>
+    </div>
+    {showCgHint && <div className="love-heart-cg-hint" role="status" title={cgHintText} aria-label={cgHintText}>
+      <GameIcon name="sparkle" size={13} /><span>CG</span>
+    </div>}
 
     {cgMeta && <LoveCutsceneCgStage
       meta={cgMeta}
@@ -207,11 +222,29 @@ export default function HeartEventCutscene({
         chosen={chosen}
         activeLine={activeLine}
         localizedLine={localizedLine}
-        cgHint={showCgHint ? t('選擇最心動的回應即可解鎖專屬事件 CG') : null}
-        onChoose={choose}
         onAdvance={advance}
       />
     </div>
+
+    {phase === 'choice' && <div className="love-heart-choice-layer">
+      <p className="love-heart-choice-title">
+        <GameIcon name="heart" size={13} /> {t('選擇你的回應：')}
+      </p>
+      <div className="love-heart-options" role="group" aria-label={t('選擇你的回應：')}>
+        {event.options.map((option, index) => <button
+          key={option.id}
+          type="button"
+          className="love-heart-option"
+          onClick={() => choose(option)}
+        >
+          <span className="love-heart-option-index">{index + 1}</span>
+          <span>
+            <b lang="ja">{playerText(option.labelJa)}</b>
+            <small>{playerText(locale === 'en' ? option.labelEn : option.labelZh)}</small>
+          </span>
+        </button>)}
+      </div>
+    </div>}
 
     <div className={`love-heart-fade ${fade === 'black' ? 'is-black' : ''}`} aria-hidden="true" />
   </div>;
