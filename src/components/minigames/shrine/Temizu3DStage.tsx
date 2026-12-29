@@ -15,6 +15,7 @@ import type { TemizuStepId } from "@/data/culture/shrineRituals";
 import { canvasDpr, canvasGl } from "@/utils/canvasQuality";
 import { SceneResourceCleanup, guardWebGLContext } from "@/utils/threeResources";
 import { usePageHidden } from "@/hooks/usePageVisibility";
+import { useI18n } from "@/i18n";
 
 export interface TemizuPourEvent {
   key: number;
@@ -32,11 +33,11 @@ export interface Temizu3DStageProps {
 
 const STEP_ORDER: TemizuStepId[] = ["left-hand", "right-hand", "rinse-mouth", "stand-ladle"];
 
-const TARGETS: Record<TemizuStepId, { position: [number, number, number]; label: string; labelOffset: [number, number, number] }> = {
-  "left-hand": { position: [-0.82, 0.86, 0.5], label: "① 淋左手", labelOffset: [-0.1, 0.56, 0] },
-  "right-hand": { position: [0.82, 0.86, 0.5], label: "② 淋右手", labelOffset: [0.1, 0.56, 0] },
-  "rinse-mouth": { position: [0, 0.9, 0.82], label: "③ 漱口", labelOffset: [0, 0.62, 0] },
-  "stand-ladle": { position: [0.55, 1.14, 1.02], label: "④ 立起勺柄", labelOffset: [0, 0.46, 0] },
+const TARGETS: Record<TemizuStepId, { position: [number, number, number]; labelKey: string; labelOffset: [number, number, number] }> = {
+  "left-hand": { position: [-0.82, 0.86, 0.5], labelKey: "① 淋左手", labelOffset: [-0.1, 0.56, 0] },
+  "right-hand": { position: [0.82, 0.86, 0.5], labelKey: "② 淋右手", labelOffset: [0.1, 0.56, 0] },
+  "rinse-mouth": { position: [0, 0.9, 0.82], labelKey: "③ 漱口", labelOffset: [0, 0.62, 0] },
+  "stand-ladle": { position: [0.55, 1.14, 1.02], labelKey: "④ 立起勺柄", labelOffset: [0, 0.46, 0] },
 };
 
 const LADLE_REST_POSITION: [number, number, number] = [0.62, 1.3, 1.26];
@@ -87,6 +88,7 @@ function clamp(value: number, min: number, max: number) {
  * 目前步驟的光環會加速擴散並加亮，並在上方顯示單一步驟標示牌。
  */
 function StepBeacon({ stepId, active }: { stepId: TemizuStepId; active: boolean }) {
+  const { t } = useI18n();
   const target = TARGETS[stepId];
   const rings = [useRef<THREE.Mesh>(null), useRef<THREE.Mesh>(null)];
   const materials = useMemo(() => [0, 1].map(() => new THREE.MeshBasicMaterial({
@@ -116,8 +118,8 @@ function StepBeacon({ stepId, active }: { stepId: TemizuStepId; active: boolean 
     {rings.map((ring, index) => <mesh key={`temizu-beacon-${stepId}-${index}`} ref={ring} rotation={[-Math.PI / 2, 0, 0]} material={materials[index]}>
       <ringGeometry args={index === 0 ? [0.27, 0.33, 32] : [0.15, 0.19, 24]} />
     </mesh>)}
-    {active && <Html position={target.labelOffset} center distanceFactor={7} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
-      <span className="temizu-3d-label is-active">{target.label}</span>
+    {active && <Html position={target.labelOffset} center distanceFactor={7} style={{ pointerEvents: "none", width: "max-content" }} zIndexRange={[1, 10]}>
+      <span className="temizu-3d-label is-active">{t(target.labelKey)}</span>
     </Html>}
   </group>;
 }

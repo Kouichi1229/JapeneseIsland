@@ -8,6 +8,7 @@ import { Canvas } from "@react-three/fiber";
 import { canvasDpr, canvasGl } from "@/utils/canvasQuality";
 import { SceneResourceCleanup, guardWebGLContext } from "@/utils/threeResources";
 import { usePageHidden } from "@/hooks/usePageVisibility";
+import { useI18n } from "@/i18n";
 import { STAGE_HINTS } from "../matchaGameData";
 import { useIsMobile } from "../matchaEnvironment";
 import { MatchaScene, type MatchaSceneProps } from "./MatchaScene";
@@ -45,7 +46,8 @@ export function MatchaStage3D({
 }: MatchaStage3DProps) {
   const mobile = useIsMobile();
   const pageHidden = usePageHidden();
-  const hint = STAGE_HINTS[sceneProps.step];
+  const { t } = useI18n();
+  const hint = t(STAGE_HINTS[sceneProps.step]);
 
   return <div
     className="craft-stage-3d"

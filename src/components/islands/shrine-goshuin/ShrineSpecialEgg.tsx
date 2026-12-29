@@ -5,6 +5,7 @@ import type { CharacterAppearance } from "@/types";
 import type { ShrineCultureItem } from "@/features/culture/types";
 import { primeShrineRecordings } from "@/utils/soundEffects";
 import ShrineEggScene from "./ShrineEggScene";
+import { useI18n } from "@/i18n";
 
 export interface ShrineSpecialEggProps {
   shrine: ShrineCultureItem;
@@ -38,6 +39,7 @@ export default function ShrineSpecialEgg({
   onOpenShamusho,
   variant = "modal",
 }: ShrineSpecialEggProps) {
+  const { t } = useI18n();
   const egg = shrine.scene.specialEgg;
   // 出雲古禮每次開啟都要從第一拍重新體驗，不沿用已完成存檔的完成狀態。
   const replayFromStart = egg.kind === "four-clap";
@@ -86,7 +88,7 @@ export default function ShrineSpecialEgg({
 
   return <section
     className={`shrine-egg-stage ${variant === "inline" ? "is-inline" : ""}`}
-    aria-label={`${shrine.nameJa}・${egg.nameZh}`}
+    aria-label={`${shrine.nameJa}・${t(egg.nameZh)}`}
     data-egg-variant={variant}
   >
     <header className="shrine-egg-stage-top">
@@ -94,11 +96,11 @@ export default function ShrineSpecialEgg({
         <p className="eyebrow">SPECIAL EGG · 境内の彩り</p>
         <h2 id="shrine-egg-title">
           <span lang="ja" className="font-jp">{egg.nameJa}</span>
-          <small>{egg.nameZh}</small>
+          <small>{t(egg.nameZh)}</small>
         </h2>
-        <p className="shrine-egg-shrine"><span lang="ja" className="font-jp">{shrine.nameJa}</span>・{shrine.locationZh}</p>
+        <p className="shrine-egg-shrine"><span lang="ja" className="font-jp">{shrine.nameJa}</span>・{t(shrine.locationZh)}</p>
       </div>
-      {onClose && <button type="button" className="shrine-egg-stage-close" onClick={onClose} aria-label="關閉彩蛋">×</button>}
+      {onClose && <button type="button" className="shrine-egg-stage-close" onClick={onClose} aria-label={t("關閉彩蛋")}>×</button>}
     </header>
 
     <ShrineEggScene
@@ -123,30 +125,30 @@ export default function ShrineSpecialEgg({
         aria-labelledby="shrine-egg-trivia-title"
         onClick={(event) => event.stopPropagation()}
       >
-        <button type="button" className="shrine-egg-trivia-close" onClick={() => setTriviaOpen(false)} aria-label="收起小知識卡">×</button>
-        <p className="shrine-egg-trivia-label" id="shrine-egg-trivia-title">日語文化小知識</p>
+        <button type="button" className="shrine-egg-trivia-close" onClick={() => setTriviaOpen(false)} aria-label={t("收起小知識卡")}>×</button>
+        <p className="shrine-egg-trivia-label" id="shrine-egg-trivia-title">{t("日語文化小知識")}</p>
         <p className="shrine-egg-trivia-ja" lang="ja">{egg.triviaJa}</p>
-        <p className="shrine-egg-trivia-zh">{egg.triviaZh}</p>
+        <p className="shrine-egg-trivia-zh">{t(egg.triviaZh)}</p>
         <button type="button" className="shrine-primary-button shrine-egg-trivia-done" onClick={() => setTriviaOpen(false)}>
-          看完了
+          {t("看完了")}
         </button>
       </aside>
     </div>}
 
     {finished && !triviaOpen && <button type="button" className="shrine-egg-trivia-pill" onClick={() => setTriviaOpen(true)}>
-      再看一次日語小知識
+      {t("再看一次日語小知識")}
     </button>}
 
     <div className="shrine-egg-stage-bar">
-      <p className="shrine-egg-stage-hint">{finished ? "彩蛋完成！可以前往社務所領取這座神社的御朱印。" : egg.actionLabelZh}</p>
+      <p className="shrine-egg-stage-hint">{finished ? t("彩蛋完成！可以前往社務所領取這座神社的御朱印。") : t(egg.actionLabelZh)}</p>
       <div className="shrine-egg-actions">
         {finished && onOpenShamusho && <button type="button" className="shrine-primary-button" onClick={onOpenShamusho}>
-          前往社務所領御朱印
+          {t("前往社務所領御朱印")}
         </button>}
         {finished && !onOpenShamusho && onClose && <button type="button" className="shrine-primary-button" onClick={onClose}>
-          完成，回到參道
+          {t("完成，回到參道")}
         </button>}
-        {onClose && <button type="button" className="shrine-ghost-button" onClick={onClose}>關閉</button>}
+        {onClose && <button type="button" className="shrine-ghost-button" onClick={onClose}>{t("關閉")}</button>}
       </div>
     </div>
   </section>;

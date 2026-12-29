@@ -25,7 +25,7 @@ import WagashiWorkshop from "./WagashiWorkshop";
  * BGM 沿用既有 BgmManager 的 islands 曲目，音效全部呼叫 soundEffects 的合成音。
  */
 export default function CraftsIslandPage({ island }: { island: Island }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const mobile = useMobileViewport();
   const culture = useCultureProgress();
   const { setScene } = useBgm();
@@ -66,13 +66,13 @@ export default function CraftsIslandPage({ island }: { island: Island }) {
       <h1>{island.name}</h1>
       <p>{island.description}</p>
       <div className="crafts-island-badges">
-        <span className="crafts-disclaimer-badge inline-flex items-center gap-1"><GameIcon name="pencil" size={13} />手作流程為學習示意・實際工法依各流派</span>
-        <span className="crafts-disclaimer-badge is-free inline-flex items-center gap-1"><GameIcon name="gift" size={13} />完成工藝免費解鎖配件</span>
+        <span className="crafts-disclaimer-badge inline-flex items-center gap-1"><GameIcon name="pencil" size={13} />{t("手作流程為學習示意・實際工法依各流派")}</span>
+        <span className="crafts-disclaimer-badge is-free inline-flex items-center gap-1"><GameIcon name="gift" size={13} />{t("完成工藝免費解鎖配件")}</span>
       </div>
       <div className="crafts-island-stats">
-        <span className="inline-flex items-center gap-1"><GameIcon name="scissors" size={13} />已完成工藝 <b>{completedCount}</b> / {CRAFTS.length}</span>
-        <span className="inline-flex items-center gap-1"><GameIcon name="gift" size={13} />已解鎖配件 <b>{unlockedCount}</b> / {CRAFTS.length}</span>
-        <Link href="/?customize=1" className="crafts-wardrobe-link inline-flex items-center gap-1"><GameIcon name="shirt" size={13} />前往換裝台</Link>
+        <span className="inline-flex items-center gap-1"><GameIcon name="scissors" size={13} />{t("已完成工藝")} <b>{completedCount}</b> / {CRAFTS.length}</span>
+        <span className="inline-flex items-center gap-1"><GameIcon name="gift" size={13} />{t("已解鎖配件")} <b>{unlockedCount}</b> / {CRAFTS.length}</span>
+        <Link href="/?customize=1" className="crafts-wardrobe-link inline-flex items-center gap-1"><GameIcon name="shirt" size={13} />{t("前往換裝台")}</Link>
       </div>
     </header>
 
@@ -84,11 +84,11 @@ export default function CraftsIslandPage({ island }: { island: Island }) {
         onSelectCraft={handleSelect}
       />
 
-      {selectedCraft && selectedWorkshop && <section className="craft-selected-panel" aria-label="目前選擇的工坊">
+      {selectedCraft && selectedWorkshop && <section className="craft-selected-panel" aria-label={t("目前選擇的工坊")}>
         <p className="eyebrow">NOW SELECTED</p>
-        <h2>{selectedWorkshop.buildingZh}</h2>
-        <p className="craft-selected-reading"><span lang="ja" className="font-jp">{selectedWorkshop.buildingJa}・{selectedCraft.nameJa}</span>（{selectedCraft.nameZh}）</p>
-        <p className="craft-selected-blurb">{selectedWorkshop.blurbZh}</p>
+        <h2>{t(selectedWorkshop.buildingZh)}</h2>
+        <p className="craft-selected-reading"><span lang="ja" className="font-jp">{selectedWorkshop.buildingJa}・{selectedCraft.nameJa}</span>{locale === "en" ? ` (${t(selectedCraft.nameZh)})` : `（${selectedCraft.nameZh}）`}</p>
+        <p className="craft-selected-blurb">{t(selectedWorkshop.blurbZh)}</p>
 
         <ol className="craft-selected-steps">
           {selectedCraft.steps.map((step, index) => <li key={step}>
@@ -99,20 +99,21 @@ export default function CraftsIslandPage({ island }: { island: Island }) {
 
         <ul className="craft-word-list">
           {selectedCraft.vocabulary.map((word) => <li key={word.ja}>
-            <strong lang="ja" className="font-jp">{word.ja}</strong><small lang="ja" className="font-jp">{word.reading}</small><span>{word.zh}</span>
+            <strong lang="ja" className="font-jp">{word.ja}</strong><small lang="ja" className="font-jp">{word.reading}</small><span>{t(word.zh)}</span>
           </li>)}
         </ul>
 
         <p className={`craft-selected-reward ${culture.isRewardUnlocked(selectedCraft.reward.avatarItemId) ? "is-unlocked" : ""}`}>
-          {culture.isRewardUnlocked(selectedCraft.reward.avatarItemId) ? <><GameIcon name="check" size={12} /> 已解鎖：</> : "完成解鎖："}
-          {selectedCraft.reward.nameZh}（{selectedCraft.reward.slot}）
+          {culture.isRewardUnlocked(selectedCraft.reward.avatarItemId)
+            ? <><GameIcon name="check" size={12} />{` ${t("已解鎖：")} ${t(selectedCraft.reward.nameZh)} (${t(`craft.slot.${selectedCraft.reward.slot}`)})`}</>
+            : `${t("完成解鎖：")} ${t(selectedCraft.reward.nameZh)} (${t(`craft.slot.${selectedCraft.reward.slot}`)})`}
         </p>
 
         <div className="craft-selected-actions">
           <button type="button" className="craft-primary-button" onClick={() => handleOpen(selectedCraft.id)}>
-            <><GameIcon name="pencil" size={13} /> {culture.isCraftCompleted(selectedCraft.id) ? "再玩一次" : "進入工坊"}</>
+            <><GameIcon name="pencil" size={13} /> {culture.isCraftCompleted(selectedCraft.id) ? t("再玩一次") : t("進入工坊")}</>
           </button>
-          <Link href="/?customize=1" className="craft-ghost-button">前往換裝台</Link>
+          <Link href="/?customize=1" className="craft-ghost-button">{t("前往換裝台")}</Link>
         </div>
       </section>}
     </div>
