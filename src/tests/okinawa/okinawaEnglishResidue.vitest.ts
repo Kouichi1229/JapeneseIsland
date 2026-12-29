@@ -214,8 +214,12 @@ describe('沖繩旅行島英文版零中文殘留守門', () => {
           npc, locale: 'en', line, index: 0, total: npc.lines.length, onNext: () => {}, onClose: () => {},
         }));
         const text = decodeEntities(html);
+        // 振り仮名把「漢字(かな)」拆成 ruby，可見的漢字原文需去掉括號讀音後再比對。
+        const visible = text.replace(/<rt>[\s\S]*?<\/rt>/g, '').replace(/<[^>]+>/g, '');
         if (text.includes(line.zh)) failures.push(`${npc.id}: 仍渲染中文翻譯 ${line.zh}`);
-        if (!text.includes(line.jp) || !text.includes(line.en)) failures.push(`${npc.id}: 缺少日文或英文`);
+        if (!visible.includes(line.jp.replace(/\([^)]*\)/g, '')) || !text.includes(line.en)) {
+          failures.push(`${npc.id}: 缺少日文或英文`);
+        }
         failures.push(...markupResidue(html).map((value) => `${npc.id}: ${value}`));
       }
     }

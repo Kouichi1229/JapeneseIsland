@@ -12,6 +12,8 @@ export interface OkinawaInnCopy {
   recoveredLabel: string;
   next: string;
   finish: string;
+  collapse: string;
+  expand: string;
   exitHint: string;
   voiceCredit: string;
   dialogLabel: string;
@@ -31,6 +33,8 @@ const ZH: OkinawaInnCopy = {
   recoveredLabel: '元氣恢復',
   next: '繼續',
   finish: '走出民宿',
+  collapse: '收合劇情卡',
+  expand: '展開民宿劇情',
   exitHint: '點擊屋內拉門，或按「走出民宿」回到島上',
   voiceCredit: '語音：AivisSpeech AI 声優-金苗',
   dialogLabel: '首里古民家住宿劇情',
@@ -50,6 +54,8 @@ const EN: OkinawaInnCopy = {
   recoveredLabel: 'Energy restored',
   next: 'Continue',
   finish: 'Step outside',
+  collapse: 'Collapse story card',
+  expand: 'Open inn story',
   exitHint: 'Click the sliding door inside, or press “Step outside” to return to the island',
   voiceCredit: 'Voice: AivisSpeech AI · Kanae',
   dialogLabel: 'Shuri kominka inn stay story',

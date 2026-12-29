@@ -3046,3 +3046,132 @@
     line-height: 1.4;
   }
 }
+
+/* ── 桌機：Reina 星光卡拉 OK 條縮小、透明，按鈕收成一列 ──
+   打 Call 時再把資訊列收起來，只留當前句＋下一句與按鈕，讓 3D 舞台完整可見。
+   手機橫式（短螢幕橫向）沿用原本的歌詞條。 */
+@media (min-width: 761px) and (min-height: 541px) {
+  .love-karaoke {
+    width: min(760px, calc(100vw - 40px));
+    padding: 8px 14px 9px;
+    border-radius: 16px;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(255, 157, 226, 0.14), transparent 55%),
+      linear-gradient(160deg, rgba(28, 18, 56, 0.6), rgba(46, 26, 74, 0.52));
+    box-shadow: 0 14px 40px rgba(16, 8, 38, 0.4), inset 0 0 30px rgba(169, 120, 255, 0.1);
+    backdrop-filter: blur(16px) saturate(1.15);
+    -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  }
+
+  .love-karaoke-head {
+    gap: 4px 10px;
+    font-size: 10px;
+  }
+
+  .love-karaoke-meter {
+    height: 3px;
+    margin: 5px 0;
+  }
+
+  .love-karaoke-line {
+    font-size: clamp(15px, 2vw, 21px);
+    line-height: 1.35;
+  }
+
+  .love-karaoke-translation {
+    margin-top: 1px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .love-karaoke-next {
+    margin-top: 2px;
+    font-size: 10px;
+  }
+
+  .love-karaoke-actions {
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .love-karaoke-cheer,
+  .love-karaoke-close {
+    flex: 0 0 auto;
+    min-height: 30px;
+    padding: 5px 12px;
+    font-size: 11px;
+  }
+
+  .love-karaoke.is-cheering {
+    width: min(620px, calc(100vw - 40px));
+    padding: 6px 12px 7px;
+  }
+
+  .love-karaoke.is-cheering .love-karaoke-head,
+  .love-karaoke.is-cheering .love-karaoke-meter,
+  .love-karaoke.is-cheering .love-karaoke-translation,
+  .love-karaoke.is-cheering .love-karaoke-offsets {
+    display: none;
+  }
+
+  .love-karaoke.is-cheering .love-karaoke-actions {
+    margin-top: 4px;
+  }
+}
+
+/* ── 桌機：心動劇場選項浮層與底部對話框同寬、共用同一條中心線 ──
+   同時移除上下黑邊讓 3D 場景滿版；立繪改為絕對定位，不再擠壓對話框。
+   手機橫式（短螢幕橫向）維持原本的一屏版面。 */
+@media (min-width: 761px) and (min-height: 541px) {
+  .love-heart-event {
+    --love-heart-panel-w: min(780px, calc(100vw - 96px));
+  }
+
+  /* 場景滿版：不再留上下黑邊。 */
+  .love-heart-letterbox {
+    height: 0;
+  }
+
+  .love-heart-stage {
+    bottom: 0;
+    justify-content: center;
+    padding: 0 clamp(16px, 4vw, 48px) clamp(10px, 2vh, 22px);
+  }
+
+  /* 立繪不再佔用橫向排版空間，所以不會壓縮對話框寬度。 */
+  .love-heart-portrait {
+    position: absolute;
+    left: clamp(8px, 3vw, 40px);
+    bottom: 0;
+    z-index: 0;
+    --love-heart-portrait-h: clamp(220px, 54vh, 500px);
+  }
+
+  .love-heart-script {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    width: var(--love-heart-panel-w);
+    max-width: var(--love-heart-panel-w);
+    max-height: min(30vh, 240px);
+  }
+
+  .love-heart-stage.is-cg-visible .love-heart-script {
+    width: min(940px, var(--love-heart-panel-w));
+  }
+
+  .love-heart-hud,
+  .love-heart-cg-hint {
+    top: 14px;
+  }
+
+  .love-heart-choice-layer {
+    padding: 0 clamp(16px, 4vw, 48px) min(40vh, 340px);
+  }
+
+  .love-heart-options {
+    width: var(--love-heart-panel-w);
+    max-width: 100%;
+  }
+}

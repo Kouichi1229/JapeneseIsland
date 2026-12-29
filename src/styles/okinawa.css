@@ -2198,3 +2198,62 @@
     text-align: center;
   }
 }
+
+/* ── 振り仮名：資料的「漢字(かな)」改以 ruby 標音，畫面不再出現括號 ── */
+.okinawa-furigana rt {
+  font-size: 0.52em;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #8a5a24;
+  opacity: 0.92;
+}
+
+.okinawa-furigana ruby {
+  ruby-position: over;
+}
+
+/* ── 桌機：路人自由對話收成畫面底部 35% 內的半透明毛玻璃小條 ──
+   名字、日文、翻譯與按鈕一屏看完；手機橫式（短螢幕橫向）維持原本版面。 */
+@media (min-width: 761px) and (min-height: 541px) {
+  .okinawa-dialogue-dock {
+    bottom: calc(0.85rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .okinawa-dialogue-card {
+    display: flex;
+    flex-direction: column;
+    width: min(92vw, 760px) !important;
+    max-height: 35dvh !important;
+    overflow: hidden;
+    border-color: rgba(224, 180, 131, 0.72) !important;
+    background: rgba(255, 250, 240, 0.66) !important;
+    box-shadow: 0 18px 48px rgba(60, 32, 14, 0.3) !important;
+    backdrop-filter: blur(18px) saturate(1.25);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  }
+
+  /* 極長的句子只讓內文捲動，名字、翻譯切換與按鈕永遠留在同一屏。 */
+  .okinawa-casual-line {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .okinawa-casual-line,
+  .okinawa-casual-note-toggle {
+    background: rgba(255, 244, 220, 0.62) !important;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .okinawa-casual-jp {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .okinawa-casual-trans {
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+}
