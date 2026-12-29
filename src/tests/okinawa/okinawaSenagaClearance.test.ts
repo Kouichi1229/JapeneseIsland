@@ -6,6 +6,9 @@ import { SENAGA_PROPS } from '@/data/okinawa/worldProps';
 import { SENAGA_CLUSTER_PALMS } from '@/data/okinawa/senagaTerrace';
 import { SENAGA_PLAZA_FOUNTAIN_PALMS } from '@/data/okinawa/senagaPlazaDecor';
 import {
+  SENAGA_COAST_BOARDWALK_ENTRANCE,
+  SENAGA_COAST_BOARDWALK_GATE_BEAM_Y,
+  SENAGA_COAST_BOARDWALK_GATE_CLEARANCE_Y,
   SENAGA_COAST_BOARDWALK_PALMS,
   SENAGA_COAST_BOARDWALK_WIDTH,
 } from '@/data/okinawa/senagaPlazaAvenue';
@@ -20,8 +23,8 @@ const read = (path: string) => stripComments(readFileSync(path, 'utf8'));
 
 /** 座椅淨空：任何花叢都要離椅子 2.2m 以上。 */
 const SEAT_CLEARANCE = 2.2;
-/** 木棧道淨空：板面半寬＋1.2m 之內不得有草叢或植物。 */
-const BOARDWALK_PLANT_CLEARANCE = SENAGA_COAST_BOARDWALK_WIDTH / 2 + 1.2;
+/** 木棧道淨空：板面半寬＋1.8m 之內不得有草叢或植物。 */
+const BOARDWALK_PLANT_CLEARANCE = SENAGA_COAST_BOARDWALK_WIDTH / 2 + 1.8;
 
 const SENAGA_SEATS = OKINAWA_STATIC_BENCH_SPOTS.filter((seat) => seat.zoneId === 'senagajima');
 /** 兩個草地散佈種子（地表與廣場）實際長出來的花草。 */
@@ -67,13 +70,20 @@ describe('瀬長島：椅子上不長花叢', () => {
 });
 
 describe('瀬長島：木棧道板面不長植物', () => {
-  it('所有草叢與植物都退到板面半寬＋1.2m 之外', () => {
+  it('所有草叢與植物都退到板面半寬＋1.8m 之外', () => {
     for (const plant of PLANTS) {
       const distance = distanceToSenagaCoastBoardwalk(plant.x, plant.z);
       assert.ok(
         distance >= BOARDWALK_PLANT_CLEARANCE,
         `${plant.id}（${plant.x.toFixed(2)}, ${plant.z.toFixed(2)}）離木棧道中心線只有 ${distance.toFixed(2)}m`,
       );
+    }
+  });
+
+  it('木棧道中心線 2.6m 內沒有任何紅花灌木、草叢或棕櫚樹', () => {
+    for (const plant of PLANTS) {
+      const distance = distanceToSenagaCoastBoardwalk(plant.x, plant.z);
+      assert.ok(distance >= 2.6, `${plant.id} 離木棧道中心線只有 ${distance.toFixed(2)}m`);
     }
   });
 
@@ -92,5 +102,33 @@ describe('瀬長島：木棧道板面不長植物', () => {
     const meadow = read('src/features/okinawa/engine/okinawaResortMeadow.ts');
     assert.match(meadow, /SENAGA_SEAT_MEADOW_AVOID/);
     assert.match(meadow, /OKINAWA_STATIC_BENCH_SPOTS/);
+  });
+});
+
+describe('瀬長島：海へぬける木道牌樓淨空與入口接縫', () => {
+  it('牌樓橫樑下緣 >= 2.8m，立柱比舊版抬高 0.85m 以上', () => {
+    const entry = SENAGA_COAST_BOARDWALK_ENTRANCE;
+    assert.ok(SENAGA_COAST_BOARDWALK_GATE_CLEARANCE_Y >= 2.8, `橫樑下緣只有 ${SENAGA_COAST_BOARDWALK_GATE_CLEARANCE_Y.toFixed(2)}m`);
+    assert.ok(SENAGA_COAST_BOARDWALK_GATE_BEAM_Y > SENAGA_COAST_BOARDWALK_GATE_CLEARANCE_Y);
+    assert.ok(entry.postHeight >= 2.8, `立柱只有 ${entry.postHeight.toFixed(2)}m`);
+    assert.ok(entry.postHeight - 1.12 >= 0.85, '牌樓沒有比舊版抬高 0.85m');
+    const signBottom = entry.signY - entry.signHeight / 2;
+    assert.ok(signBottom >= SENAGA_COAST_BOARDWALK_GATE_CLEARANCE_Y, '看板下緣侵入通行淨空');
+    assert.ok(signBottom >= 2.8, '看板下緣低於 2.8m，玩家會撞到頭');
+  });
+
+  it('3D 牌樓使用同一份橫樑高度，且不再有白色三角形破面', () => {
+    const zone = read('src/components/islands/okinawa/zones/SenagajimaZone.tsx');
+    assert.match(zone, /SENAGA_COAST_BOARDWALK_GATE_BEAM_Y/);
+    assert.match(zone, /entry\.beamThickness/);
+    assert.equal(/circleGeometry args=\{\[0\.2, 3\]\}/.test(zone), false, '入口還留著白色三角形破面');
+  });
+
+  it('第一片木板近緣貼齊斜坡終點、板面同高，接縫不再有縫隙', () => {
+    const zone = read('src/components/islands/okinawa/zones/SenagajimaZone.tsx');
+    assert.match(zone, /BOARDWALK_PLANK_DEPTH/);
+    assert.match(zone, /entry\.rampLength \+ BOARDWALK_PLANK_DEPTH \/ 2/);
+    assert.match(zone, /entry\.rampEndY - 0\.025/);
+    assert.match(zone, /distance >= SENAGA_COAST_BOARDWALK_ENTRANCE\.rampLength \+ BOARDWALK_PLANK_DEPTH/);
   });
 });

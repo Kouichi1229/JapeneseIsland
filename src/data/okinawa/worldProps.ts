@@ -69,16 +69,18 @@ const SHURI_MINSHUKU_POS = SHURI_MINSHUKU;
 
 /**
  * 壺屋やちむん工坊：首里駅高架軌道後方（月台另一側）的開闊草地。
- * 工坊落在軌道西側、国際通り連棟商家後方的海側草地，正面朝 -z（外海）；
- * 與軌道／月台保留 5～14m 的淨空、離古民家民宿「美ら島の宿」29m，
- * 外框也完全避開每一棟店家的碰撞箱。
+ * 工坊原本貼在首里地圖西側的沙灘邊緣，現在整組往內陸草地移進 4.5m，
+ * 落在沙圈內側的平坦綠草地上；正面朝 -z（外海），
+ * 與軌道／月台保留 5～14m 的淨空、離古民家民宿「美ら島の宿」約 28m。
+ * 建築、登窯、展示架與招牌整體等比放大 1.4 倍，看起來更真實大氣。
  * 舊版擠在民宿左側、壓在民宿牆邊的工坊與立牌已整組搬離。
  */
-const SHURI_TSUBOYA = { x: -11.2, z: -4.3 };
+const SHURI_TSUBOYA = { x: -6.7, z: -4.3 };
 
 /** 窯前やちむん工坊的本地尺度與世界座標；3D 場景與對話 NPC 共用同一份數字。 */
 const YACHIMUN_ROTATION = Math.PI;
-const YACHIMUN_SCALE = 0.8;
+/** 0.8 → 1.12：整體等比放大 1.4 倍。 */
+const YACHIMUN_SCALE = 1.12;
 /** 工坊木地板：踏板厚度與頂面高度（本地尺度，乘上 `YACHIMUN_SCALE` 才是世界高度）。 */
 const YACHIMUN_DECK = { thickness: 0.12, topLocalY: 0.17 } as const;
 function yachimunWorldPoint(localX: number, localZ: number): OkinawaProp2 {

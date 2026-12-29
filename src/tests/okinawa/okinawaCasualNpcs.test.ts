@@ -21,6 +21,10 @@ import {
 } from '@/features/okinawa/engine/okinawaWalkSurface';
 import { nearestOkinawaZone } from '@/features/okinawa/engine/okinawaWorldLayout';
 import {
+  isOkinawaSceneBlocked,
+  sceneMapForZone,
+} from '@/features/okinawa/engine/okinawaSceneMaps';
+import {
   OKINAWA_GRANDMA_CYCLE_SECONDS,
   OKINAWA_GRANDMA_PATROL_PATH,
   OKINAWA_GRANDMA_SPEED,
@@ -115,7 +119,7 @@ describe('PR C：12 位自由對話 NPC 與 60 句旅遊日常', () => {
     for (const npc of OKINAWA_CASUAL_NPCS) {
       const [x, z] = npc.position;
       assert.equal(isOkinawaWalkable(x, z), true, `${npc.id} 不在可走區域`);
-      assert.equal(isOkinawaBlocked(x, z), false, `${npc.id} 卡進碰撞箱`);
+      assert.equal(isOkinawaSceneBlocked(sceneMapForZone(npc.zoneId), x, z), false, `${npc.id} 卡進碰撞箱`);
       assert.ok(okinawaHeightAt(x, z) >= 0, `${npc.id} 高度異常`);
       assert.equal(nearestOkinawaZone(x, z).id, npc.zoneId, `${npc.id} 不在 ${npc.zoneId} 觀光區`);
       for (const obstacle of OKINAWA_NPC_OBSTACLES) {

@@ -27,7 +27,6 @@ import { SHURI_YACHIMUN_WORKSHOP } from '@/data/okinawa/worldProps';
 import { SHURI_STREET_CASUAL_NPCS } from '@/data/okinawa/travelCasualChats/zoneShuri';
 import { okinawaInnAct } from '@/data/okinawa/shuriInnStay';
 import {
-  isOkinawaBlocked,
   isOkinawaWalkable,
   okinawaHeightAt,
 } from '@/features/okinawa/engine/okinawaWalkSurface';
@@ -157,7 +156,7 @@ describe('沖繩美術與獲得動畫修正包', () => {
     }
     assert.match(source, /<YachimunWorkshop \/>/);
     const master = SHURI_STREET_CASUAL_NPCS.find((npc) => npc.id === 'tsuboya-potter')!;
-    assert.equal(isOkinawaBlocked(master.position[0], master.position[1]), false);
+    assert.equal(isOkinawaSceneBlocked('shuri-oldtown', master.position[0], master.position[1]), false);
     assert.ok(okinawaHeightAt(master.position[0], master.position[1]) >= 0);
   });
 

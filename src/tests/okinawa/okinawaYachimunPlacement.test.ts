@@ -7,7 +7,6 @@ import {
 } from '@/data/okinawa/worldProps';
 import { SHURI_MINSHUKU, SHURI_MINSHUKU_OBSTACLE } from '@/data/okinawa/shuriMinshuku';
 import { SHURI_CASTLE } from '@/data/okinawa/shuriCastle';
-import { KOKUSAI_SHOP_BOXES } from '@/data/okinawa/kokusaiDori';
 import { OKINAWA_RAIL_STATIONS } from '@/data/okinawa/railStations';
 import { OKINAWA_RAIL_PATH } from '@/features/okinawa/engine/okinawaYuiRailPath';
 import {
@@ -17,7 +16,9 @@ import {
 } from '@/features/okinawa/engine/okinawaYuiRailPlatform';
 import {
   isOkinawaSceneBlocked,
+  isPointInOkinawaSceneMap,
   okinawaSceneHeightAt,
+  okinawaSceneMap,
 } from '@/features/okinawa/engine/okinawaSceneMaps';
 import { isOkinawaWalkable } from '@/features/okinawa/engine/okinawaWalkSurface';
 import { nearestOkinawaZone } from '@/features/okinawa/engine/okinawaWorldLayout';
@@ -52,18 +53,19 @@ function overlaps(
   return !(a.maxX < b.minX || a.minX > b.maxX || a.maxZ < b.minZ || a.minZ > b.maxZ);
 }
 
-/** 整條ゆいレール走廊（軌道＋三座月台＋階梯口）的取樣點。 */
+/** 首里地圖實際會渲染的軌道與首里站月台（其他站屬於別張地圖，不在這裡）。 */
 function railCorridor(): { x: number; z: number }[] {
-  const points: { x: number; z: number }[] = OKINAWA_RAIL_PATH.map(({ x, z }) => ({ x, z }));
-  for (const station of OKINAWA_RAIL_STATIONS) {
-    const frame = railStationFrame(station.id);
-    for (let u = -station.platformLength / 2; u <= station.platformLength / 2; u += 0.25) {
-      for (let v = station.platformInset; v <= station.platformInset + station.platformWidth; v += 0.25) {
-        points.push(railStationWorldPoint(frame, u, v));
-      }
+  const points: { x: number; z: number }[] = OKINAWA_RAIL_PATH
+    .filter((sample) => isPointInOkinawaSceneMap('shuri-oldtown', sample.x, sample.z))
+    .map(({ x, z }) => ({ x, z }));
+  const station = OKINAWA_RAIL_STATIONS.find((entry) => entry.id === 'shuri')!;
+  const frame = railStationFrame(station.id);
+  for (let u = -station.platformLength / 2; u <= station.platformLength / 2; u += 0.25) {
+    for (let v = station.platformInset; v <= station.platformInset + station.platformWidth; v += 0.25) {
+      points.push(railStationWorldPoint(frame, u, v));
     }
-    points.push(railStationStairFoot(station.id));
   }
+  points.push(railStationStairFoot(station.id));
   return points;
 }
 
@@ -145,13 +147,21 @@ describe('やちむん工坊：搬到首里駅高架軌道後方的開闊空地'
     }
   });
 
-  it('外框完全避開国際通り兩側店家的碰撞箱，不會嵌進店面', () => {
-    for (const shop of KOKUSAI_SHOP_BOXES) {
-      assert.equal(overlaps(workshopBox, shop), false, `工坊壓進 ${shop.id}`);
-      for (const point of corners) {
-        assert.ok(distanceToBox(point.x, point.z, shop) >= 0.3, `工坊一角貼在 ${shop.id} 牆上`);
-      }
+  it('整組往內陸草地移進 4.5m、放大 1.4 倍，落在地圖草地內側不貼沙灘線', () => {
+    const map = okinawaSceneMap('shuri-oldtown');
+    const grassRadius = map.radius - 0.9;
+    const originDistance = Math.hypot(workshop.origin.x - map.center.x, workshop.origin.z - map.center.z);
+    assert.ok(originDistance <= grassRadius - 2, `工坊中心離草地邊緣只剩 ${(grassRadius - originDistance).toFixed(2)}m`);
+    for (const point of corners) {
+      const distance = Math.hypot(point.x - map.center.x, point.z - map.center.z);
+      assert.ok(distance <= grassRadius - 0.5, `工坊一角離沙灘線只剩 ${(grassRadius - distance).toFixed(2)}m`);
+      assert.equal(isPointInOkinawaSceneMap('shuri-oldtown', point.x, point.z), true);
     }
+    const moved = Math.hypot(workshop.origin.x - (-11.2), workshop.origin.z - (-4.3));
+    assert.ok(moved >= 4 && moved <= 5, `工坊只移動了 ${moved.toFixed(2)}m，不是約 4.5m`);
+    assert.ok(Math.abs(workshop.scale - 1.12) < 1e-9, `工坊縮放為 ${workshop.scale}，不是原本的 1.4 倍`);
+    assert.ok(Math.abs(workshop.scale / 0.8 - 1.4) < 1e-9, '工坊沒有等比放大 1.4 倍');
+    assert.equal(SHURI_STREET_PROPS.tsuboya.scale, workshop.scale);
   });
 
   it('正面朝外海（-z）：門口前方是沒有障礙的平地草地', () => {

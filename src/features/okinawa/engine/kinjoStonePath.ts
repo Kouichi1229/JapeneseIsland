@@ -175,19 +175,25 @@ export function kinjoStonePathWalls(): KinjoStonePathWall[] {
   return result;
 }
 
-/** 兩座和風石燈籠：立在石垣外側，沿步道 1/3 與 2/3 處點綴。 */
+/**
+ * 和風石燈籠：立在石垣外側，沿每一段步道的 1/3 與 2/3 處點綴。
+ * L 型的兩段各自配置兩座，轉角處自然留出一塊小空地。
+ */
 export function kinjoStonePathLanterns(): KinjoStonePathLantern[] {
   const { lanterns, walls, width } = KINJO_STONE_PATH;
   const offset = width / 2 + walls.gap + walls.width + lanterns.offset;
-  const run = KINJO_STONE_PATH.runs[0];
-  const from = run[0];
-  const to = run[run.length - 1];
-  const { length } = runFrame(from, to);
-  return lanterns.stations.map((station, index) => {
-    const side = lanterns.sides[index % lanterns.sides.length];
-    const point = acrossPoint(from, to, station * length, side * offset);
-    return { x: point.x, z: point.z, side };
+  const result: KinjoStonePathLantern[] = [];
+  KINJO_STONE_PATH.runs.forEach((run, runIndex) => {
+    const from = run[0];
+    const to = run[run.length - 1];
+    const { length } = runFrame(from, to);
+    lanterns.stations.forEach((station, index) => {
+      const side = lanterns.sides[(index + runIndex) % lanterns.sides.length];
+      const point = acrossPoint(from, to, station * length, side * offset);
+      result.push({ x: point.x, z: point.z, side });
+    });
   });
+  return result;
 }
 
 export const KINJO_STONE_PATH_WALLS: readonly KinjoStonePathWall[] = kinjoStonePathWalls();

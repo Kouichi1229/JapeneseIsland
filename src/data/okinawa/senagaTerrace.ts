@@ -148,7 +148,8 @@ export const SENAGA_CLUSTER_PALMS: readonly { x: number; z: number; scale: numbe
   { x: -10.6, z: 12.4, scale: 0.98 },
   { x: -17.2, z: 6.2, scale: 0.92 },
   { x: -10.8, z: 3.4, scale: 0.9 },
-  { x: -17.4, z: -0.8, scale: 1.0 },
+  /** 原本貼在木棧道入口旁（離中心線 2.06m），往沙灘外側退 2.8m 清空板面。 */
+  { x: -20.2, z: -0.6, scale: 1.0 },
   { x: -10.6, z: -1.2, scale: 0.94 },
 ];
 
