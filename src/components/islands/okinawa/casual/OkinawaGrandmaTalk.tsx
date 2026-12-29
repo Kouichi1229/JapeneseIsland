@@ -1,37 +1,22 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect } from 'react';
 import {
-  OKINAWA_GRANDMA_ENCOUNTER,
+  OKINAWA_GRANDMA_CG_SCRIPT,
   type OkinawaCasualNpc,
-  type OkinawaCasualScriptLine,
 } from '../../../../data/okinawa/travelCasualChats';
 import type { ActiveLocale } from '../../../../i18n/types';
+import { useOkinawaGrandmaCg } from '../../../../features/okinawa/hooks/useOkinawaGrandmaCg';
+import OkinawaGrandmaCgPanel from './OkinawaGrandmaCgPanel';
 import { getOkinawaCasualCopy } from './okinawaCasualCopy';
-import {
-  AchievementMedalIcon,
-  CasualCloseIcon,
-  CasualSparkIcon,
-  GrandmaCaneIcon,
-  PhoneGlowIcon,
-} from './okinawaCasualIcons';
+import { CasualCloseIcon, PhoneGlowIcon } from './okinawaCasualIcons';
 
-type GrandmaStage = 'question' | 'helped' | 'declined';
-
-function ScriptLine({ line, locale, tone = 'normal' }: {
-  line: OkinawaCasualScriptLine;
-  locale: ActiveLocale;
-  tone?: 'normal' | 'choice';
-}) {
-  return <div className={tone === 'choice'
-    ? 'rounded-xl border border-[#e6cba0] bg-[#fffdf6] px-3 py-2 text-left'
-    : 'rounded-2xl border border-[#f0d3a6] bg-[#fff4dc] px-3.5 py-3 text-left'}>
-    <p className="font-jp text-[14px] font-black leading-relaxed text-[#3d2b1f]" lang="ja">{line.jp}</p>
-    <p className="mt-1.5 text-[12px] leading-relaxed text-[#5b4430]">{locale === 'en' ? line.en : line.zh}</p>
-  </div>;
-}
-
-/** 慢步老奶奶的《ポカポカGO》互動劇情：困惑提問 → 雙選項 → 溫馨結尾與隱藏成就。 */
+/**
+ * 慢步老奶奶的《ポカポカGO》彩蛋：全屏 CG ＋ 底部 40dvh 對話框。
+ *
+ * 台詞逐句推進，每一句都在點擊事件中同步播放對應 MP3；
+ * 選「溫柔教她」播放 help-ending 並解鎖成就，選「禮貌婉拒」播放 decline-reply。
+ */
 export default function OkinawaGrandmaTalk({
   npc,
   locale,
@@ -45,86 +30,73 @@ export default function OkinawaGrandmaTalk({
   onClose: () => void;
 }) {
   const copy = getOkinawaCasualCopy(locale);
-  const encounter = OKINAWA_GRANDMA_ENCOUNTER;
-  const [stage, setStage] = useState<GrandmaStage>('question');
+  const script = OKINAWA_GRANDMA_CG_SCRIPT;
+  const cg = useOkinawaGrandmaCg(script);
 
-  const chooseHelp = () => {
-    onHelp();
-    setStage('helped');
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      cg.close();
+      onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [cg, onClose]);
+
+  // 全屏 CG 開啟時鎖住背景頁面，手機橫式不會因為外層內容而多出一條捲軸。
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous; };
+  }, []);
+
+  const close = () => {
+    cg.close();
+    onClose();
   };
 
-  return <div className="okinawa-dialogue-dock" role="presentation">
-    <div
-      className="okinawa-dialogue-card rounded-[26px] border-[3px] border-[#e0b483] bg-[#fffaf0] p-4 shadow-[0_22px_60px_rgba(60,32,14,0.4)]"
-      role="dialog"
-      aria-label={`${npc.nameJa} ${locale === 'en' ? npc.nameEn : npc.nameZh}`}
-    >
-      <header className="flex items-start gap-2.5">
-        <span className="grid h-10 w-10 flex-none place-items-center rounded-full border-2 border-[#f0c98f] bg-[#fff3d6] text-[#a35a24]">
-          <GrandmaCaneIcon size={20} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="font-jp text-[13px] font-black leading-tight text-[#3d2b1f]" lang="ja">{npc.nameJa}</p>
-          <p className="mt-0.5 text-[11px] font-bold text-[#7a5a3a]">{copy.grandmaHint}</p>
-        </div>
-        <button type="button" onClick={onClose} className="okinawa-icon-btn" aria-label={copy.close}>
-          <CasualCloseIcon size={14} />
-        </button>
-      </header>
+  const choose = (choice: 'help' | 'decline') => {
+    if (choice === 'help') onHelp();
+    cg.choose(choice);
+  };
 
-      {stage === 'question' && <>
-        <div className="mt-3 flex items-center gap-1.5 text-[11px] font-black text-[#b06a1f]">
-          <CasualSparkIcon size={12} /> <span>{copy.grandmaQuestion}</span>
-        </div>
-        <div className="mt-2"><ScriptLine line={encounter.question} locale={locale} /></div>
+  return <div
+    className="okinawa-grandma-cg"
+    role="dialog"
+    aria-modal="true"
+    aria-label={`${npc.nameJa} ${locale === 'en' ? npc.nameEn : npc.nameZh}`}
+  >
+    <img
+      className="okinawa-grandma-cg-photo"
+      src={script.imageSrc}
+      alt=""
+      draggable={false}
+    />
+    <div className="okinawa-grandma-cg-shade" aria-hidden="true" />
 
-        <div className="mt-3 space-y-2">
-          <button type="button" onClick={chooseHelp} className="flex w-full items-start gap-2 rounded-xl border-2 border-[#e5a35a] bg-[#fff7e6] px-3 py-2 text-left transition hover:bg-[#ffefd3]">
-            <span className="mt-0.5 flex-none text-[#d9532f]"><PhoneGlowIcon size={16} /></span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[11px] font-black text-[#a34a22]">{copy.helpChoice}</span>
-              <span className="font-jp mt-0.5 block text-[11px] leading-snug text-[#5b4430]" lang="ja">{encounter.choices.help.jp}</span>
-            </span>
-          </button>
-          <button type="button" onClick={() => setStage('declined')} className="flex w-full items-start gap-2 rounded-xl border border-[#d9c3a2] bg-[#fffdf6] px-3 py-2 text-left transition hover:bg-[#f7ecd9]">
-            <span className="min-w-0 flex-1">
-              <span className="block text-[11px] font-black text-[#7a5a3a]">{copy.declineChoice}</span>
-              <span className="font-jp mt-0.5 block text-[11px] leading-snug text-[#5b4430]" lang="ja">{encounter.choices.decline.jp}</span>
-            </span>
-          </button>
-        </div>
-      </>}
-
-      {stage === 'helped' && <>
-        <div className="mt-3"><ScriptLine line={encounter.helpEnding} locale={locale} /></div>
-        <div className="mt-3 rounded-2xl border-2 border-[#e7b859] bg-[linear-gradient(135deg,#fff4cf,#ffe6a3)] px-3.5 py-3">
-          <div className="flex items-center gap-2 text-[#8a5a12]">
-            <AchievementMedalIcon size={22} />
-            <div>
-              <p className="text-[10px] font-black tracking-[0.12em]">{copy.achievementUnlocked}</p>
-              <p className="text-[15px] font-black leading-tight text-[#6b4208]">
-                {locale === 'en' ? encounter.achievement.nameEn : encounter.achievement.nameZh}
-              </p>
-              <p className="font-jp text-[10px] font-bold text-[#8a6a2a]" lang="ja">{encounter.achievement.nameJa}</p>
-            </div>
-          </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-[#6b5236]">
-            {locale === 'en' ? encounter.achievement.descriptionEn : encounter.achievement.descriptionZh}
-          </p>
-          <p className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#fffaf0] px-2.5 py-1 text-[10px] font-black text-[#8a5a12]">
-            <CasualSparkIcon size={11} /> {copy.reward}{locale === 'en' ? ': ' : '：'}{locale === 'en' ? encounter.achievement.rewardEn : encounter.achievement.rewardZh}
-          </p>
-        </div>
-        <button type="button" onClick={onClose} className="okinawa-primary mt-3 w-full">{copy.close}</button>
-      </>}
-
-      {stage === 'declined' && <>
-        <div className="mt-3"><ScriptLine line={encounter.declineReply} locale={locale} /></div>
-        <div className="mt-3 flex gap-2">
-          <button type="button" onClick={() => setStage('question')} className="okinawa-primary flex-1">{copy.retry}</button>
-          <button type="button" onClick={onClose} className="okinawa-chip">{copy.close}</button>
-        </div>
-      </>}
+    <div className="okinawa-grandma-cg-top">
+      <p className="okinawa-grandma-cg-plate">
+        <PhoneGlowIcon size={13} />
+        <span>{copy.cgTitle}</span>
+      </p>
+      <button type="button" className="okinawa-grandma-cg-close" onClick={close} aria-label={copy.close}>
+        <CasualCloseIcon size={15} />
+      </button>
     </div>
+
+    <OkinawaGrandmaCgPanel
+      npc={npc}
+      locale={locale}
+      copy={copy}
+      state={cg.state}
+      beat={cg.beat}
+      progress={cg.progress}
+      script={script}
+      onStart={cg.start}
+      onAdvance={cg.advance}
+      onChoose={choose}
+      onRestart={cg.restart}
+      onClose={close}
+    />
   </div>;
 }

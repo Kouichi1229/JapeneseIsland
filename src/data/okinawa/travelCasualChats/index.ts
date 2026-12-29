@@ -8,6 +8,18 @@ import { TAKETOMI_BEACH_CASUAL_NPCS } from './zoneTaketomi';
 
 export * from './types';
 export { OKINAWA_GRANDMA_ENCOUNTER, type OkinawaGrandmaChoice, type OkinawaCasualScriptLine } from './grandmaEncounter';
+export {
+  OKINAWA_GRANDMA_CG_AUDIO_DIR,
+  OKINAWA_GRANDMA_CG_IMAGE,
+  OKINAWA_GRANDMA_CG_SCRIPT,
+  OKINAWA_GRANDMA_CG_VOICE_IDS,
+  okinawaGrandmaCgAudioSrc,
+  okinawaGrandmaCgVoiceTable,
+  type OkinawaGrandmaCgBeat,
+  type OkinawaGrandmaCgScript,
+  type OkinawaGrandmaCgSpeaker,
+  type OkinawaGrandmaCgVoiceId,
+} from './grandmaCgScript';
 
 /** 12 位自由對話 NPC，依五大觀光區順序排列（共 60 句輪替日常對話）。 */
 export const OKINAWA_CASUAL_NPCS: OkinawaCasualNpc[] = [

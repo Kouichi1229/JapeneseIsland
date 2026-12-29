@@ -76,16 +76,23 @@ describe('沖繩分區地圖切換與操作手感分層守則', () => {
     assert.ok(/pointerdown/.test(controls) && /DRAG_THRESHOLD_PX/.test(controls), '短點擊與拖曳必須區分');
   });
 
-  it('NPC 對話框固定在畫面底部，相機對焦人物中上方', () => {
-    for (const path of [
-      'src/components/islands/okinawa/casual/OkinawaCasualChatCard.tsx',
-      'src/components/islands/okinawa/casual/OkinawaGrandmaTalk.tsx',
-    ]) {
-      const code = stripComments(readFileSync(join(ROOT, path), 'utf8'));
-      assert.ok(/okinawa-dialogue-dock/.test(code), `${path} 必須把對話框釘在畫面底部`);
-    }
+  it('NPC 對話框固定在畫面底部，老奶奶彩蛋改為全屏 CG，相機對焦人物中上方', () => {
+    const card = stripComments(readFileSync(
+      join(ROOT, 'src/components/islands/okinawa/casual/OkinawaCasualChatCard.tsx'), 'utf8',
+    ));
+    assert.ok(/okinawa-dialogue-dock/.test(card), '一般 NPC 對話卡必須釘在畫面底部');
+    const grandma = stripComments(readFileSync(
+      join(ROOT, 'src/components/islands/okinawa/casual/OkinawaGrandmaTalk.tsx'), 'utf8',
+    ));
+    assert.ok(/okinawa-grandma-cg/.test(grandma), '老奶奶彩蛋必須是全屏 CG');
+    assert.ok(/OkinawaGrandmaCgPanel/.test(grandma), 'CG 對話框必須放在底部面板');
+    const panel = stripComments(readFileSync(
+      join(ROOT, 'src/components/islands/okinawa/casual/OkinawaGrandmaCgPanel.tsx'), 'utf8',
+    ));
+    assert.ok(/okinawa-grandma-cg-panel/.test(panel), '底部面板必須使用 CG 對話框樣式');
     const css = stripComments(readFileSync(join(ROOT, 'src/styles/okinawa.css'), 'utf8'));
     assert.ok(/\.okinawa-dialogue-dock/.test(css) && /bottom:/.test(css));
+    assert.ok(/\.okinawa-grandma-cg-panel/.test(css) && /max-height:\s*40dvh/.test(css));
     const focus = stripComments(readFileSync(join(ROOT, 'src/features/okinawa/engine/okinawaDialogueFocus.ts'), 'utf8'));
     assert.ok(/okinawaDialogueCameraPose/.test(focus) && /lookY: groundY - 0\.45/.test(focus), '對話鏡頭必須對焦人物中上方');
   });

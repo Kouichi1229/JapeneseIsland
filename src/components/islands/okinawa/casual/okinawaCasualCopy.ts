@@ -22,6 +22,18 @@ export interface OkinawaCasualCopy {
   locked: string;
   grandmaOngoing: string;
   grandmaHint: string;
+  cgTitle: string;
+  cgStart: string;
+  cgStartHint: string;
+  cgNext: string;
+  cgChoosePrompt: string;
+  cgChooseHint: string;
+  cgTraveler: string;
+  cgLineCounter: (index: number, total: number) => string;
+  cgRestart: string;
+  cgFinish: string;
+  cgDeclineNote: string;
+  cgAchievementNote: string;
 }
 
 const ZH: OkinawaCasualCopy = {
@@ -44,8 +56,20 @@ const ZH: OkinawaCasualCopy = {
   retry: '再試一次',
   unlocked: '已解鎖',
   locked: '尚未解鎖',
-  grandmaOngoing: '老奶奶開心地炫耀今天抓到的新精靈',
+  grandmaOngoing: '老奶奶開心地炫耀今天抓到的新夥伴',
   grandmaHint: '慢步老奶奶正低頭滑著《ポカポカGO》',
+  cgTitle: '慢步老奶奶與ポカポカGO',
+  cgStart: '開始對話',
+  cgStartHint: '點一下開始，台詞會一句一句播放日文語音。',
+  cgNext: '下一句',
+  cgChoosePrompt: '老奶奶期待地看著你，桌上的甜甜圈還冒著熱氣。',
+  cgChooseHint: '選一個回應',
+  cgTraveler: '旅人',
+  cgLineCounter: (index, total) => `第 ${index} / ${total} 句`,
+  cgRestart: '再聊一次',
+  cgFinish: '完成',
+  cgDeclineNote: '老奶奶笑著揮手，把甜甜圈留在桌上。',
+  cgAchievementNote: '你停下腳步教會了她，也收下了這份溫柔的謝禮。',
 };
 
 const EN: OkinawaCasualCopy = {
@@ -70,6 +94,18 @@ const EN: OkinawaCasualCopy = {
   locked: 'Locked',
   grandmaOngoing: 'Grandma happily shows off the new creature she caught today',
   grandmaHint: 'The grandma is looking down at her Pokapoka GO',
+  cgTitle: 'The Slow Grandma & Pokapoka GO',
+  cgStart: 'Start the scene',
+  cgStartHint: 'Tap to begin. Each line plays its Japanese voice.',
+  cgNext: 'Next line',
+  cgChoosePrompt: 'Grandma looks at you hopefully. The donut on the table is still warm.',
+  cgChooseHint: 'Choose your reply',
+  cgTraveler: 'Traveler',
+  cgLineCounter: (index, total) => `Line ${index} / ${total}`,
+  cgRestart: 'Talk again',
+  cgFinish: 'Finish',
+  cgDeclineNote: 'Grandma smiles and waves, leaving the donut on the table.',
+  cgAchievementNote: 'You stopped to teach her, and accepted this gentle thank-you gift.',
 };
 
 export function getOkinawaCasualCopy(locale: ActiveLocale): OkinawaCasualCopy {
