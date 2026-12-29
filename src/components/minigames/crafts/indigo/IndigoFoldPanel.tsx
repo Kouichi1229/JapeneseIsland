@@ -13,6 +13,7 @@ import {
 } from "./indigoGameData";
 import { StagePlaceholder } from "./IndigoStagePlaceholder";
 import { IndigoStage3D } from "./three/IndigoStage3D";
+import { useI18n } from "@/i18n";
 
 export interface IndigoFoldPanelProps {
   glStatus: IndigoGlStatus;
@@ -33,8 +34,9 @@ export function IndigoFoldPanel({
   onChooseFold,
   onCanvasError,
 }: IndigoFoldPanelProps) {
+  const { t } = useI18n();
   return <div className="craft-step-panel">
-      <p className="craft-step-copy">先選一種摺法。摺法決定花紋的對稱方式，之後展開就會看到結果。<span className="craft-ja">布を折ります。</span></p>
+      <p className="craft-step-copy">{t("先選一種摺法。摺法決定花紋的對稱方式，之後展開就會看到結果。")}<span className="craft-ja">布を折ります。</span></p>
       {glStatus === "checking"
         ? <div className="craft-stage"><StagePlaceholder label={STAGE_PREPARING_LABEL} /></div>
         : use3d && <div className="craft-stage craft-stage-preview">
@@ -71,7 +73,7 @@ export function IndigoFoldPanel({
           </button>)}
         </div>
       </div>
-      {use3d && <p className="craft-note">{FOLD_NOTE}</p>}
+      {use3d && <p className="craft-note">{t(FOLD_NOTE)}</p>}
     </div>;
 }
 

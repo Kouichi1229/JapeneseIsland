@@ -81,6 +81,13 @@ describe('日常聊天不重複輪播', () => {
     assert.equal(again?.id, first!.id);
   });
 
+  it('每次進場從未看過的話題隨機抽，不再固定照資料順序', () => {
+    const first = pickLoveDailyChat('haru', 1, [], () => 0);
+    const last = pickLoveDailyChat('haru', 1, [], () => 0.99);
+    assert.ok(first && last);
+    assert.notEqual(first!.id, last!.id);
+  });
+
   it('升上 Lv.2 後會優先體驗尚未看過的 Lv.2 話題', () => {
     const seen = loveDailyChatsFor('momo', 1).map((chat) => chat.id);
     const next = pickLoveDailyChat('momo', 2, seen);

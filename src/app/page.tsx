@@ -1171,7 +1171,7 @@ export default function Home() {
       </Canvas>
       <SceneLoadingOverlay key={walkIsland.id} label="島嶼風景載入中…" hint="正在生成地形、景點與冒險者" ready={walkSceneReady} />
       <div className="walk-hud">
-        <p className="eyebrow inline-flex items-center gap-1"><GameIcon name="hiker" size={14} /> {t('登島觀光漫遊')} · <GameIcon name={seasonIcon[walkIsland.season]} size={13} /> {walkIsland.landmarkName}</p>
+        <p className="eyebrow inline-flex items-center gap-1"><GameIcon name="hiker" size={14} /> {locale === 'en' ? null : `${t('登島觀光漫遊')} · `}<GameIcon name={seasonIcon[walkIsland.season]} size={13} /> {walkIsland.landmarkName}</p>
         <h2>{walkIsland.prefecture}｜{walkIsland.name}</h2>
         <p className="walk-progress"><GameIcon name="pin" size={14} /> {t('景點打卡')} <b>{walkVisitedCount}</b> / {walkIsland.spots.length} · {t('完成度')} {completionByIsland[walkIsland.id] ?? 0}%</p>
         <div className="walk-progress-bar"><i style={{ width: `${Math.round((walkVisitedCount / walkIsland.spots.length) * 100)}%` }} /></div>

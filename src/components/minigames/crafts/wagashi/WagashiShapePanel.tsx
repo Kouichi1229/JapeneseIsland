@@ -20,6 +20,7 @@ import {
 import { WagashiCanvas, type CanvasHandlers } from "./WagashiCanvas";
 import { StagePlaceholder } from "./WagashiStagePlaceholder";
 import { WagashiStage3D } from "./three/WagashiStage3D";
+import { useI18n } from "@/i18n";
 
 export interface WagashiShapePanelProps {
   season: WagashiSeason;
@@ -56,9 +57,10 @@ export function WagashiShapePanel({
   onPointerUp,
   onCanvasError,
 }: WagashiShapePanelProps) {
+  const { t } = useI18n();
   return <div className="craft-step-panel">
       <p className="craft-step-copy">
-        按住麵團繞著中心畫圈揉捏：累計繞行角度，不規則的麵團就會漸漸收斂成飽滿的圓球。
+        {t("按住麵團繞著中心畫圈揉捏：累計繞行角度，不規則的麵團就會漸漸收斂成飽滿的圓球。")}
         <span className="craft-ja">生地を丸めます。</span>
       </p>
       <div className="craft-stage">
@@ -94,7 +96,7 @@ export function WagashiShapePanel({
         <div className="matcha-progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(kneadProgress * 100)}>
           <span style={{ width: `${kneadProgress * 100}%` }} />
         </div>
-        <p className="matcha-progress-label">揉捏 {Math.round(kneadProgress * 100)}%（目標繞行 {WAGASHI_KNEAD_TURNS} 圈）</p>
+        <p className="matcha-progress-label">{t("揉捏 {percent}%（目標繞行 {turns} 圈）", { percent: Math.round(kneadProgress * 100), turns: WAGASHI_KNEAD_TURNS })}</p>
       </div>
     </div>;
 }

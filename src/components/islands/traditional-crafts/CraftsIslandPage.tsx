@@ -11,6 +11,7 @@ import { CRAFT_BY_ID, CRAFTS } from "@/data/culture/crafts";
 import { getCraftWorkshop } from "@/data/culture/craftWorkshops";
 import type { CraftId } from "@/features/culture/types";
 import { playIslandTap, playUiClick } from "@/utils/soundEffects";
+import { useI18n } from "@/i18n";
 import CraftsIslandScene from "./CraftsIslandScene";
 import CraftWorkshopSelector from "./CraftWorkshopSelector";
 import MatchaWorkshop from "./MatchaWorkshop";
@@ -24,6 +25,7 @@ import WagashiWorkshop from "./WagashiWorkshop";
  * BGM 沿用既有 BgmManager 的 islands 曲目，音效全部呼叫 soundEffects 的合成音。
  */
 export default function CraftsIslandPage({ island }: { island: Island }) {
+  const { t } = useI18n();
   const mobile = useMobileViewport();
   const culture = useCultureProgress();
   const { setScene } = useBgm();
@@ -126,8 +128,7 @@ export default function CraftsIslandPage({ island }: { island: Island }) {
     />
 
     <p className="crafts-flow-hint">
-      竹林茶室：篩抹茶粉 → 按住注熱水 → 手指快速刷茶（速度＋方向折返）；木造染坊：摺布 → 拖曳綁橡皮筋 → 按住拖入染缸控時浸染；
-      町家菓子屋：選四季 → 畫圈揉捏 → 三角棒壓紋 → 點綴金箔。手機直向觸控可直接操作，互動區不會帶動頁面捲動。
+      {t("竹林茶室：篩抹茶粉 → 按住注熱水 → 手指快速刷茶（速度＋方向折返）；木造染坊：摺布 → 拖曳綁橡皮筋 → 按住拖入染缸控時浸染；町家菓子屋：選四季 → 畫圈揉捏 → 三角棒壓紋 → 點綴金箔。手機直向觸控可直接操作，互動區不會帶動頁面捲動。")}
     </p>
 
     {activeCraft && activeCraft.id === "matcha" && <MatchaWorkshop

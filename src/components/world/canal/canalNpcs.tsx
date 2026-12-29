@@ -20,6 +20,16 @@ import {
 } from '../CanalYataiArt';
 import type { YataiStall } from './canalYatai';
 import { WALK_Y } from './canalSceneConfig';
+import { useI18n } from '../../../i18n';
+
+const YATAI_NAME_EN: Record<string, string> = {
+  dango: 'Dango', takoyaki: 'Takoyaki', apple: 'Candy apple', yakisoba: 'Yakisoba',
+};
+
+const YATAI_TASTE_EN: Record<string, string> = {
+  dango: 'Taste the three-color dango', takoyaki: 'Taste the takoyaki',
+  apple: 'Taste the candy apple', yakisoba: 'Taste the teppan yakisoba',
+};
 
 export type Roamer = {
   x: number;
@@ -69,8 +79,11 @@ export function Yatai({ stall, theme, active, onBuy, showLabel }: {
   onBuy: () => void;
   showLabel: boolean;
 }) {
+  const { locale } = useI18n();
   const night = theme === 'night';
   const { x, z, side, color } = stall;
+  const stallName = locale === 'en' ? (YATAI_NAME_EN[stall.id] ?? stall.name) : stall.name;
+  const tasteLabel = locale === 'en' ? (YATAI_TASTE_EN[stall.id] ?? YATAI_FOOD_INFO[stall.id].tasteLabel) : YATAI_FOOD_INFO[stall.id].tasteLabel;
   return <group position={[x, WALK_Y, z]} rotation={[0, side > 0 ? -Math.PI / 2 : Math.PI / 2, 0]}>
     <mesh position={[0, 0.55, 0]} castShadow>
       <boxGeometry args={[2.4, 1.1, 1.0]} />
@@ -109,14 +122,14 @@ export function Yatai({ stall, theme, active, onBuy, showLabel }: {
     <group position={[0, 0, -0.76]} scale={0.92}>
       <CharacterModel appearance={YATAI_SHOPKEEPER_APPEARANCE[stall.id]} showPet={false} />
     </group>
-    {showLabel && <Html position={[0, 2.72, 0]} center distanceFactor={16} zIndexRange={[10, 0]} style={{ pointerEvents: 'auto' }}>
-      <button type="button" className={`canal-yatai-sign ${active ? 'active' : ''}`} onClick={(event) => { event.stopPropagation(); onBuy(); }}>
-        <EmojiIcon emoji={stall.emoji} size={13} /> {stall.name}屋台
+    {showLabel && !active && <Html position={[0, 2.72, 0]} center distanceFactor={16} zIndexRange={[10, 0]} style={{ pointerEvents: 'auto' }}>
+      <button type="button" className="canal-yatai-sign" onClick={(event) => { event.stopPropagation(); onBuy(); }}>
+        <EmojiIcon emoji={stall.emoji} size={13} /> {stallName}{locale === 'en' ? ' stall' : '屋台'}
       </button>
     </Html>}
-    {active && showLabel && <Html position={[0, 3.3, 0]} center distanceFactor={13} zIndexRange={[11, 0]}>
+    {active && showLabel && <Html position={[0, 2.72, 0]} center distanceFactor={13} zIndexRange={[11, 0]}>
       <button type="button" className={`canal-yatai-prompt ${WORLD_FLOAT_LABEL_CLASS}`} onClick={(event) => { event.stopPropagation(); onBuy(); }}>
-        <EmojiIcon emoji={stall.emoji} size={13} /> {YATAI_FOOD_INFO[stall.id].tasteLabel}（免費試吃）
+        <EmojiIcon emoji={stall.emoji} size={13} /> {tasteLabel}{locale === 'en' ? ' · Free sample' : '（免費試吃）'}
       </button>
     </Html>}
   </group>;

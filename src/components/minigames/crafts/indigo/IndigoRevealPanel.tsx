@@ -15,6 +15,7 @@ import {
 import { IndigoPatternSvg } from "./IndigoPatternSvg";
 import { StagePlaceholder } from "./IndigoStagePlaceholder";
 import { IndigoStage3D } from "./three/IndigoStage3D";
+import { useI18n } from "@/i18n";
 
 export interface IndigoRevealPanelProps {
   pattern: IndigoPattern;
@@ -44,9 +45,12 @@ export function IndigoRevealPanel({
   onFinish,
   onCanvasError,
 }: IndigoRevealPanelProps) {
+  const { t } = useI18n();
   return <div className="craft-step-panel">
       <p className="craft-step-copy">
-        {fold.nameZh}＋{LEVEL_LABEL[pattern.dyeLevel]}，展開後是{pattern.symmetry === "radial-180" ? "旋轉 180° 仍對稱的放射花紋" : "上下鏡射的條紋花紋"}。
+        {pattern.symmetry === "radial-180"
+          ? t("{fold}＋{level}，展開後是旋轉 180° 仍對稱的放射花紋。", { fold: t(fold.nameZh), level: t(LEVEL_LABEL[pattern.dyeLevel]) })
+          : t("{fold}＋{level}，展開後是上下鏡射的條紋花紋。", { fold: t(fold.nameZh), level: t(LEVEL_LABEL[pattern.dyeLevel]) })}
         <span className="craft-ja">布を広げます。</span>
       </p>
       <div className="indigo-reveal">
@@ -73,10 +77,10 @@ export function IndigoRevealPanel({
             </div>
             : <IndigoPatternSvg pattern={pattern} />}
         <dl className="indigo-facts">
-          <div><dt>折法</dt><dd><span lang="ja" className="font-jp">{fold.nameJa}</span>・{fold.nameZh}</dd></div>
-          <div><dt>染色</dt><dd>{LEVEL_LABEL[pattern.dyeLevel]}</dd></div>
-          <div><dt>橡皮筋</dt><dd>{pattern.bandCount} 條</dd></div>
-          <div><dt>花紋種子</dt><dd>{pattern.seed}</dd></div>
+          <div><dt>{t("折法")}</dt><dd><span lang="ja" className="font-jp">{fold.nameJa}</span>・{t(fold.nameZh)}</dd></div>
+          <div><dt>{t("染色")}</dt><dd>{t(LEVEL_LABEL[pattern.dyeLevel])}</dd></div>
+          <div><dt>{t("橡皮筋")}</dt><dd>{t("{count} 條", { count: pattern.bandCount })}</dd></div>
+          <div><dt>{t("花紋種子")}</dt><dd>{pattern.seed}</dd></div>
         </dl>
       </div>
       <ul className="craft-word-list">
@@ -85,7 +89,7 @@ export function IndigoRevealPanel({
         </li>)}
       </ul>
       <button type="button" className="craft-primary-button" onClick={onFinish}>
-        🌀 完成並領取獎勵
+        🌀 {t("完成並領取獎勵")}
       </button>
     </div>;
 }

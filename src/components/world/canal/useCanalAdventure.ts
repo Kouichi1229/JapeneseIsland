@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { useI18n } from '../../../i18n';
 import * as THREE from 'three';
 import type { OrbitControls as Controls } from 'three-stdlib';
 import type { Island, IslandSpot } from '../../../types';
@@ -62,6 +63,8 @@ export function useCanalAdventure({
   onDango,
   onBack,
 }: CanalAdventureOptions) {
+  const { locale } = useI18n();
+  const stallLine = (stall: YataiStall) => (locale === 'en' ? stall.lineEn : stall.line);
   const actor = useRef(new THREE.Vector3(SPAWN.x, WALK_Y, SPAWN.z));
   const moving = useRef(false);
   const direction = useRef(Math.PI);
@@ -130,7 +133,7 @@ export function useCanalAdventure({
   const buyYatai = useCallback((stall: YataiStall) => {
     setCelebrate((value) => value + 1);
     playDangoChime();
-    onNpcMessage(stall.line);
+    onNpcMessage(stallLine(stall));
     onDango?.(stall.id);
   }, [onDango, onNpcMessage]);
 

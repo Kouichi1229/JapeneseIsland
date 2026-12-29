@@ -22,6 +22,7 @@ import {
   resolveIslandPosition,
 } from './islandLayout';
 import { playPortalWarp, playUiClick } from '../../utils/soundEffects';
+import { useI18n } from '../../i18n';
 import { canvasDpr, canvasGl, canvasShadowMapSize } from '../../utils/canvasQuality';
 import { SceneResourceCleanup, guardWebGLContext } from '../../utils/threeResources';
 import { usePageHidden } from '../../hooks/usePageVisibility';
@@ -49,6 +50,7 @@ type KyotoNpcSpec = {
   rotation: number;
   look: CharacterAppearance;
   lines: string[];
+  linesEn: string[];
 };
 
 const KYOTO_NPCS: KyotoNpcSpec[] = [
@@ -75,6 +77,11 @@ const KYOTO_NPCS: KyotoNpcSpec[] = [
       '三年坂を上りきると、八坂の塔がきれいに見えますよ。',
       'この坂は江戸時代から同じ場所にあるんです。',
     ],
+    linesEn: [
+      'Welcome to Ninenzaka. The stone steps can be slippery, so please watch your footing.',
+      'Once you climb to the top of Sannenzaka, you get a lovely view of the Yasaka Pagoda.',
+      'This slope has stood in the same place since the Edo period.',
+    ],
   },
   {
     id: 'kyoto-merchant',
@@ -99,8 +106,18 @@ const KYOTO_NPCS: KyotoNpcSpec[] = [
       '町家の格子は京都の職人さんが一本ずつ組んでいるんですよ。',
       '夕方になると提灯に灯が入って、とてもきれいですよ。',
     ],
+    linesEn: [
+      'Would you like some freshly grilled matcha dango?',
+      'The lattice fronts of these townhouses are assembled one bar at a time by Kyoto artisans.',
+      'At dusk the lanterns light up, and it looks beautiful.',
+    ],
   },
 ];
+
+function pickKyotoLine(npc: KyotoNpcSpec): { line: string; lineEn: string } {
+  const index = Math.floor(Math.random() * npc.lines.length);
+  return { line: npc.lines[index], lineEn: npc.linesEn[index] ?? '' };
+}
 
 /** 遠景的京都街區：町家剪影、五重塔與東山稜線，全部低面數且不參與碰撞。 */
 function KyotoStreetBackdrop({ theme }: { theme: WorldTheme }) {
@@ -269,7 +286,7 @@ function ReturnPortal({ onBack, showLabel }: { onBack: () => void; showLabel: bo
   </group>;
 }
 
-function KyotoNpc({ npc, line, onSpeak }: { npc: KyotoNpcSpec; line: string | null; onSpeak: () => void }) {
+function KyotoNpc({ npc, line, lineEn, onSpeak }: { npc: KyotoNpcSpec; line: string | null; lineEn: string; onSpeak: () => void }) {
   const state = useRef({ moving: false });
   const baseY = getKyotoSlopeHeight(npc.x, npc.z);
   return <group position={[npc.x, baseY, npc.z]} rotation={[0, npc.rotation, 0]}
@@ -277,7 +294,10 @@ function KyotoNpc({ npc, line, onSpeak }: { npc: KyotoNpcSpec; line: string | nu
     onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
     onPointerOut={() => { document.body.style.cursor = 'auto'; }}>
     <CharacterModel appearance={npc.look} stateRef={state} wave={Boolean(line)} showPet={false} scale={0.95} />
-    {line && <NpcSpeechBubble position={[0.2, 2.15, 0]} distanceFactor={13}>{line}</NpcSpeechBubble>}
+    {line && <NpcSpeechBubble position={[0.2, 2.15, 0]} distanceFactor={13}>
+      <span lang="ja">{line}</span>
+      {lineEn && <small className="npc-line-en">{lineEn}</small>}
+    </NpcSpeechBubble>}
   </group>;
 }
 
@@ -299,9 +319,10 @@ type KyotoSlopeSceneProps = {
   treasureDate?: string;
   collectedTreasureIds?: string[];
   onCollectTreasure?: (spot: DailyTreasureSpot) => void;
+  english?: boolean;
 };
 
-function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpot, onNpcMessage, onNotice, modalOpen, mobile, onBack, virtualDirection = null, virtualMoveRef, actionSignal = 0, onContextActionChange, treasureDate = '', collectedTreasureIds = [], onCollectTreasure }: KyotoSlopeSceneProps) {
+function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpot, onNpcMessage, onNotice, modalOpen, mobile, onBack, virtualDirection = null, virtualMoveRef, actionSignal = 0, onContextActionChange, treasureDate = '', collectedTreasureIds = [], onCollectTreasure, english = false }: KyotoSlopeSceneProps) {
   const spawn = useMemo(() => new THREE.Vector3(SPAWN[0], getKyotoSlopeHeight(SPAWN[0], SPAWN[1]), SPAWN[1]), []);
   const actor = useRef(spawn.clone());
   const moving = useRef(false);
@@ -318,7 +339,7 @@ function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpo
   const { camera, size } = useThree();
   const portrait = size.height > size.width;
   const [ripple, setRipple] = useState<{ key: number; position: [number, number, number] } | null>(null);
-  const [npcConversation, setNpcConversation] = useState<{ npcId: string; line: string } | null>(null);
+  const [npcConversation, setNpcConversation] = useState<{ npcId: string; line: string; lineEn: string } | null>(null);
   const [nearPortal, setNearPortal] = useState(false);
   const nearPortalRef = useRef(false);
   const [treasureBursts, setTreasureBursts] = useState<TreasureBurstMark[]>([]);
@@ -394,10 +415,10 @@ function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpo
         distance,
         label: '和店家聊聊',
         run: () => {
-          const line = npc.lines[Math.floor(Math.random() * npc.lines.length)];
-          setNpcConversation({ npcId: npc.id, line });
-          onNpcMessage(line);
-          onNotice(line);
+          const spoken = pickKyotoLine(npc);
+          setNpcConversation({ npcId: npc.id, ...spoken });
+          onNpcMessage(spoken.line);
+          onNotice(spoken.line);
           playUiClick();
         },
       });
@@ -551,10 +572,10 @@ function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpo
       npcStatus.current = currentNpc;
       const npc = KYOTO_NPCS.find((entry) => entry.id === currentNpc);
       if (npc) {
-        const line = npc.lines[Math.floor(Math.random() * npc.lines.length)];
-        setNpcConversation({ npcId: npc.id, line });
-        onNpcMessage(line);
-        onNotice(line);
+        const spoken = pickKyotoLine(npc);
+        setNpcConversation({ npcId: npc.id, ...spoken });
+        onNpcMessage(spoken.line);
+        onNotice(spoken.line);
       } else {
         setNpcConversation(null);
         onNotice('');
@@ -623,11 +644,12 @@ function KyotoSlopeScene({ island, theme, appearance, visitedSpotIds, onVisitSpo
       key={npc.id}
       npc={npc}
       line={npcConversation?.npcId === npc.id ? npcConversation.line : null}
+      lineEn={english && npcConversation?.npcId === npc.id ? npcConversation.lineEn : ''}
       onSpeak={() => {
-        const line = npc.lines[Math.floor(Math.random() * npc.lines.length)];
-        setNpcConversation({ npcId: npc.id, line });
-        onNpcMessage(line);
-        onNotice(line);
+        const spoken = pickKyotoLine(npc);
+        setNpcConversation({ npcId: npc.id, ...spoken });
+        onNpcMessage(spoken.line);
+        onNotice(spoken.line);
         playUiClick();
       }}
     />)}
@@ -713,6 +735,8 @@ export default function KyotoSlopeSandbox({
   collectedTreasureIds?: string[];
   onCollectTreasure?: (spot: DailyTreasureSpot) => void;
 }) {
+  const { locale } = useI18n();
+  const en = locale === 'en';
   const [notice, setNotice] = useState('');
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const [actionSignal, setActionSignal] = useState(0);
@@ -720,7 +744,7 @@ export default function KyotoSlopeSandbox({
   const pageHidden = usePageHidden();
   const visitedCount = island.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length;
 
-  return <section className={`walk-shell kyoto-slope-shell theme-${theme}`} aria-label="京都 二年坂・三年坂 沙盒場景">
+  return <section className={`walk-shell kyoto-slope-shell theme-${theme}`} aria-label={en ? 'Kyoto Ninenzaka and Sannenzaka old street scene' : '京都 二年坂・三年坂 老街場景'}>
     <Canvas shadows="percentage" frameloop={modalOpen || pageHidden ? 'never' : 'always'} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} onCreated={guardWebGLContext} camera={{ position: [0, 11, 16], fov: 46 }}>
       <KyotoSlopeScene
         island={island}
@@ -739,24 +763,25 @@ export default function KyotoSlopeSandbox({
         treasureDate={treasureDate}
         collectedTreasureIds={collectedTreasureIds}
         onCollectTreasure={onCollectTreasure}
+        english={en}
       />
     </Canvas>
-    <SceneLoadingOverlay label="京都石板老街載入中…" hint="正在鋪設二年坂石階與町家木簷" />
+    <SceneLoadingOverlay label={en ? "Loading Kyoto’s old stone streets…" : "京都石板老街載入中…"} hint={en ? "Laying the Ninenzaka steps and townhouse eaves" : "正在鋪設二年坂石階與町家木簷"} />
     <div className="walk-hud">
-      <p className="eyebrow inline-flex items-center gap-1"><GameIcon name="torii" size={13} /> 京都・東山 二年坂／三年坂 沙盒</p>
-      <h2>{island.prefecture}｜二年坂・三年坂老街</h2>
-      <p className="walk-progress"><GameIcon name="pin" size={13} /> 景點打卡 <b>{visitedCount}</b> / {island.spots.length}</p>
+      <p className="eyebrow inline-flex items-center gap-1"><GameIcon name="torii" size={13} /> {en ? 'KYOTO · HIGASHIYAMA — NINENZAKA / SANNENZAKA' : '京都・東山 二年坂／三年坂'}</p>
+      <h2>{en ? 'Ninenzaka & Sannenzaka Old Streets' : `${island.prefecture}｜二年坂・三年坂老街`}</h2>
+      <p className="walk-progress"><GameIcon name="pin" size={13} /> {en ? 'Spots visited' : '景點打卡'} <b>{visitedCount}</b> / {island.spots.length}</p>
       <div className="walk-progress-bar"><i style={{ width: `${Math.round((visitedCount / island.spots.length) * 100)}%` }} /></div>
       <div className="walk-spot-chips">{island.spots.map((spot) => <span key={spot.id} className={`walk-spot-chip ${visitedSpotIds.includes(spot.id) ? 'done' : ''}`}>{visitedSpotIds.includes(spot.id) ? <GameIcon name="check" size={13} /> : <GameIcon name="pin" size={13} />} {spot.name}</span>)}</div>
       <div className="walk-hud-actions">
-        <button type="button" className="walk-back-button" onClick={() => { playPortalWarp(); onBack(); }}><GameIcon name="map" size={13} /> 返回京都島</button>
+        <button type="button" className="walk-back-button" onClick={() => { playPortalWarp(); onBack(); }}><GameIcon name="map" size={13} /> {en ? 'Back to Kyoto Island' : '返回京都島'}</button>
       </div>
       {notice && <p className="walk-npc-tip"><GameIcon name="face" size={13} /> {notice}</p>}
     </div>
-    <p className="walk-hint"><GameIcon name="list" size={12} /> WASD／方向鍵移動 · <GameIcon name="target" size={12} /> 點擊石板路或景點光圈自動走過去 · 拖曳滑鼠微調鏡頭 · Esc 返回京都島</p>
+    <p className="walk-hint"><GameIcon name="list" size={12} /> {en ? 'WASD / arrow keys to move · click the stone path or a spot ring to walk there · drag to adjust the camera · Esc to return to Kyoto Island' : 'WASD／方向鍵移動 · 點擊石板路或景點光圈自動走過去 · 拖曳滑鼠微調鏡頭 · Esc 返回京都島'}</p>
     {mobile && !modalOpen && <VirtualJoystick
       onChange={(vector) => { virtualMoveRef.current = vector; }}
-      label="二年坂・三年坂虛擬搖桿：拖曳移動角色"
+      label={en ? 'Ninenzaka / Sannenzaka joystick: drag to move' : '二年坂・三年坂虛擬搖桿：拖曳移動角色'}
     />}
     {mobile && !modalOpen && <MobileActionButton
       label={contextLabel}

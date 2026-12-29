@@ -17,6 +17,8 @@ import {
   type GeographyQuizRoundLength,
 } from "@/data/culture/geographyQuizGenerator";
 import { REGION_PASTEL_COLORS } from "@/components/islands/japan-geography/regionPalette";
+import { useLocalizedDataText } from "@/i18n/useLocalizedDataText";
+import { useI18n } from "@/i18n";
 
 export interface PrefectureMapQuizProps {
   onClose: () => void;
@@ -200,6 +202,8 @@ export default function PrefectureMapQuiz({
   bestStreak,
   masterGoshuinCollected,
 }: PrefectureMapQuizProps) {
+  const { t } = useI18n();
+  const L = useLocalizedDataText();
   const [mobile, setMobile] = useState(false);
   const [phase, setPhase] = useState<Phase>("setup");
   const [category, setCategory] = useState<GeographyQuizCategory>("all");
@@ -480,7 +484,7 @@ export default function PrefectureMapQuiz({
       setWrongId(null);
       setFeedback({
         tone: "correct",
-        text: `就是這裡！${question.answerNameZh}（${question.answerNameJa}）`,
+        text: `就是這裡！${L(question.answerNameZh)}（${question.answerNameJa}）`,
       });
       tryUnlock(nextStreak);
       return;
@@ -661,11 +665,11 @@ export default function PrefectureMapQuiz({
         </div>
 
         <div className="geo-map-quiz-focus">
-          <span className="geo-map-quiz-category">{question.categoryLabel}</span>
+          <span className="geo-map-quiz-category">{L(question.categoryLabel)}</span>
           <p className="geo-map-quiz-focus-ja font-jp" lang="ja">{question.focusJa}</p>
           {question.focusReading && <p className="geo-map-quiz-focus-reading font-jp" lang="ja">{question.focusReading}</p>}
-          {question.focusZh && question.focusZh !== question.focusJa && <p className="geo-map-quiz-focus-zh">{question.focusZh}</p>}
-          <p className="geo-map-quiz-prompt">{question.promptZh}</p>
+          {question.focusZh && question.focusZh !== question.focusJa && <p className="geo-map-quiz-focus-zh">{L(question.focusZh)}</p>}
+          <p className="geo-map-quiz-prompt">{L(question.promptZh)}</p>
         </div>
         </div>
 
@@ -719,7 +723,7 @@ export default function PrefectureMapQuiz({
                   style={{ pointerEvents: answeredCorrect ? "none" : "auto", cursor: answeredCorrect ? "default" : "pointer" }}
                   onClick={() => pickPrefecture("okinawa")}
                 >
-                  沖繩・離島
+                  {t("沖繩・離島")}
                 </text>
                 <g transform={OKINAWA_INSET.transform}>
                   {OKINAWA_PREFECTURE && renderPrefecture(OKINAWA_PREFECTURE)}
@@ -733,15 +737,15 @@ export default function PrefectureMapQuiz({
             <p>
               {mobile && feedback.tone === "wrong" && revealAnswer
                 ? "正解已在地圖閃爍，再試一次！"
-                : feedback.text}
+                : L(feedback.text)}
             </p>
             {!mobile && feedback.tone === "correct" && <>
-              <p className="geo-map-quiz-explanation">{question.explanationZh}</p>
+              <p className="geo-map-quiz-explanation">{L(question.explanationZh)}</p>
               <p className="geo-map-quiz-culture">
                 {question.cultureNoteJa
                   ? <span lang="ja" className="font-jp">{question.cultureNoteJa}</span>
                   : null}
-                {question.cultureNoteZh ? <span>{question.cultureNoteZh}</span> : null}
+                {question.cultureNoteZh ? <span>{L(question.cultureNoteZh)}</span> : null}
               </p>
             </>}
             {!mobile && feedback.tone === "wrong" && revealAnswer && <p className="geo-map-quiz-reveal-hint">💡 正確縣市已在地圖上閃爍提示，看看它的位置與鄰縣。</p>}
@@ -774,7 +778,7 @@ export default function PrefectureMapQuiz({
           <ul className="geo-map-quiz-legend" aria-label="八大地方分色">
             {JAPAN_REGIONS.map((entry) => <li key={entry.id}>
               <i style={{ background: REGION_PASTEL_COLORS[entry.id] }} aria-hidden="true" />
-              {entry.nameZh}
+              {L(entry.nameZh)}
             </li>)}
           </ul>
           <p className="geo-map-quiz-attribution">

@@ -6,6 +6,7 @@ import { cultureEnGenerated } from './culture.en.generated';
 import { shopsEnGenerated } from './shops.en.generated';
 import { uiExtraEnGenerated } from './ui.extra.en.generated';
 import { uiReviewedEn } from './ui.reviewed.en';
+import { uiAreasEn } from './ui.areas.en';
 import { quizInstructionEn } from './quizInstruction.en';
 
 /**
@@ -977,6 +978,11 @@ for (const [key, value] of Object.entries(contentEn)) {
 // Reviewed entries for strings that the draft missed, including the
 // `{placeholder}` patterns used by the legacy DOM bridge for dynamic text.
 for (const [key, value] of Object.entries(uiReviewedEn)) {
+  if (!(key in en)) en[key] = value;
+}
+
+// Reviewed island sandbox, minigame and learning-card copy.
+for (const [key, value] of Object.entries(uiAreasEn)) {
   if (!(key in en)) en[key] = value;
 }
 

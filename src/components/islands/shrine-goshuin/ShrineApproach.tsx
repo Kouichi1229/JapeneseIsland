@@ -3,6 +3,7 @@
 import { SHRINE_ROUTE_NODES, type ShrineRouteNodeId } from "@/data/culture/shrineRituals";
 import type { ShrineCultureItem } from "@/features/culture/types";
 import ShrineRouteIcon, { ShrineRouteStateIcon } from "./ShrineRouteIcons";
+import { useI18n } from "@/i18n";
 
 export interface ShrineApproachProps {
   shrine: ShrineCultureItem;
@@ -31,17 +32,18 @@ export default function ShrineApproach({
   collected,
   onSelect,
 }: ShrineApproachProps) {
+  const { t, locale } = useI18n();
   const egg = shrine.scene.specialEgg;
 
-  return <nav className="shrine-approach" aria-label="參道動線">
+  return <nav className="shrine-approach" aria-label={t("參道動線")}>
     <div className="shrine-approach-head">
-      <p className="shrine-approach-title">參道動線</p>
-      <span className="shrine-approach-mode">走入／快捷</span>
+      <p className="shrine-approach-title">{t("參道動線")}</p>
+      <span className="shrine-approach-mode">{t("走入／快捷")}</span>
     </div>
-    <p className="shrine-approach-3d-badge">3D 鏡頭運鏡・境內彩蛋可互動</p>
+    <p className="shrine-approach-3d-badge">{t("3D 鏡頭運鏡・境內彩蛋可互動")}</p>
     <p className="shrine-approach-shrine">
       <span lang="ja" className="font-jp">{shrine.nameJa}</span>
-      <small>{shrine.nameZh}</small>
+      <small>{t(shrine.nameZh)}</small>
     </p>
 
     <ol className="shrine-route-list">
@@ -51,13 +53,13 @@ export default function ShrineApproach({
         const locked = node.id === "shamusho" ? !(ritualCompleted && eggCompleted) : false;
         const hint = node.id === "egg"
           ? eggCompleted
-            ? `${egg.nameJa}・已完成`
-            : `3D 互動・${egg.nameJa}・${egg.nameZh}`
+            ? t("{egg}・已完成", { egg: egg.nameJa })
+            : t("3D 互動・{ja}・{zh}", { ja: egg.nameJa, zh: t(egg.nameZh) })
           : node.id === "shamusho" && locked
             ? ritualCompleted
-              ? "完成境內彩蛋後即可蓋章。"
-              : "完成參拜後即可蓋章。"
-            : node.cueZh;
+              ? t("完成境內彩蛋後即可蓋章。")
+              : t("完成參拜後即可蓋章。")
+            : t(node.cueZh);
         return <li key={node.id}>
           <button
             type="button"
@@ -75,7 +77,7 @@ export default function ShrineApproach({
             <span className="shrine-route-body">
               <strong>
                 <span lang="ja" className="font-jp">{node.nameJa}</span>
-                <small>{node.nameZh}</small>
+                <small>{t(node.nameZh)}</small>
               </strong>
               <span>{hint}</span>
             </span>
@@ -87,12 +89,12 @@ export default function ShrineApproach({
     <div className="shrine-approach-hint">
       <p className="shrine-approach-hint-title">
         <span lang="ja" className="font-jp">{egg.nameJa}</span>
-        <small>{egg.nameZh}</small>
+        <small>{t(egg.nameZh)}</small>
       </p>
       <p className="shrine-approach-hint-body" lang="ja">{egg.triviaJa}</p>
-      <p className="shrine-approach-hint-body is-zh">{egg.triviaZh}</p>
+      {locale === "zh-TW" && <p className="shrine-approach-hint-body is-zh">{egg.triviaZh}</p>}
     </div>
 
-    <p className="shrine-approach-note">點節點可快捷跳轉並開啟 3D 互動；彩蛋會拉近鏡頭特寫 3D 物件，實際神社配置與規範依現場公告為準。</p>
+    <p className="shrine-approach-note">{t("點節點可快捷跳轉並開啟 3D 互動；彩蛋會拉近鏡頭特寫 3D 物件，實際神社配置與規範依現場公告為準。")}</p>
   </nav>;
 }

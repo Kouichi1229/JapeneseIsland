@@ -3,6 +3,7 @@
 import { JAPAN_REGIONS, getPrefecturesByRegion } from "@/features/culture/selectors";
 import type { JapanRegionId, PrefectureId } from "@/features/culture/types";
 import { REGION_PASTEL_COLORS } from "./regionPalette";
+import { useI18n } from "@/i18n";
 
 export interface RegionSelectorProps {
   focusRegion: JapanRegionId | null;
@@ -19,20 +20,21 @@ export interface RegionSelectorProps {
  * 這裡提供 44px 以上的按鈕作為觸控與鍵盤的替代入口（PRD §6.2「不可只依賴 hover」）。
  */
 export default function RegionSelector({ focusRegion, onFocus, selectedId, onSelect, exploredIds }: RegionSelectorProps) {
+  const { t } = useI18n();
   const exploredSet = new Set(exploredIds);
   const prefectures = focusRegion
     ? getPrefecturesByRegion(focusRegion)
     : JAPAN_REGIONS.flatMap((region) => getPrefecturesByRegion(region.id));
 
-  return <section className="geo-region-selector" aria-label="八大地方與縣市選單">
-    <div className="geo-region-buttons" role="group" aria-label="八大地方篩選">
+  return <section className="geo-region-selector" aria-label={t("八大地方與縣市選單")}>
+    <div className="geo-region-buttons" role="group" aria-label={t("八大地方篩選")}>
       <button
         type="button"
         className={`geo-region-button ${focusRegion === null ? "active" : ""}`}
         aria-pressed={focusRegion === null}
         onClick={() => onFocus(null)}
       >
-        全部 47
+        {t("全部 47")}
       </button>
       {JAPAN_REGIONS.map((region) => <button
         key={region.id}
@@ -47,7 +49,7 @@ export default function RegionSelector({ focusRegion, onFocus, selectedId, onSel
       </button>)}
     </div>
 
-    <div className="geo-prefecture-chips" role="group" aria-label="縣市清單">
+    <div className="geo-prefecture-chips" role="group" aria-label={t("縣市清單")}>
       {prefectures.map((prefecture) => <button
         key={prefecture.id}
         type="button"
@@ -57,7 +59,7 @@ export default function RegionSelector({ focusRegion, onFocus, selectedId, onSel
       >
         <i style={{ background: REGION_PASTEL_COLORS[prefecture.regionId] }} aria-hidden="true" />
         <span lang="ja" className="font-jp">{prefecture.nameJa}</span>
-        {exploredSet.has(prefecture.id) && <span aria-label="已探索">✓</span>}
+        {exploredSet.has(prefecture.id) && <span aria-label={t("已探索")}>✓</span>}
       </button>)}
     </div>
   </section>;

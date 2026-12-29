@@ -13,6 +13,12 @@ import {
   PARTICLE_SCENE_EXPLANATIONS,
   ParticleScene,
 } from './ParticleGameScenes';
+import {
+  PARTICLE_GROUP_LABEL_EN,
+  PARTICLE_SCENE_EXPLANATIONS_EN,
+  PARTICLE_SENTENCE_EN,
+} from '../../../i18n/content/particleGame.en';
+import { useI18n } from '../../../i18n';
 import type {
   ParticleChoice,
   ParticleGameQuestion,
@@ -27,11 +33,12 @@ const GROUP_LABEL: Record<ParticleGameQuestion['group'], string> = {
 };
 
 function SentenceWithBlanks({ japanese, fill }: { japanese: string; fill: ParticleChoice | null }) {
+  const { t } = useI18n();
   const parts = japanese.split('＿');
   return <p className="pg-sentence" lang="ja">
     {parts.map((part, index) => <Fragment key={`${index}-${part}`}>
       {part}
-      {index < parts.length - 1 && <span className={`pg-blank${fill ? ' is-filled' : ''}`} aria-label={fill ? `填入 ${fill}` : '助詞挖空'}>
+      {index < parts.length - 1 && <span className={`pg-blank${fill ? ' is-filled' : ''}`} aria-label={fill ? t('填入 {particle}', { particle: fill }) : t('助詞挖空')}>
         {fill ?? '？'}
       </span>}
     </Fragment>)}
@@ -57,15 +64,19 @@ export function ParticleGameStage({
   onRetry: () => void;
   onNext: () => void;
 }) {
+  const { t, locale } = useI18n();
   const sceneId = feedback?.sceneId ?? question.idleSceneId;
-  const explanation = feedback ? PARTICLE_SCENE_EXPLANATIONS[feedback.sceneId] : undefined;
+  const explanation = feedback
+    ? (locale === 'en' ? PARTICLE_SCENE_EXPLANATIONS_EN[feedback.sceneId] : PARTICLE_SCENE_EXPLANATIONS[feedback.sceneId])
+    : undefined;
   const tone = feedback ? (feedback.correct ? 'is-ok' : 'is-ng') : 'is-idle';
-  const nextLabel = isLast ? '看結算' : '下一題';
+  const nextLabel = isLast ? t('看結算') : t('下一題');
+  const groupLabel = locale === 'en' ? PARTICLE_GROUP_LABEL_EN[question.group] : GROUP_LABEL[question.group];
 
-  return <section className="pg-stage" aria-label={`第 ${questionNumber} 題，共 ${total} 題`}>
+  return <section className="pg-stage" aria-label={t('第 {n} 題，共 {total} 題', { n: questionNumber, total })}>
     <div className="pg-stage-head">
-      <span className="pg-progress">第 {questionNumber} / {total} 題</span>
-      <span className="pg-group-tag">{GROUP_LABEL[question.group]}</span>
+      <span className="pg-progress">{t('第 {n} / {total} 題', { n: questionNumber, total })}</span>
+      <span className="pg-group-tag">{groupLabel}</span>
     </div>
 
     <div className="pg-play">
@@ -75,16 +86,16 @@ export function ParticleGameStage({
         </div>
         {explanation
           ? <p className="pg-explain" role="status">{explanation}</p>
-          : <p className="pg-explain is-empty">把助詞放進空格，看看舞台怎麼演。</p>}
+          : <p className="pg-explain is-empty">{t('把助詞放進空格，看看舞台怎麼演。')}</p>}
       </div>
 
       <div className="pg-answer-column">
         <div className="pg-prompt">
           <SentenceWithBlanks japanese={question.japanese} fill={feedback?.choice ?? null} />
-          <p className="pg-translation">{question.chinese}</p>
+          <p className="pg-translation">{locale === 'en' ? PARTICLE_SENTENCE_EN[question.id] ?? question.chinese : question.chinese}</p>
         </div>
 
-        <div className="pg-choices" role="group" aria-label="選一個助詞">
+        <div className="pg-choices" role="group" aria-label={t('選一個助詞')}>
           {question.choices.map((choice) => <button
             key={choice}
             type="button"
@@ -96,16 +107,16 @@ export function ParticleGameStage({
         </div>
 
         <div className="pg-actions">
-          {!feedback && <p className="pg-hint">選錯也沒關係，先看搞笑後果，再選一次。</p>}
+          {!feedback && <p className="pg-hint">{t('選錯也沒關係，先看搞笑後果，再選一次。')}</p>}
           {feedback?.canRetry && <>
-            <p className="pg-hint is-wrong">這是選錯的畫面，再選一次看看。</p>
-            <button type="button" className="pg-next" onClick={onRetry}>重選一次 <GameIcon name="arrowRight" size={13} /></button>
+            <p className="pg-hint is-wrong">{t('這是選錯的畫面，再選一次看看。')}</p>
+            <button type="button" className="pg-next" onClick={onRetry}>{t('重選一次')} <GameIcon name="arrowRight" size={13} /></button>
           </>}
           {feedback && !feedback.canRetry && <>
             <p className={`pg-hint ${feedback.correct ? 'is-correct' : 'is-wrong'}`}>
               {feedback.correct
-                ? `答對了！+${feedback.score} 分${question.acceptedChoices.length > 1 ? `（${question.acceptedChoices.join('／')} 都成立）` : ''}`
-                : `公布答案：${question.answer}`}
+                ? t('答對了！+{score} 分', { score: feedback.score }) + (question.acceptedChoices.length > 1 ? t('（{choices} 都成立）', { choices: question.acceptedChoices.join('／') }) : '')
+                : t('公布答案：{answer}', { answer: question.answer })}
             </p>
             <button type="button" className="pg-next" onClick={onNext}>{nextLabel} <GameIcon name="arrowRight" size={13} /></button>
           </>}

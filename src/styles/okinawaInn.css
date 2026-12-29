@@ -202,8 +202,9 @@
 
 .okinawa-inn-terms li {
   display: grid;
-  grid-template-columns: 4.6em 1fr;
-  gap: 6px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
   font-size: clamp(9px, 2.6vw, 10.5px);
   line-height: 1.3;
   color: #6b5236;
@@ -212,6 +213,13 @@
 .okinawa-inn-terms li > span:first-child {
   font-weight: 900;
   color: #a35a24;
+  white-space: nowrap;
+  word-break: keep-all;
+}
+
+.okinawa-inn-terms li > span:last-child {
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .okinawa-inn-reward-name {

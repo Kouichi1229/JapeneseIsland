@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocalizedDataText } from "@/i18n/useLocalizedDataText";
 import { GEOGRAPHY_MASTER_STREAK_TARGET } from "@/features/culture/constants";
 import { PREFECTURE_BY_ID, getRegion } from "@/features/culture/selectors";
 import type { PrefectureId } from "@/features/culture/types";
@@ -36,6 +37,7 @@ export default function GeographyQuiz({
   bestStreak,
   masterUnlocked,
 }: GeographyQuizProps) {
+  const L = useLocalizedDataText();
   const [sessionSeed, setSessionSeed] = useState(() => Math.random().toString(36).slice(2));
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<PrefectureId | null>(null);
@@ -196,9 +198,9 @@ export default function GeographyQuiz({
           />)}
         </div>
 
-        <span className="geo-map-quiz-category">{question.categoryLabel}</span>
+        <span className="geo-map-quiz-category">{L(question.categoryLabel)}</span>
         <p className="geo-quiz-prompt-ja font-jp" lang="ja">{question.promptJa}</p>
-        <p className="geo-quiz-prompt-zh">{question.promptZh}</p>
+        <p className="geo-quiz-prompt-zh">{L(question.promptZh)}</p>
         </div>
 
         <div className="geo-quiz-ls-side geo-geography-ls-side">
@@ -219,7 +221,7 @@ export default function GeographyQuiz({
                 {prefecture?.nameJa ?? id}{prefecture?.reading ? `（${prefecture.reading}）` : ""}
               </span>
               {prefecture?.nameZh && prefecture.nameZh !== prefecture.nameJa
-                ? <small>{prefecture.nameZh}</small>
+                ? <small>{L(prefecture.nameZh)}</small>
                 : null}
             </button>;
           })}
@@ -229,9 +231,9 @@ export default function GeographyQuiz({
           <strong>{correct ? "⭕ 答對了！+5 🪙" : "❌ 再確認一下！"}</strong>
           <p>
             正解：<span lang="ja" className="font-jp">{answerPrefecture?.nameJa}（{answerPrefecture?.reading}）・{answerRegion?.nameJa}</span>
-            {answerPrefecture?.nameZh ? `／${answerPrefecture.nameZh}` : ""}
+            {answerPrefecture?.nameZh ? `／${L(answerPrefecture.nameZh)}` : ""}
           </p>
-          <p className="geo-quiz-explanation">{question.explanationZh}</p>
+          <p className="geo-quiz-explanation">{L(question.explanationZh)}</p>
         </div>}
 
         {notice && <p className="geo-quiz-notice" role="status">{notice}</p>}

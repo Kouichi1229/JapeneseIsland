@@ -67,7 +67,7 @@ function truncateQuizNote(text: string, max = QUIZ_NOTE_MAX): string {
   return trimmed.length > max ? `${trimmed.slice(0, max)}...` : trimmed;
 }
 
-function buildQuiz(grammar: GrammarItem, siblings: GrammarItem[]): QuizView {
+function buildQuiz(grammar: GrammarItem, siblings: GrammarItem[], locale: 'zh-TW' | 'en' = 'zh-TW'): QuizView {
   if (grammar.quickCheck) return grammar.quickCheck;
 
   const example = grammar.examples[0];
@@ -84,10 +84,14 @@ function buildQuiz(grammar: GrammarItem, siblings: GrammarItem[]): QuizView {
       : [distractor, grammar.pattern];
 
     return {
-      question: `例句填空：「${blankSentence(example.japanese, keyword)}」空格中應填入哪個句型？`,
+      question: locale === 'en'
+        ? `Example cloze: “${blankSentence(example.japanese, keyword)}” — which pattern fills the blank?`
+        : `例句填空：「${blankSentence(example.japanese, keyword)}」空格中應填入哪個句型？`,
       options,
       correctIndex,
-      hint: example.chinese ? `中譯：${example.chinese}` : grammar.comparisonNote,
+      hint: example.chinese
+        ? (locale === 'en' ? `Translation: ${example.chinese}` : `中譯：${example.chinese}`)
+        : grammar.comparisonNote,
     };
   }
 
@@ -108,15 +112,19 @@ function buildQuiz(grammar: GrammarItem, siblings: GrammarItem[]): QuizView {
     : [distractor, correct];
 
   return {
-    question: `「${grammar.pattern}」的核心用法或差異重點是？`,
+    question: locale === 'en'
+      ? `What is the core usage or key difference of “${grammar.pattern}”?`
+      : `「${grammar.pattern}」的核心用法或差異重點是？`,
     options,
     correctIndex,
-    hint: example?.chinese ? `例句中譯：${example.chinese}` : `接續方式：${grammar.connection}`,
+    hint: example?.chinese
+      ? (locale === 'en' ? `Example translation: ${example.chinese}` : `例句中譯：${example.chinese}`)
+      : (locale === 'en' ? `Formation: ${grammar.connection}` : `接續方式：${grammar.connection}`),
   };
 }
 
 export default function GrammarCard({ grammar, islands, allGrammar }: { grammar: GrammarItem; islands: Island[]; allGrammar: GrammarItem[] }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const related = grammar.relatedIds.map((id) => allGrammar.find((item) => item.id === id)).filter((item): item is GrammarItem => !!item);
   const { progress, markGrammar } = useProgress();
   const learned = progress.completedGrammarIds.includes(grammar.id);
@@ -124,14 +132,13 @@ export default function GrammarCard({ grammar, islands, allGrammar }: { grammar:
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [wrong, setWrong] = useState(false);
   const [showHint, setShowHint] = useState(false);
-  const [stampKey, setStampKey] = useState(0);
   const [revealedExamples, setRevealedExamples] = useState<Record<number, boolean>>({});
 
   const siblings = useMemo(
     () => allGrammar.filter((item) => item.islandId === grammar.islandId),
     [allGrammar, grammar.islandId],
   );
-  const quiz = useMemo(() => buildQuiz(grammar, siblings), [grammar, siblings]);
+  const quiz = useMemo(() => buildQuiz(grammar, siblings, locale), [grammar, siblings, locale]);
 
   const openChallenge = () => {
     setSelectedIndex(null);
@@ -148,7 +155,6 @@ export default function GrammarCard({ grammar, islands, allGrammar }: { grammar:
   };
 
   const stamp = () => {
-    setStampKey((key) => key + 1);
     setFlipped(false);
     markGrammar(grammar.id);
     playStampSound();
@@ -183,7 +189,7 @@ export default function GrammarCard({ grammar, islands, allGrammar }: { grammar:
     <div className="grammar-flip-viewport">
       <div className={`grammar-flip-inner ${flipped ? 'is-flipped' : ''}`}>
         <section className="grammar-flip-face grammar-flip-front" aria-hidden={flipped}>
-          {learned && <span className="grammar-mastery-stamp" key={stampKey} role="status" aria-label="已習得">
+          {learned && <span className="grammar-mastery-stamp" role="status" aria-label="已習得">
             <span>習得</span>
             <small>MASTERED</small>
           </span>}
@@ -303,7 +309,7 @@ export interface GrammarLandscapeCardProps {
  * 讓整張卡固定在 100dvh 內不需垂直捲動頁面。
  */
 export function GrammarLandscapeCard({ grammar, allGrammar, islands, index, total }: GrammarLandscapeCardProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { progress, markGrammar } = useProgress();
   const learned = progress.completedGrammarIds.includes(grammar.id);
   const [challengeOpen, setChallengeOpen] = useState(false);
@@ -322,7 +328,7 @@ export function GrammarLandscapeCard({ grammar, allGrammar, islands, index, tota
     () => allGrammar.filter((item) => item.islandId === grammar.islandId),
     [allGrammar, grammar.islandId],
   );
-  const quiz = useMemo(() => buildQuiz(grammar, siblings), [grammar, siblings]);
+  const quiz = useMemo(() => buildQuiz(grammar, siblings, locale), [grammar, siblings, locale]);
 
   useEffect(() => () => stopJapaneseSpeech(), []);
   useEffect(() => {

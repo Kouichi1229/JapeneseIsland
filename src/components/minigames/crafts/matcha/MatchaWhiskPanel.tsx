@@ -5,6 +5,7 @@
 import { MATCHA_WHISK_TARGET_STROKES } from "@/features/culture/crafts/matchaWhisk";
 import { MatchaStage, type MatchaStageProps } from "./MatchaStage";
 import { WEBGL_FALLBACK_NOTE } from "./matchaGameData";
+import { useI18n } from "@/i18n";
 
 export interface MatchaWhiskPanelProps {
   stage: MatchaStageProps;
@@ -13,9 +14,10 @@ export interface MatchaWhiskPanelProps {
 }
 
 export function MatchaWhiskPanel({ stage, strokes, showFallbackNote }: MatchaWhiskPanelProps) {
+  const { t } = useI18n();
   return <div className="craft-step-panel">
       <p className="craft-step-copy">
-        按住碗內快速來回刷動茶筅：偵測「移動速度」與「X／Y 方向折返次數」，像寫 M、W 一樣的節奏最有效。
+        {t("按住碗內快速來回刷動茶筅：偵測「移動速度」與「X／Y 方向折返次數」，像寫 M、W 一樣的節奏最有效。")}
         <span className="craft-ja">茶筅で点てます。</span>
       </p>
 
@@ -28,10 +30,10 @@ export function MatchaWhiskPanel({ stage, strokes, showFallbackNote }: MatchaWhi
           <span style={{ width: `${stage.progress * 100}%` }} />
         </div>
         <p className="matcha-progress-label">
-          有效方向折返 <b>{strokes} / {MATCHA_WHISK_TARGET_STROKES}</b>・泡沫 {Math.round(stage.progress * 100)}%
+          {t("有效方向折返")} <b>{strokes} / {MATCHA_WHISK_TARGET_STROKES}</b>・{t("泡沫 {percent}%", { percent: Math.round(stage.progress * 100) })}
         </p>
       </div>
-      <p className="craft-note">速度太慢、只往同一方向推、或只是按住不動都不算有效刷動。</p>
+      <p className="craft-note">{t("速度太慢、只往同一方向推、或只是按住不動都不算有效刷動。")}</p>
 
       {showFallbackNote && <p className="craft-note">{WEBGL_FALLBACK_NOTE}</p>}
     </div>;

@@ -14,8 +14,10 @@ import { getGrammarById, getIslandName } from '../../../data/grammarRegistry';
 import { useParticleGame } from '../../../features/particleGame/hooks/useParticleGame';
 import { ParticleGameStage } from './ParticleGameStage';
 import { ParticleGameResult } from './ParticleGameResult';
+import { useI18n } from '../../../i18n';
 
 export function ParticleGame({ onEarnCoins }: { onEarnCoins: (amount: number) => void }) {
+  const { t } = useI18n();
   const { progress, markGrammar } = useProgress();
 
   const lookupGrammar = useCallback((id: string) => {
@@ -39,9 +41,9 @@ export function ParticleGame({ onEarnCoins }: { onEarnCoins: (amount: number) =>
 
   return <div className={`pg-game${game.summary ? ' is-result' : ''}`}>
     <div className="pg-game-bar">
-      <span className="pg-game-title">助詞小遊戲</span>
-      <span className="pg-game-score">本輪得分 {game.records.reduce((total, record) => total + record.score, 0)}</span>
-      <span className="pg-game-coins">金幣 +{earned}</span>
+      <span className="pg-game-title">{t("助詞小遊戲")}</span>
+      <span className="pg-game-score">{t("本輪得分 {score}", { score: game.records.reduce((total, record) => total + record.score, 0) })}</span>
+      <span className="pg-game-coins">{t("金幣 +{coins}", { coins: earned })}</span>
     </div>
 
     {game.summary

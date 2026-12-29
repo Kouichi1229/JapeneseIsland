@@ -15,6 +15,7 @@ import { playUiClick } from "@/utils/soundEffects";
 import TemizuSequence from "@/components/minigames/shrine/TemizuSequence";
 import SanpaiSequence from "@/components/minigames/shrine/SanpaiSequence";
 import ShrineSpecialEgg from "./ShrineSpecialEgg";
+import { useI18n } from "@/i18n";
 
 export type RitualPhase = "torii" | "temizu" | "sanpai" | "egg" | "done";
 
@@ -60,6 +61,7 @@ export default function ShrineRitualFlow({
   onOpenOmikuji,
   onOpenEma,
 }: ShrineRitualFlowProps) {
+  const { t } = useI18n();
   const [phase, setPhase] = useState<RitualPhase>(initialPhase);
   const variant = getSanpaiVariant(shrine.id);
   const exception = isSanpaiVariantException(shrine.id);
@@ -153,7 +155,7 @@ export default function ShrineRitualFlow({
           {phase === "done" && <section className="shrine-ritual-panel is-static" aria-label="參拜完成">
             <div className="shrine-ritual-done" role="status">
               <strong>🎉 <span lang="ja" className="font-jp">{shrine.nameJa}</span>・參拜完成</strong>
-              <p>{variant.summaryZh}與境內彩蛋都已完成，已記錄為造訪過的神社（不會宣稱你真的到訪）。</p>
+              <p>{t("{name}與境內彩蛋都已完成，已記錄為造訪過的神社（不會宣稱你真的到訪）。", { name: t(variant.summaryZh) })}</p>
               <p className="shrine-ritual-note">社務所可以蓋章頒發這座神社的遊戲原創御朱印；御朱印不是神社官方授與品。</p>
               <div className="shrine-ritual-actions">
                 <button type="button" className="shrine-primary-button shrine-cta-button" onClick={onOpenGoshuin}>前往社務所領御朱印</button>
