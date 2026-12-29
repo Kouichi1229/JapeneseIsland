@@ -48,6 +48,7 @@ export interface CharacterCustomizerModalProps {
   exportSaveCode: () => string;
   importProgress: (value: string) => void;
   onDevAllUnlock?: () => void;
+  onLoveUnlock?: () => void;
   devSnapshotAvailable?: boolean;
   onRestoreDevSnapshot?: () => void;
   /** 沖繩旅行島解鎖的 3D 手持物（獨立存檔，不寫進 jli-progress）。 */
@@ -70,6 +71,7 @@ export default function CharacterCustomizerModal({
   exportSaveCode,
   importProgress,
   onDevAllUnlock,
+  onLoveUnlock,
   devSnapshotAvailable = false,
   onRestoreDevSnapshot,
   okinawaUnlocked = [],
@@ -384,6 +386,7 @@ export default function CharacterCustomizerModal({
           exportSaveCode={exportSaveCode}
           importProgress={importProgress}
           onDevAllUnlock={onDevAllUnlock}
+          onLoveUnlock={onLoveUnlock}
           devSnapshotAvailable={devSnapshotAvailable}
           onRestoreDevSnapshot={onRestoreDevSnapshot}
         />
