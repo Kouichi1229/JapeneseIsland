@@ -9,6 +9,9 @@ export const PARTICLE_ROUND_SIZE = 8;
 
 export const PARTICLE_GROUP_QUOTA = 2;
 
+/** 再來一輪至少要換掉的題數（出題順序一併重洗）。 */
+export const PARTICLE_MIN_FRESH_QUESTIONS = 2;
+
 export const PARTICLE_FIRST_TRY_SCORE = 10;
 
 export const PARTICLE_SECOND_TRY_SCORE = 5;

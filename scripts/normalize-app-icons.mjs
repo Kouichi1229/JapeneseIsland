@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// One-off: trim the transparent margin around the app icon artwork and re-render it
-// full-bleed so iOS/Android never show a white ring inside the rounded mask.
+// Re-render the app icon artwork full-bleed so iOS/Android never show a white ring
+// inside the rounded mask. Maskable targets are additionally composited onto the
+// artwork's own border colour, so the squared edges are opaque all the way out.
 // Usage: node scripts/normalize-app-icons.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -12,7 +13,10 @@ const SOURCE = resolve(root, 'src/app/icon.png');
 const TARGETS = [
   { path: resolve(root, 'src/app/icon.png'), size: 512 },
   { path: resolve(root, 'src/app/apple-icon.png'), size: 180 },
+  { path: resolve(root, 'public/icon-192.png'), size: 192 },
   { path: resolve(root, 'public/icon-512.png'), size: 512 },
+  { path: resolve(root, 'public/icon-maskable-192.png'), size: 192, background: 'artwork' },
+  { path: resolve(root, 'public/icon-maskable-512.png'), size: 512, background: 'artwork' },
 ];
 const ALPHA_THRESHOLD = 8;
 
@@ -90,9 +94,43 @@ function contentBounds({ width, height, px }) {
   return { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 };
 }
 
+// Dominant colour of the artwork ring just inside its dark outline. Maskable icons
+// reuse it to fill the transparent rounded corners, so the tile reads as one
+// continuous artwork instead of a light ring around it.
+function artworkFillColor(source, box) {
+  const unit = Math.min(box.width, box.height);
+  const inset = Math.max(2, Math.round(unit * 0.02));
+  const thickness = Math.max(2, Math.round(unit * 0.04));
+  const inBand = (value, start) => value >= start && value < start + thickness;
+  const buckets = new Map();
+  for (let y = box.y; y < box.y + box.height; y++) {
+    const inBandY = inBand(y, box.y + inset) || inBand(y, box.y + box.height - inset - thickness);
+    for (let x = box.x; x < box.x + box.width; x++) {
+      const inBandX = inBand(x, box.x + inset) || inBand(x, box.x + box.width - inset - thickness);
+      if (!inBandY && !inBandX) continue;
+      const i = (y * source.width + x) * 4;
+      if (source.px[i + 3] < 250) continue;
+      const key = ((source.px[i] >> 3) << 10) | ((source.px[i + 1] >> 3) << 5) | (source.px[i + 2] >> 3);
+      const bucket = buckets.get(key) ?? { count: 0, r: 0, g: 0, b: 0 };
+      bucket.count += 1;
+      bucket.r += source.px[i];
+      bucket.g += source.px[i + 1];
+      bucket.b += source.px[i + 2];
+      buckets.set(key, bucket);
+    }
+  }
+  let best = null;
+  for (const bucket of buckets.values()) {
+    if (!best || bucket.count > best.count) best = bucket;
+  }
+  if (!best) throw new Error('icon artwork has no opaque ring to sample');
+  return [Math.round(best.r / best.count), Math.round(best.g / best.count), Math.round(best.b / best.count)];
+}
+
 // Area-weighted (box) sampling on premultiplied alpha: sharp when scaling down,
 // smooth when scaling up, and free of dark fringes around transparent edges.
-function renderCover(source, box, size) {
+// With `background`, the result is composited onto that colour and fully opaque.
+function renderCover(source, box, size, background = null) {
   const scale = Math.max(size / box.width, size / box.height);
   const offsetX = (size - box.width * scale) / 2;
   const offsetY = (size - box.height * scale) / 2;
@@ -132,10 +170,23 @@ function renderCover(source, box, size) {
       }
       const o = (dy * size + dx) * 4;
       if (area > 0 && alpha > 0) {
-        out[o] = clamp(r / alpha);
-        out[o + 1] = clamp(g / alpha);
-        out[o + 2] = clamp(b / alpha);
-        out[o + 3] = clamp((alpha / area) * 255);
+        const coverage = alpha / area;
+        if (background) {
+          out[o] = clamp((r / alpha) * coverage + background[0] * (1 - coverage));
+          out[o + 1] = clamp((g / alpha) * coverage + background[1] * (1 - coverage));
+          out[o + 2] = clamp((b / alpha) * coverage + background[2] * (1 - coverage));
+          out[o + 3] = 255;
+        } else {
+          out[o] = clamp(r / alpha);
+          out[o + 1] = clamp(g / alpha);
+          out[o + 2] = clamp(b / alpha);
+          out[o + 3] = clamp(coverage * 255);
+        }
+      } else if (background) {
+        out[o] = background[0];
+        out[o + 1] = background[1];
+        out[o + 2] = background[2];
+        out[o + 3] = 255;
       }
     }
   }
@@ -189,9 +240,12 @@ function encodePng(px, size) {
 
 const source = decodePng(SOURCE);
 const box = contentBounds(source);
+const artworkFill = artworkFillColor(source, box);
 console.log(`source ${SOURCE}: ${source.width}x${source.height}, artwork ${box.width}x${box.height} at (${box.x}, ${box.y})`);
+console.log(`artwork edge colour: rgb(${artworkFill.join(', ')})`);
 
 for (const target of TARGETS) {
-  writeFileSync(target.path, encodePng(renderCover(source, box, target.size), target.size));
-  console.log(`wrote ${target.path} (${target.size}x${target.size}, full-bleed)`);
+  const background = target.background === 'artwork' ? artworkFill : null;
+  writeFileSync(target.path, encodePng(renderCover(source, box, target.size, background), target.size));
+  console.log(`wrote ${target.path} (${target.size}x${target.size}, full-bleed${background ? ', opaque maskable' : ''})`);
 }
