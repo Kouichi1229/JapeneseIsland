@@ -15,6 +15,7 @@ import { SHRINE_BY_ID } from "@/data/culture/shrines";
 import { SHRINE_ROUTE_NODES, type ShrineRouteNodeId } from "@/data/culture/shrineRituals";
 import { getShamushoGateState } from "@/features/culture/shrineRitualGate";
 import { OMAMORI_ITEMS } from "@/data/culture/omamori";
+import { ShrineStatsRow } from "./ShrineStatsRow";
 import { OMIKUJI_COST } from "@/data/culture/omikuji";
 import { localDateKey } from "@/utils/dailyTreasure";
 import { playDangoChime, playUiClick } from "@/utils/soundEffects";
@@ -290,16 +291,16 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
         <span className="shrine-disclaimer-badge inline-flex items-center gap-1"><GameIcon name="torii" size={13} />一般神社常見流程・例外神社另標示</span>
         <span className="shrine-disclaimer-badge is-original inline-flex items-center gap-1"><GameIcon name="pencil" size={13} />{GOSHUIN_DISCLAIMER_ZH}</span>
       </div>
-      <div className="shrine-island-stats">
-        <span className="inline-flex items-center gap-1"><GameIcon name="pencil" size={13} />已收藏御朱印 <b>{collectedCount}</b> / {shrines.length}</span>
-        <span className="inline-flex items-center gap-1"><GameIcon name="hiker" size={13} />已參拜神社 <b>{culture.visitedShrineIds.length}</b></span>
-        <span className="inline-flex items-center gap-1"><GameIcon name="sparkle" size={13} />已完成境內彩蛋 <b>{culture.completedShrineEggIds.length}</b> / {shrines.length}</span>
-        <span className="inline-flex items-center gap-1"><GameIcon name="medal" size={13} />已請領御守 <b>{userProgress.progress.purchasedOmamoriIds.length}</b> / {OMAMORI_ITEMS.length}</span>
-        <span className="inline-flex items-center gap-1"><GameIcon name="sprout" size={13} />已掛繪馬 <b>{userProgress.progress.emaWishes.length}</b></span>
-        {geographyMasterCollected
-          ? <span className="shrine-master-badge inline-flex items-center gap-1"><GameIcon name="medal" size={13} />地理達人御朱印已收藏</span>
-          : <span className="shrine-master-hint">地理達人御朱印請到地理島挑戰</span>}
-      </div>
+      <ShrineStatsRow
+        collectedCount={collectedCount}
+        shrineCount={shrines.length}
+        visitedCount={culture.visitedShrineIds.length}
+        completedEggCount={culture.completedShrineEggIds.length}
+        omamoriCount={userProgress.progress.purchasedOmamoriIds.length}
+        omamoriTotal={OMAMORI_ITEMS.length}
+        emaWishCount={userProgress.progress.emaWishes.length}
+        geographyMasterCollected={geographyMasterCollected}
+      />
       <div className="shrine-quick-actions">
         <button type="button" className="preview-shop-button" onClick={openOmamori}><GameIcon name="medal" size={13} /> 社務所・御守授與處</button>
         <button type="button" className="preview-shop-button" onClick={openEmaRack}><GameIcon name="sprout" size={13} /> 繪馬掛所許願</button>

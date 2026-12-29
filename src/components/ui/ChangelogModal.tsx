@@ -24,10 +24,10 @@ export default function ChangelogModal({ open, onClose }: Props) {
         aria-labelledby="changelog-title"
         onClick={(event) => event.stopPropagation()}
       >
-        <button className="daily-modal-close" onClick={onClose} aria-label="關閉更新日誌">×</button>
+        <button className="daily-modal-close" onClick={onClose} aria-label={t('關閉更新日誌')}>×</button>
         <p className="eyebrow">WHAT&apos;S NEW · {t('版本更新手札')}</p>
-        <h2 id="changelog-title" className="inline-flex items-center gap-2"><GameIcon name="bell" size={18} />群島更新日誌</h2>
-        <p className="section-hint">看看群島最近多了哪些新風景，點擊「前往體驗」就能立刻出發。</p>
+        <h2 id="changelog-title" className="inline-flex items-center gap-2"><GameIcon name="bell" size={18} />{t('群島更新日誌')}</h2>
+        <p className="section-hint">{t('看看群島最近多了哪些新風景，點擊「前往體驗」就能立刻出發。')}</p>
         <div className="changelog-list">
           {CHANGELOG_ENTRIES.map((source, index) => {
             const entry = localizeChangelogEntry(source, locale);
@@ -36,7 +36,7 @@ export default function ChangelogModal({ open, onClose }: Props) {
                 <header className="changelog-entry-head">
                   <span className="changelog-version">{entry.version}</span>
                   <span className="changelog-date">{entry.date}</span>
-                  {index === 0 && <span className="changelog-latest-badge">最新</span>}
+                  {index === 0 && <span className="changelog-latest-badge">{t('最新')}</span>}
                 </header>
                 <h3>{entry.title}</h3>
                 <ul>
@@ -52,7 +52,7 @@ export default function ChangelogModal({ open, onClose }: Props) {
                 </ul>
                 {entry.actionLink && (
                   <Link className="changelog-action" href={entry.actionLink} onClick={onClose}>
-                    前往體驗 →
+                    {t('前往體驗 →')}
                   </Link>
                 )}
                 {entry.links && entry.links.length > 0 && (
@@ -61,7 +61,7 @@ export default function ChangelogModal({ open, onClose }: Props) {
                       <Link className="changelog-action" href={link.href} onClick={onClose} key={link.href}>
                         {link.icon && <GameIcon name={link.icon} size={14} />}
                         <span className="changelog-action-label">{link.label}</span>
-                        前往體驗 →
+                        {t('前往體驗 →')}
                       </Link>
                     ))}
                   </div>
