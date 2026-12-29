@@ -37,6 +37,8 @@ export const en: TranslationDictionary = {
   'common.next': 'Next',
   'common.previous': 'Back',
   'common.back': 'Back',
+  '版本更新手札': 'Version Notes',
+  '最新': 'Latest',
   'common.loading': 'Loading…',
   'common.start': 'Start',
   'common.retry': 'Try again',

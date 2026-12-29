@@ -823,4 +823,14 @@ export const uiReviewedEn: TranslationDictionary = {
   '平假名演變': 'Hiragana evolution',
   '片假名演變': 'Katakana evolution',
 
+  '其他選項：{options}，都不符合本題的接續與語境。':
+    'Other options—{options}—do not fit this sentence’s connection or context.',
+  '最佳連續': 'Best streak',
+  '造景：': 'Scenery: ',
+  '我': 'Me',
+  '景點': 'spots',
+  '選一塊繪馬圖案，寫下日語或中文願望。掛上後，3D 繪馬架會多出屬於你的那一塊；架上展示最近 {count} 塊，全部願望都保存在護照進度中。':
+    'Pick an ema design and write a wish in Japanese or Chinese. Once hung, your plaque appears on the 3D ema rack; the rack shows the latest {count} plaques, and every wish is kept in your passport progress.',
+  '2. 寫下願望（{count} 字以內）': '2. Write your wish (up to {count} characters)',
+
 };
