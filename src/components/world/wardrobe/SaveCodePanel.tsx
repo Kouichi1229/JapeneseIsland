@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import { GameIcon } from '../../ui/GameIcons';
 import { useI18n } from '../../../i18n';
+import { isLoveAccessCode } from '../../../features/love/persistence/loveAccess';
 
 const DEV_ALL_UNLOCK_CODES = new Set(['POKA-DEV-ALL', 'SUNNY2026']);
 
@@ -11,6 +12,7 @@ type SaveCodePanelProps = {
   exportSaveCode: () => string;
   importProgress: (value: string) => void;
   onDevAllUnlock?: () => void;
+  onLoveUnlock?: () => void;
   devSnapshotAvailable?: boolean;
   onRestoreDevSnapshot?: () => void;
 };
@@ -19,6 +21,7 @@ export default function SaveCodePanel({
   exportSaveCode,
   importProgress,
   onDevAllUnlock,
+  onLoveUnlock,
   devSnapshotAvailable = false,
   onRestoreDevSnapshot,
 }: SaveCodePanelProps) {
@@ -37,8 +40,18 @@ export default function SaveCodePanel({
   };
 
   const applySaveCode = () => {
-    const value = saveInput.trim();
+    const value = saveInput.normalize('NFKC').trim();
     if (!value) return;
+    if (isLoveAccessCode(value)) {
+      if (!onLoveUnlock) {
+        setSaveNotice(t('此裝置未啟用站長密技。'));
+        return;
+      }
+      onLoveUnlock();
+      setSaveNotice(t('站長碼驗證成功：🌸 戀愛心動島已解鎖'));
+      setSaveInput('');
+      return;
+    }
     if (DEV_ALL_UNLOCK_CODES.has(value.toUpperCase())) {
       if (!onDevAllUnlock) {
         setSaveNotice(t('此裝置未啟用站長密技。'));
@@ -62,7 +75,7 @@ export default function SaveCodePanel({
     <summary className="inline-flex items-center gap-1.5"><GameIcon name="save" size={15} />{t('存檔代碼 / 匯入')}</summary>
     <div className="savecode-actions mt-2">
       <button type="button" className="tag" onClick={copySaveCode}><GameIcon name="copy" size={14} />{t('複製存檔代碼')}</button>
-      <input value={saveInput} onChange={(event) => setSaveInput(event.target.value)} placeholder={t('貼上 JLI1-... 存檔代碼還原進度')} aria-label={t('存檔代碼')} />
+      <input value={saveInput} onChange={(event) => setSaveInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') applySaveCode(); }} placeholder={t('貼上 JLI1-... 存檔代碼還原進度')} aria-label={t('存檔代碼')} />
       <button type="button" className="tag" onClick={applySaveCode}><GameIcon name="download" size={14} />{t('匯入')}</button>
     </div>
     {devSnapshotAvailable && <div className="dev-unlock-row">
