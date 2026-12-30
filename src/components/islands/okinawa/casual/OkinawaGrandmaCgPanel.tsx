@@ -119,7 +119,6 @@ export default function OkinawaGrandmaCgPanel({
 
     {state.stage === 'choice' && <OkinawaChoiceOverlay
       variant="grandma-cg"
-      layout="row"
       title={copy.cgChooseHint}
       options={[
         {

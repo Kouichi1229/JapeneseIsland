@@ -14,20 +14,18 @@ export interface OkinawaChoiceOption {
  * 沖繩兩個對話共用的中央毛玻璃選項浮層：首里民宿三幕與老奶奶彩蛋 CG 都走這一套，
  * 浮層壓在場景／CG 上方，選完立刻消失，底部對話框不會因為選項而變胖。
  *
- * `bottomOffset` 是底部對話框的實測高度，浮層靠它讓出空間，
- * 桌機與手機橫式都能維持「選項框與對話框同寬、同中心線」且不捲動。
+ * 選項一律上下堆疊、置中，每個選項是一條與底部對話框同寬同中心線的橫向毛玻璃條，
+ * `bottomOffset` 是底部對話框的實測高度，浮層靠它讓出空間，桌機與手機橫式都不捲動。
  */
 export default function OkinawaChoiceOverlay({
   variant,
   title,
-  layout = 'stack',
   options,
   onChoose,
   bottomOffset,
 }: {
   variant: 'inn' | 'grandma-cg';
   title: string;
-  layout?: 'stack' | 'row';
   options: OkinawaChoiceOption[];
   onChoose: (id: string) => void;
   bottomOffset: number;
@@ -40,7 +38,7 @@ export default function OkinawaChoiceOverlay({
   return <div className={`okinawa-choice-layer okinawa-choice-layer--${variant}`} style={style}>
     <p className="okinawa-choice-title">{title}</p>
     <div
-      className={`okinawa-choice-options${layout === 'row' ? ' is-row' : ''}`}
+      className="okinawa-choice-options"
       role="group"
       aria-label={title}
     >

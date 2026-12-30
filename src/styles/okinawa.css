@@ -534,7 +534,7 @@
   margin: 0;
   border-radius: 999px;
   border: 1px solid rgba(255, 214, 150, 0.42);
-  background: rgba(32, 20, 12, 0.62);
+  background: rgba(32, 20, 12, 0.74);
   padding: 3px 12px;
   color: #ffe6c2;
   font-size: 11px;
@@ -547,15 +547,11 @@
 
 .okinawa-choice-options {
   display: grid;
+  grid-auto-flow: row;
   gap: 6px;
   width: var(--okinawa-choice-w, min(96vw, 640px));
   max-width: 100%;
   pointer-events: auto;
-}
-
-.okinawa-choice-options.is-row {
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
 }
 
 .okinawa-choice-option {
@@ -566,7 +562,7 @@
   min-width: 0;
   border: 1px solid rgba(255, 214, 150, 0.42);
   border-radius: 14px;
-  background: rgba(32, 20, 12, 0.68);
+  background: rgba(32, 20, 12, 0.78);
   padding: 8px 12px;
   color: #fff4e4;
   text-align: left;
@@ -579,12 +575,12 @@
 
 .okinawa-choice-option:active {
   transform: scale(0.99);
-  background: rgba(58, 36, 20, 0.76);
+  background: rgba(52, 32, 18, 0.86);
 }
 
 .okinawa-choice-option.is-emphasis {
   border-color: rgba(255, 190, 110, 0.85);
-  background: rgba(64, 38, 18, 0.74);
+  background: rgba(60, 36, 18, 0.84);
 }
 
 .okinawa-choice-option-icon {
@@ -605,13 +601,15 @@
   font-size: 12.5px;
   font-weight: 900;
   line-height: 1.3;
-  color: #ffe6c2;
+  color: #ffe9c8;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 .okinawa-choice-option-sub {
   font-size: 10.5px;
   line-height: 1.28;
-  color: #ecd3b4;
+  color: #f2dcc0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 /* 老奶奶 CG：選項條與底部對話框同寬（同一個左右內距），浮層壓在 CG 上方。 */
@@ -694,12 +692,19 @@
     padding-right: max(10px, env(safe-area-inset-left, 0px));
   }
 
+  /* 手機橫式：選項條壓縮內距與行高，但主行與副行兩種語言都要完整可見。 */
   .okinawa-choice-option {
-    padding: 6px 9px;
+    padding: 5px 9px;
+  }
+
+  .okinawa-choice-option-label {
+    font-size: 12px;
+    line-height: 1.25;
   }
 
   .okinawa-choice-option-sub {
-    display: none;
+    font-size: 10.5px;
+    line-height: 1.22;
   }
 
   .okinawa-grandma-cg-avatar {

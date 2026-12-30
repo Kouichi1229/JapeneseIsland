@@ -20,14 +20,17 @@ const rule = (css: string, selector: string) => {
 describe('沖繩兩個對話共用中央選項浮層', () => {
   it('民宿三幕與老奶奶 CG 都用同一個浮層元件，選項不再塞進底部對話框', () => {
     assert.match(OVERLAY, /className=\{`okinawa-choice-layer okinawa-choice-layer--\$\{variant\}`\}/);
-    assert.match(OVERLAY, /className=\{`okinawa-choice-options\$\{layout === 'row' \? ' is-row' : ''\}`\}/);
+    assert.match(OVERLAY, /className="okinawa-choice-options"/);
+    assert.doesNotMatch(OVERLAY, /is-row/);
 
+    assert.doesNotMatch(INN_PANEL, /layout="row"/);
     assert.doesNotMatch(INN_PANEL, /okinawa-inn-choices/);
     assert.doesNotMatch(INN_PANEL, /okinawa-inn-choice\b/);
     assert.match(INN_PANEL, /<OkinawaChoiceOverlay[\s\S]*?variant="inn"/);
     assert.match(INN_PANEL, /bottomOffset=\{cardHeight\}/);
     assert.match(INN_PANEL, /\{act\.replies && !reply && !collapsed && <OkinawaChoiceOverlay/);
 
+    assert.doesNotMatch(GRANDMA_PANEL, /layout="row"/);
     assert.doesNotMatch(GRANDMA_PANEL, /okinawa-grandma-cg-choice-box/);
     assert.match(GRANDMA_PANEL, /<OkinawaChoiceOverlay[\s\S]*?variant="grandma-cg"/);
     assert.match(GRANDMA_PANEL, /bottomOffset=\{panelHeight\}/);
@@ -59,6 +62,8 @@ describe('沖繩兩個對話共用中央選項浮層', () => {
     );
     const options = rule(CSS, '.okinawa-choice-options');
     assert.match(options, /width: var\(--okinawa-choice-w, min\(96vw, 640px\)\)/);
+    assert.match(options, /grid-auto-flow: row/);
+    assert.doesNotMatch(CSS, /grid-auto-flow: column/);
   });
 
   it('老奶奶：選項條與 40dvh 對話框同寬，手機橫式仍一屏看完', () => {
@@ -69,6 +74,7 @@ describe('沖繩兩個對話共用中央選項浮層', () => {
 
     const landscape = /@media \(orientation: landscape\) and \(max-height: 540px\)[^{]*\{([\s\S]*?)\n\}/.exec(CSS)?.[1] ?? '';
     assert.match(landscape, /\.okinawa-choice-layer--grandma-cg \{[\s\S]*?padding-left: max\(10px/);
-    assert.match(landscape, /\.okinawa-choice-option-sub \{\s*display: none;/);
+    assert.doesNotMatch(landscape, /\.okinawa-choice-option-sub \{[^}]*display: none/);
+    assert.match(landscape, /\.okinawa-choice-option-sub \{\s*font-size: 10\.5px;/);
   });
 });
