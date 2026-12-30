@@ -9,7 +9,7 @@ import { KINJO_STONE_PATH_ISHIGANTO } from '../../../../../../features/okinawa/e
 import { KINJO_MATS } from './kinjoMaterials';
 import { createVerticalTextTexture } from './kinjoTextures';
 
-/** 左側石垣牆角的深灰岩「石敢當」石碑：正面直排三個字。 */
+/** 左側石垣牆角的深灰岩「石敢當」石碑：正面由上而下直排三個字。 */
 export function IshigantoStone() {
   const stone = KINJO_STONE_PATH_ISHIGANTO;
   const texture = useMemo(() => createVerticalTextTexture({
@@ -17,7 +17,8 @@ export function IshigantoStone() {
     height: 512,
     background: P.ishiganto,
     color: '#DDD8CB',
-    lines: LANE.ishiganto.text,
+    /* 逐字改寫成單一行，讓三個字自上而下垂直排列並置中。 */
+    lines: [LANE.ishiganto.text.join('')],
     weathering: 320,
   }), []);
   useEffect(() => () => texture?.dispose(), [texture]);

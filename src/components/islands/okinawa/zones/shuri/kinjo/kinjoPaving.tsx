@@ -2,7 +2,10 @@
 
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import { KINJO_STONE_PATH_LAYOUT } from '../../../../../../features/okinawa/engine/kinjoStonePath';
+import {
+  KINJO_STONE_PATH_LAYOUT,
+  KINJO_STONE_PATH_TURN_FILL_SLABS,
+} from '../../../../../../features/okinawa/engine/kinjoStonePath';
 import { KINJO_STONE_PATH_LANDINGS } from '../../../../../../features/okinawa/engine/kinjoStonePathProfile';
 import { KINJO_MATS } from './kinjoMaterials';
 import { KinjoInstances, type KinjoInstance } from './kinjoInstancing';
@@ -12,6 +15,23 @@ const SLAB_SIDES = [5, 6, 7] as const;
 function wobble(seed: number, index: number): number {
   const value = Math.imul(seed * 2654435761 + index * 40503 + 12345, 2246822519) >>> 0;
   return (value % 10000) / 10000;
+}
+
+/** 每塊石板極小的 Y 軸錯位，避免相鄰石板共面而產生 Z-fighting 閃爍。 */
+function slabLift(index: number): number {
+  return ((index * 0.61803398875) % 1) * 0.005;
+}
+
+interface RenderSlab {
+  sides: number;
+  tone: number;
+  x: number;
+  z: number;
+  topY: number;
+  yaw: number;
+  width: number;
+  depth: number;
+  thickness: number;
 }
 
 /**
@@ -64,7 +84,7 @@ export function KinjoPaving() {
       material: THREE.Material;
       items: KinjoInstance[];
     }>();
-    for (const slab of KINJO_STONE_PATH_LAYOUT.slabs) {
+    const addSlab = (slab: RenderSlab, lift: number) => {
       const geometry = slabGeometries.get(slab.sides as (typeof SLAB_SIDES)[number]) ?? slabGeometries.get(6)!;
       const material = KINJO_MATS.slabs[slab.tone] ?? KINJO_MATS.slabs[0];
       const key = `${slab.sides}-${slab.tone}`;
@@ -74,11 +94,13 @@ export function KinjoPaving() {
         buckets.set(key, bucket);
       }
       bucket.items.push({
-        position: [slab.x, slab.topY - slab.thickness / 2, slab.z],
+        position: [slab.x, slab.topY - slab.thickness / 2 + lift, slab.z],
         rotation: [0, slab.yaw, 0],
         scale: [slab.width / 2, slab.thickness, slab.depth / 2],
       });
-    }
+    };
+    KINJO_STONE_PATH_LAYOUT.slabs.forEach((slab, index) => addSlab(slab, slabLift(index)));
+    KINJO_STONE_PATH_TURN_FILL_SLABS.forEach((slab, index) => addSlab(slab, slabLift(index + 500)));
     return [...buckets.entries()].map(([key, bucket]) => ({ key, ...bucket }));
   }, [slabGeometries]);
 
@@ -117,7 +139,7 @@ export function KinjoPaving() {
       </mesh>
       {LANDING_STONES.map((stone, index) => <mesh
         key={`kinjo-landing-stone-${landing.id}-${index}`}
-        position={[stone.dx, landing.y - 0.03, stone.dz]}
+        position={[stone.dx, landing.y - 0.03 + 0.002 + index * 0.0008, stone.dz]}
         rotation={[0, stone.yaw, 0]}
         scale={[1, 1, stone.depth / stone.width]}
         material={KINJO_MATS.slabs[stone.tone]}

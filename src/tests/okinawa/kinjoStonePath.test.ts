@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { KINJO_STONE_PATH } from '@/data/okinawa/kinjoStonePath';
 import {
   KINJO_STONE_PATH_LAYOUT,
+  KINJO_STONE_PATH_TURN_FILL_SLABS,
   distanceToKinjoStonePath,
 } from '@/features/okinawa/engine/kinjoStonePath';
 import {
@@ -74,6 +75,19 @@ function frameOffset(runIndex: number, slab: { x: number; z: number }) {
     s: frame.startS + frame.length * t,
     offset: (slab.x - px) * rightX + (slab.z - pz) * rightZ,
   };
+}
+
+/** 世界座標是否落在某段步道 3m 寬的石板矩形內（含頭尾）。 */
+function insideRunRect(runIndex: number, x: number, z: number, halfWidth = KINJO_STONE_PATH.width / 2) {
+  const frame = KINJO_STONE_PATH_RUN_FRAMES[runIndex];
+  const dx = frame.toX - frame.fromX;
+  const dz = frame.toZ - frame.fromZ;
+  const lengthSquared = dx * dx + dz * dz;
+  const t = ((x - frame.fromX) * dx + (z - frame.fromZ) * dz) / lengthSquared;
+  if (t < 0 || t > 1) return false;
+  const px = frame.fromX + dx * t;
+  const pz = frame.fromZ + dz * t;
+  return Math.hypot(x - px, z - pz) <= halfWidth;
 }
 
 function luminance(hex: string) {
@@ -379,5 +393,51 @@ describe('金城町石疊道：連續不規則石板斜坡道', () => {
     assert.match(source, /IshigantoStone/, '缺少石敢當石碑');
     assert.match(source, /LANE\.ishiganto\.text/, '石敢當必須直排「石敢當」三個字');
     assert.match(source, /createVerticalTextTexture/, '立牌與石敢當必須用 CanvasTexture 直排文字');
+  });
+
+  it('轉彎內側的路緣石不再橫跨石板路面，前後兩段鋪面無縫連通', () => {
+    for (const curb of KINJO_STONE_PATH_LAYOUT.curbs) {
+      const crossesPavement = insideRunRect(0, curb.x, curb.z) || insideRunRect(1, curb.x, curb.z);
+      assert.equal(
+        crossesPavement,
+        false,
+        `路緣石 (${curb.x.toFixed(2)}, ${curb.z.toFixed(2)}) 橫跨在石板路面上`,
+      );
+    }
+  });
+
+  it('轉彎外側深綠色圓弧補上連續路緣石護邊，左右外框完整閉合', () => {
+    const center = kinjoStonePathPointAtS(KINJO_STONE_PATH_TURN_S);
+    const radius = KINJO_STONE_PATH.width / 2 + KINJO_STONE_PATH.curb.offset;
+    const curbs = KINJO_STONE_PATH_LAYOUT.curbs;
+    for (let deg = -150; deg <= -60; deg += 5) {
+      const angle = (deg * Math.PI) / 180;
+      const x = center.x + Math.cos(angle) * radius;
+      const z = center.z + Math.sin(angle) * radius;
+      const nearest = Math.min(...curbs.map((curb) => Math.hypot(curb.x - x, curb.z - z)));
+      assert.ok(nearest < 0.3, `外側圓弧 ${deg}° 缺少路緣石收邊（最近 ${nearest.toFixed(2)}m）`);
+    }
+  });
+
+  it('轉角空曠底板補鋪不規則石灰岩板，全部落在圓台內且不壓到主步道', () => {
+    assert.ok(KINJO_STONE_PATH_TURN_FILL_SLABS.length >= 4, '轉角補鋪石板太少');
+    const center = kinjoStonePathPointAtS(KINJO_STONE_PATH_TURN_S);
+    const surface = kinjoStonePathSurfaceAtS(KINJO_STONE_PATH_TURN_S);
+    for (const slab of KINJO_STONE_PATH_TURN_FILL_SLABS) {
+      assert.ok(slab.sides >= 5 && slab.sides <= 7, `${slab.id} 不是 5～7 邊的低多邊形`);
+      assert.ok(slab.thickness >= 0.04 && slab.thickness <= 0.08, `${slab.id} 厚度不對`);
+      assert.ok(Math.abs(slab.topY - surface) < 0.02, `${slab.id} 沒有貼齊轉角台面`);
+      const radius = Math.hypot(slab.x - center.x, slab.z - center.z);
+      assert.ok(radius > 0.4 && radius < KINJO_STONE_PATH.turnRadius, `${slab.id} 跑到圓台外`);
+      const angle = (Math.atan2(slab.z - center.z, slab.x - center.x) * 180) / Math.PI;
+      assert.ok(angle <= -60 && angle >= -150, `${slab.id} 不在轉角外側圓弧`);
+      assert.equal(
+        insideRunRect(0, slab.x, slab.z) || insideRunRect(1, slab.x, slab.z),
+        false,
+        `${slab.id} 壓在兩段主步道的石板上`,
+      );
+    }
+    const tones = new Set(KINJO_STONE_PATH_TURN_FILL_SLABS.map((slab) => slab.tone));
+    assert.ok(tones.size >= 2, '補鋪石板顏色太單一');
   });
 });
