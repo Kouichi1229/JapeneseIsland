@@ -73,9 +73,9 @@ const SHURI_MINSHUKU_POS = SHURI_MINSHUKU;
  * 壺屋やちむん工坊：首里駅高架軌道西側的開闊草地。
  * 整組往石疊道與輕軌這一側平移約 4.5m（舊座標 −6.7, −4.3），
  * 落在石疊道與高架軌道之間的舒適草地：
- * 與石疊道最近的外框角留 5m、離古民家民宿「美ら島の宿」約 28m、
+ * 與石疊道最近的外框角留 4m、離古民家民宿「美ら島の宿」約 28m、
  * 離首里站階梯落地點約 12m，不會擋住月台樓梯，也不壓到国際通的散步道。
- * 建築、登窯、展示架與招牌整體等比放大 1.4 倍，看起來更真實大氣。
+ * 建築、登窯、展示架與招牌整體等比放大 1.45 倍，從攤販亭擴建為赤瓦木造陶器工坊。
  */
 const SHURI_TSUBOYA = { x: -7.5, z: -8.75 };
 
@@ -85,10 +85,32 @@ const SHURI_TSUBOYA = { x: -7.5, z: -8.75 };
  * 這個角度由 `okinawaYachimunPlacement.test.ts` 守門。
  */
 const YACHIMUN_ROTATION = 1.157832;
-/** 0.8 → 1.12：整體等比放大 1.4 倍。 */
-const YACHIMUN_SCALE = 1.12;
+/** 原始工坊以 0.8 倍建模；0.8 → 1.16 等於整體等比放大 1.45 倍。 */
+const YACHIMUN_BASE_SCALE = 0.8;
+const YACHIMUN_SCALE = 1.16;
 /** 工坊木地板：踏板厚度與頂面高度（本地尺度，乘上 `YACHIMUN_SCALE` 才是世界高度）。 */
-const YACHIMUN_DECK = { thickness: 0.12, topLocalY: 0.17 } as const;
+const YACHIMUN_DECK = { thickness: 0.14, topLocalY: 0.2 } as const;
+
+/** 三台拉坯機工作站：全部排在半開放的工坊前緣，等距面向走道。 */
+const YACHIMUN_WHEEL_STATIONS = [
+  { id: 'throwing-west', x: -0.95, z: 2.45, yaw: 0.12 },
+  { id: 'throwing-centre', x: 0.05, z: 2.45, yaw: 0 },
+  { id: 'throwing-east', x: 1.05, z: 2.45, yaw: -0.14 },
+] as const;
+
+/** 陰乾展示木架：兩座多層木架錯落在工坊後半。 */
+const YACHIMUN_RACKS = [
+  { id: 'drying-west', x: -0.72, z: 1.15, width: 1.5, depth: 0.55, tiers: 3 },
+  { id: 'drying-east', x: 0.65, z: 1.1, width: 1.1, depth: 0.5, tiers: 2 },
+] as const;
+
+/** 師父站在最東側拉坯機旁，面向轉輪；不與拉坯機、木凳或展示架重疊。 */
+const YACHIMUN_MASTER_LOCAL = { x: 1.9, z: 2.05 } as const;
+const YACHIMUN_MASTER_FACING = YACHIMUN_ROTATION + Math.atan2(
+  YACHIMUN_WHEEL_STATIONS[2].x - YACHIMUN_MASTER_LOCAL.x,
+  YACHIMUN_WHEEL_STATIONS[2].z - YACHIMUN_MASTER_LOCAL.z,
+);
+
 function yachimunWorldPoint(localX: number, localZ: number): OkinawaProp2 {
   const cos = Math.cos(YACHIMUN_ROTATION);
   const sin = Math.sin(YACHIMUN_ROTATION);
@@ -102,8 +124,12 @@ export const SHURI_YACHIMUN_WORKSHOP = {
   origin: { ...SHURI_TSUBOYA },
   rotation: YACHIMUN_ROTATION,
   scale: YACHIMUN_SCALE,
-  kilnLocal: { x: -0.82, z: -0.32 },
-  /** 木地板：師父、拉坯台與陶器架都踩在同一個板面上。 */
+  /** 相對於原始 0.8 倍建模的放大倍率（1.45）。 */
+  enlargement: YACHIMUN_SCALE / YACHIMUN_BASE_SCALE,
+  /** 戶外登窯在工坊左側，柴堆整齊堆在窯邊。 */
+  kilnLocal: { x: -2.55, z: 1.3 },
+  firewoodLocal: { x: -2.55, z: 0.35 },
+  /** 木地板：師父、三台拉坯機與兩座展示架都踩在同一個板面上。 */
   deck: {
     thickness: YACHIMUN_DECK.thickness,
     topLocalY: YACHIMUN_DECK.topLocalY,
@@ -111,23 +137,44 @@ export const SHURI_YACHIMUN_WORKSHOP = {
     topY: YACHIMUN_DECK.topLocalY * YACHIMUN_SCALE,
   },
   local: {
-    centerX: 0.35,
-    centerZ: 1.95,
-    width: 2.6,
-    depth: 1.7,
-    postHeight: 2.15,
-    wheelLocal: { x: -0.62, z: 1.62 },
-    rackLocal: { x: 0.35, z: 2.35 },
-    masterLocal: { x: 1.4, z: 1.5 },
+    centerX: 0.3,
+    centerZ: 1.9,
+    width: 3.8,
+    depth: 2.5,
+    postHeight: 2.3,
+    wheelLocal: { x: YACHIMUN_WHEEL_STATIONS[0].x, z: YACHIMUN_WHEEL_STATIONS[0].z },
+    wheelStations: YACHIMUN_WHEEL_STATIONS,
+    rackLocal: { x: YACHIMUN_RACKS[0].x, z: YACHIMUN_RACKS[0].z },
+    racks: YACHIMUN_RACKS,
+    clayBenchLocal: { x: 1.72, z: 0.95 },
+    masterLocal: { ...YACHIMUN_MASTER_LOCAL },
+    gateLocal: { x: 0.42, z: 0.05 },
   },
-  /** 師父站在木地板上、雙腳貼齊板面；位置在拉坯台與陶器架之間。 */
-  masterStand: yachimunWorldPoint(1.4, 1.5),
-  wheelStand: yachimunWorldPoint(-0.62, 1.62),
-  rackStand: yachimunWorldPoint(0.35, 2.35),
+  /** 工坊屋簷與木地板的本地外框（碰撞與淨空測試共用同一份數字；登窯另在左側）。 */
+  boundsLocal: { minX: -1.9, maxX: 2.5, minZ: 0.15, maxZ: 3.65 },
+  /** 師父站在木地板上、雙腳貼齊板面；位置在最東側拉坯機旁。 */
+  masterStand: yachimunWorldPoint(YACHIMUN_MASTER_LOCAL.x, YACHIMUN_MASTER_LOCAL.z),
+  /** 師父面向最近一台拉坯機的世界 yaw。 */
+  masterFacing: YACHIMUN_MASTER_FACING,
+  wheelStand: yachimunWorldPoint(YACHIMUN_WHEEL_STATIONS[0].x, YACHIMUN_WHEEL_STATIONS[0].z),
+  wheelStands: YACHIMUN_WHEEL_STATIONS.map((station) => ({
+    id: station.id,
+    ...yachimunWorldPoint(station.x, station.z),
+  })),
+  rackStand: yachimunWorldPoint(YACHIMUN_RACKS[0].x, YACHIMUN_RACKS[0].z),
+  rackStands: YACHIMUN_RACKS.map((rack) => ({
+    id: rack.id,
+    width: rack.width,
+    depth: rack.depth,
+    ...yachimunWorldPoint(rack.x, rack.z),
+  })),
+  kilnStand: yachimunWorldPoint(-2.55, 1.3),
+  firewoodStand: yachimunWorldPoint(-2.55, 0.35),
+  clayBenchStand: yachimunWorldPoint(1.72, 0.95),
   /** 門口石獅子與唯一一塊「やちむん」木牌的位置。 */
-  entrance: yachimunWorldPoint(0.42, 0.68),
-  /** 木牌搬到木地板正前方（local +Z），和工坊正面一起正對輕軌。 */
-  signStand: yachimunWorldPoint(1.35, 3.15),
+  entrance: yachimunWorldPoint(0.42, 0.05),
+  /** 木牌立在木地板正前方的入口走道，和工坊正面一起正對輕軌。 */
+  signStand: yachimunWorldPoint(1.9, 3.9),
 } as const;
 
 const TAKETOMI_CORAL_WEST = { x: -2.9, z: -29.6 };
@@ -161,8 +208,23 @@ export const OKINAWA_OBSTACLE_BOXES: OkinawaObstacleBox[] = [
   )),
   obstacleBox('kokusai-vending', KOKUSAI_SHOP_FRONT_X - 0.6, -4.0, 0.9, 0.9),
   { id: 'shuri-minshuku', ...SHURI_MINSHUKU_OBSTACLE },
-  obstacleBox('shuri-yachimun-wheel', SHURI_YACHIMUN_WORKSHOP.wheelStand.x, SHURI_YACHIMUN_WORKSHOP.wheelStand.z, 0.42 * YACHIMUN_SCALE, 0.42 * YACHIMUN_SCALE),
-  obstacleBox('shuri-yachimun-rack', SHURI_YACHIMUN_WORKSHOP.rackStand.x, SHURI_YACHIMUN_WORKSHOP.rackStand.z, 1.62 * YACHIMUN_SCALE, 0.64 * YACHIMUN_SCALE),
+  ...SHURI_YACHIMUN_WORKSHOP.wheelStands.map((stand) => obstacleBox(
+    `shuri-yachimun-${stand.id}`,
+    stand.x,
+    stand.z,
+    0.7 * YACHIMUN_SCALE,
+    0.7 * YACHIMUN_SCALE,
+  )),
+  ...SHURI_YACHIMUN_WORKSHOP.rackStands.map((stand) => obstacleBox(
+    `shuri-yachimun-${stand.id}`,
+    stand.x,
+    stand.z,
+    stand.width * YACHIMUN_SCALE,
+    stand.depth * YACHIMUN_SCALE,
+  )),
+  obstacleBox('shuri-yachimun-kiln', SHURI_YACHIMUN_WORKSHOP.kilnStand.x, SHURI_YACHIMUN_WORKSHOP.kilnStand.z, 1.15 * YACHIMUN_SCALE, 1.0 * YACHIMUN_SCALE),
+  obstacleBox('shuri-yachimun-firewood', SHURI_YACHIMUN_WORKSHOP.firewoodStand.x, SHURI_YACHIMUN_WORKSHOP.firewoodStand.z, 0.8 * YACHIMUN_SCALE, 0.55 * YACHIMUN_SCALE),
+  obstacleBox('shuri-yachimun-clay-bench', SHURI_YACHIMUN_WORKSHOP.clayBenchStand.x, SHURI_YACHIMUN_WORKSHOP.clayBenchStand.z, 0.9 * YACHIMUN_SCALE, 0.5 * YACHIMUN_SCALE),
   ...SHURI_CASTLE_WALL_BOXES.map((box) => ({ ...box })),
   ...SHURI_CASTLE_RAMPARTS.map((box, index) => ({
     id: `shuri-rampart-${index}`,

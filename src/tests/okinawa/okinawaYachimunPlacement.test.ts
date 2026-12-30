@@ -86,12 +86,13 @@ describe('やちむん工坊：往左移到石疊道與輕軌之間的開闊草�
     x: workshop.origin.x + workshop.scale * (lx * cos + lz * sin),
     z: workshop.origin.z + workshop.scale * (-lx * sin + lz * cos),
   });
-  /** 工坊含屋簷與展示架的整體外框（本地尺度）。 */
+  /** 工坊含屋簷與展示架的整體外框（與資料層共用同一份本地邊界）。 */
+  const bounds = workshop.boundsLocal;
   const corners = [
-    world(-1.35, -1.0),
-    world(1.65, -1.0),
-    world(-1.35, 3.05),
-    world(1.65, 3.05),
+    world(bounds.minX, bounds.minZ),
+    world(bounds.maxX, bounds.minZ),
+    world(bounds.minX, bounds.maxZ),
+    world(bounds.maxX, bounds.maxZ),
   ];
   const workshopBox = {
     minX: Math.min(...corners.map((point) => point.x)),
@@ -150,7 +151,7 @@ describe('やちむん工坊：往左移到石疊道與輕軌之間的開闊草�
     }
   });
 
-  it('整組往內陸草地移進 4.5m、放大 1.4 倍，落在地圖草地內側不貼沙灘線', () => {
+  it('整組往內陸草地移進 4.5m、從 0.8 基準放大 1.45 倍，落在地圖草地內側不貼沙灘線', () => {
     const map = okinawaSceneMap('shuri-oldtown');
     const grassRadius = map.radius - 0.9;
     const originDistance = Math.hypot(workshop.origin.x - map.center.x, workshop.origin.z - map.center.z);
@@ -162,12 +163,15 @@ describe('やちむん工坊：往左移到石疊道與輕軌之間的開闊草�
     }
     const moved = Math.hypot(workshop.origin.x - (-6.7), workshop.origin.z - (-4.3));
     assert.ok(moved >= 4 && moved <= 5, `工坊只移動了 ${moved.toFixed(2)}m，不是約 4.5m`);
-    assert.ok(Math.abs(workshop.scale - 1.12) < 1e-9, `工坊縮放為 ${workshop.scale}，不是原本的 1.4 倍`);
-    assert.ok(Math.abs(workshop.scale / 0.8 - 1.4) < 1e-9, '工坊沒有等比放大 1.4 倍');
+    assert.ok(Math.abs(workshop.scale - 1.16) < 1e-9, `工坊縮放為 ${workshop.scale}，不是放大後的 1.45 倍`);
+    assert.ok(Math.abs(workshop.scale / 0.8 - 1.45) < 1e-9, '工坊沒有等比放大 1.45 倍');
+    assert.ok(Math.abs(workshop.enlargement - 1.45) < 1e-9);
+    assert.ok(Math.abs(workshop.local.width / 2.6 - 1.45) < 0.03, '工坊面寬沒有同步擴建到約 1.45 倍');
+    assert.ok(Math.abs(workshop.local.depth / 1.7 - 1.45) < 0.03, '工坊進深沒有同步擴建到約 1.45 倍');
     assert.equal(SHURI_STREET_PROPS.tsuboya.scale, workshop.scale);
   });
 
-  it('正面與やちむん木牌正對輕軌高架軌道，門口前方是沒有障礙的平地草地', () => {
+  it('工坊正面與やちむん木牌正對輕軌，師父面向拉坯機，門口前方是沒有障礙的平地草地', () => {
     const corridor = railCorridor();
     let nearest = corridor[0];
     let nearestDistance = Infinity;
@@ -194,9 +198,17 @@ describe('やちむん工坊：往左移到石疊道與輕軌之間的開闊草�
       'やちむん木牌沒有正對輕軌',
     );
     const potter = OKINAWA_CASUAL_NPCS.find((npc) => npc.id === 'tsuboya-potter')!;
+    const nearestWheel = workshop.wheelStands
+      .map((stand) => ({ stand, distance: Math.hypot(stand.x - workshop.masterStand.x, stand.z - workshop.masterStand.z) }))
+      .sort((a, b) => a.distance - b.distance)[0];
+    const toWheel = {
+      x: (nearestWheel.stand.x - workshop.masterStand.x) / nearestWheel.distance,
+      z: (nearestWheel.stand.z - workshop.masterStand.z) / nearestWheel.distance,
+    };
+    assert.equal(potter.facing, workshop.masterFacing);
     assert.ok(
-      Math.sin(potter.facing) * toRail.x + Math.cos(potter.facing) * toRail.z >= 0.999,
-      '陶藝師父沒有面向輕軌',
+      Math.sin(potter.facing) * toWheel.x + Math.cos(potter.facing) * toWheel.z >= 0.999,
+      '陶藝師父沒有面向新拉坯機工作站',
     );
 
     const maxFront = Math.max(...corners.map((corner) => (
@@ -222,6 +234,8 @@ describe('やちむん工坊：往左移到石疊道與輕軌之間的開闊草�
     assert.ok(potter);
     assert.deepEqual(potter.position, [workshop.masterStand.x, workshop.masterStand.z]);
     assert.equal(potter.standY, workshop.deck.topY);
+    assert.equal(potter.nearRadius, 2.4, '師父的對話感應半徑沒有跟著新站位更新');
+    assert.ok(Math.hypot(potter.position[0] - workshop.origin.x, potter.position[1] - workshop.origin.z) + 0.3 <= 4.0);
     assert.equal(nearestOkinawaZone(workshop.origin.x, workshop.origin.z).id, 'shuri-street');
     assert.equal(nearestOkinawaZone(potter.position[0], potter.position[1]).id, 'shuri-street');
 
@@ -232,7 +246,7 @@ describe('やちむん工坊：往左移到石疊道與輕軌之間的開闊草�
     assert.match(npcSource, /npc\.standY/, 'NPC 站位沒有套用板面高度');
   });
 
-  it('師父的位置仍在木柱內、陶器架與拉坯台不穿出工坊', () => {
+  it('師父的位置仍在木柱內，三台拉坯機與兩座展示架都不穿出工坊', () => {
     const dx = (workshop.masterStand.x - workshop.origin.x) / workshop.scale;
     const dz = (workshop.masterStand.z - workshop.origin.z) / workshop.scale;
     const localX = dx * cos - dz * sin;
@@ -240,14 +254,25 @@ describe('やちむん工坊：往左移到石疊道與輕軌之間的開闊草�
     assert.ok(localX >= centerX - width / 2 && localX <= centerX + width / 2);
     assert.ok(localZ >= centerZ - depth / 2 && localZ <= centerZ + depth / 2);
 
-    const rackX = workshop.local.rackLocal.x - centerX;
-    const rackZ = workshop.local.rackLocal.z - centerZ;
-    assert.ok(Math.abs(rackX) + 0.81 <= width / 2 - 0.1);
-    assert.ok(Math.abs(rackZ) + 0.32 <= depth / 2 - 0.1);
-    const wheelX = workshop.local.wheelLocal.x - centerX;
-    const wheelZ = workshop.local.wheelLocal.z - centerZ;
-    assert.ok(Math.abs(wheelX) + 0.21 <= width / 2 - 0.1);
-    assert.ok(Math.abs(wheelZ) + 0.21 <= depth / 2 - 0.1);
+    assert.equal(workshop.local.wheelStations.length, 3, '拉坯機工作站不是 3 組');
+    for (const station of workshop.local.wheelStations) {
+      assert.ok(Math.abs(station.x - centerX) + 0.35 <= width / 2 - 0.1);
+      assert.ok(Math.abs(station.z - centerZ) + 0.35 <= depth / 2 - 0.1);
+      assert.ok(Math.hypot(station.x - localX, station.z - localZ) >= 0.55, '師父站進拉坯機裡');
+    }
+    const nearestWheel = Math.min(...workshop.local.wheelStations.map((station) => (
+      Math.hypot(station.x - localX, station.z - localZ)
+    )));
+    assert.ok(nearestWheel >= 0.7 && nearestWheel <= 1.3, `師父離拉坯機 ${nearestWheel.toFixed(2)}m，不是站在旁邊`);
+    for (const station of workshop.local.wheelStations) {
+      const stool = { x: station.x, z: station.z - 0.62 };
+      assert.ok(Math.hypot(stool.x - localX, stool.z - localZ) >= 0.55, '師父站進木圓凳裡');
+    }
+    for (const rack of workshop.local.racks) {
+      assert.ok(Math.abs(rack.x - centerX) + rack.width / 2 <= width / 2 - 0.1);
+      assert.ok(Math.abs(rack.z - centerZ) + rack.depth / 2 <= depth / 2 - 0.1);
+    }
+    assert.equal(workshop.local.racks.length, 2, '陰乾展示架不是兩座');
   });
 
   it('門口只留一塊やちむん木牌，木牌站在工坊正前方且與民宿、石疊道保持距離', () => {
