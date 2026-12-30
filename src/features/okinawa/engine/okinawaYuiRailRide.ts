@@ -38,6 +38,8 @@ export interface OkinawaRailTrainTransform {
   /** 列車底盤中心高度（軌道樑頂＋車身離地高度）。 */
   heading: number;
   progress: number;
+  /** 全線弧長比例（3D 軌道曲線用同一數值定位列車）。 */
+  pathProgress: number;
   phase: OkinawaRailRidePhase;
 }
 
@@ -79,6 +81,7 @@ export function railRideTrainTransform(state: OkinawaRailRideState): OkinawaRail
     z: point.z,
     heading: reverse ? point.heading + Math.PI : point.heading,
     progress: state.progress,
+    pathProgress: t,
     phase: state.phase,
   };
 }

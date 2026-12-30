@@ -18,6 +18,8 @@ import {
 } from '../../../../features/okinawa/engine/okinawaRailRideTransition';
 import { createRailRide, railRideTrainTransform } from '../../../../features/okinawa/engine/okinawaYuiRailRide';
 import type { OkinawaRailTimingPlan } from '../../../../features/okinawa/engine/okinawaRailTimeline';
+import { OKINAWA_RAIL_STATION_PROGRESS } from '../../../../features/okinawa/engine/okinawaYuiRailPath';
+import { YUI_RAIL_TRAIN_RIDE_OFFSET, yuiRailTrackPoseAt } from './yuiRailTrackCurve';
 import { YuiRailTrain } from './OkinawaYuiRailTrain';
 import { OkinawaRailCarInterior } from './OkinawaRailCarInterior';
 
@@ -98,8 +100,13 @@ export function OkinawaRailRideTrain({
     }
     if (!group.current) return;
     group.current.visible = Boolean(ride) || showParked;
-    group.current.position.set(transform.x, transform.y, transform.z);
-    group.current.rotation.y = transform.heading;
+    // 列車與高架樑共用同一條 CatmullRomCurve3：位置、朝向與爬坡俯仰都查曲線。
+    const reverse = ride
+      ? OKINAWA_RAIL_STATION_PROGRESS[ride.to] < OKINAWA_RAIL_STATION_PROGRESS[ride.from]
+      : false;
+    const pose = yuiRailTrackPoseAt(transform.pathProgress, reverse);
+    group.current.position.set(pose.x, pose.y + YUI_RAIL_TRAIN_RIDE_OFFSET, pose.z);
+    group.current.rotation.set(pose.pitch, pose.heading, 0, 'YXZ');
   });
 
   const stopPointer = (event: ThreeEvent<PointerEvent>) => event.stopPropagation();
