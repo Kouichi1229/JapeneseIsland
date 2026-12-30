@@ -7,15 +7,19 @@ import {
   TEA_STREET_STATIONS,
   type TeaStreetStationId,
 } from '../../../features/world/engine/teaStreetLayout';
+import { getKeigoActByStation, type KeigoActId } from '../../../data/keigo';
 import { WORLD_FLOAT_LABEL_CLASS } from '../WorldFloatLabel';
 
 const stationZ = (id: TeaStreetStationId) => TEA_STREET_STATIONS.find((station) => station.id === id)?.z ?? 0;
 
-function StationBadge({ id, english, post = true, showLabel = true }: { id: TeaStreetStationId; english: boolean; post?: boolean; showLabel?: boolean }) {
+function StationBadge({ id, english, post = true, showLabel = true, onTalk }: { id: TeaStreetStationId; english: boolean; post?: boolean; showLabel?: boolean; onTalk?: () => void }) {
   const station = TEA_STREET_STATIONS.find((entry) => entry.id === id);
   if (!station) return null;
   const [x, z] = station.marker;
-  return <group position={[x, 0, z]}>
+  return <group position={[x, 0, z]}
+    onClick={onTalk ? (event) => { event.stopPropagation(); onTalk(); } : undefined}
+    onPointerOver={onTalk ? () => { document.body.style.cursor = 'pointer'; } : undefined}
+    onPointerOut={onTalk ? () => { document.body.style.cursor = 'auto'; } : undefined}>
     <mesh position={[0, 0.035, 0]} rotation={[-Math.PI / 2, 0, 0]}>
       <ringGeometry args={[0.36, 0.5, 32]} />
       <meshBasicMaterial color="#ffd79a" transparent opacity={0.6} depthWrite={false} toneMapped={false} />
@@ -190,7 +194,7 @@ function MeetingArea({ z }: { z: number }) {
   </group>;
 }
 
-function RiversideBoard({ x, z }: { x: number; z: number }) {
+function RiversideBoard({ x, z, stamped }: { x: number; z: number; stamped: boolean }) {
   return <group position={[x, 0, z]}>
     {[-0.85, 0.85].map((dz) => <mesh key={`board-post-${dz}`} position={[0, 1.15, dz]} castShadow>
       <boxGeometry args={[0.1, 2.3, 0.1]} />
@@ -208,6 +212,20 @@ function RiversideBoard({ x, z }: { x: number; z: number }) {
       <boxGeometry args={[0.006, 0.24, 0.28]} />
       <meshStandardMaterial color="#f4ecd8" roughness={0.94} />
     </mesh>)}
+    {stamped && <group position={[0.08, 1.5, 0]}>
+      <mesh>
+        <boxGeometry args={[0.012, 0.82, 1.5]} />
+        <meshStandardMaterial color="#fffdf2" emissive="#fff2cf" emissiveIntensity={0.35} roughness={0.82} />
+      </mesh>
+      <mesh position={[0.012, 0.12, 0]}>
+        <boxGeometry args={[0.012, 0.28, 0.28]} />
+        <meshStandardMaterial color="#c0392b" emissive="#8f1f16" emissiveIntensity={0.4} roughness={0.6} />
+      </mesh>
+      {[-0.3, 0, 0.3].map((dz) => <mesh key={`stamped-line-${dz}`} position={[0.013, -0.16, dz]}>
+        <boxGeometry args={[0.006, 0.025, 0.5]} />
+        <meshStandardMaterial color="#6b5a42" roughness={0.9} />
+      </mesh>)}
+    </group>}
     {[-1, 1].map((side) => <mesh key={`board-roof-${side}`} position={[side * 0.23, 2.12, 0]} rotation={[0, 0, side * 0.5]} castShadow>
       <boxGeometry args={[0.55, 0.06, 2.1]} />
       <meshStandardMaterial color="#24282c" roughness={0.88} flatShading />
@@ -220,18 +238,19 @@ function RiversideBoard({ x, z }: { x: number; z: number }) {
 }
 
 /** 五個預留站點：和菓子店、茶屋、町家旅館、店前會議區、河岸佈告板。 */
-export default function TeaStreetStations({ english, labelId }: { english: boolean; labelId?: string | null }) {
+export default function TeaStreetStations({ english, labelId, announcementStamped = false, onTalkAct }: { english: boolean; labelId?: string | null; announcementStamped?: boolean; onTalkAct?: (actId: KeigoActId) => void }) {
   const board = TEA_STREET_STATIONS.find((station) => station.id === 'board')!;
+  const talk = (id: TeaStreetStationId) => (onTalkAct ? () => onTalkAct(getKeigoActByStation(id).id) : undefined);
   return <group>
     <WagashiShop z={stationZ('wagashi')} />
     <TeaHouse z={stationZ('tea-house')} />
     <Inn z={stationZ('inn')} />
     <MeetingArea z={stationZ('meeting')} />
-    <RiversideBoard x={board.marker[0]} z={board.marker[1]} />
-    <StationBadge id="wagashi" english={english} showLabel={labelId === undefined || labelId === 'wagashi'} />
-    <StationBadge id="tea-house" english={english} showLabel={labelId === undefined || labelId === 'tea-house'} />
-    <StationBadge id="inn" english={english} showLabel={labelId === undefined || labelId === 'inn'} />
-    <StationBadge id="meeting" english={english} showLabel={labelId === undefined || labelId === 'meeting'} />
-    <StationBadge id="board" english={english} post={false} showLabel={labelId === undefined || labelId === 'board'} />
+    <RiversideBoard x={board.marker[0]} z={board.marker[1]} stamped={announcementStamped} />
+    <StationBadge id="wagashi" english={english} showLabel={labelId === undefined || labelId === 'wagashi'} onTalk={talk('wagashi')} />
+    <StationBadge id="tea-house" english={english} showLabel={labelId === undefined || labelId === 'tea-house'} onTalk={talk('tea-house')} />
+    <StationBadge id="inn" english={english} showLabel={labelId === undefined || labelId === 'inn'} onTalk={talk('inn')} />
+    <StationBadge id="meeting" english={english} showLabel={labelId === undefined || labelId === 'meeting'} onTalk={talk('meeting')} />
+    <StationBadge id="board" english={english} post={false} showLabel={labelId === undefined || labelId === 'board'} onTalk={talk('board')} />
   </group>;
 }

@@ -204,6 +204,7 @@ export default function Home() {
   const [teaStreetOpen, setTeaStreetOpen] = useState(false);
   const [teaStreetReturn, setTeaStreetReturn] = useState<TeaStreetReturnMode>('island');
   const [teaStreetPreview, setTeaStreetPreview] = useState<string | null>(null);
+  const [teaStreetPreviewAct, setTeaStreetPreviewAct] = useState<number | null>(null);
   const [walkFade, setWalkFade] = useState<'idle' | 'enter' | 'leave'>('idle');
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [onboardingMode, setOnboardingMode] = useState<'plan' | 'tour'>('plan');
@@ -802,6 +803,7 @@ export default function Home() {
     playPortalWarp();
     setTeaStreetOpen(false);
     setTeaStreetPreview(null);
+    setTeaStreetPreviewAct(null);
     if (teaStreetReturn === 'island') {
       router.push('/island/keigo-island');
     } else {
@@ -817,6 +819,8 @@ export default function Home() {
       if (params.get('tea') !== '1') return;
       setTeaStreetReturn(params.get('from') === 'island' ? 'island' : 'walk');
       setTeaStreetPreview(parseTeaStreetCameraView(params.get('view')));
+      const act = Number(params.get('act'));
+      setTeaStreetPreviewAct(Number.isInteger(act) && act >= 1 && act <= 5 ? act : null);
       setSelected('keigo-island');
       setKyotoSandboxOpen(false);
       setWalkIslandId(null);
@@ -1134,7 +1138,7 @@ export default function Home() {
           <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} onOpenShop={setShopIslandId} visitedSpotIds={visitedSpotIds} onVisitSpot={handleVisitSpot} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={overlayOpen} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} virtualMoveRef={virtualMoveRef} actionSignal={worldActionSignal} onContextActionChange={setWorldContextLabel} onEnterWalk={enterWalk} onEnterKyotoSlope={enterKyotoSandbox} secretUnlocked={secretUnlocked} />
           <FirstFrameSignal onFirstFrame={() => setWorldFirstFrame(true)} />
         </Canvas>}
-        {!walkIsland && !kyotoSandboxOpen && worldReady && <SceneLoadingOverlay label="群島地圖載入中…" hint="正在喚醒群島與冒險者" ready={worldFirstFrame} minVisibleMs={500} waitForAssets={false} />}
+        {!walkIsland && !kyotoSandboxOpen && !teaStreetOpen && worldReady && <SceneLoadingOverlay label="群島地圖載入中…" hint="正在喚醒群島與冒險者" ready={worldFirstFrame} minVisibleMs={500} waitForAssets={false} />}
         {mobile && worldReady && !walkIsland && !kyotoSandboxOpen && <div className={`mobile-hud-capsule ${mobilePassportOpen ? 'is-open' : ''}`}>
           <button type="button" className="mobile-hud-passport" aria-expanded={mobilePassportOpen} onClick={() => setMobilePassportOpen((open) => !open)}>
             <span className="mobile-hud-level-badge"><GameIcon name="medal" size={15} /></span>
@@ -1317,6 +1321,7 @@ export default function Home() {
       mobile={mobile}
       returnMode={teaStreetReturn}
       previewView={teaStreetPreview}
+      previewAct={teaStreetPreviewAct}
       onBack={exitTeaStreet}
     />}
 

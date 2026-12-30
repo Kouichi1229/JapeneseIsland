@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { TEA_STREET } from '../../../features/world/engine/teaStreetLayout';
@@ -95,17 +95,69 @@ function ArchedBridge() {
   </group>;
 }
 
-function Mountains() {
-  const hills = useMemo(() => [
-    { x: -40, z: -82, radius: 26, height: 23, color: '#7e9494' },
-    { x: -8, z: -96, radius: 32, height: 29, color: '#72898c' },
-    { x: 26, z: -88, radius: 27, height: 25, color: '#8a9e9b' },
-    { x: 54, z: -74, radius: 21, height: 19, color: '#98aaa6' },
-  ], []);
-  return <group>{hills.map((hill) => <mesh key={`hill-${hill.x}`} position={[hill.x, hill.height / 2 - 2.4, hill.z]}>
-    <coneGeometry args={[hill.radius, hill.height, 7]} />
+type HillSpec = { x: number; z: number; radius: number; height: number; color: string; seed: number };
+
+/**
+ * 圓潤低多邊形山形：以多圈環狀頂點收成鈍頂，不用尖錐。
+ * 山腳半徑大、山頂保留 20% 平台，flatShading 帶出低多邊形塊面。
+ */
+function buildRoundedMountain(radius: number, height: number, seed: number): THREE.BufferGeometry {
+  const radial = 10;
+  const rings = 5;
+  const topRatio = 0.2;
+  const positions: number[] = [];
+  for (let ring = 0; ring <= rings; ring += 1) {
+    const t = ring / rings;
+    const profile = Math.cos((t * Math.PI) / 2);
+    const ringRadius = radius * (topRatio + (1 - topRatio) * profile);
+    for (let s = 0; s < radial; s += 1) {
+      const angle = (s / radial) * Math.PI * 2;
+      const wobble = 1 + Math.sin(angle * 3 + seed) * 0.06 + Math.cos(angle * 2 + seed * 1.7) * 0.04;
+      positions.push(Math.cos(angle) * ringRadius * wobble, height * t, Math.sin(angle) * ringRadius * wobble);
+    }
+  }
+  const indices: number[] = [];
+  for (let ring = 0; ring < rings; ring += 1) {
+    for (let s = 0; s < radial; s += 1) {
+      const a = ring * radial + s;
+      const b = ring * radial + ((s + 1) % radial);
+      const c = (ring + 1) * radial + s;
+      const d = (ring + 1) * radial + ((s + 1) % radial);
+      indices.push(a, b, c, b, d, c);
+    }
+  }
+  const topStart = rings * radial;
+  const center = positions.length / 3;
+  positions.push(0, height * 1.01, 0);
+  for (let s = 0; s < radial; s += 1) {
+    indices.push(topStart + s, topStart + ((s + 1) % radial), center);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function RoundedHill({ hill }: { hill: HillSpec }) {
+  const geometry = useMemo(
+    () => buildRoundedMountain(hill.radius, hill.height, hill.seed),
+    [hill.radius, hill.height, hill.seed],
+  );
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return <mesh geometry={geometry} position={[hill.x, -2.4, hill.z]}>
     <meshStandardMaterial color={hill.color} roughness={1} flatShading />
-  </mesh>)}</group>;
+  </mesh>;
+}
+
+function Mountains() {
+  const hills = useMemo<HillSpec[]>(() => [
+    { x: -40, z: -82, radius: 32, height: 18, color: '#7e9494', seed: 1.4 },
+    { x: -8, z: -96, radius: 40, height: 22, color: '#72898c', seed: 2.7 },
+    { x: 26, z: -88, radius: 34, height: 19, color: '#8a9e9b', seed: 4.1 },
+    { x: 54, z: -74, radius: 26, height: 14, color: '#98aaa6', seed: 5.6 },
+  ], []);
+  return <group>{hills.map((hill) => <RoundedHill key={`hill-${hill.x}`} hill={hill} />)}</group>;
 }
 
 function FallenLeaves() {

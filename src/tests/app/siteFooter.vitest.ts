@@ -43,10 +43,10 @@ describe('全站 Footer 正式聲明', () => {
     expect(html).toContain('AivisSpeech: 水巻咲（© TakoeProject）');
     expect(SITE_NOTICES.zh.voiceCredits).toContain('AivisSpeech: 水巻咲（© TakoeProject）');
     expect(SITE_NOTICES.zh.voiceCredits).toBe(
-      'Voice Credits：沖繩旅行島電車／接駁廣播使用 AivisSpeech: 水巻咲（© TakoeProject）製作；首里民宿女將みどり使用 AivisSpeech: AI声優-金苗製作；沖繩島男聲使用 VOICEVOX: 雀松朱司製作；戀愛心動島角色配音使用 VOICEVOX 製作（Momo: 雨晴はう／Ren: 玄野武宏／Kotoha: 冥鳴ひまり／Shion: 剣崎雌雄／Reina: 東北きりたん／Haru: 離途）。',
+      'Voice Credits：沖繩旅行島電車／接駁廣播使用 AivisSpeech: 水巻咲（© TakoeProject）製作；首里民宿女將みどり使用 AivisSpeech: AI声優-金苗製作；沖繩島男聲使用 VOICEVOX: 雀松朱司製作；戀愛心動島角色配音使用 VOICEVOX 製作（Momo: 雨晴はう／Ren: 玄野武宏／Kotoha: 冥鳴ひまり／Shion: 剣崎雌雄／Reina: 東北きりたん／Haru: 離途）；金澤茶街敬語語音 Tαkoe:鰻川叶恵、Tαkoe:地良谷詩。',
     );
     expect(SITE_NOTICES.en.voiceCredits).toBe(
-      'Voice Credits: Okinawa Travel Island train/shuttle announcements voiced with AivisSpeech: 水巻咲 (© TakoeProject); Shuri inn hostess Midori voiced with AivisSpeech: AI声優-金苗; Okinawa Island male voices powered by VOICEVOX: 雀松朱司; Romance Island character voices powered by VOICEVOX (Momo: 雨晴はう / Ren: 玄野武宏 / Kotoha: 冥鳴ひまり / Shion: 剣崎雌雄 / Reina: 東北きりたん / Haru: 離途).',
+      'Voice Credits: Okinawa Travel Island train/shuttle announcements voiced with AivisSpeech: 水巻咲 (© TakoeProject); Shuri inn hostess Midori voiced with AivisSpeech: AI声優-金苗; Okinawa Island male voices powered by VOICEVOX: 雀松朱司; Romance Island character voices powered by VOICEVOX (Momo: 雨晴はう / Ren: 玄野武宏 / Kotoha: 冥鳴ひまり / Shion: 剣崎雌雄 / Reina: 東北きりたん / Haru: 離途); Kanazawa tea street keigo voices Tαkoe:鰻川叶恵、Tαkoe:地良谷詩.',
     );
   });
 

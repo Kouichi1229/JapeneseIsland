@@ -19,6 +19,7 @@ import {
   teaStreetCameraSetup,
   teaStreetHeightAt,
 } from '../../../features/world/engine/teaStreetLayout';
+import type { KeigoActId } from '../../../data/keigo';
 import TeaStreetGround from './TeaStreetGround';
 import TeaStreetMachiya from './TeaStreetMachiya';
 import TeaStreetRiverside from './TeaStreetRiverside';
@@ -102,6 +103,11 @@ export type TeaStreetSceneProps = {
   virtualDirection?: string | null;
   virtualMoveRef?: { current: { x: number; y: number } };
   previewView?: string | null;
+  /** 敬語對話浮層開啟時凍結移動與 Esc 返回。 */
+  dialogueOpen?: boolean;
+  /** 第五幕完成後，河岸佈告板即時貼上公告。 */
+  announcementStamped?: boolean;
+  onTalkAct?: (actId: KeigoActId) => void;
 };
 
 export default function TeaStreetScene({
@@ -115,6 +121,9 @@ export default function TeaStreetScene({
   virtualDirection = null,
   virtualMoveRef,
   previewView = null,
+  dialogueOpen = false,
+  announcementStamped = false,
+  onTalkAct,
 }: TeaStreetSceneProps) {
   const preview = parseTeaStreetCameraView(previewView);
   const spawn = useMemo(() => new THREE.Vector3(TEA_STREET_SPAWN[0], TEA_STREET.surfaceY, TEA_STREET_SPAWN[1]), []);
@@ -165,8 +174,8 @@ export default function TeaStreetScene({
   useEffect(() => {
     const movementKeys: Record<string, string> = { w: 'w', a: 'a', s: 's', d: 'd', ArrowUp: 'w', ArrowLeft: 'a', ArrowDown: 's', ArrowRight: 'd' };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { onBack(); return; }
-      if (modalOpen || preview) return;
+      if (event.key === 'Escape') { if (!dialogueOpen) onBack(); return; }
+      if (modalOpen || preview || dialogueOpen) return;
       const target = event.target as HTMLElement | null;
       if (target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA') return;
       const key = movementKeys[event.key.length === 1 ? event.key.toLowerCase() : event.key];
@@ -188,10 +197,11 @@ export default function TeaStreetScene({
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
     };
-  }, [modalOpen, onBack, preview]);
+  }, [modalOpen, onBack, preview, dialogueOpen]);
 
   useFrame(({ camera: frameCamera }, delta) => {
     if (preview) return;
+    if (dialogueOpen) { moving.current = false; return; }
     const virtualMove = virtualMoveRef?.current ?? null;
     const analogActive = Boolean(virtualMove && Math.hypot(virtualMove.x, virtualMove.y) > 0.01);
     const keyX = Number(keys.current.has('d')) - Number(keys.current.has('a')) + (analogActive ? 0 : Number(virtualDirection === 'd') - Number(virtualDirection === 'a'));
@@ -277,7 +287,7 @@ export default function TeaStreetScene({
 
   return <>
     <SceneResourceCleanup />
-    <fog attach="fog" args={[night ? '#141a2c' : '#eadcc2', 46, 190]} />
+    <fog attach="fog" args={[night ? '#141a2c' : '#e6dcc6', 55, 165]} />
     <SkyDome theme={theme} />
     <hemisphereLight args={[night ? '#8da4e0' : '#ffeed2', night ? '#2d365c' : '#8f8570', 1.55]} />
     <ambientLight intensity={night ? 0.32 : 0.66} />
@@ -286,7 +296,7 @@ export default function TeaStreetScene({
     <TeaStreetGround />
     <TeaStreetMachiya />
     <TeaStreetRiverside />
-    <TeaStreetStations english={english} labelId={stationLabelId} />
+    <TeaStreetStations english={english} labelId={stationLabelId} announcementStamped={announcementStamped} onTalkAct={onTalkAct} />
     <ReturnPortal onBack={onBack} showLabel={nearReturn && !preview} label={returnLabel} />
     <mesh position={[0, 0.06, -7]} rotation={[-Math.PI / 2, 0, 0]} onClick={(event) => { event.stopPropagation(); walkTo(event.point.x, event.point.z); }}>
       <planeGeometry args={[TEA_STREET.width, TEA_STREET.length]} />
