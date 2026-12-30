@@ -26,9 +26,8 @@ import {
 import {
   SENAGA_CLUSTER,
   SENAGA_CLUSTER_SHOPS,
-  SENAGA_COAST_LOOKOUT,
   SENAGA_DECK,
-  SENAGA_DECK_HAMMOCK,
+  SENAGA_DECK_BINOCULAR,
 } from '@/data/okinawa/senagaTerrace';
 import { isInsideSenagaPlazaFloor } from '@/data/okinawa/senagaPlaza';
 import { groundBlendBands, meadowScatterPositions, mixHex } from '@/features/okinawa/engine/okinawaGroundBlend';
@@ -124,13 +123,13 @@ describe('沖繩美術修正包 1：やちむん工坊遠離輕軌，星砂海�
 
   it('瀬長島露台與小店只在瀬長島，不會出現在星砂海灘模組', () => {
     const taketomi = stripComments(read(TAKETOMI_ZONE));
-    assert.equal(/SenagaTerraces|SENAGA_CLUSTER|SENAGA_DECK|SENAGA_COAST_LOOKOUT|SENAGA_DECK_HAMMOCK/.test(taketomi), false);
+    assert.equal(/SenagaTerraces|SENAGA_CLUSTER|SENAGA_DECK|SENAGA_DECK_BINOCULAR/.test(taketomi), false);
     const islet = OKINAWA_TAKETOMI_ISLET;
     for (const shop of SENAGA_CLUSTER_SHOPS) {
       assert.ok(distance(shop, islet) > islet.radius + 1, `${shop.id} 跑到星砂沙洲`);
     }
     const deckPoint = { x: SENAGA_CLUSTER.centerX, z: SENAGA_DECK.z };
-    for (const point of [deckPoint, SENAGA_COAST_LOOKOUT, SENAGA_DECK_HAMMOCK]) {
+    for (const point of [deckPoint, SENAGA_DECK_BINOCULAR]) {
       assert.ok(distance(point, islet) > islet.radius + 1);
     }
   });

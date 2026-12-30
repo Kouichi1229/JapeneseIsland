@@ -20,8 +20,7 @@ import {
   isInsideSenagaTerraceFootprint,
   SENAGA_TERRACE_FOOTPRINT,
 } from '@/features/okinawa/engine/okinawaSenagaGround';
-import { SENAGA_CLUSTER_PALMS } from '@/data/okinawa/senagaTerrace';
-import { SENAGA_PROPS } from '@/data/okinawa/worldProps';
+import { SENAGA_PLANTS } from '@/features/okinawa/engine/okinawaSenagaPlantClearance';
 import { OKINAWA_RAIL_PATH } from '@/features/okinawa/engine/okinawaYuiRailPath';
 import { OKINAWA_RAIL_STATIONS } from '@/data/okinawa/railStations';
 import { SHURI_YACHIMUN_WORKSHOP } from '@/data/okinawa/worldProps';
@@ -134,12 +133,7 @@ describe('瀬長島海岸木棧道：單一弧線、清空板面植物', () => {
     for (const bench of SENAGA_COAST_BOARDWALK_BENCHES) {
       assert.ok(distanceToSenagaCoastBoardwalk(bench.x, bench.z) >= clearance);
     }
-    const plants = [
-      ...SENAGA_PROPS.palms,
-      ...SENAGA_PROPS.hibiscus,
-      ...SENAGA_CLUSTER_PALMS,
-    ];
-    for (const plant of plants) {
+    for (const plant of SENAGA_PLANTS) {
       assert.ok(distanceToSenagaCoastBoardwalk(plant.x, plant.z) >= 3.5);
     }
   });

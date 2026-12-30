@@ -6,7 +6,7 @@
 import type { OkinawaSignSpec } from './signRegistry';
 import { signBoardSpecs } from './signRegistry';
 import { SENAGA_PROPS, TAKETOMI_PROPS } from './worldProps';
-import { SENAGA_CLUSTER_SHOPS, senagaLevelCenter, senagaLevelY } from './senagaTerrace';
+import { SENAGA_CLUSTER_SHOPS, senagaLevelY } from './senagaTerrace';
 import { SENAGA_PLAZA_SIGN, SENAGA_PLAZA_TRUCK } from './senagaPlaza';
 
 /** 瀬長島三間露台小店的櫃檯招牌。 */
@@ -47,26 +47,6 @@ const senagaTruckSign = (() => {
 export const OKINAWA_SENAGA_SIGNS: readonly OkinawaSignSpec[] = [
   ...signBoardSpecs('senagajima', SENAGA_PROPS.signs),
   ...SENAGA_SHOP_SIGNS,
-  {
-    id: 'senaga-terrace-billboard',
-    zoneId: 'senagajima',
-    label: 'ウミカジテラス',
-    mount: 'post',
-    x: -14.0,
-    y: 3.86,
-    z: senagaLevelCenter(3).z,
-    width: 2.72,
-    height: 0.5,
-    thickness: 0.06,
-    yaw: 0,
-    posts: [-1, 1].map((side) => ({
-      id: `senaga-terrace-post-${side}`,
-      x: -14.0 + side * 1.05,
-      z: senagaLevelCenter(3).z,
-      radius: 0.05,
-      topY: 3.6,
-    })),
-  },
   {
     id: 'senaga-plaza-billboard',
     zoneId: 'senagajima',

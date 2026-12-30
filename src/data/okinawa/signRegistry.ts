@@ -22,7 +22,7 @@ import {
   SHURI_STREET_PROPS,
   TAKETOMI_PROPS,
 } from './worldProps';
-import { SENAGA_CLUSTER_PALMS } from './senagaTerrace';
+import { SENAGA_TERRACE_GARDENS } from './senagaFacade';
 import { SHURI_CASTLE, SHURI_CASTLE_PLAQUES } from './shuriCastle';
 import { SHURI_MINSHUKU, SHURI_MINSHUKU_FRONT_Z } from './shuriMinshuku';
 
@@ -317,7 +317,7 @@ export const OKINAWA_SIGN_COLUMNS: readonly OkinawaSignColumn[] = [
     ...KOKUSAI_DORI_PROPS.palms,
     ...NAHA_AIRPORT_PROPS.palms,
     ...SHURI_STREET_PROPS.palms,
-    ...SENAGA_CLUSTER_PALMS,
+    ...SENAGA_TERRACE_GARDENS,
     ...SENAGA_PROPS.palms,
     ...TAKETOMI_PROPS.palms,
   ].map(({ x, z }, index) => ({

@@ -9,7 +9,6 @@ import {
   okinawaRailRideStageAt,
   okinawaRailTimingPlan,
 } from '@/features/okinawa/engine/okinawaRailTimeline';
-import { SHURI_CASTLE } from '@/data/okinawa/shuriCastle';
 import {
   SHURI_ENGAWA_BENCHES,
   SHURI_MINSHUKU,
@@ -60,18 +59,13 @@ const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 const stripComments = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 describe('首里分區：唯一導覽牌與寫實赤瓦古民家民宿', () => {
-  it('首里城公園立牌全區只有入口一塊，且遠離守禮門門洞與匾額', () => {
+  it('民宿後方不再有憑空生成的「首里城公園」立牌', () => {
     const signs = SHURI_STREET_PROPS.signs.filter((sign) => sign.text === '首里城公園');
-    assert.equal(signs.length, 1);
-    const [sign] = signs;
-    const gate = SHURI_CASTLE.gate;
-    assert.ok(Math.abs(sign.z - gate.z) > 6, '立牌不可掛在守禮門匾額正下方');
-    const overlapsGate = Math.abs(sign.x - gate.x) < gate.halfWidth && Math.abs(sign.z - gate.z) < 1.5;
-    assert.equal(overlapsGate, false, '立牌不可擋住守禮門門洞');
+    assert.equal(signs.length, 0, '站長從未規劃公園，這塊牌必須刪除而不是搬移');
     const zones = ['ShuriStreetZone.tsx', 'shuri/ShuriCastleGates.tsx']
       .map((path) => stripComments(read(`src/components/islands/okinawa/zones/${path}`)))
       .join('\n');
-    assert.equal(zones.includes('首里城公園'), false, '3D 場景不可再硬寫第二塊首里城公園牌');
+    assert.equal(zones.includes('首里城公園'), false, '3D 場景不可再硬寫公園牌');
   });
 
   it('美ら島の宿搬到首里站東側空地，建築尺度與緣側座位符合古民家', () => {

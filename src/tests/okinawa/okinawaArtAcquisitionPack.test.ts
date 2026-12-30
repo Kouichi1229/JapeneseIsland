@@ -11,11 +11,9 @@ import {
 import { OKINAWA_RAIL_STATIONS } from '@/data/okinawa/railStations';
 import { SHURI_MINSHUKU } from '@/data/okinawa/shuriMinshuku';
 import {
-  SENAGA_COAST_BOARDWALK,
-  SENAGA_COAST_LOOKOUT,
   SENAGA_DECK,
-  SENAGA_DECK_HAMMOCK,
-  SENAGA_DECK_HAMMOCK_PALM,
+  SENAGA_DECK_BINOCULAR,
+  SENAGA_PARAPET,
 } from '@/data/okinawa/senagaTerrace';
 import {
   SENAGA_PLAZA_TRUCK,
@@ -95,22 +93,19 @@ describe('沖繩美術與獲得動畫修正包', () => {
     }
   });
 
-  it('瀨長島木棧道邊緣不規則，吊床在棕櫚樹下，瞭望台在最外側', () => {
-    const variants = SENAGA_COAST_BOARDWALK.edgeVariants;
-    assert.ok(new Set(variants).size >= 4, '木棧道外緣必須有參差長度');
-    assert.ok(Math.max(...variants) > 0.25 && Math.min(...variants) < -0.25);
-    assert.ok(distance(SENAGA_DECK_HAMMOCK, SENAGA_DECK_HAMMOCK_PALM) < 2.2, '吊床必須掛在棕櫚樹冠下');
-    assert.equal(SENAGA_DECK_HAMMOCK.y, SENAGA_DECK.y);
-    const outerZ = SENAGA_DECK.z - SENAGA_DECK.depth / 2;
-    assert.ok(SENAGA_COAST_LOOKOUT.z <= outerZ + 0.65, '瞭望台必須位在木棧道最外側');
-    assert.ok(Math.abs(SENAGA_COAST_LOOKOUT.x - SENAGA_DECK_HAMMOCK.x) > 1.4, '瞭望台不可和吊床擠在一起');
-    for (const path of [TERRACES, 'src/components/islands/okinawa/zones/SenagajimaZone.tsx']) {
-      const source = stripComments(read(path));
-      assert.match(source, /edgeVariants|不規則|Math\.sin\(index/);
-    }
+  it('頂樓觀景平台只留女兒牆與單柱式投幣望遠鏡，棚架與屋頂棕櫚樹全部移除', () => {
     const terraces = stripComments(read(TERRACES));
-    assert.equal(terraces.includes('<boxGeometry args={[half * 2, 0.12'), false, '矩形木地板必須移除');
-    assert.match(terraces, /SENAGA_COAST_LOOKOUT/);
+    const deck = stripComments(read('src/components/islands/okinawa/zones/senaga/SenagaTopDeck.tsx'));
+    assert.equal(/SENAGA_COAST_LOOKOUT|SENAGA_DECK_HAMMOCK|hammock|lounger|lookout/.test(terraces + deck), false, '頂樓還留著棚架、吊床或躺椅');
+    assert.equal(/PalmTree/.test(deck), false, '頂樓平台不可再長棕櫚樹');
+    assert.match(deck, /SenagaParapet/);
+    assert.match(deck, /SenagaCoinBinocular/);
+    assert.ok(SENAGA_PARAPET.wallHeight + SENAGA_PARAPET.capHeight <= 1.05, '女兒牆太高，會擋住人物上半身');
+    assert.ok(SENAGA_PARAPET.wallHeight + SENAGA_PARAPET.capHeight >= 0.95);
+    const outerZ = SENAGA_DECK.z - SENAGA_DECK.depth / 2;
+    assert.ok(SENAGA_DECK_BINOCULAR.z > outerZ, '望遠鏡必須站在平台內側');
+    assert.equal(SENAGA_DECK_BINOCULAR.y, SENAGA_DECK.y);
+    assert.equal(SENAGA_DECK_BINOCULAR.rotation, Math.PI, '望遠鏡必須面向外海');
   });
 
   it('刨冰攤靠路口，白色鳥居與其碰撞箱已從場景移除', () => {

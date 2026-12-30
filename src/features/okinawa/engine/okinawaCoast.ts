@@ -133,6 +133,12 @@ export function coastRailPostAngles(
   });
 }
 
+/** 舊版砂圈半徑（6.6～10.4m）換算成新海岸砂圈的實際半徑。 */
+export function beachLegacyRadius(legacy: number): number {
+  const span = OKINAWA_BEACH_SAND_OUTER - OKINAWA_BEACH_SAND_INNER;
+  return OKINAWA_BEACH_SAND_INNER + ((legacy - 6.6) / 3.8) * span;
+}
+
 /** 沙灘座標：以島心為圓心，`angleOffset` 為相對沙灘中心的方位偏移。 */
 export function beachPoint(angleOffset: number, radius: number): [number, number] {
   const angle = OKINAWA_BEACH_CENTER_ANGLE + angleOffset;

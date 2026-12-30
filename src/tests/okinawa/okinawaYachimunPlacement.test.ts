@@ -70,11 +70,10 @@ function railCorridor(): { x: number; z: number }[] {
   return points;
 }
 
-/** 守禮門門柱與「首里城公園」立牌的碰撞外框。 */
-const GATE_AND_SIGN_BOXES = [
+/** 守禮門門柱的碰撞外框。 */
+const GATE_BOXES = [
   { id: 'gate-west', minX: 10.0, maxX: 10.4, minZ: SHURI_CASTLE.gate.z - 0.2, maxZ: SHURI_CASTLE.gate.z + 0.2 },
   { id: 'gate-east', minX: 13.6, maxX: 14.0, minZ: SHURI_CASTLE.gate.z - 0.2, maxZ: SHURI_CASTLE.gate.z + 0.2 },
-  { id: 'shuri-park-sign', minX: 11.0, maxX: 13.0, minZ: -0.2, maxZ: 1.8 },
 ];
 
 describe('やちむん工坊：往左移到石疊道與輕軌之間的開闊草地，正面對準輕軌', () => {
@@ -140,13 +139,13 @@ describe('やちむん工坊：往左移到石疊道與輕軌之間的開闊草�
     assert.ok(stairDistance >= 6, `工坊離月台階梯只有 ${stairDistance.toFixed(2)}m，會擋住上下月台`);
   });
 
-  it('整座外框都在平地、可走，也不壓進守禮門或「首里城公園」立牌', () => {
+  it('整座外框都在平地、可走，也不壓進守禮門門柱', () => {
     for (const corner of corners) {
       assert.equal(okinawaSceneHeightAt('shuri-oldtown', corner.x, corner.z), 0, '工坊有一角浮空或陷進坡面');
       assert.equal(isOkinawaWalkable(corner.x, corner.z), true);
       assert.equal(isOkinawaSceneBlocked('shuri-oldtown', corner.x, corner.z), false);
     }
-    for (const box of GATE_AND_SIGN_BOXES) {
+    for (const box of GATE_BOXES) {
       assert.equal(overlaps(workshopBox, box), false, `工坊壓進 ${box.id}`);
     }
   });

@@ -38,6 +38,7 @@ import { casualNpcAppearance } from '@/components/islands/okinawa/casual/casualN
 
 const ROOT = join(__dirname, '../../..');
 const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
+const stripComments = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
 
 function seededRandom(seed: number) {
   let value = seed >>> 0;
@@ -158,14 +159,14 @@ describe('瀬長島招牌與石板廣場', () => {
     assert.equal(SENAGA_CLUSTER_SHOPS.length, 3);
   });
 
-  it('ウミカジテラス大看板全島只有一塊，鎖在最高一層露台屋頂，不壓階梯或棕櫚樹', () => {
-    const zone = read('src/components/islands/okinawa/zones/SenagajimaZone.tsx');
-    const shops = read('src/components/islands/okinawa/zones/senaga/SenagaShops.tsx');
-    assert.equal((zone.match(/text="ウミカジテラス"/g) ?? []).length, 1);
+  it('頂樓觀景平台不再掛ウミカジテラス大看板，招牌清冊也不再登記', () => {
+    const zone = stripComments(read('src/components/islands/okinawa/zones/SenagajimaZone.tsx'));
+    const shops = stripComments(read('src/components/islands/okinawa/zones/senaga/SenagaShops.tsx'));
+    const registry = stripComments(read('src/data/okinawa/signRegistrySenaga.ts'));
+    assert.equal((zone.match(/text="ウミカジテラス"/g) ?? []).length, 0, '頂樓大看板必須整組刪除');
     assert.equal((shops.match(/text="ウミカジテラス"/g) ?? []).length, 0);
-    assert.match(zone, /SENAGA_CLUSTER\.centerX, 3\.0, senagaLevelCenter\(3\)\.z/);
-    assert.match(zone, /terrace-sign-post/);
-    assert.equal(/SENAGA_CLUSTER\.frontZ \+ 0\.12/.test(zone), false, '大看板不可再站在階梯前緣');
+    assert.equal(/senaga-terrace-billboard/.test(registry), false, '招牌清冊還留著頂樓大看板');
+    assert.equal(/senaga-terrace-post/.test(zone + registry), false, '看板支架還在');
   });
 
   it('石板廣場備有遮陽傘桌椅、刨冰餐車、觀景望遠鏡與海邊長椅', () => {

@@ -18,7 +18,7 @@ import {
 } from './senagaPlaza';
 import { SENAGA_PLAZA_AVENUE_PARASOLS } from './senagaPlazaAvenue';
 import { SENAGA_PLAZA_PAVILION } from './senagaPlazaDecor';
-import { SENAGA_CAFE_TABLES, SENAGA_CLUSTER, SENAGA_DECK } from './senagaTerrace';
+import { SENAGA_CAFE_TABLES } from './senagaTerrace';
 
 export type OkinawaSeatKind = 'chair' | 'rest' | 'sidewalk' | 'stone';
 
@@ -122,19 +122,6 @@ const PAVILION_BENCHES: OkinawaSeatDef[] = [
   },
 ];
 
-/** 山頂木棧觀景台的兩張白色躺椅：座面 0.32m，躺面向外海。 */
-const DECK_LOUNGERS: OkinawaSeatDef[] = [-1.7, 1.7].map((offset) => ({
-  id: `senaga-deck-lounger-${offset < 0 ? 'west' : 'east'}`,
-  zoneId: 'senagajima',
-  kind: 'chair',
-  x: SENAGA_CLUSTER.centerX + offset,
-  z: SENAGA_DECK.z + 0.2,
-  rotation: Math.PI,
-  baseY: SENAGA_DECK.y,
-  seatTop: SENAGA_DECK.y + 0.32,
-  width: 0.7,
-}));
-
 const GARDEN_TABLE = SHURI_MINSHUKU_GARDEN.table;
 /** 首里古民家「美ら島の宿」庭院木桌的南北長椅：椅背朝外、椅面朝桌心。 */
 const SHURI_GARDEN_BENCHES: OkinawaSeatDef[] = [
@@ -193,7 +180,6 @@ export const OKINAWA_EXTRA_SEAT_SPOTS: readonly OkinawaSeatDef[] = [
   ...SHURI_GARDEN_BENCHES,
   SHURI_FRONT_STONE_STOOL,
   ...PAVILION_BENCHES,
-  ...DECK_LOUNGERS,
   ...PLAZA_PARASOL_CHAIRS,
   ...CAFE_CHAIRS,
 ];

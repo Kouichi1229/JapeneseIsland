@@ -9,8 +9,7 @@ import {
   kokusaiSodeKanbanX,
 } from '@/data/okinawa/kokusaiDori';
 import { OKINAWA_SIGNS } from '@/data/okinawa/signRegistry';
-import { SENAGA_CLUSTER_PALMS } from '@/data/okinawa/senagaTerrace';
-import { SENAGA_PROPS } from '@/data/okinawa/worldProps';
+import { SENAGA_PLANTS } from '@/features/okinawa/engine/okinawaSenagaPlantClearance';
 import {
   SENAGA_PLAZA_BANNER,
   SENAGA_PLAZA_STAGE,
@@ -121,7 +120,7 @@ describe('瀬長島藍白橫幅改立平原入口，不再壓在舞台上', () =
   });
 
   it('橫幅不再被棕櫚樹葉貫穿：與所有瀬長島棕櫚保持安全距離', () => {
-    const palms = [...SENAGA_PROPS.palms, ...SENAGA_CLUSTER_PALMS];
+    const palms = SENAGA_PLANTS;
     for (const palm of palms) {
       const distance = Math.hypot(SENAGA_PLAZA_BANNER.x - palm.x, SENAGA_PLAZA_BANNER.z - palm.z);
       assert.ok(distance > 2.2, `橫幅離棕櫚 (${palm.x}, ${palm.z}) 只有 ${distance.toFixed(2)}m，會被葉片掃到`);
