@@ -1,5 +1,10 @@
 'use client';
 
+/**
+ * 原創聲明：本檔為「太陽島ポカポカ（JapeneseIsland）」原創作品的一部分，
+ * 由站長 Kouichi 自行設計與撰寫，未經授權請勿轉載或再散布。
+ * 建立日期：2026/12/13
+ */
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
@@ -32,6 +37,7 @@ import OmikujiModal from '../components/islands/shrine-goshuin/OmikujiModal';
 import OrientationHint from '../components/ui/OrientationHint';
 import ChangelogModal from '../components/ui/ChangelogModal';
 import OnboardingModal from '../components/layout/OnboardingModal';
+import BrandMark from '../components/layout/BrandMark';
 import RouteCtaBar from '../components/onboarding/RouteCtaBar';
 import ThemeSwitcher from '../components/layout/ThemeSwitcher';
 import SupportNav from '../components/layout/SupportNav';
@@ -1025,7 +1031,7 @@ export default function Home() {
       {mobile && mobilePassportOpen && <button type="button" className="passport-sheet-scrim" aria-label={t('收起冒險者護照')} onClick={() => setMobilePassportOpen(false)} />}
       <div className={`passport-hud ${mobilePassportOpen ? 'is-mobile-open' : ''}`}>
         <button type="button" className="passport-sheet-close" onClick={() => setMobilePassportOpen(false)} aria-label={t('收起冒險者護照')}>×</button>
-        <Image src={brandIcon} alt="太陽島ポカポカ品牌徽章" className="passport-avatar passport-brand-logo" priority />
+        <BrandMark src={brandIcon} alt="太陽島ポカポカ品牌徽章" />
         <div className="passport-main">
           <strong className="passport-brand-line passport-brand-tap" onClick={handleBrandTap}>
             <span className="passport-brand-name">{t('太陽島ポカポカ')}</span>
@@ -1109,7 +1115,6 @@ export default function Home() {
         <p className="eyebrow">{current.prefecture} · {current.landmarkName}</p>
         <h2 className="flex items-center gap-2">{current.hidden && (isIslandLocked(current) ? <GameIcon name="lock" size={20} /> : <GameIcon name="sparkle" size={20} />)}{current.name}</h2>
         <p>{current.description}</p>
-        {current.id !== LOVE_ISLAND_ID && current.id !== VOCAB_RPG_ISLAND_ID && <div className="preview-spots">{current.spots.map((s) => <span key={s.id} className={`preview-spot-chip ${visitedSpotIds.includes(s.id) ? 'done' : ''}`}>{visitedSpotIds.includes(s.id) ? <GameIcon name="check" size={14} /> : <GameIcon name="pin" size={14} />} {s.name}</span>)}</div>}
         {isIslandLocked(current) && <div className="secret-conditions preview-secret">
           <p className="secret-lock-title"><GameIcon name="lock" size={15} /> {t('秘境航道尚未開啟（達成任一條件即可）')}</p>
           {secretStatus.conditions.map((condition) => <div key={condition.id} className={`secret-condition ${condition.done ? 'done' : ''}`}>
