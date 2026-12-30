@@ -11,6 +11,18 @@
   touch-action: none;
 }
 
+/* 對話卡與第一幕選項浮層共用同一個寬度變數，兩者才會同寬、同中心線。 */
+.okinawa-inn-dock,
+.okinawa-choice-layer--inn {
+  --okinawa-inn-card-w: min(96vw, 640px);
+}
+
+.okinawa-choice-layer--inn {
+  --okinawa-choice-w: var(--okinawa-inn-card-w);
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
 .okinawa-inn-dock {
   position: fixed;
   z-index: 60;
@@ -27,7 +39,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  width: min(96vw, 640px);
+  width: var(--okinawa-inn-card-w);
   max-height: min(68dvh, 460px);
   overflow: hidden;
   border: 3px solid #e0b483;
@@ -115,46 +127,6 @@
   font-size: clamp(9.5px, 2.7vw, 11.5px);
   line-height: 1.35;
   color: #5b4430;
-}
-
-.okinawa-inn-choices {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.okinawa-inn-hint {
-  font-size: 9.5px;
-  font-weight: 800;
-  color: #8a6a45;
-}
-
-.okinawa-inn-choice {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  border-radius: 12px;
-  border: 1.5px solid #e0b483;
-  background: #fffdf6;
-  padding: 5px 9px;
-  text-align: left;
-}
-
-.okinawa-inn-choice:active {
-  background: #fdeecd;
-}
-
-.okinawa-inn-choice > span:first-child {
-  font-size: clamp(10.5px, 2.9vw, 12px);
-  font-weight: 800;
-  line-height: 1.3;
-  color: #3d2b1f;
-}
-
-.okinawa-inn-choice-trans {
-  font-size: 10px;
-  line-height: 1.3;
-  color: #7a5a3a;
 }
 
 .okinawa-inn-reply,
@@ -578,8 +550,12 @@
     bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   }
 
+  .okinawa-inn-dock,
+  .okinawa-choice-layer--inn {
+    --okinawa-inn-card-w: min(90vw, 760px);
+  }
+
   .okinawa-inn-card {
-    width: min(90vw, 760px);
     max-height: 50dvh;
     overflow-y: auto;
     border-color: rgba(224, 180, 131, 0.72);
@@ -596,8 +572,7 @@
   .okinawa-inn-script,
   .okinawa-inn-reply,
   .okinawa-inn-note,
-  .okinawa-inn-reward,
-  .okinawa-inn-choice {
+  .okinawa-inn-reward {
     background: rgba(255, 250, 240, 0.62);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);

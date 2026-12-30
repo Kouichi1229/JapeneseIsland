@@ -504,57 +504,119 @@
   color: #7a5a3a;
 }
 
-.okinawa-grandma-cg-choice-box {
+/* ── 中央選項浮層：首里民宿三幕與老奶奶彩蛋 CG 共用同一套毛玻璃選項條 ──
+   浮層固定在畫面上，底部留出對話框實測高度（--okinawa-choice-bottom），
+   選項寬度由 --okinawa-choice-w 決定，兩個對話各自把自己的對話框寬度傳進來，
+   因此桌機與手機橫式都能維持「選項框與對話框同寬、同中心線」。 */
+.okinawa-choice-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  min-height: 0;
-}
-
-.okinawa-grandma-cg-choice-prompt {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.35;
-  font-weight: 800;
-  color: #3d2b1f;
-}
-
-.okinawa-grandma-cg-choices {
-  display: flex;
-  gap: 8px;
-}
-
-.okinawa-grandma-cg-choice {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  border-radius: 12px;
-  border: 1px solid #d9c3a2;
-  background: #fffdf6;
-  padding: 6px 9px;
-  text-align: left;
-}
-
-.okinawa-grandma-cg-choice.is-help {
-  border: 2px solid #e5a35a;
-  background: #fff7e6;
-}
-
-.okinawa-grandma-cg-choice-label {
-  display: flex;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 10px 12px var(--okinawa-choice-bottom, 42dvh);
+  pointer-events: none;
+  animation: okinawa-choice-in 0.28s ease both;
+}
+
+@keyframes okinawa-choice-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.okinawa-choice-title {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 214, 150, 0.42);
+  background: rgba(32, 20, 12, 0.74);
+  padding: 3px 12px;
+  color: #ffe6c2;
   font-size: 11px;
   font-weight: 900;
-  color: #a34a22;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
 }
 
-.okinawa-grandma-cg-choice-jp {
-  font-size: 10px;
-  line-height: 1.25;
-  color: #5b4430;
+.okinawa-choice-options {
+  display: grid;
+  grid-auto-flow: row;
+  gap: 6px;
+  width: var(--okinawa-choice-w, min(96vw, 640px));
+  max-width: 100%;
+  pointer-events: auto;
+}
+
+.okinawa-choice-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid rgba(255, 214, 150, 0.42);
+  border-radius: 14px;
+  background: rgba(32, 20, 12, 0.78);
+  padding: 8px 12px;
+  color: #fff4e4;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(20, 12, 6, 0.36), inset 0 0 22px rgba(255, 196, 120, 0.06);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.okinawa-choice-option:active {
+  transform: scale(0.99);
+  background: rgba(52, 32, 18, 0.86);
+}
+
+.okinawa-choice-option.is-emphasis {
+  border-color: rgba(255, 190, 110, 0.85);
+  background: rgba(60, 36, 18, 0.84);
+}
+
+.okinawa-choice-option-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #ffc078;
+}
+
+.okinawa-choice-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.okinawa-choice-option-label {
+  font-size: 12.5px;
+  font-weight: 900;
+  line-height: 1.3;
+  color: #ffe9c8;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.okinawa-choice-option-sub {
+  font-size: 10.5px;
+  line-height: 1.28;
+  color: #f2dcc0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* 老奶奶 CG：選項條與底部對話框同寬（同一個左右內距），浮層壓在 CG 上方。 */
+.okinawa-choice-layer--grandma-cg {
+  --okinawa-choice-w: 100%;
+  padding-left: max(12px, env(safe-area-inset-right, 0px));
+  padding-right: max(12px, env(safe-area-inset-left, 0px));
 }
 
 .okinawa-grandma-cg-achievement {
@@ -620,17 +682,29 @@
   }
 
   .okinawa-grandma-cg-start-hint,
-  .okinawa-grandma-cg-choice-jp,
   .okinawa-grandma-cg-achievement-desc {
     display: none;
   }
 
-  .okinawa-grandma-cg-choice-prompt {
-    font-size: 10.5px;
+  .okinawa-choice-layer--grandma-cg {
+    gap: 5px;
+    padding-left: max(10px, env(safe-area-inset-right, 0px));
+    padding-right: max(10px, env(safe-area-inset-left, 0px));
   }
 
-  .okinawa-grandma-cg-choice {
-    padding: 5px 8px;
+  /* 手機橫式：選項條壓縮內距與行高，但主行與副行兩種語言都要完整可見。 */
+  .okinawa-choice-option {
+    padding: 5px 9px;
+  }
+
+  .okinawa-choice-option-label {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+
+  .okinawa-choice-option-sub {
+    font-size: 10.5px;
+    line-height: 1.22;
   }
 
   .okinawa-grandma-cg-avatar {
