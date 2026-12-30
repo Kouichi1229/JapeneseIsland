@@ -24,6 +24,7 @@ import {
 } from './okinawaWalkSurface';
 import { senagaApproachPoint } from './okinawaSenagaTerrace';
 import { senagaResortHeightAt } from './okinawaSenagaGround';
+import { kinjoStonePathHeightAt } from './kinjoStonePathProfile';
 import {
   isRailStationFixtureBlocked,
   railStationLandingPoint,
@@ -148,7 +149,9 @@ export function isPointInOkinawaSceneMap(mapId: OkinawaSceneMapId, x: number, z:
  * 其餘三張地圖沿用該區自己的丘陵、首里城、木橋與月台高度。
  */
 export function okinawaSceneHeightAt(mapId: OkinawaSceneMapId, x: number, z: number): number {
-  return mapId === 'senaga-resort' ? senagaResortHeightAt(x, z) : okinawaHeightAt(x, z);
+  if (mapId === 'senaga-resort') return senagaResortHeightAt(x, z);
+  const base = okinawaHeightAt(x, z);
+  return mapId === 'shuri-oldtown' ? Math.max(base, kinjoStonePathHeightAt(x, z)) : base;
 }
 
 /** 這張地圖專屬的走面：高度只認這座島上的地形，邊界與碰撞也只認當前地圖。 */
