@@ -1,38 +1,49 @@
-戀愛島日常對話擴充劇本包（2026-12-30）
+# 戀愛島日常對話擴充劇本包（2026-12-30）
+
 每人：開場白8句（白天組：早上/白天/隔天回來/久未回來各2；晚上組：晚上/深夜/隔天回來/久未回來各2）＋日常對話28組（Lv1補5、Lv2補5、Lv3-5各6）。格式照 src/data/love/dailyChats/*.ts，可直接併入各角色陣列。
-戀愛島日常對話擴充 — 玲奈（reina）
+
+# 戀愛島日常對話擴充 — 玲奈（reina）
+
 角色：夜海星光舞台駐唱主唱。短、酷、抒情，被誇就慌張結巴，愛沖繩黑糖飲料、酷徽章。場景：夜海星光舞台。
 新增：開場白 8 句；日常對話組 28 組（Lv1 補 5 組 l1-4～l1-8、Lv2 補 5 組 l2-4～l2-8、Lv3 6 組、Lv4 6 組、Lv5 6 組）。既有主題（今晚的選曲、生活日文アンコール、喉嚨的保養、星空下的合唱、生活日文歌う、上台前的緊張）不重複；約每 3 組帶一個生活日文學習點。
-開場白（8 句）
-晚上
-日文：こんばんは。今夜の星、よく見えるでしょう。歌うには最高の夜よ。
+
+## 開場白（8 句）
+
+### 晚上
+1. 日文：こんばんは。今夜の星、よく見えるでしょう。歌うには最高の夜よ。
    繁中：晚安。今晚的星星看得很清楚吧。是唱歌最棒的夜晚喔。
    英文：Good evening. The stars are clear tonight, are they not? A perfect night for singing.
-日文：来たわね、{playerName}。最前列、空けておいた。……べ、別にあなた専用じゃないけど。
+2. 日文：来たわね、{playerName}。最前列、空けておいた。……べ、別にあなた専用じゃないけど。
    繁中：你來了呢，{playerName}。最前排我留著。……才、才不是專門為你留的喔。
    英文：You came, {playerName}. I kept the front row open. ...N-not that it is reserved just for you.
-深夜
-日文：……まだ起きてたの、{playerName}。深夜の海は静かね。私の声も、少しだけ素直になるけど。
+
+### 深夜
+3. 日文：……まだ起きてたの、{playerName}。深夜の海は静かね。私の声も、少しだけ素直になるけど。
    繁中：……你還醒著啊，{playerName}。深夜的海很安靜呢。我的聲音也會變得稍微坦率一點。
    英文：...Still awake, {playerName}? The sea is quiet late at night. My voice gets a little more honest, too.
-日文：こんな時間まで来てくれるの、あなただけよ。黒糖ドリンク、半分いる？　……特別よ。
+4. 日文：こんな時間まで来てくれるの、あなただけよ。黒糖ドリンク、半分いる？　……特別よ。
    繁中：會在這種時間來的，只有你喔。黑糖飲料，要分你一半嗎？……特別的喔。
    英文：You are the only one who comes at this hour. Want half of my brown sugar drink? ...It is special.
-隔天回來
-日文：昨日ぶりね。昨日の歌、まだ耳に残ってる？　……残ってたら、嬉しい。
+
+### 隔天回來
+5. 日文：昨日ぶりね。昨日の歌、まだ耳に残ってる？　……残ってたら、嬉しい。
    繁中：隔了一天呢。昨天的歌，還留在你耳邊嗎？……如果還在，我會很開心。
    英文：It has been a day. Is yesterday song still in your ears? ...I would be glad if it is.
-日文：また来てくれたのね、{playerName}。ふふ、常連さんの顔になってきたわ。
+6. 日文：また来てくれたのね、{playerName}。ふふ、常連さんの顔になってきたわ。
    繁中：你又來了呢，{playerName}。呵呵，越來越有常客的臉了。
    英文：You came again, {playerName}. Hehe, you are starting to look like a regular.
-久未回來（3 天以上）
-日文：……久しぶり。何日ぶりか、数えてたわけじゃないけど。……少し、寂しかった。
+
+### 久未回來（3 天以上）
+7. 日文：……久しぶり。何日ぶりか、数えてたわけじゃないけど。……少し、寂しかった。
    繁中：……好久不見。我才沒有在數隔了幾天。……只是，有一點寂寞。
    英文：...Long time no see. It is not like I counted the days. ...I was just a little lonely.
-日文：{playerName}……！　……ごほん。久しぶりね。今夜は長く歌うから、最後までいて。
+8. 日文：{playerName}……！　……ごほん。久しぶりね。今夜は長く歌うから、最後までいて。
    繁中：{playerName}……！……咳。好久不見呢。今晚我會唱久一點，陪我到最後喔。
    英文：{playerName}...! ...Ahem. Long time no see. I will sing longer tonight, so stay until the end.
-日常對話組（28 組）
+
+## 日常對話組（28 組）
+
+```ts
 export const REINA_DAILY_CHATS_EXPANSION: LoveDailyChat[] = [
   // ---- Lv.1（客氣試探）補 l1-4 ～ l1-8 ----
   {
@@ -404,44 +415,62 @@ export const REINA_DAILY_CHATS_EXPANSION: LoveDailyChat[] = [
     ],
   },
 ];
-統計
-開場白：8 句（晚上 2／深夜 2／隔天回來 2／久未回來 2），每句日文＋繁中＋英文。
-日常對話組：28 組（Lv1 5 組 l1-4～l1-8、Lv2 5 組 l2-4～l2-8、Lv3 6 組、Lv4 6 組、Lv5 6 組），每組含主台詞 1 句＋3 選項（label＋reply）＋blunder 的 tsukkomi，共 8 句內容。
-生活日文學習點：10 組（おつかれさま、すごい、もう少し、がんばって、気になる、〜みたい、そばにいる、約束、大好き、ずっと，約每 3 組一組）。
-總句數估計：開場白 8 句＋對話組 28×8＝224 句，合計約 232 句內容（每句皆三語齊備；若三語分開計，約 696 句）。
+```
 
-Haru（ハル）戀愛島新增日常對話
+## 統計
+
+- 開場白：8 句（晚上 2／深夜 2／隔天回來 2／久未回來 2），每句日文＋繁中＋英文。
+- 日常對話組：28 組（Lv1 5 組 l1-4～l1-8、Lv2 5 組 l2-4～l2-8、Lv3 6 組、Lv4 6 組、Lv5 6 組），每組含主台詞 1 句＋3 選項（label＋reply）＋blunder 的 tsukkomi，共 8 句內容。
+- 生活日文學習點：10 組（おつかれさま、すごい、もう少し、がんばって、気になる、〜みたい、そばにいる、約束、大好き、ずっと，約每 3 組一組）。
+- 總句數估計：開場白 8 句＋對話組 28×8＝224 句，合計約 232 句內容（每句皆三語齊備；若三語分開計，約 696 句）。
+
+---
+
+# Haru（ハル）戀愛島新增日常對話
+
 海邊露天咖啡廳店員，咖啡圍裙，溫柔體貼、記得客人喜好。新增開場白 8 句、日常對話 28 組（Lv1 補 5 組、Lv2 補 5 組、Lv3–Lv5 各 6 組），避開既有主題：花草茶的香氣、生活日文おかわり、海邊日曬的關心、第一次的愛心拉花、生活日文甘さひかえめ、打烊後的散步邀約。
-開場白（8 句）
-早上
-日文：おはよう、{playerName}。朝の海は気持ちいいね。いつもの席、空けてあるよ。
-   繁中：早安，{playerName}。早晨的海邊很舒服呢。你常坐的位子，我幫你留著喔。
-   英文：Good morning, {playerName}. The sea feels lovely this morning. I kept your usual seat free.
-日文：おはよう。焼きたてのスコーン、ちょうど出たところだよ。コーヒーと一緒にどう？
-   繁中：早安。剛烤好的司康正好出爐，要配咖啡一起來一份嗎？
-   英文：Good morning. The scones just came out of the oven. Would you like one with your coffee?
-白天
-日文：こんにちは、{playerName}。昼のテラスは日差しが強いから、冷たい飲み物がおすすめだよ。
-   繁中：你好，{playerName}。午間的露台陽光很強，推薦喝點冰的喔。
-   英文：Hello, {playerName}. The terrace is sunny at midday, so I recommend something cold.
-日文：こんにちは。午後の波の音はのんびりしてるね。ゆっくりしていってね。
-   繁中：你好。下午的海浪聲聽起來很悠閒呢。慢慢休息一下再走吧。
-   英文：Hello. The afternoon waves sound so relaxed. Stay a while and take your time.
-隔天回來
-日文：あ、{playerName}。昨日も来てくれたのに、今日も会えるなんてうれしいな。
-   繁中：啊，{playerName}。昨天才來過，今天又能見到你，好開心。
-   英文：Oh, {playerName}. You came yesterday too, and I am happy to see you again today.
-日文：おかえり。昨日の続きみたいに、今日も同じ席に座る？　飲み物は変えてみる？
-   繁中：歡迎回來。像延續昨天一樣，今天也坐同一個位子嗎？飲料要換換口味嗎？
-   英文：Welcome back. Shall we continue from yesterday with the same seat? Or try a different drink today?
-久未回來（3 天以上）
-日文：{playerName}、久しぶり。ずっと気になってたんだ。元気だった？　席も、あなたの好きな味も、ちゃんと覚えてるよ。
-   繁中：{playerName}，好久不見。我一直很掛心你。最近還好嗎？你的位子和喜歡的口味，我都好好記著喔。
-   英文：{playerName}, it has been a while. I kept wondering how you were. Are you well? I still remember your seat and your favorite flavor.
-日文：わあ、本当に来てくれた。来ない日が続いて、少し寂しかったんだ。今日はゆっくりしていってね。
-   繁中：哇，你真的來了。好幾天沒見到你，我有點寂寞呢。今天慢慢坐一下再走吧。
-   英文：Wow, you really came. I felt a little lonely during the days you were away. Please stay and relax today.
-日常對話組（28 組）
+
+## 開場白（8 句）
+
+### 早上
+
+1. **日文**：おはよう、{playerName}。朝の海は気持ちいいね。いつもの席、空けてあるよ。
+   **繁中**：早安，{playerName}。早晨的海邊很舒服呢。你常坐的位子，我幫你留著喔。
+   **英文**：Good morning, {playerName}. The sea feels lovely this morning. I kept your usual seat free.
+2. **日文**：おはよう。焼きたてのスコーン、ちょうど出たところだよ。コーヒーと一緒にどう？
+   **繁中**：早安。剛烤好的司康正好出爐，要配咖啡一起來一份嗎？
+   **英文**：Good morning. The scones just came out of the oven. Would you like one with your coffee?
+
+### 白天
+
+3. **日文**：こんにちは、{playerName}。昼のテラスは日差しが強いから、冷たい飲み物がおすすめだよ。
+   **繁中**：你好，{playerName}。午間的露台陽光很強，推薦喝點冰的喔。
+   **英文**：Hello, {playerName}. The terrace is sunny at midday, so I recommend something cold.
+4. **日文**：こんにちは。午後の波の音はのんびりしてるね。ゆっくりしていってね。
+   **繁中**：你好。下午的海浪聲聽起來很悠閒呢。慢慢休息一下再走吧。
+   **英文**：Hello. The afternoon waves sound so relaxed. Stay a while and take your time.
+
+### 隔天回來
+
+5. **日文**：あ、{playerName}。昨日も来てくれたのに、今日も会えるなんてうれしいな。
+   **繁中**：啊，{playerName}。昨天才來過，今天又能見到你，好開心。
+   **英文**：Oh, {playerName}. You came yesterday too, and I am happy to see you again today.
+6. **日文**：おかえり。昨日の続きみたいに、今日も同じ席に座る？　飲み物は変えてみる？
+   **繁中**：歡迎回來。像延續昨天一樣，今天也坐同一個位子嗎？飲料要換換口味嗎？
+   **英文**：Welcome back. Shall we continue from yesterday with the same seat? Or try a different drink today?
+
+### 久未回來（3 天以上）
+
+7. **日文**：{playerName}、久しぶり。ずっと気になってたんだ。元気だった？　席も、あなたの好きな味も、ちゃんと覚えてるよ。
+   **繁中**：{playerName}，好久不見。我一直很掛心你。最近還好嗎？你的位子和喜歡的口味，我都好好記著喔。
+   **英文**：{playerName}, it has been a while. I kept wondering how you were. Are you well? I still remember your seat and your favorite flavor.
+8. **日文**：わあ、本当に来てくれた。来ない日が続いて、少し寂しかったんだ。今日はゆっくりしていってね。
+   **繁中**：哇，你真的來了。好幾天沒見到你，我有點寂寞呢。今天慢慢坐一下再走吧。
+   **英文**：Wow, you really came. I felt a little lonely during the days you were away. Please stay and relax today.
+
+## 日常對話組（28 組）
+
+```ts
 export const HARU_DAILY_CHATS_EXPANSION: LoveDailyChat[] = [
   {
     id: 'haru-daily-l1-4', npcId: 'haru', level: 1,
@@ -808,41 +837,57 @@ export const HARU_DAILY_CHATS_EXPANSION: LoveDailyChat[] = [
     ],
   },
 ];
+```
 
-kotoha（コトハ）戀愛島新增日常對話
+---
+
+# kotoha（コトハ）戀愛島新增日常對話
+
 角色：結緣神社巫女，禮貌溫婉、用敬語。場景：結緣神社、櫻花階梯。
 既有主題（不重複）：繪馬的心願、生活日文お願いします、夜裡的雙手、夜櫻與燈籠、生活日文縁、再留一會兒。
 新增：開場白 8 句＋日常對話 28 組（Lv1 補 5 組 l1-4～l1-8、Lv2 補 5 組 l2-4～l2-8、Lv3／Lv4／Lv5 各 6 組）。
-開場白（8 句）
-早上（2 句）
-日文：おはようございます、{playerName}。朝の桜は、露をまとってとても綺麗ですよ。
-   繁中：早安，{playerName}。早晨的櫻花沾著露水，非常美麗喔。
-   英文：Good morning, {playerName}. The morning cherry blossoms, dressed in dew, are very beautiful.
-日文：おはようございます。今日も神社へ来てくださって、嬉しいです。
-   繁中：早安。今天你也來神社了，我很高興。
-   英文：Good morning. I am glad you came to the shrine again today.
-白天（2 句）
-日文：こんにちは、{playerName}。昼の境内は木漏れ日がきれいで、少しだけ特別な時間ですね。
-   繁中：你好，{playerName}。白天的神社境內，穿過樹葉的陽光很美，是有點特別的時光呢。
-   英文：Hello, {playerName}. Sunlight through the trees makes the shrine grounds feel a little special in the daytime.
-日文：こんにちは。午後の光で、{playerName}のお顔がよく見えます。
-   繁中：你好。藉著午後的陽光，我能清楚看見 {playerName} 的臉呢。
-   英文：Hello. In the afternoon light, I can see your face clearly, {playerName}.
-隔天回來（2 句）
-日文：{playerName}、昨日ぶりですね。……ふふ、なんだか懐かしい気持ちがします。
-   繁中：{playerName}，昨天才見過呢。……呵呵，總覺得有種懷念的感覺。
-   英文：{playerName}, it has only been since yesterday. ...Hehe, somehow it already feels nostalgic.
-日文：また来てくださったのですね。桜の階段で、ずっと待っていたような気がします。
-   繁中：你又來了呢。感覺我好像一直在櫻花階梯等著你。
-   英文：You came again. It feels as if I had been waiting for you on the cherry-blossom steps all along.
-久未回來（3 天以上，2 句）
-日文：{playerName}……お久しぶりです。少し心配しておりました。お元気でしたか？
-   繁中：{playerName}……好久不見。我有點擔心你。你還好嗎？
-   英文：{playerName}... it has been a while. I was a little worried. Have you been well?
-日文：やっと会えましたね。桜は散っても、{playerName}の帰る場所はここにありますよ。
-   繁中：終於見到你了。即使櫻花凋落，{playerName} 回來的地方也一直都在這裡喔。
-   英文：At last we meet again. Even when the blossoms fall, your place to return to is here, {playerName}.
-日常對話組（28 組）
+
+## 開場白（8 句）
+
+### 早上（2 句）
+
+1. **日文**：おはようございます、{playerName}。朝の桜は、露をまとってとても綺麗ですよ。
+   **繁中**：早安，{playerName}。早晨的櫻花沾著露水，非常美麗喔。
+   **英文**：Good morning, {playerName}. The morning cherry blossoms, dressed in dew, are very beautiful.
+2. **日文**：おはようございます。今日も神社へ来てくださって、嬉しいです。
+   **繁中**：早安。今天你也來神社了，我很高興。
+   **英文**：Good morning. I am glad you came to the shrine again today.
+
+### 白天（2 句）
+
+3. **日文**：こんにちは、{playerName}。昼の境内は木漏れ日がきれいで、少しだけ特別な時間ですね。
+   **繁中**：你好，{playerName}。白天的神社境內，穿過樹葉的陽光很美，是有點特別的時光呢。
+   **英文**：Hello, {playerName}. Sunlight through the trees makes the shrine grounds feel a little special in the daytime.
+4. **日文**：こんにちは。午後の光で、{playerName}のお顔がよく見えます。
+   **繁中**：你好。藉著午後的陽光，我能清楚看見 {playerName} 的臉呢。
+   **英文**：Hello. In the afternoon light, I can see your face clearly, {playerName}.
+
+### 隔天回來（2 句）
+
+5. **日文**：{playerName}、昨日ぶりですね。……ふふ、なんだか懐かしい気持ちがします。
+   **繁中**：{playerName}，昨天才見過呢。……呵呵，總覺得有種懷念的感覺。
+   **英文**：{playerName}, it has only been since yesterday. ...Hehe, somehow it already feels nostalgic.
+6. **日文**：また来てくださったのですね。桜の階段で、ずっと待っていたような気がします。
+   **繁中**：你又來了呢。感覺我好像一直在櫻花階梯等著你。
+   **英文**：You came again. It feels as if I had been waiting for you on the cherry-blossom steps all along.
+
+### 久未回來（3 天以上，2 句）
+
+7. **日文**：{playerName}……お久しぶりです。少し心配しておりました。お元気でしたか？
+   **繁中**：{playerName}……好久不見。我有點擔心你。你還好嗎？
+   **英文**：{playerName}... it has been a while. I was a little worried. Have you been well?
+8. **日文**：やっと会えましたね。桜は散っても、{playerName}の帰る場所はここにありますよ。
+   **繁中**：終於見到你了。即使櫻花凋落，{playerName} 回來的地方也一直都在這裡喔。
+   **英文**：At last we meet again. Even when the blossoms fall, your place to return to is here, {playerName}.
+
+## 日常對話組（28 組）
+
+```ts
   // ===== Lv1（客氣試探）補 5 組：l1-4 ～ l1-8 =====
   {
     id: 'kotoha-daily-l1-4', npcId: 'kotoha', level: 1,
@@ -909,7 +954,11 @@ kotoha（コトハ）戀愛島新增日常對話
       { id: 'kotoha-daily-l1-8-c', kind: 'blunder', delta: -5, emotion: 'surprise', labelJa: 'その鈴、売っていますか？　お土産に。', labelZh: '那個鈴有賣嗎？想當伴手禮。', labelEn: 'Are those bells for sale? As a souvenir.', replyJa: 'えっ……これは神様にお仕えする道具ですので。', replyZh: '咦……這是侍奉神明的道具，所以不行喔。', replyEn: 'Eh... these are tools for serving the gods, so no.', tsukkomiZh: 'コトハ把鈴藏到背後：「伴手禮的話，御守比較好喔。」', tsukkomiEn: 'Kotoha hides the bells behind her back: "For a souvenir, a charm would be better."' },
     ],
   },
-Lv2（熟悉）補 5 組：l2-4 ～ l2-8
+```
+
+### Lv2（熟悉）補 5 組：l2-4 ～ l2-8
+
+```ts
   {
     id: 'kotoha-daily-l2-4', npcId: 'kotoha', level: 2,
     topicZh: '雨天的神社', topicEn: 'The shrine on a rainy day',
@@ -975,7 +1024,11 @@ Lv2（熟悉）補 5 組：l2-4 ～ l2-8
       { id: 'kotoha-daily-l2-8-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '大丈夫です。何があっても自己責任ですから。', labelZh: '沒事的。發生什麼都是我自己的責任。', labelEn: 'I will be fine. Whatever happens is my own responsibility.', replyJa: '……自己責任、ですか。少し寂しい言葉ですね。', replyZh: '……自己的責任嗎。聽起來有點寂寞呢。', replyEn: '...Your own responsibility? That is a lonely way to put it.', tsukkomiZh: 'コトハ垂下眼：「心配させてほしい、というのも我儘でしょうか。」', tsukkomiEn: 'Kotoha lowers her eyes: "Is it selfish of me to want to worry about you?"' },
     ],
   },
-Lv3（開始在意）6 組：l3-1 ～ l3-6
+```
+
+### Lv3（開始在意）6 組：l3-1 ～ l3-6
+
+```ts
   {
     id: 'kotoha-daily-l3-1', npcId: 'kotoha', level: 3,
     topicZh: '偷偷練習的神樂舞', topicEn: 'Practicing the kagura dance in secret',
@@ -1054,7 +1107,11 @@ Lv3（開始在意）6 組：l3-1 ～ l3-6
       { id: 'kotoha-daily-l3-6-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '誰と話しても自由ですよね。', labelZh: '我和誰聊天都是我的自由吧。', labelEn: 'I am free to talk with anyone, right?', replyJa: '……はい、その通りです。申し訳ありません。', replyZh: '……是，你說得對。非常抱歉。', replyEn: '...Yes, you are right. I apologize.', tsukkomiZh: 'コトハ低下頭：「自由、ですよね。……分かっているんですけど。」', tsukkomiEn: 'Kotoha bows her head: "Free, of course. ...I know that, and yet."' },
     ],
   },
-Lv4（親近依賴）6 組：l4-1 ～ l4-6
+```
+
+### Lv4（親近依賴）6 組：l4-1 ～ l4-6
+
+```ts
   {
     id: 'kotoha-daily-l4-1', npcId: 'kotoha', level: 4,
     topicZh: '累的時候想聽的聲音', topicEn: 'The voice she wants to hear when tired',
@@ -1133,7 +1190,11 @@ Lv4（親近依賴）6 組：l4-1 ～ l4-6
       { id: 'kotoha-daily-l4-6-c', kind: 'blunder', delta: -5, emotion: 'surprise', labelJa: '肩が凝っているので、やめておきましょう。', labelZh: '我肩膀很僵，還是算了吧。', labelEn: 'My shoulder is stiff, so let us not.', replyJa: 'あ……そうでしたか。無理を言ってごめんなさい。', replyZh: '啊……這樣啊。對不起，提出了任性的要求。', replyEn: 'Ah... I see. Forgive me for asking too much.', tsukkomiZh: 'コトハ把頭靠向柱子：「柱さん、少しだけお願いします……」', tsukkomiEn: 'Kotoha leans her head against a pillar: "Pillar-san, just for a little while..."' },
     ],
   },
-Lv5（告白前的親密）6 組：l5-1 ～ l5-6
+```
+
+### Lv5（告白前的親密）6 組：l5-1 ～ l5-6
+
+```ts
   {
     id: 'kotoha-daily-l5-1', npcId: 'kotoha', level: 5,
     topicZh: '明天想說的話', topicEn: 'What she wants to say tomorrow',
@@ -1212,45 +1273,63 @@ Lv5（告白前的親密）6 組：l5-1 ～ l5-6
       { id: 'kotoha-daily-l5-6-c', kind: 'blunder', delta: -5, emotion: 'surprise', labelJa: '心臓が速いなら、病院に行ったほうが……。', labelZh: '心跳快的話，要不要去醫院……', labelEn: 'If your heart is racing, perhaps a hospital...', replyJa: '病気じゃありません。……{playerName}のせいですよ。', replyZh: '不是生病。……是 {playerName} 的錯喔。', replyEn: 'It is not an illness. ...It is your fault, {playerName}.', tsukkomiZh: 'コトハ頬を膨らませて：「責任、取ってくださいね。」', tsukkomiEn: 'Kotoha puffs her cheeks: "Please take responsibility."' },
     ],
   },
-統計
-開場白：8 句（早上／白天／隔天回來／久未回來各 2 句）
-日常對話組：28 組（Lv1 5 組、Lv2 5 組、Lv3 6 組、Lv4 6 組、Lv5 6 組）
-生活日文學習點：10 組（おはようございます、おみくじ、お疲れ様です、気をつけて、〜てもいいですか、夢、そばにいてください、約束、好きです、一緒に——約每 3 組 1 個）
-總句數估計：開場白 8 句＋每組 8 行（line 1＋option label/reply 6＋tsukkomi 1）× 28 組 ＝ 232 行對話（每行含日／繁中／英三語版）
+```
 
-戀愛島 momo 新增日常對話
+## 統計
+
+- 開場白：8 句（早上／白天／隔天回來／久未回來各 2 句）
+- 日常對話組：28 組（Lv1 5 組、Lv2 5 組、Lv3 6 組、Lv4 6 組、Lv5 6 組）
+- 生活日文學習點：10 組（おはようございます、おみくじ、お疲れ様です、気をつけて、〜てもいいですか、夢、そばにいてください、約束、好きです、一緒に——約每 3 組 1 個）
+- 總句數估計：開場白 8 句＋每組 8 行（line 1＋option label/reply 6＋tsukkomi 1）× 28 組 ＝ 232 行對話（每行含日／繁中／英三語版）
+
+---
+
+# 戀愛島 momo 新增日常對話
+
 角色：粉色雙馬尾，活潑元氣、愛帶路導覽，語尾常帶感嘆。場景：心動廣場、紅橋。
-本檔為新增內容：開場白 8 句、日常對話組 28 組（Lv1 補 5 組、Lv2 補 5 組、Lv3 6 組、Lv4 6 組、Lv5 6 組），格式比照 src/data/love/dailyChats/momo.ts 既有物件寫法，可直接併入 MOMO_DAILY_CHATS 陣列。
-開場白（8 句）
-早上
-日文：おはよう、{playerName}！　今日も心動広場の案内、モモに任せてねっ！
-   繁中：早安，{playerName}！今天心動廣場的導覽也交給 Momo 喔！
-   英文：Good morning, {playerName}! Leave the plaza tour to me again today!
-日文：あっ、{playerName}だ！　朝の紅い橋、空気がきらきらしてて気持ちいいよー！
-   繁中：啊，是 {playerName}！早上的紅橋空氣亮晶晶的，好舒服喔——！
-   英文：Oh, {playerName}! The morning air on the red bridge sparkles — it feels so nice!
-白天
-日文：こんにちは、{playerName}！　昼の広場は噴水が虹色に光るんだよ、見に行こっ！
-   繁中：你好，{playerName}！白天的廣場噴水會閃著彩虹色的光喔，去看吧！
-   英文：Hello, {playerName}! The plaza fountain sparkles with rainbows in the daytime — let us go see!
-日文：わあ、{playerName}！　午後の案内もモモに任せてね！　うれしくて跳んじゃう！
-   繁中：哇，{playerName}！下午的導覽也交給 Momo 喔！開心得要跳起來了！
-   英文：Wow, {playerName}! Leave the afternoon tour to me too! I am so happy I could jump!
-隔天回來
-日文：{playerName}、おかえり！　昨日言ってた場所、今日こそ案内するねっ！
-   繁中：{playerName}，歡迎回來！昨天說好的地方，今天一定要帶你去喔！
-   英文：{playerName}, welcome back! Today I will finally show you the place I mentioned yesterday!
-日文：やったー、{playerName}だ！　モモね、朝からずっと広場で待ってたんだよ！
-   繁中：太好了，是 {playerName}！Momo 從早上就一直在廣場等你喔！
-   英文：Yay, it is {playerName}! I have been waiting in the plaza since morning!
-久未回來（3 天以上）
-日文：{playerName}……！？　久しぶり！　モモ、毎日橋の上で探してたんだからねっ！
-   繁中：{playerName}……！？好久不見！Momo 每天都在橋上找你喔！
-   英文：{playerName}...!? Long time no see! I looked for you on the bridge every day!
-日文：わーん、{playerName}だぁ！　会えなくて寂しかったよぉ……今日は絶対、離さないからね！
-   繁中：哇啊，是 {playerName}！見不到你好寂寞喔……今天絕對不放你走！
-   英文：Waaah, {playerName}! I missed you so much... Today I am not letting you go!
-日常對話組（28 組）
+本檔為新增內容：開場白 8 句、日常對話組 28 組（Lv1 補 5 組、Lv2 補 5 組、Lv3 6 組、Lv4 6 組、Lv5 6 組），格式比照 `src/data/love/dailyChats/momo.ts` 既有物件寫法，可直接併入 `MOMO_DAILY_CHATS` 陣列。
+
+## 開場白（8 句）
+
+### 早上
+
+1. **日文**：おはよう、{playerName}！　今日も心動広場の案内、モモに任せてねっ！
+   **繁中**：早安，{playerName}！今天心動廣場的導覽也交給 Momo 喔！
+   **英文**：Good morning, {playerName}! Leave the plaza tour to me again today!
+2. **日文**：あっ、{playerName}だ！　朝の紅い橋、空気がきらきらしてて気持ちいいよー！
+   **繁中**：啊，是 {playerName}！早上的紅橋空氣亮晶晶的，好舒服喔——！
+   **英文**：Oh, {playerName}! The morning air on the red bridge sparkles — it feels so nice!
+
+### 白天
+
+1. **日文**：こんにちは、{playerName}！　昼の広場は噴水が虹色に光るんだよ、見に行こっ！
+   **繁中**：你好，{playerName}！白天的廣場噴水會閃著彩虹色的光喔，去看吧！
+   **英文**：Hello, {playerName}! The plaza fountain sparkles with rainbows in the daytime — let us go see!
+2. **日文**：わあ、{playerName}！　午後の案内もモモに任せてね！　うれしくて跳んじゃう！
+   **繁中**：哇，{playerName}！下午的導覽也交給 Momo 喔！開心得要跳起來了！
+   **英文**：Wow, {playerName}! Leave the afternoon tour to me too! I am so happy I could jump!
+
+### 隔天回來
+
+1. **日文**：{playerName}、おかえり！　昨日言ってた場所、今日こそ案内するねっ！
+   **繁中**：{playerName}，歡迎回來！昨天說好的地方，今天一定要帶你去喔！
+   **英文**：{playerName}, welcome back! Today I will finally show you the place I mentioned yesterday!
+2. **日文**：やったー、{playerName}だ！　モモね、朝からずっと広場で待ってたんだよ！
+   **繁中**：太好了，是 {playerName}！Momo 從早上就一直在廣場等你喔！
+   **英文**：Yay, it is {playerName}! I have been waiting in the plaza since morning!
+
+### 久未回來（3 天以上）
+
+1. **日文**：{playerName}……！？　久しぶり！　モモ、毎日橋の上で探してたんだからねっ！
+   **繁中**：{playerName}……！？好久不見！Momo 每天都在橋上找你喔！
+   **英文**：{playerName}...!? Long time no see! I looked for you on the bridge every day!
+2. **日文**：わーん、{playerName}だぁ！　会えなくて寂しかったよぉ……今日は絶対、離さないからね！
+   **繁中**：哇啊，是 {playerName}！見不到你好寂寞喔……今天絕對不放你走！
+   **英文**：Waaah, {playerName}! I missed you so much... Today I am not letting you go!
+
+## 日常對話組（28 組）
+
+```ts
   {
     id: 'momo-daily-l1-4', npcId: 'momo', level: 1,
     topicZh: '噴水池的許願硬幣', topicEn: 'A wish coin in the fountain',
@@ -1615,40 +1694,52 @@ Lv5（告白前的親密）6 組：l5-1 ～ l5-6
       { id: 'momo-daily-l5-6-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '大事な話って、案内の料金ですか？', labelZh: '重要的話是導覽費用嗎？', labelEn: 'Is the important talk about the tour fee?', replyJa: 'ち、違うよーっ！　お金の話じゃないの！　心の話なのー！', replyZh: '才、才不是——！不是錢的事！是心意的事啦——！', replyEn: 'N-no! It is not about money! It is about my heart!', tsukkomiZh: 'モモ雙手握拳：「明日、絶対来て。来なかったら橋の上で泣くからねっ！」', tsukkomiEn: 'Momo clenches her fists: "Come tomorrow, no matter what. If you do not, I will cry on the bridge!"' },
     ],
   },
+```
 
-戀愛島 ren 新增日常對話
+---
+
+# 戀愛島 ren 新增日常對話
+
 角色：護目鏡＋作務衣的玻璃工坊職人，粗獷傲嬌、嘴硬心軟。場景：運河商店街、玻璃工坊、風鈴。
 既有主題（風鈴的聲音／きれいな音／工坊的熱與安全／為你挑的玻璃顏色／手伝って／夜風與外套）不重複。
-開場白（8 句）
-晚上
-日：夜の工房は静かだろ。風鈴の音だけが残る。……もう少し、ここにいろよ。
+
+## 開場白（8 句）
+
+### 晚上
+1. 日：夜の工房は静かだろ。風鈴の音だけが残る。……もう少し、ここにいろよ。
    中：夜晚的工坊很安靜吧，只剩下風鈴的聲音。……再多待一下嘛。
    En: The workshop is quiet at night, right? Only the wind chimes remain. ...Stay a little longer.
-日：商店街の明かり、もう消える時間だ。送ってやる。……一人で帰すと、気になるんだよ。
+2. 日：商店街の明かり、もう消える時間だ。送ってやる。……一人で帰すと、気になるんだよ。
    中：商店街的燈快熄了。我送你。……讓你一個人回去，我會掛心。
    En: The shopping street lights will go out soon. I will walk you back. ...I would worry if you went alone.
-深夜
-日：おう、{playerName}。こんな深夜に運河沿いか。……工房、まだ開けてるぞ。入ってこい。
+
+### 深夜
+3. 日：おう、{playerName}。こんな深夜に運河沿いか。……工房、まだ開けてるぞ。入ってこい。
    中：喔，{playerName}。這麼深夜還沿著運河散步啊。……工坊還開著，進來吧。
    En: Hey, {playerName}. Out by the canal this late? ...The workshop is still open. Come in.
-日：深夜のガラスは正直だ。今日の失敗作、全部見えちまう。……お前は、まあ、見てもいい。
+4. 日：深夜のガラスは正直だ。今日の失敗作、全部見えちまう。……お前は、まあ、見てもいい。
    中：深夜的玻璃很誠實，今天的失敗作全都看得一清二楚。……你嘛，看了也沒關係。
    En: Late-night glass is honest. It shows every failure from today. ...You can look, though. I do not mind.
-隔天回來
-日：おう、昨日ぶりだな。……別に、待ってたわけじゃねえ。風鈴が勝手に鳴ってただけだ。
+
+### 隔天回來
+5. 日：おう、昨日ぶりだな。……別に、待ってたわけじゃねえ。風鈴が勝手に鳴ってただけだ。
    中：喔，昨天才見過。……我才不是在等你，只是風鈴自己在響而已。
    En: Hey, it has only been a day. ...I was not waiting or anything. The chimes were ringing on their own.
-日：昨日の続き、見に来たのか。ちょうど焼き上がったところだ。最初に見るのは、お前だな。
+6. 日：昨日の続き、見に来たのか。ちょうど焼き上がったところだ。最初に見るのは、お前だな。
    中：來看昨天的後續嗎？剛好燒好了。第一個看到的人，是你喔。
    En: Here to see how yesterday turned out? It just came out of the kiln. You get to see it first.
-久未回來（3 天以上）
-日：……三日も来なかったな。何かあったのか。……いや、無事なら、それでいい。
+
+### 久未回來（3 天以上）
+7. 日：……三日も来なかったな。何かあったのか。……いや、無事なら、それでいい。
    中：……你三天沒來了。發生什麼事了嗎？……不，沒事就好。
    En: ...You were gone for three days. Did something happen? ...No, as long as you are safe, that is enough.
-日：久しぶりだな、{playerName}。風鈴がうるさかったぞ。……お前の足音がしないと、余計にな。
+8. 日：久しぶりだな、{playerName}。風鈴がうるさかったぞ。……お前の足音がしないと、余計にな。
    中：好久不見，{playerName}。風鈴吵得很。……聽不到你的腳步聲，就更吵了。
    En: Long time no see, {playerName}. The chimes were loud. ...Even louder without your footsteps.
-日常對話組（28 組）
+
+## 日常對話組（28 組）
+
+```ts
   {
     id: 'ren-daily-l1-4', npcId: 'ren', level: 1,
     topicZh: '春季祭典', topicEn: 'The spring festival',
@@ -1714,6 +1805,9 @@ Lv5（告白前的親密）6 組：l5-1 ～ l5-6
       { id: 'ren-daily-l1-8-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: 'ありがとうございました、さようなら、もう来ません。', labelZh: '謝謝，再見，我不會再來了。', labelEn: 'Thank you, goodbye, I will not come again.', replyJa: '……最後のは、余計だろ。', replyZh: '……最後那句是多餘的吧。', replyEn: '...That last part was unnecessary.', tsukkomiZh: 'レン別過臉：「……來不來隨你。風鈴は置いとくけど。」', tsukkomiEn: 'Ren looks away: "...Come or not, up to you. I will keep the chimes out, though."' },
     ],
   },
+```
+
+```ts
   {
     id: 'ren-daily-l2-4', npcId: 'ren', level: 2,
     topicZh: '失敗作的玻璃珠', topicEn: 'A failed glass marble',
@@ -1779,6 +1873,9 @@ Lv5（告白前的親密）6 組：l5-1 ～ l5-6
       { id: 'ren-daily-l2-8-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: 'おばちゃんのほうが、レンさんより優しいですもんね。', labelZh: '老闆娘比 Ren 還溫柔嘛。', labelEn: 'She is kinder than you, after all.', replyJa: '……比べるな。俺は俺のやり方で…なんだよ。', replyZh: '……不要比。我有我的方式……怎樣啦。', replyEn: '...Do not compare us. I have my own way... of, you know.', tsukkomiZh: 'レン小聲嘀咕：「優しさの在庫、増やしとくか…」', tsukkomiEn: 'Ren mutters: "Maybe I should stock up on kindness..."' },
     ],
   },
+```
+
+```ts
   {
     id: 'ren-daily-l3-1', npcId: 'ren', level: 3,
     topicZh: '熬夜趕訂單', topicEn: 'Staying up for an order',
@@ -1857,6 +1954,9 @@ Lv5（告白前的親密）6 組：l5-1 ～ l5-6
       { id: 'ren-daily-l3-6-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: 'また明日…来れるか分かりませんけど。', labelZh: '明天見……不過我不確定能不能來。', labelEn: 'See you tomorrow... though I am not sure I can come.', replyJa: '……分からねえなら、約束すんな。期待しちまうだろ。', replyZh: '……不確定的話就不要約。我會期待的啊。', replyEn: '...If you are not sure, do not promise. I will get my hopes up.', tsukkomiZh: 'レン別過臉：「…来たら、来たでいいけどな。」', tsukkomiEn: 'Ren looks away: "...If you do come, that is fine too."' },
     ],
   },
+```
+
+```ts
   {
     id: 'ren-daily-l4-1', npcId: 'ren', level: 4,
     topicZh: '工坊的備用鑰匙', topicEn: 'The spare workshop key',
@@ -1935,6 +2035,9 @@ Lv5（告白前的親密）6 組：l5-1 ～ l5-6
       { id: 'ren-daily-l4-6-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: 'ただいま…って、ここ私の家じゃないですよ。', labelZh: '我回來了……可是這裡不是我家耶。', labelEn: 'I am home... but this is not my house.', replyJa: '……分かってる。分かってて、言わせたんだ。', replyZh: '……我知道。我就是知道，才讓你說的。', replyEn: '...I know. I knew, and I asked anyway.', tsukkomiZh: 'レン把護目鏡拉下來遮住眼睛：「…練習だ、練習。」', tsukkomiEn: 'Ren pulls his goggles down over his eyes: "...Practice. It was practice."' },
     ],
   },
+```
+
+```ts
   {
     id: 'ren-daily-l5-1', npcId: 'ren', level: 5,
     topicZh: '還沒完成的一對風鈴', topicEn: 'An unfinished pair of chimes',
@@ -2013,46 +2116,64 @@ Lv5（告白前的親密）6 組：l5-1 ～ l5-6
       { id: 'ren-daily-l5-6-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '大切な人…風鈴のことですか？', labelZh: '重要的人……是指風鈴嗎？', labelEn: 'Someone precious... do you mean the wind chimes?', replyJa: '風鈴は物だ。人だ、人。……目の前にいるだろ。', replyZh: '風鈴是東西。是人，人。……就在眼前啊。', replyEn: 'Chimes are things. A person. A person. ...Right in front of you.', tsukkomiZh: 'レン指著你，耳根通紅：「…もう、答え言っちまった。」', tsukkomiEn: 'Ren points at you, ears bright red: "...I already gave away the answer."' },
     ],
   },
-統計
-開場白 8 句（晚上 2／深夜 2／隔天回來 2／久未回來 2）
-日常對話組 28 組：Lv1 5 組（l1-4～l1-8）、Lv2 5 組（l2-4～l2-8）、Lv3 6 組、Lv4 6 組、Lv5 6 組
-生活日文學習點 9 組：いくらですか／ありがとうございました／ちょっと休もう／無理しないで／また明日／そばにいて／ただいま・おかえり／ずっと一緒にいたい／大切な人
+```
 
-紫苑 Shion — 戀愛島日常對話擴充
+## 統計
+- 開場白 8 句（晚上 2／深夜 2／隔天回來 2／久未回來 2）
+- 日常對話組 28 組：Lv1 5 組（l1-4～l1-8）、Lv2 5 組（l2-4～l2-8）、Lv3 6 組、Lv4 6 組、Lv5 6 組
+- 生活日文學習點 9 組：いくらですか／ありがとうございました／ちょっと休もう／無理しないで／また明日／そばにいて／ただいま・おかえり／ずっと一緒にいたい／大切な人
+
+---
+
+# 紫苑 Shion — 戀愛島日常對話擴充
+
 角色：眼鏡抱書，安靜溫柔、愛書與茶，講話慢而細膩。場景：海邊長椅、燈籠。
 新增：開場白 8 句＋日常對話 28 組（Lv1 補 5 組 l1-4～l1-8、Lv2 補 5 組 l2-4～l2-8、Lv3～Lv5 各 6 組）。
 不重複既有主題：燈籠下的一本書、生活日文ゆっくり、夜海的風、你喜歡的茶溫、生活日文おいしい、提燈送你回家。
-開場白（8 句）
-晚上
-日文：こんばんは、{playerName}。燈籠の明かり、今日も君を待っていたみたいだ。
-   繁中：晚安，{playerName}。燈籠的光，今天好像也在等你呢。
-   英文：Good evening, {playerName}. The lantern light seems to have been waiting for you again today.
-日文：こんばんは。長椅の隣、空けてあるよ。今日はどんな一日だった？
-   繁中：晚安。長椅旁邊的位置，我空著喔。今天過得怎麼樣？
-   英文：Good evening. I kept the seat beside me on the bench open. How was your day?
-深夜
-日文：こんな時間まで起きてるんだね、{playerName}。深夜の海は静かだね。温かいお茶、淹れようか。
-   繁中：你到這個時間還醒著啊，{playerName}。深夜的海很安靜呢。我泡杯熱茶好嗎？
-   英文：You are still awake at this hour, {playerName}. The sea is quiet late at night. Shall I brew some warm tea?
-日文：夜霧で眼鏡が曇るくらいだね。……君の顔が見えると、少し安心する。
-   繁中：夜霧濃到眼鏡都起霧了呢。……看見你的臉，就稍微安心了。
-   英文：The night mist is so thick my glasses fogged up. ...Seeing your face puts me at ease.
-隔天回來
-日文：また会えたね、{playerName}。昨日の続き、聞かせてくれる？
-   繁中：又見面了呢，{playerName}。昨天的後續，願意說給我聽嗎？
-   英文：We meet again, {playerName}. Will you tell me what happened after yesterday?
-日文：おかえり。昨日君が笑ったページに、栞を挟んでおいたよ。
-   繁中：歡迎回來。昨天你笑出來的那一頁，我夾了書籤喔。
-   英文：Welcome back. I placed a bookmark on the page that made you laugh yesterday.
-久未回來（3 天以上）
-日文：……{playerName}。久しぶりだね。お茶、何度か淹れ直したけど、今日はやっと君に渡せる。
-   繁中：……{playerName}。好久不見。茶我重泡了好幾次，今天終於能遞給你了。
-   英文：...{playerName}. It has been a while. I brewed the tea over and over, but today I can finally hand it to you.
-日文：来てくれたんだね。燈籠の油が減るたび、君のことを考えていたよ。……元気だった？
-   繁中：你來了呢。每當燈籠的油少一點，我就想起你。……你還好嗎？
-   英文：You came. Each time the lantern oil sank a little, I thought of you. ...Have you been well?
-日常對話組（28 組）
-Lv1（客氣試探）補 5 組
+
+## 開場白（8 句）
+
+### 晚上
+
+1. **日文**：こんばんは、{playerName}。燈籠の明かり、今日も君を待っていたみたいだ。
+   **繁中**：晚安，{playerName}。燈籠的光，今天好像也在等你呢。
+   **英文**：Good evening, {playerName}. The lantern light seems to have been waiting for you again today.
+2. **日文**：こんばんは。長椅の隣、空けてあるよ。今日はどんな一日だった？
+   **繁中**：晚安。長椅旁邊的位置，我空著喔。今天過得怎麼樣？
+   **英文**：Good evening. I kept the seat beside me on the bench open. How was your day?
+
+### 深夜
+
+3. **日文**：こんな時間まで起きてるんだね、{playerName}。深夜の海は静かだね。温かいお茶、淹れようか。
+   **繁中**：你到這個時間還醒著啊，{playerName}。深夜的海很安靜呢。我泡杯熱茶好嗎？
+   **英文**：You are still awake at this hour, {playerName}. The sea is quiet late at night. Shall I brew some warm tea?
+4. **日文**：夜霧で眼鏡が曇るくらいだね。……君の顔が見えると、少し安心する。
+   **繁中**：夜霧濃到眼鏡都起霧了呢。……看見你的臉，就稍微安心了。
+   **英文**：The night mist is so thick my glasses fogged up. ...Seeing your face puts me at ease.
+
+### 隔天回來
+
+5. **日文**：また会えたね、{playerName}。昨日の続き、聞かせてくれる？
+   **繁中**：又見面了呢，{playerName}。昨天的後續，願意說給我聽嗎？
+   **英文**：We meet again, {playerName}. Will you tell me what happened after yesterday?
+6. **日文**：おかえり。昨日君が笑ったページに、栞を挟んでおいたよ。
+   **繁中**：歡迎回來。昨天你笑出來的那一頁，我夾了書籤喔。
+   **英文**：Welcome back. I placed a bookmark on the page that made you laugh yesterday.
+
+### 久未回來（3 天以上）
+
+7. **日文**：……{playerName}。久しぶりだね。お茶、何度か淹れ直したけど、今日はやっと君に渡せる。
+   **繁中**：……{playerName}。好久不見。茶我重泡了好幾次，今天終於能遞給你了。
+   **英文**：...{playerName}. It has been a while. I brewed the tea over and over, but today I can finally hand it to you.
+8. **日文**：来てくれたんだね。燈籠の油が減るたび、君のことを考えていたよ。……元気だった？
+   **繁中**：你來了呢。每當燈籠的油少一點，我就想起你。……你還好嗎？
+   **英文**：You came. Each time the lantern oil sank a little, I thought of you. ...Have you been well?
+
+## 日常對話組（28 組）
+
+### Lv1（客氣試探）補 5 組
+
+```ts
   {
     id: 'shion-daily-l1-4', npcId: 'shion', level: 1,
     topicZh: '長椅旁邊的位置', topicEn: 'The seat beside him',
@@ -2118,7 +2239,11 @@ Lv1（客氣試探）補 5 組
       { id: 'shion-daily-l1-8-c', kind: 'blunder', delta: -5, emotion: 'surprise', labelJa: 'シオンさんの眼鏡、かけてもいいですか？', labelZh: 'Shion 的眼鏡，我可以戴戴看嗎？', labelEn: 'May I try on your glasses?', replyJa: 'えっ……度が強いから、目が回るよ。', replyZh: '咦……度數很深，你會頭暈喔。', replyEn: 'Eh... The lenses are strong, so you will get dizzy.', tsukkomiZh: '紫苑慌張地扶住眼鏡，像守護寶物一樣。', tsukkomiEn: 'Shion clutched his glasses in a panic, as if guarding a treasure.' },
     ],
   },
-Lv2（熟悉）補 5 組
+```
+
+### Lv2（熟悉）補 5 組
+
+```ts
   {
     id: 'shion-daily-l2-4', npcId: 'shion', level: 2,
     topicZh: '退潮後的貝殼', topicEn: 'Shells after the tide',
@@ -2184,7 +2309,11 @@ Lv2（熟悉）補 5 組
       { id: 'shion-daily-l2-8-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: 'さようなら！', labelZh: '再見！', labelEn: 'Sayounara!', replyJa: '……急に、遠くへ行っちゃうみたいだね。', replyZh: '……突然像要去很遠的地方一樣呢。', replyEn: '...It suddenly sounds like you are going far away.', tsukkomiZh: '紫苑小聲補了一句：「……また明日、だよ。」', tsukkomiEn: 'Shion added in a small voice: "...Mata ashita, okay?"' },
     ],
   },
-Lv3（開始在意）6 組
+```
+
+### Lv3（開始在意）6 組
+
+```ts
   {
     id: 'shion-daily-l3-1', npcId: 'shion', level: 3,
     topicZh: '多泡的那杯茶', topicEn: 'The extra cup of tea',
@@ -2263,7 +2392,11 @@ Lv3（開始在意）6 組
       { id: 'shion-daily-l3-6-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '心臓の音って、病院で聞くやつですか？', labelZh: '心跳聲是醫院裡聽的那種嗎？', labelEn: 'Heartbeat sounds, like the ones at a hospital?', replyJa: '……そういう意味じゃないんだけどな。', replyZh: '……我不是那個意思啦。', replyEn: '...That is not what I meant.', tsukkomiZh: '紫苑把書擋在臉前，小聲說：「ドキドキしてるってことだよ。」', tsukkomiEn: 'Shion hid behind his book and whispered: "It means my heart is pounding."' },
     ],
   },
-Lv4（親近依賴）6 組
+```
+
+### Lv4（親近依賴）6 組
+
+```ts
   {
     id: 'shion-daily-l4-1', npcId: 'shion', level: 4,
     topicZh: '在長椅上打個盹', topicEn: 'A nap on the bench',
@@ -2342,7 +2475,11 @@ Lv4（親近依賴）6 組
       { id: 'shion-daily-l4-6-c', kind: 'blunder', delta: -5, emotion: 'surprise', labelJa: 'じゃあ、暗闇でかくれんぼしましょう！', labelZh: '那我們在黑暗裡玩捉迷藏吧！', labelEn: 'Then let us play hide-and-seek in the dark!', replyJa: 'えっ、それは本当にやめて……。', replyZh: '咦，那個真的不要……。', replyEn: 'Eh, please really do not...', tsukkomiZh: '紫苑緊緊抓住你的袖子，死都不放手。', tsukkomiEn: 'Shion clung tightly to your sleeve and would not let go.' },
     ],
   },
-Lv5（告白前的親密）6 組
+```
+
+### Lv5（告白前的親密）6 組
+
+```ts
   {
     id: 'shion-daily-l5-1', npcId: 'shion', level: 5,
     topicZh: '捨不得讀完的最後一頁', topicEn: 'The last page he cannot finish',
@@ -2421,3 +2558,7 @@ Lv5（告白前的親密）6 組
       { id: 'shion-daily-l5-6-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '大切な話って、宿題ですか？', labelZh: '重要的話，是作業嗎？', labelEn: 'Something important — is it homework?', replyJa: '……宿題じゃないよ。もっと、大切なことだよ。', replyZh: '……不是作業喔。是更重要的事。', replyEn: '...It is not homework. It is something far more important.', tsukkomiZh: '紫苑深吸一口氣，把書抱緊：「明日、ちゃんと伝えるから。」', tsukkomiEn: 'Shion took a deep breath and hugged his book tight: "Tomorrow, I will tell you properly."' },
     ],
   },
+```
+
+---
+
