@@ -16,7 +16,7 @@ import { OKINAWA_EXTRA_SEAT_SPOTS } from '@/data/okinawa/seatRegistry';
 import { SENAGA_PLAZA_PARASOLS } from '@/data/okinawa/senagaPlaza';
 import { SENAGA_PLAZA_AVENUE_PARASOLS } from '@/data/okinawa/senagaPlazaAvenue';
 import { SENAGA_PLAZA_PAVILION } from '@/data/okinawa/senagaPlazaDecor';
-import { SENAGA_CAFE_TABLES, SENAGA_CLUSTER, SENAGA_DECK } from '@/data/okinawa/senagaTerrace';
+import { SENAGA_CAFE_TABLES } from '@/data/okinawa/senagaTerrace';
 import {
   SHURI_MINSHUKU_FRONT_STOOL,
   SHURI_MINSHUKU_GARDEN,
@@ -133,7 +133,6 @@ describe('全島椅子 100% 可坐守門', () => {
       + 2 // 古民家庭院木桌椅
       + 1 // 古民家正前方無椅背白石凳
       + 2 // 涼亭南北長凳
-      + 2 // 山頂木棧觀景台躺椅
       + (SENAGA_PLAZA_PARASOLS.length + SENAGA_PLAZA_AVENUE_PARASOLS.length) * 2
       + SENAGA_CAFE_TABLES.length * 2;
     assert.equal(OKINAWA_EXTRA_SEAT_SPOTS.length, expected);
@@ -169,9 +168,7 @@ describe('全島椅子 100% 可坐守門', () => {
     assert.equal(okinawaBenchSpotById('senaga-pavilion-bench-north')!.z, SENAGA_PLAZA_PAVILION.z + 0.68);
     assert.equal(okinawaBenchSpotById('senaga-pavilion-bench-south')!.z, SENAGA_PLAZA_PAVILION.z - 0.68);
 
-    assert.equal(okinawaBenchSpotById('senaga-deck-lounger-west')!.x, SENAGA_CLUSTER.centerX - 1.7);
-    assert.equal(okinawaBenchSpotById('senaga-deck-lounger-east')!.x, SENAGA_CLUSTER.centerX + 1.7);
-    assert.equal(okinawaBenchSpotById('senaga-deck-lounger-east')!.z, SENAGA_DECK.z + 0.2);
+    assert.equal(OKINAWA_EXTRA_SEAT_SPOTS.some((seat) => seat.id.includes('lounger')), false, '頂樓躺椅已移除');
 
     const parasols = [...SENAGA_PLAZA_PARASOLS, ...SENAGA_PLAZA_AVENUE_PARASOLS];
     parasols.forEach((parasol, index) => {
@@ -218,7 +215,7 @@ describe('全島椅子 100% 可坐守門', () => {
     assert.match(kominka, /garden-bench/);
     assert.match(kominka, /EngawaDeck/);
     const terraces = stripComments(read('src/components/islands/okinawa/zones/senaga/SenagaTerraces.tsx'));
-    assert.match(terraces, /lounger/);
+    assert.match(terraces, /SENAGA_CLUSTER_UMBRELLAS\.map/);
   });
 });
 

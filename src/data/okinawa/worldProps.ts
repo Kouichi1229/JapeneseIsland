@@ -244,7 +244,6 @@ export const SHURI_STREET_PROPS = {
   ] as OkinawaProp2[],
   signs: [
     { x: 6.2, z: -14.6, text: '金城町石畳道', color: '#e09f3e' },
-    { x: 12.0, z: 0.8, text: '首里城公園', color: '#b3402a' },
     { x: SHURI_YACHIMUN_WORKSHOP.signStand.x, z: SHURI_YACHIMUN_WORKSHOP.signStand.z, text: 'やちむん', color: '#b07d1c', rotation: YACHIMUN_ROTATION },
   ] as OkinawaSignProp[],
 };

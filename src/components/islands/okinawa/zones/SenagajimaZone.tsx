@@ -2,12 +2,7 @@
 
 import { Hibiscus, PalmTree } from '../okinawaModels';
 import { SENAGA_PROPS } from '../../../../data/okinawa/worldProps';
-import {
-  SENAGA_CLUSTER,
-  SENAGA_CLUSTER_PALMS,
-  SENAGA_DECK,
-  senagaLevelCenter,
-} from '../../../../data/okinawa/senagaTerrace';
+import { SENAGA_CLUSTER } from '../../../../data/okinawa/senagaTerrace';
 import {
   SENAGA_COAST_BOARDWALK_DECK_TOP_Y,
   SENAGA_COAST_BOARDWALK_ENTRANCE,
@@ -107,7 +102,7 @@ function CoastalBoardwalk() {
 
 /**
  * 瀬長島・ウミカジテラス：藍白希臘風三層純白露台、海景咖啡座、
- * 冰淇淋與塔可飯小店、山頂木棧觀景台，以及通往星砂海灘的海岸木棧道。
+ * 冰淇淋與塔可飯小店、頂樓觀景平台，以及通往星砂海灘的海岸木棧道。
  */
 export function SenagajimaZone({
   onSelectShavedIce,
@@ -146,27 +141,8 @@ export function SenagajimaZone({
       width={bench.width}
       backless={bench.backless}
     />)}
-    {SENAGA_CLUSTER_PALMS.map(({ x, z, scale }) => <PalmTree key={`senaga-cluster-palm-${x}-${z}`} position={[x, 0, z]} scale={scale} />)}
     {SENAGA_PROPS.palms.map(({ x, z }) => <PalmTree key={`senaga-palm-${x}-${z}`} position={[x, 0, z]} scale={1.0} />)}
     {SENAGA_PROPS.hibiscus.map(({ x, z }) => <Hibiscus key={`senaga-hibiscus-${x}-${z}`} position={[x, 0, z]} scale={0.95} />)}
 
-    <mesh position={[SENAGA_CLUSTER.centerX - 2.4, SENAGA_DECK.y + 1.6, SENAGA_DECK.z]} material={M.aegean}>
-      <planeGeometry args={[0.7, 1.0]} />
-    </mesh>
-    <mesh position={[SENAGA_CLUSTER.centerX - 2.4, SENAGA_DECK.y + 0.8, SENAGA_DECK.z]} material={M.white} castShadow>
-      <cylinderGeometry args={[0.04, 0.05, 3.2, 6]} />
-    </mesh>
-
-    {/* ウミカジテラス 大看板：唯一一塊，鎖在最高一層白露台的屋頂支架上，
-        讓逛廣場的遊客越過前兩層屋簷就看得到，也不壓到階梯或棕櫚樹。 */}
-    <group position={[SENAGA_CLUSTER.centerX, 3.0, senagaLevelCenter(3).z]}>
-      {[-1, 1].map((side) => <mesh key={`terrace-sign-post-${side}`} position={[side * 1.05, 0.3, 0]} material={M.metal} castShadow>
-        <boxGeometry args={[0.08, 0.6, 0.08]} />
-      </mesh>)}
-      <mesh position={[0, 0.86, -0.03]} material={M.white} castShadow>
-        <boxGeometry args={[2.72, 0.5, 0.06]} />
-      </mesh>
-      <Billboard text="ウミカジテラス" color="#1f6fb2" width={2.56} height={0.42} position={[0, 0.86, 0.02]} rotation={0} fontSize={40} />
-    </group>
   </group>;
 }

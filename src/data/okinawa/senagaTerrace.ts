@@ -123,14 +123,13 @@ export const SENAGA_CLUSTER_SHOP_BOXES = SENAGA_CLUSTER_SHOPS.map((shop) => ({
   maxZ: shop.z + shop.depth / 2,
 }));
 
-/** 每層露台的藍白遮陽傘。 */
+/** 每層露台的藍白遮陽傘。頂樓（第三層）只留一組，讓觀景平台保持淨空。 */
 export const SENAGA_CLUSTER_UMBRELLAS: readonly { x: number; z: number; y: number }[] = [
   { x: -15.6, z: 11.0, y: senagaLevelY(1) },
   { x: -12.3, z: 10.9, y: senagaLevelY(1) },
   { x: -15.8, z: 7.0, y: senagaLevelY(2) },
   { x: -12.2, z: 6.9, y: senagaLevelY(2) },
-  { x: -15.7, z: 2.2, y: senagaLevelY(3) },
-  { x: -12.3, z: 2.1, y: senagaLevelY(3) },
+  { x: -13.6, z: 2.35, y: senagaLevelY(3) },
 ];
 
 /** 遮陽傘下的木桌座標（3D 與可坐清冊共用）；桌子兩側各一張椅子。 */
@@ -142,16 +141,7 @@ export const SENAGA_CAFE_TABLES: readonly { x: number; z: number; y: number }[] 
   }),
 );
 
-/** 露台群旁的棕櫚樹（由沙廣場一路種到山頂）。 */
-export const SENAGA_CLUSTER_PALMS: readonly { x: number; z: number; scale: number }[] = [
-  { x: -17.4, z: 12.6, scale: 1.05 },
-  { x: -10.6, z: 12.4, scale: 0.98 },
-  { x: -17.2, z: 6.2, scale: 0.92 },
-  { x: -10.8, z: 3.4, scale: 0.9 },
-  { x: -10.6, z: -1.2, scale: 0.94 },
-];
-
-/** 山頂木棧觀景台與吊床、海景咖啡座的位置。 */
+/** 頂樓觀景平台的平面範圍（與引擎走面 `SENAGA_DECK` 共用）。 */
 export const SENAGA_DECK = {
   z: SENAGA_BACK_Z - 1.4,
   halfWidth: 2.6,
@@ -159,37 +149,18 @@ export const SENAGA_DECK = {
   depth: 2.8,
 } as const;
 
-/** 山頂木棧道：以不等長木板拼出不規則海岸邊緣（不鋪一整塊矩形地板）。 */
-export const SENAGA_COAST_BOARDWALK = {
-  x: SENAGA_CLUSTER.centerX,
-  z: SENAGA_DECK.z,
-  y: SENAGA_DECK.y,
-  halfWidth: SENAGA_DECK.halfWidth,
-  depth: SENAGA_DECK.depth,
-  plankCount: 11,
-  /** 每一片木板向海側多伸出的長度，讓外緣像自然海岸一樣參差。 */
-  edgeVariants: [-0.34, 0.12, -0.08, 0.38, 0.02, -0.42, 0.2, -0.16, 0.3, -0.05, 0.24] as const,
+/** 純白低矮女兒牆＋愛琴海藍頂部扶手：總高約 1.0m，不遮擋人物上半身。 */
+export const SENAGA_PARAPET = {
+  wallHeight: 0.95,
+  thickness: 0.16,
+  capHeight: 0.06,
+  capThickness: 0.22,
 } as const;
 
-/** 吊床固定在棕櫚樹冠下；棕櫚往內陸退 2m，樹冠不再垂到海岸木棧道上方。 */
-export const SENAGA_DECK_HAMMOCK = {
-  x: SENAGA_CLUSTER.centerX - 1.0,
-  z: SENAGA_DECK.z - 1.0,
+/** 頂樓觀景平台唯一的單柱式海景投幣望遠鏡（面向外海）。 */
+export const SENAGA_DECK_BINOCULAR = {
+  x: SENAGA_CLUSTER.centerX + 0.9,
+  z: SENAGA_DECK.z - 0.75,
   y: SENAGA_DECK.y,
-} as const;
-
-export const SENAGA_DECK_HAMMOCK_PALM = {
-  x: SENAGA_CLUSTER.centerX - 1.2,
-  z: SENAGA_DECK.z + 1.1,
-  scale: 1.06,
-} as const;
-
-/** 木棧道最外側（靠海端）的小型瞭望台，望遠鏡面向水平線。 */
-export const SENAGA_COAST_LOOKOUT = {
-  x: SENAGA_CLUSTER.centerX + 1.35,
-  z: SENAGA_DECK.z - SENAGA_DECK.depth / 2 + 0.55,
-  y: SENAGA_DECK.y,
-  width: 1.15,
-  depth: 0.95,
-  postHeight: 1.95,
+  rotation: Math.PI,
 } as const;

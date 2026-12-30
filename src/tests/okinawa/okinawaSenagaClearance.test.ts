@@ -3,8 +3,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { OKINAWA_STATIC_BENCH_SPOTS } from '@/data/okinawa/benchSpots';
 import { SENAGA_PROPS } from '@/data/okinawa/worldProps';
-import { SENAGA_CLUSTER_PALMS, SENAGA_DECK_HAMMOCK_PALM } from '@/data/okinawa/senagaTerrace';
-import { SENAGA_PLAZA_FOUNTAIN_PALMS } from '@/data/okinawa/senagaPlazaDecor';
 import {
   SENAGA_COAST_BOARDWALK_ENTRANCE,
   SENAGA_COAST_BOARDWALK_GATE_BEAM_Y,
@@ -16,6 +14,7 @@ import { meadowScatterPositions } from '@/features/okinawa/engine/okinawaGroundB
 import { RESORT_MEADOW_AVOID } from '@/features/okinawa/engine/okinawaResortMeadow';
 import { OKINAWA_RIM_PROPS } from '@/features/okinawa/engine/okinawaRimScenery';
 import { distanceToSenagaCoastBoardwalk } from '@/features/okinawa/engine/okinawaSenagaBoardwalk';
+import { SENAGA_PLANTS } from '@/features/okinawa/engine/okinawaSenagaPlantClearance';
 
 const stripComments = (source: string) => source
   .replace(/\/\*[\s\S]*?\*\//g, '')
@@ -40,12 +39,7 @@ const FLOWERS = [
     .map((point, index) => ({ id: `meadow-flower-${index}`, x: point.x, z: point.z })),
 ];
 const PLANTS = [
-  ...MEADOW_POINTS.map((point, index) => ({ id: `meadow-${index}`, x: point.x, z: point.z })),
-  ...SENAGA_PROPS.palms.map((prop, index) => ({ id: `senaga-palm-${index}`, x: prop.x, z: prop.z })),
-  ...SENAGA_PROPS.hibiscus.map((prop, index) => ({ id: `senaga-hibiscus-${index}`, x: prop.x, z: prop.z })),
-  ...SENAGA_CLUSTER_PALMS.map((prop, index) => ({ id: `cluster-palm-${index}`, x: prop.x, z: prop.z })),
-  ...SENAGA_PLAZA_FOUNTAIN_PALMS.map((prop, index) => ({ id: `fountain-palm-${index}`, x: prop.x, z: prop.z })),
-  { id: 'deck-hammock-palm', x: SENAGA_DECK_HAMMOCK_PALM.x, z: SENAGA_DECK_HAMMOCK_PALM.z },
+  ...SENAGA_PLANTS,
   ...OKINAWA_RIM_PROPS
     .filter((prop) => prop.kind !== 'rock')
     .map((prop, index) => ({ id: `rim-${prop.kind}-${index}`, x: prop.x, z: prop.z })),

@@ -16,6 +16,7 @@ import {
 import { createOkinawaTouristAppearance } from '../../../../../features/okinawa/engine/okinawaTouristAppearance';
 import { senagaPlazaTouristPoint } from '../../../../../features/okinawa/engine/okinawaSenagaGround';
 import { OKINAWA_MATS as M } from '../okinawaPalette';
+import { SenagaCoinBinocular } from './SenagaCoinBinocular';
 import { SenagaPlazaDecor } from './SenagaPlazaDecor';
 import { SenagaShavedIceStand } from './SenagaShavedIceStand';
 import { SENAGA_PLAZA_AVENUE_PARASOLS } from '../../../../../data/okinawa/senagaPlazaAvenue';
@@ -40,18 +41,6 @@ function ParasolTable({ x, z, rotation }: { x: number; z: number; rotation: numb
     </group>)}
     <mesh position={[-0.16, 0.52, 0.06]} material={M.skyBlue}><cylinderGeometry args={[0.07, 0.06, 0.22, 8]} /></mesh>
     <mesh position={[0.15, 0.5, -0.05]} material={M.clothYellow}><cylinderGeometry args={[0.07, 0.06, 0.18, 8]} /></mesh>
-  </group>;
-}
-
-/** 投幣式觀景望遠鏡：面向大海的立柱＋雙筒鏡身與投幣燈。 */
-function CoinBinocular({ x, z, rotation }: { x: number; z: number; rotation: number }) {
-  return <group position={[x, 0, z]} rotation={[0, rotation, 0]}>
-    <mesh position={[0, 0.62, 0]} material={M.metal} castShadow><cylinderGeometry args={[0.06, 0.08, 1.24, 6]} /></mesh>
-    <mesh position={[0, 1.32, 0.12]} rotation={[0.32, 0, 0]} material={M.aegeanDeep} castShadow>
-      <cylinderGeometry args={[0.1, 0.14, 0.62, 10]} />
-    </mesh>
-    <mesh position={[0, 1.5, 0.28]} material={M.glass}><sphereGeometry args={[0.07, 8, 6]} /></mesh>
-    <mesh position={[0.12, 1.02, 0]} material={M.glow}><boxGeometry args={[0.05, 0.1, 0.02]} /></mesh>
   </group>;
 }
 
@@ -145,7 +134,7 @@ export function SenagaPlaza({
     {SENAGA_PLAZA_AVENUE_PARASOLS.map((prop) => <ParasolTable key={`avenue-parasol-${prop.x}-${prop.z}`} {...prop} />)}
     <SenagaShavedIceStand onSelect={onSelectShavedIce} />
     <SenagaPlazaDecor locale={locale} />
-    {SENAGA_PLAZA_BINOCULARS.map((prop) => <CoinBinocular key={`binocular-${prop.x}-${prop.z}`} {...prop} />)}
+    {SENAGA_PLAZA_BINOCULARS.map((prop) => <SenagaCoinBinocular key={`binocular-${prop.x}-${prop.z}`} {...prop} />)}
     {SENAGA_PLAZA_BENCHES.map((prop) => <SeasideBench key={prop.id} {...prop} />)}
 
     <SeasideRailing />
