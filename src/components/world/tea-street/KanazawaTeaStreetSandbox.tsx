@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import type { CharacterAppearance } from '../../../types';
 import { useI18n } from '../../../i18n';
@@ -14,7 +14,19 @@ import OrientationHint from '../../ui/OrientationHint';
 import SceneLoadingOverlay from '../SceneLoadingOverlay';
 import type { WorldTheme } from '../WorldScene';
 import { TEA_STREET_STATIONS } from '../../../features/world/engine/teaStreetLayout';
+import { readLovePlayerProfile } from '../../../features/love/persistence/loveProfileStorage';
+import type { KeigoActId } from '../../../data/keigo';
+import { KEIGO_UI } from '../../../data/keigo/ui';
+import {
+  advanceKeigo,
+  advanceToNextKeigoAct,
+  answerKeigoOption,
+  createKeigoState,
+  type KeigoDialogueState,
+} from '../../../features/keigo/engine/keigoDialogue';
+import { stopKeigoVoice } from '../../../features/keigo/audio/keigoVoicePlayer';
 import TeaStreetScene from './TeaStreetScene';
+import KeigoDialogueOverlay from './KeigoDialogueOverlay';
 
 export type TeaStreetReturnMode = 'island' | 'walk';
 
@@ -25,6 +37,7 @@ export default function KanazawaTeaStreetSandbox({
   mobile = false,
   returnMode = 'island',
   previewView = null,
+  previewAct = null,
   onBack,
 }: {
   theme: WorldTheme;
@@ -33,6 +46,8 @@ export default function KanazawaTeaStreetSandbox({
   mobile?: boolean;
   returnMode?: TeaStreetReturnMode;
   previewView?: string | null;
+  /** 截圖用：直接開啟指定幕的對話浮層（1～5）。 */
+  previewAct?: number | null;
   onBack: () => void;
 }) {
   const { t, locale } = useI18n();
@@ -41,6 +56,40 @@ export default function KanazawaTeaStreetSandbox({
   const pageHidden = usePageHidden();
   const preview = Boolean(previewView);
   const returnLabel = returnMode === 'island' ? t('返回學習頁') : t('返回敬語島');
+  const [dialogue, setDialogue] = useState<KeigoDialogueState | null>(null);
+  const [announcementStamped, setAnnouncementStamped] = useState(false);
+  const playerName = useMemo(
+    () => readLovePlayerProfile()?.name ?? (english ? 'Traveller' : KEIGO_UI.defaultPlayerName),
+    [english],
+  );
+
+  const startDialogue = useCallback((actId: KeigoActId) => {
+    setDialogue(createKeigoState(actId));
+  }, []);
+
+  const closeDialogue = useCallback(() => {
+    stopKeigoVoice();
+    setDialogue(null);
+  }, []);
+
+  useEffect(() => {
+    if (!previewAct || previewAct < 1 || previewAct > 5) return;
+    setDialogue(createKeigoState(previewAct as KeigoActId));
+  }, [previewAct]);
+
+  useEffect(() => {
+    if (dialogue?.announcementStamped) setAnnouncementStamped(true);
+  }, [dialogue?.announcementStamped]);
+
+  const answer = useCallback((optionId: string) => {
+    setDialogue((current) => (current ? answerKeigoOption(current, optionId) : current));
+  }, []);
+  const advance = useCallback(() => {
+    setDialogue((current) => (current ? advanceKeigo(current) : current));
+  }, []);
+  const nextAct = useCallback(() => {
+    setDialogue((current) => (current ? advanceToNextKeigoAct(current) : current));
+  }, []);
 
   return <section className={`walk-shell tea-street-shell theme-${theme}`} aria-label={english ? 'Kanazawa Higashi Chaya tea street sandbox' : '金澤・東茶屋街 茶街沙盒'}>
     <Canvas shadows="percentage" frameloop={modalOpen || pageHidden ? 'never' : 'always'} dpr={canvasDpr(mobile)} gl={canvasGl(mobile)} onCreated={guardWebGLContext} camera={{ position: [0, 7.2, 20], fov: 48 }}>
@@ -54,27 +103,45 @@ export default function KanazawaTeaStreetSandbox({
         onBack={onBack}
         virtualMoveRef={virtualMoveRef}
         previewView={previewView}
+        dialogueOpen={Boolean(dialogue)}
+        announcementStamped={announcementStamped}
+        onTalkAct={startDialogue}
       />
     </Canvas>
     {!preview && <SceneLoadingOverlay label={english ? 'Loading Kanazawa tea street…' : '金澤茶屋街載入中…'} hint={english ? 'Laying stone slabs, machiya lattices and the riverbank' : '正在鋪設石板路、町家格子與護岸'} />}
     {!preview && <div className="walk-hud">
       <p className="eyebrow inline-flex items-center gap-1"><GameIcon name="torii" size={13} /> {english ? 'KANAZAWA · HIGASHI CHAYA' : '金澤・東茶屋街'}</p>
       <h2>{english ? 'Tea Street Sandbox' : '茶屋街小沙盒'}</h2>
-      <p className="walk-progress"><GameIcon name="pin" size={13} /> {english ? 'Reserved stations' : '預留站點'} <b>{TEA_STREET_STATIONS.length}</b> / {TEA_STREET_STATIONS.length}</p>
-      <div className="walk-spot-chips">{TEA_STREET_STATIONS.map((station) => <span key={station.id} className="walk-spot-chip">
-        <GameIcon name="pin" size={13} /> {english ? station.nameEn : station.nameZh}
-      </span>)}</div>
+      <p className="walk-progress"><GameIcon name="pin" size={13} /> {english ? 'Keigo acts' : KEIGO_UI.stationActs} <b>{TEA_STREET_STATIONS.length}</b> / {TEA_STREET_STATIONS.length}</p>
+      <div className="walk-spot-chips">{TEA_STREET_STATIONS.map((station, index) => <button
+        key={station.id}
+        type="button"
+        className="walk-spot-chip is-talk"
+        onClick={() => startDialogue((index + 1) as KeigoActId)}
+        aria-label={english ? `Start dialogue at ${station.nameEn}` : KEIGO_UI.startDialogueAt(station.nameZh)}
+      >
+        <GameIcon name="torii" size={13} /> {english ? station.nameEn : station.nameZh}
+      </button>)}</div>
       <div className="walk-hud-actions">
         <button type="button" className="walk-back-button" onClick={() => { playPortalWarp(); onBack(); }}>
           <GameIcon name="map" size={13} /> {returnLabel}
         </button>
       </div>
     </div>}
-    {!preview && <p className="walk-hint"><GameIcon name="list" size={12} /> {english ? 'WASD / arrow keys to move · click the stone path to walk there · drag to adjust the camera · Esc returns' : 'WASD／方向鍵移動 · 點擊石板路自動走過去 · 拖曳滑鼠微調鏡頭 · Esc 返回'}</p>}
+    {!preview && <p className="walk-hint"><GameIcon name="list" size={12} /> {english ? 'Tap a station chip to start its keigo act · WASD / arrow keys to move · Esc returns' : KEIGO_UI.walkHint}</p>}
     {!preview && mobile && !modalOpen && <VirtualJoystick
       onChange={(vector) => { virtualMoveRef.current = vector; }}
       label={english ? 'Tea street joystick: drag to move' : '茶街虛擬搖桿：拖曳移動角色'}
     />}
     {!preview && !modalOpen && <OrientationHint className="orientation-hint-walk" />}
+    {dialogue && <KeigoDialogueOverlay
+      state={dialogue}
+      english={english}
+      playerName={playerName}
+      onAnswer={answer}
+      onAdvance={advance}
+      onNextAct={nextAct}
+      onClose={closeDialogue}
+    />}
   </section>;
 }
