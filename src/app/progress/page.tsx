@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { islands as baseIslands } from '../../data/islands';
 import { ISLAND_TOTALS } from '../../data/cosmetics';
@@ -11,21 +11,21 @@ import { countGrammarByIsland } from '../../features/grammar/selectors/grammarPr
 import { writeOnboardingDone } from '../../utils/canalIsland';
 import OnboardingModal from '../../components/layout/OnboardingModal';
 import RoutePlanSection from '../../components/onboarding/RoutePlanSection';
-import type { Island, IslandSeason } from '../../types';
 import GoshuinSvg from '../../components/culture/GoshuinSvg';
 import JapaneseDateLabel from '../../components/culture/JapaneseDateLabel';
 import { getGoshuinDisplayItem } from '../../features/culture/selectors';
 import { GOSHUIN_DISCLAIMER_ZH } from '../../features/culture/constants';
-import { GameIcon, type GameIconName } from '../../components/ui/GameIcons';
+import { GameIcon } from '../../components/ui/GameIcons';
 import { useI18n } from '../../i18n';
+import ProgressHandheldPassport from '../../components/progress/ProgressHandheldPassport';
+import ProgressHero from '../../components/progress/ProgressHero';
+import ProgressStatsGrid from '../../components/progress/ProgressStatsGrid';
+import ProgressStampWall from '../../components/progress/ProgressStampWall';
+import ProgressGoshuinWall from '../../components/progress/ProgressGoshuinWall';
+import OkinawaInnBookmarkSection from '../../components/culture/OkinawaInnBookmarkSection';
+import { formatSavedAt } from '../../features/progress/selectors/progressFormatting';
+import type { PassportTab } from '../../components/progress/progressView';
 import { localizeIslands } from '../../i18n/localize';
-
-const SEASON_ICON: Record<IslandSeason, GameIconName> = {
-  spring: 'flower',
-  summer: 'leaf',
-  autumn: 'maple',
-  winter: 'snow',
-};
 
 const REGION_GROUPS = [
   { key: 'foundation', label: '基礎聚落', kana: 'きそ', note: '五十音、助詞、動詞與形容詞的起點四島。' },
@@ -42,17 +42,6 @@ const ADVENTURER_TITLES = [
   { min: 0, title: '群島見習生', note: '剛蓋下第一枚足跡，整片群島正等你啟程。' },
 ];
 
-function seasonIcon(island: Island): GameIconName {
-  return island.id === 'karaoke-island' ? 'mic' : SEASON_ICON[island.season];
-}
-
-function formatSavedAt(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '尚未存檔';
-  const pad = (value: number) => String(value).padStart(2, '0');
-  return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
 export default function ProgressPage() {
   const { t, locale } = useI18n();
   const islands = useMemo(() => localizeIslands(baseIslands, locale), [locale]);
@@ -65,7 +54,7 @@ export default function ProgressPage() {
   const [pasteCode, setPasteCode] = useState('');
   const [notice, setNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [zoomGoshuinId, setZoomGoshuinId] = useState<string | null>(null);
-  const [passportTab, setPassportTab] = useState<'goshuin' | 'stamps'>('goshuin');
+  const [passportTab, setPassportTab] = useState<PassportTab>('goshuin');
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => setMounted(true), []);
@@ -192,119 +181,30 @@ export default function ProgressPage() {
   return (
     <main className="progress-shell">
       {/* 手機橫向掌機模式：一屏雙欄，不與下方長版護照同時顯示。 */}
-      <section className="progress-handheld" aria-label={t('冒險者護照掌機模式')}>
-        <header className="progress-handheld-top">
-          <Link href="/" className="progress-handheld-back">← 返回群島地圖</Link>
-          <div className="progress-handheld-heading">
-            <p>{t('冒險者護照')}</p>
-            <h1>{t('冒險者護照')}</h1>
-          </div>
-          <div className="progress-handheld-top-chips">
-            <span><GameIcon name="medal" size={13} />{t(title.title)}</span>
-            <span><GameIcon name="coin" size={13} />{progress.coins}</span>
-          </div>
-        </header>
+      <ProgressHandheldPassport
+        islandsCount={islands.length}
+        title={title.title}
+        promotionText={promotionText}
+        coins={progress.coins}
+        updatedAt={progress.updatedAt}
+        mounted={mounted}
+        completionPercent={completionPercent}
+        stampedCount={stats.stampedCount}
+        goshuinEntries={goshuinEntries}
+        rows={stats.rows}
+        passportTab={passportTab}
+        onTabChange={setPassportTab}
+        onZoomGoshuin={setZoomGoshuinId}
+      />
 
-        <div className="progress-handheld-body">
-          <aside className="progress-handheld-left" aria-label={t('冒險者摘要')}>
-            <div className="progress-handheld-badge">
-              <span>冒險者等級</span>
-              <strong>{t(title.title)}</strong>
-              <small>{promotionText}</small>
-            </div>
-            <div className="progress-handheld-metrics">
-              <div><span><GameIcon name="coin" size={13} />金幣</span><b>{progress.coins}</b></div>
-              <div><span><GameIcon name="clock" size={13} />{t('最後存檔')}</span><b>{mounted ? formatSavedAt(progress.updatedAt) : '—'}</b></div>
-            </div>
-            <div className="progress-handheld-ring-wrap">
-              <div
-                className="progress-handheld-ring"
-                style={{ '--pct': `${completionPercent * 3.6}deg` } as CSSProperties}
-                role="img"
-                aria-label={`全島制霸進度 ${completionPercent}%`}
-              >
-                <span><b>{stats.stampedCount}</b><small>／{islands.length}</small></span>
-              </div>
-              <p>{t('全島制霸')} {completionPercent}%</p>
-            </div>
-          </aside>
-
-          <div className="progress-handheld-right">
-            <div className="progress-handheld-tabs" role="tablist" aria-label={t('護照分頁')}>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={passportTab === 'goshuin'}
-                className={passportTab === 'goshuin' ? 'is-active' : ''}
-                onClick={() => setPassportTab('goshuin')}
-              >御朱印收集冊 <b>{goshuinEntries.length}</b></button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={passportTab === 'stamps'}
-                className={passportTab === 'stamps' ? 'is-active' : ''}
-                onClick={() => setPassportTab('stamps')}
-              >島嶼印章牆 <b>{stats.stampedCount}/{islands.length}</b></button>
-            </div>
-
-            <div className="progress-handheld-panel" role="tabpanel">
-              {passportTab === 'goshuin'
-                ? (goshuinEntries.length === 0
-                  ? <p className="progress-handheld-empty">{t('還沒有文化御朱印。前往神社與御朱印島完成參拜，或到日本地理觀光島連續答對 3 題。')}</p>
-                  : <div className="progress-handheld-goshuin">
-                    {goshuinEntries.map(({ record, display }) => (
-                      <button
-                        type="button"
-                        key={record.shrineId}
-                        className={`progress-handheld-goshuin-card ${display.source === 'geography-master' ? 'is-master' : ''}`}
-                        onClick={() => setZoomGoshuinId(record.shrineId)}
-                        aria-label={`放大檢視 ${display.title} 御朱印`}
-                      >
-                        <GoshuinSvg style={display.style} eraLabel={record.eraLabel} title={display.title} compact />
-                        <span><strong>{display.title}</strong><small>{record.eraLabel}</small></span>
-                      </button>
-                    ))}
-                  </div>)
-                : <div className="progress-handheld-stamps">
-                  {stats.rows.map((row) => (
-                    <article
-                      key={row.island.id}
-                      className={`progress-handheld-stamp ${row.stamped ? 'is-earned' : ''}`}
-                      style={{ '--island-accent': row.island.themeColor } as CSSProperties}
-                    >
-                      <span className="progress-handheld-stamp-icon" aria-hidden="true"><GameIcon name={seasonIcon(row.island)} size={13} /></span>
-                      <div>
-                        <strong>{row.island.name}</strong>
-                        <small>{row.percent}% · {row.stamped ? '御朱印已收集' : '尚未蓋章'}</small>
-                      </div>
-                      <i aria-hidden="true" />
-                    </article>
-                  ))}
-                </div>}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <header className="progress-hero">
-        <div className="progress-hero-copy-block">
-          <p className="progress-eyebrow">ADVENTURER PASSPORT · 冒険者パスポート</p>
-          <h1>{t('冒險者護照・戰績總覽')}</h1>
-          <p className="progress-hero-copy">
-            每一次開口、每一道測驗，都會在這本護照裡留下一枚朱紅島章。翻開頁面，看看自己走過哪幾座島，還差哪一片風景。
-          </p>
-          <div className="progress-hero-chips">
-            <span className="progress-title-chip"><GameIcon name="medal" size={14} />{t(title.title)}</span>
-            <span className="progress-chip"><GameIcon name="coin" size={14} />{progress.coins} 金幣</span>
-            <span className="progress-chip"><GameIcon name="clock" size={14} />{t('最後存檔')} {mounted ? formatSavedAt(progress.updatedAt) : '—'}</span>
-          </div>
-        </div>
-        <div className="progress-hero-stamp" aria-hidden="true">
-          <span>御朱印</span>
-          <b>{stats.stampedCount}</b>
-          <small>／ {t('{count} 島', { count: islands.length })}</small>
-        </div>
-      </header>
+      <ProgressHero
+        title={title.title}
+        coins={progress.coins}
+        stampedCount={stats.stampedCount}
+        islandsCount={islands.length}
+        updatedAt={progress.updatedAt}
+        mounted={mounted}
+      />
 
       <RoutePlanSection
         recommendation={recommendation}
@@ -313,177 +213,32 @@ export default function ProgressPage() {
         onReplan={() => setRoutePlanOpen(true)}
       />
 
-      <section className="progress-stats grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" aria-label={t('冒險者戰績總覽')}>
-        <article className="passport-stat">
-          <div className="passport-stat-top">
-            <span className="passport-stat-icon" aria-hidden="true"><GameIcon name="book" size={20} /></span>
-            <span className="passport-stat-label">掌握句型數</span>
-          </div>
-          <p className="passport-stat-value"><b>{stats.grammarDone}</b><span>／ {stats.grammarTotal} {t('句型')}</span></p>
-          <div className="passport-stat-track" role="presentation"><i style={{ width: `${grammarPercent}%` }} /></div>
-          <p className="passport-stat-note">{t('句型圖鑑已點亮')} {grammarPercent}%{t('，全群島共')} {stats.grammarTotal} {t('個句型。')}</p>
-        </article>
+      <ProgressStatsGrid
+        rows={stats.rows}
+        islandsCount={islands.length}
+        grammarDone={stats.grammarDone}
+        grammarTotal={stats.grammarTotal}
+        quizTotal={stats.quizTotal}
+        stampedCount={stats.stampedCount}
+        correctCount={correctCount}
+        inaccurateCount={progress.incorrectQuizIds.length}
+        accuracy={accuracy}
+        grammarPercent={grammarPercent}
+        quizPercent={quizPercent}
+        title={title.title}
+        nextTitle={nextTitle}
+        promotionText={promotionText}
+      />
 
-        <article className="passport-stat">
-          <div className="passport-stat-top">
-            <span className="passport-stat-icon" aria-hidden="true"><GameIcon name="target" size={20} /></span>
-            <span className="passport-stat-label">完成測驗題數</span>
-          </div>
-          <p className="passport-stat-value"><b>{correctCount}</b><span>{t('題答對')}</span></p>
-          <div className="passport-stat-track" role="presentation"><i style={{ width: `${Math.min(100, quizPercent)}%` }} /></div>
-          <p className="passport-stat-note">{t('正確率')} <b className="passport-stat-em">{accuracy}%</b> · {t('全群島共')} {stats.quizTotal} {t('題可挑戰。')}</p>
-        </article>
+      <ProgressStampWall
+        islandsCount={islands.length}
+        stampedCount={stats.stampedCount}
+        groups={groups}
+      />
 
-        <article className="passport-stat">
-          <div className="passport-stat-top">
-            <span className="passport-stat-icon" aria-hidden="true"><GameIcon name="pencil" size={20} /></span>
-            <span className="passport-stat-label">待複習錯題</span>
-          </div>
-          <p className="passport-stat-value"><b>{progress.incorrectQuizIds.length}</b><span>{t('題待複習')}</span></p>
-          <Link href="/review" className="passport-stat-link">前往筆記本複習 →</Link>
-          <p className="passport-stat-note">{t('練錯的題目會自動收進錯題複習本，翻一頁就能重新練習。')}</p>
-        </article>
+      <ProgressGoshuinWall entries={goshuinEntries} onZoomGoshuin={setZoomGoshuinId} />
 
-        <article className="passport-stat">
-          <div className="passport-stat-top">
-            <span className="passport-stat-icon" aria-hidden="true"><GameIcon name="medal" size={20} /></span>
-            <span className="passport-stat-label">收集島章進度</span>
-          </div>
-          <p className="passport-stat-value"><b>{stats.stampedCount}</b><span>／ {islands.length} {t('座')}</span></p>
-          <div className="passport-stat-dots" role="presentation">
-            {stats.rows.map((row) => (
-              <i key={row.island.id} className={row.stamped ? 'is-on' : ''} />
-            ))}
-          </div>
-          <p className="passport-stat-note">
-            {t('目前稱號「{title}」').replace('{title}', t(title.title))}{nextTitle ? ` · ${promotionText}` : ''}
-          </p>
-        </article>
-      </section>
-
-      <section className="stamp-wall" aria-label={`${islands.length} ${t('島御朱印集章牆')}`}>
-        <div className="stamp-wall-head">
-          <div>
-            <p className="progress-eyebrow">GOSHUIN STAMP RALLY · 御朱印ラリー</p>
-            <h2>{islands.length} {t('島・御朱印集章牆')}</h2>
-            <p className="progress-section-copy">
-              完成一座島的全部測驗即可蓋上島章；秘境島則以景點打卡集滿。點開卡片就能回到島上繼續旅程。
-            </p>
-          </div>
-          <div className="stamp-wall-total">
-            <span aria-hidden="true"><GameIcon name="medal" size={18} /></span>
-            <b>{stats.stampedCount}</b>
-            <span>／ {islands.length} 枚</span>
-          </div>
-        </div>
-
-        {groups.map((group) => (
-          <div className="stamp-group" key={group.key}>
-            <div className="stamp-group-head">
-              <h3>
-                {group.label}
-                <small lang="ja">{group.kana}</small>
-              </h3>
-              <span className="stamp-group-count">{group.stamped} / {group.rows.length} 枚</span>
-            </div>
-            <p className="stamp-group-note">{group.note}</p>
-
-            <div className="stamp-grid grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {group.rows.map((row) => (
-                <article
-                  key={row.island.id}
-                  className={`stamp-card ${row.stamped ? 'is-earned' : ''}`}
-                  style={{ '--island-accent': row.island.themeColor } as CSSProperties}
-                >
-                  {row.stamped && (
-                    <span className="stamp-seal" role="img" aria-label={t('已獲得島章')}>
-                      <b>島章</b>
-                      <small>達成</small>
-                    </span>
-                  )}
-
-                  <header className="stamp-card-head">
-                    <span className="stamp-season" aria-hidden="true"><GameIcon name={seasonIcon(row.island)} size={16} /></span>
-                    <div className="stamp-card-title">
-                      <h4>{row.island.name}</h4>
-                      <p>{row.island.prefecture}</p>
-                    </div>
-                  </header>
-
-                  <p className="stamp-card-sub">{row.island.subtitle}</p>
-
-                  <div className="stamp-card-tags">
-                    <span className="stamp-chip"><GameIcon name="pin" size={12} />{row.island.landmarkName}</span>
-                  </div>
-
-                  <div className="stamp-card-progress">
-                    <div className="stamp-progress-row">
-                      <span>
-                        {row.totals
-                          ? `${t('句型')} ${row.grammarDone}/${row.totals.grammar} · ${t('測驗')} ${row.quizDone}/${row.totals.quizzes}`
-                          : `${t('景點打卡')} ${row.spotDone}/${row.island.spots.length}`}
-                      </span>
-                      <b>{row.percent}%</b>
-                    </div>
-                    <div className="stamp-track" role="presentation"><i style={{ width: `${row.percent}%` }} /></div>
-                  </div>
-
-                  <footer className="stamp-card-foot">
-                    <span className={`stamp-state ${row.stamped ? 'is-stamped' : ''}`}>
-                      {row.stamped ? <><GameIcon name="medal" size={13} /> 御朱印已收集</> : '尚未蓋章'}
-                    </span>
-                    <Link href={`/island/${row.island.id}`} className="stamp-enter">
-                      {row.island.hidden ? <><GameIcon name="map" size={13} /> 前往觀光 <GameIcon name="arrowRight" size={12} /></> : <><GameIcon name="book" size={13} /> 進入學習 <GameIcon name="arrowRight" size={12} /></>}
-                    </Link>
-                  </footer>
-                </article>
-              ))}
-            </div>
-          </div>
-        ))}
-      </section>
-
-      <section className="goshuin-wall" aria-label={t('文化御朱印收藏')}>
-        <div className="stamp-wall-head">
-          <div>
-            <p className="progress-eyebrow">CULTURE GOSHUIN · 文化御朱印</p>
-            <h2>{t('文化御朱印收藏')}</h2>
-            <p className="progress-section-copy">
-              神社島八座名社的御朱印與地理達人御朱印都收在這本護照；點擊卡片可放大檢視原創 SVG 與令和日期。
-            </p>
-          </div>
-          <div className="stamp-wall-total">
-            <span aria-hidden="true"><GameIcon name="pencil" size={18} /></span>
-            <b>{goshuinEntries.length}</b>
-            <span>枚</span>
-          </div>
-        </div>
-
-        {goshuinEntries.length === 0
-          ? <p className="goshuin-wall-empty">
-              還沒有文化御朱印。前往 <Link href="/island/shrine-goshuin">神社與御朱印島</Link> 完成參拜，
-              或到 <Link href="/island/japan-geography">日本地理觀光島</Link> 連續答對 3 題。
-            </p>
-          : <div className="goshuin-wall-grid">
-            {goshuinEntries.map(({ record, display }) => (
-              <button
-                type="button"
-                key={record.shrineId}
-                className={`goshuin-wall-card ${display.source === 'geography-master' ? 'is-master' : ''}`}
-                onClick={() => setZoomGoshuinId(record.shrineId)}
-                aria-label={`放大檢視 ${display.title} 御朱印`}
-              >
-                <GoshuinSvg style={display.style} eraLabel={record.eraLabel} title={display.title} compact />
-                <span className="goshuin-wall-meta">
-                  <strong>{display.title}</strong>
-                  <small>{record.eraLabel}</small>
-                </span>
-              </button>
-            ))}
-          </div>}
-
-        <p className="goshuin-wall-disclaimer"><GameIcon name="warning" size={14} /> {GOSHUIN_DISCLAIMER_ZH}</p>
-      </section>
+      <OkinawaInnBookmarkSection />
 
       <section className="save-card" aria-label={t('冒險存檔與跨裝置備份')}>
         <div className="save-card-head">

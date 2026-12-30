@@ -10,7 +10,8 @@
 import { Hibiscus, PalmTree } from '../../../../islands/okinawa/okinawaModels';
 import { BeachParasol, BEACH_PALETTE, Shell, StarSandCluster, Starfish } from './taketomi/beachProps';
 import { RopeBoardwalk } from './taketomi/boardwalk';
-import { BuffaloCart, BuffaloCartSign } from './taketomi/buffaloCart';
+import { BuffaloCart } from './taketomi/buffaloCart';
+import { BuffaloCartSign } from './taketomi/buffaloCartSign';
 import { CoralStoneWall, PandanusTree } from './taketomi/coralGarden';
 
 const SURF_LAYERS = [

@@ -4,7 +4,8 @@ import { Hibiscus, PalmTree } from '../okinawaModels';
 import { TaketomiCoastalBeach } from '../../../world/scenes/okinawa/landmarks/taketomi/coastalBeach';
 import { BeachParasol, StarSandCluster, Starfish } from '../../../world/scenes/okinawa/landmarks/taketomi/beachProps';
 import { RopeBoardwalk } from '../../../world/scenes/okinawa/landmarks/taketomi/boardwalk';
-import { BuffaloCart, BuffaloCartSign } from '../../../world/scenes/okinawa/landmarks/taketomi/buffaloCart';
+import { BuffaloCart } from '../../../world/scenes/okinawa/landmarks/taketomi/buffaloCart';
+import { BuffaloCartSign } from '../../../world/scenes/okinawa/landmarks/taketomi/buffaloCartSign';
 import { CoralStoneWall, PandanusTree } from '../../../world/scenes/okinawa/landmarks/taketomi/coralGarden';
 import { TAKETOMI_PROPS } from '../../../../data/okinawa/worldProps';
 import {
