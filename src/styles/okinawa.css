@@ -2290,6 +2290,12 @@
 /* ── 桌機：路人自由對話收成畫面底部 35% 內的半透明毛玻璃小條 ──
    名字、日文、翻譯與按鈕一屏看完；手機橫式（短螢幕橫向）維持原本版面。 */
 @media (min-width: 761px) and (min-height: 541px) {
+  /* 老奶奶選項條：桌機比照戀愛島 --love-heart-panel-w 的比例，上限 780px 置中，
+     不再跟著滿版對話框撐到 1256px；手機橫式不套用此斷點，維持與對話框同寬。 */
+  .okinawa-choice-layer--grandma-cg {
+    --okinawa-choice-w: min(780px, calc(100vw - 96px));
+  }
+
   .okinawa-dialogue-dock {
     bottom: calc(0.85rem + env(safe-area-inset-bottom, 0px));
   }

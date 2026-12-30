@@ -77,4 +77,16 @@ describe('沖繩兩個對話共用中央選項浮層', () => {
     assert.doesNotMatch(landscape, /\.okinawa-choice-option-sub \{[^}]*display: none/);
     assert.match(landscape, /\.okinawa-choice-option-sub \{\s*font-size: 10\.5px;/);
   });
+
+  it('老奶奶：桌機選項條上限 780px 置中，手機橫式仍與對話框同寬', () => {
+    const desktop = /@media \(min-width: 761px\) and \(min-height: 541px\)[^{]*\{([\s\S]*?)\n\}/.exec(CSS)?.[1] ?? '';
+    assert.match(
+      desktop,
+      /\.okinawa-choice-layer--grandma-cg \{\s*--okinawa-choice-w: min\(780px, calc\(100vw - 96px\)\);/,
+    );
+
+    // 手機橫式（短螢幕橫向）維持 100%，不套用桌機上限。
+    const landscape = /@media \(orientation: landscape\) and \(max-height: 540px\)[^{]*\{([\s\S]*?)\n\}/.exec(CSS)?.[1] ?? '';
+    assert.doesNotMatch(landscape, /--okinawa-choice-w: min\(780px/);
+  });
 });

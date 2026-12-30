@@ -1,3 +1,8 @@
+/**
+ * 原創聲明：本檔為「太陽島ポカポカ（JapeneseIsland）」原創作品的一部分，
+ * 由站長 Kouichi 自行設計與撰寫，未經授權請勿轉載或再散布。
+ * 建立日期：2026/12/13
+ */
 import './globals.css';
 import type { Viewport } from 'next';
 import { Inter, Noto_Sans_JP, Noto_Sans_TC, Noto_Serif_TC, Shippori_Mincho } from 'next/font/google';
@@ -65,6 +70,13 @@ export const metadata = {
   },
   description:
     '打破檢定等級壁壘的 3D 日語學習群島！結合 N5～N1 語意光譜比較、日本縣市觀光打卡、和風歌牌道場與卡拉 OK，陪你輕鬆日語旅行成長。',
+  authors: [{ name: 'Kouichi', url: '/' }],
+  creator: 'Kouichi',
+  publisher: '太陽島ポカポカ',
+  other: {
+    copyright: '© 2026 太陽島ポカポカ（JapeneseIsland）. All rights reserved.',
+    author: 'Kouichi',
+  },
   alternates: {
     canonical: '/',
     languages: {
