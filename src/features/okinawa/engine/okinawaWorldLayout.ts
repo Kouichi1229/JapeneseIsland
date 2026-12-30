@@ -7,6 +7,12 @@
  */
 import type { OkinawaTourZoneId } from '../../../data/okinawa/tourZones';
 import { SHURI_YACHIMUN_WORKSHOP } from '../../../data/okinawa/worldProps';
+import {
+  OKINAWA_TAKETOMI_BRIDGE,
+  OKINAWA_TAKETOMI_ISLET,
+} from '../../../data/okinawa/taketomiBridge';
+
+export { OKINAWA_TAKETOMI_BRIDGE, OKINAWA_TAKETOMI_ISLET };
 
 /** 可走沙盒半徑：直徑 45m 的五大連通觀光區。 */
 export const OKINAWA_SANDBOX_RADIUS = 22.5;
@@ -78,16 +84,7 @@ export const OKINAWA_SHURI_HILL = {
 /** 石疊坡道的視覺階數（3D 場景與高度函式共用同一組邊界）。 */
 export const OKINAWA_SHURI_SLOPE_STEPS = 7;
 
-/** 竹富島星砂沙洲：主島北岬外海的小島，只能走跨海木橋過去。 */
-export const OKINAWA_TAKETOMI_ISLET = { x: 0, z: -32.0, radius: 6.4 } as const;
-
-/** 跨海弧形木橋：橋面在中段抬高，兩端貼齊海岸與沙洲。 */
-export const OKINAWA_TAKETOMI_BRIDGE = {
-  halfWidth: 1.35,
-  nearZ: -22.3,
-  farZ: -25.7,
-  rise: 0.55,
-} as const;
+/** 竹富島星砂沙洲與跨海木橋的尺寸集中在 `data/okinawa/taketomiBridge`。 */
 
 /**
  * 瀨長島白色階梯露台在沙盒中的落點與朝向。

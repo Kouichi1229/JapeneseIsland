@@ -14,6 +14,7 @@ import {
 } from '../../../data/okinawa/senagaTerrace';
 import type { SenagaPlazaTourist } from '../../../data/okinawa/senagaPlaza';
 import { senagaClusterHeightAt } from './okinawaSenagaTerrace';
+import { taketomiBridgeHeightAt } from './okinawaWalkSurface';
 
 export const SENAGA_RESORT_GROUND_Y = 0;
 
@@ -34,11 +35,12 @@ export function isInsideSenagaTerraceFootprint(x: number, z: number, margin = 0)
 }
 
 /**
- * 度假區走面高度：草地與廣場嚴格為 0，只有白色露台的石階與木棧台保留合法階梯高度。
- * 首里丘陵、首里城正殿、竹富木橋與單軌月台都不屬於這座島，一律不計入。
+ * 度假區走面高度：草地與廣場嚴格為 0，只有白色露台的石階與木棧台、
+ * 以及通往星砂沙洲的跨海木橋保留合法高度。
+ * 首里丘陵、首里城正殿與單軌月台都不屬於這座島，一律不計入。
  */
 export function senagaResortHeightAt(x: number, z: number): number {
-  return Math.max(SENAGA_RESORT_GROUND_Y, senagaClusterHeightAt(x, z));
+  return Math.max(SENAGA_RESORT_GROUND_Y, senagaClusterHeightAt(x, z), taketomiBridgeHeightAt(x, z));
 }
 
 export interface SenagaPlazaWalkPoint {
