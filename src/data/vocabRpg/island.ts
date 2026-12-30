@@ -38,9 +38,9 @@ export const VOCAB_RPG_MAP_ISLAND: Island = {
   prefecture: '言靈之島・試煉海灣',
   hidden: true,
   alwaysUnlocked: true,
-  spots: [
-    { id: 'vocab-spot-1', name: '朱紅鳥居石階', description: '沿著青石階梯穿過朱紅鳥居，正式踏入言靈試煉。', offset: [0, 3.6], kind: 'shrine' },
-    { id: 'vocab-spot-2', name: '青藍言靈法陣', description: '八角岩盤上的旋轉法陣，將單字化為對抗妖怪的言靈之力。', offset: [-3.2, 0.4], kind: 'garden' },
-    { id: 'vocab-spot-3', name: '言靈天守閣', description: '三層和風天守閣，屋頂懸浮著金色言靈水晶。', offset: [0, -1.6], kind: 'castle' },
-  ],
+  /**
+   * 單字冒險島本體是 `/vocab-rpg` 的獨立試煉頁，群島與島外都沒有可走近的打卡點，
+   * 因此不掛任何景點：觀光手冊不再列出這一整段，總景點數也跟著下修。
+   */
+  spots: [],
 };

@@ -55,12 +55,13 @@ type LoveIslandSandboxProps = {
   onOpenWardrobe?: () => void;
   /** 告白事件後「立刻戴上」定情信物：寫入外觀存檔並套用到全島角色。 */
   onEquipKeepsake?: (keepsakeId: LoveNpcId | null) => void;
+  onVisitSpot?: (spotId: string) => void;
 };
 
 export default function LoveIslandSandbox({
   island, theme, appearance, modalOpen, mobile = false,
   purchasedSouvenirIds = [], okinawaSouvenirIds = [],
-  onBack, onSetTheme, onNpcMessage, onRecordMistake, onOpenWardrobe, onEquipKeepsake,
+  onBack, onSetTheme, onNpcMessage, onRecordMistake, onOpenWardrobe, onEquipKeepsake, onVisitSpot,
 }: LoveIslandSandboxProps) {
   const night = theme === 'night';
   const { t, locale } = useI18n();
@@ -93,8 +94,7 @@ export default function LoveIslandSandbox({
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const teleportKey = useRef(0);
   const frozen = modalOpen || radarOpen || omikujiOpen || emaOpen || Boolean(selectedNpc) || bottleIndex !== null || profileModalOpen || keepsakeReward !== null;
-  // 心動劇場進行中仍要即時渲染 3D 實景，只暫停玩家操作與鏡頭跟隨。
-  const paused = frozen || Boolean(activeHeartEvent);
+  const paused = frozen || Boolean(activeHeartEvent); // 劇場進行中仍即時渲染實景，只暫停操作與跟隨。
   // 事件佇列互斥：祝賀彈窗開啟期間鎖住對話、下一場劇場與 Live 演出。
   const keepsakeOpen = keepsakeReward !== null;
   const foregroundOpen = Boolean(activeHeartEvent) || Boolean(selectedNpc)
@@ -300,6 +300,7 @@ export default function LoveIslandSandbox({
         livePerform={live.active ? { npcId: 'reina' } : null}
         cheering={live.cheering}
         onEnterStageZone={live.enterStageZone}
+        onVisitSpot={onVisitSpot}
         virtualMoveRef={virtualMoveRef}
         actionSignal={actionSignal}
         talkingNpcId={selectedNpc?.id ?? null}

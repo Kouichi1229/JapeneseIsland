@@ -11,6 +11,18 @@ export const LOVE_ISLAND_ID = 'love-island';
 
 export type LoveZoneId = 'dock' | 'coast' | 'shrine' | 'market' | 'stage';
 
+/**
+ * 觀光手冊打卡點與五大區塊一對一：玩家走進區塊（`loveZoneAt`）即完成該景點打卡。
+ * 兩邊 id 必須成對維護，手冊格子才會跟著亮起。
+ */
+export const LOVE_SPOT_ID_BY_ZONE: Record<LoveZoneId, string> = {
+  dock: 'love-spot-dock',
+  coast: 'love-spot-coast',
+  shrine: 'love-spot-shrine',
+  market: 'love-spot-market',
+  stage: 'love-spot-stage',
+};
+
 export type LoveZone = {
   id: LoveZoneId;
   name: string;

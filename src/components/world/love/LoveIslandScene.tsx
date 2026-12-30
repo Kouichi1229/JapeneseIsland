@@ -16,6 +16,7 @@ import type { CharacterAppearance } from '../../../types';
 import type { LovePlayerProfile, LoveNpcId } from '../../../features/love/types';
 import type { LoveNpcSpec } from '../../../data/love/npcs';
 import { LOVE_NPC_BY_ID, loveNpcsForSchedule } from '../../../data/love/npcs';
+import { LOVE_SPOT_ID_BY_ZONE } from '../../../data/love/island';
 import {
   loveCutscenePatrolNpcs,
   loveCutsceneSingerId,
@@ -77,6 +78,8 @@ type LoveIslandSceneProps = {
   livePerform?: { npcId: LoveNpcId } | null;
   /** 玩家走進夜海星光舞台時通知外層（夜間解鎖後自動觸發 Live 模式）。 */
   onEnterStageZone?: () => void;
+  /** 走進五大區塊即完成觀光手冊對應景點的打卡。 */
+  onVisitSpot?: (spotId: string) => void;
   /** 星光 Live 應援中：玩家右手高舉紫光螢光棒打 Call。 */
   cheering?: boolean;
   npcLevels?: Record<string, number>;
@@ -99,7 +102,7 @@ type LoveIslandSceneProps = {
 export default function LoveIslandScene({
   theme, appearance, viewMode, mobile, modalOpen, teleportRequest,
   virtualDirection = null, virtualMoveRef, actionSignal = 0, talkingNpcId = null, heartCutscene = null,
-  livePerform = null, onEnterStageZone, cheering = false,
+  livePerform = null, onEnterStageZone, onVisitSpot, cheering = false,
   npcLevels = {}, specialSignals = {}, greetSignals = {}, playerProfile = null,
   onSelectNpc, onNpcWave, onOpenRadar, onReadBottle, onDrawOmikuji, emaCount = 0, onOpenEma, onPlayerPosition, onNotice, onContextActionChange,
 }: LoveIslandSceneProps) {
@@ -207,7 +210,9 @@ export default function LoveIslandScene({
   }), [t]);
   const handleZoneEnter = useCallback((zone: string) => {
     onNotice(t('抵達「{zone}」', { zone: zoneLabels[zone] ?? zone }));
-  }, [onNotice, t, zoneLabels]);
+    const spotId = LOVE_SPOT_ID_BY_ZONE[zone as keyof typeof LOVE_SPOT_ID_BY_ZONE];
+    if (spotId) onVisitSpot?.(spotId);
+  }, [onNotice, onVisitSpot, t, zoneLabels]);
 
   const { moving, direction } = useLoveWalker({
     camera,

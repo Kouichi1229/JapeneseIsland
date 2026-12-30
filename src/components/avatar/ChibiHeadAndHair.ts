@@ -233,6 +233,44 @@ export function getChibiFaceTexture(
 }
 
 
+/**
+ * 頭型變形：y 軸壓扁 0.94、下半臉頰外擴最多 5.5%、鼻樑隆起最多 8.5%。
+ *
+ * 頭殼與五官貼圖層必須共用同一份變形。五官層若改用「正球體＋只把 z 拉長」的近似，
+ * 下半臉與臉頰外側會陷進頭殼裡被皮膚吃掉，兩層近乎共面處還會 z-fighting，
+ * 側臉因此出現缺眼、缺嘴與深色塊狀瑕疵。
+ *
+ * @returns 鼻樑隆起量（0～1），供頭殼頂點顏色疊上鼻頭紅暈。
+ */
+export function deformChibiHeadPoint(
+  x: number,
+  y: number,
+  z: number,
+  headRadius: number,
+  out: THREE.Vector3,
+): number {
+  const flatY = y * 0.94;
+  let nextX = x;
+  let nextZ = z;
+  if (flatY < 0) {
+    const cheekFactor = 1 + Math.sin((-flatY / headRadius) * Math.PI) * 0.055;
+    nextX *= cheekFactor;
+    nextZ *= cheekFactor;
+  }
+
+  const dx = nextX;
+  const dy = flatY + headRadius * 0.08;
+  const dz = nextZ - headRadius;
+  const noseBump = Math.exp(-(dx * dx + dy * dy + dz * dz) / (headRadius * headRadius * 0.025));
+
+  if (nextZ > 0 && noseBump > 0.001) {
+    out.set(nextX, flatY + noseBump * headRadius * 0.012, nextZ + noseBump * headRadius * 0.085);
+  } else {
+    out.set(nextX, flatY, nextZ);
+  }
+  return noseBump;
+}
+
 export function createChibiHeadMesh(
   headRadius = 0.36,
   skinColor = '#ffe6d5'
@@ -247,34 +285,11 @@ export function createChibiHeadMesh(
   const baseCol = new THREE.Color(skinColor);
   const noseCol = new THREE.Color('#f49b9b');
   const tmpCol = new THREE.Color();
-
-  const noseTargetY = -headRadius * 0.08;
-  const noseTargetZ = headRadius;
+  const point = new THREE.Vector3();
 
   for (let i = 0; i < pos.count; i++) {
-    let x = pos.getX(i);
-    let y = pos.getY(i);
-    let z = pos.getZ(i);
-
-    y *= 0.94;
-    if (y < 0) {
-      const cheekFactor = 1 + Math.sin((-y / headRadius) * Math.PI) * 0.055;
-      x *= cheekFactor;
-      z *= cheekFactor;
-    }
-
-    const dx = x;
-    const dy = y - noseTargetY;
-    const dz = z - noseTargetZ;
-    const distSq = dx * dx + dy * dy + dz * dz;
-    const noseBump = Math.exp(-distSq / (headRadius * headRadius * 0.025));
-
-    if (z > 0 && noseBump > 0.001) {
-      z += noseBump * headRadius * 0.085;
-      y += noseBump * headRadius * 0.012;
-    }
-
-    pos.setXYZ(i, x, y, z);
+    const noseBump = deformChibiHeadPoint(pos.getX(i), pos.getY(i), pos.getZ(i), headRadius, point);
+    pos.setXYZ(i, point.x, point.y, point.z);
 
     tmpCol.copy(baseCol).lerp(noseCol, Math.min(1, noseBump * 0.65));
     colors[i * 3] = tmpCol.r;
@@ -315,12 +330,10 @@ export function createChibiHeadMesh(
   return group;
 }
 
-export function createChibiFaceOverlay(
-  headRadius = 0.36,
-  options: Pick<ChibiHeadOptions, 'eyeIndex' | 'mouthStyle' | 'eyesSheetUrl'> = {}
-): THREE.Mesh {
+/** 五官貼圖層的幾何：頭殼變形＋固定法線間距，純幾何、可單獨測試。 */
+export function createChibiFaceGeometry(headRadius = 0.36): THREE.BufferGeometry {
   const faceGeo = new THREE.SphereGeometry(
-    headRadius * 1.018,
+    headRadius,
     48,
     48,
     Math.PI * 0.24,
@@ -329,18 +342,30 @@ export function createChibiFaceOverlay(
     Math.PI * 0.54
   );
   const pos = faceGeo.attributes.position;
+  const point = new THREE.Vector3();
+  const normal = new THREE.Vector3();
+  // 五官層沿法線推開固定 1.2% 半徑：頭殼的分面一定落在解析曲面之內，
+  // 這個間距足以讓整片五官（含下巴與兩頰）穩定浮在皮膚外，不會被吃掉或閃爍。
+  const lift = headRadius * 0.012;
   for (let i = 0; i < pos.count; i++) {
-    let x = pos.getX(i);
-    let y = pos.getY(i) * 0.94;
-    let z = pos.getZ(i);
-    if (y < 0) {
-      const cheekFactor = 1 + Math.sin((-y / headRadius) * Math.PI) * 0.055;
-      x *= cheekFactor;
-      z *= cheekFactor;
-    }
-    pos.setXYZ(i, x, y, z);
+    deformChibiHeadPoint(pos.getX(i), pos.getY(i), pos.getZ(i), headRadius, point);
+    normal.copy(point).normalize();
+    pos.setXYZ(
+      i,
+      point.x + normal.x * lift,
+      point.y + normal.y * lift,
+      point.z + normal.z * lift
+    );
   }
   faceGeo.computeVertexNormals();
+  return faceGeo;
+}
+
+export function createChibiFaceOverlay(
+  headRadius = 0.36,
+  options: Pick<ChibiHeadOptions, 'eyeIndex' | 'mouthStyle' | 'eyesSheetUrl'> = {}
+): THREE.Mesh {
+  const faceGeo = createChibiFaceGeometry(headRadius);
 
   const texture = getChibiFaceTexture(
     options.eyeIndex ?? 0,
