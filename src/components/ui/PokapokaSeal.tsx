@@ -153,7 +153,7 @@ export default function PokapokaSeal({
     <div
       className="inline-block select-none pointer-events-none"
       onContextMenu={(e) => e.preventDefault()}
-      aria-label={`${topText} ${centerText}`}
+      aria-hidden="true"
     >
       <canvas ref={canvasRef} style={{ width: size, height: size }} />
     </div>

@@ -58,6 +58,11 @@
 .site-footer p{margin:4px 0 0;line-height:1.7}
 .site-footer-legal{font-size:.78rem;line-height:1.65;color:#6b6165}
 .site-footer-voices{color:#7a6a55}
+.site-footer-creation{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:6px}
+.site-footer-creation>div{flex:1 1 260px;min-width:0}
+.site-footer-seal{margin:0;display:grid;justify-items:center;gap:3px;flex:none}
+.site-footer-seal figcaption{font-size:.62rem;font-weight:800;letter-spacing:.12em;color:#8b6424}
+html[data-theme="night-sea"] .site-footer-seal figcaption{color:#E2C58F}
 .site-footer-notices{border:1px dashed rgba(145,129,138,.5);border-radius:12px;background:rgba(250,248,212,.42);padding:8px 12px}
 .site-footer-notices summary{cursor:pointer;font-weight:750;color:#3E3639}
 .site-footer-notice-body{display:grid;gap:7px;margin-top:8px}
@@ -203,14 +208,9 @@ html[data-theme="night-sea"] .site-footer-notice-body p{color:#CBD5E1}
 .site-nav-brand-copy strong{font-size:15px;font-weight:900;letter-spacing:.04em;white-space:nowrap}
 .site-nav-brand-copy small{font-size:9.5px;font-weight:700;letter-spacing:.1em;opacity:.72;white-space:nowrap}
 .passport-hud .passport-brand-logo{object-fit:cover;border:1px solid #e2c58f;background:#f6dfaa;box-shadow:0 4px 12px rgba(120,90,40,.18)}
-/* 品牌徽章座標容器：站長數位簽名圖騰藏在 logo 正後方，hover／點擊才淡入。 */
+/* 品牌徽章座標容器：僅呈現靜態 logo，不做任何 hover／點擊變化。 */
 .passport-brand-mark{position:relative;display:grid;place-items:center;flex:none;border-radius:14px;cursor:default}
 .passport-brand-mark>.passport-brand-logo{position:relative;z-index:1}
-.brand-signature{position:absolute;inset:-7px;z-index:0;display:grid;place-items:center;pointer-events:none;color:#c8323f;opacity:0;transform:scale(.8) rotate(-6deg);transition:opacity .32s ease,transform .32s ease}
-.passport-brand-mark:hover .brand-signature,
-.passport-brand-mark[data-revealed="true"] .brand-signature{opacity:.96;transform:scale(1) rotate(-6deg)}
-.brand-signature svg{width:100%;height:100%;filter:drop-shadow(0 2px 5px rgba(160,40,50,.28))}
-@media (prefers-reduced-motion: reduce){.brand-signature{transition:none}}
 /* === Adventurer Passport · 學習進度（護照與戰績儀表板） === */
 .progress-shell{
   --pp-hand:var(--font-hand);
