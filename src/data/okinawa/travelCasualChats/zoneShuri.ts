@@ -1,5 +1,27 @@
 import type { OkinawaCasualNpc } from './types';
 import { SHURI_YACHIMUN_WORKSHOP } from '../worldProps';
+import { KINJO_STONE_PATH, KINJO_STONE_PATH_LANE } from '../kinjoStonePath';
+import {
+  SHURI_MINSHUKU_FRONT_Z,
+  SHURI_MINSHUKU_GARDEN,
+} from '../shuriMinshuku';
+import { OKINAWA_INN_ENTRANCE } from '../shuriInnStay';
+
+/** 金城町石疊道入口地標立牌旁：老奶奶站在立牌東南側的平地，面向步道口。 */
+const PATH_ENTRANCE = KINJO_STONE_PATH.runs[0][0];
+const GRANDMA_STAND = {
+  x: KINJO_STONE_PATH_LANE.entranceSign.x + KINJO_STONE_PATH_LANE.entranceSign.npcOffset.x,
+  z: KINJO_STONE_PATH_LANE.entranceSign.z + KINJO_STONE_PATH_LANE.entranceSign.npcOffset.z,
+};
+
+/**
+ * 古民家民宿門口左側的庭院空地（右側是主線的民宿奶奶，兩人保持 3m 以上間距；
+ * 往後退 1.8m 避開緣側石凳與屋簷立柱，站在不會被柱子遮住的草地上）。
+ */
+const HELPER_STAND = {
+  x: OKINAWA_INN_ENTRANCE.doorX - 3.1,
+  z: SHURI_MINSHUKU_FRONT_Z + 1.8,
+};
 
 /** Zone 3 首里古街＆壺屋：陶藝職人、首里在地老奶奶、民宿小幫手。 */
 export const SHURI_STREET_CASUAL_NPCS: OkinawaCasualNpc[] = [
@@ -67,8 +89,10 @@ export const SHURI_STREET_CASUAL_NPCS: OkinawaCasualNpc[] = [
     nameEn: 'Shuri Neighbourhood Grandma',
     roleZh: '首里石疊道旁的老居民',
     roleEn: 'Long-time resident by the Shuri stone path',
-    position: [6.8, -3.6],
-    facing: -Math.PI / 2,
+    position: [GRANDMA_STAND.x, GRANDMA_STAND.z],
+    facing: Math.atan2(PATH_ENTRANCE.x - GRANDMA_STAND.x, PATH_ENTRANCE.z - GRANDMA_STAND.z),
+    /** 站在入口立牌旁，感應圈收窄到 2.0m，不會和主線的「道案内」NPC 重疊。 */
+    nearRadius: 2.0,
     accent: '#b3402a',
     kind: 'villager',
     lines: [
@@ -122,8 +146,13 @@ export const SHURI_STREET_CASUAL_NPCS: OkinawaCasualNpc[] = [
     nameEn: 'Guesthouse Helper',
     roleZh: '首里赤瓦古民家民宿',
     roleEn: 'Red-tile guesthouse in Shuri',
-    position: [10.4, -19.0],
-    facing: 0,
+    position: [HELPER_STAND.x, HELPER_STAND.z],
+    facing: Math.atan2(
+      SHURI_MINSHUKU_GARDEN.table.x - HELPER_STAND.x,
+      SHURI_MINSHUKU_GARDEN.table.z - HELPER_STAND.z,
+    ),
+    /** 站在民宿門口左側，感應圈收窄到 2.0m，不會和主線的民宿奶奶重疊。 */
+    nearRadius: 2.0,
     accent: '#c85a32',
     kind: 'villager',
     lines: [

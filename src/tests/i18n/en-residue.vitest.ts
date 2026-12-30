@@ -25,6 +25,8 @@ const JAPANESE_UI_ALLOWLIST = new Set([
   '団子', '祭', '茶', '和', '菓', '子',
   '沖縄到着記念', '沖縄旅行',
   '首里城公園', '奉神門', '御差床', '首里城 正殿',
+  /** ポカポカ印章畫布上的設計字樣（印面文字，不是介面翻譯）。 */
+  '原創企劃/個人開發',
 ]);
 
 (globalThis as unknown as { React: typeof React }).React = React;
