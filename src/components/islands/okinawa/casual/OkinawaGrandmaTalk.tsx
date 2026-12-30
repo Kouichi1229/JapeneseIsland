@@ -7,6 +7,7 @@ import {
 } from '../../../../data/okinawa/travelCasualChats';
 import type { ActiveLocale } from '../../../../i18n/types';
 import { useOkinawaGrandmaCg } from '../../../../features/okinawa/hooks/useOkinawaGrandmaCg';
+import { okinawaGrandmaCgProgress } from '../../../../features/okinawa/travelChats/grandmaCgFlow';
 import OkinawaGrandmaCgPanel from './OkinawaGrandmaCgPanel';
 import { getOkinawaCasualCopy } from './okinawaCasualCopy';
 import { CasualCloseIcon, PhoneGlowIcon } from './okinawaCasualIcons';
@@ -32,6 +33,10 @@ export default function OkinawaGrandmaTalk({
   const copy = getOkinawaCasualCopy(locale);
   const script = OKINAWA_GRANDMA_CG_SCRIPT;
   const cg = useOkinawaGrandmaCg(script);
+  // 選項浮層開著時底部對話框仍顯示剛才那句提問，玩家不會看到空白框。
+  const choosing = cg.state.stage === 'choice';
+  const beat = choosing ? script.question : cg.beat;
+  const progress = choosing ? okinawaGrandmaCgProgress({ stage: 'question', line: 0 }, script) : cg.progress;
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -89,8 +94,8 @@ export default function OkinawaGrandmaTalk({
       locale={locale}
       copy={copy}
       state={cg.state}
-      beat={cg.beat}
-      progress={cg.progress}
+      beat={beat}
+      progress={progress}
       script={script}
       onStart={cg.start}
       onAdvance={cg.advance}

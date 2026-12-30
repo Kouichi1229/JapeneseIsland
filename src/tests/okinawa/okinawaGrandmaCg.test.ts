@@ -168,7 +168,8 @@ describe('沖繩老奶奶彩蛋 CG：全屏版面與商標守門', () => {
     assert.ok(landscape, '缺少手機橫式媒體查詢');
     assert.match(landscape[1], /\.okinawa-grandma-cg-panel/);
     assert.match(landscape[1], /\.okinawa-grandma-cg-jp/);
-    assert.match(landscape[1], /\.okinawa-grandma-cg-choice-jp/);
+    assert.match(landscape[1], /\.okinawa-choice-layer--grandma-cg/);
+    assert.match(landscape[1], /\.okinawa-choice-option-sub/);
   });
 
   it('老奶奶彩蛋相關檔案不出現 Pokémon／寶可夢／精靈球等商標字眼', () => {
