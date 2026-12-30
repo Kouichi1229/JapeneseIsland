@@ -12,7 +12,7 @@ import {
 import { getUnlockedLoveCgs, LOVE_CG_STORAGE_KEY } from '@/features/love/persistence/loveCgStorage';
 import { loveTalksRemaining } from '@/features/love/selectors/loveProgress';
 import { createLoveNpcState } from '@/features/love/selectors/loveProgress';
-import type { LoveIntimacyLevel, LoveNpcId, LoveSaveState } from '@/features/love/types';
+import { LOVE_NPC_IDS, type LoveIntimacyLevel, type LoveNpcId, type LoveSaveState } from '@/features/love/types';
 
 const TODAY = '2026-06-01';
 
@@ -166,5 +166,51 @@ describe('resetLoveNpcProgress（除錯用歸零重測）', () => {
   it('CG 解鎖 Hook 以存檔為準，避免歸零後被舊好感度把 CG 補回來', () => {
     const hook = readFileSync(join(__dirname, '../../features/love/hooks/useLoveCgUnlocked.ts'), 'utf8');
     assert.match(hook, /getUnlockedLoveCgs\(undefined, readLoveState\(\)\)/);
+  });
+});
+
+
+describe('六位角色逐一歸零重測（Shion 迴歸）', () => {
+  it('任一位角色重置都不崩潰，且只清除該角色的好感、事件與 CG', () => {
+    for (const target of LOVE_NPC_IDS) {
+      const storage = createMemoryStorage();
+      const seeded = seedState();
+      seeded.metCharacters = Object.fromEntries(LOVE_NPC_IDS.map((id) => [id, true])) as Record<LoveNpcId, boolean>;
+      seeded.unlockedKeepsakes = [...LOVE_NPC_IDS];
+      for (const id of LOVE_NPC_IDS) {
+        seeded.npcs[id] = {
+          affection: 500,
+          level: 5,
+          giftedSouvenirIds: [`souvenir:${id}`],
+          talksUsedToday: 2,
+          viewedHeartEventIds: [`${id}-heart-lv1`, `${id}-heart-lv2`, `${id}-heart-lv3`, `${id}-heart-lv4`, `${id}-heart-lv5`],
+          recentDailyChatIds: [`${id}-daily-l5-1`],
+        };
+      }
+      writeLoveState(seeded, storage, TODAY);
+      storage.setItem(LOVE_CG_STORAGE_KEY, JSON.stringify({
+        version: 1,
+        unlockedCgIds: LOVE_NPC_IDS.flatMap((id) => [2, 3, 4, 5].map((level) => `${id}_heart${level}`)),
+      }));
+
+      const next = resetLoveNpcProgress(target, storage, TODAY);
+      assert.ok(next, `${target} 重置應回傳新狀態`);
+      assert.equal(next.npcs[target].affection, 0);
+      assert.equal(next.npcs[target].level, 1);
+      assert.deepEqual(next.npcs[target].viewedHeartEventIds, []);
+      assert.deepEqual(next.npcs[target].recentDailyChatIds, []);
+      assert.deepEqual(next.npcs[target].giftedSouvenirIds, [`souvenir:${target}`]);
+      assert.equal(next.metCharacters[target], true);
+      assert.ok(next.unlockedKeepsakes.includes(target), '定情信物不應被重置清除');
+
+      const cgs = getUnlockedLoveCgs(storage, next);
+      assert.equal(cgs.some((id) => id.startsWith(`${target}_heart`)), false, `${target} 的 CG 應清除`);
+      for (const other of LOVE_NPC_IDS) {
+        if (other === target) continue;
+        assert.equal(next.npcs[other].affection, 500, `${other} 好感度不應被 ${target} 重置影響`);
+        assert.equal(next.npcs[other].level, 5);
+        assert.ok(cgs.includes(`${other}_heart5`), `${other} 的 CG 不應被 ${target} 重置影響`);
+      }
+    }
   });
 });

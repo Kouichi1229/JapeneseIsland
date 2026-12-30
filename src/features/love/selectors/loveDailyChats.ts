@@ -7,7 +7,7 @@
 import { loveDailyChatsFor, type LoveDailyChat, type LoveDailyChatOption } from '../../../data/love/dailyChats';
 import type { LoveIntimacyLevel, LoveNpcId, LoveNpcState, LoveSaveState } from '../types';
 
-export const LOVE_CHAT_RECENT_LIMIT = 12;
+export const LOVE_CHAT_RECENT_LIMIT = 48;
 
 /** Fresh option order per visit so repeat conversations never look identical. */
 export function shuffleLoveChatOptions(

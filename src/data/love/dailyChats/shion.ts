@@ -3,6 +3,7 @@
  * 型別與全島彙整見 `../dailyChats.ts`。
  */
 import type { LoveDailyChat } from '../dailyChats';
+import { SHION_DAILY_CHATS_EXPANSION } from './shionExpansion';
 
 export const SHION_DAILY_CHATS: LoveDailyChat[] = [
   {
@@ -200,4 +201,5 @@ export const SHION_DAILY_CHATS: LoveDailyChat[] = [
       { id: 'shion-daily-l5-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '毎晩は、来られないかもしれません。', labelZh: '每晚的話，也許來不了。', labelEn: 'I might not be able to come every night.', replyJa: '……構いませんよ。来られる夜を、待っています。', replyZh: '……沒關係。我會等你能來的夜晚。', replyEn: '...That is fine. I will wait for the nights you can come.', tsukkomiZh: 'シオンは長椅の端を、そっと手で払った。', tsukkomiEn: 'Shion gently brushed the edge of the bench with his hand.' },
     ],
   },
+  ...SHION_DAILY_CHATS_EXPANSION,
 ];

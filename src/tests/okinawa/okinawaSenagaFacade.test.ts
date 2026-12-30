@@ -12,7 +12,7 @@ const wallTopOf = (id: string) => {
   return level >= 1 && level <= 3 ? senagaLevelY(level as 1 | 2 | 3) : SENAGA_DECK.y;
 };
 
-const levelBandY = (level: 1 | 2 | 3) => senagaLevelY(level) * 0.62;
+const levelBandY = (level: 1 | 2 | 3) => senagaLevelY(level) - 0.06;
 
 describe('瀬長島白色露台建築立面裝飾', () => {
   it('每一扇拱窗都整片落在實際牆面內，不會浮在半空中', () => {
@@ -56,7 +56,7 @@ describe('瀬長島白色露台建築立面裝飾', () => {
 
   it('每層側牆都有腰線與壁燈，四角都有裝飾', () => {
     for (const level of [1, 2, 3] as const) {
-      const y = senagaLevelY(level) * 0.62;
+      const y = senagaLevelY(level) - 0.06;
       const bands = SENAGA_FACADE_BANDS.filter((band) => Math.abs(band.y - y) < 1e-6);
       assert.ok(bands.length >= 2, `第 ${level} 層側牆缺腰線`);
       const lamps = SENAGA_FACADE_LAMPS.filter((lamp) => Math.abs(lamp.y - (senagaLevelY(level) - 0.34)) < 1e-6);

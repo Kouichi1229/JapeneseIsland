@@ -86,7 +86,7 @@ function normalizeNpc(raw: unknown): LoveNpcState {
     talksUsedToday,
     // 舊存檔沒有這兩個欄位：補空陣列即可，不影響既有好感度與收藏。
     viewedHeartEventIds: normalizeStringIds(source.viewedHeartEventIds),
-    recentDailyChatIds: normalizeStringIds(source.recentDailyChatIds, 24),
+    recentDailyChatIds: normalizeStringIds(source.recentDailyChatIds, 48),
   };
 }
 
@@ -143,6 +143,21 @@ export function readLoveState(
     return normalizeLoveState(JSON.parse(raw), today);
   } catch {
     return createDefaultLoveState(today);
+  }
+}
+
+/** 讀取既有存檔的 `date`（最後一次寫入日期）；不新增欄位或 key。 */
+export function readLoveLastVisitDate(
+  storage: LoveStorageLike | null | undefined = getLoveBrowserStorage(),
+): string | null {
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(LOVE_STORAGE_KEY);
+    if (!raw) return null;
+    const date = (JSON.parse(raw) as { date?: unknown }).date;
+    return typeof date === 'string' && DATE_PATTERN.test(date) ? date : null;
+  } catch {
+    return null;
   }
 }
 

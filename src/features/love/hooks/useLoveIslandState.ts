@@ -12,6 +12,7 @@ import {
   LOVE_UPDATED_EVENT,
   createDefaultLoveState,
   loveTodayKey,
+  readLoveLastVisitDate,
   readLoveState,
   writeLoveState,
 } from '../persistence/loveStorage';
@@ -44,6 +45,12 @@ import type {
 export type LoveIslandStore = {
   state: LoveSaveState;
   today: string;
+  /** 是否已從 LocalStorage 載入完成（避免用預設存檔判斷登島情境）。 */
+  loaded: boolean;
+  /** 本次載入前的存檔日期，用來判斷隔天／久未回來開場白。 */
+  previousVisitDate: string | null;
+  /** 記錄今天登島；同一天重複呼叫不寫檔。 */
+  markVisit: () => void;
   npcState: (npcId: LoveNpcId) => LoveNpcState;
   remainingTalks: (npcId: LoveNpcId) => number;
   recordTalk: (npcId: LoveNpcId) => boolean;
@@ -73,6 +80,8 @@ export type LoveIslandStore = {
 export function useLoveIslandState(): LoveIslandStore {
   const [today] = useState(() => loveTodayKey());
   const [state, setState] = useState<LoveSaveState>(() => createDefaultLoveState(today));
+  const [loaded, setLoaded] = useState(false);
+  const [previousVisitDate, setPreviousVisitDate] = useState<string | null>(null);
   const stateRef = useRef(state);
 
   const commit = useCallback((next: LoveSaveState) => {
@@ -84,9 +93,12 @@ export function useLoveIslandState(): LoveIslandStore {
 
   useEffect(() => {
     const load = () => {
+      const lastVisit = readLoveLastVisitDate();
       const stored = readLoveState(undefined, today);
       stateRef.current = stored;
       setState(stored);
+      setPreviousVisitDate(lastVisit);
+      setLoaded(true);
     };
     load();
     const onUpdated = () => load();
@@ -97,6 +109,11 @@ export function useLoveIslandState(): LoveIslandStore {
       window.removeEventListener('storage', onUpdated);
     };
   }, [today]);
+
+  const markVisit = useCallback(() => {
+    if (!previousVisitDate || previousVisitDate === today) return;
+    commit({ ...stateRef.current, date: today });
+  }, [commit, previousVisitDate, today]);
 
   const npcState = useCallback((npcId: LoveNpcId) => state.npcs[npcId], [state]);
 
@@ -192,6 +209,9 @@ export function useLoveIslandState(): LoveIslandStore {
   return {
     state,
     today,
+    loaded,
+    previousVisitDate,
+    markVisit,
     npcState,
     remainingTalks,
     recordTalk,

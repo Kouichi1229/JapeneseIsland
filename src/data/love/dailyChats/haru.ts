@@ -3,6 +3,7 @@
  * 型別與全島彙整見 `../dailyChats.ts`。
  */
 import type { LoveDailyChat } from '../dailyChats';
+import { HARU_DAILY_CHATS_EXPANSION } from './haruExpansion';
 
 export const HARU_DAILY_CHATS: LoveDailyChat[] = [
   {
@@ -200,4 +201,5 @@ export const HARU_DAILY_CHATS: LoveDailyChat[] = [
       { id: 'haru-daily-l5-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '毎朝は、ちょっと大変じゃないですか。', labelZh: '每天早上，不會有點辛苦嗎？', labelEn: 'Every morning sounds like a lot of work.', replyJa: '……そうだね。無理しない範囲でやるよ。', replyZh: '……也是。我會在不勉強的範圍內做。', replyEn: '...Right. I will do it as far as I can without strain.', tsukkomiZh: 'ハルはミルの蓋を閉じ、静かに棚へ戻した。', tsukkomiEn: 'Haru closed the mill lid and quietly put it back on the shelf.' },
     ],
   },
+  ...HARU_DAILY_CHATS_EXPANSION,
 ];

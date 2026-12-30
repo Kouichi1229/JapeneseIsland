@@ -15,6 +15,8 @@ import {
   writeLoveState,
   type LoveStorageLike,
 } from '@/features/love/persistence/loveStorage';
+import { LOVE_DAILY_OPENERS } from '@/data/love/dailyOpeners';
+import { loveOpenerSituationFor, pickLoveDailyOpener } from '@/features/love/selectors/loveDailyOpeners';
 
 const TODAY = '2026-05-20';
 
@@ -26,23 +28,24 @@ class MemoryStorage implements LoveStorageLike {
 }
 
 describe('分階日常聊天資料', () => {
-  it('六位角色 Lv.1～Lv.5 各三組，全島共 90 組且 ID 不重複', () => {
-    assert.equal(LOVE_DAILY_CHATS.length, 90);
+  it('六位角色 Lv.1／Lv.2 各 8 組、Lv.3～Lv.5 各 9 組，全島共 258 組且 ID 不重複', () => {
+    assert.equal(LOVE_DAILY_CHATS.length, 258);
     const ids = new Set(LOVE_DAILY_CHATS.map((chat) => chat.id));
-    assert.equal(ids.size, 90);
+    assert.equal(ids.size, 258);
     for (const npcId of LOVE_NPC_IDS) {
       const chats = loveDailyChatsFor(npcId);
-      assert.equal(chats.length, 15, `${npcId} 不是 15 組`);
+      assert.equal(chats.length, 43, `${npcId} 不是 43 組`);
+      const expected: Record<number, number> = { 1: 8, 2: 8, 3: 9, 4: 9, 5: 9 };
       for (const level of [1, 2, 3, 4, 5] as const) {
-        assert.equal(chats.filter((chat) => chat.level === level).length, 3, `${npcId} Lv.${level} 不是 3 組`);
+        assert.equal(chats.filter((chat) => chat.level === level).length, expected[level], `${npcId} Lv.${level} 組數不符`);
       }
     }
   });
 
   it('Lv.3～Lv.5 的日常聊天會隨好感度升階解鎖', () => {
-    assert.equal(loveDailyChatsFor('haru', 3).length, 9);
-    assert.equal(loveDailyChatsFor('haru', 4).length, 12);
-    assert.equal(loveDailyChatsFor('haru', 5).length, 15);
+    assert.equal(loveDailyChatsFor('haru', 3).length, 25);
+    assert.equal(loveDailyChatsFor('haru', 4).length, 34);
+    assert.equal(loveDailyChatsFor('haru', 5).length, 43);
   });
 
   it('每組固定 3 選 1：+15／+5／-5，踩雷附角色專屬吐槽', () => {
@@ -64,21 +67,22 @@ describe('分階日常聊天資料', () => {
     assert.ok(topics.includes('生活日文'));
     for (const npcId of LOVE_NPC_IDS) {
       const lv2 = loveDailyChatsFor(npcId, 2).filter((chat) => chat.level === 2);
-      assert.equal(lv2.length, 3);
+      assert.equal(lv2.length, 8);
     }
   });
 });
 
 describe('日常聊天不重複輪播', () => {
-  it('Lv.1 連續三次必為三個不同話題，第四次才回到第一組', () => {
-    const first = pickLoveDailyChat('haru', 1, []);
-    assert.ok(first);
-    const second = pickLoveDailyChat('haru', 1, [first!.id]);
-    assert.ok(second && second.id !== first!.id);
-    const third = pickLoveDailyChat('haru', 1, [second!.id, first!.id]);
-    assert.ok(third && ![first!.id, second!.id].includes(third!.id));
-    const again = pickLoveDailyChat('haru', 1, [third!.id, second!.id, first!.id]);
-    assert.equal(again?.id, first!.id);
+  it('Lv.1 池子講完一輪（8 句）才重洗，不會提早重複', () => {
+    const seen: string[] = [];
+    for (let index = 0; index < 8; index += 1) {
+      const next = pickLoveDailyChat('haru', 1, seen);
+      assert.ok(next);
+      assert.equal(seen.includes(next!.id), false, `第 ${index + 1} 句提早重複`);
+      seen.unshift(next!.id);
+    }
+    const again = pickLoveDailyChat('haru', 1, seen);
+    assert.ok(again && seen.includes(again.id), '整輪講完後應從已看過的話題重新循環');
   });
 
   it('每次進場從未看過的話題隨機抽，不再固定照資料順序', () => {
@@ -127,5 +131,48 @@ describe('日常聊天不重複輪播', () => {
     assert.equal(writeLoveState(state, storage, TODAY), true);
     const loaded = readLoveState(storage, TODAY);
     assert.deepEqual(loveRecentDailyChatIds(loaded, 'kotoha'), ['kotoha-daily-l1-3']);
+  });
+});
+
+
+describe('情境開場白與文字欄位完整性', () => {
+  it('六位角色各 8 句開場白，早上／晚上／隔天／久未各 2 句且三語齊全', () => {
+    for (const npcId of LOVE_NPC_IDS) {
+      const openers = LOVE_DAILY_OPENERS[npcId];
+      assert.equal(openers.length, 8, `${npcId} 開場白不是 8 句`);
+      const counts: Record<string, number> = {};
+      for (const opener of openers) {
+        counts[opener.situation] = (counts[opener.situation] ?? 0) + 1;
+        assert.ok(opener.lineJa && opener.lineZh && opener.lineEn, `${opener.id} 三語不齊`);
+      }
+      assert.deepEqual(counts, { morning: 2, evening: 2, 'next-day': 2, 'long-absence': 2 });
+      for (const situation of ['morning', 'evening', 'next-day', 'long-absence'] as const) {
+        const picked = pickLoveDailyOpener(npcId, situation, () => 0);
+        assert.equal(picked?.situation, situation);
+      }
+    }
+  });
+
+  it('所有日常聊天三語欄位都存在，缺欄位不會在重置後渲染成 undefined', () => {
+    for (const chat of LOVE_DAILY_CHATS) {
+      for (const key of ['topicZh', 'topicEn', 'lineJa', 'lineZh', 'lineEn'] as const) {
+        assert.equal(typeof chat[key], 'string', `${chat.id}.${key}`);
+        assert.ok(chat[key].length > 0, `${chat.id}.${key} 為空`);
+      }
+      for (const option of chat.options) {
+        for (const key of ['labelJa', 'labelZh', 'labelEn', 'replyJa', 'replyZh', 'replyEn'] as const) {
+          assert.equal(typeof option[key], 'string', `${option.id}.${key}`);
+          assert.ok(option[key].length > 0, `${option.id}.${key} 為空`);
+        }
+      }
+    }
+  });
+
+  it('依最後造訪日判斷情境：隔天、久未（3 天以上），其餘依時段', () => {
+    assert.equal(loveOpenerSituationFor({ today: '2026-06-10', hour: 9, lastVisitDate: '2026-06-09' }), 'next-day');
+    assert.equal(loveOpenerSituationFor({ today: '2026-06-10', hour: 9, lastVisitDate: '2026-06-07' }), 'long-absence');
+    assert.equal(loveOpenerSituationFor({ today: '2026-06-10', hour: 9, lastVisitDate: '2026-06-10' }), 'morning');
+    assert.equal(loveOpenerSituationFor({ today: '2026-06-10', hour: 21, lastVisitDate: '2026-06-10' }), 'evening');
+    assert.equal(loveOpenerSituationFor({ today: '2026-06-10', hour: 9, lastVisitDate: null }), 'morning');
   });
 });

@@ -13,6 +13,7 @@ import { createDefaultLoveState } from '../../features/love/persistence/loveStor
 import { createLovePlayerProfile } from '../../features/love/persistence/loveProfileStorage';
 import { loveDirectorEvent } from '../../features/love/selectors/loveDirector';
 import type { LoveIslandStore } from '../../features/love/hooks/useLoveIslandState';
+import { LOVE_NPC_IDS } from '../../features/love/types';
 
 (globalThis as unknown as { React: typeof React }).React = React;
 
@@ -21,6 +22,9 @@ function makeStore(): LoveIslandStore {
   return {
     state,
     today: '2026-05-20',
+    loaded: true,
+    previousVisitDate: '2026-05-19',
+    markVisit: () => {},
     npcState: () => ({ affection: 140, level: 2, giftedSouvenirIds: [], talksUsedToday: 1, viewedHeartEventIds: [], recentDailyChatIds: [] }),
     remainingTalks: () => 2,
     recordTalk: () => true,
@@ -217,5 +221,40 @@ describe('純閒聊模式（每日 3 次好感對話用完後）', () => {
     expect(html).toContain('love-daily-chat');
     expect(html).toContain('love-dialog-options');
     expect(html).not.toContain('love-grammar-note');
+  });
+});
+
+
+describe('Shion 重置迴歸：六位角色歸零後日常面板皆可渲染', () => {
+  it('每位角色 Lv.1、0 好感、無最近紀錄時都能安全顯示久未回來開場白與日常聊天', () => {
+    for (const npcId of LOVE_NPC_IDS) {
+      const npc = LOVE_NPC_BY_ID.get(npcId);
+      expect(npc).toBeTruthy();
+      const resetStore: LoveIslandStore = {
+        ...makeStore(),
+        npcState: () => ({
+          affection: 0,
+          level: 1,
+          giftedSouvenirIds: [],
+          talksUsedToday: 0,
+          viewedHeartEventIds: [],
+          recentDailyChatIds: [],
+        }),
+      };
+      const render = () => renderToStaticMarkup(
+        React.createElement(LocaleProvider, null, React.createElement(LoveDailyChatPanel, {
+          npc: npc!,
+          love: resetStore,
+          playerProfile: createLovePlayerProfile('コウイチ', 'くん'),
+          openerSituation: 'long-absence',
+          night: false,
+        })),
+      );
+      expect(render).not.toThrow();
+      const html = render();
+      expect(html).toContain('love-daily-chat');
+      expect(html).toContain('love-daily-opener');
+      expect(html).toContain('久未回來');
+    }
   });
 });

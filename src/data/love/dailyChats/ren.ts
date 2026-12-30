@@ -3,6 +3,7 @@
  * 型別與全島彙整見 `../dailyChats.ts`。
  */
 import type { LoveDailyChat } from '../dailyChats';
+import { REN_DAILY_CHATS_EXPANSION } from './renExpansion';
 
 export const REN_DAILY_CHATS: LoveDailyChat[] = [
   {
@@ -200,4 +201,5 @@ export const REN_DAILY_CHATS: LoveDailyChat[] = [
       { id: 'ren-daily-l5-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '早く閉めると、売り上げが減りますよ。', labelZh: '太早收工，營業額會減少喔。', labelEn: 'Closing early will hurt sales.', replyJa: '……そうだな。じゃあ、閉めないでおく。', replyZh: '……也是。那就不收工了。', replyEn: '...Right. Then I will stay open.', tsukkomiZh: 'レンは看板の灯りを点け直した。', tsukkomiEn: 'Ren turned the sign light back on.' },
     ],
   },
+  ...REN_DAILY_CHATS_EXPANSION,
 ];

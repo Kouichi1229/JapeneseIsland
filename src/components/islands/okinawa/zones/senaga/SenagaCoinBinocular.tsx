@@ -21,7 +21,7 @@ export function SenagaCoinBinocular({
     <mesh position={[0, 0.02, 0]} material={M.white} castShadow>
       <cylinderGeometry args={[0.16, 0.18, 0.04, 10]} />
     </mesh>
-    <mesh position={[0, 1.32, 0.12]} rotation={[0.32, 0, 0]} material={M.aegeanDeep} castShadow>
+    <mesh position={[0, 1.32, 0.12]} rotation={[0.32, 0, 0]} material={M.metal} castShadow>
       <cylinderGeometry args={[0.1, 0.14, 0.62, 10]} />
     </mesh>
     <mesh position={[0, 1.5, 0.28]} material={M.glass}>

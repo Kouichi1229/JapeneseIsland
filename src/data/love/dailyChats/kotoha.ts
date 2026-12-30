@@ -3,6 +3,7 @@
  * 型別與全島彙整見 `../dailyChats.ts`。
  */
 import type { LoveDailyChat } from '../dailyChats';
+import { KOTOHA_DAILY_CHATS_EXPANSION } from './kotohaExpansion';
 
 export const KOTOHA_DAILY_CHATS: LoveDailyChat[] = [
   {
@@ -200,4 +201,5 @@ export const KOTOHA_DAILY_CHATS: LoveDailyChat[] = [
       { id: 'kotoha-daily-l5-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: 'おみくじの結果は、気にしなくていいですよ。', labelZh: '御神籤的結果不用在意吧。', labelEn: 'You need not mind the fortune result.', replyJa: '……そうですね。結果より、今が大事ですから。', replyZh: '……是啊。比起結果，現在更重要。', replyEn: '...Right. The present matters more than the result.', tsukkomiZh: 'コトハはおみくじを、静かに文箱に戻した。', tsukkomiEn: 'Kotoha quietly returned the fortune slip to the box.' },
     ],
   },
+  ...KOTOHA_DAILY_CHATS_EXPANSION,
 ];

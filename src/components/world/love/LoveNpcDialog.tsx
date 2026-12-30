@@ -30,6 +30,7 @@ import LoveDebugPanel from './LoveDebugPanel';
 import LoveLiveRequestButton from './LoveLiveRequestButton';
 import { useLoveReplayVoice } from '../../../features/love/hooks/useLoveReplayVoice';
 import type { LoveIslandStore } from '../../../features/love/hooks/useLoveIslandState';
+import type { LoveOpenerSituation } from '../../../data/love/dailyOpeners';
 import { useI18n } from '../../../i18n';
 
 type LoveNpcDialogProps = {
@@ -38,6 +39,7 @@ type LoveNpcDialogProps = {
   love: LoveIslandStore;
   gifts: LoveGift[];
   playerProfile?: LovePlayerProfile | null;
+  openerSituation?: LoveOpenerSituation;
   onClose: () => void;
   onMistake: (scenarioId: string) => void;
   onCelebrate?: (npcId: LoveNpcSpec['id']) => void;
@@ -58,7 +60,7 @@ const EMOTION_LABEL: Record<LoveEmotion, string> = {
 };
 
 export default function LoveNpcDialog({
-  npc, night, love, gifts, playerProfile = null, onClose, onMistake, onCelebrate, onOpenWardrobe,
+  npc, night, love, gifts, playerProfile = null, openerSituation = 'morning', onClose, onMistake, onCelebrate, onOpenWardrobe,
   onStartLive, liveUnlocked = false,
 }: LoveNpcDialogProps) {
   const { t, locale } = useI18n();
@@ -121,10 +123,7 @@ export default function LoveNpcDialog({
 
   const choose = (option: LoveScenarioOption) => {
     if (chosenId) return;
-    if (!love.recordTalk(npc.id)) {
-      setNotice(t('今天的對話次數用完了，明天再來找 {name} 吧。', { name: npc.name }));
-      return;
-    }
+    // 每日三次只計日常對話；情境練習屬場景互動，不消耗次數。
     love.applyAffection(npc.id, option.delta);
     setChosenId(option.id);
     setEmotion(loveReactionEmotion(option.delta, option.emotion));
@@ -226,6 +225,7 @@ export default function LoveNpcDialog({
           onResetDailyTalks={() => { love.resetDailyTalks(); setNotice(t('已重置今日對話次數（測試用）。')); }}
           onResetProgress={() => {
             love.resetNpcProgress(npc.id);
+            setScenarioIndex(0);
             setChosenId(null);
             setReply(null);
             setVoiceLine(null);
@@ -286,9 +286,11 @@ export default function LoveNpcDialog({
           </div>
           {mode === 'daily'
             ? <LoveDailyChatPanel
+                key={`${npc.id}-${npcState.level}`}
                 npc={npc}
                 love={love}
                 playerProfile={playerProfile}
+                openerSituation={openerSituation}
                 night={night}
                 situationHint={mistakeLogged ? 'mistake' : grammarPracticed ? 'grammar' : null}
                 onLineShown={setDailyLine}

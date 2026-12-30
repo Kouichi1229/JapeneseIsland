@@ -1,5 +1,4 @@
 'use client';
-
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useGLTF } from '@react-three/drei';
 import type { CharacterAppearance, Island } from '../../../types';
@@ -10,6 +9,7 @@ import { loveScenarioQuizId } from '../../../data/love/dialogues';
 import type { LoveHeartEvent } from '../../../data/love/heartEvents';
 import { canTriggerLoveEvent, isLoveEventQueueLocked } from '../../../features/love/selectors/loveEventQueue';
 import { LOVE_LIVE_LOCK_NOTICE } from '../../../features/love/selectors/loveLiveUnlock';
+import { useLoveOpenerSituation } from '../../../features/love/hooks/useLoveOpenerSituation';
 import { useLoveLiveStage } from '../../../features/love/hooks/useLoveLiveStage';
 import { useLoveDirectorReplay } from '../../../features/love/hooks/useLoveDirectorReplay';
 import { useLoveCgUnlocked } from '../../../features/love/hooks/useLoveCgUnlocked';
@@ -40,6 +40,7 @@ import LoveIslandChrome from './LoveIslandChrome';
 import LoveIslandModalStack from './LoveIslandModalStack';
 import { useLoveHeartEventAutoStart } from './useLoveHeartEventAutoStart';
 import { LOVE_SPAWN, loveCutscenePlacement } from './loveLayout';
+
 type LoveIslandSandboxProps = {
   island: Island;
   theme: WorldTheme;
@@ -93,6 +94,7 @@ export default function LoveIslandSandbox({
   const [keepsakeReward, setKeepsakeReward] = useState<LoveNpcId | null>(null);
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const teleportKey = useRef(0);
+  const openerSituation = useLoveOpenerSituation(love);
   const frozen = modalOpen || radarOpen || omikujiOpen || emaOpen || Boolean(selectedNpc) || bottleIndex !== null || profileModalOpen || keepsakeReward !== null;
   const paused = frozen || Boolean(activeHeartEvent); // 劇場進行中仍即時渲染實景，只暫停操作與跟隨。
   // 事件佇列互斥：祝賀彈窗開啟期間鎖住對話、下一場劇場與 Live 演出。
@@ -114,16 +116,13 @@ export default function LoveIslandSandbox({
     radarOpen, omikujiOpen, emaOpen, bottleOpen: bottleIndex !== null, profileOpen: profileModalOpen,
   };
   const queueLocked = isLoveEventQueueLocked(queue);
-
   const heartRestoreRef = useLoveHeartEventAutoStart({
     canStart: canTriggerLoveEvent(queue), profileReady: Boolean(profileStore.profile),
     state: love.state, theme, playerPosition, onStart: setActiveHeartEvent,
   });
-
   useEffect(() => {
     if (profileStore.needsProfile) setProfileModalOpen(true);
   }, [profileStore.needsProfile]);
-
   useEffect(() => () => {
     // 離開戀愛島時清空 drei GLTF 快取，避免 chibi-base 與貼圖在切換島嶼後仍佔記憶體。
     useGLTF.clear('/models/chibi-base.glb');
@@ -353,6 +352,7 @@ export default function LoveIslandSandbox({
       profile={profileStore.profile}
       profileModalOpen={profileModalOpen}
       selectedNpc={selectedNpc}
+      openerSituation={openerSituation}
       radarOpen={radarOpen}
       omikujiOpen={omikujiOpen}
       emaOpen={emaOpen}
