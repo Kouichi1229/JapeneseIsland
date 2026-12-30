@@ -785,3 +785,32 @@ html[data-theme="night-sea"] .site-footer-notice-body p{color:#CBD5E1}
 .quick-nav-row-islands .quick-nav-scroll{flex:1 1 auto;width:100%;min-width:0}
 .quick-nav-arrow{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;padding:0}
 .quick-nav-tail{display:block;width:8px;flex:none}
+
+/* ------------------------------------------------------------------ *
+ * 金澤・東茶屋街：學習頁茶屋入口與茶街沙盒標示
+ * ------------------------------------------------------------------ */
+.tea-street-shell{background:radial-gradient(circle at 50% 18%,#f6e7c8 0%,#d9c4a0 55%,#9e8a6d 100%)}
+.tea-station-label{display:grid;justify-items:center;gap:1px;padding:6px 10px;border:1px solid #e6c07a;border-radius:12px;background:#2d2119e6;color:#ffe9c0;box-shadow:0 6px 18px #1c120a66;white-space:nowrap;line-height:1.15}
+.tea-station-label strong{font-size:12px;font-weight:800;letter-spacing:.02em}
+.tea-station-label small{font-size:10px;color:#f2d9a8;opacity:.9}
+.tea-street-sign{display:grid;place-items:center;width:62px;height:104px;padding:5px 3px;border:3px solid #3a2a1d;border-radius:4px;background:linear-gradient(#fbf0cf,#eed8a2);color:#3a2418;box-shadow:0 0 12px #ffcf7a99;line-height:1.05}
+.tea-street-sign strong{font-size:20px;font-weight:900;writing-mode:vertical-rl;letter-spacing:.12em}
+.tea-street-sign small{font-size:7px;font-weight:800;letter-spacing:.08em;color:#7a4a2c}
+.tea-street-sign.is-en strong{writing-mode:horizontal-tb;font-size:11px;line-height:1.15;letter-spacing:.04em;text-align:center}
+.tea-street-sign.is-en small{letter-spacing:.12em}
+.tea-street-entry{position:relative;display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:16px;align-items:stretch;margin:14px 0 18px;padding:14px;border:1px solid #c79a5d;border-radius:20px;background:linear-gradient(135deg,#2d1e16 0%,#3d2a1e 55%,#241812 100%);color:#f8e9c8;box-shadow:0 16px 36px #2b180b59;overflow:hidden}
+.tea-street-entry-facade{position:relative;min-height:142px;border-radius:12px;background:linear-gradient(#3d2a1e,#2a1c14);border:1px solid #6b452c;overflow:hidden}
+.tea-street-entry-roof{position:absolute;inset:0 0 auto 0;height:26px;background:repeating-linear-gradient(90deg,#1a1e22 0 12px,#252b31 12px 24px);border-bottom:2px solid #0f1214;box-shadow:0 4px 0 #120d09}
+.tea-street-entry-lattice{position:absolute;inset:44px 12px 12px 12px;background:repeating-linear-gradient(90deg,#5b332a 0 5px,transparent 5px 11px),linear-gradient(#3f2a20,#5a3a2a);border:2px solid #2a1b13;border-radius:4px}
+.tea-street-entry-lantern{position:absolute;right:12px;top:34px;width:28px;height:34px;border-radius:8px;background:linear-gradient(#fff0c4,#ffc46b);box-shadow:0 0 18px #ffc257cc,0 0 40px #ffb03d66;border:2px solid #7a4a2c}
+.tea-street-entry-lantern::before{content:"";position:absolute;left:50%;top:-14px;width:2px;height:12px;background:#7a4a2c;transform:translateX(-50%)}
+.tea-street-entry-sign{position:absolute;left:14px;top:34px;width:30px;height:74px;display:grid;place-items:center;border:2px solid #3a2a1d;border-radius:3px;background:linear-gradient(#fbf0cf,#eed8a2);color:#3a2418;font-size:15px;font-weight:900;writing-mode:vertical-rl;letter-spacing:.1em;box-shadow:0 0 10px #ffcf7a88}
+.tea-street-entry-sign.is-en{writing-mode:horizontal-tb;font-size:9px;line-height:1.2;letter-spacing:.04em;text-align:center}
+.tea-street-entry-body{display:grid;align-content:center;gap:7px;min-width:0}
+.tea-street-entry-eyebrow{margin:0;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.06em;color:#e7b96f}
+.tea-street-entry-body h2{margin:0;font-size:20px;line-height:1.25;color:#fff2d6}
+.tea-street-entry-body p{margin:0;font-size:12.5px;line-height:1.6;color:#e6d4b4}
+.tea-street-entry-button{display:inline-flex;align-items:center;gap:7px;width:max-content;margin-top:4px;padding:9px 16px;border:1px solid #ffcf7a;border-radius:999px;background:linear-gradient(#c98a3f,#a35f22);color:#fff8e6;font-size:13px;font-weight:900;box-shadow:0 6px 16px #1b0f0666,inset 0 0 0 1px #ffdf9f66}
+.tea-street-entry-button small{font-size:9px;letter-spacing:.12em;opacity:.85}
+.tea-street-entry-button:hover{background:linear-gradient(#dda255,#b46e2c)}
+@media (max-width:640px){.tea-street-entry{grid-template-columns:96px minmax(0,1fr);gap:11px;padding:11px}.tea-street-entry-facade{min-height:124px}.tea-street-entry-body h2{font-size:16px}.tea-street-entry-body p{font-size:11px}.tea-street-entry-eyebrow{font-size:10px}}

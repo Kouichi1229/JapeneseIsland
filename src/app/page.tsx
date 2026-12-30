@@ -47,6 +47,8 @@ import MobileActionButton from '../components/ui/MobileActionButton';
 import CanalIslandWalk from '../components/world/CanalIslandWalk';
 import KaraokeIslandWalk from '../components/world/KaraokeIslandWalk';
 import KyotoSlopeSandbox from '../components/world/KyotoSlopeSandbox';
+import KanazawaTeaStreetSandbox, { type TeaStreetReturnMode } from '../components/world/tea-street/KanazawaTeaStreetSandbox';
+import { parseTeaStreetCameraView } from '../features/world/engine/teaStreetLayout';
 import { BgmControls, useBgm } from '../components/audio/BgmManager';
 import { GameIcon, type GameIconName } from '../components/ui/GameIcons';
 import { KARAOKE_ISLAND_ID } from '../utils/karaokeIsland';
@@ -199,6 +201,9 @@ export default function Home() {
   const [knowledgeShopOpen, setKnowledgeShopOpen] = useState(false);
   const [walkIslandId, setWalkIslandId] = useState<string | null>(null);
   const [kyotoSandboxOpen, setKyotoSandboxOpen] = useState(false);
+  const [teaStreetOpen, setTeaStreetOpen] = useState(false);
+  const [teaStreetReturn, setTeaStreetReturn] = useState<TeaStreetReturnMode>('island');
+  const [teaStreetPreview, setTeaStreetPreview] = useState<string | null>(null);
   const [walkFade, setWalkFade] = useState<'idle' | 'enter' | 'leave'>('idle');
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [onboardingMode, setOnboardingMode] = useState<'plan' | 'tour'>('plan');
@@ -303,12 +308,12 @@ export default function Home() {
     }))
     .filter((group) => group.items.length > 0), [isIslandLocked, islands]);
   const walkIsland = walkIslandId ? islands.find((island) => island.id === walkIslandId) ?? null : null;
-  const isWalking = Boolean(walkIsland || kyotoSandboxOpen);
+  const isWalking = Boolean(walkIsland || kyotoSandboxOpen || teaStreetOpen);
   const walkVisitedCount = walkIsland ? walkIsland.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length : 0;
   const question = dailyQuestions[dailyIndex(today || localDate())];
   const overlayOpen = dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || onboardingOpen || installHintOpen || devCodeOpen || Boolean(shopIslandId) || Boolean(walkShrineModal) || knowledgeShopOpen || karutaActive;
   const omikujiCanFreeDraw = progress.omikujiLastFreeDate !== localDate();
-  const worldFrameloop = overlayOpen || mobilePassportOpen || pageHidden ? 'never' : 'always';
+  const worldFrameloop = overlayOpen || mobilePassportOpen || pageHidden || teaStreetOpen ? 'never' : 'always';
   const walkFrameloop = overlayOpen || mobilePassportOpen || pageHidden ? 'never' : 'always';
   const worldReady = mobileBoot === 'ready';
   const [worldFirstFrame, setWorldFirstFrame] = useState(false);
@@ -783,6 +788,43 @@ export default function Home() {
     playWalkTransition(() => resetWorldOverview('kana-island'), () => setKyotoSandboxOpen(false));
   }, [playWalkTransition, resetWorldOverview]);
 
+  /** 敬語島東茶屋街的茶屋傳送點：關掉漫遊場景，直接開茶街沙盒。 */
+  const enterTeaStreet = useCallback(() => {
+    playPortalWarp();
+    setKyotoSandboxOpen(false);
+    setWalkIslandId(null);
+    setSelected('keigo-island');
+    setTeaStreetReturn('walk');
+    setTeaStreetOpen(true);
+  }, []);
+
+  const exitTeaStreet = useCallback(() => {
+    playPortalWarp();
+    setTeaStreetOpen(false);
+    setTeaStreetPreview(null);
+    if (teaStreetReturn === 'island') {
+      router.push('/island/keigo-island');
+    } else {
+      setSelected('keigo-island');
+      setWalkIslandId('keigo-island');
+    }
+  }, [router, teaStreetReturn]);
+
+  // 學習頁「茶街へ」入口以 /?tea=1&from=island 深連結開啟沙盒；擷取視角用 view 參數。
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('tea') !== '1') return;
+      setTeaStreetReturn(params.get('from') === 'island' ? 'island' : 'walk');
+      setTeaStreetPreview(parseTeaStreetCameraView(params.get('view')));
+      setSelected('keigo-island');
+      setKyotoSandboxOpen(false);
+      setWalkIslandId(null);
+      setTeaStreetOpen(true);
+      setOnboardingOpen(false);
+    } catch { /* ignore */ }
+  }, []);
+
   useEffect(() => () => clearWalkTimers(), [clearWalkTimers]);
 
   useEffect(() => {
@@ -1084,7 +1126,7 @@ export default function Home() {
 
     <div className="world-layout">
       <section className={`panel world-map theme-${theme}`}>
-        {walkIsland || kyotoSandboxOpen ? <div className="world-map-sleep">{walkIsland ? t('正在 {name} 觀光漫遊中…', { name: walkIsland.name }) : t('正在二年坂・三年坂老街漫步中…')}</div> : !worldReady ? <div className="world-map-boot" aria-hidden="true">
+        {walkIsland || kyotoSandboxOpen || teaStreetOpen ? <div className="world-map-sleep">{walkIsland ? t('正在 {name} 觀光漫遊中…', { name: walkIsland.name }) : teaStreetOpen ? t('正在金澤茶屋街散步中…') : t('正在二年坂・三年坂老街漫步中…')}</div> : !worldReady ? <div className="world-map-boot" aria-hidden="true">
           <span><GameIcon name="island" size={42} /></span>
           <p>{t('太陽島ポカポカ')}</p>
           <small>{mobileBoot === 'welcome' ? '點擊「登島開始旅行」載入 3D 群島' : '正在準備群島…'}</small>
@@ -1176,6 +1218,7 @@ export default function Home() {
           onOpenOmamori={openWalkOmamori}
           onOpenKnowledgeShop={() => setKnowledgeShopOpen(true)}
           onEnterKyotoSlope={enterKyotoSandbox}
+          onEnterTeaStreet={enterTeaStreet}
           treasureDate={treasureDate}
           collectedTreasureIds={collectedTreasureIds}
           onCollectTreasure={handleCollectTreasure}
@@ -1265,6 +1308,16 @@ export default function Home() {
       onEquipKeepsake={setEquippedKeepsake}
       onOpenWardrobe={() => setCustomizerOpen(true)}
       onVisitSpot={handleLoveSpotVisit}
+    />}
+
+    {teaStreetOpen && <KanazawaTeaStreetSandbox
+      theme={theme}
+      appearance={appearance}
+      modalOpen={overlayOpen}
+      mobile={mobile}
+      returnMode={teaStreetReturn}
+      previewView={teaStreetPreview}
+      onBack={exitTeaStreet}
     />}
 
     {kyotoSandboxOpen && <KyotoSlopeSandbox

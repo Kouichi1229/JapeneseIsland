@@ -15,6 +15,7 @@ import ComparisonTable from '../../../components/island/ComparisonTable';
 import KanaChart from '../../../components/island/KanaChart';
 import IslandShopModal from '../../../components/island/IslandShopModal';
 import IslandLandscapeView from '../../../components/island/IslandLandscapeView';
+import TeaStreetEntrance from '../../../components/island/TeaStreetEntrance';
 import QuizFlashcard from '../../../components/quiz/QuizFlashcard';
 import GlobalTrial from '../../../components/quiz/GlobalTrial';
 import VerbKarutaGame from '../../../components/games/VerbKarutaGame';
@@ -132,6 +133,7 @@ export default function IslandPage() {
 
     <Link href="/" className="back-link">← {t('返回群島地圖')}</Link>
 
+    {islandId === 'keigo-island' && <TeaStreetEntrance />}
     <header className="island-heading">
       <p className="eyebrow">{island.region.toUpperCase()} ARCHIPELAGO · {island.landmarkName}</p>
       <h1>{island.name}</h1>
