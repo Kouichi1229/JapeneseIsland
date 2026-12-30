@@ -58,6 +58,11 @@
 .site-footer p{margin:4px 0 0;line-height:1.7}
 .site-footer-legal{font-size:.78rem;line-height:1.65;color:#6b6165}
 .site-footer-voices{color:#7a6a55}
+.site-footer-creation{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:6px}
+.site-footer-creation>div{flex:1 1 260px;min-width:0}
+.site-footer-seal{margin:0;display:grid;justify-items:center;gap:3px;flex:none}
+.site-footer-seal figcaption{font-size:.62rem;font-weight:800;letter-spacing:.12em;color:#8b6424}
+html[data-theme="night-sea"] .site-footer-seal figcaption{color:#E2C58F}
 .site-footer-notices{border:1px dashed rgba(145,129,138,.5);border-radius:12px;background:rgba(250,248,212,.42);padding:8px 12px}
 .site-footer-notices summary{cursor:pointer;font-weight:750;color:#3E3639}
 .site-footer-notice-body{display:grid;gap:7px;margin-top:8px}

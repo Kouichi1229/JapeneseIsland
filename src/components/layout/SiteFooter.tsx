@@ -3,6 +3,7 @@
 import { GameIcon } from '../ui/GameIcons';
 import { useI18nOrDefault } from '../../i18n';
 import { SITE_NOTICES } from '../../data/siteNotices';
+import PokapokaSeal from '../ui/PokapokaSeal';
 
 export default function SiteFooter() {
   const { t, locale } = useI18nOrDefault();
@@ -13,8 +14,16 @@ export default function SiteFooter() {
       <div>
         <strong><span className="font-jp">{t('太陽島ポカポカ')} · {t('ポカポカ太陽島')}</span>｜{t('陪你日語旅行成長')}</strong>
         <p>{t('以語意主題群島串連 N5～N1 的日語學習平台。學習進度、金幣、名產收藏與穿搭解鎖皆儲存在你的瀏覽器（localStorage）與 JLI1- 存檔代碼中。')}</p>
-        <p className="site-footer-legal">{notices.copyright}</p>
-        <p className="site-footer-legal site-footer-voices">{notices.voiceCredits}</p>
+        <div className="site-footer-creation">
+          <div>
+            <p className="site-footer-legal">{notices.copyright}</p>
+            <p className="site-footer-legal site-footer-voices">{notices.voiceCredits}</p>
+          </div>
+          <figure className="site-footer-seal">
+            <PokapokaSeal size={112} />
+            {locale === 'en' && <figcaption>Original Creation</figcaption>}
+          </figure>
+        </div>
       </div>
 
       <details className="site-footer-notices">

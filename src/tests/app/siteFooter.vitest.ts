@@ -53,10 +53,22 @@ describe('全站 Footer 正式聲明', () => {
   it('Footer 相關檔案維持 400 行以內', () => {
     for (const path of [
       'src/components/layout/SiteFooter.tsx',
+      'src/components/ui/PokapokaSeal.tsx',
       'src/data/siteNotices.ts',
       'src/tests/app/siteFooter.vitest.ts',
     ]) {
       expect(lineCount(path)).toBeLessThanOrEqual(400);
     }
+  });
+
+  it('原創聲明旁渲染數位印章，英文模式補上 Original Creation 小字', () => {
+    const html = renderToStaticMarkup(React.createElement(SiteFooter));
+    expect(html).toContain('site-footer-creation');
+    expect(html).toContain('site-footer-seal');
+    expect(html).toContain('<canvas');
+    expect(html).not.toContain('Original Creation');
+    const source = readFileSync(join(ROOT, 'src/components/layout/SiteFooter.tsx'), 'utf8');
+    expect(source).toContain("import PokapokaSeal from '../ui/PokapokaSeal'");
+    expect(source).toMatch(/locale === 'en' && <figcaption>Original Creation<\/figcaption>/);
   });
 });
