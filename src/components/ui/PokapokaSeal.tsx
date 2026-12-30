@@ -17,8 +17,8 @@ interface PokapokaSealProps {
 
 export default function PokapokaSeal({
   topText = '太陽島ポカポカ',
-  centerText = '原創認證',
-  bottomText = '2026・12・13',
+  centerText = '原創企劃/個人開發',
+  bottomText = 'EST. 2026.12.13',
   size = 140,
   color = '#c93a3a',
 }: PokapokaSealProps) {
