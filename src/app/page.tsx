@@ -808,6 +808,14 @@ export default function Home() {
     setNpcMessage(`${spot.name}：${spot.description}`);
   }, [visitSpot]);
 
+  /** 戀愛島沒有景點光圈，改由走進五大區塊打卡；只寫入既有 visitedSpotIds 存檔。 */
+  const handleLoveSpotVisit = useCallback((spotId: string) => {
+    const spot = islands.find((island) => island.id === LOVE_ISLAND_ID)?.spots.find((entry) => entry.id === spotId);
+    if (!spot || !visitSpot(spot.id)) return;
+    playSpotCheckIn();
+    setSpotToast(`打卡成功！${spot.name} · 獲得 +10 金幣！`);
+  }, [islands, visitSpot]);
+
   const treasureClaimRef = useRef(new Set<string>());
   const treasureToastTimer = useRef<number | null>(null);
   useEffect(() => () => {
@@ -1256,6 +1264,7 @@ export default function Home() {
       onRecordMistake={(quizId) => markQuiz(quizId, false, LOVE_ISLAND_ID)}
       onEquipKeepsake={setEquippedKeepsake}
       onOpenWardrobe={() => setCustomizerOpen(true)}
+      onVisitSpot={handleLoveSpotVisit}
     />}
 
     {kyotoSandboxOpen && <KyotoSlopeSandbox
@@ -1295,7 +1304,7 @@ export default function Home() {
         <h2 id="stamp-title" className="inline-flex items-center gap-2"><GameIcon name="book" size={20} />{t('日本縣市觀光集章手冊')}</h2>
         <p className="section-hint">{t('在 3D 群島漫遊走近發光景點光圈（或直接點擊景點），即可打卡獲得 +10 金幣與紀念印章！')}</p>
         <div className="stamp-pref-list">
-          {islands.map((island) => (
+          {islands.filter((island) => island.spots.length > 0).map((island) => (
             <div key={island.id} className="stamp-pref-card">
               <div className="stamp-pref-head">
                 <strong><GameIcon name={seasonIcon[island.season]} size={14} /> {island.prefecture} — {island.name}</strong>

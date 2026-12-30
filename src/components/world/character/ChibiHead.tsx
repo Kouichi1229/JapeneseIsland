@@ -28,12 +28,8 @@ export function ChibiHead({
   const mouthStyle = mouthOverride ?? chibiMouthStyleFor(appearance.mouthStyle);
 
   const head = useMemo(() => createChibiHeadMesh(HEAD_RADIUS, skin), [skin]);
-  // 頭型的鼻樑隆起會把 1.018R 的五官層蓋住；沿 +Z 微調讓貼圖穩定浮在臉前。
-  const face = useMemo(() => {
-    const mesh = createChibiFaceOverlay(HEAD_RADIUS);
-    mesh.scale.z = 1.1;
-    return mesh;
-  }, []);
+  // 五官層由頭殼的同一份變形推開固定間距，不需再額外拉長 z（拉長會讓側臉穿出頭殼）。
+  const face = useMemo(() => createChibiFaceOverlay(HEAD_RADIUS), []);
   const hair = useMemo(
     () => createChibiHairGroup(appearance.hairStyle, hairColor, HEAD_RADIUS),
     [appearance.hairStyle, hairColor],
