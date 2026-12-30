@@ -1864,3 +1864,32 @@ html[data-theme="night-sea"] .back-link:hover{border-color:#7dd3fc;color:#BAE6FD
   vertical-align: middle;
   white-space: nowrap;
 }
+
+/* 冒險者護照・旅宿記念の栞 */
+.inn-bookmark-wall{margin-top:30px}
+.inn-bookmark-spot{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:22px;align-items:center;margin-top:16px;padding:18px;border-radius:20px;border:1.5px solid var(--pp-line);background:linear-gradient(135deg,rgba(255,248,232,.96),rgba(250,236,214,.72));box-shadow:var(--pp-shadow-soft)}
+.inn-bookmark-card{position:relative;display:grid;gap:10px;justify-items:center;padding:12px;border-radius:18px;border:0;background:transparent;color:var(--pp-ink);text-align:center}
+button.inn-bookmark-card{cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
+button.inn-bookmark-card:hover{transform:translateY(-4px)}
+button.inn-bookmark-card:focus-visible{outline:2px solid var(--pp-accent);outline-offset:4px}
+.inn-bookmark-card .inn-bookmark-svg{width:100%;max-width:180px;height:auto;filter:drop-shadow(0 12px 18px rgba(122,86,56,.22))}
+.inn-bookmark-spot.is-locked .inn-bookmark-svg{filter:grayscale(1) contrast(.82) opacity(.48) drop-shadow(0 10px 16px rgba(92,61,36,.16))}
+.inn-bookmark-meta{display:grid;gap:3px;max-width:220px}
+.inn-bookmark-meta strong{font-size:.84rem;line-height:1.5}
+.inn-bookmark-meta small{font-size:.68rem;line-height:1.6;color:var(--pp-ink-soft)}
+.inn-bookmark-lock{display:grid;gap:7px;justify-items:center;max-width:260px;margin-top:-6px;padding:12px 14px;border-radius:14px;border:1px dashed var(--pp-line-strong);background:rgba(255,255,255,.58)}
+.inn-bookmark-lock-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(92,61,36,.12);color:#7a5638}
+.inn-bookmark-lock strong{font-size:.82rem;color:#5c3d24}
+.inn-bookmark-lock p{margin:0;font-size:.7rem;line-height:1.7;color:var(--pp-ink-soft)}
+.inn-bookmark-status{display:grid;gap:8px;align-content:center;justify-items:start;padding:6px 4px}
+.inn-bookmark-status b{font-size:1.9rem;line-height:1;font-weight:900;color:#7a5638;letter-spacing:.02em}
+.inn-bookmark-status p{margin:0;max-width:320px;font-size:.76rem;line-height:1.8;color:var(--pp-ink-soft)}
+.inn-bookmark-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;border:1px solid var(--pp-line-strong);background:rgba(255,255,255,.7);font-size:.7rem;font-weight:800;color:var(--pp-ink-soft)}
+.inn-bookmark-pill.is-on{border-color:#b8523a;background:rgba(184,82,58,.1);color:#8a3a24}
+.inn-bookmark-modal{width:min(600px,100%)}
+.inn-bookmark-zoom-sub{margin:0 0 12px;font-size:.8rem;line-height:1.7;color:#6b7d7d}
+.inn-bookmark-zoom-figure{display:grid;place-items:center;padding:16px;border-radius:18px;border:1px solid #e2d4bd;background:radial-gradient(circle at 50% 20%,#fffaf0,#f3e2c4)}
+.inn-bookmark-zoom-figure .inn-bookmark-svg{width:100%;max-width:270px;height:auto;filter:drop-shadow(0 16px 24px rgba(122,86,56,.24))}
+.inn-bookmark-zoom-desc{margin:14px 0 0;font-size:.86rem;line-height:1.9;font-weight:700;color:#5c3d24;text-align:center}
+.inn-bookmark-zoom-note{margin:8px 0 0;font-size:.74rem;line-height:1.7;color:#7a5638;text-align:center}
+@media(max-width:640px){.inn-bookmark-spot{grid-template-columns:1fr;justify-items:center;text-align:center}.inn-bookmark-status{justify-items:center;text-align:center}.inn-bookmark-status p{max-width:none}}

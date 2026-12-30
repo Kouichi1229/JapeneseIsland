@@ -1,14 +1,11 @@
 'use client';
 
 /**
- * 竹富島水牛車造景：木質雙輪車架、頂棚與觀光木牌。
+ * 竹富島水牛車造景：木質雙輪車架與頂棚。
  *
  * 車頭朝 local +z，兩側大木輪各自帶六根輻條；頂棚用兩片斜屋板夾出屋脊，
- * 前方再加一塊寫著「水牛車 のりば」的木牌，補足離島觀光的敘事。
+ * 乘車處木牌已升級為獨立元件 `buffaloCartSign.tsx`。
  */
-
-import { useEffect, useMemo } from 'react';
-import * as THREE from 'three';
 
 const CART_WOOD = '#8a6240';
 const CART_WOOD_DARK = '#6b4a35';
@@ -30,55 +27,6 @@ function CartWheel({ x }: { x: number }) {
     <mesh rotation={[Math.PI / 2, 0, 0]}>
       <cylinderGeometry args={[0.075, 0.075, 0.12, 10]} />
       <meshStandardMaterial color="#5a3a24" roughness={0.9} />
-    </mesh>
-  </group>;
-}
-
-/** 觀光木牌：以 CanvasTexture 畫上木紋與「水牛車 のりば」。 */
-export function BuffaloCartSign({
-  position = [0, 0, 0],
-  rotation = 0,
-  scale = 1,
-}: {
-  position?: [number, number, number];
-  rotation?: number;
-  scale?: number;
-}) {
-  const texture = useMemo(() => {
-    if (typeof document === 'undefined') return null;
-    const canvas = document.createElement('canvas');
-    canvas.width = 256;
-    canvas.height = 128;
-    const context = canvas.getContext('2d');
-    if (context) {
-      context.fillStyle = '#8a6240';
-      context.fillRect(0, 0, 256, 128);
-      context.fillStyle = '#7a5232';
-      for (let line = 12; line < 128; line += 22) context.fillRect(0, line, 256, 3);
-      context.strokeStyle = '#f4ead8';
-      context.lineWidth = 6;
-      context.strokeRect(8, 8, 240, 112);
-      context.fillStyle = '#fdf6e3';
-      context.font = 'bold 40px "Noto Sans JP", sans-serif';
-      context.textAlign = 'center';
-      context.textBaseline = 'middle';
-      context.fillText('水牛車 のりば', 128, 64);
-    }
-    const map = new THREE.CanvasTexture(canvas);
-    map.colorSpace = THREE.SRGBColorSpace;
-    return map;
-  }, []);
-
-  useEffect(() => () => texture?.dispose(), [texture]);
-
-  return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
-    {[-0.3, 0.3].map((x) => <mesh key={`sign-post-${x}`} position={[x, 0.42, 0]} castShadow>
-      <cylinderGeometry args={[0.03, 0.035, 0.84, 6]} />
-      <meshStandardMaterial color={CART_WOOD_DARK} roughness={0.92} />
-    </mesh>)}
-    <mesh position={[0, 0.78, 0.02]} castShadow>
-      <boxGeometry args={[0.8, 0.4, 0.05]} />
-      <meshStandardMaterial map={texture ?? undefined} color={texture ? '#ffffff' : CART_WOOD} roughness={0.85} />
     </mesh>
   </group>;
 }
