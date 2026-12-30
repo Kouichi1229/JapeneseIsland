@@ -6,17 +6,14 @@ import { describe, it } from 'node:test';
 const ROOT = join(__dirname, '../../..');
 const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 
-describe('數位簽名與打卡預覽清理', () => {
-  it('首頁 logo 使用 BrandMark，簽名圖騰隱藏且可 hover／點擊顯現', () => {
+describe('品牌徽章與打卡預覽清理', () => {
+  it('首頁 logo 使用 BrandMark，且沒有 hover／點擊提示或隱藏裝飾圖層', () => {
     const page = read('src/app/page.tsx');
     const mark = read('src/components/layout/BrandMark.tsx');
     const css = read('src/styles/layout.css');
     assert.match(page, /<BrandMark src=\{brandIcon\}/);
-    assert.match(mark, /aria-hidden="true"/);
-    assert.match(mark, /data-revealed/);
-    assert.match(css, /\.passport-brand-mark:hover \.brand-signature/);
-    assert.match(css, /\.passport-brand-mark\[data-revealed="true"\] \.brand-signature/);
-    assert.match(css, /\.brand-signature\{[^}]*opacity:0/);
+    assert.doesNotMatch(mark, /aria-label|title=|data-revealed|brand-signature|useState/);
+    assert.doesNotMatch(css, /\.brand-signature|\.passport-brand-mark:hover/);
   });
 
   it('meta 補上 author／copyright，主要檔案含 2026/12/13 原創聲明', () => {
