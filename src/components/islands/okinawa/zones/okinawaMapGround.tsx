@@ -2,6 +2,7 @@
 
 import { CoastalWalkway } from '../okinawaCoastalPath';
 import { OKINAWA_VISUAL_RADIUS, OKINAWA_WATER_Y } from '../../../../features/okinawa/engine/okinawaWorldLayout';
+import { OKINAWA_GROUND_BASE_Y, OKINAWA_GROUND_PLAZA_Y } from '../../../../features/okinawa/engine/okinawaGroundLayers';
 import type { OkinawaSceneMap } from '../../../../features/okinawa/engine/okinawaSceneMaps';
 import { RESORT_MEADOW_AVOID } from '../../../../features/okinawa/engine/okinawaResortMeadow';
 import { OKINAWA_MATS as M } from './okinawaPalette';
@@ -22,6 +23,8 @@ export function OkinawaMapGround({ map }: { map: OkinawaSceneMap }) {
   </>;
   const { x, z } = map.center;
   const radius = map.radius;
+  // 国際通りの地圖中央就是柏油馬路：不再鋪這塊米白小廣場，避免與路面共面閃爍。
+  const showPlaza = map.id !== 'makishi-dori';
 
   return <group position={[x, 0, z]}>
     <mesh position={[0, OKINAWA_WATER_Y, 0]} rotation={[-Math.PI / 2, 0, 0]} material={M.seaDeep} receiveShadow>
@@ -37,12 +40,12 @@ export function OkinawaMapGround({ map }: { map: OkinawaSceneMap }) {
       <circleGeometry args={[radius - 0.9, 64]} />
     </mesh>
     <GroundBlendBands radiusX={radius - 0.9} fromColor="#a9c47f" toColor="#f4e8c1" innerRatio={0.9} steps={5} y={-0.02} />
-    <mesh position={[0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]} material={M.sandLight} receiveShadow>
+    {showPlaza && <mesh position={[0, OKINAWA_GROUND_BASE_Y + OKINAWA_GROUND_PLAZA_Y, 0]} rotation={[-Math.PI / 2, 0, 0]} material={M.sandLight} receiveShadow>
       <circleGeometry args={[3.0, 40]} />
-    </mesh>
+    </mesh>}
     <mesh position={[0, 0.004, 0]} rotation={[-Math.PI / 2, 0, 0]} material={M.foam}>
       <ringGeometry args={[radius - 0.2, radius + 0.7, 48]} />
     </mesh>
-    <ScatterMeadow seed={Math.round(radius * 31)} count={10} minRadius={radius * 0.55} maxRadius={radius * 0.85} y={0.006} />
+    <ScatterMeadow seed={Math.round(radius * 31)} count={10} minRadius={radius * 0.55} maxRadius={radius * 0.85} y={OKINAWA_GROUND_PLAZA_Y} />
   </group>;
 }
