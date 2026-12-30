@@ -16,8 +16,13 @@ import {
   OKINAWA_BEACH_SURF_INNER,
   OKINAWA_BEACH_SURF_OUTER,
   beachFacing,
+  beachLegacyRadius,
   beachPoint,
 } from '../../../../../../features/okinawa/engine/okinawaCoast';
+import {
+  TAKETOMI_BEACH_BOARDWALK,
+  TAKETOMI_BEACH_PLANTS,
+} from '../../../../../../data/okinawa/boardwalkPlants';
 import { ArcBand, BEACH_PALETTE, BeachParasol, Shell, StarSandCluster, Starfish } from './beachProps';
 import { RopeBoardwalk } from './boardwalk';
 import { PandanusTree } from './coralGarden';
@@ -28,10 +33,8 @@ const SHALLOW_Y = -0.292;
 const SURF_Y = -0.288;
 const FOAM_Y = -0.284;
 
-const SAND_SPAN = OKINAWA_BEACH_SAND_OUTER - OKINAWA_BEACH_SAND_INNER;
-
-/** 舊版砂圈 6.6～10.4m 的比例換算：同一組道具按比例搬到新海岸線。 */
-const shore = (legacy: number) => OKINAWA_BEACH_SAND_INNER + ((legacy - 6.6) / 3.8) * SAND_SPAN;
+/** 舊版砂圈半徑換算成新海岸砂圈（與淨空掃描共用同一份換算）。 */
+const shore = beachLegacyRadius;
 
 const WET_SAND_INNER = shore(9.4);
 const SHALLOW_OUTER = shore(10.3);
@@ -92,15 +95,19 @@ export function TaketomiCoastalBeach() {
       <meshStandardMaterial color={index % 2 ? BEACH_PALETTE.drySand : BEACH_PALETTE.sand} roughness={1} />
     </mesh>)}
 
-    <RopeBoardwalk position={at(0, 8.5, SAND_Y + 0.01)} rotation={beachFacing(0)} length={2.7} width={1.15} />
+    <RopeBoardwalk
+      position={at(TAKETOMI_BEACH_BOARDWALK.angleOffset, TAKETOMI_BEACH_BOARDWALK.legacyRadius, SAND_Y + 0.01)}
+      rotation={beachFacing(TAKETOMI_BEACH_BOARDWALK.angleOffset)}
+      length={TAKETOMI_BEACH_BOARDWALK.length}
+      width={TAKETOMI_BEACH_BOARDWALK.width}
+    />
 
-    <Hibiscus position={at(-0.215, 6.5)} scale={1.0} />
-    <Hibiscus position={at(0.225, 7.5)} scale={0.95} />
-    <Hibiscus position={at(-0.245, 7.85)} scale={0.85} />
-    <PalmTree position={at(0.26, 8.5)} scale={0.95} />
-    <PalmTree position={at(-0.275, 8.15)} scale={0.85} />
-    <PandanusTree position={at(-0.225, 8.95)} rotation={0.6} scale={0.95} />
-    <PandanusTree position={at(0.25, 7.1)} rotation={-0.4} scale={0.8} />
+    {TAKETOMI_BEACH_PLANTS.map((plant) => {
+      const position = at(plant.angleOffset, plant.legacyRadius);
+      if (plant.kind === 'hibiscus') return <Hibiscus key={plant.id} position={position} scale={plant.scale} />;
+      if (plant.kind === 'palm') return <PalmTree key={plant.id} position={position} scale={plant.scale} />;
+      return <PandanusTree key={plant.id} position={position} rotation={plant.rotation ?? 0} scale={plant.scale} />;
+    })}
 
     {STAR_SAND.map(([offset, legacy, spread, seed]) => <StarSandCluster key={`beach-star-sand-${seed}`} position={at(offset, legacy, SAND_Y + 0.006)} radius={spread} count={12} seed={seed} />)}
     <Starfish position={at(-0.13, 9.25, SAND_Y + 0.014)} rotation={0.6} scale={1} />

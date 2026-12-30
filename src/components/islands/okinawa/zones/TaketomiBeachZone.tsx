@@ -7,6 +7,10 @@ import { RopeBoardwalk } from '../../../world/scenes/okinawa/landmarks/taketomi/
 import { BuffaloCart, BuffaloCartSign } from '../../../world/scenes/okinawa/landmarks/taketomi/buffaloCart';
 import { CoralStoneWall, PandanusTree } from '../../../world/scenes/okinawa/landmarks/taketomi/coralGarden';
 import { TAKETOMI_PROPS } from '../../../../data/okinawa/worldProps';
+import {
+  TAKETOMI_ISLET_BOARDWALK,
+  TAKETOMI_ISLET_PLANTS,
+} from '../../../../data/okinawa/boardwalkPlants';
 import { TAKETOMI_BEACH_STONE_BENCHES } from '../../../../data/okinawa/stoneBenches';
 import {
   OKINAWA_TAKETOMI_BRIDGE,
@@ -90,7 +94,12 @@ function StarSandIslet() {
       <ringGeometry args={[islet.radius - 0.1, islet.radius + 0.9, 36]} />
     </mesh>
 
-    <RopeBoardwalk position={[0, 0.02, -islet.radius + 3.2]} rotation={Math.PI} length={3.4} width={1.2} />
+    <RopeBoardwalk
+      position={[TAKETOMI_ISLET_BOARDWALK.x, 0.02, TAKETOMI_ISLET_BOARDWALK.z]}
+      rotation={TAKETOMI_ISLET_BOARDWALK.rotation}
+      length={TAKETOMI_ISLET_BOARDWALK.length}
+      width={TAKETOMI_ISLET_BOARDWALK.width}
+    />
 
     {props.coralWalls.map(({ x, z, rotation }, index) => <CoralStoneWall
       key={`islet-coral-${index}`}
@@ -119,8 +128,13 @@ function StarSandIslet() {
     <BeachParasol position={[-2.6, 0.02, -2.4]} rotation={0.5} scale={0.9} />
 
     {props.palms.map(({ x, z }) => <PalmTree key={`islet-palm-${x}`} position={[x - islet.x, 0.02, z - islet.z]} scale={0.95} />)}
-    <PandanusTree position={[2.4, 0.02, 1.6]} rotation={0.7} scale={0.85} />
-    <Hibiscus position={[-0.8, 0.02, -3.2]} scale={0.9} />
+    {TAKETOMI_ISLET_PLANTS.map((plant) => (
+      plant.kind === 'pandanus'
+        ? <PandanusTree key={plant.id} position={[plant.x, 0.02, plant.z]} rotation={plant.rotation ?? 0} scale={plant.scale} />
+        : plant.kind === 'palm'
+          ? <PalmTree key={plant.id} position={[plant.x, 0.02, plant.z]} scale={plant.scale} />
+          : <Hibiscus key={plant.id} position={[plant.x, 0.02, plant.z]} scale={plant.scale} />
+    ))}
   </group>;
 }
 

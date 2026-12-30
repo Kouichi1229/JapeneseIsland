@@ -19,12 +19,11 @@ import {
 } from '../../../data/okinawa/senagaPlazaDecor';
 import { SENAGA_PLAZA_OBSTACLE_BOXES } from '../../../data/okinawa/senagaPlaza';
 import { SENAGA_TERRACE_GARDENS } from '../../../data/okinawa/senagaFacade';
-import { SENAGA_COAST_BOARDWALK_WIDTH } from '../../../data/okinawa/senagaPlazaAvenue';
 import type { OkinawaObstacleBox } from '../../../data/okinawa/worldProps';
 import type { MeadowAvoidCircle } from './okinawaGroundBlend';
 import { meadowScatterPositions } from './okinawaGroundBlend';
 import { RESORT_MEADOW_AVOID } from './okinawaResortMeadow';
-import { SENAGA_COAST_BOARDWALK_SAMPLES } from './okinawaSenagaBoardwalk';
+import { findBoardwalkPlantHits } from './okinawaBoardwalkClearance';
 
 /** 棕櫚樹幹與紅花灌木的實際佔地半徑（公尺）。 */
 export const SENAGA_PALM_FOOTPRINT = 0.22;
@@ -129,21 +128,19 @@ export function findSenagaPlantStructureHits(
   return hits;
 }
 
-/** 木道板面、板縫與欄杆內側（含植物半徑）長出來的植物；必須為空。 */
+/**
+ * 木道板面、板縫與欄杆內側（含植物半徑）長出來的植物；必須為空。
+ *
+ * 判斷交給 `okinawaBoardwalkClearance`：中心線距離必須大於
+ * 「板面半寬＋兩側 0.5m 緩衝帶＋植物自身半徑」，比舊版只看板面半徑更嚴。
+ */
 export function findSenagaBoardwalkPlantHits(
   plants: readonly SenagaPlant[] = SENAGA_PLANTS,
 ): SenagaPlantHit[] {
-  const corridor = SENAGA_COAST_BOARDWALK_WIDTH / 2;
-  const hits: SenagaPlantHit[] = [];
-  for (const plant of plants) {
-    const nearest = SENAGA_COAST_BOARDWALK_SAMPLES.reduce((best, sample) => (
-      Math.min(best, Math.hypot(plant.x - sample.x, plant.z - sample.z))
-    ), Number.POSITIVE_INFINITY);
-    if (nearest <= corridor + plant.radius) {
-      hits.push({ plantId: plant.id, hitId: 'senaga-coast-boardwalk' });
-    }
-  }
-  return hits;
+  const hits = findBoardwalkPlantHits(
+    plants.map((plant) => ({ id: plant.id, kind: 'palm' as const, x: plant.x, z: plant.z, radius: plant.radius })),
+  );
+  return hits.map((hit) => ({ plantId: hit.plantId, hitId: hit.corridorId }));
 }
 
 export interface SenagaPlantClearanceReport {
