@@ -93,7 +93,7 @@ export interface SenagaFacadeBand {
 
 /** 每層側牆與海側背牆的愛琴海藍腰線裝飾條。 */
 export const SENAGA_FACADE_BANDS: readonly SenagaFacadeBand[] = ([1, 2, 3] as const).flatMap<SenagaFacadeBand>((level) => {
-  const y = senagaLevelY(level) * 0.62;
+  const y = senagaLevelY(level) - 0.06;
   return ([-1, 1] as const).map((side) => ({
     id: `facade-band-level${level}-${side < 0 ? 'west' : 'east'}`,
     x: side < 0 ? WEST_FACE_X : EAST_FACE_X,
@@ -106,7 +106,7 @@ export const SENAGA_FACADE_BANDS: readonly SenagaFacadeBand[] = ([1, 2, 3] as co
   {
     id: 'facade-band-sea',
     x: SENAGA_CLUSTER.centerX,
-    y: SENAGA_DECK.y * 0.62,
+    y: SENAGA_DECK.y - 0.06,
     z: SEA_FACE_Z,
     length: SENAGA_DECK.halfWidth * 2,
     yaw: SENAGA_FACADE_YAW.sea,

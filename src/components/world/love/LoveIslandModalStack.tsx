@@ -10,6 +10,7 @@ import type { LoveGift } from '../../../data/love/gifts';
 import type { LoveIslandStore } from '../../../features/love/hooks/useLoveIslandState';
 import type { LoveEmaStore } from '../../../features/love/hooks/useLoveEmaWishes';
 import type { LoveNameSuffix, LoveNpcId, LovePlayerProfile } from '../../../features/love/types';
+import type { LoveOpenerSituation } from '../../../data/love/dailyOpeners';
 import LoveNpcDialog from './LoveNpcDialog';
 import LoveNpcRadar from './LoveNpcRadar';
 import LoveOmikujiModal from './LoveOmikujiModal';
@@ -24,6 +25,7 @@ type LoveIslandModalStackProps = {
   profile: LovePlayerProfile | null;
   profileModalOpen: boolean;
   selectedNpc: LoveNpcSpec | null;
+  openerSituation: LoveOpenerSituation;
   radarOpen: boolean;
   omikujiOpen: boolean;
   emaOpen: boolean;
@@ -48,7 +50,7 @@ type LoveIslandModalStackProps = {
 };
 
 export default function LoveIslandModalStack({
-  night, love, gifts, profile, profileModalOpen, selectedNpc, radarOpen, omikujiOpen, emaOpen, ema,
+  night, love, gifts, profile, profileModalOpen, selectedNpc, openerSituation, radarOpen, omikujiOpen, emaOpen, ema,
   bottleIndex, playerPosition,
   onCloseDialog, onMistake, onCelebrate, onOpenWardrobe, onStartLive, liveUnlocked, onTeleport,
   onCloseRadar, onCloseOmikuji, onCloseEma, onSaveProfile, onCloseProfile, onCloseBottle, onCollectBottle,
@@ -61,6 +63,7 @@ export default function LoveIslandModalStack({
       love={love}
       gifts={gifts}
       playerProfile={profile}
+      openerSituation={openerSituation}
       onClose={onCloseDialog}
       onMistake={onMistake}
       onCelebrate={onCelebrate}

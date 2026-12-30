@@ -118,6 +118,8 @@ export function resolveLovePlayerText(
   text: string,
   profile: LovePlayerProfile | null | undefined,
 ): string {
+  // 存檔／劇本資料缺欄位時可能傳入 undefined；回空字串，避免整個島被錯誤邊界接管。
+  if (typeof text !== 'string') return '';
   if (!text.includes('{playerName}')) return text;
   return text.replace(/\{playerName\}/g, formatLovePlayerName(profile));
 }

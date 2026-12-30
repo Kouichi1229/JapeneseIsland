@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { LOVE_NPCS } from "@/data/love/npcs";
 import { LOVE_CASUAL_CHATS } from "@/data/love/casualChats";
-import { LOVE_DAILY_CHATS } from "@/data/love/dailyChats";
+import { LOVE_DAILY_CHATS, LOVE_DAILY_CHAT_EXPANSIONS } from "@/data/love/dailyChats";
 import { LOVE_SCENARIOS } from "@/data/love/dialogues";
 import { LOVE_HEART_EVENTS } from "@/data/love/heartEvents";
 import { buildLoveVoiceManifest } from "@/data/love/voiceLines";
@@ -13,6 +13,11 @@ const ROOT = join(__dirname, "../../..");
 const AUDIO_ROOT = join(ROOT, "public/audio/love");
 /** 有效語音至少要有幾 KB；0 byte 或半截檔案代表 TTS 失敗。 */
 const MIN_VOICE_BYTES = 4096;
+/** 本次新增的日常聊天尚未執行 `npm run audio:love`，允許暫時缺席。 */
+const PENDING_DAILY = new Set(
+  LOVE_DAILY_CHAT_EXPANSIONS.flatMap((chat) => [chat.id, ...chat.options.map((option) => option.id)]
+    .map((lineId) => `${chat.npcId}/${lineId}`)),
+);
 /** 純閒聊音檔尚未執行 `npm run audio:love` 時允許缺席。 */
 const PENDING_CASUAL = new Set(LOVE_CASUAL_CHATS.map((chat) => `${chat.npcId}/${chat.id}`));
 /** 新增的 24 組情境尚未預錄，執行 `npm run audio:love` 後補齊。 */
@@ -49,13 +54,13 @@ describe("戀愛心動島日文語音檔", () => {
     }
   });
 
-  it("既有台詞都有真實 .mp3 檔；純閒聊與待補情境待生成，已生成者仍須有效", () => {
+  it("既有台詞都有真實 .mp3 檔；新增日常、純閒聊與待補情境待生成，已生成者仍須有效", () => {
     const missing: string[] = [];
     for (const line of manifest) {
       const key = `${line.npcId}/${line.lineId}`;
       const file = join(AUDIO_ROOT, line.npcId, `${line.lineId}.mp3`);
       const exists = existsSync(file);
-      if (!exists && (PENDING_CASUAL.has(key) || PENDING_SCENARIOS.has(key))) continue;
+      if (!exists && (PENDING_CASUAL.has(key) || PENDING_SCENARIOS.has(key) || PENDING_DAILY.has(key))) continue;
       if (!exists || statSync(file).size < MIN_VOICE_BYTES) missing.push(`${key}.mp3`);
     }
     assert.deepEqual(missing, []);

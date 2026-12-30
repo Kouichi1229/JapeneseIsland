@@ -3,6 +3,7 @@
  * 型別與全島彙整見 `../dailyChats.ts`。
  */
 import type { LoveDailyChat } from '../dailyChats';
+import { REINA_DAILY_CHATS_EXPANSION } from './reinaExpansion';
 
 export const REINA_DAILY_CHATS: LoveDailyChat[] = [
   {
@@ -200,4 +201,5 @@ export const REINA_DAILY_CHATS: LoveDailyChat[] = [
       { id: 'reina-daily-l5-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '灯りは、早く消したほうが節約になりますよ。', labelZh: '燈早點關比較省電。', labelEn: 'Turning the lights off early saves power.', replyJa: '……そうね。じゃあ、消すわ。', replyZh: '……是啊。那就關掉吧。', replyEn: '...Right. I will turn them off.', tsukkomiZh: 'レイナはステージの灯りを、ひとつずつ消していった。', tsukkomiEn: 'Reina turned off the stage lights one by one.' },
     ],
   },
+  ...REINA_DAILY_CHATS_EXPANSION,
 ];

@@ -43,6 +43,10 @@ describe('戀愛心動島主人翁名片', () => {
     assert.equal(resolveLovePlayerText('{playerName}、{playerName}！', profile), 'コウイチくん、コウイチくん！');
   });
 
+  it('缺欄位的台詞回空字串，不會讓重置後的對話頁整頁崩潰', () => {
+    assert.equal(resolveLovePlayerText(undefined as unknown as string, null), '');
+  });
+
   it('沒有名片時使用安全預設稱呼', () => {
     assert.equal(formatLovePlayerName(null), '旅人さん');
   });

@@ -16,6 +16,8 @@ import { loveReactionEmotion } from '../../../features/love/selectors/loveEmotio
 import type { LoveIslandStore } from '../../../features/love/hooks/useLoveIslandState';
 import type { LovePlayerProfile } from '../../../features/love/types';
 import type { LoveSpokenLine } from '../../../features/love/selectors/loveReplayVoice';
+import { pickLoveDailyOpener } from '../../../features/love/selectors/loveDailyOpeners';
+import { LOVE_OPENER_LABEL_KEYS, type LoveOpenerSituation } from '../../../data/love/dailyOpeners';
 import { useI18n } from '../../../i18n';
 import LoveCasualChatPanel from './LoveCasualChatPanel';
 
@@ -23,6 +25,8 @@ type LoveDailyChatPanelProps = {
   npc: LoveNpcSpec;
   love: LoveIslandStore;
   playerProfile?: LovePlayerProfile | null;
+  /** 本場登島的開場白情境（久未回來／隔天／早上／晚上）。 */
+  openerSituation?: LoveOpenerSituation;
   /** 同一場對話剛發生的學習事件：交給純閒聊模式挑情境句。 */
   situationHint?: 'grammar' | 'mistake' | null;
   night?: boolean;
@@ -39,7 +43,7 @@ type LoveDailyChatPanelProps = {
  * 今日 3 次用完後不再鎖死對話框，改由 `LoveCasualChatPanel` 接手無限純閒聊。
  */
 export default function LoveDailyChatPanel({
-  npc, love, playerProfile = null, situationHint = null, night = false,
+  npc, love, playerProfile = null, openerSituation = 'morning', situationHint = null, night = false,
   onLineShown, onCasualLineShown, onReplayVoice,
 }: LoveDailyChatPanelProps) {
   const { t, locale } = useI18n();
@@ -55,6 +59,11 @@ export default function LoveDailyChatPanel({
   /** 追蹤今日次數的變化，才知道是不是從「純閒聊」被除錯工具補回 3/3。 */
   const previousRemainingRef = useRef(remaining);
   const playerText = (text: string) => resolveLovePlayerText(text, playerProfile);
+  const opener = useMemo(
+    () => pickLoveDailyOpener(npc.id, openerSituation),
+    [npc.id, openerSituation],
+  );
+  const openerLabel = t(LOVE_OPENER_LABEL_KEYS[openerSituation]);
   const emotion = loveReactionEmotion(chosen?.delta ?? 0, chosen?.emotion ?? chat?.emotion ?? 'normal');
   const portraitSrc = `/images/love/${npc.id}_${emotion}.png`;
 
@@ -168,6 +177,11 @@ export default function LoveDailyChatPanel({
         />
       </div>
       <div className="love-daily-script">
+        {opener && <div className="love-daily-opener">
+          <span className="love-daily-opener-badge">{t('開場白')}・{openerLabel}</span>
+          <p className="love-daily-opener-ja" lang="ja">{playerText(opener.lineJa)}</p>
+          <p className="love-intro-translation">{playerText(locale === 'en' ? opener.lineEn : opener.lineZh)}</p>
+        </div>}
         <p className="love-dialog-line" lang="ja">{playerText(chat.lineJa)}</p>
         <p className="love-intro-translation">{playerText(locale === 'en' ? chat.lineEn : chat.lineZh)}</p>
 

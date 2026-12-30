@@ -26,7 +26,7 @@ function TerracePlatform({ level }: { level: 1 | 2 | 3 }) {
       <boxGeometry args={[width, height, SENAGA_CLUSTER.platformDepth]} />
     </mesh>
     {/* 露台前緣的藍色腰線與窗框 */}
-    <mesh position={[SENAGA_CLUSTER.centerX, height - 0.12, frontZ + 0.012]} material={M.aegean}>
+    <mesh position={[SENAGA_CLUSTER.centerX, height - 0.06, frontZ + 0.012]} material={M.aegean}>
       <boxGeometry args={[width + 0.04, 0.16, 0.04]} />
     </mesh>
     {height >= 2 && windows.map((offset) => <group key={`terrace-window-${level}-${offset}`} position={[SENAGA_CLUSTER.centerX + offset, height - 1.05, frontZ + 0.02]}>
@@ -66,10 +66,6 @@ function TerraceStairs({ flight }: { flight: number }) {
         <boxGeometry args={[SENAGA_CLUSTER.halfWidth * 2 - 0.3, top, STEP_DEPTH + 0.005]} />
       </mesh>;
     })}
-    {/* 階梯兩側的藍白扶手 */}
-    {[-1, 1].map((side) => <mesh key={`stair-rail-${flight}-${side}`} position={[SENAGA_CLUSTER.centerX + side * (SENAGA_CLUSTER.halfWidth - 0.16), senagaLevelY((flight + 1) as 1 | 2 | 3) / 2 + 0.5, SENAGA_CLUSTER.frontZ - flight * PERIOD - SENAGA_CLUSTER.stairRun / 2]} rotation={[-Math.atan2(SENAGA_CLUSTER.levelRise, SENAGA_CLUSTER.stairRun), 0, 0]} material={M.aegean}>
-      <boxGeometry args={[0.08, 0.08, SENAGA_CLUSTER.stairRun + 0.2]} />
-    </mesh>)}
   </group>;
 }
 
@@ -78,7 +74,7 @@ function Parasol({ x, z, y }: { x: number; z: number; y: number }) {
   return <group position={[x, y, z]}>
     <mesh position={[0, 1.05, 0]} material={M.woodLight} castShadow><cylinderGeometry args={[0.04, 0.05, 2.1, 6]} /></mesh>
     <mesh position={[0, 2.02, 0]} material={M.white} castShadow><coneGeometry args={[1.05, 0.42, 12]} /></mesh>
-    <mesh position={[0, 2.0, 0]} material={M.aegean}><torusGeometry args={[0.86, 0.035, 5, 16]} /></mesh>
+    <mesh position={[0, 2.0, 0]} material={M.white}><torusGeometry args={[0.86, 0.035, 5, 16]} /></mesh>
   </group>;
 }
 

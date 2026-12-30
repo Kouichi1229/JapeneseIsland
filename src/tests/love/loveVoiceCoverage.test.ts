@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { LOVE_NPCS } from '@/data/love/npcs';
 import { LOVE_CASUAL_CHATS } from '@/data/love/casualChats';
 import { LOVE_SCENARIOS } from '@/data/love/dialogues';
-import { LOVE_DAILY_CHATS } from '@/data/love/dailyChats';
+import { LOVE_DAILY_CHATS, LOVE_DAILY_CHAT_EXPANSIONS } from '@/data/love/dailyChats';
 import { LOVE_HEART_EVENTS } from '@/data/love/heartEvents';
 import { loveFirstMeetingFor } from '@/data/love/firstMeetings';
 import { LOVE_BUBBLE_GREETINGS, LOVE_NPC_BUBBLE_QUOTES } from '@/data/love/loveNpcQuotes';
@@ -47,6 +47,12 @@ function expectedLineIds(): string[] {
   }
   return ids;
 }
+
+/** 本次新增的日常聊天需執行 `npm run audio:love` 生成，允許暫時缺席。 */
+const DAILY_EXPANSION_VOICE_KEYS = new Set(
+  LOVE_DAILY_CHAT_EXPANSIONS.flatMap((chat) => [chat.id, ...chat.options.map((option) => option.id)]
+    .map((lineId) => `${chat.npcId}/${lineId}`)),
+);
 
 /** 純閒聊音檔需在本機執行 `npm run audio:love` 才會生成，允許暫時缺席。 */
 const CASUAL_VOICE_KEYS = new Set(LOVE_CASUAL_CHATS.map((chat) => `${chat.npcId}/${chat.id}`));
@@ -90,11 +96,11 @@ describe('戀愛心動島語音清單 100% 覆蓋', () => {
     }
   });
 
-  it('既有播放鍵都有實際 MP3；純閒聊與待補情境待 audio:love 生成，已生成者亦須存在', () => {
+  it('既有播放鍵都有實際 MP3；新增日常、純閒聊與待補情境待 audio:love 生成，已生成者亦須存在', () => {
     for (const line of buildLoveVoiceManifest()) {
       const key = `${line.npcId}/${line.lineId}`;
       const path = join(ROOT, `public${loveVoiceLinePath(line.npcId, line.lineId)}`);
-      if (!existsSync(path) && (CASUAL_VOICE_KEYS.has(key) || PENDING_SCENARIO_VOICE_KEYS.has(key))) continue;
+      if (!existsSync(path) && (CASUAL_VOICE_KEYS.has(key) || PENDING_SCENARIO_VOICE_KEYS.has(key) || DAILY_EXPANSION_VOICE_KEYS.has(key))) continue;
       assert.ok(existsSync(path), `${key} 缺少 MP3`);
     }
   });

@@ -1318,6 +1318,19 @@
 }
 .love-daily-portrait .love-portrait-img { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; }
 .love-daily-script { display: grid; gap: 9px; min-width: 0; }
+.love-daily-opener {
+  display: grid;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  border-left: 3px solid #d9809a;
+  background: rgba(255, 227, 236, .55);
+}
+.love-daily-opener-badge { font-size: 10px; font-weight: 800; letter-spacing: .04em; color: #a33f5c; }
+.love-daily-opener-ja { margin: 0; font-size: 13px; line-height: 1.65; color: #5d3944; }
+.love-dialog.is-night .love-daily-opener { background: rgba(109, 91, 208, .22); border-left-color: #ff9fc0; }
+.love-dialog.is-night .love-daily-opener-badge { color: #ffc4d8; }
+.love-dialog.is-night .love-daily-opener-ja { color: #ffe9f0; }
 .love-daily-tsukkomi {
   margin: 0;
   padding: 7px 10px;

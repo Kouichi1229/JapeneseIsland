@@ -3,6 +3,7 @@
  * 型別與全島彙整見 `../dailyChats.ts`。
  */
 import type { LoveDailyChat } from '../dailyChats';
+import { MOMO_DAILY_CHATS_EXPANSION } from './momoExpansion';
 
 export const MOMO_DAILY_CHATS: LoveDailyChat[] = [
   {
@@ -200,4 +201,5 @@ export const MOMO_DAILY_CHATS: LoveDailyChat[] = [
       { id: 'momo-daily-l5-3-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '案内の仕事は、ちゃんと続けてくださいね。', labelZh: '導覽的工作要好好繼續喔。', labelEn: 'Please keep doing the guiding job properly.', replyJa: '……うん。ちゃんと続けるよ。', replyZh: '……嗯。我會好好繼續。', replyEn: '...Yeah. I will keep at it.', tsukkomiZh: 'モモは案内の旗を立て直し、背筋を伸ばした。', tsukkomiEn: 'Momo straightened her guide flag and stood up tall.' },
     ],
   },
+  ...MOMO_DAILY_CHATS_EXPANSION,
 ];
