@@ -25,7 +25,7 @@ type LoveDailyChatPanelProps = {
   npc: LoveNpcSpec;
   love: LoveIslandStore;
   playerProfile?: LovePlayerProfile | null;
-  /** 本場登島的開場白情境（久未回來／隔天／早上／晚上）。 */
+  /** 本場登島的開場白情境（久未回來／隔天／早上／白天／晚上／深夜）。 */
   openerSituation?: LoveOpenerSituation;
   /** 同一場對話剛發生的學習事件：交給純閒聊模式挑情境句。 */
   situationHint?: 'grammar' | 'mistake' | null;
@@ -63,7 +63,7 @@ export default function LoveDailyChatPanel({
     () => pickLoveDailyOpener(npc.id, openerSituation),
     [npc.id, openerSituation],
   );
-  const openerLabel = t(LOVE_OPENER_LABEL_KEYS[openerSituation]);
+  const openerLabel = t(LOVE_OPENER_LABEL_KEYS[opener?.situation ?? openerSituation]);
   const emotion = loveReactionEmotion(chosen?.delta ?? 0, chosen?.emotion ?? chat?.emotion ?? 'normal');
   const portraitSrc = `/images/love/${npc.id}_${emotion}.png`;
 

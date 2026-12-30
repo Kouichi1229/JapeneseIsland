@@ -15,8 +15,12 @@ import {
   writeLoveState,
   type LoveStorageLike,
 } from '@/features/love/persistence/loveStorage';
-import { LOVE_DAILY_OPENERS } from '@/data/love/dailyOpeners';
-import { loveOpenerSituationFor, pickLoveDailyOpener } from '@/features/love/selectors/loveDailyOpeners';
+import { LOVE_DAILY_OPENERS, LOVE_OPENER_GROUPS, type LoveOpenerSituation } from '@/data/love/dailyOpeners';
+import {
+  loveOpenerSituationFor,
+  loveOpenerSituationForNpc,
+  pickLoveDailyOpener,
+} from '@/features/love/selectors/loveDailyOpeners';
 
 const TODAY = '2026-05-20';
 
@@ -136,7 +140,11 @@ describe('日常聊天不重複輪播', () => {
 
 
 describe('情境開場白與文字欄位完整性', () => {
-  it('六位角色各 8 句開場白，早上／晚上／隔天／久未各 2 句且三語齊全', () => {
+  it('六位角色各 8 句開場白，白天組早上／白天、晚上組晚上／深夜各 2 句，隔天／久未各 2 句', () => {
+    const expected: Record<string, Record<string, number>> = {
+      daytime: { morning: 2, daytime: 2, 'next-day': 2, 'long-absence': 2 },
+      night: { evening: 2, 'late-night': 2, 'next-day': 2, 'long-absence': 2 },
+    };
     for (const npcId of LOVE_NPC_IDS) {
       const openers = LOVE_DAILY_OPENERS[npcId];
       assert.equal(openers.length, 8, `${npcId} 開場白不是 8 句`);
@@ -145,10 +153,33 @@ describe('情境開場白與文字欄位完整性', () => {
         counts[opener.situation] = (counts[opener.situation] ?? 0) + 1;
         assert.ok(opener.lineJa && opener.lineZh && opener.lineEn, `${opener.id} 三語不齊`);
       }
-      assert.deepEqual(counts, { morning: 2, evening: 2, 'next-day': 2, 'long-absence': 2 });
-      for (const situation of ['morning', 'evening', 'next-day', 'long-absence'] as const) {
-        const picked = pickLoveDailyOpener(npcId, situation, () => 0);
+      assert.deepEqual(counts, expected[LOVE_OPENER_GROUPS[npcId]], `${npcId} 時段組句數不符`);
+      for (const situation of Object.keys(expected[LOVE_OPENER_GROUPS[npcId]])) {
+        const picked = pickLoveDailyOpener(npcId, situation as LoveOpenerSituation, () => 0);
         assert.equal(picked?.situation, situation);
+      }
+    }
+  });
+
+  it('白天組不會抽到晚上／深夜句，晚上組不會抽到早上／白天句', () => {
+    for (const npcId of LOVE_NPC_IDS) {
+      const group = LOVE_OPENER_GROUPS[npcId];
+      const requests = group === 'daytime'
+        ? ['evening', 'late-night'] as const
+        : ['morning', 'daytime'] as const;
+      for (const requested of requests) {
+        const resolved = loveOpenerSituationForNpc(npcId, requested);
+        const picked = pickLoveDailyOpener(npcId, requested, () => 0);
+        assert.equal(picked?.situation, resolved);
+        if (group === 'daytime') {
+          assert.notEqual(picked?.situation, 'evening');
+          assert.notEqual(picked?.situation, 'late-night');
+          assert.doesNotMatch(picked?.lineJa ?? '', /こんばんは|おやすみ/);
+        } else {
+          assert.notEqual(picked?.situation, 'morning');
+          assert.notEqual(picked?.situation, 'daytime');
+          assert.doesNotMatch(picked?.lineJa ?? '', /おはよう|こんにちは/);
+        }
       }
     }
   });
@@ -172,7 +203,9 @@ describe('情境開場白與文字欄位完整性', () => {
     assert.equal(loveOpenerSituationFor({ today: '2026-06-10', hour: 9, lastVisitDate: '2026-06-09' }), 'next-day');
     assert.equal(loveOpenerSituationFor({ today: '2026-06-10', hour: 9, lastVisitDate: '2026-06-07' }), 'long-absence');
     assert.equal(loveOpenerSituationFor({ today: '2026-06-10', hour: 9, lastVisitDate: '2026-06-10' }), 'morning');
+    assert.equal(loveOpenerSituationFor({ today: '2026-06-10', hour: 14, lastVisitDate: '2026-06-10' }), 'daytime');
     assert.equal(loveOpenerSituationFor({ today: '2026-06-10', hour: 21, lastVisitDate: '2026-06-10' }), 'evening');
+    assert.equal(loveOpenerSituationFor({ today: '2026-06-10', hour: 2, lastVisitDate: '2026-06-10' }), 'late-night');
     assert.equal(loveOpenerSituationFor({ today: '2026-06-10', hour: 9, lastVisitDate: null }), 'morning');
   });
 });
