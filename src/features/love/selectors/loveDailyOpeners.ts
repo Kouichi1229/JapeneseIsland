@@ -2,10 +2,12 @@
  * 情境開場白的判斷與抽句（純函式）。
  *
  * `lastVisitDate` 取自既有 `jli-love-island` 存檔，不新增任何 LocalStorage key。
- * 情境優先序：久未回來（3 天以上）→ 隔天回來 → 晚上／早上。
+ * 情境優先序：久未回來（3 天以上）→ 隔天回來 → 深夜／晚上／白天／早上。
+ * 抽句前再依角色的時段組收斂：白天組不會拿到晚上或深夜句，晚上組不會拿到早上或白天句。
  */
 import {
   LOVE_DAILY_OPENERS,
+  LOVE_OPENER_GROUPS,
   type LoveDailyOpener,
   type LoveOpenerSituation,
 } from '../../../data/love/dailyOpeners';
@@ -37,7 +39,22 @@ export function loveOpenerSituationFor({
     if (gap >= 3) return 'long-absence';
     if (gap === 1) return 'next-day';
   }
-  return hour >= 17 || hour < 5 ? 'evening' : 'morning';
+  if (hour >= 23 || hour < 5) return 'late-night';
+  if (hour >= 17) return 'evening';
+  if (hour >= 11) return 'daytime';
+  return 'morning';
+}
+
+/** 依角色時段組收斂情境，避免白天組講晚安、晚上組講早安。 */
+export function loveOpenerSituationForNpc(
+  npcId: LoveNpcId,
+  situation: LoveOpenerSituation,
+): LoveOpenerSituation {
+  if (situation === 'next-day' || situation === 'long-absence') return situation;
+  if (LOVE_OPENER_GROUPS[npcId] === 'daytime') {
+    return situation === 'morning' ? 'morning' : 'daytime';
+  }
+  return situation === 'late-night' ? 'late-night' : 'evening';
 }
 
 /** 從該角色、該情境的兩句開場白中抽一句；沒有資料時回傳 null。 */
@@ -46,7 +63,8 @@ export function pickLoveDailyOpener(
   situation: LoveOpenerSituation,
   random: () => number = Math.random,
 ): LoveDailyOpener | null {
-  const pool = LOVE_DAILY_OPENERS[npcId].filter((opener) => opener.situation === situation);
+  const resolved = loveOpenerSituationForNpc(npcId, situation);
+  const pool = LOVE_DAILY_OPENERS[npcId].filter((opener) => opener.situation === resolved);
   if (pool.length === 0) return null;
   return pool[Math.floor(random() * pool.length)] ?? pool[0];
 }

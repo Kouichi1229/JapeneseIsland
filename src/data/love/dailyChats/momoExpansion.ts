@@ -281,15 +281,15 @@ export const MOMO_DAILY_CHATS_EXPANSION: LoveDailyChat[] = [
   },
   {
     id: 'momo-daily-l4-9', npcId: 'momo', level: 4,
-    topicZh: '紅橋夜燈下的手', topicEn: 'Hands under the bridge lights',
-    lineJa: '夜の紅い橋、ライトがきれい……ねえ{playerName}、暗くて転びそうだから、手、いい？',
-    lineZh: '夜晚的紅橋，燈光好漂亮……欸 {playerName}，太暗了怕跌倒，可以牽手嗎？',
-    lineEn: 'The red bridge lights are so pretty at night... Hey {playerName}, it is dark and I might trip — can I hold your hand?',
+    topicZh: '紅橋陽光下的手', topicEn: 'Hands on the sunny bridge',
+    lineJa: '昼の紅い橋、風が気持ちいい……ねえ{playerName}、橋の真ん中は少し怖いから、手、いい？',
+    lineZh: '白天的紅橋，風好舒服……欸 {playerName}，橋中央有點可怕，可以牽手嗎？',
+    lineEn: 'The breeze on the red bridge feels so nice in the daytime... Hey {playerName}, the middle of the bridge is a little scary — can I hold your hand?',
     emotion: 'blush',
     options: [
       { id: 'momo-daily-l4-9-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'もちろん。橋を渡り終わっても、離しませんよ。', labelZh: '當然。就算走完橋，我也不會放開喔。', labelEn: 'Of course. And I will not let go even after the bridge.', replyJa: '……っ！　じゃあ、ゆっくり歩こ？　ずっとこのままでいたいな。', replyZh: '……！那慢慢走好嗎？想一直這樣下去。', replyEn: '...! Then let us walk slowly. I want to stay like this forever.' },
       { id: 'momo-daily-l4-9-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'はい、気をつけて歩きましょう。', labelZh: '好，小心走吧。', labelEn: 'Okay, let us walk carefully.', replyJa: 'うん。……えへへ、手、あったかいね。', replyZh: '嗯。……嘿嘿，你的手好溫暖。', replyEn: 'Okay. ...Hehe, your hand is warm.' },
-      { id: 'momo-daily-l4-9-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '懐中電灯のほうが安全ですよ。', labelZh: '手電筒比較安全喔。', labelEn: 'A flashlight would be safer.', replyJa: 'もーっ！　安全の話じゃないの！　気持ちの話なのー！', replyZh: '吼——！不是安全的問題！是心情的問題啦——！', replyEn: 'Geez! It is not about safety! It is about feelings!', tsukkomiZh: 'モモ伸出手：「懐中電灯じゃ、心は照らせないんだからねっ！」', tsukkomiEn: 'Momo holds out her hand: "A flashlight cannot light up a heart, you know!"' },
+      { id: 'momo-daily-l4-9-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '欄干につかまったほうが安全ですよ。', labelZh: '扶著欄杆比較安全喔。', labelEn: 'Holding the railing would be safer.', replyJa: 'もーっ！　安全の話じゃないの！　気持ちの話なのー！', replyZh: '吼——！不是安全的問題！是心情的問題啦——！', replyEn: 'Geez! It is not about safety! It is about feelings!', tsukkomiZh: 'モモ伸出手：「欄干じゃ、心は支えられないんだからねっ！」', tsukkomiEn: 'Momo holds out her hand: "A railing cannot hold up a heart, you know!"' },
     ],
   },
   {
@@ -326,7 +326,7 @@ export const MOMO_DAILY_CHATS_EXPANSION: LoveDailyChat[] = [
     lineEn: 'My number-one secret spot — I have never told anyone. ...I want to take only you there, {playerName}.',
     emotion: 'blush',
     options: [
-      { id: 'momo-daily-l5-6-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: '光栄です。モモの秘密、大事にします。', labelZh: '很榮幸。Momo 的秘密，我會好好珍惜。', labelEn: 'I am honored. I will treasure your secret.', replyJa: 'うん……じゃあ明日、夕方の橋で待ち合わせ。絶対来てね？', replyZh: '嗯……那明天傍晚在橋上碰面。一定要來喔？', replyEn: 'Okay... then tomorrow, meet me on the bridge at sunset. You have to come, okay?' },
+      { id: 'momo-daily-l5-6-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: '光栄です。モモの秘密、大事にします。', labelZh: '很榮幸。Momo 的秘密，我會好好珍惜。', labelEn: 'I am honored. I will treasure your secret.', replyJa: 'うん……じゃあ明日、午後の橋で待ち合わせ。絶対来てね？', replyZh: '嗯……那明天下午在橋上碰面。一定要來喔？', replyEn: 'Okay... then tomorrow, meet me on the bridge in the afternoon. You have to come, okay?' },
       { id: 'momo-daily-l5-6-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '楽しみにしてます。', labelZh: '我很期待。', labelEn: 'I look forward to it.', replyJa: 'えへへ。モモもね、ずっと楽しみにしてたんだ。', replyZh: '嘿嘿。Momo 也一直很期待喔。', replyEn: 'Hehe. I have been looking forward to it too.' },
       { id: 'momo-daily-l5-6-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '秘密スポット、地図に載せたら人気出ますよ。', labelZh: '秘密景點標在地圖上會受歡迎喔。', labelEn: 'Put the secret spot on the map and it will be popular.', replyJa: 'だめーっ！　二人だけの場所にしたいのにー！', replyZh: '不行——！人家想變成只有我們兩個的地方——！', replyEn: 'No! I want it to be a place for just the two of us!', tsukkomiZh: 'モモ雙手比叉：「地図には載せない！モモの心の地図にだけ載せるの！」', tsukkomiEn: 'Momo crosses her arms in an X: "It goes on no map! Only on the map of my heart!"' },
     ],

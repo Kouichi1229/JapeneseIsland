@@ -112,14 +112,14 @@ export const HARU_DAILY_CHATS_EXPANSION: LoveDailyChat[] = [
   },
   {
     id: 'haru-daily-l2-7', npcId: 'haru', level: 2,
-    topicZh: '傍晚的貝殼燈', topicEn: 'Shell lamps at dusk',
-    lineJa: '夕方になると、この貝殻のランプに明かりをつけるんだ。{playerName}、今日は一緒に点けてくれる？',
-    lineZh: '到了傍晚，我會點亮這些貝殼燈。{playerName}，今天要一起點嗎？',
-    lineEn: 'At dusk I light these shell lamps. {playerName}, will you light them with me today?',
+    topicZh: '白天的貝殼燈', topicEn: 'Shell lamps in the daytime',
+    lineJa: '昼のうちに、この貝殻のランプを磨いておくんだ。{playerName}、今日は一緒に並べてくれる？',
+    lineZh: '趁白天，我會把這些貝殼燈擦亮排好。{playerName}，今天要一起排嗎？',
+    lineEn: 'During the day I polish and arrange these shell lamps. {playerName}, will you arrange them with me today?',
     emotion: 'normal',
     options: [
-      { id: 'haru-daily-l2-7-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'ぜひ。明かりがつく瞬間、二人で見たいです。', labelZh: '很想。燈亮起的那一瞬間，想跟你一起看。', labelEn: 'Gladly. I want to watch the moment they light up, together.', replyJa: 'うん。じゃあ、せーので点けようね。', replyZh: '嗯。那我們一起數一二三，同時點亮吧。', replyEn: 'Yes. Then let us light them on the count of three.' },
-      { id: 'haru-daily-l2-7-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'いいですね。何個あるんですか？', labelZh: '好啊。總共有幾盞呢？', labelEn: 'Sounds nice. How many are there?', replyJa: '全部で八個。テラスがぽっと温かくなるよ。', replyZh: '一共八盞。露台會變得暖暖亮亮的。', replyEn: 'Eight in all. The terrace turns warm and glowing.' },
+      { id: 'haru-daily-l2-7-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'ぜひ。並べ終わったら、二人で眺めたいです。', labelZh: '很想。排好之後，想跟你一起看。', labelEn: 'Gladly. Once they are arranged, I want to admire them together.', replyJa: 'うん。じゃあ、せーので並べようね。', replyZh: '嗯。那我們一起數一二三，同時排好吧。', replyEn: 'Yes. Then let us arrange them on the count of three.' },
+      { id: 'haru-daily-l2-7-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'いいですね。何個あるんですか？', labelZh: '好啊。總共有幾盞呢？', labelEn: 'Sounds nice. How many are there?', replyJa: '全部で八個。昼のテラスがぽっと明るくなるよ。', replyZh: '一共八盞。白天的露台會變得明亮起來。', replyEn: 'Eight in all. The daytime terrace turns bright and cheerful.' },
       { id: 'haru-daily-l2-7-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '貝殻って、食べられるんですか？', labelZh: '貝殼可以吃嗎？', labelEn: 'Are the shells edible?', replyJa: 'これはランプだよ。食べたら大変なことになるからね。', replyZh: '這是燈喔。吃下去會出大事的。', replyEn: 'These are lamps. Eating one would be a disaster.', tsukkomiZh: 'ハル把燈抱緊：「お腹が空いてるなら、サンドイッチ作るから待ってて」', tsukkomiEn: 'Haru hugs a lamp protectively: "If you are hungry, wait here and I will make a sandwich."' },
     ],
   },
@@ -333,15 +333,15 @@ export const HARU_DAILY_CHATS_EXPANSION: LoveDailyChat[] = [
   },
   {
     id: 'haru-daily-l5-7', npcId: 'haru', level: 5,
-    topicZh: '星空下的露台', topicEn: 'The terrace under the stars',
-    lineJa: '閉店後のテラス、星がきれいだね。{playerName}、もう少しだけ、一緒に星を見ていかない？',
-    lineZh: '打烊後的露台，星星好漂亮呢。{playerName}，再多待一下下，一起看星星好嗎？',
-    lineEn: 'The stars are beautiful from the terrace after closing. {playerName}, will you stay a little longer and watch them with me?',
+    topicZh: '午後的露台', topicEn: 'The afternoon terrace',
+    lineJa: '午後のテラス、海がきらきらしてきれいだね。{playerName}、もう少しだけ、一緒に海を見ていかない？',
+    lineZh: '下午的露台，海面閃閃發亮好漂亮呢。{playerName}，再多待一下下，一起看海好嗎？',
+    lineEn: 'The sea sparkles beautifully from the afternoon terrace. {playerName}, will you stay a little longer and watch it with me?',
     emotion: 'normal',
     options: [
-      { id: 'haru-daily-l5-7-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'うん。星より、隣のハルのほうがきれいだけどね。', labelZh: '好啊。不過比起星星，旁邊的 Haru 更漂亮呢。', labelEn: 'Yes. Though you beside me are prettier than the stars.', replyJa: '…もう、そういうこと急に言うの、ずるいよ。', replyZh: '……真是的，突然說這種話，太犯規了。', replyEn: '...Geez, saying that so suddenly is unfair.' },
+      { id: 'haru-daily-l5-7-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'うん。海より、隣のハルのほうがきれいだけどね。', labelZh: '好啊。不過比起海，旁邊的 Haru 更漂亮呢。', labelEn: 'Yes. Though you beside me are prettier than the sea.', replyJa: '…もう、そういうこと急に言うの、ずるいよ。', replyZh: '……真是的，突然說這種話，太犯規了。', replyEn: '...Geez, saying that so suddenly is unfair.' },
       { id: 'haru-daily-l5-7-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'いいね。温かい飲み物、淹れてくれる？', labelZh: '好啊。可以幫我泡熱飲嗎？', labelEn: 'Sounds good. Will you brew something warm?', replyJa: 'もちろん。二人分、淹れるね。', replyZh: '當然。我泡兩人份。', replyEn: 'Of course. I will brew for two.' },
-      { id: 'haru-daily-l5-7-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '星って、数えると眠くなるよね。おやすみ…', labelZh: '數星星會想睡呢。晚安……', labelEn: 'Counting stars makes me sleepy. Good night...', replyJa: 'こら、寝ちゃだめだよ。…まあ、肩は貸してあげるけど。', replyZh: '喂，不可以睡著喔。……不過，肩膀可以借你靠。', replyEn: 'Hey, do not fall asleep. ...Well, I will lend you my shoulder, though.', tsukkomiZh: 'ハル肩を寄せて：「ロマンチックな夜が、昼寝の時間になっちゃった」', tsukkomiEn: 'Haru leans a shoulder closer: "A romantic night turned into nap time."' },
+      { id: 'haru-daily-l5-7-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '波の音って、聞いてると眠くなるよね。おやすみ…', labelZh: '聽海浪聲會想睡呢。晚安……', labelEn: 'Listening to the waves makes me sleepy. Good night...', replyJa: 'こら、昼寝はだめだよ。…まあ、肩は貸してあげるけど。', replyZh: '喂，不可以午睡喔。……不過，肩膀可以借你靠。', replyEn: 'Hey, no afternoon naps. ...Well, I will lend you my shoulder, though.', tsukkomiZh: 'ハル肩を寄せて：「ロマンチックな午後が、昼寝の時間になっちゃった」', tsukkomiEn: 'Haru leans a shoulder closer: "A romantic afternoon turned into nap time."' },
     ],
   },
   {
@@ -354,7 +354,7 @@ export const HARU_DAILY_CHATS_EXPANSION: LoveDailyChat[] = [
     options: [
       { id: 'haru-daily-l5-8-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: '大好き、だと思う。だって僕も、ハルが大好きだから。', labelZh: '我覺得是「大好き」。因為我也最喜歡 Haru 了。', labelEn: 'Daisuki, I think. Because I love you too, Haru.', replyJa: '…正解。明日、ちゃんと言葉にするから、待っててね。', replyZh: '……答對了。明天我會好好說出口，等我喔。', replyEn: '...Correct. Tomorrow I will say it properly, so wait for me.' },
       { id: 'haru-daily-l5-8-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '好きより強いのが大好き、だね。覚えたよ。', labelZh: '比喜歡更強的是大好き，對吧。我記住了。', labelEn: 'Daisuki is stronger than suki. I memorized it.', replyJa: 'うん。…答えは、明日のお楽しみだね。', replyZh: '嗯。……答案就留到明天揭曉吧。', replyEn: 'Yes. ...The answer will be revealed tomorrow.' },
-      { id: 'haru-daily-l5-8-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '大好きって、大きい好きってこと？　体の大きい人が好きなの？', labelZh: '大好き是指很大的喜歡嗎？你喜歡身材高大的人？', labelEn: 'Does daisuki mean big liking? Do you like big people?', replyJa: '違うよ…気持ちの大きさの話だよ。', replyZh: '不是啦……是在說感情的大小。', replyEn: 'No... it is about the size of the feeling.', tsukkomiZh: 'ハル顔を覆う：「せっかくの告白前夜が、また単語の授業になっちゃった」', tsukkomiEn: 'Haru covers his face: "The eve of a confession turned into a vocabulary lesson again."' },
+      { id: 'haru-daily-l5-8-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '大好きって、大きい好きってこと？　体の大きい人が好きなの？', labelZh: '大好き是指很大的喜歡嗎？你喜歡身材高大的人？', labelEn: 'Does daisuki mean big liking? Do you like big people?', replyJa: '違うよ…気持ちの大きさの話だよ。', replyZh: '不是啦……是在說感情的大小。', replyEn: 'No... it is about the size of the feeling.', tsukkomiZh: 'ハル顔を覆う：「せっかくの告白前が、また単語の授業になっちゃった」', tsukkomiEn: 'Haru covers his face: "The eve of a confession turned into a vocabulary lesson again."' },
     ],
   },
   {

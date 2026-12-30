@@ -8,15 +8,15 @@ import type { LoveDailyChat } from '../dailyChats';
 export const REN_DAILY_CHATS_EXPANSION: LoveDailyChat[] = [
   {
     id: 'ren-daily-l1-4', npcId: 'ren', level: 1,
-    topicZh: '運河商店街的早市', topicEn: 'Morning market on the canal street',
-    lineJa: '運河の商店街、朝は魚屋とパン屋がうるさいくらい元気だ。{playerName}は朝飯、もう食ったか？',
-    lineZh: '運河商店街早上，魚店和麵包店吵得很有精神。{playerName}，你吃早餐了嗎？',
-    lineEn: 'The fish shop and bakery on the canal street are loud in the morning. Have you eaten breakfast, {playerName}?',
+    topicZh: '春季祭典', topicEn: 'The spring festival',
+    lineJa: 'この町の祭り、もう回ったか？　春祭りは一年で一番でかい行事だ。夜の商店街は、昼とは別物だぞ。',
+    lineZh: '你逛過這裡的祭典了嗎？戀愛小鎮的春季祭典是我們一年中最大的活動，晚上的商店街跟白天完全不一樣喔。',
+    lineEn: 'Have you been to the festival here yet? The spring festival is our town\'s biggest event of the year, and the street at night is a different place.',
     emotion: 'normal',
     options: [
-      { id: 'ren-daily-l1-4-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'まだです。レンさんのおすすめのお店、教えてください。', labelZh: '還沒。請告訴我 Ren 推薦的店。', labelEn: 'Not yet. Please tell me your favorite shop.', replyJa: '……パン屋の端っこ、安くてうまい。ついてこい、案内してやる。', replyZh: '……麵包店的邊角麵包，便宜又好吃。跟我來，我帶你去。', replyEn: '...The bakery sells the ends cheap, and they taste great. Come on, I will show you.' },
-      { id: 'ren-daily-l1-4-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '食べました。商店街、にぎやかですね。', labelZh: '吃過了。商店街很熱鬧呢。', labelEn: 'I have eaten. The street is lively.', replyJa: 'ああ。この音が、俺の一日の始まりだ。', replyZh: '嗯。這聲音是我一天的開始。', replyEn: 'Yeah. That noise is how my day starts.' },
-      { id: 'ren-daily-l1-4-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '朝ごはんは、食べなくても平気です。', labelZh: '早餐不吃也沒關係。', labelEn: 'I am fine without breakfast.', replyJa: '平気じゃねえ。腹が減ってちゃ、いい音も聞こえねえぞ。', replyZh: '才不是沒關係。肚子餓著，好聲音也聽不進去。', replyEn: 'It is not fine. On an empty stomach, you cannot even hear good sounds properly.', tsukkomiZh: 'レン把麵包塞給你：「職人は飯を食ってから仕事だ。お前もだ。」', tsukkomiEn: 'Ren shoves bread at you: "Craftsmen eat before work. That includes you."' },
+      { id: 'ren-daily-l1-4-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'まだです。レンさん、案内してください。', labelZh: '還沒。Ren，請帶我去逛。', labelEn: 'Not yet. Ren, please show me around.', replyJa: '……しょうがねえな。ついてこい、屋台のうまいとこだけ回ってやる。', replyZh: '……真拿你沒辦法。跟我來，只帶你去好吃的攤位。', replyEn: '...Fine. Follow me, I will only take you to the good stalls.' },
+      { id: 'ren-daily-l1-4-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '少し回りました。にぎやかですね。', labelZh: '逛了一點。很熱鬧呢。', labelEn: 'A little. It is lively.', replyJa: 'ああ。この音が、春の始まりだ。', replyZh: '嗯。這聲音就是春天的開始。', replyEn: 'Yeah. That noise is the start of spring.' },
+      { id: 'ren-daily-l1-4-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '祭りは、うるさいから苦手です。', labelZh: '祭典很吵，我不擅長。', labelEn: 'Festivals are noisy, not my thing.', replyJa: '……そうか。じゃあ、静かなとこ行くか。', replyZh: '……這樣啊。那去安靜的地方吧。', replyEn: '...I see. Then let us go somewhere quiet.', tsukkomiZh: 'レンは少し寂しそうに、祭りの提灯を見上げた。', tsukkomiEn: 'Ren looks up at the festival lanterns, a little lonely.' },
     ],
   },
   {

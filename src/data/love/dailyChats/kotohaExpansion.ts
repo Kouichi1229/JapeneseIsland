@@ -126,13 +126,13 @@ export const KOTOHA_DAILY_CHATS_EXPANSION: LoveDailyChat[] = [
   {
     id: 'kotoha-daily-l2-8', npcId: 'kotoha', level: 2,
     topicZh: '生活日文：気をつけて', topicEn: 'Everyday Japanese: ki wo tsukete',
-    lineJa: '帰り際の「気をつけて」は、相手を思う言葉です。{playerName}、今夜も気をつけて帰ってくださいね。',
-    lineZh: '道別時的「気をつけて」，是為對方著想的話。{playerName}，今晚也請小心回家喔。',
-    lineEn: '"Ki wo tsukete" at parting is a phrase that cares for the other person. Please get home safely tonight too, {playerName}.',
+    lineJa: '帰り際の「気をつけて」は、相手を思う言葉です。{playerName}、今日も気をつけて帰ってくださいね。',
+    lineZh: '道別時的「気をつけて」，是為對方著想的話。{playerName}，今天也請小心回家喔。',
+    lineEn: '"Ki wo tsukete" at parting is a phrase that cares for the other person. Please get home safely today too, {playerName}.',
     emotion: 'blush',
     options: [
       { id: 'kotoha-daily-l2-8-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'コトハさんも気をつけて。明日、また会いましょう。', labelZh: 'Kotoha 也要小心。明天再見吧。', labelEn: 'You take care too, Kotoha. Let us meet again tomorrow.', replyJa: 'はい。……その言葉で、明日まで頑張れます。', replyZh: '好。……有這句話，我能努力到明天了。', replyEn: 'Yes. ...With those words, I can do my best until tomorrow.' },
-      { id: 'kotoha-daily-l2-8-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'ありがとうございます。気をつけて帰ります。', labelZh: '謝謝你。我會小心回家的。', labelEn: 'Thank you. I will get home safely.', replyJa: 'はい。灯籠の明かりが、階段の下まで見送りますから。', replyZh: '好。燈籠的光會送你到階梯下面喔。', replyEn: 'Yes. The lantern light will see you to the foot of the steps.' },
+      { id: 'kotoha-daily-l2-8-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'ありがとうございます。気をつけて帰ります。', labelZh: '謝謝你。我會小心回家的。', labelEn: 'Thank you. I will get home safely.', replyJa: 'はい。桜の階段の下まで、見送りますから。', replyZh: '好。我會送你到櫻花階梯下面喔。', replyEn: 'Yes. I will see you to the foot of the cherry-blossom steps.' },
       { id: 'kotoha-daily-l2-8-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '大丈夫です。何があっても自己責任ですから。', labelZh: '沒事的。發生什麼都是我自己的責任。', labelEn: 'I will be fine. Whatever happens is my own responsibility.', replyJa: '……自己責任、ですか。少し寂しい言葉ですね。', replyZh: '……自己的責任嗎。聽起來有點寂寞呢。', replyEn: '...Your own responsibility? That is a lonely way to put it.', tsukkomiZh: 'コトハ垂下眼：「心配させてほしい、というのも我儘でしょうか。」', tsukkomiEn: 'Kotoha lowers her eyes: "Is it selfish of me to want to worry about you?"' },
     ],
   },
@@ -224,7 +224,7 @@ export const KOTOHA_DAILY_CHATS_EXPANSION: LoveDailyChat[] = [
     options: [
       { id: 'kotoha-daily-l4-4-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'いくらでも話します。コトハさんが休めるまで。', labelZh: '我說多久都可以。直到 Kotoha 休息好為止。', labelEn: 'I will talk as long as you like. Until you have rested, Kotoha.', replyJa: '……ありがとうございます。では、もう少しだけ甘えさせてください。', replyZh: '……謝謝你。那麼，請讓我再撒嬌一下下。', replyEn: '...Thank you. Then please let me lean on you a little longer.' },
       { id: 'kotoha-daily-l4-4-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: '無理しないで、休んでくださいね。', labelZh: '別勉強，好好休息喔。', labelEn: 'Do not push yourself. Please rest.', replyJa: 'はい。{playerName}も、今日はゆっくりしてくださいね。', replyZh: '好。{playerName} 今天也請慢慢休息喔。', replyEn: 'Yes. Please take it easy today as well, {playerName}.' },
-      { id: 'kotoha-daily-l4-4-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '疲れているなら、早く寝たほうがいいですよ。', labelZh: '累的話，早點睡比較好喔。', labelEn: 'If you are tired, you should sleep early.', replyJa: '……はい。そうします。おやすみなさい。', replyZh: '……好。我會的。晚安。', replyEn: '...Yes. I will. Good night.', tsukkomiZh: 'コトハ小小聲說：「寝る前に、もう少しだけ話したかったんですけど……」', tsukkomiEn: 'Kotoha murmurs: "I wanted to talk a little more before sleeping, though..."' },
+      { id: 'kotoha-daily-l4-4-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '疲れているなら、木陰で休んだほうがいいですよ。', labelZh: '累的話，在樹蔭下休息比較好喔。', labelEn: 'If you are tired, you should rest in the shade.', replyJa: '……はい。そうします。少しだけ、ここで。', replyZh: '……好。我會的。就稍微在這裡休息。', replyEn: '...Yes. I will. Just here, for a little while.', tsukkomiZh: 'コトハ小小聲說：「休む前に、もう少しだけ話したかったんですけど……」', tsukkomiEn: 'Kotoha murmurs: "I wanted to talk a little more before resting, though..."' },
     ],
   },
   {
@@ -281,13 +281,13 @@ export const KOTOHA_DAILY_CHATS_EXPANSION: LoveDailyChat[] = [
   },
   {
     id: 'kotoha-daily-l4-9', npcId: 'kotoha', level: 4,
-    topicZh: '神社的夕陽與肩膀', topicEn: 'Sunset at the shrine',
-    lineJa: '夕日で桜が金色に光っています。……{playerName}、少しだけ、肩を貸してもらえますか？',
-    lineZh: '夕陽把櫻花照成金色。……{playerName}，可以借我靠一下肩膀嗎？',
-    lineEn: 'The setting sun turns the blossoms gold. ...{playerName}, may I borrow your shoulder for a little while?',
+    topicZh: '神社的午後陽光與肩膀', topicEn: 'Afternoon light at the shrine',
+    lineJa: '午後の光で桜が金色に光っています。……{playerName}、少しだけ、肩を貸してもらえますか？',
+    lineZh: '午後的陽光把櫻花照成金色。……{playerName}，可以借我靠一下肩膀嗎？',
+    lineEn: 'The afternoon light turns the blossoms gold. ...{playerName}, may I borrow your shoulder for a little while?',
     emotion: 'blush',
     options: [
-      { id: 'kotoha-daily-l4-9-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'いくらでもどうぞ。夕日が沈むまで、ここにいます。', labelZh: '靠多久都可以。夕陽下山前，我都在這裡。', labelEn: 'As long as you like. I will stay here until the sun sets.', replyJa: '……ありがとうございます。今日の夕日は、一生忘れません。', replyZh: '……謝謝你。今天的夕陽，我一輩子都不會忘。', replyEn: '...Thank you. I will never forget this sunset.' },
+      { id: 'kotoha-daily-l4-9-a', kind: 'big', delta: 15, emotion: 'blush', labelJa: 'いくらでもどうぞ。光がやわらぐまで、ここにいます。', labelZh: '靠多久都可以。陽光變柔和之前，我都在這裡。', labelEn: 'As long as you like. I will stay here until the light softens.', replyJa: '……ありがとうございます。今日の午後は、一生忘れません。', replyZh: '……謝謝你。今天的午後，我一輩子都不會忘。', replyEn: '...Thank you. I will never forget this afternoon.' },
       { id: 'kotoha-daily-l4-9-b', kind: 'normal', delta: 5, emotion: 'normal', labelJa: 'どうぞ。少し休みましょう。', labelZh: '請靠吧。稍微休息一下。', labelEn: 'Go ahead. Let us rest a little.', replyJa: 'はい。……あたたかいですね、{playerName}の肩は。', replyZh: '好。……{playerName} 的肩膀好溫暖。', replyEn: 'Yes. ...Your shoulder is warm, {playerName}.' },
       { id: 'kotoha-daily-l4-9-c', kind: 'blunder', delta: -5, emotion: 'sad', labelJa: '肩が凝っているので、やめておきましょう。', labelZh: '我肩膀很僵，還是算了吧。', labelEn: 'My shoulder is stiff, so let us not.', replyJa: 'あ……そうでしたか。無理を言ってごめんなさい。', replyZh: '啊……這樣啊。對不起，提出了任性的要求。', replyEn: 'Ah... I see. Forgive me for asking too much.', tsukkomiZh: 'コトハ把頭靠向柱子：「柱さん、少しだけお願いします……」', tsukkomiEn: 'Kotoha leans her head against a pillar: "Pillar-san, just for a little while..."' },
     ],
@@ -359,7 +359,7 @@ export const KOTOHA_DAILY_CHATS_EXPANSION: LoveDailyChat[] = [
   },
   {
     id: 'kotoha-daily-l5-9', npcId: 'kotoha', level: 5,
-    topicZh: '告白前夜的心跳', topicEn: 'Heartbeat on the eve of confession',
+    topicZh: '告白前的心跳', topicEn: 'Heartbeat before the confession',
     lineJa: '聞こえますか、{playerName}。私の心臓、こんなに速く鳴るのは初めてです。……明日が、待ち遠しいです。',
     lineZh: '聽得見嗎，{playerName}。我的心跳這麼快，是第一次。……我好期待明天。',
     lineEn: 'Can you hear it, {playerName}? My heart has never beaten this fast. ...I cannot wait for tomorrow.',
