@@ -35,7 +35,10 @@ export const SHURI_STREET_CASUAL_NPCS: OkinawaCasualNpc[] = [
     roleEn: 'Tsuboya Yachimun Street',
     position: [SHURI_YACHIMUN_WORKSHOP.masterStand.x, SHURI_YACHIMUN_WORKSHOP.masterStand.z],
     standY: SHURI_YACHIMUN_WORKSHOP.deck.topY,
-    facing: SHURI_YACHIMUN_WORKSHOP.rotation,
+    /** 站在最東側拉坯機旁、面向轉輪，讓玩家從入口走道就能看到他的側臉。 */
+    facing: SHURI_YACHIMUN_WORKSHOP.masterFacing,
+    /** 感應圈沿著工坊前走道展開，站在木地板外也能觸發對話。 */
+    nearRadius: 2.4,
     accent: '#e09f3e',
     kind: 'villager',
     lines: [

@@ -59,8 +59,8 @@ export const OKINAWA_ZONE_LAYOUT: readonly OkinawaZoneLayout[] = [
       {
         x: SHURI_YACHIMUN_WORKSHOP.origin.x,
         z: SHURI_YACHIMUN_WORKSHOP.origin.z,
-        /** 只涵蓋工坊與陶藝職人，避免把旁邊的国際通り人行道一起算進首里。 */
-        radius: 2.6,
+        /** 只涵蓋整座赤瓦工坊（含放大後的拉坯區與陶藝職人），避免把旁邊的国際通り人行道一起算進首里。 */
+        radius: 4.0,
       },
       {
         x: SHURI_MINSHUKU.x,
