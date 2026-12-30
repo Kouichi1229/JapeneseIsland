@@ -6,6 +6,8 @@ const CAR_LENGTH = 2.24;
 const CAR_GAP = 0.18;
 const CAR_WIDTH = 1.9;
 const BODY_HEIGHT = 0.98;
+/** 車頂空調的上緣離列車底盤中心的高度（月台雨棚淨空與測試共用）。 */
+export const YUI_RAIL_TRAIN_BODY_TOP = BODY_HEIGHT + 0.13;
 
 /** 一節車廂：白色車身、紅腰帶、深色車窗與車頂空調。車頭朝本地 +z。 */
 function RailCar({ index, front }: { index: number; front: boolean }) {

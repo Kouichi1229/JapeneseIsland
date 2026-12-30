@@ -74,8 +74,14 @@ describe('ゆいレール 高架軌道全圖平滑化', () => {
         Math.hypot(pose.x - pillar.x, pose.z - pillar.z) < Math.hypot(best.x - pillar.x, best.z - pillar.z) ? pose : best
       ));
       assert.ok(Math.hypot(nearest.x - pillar.x, nearest.z - pillar.z) < 0.02, '橋墩偏離軌道中心線');
-      const beamBottom = nearest.y - OKINAWA_RAIL_BEAM_THICKNESS / 2;
-      assert.ok(Math.abs(pillar.top - beamBottom) < 0.02, `橋墩頂 ${pillar.top.toFixed(3)} 與樑底 ${beamBottom.toFixed(3)} 不符`);
+      // 樑底是「樑體＋朱紅飾帶」的下緣；擠出斷面垂直於切線，斜樑的垂直高度要乘上俯仰的餘弦。
+      const underside = nearest.y
+        - (OKINAWA_RAIL_BEAM_THICKNESS / 2 + YUI_RAIL_ACCENT_HEIGHT) * Math.cos(nearest.pitch);
+      assert.ok(pillar.top >= underside - 1e-6, `橋墩頂 ${pillar.top.toFixed(3)} 懸空在樑底 ${underside.toFixed(3)} 之下`);
+      assert.ok(
+        pillar.top <= nearest.y - OKINAWA_RAIL_BEAM_THICKNESS / 2 + 1e-6,
+        `橋墩頂 ${pillar.top.toFixed(3)} 穿出樑底 ${(nearest.y - OKINAWA_RAIL_BEAM_THICKNESS / 2).toFixed(3)}`,
+      );
       assert.ok(pillar.height > 0 && pillar.top === pillar.height);
     }
   });

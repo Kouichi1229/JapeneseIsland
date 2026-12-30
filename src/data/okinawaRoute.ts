@@ -66,7 +66,7 @@ export const OKINAWA_COASTAL_ROUTE: OkinawaRoutePoint[] = [
  */
 export const OKINAWA_NPC_POSITIONS: Record<OkinawaLevelId, [number, number]> = {
   customs: [-2.2, 14.6],
-  'yui-rail': [8.4, 12.6],
+  'yui-rail': [4.6, 12.8],
   minshuku: [17.8, 10.8],
   restaurant: [-3.5, 9.4],
   shopping: [3.6, 5.0],

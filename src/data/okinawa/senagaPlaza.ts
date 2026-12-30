@@ -165,7 +165,7 @@ export const SENAGA_PLAZA_TOURISTS: readonly SenagaPlazaTourist[] = [
     id: 'senaga-stroller-a',
     seed: 137,
     from: { x: -6.0, z: 11.4 },
-    to: { x: 6.0, z: 11.4 },
+    to: { x: 6.0, z: 10.2 },
     periodSeconds: 18,
     facing: Math.PI,
   },
