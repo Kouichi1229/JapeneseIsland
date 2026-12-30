@@ -238,10 +238,11 @@ export const SHURI_STREET_PROPS = {
     { x: 8.6, z: -22.6 },
     { x: 16.4, z: -29.6 },
   ] as OkinawaProp2[],
-  /** 花草都讓開金城町石畳道的石板步道（見 `data/okinawa/kinjoStonePath.ts`）。 */
+  /**
+   * 花草都讓開金城町石畳道的石板步道（見 `data/okinawa/kinjoStonePath.ts`），
+   * 往首里城的石疊階梯表面也保持乾淨，不再長出紅花灌木。
+   */
   hibiscus: [
-    { x: 12.0, z: -11.6 },
-    { x: 13.6, z: -12.2 },
     { x: 1.2, z: -12.4 },
     { x: 16.2, z: -18.6 },
     { x: 8.2, z: -18.4 },

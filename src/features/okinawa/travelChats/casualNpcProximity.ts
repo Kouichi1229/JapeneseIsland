@@ -26,6 +26,11 @@ export function okinawaCasualNpcWorldPoint(
   return { x: npc.position[0], z: npc.position[1] };
 }
 
+export function okinawaCasualNpcRadius(npc: OkinawaCasualNpc): number {
+  if (npc.nearRadius !== undefined) return npc.nearRadius;
+  return npc.id === OKINAWA_GRANDMA_NPC_ID ? OKINAWA_GRANDMA_NEAR_RADIUS : OKINAWA_CASUAL_NEAR_RADIUS;
+}
+
 /** 目前感應範圍內最近的自由對話 NPC；沒有則回傳 null。 */
 export function nearestOkinawaCasualNpc(
   x: number,
@@ -36,9 +41,7 @@ export function nearestOkinawaCasualNpc(
   let nearestDistance = Infinity;
   for (const npc of OKINAWA_CASUAL_NPCS) {
     const point = okinawaCasualNpcWorldPoint(npc, elapsedSeconds);
-    const radius = npc.id === OKINAWA_GRANDMA_NPC_ID
-      ? OKINAWA_GRANDMA_NEAR_RADIUS
-      : OKINAWA_CASUAL_NEAR_RADIUS;
+    const radius = okinawaCasualNpcRadius(npc);
     const distance = Math.hypot(x - point.x, z - point.z);
     if (distance < radius && distance < nearestDistance) {
       nearestId = npc.id;

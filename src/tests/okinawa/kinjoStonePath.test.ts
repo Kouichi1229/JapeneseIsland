@@ -202,7 +202,8 @@ describe('金城町石疊道：連續不規則石板斜坡道', () => {
     const outlines = new Set(slabs.map((slab) => JSON.stringify(slab.outline)));
     assert.equal(outlines.size, slabs.length, '石板輪廓重複，仍會排成棋盤格');
     for (const slab of slabs) {
-      assert.ok(slab.outline.length >= 6, `石板 ${slab.id} 不是多邊形`);
+      assert.ok(slab.sides >= 5 && slab.sides <= 7, `石板 ${slab.id} 不是 5～7 邊的低多邊形`);
+      assert.equal(slab.outline.length, slab.sides, `石板 ${slab.id} 的邊數與輪廓不一致`);
       for (const point of slab.outline) {
         assert.ok(Math.abs(point.x) <= slab.width / 2 + 0.06, `石板 ${slab.id} 橫向超出`);
         assert.ok(Math.abs(point.z) <= slab.depth / 2 + 0.06, `石板 ${slab.id} 縱向超出`);
@@ -224,12 +225,17 @@ describe('金城町石疊道：連續不規則石板斜坡道', () => {
     }
   });
 
-  it('石材低對比天然色、色階交錯不形成棋盤格', () => {
+  it('暖米灰／風化淺褐灰／淡青灰三色交錯，不形成棋盤格', () => {
     const tones = new Set(slabs.map((slab) => slab.tone));
     assert.ok(tones.size >= 3, '石材色階少於三種');
     for (const tone of tones) assert.ok(tone >= 0 && tone < KINJO_STONE_PATH.tones);
+    assert.deepEqual(
+      [...KINJO_STONE_PATH.stoneColors],
+      ['#C8C2B6', '#B5ADA0', '#A6A9A2'],
+      '石板色票必須是暖米灰、風化淺褐灰與淡青灰',
+    );
     const levels = KINJO_STONE_PATH.stoneColors.map(luminance);
-    assert.ok(Math.max(...levels) - Math.min(...levels) < 0.07, '石材色階對比過高');
+    assert.ok(Math.max(...levels) - Math.min(...levels) < 0.16, '石材色階對比過高，看起來不像天然石灰岩');
 
     const signatures = new Map<string, string>();
     for (const slab of slabs) {
@@ -240,6 +246,18 @@ describe('金城町石疊道：連續不規則石板斜坡道', () => {
     }
     assert.ok(new Set(signatures.values()).size >= Math.ceil(signatures.size * 0.6), '石板色階重複成規則棋盤格');
     assert.ok(new Set(signatures.values()).size > 2, '石板色階只有兩三種排列，太像棋盤格');
+  });
+
+  it('石板扁平淡化：厚度只有 0.04～0.08，頂面貼著行走高度', () => {
+    for (const slab of slabs) {
+      assert.ok(
+        slab.thickness >= KINJO_STONE_PATH.minStoneThickness - 1e-9
+        && slab.thickness <= KINJO_STONE_PATH.maxStoneThickness + 1e-9,
+        `石板 ${slab.id} 厚度 ${slab.thickness.toFixed(3)} 不是扁平石板`,
+      );
+      assert.ok(slab.thickness <= 0.08, `石板 ${slab.id} 太厚，會像直立的墓碑`);
+    }
+    assert.ok(Math.max(...slabs.map((slab) => slab.thickness)) - Math.min(...slabs.map((slab) => slab.thickness)) > 0.01);
   });
 
   it('石板貼著斜坡與連續石基座，不會浮空', () => {
@@ -336,18 +354,30 @@ describe('金城町石疊道：連續不規則石板斜坡道', () => {
     }
   });
 
-  it('3D 場景真的鋪出連續石板、收邊石、石燈籠與天然小石塊，且沒有水泥長牆', () => {
+  it('3D 場景鋪出扁平不規則石板、苔綠底板、夾道與入口立牌，沒有直立擠出與水泥長牆', () => {
     const zone = stripComments(read('src/components/islands/okinawa/zones/ShuriStreetZone.tsx'));
     assert.match(zone, /<KinjoStonePath \/>/);
-    const path = stripComments(read('src/components/islands/okinawa/zones/shuri/KinjoStonePath.tsx'));
-    assert.match(path, /KINJO_STONE_PATH_LAYOUT/);
-    assert.match(path, /slabs\.map/);
-    assert.match(path, /curbs\.map/);
-    assert.match(path, /lanterns\.map/);
-    assert.match(path, /<dodecahedronGeometry args=\{\[rock\.scale, 0\]\} \/>/);
-    assert.match(path, /<KinjoSlab/);
-    assert.match(path, /ExtrudeGeometry/);
-    assert.match(path, /slab\.outline/);
-    assert.equal(/kinjo-wall/.test(path), false, '3D 場景還留著水泥長牆 mesh');
+    const kinjoDir = 'src/components/islands/okinawa/zones/shuri/kinjo';
+    const source = [
+      'src/components/islands/okinawa/zones/shuri/KinjoStonePath.tsx',
+      `${kinjoDir}/kinjoPaving.tsx`,
+      `${kinjoDir}/kinjoProps.tsx`,
+      `${kinjoDir}/kinjoLane.tsx`,
+      `${kinjoDir}/kinjoEntranceSign.tsx`,
+      `${kinjoDir}/kinjoStoneMark.tsx`,
+      `${kinjoDir}/kinjoInstancing.tsx`,
+      `${kinjoDir}/kinjoMaterials.ts`,
+    ].map((path) => stripComments(read(path))).join('\n');
+    assert.match(source, /KINJO_STONE_PATH_LAYOUT/);
+    assert.match(source, /slabGeometries|KINJO_STONE_PATH_LAYOUT\.slabs/);
+    assert.match(source, /KINJO_STONE_PATH_LAYOUT\.curbs/);
+    assert.match(source, /lanterns\.map/);
+    assert.match(source, /CylinderGeometry/);
+    assert.match(source, /instancedMesh/);
+    assert.equal(/ExtrudeGeometry|KinjoSlab/.test(source), false, '石板仍是直立的擠出方塊');
+    assert.equal(/kinjo-wall/.test(source.replace(/kinjo-wall-/g, '')), false, '3D 場景還留著水泥長牆 mesh');
+    assert.match(source, /IshigantoStone/, '缺少石敢當石碑');
+    assert.match(source, /LANE\.ishiganto\.text/, '石敢當必須直排「石敢當」三個字');
+    assert.match(source, /createVerticalTextTexture/, '立牌與石敢當必須用 CanvasTexture 直排文字');
   });
 });

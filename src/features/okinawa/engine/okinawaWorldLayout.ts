@@ -7,6 +7,7 @@
  */
 import type { OkinawaTourZoneId } from '../../../data/okinawa/tourZones';
 import { SHURI_YACHIMUN_WORKSHOP } from '../../../data/okinawa/worldProps';
+import { SHURI_MINSHUKU, SHURI_MINSHUKU_FRONT_Z } from '../../../data/okinawa/shuriMinshuku';
 import {
   OKINAWA_TAKETOMI_BRIDGE,
   OKINAWA_TAKETOMI_ISLET,
@@ -54,12 +55,20 @@ export const OKINAWA_ZONE_LAYOUT: readonly OkinawaZoneLayout[] = [
     id: 'shuri-street',
     center: { x: 12.0, z: -8.5 },
     radius: 15.0,
-    anchors: [{
-      x: SHURI_YACHIMUN_WORKSHOP.origin.x,
-      z: SHURI_YACHIMUN_WORKSHOP.origin.z,
-      /** 只涵蓋工坊與陶藝職人，避免把旁邊的国際通り人行道一起算進首里。 */
-      radius: 2.6,
-    }],
+    anchors: [
+      {
+        x: SHURI_YACHIMUN_WORKSHOP.origin.x,
+        z: SHURI_YACHIMUN_WORKSHOP.origin.z,
+        /** 只涵蓋工坊與陶藝職人，避免把旁邊的国際通り人行道一起算進首里。 */
+        radius: 2.6,
+      },
+      {
+        x: SHURI_MINSHUKU.x,
+        z: SHURI_MINSHUKU_FRONT_Z,
+        /** 赤瓦古民家民宿的緣側與門前庭院（民宿小幫手、主線民宿 NPC 都在這裡）。 */
+        radius: 5.0,
+      },
+    ],
   },
   { id: 'senagajima', center: { x: -14.0, z: 9.0 }, radius: 11.0 },
   { id: 'taketomi-beach', center: { x: 0, z: -32.0 }, radius: 7.2 },

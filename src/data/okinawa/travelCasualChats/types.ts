@@ -47,6 +47,8 @@ export interface OkinawaCasualNpc {
   standY?: number;
   /** 站定時的面向（local +z 為 0）。 */
   facing: number;
+  /** 對話觸發半徑（公尺）；未設定時用 `OKINAWA_CASUAL_NEAR_RADIUS`。 */
+  nearRadius?: number;
   accent: string;
   kind: OkinawaCasualNpcKind;
   /** 每人固定 5 句，依「換個話題」輪替。 */

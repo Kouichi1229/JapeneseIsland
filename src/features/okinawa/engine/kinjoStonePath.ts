@@ -26,7 +26,10 @@ export interface KinjoStoneSlab {
   topY: number;
   yaw: number;
   tone: number;
+  /** 扁平石板的厚度（0.04～0.08）；頂面貼齊行走高度。 */
   thickness: number;
+  /** 低多邊形扁石板的面數（5～7）。 */
+  sides: number;
   /** 石板頂面的不規則多邊形（以石板中心為原點，沿步道座標）。 */
   outline: readonly { x: number; z: number }[];
 }
@@ -87,20 +90,24 @@ function across(point: { x: number; z: number; yaw: number }, offset: number) {
   };
 }
 
-function slabOutline(width: number, depth: number, seed: number): { x: number; z: number }[] {
+function slabOutline(width: number, depth: number, seed: number, sides: number): { x: number; z: number }[] {
   const halfWidth = Math.max(0.16, width / 2 - 0.008);
   const halfDepth = Math.max(0.16, depth / 2 - 0.008);
-  const jitter = (index: number) => (unit(seed, index) - 0.5) * 0.05;
-  return [
-    { x: -halfWidth + jitter(1), z: -halfDepth + jitter(2) },
-    { x: jitter(3), z: -halfDepth + jitter(4) },
-    { x: halfWidth + jitter(5), z: -halfDepth + jitter(6) },
-    { x: halfWidth + jitter(7), z: jitter(8) },
-    { x: halfWidth + jitter(9), z: halfDepth + jitter(10) },
-    { x: jitter(11), z: halfDepth + jitter(12) },
-    { x: -halfWidth + jitter(13), z: halfDepth + jitter(14) },
-    { x: -halfWidth + jitter(15), z: jitter(16) },
-  ];
+  const twist = (unit(seed, 91) - 0.5) * 0.5;
+  return Array.from({ length: sides }, (_, index) => {
+    const angle = twist + (index / sides) * Math.PI * 2;
+    const wobble = 0.9 + unit(seed, index + 3) * 0.1;
+    return {
+      x: Math.cos(angle) * halfWidth * wobble,
+      z: Math.sin(angle) * halfDepth * wobble,
+    };
+  });
+}
+
+/** 石板邊緣的板縫退讓：石板之間因此露出深苔綠底板，不是整齊的棋盤格。 */
+function jointGap(seedA: number, seedB: number): number {
+  const { min, max } = KINJO_STONE_PATH.jointJitter;
+  return min + unit(seedA, seedB) * (max - min);
 }
 
 function buildSlabs(): KinjoStoneSlab[] {
@@ -125,21 +132,25 @@ function buildSlabs(): KinjoStoneSlab[] {
         const stoneS = rowS + (unit(runIndex * 313 + row, index + 41) - 0.5) * 0.16;
         const point = kinjoStonePathPointAtS(stoneS);
         const position = across(point, center);
+        const width = Math.max(0.32, rawWidth - jointGap(runIndex * 613 + row, index + 71));
+        const depth = rowDepth + KINJO_STONE_PATH.rowOverlap
+          + (unit(runIndex * 457 + row, index + 53) - 0.5) * 0.04;
+        const sides = 5 + (hash(runIndex * 1499 + row * 37, index * 13 + 7) % 3);
+        const thickness = KINJO_STONE_PATH.minStoneThickness
+          + unit(runIndex * 733 + row, index + 97)
+          * (KINJO_STONE_PATH.maxStoneThickness - KINJO_STONE_PATH.minStoneThickness);
         slabs.push({
           id: `kinjo-slab-${runIndex}-${row}-${index}`,
           x: position.x,
           z: position.z,
-          width: Math.max(0.32, rawWidth - 0.02),
-          depth: rowDepth + KINJO_STONE_PATH.rowOverlap + (unit(runIndex * 457 + row, index + 53) - 0.5) * 0.04,
+          width,
+          depth,
           topY: kinjoStonePathSurfaceAtS(stoneS),
           yaw: frame.yaw + (unit(runIndex * 211 + row, index + 31) - 0.5) * 0.08,
           tone: hash(runIndex * 997 + row * 31, index * 7 + 1) % KINJO_STONE_PATH.tones,
-          thickness: KINJO_STONE_PATH.stoneThickness,
-          outline: slabOutline(
-            Math.max(0.32, rawWidth - 0.02),
-            rowDepth + KINJO_STONE_PATH.rowOverlap + (unit(runIndex * 457 + row, index + 53) - 0.5) * 0.04,
-            runIndex * 1237 + row * 101 + index,
-          ),
+          thickness,
+          sides,
+          outline: slabOutline(width, depth, runIndex * 1237 + row * 101 + index, sides),
         });
         cursor += rawWidth;
       }
@@ -180,12 +191,14 @@ function buildCurbs(): KinjoStoneCurb[] {
       const point = kinjoStonePathPointAtS(s);
       for (const side of [-1, 1] as const) {
         const position = across(point, side * offset);
+        const rise = KINJO_STONE_PATH.curb.height
+          + (unit(index, side > 0 ? 59 : 67) - 0.5) * KINJO_STONE_PATH.curb.heightJitter * 2;
         curbs.push({
           x: position.x,
           z: position.z,
           width: KINJO_STONE_PATH.curb.width,
           length: stepLength + 0.02,
-          topY: kinjoStonePathSurfaceAtS(s) + KINJO_STONE_PATH.curb.height,
+          topY: kinjoStonePathSurfaceAtS(s) + Math.max(0.03, rise),
           yaw: frame.yaw,
         });
       }

@@ -5,11 +5,12 @@ import { describe, it } from 'node:test';
 import { OKINAWA_RAIL_PATH } from '@/features/okinawa/engine/okinawaYuiRailPath';
 import {
   railStationFrame,
-  railStationStairFoot,
   railStationWorldPoint,
 } from '@/features/okinawa/engine/okinawaYuiRailPlatform';
 import { OKINAWA_RAIL_STATIONS } from '@/data/okinawa/railStations';
 import { SHURI_MINSHUKU } from '@/data/okinawa/shuriMinshuku';
+import { OKINAWA_INN_ENTRANCE } from '@/data/okinawa/shuriInnStay';
+import { KINJO_STONE_PATH_ENTRANCE_SIGN } from '@/features/okinawa/engine/kinjoStonePathLane';
 import {
   SENAGA_DECK,
   SENAGA_DECK_BINOCULAR,
@@ -120,15 +121,25 @@ describe('沖繩美術與獲得動畫修正包', () => {
     assert.equal(/senaga-photo-frame-pillar/.test(decorData), false, '白色鳥居的碰撞箱仍在');
   });
 
-  it('首里三位 NPC 分別在樓梯口、廣場中央與工坊內，並有常駐對話氣泡', () => {
+  it('首里三位 NPC 分別在石疊道入口、民宿門口左側與工坊內，並有常駐對話氣泡', () => {
     const byId = new Map(SHURI_STREET_CASUAL_NPCS.map((npc) => [npc.id, npc]));
     const grandma = byId.get('shuri-grandma');
     const helper = byId.get('minshuku-helper');
     const potter = byId.get('tsuboya-potter');
     assert.ok(grandma && helper && potter);
-    const stairFoot = railStationStairFoot('shuri');
-    assert.ok(distance({ x: grandma!.position[0], z: grandma!.position[1] }, stairFoot) < 4.5, '老奶奶不在樓梯口');
+    assert.ok(
+      distance({ x: grandma!.position[0], z: grandma!.position[1] }, KINJO_STONE_PATH_ENTRANCE_SIGN) < 2.4,
+      '老奶奶不在金城町石疊道入口立牌旁',
+    );
     assert.equal(isOkinawaWalkable(helper!.position[0], helper!.position[1]), true);
+    assert.ok(helper!.position[0] < OKINAWA_INN_ENTRANCE.doorX - 1.0, '民宿小幫手要站在門口左側');
+    assert.ok(
+      distance(
+        { x: helper!.position[0], z: helper!.position[1] },
+        { x: OKINAWA_INN_ENTRANCE.doorX, z: OKINAWA_INN_ENTRANCE.doorZ },
+      ) < 4.0,
+      '民宿小幫手不在古民家民宿門口',
+    );
     assert.equal(isOkinawaWalkable(potter!.position[0], potter!.position[1]), true);
     assert.ok(distance({ x: potter!.position[0], z: potter!.position[1] }, SHURI_YACHIMUN_WORKSHOP.masterStand) < 0.01);
     const casual = stripComments(read(CASUAL));
