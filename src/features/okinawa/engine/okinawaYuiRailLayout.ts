@@ -10,6 +10,13 @@ export const OKINAWA_RAIL_PLATFORM_Y = 2.0;
 
 /** 雨棚立柱往月台外側偏移量：立柱落在站名牌左右兩端外側，不遮擋站名。 */
 export const OKINAWA_RAIL_CANOPY_POST_INSET = 0.26;
+/** 雨棚離踏面的高度：紅瓦屋頂中心、白色天花板中心與天花板厚度。 */
+export const OKINAWA_RAIL_CANOPY_ROOF_RISE = 1.94;
+export const OKINAWA_RAIL_CANOPY_SOFFIT_RISE = 1.85;
+export const OKINAWA_RAIL_CANOPY_SOFFIT_THICKNESS = 0.05;
+/** 白色天花板的底面：列車車頂與乘客頭頂都必須留在這條線以下。 */
+export const OKINAWA_RAIL_CANOPY_UNDERSIDE_Y =
+  OKINAWA_RAIL_PLATFORM_Y + OKINAWA_RAIL_CANOPY_SOFFIT_RISE - OKINAWA_RAIL_CANOPY_SOFFIT_THICKNESS / 2;
 
 /** 月台階梯：8 階，每階 0.25m（低於引擎 0.3m 的可跨越高度差）。 */
 export const OKINAWA_RAIL_STAIR_STEPS = 8;
@@ -17,12 +24,17 @@ export const OKINAWA_RAIL_STAIR_RISE = OKINAWA_RAIL_PLATFORM_Y / OKINAWA_RAIL_ST
 export const OKINAWA_RAIL_STAIR_DEPTH = 0.45;
 export const OKINAWA_RAIL_STAIR_RUN = OKINAWA_RAIL_STAIR_STEPS * OKINAWA_RAIL_STAIR_DEPTH;
 
-/** 行駛中的軌道樑高度（跨過街景與屋頂），進站前平滑降到月台高度。 */
-export const OKINAWA_RAIL_BEAM_TRANSIT_Y = 4.3;
+/**
+ * 行駛中的軌道樑高度（跨過街景與店頂，但低於天際線）。
+ *
+ * 兩個相鄰車站之間以一段平滑的駝峰連接：月台前後 1.8m 保持與踏面同高（列車正在
+ * 月台旁上下客），再以 smoothstep 上升到巡航高度；巡航高度若在兩站之間放不下，
+ * 就由兩端的緩坡在跨距中點自然交會，因此永遠是連續的圓滑山脊，不會出現折角駝峰。
+ */
+export const OKINAWA_RAIL_BEAM_TRANSIT_Y = 3.6;
 export const OKINAWA_RAIL_BEAM_STOP_Y = OKINAWA_RAIL_PLATFORM_Y;
-/** 月台前後維持低位的長度（公尺）與升降緩衝長度（公尺）。 */
-export const OKINAWA_RAIL_BEAM_FLAT_M = 3.2;
-export const OKINAWA_RAIL_BEAM_BLEND_M = 4.2;
+/** 月台前後維持與踏面同高的長度（公尺）；車頭車尾最多只離樑 5cm，看起來仍貼在樑上。 */
+export const OKINAWA_RAIL_BEAM_FLAT_M = 1.8;
 /** 列車車身底盤離軌道樑頂的高度（讓車輪／裙板看起來貼在樑上）。 */
 export const OKINAWA_RAIL_TRAIN_LIFT = 0.06;
 

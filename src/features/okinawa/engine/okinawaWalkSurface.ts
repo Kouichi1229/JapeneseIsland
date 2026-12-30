@@ -141,15 +141,20 @@ export function taketomiBridgeHeightAt(x: number, z: number): number {
   return Math.sin(Math.PI * t) * bridge.rise;
 }
 
-export function okinawaHeightAt(x: number, z: number): number {
+/** 地形高度（丘陵、首里城、跨海木橋、瀨長島聚落），不含任何月台或階梯。 */
+export function okinawaTerrainHeightAt(x: number, z: number): number {
   return Math.max(
     OKINAWA_GROUND_Y,
     senagaClusterHeightAt(x, z),
     shuriHillHeightAt(x, z),
     shuriCastleHeightAt(x, z),
     taketomiBridgeHeightAt(x, z),
-    railPlatformHeightAt(x, z),
   );
+}
+
+/** 沙盒全域高度：地形再疊上三座月台與登車階梯（月台是唯一的高處可走面）。 */
+export function okinawaHeightAt(x: number, z: number): number {
+  return Math.max(okinawaTerrainHeightAt(x, z), railPlatformHeightAt(x, z));
 }
 
 /** 是否落在可走區域：主島圓盤、星砂沙洲或跨海木橋。 */

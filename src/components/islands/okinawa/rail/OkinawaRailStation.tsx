@@ -6,6 +6,8 @@ import type { OkinawaRailStation } from '../../../../data/okinawa/railStations';
 import {
   OKINAWA_RAIL_BEAM_THICKNESS,
   OKINAWA_RAIL_BEAM_WIDTH,
+  OKINAWA_RAIL_CANOPY_ROOF_RISE,
+  OKINAWA_RAIL_CANOPY_SOFFIT_RISE,
   OKINAWA_RAIL_PLATFORM_Y,
   OKINAWA_RAIL_STATION_BASE_SINK,
   OKINAWA_RAIL_STATION_BASE_TOP_Y,
@@ -110,10 +112,10 @@ export function OkinawaRailStation({ station }: { station: OkinawaRailStation })
     >
       <boxGeometry args={[0.08, OKINAWA_RAIL_PLATFORM_Y + 1.9, 0.08]} />
     </mesh>))}
-    <mesh position={[mx(centerV), OKINAWA_RAIL_PLATFORM_Y + 1.94, 0]} material={M.roof} castShadow>
+    <mesh position={[mx(centerV), OKINAWA_RAIL_PLATFORM_Y + OKINAWA_RAIL_CANOPY_ROOF_RISE, 0]} material={M.roof} castShadow>
       <boxGeometry args={[station.platformWidth + 0.7, 0.1, station.platformLength + 0.5]} />
     </mesh>
-    <mesh position={[mx(centerV), OKINAWA_RAIL_PLATFORM_Y + 1.85, 0]} material={M.white}>
+    <mesh position={[mx(centerV), OKINAWA_RAIL_PLATFORM_Y + OKINAWA_RAIL_CANOPY_SOFFIT_RISE, 0]} material={M.white}>
       <boxGeometry args={[station.platformWidth + 0.5, 0.05, station.platformLength + 0.3]} />
     </mesh>
     {/* 唯一一塊站名牌：平貼雨棚前端，簡潔標示「那覇空港駅／牧志駅／首里駅」 */}

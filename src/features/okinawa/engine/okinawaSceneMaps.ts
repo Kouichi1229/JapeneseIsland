@@ -19,7 +19,7 @@ import type { WalkSurface } from '../../world/engine/walkSurface';
 import {
   isOkinawaBlocked,
   isOkinawaWalkable,
-  okinawaHeightAt,
+  okinawaTerrainHeightAt,
   resolveOkinawaWalk,
 } from './okinawaWalkSurface';
 import { senagaApproachPoint } from './okinawaSenagaTerrace';
@@ -27,6 +27,8 @@ import { senagaResortHeightAt } from './okinawaSenagaGround';
 import { kinjoStonePathHeightAt } from './kinjoStonePathProfile';
 import {
   isRailStationFixtureBlocked,
+  railStationFrame,
+  railStationHeightAt,
   railStationLandingPoint,
 } from './okinawaYuiRailPlatform';
 
@@ -147,11 +149,18 @@ export function isPointInOkinawaSceneMap(mapId: OkinawaSceneMapId, x: number, z:
  *
  * 度假區只有白色露台的石階與木棧台有高度，廣場與外圍草地嚴格為 0；
  * 其餘三張地圖沿用該區自己的丘陵、首里城、木橋與月台高度。
+ *
+ * 月台高度只認「這張地圖自己的車站」：ゆいレール 全線會跨過多張分區地圖，
+ * 但別張地圖的月台／階梯在本地圖並沒有組裝，若一併算進高度，玩家就會踩到
+ * 憑空浮在馬路或屋頂上的「幽靈月台」。跨圖的月台留給全域的 `okinawaHeightAt`。
  */
 export function okinawaSceneHeightAt(mapId: OkinawaSceneMapId, x: number, z: number): number {
   if (mapId === 'senaga-resort') return senagaResortHeightAt(x, z);
-  const base = okinawaHeightAt(x, z);
-  return mapId === 'shuri-oldtown' ? Math.max(base, kinjoStonePathHeightAt(x, z)) : base;
+  const base = okinawaTerrainHeightAt(x, z);
+  const withPath = mapId === 'shuri-oldtown' ? Math.max(base, kinjoStonePathHeightAt(x, z)) : base;
+  const stationId = okinawaSceneMap(mapId).stationId;
+  if (!stationId) return withPath;
+  return Math.max(withPath, railStationHeightAt(railStationFrame(stationId), x, z));
 }
 
 /** 這張地圖專屬的走面：高度只認這座島上的地形，邊界與碰撞也只認當前地圖。 */

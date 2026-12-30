@@ -79,13 +79,16 @@ export function KokusaiDoriZone({
     </group>)}
 
     {props.utilityPoles.map(({ x, z }) => <UtilityPole key={`pole-${x}-${z}`} position={[x, 0, z]} />)}
-    {[0, 1].map((index) => {
-      const from = props.utilityPoles[index];
-      const to = props.utilityPoles[index + 1] ?? props.utilityPoles[0];
-      return <group key={`wire-${index}`}>
-        <Wire from={[from.x, 4.1, from.z]} to={[to.x, 4.1, to.z]} sag={1.0} />
-        <Wire from={[from.x, 3.8, from.z]} to={[to.x, 3.8, to.z]} sag={0.8} />
-      </group>;
+    {/* 電線只沿同一側人行道拉線，不再橫跨馬路上空：高架軌道與列車沿雙黃線正上方通過。 */}
+    {[-1, 1].map((side) => {
+      const poles = props.utilityPoles.filter((pole) => Math.sign(pole.x) === side);
+      return poles.slice(1).map((to, index) => {
+        const from = poles[index];
+        return <group key={`wire-${side}-${index}`}>
+          <Wire from={[from.x, 4.1, from.z]} to={[to.x, 4.1, to.z]} sag={0.55} />
+          <Wire from={[from.x, 3.8, from.z]} to={[to.x, 3.8, to.z]} sag={0.45} />
+        </group>;
+      });
     })}
 
     <VendingMachine position={[4.1, 0.04, -4.0]} rotation={-Math.PI / 2} />

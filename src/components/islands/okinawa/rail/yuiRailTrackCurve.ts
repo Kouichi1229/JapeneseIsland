@@ -26,11 +26,19 @@ import {
 
 /** 沿曲線擠出的分段數：越高越平滑，150 段約每 0.1m 一個斷面。 */
 export const YUI_RAIL_GUIDEWAY_STEPS = 150;
+/**
+ * 終點站尾軌長度（公尺）：路線兩端都是終點站，樑體要多鋪一小段，
+ * 停穩的列車（半長 2.33m）車頭車尾才不會懸空出軌。只影響 3D 樑體，
+ * 列車姿態仍查 `FULL_CURVE`，兩端站點座標與進站曲線完全不變。
+ */
+export const YUI_RAIL_TERMINAL_TAIL_M = 2.6;
 /** 高架橋墩間距（公尺）。 */
 export const YUI_RAIL_PILLAR_SPACING = 4.6;
 /** 樑底朱紅飾帶高度與寬度比例。 */
 export const YUI_RAIL_ACCENT_HEIGHT = 0.1;
 export const YUI_RAIL_ACCENT_WIDTH_RATIO = 0.82;
+/** 橋墩頂端往樑底飾帶內多吃的量，避免斜樑與垂直墩柱之間出現縫隙。 */
+export const YUI_RAIL_PILLAR_TOP_OVERLAP = 0.01;
 /** 樑頂兩條走行軌的寬度、高度與左右偏移。 */
 export const YUI_RAIL_RUNNING_TRACK_WIDTH = 0.09;
 export const YUI_RAIL_RUNNING_TRACK_HEIGHT = 0.06;
@@ -89,9 +97,28 @@ function pointsInsideMap(mapId: OkinawaSceneMapId, index: number): boolean {
   return isPointInOkinawaSceneMap(mapId, point.x, point.z);
 }
 
+/**
+ * 端點尾軌：在路線真正的兩端各補一個控制點，讓樑體多鋪
+ * `YUI_RAIL_TERMINAL_TAIL_M` 公尺，終點站停穩的列車不會掉出軌道。
+ * 站與站之間（或其他地圖交界處）不補點，樑體長度維持與乘車曲線一致。
+ */
+function extendTerminalTail(points: readonly THREE.Vector3[], atHead: boolean, atTail: boolean): THREE.Vector3[] {
+  const list = points.map((point) => point.clone());
+  if (list.length < 2) return list;
+  const headDir = list[0].clone().sub(list[1]).setY(0).normalize();
+  const tailDir = list[list.length - 1].clone().sub(list[list.length - 2]).setY(0).normalize();
+  if (atHead) list.unshift(list[0].clone().addScaledVector(headDir, YUI_RAIL_TERMINAL_TAIL_M));
+  if (atTail) list.push(list[list.length - 1].clone().addScaledVector(tailDir, YUI_RAIL_TERMINAL_TAIL_M));
+  return list;
+}
+
+function runCurve(points: readonly THREE.Vector3[], atHead: boolean, atTail: boolean): YuiRailCurve {
+  return new YuiRailCurve(extendTerminalTail(points, atHead, atTail), false, 'centripetal');
+}
+
 /** 只鋪當前地圖這一段（可多段）；`null` 代表全線，乘車演出時使用。 */
 export function yuiRailCurveRuns(mapId: OkinawaSceneMapId | null): YuiRailCurveRun[] {
-  if (!mapId) return [{ key: 'full', curve: FULL_CURVE }];
+  if (!mapId) return [{ key: 'full', curve: runCurve(TRACK_POINTS, true, true) }];
   const runs: YuiRailCurveRun[] = [];
   let index = 0;
   while (index < TRACK_POINTS.length) {
@@ -106,7 +133,7 @@ export function yuiRailCurveRuns(mapId: OkinawaSceneMapId | null): YuiRailCurveR
     const to = Math.min(TRACK_POINTS.length - 1, end + 1);
     runs.push({
       key: `run-${from}-${to}`,
-      curve: new YuiRailCurve(TRACK_POINTS.slice(from, to + 1), false, 'centripetal'),
+      curve: runCurve(TRACK_POINTS.slice(from, to + 1), from === 0, to === TRACK_POINTS.length - 1),
     });
     index = end + 1;
   }
@@ -172,8 +199,20 @@ export interface YuiRailPillar {
 }
 
 /**
- * 沿線橋墩：每隔約 4.6m 一根，頂端高度直接查曲線，
- * 因此永遠頂住樑底面（不懸空、也不穿出樑頂）。
+ * 樑體（含樑底朱紅飾帶）在該斷面的實際最低點高度。
+ *
+ * 擠出斷面垂直於切線，樑底高度要乘上俯仰角的餘弦；橋墩多抓
+ * `YUI_RAIL_PILLAR_TOP_OVERLAP` 伸進飾帶裡，任何坡度都不會出現縫隙。
+ */
+export function yuiRailBeamUnderYAt(y: number, tangent: THREE.Vector3): number {
+  const length = tangent.length() || 1;
+  const pitchFactor = Math.hypot(tangent.x, tangent.z) / length;
+  return y - (HALF_THICKNESS + YUI_RAIL_ACCENT_HEIGHT) * pitchFactor;
+}
+
+/**
+ * 沿線橋墩：每隔約 4.6m 一根，頂端直接查曲線與切線，
+ * 因此永遠頂住樑底飾帶的實際下緣（不懸空、也不會穿出樑頂）。
  */
 export function yuiRailPillars(mapId: OkinawaSceneMapId | null): YuiRailPillar[] {
   const count = Math.max(2, Math.floor(TRACK_LENGTH_3D / YUI_RAIL_PILLAR_SPACING));
@@ -183,7 +222,8 @@ export function yuiRailPillars(mapId: OkinawaSceneMapId | null): YuiRailPillar[]
     if (fraction >= 1) break;
     const point = FULL_CURVE.getPointAt(fraction);
     if (mapId && !isPointInOkinawaSceneMap(mapId, point.x, point.z)) continue;
-    const top = point.y - HALF_THICKNESS;
+    const tangent = FULL_CURVE.getTangentAt(fraction);
+    const top = yuiRailBeamUnderYAt(point.y, tangent) + YUI_RAIL_PILLAR_TOP_OVERLAP;
     if (top < 0.35) continue;
     pillars.push({ key: `pillar-${fraction.toFixed(4)}`, x: point.x, z: point.z, top, height: top });
   }

@@ -83,7 +83,7 @@ export const OKINAWA_RADAR_MAP_ENTRIES: readonly OkinawaRadarMapEntry[] = OKINAW
 /** 八位主線 NPC 的傳送空地：站在 NPC 前方 1.7～2.2m，立刻可觸發對話。 */
 export const OKINAWA_NPC_TELEPORTS: Record<OkinawaLevelId, OkinawaTeleportTarget> = {
   customs: { x: -1.0, z: 15.0, yaw: Math.atan2(-1.2, -0.4) },
-  'yui-rail': { x: 6.0, z: 13.0, yaw: Math.atan2(2.4, -0.4) },
+  'yui-rail': { x: 2.9, z: 12.8, yaw: Math.PI / 2 },
   minshuku: { x: 17.8, z: 12.6, yaw: Math.PI },
   restaurant: { x: -3.5, z: 7.4, yaw: 0 },
   shopping: { x: 3.6, z: 3.0, yaw: 0 },

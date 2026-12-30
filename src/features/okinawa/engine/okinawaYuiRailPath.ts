@@ -12,7 +12,6 @@ import {
   type OkinawaRailStationId,
 } from '../../../data/okinawa/railStations';
 import {
-  OKINAWA_RAIL_BEAM_BLEND_M,
   OKINAWA_RAIL_BEAM_FLAT_M,
   OKINAWA_RAIL_BEAM_STOP_Y,
   OKINAWA_RAIL_BEAM_TRANSIT_Y,
@@ -85,11 +84,14 @@ function buildPath(): { samples: OkinawaRailPathSample[]; stationIndex: Map<Okin
     const previous = points[Math.max(0, index - 1)];
     const next = points[Math.min(points.length - 1, index + 1)];
     const s = index === 0 ? 0 : Math.hypot(point.x - previous.x, point.z - previous.z);
+    // 首尾取樣點沒有鄰點可取中央差分，改用單側差分；否則末點切線會退化成 0。
+    const behind = index === 0 ? point : previous;
+    const ahead = index === points.length - 1 ? point : next;
     return {
       x: point.x,
       z: point.z,
       s,
-      heading: Math.atan2(next.x - previous.x, next.z - previous.z),
+      heading: Math.atan2(ahead.x - behind.x, ahead.z - behind.z),
     };
   });
   let total = 0;
@@ -164,19 +166,30 @@ function smoothstep(edge0: number, edge1: number, value: number): number {
 }
 
 /**
- * 軌道樑高度：行駛段為 4.3m 高架，進站前平滑降到 2.0m 與月台齊平。
- * 月台前後各保留一段低位，列車停穩後車門正好對上階梯平台。
+ * 軌道樑高度：月台前後保持與踏面同高，站與站之間以一段平滑緩坡抬升到巡航高度。
+ *
+ * 每一跨（兩座相鄰車站之間）各自計算「離最近車站多遠」，緩坡長度自動取跨距的一半
+ * 減去月台平段；跨距太短時兩端緩坡會在中點以零斜率交會，因此剖面是連續可微的
+ * 圓滑山脊——不會再出現兩段 smoothstep 取 min 造成的尖銳駝峰折角。
  */
 export function railBeamHeightAt(t: number): number {
-  const flat = OKINAWA_RAIL_BEAM_FLAT_M / OKINAWA_RAIL_LENGTH;
-  const blend = OKINAWA_RAIL_BEAM_BLEND_M / OKINAWA_RAIL_LENGTH;
-  let height = OKINAWA_RAIL_BEAM_TRANSIT_Y;
-  for (const stationId of OKINAWA_RAIL_STATION_IDS) {
-    const distanceToStation = Math.abs(t - OKINAWA_RAIL_STATION_PROGRESS[stationId]);
-    const lift = smoothstep(flat, flat + blend, distanceToStation);
-    height = Math.min(height, OKINAWA_RAIL_BEAM_STOP_Y + (OKINAWA_RAIL_BEAM_TRANSIT_Y - OKINAWA_RAIL_BEAM_STOP_Y) * lift);
+  const clamped = Math.min(1, Math.max(0, Number.isFinite(t) ? t : 0));
+  const stops = OKINAWA_RAIL_STATION_IDS.map((id) => OKINAWA_RAIL_STATION_PROGRESS[id]);
+  const first = stops[0];
+  const last = stops[stops.length - 1];
+  if (clamped <= first || clamped >= last) return OKINAWA_RAIL_BEAM_STOP_Y;
+
+  for (let span = 0; span < stops.length - 1; span += 1) {
+    const from = stops[span];
+    const to = stops[span + 1];
+    if (clamped < from || clamped > to) continue;
+    const spanMeters = (to - from) * OKINAWA_RAIL_LENGTH;
+    const rampMeters = Math.max(0.5, spanMeters / 2 - OKINAWA_RAIL_BEAM_FLAT_M);
+    const distanceToStation = Math.min(clamped - from, to - clamped) * OKINAWA_RAIL_LENGTH;
+    const rise = smoothstep(OKINAWA_RAIL_BEAM_FLAT_M, OKINAWA_RAIL_BEAM_FLAT_M + rampMeters, distanceToStation);
+    return OKINAWA_RAIL_BEAM_STOP_Y + (OKINAWA_RAIL_BEAM_TRANSIT_Y - OKINAWA_RAIL_BEAM_STOP_Y) * rise;
   }
-  return height;
+  return OKINAWA_RAIL_BEAM_STOP_Y;
 }
 
 /** 弧長比例 → 列車底盤中心的世界座標（含軌道高度）。 */
