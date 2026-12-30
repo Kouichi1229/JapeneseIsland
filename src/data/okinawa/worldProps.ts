@@ -19,6 +19,8 @@ import {
 import { SHURI_CASTLE_WALL_BOXES, SHURI_CASTLE_RAMPARTS } from './shuriCastle';
 import { SHURI_MINSHUKU, SHURI_MINSHUKU_OBSTACLE } from './shuriMinshuku';
 import { SENAGA_CLUSTER_SHOP_BOXES } from './senagaTerrace';
+import { SENAGA_TERRACE_COLLISION_BOXES } from './senagaCollision';
+import { TAKETOMI_BRIDGE_RAIL_BOXES } from './taketomiBridge';
 import { SENAGA_PLAZA_OBSTACLE_BOXES } from './senagaPlaza';
 import { SENAGA_PLAZA_DECOR_BOXES } from './senagaPlazaDecor';
 import { OKINAWA_SENAGA_SHUTTLE_BUS_OBSTACLE_BOXES } from './shuttleBus';
@@ -170,6 +172,7 @@ export const OKINAWA_OBSTACLE_BOXES: OkinawaObstacleBox[] = [
     maxZ: box.maxZ,
   })),
   ...SENAGA_CLUSTER_SHOP_BOXES.map((box) => ({ ...box })),
+  ...SENAGA_TERRACE_COLLISION_BOXES.map((box) => ({ ...box })),
   ...SENAGA_PLAZA_OBSTACLE_BOXES.map((box) => ({ ...box })),
   ...SENAGA_PLAZA_DECOR_BOXES.map((box) => ({
     id: box.id,
@@ -179,6 +182,7 @@ export const OKINAWA_OBSTACLE_BOXES: OkinawaObstacleBox[] = [
     maxZ: box.z + box.depth / 2,
   })),
   ...OKINAWA_SENAGA_SHUTTLE_BUS_OBSTACLE_BOXES.map((box) => ({ ...box })),
+  ...TAKETOMI_BRIDGE_RAIL_BOXES.map((box) => ({ ...box })),
   obstacleBox('taketomi-coral-west', TAKETOMI_CORAL_WEST.x, TAKETOMI_CORAL_WEST.z, 2.0, 0.6),
   obstacleBox('taketomi-coral-east', TAKETOMI_CORAL_EAST.x, TAKETOMI_CORAL_EAST.z, 2.0, 0.6),
   obstacleBox('taketomi-buffalo-cart', TAKETOMI_BUFFALO.x, TAKETOMI_BUFFALO.z, 1.8, 1.6),

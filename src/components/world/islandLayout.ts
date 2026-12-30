@@ -1,5 +1,6 @@
 import type { Island, IslandSeason, IslandSpot } from '../../types';
 import { okinawaWalkTerraceHeightAt } from '../../features/okinawa/engine/okinawaWalkSurface';
+import { OKINAWA_WALK_TERRACE_RAIL_OBSTACLES } from '../../features/okinawa/engine/okinawaWalkTerraceRails';
 import { isOkinawaIslandId } from '../../utils/okinawaIsland';
 import {
   KNOWLEDGE_NPC_POSITION,
@@ -1442,6 +1443,10 @@ export function islandObstacles(island: Island, includeSpots = false, walkMode =
     for (const obstacle of fujiIslandObstacles()) obstacles.push(obstacle);
   } else {
     obstacles.push({ x: 0, z: 0, radius: Math.max(1.05, radius * 0.15) });
+  }
+  if (isOkinawaIslandId(island.id)) {
+    // 白色露台的石階兩側與平台女兒牆：單島箱庭只能從正面石階登頂。
+    obstacles.push(...OKINAWA_WALK_TERRACE_RAIL_OBSTACLES);
   }
   if (island.landmarkType === 'kawagoe-clock') {
     // 風鈴迴廊立柱與鯛魚籤箱不可穿越；廊下通道保持暢通。
