@@ -11,6 +11,7 @@ import {
   KINJO_STONE_PATH_LANDINGS,
   KINJO_STONE_PATH_LENGTH,
   KINJO_STONE_PATH_RUN_FRAMES,
+  KINJO_STONE_PATH_TURN_S,
   kinjoStonePathPointAtS,
   kinjoStonePathProfileAtS,
   kinjoStonePathSurfaceAtS,
@@ -180,7 +181,28 @@ function buildBases(): KinjoStoneBase[] {
   return bases;
 }
 
-function buildCurbs(): KinjoStoneCurb[] {
+/**
+ * 路緣石是否會壓到對向步道的鋪面。
+ *
+ * L 型轉角的內側，兩段步道的路緣石往轉角延長後會沿著另一段步道的中心線
+ * 橫向切過石板路，形成兩條直角交叉線。偵測方式是取路緣石中心與兩端點，
+ * 只要有一點落在步道可站立半寬內，就代表這塊路緣石會橫跨石板，必須刪除。
+ */
+function curbCrossesPavement(x: number, z: number, yaw: number, halfLength: number): boolean {
+  const tangentX = Math.sin(yaw);
+  const tangentZ = Math.cos(yaw);
+  const reach = halfLength + 0.02;
+  const samples = [
+    [x, z],
+    [x + tangentX * reach, z + tangentZ * reach],
+    [x - tangentX * reach, z - tangentZ * reach],
+  ] as const;
+  return samples.some(([px, pz]) => (
+    projectOntoKinjoStonePath(px, pz).distance < KINJO_STONE_PATH.width / 2
+  ));
+}
+
+function buildRunCurbs(): KinjoStoneCurb[] {
   const curbs: KinjoStoneCurb[] = [];
   const offset = KINJO_STONE_PATH.width / 2 + KINJO_STONE_PATH.curb.offset;
   for (const frame of KINJO_STONE_PATH_RUN_FRAMES) {
@@ -191,6 +213,7 @@ function buildCurbs(): KinjoStoneCurb[] {
       const point = kinjoStonePathPointAtS(s);
       for (const side of [-1, 1] as const) {
         const position = across(point, side * offset);
+        if (curbCrossesPavement(position.x, position.z, frame.yaw, (stepLength + 0.02) / 2)) continue;
         const rise = KINJO_STONE_PATH.curb.height
           + (unit(index, side > 0 ? 59 : 67) - 0.5) * KINJO_STONE_PATH.curb.heightJitter * 2;
         curbs.push({
@@ -203,6 +226,39 @@ function buildCurbs(): KinjoStoneCurb[] {
         });
       }
     }
+  }
+  return curbs;
+}
+
+/**
+ * 轉彎外側圓弧的收邊路緣石。
+ *
+ * 兩段外側路緣石在轉角圓台上各停在外緣（約 1.58m 半徑、-60° 與 -150°），
+ * 中間 90° 的深綠色圓弧缺口沒有任何收邊。這裡沿著同一半徑補上一圈連續的
+ * 灰色路緣石，讓石疊道左右外框完整閉合。
+ */
+function buildTurnArcCurbs(): KinjoStoneCurb[] {
+  const curbs: KinjoStoneCurb[] = [];
+  const center = kinjoStonePathPointAtS(KINJO_STONE_PATH_TURN_S);
+  const radius = KINJO_STONE_PATH.width / 2 + KINJO_STONE_PATH.curb.offset;
+  const startAngle = (-150 * Math.PI) / 180;
+  const endAngle = (-60 * Math.PI) / 180;
+  const segments = 8;
+  const step = (endAngle - startAngle) / segments;
+  const chord = 2 * radius * Math.sin(step / 2) + 0.05;
+  const baseY = kinjoStonePathSurfaceAtS(KINJO_STONE_PATH_TURN_S);
+  for (let index = 0; index < segments; index += 1) {
+    const angle = startAngle + step * (index + 0.5);
+    const rise = KINJO_STONE_PATH.curb.height
+      + (unit(index, 37) - 0.5) * KINJO_STONE_PATH.curb.heightJitter * 2;
+    curbs.push({
+      x: center.x + Math.cos(angle) * radius,
+      z: center.z + Math.sin(angle) * radius,
+      width: KINJO_STONE_PATH.curb.width,
+      length: chord,
+      topY: baseY + Math.max(0.03, rise),
+      yaw: -angle,
+    });
   }
   return curbs;
 }
@@ -257,10 +313,52 @@ function buildLanterns(): KinjoStoneLantern[] {
 export const KINJO_STONE_PATH_LAYOUT: KinjoStonePathLayout = {
   slabs: buildSlabs(),
   bases: buildBases(),
-  curbs: buildCurbs(),
+  curbs: [...buildRunCurbs(), ...buildTurnArcCurbs()],
   rocks: buildRocks(),
   lanterns: buildLanterns(),
 };
+
+/** 轉角空曠深綠色底板上的補鋪石板（不屬於兩段步道的規則列，只做局部點綴）。 */
+export interface KinjoTurnFillSlab {
+  id: string;
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+  topY: number;
+  yaw: number;
+  tone: number;
+  thickness: number;
+  sides: number;
+}
+
+const TURN_FILL_SPECS = [
+  { angle: -135, radius: 1.02, width: 0.46, depth: 0.4, yaw: -0.5, tone: 0, sides: 6 },
+  { angle: -120, radius: 1.05, width: 0.56, depth: 0.48, yaw: 0.8, tone: 2, sides: 7 },
+  { angle: -105, radius: 1.1, width: 0.5, depth: 0.44, yaw: 0.3, tone: 1, sides: 5 },
+  { angle: -90, radius: 1.05, width: 0.46, depth: 0.4, yaw: -0.5, tone: 0, sides: 6 },
+  { angle: -75, radius: 1.05, width: 0.46, depth: 0.4, yaw: -0.5, tone: 2, sides: 5 },
+] as const;
+
+export const KINJO_STONE_PATH_TURN_FILL_SLABS: readonly KinjoTurnFillSlab[] = (() => {
+  const center = kinjoStonePathPointAtS(KINJO_STONE_PATH_TURN_S);
+  const surface = kinjoStonePathSurfaceAtS(KINJO_STONE_PATH_TURN_S);
+  return TURN_FILL_SPECS.map((spec, index) => {
+    const angle = (spec.angle * Math.PI) / 180;
+    return {
+      id: `kinjo-turn-fill-${index}`,
+      x: center.x + Math.cos(angle) * spec.radius,
+      z: center.z + Math.sin(angle) * spec.radius,
+      width: spec.width,
+      depth: spec.depth,
+      topY: surface + 0.006 + index * 0.0008,
+      yaw: spec.yaw,
+      tone: spec.tone,
+      thickness: 0.06,
+      sides: spec.sides,
+    };
+  });
+})();
 
 /** 點到步道中心線的距離；周邊設施用它避開鋪面。 */
 export function distanceToKinjoStonePath(x: number, z: number): number {
