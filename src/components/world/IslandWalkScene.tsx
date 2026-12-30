@@ -30,6 +30,7 @@ import {
   GEOGRAPHY_HOLOGRAM_FLOAT_HEIGHT,
   ISLAND_SURFACE_Y,
   KNOWLEDGE_SHELF_SPOTS,
+  KANAZAWA_TEA_STREET_PORTAL,
   KYOTO_SLOPE_PORTAL_OFFSET,
   ODAIBA_BAY,
   ODAIBA_BRIDGE,
@@ -41,6 +42,7 @@ import {
   resolveIslandSpots,
 } from './islandLayout';
 import { WORLD_FLOAT_LABEL_CLASS } from './WorldFloatLabel';
+import TeaStreetPortal from './scenes/teaStreetPortal';
 
 /** 單島觀光箱庭：地形放大倍率 */
 const SCALE = 1.5;
@@ -304,6 +306,7 @@ export default function IslandWalkScene({
   onOpenOmamori,
   onOpenKnowledgeShop,
   onEnterKyotoSlope,
+  onEnterTeaStreet,
   treasureDate = '',
   collectedTreasureIds = [],
   onCollectTreasure,
@@ -336,6 +339,8 @@ export default function IslandWalkScene({
   onOpenKnowledgeShop?: () => void;
   /** 在京都島內走進「二年坂・三年坂」傳送光圈時，切換到獨立沙盒場景 */
   onEnterKyotoSlope?: () => void;
+  /** 金澤敬語島東茶屋街：走進茶屋前傳送點時進入茶街沙盒 */
+  onEnterTeaStreet?: () => void;
   treasureDate?: string;
   collectedTreasureIds?: string[];
   onCollectTreasure?: (spot: DailyTreasureSpot) => void;
@@ -378,7 +383,9 @@ export default function IslandWalkScene({
   const knowledgeShelfStatus = useRef<boolean | null>(null);
   const knowledgeCamera = useRef(createKnowledgeCameraState());
   const kyotoPortalStatus = useRef(false);
+  const teaStreetPortalStatus = useRef(false);
   const isKyotoPortalIsland = island.id === 'kana-island';
+  const isTeaStreetPortalIsland = island.id === 'keigo-island' && Boolean(onEnterTeaStreet);
   const isKnowledgeIsland = island.landmarkType === 'knowledge-island';
   const controls = useRef<Controls>(null);
 
@@ -471,7 +478,11 @@ export default function IslandWalkScene({
 
     if (isKyotoPortalIsland && onEnterKyotoSlope) {
       const distance = Math.hypot(localX - KYOTO_SLOPE_PORTAL_OFFSET[0], localZ - KYOTO_SLOPE_PORTAL_OFFSET[1]);
-      if (distance < 2.6) candidates.push({ distance, label: '進入二年坂', run: onEnterKyotoSlope });
+      if (distance < 2.6) candidates.push({ distance, label: locale === 'en' ? 'Enter Ninenzaka' : '進入二年坂', run: onEnterKyotoSlope });
+    }
+    if (isTeaStreetPortalIsland && onEnterTeaStreet) {
+      const distance = Math.hypot(localX - KANAZAWA_TEA_STREET_PORTAL[0], localZ - KANAZAWA_TEA_STREET_PORTAL[1]);
+      if (distance < 2.6) candidates.push({ distance, label: locale === 'en' ? 'Enter the Tea Street' : '進入茶街沙盒', run: onEnterTeaStreet });
     }
     if (shop) {
       const [shopX, shopZ] = islandShopPosition(radius, island);
@@ -517,7 +528,7 @@ export default function IslandWalkScene({
     }
     candidates.sort((a, b) => a.distance - b.distance);
     return candidates[0] ?? null;
-  }, [collectTreasure, isKyotoPortalIsland, isKnowledgeIsland, island, onEnterKyotoSlope, onNpcMessage, onOpenKnowledgeShop, onOpenShop, onVisitSpot, radius, shop, spots, visibleTreasureSpots, walkToSpot]);
+  }, [collectTreasure, isKyotoPortalIsland, isTeaStreetPortalIsland, isKnowledgeIsland, island, locale, onEnterKyotoSlope, onEnterTeaStreet, onNpcMessage, onOpenKnowledgeShop, onOpenShop, onVisitSpot, radius, shop, spots, visibleTreasureSpots, walkToSpot]);
 
   const contextLabel = useRef<string | null>(null);
   const reportContextLabel = useCallback((label: string | null) => {
@@ -657,6 +668,12 @@ export default function IslandWalkScene({
       kyotoPortalStatus.current = nearPortal;
     }
 
+    if (isTeaStreetPortalIsland && onEnterTeaStreet) {
+      const nearPortal = Math.hypot(localX - KANAZAWA_TEA_STREET_PORTAL[0], localZ - KANAZAWA_TEA_STREET_PORTAL[1]) < 1.0;
+      if (nearPortal && !teaStreetPortalStatus.current && !modalOpen) onEnterTeaStreet();
+      teaStreetPortalStatus.current = nearPortal;
+    }
+
     if (shop) {
       const [shopX, shopZ] = islandShopPosition(radius, island);
       const nearShop = Math.hypot(localX - shopX, localZ - shopZ) < 1.35;
@@ -771,6 +788,7 @@ export default function IslandWalkScene({
         <OnsenSteamDrift position={[BEPPU_KINRIN_LAKE.x, 0.82, BEPPU_KINRIN_LAKE.z]} scale={1.15} />
         <OnsenSteamDrift position={[BEPPU_KINRIN_LAKE.x + 1.25, 0.74, BEPPU_KINRIN_LAKE.z - 0.75]} scale={0.95} />
       </>}
+      {isTeaStreetPortalIsland && onEnterTeaStreet && <TeaStreetPortal modalOpen={modalOpen} onEnter={onEnterTeaStreet} english={locale === 'en'} />}
       {island.id === 'reason-island' && <TojinboSeaSpray position={[FUKUI_TOJINBO_POSITION[0], 0.9, FUKUI_TOJINBO_POSITION[1]]} />}
       {island.id === 'conjecture-island' && <OdaibaBayBreeze position={[ODAIBA_BAY.x + 0.4, 0.78, ODAIBA_BAY.z + 2.1]} />}
     </group>

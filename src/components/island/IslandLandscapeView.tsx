@@ -105,6 +105,7 @@ export default function IslandLandscapeView({
           <small>{island.landmarkName}</small>
         </div>
         {shop && <button type="button" className="island-ls-tool-button" onClick={() => setShopOpen(true)}><GameIcon name="shop" size={13} /> {t('名產店')}</button>}
+        {islandId === 'keigo-island' && <Link href="/?tea=1&from=island" className="island-ls-tool-button"><GameIcon name="torii" size={13} /> {t('茶街へ')}</Link>}
         <div className="island-ls-tabs" role="tablist" aria-label={t('學習模式切換')} ref={tabsRef}>
           <button
             type="button"

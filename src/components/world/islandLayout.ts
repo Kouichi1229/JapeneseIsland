@@ -213,6 +213,9 @@ export const KANAZAWA_21C = {
 export const KANAZAWA_SHOP_POSITION: [number, number] = [-3.6, 6.4];
 export const KANAZAWA_GUIDE_POSITION: [number, number] = [3.3, 4.5];
 
+/** 東茶屋街中央町家前的茶街沙盒傳送點（燈籠＋「茶街へ」標牌）。 */
+export const KANAZAWA_TEA_STREET_PORTAL: [number, number] = [5.7, 2.35];
+
 /** 彩色玻璃環的碰撞取樣點：與場景中的三段玻璃弧牆共用同一組角度與半徑。 */
 export function kanazawaColourHouseWalls(): IslandObstacle[] {
   const { x, z, rings } = KANAZAWA_21C.colourHouse;
