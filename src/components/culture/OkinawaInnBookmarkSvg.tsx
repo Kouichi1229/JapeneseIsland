@@ -81,7 +81,7 @@ export default function OkinawaInnBookmarkSvg({ className = '' }: { className?: 
             fontWeight={700}
             fill={columnIndex === 0 ? '#4a2c1c' : '#6b4226'}
             textAnchor="middle"
-            fontFamily="'Noto Serif JP', 'Yu Mincho', serif"
+            fontFamily="var(--font-serif)"
           >{glyph}</text>
         ))}
       </g>
