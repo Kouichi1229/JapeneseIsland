@@ -24,6 +24,24 @@ export type ChangelogEntry = {
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: 'v2.7',
+    date: '2026-12-31',
+    title: '單字冒險島正式開放 × 金澤茶街敬語五幕 × 戀愛島日常 258 組 × 沖繩石疊道與工坊升級 × 數位印章',
+    highlights: [
+      '單字冒險島正式開放：站長預覽鎖全部移除，從群島地圖點島或底部導覽就能直接登島，N5～N1 三章言靈試煉、道具茶屋與錯題淨化全面開放給所有玩家。',
+      '金澤茶街敬語五幕上線：走進東茶屋街，和菓子店店員、旅館女將到同行朋友各一幕，錯了停下來重選，練會丁寧語、尊敬語、謙讓語與常體的使用時機。',
+      '戀愛心動島日常對話擴充 258 組：六位角色 Lv.1～Lv.5 各有專屬話題輪播，日常閒聊不再反覆聽到同一句。',
+      '沖繩旅行島石疊道與工坊升級：金城町石疊道緩坡可直接散步，壺屋通石獅子工房與首里老街動線更順，走上斜坡就能看見紅瓦街景。',
+      '數位印章上線：頁尾原創聲明旁蓋上朱紅「太陽島ポカポカ」數位印章，作品出處與收藏感一次到位。',
+    ],
+    links: [
+      { label: '單字冒險島', href: '/vocab-rpg', icon: 'sword' },
+      { label: '金澤茶街', href: '/?tea=1', icon: 'torii' },
+      { label: '沖繩島', href: '/island/okinawa-island', icon: 'hiker' },
+      { label: '進度護照', href: '/progress', icon: 'medal' },
+    ],
+  },
+  {
     version: 'v2.6',
     date: '2026-12-27',
     title: '世界群島緊湊重排 × 三大主島 Coming Soon × 雙排導覽',

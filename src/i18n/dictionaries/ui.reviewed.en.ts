@@ -797,6 +797,22 @@ export const uiReviewedEn: TranslationDictionary = {
   '純閒聊模式已解鎖：點「換個話題」繼續無限聊天，不消耗次數。': 'Free chat unlocked: tap “Next topic” to keep chatting with no limit.',
   '今日對話次數已用完，切到「日常閒聊」分頁就能無限純閒聊。': 'Today’s chats are used up. Switch to the “Everyday chat” tab for unlimited free chat.',
 
+  // Changelog v2.7
+  '單字冒險島正式開放 × 金澤茶街敬語五幕 × 戀愛島日常 258 組 × 沖繩石疊道與工坊升級 × 數位印章':
+    'Vocab Adventure Island official launch × Kanazawa tea street keigo in five acts × 258 daily chats on Love Island × Okinawa stone path and workshop upgrade × Digital seal',
+  '單字冒險島正式開放：站長預覽鎖全部移除，從群島地圖點島或底部導覽就能直接登島，N5～N1 三章言靈試煉、道具茶屋與錯題淨化全面開放給所有玩家。':
+    'Vocab Adventure Island is officially open: every admin preview lock is gone, so tap the island on the map or in the bottom navigation and enter directly—all three N5–N1 chapters, the item tea house and mistake drills now welcome every player.',
+  '金澤茶街敬語五幕上線：走進東茶屋街，和菓子店店員、旅館女將到同行朋友各一幕，錯了停下來重選，練會丁寧語、尊敬語、謙讓語與常體的使用時機。':
+    'Kanazawa tea street keigo in five acts: walk into Higashi Chaya and meet the wagashi clerk, the ryokan hostess and a travel companion. A wrong choice pauses the story so you can pick again, learning when to use polite, respectful, humble and plain forms.',
+  '戀愛心動島日常對話擴充 258 組：六位角色 Lv.1～Lv.5 各有專屬話題輪播，日常閒聊不再反覆聽到同一句。':
+    'Love Island daily chats expand to 258 sets: all six characters rotate their own topics from Lv.1 to Lv.5, so everyday chats stop repeating the same line.',
+  '沖繩旅行島石疊道與工坊升級：金城町石疊道緩坡可直接散步，壺屋通石獅子工房與首里老街動線更順，走上斜坡就能看見紅瓦街景。':
+    'Okinawa Travel Island stone path and workshop upgrade: the gentle slope of the Kinjo stone path is walkable, and the Tsuboya shisa workshop and Shuri old-town route flow better, with red-tile streetscapes waiting at the top.',
+  '數位印章上線：頁尾原創聲明旁蓋上朱紅「太陽島ポカポカ」數位印章，作品出處與收藏感一次到位。':
+    'Digital seal launch: a vermilion Sun Island seal now sits beside the original-work notice in the footer, marking authorship and collectibility at a glance.',
+  '金澤茶街': 'Kanazawa Tea Street',
+  '進度護照': 'Adventurer Passport',
+
   // Changelog v2.6 / v2.5
   '世界群島緊湊重排 × 三大主島 Coming Soon × 雙排導覽':
     'Compact world archipelago × Three flagship islands Coming Soon × Two-row navigation',
