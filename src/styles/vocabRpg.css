@@ -470,19 +470,25 @@ html[data-theme="night-sea"] .vrpg-equip-slot-label,
 html[data-theme="night-sea"] .vrpg-equip-slot-empty{color:#CBD5E1}
 html[data-theme="night-sea"] .vrpg-equip-slot-seal{border-color:#FB7185;color:#FECDD3;background:rgba(15,23,42,.85)}
 
-/* ---------- 裝備更換清單 ---------- */
-.vrpg-picker{border-radius:16px;border:1px solid var(--vrpg-border);background:var(--vrpg-panel);padding:10px 12px}
-.vrpg-picker-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.vrpg-picker-head h3{margin:0;font-size:13px}
-.vrpg-picker-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
-.vrpg-picker-item{display:flex;width:100%;align-items:center;gap:8px;padding:7px 9px;border-radius:12px;border:1px solid var(--vrpg-border);background:var(--vrpg-paper);color:var(--vrpg-ink);text-align:left;cursor:pointer}
-.vrpg-picker-item.equipped{border-color:#D4AF37;box-shadow:inset 0 0 0 1px rgba(212,175,55,.5)}
+/* ---------- 裝備更換浮層：桌機／手機統一中央 2×2 道具格，一屏看完不下滑 ---------- */
+.vrpg-picker-backdrop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:rgba(45,41,38,.48);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.vrpg-picker{width:min(680px,100%);max-height:100%;overflow:hidden;border-radius:18px;border:1px solid var(--vrpg-washi-edge);background:radial-gradient(130% 130% at 10% 0%,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 60%),linear-gradient(165deg,#FFFBF0 0%,#F4E7CC 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.65),inset 0 0 0 4px rgba(197,158,102,.14),0 18px 44px rgba(45,41,38,.34);padding:14px}
+.vrpg-picker-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.vrpg-picker-head h3{margin:0;font-size:16px;font-weight:900;letter-spacing:.04em;color:#5A422A}
+.vrpg-picker-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.vrpg-picker-list>li{display:flex;min-width:0}
+.vrpg-picker-item{position:relative;display:flex;flex:1;flex-direction:column;align-items:center;gap:5px;min-height:132px;padding:12px 10px 10px;border-radius:14px;border:1px solid #CDB992;background:radial-gradient(130% 120% at 15% 0%,rgba(255,255,255,.92) 0%,rgba(255,255,255,0) 60%),linear-gradient(170deg,#FFFDF6 0%,#F3E7CE 100%);color:var(--vrpg-ink);text-align:center;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 5px rgba(72,52,28,.1);transition:transform .12s ease,border-color .16s ease}
+.vrpg-picker-item:hover{transform:translateY(-1px);border-color:#D4AF37}
+.vrpg-picker-item.equipped{border-color:#D4AF37;box-shadow:inset 0 0 0 2px rgba(212,175,55,.5),0 4px 12px rgba(180,140,40,.2)}
 .vrpg-picker-item-body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
-.vrpg-picker-item-body strong{font-size:12px}
-.vrpg-picker-item-body small{font-size:10.5px;color:var(--vrpg-sub);line-height:1.35}
-.vrpg-picker-item-action{flex:0 0 auto;padding:5px 10px;border:1.5px solid var(--vrpg-btn-edge);border-bottom-width:3px;border-bottom-color:var(--vrpg-btn-edge-dark);background:linear-gradient(180deg,var(--vrpg-btn-hi) 0%,var(--vrpg-btn-face) 100%);font-size:11px;font-weight:800;color:var(--vrpg-btn-ink);white-space:nowrap}
-.vrpg-picker-item .vrpg-seal-badge{font-size:9px;letter-spacing:.06em;padding:2px 6px}
-.vrpg-picker-empty{margin:8px 0 0;font-size:11.5px;color:var(--vrpg-sub)}
+.vrpg-picker-item-body strong{font-size:13.5px;font-weight:900;line-height:1.3;overflow-wrap:anywhere}
+.vrpg-picker-item-body small{font-size:10.5px;color:var(--vrpg-sub);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vrpg-picker-item-action{flex:0 0 auto;padding:5px 14px;border:1.5px solid var(--vrpg-btn-edge);border-bottom-width:3px;border-bottom-color:var(--vrpg-btn-edge-dark);background:linear-gradient(180deg,var(--vrpg-btn-hi) 0%,var(--vrpg-btn-face) 100%);font-size:11.5px;font-weight:900;color:var(--vrpg-btn-ink);white-space:nowrap}
+.vrpg-picker-item .vrpg-seal-badge{position:absolute;top:8px;right:8px;font-size:9px;letter-spacing:.06em;padding:2px 6px}
+.vrpg-picker-empty{margin:0;font-size:12px;color:var(--vrpg-sub);text-align:center;padding:18px 0}
+html[data-theme="night-sea"] .vrpg-picker{border-color:#475569;background:radial-gradient(130% 130% at 10% 0%,rgba(148,163,184,.16) 0%,rgba(148,163,184,0) 60%),linear-gradient(165deg,#1E293B 0%,#111C2E 100%)}
+html[data-theme="night-sea"] .vrpg-picker-head h3{color:#F1F5F9}
+html[data-theme="night-sea"] .vrpg-picker-item{border-color:#475569;background:radial-gradient(130% 120% at 15% 0%,rgba(148,163,184,.2) 0%,rgba(148,163,184,0) 60%),linear-gradient(170deg,#1E293B 0%,#131F31 100%);color:#F1F5F9}
 
 /* ---------- 角色戰鬥屬性：和紙結構化面板 ---------- */
 .vrpg-stats{border-radius:18px;border:1px solid var(--vrpg-washi-edge);background:radial-gradient(130% 130% at 10% 0%,rgba(255,255,255,.8) 0%,rgba(255,255,255,0) 60%),linear-gradient(165deg,#FFFBF0 0%,#F4E7CC 100%);padding:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.65),inset 0 0 0 4px rgba(197,158,102,.14),0 3px 10px rgba(72,52,28,.1)}
@@ -515,10 +521,12 @@ html[data-theme="night-sea"] .vrpg-stat-delta{color:#4ADE80}
 .vrpg-shop-owned{align-self:flex-start;padding:4px 10px;border-radius:999px;border:1px solid #D4AF37;background:rgba(212,175,55,.16);font-size:11px;font-weight:800;color:var(--vrpg-gold)}
 
 @media (min-width:768px){
+  .vrpg-prep-tabs{max-width:560px}
+  .vrpg-character{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;align-items:start}
   .vrpg-equip-board{grid-template-columns:minmax(0,.92fr) minmax(0,1.4fr) minmax(0,.92fr);grid-template-areas:"left portrait right";align-items:stretch}
   .vrpg-equip-portrait{height:340px}
   .vrpg-equip-slot{min-height:136px}
-  .vrpg-stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .vrpg-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 /* ---------- 觸控零延遲：所有可點元素略過 300ms 雙擊縮放等待 ---------- */
