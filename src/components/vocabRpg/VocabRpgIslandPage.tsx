@@ -14,6 +14,8 @@ import { resolveBattleSetup, showsFuriganaForStage } from '../../utils/vocabRpg/
 import { nextStageId, wrongWordIdsOf } from '../../utils/vocabRpg/stageFlow';
 import { CHAPTER_1_ID, CHAPTER_2_ID, CHAPTER_3_ID } from '../../utils/vocabRpg/constants';
 import { settleBattle } from '../../features/vocabRpg/engine/battleSettlement';
+import { generateJlptMockExam, gradeJlptMockExam } from '../../features/vocabRpg/engine/jlptMockExamEngine';
+import { withWrongWords } from '../../features/vocabRpg/persistence/storage';
 import { useBgm } from '../audio/BgmManager';
 import { playShopEquip } from '../../utils/soundEffects';
 import { useVocabRpgSave } from './hooks/useVocabRpgSave';
@@ -23,10 +25,13 @@ import TeaShopView from './TeaShopView';
 import BattleView, { type BattleOutcome } from './BattleView';
 import MistakeDrillSheet from './MistakeDrillSheet';
 import { ResultSheet } from './ResultSheet';
+import JlptMockExamView from './JlptMockExamView';
+import JlptMockResultView from './JlptMockResultView';
 import type { VocabRpgZoneId } from './zones';
 import type { VocabQuestion, VocabRpgReward, VocabRpgStageDef } from '../../utils/vocabRpg/types';
+import type { JlptMockExam, JlptMockGradeResult, JlptMockLevel } from '../../features/vocabRpg/jlptMockTypes';
 
-type View = 'map' | 'shop' | 'battle';
+type View = 'map' | 'shop' | 'battle' | 'mock-exam' | 'mock-result';
 
 interface BattleSession {
   stage: VocabRpgStageDef;
@@ -60,6 +65,10 @@ export default function VocabRpgIslandPage() {
   const [result, setResult] = useState<ResultState | null>(null);
   const [drillOpen, setDrillOpen] = useState(false);
   const [pendingReward, setPendingReward] = useState<VocabRpgReward | null>(null);
+  const [mockTimed, setMockTimed] = useState(false);
+  const [mockExam, setMockExam] = useState<JlptMockExam | null>(null);
+  const [mockResult, setMockResult] = useState<JlptMockGradeResult | null>(null);
+  const creditedExamIdRef = React.useRef<string | null>(null);
 
   // 浮空島地圖／行前整備／道具屋茶屋共用同一首海島 BGM；離開本島即淡出恢復群島曲。
   useEffect(() => {
@@ -126,6 +135,36 @@ export default function VocabRpgIslandPage() {
     closeResult();
   };
 
+  const startMockExam = useCallback((level: JlptMockLevel) => {
+    const nextExam = generateJlptMockExam({
+      level,
+      timed: mockTimed,
+      seed: createRunSeed(`mock-${level}`),
+    });
+    setMockExam(nextExam);
+    setMockResult(null);
+    setView('mock-exam');
+  }, [mockTimed]);
+
+  const submitMockExam = useCallback((answers: Record<string, string>) => {
+    if (!mockExam) return;
+    if (creditedExamIdRef.current === mockExam.id) return;
+    creditedExamIdRef.current = mockExam.id;
+    const graded = gradeJlptMockExam(mockExam, answers, true);
+    if (graded.goldEarned > 0) addCoins(graded.goldEarned);
+    const chapterEntries = Object.entries(graded.chapterWrongMap);
+    if (chapterEntries.length > 0) {
+      update((current) => chapterEntries.reduce(
+        (acc, [chapterId, wordIds]) => withWrongWords(acc, chapterId, wordIds),
+        current,
+      ));
+    }
+    graded.wrongWordIds.forEach((wordId) => markQuiz(`vocab-rpg:${wordId}`, false, 'vocab-rpg-island'));
+    setMockResult(graded);
+    setMockExam(null);
+    setView('mock-result');
+  }, [addCoins, markQuiz, mockExam, update]);
+
   const resultPool = result ? chapterPool(result.stage.chapterId) : [];
 
   return (
@@ -141,6 +180,36 @@ export default function VocabRpgIslandPage() {
           onSelectStage={startStage}
           onOpenShop={() => setView('shop')}
           onExit={() => router.push('/')}
+          mockTimed={mockTimed}
+          onToggleMockTimed={setMockTimed}
+          onStartMockExam={startMockExam}
+        />
+      ) : null}
+
+      {view === 'mock-exam' && mockExam ? (
+        <JlptMockExamView
+          t={t}
+          exam={mockExam}
+          onSubmit={submitMockExam}
+          onExit={() => {
+            setMockExam(null);
+            setZone('mock');
+            setView('map');
+          }}
+        />
+      ) : null}
+
+      {view === 'mock-result' && mockResult ? (
+        <JlptMockResultView
+          t={t}
+          lang={lang}
+          result={mockResult}
+          onRetry={startMockExam}
+          onBackLobby={() => {
+            setMockResult(null);
+            setZone('mock');
+            setView('map');
+          }}
         />
       ) : null}
 

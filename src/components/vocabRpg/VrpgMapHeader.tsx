@@ -8,6 +8,7 @@ const CHAPTER_SEAL_KEY: Record<VocabRpgZoneId, string> = {
   low: 'vrpg.map.chapterSealLow',
   mid: 'vrpg.map.chapterSealMid',
   high: 'vrpg.map.chapterSealHigh',
+  mock: 'vrpg.island.mockLevel',
 };
 
 export interface VrpgMapHeaderProps {
