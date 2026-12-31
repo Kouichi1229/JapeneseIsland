@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { TEA_STREET_STATIONS } from '@/features/world/engine/teaStreetLayout';
 import {
+  SHOP_CAMERA,
   SHOP_INTERIOR_IDS,
   SHOP_ROOM,
   getShopInterior,
@@ -9,6 +10,8 @@ import {
   parseShopInteriorView,
   resolveShopInteriorPosition,
   roomInsideMachiya,
+  shopCameraClearances,
+  shopCameraSafe,
   shopEntryPose,
   shopInteriorCameraSetup,
   shopInteriorViewId,
@@ -101,7 +104,7 @@ describe('金澤茶街五站店面室內', () => {
     }
   });
 
-  it('室內固定機位站在房間角落，看向櫃檯與店員', () => {
+  it('室內固定機位站在房間中央偏後上方，看向櫃檯與店員', () => {
     for (const id of SHOP_INTERIOR_IDS) {
       const shop = getShopInterior(id);
       const setup = shopInteriorCameraSetup(id);
@@ -111,6 +114,24 @@ describe('金澤茶街五站店面室內', () => {
       assert.ok(cy > 1.5 && cy < shop.ceilingY, `${id} 機位要高於玩家、低於天花板`);
       assert.ok(setup.target[0] > cx, `${id} 鏡頭朝店裡看`);
       assert.ok(setup.target[1] < cy, `${id} 鏡頭略微俯視`);
+    }
+  });
+
+  it('待機機位與四面牆、天花板保持安全淨距，關掉對話框也不會卡進牆體', () => {
+    for (const id of SHOP_INTERIOR_IDS) {
+      const shop = getShopInterior(id);
+      const gaps = shopCameraClearances(id);
+      for (const [edge, gap] of Object.entries(gaps)) {
+        assert.ok(gap >= SHOP_CAMERA.clearance, `${id} 機位離 ${edge} 只有 ${gap.toFixed(2)}m`);
+      }
+      assert.ok(shopCameraSafe(id), `${id} 機位必須是安全斜俯角全景機位`);
+      const [cx, cy] = shop.camera.position;
+      assert.ok(cy > 2.2, `${id} 機位在玩家頭頂之上，店內擺設不會被角色擋住`);
+      assert.ok(cx < shop.walk.maxX, `${id} 機位在走道後方`);
+      const [tx, ty, tz] = shop.camera.target;
+      assert.ok(tx > shop.counter.x, `${id} 視線落點在櫃檯之後，櫃檯與店員都在畫面裡`);
+      assert.ok(Math.abs(tz - shop.npc.z) < 1.2, `${id} 視線對準店員`);
+      assert.ok(ty < 1.6, `${id} 視線落在店員上半身`);
     }
   });
 

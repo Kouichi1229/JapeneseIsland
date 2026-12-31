@@ -339,7 +339,7 @@ export default function IslandWalkScene({
   onOpenKnowledgeShop?: () => void;
   /** 在京都島內走進「二年坂・三年坂」傳送光圈時，切換到獨立沙盒場景 */
   onEnterKyotoSlope?: () => void;
-  /** 金澤敬語島東茶屋街：走進茶屋前傳送點時進入茶街沙盒 */
+  /** 金澤敬語島東茶屋街：走進茶屋前傳送點時進入茶屋街實境體驗 */
   onEnterTeaStreet?: () => void;
   treasureDate?: string;
   collectedTreasureIds?: string[];
@@ -482,7 +482,7 @@ export default function IslandWalkScene({
     }
     if (isTeaStreetPortalIsland && onEnterTeaStreet) {
       const distance = Math.hypot(localX - KANAZAWA_TEA_STREET_PORTAL[0], localZ - KANAZAWA_TEA_STREET_PORTAL[1]);
-      if (distance < 2.6) candidates.push({ distance, label: locale === 'en' ? 'Enter the Tea Street' : '進入茶街沙盒', run: onEnterTeaStreet });
+      if (distance < 2.6) candidates.push({ distance, label: locale === 'en' ? 'Enter the Chaya District' : '進入茶屋街實境體驗', run: onEnterTeaStreet });
     }
     if (shop) {
       const [shopX, shopZ] = islandShopPosition(radius, island);

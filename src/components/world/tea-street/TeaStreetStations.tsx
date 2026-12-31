@@ -8,7 +8,6 @@ import {
   TEA_STREET_STATIONS,
   type TeaStreetStationId,
 } from '../../../features/world/engine/teaStreetLayout';
-import { getKeigoActByStation, type KeigoActId } from '../../../data/keigo';
 import { KEIGO_UI } from '../../../data/keigo/ui';
 import { WORLD_FLOAT_LABEL_CLASS } from '../WorldFloatLabel';
 import { TEA_STREET_SHOP_PREVIEW, stampPose } from '../../../features/world/engine/teaStreetShopAnimations';
@@ -259,12 +258,13 @@ function RiversideBoard({ x, z, stamped, preview }: { x: number; z: number; stam
   </group>;
 }
 
-/** 五個站點：和菓子店、茶屋、町家旅館、店前會議區、河岸佈告板，加上店員互動動畫。 */
-export default function TeaStreetStations({ english, labelId, announcementStamped = false, onTalkAct, onEnterShop, reaction = null, actor, preview = false, labelsVisible = true }: {
+/** 五個站點：和菓子店、茶屋、町家旅館、老舖會客席、河岸佈告板，加上店員互動動畫。 */
+export default function TeaStreetStations({ english, labelId, announcementStamped = false, onTalkKeeper, onEnterShop, reaction = null, actor, preview = false, labelsVisible = true }: {
   english: boolean;
   labelId?: string | null;
   announcementStamped?: boolean;
-  onTalkAct?: (actId: KeigoActId) => void;
+  /** 點站點：交給呼叫端決定要進店還是開對話。 */
+  onTalkKeeper?: (stationId: TeaStreetStationId) => void;
   /** 點站點走進店面；沒有進店流程時退回直接開對話。 */
   onEnterShop?: (stationId: TeaStreetStationId) => void;
   reaction?: ShopReactionState;
@@ -274,7 +274,7 @@ export default function TeaStreetStations({ english, labelId, announcementStampe
   labelsVisible?: boolean;
 }) {
   const board = TEA_STREET_STATIONS.find((station) => station.id === 'board')!;
-  const talk = (id: TeaStreetStationId) => (onTalkAct ? () => onTalkAct(getKeigoActByStation(id).id) : undefined);
+  const talk = (id: TeaStreetStationId) => (onTalkKeeper ? () => onTalkKeeper(id) : undefined);
   const enter = (id: TeaStreetStationId) => (onEnterShop ? () => onEnterShop(id) : talk(id));
   const hint = english ? 'Tap to step inside' : KEIGO_UI.tapToEnter;
   return <group>

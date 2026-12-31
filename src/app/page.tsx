@@ -790,7 +790,7 @@ export default function Home() {
     playWalkTransition(() => resetWorldOverview('kana-island'), () => setKyotoSandboxOpen(false));
   }, [playWalkTransition, resetWorldOverview]);
 
-  /** 敬語島東茶屋街的茶屋傳送點：關掉漫遊場景，直接開茶街沙盒。 */
+  /** 敬語島東茶屋街的茶屋傳送點：關掉漫遊場景，直接開茶屋街實境體驗。 */
   const enterTeaStreet = useCallback(() => {
     playPortalWarp();
     setKyotoSandboxOpen(false);

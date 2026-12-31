@@ -788,7 +788,7 @@ html[data-theme="night-sea"] .site-footer-notice-body p{color:#CBD5E1}
 .quick-nav-tail{display:block;width:8px;flex:none}
 
 /* ------------------------------------------------------------------ *
- * 金澤・東茶屋街：學習頁茶屋入口與茶街沙盒標示
+ * 金澤・東茶屋街：學習頁茶屋入口與茶屋街實境體驗標示
  * ------------------------------------------------------------------ */
 .tea-street-shell{background:radial-gradient(circle at 50% 18%,#f6e7c8 0%,#d9c4a0 55%,#9e8a6d 100%)}
 .tea-station-label{display:grid;justify-items:center;gap:1px;padding:6px 10px;border:1px solid #e6c07a;border-radius:12px;background:#2d2119e6;color:#ffe9c0;box-shadow:0 6px 18px #1c120a66;white-space:nowrap;line-height:1.15}

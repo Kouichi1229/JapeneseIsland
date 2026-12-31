@@ -20,8 +20,6 @@ import {
   teaStreetHeightAt,
   type TeaStreetStationId,
 } from '../../../features/world/engine/teaStreetLayout';
-import type { KeigoActId } from '../../../data/keigo';
-import { getKeigoActByStation } from '../../../data/keigo';
 import { shopVisitInteriorId, type ShopVisitState } from '../../../features/world/engine/teaStreetShopVisit';
 import ShopInteriorStage from './interior/ShopInteriorStage';
 import TeaStreetGround from './TeaStreetGround';
@@ -112,7 +110,8 @@ export type TeaStreetSceneProps = {
   dialogueOpen?: boolean;
   /** 第五幕完成後，河岸佈告板即時貼上公告。 */
   announcementStamped?: boolean;
-  onTalkAct?: (actId: KeigoActId) => void;
+  /** 店內點店員：用站點 id 開啟本站的敬語對話。 */
+  onTalkKeeper?: (stationId: TeaStreetStationId) => void;
   /** 店員反應：答對點頭、答錯搖頭；token 變動時重播一次。 */
   shopReaction?: ShopReactionState;
   /** 進店狀態機：街上／進門動畫／店內／出店動畫。 */
@@ -134,7 +133,7 @@ export default function TeaStreetScene({
   previewView = null,
   dialogueOpen = false,
   announcementStamped = false,
-  onTalkAct,
+  onTalkKeeper,
   shopReaction = null,
   visit,
   onEnterShop,
@@ -311,7 +310,7 @@ export default function TeaStreetScene({
     <hemisphereLight args={[night ? '#8da4e0' : '#ffeed2', night ? '#2d365c' : '#8f8570', 1.55]} />
     <ambientLight intensity={night ? 0.32 : 0.66} />
     <directionalLight castShadow position={[-16, 26, 16]} intensity={night ? 0.75 : 2.05} color={night ? '#cfe0ff' : '#ffe3bb'} shadow-mapSize-width={mobile ? 1024 : 2048} shadow-mapSize-height={mobile ? 1024 : 2048} shadow-camera-left={-24} shadow-camera-right={24} shadow-camera-top={30} shadow-camera-bottom={-30} />
-    <OrbitControls ref={controls} enableDamping dampingFactor={0.12} enablePan={false} enabled={!preview} minDistance={1.2} maxDistance={preview ? 140 : 26} minPolarAngle={0.22} maxPolarAngle={Math.PI * 0.49} />
+    <OrbitControls ref={controls} enableDamping dampingFactor={0.12} enablePan={false} enabled={!preview && visit.stage === 'street'} minDistance={1.2} maxDistance={preview ? 140 : 26} minPolarAngle={0.22} maxPolarAngle={Math.PI * 0.49} />
     {showStreet && <TeaStreetGround />}
     {showStreet && <TeaStreetMachiya />}
     {showStreet && <TeaStreetRiverside />}
@@ -319,7 +318,7 @@ export default function TeaStreetScene({
       english={english}
       labelId={stationLabelId}
       announcementStamped={announcementStamped}
-      onTalkAct={onTalkAct}
+      onTalkKeeper={onTalkKeeper}
       onEnterShop={onEnterShop}
       reaction={shopReaction}
       actor={actor}
@@ -344,7 +343,7 @@ export default function TeaStreetScene({
       english={english}
       preview={Boolean(preview)}
       frozen={dialogueOpen || modalOpen}
-      onTalk={onTalkAct ? () => onTalkAct(getKeigoActByStation(interiorId).id) : undefined}
+      onTalk={onTalkKeeper ? () => onTalkKeeper(interiorId) : undefined}
     />}
   </>;
 }

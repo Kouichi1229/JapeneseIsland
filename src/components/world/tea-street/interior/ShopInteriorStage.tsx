@@ -65,6 +65,8 @@ export default function ShopInteriorStage({
 
   useEffect(() => {
     const current = controls.current;
+    interiorView.current.position.set(...shop.camera.position);
+    interiorView.current.target.set(...shop.camera.target);
     startView.current = {
       position: camera.position.clone(),
       target: current ? current.target.clone() : new THREE.Vector3(),
@@ -74,19 +76,17 @@ export default function ShopInteriorStage({
       actor.current.set(shop.spawn[0], shopInteriorHeightAt(), shop.spawn[1]);
       direction.current = Math.PI / 2;
       camera.position.copy(interiorView.current.position);
-      if (current) {
-        current.target.copy(interiorView.current.target);
-        current.update();
-      } else {
-        camera.lookAt(interiorView.current.target);
-      }
+      if (current) current.target.copy(interiorView.current.target);
+      camera.lookAt(interiorView.current.target);
     }
     const limits = current
       ? { minDistance: current.minDistance, maxDistance: current.maxDistance, minPolarAngle: current.minPolarAngle, maxPolarAngle: current.maxPolarAngle }
       : null;
     if (current) {
-      current.minDistance = 1.4;
-      current.maxDistance = 4.4;
+      // 店內是固定機位：軌道半徑剛好等於待機機位到落點的距離，不會繞到牆外。
+      const radius = interiorView.current.position.distanceTo(interiorView.current.target);
+      current.minDistance = radius;
+      current.maxDistance = radius;
       current.minPolarAngle = 0.5;
       current.maxPolarAngle = 1.44;
     }
@@ -97,7 +97,7 @@ export default function ShopInteriorStage({
       current.minPolarAngle = limits.minPolarAngle;
       current.maxPolarAngle = limits.maxPolarAngle;
     };
-  }, [actor, camera, controls, direction, shop.spawn, visit.stage]);
+  }, [actor, camera, controls, direction, shop.camera.position, shop.camera.target, shop.spawn, visit.stage]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -138,17 +138,18 @@ export default function ShopInteriorStage({
       moving.current = true;
       const from = startView.current;
       if (!from) return;
+      // 直接寫入相機位置與朝向：軌道控制器在進出店期間關閉，不會把鏡頭拉回牆邊。
       camera.position.lerpVectors(from.position, interiorView.current.position, progress);
       const target = new THREE.Vector3().lerpVectors(from.target, interiorView.current.target, progress);
-      if (current) {
-        current.target.copy(target);
-        current.update();
-      } else {
-        camera.lookAt(target);
-      }
+      if (current) current.target.copy(target);
+      camera.lookAt(target);
       return;
     }
     if (stage !== 'inside') return;
+    // 店內待機一律鎖在安全斜俯角機位：關掉對話框、拖曳或殘餘阻尼都不會把鏡頭推進米色牆體。
+    camera.position.copy(interiorView.current.position);
+    if (current) current.target.copy(interiorView.current.target);
+    camera.lookAt(interiorView.current.target);
     if (preview || frozen) { moving.current = false; return; }
     const analog = virtualMoveRef?.current ?? null;
     const analogActive = Boolean(analog && Math.hypot(analog.x, analog.y) > 0.01);

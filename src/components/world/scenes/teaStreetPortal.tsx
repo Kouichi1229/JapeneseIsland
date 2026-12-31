@@ -11,7 +11,7 @@ import { GlowOrb } from './worldDecor';
 import { WORLD_FLOAT_LABEL_CLASS } from '../WorldFloatLabel';
 
 /**
- * 金澤敬語島・東茶屋街町家前的茶街沙盒傳送點。
+ * 金澤敬語島・東茶屋街町家前的茶屋街實境體驗傳送點。
  * 燈籠掛在木柱橫臂上，「茶街へ」標牌貼齊柱面，不懸空也不斜插。
  */
 export default function TeaStreetPortal({ modalOpen, onEnter, english }: {
@@ -71,7 +71,7 @@ export default function TeaStreetPortal({ modalOpen, onEnter, english }: {
     </group>
     <Html position={[0, 2.55, 0]} center distanceFactor={17} zIndexRange={[1, 10]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
       <button type="button" className={`portal-label portal-trigger ${WORLD_FLOAT_LABEL_CLASS}`} onClick={(event) => { event.stopPropagation(); enter(); }}>
-        <GameIcon name="torii" size={14} /> {english ? 'Tea Street sandbox' : '茶街沙盒'}
+        <GameIcon name="torii" size={14} /> {english ? 'Chaya District' : '茶屋街實境體驗'}
       </button>
     </Html>
   </group>;
