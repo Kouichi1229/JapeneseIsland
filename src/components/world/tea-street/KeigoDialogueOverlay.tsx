@@ -4,7 +4,7 @@ import { useEffect, useMemo } from 'react';
 import { GameIcon } from '../../ui/GameIcons';
 import { KEIGO_ACTS, KEIGO_FRIEND_ENDING, getKeigoAct } from '../../../data/keigo';
 import type { KeigoOption } from '../../../data/keigo';
-import { KEIGO_UI } from '../../../data/keigo/ui';
+import { KEIGO_UI, KEIGO_UI_TEXT, keigoUiText } from '../../../data/keigo/ui';
 import {
   composeKeigoBlank,
   currentKeigoQuestion,
@@ -12,7 +12,7 @@ import {
   keigoProgress,
   type KeigoDialogueState,
 } from '../../../features/keigo/engine/keigoDialogue';
-import { keigoActionCue, keigoCoaching, resolveKeigoName } from '../../../features/keigo/engine/keigoCoaching';
+import { keigoActionCue, keigoCoaching, keigoKnowledgeFormula, resolveKeigoName } from '../../../features/keigo/engine/keigoCoaching';
 import { KEIGO_STATION_COUNT, keigoNextStationId, keigoStationRange } from '../../../features/keigo/engine/keigoStationFlow';
 import { TEA_STREET_STATIONS } from '../../../features/world/engine/teaStreetLayout';
 import { playKeigoVoice, stopKeigoVoice } from '../../../features/keigo/audio/keigoVoicePlayer';
@@ -73,6 +73,7 @@ export default function KeigoDialogueOverlay({
   const announcement = useMemo(standardAnnouncement, []);
   const title = english ? act.titleEn : act.titleZh;
   const coaching = keigoCoaching(question.id);
+  const knowledgeFormula = keigoKnowledgeFormula(question.id);
   const actionCue = keigoActionCue(question.id, state.outcome);
   const claimCertificate = onClaimCertificate ?? onClose;
 
@@ -108,7 +109,13 @@ export default function KeigoDialogueOverlay({
   const optionButton = (option: KeigoOption, index: number) => {
     const isChosen = state.selectedOptionId === option.id;
     const reveal = state.phase !== 'asking';
-    const tone = reveal && option.kind === 'correct' ? 'is-correct' : isChosen && option.kind === 'wrong' ? 'is-awkward' : '';
+    const tone = isChosen && option.kind === 'wrong'
+      ? 'is-awkward'
+      : isChosen && option.kind === 'knowledge'
+        ? 'is-knowledge'
+        : state.outcome === 'correct' && option.kind === 'correct'
+          ? 'is-correct'
+          : '';
     return <button
       key={option.id}
       type="button"
@@ -165,9 +172,15 @@ export default function KeigoDialogueOverlay({
             <p>{resolveKeigoName(localeText(selected.hintZh, selected.hintEn), playerName)}</p>
           </div>}
           {state.outcome === 'knowledge' && selected && <div className="keigo-frost-feedback is-knowledge">
+            <p className="keigo-frost-feedback-title">{keigoUiText(KEIGO_UI_TEXT.knowledgeFeedbackTitle, english)}</p>
             <p>{resolveKeigoName(localeText(selected.knowledgeZh, selected.knowledgeEn), playerName)}</p>
+            {isBlank && composed && <p className="keigo-frost-composed" lang="ja">{composed}</p>}
+            {coaching && <KeigoFormulaCard formula={knowledgeFormula ?? coaching.formula} english={english} playerName={playerName} />}
+            <button type="button" className="keigo-frost-primary" onClick={onAdvance}>
+              <GameIcon name="arrowRight" size={14} /> {english ? 'Continue' : KEIGO_UI.continueLabel}
+            </button>
           </div>}
-          {state.phase === 'answered' && answeredOption && <div className="keigo-frost-feedback is-correct">
+          {state.outcome === 'correct' && state.phase === 'answered' && answeredOption && <div className="keigo-frost-feedback is-correct">
             <p>{english ? 'Correct. The story moves on.' : KEIGO_UI.correctAdvance}</p>
             {isBlank && composed && <p className="keigo-frost-composed" lang="ja">{composed}</p>}
             {coaching && <KeigoFormulaCard formula={coaching.formula} english={english} playerName={playerName} />}

@@ -10,6 +10,13 @@ const lineCount = (path: string) => read(path).replace(/\n$/, '').split('\n').le
 
 /** 本單新增與修改的檔案：一律必須 ≤ 400 行。 */
 const TOUCHED_FILES = [
+  'src/data/keigo/certificate.ts',
+  'src/data/keigo/coaching.ts',
+  'src/data/keigo/types.ts',
+  'src/data/islandShops.ts',
+  'src/features/keigo/engine/kanazawaCertificate.ts',
+  'src/features/keigo/hooks/useKanazawaCertificate.ts',
+  'src/features/keigo/engine/keigoCoaching.ts',
   'src/features/keigo/engine/keigoStationFlow.ts',
   'src/features/world/engine/teaStreetShopExit.ts',
   'src/features/world/engine/teaStreetPlayerGesture.ts',
@@ -23,6 +30,15 @@ const TOUCHED_FILES = [
   'src/components/world/tea-street/KeigoDialogueOverlay.tsx',
   'src/components/world/tea-street/interior/ShopInteriorStage.tsx',
   'src/components/world/tea-street/interior/ShopInteriorExit.tsx',
+  'src/components/progress/KanazawaCertificateSection.tsx',
+  'src/components/progress/ProgressHandheldPassport.tsx',
+  'src/components/world/CharacterCustomizerModal.tsx',
+  'src/app/progress/page.tsx',
+  'src/tests/keigo/kanazawaCertificate.test.ts',
+  'src/tests/keigo/kanazawaCertificateSection.vitest.ts',
+  'src/tests/keigo/keigoWashiTheme.test.ts',
+  'src/tests/keigo/keigoOverlayUi.vitest.ts',
+  'src/tests/world/teaStreetBridge.test.ts',
   'src/tests/keigo/keigoFreeReview.test.ts',
   'src/tests/world/teaStreetShopExit.test.ts',
   'src/tests/world/teaStreetPlayerGesture.test.ts',
@@ -32,6 +48,7 @@ const TOUCHED_FILES = [
 
 /** 純邏輯檔：不得引入 three／React，也不碰瀏覽器存檔。 */
 const ENGINE_FILES = [
+  'src/features/keigo/engine/kanazawaCertificate.ts',
   'src/features/keigo/engine/keigoStationFlow.ts',
   'src/features/world/engine/teaStreetShopExit.ts',
   'src/features/world/engine/teaStreetPlayerGesture.ts',

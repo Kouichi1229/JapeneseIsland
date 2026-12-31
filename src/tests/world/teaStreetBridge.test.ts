@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { REVETMENT, RIVER_BANK, TEA_STREET } from '@/features/world/engine/teaStreetLayout';
+import { REVETMENT, RIVER_BANK, TEA_STREET, TEA_STREET_STATIONS } from '@/features/world/engine/teaStreetLayout';
 import {
   TEA_STREET_BRIDGE,
   TEA_STREET_BRIDGE_SPAN,
@@ -14,6 +14,7 @@ import {
   bridgeProfilePoints,
   bridgeRailPostXs,
   bridgeTAt,
+  teaStreetBridgeFootprint,
 } from '@/features/world/engine/teaStreetBridge';
 
 const ROOT = join(__dirname, '../../..');
@@ -21,12 +22,32 @@ const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 const channels = (hex: string) => [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
 
 describe('金澤茶街・淺野川石橋', () => {
-  it('兩端咬進護岸與對岸石堤，不是浮空或斷尾', () => {
-    assert.ok(TEA_STREET_BRIDGE.nearX > REVETMENT.outerX, '街道側橋端沒有埋進護岸');
-    assert.ok(TEA_STREET_BRIDGE.nearX < REVETMENT.innerX);
-    assert.ok(TEA_STREET_BRIDGE.farX > TEA_STREET_BRIDGE.quayFarX, '對岸橋端沒有埋進石堤');
-    assert.ok(TEA_STREET_BRIDGE.farX < TEA_STREET_BRIDGE.quayNearX);
-    assert.ok(Math.abs(TEA_STREET_BRIDGE.deckEndY - REVETMENT.topY) <= 0.06, '橋端沒有和護岸壓頂齊平');
+  it('白橋退到街道北側盡頭的河面，只當遠景地標', () => {
+    const board = TEA_STREET_STATIONS.find((station) => station.id === 'board')!;
+    const footprint = teaStreetBridgeFootprint();
+    assert.ok(TEA_STREET_BRIDGE.z < TEA_STREET.endZ, '橋沒有退到街道盡頭之外');
+    assert.ok(TEA_STREET_BRIDGE.z < board.z - 20, '橋離河岸佈告欄不夠遠');
+    assert.ok(footprint.maxZ < TEA_STREET.endZ, '橋身仍伸進街道範圍');
+  });
+
+  it('橋身與石砌護岸、岸邊綠地零交集，木扶手不用開缺口', () => {
+    const footprint = teaStreetBridgeFootprint();
+    const revetment = {
+      minX: REVETMENT.outerX,
+      maxX: REVETMENT.innerX,
+      minZ: TEA_STREET.endZ,
+      maxZ: TEA_STREET.startZ,
+    };
+    const bank = {
+      minX: RIVER_BANK.minX,
+      maxX: RIVER_BANK.maxX,
+      minZ: TEA_STREET.endZ,
+      maxZ: TEA_STREET.startZ,
+    };
+    const overlaps = (a: { minX: number; maxX: number; minZ: number; maxZ: number }, b: { minX: number; maxX: number; minZ: number; maxZ: number }) => a.minX < b.maxX && a.maxX > b.minX && a.minZ < b.maxZ && a.maxZ > b.minZ;
+    assert.equal(overlaps(footprint, revetment), false, '橋身與護岸牆體穿模');
+    assert.equal(overlaps(footprint, bank), false, '橋墩與岸邊綠地穿模');
+    assert.ok(Math.abs(TEA_STREET_BRIDGE.deckEndY - REVETMENT.topY) <= 0.06, '遠景橋端高度與護岸壓頂不一致');
     assert.ok(TEA_STREET_BRIDGE.quayTopY < TEA_STREET_BRIDGE.deckEndY);
     assert.ok(TEA_STREET_BRIDGE.quayTopY > TEA_STREET.riverY, '石堤整塊沉進水裡');
     assert.ok(TEA_STREET_BRIDGE.riverbedY < TEA_STREET.riverY, '橋台沒有落到河床');

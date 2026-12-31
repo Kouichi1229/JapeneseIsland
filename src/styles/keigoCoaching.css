@@ -10,10 +10,10 @@
   gap: 3px 6px;
   width: 100%;
   padding: 6px 9px;
-  border: 1px solid rgba(255, 214, 150, 0.34);
+  border: 1px solid #d8c8ad;
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 244, 226, 0.12), rgba(255, 214, 150, 0.05));
-  box-shadow: inset 0 0 14px rgba(255, 196, 120, 0.08);
+  background: linear-gradient(180deg, #f8f1e3, #efe5d2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 .keigo-context-slot {
@@ -26,7 +26,7 @@
 .keigo-context-divider {
   width: 1px;
   height: 16px;
-  background: linear-gradient(180deg, transparent, rgba(255, 214, 150, 0.55), transparent);
+  background: linear-gradient(180deg, transparent, #c8b89c, transparent);
 }
 
 .keigo-context-chip {
@@ -40,20 +40,20 @@
   flex: none;
   padding: 1px 7px;
   border-radius: 999px;
-  background: rgba(255, 196, 120, 0.18);
-  color: #ffc078;
+  background: #ead9b8;
+  color: #6e470b;
   font-size: 9.5px;
   font-weight: 900;
   letter-spacing: 0.08em;
 }
 
 .keigo-context-chip.is-goal .keigo-context-label {
-  background: rgba(233, 205, 130, 0.16);
-  color: #f0d68e;
+  background: #efe3c4;
+  color: #7a5a10;
 }
 
 .keigo-context-value {
-  color: #ffe9c8;
+  color: #4a3525;
   font-size: 11.5px;
   font-weight: 800;
   line-height: 1.35;
@@ -63,16 +63,16 @@
 .keigo-formula-card {
   width: 100%;
   padding: 9px 12px 10px;
-  border: 1px solid rgba(233, 205, 130, 0.5);
+  border: 1px solid #d9ac4a;
   border-radius: 12px;
-  background: linear-gradient(180deg, rgba(255, 232, 178, 0.14), rgba(24, 15, 8, 0.35));
-  box-shadow: inset 0 0 18px rgba(255, 196, 120, 0.1);
+  background: linear-gradient(180deg, #fdf3dc, #f7efdd);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
   text-align: center;
 }
 
 .keigo-formula-eyebrow {
   margin: 0 0 5px;
-  color: #f5d48a;
+  color: #8a5a1f;
   font-size: 9.5px;
   font-weight: 900;
   letter-spacing: 0.14em;
@@ -84,21 +84,21 @@
   font-size: 13.5px;
   font-weight: 900;
   line-height: 1.9;
-  color: #fff4e4;
+  color: #1f1916;
 }
 
 .keigo-formula-mark {
   padding: 1px 5px;
   border-radius: 6px;
-  background: linear-gradient(180deg, rgba(255, 205, 110, 0.34), rgba(255, 176, 66, 0.26));
-  box-shadow: inset 0 -2px 0 #f0b74a, 0 0 12px rgba(255, 190, 90, 0.32);
-  color: #ffe6b6;
+  background: linear-gradient(180deg, #ffe6b0, #f7d58c);
+  box-shadow: inset 0 -2px 0 #d8a53a;
+  color: #6e470b;
   font-weight: 900;
 }
 
 .keigo-formula-trans {
   margin: 3px 0 0;
-  color: #f2dcc0;
+  color: #574a3e;
   font-size: 11px;
   line-height: 1.45;
 }
@@ -111,8 +111,8 @@
   gap: 5px;
   margin: 6px 0 0;
   padding-top: 6px;
-  border-top: 1px dashed rgba(255, 214, 150, 0.28);
-  color: #ffe9c8;
+  border-top: 1px dashed #d8c8ad;
+  color: #4a3525;
   font-size: 11.5px;
   font-weight: 800;
   line-height: 1.5;
@@ -122,8 +122,8 @@
   flex: none;
   padding: 1px 7px;
   border-radius: 999px;
-  background: rgba(255, 196, 120, 0.9);
-  color: #3a2410;
+  background: #4a3525;
+  color: #faf5eb;
   font-size: 9.5px;
   font-weight: 900;
   letter-spacing: 0.06em;
@@ -138,10 +138,10 @@
   align-self: center;
   margin: 2px auto 0;
   padding: 6px 16px 6px 12px;
-  border: 1px solid rgba(255, 214, 150, 0.75);
+  border: 1px solid #d9ac4a;
   border-radius: 999px;
-  background: linear-gradient(120deg, rgba(120, 62, 24, 0.92), rgba(58, 32, 16, 0.9));
-  box-shadow: 0 10px 26px rgba(20, 10, 4, 0.45), inset 0 0 18px rgba(255, 196, 120, 0.22);
+  background: linear-gradient(120deg, #fff8e8, #f2e4c9);
+  box-shadow: 0 8px 20px rgba(74, 53, 37, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7);
   animation: keigo-action-in 0.52s cubic-bezier(0.22, 1.2, 0.36, 1) both;
 }
 
@@ -159,14 +159,14 @@
 }
 
 .keigo-action-eyebrow {
-  color: #ffc078;
+  color: #8a5a1f;
   font-size: 9px;
   font-weight: 900;
   letter-spacing: 0.16em;
 }
 
 .keigo-action-label {
-  color: #fff1d8;
+  color: #4a3525;
   font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.02em;
@@ -186,6 +186,22 @@
 @media (prefers-reduced-motion: reduce) {
   .keigo-action-badge,
   .keigo-action-emoji { animation: none; }
+}
+
+/* === 桌面版：情境標籤與公式卡同步放大到 15px 以上 === */
+@media (min-width: 901px) {
+  .keigo-context-pill { padding: 8px 12px; gap: 4px 10px; }
+  .keigo-context-label { font-size: 13px; padding: 2px 9px; }
+  .keigo-context-value { font-size: 15px; line-height: 1.45; }
+  .keigo-context-divider { height: 20px; }
+  .keigo-formula-card { padding: 12px 16px 13px; }
+  .keigo-formula-eyebrow { font-size: 12px; }
+  .keigo-formula-example { font-size: 17px; line-height: 1.95; }
+  .keigo-formula-trans { font-size: 15px; line-height: 1.55; }
+  .keigo-formula-pattern { font-size: 15px; line-height: 1.6; }
+  .keigo-formula-label { font-size: 12px; padding: 2px 9px; }
+  .keigo-action-label { font-size: 15px; }
+  .keigo-action-eyebrow { font-size: 11px; }
 }
 
 @media (max-width: 720px) {

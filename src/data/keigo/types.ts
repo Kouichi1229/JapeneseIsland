@@ -78,6 +78,8 @@ export interface KeigoCoaching {
   context: KeigoContextPill;
   formula: KeigoFormula;
   action?: KeigoActionCue;
+  /** 知識點分支專用的對照公式：補充正確但分寸不同的說法。 */
+  knowledgeFormula?: KeigoFormula;
 }
 
 export interface KeigoAct {

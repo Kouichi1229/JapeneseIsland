@@ -101,7 +101,7 @@ export default function CharacterCustomizerModal({
     ],
     [],
   );
-  const souvenirOwned = purchasedSouvenirs.length + okinawaUnlocked.filter((id) => okinawaSvgIds.some((svgId) => svgId === id)).length;
+  const souvenirOwned = purchasedSouvenirs.filter((id) => islandShops.some((shop) => shop.souvenir.id === id)).length + okinawaUnlocked.filter((id) => okinawaSvgIds.some((svgId) => svgId === id)).length;
   const souvenirTotal = islandShops.length + okinawaSvgIds.length;
 
   useEffect(() => {

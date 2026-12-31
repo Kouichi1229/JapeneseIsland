@@ -39,6 +39,7 @@ export interface IslandShop {
 
 import { ISLAND_SHOPS_A } from './islandShopsDataA';
 import { ISLAND_SHOPS_B } from './islandShopsDataB';
+import { KANAZAWA_CERTIFICATE_SOUVENIR_ID } from './keigo/certificate';
 
 export const islandShops: IslandShop[] = [...ISLAND_SHOPS_A, ...ISLAND_SHOPS_B];
 
@@ -47,7 +48,8 @@ export const shopByIslandId: Record<string, IslandShop> = Object.fromEntries(
 );
 
 export const SHOP_COSMETIC_IDS = islandShops.map((shop) => shop.cosmetic.id);
-export const SOUVENIR_IDS = islandShops.map((shop) => shop.souvenir.id);
+/** 商店伴手禮＋金澤茶屋街見習證書：證書沿用同一個紀念品收藏欄位。 */
+export const SOUVENIR_IDS = [...islandShops.map((shop) => shop.souvenir.id), KANAZAWA_CERTIFICATE_SOUVENIR_ID];
 
 export function findIslandShop(islandId: string): IslandShop | undefined {
   return shopByIslandId[islandId];
