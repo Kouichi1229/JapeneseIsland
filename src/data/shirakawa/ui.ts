@@ -106,6 +106,23 @@ export interface ShirakawaCopy {
   menuConfirmHint: string;
   menuConfirmYes: string;
   menuConfirmNo: string;
+  /** 村長語序重組拼圖。 */
+  scramblePrompt: string;
+  scrambleAnswerLabel: string;
+  scramblePoolLabel: string;
+  scrambleAnswerEmpty: string;
+  scrambleTranslationLabel: string;
+  scrambleClear: string;
+  scrambleSubmit: string;
+  scrambleWrongTitle: string;
+  scrambleCorrectTitle: string;
+  scrambleUsageTitle: string;
+  scrambleChiefNod: string;
+  scrambleClaimSeal: string;
+  /** 金色合掌印章頒獎橫幅。 */
+  goldSealBannerTitle: string;
+  goldSealCoins: string;
+  goldSealAlreadyOwned: string;
   portalHint: string;
   entryEyebrow: string;
   entryTitle: string;
@@ -206,6 +223,21 @@ export const SHIRAKAWA_COPY: { zh: ShirakawaCopy; en: ShirakawaCopy } = {
     menuConfirmHint: '離開雪夜合掌村，回到白川鄉假設島？',
     menuConfirmYes: '確定離開',
     menuConfirmNo: '繼續探索',
+    scramblePrompt: '點擊下方和風語塊，依正確日文語序排成完整句子。',
+    scrambleAnswerLabel: '作答拼句',
+    scramblePoolLabel: '待選積木',
+    scrambleAnswerEmpty: '點擊下方積木開始拼句',
+    scrambleTranslationLabel: '句意對照',
+    scrambleClear: '↺ 清空重排',
+    scrambleSubmit: '確認語序',
+    scrambleWrongTitle: '語序還要再調整',
+    scrambleCorrectTitle: '語序正確・完整文法詳解',
+    scrambleUsageTitle: '語氣與使用情境',
+    scrambleChiefNod: '村長大笑點頭',
+    scrambleClaimSeal: '領取達人印章',
+    goldSealBannerTitle: '獲得「金色合掌達人印章」',
+    goldSealCoins: '+200 金幣！',
+    goldSealAlreadyOwned: '金色合掌印章已在冒險者護照裡（重複挑戰不再發放金幣）',
     portalHint: '走進光圈或點擊站牌，就能進入冬夜合掌村。',
     entryEyebrow: '岐阜縣・白川鄉 荻町',
     entryTitle: '合掌村實境體驗',
@@ -321,6 +353,21 @@ export const SHIRAKAWA_COPY: { zh: ShirakawaCopy; en: ShirakawaCopy } = {
     menuConfirmHint: 'Leave the snowy village and return to the Shirakawa island?',
     menuConfirmYes: 'Leave',
     menuConfirmNo: 'Keep exploring',
+    scramblePrompt: 'Tap the Japanese word tiles below and arrange them in the correct order.',
+    scrambleAnswerLabel: 'Your sentence',
+    scramblePoolLabel: 'Word tiles',
+    scrambleAnswerEmpty: 'Tap a tile below to start building',
+    scrambleTranslationLabel: 'Meaning',
+    scrambleClear: '↺ Clear and reshuffle',
+    scrambleSubmit: 'Check the order',
+    scrambleWrongTitle: 'The order needs another look',
+    scrambleCorrectTitle: 'Order correct · Full grammar breakdown',
+    scrambleUsageTitle: 'Tone and when to use it',
+    scrambleChiefNod: 'The chief laughs and nods',
+    scrambleClaimSeal: 'Claim the master seal',
+    goldSealBannerTitle: '“Golden Gassho Master Seal” acquired',
+    goldSealCoins: '+200 coins!',
+    goldSealAlreadyOwned: 'The golden gassho seal is already in your Adventurer Passport (no extra coins on replays)',
     portalHint: 'Step into the ring or tap the signpost to enter the snowy village.',
     entryEyebrow: 'GIFU · SHIRAKAWA-GO OGIMACHI',
     entryTitle: 'Shirakawa-go Winter Immersion',

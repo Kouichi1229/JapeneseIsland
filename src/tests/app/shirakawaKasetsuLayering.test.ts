@@ -24,6 +24,8 @@ const TOUCHED_FILES = [
   'src/data/shirakawa/voiceCredits.ts',
   'src/data/shirakawa/npcs.ts',
   'src/data/shirakawa/ui.ts',
+  'src/data/shirakawa/passport.ts',
+  'src/data/shirakawa/kasetsu/scramble.ts',
   'src/data/islandShops.ts',
   'src/features/shirakawa/engine/shirakawaKasetsuFlow.ts',
   'src/features/shirakawa/engine/shirakawaKasetsuCopy.ts',
@@ -31,11 +33,18 @@ const TOUCHED_FILES = [
   'src/features/shirakawa/engine/shirakawaChiefChallenge.ts',
   'src/features/shirakawa/engine/shirakawaCertificate.ts',
   'src/features/shirakawa/engine/shirakawaFinaleCamera.ts',
+  'src/features/shirakawa/engine/shirakawaScramble.ts',
+  'src/features/shirakawa/engine/shirakawaGoldSealShowcase.ts',
   'src/features/shirakawa/audio/shirakawaKasetsuVoice.ts',
-  'src/features/shirakawa/hooks/useShirakawaCertificate.ts',
+  'src/features/shirakawa/hooks/useShirakawaSouvenirs.ts',
+  'src/features/shirakawa/hooks/useShirakawaGoldSealShowcase.ts',
   'src/features/shirakawa/hooks/useShirakawaJourney.ts',
   'src/components/islands/shirakawa/ShirakawaIslandPage.tsx',
   'src/components/islands/shirakawa/ShirakawaKasetsuDialog.tsx',
+  'src/components/islands/shirakawa/ShirakawaScrambleBoard.tsx',
+  'src/components/islands/shirakawa/ShirakawaGoldSealShowcase.tsx',
+  'src/components/islands/shirakawa/ShirakawaGoldSealBanner.tsx',
+  'src/components/islands/shirakawa/ShirakawaPlayer.tsx',
   'src/components/islands/shirakawa/ShirakawaStampCard.tsx',
   'src/components/islands/shirakawa/ShirakawaCertificateModal.tsx',
   'src/components/islands/shirakawa/ShirakawaContextPill.tsx',
@@ -56,6 +65,8 @@ const TOUCHED_FILES = [
   'src/tests/shirakawa/shirakawaKasetsuFlow.test.ts',
   'src/tests/shirakawa/shirakawaKasetsuUi.test.ts',
   'src/tests/shirakawa/shirakawaNpc.test.ts',
+  'src/tests/shirakawa/shirakawaScramble.test.ts',
+  'src/tests/shirakawa/shirakawaGoldSeal.test.ts',
   'src/tests/app/shirakawaKasetsuLayering.test.ts',
 ];
 
@@ -67,6 +78,8 @@ const ENGINE_FILES = [
   'src/features/shirakawa/engine/shirakawaChiefChallenge.ts',
   'src/features/shirakawa/engine/shirakawaCertificate.ts',
   'src/features/shirakawa/engine/shirakawaFinaleCamera.ts',
+  'src/features/shirakawa/engine/shirakawaScramble.ts',
+  'src/features/shirakawa/engine/shirakawaGoldSealShowcase.ts',
 ];
 
 /** 3D 元件與場景：不得直接呼叫 localStorage。 */

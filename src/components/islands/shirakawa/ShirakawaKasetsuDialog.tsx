@@ -5,6 +5,7 @@ import { GameIcon } from '../../ui/GameIcons';
 import type { ShirakawaCopy } from '../../../data/shirakawa/ui';
 import { SHIRAKAWA_STATION_TOTAL } from '../../../data/shirakawa/kasetsu';
 import type { ShirakawaOption } from '../../../data/shirakawa/kasetsu';
+import { shirakawaScramble } from '../../../data/shirakawa/kasetsu/scramble';
 import {
   currentKasetsuLesson,
   currentKasetsuOption,
@@ -19,6 +20,7 @@ import { playShirakawaVoice, stopShirakawaVoice } from '../../../features/shirak
 import { shirakawaIsChiefLesson } from '../../../features/shirakawa/engine/shirakawaChiefChallenge';
 import ShirakawaContextPill from './ShirakawaContextPill';
 import ShirakawaFormulaCard from './ShirakawaFormulaCard';
+import ShirakawaScrambleBoard from './ShirakawaScrambleBoard';
 
 /**
  * 白川鄉冬夜・假設句型實境對話浮層（暖米色和紙高對比）。
@@ -36,6 +38,7 @@ export default function ShirakawaKasetsuDialog({
   onAnswer,
   onAdvance,
   onFinish,
+  onScrambleWrong,
   onClose,
 }: {
   state: ShirakawaKasetsuState;
@@ -47,6 +50,8 @@ export default function ShirakawaKasetsuDialog({
   onAnswer: (optionId: string) => void;
   onAdvance: () => void;
   onFinish: () => void;
+  /** 語序拼錯時讓村長歪頭（不改動對話狀態）。 */
+  onScrambleWrong: () => void;
   onClose: () => void;
 }) {
   const lesson = currentKasetsuLesson(state);
@@ -54,6 +59,8 @@ export default function ShirakawaKasetsuDialog({
   const progress = kasetsuProgress(state);
   const selected = currentKasetsuOption(state);
   const chief = shirakawaIsChiefLesson(state.lessonId);
+  const scramble = chief ? shirakawaScramble(question.id) : undefined;
+  const scrambleMode = Boolean(scramble);
   const opening = state.questionIndex === 0 ? lesson.opening : undefined;
   const stationIndex = lesson.station ?? null;
   const title = english ? lesson.titleEn : lesson.titleZh;
@@ -178,37 +185,57 @@ export default function ShirakawaKasetsuDialog({
 
             <p className="keigo-frost-prompt">{localeText(question.promptZh, question.promptEn)}</p>
 
-            <div className="keigo-frost-options" role="group">
-              {visibleOptions.map((option) => optionButton(option, question.options.indexOf(option)))}
-            </div>
-
-            {state.outcome && state.outcome !== 'correct' && selected && <div className="keigo-frost-feedback is-wrong">
-              <p className="keigo-frost-feedback-title">
-                <span className="shirakawa-kasetsu-feedback-emoji" aria-hidden="true">{selected.emoji}</span>
-                {selected.kind === 'joke' ? copy.jokeTitle : copy.nearMissTitle}
-              </p>
-              <p lang="ja">{resolveShirakawaName(selected.reactionJa ?? '', playerName)}</p>
-              <p>{resolveShirakawaName(localeText(selected.reactionZh ?? '', selected.reactionEn ?? ''), playerName)}</p>
-            </div>}
-
-            {state.phase === 'answered' && selected && <div className="keigo-frost-feedback is-correct">
-              <p className="keigo-frost-feedback-title">{copy.correctAdvance}</p>
-              <p lang="ja">{resolveShirakawaName(question.successJa, playerName)}</p>
-              <p>{resolveShirakawaName(localeText(question.successZh, question.successEn), playerName)}</p>
-              <p className="shirakawa-kasetsu-knowledge">
-                <span>{copy.knowledgeLabel}</span>
-                {localeText(question.knowledgeZh, question.knowledgeEn)}
-              </p>
-              <ShirakawaFormulaCard
-                formula={question.formula}
+            {scrambleMode && scramble
+              ? <ShirakawaScrambleBoard
+                key={question.id}
+                question={question}
+                scramble={scramble}
                 copy={copy}
                 english={english}
                 playerName={playerName}
+                solved={state.phase === 'answered'}
+                onSolved={() => {
+                  const correct = question.options.find((option) => option.kind === 'correct');
+                  if (correct) onAnswer(correct.id);
+                }}
+                onWrong={onScrambleWrong}
+                onNext={kasetsuOnLastQuestion(state) ? onFinish : onAdvance}
+                nextLabel={kasetsuOnLastQuestion(state) ? copy.scrambleClaimSeal : copy.continueLabel}
+                onReplayVoice={replayVoice}
               />
-              <button type="button" className="keigo-frost-primary" onClick={onAdvance}>
-                <GameIcon name="arrowRight" size={14} /> {nextLabel}
-              </button>
-            </div>}
+              : <>
+                <div className="keigo-frost-options" role="group">
+                  {visibleOptions.map((option) => optionButton(option, question.options.indexOf(option)))}
+                </div>
+
+                {state.outcome && state.outcome !== 'correct' && selected && <div className="keigo-frost-feedback is-wrong">
+                  <p className="keigo-frost-feedback-title">
+                    <span className="shirakawa-kasetsu-feedback-emoji" aria-hidden="true">{selected.emoji}</span>
+                    {selected.kind === 'joke' ? copy.jokeTitle : copy.nearMissTitle}
+                  </p>
+                  <p lang="ja">{resolveShirakawaName(selected.reactionJa ?? '', playerName)}</p>
+                  <p>{resolveShirakawaName(localeText(selected.reactionZh ?? '', selected.reactionEn ?? ''), playerName)}</p>
+                </div>}
+
+                {state.phase === 'answered' && selected && <div className="keigo-frost-feedback is-correct">
+                  <p className="keigo-frost-feedback-title">{copy.correctAdvance}</p>
+                  <p lang="ja">{resolveShirakawaName(question.successJa, playerName)}</p>
+                  <p>{resolveShirakawaName(localeText(question.successZh, question.successEn), playerName)}</p>
+                  <p className="shirakawa-kasetsu-knowledge">
+                    <span>{copy.knowledgeLabel}</span>
+                    {localeText(question.knowledgeZh, question.knowledgeEn)}
+                  </p>
+                  <ShirakawaFormulaCard
+                    formula={question.formula}
+                    copy={copy}
+                    english={english}
+                    playerName={playerName}
+                  />
+                  <button type="button" className="keigo-frost-primary" onClick={onAdvance}>
+                    <GameIcon name="arrowRight" size={14} /> {nextLabel}
+                  </button>
+                </div>}
+              </>}
           </>}
       </div>
     </section>

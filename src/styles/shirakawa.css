@@ -1019,3 +1019,142 @@
     font-size: 0.72rem;
   }
 }
+
+/* === 村長頒獎：和風半透明橫幅（金色合掌達人印章＋200 金幣） === */
+.shirakawa-gold-banner {
+  position: absolute;
+  z-index: 40;
+  left: 50%;
+  bottom: clamp(14px, 4vh, 34px);
+  display: grid;
+  gap: 4px;
+  width: min(560px, calc(100% - 24px));
+  padding: 12px 18px;
+  border: 1.5px solid rgba(255, 214, 120, 0.75);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(28, 22, 16, 0.82), rgba(46, 33, 20, 0.92));
+  box-shadow: 0 14px 30px rgba(8, 10, 18, 0.45);
+  color: #fdf3dc;
+  text-align: center;
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: shirakawa-gold-banner-in 0.45s ease both;
+}
+
+.shirakawa-gold-banner-title {
+  margin: 0;
+  color: #ffe7a8;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.shirakawa-gold-banner-coins {
+  margin: 0;
+  color: #ffd166;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.shirakawa-gold-banner-coins.is-granted {
+  animation: shirakawa-gold-coins-pop 0.8s ease both;
+}
+
+.shirakawa-gold-banner-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.shirakawa-gold-banner-line p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.shirakawa-gold-banner-emoji {
+  font-size: 18px;
+}
+
+@keyframes shirakawa-gold-banner-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes shirakawa-gold-coins-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 900px) {
+  .shirakawa-gold-banner {
+    padding: 9px 12px;
+  }
+
+  .shirakawa-gold-banner-title {
+    font-size: 13px;
+  }
+
+  .shirakawa-gold-banner-coins {
+    font-size: 12px;
+  }
+
+  .shirakawa-gold-banner-line p {
+    font-size: 10.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shirakawa-gold-banner,
+  .shirakawa-gold-banner-coins.is-granted {
+    animation: none;
+  }
+}
+
+/* === 冒險者護照：白川鄉兩項紀念品（御朱印＋金色合掌印章） === */
+.shirakawa-passport-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+}
+
+.shirakawa-passport-cards .inn-bookmark-card {
+  width: 100%;
+}
+
+.shirakawa-passport-cards.is-compact {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.kanazawa-certificate-wall .shirakawa-passport-spot {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 250px);
+}
+
+@media (max-width: 640px) {
+  .shirakawa-passport-cards {
+    grid-template-columns: 1fr;
+  }
+}

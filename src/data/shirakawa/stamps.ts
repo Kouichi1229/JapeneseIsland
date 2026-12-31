@@ -1,8 +1,9 @@
 /**
- * 白川鄉冬夜的六枚「點燈印章」與和紙點燈紀念證書（純資料）。
+ * 白川鄉冬夜的六枚「點燈印章」與主線御朱印（純資料）。
  *
- * 印章卡只是當趟旅程的收集進度；證書沿用冒險者護照既有的紀念品欄位
- * `purchasedSouvenirIds` 儲存，不新增 LocalStorage key、不改存檔結構。
+ * 印章卡只是當趟旅程的收集進度；御朱印與村長金色合掌印章沿用冒險者護照
+ * 既有的紀念品欄位 `purchasedSouvenirIds` 儲存，不新增 LocalStorage key、不改存檔結構。
+ * 兩項紀念品的完整登記資料在 `./passport.ts`。
  */
 import type { ShirakawaZoneId } from './zones';
 
@@ -82,23 +83,23 @@ export const SHIRAKAWA_CERTIFICATE_SOUVENIR_ID = 'shirakawa-go-winter-illuminati
 
 export const SHIRAKAWA_CERTIFICATE = {
   id: SHIRAKAWA_CERTIFICATE_SOUVENIR_ID,
-  emoji: '❄️',
-  /** 和紙證書上的朱紅方印。 */
+  emoji: '🏮',
+  /** 御朱印上的朱紅方印。 */
   sealJa: '点灯見証',
-  eyebrow: 'CERTIFICATE · 点灯見証',
-  eyebrowEn: 'CERTIFICATE · ILLUMINATION WITNESSED',
-  titleZh: '白川鄉冬夜・和紙點燈紀念證書',
-  titleEn: 'Shirakawa-go Winter Night Illumination Certificate',
-  sectionTitleZh: '白川鄉冬夜・和紙點燈紀念證書',
-  sectionTitleEn: 'Shirakawa-go Winter Night Illumination Certificate',
-  sectionCopyZh: '走完雪夜六站、集滿六枚點燈印章後，逢運橋上的全村燈火會化為這張和紙證書，收藏在冒險者護照裡。',
-  sectionCopyEn: 'After all six snowy stops and six light-up seals, the village lights on Deai Bridge become this washi certificate, kept in your Adventurer Passport.',
+  eyebrow: 'GOSHUIN · 点灯見証',
+  eyebrowEn: 'GOSHUIN · ILLUMINATION WITNESSED',
+  titleZh: '白川鄉冬夜・點燈見證御朱印',
+  titleEn: 'Shirakawa-go Winter Illumination Goshuin',
+  sectionTitleZh: '白川鄉冬夜・點燈見證御朱印',
+  sectionTitleEn: 'Shirakawa-go Winter Illumination Goshuin',
+  sectionCopyZh: '走完雪夜六站、集滿六枚點燈印章後，逢運橋上的全村燈火會化為這張和紙御朱印，收藏在冒險者護照裡。',
+  sectionCopyEn: 'After all six snowy stops and six light-up seals, the village lights on Deai Bridge become this washi goshuin, kept in your Adventurer Passport.',
   subtitleZh: '六站假設句型・點燈見證',
   subtitleEn: 'Six hypothetical-pattern stops · illumination witnessed',
   descriptionZh: '從雪夜巴士站走到逢運橋，用 〜たら、〜ば、〜と、〜なら、〜さえ〜ば、〜ものなら 走完六站後領取。',
   descriptionEn: 'Awarded after walking from the snowy bus stop to Deai Bridge with 〜たら, 〜ば, 〜と, 〜なら, 〜さえ〜ば and 〜ものなら.',
-  lockedHintZh: '完成白川鄉冬夜六站主線、集滿六枚點燈印章後，這張證書會收進冒險者護照。',
-  lockedHintEn: 'Complete all six Shirakawa-go winter stops and collect six light-up seals to keep this certificate in your Adventurer Passport.',
+  lockedHintZh: '完成白川鄉冬夜六站主線、集滿六枚點燈印章後，這張御朱印會收進冒險者護照。',
+  lockedHintEn: 'Complete all six Shirakawa-go winter stops and collect six light-up seals to keep this goshuin in your Adventurer Passport.',
   statusZh: '六站完成・全村自由複習已解鎖',
   statusEn: 'All six stops complete · Free review unlocked',
   reviewZh: '回到雪夜合掌村',
@@ -107,8 +108,8 @@ export const SHIRAKAWA_CERTIFICATE = {
   /** 證書上橋邊朋友的頭像與結尾語音。 */
   friendEmoji: '🧣',
   endingVoice: 'shirakawa-npc-6-1',
-  /** 冒險者護照展示區的統計分母。 */
-  total: 1,
+  /** 冒險者護照展示區的統計分母：主線御朱印＋村長金色合掌印章。 */
+  total: 2,
 } as const;
 
 export function shirakawaStamp(station: number): ShirakawaStamp | undefined {

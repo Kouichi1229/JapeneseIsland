@@ -27,6 +27,7 @@ import {
   shirakawaFollowTarget,
 } from '../../../features/shirakawa/engine/shirakawaFollowCamera';
 import { shirakawaFinalePose } from '../../../features/shirakawa/engine/shirakawaFinaleCamera';
+import { shirakawaGoldSealShowcaseCamera } from '../../../features/shirakawa/engine/shirakawaGoldSealShowcase';
 import { shirakawaMoveIntent, shirakawaStepToward } from '../../../features/shirakawa/engine/shirakawaWalkMotion';
 import {
   shirakawaResolveWalkPosition,
@@ -58,6 +59,8 @@ const FORWARD = new THREE.Vector3();
 const LOOK_SCRATCH = new THREE.Vector3();
 const FINALE_POSITION = new THREE.Vector3();
 const FINALE_TARGET = new THREE.Vector3();
+const SHOWCASE_POSITION = new THREE.Vector3();
+const SHOWCASE_TARGET = new THREE.Vector3();
 
 export default function ShirakawaWalkRig({
   surface,
@@ -65,6 +68,7 @@ export default function ShirakawaWalkRig({
   fov,
   frozen = false,
   finaleElapsed = -1,
+  showcaseElapsed = -1,
   virtualMoveRef,
   walk,
 }: {
@@ -76,6 +80,8 @@ export default function ShirakawaWalkRig({
   frozen?: boolean;
   /** 全村亮燈大結局：>= 0 時鏡頭改走拉遠曲線，玩家暫時不能轉鏡頭。 */
   finaleElapsed?: number;
+  /** 村長頒獎演出：>= 0 時鏡頭平滑拉近對準玩家，玩家暫時不能轉鏡頭。 */
+  showcaseElapsed?: number;
   virtualMoveRef?: { current: { x: number; y: number } };
   walk: ShirakawaWalkState;
 }) {
@@ -146,6 +152,24 @@ export default function ShirakawaWalkRig({
 
   useFrame(({ camera: frameCamera }, delta) => {
     const dt = Math.min(delta, 0.05);
+
+    // 村長頒獎：鏡頭平滑拉近對準玩家，玩家轉身雙手高舉金色合掌印章。
+    if (showcaseElapsed >= 0) {
+      const pose = shirakawaGoldSealShowcaseCamera(
+        showcaseElapsed,
+        actor.current.x,
+        actor.current.y,
+        actor.current.z,
+      );
+      SHOWCASE_POSITION.set(...pose.position);
+      SHOWCASE_TARGET.set(...pose.target);
+      const blend = 1 - Math.exp(-dt * 5.5);
+      frameCamera.position.lerp(SHOWCASE_POSITION, blend);
+      followTarget.current.lerp(SHOWCASE_TARGET, blend);
+      frameCamera.lookAt(followTarget.current);
+      moving.current = false;
+      return;
+    }
 
     // 大結局：鏡頭平滑升高後退，帶出相逢橋兩岸整座合掌村與莊川河面。
     if (finaleElapsed >= 0) {
@@ -236,7 +260,7 @@ export default function ShirakawaWalkRig({
   return <OrbitControls
     ref={controls}
     makeDefault
-    enabled={surface === 'zone' && !frozen && finaleElapsed < 0}
+    enabled={surface === 'zone' && !frozen && finaleElapsed < 0 && showcaseElapsed < 0}
     enablePan={false}
     enableDamping
     dampingFactor={0.12}

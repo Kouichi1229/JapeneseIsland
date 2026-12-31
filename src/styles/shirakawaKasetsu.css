@@ -512,3 +512,291 @@
   .shirakawa-stamp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .shirakawa-certificate-friend { padding: 0.35rem 0.45rem; }
 }
+
+/* === 村長進階挑戰：日文語序重組拼圖 === */
+.shirakawa-scramble {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+.shirakawa-scramble-label {
+  margin: 0;
+  color: #8a6a3d;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+
+.shirakawa-scramble-answer {
+  display: grid;
+  gap: 6px;
+  min-height: 62px;
+  padding: 8px 10px;
+  border: 2px dashed #c8b89c;
+  border-radius: 12px;
+  background: #f3ede1;
+}
+
+.shirakawa-scramble-answer.is-correct {
+  border-style: solid;
+  border-color: #4e8c5a;
+  background: #eef6e9;
+  box-shadow: 0 0 0 3px rgba(78, 140, 90, 0.18);
+}
+
+.shirakawa-scramble-answer.is-wrong {
+  border-color: #c0392b;
+  background: #fbeeea;
+}
+
+.shirakawa-scramble-empty {
+  margin: 0;
+  color: #9a8b74;
+  font-size: 11.5px;
+  text-align: center;
+}
+
+.shirakawa-scramble-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.shirakawa-scramble-tile {
+  padding: 7px 11px;
+  border: 1.5px solid #4a3525;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fffdf7, #f1e7d5);
+  box-shadow: 0 2px 0 #cbb99d;
+  color: #2b211a;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.shirakawa-scramble-tile:hover {
+  transform: translateY(-2px);
+}
+
+.shirakawa-scramble-tile.is-key {
+  border-color: #4e8c5a;
+  background: linear-gradient(180deg, #f4fbec, #dcefd4);
+  box-shadow: 0 0 0 2px rgba(78, 140, 90, 0.25);
+  color: #27502f;
+}
+
+.shirakawa-scramble-tile.is-wrong {
+  border-color: #c0392b;
+  background: #fbe4de;
+  color: #8a2a1c;
+}
+
+.shirakawa-scramble-pool {
+  display: grid;
+  gap: 6px;
+}
+
+.shirakawa-scramble-trans {
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px dashed #c8b89c;
+  border-radius: 10px;
+  background: #f3ede1;
+  color: #3c2f24;
+  font-size: 11.5px;
+  text-align: center;
+}
+
+.shirakawa-scramble-trans > span {
+  margin-right: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #ead9b8;
+  color: #6e470b;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.shirakawa-scramble-hint {
+  padding: 8px 10px;
+  border: 1px solid #e0b6a8;
+  border-radius: 10px;
+  background: #fdf1ec;
+  color: #7c3324;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.shirakawa-scramble-hint-title {
+  margin: 0 0 2px;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.shirakawa-scramble-hint p {
+  margin: 0;
+}
+
+.shirakawa-scramble-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.shirakawa-scramble-clear {
+  padding: 6px 12px;
+  border: 1.5px solid #b9a688;
+  border-radius: 999px;
+  background: #fffaf0;
+  color: #5c4533;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.shirakawa-scramble-detail {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  padding: 10px;
+  border: 1.5px solid #4e8c5a;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #f7fbf1, #eef4e4);
+}
+
+.shirakawa-scramble-detail-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  color: #2f5a37;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.shirakawa-scramble-answer-line {
+  margin: 0;
+  color: #1f1916;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.shirakawa-scramble-answer-trans {
+  margin: 0;
+  color: #4a3525;
+  font-size: 11.5px;
+  text-align: center;
+}
+
+.shirakawa-scramble-usage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px;
+  margin: 0;
+  color: #3c2f24;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.shirakawa-scramble-usage > span {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #d9e8cd;
+  color: #2f5a37;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.shirakawa-scramble-nod {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px dashed #b9c9a8;
+  border-radius: 12px;
+  background: #f8fbf3;
+}
+
+.shirakawa-scramble-nod-emoji {
+  font-size: 18px;
+}
+
+.shirakawa-scramble-nod-lines {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+}
+
+.shirakawa-scramble-nod-lines p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.shirakawa-scramble-nod-label {
+  color: #4e8c5a;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.shirakawa-scramble .keigo-frost-primary {
+  justify-self: stretch;
+}
+
+/* 手機一屏免滑動：語塊、翻譯與詳解卡同步壓縮。 */
+@media (max-width: 900px) {
+  .shirakawa-scramble {
+    gap: 6px;
+  }
+
+  .shirakawa-scramble-tile {
+    padding: 6px 9px;
+    font-size: 12.5px;
+  }
+
+  .shirakawa-scramble-answer {
+    min-height: 50px;
+    padding: 6px 8px;
+  }
+
+  .shirakawa-scramble-detail {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .shirakawa-scramble-answer-line {
+    font-size: 14px;
+  }
+}
+
+@media (max-height: 540px) {
+  .shirakawa-scramble .keigo-frost-prompt {
+    display: none;
+  }
+
+  .shirakawa-scramble-tile {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+
+  .shirakawa-scramble-answer {
+    min-height: 44px;
+  }
+
+  .shirakawa-scramble-trans,
+  .shirakawa-scramble-usage,
+  .shirakawa-scramble-nod-lines p {
+    font-size: 10.5px;
+  }
+}
