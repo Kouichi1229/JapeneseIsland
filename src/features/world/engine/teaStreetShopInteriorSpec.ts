@@ -27,6 +27,27 @@ export const SHOP_ROOM = {
   npcX: 6.7,
 } as const;
 
+/**
+ * 店內待機機位：站在房間中央偏後上方，斜俯角看整個店面。
+ * 機位與四面牆、天花板都留出 `clearance` 淨距，關掉對話框也不會把鏡頭推進米色牆體。
+ */
+export const SHOP_CAMERA = {
+  /** 機位離牆面、天花板的最小淨距。 */
+  clearance: 0.55,
+  /** 機位高度：高於玩家、低於天花吊樑。 */
+  height: 2.55,
+  /** 機位離開口側牆的退讓距離。 */
+  doorInsetX: 1.05,
+  /** 機位離後側牆的退讓距離，鏡頭不會貼在側牆上。 */
+  backInsetZ: 0.85,
+  /** 視線落點高度：略低於機位，形成斜俯角。 */
+  lookAtHeight: 1.15,
+  /** 視線落點離背牆的距離：櫃檯、貨架與店員都在畫面裡。 */
+  lookAtInsetX: 1.35,
+  /** 視線落點往店內偏移，櫃檯與店員剛好落在畫面中央。 */
+  lookAtOffsetZ: -0.95,
+} as const;
+
 export interface ShopNpcOutfit {
   style: ShopNpcStyle;
   /** 和服主色；casual 時為上衣。 */
@@ -176,8 +197,8 @@ export function makeShop(input: ShopInput): ShopInteriorSpec {
       maxZ: z + 1.9,
     },
     camera: {
-      position: [2.72, 2.95, z + 2.05],
-      target: [6.15, 1.2, z - 0.55],
+      position: [minX + SHOP_CAMERA.doorInsetX, SHOP_CAMERA.height, z + halfZ - SHOP_CAMERA.backInsetZ],
+      target: [maxX - SHOP_CAMERA.lookAtInsetX, SHOP_CAMERA.lookAtHeight, z + SHOP_CAMERA.lookAtOffsetZ],
     },
     npc: { ...input.npc, x: SHOP_ROOM.npcX, z: z - 0.15, facing: -Math.PI / 2 },
   };

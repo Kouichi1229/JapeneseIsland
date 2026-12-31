@@ -1,5 +1,5 @@
 /**
- * 金澤・東茶屋街小沙盒的純幾何布局：街道尺寸、町家排屋、護岸、
+ * 金澤・東茶屋街實境體驗的純幾何布局：街道尺寸、町家排屋、護岸、
  * 站點、碰撞與植物掃描全部集中在這裡。場景元件只讀取，不得另寫尺寸。
  */
 
@@ -76,7 +76,7 @@ export const TEA_STREET_STATIONS: {
   { id: 'wagashi', z: 12, marker: [1.55, 12.9], nameJa: '和菓子処', nameZh: '和菓子店', nameEn: 'Wagashi Shop', nameRomaji: 'Wagashi' },
   { id: 'tea-house', z: 4, marker: [1.3, 4.1], nameJa: 'お茶屋', nameZh: '茶屋', nameEn: 'Tea House', nameRomaji: 'Ochaya' },
   { id: 'inn', z: -4, marker: [1.5, -3.2], nameJa: '町家の宿', nameZh: '町家旅館入口', nameEn: 'Machiya Inn', nameRomaji: 'Machiya no Yado' },
-  { id: 'meeting', z: -12, marker: [1.55, -10.9], nameJa: '店先の集会', nameZh: '店前會議區', nameEn: 'Shopfront Meeting', nameRomaji: 'Mise-saki Shukai' },
+  { id: 'meeting', z: -12, marker: [1.55, -10.9], nameJa: '老舗の客間', nameZh: '老舖會客席', nameEn: 'Merchant Salon', nameRomaji: 'Shinise no Kyakuma' },
   { id: 'board', z: -18, marker: [-1.45, -18], nameJa: '川岸の掲示板', nameZh: '河岸佈告板', nameEn: 'Riverside Board', nameRomaji: 'Kawagishi Keijiban' },
 ];
 

@@ -12,6 +12,8 @@ import {
   keigoProgress,
   type KeigoDialogueState,
 } from '../../../features/keigo/engine/keigoDialogue';
+import { KEIGO_STATION_COUNT, keigoNextStationId, keigoStationRange } from '../../../features/keigo/engine/keigoStationFlow';
+import { TEA_STREET_STATIONS } from '../../../features/world/engine/teaStreetLayout';
 import { playKeigoVoice, stopKeigoVoice } from '../../../features/keigo/audio/keigoVoicePlayer';
 
 function resolveName(text: string, playerName: string): string {
@@ -36,7 +38,7 @@ export default function KeigoDialogueOverlay({
   playerName,
   onAnswer,
   onAdvance,
-  onNextAct,
+  onFinishStation,
   onClose,
 }: {
   state: KeigoDialogueState;
@@ -44,13 +46,17 @@ export default function KeigoDialogueOverlay({
   playerName: string;
   onAnswer: (optionId: string) => void;
   onAdvance: () => void;
-  onNextAct: () => void;
+  /** 本站見習跑完：收掉浮層、更新見習進度並提示下一站。 */
+  onFinishStation: () => void;
   onClose: () => void;
 }) {
   const act = getKeigoAct(state.actId);
   const question = currentKeigoQuestion(state);
   const progress = keigoProgress(state);
   const overallQuestion = keigoOverallQuestionNumber(state);
+  const station = keigoStationRange(act.stationId);
+  const nextStation = keigoNextStationId(act.stationId);
+  const nextStationSpec = nextStation ? TEA_STREET_STATIONS.find((entry) => entry.id === nextStation) ?? null : null;
   const selected = useMemo(
     () => question.options.find((option) => option.id === state.selectedOptionId) ?? null,
     [question, state.selectedOptionId],
@@ -113,7 +119,7 @@ export default function KeigoDialogueOverlay({
     <section className={`keigo-frost-panel ${state.phase === 'finished' ? 'is-finished' : ''}`} role="dialog" aria-modal="true" aria-labelledby="keigo-dialog-title">
       <button type="button" className="keigo-frost-close" onClick={onClose} aria-label={english ? 'Close dialogue' : KEIGO_UI.closeDialogue}>×</button>
       <header className="keigo-frost-head">
-        <p className="keigo-frost-eyebrow"><GameIcon name="torii" size={12} /> KANAZAWA KEIGO · ACT {act.id} / 5</p>
+        <p className="keigo-frost-eyebrow"><GameIcon name="torii" size={12} /> {english ? `KANAZAWA KEIGO · STOP ${station.stationIndex} / ${KEIGO_STATION_COUNT}` : KEIGO_UI.stationEyebrow(station.stationIndex, KEIGO_STATION_COUNT)}</p>
         <h3 id="keigo-dialog-title">{title}{act.titleJa !== title && <small lang="ja">{act.titleJa}</small>}</h3>
         <p className="keigo-frost-role">{english ? `Question ${overallQuestion} / ${progress.total}` : KEIGO_UI.questionProgress(overallQuestion, progress.total)}</p>
       </header>
@@ -161,10 +167,12 @@ export default function KeigoDialogueOverlay({
           </div>}
 
           {state.phase === 'act-complete' && <div className="keigo-frost-feedback is-complete">
-            <p className="keigo-frost-complete-title"><GameIcon name="sparkle" size={14} /> {english ? 'Act complete' : KEIGO_UI.actComplete}</p>
-            <p>{english ? 'Next stop on the tea street.' : KEIGO_UI.nextStop}</p>
-            <button type="button" className="keigo-frost-primary" onClick={onNextAct}>
-              <GameIcon name="arrowRight" size={14} /> {english ? `Act ${act.id + 1}` : KEIGO_UI.nextAct(act.id + 1)}
+            <p className="keigo-frost-complete-title"><GameIcon name="sparkle" size={14} /> {english ? 'Station complete' : KEIGO_UI.stationComplete}</p>
+            <p>{nextStationSpec
+              ? (english ? `Step outside and walk on to the ${nextStationSpec.nameEn}.` : KEIGO_UI.nextStationHint(nextStationSpec.nameZh))
+              : (english ? 'Your apprenticeship at all five stops is complete. Please look at the riverside board.' : KEIGO_UI.allStationsDone)}</p>
+            <button type="button" className="keigo-frost-primary" onClick={onFinishStation}>
+              <GameIcon name="arrowRight" size={14} /> {english ? 'Continue' : KEIGO_UI.continueLabel}
             </button>
           </div>}
         </div>}

@@ -1,6 +1,6 @@
 import { SHOP_INTERIORS } from './teaStreetShopInteriorData';
 import { MACHIYA_ROW } from './teaStreetLayout';
-import { SHOP_ROOM, type ShopInteriorId, type ShopInteriorSpec } from './teaStreetShopInteriorSpec';
+import { SHOP_CAMERA, SHOP_ROOM, type ShopInteriorId, type ShopInteriorSpec } from './teaStreetShopInteriorSpec';
 
 export * from './teaStreetShopInteriorSpec';
 
@@ -65,13 +65,43 @@ export function shopEntryPose(id: ShopInteriorId, progress: number): { x: number
   };
 }
 
-/** 室內固定機位：站在門口側角落看整個店面，櫃檯、貨架、座位與店員都入鏡。 */
+/** 室內固定機位：站在房間中央偏後上方，斜俯角看整個店面，櫃檯、貨架、座位與店員都入鏡。 */
 export function shopInteriorCameraSetup(id: ShopInteriorId): {
   position: [number, number, number];
   target: [number, number, number];
 } {
   const shop = getShopInterior(id);
   return { position: shop.camera.position, target: shop.camera.target };
+}
+
+/** 待機機位與四面牆、天花板的淨距；3D 場景與測試共用同一份判斷。 */
+export function shopCameraClearances(id: ShopInteriorId): {
+  doorWall: number;
+  backWall: number;
+  sideWall: number;
+  ceiling: number;
+} {
+  const shop = getShopInterior(id);
+  const [x, y, z] = shop.camera.position;
+  return {
+    doorWall: x - shop.minX,
+    backWall: shop.maxX - x,
+    sideWall: Math.min(z - shop.minZ, shop.maxZ - z),
+    ceiling: shop.ceilingY - y,
+  };
+}
+
+/** 機位是否安全：不會埋在牆體或天花板裡，視線落在櫃檯與店員身上。 */
+export function shopCameraSafe(id: ShopInteriorId, clearance = SHOP_CAMERA.clearance): boolean {
+  const shop = getShopInterior(id);
+  const [x, y] = shop.camera.position;
+  const [targetX, targetY, targetZ] = shop.camera.target;
+  const gaps = shopCameraClearances(id);
+  const tightest = Math.min(gaps.doorWall, gaps.backWall, gaps.sideWall, gaps.ceiling);
+  const targetInside = targetX > shop.minX && targetX < shop.maxX
+    && targetZ > shop.minZ && targetZ < shop.maxZ
+    && targetY > 0.6 && targetY < shop.ceilingY;
+  return tightest >= clearance && y > 1.8 && targetInside && targetX > x && targetY < y;
 }
 
 /** 店員是否真的站在店內（背牆與櫃檯之間），測試與 3D 共用同一份判斷。 */

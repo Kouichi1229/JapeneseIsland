@@ -100,7 +100,7 @@ export const SHOP_INTERIORS: ShopInteriorSpec[] = [
     obstacles: [{ x: 4.4, z: -11.85, radius: 0.7 }],
     npc: {
       nameJa: '世話役', nameZh: '街坊主事', nameEn: 'Neighbourhood Host',
-      roleZh: '店前會議主事', roleEn: 'Shopfront meeting host',
+      roleZh: '老舖會客席主事', roleEn: 'Merchant salon host',
       outfit: { style: 'kimono', garment: '#35503f', obi: '#e6dcc4', collar: '#f7f2e4', lower: '#2a4033', hair: '#2b2320', skin: '#f0cfae' },
     },
   }),
