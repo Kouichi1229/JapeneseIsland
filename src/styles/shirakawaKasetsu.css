@@ -447,6 +447,45 @@
   .shirakawa-certificate-friend { grid-template-columns: auto minmax(0, 1fr); }
 }
 
+/* === 一屏免滑動：作答前（三選項）與作答後（單選＋詳解＋按鈕）都完整落在視口內 === */
+/* 作答正確後未選中的兩顆選項會整組收掉，卡片只剩「選中的選項＋詳解＋公式卡＋完成本站」，
+   這裡再把面板內距與區塊間距收一級，桌面與筆電都不用往下滾。 */
+.keigo-frost-panel.shirakawa-kasetsu-panel {
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  gap: 6px;
+  max-height: calc(100dvh - 16px);
+}
+
+.keigo-frost-panel.shirakawa-kasetsu-panel .keigo-frost-head { gap: 2px; }
+
+.keigo-frost-panel.shirakawa-kasetsu-panel .keigo-frost-body { gap: 5px; }
+
+.keigo-frost-panel.shirakawa-kasetsu-panel[data-phase="answered"] .keigo-frost-options { margin-top: 0; }
+
+.keigo-frost-panel.shirakawa-kasetsu-panel[data-phase="answered"] .keigo-frost-feedback.is-correct {
+  gap: 4px;
+  padding: 7px 10px;
+}
+
+/* 筆電視口（高度 ≤ 900px）：字級、選項內距與詳解卡同步收斂，三選項與作答後單選都不滾動。 */
+@media (max-height: 900px) {
+  .keigo-frost-panel.shirakawa-kasetsu-panel {
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    gap: 5px;
+  }
+  .keigo-frost-panel.shirakawa-kasetsu-panel .keigo-frost-body { gap: 4px; }
+  .keigo-frost-panel.shirakawa-kasetsu-panel .keigo-frost-line { font-size: 17px; line-height: 1.55; }
+  .keigo-frost-panel.shirakawa-kasetsu-panel .keigo-frost-trans { font-size: 14px; line-height: 1.45; }
+  .keigo-frost-panel.shirakawa-kasetsu-panel .keigo-frost-prompt { font-size: 15px; line-height: 1.45; }
+  .keigo-frost-panel.shirakawa-kasetsu-panel .keigo-frost-option { padding: 8px 12px; }
+  .keigo-frost-panel.shirakawa-kasetsu-panel .keigo-frost-option-text > span { font-size: 16px; }
+  .keigo-frost-panel.shirakawa-kasetsu-panel .keigo-frost-option-text small { font-size: 14px; }
+  .keigo-frost-panel.shirakawa-kasetsu-panel .keigo-frost-feedback { font-size: 13px; line-height: 1.5; padding: 8px 12px; gap: 4px; }
+  .keigo-frost-panel.shirakawa-kasetsu-panel .keigo-frost-primary { font-size: 13px; padding: 7px 16px; }
+  .shirakawa-kasetsu-knowledge { font-size: 12.5px; padding: 4px 9px; }
+  .shirakawa-kasetsu-emoji { width: 26px; height: 26px; font-size: 15px; }
+}
+
 /* === 手機橫屏（矮視口）一屏免滑動：三個選項、公式卡與繼續鍵同屏 === */
 @media (max-height: 540px) {
   .shirakawa-kasetsu-emoji { width: 22px; height: 22px; font-size: 13px; }

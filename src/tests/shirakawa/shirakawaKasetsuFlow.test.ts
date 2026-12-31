@@ -10,6 +10,7 @@ import {
   createKasetsuState,
   currentKasetsuLesson,
   currentKasetsuQuestion,
+  kasetsuCloseIntent,
   kasetsuLessonComplete,
   kasetsuProgress,
 } from '@/features/shirakawa/engine/shirakawaKasetsuFlow';
@@ -84,6 +85,31 @@ describe('假設句型對話狀態機', () => {
       assert.deepEqual(kasetsuProgress(state), { current: 1, total: lesson.questions.length });
       assert.ok(currentKasetsuQuestion(state).id.startsWith(`shirakawa-${station}-`));
     }
+  });
+
+  it('右上角 ✕ 在答對後與「繼續／完成本站」等效，絕不卡關', () => {
+    const fresh = createKasetsuState(shirakawaStationLessonIdOf(1));
+    assert.equal(kasetsuCloseIntent(fresh), 'close', '尚未作答時 ✕ 直接關閉');
+
+    const wrong = answerKasetsuOption(fresh, 'shirakawa-1-1-c');
+    assert.equal(kasetsuCloseIntent(wrong), 'close', '答錯重選中時 ✕ 直接關閉');
+
+    // 第一站只有一題：答對後按 ✕ 必須結算本站印章。
+    const correct = answerKasetsuOption(wrong, 'shirakawa-1-1-a');
+    assert.equal(kasetsuCloseIntent(correct), 'finish');
+    assert.equal(kasetsuCloseIntent(advanceKasetsu(correct)), 'finish', '完成畫面按 ✕ 也要結算');
+
+    // 多題的村長挑戰：非最後一題答對後按 ✕ 先推進下一題，推進後回到未作答再直接關閉。
+    const chief = createShirakawaChiefState();
+    assert.ok(currentKasetsuLesson(chief).questions.length > 1, '村長挑戰應該有多題');
+    const firstCorrect = answerKasetsuOption(
+      chief,
+      currentKasetsuQuestion(chief).options.find((option) => option.kind === 'correct')!.id,
+    );
+    assert.equal(kasetsuCloseIntent(firstCorrect), 'advance');
+    const advanced = advanceKasetsu(firstCorrect);
+    assert.equal(advanced.questionIndex, 1);
+    assert.equal(kasetsuCloseIntent(advanced), 'close', '推進後回到未作答，✕ 直接關閉');
   });
 });
 

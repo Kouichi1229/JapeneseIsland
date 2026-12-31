@@ -521,9 +521,9 @@ html[data-theme="night-sea"] .vrpg-stat-delta{color:#4ADE80}
 .vrpg-shop-owned{align-self:flex-start;padding:4px 10px;border-radius:999px;border:1px solid #D4AF37;background:rgba(212,175,55,.16);font-size:11px;font-weight:800;color:var(--vrpg-gold)}
 
 @media (min-width:768px){
+  .vrpg-equip-board{grid-template-columns:minmax(0,.92fr) minmax(0,1.4fr) minmax(0,.92fr);grid-template-areas:"left portrait right";align-items:stretch}
   .vrpg-prep-tabs{max-width:560px}
   .vrpg-character{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;align-items:start}
-  .vrpg-equip-board{grid-template-columns:minmax(0,.92fr) minmax(0,1.4fr) minmax(0,.92fr);grid-template-areas:"left portrait right";align-items:stretch}
   .vrpg-equip-portrait{height:340px}
   .vrpg-equip-slot{min-height:136px}
   .vrpg-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}

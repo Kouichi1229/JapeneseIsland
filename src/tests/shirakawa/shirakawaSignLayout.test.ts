@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { SHIRAKAWA_PROPS, shirakawaPropsForZone } from '@/data/shirakawa/worldProps';
 import {
+  SHIRAKAWA_SIGN_AUTOFIT,
   SHIRAKAWA_SIGN_TEXT,
   SHIRAKAWA_WOOD_SIGN,
+  shirakawaSignAutoWidth,
   shirakawaSignFontSize,
   shirakawaSignMetrics,
   shirakawaSignPostOffset,
@@ -136,5 +138,40 @@ describe('白川鄉木造路牌與站牌的字體、內距與邊框', () => {
       assert.ok(spec.fontSize > 0);
       assert.ok(metrics.postTopY <= metrics.boardBottomY + 1e-9, `${sign.id} 的支柱穿出牌框`);
     }
+  });
+
+  it('窄牌 autoFit 自動加寬：相逢橋告示牌文字完整置中、左右留白不切邊', () => {
+    const illumination = SHIRAKAWA_PROPS.find((prop) => prop.id === 'd-illumination-post');
+    assert.ok(illumination);
+    assert.equal(illumination.labelJa, 'ライトアップ');
+    const boardWidth = shirakawaSignAutoWidth(illumination.labelJa, illumination.width);
+    assert.ok(boardWidth >= illumination.width, 'autoFit 不可以把牌面縮小');
+    const spec = shirakawaSignTextureSpec(illumination.labelJa, {
+      width: boardWidth,
+      background: '#182635',
+      foreground: '#ffcf7a',
+    });
+    assert.equal(spec.textX, spec.width / 2, '牌面文字必須置中');
+    assert.ok(spec.sideInset >= SHIRAKAWA_SIGN_TEXT.minSideInset, '左右安全內距不足');
+    assert.ok(
+      shirakawaSignTextWidth(illumination.labelJa, spec.fontSize) <= spec.maxTextWidth + 1e-9,
+      '告示牌文字仍會超出安全內距被裁切',
+    );
+    assert.ok(spec.fontSize >= SHIRAKAWA_SIGN_AUTOFIT.comfortableFontSize, '告示牌字級仍被壓得過小');
+    // 全村每一塊牌都吃同一條 autoFit：加寬後字級都落在舒適門檻之上。
+    for (const sign of SIGNS) {
+      const fitted = shirakawaSignAutoWidth(sign.labelJa ?? '', sign.width);
+      const fittedSpec = shirakawaSignTextureSpec(sign.labelJa ?? '', {
+        width: fitted,
+        background: '#f6f2e6',
+        foreground: '#1f5c3a',
+      });
+      assert.ok(
+        shirakawaSignTextWidth(sign.labelJa ?? '', fittedSpec.fontSize) <= fittedSpec.maxTextWidth + 1e-9,
+        `${sign.id} 加寬後仍會切邊`,
+      );
+    }
+    // 空字串不會被無限加寬。
+    assert.equal(shirakawaSignAutoWidth('', 1.2), 1.2);
   });
 });

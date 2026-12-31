@@ -91,6 +91,12 @@ export default function ShirakawaKasetsuDialog({
 
   const localeText = (zh: string, en: string) => (english ? en : zh);
 
+  // 作答正確後只留玩家選中的那一顆選項：三個大按鈕同時展開會把詳解與「完成本站」推出畫面。
+  const answered = state.phase === 'answered' && state.selectedOptionId !== null;
+  const visibleOptions = answered
+    ? question.options.filter((option) => option.id === state.selectedOptionId)
+    : question.options;
+
   const optionButton = (option: ShirakawaOption, index: number) => {
     const isChosen = state.selectedOptionId === option.id;
     const reveal = state.phase !== 'asking';
@@ -120,7 +126,14 @@ export default function ShirakawaKasetsuDialog({
     : fillShirakawaTemplate(copy.stationEyebrow, { current: stationIndex ?? 1, total: SHIRAKAWA_STATION_TOTAL });
 
   return <div className="keigo-frost-layer" role="presentation">
-    <section className="keigo-frost-panel shirakawa-kasetsu-panel" role="dialog" aria-modal="true" aria-labelledby="shirakawa-kasetsu-title">
+    <section
+      className="keigo-frost-panel shirakawa-kasetsu-panel"
+      data-phase={state.phase}
+      data-outcome={state.outcome ?? 'none'}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="shirakawa-kasetsu-title"
+    >
       <button type="button" className="keigo-frost-close" onClick={onClose} aria-label={copy.close}>×</button>
       <header className="keigo-frost-head">
         <p className="keigo-frost-eyebrow"><GameIcon name="snow" size={12} /> {eyebrow}</p>
@@ -166,7 +179,7 @@ export default function ShirakawaKasetsuDialog({
             <p className="keigo-frost-prompt">{localeText(question.promptZh, question.promptEn)}</p>
 
             <div className="keigo-frost-options" role="group">
-              {question.options.map(optionButton)}
+              {visibleOptions.map((option) => optionButton(option, question.options.indexOf(option)))}
             </div>
 
             {state.outcome && state.outcome !== 'correct' && selected && <div className="keigo-frost-feedback is-wrong">

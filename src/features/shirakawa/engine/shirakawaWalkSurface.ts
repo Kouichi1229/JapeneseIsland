@@ -20,6 +20,7 @@ import {
 import { SHIRAKAWA_OBSERVATORY, shirakawaZone, type ShirakawaZoneId } from '../../../data/shirakawa/zones';
 import { propRect, pushCircleOutOfRect } from './shirakawaGeometry';
 import { observatoryStairCovers, observatoryStairHeight } from './shirakawaObservatoryStairs';
+import { shirakawaObservatoryResolve } from './shirakawaObservatoryWalk';
 
 export interface ShirakawaWalkPoint {
   x: number;
@@ -39,8 +40,6 @@ export const SHIRAKAWA_RIVER_BAND = {
   bridgeHalfWidth: 1.4,
 } as const;
 
-const WALK_EDGE_SKIRT = 0.8;
-
 /** 相逢橋橋面高度：中央全高 0.70m，兩端 0.8m 緩坡銜接雪地。 */
 export function shirakawaBridgeDeckHeight(x: number, z: number): number {
   const { halfWidth, halfLength, rampLength } = SHIRAKAWA_BRIDGE_WALK;
@@ -54,12 +53,9 @@ export function shirakawaWalkHeight(zoneId: ShirakawaZoneId, x: number, z: numbe
   if (zoneId === 'bus_observatory') {
     // 木棧雪階與 3D 階梯共用 `shirakawaObservatoryStairs` 的座標：階梯長在正面（+z）。
     if (observatoryStairCovers(x, z)) return observatoryStairHeight(z);
+    // 平台以外一律貼地 0：沒有階梯的邊緣不會再出現「可以走下去」的緩坡。
     const distance = Math.hypot(x - SHIRAKAWA_OBSERVATORY.x, z - SHIRAKAWA_OBSERVATORY.z);
-    if (distance <= SHIRAKAWA_OBSERVATORY.radius) return SHIRAKAWA_OBSERVATORY.height;
-    if (distance <= SHIRAKAWA_OBSERVATORY.radius + WALK_EDGE_SKIRT) {
-      return SHIRAKAWA_OBSERVATORY.height * (1 - (distance - SHIRAKAWA_OBSERVATORY.radius) / WALK_EDGE_SKIRT);
-    }
-    return 0;
+    return distance <= SHIRAKAWA_OBSERVATORY.radius ? SHIRAKAWA_OBSERVATORY.height : 0;
   }
   if (zoneId === 'deai_bridge') return shirakawaBridgeDeckHeight(x, z);
   return 0;
@@ -113,8 +109,9 @@ function clampToZone(point: ShirakawaWalkPoint, zoneId: ShirakawaZoneId): Shirak
 }
 
 /**
- * 把一步移動夾回合法走面：先推離建築，再處理河岸與分區邊界。
- * `from` 是移動前的位置，用來決定被河面擋住時要退回哪一岸。
+ * 把一步移動夾回合法走面：先推離建築，再處理展望台高台／階梯、河岸與分區邊界。
+ * `from` 是移動前的位置，用來決定被河面擋住時要退回哪一岸，
+ * 以及這一步是「從階梯正面入口上樓」還是「從階梯側面硬擠」。
  */
 export function shirakawaResolveWalkPosition(
   zoneId: ShirakawaZoneId,
@@ -123,7 +120,10 @@ export function shirakawaResolveWalkPosition(
   from?: ShirakawaWalkPoint,
 ): ShirakawaWalkPoint {
   const pushed = pushOutOfBuildings(zoneId, x, z);
-  const banked = zoneId === 'deai_bridge' ? keepOnRiverBanks(pushed, from) : pushed;
+  const walked = zoneId === 'bus_observatory'
+    ? shirakawaObservatoryResolve(pushed.x, pushed.z, from)
+    : pushed;
+  const banked = zoneId === 'deai_bridge' ? keepOnRiverBanks(walked, from) : walked;
   return clampToZone(banked, zoneId);
 }
 

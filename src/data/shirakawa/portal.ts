@@ -66,10 +66,10 @@ export const SHIRAKAWA_ISLAND_PORTAL = {
   plaqueForeground: '#F3D493',
 } as const;
 
-/** 和田家室內出口：座敷後側的土間門口（房間本地座標）。 */
+/** 和田家室內出口：座敷後側的土間門口（房間本地座標），正對進屋落點。 */
 export const SHIRAKAWA_INTERIOR_EXIT = {
-  x: 2.4,
-  z: -3.1,
+  x: 0,
+  z: -3.3,
   triggerRadius: 0.5,
   ringInner: 0.32,
   ringOuter: 0.5,

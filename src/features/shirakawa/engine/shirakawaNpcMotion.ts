@@ -6,7 +6,7 @@
  * 數值貼到身體與頭部群組，不在 `useFrame` 裡另寫一套節奏。
  * 本檔禁止引入 three／React／瀏覽器 API。
  */
-import type { ShirakawaNpcAction } from '../../../data/shirakawa/npcs';
+import type { ShirakawaNpcAction, ShirakawaNpcSilhouette } from '../../../data/shirakawa/npcs';
 
 export const SHIRAKAWA_NPC_MOTION = {
   /** 待機呼吸：3.2 秒一個循環，胸腔起伏 1.4%。 */
@@ -27,6 +27,52 @@ export const SHIRAKAWA_NPC_MOTION = {
   tiltHeadSeconds: 1.6,
   tiltHeadAngle: 0.3,
 } as const;
+
+/**
+ * 頸部交接點與頸部連接圓柱（骨架原始座標，公尺）。
+ *
+ * 頭部旋轉群組的原點必須落在頸部交接點 `pivotY`，頭部網格再相對於它往上偏移
+ * `headOffsetY`；這樣點頭、歪頭、鞠躬時頭是繞著脖子轉，底端永遠鎖在衣領上。
+ * 圓柱則是雙保險：頂端深嵌進頭殼 `headEmbed`，底端插進衣領 `collarEmbed`，
+ * 任何旋轉角度下頭與脖子都不會分離。
+ */
+export const SHIRAKAWA_NPC_NECK = {
+  /** 成人／長者骨架：頭心 1.5m、頸部樞紐 1.4m、頭殼半徑 0.155m。 */
+  adult: { pivotY: 1.4, headOffsetY: 0.1, headRadius: 0.155, radius: 0.062 },
+  /** Q 版朋友：頭心 1.1316m、頸部樞紐 0.86m、頭殼 0.42m × 頭部縮放 0.846。 */
+  chibi: { pivotY: 0.86, headOffsetY: 0.2716, headRadius: 0.3553, radius: 0.088 },
+  /** 圓柱頂端嵌進頭殼內部的深度。 */
+  headEmbed: 0.08,
+  /** 圓柱底端伸進衣領的深度。 */
+  collarEmbed: 0.1,
+} as const;
+
+export interface ShirakawaNpcNeckConnector {
+  /** 圓柱中心高度（骨架原始座標）。 */
+  centerY: number;
+  /** 圓柱中心相對頭部樞紐的偏移（貼進頭部群組用）。 */
+  localY: number;
+  topY: number;
+  bottomY: number;
+  height: number;
+  radius: number;
+}
+
+/** 依骨架換算頸部連接圓柱：頂端嵌進頭殼、底端插進衣領。 */
+export function shirakawaNpcNeckConnector(silhouette: ShirakawaNpcSilhouette): ShirakawaNpcNeckConnector {
+  const rig = silhouette === 'chibi' ? SHIRAKAWA_NPC_NECK.chibi : SHIRAKAWA_NPC_NECK.adult;
+  const headBottomY = rig.pivotY + rig.headOffsetY - rig.headRadius;
+  const topY = headBottomY + SHIRAKAWA_NPC_NECK.headEmbed;
+  const bottomY = Math.min(rig.pivotY - SHIRAKAWA_NPC_NECK.collarEmbed, topY - 0.02);
+  return {
+    centerY: (topY + bottomY) / 2,
+    localY: (topY + bottomY) / 2 - rig.pivotY,
+    topY,
+    bottomY,
+    height: topY - bottomY,
+    radius: rig.radius,
+  };
+}
 
 export interface ShirakawaNpcPose {
   /** 身體上下位移（公尺）。 */

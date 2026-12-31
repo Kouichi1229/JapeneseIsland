@@ -225,7 +225,8 @@ export const SHIRAKAWA_PROPS: readonly ShirakawaProp[] = [
   gassho('d-near-house-2', 'deai_bridge', 10.5, 10.5),
   { id: 'd-lamp-1', zoneId: 'deai_bridge', kind: 'lamp', x: -2.6, z: 9, width: 0.4, depth: 0.4, height: 3.4 },
   { id: 'd-lamp-2', zoneId: 'deai_bridge', kind: 'lamp', x: 2.6, z: 9, width: 0.4, depth: 0.4, height: 3.4 },
-  sign('d-illumination-post', 'deai_bridge', 2.4, 5.6, 'ライトアップ', '點燈開關', 'Illumination Switch', 0.5, 1.5),
+  // 相逢橋旁的和風告示牌：牌面依「ライトアップ」五個全寬字撐寬，字級不再被擠到貼邊裁切。
+  sign('d-illumination-post', 'deai_bridge', 2.4, 5.6, 'ライトアップ', '點燈開關', 'Illumination Switch', 1.15, 1.7),
   sign('d-bus-stop-sign', 'deai_bridge', 4.4, 11, '白川郷バス停', '白川鄉巴士站', 'Shirakawa-go Bus Stop', 1.5, 2.2),
   tree('d-cedar-1', 'deai_bridge', -17, 11),
   tree('d-cedar-2', 'deai_bridge', 17, 12),

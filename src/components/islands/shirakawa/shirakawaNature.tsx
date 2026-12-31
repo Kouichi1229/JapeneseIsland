@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import type { ShirakawaRoad } from '../../../data/shirakawa/worldProps';
 import {
   SHIRAKAWA_WOOD_SIGN,
+  shirakawaSignAutoWidth,
   shirakawaSignMetrics,
   shirakawaSignPostOffset,
   shirakawaSignTextureSpec,
@@ -136,9 +137,11 @@ export function WoodSign({
   background?: string;
   foreground?: string;
 }) {
-  const texture = useSignTexture(label, width, background, foreground);
+  // 窄牌 autoFit：牌面依文字長度自動加寬，字級不會被擠到貼邊裁切。
+  const boardWidth = shirakawaSignAutoWidth(label, width);
+  const texture = useSignTexture(label, boardWidth, background, foreground);
   const metrics = shirakawaSignMetrics(height);
-  const postX = shirakawaSignPostOffset(width);
+  const postX = shirakawaSignPostOffset(boardWidth);
   return <group position={position} rotation={[0, rotation, 0]}>
     {[-postX, postX].map((x) => (
       <mesh key={`sign-post-${x}`} position={[x, metrics.postCenterY, 0]} material={M.woodDark} castShadow>
@@ -146,14 +149,14 @@ export function WoodSign({
       </mesh>
     ))}
     <mesh position={[0, metrics.boardCenterY, 0]} material={M.wood} castShadow>
-      <boxGeometry args={[width + SHIRAKAWA_WOOD_SIGN.boardPadding, SHIRAKAWA_WOOD_SIGN.boardHeight, 0.08]} />
+      <boxGeometry args={[boardWidth + SHIRAKAWA_WOOD_SIGN.boardPadding, SHIRAKAWA_WOOD_SIGN.boardHeight, 0.08]} />
     </mesh>
     <mesh position={[0, metrics.boardCenterY, 0.05]}>
-      <planeGeometry args={[width, SHIRAKAWA_WOOD_SIGN.textureHeight]} />
+      <planeGeometry args={[boardWidth, SHIRAKAWA_WOOD_SIGN.textureHeight]} />
       <meshStandardMaterial map={texture} roughness={0.85} />
     </mesh>
     <mesh position={[0, metrics.snowY, 0]} material={M.snow} castShadow>
-      <boxGeometry args={[width + 0.16, SHIRAKAWA_WOOD_SIGN.snowHeight, 0.14]} />
+      <boxGeometry args={[boardWidth + 0.16, SHIRAKAWA_WOOD_SIGN.snowHeight, 0.14]} />
     </mesh>
   </group>;
 }

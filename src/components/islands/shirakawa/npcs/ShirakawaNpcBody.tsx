@@ -6,15 +6,29 @@
  * 成人與長者共用一套 1.65m 骨架，只換大衣／和服／法被的配色與帽型；
  * 相逢橋的朋友沿用玩家 Q 版三頭身比例與 `ChibiHead` 頭部模組。
  * 身體與頭部分開成兩個群組，微動作才能分別呼吸、鞠躬與歪頭。
+ *
+ * 紅線：頭部旋轉群組的原點一律落在頸部交接點（`SHIRAKAWA_NPC_NECK.pivotY`），
+ * 頭部網格再往上偏移 `headOffsetY`，群組內另掛一截深嵌進頭殼的頸部連接圓柱，
+ * 點頭、歪頭、鞠躬時頭與脖子永遠緊密相連，絕不分離。
  */
 import type { MutableRefObject } from 'react';
 import * as THREE from 'three';
 import type { ShirakawaNpc } from '../../../../data/shirakawa/npcs';
 import { KEIGO_FRIEND_LOOK, KEIGO_FRIEND_RIG } from '../../../../data/keigo/friendLook';
+import {
+  SHIRAKAWA_NPC_NECK,
+  shirakawaNpcNeckConnector,
+} from '../../../../features/shirakawa/engine/shirakawaNpcMotion';
 import { ChibiHead } from '../../../world/character/ChibiHead';
 
-/** 成人骨架的頭心高度（公尺，未縮放前）。 */
-const HEAD_CENTER_Y = 1.5;
+/** 頸部連接圓柱：跟著頭一起轉，頂端嵌在頭殼內、底端插在衣領裡。 */
+function NpcNeckJoint({ npc }: { npc: ShirakawaNpc }) {
+  const connector = shirakawaNpcNeckConnector(npc.silhouette);
+  return <mesh position={[0, connector.localY, 0]}>
+    <cylinderGeometry args={[connector.radius, connector.radius * 1.08, connector.height, 12]} />
+    <meshStandardMaterial color={npc.look.skin} roughness={0.78} />
+  </mesh>;
+}
 
 function NpcHat({ npc }: { npc: ShirakawaNpc }) {
   const { hat, hatColor } = npc.look;
@@ -186,14 +200,25 @@ export default function ShirakawaNpcBody({
   if (npc.silhouette === 'chibi') {
     return <>
       <group ref={bodyRef}><ChibiBody npc={npc} /></group>
-      <group ref={headRef} position={[0, KEIGO_FRIEND_RIG.headCenterY, 0]} scale={KEIGO_FRIEND_RIG.headScale}>
-        <ChibiHead appearance={KEIGO_FRIEND_LOOK} hairColor={npc.look.hair} />
-        <ChibiBeanie color={npc.look.hatColor} />
+      <group ref={headRef} position={[0, SHIRAKAWA_NPC_NECK.chibi.pivotY, 0]}>
+        <NpcNeckJoint npc={npc} />
+        <group
+          position={[0, SHIRAKAWA_NPC_NECK.chibi.headOffsetY, 0]}
+          scale={KEIGO_FRIEND_RIG.headScale}
+        >
+          <ChibiHead appearance={KEIGO_FRIEND_LOOK} hairColor={npc.look.hair} />
+          <ChibiBeanie color={npc.look.hatColor} />
+        </group>
       </group>
     </>;
   }
   return <>
     <group ref={bodyRef}><NpcTorso npc={npc} /></group>
-    <group ref={headRef} position={[0, HEAD_CENTER_Y, 0]}><NpcHead npc={npc} /></group>
+    <group ref={headRef} position={[0, SHIRAKAWA_NPC_NECK.adult.pivotY, 0]}>
+      <NpcNeckJoint npc={npc} />
+      <group position={[0, SHIRAKAWA_NPC_NECK.adult.headOffsetY, 0]}>
+        <NpcHead npc={npc} />
+      </group>
+    </group>
   </>;
 }

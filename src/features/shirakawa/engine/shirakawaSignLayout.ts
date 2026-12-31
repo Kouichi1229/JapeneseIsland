@@ -136,6 +136,44 @@ export function shirakawaSignFontSize(label: string, maxTextWidth: number): numb
   return Math.max(minFontSize, Math.min(maxFontSize, fitted));
 }
 
+/**
+ * 窄牌自動加寬（`autoFit`）。
+ *
+ * 紅線：字級一旦被壓到 `comfortableFontSize` 以下就會貼邊裁切，
+ * 因此牌面先依文字長度撐寬，再交給 `shirakawaSignTextureSpec` 算內距與字級。
+ * 相逢橋旁的「ライトアップ」告示牌就是靠這條規則從 0.5m 撐到看得清楚的寬度。
+ */
+export const SHIRAKAWA_SIGN_AUTOFIT = {
+  /** 牌面字級低於這個值就自動加寬（像素）。 */
+  comfortableFontSize: 44,
+  /** 自動加寬上限（相對原始牌寬的倍數），避免短牌被撐成巨型看板。 */
+  maxScale: 2.6,
+  /** 每次加寬的步進（公尺）。 */
+  step: 0.02,
+} as const;
+
+/** 貼圖寬度換算：牌面寬度 × 貼圖高度 ÷ 字面高度，最小 120px。 */
+function canvasWidthFor(boardWidth: number): number {
+  const ratio = boardWidth / SHIRAKAWA_WOOD_SIGN.textureHeight;
+  return Math.max(120, Math.round(SHIRAKAWA_SIGN_TEXT.canvasHeight * ratio));
+}
+
+/** 依文字長度自動加寬牌面：回傳實際要畫的牌面寬度（不小於資料給的寬度）。 */
+export function shirakawaSignAutoWidth(label: string, width: number): number {
+  const em = shirakawaSignTextWidth(label, 1);
+  if (em <= 0) return width;
+  const { comfortableFontSize, maxScale, step } = SHIRAKAWA_SIGN_AUTOFIT;
+  const { sideInsetRatio, minSideInset } = SHIRAKAWA_SIGN_TEXT;
+  const required = comfortableFontSize * em;
+  const limit = width * maxScale;
+  for (let board = width; board <= limit + 1e-9; board += step) {
+    const canvasWidth = canvasWidthFor(board);
+    const sideInset = Math.max(minSideInset, Math.round(canvasWidth * sideInsetRatio));
+    if (canvasWidth - sideInset * 2 >= required) return Number(board.toFixed(2));
+  }
+  return Number(limit.toFixed(2));
+}
+
 /** 牌面貼圖規格：全村所有木牌共用同一個明朝體字族、雙線邊框與安全內距。 */
 export function shirakawaSignTextureSpec(
   label: string,

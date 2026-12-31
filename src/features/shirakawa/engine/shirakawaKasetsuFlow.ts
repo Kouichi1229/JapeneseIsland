@@ -101,3 +101,17 @@ export function kasetsuShouldPlayReactionVoice(state: ShirakawaKasetsuState, opt
   if (option.kind === 'correct' || !option.reactionVoice) return false;
   return state.triedOptionIds.filter((id) => id === option.id).length === 1;
 }
+
+/** 右上角 ✕ 的處理意圖：close 直接關、advance 先推進下一題、finish 先結算本站印章。 */
+export type ShirakawaKasetsuCloseIntent = 'close' | 'advance' | 'finish';
+
+/**
+ * 作答正確後按右上角 ✕ 必須與底部「繼續／完成本站」完全等效：
+ * 先推進下一題或結算印章，再關閉視窗，玩家不會因為習慣性關窗而卡關。
+ * 尚未作答或答錯重選中則直接關閉。
+ */
+export function kasetsuCloseIntent(state: ShirakawaKasetsuState): ShirakawaKasetsuCloseIntent {
+  if (state.phase === 'lesson-complete') return 'finish';
+  if (state.phase !== 'answered') return 'close';
+  return kasetsuOnLastQuestion(state) ? 'finish' : 'advance';
+}
