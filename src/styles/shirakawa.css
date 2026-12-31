@@ -184,15 +184,27 @@
 }
 
 .shirakawa-primary {
-  background: linear-gradient(160deg, #ffcf7a, #f0a93c);
+  /* 亮金底＋深棕字：漸層之外一律補實色後備，任何主題都不會出現黑底黑字。 */
+  background-color: #ffcf7a;
+  background-image: linear-gradient(160deg, #ffcf7a, #f0a93c);
   color: #23170a;
+  -webkit-text-fill-color: #23170a;
+  text-shadow: none;
   box-shadow: 0 10px 24px rgba(255, 184, 77, 0.28);
 }
 
 .shirakawa-secondary {
-  background: rgba(20, 38, 56, 0.86);
-  border-color: rgba(197, 213, 230, 0.36);
-  color: #dcebf8;
+  background-color: rgba(20, 38, 56, 0.92);
+  border-color: rgba(197, 213, 230, 0.46);
+  color: #eef6ff;
+  -webkit-text-fill-color: #eef6ff;
+  text-shadow: none;
+}
+
+/* 圖示跟著按鈕文字色走，不會在亮金底上留下看不清的深墨描邊。 */
+.shirakawa-primary .game-icon,
+.shirakawa-secondary .game-icon {
+  color: inherit;
 }
 
 .shirakawa-primary:hover,
@@ -917,5 +929,93 @@
   .shirakawa-exit-button {
     padding: 0.42rem 0.75rem;
     font-size: 0.74rem;
+  }
+}
+
+/* ── 手機與矮視口：分區資訊卡壓成緊湊單行迷你條 ───────────────────
+   手機橫屏時底部這塊面板曾擋掉將近半個 3D 視野。這裡把副標題與整排操作
+   說明收掉，只留分區編號、標題、站點進度與一顆轉場按鈕，總高度鎖在螢幕
+   18% 以內，把完整的雪夜視野還給玩家。 */
+@media (max-width: 900px), (max-height: 540px) {
+  .shirakawa-zone-card {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.45rem;
+    width: calc(100vw - 1rem);
+    max-height: 18vh;
+    max-height: 18dvh;
+    padding: 0.32rem 0.5rem;
+    border-radius: 0.85rem;
+    overflow: hidden;
+  }
+
+  .shirakawa-zone-heading {
+    flex: 1 1 7rem;
+    min-width: 0;
+    gap: 0.4rem;
+  }
+
+  .shirakawa-zone-index {
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 0.45rem;
+    font-size: 0.74rem;
+  }
+
+  .shirakawa-zone-heading > div {
+    min-width: 0;
+  }
+
+  .shirakawa-zone-heading h2 {
+    font-size: 0.78rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 冗長的副標題與操作說明在手機上一律不佔位。 */
+  .shirakawa-zone-heading p,
+  .shirakawa-zone-card .shirakawa-hint {
+    display: none;
+  }
+
+  .shirakawa-zone-card .shirakawa-station-progress {
+    padding: 0.12rem 0.42rem;
+    font-size: 0.6rem;
+  }
+
+  .shirakawa-zone-card .shirakawa-actions {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    gap: 0.3rem;
+    margin: 0 0 0 auto;
+  }
+
+  .shirakawa-zone-card .shirakawa-primary,
+  .shirakawa-zone-card .shirakawa-secondary {
+    flex: none;
+    padding: 0.34rem 0.6rem;
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+}
+
+/* 手機橫屏（高度 540px 以下）再壓一階：單行迷你條，按鈕文字仍是深棕 on 亮金。 */
+@media (max-height: 540px) {
+  .shirakawa-zone-card {
+    max-height: 18vh;
+    padding: 0.24rem 0.45rem;
+  }
+
+  .shirakawa-zone-card .shirakawa-primary,
+  .shirakawa-zone-card .shirakawa-secondary {
+    padding: 0.26rem 0.5rem;
+    font-size: 0.64rem;
+  }
+
+  .shirakawa-zone-card .shirakawa-zone-heading h2 {
+    font-size: 0.72rem;
   }
 }

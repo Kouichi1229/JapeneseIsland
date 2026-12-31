@@ -40,7 +40,8 @@ function GableWall({ side, depth, roofRadius, roofCenterY, gableScaleY, gableBas
   const faceZ = side * (depth / 2 + 0.055);
 
   return <group>
-    <mesh position={[0, roofCenterY, side * (depth / 2 + 0.02)]} rotation={[-Math.PI / 2, 0, 0]} scale={[1.03, gableScaleY, 1]} castShadow receiveShadow>
+    {/* 三邊柱體轉 -90° 後 local z 才是世界高度、local y 是厚度，高度縮放必須放第三軸。 */}
+    <mesh position={[0, roofCenterY, side * (depth / 2 + 0.02)]} rotation={[-Math.PI / 2, 0, 0]} scale={[1.03, 1, gableScaleY]} castShadow receiveShadow>
       <cylinderGeometry args={[roofRadius, roofRadius, 0.08, 3]} />
       <meshStandardMaterial color={GABLE_PLASTER} roughness={0.96} flatShading />
     </mesh>
@@ -142,7 +143,7 @@ export function ShirakawaHouse({
     <GableWall side={1} depth={d} roofRadius={roofRadius} roofCenterY={roofCenterY} gableScaleY={gableScaleY} gableBaseWidth={gableBaseWidth} gableBottomY={gableBottomY} gableTopY={gableTopY} night={night} />
     <GableWall side={-1} depth={d} roofRadius={roofRadius} roofCenterY={roofCenterY} gableScaleY={gableScaleY} gableBaseWidth={gableBaseWidth} gableBottomY={gableBottomY} gableTopY={gableTopY} night={night} />
 
-    <mesh position={[0, roofCenterY, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[1.05, roofScaleY, 1]} castShadow receiveShadow>
+    <mesh position={[0, roofCenterY, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[1.05, 1, roofScaleY]} castShadow receiveShadow>
       <cylinderGeometry args={[roofRadius, roofRadius, roofLength, 3]} />
       <meshStandardMaterial color={THATCH} roughness={1} flatShading />
     </mesh>

@@ -80,7 +80,7 @@ describe('金澤茶屋街沙盒布局', () => {
 
   it('街景與店面室內截圖機位都存在，俯視機位高於整條街', () => {
     assert.deepEqual(TEA_STREET_CAMERA_VIEWS, [
-      'panorama', 'facade', 'station1', 'station2', 'station3', 'station4', 'station5', 'bridge', 'top',
+      'panorama', 'facade', 'station1', 'station2', 'station3', 'station4', 'station5', 'backdrop', 'top',
       'shop1', 'shop2', 'shop3', 'shop4',
     ]);
     for (const view of TEA_STREET_CAMERA_VIEWS) {
@@ -93,6 +93,7 @@ describe('金澤茶屋街沙盒布局', () => {
     assert.ok(teaStreetCameraSetup('top').position[1] > TEA_STREET.length);
     assert.equal(parseTeaStreetCameraView('station5'), 'station5');
     assert.equal(parseTeaStreetCameraView('shop5'), null, '第五站沒有室內機位');
+    assert.equal(parseTeaStreetCameraView('bridge'), null, '縮小版白橋機位已移除');
     assert.equal(parseTeaStreetCameraView('nope'), null);
   });
 

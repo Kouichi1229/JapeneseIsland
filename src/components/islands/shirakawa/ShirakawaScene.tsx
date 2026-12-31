@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import type { CharacterAppearance } from '../../../types';
 import type { ShirakawaInteraction } from '../../../data/shirakawa/interactions';
 import type { ShirakawaNpc, ShirakawaNpcAction } from '../../../data/shirakawa/npcs';
-import { SHIRAKAWA_OBSERVATORY, type ShirakawaZoneId } from '../../../data/shirakawa/zones';
+import type { ShirakawaZoneId } from '../../../data/shirakawa/zones';
+import { observatoryClimbWaypoints } from '../../../features/shirakawa/engine/shirakawaObservatoryStairs';
 import { shirakawaZoneCamera } from '../../../features/shirakawa/engine/shirakawaSceneMaps';
 import { SHIRAKAWA_ROOM } from '../../../features/shirakawa/engine/shirakawaInterior';
 import {
@@ -30,8 +31,11 @@ import DeaiBridgeZone from './zones/DeaiBridgeZone';
 import ShrineThreeHousesZone from './zones/ShrineThreeHousesZone';
 import WadaVillageZone from './zones/WadaVillageZone';
 
-/** 城跡展望台的落腳點：點 HUD「走上城跡展望台」時玩家會沿雪階走上去。 */
-const OBSERVATORY_WALK_TARGET = { x: SHIRAKAWA_OBSERVATORY.x, z: SHIRAKAWA_OBSERVATORY.z };
+/**
+ * 城跡展望台的爬升路徑：先走到正面階梯腳，再沿木棧雪階爬上平台中心。
+ * 點 HUD「走上城跡展望台」時照這兩個路徑點走，玩家不會從側坡硬爬上去。
+ */
+const OBSERVATORY_CLIMB = observatoryClimbWaypoints();
 
 /**
  * 白川鄉雪夜 3D 舞台：深藍夜空、柔和飄雪、暖黃窗光。
@@ -103,7 +107,8 @@ export default function ShirakawaScene({
 
   useEffect(() => {
     if (!climbToken) return;
-    walkTo(OBSERVATORY_WALK_TARGET.x, OBSERVATORY_WALK_TARGET.z);
+    const [foot, platform] = OBSERVATORY_CLIMB;
+    walkTo(foot.x, foot.z, () => walkTo(platform.x, platform.z));
   }, [climbToken, walkTo]);
 
   // 首幀就先讓角色站在出生點，相機交棒前不會看到角色從原點飄出。

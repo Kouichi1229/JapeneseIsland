@@ -19,6 +19,7 @@ const TOUCHED_FILES = [
   'src/features/keigo/engine/keigoCoaching.ts',
   'src/features/keigo/engine/keigoStationFlow.ts',
   'src/features/world/engine/teaStreetShopExit.ts',
+  'src/features/world/engine/teaStreetBackdrop.ts',
   'src/features/world/engine/teaStreetPlayerGesture.ts',
   'src/data/keigo/ui.ts',
   'src/components/world/tea-street/teaStreetHandProps.ts',
@@ -26,6 +27,7 @@ const TOUCHED_FILES = [
   'src/components/world/tea-street/TeaStreetHud.tsx',
   'src/components/world/tea-street/TeaStreetMenu.tsx',
   'src/components/world/tea-street/TeaStreetScene.tsx',
+  'src/components/world/tea-street/TeaStreetBackdrop.tsx',
   'src/components/world/tea-street/KanazawaTeaStreetSandbox.tsx',
   'src/components/world/tea-street/KeigoDialogueOverlay.tsx',
   'src/components/world/tea-street/interior/ShopInteriorStage.tsx',
@@ -38,7 +40,7 @@ const TOUCHED_FILES = [
   'src/tests/keigo/kanazawaCertificateSection.vitest.ts',
   'src/tests/keigo/keigoWashiTheme.test.ts',
   'src/tests/keigo/keigoOverlayUi.vitest.ts',
-  'src/tests/world/teaStreetBridge.test.ts',
+  'src/tests/world/teaStreetBackdrop.test.ts',
   'src/tests/keigo/keigoFreeReview.test.ts',
   'src/tests/world/teaStreetShopExit.test.ts',
   'src/tests/world/teaStreetPlayerGesture.test.ts',
@@ -51,6 +53,7 @@ const ENGINE_FILES = [
   'src/features/keigo/engine/kanazawaCertificate.ts',
   'src/features/keigo/engine/keigoStationFlow.ts',
   'src/features/world/engine/teaStreetShopExit.ts',
+  'src/features/world/engine/teaStreetBackdrop.ts',
   'src/features/world/engine/teaStreetPlayerGesture.ts',
 ];
 
@@ -61,6 +64,7 @@ const VIEW_FILES = [
   'src/components/world/tea-street/TeaStreetHud.tsx',
   'src/components/world/tea-street/TeaStreetMenu.tsx',
   'src/components/world/tea-street/TeaStreetScene.tsx',
+  'src/components/world/tea-street/TeaStreetBackdrop.tsx',
   'src/components/world/tea-street/KanazawaTeaStreetSandbox.tsx',
   'src/components/world/tea-street/interior/ShopInteriorExit.tsx',
 ];

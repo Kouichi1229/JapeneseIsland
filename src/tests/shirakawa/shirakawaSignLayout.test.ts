@@ -2,10 +2,16 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { SHIRAKAWA_PROPS, shirakawaPropsForZone } from '@/data/shirakawa/worldProps';
 import {
+  SHIRAKAWA_SIGN_TEXT,
   SHIRAKAWA_WOOD_SIGN,
+  shirakawaSignFontSize,
   shirakawaSignMetrics,
   shirakawaSignPostOffset,
+  shirakawaSignTextWidth,
+  shirakawaSignTextureSpec,
 } from '@/features/shirakawa/engine/shirakawaSignLayout';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const SIGNS = SHIRAKAWA_PROPS.filter((prop) => prop.kind === 'sign');
 
@@ -52,5 +58,83 @@ describe('白川鄉雙柱木牌的支柱與牌面', () => {
     assert.equal(shrineSign?.labelZh, '白川八幡神社');
     const busSign = shirakawaPropsForZone('bus_observatory').find((prop) => prop.id === 'a-bus-stop-sign');
     assert.equal(busSign?.labelJa, '白川郷バスターミナル');
+  });
+});
+
+const ROOT = join(__dirname, '../../..');
+const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
+
+/** 施工單指定的五塊木牌：字體、內距與支柱全部統一。 */
+const SIGN_LABELS = ['白川郷バスターミナル', '荻町城跡展望台', '和田家・合掌集落', '白川八幡神社', '撮影スポット'];
+
+describe('白川鄉木造路牌與站牌的字體、內距與邊框', () => {
+  it('全村木牌一律和風明朝體（Serif），不再混用現代黑體', () => {
+    assert.match(SHIRAKAWA_SIGN_TEXT.fontFamily, /serif$/);
+    assert.match(SHIRAKAWA_SIGN_TEXT.fontFamily, /Mincho|Serif|Songti/);
+    assert.equal(/sans-serif|Klee One|Zen Maru Gothic/.test(SHIRAKAWA_SIGN_TEXT.fontFamily), false, '字族仍混到黑體');
+    const nature = read('src/components/islands/shirakawa/shirakawaNature.tsx');
+    assert.match(nature, /shirakawaSignTextureSpec/);
+    assert.equal(/Klee One|Zen Maru Gothic|sans-serif/.test(nature), false, '元件仍寫死黑體字族');
+    assert.equal(/62px/.test(nature), false, '元件仍寫死字級');
+  });
+
+  it('五塊指定木牌的文字都塞得進左右安全內距，不會貼邊或超出牌框', () => {
+    for (const label of SIGN_LABELS) {
+      const spec = shirakawaSignTextureSpec(label, { width: 1.7, background: '#f6f2e6', foreground: '#1f5c3a' });
+      assert.ok(spec.sideInset >= SHIRAKAWA_SIGN_TEXT.minSideInset, `${label} 沒有左右安全內距`);
+      assert.ok(spec.maxTextWidth <= spec.width - spec.sideInset * 2 + 1e-9, `${label} 的可用字寬算錯`);
+      const textWidth = shirakawaSignTextWidth(label, spec.fontSize);
+      assert.ok(textWidth <= spec.maxTextWidth + 1e-9, `${label} 的文字 ${textWidth.toFixed(1)}px 超出 ${spec.maxTextWidth}px`);
+      assert.ok(spec.fontSize >= SHIRAKAWA_SIGN_TEXT.minFontSize, `${label} 的字太小`);
+      assert.ok(spec.fontSize <= SHIRAKAWA_SIGN_TEXT.maxFontSize, `${label} 的字太大`);
+      // 文字中心點就是牌面中心，左右留白對稱。
+      assert.equal(spec.textX, spec.width / 2);
+      assert.equal(spec.textY, spec.height / 2);
+    }
+    // 字數多又窄的牌（荻町城跡展望台）一定要自動縮字，不能沿用最大字級。
+    const longest = shirakawaSignTextureSpec('荻町城跡展望台', { width: 1.2, background: '#e9e2d2', foreground: '#3a3026' });
+    assert.ok(longest.fontSize < SHIRAKAWA_SIGN_TEXT.maxFontSize, '長牌沒有自動縮字');
+    assert.ok(shirakawaSignTextWidth('荻町城跡展望台', longest.fontSize) <= longest.maxTextWidth + 1e-9);
+  });
+
+  it('牌面是雙線深綠／深棕和風邊框，內外框不會互相覆蓋', () => {
+    for (const label of SIGN_LABELS) {
+      const spec = shirakawaSignTextureSpec(label, { width: 1.7, background: '#f6f2e6', foreground: '#1f5c3a' });
+      assert.ok(spec.outerInset < spec.innerInset, '外框必須在內框外側');
+      assert.ok(spec.innerInset + spec.innerLineWidth / 2 < spec.height / 2, '內框吃掉了牌面高度');
+      assert.ok(spec.outerLineWidth > spec.innerLineWidth, '外框必須比內框粗');
+      assert.match(spec.frame, /^#(1F5C3A|1f5c3a|2b2118|3a3026|3B2820)$/i);
+    }
+    const photo = shirakawaSignTextureSpec('撮影スポット', { width: 2.2, background: '#c9a06a', foreground: '#2b2118' });
+    assert.equal(photo.frame, '#2b2118', '拍照點木牌要用深棕和風邊框');
+  });
+
+  it('牌面貼圖長寬比跟著牌框走，窄牌的字不會被拉扁', () => {
+    const wide = shirakawaSignTextureSpec('白川郷バスターミナル', { width: 2.2, background: '#f6f2e6', foreground: '#1f5c3a' });
+    const narrow = shirakawaSignTextureSpec('ライトアップ', { width: 0.5, background: '#182635', foreground: '#ffcf7a' });
+    assert.ok(wide.width > narrow.width, '牌面寬度沒有跟著牌框比例走');
+    for (const spec of [wide, narrow]) {
+      const aspect = (spec.width / spec.height);
+      const boardAspect = spec === wide ? 2.2 : 0.5;
+      const expected = boardAspect / SHIRAKAWA_WOOD_SIGN.textureHeight;
+      assert.ok(Math.abs(aspect - expected) < 0.05, '牌面貼圖比例與牌框不符，字會被拉扁');
+    }
+    assert.equal(shirakawaSignFontSize('', 400), SHIRAKAWA_SIGN_TEXT.maxFontSize);
+  });
+
+  it('資料層五塊木牌文字齊備，支柱一律止於牌框下緣', () => {
+    for (const label of SIGN_LABELS) {
+      assert.ok(SIGNS.some((sign) => sign.labelJa === label), `缺少木牌 ${label}`);
+    }
+    for (const sign of SIGNS) {
+      const metrics = shirakawaSignMetrics(sign.height);
+      const spec = shirakawaSignTextureSpec(sign.labelJa ?? '', {
+        width: sign.width,
+        background: '#f6f2e6',
+        foreground: '#1f5c3a',
+      });
+      assert.ok(spec.fontSize > 0);
+      assert.ok(metrics.postTopY <= metrics.boardBottomY + 1e-9, `${sign.id} 的支柱穿出牌框`);
+    }
   });
 });

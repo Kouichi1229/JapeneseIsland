@@ -60,3 +60,109 @@ export function shirakawaSignMetrics(height: number): ShirakawaSignMetrics {
     snowY: height + 0.02,
   };
 }
+
+/**
+ * 全村木造路牌與站牌共用的牌面繪製規格（純計算）。
+ *
+ * 紅線：一律和風明朝體（Serif）、雙線和風邊框、字級自動縮到左右安全內距內，
+ * 文字永遠置中且不裁切；`CanvasTexture` 只照這份規格畫，不得各自寫字型與內距。
+ */
+export const SHIRAKAWA_SIGN_TEXT = {
+  /** 和風明朝體字族：全部襯線，不再混用現代黑體。 */
+  fontFamily: '"Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", "Songti TC", serif',
+  fontWeight: 600,
+  /** 牌面貼圖高度（像素）；寬度依牌框實際長寬比換算，字不會被拉扁。 */
+  canvasHeight: 192,
+  /** 字級上限與下限（像素）。 */
+  maxFontSize: 62,
+  minFontSize: 26,
+  /** 左右安全內距：至少 12% 牌寬、且不小於 14px。 */
+  sideInsetRatio: 0.12,
+  minSideInset: 14,
+  /** 雙線和風邊框：外框粗、內框細，中間留一道縫。 */
+  outerInset: 10,
+  outerLineWidth: 7,
+  innerInset: 20,
+  innerLineWidth: 3,
+  /** 沒有指定前景色時使用的深綠和風邊框。 */
+  defaultFrame: '#1F5C3A',
+  /** 每個字元在該字級下的估算寬度（em）：漢字／假名全寬、拉丁與數字半寬。 */
+  wideCharEm: 1,
+  narrowCharEm: 0.56,
+  spaceEm: 0.32,
+} as const;
+
+export interface ShirakawaSignTextureSpec {
+  /** 貼圖像素尺寸。 */
+  width: number;
+  height: number;
+  /** 實際繪製字級（已自動縮到安全內距內）。 */
+  fontSize: number;
+  font: string;
+  /** 文字中心點。 */
+  textX: number;
+  textY: number;
+  /** `fillText` 的硬上限（雙保險，避免任何字型量測差異造成超框）。 */
+  maxTextWidth: number;
+  /** 左右安全內距（像素）。 */
+  sideInset: number;
+  background: string;
+  foreground: string;
+  frame: string;
+  outerInset: number;
+  outerLineWidth: number;
+  innerInset: number;
+  innerLineWidth: number;
+}
+
+const WIDE_CHAR = /[\u3000-\u30ff\u3400-\u9fff\uff00-\uff60\uffe0-\uffe6]/;
+
+/** 估算字串在指定字級下的像素寬：漢字／假名全寬、拉丁與數字半寬。 */
+export function shirakawaSignTextWidth(label: string, fontSize: number): number {
+  let em = 0;
+  for (const char of label) {
+    if (char === ' ') em += SHIRAKAWA_SIGN_TEXT.spaceEm;
+    else em += WIDE_CHAR.test(char) ? SHIRAKAWA_SIGN_TEXT.wideCharEm : SHIRAKAWA_SIGN_TEXT.narrowCharEm;
+  }
+  return em * fontSize;
+}
+
+/** 自動縮字級：塞進左右安全內距的最大字級。 */
+export function shirakawaSignFontSize(label: string, maxTextWidth: number): number {
+  const { maxFontSize, minFontSize } = SHIRAKAWA_SIGN_TEXT;
+  const em = shirakawaSignTextWidth(label, 1);
+  if (em <= 0) return maxFontSize;
+  const fitted = Math.floor(maxTextWidth / em);
+  return Math.max(minFontSize, Math.min(maxFontSize, fitted));
+}
+
+/** 牌面貼圖規格：全村所有木牌共用同一個明朝體字族、雙線邊框與安全內距。 */
+export function shirakawaSignTextureSpec(
+  label: string,
+  options: { width: number; background: string; foreground: string },
+): ShirakawaSignTextureSpec {
+  const { canvasHeight, sideInsetRatio, minSideInset } = SHIRAKAWA_SIGN_TEXT;
+  // 貼圖長寬比跟著牌面實際比例走（`WoodSign` 的貼圖平面是 width × textureHeight），字不會被拉扁。
+  const boardAspect = options.width / SHIRAKAWA_WOOD_SIGN.textureHeight;
+  const width = Math.max(120, Math.round(canvasHeight * boardAspect));
+  const sideInset = Math.max(minSideInset, Math.round(width * sideInsetRatio));
+  const maxTextWidth = width - sideInset * 2;
+  const fontSize = shirakawaSignFontSize(label, maxTextWidth);
+  return {
+    width,
+    height: canvasHeight,
+    fontSize,
+    font: `${SHIRAKAWA_SIGN_TEXT.fontWeight} ${fontSize}px ${SHIRAKAWA_SIGN_TEXT.fontFamily}`,
+    textX: width / 2,
+    textY: canvasHeight / 2,
+    maxTextWidth,
+    sideInset,
+    background: options.background,
+    foreground: options.foreground,
+    frame: options.foreground || SHIRAKAWA_SIGN_TEXT.defaultFrame,
+    outerInset: SHIRAKAWA_SIGN_TEXT.outerInset,
+    outerLineWidth: SHIRAKAWA_SIGN_TEXT.outerLineWidth,
+    innerInset: SHIRAKAWA_SIGN_TEXT.innerInset,
+    innerLineWidth: SHIRAKAWA_SIGN_TEXT.innerLineWidth,
+  };
+}
