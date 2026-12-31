@@ -8,10 +8,9 @@ export type ChangelogEnglishEntry = {
 
 export const changelogEn: Record<string, ChangelogEnglishEntry> = {
   'v2.8': {
-    title: 'Okinawa grand adventure official launch × Love Island scenario practice',
+    title: 'Okinawa grand adventure official launch',
     highlights: [
       'Okinawa grand adventure is officially open: tap Okinawa on the archipelago map and press “Enter the Okinawa grand adventure” to land. All eight follow-along levels, the monorail, the souvenir guide and every district walk are open.',
-      'Love Island scenario practice: one three-choice scenario per day; answer correctly to build affection, and learned scenarios move to a review list you can revisit anytime.',
     ],
     links: {
       '/island/okinawa-island': 'Okinawa Island',
@@ -20,11 +19,9 @@ export const changelogEn: Record<string, ChangelogEnglishEntry> = {
     },
   },
   'v2.7': {
-    title: 'Vocab Adventure Island official launch × Kanazawa tea street keigo in five acts × 258 daily chats on Love Island',
+    title: 'Vocab Adventure Island official launch',
     highlights: [
       'Vocab Adventure Island is officially open: tap the island on the map or in the bottom navigation to enter—all three N5–N1 chapters, the item tea house and mistake drills welcome every player.',
-      'Kanazawa tea street keigo in five acts: walk into Higashi Chaya and meet the wagashi clerk, the ryokan hostess and a travel companion. A wrong choice pauses the story so you can pick again, learning when to use polite, respectful, humble and plain forms.',
-      'Love Island daily chats expand to 258 sets: all six characters rotate their own topics from Lv.1 to Lv.5, so everyday chats stop repeating the same line.',
     ],
     links: {
       '/vocab-rpg': 'Vocab Adventure Island',
