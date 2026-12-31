@@ -26,6 +26,7 @@ import {
   shirakawaFollowShift,
   shirakawaFollowTarget,
 } from '../../../features/shirakawa/engine/shirakawaFollowCamera';
+import { shirakawaFinalePose } from '../../../features/shirakawa/engine/shirakawaFinaleCamera';
 import { shirakawaMoveIntent, shirakawaStepToward } from '../../../features/shirakawa/engine/shirakawaWalkMotion';
 import {
   shirakawaResolveWalkPosition,
@@ -55,12 +56,15 @@ const KEY_MAP: Record<string, string> = {
 };
 const FORWARD = new THREE.Vector3();
 const LOOK_SCRATCH = new THREE.Vector3();
+const FINALE_POSITION = new THREE.Vector3();
+const FINALE_TARGET = new THREE.Vector3();
 
 export default function ShirakawaWalkRig({
   surface,
   zoneId,
   fov,
   frozen = false,
+  finaleElapsed = -1,
   virtualMoveRef,
   walk,
 }: {
@@ -70,6 +74,8 @@ export default function ShirakawaWalkRig({
   fov: number;
   /** 對話框、巴士面板開啟時凍結移動。 */
   frozen?: boolean;
+  /** 全村亮燈大結局：>= 0 時鏡頭改走拉遠曲線，玩家暫時不能轉鏡頭。 */
+  finaleElapsed?: number;
   virtualMoveRef?: { current: { x: number; y: number } };
   walk: ShirakawaWalkState;
 }) {
@@ -140,6 +146,20 @@ export default function ShirakawaWalkRig({
 
   useFrame(({ camera: frameCamera }, delta) => {
     const dt = Math.min(delta, 0.05);
+
+    // 大結局：鏡頭平滑升高後退，帶出相逢橋兩岸整座合掌村與莊川河面。
+    if (finaleElapsed >= 0) {
+      const pose = shirakawaFinalePose(finaleElapsed);
+      FINALE_POSITION.set(...pose.position);
+      FINALE_TARGET.set(...pose.target);
+      const blend = 1 - Math.exp(-dt * 4.5);
+      frameCamera.position.lerp(FINALE_POSITION, blend);
+      followTarget.current.lerp(FINALE_TARGET, blend);
+      frameCamera.lookAt(followTarget.current);
+      moving.current = false;
+      return;
+    }
+
     const from = { x: actor.current.x, z: actor.current.z };
     const resolvePoint = (x: number, z: number) => (surface === 'interior'
       ? shirakawaInteriorResolve(x, z)
@@ -216,7 +236,7 @@ export default function ShirakawaWalkRig({
   return <OrbitControls
     ref={controls}
     makeDefault
-    enabled={surface === 'zone' && !frozen}
+    enabled={surface === 'zone' && !frozen && finaleElapsed < 0}
     enablePan={false}
     enableDamping
     dampingFactor={0.12}

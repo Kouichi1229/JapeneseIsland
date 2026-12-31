@@ -6,7 +6,7 @@
  * 站位高度一律查 `shirakawaNpcGroundY`（城跡展望台的老爺爺因此站在平台上），
  * 腳底圓片貼地不懸空；被搭話時播放資料指定的微動作（鞠躬／點頭／歪頭）。
  */
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
@@ -26,10 +26,13 @@ export default function ShirakawaNpcActor({
   npc,
   onTalk,
   highlighted = false,
+  reaction,
 }: {
   npc: ShirakawaNpc;
   onTalk?: (npc: ShirakawaNpc) => void;
   highlighted?: boolean;
+  /** 對話選項按下時由外層丟進來的微動作事件。 */
+  reaction?: { action: ShirakawaNpcAction; nonce: number } | null;
 }) {
   const root = useRef<THREE.Group>(null);
   const step = useRef<THREE.Group>(null);
@@ -58,6 +61,12 @@ export default function ShirakawaNpcActor({
       head.current.rotation.z = pose.headTiltZ;
     }
   });
+
+  // 對話浮層的選項一按下，3D 角色立刻演出對應的點頭／歪頭／後退。
+  useEffect(() => {
+    if (!reaction) return;
+    action.current = { name: reaction.action, start: clockRef.current };
+  }, [reaction?.nonce]);
 
   const talk = () => {
     action.current = { name: npc.motion, start: clockRef.current };

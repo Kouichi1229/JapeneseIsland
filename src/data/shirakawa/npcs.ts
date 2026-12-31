@@ -44,6 +44,8 @@ export interface ShirakawaNpc {
   space: ShirakawaNpcSpace;
   /** 主線站點順序（1～6）；null 代表自由互動的 NPC。 */
   station: number | null;
+  /** 分區 B 村長進階挑戰的攤主。 */
+  challenge?: boolean;
   silhouette: ShirakawaNpcSilhouette;
   /** 身高（公尺）：成人 1.65、老爺爺與村長微駝背 1.58。 */
   height: number;
@@ -177,7 +179,8 @@ export const SHIRAKAWA_NPCS: readonly ShirakawaNpc[] = [
     id: 'b-village-chief',
     zoneId: 'wada_village',
     space: 'zone',
-    station: 4,
+    station: null,
+    challenge: true,
     silhouette: 'elder',
     height: 1.58,
     x: -6.5,
@@ -187,12 +190,12 @@ export const SHIRAKAWA_NPCS: readonly ShirakawaNpc[] = [
     nameJa: '白川郷の村長',
     nameZh: '白川鄉村長',
     nameEn: 'Shirakawa-go Village Chief',
-    roleZh: '和田家外雪道・「仮設の達人」木亭攤位內',
-    roleEn: 'Snow lane outside the Wada House · inside the timber pavilion stall',
-    hintJa: 'ゆっくりどうぞ',
-    greetingJa: '白川郷へようこそ。ゆっくり見ていってください。',
-    greetingZh: '歡迎來到白川鄉，請慢慢參觀。',
-    greetingEn: 'Welcome to Shirakawa-go. Take your time looking around.',
+    roleZh: '和田家外雪道・分區 B「假設達人」木亭挑戰攤位',
+    roleEn: 'Snow lane outside the Wada House · District B timber challenge stall',
+    hintJa: '挑戦してみるかい',
+    greetingJa: 'よく来たね。仮定の達人、挑戦してみるかい？',
+    greetingZh: '來得好。假設達人，要不要挑戰看看？',
+    greetingEn: 'Good to see you. Care to take the hypothetical-master challenge?',
     motion: 'bow',
     prop: 'folded',
     look: {
@@ -212,7 +215,7 @@ export const SHIRAKAWA_NPCS: readonly ShirakawaNpc[] = [
     id: 'c-photographer',
     zoneId: 'shrine_three_houses',
     space: 'zone',
-    station: 5,
+    station: 4,
     silhouette: 'adult',
     height: 1.65,
     x: 7,
@@ -245,7 +248,7 @@ export const SHIRAKAWA_NPCS: readonly ShirakawaNpc[] = [
     id: 'c-shrine-miko',
     zoneId: 'shrine_three_houses',
     space: 'zone',
-    station: null,
+    station: 5,
     silhouette: 'adult',
     height: 1.65,
     x: -8.4,
@@ -317,6 +320,9 @@ export const SHIRAKAWA_NPC_BY_ID = new Map(SHIRAKAWA_NPCS.map((npc) => [npc.id, 
 
 /** 主線站點總數：第一站巴士站 → 第六站相逢橋。 */
 export const SHIRAKAWA_NPC_STATION_COUNT = SHIRAKAWA_NPCS.filter((npc) => npc.station !== null).length;
+
+/** 分區 B 的村長挑戰攤主。 */
+export const SHIRAKAWA_CHIEF_NPC_ID = 'b-village-chief';
 
 export function shirakawaNpc(id: string): ShirakawaNpc | undefined {
   return SHIRAKAWA_NPC_BY_ID.get(id);

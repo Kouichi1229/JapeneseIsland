@@ -1,0 +1,475 @@
+/* === 白川鄉冬夜・假設句型實境對話（暖米色和紙高對比） === */
+/* 對話浮層沿用金澤茶街的 .keigo-frost-* 和紙面板與 .keigo-frost-line-row 重聽膠囊，
+   這裡只補白川鄉專屬的 Emoji 氣泡、知識點列、點燈印章卡與和紙紀念證書。 */
+
+.shirakawa-kasetsu-panel {
+  border-color: #4a3525;
+  background:
+    repeating-linear-gradient(90deg, rgba(74, 53, 37, 0.035) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(0deg, rgba(74, 53, 37, 0.028) 0 1px, transparent 1px 6px),
+    #faf5eb;
+}
+
+/* NPC 頭頂 Emoji 氣泡：跟台詞排在同一列，選錯／答對立刻換表情。 */
+.shirakawa-kasetsu-emoji {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid #d8c8ad;
+  background: linear-gradient(180deg, #fff8e8, #f2e8d4);
+  box-shadow: 0 3px 9px rgba(74, 53, 37, 0.16);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.shirakawa-kasetsu-feedback-emoji {
+  margin-right: 5px;
+  font-size: 15px;
+}
+
+/* 公式卡的「公式」小標：沿用情境標籤的琥珀金膠囊語彙。 */
+.keigo-formula-label {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #ead9b8;
+  color: #6e470b;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+/* 知識點：答對後接在台詞下方的一行白話說明。 */
+.shirakawa-kasetsu-knowledge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px dashed #c8b89c;
+  border-radius: 10px;
+  background: #f3ede1;
+  color: #3c2f24;
+  font-size: 11.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.shirakawa-kasetsu-knowledge > span {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #ead9b8;
+  color: #6e470b;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+/* === 點燈印章卡：主畫面左上角進度膠囊 ＋ 展開的六枚印章格 === */
+.shirakawa-stamp-card {
+  position: relative;
+}
+
+.shirakawa-stamp-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 196, 81, 0.6);
+  background: rgba(13, 27, 42, 0.78);
+  color: #ffe6b8;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+
+.shirakawa-stamp-toggle:hover {
+  border-color: #ffcf7a;
+  background: rgba(38, 27, 8, 0.88);
+}
+
+.shirakawa-stamp-panel {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  z-index: 30;
+  width: min(19rem, calc(100vw - 2rem));
+  padding: 0.7rem 0.75rem 0.65rem;
+  border-radius: 0.9rem;
+  border: 2px solid #4a3525;
+  background:
+    repeating-linear-gradient(0deg, rgba(74, 53, 37, 0.03) 0 1px, transparent 1px 6px),
+    #faf5eb;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  color: #1f1916;
+}
+
+.shirakawa-stamp-title {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0 0 0.45rem;
+  color: #7a4a12;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.shirakawa-stamp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shirakawa-stamp-slot {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: 0.6rem;
+  border: 1px dashed #cbb99c;
+  background: #f2ebdd;
+  color: #6b5b4a;
+}
+
+.shirakawa-stamp-slot.is-earned {
+  border-style: solid;
+  border-color: #c9772a;
+  background: linear-gradient(180deg, #fff3dc, #f8e6c4);
+  color: #4a3525;
+}
+
+.shirakawa-stamp-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 0.35rem;
+  border: 1px solid #b8543a;
+  background: #fdf6ea;
+  color: #b8543a;
+  font-family: var(--font-serif, 'Noto Serif JP', serif);
+  font-size: 0.86rem;
+  font-weight: 900;
+}
+
+.shirakawa-stamp-slot.is-earned .shirakawa-stamp-mark {
+  background: #b8543a;
+  color: #fff4e2;
+}
+
+.shirakawa-stamp-name {
+  display: grid;
+  gap: 0.05rem;
+  min-width: 0;
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.shirakawa-stamp-name small {
+  color: #8a7761;
+  font-size: 0.6rem;
+  font-weight: 700;
+}
+
+.shirakawa-stamp-gold {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0.45rem 0 0;
+  padding: 0.25rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid #d9ac4a;
+  background: linear-gradient(180deg, #fff2cc, #f7dfa0);
+  color: #6e470b;
+  font-size: 0.66rem;
+  font-weight: 900;
+}
+
+.shirakawa-stamp-hint {
+  margin: 0.45rem 0 0;
+  color: #574a3e;
+  font-size: 0.62rem;
+  line-height: 1.45;
+}
+
+/* === 選單裡的語音 credit === */
+.shirakawa-menu-credits {
+  margin-top: 0.2rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: 0.6rem;
+  border: 1px dashed rgba(255, 184, 77, 0.35);
+  background: rgba(8, 18, 29, 0.9);
+}
+
+.shirakawa-menu-credits > p {
+  margin: 0 0 0.3rem;
+  color: #ffd79b;
+  font-size: 0.6rem;
+  line-height: 1.4;
+}
+
+.shirakawa-menu-credits ul {
+  display: grid;
+  gap: 0.18rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shirakawa-menu-credits li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  color: #dcebf8;
+  font-size: 0.6rem;
+  line-height: 1.35;
+}
+
+.shirakawa-menu-credits li b {
+  color: #ffe6b8;
+  font-weight: 900;
+}
+
+.shirakawa-menu-credits li small {
+  margin-left: auto;
+  color: #8fa7bd;
+  font-size: 0.55rem;
+}
+
+/* === 和紙點燈紀念證書 === */
+.shirakawa-certificate-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 72;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: radial-gradient(circle at 50% 42%, rgba(74, 53, 37, 0.3) 0%, rgba(12, 8, 5, 0.72) 100%);
+}
+
+.shirakawa-certificate {
+  position: relative;
+  width: min(94vw, 470px);
+  max-height: calc(100dvh - 1.5rem);
+  overflow-y: auto;
+  padding: 1.15rem 1.2rem 1rem;
+  border: 2px solid #4a3525;
+  border-radius: 1.1rem;
+  background:
+    repeating-linear-gradient(90deg, rgba(74, 53, 37, 0.035) 0 1px, transparent 1px 5px),
+    #faf5eb;
+  box-shadow: 0 26px 70px rgba(10, 6, 2, 0.55), inset 0 0 0 3px #faf5eb, inset 0 0 0 4px rgba(74, 53, 37, 0.2);
+  color: #1f1916;
+  text-align: center;
+}
+
+.shirakawa-certificate-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.55rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  border: 1px solid #4a3525;
+  background: #f0e7d8;
+  color: #4a3525;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.shirakawa-certificate-eyebrow {
+  margin: 0;
+  color: #7a4a12;
+  font-size: 0.64rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+
+.shirakawa-certificate h2 {
+  margin: 0.3rem 0 0.15rem;
+  font-size: clamp(1rem, 3vw, 1.2rem);
+  color: #241a12;
+}
+
+.shirakawa-certificate-sub {
+  margin: 0 0 0.6rem;
+  color: #6b5b4a;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.shirakawa-certificate-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 0.35rem;
+  margin: 0 auto 0.6rem;
+  padding: 0.75rem 0.5rem;
+  width: min(100%, 17rem);
+  border: 1px solid #d8c8ad;
+  border-radius: 0.8rem;
+  background: linear-gradient(180deg, #fffaf0, #f3e9d7);
+}
+
+.shirakawa-certificate-art-emoji {
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.shirakawa-certificate-art-seal {
+  display: inline-grid;
+  place-items: center;
+  padding: 0.28rem 0.5rem;
+  border: 2px solid #b8322a;
+  border-radius: 0.3rem;
+  color: #b8322a;
+  font-family: var(--font-serif, 'Noto Serif JP', serif);
+  font-size: 0.95rem;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  transform: rotate(-4deg);
+}
+
+.shirakawa-certificate-desc {
+  margin: 0 0 0.6rem;
+  color: #4a3525;
+  font-size: 0.74rem;
+  line-height: 1.55;
+}
+
+.shirakawa-certificate-friend {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5rem 0.6rem;
+  align-items: center;
+  padding: 0.55rem 0.6rem;
+  border: 1px solid #d9ac4a;
+  border-radius: 0.75rem;
+  background: linear-gradient(180deg, #fff5dd, #f7ecd6);
+  text-align: left;
+}
+
+.shirakawa-certificate-friend-face {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 999px;
+  border: 1px solid #c8b89c;
+  background: #fffaf0;
+  font-size: 1.25rem;
+}
+
+.shirakawa-certificate-friend-lines p {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: #3c2f24;
+}
+
+.shirakawa-certificate-friend-lines p[lang="ja"] {
+  font-family: var(--font-jp);
+  font-weight: 800;
+  color: #1f1916;
+}
+
+.shirakawa-certificate-friend .keigo-frost-replay {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.shirakawa-certificate-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0.65rem 0 0.1rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: #ede1cd;
+  color: #4a3525;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.shirakawa-certificate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.shirakawa-certificate-later {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid #c8b89c;
+  background: #f0e7d8;
+  color: #4a3525;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* === 桌面版：和紙對話文字再放大一級，閱讀距離拉開 === */
+@media (min-width: 901px) {
+  .keigo-frost-panel.shirakawa-kasetsu-panel .keigo-frost-line { font-size: 21px; }
+  .keigo-frost-panel.shirakawa-kasetsu-panel .keigo-frost-option-text > span { font-size: 19px; }
+  .keigo-frost-panel.shirakawa-kasetsu-panel .keigo-frost-option-text small { font-size: 17px; }
+  .shirakawa-kasetsu-emoji { width: 36px; height: 36px; font-size: 20px; }
+  .shirakawa-kasetsu-knowledge { font-size: 15px; }
+}
+
+/* === 小螢幕：印章卡與證書收窄，對話浮層壓成單行標頭 === */
+@media (max-width: 900px) {
+  .shirakawa-stamp-panel {
+    width: min(17rem, calc(100vw - 1.4rem));
+  }
+  .shirakawa-stamp-toggle { font-size: 0.66rem; padding: 0.26rem 0.55rem; }
+  .shirakawa-kasetsu-emoji { width: 24px; height: 24px; font-size: 14px; }
+  .shirakawa-kasetsu-knowledge { padding: 4px 8px; font-size: 10.5px; }
+  .shirakawa-certificate { width: min(96vw, 440px); padding: 0.9rem 0.9rem 0.8rem; }
+  .shirakawa-certificate-friend { grid-template-columns: auto minmax(0, 1fr); }
+}
+
+/* === 手機橫屏（矮視口）一屏免滑動：三個選項、公式卡與繼續鍵同屏 === */
+@media (max-height: 540px) {
+  .shirakawa-kasetsu-emoji { width: 22px; height: 22px; font-size: 13px; }
+  .shirakawa-kasetsu-knowledge {
+    padding: 2px 8px;
+    font-size: 10px;
+    line-height: 1.35;
+  }
+  .shirakawa-stamp-panel { max-height: calc(100dvh - 5.5rem); overflow-y: auto; }
+  .shirakawa-certificate {
+    width: min(88vw, 620px);
+    max-height: calc(100dvh - 8px);
+    padding: 0.6rem 0.9rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+  }
+  .shirakawa-certificate-art { padding: 0.35rem 0.4rem; margin-bottom: 0.35rem; }
+  .shirakawa-certificate-desc { font-size: 0.66rem; }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .shirakawa-stamp-panel {
+    width: min(22rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 4.5rem);
+  }
+  .shirakawa-stamp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shirakawa-certificate-friend { padding: 0.35rem 0.45rem; }
+}

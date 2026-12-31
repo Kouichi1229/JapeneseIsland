@@ -1,6 +1,6 @@
 'use client';
 
-import type { ShirakawaNpc } from '../../../data/shirakawa/npcs';
+import type { ShirakawaNpc, ShirakawaNpcAction } from '../../../data/shirakawa/npcs';
 import {
   SHIRAKAWA_INTERIOR_SEATS,
   SHIRAKAWA_IRORI,
@@ -20,9 +20,11 @@ const HOSTESS = shirakawaNpcsForSpace('interior')[0] ?? null;
  * 機位由走動裝置（`ShirakawaWalkRig`）依安全機位固定，房內只負責陳設與 NPC。
  */
 export default function ShirakawaInterior({
+  reaction,
   onTalkNpc,
   onExitInterior,
 }: {
+  reaction?: { npcId: string; action: ShirakawaNpcAction; nonce: number } | null;
   onTalkNpc?: (npc: ShirakawaNpc) => void;
   onExitInterior?: () => void;
 }) {
@@ -98,7 +100,11 @@ export default function ShirakawaInterior({
       <boxGeometry args={[0.5, 1.8, 2.2]} />
     </mesh>
     {/* 女將站在圍爐裏旁榻榻米側，端著木托盤與熱茶 */}
-    {HOSTESS && <ShirakawaNpcActor npc={HOSTESS} onTalk={onTalkNpc} />}
+    {HOSTESS && <ShirakawaNpcActor
+      npc={HOSTESS}
+      onTalk={onTalkNpc}
+      reaction={reaction && reaction.npcId === HOSTESS.id ? reaction : null}
+    />}
     {/* 門口出口光圈與金色 ▼：踩入或點擊都能走出和田家 */}
     <ShirakawaInteriorExit onExit={onExitInterior} />
   </group>;

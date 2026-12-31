@@ -49,19 +49,60 @@ export interface ShirakawaCopy {
   climbToast: string;
   npcStationProgress: string;
   npcTargetBadge: string;
-  npcDialogEyebrow: string;
-  npcDialogHint: string;
-  npcDialogGreet: string;
-  npcDialogClose: string;
-  npcGreeted: string;
-  npcFinalGreeted: string;
   npcNotCurrent: string;
   npcFreeTalk: string;
+  npcStationLocked: string;
+  npcReplayHint: string;
+  /** 點燈印章卡：主畫面左上角的進度膠囊與展開面板。 */
+  stampCardLabel: string;
+  stampCardProgress: string;
+  stampCardTitle: string;
+  stampCardHint: string;
+  stampLocked: string;
+  stampEarned: string;
+  stampAllEarned: string;
+  goldStampTitle: string;
+  goldStampEarned: string;
+  /** 假設句型對話浮層。 */
+  replayVoice: string;
+  continueLabel: string;
+  correctAdvance: string;
+  knowledgeLabel: string;
+  nearMissTitle: string;
+  jokeTitle: string;
+  contextPartnerLabel: string;
+  contextGoalLabel: string;
+  formulaEyebrow: string;
+  formulaLabel: string;
+  questionProgress: string;
+  playerNameFallback: string;
+  stationEyebrow: string;
+  challengeEyebrow: string;
+  stationCompleteTitle: string;
+  nextStationHint: string;
+  allStationsDone: string;
+  challengeCompleteTitle: string;
+  challengeCompleteBody: string;
+  finishStation: string;
+  /** 分區 B 村長挑戰入口。 */
+  chiefChallengeOpen: string;
+  chiefChallengeHint: string;
+  stationIndoorHint: string;
+  freeReviewHint: string;
+  /** 點燈大結局與和紙紀念證書。 */
+  illuminationLocked: string;
+  finaleToast: string;
+  certificateClaim: string;
+  certificateOwned: string;
+  certificateReplayVoice: string;
+  certificateHint: string;
   interiorExitHint: string;
   menuLabel: string;
   menuTitle: string;
   menuBackToIsland: string;
   menuBackToMap: string;
+  menuCreditLabel: string;
+  creditNote: string;
   menuConfirmHint: string;
   menuConfirmYes: string;
   menuConfirmNo: string;
@@ -110,21 +151,58 @@ export const SHIRAKAWA_COPY: { zh: ShirakawaCopy; en: ShirakawaCopy } = {
     npcHint: '走到 NPC 面前或點擊對方／金色箭頭即可寒暄',
     joystickLabel: '虛擬搖桿：拖曳移動角色',
     climbToast: '沿木棧雪階走上城跡展望台，整座合掌聚落與莊川就在腳下。',
-    npcStationProgress: '主線 {current} / {total}',
+    npcStationProgress: '旅途站點 {current} / {total}',
     npcTargetBadge: '目前目標',
-    npcDialogEyebrow: '寒暄問候',
-    npcDialogHint: '先和對方打聲招呼，完整的假設句型對話準備中。',
-    npcDialogGreet: '寒暄確認',
-    npcDialogClose: '先不打擾',
-    npcGreeted: '與 {name} 寒暄完成，下一站：{next}',
-    npcFinalGreeted: '與 {name} 寒暄完成，六站主線全部走完！',
-    npcNotCurrent: '目前主線目標是 {name}，先去找他吧。',
+    npcNotCurrent: '目前旅途站點是 {name}，先去找他吧。',
     npcFreeTalk: '這位不是主線站點，可以自由打招呼。',
+    npcStationLocked: '先完成前面的站點，再回來找這位村民。',
+    npcReplayHint: '六站已完成，可以隨時重溫本站的假設句型。',
+    stampCardLabel: '點燈印章',
+    stampCardProgress: '點燈印章 {current} / {total}',
+    stampCardTitle: '白川鄉點燈印章卡',
+    stampCardHint: '每站對話完成會蓋下一枚印章，集滿六枚就能看見全村亮燈。',
+    stampLocked: '尚未蓋章',
+    stampEarned: '蓋下第 {current} 枚點燈印章！下一站：{next}',
+    stampAllEarned: '第六枚點燈印章蓋下，全村燈火正在亮起。',
+    goldStampTitle: '金色合掌達人印章',
+    goldStampEarned: '九題全數通過，村長把金色合掌達人印章放到你手上。',
+    replayVoice: '重聽語音',
+    continueLabel: '繼續',
+    correctAdvance: '正確，假設句型的接續成立。',
+    knowledgeLabel: '知識點',
+    nearMissTitle: '差一點點・再看一次接續',
+    jokeTitle: '這樣說，對方愣住了',
+    contextPartnerLabel: '對象',
+    contextGoalLabel: '立場',
+    formulaEyebrow: '假設句型接續',
+    formulaLabel: '公式',
+    questionProgress: '第 {current} 題 / 共 {total} 題',
+    playerNameFallback: '旅人',
+    stationEyebrow: '白川鄉冬夜旅程 · 第 {current} 站 / 共 {total} 站',
+    challengeEyebrow: '分區 B・村長假設達人挑戰',
+    stationCompleteTitle: '本站完成・點燈印章 +1',
+    nextStationHint: '印章蓋好了，請前往下一站：{name}',
+    allStationsDone: '六枚點燈印章全部集滿，請到相逢橋看全村亮燈。',
+    challengeCompleteTitle: '村長挑戰通過・金色合掌達人印章',
+    challengeCompleteBody: '九題 N2–N1 進階假設句型全數通過，村長笑著把金色印章交給你。',
+    finishStation: '完成本站',
+    chiefChallengeOpen: '挑戰假設達人',
+    chiefChallengeHint: '走進分區 B 木亭找村長，隨時可以開始九題進階假設挑戰。',
+    stationIndoorHint: '這一站的村民在和田家屋內，走到大門進屋就能開始對話。',
+    freeReviewHint: '六站都完成了，可以隨時找任一站的村民重溫該站假設句型。',
+    illuminationLocked: '全村點燈會在集滿六枚點燈印章後自動演出，也可以手動開關。',
+    finaleToast: '點燈印章集滿！鏡頭拉遠，全村合掌屋正由近到遠亮起。',
+    certificateClaim: '收下紀念證書',
+    certificateOwned: '已收進冒險者護照',
+    certificateReplayVoice: '重聽朋友結尾語音',
+    certificateHint: '證書已寫入冒險者護照，全村自由複習同時解鎖。',
     interiorExitHint: '踩進門口光圈或點擊金色箭頭，也能走出和田家。',
     menuLabel: '≡ 選單',
     menuTitle: '雪夜合掌村選單',
     menuBackToIsland: '返回假設島',
     menuBackToMap: '返回群島地圖',
+    menuCreditLabel: '語音 credit',
+    creditNote: 'NPC 配音由下列 AI 聲優演出，玩家句只顯示文字。',
     menuConfirmHint: '離開雪夜合掌村，回到白川鄉假設島？',
     menuConfirmYes: '確定離開',
     menuConfirmNo: '繼續探索',
@@ -188,21 +266,58 @@ export const SHIRAKAWA_COPY: { zh: ShirakawaCopy; en: ShirakawaCopy } = {
     npcHint: 'Walk up to a villager, or tap them or the golden arrow, to say hello',
     joystickLabel: 'Virtual joystick: drag to move',
     climbToast: 'You climb the snow-covered timber steps; the whole gassho village and the Shokawa lie below.',
-    npcStationProgress: 'Main route {current} / {total}',
+    npcStationProgress: 'Route stop {current} / {total}',
     npcTargetBadge: 'Current stop',
-    npcDialogEyebrow: 'A winter greeting',
-    npcDialogHint: 'Say hello first. The full hypothetical-expression conversation is on its way.',
-    npcDialogGreet: 'Greet and continue',
-    npcDialogClose: 'Not now',
-    npcGreeted: 'You greeted {name}. Next stop: {next}',
-    npcFinalGreeted: 'You greeted {name}. All six stops on the main route are complete!',
-    npcNotCurrent: 'The current stop is {name}. Go and greet them first.',
+    npcNotCurrent: 'The current stop is {name}. Go and find them first.',
     npcFreeTalk: 'This villager is not on the main route, but you can still say hello.',
+    npcStationLocked: 'Finish the earlier stops first, then come back to this villager.',
+    npcReplayHint: 'All six stops are done, so you can revisit this stop’s patterns any time.',
+    stampCardLabel: 'Light-up seals',
+    stampCardProgress: 'Light-up seals {current} / {total}',
+    stampCardTitle: 'Shirakawa-go light-up seal card',
+    stampCardHint: 'Each finished conversation stamps one seal. Six seals light up the whole village.',
+    stampLocked: 'Not stamped yet',
+    stampEarned: 'Seal {current} stamped! Next stop: {next}',
+    stampAllEarned: 'The sixth seal is stamped, and the village lights are coming on.',
+    goldStampTitle: 'Golden Gassho Master Seal',
+    goldStampEarned: 'All nine questions passed. The village chief hands you the golden gassho master seal.',
+    replayVoice: 'Replay voice',
+    continueLabel: 'Continue',
+    correctAdvance: 'Correct. The hypothetical pattern fits and the story moves on.',
+    knowledgeLabel: 'Key point',
+    nearMissTitle: 'So close · check the connection again',
+    jokeTitle: 'That one made them stare',
+    contextPartnerLabel: 'Partner',
+    contextGoalLabel: 'Stance',
+    formulaEyebrow: 'Hypothetical pattern',
+    formulaLabel: 'Formula',
+    questionProgress: 'Question {current} / {total}',
+    playerNameFallback: 'Traveller',
+    stationEyebrow: 'SHIRAKAWA WINTER ROUTE · STOP {current} / {total}',
+    challengeEyebrow: 'DISTRICT B · VILLAGE CHIEF CHALLENGE',
+    stationCompleteTitle: 'Stop complete · Light-up seal +1',
+    nextStationHint: 'Seal stamped. Please head to the next stop: {name}',
+    allStationsDone: 'All six light-up seals are collected. Go to Deai Bridge to see the village light up.',
+    challengeCompleteTitle: 'Challenge cleared · Golden Gassho Master Seal',
+    challengeCompleteBody: 'All nine N2–N1 hypothetical questions are correct, and the chief hands you the golden seal with a grin.',
+    finishStation: 'Finish this stop',
+    chiefChallengeOpen: 'Take the hypothetical challenge',
+    chiefChallengeHint: 'Walk into the District B timber stall to start the nine-question advanced hypothetical challenge any time.',
+    stationIndoorHint: 'This stop’s villager is inside the Wada House. Step through the door to start the conversation.',
+    freeReviewHint: 'All six stops are done, so you can revisit any stop and replay its patterns.',
+    illuminationLocked: 'The full illumination plays automatically after six seals, and you can also switch it by hand.',
+    finaleToast: 'All seals collected! The camera pulls back as the gassho houses light up from near to far.',
+    certificateClaim: 'Keep this certificate',
+    certificateOwned: 'Kept in your Adventurer Passport',
+    certificateReplayVoice: 'Replay the friend’s closing voice',
+    certificateHint: 'The certificate is saved in your Adventurer Passport, and free review is unlocked.',
     interiorExitHint: 'Step into the doorway ring or tap the golden arrow to leave the Wada House.',
     menuLabel: '≡ Menu',
     menuTitle: 'Snowy Gassho Village menu',
     menuBackToIsland: 'Back to the Shirakawa island',
     menuBackToMap: 'Back to archipelago map',
+    menuCreditLabel: 'Voice credits',
+    creditNote: 'NPC lines are voiced by the AI actors below; player lines stay text-only.',
     menuConfirmHint: 'Leave the snowy village and return to the Shirakawa island?',
     menuConfirmYes: 'Leave',
     menuConfirmNo: 'Keep exploring',

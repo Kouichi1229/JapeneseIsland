@@ -1,12 +1,16 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { SHIRAKAWA_INITIAL_ZONE, SHIRAKAWA_ZONES } from '../../../data/shirakawa/zones';
+import { SHIRAKAWA_INITIAL_ZONE } from '../../../data/shirakawa/zones';
 import type { ShirakawaZoneId } from '../../../data/shirakawa/zones';
-import { SHIRAKAWA_NPC_BY_ID, SHIRAKAWA_NPC_STATION_COUNT, type ShirakawaNpc } from '../../../data/shirakawa/npcs';
-import { shirakawaBusStop } from '../../../data/shirakawa/busRoute';
+import {
+  SHIRAKAWA_CHIEF_NPC_ID,
+  type ShirakawaNpc,
+  type ShirakawaNpcAction,
+} from '../../../data/shirakawa/npcs';
 import type { ShirakawaInteraction } from '../../../data/shirakawa/interactions';
 import { getShirakawaCopy } from '../../../data/shirakawa/ui';
+import { SHIRAKAWA_CERTIFICATE, SHIRAKAWA_STAMP_TOTAL } from '../../../data/shirakawa/stamps';
 import {
   SHIRAKAWA_BUS_RIDE_SECONDS,
   advanceShirakawaBusRide,
@@ -15,30 +19,52 @@ import {
   type ShirakawaBusRideState,
 } from '../../../features/shirakawa/engine/shirakawaBusRide';
 import { SHIRAKAWA_ILLUMINATION_TOTAL_SECONDS } from '../../../features/shirakawa/engine/shirakawaIllumination';
+import { SHIRAKAWA_FINALE_SECONDS } from '../../../features/shirakawa/engine/shirakawaFinaleCamera';
+import { shirakawaNpcForStation, shirakawaNpcStationTarget } from '../../../features/shirakawa/engine/shirakawaNpcPlacement';
+import { fillShirakawaTemplate } from '../../../features/shirakawa/engine/shirakawaKasetsuCopy';
+import { currentKasetsuQuestion } from '../../../features/shirakawa/engine/shirakawaKasetsuFlow';
+import { playShirakawaVoice, stopShirakawaVoice } from '../../../features/shirakawa/audio/shirakawaKasetsuVoice';
 import {
-  shirakawaNpcForStation,
-  shirakawaNpcStationTarget,
-  shirakawaNextStationNpc,
-} from '../../../features/shirakawa/engine/shirakawaNpcPlacement';
+  shirakawaIsFinalStation,
+  shirakawaNextStation,
+  shirakawaStationEntry,
+  shirakawaStationLessonIdOf,
+  shirakawaStationTitle,
+} from '../../../features/shirakawa/engine/shirakawaStationFlow';
+import { useShirakawaCertificate } from '../../../features/shirakawa/hooks/useShirakawaCertificate';
+import { useShirakawaJourney } from '../../../features/shirakawa/hooks/useShirakawaJourney';
 import { useI18n } from '../../../i18n/LocaleProvider';
 import { useProgress } from '../../../hooks/useProgress';
 import { useMobileViewport } from '../../../hooks/useMobileViewport';
 import VirtualJoystick, { type JoystickVector } from '../../ui/VirtualJoystick';
 import ShirakawaBusOverlay from './ShirakawaBusOverlay';
+import ShirakawaBusPanel from './ShirakawaBusPanel';
+import ShirakawaCertificateModal from './ShirakawaCertificateModal';
 import ShirakawaHud from './ShirakawaHud';
-import ShirakawaNpcDialog from './ShirakawaNpcDialog';
+import ShirakawaKasetsuDialog from './ShirakawaKasetsuDialog';
 import ShirakawaScene from './ShirakawaScene';
 
+/** NPC 微動作事件：對話選項一按下就讓 3D 角色同步演出。 */
+export interface ShirakawaNpcReaction {
+  npcId: string;
+  action: ShirakawaNpcAction;
+  nonce: number;
+}
+
 /**
- * 白川鄉・合掌村實境體驗：四大雪夜分區、接駁巴士轉場與和田家圍爐裏。
+ * 白川鄉・合掌村實境體驗：四大雪夜分區、接駁巴士轉場、和田家圍爐裏，
+ * 加上六站假設句型實境對話、點燈印章卡、全村亮燈大結局與村長進階挑戰。
  *
  * 玩家以 Q 版主角親自走在雪地上（鍵盤、手機搖桿或點擊雪地），
- * 鏡頭是過肩第三人稱跟隨視角，走到 NPC 面前就能寒暄。
+ * 鏡頭是過肩第三人稱跟隨視角，走到村民面前就能開始本站對話。
  */
 export default function ShirakawaIslandPage() {
   const { locale } = useI18n();
   const copy = getShirakawaCopy(locale);
+  const english = locale === 'en';
   const { progress } = useProgress();
+  const certificate = useShirakawaCertificate();
+  const journey = useShirakawaJourney(certificate.owned);
   const mobile = useMobileViewport();
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const [zoneId, setZoneId] = useState<ShirakawaZoneId>(SHIRAKAWA_INITIAL_ZONE);
@@ -48,10 +74,11 @@ export default function ShirakawaIslandPage() {
   const [ride, setRide] = useState<ShirakawaBusRideState>(createShirakawaBusIdle);
   const [isIlluminated, setIsIlluminated] = useState(false);
   const [illuminationElapsed, setIlluminationElapsed] = useState(0);
+  const [finale, setFinale] = useState(false);
+  const [certificateOpen, setCertificateOpen] = useState(false);
+  const [reaction, setReaction] = useState<ShirakawaNpcReaction | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [fadeNonce, setFadeNonce] = useState(0);
-  const [station, setStation] = useState(1);
-  const [talkNpcId, setTalkNpcId] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -84,23 +111,36 @@ export default function ShirakawaIslandPage() {
     }
     let frame = 0;
     const start = performance.now();
+    // 大結局要等鏡頭拉遠演完，計時器因此跑得比單純點燈久一點。
+    const duration = finale
+      ? Math.max(SHIRAKAWA_ILLUMINATION_TOTAL_SECONDS, SHIRAKAWA_FINALE_SECONDS)
+      : SHIRAKAWA_ILLUMINATION_TOTAL_SECONDS;
     const tick = (now: number) => {
       const elapsed = (now - start) / 1000;
       setIlluminationElapsed(elapsed);
-      if (elapsed < SHIRAKAWA_ILLUMINATION_TOTAL_SECONDS) frame = requestAnimationFrame(tick);
+      if (elapsed < duration) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [isIlluminated]);
+  }, [finale, isIlluminated]);
+
+  // 大結局：鏡頭拉遠與全村亮燈都演完，才把和紙紀念證書端出來。
+  useEffect(() => {
+    if (!finale || !isIlluminated) return;
+    const seconds = Math.max(SHIRAKAWA_ILLUMINATION_TOTAL_SECONDS, SHIRAKAWA_FINALE_SECONDS);
+    if (illuminationElapsed < seconds) return;
+    setCertificateOpen(true);
+  }, [finale, isIlluminated, illuminationElapsed]);
 
   useEffect(() => () => {
     if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
+    stopShirakawaVoice();
   }, []);
 
   const showToast = (message: string) => {
     setToast(message);
     if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(null), 3200);
+    toastTimer.current = window.setTimeout(() => setToast(null), 3400);
   };
 
   const depart = (destination: ShirakawaZoneId) => {
@@ -137,7 +177,7 @@ export default function ShirakawaIslandPage() {
       case 'photo': {
         const messages: Record<string, string> = {
           'a-binoculars': copy.binocularToast,
-          'b-pavilion': copy.pavilionToast,
+          'b-pavilion': copy.chiefChallengeHint,
           'c-photo-spot': copy.photoToast,
           'c-ema-wall': copy.emaToast,
         };
@@ -149,35 +189,72 @@ export default function ShirakawaIslandPage() {
     }
   };
 
-  const english = locale === 'en';
-  const talkNpc = talkNpcId ? SHIRAKAWA_NPC_BY_ID.get(talkNpcId) ?? null : null;
-  const targetNpc = interior ? null : shirakawaNpcStationTarget(zoneId, station);
-  const currentNpc = shirakawaNpcForStation(station);
-
-  const talkTo = (npc: ShirakawaNpc) => setTalkNpcId(npc.id);
-
-  /** 寒暄確認：只有當前主線站點會推進進度，其餘 NPC 只回覆自由招呼。 */
-  const confirmTalk = () => {
-    if (!talkNpc) return;
-    const name = english ? talkNpc.nameEn : talkNpc.nameZh;
-    if (talkNpc.station === null) {
-      showToast(copy.npcFreeTalk);
-    } else if (talkNpc.station === station) {
-      const next = shirakawaNextStationNpc(station);
-      if (next) {
-        setStation(next.station ?? station);
-        showToast(copy.npcGreeted.replace('{name}', name).replace('{next}', english ? next.nameEn : next.nameZh));
-      } else {
-        showToast(copy.npcFinalGreeted.replace('{name}', name));
-      }
-    } else {
-      const currentName = currentNpc ? (english ? currentNpc.nameEn : currentNpc.nameZh) : '';
-      showToast(copy.npcNotCurrent.replace('{name}', currentName));
+  /** 走近村民：村長開挑戰、主線站點開本站對話，其餘給對應提示。 */
+  const talkTo = (npc: ShirakawaNpc) => {
+    if (npc.id === SHIRAKAWA_CHIEF_NPC_ID) {
+      journey.start('chief-challenge');
+      return;
     }
-    setTalkNpcId(null);
+    const station = npc.station;
+    if (!station) return;
+    const entry = shirakawaStationEntry(journey.completed, station, certificate.owned);
+    if (entry === 'locked') {
+      const pending = journey.pendingStation ? shirakawaNpcForStation(journey.pendingStation) : null;
+      const name = pending ? (english ? pending.nameEn : pending.nameZh) : '';
+      showToast(fillShirakawaTemplate(copy.npcNotCurrent, { name }));
+      return;
+    }
+    journey.start(shirakawaStationLessonIdOf(station));
   };
 
+  /** 選項一按下：先讓 3D 村民同步演出點頭／歪頭／後退，再推進對話狀態。 */
+  const handleAnswer = (optionId: string) => {
+    const lesson = journey.lesson;
+    const state = journey.state;
+    if (!lesson || !state) return;
+    const option = currentKasetsuQuestion(state).options.find((entry) => entry.id === optionId);
+    if (option) {
+      setReaction({
+        npcId: lesson.npcId,
+        action: option.kind === 'correct' ? 'nod' : option.motion ?? 'tiltHead',
+        nonce: Date.now(),
+      });
+    }
+    journey.answer(optionId);
+  };
+
+  /** 本站跑完：蓋章、提示下一站；第六站直接觸發全村亮燈大結局。 */
+  const finishLesson = () => {
+    const lesson = journey.finish();
+    if (!lesson) return;
+    if (lesson.station === null) {
+      showToast(copy.goldStampEarned);
+      return;
+    }
+    const station = lesson.station;
+    if (shirakawaIsFinalStation(station)) {
+      setFinale(true);
+      setIsIlluminated(true);
+      showToast(copy.finaleToast);
+      return;
+    }
+    const next = shirakawaNextStation(station);
+    const nextTitle = next ? shirakawaStationTitle(next, english) : '';
+    showToast(nextTitle
+      ? fillShirakawaTemplate(copy.stampEarned, { current: station, next: nextTitle })
+      : copy.stampAllEarned);
+  };
+
+  const pendingNpc = journey.pendingStation ? shirakawaNpcForStation(journey.pendingStation) : null;
+  const targetNpc = interior || !journey.pendingStation
+    ? null
+    : shirakawaNpcStationTarget(zoneId, journey.pendingStation);
+  const nextStationTitle = journey.pendingStation
+    ? shirakawaStationTitle(journey.pendingStation, english)
+    : null;
   const busPaused = busOpen || ride.phase !== 'idle';
+  const dialogueOpen = Boolean(journey.state);
+  const finaleElapsed = finale ? illuminationElapsed : -1;
 
   return <main className={`shirakawa-page${interior ? ' is-interior' : ''}`} data-locale={locale}>
     <section className="shirakawa-stage" aria-label={copy.title}>
@@ -186,68 +263,73 @@ export default function ShirakawaIslandPage() {
         interior={interior}
         illuminated={isIlluminated}
         illuminationElapsed={illuminationElapsed}
+        finaleElapsed={finaleElapsed}
         paused={busPaused}
-        frozen={busPaused || Boolean(talkNpcId)}
+        frozen={busPaused || dialogueOpen}
         mobile={mobile}
         appearance={progress.appearance}
         virtualMoveRef={virtualMoveRef}
         targetNpcId={targetNpc?.id ?? null}
+        reaction={reaction}
         climbToken={climbToken}
         onSelectBus={() => setBusOpen(true)}
         onInteract={handleInteract}
         onTalkNpc={talkTo}
-        onExitInterior={() => { setTalkNpcId(null); setInterior(false); }}
+        onExitInterior={() => { journey.close(); setInterior(false); }}
       />
     </section>
 
     <ShirakawaHud
       copy={copy}
+      english={english}
       zoneId={zoneId}
       interior={interior}
       illuminated={isIlluminated}
-      station={station}
-      stationTotal={SHIRAKAWA_NPC_STATION_COUNT}
+      illuminationLocked={!isIlluminated && journey.stampCount < SHIRAKAWA_STAMP_TOTAL && !journey.freeReview}
+      stampCount={journey.stampCount}
+      stampTotal={SHIRAKAWA_STAMP_TOTAL}
+      stampsEarned={journey.completed}
+      goldEarned={journey.goldEarned}
+      freeReview={journey.freeReview}
+      pendingInterior={pendingNpc?.space === 'interior'}
       onOpenBus={() => setBusOpen(true)}
       onClimbObservatory={() => setClimbToken((token) => token + 1)}
       onToggleIllumination={() => setIsIlluminated((current) => !current)}
-      onExitInterior={() => { setTalkNpcId(null); setInterior(false); }}
+      onExitInterior={() => { journey.close(); setInterior(false); }}
     />
 
-    {talkNpc && <ShirakawaNpcDialog
-      npc={talkNpc}
+    {journey.state && <ShirakawaKasetsuDialog
+      state={journey.state}
       copy={copy}
       english={english}
-      isCurrent={talkNpc.station !== null && talkNpc.station === station}
-      onClose={() => setTalkNpcId(null)}
-      onConfirm={confirmTalk}
+      playerName={copy.playerNameFallback}
+      nextStationTitle={nextStationTitle}
+      onAnswer={handleAnswer}
+      onAdvance={journey.advance}
+      onFinish={finishLesson}
+      onClose={journey.close}
+    />}
+
+    {certificateOpen && <ShirakawaCertificateModal
+      copy={copy}
+      english={english}
+      playerName={copy.playerNameFallback}
+      owned={certificate.owned}
+      onClaim={certificate.claim}
+      onReplayVoice={() => playShirakawaVoice(SHIRAKAWA_CERTIFICATE.endingVoice)}
+      onClose={() => setCertificateOpen(false)}
     />}
 
     {toast && <div className="shirakawa-toast" role="status">{toast}</div>}
 
-    {busOpen && <div className="shirakawa-bus-panel" role="dialog" aria-modal="true" aria-label={copy.busPanelTitle}>
-      <div className="shirakawa-bus-panel-body">
-        <h2>{copy.busPanelTitle}</h2>
-        <p>{copy.busPanelHint}</p>
-        <ul>
-          {SHIRAKAWA_ZONES.filter((zone) => zone.id !== zoneId).map((zone) => {
-            const stop = shirakawaBusStop(zone.id);
-            return <li key={zone.id}>
-              <button type="button" onClick={() => depart(zone.id)}>
-                <span className="shirakawa-bus-stop-index">{zone.order}</span>
-                <span className="shirakawa-bus-stop-name">
-                  <strong lang="ja" className="font-jp">{stop.nameJa}</strong>
-                  <small>{copy.zones[zone.id].title}</small>
-                </span>
-                <span className="shirakawa-bus-stop-go">{copy.busDepart}</span>
-              </button>
-            </li>;
-          })}
-        </ul>
-        <button type="button" className="shirakawa-secondary" onClick={() => setBusOpen(false)}>{copy.close}</button>
-      </div>
-    </div>}
+    {busOpen && <ShirakawaBusPanel
+      copy={copy}
+      zoneId={zoneId}
+      onDepart={depart}
+      onClose={() => setBusOpen(false)}
+    />}
 
-    {mobile && !busPaused && !talkNpc && <VirtualJoystick
+    {mobile && !busPaused && !dialogueOpen && <VirtualJoystick
       onChange={(vector) => { virtualMoveRef.current = vector; }}
       label={copy.joystickLabel}
     />}

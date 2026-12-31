@@ -3,28 +3,49 @@
 import type { ShirakawaCopy } from '../../../data/shirakawa/ui';
 import type { ShirakawaZoneId } from '../../../data/shirakawa/zones';
 import { SHIRAKAWA_ZONES } from '../../../data/shirakawa/zones';
+import { fillShirakawaTemplate } from '../../../features/shirakawa/engine/shirakawaKasetsuCopy';
 import { GameIcon } from '../../ui/GameIcons';
 import ShirakawaMenu from './ShirakawaMenu';
+import ShirakawaStampCard from './ShirakawaStampCard';
 
-/** 白川鄉雪夜實境體驗的 HUD：分區進度、主線站點、接駁巴士入口與分區專屬操作。 */
+/**
+ * 白川鄉雪夜實境體驗的 HUD：左上角點燈印章卡、分區進度、旅途站點、
+ * 接駁巴士入口與分區專屬操作（走上展望台、全村點燈、走出和田家）。
+ */
 export default function ShirakawaHud({
   copy,
+  english,
   zoneId,
   interior,
   illuminated,
-  station,
-  stationTotal,
+  illuminationLocked,
+  stampCount,
+  stampTotal,
+  stampsEarned,
+  goldEarned,
+  freeReview,
+  pendingInterior,
   onOpenBus,
   onClimbObservatory,
   onToggleIllumination,
   onExitInterior,
 }: {
   copy: ShirakawaCopy;
+  english: boolean;
   zoneId: ShirakawaZoneId;
   interior: boolean;
   illuminated: boolean;
-  station: number;
-  stationTotal: number;
+  /** 印章還沒集滿時，點燈只能手動預覽。 */
+  illuminationLocked: boolean;
+  stampCount: number;
+  stampTotal: number;
+  /** 已蓋章的站號（印章卡展開時顯示收集狀態）。 */
+  stampsEarned: readonly number[];
+  goldEarned: boolean;
+  /** 六站完成後解鎖全村自由複習。 */
+  freeReview: boolean;
+  /** 下一個站點的村民在和田家屋內。 */
+  pendingInterior: boolean;
   onOpenBus: () => void;
   /** 只有荻町城跡展望台所在的分區才顯示「走上城跡展望台」。 */
   onClimbObservatory: () => void;
@@ -34,13 +55,20 @@ export default function ShirakawaHud({
   const zone = SHIRAKAWA_ZONES.find((entry) => entry.id === zoneId) ?? SHIRAKAWA_ZONES[0];
   const zoneCopy = copy.zones[zoneId];
   const showsObservatory = zoneId === 'bus_observatory' && Boolean(zone.altCamera);
-  const stationLabel = copy.npcStationProgress
-    .replace('{current}', String(station))
-    .replace('{total}', String(stationTotal));
+  const stationLabel = fillShirakawaTemplate(copy.npcStationProgress, {
+    current: stampCount,
+    total: stampTotal,
+  });
 
   return <>
     <header className="shirakawa-header">
       <div className="shirakawa-header-left">
+        <ShirakawaStampCard
+          copy={copy}
+          english={english}
+          earned={stampsEarned}
+          goldEarned={goldEarned}
+        />
         {interior && <button type="button" className="shirakawa-exit-button" onClick={onExitInterior}>
           <span aria-hidden="true">🚪</span> {copy.exitInterior}
         </button>}
@@ -51,9 +79,12 @@ export default function ShirakawaHud({
       </div>
       <div className="shirakawa-header-right">
         <div className="shirakawa-zone-progress">
-          {copy.zoneProgress.replace('{current}', String(zone.order)).replace('{total}', String(SHIRAKAWA_ZONES.length))}
+          {fillShirakawaTemplate(copy.zoneProgress, {
+            current: zone.order,
+            total: SHIRAKAWA_ZONES.length,
+          })}
         </div>
-        <ShirakawaMenu copy={copy} />
+        <ShirakawaMenu copy={copy} english={english} />
       </div>
     </header>
 
@@ -73,6 +104,15 @@ export default function ShirakawaHud({
       </div>
       <p className="shirakawa-hint"><GameIcon name="sparkle" size={12} /> {copy.interactionHint}</p>
       <p className="shirakawa-hint"><GameIcon name="snow" size={12} /> {copy.npcHint}</p>
+      {zoneId === 'wada_village' && pendingInterior && <p className="shirakawa-hint">
+        <GameIcon name="walk" size={12} /> {copy.stationIndoorHint}
+      </p>}
+      {zoneId === 'wada_village' && <p className="shirakawa-hint">
+        <GameIcon name="torii" size={12} /> {copy.chiefChallengeHint}
+      </p>}
+      {freeReview && <p className="shirakawa-hint">
+        <GameIcon name="check" size={12} /> {copy.freeReviewHint}
+      </p>}
       <div className="shirakawa-actions">
         <button type="button" className="shirakawa-primary" onClick={onOpenBus}>
           <GameIcon name="ticket" size={15} /> {copy.busButton}
@@ -85,6 +125,9 @@ export default function ShirakawaHud({
         </button>}
       </div>
       {zoneId === 'deai_bridge' && <p className="shirakawa-hint">{copy.illuminationHint}</p>}
+      {zoneId === 'deai_bridge' && illuminationLocked && <p className="shirakawa-hint">
+        <GameIcon name="lock" size={12} /> {copy.illuminationLocked}
+      </p>}
     </section>}
   </>;
 }

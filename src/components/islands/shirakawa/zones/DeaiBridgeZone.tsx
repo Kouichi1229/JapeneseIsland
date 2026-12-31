@@ -1,5 +1,6 @@
 'use client';
 
+import { shirakawaIlluminationProgress } from '../../../../features/shirakawa/engine/shirakawaIllumination';
 import { SHIRAKAWA_MATS as M } from '../shirakawaPalette';
 import ShirakawaZoneShell from './ShirakawaZoneShell';
 
@@ -13,6 +14,8 @@ export default function DeaiBridgeZone({
   illuminationElapsed?: number;
   onSelectBus?: () => void;
 }) {
+  // 亮燈進行到哪裡，河面的金色燈影就跟著亮到哪裡。
+  const reflection = illuminated ? shirakawaIlluminationProgress(illuminationElapsed) : 0;
   return <ShirakawaZoneShell
     zoneId="deai_bridge"
     illuminated={illuminated}
@@ -37,6 +40,26 @@ export default function DeaiBridgeZone({
         <coneGeometry args={[20, 16, 6]} />
       </mesh>
     ))}
-    {illuminated && <pointLight position={[0, 4, -12]} intensity={12} distance={30} color="#FFB84D" />}
+    {reflection > 0 && [0, -4.4, 4.4, -8.8, 8.8, -13.2].map((z, index) => (
+      <mesh
+        key={`river-gold-${z}`}
+        position={[index % 2 === 0 ? -1.7 : 2.1, 0.045, z]}
+        rotation={[-Math.PI / 2, 0, 0]}
+      >
+        <planeGeometry args={[0.5 + (index % 3) * 0.45, 2.1]} />
+        <meshBasicMaterial
+          color="#FFB84D"
+          transparent
+          opacity={reflection * (0.32 - index * 0.035)}
+          depthWrite={false}
+        />
+      </mesh>
+    ))}
+    {illuminated && <pointLight
+      position={[0, 4, -12]}
+      intensity={12 * Math.max(0.2, reflection)}
+      distance={30}
+      color="#FFB84D"
+    />}
   </ShirakawaZoneShell>;
 }
