@@ -5,6 +5,10 @@
  *
  * 站位高度一律查 `shirakawaNpcGroundY`（城跡展望台的老爺爺因此站在平台上），
  * 腳底圓片貼地不懸空；被搭話時播放資料指定的微動作（鞠躬／點頭／歪頭）。
+ *
+ * 頭頸零分離：`headPivot` 是 `bodyGroup` 的子節點（見 `ShirakawaNpcBody`），
+ * 點頭 `headNodX` 與歪頭 `headTiltZ` 只寫旋轉，鞠躬 `leanX`／後退 `stepZ`
+ * 由身體群組帶動整顆頭；這裡沒有任何一行會改動頭部的 `position`。
  */
 import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -16,11 +20,9 @@ import {
   shirakawaNpcPose,
 } from '../../../../features/shirakawa/engine/shirakawaNpcMotion';
 import { SHIRAKAWA_NPC_SHADOW_Y, shirakawaNpcGroundY } from '../../../../features/shirakawa/engine/shirakawaNpcPlacement';
+import { CHIBI_NPC_RIG } from '../../../../data/character/chibiNpcRig';
 import ShirakawaNpcBody from './ShirakawaNpcBody';
 import ShirakawaNpcProps, { NpcTripod } from './ShirakawaNpcProps';
-
-/** 成人骨架的原始身高（公尺）；資料身高除以它得到模型縮放。 */
-const BASE_HEIGHT = 1.65;
 
 export default function ShirakawaNpcActor({
   npc,
@@ -37,11 +39,13 @@ export default function ShirakawaNpcActor({
   const root = useRef<THREE.Group>(null);
   const step = useRef<THREE.Group>(null);
   const body = useRef<THREE.Group>(null);
+  const torso = useRef<THREE.Group>(null);
   const head = useRef<THREE.Group>(null);
   const clockRef = useRef(0);
   const action = useRef<{ name: ShirakawaNpcAction; start: number }>({ name: 'idle', start: 0 });
   const groundY = shirakawaNpcGroundY(npc);
-  const scale = npc.silhouette === 'chibi' ? 1 : npc.height / BASE_HEIGHT;
+  // 三頭身骨架原始高 1.45m；資料身高只調整整體縮放，比例不變。
+  const scale = npc.height / CHIBI_NPC_RIG.height;
 
   useFrame(({ clock }) => {
     const elapsed = clock.elapsedTime;
@@ -53,10 +57,11 @@ export default function ShirakawaNpcActor({
     if (step.current) step.current.position.z = pose.stepZ * scale;
     if (body.current) {
       body.current.position.y = pose.bodyY * scale;
-      body.current.scale.y = pose.bodyScaleY;
       body.current.rotation.x = pose.leanX;
     }
+    if (torso.current) torso.current.scale.y = pose.bodyScaleY;
     if (head.current) {
+      // 只旋轉頸部樞紐：點頭與歪頭都不會讓頭離開衣領。
       head.current.rotation.x = pose.headNodX;
       head.current.rotation.z = pose.headTiltZ;
     }
@@ -90,12 +95,13 @@ export default function ShirakawaNpcActor({
         <meshBasicMaterial color="#1B2430" transparent opacity={0.26} depthWrite={false} toneMapped={false} />
       </mesh>
       <group scale={scale}>
-        <ShirakawaNpcBody npc={npc} bodyRef={body} headRef={head} />
-        {npc.silhouette !== 'chibi' && <ShirakawaNpcProps npc={npc} />}
+        <ShirakawaNpcBody npc={npc} bodyRef={body} torsoRef={torso} headRef={head}>
+          <ShirakawaNpcProps npc={npc} />
+        </ShirakawaNpcBody>
         {npc.prop === 'camera' && <NpcTripod />}
       </group>
     </group>
-    <Html position={[0, npc.height + 0.26, 0]} center distanceFactor={13} zIndexRange={[1, 8]} style={{ pointerEvents: 'none' }}>
+    <Html position={[0, npc.height + 0.22, 0]} center distanceFactor={13} zIndexRange={[1, 8]} style={{ pointerEvents: 'none' }}>
       <span className={`shirakawa-npc-bubble${highlighted ? ' is-target' : ''}`} lang="ja">{npc.hintJa}</span>
     </Html>
   </group>;

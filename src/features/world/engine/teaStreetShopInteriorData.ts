@@ -27,7 +27,12 @@ export const SHOP_INTERIORS: ShopInteriorSpec[] = [
     npc: {
       nameJa: '店主', nameZh: '店主', nameEn: 'Shop Owner',
       roleZh: '和菓子店主', roleEn: 'Wagashi owner',
-      outfit: { garment: '#2f4a6b', obi: '#efe0bb', collar: '#f7f1e2', lower: '#243a55', hair: '#2b2320', skin: '#f0cfae' },
+      outfit: {
+        garment: '#2F4A6B', obi: '#E3D3A6', collar: '#F7F1E2', lower: '#243A55',
+        boots: '#4A3A2C', apron: '#F7F1E2', headscarf: '#F1EDE2',
+        hair: '#2B2320', skin: '#F0CFAE',
+        hairStyle: 'short', eyeStyle: 1, mouthStyle: 1, prop: 'tray',
+      },
     },
   }),
   makeShop({
@@ -53,7 +58,12 @@ export const SHOP_INTERIORS: ShopInteriorSpec[] = [
     npc: {
       nameJa: '女将', nameZh: '茶屋老闆娘', nameEn: 'Tea House Hostess',
       roleZh: '茶屋女將', roleEn: 'Tea house hostess',
-      outfit: { garment: '#8f3a3f', obi: '#e3c47a', collar: '#f8f0dd', lower: '#6f2b30', hair: '#241d1b', skin: '#f4d6b4' },
+      outfit: {
+        garment: '#3F5B45', obi: '#C9A85C', collar: '#F3EBD9', lower: '#33492F',
+        boots: '#3A302A', apron: '#EFE6D2',
+        hair: '#241D1B', skin: '#F4D6B4',
+        hairStyle: 'bob', eyeStyle: 1, mouthStyle: 1, prop: 'matcha-bowl',
+      },
     },
   }),
   makeShop({
@@ -76,9 +86,14 @@ export const SHOP_INTERIORS: ShopInteriorSpec[] = [
     features: { keyRack: true },
     obstacles: [],
     npc: {
-      nameJa: '番頭', nameZh: '旅館掌櫃', nameEn: 'Inn Keeper',
-      roleZh: '町家旅館掌櫃', roleEn: 'Machiya inn keeper',
-      outfit: { garment: '#6b4a72', obi: '#e6d3a6', collar: '#f6eee0', lower: '#553a5c', hair: '#241f1c', skin: '#eec9a4' },
+      nameJa: '女将', nameZh: '旅館女將', nameEn: 'Inn Hostess',
+      roleZh: '町家旅館女將', roleEn: 'Machiya inn hostess',
+      outfit: {
+        garment: '#9A93AE', obi: '#D4B15E', collar: '#F6EEE0', lower: '#8A839C',
+        boots: '#2A2422',
+        hair: '#241F1C', skin: '#EEC9A4',
+        hairStyle: 'buns', eyeStyle: 2, mouthStyle: 1, prop: 'ledger',
+      },
     },
   }),
   makeShop({
@@ -99,9 +114,14 @@ export const SHOP_INTERIORS: ShopInteriorSpec[] = [
     features: { gifts: true },
     obstacles: [{ x: 4.4, z: -11.85, radius: 0.7 }],
     npc: {
-      nameJa: '世話役', nameZh: '街坊主事', nameEn: 'Neighbourhood Host',
-      roleZh: '老舖會客席主事', roleEn: 'Merchant salon host',
-      outfit: { garment: '#35503f', obi: '#e6dcc4', collar: '#f7f2e4', lower: '#2a4033', hair: '#2b2320', skin: '#f0cfae' },
+      nameJa: '主人', nameZh: '老舖主人', nameEn: 'Salon Proprietor',
+      roleZh: '老舖會客席主人', roleEn: 'Merchant salon proprietor',
+      outfit: {
+        garment: '#4A4A4E', obi: '#7A5A3A', collar: '#EFE7D6', lower: '#3A3A3E',
+        boots: '#241F1C', haori: '#1F1F22',
+        hair: '#2B2320', skin: '#F0CFAE',
+        hairStyle: 'short', eyeStyle: 4, mouthStyle: 4, prop: 'gift-box',
+      },
     },
   }),
 ];
