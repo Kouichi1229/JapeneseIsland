@@ -345,6 +345,7 @@
   .progress-stats,
   .stamp-wall,
   .goshuin-wall,
+  .inn-bookmark-wall,
   .save-card{display:none!important}
   .progress-handheld{
     display:grid;
@@ -448,6 +449,13 @@
   .progress-handheld-stamp small{font-size:.48rem;color:var(--pp-ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .progress-handheld-stamp>i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--pp-track)}
   .progress-handheld-stamp.is-earned>i{background:var(--pp-seal)}
+  .progress-handheld-bookmark{display:grid;grid-template-columns:76px minmax(0,1fr);gap:7px;align-items:center;padding:7px;border-radius:11px;border:1px solid var(--pp-line);background:var(--pp-surface)}
+  .progress-handheld-bookmark .inn-bookmark-svg{width:100%;height:auto;filter:drop-shadow(0 6px 10px rgba(122,86,56,.2))}
+  .progress-handheld-bookmark.is-locked .inn-bookmark-svg{filter:grayscale(1) contrast(.82) opacity(.48)}
+  .progress-handheld-bookmark>div{display:grid;gap:2px;min-width:0}
+  .progress-handheld-bookmark strong{font-size:.58rem;line-height:1.3;color:var(--pp-ink)}
+  .progress-handheld-bookmark small{display:inline-flex;align-items:center;gap:3px;font-size:.5rem;font-weight:800;color:var(--pp-accent)}
+  .progress-handheld-bookmark p{margin:0;font-size:.5rem;line-height:1.5;color:var(--pp-ink-soft)}
 }
 @media(max-width:900px){
   .progress-hero{flex-direction:column;align-items:flex-start;padding:22px}

@@ -855,6 +855,8 @@ export const uiReviewedEn: TranslationDictionary = {
   '2. 寫下願望（{count} 字以內）': '2. Write your wish (up to {count} characters)',
 
   // Okinawa inn keepsake bookmark (adventurer passport)
+  '旅宿書籤': 'Inn keepsake',
+  '尚未解鎖': 'Not unlocked yet',
   '旅宿記念の栞': 'Stay Keepsake Bookmark',
   '旅宿記念の栞（住宿紀念書籤）': 'Stay Keepsake Bookmark',
   '放大檢視三線書籤': 'Enlarge the sanshin bookmark',
