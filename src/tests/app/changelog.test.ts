@@ -12,16 +12,29 @@ function highlightText(highlight: ChangelogHighlight): string {
   return typeof highlight === 'string' ? highlight : highlight.text;
 }
 
-describe('群島更新日誌 v2.8 / v2.7', () => {
-  it('最新兩筆依序是 v2.8（2026-12-31）與 v2.7（2026-12-31）', () => {
-    assert.equal(CHANGELOG_ENTRIES[0].version, 'v2.8');
-    assert.equal(CHANGELOG_ENTRIES[0].date, '2026-12-31');
-    assert.equal(CHANGELOG_ENTRIES[1].version, 'v2.7');
-    assert.equal(CHANGELOG_ENTRIES[1].date, '2026-12-31');
+describe('群島更新日誌 v2.9 / v2.8 / v2.7', () => {
+  it('最新三筆依序是 v2.9、v2.8 與 v2.7（皆為 2026-12-31）', () => {
+    assert.deepEqual(CHANGELOG_ENTRIES.slice(0, 3).map((entry) => entry.version), ['v2.9', 'v2.8', 'v2.7']);
+    for (const entry of CHANGELOG_ENTRIES.slice(0, 3)) assert.equal(entry.date, '2026-12-31');
+  });
+
+  it('v2.9 是金澤敬語島茶屋街實境體驗開放公告', () => {
+    const entry = CHANGELOG_ENTRIES[0];
+    assert.equal(entry.title, '金澤敬語島・茶屋街實境體驗正式開放');
+    const text = entry.highlights.map(highlightText).join('\n');
+    for (const keyword of ['主計町茶屋街', '3D 實境街景', '分站見習', '敬語積木公式', '和紙毛筆結業公告']) {
+      assert.ok(text.includes(keyword), `v2.9 缺少亮點：${keyword}`);
+    }
+  });
+
+  it('v2.9 附金澤茶街與白川鄉前往體驗按鈕', () => {
+    const links = CHANGELOG_ENTRIES[0].links ?? [];
+    assert.deepEqual(links.map((link) => link.href), ['/island/keigo-island', '/shirakawa', '/progress']);
+    assert.equal(links[0].label, '金澤敬語島・茶屋街');
   });
 
   it('v2.8 收錄沖繩正式開放、戀愛島崩潰修復與情境練習改版', () => {
-    const entry = CHANGELOG_ENTRIES[0];
+    const entry = CHANGELOG_ENTRIES[1];
     assert.equal(entry.highlights.length, 3);
     const text = entry.highlights.map(highlightText).join('\n');
     for (const keyword of ['沖繩大地遊戲正式開放', '戀愛心動島崩潰修復', '情境練習改版']) {
@@ -30,17 +43,17 @@ describe('群島更新日誌 v2.8 / v2.7', () => {
   });
 
   it('v2.8 附沖繩島、戀愛島與進度護照前往體驗按鈕', () => {
-    const links = CHANGELOG_ENTRIES[0].links ?? [];
+    const links = CHANGELOG_ENTRIES[1].links ?? [];
     assert.deepEqual(links.map((link) => link.href), ['/island/okinawa-island', '/?island=love-island', '/progress']);
   });
 
   it('v2.7 附單字冒險島、金澤茶街、沖繩島與進度護照前往體驗按鈕', () => {
-    const links = CHANGELOG_ENTRIES[1].links ?? [];
+    const links = CHANGELOG_ENTRIES[2].links ?? [];
     assert.deepEqual(links.map((link) => link.href), ['/vocab-rpg', '/?tea=1', '/island/okinawa-island', '/progress']);
   });
 
   it('新條目的標題、亮點與按鈕在英文模式都零中文殘留', () => {
-    for (const entry of CHANGELOG_ENTRIES.slice(0, 2)) {
+    for (const entry of CHANGELOG_ENTRIES.slice(0, 3)) {
       const strings = [
         entry.title,
         ...entry.highlights.map(highlightText),

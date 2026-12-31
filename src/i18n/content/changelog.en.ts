@@ -7,6 +7,18 @@ export type ChangelogEnglishEntry = {
 };
 
 export const changelogEn: Record<string, ChangelogEnglishEntry> = {
+  'v2.9': {
+    title: 'Kanazawa Keigo Island: Chaya District Immersion Now Open',
+    highlights: [
+      'Kanazawa Keigo Island adds a 3D Chaya District street: stroll the Asano River embankment and the machiya teahouses while listening and choosing your way through real conversations.',
+      'Station-by-station apprenticeship, keigo building-block formulas and the washi brush completion notice are all live, so every stop adds progress and learning keigo feels more fun. Come and try it.',
+    ],
+    links: {
+      '/island/keigo-island': 'Kanazawa Keigo Island · Chaya District',
+      '/shirakawa': 'Shirakawa-go Gassho Village',
+      '/progress': 'Adventurer Passport',
+    },
+  },
   'v2.8': {
     title: 'Okinawa grand adventure official launch',
     highlights: [
