@@ -38,7 +38,7 @@ describe('扣分選項自動切換 sad 失落立繪', () => {
   });
 
   it('對話面板與劇場都透過 loveReactionEmotion 連動立繪並播放 heart_down', () => {
-    for (const file of ['LoveDailyChatPanel.tsx', 'LoveNpcDialog.tsx', 'HeartEventCutscene.tsx']) {
+    for (const file of ['LoveDailyChatPanel.tsx', 'LoveScenarioPanel.tsx', 'HeartEventCutscene.tsx']) {
       const source = read(`src/components/world/love/${file}`);
       assert.match(source, /loveReactionEmotion/, file);
       assert.match(source, /heart_down/, file);
