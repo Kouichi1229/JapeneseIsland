@@ -37,6 +37,8 @@ export const KEIGO_FRIEND_PALETTE = {
   /** 微紅腮紅。 */
   blush: '#F29B9B',
   skin: '#FBE3D2',
+  /** 深栗色眼睛（2D 頭像徽章用，與 3D 琥珀色眼珠分開）。 */
+  eye: '#3B2A22',
 } as const;
 
 /**

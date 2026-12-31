@@ -12,13 +12,14 @@ import {
   keigoProgress,
   type KeigoDialogueState,
 } from '../../../features/keigo/engine/keigoDialogue';
+import { keigoActionCue, keigoCoaching, resolveKeigoName } from '../../../features/keigo/engine/keigoCoaching';
 import { KEIGO_STATION_COUNT, keigoNextStationId, keigoStationRange } from '../../../features/keigo/engine/keigoStationFlow';
 import { TEA_STREET_STATIONS } from '../../../features/world/engine/teaStreetLayout';
 import { playKeigoVoice, stopKeigoVoice } from '../../../features/keigo/audio/keigoVoicePlayer';
-
-function resolveName(text: string, playerName: string): string {
-  return text.replace(/\{name\}/g, playerName);
-}
+import KeigoActionBadge from './KeigoActionBadge';
+import KeigoContextPill from './KeigoContextPill';
+import KeigoFormulaCard from './KeigoFormulaCard';
+import KeigoNoticeBoard from './KeigoNoticeBoard';
 
 function standardAnnouncement(): string[] {
   const act = getKeigoAct(5);
@@ -31,6 +32,8 @@ function standardAnnouncement(): string[] {
 /**
  * 茶街敬語浮層：比照沖繩中央磨砂浮層，整塊面板居中、台詞與選項一律置中，
  * 沒有 NPC 圖片欄；關閉鈕固定在右上角，標題欄留出空間，長標題折行也不會壓到 ✕。
+ * 每題依序給「對象與立場標籤 → NPC 台詞 → 選項」，答對後補上句型公式卡；
+ * 端菓子、接茶碗、蓋印貼公告等關鍵動作在浮層頂部演一次徽章動畫。
  */
 export default function KeigoDialogueOverlay({
   state,
@@ -39,6 +42,7 @@ export default function KeigoDialogueOverlay({
   onAnswer,
   onAdvance,
   onFinishStation,
+  onClaimCertificate,
   onClose,
 }: {
   state: KeigoDialogueState;
@@ -48,6 +52,8 @@ export default function KeigoDialogueOverlay({
   onAdvance: () => void;
   /** 本站見習跑完：收掉浮層、更新見習進度並提示下一站。 */
   onFinishStation: () => void;
+  /** 完結公告：領取見習證書並返回主島；沒傳就只關掉浮層。 */
+  onClaimCertificate?: () => void;
   onClose: () => void;
 }) {
   const act = getKeigoAct(state.actId);
@@ -66,6 +72,9 @@ export default function KeigoDialogueOverlay({
   const localeText = (zh: string | undefined, en: string | undefined) => (english ? en ?? '' : zh ?? '');
   const announcement = useMemo(standardAnnouncement, []);
   const title = english ? act.titleEn : act.titleZh;
+  const coaching = keigoCoaching(question.id);
+  const actionCue = keigoActionCue(question.id, state.outcome);
+  const claimCertificate = onClaimCertificate ?? onClose;
 
   useEffect(() => {
     if (state.phase === 'asking' && question.npcVoice) playKeigoVoice(question.npcVoice);
@@ -109,8 +118,8 @@ export default function KeigoDialogueOverlay({
     >
       <span className="keigo-frost-option-index">{index + 1}</span>
       <span className="keigo-frost-option-text">
-        <span lang="ja">{resolveName(option.labelJa, playerName)}</span>
-        <small>{resolveName(localeText(option.labelZh, option.labelEn), playerName)}</small>
+        <span lang="ja">{resolveKeigoName(option.labelJa, playerName)}</span>
+        <small>{resolveKeigoName(localeText(option.labelZh, option.labelEn), playerName)}</small>
       </span>
     </button>;
   };
@@ -124,23 +133,21 @@ export default function KeigoDialogueOverlay({
         <p className="keigo-frost-role">{english ? `Question ${overallQuestion} / ${progress.total}` : KEIGO_UI.questionProgress(overallQuestion, progress.total)}</p>
       </header>
 
+      {actionCue && <KeigoActionBadge key={`${question.id}-${state.outcome}`} cue={actionCue} english={english} />}
+
       {state.phase === 'finished'
         ? <div className="keigo-frost-body">
-          <div className="keigo-stamp-card">
-            <p className="keigo-stamp-eyebrow">{english ? 'NOTICE STAMPED ON THE BOARD' : KEIGO_UI.stampedNotice}</p>
-            {announcement.map((line, index) => <p key={`announce-${index}`} lang="ja" className="keigo-announce-line">{line}</p>)}
-            <span className="keigo-stamp-seal" aria-hidden="true">{KEIGO_UI.sealGlyph}</span>
-          </div>
-          <p className="keigo-frost-name">{english ? 'Friend' : KEIGO_UI.friendName}</p>
-          <p lang="ja" className="keigo-frost-line">{KEIGO_FRIEND_ENDING.lineJa}</p>
-          <p className="keigo-frost-trans">{english ? KEIGO_FRIEND_ENDING.lineEn : KEIGO_FRIEND_ENDING.lineZh}</p>
-          <button type="button" className="keigo-frost-primary" onClick={onClose}>
-            <GameIcon name="sparkle" size={14} /> {english ? 'Back to the tea street' : KEIGO_UI.backToStreet}
-          </button>
+          <KeigoNoticeBoard
+            lines={announcement}
+            english={english}
+            onReplayVoice={replayVoice}
+            onClaimCertificate={claimCertificate}
+          />
         </div>
         : <div className="keigo-frost-body">
-          {question.npcLineJa && <p className="keigo-frost-line" lang="ja">{resolveName(question.npcLineJa, playerName)}</p>}
-          {(question.npcLineZh || question.npcLineEn) && <p className="keigo-frost-trans">{resolveName(localeText(question.npcLineZh, question.npcLineEn), playerName)}</p>}
+          {coaching && <KeigoContextPill context={coaching.context} english={english} />}
+          {question.npcLineJa && <p className="keigo-frost-line" lang="ja">{resolveKeigoName(question.npcLineJa, playerName)}</p>}
+          {(question.npcLineZh || question.npcLineEn) && <p className="keigo-frost-trans">{resolveKeigoName(localeText(question.npcLineZh, question.npcLineEn), playerName)}</p>}
           {hasReplay && <button type="button" className="keigo-frost-replay" onClick={replayVoice}>
             <GameIcon name="sound" size={13} /> {english ? 'Replay voice' : KEIGO_UI.replayVoice}
           </button>}
@@ -153,14 +160,15 @@ export default function KeigoDialogueOverlay({
           </div>
 
           {state.outcome === 'wrong' && selected && <div className="keigo-frost-feedback is-wrong">
-            <p>{resolveName(localeText(selected.hintZh, selected.hintEn), playerName)}</p>
+            <p>{resolveKeigoName(localeText(selected.hintZh, selected.hintEn), playerName)}</p>
           </div>}
           {state.outcome === 'knowledge' && selected && <div className="keigo-frost-feedback is-knowledge">
-            <p>{resolveName(localeText(selected.knowledgeZh, selected.knowledgeEn), playerName)}</p>
+            <p>{resolveKeigoName(localeText(selected.knowledgeZh, selected.knowledgeEn), playerName)}</p>
           </div>}
           {state.phase === 'answered' && answeredOption && <div className="keigo-frost-feedback is-correct">
             <p>{english ? 'Correct. The story moves on.' : KEIGO_UI.correctAdvance}</p>
             {isBlank && composed && <p className="keigo-frost-composed" lang="ja">{composed}</p>}
+            {coaching && <KeigoFormulaCard formula={coaching.formula} english={english} playerName={playerName} />}
             <button type="button" className="keigo-frost-primary" onClick={onAdvance}>
               <GameIcon name="arrowRight" size={14} /> {english ? 'Continue' : KEIGO_UI.continueLabel}
             </button>

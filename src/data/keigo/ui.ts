@@ -6,7 +6,6 @@
  */
 
 export const KEIGO_UI = {
-  sealGlyph: '印',
   friendName: '朋友',
   npcLabel: 'NPC',
   defaultPlayerName: '旅人',
@@ -23,7 +22,6 @@ export const KEIGO_UI = {
   stationEyebrow: (index: number, total: number) => `金澤敬語見習 · 第 ${index} 站 / 共 ${total} 站`,
   nextStationHint: (name: string) => `請走出店面，前往下一站：${name}`,
   allStationsDone: '五站見習都完成了，請到河岸佈告欄看看公告。',
-  backToStreet: '回到茶街',
   walkHint: '點擊店面進店開始敬語對話 · WASD／方向鍵移動 · Esc 返回',
   insideShop: '店內',
   talkToKeeper: '和店員說話',
@@ -35,4 +33,17 @@ export const KEIGO_UI = {
   progress: (answered: number, total: number) => `進度 ${answered} / ${total}`,
   questionProgress: (current: number, total: number) => `第 ${current} 題 / 共 ${total} 題`,
   enterShopAt: (name: string) => `走進${name}`,
+  /** 情境標籤：每題 NPC 台詞上方點出「對誰說」與「想達成什麼」。 */
+  contextPartnerLabel: '對象',
+  contextGoalLabel: '目標',
+  /** 句型積木卡：例句關鍵敬語詞彙高亮，下面接一行白話公式。 */
+  formulaEyebrow: '敬語核心結構',
+  formulaLabel: '公式',
+  /** 實境動作徽章：端菓子、接茶碗、蓋印貼公告。 */
+  actionEyebrow: '實境動作',
+  /** 完結公告：和紙毛筆告示牌與旅伴結尾。 */
+  sealLines: ['金澤茶屋街', '見習修了'],
+  friendAvatarLabel: '同行朋友頭像',
+  replayFriendVoice: '重聽朋友語音',
+  claimCertificate: '領取見習證書並返回主島',
 };

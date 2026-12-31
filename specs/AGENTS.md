@@ -81,6 +81,7 @@ AGENTS.md — JapeneseIsland（太陽島ポカポカ）開發與架構規範
         • 店內待機機位：尺寸集中在 `SHOP_CAMERA`（`teaStreetShopInteriorSpec.ts`），機位離四面牆與天花板都留 `clearance` 淨距，`shopCameraSafe`／`shopCameraClearances` 供測試守門。店內 OrbitControls 一律關閉（`enabled={visit.stage === 'street'}`），`ShopInteriorStage` 每幀把相機鎖回待機機位，關掉對話框或拖曳都不會把鏡頭推進米色牆體。
         • 玩家可見文案禁用「沙盒／Sandbox」「幕次／Act」：街上標題是「茶屋街實境體驗 / Chaya District Immersion」、進度是「見習進度 X / 5 / Apprentice Progress X / 5」、第四站是「老舖會客席 / Merchant Salon」。
         • 第五站流程：點佈告欄／朋友或 HUD 站點時 `boardCallToken` 讓玩家走到 `TEA_STREET_BOARD_APPROACH`，鏡頭由 `components/world/tea-street/teaStreetBoardCameraRig.ts` 依 `boardFocusBlend`／`boardFocusEase` 平滑對焦，**不壓黑幕、不進室內**，第 9～11 題與朋友結尾（`keigo-friend-end`）直接在戶外播完；走近感應圈只在本站為當前進度時自動開對話，離開外圈才重新武裝。
+        • 學習輔助與完結公告：每題的情境標籤（對誰說／想達成什麼）、白話公式（例句用【】標出關鍵敬語）與實境動作徽章全部集中在 `data/keigo/coaching.ts`，純查詢與切分在 `features/keigo/engine/keigoCoaching.ts`（禁 three／React）；浮層拆成 `KeigoContextPill`／`KeigoFormulaCard`／`KeigoActionBadge`／`KeigoNoticeBoard`（和紙毛筆公告＋朱紅見習修了印＋朋友頭像＋重聽語音），樣式在 `styles/keigoCoaching.css` 與 `styles/keigoBoard.css`。選項文字不得夾帶括號劇透，錯因一律寫進 `hintZh`／`hintEn`。
         • 守門測試：`src/tests/world/teaStreetShopInteriors.test.ts`（四間對應、房間在町家內、四色和服、走動夾制、進店落點、機位）、`teaStreetShopVisit.test.ts`（狀態機、黑幕曲線、收斂、對話鎖）、`teaStreetOutdoorFlow.test.ts`（室外零擺設、匾額貼屋簷、燈箱錯位、箭頭浮動、佈告欄對焦與朋友站位）。
 
 3. Three.js / React Three Fiber 效能與資源安全：

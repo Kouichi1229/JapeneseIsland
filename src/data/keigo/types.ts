@@ -48,6 +48,38 @@ export interface KeigoQuestion {
   options: KeigoOption[];
 }
 
+/** 情境標籤：這一句是對誰說、想達成什麼。 */
+export interface KeigoContextPill {
+  partnerZh: string;
+  partnerEn: string;
+  goalZh: string;
+  goalEn: string;
+}
+
+/** 句型積木：例句以【】標出關鍵敬語詞彙，pattern 是一行白話公式。 */
+export interface KeigoFormula {
+  exampleJa: string;
+  exampleZh: string;
+  exampleEn: string;
+  patternZh: string;
+  patternEn: string;
+}
+
+/** 實境小動作演出徽章（端茶、端菓子、蓋印貼公告）。 */
+export interface KeigoActionCue {
+  emoji: string;
+  labelZh: string;
+  labelEn: string;
+}
+
+/** 每題的學習輔助：情境＋公式＋（選配）動作演出。 */
+export interface KeigoCoaching {
+  questionId: string;
+  context: KeigoContextPill;
+  formula: KeigoFormula;
+  action?: KeigoActionCue;
+}
+
 export interface KeigoAct {
   id: KeigoActId;
   stationId: KeigoStationId;
