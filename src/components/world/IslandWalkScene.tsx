@@ -43,6 +43,9 @@ import {
 } from './islandLayout';
 import { WORLD_FLOAT_LABEL_CLASS } from './WorldFloatLabel';
 import TeaStreetPortal from './scenes/teaStreetPortal';
+import ShirakawaPortal from './scenes/shirakawaPortal';
+import { SHIRAKAWA_ISLAND_PORTAL } from '../../data/shirakawa/portal';
+import { getShirakawaCopy } from '../../data/shirakawa/ui';
 
 /** 單島觀光箱庭：地形放大倍率 */
 const SCALE = 1.5;
@@ -307,6 +310,7 @@ export default function IslandWalkScene({
   onOpenKnowledgeShop,
   onEnterKyotoSlope,
   onEnterTeaStreet,
+  onEnterShirakawa,
   treasureDate = '',
   collectedTreasureIds = [],
   onCollectTreasure,
@@ -341,6 +345,8 @@ export default function IslandWalkScene({
   onEnterKyotoSlope?: () => void;
   /** 金澤敬語島東茶屋街：走進茶屋前傳送點時進入茶屋街實境體驗 */
   onEnterTeaStreet?: () => void;
+  /** 假設與條件島：走進「合掌村へ」站牌光圈時進入冬夜合掌村 */
+  onEnterShirakawa?: () => void;
   treasureDate?: string;
   collectedTreasureIds?: string[];
   onCollectTreasure?: (spot: DailyTreasureSpot) => void;
@@ -384,8 +390,10 @@ export default function IslandWalkScene({
   const knowledgeCamera = useRef(createKnowledgeCameraState());
   const kyotoPortalStatus = useRef(false);
   const teaStreetPortalStatus = useRef(false);
+  const shirakawaPortalStatus = useRef(false);
   const isKyotoPortalIsland = island.id === 'kana-island';
   const isTeaStreetPortalIsland = island.id === 'keigo-island' && Boolean(onEnterTeaStreet);
+  const isShirakawaPortalIsland = island.id === 'condition-island' && Boolean(onEnterShirakawa);
   const isKnowledgeIsland = island.landmarkType === 'knowledge-island';
   const controls = useRef<Controls>(null);
 
@@ -484,6 +492,10 @@ export default function IslandWalkScene({
       const distance = Math.hypot(localX - KANAZAWA_TEA_STREET_PORTAL[0], localZ - KANAZAWA_TEA_STREET_PORTAL[1]);
       if (distance < 2.6) candidates.push({ distance, label: locale === 'en' ? 'Enter the Chaya District' : '進入茶屋街實境體驗', run: onEnterTeaStreet });
     }
+    if (isShirakawaPortalIsland && onEnterShirakawa) {
+      const distance = Math.hypot(localX - SHIRAKAWA_ISLAND_PORTAL.x, localZ - SHIRAKAWA_ISLAND_PORTAL.z);
+      if (distance < 2.6) candidates.push({ distance, label: locale === 'en' ? 'Enter the snowy Gassho Village' : getShirakawaCopy(locale).entryButton, run: onEnterShirakawa });
+    }
     if (shop) {
       const [shopX, shopZ] = islandShopPosition(radius, island);
       const distance = Math.hypot(localX - shopX, localZ - shopZ);
@@ -528,7 +540,7 @@ export default function IslandWalkScene({
     }
     candidates.sort((a, b) => a.distance - b.distance);
     return candidates[0] ?? null;
-  }, [collectTreasure, isKyotoPortalIsland, isTeaStreetPortalIsland, isKnowledgeIsland, island, locale, onEnterKyotoSlope, onEnterTeaStreet, onNpcMessage, onOpenKnowledgeShop, onOpenShop, onVisitSpot, radius, shop, spots, visibleTreasureSpots, walkToSpot]);
+  }, [collectTreasure, isKyotoPortalIsland, isTeaStreetPortalIsland, isShirakawaPortalIsland, isKnowledgeIsland, island, locale, onEnterKyotoSlope, onEnterTeaStreet, onEnterShirakawa, onNpcMessage, onOpenKnowledgeShop, onOpenShop, onVisitSpot, radius, shop, spots, visibleTreasureSpots, walkToSpot]);
 
   const contextLabel = useRef<string | null>(null);
   const reportContextLabel = useCallback((label: string | null) => {
@@ -674,6 +686,12 @@ export default function IslandWalkScene({
       teaStreetPortalStatus.current = nearPortal;
     }
 
+    if (isShirakawaPortalIsland && onEnterShirakawa) {
+      const nearPortal = Math.hypot(localX - SHIRAKAWA_ISLAND_PORTAL.x, localZ - SHIRAKAWA_ISLAND_PORTAL.z) < SHIRAKAWA_ISLAND_PORTAL.triggerRadius;
+      if (nearPortal && !shirakawaPortalStatus.current && !modalOpen) onEnterShirakawa();
+      shirakawaPortalStatus.current = nearPortal;
+    }
+
     if (shop) {
       const [shopX, shopZ] = islandShopPosition(radius, island);
       const nearShop = Math.hypot(localX - shopX, localZ - shopZ) < 1.35;
@@ -789,6 +807,7 @@ export default function IslandWalkScene({
         <OnsenSteamDrift position={[BEPPU_KINRIN_LAKE.x + 1.25, 0.74, BEPPU_KINRIN_LAKE.z - 0.75]} scale={0.95} />
       </>}
       {isTeaStreetPortalIsland && onEnterTeaStreet && <TeaStreetPortal modalOpen={modalOpen} onEnter={onEnterTeaStreet} english={locale === 'en'} />}
+      {isShirakawaPortalIsland && onEnterShirakawa && <ShirakawaPortal modalOpen={modalOpen} onEnter={onEnterShirakawa} />}
       {island.id === 'reason-island' && <TojinboSeaSpray position={[FUKUI_TOJINBO_POSITION[0], 0.9, FUKUI_TOJINBO_POSITION[1]]} />}
       {island.id === 'conjecture-island' && <OdaibaBayBreeze position={[ODAIBA_BAY.x + 0.4, 0.78, ODAIBA_BAY.z + 2.1]} />}
     </group>

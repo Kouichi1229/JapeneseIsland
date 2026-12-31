@@ -3,19 +3,30 @@
 import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
 import type * as THREE from 'three';
+import type { ShirakawaNpc } from '../../../data/shirakawa/npcs';
 import {
   SHIRAKAWA_INTERIOR_CAMERA,
   SHIRAKAWA_INTERIOR_SEATS,
   SHIRAKAWA_IRORI,
   SHIRAKAWA_ROOM,
 } from '../../../features/shirakawa/engine/shirakawaInterior';
+import { shirakawaNpcsForSpace } from '../../../features/shirakawa/engine/shirakawaNpcPlacement';
 import { SHIRAKAWA_MATS as M } from './shirakawaPalette';
+import ShirakawaInteriorExit from './ShirakawaInteriorExit';
+import ShirakawaNpcActor from './npcs/ShirakawaNpcActor';
 
 const HALF_W = SHIRAKAWA_ROOM.width / 2;
 const HALF_D = SHIRAKAWA_ROOM.depth / 2;
+const HOSTESS = shirakawaNpcsForSpace('interior')[0] ?? null;
 
 /** 和田家室內圍爐裏座敷：固定安全機位、下沉式炭火與懸吊鐵鍋。 */
-export default function ShirakawaInterior() {
+export default function ShirakawaInterior({
+  onTalkNpc,
+  onExitInterior,
+}: {
+  onTalkNpc?: (npc: ShirakawaNpc) => void;
+  onExitInterior?: () => void;
+}) {
   const camera = useThree((state) => state.camera);
 
   useEffect(() => {
@@ -98,5 +109,9 @@ export default function ShirakawaInterior() {
     <mesh position={[HALF_W - 0.5, 0.9, -1.4]} material={M.woodDark} castShadow>
       <boxGeometry args={[0.5, 1.8, 2.2]} />
     </mesh>
+    {/* 女將站在圍爐裏旁榻榻米側，端著木托盤與熱茶 */}
+    {HOSTESS && <ShirakawaNpcActor npc={HOSTESS} onTalk={onTalkNpc} />}
+    {/* 門口出口光圈與金色 ▼：踩入或點擊都能走出和田家 */}
+    <ShirakawaInteriorExit onExit={onExitInterior} />
   </group>;
 }

@@ -16,6 +16,8 @@ export default function ShirakawaEntrance() {
       <span className="shirakawa-entry-window" />
       <span className="shirakawa-entry-snow" />
       <span className="shirakawa-entry-lamp" />
+      <span className="shirakawa-entry-sign" lang="ja">合掌村へ</span>
+      <span className="shirakawa-entry-ring" />
     </div>
     <div className="shirakawa-entry-body">
       <p className="shirakawa-eyebrow"><GameIcon name="snow" size={13} /> {copy.entryEyebrow}</p>

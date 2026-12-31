@@ -62,6 +62,23 @@ describe('白川鄉實境體驗檔案規模與分層', () => {
     assert.deepEqual(offenders, []);
   });
 
+  it('站牌、NPC 群與室內出口都掛進 3D 場景', () => {
+    const walk = readFileSync(join(ROOT, 'src/components/world/IslandWalkScene.tsx'), 'utf8');
+    assert.match(walk, /ShirakawaPortal/);
+    assert.match(walk, /onEnterShirakawa/);
+    const scene = readFileSync(join(ROOT, 'src/components/islands/shirakawa/ShirakawaScene.tsx'), 'utf8');
+    assert.match(scene, /ShirakawaNpcField/);
+    assert.match(scene, /onTalkNpc/);
+    const interior = readFileSync(join(ROOT, 'src/components/islands/shirakawa/ShirakawaInterior.tsx'), 'utf8');
+    assert.match(interior, /ShirakawaInteriorExit/);
+    assert.match(interior, /ShirakawaNpcActor/);
+    const hud = readFileSync(join(ROOT, 'src/components/islands/shirakawa/ShirakawaHud.tsx'), 'utf8');
+    assert.match(hud, /shirakawa-exit-button/);
+    assert.match(hud, /ShirakawaMenu/);
+    const menu = readFileSync(join(ROOT, 'src/components/islands/shirakawa/ShirakawaMenu.tsx'), 'utf8');
+    assert.match(menu, /menuConfirmHint/);
+  });
+
   it('入口檔與條件島入口卡都已掛上', () => {
     assert.ok(existsSync(join(ROOT, 'src/app/shirakawa/page.tsx')));
     const islandPage = readFileSync(join(ROOT, 'src/app/island/[islandId]/page.tsx'), 'utf8');

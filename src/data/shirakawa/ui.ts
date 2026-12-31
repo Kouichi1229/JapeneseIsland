@@ -44,6 +44,26 @@ export interface ShirakawaCopy {
   pavilionToast: string;
   binocularToast: string;
   interactionHint: string;
+  npcHint: string;
+  npcStationProgress: string;
+  npcTargetBadge: string;
+  npcDialogEyebrow: string;
+  npcDialogHint: string;
+  npcDialogGreet: string;
+  npcDialogClose: string;
+  npcGreeted: string;
+  npcFinalGreeted: string;
+  npcNotCurrent: string;
+  npcFreeTalk: string;
+  interiorExitHint: string;
+  menuLabel: string;
+  menuTitle: string;
+  menuBackToIsland: string;
+  menuBackToMap: string;
+  menuConfirmHint: string;
+  menuConfirmYes: string;
+  menuConfirmNo: string;
+  portalHint: string;
   entryEyebrow: string;
   entryTitle: string;
   entryBody: string;
@@ -72,7 +92,7 @@ export const SHIRAKAWA_COPY: { zh: ShirakawaCopy; en: ShirakawaCopy } = {
     busSkip: '直接抵達',
     close: '關閉',
     enterInterior: '進入和田家',
-    exitInterior: '回到雪道',
+    exitInterior: '走出和田家',
     interiorTitle: '和田家・圍爐裏座敷',
     interiorHint: '下沉式方形圍爐裏燃著橘紅炭火，鐵鍋掛在自在鉤上，榻榻米坐墊圍成一圈。',
     illuminationOn: '全村點燈',
@@ -85,6 +105,26 @@ export const SHIRAKAWA_COPY: { zh: ShirakawaCopy; en: ShirakawaCopy } = {
     pavilionToast: '木造小亭空著，據說村長之後會在這裡擺挑戰攤位。',
     binocularToast: '投入硬幣，望遠鏡裡的山谷聚落與莊川一覽無遺。',
     interactionHint: '點擊發光提示即可互動',
+    npcHint: '點擊 NPC 或金色箭頭即可寒暄',
+    npcStationProgress: '主線 {current} / {total}',
+    npcTargetBadge: '目前目標',
+    npcDialogEyebrow: '寒暄問候',
+    npcDialogHint: '先和對方打聲招呼，完整的假設句型對話準備中。',
+    npcDialogGreet: '寒暄確認',
+    npcDialogClose: '先不打擾',
+    npcGreeted: '與 {name} 寒暄完成，下一站：{next}',
+    npcFinalGreeted: '與 {name} 寒暄完成，六站主線全部走完！',
+    npcNotCurrent: '目前主線目標是 {name}，先去找他吧。',
+    npcFreeTalk: '這位不是主線站點，可以自由打招呼。',
+    interiorExitHint: '踩進門口光圈或點擊金色箭頭，也能走出和田家。',
+    menuLabel: '≡ 選單',
+    menuTitle: '雪夜合掌村選單',
+    menuBackToIsland: '返回假設島',
+    menuBackToMap: '返回群島地圖',
+    menuConfirmHint: '離開雪夜合掌村，回到白川鄉假設島？',
+    menuConfirmYes: '確定離開',
+    menuConfirmNo: '繼續探索',
+    portalHint: '走進光圈或點擊站牌，就能進入冬夜合掌村。',
     entryEyebrow: '岐阜縣・白川鄉 荻町',
     entryTitle: '合掌村實境體驗',
     entryBody: '穿過雪夜巴士站的木造候車亭，走進四大雪夜分區：城跡展望台、和田家圍爐裏、八幡神社三小屋與相逢橋河岸。',
@@ -128,7 +168,7 @@ export const SHIRAKAWA_COPY: { zh: ShirakawaCopy; en: ShirakawaCopy } = {
     busSkip: 'Skip to arrival',
     close: 'Close',
     enterInterior: 'Enter the Wada House',
-    exitInterior: 'Back to the snow lane',
+    exitInterior: 'Leave the Wada House',
     interiorTitle: 'Wada House · Irori Room',
     interiorHint: 'A sunken square irori glows with orange coals, an iron pot hangs from the adjustable hook, and tatami cushions ring the hearth.',
     illuminationOn: 'Illuminate the village',
@@ -141,6 +181,26 @@ export const SHIRAKAWA_COPY: { zh: ShirakawaCopy; en: ShirakawaCopy } = {
     pavilionToast: 'The timber pavilion stands empty; the village chief will set up a challenge stall here soon.',
     binocularToast: 'You drop in a coin and the whole valley village and the Shokawa river fill the lenses.',
     interactionHint: 'Tap a glowing marker to interact',
+    npcHint: 'Tap an NPC or the golden arrow to say hello',
+    npcStationProgress: 'Main route {current} / {total}',
+    npcTargetBadge: 'Current stop',
+    npcDialogEyebrow: 'A winter greeting',
+    npcDialogHint: 'Say hello first. The full hypothetical-expression conversation is on its way.',
+    npcDialogGreet: 'Greet and continue',
+    npcDialogClose: 'Not now',
+    npcGreeted: 'You greeted {name}. Next stop: {next}',
+    npcFinalGreeted: 'You greeted {name}. All six stops on the main route are complete!',
+    npcNotCurrent: 'The current stop is {name}. Go and greet them first.',
+    npcFreeTalk: 'This villager is not on the main route, but you can still say hello.',
+    interiorExitHint: 'Step into the doorway ring or tap the golden arrow to leave the Wada House.',
+    menuLabel: '≡ Menu',
+    menuTitle: 'Snowy Gassho Village menu',
+    menuBackToIsland: 'Back to the Shirakawa island',
+    menuBackToMap: 'Back to archipelago map',
+    menuConfirmHint: 'Leave the snowy village and return to the Shirakawa island?',
+    menuConfirmYes: 'Leave',
+    menuConfirmNo: 'Keep exploring',
+    portalHint: 'Step into the ring or tap the signpost to enter the snowy village.',
     entryEyebrow: 'GIFU · SHIRAKAWA-GO OGIMACHI',
     entryTitle: 'Shirakawa-go Winter Immersion',
     entryBody: 'Walk past the timber bus shelter into four snowy districts: the castle-ruins observatory, the Wada House irori, the Hachiman shrine and three houses, and the riverside Deai Bridge.',

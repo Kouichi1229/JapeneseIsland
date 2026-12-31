@@ -800,6 +800,13 @@ export default function Home() {
     setTeaStreetOpen(true);
   }, []);
 
+  /** 假設與條件島的「合掌村へ」站牌：直接進入冬夜合掌村實境體驗。 */
+  const enterShirakawa = useCallback(() => {
+    playPortalWarp();
+    setWalkContextLabel(null);
+    router.push('/shirakawa');
+  }, [router]);
+
   const exitTeaStreet = useCallback(() => {
     playPortalWarp();
     setTeaStreetOpen(false);
@@ -1231,6 +1238,7 @@ export default function Home() {
           onOpenKnowledgeShop={() => setKnowledgeShopOpen(true)}
           onEnterKyotoSlope={enterKyotoSandbox}
           onEnterTeaStreet={enterTeaStreet}
+          onEnterShirakawa={enterShirakawa}
           treasureDate={treasureDate}
           collectedTreasureIds={collectedTreasureIds}
           onCollectTreasure={handleCollectTreasure}
