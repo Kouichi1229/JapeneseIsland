@@ -63,6 +63,12 @@ export const GASSHO_HOUSE = {
   wallHeight: 7 - 3 * Math.tan((60 * Math.PI) / 180),
 } as const;
 
+/**
+ * 相逢橋橋面高度：木橋面板頂 0.62m、覆雪面 0.70m（與 `SuspensionBridge` 幾何同源），
+ * 站在橋上的 NPC 腳底必須抬到這個高度，否則會陷進橋板裡。
+ */
+export const SHIRAKAWA_BRIDGE_DECK_Y = 0.7;
+
 /** 三小屋：三棟同尺寸合掌屋斜向一字排開，棟與棟之間留 2m。 */
 export const THREE_HOUSES = {
   count: 3,

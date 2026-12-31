@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { SHIRAKAWA_INITIAL_ZONE, SHIRAKAWA_ZONES } from '../../../data/shirakawa/zones';
 import type { ShirakawaZoneId } from '../../../data/shirakawa/zones';
+import { SHIRAKAWA_NPC_BY_ID, SHIRAKAWA_NPC_STATION_COUNT, type ShirakawaNpc } from '../../../data/shirakawa/npcs';
 import { shirakawaBusStop } from '../../../data/shirakawa/busRoute';
 import type { ShirakawaInteraction } from '../../../data/shirakawa/interactions';
 import { getShirakawaCopy } from '../../../data/shirakawa/ui';
@@ -14,10 +15,16 @@ import {
   type ShirakawaBusRideState,
 } from '../../../features/shirakawa/engine/shirakawaBusRide';
 import { SHIRAKAWA_ILLUMINATION_TOTAL_SECONDS } from '../../../features/shirakawa/engine/shirakawaIllumination';
+import {
+  shirakawaNpcForStation,
+  shirakawaNpcStationTarget,
+  shirakawaNextStationNpc,
+} from '../../../features/shirakawa/engine/shirakawaNpcPlacement';
 import type { ShirakawaCameraView } from '../../../features/shirakawa/engine/shirakawaSceneMaps';
 import { useI18n } from '../../../i18n/LocaleProvider';
 import ShirakawaBusOverlay from './ShirakawaBusOverlay';
 import ShirakawaHud from './ShirakawaHud';
+import ShirakawaNpcDialog from './ShirakawaNpcDialog';
 import ShirakawaScene from './ShirakawaScene';
 
 /** 白川鄉・合掌村實境體驗：四大雪夜分區、接駁巴士轉場與和田家圍爐裏。 */
@@ -33,6 +40,8 @@ export default function ShirakawaIslandPage() {
   const [illuminationElapsed, setIlluminationElapsed] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const [fadeNonce, setFadeNonce] = useState(0);
+  const [station, setStation] = useState(1);
+  const [talkNpcId, setTalkNpcId] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -132,6 +141,34 @@ export default function ShirakawaIslandPage() {
     }
   };
 
+  const english = locale === 'en';
+  const talkNpc = talkNpcId ? SHIRAKAWA_NPC_BY_ID.get(talkNpcId) ?? null : null;
+  const targetNpc = interior ? null : shirakawaNpcStationTarget(zoneId, station);
+  const currentNpc = shirakawaNpcForStation(station);
+
+  const talkTo = (npc: ShirakawaNpc) => setTalkNpcId(npc.id);
+
+  /** 寒暄確認：只有當前主線站點會推進進度，其餘 NPC 只回覆自由招呼。 */
+  const confirmTalk = () => {
+    if (!talkNpc) return;
+    const name = english ? talkNpc.nameEn : talkNpc.nameZh;
+    if (talkNpc.station === null) {
+      showToast(copy.npcFreeTalk);
+    } else if (talkNpc.station === station) {
+      const next = shirakawaNextStationNpc(station);
+      if (next) {
+        setStation(next.station ?? station);
+        showToast(copy.npcGreeted.replace('{name}', name).replace('{next}', english ? next.nameEn : next.nameZh));
+      } else {
+        showToast(copy.npcFinalGreeted.replace('{name}', name));
+      }
+    } else {
+      const currentName = currentNpc ? (english ? currentNpc.nameEn : currentNpc.nameZh) : '';
+      showToast(copy.npcNotCurrent.replace('{name}', currentName));
+    }
+    setTalkNpcId(null);
+  };
+
   const busPaused = busOpen || ride.phase !== 'idle';
 
   return <main className={`shirakawa-page${interior ? ' is-interior' : ''}`} data-locale={locale}>
@@ -143,8 +180,11 @@ export default function ShirakawaIslandPage() {
         illuminated={isIlluminated}
         illuminationElapsed={illuminationElapsed}
         paused={busPaused}
+        targetNpcId={targetNpc?.id ?? null}
         onSelectBus={() => setBusOpen(true)}
         onInteract={handleInteract}
+        onTalkNpc={talkTo}
+        onExitInterior={() => { setTalkNpcId(null); setInterior(false); }}
       />
     </section>
 
@@ -154,11 +194,22 @@ export default function ShirakawaIslandPage() {
       view={view}
       interior={interior}
       illuminated={isIlluminated}
+      station={station}
+      stationTotal={SHIRAKAWA_NPC_STATION_COUNT}
       onOpenBus={() => setBusOpen(true)}
       onToggleView={() => setView((current) => (current === 'alt' ? 'default' : 'alt'))}
       onToggleIllumination={() => setIsIlluminated((current) => !current)}
-      onExitInterior={() => setInterior(false)}
+      onExitInterior={() => { setTalkNpcId(null); setInterior(false); }}
     />
+
+    {talkNpc && <ShirakawaNpcDialog
+      npc={talkNpc}
+      copy={copy}
+      english={english}
+      isCurrent={talkNpc.station !== null && talkNpc.station === station}
+      onClose={() => setTalkNpcId(null)}
+      onConfirm={confirmTalk}
+    />}
 
     {toast && <div className="shirakawa-toast" role="status">{toast}</div>}
 

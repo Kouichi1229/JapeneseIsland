@@ -1,12 +1,14 @@
 'use client';
 
 import type { ShirakawaInteraction } from '../../../data/shirakawa/interactions';
+import type { ShirakawaNpc } from '../../../data/shirakawa/npcs';
 import type { ShirakawaZoneId } from '../../../data/shirakawa/zones';
 import { shirakawaZoneCamera, type ShirakawaCameraView } from '../../../features/shirakawa/engine/shirakawaSceneMaps';
 import IslandCanvas from '../../world/shared/IslandCanvas';
 import ShirakawaCameraRig from './ShirakawaCameraRig';
 import ShirakawaHotspots from './ShirakawaHotspots';
 import ShirakawaInterior from './ShirakawaInterior';
+import ShirakawaNpcField from './ShirakawaNpcField';
 import BusObservatoryZone from './zones/BusObservatoryZone';
 import DeaiBridgeZone from './zones/DeaiBridgeZone';
 import ShrineThreeHousesZone from './zones/ShrineThreeHousesZone';
@@ -20,8 +22,11 @@ export default function ShirakawaScene({
   illuminated,
   illuminationElapsed,
   paused = false,
+  targetNpcId,
   onSelectBus,
   onInteract,
+  onTalkNpc,
+  onExitInterior,
 }: {
   zoneId: ShirakawaZoneId;
   view: ShirakawaCameraView;
@@ -29,8 +34,11 @@ export default function ShirakawaScene({
   illuminated: boolean;
   illuminationElapsed: number;
   paused?: boolean;
+  targetNpcId: string | null;
   onSelectBus: () => void;
   onInteract: (interaction: ShirakawaInteraction) => void;
+  onTalkNpc: (npc: ShirakawaNpc) => void;
+  onExitInterior: () => void;
 }) {
   const preset = shirakawaZoneCamera(zoneId, view);
   return <IslandCanvas
@@ -63,7 +71,7 @@ export default function ShirakawaScene({
       <meshStandardMaterial color="#f4f7ff" emissive="#dbe7ff" emissiveIntensity={1.1} roughness={0.6} />
     </mesh>
 
-    {interior ? <ShirakawaInterior /> : <group key={zoneId}>
+    {interior ? <ShirakawaInterior onTalkNpc={onTalkNpc} onExitInterior={onExitInterior} /> : <group key={zoneId}>
       {zoneId === 'bus_observatory' && <BusObservatoryZone onSelectBus={onSelectBus} />}
       {zoneId === 'wada_village' && <WadaVillageZone onSelectBus={onSelectBus} />}
       {zoneId === 'shrine_three_houses' && <ShrineThreeHousesZone onSelectBus={onSelectBus} />}
@@ -72,6 +80,7 @@ export default function ShirakawaScene({
         illuminationElapsed={illuminationElapsed}
         onSelectBus={onSelectBus}
       />}
+      <ShirakawaNpcField zoneId={zoneId} targetNpcId={targetNpcId} onTalk={onTalkNpc} />
       <ShirakawaHotspots zoneId={zoneId} onSelect={onInteract} />
       <ShirakawaCameraRig preset={preset} />
     </group>}

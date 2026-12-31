@@ -24,6 +24,11 @@ import {
   shirakawaZoneProps,
   shirakawaZoneSpawn,
 } from '@/features/shirakawa/engine/shirakawaSceneMaps';
+import {
+  shirakawaNpcAudit,
+  shirakawaNpcOverlapViolations,
+  shirakawaNpcPropViolations,
+} from '@/features/shirakawa/engine/shirakawaNpcPlacement';
 
 describe('白川鄉四大雪夜分區', () => {
   it('四個分區依序為巴士站、和田家、八幡神社與相逢橋', () => {
@@ -118,6 +123,14 @@ describe('碰撞盒排除區紅線', () => {
       }
     }
     assert.deepEqual(offenders, []);
+  });
+
+  it('7 位冬夜 NPC 的站位不與建築、圍爐裏或柵欄穿模', () => {
+    assert.deepEqual(shirakawaNpcPropViolations(), []);
+    assert.deepEqual(shirakawaNpcOverlapViolations(), []);
+    const report = shirakawaNpcAudit();
+    assert.equal(report.ok, true);
+    assert.deepEqual(report.violations, []);
   });
 
   it('資料層每條雪道都位於所屬分區', () => {
