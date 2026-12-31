@@ -61,8 +61,11 @@ export const WORLD_SEA_ZONES = {
   secret: { center: [-96, 0, 0], label: '秘境主島海灣' },
 } as const;
 
-/** 開發測試預告態的主島：標籤與導覽顯示 COMING SOON，仍可點擊預覽。 */
-export const COMING_SOON_ISLAND_IDS: readonly string[] = ['love-island', 'vocab-rpg-island', 'okinawa-island'];
+/**
+ * 尚未正式開放的主島：標籤與導覽顯示 COMING SOON。
+ * 單字冒險島與沖繩旅行島已在 v2.7 正式開放，只剩站長碼解鎖的戀愛心動島維持鎖定。
+ */
+export const COMING_SOON_ISLAND_IDS: readonly string[] = ['love-island'];
 
 /** 未來擴充水域：目前刻意留空，不放置島嶼。 */
 export const WORLD_FUTURE_EXPANSION_SLOTS = {

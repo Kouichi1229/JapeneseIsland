@@ -77,18 +77,8 @@ html[data-theme="night-sea"] .vrpg-nav-btn-icon{color:#FDE68A}
 }
 html[data-theme="night-sea"] .vrpg-seal-badge{border-color:#FB7185;color:#FECDD3;background:rgba(251,113,133,.14);box-shadow:inset 0 0 0 1px rgba(251,113,133,.3)}
 
-/* ---------- 站長預覽徽章 ---------- */
-.vrpg-admin-badge{position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:80;display:flex;gap:8px;align-items:center;background:rgba(224,122,95,.94);color:#FFF8F1;border:none;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(62,54,57,.24);cursor:pointer}
-.vrpg-portal-entry{position:fixed;left:12px;bottom:calc(132px + env(safe-area-inset-bottom));z-index:60;display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:16px;border:1px solid #C3BAAA;background:rgba(224,122,95,.95);color:#FFF8F1;font-weight:800;font-size:13px;box-shadow:0 10px 26px rgba(62,54,57,.26);cursor:pointer;text-decoration:none}
-.vrpg-portal-entry small{font-size:10px;font-weight:600;opacity:.9}
-
-/* ---------- 鎖島畫面 ---------- */
+/* ---------- 載入畫面（動態載入時的置中殼層）---------- */
 .vrpg-lock{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 18px}
-.vrpg-lock-card{max-width:420px;width:100%;padding:26px 22px;text-align:center;display:flex;flex-direction:column;gap:12px}
-.vrpg-lock-card h1{font-size:20px;margin:0}
-.vrpg-lock-card input{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--vrpg-border);background:var(--vrpg-paper);color:var(--vrpg-ink);padding:11px 12px;font-size:14px}
-.vrpg-lock-error{color:#B91C1C;font-size:12px;margin:0}
-html[data-theme="night-sea"] .vrpg-lock-error{color:#FCA5A5}
 
 /* ---------- 章節地圖 ---------- */
 .vrpg-map{padding:16px 16px calc(22px + env(safe-area-inset-bottom));max-width:1024px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
@@ -383,9 +373,7 @@ html[data-theme="night-sea"] .vrpg-clue-badge{border-color:#A3862F;background:li
 
 /* ---------- 戰鬥中隱藏全站導覽與浮動入口，讓 100dvh 舞台真正貼齊視窗 ---------- */
 body.vrpg-battle-mode .site-nav,
-body.vrpg-battle-mode .site-footer,
-body.vrpg-battle-mode .vrpg-portal-entry,
-body.vrpg-battle-mode .vrpg-admin-badge{display:none!important}
+body.vrpg-battle-mode .site-footer{display:none!important}
 body.vrpg-battle-mode{overscroll-behavior-y:none}
 
 /* ---------- 平板／電腦：維持同一寬幅舞台，只放大字級與留白 ---------- */

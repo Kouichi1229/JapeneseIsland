@@ -14,7 +14,7 @@ export const VOCAB_RPG_ISLAND = {
   position: WORLD_ISLAND_POSITIONS['vocab-rpg-island'],
   themeColor: '#E07A5F',
   landmarkName: 'Torii Stone Arena',
-  /** 站長預覽頁的 <head> 文案（放在 .ts 供 app/vocab-rpg/layout.tsx 取用）。 */
+  /** 島嶼頁的 <head> 文案（放在 .ts 供 app/vocab-rpg/layout.tsx 取用）。 */
   meta: {
     title: '單字冒險島｜言靈淨化試煉',
     description: '以 N5 單字挑戰和風妖怪的 RPG 試煉島：選字義、選讀音、例句填空與首領逆向選字戰。',

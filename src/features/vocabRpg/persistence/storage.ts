@@ -5,7 +5,7 @@
  * 不拋出例外，也不碰任何既有存檔鍵。
  */
 import { VOCAB_RPG_STORAGE_KEY } from '../../../data/vocabRpg/constants';
-import { getVocabRpgStorage, type VocabRpgStorageLike } from './adminLock';
+import { getVocabRpgStorage, type VocabRpgStorageLike } from './storageAccess';
 import { createDefaultSave, progressMigration } from './progressMigration';
 import type { VocabRpgSaveData } from '../types';
 

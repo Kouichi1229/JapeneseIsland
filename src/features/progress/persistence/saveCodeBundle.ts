@@ -13,7 +13,7 @@ import {
   splitVocabRpgState,
   writeVocabRpgState,
 } from '../../vocabRpg/persistence/saveCodeAdapter';
-import type { VocabRpgStorageLike } from '../../vocabRpg/persistence/adminLock';
+import type { VocabRpgStorageLike } from '../../vocabRpg/persistence/storageAccess';
 import type { VocabRpgSaveData } from '../../vocabRpg/types';
 import { attachCultureState, splitCultureState, writeCultureState } from '../../culture/adapters/saveCodeAdapter';
 import type { CultureStorageLike } from '../../culture/persistence/cultureStorage';

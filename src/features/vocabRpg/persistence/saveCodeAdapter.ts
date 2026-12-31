@@ -6,7 +6,7 @@
  * 舊存檔碼沒有 `vocabRpg` 欄位時回傳 `null`，代表維持本機既有資料不覆蓋。
  */
 
-import { getVocabRpgStorage, type VocabRpgStorageLike } from './adminLock';
+import { getVocabRpgStorage, type VocabRpgStorageLike } from './storageAccess';
 import { progressMigration } from './progressMigration';
 import { readVocabRpgSave, writeVocabRpgSave } from './storage';
 import type { VocabRpgSaveData } from '../types';

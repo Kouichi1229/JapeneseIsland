@@ -7,11 +7,6 @@
 
 /** 獨立存檔鍵：不得與既有 jli-progress 等 key 混用。 */
 export const VOCAB_RPG_STORAGE_KEY = 'jli_vocab_rpg_v1';
-/** 站長預覽鎖：僅此鍵為 "true" 時才渲染島嶼。 */
-export const VOCAB_RPG_ADMIN_KEY = 'jli_vocab_rpg_admin_unlocked';
-export const VOCAB_RPG_PREVIEW_PARAM = 'rpg_preview';
-export const VOCAB_RPG_PREVIEW_CODE = 'KOUICHI2026';
-export const VOCAB_RPG_ADMIN_SAVE_CODE = 'JLI-ADMIN-RPG';
 
 export const SAVE_VERSION = 1;
 

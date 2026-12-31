@@ -10,7 +10,6 @@ import SiteNav from '../components/layout/SiteNav';
 import SiteFooter from '../components/layout/SiteFooter';
 import LandscapeGate from '../components/ui/LandscapeGate';
 import ChunkLoadReloadGuard from '../components/layout/ChunkLoadReloadGuard';
-import VocabRpgPortalEntry from '../components/vocabRpg/VocabRpgPortalEntry';
 import { BgmProvider } from '../components/audio/BgmManager';
 import { LocaleProvider, LocaleHead, LegacyUiTranslator } from '../i18n';
 
@@ -106,8 +105,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <BgmProvider>
             <LandscapeGate />
             <SiteNav />
-            {/* 站長專屬預覽鎖：未解鎖時此元件回傳 null，全站看不到單字冒險島。 */}
-            <VocabRpgPortalEntry />
             {children}
             <SiteFooter />
           </BgmProvider>
