@@ -1,15 +1,14 @@
 'use client';
 
 /**
- * 假設與條件島雪地上的「合掌村へ」木造站牌與發光傳送光圈。
+ * 假設與條件島登島廣場正前方的「合掌村實境體驗」和風冠木門。
  *
- * 復古白底綠框直式木牌（直書 `合掌村へ`、副標 SHIRAKAWA-GO）＋頂部深藍底金字
- * 橫牌（合掌村實境體驗）；站牌貼齊地面、不懸空斜插。前方光圈上方有上下浮動的
- * 金色 ▼，走進光圈或點擊站牌／箭頭都會進入冬夜合掌村。
+ * 深焦茶木造門柱、覆雪橫樑、門楣深藍底金字橫匾與一盞琥珀色和紙燈籠；
+ * 地面鋪雙環暖金光圈，光圈中央有上下浮動的立體金色 ▼。
+ * 走進光圈、點門框或點箭頭都會進入冬夜合掌村（分區 A：北端巴士總站）。
  */
-import { useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { SHIRAKAWA_ISLAND_PORTAL } from '../../../data/shirakawa/portal';
 import { getShirakawaCopy } from '../../../data/shirakawa/ui';
@@ -17,10 +16,38 @@ import { shirakawaPortalArrowOffset } from '../../../features/shirakawa/engine/s
 import { useI18n } from '../../../i18n';
 import { playPortalWarp } from '../../../utils/soundEffects';
 import { ISLAND_SURFACE_Y } from '../islandLayout';
-import { WORLD_FLOAT_LABEL_CLASS } from '../WorldFloatLabel';
-import { GlowOrb } from './worldDecor';
 
 const P = SHIRAKAWA_ISLAND_PORTAL;
+const POST_WOOD = '#3E2A1B';
+const BEAM_WOOD = '#4A3121';
+
+/** 深藍底金字橫匾的貼圖：門楣前後兩面共用一張。 */
+function usePlaqueTexture(label: string): THREE.CanvasTexture {
+  const texture = useMemo(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 232;
+    const context = canvas.getContext('2d');
+    if (context) {
+      context.fillStyle = P.plaqueBackground;
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.strokeStyle = P.plaqueForeground;
+      context.lineWidth = 9;
+      context.strokeRect(11, 11, canvas.width - 22, canvas.height - 22);
+      context.fillStyle = P.plaqueForeground;
+      context.font = 'bold 126px "Klee One", "Noto Serif JP", "Zen Maru Gothic", serif';
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillText(label, canvas.width / 2, canvas.height / 2 + 6, canvas.width - 96);
+    }
+    const created = new THREE.CanvasTexture(canvas);
+    created.colorSpace = THREE.SRGBColorSpace;
+    created.anisotropy = 4;
+    return created;
+  }, [label]);
+  useEffect(() => () => texture.dispose(), [texture]);
+  return texture;
+}
 
 export default function ShirakawaPortal({ modalOpen, onEnter }: {
   modalOpen: boolean;
@@ -28,72 +55,121 @@ export default function ShirakawaPortal({ modalOpen, onEnter }: {
 }) {
   const { locale } = useI18n();
   const copy = getShirakawaCopy(locale);
+  const plaque = usePlaqueTexture(copy.entryTitle);
   const arrow = useRef<THREE.Group>(null);
   const halo = useRef<THREE.Mesh>(null);
+  const rings = useRef<THREE.Group>(null);
 
   useFrame(({ clock }) => {
-    if (arrow.current) arrow.current.position.y = P.arrowBaseY + shirakawaPortalArrowOffset(clock.elapsedTime);
-    if (halo.current) {
-      const pulse = 1 + Math.sin(clock.elapsedTime * 1.8) * 0.05;
-      halo.current.scale.setScalar(pulse);
-    }
+    const elapsed = clock.elapsedTime;
+    if (arrow.current) arrow.current.position.y = P.arrowBaseY + shirakawaPortalArrowOffset(elapsed);
+    if (halo.current) halo.current.scale.setScalar(1 + Math.sin(elapsed * 1.6) * 0.045);
+    if (rings.current) rings.current.rotation.y = Math.sin(elapsed * 0.5) * 0.06;
   });
 
-  const enter = () => { playPortalWarp(); onEnter(); };
+  const enter = () => {
+    if (modalOpen) return;
+    playPortalWarp();
+    onEnter();
+  };
+  const lintelBottomY = P.lintelY - P.lintelHeight / 2;
+  const lanternTopY = P.lanternY + P.lanternHeight / 2;
+  const cordHeight = Math.max(0.1, lintelBottomY - lanternTopY);
+  const cordCenterY = (lintelBottomY + lanternTopY) / 2;
   const tap = (event: { stopPropagation: () => void }) => { event.stopPropagation(); enter(); };
   const hover = () => { document.body.style.cursor = 'pointer'; };
   const leave = () => { document.body.style.cursor = 'auto'; };
 
   return <group position={[P.x, ISLAND_SURFACE_Y, P.z]} rotation={[0, P.facing, 0]}>
-    {/* 發光光圈：站牌前方，玩家踩進來就傳送 */}
-    <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} onClick={tap} onPointerOver={hover} onPointerOut={leave}>
-      <ringGeometry args={[P.ringInner, P.ringOuter, 40]} />
-      <meshBasicMaterial color="#ffd9a0" transparent opacity={0.62} depthWrite={false} toneMapped={false} />
+    {/* 地面雙環暖金光圈與柔和底光 */}
+    <group ref={rings}>
+      {P.rings.map((ring, index) => (
+        <mesh
+          key={`portal-ring-${index}`}
+          position={[0, 0.02 + index * 0.002, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          onClick={tap}
+          onPointerOver={hover}
+          onPointerOut={leave}
+        >
+          <ringGeometry args={[ring.inner, ring.outer, 48]} />
+          <meshBasicMaterial color={P.color} transparent opacity={index === 0 ? 0.74 : 0.5} depthWrite={false} toneMapped={false} />
+        </mesh>
+      ))}
+    </group>
+    <mesh ref={halo} position={[0, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <circleGeometry args={[P.haloRadius, 40]} />
+      <meshBasicMaterial color="#ffc46b" transparent opacity={0.12} depthWrite={false} toneMapped={false} />
     </mesh>
-    <mesh ref={halo} position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-      <circleGeometry args={[P.triggerRadius, 36]} />
-      <meshBasicMaterial color="#ffc46b" transparent opacity={0.14} depthWrite={false} toneMapped={false} />
-    </mesh>
-    <GlowOrb position={[0, 0.55, 0]} color="#ffc46b" size={0.34} />
 
-    {/* 站牌：兩根木柱貼地，白底綠框直式牌面夾在中間 */}
-    <group position={[0, 0, -P.signOffset]} onClick={tap} onPointerOver={hover} onPointerOut={leave}>
-      {[-P.postGap, P.postGap].map((dx) => <mesh key={`portal-post-${dx}`} position={[dx, P.postHeight / 2, 0]} castShadow>
-        <cylinderGeometry args={[P.postRadius, P.postRadius * 1.12, P.postHeight, 7]} />
-        <meshStandardMaterial color="#4A3524" roughness={0.94} />
-      </mesh>)}
-      <mesh position={[0, P.boardCenterY, 0]} castShadow>
-        <boxGeometry args={[P.boardWidth, P.boardHeight, 0.07]} />
-        <meshStandardMaterial color="#1F5C3A" roughness={0.9} />
+    {/* 冠木門：兩根深焦茶木柱、覆雪橫樑、門楣橫匾與和紙燈籠 */}
+    <group
+      position={[0, 0, -P.signOffset]}
+      onClick={tap}
+      onPointerOver={hover}
+      onPointerOut={leave}
+    >
+      {[-P.postGap, P.postGap].map((dx) => (
+        <mesh key={`portal-post-${dx}`} position={[dx, P.postHeight / 2, 0]} castShadow receiveShadow>
+          <boxGeometry args={[P.postWidth, P.postHeight, P.postDepth]} />
+          <meshStandardMaterial color={POST_WOOD} roughness={0.92} />
+        </mesh>
+      ))}
+      <mesh position={[0, P.lintelY, 0]} castShadow>
+        <boxGeometry args={[P.lintelWidth, P.lintelHeight, P.lintelDepth]} />
+        <meshStandardMaterial color={BEAM_WOOD} roughness={0.88} />
       </mesh>
-      <mesh position={[0, P.boardCenterY, 0.042]}>
-        <boxGeometry args={[P.boardWidth - 0.09, P.boardHeight - 0.09, 0.02]} />
-        <meshStandardMaterial color="#F6F2E6" roughness={0.95} />
+      <mesh position={[0, P.snowCapY, 0]} castShadow>
+        <boxGeometry args={[P.snowCapWidth, P.snowCapHeight, P.lintelDepth + 0.1]} />
+        <meshStandardMaterial color="#F2F6FA" roughness={0.96} />
       </mesh>
-      <Html position={[0, P.boardCenterY, 0.07]} center zIndexRange={[1, 9]} style={{ pointerEvents: 'none' }}>
-        <div className="shirakawa-portal-board" lang="ja">
-          <strong>合掌村へ</strong>
-          <small>SHIRAKAWA-GO</small>
-        </div>
-      </Html>
-      {/* 頂部深藍底金字橫牌 */}
-      <mesh position={[0, P.headerY, 0]} castShadow>
-        <boxGeometry args={[P.headerWidth, P.headerHeight, 0.07]} />
-        <meshStandardMaterial color="#132A45" roughness={0.7} metalness={0.15} />
+
+      {/* 門楣深藍底金字橫匾：前後兩面都看得到 */}
+      <mesh position={[0, P.plaqueY, 0]} castShadow>
+        <boxGeometry args={[P.plaqueWidth, P.plaqueHeight, P.plaqueDepth]} />
+        <meshStandardMaterial color={P.plaqueBackground} roughness={0.62} metalness={0.12} />
       </mesh>
-      <mesh position={[0, P.headerY, 0.042]}>
-        <boxGeometry args={[P.headerWidth - 0.06, P.headerHeight - 0.06, 0.012]} />
-        <meshStandardMaterial color="#0E2036" emissive="#3A2E12" emissiveIntensity={0.4} roughness={0.6} />
+      {[1, -1].map((side) => (
+        <mesh
+          key={`portal-plaque-face-${side}`}
+          position={[0, P.plaqueY, side * (P.plaqueDepth / 2 + 0.008)]}
+          rotation={[0, side === 1 ? 0 : Math.PI, 0]}
+        >
+          <planeGeometry args={[P.plaqueWidth - 0.08, P.plaqueHeight - 0.08]} />
+          <meshStandardMaterial map={plaque} roughness={0.55} metalness={0.1} toneMapped={false} />
+        </mesh>
+      ))}
+
+      {/* 木框和紙燈籠：掛在橫樑正面，暖琥珀色燈光灑在雪地上 */}
+      <mesh position={[0, cordCenterY, P.lanternZ]}>
+        <boxGeometry args={[0.045, cordHeight, 0.045]} />
+        <meshStandardMaterial color="#2B2118" roughness={0.9} />
       </mesh>
-      <Html position={[0, P.headerY, 0.08]} center zIndexRange={[1, 9]} style={{ pointerEvents: 'none' }}>
-        <div className="shirakawa-portal-header" lang={locale === 'en' ? 'en' : 'zh-Hant'}>{copy.entryTitle}</div>
-      </Html>
+      <group position={[0, P.lanternY, P.lanternZ]}>
+        <mesh castShadow>
+          <boxGeometry args={[P.lanternWidth, P.lanternHeight, P.lanternDepth]} />
+          <meshStandardMaterial color="#F6D9A2" emissive="#FFB45A" emissiveIntensity={1.45} roughness={0.7} />
+        </mesh>
+        {[P.lanternHeight / 2, -P.lanternHeight / 2].map((y) => (
+          <mesh key={`lantern-cap-${y}`} position={[0, y, 0]}>
+            <boxGeometry args={[P.lanternWidth + 0.06, 0.05, P.lanternDepth + 0.06]} />
+            <meshStandardMaterial color="#2B2118" roughness={0.85} />
+          </mesh>
+        ))}
+        {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz]) => (
+          <mesh key={`lantern-bar-${sx}-${sz}`} position={[sx * P.lanternWidth / 2, 0, sz * P.lanternDepth / 2]}>
+            <boxGeometry args={[0.035, P.lanternHeight, 0.035]} />
+            <meshStandardMaterial color="#2B2118" roughness={0.85} />
+          </mesh>
+        ))}
+        <pointLight position={[0, -0.1, 0]} intensity={4.2} distance={6.5} color="#FFB45A" />
+      </group>
     </group>
 
     {/* 懸浮金色 ▼：上下平滑浮動，點它也能進場 */}
     <group ref={arrow} position={[0, P.arrowBaseY, 0]} onClick={tap} onPointerOver={hover} onPointerOut={leave}>
       <mesh position={[0, 0.4, 0]} rotation={[Math.PI, 0, 0]} castShadow>
-        <coneGeometry args={[P.ringInner * 0.38, 0.36, 4, 1]} />
+        <coneGeometry args={[0.3, 0.38, 4, 1]} />
         <meshStandardMaterial color={P.color} emissive={P.emissive} emissiveIntensity={P.emissiveIntensity} metalness={0.5} roughness={0.32} flatShading />
       </mesh>
       <mesh position={[0, 0.1, 0]}>
@@ -101,11 +177,5 @@ export default function ShirakawaPortal({ modalOpen, onEnter }: {
         <meshStandardMaterial color={P.color} emissive={P.emissive} emissiveIntensity={P.emissiveIntensity * 0.8} metalness={0.5} roughness={0.36} />
       </mesh>
     </group>
-
-    <Html position={[0, 2.92, 0]} center distanceFactor={16} zIndexRange={[1, 10]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
-      <button type="button" className={`portal-label portal-trigger ${WORLD_FLOAT_LABEL_CLASS}`} onClick={(event) => { event.stopPropagation(); enter(); }}>
-        {copy.entryTitle}
-      </button>
-    </Html>
   </group>;
 }

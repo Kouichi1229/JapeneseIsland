@@ -53,7 +53,8 @@ function PropMesh({
     case 'binoculars':
       return <Binoculars position={position} />;
     case 'tree':
-      return <CedarTree position={position} height={prop.height} scale={prop.width / 3.2} />;
+      // 雪松高度直接吃資料層的 7.5m～9.5m，不再被碰撞盒寬度縮小成矮樹。
+      return <CedarTree position={position} height={prop.height} />;
     case 'stone-lantern':
       return <StoneLantern position={position} />;
     case 'lamp':

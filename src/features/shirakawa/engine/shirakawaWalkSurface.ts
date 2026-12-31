@@ -1,0 +1,152 @@
+/**
+ * 冬夜合掌村的玩家走面與碰撞（純計算）。
+ *
+ * 三條規則：
+ * 1. 走面高度：城跡展望台的木棧雪階是連續斜坡，相逢橋兩端是 0.8m 緩坡，
+ *    其餘雪地一律貼地 0，角色不會突然彈起或陷進橋板。
+ * 2. 碰撞：合掌屋、候車亭、鳥居、神社本殿、公車與小亭的碰撞盒都會把玩家推開，
+ *    相逢橋是可走表面而不是障礙物。
+ * 3. 邊界：分區雪地外緣與莊川水面（只留橋面走廊）都會把玩家擋住。
+ * 本檔禁止引入 three／React／瀏覽器 API。
+ */
+import { SHIRAKAWA_PLAYER } from '../../../data/shirakawa/player';
+import {
+  SHIRAKAWA_BRIDGE_DECK_Y,
+  SHIRAKAWA_SOLID_KINDS,
+  shirakawaPropById,
+  shirakawaPropsForZone,
+  type ShirakawaProp,
+} from '../../../data/shirakawa/worldProps';
+import { SHIRAKAWA_OBSERVATORY, shirakawaZone, type ShirakawaZoneId } from '../../../data/shirakawa/zones';
+import { propRect, pushCircleOutOfRect } from './shirakawaGeometry';
+
+export interface ShirakawaWalkPoint {
+  x: number;
+  z: number;
+}
+
+/** 相逢橋橋面：中央走廊 3m 寬、全長 13m，兩端各留 0.8m 緩坡。 */
+export const SHIRAKAWA_BRIDGE_WALK = {
+  halfWidth: 1.5,
+  halfLength: 6.5,
+  rampLength: 0.8,
+} as const;
+
+/** 莊川水面（z 向）：只有橋面走廊可以跨過。 */
+export const SHIRAKAWA_RIVER_BAND = {
+  halfDepth: 4.5,
+  bridgeHalfWidth: 1.4,
+} as const;
+
+const WALK_EDGE_SKIRT = 0.8;
+
+/** 相逢橋橋面高度：中央全高 0.70m，兩端 0.8m 緩坡銜接雪地。 */
+export function shirakawaBridgeDeckHeight(x: number, z: number): number {
+  const { halfWidth, halfLength, rampLength } = SHIRAKAWA_BRIDGE_WALK;
+  if (Math.abs(x) > halfWidth || Math.abs(z) > halfLength) return 0;
+  const ramp = Math.min(1, (halfLength - Math.abs(z)) / rampLength);
+  return SHIRAKAWA_BRIDGE_DECK_Y * Math.max(0, ramp);
+}
+
+/** 玩家的腳底高度：樓梯斜坡、平台、橋面與雪地共用同一條曲線。 */
+export function shirakawaWalkHeight(zoneId: ShirakawaZoneId, x: number, z: number): number {
+  if (zoneId === 'bus_observatory') {
+    const { x: centerX, z: centerZ, radius, height, stairFromZ, stairToZ, stairWidth } = SHIRAKAWA_OBSERVATORY;
+    if (Math.abs(x - centerX) <= stairWidth / 2 && z <= stairFromZ && z >= stairToZ) {
+      const t = (stairFromZ - z) / (stairFromZ - stairToZ);
+      return height * Math.min(1, Math.max(0, t));
+    }
+    const distance = Math.hypot(x - centerX, z - centerZ);
+    if (distance <= radius) return height;
+    if (distance <= radius + WALK_EDGE_SKIRT) {
+      return height * (1 - (distance - radius) / WALK_EDGE_SKIRT);
+    }
+    return 0;
+  }
+  if (zoneId === 'deai_bridge') return shirakawaBridgeDeckHeight(x, z);
+  return 0;
+}
+
+/** 可阻擋玩家的量體：建築、鳥居、公車與小亭；橋面是可走表面，不算障礙。 */
+export function shirakawaWalkObstacles(zoneId: ShirakawaZoneId): ShirakawaProp[] {
+  return shirakawaPropsForZone(zoneId)
+    .filter((prop) => SHIRAKAWA_SOLID_KINDS.includes(prop.kind) && prop.kind !== 'bridge');
+}
+
+/** 建築碰撞推出：連續 3 次迭代，轉角同時卡到兩棟房子也能被推到空地。 */
+function pushOutOfBuildings(zoneId: ShirakawaZoneId, x: number, z: number): ShirakawaWalkPoint {
+  const obstacles = shirakawaWalkObstacles(zoneId);
+  let pointX = x;
+  let pointZ = z;
+  for (let pass = 0; pass < 3; pass += 1) {
+    let moved = false;
+    for (const obstacle of obstacles) {
+      const pushed = pushCircleOutOfRect(pointX, pointZ, propRect(obstacle), SHIRAKAWA_PLAYER.radius);
+      if (!pushed) continue;
+      pointX = pushed.x;
+      pointZ = pushed.z;
+      moved = true;
+    }
+    if (!moved) break;
+  }
+  return { x: pointX, z: pointZ };
+}
+
+/**
+ * 莊川河岸：水面不能直接走過去，只能沿橋面走廊跨到對岸。
+ * 在橋上橫向跨出欄杆時夾回橋面，從河岸踏進水面時退回原岸。
+ */
+function keepOnRiverBanks(point: ShirakawaWalkPoint, from?: ShirakawaWalkPoint): ShirakawaWalkPoint {
+  const { halfDepth, bridgeHalfWidth } = SHIRAKAWA_RIVER_BAND;
+  if (Math.abs(point.z) >= halfDepth || Math.abs(point.x) <= bridgeHalfWidth) return point;
+  const wasOnBridge = Boolean(from && Math.abs(from.x) <= bridgeHalfWidth && Math.abs(from.z) < halfDepth);
+  if (wasOnBridge) return { x: Math.sign(point.x) * bridgeHalfWidth, z: point.z };
+  const bank = from && Math.abs(from.z) >= halfDepth ? Math.sign(from.z) : Math.sign(point.z) || 1;
+  return { x: point.x, z: bank * halfDepth };
+}
+
+/** 分區雪地外緣：把玩家夾回可走的圓盤內。 */
+function clampToZone(point: ShirakawaWalkPoint, zoneId: ShirakawaZoneId): ShirakawaWalkPoint {
+  const limit = shirakawaZone(zoneId).radius - SHIRAKAWA_PLAYER.edgeMargin;
+  const distance = Math.hypot(point.x, point.z);
+  if (distance <= limit) return point;
+  const ratio = limit / distance;
+  return { x: point.x * ratio, z: point.z * ratio };
+}
+
+/**
+ * 把一步移動夾回合法走面：先推離建築，再處理河岸與分區邊界。
+ * `from` 是移動前的位置，用來決定被河面擋住時要退回哪一岸。
+ */
+export function shirakawaResolveWalkPosition(
+  zoneId: ShirakawaZoneId,
+  x: number,
+  z: number,
+  from?: ShirakawaWalkPoint,
+): ShirakawaWalkPoint {
+  const pushed = pushOutOfBuildings(zoneId, x, z);
+  const banked = zoneId === 'deai_bridge' ? keepOnRiverBanks(pushed, from) : pushed;
+  return clampToZone(banked, zoneId);
+}
+
+/** 出生點：接駁巴士的下車點，先確認沒有站在建築裡。 */
+export function shirakawaWalkSpawn(zoneId: ShirakawaZoneId): ShirakawaWalkPoint {
+  const arrival = shirakawaZone(zoneId).arrival;
+  return shirakawaResolveWalkPosition(zoneId, arrival.x, arrival.z);
+}
+
+/** 搭話站位：站在 NPC 正前方 1.05m 處，面向對方才不會隔著牆說話。 */
+export function shirakawaTalkStandPoint(npc: { x: number; z: number; facing: number }): ShirakawaWalkPoint {
+  const reach = 1.05;
+  return {
+    x: npc.x + Math.sin(npc.facing) * reach,
+    z: npc.z + Math.cos(npc.facing) * reach,
+  };
+}
+
+/** 分區內是否有這個可碰撞量體；守門測試用。 */
+export function shirakawaWalkBlockingProp(zoneId: ShirakawaZoneId, propId: string): ShirakawaProp | undefined {
+  const prop = shirakawaPropById(propId);
+  if (!prop || prop.zoneId !== zoneId) return undefined;
+  return SHIRAKAWA_SOLID_KINDS.includes(prop.kind) && prop.kind !== 'bridge' ? prop : undefined;
+}

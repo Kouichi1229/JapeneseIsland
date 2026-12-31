@@ -1,14 +1,71 @@
 'use client';
 
 import { GASSHO_HOUSE } from '../../../data/shirakawa/worldProps';
+import {
+  GASSHO_GABLE_FRONT,
+  GASSHO_ROOF,
+  ROOF_RIDGE_BEAM,
+  SHRINE_ROOF,
+  triangleHalfWidthAt,
+} from '../../../features/shirakawa/engine/shirakawaRoofProfile';
 import { SHIRAKAWA_MATS as M } from './shirakawaPalette';
 
-const ROOF_ANGLE = (GASSHO_HOUSE.roofAngleDeg * Math.PI) / 180;
-const ROOF_SLOPE = Math.hypot(GASSHO_HOUSE.width / 2, GASSHO_HOUSE.ridgeHeight - GASSHO_HOUSE.eaveHeight);
-const ROOF_MID_Y = (GASSHO_HOUSE.ridgeHeight + GASSHO_HOUSE.eaveHeight) / 2;
-const SNOW_OFFSET = 0.14;
+const GABLE = GASSHO_ROOF.gable;
+const GABLE_WINDOW_Y = GASSHO_ROOF.eaveY + GASSHO_ROOF.rise * GASSHO_GABLE_FRONT.windowRatio;
 
-/** 合掌造：60 度急斜茅葺屋頂、深色木格柵與暖黃窗光（尺寸讀 `GASSHO_HOUSE`）。 */
+/** 合掌造前後兩端的三角形木板山牆（妻壁）：封死屋頂下方的三角形大中空。 */
+function GasshoGable({ side, glow }: { side: 1 | -1; glow: number }) {
+  const faceZ = side * (GASSHO_ROOF.depth / 2 + 0.02);
+  const windowMaterial = (
+    <meshStandardMaterial
+      color={GASSHO_GABLE_FRONT.windowGlow}
+      emissive={GASSHO_GABLE_FRONT.windowGlow}
+      emissiveIntensity={0.45 + glow * 1.05}
+      roughness={0.42}
+    />
+  );
+  return <group position={[0, 0, faceZ]}>
+    <mesh
+      position={[0, GABLE.centerY, 0]}
+      rotation={[-Math.PI / 2, 0, 0]}
+      scale={[GABLE.scaleX, GABLE.scaleY, 1]}
+      castShadow
+      receiveShadow
+    >
+      <cylinderGeometry args={[1, 1, 0.16, 3]} />
+      <meshStandardMaterial color={GASSHO_GABLE_FRONT.wood} roughness={0.94} flatShading />
+    </mesh>
+    {/* 閣樓兩條橫向木樑 */}
+    {GASSHO_GABLE_FRONT.beamRatios.map((ratio) => {
+      const y = GASSHO_ROOF.eaveY + GASSHO_ROOF.rise * ratio;
+      return <mesh key={`gable-beam-${ratio}`} position={[0, y, side * 0.1]} castShadow>
+        <boxGeometry args={[triangleHalfWidthAt(GABLE, y) * 2 - 0.16, GASSHO_GABLE_FRONT.beamThickness, 0.1]} />
+        <meshStandardMaterial color={GASSHO_GABLE_FRONT.wood} roughness={0.9} />
+      </mesh>;
+    })}
+    {/* 兩扇暖黃透光閣樓木格窗 */}
+    {GASSHO_GABLE_FRONT.windowOffsets.map((x) => (
+      <group key={`gable-window-${x}`} position={[x, GABLE_WINDOW_Y, side * 0.12]}>
+        <mesh castShadow>
+          <boxGeometry args={[GASSHO_GABLE_FRONT.windowWidth, GASSHO_GABLE_FRONT.windowHeight, 0.06]} />
+          <meshStandardMaterial color={GASSHO_GABLE_FRONT.wood} roughness={0.9} />
+        </mesh>
+        <mesh position={[0, 0, side * 0.045]}>
+          <planeGeometry args={[GASSHO_GABLE_FRONT.windowWidth - 0.14, GASSHO_GABLE_FRONT.windowHeight - 0.12]} />
+          {windowMaterial}
+        </mesh>
+        {[-0.16, 0.16].map((bar) => (
+          <mesh key={`gable-lattice-${bar}`} position={[bar, 0, side * 0.055]}>
+            <boxGeometry args={[0.03, GASSHO_GABLE_FRONT.windowHeight - 0.12, 0.02]} />
+            <meshStandardMaterial color={GASSHO_GABLE_FRONT.wood} roughness={0.9} />
+          </mesh>
+        ))}
+      </group>
+    ))}
+  </group>;
+}
+
+/** 合掌造：60 度急斜茅葺屋頂、前後封閉山牆、深色木格柵與暖黃窗光（尺寸讀 `GASSHO_HOUSE`）。 */
 export function GasshoHouse({
   position,
   rotation = 0,
@@ -43,53 +100,67 @@ export function GasshoHouse({
       <planeGeometry args={[2.2, 0.5]} />
       {windowMaterial}
     </mesh>
-    <mesh position={[-width / 4, ROOF_MID_Y, 0]} rotation={[0, 0, ROOF_ANGLE]} material={M.thatch} castShadow>
-      <boxGeometry args={[ROOF_SLOPE + 0.55, 0.22, depth + 0.95]} />
+    {GASSHO_ROOF.panels.map((panel) => (
+      <group key={`gassho-roof-${panel.side}`}>
+        <mesh position={[panel.x, panel.y, 0]} rotation={[0, 0, panel.rotationZ]} material={M.thatch} castShadow>
+          <boxGeometry args={[panel.slopeLength + 0.55, 0.22, depth + 0.95]} />
+        </mesh>
+        <mesh position={[panel.snowX, panel.snowY, 0]} rotation={[0, 0, panel.rotationZ]} material={M.snow} castShadow>
+          <boxGeometry args={[panel.slopeLength + 0.5, 0.16, depth + 0.9]} />
+        </mesh>
+      </group>
+    ))}
+    <mesh position={[0, ridgeHeight + ROOF_RIDGE_BEAM.lift, 0]} material={M.woodDark} castShadow>
+      <boxGeometry args={[ROOF_RIDGE_BEAM.width, ROOF_RIDGE_BEAM.thickness, depth + 0.92]} />
     </mesh>
-    <mesh position={[width / 4, ROOF_MID_Y, 0]} rotation={[0, 0, -ROOF_ANGLE]} material={M.thatch} castShadow>
-      <boxGeometry args={[ROOF_SLOPE + 0.55, 0.22, depth + 0.95]} />
+    <mesh position={[0, ridgeHeight + ROOF_RIDGE_BEAM.lift + 0.1, 0]} material={M.snowLight} castShadow>
+      <boxGeometry args={[ROOF_RIDGE_BEAM.snowWidth, ROOF_RIDGE_BEAM.snowThickness, depth + 0.94]} />
     </mesh>
-    <mesh
-      position={[-width / 4 - Math.sin(ROOF_ANGLE) * SNOW_OFFSET, ROOF_MID_Y + Math.cos(ROOF_ANGLE) * SNOW_OFFSET, 0]}
-      rotation={[0, 0, ROOF_ANGLE]}
-      material={M.snow}
-      castShadow
-    >
-      <boxGeometry args={[ROOF_SLOPE + 0.5, 0.16, depth + 0.9]} />
-    </mesh>
-    <mesh
-      position={[width / 4 + Math.sin(ROOF_ANGLE) * SNOW_OFFSET, ROOF_MID_Y + Math.cos(ROOF_ANGLE) * SNOW_OFFSET, 0]}
-      rotation={[0, 0, -ROOF_ANGLE]}
-      material={M.snow}
-      castShadow
-    >
-      <boxGeometry args={[ROOF_SLOPE + 0.5, 0.16, depth + 0.9]} />
-    </mesh>
-    <mesh position={[0, ridgeHeight + 0.04, 0]} material={M.snowLight} castShadow>
-      <boxGeometry args={[0.46, 0.16, depth + 0.92]} />
-    </mesh>
+    <GasshoGable side={1} glow={glow} />
+    <GasshoGable side={-1} glow={glow} />
   </group>;
 }
 
-/** 白川八幡神社的本殿：切妻屋頂、注連繩與雪帽。 */
+/** 白川八幡神社的本殿：倒 V 人字屋頂（中央屋脊最高）、封閉山牆、注連繩與雪帽。 */
 export function ShrineHall({ position }: { position: [number, number, number] }) {
   return <group position={position}>
     <mesh position={[0, 1.5, 0]} material={M.woodDark} castShadow receiveShadow>
       <boxGeometry args={[5, 3, 4]} />
     </mesh>
-    <mesh position={[0, 3.35, 0]} rotation={[0, 0, 0.42]} material={M.thatch} castShadow>
-      <boxGeometry args={[3.6, 0.24, 4.7]} />
+    {SHRINE_ROOF.panels.map((panel) => (
+      <group key={`shrine-roof-${panel.side}`}>
+        <mesh position={[panel.x, panel.y, 0]} rotation={[0, 0, panel.rotationZ]} material={M.thatch} castShadow>
+          <boxGeometry args={[panel.slopeLength + 0.12, 0.24, SHRINE_ROOF.depth]} />
+        </mesh>
+        <mesh position={[panel.snowX, panel.snowY, 0]} rotation={[0, 0, panel.rotationZ]} material={M.snow} castShadow>
+          <boxGeometry args={[panel.slopeLength + 0.06, 0.16, SHRINE_ROOF.depth - 0.06]} />
+        </mesh>
+      </group>
+    ))}
+    {/* 棟木壓在屋脊最高處，厚雪緊貼其上 */}
+    <mesh position={[0, SHRINE_ROOF.ridgeY + 0.03, 0]} material={M.woodDark} castShadow>
+      <boxGeometry args={[0.5, 0.18, SHRINE_ROOF.depth + 0.1]} />
     </mesh>
-    <mesh position={[0, 3.35, 0]} rotation={[0, 0, -0.42]} material={M.thatch} castShadow>
-      <boxGeometry args={[3.6, 0.24, 4.7]} />
+    <mesh position={[0, SHRINE_ROOF.ridgeY + 0.19, 0]} material={M.snow} castShadow>
+      <boxGeometry args={[0.58, 0.14, SHRINE_ROOF.depth + 0.16]} />
     </mesh>
-    <mesh position={[0, 3.95, 0]} material={M.snow} castShadow>
-      <boxGeometry args={[0.5, 0.18, 4.8]} />
-    </mesh>
-    <mesh position={[0, 2.2, 2.05]} material={M.rope}>
+    {/* 前後三角形山牆，封住屋頂下方的中空 */}
+    {[-1, 1].map((side) => (
+      <mesh
+        key={`shrine-gable-${side}`}
+        position={[0, SHRINE_ROOF.gable.centerY, side * 2.02]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        scale={[SHRINE_ROOF.gable.scaleX, SHRINE_ROOF.gable.scaleY, 1]}
+        material={M.woodDark}
+        castShadow
+      >
+        <cylinderGeometry args={[1, 1, 0.12, 3]} />
+      </mesh>
+    ))}
+    <mesh position={[0, 2.2, 2.12]} material={M.rope}>
       <boxGeometry args={[3.2, 0.14, 0.12]} />
     </mesh>
-    <mesh position={[0, 1.35, 2.06]}>
+    <mesh position={[0, 1.35, 2.1]}>
       <planeGeometry args={[1.6, 0.9]} />
       <meshStandardMaterial color="#FFB84D" emissive="#FFB84D" emissiveIntensity={0.8} roughness={0.4} />
     </mesh>

@@ -85,6 +85,26 @@ describe('白川鄉四大雪夜分區', () => {
     assert.ok(sorted[1].z < sorted[0].z, '三小屋必須斜向排開');
   });
 
+  it('雪松高度落在 7.5m～9.5m，自然高於 7m 合掌屋脊', () => {
+    const trees = SHIRAKAWA_PROPS.filter((prop) => prop.kind === 'tree');
+    assert.ok(trees.length >= 16, '雪松數量不足');
+    for (const cedar of trees) {
+      assert.ok(cedar.height >= 7.5 && cedar.height <= 9.5, `${cedar.id} 高度 ${cedar.height}m 不在 7.5～9.5m`);
+      assert.ok(cedar.height > GASSHO_HOUSE.ridgeHeight, `${cedar.id} 沒有高於合掌屋脊`);
+    }
+  });
+
+  it('每個分區的巴士熱點都貼著自己的站牌', () => {
+    for (const zone of SHIRAKAWA_ZONES) {
+      const busInteraction = SHIRAKAWA_INTERACTIONS.find((entry) => entry.zoneId === zone.id && entry.kind === 'bus');
+      const busSign = shirakawaPropsForZone(zone.id).find((prop) => prop.id.endsWith('bus-stop-sign'));
+      assert.ok(busInteraction, `${zone.id} 缺少巴士熱點`);
+      assert.ok(busSign, `${zone.id} 缺少巴士站牌`);
+      const distance = Math.hypot(busInteraction.x - busSign.x, busInteraction.z - busSign.z);
+      assert.ok(distance < 1.6, `${zone.id} 的巴士熱點離站牌 ${distance.toFixed(2)}m`);
+    }
+  });
+
   it('城跡展望台是抬高的山坡平台，其餘分區貼地', () => {
     assert.equal(shirakawaHeightAt('bus_observatory', 0, -15), 2.4);
     assert.equal(shirakawaHeightAt('bus_observatory', 0, 8), 0);

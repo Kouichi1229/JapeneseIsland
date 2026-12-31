@@ -48,8 +48,8 @@ export const SHIRAKAWA_INTERIOR_SEATS: readonly { x: number; z: number; rotation
   { x: 0, z: -2.2, rotation: 0 },
 ];
 
-/** 進屋後的站立點與面向（面向圍爐裏）。 */
-export const SHIRAKAWA_INTERIOR_ENTRY = { x: 0, z: 3.1, yaw: Math.PI } as const;
+/** 進屋後的站立點與面向：站在座敷走道、室內機位看得到的空地，面向圍爐裏。 */
+export const SHIRAKAWA_INTERIOR_ENTRY = { x: -1.1, z: 1.4, yaw: 2.64 } as const;
 
 export interface ShirakawaInteriorClearance {
   left: number;

@@ -692,49 +692,9 @@
   }
 }
 
-/* ── 假設與條件島「合掌村へ」木造站牌與傳送光圈 ───────────────────── */
-
-.shirakawa-portal-board {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.2em;
-  padding: 0.35em 0.2em;
-  border-radius: 2px;
-  color: #1f5c3a;
-  font-family: var(--font-serif, 'Noto Serif JP', serif);
-  line-height: 1;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
-  pointer-events: none;
-  user-select: none;
-}
-
-.shirakawa-portal-board strong {
-  writing-mode: vertical-rl;
-  font-size: clamp(0.85rem, 1.6vw, 1.1rem);
-  letter-spacing: 0.12em;
-  font-weight: 800;
-}
-
-.shirakawa-portal-board small {
-  font-size: 0.44rem;
-  letter-spacing: 0.18em;
-  color: #4a6b52;
-}
-
-.shirakawa-portal-header {
-  padding: 0.1em 0.2em;
-  color: #f3d493;
-  font-family: var(--font-serif, 'Noto Serif JP', serif);
-  font-size: clamp(0.5rem, 1.1vw, 0.72rem);
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-align: center;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
-  white-space: nowrap;
-  pointer-events: none;
-  user-select: none;
-}
+/* ── 假設與條件島「合掌村實境體驗」冠木門入口 ───────────────────── */
+/* 入口的橫匾、燈籠與雙環光圈都是 3D 幾何（`scenes/shirakawaPortal.tsx`），
+   這裡只保留移動端搖桿與提示文字所需的樣式。 */
 
 /* ── NPC 頭頂提示氣泡與寒暄確認框 ───────────────────────────────── */
 
