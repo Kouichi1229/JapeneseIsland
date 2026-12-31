@@ -63,6 +63,21 @@ export default function ShirakawaInterior({
         <meshStandardMaterial color="#f6efdd" emissive="#ffd9a0" emissiveIntensity={0.3} roughness={0.85} />
       </mesh>
     ))}
+    {/* 土間門口：正對進屋落點的出口光圈，門外是雪夜，玩家一進屋就看得見回程。 */}
+    <group position={[0, 0, -HALF_D + 0.11]}>
+      <mesh position={[0, 1.0, -0.01]}>
+        <planeGeometry args={[1.66, 2.0]} />
+        <meshStandardMaterial color="#16232f" emissive="#2f4a63" emissiveIntensity={0.22} roughness={0.95} />
+      </mesh>
+      {[-1, 1].map((side) => (
+        <mesh key={`door-post-${side}`} position={[side * 0.88, 1.0, 0.04]} material={M.beam} castShadow>
+          <boxGeometry args={[0.14, 2.0, 0.14]} />
+        </mesh>
+      ))}
+      <mesh position={[0, 2.02, 0.04]} material={M.beam} castShadow>
+        <boxGeometry args={[1.9, 0.14, 0.14]} />
+      </mesh>
+    </group>
     <group position={[SHIRAKAWA_IRORI.x, 0, SHIRAKAWA_IRORI.z]}>
       <mesh position={[0, -SHIRAKAWA_IRORI.depth / 2, 0]} material={M.ash}>
         <boxGeometry args={[SHIRAKAWA_IRORI.size, SHIRAKAWA_IRORI.depth, SHIRAKAWA_IRORI.size]} />

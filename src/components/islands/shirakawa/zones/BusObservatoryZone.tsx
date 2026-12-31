@@ -1,9 +1,44 @@
 'use client';
 
 import { SHIRAKAWA_OBSERVATORY } from '../../../../data/shirakawa/zones';
-import { observatoryStairSteps } from '../../../../features/shirakawa/engine/shirakawaObservatoryStairs';
+import {
+  SHIRAKAWA_OBSERVATORY_STAIR,
+  observatoryStairSteps,
+} from '../../../../features/shirakawa/engine/shirakawaObservatoryStairs';
 import { SHIRAKAWA_MATS as M } from '../shirakawaPalette';
 import ShirakawaZoneShell from './ShirakawaZoneShell';
+
+/** 階梯兩側的低矮木扶手：沿坡度連續一根，與走面的扶手牆碰撞同源。 */
+function StairHandrails() {
+  const { footZ, topZ, width } = SHIRAKAWA_OBSERVATORY_STAIR;
+  const run = footZ - topZ;
+  const rise = SHIRAKAWA_OBSERVATORY.height;
+  const length = Math.hypot(run, rise);
+  // 繞 x 軸傾斜：+z 端（階梯腳）較低，-z 端（階梯頂）較高。
+  const tilt = Math.atan2(rise, run);
+  const railX = width / 2 - 0.07;
+  const steps = observatoryStairSteps();
+  return <>
+    {[-1, 1].map((side) => <group key={`stair-handrail-${side}`}>
+      <mesh
+        position={[side * railX, rise / 2 + 0.42, (footZ + topZ) / 2]}
+        rotation={[tilt, 0, 0]}
+        material={M.woodDark}
+        castShadow
+      >
+        <boxGeometry args={[0.09, 0.09, length]} />
+      </mesh>
+      {steps.map((step) => <mesh
+        key={`stair-handrail-post-${side}-${step.index}`}
+        position={[side * railX, step.height + 0.2, step.z]}
+        material={M.woodDark}
+        castShadow
+      >
+        <boxGeometry args={[0.08, 0.42, 0.08]} />
+      </mesh>)}
+    </group>)}
+  </>;
+}
 
 /** 分區 A：山腳雪夜巴士站與荻町城跡展望台（木棧雪階、平台與俯瞰山谷）。 */
 export default function BusObservatoryZone({ onSelectBus }: { onSelectBus?: () => void }) {
@@ -26,17 +61,9 @@ export default function BusObservatoryZone({ onSelectBus }: { onSelectBus?: () =
         <mesh position={[step.x, step.height + 0.03, step.z]} material={M.snow} castShadow>
           <boxGeometry args={[SHIRAKAWA_OBSERVATORY.stairWidth, 0.06, step.depth + 0.02]} />
         </mesh>
-        {/* 兩側木扶手：沿斜坡排開，玩家一眼就知道可以走上去。 */}
-        {[-1, 1].map((side) => <mesh
-          key={`snow-step-rail-${step.index}-${side}`}
-          position={[step.x + side * (SHIRAKAWA_OBSERVATORY.stairWidth / 2 - 0.08), step.height + 0.55, step.z]}
-          material={M.woodDark}
-          castShadow
-        >
-          <boxGeometry args={[0.1, 1.1, 0.1]} />
-        </mesh>)}
       </group>)}
     </group>
+    <StairHandrails />
     <mesh position={[0, 0.012, -31]} rotation={[-Math.PI / 2, 0, 0]} material={M.river} receiveShadow>
       <planeGeometry args={[64, 7]} />
     </mesh>

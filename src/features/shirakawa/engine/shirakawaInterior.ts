@@ -40,16 +40,19 @@ export const SHIRAKAWA_IRORI = {
   hookLength: 1.55,
 } as const;
 
-/** 榻榻米坐墊：四張圍著圍爐裏。 */
+/** 榻榻米坐墊：圍著圍爐裏，門口與女將站位一律留空。 */
 export const SHIRAKAWA_INTERIOR_SEATS: readonly { x: number; z: number; rotation: number }[] = [
   { x: -1.7, z: -0.6, rotation: Math.PI / 2 },
-  { x: 1.7, z: -0.6, rotation: -Math.PI / 2 },
-  { x: 0, z: 1.0, rotation: Math.PI },
-  { x: 0, z: -2.2, rotation: 0 },
+  { x: -1.7, z: 1.1, rotation: Math.PI / 2 },
+  { x: 0, z: 1.3, rotation: Math.PI },
+  { x: 1.9, z: -2.0, rotation: -Math.PI / 2 },
 ];
 
-/** 進屋後的站立點與面向：站在座敷走道、室內機位看得到的空地，面向圍爐裏。 */
-export const SHIRAKAWA_INTERIOR_ENTRY = { x: -1.1, z: 1.4, yaw: 2.64 } as const;
+/**
+ * 進屋後的站立點與面向：站在門口出口光圈正前方的內側（土間走道），
+ * 面向 +z 也就是房間中央的圍爐裏與對面的女將，與室內預設機位同一個方向。
+ */
+export const SHIRAKAWA_INTERIOR_ENTRY = { x: 0, z: -2.35, yaw: 0 } as const;
 
 export interface ShirakawaInteriorClearance {
   left: number;

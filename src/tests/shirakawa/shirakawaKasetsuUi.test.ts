@@ -65,6 +65,26 @@ describe('和紙高對比對話浮層與手機一屏免滑動', () => {
     assert.match(KASETSU_CSS, /\.shirakawa-kasetsu-knowledge \{[\s\S]{0,120}?padding: 2px 8px/);
   });
 
+  it('作答正確後自動收合未選選項，詳解與完成本站留在同一屏', () => {
+    assert.match(DIALOG, /state\.phase === 'answered' && state\.selectedOptionId !== null/);
+    assert.match(DIALOG, /question\.options\.filter\(\(option\) => option\.id === state\.selectedOptionId\)/);
+    assert.match(DIALOG, /visibleOptions\.map/);
+    assert.match(DIALOG, /data-phase=\{state\.phase\}/);
+    assert.match(KASETSU_CSS, /\[data-phase="answered"\]/);
+    assert.match(KASETSU_CSS, /@media \(max-height: 900px\)/);
+    // 作答後才收合：答錯重選中仍維持三個選項。
+    const collapse = DIALOG.slice(DIALOG.indexOf('const visibleOptions'));
+    assert.ok(collapse.indexOf(': question.options;') > 0, '答錯重選中仍要顯示三個選項');
+  });
+
+  it('答對後點右上角 ✕ 與底部「完成本站／繼續」等效，不會卡關', () => {
+    assert.match(PAGE, /kasetsuCloseIntent/);
+    assert.match(PAGE, /const closeDialogue = \(\) => \{/);
+    assert.match(PAGE, /onClose=\{closeDialogue\}/);
+    assert.match(PAGE, /if \(intent === 'finish'\) \{[\s\S]{0,80}?finishLesson\(\);[\s\S]{0,40}?return;/);
+    assert.match(PAGE, /if \(intent === 'advance'\) journey\.advance\(\);/);
+  });
+
   it('印章卡與紀念證書都有專屬樣式，證書用朱紅方印', () => {
     assert.match(KASETSU_CSS, /\.shirakawa-stamp-toggle \{/);
     assert.match(KASETSU_CSS, /\.shirakawa-stamp-grid \{/);

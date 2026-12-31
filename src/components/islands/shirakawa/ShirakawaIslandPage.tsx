@@ -22,7 +22,7 @@ import { SHIRAKAWA_ILLUMINATION_TOTAL_SECONDS } from '../../../features/shirakaw
 import { SHIRAKAWA_FINALE_SECONDS } from '../../../features/shirakawa/engine/shirakawaFinaleCamera';
 import { shirakawaNpcForStation, shirakawaNpcStationTarget } from '../../../features/shirakawa/engine/shirakawaNpcPlacement';
 import { fillShirakawaTemplate } from '../../../features/shirakawa/engine/shirakawaKasetsuCopy';
-import { currentKasetsuQuestion } from '../../../features/shirakawa/engine/shirakawaKasetsuFlow';
+import { currentKasetsuQuestion, kasetsuCloseIntent } from '../../../features/shirakawa/engine/shirakawaKasetsuFlow';
 import { playShirakawaVoice, stopShirakawaVoice } from '../../../features/shirakawa/audio/shirakawaKasetsuVoice';
 import {
   shirakawaIsFinalStation,
@@ -245,6 +245,21 @@ export default function ShirakawaIslandPage() {
       : copy.stampAllEarned);
   };
 
+  /**
+   * 右上角 ✕：作答正確後與底部「繼續／完成本站」完全等效。
+   * 最後一題先結算印章再關窗，其餘先推進下一題再關窗；尚未作答或答錯重選中才直接關閉。
+   */
+  const closeDialogue = () => {
+    const state = journey.state;
+    const intent = state ? kasetsuCloseIntent(state) : 'close';
+    if (intent === 'finish') {
+      finishLesson();
+      return;
+    }
+    if (intent === 'advance') journey.advance();
+    journey.close();
+  };
+
   const pendingNpc = journey.pendingStation ? shirakawaNpcForStation(journey.pendingStation) : null;
   const targetNpc = interior || !journey.pendingStation
     ? null
@@ -307,7 +322,7 @@ export default function ShirakawaIslandPage() {
       onAnswer={handleAnswer}
       onAdvance={journey.advance}
       onFinish={finishLesson}
-      onClose={journey.close}
+      onClose={closeDialogue}
     />}
 
     {certificateOpen && <ShirakawaCertificateModal
