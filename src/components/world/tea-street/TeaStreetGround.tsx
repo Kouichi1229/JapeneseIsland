@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { TEA_STREET } from '../../../features/world/engine/teaStreetLayout';
+import TeaStreetBridge from './TeaStreetBridge';
 import InstancedBoxes, { type BoxInstance } from './teaStreetInstancing';
 
 function PavingSlabs() {
@@ -72,27 +73,6 @@ function RiverRipples() {
     <planeGeometry args={[1, 1]} />
     <meshBasicMaterial color="#cfe8ea" transparent opacity={0.32} depthWrite={false} side={THREE.DoubleSide} toneMapped={false} />
   </instancedMesh>;
-}
-
-function ArchedBridge() {
-  const posts = useMemo(() => Array.from({ length: 15 }, (_, index) => {
-    const angle = (Math.PI * index) / 14;
-    return { x: Math.cos(angle) * 4.2 * 2.6, y: TEA_STREET.riverY + Math.sin(angle) * 4.2 * 0.95, z: -35.4 };
-  }), []);
-  return <group>
-    <mesh position={[0, TEA_STREET.riverY, -35.4]} scale={[2.6, 0.95, 1]} castShadow={false}>
-      <torusGeometry args={[4.2, 0.46, 6, 48, Math.PI]} />
-      <meshStandardMaterial color="#eef0e8" roughness={0.85} emissive="#f4f2e6" emissiveIntensity={0.18} />
-    </mesh>
-    <mesh position={[0, TEA_STREET.riverY + 0.75, -35.4]} scale={[2.6, 0.95, 1]}>
-      <torusGeometry args={[4.2, 0.07, 4, 40, Math.PI]} />
-      <meshStandardMaterial color="#fbfbf4" roughness={0.8} />
-    </mesh>
-    {posts.map((post, index) => <mesh key={`bridge-post-${index}`} position={[post.x, post.y + 0.32, post.z]}>
-      <boxGeometry args={[0.08, 0.64, 0.08]} />
-      <meshStandardMaterial color="#f6f6ee" roughness={0.82} />
-    </mesh>)}
-  </group>;
 }
 
 type HillSpec = { x: number; z: number; radius: number; height: number; color: string; seed: number };
@@ -179,7 +159,7 @@ function FallenLeaves() {
   </>;
 }
 
-/** 暖米色石板、暗灰排水石溝、淺野川水面、白色拱橋與遠山。 */
+/** 暖米色石板、暗灰排水石溝、淺野川水面、米灰石橋與遠山。 */
 export default function TeaStreetGround() {
   return <group>
     <mesh position={[-0.07, -0.012, -7]} receiveShadow>
@@ -201,7 +181,7 @@ export default function TeaStreetGround() {
       <meshStandardMaterial color="#3c6570" roughness={0.26} metalness={0.14} />
     </mesh>
     <RiverRipples />
-    <ArchedBridge />
+    <TeaStreetBridge />
     <Mountains />
     <FallenLeaves />
   </group>;

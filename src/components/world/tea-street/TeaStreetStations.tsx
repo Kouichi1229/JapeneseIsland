@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Html } from '@react-three/drei';
 import {
@@ -9,6 +10,8 @@ import {
 } from '../../../features/world/engine/teaStreetLayout';
 import { getKeigoActByStation, type KeigoActId } from '../../../data/keigo';
 import { WORLD_FLOAT_LABEL_CLASS } from '../WorldFloatLabel';
+import { TEA_STREET_SHOP_PREVIEW, stampPose } from '../../../features/world/engine/teaStreetShopAnimations';
+import TeaStreetShopActors, { type ShopReactionState } from './TeaStreetShopActors';
 
 const stationZ = (id: TeaStreetStationId) => TEA_STREET_STATIONS.find((station) => station.id === id)?.z ?? 0;
 
@@ -194,7 +197,16 @@ function MeetingArea({ z }: { z: number }) {
   </group>;
 }
 
-function RiversideBoard({ x, z, stamped }: { x: number; z: number; stamped: boolean }) {
+function RiversideBoard({ x, z, stamped, preview }: { x: number; z: number; stamped: boolean; preview: boolean }) {
+  const seal = useRef<THREE.Group>(null);
+  const start = useRef<number | null>(null);
+  useFrame(({ clock }) => {
+    if (!seal.current) return;
+    if (!stamped) { seal.current.scale.setScalar(0.001); return; }
+    if (start.current === null) start.current = clock.elapsedTime;
+    const elapsed = preview ? TEA_STREET_SHOP_PREVIEW.stamp : clock.elapsedTime - start.current;
+    seal.current.scale.setScalar(Math.max(0.001, stampPose(elapsed).seal));
+  });
   return <group position={[x, 0, z]}>
     {[-0.85, 0.85].map((dz) => <mesh key={`board-post-${dz}`} position={[0, 1.15, dz]} castShadow>
       <boxGeometry args={[0.1, 2.3, 0.1]} />
@@ -217,10 +229,12 @@ function RiversideBoard({ x, z, stamped }: { x: number; z: number; stamped: bool
         <boxGeometry args={[0.012, 0.82, 1.5]} />
         <meshStandardMaterial color="#fffdf2" emissive="#fff2cf" emissiveIntensity={0.35} roughness={0.82} />
       </mesh>
-      <mesh position={[0.012, 0.12, 0]}>
-        <boxGeometry args={[0.012, 0.28, 0.28]} />
-        <meshStandardMaterial color="#c0392b" emissive="#8f1f16" emissiveIntensity={0.4} roughness={0.6} />
-      </mesh>
+      <group ref={seal} position={[0.012, 0.12, 0]}>
+        <mesh>
+          <boxGeometry args={[0.012, 0.28, 0.28]} />
+          <meshStandardMaterial color="#c0392b" emissive="#8f1f16" emissiveIntensity={0.4} roughness={0.6} />
+        </mesh>
+      </group>
       {[-0.3, 0, 0.3].map((dz) => <mesh key={`stamped-line-${dz}`} position={[0.013, -0.16, dz]}>
         <boxGeometry args={[0.006, 0.025, 0.5]} />
         <meshStandardMaterial color="#6b5a42" roughness={0.9} />
@@ -237,8 +251,16 @@ function RiversideBoard({ x, z, stamped }: { x: number; z: number; stamped: bool
   </group>;
 }
 
-/** 五個預留站點：和菓子店、茶屋、町家旅館、店前會議區、河岸佈告板。 */
-export default function TeaStreetStations({ english, labelId, announcementStamped = false, onTalkAct }: { english: boolean; labelId?: string | null; announcementStamped?: boolean; onTalkAct?: (actId: KeigoActId) => void }) {
+/** 五個站點：和菓子店、茶屋、町家旅館、店前會議區、河岸佈告板，加上店員互動動畫。 */
+export default function TeaStreetStations({ english, labelId, announcementStamped = false, onTalkAct, reaction = null, actor, preview = false }: {
+  english: boolean;
+  labelId?: string | null;
+  announcementStamped?: boolean;
+  onTalkAct?: (actId: KeigoActId) => void;
+  reaction?: ShopReactionState;
+  actor: React.MutableRefObject<THREE.Vector3>;
+  preview?: boolean;
+}) {
   const board = TEA_STREET_STATIONS.find((station) => station.id === 'board')!;
   const talk = (id: TeaStreetStationId) => (onTalkAct ? () => onTalkAct(getKeigoActByStation(id).id) : undefined);
   return <group>
@@ -246,7 +268,8 @@ export default function TeaStreetStations({ english, labelId, announcementStampe
     <TeaHouse z={stationZ('tea-house')} />
     <Inn z={stationZ('inn')} />
     <MeetingArea z={stationZ('meeting')} />
-    <RiversideBoard x={board.marker[0]} z={board.marker[1]} stamped={announcementStamped} />
+    <RiversideBoard x={board.marker[0]} z={board.marker[1]} stamped={announcementStamped} preview={preview} />
+    <TeaStreetShopActors reaction={reaction} actor={actor} preview={preview} stamped={announcementStamped} />
     <StationBadge id="wagashi" english={english} showLabel={labelId === undefined || labelId === 'wagashi'} onTalk={talk('wagashi')} />
     <StationBadge id="tea-house" english={english} showLabel={labelId === undefined || labelId === 'tea-house'} onTalk={talk('tea-house')} />
     <StationBadge id="inn" english={english} showLabel={labelId === undefined || labelId === 'inn'} onTalk={talk('inn')} />

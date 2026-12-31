@@ -28,6 +28,7 @@ export const KEIGO_ACT_5: KeigoAct = {
     },
     {
       id: 'keigo-5-2',
+      npcVoice: 'keigo-npc-5-1',
       npcLineJa: '次は締めの一文です。',
       npcLineZh: '接下來是收尾的一句。',
       npcLineEn: 'Next is the closing sentence.',
@@ -45,6 +46,7 @@ export const KEIGO_ACT_5: KeigoAct = {
     },
     {
       id: 'keigo-5-3',
+      npcVoice: 'keigo-npc-5-2',
       npcLineJa: '最後に、茶屋へお礼を伝えに行きましょう。',
       npcLineZh: '最後，去茶屋道謝吧。',
       npcLineEn: 'Finally, let us go thank the tea house.',

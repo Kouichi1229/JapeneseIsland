@@ -205,6 +205,7 @@ export default function Home() {
   const [teaStreetReturn, setTeaStreetReturn] = useState<TeaStreetReturnMode>('island');
   const [teaStreetPreview, setTeaStreetPreview] = useState<string | null>(null);
   const [teaStreetPreviewAct, setTeaStreetPreviewAct] = useState<number | null>(null);
+  const [teaStreetPreviewStamped, setTeaStreetPreviewStamped] = useState(false);
   const [walkFade, setWalkFade] = useState<'idle' | 'enter' | 'leave'>('idle');
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [onboardingMode, setOnboardingMode] = useState<'plan' | 'tour'>('plan');
@@ -804,6 +805,7 @@ export default function Home() {
     setTeaStreetOpen(false);
     setTeaStreetPreview(null);
     setTeaStreetPreviewAct(null);
+    setTeaStreetPreviewStamped(false);
     if (teaStreetReturn === 'island') {
       router.push('/island/keigo-island');
     } else {
@@ -821,6 +823,7 @@ export default function Home() {
       setTeaStreetPreview(parseTeaStreetCameraView(params.get('view')));
       const act = Number(params.get('act'));
       setTeaStreetPreviewAct(Number.isInteger(act) && act >= 1 && act <= 5 ? act : null);
+      setTeaStreetPreviewStamped(params.get('stamped') === '1');
       setSelected('keigo-island');
       setKyotoSandboxOpen(false);
       setWalkIslandId(null);
@@ -1327,6 +1330,7 @@ export default function Home() {
       returnMode={teaStreetReturn}
       previewView={teaStreetPreview}
       previewAct={teaStreetPreviewAct}
+      previewStamped={teaStreetPreviewStamped}
       onBack={exitTeaStreet}
     />}
 

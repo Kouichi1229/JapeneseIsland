@@ -6,7 +6,7 @@
  */
 
 export const KEIGO_UI = {
-  sealGlyph: '認',
+  sealGlyph: '印',
   friendName: '朋友',
   npcLabel: 'NPC',
   defaultPlayerName: '旅人',

@@ -13,6 +13,10 @@
   color: #43382c;
 }
 
+/* 關閉鈕固定在右上角，標題欄一律留出 46px：長標題折行也不會壓到 ✕。 */
+.keigo-dialog .love-dialog-head { padding-right: 46px; }
+.keigo-dialog .love-dialog-close { z-index: 2; }
+
 .keigo-body {
   display: grid;
   grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
