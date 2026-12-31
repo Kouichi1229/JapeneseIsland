@@ -7,6 +7,19 @@ export type ChangelogEnglishEntry = {
 };
 
 export const changelogEn: Record<string, ChangelogEnglishEntry> = {
+  'v2.8': {
+    title: 'Okinawa grand adventure official launch × Love Island crash fix × Scenario practice revamp',
+    highlights: [
+      'Okinawa grand adventure is officially open: the owner preview mode and permission tags are gone, so tap Okinawa on the archipelago map and press “Enter the Okinawa grand adventure” to land directly. All eight follow-along levels, the monorail, the souvenir guide and every district walk are open to all players.',
+      'Love Island crash fix: loading scenario practice and daily chat saves no longer freezes the screen, and all six characters open their dialogue and voice lines reliably.',
+      'Scenario practice revamp: the three-choice questions and the learned list are reorganised into one scenario per day; answer correctly to build affection and unlock a new topic on your next visit.',
+    ],
+    links: {
+      '/island/okinawa-island': 'Okinawa Island',
+      '/?island=love-island': 'Love Island',
+      '/progress': 'Adventurer Passport',
+    },
+  },
   'v2.7': {
     title: 'Vocab Adventure Island official launch × Kanazawa tea street keigo in five acts × 258 daily chats on Love Island × Okinawa stone path and workshop upgrade × Digital seal',
     highlights: [

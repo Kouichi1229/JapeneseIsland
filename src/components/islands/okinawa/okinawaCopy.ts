@@ -10,25 +10,12 @@ import type { ActiveLocale } from '../../../i18n/types';
 export interface OkinawaCopy {
   backToMap: string;
   backToExploration: string;
-  underConstruction: {
-    badge: string;
-    title: string;
-    body: string;
-    codeLabel: string;
-    placeholder: string;
-    submit: string;
-    wrong: string;
-    hint: string;
-    ownerNote: string;
-  };
   header: {
     eyebrow: string;
     title: string;
     subtitle: string;
     progress: (done: number, total: number) => string;
     book: string;
-    reset: string;
-    adminBadge: string;
     expand: string;
     collapse: string;
   };
@@ -126,25 +113,12 @@ export interface OkinawaCopy {
 const zh: OkinawaCopy = {
   backToMap: '← 回群島地圖',
   backToExploration: '← 回到沖繩探索島',
-  underConstruction: {
-    badge: '施工中',
-    title: '沖繩旅行島・施工中',
-    body: '紅瓦老街、石獅子與村民對話正在趕工。一般旅客目前無法登島；站長可輸入檢查碼先進來巡場。',
-    codeLabel: '站長檢查碼',
-    placeholder: '輸入站長檢查碼',
-    submit: '開啟檢查權限',
-    wrong: '檢查碼不正確，請再確認一次。',
-    hint: '檢查碼由站長保管，請向站長索取。',
-    ownerNote: '一般使用者會停留在這個施工中畫面，不會看到關卡與獎勵。',
-  },
   header: {
     eyebrow: 'OKINAWA TRAVEL ISLAND · 南國紅瓦老街',
     title: '沖繩旅行島',
     subtitle: '走近村民聽一句沖繩日常日語，開麥跟讀，通過八關把紀念品收進旅行手冊。',
     progress: (done, total) => `通關 ${done} / ${total}`,
     book: '打開伴手禮圖鑑',
-    reset: '重置檢查進度',
-    adminBadge: '站長檢查模式',
     expand: '展開',
     collapse: '收合',
   },
@@ -242,25 +216,12 @@ const zh: OkinawaCopy = {
 const en: OkinawaCopy = {
   backToMap: '← Back to island map',
   backToExploration: '← Back to Okinawa explorer island',
-  underConstruction: {
-    badge: 'Under construction',
-    title: 'Okinawa Travel Island · Under construction',
-    body: 'The red-tile street, shisa and villager dialogue are still being built. Travellers cannot enter yet; the site owner can enter the inspection code to look around.',
-    codeLabel: 'Owner inspection code',
-    placeholder: 'Enter the owner inspection code',
-    submit: 'Unlock inspection',
-    wrong: 'That code is not correct. Please check it again.',
-    hint: 'The site owner keeps this code; please ask them for it.',
-    ownerNote: 'Regular visitors stay on this construction screen and never see the levels or rewards.',
-  },
   header: {
     eyebrow: 'OKINAWA TRAVEL ISLAND · Red-tile southern street',
     title: 'Okinawa Travel Island',
     subtitle: 'Walk up to a villager, hear one everyday Okinawan phrase, repeat it with your mic, and clear all eight levels to fill your travel handbook.',
     progress: (done, total) => `Cleared ${done} / ${total}`,
     book: 'Open souvenir book',
-    reset: 'Reset inspection progress',
-    adminBadge: 'Owner inspection mode',
     expand: 'Expand',
     collapse: 'Collapse',
   },

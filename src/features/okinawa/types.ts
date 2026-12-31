@@ -9,7 +9,10 @@ import type { OkinawaShavedIceFlavorId } from '../../data/okinawa/shavedIce';
  */
 export interface OkinawaSaveState {
   version: 1;
-  /** 站長輸入檢查碼後才為 true；一般使用者永遠只看到施工中。 */
+  /**
+   * 舊版站長檢查模式留下的欄位。沖繩已正式開放，登島不再檢查這個值；
+   * 保留欄位是為了讓 `jli-okinawa` 與既有 `JLI1-` 存檔碼格式完全不變。
+   */
   adminUnlocked: boolean;
   completedLevelIds: OkinawaLevelId[];
   unlockedSouvenirIds: OkinawaSouvenirId[];

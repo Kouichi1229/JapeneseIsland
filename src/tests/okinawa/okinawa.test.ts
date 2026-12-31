@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 import {
   OKINAWA_HAND_PROP_IDS,
@@ -27,7 +28,7 @@ import {
   type OkinawaStorageLike,
 } from "@/features/okinawa/persistence/okinawaStorage";
 import { applyHandPropEquip, applyLevelClear } from "@/features/okinawa/progress";
-import { OKINAWA_ADMIN_CODE, OKINAWA_LEVEL_COIN_REWARD, OKINAWA_STORAGE_KEY } from "@/features/okinawa/constants";
+import { OKINAWA_LEVEL_COIN_REWARD, OKINAWA_STORAGE_KEY } from "@/features/okinawa/constants";
 import { getGrammarById } from "@/data/grammarRegistry";
 import {
   createDefaultProgress,
@@ -37,6 +38,8 @@ import {
   normalizeProgress,
 } from "@/features/progress/persistence/progressMigration";
 import type { UserProgress } from "@/types";
+
+const ROOT = process.cwd();
 
 function createMemoryStorage(): OkinawaStorageLike & { dump: () => Map<string, string> } {
   const map = new Map<string, string>();
@@ -102,9 +105,9 @@ describe("沖繩旅行島資料", () => {
     assert.equal(OKINAWA_LEVEL_COIN_REWARD, 15);
   });
 
-  it("站長檢查碼常數存在，且預設不開放島嶼", () => {
-    assert.ok(OKINAWA_ADMIN_CODE.trim().length > 0);
-    assert.equal(createDefaultOkinawaState().adminUnlocked, false);
+  it("正式開放後頁面不再有站長檢查碼或預覽閘門", () => {
+    const page = readFileSync(join(ROOT, "src/components/islands/okinawa/OkinawaIslandPage.tsx"), "utf8");
+    assert.equal(/adminUnlocked|OkinawaAdminGate/.test(page), false);
   });
 
   it("備援聽力題取其他關卡的範例句", () => {

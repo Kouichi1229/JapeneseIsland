@@ -30,7 +30,6 @@ import OkinawaRailRideOverlay from '../../components/islands/okinawa/rail/Okinaw
 import OkinawaStageHeader from '../../components/islands/okinawa/OkinawaStageHeader';
 import OkinawaLevelList from '../../components/islands/okinawa/OkinawaLevelList';
 import OkinawaGuideRadar from '../../components/islands/okinawa/OkinawaGuideRadar';
-import OkinawaAdminGate from '../../components/islands/okinawa/OkinawaAdminGate';
 import OkinawaAchievementBanner from '../../components/islands/okinawa/casual/OkinawaAchievementBanner';
 import OkinawaCasualChatPanel from '../../components/islands/okinawa/casual/OkinawaCasualChatPanel';
 import OkinawaBenchPrompt from '../../components/islands/okinawa/OkinawaBenchPrompt';
@@ -360,7 +359,7 @@ describe('沖繩旅行島英文版零中文殘留守門', () => {
     expect([...new Set(failures)]).toEqual([]);
   });
 
-  it('頁首、關卡清單、導覽雷達與站長檢查畫面 en 模式都無中文', () => {
+  it('頁首、關卡清單與導覽雷達 en 模式都無中文', () => {
     const copy = getOkinawaCopy('en');
     const failures: string[] = [];
     const cases = [
@@ -376,7 +375,6 @@ describe('沖繩旅行島英文版零中文殘留守門', () => {
         locale: 'en', mapId: 'naha-airport', completedLevelIds: ['customs'],
         onSelectMap: () => {}, onSelectLevel: () => {}, onClose: () => {},
       })),
-      renderToStaticMarkup(React.createElement(OkinawaAdminGate, { locale: 'en', onUnlock: () => true })),
     ];
     for (const html of cases) failures.push(...markupResidue(html));
     expect([...new Set(failures)]).toEqual([]);

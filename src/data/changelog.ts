@@ -24,6 +24,21 @@ export type ChangelogEntry = {
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: 'v2.8',
+    date: '2026-12-31',
+    title: '沖繩大地遊戲正式開放 × 戀愛島崩潰修復 × 情境練習改版',
+    highlights: [
+      '沖繩大地遊戲正式開放：站長預覽模式與權限標籤全部移除，在群島地圖點沖繩島按「進入沖繩大地遊戲」就能直接登島，八關跟讀、單軌電車、伴手禮圖鑑與分區散步全面開放給所有玩家。',
+      '戀愛心動島崩潰修復：情境練習與日常對話的存檔讀取不再讓畫面卡死，六位角色都能穩定開啟對話與語音。',
+      '情境練習改版：三選一題目與已學習清單重新整理，每天一組情境，答對就能累積好感度並在下次見面解鎖新話題。',
+    ],
+    links: [
+      { label: '沖繩島', href: '/island/okinawa-island', icon: 'hiker' },
+      { label: '戀愛島', href: '/?island=love-island', icon: 'heart' },
+      { label: '進度護照', href: '/progress', icon: 'medal' },
+    ],
+  },
+  {
     version: 'v2.7',
     date: '2026-12-31',
     title: '單字冒險島正式開放 × 金澤茶街敬語五幕 × 戀愛島日常 258 組 × 沖繩石疊道與工坊升級 × 數位印章',
