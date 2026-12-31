@@ -63,9 +63,11 @@ describe('金澤茶屋街沙盒布局', () => {
       assert.ok(nextX >= TEA_STREET.walkMinX && nextX <= TEA_STREET.walkMaxX);
       assert.ok(nextZ >= TEA_STREET.walkMinZ && nextZ <= TEA_STREET.walkMaxZ);
     }
-    const [px, pz] = resolveTeaStreetPosition(2.05, 12);
-    const display = Math.hypot(px - 2.05, pz - 12);
-    assert.ok(display > 0, '展示櫃碰撞應把玩家推出');
+    const [px, pz] = resolveTeaStreetPosition(-1.4, -17.9);
+    const board = Math.hypot(px + 1.55, pz + 18);
+    assert.ok(board > 0.49, '河岸佈告板碰撞應把玩家推出');
+    const [wx, wz] = resolveTeaStreetPosition(2.05, 12);
+    assert.deepEqual([wx, wz], [1.85, 12], '街上已無店面擺設，只有走廊邊界');
   });
 
   it('出生點與返回點都在可行走範圍內，且返回點在出生點後方', () => {
@@ -79,7 +81,7 @@ describe('金澤茶屋街沙盒布局', () => {
   it('街景與店面室內截圖機位都存在，俯視機位高於整條街', () => {
     assert.deepEqual(TEA_STREET_CAMERA_VIEWS, [
       'panorama', 'facade', 'station1', 'station2', 'station3', 'station4', 'station5', 'bridge', 'top',
-      'shop1', 'shop2', 'shop3', 'shop4', 'shop5',
+      'shop1', 'shop2', 'shop3', 'shop4',
     ]);
     for (const view of TEA_STREET_CAMERA_VIEWS) {
       const setup = teaStreetCameraSetup(view);
@@ -90,6 +92,7 @@ describe('金澤茶屋街沙盒布局', () => {
     }
     assert.ok(teaStreetCameraSetup('top').position[1] > TEA_STREET.length);
     assert.equal(parseTeaStreetCameraView('station5'), 'station5');
+    assert.equal(parseTeaStreetCameraView('shop5'), null, '第五站沒有室內機位');
     assert.equal(parseTeaStreetCameraView('nope'), null);
   });
 

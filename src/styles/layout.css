@@ -791,9 +791,6 @@ html[data-theme="night-sea"] .site-footer-notice-body p{color:#CBD5E1}
  * 金澤・東茶屋街：學習頁茶屋入口與茶屋街實境體驗標示
  * ------------------------------------------------------------------ */
 .tea-street-shell{background:radial-gradient(circle at 50% 18%,#f6e7c8 0%,#d9c4a0 55%,#9e8a6d 100%)}
-.tea-station-label{display:grid;justify-items:center;gap:1px;padding:6px 10px;border:1px solid #e6c07a;border-radius:12px;background:#2d2119e6;color:#ffe9c0;box-shadow:0 6px 18px #1c120a66;white-space:nowrap;line-height:1.15}
-.tea-station-label strong{font-size:12px;font-weight:800;letter-spacing:.02em}
-.tea-station-label small{font-size:10px;color:#f2d9a8;opacity:.9}
 .tea-street-sign{display:grid;place-items:center;width:62px;height:104px;padding:5px 3px;border:3px solid #3a2a1d;border-radius:4px;background:linear-gradient(#fbf0cf,#eed8a2);color:#3a2418;box-shadow:0 0 12px #ffcf7a99;line-height:1.05}
 .tea-street-sign strong{font-size:20px;font-weight:900;writing-mode:vertical-rl;letter-spacing:.12em}
 .tea-street-sign small{font-size:7px;font-weight:800;letter-spacing:.08em;color:#7a4a2c}

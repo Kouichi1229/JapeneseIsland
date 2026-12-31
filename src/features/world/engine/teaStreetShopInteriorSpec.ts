@@ -1,16 +1,17 @@
 /**
- * 金澤茶街・五站店面室內的純幾何計畫。
+ * 金澤茶街・前四站店面室內的純幾何計畫。
  *
  * 房間一律長在町家排屋的量體裡（立面 X=+2.2、屋身到 X=+8.2），
  * 站點 z 就是房間中心，櫃檯、貨架、座位、燈籠與店員站位全部集中在這裡。
+ * 第五站「河岸佈告欄」是純戶外互動（見 `teaStreetBoardFocus.ts`），沒有室內房間。
  * 3D 元件只讀取這些數字，不得另寫尺寸；本檔不碰 React、Three.js 或瀏覽器 API。
  */
 import { MACHIYA_ROW, TEA_STREET_STATIONS, type TeaStreetStationId } from './teaStreetLayout';
 
-export type ShopInteriorId = TeaStreetStationId;
+/** 只有前四間町家有室內店面；佈告欄在戶外。 */
+export type ShopInteriorId = Exclude<TeaStreetStationId, 'board'>;
 export type ShopFloorKind = 'tatami' | 'stone' | 'wood';
 export type ShopCounterKind = 'display' | 'desk' | 'table';
-export type ShopNpcStyle = 'kimono' | 'casual';
 export type ShopCircle = { x: number; z: number; radius: number };
 
 /** 室內淨尺寸：房間夾在町家立面與背牆之間，天花板留給吊燈籠。 */
@@ -49,10 +50,9 @@ export const SHOP_CAMERA = {
 } as const;
 
 export interface ShopNpcOutfit {
-  style: ShopNpcStyle;
-  /** 和服主色；casual 時為上衣。 */
+  /** 和服主色。 */
   garment: string;
-  /** 腰帶；casual 時為外套。 */
+  /** 腰帶。 */
   obi: string;
   /** 內領／襯衫。 */
   collar: string;
@@ -123,11 +123,6 @@ export interface ShopFeatures {
   keyRack?: boolean;
   /** 禮盒。 */
   gifts?: boolean;
-  /** 佈告板。 */
-  noticeBoard?: boolean;
-  /** 卷軸公告。 */
-  scrolls?: boolean;
-  /** 座卓與坐墊。 */
 }
 
 export interface ShopPalette {

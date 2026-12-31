@@ -21,6 +21,12 @@ const tick = (state: ShopVisitState, seconds: number, step = 1 / 60): ShopVisitS
 };
 
 describe('茶街進店狀態機', () => {
+  it('只有前四間町家有室內流程，河岸佈告欄永遠留在街上', () => {
+    // 型別層面已把 board 排除在 ShopInteriorId 之外；這裡守著狀態機不會替它開黑幕。
+    const street = beginShopEnter(INITIAL_SHOP_VISIT, 'wagashi');
+    assert.equal(street.stage, 'entering');
+    assert.equal(shopVisitInteriorId(INITIAL_SHOP_VISIT), null);
+  });
   it('起點在街上，進店後依序是進門動畫→店內', () => {
     assert.equal(INITIAL_SHOP_VISIT.stage, 'street');
     const entering = beginShopEnter(INITIAL_SHOP_VISIT, 'wagashi');
@@ -53,12 +59,12 @@ describe('茶街進店狀態機', () => {
   });
 
   it('出店：黑幕先壓滿，動畫跑完回到街上並清掉站點', () => {
-    const inside: ShopVisitState = { stage: 'inside', station: 'board', elapsed: 1 };
+    const inside: ShopVisitState = { stage: 'inside', station: 'meeting', elapsed: 1 };
     const exiting = beginShopExit(inside);
     assert.equal(exiting.stage, 'exiting');
     assert.equal(shopVisitVeil(exiting), 0, '出店第一幀還看得到店內');
     assert.ok(shopVisitVeil({ ...exiting, elapsed: 0.12 }) > 0.3, '穿過立面之前黑幕已經壓上');
-    assert.equal(shopVisitInteriorId(exiting), 'board', '出店動畫期間室內還在');
+    assert.equal(shopVisitInteriorId(exiting), 'meeting', '出店動畫期間室內還在');
     const street = tick(exiting, SHOP_VISIT_TIMING.exitSeconds + 0.1);
     assert.equal(street.stage, 'street');
     assert.equal(street.station, null);

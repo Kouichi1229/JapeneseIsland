@@ -112,15 +112,21 @@ export const TEA_STREET_BUILDINGS: TeaStreetBox[] = [
   { minX: -12, maxX: 12, minZ: -37.6, maxZ: -34.4 },
 ];
 
-/** 站點道具的碰撞圓（桌子、展示櫃、傘柱、佈告板等）。 */
+/** 街道上僅存的實體障礙：路燈與河岸佈告板（店面擺設全部收進室內）。 */
 export const TEA_STREET_OBSTACLES: TeaStreetCircle[] = [
-  { x: 2.05, z: 12, radius: 0.62 },
-  { x: 1.05, z: 4.25, radius: 0.78 },
-  { x: 1.05, z: 4.9, radius: 0.26 },
-  { x: 1.0, z: -12, radius: 0.92 },
   { x: -1.55, z: -18, radius: 0.5 },
   ...TEA_STREET_LAMPS.map((lamp) => ({ x: lamp.x, z: lamp.z, radius: 0.16 })),
 ];
+
+/** 前四間町家店面：街上只留招牌、暖簾與拉門，店員與擺設一律在室內。 */
+export const TEA_STREET_SHOP_STATIONS = TEA_STREET_STATIONS.filter(
+  (station) => station.id !== 'board',
+);
+
+export function teaStreetStationAtZ(z: number, tolerance = 2.5): TeaStreetStationId | null {
+  const hit = TEA_STREET_STATIONS.find((station) => Math.abs(station.z - z) <= tolerance);
+  return hit ? hit.id : null;
+}
 
 export function plantBox(
   tree: (typeof TEA_STREET_TREES)[number],
@@ -203,12 +209,11 @@ export type TeaStreetCameraView =
   | 'station5'
   | 'bridge'
   | 'top'
-  /** 店面室內截圖機位（shop1～shop5）：實際鏡頭由室內舞台擺位。 */
+  /** 店面室內截圖機位（shop1～shop4）：實際鏡頭由室內舞台擺位。 */
   | 'shop1'
   | 'shop2'
   | 'shop3'
-  | 'shop4'
-  | 'shop5';
+  | 'shop4';
 
 export const TEA_STREET_CAMERA_VIEWS: TeaStreetCameraView[] = [
   'panorama',
@@ -224,7 +229,6 @@ export const TEA_STREET_CAMERA_VIEWS: TeaStreetCameraView[] = [
   'shop2',
   'shop3',
   'shop4',
-  'shop5',
 ];
 
 export function parseTeaStreetCameraView(value: string | null | undefined): TeaStreetCameraView | null {
@@ -259,7 +263,6 @@ export function teaStreetCameraSetup(view: TeaStreetCameraView): {
     case 'shop2':
     case 'shop3':
     case 'shop4':
-    case 'shop5':
       // 室內鏡頭由 ShopInteriorStage 依店面資料擺位，這裡只留一個安全的遠景後備值。
       return { position: [2.78, 2.5, 4], target: [5.75, 1.02, 0] };
     case 'panorama':
