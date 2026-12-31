@@ -47,3 +47,44 @@ export const KEIGO_UI = {
   replayFriendVoice: '重聽朋友語音',
   claimCertificate: '領取見習證書並返回主島',
 };
+
+/** 中英成對的介面文案：新增文案一律放這裡，英文版畫面不會殘留中文。 */
+export interface KeigoUiText {
+  zh: string;
+  en: string;
+}
+
+export const KEIGO_UI_TEXT = {
+  /** 右上角收合式選單：離開茶屋街的出口收在這裡，並附二次確認。 */
+  menuToggle: { zh: '≡ 選單', en: '≡ Menu' },
+  menuTitle: { zh: '茶屋街選單', en: 'Chaya District menu' },
+  menuClose: { zh: '關閉選單', en: 'Close menu' },
+  leaveStreet: { zh: '← 返回敬語島', en: '← Back to Keigo Island' },
+  leaveConfirmBody: {
+    zh: '確定要離開茶屋街實境體驗嗎？未完成的見習進度將會重置',
+    en: 'Leave the Chaya District immersion? Unfinished apprentice progress will be reset.',
+  },
+  leaveConfirmYes: { zh: '確定離開', en: 'Yes, leave' },
+  leaveConfirmNo: { zh: '留在茶屋街', en: 'Stay here' },
+  /** 店內左上角主按鈕：走出店面。 */
+  exitShop: { zh: '走出店面', en: 'Step outside' },
+  exitRingHint: {
+    zh: '走進門口的金色光圈，或直接點箭頭，就能走出店面。',
+    en: 'Step into the golden ring at the doorway, or tap the arrow, to leave the shop.',
+  },
+  /** 兩階段進度：五站完成後解鎖全街自由複習。 */
+  freeReviewBadge: { zh: '見習修了・全街自由複習', en: 'Apprenticeship complete · Free review' },
+  freeReviewHint: {
+    zh: '五站都已解鎖，可自由進入任一店舖重溫對話。',
+    en: 'All five stops are unlocked — step into any shop to replay its dialogue.',
+  },
+  reviewChip: { zh: '複習', en: 'Review' },
+  reviewDone: {
+    zh: '本站複習完成，可再走進其他店舖重溫。',
+    en: 'Review complete. Step into any other shop whenever you like.',
+  },
+} satisfies Record<string, KeigoUiText>;
+
+export function keigoUiText(entry: KeigoUiText, english: boolean): string {
+  return english ? entry.en : entry.zh;
+}

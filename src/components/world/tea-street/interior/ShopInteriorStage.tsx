@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { OrbitControls as Controls } from 'three-stdlib';
@@ -10,14 +10,26 @@ import {
   shopEntryPose,
   shopInteriorHeightAt,
 } from '../../../../features/world/engine/teaStreetShopInteriors';
+import {
+  shopExitCamera,
+  shopExitDistance,
+  shopExitPeekWeight,
+  shopExitReached,
+} from '../../../../features/world/engine/teaStreetShopExit';
 import { shopVisitProgress, type ShopVisitState } from '../../../../features/world/engine/teaStreetShopVisit';
 import ShopInteriorRoom from './ShopInteriorRoom';
 import ShopInteriorFurniture from './ShopInteriorFurniture';
 import ShopInteriorNpc from './ShopInteriorNpc';
+import ShopInteriorExit from './ShopInteriorExit';
 import type { ShopReactionState } from '../shopReaction';
 
 const MOVE_KEYS: Record<string, string> = { w: 'w', a: 'a', s: 's', d: 'd', ArrowUp: 'w', ArrowLeft: 'a', ArrowDown: 's', ArrowRight: 'd' };
 const INDOOR_SPEED = 2.6;
+/** 每幀重複使用的向量，避免在 useFrame 裡一直 new。 */
+const cameraPosition = new THREE.Vector3();
+const cameraTarget = new THREE.Vector3();
+const exitPosition = new THREE.Vector3();
+const exitTarget = new THREE.Vector3();
 const smoothstep = (value: number) => {
   const t = Math.min(1, Math.max(0, value));
   return t * t * (3 - 2 * t);
@@ -38,7 +50,9 @@ export default function ShopInteriorStage({
   english,
   preview = false,
   frozen = false,
+  exitHighlight = false,
   onTalk,
+  onExit,
 }: {
   visit: ShopVisitState;
   actor: React.MutableRefObject<THREE.Vector3>;
@@ -51,12 +65,19 @@ export default function ShopInteriorStage({
   preview?: boolean;
   /** 對話浮層或全站彈窗開啟時凍結走動。 */
   frozen?: boolean;
+  /** 答完該店題目：門口光圈與金色 ▼ 一起亮起來。 */
+  exitHighlight?: boolean;
   onTalk?: () => void;
+  /** 踩進門口光圈或點箭頭：走出店面回到茶屋街。 */
+  onExit?: () => void;
 }) {
   const shop = getShopInterior(visit.station ?? 'wagashi');
   const camera = useThree((state) => state.camera);
   const keys = useRef(new Set<string>());
   const walkTarget = useRef<THREE.Vector3 | null>(null);
+  const exitView = useMemo(() => shopExitCamera(shop.id), [shop.id]);
+  const peek = useRef(0);
+  const exitFired = useRef(false);
   const startView = useRef<{ position: THREE.Vector3; target: THREE.Vector3 } | null>(null);
   const interiorView = useRef({
     position: new THREE.Vector3(...shop.camera.position),
@@ -67,6 +88,9 @@ export default function ShopInteriorStage({
     const current = controls.current;
     interiorView.current.position.set(...shop.camera.position);
     interiorView.current.target.set(...shop.camera.target);
+    exitPosition.set(...exitView.position);
+    exitTarget.set(...exitView.target);
+    peek.current = 0;
     startView.current = {
       position: camera.position.clone(),
       target: current ? current.target.clone() : new THREE.Vector3(),
@@ -98,6 +122,11 @@ export default function ShopInteriorStage({
       current.maxPolarAngle = limits.maxPolarAngle;
     };
   }, [actor, camera, controls, direction, shop.camera.position, shop.camera.target, shop.spawn, visit.stage]);
+
+  // 每次重新進店都能再踩一次出口光圈。
+  useEffect(() => {
+    if (visit.stage !== 'inside') exitFired.current = false;
+  }, [visit.stage]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -146,44 +175,57 @@ export default function ShopInteriorStage({
       return;
     }
     if (stage !== 'inside') return;
-    // 店內待機一律鎖在安全斜俯角機位：關掉對話框、拖曳或殘餘阻尼都不會把鏡頭推進米色牆體。
-    camera.position.copy(interiorView.current.position);
-    if (current) current.target.copy(interiorView.current.target);
-    camera.lookAt(interiorView.current.target);
-    if (preview || frozen) { moving.current = false; return; }
-    const analog = virtualMoveRef?.current ?? null;
-    const analogActive = Boolean(analog && Math.hypot(analog.x, analog.y) > 0.01);
-    const keyX = Number(keys.current.has('d')) - Number(keys.current.has('a'));
-    const keyY = Number(keys.current.has('s')) - Number(keys.current.has('w'));
-    let moveX = keyX + (analogActive ? analog!.x : 0);
-    let moveZ = keyY + (analogActive ? analog!.y : 0);
-    if (Math.hypot(moveX, moveZ) > 0.01) {
-      walkTarget.current = null;
-      const magnitude = Math.hypot(moveX, moveZ);
-      moveX /= magnitude;
-      moveZ /= magnitude;
-    } else if (walkTarget.current) {
-      const dx = walkTarget.current.x - actor.current.x;
-      const dz = walkTarget.current.z - actor.current.z;
-      const distance = Math.hypot(dx, dz);
-      if (distance > 0.1) {
-        moveX = dx / distance;
-        moveZ = dz / distance;
-      } else {
+    if (preview || frozen) {
+      moving.current = false;
+    } else {
+      const analog = virtualMoveRef?.current ?? null;
+      const analogActive = Boolean(analog && Math.hypot(analog.x, analog.y) > 0.01);
+      const keyX = Number(keys.current.has('d')) - Number(keys.current.has('a'));
+      const keyY = Number(keys.current.has('s')) - Number(keys.current.has('w'));
+      let moveX = keyX + (analogActive ? analog!.x : 0);
+      let moveZ = keyY + (analogActive ? analog!.y : 0);
+      if (Math.hypot(moveX, moveZ) > 0.01) {
         walkTarget.current = null;
+        const magnitude = Math.hypot(moveX, moveZ);
+        moveX /= magnitude;
+        moveZ /= magnitude;
+      } else if (walkTarget.current) {
+        const dx = walkTarget.current.x - actor.current.x;
+        const dz = walkTarget.current.z - actor.current.z;
+        const distance = Math.hypot(dx, dz);
+        if (distance > 0.1) {
+          moveX = dx / distance;
+          moveZ = dz / distance;
+        } else {
+          walkTarget.current = null;
+        }
+      }
+      if (moveX || moveZ) {
+        const [nextX, nextZ] = resolveShopInteriorPosition(
+          shop.id,
+          actor.current.x + moveX * INDOOR_SPEED * delta,
+          actor.current.z + moveZ * INDOOR_SPEED * delta,
+        );
+        actor.current.set(nextX, shopInteriorHeightAt(), nextZ);
+        direction.current = Math.atan2(moveX, moveZ);
+        moving.current = true;
+      } else {
+        moving.current = false;
       }
     }
-    if (moveX || moveZ) {
-      const [nextX, nextZ] = resolveShopInteriorPosition(
-        shop.id,
-        actor.current.x + moveX * INDOOR_SPEED * delta,
-        actor.current.z + moveZ * INDOOR_SPEED * delta,
-      );
-      actor.current.set(nextX, shopInteriorHeightAt(), nextZ);
-      direction.current = Math.atan2(moveX, moveZ);
-      moving.current = true;
-    } else {
-      moving.current = false;
+
+    // 門口出口：走近光圈鏡頭就轉向門洞，踩進光圈立刻走出店面。
+    const distanceToExit = shopExitDistance(shop.id, actor.current.x, actor.current.z);
+    peek.current = THREE.MathUtils.damp(peek.current, shopExitPeekWeight(distanceToExit), 4.5, delta);
+    cameraPosition.lerpVectors(interiorView.current.position, exitPosition, peek.current);
+    cameraTarget.lerpVectors(interiorView.current.target, exitTarget, peek.current);
+    // 店內待機一律鎖在安全機位：關掉對話框、拖曳或殘餘阻尼都不會把鏡頭推進米色牆體。
+    camera.position.copy(cameraPosition);
+    if (current) current.target.copy(cameraTarget);
+    camera.lookAt(cameraTarget);
+    if (!preview && !frozen && onExit && shopExitReached(shop.id, actor.current.x, actor.current.z) && !exitFired.current) {
+      exitFired.current = true;
+      onExit();
     }
   });
 
@@ -199,6 +241,7 @@ export default function ShopInteriorStage({
       preview={preview}
       onTalk={onTalk}
     />
+    <ShopInteriorExit shopId={shop.id} highlight={exitHighlight} onExit={onExit} />
     <mesh
       position={[(walk.minX + walk.maxX) / 2, 0.05, (walk.minZ + walk.maxZ) / 2]}
       rotation={[-Math.PI / 2, 0, 0]}

@@ -78,6 +78,35 @@ export function keigoPendingStation(completed: readonly KeigoStationId[]): Keigo
   return KEIGO_STATION_ORDER.find((entry) => !completed.includes(entry)) ?? null;
 }
 
+/**
+ * 兩階段進度：首輪照 1 → 5 的劇情順序引導，五站全數完成（含第五站佈告欄）後
+ * 自動解鎖「全街自由複習」。狀態一律由既有的見習進度推導，不寫入任何存檔。
+ */
+export function keigoFreeReviewUnlocked(completed: readonly KeigoStationId[]): boolean {
+  return KEIGO_STATION_ORDER.every((stationId) => completed.includes(stationId));
+}
+
+/**
+ * 走進店裡時該給玩家什麼：
+ * locked（還沒輪到）→ guided（首輪引導，開本站題目）→ greeting（已完成但還沒通關，只寒暄）
+ * → replay（通關後自由複習，重跑該店對話）。
+ */
+export type KeigoStationEntry = 'locked' | 'guided' | 'greeting' | 'replay';
+
+export function keigoStationEntry(
+  completed: readonly KeigoStationId[],
+  stationId: KeigoStationId,
+): KeigoStationEntry {
+  if (!keigoStationUnlocked(completed, stationId)) return 'locked';
+  if (!completed.includes(stationId)) return 'guided';
+  return keigoFreeReviewUnlocked(completed) ? 'replay' : 'greeting';
+}
+
+/** 自由複習模式：任何一家店都可以重新跑一次該店對話。 */
+export function keigoStationReplayable(completed: readonly KeigoStationId[], stationId: KeigoStationId): boolean {
+  return keigoStationEntry(completed, stationId) === 'replay';
+}
+
 /** 開一場只屬於這一站的對話（題號區間固定在本站）。 */
 export function startKeigoStation(stationId: KeigoStationId): KeigoDialogueState {
   return createKeigoState(keigoStationRange(stationId).actId);
