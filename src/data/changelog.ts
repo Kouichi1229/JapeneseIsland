@@ -26,10 +26,9 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
     version: 'v2.8',
     date: '2026-12-31',
-    title: '沖繩大地遊戲正式開放 × 戀愛島情境練習',
+    title: '沖繩大地遊戲正式開放',
     highlights: [
       '沖繩大地遊戲正式開放：在群島地圖點沖繩島按「進入沖繩大地遊戲」就能登島，八關跟讀、單軌電車、伴手禮圖鑑與分區散步全面開放。',
-      '戀愛島情境練習：每天一組三選一情境，答對累積好感度，學過的情境收進已學習清單可隨時重看。',
     ],
     links: [
       { label: '沖繩島', href: '/island/okinawa-island', icon: 'hiker' },
@@ -40,11 +39,9 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
     version: 'v2.7',
     date: '2026-12-31',
-    title: '單字冒險島正式開放 × 金澤茶街敬語五幕 × 戀愛島日常 258 組',
+    title: '單字冒險島正式開放',
     highlights: [
       '單字冒險島正式開放：從群島地圖點島或底部導覽就能登島，N5～N1 三章言靈試煉、道具茶屋與錯題淨化全面開放。',
-      '金澤茶街敬語五幕上線：走進東茶屋街，和菓子店店員、旅館女將到同行朋友各一幕，錯了停下來重選，練會丁寧語、尊敬語、謙讓語與常體的使用時機。',
-      '戀愛心動島日常對話擴充 258 組：六位角色 Lv.1～Lv.5 各有專屬話題輪播，日常閒聊不再反覆聽到同一句。',
     ],
     links: [
       { label: '單字冒險島', href: '/vocab-rpg', icon: 'sword' },
