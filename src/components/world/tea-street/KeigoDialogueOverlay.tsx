@@ -146,11 +146,13 @@ export default function KeigoDialogueOverlay({
         </div>
         : <div className="keigo-frost-body">
           {coaching && <KeigoContextPill context={coaching.context} english={english} />}
-          {question.npcLineJa && <p className="keigo-frost-line" lang="ja">{resolveKeigoName(question.npcLineJa, playerName)}</p>}
+          <div className="keigo-frost-line-row">
+            {question.npcLineJa && <p className="keigo-frost-line" lang="ja">{resolveKeigoName(question.npcLineJa, playerName)}</p>}
+            {hasReplay && <button type="button" className="keigo-frost-replay" onClick={replayVoice}>
+              <GameIcon name="sound" size={13} /> {english ? 'Replay voice' : KEIGO_UI.replayVoice}
+            </button>}
+          </div>
           {(question.npcLineZh || question.npcLineEn) && <p className="keigo-frost-trans">{resolveKeigoName(localeText(question.npcLineZh, question.npcLineEn), playerName)}</p>}
-          {hasReplay && <button type="button" className="keigo-frost-replay" onClick={replayVoice}>
-            <GameIcon name="sound" size={13} /> {english ? 'Replay voice' : KEIGO_UI.replayVoice}
-          </button>}
 
           <p className="keigo-frost-prompt">{english ? question.promptEn : question.promptZh}</p>
           {isBlank && <p className="keigo-frost-blank" lang="ja">{question.blankJa?.replace('{answer}', '＿＿')}</p>}

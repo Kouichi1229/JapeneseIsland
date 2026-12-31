@@ -6,7 +6,6 @@ import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import type { OrbitControls as Controls } from 'three-stdlib';
 import type { CharacterAppearance } from '../../../types';
-import CharacterModel from '../CharacterModel';
 import { SkyDome, type WorldTheme } from '../WorldScene';
 import { SceneResourceCleanup } from '../../../utils/threeResources';
 import { playPortalWarp } from '../../../utils/soundEffects';
@@ -27,6 +26,8 @@ import {
   boardFocusLeft,
 } from '../../../features/world/engine/teaStreetBoardFocus';
 import ShopInteriorStage from './interior/ShopInteriorStage';
+import TeaStreetAdventurer from './TeaStreetAdventurer';
+import type { TeaStreetHandPropId } from '../../../features/world/engine/teaStreetPlayerGesture';
 import TeaStreetGround from './TeaStreetGround';
 import TeaStreetMachiya from './TeaStreetMachiya';
 import TeaStreetRiverside from './TeaStreetRiverside';
@@ -36,25 +37,6 @@ import { createBoardCameraRig } from './teaStreetBoardCameraRig';
 import type { ShopReactionState } from './shopReaction';
 
 const RETURN_TRIGGER_RADIUS = 0.95;
-
-function Adventurer({ actor, moving, direction, appearance }: {
-  actor: React.MutableRefObject<THREE.Vector3>;
-  moving: React.MutableRefObject<boolean>;
-  direction: React.MutableRefObject<number>;
-  appearance: CharacterAppearance;
-}) {
-  const root = useRef<THREE.Group>(null);
-  const state = useRef({ moving: false });
-  useFrame(({ clock }) => {
-    if (!root.current) return;
-    const t = clock.elapsedTime;
-    state.current.moving = moving.current;
-    root.current.position.copy(actor.current);
-    root.current.position.y += moving.current ? Math.abs(Math.sin(t * 11)) * 0.04 : 0;
-    root.current.rotation.y = moving.current ? direction.current : Math.sin(t * 0.35) * 0.12;
-  });
-  return <group ref={root}><CharacterModel appearance={appearance} stateRef={state} /></group>;
-}
 
 export type TeaStreetSceneProps = {
   theme: WorldTheme;
@@ -89,6 +71,14 @@ export type TeaStreetSceneProps = {
   boardCallToken?: number;
   /** 玩家跨進／離開佈告欄感應圈。 */
   onBoardNear?: (near: boolean) => void;
+  /** 目前站點的手持道具：進店時端著托盤／抹茶碗／禮盒，出店自動卸除。 */
+  handProp?: TeaStreetHandPropId | null;
+  /** 遞增即演出一次 2 秒的遞交鞠躬。 */
+  bowToken?: number;
+  /** 答完該店題目：門口出口光圈與金色 ▼ 高亮。 */
+  exitHighlight?: boolean;
+  /** 踩進門口光圈或點箭頭：走出店面。 */
+  onExitShop?: () => void;
 };
 
 export default function TeaStreetScene({
@@ -113,6 +103,10 @@ export default function TeaStreetScene({
   boardFocus = false,
   boardCallToken = 0,
   onBoardNear,
+  handProp = null,
+  bowToken = 0,
+  exitHighlight = false,
+  onExitShop,
 }: TeaStreetSceneProps) {
   const preview = parseTeaStreetCameraView(previewView);
   const spawn = useMemo(() => new THREE.Vector3(TEA_STREET_SPAWN[0], TEA_STREET.surfaceY, TEA_STREET_SPAWN[1]), []);
@@ -319,7 +313,14 @@ export default function TeaStreetScene({
       <planeGeometry args={[TEA_STREET.width, TEA_STREET.length]} />
       <meshBasicMaterial transparent opacity={0} depthWrite={false} />
     </mesh>}
-    {(!preview || interiorId) && <Adventurer actor={actor} moving={moving} direction={direction} appearance={appearance} />}
+    {(!preview || interiorId) && <TeaStreetAdventurer
+      actor={actor}
+      moving={moving}
+      direction={direction}
+      appearance={appearance}
+      handProp={handProp}
+      bowToken={bowToken}
+    />}
     {ripple && <ClickRipple key={ripple.key} position={ripple.position} />}
     {interiorId && <ShopInteriorStage
       visit={visit}
@@ -332,7 +333,9 @@ export default function TeaStreetScene({
       english={english}
       preview={Boolean(preview)}
       frozen={dialogueOpen || modalOpen}
+      exitHighlight={exitHighlight}
       onTalk={onTalkKeeper ? () => onTalkKeeper(interiorId) : undefined}
+      onExit={onExitShop}
     />}
   </>;
 }
