@@ -162,7 +162,8 @@ export const SHIRAKAWA_PROPS: readonly ShirakawaProp[] = [
   sign('a-bus-stop-sign', 'bus_observatory', -2.95, 6.6, '白川郷バスターミナル', '白川鄉巴士總站', 'Shirakawa-go Bus Terminal'),
   { id: 'a-street-lamp', zoneId: 'bus_observatory', kind: 'lamp', x: -3.0, z: 1.2, width: 0.4, depth: 0.4, height: 3.6 },
   { id: 'a-shuttle-bus', zoneId: 'bus_observatory', kind: 'bus', x: 4.3, z: 5.5, width: 2.6, depth: 9, height: 3.0 },
-  { id: 'a-stairs', zoneId: 'bus_observatory', kind: 'stairs', x: 0, z: -11.8, width: 2.4, depth: 4.8, height: 2.4 },
+  // 木棧雪階長在展望台正面（朝向巴士總站），座標與 `shirakawaObservatoryStairs` 同源。
+  { id: 'a-stairs', zoneId: 'bus_observatory', kind: 'stairs', x: 0, z: -7.6, width: 2.4, depth: 3.6, height: 2.4 },
   ...fenceRow('bus_observatory', -18.6, 5),
   { id: 'a-binoculars', zoneId: 'bus_observatory', kind: 'binoculars', x: 0, z: -17.2, width: 0.8, depth: 0.8, height: 1.5 },
   sign('a-observatory-sign', 'bus_observatory', -7.4, -14.4, '荻町城跡展望台', '荻町城跡展望台', 'Ogimachi Castle Ruins Observatory', 2.1, 2.0),

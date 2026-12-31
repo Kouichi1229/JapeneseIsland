@@ -19,6 +19,7 @@ import {
 } from '../../../data/shirakawa/worldProps';
 import { SHIRAKAWA_OBSERVATORY, shirakawaZone, type ShirakawaZoneId } from '../../../data/shirakawa/zones';
 import { propRect, pushCircleOutOfRect } from './shirakawaGeometry';
+import { observatoryStairCovers, observatoryStairHeight } from './shirakawaObservatoryStairs';
 
 export interface ShirakawaWalkPoint {
   x: number;
@@ -51,15 +52,12 @@ export function shirakawaBridgeDeckHeight(x: number, z: number): number {
 /** 玩家的腳底高度：樓梯斜坡、平台、橋面與雪地共用同一條曲線。 */
 export function shirakawaWalkHeight(zoneId: ShirakawaZoneId, x: number, z: number): number {
   if (zoneId === 'bus_observatory') {
-    const { x: centerX, z: centerZ, radius, height, stairFromZ, stairToZ, stairWidth } = SHIRAKAWA_OBSERVATORY;
-    if (Math.abs(x - centerX) <= stairWidth / 2 && z <= stairFromZ && z >= stairToZ) {
-      const t = (stairFromZ - z) / (stairFromZ - stairToZ);
-      return height * Math.min(1, Math.max(0, t));
-    }
-    const distance = Math.hypot(x - centerX, z - centerZ);
-    if (distance <= radius) return height;
-    if (distance <= radius + WALK_EDGE_SKIRT) {
-      return height * (1 - (distance - radius) / WALK_EDGE_SKIRT);
+    // 木棧雪階與 3D 階梯共用 `shirakawaObservatoryStairs` 的座標：階梯長在正面（+z）。
+    if (observatoryStairCovers(x, z)) return observatoryStairHeight(z);
+    const distance = Math.hypot(x - SHIRAKAWA_OBSERVATORY.x, z - SHIRAKAWA_OBSERVATORY.z);
+    if (distance <= SHIRAKAWA_OBSERVATORY.radius) return SHIRAKAWA_OBSERVATORY.height;
+    if (distance <= SHIRAKAWA_OBSERVATORY.radius + WALK_EDGE_SKIRT) {
+      return SHIRAKAWA_OBSERVATORY.height * (1 - (distance - SHIRAKAWA_OBSERVATORY.radius) / WALK_EDGE_SKIRT);
     }
     return 0;
   }

@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { TEA_STREET } from '../../../features/world/engine/teaStreetLayout';
-import TeaStreetBridge from './TeaStreetBridge';
+import TeaStreetBackdrop from './TeaStreetBackdrop';
 import InstancedBoxes, { type BoxInstance } from './teaStreetInstancing';
 
 function PavingSlabs() {
@@ -159,7 +159,7 @@ function FallenLeaves() {
   </>;
 }
 
-/** 暖米色石板、暗灰排水石溝、淺野川水面、米灰石橋與遠山。 */
+/** 暖米色石板、暗灰排水石溝、淺野川水面、遠景延伸町家與遠山。 */
 export default function TeaStreetGround() {
   return <group>
     <mesh position={[-0.07, -0.012, -7]} receiveShadow>
@@ -181,7 +181,7 @@ export default function TeaStreetGround() {
       <meshStandardMaterial color="#3c6570" roughness={0.26} metalness={0.14} />
     </mesh>
     <RiverRipples />
-    <TeaStreetBridge />
+    <TeaStreetBackdrop />
     <Mountains />
     <FallenLeaves />
   </group>;

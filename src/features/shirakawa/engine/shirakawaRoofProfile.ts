@@ -67,6 +67,88 @@ export function triangleHalfWidthAt(profile: ShirakawaGableProfile, y: number): 
   return (profile.baseWidth / 2) * Math.max(0, Math.min(1, ratio));
 }
 
+/**
+ * 三角形山牆網格的單位尺寸：`CylinderGeometry(1, 1, 0.16, 3)` 繞 X 軸轉 -90°。
+ *
+ * 三邊柱體的截面落在 local x-z 平面（頂點在 +z、底邊在 -z），
+ * 旋轉之後 local z 變成世界高度、local y（柱體軸向）變成世界厚度。
+ * 縮放因此必須是 `[半底寬, 厚度, 高度]`；把高度縮放寫進 y 軸只會把山牆壓扁，
+ * 屋簷到屋脊之間就會露出穿透夜空的三角形大空洞。
+ */
+export const GABLE_TRIANGLE_MESH = {
+  /** 三邊柱體截面的半底寬（sin 120°）。 */
+  halfBase: 0.8660254,
+  /** 三邊柱體截面的高度（頂點到底邊）。 */
+  height: 1.5,
+  /** 頂點到截面質心的距離。 */
+  apexOffset: 1,
+  /** 底邊到截面質心的距離。 */
+  baseOffset: 0.5,
+  /** 預設厚度（公尺）。 */
+  thickness: 0.16,
+} as const;
+
+/** 山牆網格的軸向縮放：`[半底寬, 厚度, 高度]`。 */
+export function gableMeshScale(profile: ShirakawaGableProfile): [number, number, number] {
+  return [profile.scaleX, 1, profile.scaleY];
+}
+
+/** 山牆網格在世界座標的三個角：底左、底右與屋脊頂點。 */
+export function gableWorldTriangle(
+  profile: ShirakawaGableProfile,
+  centerY: number = profile.centerY,
+  meshThickness: number = GABLE_TRIANGLE_MESH.thickness,
+): {
+  apex: { x: number; y: number };
+  baseLeft: { x: number; y: number };
+  baseRight: { x: number; y: number };
+  thickness: number;
+} {
+  const scale = gableMeshScale(profile);
+  return {
+    apex: { x: 0, y: centerY + GABLE_TRIANGLE_MESH.apexOffset * scale[2] },
+    baseLeft: { x: -GABLE_TRIANGLE_MESH.halfBase * scale[0], y: centerY - GABLE_TRIANGLE_MESH.baseOffset * scale[2] },
+    baseRight: { x: GABLE_TRIANGLE_MESH.halfBase * scale[0], y: centerY - GABLE_TRIANGLE_MESH.baseOffset * scale[2] },
+    thickness: meshThickness * scale[1],
+  };
+}
+
+/**
+ * 山牆鏤空稽核：在人字屋頂斜板的高度 y 處，山牆半寬必須不小於屋頂開口半寬，
+ * 否則山牆兩側會露出穿透夜空的三角形縫隙。回傳值 0 代表完全密合。
+ */
+export function gableGapAt(
+  profile: ShirakawaGableProfile,
+  panels: readonly ShirakawaRoofPanel[],
+  y: number,
+): number {
+  const panel = panels[0];
+  if (!panel || y < profile.bottomY || y > profile.apexY) return 0;
+  const span = panel.ridgeY - panel.eaveY;
+  const roofHalfWidth = span <= 0 ? 0 : (Math.abs(panel.eaveX) * (panel.ridgeY - y)) / span;
+  const gableHalfWidth = triangleHalfWidthAt(profile, y);
+  return Math.max(0, roofHalfWidth - gableHalfWidth);
+}
+
+/** 山牆是否 100% 封住屋簷到屋脊的三角形開口（含厚度與斜邊密合）。 */
+export function gableSealsRoof(
+  profile: ShirakawaGableProfile,
+  panels: readonly ShirakawaRoofPanel[],
+  centerY: number = profile.centerY,
+  meshThickness: number = GABLE_TRIANGLE_MESH.thickness,
+): boolean {
+  const triangle = gableWorldTriangle(profile, centerY, meshThickness);
+  const apexMatch = Math.abs(triangle.apex.y - profile.apexY) <= 1e-6;
+  const baseMatch = Math.abs(triangle.baseLeft.y - profile.bottomY) <= 1e-6;
+  const widthMatch = Math.abs(triangle.baseRight.x - profile.baseWidth / 2) <= 1e-6;
+  let sealed = true;
+  for (let step = 0; step <= 20; step += 1) {
+    const y = profile.bottomY + (profile.height * step) / 20;
+    if (gableGapAt(profile, panels, y) > 1e-6) sealed = false;
+  }
+  return apexMatch && baseMatch && widthMatch && sealed && triangle.thickness >= 0.08;
+}
+
 /** 人字屋頂的兩片斜板：屋脊（x = 0）最高，向左右兩側斜下。 */
 export function gableRoofPanels(
   halfWidth: number,

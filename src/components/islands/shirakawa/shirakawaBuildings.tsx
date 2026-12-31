@@ -6,11 +6,14 @@ import {
   GASSHO_ROOF,
   ROOF_RIDGE_BEAM,
   SHRINE_ROOF,
+  gableMeshScale,
   triangleHalfWidthAt,
 } from '../../../features/shirakawa/engine/shirakawaRoofProfile';
 import { SHIRAKAWA_MATS as M } from './shirakawaPalette';
 
 const GABLE = GASSHO_ROOF.gable;
+/** 山牆網格軸向縮放：`[半底寬, 厚度, 高度]`（見 `GABLE_TRIANGLE_MESH`）。 */
+const GABLE_SCALE = gableMeshScale(GABLE);
 const GABLE_WINDOW_Y = GASSHO_ROOF.eaveY + GASSHO_ROOF.rise * GASSHO_GABLE_FRONT.windowRatio;
 
 /** 合掌造前後兩端的三角形木板山牆（妻壁）：封死屋頂下方的三角形大中空。 */
@@ -28,7 +31,7 @@ function GasshoGable({ side, glow }: { side: 1 | -1; glow: number }) {
     <mesh
       position={[0, GABLE.centerY, 0]}
       rotation={[-Math.PI / 2, 0, 0]}
-      scale={[GABLE.scaleX, GABLE.scaleY, 1]}
+      scale={GABLE_SCALE}
       castShadow
       receiveShadow
     >
@@ -150,7 +153,7 @@ export function ShrineHall({ position }: { position: [number, number, number] })
         key={`shrine-gable-${side}`}
         position={[0, SHRINE_ROOF.gable.centerY, side * 2.02]}
         rotation={[-Math.PI / 2, 0, 0]}
-        scale={[SHRINE_ROOF.gable.scaleX, SHRINE_ROOF.gable.scaleY, 1]}
+        scale={gableMeshScale(SHRINE_ROOF.gable)}
         material={M.woodDark}
         castShadow
       >

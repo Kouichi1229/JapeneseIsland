@@ -4,7 +4,12 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { ShirakawaRoad } from '../../../data/shirakawa/worldProps';
-import { SHIRAKAWA_WOOD_SIGN, shirakawaSignMetrics, shirakawaSignPostOffset } from '../../../features/shirakawa/engine/shirakawaSignLayout';
+import {
+  SHIRAKAWA_WOOD_SIGN,
+  shirakawaSignMetrics,
+  shirakawaSignPostOffset,
+  shirakawaSignTextureSpec,
+} from '../../../features/shirakawa/engine/shirakawaSignLayout';
 import { SHIRAKAWA_MATS as M } from './shirakawaPalette';
 
 /** 雪松／杉樹：深綠三層樹冠、樹幹與厚厚雪帽。 */
@@ -82,29 +87,33 @@ export function StoneLantern({ position }: { position: [number, number, number] 
   </group>;
 }
 
-function useSignTexture(label: string, background: string, foreground: string): THREE.CanvasTexture {
+function useSignTexture(label: string, width: number, background: string, foreground: string): THREE.CanvasTexture {
   const texture = useMemo(() => {
+    // 全村共用同一份牌面規格：和風明朝體、雙線和風邊框、字級自動縮到安全內距內。
+    const spec = shirakawaSignTextureSpec(label, { width, background, foreground });
     const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 192;
+    canvas.width = spec.width;
+    canvas.height = spec.height;
     const context = canvas.getContext('2d');
     if (context) {
-      context.fillStyle = background;
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.strokeStyle = foreground;
-      context.lineWidth = 10;
-      context.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
-      context.fillStyle = foreground;
-      context.font = 'bold 62px "Klee One", "Zen Maru Gothic", sans-serif';
+      context.fillStyle = spec.background;
+      context.fillRect(0, 0, spec.width, spec.height);
+      context.strokeStyle = spec.frame;
+      context.lineWidth = spec.outerLineWidth;
+      context.strokeRect(spec.outerInset, spec.outerInset, spec.width - spec.outerInset * 2, spec.height - spec.outerInset * 2);
+      context.lineWidth = spec.innerLineWidth;
+      context.strokeRect(spec.innerInset, spec.innerInset, spec.width - spec.innerInset * 2, spec.height - spec.innerInset * 2);
+      context.fillStyle = spec.foreground;
+      context.font = spec.font;
       context.textAlign = 'center';
       context.textBaseline = 'middle';
-      context.fillText(label, canvas.width / 2, canvas.height / 2, canvas.width - 60);
+      context.fillText(label, spec.textX, spec.textY, spec.maxTextWidth);
     }
     const created = new THREE.CanvasTexture(canvas);
     created.colorSpace = THREE.SRGBColorSpace;
     created.anisotropy = 4;
     return created;
-  }, [label, background, foreground]);
+  }, [label, width, background, foreground]);
   useEffect(() => () => texture.dispose(), [texture]);
   return texture;
 }
@@ -127,7 +136,7 @@ export function WoodSign({
   background?: string;
   foreground?: string;
 }) {
-  const texture = useSignTexture(label, background, foreground);
+  const texture = useSignTexture(label, width, background, foreground);
   const metrics = shirakawaSignMetrics(height);
   const postX = shirakawaSignPostOffset(width);
   return <group position={position} rotation={[0, rotation, 0]}>

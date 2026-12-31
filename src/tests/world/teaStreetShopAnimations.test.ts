@@ -89,11 +89,11 @@ describe('金澤茶街・店家互動動畫', () => {
   it('動畫模組與 3D 元件都守在 400 行以內', () => {
     for (const path of [
       'src/features/world/engine/teaStreetShopAnimations.ts',
-      'src/features/world/engine/teaStreetBridge.ts',
+      'src/features/world/engine/teaStreetBackdrop.ts',
       'src/features/world/engine/teaStreetShopFronts.ts',
       'src/features/world/engine/teaStreetGuideArrow.ts',
       'src/features/world/engine/teaStreetBoardFocus.ts',
-      'src/components/world/tea-street/TeaStreetBridge.tsx',
+      'src/components/world/tea-street/TeaStreetBackdrop.tsx',
       'src/components/world/tea-street/TeaStreetStations.tsx',
       'src/components/world/tea-street/TeaStreetShopFronts.tsx',
       'src/components/world/tea-street/TeaStreetGuideArrow.tsx',

@@ -7,6 +7,12 @@ export type TeaStreetBox = { minX: number; maxX: number; minZ: number; maxZ: num
 export type TeaStreetCircle = { x: number; z: number; radius: number };
 export type TeaStreetPoint = [number, number];
 
+/** 河岸佈告欄（第五站）所在的 z；空氣牆以它為基準往前推 3m。 */
+export const TEA_STREET_BOARD_Z = -18;
+
+/** 空氣牆：佈告欄再往前 3m，玩家走不到攝影棚遠景布景的交界。 */
+export const TEA_STREET_AIR_WALL_Z = TEA_STREET_BOARD_Z - 3;
+
 export const TEA_STREET = {
   /** 全長 50m（z = +18 ～ -32），含兩端收邊。 */
   startZ: 18,
@@ -20,7 +26,8 @@ export const TEA_STREET = {
   /** 可行走石板範圍：避開右側排水溝與左側護岸。 */
   walkMinX: -1.85,
   walkMaxX: 1.85,
-  walkMinZ: -29.4,
+  /** 北端空氣牆：河岸佈告欄再往前 3m（見 `TEA_STREET_AIR_WALL_Z`）。 */
+  walkMinZ: TEA_STREET_AIR_WALL_Z,
   walkMaxZ: 16.8,
 } as const;
 
@@ -77,7 +84,7 @@ export const TEA_STREET_STATIONS: {
   { id: 'tea-house', z: 4, marker: [1.3, 4.1], nameJa: 'お茶屋', nameZh: '茶屋', nameEn: 'Tea House', nameRomaji: 'Ochaya' },
   { id: 'inn', z: -4, marker: [1.5, -3.2], nameJa: '町家の宿', nameZh: '町家旅館入口', nameEn: 'Machiya Inn', nameRomaji: 'Machiya no Yado' },
   { id: 'meeting', z: -12, marker: [1.55, -10.9], nameJa: '老舗の客間', nameZh: '老舖會客席', nameEn: 'Merchant Salon', nameRomaji: 'Shinise no Kyakuma' },
-  { id: 'board', z: -18, marker: [-1.45, -18], nameJa: '川岸の掲示板', nameZh: '河岸佈告板', nameEn: 'Riverside Board', nameRomaji: 'Kawagishi Keijiban' },
+  { id: 'board', z: TEA_STREET_BOARD_Z, marker: [-1.45, -18], nameJa: '川岸の掲示板', nameZh: '河岸佈告板', nameEn: 'Riverside Board', nameRomaji: 'Kawagishi Keijiban' },
 ];
 
 /** 店家開格透暖光的四間店面（站點 1～4）。 */
@@ -207,7 +214,7 @@ export type TeaStreetCameraView =
   | 'station3'
   | 'station4'
   | 'station5'
-  | 'bridge'
+  | 'backdrop'
   | 'top'
   /** 店面室內截圖機位（shop1～shop4）：實際鏡頭由室內舞台擺位。 */
   | 'shop1'
@@ -223,7 +230,7 @@ export const TEA_STREET_CAMERA_VIEWS: TeaStreetCameraView[] = [
   'station3',
   'station4',
   'station5',
-  'bridge',
+  'backdrop',
   'top',
   'shop1',
   'shop2',
@@ -255,8 +262,9 @@ export function teaStreetCameraSetup(view: TeaStreetCameraView): {
       return { position: [-1.4, 2.15, -9.1], target: [1.05, 0.9, -12] };
     case 'station5':
       return { position: [0.65, 2.35, -15.5], target: [-1.6, 1.6, -18] };
-    case 'bridge':
-      return { position: [-6.0, 5.2, -67.5], target: [-6.0, 1.5, -52] };
+    case 'backdrop':
+      // 站在河岸佈告欄前，往北看向延伸 24m 的町家與河堤遠景。
+      return { position: [-1.1, 2.1, -14.5], target: [1.4, 2.6, -46] };
     case 'top':
       return { position: [0, 68, 30], target: [0, 0, -7] };
     case 'shop1':

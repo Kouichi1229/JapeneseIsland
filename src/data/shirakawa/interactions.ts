@@ -37,8 +37,9 @@ export const SHIRAKAWA_INTERACTIONS: readonly ShirakawaInteraction[] = [
     id: 'a-climb',
     zoneId: 'bus_observatory',
     kind: 'climb',
+    // 熱點壓在展望台正面的階梯腳，玩家從巴士站往前走就會看到階梯與金色光圈。
     x: 0,
-    z: -15.6,
+    z: -6.4,
     radius: 2.4,
     labelJa: '展望台へ上がる',
     labelZh: '沿木棧雪階走上城跡展望台',
