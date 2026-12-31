@@ -1,219 +1,365 @@
-/* === 金澤茶街・敬語五幕對話浮層 === */
-/* 沿用戀愛島 `.love-dialog-backdrop` / `.love-dialog` / `.love-option` 的規格，
-   這裡只補茶街需要的 NPC 泡泡、回饋、公告蓋章與幕次圓點。 */
+/* === 金澤茶街・敬語浮層（比照沖繩中央磨砂浮層） === */
+/* 整塊面板居中、深琥珀毛玻璃底、台詞與選項一律置中，沒有 NPC 圖片欄。
+   關閉鈕固定在面板右上角，標題欄保留右側空間，長標題折行也壓不到 ✕。 */
 
-.keigo-backdrop {
-  background: rgba(24, 20, 18, .55);
-}
-
-.keigo-dialog {
-  width: min(820px, 100%);
-  border-color: #e6cfa6;
-  background: linear-gradient(155deg, #fffdf6 0%, #f6ead4 100%);
-  color: #43382c;
-}
-
-/* 關閉鈕固定在右上角，標題欄一律留出 46px：長標題折行也不會壓到 ✕。 */
-.keigo-dialog .love-dialog-head { padding-right: 46px; }
-.keigo-dialog .love-dialog-close { z-index: 2; }
-
-.keigo-body {
-  display: grid;
-  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
-  gap: 16px;
-  margin-top: 12px;
-  align-items: start;
-}
-
-.keigo-npc {
-  display: grid;
-  gap: 8px;
+.keigo-frost-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 66;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
   padding: 12px;
-  border: 1px solid #e6cfa6;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, .55);
+  background: radial-gradient(circle at 50% 42%, rgba(38, 24, 14, 0.32) 0%, rgba(12, 9, 7, 0.62) 100%);
 }
 
-.keigo-emoji {
+.keigo-frost-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  width: min(94vw, 640px);
+  max-height: min(88dvh, 720px);
+  overflow-y: auto;
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  border: 1px solid rgba(255, 214, 150, 0.42);
+  border-radius: 22px;
+  background: rgba(32, 20, 12, 0.84);
+  box-shadow: 0 26px 70px rgba(16, 10, 6, 0.55), inset 0 0 26px rgba(255, 196, 120, 0.07);
+  color: #fff4e4;
+  text-align: center;
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+}
+
+.keigo-frost-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255, 214, 150, 0.5);
   border-radius: 999px;
-  background: #fbe6c4;
-  font-size: 34px;
+  background: rgba(52, 32, 18, 0.82);
+  color: #ffe9c8;
+  font-size: 17px;
   line-height: 1;
+  cursor: pointer;
 }
 
-.keigo-emoji.is-react {
-  animation: keigo-react .45s ease-out;
-  background: #ffd9c9;
+.keigo-frost-close:hover { background: rgba(78, 48, 24, 0.92); }
+
+.keigo-frost-head {
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  padding: 0 40px;
 }
 
-@keyframes keigo-react {
-  0% { transform: scale(.7) rotate(-8deg); }
-  60% { transform: scale(1.12) rotate(6deg); }
-  100% { transform: scale(1) rotate(0); }
-}
-
-.keigo-npc-name {
+.keigo-frost-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   margin: 0;
+  color: #ffc078;
   font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .08em;
-  color: #a06a34;
+  font-weight: 900;
+  letter-spacing: 0.1em;
 }
 
-.keigo-replay {
-  justify-self: start;
+.keigo-frost-head h3 {
+  margin: 0;
+  color: #ffe9c8;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.35;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.keigo-frost-head h3 small {
+  margin-left: 6px;
+  font-family: var(--font-jp);
+  font-size: 11px;
+  font-weight: 700;
+  color: #f0d4ac;
+}
+
+.keigo-frost-role {
+  margin: 0;
+  color: #f2dcc0;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.keigo-frost-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.keigo-frost-name {
+  margin: 0;
+  color: #ffc078;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.keigo-frost-line {
+  margin: 0;
+  max-width: 46em;
+  font-family: var(--font-jp);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.62;
+  color: #fff4e4;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.keigo-frost-trans {
+  margin: 0;
+  max-width: 46em;
+  color: #f2dcc0;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.keigo-frost-replay {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px;
-  border: 1px solid #d9bd8d;
+  padding: 3px 11px;
+  border: 1px solid rgba(255, 214, 150, 0.42);
   border-radius: 999px;
-  background: #fffaf0;
-  color: #7a5a34;
+  background: rgba(46, 28, 16, 0.72);
+  color: #ffe0b6;
   font-size: 11px;
   font-weight: 800;
   cursor: pointer;
 }
 
-.keigo-main { display: grid; gap: 8px; align-content: start; }
-
-.keigo-prompt {
+.keigo-frost-prompt {
   margin: 0;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.6;
-  color: #5c4a34;
+  max-width: 44em;
+  color: #ffe6c2;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.5;
 }
 
-.keigo-blank {
+.keigo-frost-blank {
   margin: 0;
-  padding: 10px 12px;
-  border: 1px dashed #d9bd8d;
+  padding: 7px 12px;
+  border: 1px dashed rgba(255, 214, 150, 0.42);
   border-radius: 12px;
-  background: rgba(255, 250, 236, .9);
+  background: rgba(20, 13, 8, 0.55);
   font-family: var(--font-jp);
-  font-size: 14px;
-  line-height: 1.8;
+  font-size: 13.5px;
+  line-height: 1.7;
 }
 
-.keigo-option.is-correct {
-  border-color: #7fb98a;
-  background: #eaf7ec;
+.keigo-frost-options {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  margin-top: 2px;
 }
 
-.keigo-option.is-awkward {
-  border-color: #e0a0a0;
-  background: #fff0ee;
-}
-
-.keigo-feedback {
+.keigo-frost-option {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: center;
   gap: 8px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid rgba(255, 214, 150, 0.42);
+  border-radius: 14px;
+  background: rgba(32, 20, 12, 0.78);
   padding: 9px 12px;
-  border-radius: 12px;
-  font-size: 12px;
-  line-height: 1.6;
+  color: #fff4e4;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(20, 12, 6, 0.36), inset 0 0 22px rgba(255, 196, 120, 0.06);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
 }
 
-.keigo-feedback p { margin: 0; flex: 1 1 180px; }
-.keigo-feedback-emoji { font-size: 20px; line-height: 1; }
-.keigo-feedback.is-wrong { background: #fff0ee; border: 1px solid #ecc4bd; color: #8a4038; }
-.keigo-feedback.is-knowledge { background: #fff8e2; border: 1px solid #e7d59a; color: #7a5f1f; }
-.keigo-feedback.is-correct { background: #eaf7ec; border: 1px solid #b8ddc0; color: #35663f; }
+.keigo-frost-option:disabled { cursor: default; }
+.keigo-frost-option:not(:disabled):active { transform: scale(0.99); background: rgba(52, 32, 18, 0.86); }
+.keigo-frost-option:not(:disabled):hover { border-color: rgba(255, 190, 110, 0.8); }
 
-.keigo-composed {
-  flex-basis: 100%;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, .7);
+.keigo-frost-option-index {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgba(255, 196, 120, 0.18);
+  color: #ffc078;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.keigo-frost-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.keigo-frost-option-text > span {
   font-family: var(--font-jp);
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.35;
+  color: #ffe9c8;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
-.keigo-primary {
+.keigo-frost-option-text small {
+  font-size: 11px;
+  line-height: 1.32;
+  color: #f2dcc0;
+}
+
+.keigo-frost-option.is-chosen { border-color: rgba(255, 190, 110, 0.85); background: rgba(60, 36, 18, 0.86); }
+.keigo-frost-option.is-correct { border-color: rgba(140, 208, 150, 0.85); background: rgba(28, 56, 34, 0.82); }
+.keigo-frost-option.is-awkward { border-color: rgba(226, 138, 130, 0.8); background: rgba(66, 28, 24, 0.82); }
+
+.keigo-frost-feedback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 214, 150, 0.32);
+  background: rgba(20, 13, 8, 0.55);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.keigo-frost-feedback p { margin: 0; }
+.keigo-frost-feedback.is-wrong { border-color: rgba(226, 138, 130, 0.6); color: #ffd9d2; }
+.keigo-frost-feedback.is-knowledge { border-color: rgba(233, 205, 130, 0.6); color: #ffeec2; }
+.keigo-frost-feedback.is-correct { border-color: rgba(140, 208, 150, 0.6); color: #dcf6e2; }
+.keigo-frost-feedback.is-complete { border-color: rgba(255, 196, 120, 0.55); color: #ffe9c8; }
+.keigo-frost-complete-title { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 900; }
+
+.keigo-frost-composed {
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(255, 246, 226, 0.12);
+  font-family: var(--font-jp);
+  color: #fff4e4;
+}
+
+.keigo-frost-primary {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 8px 14px;
-  border: 1px solid #c9a76a;
+  padding: 7px 16px;
+  border: 1px solid rgba(255, 196, 120, 0.72);
   border-radius: 999px;
-  background: #f6d79b;
-  color: #4a3a1e;
+  background: rgba(255, 196, 120, 0.92);
+  color: #3a2410;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 900;
   cursor: pointer;
 }
 
-.keigo-primary:hover { background: #f3cd85; }
-
-.keigo-act-done { display: grid; gap: 8px; padding: 10px 0; }
-.keigo-act-done p { margin: 0; font-size: 12px; }
-.keigo-act-done-title { font-size: 14px; font-weight: 800; color: #7a5a34; }
-
-.keigo-finish { display: grid; gap: 12px; margin-top: 12px; }
+.keigo-frost-primary:hover { background: #ffd79a; }
 
 .keigo-stamp-card {
   position: relative;
-  padding: 14px 16px;
-  border: 2px solid #d8c3a0;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 214, 150, 0.42);
   border-radius: 14px;
-  background: repeating-linear-gradient(0deg, #fffdf6 0 22px, #f6efdf 22px 23px);
-  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .5);
+  background: repeating-linear-gradient(0deg, rgba(255, 250, 240, 0.94) 0 21px, rgba(240, 229, 209, 0.94) 21px 22px);
+  color: #43382c;
+  text-align: center;
 }
 
-.keigo-stamp-eyebrow { margin: 0 0 6px; font-size: 10px; font-weight: 800; letter-spacing: .12em; color: #a06a34; }
+.keigo-stamp-eyebrow { margin: 0 0 6px; font-size: 10px; font-weight: 900; letter-spacing: 0.12em; color: #a06a34; }
 .keigo-announce-line { margin: 0; font-family: var(--font-jp); font-size: 13px; line-height: 1.85; }
 
 .keigo-stamp-seal {
   position: absolute;
-  right: 14px;
-  bottom: 10px;
+  right: 10px;
+  bottom: 8px;
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
+  width: 42px;
+  height: 42px;
   border: 3px solid #c0392b;
   border-radius: 10px;
   color: #c0392b;
   font-family: var(--font-jp);
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 900;
   transform: rotate(-12deg);
-  opacity: .85;
+  opacity: 0.85;
 }
 
-.keigo-friend {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
-  padding: 12px;
-  border: 1px solid #e6cfa6;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, .6);
-}
-
-.keigo-friend-emoji { font-size: 38px; line-height: 1; animation: keigo-friend-run .55s ease-out both; }
-@keyframes keigo-friend-run {
-  from { transform: translateX(-26px); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
-}
-.keigo-friend-name { margin: 0 0 2px; font-size: 10px; font-weight: 800; letter-spacing: .08em; color: #a06a34; }
-
-.keigo-act-dots { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
-.keigo-act-dot { width: 8px; height: 8px; border-radius: 999px; background: #e2d2b4; }
+.keigo-act-dots { display: flex; justify-content: center; gap: 6px; margin-top: 4px; }
+.keigo-act-dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(255, 214, 150, 0.28); }
 .keigo-act-dot.is-done { background: #a8c99a; }
-.keigo-act-dot.is-active { background: #c98a3c; transform: scale(1.25); }
+.keigo-act-dot.is-active { background: #ffc078; transform: scale(1.25); }
 
-@media (max-width: 720px) {
-  .keigo-body { grid-template-columns: 1fr; }
-  .keigo-emoji { width: 52px; height: 52px; font-size: 28px; }
+/* 進店遮幕：穿過立面那一瞬壓滿，換場後淡出。 */
+.tea-shop-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 64;
+  background: #120c07;
+  pointer-events: none;
 }
+
+/* 店內只有「說話／走出店面」兩個動作，窄螢幕也要留著，否則玩家出不了店。 */
+@media (max-width: 767px) {
+  .walk-hud .walk-spot-chips.is-shop {
+    display: flex;
+  }
+}
+
+/* 店內店員名牌：深琥珀小藥丸，字在深色木牆前也讀得清楚。 */
+.tea-interior-npc-name {
+  padding: 3px 9px;
+  border: 1px solid rgba(255, 214, 150, 0.42);
+  border-radius: 999px;
+  background: rgba(30, 19, 11, 0.78);
+  color: #ffe9c8;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* 街上站點名牌的「點擊進店」提示。 */
+.tea-station-hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 9.5px;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #ffd79a;
+}
+
+.walk-hud.is-inside-shop h2 { font-size: 15px; }
 
 .walk-spot-chip.is-talk {
   font-family: inherit;
@@ -223,4 +369,10 @@
 .walk-spot-chip.is-talk:hover {
   border-color: #c9a76a;
   background: #fff6e2;
+}
+
+@media (max-width: 720px) {
+  .keigo-frost-panel { width: min(96vw, 560px); padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .keigo-frost-line { font-size: 13px; }
+  .keigo-frost-option-text > span { font-size: 12.5px; }
 }

@@ -202,7 +202,13 @@ export type TeaStreetCameraView =
   | 'station4'
   | 'station5'
   | 'bridge'
-  | 'top';
+  | 'top'
+  /** 店面室內截圖機位（shop1～shop5）：實際鏡頭由室內舞台擺位。 */
+  | 'shop1'
+  | 'shop2'
+  | 'shop3'
+  | 'shop4'
+  | 'shop5';
 
 export const TEA_STREET_CAMERA_VIEWS: TeaStreetCameraView[] = [
   'panorama',
@@ -214,6 +220,11 @@ export const TEA_STREET_CAMERA_VIEWS: TeaStreetCameraView[] = [
   'station5',
   'bridge',
   'top',
+  'shop1',
+  'shop2',
+  'shop3',
+  'shop4',
+  'shop5',
 ];
 
 export function parseTeaStreetCameraView(value: string | null | undefined): TeaStreetCameraView | null {
@@ -244,6 +255,13 @@ export function teaStreetCameraSetup(view: TeaStreetCameraView): {
       return { position: [-5.4, 3.5, -38.6], target: [-6.0, 1.3, -30.4] };
     case 'top':
       return { position: [0, 68, 30], target: [0, 0, -7] };
+    case 'shop1':
+    case 'shop2':
+    case 'shop3':
+    case 'shop4':
+    case 'shop5':
+      // 室內鏡頭由 ShopInteriorStage 依店面資料擺位，這裡只留一個安全的遠景後備值。
+      return { position: [2.78, 2.5, 4], target: [5.75, 1.02, 0] };
     case 'panorama':
     default:
       return { position: [0, 4.9, 19.5], target: [0, 1.5, -9] };

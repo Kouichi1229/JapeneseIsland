@@ -9,13 +9,14 @@ import {
   type TeaStreetStationId,
 } from '../../../features/world/engine/teaStreetLayout';
 import { getKeigoActByStation, type KeigoActId } from '../../../data/keigo';
+import { KEIGO_UI } from '../../../data/keigo/ui';
 import { WORLD_FLOAT_LABEL_CLASS } from '../WorldFloatLabel';
 import { TEA_STREET_SHOP_PREVIEW, stampPose } from '../../../features/world/engine/teaStreetShopAnimations';
 import TeaStreetShopActors, { type ShopReactionState } from './TeaStreetShopActors';
 
 const stationZ = (id: TeaStreetStationId) => TEA_STREET_STATIONS.find((station) => station.id === id)?.z ?? 0;
 
-function StationBadge({ id, english, post = true, showLabel = true, onTalk }: { id: TeaStreetStationId; english: boolean; post?: boolean; showLabel?: boolean; onTalk?: () => void }) {
+function StationBadge({ id, english, post = true, showLabel = true, hint, onTalk }: { id: TeaStreetStationId; english: boolean; post?: boolean; showLabel?: boolean; hint?: string; onTalk?: () => void }) {
   const station = TEA_STREET_STATIONS.find((entry) => entry.id === id);
   if (!station) return null;
   const [x, z] = station.marker;
@@ -27,10 +28,17 @@ function StationBadge({ id, english, post = true, showLabel = true, onTalk }: { 
       <ringGeometry args={[0.36, 0.5, 32]} />
       <meshBasicMaterial color="#ffd79a" transparent opacity={0.6} depthWrite={false} toneMapped={false} />
     </mesh>
-    {showLabel && <Html position={[0, post ? 1.95 : 2.72, 0]} center zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}>
-      <div className={`${WORLD_FLOAT_LABEL_CLASS} tea-station-label`}>
+    {showLabel && <Html position={[0, post ? 1.95 : 2.72, 0]} center zIndexRange={[1, 10]} style={{ pointerEvents: onTalk ? 'auto' : 'none' }}>
+      <div
+        className={`${WORLD_FLOAT_LABEL_CLASS} tea-station-label`}
+        onClick={onTalk ? (event) => { event.stopPropagation(); onTalk(); } : undefined}
+        onPointerOver={onTalk ? () => { document.body.style.cursor = 'pointer'; } : undefined}
+        onPointerOut={onTalk ? () => { document.body.style.cursor = 'auto'; } : undefined}
+        role={onTalk ? 'button' : undefined}
+      >
         <strong>{english ? station.nameEn : station.nameZh}</strong>
         <small lang={english ? 'en' : 'ja'}>{english ? station.nameRomaji : station.nameJa}</small>
+        {hint && <em className="tea-station-hint">{hint}</em>}
       </div>
     </Html>}
   </group>;
@@ -252,17 +260,23 @@ function RiversideBoard({ x, z, stamped, preview }: { x: number; z: number; stam
 }
 
 /** 五個站點：和菓子店、茶屋、町家旅館、店前會議區、河岸佈告板，加上店員互動動畫。 */
-export default function TeaStreetStations({ english, labelId, announcementStamped = false, onTalkAct, reaction = null, actor, preview = false }: {
+export default function TeaStreetStations({ english, labelId, announcementStamped = false, onTalkAct, onEnterShop, reaction = null, actor, preview = false, labelsVisible = true }: {
   english: boolean;
   labelId?: string | null;
   announcementStamped?: boolean;
   onTalkAct?: (actId: KeigoActId) => void;
+  /** 點站點走進店面；沒有進店流程時退回直接開對話。 */
+  onEnterShop?: (stationId: TeaStreetStationId) => void;
   reaction?: ShopReactionState;
   actor: React.MutableRefObject<THREE.Vector3>;
   preview?: boolean;
+  /** 進出店動畫時關掉浮動名牌，鏡頭穿過街景時不會有大字糊在畫面上。 */
+  labelsVisible?: boolean;
 }) {
   const board = TEA_STREET_STATIONS.find((station) => station.id === 'board')!;
   const talk = (id: TeaStreetStationId) => (onTalkAct ? () => onTalkAct(getKeigoActByStation(id).id) : undefined);
+  const enter = (id: TeaStreetStationId) => (onEnterShop ? () => onEnterShop(id) : talk(id));
+  const hint = english ? 'Tap to step inside' : KEIGO_UI.tapToEnter;
   return <group>
     <WagashiShop z={stationZ('wagashi')} />
     <TeaHouse z={stationZ('tea-house')} />
@@ -270,10 +284,10 @@ export default function TeaStreetStations({ english, labelId, announcementStampe
     <MeetingArea z={stationZ('meeting')} />
     <RiversideBoard x={board.marker[0]} z={board.marker[1]} stamped={announcementStamped} preview={preview} />
     <TeaStreetShopActors reaction={reaction} actor={actor} preview={preview} stamped={announcementStamped} />
-    <StationBadge id="wagashi" english={english} showLabel={labelId === undefined || labelId === 'wagashi'} onTalk={talk('wagashi')} />
-    <StationBadge id="tea-house" english={english} showLabel={labelId === undefined || labelId === 'tea-house'} onTalk={talk('tea-house')} />
-    <StationBadge id="inn" english={english} showLabel={labelId === undefined || labelId === 'inn'} onTalk={talk('inn')} />
-    <StationBadge id="meeting" english={english} showLabel={labelId === undefined || labelId === 'meeting'} onTalk={talk('meeting')} />
-    <StationBadge id="board" english={english} post={false} showLabel={labelId === undefined || labelId === 'board'} onTalk={talk('board')} />
+    <StationBadge id="wagashi" english={english} showLabel={labelsVisible && (labelId === undefined || labelId === 'wagashi')} hint={hint} onTalk={enter('wagashi')} />
+    <StationBadge id="tea-house" english={english} showLabel={labelsVisible && (labelId === undefined || labelId === 'tea-house')} hint={hint} onTalk={enter('tea-house')} />
+    <StationBadge id="inn" english={english} showLabel={labelsVisible && (labelId === undefined || labelId === 'inn')} hint={hint} onTalk={enter('inn')} />
+    <StationBadge id="meeting" english={english} showLabel={labelsVisible && (labelId === undefined || labelId === 'meeting')} hint={hint} onTalk={enter('meeting')} />
+    <StationBadge id="board" english={english} post={false} showLabel={labelsVisible && (labelId === undefined || labelId === 'board')} hint={hint} onTalk={enter('board')} />
   </group>;
 }
