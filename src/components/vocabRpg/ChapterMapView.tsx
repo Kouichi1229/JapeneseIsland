@@ -7,10 +7,12 @@ import { VrpgNavButton } from './VrpgNavButton';
 import { BattleZoneTabs } from './BattleZoneTabs';
 import { VrpgMapHeader } from './VrpgMapHeader';
 import { PrepShopBanner } from './PrepShopBanner';
+import { JlptMockLobby } from './JlptMockLobby';
 import { zoneDefOf, type VocabRpgZoneId } from './zones';
 import { CHAPTER_1_ID } from '../../utils/vocabRpg/constants';
 import type { VrpgT } from './text';
 import type { VocabRpgSaveData, VocabRpgTheme } from '../../utils/vocabRpg/types';
+import type { JlptMockLevel } from '../../features/vocabRpg/jlptMockTypes';
 
 const IslandOverviewCanvas = dynamic(() => import('./IslandOverviewCanvas'), { ssr: false });
 
@@ -25,6 +27,9 @@ export interface ChapterMapViewProps {
   onSelectStage: (stageId: string) => void;
   onOpenShop: () => void;
   onExit: () => void;
+  mockTimed?: boolean;
+  onToggleMockTimed?: (timed: boolean) => void;
+  onStartMockExam?: (level: JlptMockLevel) => void;
 }
 
 /** 島嶼首頁：和風標題區、戰區分頁＋行前整備橫幅、浮空島全景、10 小關＋首領＋錯題戰。 */
@@ -38,6 +43,9 @@ export const ChapterMapView: React.FC<ChapterMapViewProps> = ({
   onSelectStage,
   onOpenShop,
   onExit,
+  mockTimed = false,
+  onToggleMockTimed,
+  onStartMockExam,
 }) => {
   const zoneDef = zoneDefOf(zone);
   const chapterId = zoneDef.chapterId ?? CHAPTER_1_ID;
@@ -59,15 +67,26 @@ export const ChapterMapView: React.FC<ChapterMapViewProps> = ({
         <PrepShopBanner t={t} gold={gold} onOpenShop={onOpenShop} />
       </div>
 
-      <div className="vrpg-map-hero">
-        <IslandOverviewCanvas theme={theme} chapterId={chapterId} />
-        {/* 章節說明疊在會隨章節變色的 3D 畫布上，需自帶深色磨砂襯底才能在三章背景都維持對比。 */}
-        <p className="vrpg-map-hero-note text-amber-50 font-medium bg-stone-950/65 backdrop-blur-sm border border-amber-200/30 rounded-lg px-3 py-1.5">
-          {t(zoneDef.chapterDescKey)}
-        </p>
-      </div>
+      {zone === 'mock' ? (
+        <JlptMockLobby
+          t={t}
+          timed={mockTimed}
+          onToggleTimed={(next) => onToggleMockTimed?.(next)}
+          onStartExam={(level) => onStartMockExam?.(level)}
+        />
+      ) : (
+        <>
+          <div className="vrpg-map-hero">
+            <IslandOverviewCanvas theme={theme} chapterId={chapterId} />
+            {/* 章節說明疊在會隨章節變色的 3D 畫布上，需自帶深色磨砂襯底才能在三章背景都維持對比。 */}
+            <p className="vrpg-map-hero-note text-amber-50 font-medium bg-stone-950/65 backdrop-blur-sm border border-amber-200/30 rounded-lg px-3 py-1.5">
+              {t(zoneDef.chapterDescKey)}
+            </p>
+          </div>
 
-      <StageGrid t={t} save={save} chapterId={chapterId} onSelectStage={onSelectStage} />
+          <StageGrid t={t} save={save} chapterId={chapterId} onSelectStage={onSelectStage} />
+        </>
+      )}
 
       <p className="vrpg-sub" style={{ fontSize: 11, margin: 0 }}>{t('vrpg.island.credits')}</p>
     </main>

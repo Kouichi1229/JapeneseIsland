@@ -118,7 +118,7 @@ describe('第三章神域試煉：獨立解鎖節奏', () => {
 
 describe('高階戰區分頁正式開放', () => {
   it('三個戰區皆開放，高階指向第三章', () => {
-    expect(VOCAB_RPG_ZONES.map((zone) => zone.id)).toEqual(['low', 'mid', 'high']);
+    expect(VOCAB_RPG_ZONES.map((zone) => zone.id)).toEqual(['low', 'mid', 'high', 'mock']);
     expect(zoneDefOf('high').available).toBe(true);
     expect(zoneDefOf('high').chapterId).toBe(CHAPTER_3_ID);
   });

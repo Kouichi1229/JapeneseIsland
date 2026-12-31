@@ -25,7 +25,7 @@ function assertNoChinese(html: string, label: string) {
 
 describe('低階／中階／高階戰區分頁', () => {
   it('三個戰區分頁定義齊全，三大戰區全部開放', () => {
-    expect(VOCAB_RPG_ZONES.map((zone) => zone.id)).toEqual(['low', 'mid', 'high']);
+    expect(VOCAB_RPG_ZONES.map((zone) => zone.id)).toEqual(['low', 'mid', 'high', 'mock']);
     expect(zoneDefOf('low').chapterId).toBe('ch1');
     expect(zoneDefOf('mid').chapterId).toBe(CHAPTER_2_ID);
     expect(zoneDefOf('mid').available).toBe(true);

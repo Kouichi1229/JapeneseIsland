@@ -307,4 +307,20 @@
   .vrpg-stat-bonus { font-size: 8px; padding: 1px 5px; }
   .vrpg-stat-value { font-size: 14px; }
   .vrpg-stat-delta { font-size: 9.5px; }
+
+  /* ── JLPT 模擬試卷（手機橫屏一屏免滑動調整） ──────────────────── */
+  .vrpg-map > .vrpg-mock-lobby { grid-column: 1 / span 2; grid-row: 3 / span 2; overflow-y: auto; gap: 6px; }
+  .vrpg-mock-lobby-bar { padding: 8px 12px; }
+  .vrpg-mock-lobby-title { font-size: 14px; }
+  .vrpg-mock-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .vrpg-mock-card { padding: 10px; gap: 4px; }
+  .vrpg-mock-exam { height: 100dvh; max-height: 100dvh; overflow: hidden; padding: 6px 10px; gap: 6px; }
+  .vrpg-mock-exam-top { padding: 5px 10px; }
+  .vrpg-mock-jump-bar { padding: 4px 8px; gap: 4px; flex-wrap: nowrap; overflow-x: auto; }
+  .vrpg-mock-jump-pill { min-width: 24px; height: 22px; font-size: 10.5px; }
+  .vrpg-mock-paper { flex: 1 1 auto; min-height: 0; padding: 10px 14px; gap: 8px; justify-content: space-between; overflow-y: auto; }
+  .vrpg-mock-prompt { font-size: 15px; line-height: 1.45; margin: 0; }
+  .vrpg-mock-options { gap: 6px; }
+  .vrpg-mock-option { padding: 6px 10px; }
+  .vrpg-mock-option-text { font-size: 12.5px; line-height: 1.35; }
 }
