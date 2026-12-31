@@ -3,7 +3,7 @@ import type { GoshuinRecord } from '../../features/culture/types';
 import type { GameIconName } from '../ui/GameIcons';
 import type { Island, IslandSeason } from '../../types';
 
-export type PassportTab = 'goshuin' | 'stamps';
+export type PassportTab = 'goshuin' | 'stamps' | 'bookmark';
 
 export interface GoshuinViewEntry {
   record: GoshuinRecord;

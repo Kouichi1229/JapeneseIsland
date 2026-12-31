@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createDefaultSave, progressMigration } from '../../utils/vocabRpg/progressMigration';
 import { readVocabRpgSave, withWrongWords, withoutWrongWords, writeVocabRpgSave } from '../../utils/vocabRpg/storage';
 import { VOCAB_RPG_STORAGE_KEY } from '../../utils/vocabRpg/constants';
-import type { VocabRpgStorageLike } from '../../utils/vocabRpg/adminLock';
+import type { VocabRpgStorageLike } from '../../features/vocabRpg/persistence/storageAccess';
 
 function memoryStorage(initial: Record<string, string> = {}): VocabRpgStorageLike & { data: Record<string, string> } {
   const data = { ...initial };

@@ -13,7 +13,6 @@ import { createRunSeed } from '../../features/vocabRpg/engine/runSeed';
 import { resolveBattleSetup, showsFuriganaForStage } from '../../utils/vocabRpg/equipment';
 import { nextStageId, wrongWordIdsOf } from '../../utils/vocabRpg/stageFlow';
 import { CHAPTER_1_ID, CHAPTER_2_ID, CHAPTER_3_ID } from '../../utils/vocabRpg/constants';
-import { applyAdminUnlock, lockAdminState, readAdminUnlock, resolveAdminUnlock } from '../../utils/vocabRpg/adminLock';
 import { settleBattle } from '../../features/vocabRpg/engine/battleSettlement';
 import { useBgm } from '../audio/BgmManager';
 import { playShopEquip } from '../../utils/soundEffects';
@@ -23,7 +22,6 @@ import ChapterMapView from './ChapterMapView';
 import TeaShopView from './TeaShopView';
 import BattleView, { type BattleOutcome } from './BattleView';
 import MistakeDrillSheet from './MistakeDrillSheet';
-import IslandLockScreen from './IslandLockScreen';
 import { ResultSheet } from './ResultSheet';
 import type { VocabRpgZoneId } from './zones';
 import type { VocabQuestion, VocabRpgReward, VocabRpgStageDef } from '../../utils/vocabRpg/types';
@@ -62,19 +60,12 @@ export default function VocabRpgIslandPage() {
   const [result, setResult] = useState<ResultState | null>(null);
   const [drillOpen, setDrillOpen] = useState(false);
   const [pendingReward, setPendingReward] = useState<VocabRpgReward | null>(null);
-  const [unlocked, setUnlocked] = useState(false);
 
   // 浮空島地圖／行前整備／道具屋茶屋共用同一首海島 BGM；離開本島即淡出恢復群島曲。
   useEffect(() => {
     setScene('vocabIsland');
     return () => setScene('islands');
   }, [setScene]);
-
-  useEffect(() => {
-    // 站長可用 ?rpg_preview=KOUICHI2026 直接進站，解鎖狀態會寫入 localStorage。
-    applyAdminUnlock(resolveAdminUnlock({ stored: null, search: window.location.search }));
-    setUnlocked(readAdminUnlock());
-  }, []);
 
   const glossary = useMemo(() => Object.fromEntries(
     [...VOCAB_LOW_CH1, ...VOCAB_MID_N3, ...VOCAB_HIGH_N1].map((word) => [
@@ -135,23 +126,10 @@ export default function VocabRpgIslandPage() {
     closeResult();
   };
 
-  const exitPreview = () => {
-    lockAdminState();
-    router.push('/');
-  };
-
-  if (!unlocked) {
-    return <IslandLockScreen t={t} onUnlocked={() => setUnlocked(true)} />;
-  }
-
   const resultPool = result ? chapterPool(result.stage.chapterId) : [];
 
   return (
     <div className="vrpg-shell">
-      <button type="button" className="vrpg-admin-badge" onClick={exitPreview}>
-        {t('vrpg.admin.previewBadge')} · {t('vrpg.admin.exitPreview')}
-      </button>
-
       {view === 'map' ? (
         <ChapterMapView
           t={t}

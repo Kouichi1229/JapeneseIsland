@@ -23,9 +23,7 @@ describe('世界群島緊湊座標', () => {
     }
   });
 
-  it('三大王牌主島帶 COMING SOON 標記', () => {
-    expect(COMING_SOON_ISLAND_IDS).toEqual(
-      expect.arrayContaining(['love-island', 'vocab-rpg-island', 'okinawa-island']),
-    );
+  it('COMING SOON 只留維持鎖定的戀愛心動島', () => {
+    expect(COMING_SOON_ISLAND_IDS).toEqual(['love-island']);
   });
 });

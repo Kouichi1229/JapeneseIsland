@@ -71,29 +71,30 @@ describe('單字冒險島手機橫式一屏：版面契約', () => {
     assert.match(LANDSCAPE_CSS, /\.vrpg-stage-grid \{ grid-template-columns: repeat\(4, minmax\(0, 1fr\)\); gap: 6px; \}/);
     assert.match(LANDSCAPE_CSS, /\.vrpg-map > \.vrpg-map-toolbar \{[\s\S]*?display: grid; grid-template-columns: minmax\(0, 1\.15fr\) minmax\(0, \.95fr\);/);
     // 橫式收起全站導覽與頁尾，100dvh 的島嶼畫面才不會被推下去。
-    assert.match(LANDSCAPE_CSS, /body:has\(\.vrpg-shell\) \.site-nav,\n  body:has\(\.vrpg-shell\) \.site-footer,\n  body:has\(\.vrpg-shell\) \.vrpg-portal-entry \{ display: none !important; \}/);
+    assert.match(LANDSCAPE_CSS, /body:has\(\.vrpg-shell\) \.site-nav,\n  body:has\(\.vrpg-shell\) \.site-footer \{ display: none !important; \}/);
   });
 
-  it('道具商店一屏：商品雙欄、分類分頁在商品上方，關閉鈕不被站長預覽徽章遮住', () => {
+  it('道具商店一屏：商品雙欄、分類分頁在商品上方，關閉鈕留在右上角', () => {
     assert.match(LANDSCAPE_CSS, /\.vrpg-shop \{[\s\S]*?height: 100dvh;[\s\S]*?grid-template-columns: minmax\(0, 320px\) minmax\(0, 1fr\);/);
     assert.match(LANDSCAPE_CSS, /\.vrpg-shop > \.vrpg-shop-grid \{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);[\s\S]*?overflow-y: auto;/);
     assert.match(LANDSCAPE_CSS, /\.vrpg-shop > \.vrpg-shop-tabs \{ grid-column: 2; grid-row: 2;/);
-    // 預覽徽章移到左下，右上角只留金幣與「回到地圖」關閉鈕。
-    assert.match(LANDSCAPE_CSS, /button\.vrpg-admin-badge \{[\s\S]*?left: calc\(8px \+ env\(safe-area-inset-left\)\);[\s\S]*?right: auto;[\s\S]*?bottom: calc\(6px \+ env\(safe-area-inset-bottom\)\);/);
     const shop = read('src/components/vocabRpg/TeaShopView.tsx');
     assert.match(shop, /<VrpgNavButton icon="compass" label=\{t\('vrpg\.shop\.close'\)\} onClick=\{onClose\} \/>/);
   });
 
-  it('彈窗開啟時站長預覽徽章完全隱藏，結算卡片在短螢幕內置中', () => {
-    assert.match(LANDSCAPE_CSS, /body:has\(\.vrpg-sheet-backdrop\) \.vrpg-admin-badge,\n  body:has\(\.vrpg-picker\) \.vrpg-admin-badge \{ display: none; \}/);
+  it('彈窗開啟時結算卡片在短螢幕內置中', () => {
     assert.match(LANDSCAPE_CSS, /\.vrpg-sheet-backdrop \{ align-items: center;/);
     assert.match(LANDSCAPE_CSS, /\.vrpg-sheet \{ max-height: calc\(100dvh - 16px\);/);
   });
 
-  it('鎖島／登入畫面一屏置中：上下留 safe-area、卡片可自捲、底部按鈕不貼邊', () => {
+  it('載入殼層一屏置中：上下留 safe-area', () => {
     assert.match(LANDSCAPE_CSS, /\.vrpg-lock \{[\s\S]*?height: 100dvh;[\s\S]*?padding: calc\(10px \+ env\(safe-area-inset-top\)\)/);
-    assert.match(LANDSCAPE_CSS, /\.vrpg-lock-card \{[\s\S]*?max-height: 100%;[\s\S]*?overflow-y: auto;/);
-    assert.match(LANDSCAPE_CSS, /\.vrpg-lock-card \.vrpg-nav-btn:last-child \{ margin-top: 2px; margin-bottom: 2px; \}/);
-    assert.match(read('src/components/vocabRpg/IslandLockScreen.tsx'), /vrpg-lock-card/);
+  });
+
+  it('正式開放：島嶼頁不再有站長預覽徽章、鎖島畫面與浮動傳送門', () => {
+    const page = read('src/components/vocabRpg/VocabRpgIslandPage.tsx');
+    assert.doesNotMatch(page, /vrpg-admin-badge|IslandLockScreen|adminLock/);
+    assert.doesNotMatch(read('src/styles/vocabRpg.css'), /vrpg-admin-badge|vrpg-portal-entry|vrpg-lock-card/);
+    assert.doesNotMatch(read('src/styles/vocabRpgMobileLandscape.css'), /vrpg-admin-badge|vrpg-portal-entry|vrpg-lock-card/);
   });
 });

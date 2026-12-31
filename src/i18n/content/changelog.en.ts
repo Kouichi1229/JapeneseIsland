@@ -7,6 +7,22 @@ export type ChangelogEnglishEntry = {
 };
 
 export const changelogEn: Record<string, ChangelogEnglishEntry> = {
+  'v2.7': {
+    title: 'Vocab Adventure Island official launch × Kanazawa tea street keigo in five acts × 258 daily chats on Love Island × Okinawa stone path and workshop upgrade × Digital seal',
+    highlights: [
+      'Vocab Adventure Island is officially open: every admin preview lock is gone, so tap the island on the map or in the bottom navigation and enter directly—all three N5–N1 chapters, the item tea house and mistake drills now welcome every player.',
+      'Kanazawa tea street keigo in five acts: walk into Higashi Chaya and meet the wagashi clerk, the ryokan hostess and a travel companion. A wrong choice pauses the story so you can pick again, learning when to use polite, respectful, humble and plain forms.',
+      'Love Island daily chats expand to 258 sets: all six characters rotate their own topics from Lv.1 to Lv.5, so everyday chats stop repeating the same line.',
+      'Okinawa Travel Island stone path and workshop upgrade: the gentle slope of the Kinjo stone path is walkable, and the Tsuboya shisa workshop and Shuri old-town route flow better, with red-tile streetscapes waiting at the top.',
+      'Digital seal launch: a vermilion Sun Island seal now sits beside the original-work notice in the footer, marking authorship and collectibility at a glance.',
+    ],
+    links: {
+      '/vocab-rpg': 'Vocab Adventure Island',
+      '/?tea=1': 'Kanazawa Tea Street',
+      '/island/okinawa-island': 'Okinawa Island',
+      '/progress': 'Adventurer Passport',
+    },
+  },
   'v2.6': {
     title: 'Compact archipelago relayout × three main islands Coming Soon × two-row navigation',
     highlights: [

@@ -12,22 +12,31 @@ function highlightText(highlight: ChangelogHighlight): string {
   return typeof highlight === 'string' ? highlight : highlight.text;
 }
 
-describe('群島更新日誌 v2.6 / v2.5', () => {
-  it('最新兩筆依序是 v2.6（2026-12-27）與 v2.5（2026-12-26）', () => {
-    assert.equal(CHANGELOG_ENTRIES[0].version, 'v2.6');
-    assert.equal(CHANGELOG_ENTRIES[0].date, '2026-12-27');
-    assert.equal(CHANGELOG_ENTRIES[1].version, 'v2.5');
-    assert.equal(CHANGELOG_ENTRIES[1].date, '2026-12-26');
+describe('群島更新日誌 v2.7 / v2.6', () => {
+  it('最新兩筆依序是 v2.7（2026-12-31）與 v2.6（2026-12-27）', () => {
+    assert.equal(CHANGELOG_ENTRIES[0].version, 'v2.7');
+    assert.equal(CHANGELOG_ENTRIES[0].date, '2026-12-31');
+    assert.equal(CHANGELOG_ENTRIES[1].version, 'v2.6');
+    assert.equal(CHANGELOG_ENTRIES[1].date, '2026-12-27');
+  });
+
+  it('v2.7 收錄單字冒險島開放、金澤五幕、戀愛島 258 組、沖繩升級與數位印章', () => {
+    const entry = CHANGELOG_ENTRIES[0];
+    assert.equal(entry.highlights.length, 5);
+    const text = entry.highlights.map(highlightText).join('\n');
+    for (const keyword of ['單字冒險島正式開放', '金澤茶街敬語五幕', '258 組', '石疊道', '數位印章']) {
+      assert.ok(text.includes(keyword), `v2.7 缺少亮點：${keyword}`);
+    }
+  });
+
+  it('v2.7 附單字冒險島、金澤茶街、沖繩島與進度護照前往體驗按鈕', () => {
+    const links = CHANGELOG_ENTRIES[0].links ?? [];
+    assert.deepEqual(links.map((link) => link.href), ['/vocab-rpg', '/?tea=1', '/island/okinawa-island', '/progress']);
   });
 
   it('v2.6 附戀愛島與單字冒險島前往體驗按鈕', () => {
-    const links = CHANGELOG_ENTRIES[0].links ?? [];
-    assert.deepEqual(links.map((link) => link.href), ['/?island=love-island', '/vocab-rpg']);
-  });
-
-  it('v2.5 附沖繩島前往體驗按鈕', () => {
     const links = CHANGELOG_ENTRIES[1].links ?? [];
-    assert.deepEqual(links.map((link) => link.href), ['/island/okinawa-island']);
+    assert.deepEqual(links.map((link) => link.href), ['/?island=love-island', '/vocab-rpg']);
   });
 
   it('新條目的標題、亮點與按鈕在英文模式都零中文殘留', () => {

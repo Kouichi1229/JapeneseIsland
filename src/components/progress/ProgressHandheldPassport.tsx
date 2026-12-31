@@ -4,7 +4,10 @@ import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { formatSavedAt } from '../../features/progress/selectors/progressFormatting';
 import { useI18n } from '../../i18n';
+import { OKINAWA_INN_BOOKMARK, OKINAWA_INN_BOOKMARK_COPY } from '../../data/okinawa/innBookmark';
+import { useOkinawaInnBookmark } from '../../features/okinawa/hooks/useOkinawaInnBookmark';
 import GoshuinSvg from '../culture/GoshuinSvg';
+import OkinawaInnBookmarkSvg from '../culture/OkinawaInnBookmarkSvg';
 import { GameIcon } from '../ui/GameIcons';
 import { seasonIcon, type GoshuinViewEntry, type PassportTab, type ProgressIslandRow } from './progressView';
 
@@ -40,7 +43,13 @@ export default function ProgressHandheldPassport({
   onTabChange,
   onZoomGoshuin,
 }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const bookmark = useOkinawaInnBookmark();
+  const isEn = locale === 'en';
+  const bookmarkTitle = isEn ? OKINAWA_INN_BOOKMARK.titleEn : OKINAWA_INN_BOOKMARK.titleZh;
+  const bookmarkNote = bookmark.unlocked
+    ? (isEn ? OKINAWA_INN_BOOKMARK_COPY.statusNoteEn : OKINAWA_INN_BOOKMARK_COPY.statusNoteZh)
+    : (isEn ? OKINAWA_INN_BOOKMARK_COPY.lockedNoteEn : OKINAWA_INN_BOOKMARK_COPY.lockedNoteZh);
   return <section className="progress-handheld" aria-label={t('冒險者護照掌機模式')}>
     <header className="progress-handheld-top">
       <Link href="/" className="progress-handheld-back">← 返回群島地圖</Link>
@@ -94,6 +103,13 @@ export default function ProgressHandheldPassport({
             className={passportTab === 'stamps' ? 'is-active' : ''}
             onClick={() => onTabChange('stamps')}
           >島嶼印章牆 <b>{stampedCount}/{islandsCount}</b></button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={passportTab === 'bookmark'}
+            className={passportTab === 'bookmark' ? 'is-active' : ''}
+            onClick={() => onTabChange('bookmark')}
+          >{t('旅宿書籤')} <b>{bookmark.unlocked ? 1 : 0}</b></button>
         </div>
 
         <div className="progress-handheld-panel" role="tabpanel">
@@ -114,7 +130,19 @@ export default function ProgressHandheldPassport({
                   </button>
                 ))}
               </div>)
-            : <div className="progress-handheld-stamps">
+            : passportTab === 'bookmark'
+              ? <div className={`progress-handheld-bookmark ${bookmark.unlocked ? 'is-unlocked' : 'is-locked'}`}>
+                <OkinawaInnBookmarkSvg />
+                <div>
+                  <strong>{bookmarkTitle}</strong>
+                  <small>
+                    <GameIcon name={bookmark.unlocked ? 'check' : 'lock'} size={12} />
+                    {bookmark.unlocked ? t('已解鎖') : t('尚未解鎖')} · {bookmark.actsCompleted}/{bookmark.actsTotal}
+                  </small>
+                  <p>{bookmarkNote}</p>
+                </div>
+              </div>
+              : <div className="progress-handheld-stamps">
               {rows.map((row) => (
                 <article
                   key={row.island.id}
