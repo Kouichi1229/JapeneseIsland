@@ -69,8 +69,11 @@ describe('白川鄉 7 位冬夜 NPC 資料', () => {
     assert.equal(shirakawaNpcForStation(0), null);
     assert.equal(shirakawaNextStationNpc(1)?.station, 2);
     assert.equal(shirakawaNextStationNpc(6), null);
-    // 神社巫女不是主線站點，只做自由互動。
-    assert.equal(shirakawaNpc('c-shrine-miko')?.station, null);
+    // 依劇本：第 4 站三小屋攝影師大叔、第 5 站八幡神社巫女。
+    assert.equal(shirakawaNpcForStation(4)?.id, 'c-photographer');
+    assert.equal(shirakawaNpcForStation(5)?.id, 'c-shrine-miko');
+    // 村長不是主線站點，只負責分區 B 進階挑戰。
+    assert.equal(shirakawaNpc('b-village-chief')?.station, null);
   });
 
   it('金色箭頭只掛在當前主線站點的 NPC 頭上', () => {

@@ -9,6 +9,7 @@ import { useOkinawaInnBookmark } from '../../features/okinawa/hooks/useOkinawaIn
 import GoshuinSvg from '../culture/GoshuinSvg';
 import OkinawaInnBookmarkSvg from '../culture/OkinawaInnBookmarkSvg';
 import KanazawaCertificateSection from './KanazawaCertificateSection';
+import ShirakawaCertificateSection from './ShirakawaCertificateSection';
 import { GameIcon } from '../ui/GameIcons';
 import { seasonIcon, type GoshuinViewEntry, type PassportTab, type ProgressIslandRow } from './progressView';
 
@@ -28,6 +29,8 @@ interface Props {
   onZoomGoshuin: (shrineId: string) => void;
   /** 冒險者護照是否已收藏金澤見習證書。 */
   certificateOwned?: boolean;
+  /** 冒險者護照是否已收藏白川鄉點燈紀念證書。 */
+  shirakawaCertificateOwned?: boolean;
 }
 
 /** 手機橫向掌機模式：一屏雙欄，不與下方長版護照同時顯示。 */
@@ -46,6 +49,7 @@ export default function ProgressHandheldPassport({
   onTabChange,
   onZoomGoshuin,
   certificateOwned = false,
+  shirakawaCertificateOwned = false,
 }: Props) {
   const { t, locale } = useI18n();
   const bookmark = useOkinawaInnBookmark();
@@ -148,6 +152,7 @@ export default function ProgressHandheldPassport({
                   </div>
                 </div>
                 <KanazawaCertificateSection owned={certificateOwned} compact />
+                <ShirakawaCertificateSection owned={shirakawaCertificateOwned} compact />
               </div>
               : <div className="progress-handheld-stamps">
               {rows.map((row) => (

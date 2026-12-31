@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import type { CharacterAppearance } from '../../../types';
 import type { ShirakawaInteraction } from '../../../data/shirakawa/interactions';
-import type { ShirakawaNpc } from '../../../data/shirakawa/npcs';
+import type { ShirakawaNpc, ShirakawaNpcAction } from '../../../data/shirakawa/npcs';
 import { SHIRAKAWA_OBSERVATORY, type ShirakawaZoneId } from '../../../data/shirakawa/zones';
 import { shirakawaZoneCamera } from '../../../features/shirakawa/engine/shirakawaSceneMaps';
 import { SHIRAKAWA_ROOM } from '../../../features/shirakawa/engine/shirakawaInterior';
@@ -44,12 +44,14 @@ export default function ShirakawaScene({
   interior,
   illuminated,
   illuminationElapsed,
+  finaleElapsed = -1,
   paused = false,
   frozen = false,
   mobile = false,
   appearance,
   virtualMoveRef,
   targetNpcId,
+  reaction = null,
   climbToken = 0,
   onSelectBus,
   onInteract,
@@ -60,12 +62,16 @@ export default function ShirakawaScene({
   interior: boolean;
   illuminated: boolean;
   illuminationElapsed: number;
+  /** 全村亮燈大結局的鏡頭拉遠時間；-1 代表還沒進入結局。 */
+  finaleElapsed?: number;
   paused?: boolean;
   frozen?: boolean;
   mobile?: boolean;
   appearance: CharacterAppearance;
   virtualMoveRef?: { current: { x: number; y: number } };
   targetNpcId: string | null;
+  /** 對話選項按下時的 NPC 微動作事件。 */
+  reaction?: { npcId: string; action: ShirakawaNpcAction; nonce: number } | null;
   /** 遞增即讓玩家沿木棧雪階走上城跡展望台。 */
   climbToken?: number;
   onSelectBus: () => void;
@@ -138,7 +144,7 @@ export default function ShirakawaScene({
       <meshStandardMaterial color="#f4f7ff" emissive="#dbe7ff" emissiveIntensity={1.1} roughness={0.6} />
     </mesh>
 
-    {interior ? <ShirakawaInterior onTalkNpc={approachNpc} onExitInterior={onExitInterior} /> : <group key={zoneId}>
+    {interior ? <ShirakawaInterior reaction={reaction} onTalkNpc={approachNpc} onExitInterior={onExitInterior} /> : <group key={zoneId}>
       {zoneId === 'bus_observatory' && <BusObservatoryZone onSelectBus={onSelectBus} />}
       {zoneId === 'wada_village' && <WadaVillageZone onSelectBus={onSelectBus} />}
       {zoneId === 'shrine_three_houses' && <ShrineThreeHousesZone onSelectBus={onSelectBus} />}
@@ -147,7 +153,12 @@ export default function ShirakawaScene({
         illuminationElapsed={illuminationElapsed}
         onSelectBus={onSelectBus}
       />}
-      <ShirakawaNpcField zoneId={zoneId} targetNpcId={targetNpcId} onTalk={approachNpc} />
+      <ShirakawaNpcField
+        zoneId={zoneId}
+        targetNpcId={targetNpcId}
+        reaction={reaction}
+        onTalk={approachNpc}
+      />
       <ShirakawaHotspots zoneId={zoneId} onSelect={approachHotspot} />
     </group>}
 
@@ -169,6 +180,7 @@ export default function ShirakawaScene({
       zoneId={zoneId}
       fov={preset.fov}
       frozen={frozen}
+      finaleElapsed={finaleElapsed}
       virtualMoveRef={virtualMoveRef}
       walk={walk}
     />

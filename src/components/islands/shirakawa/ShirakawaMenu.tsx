@@ -7,17 +7,19 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import type { ShirakawaCopy } from '../../../data/shirakawa/ui';
+import { SHIRAKAWA_VOICE_CREDITS } from '../../../data/shirakawa/voiceCredits';
 import { GameIcon } from '../../ui/GameIcons';
 
-export default function ShirakawaMenu({ copy }: { copy: ShirakawaCopy }) {
+export default function ShirakawaMenu({ copy, english }: { copy: ShirakawaCopy; english: boolean }) {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [credits, setCredits] = useState(false);
   return <div className="shirakawa-menu">
     <button
       type="button"
       className="shirakawa-menu-toggle"
       aria-expanded={open}
-      onClick={() => { setOpen((current) => !current); setConfirming(false); }}
+      onClick={() => { setOpen((current) => !current); setConfirming(false); setCredits(false); }}
     >
       {copy.menuLabel}
     </button>
@@ -38,6 +40,19 @@ export default function ShirakawaMenu({ copy }: { copy: ShirakawaCopy }) {
         <Link href="/" className="shirakawa-menu-item">
           <GameIcon name="map" size={13} /> {copy.menuBackToMap}
         </Link>
+        <button type="button" className="shirakawa-menu-item" onClick={() => setCredits((current) => !current)}>
+          <GameIcon name="sound" size={13} /> {copy.menuCreditLabel}
+        </button>
+        {credits && <div className="shirakawa-menu-credits">
+          <p>{copy.creditNote}</p>
+          <ul>
+            {SHIRAKAWA_VOICE_CREDITS.map((credit) => <li key={credit.voice + credit.roleZh}>
+              <span>{english ? credit.roleEn : credit.roleZh}</span>
+              <b lang="ja">{credit.voice}</b>
+              <small>{credit.files}</small>
+            </li>)}
+          </ul>
+        </div>}
       </>}
     </div>}
   </div>;

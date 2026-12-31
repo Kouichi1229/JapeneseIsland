@@ -24,7 +24,9 @@ import ProgressStampWall from '../../components/progress/ProgressStampWall';
 import ProgressGoshuinWall from '../../components/progress/ProgressGoshuinWall';
 import OkinawaInnBookmarkSection from '../../components/culture/OkinawaInnBookmarkSection';
 import KanazawaCertificateSection from '../../components/progress/KanazawaCertificateSection';
+import ShirakawaCertificateSection from '../../components/progress/ShirakawaCertificateSection';
 import { hasKanazawaCertificate } from '../../features/keigo/engine/kanazawaCertificate';
+import { hasShirakawaCertificate } from '../../features/shirakawa/engine/shirakawaCertificate';
 import { formatSavedAt } from '../../features/progress/selectors/progressFormatting';
 import type { PassportTab } from '../../components/progress/progressView';
 import { localizeIslands } from '../../i18n/localize';
@@ -86,6 +88,7 @@ export default function ProgressPage() {
     ? goshuinEntries.find((entry) => entry.record.shrineId === zoomGoshuinId)
     : undefined;
   const certificateOwned = hasKanazawaCertificate(progress);
+  const shirakawaCertificateOwned = hasShirakawaCertificate(progress);
 
   const stats = useMemo(() => {
     const rows = islands.map((island) => {
@@ -199,6 +202,7 @@ export default function ProgressPage() {
         onTabChange={setPassportTab}
         onZoomGoshuin={setZoomGoshuinId}
         certificateOwned={certificateOwned}
+        shirakawaCertificateOwned={shirakawaCertificateOwned}
       />
 
       <ProgressHero
@@ -245,6 +249,8 @@ export default function ProgressPage() {
       <OkinawaInnBookmarkSection />
 
       <KanazawaCertificateSection owned={certificateOwned} />
+
+      <ShirakawaCertificateSection owned={shirakawaCertificateOwned} />
 
       <section className="save-card" aria-label={t('冒險存檔與跨裝置備份')}>
         <div className="save-card-head">
