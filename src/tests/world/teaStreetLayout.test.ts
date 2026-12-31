@@ -76,8 +76,8 @@ describe('金澤茶屋街沙盒布局', () => {
     assert.ok(TEA_STREET_RETURN_PORTAL[1] > TEA_STREET_SPAWN[1]);
   });
 
-  it('八組截圖機位都存在，俯視機位高於整條街', () => {
-    assert.deepEqual(TEA_STREET_CAMERA_VIEWS, ['panorama', 'facade', 'station1', 'station2', 'station3', 'station4', 'station5', 'top']);
+  it('九組截圖機位都存在，俯視機位高於整條街', () => {
+    assert.deepEqual(TEA_STREET_CAMERA_VIEWS, ['panorama', 'facade', 'station1', 'station2', 'station3', 'station4', 'station5', 'bridge', 'top']);
     for (const view of TEA_STREET_CAMERA_VIEWS) {
       const setup = teaStreetCameraSetup(view);
       assert.equal(setup.position.length, 3);

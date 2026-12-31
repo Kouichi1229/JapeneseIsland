@@ -201,6 +201,7 @@ export type TeaStreetCameraView =
   | 'station3'
   | 'station4'
   | 'station5'
+  | 'bridge'
   | 'top';
 
 export const TEA_STREET_CAMERA_VIEWS: TeaStreetCameraView[] = [
@@ -211,6 +212,7 @@ export const TEA_STREET_CAMERA_VIEWS: TeaStreetCameraView[] = [
   'station3',
   'station4',
   'station5',
+  'bridge',
   'top',
 ];
 
@@ -238,6 +240,8 @@ export function teaStreetCameraSetup(view: TeaStreetCameraView): {
       return { position: [-1.4, 2.15, -9.1], target: [1.05, 0.9, -12] };
     case 'station5':
       return { position: [0.65, 2.35, -15.5], target: [-1.6, 1.6, -18] };
+    case 'bridge':
+      return { position: [-5.4, 3.5, -38.6], target: [-6.0, 1.3, -30.4] };
     case 'top':
       return { position: [0, 68, 30], target: [0, 0, -7] };
     case 'panorama':

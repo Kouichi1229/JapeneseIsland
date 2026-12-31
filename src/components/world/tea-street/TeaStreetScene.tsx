@@ -24,6 +24,7 @@ import TeaStreetGround from './TeaStreetGround';
 import TeaStreetMachiya from './TeaStreetMachiya';
 import TeaStreetRiverside from './TeaStreetRiverside';
 import TeaStreetStations from './TeaStreetStations';
+import type { ShopReactionState } from './TeaStreetShopActors';
 import { WORLD_FLOAT_LABEL_CLASS } from '../WorldFloatLabel';
 
 const RETURN_TRIGGER_RADIUS = 0.95;
@@ -108,6 +109,8 @@ export type TeaStreetSceneProps = {
   /** 第五幕完成後，河岸佈告板即時貼上公告。 */
   announcementStamped?: boolean;
   onTalkAct?: (actId: KeigoActId) => void;
+  /** 店員反應：答對點頭、答錯搖頭；token 變動時重播一次。 */
+  shopReaction?: ShopReactionState;
 };
 
 export default function TeaStreetScene({
@@ -124,6 +127,7 @@ export default function TeaStreetScene({
   dialogueOpen = false,
   announcementStamped = false,
   onTalkAct,
+  shopReaction = null,
 }: TeaStreetSceneProps) {
   const preview = parseTeaStreetCameraView(previewView);
   const spawn = useMemo(() => new THREE.Vector3(TEA_STREET_SPAWN[0], TEA_STREET.surfaceY, TEA_STREET_SPAWN[1]), []);
@@ -296,7 +300,15 @@ export default function TeaStreetScene({
     <TeaStreetGround />
     <TeaStreetMachiya />
     <TeaStreetRiverside />
-    <TeaStreetStations english={english} labelId={stationLabelId} announcementStamped={announcementStamped} onTalkAct={onTalkAct} />
+    <TeaStreetStations
+      english={english}
+      labelId={stationLabelId}
+      announcementStamped={announcementStamped}
+      onTalkAct={onTalkAct}
+      reaction={shopReaction}
+      actor={actor}
+      preview={Boolean(preview)}
+    />
     <ReturnPortal onBack={onBack} showLabel={nearReturn && !preview} label={returnLabel} />
     <mesh position={[0, 0.06, -7]} rotation={[-Math.PI / 2, 0, 0]} onClick={(event) => { event.stopPropagation(); walkTo(event.point.x, event.point.z); }}>
       <planeGeometry args={[TEA_STREET.width, TEA_STREET.length]} />

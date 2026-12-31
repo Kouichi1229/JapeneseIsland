@@ -49,6 +49,7 @@ export const KEIGO_ACT_1: KeigoAct = {
     },
     {
       id: 'keigo-1-2',
+      npcVoice: 'keigo-npc-1-2',
       npcLineJa: 'では、この試食盤をお客様にお渡しください。',
       npcLineZh: '那麼，請把這盤試吃品端給客人。',
       npcLineEn: 'Now, please offer this tasting plate to the customer.',

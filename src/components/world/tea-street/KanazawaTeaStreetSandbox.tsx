@@ -15,7 +15,7 @@ import SceneLoadingOverlay from '../SceneLoadingOverlay';
 import type { WorldTheme } from '../WorldScene';
 import { TEA_STREET_STATIONS } from '../../../features/world/engine/teaStreetLayout';
 import { readLovePlayerProfile } from '../../../features/love/persistence/loveProfileStorage';
-import type { KeigoActId } from '../../../data/keigo';
+import { getKeigoAct, type KeigoActId } from '../../../data/keigo';
 import { KEIGO_UI } from '../../../data/keigo/ui';
 import {
   advanceKeigo,
@@ -25,8 +25,10 @@ import {
   type KeigoDialogueState,
 } from '../../../features/keigo/engine/keigoDialogue';
 import { stopKeigoVoice } from '../../../features/keigo/audio/keigoVoicePlayer';
+import { shopReaction as resolveShopReaction } from '../../../features/world/engine/teaStreetShopAnimations';
 import TeaStreetScene from './TeaStreetScene';
 import KeigoDialogueOverlay from './KeigoDialogueOverlay';
+import type { ShopReactionState } from './TeaStreetShopActors';
 
 export type TeaStreetReturnMode = 'island' | 'walk';
 
@@ -38,6 +40,7 @@ export default function KanazawaTeaStreetSandbox({
   returnMode = 'island',
   previewView = null,
   previewAct = null,
+  previewStamped = false,
   onBack,
 }: {
   theme: WorldTheme;
@@ -48,6 +51,8 @@ export default function KanazawaTeaStreetSandbox({
   previewView?: string | null;
   /** 截圖用：直接開啟指定幕的對話浮層（1～5）。 */
   previewAct?: number | null;
+  /** 截圖用：直接顯示已蓋章的公告。 */
+  previewStamped?: boolean;
   onBack: () => void;
 }) {
   const { t, locale } = useI18n();
@@ -57,19 +62,23 @@ export default function KanazawaTeaStreetSandbox({
   const preview = Boolean(previewView);
   const returnLabel = returnMode === 'island' ? t('返回學習頁') : t('返回敬語島');
   const [dialogue, setDialogue] = useState<KeigoDialogueState | null>(null);
-  const [announcementStamped, setAnnouncementStamped] = useState(false);
+  const [announcementStamped, setAnnouncementStamped] = useState(previewStamped);
+  const [shopReaction, setShopReaction] = useState<ShopReactionState>(null);
   const playerName = useMemo(
     () => readLovePlayerProfile()?.name ?? (english ? 'Traveller' : KEIGO_UI.defaultPlayerName),
     [english],
   );
 
   const startDialogue = useCallback((actId: KeigoActId) => {
+    setShopReaction(null);
     setDialogue(createKeigoState(actId));
   }, []);
 
   const closeDialogue = useCallback(() => {
     stopKeigoVoice();
     setDialogue(null);
+    // 浮層關掉後讓店員再演一次剛才的反應，玩家才看得到點頭／搖頭。
+    setShopReaction((prev) => (prev ? { ...prev, token: prev.token + 1 } : prev));
   }, []);
 
   useEffect(() => {
@@ -80,6 +89,14 @@ export default function KanazawaTeaStreetSandbox({
   useEffect(() => {
     if (dialogue?.announcementStamped) setAnnouncementStamped(true);
   }, [dialogue?.announcementStamped]);
+
+  useEffect(() => {
+    if (!dialogue) return;
+    const kind = resolveShopReaction(dialogue.phase === 'asking' ? null : dialogue.outcome);
+    if (!kind) return;
+    const station = getKeigoAct(dialogue.actId).stationId;
+    setShopReaction((prev) => ({ kind, station, token: (prev?.token ?? 0) + 1 }));
+  }, [dialogue?.actId, dialogue?.phase, dialogue?.questionIndex, dialogue?.selectedOptionId, dialogue?.outcome]);
 
   const answer = useCallback((optionId: string) => {
     setDialogue((current) => (current ? answerKeigoOption(current, optionId) : current));
@@ -106,6 +123,7 @@ export default function KanazawaTeaStreetSandbox({
         dialogueOpen={Boolean(dialogue)}
         announcementStamped={announcementStamped}
         onTalkAct={startDialogue}
+        shopReaction={shopReaction}
       />
     </Canvas>
     {!preview && <SceneLoadingOverlay label={english ? 'Loading Kanazawa tea street…' : '金澤茶屋街載入中…'} hint={english ? 'Laying stone slabs, machiya lattices and the riverbank' : '正在鋪設石板路、町家格子與護岸'} />}

@@ -117,7 +117,7 @@ describe('金澤茶街敬語五幕', () => {
     assert.equal(composeKeigoBlank(undefined, answer), '');
   });
 
-  it('11 個語音檔都存在且全部被劇本引用', () => {
+  it('14 個語音檔都存在且全部被劇本引用', () => {
     const voices = new Set<string>();
     for (const act of KEIGO_ACTS) {
       for (const question of act.questions) {
@@ -126,9 +126,18 @@ describe('金澤茶街敬語五幕', () => {
       }
     }
     voices.add(KEIGO_FRIEND_ENDING.voice);
-    assert.equal(voices.size, 11);
+    assert.equal(voices.size, 14);
     for (const voice of voices) {
       assert.ok(existsSync(`public/audio/kanazawa/${voice}.mp3`), `缺音檔 ${voice}.mp3`);
+    }
+  });
+
+  it('每題 NPC 台詞都有串場語音，不會只有字幕沒有聲音', () => {
+    for (const act of KEIGO_ACTS) {
+      for (const question of act.questions) {
+        if (!question.npcLineJa) continue;
+        assert.ok(question.npcVoice, `${question.id} 缺 NPC 語音`);
+      }
     }
   });
 
