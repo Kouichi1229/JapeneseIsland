@@ -35,6 +35,14 @@ export const SHURI_MINSHUKU = {
 /** 建築正面（緣側外緣）的世界 z。 */
 export const SHURI_MINSHUKU_FRONT_Z = SHURI_MINSHUKU.z + SHURI_MINSHUKU.bodyDepth / 2;
 
+/** 赤瓦屋頂外緣的水平投影（含四面出簷）：高架軌道淨空與測試共用。 */
+export const SHURI_MINSHUKU_ROOF_FOOTPRINT = {
+  minX: SHURI_MINSHUKU.x - SHURI_MINSHUKU.bodyWidth / 2 - SHURI_MINSHUKU.roofOverhang,
+  maxX: SHURI_MINSHUKU.x + SHURI_MINSHUKU.bodyWidth / 2 + SHURI_MINSHUKU.roofOverhang,
+  minZ: SHURI_MINSHUKU.z - SHURI_MINSHUKU.bodyDepth / 2 - SHURI_MINSHUKU.roofOverhang,
+  maxZ: SHURI_MINSHUKU.z + SHURI_MINSHUKU.bodyDepth / 2 + SHURI_MINSHUKU.roofOverhang,
+} as const;
+
 /** 實體牆面的碰撞箱（緣側保持敞開可走，不列入碰撞）。 */
 export const SHURI_MINSHUKU_OBSTACLE = {
   minX: SHURI_MINSHUKU.x - SHURI_MINSHUKU.bodyWidth / 2 - 0.16,

@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { TAKETOMI_BUFFALO_SIGN } from '@/data/okinawa/buffaloSign';
+import {
+  TAKETOMI_BUFFALO_SIGN,
+  TAKETOMI_BUFFALO_SIGN_FACING_OFFSET,
+  buffaloSignFrontDirection,
+} from '@/data/okinawa/buffaloSign';
 import { TAKETOMI_PROPS } from '@/data/okinawa/worldProps';
 
 const ROOT = process.cwd();
@@ -22,6 +26,24 @@ describe('竹富島「水牛車 のりば」乘車處看板升級', () => {
     assert.equal(palette.frontPlank, '#DFC7A7');
     assert.equal(palette.frame, '#5C3D24');
     assert.equal(palette.backPlank, '#6E4E34');
+  });
+
+  it('整座看板再轉 180°，印字正面朝向沙灘走道、木背板朝後方大海', () => {
+    assert.ok(Math.abs(TAKETOMI_BUFFALO_SIGN_FACING_OFFSET - Math.PI) < 1e-9);
+    const front = buffaloSignFrontDirection(TAKETOMI_PROPS.buffaloSign.rotation);
+    assert.ok(front.z > 0.8, `正面應朝向 +z 的沙灘走道，實際 z=${front.z.toFixed(2)}`);
+    const sign = stripComments(read(SIGN_FILE));
+    assert.match(sign, /rotation=\{\[0, rotation \+ TAKETOMI_BUFFALO_SIGN_FACING_OFFSET, 0\]\}/);
+  });
+
+  it('牌面與外框掛在兩根木柱前方，文字左右留白加大', () => {
+    const { board, post, canvas } = TAKETOMI_BUFFALO_SIGN;
+    assert.ok(
+      board.z + board.depth / 2 < -(post.radiusBottom + 0.01),
+      '牌面背側必須完全落在柱面之前，不能嵌在雙柱中間',
+    );
+    assert.ok(canvas.paddingX >= 100, '左右留白不足，字會貼到立柱');
+    assert.ok(canvas.titleFontSize <= 48, '字級必須縮小，讓五個字完整露出');
   });
 
   it('原本的世界座標、旋轉與佔地保持不變', () => {
