@@ -175,6 +175,13 @@ export default function KanazawaTeaStreetSandbox({
     setShopReaction((prev) => (prev ? { ...prev, token: prev.token + 1 } : prev));
   }, [completeStation, dialogue]);
 
+  /** 完結公告的「領取見習證書並返回主島」：結算本站後直接回到群島主畫面。 */
+  const claimCertificate = useCallback(() => {
+    closeDialogue();
+    playPortalWarp();
+    onBack();
+  }, [closeDialogue, onBack]);
+
   // 截圖用：shop1～shop4 直接站進店面，不必等進門動畫。
   useEffect(() => {
     if (!previewShop) return;
@@ -336,6 +343,7 @@ export default function KanazawaTeaStreetSandbox({
       onAnswer={answer}
       onAdvance={advance}
       onFinishStation={closeDialogue}
+      onClaimCertificate={claimCertificate}
       onClose={closeDialogue}
     />}
     {shopChat && chatStation && chatLine && <KeigoShopChatOverlay

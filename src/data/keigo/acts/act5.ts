@@ -39,9 +39,9 @@ export const KEIGO_ACT_5: KeigoAct = {
       blankZh: '以今天{answer}，今年的營業到此結束。',
       blankEn: 'We close this year’s business {answer} today.',
       options: [
-        { id: 'keigo-5-2-a', kind: 'correct', labelJa: 'もって', labelZh: '以…為界', labelEn: 'with / as of', emoji: '🙂‍↕️' },
+        { id: 'keigo-5-2-a', kind: 'correct', labelJa: 'もって', labelZh: '以…為界', labelEn: 'as of', emoji: '🙂‍↕️' },
         { id: 'keigo-5-2-b', kind: 'wrong', labelJa: '持って', labelZh: '拿著', labelEn: 'holding', emoji: '😳', hintZh: '「持って」是拿著今天，店長會笑出來。', hintEn: '持って means holding today; the manager will laugh.' },
-        { id: 'keigo-5-2-c', kind: 'knowledge', labelJa: 'もちまして', labelZh: '謹以…為界', labelEn: 'with (more formal)', emoji: '🙂‍↕️', knowledgeZh: '也正確，更鄭重；公告用「をもって」，致詞用「をもちまして」。', knowledgeEn: 'Also correct and more formal; use をもって in notices and をもちまして in speeches.' },
+        { id: 'keigo-5-2-c', kind: 'knowledge', labelJa: 'もちまして', labelZh: '謹以…為界', labelEn: 'with', emoji: '🙂‍↕️', knowledgeZh: '也正確，更鄭重；公告用「をもって」，致詞用「をもちまして」。', knowledgeEn: 'Also correct and more formal; use をもって in notices and をもちまして in speeches.' },
       ],
     },
     {
@@ -56,8 +56,8 @@ export const KEIGO_ACT_5: KeigoAct = {
       blankZh: '為了道謝{answer}，我來打聲招呼。',
       blankEn: 'I came to greet you {answer} to thank you.',
       options: [
-        { id: 'keigo-5-3-a', kind: 'correct', labelJa: 'かたがた', labelZh: '順便兼做', labelEn: 'while also (formal)', emoji: '🙂‍↕️' },
-        { id: 'keigo-5-3-b', kind: 'wrong', labelJa: 'がてら', labelZh: '順便', labelEn: 'while (casual)', emoji: '😅', hintZh: '「がてら」是口語版，正式場合用「かたがた」。', hintEn: 'がてら is the casual version; formal settings use かたがた.' },
+        { id: 'keigo-5-3-a', kind: 'correct', labelJa: 'かたがた', labelZh: '順便兼做', labelEn: 'while also', emoji: '🙂‍↕️' },
+        { id: 'keigo-5-3-b', kind: 'wrong', labelJa: 'がてら', labelZh: '順便', labelEn: 'while', emoji: '😅', hintZh: '「がてら」是口語版，正式場合用「かたがた」。', hintEn: 'がてら is the casual version; formal settings use かたがた.' },
         { id: 'keigo-5-3-c', kind: 'wrong', labelJa: 'ついでに', labelZh: '順便', labelEn: 'by the way', emoji: '🤔', hintZh: '「ついでに」太隨便，主人會挑眉。', hintEn: 'ついでに is too casual; the owner will raise an eyebrow.' },
       ],
     },
@@ -66,7 +66,7 @@ export const KEIGO_ACT_5: KeigoAct = {
 
 export const KEIGO_FRIEND_ENDING = {
   voice: 'keigo-friend-end',
-  lineJa: '終わった？じゃあ兼六園行こう！',
+  lineJa: '終わった？じゃあ、兼六園に行こう。',
   lineZh: '結束了嗎？那我們去兼六園吧！',
   lineEn: 'All done? Then let’s go to Kenrokuen!',
 } as const;

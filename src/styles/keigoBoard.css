@@ -1,0 +1,123 @@
+/* === 金澤茶街・第五幕完結公告（和紙毛筆告示牌＋旅伴結尾） === */
+/* 暖米色和紙底 #F6EFE2、雙線深焦茶木框 #4A3525、朱紅方印 #C0392B。 */
+
+.keigo-washi-board {
+  width: 100%;
+  padding: 6px;
+  border-radius: 12px;
+  background:
+    repeating-linear-gradient(90deg, rgba(74, 53, 37, 0.05) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(0deg, rgba(74, 53, 37, 0.04) 0 1px, transparent 1px 5px),
+    #f6efe2;
+  box-shadow: 0 14px 32px rgba(18, 11, 6, 0.45);
+}
+
+.keigo-washi-frame {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 16px 16px 24px;
+  border: 2px solid #4a3525;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px #f6efe2, inset 0 0 0 4px rgba(74, 53, 37, 0.85);
+}
+
+.keigo-washi-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  color: #8a6a45;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+}
+
+.keigo-washi-lines {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 4px;
+}
+
+.keigo-washi-lines p {
+  margin: 0;
+  color: #2e2318;
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.95;
+  letter-spacing: 0.16em;
+  text-align: center;
+}
+
+/* 朱紅篆書方印：右下角一枚，兩行「金澤茶屋街／見習修了」。 */
+.keigo-washi-seal {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 3px;
+  border: 2px solid #c0392b;
+  border-radius: 5px;
+  background: rgba(192, 57, 43, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(192, 57, 43, 0.55);
+  color: #c0392b;
+  font-family: var(--font-serif);
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-align: center;
+  transform: rotate(-7deg);
+}
+
+.keigo-washi-seal span { display: block; }
+
+/* 旅伴結尾互動區：圓形頭像徽章＋台詞框。 */
+.keigo-friend-ending {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 214, 150, 0.34);
+  border-radius: 14px;
+  background: rgba(28, 18, 10, 0.5);
+  text-align: left;
+}
+
+.keigo-friend-avatar {
+  flex: none;
+  border-radius: 999px;
+  box-shadow: 0 6px 16px rgba(10, 6, 2, 0.45);
+}
+
+.keigo-friend-ending-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.keigo-friend-ending .keigo-frost-name { text-align: left; }
+.keigo-friend-ending .keigo-frost-line { font-size: 13px; text-align: left; }
+.keigo-friend-ending .keigo-frost-trans { text-align: left; }
+
+.keigo-friend-ending-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+@media (max-width: 720px) {
+  .keigo-washi-frame { padding: 14px 12px 22px; }
+  .keigo-washi-lines p { font-size: 12px; letter-spacing: 0.1em; line-height: 1.85; }
+  .keigo-washi-seal { width: 40px; height: 40px; font-size: 8.5px; }
+  .keigo-friend-ending { align-items: flex-start; }
+}

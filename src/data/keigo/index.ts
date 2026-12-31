@@ -6,6 +6,7 @@ import { KEIGO_ACT_4 } from './acts/act4';
 import { KEIGO_ACT_5, KEIGO_FRIEND_ENDING } from './acts/act5';
 
 export * from './types';
+export { KEIGO_COACHING } from './coaching';
 export { KEIGO_FRIEND_ENDING };
 
 export const KEIGO_ACTS: KeigoAct[] = [
