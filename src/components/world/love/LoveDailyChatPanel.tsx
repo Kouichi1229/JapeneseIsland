@@ -103,6 +103,12 @@ export default function LoveDailyChatPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [npc.id, chat?.id, playerProfile]);
 
+  const reply = chosen?.replyJa ?? null;
+  // 選項順序必須在「次數用完」的提前回傳之前算好：提前回傳會少呼叫一個 Hook，
+  // React 會判定 Hook 數量不一致並丟出 #300（整頁 Application error）。
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const options = useMemo(() => shuffleLoveChatOptions(chat?.options ?? []), [chat?.id]);
+
   if (remaining === 0 && !chosen) {
     return <LoveCasualChatPanel
       key={npc.id}
@@ -143,10 +149,6 @@ export default function LoveDailyChatPanel({
     setNotice(null);
     if (next) love.recordDailyChatSeen(npc.id, next.id);
   };
-
-  const reply = chosen?.replyJa ?? null;
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const options = useMemo(() => shuffleLoveChatOptions(chat?.options ?? []), [chat?.id]);
 
   return <div className="love-daily-chat">
     <div className="love-dialog-toolbar">

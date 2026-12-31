@@ -70,9 +70,13 @@ describe("戀愛心動島語音生命週期", () => {
 describe("純閒聊模式播音互斥", () => {
   const DIALOG = read("src/components/world/love/LoveNpcDialog.tsx");
   const DAILY = read("src/components/world/love/LoveDailyChatPanel.tsx");
+  const SCENARIO = read("src/components/world/love/LoveScenarioPanel.tsx");
 
   it("remaining === 0 時父層不再播情境句，日常面板也不再播日常句", () => {
-    assert.match(DIALOG, /if \(!met \|\| mode !== 'scenario'\) return;/);
+    // 情境台詞只在情境面板自己選題時播放，父層不再代播。
+    assert.match(SCENARIO, /const speakScenario = useCallback/);
+    assert.match(SCENARIO, /playLoveVoice\(npc\.id, target\.id, text\)/);
+    assert.equal(/playLoveVoice\(npc\.id, scenario\.id/.test(DIALOG), false);
     assert.match(DAILY, /if \(!chat \|\| remaining === 0\) return;/);
     assert.match(DAILY, /love\.remainingTalks\(npc\.id\) === 0/);
   });

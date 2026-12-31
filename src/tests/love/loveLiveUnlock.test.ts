@@ -128,6 +128,7 @@ describe('點歌解鎖接線：對話、舞台與解鎖提示', () => {
   const hook = read('src/features/love/hooks/useLoveLiveStage.ts');
   const sandbox = read('src/components/world/love/LoveIslandSandbox.tsx');
   const dialog = read('src/components/world/love/LoveNpcDialog.tsx');
+  const scenarioPanel = read('src/components/world/love/LoveScenarioPanel.tsx');
   const modalStack = read('src/components/world/love/LoveIslandModalStack.tsx');
 
   it('Live Hook 在 request 與 enterStageZone 兩條入口都檢查解鎖條件', () => {
@@ -170,9 +171,10 @@ describe('點歌解鎖接線：對話、舞台與解鎖提示', () => {
   it('對話視窗未達 Lv.5 時顯示灰階鎖定按鈕，達到 Lv.5 才出現點歌按鈕', () => {
     const button = read('src/components/world/love/LoveLiveRequestButton.tsx');
     assert.match(dialog, /liveUnlocked = false/);
-    assert.match(dialog, /npc\.id === 'reina' && night && onStartLive/);
-    assert.match(dialog, /<LoveLiveRequestButton\n\s*unlocked=\{liveUnlocked\}/);
-    assert.match(dialog, /onLocked=\{\(\) => \{ playLoveSe\('choice_select'\); setNotice\(t\(LOVE_LIVE_LOCK_NOTICE\)\); \}\}/);
+    assert.match(dialog, /liveUnlocked=\{liveUnlocked\}/);
+    assert.match(scenarioPanel, /npc\.id === 'reina' && night && onStartLive/);
+    assert.match(scenarioPanel, /<LoveLiveRequestButton\n\s*unlocked=\{liveUnlocked\}/);
+    assert.match(scenarioPanel, /onLocked=\{\(\) => \{ playLoveSe\('choice_select'\); setPanelNotice\(t\(LOVE_LIVE_LOCK_NOTICE\)\); \}\}/);
     // 鎖定態：灰階禁用樣式、點擊只顯示 Lv.5 說明，不會啟動演唱會。
     assert.match(button, /className="love-live-request is-locked"/);
     assert.match(button, /aria-disabled="true"/);

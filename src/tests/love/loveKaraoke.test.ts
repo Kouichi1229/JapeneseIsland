@@ -30,6 +30,7 @@ const AUDIO = read('src/features/love/audio/loveAudioManager.ts');
 const BGM_MIX = read('src/features/love/audio/bgm/loveBgmMix.ts');
 const LIVE_HOOK = read('src/features/love/hooks/useLoveLiveShow.ts');
 const DIALOG = read('src/components/world/love/LoveNpcDialog.tsx');
+const SCENARIO_PANEL = read('src/components/world/love/LoveScenarioPanel.tsx');
 const LIVE_BUTTON = read('src/components/world/love/LoveLiveRequestButton.tsx');
 const SCENE = read('src/components/world/love/LoveIslandScene.tsx');
 
@@ -219,8 +220,10 @@ describe('卡拉 OK 歌詞條與 Live 觸發接線', () => {
   });
 
   it('Reina 對話視窗提供「ライブを聴く（點歌 Live 演唱）」，未達 Lv.5 時改為鎖定按鈕', () => {
-    assert.match(DIALOG, /npc\.id === 'reina' && night && onStartLive/);
-    assert.match(DIALOG, /<LoveLiveRequestButton/);
+    assert.match(SCENARIO_PANEL, /npc\.id === 'reina' && night && onStartLive/);
+    assert.match(SCENARIO_PANEL, /<LoveLiveRequestButton/);
+    assert.match(DIALOG, /onStartLive=\{onStartLive\}/);
+    assert.match(DIALOG, /liveUnlocked=\{liveUnlocked\}/);
     assert.match(LIVE_BUTTON, /ライブを聴く（點歌 Live 演唱）/);
     assert.match(LIVE_BUTTON, /LOVE_LIVE_LOCK_LABEL/);
     assert.match(LIVE_BUTTON, /is-locked/);

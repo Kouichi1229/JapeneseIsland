@@ -64,12 +64,19 @@ describe('對話框重聽語音接線', () => {
   const hook = read('src/features/love/hooks/useLoveReplayVoice.ts');
   const casual = read('src/components/world/love/LoveCasualChatPanel.tsx');
   const daily = read('src/components/world/love/LoveDailyChatPanel.tsx');
+  const scenario = read('src/components/world/love/LoveScenarioPanel.tsx');
 
   it('對話框在次數用完後把模式切到純閒聊並共用同一顆 onReplayVoice', () => {
     assert.match(dialog, /const casualMode = mode === 'daily' && remaining === 0;/);
     assert.match(dialog, /useLoveReplayVoice\(\{/);
-    assert.match(dialog, /onClick=\{\(\) => onReplayVoice\(\)\}/);
     assert.match(dialog, /onCasualLineShown=\{setCasualLine\}/);
+    assert.match(dialog, /onReplayVoice=\{onReplayVoice\}/);
+  });
+
+  it('情境面板的「重聽語音」由對話框統一分派，不自行猜測台詞', () => {
+    assert.match(scenario, /onClick=\{onReplayVoice\}/);
+    assert.match(scenario, /onVoiceLine\(\{ id: target\.id, text \}\)/);
+    assert.match(dialog, /onVoiceLine=\{setVoiceLine\}/);
   });
 
   it('純閒聊面板把正在顯示的那一句交給對話框，而不是自己猜 ID', () => {

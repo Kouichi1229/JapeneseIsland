@@ -660,6 +660,62 @@
 }
 .love-dialog.is-night .love-dialog-notice { background: #2c2a4a; color: #ffe1ad; }
 
+/* === 情境練習：每日一次、已學習清單 === */
+.love-scenario { display: grid; gap: 8px; }
+.love-scenario-status { display: grid; gap: 6px; }
+.love-dialog-notice.is-complete { background: #e8f6ea; color: #2f6a43; font-weight: 700; }
+.love-dialog.is-night .love-dialog-notice.is-complete { background: #223a2e; color: #b8f0c8; }
+.love-scenario-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #f0e8ff;
+  color: #6a4aa8;
+  font-size: 10px;
+  font-weight: 800;
+  justify-self: start;
+}
+.love-dialog.is-night .love-scenario-mode { background: #2c2a4a; color: #d6c4ff; }
+.love-scenario-learned {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px dashed #e2a8b8;
+  border-radius: 12px;
+  background: rgba(255, 250, 244, .8);
+}
+.love-scenario-learned-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  color: #a83e5b;
+}
+.love-scenario-learned-head small { font-size: 9px; font-weight: 600; opacity: .75; }
+.love-scenario-learned-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.love-scenario-learned-chip {
+  padding: 3px 9px;
+  border: 1px solid #e6c3ce;
+  border-radius: 999px;
+  background: #fff;
+  color: #7c4054;
+  font-size: 10px;
+  cursor: pointer;
+}
+.love-scenario-learned-chip:hover { border-color: #d9809a; background: #fff4f8; }
+.love-scenario-learned-chip.active { border-color: #d9809a; background: #ffe3ec; font-weight: 800; }
+.love-scenario-learned-hint { margin: 0; font-size: 9px; color: #8a6a76; }
+.love-dialog.is-night .love-scenario-learned { border-color: #6f7fae; background: rgba(18, 26, 46, .5); }
+.love-dialog.is-night .love-scenario-learned-head { color: #ffc4d8; }
+.love-dialog.is-night .love-scenario-learned-chip { border-color: #4c5880; background: #1a2340; color: #e4ebff; }
+.love-dialog.is-night .love-scenario-learned-chip.active { background: #33436e; border-color: #7f8fc0; }
+.love-dialog.is-night .love-scenario-learned-hint { color: #b9c6ee; }
+
 .love-dialog-footer { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* === 送禮面板 === */

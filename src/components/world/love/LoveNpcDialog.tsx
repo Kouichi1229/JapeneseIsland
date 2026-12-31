@@ -3,11 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { GameIcon } from '../../ui/GameIcons';
 import type { LoveNpcSpec } from '../../../data/love/npcs';
-import {
-  loveScenariosForNpc,
-  type LoveScenario,
-  type LoveScenarioOption,
-} from '../../../data/love/dialogues';
+import { loveScenariosForNpc, type LoveScenarioLevel } from '../../../data/love/dialogues';
 import {
   LOVE_GIFT_PLAIN_REPLY,
   isLoveGiftPreferred,
@@ -19,15 +15,13 @@ import { LOVE_AFFECTION_MAX, type LoveEmotion, type LovePlayerProfile } from '..
 import { loveLevelMeta } from '../../../features/love/selectors/loveProgress';
 import { canSendLoveGift, loveGiftSendStatus } from '../../../features/love/selectors/loveGifts';
 import { formatLovePlayerName, resolveLovePlayerText } from '../../../features/love/persistence/loveProfileStorage';
-import { playLoveVoice, stopLoveVoice } from '../../../features/love/audio/loveVoicePlayer';
+import { playLoveVoice } from '../../../features/love/audio/loveVoicePlayer';
 import { playLoveSe } from '../../../features/love/audio/loveAudioManager';
-import { loveReactionEmotion } from '../../../features/love/selectors/loveEmotion';
-import { LOVE_LIVE_LOCK_NOTICE } from '../../../features/love/selectors/loveLiveUnlock';
-import LoveVoiceCredit from './LoveVoiceCredit';
+import { resetLoveScenarioProgressForNpc } from '../../../features/love/persistence/loveScenarioStorage';
 import LoveFirstMeetingPanel from './LoveFirstMeetingPanel';
 import LoveDailyChatPanel from './LoveDailyChatPanel';
 import LoveDebugPanel from './LoveDebugPanel';
-import LoveLiveRequestButton from './LoveLiveRequestButton';
+import LoveScenarioPanel from './LoveScenarioPanel';
 import { useLoveReplayVoice } from '../../../features/love/hooks/useLoveReplayVoice';
 import type { LoveIslandStore } from '../../../features/love/hooks/useLoveIslandState';
 import type { LoveOpenerSituation } from '../../../data/love/dailyOpeners';
@@ -65,21 +59,29 @@ export default function LoveNpcDialog({
 }: LoveNpcDialogProps) {
   const { t, locale } = useI18n();
   const scenarios = useMemo(() => loveScenariosForNpc(npc.id), [npc.id]);
+  /** 角色卡上的日文程度範圍，由題庫自動推導，不再跟著單一題目跳動。 */
+  const scenarioLevels = useMemo<LoveScenarioLevel[]>(() => {
+    const order: LoveScenarioLevel[] = ['N5', 'N4', 'N3', 'N2'];
+    const picked = scenarios.map((item) => item.level).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    return picked;
+  }, [scenarios]);
+  const levelRange = scenarioLevels.length > 0
+    ? (scenarioLevels[0] === scenarioLevels[scenarioLevels.length - 1]
+        ? scenarioLevels[0]
+        : `${scenarioLevels[0]}〜${scenarioLevels[scenarioLevels.length - 1]}`)
+    : 'N5';
   const npcState = love.npcState(npc.id);
   const remaining = love.remainingTalks(npc.id);
   const met = love.hasMet(npc.id);
 
-  const [kana, setKana] = useState(false);
   const [mode, setMode] = useState<'scenario' | 'daily'>(remaining === 0 ? 'daily' : 'scenario');
-  const [scenarioIndex, setScenarioIndex] = useState(0);
-  const [chosenId, setChosenId] = useState<string | null>(null);
   const [emotion, setEmotion] = useState<LoveEmotion>('normal');
   const [failedPortraits, setFailedPortraits] = useState<string[]>([]);
   const [reply, setReply] = useState<ReplyBlock | null>(null);
   const [giftOpen, setGiftOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [mistakeLogged, setMistakeLogged] = useState(false);
-  const [grammarPracticed, setGrammarPracticed] = useState(false);
+  const [situationHint, setSituationHint] = useState<'grammar' | 'mistake' | null>(null);
+  const [scenarioResetKey, setScenarioResetKey] = useState(0);
   const [voiceLine, setVoiceLine] = useState<{ id: string; text: string } | null>(null);
   const playerName = formatLovePlayerName(playerProfile);
   const playerText = (text: string) => resolveLovePlayerText(text, playerProfile);
@@ -90,73 +92,20 @@ export default function LoveNpcDialog({
   });
 
   useEffect(() => {
-    setKana(false);
     // 今日好感對話用完時直接開在日常閒聊（純閒聊）分頁，不讓對話框停在鎖死狀態。
     setMode(remaining === 0 ? 'daily' : 'scenario');
-    setScenarioIndex(0);
-    setChosenId(null);
     setEmotion('normal');
     setFailedPortraits([]);
     setReply(null);
     setGiftOpen(false);
     setNotice(null);
-    setMistakeLogged(false);
-    setGrammarPracticed(false);
+    setSituationHint(null);
+    setScenarioResetKey(0);
     setVoiceLine(null);
   }, [npc.id]);
 
-  const scenario: LoveScenario = scenarios[scenarioIndex] ?? scenarios[0];
-  const prompt = kana ? scenario.situationJa.kana : scenario.situationJa.kanji;
-
-  useEffect(() => {
-    // 初次見面時的語音由 LoveFirstMeetingPanel 控制，避免兩段台詞互相打斷；
-    // 日常／純閒聊模式則由對應面板獨佔播音，父層不得再播情境句。
-    if (!met || mode !== 'scenario') return;
-    const text = resolveLovePlayerText(scenario.situationJa.kanji, playerProfile);
-    setVoiceLine({ id: scenario.id, text });
-    playLoveVoice(npc.id, scenario.id, text);
-    return () => stopLoveVoice();
-  }, [met, mode, npc.id, scenario.id, scenario.situationJa.kanji, playerProfile]);
   const portraitSrc = `/images/love/${npc.id}_${emotion}.png`;
   const portraitFailed = failedPortraits.includes(portraitSrc);
-  const localized = (value: { zh: string; en: string }) => (locale === 'en' ? value.en : value.zh);
-
-  const choose = (option: LoveScenarioOption) => {
-    if (chosenId) return;
-    // 每日三次只計日常對話；情境練習屬場景互動，不消耗次數。
-    love.applyAffection(npc.id, option.delta);
-    setChosenId(option.id);
-    setEmotion(loveReactionEmotion(option.delta, option.emotion));
-    setReply({
-      ja: option.replyJa,
-      zh: option.replyZh,
-      en: option.replyEn,
-      tone: option.natural ? 'natural' : 'awkward',
-      tsukkomiZh: option.tsukkomiZh,
-      tsukkomiEn: option.tsukkomiEn,
-    });
-    const replyText = resolveLovePlayerText(option.replyJa, playerProfile);
-    setVoiceLine({ id: option.id, text: replyText });
-    playLoveVoice(npc.id, option.id, replyText);
-    playLoveSe(option.delta < 0 ? 'heart_down' : option.delta > 0 ? 'heart_up' : 'choice_select');
-    if (option.delta > 0) onCelebrate?.(npc.id);
-    setGrammarPracticed(option.natural);
-    if (!option.natural) {
-      onMistake(scenario.id);
-      setMistakeLogged(true);
-    }
-  };
-
-  const nextScenario = () => {
-    playLoveSe('dialogue_next');
-    setScenarioIndex((index) => (index + 1) % scenarios.length);
-    setChosenId(null);
-    setEmotion('normal');
-    setReply(null);
-    setMistakeLogged(false);
-    setGrammarPracticed(false);
-    setNotice(null);
-  };
 
   const sendGift = (gift: LoveGift) => {
     // 送禮不受心動劇場／Live 的佇列鎖影響，只檢查這件特產是否已送過。
@@ -198,7 +147,7 @@ export default function LoveNpcDialog({
         <h3 id="love-dialog-title">{npc.name} <small>{npc.kana}</small></h3>
         <span className="love-dialog-role">
           {t(npc.role)}・{npc.schedule === 'day' ? t('晴朗白天') : t('夜海時段')}
-          {met ? `・${t('日文程度 {level}', { level: scenario.level })}` : ''}
+          {met ? `・${t('日文程度 {level}', { level: levelRange })}` : ''}
         </span>
         <span className="love-dialog-player">呼び名：{playerName}</span>
       </header>
@@ -225,9 +174,9 @@ export default function LoveNpcDialog({
           onResetDailyTalks={() => { love.resetDailyTalks(); setNotice(t('已重置今日對話次數（測試用）。')); }}
           onResetProgress={() => {
             love.resetNpcProgress(npc.id);
-            setScenarioIndex(0);
-            setChosenId(null);
-            setReply(null);
+            resetLoveScenarioProgressForNpc(npc.id);
+            setScenarioResetKey((key) => key + 1);
+            setSituationHint(null);
             setVoiceLine(null);
             setEmotion('normal');
             setNotice(t('已重置 {name} 的進度，可以從 1 心重新驗收。', { name: npc.name }));
@@ -292,80 +241,28 @@ export default function LoveNpcDialog({
                 playerProfile={playerProfile}
                 openerSituation={openerSituation}
                 night={night}
-                situationHint={mistakeLogged ? 'mistake' : grammarPracticed ? 'grammar' : null}
+                situationHint={situationHint}
                 onLineShown={setDailyLine}
                 onCasualLineShown={setCasualLine}
                 onReplayVoice={onReplayVoice}
               />
-            : <>
-          <div className="love-dialog-toolbar">
-            <span className="love-scenario-chip">{scenario.level}・{t(scenario.titleZh)}</span>
-            <div className="love-dialog-tools">
-              <button type="button" className={`love-kana-toggle ${kana ? 'active' : ''}`} onClick={() => setKana((value) => !value)}>
-                {kana ? 'かな' : t('漢字')}
-              </button>
-              <button
-                type="button"
-                className="love-voice-replay"
-                disabled={!voiceLine}
-                onClick={() => onReplayVoice()}
-              >
-                <GameIcon name="sound" size={13} /> {t('重聽語音')}
-              </button>
-            </div>
-          </div>
-
-          <p className="love-dialog-line" lang="ja">{playerText(prompt)}</p>
-          <p className="love-dialog-hint-line"><GameIcon name="bulb" size={12} /> {playerText(locale === 'en' ? scenario.hintEn : scenario.hintZh)}</p>
-
-          {reply && <div className={`love-dialog-reply tone-${reply.tone}`}>
-            <p lang="ja">{playerText(reply.ja)}</p>
-            <small>{playerText(localized(reply))}</small>
-            {reply.tone === 'awkward' && (locale === 'en' ? reply.tsukkomiEn : reply.tsukkomiZh) &&
-              <p className="love-dialog-tsukkomi">
-                <GameIcon name="sparkle" size={12} /> {playerText(locale === 'en' ? reply.tsukkomiEn ?? '' : reply.tsukkomiZh ?? '')}
-              </p>}
-          </div>}
-
-          <div className="love-dialog-options">
-            {scenario.options.map((option, index) => {
-              const isChosen = chosenId === option.id;
-              return <button
-                key={option.id}
-                type="button"
-                className={`love-option ${isChosen ? 'active' : ''} ${chosenId && !option.natural ? 'is-awkward' : ''}`}
-                disabled={chosenId !== null || remaining === 0}
-                onClick={() => choose(option)}
-              >
-                <span>{index + 1}</span>
-                <span className="love-option-body">
-                  <span lang="ja">{playerText(kana ? option.labelJa.kana : option.labelJa.kanji)}</span>
-                  {chosenId && <small>{playerText(locale === 'en' ? option.grammarNoteEn : option.grammarNoteZh)}</small>}
-                </span>
-              </button>;
-            })}
-          </div>
-
-          {remaining === 0 && !chosenId && <p className="love-dialog-hint"><GameIcon name="sparkle" size={13} /> {t('今日對話次數已用完，切到「日常閒聊」分頁就能無限純閒聊。')}</p>}
-          {mistakeLogged && <p className="love-dialog-hint is-mistake"><GameIcon name="book" size={13} /> {t('這個回應不太自然，已收入錯題複習本（來源：戀愛心動島）。')}</p>}
-          {notice && <p className="love-dialog-notice"><GameIcon name="sparkle" size={13} /> {notice}</p>}
-
-          <LoveVoiceCredit compact />
-
-          <div className="love-dialog-footer">
-            {npc.id === 'reina' && night && onStartLive && <LoveLiveRequestButton
-              unlocked={liveUnlocked}
-              onStartLive={() => { playLoveSe('dialogue_open'); onStartLive(npc.id); }}
-              onLocked={() => { playLoveSe('choice_select'); setNotice(t(LOVE_LIVE_LOCK_NOTICE)); }}
-            />}
-            <button type="button" className="love-next-scenario" onClick={nextScenario}>
-              <GameIcon name="arrowRight" size={13} /> {t('下一組情境')}
-            </button>
-            {onOpenWardrobe && <button type="button" className="love-wardrobe-link" onClick={onOpenWardrobe}>
-              <GameIcon name="shirt" size={13} /> {t('去裝扮小人')}
-            </button>}
-          </div>
-          </>}
+            : <LoveScenarioPanel
+                key={`${npc.id}-${scenarioResetKey}`}
+                npc={npc}
+                love={love}
+                night={night}
+                playerProfile={playerProfile}
+                notice={notice}
+                onEmotionChange={setEmotion}
+                onVoiceLine={setVoiceLine}
+                onOutcomeChange={setSituationHint}
+                onReplayVoice={onReplayVoice}
+                onMistake={onMistake}
+                onCelebrate={onCelebrate}
+                onOpenWardrobe={onOpenWardrobe}
+                onStartLive={onStartLive}
+                liveUnlocked={liveUnlocked}
+              />}
 
           {giftOpen && <div className="love-gift-panel">
             <h4><GameIcon name="gift" size={14} /> {t('已解鎖的日本特產')}</h4>
@@ -387,6 +284,11 @@ export default function LoveNpcDialog({
                 </li>;
               })}
             </ul>
+          </div>}
+
+          {reply && <div className={`love-dialog-reply tone-${reply.tone === 'awkward' ? 'awkward' : 'natural'}`}>
+            <p lang="ja">{playerText(reply.ja)}</p>
+            <small>{locale === 'en' ? reply.en : reply.zh}</small>
           </div>}
           </>}
         </div>
