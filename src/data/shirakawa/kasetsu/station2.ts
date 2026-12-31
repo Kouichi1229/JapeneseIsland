@@ -51,8 +51,10 @@ export const SHIRAKAWA_STATION_2: ShirakawaLesson = {
           reactionJa: '屋根は登るもんじゃない！',
           reactionZh: '屋頂可不是拿來爬的！',
           reactionEn: 'The roof is not something you climb!',
+          reactionVoice: 'shirakawa-npc-7-wrong',
         }
       ],
+      successVoice: 'shirakawa-npc-7-correct',
       successJa: 'その通りじゃ。',
       successZh: '一點也沒錯。',
       successEn: 'Exactly right.',

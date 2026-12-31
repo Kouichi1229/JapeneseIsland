@@ -182,6 +182,17 @@ describe('白川鄉冬夜劇本・六站主線題庫', () => {
         assert.equal(existsSync(join(ROOT, `public/audio/shirakawa/${voice}.mp3`)), true, `缺音檔 ${voice}.mp3`);
       }
     });
+    // 老爺爺答對與白目反應才綁 7-correct／7-wrong，台詞逐字對應音檔內容。
+    const elder = SHIRAKAWA_STATION_LESSONS[1].questions[0];
+    assert.equal(elder.successJa, 'その通りじゃ。');
+    assert.equal(elder.successVoice, 'shirakawa-npc-7-correct');
+    const elderJoke = elder.options.find((option) => option.kind === 'joke');
+    assert.equal(elderJoke?.reactionJa, '屋根は登るもんじゃない！');
+    assert.equal(elderJoke?.reactionVoice, 'shirakawa-npc-7-wrong');
+    for (const voice of [elder.successVoice, elderJoke?.reactionVoice]) {
+      assert.ok(voice);
+      assert.equal(existsSync(join(ROOT, `public/audio/shirakawa/${voice}.mp3`)), true, `缺音檔 ${voice}.mp3`);
+    }
   });
 
   it('村長進階挑戰 9 題與腳本逐字一致，語音對應 7-1～7-10', () => {
@@ -192,12 +203,15 @@ describe('白川鄉冬夜劇本・六站主線題庫', () => {
       const [line, correct, nearMiss, joke] = SPEC_CHIEF[index];
       assert.equal(question.npcLineJa, line, `挑戰 ${index + 1} 村長台詞`);
       assert.equal(question.npcVoice, `shirakawa-npc-7-${index + 2}`);
-      assert.equal(question.successVoice, 'shirakawa-npc-7-correct');
+      // 7-correct／7-wrong 是展望台老爺爺的台詞（その通りじゃ。／屋根は登るもんじゃない！），
+      // 不得綁在村長題目上，否則村長答對答錯都會播老爺爺的句子。
+      assert.equal(question.successVoice, undefined);
       assert.equal(question.options[0].labelJa, correct);
       assert.equal(question.options[1].labelJa, nearMiss);
       assert.equal(question.options[2].labelJa, joke);
-      assert.equal(question.options[1].reactionVoice, 'shirakawa-npc-7-wrong');
-      for (const voice of [question.npcVoice, question.successVoice, question.options[1].reactionVoice]) {
+      assert.equal(question.options[1].reactionVoice, undefined);
+      assert.equal(question.options[2].reactionVoice, undefined);
+      for (const voice of [question.npcVoice]) {
         assert.ok(voice);
         assert.equal(existsSync(join(ROOT, `public/audio/shirakawa/${voice}.mp3`)), true, `缺音檔 ${voice}.mp3`);
       }
