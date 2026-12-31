@@ -256,7 +256,7 @@ export function teaStreetCameraSetup(view: TeaStreetCameraView): {
     case 'station5':
       return { position: [0.65, 2.35, -15.5], target: [-1.6, 1.6, -18] };
     case 'bridge':
-      return { position: [-5.4, 3.5, -38.6], target: [-6.0, 1.3, -30.4] };
+      return { position: [-6.0, 5.2, -67.5], target: [-6.0, 1.5, -52] };
     case 'top':
       return { position: [0, 68, 30], target: [0, 0, -7] };
     case 'shop1':

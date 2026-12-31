@@ -8,6 +8,7 @@ import { OKINAWA_INN_BOOKMARK, OKINAWA_INN_BOOKMARK_COPY } from '../../data/okin
 import { useOkinawaInnBookmark } from '../../features/okinawa/hooks/useOkinawaInnBookmark';
 import GoshuinSvg from '../culture/GoshuinSvg';
 import OkinawaInnBookmarkSvg from '../culture/OkinawaInnBookmarkSvg';
+import KanazawaCertificateSection from './KanazawaCertificateSection';
 import { GameIcon } from '../ui/GameIcons';
 import { seasonIcon, type GoshuinViewEntry, type PassportTab, type ProgressIslandRow } from './progressView';
 
@@ -25,6 +26,8 @@ interface Props {
   passportTab: PassportTab;
   onTabChange: (tab: PassportTab) => void;
   onZoomGoshuin: (shrineId: string) => void;
+  /** 冒險者護照是否已收藏金澤見習證書。 */
+  certificateOwned?: boolean;
 }
 
 /** 手機橫向掌機模式：一屏雙欄，不與下方長版護照同時顯示。 */
@@ -42,6 +45,7 @@ export default function ProgressHandheldPassport({
   passportTab,
   onTabChange,
   onZoomGoshuin,
+  certificateOwned = false,
 }: Props) {
   const { t, locale } = useI18n();
   const bookmark = useOkinawaInnBookmark();
@@ -109,7 +113,7 @@ export default function ProgressHandheldPassport({
             aria-selected={passportTab === 'bookmark'}
             className={passportTab === 'bookmark' ? 'is-active' : ''}
             onClick={() => onTabChange('bookmark')}
-          >{t('旅宿書籤')} <b>{bookmark.unlocked ? 1 : 0}</b></button>
+          >{t('旅宿書籤')} <b>{(bookmark.unlocked ? 1 : 0) + (certificateOwned ? 1 : 0)}</b></button>
         </div>
 
         <div className="progress-handheld-panel" role="tabpanel">
@@ -131,16 +135,19 @@ export default function ProgressHandheldPassport({
                 ))}
               </div>)
             : passportTab === 'bookmark'
-              ? <div className={`progress-handheld-bookmark ${bookmark.unlocked ? 'is-unlocked' : 'is-locked'}`}>
-                <OkinawaInnBookmarkSvg />
-                <div>
-                  <strong>{bookmarkTitle}</strong>
-                  <small>
-                    <GameIcon name={bookmark.unlocked ? 'check' : 'lock'} size={12} />
-                    {bookmark.unlocked ? t('已解鎖') : t('尚未解鎖')} · {bookmark.actsCompleted}/{bookmark.actsTotal}
-                  </small>
-                  <p>{bookmarkNote}</p>
+              ? <div className="progress-handheld-keepsakes">
+                <div className={`progress-handheld-bookmark ${bookmark.unlocked ? 'is-unlocked' : 'is-locked'}`}>
+                  <OkinawaInnBookmarkSvg />
+                  <div>
+                    <strong>{bookmarkTitle}</strong>
+                    <small>
+                      <GameIcon name={bookmark.unlocked ? 'check' : 'lock'} size={12} />
+                      {bookmark.unlocked ? t('已解鎖') : t('尚未解鎖')} · {bookmark.actsCompleted}/{bookmark.actsTotal}
+                    </small>
+                    <p>{bookmarkNote}</p>
+                  </div>
                 </div>
+                <KanazawaCertificateSection owned={certificateOwned} compact />
               </div>
               : <div className="progress-handheld-stamps">
               {rows.map((row) => (

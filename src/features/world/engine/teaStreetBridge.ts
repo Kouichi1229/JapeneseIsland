@@ -2,17 +2,17 @@
  * 金澤茶街・淺野川石橋的純幾何計畫。
  *
  * 橋面拱線、橋台、水中橋墩、欄杆立柱與橋頭燈全部集中在這裡；
- * 3D 元件只讀取，不另寫尺寸。米灰色石橋，兩端埋進護岸與對岸石堤，
- * 不用一整根粗管冒充橋身。
+ * 3D 元件只讀取，不另寫尺寸。石橋退到街道北側盡頭之外的河面，
+ * 只當收束視野的遠景地標，橋墩與橋身不碰護岸牆體與岸邊綠地。
  */
 
 export const TEA_STREET_BRIDGE = {
-  /** 橋軸線：街道南端、護岸與對岸石堤之間。 */
-  z: -30.2,
-  /** 街道側橋端埋進護岸（REVETMENT.outerX = -2.8），避免斷尾。 */
+  /** 橋軸線：河岸佈告欄更前方的河面，與街道、護岸、植栽帶完全分離。 */
+  z: -52,
+  /** 街道側橋端落在水面，不再埋進護岸（REVETMENT.outerX = -2.8）。 */
   nearX: -2.7,
   farX: -9.46,
-  /** 橋端橋面高：與護岸壓頂齊平。 */
+  /** 橋端橋面高：與護岸壓頂齊平，遠看仍是一條水平收邊。 */
   deckEndY: 0.98,
   /** 拱高（橋心比橋端高）。 */
   deckRise: 0.86,
@@ -48,6 +48,24 @@ export const TEA_STREET_BRIDGE = {
 } as const;
 
 export const TEA_STREET_BRIDGE_SPAN = TEA_STREET_BRIDGE.nearX - TEA_STREET_BRIDGE.farX;
+
+export interface TeaStreetBridgeFootprint {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+}
+
+/** 整座橋（含橋台與對岸石堤）的平面包圍盒；用來稽核與護岸、綠地零交集。 */
+export function teaStreetBridgeFootprint(): TeaStreetBridgeFootprint {
+  const halfZ = Math.max(TEA_STREET_BRIDGE.deckWidth / 2, TEA_STREET_BRIDGE.quayHalfLength);
+  return {
+    minX: TEA_STREET_BRIDGE.farX - 0.12 - TEA_STREET_BRIDGE.abutmentHalfDepthX,
+    maxX: TEA_STREET_BRIDGE.nearX + 0.12 + TEA_STREET_BRIDGE.abutmentHalfDepthX,
+    minZ: TEA_STREET_BRIDGE.z - halfZ,
+    maxZ: TEA_STREET_BRIDGE.z + halfZ,
+  };
+}
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 

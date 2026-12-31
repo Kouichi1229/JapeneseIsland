@@ -33,6 +33,8 @@ import {
   startKeigoStation,
 } from '../../../features/keigo/engine/keigoStationFlow';
 import { teaStreetHandPropForStation } from '../../../features/world/engine/teaStreetPlayerGesture';
+import { kanazawaCompletedStations } from '../../../features/keigo/engine/kanazawaCertificate';
+import { useKanazawaCertificate } from '../../../features/keigo/hooks/useKanazawaCertificate';
 import { stopKeigoVoice } from '../../../features/keigo/audio/keigoVoicePlayer';
 import { getShopInterior, parseShopInteriorView } from '../../../features/world/engine/teaStreetShopInteriors';
 import {
@@ -79,6 +81,7 @@ export default function KanazawaTeaStreetSandbox({
 }) {
   const { t, locale } = useI18n();
   const english = locale === 'en';
+  const { owned: certificateOwned, claim: claimCertificateRecord } = useKanazawaCertificate();
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const pageHidden = usePageHidden();
   const preview = Boolean(previewView);
@@ -94,8 +97,10 @@ export default function KanazawaTeaStreetSandbox({
   const [boardFocusRequested, setBoardFocusRequested] = useState(false);
   const [boardCallToken, setBoardCallToken] = useState(0);
   const boardArmed = useRef(true);
-  /** 已完成的站點：見習進度 X / 5 與解鎖順序都看這一份。 */
-  const [completedStations, setCompletedStations] = useState<KeigoStationId[]>([]);
+  /** 已完成的站點：見習進度 X / 5 與解鎖順序都看這一份；憑證會讓五站永久解鎖。 */
+  const [completedStations, setCompletedStations] = useState<KeigoStationId[]>(
+    () => kanazawaCompletedStations(certificateOwned),
+  );
   /** 店員日常寒暄／未解鎖引導。 */
   const [shopChat, setShopChat] = useState<{ station: TeaStreetStationId; kind: 'greeting' | 'locked' } | null>(null);
   /** 完成一站後的「請走出店面」提示；自由複習時改成複習完成。 */
@@ -108,6 +113,12 @@ export default function KanazawaTeaStreetSandbox({
   );
   /** 五站見習完成 → 全街自由複習（狀態由記憶體進度推導，不寫存檔）。 */
   const freeReview = keigoFreeReviewUnlocked(completedStations);
+
+  /** 護照已收藏證書（含重新整理後才讀到存檔）：補齊五站，維持自由複習。 */
+  useEffect(() => {
+    if (!certificateOwned) return;
+    setCompletedStations((prev) => (prev.length >= KEIGO_STATION_COUNT ? prev : kanazawaCompletedStations(true)));
+  }, [certificateOwned]);
   /** 店內手持道具：進店時端著托盤／抹茶碗／禮盒，出店自動卸除。 */
   const handProp = visit.stage === 'street' || visit.stage === 'exiting'
     ? null
@@ -191,12 +202,13 @@ export default function KanazawaTeaStreetSandbox({
     setShopReaction((prev) => (prev ? { ...prev, token: prev.token + 1 } : prev));
   }, [completeStation, dialogue]);
 
-  /** 完結公告的「領取見習證書並返回主島」：結算本站後直接回到群島主畫面。 */
-  const claimCertificate = useCallback(() => {
+  /** 完結公告的「領取見習證書並返回主島」：結算本站、寫入護照紀念品後回到群島主畫面。 */
+  const claimCertificateAndLeave = useCallback(() => {
     closeDialogue();
+    claimCertificateRecord();
     playPortalWarp();
     onBack();
-  }, [closeDialogue, onBack]);
+  }, [claimCertificateRecord, closeDialogue, onBack]);
 
   // 截圖用：shop1～shop4 直接站進店面，不必等進門動畫。
   useEffect(() => {
@@ -348,7 +360,7 @@ export default function KanazawaTeaStreetSandbox({
       onAnswer={answer}
       onAdvance={advance}
       onFinishStation={closeDialogue}
-      onClaimCertificate={claimCertificate}
+      onClaimCertificate={claimCertificateAndLeave}
       onClose={closeDialogue}
     />}
     {shopChat && chatStation && chatLine && <KeigoShopChatOverlay

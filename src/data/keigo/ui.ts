@@ -55,6 +55,11 @@ export interface KeigoUiText {
 }
 
 export const KEIGO_UI_TEXT = {
+  /** 知識點分支：文法正確但分寸不同，不再顯示「正確，劇情往前。」。 */
+  knowledgeFeedbackTitle: {
+    zh: '💡 文法正確！補充使用場域差異：',
+    en: 'Grammatically Correct! Usage Nuance:',
+  },
   /** 右上角收合式選單：離開茶屋街的出口收在這裡，並附二次確認。 */
   menuToggle: { zh: '≡ 選單', en: '≡ Menu' },
   menuTitle: { zh: '茶屋街選單', en: 'Chaya District menu' },

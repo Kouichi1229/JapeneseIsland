@@ -6,7 +6,7 @@
  * 不碰 React、DOM、音訊或存檔。
  */
 import { KEIGO_COACHING } from '../../../data/keigo/coaching';
-import type { KeigoActionCue, KeigoCoaching, KeigoOptionKind } from '../../../data/keigo';
+import type { KeigoActionCue, KeigoCoaching, KeigoFormula, KeigoOptionKind } from '../../../data/keigo';
 
 export interface KeigoFormulaSegment {
   text: string;
@@ -34,6 +34,11 @@ export function splitFormulaHighlight(text: string): KeigoFormulaSegment[] {
     }
   }
   return segments;
+}
+
+/** 知識點分支的對照公式（例如致詞的「もちまして」與公告的「もって」）。 */
+export function keigoKnowledgeFormula(questionId: string): KeigoFormula | null {
+  return keigoCoaching(questionId)?.knowledgeFormula ?? null;
 }
 
 /** 只有答對或走知識點分支才演動作；選錯停在原地，不給獎勵動畫。 */

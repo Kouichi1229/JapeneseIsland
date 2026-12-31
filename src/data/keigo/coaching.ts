@@ -182,6 +182,13 @@ export const KEIGO_COACHING: KeigoCoaching[] = [
       patternZh: '公式：〜をもって ＝ 以…為界（正式公告的定型句）',
       patternEn: 'Formula: 〜をもって = as of / with … (the set phrase of formal notices)',
     },
+    knowledgeFormula: {
+      exampleJa: 'ご挨拶では【もちまして】、掲示物では【もって】と書きます。',
+      exampleZh: '致詞時常說「をもちまして」，書面公告則寫「をもって」。',
+      exampleEn: 'In speeches people say をもちまして; on written notices they write をもって.',
+      patternZh: '公式：致詞常用「〜をもちまして」／書面公告常用「〜をもって」',
+      patternEn: 'Formula: speeches prefer 〜をもちまして; written notices prefer 〜をもって',
+    },
     action: {
       emoji: '📜',
       labelZh: '毛筆落款蓋印',

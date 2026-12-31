@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import KeigoDialogueOverlay from '../../components/world/tea-street/KeigoDialogueOverlay';
 import { KEIGO_ACTS, getKeigoAct, type KeigoOption } from '../../data/keigo';
-import { KEIGO_UI } from '../../data/keigo/ui';
+import { KEIGO_UI, KEIGO_UI_TEXT } from '../../data/keigo/ui';
 import {
   advanceKeigo,
   answerKeigoOption,
@@ -78,6 +78,20 @@ describe('金澤敬語浮層・三大學習互動與和紙完結公告', () => {
     expect(html).toContain('<mark class="keigo-formula-mark">お持ちします</mark>');
     expect(html).toContain(KEIGO_UI.formulaLabel);
     expect(html).toContain('お ＋ 動詞連用形 ＋ する ＝ 謙譲語（放低自己的動作）');
+  });
+
+  it('知識點分支顯示文法正確補充標題，且不把未選選項標成綠色', () => {
+    let state = createKeigoState(5);
+    state = advanceKeigo(answerCorrect(state));
+    const question = currentKeigoQuestion(state);
+    const knowledge = question.options.find((option) => option.kind === 'knowledge')!;
+    const html = render(answerKeigoOption(state, knowledge.id), false);
+    expect(html).toContain(KEIGO_UI_TEXT.knowledgeFeedbackTitle.zh);
+    expect(html).not.toContain(KEIGO_UI.correctAdvance);
+    expect(html).toContain('keigo-frost-option is-chosen is-knowledge');
+    expect(html).not.toContain('keigo-frost-option is-correct');
+    expect(html).toContain('致詞常用「〜をもちまして」／書面公告常用「〜をもって」');
+    expect(render(answerKeigoOption(state, knowledge.id), true)).toContain('Grammatically Correct! Usage Nuance:');
   });
 
   it('知識點分支也只出現一張公式卡，分寸說明與公式不會重複堆疊', () => {
