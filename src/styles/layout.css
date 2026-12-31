@@ -25,6 +25,7 @@
 .passport-hud{display:flex;align-items:flex-start;gap:12px;max-width:540px;padding:13px 16px;border:1px solid #f2d391;border-radius:18px;background:linear-gradient(135deg,rgba(255,250,230,.94),rgba(230,246,240,.88));color:#263844;box-shadow:0 9px 24px #24495b25}
 .world-layout{display:flex;gap:18px;flex-wrap:wrap}
 .island-preview{position:relative;width:270px;align-self:flex-start}
+.island-preview>.eyebrow{padding-right:34px}
 .customizer-preview{position:relative;display:flex;align-items:center;gap:12px;margin:12px 0 18px;padding:13px;border:1px solid #c5d5d0;border-radius:15px;background:linear-gradient(120deg,#f4fcf5,#fff6e8);color:#53686a;font-size:12px}
 .customizer-preview>span{font-size:35px}
 .customizer-preview i{margin-left:auto;font-size:27px;font-style:normal}

@@ -65,7 +65,6 @@ export default function OkinawaStageHeader({
           <button type="button" onClick={onOpenAchievements} className="okinawa-chip">
             <AchievementMedalIcon size={13} /> {achievementHud}
           </button>
-          <span className="okinawa-admin-pill">{copy.header.adminBadge}</span>
         </div>
       </div>}
     </div>

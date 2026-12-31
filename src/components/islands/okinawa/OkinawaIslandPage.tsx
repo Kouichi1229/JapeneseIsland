@@ -19,7 +19,6 @@ import { getGrammarById } from '../../../data/grammarRegistry';
 import { useI18n } from '../../../i18n/LocaleProvider';
 import type { JoystickVector } from '../../ui/VirtualJoystick';
 import OkinawaStreetScene from './OkinawaStreetScene';
-import OkinawaAdminGate from './OkinawaAdminGate';
 import OkinawaStageHeader from './OkinawaStageHeader';
 import OkinawaLevelList from './OkinawaLevelList';
 import OkinawaStageHud from './OkinawaStageHud';
@@ -78,7 +77,7 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
   const railCopy = getOkinawaRailCopy(locale);
   const casualCopy = getOkinawaCasualCopy(locale);
   const { progress, markGrammar, addCoins, spendCoins } = useProgress();
-  const { state, ready, unlockAdmin, completeLevel, equipHandProp, setHeldShavedIce } = useOkinawaProgress();
+  const { state, ready, completeLevel, equipHandProp, setHeldShavedIce } = useOkinawaProgress();
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const innStay = useOkinawaInnStay();
   const [mapId, setMapId] = useState<OkinawaSceneMapId>(OKINAWA_INITIAL_SCENE_MAP);
@@ -224,10 +223,6 @@ export default function OkinawaIslandPage({ island }: { island: Island }) {
 
   if (!ready) {
     return <main className="okinawa-page" data-locale={locale}><div className="okinawa-loading">{copy.hud.loading}</div></main>;
-  }
-
-  if (!state.adminUnlocked) {
-    return <main className="okinawa-page" data-locale={locale}><OkinawaAdminGate onUnlock={unlockAdmin} locale={locale} /></main>;
   }
 
   const handleClear = (levelId: OkinawaLevelId) => {

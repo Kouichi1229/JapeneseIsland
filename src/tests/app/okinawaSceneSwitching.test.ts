@@ -21,7 +21,6 @@ const OKINAWA_SCENE_FILES = [
   'src/components/islands/okinawa/OkinawaIslandPage.tsx',
   'src/components/islands/okinawa/OkinawaGuideRadar.tsx',
   'src/components/islands/okinawa/okinawaPlayerRig.tsx',
-  'src/components/islands/okinawa/OkinawaAdminGate.tsx',
   'src/components/islands/okinawa/OkinawaStageHeader.tsx',
   'src/components/islands/okinawa/OkinawaLevelList.tsx',
   'src/components/islands/okinawa/OkinawaStageHud.tsx',

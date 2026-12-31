@@ -12,31 +12,31 @@ function highlightText(highlight: ChangelogHighlight): string {
   return typeof highlight === 'string' ? highlight : highlight.text;
 }
 
-describe('群島更新日誌 v2.7 / v2.6', () => {
-  it('最新兩筆依序是 v2.7（2026-12-31）與 v2.6（2026-12-27）', () => {
-    assert.equal(CHANGELOG_ENTRIES[0].version, 'v2.7');
+describe('群島更新日誌 v2.8 / v2.7', () => {
+  it('最新兩筆依序是 v2.8（2026-12-31）與 v2.7（2026-12-31）', () => {
+    assert.equal(CHANGELOG_ENTRIES[0].version, 'v2.8');
     assert.equal(CHANGELOG_ENTRIES[0].date, '2026-12-31');
-    assert.equal(CHANGELOG_ENTRIES[1].version, 'v2.6');
-    assert.equal(CHANGELOG_ENTRIES[1].date, '2026-12-27');
+    assert.equal(CHANGELOG_ENTRIES[1].version, 'v2.7');
+    assert.equal(CHANGELOG_ENTRIES[1].date, '2026-12-31');
   });
 
-  it('v2.7 收錄單字冒險島開放、金澤五幕、戀愛島 258 組、沖繩升級與數位印章', () => {
+  it('v2.8 收錄沖繩正式開放、戀愛島崩潰修復與情境練習改版', () => {
     const entry = CHANGELOG_ENTRIES[0];
-    assert.equal(entry.highlights.length, 5);
+    assert.equal(entry.highlights.length, 3);
     const text = entry.highlights.map(highlightText).join('\n');
-    for (const keyword of ['單字冒險島正式開放', '金澤茶街敬語五幕', '258 組', '石疊道', '數位印章']) {
-      assert.ok(text.includes(keyword), `v2.7 缺少亮點：${keyword}`);
+    for (const keyword of ['沖繩大地遊戲正式開放', '戀愛心動島崩潰修復', '情境練習改版']) {
+      assert.ok(text.includes(keyword), `v2.8 缺少亮點：${keyword}`);
     }
   });
 
-  it('v2.7 附單字冒險島、金澤茶街、沖繩島與進度護照前往體驗按鈕', () => {
+  it('v2.8 附沖繩島、戀愛島與進度護照前往體驗按鈕', () => {
     const links = CHANGELOG_ENTRIES[0].links ?? [];
-    assert.deepEqual(links.map((link) => link.href), ['/vocab-rpg', '/?tea=1', '/island/okinawa-island', '/progress']);
+    assert.deepEqual(links.map((link) => link.href), ['/island/okinawa-island', '/?island=love-island', '/progress']);
   });
 
-  it('v2.6 附戀愛島與單字冒險島前往體驗按鈕', () => {
+  it('v2.7 附單字冒險島、金澤茶街、沖繩島與進度護照前往體驗按鈕', () => {
     const links = CHANGELOG_ENTRIES[1].links ?? [];
-    assert.deepEqual(links.map((link) => link.href), ['/?island=love-island', '/vocab-rpg']);
+    assert.deepEqual(links.map((link) => link.href), ['/vocab-rpg', '/?tea=1', '/island/okinawa-island', '/progress']);
   });
 
   it('新條目的標題、亮點與按鈕在英文模式都零中文殘留', () => {

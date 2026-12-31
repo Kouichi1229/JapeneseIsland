@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { OkinawaHandPropId, OkinawaLevelId, OkinawaSouvenirId } from '../../../data/okinawa';
 import type { OkinawaShavedIceFlavorId } from '../../../data/okinawa/shavedIce';
-import { OKINAWA_ADMIN_CODE, OKINAWA_UPDATED_EVENT } from '../constants';
+import { OKINAWA_UPDATED_EVENT } from '../constants';
 import { applyHandPropEquip, applyHeldShavedIce, applyLevelClear } from '../progress';
 import {
   createDefaultOkinawaState,
@@ -52,13 +52,6 @@ export function useOkinawaProgress() {
     window.dispatchEvent(new Event(OKINAWA_UPDATED_EVENT));
   }, []);
 
-  /** 站長檢查碼；成功才開放施工中的島嶼。 */
-  const unlockAdmin = useCallback((code: string): boolean => {
-    if (code.trim().toUpperCase() !== OKINAWA_ADMIN_CODE.toUpperCase()) return false;
-    save((value) => ({ ...value, adminUnlocked: true }));
-    return true;
-  }, [save]);
-
   /** 完成關卡並解鎖對應紀念品；回傳本次新解鎖的紀念品 ID。 */
   const completeLevel = useCallback((levelId: OkinawaLevelId): OkinawaSouvenirId | null => {
     const result = applyLevelClear(stateRef.current, levelId);
@@ -91,7 +84,6 @@ export function useOkinawaProgress() {
   return {
     state,
     ready,
-    unlockAdmin,
     completeLevel,
     grantSouvenir,
     equipHandProp,

@@ -797,6 +797,16 @@ export const uiReviewedEn: TranslationDictionary = {
   '純閒聊模式已解鎖：點「換個話題」繼續無限聊天，不消耗次數。': 'Free chat unlocked: tap “Next topic” to keep chatting with no limit.',
   '今日對話次數已用完，切到「日常閒聊」分頁就能無限純閒聊。': 'Today’s chats are used up. Switch to the “Everyday chat” tab for unlimited free chat.',
 
+  // Changelog v2.8
+  '沖繩大地遊戲正式開放 × 戀愛島崩潰修復 × 情境練習改版':
+    'Okinawa grand adventure official launch × Love Island crash fix × Scenario practice revamp',
+  '沖繩大地遊戲正式開放：站長預覽模式與權限標籤全部移除，在群島地圖點沖繩島按「進入沖繩大地遊戲」就能直接登島，八關跟讀、單軌電車、伴手禮圖鑑與分區散步全面開放給所有玩家。':
+    'Okinawa grand adventure is officially open: the owner preview mode and permission tags are gone, so tap Okinawa on the archipelago map and press “Enter the Okinawa grand adventure” to land directly. All eight follow-along levels, the monorail, the souvenir guide and every district walk are open to all players.',
+  '戀愛心動島崩潰修復：情境練習與日常對話的存檔讀取不再讓畫面卡死，六位角色都能穩定開啟對話與語音。':
+    'Love Island crash fix: loading scenario practice and daily chat saves no longer freezes the screen, and all six characters open their dialogue and voice lines reliably.',
+  '情境練習改版：三選一題目與已學習清單重新整理，每天一組情境，答對就能累積好感度並在下次見面解鎖新話題。':
+    'Scenario practice revamp: the three-choice questions and the learned list are reorganised into one scenario per day; answer correctly to build affection and unlock a new topic on your next visit.',
+
   // Changelog v2.7
   '單字冒險島正式開放 × 金澤茶街敬語五幕 × 戀愛島日常 258 組 × 沖繩石疊道與工坊升級 × 數位印章':
     'Vocab Adventure Island official launch × Kanazawa tea street keigo in five acts × 258 daily chats on Love Island × Okinawa stone path and workshop upgrade × Digital seal',

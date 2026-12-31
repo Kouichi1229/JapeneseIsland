@@ -49,7 +49,6 @@ const OKINAWA_SANDBOX_FILES = [
   'src/features/okinawa/hooks/useOkinawaSceneTravel.ts',
   'src/components/islands/okinawa/okinawaGroundPick.ts',
   'src/components/islands/okinawa/useOkinawaCameraControls.ts',
-  'src/components/islands/okinawa/OkinawaAdminGate.tsx',
   'src/components/islands/okinawa/OkinawaStageHeader.tsx',
   'src/components/islands/okinawa/OkinawaLevelList.tsx',
   'src/components/islands/okinawa/OkinawaStageHud.tsx',
