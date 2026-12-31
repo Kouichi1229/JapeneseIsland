@@ -13,7 +13,7 @@ import {
   shakeAngle,
 } from '../../../../features/world/engine/teaStreetShopAnimations';
 import { WORLD_FLOAT_LABEL_CLASS } from '../../WorldFloatLabel';
-import type { ShopReactionState } from '../TeaStreetShopActors';
+import type { ShopReactionState } from '../shopReaction';
 
 const EYE = '#2a2320';
 
@@ -90,40 +90,6 @@ function KimonoBody({ outfit }: { outfit: ShopNpcOutfit }) {
   </group>;
 }
 
-/** 便服：襯衫、外套、長褲與皮鞋，給公告欄的朋友穿。 */
-function CasualBody({ outfit }: { outfit: ShopNpcOutfit }) {
-  return <group>
-    {[-1, 1].map((side) => <mesh key={`shoe-${side}`} position={[side * 0.085, 0.035, 0.03]}>
-      <boxGeometry args={[0.12, 0.07, 0.24]} />
-      <meshStandardMaterial color="#23262b" roughness={0.8} />
-    </mesh>)}
-    {[-1, 1].map((side) => <mesh key={`leg-${side}`} position={[side * 0.085, 0.52, 0]} castShadow>
-      <cylinderGeometry args={[0.075, 0.082, 0.9, 8]} />
-      <meshStandardMaterial color={outfit.lower} roughness={0.92} flatShading />
-    </mesh>)}
-    <mesh position={[0, 1.2, 0]} castShadow>
-      <cylinderGeometry args={[0.185, 0.2, 0.5, 10]} />
-      <meshStandardMaterial color={outfit.garment} roughness={0.9} flatShading />
-    </mesh>
-    {[-1, 1].map((side) => <mesh key={`jacket-${side}`} position={[side * 0.1, 1.2, 0]} rotation={[0, 0, side * 0.02]} castShadow>
-      <boxGeometry args={[0.11, 0.54, 0.3]} />
-      <meshStandardMaterial color={outfit.obi} roughness={0.9} flatShading />
-    </mesh>)}
-    <mesh position={[0, 1.4, 0.13]} rotation={[0.1, 0, 0]}>
-      <boxGeometry args={[0.14, 0.1, 0.05]} />
-      <meshStandardMaterial color={outfit.collar} roughness={0.88} />
-    </mesh>
-    {[-1, 1].map((side) => <mesh key={`arm-${side}`} position={[side * 0.215, 1.14, 0.01]} rotation={[0, 0, side * 0.1]} castShadow>
-      <cylinderGeometry args={[0.055, 0.062, 0.5, 8]} />
-      <meshStandardMaterial color={outfit.obi} roughness={0.9} flatShading />
-    </mesh>)}
-    {[-1, 1].map((side) => <mesh key={`hand-${side}`} position={[side * 0.23, 0.87, 0.02]}>
-      <sphereGeometry args={[0.052, 8, 6]} />
-      <meshStandardMaterial color={outfit.skin} roughness={0.8} />
-    </mesh>)}
-  </group>;
-}
-
 /** 店內固定店員：站在櫃檯後方，待機擺頭、玩家靠近會轉頭、答對點頭答錯搖頭。 */
 export default function ShopInteriorNpc({ npc, actor, reaction, english, preview = false, onTalk }: {
   npc: ShopInteriorNpcSpec;
@@ -171,11 +137,9 @@ export default function ShopInteriorNpc({ npc, actor, reaction, english, preview
     onPointerOut={onTalk ? () => { document.body.style.cursor = 'auto'; } : undefined}
   >
     <group ref={body}>
-      {npc.outfit.style === 'kimono'
-        ? <KimonoBody outfit={npc.outfit} />
-        : <CasualBody outfit={npc.outfit} />}
+      <KimonoBody outfit={npc.outfit} />
       <group ref={head} position={[0, 1.46, 0]}>
-        <NpcHead outfit={npc.outfit} bun={npc.outfit.style === 'kimono'} />
+        <NpcHead outfit={npc.outfit} bun />
       </group>
     </group>
     <Html position={[0, 1.86, 0]} center distanceFactor={4.5} zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}>

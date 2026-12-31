@@ -14,10 +14,9 @@ export function shopInteriorViewId(id: ShopInteriorId): string {
   return `shop${SHOP_INTERIOR_IDS.indexOf(id) + 1}`;
 }
 
-/** 截圖機位：`shop1`～`shop5` 直接打開對應店面室內。 */
-
+/** 截圖機位：`shop1`～`shop4` 直接打開對應店面室內（佈告欄在戶外，沒有室內機位）。 */
 export function parseShopInteriorView(value: string | null | undefined): ShopInteriorId | null {
-  const index = ['shop1', 'shop2', 'shop3', 'shop4', 'shop5'].indexOf(value ?? '');
+  const index = ['shop1', 'shop2', 'shop3', 'shop4'].indexOf(value ?? '');
   return index >= 0 ? SHOP_INTERIOR_IDS[index] : null;
 }
 

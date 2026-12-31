@@ -28,7 +28,9 @@ export const KEIGO_UI = {
   insideShop: '店內',
   talkToKeeper: '和店員說話',
   stepOutside: '走出店面',
-  tapToEnter: '點擊進店',
+  /** 第五站純戶外互動：走到河岸佈告欄旁和朋友說話。 */
+  boardApproach: '到河岸佈告欄找朋友',
+  boardHint: '河岸佈告欄在等你：走近或點擊佈告欄，就能和朋友一起完成最後的公告。',
   shopWalkHint: 'WASD／方向鍵或點地板在店內走動 · 點店員開始對話',
   progress: (answered: number, total: number) => `進度 ${answered} / ${total}`,
   questionProgress: (current: number, total: number) => `第 ${current} 題 / 共 ${total} 題`,

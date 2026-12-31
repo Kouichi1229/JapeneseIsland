@@ -348,17 +348,6 @@
   -webkit-backdrop-filter: blur(6px);
 }
 
-/* 街上站點名牌的「點擊進店」提示。 */
-.tea-station-hint {
-  display: block;
-  margin-top: 2px;
-  font-size: 9.5px;
-  font-style: normal;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #ffd79a;
-}
-
 .walk-hud.is-inside-shop h2 { font-size: 15px; }
 
 .walk-spot-chip.is-talk {
@@ -369,6 +358,14 @@
 .walk-spot-chip.is-talk:hover {
   border-color: #c9a76a;
   background: #fff6e2;
+}
+
+/* 當前見習進度的目標店舖：和門前的金色 ▼ 箭頭同一套金色。 */
+.walk-spot-chip.is-target {
+  border-color: #d9b25f;
+  background: #fff3d4;
+  color: #7a5a10;
+  box-shadow: 0 0 0 2px #f6dfa0 inset;
 }
 
 @media (max-width: 720px) {

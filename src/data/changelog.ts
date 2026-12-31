@@ -29,6 +29,8 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
     title: '沖繩大地遊戲正式開放',
     highlights: [
       '沖繩大地遊戲正式開放：在群島地圖點沖繩島按「進入沖繩大地遊戲」就能登島，八關跟讀、單軌電車、伴手禮圖鑑與分區散步全面開放。',
+      '戀愛心動島崩潰修復：心動劇場切換分頁、開關彈窗不再讓 3D 場景與 BGM 雙軌道互搶資源，存檔與定情信物也一併修好。',
+      '情境練習改版：敬語島茶屋街改為分站式情境練習，答錯只給提示不跳題，見習進度一站一站累積。',
     ],
     links: [
       { label: '沖繩島', href: '/island/okinawa-island', icon: 'hiker' },

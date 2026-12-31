@@ -17,13 +17,16 @@ import {
   shopInteriorViewId,
 } from '@/features/world/engine/teaStreetShopInteriors';
 
-describe('金澤茶街五站店面室內', () => {
-  it('五站店面與街上站點一一對應', () => {
-    assert.equal(SHOP_INTERIOR_IDS.length, 5);
-    assert.deepEqual(SHOP_INTERIOR_IDS, TEA_STREET_STATIONS.map((station) => station.id));
+describe('金澤茶街前四站店面室內', () => {
+  it('四間店面與街上站點一一對應，第五站佈告欄在戶外', () => {
+    assert.equal(SHOP_INTERIOR_IDS.length, 4);
+    assert.deepEqual(
+      SHOP_INTERIOR_IDS,
+      TEA_STREET_STATIONS.filter((station) => station.id !== 'board').map((station) => station.id),
+    );
     assert.equal(getShopInterior('wagashi').floor, 'stone');
     assert.equal(getShopInterior('tea-house').floor, 'tatami');
-    assert.equal(getShopInterior('board').floor, 'stone');
+    assert.equal(SHOP_INTERIOR_IDS.includes('board' as never), false, '佈告欄不該有室內房間');
   });
 
   it('每間店都長在町家量體內，店員站在櫃檯與背牆之間', () => {
@@ -38,19 +41,11 @@ describe('金澤茶街五站店面室內', () => {
     }
   });
 
-  it('四位和服店員顏色互不相同，公告欄的朋友穿日常便服', () => {
-    const kimono = SHOP_INTERIOR_IDS
-      .map((id) => getShopInterior(id))
-      .filter((shop) => shop.npc.outfit.style === 'kimono');
-    const casual = SHOP_INTERIOR_IDS
-      .map((id) => getShopInterior(id))
-      .filter((shop) => shop.npc.outfit.style === 'casual');
-    assert.equal(kimono.length, 4);
-    assert.equal(casual.length, 1);
-    assert.equal(casual[0].id, 'board');
-    const garments = new Set(kimono.map((shop) => shop.npc.outfit.garment));
+  it('四位和服店員顏色互不相同，腰帶與和服本體也不同', () => {
+    const shops = SHOP_INTERIOR_IDS.map((id) => getShopInterior(id));
+    const garments = new Set(shops.map((shop) => shop.npc.outfit.garment));
     assert.equal(garments.size, 4, '和服主色要四色分明');
-    for (const shop of kimono) {
+    for (const shop of shops) {
       assert.notEqual(shop.npc.outfit.garment, shop.npc.outfit.obi, `${shop.id} 腰帶顏色要和和服本體不同`);
     }
   });
@@ -135,12 +130,13 @@ describe('金澤茶街五站店面室內', () => {
     }
   });
 
-  it('截圖機位 shop1～shop5 與店面 id 互相對應', () => {
+  it('截圖機位 shop1～shop4 與店面 id 互相對應', () => {
     for (const id of SHOP_INTERIOR_IDS) {
       const view = shopInteriorViewId(id);
-      assert.match(view, /^shop[1-5]$/);
+      assert.match(view, /^shop[1-4]$/);
       assert.equal(parseShopInteriorView(view), id);
     }
+    assert.equal(parseShopInteriorView('shop5'), null, '佈告欄在戶外，沒有第五間室內機位');
     assert.equal(parseShopInteriorView('street'), null);
     assert.equal(parseShopInteriorView(null), null);
   });

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Html, OrbitControls } from '@react-three/drei';
+import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import type { OrbitControls as Controls } from 'three-stdlib';
 import type { CharacterAppearance } from '../../../types';
@@ -21,60 +21,21 @@ import {
   type TeaStreetStationId,
 } from '../../../features/world/engine/teaStreetLayout';
 import { shopVisitInteriorId, type ShopVisitState } from '../../../features/world/engine/teaStreetShopVisit';
+import {
+  TEA_STREET_BOARD_APPROACH,
+  boardFocusEntered,
+  boardFocusLeft,
+} from '../../../features/world/engine/teaStreetBoardFocus';
 import ShopInteriorStage from './interior/ShopInteriorStage';
 import TeaStreetGround from './TeaStreetGround';
 import TeaStreetMachiya from './TeaStreetMachiya';
 import TeaStreetRiverside from './TeaStreetRiverside';
 import TeaStreetStations from './TeaStreetStations';
-import type { ShopReactionState } from './TeaStreetShopActors';
-import { WORLD_FLOAT_LABEL_CLASS } from '../WorldFloatLabel';
+import { ClickRipple, ReturnPortal } from './TeaStreetStreetProps';
+import { createBoardCameraRig } from './teaStreetBoardCameraRig';
+import type { ShopReactionState } from './shopReaction';
 
 const RETURN_TRIGGER_RADIUS = 0.95;
-
-function ReturnPortal({ onBack, showLabel, label }: { onBack: () => void; showLabel: boolean; label: string }) {
-  const ring = useRef<THREE.Group>(null);
-  const [x, z] = TEA_STREET_RETURN_PORTAL;
-  useFrame(({ clock }, delta) => {
-    if (!ring.current) return;
-    ring.current.rotation.y += delta * 0.55;
-    ring.current.position.y = 1.2 + Math.sin(clock.elapsedTime * 1.4) * 0.05;
-  });
-  return <group position={[x, teaStreetHeightAt(), z]}
-    onClick={(event) => { event.stopPropagation(); playPortalWarp(); onBack(); }}
-    onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
-    onPointerOut={() => { document.body.style.cursor = 'auto'; }}>
-    <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-      <ringGeometry args={[0.62, 0.86, 34]} />
-      <meshBasicMaterial color="#ffe0b0" transparent opacity={0.6} depthWrite={false} toneMapped={false} />
-    </mesh>
-    <group ref={ring} position={[0, 1.2, 0]}>
-      <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.74, 0.045, 6, 36]} /><meshStandardMaterial color="#fff0cc" emissive="#ffb347" emissiveIntensity={2.0} toneMapped={false} /></mesh>
-      <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.5, 0.025, 5, 28]} /><meshStandardMaterial color="#fffbe8" emissive="#ffcf7a" emissiveIntensity={1.5} toneMapped={false} /></mesh>
-    </group>
-    {showLabel && <Html position={[0, 1.82, 0]} center distanceFactor={18} zIndexRange={[1, 10]} style={{ pointerEvents: 'none' }}>
-      <span className={`portal-label ${WORLD_FLOAT_LABEL_CLASS}`}>{label}</span>
-    </Html>}
-  </group>;
-}
-
-function ClickRipple({ position }: { position: [number, number, number] }) {
-  const group = useRef<THREE.Group>(null);
-  const started = useRef<number | null>(null);
-  useFrame(({ clock }) => {
-    if (!group.current) return;
-    if (started.current === null) started.current = clock.elapsedTime;
-    const progress = Math.min(1, (clock.elapsedTime - started.current) / 0.7);
-    group.current.visible = progress < 1;
-    group.current.scale.setScalar(0.5 + progress * 1.8);
-    group.current.children.forEach((child) => {
-      const material = (child as THREE.Mesh).material as THREE.MeshBasicMaterial;
-      material.opacity = 0.6 * (1 - progress);
-    });
-  });
-  return <group ref={group} position={position}>
-    <mesh rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.28, 0.4, 26]} /><meshBasicMaterial color="#ffd79a" transparent opacity={0.6} depthWrite={false} toneMapped={false} /></mesh>
-  </group>;
-}
 
 function Adventurer({ actor, moving, direction, appearance }: {
   actor: React.MutableRefObject<THREE.Vector3>;
@@ -118,6 +79,16 @@ export type TeaStreetSceneProps = {
   visit: ShopVisitState;
   /** 街上點站點：走進該站店面。 */
   onEnterShop?: (stationId: TeaStreetStationId) => void;
+  /** 街上點光圈／佈告欄／朋友：戶外互動。 */
+  onTalkStation?: (stationId: TeaStreetStationId) => void;
+  /** 當前見習進度目標店舖：門前光圈呼吸＋懸浮金色 ▼。 */
+  targetStation?: TeaStreetStationId | null;
+  /** 河岸佈告欄對焦：對話進行中或玩家站在佈告欄前時為 true。 */
+  boardFocus?: boolean;
+  /** 點 HUD 站點：遞增即讓玩家走到佈告欄前。 */
+  boardCallToken?: number;
+  /** 玩家跨進／離開佈告欄感應圈。 */
+  onBoardNear?: (near: boolean) => void;
 };
 
 export default function TeaStreetScene({
@@ -137,6 +108,11 @@ export default function TeaStreetScene({
   shopReaction = null,
   visit,
   onEnterShop,
+  onTalkStation,
+  targetStation = null,
+  boardFocus = false,
+  boardCallToken = 0,
+  onBoardNear,
 }: TeaStreetSceneProps) {
   const preview = parseTeaStreetCameraView(previewView);
   const spawn = useMemo(() => new THREE.Vector3(TEA_STREET_SPAWN[0], TEA_STREET.surfaceY, TEA_STREET_SPAWN[1]), []);
@@ -147,6 +123,8 @@ export default function TeaStreetScene({
   const walkTarget = useRef<THREE.Vector3 | null>(null);
   const controls = useRef<Controls>(null);
   const followTarget = useRef(new THREE.Vector3(spawn.x, spawn.y + 1.05, spawn.z));
+  const boardRig = useMemo(createBoardCameraRig, []);
+  const nearBoardRef = useRef(false);
   const returnArmed = useRef(false);
   const returning = useRef(false);
   const nearReturnRef = useRef(false);
@@ -162,6 +140,12 @@ export default function TeaStreetScene({
     rippleKey.current += 1;
     setRipple({ key: rippleKey.current, position: [nextX, 0.06, nextZ] });
   }, []);
+
+  // HUD 點「河岸佈告欄」：玩家先走到佈告欄前的空地，鏡頭再對焦。
+  useEffect(() => {
+    if (!boardCallToken) return;
+    walkTo(TEA_STREET_BOARD_APPROACH[0], TEA_STREET_BOARD_APPROACH[1]);
+  }, [boardCallToken, walkTo]);
 
   useEffect(() => {
     if (visit.stage !== 'street') return;
@@ -216,7 +200,7 @@ export default function TeaStreetScene({
   useFrame(({ camera: frameCamera }, delta) => {
     if (visit.stage !== 'street') { moving.current = false; return; }
     if (preview) return;
-    if (dialogueOpen) { moving.current = false; return; }
+    const frozen = dialogueOpen || modalOpen;
     const virtualMove = virtualMoveRef?.current ?? null;
     const analogActive = Boolean(virtualMove && Math.hypot(virtualMove.x, virtualMove.y) > 0.01);
     const keyX = Number(keys.current.has('d')) - Number(keys.current.has('a')) + (analogActive ? 0 : Number(virtualDirection === 'd') - Number(virtualDirection === 'a'));
@@ -225,7 +209,7 @@ export default function TeaStreetScene({
     let moveX = 0;
     let moveZ = 0;
     let running = false;
-    if (input.lengthSq() && !modalOpen) {
+    if (input.lengthSq() && !frozen) {
       const thrust = analogActive ? Math.min(1, Math.hypot(virtualMove!.x, virtualMove!.y)) : 1;
       input.normalize();
       walkTarget.current = null;
@@ -243,7 +227,7 @@ export default function TeaStreetScene({
         moveX = input.x;
         moveZ = input.y;
       }
-    } else if (walkTarget.current && !modalOpen) {
+    } else if (walkTarget.current && !frozen) {
       const dx = walkTarget.current.x - actor.current.x;
       const dz = walkTarget.current.z - actor.current.z;
       const distance = Math.hypot(dx, dz);
@@ -269,6 +253,15 @@ export default function TeaStreetScene({
       moving.current = false;
     }
 
+    // 河岸佈告欄感應圈：走進來對焦，離開外圈才收鏡。
+    const nearBoard = nearBoardRef.current
+      ? !boardFocusLeft(actor.current.x, actor.current.z)
+      : boardFocusEntered(actor.current.x, actor.current.z);
+    if (nearBoard !== nearBoardRef.current) {
+      nearBoardRef.current = nearBoard;
+      onBoardNear?.(nearBoard);
+    }
+
     const [portalX, portalZ] = TEA_STREET_RETURN_PORTAL;
     const portalDistance = Math.hypot(actor.current.x - portalX, actor.current.z - portalZ);
     const inRange = portalDistance < 2.2;
@@ -290,16 +283,16 @@ export default function TeaStreetScene({
     const smoothing = 1 - Math.exp(-delta * 6.5);
     const next = followTarget.current.clone().lerp(desired, smoothing);
     const shift = next.clone().sub(followTarget.current);
+    followTarget.current.copy(next);
+    // 佈告欄對焦時鏡頭交給對焦器，跟隨位移只更新目標點，不會把鏡頭拉走。
+    if (boardRig.update(frameCamera, current, followTarget.current, boardFocus, delta)) return;
     frameCamera.position.add(shift);
     current.target.add(shift);
-    followTarget.current.copy(next);
     current.update();
   });
 
-  const stationViewId: Record<string, string> = { station1: 'wagashi', station2: 'tea-house', station3: 'inn', station4: 'meeting', station5: 'board' };
-  const stationLabelId = preview ? stationViewId[preview] ?? null : undefined;
   const night = theme === 'night';
-  // 店內與出店動畫期間收掉街景：店員與站點名牌不會穿牆浮在室內畫面上。
+  // 店內與出店動畫期間收掉街景：店員與站點光圈不會穿牆浮在室內畫面上。
   const showStreet = visit.stage === 'street' || visit.stage === 'entering';
   const interiorId = shopVisitInteriorId(visit);
 
@@ -310,20 +303,16 @@ export default function TeaStreetScene({
     <hemisphereLight args={[night ? '#8da4e0' : '#ffeed2', night ? '#2d365c' : '#8f8570', 1.55]} />
     <ambientLight intensity={night ? 0.32 : 0.66} />
     <directionalLight castShadow position={[-16, 26, 16]} intensity={night ? 0.75 : 2.05} color={night ? '#cfe0ff' : '#ffe3bb'} shadow-mapSize-width={mobile ? 1024 : 2048} shadow-mapSize-height={mobile ? 1024 : 2048} shadow-camera-left={-24} shadow-camera-right={24} shadow-camera-top={30} shadow-camera-bottom={-30} />
-    <OrbitControls ref={controls} enableDamping dampingFactor={0.12} enablePan={false} enabled={!preview && visit.stage === 'street'} minDistance={1.2} maxDistance={preview ? 140 : 26} minPolarAngle={0.22} maxPolarAngle={Math.PI * 0.49} />
+    <OrbitControls ref={controls} enableDamping dampingFactor={0.12} enablePan={false} enabled={!preview && visit.stage === 'street' && !boardFocus} minDistance={1.2} maxDistance={preview ? 140 : 26} minPolarAngle={0.22} maxPolarAngle={Math.PI * 0.49} />
     {showStreet && <TeaStreetGround />}
-    {showStreet && <TeaStreetMachiya />}
+    {showStreet && <TeaStreetMachiya english={english} onEnterShop={(front) => onEnterShop?.(front.id)} />}
     {showStreet && <TeaStreetRiverside />}
     {showStreet && <TeaStreetStations
-      english={english}
-      labelId={stationLabelId}
       announcementStamped={announcementStamped}
-      onTalkKeeper={onTalkKeeper}
-      onEnterShop={onEnterShop}
-      reaction={shopReaction}
-      actor={actor}
       preview={Boolean(preview)}
-      labelsVisible={visit.stage === 'street'}
+      targetStation={targetStation}
+      onTalkStation={onTalkStation}
+      onEnterShop={onEnterShop}
     />}
     {showStreet && <ReturnPortal onBack={onBack} showLabel={nearReturn && !preview && visit.stage === 'street'} label={returnLabel} />}
     {showStreet && <mesh position={[0, 0.06, -7]} rotation={[-Math.PI / 2, 0, 0]} onClick={(event) => { event.stopPropagation(); walkTo(event.point.x, event.point.z); }}>

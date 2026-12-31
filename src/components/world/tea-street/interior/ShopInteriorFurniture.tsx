@@ -128,9 +128,9 @@ function Seats({ spec }: { spec: ShopInteriorSpec }) {
   </group>;
 }
 
-/** 各店招牌道具：茶具、鑰匙架、禮盒、佈告板、卷軸。 */
+/** 各店招牌道具：茶具、鑰匙架與禮盒。 */
 function Features({ spec }: { spec: ShopInteriorSpec }) {
-  const { features, counter, palette, minZ, maxX } = spec;
+  const { features, counter, palette, maxX } = spec;
   return <group>
     {features.teaSet && <group>
       <mesh position={[counter.x - 0.05, counter.height + 0.13, counter.z + 0.5]} castShadow>
@@ -161,30 +161,6 @@ function Features({ spec }: { spec: ShopInteriorSpec }) {
         <mesh castShadow><boxGeometry args={[0.24, 0.18, 0.24]} /><meshStandardMaterial color={['#f2ead8', '#b53a34', '#e4d7bd'][index % 3]} roughness={0.85} /></mesh>
         <mesh position={[0, 0.1, 0]}><boxGeometry args={[0.26, 0.02, 0.07]} /><meshStandardMaterial color={palette.accent} roughness={0.8} /></mesh>
       </group>)}
-    </group>}
-    {features.noticeBoard && <group position={[5.35, 1.52, minZ + 0.07]}>
-      <mesh castShadow>
-        <boxGeometry args={[2.1, 1.24, 0.06]} />
-        <meshStandardMaterial color="#6b4a2f" roughness={0.9} />
-      </mesh>
-      <mesh position={[0, 0, 0.04]}>
-        <boxGeometry args={[1.94, 1.08, 0.02]} />
-        <meshStandardMaterial color="#8d6644" roughness={0.88} />
-      </mesh>
-      {[[-0.55, 0.28], [0.1, 0.3], [0.62, 0.1], [-0.28, -0.24], [0.44, -0.28]].map(([dx, dy], index) => <mesh key={`paper-${index}`} position={[dx, dy, 0.06]} rotation={[0, 0, (index - 2) * 0.04]}>
-        <boxGeometry args={[0.34, 0.26, 0.008]} />
-        <meshStandardMaterial color={PAPER} roughness={0.94} />
-      </mesh>)}
-      <mesh position={[0.62, 0.1, 0.07]} rotation={[0, 0, 0.2]}>
-        <boxGeometry args={[0.1, 0.1, 0.01]} />
-        <meshStandardMaterial color="#c0392b" emissive="#8f1f16" emissiveIntensity={0.3} roughness={0.6} />
-      </mesh>
-    </group>}
-    {features.scrolls && <group position={[counter.x + 0.2, counter.height + 0.1, counter.z + 0.9]}>
-      {[0, 0.16].map((offset) => <mesh key={`scroll-${offset}`} position={[offset, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.05, 0.05, 0.4, 10]} />
-        <meshStandardMaterial color={PAPER} roughness={0.92} />
-      </mesh>)}
     </group>}
   </group>;
 }

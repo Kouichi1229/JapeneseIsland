@@ -6,7 +6,7 @@ import {
   type ShopInteriorSpec,
 } from './teaStreetShopInteriorSpec';
 
-/** 五站店面的室內配置：櫃檯型態、貨架商品、座位、燈籠、招牌道具與店員穿著。 */
+/** 前四站店面的室內配置：櫃檯型態、貨架商品、座位、燈籠、招牌道具與店員穿著。 */
 export const SHOP_INTERIORS: ShopInteriorSpec[] = [
   makeShop({
     id: 'wagashi',
@@ -27,7 +27,7 @@ export const SHOP_INTERIORS: ShopInteriorSpec[] = [
     npc: {
       nameJa: '店主', nameZh: '店主', nameEn: 'Shop Owner',
       roleZh: '和菓子店主', roleEn: 'Wagashi owner',
-      outfit: { style: 'kimono', garment: '#2f4a6b', obi: '#efe0bb', collar: '#f7f1e2', lower: '#243a55', hair: '#2b2320', skin: '#f0cfae' },
+      outfit: { garment: '#2f4a6b', obi: '#efe0bb', collar: '#f7f1e2', lower: '#243a55', hair: '#2b2320', skin: '#f0cfae' },
     },
   }),
   makeShop({
@@ -53,7 +53,7 @@ export const SHOP_INTERIORS: ShopInteriorSpec[] = [
     npc: {
       nameJa: '女将', nameZh: '茶屋老闆娘', nameEn: 'Tea House Hostess',
       roleZh: '茶屋女將', roleEn: 'Tea house hostess',
-      outfit: { style: 'kimono', garment: '#8f3a3f', obi: '#e3c47a', collar: '#f8f0dd', lower: '#6f2b30', hair: '#241d1b', skin: '#f4d6b4' },
+      outfit: { garment: '#8f3a3f', obi: '#e3c47a', collar: '#f8f0dd', lower: '#6f2b30', hair: '#241d1b', skin: '#f4d6b4' },
     },
   }),
   makeShop({
@@ -78,7 +78,7 @@ export const SHOP_INTERIORS: ShopInteriorSpec[] = [
     npc: {
       nameJa: '番頭', nameZh: '旅館掌櫃', nameEn: 'Inn Keeper',
       roleZh: '町家旅館掌櫃', roleEn: 'Machiya inn keeper',
-      outfit: { style: 'kimono', garment: '#6b4a72', obi: '#e6d3a6', collar: '#f6eee0', lower: '#553a5c', hair: '#241f1c', skin: '#eec9a4' },
+      outfit: { garment: '#6b4a72', obi: '#e6d3a6', collar: '#f6eee0', lower: '#553a5c', hair: '#241f1c', skin: '#eec9a4' },
     },
   }),
   makeShop({
@@ -101,29 +101,7 @@ export const SHOP_INTERIORS: ShopInteriorSpec[] = [
     npc: {
       nameJa: '世話役', nameZh: '街坊主事', nameEn: 'Neighbourhood Host',
       roleZh: '老舖會客席主事', roleEn: 'Merchant salon host',
-      outfit: { style: 'kimono', garment: '#35503f', obi: '#e6dcc4', collar: '#f7f2e4', lower: '#2a4033', hair: '#2b2320', skin: '#f0cfae' },
-    },
-  }),
-  makeShop({
-    id: 'board',
-    floor: 'stone',
-    palette: {
-      wall: '#ece1c9', wainscot: '#4e3728', beam: '#2a2019', ceiling: '#e2d5b8',
-      floor: '#b3a68d', floorAlt: '#a2957c', accent: '#a3352c',
-    },
-    counter: counter(-18.15, 'desk', 2.4),
-    shelves: [{ x: 7.62, z: -18.6, axis: 'x', length: 1.5, depth: 0.3, height: 1.4, rows: 3, goods: ['#f4ecd8', '#e8dcc0', '#d9c9a6'] }],
-    seats: [{ x: 4.9, z: -19.7, rotY: 0.2, radius: 0.7, bench: true }],
-    lamps: [
-      { x: 5.85, z: -19.1, drop: 0.5, color: '#ffdca8' },
-      { x: 5.85, z: -16.9, drop: 0.5, color: '#ffdca8' },
-    ],
-    features: { noticeBoard: true, scrolls: true },
-    obstacles: [],
-    npc: {
-      nameJa: '友だち', nameZh: '朋友', nameEn: 'Friend',
-      roleZh: '茶街的朋友', roleEn: 'Friend from the tea street',
-      outfit: { style: 'casual', garment: '#3d4a63', obi: '#2f3a4d', collar: '#f2f4f7', lower: '#4a4f57', hair: '#2b2320', skin: '#f2d3b0' },
+      outfit: { garment: '#35503f', obi: '#e6dcc4', collar: '#f7f2e4', lower: '#2a4033', hair: '#2b2320', skin: '#f0cfae' },
     },
   }),
 ];

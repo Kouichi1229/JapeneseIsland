@@ -4,6 +4,8 @@ import { useMemo } from 'react';
 import * as THREE from 'three';
 import { MACHIYA_ROW, OPEN_SHOP_Z } from '../../../features/world/engine/teaStreetLayout';
 import InstancedBoxes, { type BoxInstance } from './teaStreetInstancing';
+import TeaStreetShopFronts from './TeaStreetShopFronts';
+import { TEA_STREET_WASHI_SIGN_Z, type TeaStreetShopFront } from '../../../features/world/engine/teaStreetShopFronts';
 
 const ROOF_ANGLE = Math.atan2(MACHIYA_ROW.ridgeHeight - MACHIYA_ROW.roofEaveY, MACHIYA_ROW.ridgeX - 2);
 
@@ -28,8 +30,11 @@ function WashiSign({ z }: { z: number }) {
   </group>;
 }
 
-/** 右側連續町家排屋：石基座＋千本格子、二樓大玻璃窗與黑瓦屋頂。 */
-export default function TeaStreetMachiya() {
+/** 右側連續町家排屋：石基座＋千本格子、二樓大玻璃窗與黑瓦屋頂，一樓屋簷掛四塊木造匾額。 */
+export default function TeaStreetMachiya({ english, onEnterShop }: {
+  english: boolean;
+  onEnterShop?: (front: TeaStreetShopFront) => void;
+}) {
   const wood = useMemo(() => new THREE.MeshStandardMaterial({ color: '#4b2b27', roughness: 0.86 }), []);
   const trim = useMemo(() => new THREE.MeshStandardMaterial({ color: '#2c2119', roughness: 0.9 }), []);
   const stone = useMemo(() => new THREE.MeshStandardMaterial({ color: '#969081', roughness: 0.96, flatShading: true }), []);
@@ -128,6 +133,8 @@ export default function TeaStreetMachiya() {
       </mesh>;
     })}
     {/* 直式和紙燈箱招牌：以兩根橫向支架貼齊立面，不懸空、不斜插。 */}
-    {[13.5, 5.5, -2.5, -10.5, -19.5].map((z) => <WashiSign key={`washi-sign-${z}`} z={z} />)}
+    {TEA_STREET_WASHI_SIGN_Z.map((z) => <WashiSign key={`washi-sign-${z}`} z={z} />)}
+    {/* 四間店面的木造橫式匾額、暖簾與拉門熱區。 */}
+    <TeaStreetShopFronts english={english} onEnterShop={onEnterShop} />
   </group>;
 }

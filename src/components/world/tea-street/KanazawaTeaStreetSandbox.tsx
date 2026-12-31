@@ -48,7 +48,7 @@ import { shopReaction as resolveShopReaction } from '../../../features/world/eng
 import TeaStreetScene from './TeaStreetScene';
 import KeigoDialogueOverlay from './KeigoDialogueOverlay';
 import KeigoShopChatOverlay from './KeigoShopChatOverlay';
-import type { ShopReactionState } from './TeaStreetShopActors';
+import type { ShopReactionState } from './shopReaction';
 
 export type TeaStreetReturnMode = 'island' | 'walk';
 
@@ -88,6 +88,10 @@ export default function KanazawaTeaStreetSandbox({
   const veil = shopVisitVeil(visit);
   const [announcementStamped, setAnnouncementStamped] = useState(previewStamped);
   const [shopReaction, setShopReaction] = useState<ShopReactionState>(null);
+  /** 河岸佈告欄：戶外對焦、走近感應與「走到佈告欄前」的請求序號。 */
+  const [boardFocusRequested, setBoardFocusRequested] = useState(false);
+  const [boardCallToken, setBoardCallToken] = useState(0);
+  const boardArmed = useRef(true);
   /** 已完成的站點：見習進度 X / 5 與解鎖順序都看這一份。 */
   const [completedStations, setCompletedStations] = useState<KeigoStationId[]>([]);
   /** 店員日常寒暄／未解鎖引導。 */
@@ -102,6 +106,7 @@ export default function KanazawaTeaStreetSandbox({
   const enterShop = useCallback((stationId: TeaStreetStationId) => {
     setShopReaction(null);
     setShopChat(null);
+    if (stationId === 'board') return;
     setVisit((current) => beginShopEnter(current, stationId));
   }, []);
 
@@ -134,6 +139,31 @@ export default function KanazawaTeaStreetSandbox({
     setDialogue(startKeigoStation(stationId));
   }, [completedStations]);
 
+  /** 河岸佈告欄：點佈告欄／朋友或 HUD 站點，鏡頭在戶外對焦並直接開第 9～11 題。 */
+  const talkToStation = useCallback((stationId: TeaStreetStationId) => {
+    if (stationId !== 'board') { enterShop(stationId); return; }
+    // 點過一次就暫時解除感應，玩家走過去補位時不會把剛開的對話重設回第一題。
+    boardArmed.current = false;
+    setBoardFocusRequested(true);
+    setBoardCallToken((token) => token + 1);
+    talkToKeeper('board');
+  }, [enterShop, talkToKeeper]);
+
+  /** 走進佈告欄感應圈自動開對話；離開感應圈才重新武裝，不會站著反覆彈出。 */
+  const handleBoardNear = useCallback((near: boolean) => {
+    if (!near) {
+      boardArmed.current = true;
+      setBoardFocusRequested(false);
+      return;
+    }
+    // 只有輪到第五站才自動對焦並開對話；前四站還沒跑完時走過去不打擾玩家。
+    if (keigoPendingStation(completedStations) !== 'board') return;
+    setBoardFocusRequested(true);
+    if (!boardArmed.current) return;
+    boardArmed.current = false;
+    talkToKeeper('board');
+  }, [completedStations, talkToKeeper]);
+
   const closeDialogue = useCallback(() => {
     const finishedActId = dialogue && (dialogue.phase === 'finished' || dialogue.phase === 'act-complete')
       ? dialogue.actId
@@ -145,7 +175,7 @@ export default function KanazawaTeaStreetSandbox({
     setShopReaction((prev) => (prev ? { ...prev, token: prev.token + 1 } : prev));
   }, [completeStation, dialogue]);
 
-  // 截圖用：shop1～shop5 直接站進店面，不必等進門動畫。
+  // 截圖用：shop1～shop4 直接站進店面，不必等進門動畫。
   useEffect(() => {
     if (!previewShop) return;
     setVisit({ stage: 'inside', station: previewShop, elapsed: 1 });
@@ -239,6 +269,11 @@ export default function KanazawaTeaStreetSandbox({
         announcementStamped={announcementStamped}
         onTalkKeeper={talkToKeeper}
         onEnterShop={enterShop}
+        onTalkStation={talkToStation}
+        targetStation={keigoPendingStation(completedStations)}
+        boardFocus={boardFocusRequested}
+        boardCallToken={boardCallToken}
+        onBoardNear={handleBoardNear}
         shopReaction={shopReaction}
         visit={visit}
       />
@@ -257,15 +292,21 @@ export default function KanazawaTeaStreetSandbox({
             <GameIcon name="arrowLeft" size={13} /> {english ? 'Step back outside' : KEIGO_UI.stepOutside}
           </button>
         </div>
-        : <div className="walk-spot-chips">{TEA_STREET_STATIONS.map((station) => <button
-          key={station.id}
-          type="button"
-          className="walk-spot-chip is-talk"
-          onClick={() => enterShop(station.id)}
-          aria-label={english ? `Step inside ${station.nameEn}` : KEIGO_UI.enterShopAt(station.nameZh)}
-        >
-          <GameIcon name="torii" size={13} /> {english ? station.nameEn : station.nameZh}
-        </button>)}</div>}
+        : <div className="walk-spot-chips">{TEA_STREET_STATIONS.map((station) => {
+          const isBoard = station.id === 'board';
+          const isTarget = !isBoard && keigoPendingStation(completedStations) === station.id;
+          return <button
+            key={station.id}
+            type="button"
+            className={`walk-spot-chip is-talk ${isTarget ? 'is-target' : ''}`}
+            onClick={() => talkToStation(station.id)}
+            aria-label={isBoard
+              ? (english ? `Walk to the ${station.nameEn} and talk to your friend` : KEIGO_UI.boardApproach)
+              : (english ? `Step inside ${station.nameEn}` : KEIGO_UI.enterShopAt(station.nameZh))}
+          >
+            <GameIcon name={isBoard ? 'scroll' : 'torii'} size={13} /> {english ? station.nameEn : station.nameZh}
+          </button>;
+        })}</div>}
       <div className="walk-hud-actions">
         <button type="button" className="walk-back-button" onClick={() => { playPortalWarp(); onBack(); }}>
           <GameIcon name="map" size={13} /> {returnLabel}
@@ -274,10 +315,12 @@ export default function KanazawaTeaStreetSandbox({
     </div>}
     {!preview && <p className="walk-hint"><GameIcon name="list" size={12} /> {shop
       ? (english ? 'WASD / arrow keys or tap the floor to walk around the shop · tap the keeper to talk' : KEIGO_UI.shopWalkHint)
-      : (english ? 'Tap a shop to step inside and start the keigo dialogue · WASD / arrow keys to move' : KEIGO_UI.walkHint)}</p>}
+      : (english ? 'Tap a shop to step inside · tap the riverside board to talk to your friend · WASD / arrow keys to move' : KEIGO_UI.walkHint)}</p>}
     {!preview && travelHint && <p className="tea-street-travel-hint" role="status">
       <GameIcon name="pin" size={13} /> {travelStation
-        ? (english ? `Step outside and walk on to the ${travelStation.nameEn}.` : KEIGO_UI.nextStationHint(travelStation.nameZh))
+        ? (travelStation.id === 'board'
+          ? (english ? `Walk over to the ${travelStation.nameEn} by the river and talk to your friend.` : KEIGO_UI.boardHint)
+          : (english ? `Step outside and walk on to the ${travelStation.nameEn}.` : KEIGO_UI.nextStationHint(travelStation.nameZh)))
         : (english ? 'Your apprenticeship at all five stops is complete. Please look at the riverside board.' : KEIGO_UI.allStationsDone)}
     </p>}
     {!preview && mobile && !modalOpen && <VirtualJoystick

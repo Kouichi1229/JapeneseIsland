@@ -11,6 +11,8 @@ export const changelogEn: Record<string, ChangelogEnglishEntry> = {
     title: 'Okinawa grand adventure official launch',
     highlights: [
       'Okinawa grand adventure is officially open: tap Okinawa on the archipelago map and press “Enter the Okinawa grand adventure” to land. All eight follow-along levels, the monorail, the souvenir guide and every district walk are open.',
+      'Love Island crash fix: the heart-throb theatre no longer breaks when you switch tabs or open a modal, so the 3D stage and the dual BGM tracks stop fighting over resources; saves and keepsakes are fixed too.',
+      'Situational practice rework: the Kanazawa tea street now runs station by station—a wrong answer only shows a hint, and apprentice progress builds up one stop at a time.',
     ],
     links: {
       '/island/okinawa-island': 'Okinawa Island',

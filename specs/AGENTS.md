@@ -68,15 +68,20 @@ AGENTS.md — JapeneseIsland（太陽島ポカポカ）開發與架構規範
         • 覆蓋率門檻：戀愛島 ≥ 75%、單字冒險島 ≥ 70%（以島基圓面積格點取樣計算），避免建築再次縮成中央一小撮。
 
 2-6. 金澤茶街店面室內與進店流程：
-        • 五站店面幾何計畫全在 `features/world/engine/teaStreetShopInteriorSpec.ts`（`SHOP_ROOM` 淨尺寸、型別、`makeShop`／`counter`／`backShelf` 產生器）與 `teaStreetShopInteriorData.ts`（五站店面資料：地板材質、櫃檯型態、貨架商品、座位、燈籠、招牌道具、店員穿著）。`teaStreetShopInteriors.ts` 只留查詢與換算（`getShopInterior`、`resolveShopInteriorPosition`、`shopEntryPose`、`shopInteriorCameraSetup`、`parseShopInteriorView`），一律純 TS，禁止 three／React。
+        • **只有前四間町家（和菓子処／茶屋／町家旅館／老舖商談処）有室內房間**；`ShopInteriorId = Exclude<TeaStreetStationId, 'board'>`，第五站「河岸佈告欄」是純戶外互動，機位與感應圈在 `features/world/engine/teaStreetBoardFocus.ts`，不得再有第五間室內房間或 `shop5` 截圖機位。
+        • 前四間店面幾何計畫全在 `features/world/engine/teaStreetShopInteriorSpec.ts`（`SHOP_ROOM` 淨尺寸、型別、`makeShop`／`counter`／`backShelf` 產生器）與 `teaStreetShopInteriorData.ts`（四間店面資料：地板材質、櫃檯型態、貨架商品、座位、燈籠、招牌道具、店員穿著）。`teaStreetShopInteriors.ts` 只留查詢與換算（`getShopInterior`、`resolveShopInteriorPosition`、`shopEntryPose`、`shopInteriorCameraSetup`、`parseShopInteriorView`），一律純 TS，禁止 three／React。
         • 房間必須長在町家量體內（`roomInsideMachiya`：`minX > MACHIYA_ROW.facadeX` 且 `maxX < backX`），店員站在櫃檯與背牆之間（`npcInsideRoom`），玩家走動一律走 `resolveShopInteriorPosition` 夾回走道並推出座位／座卓。
-        • 店員穿著：`wagashi`／`tea-house`／`inn`／`meeting` 四位和服主色互不相同，`board`（公告欄的朋友）穿日常便服；店員 3D 模組在 `components/world/tea-street/interior/ShopInteriorNpc.tsx`（含名牌藥丸）。
-        • 進店狀態機在 `features/world/engine/teaStreetShopVisit.ts`（street→entering→inside→exiting）：`shopVisitVeil` 只在進門最後 0.42 秒壓黑幕、出店前 30% 時間壓滿，`shopVisitSettled` 讓沙盒收掉 rAF；3D 只在 `visit.stage !== 'street'` 掛 `components/world/tea-street/interior/`（Room／Furniture／Stage），街上名牌與返回點在進出店動畫期間要關掉（`labelsVisible`），否則鏡頭穿過街景時會有大字糊在畫面上。
+        • 店員穿著：`wagashi`／`tea-house`／`inn`／`meeting` 四位和服主色互不相同，店員 3D 模組在 `components/world/tea-street/interior/ShopInteriorNpc.tsx`（含名牌藥丸）。店員一律只在室內，街上不得出現任何店面人偶或戶外餐桌（`TEA_STREET_OBSTACLES` 只剩路燈與佈告欄）。
+        • 街面標示：四塊深焦茶木框橫式匾額（`和菓子処`／`茶屋`／`町家旅館`／`老舖商談処`）＋暖簾＋拉門熱區全部集中在 `features/world/engine/teaStreetShopFronts.ts`（`TEA_STREET_SIGNBOARD` 貼齊 `smallEaveY` 屋簷、`TEA_STREET_WASHI_SIGN_Z` 錯開直式燈箱），3D 在 `components/world/tea-street/TeaStreetShopFronts.tsx`（CanvasTexture 明朝體匾額、點門板／暖簾／匾額都進店）。
+        • 導引箭頭：`features/world/engine/teaStreetGuideArrow.ts` 只對當前見習進度的店舖回傳機位，3D 在 `TeaStreetGuideArrow.tsx`（金色立體 ▼ 上下浮動），佈告欄與已完成站點不顯示。
+        • 同行朋友（女角）：與玩家共用 Q 版頭部模組 `components/world/character/ChibiHead.tsx` 與三頭身比例（`KEIGO_FRIEND_RIG`），造型配色集中在 `data/keigo/friendLook.ts`，3D 在 `components/world/tea-street/TeaStreetFriend.tsx`；站位在 `TEA_STREET_FRIEND`（佈告欄旁、面向街道、腳底接觸陰影）。
+        • 進店狀態機在 `features/world/engine/teaStreetShopVisit.ts`（street→entering→inside→exiting）：`shopVisitVeil` 只在進門最後 0.42 秒壓黑幕、出店前 30% 時間壓滿，`shopVisitSettled` 讓沙盒收掉 rAF；3D 只在 `visit.stage !== 'street'` 掛 `components/world/tea-street/interior/`（Room／Furniture／Stage），街景（地面、町家、站點、返回點）在店內與出店動畫期間整組收掉（`showStreet`），否則鏡頭穿過街景時會有假人糊在畫面上。
         • 敬語對話浮層 `components/world/tea-street/KeigoDialogueOverlay.tsx` 比照沖繩中央磨砂浮層：置中面板、無 NPC 圖片欄、台詞與選項置中、右上 ✕（標題留 44px 左右內距，兩者不重疊）。繁中字串一律放 `data/keigo/ui.ts` 的 `KEIGO_UI`，`.tsx` 不得留中文常值（`src/tests/i18n/en-residue.vitest.ts` 會擋）。
         • 站點題號區間（PR：修復第一家店跑完 11 題）：純邏輯在 `features/keigo/engine/keigoStationFlow.ts`，和菓子店 1～2、茶屋 3～4、町家旅館 5～6、老舖會客席 7～8、河岸佈告欄 9～11；`startKeigoStation` 只開本站那一幕，最後一題答對後 `advanceKeigo` 停在 `act-complete`，沙盒立刻結算「見習進度 +1」並關掉浮層，**不得**再呼叫 `advanceToNextKeigoAct`（該函式只留給全劇本預覽）。已完成／未解鎖的店員只顯示寒暄或引導句（`data/keigo/shopChats.ts` ＋ `KeigoShopChatOverlay.tsx`），不會重跑也不會偷跑題目。
         • 店內待機機位：尺寸集中在 `SHOP_CAMERA`（`teaStreetShopInteriorSpec.ts`），機位離四面牆與天花板都留 `clearance` 淨距，`shopCameraSafe`／`shopCameraClearances` 供測試守門。店內 OrbitControls 一律關閉（`enabled={visit.stage === 'street'}`），`ShopInteriorStage` 每幀把相機鎖回待機機位，關掉對話框或拖曳都不會把鏡頭推進米色牆體。
         • 玩家可見文案禁用「沙盒／Sandbox」「幕次／Act」：街上標題是「茶屋街實境體驗 / Chaya District Immersion」、進度是「見習進度 X / 5 / Apprentice Progress X / 5」、第四站是「老舖會客席 / Merchant Salon」。
-        • 守門測試：`src/tests/world/teaStreetShopInteriors.test.ts`（五站對應、房間在町家內、四色和服＋便服、走動夾制、進店落點、機位）、`teaStreetShopVisit.test.ts`（狀態機、黑幕曲線、收斂、對話鎖）。
+        • 第五站流程：點佈告欄／朋友或 HUD 站點時 `boardCallToken` 讓玩家走到 `TEA_STREET_BOARD_APPROACH`，鏡頭由 `components/world/tea-street/teaStreetBoardCameraRig.ts` 依 `boardFocusBlend`／`boardFocusEase` 平滑對焦，**不壓黑幕、不進室內**，第 9～11 題與朋友結尾（`keigo-friend-end`）直接在戶外播完；走近感應圈只在本站為當前進度時自動開對話，離開外圈才重新武裝。
+        • 守門測試：`src/tests/world/teaStreetShopInteriors.test.ts`（四間對應、房間在町家內、四色和服、走動夾制、進店落點、機位）、`teaStreetShopVisit.test.ts`（狀態機、黑幕曲線、收斂、對話鎖）、`teaStreetOutdoorFlow.test.ts`（室外零擺設、匾額貼屋簷、燈箱錯位、箭頭浮動、佈告欄對焦與朋友站位）。
 
 3. Three.js / React Three Fiber 效能與資源安全：
 	• 拆分或新增 3D 場景時，必須確保 dispose() 正確釋放動態建立的幾何與材質，同時嚴禁誤釋放模組層級的共用材質（如 WORLD_SHARED_MATERIALS）。

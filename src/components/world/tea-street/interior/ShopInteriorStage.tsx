@@ -14,7 +14,7 @@ import { shopVisitProgress, type ShopVisitState } from '../../../../features/wor
 import ShopInteriorRoom from './ShopInteriorRoom';
 import ShopInteriorFurniture from './ShopInteriorFurniture';
 import ShopInteriorNpc from './ShopInteriorNpc';
-import type { ShopReactionState } from '../TeaStreetShopActors';
+import type { ShopReactionState } from '../shopReaction';
 
 const MOVE_KEYS: Record<string, string> = { w: 'w', a: 'a', s: 's', d: 'd', ArrowUp: 'w', ArrowLeft: 'a', ArrowDown: 's', ArrowRight: 'd' };
 const INDOOR_SPEED = 2.6;
