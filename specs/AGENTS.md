@@ -84,6 +84,13 @@ AGENTS.md — JapeneseIsland（太陽島ポカポカ）開發與架構規範
         • 學習輔助與完結公告：每題的情境標籤（對誰說／想達成什麼）、白話公式（例句用【】標出關鍵敬語）與實境動作徽章全部集中在 `data/keigo/coaching.ts`，純查詢與切分在 `features/keigo/engine/keigoCoaching.ts`（禁 three／React）；浮層拆成 `KeigoContextPill`／`KeigoFormulaCard`／`KeigoActionBadge`／`KeigoNoticeBoard`（和紙毛筆公告＋朱紅見習修了印＋朋友頭像＋重聽語音），樣式在 `styles/keigoCoaching.css` 與 `styles/keigoBoard.css`。選項文字不得夾帶括號劇透，錯因一律寫進 `hintZh`／`hintEn`。
         • 守門測試：`src/tests/world/teaStreetShopInteriors.test.ts`（四間對應、房間在町家內、四色和服、走動夾制、進店落點、機位）、`teaStreetShopVisit.test.ts`（狀態機、黑幕曲線、收斂、對話鎖）、`teaStreetOutdoorFlow.test.ts`（室外零擺設、匾額貼屋簷、燈箱錯位、箭頭浮動、佈告欄對焦與朋友站位）。
 
+2-7. 白川鄉假設島「合掌村實境體驗」四大分區：
+        • 純資料 `src/data/shirakawa/`：`zones.ts`（四區機位、抵達點、展望台高度）、`worldProps.ts`（道具碰撞盒、雪道走廊、合掌屋 6m×5m×7m／60 度、三小屋 2m 棟距）、`interactions.ts`（站牌、雪階、大門、點燈開關）、`busRoute.ts`（四站站名與車內廣播稿）、`ui.ts`（繁中／英文介面文案）。
+        • 純計算 `src/features/shirakawa/engine/`：`shirakawaGeometry.ts`（旋轉矩形 SAT）、`shirakawaCollisionAudit.ts`（植物不卡建築、雪道走廊零植物、招牌貼地垂直）、`shirakawaSceneMaps.ts`（分區查詢與走面）、`shirakawaInterior.ts`（和田家房間、圍爐裏、0.55m 機位淨距）、`shirakawaBusRide.ts`（3.4 秒接駁狀態機）、`shirakawaIllumination.ts`（近到遠點燈時序）、`shirakawaInteractions.ts`（熱點感應）。以上禁 three／React。
+        • 3D 在 `src/components/islands/shirakawa/`：`zones/` 四張獨立分區（巴士站＆展望台、和田家、八幡神社三小屋、相逢橋）、`ShirakawaPropField` 依資料組裝道具、`ShirakawaInterior` 室內圍爐裏、`ShirakawaHotspots` 金色光環、`ShirakawaCameraRig` 環景機位、`ShirakawaHud` 與 `ShirakawaBusOverlay`。
+        • 入口：`src/app/shirakawa/page.tsx`（動態載入 3D，`ssr: false`）；假設與條件島 `src/app/island/[islandId]/page.tsx` 掛 `ShirakawaEntrance` 入口卡。不新增 LocalStorage key、不改存檔結構、不動 `public/`。
+        • 守門測試：`src/tests/shirakawa/shirakawaLayout.test.ts`（尺寸、三小屋棟距、碰撞排除區）、`shirakawaInterior.test.ts`（室內機位淨距）、`shirakawaBusRide.test.ts`（乘車狀態機）、`shirakawaIllumination.test.ts`（點燈時序）、`shirakawaLayering.test.ts`（≤400 行、分層、雙語零殘留）。
+
 3. Three.js / React Three Fiber 效能與資源安全：
 	• 拆分或新增 3D 場景時，必須確保 dispose() 正確釋放動態建立的幾何與材質，同時嚴禁誤釋放模組層級的共用材質（如 WORLD_SHARED_MATERIALS）。
 	• 注意手機版 WebGL 效能與 RWD 橫直向操作體驗。

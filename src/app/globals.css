@@ -18,5 +18,6 @@
 @import '../styles/keigo.css';
 @import '../styles/keigoCoaching.css';
 @import '../styles/keigoBoard.css';
+@import '../styles/shirakawa.css';
 /* 英文版排版層：只作用於 html[lang="en"]／[data-locale="en"]，必須最後載入以覆寫中文基準樣式。 */
 @import '../styles/english.css';

@@ -24,6 +24,20 @@ export type ChangelogEntry = {
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: 'v2.9',
+    date: '2026-12-31',
+    title: '金澤敬語島・茶屋街實境體驗正式開放',
+    highlights: [
+      '金澤敬語島新增「金澤・主計町茶屋街」3D 實境街景：沿著淺野川河堤與町家茶屋漫步，邊聽邊選體驗真實對話。',
+      '分站見習、敬語積木公式與和紙毛筆結業公告同步上線，一站一站累積見習進度，讓學敬語更有趣，趕快來體驗。',
+    ],
+    links: [
+      { label: '金澤敬語島・茶屋街', href: '/island/keigo-island', icon: 'torii' },
+      { label: '白川鄉・合掌村', href: '/shirakawa', icon: 'snow' },
+      { label: '進度護照', href: '/progress', icon: 'medal' },
+    ],
+  },
+  {
     version: 'v2.8',
     date: '2026-12-31',
     title: '沖繩大地遊戲正式開放',
