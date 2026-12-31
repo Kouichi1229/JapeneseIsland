@@ -30,10 +30,8 @@ import {
 } from './shirakawaInterior';
 import { shirakawaHeightAt } from './shirakawaSceneMaps';
 
-/** 肩寬碰撞圓半徑（公尺）：成人、微駝背長者與 Q 版三頭身朋友。 */
+/** 肩寬碰撞圓半徑（公尺）：7 位 NPC 都是動森 Q 版三頭身，肩膀比成人窄。 */
 export const SHIRAKAWA_NPC_BODY_RADIUS: Record<ShirakawaNpc['silhouette'], number> = {
-  adult: 0.42,
-  elder: 0.4,
   chibi: 0.32,
 };
 

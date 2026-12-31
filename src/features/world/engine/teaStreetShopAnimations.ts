@@ -14,6 +14,13 @@ export const TEA_STREET_SHOP_ANIMATION = {
   idleSwayAmplitude: 0.06,
   lookAtRange: 3.6,
   lookAtMaxYaw: 0.62,
+  /** 鞠躬：2 秒、前傾 14 度（0.245 弧度）。 */
+  bowSeconds: 2,
+  bowAmplitude: 0.245,
+  /** 低頭看腳：待機時每 6.5 秒羞怯低頭 1.5 秒，垂角 0.2 弧度。 */
+  lookDownInterval: 6.5,
+  lookDownSeconds: 1.5,
+  lookDownAmplitude: 0.2,
   stampSeconds: 1.7,
   stampStartY: 2.36,
   stampPressY: 1.62,
@@ -47,6 +54,23 @@ export function shakeAngle(elapsed: number): number {
   if (elapsed <= 0 || elapsed >= shakeSeconds) return 0;
   const t = elapsed / shakeSeconds;
   return Math.sin(t * Math.PI * 5) * shakeAmplitude * (1 - t) ** 1.1;
+}
+
+/** 鞠躬：店員向進門的玩家問候時的前傾曲線，起點與終點都停在 0。 */
+export function bowAngle(elapsed: number): number {
+  const { bowSeconds, bowAmplitude } = TEA_STREET_SHOP_ANIMATION;
+  if (elapsed <= 0 || elapsed >= bowSeconds) return 0;
+  const t = elapsed / bowSeconds;
+  return Math.sin(t * Math.PI) * bowAmplitude;
+}
+
+/** 低頭看腳：待機時每 `lookDownInterval` 秒低頭一次，只繞頸部樞紐轉。 */
+export function lookDownAngle(elapsed: number): number {
+  const { lookDownInterval, lookDownSeconds, lookDownAmplitude } = TEA_STREET_SHOP_ANIMATION;
+  if (elapsed <= 0) return 0;
+  const phase = elapsed % lookDownInterval;
+  if (phase >= lookDownSeconds) return 0;
+  return Math.sin((phase / lookDownSeconds) * Math.PI) * lookDownAmplitude;
 }
 
 /** 待機時緩慢左右擺頭。 */

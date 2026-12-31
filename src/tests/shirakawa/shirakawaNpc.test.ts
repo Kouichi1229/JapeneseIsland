@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { SHIRAKAWA_NPCS, SHIRAKAWA_NPC_STATION_COUNT, shirakawaNpc } from '@/data/shirakawa/npcs';
 import { KEIGO_FRIEND_RIG } from '@/data/keigo/friendLook';
+import { CHIBI_NPC_HEAD_RADIUS, CHIBI_NPC_RIG } from '@/data/character/chibiNpcRig';
 import { SHIRAKAWA_BRIDGE_DECK_Y } from '@/data/shirakawa/worldProps';
 import {
   SHIRAKAWA_NPC_BODY_RADIUS,
@@ -48,12 +49,14 @@ describe('白川鄉 7 位冬夜 NPC 資料', () => {
     assert.equal(shirakawaNpcsForSpace('interior')[0].id, 'b-wada-hostess');
   });
 
-  it('身高固定：成人 1.65m、老爺爺與村長 1.58m、橋邊朋友 1.45m', () => {
+  it('身高固定：成人 1.65m、老爺爺與村長 1.58m、橋邊朋友 1.45m，全員都是 Q 版三頭身', () => {
     assert.equal(shirakawaNpc('a-bus-attendant')?.height, 1.65);
     assert.equal(shirakawaNpc('a-observatory-elder')?.height, 1.58);
     assert.equal(shirakawaNpc('b-village-chief')?.height, 1.58);
     assert.equal(shirakawaNpc('d-bridge-friend')?.height, 1.45);
-    assert.equal(shirakawaNpc('d-bridge-friend')?.silhouette, 'chibi');
+    for (const npc of SHIRAKAWA_NPCS) {
+      assert.equal(npc.silhouette, 'chibi', `${npc.id} 必須改用玩家同款的動森 Q 版骨架`);
+    }
   });
 
   it('每位 NPC 都有日文提示氣泡與中英日寒暄文案', () => {
@@ -167,45 +170,43 @@ describe('懸浮金色 ▼ 與身體微動作', () => {
 });
 
 describe('NPC 頭頸樞紐與頸部連接圓柱', () => {
-  it('頭部旋轉群組的原點落在頸部交接點，頭部網格再往上偏移到頭心', () => {
-    const adult = SHIRAKAWA_NPC_NECK.adult;
-    assert.equal(adult.pivotY + adult.headOffsetY, 1.5, '成人頭心必須還是 1.5m');
-    assert.ok(adult.pivotY < 1.5 && adult.pivotY > 1.3, '頸部樞紐必須低於頭心、貼近衣領');
-    const chibi = SHIRAKAWA_NPC_NECK.chibi;
+  it('頭部旋轉群組的原點落在頸部樞紐，頭心與玩家三頭身比例一致', () => {
     assert.ok(
-      Math.abs(chibi.pivotY + chibi.headOffsetY - KEIGO_FRIEND_RIG.headCenterY) < 1e-9,
-      'Q 版朋友的頭心偏離三頭身比例',
+      Math.abs(SHIRAKAWA_NPC_NECK.pivotY + SHIRAKAWA_NPC_NECK.headOffsetY - KEIGO_FRIEND_RIG.headCenterY) < 1e-9,
+      'NPC 頭心必須等於玩家三頭身的頭心高度',
     );
-    assert.ok(chibi.pivotY < chibi.pivotY + chibi.headOffsetY);
+    assert.ok(SHIRAKAWA_NPC_NECK.pivotY < KEIGO_FRIEND_RIG.headCenterY, '頸部樞紐必須低於頭心');
+    assert.equal(SHIRAKAWA_NPC_NECK.pivotY, CHIBI_NPC_RIG.neckPivotY);
+    assert.equal(SHIRAKAWA_NPC_NECK.headRadius, CHIBI_NPC_HEAD_RADIUS);
   });
 
   it('頸部連接圓柱頂端深嵌頭殼 0.08m、底端插進衣領，旋轉時永遠相連', () => {
     for (const npc of SHIRAKAWA_NPCS) {
-      const rig = npc.silhouette === 'chibi' ? SHIRAKAWA_NPC_NECK.chibi : SHIRAKAWA_NPC_NECK.adult;
-      const connector = shirakawaNpcNeckConnector(npc.silhouette);
-      const headBottomY = rig.pivotY + rig.headOffsetY - rig.headRadius;
+      const connector = shirakawaNpcNeckConnector();
+      const headBottomY = CHIBI_NPC_RIG.headCenterY - CHIBI_NPC_HEAD_RADIUS;
       assert.ok(connector.topY > headBottomY, `${npc.id} 的頸部圓柱沒有嵌進頭殼`);
       assert.ok(
         Math.abs(connector.topY - (headBottomY + SHIRAKAWA_NPC_NECK.headEmbed)) < 1e-9,
         `${npc.id} 的嵌進深度不是 0.08m`,
       );
-      assert.ok(connector.bottomY < rig.pivotY, `${npc.id} 的頸部圓柱沒有插進衣領`);
+      assert.ok(connector.bottomY < SHIRAKAWA_NPC_NECK.pivotY, `${npc.id} 的頸部圓柱沒有插進衣領`);
       assert.ok(connector.height > 0.05, `${npc.id} 的頸部圓柱太短`);
-      assert.ok(connector.radius > 0 && connector.radius < rig.headRadius, `${npc.id} 的頸部圓柱比頭殼還粗`);
-      // 圓柱與頭殼同掛在樞紐群組裡一起旋轉，嵌進深度與角度無關，任何點頭／歪頭都不會分離。
-      const embedDepth = rig.headRadius - Math.abs(rig.headOffsetY - (connector.topY - rig.pivotY));
-      assert.ok(embedDepth > SHIRAKAWA_NPC_NECK.headEmbed - 1e-9, `${npc.id} 旋轉後頭殼蓋不住頸部圓柱`);
-      assert.ok(Math.abs(connector.localY - (connector.centerY - rig.pivotY)) < 1e-9);
+      assert.ok(connector.radius > 0 && connector.radius < SHIRAKAWA_NPC_NECK.headRadius, `${npc.id} 的頸部圓柱比頭殼還粗`);
+      assert.ok(Math.abs(connector.localY - (connector.centerY - SHIRAKAWA_NPC_NECK.pivotY)) < 1e-9);
     }
   });
 
-  it('3D 頭部群組原點就是頸部樞紐，群組內掛著頸部連接圓柱', () => {
+  it('3D 頭部群組直接掛在身體群組內，僅允許旋轉、不得搬動 position', () => {
     const body = read('src/components/islands/shirakawa/npcs/ShirakawaNpcBody.tsx');
-    assert.match(body, /SHIRAKAWA_NPC_NECK\.adult\.pivotY/);
-    assert.match(body, /SHIRAKAWA_NPC_NECK\.chibi\.pivotY/);
-    assert.match(body, /SHIRAKAWA_NPC_NECK\.adult\.headOffsetY/);
-    assert.match(body, /shirakawaNpcNeckConnector/);
-    assert.match(body, /<NpcNeckJoint/);
-    assert.equal(/HEAD_CENTER_Y/.test(body), false, '頭部樞紐仍寫死頭心高度');
+    const actor = read('src/components/islands/shirakawa/npcs/ShirakawaNpcActor.tsx');
+    const head = read('src/components/world/character/ChibiNpcHead.tsx');
+    // 身體群組內先畫軀幹、再掛頭部樞紐：頭是身體的子節點，鞠躬／後退一定連動。
+    assert.match(body, /<group ref=\{bodyRef\} name="shirakawa-npc-body">[\s\S]*<ChibiNpcHead[\s\S]*<\/group>/);
+    assert.match(body, /headRef=\{headRef\}/);
+    assert.match(head, /position=\{\[0, CHIBI_NPC_RIG\.neckPivotY, 0\]\}/);
+    assert.match(head, /chibiNpcNeckConnector/);
+    assert.match(actor, /head\.current\.rotation\.x = pose\.headNodX/);
+    assert.match(actor, /head\.current\.rotation\.z = pose\.headTiltZ/);
+    assert.equal(/head\.current\.position/.test(actor), false, '點頭／歪頭不得改動頭部 position');
   });
 });

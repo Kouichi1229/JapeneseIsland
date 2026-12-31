@@ -6,37 +6,17 @@
  * 本檔不得引入 React、瀏覽器 API 或 Three.js。
  */
 import type { ShirakawaZoneId } from './zones';
+import { SHIRAKAWA_NPC_LOOKS, type ShirakawaNpcLook } from './npcLooks';
+
+export type { ShirakawaNpcHat, ShirakawaNpcLook } from './npcLooks';
 
 /** 身體微動作：待機呼吸、鞠躬、點頭、驚訝後退、歪頭困惑。 */
 export type ShirakawaNpcAction = 'idle' | 'bow' | 'nod' | 'stepBack' | 'tiltHead';
 
-export type ShirakawaNpcSilhouette = 'adult' | 'elder' | 'chibi';
-export type ShirakawaNpcHat = 'cap' | 'knit' | 'beanie' | 'none';
+/** 全部 7 位 NPC 都改用玩家同款的動森 Q 版三頭身骨架。 */
+export type ShirakawaNpcSilhouette = 'chibi';
 export type ShirakawaNpcSpace = 'zone' | 'interior';
 export type ShirakawaNpcProp = 'baton' | 'cane' | 'tray' | 'folded' | 'camera' | 'ema' | 'cups';
-
-export interface ShirakawaNpcLook {
-  /** 大衣／和服主色。 */
-  coat: string;
-  /** 領口、鈕扣與鑲邊。 */
-  trim: string;
-  trousers: string;
-  boots: string;
-  skin: string;
-  hair: string;
-  hat: ShirakawaNpcHat;
-  hatColor: string;
-  /** 圍巾顏色；沒有圍巾就不填。 */
-  scarf?: string;
-  /** 白色割烹著（日式包袖圍裙）。 */
-  apron?: string;
-  /** 緋紅色行燈袴。 */
-  hakama?: string;
-  /** 祭典法被上的白色花紋。 */
-  happiPattern?: string;
-  /** 及腰長髮與低馬尾。 */
-  longHair?: boolean;
-}
 
 export interface ShirakawaNpc {
   id: string;
@@ -47,7 +27,7 @@ export interface ShirakawaNpc {
   /** 分區 B 村長進階挑戰的攤主。 */
   challenge?: boolean;
   silhouette: ShirakawaNpcSilhouette;
-  /** 身高（公尺）：成人 1.65、老爺爺與村長微駝背 1.58。 */
+  /** 身高（公尺）：所有角色都是三頭身，只差整體縮放。 */
   height: number;
   x: number;
   z: number;
@@ -79,7 +59,7 @@ export const SHIRAKAWA_NPCS: readonly ShirakawaNpc[] = [
     zoneId: 'bus_observatory',
     space: 'zone',
     station: 1,
-    silhouette: 'adult',
+    silhouette: 'chibi',
     height: 1.65,
     x: -2.35,
     z: 4.2,
@@ -96,23 +76,14 @@ export const SHIRAKAWA_NPCS: readonly ShirakawaNpc[] = [
     greetingEn: 'Welcome to the bus terminal. Tickets are right here.',
     motion: 'bow',
     prop: 'baton',
-    look: {
-      coat: '#1B2B44',
-      trim: '#D9B45A',
-      trousers: '#16233A',
-      boots: '#191A1F',
-      skin: '#F6D9C0',
-      hair: '#2C2A28',
-      hat: 'cap',
-      hatColor: '#16233A',
-    },
+    look: SHIRAKAWA_NPC_LOOKS['a-bus-attendant'],
   },
   {
     id: 'a-observatory-elder',
     zoneId: 'bus_observatory',
     space: 'zone',
     station: 2,
-    silhouette: 'elder',
+    silhouette: 'chibi',
     height: 1.58,
     x: 1.5,
     z: -17,
@@ -129,24 +100,14 @@ export const SHIRAKAWA_NPCS: readonly ShirakawaNpc[] = [
     greetingEn: 'This view is at its best on a snowy day.',
     motion: 'nod',
     prop: 'cane',
-    look: {
-      coat: '#594232',
-      trim: '#7A5A40',
-      trousers: '#3E3229',
-      boots: '#2B2118',
-      skin: '#EFD3B8',
-      hair: '#DCD8D0',
-      hat: 'knit',
-      hatColor: '#8E4A3E',
-      scarf: '#7B2A2E',
-    },
+    look: SHIRAKAWA_NPC_LOOKS['a-observatory-elder'],
   },
   {
     id: 'b-wada-hostess',
     zoneId: 'wada_village',
     space: 'interior',
     station: 3,
-    silhouette: 'adult',
+    silhouette: 'chibi',
     height: 1.65,
     x: 1.75,
     z: -0.2,
@@ -164,17 +125,7 @@ export const SHIRAKAWA_NPCS: readonly ShirakawaNpc[] = [
     greetingEn: 'Please warm yourself by the irori fire.',
     motion: 'bow',
     prop: 'tray',
-    look: {
-      coat: '#28384D',
-      trim: '#8C2F2F',
-      trousers: '#28384D',
-      boots: '#2A2422',
-      skin: '#F8DFC8',
-      hair: '#241F1D',
-      hat: 'none',
-      hatColor: '#241F1D',
-      apron: '#F4F1E8',
-    },
+    look: SHIRAKAWA_NPC_LOOKS['b-wada-hostess'],
   },
   {
     id: 'b-village-chief',
@@ -182,7 +133,7 @@ export const SHIRAKAWA_NPCS: readonly ShirakawaNpc[] = [
     space: 'zone',
     station: null,
     challenge: true,
-    silhouette: 'elder',
+    silhouette: 'chibi',
     height: 1.58,
     x: -6.5,
     z: -11.9,
@@ -199,17 +150,7 @@ export const SHIRAKAWA_NPCS: readonly ShirakawaNpc[] = [
     greetingEn: 'Good to see you. Care to take the hypothetical-master challenge?',
     motion: 'bow',
     prop: 'folded',
-    look: {
-      coat: '#1E3554',
-      trim: '#E8E4D8',
-      trousers: '#2B3242',
-      boots: '#23252A',
-      skin: '#EBD0B4',
-      hair: '#E6E3DC',
-      hat: 'none',
-      hatColor: '#E6E3DC',
-      happiPattern: '#E8E4D8',
-    },
+    look: SHIRAKAWA_NPC_LOOKS['b-village-chief'],
     hostPropId: 'b-pavilion',
   },
   {
@@ -217,7 +158,7 @@ export const SHIRAKAWA_NPCS: readonly ShirakawaNpc[] = [
     zoneId: 'shrine_three_houses',
     space: 'zone',
     station: 4,
-    silhouette: 'adult',
+    silhouette: 'chibi',
     height: 1.65,
     x: 7,
     z: 8.6,
@@ -234,23 +175,14 @@ export const SHIRAKAWA_NPCS: readonly ShirakawaNpc[] = [
     greetingEn: 'Right, look this way. The snow looks perfect.',
     motion: 'nod',
     prop: 'camera',
-    look: {
-      coat: '#4A543B',
-      trim: '#6B7355',
-      trousers: '#333A2E',
-      boots: '#2A2A2A',
-      skin: '#F0D2B4',
-      hair: '#3A3028',
-      hat: 'beanie',
-      hatColor: '#3B4235',
-    },
+    look: SHIRAKAWA_NPC_LOOKS['c-photographer'],
   },
   {
     id: 'c-shrine-miko',
     zoneId: 'shrine_three_houses',
     space: 'zone',
     station: 5,
-    silhouette: 'adult',
+    silhouette: 'chibi',
     height: 1.65,
     x: -8.4,
     z: 6.2,
@@ -267,18 +199,7 @@ export const SHIRAKAWA_NPCS: readonly ShirakawaNpc[] = [
     greetingEn: 'Write your wish on an ema and hang it here.',
     motion: 'bow',
     prop: 'ema',
-    look: {
-      coat: '#F4F2ED',
-      trim: '#D8C7B0',
-      trousers: '#A82828',
-      boots: '#2A2422',
-      skin: '#FAE2CE',
-      hair: '#1E1A18',
-      hat: 'none',
-      hatColor: '#1E1A18',
-      hakama: '#A82828',
-      longHair: true,
-    },
+    look: SHIRAKAWA_NPC_LOOKS['c-shrine-miko'],
   },
   {
     id: 'd-bridge-friend',
@@ -302,17 +223,7 @@ export const SHIRAKAWA_NPCS: readonly ShirakawaNpc[] = [
     greetingEn: 'I brought two warm drinks. Let us share them.',
     motion: 'tiltHead',
     prop: 'cups',
-    look: {
-      coat: '#C85A32',
-      trim: '#E8DCC4',
-      trousers: '#2F2A26',
-      boots: '#4A3525',
-      skin: '#FBE3D2',
-      hair: '#5C3A28',
-      hat: 'knit',
-      hatColor: '#F4F1E8',
-      scarf: '#E8DCC4',
-    },
+    look: SHIRAKAWA_NPC_LOOKS['d-bridge-friend'],
     hostPropId: 'd-bridge',
   },
 ];

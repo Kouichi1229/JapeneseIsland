@@ -32,11 +32,12 @@ function drawFaceOnCanvas(
   ctx: CanvasRenderingContext2D,
   size: number,
   eyeIndex: number,
-  mouthStyle: ChibiMouthStyle
+  mouthStyle: ChibiMouthStyle,
+  blush = true
 ) {
   ctx.clearRect(0, 0, size, size);
 
-  // 1. 柔和粉橘漸層腮紅
+  // 1. 柔和粉橘漸層腮紅（中性少年 NPC 可關閉，玩家預設保留）
   const drawBlush = (cx: number, cy: number) => {
     const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, size * 0.085);
     grad.addColorStop(0, 'rgba(255, 128, 128, 0.5)');
@@ -46,8 +47,10 @@ function drawFaceOnCanvas(
     ctx.arc(cx, cy, size * 0.085, 0, Math.PI * 2);
     ctx.fill();
   };
-  drawBlush(size * 0.19, size * 0.64);
-  drawBlush(size * 0.81, size * 0.64);
+  if (blush) {
+    drawBlush(size * 0.19, size * 0.64);
+    drawBlush(size * 0.81, size * 0.64);
+  }
 
   // 2. 動森同款「大眼距、無眼白、超大水汪汪萌眼」（4 款不同神韻）
   const drawSingleEye = (isRight: boolean) => {
@@ -211,9 +214,10 @@ function drawFaceOnCanvas(
 export function getChibiFaceTexture(
   eyeIndex = 0,
   mouthStyle: ChibiMouthStyle = 'smile',
-  _eyesSheetUrl?: string
+  _eyesSheetUrl?: string,
+  blush = true
 ): THREE.CanvasTexture {
-  const key = `v7_ac_eyes_${eyeIndex}_${mouthStyle}`;
+  const key = `v7_ac_eyes_${eyeIndex}_${mouthStyle}_${blush ? 'blush' : 'plain'}`;
   const cached = faceTextureCache.get(key);
   if (cached) return cached;
 
@@ -223,7 +227,7 @@ export function getChibiFaceTexture(
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
 
-  drawFaceOnCanvas(ctx, size, eyeIndex, mouthStyle);
+  drawFaceOnCanvas(ctx, size, eyeIndex, mouthStyle, blush);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;

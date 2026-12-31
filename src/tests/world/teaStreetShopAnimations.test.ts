@@ -5,7 +5,9 @@ import { describe, it } from 'node:test';
 import {
   TEA_STREET_SHOP_ANIMATION,
   TEA_STREET_SHOP_PREVIEW,
+  bowAngle,
   idleHeadYaw,
+  lookDownAngle,
   lookAtYaw,
   nodAngle,
   shakeAngle,
@@ -51,6 +53,31 @@ describe('金澤茶街・店家互動動畫', () => {
       if (value < -0.01) left += 1;
     }
     assert.ok(left > 5 && right > 5, '搖頭沒有來回擺動');
+  });
+
+  it('鞠躬與低頭看腳都從 0 開始、時間到歸零，幅度不會超過設定值', () => {
+    const {
+      bowSeconds, bowAmplitude,
+      lookDownInterval, lookDownSeconds, lookDownAmplitude,
+    } = TEA_STREET_SHOP_ANIMATION;
+    assert.equal(bowAngle(0), 0);
+    assert.equal(bowAngle(bowSeconds), 0);
+    let bowPeak = 0;
+    for (let t = 0.02; t < bowSeconds; t += 0.02) {
+      const value = bowAngle(t);
+      assert.ok(value >= 0 && value <= bowAmplitude + 1e-9, '鞠躬只往前傾，幅度不得超標');
+      bowPeak = Math.max(bowPeak, value);
+    }
+    assert.ok(bowPeak > bowAmplitude * 0.9, '鞠躬幅度太小看不出來');
+
+    assert.equal(lookDownAngle(0), 0);
+    assert.equal(lookDownAngle(lookDownSeconds + 0.4), 0, '低頭看腳結束就抬回來');
+    const firstLook = lookDownAngle(lookDownSeconds / 2);
+    assert.ok(firstLook > 0 && firstLook <= lookDownAmplitude + 1e-9);
+    assert.ok(
+      Math.abs(lookDownAngle(lookDownInterval + lookDownSeconds / 2) - firstLook) < 1e-9,
+      '低頭看腳必須是固定間隔的待機循環',
+    );
   });
 
   it('待機擺頭與看玩家都不會把頭轉到反方向', () => {

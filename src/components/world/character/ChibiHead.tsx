@@ -18,12 +18,18 @@ export function ChibiHead({
   appearance,
   hairColor,
   mouthOverride,
+  skinHex,
+  blush = true,
 }: {
   appearance: CharacterAppearance;
   hairColor: string;
   mouthOverride?: 'smile' | 'cat' | 'open' | 'cool';
+  /** 覆寫頭殼膚色（NPC 造型用）；不填就照外觀色票。 */
+  skinHex?: string;
+  /** 關閉臉頰腮紅（中性少年 NPC）；玩家預設保留。 */
+  blush?: boolean;
 }) {
-  const skin = SKIN_TONE_HEX[appearance.skinTone] ?? SKIN_TONE_HEX.porcelain;
+  const skin = skinHex ?? SKIN_TONE_HEX[appearance.skinTone] ?? SKIN_TONE_HEX.porcelain;
   const eyeIndex = eyeIndexForStyle(appearance.eyeStyle);
   const mouthStyle = mouthOverride ?? chibiMouthStyleFor(appearance.mouthStyle);
 
@@ -38,9 +44,9 @@ export function ChibiHead({
   // 換眼型／嘴型只替換貼圖，不重建頭型與五官幾何。
   useLayoutEffect(() => {
     const material = face.material as THREE.MeshBasicMaterial;
-    material.map = getChibiFaceTexture(eyeIndex, mouthStyle);
+    material.map = getChibiFaceTexture(eyeIndex, mouthStyle, undefined, blush);
     material.needsUpdate = true;
-  }, [eyeIndex, face, mouthStyle]);
+  }, [eyeIndex, face, mouthStyle, blush]);
 
   useEffect(() => () => disposeChibiObject(head), [head]);
   useEffect(() => () => disposeChibiObject(face), [face]);

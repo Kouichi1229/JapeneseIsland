@@ -7,6 +7,7 @@
  * 3D 元件只讀取這些數字，不得另寫尺寸；本檔不碰 React、Three.js 或瀏覽器 API。
  */
 import { MACHIYA_ROW, TEA_STREET_STATIONS, type TeaStreetStationId } from './teaStreetLayout';
+import type { CharacterEyeStyle, CharacterHairstyle, CharacterMouthStyle } from '../../../types';
 
 /** 只有前四間町家有室內店面；佈告欄在戶外。 */
 export type ShopInteriorId = Exclude<TeaStreetStationId, 'board'>;
@@ -49,6 +50,9 @@ export const SHOP_CAMERA = {
   lookAtOffsetZ: -0.95,
 } as const;
 
+/** 店員手持道具：和菓子托盤、抹茶碗、帳簿、禮盒。 */
+export type ShopNpcProp = 'tray' | 'matcha-bowl' | 'ledger' | 'gift-box';
+
 export interface ShopNpcOutfit {
   /** 和服主色。 */
   garment: string;
@@ -58,6 +62,20 @@ export interface ShopNpcOutfit {
   collar: string;
   /** 袴擺／褲子。 */
   lower: string;
+  /** 木屐／足袋。 */
+  boots?: string;
+  /** 白色割烹著圍裙。 */
+  apron?: string;
+  /** 和菓子店頭巾。 */
+  headscarf?: string;
+  /** 黑羽織。 */
+  haori?: string;
+  /** Q 版髮型、眼型與嘴型。 */
+  hairStyle: CharacterHairstyle;
+  eyeStyle: CharacterEyeStyle;
+  mouthStyle: CharacterMouthStyle;
+  /** 胸前捧著的道具，維持各店辨識度。 */
+  prop: ShopNpcProp;
   hair: string;
   skin: string;
 }
