@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { ShirakawaRoad } from '../../../data/shirakawa/worldProps';
+import { SHIRAKAWA_WOOD_SIGN, shirakawaSignMetrics, shirakawaSignPostOffset } from '../../../features/shirakawa/engine/shirakawaSignLayout';
 import { SHIRAKAWA_MATS as M } from './shirakawaPalette';
 
 /** 雪松／杉樹：深綠三層樹冠、樹幹與厚厚雪帽。 */
@@ -108,7 +109,7 @@ function useSignTexture(label: string, background: string, foreground: string): 
   return texture;
 }
 
-/** 站牌與木牌：立柱貼地、牌面垂直，不懸空也不斜插。 */
+/** 站牌與木牌：立柱頂端止於牌框下緣（不貫穿牌面），牌面垂直、不懸空也不斜插。 */
 export function WoodSign({
   position,
   rotation = 0,
@@ -127,21 +128,23 @@ export function WoodSign({
   foreground?: string;
 }) {
   const texture = useSignTexture(label, background, foreground);
+  const metrics = shirakawaSignMetrics(height);
+  const postX = shirakawaSignPostOffset(width);
   return <group position={position} rotation={[0, rotation, 0]}>
-    {[-width / 2 + 0.18, width / 2 - 0.18].map((x) => (
-      <mesh key={`sign-post-${x}`} position={[x, height / 2 - 0.12, 0]} material={M.woodDark} castShadow>
-        <boxGeometry args={[0.1, height - 0.2, 0.1]} />
+    {[-postX, postX].map((x) => (
+      <mesh key={`sign-post-${x}`} position={[x, metrics.postCenterY, 0]} material={M.woodDark} castShadow>
+        <boxGeometry args={[SHIRAKAWA_WOOD_SIGN.postThickness, metrics.postHeight, SHIRAKAWA_WOOD_SIGN.postThickness]} />
       </mesh>
     ))}
-    <mesh position={[0, height - 0.42, 0]} material={M.wood} castShadow>
-      <boxGeometry args={[width + 0.12, 0.78, 0.08]} />
+    <mesh position={[0, metrics.boardCenterY, 0]} material={M.wood} castShadow>
+      <boxGeometry args={[width + SHIRAKAWA_WOOD_SIGN.boardPadding, SHIRAKAWA_WOOD_SIGN.boardHeight, 0.08]} />
     </mesh>
-    <mesh position={[0, height - 0.42, 0.05]}>
-      <planeGeometry args={[width, 0.68]} />
+    <mesh position={[0, metrics.boardCenterY, 0.05]}>
+      <planeGeometry args={[width, SHIRAKAWA_WOOD_SIGN.textureHeight]} />
       <meshStandardMaterial map={texture} roughness={0.85} />
     </mesh>
-    <mesh position={[0, height + 0.02, 0]} material={M.snow} castShadow>
-      <boxGeometry args={[width + 0.16, 0.07, 0.14]} />
+    <mesh position={[0, metrics.snowY, 0]} material={M.snow} castShadow>
+      <boxGeometry args={[width + 0.16, SHIRAKAWA_WOOD_SIGN.snowHeight, 0.14]} />
     </mesh>
   </group>;
 }

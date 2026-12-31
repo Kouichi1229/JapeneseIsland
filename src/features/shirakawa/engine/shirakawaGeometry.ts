@@ -94,3 +94,51 @@ export function roadCorridor(road: ShirakawaRoad): Rect2D {
 export function propRect(prop: { x: number; z: number; width: number; depth: number; rotation?: number }): Rect2D {
   return { x: prop.x, z: prop.z, width: prop.width, depth: prop.depth, rotation: prop.rotation ?? 0 };
 }
+
+/**
+ * 把半徑 `radius` 的圓推出旋轉矩形（沿穿透最淺的一軸推開）。
+ * 圓完全落在矩形外時回傳 `null`，呼叫端可據此判斷有沒有撞到東西。
+ */
+export function pushCircleOutOfRect(
+  x: number,
+  z: number,
+  rect: Rect2D,
+  radius: number,
+): { x: number; z: number } | null {
+  const { ux, uz } = rectAxes(rect);
+  const dx = x - rect.x;
+  const dz = z - rect.z;
+  const localX = dx * ux[0] + dz * ux[1];
+  const localZ = dx * uz[0] + dz * uz[1];
+  const halfW = rect.width / 2 + radius;
+  const halfD = rect.depth / 2 + radius;
+  const overlapX = halfW - Math.abs(localX);
+  const overlapZ = halfD - Math.abs(localZ);
+  if (overlapX <= 0 || overlapZ <= 0) return null;
+  let nextX = localX;
+  let nextZ = localZ;
+  if (overlapX < overlapZ) {
+    nextX = (localX < 0 ? -1 : 1) * halfW;
+  } else {
+    nextZ = (localZ < 0 ? -1 : 1) * halfD;
+  }
+  return {
+    x: rect.x + nextX * ux[0] + nextZ * uz[0],
+    z: rect.z + nextX * ux[1] + nextZ * uz[1],
+  };
+}
+
+/** 把圓夾回矩形內側（保留 `radius` 的牆面淨距）。 */
+export function clampCircleInRect(
+  x: number,
+  z: number,
+  rect: Rect2D,
+  radius: number,
+): { x: number; z: number } {
+  const limitX = Math.max(0, rect.width / 2 - radius);
+  const limitZ = Math.max(0, rect.depth / 2 - radius);
+  return {
+    x: Math.min(limitX, Math.max(-limitX, x)),
+    z: Math.min(limitZ, Math.max(-limitZ, z)),
+  };
+}

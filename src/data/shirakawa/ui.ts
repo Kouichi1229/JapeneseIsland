@@ -45,6 +45,8 @@ export interface ShirakawaCopy {
   binocularToast: string;
   interactionHint: string;
   npcHint: string;
+  joystickLabel: string;
+  climbToast: string;
   npcStationProgress: string;
   npcTargetBadge: string;
   npcDialogEyebrow: string;
@@ -97,15 +99,17 @@ export const SHIRAKAWA_COPY: { zh: ShirakawaCopy; en: ShirakawaCopy } = {
     interiorHint: '下沉式方形圍爐裏燃著橘紅炭火，鐵鍋掛在自在鉤上，榻榻米坐墊圍成一圈。',
     illuminationOn: '全村點燈',
     illuminationOff: '關閉點燈',
-    illuminationHint: '模擬點燈預覽：兩岸合掌屋的暖金窗光會由近到遠依序亮起。',
+    illuminationHint: '雪夜點燈：兩岸合掌屋的暖金窗光會由近到遠依序亮起。',
     observatoryUp: '走上城跡展望台',
     observatoryDown: '回到巴士站',
     photoToast: '按下快門：三小屋與雪田的經典構圖已收進相簿。',
     emaToast: '在繪馬牆掛上一枚五角木繪馬，寫下今年想實現的心願。',
     pavilionToast: '木造小亭空著，據說村長之後會在這裡擺挑戰攤位。',
     binocularToast: '投入硬幣，望遠鏡裡的山谷聚落與莊川一覽無遺。',
-    interactionHint: '點擊發光提示即可互動',
-    npcHint: '點擊 NPC 或金色箭頭即可寒暄',
+    interactionHint: '點擊雪地或發光提示走過去，WASD／方向鍵也能移動',
+    npcHint: '走到 NPC 面前或點擊對方／金色箭頭即可寒暄',
+    joystickLabel: '虛擬搖桿：拖曳移動角色',
+    climbToast: '沿木棧雪階走上城跡展望台，整座合掌聚落與莊川就在腳下。',
     npcStationProgress: '主線 {current} / {total}',
     npcTargetBadge: '目前目標',
     npcDialogEyebrow: '寒暄問候',
@@ -173,15 +177,17 @@ export const SHIRAKAWA_COPY: { zh: ShirakawaCopy; en: ShirakawaCopy } = {
     interiorHint: 'A sunken square irori glows with orange coals, an iron pot hangs from the adjustable hook, and tatami cushions ring the hearth.',
     illuminationOn: 'Illuminate the village',
     illuminationOff: 'Turn off illumination',
-    illuminationHint: 'Illumination preview: warm golden windows light up house by house, from nearest to farthest.',
+    illuminationHint: 'Winter illumination: warm golden windows light up house by house, from nearest to farthest.',
     observatoryUp: 'Climb to the observatory',
     observatoryDown: 'Back to the bus stop',
     photoToast: 'Click! The classic three houses and snow field are saved to your album.',
     emaToast: 'You hang a pentagon ema plaque on the wall and write down a wish for the year.',
     pavilionToast: 'The timber pavilion stands empty; the village chief will set up a challenge stall here soon.',
     binocularToast: 'You drop in a coin and the whole valley village and the Shokawa river fill the lenses.',
-    interactionHint: 'Tap a glowing marker to interact',
-    npcHint: 'Tap an NPC or the golden arrow to say hello',
+    interactionHint: 'Tap the snow or a glowing marker to walk over, or use WASD / arrow keys',
+    npcHint: 'Walk up to a villager, or tap them or the golden arrow, to say hello',
+    joystickLabel: 'Virtual joystick: drag to move',
+    climbToast: 'You climb the snow-covered timber steps; the whole gassho village and the Shokawa lie below.',
     npcStationProgress: 'Main route {current} / {total}',
     npcTargetBadge: 'Current stop',
     npcDialogEyebrow: 'A winter greeting',

@@ -1,46 +1,113 @@
 'use client';
 
+import { useCallback, useEffect, useRef } from 'react';
+import * as THREE from 'three';
+import type { CharacterAppearance } from '../../../types';
 import type { ShirakawaInteraction } from '../../../data/shirakawa/interactions';
 import type { ShirakawaNpc } from '../../../data/shirakawa/npcs';
-import type { ShirakawaZoneId } from '../../../data/shirakawa/zones';
-import { shirakawaZoneCamera, type ShirakawaCameraView } from '../../../features/shirakawa/engine/shirakawaSceneMaps';
+import { SHIRAKAWA_OBSERVATORY, type ShirakawaZoneId } from '../../../data/shirakawa/zones';
+import { shirakawaZoneCamera } from '../../../features/shirakawa/engine/shirakawaSceneMaps';
+import { SHIRAKAWA_ROOM } from '../../../features/shirakawa/engine/shirakawaInterior';
+import {
+  shirakawaInteriorResolve,
+  shirakawaInteriorSpawn,
+  shirakawaInteriorTalkStand,
+} from '../../../features/shirakawa/engine/shirakawaInteriorWalk';
+import {
+  shirakawaResolveWalkPosition,
+  shirakawaTalkStandPoint,
+  shirakawaWalkHeight,
+  shirakawaWalkSpawn,
+} from '../../../features/shirakawa/engine/shirakawaWalkSurface';
 import IslandCanvas from '../../world/shared/IslandCanvas';
-import ShirakawaCameraRig from './ShirakawaCameraRig';
 import ShirakawaHotspots from './ShirakawaHotspots';
 import ShirakawaInterior from './ShirakawaInterior';
 import ShirakawaNpcField from './ShirakawaNpcField';
+import ShirakawaPlayer from './ShirakawaPlayer';
+import ShirakawaWalkRig, { type ShirakawaWalkTarget } from './ShirakawaWalkRig';
 import BusObservatoryZone from './zones/BusObservatoryZone';
 import DeaiBridgeZone from './zones/DeaiBridgeZone';
 import ShrineThreeHousesZone from './zones/ShrineThreeHousesZone';
 import WadaVillageZone from './zones/WadaVillageZone';
 
-/** 白川鄉雪夜 3D 舞台：深藍夜空、柔和飄雪、暖黃窗光，一次只組裝一個分區。 */
+/** 城跡展望台的落腳點：點 HUD「走上城跡展望台」時玩家會沿雪階走上去。 */
+const OBSERVATORY_WALK_TARGET = { x: SHIRAKAWA_OBSERVATORY.x, z: SHIRAKAWA_OBSERVATORY.z };
+
+/**
+ * 白川鄉雪夜 3D 舞台：深藍夜空、柔和飄雪、暖黃窗光。
+ *
+ * 一次只組裝一個分區，玩家 Q 版主角站在雪道上，鏡頭是過肩第三人稱跟隨視角；
+ * 點雪地、點 NPC 或點互動熱點都會先走過去，到了才觸發互動。
+ */
 export default function ShirakawaScene({
   zoneId,
-  view,
   interior,
   illuminated,
   illuminationElapsed,
   paused = false,
+  frozen = false,
+  mobile = false,
+  appearance,
+  virtualMoveRef,
   targetNpcId,
+  climbToken = 0,
   onSelectBus,
   onInteract,
   onTalkNpc,
   onExitInterior,
 }: {
   zoneId: ShirakawaZoneId;
-  view: ShirakawaCameraView;
   interior: boolean;
   illuminated: boolean;
   illuminationElapsed: number;
   paused?: boolean;
+  frozen?: boolean;
+  mobile?: boolean;
+  appearance: CharacterAppearance;
+  virtualMoveRef?: { current: { x: number; y: number } };
   targetNpcId: string | null;
+  /** 遞增即讓玩家沿木棧雪階走上城跡展望台。 */
+  climbToken?: number;
   onSelectBus: () => void;
   onInteract: (interaction: ShirakawaInteraction) => void;
   onTalkNpc: (npc: ShirakawaNpc) => void;
   onExitInterior: () => void;
 }) {
-  const preset = shirakawaZoneCamera(zoneId, view);
+  const preset = shirakawaZoneCamera(zoneId);
+  const actor = useRef(new THREE.Vector3());
+  const moving = useRef(false);
+  const direction = useRef(Math.PI);
+  const walkTarget = useRef<ShirakawaWalkTarget | null>(null);
+
+  const walkTo = useCallback((x: number, z: number, onArrive?: () => void) => {
+    const point = interior ? shirakawaInteriorResolve(x, z) : shirakawaResolveWalkPosition(zoneId, x, z);
+    walkTarget.current = { x: point.x, z: point.z, onArrive };
+  }, [interior, zoneId]);
+
+  /** 點 NPC：先走到對方面前 1m 的雪地，到了才開寒暄框。 */
+  const approachNpc = useCallback((npc: ShirakawaNpc) => {
+    const stand = interior ? shirakawaInteriorTalkStand(npc) : shirakawaTalkStandPoint(npc);
+    walkTo(stand.x, stand.z, () => onTalkNpc(npc));
+  }, [interior, onTalkNpc, walkTo]);
+
+  /** 點互動熱點：先走到站牌／大門／點燈開關前，再觸發互動。 */
+  const approachHotspot = useCallback((interaction: ShirakawaInteraction) => {
+    walkTo(interaction.x, interaction.z, () => onInteract(interaction));
+  }, [onInteract, walkTo]);
+
+  useEffect(() => {
+    if (!climbToken) return;
+    walkTo(OBSERVATORY_WALK_TARGET.x, OBSERVATORY_WALK_TARGET.z);
+  }, [climbToken, walkTo]);
+
+  // 首幀就先讓角色站在出生點，相機交棒前不會看到角色從原點飄出。
+  useEffect(() => {
+    const spawn = interior ? shirakawaInteriorSpawn() : shirakawaWalkSpawn(zoneId);
+    actor.current.set(spawn.x, interior ? 0 : shirakawaWalkHeight(zoneId, spawn.x, spawn.z), spawn.z);
+  }, [interior, zoneId]);
+
+  const walk = { actor, moving, direction, walkTarget };
+
   return <IslandCanvas
     profile="standard"
     paused={paused}
@@ -56,8 +123,8 @@ export default function ShirakawaScene({
       position={[14, 30, 18]}
       intensity={1.15}
       color="#cfe0ff"
-      shadow-mapSize-width={1024}
-      shadow-mapSize-height={1024}
+      shadow-mapSize-width={mobile ? 768 : 1024}
+      shadow-mapSize-height={mobile ? 768 : 1024}
       shadow-camera-left={-32}
       shadow-camera-right={32}
       shadow-camera-top={32}
@@ -71,7 +138,7 @@ export default function ShirakawaScene({
       <meshStandardMaterial color="#f4f7ff" emissive="#dbe7ff" emissiveIntensity={1.1} roughness={0.6} />
     </mesh>
 
-    {interior ? <ShirakawaInterior onTalkNpc={onTalkNpc} onExitInterior={onExitInterior} /> : <group key={zoneId}>
+    {interior ? <ShirakawaInterior onTalkNpc={approachNpc} onExitInterior={onExitInterior} /> : <group key={zoneId}>
       {zoneId === 'bus_observatory' && <BusObservatoryZone onSelectBus={onSelectBus} />}
       {zoneId === 'wada_village' && <WadaVillageZone onSelectBus={onSelectBus} />}
       {zoneId === 'shrine_three_houses' && <ShrineThreeHousesZone onSelectBus={onSelectBus} />}
@@ -80,9 +147,31 @@ export default function ShirakawaScene({
         illuminationElapsed={illuminationElapsed}
         onSelectBus={onSelectBus}
       />}
-      <ShirakawaNpcField zoneId={zoneId} targetNpcId={targetNpcId} onTalk={onTalkNpc} />
-      <ShirakawaHotspots zoneId={zoneId} onSelect={onInteract} />
-      <ShirakawaCameraRig preset={preset} />
+      <ShirakawaNpcField zoneId={zoneId} targetNpcId={targetNpcId} onTalk={approachNpc} />
+      <ShirakawaHotspots zoneId={zoneId} onSelect={approachHotspot} />
     </group>}
+
+    {/* 雪地／榻榻米點擊層：點哪裡就走過去 */}
+    <mesh
+      position={interior ? [0, 0.012, 0] : [0, 0.03, 0]}
+      rotation={[-Math.PI / 2, 0, 0]}
+      onClick={(event) => { event.stopPropagation(); walkTo(event.point.x, event.point.z); }}
+      onPointerOver={() => { document.body.style.cursor = 'crosshair'; }}
+      onPointerOut={() => { document.body.style.cursor = 'auto'; }}
+    >
+      <planeGeometry args={interior ? [SHIRAKAWA_ROOM.width, SHIRAKAWA_ROOM.depth] : [96, 96]} />
+      <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+    </mesh>
+
+    {/* 走動裝置先掛載，角色模型才讀得到這一幀的位置 */}
+    <ShirakawaWalkRig
+      surface={interior ? 'interior' : 'zone'}
+      zoneId={zoneId}
+      fov={preset.fov}
+      frozen={frozen}
+      virtualMoveRef={virtualMoveRef}
+      walk={walk}
+    />
+    <ShirakawaPlayer actor={actor} moving={moving} direction={direction} appearance={appearance} />
   </IslandCanvas>;
 }

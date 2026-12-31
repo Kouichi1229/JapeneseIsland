@@ -20,19 +20,29 @@ import {
   shirakawaNpcStationTarget,
   shirakawaNextStationNpc,
 } from '../../../features/shirakawa/engine/shirakawaNpcPlacement';
-import type { ShirakawaCameraView } from '../../../features/shirakawa/engine/shirakawaSceneMaps';
 import { useI18n } from '../../../i18n/LocaleProvider';
+import { useProgress } from '../../../hooks/useProgress';
+import { useMobileViewport } from '../../../hooks/useMobileViewport';
+import VirtualJoystick, { type JoystickVector } from '../../ui/VirtualJoystick';
 import ShirakawaBusOverlay from './ShirakawaBusOverlay';
 import ShirakawaHud from './ShirakawaHud';
 import ShirakawaNpcDialog from './ShirakawaNpcDialog';
 import ShirakawaScene from './ShirakawaScene';
 
-/** 白川鄉・合掌村實境體驗：四大雪夜分區、接駁巴士轉場與和田家圍爐裏。 */
+/**
+ * 白川鄉・合掌村實境體驗：四大雪夜分區、接駁巴士轉場與和田家圍爐裏。
+ *
+ * 玩家以 Q 版主角親自走在雪地上（鍵盤、手機搖桿或點擊雪地），
+ * 鏡頭是過肩第三人稱跟隨視角，走到 NPC 面前就能寒暄。
+ */
 export default function ShirakawaIslandPage() {
   const { locale } = useI18n();
   const copy = getShirakawaCopy(locale);
+  const { progress } = useProgress();
+  const mobile = useMobileViewport();
+  const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const [zoneId, setZoneId] = useState<ShirakawaZoneId>(SHIRAKAWA_INITIAL_ZONE);
-  const [view, setView] = useState<ShirakawaCameraView>('default');
+  const [climbToken, setClimbToken] = useState(0);
   const [interior, setInterior] = useState(false);
   const [busOpen, setBusOpen] = useState(false);
   const [ride, setRide] = useState<ShirakawaBusRideState>(createShirakawaBusIdle);
@@ -61,7 +71,6 @@ export default function ShirakawaIslandPage() {
   useEffect(() => {
     if (ride.phase !== 'arrived' || !ride.to) return;
     setZoneId(ride.to);
-    setView('default');
     setInterior(false);
     setBusOpen(false);
     setFadeNonce((nonce) => nonce + 1);
@@ -100,7 +109,6 @@ export default function ShirakawaIslandPage() {
       setBusOpen(false);
       return;
     }
-    setView('default');
     setInterior(false);
     setBusOpen(false);
     setRide(next);
@@ -118,7 +126,7 @@ export default function ShirakawaIslandPage() {
         setBusOpen(true);
         break;
       case 'climb':
-        setView((current) => (current === 'alt' ? 'default' : 'alt'));
+        showToast(copy.climbToast);
         break;
       case 'door':
         setInterior(true);
@@ -175,12 +183,16 @@ export default function ShirakawaIslandPage() {
     <section className="shirakawa-stage" aria-label={copy.title}>
       <ShirakawaScene
         zoneId={zoneId}
-        view={view}
         interior={interior}
         illuminated={isIlluminated}
         illuminationElapsed={illuminationElapsed}
         paused={busPaused}
+        frozen={busPaused || Boolean(talkNpcId)}
+        mobile={mobile}
+        appearance={progress.appearance}
+        virtualMoveRef={virtualMoveRef}
         targetNpcId={targetNpc?.id ?? null}
+        climbToken={climbToken}
         onSelectBus={() => setBusOpen(true)}
         onInteract={handleInteract}
         onTalkNpc={talkTo}
@@ -191,13 +203,12 @@ export default function ShirakawaIslandPage() {
     <ShirakawaHud
       copy={copy}
       zoneId={zoneId}
-      view={view}
       interior={interior}
       illuminated={isIlluminated}
       station={station}
       stationTotal={SHIRAKAWA_NPC_STATION_COUNT}
       onOpenBus={() => setBusOpen(true)}
-      onToggleView={() => setView((current) => (current === 'alt' ? 'default' : 'alt'))}
+      onClimbObservatory={() => setClimbToken((token) => token + 1)}
       onToggleIllumination={() => setIsIlluminated((current) => !current)}
       onExitInterior={() => { setTalkNpcId(null); setInterior(false); }}
     />
@@ -235,6 +246,11 @@ export default function ShirakawaIslandPage() {
         <button type="button" className="shirakawa-secondary" onClick={() => setBusOpen(false)}>{copy.close}</button>
       </div>
     </div>}
+
+    {mobile && !busPaused && !talkNpc && <VirtualJoystick
+      onChange={(vector) => { virtualMoveRef.current = vector; }}
+      label={copy.joystickLabel}
+    />}
 
     <ShirakawaBusOverlay copy={copy} ride={ride} onSkip={skipRide} />
     {fadeNonce > 0 && <div key={fadeNonce} className="shirakawa-fade" aria-hidden="true" />}

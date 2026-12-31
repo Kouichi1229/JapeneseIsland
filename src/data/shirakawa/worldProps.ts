@@ -92,7 +92,7 @@ export interface ShirakawaRoad {
   buffer: number;
 }
 
-const tree = (id: string, zoneId: ShirakawaZoneId, x: number, z: number, height = 9): ShirakawaProp => ({
+const tree = (id: string, zoneId: ShirakawaZoneId, x: number, z: number, height = 8.8): ShirakawaProp => ({
   id, zoneId, kind: 'tree', x, z, width: 2.4, depth: 2.4, height,
 });
 
@@ -171,8 +171,8 @@ export const SHIRAKAWA_PROPS: readonly ShirakawaProp[] = [
   { id: 'a-mini-3', zoneId: 'bus_observatory', kind: 'miniature', x: 4.6, z: -25.4, width: 2.4, depth: 2.0, height: 2.8 },
   tree('a-cedar-1', 'bus_observatory', -13, -2),
   tree('a-cedar-2', 'bus_observatory', 13, -1),
-  tree('a-cedar-3', 'bus_observatory', -14, -10, 10),
-  tree('a-cedar-4', 'bus_observatory', 14, -11, 10),
+  tree('a-cedar-3', 'bus_observatory', -14, -10, 9.5),
+  tree('a-cedar-4', 'bus_observatory', 14, -11, 9.5),
   tree('a-cedar-5', 'bus_observatory', -12, 12),
   tree('a-cedar-6', 'bus_observatory', 12, 13),
 
@@ -184,12 +184,12 @@ export const SHIRAKAWA_PROPS: readonly ShirakawaProp[] = [
   gassho('b-house-5', 'wada_village', -6.5, 13),
   { id: 'b-pavilion', zoneId: 'wada_village', kind: 'pavilion', x: -6.5, z: -11, width: 3, depth: 2.4, height: 2.6 },
   sign('b-bus-stop-sign', 'wada_village', 3.2, 10.5, '白川郷バス停', '白川鄉巴士站', 'Shirakawa-go Bus Stop', 1.5, 2.2),
-  sign('b-village-sign', 'wada_village', 3.2, -9.5, '和田家', '和田家', 'Wada House', 1.5, 2.0),
+  sign('b-village-sign', 'wada_village', 3.2, -9.5, '和田家・合掌集落', '和田家・合掌集落', 'Wada House · Gassho Settlement', 2.0, 2.3),
   lantern('b-lantern-1', 'wada_village', -3.2, -8),
   lantern('b-lantern-2', 'wada_village', 3.2, 0),
   lantern('b-lantern-3', 'wada_village', -3.2, 8),
   tree('b-cedar-1', 'wada_village', -13, -11),
-  tree('b-cedar-2', 'wada_village', 13, -12, 10),
+  tree('b-cedar-2', 'wada_village', 13, -12, 9.5),
   tree('b-cedar-3', 'wada_village', -13, 9),
   tree('b-cedar-4', 'wada_village', 13, 12),
   tree('b-cedar-5', 'wada_village', 12.5, -1, 8),
@@ -206,12 +206,13 @@ export const SHIRAKAWA_PROPS: readonly ShirakawaProp[] = [
   lantern('c-lantern-6', 'shrine_three_houses', -10.2, 4),
   ...THREE_HOUSE_PROPS,
   sign('c-photo-sign', 'shrine_three_houses', 5.4, 7, '撮影スポット', '拍照點', 'Photo Spot', 2.2, 1.6),
-  sign('c-bus-stop-sign', 'shrine_three_houses', -3.2, -8, '白川郷バス停', '白川鄉巴士站', 'Shirakawa-go Bus Stop', 1.5, 2.2),
+  sign('c-bus-stop-sign', 'shrine_three_houses', 3.4, 10.4, '白川郷バス停', '白川鄉巴士站', 'Shirakawa-go Bus Stop', 1.5, 2.2),
+  sign('c-shrine-sign', 'shrine_three_houses', -3.2, -8, '白川八幡神社', '白川八幡神社', 'Shirakawa Hachiman Shrine', 2.0, 2.3),
   tree('c-cedar-1', 'shrine_three_houses', -15, -8),
   tree('c-cedar-2', 'shrine_three_houses', -15, 9),
   tree('c-cedar-3', 'shrine_three_houses', 2, -14),
   tree('c-cedar-4', 'shrine_three_houses', 13, 12),
-  tree('c-cedar-5', 'shrine_three_houses', 26, 2, 10),
+  tree('c-cedar-5', 'shrine_three_houses', 26, 2, 9.5),
 
   // ── 分區 D：相逢橋河岸夜景 ───────────────────────────────────────────
   { id: 'd-river', zoneId: 'deai_bridge', kind: 'river', x: 0, z: 0, width: 64, depth: 9, height: 0 },
@@ -227,8 +228,8 @@ export const SHIRAKAWA_PROPS: readonly ShirakawaProp[] = [
   sign('d-bus-stop-sign', 'deai_bridge', 4.4, 11, '白川郷バス停', '白川鄉巴士站', 'Shirakawa-go Bus Stop', 1.5, 2.2),
   tree('d-cedar-1', 'deai_bridge', -17, 11),
   tree('d-cedar-2', 'deai_bridge', 17, 12),
-  tree('d-cedar-3', 'deai_bridge', -15, -8, 10),
-  tree('d-cedar-4', 'deai_bridge', 15, -9, 10),
+  tree('d-cedar-3', 'deai_bridge', -15, -8, 9.5),
+  tree('d-cedar-4', 'deai_bridge', 15, -9, 9.5),
   tree('d-cedar-5', 'deai_bridge', -10, 1, 8),
   tree('d-cedar-6', 'deai_bridge', 10, 1, 8),
 ];

@@ -1,11 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useThree } from '@react-three/fiber';
-import type * as THREE from 'three';
 import type { ShirakawaNpc } from '../../../data/shirakawa/npcs';
 import {
-  SHIRAKAWA_INTERIOR_CAMERA,
   SHIRAKAWA_INTERIOR_SEATS,
   SHIRAKAWA_IRORI,
   SHIRAKAWA_ROOM,
@@ -19,7 +15,10 @@ const HALF_W = SHIRAKAWA_ROOM.width / 2;
 const HALF_D = SHIRAKAWA_ROOM.depth / 2;
 const HOSTESS = shirakawaNpcsForSpace('interior')[0] ?? null;
 
-/** 和田家室內圍爐裏座敷：固定安全機位、下沉式炭火與懸吊鐵鍋。 */
+/**
+ * 和田家室內圍爐裏座敷：下沉式炭火、懸吊鐵鍋、榻榻米坐墊與女將。
+ * 機位由走動裝置（`ShirakawaWalkRig`）依安全機位固定，房內只負責陳設與 NPC。
+ */
 export default function ShirakawaInterior({
   onTalkNpc,
   onExitInterior,
@@ -27,17 +26,6 @@ export default function ShirakawaInterior({
   onTalkNpc?: (npc: ShirakawaNpc) => void;
   onExitInterior?: () => void;
 }) {
-  const camera = useThree((state) => state.camera);
-
-  useEffect(() => {
-    const [x, y, z] = SHIRAKAWA_INTERIOR_CAMERA.position;
-    const [tx, ty, tz] = SHIRAKAWA_INTERIOR_CAMERA.target;
-    camera.position.set(x, y, z);
-    (camera as THREE.PerspectiveCamera).fov = SHIRAKAWA_INTERIOR_CAMERA.fov;
-    camera.updateProjectionMatrix();
-    camera.lookAt(tx, ty, tz);
-  }, [camera]);
-
   const iroriHalf = SHIRAKAWA_IRORI.size / 2;
   return <group>
     <mesh rotation={[-Math.PI / 2, 0, 0]} material={M.tatami} receiveShadow>

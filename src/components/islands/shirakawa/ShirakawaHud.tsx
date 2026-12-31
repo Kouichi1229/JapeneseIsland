@@ -3,7 +3,6 @@
 import type { ShirakawaCopy } from '../../../data/shirakawa/ui';
 import type { ShirakawaZoneId } from '../../../data/shirakawa/zones';
 import { SHIRAKAWA_ZONES } from '../../../data/shirakawa/zones';
-import type { ShirakawaCameraView } from '../../../features/shirakawa/engine/shirakawaSceneMaps';
 import { GameIcon } from '../../ui/GameIcons';
 import ShirakawaMenu from './ShirakawaMenu';
 
@@ -11,31 +10,30 @@ import ShirakawaMenu from './ShirakawaMenu';
 export default function ShirakawaHud({
   copy,
   zoneId,
-  view,
   interior,
   illuminated,
   station,
   stationTotal,
   onOpenBus,
-  onToggleView,
+  onClimbObservatory,
   onToggleIllumination,
   onExitInterior,
 }: {
   copy: ShirakawaCopy;
   zoneId: ShirakawaZoneId;
-  view: ShirakawaCameraView;
   interior: boolean;
   illuminated: boolean;
   station: number;
   stationTotal: number;
   onOpenBus: () => void;
-  onToggleView: () => void;
+  /** 只有荻町城跡展望台所在的分區才顯示「走上城跡展望台」。 */
+  onClimbObservatory: () => void;
   onToggleIllumination: () => void;
   onExitInterior: () => void;
 }) {
   const zone = SHIRAKAWA_ZONES.find((entry) => entry.id === zoneId) ?? SHIRAKAWA_ZONES[0];
   const zoneCopy = copy.zones[zoneId];
-  const hasAlt = Boolean(zone.altCamera);
+  const showsObservatory = zoneId === 'bus_observatory' && Boolean(zone.altCamera);
   const stationLabel = copy.npcStationProgress
     .replace('{current}', String(station))
     .replace('{total}', String(stationTotal));
@@ -79,8 +77,8 @@ export default function ShirakawaHud({
         <button type="button" className="shirakawa-primary" onClick={onOpenBus}>
           <GameIcon name="ticket" size={15} /> {copy.busButton}
         </button>
-        {hasAlt && <button type="button" className="shirakawa-secondary" onClick={onToggleView}>
-          <GameIcon name="hiker" size={14} /> {view === 'alt' ? copy.observatoryDown : copy.observatoryUp}
+        {showsObservatory && <button type="button" className="shirakawa-secondary" onClick={onClimbObservatory}>
+          <GameIcon name="hiker" size={14} /> {copy.observatoryUp}
         </button>}
         {zoneId === 'deai_bridge' && <button type="button" className="shirakawa-secondary" onClick={onToggleIllumination}>
           <GameIcon name="lantern" size={14} /> {illuminated ? copy.illuminationOff : copy.illuminationOn}
