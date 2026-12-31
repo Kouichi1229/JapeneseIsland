@@ -15,7 +15,7 @@ export interface ShirakawaVoiceCredit {
 
 export const SHIRAKAWA_VOICE_CREDITS: readonly ShirakawaVoiceCredit[] = [
   { roleZh: '巴士站站員', roleEn: 'Bus station attendant', voice: '水巻咲', files: '1-1／1-2' },
-  { roleZh: '展望台老爺爺・村長', roleEn: 'Observatory grandfather & village chief', voice: 'ろてじん', files: '2-1／2-2／7-1～7-10' },
+  { roleZh: '展望台老爺爺・村長', roleEn: 'Observatory grandfather & village chief', voice: 'ろてじん', files: '2-1／2-2／7-1～7-10／7-correct／7-wrong' },
   { roleZh: '和田家女將', roleEn: 'Wada House hostess', voice: 'AI声優-金苗', files: '3-1／3-2' },
   { roleZh: '攝影師大叔', roleEn: 'Photographer uncle', voice: '阿井田 茂', files: '4-1／4-2' },
   { roleZh: '神社巫女', roleEn: 'Shrine maiden', voice: '中2', files: '5-1／5-2' },

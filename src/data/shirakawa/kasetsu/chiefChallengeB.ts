@@ -35,7 +35,6 @@ export const SHIRAKAWA_CHIEF_CHALLENGES_B: ShirakawaQuestion[] = [
         reactionJa: '軽い結果には 〜ようものなら は重すぎるね。',
         reactionZh: '結果太輕，用 〜ようものなら 太重了。',
         reactionEn: 'The outcome is too mild for 〜ようものなら.',
-        reactionVoice: 'shirakawa-npc-7-wrong',
       },
       {
         id: 'shirakawa-chief-6-c',
@@ -48,10 +47,8 @@ export const SHIRAKAWA_CHIEF_CHALLENGES_B: ShirakawaQuestion[] = [
         reactionJa: 'それは雪国でも大げさすぎるよ。',
         reactionZh: '就算在雪國，這也太誇張了。',
         reactionEn: 'Even in snow country, that is a bit much.',
-        reactionVoice: 'shirakawa-npc-7-wrong',
       }
     ],
-    successVoice: 'shirakawa-npc-7-correct',
     successJa: 'そう、その重さだ。',
     successZh: '對，就是要這種嚴重的語氣。',
     successEn: 'Exactly — that is the weight it needs.',
@@ -100,7 +97,6 @@ export const SHIRAKAWA_CHIEF_CHALLENGES_B: ShirakawaQuestion[] = [
         reactionJa: '行くか行かないか、どっちなんだい。',
         reactionZh: '到底去還是不去呢？',
         reactionEn: 'So — are you going or not?',
-        reactionVoice: 'shirakawa-npc-7-wrong',
       },
       {
         id: 'shirakawa-chief-7-c',
@@ -113,10 +109,8 @@ export const SHIRAKAWA_CHIEF_CHALLENGES_B: ShirakawaQuestion[] = [
         reactionJa: '寝ていないのに夢か、それは不思議だね。',
         reactionZh: '沒睡也做夢，這可真奇妙。',
         reactionEn: 'Dreaming without sleeping — that is mysterious.',
-        reactionVoice: 'shirakawa-npc-7-wrong',
       }
     ],
-    successVoice: 'shirakawa-npc-7-correct',
     successJa: 'よし、その覚悟だ。',
     successZh: '好，就是這份覺悟。',
     successEn: 'Good — that is the resolve.',
@@ -165,7 +159,6 @@ export const SHIRAKAWA_CHIEF_CHALLENGES_B: ShirakawaQuestion[] = [
         reactionJa: 'それは逆接になっていないよ。',
         reactionZh: '這沒有構成逆接喔。',
         reactionEn: 'That is not a concessive turn at all.',
-        reactionVoice: 'shirakawa-npc-7-wrong',
       },
       {
         id: 'shirakawa-chief-8-c',
@@ -178,10 +171,8 @@ export const SHIRAKAWA_CHIEF_CHALLENGES_B: ShirakawaQuestion[] = [
         reactionJa: '猫なら当たり前すぎて、逆接にならんよ。',
         reactionZh: '貓喜歡魚太理所當然，逆接不起來啦。',
         reactionEn: 'A cat liking fish is too obvious to be a concessive.',
-        reactionVoice: 'shirakawa-npc-7-wrong',
       }
     ],
-    successVoice: 'shirakawa-npc-7-correct',
     successJa: 'うむ、その通りだ。',
     successZh: '嗯，正是如此。',
     successEn: 'Yes, precisely.',
@@ -230,7 +221,6 @@ export const SHIRAKAWA_CHIEF_CHALLENGES_B: ShirakawaQuestion[] = [
         reactionJa: '時制がずれているね。',
         reactionZh: '時態不對呢。',
         reactionEn: 'The tense does not line up.',
-        reactionVoice: 'shirakawa-npc-7-wrong',
       },
       {
         id: 'shirakawa-chief-9-c',
@@ -243,10 +233,8 @@ export const SHIRAKAWA_CHIEF_CHALLENGES_B: ShirakawaQuestion[] = [
         reactionJa: 'それは比べる相手が違うよ。',
         reactionZh: '那比較的對象不對啦。',
         reactionEn: 'Those are not the right things to compare.',
-        reactionVoice: 'shirakawa-npc-7-wrong',
       }
     ],
-    successVoice: 'shirakawa-npc-7-correct',
     successJa: '見事だ、仮定の達人だね。',
     successZh: '漂亮，你就是假設達人。',
     successEn: 'Splendid — you are a true hypothetical master.',

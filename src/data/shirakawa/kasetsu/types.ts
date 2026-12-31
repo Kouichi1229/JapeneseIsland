@@ -62,7 +62,7 @@ export interface ShirakawaQuestion {
   promptZh: string;
   promptEn: string;
   options: ShirakawaOption[];
-  /** 選對後加碼播放的整句語音（村長的答對提示音）。 */
+  /** 選對後加碼播放的整句語音（展望台老爺爺的「その通りじゃ。」）。 */
   successVoice?: string;
   /** 選對後 NPC 的回應台詞與頭頂氣泡。 */
   successJa: string;

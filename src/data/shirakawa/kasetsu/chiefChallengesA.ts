@@ -35,7 +35,6 @@ export const SHIRAKAWA_CHIEF_CHALLENGES_A: ShirakawaQuestion[] = [
         reactionJa: 'それじゃ、準備ができなくても始めることになるよ。',
         reactionZh: '那樣就變成沒準備也要開始了。',
         reactionEn: 'Then you would be starting without being ready.',
-        reactionVoice: 'shirakawa-npc-7-wrong',
       },
       {
         id: 'shirakawa-chief-1-c',
@@ -48,10 +47,8 @@ export const SHIRAKAWA_CHIEF_CHALLENGES_A: ShirakawaQuestion[] = [
         reactionJa: 'はっはっ、それは確かにそうだがね。',
         reactionZh: '哈哈，那倒是真的啦。',
         reactionEn: 'Ha, that part is certainly true.',
-        reactionVoice: 'shirakawa-npc-7-wrong',
       }
     ],
-    successVoice: 'shirakawa-npc-7-correct',
     successJa: 'その通り。準備が要るね。',
     successZh: '沒錯，得先準備好。',
     successEn: 'Right — preparation comes first.',
@@ -100,7 +97,6 @@ export const SHIRAKAWA_CHIEF_CHALLENGES_A: ShirakawaQuestion[] = [
         reactionJa: 'それはただの普通の条件だよ。',
         reactionZh: '那只是一般的條件而已。',
         reactionEn: 'That is just an ordinary condition, nothing special.',
-        reactionVoice: 'shirakawa-npc-7-wrong',
       },
       {
         id: 'shirakawa-chief-2-c',
@@ -113,10 +109,8 @@ export const SHIRAKAWA_CHIEF_CHALLENGES_A: ShirakawaQuestion[] = [
         reactionJa: 'それは祭りじゃなくて、ただの食欲だよ。',
         reactionZh: '那不是祭典，那只是食慾吧。',
         reactionEn: 'That is not a festival, that is just an appetite.',
-        reactionVoice: 'shirakawa-npc-7-wrong',
       }
     ],
-    successVoice: 'shirakawa-npc-7-correct',
     successJa: 'うむ、その心意気だ。',
     successZh: '嗯，就是這份心意。',
     successEn: 'Yes — that is the spirit.',
@@ -165,7 +159,6 @@ export const SHIRAKAWA_CHIEF_CHALLENGES_A: ShirakawaQuestion[] = [
         reactionJa: '文法は合っているが、話が通らないね。',
         reactionZh: '文法對，但語意不通呢。',
         reactionEn: 'The grammar works, but the logic does not.',
-        reactionVoice: 'shirakawa-npc-7-wrong',
       },
       {
         id: 'shirakawa-chief-3-c',
@@ -178,10 +171,8 @@ export const SHIRAKAWA_CHIEF_CHALLENGES_A: ShirakawaQuestion[] = [
         reactionJa: 'かわいいのは認めるが、挑戦の答えではないね。',
         reactionZh: '可愛我承認，但這不是挑戰的答案呢。',
         reactionEn: 'Cute, I grant you — but that is not the answer here.',
-        reactionVoice: 'shirakawa-npc-7-wrong',
       }
     ],
-    successVoice: 'shirakawa-npc-7-correct',
     successJa: 'よし、合格だ。',
     successZh: '好，合格。',
     successEn: 'Good — that passes.',
@@ -230,7 +221,6 @@ export const SHIRAKAWA_CHIEF_CHALLENGES_A: ShirakawaQuestion[] = [
         reactionJa: '行くのに行かないとは、矛盾だよ。',
         reactionZh: '說不去又說會去，矛盾了。',
         reactionEn: 'Saying you won’t go while going is a contradiction.',
-        reactionVoice: 'shirakawa-npc-7-wrong',
       },
       {
         id: 'shirakawa-chief-4-c',
@@ -243,10 +233,8 @@ export const SHIRAKAWA_CHIEF_CHALLENGES_A: ShirakawaQuestion[] = [
         reactionJa: 'それは食いしん坊の話だね。',
         reactionZh: '那是貪吃鬼的故事吧。',
         reactionEn: 'That is the tale of a glutton.',
-        reactionVoice: 'shirakawa-npc-7-wrong',
       }
     ],
-    successVoice: 'shirakawa-npc-7-correct',
     successJa: 'それでいい、その気持ちが大事だ。',
     successZh: '那就好，這份心最重要。',
     successEn: 'That will do — the spirit is what matters.',
@@ -295,7 +283,6 @@ export const SHIRAKAWA_CHIEF_CHALLENGES_A: ShirakawaQuestion[] = [
         reactionJa: '過去の話には 〜いかんで は使わないよ。',
         reactionZh: '過去的事不能用 〜いかんで 喔。',
         reactionEn: '〜いかんで does not work for something already past.',
-        reactionVoice: 'shirakawa-npc-7-wrong',
       },
       {
         id: 'shirakawa-chief-5-c',
@@ -308,10 +295,8 @@ export const SHIRAKAWA_CHIEF_CHALLENGES_A: ShirakawaQuestion[] = [
         reactionJa: 'はっはっは、それは困るぞ！',
         reactionZh: '哈哈哈，那可傷腦筋了！',
         reactionEn: 'Ha ha ha, that would be a problem!',
-        reactionVoice: 'shirakawa-npc-7-wrong',
       }
     ],
-    successVoice: 'shirakawa-npc-7-correct',
     successJa: 'うむ、それでこそだ。',
     successZh: '嗯，這樣才對。',
     successEn: 'Yes, that is the way.',
