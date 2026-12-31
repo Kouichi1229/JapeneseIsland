@@ -18,8 +18,12 @@ import {
   resolveTeaStreetPosition,
   teaStreetCameraSetup,
   teaStreetHeightAt,
+  type TeaStreetStationId,
 } from '../../../features/world/engine/teaStreetLayout';
 import type { KeigoActId } from '../../../data/keigo';
+import { getKeigoActByStation } from '../../../data/keigo';
+import { shopVisitInteriorId, type ShopVisitState } from '../../../features/world/engine/teaStreetShopVisit';
+import ShopInteriorStage from './interior/ShopInteriorStage';
 import TeaStreetGround from './TeaStreetGround';
 import TeaStreetMachiya from './TeaStreetMachiya';
 import TeaStreetRiverside from './TeaStreetRiverside';
@@ -111,6 +115,10 @@ export type TeaStreetSceneProps = {
   onTalkAct?: (actId: KeigoActId) => void;
   /** 店員反應：答對點頭、答錯搖頭；token 變動時重播一次。 */
   shopReaction?: ShopReactionState;
+  /** 進店狀態機：街上／進門動畫／店內／出店動畫。 */
+  visit: ShopVisitState;
+  /** 街上點站點：走進該站店面。 */
+  onEnterShop?: (stationId: TeaStreetStationId) => void;
 };
 
 export default function TeaStreetScene({
@@ -128,6 +136,8 @@ export default function TeaStreetScene({
   announcementStamped = false,
   onTalkAct,
   shopReaction = null,
+  visit,
+  onEnterShop,
 }: TeaStreetSceneProps) {
   const preview = parseTeaStreetCameraView(previewView);
   const spawn = useMemo(() => new THREE.Vector3(TEA_STREET_SPAWN[0], TEA_STREET.surfaceY, TEA_STREET_SPAWN[1]), []);
@@ -155,6 +165,7 @@ export default function TeaStreetScene({
   }, []);
 
   useEffect(() => {
+    if (visit.stage !== 'street') return;
     const preset = preview ? teaStreetCameraSetup(preview) : null;
     if (preset) {
       camera.position.set(...preset.position);
@@ -173,13 +184,13 @@ export default function TeaStreetScene({
       controls.current.target.copy(followTarget.current);
       controls.current.update();
     }
-  }, [camera, mobile, portrait, preview, spawn]);
+  }, [camera, mobile, portrait, preview, spawn, visit.stage]);
 
   useEffect(() => {
     const movementKeys: Record<string, string> = { w: 'w', a: 'a', s: 's', d: 'd', ArrowUp: 'w', ArrowLeft: 'a', ArrowDown: 's', ArrowRight: 'd' };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { if (!dialogueOpen) onBack(); return; }
-      if (modalOpen || preview || dialogueOpen) return;
+      if (event.key === 'Escape') { if (!dialogueOpen && visit.stage === 'street') onBack(); return; }
+      if (modalOpen || preview || dialogueOpen || visit.stage !== 'street') return;
       const target = event.target as HTMLElement | null;
       if (target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA') return;
       const key = movementKeys[event.key.length === 1 ? event.key.toLowerCase() : event.key];
@@ -201,9 +212,10 @@ export default function TeaStreetScene({
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
     };
-  }, [modalOpen, onBack, preview, dialogueOpen]);
+  }, [modalOpen, onBack, preview, dialogueOpen, visit.stage]);
 
   useFrame(({ camera: frameCamera }, delta) => {
+    if (visit.stage !== 'street') { moving.current = false; return; }
     if (preview) return;
     if (dialogueOpen) { moving.current = false; return; }
     const virtualMove = virtualMoveRef?.current ?? null;
@@ -288,6 +300,9 @@ export default function TeaStreetScene({
   const stationViewId: Record<string, string> = { station1: 'wagashi', station2: 'tea-house', station3: 'inn', station4: 'meeting', station5: 'board' };
   const stationLabelId = preview ? stationViewId[preview] ?? null : undefined;
   const night = theme === 'night';
+  // 店內與出店動畫期間收掉街景：店員與站點名牌不會穿牆浮在室內畫面上。
+  const showStreet = visit.stage === 'street' || visit.stage === 'entering';
+  const interiorId = shopVisitInteriorId(visit);
 
   return <>
     <SceneResourceCleanup />
@@ -297,24 +312,39 @@ export default function TeaStreetScene({
     <ambientLight intensity={night ? 0.32 : 0.66} />
     <directionalLight castShadow position={[-16, 26, 16]} intensity={night ? 0.75 : 2.05} color={night ? '#cfe0ff' : '#ffe3bb'} shadow-mapSize-width={mobile ? 1024 : 2048} shadow-mapSize-height={mobile ? 1024 : 2048} shadow-camera-left={-24} shadow-camera-right={24} shadow-camera-top={30} shadow-camera-bottom={-30} />
     <OrbitControls ref={controls} enableDamping dampingFactor={0.12} enablePan={false} enabled={!preview} minDistance={1.2} maxDistance={preview ? 140 : 26} minPolarAngle={0.22} maxPolarAngle={Math.PI * 0.49} />
-    <TeaStreetGround />
-    <TeaStreetMachiya />
-    <TeaStreetRiverside />
-    <TeaStreetStations
+    {showStreet && <TeaStreetGround />}
+    {showStreet && <TeaStreetMachiya />}
+    {showStreet && <TeaStreetRiverside />}
+    {showStreet && <TeaStreetStations
       english={english}
       labelId={stationLabelId}
       announcementStamped={announcementStamped}
       onTalkAct={onTalkAct}
+      onEnterShop={onEnterShop}
       reaction={shopReaction}
       actor={actor}
       preview={Boolean(preview)}
-    />
-    <ReturnPortal onBack={onBack} showLabel={nearReturn && !preview} label={returnLabel} />
-    <mesh position={[0, 0.06, -7]} rotation={[-Math.PI / 2, 0, 0]} onClick={(event) => { event.stopPropagation(); walkTo(event.point.x, event.point.z); }}>
+      labelsVisible={visit.stage === 'street'}
+    />}
+    {showStreet && <ReturnPortal onBack={onBack} showLabel={nearReturn && !preview && visit.stage === 'street'} label={returnLabel} />}
+    {showStreet && <mesh position={[0, 0.06, -7]} rotation={[-Math.PI / 2, 0, 0]} onClick={(event) => { event.stopPropagation(); walkTo(event.point.x, event.point.z); }}>
       <planeGeometry args={[TEA_STREET.width, TEA_STREET.length]} />
       <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-    </mesh>
-    {!preview && <Adventurer actor={actor} moving={moving} direction={direction} appearance={appearance} />}
+    </mesh>}
+    {(!preview || interiorId) && <Adventurer actor={actor} moving={moving} direction={direction} appearance={appearance} />}
     {ripple && <ClickRipple key={ripple.key} position={ripple.position} />}
+    {interiorId && <ShopInteriorStage
+      visit={visit}
+      actor={actor}
+      moving={moving}
+      direction={direction}
+      controls={controls}
+      virtualMoveRef={virtualMoveRef}
+      reaction={shopReaction}
+      english={english}
+      preview={Boolean(preview)}
+      frozen={dialogueOpen || modalOpen}
+      onTalk={onTalkAct ? () => onTalkAct(getKeigoActByStation(interiorId).id) : undefined}
+    />}
   </>;
 }

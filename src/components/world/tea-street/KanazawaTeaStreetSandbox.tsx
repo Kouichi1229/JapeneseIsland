@@ -13,7 +13,8 @@ import VirtualJoystick, { type JoystickVector } from '../../ui/VirtualJoystick';
 import OrientationHint from '../../ui/OrientationHint';
 import SceneLoadingOverlay from '../SceneLoadingOverlay';
 import type { WorldTheme } from '../WorldScene';
-import { TEA_STREET_STATIONS } from '../../../features/world/engine/teaStreetLayout';
+import { TEA_STREET_STATIONS, type TeaStreetStationId } from '../../../features/world/engine/teaStreetLayout';
+import { getKeigoActByStation } from '../../../data/keigo';
 import { readLovePlayerProfile } from '../../../features/love/persistence/loveProfileStorage';
 import { getKeigoAct, type KeigoActId } from '../../../data/keigo';
 import { KEIGO_UI } from '../../../data/keigo/ui';
@@ -25,6 +26,16 @@ import {
   type KeigoDialogueState,
 } from '../../../features/keigo/engine/keigoDialogue';
 import { stopKeigoVoice } from '../../../features/keigo/audio/keigoVoicePlayer';
+import { getShopInterior, parseShopInteriorView } from '../../../features/world/engine/teaStreetShopInteriors';
+import {
+  INITIAL_SHOP_VISIT,
+  beginShopEnter,
+  beginShopExit,
+  shopVisitSettled,
+  shopVisitVeil,
+  stepShopVisit,
+  type ShopVisitState,
+} from '../../../features/world/engine/teaStreetShopVisit';
 import { shopReaction as resolveShopReaction } from '../../../features/world/engine/teaStreetShopAnimations';
 import TeaStreetScene from './TeaStreetScene';
 import KeigoDialogueOverlay from './KeigoDialogueOverlay';
@@ -62,12 +73,27 @@ export default function KanazawaTeaStreetSandbox({
   const preview = Boolean(previewView);
   const returnLabel = returnMode === 'island' ? t('返回學習頁') : t('返回敬語島');
   const [dialogue, setDialogue] = useState<KeigoDialogueState | null>(null);
+  const [visit, setVisit] = useState<ShopVisitState>(INITIAL_SHOP_VISIT);
+  const previewShop = useMemo(() => parseShopInteriorView(previewView), [previewView]);
+  const shop = visit.station ? getShopInterior(visit.station) : null;
+  const veil = shopVisitVeil(visit);
   const [announcementStamped, setAnnouncementStamped] = useState(previewStamped);
   const [shopReaction, setShopReaction] = useState<ShopReactionState>(null);
   const playerName = useMemo(
     () => readLovePlayerProfile()?.name ?? (english ? 'Traveller' : KEIGO_UI.defaultPlayerName),
     [english],
   );
+
+  const enterShop = useCallback((stationId: TeaStreetStationId) => {
+    setShopReaction(null);
+    setVisit((current) => beginShopEnter(current, stationId));
+  }, []);
+
+  const leaveShop = useCallback(() => {
+    stopKeigoVoice();
+    setDialogue(null);
+    setVisit((current) => beginShopExit(current));
+  }, []);
 
   const startDialogue = useCallback((actId: KeigoActId) => {
     setShopReaction(null);
@@ -80,6 +106,27 @@ export default function KanazawaTeaStreetSandbox({
     // 浮層關掉後讓店員再演一次剛才的反應，玩家才看得到點頭／搖頭。
     setShopReaction((prev) => (prev ? { ...prev, token: prev.token + 1 } : prev));
   }, []);
+
+  // 截圖用：shop1～shop5 直接站進店面，不必等進門動畫。
+  useEffect(() => {
+    if (!previewShop) return;
+    setVisit({ stage: 'inside', station: previewShop, elapsed: 1 });
+  }, [previewShop]);
+
+  const settled = shopVisitSettled(visit);
+  useEffect(() => {
+    if (visit.stage === 'street' && settled) return;
+    let frame = 0;
+    let last = typeof performance === 'undefined' ? 0 : performance.now();
+    const tick = (now: number) => {
+      const delta = Math.min(0.15, (now - last) / 1000);
+      last = now;
+      setVisit((current) => stepShopVisit(current, delta));
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [settled, visit.stage]);
 
   useEffect(() => {
     if (!previewAct || previewAct < 1 || previewAct > 5) return;
@@ -123,35 +170,49 @@ export default function KanazawaTeaStreetSandbox({
         dialogueOpen={Boolean(dialogue)}
         announcementStamped={announcementStamped}
         onTalkAct={startDialogue}
+        onEnterShop={enterShop}
         shopReaction={shopReaction}
+        visit={visit}
       />
     </Canvas>
     {!preview && <SceneLoadingOverlay label={english ? 'Loading Kanazawa tea street…' : '金澤茶屋街載入中…'} hint={english ? 'Laying stone slabs, machiya lattices and the riverbank' : '正在鋪設石板路、町家格子與護岸'} />}
-    {!preview && <div className="walk-hud">
-      <p className="eyebrow inline-flex items-center gap-1"><GameIcon name="torii" size={13} /> {english ? 'KANAZAWA · HIGASHI CHAYA' : '金澤・東茶屋街'}</p>
-      <h2>{english ? 'Tea Street Sandbox' : '茶屋街小沙盒'}</h2>
-      <p className="walk-progress"><GameIcon name="pin" size={13} /> {english ? 'Keigo acts' : KEIGO_UI.stationActs} <b>{TEA_STREET_STATIONS.length}</b> / {TEA_STREET_STATIONS.length}</p>
-      <div className="walk-spot-chips">{TEA_STREET_STATIONS.map((station, index) => <button
-        key={station.id}
-        type="button"
-        className="walk-spot-chip is-talk"
-        onClick={() => startDialogue((index + 1) as KeigoActId)}
-        aria-label={english ? `Start dialogue at ${station.nameEn}` : KEIGO_UI.startDialogueAt(station.nameZh)}
-      >
-        <GameIcon name="torii" size={13} /> {english ? station.nameEn : station.nameZh}
-      </button>)}</div>
+    {!preview && <div className={`walk-hud ${shop ? 'is-inside-shop' : ''}`}>
+      <p className="eyebrow inline-flex items-center gap-1"><GameIcon name="torii" size={13} /> {shop ? (english ? 'INSIDE THE SHOP' : KEIGO_UI.insideShop) : (english ? 'KANAZAWA · HIGASHI CHAYA' : '金澤・東茶屋街')}</p>
+      <h2>{shop ? (english ? shop.npc.roleEn : shop.npc.roleZh) : (english ? 'Tea Street Sandbox' : '茶屋街小沙盒')}</h2>
+      <p className="walk-progress"><GameIcon name="pin" size={13} /> {shop ? (english ? shop.npc.nameEn : shop.npc.nameZh) : <>{english ? 'Keigo acts' : KEIGO_UI.stationActs} <b>{TEA_STREET_STATIONS.length}</b> / {TEA_STREET_STATIONS.length}</>}</p>
+      {shop
+        ? <div className="walk-spot-chips is-shop">
+          <button type="button" className="walk-spot-chip is-talk" onClick={() => startDialogue(getKeigoActByStation(shop.id).id)}>
+            <GameIcon name="scroll" size={13} /> {english ? 'Talk to the keeper' : KEIGO_UI.talkToKeeper}
+          </button>
+          <button type="button" className="walk-spot-chip is-talk" onClick={leaveShop}>
+            <GameIcon name="arrowLeft" size={13} /> {english ? 'Step back outside' : KEIGO_UI.stepOutside}
+          </button>
+        </div>
+        : <div className="walk-spot-chips">{TEA_STREET_STATIONS.map((station, index) => <button
+          key={station.id}
+          type="button"
+          className="walk-spot-chip is-talk"
+          onClick={() => startDialogue((index + 1) as KeigoActId)}
+          aria-label={english ? `Start dialogue at ${station.nameEn}` : KEIGO_UI.startDialogueAt(station.nameZh)}
+        >
+          <GameIcon name="torii" size={13} /> {english ? station.nameEn : station.nameZh}
+        </button>)}</div>}
       <div className="walk-hud-actions">
         <button type="button" className="walk-back-button" onClick={() => { playPortalWarp(); onBack(); }}>
           <GameIcon name="map" size={13} /> {returnLabel}
         </button>
       </div>
     </div>}
-    {!preview && <p className="walk-hint"><GameIcon name="list" size={12} /> {english ? 'Tap a station chip to start its keigo act · WASD / arrow keys to move · Esc returns' : KEIGO_UI.walkHint}</p>}
+    {!preview && <p className="walk-hint"><GameIcon name="list" size={12} /> {shop
+      ? (english ? 'WASD / arrow keys or tap the floor to walk around the shop · tap the keeper to talk' : KEIGO_UI.shopWalkHint)
+      : (english ? 'Tap a shop in the street to step inside · station chips start the keigo act · WASD / arrow keys to move' : KEIGO_UI.walkHint)}</p>}
     {!preview && mobile && !modalOpen && <VirtualJoystick
       onChange={(vector) => { virtualMoveRef.current = vector; }}
       label={english ? 'Tea street joystick: drag to move' : '茶街虛擬搖桿：拖曳移動角色'}
     />}
     {!preview && !modalOpen && <OrientationHint className="orientation-hint-walk" />}
+    {veil > 0.01 && <div className="tea-shop-veil" style={{ opacity: veil }} aria-hidden="true" />}
     {dialogue && <KeigoDialogueOverlay
       state={dialogue}
       english={english}
