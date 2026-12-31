@@ -50,3 +50,11 @@ export const OKINAWA_RAIL_STATION_BASE_TOP_Y = OKINAWA_RAIL_STATION_SLAB_BOTTOM_
 /** 軌道樑斷面（寬 × 厚）。 */
 export const OKINAWA_RAIL_BEAM_WIDTH = 0.78;
 export const OKINAWA_RAIL_BEAM_THICKNESS = 0.34;
+
+/**
+ * 終點站緩衝止衝擋：橫跨樑頂的紅白擋塊。
+ * 深度只用來往軌道內側退縮，擋塊不會伸出路線終點而侵入月台外側的民宅。
+ */
+export const OKINAWA_RAIL_BUFFER_STOP_WIDTH = OKINAWA_RAIL_BEAM_WIDTH + 0.06;
+export const OKINAWA_RAIL_BUFFER_STOP_HEIGHT = 0.34;
+export const OKINAWA_RAIL_BUFFER_STOP_DEPTH = 0.2;

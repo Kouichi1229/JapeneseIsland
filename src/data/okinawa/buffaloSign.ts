@@ -4,6 +4,19 @@
  * 3D 組裝只讀這份表，確保正背面分離、屋頂與雙柱尺寸一致；
  * 不引入 three／React／瀏覽器 API。
  */
+
+/**
+ * 看板印字正面所在的本地軸是 −Z；整座看板再轉 180° 後，
+ * 正面才會朝向 +Z 的沙灘走道（玩家），純木背板朝後方大海。
+ */
+export const TAKETOMI_BUFFALO_SIGN_FACING_OFFSET = Math.PI;
+
+/** 看板正面在世界座標的水平朝向（給 3D 組裝與測試共用）。 */
+export function buffaloSignFrontDirection(rotation: number): { x: number; z: number } {
+  const yaw = rotation + TAKETOMI_BUFFALO_SIGN_FACING_OFFSET;
+  return { x: -Math.sin(yaw), z: -Math.cos(yaw) };
+}
+
 export const TAKETOMI_BUFFALO_SIGN = {
   palette: {
     driftwood: '#7A5638',
@@ -28,7 +41,8 @@ export const TAKETOMI_BUFFALO_SIGN = {
     height: 0.46,
     depth: 0.055,
     centerY: 0.78,
-    z: 0.02,
+    /** 本地 −Z 是印字正面；負值代表牌面掛在雙柱前方，不嵌在柱子中間。 */
+    z: -0.12,
   },
   beam: { y: 1.07, width: 0.84, height: 0.06, depth: 0.06 },
   roof: {
@@ -42,8 +56,9 @@ export const TAKETOMI_BUFFALO_SIGN = {
   canvas: {
     width: 512,
     height: 256,
-    paddingX: 76,
+    /** 左右留白加大，六個字（水牛車 のりば）不會被兩側立柱切到。 */
+    paddingX: 110,
     titleBaseY: 116,
-    titleFontSize: 54,
+    titleFontSize: 46,
   },
 } as const;

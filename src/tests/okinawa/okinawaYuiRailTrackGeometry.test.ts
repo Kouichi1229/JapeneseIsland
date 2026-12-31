@@ -27,11 +27,16 @@ import {
   railBeamHeightAt,
 } from '@/features/okinawa/engine/okinawaYuiRailPath';
 import { railStationFrame, railStationLocalPoint } from '@/features/okinawa/engine/okinawaYuiRailPlatform';
-import { okinawaSceneHeightAt } from '@/features/okinawa/engine/okinawaSceneMaps';
+import { okinawaSceneHeightAt, sceneMapForStation } from '@/features/okinawa/engine/okinawaSceneMaps';
+import {
+  SHURI_MINSHUKU_OBSTACLE,
+  SHURI_MINSHUKU_ROOF_FOOTPRINT,
+} from '@/data/okinawa/shuriMinshuku';
 import {
   YUI_RAIL_ACCENT_HEIGHT,
   YUI_RAIL_TERMINAL_TAIL_M,
   YUI_RAIL_TRAIN_RIDE_OFFSET,
+  yuiRailBufferStops,
   yuiRailCurveRuns,
   yuiRailPillars,
 } from '@/components/islands/okinawa/rail/yuiRailTrackCurve';
@@ -159,6 +164,40 @@ function rotatedRectHitsBox(
   return true;
 }
 
+interface Box2D {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+}
+
+function pointBoxClearance(x: number, z: number, box: Box2D): number {
+  return Math.hypot(
+    Math.max(box.minX - x, 0, x - box.maxX),
+    Math.max(box.minZ - z, 0, z - box.maxZ),
+  );
+}
+
+/** 旋轉矩形到軸對齊障礙箱的最短淨空（取四角＋邊中點＋中心）。 */
+function rectBoxClearance(
+  x: number,
+  z: number,
+  heading: number,
+  halfLength: number,
+  halfWidth: number,
+  box: Box2D,
+): number {
+  let best = Infinity;
+  for (const along of [-halfLength, 0, halfLength]) {
+    for (const side of [-halfWidth, 0, halfWidth]) {
+      const px = x + Math.sin(heading) * along + Math.cos(heading) * side;
+      const pz = z + Math.cos(heading) * along - Math.sin(heading) * side;
+      best = Math.min(best, pointBoxClearance(px, pz, box));
+    }
+  }
+  return best;
+}
+
 const STATION_IDS: OkinawaRailStationId[] = OKINAWA_RAIL_STATIONS.map((station) => station.id);
 
 describe('ゆいレール 高架軌道：緩坡、對齊與避開街屋', () => {
@@ -272,24 +311,70 @@ describe('ゆいレール 高架軌道：緩坡、對齊與避開街屋', () => 
     }
   });
 
-  it('終點站的樑體有尾軌，停穩的列車車頭車尾不會掉出軌道', () => {
+  it('尾軌只在終點站所屬地圖鋪設，停穩的列車車頭車尾不會掉出軌道', () => {
     assert.ok(YUI_RAIL_TERMINAL_TAIL_M >= TRAIN_HALF_LENGTH, '尾軌長度必須長過半節列車');
     const head = OKINAWA_RAIL_STATIONS[0];
     const tail = OKINAWA_RAIL_STATIONS[OKINAWA_RAIL_STATIONS.length - 1];
+    const headMap = sceneMapForStation(head.id);
+    const tailMap = sceneMapForStation(tail.id);
     for (const mapId of ['naha-airport', 'makishi-dori', 'shuri-oldtown'] as const) {
       const runs = yuiRailCurveRuns(mapId);
       const headRun = runs[0];
       const tailRun = runs[runs.length - 1];
       const headStart = headRun.curve.points[0];
-      const tailEnd = tailRun.curve.points[tailRun.curve.points.length - 1];
-      assert.ok(
-        Math.hypot(headStart.x - head.stop.x, headStart.z - head.stop.z) >= TRAIN_HALF_LENGTH,
-        `${mapId} 的機場端尾軌不足`,
-      );
-      assert.ok(
-        Math.hypot(tailEnd.x - tail.stop.x, tailEnd.z - tail.stop.z) >= TRAIN_HALF_LENGTH,
-        `${mapId} 的首里端尾軌不足`,
-      );
+      const headDistance = Math.hypot(headStart.x - head.stop.x, headStart.z - head.stop.z);
+      if (mapId === headMap) {
+        assert.ok(headDistance >= TRAIN_HALF_LENGTH, `${mapId} 的機場端尾軌不足`);
+      } else {
+        assert.ok(headDistance < 1e-6, `${mapId} 不該鋪機場端尾軌`);
+      }
+      if (tailRun.bufferStopEnds.tail) {
+        const tailEnd = tailRun.curve.points[tailRun.curve.points.length - 1];
+        const tailDistance = Math.hypot(tailEnd.x - tail.stop.x, tailEnd.z - tail.stop.z);
+        if (mapId === tailMap) {
+          assert.ok(tailDistance >= TRAIN_HALF_LENGTH, `${mapId} 的首里端尾軌不足`);
+        } else {
+          assert.ok(tailDistance < 1e-6, `${mapId} 不該鋪首里端尾軌`);
+        }
+      }
+      for (const bufferStop of yuiRailBufferStops(headRun)) {
+        assert.ok(Number.isFinite(bufferStop.heading));
+      }
+    }
+  });
+
+  it('首里分區的機場端尾軌不再伸入美ら島の宿，終點以緩衝止衝擋收束', () => {
+    const head = OKINAWA_RAIL_STATIONS[0];
+    const tail = OKINAWA_RAIL_STATIONS[OKINAWA_RAIL_STATIONS.length - 1];
+    const runs = yuiRailCurveRuns('shuri-oldtown');
+    const headRun = runs[0];
+    const tailRun = runs[runs.length - 1];
+    const headStart = headRun.curve.points[0];
+    assert.ok(Math.hypot(headStart.x - head.stop.x, headStart.z - head.stop.z) < 1e-6);
+    assert.equal(headRun.bufferStopEnds.head, true);
+    const tailEnd = tailRun.curve.points[tailRun.curve.points.length - 1];
+    assert.ok(Math.hypot(tailEnd.x - tail.stop.x, tailEnd.z - tail.stop.z) >= TRAIN_HALF_LENGTH);
+    assert.equal(yuiRailBufferStops(headRun).length, 2, '首里分區的兩端都要有緩衝止衝擋');
+  });
+
+  it('首里分區與乘車演出的樑體、樑底飾帶與橋墩都不碰美ら島の宿的屋簷與牆面', () => {
+    const runs = [...yuiRailCurveRuns('shuri-oldtown'), ...yuiRailCurveRuns(null)];
+    for (const run of runs) {
+      for (let step = 0; step <= 900; step += 1) {
+        const point = run.curve.getPointAt(step / 900);
+        const tangent = run.curve.getTangentAt(step / 900);
+        const heading = Math.atan2(tangent.x, tangent.z);
+        const roof = rectBoxClearance(point.x, point.z, heading, 0.12, BEAM_HALF, SHURI_MINSHUKU_ROOF_FOOTPRINT);
+        const wall = rectBoxClearance(point.x, point.z, heading, 0.12, BEAM_HALF, SHURI_MINSHUKU_OBSTACLE);
+        assert.ok(roof > 0.25, `軌道梁在 (${point.x.toFixed(2)}, ${point.z.toFixed(2)}) 離民宿屋簷只剩 ${roof.toFixed(2)}m`);
+        assert.ok(wall > 0.25, `軌道梁在 (${point.x.toFixed(2)}, ${point.z.toFixed(2)}) 離民宿牆面只剩 ${wall.toFixed(2)}m`);
+      }
+    }
+    for (const pillar of yuiRailPillars('shuri-oldtown')) {
+      const roof = rectBoxClearance(pillar.x, pillar.z, 0, 0.21, 0.21, SHURI_MINSHUKU_ROOF_FOOTPRINT);
+      const wall = rectBoxClearance(pillar.x, pillar.z, 0, 0.21, 0.21, SHURI_MINSHUKU_OBSTACLE);
+      assert.ok(roof > 0.3, `橋墩 (${pillar.x.toFixed(2)}, ${pillar.z.toFixed(2)}) 離屋簷只剩 ${roof.toFixed(2)}m`);
+      assert.ok(wall > 0.3, `橋墩 (${pillar.x.toFixed(2)}, ${pillar.z.toFixed(2)}) 離牆面只剩 ${wall.toFixed(2)}m`);
     }
   });
 

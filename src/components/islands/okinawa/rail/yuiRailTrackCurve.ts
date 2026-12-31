@@ -12,8 +12,10 @@ import * as THREE from 'three';
 import {
   OKINAWA_RAIL_BEAM_THICKNESS,
   OKINAWA_RAIL_BEAM_WIDTH,
+  OKINAWA_RAIL_BUFFER_STOP_DEPTH,
   OKINAWA_RAIL_TRAIN_LIFT,
 } from '../../../../features/okinawa/engine/okinawaYuiRailLayout';
+import { OKINAWA_RAIL_STATIONS } from '../../../../data/okinawa/railStations';
 import {
   OKINAWA_RAIL_LENGTH,
   OKINAWA_RAIL_PATH,
@@ -21,6 +23,7 @@ import {
 } from '../../../../features/okinawa/engine/okinawaYuiRailPath';
 import {
   isPointInOkinawaSceneMap,
+  sceneMapForStation,
   type OkinawaSceneMapId,
 } from '../../../../features/okinawa/engine/okinawaSceneMaps';
 
@@ -90,7 +93,12 @@ const FULL_CURVE = new YuiRailCurve(TRACK_POINTS, false, 'centripetal');
 export interface YuiRailCurveRun {
   key: string;
   curve: YuiRailCurve;
+  /** 這一段的兩端是否要放緩衝止衝擋（乘車演出時列車停在終點，不另放擋塊）。 */
+  bufferStopEnds: { head: boolean; tail: boolean };
 }
+
+const HEAD_TERMINAL_MAP = sceneMapForStation(OKINAWA_RAIL_STATIONS[0].id);
+const TAIL_TERMINAL_MAP = sceneMapForStation(OKINAWA_RAIL_STATIONS[OKINAWA_RAIL_STATIONS.length - 1].id);
 
 function pointsInsideMap(mapId: OkinawaSceneMapId, index: number): boolean {
   const point = TRACK_POINTS[index];
@@ -116,9 +124,22 @@ function runCurve(points: readonly THREE.Vector3[], atHead: boolean, atTail: boo
   return new YuiRailCurve(extendTerminalTail(points, atHead, atTail), false, 'centripetal');
 }
 
-/** 只鋪當前地圖這一段（可多段）；`null` 代表全線，乘車演出時使用。 */
+/**
+ * 只鋪當前地圖這一段（可多段）；`null` 代表全線，乘車演出時使用。
+ *
+ * 尾軌只在「終點站所屬的那張地圖」鋪設：別張分區沒有那座月台，
+ * 多鋪的尾軌會浮在草地上；首里分區更會讓機場端尾軌斜插進
+ * 「美ら島の宿」的屋簷。乘車演出時列車姿態查 `FULL_CURVE`，
+ * 機場端不需要尾軌，因此全線只保留首里端尾軌。
+ */
 export function yuiRailCurveRuns(mapId: OkinawaSceneMapId | null): YuiRailCurveRun[] {
-  if (!mapId) return [{ key: 'full', curve: runCurve(TRACK_POINTS, true, true) }];
+  if (!mapId) {
+    return [{
+      key: 'full',
+      curve: runCurve(TRACK_POINTS, false, true),
+      bufferStopEnds: { head: false, tail: false },
+    }];
+  }
   const runs: YuiRailCurveRun[] = [];
   let index = 0;
   while (index < TRACK_POINTS.length) {
@@ -131,9 +152,16 @@ export function yuiRailCurveRuns(mapId: OkinawaSceneMapId | null): YuiRailCurveR
     // 兩端各多取一個取樣點，高架軌道會稍微延伸出地圖邊界，不會硬生生斷在草地上。
     const from = Math.max(0, index - 1);
     const to = Math.min(TRACK_POINTS.length - 1, end + 1);
+    const headTerminal = from === 0;
+    const tailTerminal = to === TRACK_POINTS.length - 1;
     runs.push({
       key: `run-${from}-${to}`,
-      curve: runCurve(TRACK_POINTS.slice(from, to + 1), from === 0, to === TRACK_POINTS.length - 1),
+      curve: runCurve(
+        TRACK_POINTS.slice(from, to + 1),
+        headTerminal && mapId === HEAD_TERMINAL_MAP,
+        tailTerminal && mapId === TAIL_TERMINAL_MAP,
+      ),
+      bufferStopEnds: { head: headTerminal, tail: tailTerminal },
     });
     index = end + 1;
   }
@@ -186,6 +214,39 @@ export function yuiRailTrackPoseAt(progress: number, reverse = false): YuiRailTr
     heading: Math.atan2(tangent.x, tangent.z) + (reverse ? Math.PI : 0),
     pitch: -Math.atan2(tangent.y * direction, horizontal),
   };
+}
+
+export interface YuiRailBufferStopPose {
+  key: string;
+  x: number;
+  y: number;
+  z: number;
+  heading: number;
+}
+
+/**
+ * 終點站緩衝止衝擋的世界座標：橫跨樑頂，往路線內側退縮
+ * `OKINAWA_RAIL_BUFFER_STOP_DEPTH / 2`，不會再往站外多伸出一截。
+ */
+export function yuiRailBufferStops(run: YuiRailCurveRun): YuiRailBufferStopPose[] {
+  const length = run.curve.getLength();
+  if (length < 1e-6) return [];
+  const inset = Math.min(0.4, (OKINAWA_RAIL_BUFFER_STOP_DEPTH / 2 + 0.02) / length);
+  const stops: YuiRailBufferStopPose[] = [];
+  const push = (fraction: number, end: 'head' | 'tail') => {
+    const point = run.curve.getPointAt(fraction);
+    const tangent = run.curve.getTangentAt(fraction);
+    stops.push({
+      key: `${run.key}-buffer-${end}`,
+      x: point.x,
+      y: point.y + OKINAWA_RAIL_BEAM_THICKNESS / 2,
+      z: point.z,
+      heading: Math.atan2(tangent.x, tangent.z),
+    });
+  };
+  if (run.bufferStopEnds.head) push(inset, 'head');
+  if (run.bufferStopEnds.tail) push(1 - inset, 'tail');
+  return stops;
 }
 
 export interface YuiRailPillar {

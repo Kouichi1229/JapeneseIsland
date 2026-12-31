@@ -6,11 +6,16 @@
  * 兩根漂流木圓柱插在琉球石灰岩堆上，頂端是沖繩赤瓦小斜屋頂與麻繩結；
  * 正面是淺原木拼板（水牛剪影、置中字樣、木雕小箭頭），背面只有自然木紋
  * 與橫向補強木條，正反面使用兩張獨立的 CanvasTexture，不再雙面透字。
+ * 印字正面在本地 −Z：整座看板組裝時再轉 180°，讓文字朝向沙灘走道的玩家，
+ * 牌面也往正面外移，掛在兩根木柱前方而不是嵌在柱子中間。
  */
 
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import { TAKETOMI_BUFFALO_SIGN } from '../../../../../../data/okinawa/buffaloSign';
+import {
+  TAKETOMI_BUFFALO_SIGN,
+  TAKETOMI_BUFFALO_SIGN_FACING_OFFSET,
+} from '../../../../../../data/okinawa/buffaloSign';
 
 const PALETTE = TAKETOMI_BUFFALO_SIGN.palette;
 
@@ -216,7 +221,11 @@ export function BuffaloCartSign({
 
   const { post, board, beam, roof } = TAKETOMI_BUFFALO_SIGN;
 
-  return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
+  return <group
+    position={position}
+    rotation={[0, rotation + TAKETOMI_BUFFALO_SIGN_FACING_OFFSET, 0]}
+    scale={scale}
+  >
     {/* 琉球石灰岩小石塊固定基座 */}
     {ROCKS.map((rock, index) => <mesh
       key={`sign-rock-${index}`}

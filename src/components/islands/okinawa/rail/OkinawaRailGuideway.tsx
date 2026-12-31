@@ -5,10 +5,17 @@ import { OKINAWA_MATS as M } from '../zones/okinawaPalette';
 import type { OkinawaSceneMapId } from '../../../../features/okinawa/engine/okinawaSceneMaps';
 import {
   buildYuiRailGuidewayGeometries,
+  yuiRailBufferStops,
   yuiRailCurveRuns,
   yuiRailPillars,
+  type YuiRailBufferStopPose,
   type YuiRailGuidewayGeometries,
 } from './yuiRailTrackCurve';
+import {
+  OKINAWA_RAIL_BUFFER_STOP_DEPTH,
+  OKINAWA_RAIL_BUFFER_STOP_HEIGHT,
+  OKINAWA_RAIL_BUFFER_STOP_WIDTH,
+} from '../../../../features/okinawa/engine/okinawaYuiRailLayout';
 
 /**
  * ゆいレール 高架導軌：混凝土樑、樑底朱紅飾帶與樑頂雙走行軌都沿同一條
@@ -17,7 +24,11 @@ import {
  */
 export function OkinawaRailGuideway({ mapId, full = false }: { mapId: OkinawaSceneMapId; full?: boolean }) {
   const runs = useMemo(() => yuiRailCurveRuns(full ? null : mapId)
-    .map((run) => ({ key: run.key, geometries: buildYuiRailGuidewayGeometries(run.curve) })), [mapId, full]);
+    .map((run) => ({
+      key: run.key,
+      geometries: buildYuiRailGuidewayGeometries(run.curve),
+      bufferStops: yuiRailBufferStops(run),
+    })), [mapId, full]);
   const pillars = useMemo(() => yuiRailPillars(full ? null : mapId), [mapId, full]);
 
   useEffect(() => () => {
@@ -29,6 +40,7 @@ export function OkinawaRailGuideway({ mapId, full = false }: { mapId: OkinawaSce
       <mesh geometry={run.geometries.beam} material={M.railBeam} castShadow receiveShadow />
       <mesh geometry={run.geometries.accent} material={M.railAccent} castShadow />
       {run.geometries.tracks.map((geometry, index) => <mesh key={`running-track-${index}`} geometry={geometry} material={M.railTrack} />)}
+      {run.bufferStops.map((stop) => <RailBufferStop key={stop.key} stop={stop} />)}
     </group>)}
 
     {pillars.map((pillar) => <group key={pillar.key} position={[pillar.x, 0, pillar.z]}>
@@ -42,6 +54,18 @@ export function OkinawaRailGuideway({ mapId, full = false }: { mapId: OkinawaSce
         <boxGeometry args={[0.5, 0.14, 0.5]} />
       </mesh>
     </group>)}
+  </group>;
+}
+
+/** 終點站緩衝止衝擋：紅白擋塊鎖在樑頂，路線不再看起來穿進站外建築。 */
+function RailBufferStop({ stop }: { stop: YuiRailBufferStopPose }) {
+  return <group position={[stop.x, stop.y, stop.z]} rotation={[0, stop.heading, 0]}>
+    <mesh position={[0, OKINAWA_RAIL_BUFFER_STOP_HEIGHT / 2, 0]} material={M.red} castShadow>
+      <boxGeometry args={[OKINAWA_RAIL_BUFFER_STOP_WIDTH, OKINAWA_RAIL_BUFFER_STOP_HEIGHT, OKINAWA_RAIL_BUFFER_STOP_DEPTH]} />
+    </mesh>
+    <mesh position={[0, OKINAWA_RAIL_BUFFER_STOP_HEIGHT * 0.56, OKINAWA_RAIL_BUFFER_STOP_DEPTH / 2 + 0.002]} material={M.white}>
+      <boxGeometry args={[OKINAWA_RAIL_BUFFER_STOP_WIDTH + 0.01, 0.07, 0.012]} />
+    </mesh>
   </group>;
 }
 
