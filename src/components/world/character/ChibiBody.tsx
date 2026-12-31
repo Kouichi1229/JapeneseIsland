@@ -24,9 +24,8 @@ import { ARM_DOWN_ANGLE, buildChibiBody, type CheerHandAnchors, type ChibiLimb }
 const CHIBI_HEAD_URL = '/models/chibi-base.glb';
 // 戰鬥架式：右手向外側舉起約 25°，讓 3/4 過肩視角下的法器不被身體遮住。
 const BATTLE_ARM_RAISE = (25 * Math.PI) / 180;
-// 萬歲：雙臂向外張成 V 字，約高於水平 28°。刻意不貼近頭部，
-// 讓上臂與袖口錐形網格和頭部球體保持安全間距，消除 Z-fighting 閃爍。
-const CHEER_ARM_ANGLE = (28 * Math.PI) / 180;
+// 萬歲：雙臂向外上方張成 V 字，約高於水平 72°，讓手掌停在頭側上方。
+const CHEER_ARM_ANGLE = (72 * Math.PI) / 180;
 const CHEER_ARM_FORWARD = -0.1;
 /** 造型資料的 kebab-case 頭飾 ID 對應 headgearFactory 的 snake_case 模組 ID。 */
 const HEADWEAR_TO_FACTORY_ID: Record<CharacterHeadwear, string> = {

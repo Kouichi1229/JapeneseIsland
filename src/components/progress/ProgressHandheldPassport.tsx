@@ -29,8 +29,10 @@ interface Props {
   onZoomGoshuin: (shrineId: string) => void;
   /** 冒險者護照是否已收藏金澤見習證書。 */
   certificateOwned?: boolean;
-  /** 冒險者護照是否已收藏白川鄉點燈紀念證書。 */
+  /** 冒險者護照是否已收藏白川鄉點燈見證御朱印。 */
   shirakawaCertificateOwned?: boolean;
+  /** 冒險者護照是否已收藏白川鄉金色合掌印章。 */
+  shirakawaGoldSealOwned?: boolean;
 }
 
 /** 手機橫向掌機模式：一屏雙欄，不與下方長版護照同時顯示。 */
@@ -50,6 +52,7 @@ export default function ProgressHandheldPassport({
   onZoomGoshuin,
   certificateOwned = false,
   shirakawaCertificateOwned = false,
+  shirakawaGoldSealOwned = false,
 }: Props) {
   const { t, locale } = useI18n();
   const bookmark = useOkinawaInnBookmark();
@@ -152,7 +155,7 @@ export default function ProgressHandheldPassport({
                   </div>
                 </div>
                 <KanazawaCertificateSection owned={certificateOwned} compact />
-                <ShirakawaCertificateSection owned={shirakawaCertificateOwned} compact />
+                <ShirakawaCertificateSection owned={shirakawaCertificateOwned} goldSealOwned={shirakawaGoldSealOwned} compact />
               </div>
               : <div className="progress-handheld-stamps">
               {rows.map((row) => (

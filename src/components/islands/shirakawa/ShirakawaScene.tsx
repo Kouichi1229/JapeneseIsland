@@ -49,6 +49,7 @@ export default function ShirakawaScene({
   illuminated,
   illuminationElapsed,
   finaleElapsed = -1,
+  showcaseElapsed = -1,
   paused = false,
   frozen = false,
   mobile = false,
@@ -68,6 +69,8 @@ export default function ShirakawaScene({
   illuminationElapsed: number;
   /** 全村亮燈大結局的鏡頭拉遠時間；-1 代表還沒進入結局。 */
   finaleElapsed?: number;
+  /** 村長頒獎演出的經過秒數；-1 代表沒有演出。 */
+  showcaseElapsed?: number;
   paused?: boolean;
   frozen?: boolean;
   mobile?: boolean;
@@ -186,9 +189,16 @@ export default function ShirakawaScene({
       fov={preset.fov}
       frozen={frozen}
       finaleElapsed={finaleElapsed}
+      showcaseElapsed={showcaseElapsed}
       virtualMoveRef={virtualMoveRef}
       walk={walk}
     />
-    <ShirakawaPlayer actor={actor} moving={moving} direction={direction} appearance={appearance} />
+    <ShirakawaPlayer
+      actor={actor}
+      moving={moving}
+      direction={direction}
+      appearance={appearance}
+      showcaseElapsed={showcaseElapsed}
+    />
   </IslandCanvas>;
 }

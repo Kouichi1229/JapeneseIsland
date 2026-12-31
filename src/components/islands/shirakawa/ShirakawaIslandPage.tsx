@@ -31,7 +31,8 @@ import {
   shirakawaStationLessonIdOf,
   shirakawaStationTitle,
 } from '../../../features/shirakawa/engine/shirakawaStationFlow';
-import { useShirakawaCertificate } from '../../../features/shirakawa/hooks/useShirakawaCertificate';
+import { useShirakawaSouvenirs } from '../../../features/shirakawa/hooks/useShirakawaSouvenirs';
+import { useShirakawaGoldSealShowcase } from '../../../features/shirakawa/hooks/useShirakawaGoldSealShowcase';
 import { useShirakawaJourney } from '../../../features/shirakawa/hooks/useShirakawaJourney';
 import { useI18n } from '../../../i18n/LocaleProvider';
 import { useProgress } from '../../../hooks/useProgress';
@@ -40,6 +41,7 @@ import VirtualJoystick, { type JoystickVector } from '../../ui/VirtualJoystick';
 import ShirakawaBusOverlay from './ShirakawaBusOverlay';
 import ShirakawaBusPanel from './ShirakawaBusPanel';
 import ShirakawaCertificateModal from './ShirakawaCertificateModal';
+import ShirakawaGoldSealBanner from './ShirakawaGoldSealBanner';
 import ShirakawaHud from './ShirakawaHud';
 import ShirakawaKasetsuDialog from './ShirakawaKasetsuDialog';
 import ShirakawaScene from './ShirakawaScene';
@@ -63,8 +65,8 @@ export default function ShirakawaIslandPage() {
   const copy = getShirakawaCopy(locale);
   const english = locale === 'en';
   const { progress } = useProgress();
-  const certificate = useShirakawaCertificate();
-  const journey = useShirakawaJourney(certificate.owned);
+  const souvenirs = useShirakawaSouvenirs();
+  const journey = useShirakawaJourney(souvenirs.goshuinOwned);
   const mobile = useMobileViewport();
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const [zoneId, setZoneId] = useState<ShirakawaZoneId>(SHIRAKAWA_INITIAL_ZONE);
@@ -76,6 +78,7 @@ export default function ShirakawaIslandPage() {
   const [illuminationElapsed, setIlluminationElapsed] = useState(0);
   const [finale, setFinale] = useState(false);
   const [certificateOpen, setCertificateOpen] = useState(false);
+  const [goldCoinsGranted, setGoldCoinsGranted] = useState(false);
   const [reaction, setReaction] = useState<ShirakawaNpcReaction | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [fadeNonce, setFadeNonce] = useState(0);
@@ -123,6 +126,9 @@ export default function ShirakawaIslandPage() {
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [finale, isIlluminated]);
+
+  // 村長頒獎演出：3.5 秒的展示期結束就自動收掉印章、粒子與橫幅。
+  const showcase = useShirakawaGoldSealShowcase(() => showToast(copy.goldStampEarned));
 
   // 大結局：鏡頭拉遠與全村亮燈都演完，才把和紙紀念證書端出來。
   useEffect(() => {
@@ -197,7 +203,7 @@ export default function ShirakawaIslandPage() {
     }
     const station = npc.station;
     if (!station) return;
-    const entry = shirakawaStationEntry(journey.completed, station, certificate.owned);
+    const entry = shirakawaStationEntry(journey.completed, station, souvenirs.goshuinOwned);
     if (entry === 'locked') {
       const pending = journey.pendingStation ? shirakawaNpcForStation(journey.pendingStation) : null;
       const name = pending ? (english ? pending.nameEn : pending.nameZh) : '';
@@ -223,16 +229,21 @@ export default function ShirakawaIslandPage() {
     journey.answer(optionId);
   };
 
-  /** 本站跑完：蓋章、提示下一站；第六站直接觸發全村亮燈大結局。 */
+  /** 本站跑完：蓋章、提示下一站；第六站寫入御朱印並觸發全村亮燈大結局。 */
   const finishLesson = () => {
     const lesson = journey.finish();
     if (!lesson) return;
     if (lesson.station === null) {
-      showToast(copy.goldStampEarned);
+      // 村長九題全數通過：首通寫入金色合掌印章並實發 200 金幣，接著演動森風頒獎。
+      const granted = souvenirs.claimGoldSeal();
+      setGoldCoinsGranted(granted);
+      showcase.play();
+      setReaction({ npcId: lesson.npcId, action: 'nod', nonce: Date.now() });
       return;
     }
     const station = lesson.station;
     if (shirakawaIsFinalStation(station)) {
+      souvenirs.claimGoshuin();
       setFinale(true);
       setIsIlluminated(true);
       showToast(copy.finaleToast);
@@ -269,6 +280,7 @@ export default function ShirakawaIslandPage() {
     : null;
   const busPaused = busOpen || ride.phase !== 'idle';
   const dialogueOpen = Boolean(journey.state);
+  const showcaseOpen = showcase.active && showcase.elapsed >= 0;
   const finaleElapsed = finale ? illuminationElapsed : -1;
 
   return <main className={`shirakawa-page${interior ? ' is-interior' : ''}`} data-locale={locale}>
@@ -279,8 +291,9 @@ export default function ShirakawaIslandPage() {
         illuminated={isIlluminated}
         illuminationElapsed={illuminationElapsed}
         finaleElapsed={finaleElapsed}
+        showcaseElapsed={showcaseOpen ? showcase.elapsed : -1}
         paused={busPaused}
-        frozen={busPaused || dialogueOpen}
+        frozen={busPaused || dialogueOpen || showcaseOpen}
         mobile={mobile}
         appearance={progress.appearance}
         virtualMoveRef={virtualMoveRef}
@@ -304,7 +317,7 @@ export default function ShirakawaIslandPage() {
       stampCount={journey.stampCount}
       stampTotal={SHIRAKAWA_STAMP_TOTAL}
       stampsEarned={journey.completed}
-      goldEarned={journey.goldEarned}
+      goldEarned={journey.goldEarned || souvenirs.goldSealOwned}
       freeReview={journey.freeReview}
       pendingInterior={pendingNpc?.space === 'interior'}
       onOpenBus={() => setBusOpen(true)}
@@ -322,15 +335,27 @@ export default function ShirakawaIslandPage() {
       onAnswer={handleAnswer}
       onAdvance={journey.advance}
       onFinish={finishLesson}
+      onScrambleWrong={() => {
+        const lesson = journey.lesson;
+        if (!lesson) return;
+        setReaction({ npcId: lesson.npcId, action: 'tiltHead', nonce: Date.now() });
+      }}
       onClose={closeDialogue}
+    />}
+
+    {showcaseOpen && <ShirakawaGoldSealBanner
+      copy={copy}
+      english={english}
+      coinsGranted={goldCoinsGranted}
+      playerName={copy.playerNameFallback}
     />}
 
     {certificateOpen && <ShirakawaCertificateModal
       copy={copy}
       english={english}
       playerName={copy.playerNameFallback}
-      owned={certificate.owned}
-      onClaim={certificate.claim}
+      owned={souvenirs.goshuinOwned}
+      onClaim={souvenirs.claimGoshuin}
       onReplayVoice={() => playShirakawaVoice(SHIRAKAWA_CERTIFICATE.endingVoice)}
       onClose={() => setCertificateOpen(false)}
     />}
@@ -344,7 +369,7 @@ export default function ShirakawaIslandPage() {
       onClose={() => setBusOpen(false)}
     />}
 
-    {mobile && !busPaused && !dialogueOpen && <VirtualJoystick
+    {mobile && !busPaused && !dialogueOpen && !showcaseOpen && <VirtualJoystick
       onChange={(vector) => { virtualMoveRef.current = vector; }}
       label={copy.joystickLabel}
     />}
