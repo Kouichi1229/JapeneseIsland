@@ -1,8 +1,8 @@
 /**
  * 單字冒險島：手機橫式一屏（844×390、932×430 等短螢幕橫向）。
  *
- * 只覆寫 `(orientation: landscape) and (max-height: 540px)`，桌機與手機直向
- * 一律沿用 vocabRpg.css；由 `src/app/globals.css` 緊接 vocabRpg.css 之後載入。
+ * 主要覆寫 `(orientation: landscape) and (max-height: 540px)`，桌機沿用
+ * vocabRpg.css；檔尾另有一段 `(max-width: 900px)` 窄視口規則給 JLPT 試卷用；由 `src/app/globals.css` 緊接 vocabRpg.css 之後載入。
  * 注意：`.vrpg-shell button{font:inherit}` 會蓋掉單一類別選擇器的字級，按鈕字級一律加前綴
  * （`.vrpg-shell`／`.vrpg-battle`）或以「元素＋類別」書寫。
  */
@@ -308,19 +308,89 @@
   .vrpg-stat-value { font-size: 14px; }
   .vrpg-stat-delta { font-size: 9.5px; }
 
-  /* ── JLPT 模擬試卷（手機橫屏一屏免滑動調整） ──────────────────── */
-  .vrpg-map > .vrpg-mock-lobby { grid-column: 1 / span 2; grid-row: 3 / span 2; overflow-y: auto; gap: 6px; }
-  .vrpg-mock-lobby-bar { padding: 8px 12px; }
-  .vrpg-mock-lobby-title { font-size: 14px; }
+  /* ── JLPT 模擬試卷大廳：子項不收縮、整區可捲，標題與計時開關不被裁 ── */
+  .vrpg-map > .vrpg-mock-lobby {
+    grid-column: 1 / span 2;
+    grid-row: 3 / span 2;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    gap: 5px;
+    padding-bottom: max(4px, env(safe-area-inset-bottom));
+  }
+  /* flex 欄位在可捲容器裡預設會收縮子項，卡片頂部就被壓扁裁切；一律不收縮 */
+  .vrpg-mock-lobby > * { flex: 0 0 auto; }
+  .vrpg-mock-lobby-bar { padding: 6px 10px; gap: 6px 10px; flex-wrap: nowrap; }
+  .vrpg-mock-lobby-copy { flex: 1 1 auto; min-width: 0; }
+  .vrpg-mock-lobby-title { font-size: 14px; white-space: nowrap; }
+  .vrpg-mock-lobby-sub { display: none; }
+  .vrpg-mock-mode-switch { flex: 0 0 auto; flex-wrap: nowrap; padding: 3px; }
+  .vrpg-shell .vrpg-mock-mode-btn { padding: 4px 9px; font-size: 11px; white-space: nowrap; }
+  .vrpg-mock-mode-hint { margin: 0; font-size: 10.5px; }
   .vrpg-mock-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .vrpg-mock-card { padding: 10px; gap: 4px; }
-  .vrpg-mock-exam { height: 100dvh; max-height: 100dvh; overflow: hidden; padding: 6px 10px; gap: 6px; }
-  .vrpg-mock-exam-top { padding: 5px 10px; }
-  .vrpg-mock-jump-bar { padding: 4px 8px; gap: 4px; flex-wrap: nowrap; overflow-x: auto; }
-  .vrpg-mock-jump-pill { min-width: 24px; height: 22px; font-size: 10.5px; }
-  .vrpg-mock-paper { flex: 1 1 auto; min-height: 0; padding: 10px 14px; gap: 8px; justify-content: space-between; overflow-y: auto; }
+  .vrpg-mock-card { padding: 8px 10px; gap: 3px; }
+  .vrpg-mock-seal { width: 28px; height: 28px; font-size: 11px; border-radius: 6px; }
+  .vrpg-mock-card-title { font-size: 13.5px; }
+  .vrpg-mock-card-meta { font-size: 10.5px; }
+  .vrpg-mock-card-desc { font-size: 10.5px; line-height: 1.4; }
+  .vrpg-shell .vrpg-mock-start-btn { min-height: 30px; padding: 4px 10px; font-size: 12px; margin-top: 2px; }
+
+  /* ── JLPT 作答頁：頂列＋題號導覽＋題幹＋4 選項一屏，免上下滑 ────── */
+  .vrpg-mock-exam {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    padding: calc(5px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+      calc(5px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    gap: 5px;
+  }
+  .vrpg-mock-exam-top { padding: 4px 10px; gap: 4px 8px; flex-wrap: nowrap; }
+  .vrpg-mock-exam-meta { flex-wrap: nowrap; min-width: 0; }
+  .vrpg-mock-section-title { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vrpg-mock-progress-text { white-space: nowrap; }
+  .vrpg-mock-exam-actions { flex-wrap: nowrap; flex: 0 0 auto; }
+  .vrpg-shell .vrpg-mock-exam-actions .vrpg-btn { min-height: 28px; padding: 3px 10px; font-size: 11.5px; white-space: nowrap; }
+  .vrpg-mock-jump-bar { padding: 4px 8px; gap: 4px; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .vrpg-shell .vrpg-mock-jump-pill { min-width: 24px; height: 22px; font-size: 10.5px; flex: 0 0 auto; }
+  .vrpg-mock-paper { flex: 1 1 auto; min-height: 0; padding: 8px 14px; gap: 6px; justify-content: space-between; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .vrpg-mock-paper-head { padding-bottom: 4px; }
   .vrpg-mock-prompt { font-size: 15px; line-height: 1.45; margin: 0; }
   .vrpg-mock-options { gap: 6px; }
-  .vrpg-mock-option { padding: 6px 10px; }
+  .vrpg-shell .vrpg-mock-option { padding: 6px 10px; }
   .vrpg-mock-option-text { font-size: 12.5px; line-height: 1.35; }
+  .vrpg-mock-paper-foot { padding-top: 4px; }
+  .vrpg-shell .vrpg-mock-paper-foot .vrpg-btn { min-height: 30px; padding: 4px 14px; font-size: 12px; }
+
+  /* ── JLPT 成績單：整頁可捲、卡片壓縮，印章與金幣明細不溢出 ────── */
+  .vrpg-mock-result {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: calc(6px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+      calc(8px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    gap: 8px;
+  }
+  .vrpg-mock-result > * { flex: 0 0 auto; }
+  .vrpg-mock-report-card { padding: 10px 14px; gap: 8px; }
+  .vrpg-mock-report-title { font-size: 16px; }
+  .vrpg-mock-stamp { padding: 4px 12px; font-size: 14px; flex: 0 0 auto; }
+  .vrpg-mock-score-box { padding: 6px 10px; }
+  .vrpg-mock-score-box strong { font-size: 16px; }
+  .vrpg-mock-coin-breakdown, .vrpg-mock-sync-note { padding: 5px 10px; font-size: 11.5px; }
+  .vrpg-shell .vrpg-mock-report-actions .vrpg-btn { min-height: 32px; padding: 5px 14px; font-size: 12px; }
+  .vrpg-mock-review-item { padding: 9px 12px; gap: 5px; }
+  .vrpg-mock-review-prompt { font-size: 13.5px; }
+}
+
+/* 窄視口（含手機直向）：大廳卡片單欄、作答選項單欄，整頁捲動不裁切 */
+@media (max-width: 900px) {
+  .vrpg-mock-lobby-bar { padding: 10px 12px; }
+  .vrpg-mock-cards { grid-template-columns: 1fr; }
+  .vrpg-mock-card { padding: 12px; }
+  .vrpg-mock-exam, .vrpg-mock-result { padding-inline: 10px; }
+  .vrpg-mock-options { grid-template-columns: 1fr; }
+  .vrpg-mock-score-row { grid-template-columns: 1fr 1fr; }
 }
