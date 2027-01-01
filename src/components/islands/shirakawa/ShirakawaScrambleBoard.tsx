@@ -38,9 +38,13 @@ const DRAG_THRESHOLD = 6;
 /**
  * 村長挑戰的「日文語序重組拼圖」：下方待選和風語塊、上方作答拼句區。
  *
- * 點下方積木飛進作答區、點上方積木退回、↺ 清空重排、拼滿後「確認語序」；
- * 也能直接按住積木拖曳：從待選區拖進作答區任意兩塊之間插入、在作答區左右調換、
- * 或把排錯的積木拖回下方待選區。拖曳經過的位置會亮起琥珀色插入指示線。
+ * 三種操作都留在同一塊畫面上：
+ * 1. 點下方積木飛進作答區、點上方積木退回、↺ 清空重排、拼滿後「確認語序」。
+ * 2. 按住積木拖曳（Pointer 事件＋`touch-action: none`，手機跟手不卡頓、頁面不滑動）：
+ *    從待選區拖進作答區任意兩塊之間插入、在作答區左右調換、或拖回下方待選區。
+ * 3. 手機單手神操作：先點一個積木（琥珀色選中態），再點作答區兩塊之間的「＋」
+ *    插入點，積木立刻精準插進那個中間位置，不必把後面的積木全部點掉重排。
+ *
  * 拼對後待選區自動收合，展開完整文法詳解卡（公式、語氣情境、村長點頭與重聽語音）。
  * 狀態全部由 `shirakawaScramble` 的純狀態機計算，這裡只負責畫面與指標事件。
  */
@@ -77,6 +81,8 @@ export default function ShirakawaScrambleBoard({
   const [drag, setDrag] = useState<ScrambleDrag | null>(null);
   const [insertAt, setInsertAt] = useState<number | null>(null);
   const [overPool, setOverPool] = useState(false);
+  /** 選中的語塊：手機玩家先點一塊，再點作答區的「＋」就能插進中間。 */
+  const [selectedTile, setSelectedTile] = useState<string | null>(null);
   const answerRow = useRef<HTMLDivElement | null>(null);
   const poolRow = useRef<HTMLDivElement | null>(null);
   /** 拖曳結束後的 click 事件要吞掉，否則同一個手勢會被處理兩次。 */
@@ -94,16 +100,26 @@ export default function ShirakawaScrambleBoard({
 
   const pick = (tileId: string) => {
     if (done || performance.now() < clickGuard.current) return;
+    setSelectedTile(tileId);
     setState((current) => pickScrambleTile(current, tileId));
   };
 
   const putBack = (index: number) => {
     if (done || performance.now() < clickGuard.current) return;
+    setSelectedTile((current) => (current === state.answer[index] ? null : current));
     setState((current) => returnScrambleTile(current, index));
+  };
+
+  /** 手機一鍵中間插入：把選中的語塊插進作答區第 `index` 格（0 = 最前面）。 */
+  const insertSelected = (index: number) => {
+    if (done || !selectedTile) return;
+    setState((current) => insertScrambleTile(current, selectedTile, index));
+    setSelectedTile(null);
   };
 
   const reshuffle = () => {
     if (done) return;
+    setSelectedTile(null);
     setState((current) => clearScramble(current, scramble));
   };
 
@@ -137,6 +153,7 @@ export default function ShirakawaScrambleBoard({
   ) => {
     if (done) return;
     event.currentTarget.setPointerCapture?.(event.pointerId);
+    setSelectedTile(null);
     setDrag({ tileId, from, index, startX: event.clientX, startY: event.clientY });
     setInsertAt(null);
     setOverPool(false);
@@ -176,6 +193,19 @@ export default function ShirakawaScrambleBoard({
 
   const dragging = Boolean(drag && insertAt !== null);
 
+  /** 作答區的「＋」插入點：夾在兩塊積木之間（含句首與句尾），點一下就精準插入。
+      只有玩家先選中一塊積木時才現身，作答區靜止時保持乾淨不佔寬度。 */
+  const insertSlot = (index: number) => <button
+    key={`slot-${index}`}
+    type="button"
+    className="shirakawa-scramble-slot"
+    data-scramble-slot={index}
+    onClick={() => insertSelected(index)}
+    aria-label={viewCopy.scrambleInsertSlot}
+  >
+    <span aria-hidden="true">+</span>
+  </button>;
+
   return <div className="shirakawa-scramble" data-outcome={state.outcome} data-dragging={drag ? 'true' : 'false'}>
     <p className="keigo-frost-prompt">{copy.scramblePrompt}</p>
 
@@ -185,11 +215,12 @@ export default function ShirakawaScrambleBoard({
         {state.answer.length === 0 && !drag && <p className="shirakawa-scramble-empty">{copy.scrambleAnswerEmpty}</p>}
         {drag && insertAt === 0 && <span className="shirakawa-scramble-insert" aria-hidden="true" />}
         {state.answer.map((tileId, index) => <Fragment key={tileId}>
+          {selectedTile && index > 0 && insertSlot(index)}
           <button
             type="button"
             lang="ja"
             data-scramble-tile={tileId}
-            className={`shirakawa-scramble-tile${done && scrambleTileIsKey(scramble, tileId) ? ' is-key' : ''}${state.wrongIndex === index ? ' is-wrong' : ''}${drag?.tileId === tileId ? ' is-dragging' : ''}`}
+            className={`shirakawa-scramble-tile${done && scrambleTileIsKey(scramble, tileId) ? ' is-key' : ''}${state.wrongIndex === index ? ' is-wrong' : ''}${drag?.tileId === tileId ? ' is-dragging' : ''}${selectedTile === tileId ? ' is-selected' : ''}`}
             onClick={() => putBack(index)}
             onPointerDown={startDrag(tileId, 'answer', index)}
             onPointerMove={moveDrag}
@@ -201,6 +232,7 @@ export default function ShirakawaScrambleBoard({
           </button>
           {drag && insertAt === index + 1 && <span className="shirakawa-scramble-insert" aria-hidden="true" />}
         </Fragment>)}
+        {!done && selectedTile && state.answer.length > 0 && insertSlot(state.answer.length)}
       </div>
     </div>
 
@@ -224,6 +256,9 @@ export default function ShirakawaScrambleBoard({
       </div>
       <p className="shirakawa-scramble-drag-hint">
         <GameIcon name="sparkle" size={12} /> {viewCopy.scrambleDragHint}
+      </p>
+      <p className="shirakawa-scramble-drag-hint">
+        <GameIcon name="check" size={12} /> {viewCopy.scrambleInsertHint}
       </p>
     </div>}
 

@@ -856,6 +856,53 @@
   text-align: center;
 }
 
+/* === 手機一鍵中間插入槽（＋） === */
+/* 作答區每兩塊積木之間（含句首與句尾）都有一個「＋」插入點：
+   先點一個語塊（琥珀色選中態），再點「＋」就能精準插進那個中間位置，
+   不必把後面的積木全部點掉重排。`touch-action: none` 讓連點不會帶動頁面滑動。 */
+.shirakawa-scramble-slot {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  min-height: 28px;
+  padding: 0;
+  border: 1px solid #d99a1f;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fdf0cf, #f6dd9c);
+  color: #7a5410;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: none;
+  box-shadow: 0 0 0 2px rgba(217, 154, 31, 0.25);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.shirakawa-scramble-slot:hover {
+  transform: scale(1.12);
+  filter: brightness(1.04);
+}
+
+/* 選中的語塊：琥珀色邊框＋微浮起，明確告訴玩家「這塊可以插進中間」。 */
+.shirakawa-scramble-tile.is-selected {
+  border-color: #d99a1f;
+  background: linear-gradient(180deg, #fff6df, #f7e3b4);
+  box-shadow: 0 0 0 2px rgba(217, 154, 31, 0.45);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 900px) {
+  .shirakawa-scramble-slot {
+    width: 26px;
+    min-height: 30px;
+    font-size: 14px;
+  }
+}
+
 @keyframes shirakawa-scramble-insert-pulse {
   from {
     opacity: 0.55;

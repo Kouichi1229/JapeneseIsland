@@ -157,16 +157,22 @@ describe('5 款 SVG 御朱印 100% 對齊 specs/temple-goshuin-design.md', () =>
 describe('毛筆書法御朱印：五款統一的四區防跑版版面', () => {
   const brushFont = "'Yu Mincho', 'Hiragino Mincho ProN', 'BIZ UDMincho', 'Noto Serif JP', serif";
 
-  it('中央四字毛筆大字 26px／字重 900／0.9 墨色描邊，並套 feTurbulence 墨韻濾鏡', () => {
+  it('中央四字毛筆大字 26px／字重 900／0.9 墨色描邊，文字改用純淨向量渲染', () => {
     const frame = readFileSync(join(GOSHUIN_DIR, 'TempleGoshuinFrame.tsx'), 'utf8');
     assert.ok(frame.includes(brushFont), '毛筆字堆必須是日文和風明朝體');
     assert.match(frame, /size: 26/);
     assert.match(frame, /weight: 900/);
     assert.match(frame, /strokeWidth: 0\.9/);
-    assert.match(frame, /feTurbulence/);
-    assert.match(frame, /feDisplacementMap/);
     assert.match(frame, /startY: 68/);
     assert.match(frame, /gap: 32/);
+    // 文字不再套位移雜訊：feTurbulence／feDisplacementMap 會把筆畫邊緣撕成鋸齒破洞。
+    const code = frame.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    assert.equal(code.includes('feDisplacementMap'), false, '毛筆字不得再套 feDisplacementMap 位移濾鏡');
+    const textBlock = code.slice(code.indexOf('export function GoshuinVerticalText'));
+    assert.equal(/filter=/.test(textBlock.slice(0, textBlock.indexOf('export function GoshuinSquareSeal'))), false,
+      '<text> 上不得再掛 filter 屬性');
+    // 和紙紙纖維雜訊只留在底紙那一層（不影響文字筆畫）。
+    assert.match(frame, /function PaperGrain/);
   });
 
   it('中央寶印底紋統一置中於 cx 80／cy 115 且透明度 0.28', () => {
@@ -320,6 +326,24 @@ describe('御朱印元件實際渲染', () => {
       assert.equal(/undefined|NaN/.test(markup), false, `${item.id} 渲染出現 undefined 或 NaN`);
       assert.ok((markup.match(/<text/g) ?? []).length >= 4, `${item.id} 缺少毛筆直書字`);
       assert.ok((markup.match(/<(path|polygon|circle|ellipse|rect)/g) ?? []).length >= 4, `${item.id} 缺少印面紋樣`);
+    }
+  });
+
+  it('古剎名只走 aria-label，SVG 內不得再放會跳出原生灰框的 <title>', () => {
+    for (const item of TEMPLE_GOSHUIN_ITEMS) {
+      const markup = renderToStaticMarkup(React.createElement(TempleGoshuinSvg, { id: item.id, title: item.nameJa }));
+      assert.equal(markup.includes('<title'), false, `${item.id} 仍有 <title> 原生提示框`);
+      assert.ok(markup.includes(`aria-label="${item.nameJa}"`), `${item.id} 缺少外層 aria-label 無障礙名稱`);
+    }
+  });
+
+  it('五款書法文字都沒有位移雜訊濾鏡，筆畫邊緣乾淨銳利', () => {
+    for (const item of TEMPLE_GOSHUIN_ITEMS) {
+      const markup = renderToStaticMarkup(React.createElement(TempleGoshuinSvg, { id: item.id, title: item.nameJa }));
+      assert.equal(markup.includes('feDisplacementMap'), false, `${item.id} 的文字仍被位移濾鏡撕出毛邊`);
+      const textTags = markup.match(/<text[^>]*>/g) ?? [];
+      assert.ok(textTags.length >= 4, `${item.id} 缺少毛筆字`);
+      for (const tag of textTags) assert.equal(tag.includes('filter='), false, `${item.id} 的 <text> 仍掛著濾鏡`);
     }
   });
 });

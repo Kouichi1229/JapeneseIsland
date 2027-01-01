@@ -20,6 +20,11 @@ export interface ShirakawaViewCopy {
   binocularZoomOut: string;
   /** 村長語序拼圖的拖曳說明。 */
   scrambleDragHint: string;
+  /** 手機單手操作：選中語塊後點擊作答區「＋」插入點的說明與無障礙名稱。 */
+  scrambleInsertHint: string;
+  scrambleInsertSlot: string;
+  /** 和田家室內說明卡在手機收合成迷你膠囊時的「? 提示」按鈕。 */
+  interiorHintToggle: string;
 }
 
 export const SHIRAKAWA_VIEW_COPY: { zh: ShirakawaViewCopy; en: ShirakawaViewCopy } = {
@@ -33,6 +38,9 @@ export const SHIRAKAWA_VIEW_COPY: { zh: ShirakawaViewCopy; en: ShirakawaViewCopy
     binocularZoomIn: '拉近倍率',
     binocularZoomOut: '拉遠倍率',
     scrambleDragHint: '也可以按住語塊拖曳：拖到上方兩塊之間就能插入，拖回下方就能退回。',
+    scrambleInsertHint: '先點一個語塊，再點上方的 ＋ 就能直接插進句子中間。',
+    scrambleInsertSlot: '插入此位置',
+    interiorHintToggle: '提示',
   },
   en: {
     binocularTitle: 'Binocular lookout',
@@ -44,6 +52,9 @@ export const SHIRAKAWA_VIEW_COPY: { zh: ShirakawaViewCopy; en: ShirakawaViewCopy
     binocularZoomIn: 'Zoom in',
     binocularZoomOut: 'Zoom out',
     scrambleDragHint: 'You can also press and drag a tile: drop it between two tiles above to insert, or drag it back down to return it.',
+    scrambleInsertHint: 'Tap a tile, then tap a + between two tiles above to drop it straight into the middle.',
+    scrambleInsertSlot: 'Insert at this position',
+    interiorHintToggle: 'Hints',
   },
 };
 
