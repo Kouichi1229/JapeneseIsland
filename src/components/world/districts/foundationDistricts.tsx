@@ -7,9 +7,10 @@ import { DistrictSpot } from './DistrictSpot';
 import { mat, mergeParts, singlePart, transformParts, type PartGroup, type PartPose, type PartVec3 } from '../../../features/world/engine/districtParts';
 import {
   boardwalkParts, castleKeepParts, districtGroundParts, foxStatueParts, machiyaParts, machiyaStreetParts,
-  marketStallParts, shrineHallParts, teaHouseParts, toriiCorridorParts, toriiGateParts,
+  marketStallParts, shrineHallParts, toriiCorridorParts, toriiGateParts,
 } from '../../../features/world/engine/districtStructureParts';
 import { hillDeckParts, pineTreeParts, pondParts, sakuraTreeParts, stoneLanternParts } from '../../../features/world/engine/districtNatureParts';
+import { kokoGardenParts } from '../../../features/world/engine/kokoGardenParts';
 
 const at = (parts: PartGroup[], pose: PartPose) => transformParts(parts, pose);
 const one = (geometry: string, color: string, position: PartVec3, options: Parameters<typeof mat>[1] = {}, extra: Omit<PartPose, 'position'> = {}, shadows: { castShadow?: boolean; receiveShadow?: boolean } = {}) =>
@@ -101,17 +102,8 @@ export function renderFoundationDistrict(id: string, night = false): ReactElemen
         at(pineTreeParts(), { position: [-1.6, 0, 2.1], scale: 0.8 }),
       )} />;
     case 'verb-spot-2':
-      return <DistrictSpot parts={mergeParts(
-        districtGroundParts({ radius: 2.5, tone: '#cfc7b0' }),
-        at(pondParts({ radius: 1.2, color: '#67b8be' }), { position: [0.1, 0, 0.3] }),
-        one('box|1.6|0.08|0.42', C.wood, [-0.9, 0.5, 0.2], { roughness: 0.92, flatShading: true }, { rotation: [0, 0.5, 0] }),
-        one('box|1.6|0.04|0.04', C.woodDark, [-0.9, 0.68, 0.0], {}, { rotation: [0, 0.5, 0] }),
-        one('box|1.6|0.04|0.04', C.woodDark, [-0.9, 0.68, 0.4], {}, { rotation: [0, 0.5, 0] }),
-        at(teaHouseParts({ night }), { position: [-1.25, 0, -1.5], rotation: [0, 0.6, 0], scale: 0.85 }),
-        at(pineTreeParts(), { position: [1.55, 0, -1.4], scale: 1.0 }),
-        lantern([1.6, 0, 1.2], 0.8),
-        at(sakuraTreeParts({ color: C.pinkPale }), { position: [1.7, 0, 0.1], scale: 0.7 }),
-      )} />;
+      // 好古園：曲水錦鯉池、踏腳汀步石、石造太鼓橋、數寄屋茶室、枯山水與松楓竹林。
+      return <DistrictSpot parts={kokoGardenParts({ night })} />;
     case 'verb-spot-3':
       return <DistrictSpot parts={mergeParts(
         districtGroundParts({ radius: 2.5, tone: '#cdc5b2' }),

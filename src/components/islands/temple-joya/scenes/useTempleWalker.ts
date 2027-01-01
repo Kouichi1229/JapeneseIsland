@@ -25,6 +25,12 @@ import {
   templeIslandWalkable,
   templeStepAllowed,
 } from "@/features/culture/temple/engine/templeIslandWalk";
+import { TEMPLE_SPAWN_FACING } from "@/features/culture/temple/engine/templeEntranceView";
+import {
+  NPC_BODY_RADIUS,
+  pushActorOutOfCircles,
+  type NpcCircle,
+} from "@/features/world/engine/npcCollision";
 import {
   TEMPLE_AUTO_WALK_SPEED,
   templeAutoWalkRoute,
@@ -52,11 +58,17 @@ export function useTempleWalker({
   onReachStep,
   onArriveStep,
   virtualMoveRef,
+  resetKey,
+  npcCircles,
 }: {
   /** 點右側五步動線時遞增；角色會走到該地標前。 */
   teleport?: { step: TempleStepId; key: number } | null;
   /** 演出禮儀動作的特寫站位：角色走到站位並轉向鏡頭。 */
   poseShot?: TempleGestureShot | null;
+  /** 換古剎時遞增／變動：角色立刻回到入口山門登島起點並轉回參道方向。 */
+  resetKey?: string | number;
+  /** 駐守 NPC 的即時圓形碰撞（僧侶、導覽人偶…）：玩家永遠不會走穿 NPC。 */
+  npcCircles?: readonly NpcCircle[] | null;
   /** 走進某一步的感應圈時回報該步驟（同一個圈離開後才會再觸發）。 */
   onReachStep?: (stepId: TempleStepId) => void;
   /** 沿參道走到該站定點、站定之後回報一次（頁面此時才彈出該站視窗）。 */
@@ -71,7 +83,7 @@ export function useTempleWalker({
   ), []);
   const actor = useRef(spawn.clone());
   const moving = useRef(false);
-  const direction = useRef(Math.PI / 2);
+  const direction = useRef(TEMPLE_SPAWN_FACING);
   const keys = useRef(new Set<string>());
   /** 沿參道的整段路徑（最後一個點就是該站定點）。 */
   const walkQueue = useRef<TempleWalkPose[]>([]);
@@ -94,11 +106,26 @@ export function useTempleWalker({
     replanCooldown.current = 0;
   }, []);
 
+  /**
+   * 站到 NPC 身旁：把落點推出所有駐守 NPC 的圓（`playerRadius + npcRadius`）。
+   * 推出後若會落進牆裡（狹窄參道被 NPC 堵住），寧可停在原地也不穿模。
+   */
+  const avoidNpcs = useCallback((x: number, z: number) => {
+    if (!npcCircles || npcCircles.length === 0) return { x, z };
+    const pushed = pushActorOutOfCircles({ x, z }, npcCircles, NPC_BODY_RADIUS);
+    if (!pushed.hit) return { x, z };
+    return templeIslandWalkable(pushed.x, pushed.z) ? { x: pushed.x, z: pushed.z } : { x, z };
+  }, [npcCircles]);
+
+  /** 換古剎（或重新登島）就回到入口山門起點：座標、朝向與自動走位全部歸零。 */
   useEffect(() => {
     actor.current.copy(spawn);
     stopWalking();
-    direction.current = Math.PI / 2;
-  }, [spawn, stopWalking]);
+    direction.current = TEMPLE_SPAWN_FACING;
+    suppressed.current = null;
+    reportedNear.current = null;
+    setNearStep(null);
+  }, [spawn, stopWalking, resetKey]);
 
   /** 由目前位置重算一次沿參道的路徑；終點一定是該站的感應圈落點。 */
   const planRoute = useCallback((stepId: TempleStepId) => {
@@ -166,10 +193,11 @@ export function useTempleWalker({
       resolvedX = nextX;
     }
     if (resolvedX === prevX && resolvedZ === prevZ) return;
-    actor.current.set(resolvedX, templeIslandHeightAt(resolvedX, resolvedZ), resolvedZ);
+    const safe = avoidNpcs(resolvedX, resolvedZ);
+    actor.current.set(safe.x, templeIslandHeightAt(safe.x, safe.z), safe.z);
     direction.current = Math.atan2(moveX, moveZ);
     moving.current = true;
-  }, [canStand]);
+  }, [avoidNpcs, canStand]);
 
   useFrame((_, delta) => {
     // 禮儀動作特寫：角色走到該站站位、轉向鏡頭，其他輸入一律不處理。
@@ -218,7 +246,8 @@ export function useTempleWalker({
         }, delta, TEMPLE_AUTO_WALK_SPEED);
         walkQueue.current = result.waypoints;
         if (result.moved) {
-          actor.current.set(result.x, templeIslandHeightAt(result.x, result.z), result.z);
+          const safe = avoidNpcs(result.x, result.z);
+          actor.current.set(safe.x, templeIslandHeightAt(safe.x, safe.z), safe.z);
           direction.current = result.heading;
         }
         moving.current = result.moved;

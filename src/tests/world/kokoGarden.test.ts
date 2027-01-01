@@ -1,0 +1,145 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, it } from 'node:test';
+import type { Island } from '../../types';
+import { islands } from '../../data/islands';
+import { KOKO_GARDEN_ORIGIN, KOKO_GARDEN_POND, KOKO_TEA_HOUSE, KOKO_GARDEN_WALL } from '../../data/world/himejiLayout';
+import {
+  kokoGardenAudit,
+  kokoGardenObstacles,
+  kokoGardenPondObstacles,
+  kokoGardenTeaHouseObstacles,
+  kokoGardenWallObstacles,
+} from '../../features/world/engine/kokoGarden';
+import { kokoGardenParts } from '../../features/world/engine/kokoGardenParts';
+import { poseMatrix } from '../../features/world/engine/districtParts';
+import { islandObstacles, resolveIslandPosition } from '../../components/world/islandLayout';
+
+const ROOT = join(__dirname, '../../..');
+function findVerbIsland(): Island {
+  const island = islands.find((entry) => entry.landmarkType === 'himeji-castle');
+  assert.ok(island, '找不到兵庫縣・姬路島（動詞鍛造島）');
+  return island;
+}
+
+const verbIsland = findVerbIsland();
+const gardenSpot = verbIsland.spots.find((spot) => spot.id === 'verb-spot-2');
+assert.ok(gardenSpot, '找不到好古園打卡點');
+
+function read(path: string): string {
+  return readFileSync(join(ROOT, path), 'utf8');
+}
+
+describe('好古園（池泉迴遊庭園）重製', () => {
+  it('庭園原點與打卡點落點一致，不會與 3D 位置錯開', () => {
+    assert.deepEqual([...KOKO_GARDEN_ORIGIN], [gardenSpot.offset[0], gardenSpot.offset[1]]);
+  });
+
+  it('曲水池塘是不規則水窪，不是單一圓餅', () => {
+    assert.ok(KOKO_GARDEN_POND.lumps.length >= 4, '曲水至少要四個互相咬合的水窪');
+    const radii = new Set(KOKO_GARDEN_POND.lumps.map((lump) => lump.radius));
+    assert.ok(radii.size >= 3, '水窪半徑要有大有小，才不會像藍色圓餅');
+    assert.equal(KOKO_GARDEN_POND.waterColor, '#5BA4B5');
+    // 相鄰水窪必須互相咬合，池面才連成一條曲水。
+    const [first, ...rest] = KOKO_GARDEN_POND.lumps;
+    for (const lump of rest) {
+      const distance = Math.hypot(lump.x - first.x, lump.z - first.z);
+      assert.ok(distance < lump.radius + first.radius, '水窪之間必須相連');
+    }
+    assert.ok(KOKO_GARDEN_POND.steppingStones.length >= 5, '汀步石（飛び石）要成串');
+    assert.ok(KOKO_GARDEN_POND.koi.length >= 4, '錦鯉要成群');
+  });
+
+  it('水池深水區、茶室牆體與圍牆都有實體碰撞', () => {
+    const pond = kokoGardenPondObstacles();
+    assert.equal(pond.length, KOKO_GARDEN_POND.lumps.length);
+    for (const [index, obstacle] of pond.entries()) {
+      const lump = KOKO_GARDEN_POND.lumps[index];
+      assert.equal(obstacle.x, KOKO_GARDEN_ORIGIN[0] + lump.x);
+      assert.equal(obstacle.z, KOKO_GARDEN_ORIGIN[1] + lump.z);
+      assert.equal(obstacle.radius, lump.radius);
+    }
+    const house = kokoGardenTeaHouseObstacles();
+    assert.ok(house.length >= 3, '茶室要沿著屋身排碰撞圓');
+    assert.ok(house.every((obstacle) => obstacle.radius >= KOKO_TEA_HOUSE.depth / 2));
+    const walls = kokoGardenWallObstacles();
+    assert.ok(walls.length >= KOKO_GARDEN_WALL.sections.length * 3, '圍牆要沿著牆長排滿碰撞圓');
+    assert.ok(kokoGardenObstacles().length >= pond.length + house.length + walls.length);
+  });
+
+  it('玩家踏不進池水與茶室，但可以沿庭院繞行', () => {
+    for (const lump of KOKO_GARDEN_POND.lumps) {
+      const point = resolveIslandPosition(verbIsland, KOKO_GARDEN_ORIGIN[0] + lump.x, KOKO_GARDEN_ORIGIN[1] + lump.z, { includeSpots: true });
+      assert.ok(
+        Math.hypot(point.x - (KOKO_GARDEN_ORIGIN[0] + lump.x), point.z - (KOKO_GARDEN_ORIGIN[1] + lump.z)) > 0.3,
+        '池水中心必須被推開',
+      );
+    }
+    const teaHouse = resolveIslandPosition(
+      verbIsland,
+      KOKO_GARDEN_ORIGIN[0] + KOKO_TEA_HOUSE.x,
+      KOKO_GARDEN_ORIGIN[1] + KOKO_TEA_HOUSE.z,
+      { includeSpots: true },
+    );
+    assert.ok(
+      Math.hypot(teaHouse.x - (KOKO_GARDEN_ORIGIN[0] + KOKO_TEA_HOUSE.x), teaHouse.z - (KOKO_GARDEN_ORIGIN[1] + KOKO_TEA_HOUSE.z)) > 0.3,
+      '茶室本體必須擋住玩家',
+    );
+    // 庭園前的空地（打卡點正前方）仍可站人。
+    const approach = resolveIslandPosition(
+      verbIsland,
+      KOKO_GARDEN_ORIGIN[0] + 1.9,
+      KOKO_GARDEN_ORIGIN[1] + 2.3,
+      { includeSpots: true },
+    );
+    assert.ok(Math.hypot(approach.x - (KOKO_GARDEN_ORIGIN[0] + 1.9), approach.z - (KOKO_GARDEN_ORIGIN[1] + 2.3)) < 0.35);
+  });
+
+  it('好古園不再被單一一顆大圓封死，改由池水／茶室／圍牆逐項阻擋', () => {
+    const obstacles = islandObstacles(verbIsland);
+    const atGarden = obstacles.filter((obstacle) => (
+      Math.hypot(obstacle.x - KOKO_GARDEN_ORIGIN[0], obstacle.z - KOKO_GARDEN_ORIGIN[1]) < 0.001
+    ));
+    assert.equal(atGarden.length, 0, '打卡點圓心不應再有大圓阻擋');
+    for (const pond of kokoGardenPondObstacles()) {
+      assert.ok(
+        obstacles.some((obstacle) => Math.abs(obstacle.x - pond.x) < 1e-9 && Math.abs(obstacle.z - pond.z) < 1e-9),
+        '島嶼障礙表要包含每一顆池水碰撞',
+      );
+    }
+  });
+
+  it('整座庭園都落在島台草地內，池水不壓到茶室', () => {
+    const audit = kokoGardenAudit(verbIsland.radius ?? 3.5);
+    assert.deepEqual(audit.violations, []);
+    assert.equal(audit.ok, true);
+  });
+
+  it('每個量體都貼地、落在打卡點周圍三公尺內，沒有懸空或飄到海面上', () => {
+    const parts = kokoGardenParts();
+    for (const group of parts) {
+      for (const pose of group.poses) {
+        const matrix = pose.matrix ?? poseMatrix(pose);
+        const y = matrix[13];
+        const distance = Math.hypot(matrix[12], matrix[14]);
+        assert.ok(y > -0.02, `量體不可沉到地面以下（y=${y.toFixed(2)}）`);
+        assert.ok(distance <= 3.3, `量體不可飄出庭園（r=${distance.toFixed(2)}）`);
+      }
+    }
+  });
+
+  it('3D 片段：池水、茶室、屋瓦、石燈籠與松楓竹林都在同一份片段清單裡', () => {
+    const parts = kokoGardenParts();
+    assert.ok(parts.length <= 70, `片段種類過多：${parts.length}`);
+    const poses = parts.reduce((sum, group) => sum + group.poses.length, 0);
+    assert.ok(poses >= 60, '疊石、砂紋、格柵與竹林必須是大量重複量體');
+    const district = read('src/components/world/districts/foundationDistricts.tsx');
+    assert.match(district, /case 'verb-spot-2':[\s\S]{0,220}kokoGardenParts\(\{ night \}\)/);
+    assert.doesNotMatch(district, /case 'verb-spot-2':[\s\S]{0,600}pondParts\(\{ radius: 1\.2/, '舊的藍色圓餅水塘必須拆除');
+    const garden = read('src/features/world/engine/kokoGardenParts.ts');
+    for (const keyword of ['gableRoofParts', 'stoneLanternParts', 'pineTreeParts', 'sakuraTreeParts', 'steppingStones', 'koi']) {
+      assert.ok(garden.includes(keyword), `庭園片段缺少 ${keyword}`);
+    }
+  });
+});

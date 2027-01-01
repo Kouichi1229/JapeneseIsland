@@ -16,6 +16,7 @@ import type { MutableRefObject } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { TEMPLE_SPAWN } from "@/features/culture/temple/engine/templeIslandWalk";
+import { templeEntranceView } from "@/features/culture/temple/engine/templeEntranceView";
 import {
   templeShotLookAt,
   type TempleGestureShot,
@@ -46,6 +47,7 @@ export default function TempleCameraRig({
   mobile,
   focus = false,
   shot = null,
+  resetKey,
 }: {
   actor: MutableRefObject<THREE.Vector3>;
   /** 角色面向（弧度）：機位表缺資料時，特寫鏡頭沿這個方向站到角色正面。 */
@@ -55,11 +57,17 @@ export default function TempleCameraRig({
   focus?: boolean;
   /** 該站寫死的開闊無遮擋特寫機位（`templeGestureCamera`）。 */
   shot?: TempleGestureShot | null;
+  /** 換古剎時變動：鏡頭平滑轉回入口山門正前方的環景視角。 */
+  resetKey?: string | number;
 }) {
   const { camera, gl } = useThree();
-  const yaw = useRef(0);
-  const pitch = useRef(0.62);
-  const distance = useRef(mobile ? 18 : 15);
+  const entrance = templeEntranceView(mobile);
+  const yaw = useRef(entrance.yaw);
+  const pitch = useRef(entrance.pitch);
+  const distance = useRef(entrance.distance);
+  /** 入口視角的目標值：拖曳時同步更新，換古剎時直接歸位，每幀阻尼收斂。 */
+  const yawTarget = useRef(entrance.yaw);
+  const pitchTarget = useRef(entrance.pitch);
   const focusWeight = useRef(0);
   const target = useRef(new THREE.Vector3(TEMPLE_SPAWN[0], 1.1, TEMPLE_SPAWN[1]));
   const scratch = useRef(new THREE.Vector3());
@@ -80,8 +88,8 @@ export default function TempleCameraRig({
       const deltaX = event.clientX - drag.x;
       const deltaY = event.clientY - drag.y;
       if (Math.abs(deltaX) + Math.abs(deltaY) < 4) return;
-      yaw.current -= deltaX * 0.005;
-      pitch.current = THREE.MathUtils.clamp(pitch.current + deltaY * 0.0035, 0.3, 1.12);
+      yawTarget.current -= deltaX * 0.005;
+      pitchTarget.current = THREE.MathUtils.clamp(pitchTarget.current + deltaY * 0.0035, 0.3, 1.12);
       drag.x = event.clientX;
       drag.y = event.clientY;
     };
@@ -104,8 +112,21 @@ export default function TempleCameraRig({
     };
   }, [gl]);
 
+  /**
+   * 換古剎就回到入口山門的環景視角：方位角與俯仰角歸位到角色背後，
+   * 跟隨距離回到預設值，角色本身已由 `useTempleWalker` 放回 `TEMPLE_SPAWN`。
+   */
+  useEffect(() => {
+    const view = templeEntranceView(mobile);
+    yawTarget.current = view.yaw;
+    pitchTarget.current = view.pitch;
+    distance.current = view.distance;
+  }, [mobile, resetKey]);
+
   useFrame((_, delta) => {
     const current = actor.current;
+    yaw.current = THREE.MathUtils.damp(yaw.current, yawTarget.current, 5.5, delta);
+    pitch.current = THREE.MathUtils.damp(pitch.current, pitchTarget.current, 5.5, delta);
     focusWeight.current = THREE.MathUtils.damp(focusWeight.current, focus ? 1 : 0, 4.5, delta);
     const weight = focusWeight.current;
 
@@ -116,8 +137,7 @@ export default function TempleCameraRig({
       1 - Math.exp(-delta * 4.5),
     );
 
-    const baseDistance = mobile ? 18 : 15;
-    distance.current = THREE.MathUtils.damp(distance.current, baseDistance, 3.2, delta);
+    distance.current = THREE.MathUtils.damp(distance.current, entrance.distance, 3.2, delta);
     orbitPosition.current
       .copy(target.current)
       .add(orbitOffset(yaw.current, pitch.current, distance.current));
