@@ -1,3 +1,5 @@
+import { SHRINE_PLATEAU, TEMPLE_APPROACH } from "@/data/culture/templeIsland";
+
 /** 參道兩側不可種樹的走道寬度（含碎石邊）。 */
 const APPROACH_HALF_WIDTH = 4.3;
 
@@ -14,6 +16,11 @@ function blockedByStructure(x: number, z: number): boolean {
   if (Math.abs(x + 4.6) < 3.2 && Math.abs(z - 4) < 2.9) return true; // 手水舍
   if (Math.abs(x - 5) < 3.6 && Math.abs(z + 16) < 3.4) return true; // 社務所
   if (Math.abs(x - 4.4) < 2.6 && Math.abs(z + 4.2) < 2.2) return true; // 繪馬掛所
+  // 東側引道與連通橋橋頭：不種樹，玩家才走得過去古寺區。
+  if (x > SHRINE_PLATEAU.maxX - 2.2) return true;
+  if (x > TEMPLE_APPROACH.paving.x0 - 0.9
+    && z > TEMPLE_APPROACH.paving.z0 - 1.1
+    && z < TEMPLE_APPROACH.paving.z1 + 1.1) return true;
   return false;
 }
 

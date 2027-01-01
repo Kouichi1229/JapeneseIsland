@@ -17,6 +17,7 @@ import {
 } from "./islandStructures";
 import { EggBeacon, NodeHitArea, NodeRing, StationMarker } from "./nodeMarkers";
 import ShrineCameraRig from "./shrineCameraRig";
+import TempleIslandScene from "../temple/TempleIslandScene";
 import { GROVE_LANDMARKS, LANTERN_PAIRS } from "./shrineLayout";
 import type { ShrineIslandSceneProps } from "./shrineSceneTypes";
 import { useShrineWalker } from "./useShrineWalker";
@@ -73,6 +74,8 @@ export default function ShrineSceneContents({
     <EmaRack emaWishes={emaWishes} onOpenEmaRack={onOpenEmaRack} onOpenEmaWish={onOpenEmaWish} />
 
     <ShrineLandmarks shrine={shrine} />
+    {/* 右區古寺領土：海峽對岸的圓角島台、和風連通橋與五大地標。 */}
+    <TempleIslandScene />
     <EggBeacon
       point={points.egg}
       label={shrine.scene.specialEgg.nameJa}

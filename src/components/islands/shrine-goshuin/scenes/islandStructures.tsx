@@ -8,6 +8,7 @@ import {
   getVegetationMaterials,
   type ShrineGroundPalette,
 } from "../shrineSceneMaterials";
+import { SHRINE_PLATEAU } from "@/data/culture/templeIsland";
 import type { ForestInstance } from "./forest";
 import { WORLD_FLOAT_LABEL_CLASS } from "@/components/world/WorldFloatLabel";
 
@@ -245,10 +246,14 @@ export function ShrineGround({ palette }: { palette: ShrineGroundPalette }) {
     edge: new THREE.MeshStandardMaterial({ color: palette.edge, roughness: 1, flatShading: true }),
   }), [palette]);
 
+  // 島台右緣縮到海峽西岸，右側海面才能擴建獨立的古寺島台（見 data/culture/templeIsland）。
+  const plateau: [number, number, number] = [SHRINE_PLATEAU.width, 0.44, SHRINE_PLATEAU.depth];
+  const plateauCenter: [number, number, number] = [SHRINE_PLATEAU.centerX, -0.22, SHRINE_PLATEAU.centerZ];
+
   if (palette.water) {
     return <group>
-      <mesh position={[0, -0.22, -2]} material={materials.ground}>
-        <boxGeometry args={[46, 0.44, 58]} />
+      <mesh position={plateauCenter} material={materials.ground}>
+        <boxGeometry args={plateau} />
       </mesh>
       <mesh position={[0, 0.28, 4]} material={M.lightWood}>
         <boxGeometry args={[7, 0.12, 30]} />
@@ -257,8 +262,8 @@ export function ShrineGround({ palette }: { palette: ShrineGroundPalette }) {
   }
 
   return <group>
-    <mesh position={[0, -0.22, -2]} material={materials.ground}>
-      <boxGeometry args={[40, 0.44, 54]} />
+    <mesh position={plateauCenter} material={materials.ground}>
+      <boxGeometry args={plateau} />
     </mesh>
     <mesh position={[0, 0.01, -2]} material={M.moss}>
       <boxGeometry args={[9, 0.06, 48]} />

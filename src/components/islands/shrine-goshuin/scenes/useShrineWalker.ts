@@ -7,11 +7,15 @@ import { useFrame } from "@react-three/fiber";
 import type { ShrineRouteNodeId } from "@/data/culture/shrineRituals";
 import type { ShrineCultureItem } from "@/features/culture/types";
 import {
+  SHRINE_WALK_REGION,
+  TEMPLE_AREA_MIN_X,
+  templeIslandHeightAt,
+  templeIslandWalkable,
+  templeStepAllowed,
+} from "@/features/culture/temple/engine/templeIslandWalk";
+import {
   SPAWN,
   VIEW_EGG_KINDS,
-  WALK_LIMIT_X,
-  WALK_MAX_Z,
-  WALK_MIN_Z,
   buildBlockedRects,
   getShrineNodePoints,
   groundHeightFor,
@@ -52,6 +56,23 @@ export function useShrineWalker({
     (rect) => x > rect.x0 && x < rect.x1 && z > rect.z0 && z < rect.z1,
   ), [blocked]);
 
+  /** 腳底高度：左區神社走原有地形，右區古寺走島台／橋面／石階的曲線。 */
+  const heightAt = useCallback((x: number, z: number) => (
+    x >= TEMPLE_AREA_MIN_X ? templeIslandHeightAt(x, z) : groundHeightFor(shrine.id, x, z)
+  ), [shrine.id]);
+
+  /** 這一步能不能站：先在左區神社參道內，或落在古寺區的分區裡，再檢查高低差。 */
+  const canStand = useCallback((x: number, z: number) => {
+    const inShrinePath = x >= SHRINE_WALK_REGION.x0 && x <= SHRINE_WALK_REGION.x1
+      && z >= SHRINE_WALK_REGION.z0 && z <= SHRINE_WALK_REGION.z1;
+    if (inShrinePath) {
+      if (isBlocked(x, z)) return false;
+    } else if (!templeIslandWalkable(x, z)) {
+      return false;
+    }
+    return templeStepAllowed(actor.current.x, actor.current.y, x, heightAt(x, z));
+  }, [heightAt, isBlocked]);
+
   useEffect(() => {
     actor.current.copy(spawn);
     walkTarget.current = null;
@@ -63,10 +84,10 @@ export function useShrineWalker({
   useEffect(() => {
     if (!teleport) return;
     const point = points[teleport.node];
-    walkTarget.current = new THREE.Vector3(point.x, groundHeightFor(shrine.id, point.x, point.z), point.z);
+    walkTarget.current = new THREE.Vector3(point.x, heightAt(point.x, point.z), point.z);
     suppressNode.current = teleport.node;
     direction.current = Math.atan2(point.x - actor.current.x, point.z - actor.current.z) || Math.PI;
-  }, [points, shrine.id, teleport]);
+  }, [heightAt, points, teleport]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -122,19 +143,23 @@ export function useShrineWalker({
 
     if (moveX || moveZ) {
       const speed = running ? 6.4 : 4.4;
-      const nextX = THREE.MathUtils.clamp(actor.current.x + moveX * speed * delta, -WALK_LIMIT_X, WALK_LIMIT_X);
-      const nextZ = THREE.MathUtils.clamp(actor.current.z + moveZ * speed * delta, WALK_MIN_Z, WALK_MAX_Z);
-      let resolvedX = actor.current.x;
-      let resolvedZ = actor.current.z;
-      if (!isBlocked(nextX, nextZ)) {
+      const nextX = actor.current.x + moveX * speed * delta;
+      const nextZ = actor.current.z + moveZ * speed * delta;
+      const prevX = actor.current.x;
+      const prevZ = actor.current.z;
+      let resolvedX = prevX;
+      let resolvedZ = prevZ;
+      if (canStand(nextX, nextZ)) {
         resolvedX = nextX;
         resolvedZ = nextZ;
-      } else if (!isBlocked(actor.current.x, nextZ)) {
+      } else if (canStand(actor.current.x, nextZ)) {
         resolvedZ = nextZ;
-      } else if (!isBlocked(nextX, actor.current.z)) {
+      } else if (canStand(nextX, actor.current.z)) {
         resolvedX = nextX;
       }
-      actor.current.set(resolvedX, groundHeightFor(shrine.id, resolvedX, resolvedZ), resolvedZ);
+      // 點擊走位撞牆時直接收掉目標，避免角色貼著牆抖動。
+      if (running && resolvedX === prevX && resolvedZ === prevZ) walkTarget.current = null;
+      actor.current.set(resolvedX, heightAt(resolvedX, resolvedZ), resolvedZ);
       direction.current = Math.atan2(moveX, moveZ);
       moving.current = true;
     } else {

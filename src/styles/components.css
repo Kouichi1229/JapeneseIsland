@@ -1368,6 +1368,8 @@ button .game-icon,a .game-icon{pointer-events:none}
 .shrine-landmark-label.is-stage{background:#fff2ea;border-color:#d98f6c;color:#7a3220}
 .shrine-landmark-label.is-shamusho{background:#fff2ea;border-color:#d98f6c;color:#7a3220}
 .shrine-landmark-label.is-ema{background:#fff7e0;border-color:#e0b96a;color:#6b4a1f}
+/* --- 右區古寺領土：風雷山門、常香爐、鐘樓、大本堂與納經所名牌 --- */
+.shrine-landmark-label.is-temple{background:#f3ede0f0;border-color:#8a8272;color:#3b2820;font-size:11px;letter-spacing:.04em;box-shadow:0 3px 12px #26292e40}
 /* --- 參道動線（右側快捷清單） --- */
 .shrine-approach-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .shrine-approach-mode{font-size:.62rem;font-weight:800;padding:2px 8px;border-radius:999px;border:1px dashed var(--shrine-border);color:var(--shrine-muted);white-space:nowrap}
