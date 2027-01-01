@@ -5,10 +5,12 @@ import { act } from 'react-dom/test-utils';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { LocaleProvider } from '@/i18n/LocaleProvider';
 import { TEMPLE_PILGRIMAGE_STEPS, templeStep, type TempleStepId } from '@/data/culture/templePilgrimage';
-import { TEMPLE_BELL_QUESTIONS } from '@/data/culture/templeBellQuest';
 import {
+  answerTempleBellQuestion,
   createTempleBellQuestState,
   strikeTempleBellByHand,
+  templeBellCurrentQuestion,
+  templeBellQuestionCount,
   type TempleBellQuestState,
 } from '@/features/culture/temple/engine/templeBellQuest';
 import TemplePilgrimagePanel from '@/components/islands/temple-joya/panels/TemplePilgrimagePanel';
@@ -87,6 +89,7 @@ function bellPanel(state: TempleBellQuestState) {
     onFinalStrike: noop,
     onHandStrike: noop,
     onModeChange: noop,
+    onReplay: noop,
     onClose: noop,
   });
 }
@@ -149,25 +152,46 @@ describe('古寺步驟彈窗', () => {
 
 describe('108 除夜鐘雙模式面板', () => {
   it('快問快答模式顯示第一題與 0 / 108 進度', () => {
-    const html = render(bellPanel(createTempleBellQuestState()));
-    expect(html).toContain(TEMPLE_BELL_QUESTIONS[0].promptJa);
+    const state = createTempleBellQuestState(() => 0.35);
+    const html = render(bellPanel(state));
+    expect(html).toContain(templeBellCurrentQuestion(state).promptJa);
     expect(html).toContain('0 / 108');
     expect(html).toContain('temple-bell-mode is-active');
+    expect(html).toContain(`${templeBellQuestionCount(state)} 問`);
+  });
+
+  it('答對第一題後一定出現「下一題 →」按鈕，回饋與按鈕同一列不會卡題', () => {
+    const state = createTempleBellQuestState(() => 0.35);
+    const answered = answerTempleBellQuestion(state, templeBellCurrentQuestion(state).answerId).state;
+    const html = render(bellPanel(answered));
+    expect(html).toContain('答對了，撞鐘一次，煩惱消散。');
+    expect(html).toContain('temple-bell-feedback-row');
+    expect(html).toContain('temple-bell-next');
+    expect(html).toContain('下一題 →');
+  });
+
+  it('英文版答對後同樣看得到下一步按鈕', () => {
+    const state = createTempleBellQuestState(() => 0.35);
+    const answered = answerTempleBellQuestion(state, templeBellCurrentQuestion(state).answerId).state;
+    const html = render(bellPanel(answered), 'en');
+    expect(html).toContain('Next question →');
+    expect(HAN.test(stripJapanese(html))).toBe(false);
   });
 
   it('十題答完後出現親手敲第 108 下的按鈕', () => {
     const html = render(bellPanel({
-      ...createTempleBellQuestState(),
-      correctCount: TEMPLE_BELL_QUESTIONS.length,
+      ...createTempleBellQuestState(() => 0.35),
+      correctCount: templeBellQuestionCount(createTempleBellQuestState()),
       quizProgress: 107,
       awaitingFinalStrike: true,
     }));
     expect(html).toContain('107 / 108');
     expect(html).toContain('temple-bell-final-button');
+    expect(html).toContain('親手敲響第 108 響新年鐘聲');
   });
 
   it('親手連敲模式有撞木按鈕，滿 108 下顯示隱藏稱號', () => {
-    let state: TempleBellQuestState = { ...createTempleBellQuestState(), mode: 'hand' };
+    let state: TempleBellQuestState = { ...createTempleBellQuestState(() => 0.35), mode: 'hand' };
     for (let i = 0; i < 108; i += 1) state = strikeTempleBellByHand(state);
     const html = render(bellPanel(state));
     expect(html).toContain('108 / 108');
@@ -177,7 +201,7 @@ describe('108 除夜鐘雙模式面板', () => {
   });
 
   it('英文版鐘樓面板零中文殘留', () => {
-    const html = render(bellPanel(createTempleBellQuestState()), 'en');
+    const html = render(bellPanel(createTempleBellQuestState(() => 0.35)), 'en');
     expect(HAN.test(stripJapanese(html))).toBe(false);
   });
 });

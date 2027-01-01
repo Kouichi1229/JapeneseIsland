@@ -184,6 +184,7 @@ export default function TempleIslandPage({ island }: { island: Island }) {
       onFinalStrike={temple.finalStrike}
       onHandStrike={temple.handStrike}
       onModeChange={temple.changeBellMode}
+      onReplay={temple.replayBellQuiz}
       onClaimJoyaSeal={temple.claimJoyaSeal}
       onClose={temple.closeBell}
     />}

@@ -98,10 +98,12 @@ describe('單字冒險島手機橫式一屏：版面契約', () => {
     assert.doesNotMatch(read('src/styles/vocabRpgMobileLandscape.css'), /vrpg-admin-badge|vrpg-portal-entry|vrpg-lock-card/);
   });
 
-  it('JLPT 大廳不裁切：子項不收縮、整區可捲，計時開關與三卡完整', () => {
-    assert.match(LANDSCAPE_CSS, /\.vrpg-map > \.vrpg-mock-lobby \{[\s\S]*?min-height: 0;[\s\S]*?overflow-y: auto;/);
-    assert.match(LANDSCAPE_CSS, /\.vrpg-mock-lobby > \* \{ flex: 0 0 auto; \}/);
-    assert.match(LANDSCAPE_CSS, /\.vrpg-mock-cards \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
+  it('JLPT 大廳搬進右半邊：計時開關＋N3／N2 上排、N1 下排，一屏免滑', () => {
+    // 大廳整區落在右欄（第 2 欄）並吃滿整頁高度，不再被推到畫面下方。
+    assert.match(LANDSCAPE_CSS, /\.vrpg-map > \.vrpg-mock-lobby \{[\s\S]*?grid-column: 2;[\s\S]*?grid-row: 1 \/ span 4;[\s\S]*?min-height: 0;[\s\S]*?overflow: hidden;/);
+    // 上排兩張、下排一張：2 欄 × 2 列，N1 橫跨兩欄。
+    assert.match(LANDSCAPE_CSS, /\.vrpg-mock-lobby \.vrpg-mock-cards \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*grid-template-rows: repeat\(2, minmax\(0, 1fr\)\);/);
+    assert.match(LANDSCAPE_CSS, /\.vrpg-mock-lobby \.vrpg-mock-card\.level-n1 \{\s*grid-column: 1 \/ span 2;/);
     assert.match(LANDSCAPE_CSS, /\.vrpg-shell \.vrpg-mock-mode-btn \{[\s\S]*?white-space: nowrap;/);
   });
 

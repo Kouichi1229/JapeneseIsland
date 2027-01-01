@@ -48,6 +48,7 @@ export interface TempleRitualCopy {
   bellWrong: string;
   bellHint: string;
   bellNext: string;
+  bellReplay: string;
   bellFinalPrompt: string;
   bellFinalButton: string;
   bellPurified: string;
@@ -99,9 +100,10 @@ export const TEMPLE_RITUAL_COPY: Record<ActiveLocale, TempleRitualCopy> = {
     bellCorrect: '答對了，撞鐘一次，煩惱消散。',
     bellWrong: '再想想：{hint}',
     bellHint: '提示',
-    bellNext: '下一問',
+    bellNext: '下一題 →',
+    bellReplay: '再修一次百八煩惱',
     bellFinalPrompt: '煩惱已淨化 107 下，最後一下留給你親手敲響。',
-    bellFinalButton: '親手敲下第 108 下',
+    bellFinalButton: '親手敲響第 108 響新年鐘聲',
     bellPurified: '百八煩惱盡淨，新年祝福降臨。',
     bellHandHint: '隨時可以親手敲鐘，每敲一下消散一個日文煩惱詞。',
     bellStrikeButton: '親手敲鐘',
@@ -148,9 +150,10 @@ export const TEMPLE_RITUAL_COPY: Record<ActiveLocale, TempleRitualCopy> = {
     bellCorrect: 'Correct — one strike, one worry gone.',
     bellWrong: 'Not yet: {hint}',
     bellHint: 'Hint',
-    bellNext: 'Next question',
+    bellNext: 'Next question →',
+    bellReplay: 'Purify the 108 worries again',
     bellFinalPrompt: 'One hundred and seven worries are cleared. The final stroke is yours.',
-    bellFinalButton: 'Strike the 108th bell yourself',
+    bellFinalButton: 'Ring the 108th New Year bell yourself',
     bellPurified: 'All 108 worries are cleared. A New Year blessing arrives.',
     bellHandHint: 'You can strike at any time; every stroke dissolves one Japanese worry word.',
     bellStrikeButton: 'Strike the bell',

@@ -13,6 +13,8 @@ import {
   answerTempleBellQuestion,
   claimTempleBellHandReward,
   createTempleBellQuestState,
+  prepareTempleBellQuizOnOpen,
+  restartTempleBellQuiz,
   setTempleBellMode,
   strikeTempleBellByHand,
   strikeTempleBellFinal,
@@ -27,6 +29,10 @@ export interface TempleBellQuestApi {
   finalStrike: () => void;
   handStrike: () => void;
   changeBellMode: (mode: TempleBellMode) => void;
+  /** 每次開啟面板時重抽十題並打散選項（半途的進度不受影響）。 */
+  refreshBellQuiz: () => void;
+  /** 淨化完成後再抽一輪新的十題。 */
+  replayBellQuiz: () => void;
 }
 
 export function useTempleBellQuest({ addCoins }: { addCoins: (amount: number) => void }): TempleBellQuestApi {
@@ -71,6 +77,14 @@ export function useTempleBellQuest({ addCoins }: { addCoins: (amount: number) =>
     setBellState((previous) => setTempleBellMode(previous, next));
   }, []);
 
+  const refreshBellQuiz = useCallback(() => {
+    setBellState((previous) => prepareTempleBellQuizOnOpen(previous));
+  }, []);
+
+  const replayBellQuiz = useCallback(() => {
+    setBellState((previous) => restartTempleBellQuiz(previous));
+  }, []);
+
   return useMemo(() => ({
     bellState,
     answerBell,
@@ -78,5 +92,7 @@ export function useTempleBellQuest({ addCoins }: { addCoins: (amount: number) =>
     finalStrike,
     handStrike,
     changeBellMode,
-  }), [bellState, answerBell, advanceBell, finalStrike, handStrike, changeBellMode]);
+    refreshBellQuiz,
+    replayBellQuiz,
+  }), [bellState, answerBell, advanceBell, finalStrike, handStrike, changeBellMode, refreshBellQuiz, replayBellQuiz]);
 }
