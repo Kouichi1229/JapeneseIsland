@@ -335,4 +335,12 @@ describe('純閒聊持久化', () => {
     assert.equal(writeLoveCasualHistory(history, null), false);
     assert.deepEqual(readLoveCasualHistory(null, DAY1), createEmptyLoveCasualHistory(DAY1));
   });
+
+  it('對話框不露出內部機制小字：好感度分層與不消耗次數提示都不顯示', () => {
+    const panel = readFileSync(
+      join(__dirname, '../../../src/components/world/love/LoveCasualChatPanel.tsx'),
+      'utf8',
+    );
+    assert.doesNotMatch(panel, /好感度第|純閒聊不消耗|love-casual-hint/);
+  });
 });

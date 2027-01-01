@@ -134,11 +134,12 @@ export default function LoveCasualChatPanel({
   if (!chat) return null;
 
   const portraitSrc = `/images/love/${npc.id}_normal.png`;
+  // 好感度分層是內部抽句機制，不顯示給玩家；只有情境與稀有台詞才有標籤。
   const topicLabel = chat.kind === 'situation' && chat.situation
     ? t(SITUATION_LABEL[chat.situation])
     : chat.kind === 'rare'
       ? t('稀有台詞')
-      : t('好感度第 {tier} 層', { tier: chat.tier ?? 1 });
+      : null;
   const chattedToday = history.npcs[npc.id]?.todayIds.length ?? 0;
 
   return <div className="love-casual-chat">
@@ -146,7 +147,7 @@ export default function LoveCasualChatPanel({
       <span className="love-scenario-chip">
         <GameIcon name="sparkle" size={12} /> {t('純閒聊・無限')}
       </span>
-      <span className="love-casual-topic">{topicLabel}</span>
+      {topicLabel && <span className="love-casual-topic">{topicLabel}</span>}
       <div className="love-dialog-tools">
         <button
           type="button"
@@ -192,10 +193,6 @@ export default function LoveCasualChatPanel({
             <GameIcon name="heart" size={12} /> {t('今天已聊 {count} 個話題', { count: chattedToday })}
           </span>
         </div>
-
-        <p className="love-casual-hint">
-          <GameIcon name="bulb" size={12} /> {t('純閒聊不消耗今日對話次數，也不會改變好感度。')}
-        </p>
       </div>
     </div>
   </div>;
