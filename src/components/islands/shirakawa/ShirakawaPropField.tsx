@@ -19,10 +19,13 @@ function PropMesh({
   prop,
   glow,
   onSelectBus,
+  onSelectBinoculars,
 }: {
   prop: ShirakawaProp;
   glow: number;
   onSelectBus?: () => void;
+  /** 點望遠鏡本體：先走到目鏡前，再切進望遠鏡賞景。 */
+  onSelectBinoculars?: () => void;
 }) {
   // 城跡展望台上的柵欄、望遠鏡與木牌要跟著平台抬高，其餘分區一律貼地。
   const baseY = prop.baseY ?? shirakawaHeightAt(prop.zoneId, prop.x, prop.z);
@@ -51,7 +54,13 @@ function PropMesh({
     case 'fence':
       return <SnowFence position={position} rotation={rotation} />;
     case 'binoculars':
-      return <Binoculars position={position} />;
+      return <group
+        onClick={(event) => { event.stopPropagation(); onSelectBinoculars?.(); }}
+        onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
+        onPointerOut={() => { document.body.style.cursor = 'auto'; }}
+      >
+        <Binoculars position={position} />
+      </group>;
     case 'tree':
       // 雪松高度直接吃資料層的 7.5m～9.5m，不再被碰撞盒寬度縮小成矮樹。
       return <CedarTree position={position} height={prop.height} />;
@@ -82,11 +91,13 @@ export default function ShirakawaPropField({
   illuminated = false,
   illuminationElapsed = 0,
   onSelectBus,
+  onSelectBinoculars,
 }: {
   zoneId: ShirakawaZoneId;
   illuminated?: boolean;
   illuminationElapsed?: number;
   onSelectBus?: () => void;
+  onSelectBinoculars?: () => void;
 }) {
   const props = shirakawaPropsForZone(zoneId);
   return <>
@@ -98,6 +109,7 @@ export default function ShirakawaPropField({
           ? shirakawaHouseGlow(prop.id, illuminationElapsed, illuminated)
           : 1}
         onSelectBus={onSelectBus}
+        onSelectBinoculars={onSelectBinoculars}
       />
     ))}
   </>;

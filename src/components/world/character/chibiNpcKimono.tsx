@@ -10,8 +10,11 @@
 import * as THREE from 'three';
 import type { ChibiNpcWardrobe } from '../../../data/character/chibiNpcRig';
 
-/** 捧物時手臂往前抬起的角度（弧度）。 */
-const HOLD_ARM_ANGLE = 1;
+/**
+ * 捧物時手臂往前抬起的角度（弧度）。
+ * 負值才會把肩膀往下垂的手臂往前轉到胸前；正值會把手甩到背後（舊版雙手背在身後的 bug）。
+ */
+const HOLD_ARM_ANGLE = -1;
 const DOWN_ARM_ANGLE = 0.12;
 
 export default function KimonoNpcBody({ wardrobe: W }: { wardrobe: ChibiNpcWardrobe }) {

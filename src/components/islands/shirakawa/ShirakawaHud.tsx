@@ -27,6 +27,7 @@ export default function ShirakawaHud({
   pendingInterior,
   onOpenBus,
   onClimbObservatory,
+  onBinocularLook,
   onToggleIllumination,
   onExitInterior,
 }: {
@@ -49,6 +50,8 @@ export default function ShirakawaHud({
   onOpenBus: () => void;
   /** 只有荻町城跡展望台所在的分區才顯示「走上城跡展望台」。 */
   onClimbObservatory: () => void;
+  /** 展望台的雙筒望遠鏡：按下即進入賞景模式。 */
+  onBinocularLook: () => void;
   onToggleIllumination: () => void;
   onExitInterior: () => void;
 }) {
@@ -119,6 +122,9 @@ export default function ShirakawaHud({
         </button>
         {showsObservatory && <button type="button" className="shirakawa-secondary" onClick={onClimbObservatory}>
           <GameIcon name="hiker" size={14} /> {copy.observatoryUp}
+        </button>}
+        {showsObservatory && <button type="button" className="shirakawa-secondary" onClick={onBinocularLook}>
+          <GameIcon name="sparkle" size={14} /> {copy.binocularLook}
         </button>}
         {zoneId === 'deai_bridge' && <button type="button" className="shirakawa-secondary" onClick={onToggleIllumination}>
           <GameIcon name="lantern" size={14} /> {illuminated ? copy.illuminationOff : copy.illuminationOn}

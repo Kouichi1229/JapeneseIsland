@@ -1,0 +1,42 @@
+/**
+ * 白川鄉「望遠鏡賞景」與「語塊拖曳」的介面文案（繁中／英文）。
+ *
+ * `ui.ts` 的主文案表已達單檔行數上限，這裡只放本單新增的兩組字串；
+ * 兩張表都是純資料、都由 `getShirakawaCopy` 同一個 locale 切換，
+ * `.tsx` 一律不得留中文常值。
+ * 本檔不得引入 React、瀏覽器 API 或 Three.js。
+ */
+
+export interface ShirakawaViewCopy {
+  /** 望遠鏡賞景模式的標題、操作提示與結束鈕。 */
+  binocularTitle: string;
+  binocularHint: string;
+  binocularDragHint: string;
+  binocularExit: string;
+  binocularEntered: string;
+  /** 村長語序拼圖的拖曳說明。 */
+  scrambleDragHint: string;
+}
+
+export const SHIRAKAWA_VIEW_COPY: { zh: ShirakawaViewCopy; en: ShirakawaViewCopy } = {
+  zh: {
+    binocularTitle: '雙筒望遠鏡賞景',
+    binocularHint: '長焦視角俯瞰山谷合掌村與莊川',
+    binocularDragHint: '左右拖曳、滑動或按 ← → 環視山谷聚落',
+    binocularExit: '✕ 結束眺望',
+    binocularEntered: '免費體驗：鏡頭已經切到望遠鏡的長焦視角，慢慢環視山谷吧。',
+    scrambleDragHint: '也可以按住語塊拖曳：拖到上方兩塊之間就能插入，拖回下方就能退回。',
+  },
+  en: {
+    binocularTitle: 'Binocular lookout',
+    binocularHint: 'A telephoto sweep over the valley village and the Shokawa',
+    binocularDragHint: 'Drag, swipe, or press ← → to pan across the valley',
+    binocularExit: '✕ End the lookout',
+    binocularEntered: 'Free to try: the lens is on the valley now, pan around at your own pace.',
+    scrambleDragHint: 'You can also press and drag a tile: drop it between two tiles above to insert, or drag it back down to return it.',
+  },
+};
+
+export function getShirakawaViewCopy(locale: string): ShirakawaViewCopy {
+  return locale === 'en' ? SHIRAKAWA_VIEW_COPY.en : SHIRAKAWA_VIEW_COPY.zh;
+}

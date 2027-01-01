@@ -1,21 +1,25 @@
 /**
  * 冬夜合掌村的玩家走面與碰撞（純計算）。
  *
- * 三條規則：
+ * 四條規則：
  * 1. 走面高度：城跡展望台的木棧雪階是連續斜坡，相逢橋兩端是 0.8m 緩坡，
  *    其餘雪地一律貼地 0，角色不會突然彈起或陷進橋板。
- * 2. 碰撞：合掌屋、候車亭、鳥居、神社本殿、公車與小亭的碰撞盒都會把玩家推開，
+ * 2. 碰撞：合掌屋、候車亭、鳥居、神社本殿、公車、小亭與展望台木護欄的碰撞盒都會把玩家推開，
  *    相逢橋是可走表面而不是障礙物。
- * 3. 邊界：分區雪地外緣與莊川水面（只留橋面走廊）都會把玩家擋住。
+ * 3. 邊界：分區雪地外緣、莊川水面（只留橋面走廊）與村落可通行邊界都會把玩家擋住。
+ * 4. 護欄與雪山坡：木護欄比照建築推出並保留 `playerRadius` 緩衝；有登記可通行邊界的分區
+ *    （和田家聚落）會在雪道邊緣平滑夾制，玩家不會走進雪山斜坡內部。
  * 本檔禁止引入 three／React／瀏覽器 API。
  */
 import { SHIRAKAWA_PLAYER } from '../../../data/shirakawa/player';
+import { shirakawaWalkBounds, type ShirakawaWalkBounds } from '../../../data/shirakawa/walkBounds';
 import {
   SHIRAKAWA_BRIDGE_DECK_Y,
   SHIRAKAWA_SOLID_KINDS,
   shirakawaPropById,
   shirakawaPropsForZone,
   type ShirakawaProp,
+  type ShirakawaPropKind,
 } from '../../../data/shirakawa/worldProps';
 import { SHIRAKAWA_OBSERVATORY, shirakawaZone, type ShirakawaZoneId } from '../../../data/shirakawa/zones';
 import { propRect, pushCircleOutOfRect } from './shirakawaGeometry';
@@ -61,10 +65,15 @@ export function shirakawaWalkHeight(zoneId: ShirakawaZoneId, x: number, z: numbe
   return 0;
 }
 
-/** 可阻擋玩家的量體：建築、鳥居、公車與小亭；橋面是可走表面，不算障礙。 */
+/** 可阻擋玩家的量體：建築、鳥居、公車、小亭與木護欄；橋面是可走表面，不算障礙。 */
+export const SHIRAKAWA_PLAYER_BLOCKING_KINDS: readonly ShirakawaPropKind[] = [
+  ...SHIRAKAWA_SOLID_KINDS,
+  'fence',
+];
+
 export function shirakawaWalkObstacles(zoneId: ShirakawaZoneId): ShirakawaProp[] {
   return shirakawaPropsForZone(zoneId)
-    .filter((prop) => SHIRAKAWA_SOLID_KINDS.includes(prop.kind) && prop.kind !== 'bridge');
+    .filter((prop) => SHIRAKAWA_PLAYER_BLOCKING_KINDS.includes(prop.kind) && prop.kind !== 'bridge');
 }
 
 /** 建築碰撞推出：連續 3 次迭代，轉角同時卡到兩棟房子也能被推到空地。 */
@@ -109,7 +118,40 @@ function clampToZone(point: ShirakawaWalkPoint, zoneId: ShirakawaZoneId): Shirak
 }
 
 /**
- * 把一步移動夾回合法走面：先推離建築，再處理展望台高台／階梯、河岸與分區邊界。
+ * 村落可通行邊界：把玩家夾回雪道矩形內，保留 `playerRadius` 的牆面淨距。
+ * 沿著邊界平行走仍然順暢（只夾住越界的那一軸），不會一走到底就被黏住。
+ */
+export function clampToWalkBounds(
+  point: ShirakawaWalkPoint,
+  bounds: ShirakawaWalkBounds,
+  radius = SHIRAKAWA_PLAYER.radius,
+): ShirakawaWalkPoint {
+  const minX = bounds.minX + radius;
+  const maxX = bounds.maxX - radius;
+  const minZ = bounds.minZ + radius;
+  const maxZ = bounds.maxZ - radius;
+  return {
+    x: Math.min(maxX, Math.max(minX, point.x)),
+    z: Math.min(maxZ, Math.max(minZ, point.z)),
+  };
+}
+
+/** 點是否落在村落可通行邊界內（守門測試與點擊落點使用）。 */
+export function isInsideWalkBounds(
+  zoneId: ShirakawaZoneId,
+  x: number,
+  z: number,
+  radius = SHIRAKAWA_PLAYER.radius,
+): boolean {
+  const bounds = shirakawaWalkBounds(zoneId);
+  if (!bounds) return true;
+  const clamped = clampToWalkBounds({ x, z }, bounds, radius);
+  return Math.abs(clamped.x - x) < 1e-9 && Math.abs(clamped.z - z) < 1e-9;
+}
+
+/**
+ * 把一步移動夾回合法走面：先推離建築與木護欄，再處理展望台高台／階梯、河岸、
+ * 分區邊界與村落可通行邊界。
  * `from` 是移動前的位置，用來決定被河面擋住時要退回哪一岸，
  * 以及這一步是「從階梯正面入口上樓」還是「從階梯側面硬擠」。
  */
@@ -124,7 +166,9 @@ export function shirakawaResolveWalkPosition(
     ? shirakawaObservatoryResolve(pushed.x, pushed.z, from)
     : pushed;
   const banked = zoneId === 'deai_bridge' ? keepOnRiverBanks(walked, from) : walked;
-  return clampToZone(banked, zoneId);
+  const zoned = clampToZone(banked, zoneId);
+  const bounds = shirakawaWalkBounds(zoneId);
+  return bounds ? clampToWalkBounds(zoned, bounds) : zoned;
 }
 
 /** 出生點：接駁巴士的下車點，先確認沒有站在建築裡。 */
@@ -146,5 +190,5 @@ export function shirakawaTalkStandPoint(npc: { x: number; z: number; facing: num
 export function shirakawaWalkBlockingProp(zoneId: ShirakawaZoneId, propId: string): ShirakawaProp | undefined {
   const prop = shirakawaPropById(propId);
   if (!prop || prop.zoneId !== zoneId) return undefined;
-  return SHIRAKAWA_SOLID_KINDS.includes(prop.kind) && prop.kind !== 'bridge' ? prop : undefined;
+  return SHIRAKAWA_PLAYER_BLOCKING_KINDS.includes(prop.kind) && prop.kind !== 'bridge' ? prop : undefined;
 }

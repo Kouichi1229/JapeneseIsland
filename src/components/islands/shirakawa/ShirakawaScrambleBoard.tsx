@@ -1,35 +1,54 @@
 'use client';
 
-import { useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { GameIcon } from '../../ui/GameIcons';
 import type { ShirakawaCopy } from '../../../data/shirakawa/ui';
+import type { ShirakawaViewCopy } from '../../../data/shirakawa/uiView';
 import type { ShirakawaQuestion } from '../../../data/shirakawa/kasetsu';
 import type { ShirakawaScramble } from '../../../data/shirakawa/kasetsu/scramble';
 import { resolveShirakawaName } from '../../../features/shirakawa/engine/shirakawaKasetsuCopy';
 import {
   clearScramble,
   createScrambleState,
+  insertScrambleTile,
+  moveScrambleTile,
   pickScrambleTile,
   returnScrambleTile,
   scrambleAnswerJa,
   scrambleFilled,
+  scrambleInsertIndex,
   scrambleTileIndex,
   scrambleTileIsKey,
   submitScramble,
 } from '../../../features/shirakawa/engine/shirakawaScramble';
 import ShirakawaFormulaCard from './ShirakawaFormulaCard';
 
+/** 拖曳中的積木：記住它原本在待選區還是作答區，放手時才知道要插入還是調換。 */
+interface ScrambleDrag {
+  tileId: string;
+  from: 'pool' | 'answer';
+  index: number;
+  startX: number;
+  startY: number;
+}
+
+/** 拖曳判定門檻（像素）：小於這個距離視為點擊，維持原本「點一下就放入／退回」。 */
+const DRAG_THRESHOLD = 6;
+
 /**
  * 村長挑戰的「日文語序重組拼圖」：下方待選和風語塊、上方作答拼句區。
  *
- * 點下方積木飛進作答區、點上方積木退回、↺ 清空重排、拼滿後「確認語序」。
+ * 點下方積木飛進作答區、點上方積木退回、↺ 清空重排、拼滿後「確認語序」；
+ * 也能直接按住積木拖曳：從待選區拖進作答區任意兩塊之間插入、在作答區左右調換、
+ * 或把排錯的積木拖回下方待選區。拖曳經過的位置會亮起琥珀色插入指示線。
  * 拼對後待選區自動收合，展開完整文法詳解卡（公式、語氣情境、村長點頭與重聽語音）。
- * 狀態全部由 `shirakawaScramble` 的純狀態機計算，這裡只負責畫面與點擊。
+ * 狀態全部由 `shirakawaScramble` 的純狀態機計算，這裡只負責畫面與指標事件。
  */
 export default function ShirakawaScrambleBoard({
   question,
   scramble,
   copy,
+  viewCopy,
   english,
   playerName,
   solved,
@@ -42,6 +61,8 @@ export default function ShirakawaScrambleBoard({
   question: ShirakawaQuestion;
   scramble: ShirakawaScramble;
   copy: ShirakawaCopy;
+  /** 白川鄉專屬文案（拖曳提示）。 */
+  viewCopy: ShirakawaViewCopy;
   english: boolean;
   playerName: string;
   /** 對話狀態機已進入「已作答」，作答區要鎖住並展開詳解。 */
@@ -53,6 +74,13 @@ export default function ShirakawaScrambleBoard({
   onReplayVoice: () => void;
 }) {
   const [state, setState] = useState(() => createScrambleState(scramble));
+  const [drag, setDrag] = useState<ScrambleDrag | null>(null);
+  const [insertAt, setInsertAt] = useState<number | null>(null);
+  const [overPool, setOverPool] = useState(false);
+  const answerRow = useRef<HTMLDivElement | null>(null);
+  const poolRow = useRef<HTMLDivElement | null>(null);
+  /** 拖曳結束後的 click 事件要吞掉，否則同一個手勢會被處理兩次。 */
+  const clickGuard = useRef(0);
   const done = solved || state.outcome === 'correct';
   const answerOption = question.options.find((option) => option.kind === 'correct');
   const translation = answerOption
@@ -65,12 +93,12 @@ export default function ShirakawaScrambleBoard({
   const tileText = (tileId: string) => scramble.tiles[scrambleTileIndex(scramble, tileId)] ?? '';
 
   const pick = (tileId: string) => {
-    if (done) return;
+    if (done || performance.now() < clickGuard.current) return;
     setState((current) => pickScrambleTile(current, tileId));
   };
 
   const putBack = (index: number) => {
-    if (done) return;
+    if (done || performance.now() < clickGuard.current) return;
     setState((current) => returnScrambleTile(current, index));
   };
 
@@ -87,40 +115,116 @@ export default function ShirakawaScrambleBoard({
     if (next.outcome === 'wrong') onWrong();
   };
 
-  return <div className="shirakawa-scramble" data-outcome={state.outcome}>
+  /** 量測作答區每塊積木的中心 x，交給 `scrambleInsertIndex` 換算插入格位。 */
+  const centersOfAnswer = (): number[] => {
+    const row = answerRow.current;
+    if (!row) return [];
+    return Array.from(row.querySelectorAll<HTMLElement>('[data-scramble-tile]')).map((node) => {
+      const rect = node.getBoundingClientRect();
+      return rect.left + rect.width / 2;
+    });
+  };
+
+  const inPoolRow = (clientY: number): boolean => {
+    const row = poolRow.current;
+    if (!row) return false;
+    const rect = row.getBoundingClientRect();
+    return clientY >= rect.top - 10 && clientY <= rect.bottom + 10;
+  };
+
+  const startDrag = (tileId: string, from: ScrambleDrag['from'], index: number) => (
+    event: React.PointerEvent<HTMLButtonElement>,
+  ) => {
+    if (done) return;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    setDrag({ tileId, from, index, startX: event.clientX, startY: event.clientY });
+    setInsertAt(null);
+    setOverPool(false);
+  };
+
+  const moveDrag = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (!drag) return;
+    const travelled = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
+    if (travelled < DRAG_THRESHOLD) return;
+    const overPoolRow = inPoolRow(event.clientY);
+    // 待選區只接收「從作答區拖回來」的積木，其他來源拖到這裡等於放棄。
+    setOverPool(overPoolRow && drag.from === 'answer');
+    setInsertAt(overPoolRow ? null : scrambleInsertIndex(event.clientX, centersOfAnswer()));
+  };
+
+  const endDrag = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (!drag) return;
+    event.currentTarget.releasePointerCapture?.(event.pointerId);
+    const travelled = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
+    const target = insertAt;
+    const backToPool = inPoolRow(event.clientY);
+    setDrag(null);
+    setInsertAt(null);
+    setOverPool(false);
+    if (travelled < DRAG_THRESHOLD) return;
+    clickGuard.current = performance.now() + 320;
+    if (backToPool) {
+      // 拖回下方待選區：只有作答區的積木需要退回，待選區的積木留在原地。
+      if (drag.from === 'answer') setState((current) => returnScrambleTile(current, drag.index));
+      return;
+    }
+    if (target === null) return;
+    setState((current) => (drag.from === 'pool'
+      ? insertScrambleTile(current, drag.tileId, target)
+      : moveScrambleTile(current, drag.index, target)));
+  };
+
+  const dragging = Boolean(drag && insertAt !== null);
+
+  return <div className="shirakawa-scramble" data-outcome={state.outcome} data-dragging={drag ? 'true' : 'false'}>
     <p className="keigo-frost-prompt">{copy.scramblePrompt}</p>
 
-    <div className={`shirakawa-scramble-answer${done ? ' is-correct' : state.outcome === 'wrong' ? ' is-wrong' : ''}`}>
+    <div className={`shirakawa-scramble-answer${done ? ' is-correct' : state.outcome === 'wrong' ? ' is-wrong' : ''}${dragging ? ' is-drop-target' : ''}${overPool ? ' is-returning' : ''}`}>
       <p className="shirakawa-scramble-label">{copy.scrambleAnswerLabel}</p>
-      {state.answer.length === 0
-        ? <p className="shirakawa-scramble-empty">{copy.scrambleAnswerEmpty}</p>
-        : <div className="shirakawa-scramble-tiles">
-          {state.answer.map((tileId, index) => <button
-            key={tileId}
+      <div className="shirakawa-scramble-tiles" ref={answerRow}>
+        {state.answer.length === 0 && !drag && <p className="shirakawa-scramble-empty">{copy.scrambleAnswerEmpty}</p>}
+        {drag && insertAt === 0 && <span className="shirakawa-scramble-insert" aria-hidden="true" />}
+        {state.answer.map((tileId, index) => <Fragment key={tileId}>
+          <button
             type="button"
             lang="ja"
-            className={`shirakawa-scramble-tile${done && scrambleTileIsKey(scramble, tileId) ? ' is-key' : ''}${state.wrongIndex === index ? ' is-wrong' : ''}`}
+            data-scramble-tile={tileId}
+            className={`shirakawa-scramble-tile${done && scrambleTileIsKey(scramble, tileId) ? ' is-key' : ''}${state.wrongIndex === index ? ' is-wrong' : ''}${drag?.tileId === tileId ? ' is-dragging' : ''}`}
             onClick={() => putBack(index)}
+            onPointerDown={startDrag(tileId, 'answer', index)}
+            onPointerMove={moveDrag}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
             disabled={done}
           >
             {resolveShirakawaName(tileText(tileId), playerName)}
-          </button>)}
-        </div>}
+          </button>
+          {drag && insertAt === index + 1 && <span className="shirakawa-scramble-insert" aria-hidden="true" />}
+        </Fragment>)}
+      </div>
     </div>
 
-    {!done && <div className="shirakawa-scramble-pool">
+    {!done && <div className={`shirakawa-scramble-pool${overPool ? ' is-drop-target' : ''}`}>
       <p className="shirakawa-scramble-label">{copy.scramblePoolLabel}</p>
-      <div className="shirakawa-scramble-tiles">
+      <div className="shirakawa-scramble-tiles" ref={poolRow}>
         {state.pool.map((tileId) => <button
           key={tileId}
           type="button"
           lang="ja"
-          className="shirakawa-scramble-tile"
+          data-scramble-tile={tileId}
+          className={`shirakawa-scramble-tile${drag?.tileId === tileId ? ' is-dragging' : ''}`}
           onClick={() => pick(tileId)}
+          onPointerDown={startDrag(tileId, 'pool', -1)}
+          onPointerMove={moveDrag}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
         >
           {resolveShirakawaName(tileText(tileId), playerName)}
         </button>)}
       </div>
+      <p className="shirakawa-scramble-drag-hint">
+        <GameIcon name="sparkle" size={12} /> {viewCopy.scrambleDragHint}
+      </p>
     </div>}
 
     {!done && <p className="shirakawa-scramble-trans">

@@ -67,6 +67,7 @@ export default function ShirakawaWalkRig({
   zoneId,
   fov,
   frozen = false,
+  binocular = false,
   finaleElapsed = -1,
   showcaseElapsed = -1,
   virtualMoveRef,
@@ -78,6 +79,8 @@ export default function ShirakawaWalkRig({
   fov: number;
   /** 對話框、巴士面板開啟時凍結移動。 */
   frozen?: boolean;
+  /** 望遠鏡賞景中：整幀讓給目鏡相機，這裡不碰任何鏡頭參數。 */
+  binocular?: boolean;
   /** 全村亮燈大結局：>= 0 時鏡頭改走拉遠曲線，玩家暫時不能轉鏡頭。 */
   finaleElapsed?: number;
   /** 村長頒獎演出：>= 0 時鏡頭平滑拉近對準玩家，玩家暫時不能轉鏡頭。 */
@@ -150,8 +153,30 @@ export default function ShirakawaWalkRig({
     };
   }, [frozen]);
 
+  // 望遠鏡賞景結束：鏡頭直接擺回角色後上方，不會留在平台上看著目鏡。
+  useEffect(() => {
+    if (binocular) return;
+    const pose = shirakawaFollowCameraPose(actor.current.x, actor.current.y, actor.current.z);
+    camera.position.set(...pose.position);
+    followTarget.current.set(...pose.target);
+    camera.lookAt(followTarget.current);
+    (camera as THREE.PerspectiveCamera).fov = fov;
+    camera.updateProjectionMatrix();
+    const current = controls.current;
+    if (current) {
+      current.target.copy(followTarget.current);
+      current.update();
+    }
+  }, [actor, binocular, camera, fov]);
+
   useFrame(({ camera: frameCamera }, delta) => {
     const dt = Math.min(delta, 0.05);
+
+    // 賞景模式由 `ShirakawaBinocularCamera` 全權控制鏡頭，這裡只把角色停在原地。
+    if (binocular) {
+      moving.current = false;
+      return;
+    }
 
     // 村長頒獎：鏡頭平滑拉近對準玩家，玩家轉身雙手高舉金色合掌印章。
     if (showcaseElapsed >= 0) {
@@ -260,7 +285,7 @@ export default function ShirakawaWalkRig({
   return <OrbitControls
     ref={controls}
     makeDefault
-    enabled={surface === 'zone' && !frozen && finaleElapsed < 0 && showcaseElapsed < 0}
+    enabled={surface === 'zone' && !frozen && !binocular && finaleElapsed < 0 && showcaseElapsed < 0}
     enablePan={false}
     enableDamping
     dampingFactor={0.12}

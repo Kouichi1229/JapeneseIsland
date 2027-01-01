@@ -10,6 +10,7 @@ import {
 } from '../../../data/shirakawa/npcs';
 import type { ShirakawaInteraction } from '../../../data/shirakawa/interactions';
 import { getShirakawaCopy } from '../../../data/shirakawa/ui';
+import { getShirakawaViewCopy } from '../../../data/shirakawa/uiView';
 import { SHIRAKAWA_CERTIFICATE, SHIRAKAWA_STAMP_TOTAL } from '../../../data/shirakawa/stamps';
 import {
   SHIRAKAWA_BUS_RIDE_SECONDS,
@@ -31,13 +32,16 @@ import {
   shirakawaStationLessonIdOf,
   shirakawaStationTitle,
 } from '../../../features/shirakawa/engine/shirakawaStationFlow';
+import { useShirakawaBinocular } from '../../../features/shirakawa/hooks/useShirakawaBinocular';
 import { useShirakawaSouvenirs } from '../../../features/shirakawa/hooks/useShirakawaSouvenirs';
+import { useShirakawaToast } from '../../../features/shirakawa/hooks/useShirakawaToast';
 import { useShirakawaGoldSealShowcase } from '../../../features/shirakawa/hooks/useShirakawaGoldSealShowcase';
 import { useShirakawaJourney } from '../../../features/shirakawa/hooks/useShirakawaJourney';
 import { useI18n } from '../../../i18n/LocaleProvider';
 import { useProgress } from '../../../hooks/useProgress';
 import { useMobileViewport } from '../../../hooks/useMobileViewport';
 import VirtualJoystick, { type JoystickVector } from '../../ui/VirtualJoystick';
+import ShirakawaBinocularOverlay from './ShirakawaBinocularOverlay';
 import ShirakawaBusOverlay from './ShirakawaBusOverlay';
 import ShirakawaBusPanel from './ShirakawaBusPanel';
 import ShirakawaCertificateModal from './ShirakawaCertificateModal';
@@ -63,6 +67,7 @@ export interface ShirakawaNpcReaction {
 export default function ShirakawaIslandPage() {
   const { locale } = useI18n();
   const copy = getShirakawaCopy(locale);
+  const viewCopy = getShirakawaViewCopy(locale);
   const english = locale === 'en';
   const { progress } = useProgress();
   const souvenirs = useShirakawaSouvenirs();
@@ -71,6 +76,8 @@ export default function ShirakawaIslandPage() {
   const virtualMoveRef = useRef<JoystickVector>({ x: 0, y: 0 });
   const [zoneId, setZoneId] = useState<ShirakawaZoneId>(SHIRAKAWA_INITIAL_ZONE);
   const [climbToken, setClimbToken] = useState(0);
+  const binocular = useShirakawaBinocular();
+  const binocularOpen = binocular.binocularOpen;
   const [interior, setInterior] = useState(false);
   const [busOpen, setBusOpen] = useState(false);
   const [ride, setRide] = useState<ShirakawaBusRideState>(createShirakawaBusIdle);
@@ -80,9 +87,8 @@ export default function ShirakawaIslandPage() {
   const [certificateOpen, setCertificateOpen] = useState(false);
   const [goldCoinsGranted, setGoldCoinsGranted] = useState(false);
   const [reaction, setReaction] = useState<ShirakawaNpcReaction | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const { toast, showToast } = useShirakawaToast();
   const [fadeNonce, setFadeNonce] = useState(0);
-  const toastTimer = useRef<number | null>(null);
 
   useEffect(() => {
     if (ride.phase === 'idle' || ride.phase === 'arrived') return;
@@ -102,6 +108,7 @@ export default function ShirakawaIslandPage() {
     if (ride.phase !== 'arrived' || !ride.to) return;
     setZoneId(ride.to);
     setInterior(false);
+    binocular.closeBinoculars();
     setBusOpen(false);
     setFadeNonce((nonce) => nonce + 1);
     setRide(createShirakawaBusIdle());
@@ -138,16 +145,7 @@ export default function ShirakawaIslandPage() {
     setCertificateOpen(true);
   }, [finale, isIlluminated, illuminationElapsed]);
 
-  useEffect(() => () => {
-    if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
-    stopShirakawaVoice();
-  }, []);
-
-  const showToast = (message: string) => {
-    setToast(message);
-    if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(null), 3400);
-  };
+  useEffect(() => () => stopShirakawaVoice(), []);
 
   const depart = (destination: ShirakawaZoneId) => {
     const next = beginShirakawaBusRide(zoneId, destination);
@@ -181,8 +179,11 @@ export default function ShirakawaIslandPage() {
         setIsIlluminated((current) => !current);
         break;
       case 'photo': {
+        if (interaction.id === 'a-binoculars') {
+          binocular.openBinoculars();
+          break;
+        }
         const messages: Record<string, string> = {
-          'a-binoculars': copy.binocularToast,
           'b-pavilion': copy.chiefChallengeHint,
           'c-photo-spot': copy.photoToast,
           'c-ema-wall': copy.emaToast,
@@ -293,13 +294,15 @@ export default function ShirakawaIslandPage() {
         finaleElapsed={finaleElapsed}
         showcaseElapsed={showcaseOpen ? showcase.elapsed : -1}
         paused={busPaused}
-        frozen={busPaused || dialogueOpen || showcaseOpen}
+        frozen={busPaused || dialogueOpen || showcaseOpen || binocularOpen}
         mobile={mobile}
         appearance={progress.appearance}
         virtualMoveRef={virtualMoveRef}
         targetNpcId={targetNpc?.id ?? null}
         reaction={reaction}
         climbToken={climbToken}
+        binocular={binocularOpen}
+        binocularPan={binocular.binocularPan}
         onSelectBus={() => setBusOpen(true)}
         onInteract={handleInteract}
         onTalkNpc={talkTo}
@@ -322,6 +325,7 @@ export default function ShirakawaIslandPage() {
       pendingInterior={pendingNpc?.space === 'interior'}
       onOpenBus={() => setBusOpen(true)}
       onClimbObservatory={() => setClimbToken((token) => token + 1)}
+      onBinocularLook={binocular.openBinoculars}
       onToggleIllumination={() => setIsIlluminated((current) => !current)}
       onExitInterior={() => { journey.close(); setInterior(false); }}
     />
@@ -329,6 +333,7 @@ export default function ShirakawaIslandPage() {
     {journey.state && <ShirakawaKasetsuDialog
       state={journey.state}
       copy={copy}
+      viewCopy={viewCopy}
       english={english}
       playerName={copy.playerNameFallback}
       nextStationTitle={nextStationTitle}
@@ -369,7 +374,14 @@ export default function ShirakawaIslandPage() {
       onClose={() => setBusOpen(false)}
     />}
 
-    {mobile && !busPaused && !dialogueOpen && !showcaseOpen && <VirtualJoystick
+    {binocularOpen && <ShirakawaBinocularOverlay
+      copy={viewCopy}
+      pan={binocular.binocularPan}
+      onPan={binocular.panBinoculars}
+      onExit={binocular.closeBinoculars}
+    />}
+
+    {mobile && !busPaused && !dialogueOpen && !showcaseOpen && !binocularOpen && <VirtualJoystick
       onChange={(vector) => { virtualMoveRef.current = vector; }}
       label={copy.joystickLabel}
     />}

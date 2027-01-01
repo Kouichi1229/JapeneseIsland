@@ -7,6 +7,10 @@
  * 五角木繪馬與兩杯冒熱氣紙杯；全部貼在雙手高度，跟著身體微動作一起動。
  */
 import type { ShirakawaNpc } from '../../../../data/shirakawa/npcs';
+import {
+  SHIRAKAWA_TRIPOD,
+  shirakawaTripodLegs,
+} from '../../../../features/shirakawa/engine/shirakawaTripod';
 
 function Steam({ position }: { position: [number, number, number] }) {
   return <mesh position={position}>
@@ -15,20 +19,41 @@ function Steam({ position }: { position: [number, number, number] }) {
   </mesh>;
 }
 
-/** 攝影師大叔身旁的黑色三腳架。 */
+/**
+ * 攝影師大叔身旁的黑色三腳架：三隻腳的腳尖貼地張開、頂端收束成一點，
+ * 水平雲台在上方撐住單眼相機。姿態全部來自 `shirakawaTripodLegs()`。
+ */
 export function NpcTripod() {
-  return <group position={[0.62, 0, 0.12]}>
-    {[0, 1, 2].map((index) => {
-      const angle = (index / 3) * Math.PI * 2;
-      return <mesh key={`tripod-leg-${index}`} position={[Math.cos(angle) * 0.16, 0.44, Math.sin(angle) * 0.16]}
-        rotation={[Math.sin(angle) * 0.32, 0, -Math.cos(angle) * 0.32]}>
-        <cylinderGeometry args={[0.014, 0.014, 0.92, 6]} />
-        <meshStandardMaterial color="#1F2124" roughness={0.7} metalness={0.25} />
-      </mesh>;
-    })}
-    <mesh position={[0, 0.92, 0]}><cylinderGeometry args={[0.05, 0.05, 0.05, 10]} /><meshStandardMaterial color="#2A2D31" roughness={0.6} metalness={0.3} /></mesh>
-    <mesh position={[0, 1.02, 0]}><boxGeometry args={[0.2, 0.13, 0.12]} /><meshStandardMaterial color="#1B1D20" roughness={0.55} metalness={0.3} /></mesh>
-    <mesh position={[0, 1.02, 0.09]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.045, 0.045, 0.08, 12]} /><meshStandardMaterial color="#4D5A66" metalness={0.55} roughness={0.28} /></mesh>
+  const legs = shirakawaTripodLegs();
+  const { offset, apexY, legRadius, headY, headWidth, headDepth, cameraY, lensLength } = SHIRAKAWA_TRIPOD;
+  return <group position={[offset.x, 0, offset.z]}>
+    {legs.map((leg) => <mesh
+      key={`tripod-leg-${leg.index}`}
+      position={leg.center}
+      quaternion={leg.quaternion}
+      castShadow
+    >
+      <cylinderGeometry args={[legRadius, legRadius * 0.8, leg.length, 6]} />
+      <meshStandardMaterial color="#1F2124" roughness={0.7} metalness={0.25} />
+    </mesh>)}
+    {/* 三隻腳收束的頂端套筒與水平雲台 */}
+    <mesh position={[0, apexY, 0]}>
+      <cylinderGeometry args={[0.05, 0.045, 0.07, 10]} />
+      <meshStandardMaterial color="#2A2D31" roughness={0.6} metalness={0.3} />
+    </mesh>
+    <mesh position={[0, headY, 0]} castShadow>
+      <boxGeometry args={[headWidth, 0.04, headDepth]} />
+      <meshStandardMaterial color="#2A2D31" roughness={0.5} metalness={0.35} />
+    </mesh>
+    {/* 雲台上的單眼相機：機身在上、鏡頭朝前 */}
+    <mesh position={[0, cameraY, 0]} castShadow>
+      <boxGeometry args={[0.2, 0.12, 0.12]} />
+      <meshStandardMaterial color="#1B1D20" roughness={0.55} metalness={0.3} />
+    </mesh>
+    <mesh position={[0, cameraY, headDepth / 2 + lensLength / 2]} rotation={[Math.PI / 2, 0, 0]}>
+      <cylinderGeometry args={[0.045, 0.045, lensLength, 12]} />
+      <meshStandardMaterial color="#4D5A66" metalness={0.55} roughness={0.28} />
+    </mesh>
   </group>;
 }
 
