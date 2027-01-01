@@ -11,6 +11,7 @@ import { templeGoshuinCopy } from "@/data/culture/templeGoshuinCopy";
 import { templeStepState } from "@/features/culture/temple/engine/templeWorshipMode";
 import { playUiClick } from "@/utils/soundEffects";
 import TempleJoyaScene from "./TempleJoyaScene";
+import TempleHudSwitcher from "./panels/TempleHudSwitcher";
 import TemplePilgrimagePanel from "./panels/TemplePilgrimagePanel";
 import TempleStepPanel from "./panels/TempleStepPanel";
 import TempleBellQuestPanel from "./panels/TempleBellQuestPanel";
@@ -46,6 +47,11 @@ export default function TempleIslandPage({ island }: { island: Island }) {
       <h1>{island.name}</h1>
       <p>{island.description}</p>
       <div className="shrine-quick-actions">
+        <TempleHudSwitcher
+          selectedId={temple.selectedTempleId}
+          collectedIds={collectedIds}
+          onSelect={handleSelectTemple}
+        />
         <button type="button" className="preview-shop-button" onClick={handleOpenBell}>
           <span aria-hidden="true">🔔</span> {copy.bellEntry}
         </button>
@@ -85,6 +91,11 @@ export default function TempleIslandPage({ island }: { island: Island }) {
             <span className="shrine-hud-pill is-accent">
               {ritual.stepTitle}・{temple.completedSteps.length} / {TEMPLE_PILGRIMAGE_STEPS.length}
             </span>
+            <TempleHudSwitcher
+              selectedId={temple.selectedTempleId}
+              collectedIds={collectedIds}
+              onSelect={handleSelectTemple}
+            />
             <span className="shrine-hud-pill" lang="ja">{activeStep.nameJa}</span>
             <button type="button" className="shrine-hud-pill is-temple" onClick={handleOpenBell}>
               <span aria-hidden="true">🔔</span> 108

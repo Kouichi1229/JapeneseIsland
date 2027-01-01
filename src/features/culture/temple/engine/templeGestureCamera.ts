@@ -58,9 +58,10 @@ const FACING_MONK = Math.PI;
  *
  * 1. 山門：角色站在雷門前的參道開闊處，鏡頭退到山門外側的參道正中央
  *    （Y = 1.55m），角色轉向鏡頭一禮，巨型燈籠山門成為背景。
- * 2. 常香爐：角色站在爐體斜前方的參道空地，面向香爐；鏡頭擺在常香爐與
- *    大本堂之間的廣場側邊（Y = 1.55m），斜拍角色側面與正面，爐體完全不在
- *    鏡頭與角色之間。
+ * 2. 常香爐：角色站在爐體斜前方的參道空地，面向香爐；鏡頭前移到
+ *    **風雷山門內側、寶藏門與常香爐之間的開闊參道**（X = 27.48，Y = 1.55m），
+ *    以正面斜角（與角色面向夾 40°）拍角色，山門屋頂、巨型燈籠與爐體都
+ *    不會卡在鏡頭與角色之間。
  * 3. 鐘樓：鏡頭站在鐘樓木柱包圍圈之外的開闊空地（Y = 1.8m），由正面開口
  *    望進高台，角色在石階上轉向鏡頭推撞木，大鐘與聲波光環都在畫面裡。
  * 4. 大本堂：角色站在基壇上前方的賽錢箱外側平台，鏡頭退到階梯下方的廣場
@@ -80,7 +81,7 @@ export const TEMPLE_GESTURE_SHOTS: Record<TempleStepId, TempleGestureShot> = {
     step: 'censer',
     actorPos: { ...TEMPLE_STEP_ANCHORS.censer },
     actorFacing: FACING_CENSER,
-    cameraPos: { x: 30.6, y: 1.55, z: 1.7 },
+    cameraPos: { x: 27.48, y: 1.55, z: 6.42 },
     lookHeight: CHEST_HEIGHT,
     headHeight: HEAD_HEIGHT,
   },

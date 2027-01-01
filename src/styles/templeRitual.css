@@ -188,3 +188,55 @@
   .temple-step-actions .shrine-primary-button,
   .temple-step-actions .shrine-ghost-button{min-height:32px;font-size:.7rem}
 }
+
+/* 任務 C：手機版右側「參拜動線・古寺五步」面板 —— 文字不再黏在一起，手指可順滑上下捲動。 */
+@media (max-width:900px), (orientation:landscape) and (max-height:540px){
+  .shrine-island-page .shrine-side .shrine-approach.is-temple{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    max-height:86vh;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-y;
+    overscroll-behavior:contain;
+    padding:8px 10px;
+  }
+  /* 底部「專屬文化體驗」卡片與按鈕：固定高度不被壓扁，彼此留 8px 間距。 */
+  .shrine-island-page .shrine-approach.is-temple .temple-signature-entry,
+  .shrine-island-page .shrine-approach.is-temple .temple-bell-entry,
+  .shrine-island-page .shrine-approach.is-temple .temple-goshuin-button{
+    flex-shrink:0;
+    margin-top:0;
+  }
+  /* 五步清單跟著內容長高，不再被 flex 壓成一團黏在一起的字。 */
+  .shrine-island-page .shrine-approach.is-temple .shrine-route-list{
+    flex:0 0 auto;
+    gap:6px;
+    align-content:start;
+  }
+  .shrine-island-page .shrine-approach.is-temple .shrine-route-step{
+    min-height:40px;
+    gap:8px;
+    padding:6px 8px;
+  }
+  .shrine-island-page .shrine-approach.is-temple .shrine-route-body{
+    gap:3px;
+    line-height:1.45;
+  }
+}
+
+/* 任務 D：左上角狀態膠囊旁的「🏯 切換古剎 ▾」快捷選擇器（手機全屏 3D 也一鍵切換）。 */
+.temple-hud-switcher{position:relative;display:inline-flex;pointer-events:auto}
+.temple-hud-switcher .is-temple-switcher{display:inline-flex;align-items:center;gap:6px;max-width:min(54vw,240px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.temple-hud-switcher-scrim{position:fixed;inset:0;z-index:70;border:0;padding:0;background:transparent;cursor:default}
+.temple-hud-switcher-menu{position:absolute;top:calc(100% + 8px);left:0;z-index:71;width:min(286px,78vw);display:grid;gap:6px;padding:10px;border-radius:16px;border:1px solid var(--temple-gold);background:linear-gradient(165deg,#fdf6e6,#f2e2c2);box-shadow:0 16px 34px #2a1a0d4d}
+.temple-hud-switcher-title{margin:0 0 2px;font-size:.68rem;font-weight:900;letter-spacing:.08em;color:#8a6a34;text-transform:uppercase}
+.temple-hud-switcher-option{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:baseline;width:100%;min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid #e0cba1;background:#fffaf0;color:#4a3a28;text-align:left}
+.temple-hud-switcher-option:hover{border-color:var(--temple-gold)}
+.temple-hud-switcher-name{font-size:.86rem;font-weight:900;color:#2a1f18}
+.temple-hud-switcher-option small{grid-column:1;font-size:.66rem;color:#7b6a52}
+.temple-hud-switcher-option em{grid-column:2;grid-row:1;font-size:.62rem;font-style:normal;font-weight:900;color:#9a8a72;white-space:nowrap}
+.temple-hud-switcher-option em.is-owned{color:#2c6b41}
+.temple-hud-switcher-option.is-selected{border-color:var(--temple-gold);background:linear-gradient(160deg,#fdf1d6,#f0dcb4);box-shadow:0 0 0 2px #c9963f33}
+.temple-hud-switcher-badge{grid-column:2;grid-row:2;justify-self:end;padding:1px 8px;border-radius:999px;background:#b4553f;color:#fff5ec;font-size:.6rem;font-weight:900}

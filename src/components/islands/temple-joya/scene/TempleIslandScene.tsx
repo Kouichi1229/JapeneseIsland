@@ -3,23 +3,24 @@
 /**
  * 「🏯 古剎・除夜鐘島」的 3D 場景組裝。
  *
- * 一條淺草寺式的中軸線由入口筆直往深處：雷門 → 仲見世通（紅白棚架店鋪＋石燈籠）
- * → 寶藏門 → 常香爐廣場 → 大本堂（雙層黑瓦飛簷）＋納經所；
- * 大本堂右前方立弁天山鐘樓，左後方立朱紅五重塔，四周是圓潤松樹林。
- * 尺寸與碰撞一律讀 `data/culture/templeIsland`／`templeSensojiPlan` 與
- * `features/culture/temple/engine`，元件內不硬寫座標。
+ * 島台、參道鋪面、常香爐、納經所與五步感應圈是四座古剎共用的參拜動線；
+ * 建築群則依 `templeId` **整組替換**，彼此不共用雷門與仲見世通：
+ * ① 浅草・金龍古寺：風雷山門 → 仲見世通 → 寶藏門 → 大本堂 ＋ 弁天山鐘樓 ＋ 五重塔。
+ * ② 京都・音羽古寺：仁王門 → 懸空清水舞台 ＋ 音羽三泉 ＋ 楓樹林。
+ * ③ 奈良・大佛古寺：南大門 → 八角燈籠 → 盧舍那大佛殿 ＋ 大佛鼻孔木柱。
+ * ④ 鎌倉・長谷古寺：山門 → 紫陽花參道 → 露天青銅大佛。
+ *
+ * 尺寸與碰撞一律讀 `data/culture/templeIsland`、`templeSensojiPlan`、
+ * `templeGroups` 與 `features/culture/temple/engine`，元件內不硬寫座標。
  */
 import type { TempleStepId } from "@/data/culture/templePilgrimage";
-import TempleBellTower, { useTempleBellRig } from "./TempleBellTower";
+import { templeBuildingGroup, templePaving } from "@/data/culture/templeGroups";
+import AsakusaTempleGroup from "./AsakusaTempleGroup";
+import KamakuraTempleGroup from "./KamakuraTempleGroup";
+import KyotoTempleGroup from "./KyotoTempleGroup";
+import NaraTempleGroup from "./NaraTempleGroup";
 import TempleCenser from "./TempleCenser";
-import TempleHondo from "./TempleHondo";
-import TempleHozomon from "./TempleHozomon";
-import TempleNakamise from "./TempleNakamise";
 import TempleNokyosho from "./TempleNokyosho";
-import TemplePagoda from "./TemplePagoda";
-import TemplePropField from "./TemplePropField";
-import TempleSanmon from "./TempleSanmon";
-import TempleSignatureLandmark from "./TempleSignatureLandmark";
 import TempleStepMarkers from "./TempleStepMarkers";
 import { TempleIslandPlatform, TempleStonePath } from "./TempleIslandTerrace";
 
@@ -38,24 +39,20 @@ export default function TempleIslandScene({
   onSelectStep?: (stepId: TempleStepId) => void;
   /** 目前參拜的古剎名稱：大本堂掛牌會換成這座古剎。 */
   templeName?: string;
-  /** 目前參拜的古剎 ID：大本堂前的專屬地標隨圖鑑切換。 */
+  /** 目前參拜的古剎 ID：整座建築群隨圖鑑切換。 */
   templeId?: string;
 }) {
-  // 鐘與撞木的擺動介面：108 除夜鐘互動直接沿用這組 ref。
-  const rig = useTempleBellRig();
+  const group = templeBuildingGroup(templeId);
   return <group name="temple-island">
     <TempleIslandPlatform />
-    <TempleStonePath />
-    <TempleNakamise />
-    <TempleSanmon />
-    <TempleHozomon />
+    <TempleStonePath paving={templePaving(group)} />
+    {group === "asakusa-kinryu" && <AsakusaTempleGroup strikeToken={strikeToken} templeName={templeName} />}
+    {group === "kyoto-otowa" && <KyotoTempleGroup />}
+    {group === "nara-daibutsu" && <NaraTempleGroup />}
+    {group === "kamakura-hase" && <KamakuraTempleGroup />}
+    {/* 常香爐與納經所是四座古剎共用的參拜設施（第二步與第五步）。 */}
     <TempleCenser />
-    <TempleBellTower rig={rig} strikeToken={strikeToken} />
-    <TempleHondo templeName={templeName} />
-    <TemplePagoda />
     <TempleNokyosho />
-    <TempleSignatureLandmark templeId={templeId} />
-    <TemplePropField />
     {onSelectStep && <TempleStepMarkers completedSteps={completedSteps} onSelectStep={onSelectStep} />}
   </group>;
 }

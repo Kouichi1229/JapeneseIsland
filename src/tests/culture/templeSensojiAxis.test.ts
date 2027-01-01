@@ -151,12 +151,18 @@ describe('淺草寺 1:1 中軸線：零穿模與零浮空', () => {
     }
   });
 
-  it('場景把雷門、仲見世通、寶藏門、常香爐、大本堂、鐘樓、五重塔與松樹林全部掛上', () => {
-    const scene = sceneFile('TempleIslandScene.tsx');
+  it('淺草建築群把雷門、仲見世通、寶藏門、大本堂、鐘樓、五重塔與松樹林全部掛上', () => {
+    // 四座古剎整組切換後，淺草的中軸線量體收斂在 `AsakusaTempleGroup`；
+    // 島台、參道、常香爐與納經所是四座古剎共用的參拜設施，仍掛在場景層。
+    const asakusa = sceneFile('AsakusaTempleGroup.tsx');
     for (const part of [
-      'TempleIslandPlatform', 'TempleStonePath', 'TempleNakamise', 'TempleSanmon', 'TempleHozomon',
-      'TempleCenser', 'TempleBellTower', 'TempleHondo', 'TemplePagoda', 'TempleNokyosho',
+      'TempleNakamise', 'TempleSanmon', 'TempleHozomon', 'TempleBellTower',
+      'TempleHondo', 'TemplePagoda', 'TemplePropField',
     ]) {
+      assert.ok(asakusa.includes(`<${part}`), `淺草建築群缺少 ${part}`);
+    }
+    const scene = sceneFile('TempleIslandScene.tsx');
+    for (const part of ['TempleIslandPlatform', 'TempleStonePath', 'TempleCenser', 'TempleNokyosho', 'AsakusaTempleGroup']) {
       assert.ok(scene.includes(`<${part}`), `古剎場景缺少 ${part}`);
     }
     assert.match(sceneFile('TemplePropField.tsx'), /<TemplePineGrove \/>/);

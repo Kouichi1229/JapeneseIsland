@@ -151,20 +151,34 @@ describe('四大古剎專屬體驗：3D 地標擺位', () => {
 });
 
 describe('四大古剎專屬體驗：接線', () => {
-  it('3D 主地標隨圖鑑選的古剎切換', () => {
-    const landmark = stripComments(read('src/components/islands/temple-joya/scene/TempleSignatureLandmark.tsx'));
-    assert.match(landmark, /templeSignatureKind\(templeId/);
-    assert.match(landmark, /otowa-springs/);
-    assert.match(landmark, /daibutsu-pillar/);
-    assert.match(landmark, /hase-buddha/);
-    assert.match(landmark, /TempleOtowaStage/);
-    assert.match(landmark, /TempleDaibutsuShrine/);
-    assert.match(landmark, /TempleHaseBuddha/);
-
+  it('整座 3D 建築群隨圖鑑選的古剎切換，四座古剎彼此獨立', () => {
     const scene = stripComments(read('src/components/islands/temple-joya/scene/TempleIslandScene.tsx'));
-    assert.match(scene, /<TempleSignatureLandmark templeId=\{templeId\}/);
+    assert.match(scene, /templeBuildingGroup\(templeId/);
+    for (const [group, component] of [
+      ['asakusa-kinryu', 'AsakusaTempleGroup'],
+      ['kyoto-otowa', 'KyotoTempleGroup'],
+      ['nara-daibutsu', 'NaraTempleGroup'],
+      ['kamakura-hase', 'KamakuraTempleGroup'],
+    ] as const) {
+      assert.match(scene, new RegExp(`group === "${group}" && <${component}`), `${group} 沒有掛上自己的建築群`);
+    }
+    // 雷門、仲見世通與寶藏門只屬於淺草，另外三座古剎不得共用。
+    for (const file of ['KyotoTempleGroup', 'NaraTempleGroup', 'KamakuraTempleGroup']) {
+      const source = stripComments(read(`src/components/islands/temple-joya/scene/${file}.tsx`));
+      for (const shared of ['TempleSanmon', 'TempleNakamise', 'TempleHozomon']) {
+        assert.equal(source.includes(shared), false, `${file} 不得共用 ${shared}`);
+      }
+    }
+    const kyoto = stripComments(read('src/components/islands/temple-joya/scene/KyotoTempleGroup.tsx'));
+    assert.match(kyoto, /TempleOtowaStage/);
+    const nara = stripComments(read('src/components/islands/temple-joya/scene/NaraTempleGroup.tsx'));
+    assert.match(nara, /BronzeBuddha/);
+    assert.match(nara, /NostrilPillar/);
+    const kamakura = stripComments(read('src/components/islands/temple-joya/scene/KamakuraTempleGroup.tsx'));
+    assert.match(kamakura, /OpenAirBuddha/);
+    assert.match(kamakura, /HydrangeaBush/);
     const page = read('src/components/islands/temple-joya/TempleIslandPage.tsx');
-    assert.match(page, /templeId=\{temple.selectedTempleId\}/);
+    assert.match(page, /templeId=\{temple\.selectedTempleId\}/);
   });
 
   it('專屬體驗面板提供招牌互動與一鍵領印', () => {

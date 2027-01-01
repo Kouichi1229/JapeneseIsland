@@ -81,3 +81,29 @@ describe('古寺參拜說明頁：手機橫屏一屏免滑動', () => {
     assert.match(shortViewport, /-webkit-line-clamp:2/);
   });
 });
+
+describe('任務 C：手機版右側「參拜動線・古寺五步」面板可順滑捲動', () => {
+  const mobileBlock = CSS.slice(CSS.indexOf('/* 任務 C：手機版右側'));
+
+  it('右側面板加上縱向捲動、動量捲動與 touch-action', () => {
+    const panel = ruleBody(mobileBlock, '.shrine-island-page .shrine-side .shrine-approach.is-temple');
+    assert.match(panel, /max-height:86vh/);
+    assert.match(panel, /overflow-y:auto/);
+    assert.match(panel, /-webkit-overflow-scrolling:touch/);
+    assert.match(panel, /touch-action:pan-y/);
+  });
+
+  it('面板內容改成 8px 間距的縱向堆疊，文字不再黏在一起', () => {
+    const panel = ruleBody(mobileBlock, '.shrine-island-page .shrine-side .shrine-approach.is-temple');
+    assert.match(panel, /display:flex/);
+    assert.match(panel, /flex-direction:column/);
+    assert.match(panel, /gap:8px/);
+  });
+
+  it('底部專屬文化體驗卡片與按鈕不會被 flex 壓扁', () => {
+    assert.match(mobileBlock, /\.temple-signature-entry,/);
+    assert.match(mobileBlock, /\.temple-bell-entry,/);
+    assert.match(mobileBlock, /\.temple-goshuin-button\{/);
+    assert.match(mobileBlock, /flex-shrink:0/);
+  });
+});

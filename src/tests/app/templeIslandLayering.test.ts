@@ -77,7 +77,16 @@ const TEMPLE_FILES = [
   'src/features/culture/temple/hooks/useTempleBellQuest.ts',
   'src/features/culture/temple/hooks/useTempleSignature.ts',
   'src/components/islands/temple-joya/panels/TempleSignaturePanel.tsx',
-  'src/components/islands/temple-joya/scene/TempleSignatureLandmark.tsx',
+  'src/components/islands/temple-joya/scene/AsakusaTempleGroup.tsx',
+  'src/components/islands/temple-joya/scene/KyotoTempleGroup.tsx',
+  'src/components/islands/temple-joya/scene/NaraTempleGroup.tsx',
+  'src/components/islands/temple-joya/scene/KamakuraTempleGroup.tsx',
+  'src/components/islands/temple-joya/scene/TempleGroupHall.tsx',
+  'src/components/islands/temple-joya/scene/TempleGroupTrees.tsx',
+  'src/components/islands/temple-joya/scene/TempleTerrace.tsx',
+  'src/components/islands/temple-joya/panels/TempleHudSwitcher.tsx',
+  'src/data/culture/templeGroups.ts',
+  'src/data/culture/templeSwitchCopy.ts',
   'src/components/islands/temple-joya/scene/TempleOtowaStage.tsx',
   'src/components/islands/temple-joya/scene/TempleDaibutsuShrine.tsx',
   'src/components/islands/temple-joya/scene/TempleHaseBuddha.tsx',
@@ -149,14 +158,60 @@ describe('古剎・除夜鐘島分層守則', () => {
     assert.match(walker, /templeStepAllowed/);
   });
 
-  it('古剎島台與五大地標都掛進獨立島場景，且不再有連通橋', () => {
+  it('古剎島台與四座古剎建築群都掛進獨立島場景，且不再有連通橋', () => {
     const scene = read('src/components/islands/temple-joya/scene/TempleIslandScene.tsx');
-    for (const part of ['TempleIslandPlatform', 'TempleSanmon', 'TempleCenser', 'TempleBellTower', 'TempleHondo', 'TempleNokyosho']) {
+    for (const part of ['TempleIslandPlatform', 'TempleStonePath', 'TempleCenser', 'TempleNokyosho', 'TempleStepMarkers']) {
       assert.ok(scene.includes(part), `古剎場景缺少 ${part}`);
     }
+    for (const group of ['AsakusaTempleGroup', 'KyotoTempleGroup', 'NaraTempleGroup', 'KamakuraTempleGroup']) {
+      assert.ok(scene.includes(`<${group}`), `古剎場景缺少 ${group}`);
+    }
     assert.equal(scene.includes('TempleBridge'), false, '獨立島不該再有連通橋');
+    const asakusa = read('src/components/islands/temple-joya/scene/AsakusaTempleGroup.tsx');
+    for (const part of ['TempleSanmon', 'TempleNakamise', 'TempleHozomon', 'TempleBellTower', 'TempleHondo', 'TemplePagoda']) {
+      assert.ok(asakusa.includes(`<${part}`), `淺草建築群缺少 ${part}`);
+    }
     const contents = read('src/components/islands/temple-joya/scenes/TempleJoyaSceneContents.tsx');
     assert.match(contents, /TempleIslandScene/);
+  });
+
+  it('四座古剎的建築群各自獨立：只有淺草有雷門、仲見世通與寶藏門', () => {
+    const scene = read('src/components/islands/temple-joya/scene/TempleIslandScene.tsx');
+    for (const [group, component] of [
+      ['asakusa-kinryu', 'AsakusaTempleGroup'],
+      ['kyoto-otowa', 'KyotoTempleGroup'],
+      ['nara-daibutsu', 'NaraTempleGroup'],
+      ['kamakura-hase', 'KamakuraTempleGroup'],
+    ] as const) {
+      assert.ok(
+        scene.includes(`group === "${group}" && <${component}`),
+        `${group} 必須條件渲染自己的建築群`,
+      );
+    }
+    for (const file of ['KyotoTempleGroup', 'NaraTempleGroup', 'KamakuraTempleGroup']) {
+      const source = stripComments(read(`src/components/islands/temple-joya/scene/${file}.tsx`));
+      for (const shared of ['TempleSanmon', 'TempleNakamise', 'TempleHozomon']) {
+        assert.equal(source.includes(shared), false, `${file} 不得共用 ${shared}`);
+      }
+      assert.match(source, /from "@\/data\/culture\/templeGroups"/, `${file} 必須讀 templeGroups 的尺寸`);
+    }
+    const groups = stripComments(read('src/data/culture/templeGroups.ts'));
+    assert.equal(/from\s+['"](react|three|@react-three)/.test(groups), false, 'templeGroups 不得引入 React／three');
+    assert.match(groups, /export function templeBuildingGroup/);
+    assert.match(groups, /export function templePaving/);
+  });
+
+  it('左上角 HUD 有「🏯 切換古剎」快捷選擇器，列出四座古剎與御朱印狀態', () => {
+    const switcher = read('src/components/islands/temple-joya/panels/TempleHudSwitcher.tsx');
+    assert.match(switcher, /TEMPLE_SHRINE_GOSHUIN\.map/);
+    assert.match(switcher, /templeSwitchCopy/);
+    assert.match(switcher, /aria-expanded/);
+    const page = read('src/components/islands/temple-joya/TempleIslandPage.tsx');
+    assert.match(page, /<TempleHudSwitcher/);
+    assert.match(page, /onSelect=\{handleSelectTemple\}/);
+    const css = read('src/styles/templeRitual.css');
+    assert.match(css, /\.temple-hud-switcher-menu\{/);
+    assert.match(css, /\.temple-hud-switcher-option\.is-selected\{/);
   });
 
   it('神社島場景不再組裝古寺，右側面板只剩神社動線', () => {
