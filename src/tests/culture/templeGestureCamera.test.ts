@@ -110,7 +110,7 @@ describe('古寺特寫機位：五站開闊無遮擋', () => {
     }
   });
 
-  it('第 1、3、4 站角色轉向鏡頭（正面特寫），第 2、5 站面向香爐與僧侶（側面特寫）', () => {
+  it('第 1、3、4 站角色轉向鏡頭（正面特寫），第 2 站正面斜角，第 5 站側面特寫', () => {
     for (const stepId of ['sanmon', 'bellTower', 'hondo'] as TempleStepId[]) {
       const shot = templeGestureShot(stepId);
       const toCamera = Math.atan2(shot.cameraPos.x - shot.actorPos.x, shot.cameraPos.z - shot.actorPos.z);
@@ -121,13 +121,24 @@ describe('古寺特寫機位：五站開闊無遮擋', () => {
     const nokyosho = templeGestureShot('nokyosho');
     assert.ok(angleDelta(nokyosho.actorFacing, Math.PI) < 0.2, '納經所玩家要面向櫃檯僧侶');
 
-    // 側面特寫必須同時看得到角色的側面與正面：鏡頭與面向夾角落在 60～120 度。
-    for (const stepId of ['censer', 'nokyosho'] as TempleStepId[]) {
-      const shot = templeGestureShot(stepId);
-      const toCamera = Math.atan2(shot.cameraPos.x - shot.actorPos.x, shot.cameraPos.z - shot.actorPos.z);
-      const degrees = (angleDelta(shot.actorFacing, toCamera) * 180) / Math.PI;
-      assert.ok(degrees > 60 && degrees < 120, `${stepId} 的側面特寫角度不對（${degrees.toFixed(0)}°）`);
-    }
+    // 任務 B：常香爐特寫前移到風雷山門內側、寶藏門與常香爐之間的開闊參道，
+    // 以正面斜角（與角色面向夾 25～55 度）拍攝，山門屋頂不再遮住角色。
+    const censerToCamera = Math.atan2(
+      censer.cameraPos.x - censer.actorPos.x,
+      censer.cameraPos.z - censer.actorPos.z,
+    );
+    const censerDegrees = (angleDelta(censer.actorFacing, censerToCamera) * 180) / Math.PI;
+    assert.ok(censerDegrees > 25 && censerDegrees < 55, `常香爐要正面斜角（目前 ${censerDegrees.toFixed(0)}°）`);
+    assert.ok(censer.cameraPos.x > 27.2 && censer.cameraPos.x < 29.0, '常香爐鏡頭要落在寶藏門與常香爐之間');
+    assert.ok(censer.cameraPos.z > 6.0, '常香爐鏡頭要在參道北側的開闊空地，避開山門屋頂');
+
+    // 納經所維持側面特寫：鏡頭與角色面向夾角落在 60～120 度。
+    const nokyoshoToCamera = Math.atan2(
+      nokyosho.cameraPos.x - nokyosho.actorPos.x,
+      nokyosho.cameraPos.z - nokyosho.actorPos.z,
+    );
+    const nokyoshoDegrees = (angleDelta(nokyosho.actorFacing, nokyoshoToCamera) * 180) / Math.PI;
+    assert.ok(nokyoshoDegrees > 60 && nokyoshoDegrees < 120, `納經所的側面特寫角度不對（${nokyoshoDegrees.toFixed(0)}°）`);
   });
 
   it('舊版「相對偏移」機位會被同一支稽核判為遮擋（守門有效）', () => {

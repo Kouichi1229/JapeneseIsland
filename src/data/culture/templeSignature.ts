@@ -55,8 +55,13 @@ export function templeHasSignature(templeId: string): boolean {
  * 空地，玩家走的石板參道與石階淨寬不受影響。
  */
 export const TEMPLE_SIGNATURE_LAYOUT = {
-  /** 清水舞台：從大本堂正面懸出的木造平台，高度在玩家頭頂之上。 */
-  otowaStage: { x: 30.65, z: 5, deckY: 2.4, halfWidth: 0.75, halfDepth: 2.2, thickness: 0.16, railHeight: 0.46 },
+  /**
+   * 清水舞台：從大本堂正面懸出、架在參道南側坡地上的木造平台。
+   *
+   * 平台底面高於角色頭頂（`deckY` = 3.25m），下方就是音羽三泉；
+   * 四根巨型木柱從島面撐起整座舞台，玩家走的石板參道淨寬完全不受影響。
+   */
+  otowaStage: { x: 30.3, z: 1.8, deckY: 3.25, halfWidth: 1.8, halfDepth: 1.5, thickness: 0.2, railHeight: 0.52 },
   /** 音羽三泉：大本堂正面南側的三個石泉。 */
   otowaSprings: [
     { id: 'health' as TempleSpringId, x: 29.95, z: 1.05 },
