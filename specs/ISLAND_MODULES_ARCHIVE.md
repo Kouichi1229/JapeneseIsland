@@ -10,6 +10,7 @@
 - 2-6 金澤茶街
 - 2-7 白川鄉合掌村
 - 2-8 神社與御朱印島／古剎・除夜鐘島
+- 2-9 首頁世界群島街區（`components/world/districts/`）批次規則
 
 ---
 
@@ -83,3 +84,11 @@
         • 五站特寫機位：`engine/templeGestureCamera.ts` 以「絕對座標」定義 `TEMPLE_GESTURE_SHOTS`（每站 `actorPos`／`actorFacing`／`cameraPos`／`lookHeight`／`headHeight`），禁止再用「相對角色偏移」推算鏡頭（會被常香爐、鐘樓木柱、大本堂屋簷擋住）。山門 1.55m、常香爐 1.55m（風雷山門內側、寶藏門與常香爐之間的開闊參道 `x = 27.48`，正面斜角 40°）、鐘樓 1.8m（木柱圈外側）、大本堂 1.75m（階梯下仰拍）、納經所 1.55m。`templeShotSightBlockers`／`templeShotProblems` 做視線遮蔽稽核，`templeCameraRig` 依 `gestureStep` 在軌道鏡頭與定點機位間平滑混合；守門在 `src/tests/culture/templeGestureCamera.test.ts`。
         • 108 除夜鐘與手機一屏：`styles/templeRitual.css` 的 `.temple-bell-options` 固定 `repeat(2, minmax(0, 1fr))` 2 × 2 網格（桌面與手機同一套，不得退回單欄），並同步壓縮 `.temple-bell-modal` 內距、標題、模式切換鈕與進度條，讓標題／模式切換／進度條／日文＋中文題目／四個選項一屏免滑動。參拜作法 `@media (max-width:900px), (max-height:540px)` 走緊湊版：縮內距與行高、日文祈福語卡片減 padding、`演出 3D 禮儀動作` 與 `下一步 →` 以 `repeat(2, minmax(0, 1fr))` 並排；守門在 `src/tests/culture/templeMobileLayout.test.ts`。
         • 四座古剎整座建築群切換（施工單「四座古剎獨立建築切換」）：純資料 `src/data/culture/templeGroups.ts`（`templeBuildingGroup`／`templePaving`、京都／奈良／鎌倉的門與本堂量體、環島林位與花木配色，禁 three／React），3D 拆成四組彼此獨立的輕量子元件：`scene/AsakusaTempleGroup`（雷門 → 仲見世通 → 寶藏門 → 大本堂 ＋ 弁天山鐘樓 ＋ 五重塔 ＋ 松林）、`scene/KyotoTempleGroup`（仁王門 → 懸空清水舞台 ＋ 音羽三泉 ＋ 楓林）、`scene/NaraTempleGroup`（南大門 → 金銅八角燈籠 → 重簷大佛殿 ＋ 大佛鼻孔木柱）、`scene/KamakuraTempleGroup`（山門 → 紫陽花參道 → 露天青銅大佛），共用 `scene/TempleTerrace`（大本堂基壇／鐘樓高台／靜態鐘樓）、`scene/TempleGroupHall`（本堂量體）、`scene/TempleGroupTrees`（圓冠林木）。`scene/TempleIslandScene` 依 `templeBuildingGroup(templeId)` 條件渲染整組建築，**只有淺草有雷門、仲見世通與寶藏門**，常香爐與納經所是四座共用設施。左上角 HUD 的 `panels/TempleHudSwitcher`（`🏯 目前古剎 ▾`，桌面掛在 `shrine-quick-actions`、手機掛在狀態膠囊列）讀 `TEMPLE_SHRINE_GOSHUIN` 列出四座古剎與御朱印收集狀態，文案在 `src/data/culture/templeSwitchCopy.ts`。手機右側「參拜動線・古寺五步」面板在 `styles/templeRitual.css` 加上 `overflow-y:auto`／`-webkit-overflow-scrolling:touch`／`touch-action:pan-y`／`max-height:86vh`，底部「專屬文化體驗」卡片與按鈕 `flex-shrink:0`、間距 8px。守門測試：`src/tests/app/templeIslandLayering.test.ts`、`src/tests/culture/templeSignatureRitual.test.ts`、`templeSensojiAxis.test.ts`、`templeMobileLayout.test.ts`、`templeGestureCamera.test.ts`。
+
+
+2-9. 首頁世界群島街區（`components/world/districts/`）批次規則：
+        • 靜態裝飾一律寫成「片段」：`features/world/engine/district*Parts.ts` 產生 `PartGroup`（幾何鍵＋材質＋實例座標），由 `DistrictInstancedBatch` 依「同幾何＋同材質」合成 `InstancedMesh`。新增石頭、草叢、木板、欄杆、樹冠時請加片段，不要再寫獨立 `<mesh>`。
+        • 座標算式沿用原 JSX：`poseMatrix`／`transformParts` 與 three.js `Object3D` 的 TRS 組合逐位相同（`src/tests/world/districtParts.test.ts` 直接用 `THREE.Matrix4` 比對）。要搬移一整組片段請用 `transformParts(parts, { position, rotation, scale })`，不要自己乘矩陣。
+        • 幾何鍵格式為 `類型|參數…`（例如 `box|0.1|1.24|0.1`、`coneOpen|0.94|2.05|10`），一律對應原本 `<xGeometry args={[...]} />` 的參數；批次元件負責快取共用幾何與材質並登記進 `sharedResourceRegistry`。
+        • **帶 `onClick` 或逐幀動畫的物件不得併入批次**：打卡點群組的點擊仍綁在 `SpotLandmarkMesh` 的外層 `<group>`；蒸氣（`SteamPuffs`）、風車轉子（`Windmill`）、合掌屋（`GasshoHouse`）、船、橋樑、鐘風鈴等以 `DistrictSpot` 的 `children` 保留獨立 mesh。`src/tests/world/districtInteractivity.test.ts` 會擋。
+        • draw call 預算：`src/tests/world/districtMeshBudget.vitest.ts` 要求 42 個街區＋12 座環島步道的繪製物件 ≤ 原本的 40%（目前 4,623 → 1,526）。新增裝飾若把數量推高，請先合併再送 PR。

@@ -1,8 +1,6 @@
 import { createContext, useContext } from 'react';
 
-/** 夜海模式的暖琥珀燈火：窗紙、燈籠、町家格子窗共用同一組色溫 */
-export const NIGHT_AMBER = '#FFB74D';
-export const NIGHT_AMBER_INTENSITY = 1.6;
+export { NIGHT_AMBER, NIGHT_AMBER_INTENSITY } from '../../data/world/nightAmber';
 /** 深海夜藍霧氣，與天穹底部同色，避免遠方露出米色破綻 */
 export const NIGHT_FOG = '#09111E';
 
