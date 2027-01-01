@@ -95,6 +95,8 @@ export interface TempleWorshipApi {
   finalStrike: () => void;
   handStrike: () => void;
   changeBellMode: (mode: TempleBellMode) => void;
+  /** 淨化完成後重新抽十題再挑戰一次。 */
+  replayBellQuiz: () => void;
   /** 納經所領印：寫入護照後打開御朱印彈窗。 */
   claimGoshuin: () => Promise<TempleGoshuinClaimResult>;
   /** 領取「除夜百八鐘・心願成就」特別紀念印。 */
@@ -284,8 +286,10 @@ export function useTempleWorship({
     finishGesture();
     pendingArrival.current = null;
     setStepOpen(false);
+    // 每次開場都重抽十題並打散選項，讓敲鐘挑戰每次都不一樣。
+    bell.refreshBellQuiz();
     setBellOpen(true);
-  }, [finishGesture]);
+  }, [finishGesture, bell.refreshBellQuiz]);
 
   /** 關掉鐘樓面板：只要敲過一次鐘，第三步就算完成，動線自動往下走。 */
   const closeBell = useCallback(() => {
@@ -378,6 +382,7 @@ export function useTempleWorship({
     finalStrike: bell.finalStrike,
     handStrike: bell.handStrike,
     changeBellMode: bell.changeBellMode,
+    replayBellQuiz: bell.replayBellQuiz,
     claimGoshuin,
     claimJoyaSeal,
     openSealPreview,
@@ -387,7 +392,8 @@ export function useTempleWorship({
     sealJustClaimed, joyaOwned, joyaClaimable, stepOpen, bellOpen, bellState, gesture, gesturePlaying,
     gestureFocus, stepAdvanceable, teleport, arriveAtStep, signature,
     selectTemple, selectStep, closeStep, performGesture, nextStep, openBell,
-    closeBell, bell.answerBell, bell.advanceBell, bell.finalStrike, bell.handStrike, bell.changeBellMode, claimGoshuin,
+    closeBell, bell.answerBell, bell.advanceBell, bell.finalStrike, bell.handStrike, bell.changeBellMode,
+    bell.replayBellQuiz, claimGoshuin,
     claimJoyaSeal, openSealPreview, closeSeal,
   ]);
 }

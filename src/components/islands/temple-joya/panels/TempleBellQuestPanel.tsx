@@ -8,12 +8,13 @@
  * 模式② 親手連敲：隨時敲鐘，每敲一下消散一個日文煩惱詞，滿 108 下解鎖隱藏稱號。
  * 面板只讀 `features/culture/temple/engine/templeBellQuest` 的狀態，不自己算規則。
  */
-import { TEMPLE_BELL, TEMPLE_BELL_QUESTIONS, templeBonnouWordByJa } from "@/data/culture/templeBellQuest";
+import { TEMPLE_BELL, templeBonnouWordByJa } from "@/data/culture/templeBellQuest";
 import { templeGoshuinCopy } from "@/data/culture/templeGoshuinCopy";
 import { templeRitualCopy, templeRitualFill } from "@/data/culture/templeRitualCopy";
 import {
   templeBellCurrentQuestion,
   templeBellDisplayProgress,
+  templeBellQuestionCount,
   type TempleBellQuestState,
 } from "@/features/culture/temple/engine/templeBellQuest";
 import { useI18n } from "@/i18n";
@@ -27,6 +28,7 @@ export default function TempleBellQuestPanel({
   onFinalStrike,
   onHandStrike,
   onModeChange,
+  onReplay,
   onClaimJoyaSeal,
   onClose,
 }: {
@@ -40,6 +42,8 @@ export default function TempleBellQuestPanel({
   onFinalStrike: () => void;
   onHandStrike: () => void;
   onModeChange: (mode: "quiz" | "hand") => void;
+  /** 淨化完成後重新抽十題，再修一次百八煩惱。 */
+  onReplay?: () => void;
   /** 領取除夜百八鐘紀念印（寫入冒險者護照）。 */
   onClaimJoyaSeal?: () => void;
   onClose: () => void;
@@ -52,7 +56,8 @@ export default function TempleBellQuestPanel({
   const progress = templeBellDisplayProgress(state);
   const word = state.lastWordJa ? templeBonnouWordByJa(state.lastWordJa) : null;
   const answered = state.lastCorrect === true;
-  const lastQuestion = state.questionIndex >= TEMPLE_BELL_QUESTIONS.length - 1;
+  const totalQuestions = templeBellQuestionCount(state);
+  const lastQuestion = state.questionIndex >= totalQuestions - 1;
 
   return <div className="daily-modal-backdrop" role="presentation" onClick={onClose}>
     <section
@@ -90,9 +95,10 @@ export default function TempleBellQuestPanel({
         </p>
       </div>
 
-      {state.mode === "quiz" && <div className="temple-bell-quiz">
+      {/* 淨化完成後收起題目，把空間留給鐘聲祝福、重挑戰與紀念印。 */}
+      {state.mode === "quiz" && !state.purified && <div className="temple-bell-quiz">
         <p className="temple-bell-question-index">
-          {templeRitualFill(copy.bellQuestion, { n: state.questionIndex + 1, total: TEMPLE_BELL_QUESTIONS.length })}
+          {templeRitualFill(copy.bellQuestion, { n: state.questionIndex + 1, total: totalQuestions })}
         </p>
         <p className="temple-bell-prompt-ja" lang="ja" >{question.promptJa}</p>
         <p className="temple-bell-prompt">{english ? question.promptEn : question.promptZh}</p>
@@ -116,14 +122,20 @@ export default function TempleBellQuestPanel({
           })}
         </ul>
 
-        {answered && <p className="temple-bell-feedback is-correct" role="status">{copy.bellCorrect}</p>}
-        {state.lastCorrect === false && <p className="temple-bell-feedback is-wrong" role="status">
-          {templeRitualFill(copy.bellWrong, { hint: english ? question.hintEn : question.hintZh })}
-        </p>}
-
-        {answered && !state.awaitingFinalStrike && !lastQuestion && <button type="button" className="shrine-primary-button" onClick={onAdvance}>
-          {copy.bellNext}
-        </button>}
+        {/* 回饋提示與「下一題 →」並排同一列：手機橫屏一屏看得到，答對後不會卡在第 1 問。 */}
+        <div className="temple-bell-feedback-row">
+          {answered && <p className="temple-bell-feedback is-correct" role="status">{copy.bellCorrect}</p>}
+          {state.lastCorrect === false && <p className="temple-bell-feedback is-wrong" role="status">
+            {templeRitualFill(copy.bellWrong, { hint: english ? question.hintEn : question.hintZh })}
+          </p>}
+          {answered && !state.awaitingFinalStrike && !lastQuestion && <button
+            type="button"
+            className="shrine-primary-button temple-bell-next"
+            onClick={onAdvance}
+          >
+            {copy.bellNext}
+          </button>}
+        </div>
       </div>}
 
       {state.awaitingFinalStrike && <div className="temple-bell-final">
@@ -133,7 +145,12 @@ export default function TempleBellQuestPanel({
         </button>
       </div>}
 
-      {state.purified && <p className="temple-bell-purified" role="status">🎍 {copy.bellPurified}</p>}
+      {state.purified && <div className="temple-bell-purified-row">
+        <p className="temple-bell-purified" role="status">🎍 {copy.bellPurified}</p>
+        {onReplay && <button type="button" className="shrine-primary-button temple-bell-replay" onClick={onReplay}>
+          {copy.bellReplay}
+        </button>}
+      </div>}
 
       {state.mode === "hand" && <div className="temple-bell-hand">
         <p className="temple-bell-hand-hint">{copy.bellHandHint}</p>

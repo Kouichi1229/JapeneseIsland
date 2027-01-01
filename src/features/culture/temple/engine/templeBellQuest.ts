@@ -10,17 +10,22 @@
  */
 import {
   TEMPLE_BELL,
-  TEMPLE_BELL_QUESTIONS,
-  templeBellQuestion,
   templeBonnouWord,
   type TempleBellQuizQuestion,
 } from '../../../../data/culture/templeBellQuest';
+import {
+  TEMPLE_BELL_QUIZ_SIZE,
+  drawTempleBellQuiz,
+  type TempleBellRandom,
+} from './templeBellQuizSession';
 
 export type TempleBellMode = 'quiz' | 'hand';
 
 export interface TempleBellQuestState {
   /** 目前面板開在哪一種模式。 */
   mode: TempleBellMode;
+  /** 這一次挑戰抽到的十題（題目與選項順序每次開啟都重新洗牌）。 */
+  questions: TempleBellQuizQuestion[];
   /** 十題精華版的除夜鐘進度（0～107）。 */
   quizProgress: number;
   /** 目前題號（0～10）。 */
@@ -47,9 +52,10 @@ export interface TempleBellQuestState {
   lastWordJa: string;
 }
 
-export function createTempleBellQuestState(): TempleBellQuestState {
+export function createTempleBellQuestState(random: TempleBellRandom = Math.random): TempleBellQuestState {
   return {
     mode: 'quiz',
+    questions: drawTempleBellQuiz(random),
     quizProgress: 0,
     questionIndex: 0,
     pickedOptionId: null,
@@ -66,15 +72,54 @@ export function createTempleBellQuestState(): TempleBellQuestState {
 }
 
 /** 答對 `correctCount` 題後除夜鐘推進到第幾下（十題平均推到 107）。 */
-export function templeBellQuizProgress(correctCount: number): number {
-  const total = TEMPLE_BELL_QUESTIONS.length;
-  const safe = Math.min(Math.max(Math.trunc(correctCount), 0), total);
-  return Math.floor((TEMPLE_BELL.quizTarget * safe) / total);
+export function templeBellQuizProgress(
+  correctCount: number,
+  total: number = TEMPLE_BELL_QUIZ_SIZE,
+): number {
+  const size = Math.max(total, 1);
+  const safe = Math.min(Math.max(Math.trunc(correctCount), 0), size);
+  return Math.floor((TEMPLE_BELL.quizTarget * safe) / size);
+}
+
+/** 這一次挑戰的總題數。 */
+export function templeBellQuestionCount(state: TempleBellQuestState): number {
+  return state.questions.length || TEMPLE_BELL_QUIZ_SIZE;
 }
 
 /** 目前這一題。 */
 export function templeBellCurrentQuestion(state: TempleBellQuestState): TempleBellQuizQuestion {
-  return templeBellQuestion(state.questionIndex);
+  const last = Math.max(state.questions.length - 1, 0);
+  return state.questions[Math.min(Math.max(state.questionIndex, 0), last)];
+}
+
+/** 重新抽一次十題（保留模式與親手連敲的進度）。 */
+export function restartTempleBellQuiz(
+  state: TempleBellQuestState,
+  random: TempleBellRandom = Math.random,
+): TempleBellQuestState {
+  const fresh = createTempleBellQuestState(random);
+  return {
+    ...fresh,
+    mode: state.mode,
+    handStrikes: state.handStrikes,
+    asceticUnlocked: state.asceticUnlocked,
+    handRewardClaimed: state.handRewardClaimed,
+  };
+}
+
+/**
+ * 開啟面板時刷新題目：只有「這一輪還沒開始作答」才重抽，
+ * 停在半途或已淨化的進度不會被洗掉。
+ */
+export function prepareTempleBellQuizOnOpen(
+  state: TempleBellQuestState,
+  random: TempleBellRandom = Math.random,
+): TempleBellQuestState {
+  if (state.purified || state.questionIndex > 0 || state.correctCount > 0) return state;
+  if (state.pickedOptionId === null && state.lastCorrect === null && state.strikeToken === 0) {
+    return restartTempleBellQuiz(state, random);
+  }
+  return state;
 }
 
 /** 十題是否全部答對（含第 108 下）。 */
@@ -115,7 +160,8 @@ export function answerTempleBellQuestion(
     };
   }
   const correctCount = state.correctCount + 1;
-  const quizProgress = templeBellQuizProgress(correctCount);
+  const total = templeBellQuestionCount(state);
+  const quizProgress = templeBellQuizProgress(correctCount, total);
   return {
     state: {
       ...state,
@@ -125,7 +171,7 @@ export function answerTempleBellQuestion(
       quizProgress,
       strikeToken: state.strikeToken + 1,
       lastWordJa: question.bonnouJa,
-      awaitingFinalStrike: correctCount >= TEMPLE_BELL_QUESTIONS.length,
+      awaitingFinalStrike: correctCount >= total,
     },
     correct: true,
     struck: true,
@@ -137,7 +183,7 @@ export function answerTempleBellQuestion(
 /** 答對後按「下一問」：換到下一題並清掉作答狀態。 */
 export function advanceTempleBellQuestion(state: TempleBellQuestState): TempleBellQuestState {
   if (state.lastCorrect !== true || state.purified) return state;
-  if (state.questionIndex >= TEMPLE_BELL_QUESTIONS.length - 1) {
+  if (state.questionIndex >= templeBellQuestionCount(state) - 1) {
     return { ...state, lastCorrect: null, pickedOptionId: null };
   }
   return {

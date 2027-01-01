@@ -66,9 +66,16 @@
 .temple-bell-feedback{margin:0 0 8px;padding:6px 10px;border-radius:10px;font-size:.72rem;line-height:1.5}
 .temple-bell-feedback.is-correct{background:#eaf6ed;color:#2c6b41}
 .temple-bell-feedback.is-wrong{background:#fbeae5;color:#8f3a28}
+/* 回饋提示與「下一題 →」同一列：答對後一定看得到下一步，不會卡在同一題。 */
+.temple-bell-feedback-row{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.temple-bell-feedback-row .temple-bell-feedback{flex:1 1 auto;min-width:0;margin:0}
+.temple-bell-next{flex:0 0 auto;white-space:nowrap;min-height:36px;padding:7px 16px;font-size:.78rem}
 .temple-bell-final{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:linear-gradient(160deg,#fff5df,#f6e3bb);border:1px solid var(--temple-gold)}
 .temple-bell-final p{margin:0 0 8px;font-size:.8rem;color:#6b4312}
 .temple-bell-final-button{width:100%}
+.temple-bell-purified-row{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.temple-bell-purified-row .temple-bell-purified{flex:1 1 auto;min-width:0;margin:0}
+.temple-bell-replay{flex:0 0 auto;white-space:nowrap;min-height:36px;padding:7px 16px;font-size:.78rem}
 .temple-bell-purified{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:#eaf6ed;color:#2c6b41;font-weight:850;font-size:.82rem;text-align:center}
 .temple-bell-hand{margin:0 0 10px}
 .temple-bell-hand-hint{margin:0 0 8px;font-size:.76rem;line-height:1.6;color:#5c4a34}
@@ -88,6 +95,61 @@
   .temple-bell-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .temple-bell-option{min-height:42px}
   .temple-bell-strike-button{min-height:46px}
+}
+
+/* 任務 B：手機（含 844×390 橫屏）的 108 除夜鐘 —— 標題到「下一題 →」全部塞進一屏，
+   回饋提示與「下一題 →」固定並排同一列，答對後不必往下找按鈕也不會卡題。 */
+@media (max-width:900px), (max-height:540px){
+  .temple-bell-modal{width:min(100%,560px);max-height:calc(100dvh - 12px);overflow-y:auto;overscroll-behavior:contain;padding:10px 12px 8px;border-radius:14px}
+  /* 英文版 english.css 把 .daily-modal 內距放大到 30px、標題 1.4rem，這裡要蓋回來才塞得進橫屏。 */
+  html:is([lang="en"], [data-locale="en"]) .daily-modal.temple-bell-modal{padding:10px 12px 8px}
+  html:is([lang="en"], [data-locale="en"]) .daily-modal.temple-bell-modal h2{margin:0 0 1px;font-size:.94rem;line-height:1.2}
+  .temple-bell-modal h2{margin:0 0 1px;font-size:.94rem;line-height:1.2}
+  .temple-bell-modal .eyebrow{margin:0 0 1px;font-size:.54rem}
+  .temple-bell-intro{margin:0 0 5px;font-size:.64rem;line-height:1.35;-webkit-line-clamp:1}
+  .temple-bell-modes{gap:5px;margin:0 0 5px}
+  .temple-bell-mode{min-height:26px;padding:3px 7px;border-radius:8px;font-size:.64rem;line-height:1.15}
+  .temple-bell-progress{margin:0 0 5px}
+  .temple-bell-progress-bar{height:6px}
+  .temple-bell-progress-label{margin:2px 0 0;font-size:.6rem}
+  .temple-bell-progress-label strong{font-size:.74rem}
+  .temple-bell-question-index{margin:0 0 1px;font-size:.56rem}
+  .temple-bell-prompt-ja{margin:0 0 1px;font-size:.74rem;line-height:1.25}
+  .temple-bell-prompt{margin:0 0 5px;font-size:.64rem;line-height:1.3}
+  .temple-bell-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0 0 5px}
+  .temple-bell-option{min-height:36px;padding:4px 8px;border-radius:8px;font-size:.62rem;line-height:1.25}
+  .temple-bell-option strong{font-size:.76rem}
+  /* 內容再長（英文）時只有選項區捲動，回饋＋「下一題 →」仍釘在底部看得到。 */
+  .temple-bell-feedback-row{
+    position:sticky;
+    bottom:-2px;
+    z-index:2;
+    gap:6px;
+    margin:0 0 4px;
+    padding-top:2px;
+    background:linear-gradient(180deg,#fff8e800,#fff8e8 40%);
+  }
+  .temple-bell-feedback{margin:0;padding:4px 8px;border-radius:8px;font-size:.62rem;line-height:1.35}
+  .temple-bell-next{min-height:30px;padding:4px 12px;font-size:.68rem}
+  /* 第 10 題答完的「親手敲響第 108 響」也釘在底部，英文長文案同樣一屏點得到。 */
+  .temple-bell-final{position:sticky;bottom:0;z-index:3;margin:0 0 6px;padding:6px 9px;border-radius:10px}
+  .temple-bell-final p{margin:0 0 4px;font-size:.66rem;line-height:1.35}
+  .temple-bell-final-button,.temple-bell-strike-button{min-height:32px;font-size:.72rem}
+  .temple-bell-purified-row{gap:6px;margin:0 0 6px}
+  .temple-bell-purified{margin:0;padding:5px 9px;border-radius:10px;font-size:.68rem}
+  .temple-bell-replay{min-height:30px;padding:4px 12px;font-size:.68rem}
+  .temple-bell-hand{margin:0 0 6px}
+  .temple-bell-hand-hint{margin:0 0 5px;font-size:.64rem;line-height:1.35}
+  .temple-bell-word{margin:0 0 3px;padding:3px 8px;font-size:.6rem}
+  .temple-bell-word strong{font-size:.76rem}
+  .temple-bell-note{display:none}
+  .temple-bell-joya{margin:0 0 6px;padding:6px 9px;border-radius:10px;gap:4px}
+  .temple-bell-joya-owned{font-size:.7rem}
+  .temple-bell-joya-hint{font-size:.62rem;line-height:1.35}
+  .temple-bell-joya-button{min-height:32px;font-size:.72rem}
+  .temple-bell-ascetic{margin:5px 0 0;padding:6px 9px;border-radius:10px}
+  .temple-bell-ascetic strong{font-size:.72rem}
+  .temple-bell-ascetic span{font-size:.62rem}
 }
 
 /* 施工單 3/3：四大古剎圖鑑分頁、古剎卡片、和紙毛筆御朱印與大本堂掛牌。 */

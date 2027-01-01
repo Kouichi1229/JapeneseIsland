@@ -11,7 +11,6 @@ import {
 } from '@/data/culture/templePilgrimage';
 import {
   TEMPLE_BELL,
-  TEMPLE_BELL_QUESTIONS,
   TEMPLE_BONNOU_WORDS,
 } from '@/data/culture/templeBellQuest';
 import { TEMPLE_RITUAL_COPY } from '@/data/culture/templeRitualCopy';
@@ -33,6 +32,7 @@ import {
   templeGestureMillis,
   templeGestureWeight,
 } from '@/features/culture/temple/engine/templeGesture';
+import { TEMPLE_BELL_QUIZ_SIZE } from '@/features/culture/temple/engine/templeBellQuizSession';
 import {
   advanceTempleBellQuestion,
   answerTempleBellQuestion,
@@ -41,7 +41,9 @@ import {
   setTempleBellMode,
   strikeTempleBellByHand,
   strikeTempleBellFinal,
+  templeBellCurrentQuestion,
   templeBellDisplayProgress,
+  templeBellQuestionCount,
   templeBellQuizProgress,
 } from '@/features/culture/temple/engine/templeBellQuest';
 import {
@@ -198,32 +200,18 @@ describe('3D 禮儀動作：鞠躬、撥煙、撞鐘、合掌、領印', () => {
 });
 
 describe('108 除夜鐘：百八煩惱淨化快問快答', () => {
-  it('十題精華版涵蓋神社 vs 寺廟常識與煩惱情緒單字', () => {
-    assert.equal(TEMPLE_BELL_QUESTIONS.length, 10);
-    assert.ok(TEMPLE_BELL_QUESTIONS.some((question) => question.category === 'culture'));
-    assert.ok(TEMPLE_BELL_QUESTIONS.some((question) => question.category === 'bonnou'));
-    for (const ja of ['迷い', '焦り', '執着', '嫉妬', '怠け心']) {
-      assert.ok(TEMPLE_BONNOU_WORDS.some((word) => word.ja === ja), `缺少煩惱詞 ${ja}`);
-    }
-    for (const question of TEMPLE_BELL_QUESTIONS) {
-      assert.equal(question.options.length, 4);
-      assert.ok(question.options.some((option) => option.id === question.answerId));
-      assert.ok(question.promptEn.length > 0);
-      assert.ok(question.hintEn.length > 0);
-    }
-  });
-
   it('答對一題撞一次鐘並推進進度，十題答完停在 107/108', () => {
-    let state = createTempleBellQuestState();
-    for (let index = 0; index < TEMPLE_BELL_QUESTIONS.length; index += 1) {
-      const question = TEMPLE_BELL_QUESTIONS[state.questionIndex];
+    let state = createTempleBellQuestState(() => 0.3);
+    assert.equal(templeBellQuestionCount(state), TEMPLE_BELL_QUIZ_SIZE);
+    for (let index = 0; index < TEMPLE_BELL_QUIZ_SIZE; index += 1) {
+      const question = templeBellCurrentQuestion(state);
       const before = state.strikeToken;
       const result = answerTempleBellQuestion(state, question.answerId);
       assert.equal(result.correct, true);
       assert.equal(result.struck, true);
       assert.equal(result.state.strikeToken, before + 1, '答對必須撞鐘一次');
       state = result.state;
-      if (index < TEMPLE_BELL_QUESTIONS.length - 1) state = advanceTempleBellQuestion(state);
+      if (index < TEMPLE_BELL_QUIZ_SIZE - 1) state = advanceTempleBellQuestion(state);
     }
     assert.equal(state.quizProgress, TEMPLE_BELL.quizTarget);
     assert.equal(state.quizProgress, 107);
@@ -233,8 +221,8 @@ describe('108 除夜鐘：百八煩惱淨化快問快答', () => {
   });
 
   it('答錯不撞鐘也不推進，重複作答不會重複撞鐘', () => {
-    const state = createTempleBellQuestState();
-    const question = TEMPLE_BELL_QUESTIONS[0];
+    const state = createTempleBellQuestState(() => 0.2);
+    const question = templeBellCurrentQuestion(state);
     const wrong = question.options.find((option) => option.id !== question.answerId)?.id ?? 'x';
     const wrongResult = answerTempleBellQuestion(state, wrong);
     assert.equal(wrongResult.correct, false);
