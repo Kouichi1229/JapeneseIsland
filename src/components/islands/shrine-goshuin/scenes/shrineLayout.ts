@@ -8,9 +8,6 @@ export interface NodePoint {
 }
 
 export const SPAWN: [number, number] = [0, 20.4];
-export const WALK_LIMIT_X = 7.2;
-export const WALK_MIN_Z = -19;
-export const WALK_MAX_Z = 21;
 
 /** 參道節點座標；彩蛋節點由各神社的 specialEgg.anchor 決定。 */
 export function getShrineNodePoints(shrine: ShrineCultureItem): Record<ShrineRouteNodeId, NodePoint> {
