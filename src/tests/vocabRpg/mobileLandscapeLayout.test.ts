@@ -97,4 +97,22 @@ describe('單字冒險島手機橫式一屏：版面契約', () => {
     assert.doesNotMatch(read('src/styles/vocabRpg.css'), /vrpg-admin-badge|vrpg-portal-entry|vrpg-lock-card/);
     assert.doesNotMatch(read('src/styles/vocabRpgMobileLandscape.css'), /vrpg-admin-badge|vrpg-portal-entry|vrpg-lock-card/);
   });
+
+  it('JLPT 大廳不裁切：子項不收縮、整區可捲，計時開關與三卡完整', () => {
+    assert.match(LANDSCAPE_CSS, /\.vrpg-map > \.vrpg-mock-lobby \{[\s\S]*?min-height: 0;[\s\S]*?overflow-y: auto;/);
+    assert.match(LANDSCAPE_CSS, /\.vrpg-mock-lobby > \* \{ flex: 0 0 auto; \}/);
+    assert.match(LANDSCAPE_CSS, /\.vrpg-mock-cards \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
+    assert.match(LANDSCAPE_CSS, /\.vrpg-shell \.vrpg-mock-mode-btn \{[\s\S]*?white-space: nowrap;/);
+  });
+
+  it('JLPT 作答一屏、成績單可捲：頂列不換行、印章不溢出', () => {
+    assert.match(LANDSCAPE_CSS, /\.vrpg-mock-exam \{[\s\S]*?height: 100dvh;[\s\S]*?overflow: hidden;/);
+    assert.match(LANDSCAPE_CSS, /\.vrpg-mock-exam-top \{[\s\S]*?flex-wrap: nowrap;/);
+    assert.match(LANDSCAPE_CSS, /\.vrpg-mock-result \{[\s\S]*?height: 100dvh;[\s\S]*?overflow-y: auto;/);
+    assert.match(LANDSCAPE_CSS, /\.vrpg-mock-result > \* \{ flex: 0 0 auto; \}/);
+  });
+
+  it('JLPT 窄視口：大廳卡片與作答選項單欄', () => {
+    assert.match(LANDSCAPE_CSS, /@media \(max-width: 900px\) \{[\s\S]*?\.vrpg-mock-cards \{ grid-template-columns: 1fr; \}[\s\S]*?\.vrpg-mock-options \{ grid-template-columns: 1fr; \}/);
+  });
 });
