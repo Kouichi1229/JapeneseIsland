@@ -15,6 +15,7 @@ import type { OkinawaShavedIceFlavorId } from '../../data/okinawa/shavedIce';
 import ChibiBody from './character/ChibiBody';
 import PetCompanion from './character/CharacterPet';
 import type { CheerHandAnchors } from './character/chibiBodyRig';
+import { isTempleGestureId, templeGestureFrame } from '../../features/culture/temple/engine/templeGesture';
 
 export type { CheerHandAnchors };
 
@@ -86,6 +87,8 @@ export default function CharacterModel({
   const inner = useRef<THREE.Group>(null);
   const localCheerHands = useRef<CheerHandAnchors | null>(null);
   const celebrateStart = useRef(-10);
+  // 古寺禮儀動作：姿勢切換瞬間起算，讓身體前傾（鞠躬／合掌）跟上手臂曲線。
+  const poseStart = useRef<{ pose: CharacterPose; at: number }>({ pose: 'none', at: 0 });
   const celebrateSeen = useRef(celebrate);
   const tasteStart = useRef(-10);
   const tasteSeen = useRef(tasteKey);
@@ -108,6 +111,10 @@ export default function CharacterModel({
     const tasteHop = tasteElapsed >= 1.0 && tasteElapsed < 1.62
       ? Math.sin(((tasteElapsed - 1.0) / 0.62) * Math.PI) * 0.22
       : 0;
+    if (poseStart.current.pose !== pose) poseStart.current = { pose, at: t };
+    const gesturePitch = isTempleGestureId(pose)
+      ? templeGestureFrame(pose, t - poseStart.current.at).bodyPitch
+      : 0;
     const isMoving = stateRef?.current.moving ?? moving;
     const walkTarget = isMoving && !celebrating && !wave && pose === 'none' ? 1 : 0;
     walkAmount.current = THREE.MathUtils.damp(walkAmount.current, walkTarget, 9, delta);
@@ -120,7 +127,7 @@ export default function CharacterModel({
     const bounce = Math.abs(Math.sin(phase)) * 0.07 * walk;
     const breath = Math.sin(t * 1.8) * 0.015 * (1 - walk);
     const targetY = (pose === 'sit' ? -0.3 : 0) + hop + bounce + breath + tasteHop;
-    const targetTilt = pose === 'sit' ? 0.06 : 0;
+    const targetTilt = pose === 'sit' ? 0.06 : gesturePitch;
     const targetSway = pose === 'cheer'
       ? Math.sin(t * 4) * 0.05
       : wave

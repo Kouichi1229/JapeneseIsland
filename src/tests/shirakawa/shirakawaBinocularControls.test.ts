@@ -113,7 +113,9 @@ describe('任務 B：✕ 結束眺望按鈕與操作提示', () => {
     assert.match(overlay, /aria-label=\{copy\.binocularZoomIn\}/);
     assert.match(overlay, /aria-label=\{copy\.binocularZoomOut\}/);
 
-    const page = read('src/components/islands/shirakawa/ShirakawaIslandPage.tsx');
+    // 頁面把浮層群組抽到 ShirakawaStageModals，兩支檔案合起來才是完整的接線。
+    const page = read('src/components/islands/shirakawa/ShirakawaIslandPage.tsx')
+      + read('src/components/islands/shirakawa/ShirakawaStageModals.tsx');
     assert.match(page, /pitch=\{binocular\.binocularPitch\}/);
     assert.match(page, /zoom=\{binocular\.binocularZoom\}/);
     assert.match(page, /onPitch=\{binocular\.pitchBinoculars\}/);

@@ -89,7 +89,10 @@ export type CharacterOutfit =
   | 'kariyushi';
 export type CharacterPet = 'none' | 'shiba' | 'rabbit' | 'seagull' | 'kitsune' | 'matcha-bowl';
 /** 網美拍照模式的角色姿勢 */
-export type CharacterPose = 'none' | 'peace' | 'cheer' | 'sit' | 'hold';
+export type CharacterPose =
+  | 'none' | 'peace' | 'cheer' | 'sit' | 'hold'
+  // 古寺參拜的五個禮儀動作（山門鞠躬、常香爐撥煙、撞鐘、大本堂合掌、納經所領印）
+  | 'bow' | 'waveIncense' | 'strikeBell' | 'gassho' | 'receiveSeal';
 export type SpotKind = 'shrine' | 'tower' | 'bridge' | 'garden' | 'market' | 'mountain' | 'onsen' | 'castle' | 'lake' | 'museum';
 export interface IslandSpot {
   id: string;

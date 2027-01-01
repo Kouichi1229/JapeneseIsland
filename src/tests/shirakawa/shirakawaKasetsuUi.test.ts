@@ -31,7 +31,8 @@ function collectStrings(value: unknown): string[] {
 
 const KASETSU_CSS = read('src/styles/shirakawaKasetsu.css');
 const DIALOG = read('src/components/islands/shirakawa/ShirakawaKasetsuDialog.tsx');
-const PAGE = read('src/components/islands/shirakawa/ShirakawaIslandPage.tsx');
+const PAGE = read('src/components/islands/shirakawa/ShirakawaIslandPage.tsx')
+  + read('src/components/islands/shirakawa/ShirakawaStageModals.tsx');
 const HUD = read('src/components/islands/shirakawa/ShirakawaHud.tsx');
 const CERTIFICATE_MODAL = read('src/components/islands/shirakawa/ShirakawaCertificateModal.tsx');
 const STAMP_CARD = read('src/components/islands/shirakawa/ShirakawaStampCard.tsx');
