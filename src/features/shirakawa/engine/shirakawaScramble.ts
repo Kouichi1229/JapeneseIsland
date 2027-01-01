@@ -1,8 +1,9 @@
 /**
  * 村長「日文語序重組拼圖」的純狀態機。
  *
- * 下方待選積木（`pool`）打散排列，玩家點擊後依序飛進上方作答區（`answer`）；
- * 點上方積木退回下方、按「清空重排」重新打散、拼滿後送出判定。
+ * 下方待選積木（`pool`）打散排列，玩家點擊後依序飛進上方作答區（`answer`），
+ * 也能按住積木拖曳：從待選區拖進作答區任意兩塊之間插入、在作答區左右調換順序、
+ * 或把排錯的積木拖回下方待選區。點上方積木退回、按「清空重排」重新打散、拼滿後送出判定。
  * 判定只比較語塊 id 順序，拼錯回報第一個出錯的位置給 UI 標紅。
  * 本檔禁止引入 three／React／瀏覽器 API。
  */
@@ -83,6 +84,56 @@ export function returnScrambleTile(state: ShirakawaScrambleState, answerIndex: n
   };
 }
 
+/**
+ * 拖曳插入：把待選區或作答區的積木插進作答區第 `index` 格（可插在任意兩塊之間）。
+ * `index` 以「插進去的當下陣列」計算（0 = 最前面，長度 = 最後面），超出範圍自動夾回。
+ */
+export function insertScrambleTile(
+  state: ShirakawaScrambleState,
+  tileId: string,
+  index: number,
+): ShirakawaScrambleState {
+  if (state.outcome === 'correct') return state;
+  const inPool = state.pool.includes(tileId);
+  const inAnswer = state.answer.includes(tileId);
+  if (!inPool && !inAnswer) return state;
+  const answer = state.answer.filter((id) => id !== tileId);
+  const target = Math.max(0, Math.min(answer.length, Math.round(index)));
+  answer.splice(target, 0, tileId);
+  return {
+    ...state,
+    pool: state.pool.filter((id) => id !== tileId),
+    answer,
+    outcome: 'idle',
+    wrongIndex: null,
+  };
+}
+
+/**
+ * 作答區內左右拖曳：把第 `fromIndex` 格搬到第 `toIndex` 格。
+ * `toIndex` 與 `scrambleInsertIndex` 同一套坐標（數有幾塊在指標左邊），
+ * 因此「往右邊搬」會自動扣掉自己被抽走的那一格。
+ */
+export function moveScrambleTile(
+  state: ShirakawaScrambleState,
+  fromIndex: number,
+  toIndex: number,
+): ShirakawaScrambleState {
+  if (state.outcome === 'correct') return state;
+  if (!state.answer[fromIndex]) return state;
+  const answer = [...state.answer];
+  const [tileId] = answer.splice(fromIndex, 1);
+  const target = Math.max(0, Math.min(answer.length, fromIndex < toIndex ? toIndex - 1 : toIndex));
+  answer.splice(target, 0, tileId);
+  if (answer.every((id, index) => id === state.answer[index])) return state;
+  return { ...state, answer, outcome: 'idle', wrongIndex: null };
+}
+
+/** 拖回待選區：把作答區第 `index` 格退回下方（與點擊退回同一個結果）。 */
+export function dropScrambleTileToPool(state: ShirakawaScrambleState, index: number): ShirakawaScrambleState {
+  return returnScrambleTile(state, index);
+}
+
 /** 「↺ 清空重排」：全部退回並重新打散。 */
 export function clearScramble(
   state: ShirakawaScrambleState,
@@ -130,4 +181,17 @@ export function scrambleTileIsKey(scramble: ShirakawaScramble, tileId: string): 
 /** 語塊 id → 該題正解語序索引；找不到回 -1。 */
 export function scrambleTileIndex(scramble: ShirakawaScramble, tileId: string): number {
   return shirakawaScrambleTileIds(scramble).indexOf(tileId);
+}
+
+/**
+ * 拖曳落點換算：`centers` 是作答區每塊積木的中心 x（由左到右），
+ * 回傳「指標左邊有幾塊」＝積木要插進去的格位（0 代表插在最前面）。
+ * 純函式，UI 只負責量測中心點，插入位置的判斷留在 engine 讓測試守門。
+ */
+export function scrambleInsertIndex(pointerX: number, centers: readonly number[]): number {
+  let index = 0;
+  for (const center of centers) {
+    if (pointerX > center) index += 1;
+  }
+  return index;
 }

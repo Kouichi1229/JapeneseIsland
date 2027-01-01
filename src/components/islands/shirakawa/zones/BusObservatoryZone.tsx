@@ -41,10 +41,21 @@ function StairHandrails() {
 }
 
 /** 分區 A：山腳雪夜巴士站與荻町城跡展望台（木棧雪階、平台與俯瞰山谷）。 */
-export default function BusObservatoryZone({ onSelectBus }: { onSelectBus?: () => void }) {
+export default function BusObservatoryZone({
+  onSelectBus,
+  onSelectBinoculars,
+}: {
+  onSelectBus?: () => void;
+  /** 點望遠鏡本體或走近感應圈都能切進賞景模式。 */
+  onSelectBinoculars?: () => void;
+}) {
   // 階梯一律用世界座標擺位：正面朝向巴士總站，玩家從巴士站往前走就看得到。
   const steps = observatoryStairSteps();
-  return <ShirakawaZoneShell zoneId="bus_observatory" onSelectBus={onSelectBus}>
+  return <ShirakawaZoneShell
+    zoneId="bus_observatory"
+    onSelectBus={onSelectBus}
+    onSelectBinoculars={onSelectBinoculars}
+  >
     <group position={[SHIRAKAWA_OBSERVATORY.x, 0, SHIRAKAWA_OBSERVATORY.z]}>
       <mesh position={[0, SHIRAKAWA_OBSERVATORY.height / 2 - 0.02, 0]} material={M.snowShade} castShadow receiveShadow>
         <cylinderGeometry args={[SHIRAKAWA_OBSERVATORY.radius, SHIRAKAWA_OBSERVATORY.radius, SHIRAKAWA_OBSERVATORY.height, 32]} />

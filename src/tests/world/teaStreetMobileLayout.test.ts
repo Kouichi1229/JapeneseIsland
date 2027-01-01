@@ -22,8 +22,12 @@ describe('手機橫屏對話浮層一屏免滑動', () => {
     assert.match(KEIGO_CSS, /@media \(orientation: landscape\) and \(max-height: 540px\)/);
   });
 
-  it('橫屏時面板貼合視口高度、標頭壓成單行、選項內距收窄', () => {
-    assert.match(KEIGO_CSS, /\.keigo-frost-panel \{[\s\S]{0,220}?max-height: calc\(100dvh - 8px\)/);
+  it('橫屏時面板改成半透明微縮懸浮視窗、標頭壓成單行、選項內距收窄', () => {
+    // 面板不再滿版：寬度 82%、高度上限 80dvh，左右兩側仍看得到 3D 場景。
+    assert.match(KEIGO_CSS, /\.keigo-frost-panel \{[\s\S]{0,420}?width: min\(82vw, 780px\)/);
+    assert.match(KEIGO_CSS, /\.keigo-frost-panel \{[\s\S]{0,460}?max-height: 80dvh/);
+    assert.match(KEIGO_CSS, /\.keigo-frost-panel \{[\s\S]{0,700}?rgba\(250, 245, 235, 0\.86\)/);
+    assert.match(KEIGO_CSS, /\.keigo-frost-panel \{[\s\S]{0,800}?backdrop-filter: blur\(8px\)/);
     assert.match(KEIGO_CSS, /\.keigo-frost-head h3 \{ font-size: 12px; white-space: nowrap; \}/);
     assert.match(KEIGO_CSS, /\.keigo-frost-options \{ gap: 3px; margin-top: 0; \}/);
     assert.match(KEIGO_CSS, /\.keigo-frost-option \{ padding: 3px 8px; gap: 6px; border-radius: 9px; \}/);

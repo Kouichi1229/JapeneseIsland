@@ -53,8 +53,8 @@ export const SHIRAKAWA_INTERACTIONS: readonly ShirakawaInteraction[] = [
     z: -16.2,
     radius: 1.8,
     labelJa: '望遠鏡を覗く',
-    labelZh: '投幣雙筒望遠鏡俯瞰山谷',
-    labelEn: 'Look through the coin binoculars',
+    labelZh: '雙筒望遠鏡賞景（免費體驗）',
+    labelEn: 'Binocular lookout (free)',
   },
   {
     id: 'b-bus-sign',

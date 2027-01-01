@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { GameIcon } from '../../ui/GameIcons';
 import type { ShirakawaCopy } from '../../../data/shirakawa/ui';
+import type { ShirakawaViewCopy } from '../../../data/shirakawa/uiView';
 import { SHIRAKAWA_STATION_TOTAL } from '../../../data/shirakawa/kasetsu';
 import type { ShirakawaOption } from '../../../data/shirakawa/kasetsu';
 import { shirakawaScramble } from '../../../data/shirakawa/kasetsu/scramble';
@@ -32,6 +33,7 @@ import ShirakawaScrambleBoard from './ShirakawaScrambleBoard';
 export default function ShirakawaKasetsuDialog({
   state,
   copy,
+  viewCopy,
   english,
   playerName,
   nextStationTitle,
@@ -43,6 +45,8 @@ export default function ShirakawaKasetsuDialog({
 }: {
   state: ShirakawaKasetsuState;
   copy: ShirakawaCopy;
+  /** 望遠鏡賞景與語塊拖曳的白川鄉專屬文案。 */
+  viewCopy: ShirakawaViewCopy;
   english: boolean;
   playerName: string;
   /** 本站完成後要前往的下一站標題；第六站為 null。 */
@@ -191,6 +195,7 @@ export default function ShirakawaKasetsuDialog({
                 question={question}
                 scramble={scramble}
                 copy={copy}
+                viewCopy={viewCopy}
                 english={english}
                 playerName={playerName}
                 solved={state.phase === 'answered'}

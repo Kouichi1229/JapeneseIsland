@@ -7,6 +7,7 @@ import type { ShirakawaInteraction } from '../../../data/shirakawa/interactions'
 import type { ShirakawaNpc, ShirakawaNpcAction } from '../../../data/shirakawa/npcs';
 import type { ShirakawaZoneId } from '../../../data/shirakawa/zones';
 import { observatoryClimbWaypoints } from '../../../features/shirakawa/engine/shirakawaObservatoryStairs';
+import { shirakawaInteractionById } from '../../../features/shirakawa/engine/shirakawaInteractions';
 import { shirakawaZoneCamera } from '../../../features/shirakawa/engine/shirakawaSceneMaps';
 import { SHIRAKAWA_ROOM } from '../../../features/shirakawa/engine/shirakawaInterior';
 import {
@@ -21,6 +22,7 @@ import {
   shirakawaWalkSpawn,
 } from '../../../features/shirakawa/engine/shirakawaWalkSurface';
 import IslandCanvas from '../../world/shared/IslandCanvas';
+import ShirakawaBinocularCamera from './ShirakawaBinocularCamera';
 import ShirakawaHotspots from './ShirakawaHotspots';
 import ShirakawaInterior from './ShirakawaInterior';
 import ShirakawaNpcField from './ShirakawaNpcField';
@@ -58,6 +60,8 @@ export default function ShirakawaScene({
   targetNpcId,
   reaction = null,
   climbToken = 0,
+  binocular = false,
+  binocularPan = 0,
   onSelectBus,
   onInteract,
   onTalkNpc,
@@ -81,6 +85,10 @@ export default function ShirakawaScene({
   reaction?: { npcId: string; action: ShirakawaNpcAction; nonce: number } | null;
   /** 遞增即讓玩家沿木棧雪階走上城跡展望台。 */
   climbToken?: number;
+  /** 望遠鏡賞景模式：鏡頭改走目鏡長焦機位，玩家暫時不能走動。 */
+  binocular?: boolean;
+  /** 望遠鏡環視角度（弧度）。 */
+  binocularPan?: number;
   onSelectBus: () => void;
   onInteract: (interaction: ShirakawaInteraction) => void;
   onTalkNpc: (npc: ShirakawaNpc) => void;
@@ -107,6 +115,12 @@ export default function ShirakawaScene({
   const approachHotspot = useCallback((interaction: ShirakawaInteraction) => {
     walkTo(interaction.x, interaction.z, () => onInteract(interaction));
   }, [onInteract, walkTo]);
+
+  /** 點望遠鏡本體：先走到目鏡前的感應圈，到了再切進賞景模式。 */
+  const approachBinoculars = useCallback(() => {
+    const spot = shirakawaInteractionById('a-binoculars');
+    if (spot) approachHotspot(spot);
+  }, [approachHotspot]);
 
   useEffect(() => {
     if (!climbToken) return;
@@ -153,7 +167,10 @@ export default function ShirakawaScene({
     </mesh>
 
     {interior ? <ShirakawaInterior reaction={reaction} onTalkNpc={approachNpc} onExitInterior={onExitInterior} /> : <group key={zoneId}>
-      {zoneId === 'bus_observatory' && <BusObservatoryZone onSelectBus={onSelectBus} />}
+      {zoneId === 'bus_observatory' && <BusObservatoryZone
+        onSelectBus={onSelectBus}
+        onSelectBinoculars={approachBinoculars}
+      />}
       {zoneId === 'wada_village' && <WadaVillageZone onSelectBus={onSelectBus} />}
       {zoneId === 'shrine_three_houses' && <ShrineThreeHousesZone onSelectBus={onSelectBus} />}
       {zoneId === 'deai_bridge' && <DeaiBridgeZone
@@ -182,17 +199,19 @@ export default function ShirakawaScene({
       <meshBasicMaterial transparent opacity={0} depthWrite={false} />
     </mesh>
 
-    {/* 走動裝置先掛載，角色模型才讀得到這一幀的位置 */}
+    {/* 走動裝置先掛載，角色模型才讀得到這一幀的位置；賞景時鏡頭交給長焦目鏡相機 */}
     <ShirakawaWalkRig
       surface={interior ? 'interior' : 'zone'}
       zoneId={zoneId}
       fov={preset.fov}
       frozen={frozen}
+      binocular={binocular}
       finaleElapsed={finaleElapsed}
       showcaseElapsed={showcaseElapsed}
       virtualMoveRef={virtualMoveRef}
       walk={walk}
     />
+    {binocular && <ShirakawaBinocularCamera pan={binocularPan} />}
     <ShirakawaPlayer
       actor={actor}
       moving={moving}

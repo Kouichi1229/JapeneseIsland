@@ -98,8 +98,9 @@ export default function ShirakawaNpcActor({
         <ShirakawaNpcBody npc={npc} bodyRef={body} torsoRef={torso} headRef={head}>
           <ShirakawaNpcProps npc={npc} />
         </ShirakawaNpcBody>
-        {npc.prop === 'camera' && <NpcTripod />}
       </group>
+      {/* 三腳架不吃角色縮放：雲台固定在 1.35m，相機一定在腳架頂端而不是插在雪地裡。 */}
+      {npc.prop === 'camera' && <NpcTripod />}
     </group>
     <Html position={[0, npc.height + 0.22, 0]} center distanceFactor={13} zIndexRange={[1, 8]} style={{ pointerEvents: 'none' }}>
       <span className={`shirakawa-npc-bubble${highlighted ? ' is-target' : ''}`} lang="ja">{npc.hintJa}</span>

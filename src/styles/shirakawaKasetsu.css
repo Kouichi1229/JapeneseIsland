@@ -800,3 +800,104 @@
     font-size: 10.5px;
   }
 }
+
+/* === 村長語序拼圖：拖曳插入的琥珀色指示線與放置狀態 === */
+/* 積木可以按住拖曳：拖到作答區任意兩塊之間插入、在作答區左右調換、拖回待選區退回。
+   `touch-action: none` 讓手機觸控拖曳時頁面不會跟著捲動，點擊仍照舊運作。 */
+.shirakawa-scramble-tile {
+  touch-action: none;
+}
+
+.shirakawa-scramble-tile.is-dragging {
+  border-color: #d99a1f;
+  opacity: 0.5;
+  box-shadow: 0 0 0 2px rgba(217, 154, 31, 0.35);
+  transform: translateY(-2px) scale(0.98);
+}
+
+.shirakawa-scramble-insert {
+  flex: 0 0 4px;
+  align-self: stretch;
+  min-height: 26px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f5c451, #d99a1f);
+  box-shadow: 0 0 10px rgba(240, 181, 60, 0.85);
+  animation: shirakawa-scramble-insert-pulse 0.9s ease-in-out infinite alternate;
+}
+
+.shirakawa-scramble-answer.is-drop-target {
+  border-color: #d9ac4a;
+  border-style: solid;
+  background: #fdf3dc;
+  box-shadow: inset 0 0 0 2px rgba(217, 172, 74, 0.35);
+}
+
+.shirakawa-scramble-answer.is-returning {
+  border-color: #c8b89c;
+  background: #f3ede1;
+}
+
+.shirakawa-scramble-pool.is-drop-target {
+  border-radius: 12px;
+  background: #fdf3dc;
+  box-shadow: inset 0 0 0 2px rgba(217, 172, 74, 0.4);
+}
+
+.shirakawa-scramble-drag-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  color: #8a6a3d;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+
+@keyframes shirakawa-scramble-insert-pulse {
+  from {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shirakawa-scramble-insert {
+    animation: none;
+  }
+}
+
+/* === 手機／矮視口：對話浮層改成半透明磨砂和紙的微縮懸浮視窗 === */
+/* 舊版手機橫屏時面板佔滿整個視口，背後的雪夜合掌屋與 NPC 表情全被蓋掉。
+   現在寬度收到 78%～84%、高度不超過 80dvh，左右兩側露出 3D 場景，
+   磨砂和紙底色（rgba(250, 245, 235, 0.86) ＋ blur(8px)）讓玩家作答時仍看得見村長點頭。 */
+@media (max-width: 900px) {
+  .keigo-frost-panel.shirakawa-kasetsu-panel {
+    width: min(84vw, 640px);
+    max-height: 80dvh;
+    background:
+      repeating-linear-gradient(90deg, rgba(74, 53, 37, 0.035) 0 1px, transparent 1px 5px),
+      repeating-linear-gradient(0deg, rgba(74, 53, 37, 0.028) 0 1px, transparent 1px 6px),
+      rgba(250, 245, 235, 0.86);
+    backdrop-filter: blur(8px) saturate(1.05);
+    -webkit-backdrop-filter: blur(8px) saturate(1.05);
+  }
+}
+
+@media (max-height: 540px) {
+  .keigo-frost-panel.shirakawa-kasetsu-panel {
+    width: min(80vw, 780px);
+    max-height: 78dvh;
+    background:
+      repeating-linear-gradient(90deg, rgba(74, 53, 37, 0.035) 0 1px, transparent 1px 5px),
+      repeating-linear-gradient(0deg, rgba(74, 53, 37, 0.028) 0 1px, transparent 1px 6px),
+      rgba(250, 245, 235, 0.86);
+    backdrop-filter: blur(8px) saturate(1.05);
+    -webkit-backdrop-filter: blur(8px) saturate(1.05);
+  }
+}

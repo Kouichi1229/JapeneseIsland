@@ -42,7 +42,7 @@ export interface ShirakawaCopy {
   photoToast: string;
   emaToast: string;
   pavilionToast: string;
-  binocularToast: string;
+  binocularLook: string;
   interactionHint: string;
   npcHint: string;
   joystickLabel: string;
@@ -163,7 +163,7 @@ export const SHIRAKAWA_COPY: { zh: ShirakawaCopy; en: ShirakawaCopy } = {
     photoToast: '按下快門：三小屋與雪田的經典構圖已收進相簿。',
     emaToast: '在繪馬牆掛上一枚五角木繪馬，寫下今年想實現的心願。',
     pavilionToast: '木造小亭空著，據說村長之後會在這裡擺挑戰攤位。',
-    binocularToast: '投入硬幣，望遠鏡裡的山谷聚落與莊川一覽無遺。',
+    binocularLook: '望遠鏡賞景',
     interactionHint: '點擊雪地或發光提示走過去，WASD／方向鍵也能移動',
     npcHint: '走到 NPC 面前或點擊對方／金色箭頭即可寒暄',
     joystickLabel: '虛擬搖桿：拖曳移動角色',
@@ -293,7 +293,7 @@ export const SHIRAKAWA_COPY: { zh: ShirakawaCopy; en: ShirakawaCopy } = {
     photoToast: 'Click! The classic three houses and snow field are saved to your album.',
     emaToast: 'You hang a pentagon ema plaque on the wall and write down a wish for the year.',
     pavilionToast: 'The timber pavilion stands empty; the village chief will set up a challenge stall here soon.',
-    binocularToast: 'You drop in a coin and the whole valley village and the Shokawa river fill the lenses.',
+    binocularLook: 'Binocular lookout',
     interactionHint: 'Tap the snow or a glowing marker to walk over, or use WASD / arrow keys',
     npcHint: 'Walk up to a villager, or tap them or the golden arrow, to say hello',
     joystickLabel: 'Virtual joystick: drag to move',

@@ -13,12 +13,14 @@ export default function ShirakawaZoneShell({
   illuminated = false,
   illuminationElapsed = 0,
   onSelectBus,
+  onSelectBinoculars,
   children,
 }: {
   zoneId: ShirakawaZoneId;
   illuminated?: boolean;
   illuminationElapsed?: number;
   onSelectBus?: () => void;
+  onSelectBinoculars?: () => void;
   children?: ReactNode;
 }) {
   const zone = shirakawaZone(zoneId);
@@ -30,6 +32,7 @@ export default function ShirakawaZoneShell({
       illuminated={illuminated}
       illuminationElapsed={illuminationElapsed}
       onSelectBus={onSelectBus}
+      onSelectBinoculars={onSelectBinoculars}
     />
     {children}
     <Snowfall />

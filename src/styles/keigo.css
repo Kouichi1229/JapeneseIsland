@@ -431,11 +431,22 @@
 
 /* === 小螢幕（直向手機／平板）：標頭壓成單行、選項內距收窄 === */
 @media (max-width: 900px) {
-  .keigo-frost-layer { padding: 8px; }
+  /* 半透明磨砂和紙懸浮視窗：左右各露出約 8% 的 3D 場景，背後的 NPC 表情仍看得見。 */
+  .keigo-frost-layer {
+    padding: 8px;
+    background: radial-gradient(circle at 50% 42%, rgba(74, 53, 37, 0.12) 0%, rgba(20, 14, 9, 0.34) 100%);
+  }
   .keigo-frost-panel {
     gap: 5px;
-    width: min(96vw, 640px);
+    width: min(84vw, 640px);
+    max-height: 80dvh;
     padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    background:
+      repeating-linear-gradient(90deg, rgba(74, 53, 37, 0.035) 0 1px, transparent 1px 5px),
+      repeating-linear-gradient(0deg, rgba(74, 53, 37, 0.028) 0 1px, transparent 1px 6px),
+      rgba(250, 245, 235, 0.86);
+    backdrop-filter: blur(8px) saturate(1.05);
+    -webkit-backdrop-filter: blur(8px) saturate(1.05);
   }
   .keigo-frost-head {
     display: flex;
@@ -466,13 +477,23 @@
 
 /* === 手機橫屏（矮視口）一屏免滑動：三個選項與「繼續」同屏完整呈現 === */
 @media (max-height: 540px) {
-  .keigo-frost-layer { padding: 4px 6px; }
+  .keigo-frost-layer {
+    padding: 4px 6px;
+    background: radial-gradient(circle at 50% 42%, rgba(74, 53, 37, 0.1) 0%, rgba(20, 14, 9, 0.3) 100%);
+  }
+  /* 橫屏矮視口同樣不滿版：寬度 82%、高度 80dvh，一屏免滑動又看得到雪夜場景。 */
   .keigo-frost-panel {
     gap: 3px;
-    width: min(98vw, 880px);
-    max-height: calc(100dvh - 8px);
+    width: min(82vw, 780px);
+    max-height: 80dvh;
     padding: 7px 12px;
     border-radius: 14px;
+    background:
+      repeating-linear-gradient(90deg, rgba(74, 53, 37, 0.035) 0 1px, transparent 1px 5px),
+      repeating-linear-gradient(0deg, rgba(74, 53, 37, 0.028) 0 1px, transparent 1px 6px),
+      rgba(250, 245, 235, 0.86);
+    backdrop-filter: blur(8px) saturate(1.05);
+    -webkit-backdrop-filter: blur(8px) saturate(1.05);
   }
   .keigo-frost-close { top: 5px; right: 5px; width: 24px; height: 24px; font-size: 14px; }
   .keigo-frost-head { gap: 1px 8px; padding: 0 28px; }
