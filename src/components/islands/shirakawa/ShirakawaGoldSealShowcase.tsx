@@ -3,28 +3,22 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import type { CheerHandAnchors } from '../../world/CharacterModel';
 import {
   SHIRAKAWA_GOLD_SEAL_PARTICLE_COUNT,
+  shirakawaGoldSealHoldPose,
   shirakawaGoldSealParticles,
   shirakawaGoldSealReveal,
-  shirakawaGoldSealSpin,
 } from '../../../features/shirakawa/engine/shirakawaGoldSealShowcase';
 
 /**
- * 村長頒獎演出：玩家雙手正上方懸浮的金色八角「合掌達人印章」＋金粉與雪花紙吹雪。
+ * 村長頒獎演出：玩家雙手捧在胸口前方的金色八角「合掌達人印章」＋金粉與雪花紙吹雪。
  *
  * 印章是純幾何（八角金箔圓牌＋合掌屋山牆浮雕＋外圈金環），慢速自轉微光；
- * 位置即時跟著 `CharacterModel` 的 `cheerHandsRef` 雙手錨點，不會浮在錯的位置。
- * 粒子位置全部由 `shirakawaGoldSealParticles` 的純函式算出，元件只寫入 transform。
+ * 位置、傾角與浮現比例全部讀 `shirakawaGoldSealHoldPose` 的純函式，
+ * 一律留在木亭屋簷下，不會再高舉過頭插穿亭頂。
+ * 粒子位置由 `shirakawaGoldSealParticles` 算出，元件只寫入 transform。
  */
-export default function ShirakawaGoldSealShowcase({
-  elapsed,
-  hands,
-}: {
-  elapsed: number;
-  hands: React.MutableRefObject<CheerHandAnchors | null>;
-}) {
+export default function ShirakawaGoldSealShowcase({ elapsed }: { elapsed: number }) {
   const seal = useRef<THREE.Group>(null);
   const particles = useRef<THREE.Group>(null);
 
@@ -75,15 +69,12 @@ export default function ShirakawaGoldSealShowcase({
   }, [glowMaterial, goldMaterial, reliefMaterial, snowGeometry, snowMaterial, starGeometry, starMaterial]);
 
   useFrame(() => {
-    const anchors = hands.current;
     const node = seal.current;
     if (node) {
-      const x = anchors ? (anchors.left.x + anchors.right.x) / 2 : 0;
-      const y = anchors ? Math.max(anchors.left.y, anchors.right.y) + 0.42 : 1.66;
-      node.position.set(x, y, 0.14);
+      const pose = shirakawaGoldSealHoldPose(elapsed);
+      node.position.set(...pose.position);
+      node.rotation.set(...pose.rotation);
       node.scale.setScalar(Math.max(0.001, shirakawaGoldSealReveal(elapsed)));
-      node.rotation.z = shirakawaGoldSealSpin(elapsed) * 0.35;
-      node.rotation.y = Math.sin(elapsed * 0.9) * 0.26;
     }
 
     const field = particles.current;

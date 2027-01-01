@@ -89,7 +89,7 @@ export type CharacterOutfit =
   | 'kariyushi';
 export type CharacterPet = 'none' | 'shiba' | 'rabbit' | 'seagull' | 'kitsune' | 'matcha-bowl';
 /** 網美拍照模式的角色姿勢 */
-export type CharacterPose = 'none' | 'peace' | 'cheer' | 'sit';
+export type CharacterPose = 'none' | 'peace' | 'cheer' | 'sit' | 'hold';
 export type SpotKind = 'shrine' | 'tower' | 'bridge' | 'garden' | 'market' | 'mountain' | 'onsen' | 'castle' | 'lake' | 'museum';
 export interface IslandSpot {
   id: string;

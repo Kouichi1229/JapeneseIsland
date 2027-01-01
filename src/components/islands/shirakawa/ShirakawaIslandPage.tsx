@@ -303,6 +303,8 @@ export default function ShirakawaIslandPage() {
         climbToken={climbToken}
         binocular={binocularOpen}
         binocularPan={binocular.binocularPan}
+        binocularPitch={binocular.binocularPitch}
+        binocularZoom={binocular.binocularZoom}
         onSelectBus={() => setBusOpen(true)}
         onInteract={handleInteract}
         onTalkNpc={talkTo}
@@ -377,7 +379,11 @@ export default function ShirakawaIslandPage() {
     {binocularOpen && <ShirakawaBinocularOverlay
       copy={viewCopy}
       pan={binocular.binocularPan}
+      pitch={binocular.binocularPitch}
+      zoom={binocular.binocularZoom}
       onPan={binocular.panBinoculars}
+      onPitch={binocular.pitchBinoculars}
+      onZoom={binocular.zoomBinoculars}
       onExit={binocular.closeBinoculars}
     />}
 

@@ -14,6 +14,10 @@ export interface ShirakawaViewCopy {
   binocularDragHint: string;
   binocularExit: string;
   binocularEntered: string;
+  /** 右下角倍率按鈕的分組標籤與 ＋／－ 的無障礙名稱。 */
+  binocularZoomGroup: string;
+  binocularZoomIn: string;
+  binocularZoomOut: string;
   /** 村長語序拼圖的拖曳說明。 */
   scrambleDragHint: string;
 }
@@ -22,17 +26,23 @@ export const SHIRAKAWA_VIEW_COPY: { zh: ShirakawaViewCopy; en: ShirakawaViewCopy
   zh: {
     binocularTitle: '雙筒望遠鏡賞景',
     binocularHint: '長焦視角俯瞰山谷合掌村與莊川',
-    binocularDragHint: '左右拖曳、滑動或按 ← → 環視山谷聚落',
+    binocularDragHint: '拖曳／滑動可上下左右環視，滾輪／雙指可縮放倍率',
     binocularExit: '✕ 結束眺望',
     binocularEntered: '免費體驗：鏡頭已經切到望遠鏡的長焦視角，慢慢環視山谷吧。',
+    binocularZoomGroup: '倍率調整',
+    binocularZoomIn: '拉近倍率',
+    binocularZoomOut: '拉遠倍率',
     scrambleDragHint: '也可以按住語塊拖曳：拖到上方兩塊之間就能插入，拖回下方就能退回。',
   },
   en: {
     binocularTitle: 'Binocular lookout',
     binocularHint: 'A telephoto sweep over the valley village and the Shokawa',
-    binocularDragHint: 'Drag, swipe, or press ← → to pan across the valley',
+    binocularDragHint: 'Drag or swipe to look up, down and around; scroll or pinch to zoom',
     binocularExit: '✕ End the lookout',
     binocularEntered: 'Free to try: the lens is on the valley now, pan around at your own pace.',
+    binocularZoomGroup: 'Magnification',
+    binocularZoomIn: 'Zoom in',
+    binocularZoomOut: 'Zoom out',
     scrambleDragHint: 'You can also press and drag a tile: drop it between two tiles above to insert, or drag it back down to return it.',
   },
 };

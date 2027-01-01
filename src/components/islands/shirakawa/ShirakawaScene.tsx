@@ -7,6 +7,7 @@ import type { ShirakawaInteraction } from '../../../data/shirakawa/interactions'
 import type { ShirakawaNpc, ShirakawaNpcAction } from '../../../data/shirakawa/npcs';
 import type { ShirakawaZoneId } from '../../../data/shirakawa/zones';
 import { observatoryClimbWaypoints } from '../../../features/shirakawa/engine/shirakawaObservatoryStairs';
+import { SHIRAKAWA_BINOCULAR_VIEW } from '../../../features/shirakawa/engine/shirakawaBinocularView';
 import { shirakawaInteractionById } from '../../../features/shirakawa/engine/shirakawaInteractions';
 import { shirakawaZoneCamera } from '../../../features/shirakawa/engine/shirakawaSceneMaps';
 import { SHIRAKAWA_ROOM } from '../../../features/shirakawa/engine/shirakawaInterior';
@@ -62,6 +63,8 @@ export default function ShirakawaScene({
   climbToken = 0,
   binocular = false,
   binocularPan = 0,
+  binocularPitch = SHIRAKAWA_BINOCULAR_VIEW.pitch,
+  binocularZoom = SHIRAKAWA_BINOCULAR_VIEW.zoom.min,
   onSelectBus,
   onInteract,
   onTalkNpc,
@@ -89,6 +92,10 @@ export default function ShirakawaScene({
   binocular?: boolean;
   /** 望遠鏡環視角度（弧度）。 */
   binocularPan?: number;
+  /** 望遠鏡俯仰角度（弧度），正值抬頭。 */
+  binocularPitch?: number;
+  /** 望遠鏡倍率（1.0x ～ 2.5x）。 */
+  binocularZoom?: number;
   onSelectBus: () => void;
   onInteract: (interaction: ShirakawaInteraction) => void;
   onTalkNpc: (npc: ShirakawaNpc) => void;
@@ -211,7 +218,11 @@ export default function ShirakawaScene({
       virtualMoveRef={virtualMoveRef}
       walk={walk}
     />
-    {binocular && <ShirakawaBinocularCamera pan={binocularPan} />}
+    {binocular && <ShirakawaBinocularCamera
+      pan={binocularPan}
+      pitch={binocularPitch}
+      zoom={binocularZoom}
+    />}
     <ShirakawaPlayer
       actor={actor}
       moving={moving}

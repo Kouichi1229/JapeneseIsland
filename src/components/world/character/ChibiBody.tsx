@@ -27,6 +27,9 @@ const BATTLE_ARM_RAISE = (25 * Math.PI) / 180;
 // 萬歲：雙臂向外上方張成 V 字，約高於水平 72°，讓手掌停在頭側上方。
 const CHEER_ARM_ANGLE = (72 * Math.PI) / 180;
 const CHEER_ARM_FORWARD = -0.1;
+// 胸前捧物：雙臂往內收、往前伸，手掌在胸口前方合攏，不會抬到頭頂。
+const HOLD_ARM_ANGLE = (46 * Math.PI) / 180;
+const HOLD_ARM_FORWARD = 0.55;
 /** 造型資料的 kebab-case 頭飾 ID 對應 headgearFactory 的 snake_case 模組 ID。 */
 const HEADWEAR_TO_FACTORY_ID: Record<CharacterHeadwear, string> = {
   none: 'none',
@@ -173,6 +176,11 @@ function ChibiBody({
           targetZ = limb.side * CHEER_ARM_ANGLE;
           targetX = CHEER_ARM_FORWARD;
         }
+        else if (pose === 'hold') {
+          // 雙手捧在胸口前方：兩臂往內收、往前伸，印章夾在雙掌之間。
+          targetZ = limb.side * HOLD_ARM_ANGLE;
+          targetX = HOLD_ARM_FORWARD;
+        }
         else if (pose === 'peace' && isRight) targetZ = -0.79;
         else if (pose === 'sit') {
           targetZ = -limb.side * 0.95;
@@ -252,7 +260,7 @@ function ChibiBody({
 
     if (headRef.current) {
       const tilt = pose === 'peace' ? 0.14 : 0;
-      const pitch = pose === 'cheer' ? -0.12 : pose === 'sit' ? 0.06 : 0;
+      const pitch = pose === 'cheer' ? -0.12 : pose === 'hold' ? 0.1 : pose === 'sit' ? 0.06 : 0;
       headRef.current.rotation.z = THREE.MathUtils.lerp(headRef.current.rotation.z, tilt, settle);
       headRef.current.rotation.x = THREE.MathUtils.lerp(headRef.current.rotation.x, pitch, settle);
     }
