@@ -8,8 +8,9 @@ import type { TouristLine } from '../../../data/touristNpcLines';
 import { createRandomAppearance } from '../../../data/cosmetics';
 import CharacterModel from '../CharacterModel';
 import NpcSpeechBubble from '../NpcSpeechBubble';
-import { KANA_TOURIST_ROUTE, islandGroundHeight, resolveIslandSpots } from '../islandLayout';
+import { KANA_TOURIST_ROUTE, islandGroundHeight, resolveIslandPosition, resolveIslandSpots } from '../islandLayout';
 import { pickTouristLine, touristLineText } from '../../../features/world/selectors/touristLines';
+import { NPC_BODY_RADIUS, npcRoamStep, type NpcCircle } from '../../../features/world/engine/npcCollision';
 import { useI18n } from '../../../i18n';
 
 /** 3～5 位隨機組合膚色、五官、髮型與服裝的 Q 版觀光客。 */
@@ -19,12 +20,15 @@ function TouristNpc({
   player,
   look,
   scale,
+  circlesRef,
 }: {
   island: Island;
   index: number;
   player: MutableRefObject<THREE.Vector3>;
   look: CharacterAppearance;
   scale: number;
+  /** 即時座標登記表（島嶼本地座標）：玩家端的圓形碰撞每幀讀這份資料。 */
+  circlesRef?: MutableRefObject<NpcCircle[]>;
 }) {
   const root = useRef<THREE.Group>(null);
   const camera = useRef<THREE.Mesh>(null);
@@ -80,6 +84,8 @@ function TouristNpc({
 
   const position = useRef(route[index % route.length].clone());
   const waypoint = useRef((index + 1) % route.length);
+  /** 卡在牆邊多久了：超過 1.5 秒就放棄這個巡迴點，避免原地抖動。 */
+  const stall = useRef(0);
   const pause = useRef(index * 0.6);
   const yaw = useRef(index * 1.7);
 
@@ -115,10 +121,33 @@ function TouristNpc({
       state.current.moving = false;
     } else if (distance > 0.24) {
       const speed = 1.1;
-      position.current.x += (dx / distance) * speed * delta;
-      position.current.z += (dz / distance) * speed * delta;
-      yaw.current = THREE.MathUtils.damp(yaw.current, Math.atan2(dx, dz), 5, delta);
-      state.current.moving = true;
+      // 路人與玩家共用同一條走面與碰撞規則：建築／高台邊緣擋住就換下一個巡迴點，
+      // 絕不從台階角落走進牆壁或飄下高台。
+      const step = npcRoamStep({
+        from: { x: position.current.x / scale, z: position.current.z / scale, y: position.current.y / scale },
+        to: {
+          x: (position.current.x + (dx / distance) * speed * delta) / scale,
+          z: (position.current.z + (dz / distance) * speed * delta) / scale,
+        },
+        heightAt: (localX, localZ) => islandGroundHeight(island, localX, localZ),
+        resolve: (localX, localZ) => resolveIslandPosition(island, localX, localZ, { includeSpots: true }),
+      });
+      if (step.blocked) {
+        // 站在高台邊緣或牆面前：停下來拍照，改走下一個點。
+        pause.current = 1.2;
+        waypoint.current = (waypoint.current + 1) % route.length;
+        state.current.moving = false;
+      } else {
+        position.current.set(step.x * scale, step.y * scale, step.z * scale);
+        yaw.current = THREE.MathUtils.damp(yaw.current, Math.atan2(dx, dz), 5, delta);
+        state.current.moving = step.moved;
+        stall.current = step.moved ? 0 : stall.current + delta;
+        if (stall.current > 1.5) {
+          stall.current = 0;
+          pause.current = 0.9;
+          waypoint.current = (waypoint.current + 1) % route.length;
+        }
+      }
     } else {
       pause.current = 2.2 + (index % 3) * 0.8;
       waypoint.current = (waypoint.current + 1) % route.length;
@@ -129,6 +158,15 @@ function TouristNpc({
     npc.position.copy(position.current);
     npc.rotation.y = yaw.current;
     if (camera.current) camera.current.visible = pause.current > 0;
+
+    // 登記即時座標：玩家靠近時會在身旁停住，不會與路人重疊穿模。
+    if (circlesRef) {
+      const circle = circlesRef.current[index] ?? { x: 0, z: 0, radius: NPC_BODY_RADIUS };
+      circle.x = position.current.x / scale;
+      circle.z = position.current.z / scale;
+      circle.radius = NPC_BODY_RADIUS;
+      circlesRef.current[index] = circle;
+    }
   });
 
   return <group ref={root}>
@@ -152,16 +190,19 @@ export default function TouristNpcs({
   player,
   mobile = false,
   scale,
+  circlesRef,
 }: {
   island: Island;
   player: MutableRefObject<THREE.Vector3>;
   mobile?: boolean;
   scale: number;
+  /** 即時座標登記表：玩家的圓形碰撞會讀這份資料把兩邊推開。 */
+  circlesRef?: MutableRefObject<NpcCircle[]>;
 }) {
   const count = mobile ? 3 : 4;
   const looks = useMemo(
     () => Array.from({ length: count }, () => createRandomAppearance()),
     [count, island.id],
   );
-  return <>{looks.map((look, index) => <TouristNpc key={`tourist-${index}`} island={island} index={index} player={player} look={look} scale={scale} />)}</>;
+  return <>{looks.map((look, index) => <TouristNpc key={`tourist-${index}`} island={island} index={index} player={player} look={look} scale={scale} circlesRef={circlesRef} />)}</>;
 }

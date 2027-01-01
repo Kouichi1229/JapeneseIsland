@@ -11,6 +11,7 @@ import type { CharacterAppearance } from "@/types";
 import type { TempleStepId } from "@/data/culture/templePilgrimage";
 import type { TempleGestureCue } from "@/features/culture/temple/hooks/useTempleWorship";
 import { templeGestureShot } from "@/features/culture/temple/engine/templeGestureCamera";
+import { templeResidentNpcCircles } from "@/features/culture/temple/engine/templeResidentNpcs";
 import { ShrineActor } from "@/components/islands/shrine-goshuin/scenes/islandActors";
 import TempleIslandScene from "../scene/TempleIslandScene";
 import TempleCameraRig from "./templeCameraRig";
@@ -62,12 +63,15 @@ export default function TempleJoyaSceneContents({
     onReachStep,
     onArriveStep,
     virtualMoveRef,
+    // 四大古剎共用同一座島台：換古剎即把角色放回入口山門起點。
+    resetKey: templeId,
+    npcCircles: templeResidentNpcCircles(),
   });
 
   return <>
     <color attach="background" args={[TEMPLE_SKY]} />
     <fog attach="fog" args={[TEMPLE_SKY, 46, 104]} />
-    <TempleCameraRig actor={actor} facing={direction} mobile={mobile} focus={gestureFocus} shot={shot} />
+    <TempleCameraRig actor={actor} facing={direction} mobile={mobile} focus={gestureFocus} shot={shot} resetKey={templeId} />
     <ambientLight intensity={0.64} />
     <hemisphereLight args={["#eef6ff", "#b9c2a4", 0.72]} />
     <directionalLight position={[26, 22, 16]} intensity={1.05} color="#fff4dd" castShadow />

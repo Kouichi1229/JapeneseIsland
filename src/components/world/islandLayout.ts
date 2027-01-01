@@ -5,6 +5,12 @@ import {
   resolveTempleJoyaWalk,
   templeJoyaWalkHeightAt,
 } from '../../features/world/engine/templeJoyaWalk';
+import {
+  himejiCastleObstacles,
+  himejiTerrainHeightAt,
+  resolveHimejiMoat,
+} from '../../features/world/engine/himejiMoat';
+import { kokoGardenObstacles } from '../../features/world/engine/kokoGarden';
 import { isOkinawaIslandId } from '../../utils/okinawaIsland';
 import {
   KNOWLEDGE_NPC_POSITION,
@@ -1301,6 +1307,8 @@ export function islandGroundHeight(island: Island, x: number, z: number): number
   if (island.landmarkType === 'knowledge-island') return getKnowledgeTerrainHeight(x, z, ISLAND_SURFACE_Y);
   // 古剎島縮圖的雙層高台：草地 → 下層庭院 → 上層主殿平台，兩段正面石階是斜坡。
   if (island.landmarkType === 'temple-joya') return templeJoyaWalkHeightAt(x, z);
+  // 姬路島：草地 → 朱紅木橋緩坡 → 石垣基座頂（護城河水面不列入走面）。
+  if (island.landmarkType === 'himeji-castle') return himejiTerrainHeightAt(x, z);
   return ISLAND_SURFACE_Y;
 }
 
@@ -1343,6 +1351,8 @@ export function islandNpcPosition(radius: number, island?: Island): [number, num
   // 金澤島的導覽巫女站到鼓門左側，不擋住中央迎賓通道。
   if (island?.id === 'keigo-island') return [KANAZAWA_GUIDE_POSITION[0], KANAZAWA_GUIDE_POSITION[1]];
   if (island?.landmarkType === 'knowledge-island') return [KNOWLEDGE_NPC_POSITION[0], KNOWLEDGE_NPC_POSITION[1]];
+  // 姬路島的導覽人偶站到入口廣場右側：正前方是護城河朱紅木橋的橋頭，不能站人。
+  if (island?.landmarkType === 'himeji-castle') return [3.4, 5.6];
   return [0, radius * 0.5];
 }
 
@@ -1451,6 +1461,11 @@ export function islandObstacles(island: Island, includeSpots = false, walkMode =
     // 古剎島縮圖的量體全是矩形碰撞箱（雷門、仲見世、寶藏門、常香爐、大本堂、鐘樓、五重塔）
     // 與高台邊緣，圓形障礙表達不了；`resolveIslandPosition` 會直接轉呼叫
     // `features/world/engine/templeJoyaWalk` 的矩形碰撞，這裡不再留中央圓形障礙。
+  } else if (island.landmarkType === 'himeji-castle') {
+    // 姬路城：天守本體與木橋扶手是圓形量體；護城河的水帶是環形判定，
+    // 由 `resolveIslandPosition` 另外推開。好古園的池水、茶室與圍牆也一併掛上。
+    for (const obstacle of himejiCastleObstacles()) obstacles.push(obstacle);
+    for (const obstacle of kokoGardenObstacles()) obstacles.push(obstacle);
   } else {
     obstacles.push({ x: 0, z: 0, radius: Math.max(1.05, radius * 0.15) });
   }
@@ -1476,6 +1491,9 @@ export function islandObstacles(island: Island, includeSpots = false, walkMode =
       if (island.id === 'conjecture-island' || island.id === 'keigo-island') continue;
       // 沖繩瀨長島白色露台是可登頂的階梯，阻擋圓圈會正好卡在階梯入口，改由地形高度帶角色登頂。
       if (isOkinawaIslandId(island.id) && spot.id === 'okinawa-spot-8') continue;
+      // 好古園：池水、茶室與圍牆已由 `kokoGardenObstacles` 逐項掛上，
+      // 不再用一顆 1.05m 的大圓把整座庭園封死。
+      if (island.landmarkType === 'himeji-castle' && spot.id === 'verb-spot-2') continue;
       obstacles.push({ x: spot.offset[0], z: spot.offset[1], radius: 1.05 });
     }
   }
@@ -1534,6 +1552,13 @@ export function resolveIslandPosition(
       px = (px / distance) * limit;
       pz = (pz / distance) * limit;
     }
+  }
+  // 姬路島的護城河不是圓形障礙：水帶整圈封閉，只有正面朱紅木橋能跨過去，
+  // 落水一律推回最近的岸（石垣基座頂或外圍石堤外皮）。
+  if (island.landmarkType === 'himeji-castle') {
+    const moat = resolveHimejiMoat(px, pz);
+    px = moat.x;
+    pz = moat.z;
   }
   if (island.id === 'kana-island' && walkMode) {
     pz = Math.max(KYOTO_WALK_MIN_Z, Math.min(KYOTO_WALK_MAX_Z, pz));

@@ -32,6 +32,7 @@ import VocabAdventureIslandLandmark from './landmarks/vocabAdventureIsland';
 import { OkinawaStreetLandmark } from '../../islands/okinawa/okinawaModels';
 import { ShizuokaFujiLandmark } from './landmarks/fuji';
 import { TempleJoyaLandmark } from './landmarks/templeJoya';
+import { HimejiMoatedCastleLandmark } from './landmarks/himeji';
 import { GlowOrb, Lantern, Roof, Steam, Torii, Tree } from './worldDecor';
 import { WORLD_PORTAL_POSITION, type WorldTheme } from './worldConfig';
 
@@ -66,11 +67,7 @@ export function Landmark({ item, theme, walkMode = false, modalOpen = false, onO
       {[0.9, 1.35].map((r) => <mesh key={r} position={[0, 0.79, -0.4]} rotation={[-Math.PI / 2, 0, 0]}><torusGeometry args={[r, 0.025, 4, 30]} /><meshStandardMaterial color="#d8ffff" transparent opacity={0.7} /></mesh>)}
       <mesh position={[2.45, 1.32, -0.68]}><boxGeometry args={[0.22, 0.28, 0.22]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#e8dcc4'} emissive={windowEmissive} emissiveIntensity={windowIntensity} flatShading /></mesh>
     </group>;
-    case 'himeji-castle': return <group>
-      {[0, 1, 2].map((i) => <group key={i} position={[0, 0.58 + i * 0.72, 0]}><mesh position={[0, 0.36, 0]} castShadow><boxGeometry args={[2.45 - i * 0.55, 0.72, 2.1 - i * 0.5]} /><meshStandardMaterial color={i === 0 ? '#eee9dc' : '#fffaf0'} roughness={0.83} flatShading /></mesh><Roof position={[0, 0.91, 0]} width={1.62 - i * 0.32} /><mesh position={[0, 1.16, 0]}><coneGeometry args={[0.1, 0.28, 5]} /><meshStandardMaterial color="#d1a84e" metalness={0.32} roughness={0.5} /></mesh></group>)}
-      {[0, 1, 2].flatMap((tier) => [-1, 1].map((side) => <mesh key={`castle-win-${tier}-${side}`} position={[side * (0.52 - tier * 0.1), 0.94 + tier * 0.72, 1.06 - tier * 0.25]}><boxGeometry args={[0.26, 0.3, 0.03]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#3d4652'} emissive={windowEmissive} emissiveIntensity={windowIntensity} /></mesh>))}
-      {[-1, 1].map((side) => <mesh key={side} position={[side * 1.5, 0.82, 0.25]}><boxGeometry args={[0.58, 0.68, 0.72]} /><meshStandardMaterial color="#f7f2e8" roughness={0.9} /></mesh>)}
-    </group>;
+    case 'himeji-castle': return <HimejiMoatedCastleLandmark night={night} />;
     case 'furano-flower': return <group>
       {['#9b72b0', '#f3c74f', '#d95b5e', '#88b8d3', '#f3dfaa'].map((color, row) => <group key={color} position={[-1.8 + row * 0.83, 0.63, 0]}><mesh scale={[0.22, 0.07, 2.55]}><boxGeometry args={[1, 1, 1]} /><meshStandardMaterial color={color} roughness={1} flatShading /></mesh>{Array.from({ length: 8 }, (_, i) => <mesh key={i} position={[0, 0.14, -1.05 + i * 0.3]}><dodecahedronGeometry args={[0.13, 0]} /><meshStandardMaterial color={color} flatShading /></mesh>)}</group>)}
       <group position={[1.3, 0.58, -1.45]}><mesh position={[0, 0.46, 0]}><boxGeometry args={[1.35, 0.92, 1.1]} /><meshStandardMaterial color="#d9a77b" roughness={0.94} /></mesh><mesh position={[0, 0.5, 0.57]}><boxGeometry args={[0.34, 0.3, 0.02]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#5b4a3a'} emissive={windowEmissive} emissiveIntensity={windowIntensity} /></mesh><Roof position={[0, 1.12, 0]} width={1.08} color="#674b4b" /></group>
