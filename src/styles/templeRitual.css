@@ -39,27 +39,31 @@
 .temple-step-note.is-gesture{margin:8px 0 0;padding:6px 12px;border-radius:999px;background:#fdf7ea;border:1px dashed #dcc9a6;color:#6b4312;font-weight:850}
 
 /* 108 除夜鐘面板 */
-.temple-bell-modal{max-width:600px}
-.temple-bell-intro{margin:0 0 10px;font-size:.8rem;line-height:1.7;color:#5c4a34}
-.temple-bell-modes{display:flex;gap:6px;margin:0 0 10px}
-.temple-bell-mode{flex:1 1 0;min-height:40px;padding:8px 10px;border-radius:12px;border:1px solid #e0cba1;background:#fbf3e4;color:#7a5a2a;font-weight:850;font-size:.76rem}
+/* 任務 C：108 除夜鐘一屏免滑動 —— 標題／模式切換／進度條／題目／2 × 2 選項全部緊湊收斂。 */
+.temple-bell-modal{max-width:560px;padding:18px 18px 14px}
+.temple-bell-modal h2{margin:0 0 2px;font-size:1.02rem;line-height:1.3}
+.temple-bell-modal .eyebrow{margin:0 0 2px;font-size:.6rem;letter-spacing:.08em}
+.temple-bell-intro{margin:0 0 8px;font-size:.72rem;line-height:1.5;color:#5c4a34;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.temple-bell-modes{display:flex;gap:6px;margin:0 0 8px}
+.temple-bell-mode{flex:1 1 0;min-height:32px;padding:5px 8px;border-radius:10px;border:1px solid #e0cba1;background:#fbf3e4;color:#7a5a2a;font-weight:850;font-size:.72rem;line-height:1.2}
 .temple-bell-mode.is-active{border-color:var(--temple-gold);background:linear-gradient(160deg,#fdf1d6,#f0dcb4);color:#5a3a0e;box-shadow:0 0 0 2px #c9963f33}
-.temple-bell-progress{margin:0 0 12px}
-.temple-bell-progress-bar{height:10px;border-radius:999px;background:#e8dcc6;overflow:hidden;border:1px solid #dcc9a6}
+.temple-bell-progress{margin:0 0 8px}
+.temple-bell-progress-bar{height:8px;border-radius:999px;background:#e8dcc6;overflow:hidden;border:1px solid #dcc9a6}
 .temple-bell-progress-bar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#e0a63f,#ffb84d);transition:width .3s ease}
-.temple-bell-progress-label{display:flex;align-items:baseline;gap:6px;margin:6px 0 0;font-size:.72rem;color:#7b6a52}
-.temple-bell-progress-label strong{font-size:.92rem;color:#3b2820}
-.temple-bell-question-index{margin:0 0 4px;font-size:.68rem;font-weight:900;letter-spacing:.06em;color:#8a6a34;text-transform:uppercase}
-.temple-bell-prompt-ja{margin:0 0 2px;font-size:.92rem;font-weight:800;color:#2a1f18}
-.temple-bell-prompt{margin:0 0 10px;font-size:.8rem;color:#5c4a34}
-.temple-bell-options{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
-.temple-bell-option{display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;min-height:44px;padding:9px 12px;border-radius:12px;border:1px solid #e0cba1;background:#fdf7ea;color:#4a3a28;font-size:.78rem}
+.temple-bell-progress-label{display:flex;align-items:baseline;gap:6px;margin:4px 0 0;font-size:.68rem;color:#7b6a52}
+.temple-bell-progress-label strong{font-size:.84rem;color:#3b2820}
+.temple-bell-question-index{margin:0 0 2px;font-size:.62rem;font-weight:900;letter-spacing:.06em;color:#8a6a34;text-transform:uppercase}
+.temple-bell-prompt-ja{margin:0 0 2px;font-size:.86rem;line-height:1.35;font-weight:800;color:#2a1f18}
+.temple-bell-prompt{margin:0 0 8px;font-size:.74rem;line-height:1.45;color:#5c4a34}
+/* 任務 C 核心：四個選項強制 2 × 2 雙欄網格（桌面與手機同一套），垂直高度直接砍半。 */
+.temple-bell-options{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.temple-bell-option{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;min-height:44px;padding:7px 9px;border-radius:10px;border:1px solid #e0cba1;background:#fdf7ea;color:#4a3a28;font-size:.72rem;line-height:1.35}
 .temple-bell-option:hover{border-color:var(--temple-gold)}
-.temple-bell-option strong{font-size:.9rem;color:#2a1f18}
+.temple-bell-option strong{font-size:.86rem;color:#2a1f18}
 .temple-bell-option.is-correct{border-color:#4c9a63;background:#eaf6ed}
 .temple-bell-option.is-wrong{border-color:#b4553f;background:#fbeae5}
 .temple-bell-option:disabled{cursor:default;opacity:.92}
-.temple-bell-feedback{margin:0 0 10px;padding:8px 12px;border-radius:12px;font-size:.76rem;line-height:1.6}
+.temple-bell-feedback{margin:0 0 8px;padding:6px 10px;border-radius:10px;font-size:.72rem;line-height:1.5}
 .temple-bell-feedback.is-correct{background:#eaf6ed;color:#2c6b41}
 .temple-bell-feedback.is-wrong{background:#fbeae5;color:#8f3a28}
 .temple-bell-final{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:linear-gradient(160deg,#fff5df,#f6e3bb);border:1px solid var(--temple-gold)}
@@ -72,14 +76,18 @@
 .temple-bell-ascetic{margin:8px 0 0;padding:10px 12px;border-radius:14px;background:linear-gradient(160deg,#fff3d2,#f2dcae);border:1px solid var(--temple-gold);display:grid;gap:2px}
 .temple-bell-ascetic strong{font-size:.86rem;color:#5a3a0e}
 .temple-bell-ascetic span{font-size:.72rem;color:#7b6a52}
-.temple-bell-word{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;padding:8px 12px;border-radius:12px;background:#fdf7ea;border:1px dashed #dcc9a6;font-size:.74rem;color:#7b6a52}
-.temple-bell-word strong{font-size:1rem;color:#8a5a12}
-.temple-bell-note{margin:0;font-size:.68rem;line-height:1.6;color:#8a7554}
+.temple-bell-word{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;padding:6px 10px;border-radius:10px;background:#fdf7ea;border:1px dashed #dcc9a6;font-size:.7rem;color:#7b6a52}
+.temple-bell-word strong{font-size:.92rem;color:#8a5a12}
+.temple-bell-note{margin:0;font-size:.64rem;line-height:1.5;color:#8a7554}
 
 @media (max-width:640px){
-  .temple-step-modal,.temple-bell-modal{max-height:88vh;overflow-y:auto}
-  .temple-bell-option{min-height:48px}
-  .temple-bell-strike-button{min-height:56px}
+  .temple-step-modal{max-height:88vh;overflow-y:auto}
+  /* 除夜鐘在手機上同樣一屏：只留必要的捲動保險，2 × 2 選項不再被放大成兩列單欄。 */
+  .temple-bell-modal{max-height:calc(100dvh - 16px);overflow-y:auto;padding:14px 13px 10px}
+  .temple-bell-modal h2{font-size:.94rem}
+  .temple-bell-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .temple-bell-option{min-height:42px}
+  .temple-bell-strike-button{min-height:46px}
 }
 
 /* 施工單 3/3：四大古剎圖鑑分頁、古剎卡片、和紙毛筆御朱印與大本堂掛牌。 */
@@ -149,4 +157,34 @@
   .temple-signature-modal{max-height:88vh;overflow-y:auto}
   .temple-spring-button{grid-template-columns:auto 1fr;grid-template-rows:auto auto}
   .temple-spring-button em{grid-column:2}
+}
+
+/* 任務 D：手機與窄矮視口（橫屏）的「參拜作法」說明頁 —— 壓縮留白、按鈕並排，一屏完整顯示。 */
+@media (max-width:900px), (max-height:540px){
+  .temple-step-modal{width:min(100%,560px);max-height:calc(100dvh - 12px);padding:12px 14px 10px;border-radius:14px;overflow-y:auto;overscroll-behavior:contain}
+  .temple-step-modal .eyebrow{margin:0 0 2px;font-size:.56rem;letter-spacing:.1em}
+  .temple-step-modal h2{margin:0 0 2px;gap:6px;font-size:.94rem;line-height:1.25}
+  .temple-step-modal h2 small{font-size:.62rem}
+  .temple-step-target{margin:0 0 2px;font-size:.64rem}
+  .temple-step-title-ja{margin:0 0 5px;font-size:.68rem;line-height:1.35}
+  .temple-step-body{margin:0 0 6px;font-size:.7rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .temple-step-phrases{margin:0 0 6px;padding:6px 9px;border-radius:10px}
+  .temple-step-phrases-title{margin:0 0 2px;font-size:.56rem}
+  .temple-step-phrases ul{gap:2px}
+  .temple-step-phrases li{font-size:.66rem;line-height:1.35;gap:6px}
+  .temple-step-phrases li strong{font-size:.76rem}
+  .temple-no-clap-badge{margin:0 0 6px;padding:3px 9px;font-size:.62rem}
+  /* 「演出 3D 禮儀動作」與「下一步 →」緊湊並排，底部不再各佔一整列。 */
+  .temple-step-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:stretch}
+  .temple-step-actions .shrine-primary-button,
+  .temple-step-actions .shrine-ghost-button{min-height:34px;padding:6px 8px;font-size:.72rem;line-height:1.2;border-radius:999px;text-align:center}
+  .temple-step-note{margin:4px 0 0;font-size:.6rem;line-height:1.4}
+  .temple-step-note.is-gesture{margin:4px 0 0;padding:3px 9px;font-size:.6rem}
+}
+@media (max-height:540px){
+  .temple-step-modal{padding:9px 12px 8px}
+  .temple-step-body{-webkit-line-clamp:2}
+  .temple-step-phrases{padding:5px 8px}
+  .temple-step-actions .shrine-primary-button,
+  .temple-step-actions .shrine-ghost-button{min-height:32px;font-size:.7rem}
 }

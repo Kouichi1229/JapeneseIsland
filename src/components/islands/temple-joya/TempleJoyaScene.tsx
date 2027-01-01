@@ -22,6 +22,7 @@ export default function TempleJoyaScene({
   appearance,
   completedSteps,
   teleport,
+  gestureStep,
   onReachStep,
   onArriveStep,
   onSelectStep,
@@ -38,6 +39,8 @@ export default function TempleJoyaScene({
   appearance: CharacterAppearance;
   completedSteps: readonly TempleStepId[];
   teleport: { step: TempleStepId; key: number } | null;
+  /** 目前參拜的站別：演出禮儀動作時挑該站的特寫機位。 */
+  gestureStep?: TempleStepId;
   onReachStep: (stepId: TempleStepId) => void;
   /** 沿參道走到定點後回報：頁面此時才彈出該站視窗。 */
   onArriveStep?: (stepId: TempleStepId) => void;
@@ -66,6 +69,7 @@ export default function TempleJoyaScene({
         appearance={appearance}
         completedSteps={completedSteps}
         teleport={teleport}
+        gestureStep={gestureStep}
         onReachStep={onReachStep}
         onArriveStep={onArriveStep}
         onSelectStep={onSelectStep}

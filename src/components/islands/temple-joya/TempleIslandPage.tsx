@@ -62,6 +62,7 @@ export default function TempleIslandPage({ island }: { island: Island }) {
         appearance={userProgress.progress.appearance}
         completedSteps={temple.completedSteps}
         teleport={temple.teleport}
+        gestureStep={activeStep.id}
         onReachStep={handleReachStep}
         onArriveStep={handleArriveStep}
         onSelectStep={handleSelectStep}

@@ -156,7 +156,8 @@ describe('古剎「下一步 →」抵達才開窗', () => {
 
   it('步行控制器沿參道路徑走完才回報抵達', () => {
     const walker = stripComments(read('src/components/islands/temple-joya/scenes/useTempleWalker.ts'));
-    assert.match(walker, /templeApproachRoute/);
+    // 路徑計算抽到 `templeAutoWalk`（內部呼叫 `templeApproachRoute`），步行控制器只負責搬位置。
+    assert.match(walker, /templeAutoWalkRoute|templeApproachRoute/);
     assert.match(walker, /walkQueue/);
     assert.match(walker, /onArriveStep\?\.\(arrived\)/);
     assert.match(walker, /walkStep\.current = stepId/);
