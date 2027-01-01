@@ -12,14 +12,31 @@ function highlightText(highlight: ChangelogHighlight): string {
   return typeof highlight === 'string' ? highlight : highlight.text;
 }
 
-describe('群島更新日誌 v2.9 / v2.8 / v2.7', () => {
-  it('最新三筆依序是 v2.9、v2.8 與 v2.7（皆為 2026-12-31）', () => {
-    assert.deepEqual(CHANGELOG_ENTRIES.slice(0, 3).map((entry) => entry.version), ['v2.9', 'v2.8', 'v2.7']);
-    for (const entry of CHANGELOG_ENTRIES.slice(0, 3)) assert.equal(entry.date, '2026-12-31');
+describe('群島更新日誌 v2.10 / v2.9 / v2.8 / v2.7', () => {
+  it('最新四筆依序是 v2.10、v2.9、v2.8 與 v2.7', () => {
+    assert.deepEqual(CHANGELOG_ENTRIES.slice(0, 4).map((entry) => entry.version), ['v2.10', 'v2.9', 'v2.8', 'v2.7']);
+    assert.equal(CHANGELOG_ENTRIES[0].date, '2027-01-01');
+    for (const entry of CHANGELOG_ENTRIES.slice(1, 4)) assert.equal(entry.date, '2026-12-31');
+  });
+
+  it('v2.10 是白川鄉合掌村與 JLPT 模擬考卷開放公告', () => {
+    const entry = CHANGELOG_ENTRIES[0];
+    assert.equal(entry.title, '白川鄉合掌村實境體驗 ＆ JLPT N3–N1 模擬考卷正式開放');
+    assert.equal(entry.highlights.length, 3);
+    const text = entry.highlights.map(highlightText).join('\n');
+    for (const keyword of ['白川鄉冬夜合掌村', '雙筒望遠鏡', '6 枚點燈印章', '村長 N2–N1 語序重組拼圖挑戰', 'JLPT N3–N1 隨機模擬考卷', '15 分鐘考場倒數模式']) {
+      assert.ok(text.includes(keyword), `v2.10 缺少亮點：${keyword}`);
+    }
+  });
+
+  it('v2.10 附合掌村、JLPT 試卷與金澤茶街前往體驗按鈕', () => {
+    const links = CHANGELOG_ENTRIES[0].links ?? [];
+    assert.deepEqual(links.map((link) => link.href), ['/shirakawa', '/vocab-rpg', '/island/keigo-island']);
+    assert.deepEqual(links.map((link) => link.label), ['合掌村實境', 'JLPT 模擬試卷', '金澤茶街']);
   });
 
   it('v2.9 是金澤敬語島茶屋街實境體驗開放公告', () => {
-    const entry = CHANGELOG_ENTRIES[0];
+    const entry = CHANGELOG_ENTRIES[1];
     assert.equal(entry.title, '金澤敬語島・茶屋街實境體驗正式開放');
     const text = entry.highlights.map(highlightText).join('\n');
     for (const keyword of ['主計町茶屋街', '3D 實境街景', '分站見習', '敬語積木公式', '和紙毛筆結業公告']) {
@@ -28,13 +45,13 @@ describe('群島更新日誌 v2.9 / v2.8 / v2.7', () => {
   });
 
   it('v2.9 附金澤茶街與白川鄉前往體驗按鈕', () => {
-    const links = CHANGELOG_ENTRIES[0].links ?? [];
+    const links = CHANGELOG_ENTRIES[1].links ?? [];
     assert.deepEqual(links.map((link) => link.href), ['/island/keigo-island', '/shirakawa', '/progress']);
     assert.equal(links[0].label, '金澤敬語島・茶屋街');
   });
 
   it('v2.8 收錄沖繩正式開放、戀愛島崩潰修復與情境練習改版', () => {
-    const entry = CHANGELOG_ENTRIES[1];
+    const entry = CHANGELOG_ENTRIES[2];
     assert.equal(entry.highlights.length, 3);
     const text = entry.highlights.map(highlightText).join('\n');
     for (const keyword of ['沖繩大地遊戲正式開放', '戀愛心動島崩潰修復', '情境練習改版']) {
@@ -43,17 +60,17 @@ describe('群島更新日誌 v2.9 / v2.8 / v2.7', () => {
   });
 
   it('v2.8 附沖繩島、戀愛島與進度護照前往體驗按鈕', () => {
-    const links = CHANGELOG_ENTRIES[1].links ?? [];
+    const links = CHANGELOG_ENTRIES[2].links ?? [];
     assert.deepEqual(links.map((link) => link.href), ['/island/okinawa-island', '/?island=love-island', '/progress']);
   });
 
   it('v2.7 附單字冒險島、金澤茶街、沖繩島與進度護照前往體驗按鈕', () => {
-    const links = CHANGELOG_ENTRIES[2].links ?? [];
+    const links = CHANGELOG_ENTRIES[3].links ?? [];
     assert.deepEqual(links.map((link) => link.href), ['/vocab-rpg', '/?tea=1', '/island/okinawa-island', '/progress']);
   });
 
   it('新條目的標題、亮點與按鈕在英文模式都零中文殘留', () => {
-    for (const entry of CHANGELOG_ENTRIES.slice(0, 3)) {
+    for (const entry of CHANGELOG_ENTRIES.slice(0, 4)) {
       const strings = [
         entry.title,
         ...entry.highlights.map(highlightText),
