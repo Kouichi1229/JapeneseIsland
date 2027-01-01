@@ -32,7 +32,7 @@ export default function TempleOtowaStage() {
       material={S.woodDark}
       castShadow
     >
-      <cylinderGeometry args={[0.09, 0.12, stage.deckY, 6]} />
+      <cylinderGeometry args={[stage.pillarRadius * 0.75, stage.pillarRadius, stage.deckY, 6]} />
     </mesh>)}
     {/* 舞台欄杆：正面與兩側，遊客站在上面眺望的音羽山景 */}
     {[-1, 1].map((side) => <mesh

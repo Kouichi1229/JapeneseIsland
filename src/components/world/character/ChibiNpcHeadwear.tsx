@@ -6,6 +6,10 @@
  * 這裡的尺寸單位是頭殼半徑 0.42 的本地座標；外層 `ChibiNpcHead` 會再乘上
  * `CHIBI_NPC_RIG.headScale`，因此帽子、髮帶與眉毛都會跟著頭一起轉。
  */
+import {
+  CHIBI_NPC_HEAD_SCARF,
+  CHIBI_NPC_HEAD_SCARF_BAND_Y,
+} from '@/features/world/engine/chibiNpcHeadwearFit';
 
 /** 大盤帽：深藍帽體＋金色帽帶＋前帽簷＋帽徽。 */
 export function PeakedCap({ cap, band, badge }: { cap: string; band: string; badge: string }) {
@@ -51,18 +55,24 @@ export function NpcBeanie({ color, brim }: { color: string; brim: string }) {
   </group>;
 }
 
-/** 和菓子店頭巾：包住髮際的布帽＋額前布帶＋後方小結。 */
+/**
+ * 和菓子店頭巾：布帽只包住髮際線以上的頭頂＋額前布帶＋後腦小結。
+ *
+ * 帽緣高度由 `CHIBI_NPC_HEAD_SCARF_EDGE_Y` 決定（高於髮際線與眼睛），
+ * 動森 Q 版的大眼睛、粉紅鼻丘與微笑嘴型全部完整露出。
+ */
 export function NpcHeadscarf({ cloth, band }: { cloth: string; band: string }) {
-  return <group position={[0, 0.16, 0]}>
+  const scarf = CHIBI_NPC_HEAD_SCARF;
+  return <group position={[0, scarf.centerY, 0]}>
     <mesh scale={[1.02, 1, 1.02]} castShadow>
-      <sphereGeometry args={[0.46, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.6]} />
+      <sphereGeometry args={[scarf.radius, 20, 14, 0, Math.PI * 2, 0, scarf.polarLength]} />
       <meshStandardMaterial color={cloth} roughness={0.95} flatShading />
     </mesh>
-    <mesh position={[0, -0.01, 0]} rotation={[Math.PI / 2, 0, 0]}>
-      <torusGeometry args={[0.45, 0.032, 6, 22]} />
+    <mesh position={[0, CHIBI_NPC_HEAD_SCARF_BAND_Y - scarf.centerY, 0]} rotation={[Math.PI / 2, 0, 0]}>
+      <torusGeometry args={[scarf.bandRadius, scarf.bandThickness, 6, 22]} />
       <meshStandardMaterial color={band} roughness={0.92} />
     </mesh>
-    <mesh position={[0, -0.04, -0.47]} rotation={[0.35, 0, 0]} castShadow>
+    <mesh position={[0, scarf.knotY - scarf.centerY, scarf.knotZ]} rotation={[0.35, 0, 0]} castShadow>
       <boxGeometry args={[0.15, 0.1, 0.07]} />
       <meshStandardMaterial color={cloth} roughness={0.95} />
     </mesh>

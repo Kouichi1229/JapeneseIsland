@@ -22,9 +22,14 @@ import {
   templeBellWaveActive,
   templeBellWaveRings,
 } from "@/features/culture/temple/engine/templeBellMotion";
+import {
+  TEMPLE_BELL_BEAM_UNDERSIDE_Y,
+  TEMPLE_BELL_LIP_BOTTOM_Y,
+} from "@/features/culture/temple/engine/templeBellHanger";
 import { useI18nOrDefault } from "@/i18n";
 import { WORLD_FLOAT_LABEL_CLASS } from "@/components/world/WorldFloatLabel";
 import { TEMPLE_MATERIALS as M } from "./templeMaterials";
+import TempleBronzeBell, { TempleBellCrossBeam } from "./TempleBronzeBell";
 
 const B = TEMPLE_BELL_TOWER;
 
@@ -90,38 +95,6 @@ function StrikerLog({ strikerRef }: { strikerRef: MutableRefObject<THREE.Group |
   </group>;
 }
 
-/** 青銅大梵鐘：吊在屋樑中央，鐘口朝下。 */
-function BronzeBell({ bellRef }: { bellRef: MutableRefObject<THREE.Group | null> }) {
-  const height = B.bell.height;
-  return <group position={[B.bell.x, B.roofY - 0.28, B.bell.z]}>
-    <group ref={bellRef}>
-      <mesh position={[0, -0.24, 0]} material={M.hemp}>
-        <cylinderGeometry args={[0.05, 0.05, 0.5, 6]} />
-      </mesh>
-      <mesh position={[0, -0.5, 0]} material={M.bronzeShine}>
-        <sphereGeometry args={[0.2, 10, 8]} />
-      </mesh>
-      <mesh position={[0, -0.5 - height / 2, 0]} material={M.bronze} castShadow>
-        <cylinderGeometry args={[B.bell.mouthRadius * 0.74, B.bell.mouthRadius, height, 14, 1, true]} />
-      </mesh>
-      <mesh position={[0, -0.5 - height + 0.06, 0]} material={M.bronzeShine}>
-        <cylinderGeometry args={[B.bell.mouthRadius * 1.04, B.bell.mouthRadius, 0.12, 14]} />
-      </mesh>
-      {/* 鐘身乳釘與撞座：低面數小方塊，撞木敲的就是這一面。 */}
-      {[0, 1, 2, 3].map((index) => {
-        const angle = (index / 4) * Math.PI * 2;
-        return <mesh
-          key={`stud-${index}`}
-          position={[Math.sin(angle) * B.bell.mouthRadius * 0.86, -0.5 - height * 0.42, Math.cos(angle) * B.bell.mouthRadius * 0.86]}
-          material={M.bronzeShine}
-        >
-          <boxGeometry args={[0.11, 0.11, 0.06]} />
-        </mesh>;
-      })}
-    </group>
-  </group>;
-}
-
 export default function TempleBellTower({ rig, strikeToken = 0 }: { rig: TempleBellRig; strikeToken?: number }) {
   const { locale } = useI18nOrDefault();
   const platform = B.platform;
@@ -151,7 +124,7 @@ export default function TempleBellTower({ rig, strikeToken = 0 }: { rig: TempleB
 
   const strikeStart = useRef(-1);
   const seenToken = useRef(strikeToken);
-  const bellMouthY = B.roofY - 0.28 - 0.5 - B.bell.height + 0.06;
+  const bellMouthY = TEMPLE_BELL_BEAM_UNDERSIDE_Y + TEMPLE_BELL_LIP_BOTTOM_Y;
 
   useFrame(({ clock }) => {
     if (strikeToken !== seenToken.current) {
@@ -246,12 +219,15 @@ export default function TempleBellTower({ rig, strikeToken = 0 }: { rig: TempleB
     <mesh position={[pillarX[1], B.roofY - 0.18, platformCenter[2]]} material={M.beam}>
       <boxGeometry args={[0.24, 0.2, pillarZ[1] - pillarZ[0]]} />
     </mesh>
-    {/* 中央橫樑：大鐘吊桿與撞木麻繩都綁在這根樑上，兩者都不懸空。 */}
-    <mesh position={[B.bell.x, B.roofY - 0.18, platformCenter[2]]} material={M.beam}>
-      <boxGeometry args={[0.22, 0.2, pillarZ[1] - pillarZ[0]]} />
-    </mesh>
+    {/* 十字主橫樑：深焦茶粗木樑在鐘頂正上方交會，掛鉤與撞木麻繩都鎖在樑下。 */}
+    <TempleBellCrossBeam
+      centerX={B.bell.x}
+      centerZ={platformCenter[2]}
+      spanX={pillarX[1] - pillarX[0]}
+      spanZ={pillarZ[1] - pillarZ[0]}
+    />
     <BellTowerRoof />
-    <BronzeBell bellRef={rig.bellRef} />
+    <TempleBronzeBell pivotRef={rig.bellRef} />
     <StrikerLog strikerRef={rig.strikerRef} />
     {/* 三圈暖金色聲波光環：由鐘口水平向外擴散，`strikeToken` 每次遞增就重播一次。 */}
     {waveMaterials.map((material, index) => <mesh

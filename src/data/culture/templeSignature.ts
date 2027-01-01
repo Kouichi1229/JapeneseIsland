@@ -60,13 +60,18 @@ export const TEMPLE_SIGNATURE_LAYOUT = {
    *
    * 平台底面高於角色頭頂（`deckY` = 3.25m），下方就是音羽三泉；
    * 四根巨型木柱從島面撐起整座舞台，玩家走的石板參道淨寬完全不受影響。
+   * 舞台刻意收在納經所招牌（`x` 31.65～33.15）的左側：右側兩根懸造柱退到
+   * 牌面左緣之外，招牌三個字從任何角度看都不會被柱子切掉。
    */
-  otowaStage: { x: 30.3, z: 1.8, deckY: 3.25, halfWidth: 1.8, halfDepth: 1.5, thickness: 0.2, railHeight: 0.52 },
-  /** 音羽三泉：大本堂正面南側的三個石泉。 */
+  otowaStage: {
+    x: 29.7, z: 1.9, deckY: 3.25, halfWidth: 1.55, halfDepth: 1.45,
+    thickness: 0.2, railHeight: 0.52, pillarRadius: 0.12,
+  },
+  /** 音羽三泉：大本堂正面南側的三個石泉（整組收在舞台底板正下方）。 */
   otowaSprings: [
-    { id: 'health' as TempleSpringId, x: 29.95, z: 1.05 },
-    { id: 'study' as TempleSpringId, x: 30.65, z: 0.95 },
-    { id: 'match' as TempleSpringId, x: 31.35, z: 1.05 },
+    { id: 'health' as TempleSpringId, x: 29.35, z: 1.05 },
+    { id: 'study' as TempleSpringId, x: 30.05, z: 0.95 },
+    { id: 'match' as TempleSpringId, x: 30.75, z: 1.05 },
   ],
   /** 奈良・大佛古寺：青銅大佛像與大佛鼻孔木柱。 */
   daibutsu: { x: 30.7, z: 1.9, baseRadius: 0.52, height: 2.5 },
