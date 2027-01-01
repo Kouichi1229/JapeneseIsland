@@ -13,6 +13,8 @@ import {
   type TempleStepId,
 } from "@/data/culture/templePilgrimage";
 import { templeRitualCopy, templeRitualFill } from "@/data/culture/templeRitualCopy";
+import { templeSignatureKind } from "@/data/culture/templeSignature";
+import { templeSignatureCopy } from "@/data/culture/templeSignatureCopy";
 import { templeCopy } from "@/data/culture/templeIslandCopy";
 import { templeStepCount, templeStepState } from "@/features/culture/temple/engine/templeWorshipMode";
 import { useI18n } from "@/i18n";
@@ -22,21 +24,39 @@ export default function TemplePilgrimagePanel({
   currentStep,
   completedSteps,
   goshuinOwned,
+  templeId,
+  signatureDone,
   onSelectStep,
   onOpenGoshuin,
   onOpenBell,
+  onOpenSignature,
 }: {
   currentStep: TempleStepId;
   completedSteps: readonly TempleStepId[];
   /** 這座古剎的御朱印是否已收藏。 */
   goshuinOwned: boolean;
+  /** 目前參拜的古剎 ID：專屬體驗入口依古剎換名稱。 */
+  templeId: string;
+  /** 這座古剎的專屬體驗是否已完成（完成後可直接領印）。 */
+  signatureDone: boolean;
   onSelectStep: (stepId: TempleStepId) => void;
   onOpenGoshuin: () => void;
   /** 開啟弁天山鐘樓的 108 除夜鐘互動。 */
   onOpenBell: () => void;
+  /** 開啟這座古剎的專屬文化體驗（京都三泉／奈良鑽柱／鎌倉大佛）。 */
+  onOpenSignature: () => void;
 }) {
   const { locale } = useI18n();
   const copy = templeRitualCopy(locale);
+  const signature = templeSignatureCopy(locale);
+  const signatureKind = templeSignatureKind(templeId);
+  const signatureTitle = signatureKind === "otowa-springs"
+    ? signature.otowaTitle
+    : signatureKind === "daibutsu-pillar"
+      ? signature.daibutsuTitle
+      : signatureKind === "hase-buddha"
+        ? signature.haseTitle
+        : signature.kinryuTitle;
   const english = locale === "en";
   const done = templeStepCount(completedSteps);
 
@@ -97,6 +117,17 @@ export default function TemplePilgrimagePanel({
         {english ? TEMPLE_PILGRIMAGE_STEPS[3].bodyEn : TEMPLE_PILGRIMAGE_STEPS[3].bodyZh}
       </p>
     </div>
+
+    <button
+      type="button"
+      className={`temple-signature-entry ${signatureDone ? "is-done" : ""}`}
+      onClick={onOpenSignature}
+      data-temple-signature={signatureKind}
+    >
+      <span aria-hidden="true">🪷</span>
+      <strong>{signature.entryTitle}</strong>
+      <small>{signatureDone ? signature.stepsFilled : signatureTitle}</small>
+    </button>
 
     <button type="button" className="temple-bell-entry" onClick={onOpenBell}>
       <span aria-hidden="true">🔔</span>

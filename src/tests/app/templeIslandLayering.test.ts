@@ -66,6 +66,25 @@ const TEMPLE_FILES = [
   'src/tests/culture/templePilgrimage.test.ts',
   'src/tests/culture/templeRitualUi.vitest.ts',
   'src/tests/world/worldArchipelagoLayout.test.ts',
+  // 施工單 1/2：首頁古剎島外部碰撞、參道自動走位與四大古剎專屬體驗。
+  'src/data/culture/templeJoyaWalkPlan.ts',
+  'src/data/culture/templeWalkNodes.ts',
+  'src/data/culture/templeSignature.ts',
+  'src/data/culture/templeSignatureCopy.ts',
+  'src/features/world/engine/templeJoyaWalk.ts',
+  'src/features/culture/temple/engine/templeWalkRoute.ts',
+  'src/features/culture/temple/engine/templeSignatureRitual.ts',
+  'src/features/culture/temple/hooks/useTempleBellQuest.ts',
+  'src/features/culture/temple/hooks/useTempleSignature.ts',
+  'src/components/islands/temple-joya/panels/TempleSignaturePanel.tsx',
+  'src/components/islands/temple-joya/scene/TempleSignatureLandmark.tsx',
+  'src/components/islands/temple-joya/scene/TempleOtowaStage.tsx',
+  'src/components/islands/temple-joya/scene/TempleDaibutsuShrine.tsx',
+  'src/components/islands/temple-joya/scene/TempleHaseBuddha.tsx',
+  'src/components/islands/temple-joya/scene/templeSignatureMaterials.ts',
+  'src/tests/world/templeJoyaWalkCollision.test.ts',
+  'src/tests/culture/templeStepAutoWalk.test.ts',
+  'src/tests/culture/templeSignatureRitual.test.ts',
 ];
 
 const TEMPLE_DIRS = [

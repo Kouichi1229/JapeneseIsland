@@ -86,3 +86,14 @@ export function templeStepAdvance(
 export function templeStepAdvanceable(completed: readonly TempleStepId[]): boolean {
   return nextTempleStep(completed) !== null;
 }
+
+/**
+ * 按「下一步 →」之後，角色走到定點時要不要自動彈出該站視窗。
+ *
+ * 點「下一步 →」的瞬間彈窗會立刻收合、角色沿參道走向下一站；
+ * 只有「這趟走位的目的站」抵達時才會自動彈窗，
+ * 玩家自己走進別的感應圈（`pending` 為 null）不受影響。
+ */
+export function templeArrivalOpensStep(pending: TempleStepId | null, arrived: TempleStepId): boolean {
+  return pending !== null && pending === arrived;
+}

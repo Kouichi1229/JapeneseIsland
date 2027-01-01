@@ -118,3 +118,35 @@
 .temple-gesture-hint span[aria-hidden]{font-size:.95rem}
 @keyframes templeGestureHintPulse{0%,100%{opacity:.82}50%{opacity:1}}
 @media (prefers-reduced-motion: reduce){.temple-gesture-hint{animation:none}}
+
+/* 施工單 1/2 任務 C：四大古剎專屬文化體驗（音羽三泉／大佛鑽柱／鎌倉大佛）。 */
+.temple-signature-entry{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:2px 10px;align-items:center;width:100%;margin:12px 0 0;padding:10px 12px;min-height:52px;text-align:left;border-radius:14px;border:1px solid var(--temple-gold);background:linear-gradient(160deg,#fff5df,#f4e2bd);color:#5a3a0e}
+.temple-signature-entry span[aria-hidden]{grid-row:1 / span 2;font-size:1.1rem}
+.temple-signature-entry strong{font-size:.82rem;font-weight:900}
+.temple-signature-entry small{font-size:.7rem;color:#7b6a52}
+.temple-signature-entry.is-done{border-color:#2c6b41;background:linear-gradient(160deg,#eaf6ed,#dcefe1)}
+.temple-signature-entry:hover{background:linear-gradient(160deg,#fff9ec,#f6e8c8)}
+.temple-signature-modal{max-width:540px}
+.temple-signature-modal h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:0 0 8px}
+.temple-signature-modal h2 small{font-size:.72rem;font-weight:700;color:#8a7554}
+.temple-signature-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:#b4553f;color:#fff5ec;font-size:.66rem;font-weight:900}
+.temple-signature-hint{margin:0 0 10px;padding:6px 12px;border-radius:999px;background:#fdf7ea;border:1px dashed #dcc9a6;font-size:.72rem;color:#7b6a52}
+.temple-signature-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.temple-spring-list{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.temple-spring-button{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:8px;width:100%;min-height:48px;padding:9px 12px;border-radius:14px;border:1px solid #e0cba1;background:#fdf7ea;color:#4a3a28;text-align:left}
+.temple-spring-button strong{font-size:.92rem;color:#2a1f18}
+.temple-spring-button small{font-size:.72rem;color:#7b6a52}
+.temple-spring-button em{font-size:.68rem;font-style:normal;font-weight:900;color:#2c6b41}
+.temple-spring-button.is-chosen{border-color:#2c6b41;background:#eaf6ed}
+.temple-spring-button:disabled{cursor:default;opacity:.94}
+.temple-spring-dot{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px #ffffffaa}
+.temple-signature-done{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:#eaf6ed;color:#2c6b41;font-size:.78rem;font-weight:850;line-height:1.6}
+.temple-signature-claim{margin:4px 0 0;padding:12px;border-radius:14px;border:1px solid var(--temple-gold);background:linear-gradient(160deg,#fff3d2,#f2dcae);display:grid;gap:6px}
+.temple-signature-claim-title{margin:0;font-size:.86rem;font-weight:900;color:#5a3a0e}
+.temple-signature-claim-hint{margin:0;font-size:.72rem;line-height:1.6;color:#7b6a52}
+.temple-signature-claim-button{margin-top:2px}
+@media (max-width:640px){
+  .temple-signature-modal{max-height:88vh;overflow-y:auto}
+  .temple-spring-button{grid-template-columns:auto 1fr;grid-template-rows:auto auto}
+  .temple-spring-button em{grid-column:2}
+}

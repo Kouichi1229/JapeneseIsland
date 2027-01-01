@@ -1,12 +1,10 @@
 "use client";
 
 /**
- * 古寺參拜、108 除夜鐘與四大古剎御朱印的 UI 狀態封裝（施工單 2/3＋3/3）。
+ * 古寺參拜、108 除夜鐘與四大古剎御朱印的 UI 狀態封裝。
  *
- * 頁面只呼叫這裡的動作：切換神佛模式、選擇參拜的古剎、跳轉五步、
- * 演出 3D 禮儀動作、作答／親手敲鐘、在納經所領印與領取除夜百八鐘紀念印。
- * 規則全部在 `../engine/` 的純函式裡，這裡只負責把新狀態寫回 React state、
- * 播放鐘聲，並經由注入的 `collectTempleGoshuin` 把御朱印寫進冒險者護照。
+ * 頁面只呼叫這裡的動作；規則全部在 `../engine/` 的純函式裡，這裡只負責把新狀態
+ * 寫回 React state，並經由注入的 `collectTempleGoshuin` 把御朱印寫進冒險者護照。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -21,18 +19,10 @@ import {
   type TempleGestureId,
   type TempleStepId,
 } from "@/data/culture/templePilgrimage";
-import { playTempleBellTone, primeTempleBellRecording } from "../audio/templeBellTone";
-import {
-  advanceTempleBellQuestion,
-  answerTempleBellQuestion,
-  claimTempleBellHandReward,
-  createTempleBellQuestState,
-  setTempleBellMode,
-  strikeTempleBellByHand,
-  strikeTempleBellFinal,
-  type TempleBellMode,
-  type TempleBellQuestState,
-} from "../engine/templeBellQuest";
+import type { TempleBellMode, TempleBellQuestState } from "../engine/templeBellQuest";
+import { TEMPLE_SIGNATURE_STEPS } from "../engine/templeSignatureRitual";
+import { useTempleBellQuest } from "./useTempleBellQuest";
+import { useTempleSignature, type TempleSignatureApi } from "./useTempleSignature";
 import {
   joyaSealClaimable,
   templeGoshuinOwned,
@@ -42,6 +32,7 @@ import { templeGestureFocusMillis } from "../engine/templeGesture";
 import {
   completeTempleStep,
   nextTempleStep,
+  templeArrivalOpensStep,
   templeStepAdvance,
   templeStepAdvanceable,
   templeStepState,
@@ -87,6 +78,11 @@ export interface TempleWorshipApi {
   stepAdvanceable: boolean;
   /** 點步驟時遞增：3D 場景把角色帶到該地標前。 */
   teleport: { step: TempleStepId; key: number } | null;
+  /**
+   * 角色沿參道走到定點後回報：只有「按下一步 → 指定的那一站」抵達時
+   * 才自動彈出該站視窗，其他感應圈不受影響。
+   */
+  arriveAtStep: (stepId: TempleStepId) => void;
   selectTemple: (id: TempleGoshuinId) => void;
   selectStep: (stepId: TempleStepId) => void;
   closeStep: () => void;
@@ -106,6 +102,8 @@ export interface TempleWorshipApi {
   /** 圖鑑點「預覽御朱印」時直接打開彈窗（不寫入護照）。 */
   openSealPreview: (id: TempleGoshuinId) => void;
   closeSeal: () => void;
+  /** 四大古剎的專屬文化體驗（京都三泉／奈良鑽柱／鎌倉大佛）。 */
+  signature: TempleSignatureApi;
 }
 
 const NO_STEPS: TempleStepId[] = [];
@@ -130,15 +128,19 @@ export function useTempleWorship({
   const [sealJustClaimed, setSealJustClaimed] = useState(false);
   const [stepOpen, setStepOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
-  const [bellState, setBellState] = useState<TempleBellQuestState>(createTempleBellQuestState);
   const [gesture, setGesture] = useState<TempleGestureCue | null>(null);
   const [gesturePlaying, setGesturePlaying] = useState(false);
   const [gestureFocus, setGestureFocus] = useState(false);
   const [teleport, setTeleport] = useState<{ step: TempleStepId; key: number } | null>(null);
   const teleportKey = useRef(0);
+  /** 「下一步 →」指定要走到哪一站，抵達時才自動開窗。 */
+  const pendingArrival = useRef<TempleStepId | null>(null);
   const gestureTimer = useRef<number | null>(null);
   /** 演出前步驟彈窗是否開著：演完要把彈窗原樣放回來，玩家才能接著按「下一步 →」。 */
   const stepOpenBeforeGesture = useRef(false);
+
+  const bell = useTempleBellQuest({ addCoins });
+  const bellState: TempleBellQuestState = bell.bellState;
 
   const completedSteps = stepProgress[selectedTempleId] ?? NO_STEPS;
   const selectedTemple = templeGoshuinItem(selectedTempleId) ?? templeGoshuinItem(DEFAULT_TEMPLE_GOSHUIN_ID)!;
@@ -147,12 +149,8 @@ export function useTempleWorship({
   const joyaClaimable = joyaSealClaimable(bellState, collectedGoshuinIds);
   const stepAdvanceable = templeStepAdvanceable(completedSteps);
 
-  // 鐘樓一進場就預載真實青銅鐘聲，第一次敲鐘不必等音檔。
-  useEffect(() => {
-    primeTempleBellRecording();
-    return () => {
-      if (gestureTimer.current !== null) window.clearTimeout(gestureTimer.current);
-    };
+  useEffect(() => () => {
+    if (gestureTimer.current !== null) window.clearTimeout(gestureTimer.current);
   }, []);
 
   /**
@@ -185,6 +183,19 @@ export function useTempleWorship({
     });
   }, [selectedTempleId]);
 
+  /**
+   * 專屬文化體驗：淺草・金龍古寺走基礎五步，京都／奈良／鎌倉各有招牌互動。
+   * 招牌互動一完成就把該寺的五步參拜一次補滿，納經所直接放行領印，
+   * 玩家不必在第二座古剎重跑同一套流程。
+   */
+  const signature = useTempleSignature({
+    templeId: selectedTempleId,
+    onComplete: useCallback(
+      () => updateSteps(selectedTempleId, [...TEMPLE_SIGNATURE_STEPS]),
+      [selectedTempleId, updateSteps],
+    ),
+  });
+
   const travelTo = useCallback((stepId: TempleStepId) => {
     teleportKey.current += 1;
     setTeleport({ step: stepId, key: teleportKey.current });
@@ -193,34 +204,35 @@ export function useTempleWorship({
   /** 換一座古剎：進度各自獨立，換過去就從山門重新走一次。 */
   const selectTemple = useCallback((id: TempleGoshuinId) => {
     finishGesture();
+    pendingArrival.current = null;
+    signature.closeSignature();
     setSelectedTempleId(id);
     setCurrentStep(nextTempleStep(stepProgress[id] ?? NO_STEPS) ?? "sanmon");
     setStepOpen(false);
     setBellOpen(false);
-  }, [finishGesture, stepProgress]);
+  }, [finishGesture, signature, stepProgress]);
 
   const selectStep = useCallback((stepId: TempleStepId) => {
     if (templeStepState(stepId, completedSteps) === "locked") return;
     // 換步驟時先把上一個動作的鎖定收乾淨，避免演出狀態跨步驟殘留。
     finishGesture();
+    pendingArrival.current = null;
+    signature.closeSignature();
     setCurrentStep(stepId);
     travelTo(stepId);
     setBellOpen(false);
     setStepOpen(true);
-  }, [completedSteps, finishGesture, travelTo]);
+  }, [completedSteps, finishGesture, signature, travelTo]);
 
   const closeStep = useCallback(() => {
     finishGesture();
+    pendingArrival.current = null;
     setStepOpen(false);
   }, [finishGesture]);
 
   /**
-   * 演出 3D 禮儀動作：山門鞠躬、常香爐撥煙、撞鐘、大本堂合掌或領印。
-   *
-   * 演出期間同步打開特寫視窗（`gestureFocus`）：步驟彈窗暫時收合、3D 場景繼續跑，
-   * 玩家才看得到角色的完整動作。時間一到就呼叫 `finishGesture()`：同一幀解除
-   * `gesturePlaying` 鎖定、把彈窗放回原位，當前步驟維持可前進，
-   * 「下一步 →」隨時都能點，流程不會卡死。
+   * 演出 3D 禮儀動作：演出期間彈窗收合、鏡頭拉近，時間一到就 `finishGesture()`
+   * 解除鎖定並把彈窗放回原位，所以「下一步 →」隨時都能點。
    */
   const performGesture = useCallback(() => {
     const gestureId = templeStep(currentStep).gesture;
@@ -242,18 +254,35 @@ export function useTempleWorship({
     return () => window.clearTimeout(failsafe);
   }, [gesturePlaying, finishGesture]);
 
+  /**
+   * 「下一步 →」：立刻收起彈窗 → 角色沿參道走到下一站 → 抵達後才彈出該站視窗。
+   * 抵達前 `pendingArrival` 記著目的站，`arriveAtStep` 收到同一個步驟才把彈窗放回來。
+   */
   const nextStep = useCallback(() => {
     const advance = templeStepAdvance(completedSteps, currentStep);
     updateSteps(selectedTempleId, advance.completed);
     finishGesture();
     setStepOpen(false);
-    if (!advance.next) return;
+    if (!advance.next) {
+      pendingArrival.current = null;
+      return;
+    }
+    pendingArrival.current = advance.next;
     setCurrentStep(advance.next);
     travelTo(advance.next);
   }, [completedSteps, currentStep, finishGesture, selectedTempleId, travelTo, updateSteps]);
 
+  /** 3D 場景回報「角色已經站到定點」：只有指定那一站才自動彈出視窗。 */
+  const arriveAtStep = useCallback((stepId: TempleStepId) => {
+    if (!templeArrivalOpensStep(pendingArrival.current, stepId)) return;
+    pendingArrival.current = null;
+    setCurrentStep(stepId);
+    setStepOpen(true);
+  }, []);
+
   const openBell = useCallback(() => {
     finishGesture();
+    pendingArrival.current = null;
     setStepOpen(false);
     setBellOpen(true);
   }, [finishGesture]);
@@ -265,64 +294,30 @@ export function useTempleWorship({
     completeStep("bellTower");
   }, [bellState.strikeToken, completeStep]);
 
-  const answerBell = useCallback((optionId: string) => {
-    setBellState((previous) => {
-      const result = answerTempleBellQuestion(previous, optionId);
-      if (result.struck) playTempleBellTone(result.state.awaitingFinalStrike ? 0.95 : 0.8);
-      return result.state;
-    });
-  }, []);
-
-  const advanceBell = useCallback(() => {
-    setBellState((previous) => advanceTempleBellQuestion(previous));
-  }, []);
-
-  const finalStrike = useCallback(() => {
-    setBellState((previous) => {
-      if (!previous.awaitingFinalStrike) return previous;
-      playTempleBellTone(1);
-      return strikeTempleBellFinal(previous);
-    });
-  }, []);
-
-  const handStrike = useCallback(() => {
-    setBellState((previous) => {
-      const next = strikeTempleBellByHand(previous);
-      playTempleBellTone(Math.min(1, 0.55 + next.handStrikes / 260));
-      const reward = claimTempleBellHandReward(next);
-      if (reward.coins > 0) addCoins(reward.coins);
-      return reward.state;
-    });
-  }, [addCoins]);
-
-  const changeBellMode = useCallback((next: TempleBellMode) => {
-    setBellState((previous) => setTempleBellMode(previous, next));
-  }, []);
-
-  /**
-   * 納經所：五步都完成就能向僧侶領印。已收藏時改為打開御朱印彈窗重溫；
-   * 還沒走完五步就先帶玩家到納經所，面板會標示還缺哪幾步。
-   */
+  /** 納經所：五步都完成（或專屬體驗已完成）就能領印；已收藏則打開御朱印彈窗重溫。 */
   const claimGoshuin = useCallback(async (): Promise<TempleGoshuinClaimResult> => {
     if (goshuinOwned) {
       setSealJustClaimed(false);
       setSealTempleId(selectedTempleId);
       return { ok: true, reason: "already-collected" };
     }
-    if (!templeSealClaimable(completedSteps)) {
+    if (!templeSealClaimable(completedSteps) && !signature.complete) {
       selectStep("nokyosho");
       return { ok: false, reason: "pilgrimage-incomplete" };
     }
     const result = await collectTempleGoshuin(selectedTempleId);
     if (!result.ok) return result;
     addCoins(TEMPLE_GOSHUIN_REWARD_COINS);
-    completeStep("nokyosho");
+    // 專屬體驗直接補滿五步；基礎流程則補上最後的納經所。
+    if (signature.complete) updateSteps(selectedTempleId, [...TEMPLE_SIGNATURE_STEPS]);
+    else completeStep("nokyosho");
+    signature.closeSignature();
     setGesture((previous) => ({ id: "receiveSeal", token: (previous?.token ?? 0) + 1 }));
     setStepOpen(false);
     setSealJustClaimed(true);
     setSealTempleId(selectedTempleId);
     return result;
-  }, [addCoins, collectTempleGoshuin, completeStep, completedSteps, goshuinOwned, selectStep, selectedTempleId]);
+  }, [addCoins, collectTempleGoshuin, completeStep, completedSteps, goshuinOwned, selectStep, selectedTempleId, signature, updateSteps]);
 
   /** 除夜百八鐘紀念印：問答敲下第 108 下或親手連敲滿 108 下後可領。 */
   const claimJoyaSeal = useCallback(async (): Promise<TempleGoshuinClaimResult> => {
@@ -369,6 +364,8 @@ export function useTempleWorship({
     gestureFocus,
     stepAdvanceable,
     teleport,
+    arriveAtStep,
+    signature,
     selectTemple,
     selectStep,
     closeStep,
@@ -376,11 +373,11 @@ export function useTempleWorship({
     nextStep,
     openBell,
     closeBell,
-    answerBell,
-    advanceBell,
-    finalStrike,
-    handStrike,
-    changeBellMode,
+    answerBell: bell.answerBell,
+    advanceBell: bell.advanceBell,
+    finalStrike: bell.finalStrike,
+    handStrike: bell.handStrike,
+    changeBellMode: bell.changeBellMode,
     claimGoshuin,
     claimJoyaSeal,
     openSealPreview,
@@ -388,9 +385,9 @@ export function useTempleWorship({
   }), [
     currentStep, completedSteps, selectedTempleId, selectedTemple, goshuinOwned, sealTempleId,
     sealJustClaimed, joyaOwned, joyaClaimable, stepOpen, bellOpen, bellState, gesture, gesturePlaying,
-    gestureFocus, stepAdvanceable, teleport,
+    gestureFocus, stepAdvanceable, teleport, arriveAtStep, signature,
     selectTemple, selectStep, closeStep, performGesture, nextStep, openBell,
-    closeBell, answerBell, advanceBell, finalStrike, handStrike, changeBellMode, claimGoshuin,
+    closeBell, bell.answerBell, bell.advanceBell, bell.finalStrike, bell.handStrike, bell.changeBellMode, claimGoshuin,
     claimJoyaSeal, openSealPreview, closeSeal,
   ]);
 }

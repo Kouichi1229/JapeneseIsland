@@ -23,12 +23,14 @@ export default function TempleJoyaScene({
   completedSteps,
   teleport,
   onReachStep,
+  onArriveStep,
   onSelectStep,
   virtualMoveRef,
   strikeToken,
   gesture,
   gestureFocus,
   templeName,
+  templeId,
 }: {
   mobile: boolean;
   /** 任一 2D Modal 開啟時停用 render loop，避免背景持續耗電。 */
@@ -37,6 +39,8 @@ export default function TempleJoyaScene({
   completedSteps: readonly TempleStepId[];
   teleport: { step: TempleStepId; key: number } | null;
   onReachStep: (stepId: TempleStepId) => void;
+  /** 沿參道走到定點後回報：頁面此時才彈出該站視窗。 */
+  onArriveStep?: (stepId: TempleStepId) => void;
   /** 點 3D 感應圈時把角色帶到該地標前（不會直接完成步驟）。 */
   onSelectStep?: (stepId: TempleStepId) => void;
   virtualMoveRef?: MutableRefObject<{ x: number; y: number }>;
@@ -45,6 +49,8 @@ export default function TempleJoyaScene({
   /** 禮儀動作特寫中：步驟彈窗收合、鏡頭拉近（場景繼續渲染）。 */
   gestureFocus: boolean;
   templeName: string;
+  /** 目前參拜的古剎 ID：3D 主地標隨四大古剎圖鑑切換。 */
+  templeId?: string;
 }) {
   const { locale } = useI18n();
   const copy = templeCopy(locale);
@@ -61,11 +67,13 @@ export default function TempleJoyaScene({
         completedSteps={completedSteps}
         teleport={teleport}
         onReachStep={onReachStep}
+        onArriveStep={onArriveStep}
         onSelectStep={onSelectStep}
         virtualMoveRef={virtualMoveRef}
         strikeToken={strikeToken}
         gesture={gesture}
         gestureFocus={gestureFocus}
+        templeId={templeId}
         templeName={templeName}
       />
     </IslandCanvas>

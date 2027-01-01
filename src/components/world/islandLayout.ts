@@ -1,6 +1,10 @@
 import type { Island, IslandSeason, IslandSpot } from '../../types';
 import { okinawaWalkTerraceHeightAt } from '../../features/okinawa/engine/okinawaWalkSurface';
 import { OKINAWA_WALK_TERRACE_RAIL_OBSTACLES } from '../../features/okinawa/engine/okinawaWalkTerraceRails';
+import {
+  resolveTempleJoyaWalk,
+  templeJoyaWalkHeightAt,
+} from '../../features/world/engine/templeJoyaWalk';
 import { isOkinawaIslandId } from '../../utils/okinawaIsland';
 import {
   KNOWLEDGE_NPC_POSITION,
@@ -1295,6 +1299,8 @@ export function islandGroundHeight(island: Island, x: number, z: number): number
   if (island.landmarkType === 'shrine-goshuin') return getShrineTerrainHeight(x, z);
   if (island.landmarkType === 'craft-workshops') return getCraftsTerrainHeight(x, z);
   if (island.landmarkType === 'knowledge-island') return getKnowledgeTerrainHeight(x, z, ISLAND_SURFACE_Y);
+  // 古剎島縮圖的雙層高台：草地 → 下層庭院 → 上層主殿平台，兩段正面石階是斜坡。
+  if (island.landmarkType === 'temple-joya') return templeJoyaWalkHeightAt(x, z);
   return ISLAND_SURFACE_Y;
 }
 
@@ -1441,6 +1447,10 @@ export function islandObstacles(island: Island, includeSpots = false, walkMode =
     // 富士山、淺間大社本殿與明神大鳥居、湧玉池、白絲瀑布弧形岩壁與碧潭、三保松原松樹各自獨立；
     // 石燈籠參道、砂濱與潭畔觀景處保持可步行。
     for (const obstacle of fujiIslandObstacles()) obstacles.push(obstacle);
+  } else if (island.landmarkType === 'temple-joya') {
+    // 古剎島縮圖的量體全是矩形碰撞箱（雷門、仲見世、寶藏門、常香爐、大本堂、鐘樓、五重塔）
+    // 與高台邊緣，圓形障礙表達不了；`resolveIslandPosition` 會直接轉呼叫
+    // `features/world/engine/templeJoyaWalk` 的矩形碰撞，這裡不再留中央圓形障礙。
   } else {
     obstacles.push({ x: 0, z: 0, radius: Math.max(1.05, radius * 0.15) });
   }
@@ -1484,6 +1494,10 @@ export function resolveIslandPosition(
   { includeSpots = false, clampToShore = true, move, walkMode = false }: { includeSpots?: boolean; clampToShore?: boolean; move?: { x: number; z: number }; walkMode?: boolean } = {},
 ) {
   const radius = island.radius ?? 3.5;
+  // 古剎島縮圖：建築量體與高台邊緣是矩形碰撞箱，直接走專用走面與推開規則。
+  if (island.landmarkType === 'temple-joya') {
+    return resolveTempleJoyaWalk(x, z, { clampToShore });
+  }
   const step = move ? Math.hypot(move.x, move.z) : 0;
   let px = x;
   let pz = z;

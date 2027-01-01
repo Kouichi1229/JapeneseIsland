@@ -5,6 +5,10 @@
  *
  * 走面與碰撞全部交給 `features/culture/temple/engine/templeIslandWalk`：
  * 島台外緣留淨距、石階只能走正面、一步高低差超過上限就退回。
+ *
+ * 點右側動線或按「下一步 →」時，路徑由 `templeWalkRoute` 沿參道算出
+ * （會繞過常香爐與大本堂基壇），走到該站定點後回報 `onArriveStep`，
+ * 讓頁面在角色站定之後才彈出下一站的參拜視窗。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MutableRefObject } from "react";
@@ -17,18 +21,25 @@ import {
   templeIslandWalkable,
   templeStepAllowed,
 } from "@/features/culture/temple/engine/templeIslandWalk";
+import { templeApproachRoute } from "@/features/culture/temple/engine/templeWalkRoute";
 
 const MOVE_KEYS = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"];
+
+/** 抵達定點的判定距離（公尺）。 */
+const ARRIVE_DISTANCE = 0.16;
 
 export function useTempleWalker({
   teleport,
   onReachStep,
+  onArriveStep,
   virtualMoveRef,
 }: {
   /** 點右側五步動線時遞增；角色會走到該地標前。 */
   teleport?: { step: TempleStepId; key: number } | null;
   /** 走進某一步的感應圈時回報該步驟（同一個圈離開後才會再觸發）。 */
   onReachStep?: (stepId: TempleStepId) => void;
+  /** 沿參道走到該站定點、站定之後回報一次（頁面此時才彈出該站視窗）。 */
+  onArriveStep?: (stepId: TempleStepId) => void;
   /** 虛擬搖桿推力（-1～1）；由頁面的 VirtualJoystick 寫入。 */
   virtualMoveRef?: MutableRefObject<{ x: number; y: number }>;
 }) {
@@ -42,6 +53,12 @@ export function useTempleWalker({
   const direction = useRef(Math.PI / 2);
   const keys = useRef(new Set<string>());
   const walkTarget = useRef<THREE.Vector3 | null>(null);
+  /** 沿參道的整段路徑：抵達一個轉角就換下一個點。 */
+  const walkQueue = useRef<THREE.Vector3[]>([]);
+  /** 這趟自動走位的目的站；走完要回報 `onArriveStep`。 */
+  const walkStep = useRef<TempleStepId | null>(null);
+  /** 半路被推開時重算參道路徑的次數（避免無限重試）。 */
+  const arrivalRetries = useRef(0);
   const suppressed = useRef<TempleStepId | null>(null);
   const lastTrigger = useRef(0);
   const [nearStep, setNearStep] = useState<TempleStepId | null>(null);
@@ -52,21 +69,42 @@ export function useTempleWalker({
     && templeStepAllowed(actor.current.y, templeIslandHeightAt(x, z))
   ), []);
 
+  const stopWalking = useCallback(() => {
+    walkTarget.current = null;
+    walkQueue.current = [];
+    walkStep.current = null;
+    arrivalRetries.current = 0;
+  }, []);
+
   useEffect(() => {
     actor.current.copy(spawn);
-    walkTarget.current = null;
+    stopWalking();
     direction.current = Math.PI / 2;
-  }, [spawn]);
+  }, [spawn, stopWalking]);
+
+  /** 沿參道把角色送到某一步的定點：路徑由 `templeApproachRoute` 現算。 */
+  const walkToStep = useCallback((stepId: TempleStepId) => {
+    const step = TEMPLE_PILGRIMAGE_STEPS.find((entry) => entry.id === stepId);
+    if (!step) return;
+    const { x, z } = step.anchor;
+    const route = templeApproachRoute({ x: actor.current.x, z: actor.current.z }, { x, z });
+    walkQueue.current = route.points.map((point) => new THREE.Vector3(
+      point.x,
+      templeIslandHeightAt(point.x, point.z),
+      point.z,
+    ));
+    walkStep.current = stepId;
+    walkTarget.current = walkQueue.current.shift() ?? null;
+    direction.current = Math.atan2(x - actor.current.x, z - actor.current.z) || Math.PI / 2;
+  }, []);
 
   useEffect(() => {
     if (!teleport) return;
-    const step = TEMPLE_PILGRIMAGE_STEPS.find((entry) => entry.id === teleport.step);
-    if (!step) return;
-    const { x, z } = step.anchor;
-    walkTarget.current = new THREE.Vector3(x, templeIslandHeightAt(x, z), z);
-    suppressed.current = step.id;
-    direction.current = Math.atan2(x - actor.current.x, z - actor.current.z) || Math.PI / 2;
-  }, [teleport]);
+    walkToStep(teleport.step);
+    // 走進感應圈不再重複觸發：抵達後由 `onArriveStep` 開啟該站視窗。
+    suppressed.current = teleport.step;
+  }, [teleport, walkToStep]);
+
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -103,7 +141,10 @@ export function useTempleWalker({
     let running = false;
 
     if (Math.hypot(inputX, inputY) > 0.05) {
+      // 玩家自己接手：取消自動走位（含還沒走完的參道路徑）。
       walkTarget.current = null;
+      walkQueue.current = [];
+      walkStep.current = null;
       const magnitude = Math.min(1, Math.hypot(inputX, inputY));
       moveX = (inputX / Math.hypot(inputX, inputY)) * magnitude;
       moveZ = (inputY / Math.hypot(inputX, inputY)) * magnitude;
@@ -111,7 +152,7 @@ export function useTempleWalker({
       const deltaX = walkTarget.current.x - actor.current.x;
       const deltaZ = walkTarget.current.z - actor.current.z;
       const distance = Math.hypot(deltaX, deltaZ);
-      if (distance > 0.16) {
+      if (distance > ARRIVE_DISTANCE) {
         moveX = deltaX / distance;
         moveZ = deltaZ / distance;
         running = true;
@@ -142,6 +183,25 @@ export function useTempleWalker({
       moving.current = true;
     } else {
       moving.current = false;
+    }
+
+    // 抵達一個轉角就換下一個路徑點；整條參道路徑走完才算「站定」。
+    if (!walkTarget.current && walkQueue.current.length) {
+      walkTarget.current = walkQueue.current.shift() ?? null;
+    }
+    if (!walkTarget.current && walkStep.current) {
+      const arrived = walkStep.current;
+      const step = TEMPLE_PILGRIMAGE_STEPS.find((entry) => entry.id === arrived);
+      const distance = step ? Math.hypot(actor.current.x - step.anchor.x, actor.current.z - step.anchor.z) : 0;
+      if (step && distance > step.anchor.radius + 0.4 && arrivalRetries.current < 2) {
+        // 半路被推開（例如貼著石階護欄）：用目前位置重算一次參道路徑。
+        arrivalRetries.current += 1;
+        walkToStep(arrived);
+      } else {
+        arrivalRetries.current = 0;
+        walkStep.current = null;
+        onArriveStep?.(arrived);
+      }
     }
 
     let nearest: TempleStepId | null = null;

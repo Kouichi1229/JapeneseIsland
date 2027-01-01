@@ -24,18 +24,22 @@ export default function TempleJoyaSceneContents({
   completedSteps,
   teleport,
   onReachStep,
+  onArriveStep,
   onSelectStep,
   virtualMoveRef,
   strikeToken,
   gesture,
   gestureFocus,
   templeName,
+  templeId,
 }: {
   mobile: boolean;
   appearance: CharacterAppearance;
   completedSteps: readonly TempleStepId[];
   teleport: { step: TempleStepId; key: number } | null;
   onReachStep: (stepId: TempleStepId) => void;
+  /** 沿參道走到定點後回報（頁面此時才彈出該站視窗）。 */
+  onArriveStep?: (stepId: TempleStepId) => void;
   onSelectStep?: (stepId: TempleStepId) => void;
   virtualMoveRef?: MutableRefObject<{ x: number; y: number }>;
   strikeToken: number;
@@ -43,8 +47,10 @@ export default function TempleJoyaSceneContents({
   /** 禮儀動作特寫中：鏡頭拉近到角色正面斜角。 */
   gestureFocus: boolean;
   templeName: string;
+  /** 目前參拜的古剎 ID：大本堂前的專屬地標隨圖鑑切換。 */
+  templeId?: string;
 }) {
-  const { actor, moving, direction } = useTempleWalker({ teleport, onReachStep, virtualMoveRef });
+  const { actor, moving, direction } = useTempleWalker({ teleport, onReachStep, onArriveStep, virtualMoveRef });
 
   return <>
     <color attach="background" args={[TEMPLE_SKY]} />
@@ -61,6 +67,7 @@ export default function TempleJoyaSceneContents({
       completedSteps={completedSteps}
       onSelectStep={onSelectStep}
       templeName={templeName}
+      templeId={templeId}
     />
     <ShrineActor actor={actor} moving={moving} direction={direction} appearance={appearance} gesture={gesture} />
   </>;
