@@ -60,7 +60,7 @@ export const ISLANDS_A: Island[] = [
     "season": "spring",
     "prefecture": "兵庫縣・姬路",
     "spots": [
-      { "id": "verb-spot-1", "name": "姬路城（純白大天守閣）", "description": "宛如白鷺展翅的世界遺產名城，木造結構精密壯觀。", "offset": [0, -6.15], "kind": "castle" },
+      { "id": "verb-spot-1", "name": "姬路城（純白大天守閣）", "description": "宛如白鷺展翅的世界遺產名城，木造結構精密壯觀。", "offset": [0, -8.2], "kind": "castle" },
       { "id": "verb-spot-2", "name": "好古園（池泉回遊庭園）", "description": "緊鄰姬路城西御屋敷跡的九座雅致江戶庭園。", "offset": [-6.0, 4.35], "kind": "garden" },
       { "id": "verb-spot-3", "name": "書寫山圓教寺", "description": "隱身森林深處的千年古剎「西之比叡山」。", "offset": [6.0, 4.35], "kind": "shrine" }
     ]

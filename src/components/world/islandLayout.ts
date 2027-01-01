@@ -11,6 +11,7 @@ import {
   resolveHimejiMoat,
 } from '../../features/world/engine/himejiMoat';
 import { kokoGardenObstacles } from '../../features/world/engine/kokoGarden';
+import { engyojiObstacles } from '../../features/world/engine/engyojiTemple';
 import { isOkinawaIslandId } from '../../utils/okinawaIsland';
 import {
   KNOWLEDGE_NPC_POSITION,
@@ -1463,9 +1464,11 @@ export function islandObstacles(island: Island, includeSpots = false, walkMode =
     // `features/world/engine/templeJoyaWalk` 的矩形碰撞，這裡不再留中央圓形障礙。
   } else if (island.landmarkType === 'himeji-castle') {
     // 姬路城：天守本體與木橋扶手是圓形量體；護城河的水帶是環形判定，
-    // 由 `resolveIslandPosition` 另外推開。好古園的池水、茶室與圍牆也一併掛上。
+    // 由 `resolveIslandPosition` 另外推開。好古園的池水、茶室與圍牆、
+    // 書寫山圓教寺的山門／懸空舞台／杉木也一併掛上。
     for (const obstacle of himejiCastleObstacles()) obstacles.push(obstacle);
     for (const obstacle of kokoGardenObstacles()) obstacles.push(obstacle);
+    for (const obstacle of engyojiObstacles()) obstacles.push(obstacle);
   } else {
     obstacles.push({ x: 0, z: 0, radius: Math.max(1.05, radius * 0.15) });
   }
@@ -1494,6 +1497,9 @@ export function islandObstacles(island: Island, includeSpots = false, walkMode =
       // 好古園：池水、茶室與圍牆已由 `kokoGardenObstacles` 逐項掛上，
       // 不再用一顆 1.05m 的大圓把整座庭園封死。
       if (island.landmarkType === 'himeji-castle' && spot.id === 'verb-spot-2') continue;
+      // 書寫山圓教寺：山門、懸空舞台與杉木已由 `engyojiObstacles` 逐項掛上，
+      // 中央若再留一顆 1.05m 大圓，玩家就走不進山門門洞。
+      if (island.landmarkType === 'himeji-castle' && spot.id === 'verb-spot-3') continue;
       obstacles.push({ x: spot.offset[0], z: spot.offset[1], radius: 1.05 });
     }
   }

@@ -6,11 +6,12 @@ import { WoodenBoat, RiceScoopMonument } from './props';
 import { DistrictSpot } from './DistrictSpot';
 import { mat, mergeParts, singlePart, transformParts, type PartGroup, type PartPose, type PartVec3 } from '../../../features/world/engine/districtParts';
 import {
-  boardwalkParts, castleKeepParts, districtGroundParts, foxStatueParts, machiyaParts, machiyaStreetParts,
+  boardwalkParts, districtGroundParts, foxStatueParts, machiyaParts, machiyaStreetParts,
   marketStallParts, shrineHallParts, toriiCorridorParts, toriiGateParts,
 } from '../../../features/world/engine/districtStructureParts';
 import { hillDeckParts, pineTreeParts, pondParts, sakuraTreeParts, stoneLanternParts } from '../../../features/world/engine/districtNatureParts';
 import { kokoGardenParts } from '../../../features/world/engine/kokoGardenParts';
+import { engyojiTempleParts } from '../../../features/world/engine/engyojiParts';
 
 const at = (parts: PartGroup[], pose: PartPose) => transformParts(parts, pose);
 const one = (geometry: string, color: string, position: PartVec3, options: Parameters<typeof mat>[1] = {}, extra: Omit<PartPose, 'position'> = {}, shadows: { castShadow?: boolean; receiveShadow?: boolean } = {}) =>
@@ -90,29 +91,20 @@ export function renderFoundationDistrict(id: string, night = false): ReactElemen
         <RiceScoopMonument position={[0, 0, 2.1]} scale={0.9} />
       </DistrictSpot>;
     case 'verb-spot-1':
+      // 姬路城後方的觀景平台：大天守整組已後移，後山不再重複堆一座白色小城堡。
       return <DistrictSpot parts={mergeParts(
-        districtGroundParts({ radius: 2.6, tone: '#d5ccb9' }),
-        at(castleKeepParts(), { position: [0, 0, -0.7], scale: 0.95 }),
-        one('box|1.1|0.7|0.3', '#e8e2d5', [-1.35, 0.35, 1.5], { roughness: 0.94, flatShading: true }, { rotation: [0, -0.12, 0] }),
-        one('box|1.1|0.7|0.3', '#e8e2d5', [1.35, 0.35, 1.5], { roughness: 0.94, flatShading: true }, { rotation: [0, 0.12, 0] }),
-        one('box|1.6|0.14|0.36', C.roof, [0, 0.5, 1.5], { roughness: 0.9, flatShading: true }),
-        one('box|0.8|0.5|0.14', '#4a3a2f', [0, 0.28, 1.5]),
-        at(pineTreeParts(), { position: [-1.9, 0, -1.6], scale: 1.1 }),
-        at(pineTreeParts(), { position: [1.9, 0, -1.4], scale: 1.0 }),
-        at(pineTreeParts(), { position: [-1.6, 0, 2.1], scale: 0.8 }),
+        districtGroundParts({ radius: 1.2, tone: '#d5ccb9' }),
+        at(sakuraTreeParts({ color: '#f6d8e4' }), { position: [-1.15, 0, -0.5], scale: 0.92 }),
+        at(sakuraTreeParts({ color: '#f6d8e4' }), { position: [1.2, 0, -0.4], scale: 0.82 }),
+        at(pineTreeParts(), { position: [1.25, 0, 1.0], scale: 0.85 }),
+        lantern([-1.2, 0, 0.95], 0.8),
       )} />;
     case 'verb-spot-2':
       // 好古園：曲水錦鯉池、踏腳汀步石、石造太鼓橋、數寄屋茶室、枯山水與松楓竹林。
       return <DistrictSpot parts={kokoGardenParts({ night })} />;
     case 'verb-spot-3':
-      return <DistrictSpot parts={mergeParts(
-        districtGroundParts({ radius: 2.5, tone: '#cdc5b2' }),
-        ...[0, 1, 2].map((i) => one(`box|${1.5 - i * 0.1}|0.09|0.3`, C.stone, [0, 0.05 + i * 0.08, 2.2 - i * 0.28], { roughness: 0.98, flatShading: true }, {}, { receiveShadow: true })),
-        at(shrineHallParts({ body: '#f2e6cf', roof: '#4a3f36', width: 1.5, height: 0.9, night }), { position: [0, 0.18, -0.9], scale: 1.0 }),
-        at(toriiGateParts(), { position: [0, 0, 1.9], scale: 0.8 }),
-        at(pineTreeParts(), { position: [-1.7, 0, -1.7], scale: 1.0 }),
-        at(pineTreeParts(), { position: [1.7, 0, -1.6], scale: 0.9 }),
-      )} />;
+      // 書寫山圓教寺：仁王山門 ＋ 懸空木柱舞台式摩尼殿 ＋ 杉樹林（不再是神社鳥居）。
+      return <DistrictSpot parts={mergeParts(districtGroundParts({ radius: 2.5, tone: '#cdc5b2' }), engyojiTempleParts({ night }))} />;
     default:
       return null;
   }
