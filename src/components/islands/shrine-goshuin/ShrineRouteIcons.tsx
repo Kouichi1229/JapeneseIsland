@@ -1,14 +1,16 @@
 "use client";
 
 import type { ShrineRouteIconId } from "@/data/culture/shrineRituals";
+import type { TempleStepIconId } from "@/data/culture/templePilgrimage";
 
 /**
  * 參道動線的統一可愛描邊塗色 SVG 圖示（不使用系統原生 Emoji）。
  *
  * 全部採 24×24 viewBox、圓角描邊（stroke-linejoin/linecap round）與同一組
  * 朱紅／木色／金色／水藍配色，縮到 16px 仍能辨識。
+ * 神社動線與古寺五步共用同一個元件，只差在圖示名稱。
  */
-export type ShrineRouteIconName = ShrineRouteIconId;
+export type ShrineRouteIconName = ShrineRouteIconId | TempleStepIconId;
 
 const OUTLINE = "#3b2f28";
 const VERMILION = "#c9452f";
@@ -80,6 +82,49 @@ export default function ShrineRouteIcon({
       <circle cx="14.4" cy="11.6" r="2.4" fill={VERMILION} />
       <path d="M13.1 11.6h2.6M14.4 10.3v2.6" stroke={PAPER} strokeWidth={1.2} />
       <path d="M7.6 9.2h4.2M7.6 11.2h3.4M7.6 13.2h4.6" stroke={OUTLINE} strokeWidth={0.9} />
+    </>}
+
+    {/* 古寺五步：山門、常香爐、鐘樓、合掌、納經所。 */}
+    {name === "sanmon" && <>
+      <path d="M3.4 7.4c3.1 1 6.2 1.4 8.6 1.4s5.5-.4 8.6-1.4" stroke={VERMILION_DARK} strokeWidth={2.1} />
+      <path d="M4.4 9.8h15.2" stroke={VERMILION} strokeWidth={2.2} />
+      <path d="M6.6 9.8v9.4M17.4 9.8v9.4" stroke={VERMILION} strokeWidth={2} />
+      <path d="M9.2 13.2h5.6v6h-5.6z" fill={WOOD} />
+      <path d="M9.2 16.2h5.6" stroke={WOOD_DARK} strokeWidth={1.1} />
+      <circle cx="12" cy="12.1" r="1.5" fill={GOLD} />
+    </>}
+
+    {name === "censer" && <>
+      <path d="M6.2 13.4h11.6l-1.2 5.4H7.4z" fill={WOOD_DARK} />
+      <path d="M5.4 13.4h13.2" stroke={GOLD} strokeWidth={2} />
+      <path d="M4.4 9.2c1.4-1.6 3.2-2.4 5-2.4M19.6 9.2c-1.4-1.6-3.2-2.4-5-2.4" stroke={PAPER} strokeWidth={1.6} />
+      <path d="M9.6 8.2c0-1.6 1.1-2.6 2.4-2.6s2.4 1 2.4 2.6" stroke={PAPER} strokeWidth={1.6} />
+      <path d="M12 4.4v1.2" stroke={GOLD} strokeWidth={1.6} />
+      <path d="M9 11.6h6" stroke={OUTLINE} strokeWidth={1.1} />
+    </>}
+
+    {name === "bell" && <>
+      <path d="M12 5.4c3 0 4.6 2.4 4.6 5.6 0 3 .8 4.4 1.6 5.2H5.8c.8-.8 1.6-2.2 1.6-5.2 0-3.2 1.6-5.6 4.6-5.6z" fill={GOLD} />
+      <path d="M5.8 16.2h12.4" stroke={VERMILION_DARK} strokeWidth={1.8} />
+      <path d="M12 3.4v2" stroke={WOOD_DARK} strokeWidth={1.6} />
+      <circle cx="12" cy="18.4" r="1.5" fill={WOOD} />
+      <path d="M9.4 19.8h5.2" stroke={OUTLINE} strokeWidth={1.2} />
+      <path d="M19.4 8.2 21 7M19.4 11.4H21.4" stroke={VERMILION} strokeWidth={1.5} />
+    </>}
+
+    {name === "gassho" && <>
+      <path d="M12 4.6c-1.4 2.2-2.6 4.6-2.6 7 0 2.6 1.1 4.4 2.6 6.2 1.5-1.8 2.6-3.6 2.6-6.2 0-2.4-1.2-4.8-2.6-7z" fill={PAPER} />
+      <path d="M12 4.6v13.2" stroke={WOOD_DARK} strokeWidth={1.1} />
+      <path d="M5.6 8.4c1.6 1.6 2.6 3.4 3.2 5.2M18.4 8.4c-1.6 1.6-2.6 3.4-3.2 5.2" stroke={VERMILION} strokeWidth={1.8} />
+      <path d="M8.8 19.2h6.4" stroke={OUTLINE} strokeWidth={1.2} />
+    </>}
+
+    {name === "seal" && <>
+      <rect x="5.4" y="4.6" width="13.2" height="14.8" rx="1.8" fill={PAPER} />
+      <path d="M8.4 8.2h7.2M8.4 11.2h5" stroke={OUTLINE} strokeWidth={1.1} />
+      <circle cx="14.6" cy="15.4" r="2.8" fill={VERMILION} />
+      <path d="M13.2 15.4h2.8M14.6 14v2.8" stroke={PAPER} strokeWidth={1.2} />
+      <path d="M12 19.4v1.6" stroke={WOOD_DARK} strokeWidth={1.4} />
     </>}
   </svg>;
 }

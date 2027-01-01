@@ -128,6 +128,28 @@ export function pushCircleOutOfRect(
   };
 }
 
+/**
+ * 把半徑 `radius` 的圓推出另一個圓（樹幹、柱子這類圓形量體）。
+ * 圓心重合時沿 +X 推開，避免除以零；完全沒碰到時回傳 `null`。
+ */
+export function pushCircleOutOfCircle(
+  x: number,
+  z: number,
+  centerX: number,
+  centerZ: number,
+  obstacleRadius: number,
+  radius: number,
+): { x: number; z: number } | null {
+  const dx = x - centerX;
+  const dz = z - centerZ;
+  const limit = obstacleRadius + radius;
+  const distance = Math.hypot(dx, dz);
+  if (distance >= limit) return null;
+  if (distance < 1e-6) return { x: centerX + limit, z: centerZ };
+  const ratio = limit / distance;
+  return { x: centerX + dx * ratio, z: centerZ + dz * ratio };
+}
+
 /** 把圓夾回矩形內側（保留 `radius` 的牆面淨距）。 */
 export function clampCircleInRect(
   x: number,

@@ -35,6 +35,13 @@ export default function ShrineSceneContents({
   emaWishes,
   onOpenEmaRack,
   onOpenEmaWish,
+  onWorshipModeChange,
+  onReachTempleStep,
+  templeTeleport,
+  templeCompletedSteps = [],
+  onSelectTempleStep,
+  templeStrikeToken = 0,
+  gesture = null,
 }: Omit<ShrineIslandSceneProps, "active">) {
   const palette = SHRINE_GROUND_PALETTES[shrine.scene.groundTheme];
   const { points, actor, moving, direction, focus, focusMode, nearNode } = useShrineWalker({
@@ -43,6 +50,9 @@ export default function ShrineSceneContents({
     onReachNode,
     onNearNodeChange,
     virtualMoveRef,
+    templeTeleport,
+    onWorshipModeChange,
+    onReachTempleStep,
   });
 
   // 糺之森、河津櫻、古杉林由 landmarks 自己種樹，避免被預設常綠林遮住。
@@ -75,7 +85,11 @@ export default function ShrineSceneContents({
 
     <ShrineLandmarks shrine={shrine} />
     {/* 右區古寺領土：海峽對岸的圓角島台、和風連通橋與五大地標。 */}
-    <TempleIslandScene />
+    <TempleIslandScene
+      strikeToken={templeStrikeToken}
+      completedSteps={templeCompletedSteps}
+      onSelectStep={onSelectTempleStep}
+    />
     <EggBeacon
       point={points.egg}
       label={shrine.scene.specialEgg.nameJa}
@@ -96,6 +110,6 @@ export default function ShrineSceneContents({
     />)}
     {currentNode && <StationMarker point={points[currentNode]} />}
 
-    <ShrineActor actor={actor} moving={moving} direction={direction} appearance={appearance} />
+    <ShrineActor actor={actor} moving={moving} direction={direction} appearance={appearance} gesture={gesture} />
   </>;
 }

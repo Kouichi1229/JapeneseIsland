@@ -144,7 +144,9 @@ describe('任務 B：望遠鏡賞景模式', () => {
     const field = read('src/components/islands/shirakawa/ShirakawaPropField.tsx');
     assert.match(field, /case 'binoculars':/);
     assert.match(field, /onSelectBinoculars\?\.\(\)/);
-    const page = read('src/components/islands/shirakawa/ShirakawaIslandPage.tsx');
+    // 浮層群組抽到 ShirakawaStageModals，兩支檔案合起來才是完整的接線。
+    const page = read('src/components/islands/shirakawa/ShirakawaIslandPage.tsx')
+      + read('src/components/islands/shirakawa/ShirakawaStageModals.tsx');
     assert.match(page, /if \(interaction\.id === 'a-binoculars'\)/);
     assert.match(page, /const binocular = useShirakawaBinocular\(\);/);
     assert.match(page, /binocular\.openBinoculars\(\)/);

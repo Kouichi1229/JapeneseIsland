@@ -22,7 +22,7 @@ import {
   type ShirakawaPropKind,
 } from '../../../data/shirakawa/worldProps';
 import { SHIRAKAWA_OBSERVATORY, shirakawaZone, type ShirakawaZoneId } from '../../../data/shirakawa/zones';
-import { propRect, pushCircleOutOfRect } from './shirakawaGeometry';
+import { propRect, pushCircleOutOfCircle, pushCircleOutOfRect } from './shirakawaGeometry';
 import { observatoryStairCovers, observatoryStairHeight } from './shirakawaObservatoryStairs';
 import { shirakawaObservatoryResolve } from './shirakawaObservatoryWalk';
 
@@ -65,6 +65,39 @@ export function shirakawaWalkHeight(zoneId: ShirakawaZoneId, x: number, z: numbe
   return 0;
 }
 
+/**
+ * 雪松／杉樹的樹幹碰撞半徑（公尺）：樹冠 2.4m 寬，真正擋住玩家的是樹幹，
+ * 因此用圓形碰撞而不是整個樹冠的方盒，玩家才能貼著樹邊平滑繞過去。
+ */
+export const SHIRAKAWA_TREE_TRUNK_RADIUS = 0.52;
+
+export interface ShirakawaTreeCollider {
+  id: string;
+  x: number;
+  z: number;
+  radius: number;
+}
+
+/** 分區內所有雪松／杉樹的樹幹碰撞圓（3D 樹木與步行碰撞共用同一份座標）。 */
+export function shirakawaTreeColliders(zoneId: ShirakawaZoneId): ShirakawaTreeCollider[] {
+  return shirakawaPropsForZone(zoneId)
+    .filter((prop) => prop.kind === 'tree')
+    .map((prop) => ({ id: prop.id, x: prop.x, z: prop.z, radius: SHIRAKAWA_TREE_TRUNK_RADIUS }));
+}
+
+/** 這一點是否被樹幹擋住（守門測試與點擊落點使用）。 */
+export function shirakawaTreeBlockedAt(
+  zoneId: ShirakawaZoneId,
+  x: number,
+  z: number,
+  radius = SHIRAKAWA_PLAYER.radius,
+): ShirakawaTreeCollider | null {
+  for (const tree of shirakawaTreeColliders(zoneId)) {
+    if (Math.hypot(x - tree.x, z - tree.z) < tree.radius + radius - 1e-9) return tree;
+  }
+  return null;
+}
+
 /** 可阻擋玩家的量體：建築、鳥居、公車、小亭與木護欄；橋面是可走表面，不算障礙。 */
 export const SHIRAKAWA_PLAYER_BLOCKING_KINDS: readonly ShirakawaPropKind[] = [
   ...SHIRAKAWA_SOLID_KINDS,
@@ -85,6 +118,27 @@ function pushOutOfBuildings(zoneId: ShirakawaZoneId, x: number, z: number): Shir
     let moved = false;
     for (const obstacle of obstacles) {
       const pushed = pushCircleOutOfRect(pointX, pointZ, propRect(obstacle), SHIRAKAWA_PLAYER.radius);
+      if (!pushed) continue;
+      pointX = pushed.x;
+      pointZ = pushed.z;
+      moved = true;
+    }
+    if (!moved) break;
+  }
+  return { x: pointX, z: pointZ };
+}
+
+/**
+ * 樹幹碰撞推出：雪松／杉樹一律視為圓柱，玩家撞上就被平滑推開，
+ * 不會再直接穿樹而過。連續兩趟讓「樹後又貼著建築」的角落也能被推開。
+ */
+function pushOutOfTrees(zoneId: ShirakawaZoneId, x: number, z: number): ShirakawaWalkPoint {
+  let pointX = x;
+  let pointZ = z;
+  for (let pass = 0; pass < 2; pass += 1) {
+    let moved = false;
+    for (const tree of shirakawaTreeColliders(zoneId)) {
+      const pushed = pushCircleOutOfCircle(pointX, pointZ, tree.x, tree.z, tree.radius, SHIRAKAWA_PLAYER.radius);
       if (!pushed) continue;
       pointX = pushed.x;
       pointZ = pushed.z;
@@ -161,7 +215,8 @@ export function shirakawaResolveWalkPosition(
   z: number,
   from?: ShirakawaWalkPoint,
 ): ShirakawaWalkPoint {
-  const pushed = pushOutOfBuildings(zoneId, x, z);
+  const treed = pushOutOfTrees(zoneId, x, z);
+  const pushed = pushOutOfBuildings(zoneId, treed.x, treed.z);
   const walked = zoneId === 'bus_observatory'
     ? shirakawaObservatoryResolve(pushed.x, pushed.z, from)
     : pushed;

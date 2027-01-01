@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { SHIRAKAWA_INITIAL_ZONE } from '../../../data/shirakawa/zones';
 import type { ShirakawaZoneId } from '../../../data/shirakawa/zones';
 import {
@@ -20,6 +20,11 @@ import {
   type ShirakawaBusRideState,
 } from '../../../features/shirakawa/engine/shirakawaBusRide';
 import { SHIRAKAWA_ILLUMINATION_TOTAL_SECONDS } from '../../../features/shirakawa/engine/shirakawaIllumination';
+import {
+  resetShirakawaTransitionLocks,
+  shirakawaFinaleElapsedFor,
+  shirakawaViewLocks,
+} from '@/features/shirakawa/engine/shirakawaTransitionLocks';
 import { SHIRAKAWA_FINALE_SECONDS } from '../../../features/shirakawa/engine/shirakawaFinaleCamera';
 import { shirakawaNpcForStation, shirakawaNpcStationTarget } from '../../../features/shirakawa/engine/shirakawaNpcPlacement';
 import { fillShirakawaTemplate } from '../../../features/shirakawa/engine/shirakawaKasetsuCopy';
@@ -40,11 +45,8 @@ import { useShirakawaJourney } from '../../../features/shirakawa/hooks/useShirak
 import { useI18n } from '../../../i18n/LocaleProvider';
 import { useProgress } from '../../../hooks/useProgress';
 import { useMobileViewport } from '../../../hooks/useMobileViewport';
-import VirtualJoystick, { type JoystickVector } from '../../ui/VirtualJoystick';
-import ShirakawaBinocularOverlay from './ShirakawaBinocularOverlay';
-import ShirakawaBusOverlay from './ShirakawaBusOverlay';
-import ShirakawaBusPanel from './ShirakawaBusPanel';
-import ShirakawaCertificateModal from './ShirakawaCertificateModal';
+import type { JoystickVector } from '../../ui/VirtualJoystick';
+import ShirakawaStageModals from './ShirakawaStageModals';
 import ShirakawaGoldSealBanner from './ShirakawaGoldSealBanner';
 import ShirakawaHud from './ShirakawaHud';
 import ShirakawaKasetsuDialog from './ShirakawaKasetsuDialog';
@@ -90,6 +92,16 @@ export default function ShirakawaIslandPage() {
   const { toast, showToast } = useShirakawaToast();
   const [fadeNonce, setFadeNonce] = useState(0);
 
+  /**
+   * 切換分區（接駁巴士啟程／到站）前先把所有過場鏡頭與移動鎖定歸零：
+   * 分區 4 的點燈遠景若剛演完，相機與移動鎖一定已經放開，換到任何分區都能自由行走。
+   */
+  const resetViewLocks = useCallback(() => {
+    const unlocked = resetShirakawaTransitionLocks();
+    setFinale(unlocked.finaleCameraLocked);
+    setCertificateOpen(false);
+  }, []);
+
   useEffect(() => {
     if (ride.phase === 'idle' || ride.phase === 'arrived') return;
     let frame = 0;
@@ -110,9 +122,10 @@ export default function ShirakawaIslandPage() {
     setInterior(false);
     binocular.closeBinoculars();
     setBusOpen(false);
+    resetViewLocks();
     setFadeNonce((nonce) => nonce + 1);
     setRide(createShirakawaBusIdle());
-  }, [ride.phase, ride.to]);
+  }, [resetViewLocks, ride.phase, ride.to]);
 
   useEffect(() => {
     if (!isIlluminated) {
@@ -148,6 +161,7 @@ export default function ShirakawaIslandPage() {
   useEffect(() => () => stopShirakawaVoice(), []);
 
   const depart = (destination: ShirakawaZoneId) => {
+    resetViewLocks();
     const next = beginShirakawaBusRide(zoneId, destination);
     if (next.phase === 'idle') {
       setBusOpen(false);
@@ -282,7 +296,8 @@ export default function ShirakawaIslandPage() {
   const busPaused = busOpen || ride.phase !== 'idle';
   const dialogueOpen = Boolean(journey.state);
   const showcaseOpen = showcase.active && showcase.elapsed >= 0;
-  const finaleElapsed = finale ? illuminationElapsed : -1;
+  const viewLocks = shirakawaViewLocks({ zoneId, finale, finaleElapsed: finale ? illuminationElapsed : -1, certificateOpen });
+  const finaleElapsed = shirakawaFinaleElapsedFor(viewLocks, illuminationElapsed);
 
   return <main className={`shirakawa-page${interior ? ' is-interior' : ''}`} data-locale={locale}>
     <section className="shirakawa-stage" aria-label={copy.title}>
@@ -294,7 +309,7 @@ export default function ShirakawaIslandPage() {
         finaleElapsed={finaleElapsed}
         showcaseElapsed={showcaseOpen ? showcase.elapsed : -1}
         paused={busPaused}
-        frozen={busPaused || dialogueOpen || showcaseOpen || binocularOpen}
+        frozen={busPaused || dialogueOpen || showcaseOpen || binocularOpen || viewLocks.isWalkingLocked}
         mobile={mobile}
         appearance={progress.appearance}
         virtualMoveRef={virtualMoveRef}
@@ -302,9 +317,7 @@ export default function ShirakawaIslandPage() {
         reaction={reaction}
         climbToken={climbToken}
         binocular={binocularOpen}
-        binocularPan={binocular.binocularPan}
-        binocularPitch={binocular.binocularPitch}
-        binocularZoom={binocular.binocularZoom}
+        binocularPan={binocular.binocularPan} binocularPitch={binocular.binocularPitch} binocularZoom={binocular.binocularZoom}
         onSelectBus={() => setBusOpen(true)}
         onInteract={handleInteract}
         onTalkNpc={talkTo}
@@ -313,18 +326,13 @@ export default function ShirakawaIslandPage() {
     </section>
 
     <ShirakawaHud
-      copy={copy}
-      english={english}
-      zoneId={zoneId}
-      interior={interior}
+      copy={copy} english={english} zoneId={zoneId} interior={interior}
       illuminated={isIlluminated}
       illuminationLocked={!isIlluminated && journey.stampCount < SHIRAKAWA_STAMP_TOTAL && !journey.freeReview}
-      stampCount={journey.stampCount}
-      stampTotal={SHIRAKAWA_STAMP_TOTAL}
+      stampCount={journey.stampCount} stampTotal={SHIRAKAWA_STAMP_TOTAL}
       stampsEarned={journey.completed}
       goldEarned={journey.goldEarned || souvenirs.goldSealOwned}
-      freeReview={journey.freeReview}
-      pendingInterior={pendingNpc?.space === 'interior'}
+      freeReview={journey.freeReview} pendingInterior={pendingNpc?.space === 'interior'}
       onOpenBus={() => setBusOpen(true)}
       onClimbObservatory={() => setClimbToken((token) => token + 1)}
       onBinocularLook={binocular.openBinoculars}
@@ -357,42 +365,28 @@ export default function ShirakawaIslandPage() {
       playerName={copy.playerNameFallback}
     />}
 
-    {certificateOpen && <ShirakawaCertificateModal
+    <ShirakawaStageModals
       copy={copy}
+      viewCopy={viewCopy}
       english={english}
       playerName={copy.playerNameFallback}
-      owned={souvenirs.goshuinOwned}
-      onClaim={souvenirs.claimGoshuin}
-      onReplayVoice={() => playShirakawaVoice(SHIRAKAWA_CERTIFICATE.endingVoice)}
-      onClose={() => setCertificateOpen(false)}
-    />}
-
-    {toast && <div className="shirakawa-toast" role="status">{toast}</div>}
-
-    {busOpen && <ShirakawaBusPanel
-      copy={copy}
+      certificateOpen={certificateOpen}
+      goshuinOwned={souvenirs.goshuinOwned}
+      onClaimGoshuin={souvenirs.claimGoshuin}
+      onCloseCertificate={() => setCertificateOpen(false)}
+      onReplayEndingVoice={() => playShirakawaVoice(SHIRAKAWA_CERTIFICATE.endingVoice)}
+      toast={toast}
+      busOpen={busOpen}
       zoneId={zoneId}
       onDepart={depart}
-      onClose={() => setBusOpen(false)}
-    />}
-
-    {binocularOpen && <ShirakawaBinocularOverlay
-      copy={viewCopy}
-      pan={binocular.binocularPan}
-      pitch={binocular.binocularPitch}
-      zoom={binocular.binocularZoom}
-      onPan={binocular.panBinoculars}
-      onPitch={binocular.pitchBinoculars}
-      onZoom={binocular.zoomBinoculars}
-      onExit={binocular.closeBinoculars}
-    />}
-
-    {mobile && !busPaused && !dialogueOpen && !showcaseOpen && !binocularOpen && <VirtualJoystick
-      onChange={(vector) => { virtualMoveRef.current = vector; }}
-      label={copy.joystickLabel}
-    />}
-
-    <ShirakawaBusOverlay copy={copy} ride={ride} onSkip={skipRide} />
-    {fadeNonce > 0 && <div key={fadeNonce} className="shirakawa-fade" aria-hidden="true" />}
+      onCloseBus={() => setBusOpen(false)}
+      binocularOpen={binocularOpen}
+      binocular={binocular}
+      showJoystick={mobile && !busPaused && !dialogueOpen && !showcaseOpen && !binocularOpen}
+      virtualMoveRef={virtualMoveRef}
+      ride={ride}
+      onSkipRide={skipRide}
+      fadeNonce={fadeNonce}
+    />
   </main>;
 }

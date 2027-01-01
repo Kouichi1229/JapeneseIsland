@@ -18,6 +18,7 @@ import PenlightAttachment, { PENLIGHT_ARM_RAISE, PENLIGHT_ARM_SWING } from '../P
 import type { OkinawaHandPropId } from '../../../data/okinawa';
 import type { OkinawaShavedIceFlavorId } from '../../../data/okinawa/shavedIce';
 import { SKIN_TONE_HEX } from '../../../data/cosmetics';
+import { isTempleGestureId, templeGestureFrame } from '../../../features/culture/temple/engine/templeGesture';
 import { HEAD_RADIUS, ChibiHead, disposeChibiObject } from './ChibiHead';
 import { ARM_DOWN_ANGLE, buildChibiBody, type CheerHandAnchors, type ChibiLimb } from './chibiBodyRig';
 
@@ -110,6 +111,8 @@ function ChibiBody({
   useEffect(() => () => disposeSanshinBookmarkProp(bookmarkObject), [bookmarkObject]);
   const tasteStart = useRef(-1);
   const lastTasteKey = useRef(tasteKey);
+  // 禮儀動作（鞠躬／撥煙／合掌）以姿勢切換的瞬間起算，時間到就自動回正。
+  const poseStart = useRef<{ pose: CharacterPose; at: number }>({ pose: 'none', at: 0 });
   const [tastingMouth, setTastingMouth] = useState(false);
 
   useEffect(() => {
@@ -147,6 +150,10 @@ function ChibiBody({
 
   useFrame(({ clock }, delta) => {
     const time = clock.elapsedTime;
+    if (poseStart.current.pose !== pose) poseStart.current = { pose, at: time };
+    const gesture = isTempleGestureId(pose)
+      ? templeGestureFrame(pose, time - poseStart.current.at)
+      : null;
     // tasteKey 歸零代表試吃結束，不可重新觸發動畫。
     if (tasteKey && tasteKey !== lastTasteKey.current) {
       lastTasteKey.current = tasteKey;
@@ -180,6 +187,11 @@ function ChibiBody({
           // 雙手捧在胸口前方：兩臂往內收、往前伸，印章夾在雙掌之間。
           targetZ = limb.side * HOLD_ARM_ANGLE;
           targetX = HOLD_ARM_FORWARD;
+        }
+        else if (gesture && gesture.weight > 0.001) {
+          // 古寺禮儀動作：雙手抬到曲線算出的角度，往前伸的量由同一份資料決定。
+          targetZ = limb.side * gesture.armAngle;
+          targetX = gesture.armForward;
         }
         else if (pose === 'peace' && isRight) targetZ = -0.79;
         else if (pose === 'sit') {
@@ -260,7 +272,11 @@ function ChibiBody({
 
     if (headRef.current) {
       const tilt = pose === 'peace' ? 0.14 : 0;
-      const pitch = pose === 'cheer' ? -0.12 : pose === 'hold' ? 0.1 : pose === 'sit' ? 0.06 : 0;
+      const pitch = pose === 'cheer' ? -0.12
+        : pose === 'hold' ? 0.1
+          : pose === 'sit' ? 0.06
+            : gesture ? gesture.headPitch
+              : 0;
       headRef.current.rotation.z = THREE.MathUtils.lerp(headRef.current.rotation.z, tilt, settle);
       headRef.current.rotation.x = THREE.MathUtils.lerp(headRef.current.rotation.x, pitch, settle);
     }

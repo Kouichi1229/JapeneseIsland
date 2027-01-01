@@ -8,12 +8,14 @@
  * 弁天山鐘樓／大本堂／納經所＋僧侶）與植物石燈籠。尺寸與碰撞一律讀
  * `data/culture/templeIsland` 與 `features/culture/temple/engine`。
  */
+import type { TempleStepId } from "@/data/culture/templePilgrimage";
 import TempleBellTower, { useTempleBellRig } from "./TempleBellTower";
 import TempleCenser from "./TempleCenser";
 import TempleHondo from "./TempleHondo";
 import TempleNokyosho from "./TempleNokyosho";
 import TemplePropField from "./TemplePropField";
 import TempleSanmon from "./TempleSanmon";
+import TempleStepMarkers from "./TempleStepMarkers";
 import {
   TempleApproachPaving,
   TempleBridge,
@@ -22,8 +24,19 @@ import {
   TempleStonePath,
 } from "./TempleIslandTerrace";
 
-export default function TempleIslandScene() {
-  // 鐘與撞木的擺動介面：施工單 2/3 的 108 除夜鐘互動直接沿用這組 ref。
+export default function TempleIslandScene({
+  strikeToken = 0,
+  completedSteps = [],
+  onSelectStep,
+}: {
+  /** 每次敲鐘遞增：撞木與梵鐘擺動、聲波光環都靠它觸發。 */
+  strikeToken?: number;
+  /** 已完成的參拜步驟（光圈顏色）。 */
+  completedSteps?: readonly TempleStepId[];
+  /** 點古寺地標的感應節點時，把玩家帶到該地標前。 */
+  onSelectStep?: (stepId: TempleStepId) => void;
+}) {
+  // 鐘與撞木的擺動介面：108 除夜鐘互動直接沿用這組 ref。
   const rig = useTempleBellRig();
   return <group name="temple-island">
     <TempleSeaChannel />
@@ -33,9 +46,10 @@ export default function TempleIslandScene() {
     <TempleBridge />
     <TempleSanmon />
     <TempleCenser />
-    <TempleBellTower rig={rig} />
+    <TempleBellTower rig={rig} strikeToken={strikeToken} />
     <TempleHondo />
     <TempleNokyosho />
     <TemplePropField />
+    {onSelectStep && <TempleStepMarkers completedSteps={completedSteps} onSelectStep={onSelectStep} />}
   </group>;
 }

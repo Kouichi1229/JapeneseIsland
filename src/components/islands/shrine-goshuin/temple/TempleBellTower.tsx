@@ -4,16 +4,24 @@
  * ③ 弁天山鐘樓：右區側邊高台，正面石階（兩側實體扶手）＋四根深焦茶木柱撐起黑瓦屋頂，
  * 屋樑中央懸吊青銅大梵鐘，鐘身側旁橫吊一根原木撞木與白色麻繩。
  *
- * 鐘與撞木各自掛在獨立群組上，`bellRef`／`strikerRef` 就是施工單 2/3
- * 「108 除夜鐘」互動要驅動的擺動介面：只旋轉這兩個群組，不動任何幾何頂點。
+ * 鐘與撞木各自掛在獨立群組上，`bellRef`／`strikerRef` 就是「108 除夜鐘」互動
+ * 驅動的擺動介面：只旋轉這兩個群組，不動任何幾何頂點。每次 `strikeToken` 遞增，
+ * 撞木往後蓄力再撞上鐘面，梵鐘阻尼振盪，並由鐘身向外擴散三圈暖金色聲波光環。
  */
-import { useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { MutableRefObject } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import { TEMPLE_BELL_TOWER } from "@/data/culture/templeIsland";
 import { templeLabel } from "@/data/culture/templeIslandCopy";
+import {
+  TEMPLE_BELL_SWING_SECONDS,
+  TEMPLE_BELL_WAVE,
+  templeBellSwing,
+  templeBellWaveActive,
+  templeBellWaveRings,
+} from "@/features/culture/temple/engine/templeBellMotion";
 import { useI18nOrDefault } from "@/i18n";
 import { WORLD_FLOAT_LABEL_CLASS } from "@/components/world/WorldFloatLabel";
 import { TEMPLE_MATERIALS as M } from "./templeMaterials";
@@ -111,7 +119,7 @@ function BronzeBell({ bellRef }: { bellRef: MutableRefObject<THREE.Group | null>
   </group>;
 }
 
-export default function TempleBellTower({ rig }: { rig: TempleBellRig }) {
+export default function TempleBellTower({ rig, strikeToken = 0 }: { rig: TempleBellRig; strikeToken?: number }) {
   const { locale } = useI18nOrDefault();
   const platform = B.platform;
   const platformCenter: [number, number, number] = [
@@ -123,11 +131,52 @@ export default function TempleBellTower({ rig }: { rig: TempleBellRig }) {
   const pillarX = [platform.x0 + B.pillarInset, platform.x1 - B.pillarInset];
   const stairSteps = Array.from({ length: B.stairs.steps }, (_, index) => index);
 
-  // 待機微幅搖晃：證明擺動介面已接上；施工單 2/3 會用同一組 ref 覆寫成敲鐘動畫。
+  // 聲波光環：三圈暖金色環形面，半徑與不透明度由 `templeBellWaveRings` 每幀寫入。
+  const waveMaterials = useMemo(() => Array.from(
+    { length: TEMPLE_BELL_WAVE.ringCount },
+    () => new THREE.MeshBasicMaterial({
+      color: TEMPLE_BELL_WAVE.color,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      toneMapped: false,
+    }),
+  ), []);
+  const waveRefs = useRef<Array<THREE.Mesh | null>>([]);
+  useEffect(() => () => waveMaterials.forEach((material) => material.dispose()), [waveMaterials]);
+
+  const strikeStart = useRef(-1);
+  const seenToken = useRef(strikeToken);
+  const bellMouthY = B.roofY - 0.28 - 0.5 - B.bell.height + 0.06;
+
   useFrame(({ clock }) => {
-    const sway = Math.sin(clock.elapsedTime * 0.9) * 0.012;
-    if (rig.bellRef.current) rig.bellRef.current.rotation.x = sway;
-    if (rig.strikerRef.current) rig.strikerRef.current.rotation.z = -sway * 0.6;
+    if (strikeToken !== seenToken.current) {
+      seenToken.current = strikeToken;
+      strikeStart.current = clock.elapsedTime;
+    }
+    const elapsed = strikeStart.current >= 0 ? clock.elapsedTime - strikeStart.current : -1;
+    if (elapsed >= 0 && elapsed < TEMPLE_BELL_SWING_SECONDS) {
+      const frame = templeBellSwing(elapsed);
+      if (rig.bellRef.current) rig.bellRef.current.rotation.x = frame.bell;
+      if (rig.strikerRef.current) rig.strikerRef.current.rotation.x = frame.striker;
+    } else {
+      // 待機微幅搖晃：證明擺動介面隨時可用，也讓鐘樓看起來有風。
+      const sway = Math.sin(clock.elapsedTime * 0.9) * 0.012;
+      if (rig.bellRef.current) rig.bellRef.current.rotation.x = sway;
+      if (rig.strikerRef.current) rig.strikerRef.current.rotation.x = -sway * 0.5;
+    }
+
+    const rings = templeBellWaveActive(elapsed) ? templeBellWaveRings(elapsed) : [];
+    waveRefs.current.forEach((mesh, index) => {
+      if (!mesh) return;
+      const ring = rings[index];
+      const visible = Boolean(ring && ring.visible);
+      mesh.visible = visible;
+      if (!visible || !ring) return;
+      mesh.scale.setScalar(ring.radius);
+      waveMaterials[index].opacity = ring.opacity;
+    });
   });
 
   return <group>
@@ -201,6 +250,17 @@ export default function TempleBellTower({ rig }: { rig: TempleBellRig }) {
     <BellTowerRoof />
     <BronzeBell bellRef={rig.bellRef} />
     <StrikerLog strikerRef={rig.strikerRef} />
+    {/* 三圈暖金色聲波光環：由鐘口水平向外擴散，`strikeToken` 每次遞增就重播一次。 */}
+    {waveMaterials.map((material, index) => <mesh
+      key={`bell-wave-${index}`}
+      ref={(mesh) => { waveRefs.current[index] = mesh; }}
+      position={[B.bell.x, bellMouthY, B.bell.z]}
+      rotation={[-Math.PI / 2, 0, 0]}
+      material={material}
+      visible={false}
+    >
+      <ringGeometry args={[0.94, 1, 40]} />
+    </mesh>)}
     <Html position={[platformCenter[0], B.roofY + 1.1, platformCenter[2]]} center distanceFactor={22} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
       <span className={`shrine-landmark-label ${WORLD_FLOAT_LABEL_CLASS} is-temple`}>
         {templeLabel(locale, "bellTower")}

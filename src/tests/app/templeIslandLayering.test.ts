@@ -48,6 +48,27 @@ const TEMPLE_FILES = [
   'src/tests/culture/templeIsland.test.ts',
 ];
 
+/** 施工單 2/3（古寺五步參拜、108 除夜鐘、神佛雙模式）新增或修改的檔案。 */
+const TEMPLE_RITUAL_FILES = [
+  'src/data/culture/templePilgrimage.ts',
+  'src/data/culture/templeBellQuest.ts',
+  'src/data/culture/templeRitualCopy.ts',
+  'src/features/culture/temple/engine/templeWorshipMode.ts',
+  'src/features/culture/temple/engine/templeGesture.ts',
+  'src/features/culture/temple/engine/templeBellQuest.ts',
+  'src/features/culture/temple/engine/templeBellMotion.ts',
+  'src/features/culture/temple/audio/templeBellTone.ts',
+  'src/features/culture/temple/hooks/useTempleWorship.ts',
+  'src/components/islands/shrine-goshuin/ShrineIslandPage.tsx',
+  'src/components/islands/shrine-goshuin/useShrineIslandController.ts',
+  'src/components/islands/shrine-goshuin/ShrineRouteIcons.tsx',
+  'src/components/islands/shrine-goshuin/scenes/useShrineWalker.ts',
+  'src/components/islands/shrine-goshuin/scenes/islandActors.tsx',
+  'src/components/islands/shrine-goshuin/scenes/ShrineSceneContents.tsx',
+  'src/components/islands/shrine-goshuin/scenes/shrineSceneTypes.ts',
+  'src/tests/culture/templePilgrimage.test.ts',
+];
+
 const TEMPLE_DIRS = ['src/features/culture/temple', 'src/components/islands/shrine-goshuin/temple'];
 
 describe('神社・寺院文化島分層守則', () => {
@@ -55,7 +76,7 @@ describe('神社・寺院文化島分層守則', () => {
     const dirFiles = TEMPLE_DIRS.flatMap((dir) => walk(join(ROOT, dir))
       .filter((path) => /\.(ts|tsx)$/.test(path))
       .map((path) => relative(ROOT, path)));
-    const over = [...new Set([...TEMPLE_FILES, ...dirFiles])]
+    const over = [...new Set([...TEMPLE_FILES, ...TEMPLE_RITUAL_FILES, ...dirFiles])]
       .map((path) => ({ path, lines: lineCount(path) }))
       .filter((entry) => entry.lines > 400);
     assert.deepEqual(over, []);
@@ -141,5 +162,52 @@ describe('神社・寺院文化島分層守則', () => {
     assert.deepEqual(offenders, []);
     const data = stripComments(readFileSync(join(ROOT, 'src/data/culture/templeIsland.ts'), 'utf8'));
     assert.equal(/jli-|jli_/.test(data), false);
+  });
+
+  it('神佛雙模式：走進古寺領土就把右側面板換成五步動線', () => {
+    const page = readFileSync(join(ROOT, 'src/components/islands/shrine-goshuin/ShrineIslandPage.tsx'), 'utf8');
+    assert.match(page, /useTempleWorship/);
+    assert.match(page, /temple\.mode === "temple"/);
+    assert.match(page, /<TempleApproach/);
+    assert.match(page, /<TempleStepPanel/);
+    assert.match(page, /<TempleBellQuestPanel/);
+    assert.match(page, /onWorshipModeChange=\{temple\.handleZoneChange\}/);
+    assert.match(page, /gesture=\{temple\.gesture\}/);
+    assert.match(page, /templeStrikeToken=\{temple\.bellState\.strikeToken\}/);
+    const walker = readFileSync(join(ROOT, 'src/components/islands/shrine-goshuin/scenes/useShrineWalker.ts'), 'utf8');
+    assert.match(walker, /worshipModeAt\(actor\.current\.x, actor\.current\.z\)/);
+    assert.match(walker, /onReachTempleStep\(nearestStep\)/);
+    const markers = readFileSync(join(ROOT, 'src/components/islands/shrine-goshuin/temple/TempleStepMarkers.tsx'), 'utf8');
+    
+  });
+
+  it('3D 禮儀動作：鞠躬、撥煙、撞鐘、合掌、領印都接進 Q 版骨架', () => {
+    const chibi = readFileSync(join(ROOT, 'src/components/world/character/ChibiBody.tsx'), 'utf8');
+    assert.match(chibi, /isTempleGestureId/);
+    assert.match(chibi, /templeGestureFrame/);
+    const model = readFileSync(join(ROOT, 'src/components/world/CharacterModel.tsx'), 'utf8');
+    assert.match(model, /templeGestureFrame/);
+    const types = readFileSync(join(ROOT, 'src/types/index.ts'), 'utf8');
+    for (const pose of ['bow', 'waveIncense', 'strikeBell', 'gassho', 'receiveSeal']) {
+      assert.ok(types.includes(pose), `CharacterPose 缺少 ${pose}`);
+    }
+  });
+
+  it('108 除夜鐘：鐘樓吃 strikeToken 播撞鐘與三圈暖金色聲波光環', () => {
+    const bell = readFileSync(join(ROOT, 'src/components/islands/shrine-goshuin/temple/TempleBellTower.tsx'), 'utf8');
+    assert.match(bell, /strikeToken/);
+    assert.match(bell, /templeBellSwing/);
+    assert.match(bell, /templeBellWaveRings/);
+    assert.match(bell, /TEMPLE_BELL_WAVE/);
+    const tone = readFileSync(join(ROOT, 'src/features/culture/temple/audio/templeBellTone.ts'), 'utf8');
+    assert.match(tone, /AudioContext/);
+    assert.equal(/public\//.test(tone), false, '鐘聲不得引用 public/ 音檔');
+  });
+
+  it('古寺區不新增 LocalStorage key，也不碰 public/ 素材', () => {
+    const offenders = [...TEMPLE_RITUAL_FILES]
+      .filter((path) => /\.(ts|tsx)$/.test(path))
+      .filter((path) => /localStorage|jli-|jli_/.test(stripComments(readFileSync(join(ROOT, path), 'utf8'))));
+    assert.deepEqual(offenders, []);
   });
 });
