@@ -47,6 +47,7 @@ AGENTS.md — JapeneseIsland（太陽島ポカポカ）開發與架構規範
 2-2. 共用 3D Canvas 與 Draco 單例：
 	• 新的 3D 場景一律使用 `src/components/world/shared/IslandCanvas.tsx`，不要自己寫 `<Canvas>`。`profile`（standard／love／rpg）決定 dpr、`gl`、shadows 與 frameloop；分頁隱藏或彈窗開啟時傳 `paused`；同頁多個 3D 區塊時傳 `solo`（全站同時只允許一個 WebGLRenderer，名額狀態機在 `soloCanvasLock.ts`）；卸載要釋放整棵場景時傳 `cleanup`。
 	• Canvas 設定本身是純函式（`islandCanvasSettings.ts`）：調整 dpr／antialias／shadows 請改設定表並同步 `src/tests/world/islandCanvasSettings.test.ts`，不要在元件內硬寫數字。
+	• 模組層級共用資源（共用材質／幾何／模組快取貼圖）一律登記進 `src/utils/sharedResourceRegistry.ts`：`markSharedMaterials()`／`markSharedGeometries()` 與 `registerSharedResources()`（材質／幾何／貼圖通用）會自動登記；`SceneResourceCleanup`／`IslandCanvas` 在 Canvas 卸載、renderer 收攤後呼叫 `disposeSharedResources()` 解除舊 renderer 掛上的 dispose 監聽器。**場景仍在繪製時不得釋放共用資源**；卸載後必須放掉 renderer 綁定，否則切島會累積舊 WebGL context（見 `MEMORY_AUDIT.md` 第 2 節）。
 	• 讀取 Draco 壓縮模型一律走 `src/utils/dracoLoader.ts` 的 `acquireDracoLoader()`／`releaseDracoLoader()`（引用計數單例）。**嚴禁在元件內 `new DRACOLoader()`**；每次 acquire 必須配對一次 release，最後一位使用者離開才會 dispose Worker。
 
 2-3. 依賴方向與新檔案落點（PR4 起以 `src/tests/app/architectureLayering.test.ts` 守門）：
@@ -63,7 +64,9 @@ AGENTS.md — JapeneseIsland（太陽島ポカポカ）開發與架構規範
 	• 玩家可見文案在 `data/` 成對提供繁中與英文，`.tsx` 不得留中文常值（`src/tests/i18n/en-residue.vitest.ts` 會擋）。
 
 3. Three.js / React Three Fiber 效能與資源安全：
-	• 拆分或新增 3D 場景時，必須確保 dispose() 正確釋放動態建立的幾何與材質，同時嚴禁誤釋放模組層級的共用材質（如 WORLD_SHARED_MATERIALS）。
+	• 拆分或新增 3D 場景時，必須確保 dispose() 正確釋放動態建立的幾何與材質；**場景仍在繪製時不得釋放模組層級的共用材質／幾何／貼圖（如 WORLD_SHARED_MATERIALS），但 Canvas 卸載時必須經 `sharedResourceRegistry` 的 `disposeSharedResources()` 放掉舊 renderer 綁定的監聽器與 GPU 資源**（Three.js 物件下次繪製會自動重新上傳，外觀不變）。
+	• 新增模組快取貼圖比照共用資源登記（`registerSharedResources([texture])`），不要讓 dispose 監聽器留在模組快取上。
+	• 手機端方向光陰影貼圖一律讀 `canvasShadowMapSize(mobile)`（512²），不得在場景內寫死 1024／768。
 	• 注意手機版 WebGL 效能與 RWD 橫直向操作體驗。
 
 三、 標準開發與 PR 流程

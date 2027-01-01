@@ -3,6 +3,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { registerSharedResources } from '../../utils/sharedResourceRegistry';
 import {
   CRAFTS_PLATFORM_STAIR_HALF_WIDTH,
   CRAFTS_PLATFORM_STAIR_LENGTH,
@@ -123,6 +124,7 @@ function getNorenMaterial(design: NorenDesign): THREE.MeshStandardMaterial {
     material.needsUpdate = true;
   }
   norenMaterialCache.set(key, material);
+  registerSharedResources([material]);
   return material;
 }
 

@@ -2,7 +2,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { vocabRpgT } from '../../i18n/vocabRpg';
-import { capSegments, MAX_MOBILE_SEGMENTS, setLowDetailMode } from '../../utils/canvasQuality';
+import {
+  MAX_CANVAS_PIXEL_RATIO,
+  capSegments,
+  LOVE_CANVAS_DPR,
+  MAX_MOBILE_SEGMENTS,
+  resolveCanvasPixelRatio,
+  setLowDetailMode,
+} from '../../utils/canvasQuality';
 
 const ROOT = join(__dirname, '../../..');
 const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
@@ -93,12 +100,15 @@ describe('手機端 WebGL 與 GPU 生命週期', () => {
     expect(read('src/components/vocabRpg/webglLifecycle.ts')).toContain('useSoloWebGLCanvas');
   });
 
-  it('renderer 像素比硬性鉗制在 1.5 倍以內', () => {
+  it('renderer 像素比遵循 profile 上限，且永不超過 1.5 倍硬上限', () => {
     const quality = read('src/utils/canvasQuality.ts');
-    expect(quality).toContain('Math.min(window.devicePixelRatio, 1.5)');
+    expect(quality).toContain('Math.min(maxPixelRatio, MAX_CANVAS_PIXEL_RATIO)');
+    expect(resolveCanvasPixelRatio(3)).toBe(MAX_CANVAS_PIXEL_RATIO);
+    // 戀愛島上限 1.25 不可再被固定 1.5 蓋掉。
+    expect(resolveCanvasPixelRatio(3, LOVE_CANVAS_DPR[1])).toBe(1.25);
     const settings = read('src/components/world/shared/islandCanvasSettings.ts');
     expect(settings).toContain('const RPG_CANVAS_DPR: [number, number] = [1, 1.5];');
-    expect(read('src/components/world/shared/IslandCanvas.tsx')).toContain('applyCanvasPixelRatio');
+    expect(read('src/components/world/shared/IslandCanvas.tsx')).toContain('applyCanvasPixelRatio(state.gl, settings.dpr[1])');
   });
 
   it('手機端即時陰影降階為 512²＋PCF，幾何分段不超過 20', () => {

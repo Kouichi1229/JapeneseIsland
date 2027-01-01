@@ -112,6 +112,7 @@ const UTILS_ALLOWED = new Set([
   'karaokeIsland.ts',
   'okinawaIsland.ts',
   'quizQuestion.ts',
+  'sharedResourceRegistry.ts',
   'shuffle.ts',
   'soundEffects.ts',
   'threeResources.tsx',

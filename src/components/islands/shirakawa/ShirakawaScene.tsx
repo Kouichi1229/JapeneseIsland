@@ -22,6 +22,7 @@ import {
   shirakawaWalkHeight,
   shirakawaWalkSpawn,
 } from '../../../features/shirakawa/engine/shirakawaWalkSurface';
+import { canvasShadowMapSize } from '../../../utils/canvasQuality';
 import IslandCanvas from '../../world/shared/IslandCanvas';
 import ShirakawaBinocularCamera from './ShirakawaBinocularCamera';
 import ShirakawaHotspots from './ShirakawaHotspots';
@@ -158,8 +159,8 @@ export default function ShirakawaScene({
       position={[14, 30, 18]}
       intensity={1.15}
       color="#cfe0ff"
-      shadow-mapSize-width={mobile ? 768 : 1024}
-      shadow-mapSize-height={mobile ? 768 : 1024}
+      shadow-mapSize-width={canvasShadowMapSize(mobile)}
+      shadow-mapSize-height={canvasShadowMapSize(mobile)}
       shadow-camera-left={-32}
       shadow-camera-right={32}
       shadow-camera-top={32}

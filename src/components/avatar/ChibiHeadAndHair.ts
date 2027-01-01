@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { registerSharedResources } from '../../utils/sharedResourceRegistry';
 
 export type ChibiHairStyle =
   | 'short'
@@ -233,6 +234,7 @@ export function getChibiFaceTexture(
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.needsUpdate = true;
   faceTextureCache.set(key, texture);
+  registerSharedResources([texture]);
   return texture;
 }
 

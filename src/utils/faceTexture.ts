@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { CharacterAppearance } from '../types';
 import { SKIN_TONE_HEX } from '../data/cosmetics';
+import { registerSharedResources } from './sharedResourceRegistry';
 
 export const FACE_TEXTURE_SIZE = 512;
 
@@ -115,6 +116,7 @@ export async function getFaceTexture(appearance: CharacterAppearance): Promise<T
   texture.magFilter = THREE.LinearFilter;
   texture.needsUpdate = true;
   textureCache.set(key, texture);
+  registerSharedResources([texture]);
   return texture;
 }
 

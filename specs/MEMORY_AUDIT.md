@@ -127,6 +127,8 @@
 
 每單一個 PR、變更不超過 400 行、可單獨 revert。依效益排序。
 
+進度（2027-01-01）：單 1、單 2、單 6 已完成並在 `src/tests/world/sharedResourceRegistry.test.ts`、`src/tests/world/islandCanvasSettings.test.ts` 加上守門測試；其餘單仍待處理。
+
 | 單 | 內容 | 外觀 | 驗收 |
 |---|---|---|---|
 | 1 | 共用資源登記表：涵蓋共用材質、幾何、貼圖；Canvas 卸載後呼叫 `dispose()` 放掉監聽器；所有 Canvas 掛上 | 不變 | 進出 10 次，留存 context 固定為 1 |
