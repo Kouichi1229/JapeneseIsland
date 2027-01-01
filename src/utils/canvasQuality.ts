@@ -9,10 +9,22 @@ export const MAX_CANVAS_PIXEL_RATIO = 1.5;
 export const LOVE_CANVAS_DPR: [number, number] = [1, 1.25];
 export const MAX_MOBILE_SEGMENTS = 20;
 
-/** 依裝置像素比設定 renderer，永遠鉗制在 1.5 倍以內。 */
-export function applyCanvasPixelRatio(renderer: { setPixelRatio(ratio: number): void }) {
+/**
+ * 純函式：把裝置像素比鉗制在指定上限，且永遠不超過全站 1.5 倍硬上限。
+ * 各 profile 傳自己的 dpr 上限（例如戀愛島 1.25），不可被 1.5 蓋掉。
+ */
+export function resolveCanvasPixelRatio(devicePixelRatio: number, maxPixelRatio: number = MAX_CANVAS_PIXEL_RATIO) {
+  const limit = Math.min(maxPixelRatio, MAX_CANVAS_PIXEL_RATIO);
+  return Math.min(devicePixelRatio, limit);
+}
+
+/** 依 profile 的 dpr 上限設定 renderer 像素比（預設 1.5 倍）。 */
+export function applyCanvasPixelRatio(
+  renderer: { setPixelRatio(ratio: number): void },
+  maxPixelRatio: number = MAX_CANVAS_PIXEL_RATIO,
+) {
   if (typeof window === 'undefined') return;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  renderer.setPixelRatio(resolveCanvasPixelRatio(window.devicePixelRatio, maxPixelRatio));
 }
 
 let lowDetail = false;

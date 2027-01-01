@@ -4,6 +4,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { ISLAND_SURFACE_Y, KAWAGOE_CORRIDOR, KAWAGOE_TAI_BOXES, kawagoeCorridorPosts } from './islandLayout';
+import { registerSharedResources } from '../../utils/sharedResourceRegistry';
 
 const MATERIALS = {
   wood: new THREE.MeshStandardMaterial({ color: '#a9744b', roughness: 0.9, flatShading: true }),
@@ -89,6 +90,7 @@ function getSignTexture(accent: string): THREE.CanvasTexture | null {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
   signTextureCache.set(accent, texture);
+  registerSharedResources([texture]);
   return texture;
 }
 

@@ -14,6 +14,7 @@ import { Canvas, type CanvasProps, type RootState } from '@react-three/fiber';
 import * as THREE from 'three';
 import { applyCanvasPixelRatio, setLowDetailMode } from '../../../utils/canvasQuality';
 import { SceneResourceCleanup, guardWebGLContext } from '../../../utils/threeResources';
+import { disposeSharedResources } from '../../../utils/sharedResourceRegistry';
 import { usePageHidden } from '../../../hooks/usePageVisibility';
 import { useMobileViewport } from '../../../hooks/useMobileViewport';
 import { useI18nOrDefault } from '../../../i18n';
@@ -99,11 +100,16 @@ export default function IslandCanvas({
     };
   }, []);
 
+  // 子層 cleanup（renderer teardown）先跑完，這裡再統一解除舊 renderer 綁在共用材質／
+  // 幾何／貼圖上的 dispose 監聽器；否則切島時每個共用資源都多留一組舊 WebGL context。
+  useEffect(() => () => { disposeSharedResources(); }, []);
+
   if (solo && !soloActive) return <div className={placeholderClassName} aria-hidden="true" />;
 
   const handleCreated = (state: RootState) => {
     guardWebGLContext(state);
-    applyCanvasPixelRatio(state.gl);
+    // 像素比一律以 profile 的 dpr 上限為準（戀愛島 1.25），不可再被全站 1.5 硬上限蓋掉。
+    applyCanvasPixelRatio(state.gl, settings.dpr[1]);
     if (settings.shadowMapType) {
       state.gl.shadowMap.enabled = true;
       state.gl.shadowMap.type = SHADOW_MAP_TYPE[settings.shadowMapType];

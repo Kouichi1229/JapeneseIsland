@@ -40,6 +40,8 @@ import {
 } from '../../../features/okinawa/engine/okinawaSceneMaps';
 import { getOkinawaCopy } from './okinawaCopy';
 import { getOkinawaInnCopy } from './shuri/okinawaInnCopy';
+import { canvasShadowMapSize } from '../../../utils/canvasQuality';
+import { useMobileViewport } from '../../../hooks/useMobileViewport';
 import IslandCanvas from '../../world/shared/IslandCanvas';
 
 function seededRandom(seed: number) {
@@ -186,6 +188,8 @@ export default function OkinawaStreetScene({
   /** 獎勵彈窗開啟時凍結街景迴圈，避免同頁第二顆 Canvas 一起燒 GPU。 */
   paused?: boolean;
 }) {
+  // 手機端方向光陰影貼圖統一下降到專案上限 512²，桌機沿用 2048²。
+  const mobile = useMobileViewport();
   const map = okinawaSceneMap(mapId);
   const levels = OKINAWA_LEVELS.filter((level) => level.implemented && sceneMapForLevel(level.id) === mapId);
   // 乘車演出時整條高架會橫跨多張分區地圖，沿線必須鋪滿整座島的地表與五區建築，
@@ -203,8 +207,8 @@ export default function OkinawaStreetScene({
       castShadow
       position={[18, 32, 20]}
       intensity={2.0}
-      shadow-mapSize-width={1024}
-      shadow-mapSize-height={1024}
+      shadow-mapSize-width={canvasShadowMapSize(mobile)}
+      shadow-mapSize-height={canvasShadowMapSize(mobile)}
       shadow-camera-left={-26}
       shadow-camera-right={26}
       shadow-camera-top={26}

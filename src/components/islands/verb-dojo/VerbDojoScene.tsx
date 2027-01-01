@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { canvasDpr, canvasGl } from '../../../utils/canvasQuality';
-import { SceneResourceCleanup, guardWebGLContext } from '../../../utils/threeResources';
+import { SceneResourceCleanup, guardWebGLContext, markSharedGeometries } from '../../../utils/threeResources';
 import { usePageHidden } from '../../../hooks/usePageVisibility';
 import { useI18n } from '../../../i18n';
 
@@ -72,6 +72,7 @@ const PLANE_GEOMETRY = (() => {
 })();
 
 const DOJO_SHARED_GEOMETRIES: ReadonlySet<THREE.BufferGeometry> = new Set([PLANE_GEOMETRY]);
+markSharedGeometries(DOJO_SHARED_GEOMETRIES);
 
 const _planePos = new THREE.Vector3();
 const _tangent = new THREE.Vector3();

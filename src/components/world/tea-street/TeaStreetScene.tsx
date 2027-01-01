@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import type { OrbitControls as Controls } from 'three-stdlib';
 import type { CharacterAppearance } from '../../../types';
 import { SkyDome, type WorldTheme } from '../WorldScene';
+import { canvasShadowMapSize } from '../../../utils/canvasQuality';
 import { SceneResourceCleanup } from '../../../utils/threeResources';
 import { playPortalWarp } from '../../../utils/soundEffects';
 import {
@@ -296,7 +297,7 @@ export default function TeaStreetScene({
     <SkyDome theme={theme} />
     <hemisphereLight args={[night ? '#8da4e0' : '#ffeed2', night ? '#2d365c' : '#8f8570', 1.55]} />
     <ambientLight intensity={night ? 0.32 : 0.66} />
-    <directionalLight castShadow position={[-16, 26, 16]} intensity={night ? 0.75 : 2.05} color={night ? '#cfe0ff' : '#ffe3bb'} shadow-mapSize-width={mobile ? 1024 : 2048} shadow-mapSize-height={mobile ? 1024 : 2048} shadow-camera-left={-24} shadow-camera-right={24} shadow-camera-top={30} shadow-camera-bottom={-30} />
+    <directionalLight castShadow position={[-16, 26, 16]} intensity={night ? 0.75 : 2.05} color={night ? '#cfe0ff' : '#ffe3bb'} shadow-mapSize-width={canvasShadowMapSize(mobile)} shadow-mapSize-height={canvasShadowMapSize(mobile)} shadow-camera-left={-24} shadow-camera-right={24} shadow-camera-top={30} shadow-camera-bottom={-30} />
     <OrbitControls ref={controls} enableDamping dampingFactor={0.12} enablePan={false} enabled={!preview && visit.stage === 'street' && !boardFocus} minDistance={1.2} maxDistance={preview ? 140 : 26} minPolarAngle={0.22} maxPolarAngle={Math.PI * 0.49} />
     {showStreet && <TeaStreetGround />}
     {showStreet && <TeaStreetMachiya english={english} onEnterShop={(front) => onEnterShop?.(front.id)} />}

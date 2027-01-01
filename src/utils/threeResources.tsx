@@ -3,6 +3,12 @@
 import { useEffect } from 'react';
 import { useThree, type RootState } from '@react-three/fiber';
 import * as THREE from 'three';
+import {
+  SHARED_RESOURCE_FLAG,
+  disposeSharedResources,
+  isRegisteredSharedResource,
+  registerSharedResources,
+} from './sharedResourceRegistry';
 
 type SceneCleanupOptions = {
   /** 模組層級共用材質（跨場景重複使用）不釋放，避免下次掛載時重新上傳。 */
@@ -11,15 +17,17 @@ type SceneCleanupOptions = {
   keepGeometries?: ReadonlySet<THREE.BufferGeometry>;
 };
 
-const SHARED_MATERIAL_FLAG = 'jliSharedMaterial';
-
-/** 標記模組層級共用材質；任何場景卸載流程都不得 dispose 這些材質。 */
+/** 標記並登記模組層級共用材質：場景卸載時不 dispose，改由 Canvas 卸載時統一解除 renderer 綁定。 */
 export function markSharedMaterials(materials: Iterable<THREE.Material>) {
-  for (const material of materials) material.userData[SHARED_MATERIAL_FLAG] = true;
+  registerSharedResources(materials);
+}
+
+export function markSharedGeometries(geometries: Iterable<THREE.BufferGeometry>) {
+  registerSharedResources(geometries);
 }
 
 export function isSharedMaterial(material: THREE.Material): boolean {
-  return material.userData[SHARED_MATERIAL_FLAG] === true;
+  return material.userData[SHARED_RESOURCE_FLAG] === true || isRegisteredSharedResource(material);
 }
 
 /**
@@ -33,13 +41,14 @@ export function disposeSceneResources(
   const textures = new Set<THREE.Texture>();
   scene.traverse((object) => {
     const renderable = object as THREE.Mesh;
-    if (renderable.geometry && !keepGeometries?.has(renderable.geometry)) renderable.geometry.dispose();
+    const geometry = renderable.geometry;
+    if (geometry && !keepGeometries?.has(geometry) && !isRegisteredSharedResource(geometry)) geometry.dispose();
     const material = renderable.material;
     const list = Array.isArray(material) ? material : material ? [material] : [];
     for (const entry of list) {
       if (keepMaterials?.has(entry) || isSharedMaterial(entry)) continue;
       for (const value of Object.values(entry as unknown as Record<string, unknown>)) {
-        if (value instanceof THREE.Texture) textures.add(value);
+        if (value instanceof THREE.Texture && !isRegisteredSharedResource(value)) textures.add(value);
       }
       entry.dispose();
     }
@@ -66,6 +75,8 @@ export function SceneResourceCleanup({ keepMaterials, keepGeometries }: SceneCle
     } catch {
       // canvas 已從 DOM 移除時部分瀏覽器會拒絕 context loss，忽略即可。
     }
+    // renderer 收攤後才能安全放掉共用資源上殘留的舊 renderer 監聽器。
+    disposeSharedResources();
   }, [gl, keepGeometries, keepMaterials, scene]);
   return null;
 }

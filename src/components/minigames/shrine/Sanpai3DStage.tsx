@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import type { SanpaiAction } from "@/data/culture/shrineRituals";
 import { canvasDpr, canvasGl } from "@/utils/canvasQuality";
-import { SceneResourceCleanup, guardWebGLContext } from "@/utils/threeResources";
+import { SceneResourceCleanup, guardWebGLContext, markSharedGeometries } from "@/utils/threeResources";
 import { usePageHidden } from "@/hooks/usePageVisibility";
 
 export interface SanpaiCoinFlight {
@@ -80,6 +80,7 @@ const COIN_GEOMETRY = (() => {
 })();
 
 const SANPAI_SHARED_GEOMETRIES: ReadonlySet<THREE.BufferGeometry> = new Set([COIN_GEOMETRY]);
+markSharedGeometries(SANPAI_SHARED_GEOMETRIES);
 
 const SHIDE_POSITIONS: number[] = [-1.5, -0.5, 0.5, 1.5];
 
