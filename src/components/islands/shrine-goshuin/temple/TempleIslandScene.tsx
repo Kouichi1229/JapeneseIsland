@@ -28,6 +28,7 @@ export default function TempleIslandScene({
   strikeToken = 0,
   completedSteps = [],
   onSelectStep,
+  templeName,
 }: {
   /** 每次敲鐘遞增：撞木與梵鐘擺動、聲波光環都靠它觸發。 */
   strikeToken?: number;
@@ -35,6 +36,8 @@ export default function TempleIslandScene({
   completedSteps?: readonly TempleStepId[];
   /** 點古寺地標的感應節點時，把玩家帶到該地標前。 */
   onSelectStep?: (stepId: TempleStepId) => void;
+  /** 目前參拜的古剎名稱：大本堂掛牌會換成這座古剎。 */
+  templeName?: string;
 }) {
   // 鐘與撞木的擺動介面：108 除夜鐘互動直接沿用這組 ref。
   const rig = useTempleBellRig();
@@ -47,7 +50,7 @@ export default function TempleIslandScene({
     <TempleSanmon />
     <TempleCenser />
     <TempleBellTower rig={rig} strikeToken={strikeToken} />
-    <TempleHondo />
+    <TempleHondo templeName={templeName} />
     <TempleNokyosho />
     <TemplePropField />
     {onSelectStep && <TempleStepMarkers completedSteps={completedSteps} onSelectStep={onSelectStep} />}

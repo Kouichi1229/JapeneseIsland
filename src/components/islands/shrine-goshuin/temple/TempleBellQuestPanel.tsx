@@ -9,6 +9,7 @@
  * 面板只讀 `features/culture/temple/engine/templeBellQuest` 的狀態，不自己算規則。
  */
 import { TEMPLE_BELL, TEMPLE_BELL_QUESTIONS, templeBonnouWordByJa } from "@/data/culture/templeBellQuest";
+import { templeGoshuinCopy } from "@/data/culture/templeGoshuinCopy";
 import { templeRitualCopy, templeRitualFill } from "@/data/culture/templeRitualCopy";
 import {
   templeBellCurrentQuestion,
@@ -19,23 +20,33 @@ import { useI18n } from "@/i18n";
 
 export default function TempleBellQuestPanel({
   state,
+  joyaOwned = false,
+  joyaClaimable = false,
   onAnswer,
   onAdvance,
   onFinalStrike,
   onHandStrike,
   onModeChange,
+  onClaimJoyaSeal,
   onClose,
 }: {
   state: TempleBellQuestState;
+  /** 「除夜百八鐘・心願成就」特別紀念印是否已收進冒險者護照。 */
+  joyaOwned?: boolean;
+  /** 敲滿 108 下且護照裡還沒有這枚紀念印。 */
+  joyaClaimable?: boolean;
   onAnswer: (optionId: string) => void;
   onAdvance: () => void;
   onFinalStrike: () => void;
   onHandStrike: () => void;
   onModeChange: (mode: "quiz" | "hand") => void;
+  /** 領取除夜百八鐘紀念印（寫入冒險者護照）。 */
+  onClaimJoyaSeal?: () => void;
   onClose: () => void;
 }) {
   const { locale } = useI18n();
   const copy = templeRitualCopy(locale);
+  const sealCopy = templeGoshuinCopy(locale);
   const english = locale === "en";
   const question = templeBellCurrentQuestion(state);
   const progress = templeBellDisplayProgress(state);
@@ -133,6 +144,15 @@ export default function TempleBellQuestPanel({
           <strong>{english ? TEMPLE_BELL.titleEn : TEMPLE_BELL.titleZh}</strong>
           <span>{copy.bellAscetic}・{copy.bellAsceticReward}</span>
         </p>}
+      </div>}
+
+      {(joyaClaimable || joyaOwned) && <div className="temple-bell-joya">
+        {joyaClaimable && onClaimJoyaSeal
+          ? <button type="button" className="shrine-primary-button temple-bell-joya-button" onClick={onClaimJoyaSeal}>
+            {sealCopy.joyaClaimButton}
+          </button>
+          : <p className="temple-bell-joya-owned" role="status">{sealCopy.joyaOwned}</p>}
+        <p className="temple-bell-joya-hint">{joyaOwned ? sealCopy.joyaPurifiedHint : sealCopy.joyaLockedHint}</p>
       </div>}
 
       {word && <p className="temple-bell-word">

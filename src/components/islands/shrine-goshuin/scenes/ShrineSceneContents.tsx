@@ -42,6 +42,7 @@ export default function ShrineSceneContents({
   onSelectTempleStep,
   templeStrikeToken = 0,
   gesture = null,
+  templeName,
 }: Omit<ShrineIslandSceneProps, "active">) {
   const palette = SHRINE_GROUND_PALETTES[shrine.scene.groundTheme];
   const { points, actor, moving, direction, focus, focusMode, nearNode } = useShrineWalker({
@@ -89,6 +90,7 @@ export default function ShrineSceneContents({
       strikeToken={templeStrikeToken}
       completedSteps={templeCompletedSteps}
       onSelectStep={onSelectTempleStep}
+      templeName={templeName}
     />
     <EggBeacon
       point={points.egg}

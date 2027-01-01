@@ -11,7 +11,7 @@ import { countGrammarByIsland } from '../../features/grammar/selectors/grammarPr
 import { writeOnboardingDone } from '../../utils/canalIsland';
 import OnboardingModal from '../../components/layout/OnboardingModal';
 import RoutePlanSection from '../../components/onboarding/RoutePlanSection';
-import GoshuinSvg from '../../components/culture/GoshuinSvg';
+import GoshuinArtwork from '../../components/culture/GoshuinArtwork';
 import JapaneseDateLabel from '../../components/culture/JapaneseDateLabel';
 import { getGoshuinDisplayItem } from '../../features/culture/selectors';
 import { GOSHUIN_DISCLAIMER_ZH } from '../../features/culture/constants';
@@ -335,10 +335,9 @@ export default function ProgressPage() {
           <h2 id="goshuin-zoom-title">{zoomEntry.display.title}</h2>
           <p className="goshuin-zoom-sub">{zoomEntry.display.subtitle}</p>
           <div className="goshuin-zoom-figure">
-            <GoshuinSvg
-              style={zoomEntry.display.style}
+            <GoshuinArtwork
+              display={zoomEntry.display}
               eraLabel={zoomEntry.record.eraLabel}
-              title={zoomEntry.display.title}
             />
           </div>
           <p className="goshuin-zoom-date">

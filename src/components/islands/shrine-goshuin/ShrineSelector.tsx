@@ -5,7 +5,7 @@ import type { ShrineCultureItem } from "@/features/culture/types";
 export interface ShrineSelectorProps {
   shrines: ShrineCultureItem[];
   selectedId: string;
-  collectedIds: Set<string>;
+  collectedIds: ReadonlySet<string>;
   onSelect: (id: string) => void;
   onPreview: (id: string) => void;
 }

@@ -20,6 +20,8 @@ export interface TempleRitualCopy {
   panelGoshuinOwned: string;
   /** 步驟彈窗。 */
   stepTitle: string;
+  /** 「目前參拜」的古剎名稱前綴（後面接古剎名）。 */
+  stepTempleLabel: string;
   stepPhraseLabel: string;
   stepGestureButton: string;
   stepGestureDone: string;
@@ -70,6 +72,7 @@ export const TEMPLE_RITUAL_COPY: Record<ActiveLocale, TempleRitualCopy> = {
     panelGoshuin: '領取御朱印・{coins} 枚旅行金幣',
     panelGoshuinOwned: '御朱印已收藏',
     stepTitle: '古寺參拜',
+    stepTempleLabel: '目前參拜',
     stepPhraseLabel: '日文祈福語',
     stepGestureButton: '演出 3D 禮儀動作',
     stepGestureDone: '動作演出中…',
@@ -116,6 +119,7 @@ export const TEMPLE_RITUAL_COPY: Record<ActiveLocale, TempleRitualCopy> = {
     panelGoshuin: 'Receive the goshuin · {coins} coins',
     panelGoshuinOwned: 'Goshuin collected',
     stepTitle: 'Temple visit',
+    stepTempleLabel: 'Now visiting',
     stepPhraseLabel: 'Japanese blessings',
     stepGestureButton: 'Play the 3D gesture',
     stepGestureDone: 'Gesture playing…',

@@ -16,6 +16,7 @@ export default function TempleStepPanel({
   isLastStep,
   gesturePlaying,
   goshuinOwned,
+  templeName,
   onGesture,
   onNext,
   onOpenBell,
@@ -27,6 +28,8 @@ export default function TempleStepPanel({
   /** 3D 動作是否還在演出（按鈕暫時停用）。 */
   gesturePlaying: boolean;
   goshuinOwned: boolean;
+  /** 目前參拜的古剎名稱（大本堂掛牌與圖鑑切換同步）。 */
+  templeName?: string;
   onGesture: () => void;
   onNext: () => void;
   onOpenBell: () => void;
@@ -53,6 +56,11 @@ export default function TempleStepPanel({
         <small>{english ? step.nameEn : step.nameZh}</small>
       </h2>
 
+      {templeName ? (
+        <p className="temple-step-target">
+          {copy.stepTempleLabel}・<span lang="ja" className="font-jp">{templeName}</span>
+        </p>
+      ) : null}
       <p className="temple-step-title-ja" lang="ja">{step.titleJa}</p>
       <p className="temple-step-body">{english ? step.bodyEn : step.bodyZh}</p>
 

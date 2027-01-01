@@ -7,6 +7,18 @@ export type ChangelogEnglishEntry = {
 };
 
 export const changelogEn: Record<string, ChangelogEnglishEntry> = {
+  'v2.11': {
+    title: 'Shrine & Temple Culture Island Expansion Complete — the 108 New Year Bells and Four Temple Goshuin Are Now Open',
+    highlights: [
+      'Shrines on the left, temples on the right: the Shrine Culture Island now extends across a Japanese-style stone bridge into a full temple precinct. Walk through the Furai Gate, fan the incense at the censer, bow with palms together at the main hall (temples never clap) and collect your seal at the seal office — all in one visit, so the differences between Shinto and Buddhist worship finally click.',
+      'Ring 108 New Year bells at the Benzaiten bell tower: pull the wooden striker yourself and hear a real bronze temple bell with golden sound rings spreading outward. Take the 108-worry purification quiz and strike the 108th bell by hand, or ring all 108 strokes manually to unlock the hidden New Year Ascetic title and its coin reward.',
+      'Four-temple picture book with original brush goshuin: Asakusa Kinryu Temple, Kyoto Otowa Temple, Nara Daibutsu Temple, Kamakura Hase Temple and the Joya 108 Bells commemorative seal — five original washi goshuin, all registered in the goshuin room of your Adventurer Passport!',
+    ],
+    links: {
+      '/island/shrine-goshuin': 'Shrine & Temple Island',
+      '/shirakawa': 'Shirakawa-go Immersion',
+    },
+  },
   'v2.10': {
     title: 'Shirakawa-go Winter Immersion & JLPT N3–N1 Mock Exams Now Open',
     highlights: [

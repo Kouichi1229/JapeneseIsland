@@ -297,8 +297,11 @@ export interface CraftDefinition {
   reward: CraftReward;
 }
 
-/** 御朱印寫入來源；地理達人御朱印不得偽裝成八座神社之一（PRD §5.4 第 8 點）。 */
-export type GoshuinSource = "culture-island" | "geography-master";
+/**
+ * 御朱印寫入來源；地理達人御朱印不得偽裝成八座神社之一（PRD §5.4 第 8 點），
+ * 古剎御朱印（施工單 3/3）也走獨立來源，同樣寫進既有的護照收藏陣列。
+ */
+export type GoshuinSource = "culture-island" | "geography-master" | "temple-island";
 
 export interface GoshuinRecord {
   shrineId: string;

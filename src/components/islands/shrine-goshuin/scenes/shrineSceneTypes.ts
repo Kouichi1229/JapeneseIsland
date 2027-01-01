@@ -42,4 +42,6 @@ export interface ShrineIslandSceneProps {
   templeStrikeToken?: number;
   /** 玩家目前的 3D 禮儀動作（山門鞠躬、撥煙、合掌…）。 */
   gesture?: TempleGestureCue | null;
+  /** 目前參拜的古剎名稱（大本堂掛牌同步顯示）。 */
+  templeName?: string;
 }

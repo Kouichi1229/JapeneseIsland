@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { GOSHUIN_DISCLAIMER_ZH } from '../../features/culture/constants';
 import { useI18n } from '../../i18n';
-import GoshuinSvg from '../culture/GoshuinSvg';
+import GoshuinArtwork from '../culture/GoshuinArtwork';
 import { GameIcon } from '../ui/GameIcons';
 import type { GoshuinViewEntry } from './progressView';
 
@@ -20,7 +20,7 @@ export default function ProgressGoshuinWall({ entries, onZoomGoshuin }: Props) {
         <p className="progress-eyebrow">CULTURE GOSHUIN · 文化御朱印</p>
         <h2>{t('文化御朱印收藏')}</h2>
         <p className="progress-section-copy">
-          神社島八座名社的御朱印與地理達人御朱印都收在這本護照；點擊卡片可放大檢視原創 SVG 與令和日期。
+          神社島八座名社、地理達人與四大古剎的御朱印都收在這本護照；點擊卡片可放大檢視原創 SVG 與令和日期。
         </p>
       </div>
       <div className="stamp-wall-total">
@@ -44,7 +44,7 @@ export default function ProgressGoshuinWall({ entries, onZoomGoshuin }: Props) {
             onClick={() => onZoomGoshuin(record.shrineId)}
             aria-label={`放大檢視 ${display.title} 御朱印`}
           >
-            <GoshuinSvg style={display.style} eraLabel={record.eraLabel} title={display.title} compact />
+            <GoshuinArtwork display={display} eraLabel={record.eraLabel} compact />
             <span className="goshuin-wall-meta">
               <strong>{display.title}</strong>
               <small>{record.eraLabel}</small>
