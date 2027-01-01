@@ -7,6 +7,19 @@ export type ChangelogEnglishEntry = {
 };
 
 export const changelogEn: Record<string, ChangelogEnglishEntry> = {
+  'v2.10': {
+    title: 'Shirakawa-go Winter Immersion & JLPT N3–N1 Mock Exams Now Open',
+    highlights: [
+      'Shirakawa-go Winter Village Immersion: Explore 4 snow-lit zones on the Conditionals Island—from the Bus Terminal and Shiroyama Observatory (featuring interactive zoom & pan binoculars) to the Wada House irori hearth, Three Houses, Hachiman Shrine, and Deai Bridge. Meet 7 chibi villagers to master Japanese conditionals (-tara, -ba, -to, -nara, -sae...-ba, -mononara) and collect all 6 illumination stamps to light up the entire village!',
+      'Village Chief\'s N2–N1 Sentence Scramble Challenge: Drag, drop, and insert Japanese phrase tiles into place with full grammar breakdowns and voice replay. Clear all 9 challenges to trigger a celebratory 3D showcase pose, earn travel coins, and unlock both the Shirakawa-go Illumination Goshuin and Conditional Master Gold Seal in your Adventurer Passport!',
+      'Authentic JLPT N3–N1 Randomized Mock Exams on Word Adventure Island: Alongside the original 3 chapters, a new "JLPT Mock Exam (N3–N1)" tab delivers randomized exams strictly matching official JLPT sections (N3: 5 sections / 20 Qs, N2: 6 sections / 24 Qs including word formation, N1: 4 sections / 20 Qs). Practice untimed or with a 15-minute exam countdown timer to earn coins and auto-sync missed words to your purification list.',
+    ],
+    links: {
+      '/shirakawa': 'Shirakawa-go Immersion',
+      '/vocab-rpg': 'JLPT Mock Exam',
+      '/island/keigo-island': 'Kanazawa Chaya Street',
+    },
+  },
   'v2.9': {
     title: 'Kanazawa Keigo Island: Chaya District Immersion Now Open',
     highlights: [
