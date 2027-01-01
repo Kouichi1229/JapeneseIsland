@@ -127,7 +127,15 @@
 
 每單一個 PR、變更不超過 400 行、可單獨 revert。依效益排序。
 
-進度（2027-01-01）：單 1、單 2、單 6 已完成並在 `src/tests/world/sharedResourceRegistry.test.ts`、`src/tests/world/islandCanvasSettings.test.ts` 加上守門測試；其餘單仍待處理。
+進度（2027-01-01）：單 1、單 2、單 6 已完成並在 `src/tests/world/sharedResourceRegistry.test.ts`、`src/tests/world/islandCanvasSettings.test.ts` 加上守門測試。單 3、單 4 已完成（`districts/` 靜態裝飾改 InstancedMesh，見下方「單 3・單 4 完成紀錄」），守門測試在 `src/tests/world/districtMeshBudget.vitest.ts`、`districtParts.test.ts`、`districtInteractivity.test.ts`。單 5、單 7 仍待處理。
+
+### 單 3・單 4 完成紀錄（2027-01-01）
+
+- 純幾何資料層：`features/world/engine/districtParts.ts`（片段型別、矩陣與分組）、`districtStructureParts.ts`、`districtNatureParts.ts`、`districtPathParts.ts`、`districtKit.ts`。一律純 TS，座標算式與原 JSX 逐字相同。
+- 渲染層：`components/world/districts/DistrictInstancedBatch.tsx`（同幾何＋同材質分組、共用幾何／材質登記進 `sharedResourceRegistry`、`dispose={null}`）、`DistrictSpot.tsx`（批次片段 + 仍以獨立 mesh 繪製的互動／動畫元件）。
+- 量測（本機 SSR 逐 mesh 比對 42 個打卡點街區＋12 座島環島步道）：**4,623 個獨立 mesh → 1,526 個繪製物件（-67%）**；幾何、材質、世界矩陣與改動前逐筆相符。
+- 首頁整頁（24 座島，不含世界環境）：9,351 → 5,485 mesh ＋ 991 InstancedMesh（draw call 9,457 → 6,476，-32%）。剩下的量體集中在島嶼地標模組（沖繩 1,373→974、知識之島 732、職人島 544→325、白川鄉合掌屋），屬單 5／單 7 範圍。
+- 互動與動畫物件（打卡點 onClick、漂浮標記、蒸氣、風車轉子、合掌屋、橋樑、船、鐘風鈴）全部維持獨立 mesh，由 `districtInteractivity.test.ts` 守門。
 
 | 單 | 內容 | 外觀 | 驗收 |
 |---|---|---|---|
