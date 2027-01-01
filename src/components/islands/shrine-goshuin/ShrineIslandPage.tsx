@@ -39,7 +39,7 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
     previewRecord, ritualDone, eggCompleted, gateState, completedNodeIds, routeNode,
     nearNode, nearNodeLabel, modalOpen, omikujiCanFreeDraw, ritualOpen, ritualPhase,
     eggOpen, stampOpen, omikujiOpen, previewShrineId, omamoriOpen, emaOpen, emaViewId,
-    catalogOpen, teleport, virtualMoveRef, setRitualOpen, setEggOpen, setStampOpen,
+    catalogOpen, teleport, virtualMoveRef, setRitualOpen, setEggOpen, setStampOpen, openShamusho,
     setOmikujiOpen, setPreviewShrineId, setOmamoriOpen, setEmaOpen, setEmaViewId, setCatalogOpen,
     handleNodeSelect, handleReachNode, handleNearNodeChange, handleShrineSelect,
     handleRitualFinished, handleEggComplete, handleStamp, openPreview, openOmamori,
@@ -183,10 +183,7 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
       onEggComplete={handleEggComplete}
       onOpenOmikuji={() => setOmikujiOpen(true)}
       onOpenEma={openEmaRack}
-      onOpenGoshuin={() => {
-        setRitualOpen(false);
-        setStampOpen(true);
-      }}
+      onOpenGoshuin={openShamusho}
     />}
 
     {eggOpen && <ShrineSpecialEgg
@@ -198,10 +195,7 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
       onClose={() => setEggOpen(false)}
       onOpenOmikuji={() => setOmikujiOpen(true)}
       onOpenEma={openEmaRack}
-      onOpenShamusho={() => {
-        setEggOpen(false);
-        setStampOpen(true);
-      }}
+      onOpenShamusho={openShamusho}
     />}
 
     {stampOpen && <ShamushoStampRitual

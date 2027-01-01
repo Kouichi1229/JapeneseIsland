@@ -220,46 +220,52 @@ export function BellTower({ night }: { night: boolean }) {
   </group>;
 }
 
-/** 三重和風古塔：層層收分的塔身與黑瓦塔簷，塔頂立相輪。 */
+/** 五重和風古塔：五層塔身與黑瓦塔簷逐層內縮，塔頂立金色相輪。 */
 export function TemplePagoda() {
-  const tiers = [1.02, 1.74, 2.46];
+  const tiers = Array.from({ length: 5 }, (_, index) => ({
+    y: 0.28 + index * 0.5,
+    width: 1.5 - index * 0.22,
+  }));
+  const topY = tiers[tiers.length - 1].y + 0.5;
   return <group>
     <mesh position={[0, 0.14, 0]} castShadow receiveShadow>
       <boxGeometry args={[1.9, 0.28, 1.9]} />
       <meshStandardMaterial color={P.stone} roughness={1} flatShading />
     </mesh>
-    {tiers.map((y, index) => {
-      const width = 1.5 - index * 0.28;
-      return <group key={`pagoda-tier-${y}`}>
-        <mesh position={[0, y + 0.24, 0]} castShadow>
-          <boxGeometry args={[width, 0.5, width]} />
-          <meshStandardMaterial color={P.vermilionDark} roughness={0.8} flatShading />
-        </mesh>
-        <TempleRoof y={y + 0.5} width={width + 0.5} depth={width + 0.5} height={0.24} topScale={0.56} />
-      </group>;
-    })}
+    {tiers.map((tier, index) => <group key={`pagoda-tier-${index}`}>
+      <mesh position={[0, tier.y + 0.16, 0]} castShadow>
+        <boxGeometry args={[tier.width, 0.34, tier.width]} />
+        <meshStandardMaterial color={P.vermilionDark} roughness={0.8} flatShading />
+      </mesh>
+      <TempleRoof y={tier.y + 0.33} width={tier.width + 0.46} depth={tier.width + 0.46} height={0.17} topScale={0.6} />
+    </group>)}
     {/* 相輪：塔頂細長的金屬柱與三顆寶珠 */}
-    <mesh position={[0, 3.36, 0]}>
-      <cylinderGeometry args={[0.04, 0.05, 0.78, 6]} />
+    <mesh position={[0, topY + 0.4, 0]}>
+      <cylinderGeometry args={[0.04, 0.05, 0.8, 6]} />
       <meshStandardMaterial color={P.gold} metalness={0.7} roughness={0.3} />
     </mesh>
-    {[3.48, 3.66, 3.82].map((y, index) => <mesh key={`pagoda-jewel-${y}`} position={[0, y, 0]}>
+    {[0.5, 0.66, 0.8].map((offset, index) => <mesh key={`pagoda-jewel-${offset}`} position={[0, topY + offset, 0]}>
       <sphereGeometry args={[0.1 - index * 0.02, 8, 6]} />
       <meshStandardMaterial color={P.gold} metalness={0.75} roughness={0.25} emissive="#8a5c12" emissiveIntensity={0.3} />
     </mesh>)}
   </group>;
 }
 
-/** 翠綠松樹：三層錐狀樹冠疊在短樹幹上。 */
+/** 翠綠松樹：三層圓潤樹冠疊在短樹幹上（不用錐體，避免看起來像尖刺）。 */
 export function PineTree({ position, scale = 1 }: { position: [number, number, number]; scale?: number }) {
+  const crowns = [
+    { y: 0.78, r: 0.5, color: P.pine },
+    { y: 1.14, r: 0.4, color: P.pineLight },
+    { y: 1.44, r: 0.28, color: P.pine },
+  ];
   return <group position={position} scale={scale}>
     <mesh position={[0, 0.3, 0]} castShadow>
       <cylinderGeometry args={[0.08, 0.11, 0.6, 6]} />
       <meshStandardMaterial color={P.beam} roughness={0.92} flatShading />
     </mesh>
-    {[0, 1, 2].map((tier) => <mesh key={`pine-tier-${tier}`} position={[0, 0.72 + tier * 0.34, 0]} castShadow>
-      <coneGeometry args={[0.52 - tier * 0.13, 0.5, 7]} />
-      <meshStandardMaterial color={tier === 1 ? P.pineLight : P.pine} roughness={0.95} flatShading />
+    {crowns.map((crown, tier) => <mesh key={`pine-crown-${tier}`} position={[0, crown.y, 0]} castShadow>
+      <icosahedronGeometry args={[crown.r, 0]} />
+      <meshStandardMaterial color={crown.color} roughness={0.95} flatShading />
     </mesh>)}
   </group>;
 }

@@ -12,10 +12,11 @@ import { templeLabel } from "@/data/culture/templeIslandCopy";
 import { useI18nOrDefault } from "@/i18n";
 import type { ActiveLocale } from "@/i18n/types";
 import { templeSignMetrics } from "@/features/culture/temple/engine/templeSignLayout";
-import { InstancedEvergreens, InstancedLanterns, InstancedShrubs } from "@/components/islands/shrine-goshuin/scenes/islandStructures";
+import { InstancedLanterns, InstancedShrubs } from "@/components/islands/shrine-goshuin/scenes/islandStructures";
 import type { ForestInstance } from "@/components/islands/shrine-goshuin/scenes/forest";
 import { TEMPLE_MATERIALS as M, TEMPLE_VEGETATION_PALETTE } from "./templeMaterials";
 import { useTempleSignTexture } from "./templeIslandTextures";
+import TemplePineGrove from "./TemplePineGrove";
 
 /** 由道具 id 產生固定旋轉，避免每次 render 樹木跳動。 */
 function rotationFor(id: string): number {
@@ -66,7 +67,6 @@ function TempleSign({ prop, locale }: { prop: TempleProp; locale: ActiveLocale }
 
 export default function TemplePropField() {
   const { locale } = useI18nOrDefault();
-  const trees = useMemo(() => toInstances(TEMPLE_PROPS.filter((prop) => prop.kind === "tree")), []);
   const shrubs = useMemo(() => toInstances(TEMPLE_PROPS.filter((prop) => prop.kind === "shrub")), []);
   const lanterns = useMemo(
     () => TEMPLE_PROPS.filter((prop) => prop.kind === "lantern")
@@ -76,7 +76,7 @@ export default function TemplePropField() {
   const signs = TEMPLE_PROPS.filter((prop) => prop.kind === "sign");
 
   return <group>
-    <InstancedEvergreens trees={trees} palette={TEMPLE_VEGETATION_PALETTE} />
+    <TemplePineGrove />
     <InstancedShrubs shrubs={shrubs} palette={TEMPLE_VEGETATION_PALETTE} />
     <InstancedLanterns positions={lanterns} />
     {signs.map((sign) => <TempleSign key={sign.id} prop={sign} locale={locale} />)}

@@ -133,6 +133,7 @@ export default function TempleIslandPage({ island }: { island: Island }) {
       step={activeStep}
       isLastStep={activeStep.order === TEMPLE_PILGRIMAGE_STEPS.length}
       gesturePlaying={temple.gesturePlaying}
+      advanceable={temple.stepAdvanceable}
       goshuinOwned={temple.goshuinOwned}
       templeName={temple.selectedTemple.nameJa}
       onGesture={temple.performGesture}

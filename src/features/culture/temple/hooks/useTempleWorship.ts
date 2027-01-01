@@ -42,6 +42,8 @@ import { templeGestureFocusMillis } from "../engine/templeGesture";
 import {
   completeTempleStep,
   nextTempleStep,
+  templeStepAdvance,
+  templeStepAdvanceable,
   templeStepState,
 } from "../engine/templeWorshipMode";
 
@@ -76,6 +78,13 @@ export interface TempleWorshipApi {
   gesturePlaying: boolean;
   /** 動作特寫視窗：true 時步驟彈窗暫時收合、鏡頭拉近到角色正面，演出完自動復原。 */
   gestureFocus: boolean;
+  /**
+   * 當前步驟是否可以按「下一步 →」推進。
+   *
+   * 3D 禮儀動作演完的同一幀就會被解除鎖定（`gesturePlaying = false`）並回到 true，
+   * 因此動畫結束後「下一步 →」永遠可以點；只有五步全部完成時才為 false。
+   */
+  stepAdvanceable: boolean;
   /** 點步驟時遞增：3D 場景把角色帶到該地標前。 */
   teleport: { step: TempleStepId; key: number } | null;
   selectTemple: (id: TempleGoshuinId) => void;
@@ -128,12 +137,15 @@ export function useTempleWorship({
   const [teleport, setTeleport] = useState<{ step: TempleStepId; key: number } | null>(null);
   const teleportKey = useRef(0);
   const gestureTimer = useRef<number | null>(null);
+  /** 演出前步驟彈窗是否開著：演完要把彈窗原樣放回來，玩家才能接著按「下一步 →」。 */
+  const stepOpenBeforeGesture = useRef(false);
 
   const completedSteps = stepProgress[selectedTempleId] ?? NO_STEPS;
   const selectedTemple = templeGoshuinItem(selectedTempleId) ?? templeGoshuinItem(DEFAULT_TEMPLE_GOSHUIN_ID)!;
   const goshuinOwned = templeGoshuinOwned(collectedGoshuinIds, selectedTempleId);
   const joyaOwned = templeGoshuinOwned(collectedGoshuinIds, "joya-108-bell");
   const joyaClaimable = joyaSealClaimable(bellState, collectedGoshuinIds);
+  const stepAdvanceable = templeStepAdvanceable(completedSteps);
 
   // 鐘樓一進場就預載真實青銅鐘聲，第一次敲鐘不必等音檔。
   useEffect(() => {
@@ -141,6 +153,25 @@ export function useTempleWorship({
     return () => {
       if (gestureTimer.current !== null) window.clearTimeout(gestureTimer.current);
     };
+  }, []);
+
+  /**
+   * 解除演出鎖定：動作一結束就同步把 `gesturePlaying` 與特寫視窗收回，
+   * 並把步驟彈窗放回原位，讓「下一步 →」在同一幀恢復可點。
+   * 計時器、場景卸載與換步驟都走這一個出口，不會有殘留的禁用狀態。
+   */
+  const finishGesture = useCallback(() => {
+    if (gestureTimer.current !== null) {
+      window.clearTimeout(gestureTimer.current);
+      gestureTimer.current = null;
+    }
+    setGesturePlaying(false);
+    setGestureFocus(false);
+    // 演出前彈窗是開著的才放回來；放回來後立刻清旗標，避免之後重複開窗。
+    if (stepOpenBeforeGesture.current) {
+      stepOpenBeforeGesture.current = false;
+      setStepOpen(true);
+    }
   }, []);
 
   const updateSteps = useCallback((templeId: string, steps: TempleStepId[]) => {
@@ -161,53 +192,71 @@ export function useTempleWorship({
 
   /** 換一座古剎：進度各自獨立，換過去就從山門重新走一次。 */
   const selectTemple = useCallback((id: TempleGoshuinId) => {
+    finishGesture();
     setSelectedTempleId(id);
     setCurrentStep(nextTempleStep(stepProgress[id] ?? NO_STEPS) ?? "sanmon");
     setStepOpen(false);
     setBellOpen(false);
-  }, [stepProgress]);
+  }, [finishGesture, stepProgress]);
 
   const selectStep = useCallback((stepId: TempleStepId) => {
     if (templeStepState(stepId, completedSteps) === "locked") return;
+    // 換步驟時先把上一個動作的鎖定收乾淨，避免演出狀態跨步驟殘留。
+    finishGesture();
     setCurrentStep(stepId);
     travelTo(stepId);
     setBellOpen(false);
     setStepOpen(true);
-  }, [completedSteps, travelTo]);
+  }, [completedSteps, finishGesture, travelTo]);
 
-  const closeStep = useCallback(() => setStepOpen(false), []);
+  const closeStep = useCallback(() => {
+    finishGesture();
+    setStepOpen(false);
+  }, [finishGesture]);
 
   /**
    * 演出 3D 禮儀動作：山門鞠躬、常香爐撥煙、撞鐘、大本堂合掌或領印。
    *
    * 演出期間同步打開特寫視窗（`gestureFocus`）：步驟彈窗暫時收合、3D 場景繼續跑，
-   * 玩家才看得到角色的完整動作；特寫結束後彈窗自動浮回，方便接著點「下一步 →」。
+   * 玩家才看得到角色的完整動作。時間一到就呼叫 `finishGesture()`：同一幀解除
+   * `gesturePlaying` 鎖定、把彈窗放回原位，當前步驟維持可前進，
+   * 「下一步 →」隨時都能點，流程不會卡死。
    */
   const performGesture = useCallback(() => {
     const gestureId = templeStep(currentStep).gesture;
+    stepOpenBeforeGesture.current = stepOpen;
     setGesture((previous) => ({ id: gestureId, token: (previous?.token ?? 0) + 1 }));
     setGesturePlaying(true);
     setGestureFocus(true);
     if (gestureTimer.current !== null) window.clearTimeout(gestureTimer.current);
     gestureTimer.current = window.setTimeout(() => {
-      setGesturePlaying(false);
-      setGestureFocus(false);
+      gestureTimer.current = null;
+      finishGesture();
     }, templeGestureFocusMillis());
-  }, [currentStep]);
+  }, [currentStep, finishGesture, stepOpen]);
+
+  // 保險：任何殘留的演出鎖定（例如切分頁後計時器被凍結）在下一次 render 就會被收回。
+  useEffect(() => {
+    if (!gesturePlaying) return;
+    const failsafe = window.setTimeout(() => finishGesture(), templeGestureFocusMillis() + 400);
+    return () => window.clearTimeout(failsafe);
+  }, [gesturePlaying, finishGesture]);
 
   const nextStep = useCallback(() => {
-    updateSteps(selectedTempleId, completeTempleStep(completedSteps, currentStep));
-    const pending = nextTempleStep(completeTempleStep(completedSteps, currentStep));
+    const advance = templeStepAdvance(completedSteps, currentStep);
+    updateSteps(selectedTempleId, advance.completed);
+    finishGesture();
     setStepOpen(false);
-    if (!pending) return;
-    setCurrentStep(pending);
-    travelTo(pending);
-  }, [completedSteps, currentStep, selectedTempleId, travelTo, updateSteps]);
+    if (!advance.next) return;
+    setCurrentStep(advance.next);
+    travelTo(advance.next);
+  }, [completedSteps, currentStep, finishGesture, selectedTempleId, travelTo, updateSteps]);
 
   const openBell = useCallback(() => {
+    finishGesture();
     setStepOpen(false);
     setBellOpen(true);
-  }, []);
+  }, [finishGesture]);
 
   /** 關掉鐘樓面板：只要敲過一次鐘，第三步就算完成，動線自動往下走。 */
   const closeBell = useCallback(() => {
@@ -318,6 +367,7 @@ export function useTempleWorship({
     gesture,
     gesturePlaying,
     gestureFocus,
+    stepAdvanceable,
     teleport,
     selectTemple,
     selectStep,
@@ -337,7 +387,8 @@ export function useTempleWorship({
     closeSeal,
   }), [
     currentStep, completedSteps, selectedTempleId, selectedTemple, goshuinOwned, sealTempleId,
-    sealJustClaimed, joyaOwned, joyaClaimable, stepOpen, bellOpen, bellState, gesture, gesturePlaying, gestureFocus, teleport,
+    sealJustClaimed, joyaOwned, joyaClaimable, stepOpen, bellOpen, bellState, gesture, gesturePlaying,
+    gestureFocus, stepAdvanceable, teleport,
     selectTemple, selectStep, closeStep, performGesture, nextStep, openBell,
     closeBell, answerBell, advanceBell, finalStrike, handStrike, changeBellMode, claimGoshuin,
     claimJoyaSeal, openSealPreview, closeSeal,

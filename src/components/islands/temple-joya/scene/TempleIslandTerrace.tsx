@@ -67,16 +67,19 @@ export function TempleIslandPlatform() {
 export function TempleStonePath() {
   const { x0, x1, z0, z1 } = TEMPLE_MAIN_PATH;
   const length = x1 - x0;
-  const joints = Array.from({ length: 10 }, (_, index) => x0 + 0.9 + index * (length - 1.8) / 9);
+  const midZ = (z0 + z1) / 2;
+  // 石板接縫：貼在整片石板「上方」的細窄壓條，不與石板共面，因此不會閃爍。
+  const joints = Array.from({ length: 12 }, (_, index) => x0 + 0.8 + index * (length - 1.6) / 11);
   return <group>
-    <mesh position={[(x0 + x1) / 2, 0.015, (z0 + z1) / 2]} material={M.stonePath}>
+    {/* 單一連續石板平面：一片到底，不與石階或任何量體重疊 */}
+    <mesh position={[(x0 + x1) / 2, 0.015, midZ]} material={M.stonePath} receiveShadow>
       <boxGeometry args={[length, 0.03, z1 - z0]} />
     </mesh>
-    {joints.map((x) => <mesh key={`joint-${x.toFixed(2)}`} position={[x, 0.032, (z0 + z1) / 2]} material={M.stonePathAlt}>
-      <boxGeometry args={[0.12, 0.014, z1 - z0]} />
+    {joints.map((x) => <mesh key={`joint-${x.toFixed(2)}`} position={[x, 0.032, midZ]} material={M.stonePathAlt}>
+      <boxGeometry args={[0.08, 0.006, z1 - z0 - 0.1]} />
     </mesh>)}
     {TEMPLE_GARDEN_STRIPS.map(([gz0, gz1]) => <group key={`gravel-${gz0}`}>
-      <mesh position={[(x0 + x1) / 2, 0.011, (gz0 + gz1) / 2]} material={M.gravel}>
+      <mesh position={[(x0 + x1) / 2, 0.011, (gz0 + gz1) / 2]} material={M.gravel} receiveShadow>
         <boxGeometry args={[length - 0.4, 0.022, gz1 - gz0]} />
       </mesh>
       {[0.3, 0.6, 0.9].map((t) => <mesh

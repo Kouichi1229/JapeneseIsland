@@ -15,6 +15,7 @@ export default function TempleStepPanel({
   step,
   isLastStep,
   gesturePlaying,
+  advanceable = true,
   goshuinOwned,
   templeName,
   onGesture,
@@ -25,8 +26,10 @@ export default function TempleStepPanel({
 }: {
   step: TempleStep;
   isLastStep: boolean;
-  /** 3D 動作是否還在演出（按鈕暫時停用）。 */
+  /** 3D 動作是否還在演出（只有動作按鈕暫時停用，「下一步 →」永遠可點）。 */
   gesturePlaying: boolean;
+  /** 當前步驟是否還能往前推進；五步全部完成才會是 false。 */
+  advanceable?: boolean;
   goshuinOwned: boolean;
   /** 目前參拜的古剎名稱（大本堂掛牌與圖鑑切換同步）。 */
   templeName?: string;
@@ -101,10 +104,14 @@ export default function TempleStepPanel({
           >
             {goshuinOwned ? copy.stepSealOwned : copy.stepSealButton}
           </button>
-          : <button type="button" className="shrine-ghost-button" onClick={onNext}>
-            {isLastStep ? copy.stepFinish : copy.stepNext}
+          : <button type="button" className="shrine-ghost-button temple-step-next" onClick={onNext}>
+            {advanceable && !isLastStep ? copy.stepNext : copy.stepFinish}
           </button>}
       </div>
+
+      {gesturePlaying && <p className="temple-step-note is-gesture" role="status">
+        {copy.stepGestureDone} {copy.stepNextHint}
+      </p>}
 
       {stepId === "nokyosho" && <p className="temple-step-note">
         {english ? TEMPLE_GOSHUIN_NOTE.en : TEMPLE_GOSHUIN_NOTE.zh}

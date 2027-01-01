@@ -3,11 +3,12 @@
 /**
  * 世界地圖上的「🏯 古剎・除夜鐘島」縮圖模型（低多邊形）。
  *
- * 島上是一座雙層和風石砌台階的古寺伽藍：西端石階上岸 → 青灰石板參道穿過
- * 朱紅重簷風雷山門（懸掛巨型紅燈籠）→ 上層高台的黑瓦大本堂與三重古塔，
- * 下層庭院右側是弁天山鐘樓（青銅大梵鐘＋撞木）。四周鋪枯山水白砂，
- * 外環翠綠松樹與秋楓樹叢（`#2E5A36` / `#9E3B2B`）與石燈籠，與左側神社島並駕齊驅。
- * 建築零件與植栽在 `templeJoyaParts.tsx`，這裡只負責分層台階、參道與組裝。
+ * 縮圖與島內場景共用同一條淺草寺中軸線：西端石階上岸 → 朱紅雷門（巨型紅燈籠）
+ * → 仲見世通紅白棚架店鋪 → 寶藏門 → 常香爐廣場 → 上層高台的雙層黑瓦大本堂，
+ * 大本堂右前方立弁天山鐘樓（青銅大梵鐘＋撞木）、左後方立朱紅五重塔。
+ * 四周鋪枯山水白砂，外環翠綠松樹（`#2E5A36`）與秋楓樹叢（`#9E3B2B`）與石燈籠。
+ * 建築零件在 `templeJoyaParts.tsx`、中軸線量體在 `templeJoyaAxis.tsx`，
+ * 這裡只負責分層台階、參道與組裝。
  */
 import {
   BellTower,
@@ -19,6 +20,7 @@ import {
   TEMPLE_JOYA_PALETTE as P,
   TemplePagoda,
 } from './templeJoyaParts';
+import { CenserStand, HozomonGate, NakamiseStall } from './templeJoyaAxis';
 
 /** 島面草地高度（與 `ISLAND_SURFACE_Y` 同高）。 */
 const GRASS_Y = 0.56;
@@ -33,20 +35,20 @@ const DECK = { x0: -5.6, x1: 0.8, z0: -4.6, z1: 4.6 } as const;
 /** 上層主殿平台（大本堂與古塔）。 */
 const UPPER = { x0: 1.8, x1: 7.4, z0: -4.3, z1: 4.3 } as const;
 
-/** 島嶼外環的松樹與楓樹：全部種在石板地坪之外，不擋參道與台階。 */
+/** 島嶼外環的圓潤松樹林（另留兩株秋楓點綴），全部種在石板地坪之外，不擋參道與台階。 */
 const TREES: ReadonlyArray<{ x: number; z: number; kind: 'pine' | 'maple'; scale: number }> = [
   { x: -9.6, z: -3.2, kind: 'pine', scale: 1.15 },
-  { x: -10.1, z: 2.9, kind: 'maple', scale: 1.05 },
+  { x: -10.1, z: 2.9, kind: 'pine', scale: 1.05 },
   { x: -6.4, z: -7.4, kind: 'pine', scale: 1.1 },
   { x: -1.6, z: -8.9, kind: 'maple', scale: 1.0 },
   { x: 3.4, z: -8.4, kind: 'pine', scale: 1.2 },
-  { x: 7.6, z: -6.2, kind: 'maple', scale: 1.05 },
+  { x: 7.6, z: -6.2, kind: 'pine', scale: 1.05 },
   { x: 9.6, z: -1.8, kind: 'pine', scale: 1.1 },
-  { x: 9.4, z: 3.4, kind: 'maple', scale: 1.0 },
+  { x: 9.4, z: 3.4, kind: 'pine', scale: 1.0 },
   { x: 5.4, z: 7.4, kind: 'pine', scale: 1.05 },
   { x: 0.2, z: 8.9, kind: 'maple', scale: 0.95 },
   { x: -4.6, z: 7.8, kind: 'pine', scale: 1.1 },
-  { x: -8.6, z: 5.9, kind: 'maple', scale: 0.95 },
+  { x: -8.6, z: 5.9, kind: 'pine', scale: 0.95 },
 ];
 
 /** 石階：由 `bottomY` 往 `topY` 一階一階疊上去（沿 +X 上升）。 */
@@ -188,27 +190,46 @@ export function TempleJoyaLandmark({ night = false }: { night?: boolean }) {
     <DryGarden x={-3.6} z={3.3} width={3.0} depth={1.6} y={DECK_TOP + 0.02} />
     <DryGarden x={-3.6} z={-3.3} width={3.0} depth={1.6} y={DECK_TOP + 0.02} />
 
-    {/* 前方入口：朱紅重簷風雷山門（門下懸掛巨型紅燈籠） */}
-    <group position={[-3.9, DECK_TOP, 0]} rotation={[0, -0.32, 0]}>
+    {/* ① 雷門：朱紅重簷山門，門下緊掛巨型紅燈籠 */}
+    <group position={[-4.9, DECK_TOP, 0]}>
       <SanmonGate night={night} />
     </group>
-    {/* 右側高台：重簷木造弁天山鐘樓（青銅大梵鐘＋撞木） */}
-    <group position={[-0.4, DECK_TOP, 3.1]}>
-      <BellTower night={night} />
+    {/* ② 仲見世通：參道兩側對稱四座紅白棚架店鋪 */}
+    {[[-3.3, -1.9, 0], [-3.3, 1.9, Math.PI], [-1.8, -1.9, 0], [-1.8, 1.9, Math.PI]].map(([x, z, rot]) => (
+      <NakamiseStall
+        key={`nakamise-${x}-${z}`}
+        position={[x, DECK_TOP, z]}
+        rotationY={rot}
+        night={night}
+      />
+    ))}
+    {/* ③ 寶藏門＋④ 常香爐：上層高台入口的二重門與廣場香爐 */}
+    <group position={[2.6, UPPER_TOP, 0]} scale={0.85}>
+      <HozomonGate night={night} />
     </group>
-    {/* 中央後方高台：氣派雙層黑瓦飛簷大本堂（金色屋脊＋暖黃透光木格窗） */}
-    <group position={[5.4, UPPER_TOP, 0.5]}>
+    <group position={[3.75, UPPER_TOP, 0]} scale={0.95}>
+      <CenserStand night={night} />
+    </group>
+    {/* ⑤ 大本堂、右前方鐘樓與左後方五重塔 */}
+    <group position={[5.83, UPPER_TOP, 0.2]} scale={0.82}>
       <MainHall night={night} />
     </group>
-    {/* 左側後方：三重和風古塔 */}
-    <group position={[2.85, UPPER_TOP, -2.9]}>
+    <group position={[3.2, UPPER_TOP, 3.0]} scale={0.8}>
+      <BellTower night={night} />
+    </group>
+    <group position={[6.7, UPPER_TOP, -2.9]} scale={0.78}>
       <TemplePagoda />
     </group>
 
     {/* 參道兩側石燈籠 */}
-    {[[-6.6, -2.6], [-6.6, 2.6], [1.4, -5.4], [1.4, 5.4], [-9.9, -1.9], [-9.9, 1.9]].map(([x, z]) => (
-      <StoneLantern key={`temple-lantern-${x}-${z}`} position={[x, GRASS_Y, z]} night={night} />
-    ))}
+    {[[-4.2, -2.7], [-4.2, 2.7], [-2.6, -2.7], [-2.6, 2.7], [-1.0, -2.7], [-1.0, 2.7], [-6.6, -2.6], [-6.6, 2.6]]
+      .map(([x, z]) => (
+        <StoneLantern
+          key={`temple-lantern-${x}-${z}`}
+          position={[x, x < DECK.x0 ? GRASS_Y : DECK_TOP, z]}
+          night={night}
+        />
+      ))}
 
     {/* 島嶼外環的翠綠松樹與秋楓樹叢 */}
     {TREES.map((tree) => (tree.kind === 'pine'

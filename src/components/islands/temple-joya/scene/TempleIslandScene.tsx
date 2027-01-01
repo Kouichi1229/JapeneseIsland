@@ -3,15 +3,20 @@
 /**
  * 「🏯 古剎・除夜鐘島」的 3D 場景組裝。
  *
- * 內容物：圓角島台、石板參道、五大地標（風雷山門／常香爐／弁天山鐘樓／
- * 大本堂／納經所＋僧侶）、植物石燈籠與五步參拜感應圈。
- * 尺寸與碰撞一律讀 `data/culture/templeIsland` 與 `features/culture/temple/engine`。
+ * 一條淺草寺式的中軸線由入口筆直往深處：雷門 → 仲見世通（紅白棚架店鋪＋石燈籠）
+ * → 寶藏門 → 常香爐廣場 → 大本堂（雙層黑瓦飛簷）＋納經所；
+ * 大本堂右前方立弁天山鐘樓，左後方立朱紅五重塔，四周是圓潤松樹林。
+ * 尺寸與碰撞一律讀 `data/culture/templeIsland`／`templeSensojiPlan` 與
+ * `features/culture/temple/engine`，元件內不硬寫座標。
  */
 import type { TempleStepId } from "@/data/culture/templePilgrimage";
 import TempleBellTower, { useTempleBellRig } from "./TempleBellTower";
 import TempleCenser from "./TempleCenser";
 import TempleHondo from "./TempleHondo";
+import TempleHozomon from "./TempleHozomon";
+import TempleNakamise from "./TempleNakamise";
 import TempleNokyosho from "./TempleNokyosho";
+import TemplePagoda from "./TemplePagoda";
 import TemplePropField from "./TemplePropField";
 import TempleSanmon from "./TempleSanmon";
 import TempleStepMarkers from "./TempleStepMarkers";
@@ -37,10 +42,13 @@ export default function TempleIslandScene({
   return <group name="temple-island">
     <TempleIslandPlatform />
     <TempleStonePath />
+    <TempleNakamise />
     <TempleSanmon />
+    <TempleHozomon />
     <TempleCenser />
     <TempleBellTower rig={rig} strikeToken={strikeToken} />
     <TempleHondo templeName={templeName} />
+    <TemplePagoda />
     <TempleNokyosho />
     <TemplePropField />
     {onSelectStep && <TempleStepMarkers completedSteps={completedSteps} onSelectStep={onSelectStep} />}

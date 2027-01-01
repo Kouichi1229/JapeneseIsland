@@ -17,8 +17,8 @@ import { WORLD_FLOAT_LABEL_CLASS } from "@/components/world/WorldFloatLabel";
 import { TEMPLE_MATERIALS as M } from "./templeMaterials";
 
 const C = TEMPLE_CENSER;
-/** 香煙起點：略高於爐蓋，煙才不會從鼎身內部冒出來。 */
-const SMOKE_BASE_Y = 1.62;
+/** 香煙起點：由爐蓋與寶珠鈕的高度推算，煙一定從爐口上方冒出、不會從鼎身內部穿出。 */
+const SMOKE_BASE_Y = C.baseHeight + 0.1 + C.potHeight + 0.1 + C.lidHeight + 0.2;
 
 function CenserSmoke() {
   const group = useRef<THREE.Group>(null);
@@ -89,7 +89,7 @@ export default function TempleCenser() {
       <sphereGeometry args={[0.09, 8, 6]} />
     </mesh>
     <CenserSmoke />
-    <Html position={[0, 2.5, 0]} center distanceFactor={18} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
+    <Html position={[0, SMOKE_BASE_Y + 0.9, 0]} center distanceFactor={18} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
       <span className={`shrine-landmark-label ${WORLD_FLOAT_LABEL_CLASS} is-temple`}>
         {templeLabel(locale, "censer")}
       </span>

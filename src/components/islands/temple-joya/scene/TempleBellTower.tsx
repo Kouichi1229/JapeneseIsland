@@ -43,21 +43,24 @@ export function useTempleBellRig(): TempleBellRig {
 }
 
 function BellTowerRoof() {
+  // 出簷由高台尺寸推算：只比高台多出 `eaveOverhangX/Z`，不會伸進隔壁大本堂的飛簷。
+  const width = B.platform.x1 - B.platform.x0 + B.eaveOverhangX * 2;
+  const depth = B.platform.z1 - B.platform.z0 + B.eaveOverhangZ * 2;
   return <group position={[0, B.roofY, 0]}>
     <mesh material={M.tile} castShadow>
-      <boxGeometry args={[6.2, 0.18, 4.4]} />
+      <boxGeometry args={[width, 0.18, depth]} />
     </mesh>
     <mesh position={[0, 0.15, 0]} material={M.tile}>
-      <boxGeometry args={[5.2, 0.16, 3.6]} />
+      <boxGeometry args={[width * 0.84, 0.16, depth * 0.82]} />
     </mesh>
     <mesh position={[0, 0.29, 0]} material={M.tile}>
-      <boxGeometry args={[4.2, 0.15, 2.8]} />
+      <boxGeometry args={[width * 0.68, 0.15, depth * 0.64]} />
     </mesh>
     <mesh position={[0, 0.4, 0]} material={M.tileRidge}>
-      <boxGeometry args={[4.4, 0.2, 0.44]} />
+      <boxGeometry args={[width * 0.7, 0.2, 0.44]} />
     </mesh>
     <mesh position={[0, 0.34, 0]} material={M.beam}>
-      <boxGeometry args={[4.6, 0.16, 0.22]} />
+      <boxGeometry args={[width * 0.74, 0.16, 0.22]} />
     </mesh>
   </group>;
 }

@@ -11,6 +11,7 @@ import { CULTURE_UPDATED_EVENT } from "../adapters/saveCodeAdapter";
 import { completeCraftWithStore } from "../crafts/craftCompletion";
 import { createPassportAdapter } from "../adapters/passportAdapter";
 import { isShrineRitualCompleted } from "../shrineRitualGate";
+import { applyGoshuinMirror } from "../shrine/shamushoGoshuin";
 import { createDefaultCultureProgress, loadCultureProgress, saveCultureProgress, getBrowserStorage } from "../persistence/cultureStorage";
 import type { CultureProgress, CultureProgressActions, CultureProgressView, GoshuinRecord, PrefectureId } from "../types";
 
@@ -98,12 +99,19 @@ export function useCultureProgress(options: UseCultureProgressOptions = {}): Cul
     },
   }), [grantCosmetic]);
 
+  /**
+   * 御朱印寫入的唯一出口。
+   *
+   * 護照（`jli-progress`）與文化進度鏡像（`jli-culture-progress`）必須同步：
+   * 舊版只在護照沒有紀錄時才寫鏡像，一旦兩份資料不同步（換裝置、匯入存檔碼、
+   * 只有護照寫成功），圖鑑 `X / 8` 與第 5 步「社務所」就永遠算不進去。
+   * 現在即使護照已有紀錄，也會用既有的收藏日期把鏡像補回來（冪等、不重複）。
+   */
   const writeGoshuin = useCallback(async (
     id: string,
     title: string,
     source: "culture-island" | "geography-master" | "temple-island",
   ): Promise<{ ok: boolean; reason?: string }> => {
-    if (passport.hasGoshuin(id)) return { ok: true, reason: "already-collected" };
     const at = now();
     let eraLabel: string;
     try {
@@ -111,29 +119,26 @@ export function useCultureProgress(options: UseCultureProgressOptions = {}): Cul
     } catch {
       return { ok: false, reason: "before-reiwa" };
     }
-    const result = await passport.addGoshuin({
-      id,
-      title,
-      collectedAtISO: at.toISOString(),
-      source,
-    });
-    if (!result.ok) return { ok: false, reason: result.reason };
+
+    const existing = passport.getGoshuinRecords().find((entry) => entry.shrineId === id);
+    if (!existing) {
+      const result = await passport.addGoshuin({
+        id,
+        title,
+        collectedAtISO: at.toISOString(),
+        source,
+      });
+      if (!result.ok) return { ok: false, reason: result.reason };
+    }
 
     const record: GoshuinRecord = {
       shrineId: id,
-      collectedAtISO: at.toISOString(),
-      eraLabel,
+      collectedAtISO: existing?.collectedAtISO ?? at.toISOString(),
+      eraLabel: existing?.eraLabel ?? eraLabel,
       designVersion: 1,
     };
-    save((value) => ({
-      ...value,
-      collectedGoshuin: value.collectedGoshuin.some((entry) => entry.shrineId === id)
-        ? value.collectedGoshuin
-        : [...value.collectedGoshuin, record],
-      visitedShrineIds: source === "culture-island" ? appendUnique(value.visitedShrineIds, id) : value.visitedShrineIds,
-      geographyMasterGoshuinUnlocked: source === "geography-master" ? true : value.geographyMasterGoshuinUnlocked,
-    }));
-    return { ok: true };
+    save((value) => applyGoshuinMirror(value, record, source));
+    return existing ? { ok: true, reason: "already-collected" } : { ok: true };
   }, [now, passport, save]);
 
   const markPrefectureExplored = useCallback((id: PrefectureId) => {
