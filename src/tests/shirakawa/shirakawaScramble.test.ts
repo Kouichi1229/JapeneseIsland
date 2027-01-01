@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { SHIRAKAWA_CHIEF_LESSON } from '@/data/shirakawa/kasetsu';
 import { SHIRAKAWA_CHIEF_SCRAMBLES, shirakawaScramble, shirakawaScrambleAnswerJa } from '@/data/shirakawa/kasetsu/scramble';
+import { SHIRAKAWA_VIEW_COPY } from '@/data/shirakawa/uiView';
 import {
   clearScramble,
   createScrambleState,
+  insertScrambleTile,
   pickScrambleTile,
   returnScrambleTile,
   scrambleAnswerJa,
@@ -15,6 +19,10 @@ import {
   shuffleScrambleTileIds,
   submitScramble,
 } from '@/features/shirakawa/engine/shirakawaScramble';
+
+const ROOT = join(__dirname, '../../..');
+const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
+const clampSource = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 const HAN = /[\u3400-\u9fff]/;
 const KANA = /[\u3040-\u30ff]/;
@@ -142,5 +150,55 @@ describe('語序重組狀態機', () => {
     assert.deepEqual(cleared.answer, []);
     assert.equal(cleared.pool.length, SOLVED_ORDER.tiles.length);
     assert.equal(cleared.outcome, 'idle');
+  });
+});
+
+describe('手機版拼字卡：Pointer 拖曳與「＋」中間插入槽', () => {
+  const BOARD = read('src/components/islands/shirakawa/ShirakawaScrambleBoard.tsx');
+  const BOARD_CODE = clampSource(BOARD);
+  const KASETSU_CSS = read('src/styles/shirakawaKasetsu.css');
+  const solution = SOLVED_ORDER.tiles.map((_, index) => shirakawaScrambleTileId(SOLVED_ORDER.questionId, index));
+
+  it('移除原生 HTML5 drag & drop，改用 Pointer 事件與 touch-action: none', () => {
+    assert.equal(BOARD_CODE.includes('draggable'), false, '不得再掛原生 draggable 屬性');
+    assert.equal(/onDragStart|onDragOver|onDrop=/.test(BOARD_CODE), false, '不得再綁 HTML5 拖放事件');
+    assert.match(BOARD, /onPointerDown=\{startDrag\(tileId, 'pool', -1\)\}/);
+    assert.match(BOARD, /onPointerMove=\{moveDrag\}/);
+    assert.match(BOARD, /onPointerUp=\{endDrag\}/);
+    assert.match(BOARD, /onPointerCancel=\{endDrag\}/);
+    assert.match(KASETSU_CSS, /\.shirakawa-scramble-tile \{\n  touch-action: none;/);
+    assert.match(KASETSU_CSS, /\.shirakawa-scramble-slot \{[\s\S]{0,400}?touch-action: none;/);
+  });
+
+  it('選中積木後點作答區的「＋」插入點，直接插進句子中間', () => {
+    let state = createScrambleState(SOLVED_ORDER, seededRng(SEED));
+    // 手機流程：先點兩塊積木（依序排到句尾），最後點的那塊是選中態。
+    state = pickScrambleTile(state, solution[0]);
+    state = pickScrambleTile(state, solution[1]);
+    assert.deepEqual(state.answer, [solution[0], solution[1]]);
+    // 再點「solution[0] 與 solution[1] 之間」的插入點（index 1）放入第三塊。
+    state = insertScrambleTile(state, solution[2], 1);
+    assert.deepEqual(state.answer, [solution[0], solution[2], solution[1]]);
+    assert.equal(state.pool.includes(solution[2]), false);
+  });
+
+  it('作答區的「＋」插入點夾在每兩塊積木之間，並帶無障礙名稱', () => {
+    assert.match(BOARD, /data-scramble-slot=\{index\}/);
+    assert.match(BOARD, /const insertSelected = \(index: number\) => \{/);
+    assert.match(BOARD, /insertScrambleTile\(current, selectedTile, index\)/);
+    assert.match(BOARD, /aria-label=\{viewCopy\.scrambleInsertSlot\}/);
+    assert.match(BOARD, /selectedTile && index > 0 && insertSlot\(index\)/);
+    assert.match(BOARD, /shirakawa-scramble-tile[^`]*is-selected/);
+    assert.match(KASETSU_CSS, /\.shirakawa-scramble-tile\.is-selected \{/);
+    assert.match(KASETSU_CSS, /\.shirakawa-scramble-slot \{/);
+  });
+
+  it('插入點與選中態文案中英成對，英文版零中文殘留', () => {
+    for (const key of ['scrambleInsertHint', 'scrambleInsertSlot'] as const) {
+      assert.ok(SHIRAKAWA_VIEW_COPY.zh[key].length > 0, `繁中缺少 ${key}`);
+      assert.ok(SHIRAKAWA_VIEW_COPY.en[key].length > 0, `英文缺少 ${key}`);
+      assert.equal(hasChinese(SHIRAKAWA_VIEW_COPY.en[key]), false, `英文版 ${key} 有中文殘留`);
+    }
+    assert.match(BOARD, /viewCopy\.scrambleInsertHint/);
   });
 });

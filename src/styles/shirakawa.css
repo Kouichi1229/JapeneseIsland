@@ -213,6 +213,17 @@
   filter: brightness(1.06);
 }
 
+.shirakawa-interior-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* 桌面版說明直接攤開，不需要「? 提示」；手機版才會出現這顆收合按鈕。 */
+.shirakawa-interior-hint-toggle {
+  display: none;
+}
+
 .shirakawa-interior-card p {
   margin: 0.4rem 0 0;
   font-size: 0.8rem;
@@ -1000,6 +1011,77 @@
     font-size: 0.68rem;
     white-space: nowrap;
   }
+
+  /* 和田家室內說明卡：整段長篇說明收成單行迷你膠囊（高度 ≤40px），
+     女將、圍爐裏與門口出口光圈在手機橫屏 100% 露出、一指即點。
+     詳細說明改由右上角「? 提示」展開，需要時才佔畫面。 */
+  .shirakawa-interior-card {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: calc(100vw - 1rem);
+    max-height: 40px;
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .shirakawa-interior-head {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 0.35rem;
+  }
+
+  .shirakawa-interior-card .shirakawa-eyebrow {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .shirakawa-interior-hint-toggle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.18rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 207, 138, 0.65);
+    background: rgba(255, 207, 138, 0.16);
+    color: #ffdcab;
+    font-size: 0.62rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .shirakawa-interior-card .shirakawa-interior-hints {
+    display: none;
+  }
+
+  /* 展開態：膠囊長回和紙小卡，詳細說明一次看清（仍留出 3D 視野）。 */
+  .shirakawa-interior-card.is-expanded {
+    display: grid;
+    gap: 0.15rem;
+    max-height: 46dvh;
+    padding: 0.4rem 0.6rem;
+    border-radius: 0.85rem;
+    overflow-y: auto;
+  }
+
+  .shirakawa-interior-card.is-expanded .shirakawa-interior-hints {
+    display: block;
+  }
+
+  .shirakawa-interior-card.is-expanded p {
+    margin: 0.25rem 0 0;
+    font-size: 0.7rem;
+    line-height: 1.5;
+  }
 }
 
 /* 手機橫屏（高度 540px 以下）再壓一階：單行迷你條，按鈕文字仍是深棕 on 亮金。 */
@@ -1017,6 +1099,12 @@
 
   .shirakawa-zone-card .shirakawa-zone-heading h2 {
     font-size: 0.72rem;
+  }
+
+  /* 橫屏矮視口再壓一階：室內說明膠囊固定 34px，出口光圈再往上讓出位置。 */
+  .shirakawa-interior-card {
+    max-height: 34px;
+    padding: 0.14rem 0.45rem;
   }
 }
 

@@ -326,7 +326,7 @@ export default function ShirakawaIslandPage() {
     </section>
 
     <ShirakawaHud
-      copy={copy} english={english} zoneId={zoneId} interior={interior}
+      copy={copy} viewCopy={viewCopy} english={english} zoneId={zoneId} interior={interior}
       illuminated={isIlluminated}
       illuminationLocked={!isIlluminated && journey.stampCount < SHIRAKAWA_STAMP_TOTAL && !journey.freeReview}
       stampCount={journey.stampCount} stampTotal={SHIRAKAWA_STAMP_TOTAL}

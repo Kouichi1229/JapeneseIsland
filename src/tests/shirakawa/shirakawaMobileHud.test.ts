@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { SHIRAKAWA_COPY } from '@/data/shirakawa/ui';
 import { SHIRAKAWA_ZONES } from '@/data/shirakawa/zones';
+import { SHIRAKAWA_VIEW_COPY } from '@/data/shirakawa/uiView';
 
 const ROOT = join(__dirname, '../../..');
 const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
@@ -78,5 +79,44 @@ describe('白川鄉手機版底部導覽面板緊湊化', () => {
     }
     // 分區 2 另外兩行提示也是同一組 .shirakawa-hint，手機版一起收掉。
     assert.match(HUD, /zoneId === 'wada_village' && pendingInterior/);
+  });
+});
+
+describe('和田家室內說明卡：手機收合成單行迷你膠囊', () => {
+  const HAN = /[\u3400-\u9fff]/;
+  const KANA = /[\u3040-\u30ff]/;
+  const hasChinese = (value: string) => HAN.test(value) && !KANA.test(value);
+
+  it('手機與矮視口把室內長篇說明壓成 ≤40px 的單行膠囊，露出女將與出口光圈', () => {
+    assert.match(COMPACT, /\.shirakawa-interior-card \{\n {4}display: flex;[\s\S]{0,200}?max-height: 40px;/);
+    assert.match(COMPACT, /\.shirakawa-interior-card \{[\s\S]{0,400}?border-radius: 999px;/);
+    assert.match(COMPACT, /\.shirakawa-interior-card \{[\s\S]{0,500}?overflow: hidden;/);
+    // 長篇說明在手機上整組收掉，不佔 3D 視野。
+    assert.match(COMPACT, /\.shirakawa-interior-card \.shirakawa-interior-hints \{\n {4}display: none;\n {2}\}/);
+    assert.match(COMPACT, /\.shirakawa-interior-card \.shirakawa-eyebrow \{[\s\S]{0,220}?text-overflow: ellipsis;/);
+    // 橫屏矮視口再壓一階。
+    assert.match(SHORT, /\.shirakawa-interior-card \{\n {4}max-height: 34px;/);
+  });
+
+  it('長篇說明改由右上角提示按鈕展開，桌面版仍直接攤開', () => {
+    assert.match(HUD, /className="shirakawa-interior-hint-toggle"/);
+    assert.match(HUD, /aria-expanded=\{interiorHintsOpen\}/);
+    assert.match(HUD, /viewCopy\.interiorHintToggle/);
+    assert.match(HUD, /shirakawa-interior-hints/);
+    // 桌面版（media query 外）這顆按鈕不存在，說明直接顯示。
+    assert.match(CSS, /\.shirakawa-interior-hint-toggle \{\n {2}display: none;\n\}/);
+    assert.match(COMPACT, /\.shirakawa-interior-hint-toggle \{\n {4}display: inline-flex;/);
+    // 展開態才把說明放回來，且高度仍鎖在視口內。
+    assert.match(COMPACT, /\.shirakawa-interior-card\.is-expanded \{[\s\S]{0,220}?max-height: 46dvh;/);
+    assert.match(COMPACT, /\.shirakawa-interior-card\.is-expanded \.shirakawa-interior-hints \{\n {4}display: block;/);
+    assert.match(HUD, /interiorHintsOpen \? ' is-expanded' : ''/);
+  });
+
+  it('提示按鈕文案中英成對，英文版零中文殘留', () => {
+    assert.equal(SHIRAKAWA_VIEW_COPY.zh.interiorHintToggle, '提示');
+    assert.equal(SHIRAKAWA_VIEW_COPY.en.interiorHintToggle, 'Hints');
+    assert.equal(hasChinese(SHIRAKAWA_VIEW_COPY.en.interiorHintToggle), false);
+    // HUD 不得留中文常值（文案一律走語系表）。
+    assert.equal(hasChinese(HUD.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')), false);
   });
 });

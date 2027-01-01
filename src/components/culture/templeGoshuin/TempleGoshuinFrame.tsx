@@ -116,8 +116,10 @@ export function GoshuinPaper({ gold = false }: { gold?: boolean }) {
 /**
  * 直書毛筆字：一個字一個 `tspan`，由 `startY` 起等距往下排。
  *
- * `brush` 打開時套上墨色極細描邊與 `feTurbulence` 墨韻濾鏡，
- * 讓大字看起來像毛筆飽滿的墨汁落在和紙上（不是單薄的黑字）。
+ * `brush` 打開時只加墨色極細描邊（`paintOrder="stroke fill"`），讓大字看起來像
+ * 毛筆飽滿的墨汁落在和紙上。文字一律純向量渲染：早期套在 `<text>` 上的
+ * `feTurbulence`／`feDisplacementMap` 會把筆畫邊緣位移出鋸齒破洞（「百八煩悩」
+ * 的筆畫因此殘缺），已整組移除，改由字型與字重撐出書法質感。
  */
 export function GoshuinVerticalText({
   chars,
@@ -138,31 +140,21 @@ export function GoshuinVerticalText({
   brush?: boolean;
   fontWeight?: number;
 }) {
-  const brushId = sanitizeId(useId());
-  return <>
-    {brush && <defs>
-      <filter id={`${brushId}-brush`} x="-25%" y="-25%" width="150%" height="150%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="ink" />
-        <feDisplacementMap in="SourceGraphic" in2="ink" scale="1.15" xChannelSelector="R" yChannelSelector="G" />
-      </filter>
-    </defs>}
-    <text
-      x={x}
-      y={startY}
-      textAnchor="middle"
-      fill={fill}
-      fontSize={size}
-      fontWeight={fontWeight}
-      fontFamily={TEMPLE_GOSHUIN_SERIF}
-      stroke={brush ? TEMPLE_GOSHUIN_COLORS.ink : undefined}
-      strokeWidth={brush ? TEMPLE_GOSHUIN_BRUSH.strokeWidth : undefined}
-      paintOrder="stroke fill"
-      filter={brush ? `url(#${brushId}-brush)` : undefined}
-      style={{ letterSpacing: brush ? "0.02em" : undefined }}
-    >
-      {chars.map((char, index) => <tspan key={`${char}-${index}`} x={x} y={startY + gap * index}>{char}</tspan>)}
-    </text>
-  </>;
+  return <text
+    x={x}
+    y={startY}
+    textAnchor="middle"
+    fill={fill}
+    fontSize={size}
+    fontWeight={fontWeight}
+    fontFamily={TEMPLE_GOSHUIN_SERIF}
+    stroke={brush ? TEMPLE_GOSHUIN_COLORS.ink : undefined}
+    strokeWidth={brush ? TEMPLE_GOSHUIN_BRUSH.strokeWidth : undefined}
+    paintOrder="stroke fill"
+    style={{ letterSpacing: brush ? "0.02em" : undefined }}
+  >
+    {chars.map((char, index) => <tspan key={`${char}-${index}`} x={x} y={startY + gap * index}>{char}</tspan>)}
+  </text>;
 }
 
 /** 左上朱紅山號長方印（朱紅印泥蓋在和紙上的效果）。 */
@@ -274,7 +266,12 @@ export function GoshuinWatermark({ children }: { children: ReactNode }) {
   >{children}</g>;
 }
 
-/** 每張御朱印的共用外殼：viewBox、aria 標題與和紙底紙。 */
+/**
+ * 每張御朱印的共用外殼：viewBox、無障礙名稱與和紙底紙。
+ *
+ * 無障礙名稱只走 `<svg>` 的 `role="img"` ＋ `aria-label`，**不得**再放 SVG 內部的
+ * `<title>`：瀏覽器會把它畫成滑鼠移過就跳出的原生小灰框，正好蓋住中央毛筆大字。
+ */
 export function TempleGoshuinFrame({
   title,
   className = "",
@@ -295,7 +292,6 @@ export function TempleGoshuinFrame({
     aria-label={title}
     xmlns="http://www.w3.org/2000/svg"
   >
-    <title>{title}</title>
     <GoshuinPaper gold={gold} />
     {children}
   </svg>;
