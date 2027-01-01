@@ -154,47 +154,6 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
           collected={Boolean(selectedRecord)}
           onSelect={handleNodeSelect}
         />
-
-        <section className="shrine-selected-panel" aria-label="目前選擇的神社">
-          <p className="eyebrow">NOW SELECTED</p>
-          <h2 lang="ja" className="font-jp">{selectedShrine.nameJa}</h2>
-          <p className="shrine-selected-reading"><span lang="ja" className="font-jp">{selectedShrine.reading}</span>・{selectedShrine.locationZh}</p>
-          <div className="shrine-card-tags">
-            {selectedShrine.blessings.map((blessing) => <span key={blessing}>{blessing}</span>)}
-          </div>
-          <p className="shrine-selected-trivia">{selectedShrine.triviaZh}</p>
-          <p className="shrine-selected-etiquette"><GameIcon name="torii" size={12} /> {selectedShrine.etiquetteNoteZh}</p>
-          <p className="shrine-selected-landmarks">
-            <GameIcon name="sparkle" size={12} /> 造景：{selectedShrine.scene.landmarks.length} 組・{selectedShrine.scene.specialEgg.nameZh}
-          </p>
-          {selectedRecord
-            ? <p className="shrine-selected-collected inline-flex items-center gap-1"><GameIcon name="check" size={12} />已收藏（{selectedRecord.eraLabel}）</p>
-            : ritualDone && eggCompleted
-              ? <p className="shrine-selected-collected is-ready inline-flex items-center gap-1"><GameIcon name="pencil" size={12} />參拜與彩蛋完成，社務所可蓋章頒發</p>
-              : ritualDone
-                ? <p className="shrine-selected-collected is-ready inline-flex items-center gap-1"><GameIcon name="sparkle" size={12} />參拜完成，還差境內彩蛋</p>
-                : <p className="shrine-selected-collected is-empty">尚未參拜，社務所不會頒發御朱印</p>}
-          <div className="shrine-selected-actions">
-            <button type="button" className="shrine-ghost-button" onClick={() => handleNodeSelect("torii")}>
-              <GameIcon name="torii" size={13} /> 前往鳥居參拜
-            </button>
-            <button type="button" className="shrine-ghost-button" onClick={() => handleNodeSelect("egg")}>
-              <GameIcon name="sparkle" size={13} /> 境內彩蛋
-            </button>
-            <button type="button" className="shrine-ghost-button" onClick={() => handleNodeSelect("shamusho")}>
-              <GameIcon name="pencil" size={13} /> 社務所蓋章
-            </button>
-            <button type="button" className="shrine-ghost-button" onClick={() => openPreview(selectedShrine.id)}>
-              <GameIcon name="eye" size={13} /> 查看御朱印
-            </button>
-            <button type="button" className="shrine-ghost-button" onClick={openOmamori}>
-              <GameIcon name="medal" size={13} /> 御守授與處
-            </button>
-            <button type="button" className="shrine-ghost-button" onClick={openEmaRack}>
-              <GameIcon name="sprout" size={13} /> 繪馬掛所
-            </button>
-          </div>
-        </section>
       </div>
     </div>
 

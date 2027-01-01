@@ -27,7 +27,7 @@ import { IslandPathwork } from '../spotDistricts';
 import SpotLandmarkMesh from '../SpotLandmarkMesh';
 import { EmojiIcon, GameIcon } from '../../ui/GameIcons';
 import { WORLD_FLOAT_LABEL_CLASS } from '../WorldFloatLabel';
-import { BEPPU_SEASONAL_AVOID, type WorldTheme, islandById, islandCenter, bridgePoint } from './worldConfig';
+import { BEPPU_SEASONAL_AVOID, type WorldTheme, bridgeEndpoints, bridgePoint } from './worldConfig';
 import { Fireflies } from './WorldEnvironment';
 import { Bunny, DailyBottle, MasteryCrown, NPC_LINES, SecretCloudHalo, TownNpc } from './WorldActors';
 import { FallingLeaves, GlowOrb, Lantern, SeasonalLandscaping, SeasonalParticles, Torii } from './worldDecor';
@@ -38,11 +38,8 @@ import { FukuiSpotProp } from './landmarks/fukui';
 import { KyotoSlopePortal, Landmark, SouvenirShopBooth, ThemedSpotMarker } from './WorldLandmarks';
 
 export function IslandBridge({ from, to }: { from: string; to: string }) {
-  const baseA = useMemo(() => islandCenter(from), [from]);
-  const baseB = useMemo(() => islandCenter(to), [to]);
-  const direction = useMemo(() => baseB.clone().sub(baseA).setY(0).normalize(), [baseA, baseB]);
-  const a = useMemo(() => baseA.clone().addScaledVector(direction, (islandById.get(from)?.radius ?? 3.5) * 0.86), [baseA, direction, from]);
-  const b = useMemo(() => baseB.clone().addScaledVector(direction, -(islandById.get(to)?.radius ?? 3.5) * 0.86), [baseB, direction, to]);
+  // 兩端登岸點由 `bridgeEndpoints` 統一換算：神社島 ↔ 古剎島走岸緣座標。
+  const { a, b } = useMemo(() => bridgeEndpoints(from, to), [from, to]);
   const length = a.distanceTo(b);
   const yaw = Math.atan2(b.x - a.x, b.z - a.z);
   const vermilion = from === 'adjective-island' && to === 'reason-island';

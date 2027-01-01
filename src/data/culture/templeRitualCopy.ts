@@ -25,6 +25,8 @@ export interface TempleRitualCopy {
   stepPhraseLabel: string;
   stepGestureButton: string;
   stepGestureDone: string;
+  /** 特寫演出期間畫面角落的小提示（彈窗收合時只留這一行）。 */
+  gestureFocusHint: string;
   stepNext: string;
   stepFinish: string;
   stepClose: string;
@@ -76,6 +78,7 @@ export const TEMPLE_RITUAL_COPY: Record<ActiveLocale, TempleRitualCopy> = {
     stepPhraseLabel: '日文祈福語',
     stepGestureButton: '演出 3D 禮儀動作',
     stepGestureDone: '動作演出中…',
+    gestureFocusHint: '正在演出禮儀動作…',
     stepNext: '下一步 →',
     stepFinish: '完成五步參拜',
     stepClose: '關閉',
@@ -123,6 +126,7 @@ export const TEMPLE_RITUAL_COPY: Record<ActiveLocale, TempleRitualCopy> = {
     stepPhraseLabel: 'Japanese blessings',
     stepGestureButton: 'Play the 3D gesture',
     stepGestureDone: 'Gesture playing…',
+    gestureFocusHint: 'Playing the etiquette gesture…',
     stepNext: 'Next step →',
     stepFinish: 'Finish the five steps',
     stepClose: 'Close',

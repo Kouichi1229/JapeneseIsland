@@ -155,6 +155,18 @@ export function templeGestureMillis(gestureId: TempleGestureId): number {
   return Math.round(TEMPLE_GESTURES[gestureId].seconds * 1000);
 }
 
+/**
+ * 動作特寫視窗（秒）：點「演出 3D 禮儀動作」後，步驟彈窗先收合、
+ * 鏡頭拉近到角色正面斜角，讓玩家完整看見整段動作；時間到彈窗自動浮回。
+ * 取 2.8 秒是為了蓋住最長的撥煙／合掌動作（2.6 秒）再加上收手回正。
+ */
+export const TEMPLE_GESTURE_FOCUS_SECONDS = 2.8;
+
+/** 特寫視窗長度（毫秒）：頁面依這個值排定彈窗復原時間。 */
+export function templeGestureFocusMillis(): number {
+  return Math.round(TEMPLE_GESTURE_FOCUS_SECONDS * 1000);
+}
+
 /** 這一串字串是不是合法的禮儀動作 ID（外部資料進來時先驗）。 */
 export function isTempleGestureId(value: string): value is TempleGestureId {
   return Object.prototype.hasOwnProperty.call(TEMPLE_GESTURES, value);

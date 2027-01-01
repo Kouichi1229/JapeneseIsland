@@ -65,8 +65,14 @@ export default function TempleIslandPage({ island }: { island: Island }) {
         virtualMoveRef={virtualMoveRef}
         strikeToken={temple.bellState.strikeToken}
         gesture={temple.gesture}
+        gestureFocus={temple.gestureFocus}
         templeName={temple.selectedTemple.nameJa}
       />
+
+      {/* 禮儀動作特寫：步驟彈窗暫時收合，畫面角落只留這行小提示。 */}
+      {temple.gestureFocus && <p className="temple-gesture-hint" role="status">
+        <span aria-hidden="true">🙇</span> {ritual.gestureFocusHint}
+      </p>}
 
       <div className="shrine-mobile-hud" aria-label={ritual.panelTitle}>
         <div className="shrine-hud-stack">
@@ -98,7 +104,7 @@ export default function TempleIslandPage({ island }: { island: Island }) {
         </div>
       </div>
 
-      {mobile && !modalOpen && <VirtualJoystick
+      {mobile && !modalOpen && !temple.gestureFocus && <VirtualJoystick
         className="shrine-joystick"
         label={copy.sceneHint}
         onChange={(vector) => { virtualMoveRef.current = vector; }}
@@ -123,7 +129,7 @@ export default function TempleIslandPage({ island }: { island: Island }) {
       onPreview={temple.openSealPreview}
     />
 
-    {temple.stepOpen && <TempleStepPanel
+    {temple.stepOpen && !temple.gestureFocus && <TempleStepPanel
       step={activeStep}
       isLastStep={activeStep.order === TEMPLE_PILGRIMAGE_STEPS.length}
       gesturePlaying={temple.gesturePlaying}

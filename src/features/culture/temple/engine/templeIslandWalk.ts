@@ -7,6 +7,7 @@
  * 2. 範圍：整座圓角島台（外緣留 `TEMPLE_WALK_MARGIN` 淨距）就是可行走區域，
  *    玩家不會踩到海面上；西端 `TEMPLE_ISLAND_ARRIVAL` 是登島落點。
  * 3. 障礙：建築牆體、山門立柱、石階扶手、櫃檯與常香爐一律不可穿越；
+ *    弁天山鐘樓的四根木柱與石階護欄另加 `TEMPLE_PLAYER_RADIUS` 安全緩衝，
  *    一步超過 `TEMPLE_STEP_LIMIT` 的移動一律退回，不能從高台側邊滑落。
  * 本檔禁止引入 three／React／瀏覽器 API。
  */

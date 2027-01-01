@@ -25,8 +25,10 @@ import {
   templeStepState,
 } from '@/features/culture/temple/engine/templeWorshipMode';
 import {
+  TEMPLE_GESTURE_FOCUS_SECONDS,
   TEMPLE_GESTURES,
   isTempleGestureId,
+  templeGestureFocusMillis,
   templeGestureFrame,
   templeGestureMillis,
   templeGestureWeight,
@@ -177,6 +179,17 @@ describe('3D 禮儀動作：鞠躬、撥煙、撞鐘、合掌、領印', () => {
     for (const id of Object.keys(TEMPLE_GESTURES) as Array<keyof typeof TEMPLE_GESTURES>) {
       assert.equal(templeGestureMillis(id), Math.round(TEMPLE_GESTURES[id].seconds * 1000));
       assert.ok(templeGestureMillis(id) >= 1200);
+    }
+  });
+
+  it('動作特寫視窗 2.8 秒，蓋得住最長的撥煙與合掌動作', () => {
+    assert.equal(TEMPLE_GESTURE_FOCUS_SECONDS, 2.8);
+    assert.equal(templeGestureFocusMillis(), 2800);
+    for (const id of Object.keys(TEMPLE_GESTURES) as Array<keyof typeof TEMPLE_GESTURES>) {
+      assert.ok(
+        TEMPLE_GESTURE_FOCUS_SECONDS >= TEMPLE_GESTURES[id].seconds,
+        `${id} 的動作比彈窗收合時間還長，玩家會看不到後半段`,
+      );
     }
   });
 });

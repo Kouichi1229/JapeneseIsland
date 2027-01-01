@@ -10,9 +10,11 @@ import {
   TEMPLE_ISLAND_RECT,
   TEMPLE_MAIN_PATH,
   TEMPLE_NOKYOSHO,
+  TEMPLE_PLAYER_RADIUS,
   TEMPLE_PROPS,
   TEMPLE_SANMON,
 } from '@/data/culture/templeIsland';
+import { TEMPLE_STEP_ANCHORS } from '@/data/culture/templePilgrimage';
 import { SHRINE_PLATEAU } from '@/data/culture/shrineIslandDeck';
 import { TEMPLE_ISLAND_COPY } from '@/data/culture/templeIslandCopy';
 import {
@@ -87,12 +89,34 @@ describe('古剎島步行碰撞與走面', () => {
     assert.equal(templeStepAllowed(0.2, 0.5), true);
   });
 
-  it('鐘樓石階兩側扶手是實體碰撞，玩家只能從階梯正面上去', () => {
+  it('鐘樓石階兩側扶手是實體碰撞，且含玩家半徑緩衝，玩家只能從階梯正面上去', () => {
     const railX = TEMPLE_BELL_TOWER.stairs.x0;
     const railZ = (BELL_STAIR_RECT.z0 + BELL_STAIR_RECT.z1) / 2;
     assert.equal(templeIslandBlocked(railX - 0.05, railZ), true);
-    assert.equal(templeIslandBlocked(railX + 0.05, railZ), false);
-    assert.equal(templeIslandWalkable(TEMPLE_BELL_TOWER.stairWalk.x0 + 0.1, railZ), true);
+    // 護欄碰撞盒要往外吃到玩家半徑，角色貼著扶手走也不會穿模。
+    assert.equal(templeIslandBlocked(railX + TEMPLE_PLAYER_RADIUS - 0.02, railZ), true);
+    assert.equal(templeIslandBlocked(railX + TEMPLE_PLAYER_RADIUS + 0.05, railZ), false);
+    const stairCenter = (TEMPLE_BELL_TOWER.stairWalk.x0 + TEMPLE_BELL_TOWER.stairWalk.x1) / 2;
+    assert.equal(templeIslandWalkable(stairCenter, railZ), true);
+  });
+
+  it('鐘樓四根粗木柱都納入碰撞，柱心加玩家半徑，走到鐘下不穿模', () => {
+    const pillars = TEMPLE_BLOCKS.filter((block) => block.id.startsWith('bell-tower-pillar-'));
+    assert.equal(pillars.length, 4);
+    for (const pillar of pillars) {
+      const center = { x: (pillar.rect.x0 + pillar.rect.x1) / 2, z: (pillar.rect.z0 + pillar.rect.z1) / 2 };
+      assert.equal(templeIslandBlocked(center.x, center.z), true);
+      // 碰撞盒半寬 = 柱身半寬 + 玩家半徑，角色不會貼進柱面。
+      assert.ok(Math.abs((pillar.rect.x1 - pillar.rect.x0) / 2 - (TEMPLE_BELL_TOWER.pillarSection / 2 + TEMPLE_PLAYER_RADIUS)) < 1e-9);
+    }
+  });
+
+  it('鐘樓感應圈落在石階前方空曠階面，不在木柱或護欄裡', () => {
+    const anchor = TEMPLE_STEP_ANCHORS.bellTower;
+    assert.equal(templeIslandWalkable(anchor.x, anchor.z), true);
+    // 站位在石階上、平台前緣之前，但已避開所有柱子與護欄。
+    assert.ok(anchor.z > TEMPLE_BELL_TOWER.stairs.zBottom && anchor.z < TEMPLE_BELL_TOWER.platform.z0);
+    assert.ok(templeIslandHeightAt(anchor.x, anchor.z) > 0, '感應圈要站在石階坡面上');
   });
 
   it('大本堂基壇 0.45m 只能走正面石階，石階兩側扶手同樣有碰撞', () => {

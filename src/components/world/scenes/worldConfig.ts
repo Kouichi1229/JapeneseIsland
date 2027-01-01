@@ -2,6 +2,7 @@
 
 import * as THREE from 'three';
 import { islandBridges, islands } from '../../../data/islands';
+import { WORLD_BRIDGE_ANCHORS } from '../../../data/worldArchipelagoLayout';
 import { BEPPU_KINRIN_LAKE, BEPPU_POOL, BEPPU_STREAM } from '../islandLayout';
 
 export type WorldTheme = 'day' | 'sunset' | 'night';
@@ -20,6 +21,25 @@ export const BEPPU_SEASONAL_AVOID = [
   ...[-5.0, -3.0, -1.0, 1.0].map((z) => ({ x: BEPPU_STREAM.x, z, radius: 1.35 })),
 ];
 
+/**
+ * 木橋兩端的登岸點：優先讀 `WORLD_BRIDGE_ANCHORS` 的岸緣座標，
+ * 其餘島嶼沿用「島半徑 × 0.86」的自動落點，兩者共用同一套換算。
+ */
+export function bridgeEndpoints(from: string, to: string) {
+  const baseA = islandCenter(from);
+  const baseB = islandCenter(to);
+  const direction = baseB.clone().sub(baseA).setY(0).normalize();
+  const anchor = WORLD_BRIDGE_ANCHORS[`${from}|${to}`];
+  const auto = (radius: number, sign: number) => direction.clone().multiplyScalar(radius * 0.86 * sign);
+  const offsetA = anchor?.from
+    ? new THREE.Vector3(anchor.from[0], 0, anchor.from[1])
+    : auto(islandById.get(from)?.radius ?? 3.5, 1);
+  const offsetB = anchor?.to
+    ? new THREE.Vector3(anchor.to[0], 0, anchor.to[1])
+    : auto(islandById.get(to)?.radius ?? 3.5, -1);
+  return { a: baseA.clone().add(offsetA), b: baseB.clone().add(offsetB) };
+}
+
 export function bridgePoint(a: THREE.Vector3, b: THREE.Vector3, t: number, side = 0) {
   const p = a.clone().lerp(b, t);
   p.y += Math.sin(Math.PI * t) * Math.min(1.65, 0.65 + a.distanceTo(b) * 0.045);
@@ -32,11 +52,7 @@ export function bridgePoint(a: THREE.Vector3, b: THREE.Vector3, t: number, side 
 export function nearestBridgeRoute(x: number, z: number, islandId: string) {
   let best: { from: string; to: string; point: THREE.Vector3; distance: number; tangent: THREE.Vector2 } | null = null;
   for (const [from, to] of islandBridges.filter(([left, right]) => left === islandId || right === islandId)) {
-    const baseA = islandCenter(from);
-    const baseB = islandCenter(to);
-    const direction = baseB.clone().sub(baseA).setY(0).normalize();
-    const a = baseA.clone().addScaledVector(direction, (islandById.get(from)?.radius ?? 3.5) * 0.86);
-    const b = baseB.clone().addScaledVector(direction, -(islandById.get(to)?.radius ?? 3.5) * 0.86);
+    const { a, b } = bridgeEndpoints(from, to);
     let nearestT = 0;
     let localDistance = Infinity;
     for (let step = 0; step <= 16; step++) {

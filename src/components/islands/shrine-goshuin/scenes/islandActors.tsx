@@ -34,11 +34,17 @@ export function ShrineActor({
   const root = useRef<THREE.Group>(null);
   const state = useRef({ moving: false });
   const [pose, setPose] = useState<CharacterPose>("none");
+  // 演出禮儀動作時角色要面向該地標，鏡頭才拍得到正面的鞠躬與合掌。
+  const posing = useRef(false);
 
   useEffect(() => {
     if (!gesture) return;
     setPose(gesture.id as CharacterPose);
-    const timer = window.setTimeout(() => setPose("none"), templeGestureMillis(gesture.id));
+    posing.current = true;
+    const timer = window.setTimeout(() => {
+      posing.current = false;
+      setPose("none");
+    }, templeGestureMillis(gesture.id));
     return () => window.clearTimeout(timer);
   }, [gesture]);
 
@@ -46,7 +52,9 @@ export function ShrineActor({
     if (!root.current) return;
     state.current.moving = moving.current;
     root.current.position.copy(actor.current);
-    root.current.rotation.y = moving.current ? direction.current : Math.sin(clock.elapsedTime * 0.35) * 0.12;
+    root.current.rotation.y = moving.current || posing.current
+      ? direction.current
+      : Math.sin(clock.elapsedTime * 0.35) * 0.12;
   });
 
   return <group ref={root}>
