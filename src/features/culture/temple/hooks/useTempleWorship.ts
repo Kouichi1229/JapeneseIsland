@@ -38,7 +38,7 @@ import {
   templeGoshuinOwned,
   templeSealClaimable,
 } from "../engine/templeGoshuinCollection";
-import { templeGestureMillis } from "../engine/templeGesture";
+import { templeGestureFocusMillis } from "../engine/templeGesture";
 import {
   completeTempleStep,
   nextTempleStep,
@@ -74,6 +74,8 @@ export interface TempleWorshipApi {
   bellState: TempleBellQuestState;
   gesture: TempleGestureCue | null;
   gesturePlaying: boolean;
+  /** 動作特寫視窗：true 時步驟彈窗暫時收合、鏡頭拉近到角色正面，演出完自動復原。 */
+  gestureFocus: boolean;
   /** 點步驟時遞增：3D 場景把角色帶到該地標前。 */
   teleport: { step: TempleStepId; key: number } | null;
   selectTemple: (id: TempleGoshuinId) => void;
@@ -122,6 +124,7 @@ export function useTempleWorship({
   const [bellState, setBellState] = useState<TempleBellQuestState>(createTempleBellQuestState);
   const [gesture, setGesture] = useState<TempleGestureCue | null>(null);
   const [gesturePlaying, setGesturePlaying] = useState(false);
+  const [gestureFocus, setGestureFocus] = useState(false);
   const [teleport, setTeleport] = useState<{ step: TempleStepId; key: number } | null>(null);
   const teleportKey = useRef(0);
   const gestureTimer = useRef<number | null>(null);
@@ -174,13 +177,22 @@ export function useTempleWorship({
 
   const closeStep = useCallback(() => setStepOpen(false), []);
 
-  /** 演出 3D 禮儀動作：山門鞠躬、常香爐撥煙、撞鐘、大本堂合掌或領印。 */
+  /**
+   * 演出 3D 禮儀動作：山門鞠躬、常香爐撥煙、撞鐘、大本堂合掌或領印。
+   *
+   * 演出期間同步打開特寫視窗（`gestureFocus`）：步驟彈窗暫時收合、3D 場景繼續跑，
+   * 玩家才看得到角色的完整動作；特寫結束後彈窗自動浮回，方便接著點「下一步 →」。
+   */
   const performGesture = useCallback(() => {
     const gestureId = templeStep(currentStep).gesture;
     setGesture((previous) => ({ id: gestureId, token: (previous?.token ?? 0) + 1 }));
     setGesturePlaying(true);
+    setGestureFocus(true);
     if (gestureTimer.current !== null) window.clearTimeout(gestureTimer.current);
-    gestureTimer.current = window.setTimeout(() => setGesturePlaying(false), templeGestureMillis(gestureId));
+    gestureTimer.current = window.setTimeout(() => {
+      setGesturePlaying(false);
+      setGestureFocus(false);
+    }, templeGestureFocusMillis());
   }, [currentStep]);
 
   const nextStep = useCallback(() => {
@@ -305,6 +317,7 @@ export function useTempleWorship({
     bellState,
     gesture,
     gesturePlaying,
+    gestureFocus,
     teleport,
     selectTemple,
     selectStep,
@@ -324,7 +337,7 @@ export function useTempleWorship({
     closeSeal,
   }), [
     currentStep, completedSteps, selectedTempleId, selectedTemple, goshuinOwned, sealTempleId,
-    sealJustClaimed, joyaOwned, joyaClaimable, stepOpen, bellOpen, bellState, gesture, gesturePlaying, teleport,
+    sealJustClaimed, joyaOwned, joyaClaimable, stepOpen, bellOpen, bellState, gesture, gesturePlaying, gestureFocus, teleport,
     selectTemple, selectStep, closeStep, performGesture, nextStep, openBell,
     closeBell, answerBell, advanceBell, finalStrike, handStrike, changeBellMode, claimGoshuin,
     claimJoyaSeal, openSealPreview, closeSeal,

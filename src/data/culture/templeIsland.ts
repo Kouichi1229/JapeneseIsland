@@ -236,8 +236,23 @@ export interface TempleBlock {
   rect: TempleRect;
 }
 
+/** 玩家碰撞半徑：鐘樓木柱與石階護欄的碰撞盒都要再加這一圈，角色才不會貼著柱子穿模。 */
+export const TEMPLE_PLAYER_RADIUS = 0.4;
+
 const { pillarRadius, pillarZ, x: SANMON_X, z: SANMON_Z } = TEMPLE_SANMON;
 const { collisionRadius: CENSER_R } = TEMPLE_CENSER;
+
+/** 鐘樓四根木柱的柱心（高台四角內縮 `pillarInset`）。 */
+const BELL_PILLAR_X = [
+  TEMPLE_BELL_TOWER.platform.x0 + TEMPLE_BELL_TOWER.pillarInset,
+  TEMPLE_BELL_TOWER.platform.x1 - TEMPLE_BELL_TOWER.pillarInset,
+] as const;
+const BELL_PILLAR_Z = [
+  TEMPLE_BELL_TOWER.platform.z0 + TEMPLE_BELL_TOWER.pillarInset,
+  TEMPLE_BELL_TOWER.platform.z1 - TEMPLE_BELL_TOWER.pillarInset,
+] as const;
+/** 木柱碰撞盒半徑：柱身半寬＋玩家半徑。 */
+const BELL_PILLAR_HALF = TEMPLE_BELL_TOWER.pillarSection / 2 + TEMPLE_PLAYER_RADIUS;
 
 /** 古寺區所有不可穿越的量體（建築牆體、山門立柱、石階扶手、櫃檯與常香爐）。 */
 export const TEMPLE_BLOCKS: TempleBlock[] = [
@@ -255,16 +270,25 @@ export const TEMPLE_BLOCKS: TempleBlock[] = [
   } },
   { id: 'bell-stair-rail-west', kind: 'railing', rect: {
     x0: TEMPLE_BELL_TOWER.stairs.x0 - TEMPLE_BELL_TOWER.stairRail.thickness,
-    x1: TEMPLE_BELL_TOWER.stairs.x0,
+    x1: TEMPLE_BELL_TOWER.stairs.x0 + TEMPLE_PLAYER_RADIUS,
     z0: TEMPLE_BELL_TOWER.stairs.zBottom,
     z1: TEMPLE_BELL_TOWER.stairs.zTop,
   } },
   { id: 'bell-stair-rail-east', kind: 'railing', rect: {
-    x0: TEMPLE_BELL_TOWER.stairs.x1,
+    x0: TEMPLE_BELL_TOWER.stairs.x1 - TEMPLE_PLAYER_RADIUS,
     x1: TEMPLE_BELL_TOWER.stairs.x1 + TEMPLE_BELL_TOWER.stairRail.thickness,
     z0: TEMPLE_BELL_TOWER.stairs.zBottom,
     z1: TEMPLE_BELL_TOWER.stairs.zTop,
   } },
+  // 弁天山鐘樓四根粗木柱：柱心加上玩家半徑緩衝，走到鐘下也不會卡進柱子。
+  ...BELL_PILLAR_X.flatMap((pillarX, column) => BELL_PILLAR_Z.map((bellZ, row) => ({
+    id: `bell-tower-pillar-${column}${row}`,
+    kind: 'pillar' as const,
+    rect: {
+      x0: pillarX - BELL_PILLAR_HALF, x1: pillarX + BELL_PILLAR_HALF,
+      z0: bellZ - BELL_PILLAR_HALF, z1: bellZ + BELL_PILLAR_HALF,
+    },
+  }))),
   { id: 'hondo-stair-rail-south', kind: 'railing', rect: {
     x0: TEMPLE_HONDO.stairs.x0,
     x1: TEMPLE_HONDO.stairs.x1,

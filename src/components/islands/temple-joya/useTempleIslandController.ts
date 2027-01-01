@@ -43,7 +43,13 @@ export function useTempleIslandController() {
   const activeStep = templeStep(temple.currentStep);
   const sealTemple = temple.sealTempleId ? templeGoshuinItem(temple.sealTempleId) : undefined;
   const sealTempleCollected = sealTemple ? collectedIds.has(sealTemple.id) : false;
-  const modalOpen = temple.stepOpen || temple.bellOpen || Boolean(temple.sealTempleId);
+  /**
+   * 任一 2D 彈窗是否擋住畫面：禮儀動作特寫期間步驟彈窗會收合，
+   * 3D 場景必須繼續渲染，玩家才看得到角色的鞠躬、撥煙、撞鐘與合掌。
+   */
+  const modalOpen = (temple.stepOpen && !temple.gestureFocus)
+    || temple.bellOpen
+    || Boolean(temple.sealTempleId);
 
   /** 走進五步感應圈：只在沒有彈窗時自動開啟該步驟。 */
   const handleReachStep = useCallback((stepId: typeof temple.currentStep) => {

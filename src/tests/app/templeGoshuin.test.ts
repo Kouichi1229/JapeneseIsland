@@ -131,7 +131,7 @@ describe('5 款 SVG 御朱印 100% 對齊 specs/temple-goshuin-design.md', () =>
     for (const name of ['Asakusa', 'Otowa', 'Nara', 'Kamakura', 'Joya']) {
       const source = readComponent(name);
       assert.match(source, /TempleGoshuinFrame/, `${name} 必須共用和紙底紙`);
-      assert.match(source, /GoshuinVerticalText/, `${name} 必須使用毛筆直書`);
+      assert.match(source, /Goshuin(VerticalText|CenterTitle)/, `${name} 必須使用毛筆直書`);
       assert.match(source, /GoshuinSignatureSeal/, `${name} 必須有右下朱紅落款印`);
     }
   });
@@ -151,6 +151,52 @@ describe('5 款 SVG 御朱印 100% 對齊 specs/temple-goshuin-design.md', () =>
     for (const id of ['asakusa-kinryu', 'kyoto-otowa', 'nara-daibutsu', 'kamakura-hase', 'joya-108-bell']) {
       assert.ok(renderer.includes(id), `繪製器缺少 ${id}`);
     }
+  });
+});
+
+describe('毛筆書法御朱印：五款統一的四區防跑版版面', () => {
+  const brushFont = "'Yu Mincho', 'Hiragino Mincho ProN', 'BIZ UDMincho', 'Noto Serif JP', serif";
+
+  it('中央四字毛筆大字 26px／字重 900／0.9 墨色描邊，並套 feTurbulence 墨韻濾鏡', () => {
+    const frame = readFileSync(join(GOSHUIN_DIR, 'TempleGoshuinFrame.tsx'), 'utf8');
+    assert.ok(frame.includes(brushFont), '毛筆字堆必須是日文和風明朝體');
+    assert.match(frame, /size: 26/);
+    assert.match(frame, /weight: 900/);
+    assert.match(frame, /strokeWidth: 0\.9/);
+    assert.match(frame, /feTurbulence/);
+    assert.match(frame, /feDisplacementMap/);
+    assert.match(frame, /startY: 68/);
+    assert.match(frame, /gap: 32/);
+  });
+
+  it('中央寶印底紋統一置中於 cx 80／cy 115 且透明度 0.28', () => {
+    const frame = readFileSync(join(GOSHUIN_DIR, 'TempleGoshuinFrame.tsx'), 'utf8');
+    assert.match(frame, /TEMPLE_GOSHUIN_WATERMARK = \{ cx: 80, cy: 115, opacity: 0\.28 \}/);
+    for (const name of ['Asakusa', 'Otowa', 'Nara', 'Kamakura', 'Joya']) {
+      const source = readComponent(name);
+      assert.match(source, /GoshuinWatermark/, `${name} 的寶印底紋必須走統一的水印層`);
+      assert.ok(source.includes('cx="80" cy="115"'), `${name} 的圓形底紋必須置中於 cx 80／cy 115`);
+    }
+  });
+
+  it('四角配置鎖定：左上 x16/y18 山號印、右上 x136 地點直書、中央 x80、右下朱紅落款印', () => {
+    const frame = readFileSync(join(GOSHUIN_DIR, 'TempleGoshuinFrame.tsx'), 'utf8');
+    assert.match(frame, /nameSeal: \{ x: 16, y: 18/);
+    assert.match(frame, /location: \{ x: 136, startY: 28 \}/);
+    assert.match(frame, /title: \{ x: 80 \}/);
+    for (const name of ['Asakusa', 'Otowa', 'Nara', 'Kamakura', 'Joya']) {
+      const source = readComponent(name);
+      assert.match(source, /GoshuinSquareSeal/, `${name} 缺少左上朱紅山號印`);
+      assert.match(source, /GoshuinLocationText/, `${name} 缺少右上地點直書`);
+      assert.match(source, /GoshuinCenterTitle/, `${name} 缺少中央毛筆大字`);
+    }
+  });
+
+  it('底紙是和紙暖米色＋朱紅與暗金雙線外框', () => {
+    const frame = readFileSync(join(GOSHUIN_DIR, 'TempleGoshuinFrame.tsx'), 'utf8');
+    assert.match(frame, /#FAF5EB/);
+    assert.match(frame, /#C88A3B/);
+    assert.match(frame, /strokeOpacity=\{gold \? 1 : 0\.42\}/);
   });
 });
 

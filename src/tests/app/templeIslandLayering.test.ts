@@ -166,6 +166,23 @@ describe('古剎・除夜鐘島分層守則', () => {
     assert.match(route, /islandId === 'temple-joya'/);
   });
 
+  it('點「演出 3D 禮儀動作」時彈窗收合、鏡頭拉近，演完自動復原', () => {
+    const page = read('src/components/islands/temple-joya/TempleIslandPage.tsx');
+    assert.match(page, /gestureFocus=\{temple\.gestureFocus\}/);
+    assert.match(page, /\{temple\.stepOpen && !temple\.gestureFocus && <TempleStepPanel/);
+    assert.match(page, /temple-gesture-hint/);
+    const controller = read('src/components/islands/temple-joya/useTempleIslandController.ts');
+    assert.match(controller, /temple\.stepOpen && !temple\.gestureFocus/);
+    const hook = read('src/features/culture/temple/hooks/useTempleWorship.ts');
+    assert.match(hook, /templeGestureFocusMillis\(\)/);
+    assert.match(hook, /setGestureFocus\(false\)/);
+    const rig = read('src/components/islands/temple-joya/scenes/templeCameraRig.tsx');
+    assert.match(rig, /TEMPLE_FOCUS_DISTANCE/);
+    assert.match(rig, /facing\.current/);
+    const contents = read('src/components/islands/temple-joya/scenes/TempleJoyaSceneContents.tsx');
+    assert.match(contents, /focus=\{gestureFocus\}/);
+  });
+
   it('僧侶 NPC 復用玩家同款 Q 版三頭身骨架與 ChibiHead', () => {
     const monk = read('src/components/islands/temple-joya/scene/TempleMonk.tsx');
     assert.match(monk, /ChibiNpcBody/);

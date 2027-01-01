@@ -28,6 +28,7 @@ export default function TempleJoyaSceneContents({
   virtualMoveRef,
   strikeToken,
   gesture,
+  gestureFocus,
   templeName,
 }: {
   mobile: boolean;
@@ -39,6 +40,8 @@ export default function TempleJoyaSceneContents({
   virtualMoveRef?: MutableRefObject<{ x: number; y: number }>;
   strikeToken: number;
   gesture: TempleGestureCue | null;
+  /** 禮儀動作特寫中：鏡頭拉近到角色正面斜角。 */
+  gestureFocus: boolean;
   templeName: string;
 }) {
   const { actor, moving, direction } = useTempleWalker({ teleport, onReachStep, virtualMoveRef });
@@ -46,7 +49,7 @@ export default function TempleJoyaSceneContents({
   return <>
     <color attach="background" args={[TEMPLE_SKY]} />
     <fog attach="fog" args={[TEMPLE_SKY, 46, 104]} />
-    <TempleCameraRig actor={actor} mobile={mobile} />
+    <TempleCameraRig actor={actor} facing={direction} mobile={mobile} focus={gestureFocus} />
     <ambientLight intensity={0.64} />
     <hemisphereLight args={["#eef6ff", "#b9c2a4", 0.72]} />
     <directionalLight position={[26, 22, 16]} intensity={1.05} color="#fff4dd" castShadow />

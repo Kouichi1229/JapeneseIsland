@@ -27,6 +27,7 @@ export default function TempleJoyaScene({
   virtualMoveRef,
   strikeToken,
   gesture,
+  gestureFocus,
   templeName,
 }: {
   mobile: boolean;
@@ -41,6 +42,8 @@ export default function TempleJoyaScene({
   virtualMoveRef?: MutableRefObject<{ x: number; y: number }>;
   strikeToken: number;
   gesture: TempleGestureCue | null;
+  /** 禮儀動作特寫中：步驟彈窗收合、鏡頭拉近（場景繼續渲染）。 */
+  gestureFocus: boolean;
   templeName: string;
 }) {
   const { locale } = useI18n();
@@ -62,6 +65,7 @@ export default function TempleJoyaScene({
         virtualMoveRef={virtualMoveRef}
         strikeToken={strikeToken}
         gesture={gesture}
+        gestureFocus={gestureFocus}
         templeName={templeName}
       />
     </IslandCanvas>

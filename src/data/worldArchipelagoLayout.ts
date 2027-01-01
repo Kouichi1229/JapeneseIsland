@@ -54,6 +54,19 @@ export const WORLD_ISLAND_POSITIONS: Record<string, WorldIslandPosition> = {
   'vocab-rpg-island': [-74, 0, 0],
 };
 
+/**
+ * 跨海木橋的登岸點（相對島心的水平位移，單位與世界座標一致）。
+ *
+ * 未列出的島嶼沿用「島半徑 × 0.86」的自動落點；神社島 ↔ 古剎島改走正東／正西的
+ * 岸緣，木橋兩端就貼齊兩座島的側邊海岸，不會從神社後方的山坡斜穿出來。
+ */
+export const WORLD_BRIDGE_ANCHORS: Record<string, { from?: [number, number]; to?: [number, number] }> = {
+  // 神社島東岸 ↔ 古剎島西岸：兩端都落在岸緣，古剎島西端石階正好接住木橋。
+  'shrine-goshuin|temple-joya': { from: [11.05, 0], to: [-10.6, 0] },
+  // 古剎島 ↔ 地理島：古剎端退到西南岸緣，避開島上的雙層石砌台階。
+  'temple-joya|japan-geography': { from: [-7.8, -7.3] },
+};
+
 /** 四大海域的參考中心，供鏡頭巡航與未來分區擴充使用。 */
 export const WORLD_SEA_ZONES = {
   foundation: { center: [-40, 0, 79], label: '基礎學習島鏈' },

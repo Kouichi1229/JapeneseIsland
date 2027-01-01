@@ -6,6 +6,7 @@ import { islandBridges, islands } from '@/data/islands';
 import {
   DIRECT_ENTER_ISLAND_IDS,
   ISLAND_HITBOX_SCALE,
+  WORLD_BRIDGE_ANCHORS,
   WORLD_FUTURE_EXPANSION_SLOTS,
   WORLD_ISLAND_POSITIONS,
 } from '@/data/worldArchipelagoLayout';
@@ -113,6 +114,44 @@ describe('四大海域木橋拓撲', () => {
     assert.equal(bridgeCount(ids), 3);
     assert.equal(connected(ids), true);
     assert.ok(islandBridges.some(([a, b]) => a === 'shrine-goshuin' && b === 'temple-joya'));
+  });
+
+  it('神社島 ↔ 古剎島木橋從兩座島的正側邊岸緣銜接，不再斜穿神社後方山坡', () => {
+    const anchor = WORLD_BRIDGE_ANCHORS['shrine-goshuin|temple-joya'];
+    assert.ok(anchor?.from && anchor?.to, '神社島與古剎島的木橋必須有明確的岸緣登岸點');
+    const shrine = byId.get('shrine-goshuin')!;
+    const temple = byId.get('temple-joya')!;
+    const shrineRadius = shrine.radius ?? 0;
+    const templeRadius = temple.radius ?? 0;
+    assert.ok(shrineRadius > 0 && templeRadius > 0);
+    const fromDistance = Math.hypot(anchor.from[0], anchor.from[1]);
+    const toDistance = Math.hypot(anchor.to[0], anchor.to[1]);
+    // 兩端都貼在岸緣：至少 0.9 倍島半徑，且仍在島體範圍內。
+    assert.ok(fromDistance >= shrineRadius * 0.9 && fromDistance <= shrineRadius);
+    assert.ok(toDistance >= templeRadius * 0.9 && toDistance <= templeRadius);
+    // 木橋沿 +X 直線跨海，兩端 z 對齊，不會從山坡斜穿出來。
+    const fromZ = shrine.position[2] + anchor.from[1];
+    const toZ = temple.position[2] + anchor.to[1];
+    assert.equal(fromZ, toZ);
+    const fromX = shrine.position[0] + anchor.from[0];
+    const toX = temple.position[0] + anchor.to[0];
+    assert.ok(toX > fromX, '木橋必須由神社島往東接到古剎島');
+    assert.ok(toX - fromX > 6, '木橋長度不足以跨過兩島之間的航道');
+  });
+
+  it('每一條列在岸緣表上的木橋，兩端都落在各自島嶼的岸邊', () => {
+    for (const [key, anchor] of Object.entries(WORLD_BRIDGE_ANCHORS)) {
+      const [fromId, toId] = key.split('|');
+      assert.ok(islandBridges.some(([a, b]) => a === fromId && b === toId), `${key} 不是既有的木橋`);
+      for (const [id, offset] of [[fromId, anchor.from], [toId, anchor.to]] as const) {
+        if (!offset) continue;
+        const radius = byId.get(id)?.radius ?? 0;
+        const distance = Math.hypot(offset[0], offset[1]);
+        assert.ok(radius > 0, `${id} 缺少島半徑`);
+        assert.ok(distance <= radius, `${key} 的 ${id} 端落在島外`);
+        assert.ok(distance >= radius * 0.9, `${key} 的 ${id} 端沒有貼齊岸緣`);
+      }
+    }
   });
 
   it('秘境與戀愛心動島維持無橋，透過點擊直接進島', () => {
