@@ -170,7 +170,10 @@ describe('3D 禮儀動作：鞠躬、撥煙、撞鐘、合掌、領印', () => {
     const later = templeGestureFrame('waveIncense', wave.seconds * 0.6).armAngle;
     assert.notEqual(first, later, '撥煙必須一撥一撥地擺動');
     const gassho = templeGestureFrame('gassho', TEMPLE_GESTURES.gassho.riseSeconds * 2);
-    assert.ok(gassho.armAngle > 0.3, '合掌時雙手要抬到胸前');
+    // 合掌是雙臂往中線內收、掌心在胸口正前方相貼：手臂轉過肩線（|z| > 90°），
+    // 手掌高度留在肩線以下，不會再現高舉雙手歡呼的姿態。
+    assert.ok(Math.abs(gassho.armAngle) > Math.PI / 2, '合掌時雙臂要收向身體中線');
+    assert.ok(gassho.hand.y < 0, '合掌時手掌不可高舉過肩');
     assert.ok(gassho.bodyPitch > 0, '合掌要微微前傾鞠躬');
     assert.equal(TEMPLE_GESTURES.gassho.sweeps, 0, '合掌是靜靜的，不擺動');
   });

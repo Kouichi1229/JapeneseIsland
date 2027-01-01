@@ -9,6 +9,10 @@
  */
 import { Html } from "@react-three/drei";
 import { TEMPLE_NOKYOSHO } from "@/data/culture/templeIsland";
+import {
+  TEMPLE_NOKYOSHO_SIGN_BOARD as SIGN,
+  templeNokyoshoSignCenter,
+} from "@/features/culture/temple/engine/templeNokyoshoSign";
 import { templeLabel } from "@/data/culture/templeIslandCopy";
 import { useI18nOrDefault } from "@/i18n";
 import { WORLD_FLOAT_LABEL_CLASS } from "@/components/world/WorldFloatLabel";
@@ -19,15 +23,14 @@ import TempleMonk from "./TempleMonk";
 const N = TEMPLE_NOKYOSHO;
 const WALL_HEIGHT = 2.36;
 const WALL_THICKNESS = 0.28;
-const LINTEL_Y = 2.16;
+const LINTEL_Y = SIGN.lintelY;
 
 function NokyoshoSign({ text }: { text: string }) {
-  const width = 1.5;
-  const height = 0.62;
-  const texture = useTempleSignTexture(text, width);
-  return <group position={[(N.body.x0 + N.body.x1) / 2, LINTEL_Y - height / 2 - 0.02, N.body.z1 + 0.02]}>
+  const center = templeNokyoshoSignCenter();
+  const texture = useTempleSignTexture(text, SIGN.width);
+  return <group position={[center.x, center.y, center.z]}>
     <mesh>
-      <boxGeometry args={[width, height, 0.07]} />
+      <boxGeometry args={[SIGN.width, SIGN.height, SIGN.thickness]} />
       {[0, 1, 2, 3, 5].map((face) => <primitive key={`sign-face-${face}`} object={M.wood} attach={`material-${face}`} />)}
       <meshStandardMaterial
         attach="material-4"
@@ -36,8 +39,8 @@ function NokyoshoSign({ text }: { text: string }) {
         roughness={0.85}
       />
     </mesh>
-    <mesh position={[0, height / 2 + 0.03, 0]} material={M.darkWood}>
-      <boxGeometry args={[width + 0.12, 0.06, 0.1]} />
+    <mesh position={[0, SIGN.height / 2 + 0.03, 0]} material={M.darkWood}>
+      <boxGeometry args={[SIGN.width + 0.12, 0.06, 0.1]} />
     </mesh>
   </group>;
 }

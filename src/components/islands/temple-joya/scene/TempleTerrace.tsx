@@ -9,6 +9,7 @@
  */
 import { TEMPLE_BELL_TOWER, TEMPLE_HONDO } from "@/data/culture/templeIsland";
 import { TEMPLE_MATERIALS as M } from "./templeMaterials";
+import TempleBronzeBell, { TempleBellCrossBeam } from "./TempleBronzeBell";
 
 const H = TEMPLE_HONDO;
 const PODIUM_Y = H.podium.height;
@@ -102,9 +103,6 @@ export function StoneBellTower() {
   const pillarZ = [platform.z0 + B.pillarInset, platform.z1 - B.pillarInset];
   const width = platform.x1 - platform.x0 + B.eaveOverhangX * 2;
   const depth = platform.z1 - platform.z0 + B.eaveOverhangZ * 2;
-  const bellTopY = B.roofY - 0.28;
-  const bellHeight = B.bell.height;
-  const bellCenterY = bellTopY - 0.5 - bellHeight / 2;
 
   return <group name="temple-stone-bell-tower">
     {pillarX.map((x) => pillarZ.map((z) => <mesh
@@ -115,15 +113,14 @@ export function StoneBellTower() {
     >
       <boxGeometry args={[B.pillarSection, B.pillarHeight, B.pillarSection]} />
     </mesh>))}
-    <mesh position={[centerX, bellTopY, centerZ]} material={M.beam}>
-      <boxGeometry args={[pillarX[1] - pillarX[0] + 0.4, 0.2, 0.24]} />
-    </mesh>
-    <mesh position={[B.bell.x, bellCenterY, B.bell.z]} material={M.bronze} castShadow>
-      <cylinderGeometry args={[B.bell.mouthRadius * 0.74, B.bell.mouthRadius, bellHeight, 14, 1, true]} />
-    </mesh>
-    <mesh position={[B.bell.x, bellTopY - 0.2, B.bell.z]} material={M.hemp}>
-      <cylinderGeometry args={[0.05, 0.05, 0.4, 6]} />
-    </mesh>
+    {/* 十字主橫樑：深焦茶粗木樑橫在屋頂正下方，龍頭掛鉤扣在樑下。 */}
+    <TempleBellCrossBeam
+      centerX={B.bell.x}
+      centerZ={centerZ}
+      spanX={pillarX[1] - pillarX[0]}
+      spanZ={pillarZ[1] - pillarZ[0]}
+    />
+    <TempleBronzeBell />
     <group position={[centerX, B.roofY, centerZ]}>
       <mesh material={M.tile} castShadow>
         <boxGeometry args={[width, 0.18, depth]} />

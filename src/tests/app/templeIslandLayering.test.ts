@@ -94,6 +94,13 @@ const TEMPLE_FILES = [
   'src/tests/world/templeJoyaWalkCollision.test.ts',
   'src/tests/culture/templeStepAutoWalk.test.ts',
   'src/tests/culture/templeSignatureRitual.test.ts',
+  // 施工單：梵鐘懸吊結構、納經所招牌淨空與 3D 禮儀動作手勢。
+  'src/features/culture/temple/engine/templeBellHanger.ts',
+  'src/features/culture/temple/engine/templeNokyoshoSign.ts',
+  'src/components/islands/temple-joya/scene/TempleBronzeBell.tsx',
+  'src/tests/culture/templeBellSuspension.test.ts',
+  'src/tests/culture/templeNokyoshoSign.test.ts',
+  'src/tests/culture/templeGestureArmPose.test.ts',
 ];
 
 const TEMPLE_DIRS = [

@@ -3,11 +3,23 @@
  *
  * 山門一禮（`bow`）、常香爐撥煙（`waveIncense`）、撞鐘（`strikeBell`）、
  * 大本堂合掌（`gassho`）與納經所領印（`receiveSeal`）都由同一組關鍵參數描述：
- * 抬手角度、往前伸的量、身體前傾與低頭角度。Q 版身體只把數值貼到肢體樞紐上，
- * 曲線本身留在這裡，3D 元件與守門測試共用同一份來源。
+ * **手掌要往哪個方向伸**、身體前傾與低頭角度。
+ *
+ * 手掌方向以「手臂靜止時垂在身體兩側」為起點做球面插值（slerp），
+ * 再換算成肩膀樞紐的兩個角度（`armAngle` = rotation.z、`armForward` = rotation.x）。
+ * 因此所有動作都是從身體兩側自然抬到定位，不會再現「雙手往兩側高舉歡呼」的
+ * 錯誤姿態：合掌是雙臂往中線內收、掌心在胸口正前方相貼；領印是雙臂往前平伸、
+ * 手心朝上捧接御朱印帳，兩者都在肩線以下。
  * 本檔禁止引入 three／React／瀏覽器 API。
  */
 import type { TempleGestureId } from '../../../../data/culture/templePilgrimage';
+
+/** 手掌方向（單位向量，左臂、身體座標：＋X 往外、＋Y 往上、＋Z 往前）。 */
+export interface TempleHandDirection {
+  x: number;
+  y: number;
+  z: number;
+}
 
 export interface TempleGestureSpec {
   /** 整段動作長度（秒）。 */
@@ -16,10 +28,8 @@ export interface TempleGestureSpec {
   riseSeconds: number;
   /** 收手回正的時間（秒）。 */
   fallSeconds: number;
-  /** 手臂抬離身體的角度（度）。 */
-  armAngleDeg: number;
-  /** 手臂往前伸的量（弧度，正值往前）。 */
-  armForward: number;
+  /** 手掌目標方向：合掌往中線內收、領印往前平伸。 */
+  hand: TempleHandDirection;
   /** 身體前傾角度（度）。 */
   bodyPitchDeg: number;
   /** 低頭角度（度，負值代表抬頭）。 */
@@ -28,22 +38,34 @@ export interface TempleGestureSpec {
   sweeps: number;
 }
 
+/** 手臂靜止時的肩膀角度（度）：垂在身體兩側、微微往外（與 Q 版骨架一致）。 */
+export const TEMPLE_ARM_REST_DEG = -45;
+
+const DEG = Math.PI / 180;
+
+/** 手臂靜止方向：由肩膀往斜下外伸出。 */
+export const TEMPLE_ARM_REST: TempleHandDirection = {
+  x: Math.cos(TEMPLE_ARM_REST_DEG * DEG),
+  y: Math.sin(TEMPLE_ARM_REST_DEG * DEG),
+  z: 0,
+};
+
 /**
  * 五個禮儀動作的關鍵參數。
  *
- * - `bow`：2 秒、15° 鞠躬（與茶街敬語鞠躬同一組尺度）。
- * - `waveIncense`：雙手把香煙往上撥兩回，身體微微後仰、抬頭。
- * - `strikeBell`：雙臂往前推撞木，身體順勢前傾。
- * - `gassho`：雙手胸前合十、靜靜一禮，角度不超過 46°（手掌不會抬到頭頂）。
- * - `receiveSeal`：雙掌往前捧起御朱印。
+ * - `bow`：2 秒、15° 鞠躬，雙手自然垂在身側微微往前。
+ * - `waveIncense`：雙手抬到面前，把香煙往上撥兩回，身體微微後仰、抬頭。
+ * - `strikeBell`：雙臂往前往前上方推撞木，身體順勢前傾。
+ * - `gassho`：雙臂往身體中線內收、掌心在胸口正前方相貼，上半身前傾 15°，
+ *   手掌高度全程留在肩線以下（嚴禁高舉過肩）。
+ * - `receiveSeal`：雙臂往前平伸於胸腹高度，掌心朝上捧接御朱印帳。
  */
 export const TEMPLE_GESTURES: Record<TempleGestureId, TempleGestureSpec> = {
   bow: {
     seconds: 2,
     riseSeconds: 0.55,
     fallSeconds: 0.7,
-    armAngleDeg: 12,
-    armForward: 0.05,
+    hand: { x: 0.68, y: -0.7, z: 0.22 },
     bodyPitchDeg: 15,
     headPitchDeg: 8,
     sweeps: 0,
@@ -52,8 +74,7 @@ export const TEMPLE_GESTURES: Record<TempleGestureId, TempleGestureSpec> = {
     seconds: 2.6,
     riseSeconds: 0.4,
     fallSeconds: 0.5,
-    armAngleDeg: 72,
-    armForward: 0.42,
+    hand: { x: 0.3, y: 0.55, z: 0.78 },
     bodyPitchDeg: -4,
     headPitchDeg: -7,
     sweeps: 2,
@@ -62,8 +83,7 @@ export const TEMPLE_GESTURES: Record<TempleGestureId, TempleGestureSpec> = {
     seconds: 1.4,
     riseSeconds: 0.25,
     fallSeconds: 0.45,
-    armAngleDeg: 46,
-    armForward: 0.72,
+    hand: { x: 0.24, y: 0.18, z: 0.95 },
     bodyPitchDeg: 9,
     headPitchDeg: 4,
     sweeps: 1,
@@ -72,31 +92,74 @@ export const TEMPLE_GESTURES: Record<TempleGestureId, TempleGestureSpec> = {
     seconds: 2.6,
     riseSeconds: 0.5,
     fallSeconds: 0.8,
-    armAngleDeg: 46,
-    armForward: 0.55,
-    bodyPitchDeg: 12,
-    headPitchDeg: 10,
+    hand: { x: -0.3, y: -0.25, z: 0.92 },
+    bodyPitchDeg: 15,
+    headPitchDeg: 12,
     sweeps: 0,
   },
   receiveSeal: {
     seconds: 2.2,
     riseSeconds: 0.45,
     fallSeconds: 0.6,
-    armAngleDeg: 40,
-    armForward: 0.62,
+    hand: { x: -0.12, y: -0.45, z: 0.88 },
     bodyPitchDeg: 10,
-    headPitchDeg: 9,
+    headPitchDeg: 12,
     sweeps: 0,
   },
 };
 
-const DEG = Math.PI / 180;
+/** 撥煙時手掌左右擺動的幅度（弧度）。 */
+const SWEEP_ARMANGLE = 0.26;
+/** 撥煙時手臂上下帶動的幅度（弧度）。 */
+const SWEEP_FORWARD = 0.16;
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
 function smooth(value: number): number {
   const t = clamp01(value);
   return t * t * (3 - 2 * t);
+}
+
+function normalize(direction: TempleHandDirection): TempleHandDirection {
+  const length = Math.hypot(direction.x, direction.y, direction.z);
+  if (!(length > 1e-6)) return { ...TEMPLE_ARM_REST };
+  return { x: direction.x / length, y: direction.y / length, z: direction.z / length };
+}
+
+/** 兩道手掌方向之間的球面插值：手臂沿最短弧從靜止位置擺到目標位置。 */
+export function templeHandSlerp(from: TempleHandDirection, to: TempleHandDirection, amount: number): TempleHandDirection {
+  const a = normalize(from);
+  const b = normalize(to);
+  const t = clamp01(amount);
+  const dot = Math.min(1, Math.max(-1, a.x * b.x + a.y * b.y + a.z * b.z));
+  const angle = Math.acos(dot);
+  if (angle < 1e-4) return b;
+  const sinAngle = Math.sin(angle);
+  const weightFrom = Math.sin((1 - t) * angle) / sinAngle;
+  const weightTo = Math.sin(t * angle) / sinAngle;
+  return normalize({
+    x: a.x * weightFrom + b.x * weightTo,
+    y: a.y * weightFrom + b.y * weightTo,
+    z: a.z * weightFrom + b.z * weightTo,
+  });
+}
+
+/**
+ * 把手掌方向換算成肩膀樞紐的兩個角度。
+ *
+ * Q 版骨架的手臂由肩膀往外伸出，`rotation.z` 讓手臂繞身體正面轉、
+ * `rotation.x` 再把手臂往身體前方推，方向為：
+ *   (cos z, sin z · cos x, sin z · sin x)
+ * 反解時固定取「與靜止姿勢同一側」的分支（`sin z` 與手掌上下同號），
+ * 手臂才會從身體兩側自然抬起來。右臂由 3D 層以 `side` 鏡像同一個角度。
+ */
+export function templeGestureArmAngles(hand: TempleHandDirection): { armAngle: number; armForward: number } {
+  const direction = normalize(hand);
+  const sign = direction.y < 0 ? -1 : 1;
+  const sinZ = sign * Math.hypot(direction.y, direction.z);
+  const armAngle = Math.atan2(sinZ, direction.x);
+  const armForward = Math.atan2(direction.z * sign, direction.y * sign);
+  return { armAngle, armForward };
 }
 
 /** 動作的 0 → 1 → 0 權重；時間到就回正，不會停在鞠躬或合掌姿勢。 */
@@ -116,9 +179,11 @@ export interface TempleGestureFrame {
   elapsed: number;
   /** 0～1 的動作權重。 */
   weight: number;
-  /** 手臂抬離身體的角度（弧度）。 */
+  /** 手掌方向（單位向量，左臂；右臂為 X 軸鏡像）。 */
+  hand: TempleHandDirection;
+  /** 肩膀 `rotation.z`（弧度）：正值往外上方，負值往身體中線內收。 */
   armAngle: number;
-  /** 手臂往前伸的量（弧度）。 */
+  /** 肩膀 `rotation.x`（弧度）：把手掌往身體前方推。 */
   armForward: number;
   /** 身體前傾角度（弧度，正值前傾）。 */
   bodyPitch: number;
@@ -136,14 +201,16 @@ export function templeGestureFrame(gestureId: TempleGestureId, elapsed: number):
   const sweep = spec.sweeps > 0 && weight > 0
     ? Math.sin(clamp01(elapsed / spec.seconds) * Math.PI * 2 * spec.sweeps)
     : 0;
-  const armAngleDeg = spec.armAngleDeg + sweep * (spec.sweeps > 0 ? 14 : 0);
+  const hand = templeHandSlerp(TEMPLE_ARM_REST, spec.hand, weight);
+  const angles = templeGestureArmAngles(hand);
   return {
     id: gestureId,
     seconds: spec.seconds,
     elapsed,
     weight,
-    armAngle: weight * armAngleDeg * DEG,
-    armForward: weight * (spec.armForward + sweep * 0.12),
+    hand,
+    armAngle: angles.armAngle + sweep * SWEEP_ARMANGLE,
+    armForward: angles.armForward + sweep * SWEEP_FORWARD,
     bodyPitch: weight * spec.bodyPitchDeg * DEG,
     headPitch: weight * spec.headPitchDeg * DEG,
     playing: weight > 0,
