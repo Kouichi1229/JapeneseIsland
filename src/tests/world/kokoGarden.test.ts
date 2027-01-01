@@ -5,6 +5,7 @@ import { describe, it } from 'node:test';
 import type { Island } from '../../types';
 import { islands } from '../../data/islands';
 import { KOKO_GARDEN_ORIGIN, KOKO_GARDEN_POND, KOKO_TEA_HOUSE, KOKO_GARDEN_WALL } from '../../data/world/himejiLayout';
+import { POND_COLORS } from './kokoGardenPondColors';
 import {
   kokoGardenAudit,
   kokoGardenObstacles,
@@ -138,8 +139,62 @@ describe('好古園（池泉迴遊庭園）重製', () => {
     assert.match(district, /case 'verb-spot-2':[\s\S]{0,220}kokoGardenParts\(\{ night \}\)/);
     assert.doesNotMatch(district, /case 'verb-spot-2':[\s\S]{0,600}pondParts\(\{ radius: 1\.2/, '舊的藍色圓餅水塘必須拆除');
     const garden = read('src/features/world/engine/kokoGardenParts.ts');
-    for (const keyword of ['gableRoofParts', 'stoneLanternParts', 'pineTreeParts', 'sakuraTreeParts', 'steppingStones', 'koi']) {
+    for (const keyword of ['closedGableRoofParts', 'stoneLanternParts', 'pineTreeParts', 'sakuraTreeParts', 'steppingStones', 'koi']) {
       assert.ok(garden.includes(keyword), `庭園片段缺少 ${keyword}`);
     }
+  });
+
+  it('茶室屋頂前後兩端是實心深焦茶木造山牆，完全沒有三角形中空', () => {
+    assert.equal(KOKO_TEA_HOUSE.gableColor, '#3B2820');
+    const parts = kokoGardenParts();
+    const gables = parts
+      .filter((group) => group.material.color === KOKO_TEA_HOUSE.gableColor)
+      .flatMap((group) => group.poses);
+    // 山牆三角板 2 片 ＋ 前後橫向木樑 4 根（地覆與長押）。
+    assert.ok(gables.length >= 6, `實心山牆與橫樑不足（目前 ${gables.length} 片）`);
+    const prism = parts.filter((group) => group.geometry === 'cylinder|1|1|1|3');
+    assert.ok(prism.length > 0, '山牆必須用實心三角形稜柱，不能只留兩片斜板');
+    // 屋瓦斜板兩片 ＋ 屋脊：屋頂本身仍是封閉的兩坡。
+    const tiles = parts.filter((group) => group.material.color === KOKO_TEA_HOUSE.roofColor && group.geometry.startsWith('box'));
+    assert.ok(tiles.length > 0, '黑瓦屋頂的斜板不可少');
+  });
+
+  it('池畔與屋頂周圍沒有任何細長木棒與漂浮紅方塊', () => {
+    const parts = kokoGardenParts();
+    for (const group of parts) {
+      const args = group.geometry.split('|').slice(1).map(Number);
+      for (const pose of group.poses) {
+        const matrix = pose.matrix ?? poseMatrix(pose);
+        const scale: readonly [number, number, number] = typeof pose.scale === 'number'
+          ? [pose.scale, pose.scale, pose.scale]
+          : (pose.scale ?? [1, 1, 1]);
+        // 細長木棒＝像煙囪或插在池畔的細木柱（方盒、兩個短邊都 ≦ 0.06m 卻高過 0.22m）。
+        // 茶室正面的木格柵窗不算（它嵌在白牆上，是正規建築構件）。
+        if (group.geometry.startsWith('box|')) {
+          const width = Math.abs(args[0] * scale[0]);
+          const height = Math.abs(args[1] * scale[1]);
+          const depth = Math.abs(args[2] * scale[2]);
+          const nearHouse = Math.hypot(matrix[12] - KOKO_TEA_HOUSE.x, matrix[14] - KOKO_TEA_HOUSE.z) < 1.1;
+          const isStick = Math.min(width, depth) <= 0.06 && height >= 0.22;
+          assert.equal(isStick && !nearHouse, false,
+            `庭園仍有細長木棒（${group.geometry} @ ${matrix[12].toFixed(2)}, ${matrix[14].toFixed(2)}）`);
+        }
+        // 漂浮紅方塊：錦鯉必須貼著水面，不可浮在半空中。
+        if (POND_COLORS.has(group.material.color.toUpperCase())) {
+          assert.ok(matrix[13] < 0.14, `錦鯉不可浮在水面之上（y=${matrix[13].toFixed(2)}）`);
+        }
+      }
+    }
+  });
+
+  it('茶室底板與木迴廊緊貼地面 Y = 0', () => {
+    const parts = kokoGardenParts();
+    const deck = parts.find((group) => group.material.color === KOKO_TEA_HOUSE.woodColor
+      && group.geometry.startsWith('box|') && group.poses.length === 1);
+    assert.ok(deck, '找不到茶室底板片段');
+    const pose = deck.poses[0];
+    const height = Number(deck.geometry.split('|')[2]);
+    const centerY = pose.position?.[1] ?? 0;
+    assert.ok(Math.abs(centerY - height / 2) < 1e-6, `底板底面必須貼在 Y = 0（centerY=${centerY}）`);
   });
 });

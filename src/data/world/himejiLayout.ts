@@ -2,9 +2,12 @@
  * 兵庫縣・姬路（動詞鍛造島）的護城河、朱紅木橋與好古園佈局（純資料）。
  *
  * 座標一律是「島台本地座標」：島台草地 Y = `HIMEJI_LAWN_Y`（與
- * `ISLAND_SURFACE_Y` 同高），護城河繞著島心的姬路城石垣基座，
+ * `ISLAND_SURFACE_Y` 同高），護城河繞著姬路城石垣基座，
  * 正面（+Z，入口廣場方向）架一座朱紅木橋，好古園的局部座標原點在
  * `KOKO_GARDEN_ORIGIN`（＝打卡點 `verb-spot-2` 的 offset）。
+ *
+ * 姬路城整組（石垣 ＋ 護城河 ＋ 木橋）以 `HIMEJI_CASTLE_CENTER` 為圓心，
+ * 刻意壓在島的後半段：正面因此留出開闊的入口廣場，橋頭不會直接頂到出生點。
  * 3D 幾何、步行碰撞與守門測試共用這一份資料，元件內不得硬寫尺寸。
  * 本檔不得引入 React、Three.js 或瀏覽器 API。
  */
@@ -12,20 +15,31 @@
 /** 島台草地高度（＝`components/world/islandLayout` 的 `ISLAND_SURFACE_Y`）。 */
 export const HIMEJI_LAWN_Y = 0.56;
 
+/** 石垣平台（＝橋面內端）比草地高 0.4m，木橋就是這段高差之間的緩坡。 */
+export const HIMEJI_PLATFORM_RISE = 0.4;
+
+/**
+ * 姬路城整組在島上的圓心（島台本地座標）。
+ * 往 -Z 後移 2m：原本擠在島心的大天守退到後半段，正面廣場從 0.9m 拓寬到近 3m。
+ */
+export const HIMEJI_CASTLE_CENTER: readonly [number, number] = [0, -2];
+
 /** 護城河：繞著中央石垣基座的一圈水帶。 */
 export const HIMEJI_MOAT = {
-  /** 水帶內緣（＝石垣基座外皮半徑）。 */
-  innerRadius: 2.6,
+  /** 水帶內緣（＝石垣基座外皮半徑，水面直接拍在石垣上）。 */
+  innerRadius: 3.2,
   /** 水帶外緣（石砌河岸內側）。 */
   outerRadius: 4.4,
   waterY: 0.6,
   /** 清澈水波平面（施工單指定色）。 */
   waterColor: '#5BA4B5',
   rippleColor: '#BFE8EF',
+  /** 水面漣漪圈的半徑（落在石垣外皮與石堤之間）。 */
+  rippleRadii: [3.55, 4.05] as ReadonlyArray<number>,
   /** 石砌河岸：一圈低矮石堤，頂端高於水面，玩家撞上去就停住。 */
   bankRadius: 4.62,
   bankHalfDepth: 0.16,
-  bankHeight: 0.34,
+  bankHeight: 0.3,
   bankTopY: 0.74,
   bankSegments: 28,
   bankColor: '#9E978A',
@@ -33,44 +47,60 @@ export const HIMEJI_MOAT = {
   bottomColor: '#6E7B7A',
 } as const;
 
-/** 姬路城的和風石垣基座：上窄下寬的斜牆，城郭坐在上面。 */
+/** 姬路城的和風石垣基座：上窄下寬的斜牆（扇坡石垣），城郭坐在上面。 */
 export const HIMEJI_CASTLE_BASE = {
-  radiusTop: 2.3,
-  radiusBottom: 2.62,
-  bottomY: 0.44,
-  topY: 0.88,
-  capRadius: 2.38,
+  radiusTop: 2.8,
+  radiusBottom: 3.1,
+  /** 埋進草地 0.1m，視覺上緊貼地面、不會懸空。 */
+  bottomY: 0.46,
+  topY: HIMEJI_LAWN_Y + HIMEJI_PLATFORM_RISE,
+  capRadius: 2.92,
   capHeight: 0.05,
-  capColor: '#C9C1B2',
-  wallColor: '#A8A093',
-  wallDarkColor: '#8D887E',
+  capColor: '#8E9194',
+  /** 青灰花崗岩石垣（施工單指定色）。 */
+  wallColor: '#7A7D80',
+  wallDarkColor: '#6A6D70',
   /** 石垣上的斜角帶（築石層）。 */
   bandCount: 3,
 } as const;
 
-/** 正面護城河的朱紅木橋：從外圍草地爬升到石垣基座入口。 */
+/**
+ * 正面護城河的朱紅木橋。
+ *
+ * 走面設計成「兩端都平滑」的緩坡：`rampOuterZ` 一端貼齊草地（高度 0），
+ * `rampInnerZ` 一端升到石垣平台頂（`HIMEJI_PLATFORM_RISE`），
+ * 兩端斜率都收斂成 0，所以來回走都不會有落差。
+ * `walkInnerZ` 刻意壓進石垣平台內（< 平台可站半徑），
+ * 橋面走廊與平台走面重疊，橋頭不會留下一條走不過去的夾縫。
+ */
 export const HIMEJI_BRIDGE = {
-  /** 橋面淨寬的兩側半距（玩家只能在中央走過）。 */
+  /** 橋面淨寬的兩側半距。 */
   halfWidth: 0.85,
-  /** 橋面靠石垣的一端（走路高度 = 基座頂）。 */
-  innerZ: 2.3,
+  /** 橋板最內側（壓在石垣平台邊緣上）。 */
+  deckInnerZ: 2.55,
+  /** 走面走廊最內側：與平台走面重疊近 1m，任何角度都走得回去。 */
+  walkInnerZ: 1.68,
   /** 橋面靠外圍草地的一端。 */
   outerZ: 5.6,
-  /** 由草地爬升到橋面的坡道區間（z 由大到小）。 */
+  /** 由草地爬升到平台頂的緩坡區間（z 由大到小）。 */
   rampOuterZ: 5.6,
-  rampInnerZ: 4.5,
-  deckY: 0.88,
-  plankCount: 9,
+  rampInnerZ: 4.4,
+  rise: HIMEJI_PLATFORM_RISE,
+  deckY: HIMEJI_LAWN_Y + HIMEJI_PLATFORM_RISE,
+  plankCount: 14,
   postCount: 4,
-  railHeight: 0.52,
+  railHeight: 0.5,
   railThickness: 0.07,
+  railSegments: 6,
   postThickness: 0.09,
+  /** 橋墩的 z 位置（立在護城河水裡）。 */
+  pierZ: [3.5, 4.15] as ReadonlyArray<number>,
   /** 朱紅橋身（施工單指定色系）。 */
   color: '#C3452F',
   colorDark: '#8C3327',
   deckColor: '#B34A32',
   deckColorAlt: '#C9583C',
-  pierColor: '#9E978A',
+  pierColor: '#8E9194',
 } as const;
 
 /** 好古園：池泉迴遊庭園的局部座標原點（＝`verb-spot-2` 的 offset）。 */
@@ -88,7 +118,7 @@ export const KOKO_GARDEN_POND = {
   waterY: 0.075,
   waterColor: '#5BA4B5',
   deepColor: '#3E8C9C',
-  /** 鯉魚：紅白錦鯉的游姿（位置＋朝向＋體色）。 */
+  /** 鯉魚：紅白錦鯉的游姿（位置＋朝向＋體色），只露出背部一線。 */
   koi: [
     { x: -0.25, z: 0.6, yaw: 0.6, color: '#E8663A' },
     { x: 0.45, z: 0.32, yaw: -1.2, color: '#F7F2E8' },
@@ -103,11 +133,11 @@ export const KOKO_GARDEN_POND = {
     { x: 0.34, z: -0.32, yaw: -0.2 },
     { x: -0.02, z: -0.72, yaw: 0.5 },
   ] as ReadonlyArray<{ x: number; z: number; yaw: number }>,
-  /** 石造太鼓橋：跨過西側水窪的拱橋。 */
+  /** 石造太鼓橋：跨過西側水窪的平穩石橋（沒有細木柱與木欄杆）。 */
   drumBridge: { x: -0.98, z: 0.25, halfLength: 0.72, halfWidth: 0.3, riseY: 0.24, yaw: 0 } as const,
 } as const;
 
-/** 和風茶室數寄屋（御屋敷の庭意象）：全部貼地，沒有懸空踏面。 */
+/** 和風茶室數寄屋（御屋敷の庭意象）：全部貼地，屋頂前後兩端都是實心山牆。 */
 export const KOKO_TEA_HOUSE = {
   x: -0.95,
   z: -1.55,
@@ -123,6 +153,11 @@ export const KOKO_TEA_HOUSE = {
   /** 黑瓦屋頂與白色灰泥牆。 */
   roofColor: '#2B3036',
   roofRidgeColor: '#1B1E22',
+  /** 實心深焦茶木造三角形山牆與橫樑。 */
+  gableColor: '#3B2820',
+  beamColor: '#3B2820',
+  /** 亮白色灰泥飾邊（白漆喰目地）。 */
+  trimColor: '#F5F3EE',
   wallColor: '#F1E9D9',
   woodColor: '#8A5F3C',
   woodDarkColor: '#5A3E28',
