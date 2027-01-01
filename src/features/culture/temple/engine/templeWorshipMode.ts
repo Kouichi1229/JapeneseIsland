@@ -41,3 +41,48 @@ export function completeTempleStep(
   if (nextTempleStep(completed) !== stepId) return [...completed];
   return [...completed, stepId];
 }
+
+export interface TempleStepAdvance {
+  /** 按「下一步 →」之後的完成清單。 */
+  completed: TempleStepId[];
+  /** 按「下一步 →」之後要帶玩家去的步驟；五步都完成時為 null。 */
+  next: TempleStepId | null;
+  /** 這次點擊是否真的推進了進度（給 UI 判斷要不要播動畫／提示）。 */
+  advanced: boolean;
+}
+
+/**
+ * 「下一步 →」的唯一推進行為。
+ *
+ * 步驟彈窗的當前步驟可能是：
+ * 1. 下一個待完成的步驟 → 標記完成並前進。
+ * 2. 已經完成過的步驟（玩家從右側動線回頭重看） → 不重複寫入，直接帶到下一個待完成步驟。
+ * 3. 五步都完成 → 停在最後一步，不會回退任何進度。
+ *
+ * 三種情況都一定會回傳可用的 `next`（或 null），因此 3D 禮儀動作演完之後
+ * 「下一步 →」永遠不會卡住。
+ */
+export function templeStepAdvance(
+  completed: readonly TempleStepId[],
+  currentStep: TempleStepId,
+): TempleStepAdvance {
+  const alreadyDone = completed.includes(currentStep);
+  const pending = nextTempleStep(completed);
+  if (!pending) return { completed: [...completed], next: null, advanced: false };
+  if (pending !== currentStep) {
+    return { completed: [...completed], next: pending, advanced: false };
+  }
+  const advanced = completeTempleStep(completed, currentStep);
+  return { completed: advanced, next: nextTempleStep(advanced), advanced: !alreadyDone };
+}
+
+/**
+ * 當前步驟是否「還有下一步可以走」。
+ *
+ * 步驟彈窗用它決定按鈕要顯示「下一步 →」還是「完成五步參拜」。
+ * 只要五步還沒走完就是 true —— 演出 3D 禮儀動作不影響這個值，
+ * 所以動作演完之後按鈕一定按得下去；五步全滿才變 false。
+ */
+export function templeStepAdvanceable(completed: readonly TempleStepId[]): boolean {
+  return nextTempleStep(completed) !== null;
+}

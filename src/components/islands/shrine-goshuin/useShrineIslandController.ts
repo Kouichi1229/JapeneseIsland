@@ -17,6 +17,7 @@ import { GEOGRAPHY_MASTER_GOSHUIN_ID } from "@/features/culture/constants";
 import { SHRINE_BY_ID } from "@/data/culture/shrines";
 import { SHRINE_ROUTE_NODES, type ShrineRouteNodeId } from "@/data/culture/shrineRituals";
 import { getShamushoGateState } from "@/features/culture/shrineRitualGate";
+import { shrineGoshuinCount } from "@/features/culture/shrine/shamushoGoshuin";
 import { OMIKUJI_COST } from "@/data/culture/omikuji";
 import { localDateKey } from "@/utils/dailyTreasure";
 import { playDangoChime, playUiClick } from "@/utils/soundEffects";
@@ -82,7 +83,8 @@ export function useShrineIslandController() {
     () => new Set(culture.collectedGoshuin.map((record) => record.shrineId)),
     [culture.collectedGoshuin],
   );
-  const collectedCount = shrines.filter((shrine) => collectedIds.has(shrine.id)).length;
+  // 圖鑑 `X / 8` 與護照補寫共用同一個算法（`shrineGoshuinCount`），兩邊不會再算出不同數字。
+  const collectedCount = shrineGoshuinCount(shrines.map((shrine) => shrine.id), collectedIds);
   const geographyMasterCollected = culture.isGoshuinCollected(GEOGRAPHY_MASTER_GOSHUIN_ID);
   const selectedRecord = culture.collectedGoshuin.find((record) => record.shrineId === selectedShrine.id);
   const ritualDone = culture.visitedShrineIds.includes(selectedShrine.id);
@@ -129,6 +131,26 @@ export function useShrineIslandController() {
     playUiClick();
   }, []);
 
+  /**
+   * 打開社務所頒發御朱印彈窗的唯一入口。
+   *
+   * 所有入口（參道節點、參拜完成頁、彩蛋完成頁、圖鑑）都走這裡：
+   * 先把動線標到「社務所」，再開彈窗；彈窗一開啟就會自動入冊（雙重防呆），
+   * 因此不論玩家最後按「收入御朱印收藏冊」、「關閉」或「✕」，收藏與第 5 步都不會漏。
+   */
+  const openShamusho = useCallback(() => {
+    setRitualOpen(false);
+    setEggOpen(false);
+    setPreviewShrineId(null);
+    setOmamoriOpen(false);
+    setEmaOpen(false);
+    setEmaViewId(null);
+    setCatalogOpen(false);
+    setRouteNode("shamusho");
+    setStampOpen(true);
+    playUiClick();
+  }, []);
+
   const handleNodeSelect = useCallback((node: ShrineRouteNodeId) => {
     setRouteNode(node);
     setTeleport({ node, key: teleportKey.current += 1 });
@@ -143,10 +165,8 @@ export function useShrineIslandController() {
       setEggOpen(true);
       return;
     }
-    setRitualOpen(false);
-    setEggOpen(false);
-    setStampOpen(true);
-  }, [openRitual]);
+    openShamusho();
+  }, [openRitual, openShamusho]);
 
   /**
    * 由 3D 場景自動觸發：同一光圈只觸發一次，需離開光圈才會重置。
@@ -276,7 +296,7 @@ export function useShrineIslandController() {
     omamoriOpen, emaOpen, emaViewId, catalogOpen, teleport, virtualMoveRef,
     setRitualOpen, setEggOpen, setStampOpen, setOmikujiOpen, setPreviewShrineId,
     setOmamoriOpen, setEmaOpen, setEmaViewId, setCatalogOpen,
-    closeAllModals, openRitual, handleNodeSelect, handleReachNode, handleNearNodeChange,
+    closeAllModals, openRitual, openShamusho, handleNodeSelect, handleReachNode, handleNearNodeChange,
     handleShrineSelect, handleRitualFinished, handleEggComplete, handleStamp,
     openPreview, openOmamori, openEmaRack, openEmaWish, startRitualFor, handleCollect,
     handleOmikujiDraw,

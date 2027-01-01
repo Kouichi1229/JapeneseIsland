@@ -10,6 +10,7 @@ import {
   SHAMUSHO_GATE_MESSAGES_ZH,
   type ShamushoGateState,
 } from "@/features/culture/shrineRitualGate";
+import { shamushoAutoCollect } from "@/features/culture/shrine/shamushoGoshuin";
 import type { GoshuinRecord, ShrineCultureItem } from "@/features/culture/types";
 import { playDangoChime, playStampSound, playUiClick } from "@/utils/soundEffects";
 
@@ -42,8 +43,10 @@ function reasonText(reason: string | undefined, t: (key: string) => string): str
 /**
  * 社務所御朱印蓋章頒發儀式（PRD §4.3）。
  *
- * 必須先完成參拜禮儀與境內專屬彩蛋才會解鎖；按下蓋章後播放朱印落下的動畫，
- * 再經 CultureProgress 寫入《御朱印收藏冊》（含令和紀年日期）。
+ * 必須先完成參拜禮儀與境內專屬彩蛋才會解鎖。**彈窗一開啟就自動入冊**：
+ * 只要條件成立（`gateState === "ready"`），掛載當下立刻把御朱印寫進收藏冊，
+ * 玩家之後按綠色「收入御朱印收藏冊」、灰色「關閉」或右上角「✕」都不會遺失紀錄。
+ * 手動按「蓋章頒發御朱印」仍保留落印動畫，只是不再是唯一入冊路徑。
  */
 export default function ShamushoStampRitual({
   shrine,
@@ -58,6 +61,8 @@ export default function ShamushoStampRitual({
   const [phase, setPhase] = useState<StampPhase>(collectedRecord ? "stamped" : "idle");
   const [error, setError] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
+  /** 自動入冊只做一次，關閉視窗重開也不會重複寫入。 */
+  const autoCollected = useRef(false);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -70,6 +75,16 @@ export default function ShamushoStampRitual({
   useEffect(() => () => {
     if (timerRef.current) window.clearTimeout(timerRef.current);
   }, []);
+
+  // 開啟彈窗即自動入冊（雙重防呆）：滿足條件就立刻寫入，玩家不必先按蓋章。
+  useEffect(() => {
+    if (autoCollected.current) return;
+    if (!shamushoAutoCollect(gateState)) return;
+    autoCollected.current = true;
+    playStampSound();
+    playDangoChime();
+    void onStamp();
+  }, [gateState, onStamp]);
 
   const eraLabel = useMemo(() => {
     if (collectedRecord) return collectedRecord.eraLabel;

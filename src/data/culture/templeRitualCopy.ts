@@ -28,6 +28,8 @@ export interface TempleRitualCopy {
   /** 特寫演出期間畫面角落的小提示（彈窗收合時只留這一行）。 */
   gestureFocusHint: string;
   stepNext: string;
+  /** 動作演出中提醒玩家「下一步」仍可按。 */
+  stepNextHint: string;
   stepFinish: string;
   stepClose: string;
   stepBellButton: string;
@@ -80,6 +82,7 @@ export const TEMPLE_RITUAL_COPY: Record<ActiveLocale, TempleRitualCopy> = {
     stepGestureDone: '動作演出中…',
     gestureFocusHint: '正在演出禮儀動作…',
     stepNext: '下一步 →',
+    stepNextHint: '（可以隨時按「下一步 →」繼續）',
     stepFinish: '完成五步參拜',
     stepClose: '關閉',
     stepBellButton: '前往鐘樓敲 108 除夜鐘',
@@ -128,6 +131,7 @@ export const TEMPLE_RITUAL_COPY: Record<ActiveLocale, TempleRitualCopy> = {
     stepGestureDone: 'Gesture playing…',
     gestureFocusHint: 'Playing the etiquette gesture…',
     stepNext: 'Next step →',
+    stepNextHint: '(you can tap “Next step →” at any time)',
     stepFinish: 'Finish the five steps',
     stepClose: 'Close',
     stepBellButton: 'Ring the 108 New Year bells',

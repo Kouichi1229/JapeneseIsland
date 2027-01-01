@@ -48,9 +48,10 @@ export interface TempleStep {
 /** 山門前（參道西側、風雷門柱之前）。 */
 export const TEMPLE_STEP_ANCHORS: Record<TempleStepId, { x: number; z: number; radius: number }> = {
   sanmon: { x: 17.7, z: 5, radius: 2.1 },
-  censer: { x: 24.5, z: 6.6, radius: 1.9 },
+  /** 常香爐感應圈站在爐前的參道側邊：爐體本身是實體碰撞，玩家繞著它走。 */
+  censer: { x: 28.2, z: 3.4, radius: 1.7 },
   /** 鐘樓感應圈落在石階正前方的空曠階面：四根木柱與護欄都加了玩家半徑緩衝，站位不卡柱。 */
-  bellTower: { x: 24.3, z: 8.3, radius: 1.5 },
+  bellTower: { x: 29.0, z: 8.0, radius: 1.5 },
   hondo: { x: 31.5, z: 5, radius: 1.8 },
   nokyosho: { x: 32.4, z: 1.1, radius: 1.8 },
 };
