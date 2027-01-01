@@ -5,6 +5,7 @@ import { SHRINES, SHRINE_BY_ID } from "@/data/culture/shrines";
 import { CRAFTS, CRAFT_BY_ID } from "@/data/culture/crafts";
 import { GEOGRAPHY_QUESTIONS, GEOGRAPHY_QUESTION_BY_ID } from "@/data/culture/geographyQuiz";
 import { GEOGRAPHY_MASTER_GOSHUIN_STYLE, GEOGRAPHY_MASTER_GOSHUIN_TITLE } from "@/data/culture/goshuinStyles";
+import { templeGoshuinItem, type TempleGoshuinId } from "@/data/culture/templeGoshuin";
 import { islands } from "@/data/islands";
 import type { Island } from "@/types";
 import { GEOGRAPHY_MASTER_GOSHUIN_ID } from "./constants";
@@ -103,13 +104,15 @@ export function hasValidSpecialtyShop(id: PrefectureId): boolean {
   return getPrefectureIslandIds(id).length > 0;
 }
 
-/** 御朱印顯示資料：八座神社或地理達人（獨立 ID／source）。 */
+/** 御朱印顯示資料：八座神社、地理達人或四大古剎（獨立 ID／source）。 */
 export interface GoshuinDisplayItem {
   id: string;
   title: string;
   subtitle: string;
   source: GoshuinSource;
   style: GoshuinSvgStyle;
+  /** 古剎御朱印（含除夜百八鐘紀念印）改用專屬和紙毛筆 SVG 繪製。 */
+  templeGoshuinId?: TempleGoshuinId;
 }
 
 export function getGoshuinDisplayItem(id: string): GoshuinDisplayItem | undefined {
@@ -120,6 +123,17 @@ export function getGoshuinDisplayItem(id: string): GoshuinDisplayItem | undefine
       subtitle: "連續答對地理問答 3 題的紀念御朱印",
       source: "geography-master",
       style: GEOGRAPHY_MASTER_GOSHUIN_STYLE,
+    };
+  }
+  const temple = templeGoshuinItem(id);
+  if (temple) {
+    return {
+      id: temple.id,
+      title: temple.nameJa,
+      subtitle: `${temple.locationZh}・${temple.landmarkZh}`,
+      source: "temple-island",
+      style: temple.goshuinStyle,
+      templeGoshuinId: temple.id,
     };
   }
   const shrine = SHRINE_BY_ID[id];

@@ -131,6 +131,7 @@ export const GOSHUIN_ILLUSTRATIONS = [
 export const GOSHUIN_SOURCES = [
   "culture-island",
   "geography-master",
+  "temple-island",
 ] as const satisfies readonly GoshuinSource[];
 
 /**

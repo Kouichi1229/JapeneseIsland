@@ -1,5 +1,6 @@
 import { GEOGRAPHY_MASTER_GOSHUIN_ID, GOSHUIN_SOURCES } from "../constants";
 import { SHRINE_BY_ID } from "@/data/culture/shrines";
+import { isTempleGoshuinId } from "@/data/culture/templeGoshuin";
 import { toReiwaLabel } from "../date/japaneseEra";
 import type { AdapterResult, GoshuinInput, GoshuinRecord, PassportAdapter } from "../types";
 
@@ -28,6 +29,9 @@ export function createPassportAdapter(store: PassportStore): PassportAdapter {
       }
       if (input.source === "geography-master") {
         if (input.id !== GEOGRAPHY_MASTER_GOSHUIN_ID) return { ok: false, reason: "geography-master-id-mismatch" };
+      } else if (input.source === "temple-island") {
+        // 四大古剎與除夜百八鐘紀念印走獨立 ID 白名單，不佔用八座神社名額。
+        if (!isTempleGoshuinId(input.id)) return { ok: false, reason: "unknown-temple" };
       } else if (!SHRINE_BY_ID[input.id] || input.id === GEOGRAPHY_MASTER_GOSHUIN_ID) {
         return { ok: false, reason: "unknown-shrine" };
       }

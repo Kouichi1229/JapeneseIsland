@@ -80,3 +80,34 @@
   .temple-bell-option{min-height:48px}
   .temple-bell-strike-button{min-height:56px}
 }
+
+/* 施工單 3/3：四大古剎圖鑑分頁、古剎卡片、和紙毛筆御朱印與大本堂掛牌。 */
+.shrine-catalog-tabs-wrap{margin-top:26px}
+.shrine-catalog-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.shrine-catalog-tab{min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--shrine-border);background:var(--shrine-surface);color:var(--shrine-muted);font-size:.8rem;font-weight:900;letter-spacing:.02em}
+.shrine-catalog-tab.is-active{border-color:var(--temple-gold);background:linear-gradient(160deg,#fdf3dd,#efdcb4);color:#5a3a0e}
+.shrine-catalog-tab:hover{border-color:var(--temple-gold)}
+.shrine-catalog-tabs-wrap .shrine-catalog{margin-top:0}
+.temple-catalog-grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.temple-card-art{flex:none;width:74px;border-radius:8px;overflow:hidden;box-shadow:0 4px 10px #3a241633}
+.temple-card-art svg{display:block;width:100%;height:auto}
+.temple-special-seal{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:16px;padding:14px;border-radius:16px;border:1px dashed var(--temple-gold);background:linear-gradient(160deg,#fdf7ea,#f4e7cc)}
+.temple-special-art{flex:none;width:96px;border-radius:8px;overflow:hidden;box-shadow:0 4px 12px #3a24163d}
+.temple-special-art svg{display:block;width:100%;height:auto}
+.temple-special-body{flex:1;min-width:220px;display:grid;gap:4px;color:#5c4a34}
+.temple-special-body h3{margin:0;font-size:.96rem;color:#5a3a0e}
+.temple-special-body p{margin:0;font-size:.76rem;line-height:1.65}
+.temple-special-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:4px}
+.shrine-catalog-count.is-owned{border-style:solid;border-color:#2c6b41;color:#2c6b41}
+.temple-goshuin-svg{display:block;width:100%;height:auto;border-radius:8px}
+.temple-goshuin-modal .temple-goshuin-figure{max-height:none}
+.temple-goshuin-figure{position:relative;width:100%;max-width:220px;margin:0 auto}
+.temple-goshuin-figure.is-blank{filter:saturate(.55) opacity(.82)}
+.temple-goshuin-claimed{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:#eaf6ed;color:#2c6b41;font-size:.8rem;font-weight:850;line-height:1.6}
+.temple-goshuin-locked-hint{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:#fdf7ea;border:1px dashed #dcc9a6;font-size:.76rem;line-height:1.65;color:#7b6a52}
+.temple-bell-joya{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:linear-gradient(160deg,#fff3d2,#f2dcae);border:1px solid var(--temple-gold);display:grid;gap:6px}
+.temple-bell-joya-button{width:100%}
+.temple-bell-joya-owned{margin:0;font-size:.84rem;font-weight:900;color:#2c6b41}
+.temple-bell-joya-hint{margin:0;font-size:.72rem;line-height:1.6;color:#7b6a52}
+.temple-hondo-plaque{display:block;margin-top:2px;font-size:.72rem;font-weight:900;color:#8a5a12;letter-spacing:.04em}
+.temple-step-target{margin:0 0 4px;font-size:.78rem;font-weight:850;color:#8a5a12;letter-spacing:.02em}

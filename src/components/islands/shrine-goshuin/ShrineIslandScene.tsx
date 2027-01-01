@@ -35,6 +35,7 @@ export default function ShrineIslandScene({
   emaWishes,
   onOpenEmaRack,
   onOpenEmaWish,
+  templeName,
 }: ShrineIslandSceneProps) {
   const pageHidden = usePageHidden();
   const camera = useMemo(() => ({
@@ -64,6 +65,7 @@ export default function ShrineIslandScene({
         emaWishes={emaWishes}
         onOpenEmaRack={onOpenEmaRack}
         onOpenEmaWish={onOpenEmaWish}
+        templeName={templeName}
       />
     </Canvas>
     <SceneLoadingOverlay label="神社參道載入中…" hint="正在立起鳥居、鋪設石階與點亮燈籠" />

@@ -66,7 +66,7 @@ function HondoRoof() {
   </group>;
 }
 
-export default function TempleHondo() {
+export default function TempleHondo({ templeName }: { templeName?: string } = {}) {
   const { locale } = useI18nOrDefault();
   const podiumWidth = H.podium.x1 - H.podium.x0;
   const podiumDepth = H.podium.z1 - H.podium.z0;
@@ -160,6 +160,7 @@ export default function TempleHondo() {
     >
       <span className={`shrine-landmark-label ${WORLD_FLOAT_LABEL_CLASS} is-temple`}>
         {templeLabel(locale, "hondo")}
+        {templeName && <span className="temple-hondo-plaque" lang="ja">{templeName}</span>}
       </span>
     </Html>
   </group>;

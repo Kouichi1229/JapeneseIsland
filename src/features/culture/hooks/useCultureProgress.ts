@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useProgress } from "@/hooks/useProgress";
 import { SHRINE_BY_ID } from "@/data/culture/shrines";
 import { GEOGRAPHY_MASTER_GOSHUIN_ID, GEOGRAPHY_MASTER_STREAK_TARGET } from "../constants";
+import { templeGoshuinItem } from "@/data/culture/templeGoshuin";
 import { toReiwaLabel } from "../date/japaneseEra";
 import { createAvatarWardrobeAdapter, isKnownCosmeticId } from "../adapters/avatarWardrobeAdapter";
 import { CULTURE_UPDATED_EVENT } from "../adapters/saveCodeAdapter";
@@ -16,6 +17,11 @@ import type { CultureProgress, CultureProgressActions, CultureProgressView, Gosh
 export interface CultureProgressHook extends CultureProgressView, CultureProgressActions {
   /** 連續答對達標後寫入地理達人御朱印（獨立 ID／source，不佔用八神社）。 */
   collectGeographyMasterGoshuin(): Promise<{ ok: boolean; reason?: string }>;
+  /**
+   * 四大古剎與「除夜百八鐘」紀念印寫入護照（獨立 ID／source，不佔用八神社）。
+   * 復用既有的御朱印收藏陣列，不新增任何 LocalStorage key。
+   */
+  collectTempleGoshuin(templeId: string): Promise<{ ok: boolean; reason?: string }>;
   /** 載入時的容錯診斷（壞 JSON、未知版本等），供除錯顯示。 */
   diagnostics: string[];
 }
@@ -95,7 +101,7 @@ export function useCultureProgress(options: UseCultureProgressOptions = {}): Cul
   const writeGoshuin = useCallback(async (
     id: string,
     title: string,
-    source: "culture-island" | "geography-master",
+    source: "culture-island" | "geography-master" | "temple-island",
   ): Promise<{ ok: boolean; reason?: string }> => {
     if (passport.hasGoshuin(id)) return { ok: true, reason: "already-collected" };
     const at = now();
@@ -162,6 +168,12 @@ export function useCultureProgress(options: UseCultureProgressOptions = {}): Cul
     return writeGoshuin(GEOGRAPHY_MASTER_GOSHUIN_ID, "地理達人", "geography-master");
   }, [writeGoshuin]);
 
+  const collectTempleGoshuin = useCallback((templeId: string) => {
+    const temple = templeGoshuinItem(templeId);
+    if (!temple) return Promise.resolve({ ok: false, reason: "unknown-temple" });
+    return writeGoshuin(temple.id, temple.nameJa, "temple-island");
+  }, [writeGoshuin]);
+
   const completeCraft = useCallback((craftId: string) => completeCraftWithStore(craftId, {
     getCompletedCraftIds: () => progressRef.current.completedCraftIds,
     wardrobe,
@@ -208,6 +220,7 @@ export function useCultureProgress(options: UseCultureProgressOptions = {}): Cul
     markShrineEggCompleted,
     collectGoshuin,
     collectGeographyMasterGoshuin,
+    collectTempleGoshuin,
     completeCraft,
     recordGeographyAnswer,
     recordSilhouetteAnswer,

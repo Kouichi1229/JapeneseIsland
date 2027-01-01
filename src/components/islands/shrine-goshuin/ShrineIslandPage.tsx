@@ -17,7 +17,7 @@ import { ShrineStatsRow } from "./ShrineStatsRow";
 import ShrineIslandScene from "./ShrineIslandScene";
 import ShrineApproach from "./ShrineApproach";
 import ShrineRouteIcon from "./ShrineRouteIcons";
-import ShrineSelector from "./ShrineSelector";
+import ShrineCatalogPanel from "./ShrineCatalogPanel";
 import ShrineRitualFlow from "./ShrineRitualFlow";
 import ShrineSpecialEgg from "./ShrineSpecialEgg";
 import ShamushoStampRitual from "./ShamushoStampRitual";
@@ -28,6 +28,8 @@ import EmaWishModal from "./EmaWishModal";
 import TempleApproach from "./temple/TempleApproach";
 import TempleStepPanel from "./temple/TempleStepPanel";
 import TempleBellQuestPanel from "./temple/TempleBellQuestPanel";
+import TempleGoshuinModal from "./TempleGoshuinModal";
+import { templeGoshuinItem } from "@/data/culture/templeGoshuin";
 
 /**
  * 神社與御朱印島頁面（掛在既有 /island/shrine-goshuin 動態路由下）。
@@ -53,7 +55,13 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
   } = useShrineIslandController();
 
   // 神佛雙模式：走過連通橋就切到古寺五步，108 除夜鐘的撞鐘狀態也在這裡。
-  const temple = useTempleWorship({ addCoins: userProgress.addCoins });
+  const temple = useTempleWorship({
+    addCoins: userProgress.addCoins,
+    collectedGoshuinIds: collectedIds,
+    collectTempleGoshuin: culture.collectTempleGoshuin,
+  });
+  const sealTemple = temple.sealTempleId ? templeGoshuinItem(temple.sealTempleId) : undefined;
+  const sealTempleCollected = sealTemple ? collectedIds.has(sealTemple.id) : false;
   const templeModalOpen = temple.stepOpen || temple.bellOpen;
   const activeTempleStep = templeStep(temple.currentStep);
 
@@ -106,6 +114,7 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
         onSelectTempleStep={temple.selectStep}
         templeStrikeToken={temple.bellState.strikeToken}
         gesture={temple.gesture}
+        templeName={temple.selectedTemple.nameJa}
       />
 
       {nearNode && ritualDone && (nearNode === "temizuya" || nearNode === "haiden") && (
@@ -231,35 +240,19 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
       走過連通橋進入古寺區，右側會換成古寺五步：山門一禮 → 常香爐撥煙 → 108 除夜鐘 → 大本堂合掌（不拍手）→ 納經所領御朱印。
     </p>
 
-    <ShrineSelector
+    <ShrineCatalogPanel
       shrines={shrines}
-      selectedId={selectedShrineId}
-      collectedIds={collectedIds}
-      onSelect={handleShrineSelect}
-      onPreview={openPreview}
+      selectedShrineId={selectedShrineId}
+      collectedShrineIds={collectedIds}
+      onSelectShrine={handleShrineSelect}
+      onPreviewShrine={openPreview}
+      selectedTempleId={temple.selectedTempleId}
+      collectedGoshuinIds={collectedIds}
+      onSelectTemple={temple.selectTemple}
+      onPreviewTemple={temple.openSealPreview}
+      catalogOpen={catalogOpen}
+      onCloseCatalog={() => setCatalogOpen(false)}
     />
-
-    {catalogOpen && <div className="daily-modal-backdrop shrine-catalog-backdrop" role="presentation" onClick={() => setCatalogOpen(false)}>
-      <section
-        className="daily-modal shrine-catalog-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-label="八座名社圖鑑"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <button type="button" className="daily-modal-close" onClick={() => setCatalogOpen(false)} aria-label="關閉圖鑑">×</button>
-        <ShrineSelector
-          shrines={shrines}
-          selectedId={selectedShrineId}
-          collectedIds={collectedIds}
-          onSelect={handleShrineSelect}
-          onPreview={(id) => {
-            setCatalogOpen(false);
-            openPreview(id);
-          }}
-        />
-      </section>
-    </div>}
 
     {ritualOpen && <ShrineRitualFlow
       key={`${selectedShrine.id}-${ritualPhase}`}
@@ -355,6 +348,7 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
       isLastStep={activeTempleStep.order === 5}
       gesturePlaying={temple.gesturePlaying}
       goshuinOwned={temple.goshuinOwned}
+      templeName={temple.selectedTemple.nameJa}
       onGesture={temple.performGesture}
       onNext={temple.nextStep}
       onOpenBell={temple.openBell}
@@ -364,12 +358,29 @@ export default function ShrineIslandPage({ island }: { island: Island }) {
 
     {temple.bellOpen && <TempleBellQuestPanel
       state={temple.bellState}
+      joyaOwned={temple.joyaOwned}
+      joyaClaimable={temple.joyaClaimable}
       onAnswer={temple.answerBell}
       onAdvance={temple.advanceBell}
       onFinalStrike={temple.finalStrike}
       onHandStrike={temple.handStrike}
       onModeChange={temple.changeBellMode}
+      onClaimJoyaSeal={temple.claimJoyaSeal}
       onClose={temple.closeBell}
+    />}
+
+    {sealTemple && <TempleGoshuinModal
+      temple={sealTemple}
+      collected={sealTempleCollected}
+      collectedAtISO={culture.collectedGoshuin.find((record) => record.shrineId === sealTemple.id)?.collectedAtISO}
+      justClaimed={temple.sealJustClaimed}
+      onClose={temple.closeSeal}
+      onGoToNokyosho={sealTemple.id === temple.selectedTempleId && !sealTempleCollected
+        ? () => {
+          temple.closeSeal();
+          temple.selectStep("nokyosho");
+        }
+        : undefined}
     />}
   </main>;
 }

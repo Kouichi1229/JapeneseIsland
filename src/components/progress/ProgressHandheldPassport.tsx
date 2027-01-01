@@ -6,7 +6,7 @@ import { formatSavedAt } from '../../features/progress/selectors/progressFormatt
 import { useI18n } from '../../i18n';
 import { OKINAWA_INN_BOOKMARK, OKINAWA_INN_BOOKMARK_COPY } from '../../data/okinawa/innBookmark';
 import { useOkinawaInnBookmark } from '../../features/okinawa/hooks/useOkinawaInnBookmark';
-import GoshuinSvg from '../culture/GoshuinSvg';
+import GoshuinArtwork from '../culture/GoshuinArtwork';
 import OkinawaInnBookmarkSvg from '../culture/OkinawaInnBookmarkSvg';
 import KanazawaCertificateSection from './KanazawaCertificateSection';
 import ShirakawaCertificateSection from './ShirakawaCertificateSection';
@@ -136,7 +136,7 @@ export default function ProgressHandheldPassport({
                     onClick={() => onZoomGoshuin(record.shrineId)}
                     aria-label={`放大檢視 ${display.title} 御朱印`}
                   >
-                    <GoshuinSvg style={display.style} eraLabel={record.eraLabel} title={display.title} compact />
+                    <GoshuinArtwork display={display} eraLabel={record.eraLabel} compact />
                     <span><strong>{display.title}</strong><small>{record.eraLabel}</small></span>
                   </button>
                 ))}

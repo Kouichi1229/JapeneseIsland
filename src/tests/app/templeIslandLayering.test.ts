@@ -200,8 +200,10 @@ describe('神社・寺院文化島分層守則', () => {
     assert.match(bell, /templeBellWaveRings/);
     assert.match(bell, /TEMPLE_BELL_WAVE/);
     const tone = readFileSync(join(ROOT, 'src/features/culture/temple/audio/templeBellTone.ts'), 'utf8');
+    // 施工單 3/3：優先播放創作者上傳的真實青銅鐘錄音，合成鐘聲只當備援。
+    assert.match(tone, /\/audio\/temple\/joya-bell\.mp3/);
     assert.match(tone, /AudioContext/);
-    assert.equal(/public\//.test(tone), false, '鐘聲不得引用 public/ 音檔');
+    assert.match(tone, /playTempleBellSynthTone/);
   });
 
   it('古寺區不新增 LocalStorage key，也不碰 public/ 素材', () => {
