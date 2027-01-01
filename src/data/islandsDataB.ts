@@ -208,6 +208,26 @@ export const ISLANDS_B: Island[] = [
     ]
   },
   {
+    "id": "temple-joya",
+    "name": "古剎・除夜鐘島",
+    "region": "culture",
+    "subtitle": "風雷山門、弁天山鐘樓與 108 除夜鐘",
+    "description": "獨立於神社島的佛寺之島。穿過朱紅風雷山門、撥開常香爐的白煙，在弁天山鐘樓敲響 108 除夜鐘，再到大本堂合掌（不拍手）、納經所向僧侶領御朱印。四大古剎圖鑑與五款原創和紙毛筆御朱印都收進冒險者護照，與神社島的八座名社形成「神佛文化雙島」。",
+    "themeColor": "#8a5a3b",
+    "radius": 11,
+    "position": WORLD_ISLAND_POSITIONS['temple-joya'],
+    "landmarkType": "temple-joya",
+    "landmarkName": "風雷山門・黑瓦大本堂・弁天山鐘樓",
+    "season": "winter",
+    "prefecture": "日本全国・四大古剎",
+    "hasShrine": false,
+    "spots": [
+      { "id": "temple-spot-1", "name": "風雷山門與巨型紅燈籠", "description": "朱紅雙柱與煙燻黑瓦，跨過門檻前輕輕一禮。", "offset": [0, -6.15], "kind": "shrine" },
+      { "id": "temple-spot-2", "name": "弁天山鐘樓與 108 除夜鐘", "description": "推動撞木撞響青銅大梵鐘，一聲一聲送走一百零八個煩惱。", "offset": [-6.0, 4.35], "kind": "tower" },
+      { "id": "temple-spot-3", "name": "大本堂與納經所", "description": "合掌一禮不拍手，再到納經所向僧侶領受原創御朱印。", "offset": [6.0, 4.35], "kind": "museum" }
+    ]
+  },
+  {
     "id": "traditional-crafts",
     "name": "和風職人體驗島",
     "region": "culture",

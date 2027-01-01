@@ -4,8 +4,8 @@ import { COMING_SOON_ISLAND_IDS, WORLD_ISLAND_POSITIONS } from '../../data/world
 describe('世界群島緊湊座標', () => {
   const entries = Object.entries(WORLD_ISLAND_POSITIONS);
 
-  it('23 島全在海平面且收攏於緊湊海域', () => {
-    expect(entries).toHaveLength(23);
+  it('24 島全在海平面且收攏於緊湊海域', () => {
+    expect(entries).toHaveLength(24);
     for (const [, [x, y, z]] of entries) {
       expect(y).toBe(0);
       expect(Math.abs(x)).toBeLessThanOrEqual(125);

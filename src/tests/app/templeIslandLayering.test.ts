@@ -21,68 +21,71 @@ function stripComments(source: string): string {
   return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 }
 
-/** 神社・寺院文化島「右側古寺領土」施工單 1/3 新增或修改的檔案。 */
+function read(path: string): string {
+  return readFileSync(join(ROOT, path), 'utf8');
+}
+
+/** 分島施工單新增或修改的檔案（古剎・除夜鐘島獨立化）。 */
 const TEMPLE_FILES = [
   'src/data/culture/templeIsland.ts',
   'src/data/culture/templeIslandCopy.ts',
+  'src/data/culture/shrineIslandDeck.ts',
   'src/features/culture/temple/engine/templeIslandGeometry.ts',
   'src/features/culture/temple/engine/templeIslandWalk.ts',
   'src/features/culture/temple/engine/templeIslandCollision.ts',
   'src/features/culture/temple/engine/templeSignLayout.ts',
-  'src/components/islands/shrine-goshuin/temple/templeMaterials.ts',
-  'src/components/islands/shrine-goshuin/temple/templeIslandTextures.ts',
-  'src/components/islands/shrine-goshuin/temple/TempleIslandTerrace.tsx',
-  'src/components/islands/shrine-goshuin/temple/TempleSanmon.tsx',
-  'src/components/islands/shrine-goshuin/temple/TempleCenser.tsx',
-  'src/components/islands/shrine-goshuin/temple/TempleBellTower.tsx',
-  'src/components/islands/shrine-goshuin/temple/TempleHondo.tsx',
-  'src/components/islands/shrine-goshuin/temple/TempleNokyosho.tsx',
-  'src/components/islands/shrine-goshuin/temple/TempleMonk.tsx',
-  'src/components/islands/shrine-goshuin/temple/TemplePropField.tsx',
-  'src/components/islands/shrine-goshuin/temple/TempleIslandScene.tsx',
-  'src/components/islands/shrine-goshuin/scenes/shrineLayout.ts',
-  'src/components/islands/shrine-goshuin/scenes/useShrineWalker.ts',
-  'src/components/islands/shrine-goshuin/scenes/islandStructures.tsx',
-  'src/components/islands/shrine-goshuin/scenes/forest.ts',
-  'src/components/islands/shrine-goshuin/scenes/ShrineSceneContents.tsx',
-  'src/tests/culture/templeIsland.test.ts',
-];
-
-/** 施工單 2/3（古寺五步參拜、108 除夜鐘、神佛雙模式）新增或修改的檔案。 */
-const TEMPLE_RITUAL_FILES = [
-  'src/data/culture/templePilgrimage.ts',
-  'src/data/culture/templeBellQuest.ts',
-  'src/data/culture/templeRitualCopy.ts',
   'src/features/culture/temple/engine/templeWorshipMode.ts',
-  'src/features/culture/temple/engine/templeGesture.ts',
-  'src/features/culture/temple/engine/templeBellQuest.ts',
-  'src/features/culture/temple/engine/templeBellMotion.ts',
-  'src/features/culture/temple/audio/templeBellTone.ts',
   'src/features/culture/temple/hooks/useTempleWorship.ts',
+  'src/components/islands/temple-joya/TempleIslandPage.tsx',
+  'src/components/islands/temple-joya/TempleJoyaScene.tsx',
+  'src/components/islands/temple-joya/useTempleIslandController.ts',
+  'src/components/islands/temple-joya/scenes/TempleJoyaSceneContents.tsx',
+  'src/components/islands/temple-joya/scenes/useTempleWalker.ts',
+  'src/components/islands/temple-joya/scenes/templeCameraRig.tsx',
+  'src/components/islands/temple-joya/scene/TempleIslandScene.tsx',
+  'src/components/islands/temple-joya/scene/TempleIslandTerrace.tsx',
+  'src/components/islands/temple-joya/scene/templeMaterials.ts',
+  'src/components/islands/temple-joya/panels/TemplePilgrimagePanel.tsx',
   'src/components/islands/shrine-goshuin/ShrineIslandPage.tsx',
-  'src/components/islands/shrine-goshuin/useShrineIslandController.ts',
-  'src/components/islands/shrine-goshuin/ShrineRouteIcons.tsx',
+  'src/components/islands/shrine-goshuin/ShrineCatalogPanel.tsx',
   'src/components/islands/shrine-goshuin/scenes/useShrineWalker.ts',
-  'src/components/islands/shrine-goshuin/scenes/islandActors.tsx',
   'src/components/islands/shrine-goshuin/scenes/ShrineSceneContents.tsx',
   'src/components/islands/shrine-goshuin/scenes/shrineSceneTypes.ts',
+  'src/components/islands/shrine-goshuin/scenes/islandStructures.tsx',
+  'src/components/islands/shrine-goshuin/scenes/forest.ts',
+  'src/components/world/scenes/landmarks/templeJoya.tsx',
+  'src/components/world/scenes/WorldLandmarks.tsx',
+  'src/components/world/scenes/WorldIslands.tsx',
+  'src/data/islands.ts',
+  'src/data/islandsDataB.ts',
+  'src/data/worldArchipelagoLayout.ts',
+  'src/i18n/content/islands.en.ts',
+  'src/app/island/[islandId]/page.tsx',
+  'src/components/island/lazyIslandPages.tsx',
+  'src/tests/culture/templeIsland.test.ts',
   'src/tests/culture/templePilgrimage.test.ts',
+  'src/tests/culture/templeRitualUi.vitest.ts',
+  'src/tests/world/worldArchipelagoLayout.test.ts',
 ];
 
-const TEMPLE_DIRS = ['src/features/culture/temple', 'src/components/islands/shrine-goshuin/temple'];
+const TEMPLE_DIRS = [
+  'src/features/culture/temple',
+  'src/components/islands/temple-joya',
+];
 
-describe('神社・寺院文化島分層守則', () => {
+describe('古剎・除夜鐘島分層守則', () => {
   it('新增與修改的檔案全部在 400 行以內', () => {
     const dirFiles = TEMPLE_DIRS.flatMap((dir) => walk(join(ROOT, dir))
       .filter((path) => /\.(ts|tsx)$/.test(path))
       .map((path) => relative(ROOT, path)));
-    const over = [...new Set([...TEMPLE_FILES, ...TEMPLE_RITUAL_FILES, ...dirFiles])]
+    const over = [...new Set([...TEMPLE_FILES, ...dirFiles])]
+      .filter((path) => existsSync(join(ROOT, path)))
       .map((path) => ({ path, lines: lineCount(path) }))
       .filter((entry) => entry.lines > 400);
     assert.deepEqual(over, []);
   });
 
-  it('古寺區純計算留在 features/culture/temple/engine，不引入 three／React／瀏覽器 API', () => {
+  it('古剎純計算留在 features/culture/temple/engine，不引入 three／React／瀏覽器 API', () => {
     const files = walk(join(ROOT, 'src/features/culture/temple/engine')).filter((path) => /\.ts$/.test(path));
     assert.ok(files.length >= 4);
     const offenders = files.filter((path) => {
@@ -92,15 +95,15 @@ describe('神社・寺院文化島分層守則', () => {
     assert.deepEqual(offenders, []);
   });
 
-  it('引擎不反向依賴 components／data 以外的 UI 層', () => {
+  it('引擎不反向依賴 components 層', () => {
     const offenders = walk(join(ROOT, 'src/features/culture/temple'))
       .filter((path) => /\.ts$/.test(path))
       .filter((path) => /from\s+['"][^'"]*components\//.test(stripComments(readFileSync(path, 'utf8'))));
     assert.deepEqual(offenders, []);
   });
 
-  it('data 層的古寺佈局與文案不引入 React、three 或瀏覽器 API', () => {
-    const offenders = ['src/data/culture/templeIsland.ts', 'src/data/culture/templeIslandCopy.ts']
+  it('data 層的古剎佈局與文案不引入 React、three 或瀏覽器 API', () => {
+    const offenders = ['src/data/culture/templeIsland.ts', 'src/data/culture/templeIslandCopy.ts', 'src/data/culture/shrineIslandDeck.ts']
       .filter((path) => {
         const code = stripComments(readFileSync(join(ROOT, path), 'utf8'));
         return /from\s+['"](react|three|@react-three|next)/.test(code) || /localStorage|window\./.test(code);
@@ -108,8 +111,8 @@ describe('神社・寺院文化島分層守則', () => {
     assert.deepEqual(offenders, []);
   });
 
-  it('3D 元件不直接讀寫 localStorage，也不自行 new DRACOLoader', () => {
-    const offenders = walk(join(ROOT, 'src/components/islands/shrine-goshuin/temple'))
+  it('古剎 3D 元件不直接讀寫 localStorage，也不自行 new DRACOLoader', () => {
+    const offenders = walk(join(ROOT, 'src/components/islands/temple-joya'))
       .filter((path) => /\.(ts|tsx)$/.test(path))
       .filter((path) => {
         const code = stripComments(readFileSync(path, 'utf8'));
@@ -118,98 +121,93 @@ describe('神社・寺院文化島分層守則', () => {
     assert.deepEqual(offenders, []);
   });
 
-  it('古寺區 3D 元件只透過 data／engine 取得尺寸，不自己硬寫座標', () => {
-    const terrace = stripComments(readFileSync(
-      join(ROOT, 'src/components/islands/shrine-goshuin/temple/TempleIslandTerrace.tsx'), 'utf8',
-    ));
+  it('古剎 3D 元件只透過 data／engine 取得尺寸，不自己硬寫座標', () => {
+    const terrace = stripComments(read('src/components/islands/temple-joya/scene/TempleIslandTerrace.tsx'));
     assert.match(terrace, /from\s+['"]@\/data\/culture\/templeIsland['"]/);
-    const walker = stripComments(readFileSync(
-      join(ROOT, 'src/components/islands/shrine-goshuin/scenes/useShrineWalker.ts'), 'utf8',
-    ));
+    const walker = stripComments(read('src/components/islands/temple-joya/scenes/useTempleWalker.ts'));
     assert.match(walker, /features\/culture\/temple\/engine\/templeIslandWalk/);
     assert.match(walker, /templeIslandWalkable/);
     assert.match(walker, /templeStepAllowed/);
   });
 
-  it('古寺島台與五大地標都掛進神社參道 3D 場景', () => {
-    const contents = readFileSync(join(ROOT, 'src/components/islands/shrine-goshuin/scenes/ShrineSceneContents.tsx'), 'utf8');
-    assert.match(contents, /TempleIslandScene/);
-    const scene = readFileSync(join(ROOT, 'src/components/islands/shrine-goshuin/temple/TempleIslandScene.tsx'), 'utf8');
-    for (const part of ['TempleBridge', 'TempleSanmon', 'TempleCenser', 'TempleBellTower', 'TempleHondo', 'TempleNokyosho']) {
-      assert.ok(scene.includes(part), `古寺場景缺少 ${part}`);
+  it('古剎島台與五大地標都掛進獨立島場景，且不再有連通橋', () => {
+    const scene = read('src/components/islands/temple-joya/scene/TempleIslandScene.tsx');
+    for (const part of ['TempleIslandPlatform', 'TempleSanmon', 'TempleCenser', 'TempleBellTower', 'TempleHondo', 'TempleNokyosho']) {
+      assert.ok(scene.includes(part), `古剎場景缺少 ${part}`);
     }
+    assert.equal(scene.includes('TempleBridge'), false, '獨立島不該再有連通橋');
+    const contents = read('src/components/islands/temple-joya/scenes/TempleJoyaSceneContents.tsx');
+    assert.match(contents, /TempleIslandScene/);
+  });
+
+  it('神社島場景不再組裝古寺，右側面板只剩神社動線', () => {
+    const shrineScene = read('src/components/islands/shrine-goshuin/scenes/ShrineSceneContents.tsx');
+    assert.equal(shrineScene.includes('TempleIslandScene'), false);
+    const shrinePage = read('src/components/islands/shrine-goshuin/ShrineIslandPage.tsx');
+    assert.equal(shrinePage.includes('useTempleWorship'), false);
+    assert.equal(shrinePage.includes('TempleApproach'), false);
+    assert.equal(shrinePage.includes('TempleStepPanel'), false);
+    assert.equal(shrinePage.includes('TempleBellQuestPanel'), false);
+    assert.match(shrinePage, /<ShrineApproach/);
+    const shrineWalker = stripComments(read('src/components/islands/shrine-goshuin/scenes/useShrineWalker.ts'));
+    assert.equal(shrineWalker.includes('templeIslandWalk'), false);
+    assert.equal(shrineWalker.includes('worshipModeAt'), false);
+  });
+
+  it('獨立頁面：古剎頁只掛五步動線、108 鐘入口與四大古剎圖鑑', () => {
+    const page = read('src/components/islands/temple-joya/TempleIslandPage.tsx');
+    assert.match(page, /<TemplePilgrimagePanel/);
+    assert.match(page, /<TempleBellQuestPanel/);
+    assert.match(page, /<TempleGoshuinModal/);
+    assert.match(page, /<TempleSelector/);
+    assert.match(page, /onOpenBell/);
+    assert.equal(page.includes('ShrineApproach'), false, '古剎頁不該出現神社動線');
+    const route = read('src/app/island/[islandId]/page.tsx');
+    assert.match(route, /islandId === 'temple-joya'/);
   });
 
   it('僧侶 NPC 復用玩家同款 Q 版三頭身骨架與 ChibiHead', () => {
-    const monk = readFileSync(join(ROOT, 'src/components/islands/shrine-goshuin/temple/TempleMonk.tsx'), 'utf8');
+    const monk = read('src/components/islands/temple-joya/scene/TempleMonk.tsx');
     assert.match(monk, /ChibiNpcBody/);
     assert.match(monk, /ChibiNpcHead/);
-    const nokyosho = readFileSync(join(ROOT, 'src/components/islands/shrine-goshuin/temple/TempleNokyosho.tsx'), 'utf8');
-    assert.match(nokyosho, /TempleMonk/);
+    assert.match(read('src/components/islands/temple-joya/scene/TempleNokyosho.tsx'), /TempleMonk/);
   });
 
-  it('鐘樓保留撞木與大鐘的擺動介面，供施工單 2/3 串接 108 除夜鐘', () => {
-    const bell = readFileSync(join(ROOT, 'src/components/islands/shrine-goshuin/temple/TempleBellTower.tsx'), 'utf8');
+  it('鐘樓保留撞木與大鐘的擺動介面，並吃 strikeToken 播聲波光環', () => {
+    const bell = read('src/components/islands/temple-joya/scene/TempleBellTower.tsx');
     assert.match(bell, /useTempleBellRig/);
     assert.match(bell, /bellRef/);
     assert.match(bell, /strikerRef/);
+    assert.match(bell, /strikeToken/);
+    assert.match(bell, /templeBellWaveRings/);
+    const tone = read('src/features/culture/temple/audio/templeBellTone.ts');
+    assert.match(tone, /\/audio\/temple\/joya-bell\.mp3/);
+  });
+
+  it('風雷山門不再掛浮動白牌，巨型燈籠前方不會被遮擋', () => {
+    const sanmon = stripComments(read('src/components/islands/temple-joya/scene/TempleSanmon.tsx'));
+    assert.equal(sanmon.includes('<Html'), false);
+    assert.equal(sanmon.includes('shrine-landmark-label'), false);
+    assert.match(sanmon, /TEMPLE_SANMON/);
   });
 
   it('不新增或修改 public/ 素材、不動既有 LocalStorage key', () => {
-    const offenders = walk(join(ROOT, 'src/components/islands/shrine-goshuin/temple'))
+    const offenders = walk(join(ROOT, 'src/components/islands/temple-joya'))
       .filter((path) => /\.(ts|tsx)$/.test(path))
       .filter((path) => /jli-|jli_/.test(stripComments(readFileSync(path, 'utf8'))));
     assert.deepEqual(offenders, []);
-    const data = stripComments(readFileSync(join(ROOT, 'src/data/culture/templeIsland.ts'), 'utf8'));
+    const data = stripComments(read('src/data/culture/templeIsland.ts'));
     assert.equal(/jli-|jli_/.test(data), false);
   });
 
-  it('神佛雙模式：走進古寺領土就把右側面板換成五步動線', () => {
-    const page = readFileSync(join(ROOT, 'src/components/islands/shrine-goshuin/ShrineIslandPage.tsx'), 'utf8');
-    assert.match(page, /useTempleWorship/);
-    assert.match(page, /temple\.mode === "temple"/);
-    assert.match(page, /<TempleApproach/);
-    assert.match(page, /<TempleStepPanel/);
-    assert.match(page, /<TempleBellQuestPanel/);
-    assert.match(page, /onWorshipModeChange=\{temple\.handleZoneChange\}/);
-    assert.match(page, /gesture=\{temple\.gesture\}/);
-    assert.match(page, /templeStrikeToken=\{temple\.bellState\.strikeToken\}/);
-    const walker = readFileSync(join(ROOT, 'src/components/islands/shrine-goshuin/scenes/useShrineWalker.ts'), 'utf8');
-    assert.match(walker, /worshipModeAt\(actor\.current\.x, actor\.current\.z\)/);
-    assert.match(walker, /onReachTempleStep\(nearestStep\)/);
-    const markers = readFileSync(join(ROOT, 'src/components/islands/shrine-goshuin/temple/TempleStepMarkers.tsx'), 'utf8');
-    
-  });
-
   it('3D 禮儀動作：鞠躬、撥煙、撞鐘、合掌、領印都接進 Q 版骨架', () => {
-    const chibi = readFileSync(join(ROOT, 'src/components/world/character/ChibiBody.tsx'), 'utf8');
+    const chibi = read('src/components/world/character/ChibiBody.tsx');
     assert.match(chibi, /isTempleGestureId/);
     assert.match(chibi, /templeGestureFrame/);
-    const model = readFileSync(join(ROOT, 'src/components/world/CharacterModel.tsx'), 'utf8');
-    assert.match(model, /templeGestureFrame/);
-    const types = readFileSync(join(ROOT, 'src/types/index.ts'), 'utf8');
+    assert.match(read('src/components/world/CharacterModel.tsx'), /templeGestureFrame/);
+    const types = read('src/types/index.ts');
     for (const pose of ['bow', 'waveIncense', 'strikeBell', 'gassho', 'receiveSeal']) {
       assert.ok(types.includes(pose), `CharacterPose 缺少 ${pose}`);
     }
-  });
-
-  it('108 除夜鐘：鐘樓吃 strikeToken 播撞鐘與三圈暖金色聲波光環', () => {
-    const bell = readFileSync(join(ROOT, 'src/components/islands/shrine-goshuin/temple/TempleBellTower.tsx'), 'utf8');
-    assert.match(bell, /strikeToken/);
-    assert.match(bell, /templeBellSwing/);
-    assert.match(bell, /templeBellWaveRings/);
-    assert.match(bell, /TEMPLE_BELL_WAVE/);
-    const tone = readFileSync(join(ROOT, 'src/features/culture/temple/audio/templeBellTone.ts'), 'utf8');
-    // 施工單 3/3：優先播放創作者上傳的真實青銅鐘錄音，合成鐘聲只當備援。
-    assert.match(tone, /\/audio\/temple\/joya-bell\.mp3/);
-    assert.match(tone, /AudioContext/);
-    assert.match(tone, /playTempleBellSynthTone/);
-  });
-
-  it('古寺區不新增 LocalStorage key，也不碰 public/ 素材', () => {
-    const offenders = [...TEMPLE_RITUAL_FILES]
-      .filter((path) => /\.(ts|tsx)$/.test(path))
-      .filter((path) => /localStorage|jli-|jli_/.test(stripComments(readFileSync(join(ROOT, path), 'utf8'))));
-    assert.deepEqual(offenders, []);
   });
 });

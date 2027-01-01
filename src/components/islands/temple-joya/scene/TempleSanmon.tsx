@@ -5,12 +5,10 @@
  *
  * 燈籠貼圖由 `useTempleLanternTexture` 以 CanvasTexture 毛筆直書「風雷門」，
  * 立柱位置與步行碰撞盒共用 `TEMPLE_BLOCKS` 的同一組座標。
+ * 山門本身已自帶巨型燈籠與黑瓦屋頂，因此不再掛浮動白牌，
+ * 燈籠前方不會被介面標籤遮住。
  */
-import { Html } from "@react-three/drei";
 import { TEMPLE_SANMON } from "@/data/culture/templeIsland";
-import { templeLabel } from "@/data/culture/templeIslandCopy";
-import { useI18nOrDefault } from "@/i18n";
-import { WORLD_FLOAT_LABEL_CLASS } from "@/components/world/WorldFloatLabel";
 import { TEMPLE_MATERIALS as M } from "./templeMaterials";
 import { useTempleLanternTexture } from "./templeIslandTextures";
 
@@ -72,7 +70,6 @@ function GiantLantern() {
 }
 
 export default function TempleSanmon() {
-  const { locale } = useI18nOrDefault();
   const gap = S.lanternRadius + 0.18;
   const lintelHalf = (S.lintelLength / 2 - gap) / 2;
   return <group position={[S.x, 0, S.z]}>
@@ -105,10 +102,5 @@ export default function TempleSanmon() {
     <SanmonRoof />
     <GiantLantern />
     <pointLight position={[0, S.lanternY, 0]} intensity={7} distance={11} decay={2} color="#ffb765" />
-    <Html position={[0, S.roofY + 1.15, 0]} center distanceFactor={20} style={{ pointerEvents: "none" }} zIndexRange={[1, 10]}>
-      <span className={`shrine-landmark-label ${WORLD_FLOAT_LABEL_CLASS} is-temple`}>
-        {templeLabel(locale, "sanmon")}
-      </span>
-    </Html>
   </group>;
 }

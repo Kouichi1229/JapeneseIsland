@@ -17,7 +17,6 @@ import {
 } from "./islandStructures";
 import { EggBeacon, NodeHitArea, NodeRing, StationMarker } from "./nodeMarkers";
 import ShrineCameraRig from "./shrineCameraRig";
-import TempleIslandScene from "../temple/TempleIslandScene";
 import { GROVE_LANDMARKS, LANTERN_PAIRS } from "./shrineLayout";
 import type { ShrineIslandSceneProps } from "./shrineSceneTypes";
 import { useShrineWalker } from "./useShrineWalker";
@@ -35,14 +34,6 @@ export default function ShrineSceneContents({
   emaWishes,
   onOpenEmaRack,
   onOpenEmaWish,
-  onWorshipModeChange,
-  onReachTempleStep,
-  templeTeleport,
-  templeCompletedSteps = [],
-  onSelectTempleStep,
-  templeStrikeToken = 0,
-  gesture = null,
-  templeName,
 }: Omit<ShrineIslandSceneProps, "active">) {
   const palette = SHRINE_GROUND_PALETTES[shrine.scene.groundTheme];
   const { points, actor, moving, direction, focus, focusMode, nearNode } = useShrineWalker({
@@ -51,9 +42,6 @@ export default function ShrineSceneContents({
     onReachNode,
     onNearNodeChange,
     virtualMoveRef,
-    templeTeleport,
-    onWorshipModeChange,
-    onReachTempleStep,
   });
 
   // 糺之森、河津櫻、古杉林由 landmarks 自己種樹，避免被預設常綠林遮住。
@@ -85,13 +73,6 @@ export default function ShrineSceneContents({
     <EmaRack emaWishes={emaWishes} onOpenEmaRack={onOpenEmaRack} onOpenEmaWish={onOpenEmaWish} />
 
     <ShrineLandmarks shrine={shrine} />
-    {/* 右區古寺領土：海峽對岸的圓角島台、和風連通橋與五大地標。 */}
-    <TempleIslandScene
-      strikeToken={templeStrikeToken}
-      completedSteps={templeCompletedSteps}
-      onSelectStep={onSelectTempleStep}
-      templeName={templeName}
-    />
     <EggBeacon
       point={points.egg}
       label={shrine.scene.specialEgg.nameJa}
@@ -112,6 +93,6 @@ export default function ShrineSceneContents({
     />)}
     {currentNode && <StationMarker point={points[currentNode]} />}
 
-    <ShrineActor actor={actor} moving={moving} direction={direction} appearance={appearance} gesture={gesture} />
+    <ShrineActor actor={actor} moving={moving} direction={direction} appearance={appearance} />
   </>;
 }

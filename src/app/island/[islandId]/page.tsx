@@ -28,6 +28,7 @@ import {
   OkinawaIslandPage,
   OpenJlptQuizPanel,
   ShrineIslandPage,
+  TempleIslandPage,
   VerbDojoTargetGame,
 } from '../../../components/island/lazyIslandPages';
 import { allGrammarItems, LANDSCAPE_LEVELS } from '../../../features/study/catalog';
@@ -74,6 +75,7 @@ export default function IslandPage() {
   // 文化島沿用既有動態路由，不建立平行的 /islands/* app tree（見 EXISTING_SYSTEM_AUDIT.md §2）。
   if (islandId === 'japan-geography') return <GeographyIslandPage island={island} />;
   if (islandId === 'shrine-goshuin') return <ShrineIslandPage island={island} />;
+  if (islandId === 'temple-joya') return <TempleIslandPage island={island} />;
   if (islandId === 'traditional-crafts') return <CraftsIslandPage island={island} />;
   if (islandId === 'okinawa-island') return <OkinawaIslandPage island={island} />;
 

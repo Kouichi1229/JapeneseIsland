@@ -229,6 +229,18 @@ export const islandEn: Record<string, IslandTranslation> = {
       'shrine-spot-3': { name: 'Worship Hall & Shrine Office', description: 'Offer, ring the bell, bow twice, clap twice and bow once, then collect a goshuin at the office.' },
     },
   },
+  'temple-joya': {
+    name: 'Temple & Joya Bell Island',
+    subtitle: 'The Furai gate, the Benzaiten bell tower and the 108 New Year bells',
+    description: 'A temple island of its own, separate from the shrine island. Pass the vermilion Furai gate, fan the white incense smoke, ring the 108 New Year bells at the Benzaiten tower, then press your palms together at the main hall (no clapping) and receive a goshuin from the monk at the seal office. Four great temples and five original brush seals join the eight famous shrines in your adventurer passport.',
+    landmarkName: 'Furai Gate · Black-tiled Main Hall · Benzaiten Bell Tower',
+    prefecture: 'Japan · Four great temples',
+    spots: {
+      'temple-spot-1': { name: 'Furai Gate & Giant Red Lantern', description: 'Vermilion pillars under smoked black tiles; bow softly before stepping over the threshold.' },
+      'temple-spot-2': { name: 'Benzaiten Bell Tower & the 108 Bells', description: 'Swing the striker log into the bronze bell and let each stroke clear one of the 108 worldly worries.' },
+      'temple-spot-3': { name: 'Main Hall & Seal Office', description: 'Press your palms together in one silent bow, then receive an original goshuin from the monk.' },
+    },
+  },
   'traditional-crafts': {
     name: 'Traditional Crafts Island',
     subtitle: 'Matcha, indigo dyeing and nerikiri sweets workshops',

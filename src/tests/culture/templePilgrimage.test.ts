@@ -23,7 +23,6 @@ import {
   templePilgrimageComplete,
   templeStepCount,
   templeStepState,
-  worshipModeAt,
 } from '@/features/culture/temple/engine/templeWorshipMode';
 import {
   TEMPLE_GESTURES,
@@ -129,12 +128,13 @@ describe('古寺五步參拜：資料與順序', () => {
   });
 });
 
-describe('神佛雙模式與步驟狀態機', () => {
-  it('踏上古寺島台才算寺廟側，橋面與神社島台仍是神社側', () => {
-    assert.equal(worshipModeAt(0, 0), 'shrine');
-    assert.equal(worshipModeAt(TEMPLE_ISLAND.minX - 1, 0), 'shrine');
-    assert.equal(worshipModeAt(TEMPLE_ISLAND.minX + 2, 0), 'temple');
-    assert.equal(worshipModeAt(0, 60), 'shrine', '遠處空地不算古寺領土');
+describe('古剎島步驟狀態機', () => {
+  it('五步感應圈全部落在古剎島台內，而且都在可行走地面上', () => {
+    for (const step of TEMPLE_PILGRIMAGE_STEPS) {
+      assert.ok(insideTempleIsland(step.anchor.x, step.anchor.z), `${step.id} 感應圈跑到島外`);
+      assert.ok(templeIslandWalkable(step.anchor.x, step.anchor.z), `${step.id} 感應圈踩不到`);
+      assert.ok(step.anchor.x >= TEMPLE_ISLAND.minX && step.anchor.x <= TEMPLE_ISLAND.maxX);
+    }
   });
 
   it('步驟必須照順序完成，跳步與重複都不會改變進度', () => {

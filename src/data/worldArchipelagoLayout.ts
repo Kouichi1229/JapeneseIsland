@@ -1,10 +1,10 @@
 /**
  * 世界群島的座標單一來源。
  *
- * 23 座島嶼全部坐落海平面（y = 0），依四大海域分區排列：
+ * 24 座島嶼全部坐落海平面（y = 0），依四大海域分區排列：
  * - A 前排中央：基礎學習島鏈（4 座，3 座木橋串連）
  * - B 中後排中央：語意進階島鏈（10 座，雙排 S 型木橋）
- * - C 右側海域：文化／特色體驗（上方三連島＋下方雙島）
+ * - C 右側海域：文化／特色體驗（神社／古剎／地理／職人四連島＋下方雙島）
  * - D 左側海灣：秘境大型主島群（2×2 菱形方陣）
  *
  * 右側下方與左側外側各保留一格未來擴充水域，不放置任何島嶼。
@@ -39,8 +39,9 @@ export const WORLD_ISLAND_POSITIONS: Record<string, WorldIslandPosition> = {
   'time-island': [-26, 0, -14],
   'condition-island': [-53, 0, -14],
 
-  // C — 右側獨立海域：上方三連島＋下方雙特色島
+  // C — 右側獨立海域：神社／古剎／地理／職人四連島＋下方雙特色島
   'shrine-goshuin': [82, 0, 30],
+  'temple-joya': [114, 0, 30],
   'japan-geography': [82, 0, 0],
   'traditional-crafts': [82, 0, -30],
   'knowledge-island': [69, 0, -77],
@@ -57,7 +58,7 @@ export const WORLD_ISLAND_POSITIONS: Record<string, WorldIslandPosition> = {
 export const WORLD_SEA_ZONES = {
   foundation: { center: [-40, 0, 79], label: '基礎學習島鏈' },
   semantic: { center: [0, 0, 8], label: '語意進階島鏈' },
-  culture: { center: [94, 0, -23], label: '文化與特色體驗海域' },
+  culture: { center: [98, 0, -23], label: '文化與特色體驗海域' },
   secret: { center: [-96, 0, 0], label: '秘境主島海灣' },
 } as const;
 

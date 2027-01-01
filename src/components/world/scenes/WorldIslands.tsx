@@ -156,7 +156,7 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
   };
   // 只有真的有神社地標的島嶼才會在入口廣場旁立紅色鳥居；
   // 地標本身已自帶鳥居的島嶼（京都千本鳥居、宮島海上大鳥居、富士淺間、神社島、別府入口鳥居）不重複擺放。
-  const entranceTorii = Boolean(item.hasShrine) && !['fushimi-torii', 'itsukushima', 'fuji-shrine', 'shrine-goshuin', 'arashiyama-bridge'].includes(item.landmarkType);
+  const entranceTorii = Boolean(item.hasShrine) && !['fushimi-torii', 'itsukushima', 'fuji-shrine', 'shrine-goshuin', 'temple-joya', 'arashiyama-bridge'].includes(item.landmarkType);
   return <NightModeContext.Provider value={night && !natural}>
   <group ref={root} position={[x, y, z]} scale={float ? [1, 0.94 + (index % 3) * 0.07, 1] : [1, 1, 1]}
     onClick={(event) => {
@@ -176,7 +176,7 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
     {item.hidden && item.landmarkType !== 'energy-dome' && <SecretCloudHalo radius={surfaceRadius} unlocked={!locked} />}
     {item.landmarkType !== 'energy-dome' && !immersiveModel && <SeasonalLandscaping season={item.season} radius={radius} spots={spots} night={night} groundDetail={item.id === 'keigo-island' ? 4 : 14} avoid={item.id === 'voice-island' ? BEPPU_SEASONAL_AVOID : undefined} treeAvoid={item.landmarkType === 'fuji-shrine' ? FUJI_MIHO_MATSUBARA.treeAvoid : undefined} />}
     {/* 別府島的步道、池畔與溪谷全部由地標自繪，不再疊加通用造景水池。 */}
-    {!immersiveModel && item.landmarkType !== 'shrine-goshuin' && item.landmarkType !== 'japan-map' && item.landmarkType !== 'fuji-shrine' && item.landmarkType !== 'knowledge-island' && !['kana-island', 'keigo-island', 'conjecture-island', 'voice-island'].includes(item.id) && <IslandPathwork radius={radius} spots={spots} naturalSpotIds={natural ? naturalSpotSet : NATURAL_SPOT_IDS} />}
+    {!immersiveModel && item.landmarkType !== 'shrine-goshuin' && item.landmarkType !== 'temple-joya' && item.landmarkType !== 'japan-map' && item.landmarkType !== 'fuji-shrine' && item.landmarkType !== 'knowledge-island' && !['kana-island', 'keigo-island', 'conjecture-island', 'voice-island'].includes(item.id) && <IslandPathwork radius={radius} spots={spots} naturalSpotIds={natural ? naturalSpotSet : NATURAL_SPOT_IDS} />}
     {showSpotPins && spots.map((spot) => {
       if (spot.id === 'particle-spot-2') {
         return <group key={spot.id}>
@@ -255,7 +255,7 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
       <cylinderGeometry args={[radius * ISLAND_HITBOX_SCALE, radius * ISLAND_HITBOX_SCALE, 2.7, 20]} />
       <meshBasicMaterial transparent opacity={0} depthWrite={false} color="#ffffff" />
     </mesh>}
-    {showLabel && <Html position={[0, grand ? 12.2 : item.landmarkType === 'energy-dome' ? 13.4 : item.landmarkType === 'fuji-tv' ? 7.2 : item.landmarkType === 'shrine-goshuin' ? 6.6 : item.landmarkType === 'japan-map' ? 5.1 : item.landmarkType === 'craft-workshops' ? 4.4 : item.landmarkType === 'love-island' ? 13.4 : item.landmarkType === 'vocab-rpg' ? 13.2 : 4.2, 0]} center distanceFactor={grand ? 24 : 18} zIndexRange={[1, 10]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
+    {showLabel && <Html position={[0, grand ? 12.2 : item.landmarkType === 'energy-dome' ? 13.4 : item.landmarkType === 'fuji-tv' ? 7.2 : item.landmarkType === 'shrine-goshuin' ? 6.6 : item.landmarkType === 'temple-joya' ? 6.0 : item.landmarkType === 'japan-map' ? 5.1 : item.landmarkType === 'craft-workshops' ? 4.4 : item.landmarkType === 'love-island' ? 13.4 : item.landmarkType === 'vocab-rpg' ? 13.2 : 4.2, 0]} center distanceFactor={grand ? 24 : 18} zIndexRange={[1, 10]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
       <button className={`island-float-label ${WORLD_FLOAT_LABEL_CLASS} ${grand ? 'challenge-island-label' : ''} ${hover ? 'island-float-label-active' : ''}`} onClick={(event) => { event.stopPropagation(); tapIsland(); }}>
         <span className="island-label-title">{mastered ? <GameIcon name="crown" size={12} /> : null}{item.hidden ? (locked ? <GameIcon name="lock" size={12} /> : <GameIcon name="sparkle" size={12} />) : null}{grand ? t('N1～N5 綜合試煉神殿') : item.name}{COMING_SOON_ISLAND_IDS.includes(item.id) ? <em className="coming-soon-badge">COMING SOON</em> : null}<i className={`season-badge season-${item.season}`} title={t(`${seasonStyle.label}季`)}><EmojiIcon emoji={seasonStyle.icon} size={12} /></i></span><small>{item.prefecture} · {item.landmarkName}{completion > 0 ? ` · ${completion}%` : ''}</small>
       </button>

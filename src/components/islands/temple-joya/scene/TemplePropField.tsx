@@ -12,8 +12,8 @@ import { templeLabel } from "@/data/culture/templeIslandCopy";
 import { useI18nOrDefault } from "@/i18n";
 import type { ActiveLocale } from "@/i18n/types";
 import { templeSignMetrics } from "@/features/culture/temple/engine/templeSignLayout";
-import { InstancedEvergreens, InstancedLanterns, InstancedShrubs } from "../scenes/islandStructures";
-import type { ForestInstance } from "../scenes/forest";
+import { InstancedEvergreens, InstancedLanterns, InstancedShrubs } from "@/components/islands/shrine-goshuin/scenes/islandStructures";
+import type { ForestInstance } from "@/components/islands/shrine-goshuin/scenes/forest";
 import { TEMPLE_MATERIALS as M, TEMPLE_VEGETATION_PALETTE } from "./templeMaterials";
 import { useTempleSignTexture } from "./templeIslandTextures";
 

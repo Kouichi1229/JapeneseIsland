@@ -11,8 +11,8 @@ function flat(color: string, roughness: number, extra: THREE.MeshStandardMateria
 /**
  * 古寺區共用材質（模組層級單例）。
  *
- * 全部標記為共用材質，參道場景卸載時不會被 `SceneResourceCleanup` 釋放，
- * 下次進入神社不必重新上傳；3D 元件一律讀這裡，不得各自 new 材質。
+ * 全部標記為共用材質，場景卸載時不會被 `SceneResourceCleanup` 釋放，
+ * 下次登島不必重新上傳；3D 元件一律讀這裡，不得各自 new 材質。
  */
 export const TEMPLE_MATERIALS = {
   stonePath: flat(P.stonePath, 0.95),
@@ -21,7 +21,6 @@ export const TEMPLE_MATERIALS = {
   deck: flat(P.islandDeck, 1),
   rim: flat(P.islandRim, 1),
   cliff: flat(P.islandCliff, 1),
-  bridgeDeck: flat(P.bridgeDeck, 0.95),
   vermilion: flat(P.vermilion, 0.72),
   vermilionDark: flat(P.vermilionDark, 0.8),
   tile: flat(P.tileRoof, 0.95),

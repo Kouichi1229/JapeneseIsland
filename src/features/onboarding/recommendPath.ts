@@ -19,6 +19,7 @@ export const ISLAND_DIFFICULTY_ORDER = [
   'japan-geography',
   'traditional-crafts',
   'shrine-goshuin',
+  'temple-joya',
   'knowledge-island',
   'reason-island',
   'contrast-island',
