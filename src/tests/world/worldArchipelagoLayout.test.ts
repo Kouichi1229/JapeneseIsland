@@ -49,10 +49,10 @@ function bridgeCount(ids: readonly string[]): number {
   return islandBridges.filter(([a, b]) => allowed.has(a) && allowed.has(b)).length;
 }
 
-describe('世界群島 23 島四大海域重排', () => {
-  it('全站共 23 座島，分類為基礎 4／語意 10／文化體驗 5／秘境 4', () => {
-    assert.equal(islands.length, 23);
-    assert.deepEqual(islandRegionCounts(), { foundation: 4, semantic: 10, culture: 5, secret: 4 });
+describe('世界群島 24 島四大海域重排', () => {
+  it('全站共 24 座島，分類為基礎 4／語意 10／文化體驗 6／秘境 4', () => {
+    assert.equal(islands.length, 24);
+    assert.deepEqual(islandRegionCounts(), { foundation: 4, semantic: 10, culture: 6, secret: 4 });
     assert.equal(byId.get('vocab-rpg-island')?.region, 'secret');
     assert.deepEqual(
       islands.filter((island) => island.region === 'secret').map((island) => island.id).sort(),
@@ -60,7 +60,7 @@ describe('世界群島 23 島四大海域重排', () => {
     );
     assert.deepEqual(
       islands.filter((island) => island.region === 'culture').map((island) => island.id).sort(),
-      ['japan-geography', 'knowledge-island', 'love-island', 'shrine-goshuin', 'traditional-crafts'],
+      ['japan-geography', 'knowledge-island', 'love-island', 'shrine-goshuin', 'temple-joya', 'traditional-crafts'],
     );
   });
 
@@ -108,10 +108,11 @@ describe('四大海域木橋拓撲', () => {
     assert.ok(islandBridges.some(([a, b]) => a === 'particle-island' && b === 'voice-island'));
   });
 
-  it('文化體驗三島（神社／地理／職人）以兩座木橋串成一線', () => {
-    const ids = ['shrine-goshuin', 'japan-geography', 'traditional-crafts'];
-    assert.equal(bridgeCount(ids), 2);
+  it('文化體驗四島（神社／古剎／地理／職人）以三座木橋串成一線', () => {
+    const ids = ['shrine-goshuin', 'temple-joya', 'japan-geography', 'traditional-crafts'];
+    assert.equal(bridgeCount(ids), 3);
     assert.equal(connected(ids), true);
+    assert.ok(islandBridges.some(([a, b]) => a === 'shrine-goshuin' && b === 'temple-joya'));
   });
 
   it('秘境與戀愛心動島維持無橋，透過點擊直接進島', () => {

@@ -5,16 +5,8 @@ import type { MutableRefObject } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import type { ShrineRouteNodeId } from "@/data/culture/shrineRituals";
-import { TEMPLE_PILGRIMAGE_STEPS, type TempleStepId } from "@/data/culture/templePilgrimage";
+import { SHRINE_PLATEAU } from "@/data/culture/shrineIslandDeck";
 import type { ShrineCultureItem } from "@/features/culture/types";
-import {
-  SHRINE_WALK_REGION,
-  TEMPLE_AREA_MIN_X,
-  templeIslandHeightAt,
-  templeIslandWalkable,
-  templeStepAllowed,
-} from "@/features/culture/temple/engine/templeIslandWalk";
-import { worshipModeAt, type WorshipMode } from "@/features/culture/temple/engine/templeWorshipMode";
 import {
   SPAWN,
   VIEW_EGG_KINDS,
@@ -24,6 +16,9 @@ import {
 } from "./shrineLayout";
 import type { ShrineTeleportRequest } from "./shrineSceneTypes";
 
+/** 島台外緣淨距：角色走到島緣就停步，不會踏上海面。 */
+const WALK_MARGIN = 0.8;
+
 /** 參道行走控制器：鍵盤／虛擬搖桿移動、節點接近判定與自動觸發。 */
 export function useShrineWalker({
   shrine,
@@ -31,21 +26,12 @@ export function useShrineWalker({
   onReachNode,
   onNearNodeChange,
   virtualMoveRef,
-  templeTeleport,
-  onWorshipModeChange,
-  onReachTempleStep,
 }: {
   shrine: ShrineCultureItem;
   teleport: ShrineTeleportRequest | null;
   onReachNode: (node: ShrineRouteNodeId) => void;
   onNearNodeChange?: (node: ShrineRouteNodeId | null) => void;
   virtualMoveRef?: MutableRefObject<{ x: number; y: number }>;
-  /** 右側古寺動線的跳轉請求。 */
-  templeTeleport?: { step: TempleStepId; key: number } | null;
-  /** 玩家跨過連通橋（或走回神社）時回報參拜模式。 */
-  onWorshipModeChange?: (mode: WorshipMode) => void;
-  /** 走進古寺某一步的感應圈時回報該步驟。 */
-  onReachTempleStep?: (stepId: TempleStepId) => void;
 }) {
   const points = useMemo(() => getShrineNodePoints(shrine), [shrine]);
   const blocked = useMemo(() => buildBlockedRects(shrine.id), [shrine.id]);
@@ -62,31 +48,18 @@ export function useShrineWalker({
   const reportedNear = useRef<ShrineRouteNodeId | null>(null);
   const [nearNode, setNearNode] = useState<ShrineRouteNodeId | null>(null);
   const lastAutoTrigger = useRef(0);
-  /** 神佛雙模式：目前回報過的參拜模式與古寺步驟的自動觸發壓制。 */
-  const reportedMode = useRef<WorshipMode>("shrine");
-  const suppressedTempleStep = useRef<TempleStepId | null>(null);
-  const lastTempleTrigger = useRef(0);
 
   const isBlocked = useCallback((x: number, z: number) => blocked.some(
     (rect) => x > rect.x0 && x < rect.x1 && z > rect.z0 && z < rect.z1,
   ), [blocked]);
 
-  /** 腳底高度：左區神社走原有地形，右區古寺走島台／橋面／石階的曲線。 */
-  const heightAt = useCallback((x: number, z: number) => (
-    x >= TEMPLE_AREA_MIN_X ? templeIslandHeightAt(x, z) : groundHeightFor(shrine.id, x, z)
-  ), [shrine.id]);
+  const heightAt = useCallback((x: number, z: number) => groundHeightFor(shrine.id, x, z), [shrine.id]);
 
-  /** 這一步能不能站：先在左區神社參道內，或落在古寺區的分區裡，再檢查高低差。 */
-  const canStand = useCallback((x: number, z: number) => {
-    const inShrinePath = x >= SHRINE_WALK_REGION.x0 && x <= SHRINE_WALK_REGION.x1
-      && z >= SHRINE_WALK_REGION.z0 && z <= SHRINE_WALK_REGION.z1;
-    if (inShrinePath) {
-      if (isBlocked(x, z)) return false;
-    } else if (!templeIslandWalkable(x, z)) {
-      return false;
-    }
-    return templeStepAllowed(actor.current.x, actor.current.y, x, heightAt(x, z));
-  }, [heightAt, isBlocked]);
+  const canStand = useCallback((x: number, z: number) => (
+    x > SHRINE_PLATEAU.minX + WALK_MARGIN && x < SHRINE_PLATEAU.maxX - WALK_MARGIN
+    && z > SHRINE_PLATEAU.minZ + WALK_MARGIN && z < SHRINE_PLATEAU.maxZ - WALK_MARGIN
+    && !isBlocked(x, z)
+  ), [isBlocked]);
 
   useEffect(() => {
     actor.current.copy(spawn);
@@ -103,17 +76,6 @@ export function useShrineWalker({
     suppressNode.current = teleport.node;
     direction.current = Math.atan2(point.x - actor.current.x, point.z - actor.current.z) || Math.PI;
   }, [heightAt, points, teleport]);
-
-  // 古寺動線跳轉：把角色帶到該地標前的參拜落點，並壓住自動觸發直到離開光圈。
-  useEffect(() => {
-    if (!templeTeleport) return;
-    const step = TEMPLE_PILGRIMAGE_STEPS.find((entry) => entry.id === templeTeleport.step);
-    if (!step) return;
-    const { x, z } = step.anchor;
-    walkTarget.current = new THREE.Vector3(x, heightAt(x, z), z);
-    suppressedTempleStep.current = step.id;
-    direction.current = Math.atan2(x - actor.current.x, z - actor.current.z) || Math.PI;
-  }, [heightAt, templeTeleport]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -227,37 +189,6 @@ export function useShrineWalker({
       const point = points[suppressNode.current];
       if (Math.hypot(actor.current.x - point.x, actor.current.z - point.z) > point.radius + 0.8) {
         suppressNode.current = null;
-      }
-    }
-
-    // 神佛雙模式：踏上古寺島台就回報 temple，走回神社島台再回報 shrine。
-    const mode = worshipModeAt(actor.current.x, actor.current.z);
-    if (mode !== reportedMode.current) {
-      reportedMode.current = mode;
-      onWorshipModeChange?.(mode);
-    }
-
-    // 古寺五步的感應圈：只在寺廟側判定，同一個光圈要離開後才會再觸發。
-    if (onReachTempleStep && mode === "temple") {
-      let nearestStep: TempleStepId | null = null;
-      let nearestDistance = Number.POSITIVE_INFINITY;
-      for (const step of TEMPLE_PILGRIMAGE_STEPS) {
-        const distance = Math.hypot(actor.current.x - step.anchor.x, actor.current.z - step.anchor.z);
-        if (distance < step.anchor.radius && distance < nearestDistance) {
-          nearestStep = step.id;
-          nearestDistance = distance;
-        }
-      }
-      if (nearestStep && nearestStep !== suppressedTempleStep.current && performance.now() - lastTempleTrigger.current > 700) {
-        lastTempleTrigger.current = performance.now();
-        suppressedTempleStep.current = nearestStep;
-        onReachTempleStep(nearestStep);
-      }
-      if (suppressedTempleStep.current) {
-        const step = TEMPLE_PILGRIMAGE_STEPS.find((entry) => entry.id === suppressedTempleStep.current);
-        if (step && Math.hypot(actor.current.x - step.anchor.x, actor.current.z - step.anchor.z) > step.anchor.radius + 0.8) {
-          suppressedTempleStep.current = null;
-        }
       }
     }
   });

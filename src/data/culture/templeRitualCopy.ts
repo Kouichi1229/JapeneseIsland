@@ -62,10 +62,10 @@ export interface TempleRitualCopy {
 export const TEMPLE_RITUAL_COPY: Record<ActiveLocale, TempleRitualCopy> = {
   'zh-TW': {
     panelTitle: '參拜動線・古寺五步',
-    panelMode: '神佛雙模式',
-    panelBadge: '走過連通橋即自動切換',
+    panelMode: '古剎五步',
+    panelBadge: '沿石板參道依序參拜',
     panelNote: '點任一步可快捷跳轉並演出 3D 禮儀動作；寺廟不拍手，實際作法依現場公告為準。',
-    panelSwitchHint: '走回左區神社，面板會自動切回鳥居動線。',
+    panelSwitchHint: '山門一禮 ➔ 常香爐撥煙 ➔ 108 除夜鐘 ➔ 大本堂合掌（不拍手）➔ 納經所領御朱印。',
     panelDone: '已完成',
     panelCurrent: '進行中',
     panelLocked: '先完成前一步',
@@ -109,10 +109,10 @@ export const TEMPLE_RITUAL_COPY: Record<ActiveLocale, TempleRitualCopy> = {
   },
   en: {
     panelTitle: 'Worship Route · Temple in Five Steps',
-    panelMode: 'Shrine / Temple',
-    panelBadge: 'Switches automatically after the bridge',
+    panelMode: 'Temple in five steps',
+    panelBadge: 'Walk the stone approach in order',
     panelNote: 'Tap a step to jump there and play its 3D etiquette gesture. Temples never clap; follow on-site notices for real practice.',
-    panelSwitchHint: 'Walk back to the shrine island and the panel returns to the torii route.',
+    panelSwitchHint: 'Gate bow → incense smoke → 108 New Year bells → gassho at the main hall (no clapping) → goshuin at the seal office.',
     panelDone: 'Done',
     panelCurrent: 'In progress',
     panelLocked: 'Finish the previous step first',

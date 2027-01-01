@@ -23,7 +23,7 @@ const HAN = /[\u3400-\u9fff]/;
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const HANDHELD_PROPS = {
-  islandsCount: 23,
+  islandsCount: 24,
   title: '群島見習生',
   promotionText: '再 4 枚晉升「跳島練習生」',
   coins: 120,

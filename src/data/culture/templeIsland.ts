@@ -1,8 +1,8 @@
 /**
- * 神社・寺院文化島「右側古寺領土」的俯視佈局、配色與道具清單（純資料）。
+ * 「🏯 古剎・除夜鐘島」的俯視佈局、配色與道具清單（純資料）。
  *
- * 左區（X < 0）維持既有神社參道；右區在海峽對岸擴建一座圓角和風島台，
- * 兩座島台之間以「和風石板連通橋」銜接。3D 元件、步行碰撞與守門測試
+ * 這是一座獨立的海上島台：西端上岸後沿中央石板參道依序經過風雷山門、
+ * 常香爐、弁天山鐘樓、大本堂與納經所。3D 元件、步行碰撞與守門測試
  * 一律讀這份座標，不得各自硬寫尺寸。
  * 本檔不得引入 React、Three.js 或瀏覽器 API。
  */
@@ -16,9 +16,6 @@ export const TEMPLE_PALETTE = {
   islandDeck: '#C6C0B2',
   islandRim: '#9E978A',
   islandCliff: '#7C7568',
-  bridgeDeck: '#B7B2A6',
-  bridgeRail: '#B83228',
-  bridgeRailWood: '#4A3525',
   sea: '#5E97B4',
   vermilion: '#B83228',
   vermilionDark: '#8A221A',
@@ -52,30 +49,7 @@ export interface TempleRect {
   z1: number;
 }
 
-/** 左區神社島台的地坪：右緣縮到海峽西岸，讓古寺島台獨立成島。 */
-export const SHRINE_PLATEAU = {
-  minX: -20,
-  maxX: 11,
-  minZ: -29,
-  maxZ: 25,
-  centerX: -4.5,
-  centerZ: -2,
-  width: 31,
-  depth: 54,
-} as const;
-
-/** 左區神社島台外框（矩形形式）。 */
-export const SHRINE_PLATEAU_RECT: TempleRect = {
-  x0: SHRINE_PLATEAU.minX,
-  x1: SHRINE_PLATEAU.maxX,
-  z0: SHRINE_PLATEAU.minZ,
-  z1: SHRINE_PLATEAU.maxZ,
-};
-
-/** 左右島台之間的海峽（X 向），只靠連通橋跨過。 */
-export const TEMPLE_SEA_CHANNEL = { x0: 10.8, x1: 15.8, z0: -14, z1: 14, surfaceY: -0.02 } as const;
-
-/** 右區古寺島台：圓角和風島台，地坪與神社同高（Y = 0）。 */
+/** 古剎島台：圓角和風島台，地坪 Y = 0（與海平面同高）。 */
 export const TEMPLE_ISLAND = {
   minX: 15.5,
   maxX: 40.5,
@@ -87,7 +61,7 @@ export const TEMPLE_ISLAND = {
   centerZ: 0,
 } as const;
 
-/** 古寺島台外框（步行範圍與稽核共用的矩形形式）。 */
+/** 古剎島台外框（步行範圍與稽核共用的矩形形式）。 */
 export const TEMPLE_ISLAND_RECT: TempleRect = {
   x0: TEMPLE_ISLAND.minX,
   x1: TEMPLE_ISLAND.maxX,
@@ -95,30 +69,10 @@ export const TEMPLE_ISLAND_RECT: TempleRect = {
   z1: TEMPLE_ISLAND.maxZ,
 };
 
-/** 和風石板連通橋：橋面 0.1m，兩端 0.9m 緩坡，兩側低矮朱紅／木造護欄。 */
-export const TEMPLE_BRIDGE = {
-  x0: 10.2,
-  x1: 16.6,
-  centerZ: 5,
-  deckHalfWidth: 1.5,
-  /** 步行淨寬（護欄內側再留角色半徑）。 */
-  walkHalfWidth: 0.95,
-  deckY: 0.1,
-  rampLength: 0.9,
-  railingOffset: 1.38,
-  railingThickness: 0.14,
-  railingHeight: 0.62,
-  postCount: 7,
-} as const;
+/** 登島落點：島台西端的石板參道口，面向 +X（風雷山門方向）。 */
+export const TEMPLE_ISLAND_ARRIVAL = { x: 17.4, z: 5, facing: Math.PI / 2 } as const;
 
-/** 神社島東側引道：從中央參道橫向接上連通橋。 */
-export const TEMPLE_APPROACH = {
-  walk: { x0: 6, x1: 10.9, z0: 4.05, z1: 5.95 } as TempleRect,
-  /** 石板鋪面（比走廊再寬一點，兩側鋪枯山水白砂礫）。 */
-  paving: { x0: 6.4, x1: 10.1, z0: 3.4, z1: 6.6 } as TempleRect,
-} as const;
-
-/** 古寺島上的中央石板參道。 */
+/** 古剎島上的中央石板參道。 */
 export const TEMPLE_MAIN_PATH = { x0: 15.8, x1: 31.4, z0: 3, z1: 7 } as const;
 
 /** 參道兩側的枯山水白砂礫（Z 向區間，X 向沿用參道寬度），中間夾著石板參道。 */
@@ -220,7 +174,6 @@ export type TempleLabelKey =
   | 'bellTower'
   | 'hondo'
   | 'nokyosho'
-  | 'bridge'
   | 'monk'
   | 'island';
 
@@ -327,16 +280,6 @@ export const TEMPLE_BLOCKS: TempleBlock[] = [
   { id: 'hondo-body', kind: 'building', rect: TEMPLE_HONDO.body },
   { id: 'hondo-offering-box', kind: 'counter', rect: TEMPLE_HONDO.offeringBox },
   { id: 'nokyosho-body', kind: 'building', rect: TEMPLE_NOKYOSHO.body },
-  ...[-1, 1].flatMap((side) => {
-    const railZ = TEMPLE_BRIDGE.centerZ + side * TEMPLE_BRIDGE.railingOffset;
-    const half = TEMPLE_BRIDGE.railingThickness / 2;
-    return [{ id: `bridge-rail-${side > 0 ? 'north' : 'south'}`, kind: 'railing' as const, rect: {
-      x0: TEMPLE_BRIDGE.x0,
-      x1: TEMPLE_BRIDGE.x1,
-      z0: railZ - half,
-      z1: railZ + half,
-    } }];
-  }),
 ];
 
 /** 會把玩家推開的量體種類：古寺區全部量體都算障礙物。 */

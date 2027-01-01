@@ -1,70 +1,49 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  SHRINE_PLATEAU,
-  SHRINE_PLATEAU_RECT,
-  TEMPLE_APPROACH,
   TEMPLE_BELL_TOWER,
   TEMPLE_BLOCKS,
-  TEMPLE_BRIDGE,
   TEMPLE_CENSER,
   TEMPLE_HONDO,
   TEMPLE_ISLAND,
+  TEMPLE_ISLAND_ARRIVAL,
   TEMPLE_ISLAND_RECT,
   TEMPLE_MAIN_PATH,
   TEMPLE_NOKYOSHO,
   TEMPLE_PROPS,
   TEMPLE_SANMON,
-  TEMPLE_SEA_CHANNEL,
 } from '@/data/culture/templeIsland';
+import { SHRINE_PLATEAU } from '@/data/culture/shrineIslandDeck';
 import { TEMPLE_ISLAND_COPY } from '@/data/culture/templeIslandCopy';
 import {
   BELL_STAIR_RECT,
   HONDO_STAIR_RECT,
-  SHRINE_WALK_REGION,
   TEMPLE_STEP_LIMIT,
-  bridgeDeckHeight,
-  insideApproachWalk,
-  insideBridgeWalk,
   insideTempleIsland,
   templeIslandBlocked,
   templeIslandHeightAt,
   templeIslandWalkable,
   templeStepAllowed,
-  templeWalkZone,
 } from '@/features/culture/temple/engine/templeIslandWalk';
-import { rectsOverlap } from '@/features/culture/temple/engine/templeIslandGeometry';
 import { templeIslandAudit } from '@/features/culture/temple/engine/templeIslandCollision';
 import { templeSignMetrics } from '@/features/culture/temple/engine/templeSignLayout';
 
 const HAN = /[\u3400-\u9fff]/;
 
-describe('神社・寺院文化島：右側古寺領土佈局', () => {
-  it('左區神社島台與右區古寺島台之間隔著一道海峽，只靠連通橋相接', () => {
-    assert.ok(SHRINE_PLATEAU.maxX <= TEMPLE_ISLAND.minX - 2, '兩座島台之間至少隔 2m 海面');
-    assert.ok(TEMPLE_SEA_CHANNEL.x0 <= SHRINE_PLATEAU.maxX + 0.4, '海峽水面必須壓在神社島台邊緣下方，不能留縫');
-    assert.ok(TEMPLE_SEA_CHANNEL.x1 >= TEMPLE_ISLAND.minX - 0.4, '海峽水面必須壓在古寺島台邊緣下方，不能留縫');
-    assert.ok(
-      rectsOverlap(SHRINE_PLATEAU_RECT, TEMPLE_ISLAND_RECT) === false,
-      '兩座島台不得重疊，否則會出現共面 z-fighting',
-    );
+describe('古剎・除夜鐘島：獨立島台佈局', () => {
+  it('古剎島台是獨立的東側島台，不再與神社島共用同一座島', () => {
+    assert.ok(TEMPLE_ISLAND.minX > SHRINE_PLATEAU.maxX - SHRINE_PLATEAU.width, '古剎島台位在神社島東側海域');
+    assert.ok(TEMPLE_ISLAND.minX > 0, '古剎島台整座落在神社島中央參道的東邊');
+    assert.ok(TEMPLE_ISLAND_RECT.x0 === TEMPLE_ISLAND.minX && TEMPLE_ISLAND_RECT.x1 === TEMPLE_ISLAND.maxX);
+    assert.ok(TEMPLE_ISLAND.centerZ > TEMPLE_ISLAND.minZ && TEMPLE_ISLAND.centerZ < TEMPLE_ISLAND.maxZ);
+    assert.ok(SHRINE_PLATEAU.centerX < TEMPLE_ISLAND.minX, '神社島中心與古剎島台不共用座標系');
   });
 
-  it('連通橋橫跨海峽，兩端各自壓在左右島台上', () => {
-    assert.ok(TEMPLE_BRIDGE.x0 < SHRINE_PLATEAU.maxX, '橋西端必須落在神社島台內');
-    assert.ok(TEMPLE_BRIDGE.x1 > TEMPLE_ISLAND.minX, '橋東端必須落在古寺島台內');
-    assert.ok(TEMPLE_BRIDGE.centerZ - TEMPLE_BRIDGE.deckHalfWidth > TEMPLE_ISLAND.minZ);
-    assert.ok(TEMPLE_BRIDGE.centerZ + TEMPLE_BRIDGE.deckHalfWidth < TEMPLE_ISLAND.maxZ);
-  });
-
-  it('連通橋兩端都有緩坡，橋面中央高於兩座島台地坪', () => {
-    const { x0, x1, deckY, rampLength, centerZ } = TEMPLE_BRIDGE;
-    assert.equal(bridgeDeckHeight(x0), 0);
-    assert.equal(bridgeDeckHeight(x1), 0);
-    assert.ok(Math.abs(bridgeDeckHeight((x0 + x1) / 2) - deckY) < 1e-9);
-    assert.ok(Math.abs(bridgeDeckHeight(x0 + rampLength) - deckY) < 1e-9);
-    assert.equal(templeIslandHeightAt(x0 - 1, centerZ), 0);
-    assert.ok(templeIslandHeightAt((x0 + x1) / 2, centerZ) > 0);
+  it('西端就是登島落點，落地即可站立', () => {
+    assert.ok(insideTempleIsland(TEMPLE_ISLAND_ARRIVAL.x, TEMPLE_ISLAND_ARRIVAL.z));
+    assert.equal(templeIslandWalkable(TEMPLE_ISLAND_ARRIVAL.x, TEMPLE_ISLAND_ARRIVAL.z), true);
+    assert.equal(templeIslandHeightAt(TEMPLE_ISLAND_ARRIVAL.x, TEMPLE_ISLAND_ARRIVAL.z), 0);
+    assert.ok(TEMPLE_ISLAND_ARRIVAL.x < TEMPLE_SANMON.x, '登島口必須在山門之前');
   });
 
   it('五大地標都在古寺島台上，而且全部封閉不懸空', () => {
@@ -85,31 +64,15 @@ describe('神社・寺院文化島：右側古寺領土佈局', () => {
     }
   });
 
-  it('參道走廊一路從橋頭通到堂前，沒有被建築堵死', () => {
-    const walkable = [16.6, 18, 20, 22, 24, 26, 28, 29.4].filter((x) => (
-      templeIslandWalkable(x, (TEMPLE_MAIN_PATH.z0 + TEMPLE_MAIN_PATH.z1) / 2)
-    ));
+  it('石板參道一路從登島口通到堂前，沒有被建築堵死', () => {
+    const centerZ = (TEMPLE_MAIN_PATH.z0 + TEMPLE_MAIN_PATH.z1) / 2;
+    const walkable = [16.6, 18, 20, 22, 24, 26, 28, 29.4].filter((x) => templeIslandWalkable(x, centerZ));
     assert.ok(walkable.length >= 6, '參道中央必須走得通');
-    assert.ok(templeIslandWalkable(TEMPLE_MAIN_PATH.x0 + 0.2, 3.4), '橋頭落地點必須可站立');
+    assert.ok(templeIslandWalkable(TEMPLE_MAIN_PATH.x0 + 0.2, centerZ), '參道西端落腳點必須可站立');
   });
 });
 
-describe('古寺區步行碰撞與走面', () => {
-  it('連通橋護欄是實體障礙，玩家只能走在護欄之間', () => {
-    const railZ = TEMPLE_BRIDGE.centerZ + TEMPLE_BRIDGE.railingOffset;
-    assert.equal(templeIslandBlocked(TEMPLE_BRIDGE.x0 + 3, railZ), true);
-    assert.equal(templeIslandWalkable(TEMPLE_BRIDGE.x0 + 3, railZ), false);
-    assert.equal(templeIslandWalkable(TEMPLE_BRIDGE.x0 + 3, TEMPLE_BRIDGE.centerZ), true);
-    assert.equal(insideBridgeWalk(TEMPLE_BRIDGE.x0 + 3, railZ), false);
-  });
-
-  it('東側引道把神社中央參道接到橋頭', () => {
-    assert.equal(insideApproachWalk(7, TEMPLE_BRIDGE.centerZ), true);
-    assert.equal(templeWalkZone(TEMPLE_APPROACH.walk.x0 + 0.1, TEMPLE_BRIDGE.centerZ), 'approach');
-    assert.ok(TEMPLE_APPROACH.walk.x0 <= SHRINE_WALK_REGION.x1, '引道必須與神社參道相接');
-    assert.ok(TEMPLE_APPROACH.walk.x1 >= TEMPLE_BRIDGE.x0, '引道必須與橋頭相接');
-  });
-
+describe('古剎島步行碰撞與走面', () => {
   it('鐘樓高台只能走正面石階，從側邊上不去也滑不下來', () => {
     const platform = TEMPLE_BELL_TOWER.platform;
     const top = templeIslandHeightAt((platform.x0 + platform.x1) / 2, (platform.z0 + platform.z1) / 2);
@@ -119,9 +82,9 @@ describe('古寺區步行碰撞與走面', () => {
       (BELL_STAIR_RECT.z0 + BELL_STAIR_RECT.z1) / 2,
     );
     assert.ok(stairMid > 0 && stairMid < platform.height, '石階必須是連續斜坡');
-    assert.equal(templeStepAllowed(platform.x0 - 0.5, 0, platform.x0 + 0.5, top), false);
-    assert.equal(templeStepAllowed(platform.x0 + 0.5, top, platform.x0 - 0.5, 0), false);
-    assert.equal(templeStepAllowed(24.4, 0.2, 24.4, 0.5), true);
+    assert.equal(templeStepAllowed(0, top), false);
+    assert.equal(templeStepAllowed(top, 0), false);
+    assert.equal(templeStepAllowed(0.2, 0.5), true);
   });
 
   it('鐘樓石階兩側扶手是實體碰撞，玩家只能從階梯正面上去', () => {
@@ -139,7 +102,7 @@ describe('古寺區步行碰撞與走面', () => {
     );
     assert.equal(podiumMid, TEMPLE_HONDO.podium.height);
     assert.ok(TEMPLE_HONDO.podium.height > TEMPLE_STEP_LIMIT, '基壇高度必須高於一步上限，側面才上不去');
-    assert.equal(templeStepAllowed(TEMPLE_HONDO.podium.x0 - 0.4, 0, TEMPLE_HONDO.podium.x0 + 0.4, podiumMid), false);
+    assert.equal(templeStepAllowed(0, podiumMid), false);
     const stairHeight = templeIslandHeightAt((HONDO_STAIR_RECT.x0 + HONDO_STAIR_RECT.x1) / 2, 5);
     assert.ok(stairHeight > 0 && stairHeight < TEMPLE_HONDO.podium.height);
     const railRect = TEMPLE_BLOCKS.find((block) => block.id === 'hondo-stair-rail-south');
@@ -154,28 +117,23 @@ describe('古寺區步行碰撞與走面', () => {
       assert.equal(templeIslandBlocked(cx, cz), true, `${block.id} 沒有納入碰撞`);
       assert.equal(templeIslandWalkable(cx, cz), false, `${block.id} 竟然可以走進去`);
     }
-    // 山門中央必須留出通道，玩家才過得去。
     assert.equal(templeIslandWalkable(TEMPLE_SANMON.x, TEMPLE_SANMON.z), true);
   });
 
   it('島台外緣留淨距，玩家不會踩到海面上', () => {
-    assert.equal(insideTempleIsland(TEMPLE_ISLAND.minX - 0.05, 0), false);
-    assert.equal(templeWalkZone(TEMPLE_SEA_CHANNEL.x0 + 1, 0), null);
+    assert.equal(insideTempleIsland(TEMPLE_ISLAND.minX - 0.05, TEMPLE_ISLAND.centerZ), false);
     assert.equal(templeIslandWalkable(TEMPLE_ISLAND.minX + 2.5, TEMPLE_ISLAND.maxZ - 0.1), false);
     assert.equal(templeIslandWalkable(TEMPLE_ISLAND.centerX, TEMPLE_ISLAND.centerZ), true);
   });
 });
 
-describe('古寺區碰撞排除區自動測試', () => {
+describe('古剎島碰撞排除區自動測試', () => {
   it('植物、石燈籠不與任何建築量體重疊', () => {
-    const report = templeIslandAudit();
-    const plantViolations = report.violations.filter((item) => item.rule === 'prop-building');
-    assert.deepEqual(plantViolations, []);
+    assert.deepEqual(templeIslandAudit().violations.filter((item) => item.rule === 'prop-building'), []);
   });
 
   it('植物、石燈籠與木牌都不擋住石板參道走廊', () => {
-    const report = templeIslandAudit();
-    assert.deepEqual(report.violations.filter((item) => item.rule === 'path-corridor'), []);
+    assert.deepEqual(templeIslandAudit().violations.filter((item) => item.rule === 'path-corridor'), []);
   });
 
   it('所有木牌立柱都止於牌框下緣，不穿出牌面', () => {
@@ -211,15 +169,15 @@ describe('古寺區碰撞排除區自動測試', () => {
   });
 });
 
-describe('古寺區文案雙語零殘留', () => {
-  it('英文文案沒有中文殘留，且五大地標都有對應名稱', () => {
+describe('古剎島文案雙語零殘留', () => {
+  it('英文文案沒有中文殘留，且五大地標與 108 鐘入口都有對應名稱', () => {
     const english = TEMPLE_ISLAND_COPY.en;
     const values = [
-      english.title, english.hint, english.bridgeHint, english.monkGreeting,
-      ...Object.values(english.labels), ...Object.values(english.landmarks),
+      english.title, english.description, english.sceneHint, english.bellEntry, english.bellEntryHint,
+      english.monkGreeting, english.backLink, ...Object.values(english.labels), ...Object.values(english.landmarks),
     ];
     assert.deepEqual(values.filter((value) => HAN.test(value)), []);
-    for (const key of ['sanmon', 'censer', 'bellTower', 'hondo', 'nokyosho'] as const) {
+    for (const key of ['sanmon', 'censer', 'bellTower', 'hondo', 'nokyosho', 'monk', 'island'] as const) {
       assert.ok(english.labels[key].length > 0);
       assert.ok(TEMPLE_ISLAND_COPY['zh-TW'].labels[key].length > 0);
     }

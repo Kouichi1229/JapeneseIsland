@@ -11,9 +11,9 @@ import {
   strikeTempleBellByHand,
   type TempleBellQuestState,
 } from '@/features/culture/temple/engine/templeBellQuest';
-import TempleApproach from '@/components/islands/shrine-goshuin/temple/TempleApproach';
-import TempleStepPanel from '@/components/islands/shrine-goshuin/temple/TempleStepPanel';
-import TempleBellQuestPanel from '@/components/islands/shrine-goshuin/temple/TempleBellQuestPanel';
+import TemplePilgrimagePanel from '@/components/islands/temple-joya/panels/TemplePilgrimagePanel';
+import TempleStepPanel from '@/components/islands/temple-joya/panels/TempleStepPanel';
+import TempleBellQuestPanel from '@/components/islands/temple-joya/panels/TempleBellQuestPanel';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 (globalThis as unknown as { React: typeof React }).React = React;
@@ -44,18 +44,19 @@ afterEach(() => {
 
 /** 用 `?lang=` 指定語系，讓 `LocaleProvider` 一掛載就切到該語言。 */
 function render(node: React.ReactElement, locale: 'zh-TW' | 'en' = 'zh-TW'): string {
-  window.history.replaceState({}, '', `/island/shrine-goshuin?lang=${locale}`);
+  window.history.replaceState({}, '', `/island/temple-joya?lang=${locale}`);
   act(() => root.render(h(LocaleProvider, null, node)));
   return host.innerHTML;
 }
 
 function approach(overrides: Record<string, unknown> = {}) {
-  return h(TempleApproach, {
+  return h(TemplePilgrimagePanel, {
     currentStep: 'sanmon',
     completedSteps: [],
     goshuinOwned: false,
     onSelectStep: noop,
     onOpenGoshuin: noop,
+    onOpenBell: noop,
     ...overrides,
   });
 }
@@ -95,6 +96,8 @@ describe('古寺五步參拜面板', () => {
     expect(html).toContain('shrine-approach is-temple');
     expect(html).toContain('領取御朱印');
     expect(html).toContain('60');
+    expect(html).toContain('108 除夜鐘');
+    expect(html).toContain('temple-bell-entry');
   });
 
   it('已收藏御朱印後按鈕改成已收藏，五格全亮', () => {
@@ -111,6 +114,7 @@ describe('古寺五步參拜面板', () => {
     const html = render(approach(), 'en');
     expect(HAN.test(stripJapanese(html))).toBe(false);
     expect(html).toContain('Receive the goshuin');
+    expect(html).toContain('108 New Year bells');
   });
 });
 

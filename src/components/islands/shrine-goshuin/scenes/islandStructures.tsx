@@ -8,7 +8,7 @@ import {
   getVegetationMaterials,
   type ShrineGroundPalette,
 } from "../shrineSceneMaterials";
-import { SHRINE_PLATEAU } from "@/data/culture/templeIsland";
+import { SHRINE_PLATEAU } from "@/data/culture/shrineIslandDeck";
 import type { ForestInstance } from "./forest";
 import { WORLD_FLOAT_LABEL_CLASS } from "@/components/world/WorldFloatLabel";
 
@@ -246,7 +246,7 @@ export function ShrineGround({ palette }: { palette: ShrineGroundPalette }) {
     edge: new THREE.MeshStandardMaterial({ color: palette.edge, roughness: 1, flatShading: true }),
   }), [palette]);
 
-  // 島台右緣縮到海峽西岸，右側海面才能擴建獨立的古寺島台（見 data/culture/templeIsland）。
+  // 島台左右對稱；古寺場景已獨立成島，神社島右緣不再被海峽切出缺口。
   const plateau: [number, number, number] = [SHRINE_PLATEAU.width, 0.44, SHRINE_PLATEAU.depth];
   const plateauCenter: [number, number, number] = [SHRINE_PLATEAU.centerX, -0.22, SHRINE_PLATEAU.centerZ];
 

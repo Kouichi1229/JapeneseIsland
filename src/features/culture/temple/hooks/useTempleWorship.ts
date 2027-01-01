@@ -43,7 +43,6 @@ import {
   completeTempleStep,
   nextTempleStep,
   templeStepState,
-  type WorshipMode,
 } from "../engine/templeWorshipMode";
 
 export interface TempleGestureCue {
@@ -57,8 +56,6 @@ export interface TempleGoshuinClaimResult {
 }
 
 export interface TempleWorshipApi {
-  /** 目前站在哪一區（由 3D 步行控制器回報）。 */
-  mode: WorshipMode;
   currentStep: TempleStepId;
   completedSteps: TempleStepId[];
   /** 目前參拜的古剎（大本堂掛牌與納經所都會顯示這座古剎的名稱）。 */
@@ -79,7 +76,6 @@ export interface TempleWorshipApi {
   gesturePlaying: boolean;
   /** 點步驟時遞增：3D 場景把角色帶到該地標前。 */
   teleport: { step: TempleStepId; key: number } | null;
-  handleZoneChange: (mode: WorshipMode) => void;
   selectTemple: (id: TempleGoshuinId) => void;
   selectStep: (stepId: TempleStepId) => void;
   closeStep: () => void;
@@ -115,7 +111,6 @@ export function useTempleWorship({
   /** 由文化進度 hook 注入的護照寫入函式。 */
   collectTempleGoshuin: (id: TempleGoshuinId) => Promise<TempleGoshuinClaimResult>;
 }): TempleWorshipApi {
-  const [mode, setMode] = useState<WorshipMode>("shrine");
   const [selectedTempleId, setSelectedTempleId] = useState<TempleGoshuinId>(DEFAULT_TEMPLE_GOSHUIN_ID);
   /** 五步進度依古剎分開記錄：換一座古剎就從山門重新走一次。 */
   const [stepProgress, setStepProgress] = useState<Record<string, TempleStepId[]>>({});
@@ -155,14 +150,6 @@ export function useTempleWorship({
       return { ...previous, [selectedTempleId]: completeTempleStep(steps, stepId) };
     });
   }, [selectedTempleId]);
-
-  /** 走進古寺領土就自動切到下一步，走回神社則把面板交還鳥居動線。 */
-  const handleZoneChange = useCallback((next: WorshipMode) => {
-    setMode(next);
-    if (next !== "temple") return;
-    const pending = nextTempleStep(completedSteps);
-    if (pending) setCurrentStep((previous) => (templeStepState(previous, completedSteps) === "done" ? pending : previous));
-  }, [completedSteps]);
 
   const travelTo = useCallback((stepId: TempleStepId) => {
     teleportKey.current += 1;
@@ -304,7 +291,6 @@ export function useTempleWorship({
   }, []);
 
   return useMemo(() => ({
-    mode,
     currentStep,
     completedSteps,
     selectedTempleId,
@@ -320,7 +306,6 @@ export function useTempleWorship({
     gesture,
     gesturePlaying,
     teleport,
-    handleZoneChange,
     selectTemple,
     selectStep,
     closeStep,
@@ -338,9 +323,9 @@ export function useTempleWorship({
     openSealPreview,
     closeSeal,
   }), [
-    mode, currentStep, completedSteps, selectedTempleId, selectedTemple, goshuinOwned, sealTempleId,
+    currentStep, completedSteps, selectedTempleId, selectedTemple, goshuinOwned, sealTempleId,
     sealJustClaimed, joyaOwned, joyaClaimable, stepOpen, bellOpen, bellState, gesture, gesturePlaying, teleport,
-    handleZoneChange, selectTemple, selectStep, closeStep, performGesture, nextStep, openBell,
+    selectTemple, selectStep, closeStep, performGesture, nextStep, openBell,
     closeBell, answerBell, advanceBell, finalStrike, handStrike, changeBellMode, claimGoshuin,
     claimJoyaSeal, openSealPreview, closeSeal,
   ]);

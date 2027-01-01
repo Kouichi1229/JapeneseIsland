@@ -16,6 +16,11 @@ export const ShrineIslandPage = dynamic(
   { ssr: false, loading: () => <main className="island-page"><p>正在載入神社與御朱印島…</p></main> },
 );
 
+export const TempleIslandPage = dynamic(
+  () => import('../islands/temple-joya/TempleIslandPage'),
+  { ssr: false, loading: () => <main className="island-page"><p>正在載入古剎・除夜鐘島…</p></main> },
+);
+
 export const CraftsIslandPage = dynamic(
   () => import('../islands/traditional-crafts/CraftsIslandPage'),
   { ssr: false, loading: () => <main className="island-page"><p>正在載入和風職人體驗島…</p></main> },

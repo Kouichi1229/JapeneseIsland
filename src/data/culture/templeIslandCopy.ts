@@ -1,36 +1,47 @@
 /**
- * 古寺區的中英雙語文案（純資料）。
+ * 「🏯 古剎・除夜鐘島」的中英雙語文案（純資料）。
  *
- * 3D 場景與浮動名牌只讀這張表，`.tsx` 不得留下任何中文常值；
- * 英文一律為自然翻譯，零中文殘留。
+ * 獨立島頁面的標題、登島說明、右側面板、108 除夜鐘入口與 3D 浮動名牌
+ * 全部讀這張表，`.tsx` 不得留下任何中文常值；英文一律為自然翻譯，零中文殘留。
  */
 import type { ActiveLocale } from '../../i18n/types';
 import type { TempleLabelKey } from './templeIsland';
 
 export interface TempleIslandCopy {
+  /** 島名與頁首。 */
   title: string;
+  eyebrow: string;
+  description: string;
+  backLink: string;
+  /** 3D 場景下方的操作提示。 */
+  sceneHint: string;
+  /** 右側面板的 108 除夜鐘入口。 */
+  bellEntry: string;
+  bellEntryHint: string;
+  /** 島台與五大地標的浮動名牌。 */
   labels: Record<TempleLabelKey, string>;
-  hint: string;
-  bridgeHint: string;
   monkGreeting: string;
   landmarks: Record<'sanmon' | 'censer' | 'bellTower' | 'hondo' | 'nokyosho', string>;
 }
 
 export const TEMPLE_ISLAND_COPY: Record<ActiveLocale, TempleIslandCopy> = {
   'zh-TW': {
-    title: '古寺區',
+    title: '古剎・除夜鐘島',
+    eyebrow: 'CULTURE ARCHIPELAGO · 古剎の鐘',
+    description: '獨立於神社島的佛寺之島。走進朱紅風雷山門、撥開常香爐的白煙，在弁天山鐘樓敲響 108 除夜鐘，再到大本堂合掌、納經所領御朱印；四大古剎圖鑑與五款原創和紙毛筆御朱印都收進冒險者護照。',
+    backLink: '返回群島地圖',
+    sceneHint: '拖曳畫面可環繞視角；用方向鍵或虛擬搖桿沿石板參道走完五個參拜點。',
+    bellEntry: '弁天山鐘樓・108 除夜鐘',
+    bellEntryHint: '敲滿 108 下，淨化一百零八個煩惱。',
     labels: {
       sanmon: '風雷山門',
       censer: '常香爐',
       bellTower: '弁天山鐘樓',
       hondo: '大本堂',
       nokyosho: '納經所',
-      bridge: '和風連通橋',
       monk: '寺院僧侶',
-      island: '古寺參道',
+      island: '古剎參道',
     },
-    hint: '走過和風石板連通橋，就能從神社走到右側古寺區。',
-    bridgeHint: '過橋後沿石板參道直行，依序是山門、常香爐與大本堂。',
     monkGreeting: '歡迎來到納經所，御朱印請在這裡領受。',
     landmarks: {
       sanmon: '風雷山門：朱紅雙柱與煙燻黑瓦，門下懸掛巨型和紙燈籠。',
@@ -41,19 +52,22 @@ export const TEMPLE_ISLAND_COPY: Record<ActiveLocale, TempleIslandCopy> = {
     },
   },
   en: {
-    title: 'Temple Grounds',
+    title: 'Temple & Joya Bell Island',
+    eyebrow: 'CULTURE ARCHIPELAGO · Temple Bells',
+    description: 'A temple island of its own, separate from the shrine island. Pass the vermilion Furai gate, fan the white incense smoke, ring the 108 New Year bells at the Benzaiten tower, press your palms together at the main hall and receive a goshuin at the seal office. Four great temples and five original brush seals all live in your adventurer passport.',
+    backLink: 'Back to the archipelago map',
+    sceneHint: 'Drag to orbit the view, then walk the stone approach with the arrow keys or the virtual joystick to visit all five stops.',
+    bellEntry: 'Benzaiten Bell Tower · 108 New Year bells',
+    bellEntryHint: 'Strike all 108 strokes to clear the 108 worldly worries.',
     labels: {
       sanmon: 'Furai Gate',
       censer: 'Incense Censer',
       bellTower: 'Benzaiten Bell Tower',
       hondo: 'Main Hall',
       nokyosho: 'Seal Office',
-      bridge: 'Stone Bridge',
       monk: 'Temple Monk',
       island: 'Temple Approach',
     },
-    hint: 'Cross the stone bridge to walk from the shrine over to the temple grounds on the right.',
-    bridgeHint: 'After the bridge, follow the stone path past the gate, the incense censer and up to the main hall.',
     monkGreeting: 'Welcome to the seal office. You can receive your goshuin seal here.',
     landmarks: {
       sanmon: 'Furai Gate: vermilion pillars under smoked black tiles, with a giant paper lantern hanging beneath.',

@@ -12,7 +12,7 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { TEMPLE_PILGRIMAGE_STEPS, type TempleStepId } from "@/data/culture/templePilgrimage";
 import { templeStepState, type TempleStepState } from "@/features/culture/temple/engine/templeWorshipMode";
-import { HIT_MATERIAL, RING_MATERIALS } from "../scenes/sceneResources";
+import { HIT_MATERIAL, RING_MATERIALS } from "@/components/islands/shrine-goshuin/scenes/sceneResources";
 
 const RING_STATE: Record<TempleStepState, keyof typeof RING_MATERIALS> = {
   done: "done",

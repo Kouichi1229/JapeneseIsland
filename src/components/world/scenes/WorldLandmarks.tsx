@@ -31,6 +31,7 @@ import LoveIslandWorldLandmark from './landmarks/loveIsland';
 import VocabAdventureIslandLandmark from './landmarks/vocabAdventureIsland';
 import { OkinawaStreetLandmark } from '../../islands/okinawa/okinawaModels';
 import { ShizuokaFujiLandmark } from './landmarks/fuji';
+import { TempleJoyaLandmark } from './landmarks/templeJoya';
 import { GlowOrb, Lantern, Roof, Steam, Torii, Tree } from './worldDecor';
 import { WORLD_PORTAL_POSITION, type WorldTheme } from './worldConfig';
 
@@ -188,6 +189,7 @@ export function Landmark({ item, theme, walkMode = false, modalOpen = false, onO
     </group>;
     case 'japan-map': return <GeographyHologramLandmark walkMode={walkMode} />;
     case 'shrine-goshuin': return <ShrineLandmark walkMode={walkMode} night={night} />;
+    case 'temple-joya': return <TempleJoyaLandmark night={night} />;
     case 'craft-workshops':
       // 石基壇與石階高度由 islandLayout.getCraftsTerrainHeight 決定，地標不再額外縮放，
       // 讓角色走上去的 Y 座標與實際幾何完全一致。

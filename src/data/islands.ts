@@ -29,7 +29,8 @@ export const islandBridges: [string, string][] = [
   ["reason-island", "contrast-island"],
   ["contrast-island", "time-island"],
   ["time-island", "condition-island"],
-  // 分區 C：文化體驗三連島，兩座跨海木橋筆直串成一線。
-  ["shrine-goshuin", "japan-geography"],
+  // 分區 C：文化體驗四連島，三座跨海木橋筆直串成一線（神社 → 古剎 → 地理 → 職人）。
+  ["shrine-goshuin", "temple-joya"],
+  ["temple-joya", "japan-geography"],
   ["japan-geography", "traditional-crafts"],
 ];
