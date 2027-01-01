@@ -1,6 +1,6 @@
 'use client';
 
-import { GASSHO_HOUSE } from '../../../data/shirakawa/worldProps';
+import { GASSHO_HOUSE, SHIRAKAWA_PAVILION_EAVE_Y } from '../../../data/shirakawa/worldProps';
 import {
   GASSHO_GABLE_FRONT,
   GASSHO_ROOF,
@@ -196,18 +196,19 @@ export function BusShelter({ position }: { position: [number, number, number] })
   </group>;
 }
 
-/** 雪道旁預留給村長挑戰攤位的木造小亭。 */
+/** 雪道旁預留給村長挑戰攤位的木造小亭：四坡屋面的屋簷下緣釘在 `SHIRAKAWA_PAVILION_EAVE_Y`。 */
 export function TimberPavilion({ position }: { position: [number, number, number] }) {
+  const eaveY = SHIRAKAWA_PAVILION_EAVE_Y;
   return <group position={position}>
     {[[-1.3, -1.0], [1.3, -1.0], [-1.3, 1.0], [1.3, 1.0]].map(([x, z]) => (
       <mesh key={`pavilion-post-${x}-${z}`} position={[x, 1.15, z]} material={M.woodDark} castShadow>
         <boxGeometry args={[0.18, 2.3, 0.18]} />
       </mesh>
     ))}
-    <mesh position={[0, 2.45, 0]} rotation={[0, Math.PI / 4, 0]} material={M.thatch} castShadow>
+    <mesh position={[0, eaveY + 0.45, 0]} rotation={[0, Math.PI / 4, 0]} material={M.thatch} castShadow>
       <coneGeometry args={[2.3, 0.9, 4]} />
     </mesh>
-    <mesh position={[0, 2.75, 0]} rotation={[0, Math.PI / 4, 0]} material={M.snow} castShadow>
+    <mesh position={[0, eaveY + 0.75, 0]} rotation={[0, Math.PI / 4, 0]} material={M.snow} castShadow>
       <coneGeometry args={[2.1, 0.55, 4]} />
     </mesh>
     <mesh position={[0, 0.75, 0]} material={M.woodLight} castShadow>

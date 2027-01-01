@@ -1277,7 +1277,9 @@
   position: absolute;
   top: max(12px, env(safe-area-inset-top, 0px));
   right: 12px;
-  z-index: 2;
+  /* 高於暗角遮罩與鏡筒圖層，按鈕永遠點得到，不會被 pointer-events 攔截。 */
+  z-index: 60;
+  pointer-events: auto;
   padding: 0.5rem 0.95rem;
   border: 1px solid rgba(255, 207, 138, 0.7);
   border-radius: 999px;
@@ -1288,6 +1290,52 @@
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 10px 24px rgba(255, 184, 77, 0.3);
+}
+
+/* 右下角倍率調整：＋／－ 按鈕與目前倍率讀數。 */
+.shirakawa-binocular-zoom {
+  position: absolute;
+  right: 12px;
+  bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  border: 1px solid rgba(255, 214, 120, 0.55);
+  border-radius: 14px;
+  background: rgba(9, 15, 24, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  pointer-events: auto;
+}
+
+.shirakawa-binocular-zoom-button {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 207, 138, 0.7);
+  background: linear-gradient(160deg, #ffcf7a, #f0a93c);
+  color: #23170a;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(255, 184, 77, 0.26);
+}
+
+.shirakawa-binocular-zoom-button:disabled {
+  opacity: 0.42;
+  cursor: default;
+  box-shadow: none;
+}
+
+.shirakawa-binocular-zoom-value {
+  color: #ffd9a0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
 }
 
 @media (max-width: 900px) {
@@ -1308,6 +1356,24 @@
   .shirakawa-binocular-exit {
     padding: 0.42rem 0.78rem;
     font-size: 0.74rem;
+  }
+
+  .shirakawa-binocular-zoom {
+    right: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    gap: 4px;
+    padding: 5px 6px;
+  }
+
+  .shirakawa-binocular-zoom-button {
+    width: 30px;
+    height: 30px;
+    font-size: 0.9rem;
+  }
+
+  /* 手機：底部提示收窄，右下角留給倍率面板，兩者不重疊。 */
+  .shirakawa-binocular-hud {
+    width: min(560px, calc(100% - 108px));
   }
 }
 

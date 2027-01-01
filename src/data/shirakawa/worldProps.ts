@@ -69,6 +69,12 @@ export const GASSHO_HOUSE = {
  */
 export const SHIRAKAWA_BRIDGE_DECK_Y = 0.7;
 
+/**
+ * 村長挑戰攤位木造小亭的屋簷下緣高度（公尺）：亭頂四坡屋面從這裡往上收，
+ * 頒獎演出的金色印章必須全程留在這條線以下，不得插穿亭頂。
+ */
+export const SHIRAKAWA_PAVILION_EAVE_Y = 2.0;
+
 /** 三小屋：三棟同尺寸合掌屋斜向一字排開，棟與棟之間留 2m。 */
 export const THREE_HOUSES = {
   count: 3,

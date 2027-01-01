@@ -5,8 +5,8 @@
  *
  * 走動姿勢沿用全站共用的 `CharacterModel`（`stateRef.moving` 驅動擺手與抬腿），
  * 這一層只負責把 `actor` 的位置、朝向與彈跳寫進 group。
- * 村長頒獎演出時改走「轉身正對鏡頭＋雙手高舉過頭＋開心跳躍」，
- * 並在 `cheerHandsRef` 雙手正上方掛出金色合掌印章與金粉粒子。
+ * 村長頒獎演出時改走「轉身正對鏡頭＋雙手捧在胸口前方＋開心跳躍」，
+ * 金色合掌印章由 `ShirakawaGoldSealShowcase` 捧在雙掌之間展示。
  */
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -14,7 +14,7 @@ import * as THREE from 'three';
 import type { CharacterAppearance } from '../../../types';
 import { SHIRAKAWA_PLAYER } from '../../../data/shirakawa/player';
 import { shirakawaGoldSealBounce } from '../../../features/shirakawa/engine/shirakawaGoldSealShowcase';
-import CharacterModel, { type CheerHandAnchors } from '../../world/CharacterModel';
+import CharacterModel from '../../world/CharacterModel';
 import ShirakawaGoldSealShowcase from './ShirakawaGoldSealShowcase';
 
 export default function ShirakawaPlayer({
@@ -32,7 +32,6 @@ export default function ShirakawaPlayer({
   showcaseElapsed?: number;
 }) {
   const root = useRef<THREE.Group>(null);
-  const hands = useRef<CheerHandAnchors | null>(null);
   const state = useRef({ moving: false });
   const showcase = showcaseElapsed >= 0;
 
@@ -64,10 +63,9 @@ export default function ShirakawaPlayer({
     <CharacterModel
       appearance={appearance}
       stateRef={state}
-      pose={showcase ? 'cheer' : 'none'}
-      cheerHandsRef={hands}
+      pose={showcase ? 'hold' : 'none'}
       showPet={false}
     />
-    {showcase && <ShirakawaGoldSealShowcase elapsed={showcaseElapsed} hands={hands} />}
+    {showcase && <ShirakawaGoldSealShowcase elapsed={showcaseElapsed} />}
   </group>;
 }

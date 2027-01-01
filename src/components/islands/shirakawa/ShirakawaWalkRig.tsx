@@ -178,7 +178,7 @@ export default function ShirakawaWalkRig({
       return;
     }
 
-    // 村長頒獎：鏡頭平滑拉近對準玩家，玩家轉身雙手高舉金色合掌印章。
+    // 村長頒獎：鏡頭平滑拉近平視胸口，玩家轉身把金色合掌印章捧在胸前。
     if (showcaseElapsed >= 0) {
       const pose = shirakawaGoldSealShowcaseCamera(
         showcaseElapsed,

@@ -134,7 +134,9 @@ describe('任務 B：望遠鏡賞景模式', () => {
   it('點望遠鏡本體、走近感應圈與 HUD 按鈕都綁進賞景狀態', () => {
     const scene = read('src/components/islands/shirakawa/ShirakawaScene.tsx');
     assert.match(scene, /binocular=\{binocular\}/);
-    assert.match(scene, /binocular && <ShirakawaBinocularCamera pan=\{binocularPan\} \/>/);
+    assert.match(scene, /binocular && <ShirakawaBinocularCamera[\s\S]{0,120}pan=\{binocularPan\}/);
+    assert.match(scene, /pitch=\{binocularPitch\}/);
+    assert.match(scene, /zoom=\{binocularZoom\}/);
     const rig = read('src/components/islands/shirakawa/ShirakawaWalkRig.tsx');
     assert.match(rig, /if \(binocular\) \{\n      moving\.current = false;\n      return;\n    \}/);
     assert.match(scene, /shirakawaInteractionById\('a-binoculars'\)/);
