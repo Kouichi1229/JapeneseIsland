@@ -49,6 +49,7 @@ export function useTempleIslandController() {
    */
   const modalOpen = (temple.stepOpen && !temple.gestureFocus)
     || temple.bellOpen
+    || temple.signature.open
     || Boolean(temple.sealTempleId);
 
   /** 走進五步感應圈：只在沒有彈窗時自動開啟該步驟。 */
@@ -56,6 +57,14 @@ export function useTempleIslandController() {
     setNearStepId(stepId);
     if (temple.stepOpen || temple.bellOpen || temple.sealTempleId) return;
     temple.selectStep(stepId);
+  }, [temple]);
+
+  /**
+   * 角色沿參道走到定點：這裡才把該站的參拜視窗彈回來。
+   * 按「下一步 →」的瞬間彈窗已經收合，玩家看到的是角色走到下一站、站定後開窗。
+   */
+  const handleArriveStep = useCallback((stepId: typeof temple.currentStep) => {
+    temple.arriveAtStep(stepId);
   }, [temple]);
 
   const handleOpenBell = useCallback(() => {
@@ -73,6 +82,21 @@ export function useTempleIslandController() {
     temple.selectTemple(id);
   }, [temple]);
 
+  /** 開啟專屬體驗面板：先收掉其他彈窗，畫面只留這一張。 */
+  const handleOpenSignature = useCallback(() => {
+    playUiClick();
+    temple.closeStep();
+    temple.closeBell();
+    temple.signature.openSignature();
+  }, [temple]);
+
+  /** 淺草・金龍古寺沒有額外互動：面板直接帶玩家去走基礎五步。 */
+  const handleSignatureGoSteps = useCallback(() => {
+    playUiClick();
+    temple.signature.closeSignature();
+    temple.selectStep("sanmon");
+  }, [temple]);
+
   return {
     mobile,
     culture,
@@ -86,9 +110,12 @@ export function useTempleIslandController() {
     nearStepId,
     collectedIds,
     handleReachStep,
+    handleArriveStep,
     handleOpenBell,
     handleSelectStep,
     handleSelectTemple,
+    handleOpenSignature,
+    handleSignatureGoSteps,
   };
 }
 

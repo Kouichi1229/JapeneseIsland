@@ -54,9 +54,12 @@ function approach(overrides: Record<string, unknown> = {}) {
     currentStep: 'sanmon',
     completedSteps: [],
     goshuinOwned: false,
+    templeId: 'asakusa-kinryu',
+    signatureDone: false,
     onSelectStep: noop,
     onOpenGoshuin: noop,
     onOpenBell: noop,
+    onOpenSignature: noop,
     ...overrides,
   });
 }

@@ -15,6 +15,7 @@ import TemplePilgrimagePanel from "./panels/TemplePilgrimagePanel";
 import TempleStepPanel from "./panels/TempleStepPanel";
 import TempleBellQuestPanel from "./panels/TempleBellQuestPanel";
 import TempleGoshuinModal from "./panels/TempleGoshuinModal";
+import TempleSignaturePanel from "./panels/TempleSignaturePanel";
 import TempleSelector from "./panels/TempleSelector";
 import { useTempleIslandController } from "./useTempleIslandController";
 
@@ -33,7 +34,8 @@ export default function TempleIslandPage({ island }: { island: Island }) {
   const {
     mobile, culture, userProgress, temple, virtualMoveRef, activeStep, sealTemple,
     sealTempleCollected, modalOpen, collectedIds,
-    handleReachStep, handleOpenBell, handleSelectStep, handleSelectTemple,
+    handleReachStep, handleArriveStep, handleOpenBell, handleSelectStep, handleSelectTemple,
+    handleOpenSignature, handleSignatureGoSteps,
   } = useTempleIslandController();
 
   return <main className="island-page shrine-island-page temple-joya-page">
@@ -61,12 +63,14 @@ export default function TempleIslandPage({ island }: { island: Island }) {
         completedSteps={temple.completedSteps}
         teleport={temple.teleport}
         onReachStep={handleReachStep}
+        onArriveStep={handleArriveStep}
         onSelectStep={handleSelectStep}
         virtualMoveRef={virtualMoveRef}
         strikeToken={temple.bellState.strikeToken}
         gesture={temple.gesture}
         gestureFocus={temple.gestureFocus}
         templeName={temple.selectedTemple.nameJa}
+        templeId={temple.selectedTempleId}
       />
 
       {/* 禮儀動作特寫：步驟彈窗暫時收合，畫面角落只留這行小提示。 */}
@@ -115,9 +119,12 @@ export default function TempleIslandPage({ island }: { island: Island }) {
           currentStep={temple.currentStep}
           completedSteps={temple.completedSteps}
           goshuinOwned={temple.goshuinOwned}
+          templeId={temple.selectedTempleId}
+          signatureDone={temple.signature.complete}
           onSelectStep={handleSelectStep}
           onOpenGoshuin={temple.claimGoshuin}
           onOpenBell={handleOpenBell}
+          onOpenSignature={handleOpenSignature}
         />
       </div>
     </div>
@@ -141,6 +148,19 @@ export default function TempleIslandPage({ island }: { island: Island }) {
       onOpenBell={temple.openBell}
       onClaimGoshuin={temple.claimGoshuin}
       onClose={temple.closeStep}
+    />}
+
+    {temple.signature.open && <TempleSignaturePanel
+      templeId={temple.selectedTempleId}
+      templeName={temple.selectedTemple.nameJa}
+      state={temple.signature.state}
+      goshuinOwned={temple.goshuinOwned}
+      onPickSpring={temple.signature.pickSpring}
+      onCrawlPillar={temple.signature.crawlPillar}
+      onPrayBuddha={temple.signature.prayBuddha}
+      onClaimGoshuin={temple.claimGoshuin}
+      onGoSteps={handleSignatureGoSteps}
+      onClose={temple.signature.closeSignature}
     />}
 
     {temple.bellOpen && <TempleBellQuestPanel

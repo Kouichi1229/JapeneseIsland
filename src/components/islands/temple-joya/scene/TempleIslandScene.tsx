@@ -19,6 +19,7 @@ import TempleNokyosho from "./TempleNokyosho";
 import TemplePagoda from "./TemplePagoda";
 import TemplePropField from "./TemplePropField";
 import TempleSanmon from "./TempleSanmon";
+import TempleSignatureLandmark from "./TempleSignatureLandmark";
 import TempleStepMarkers from "./TempleStepMarkers";
 import { TempleIslandPlatform, TempleStonePath } from "./TempleIslandTerrace";
 
@@ -27,6 +28,7 @@ export default function TempleIslandScene({
   completedSteps = [],
   onSelectStep,
   templeName,
+  templeId,
 }: {
   /** 每次敲鐘遞增：撞木與梵鐘擺動、聲波光環都靠它觸發。 */
   strikeToken?: number;
@@ -36,6 +38,8 @@ export default function TempleIslandScene({
   onSelectStep?: (stepId: TempleStepId) => void;
   /** 目前參拜的古剎名稱：大本堂掛牌會換成這座古剎。 */
   templeName?: string;
+  /** 目前參拜的古剎 ID：大本堂前的專屬地標隨圖鑑切換。 */
+  templeId?: string;
 }) {
   // 鐘與撞木的擺動介面：108 除夜鐘互動直接沿用這組 ref。
   const rig = useTempleBellRig();
@@ -50,6 +54,7 @@ export default function TempleIslandScene({
     <TempleHondo templeName={templeName} />
     <TemplePagoda />
     <TempleNokyosho />
+    <TempleSignatureLandmark templeId={templeId} />
     <TemplePropField />
     {onSelectStep && <TempleStepMarkers completedSteps={completedSteps} onSelectStep={onSelectStep} />}
   </group>;
