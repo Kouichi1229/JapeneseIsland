@@ -45,7 +45,7 @@ import { odaibaParkTreePlan } from '@/features/world/engine/odaibaParkForest';
 import { ODAIBA_TREE_FORM } from '@/features/world/engine/odaibaParkForestParts';
 import { railBarPose, railDirection, railPostPositions } from '@/features/world/engine/odaibaParkRailing';
 import { odaibaParkObstacles, resolveOdaibaParkPosition } from '@/features/world/engine/odaibaParkCollision';
-import { center, near, parkBoxes, plainBoxes, size, worldBoxes } from './odaibaParkPolishBoxes';
+import { center, near, nearSorted, parkBoxes, plainBoxes, size, worldBoxes } from './odaibaParkPolishBoxes';
 
 describe('御台場精修單 2／2：海濱四棟建築去 AI 化與招牌防遮擋', () => {
   it('艇庫是敞開式水上用具租借店：正面沒有封死的木板，店內有櫃檯、板架與救生衣', () => {
@@ -268,11 +268,26 @@ describe('御台場精修單 2／2：海濱四棟建築去 AI 化與招牌防遮
     const tables = boxes.filter((entry) => entry.geometry.startsWith('cylinder|0.45|0.45|0.05')
       && entry.box.min.x > deck.minX && entry.box.max.x < deck.maxX);
     assert.equal(tables.length, 2, 'Marine House 的戶外圓桌不是兩張');
-    const backs = boxes.filter((entry) => entry.color === C.woodLight
-      && near(size(entry.box).x, 0.4, 0.01) && near(size(entry.box).y, 0.44, 0.01)
-      && near(size(entry.box).z, 0.05, 0.01)
+    // 椅墊（0.42×0.05×0.42）與靠背板（0.375×0.30×0.04）各四張：標準對稱座椅結構。
+    const seats = boxes.filter((entry) => entry.color === C.woodLight
+      && near(size(entry.box).x, 0.42, 0.01) && near(size(entry.box).y, 0.05, 0.01)
+      && near(size(entry.box).z, 0.42, 0.01)
       && entry.box.min.x > deck.minX - 1 && entry.box.max.x < deck.maxX + 1);
-    assert.equal(backs.length, 4, `帶靠背的咖啡座椅不是四張（${backs.length}）`);
+    assert.equal(seats.length, 4, `帶靠背的咖啡座椅不是四張（${seats.length}）`);
+    const backs = boxes.filter((entry) => entry.color === C.woodLight
+      && nearSorted(size(entry.box), [0.04, 0.3, 0.375], 0.01)
+      && entry.box.min.x > deck.minX - 1 && entry.box.max.x < deck.maxX + 1);
+    assert.equal(backs.length, 4, `椅背板不是四片（${backs.length}）`);
+    // 椅背板必須站在椅墊後緣正上方（水平中心落在同一張椅墊的範圍內、且高於椅墊）。
+    for (const back of backs) {
+      const backCenter = back.box.getCenter(new THREE.Vector3());
+      const seat = seats.find((entry) => {
+        const seatCenter = entry.box.getCenter(new THREE.Vector3());
+        return Math.hypot(seatCenter.x - backCenter.x, seatCenter.z - backCenter.z) < 0.26;
+      });
+      assert.ok(seat, '椅背板找不到對應的椅墊（椅背歪在側邊）');
+      assert.ok(back.box.min.y >= seat.box.max.y - 1e-6, '椅背板浮在椅墊上方（沒有接上椅背支柱）');
+    }
     // ④ 家具全部踩在木甲板上、且與商場高架步道保持 ≥2.5m。
     assert.ok(tables.every((entry) => entry.box.max.y < deck.y + 0.9), '咖啡桌比例失衡');
     assert.ok(deck.maxZ <= SKY.centerZ - SKY.width / 2 - 2.5, 'Marine House 的木甲板離 Sky Walk 太近');

@@ -75,8 +75,9 @@ function aquaCityParts(): PartGroup[] {
       [AQUA.x + AQUA.width * 0.42, deckY + AQUA.deck.railHeight / 2, AQUA.z - AQUA.depth * 0.36],
     ] as PartVec3[], { roughness: 0.3, metalness: 0.3, transparent: true, opacity: 0.7 }),
     one(geo.box(AQUA.width * 0.86, 0.07, 0.07), C.glassBlue, [AQUA.x, deckY + AQUA.deck.railHeight, AQUA.z - AQUA.depth * 0.36], { roughness: 0.3, metalness: 0.3, transparent: true, opacity: 0.7 }),
-    // 正面入口雨遮與旋轉門。
-    one(geo.box(AQUA.width * 0.5, 0.14, 1.9), C.plaster, [AQUA.x, GROUND_Y + 2.5, AQUA.z - AQUA.depth / 2 - 0.95], { roughness: 0.9, flatShading: true }, {}, { castShadow: true }),
+    // 正面入口：一樓旋轉門。二樓的木甲板露台本身就是入口雨遮，
+    // 舊版另外掛了一片 Y＝2.5 的白色雨遮，正好橫切在露台走面（2.2）上方 0.23m，
+    // 玩家雙腿會陷進那片「白台階」裡，因此整片移除。
     one(geo.box(2.2, 2.2, 0.1), C.woodDark, [AQUA.x, GROUND_Y + 1.1, AQUA.z - AQUA.depth / 2 - 0.06], { roughness: 0.88 }),
     one(geo.box(1.8, 2.0, 0.06), C.glassBlue, [AQUA.x, GROUND_Y + 1.1, AQUA.z - AQUA.depth / 2 - 0.12], { roughness: 0.24, metalness: 0.3 }),
   ];

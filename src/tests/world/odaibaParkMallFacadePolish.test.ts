@@ -152,10 +152,12 @@ describe('御台場精修單 2／2：兩棟百貨商場 2F 出入口與立面招
       }
       assert.equal('zh' in label, true, '牌面資料缺少中文對照欄位（HUD 用）');
     }
-    // 元件與 engine 的自動縮字算式必須是同一組（0.72 可用寬度、0.62 字寬比）。
+    // 元件與 engine 的自動縮字算式必須是同一組（安全內邊距常數、逐字字寬、字型量測保底）。
     const component = read('src/components/world/odaiba-park/OdaibaParkSigns.tsx');
-    assert.match(component, /width \* 0\.72/, '牌面文字沒有依字數自動縮字');
-    assert.match(component, /height \* line\.size \* 0\.62/, '元件與 engine 的字寬比不一致');
+    assert.match(component, /FACADE_SIGN_TEXT_SAFE_WIDTH/, '牌面文字沒有讀 engine 的安全內邊距常數');
+    assert.match(component, /facadeSignTextEmWidth/, '牌面文字沒有依逐字字寬自動縮字');
+    assert.match(component, /facadeSignTextEmWidth\(line\.text\) \* height \* line\.size/, '元件與 engine 的字寬比不一致');
+    assert.match(component, /measureText/, '元件沒有用字型實際寬度做最後收邊（全形字可能壓線）');
     assert.doesNotMatch(component, /label\.zh|entry\.zh/, '3D 牌面仍在畫中文');
   });
 

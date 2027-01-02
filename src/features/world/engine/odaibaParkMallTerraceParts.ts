@@ -15,6 +15,7 @@ import { geo, part, type PartGroup, type PartVec3 } from './districtParts';
 import { many, one } from './odaibaParkKit';
 import { railBarGeometry, railBarPose, railPostPositions, type RailRun } from './odaibaParkRailing';
 import { odaibaParkMallTerraceGap } from './odaibaParkMallDoor';
+import { odaibaParkCafeChairParts, odaibaParkCafeChairs } from './odaibaParkCafeChair';
 
 const GROUND_Y = ODAIBA_PARK_SURFACE.ground;
 
@@ -85,23 +86,14 @@ function terraceFurnitureParts(): PartGroup[] {
       spots.map(([x, z]) => [x, deckY + (cafe.tableTopY - 0.03) / 2, z] as PartVec3), { roughness: 0.7, metalness: 0.2 }),
     many(geo.cylinder(0.24, 0.26, 0.03, 12), C.stoneDark,
       spots.map(([x, z]) => [x, deckY + 0.015, z] as PartVec3), { roughness: 0.9 }),
-    // 帶靠背的休閒椅：椅面＋椅背＋四支椅腳（左右各一張，面對桌面）。
-    many(geo.box(0.42, 0.05, 0.42), C.woodLight,
-      spots.flatMap(([x, z]) => [
-        [x - cafe.chairOffset, deckY + cafe.seatY, z] as PartVec3,
-        [x + cafe.chairOffset, deckY + cafe.seatY, z] as PartVec3,
-      ]), { roughness: 0.88 }, {}, { castShadow: true }),
-    many(geo.box(0.42, 0.44, 0.05), C.woodLight,
-      spots.flatMap(([x, z]) => [
-        [x - cafe.chairOffset - 0.19, deckY + cafe.backY, z] as PartVec3,
-        [x + cafe.chairOffset + 0.19, deckY + cafe.backY, z] as PartVec3,
-      ]), { roughness: 0.88 }, {}, { castShadow: true }),
-    many(geo.box(0.035, cafe.seatY, 0.035), C.stoneDark,
-      spots.flatMap(([x, z]) => [-1, 1].flatMap((side) => [-1, 1].map((legZ) => [
-        x + side * cafe.chairOffset + side * 0.17,
-        deckY + cafe.seatY / 2,
-        z + legZ * 0.17,
-      ] as PartVec3))), { roughness: 0.85 }),
+    // 帶靠背的休閒椅：椅腳 → 椅墊 → 兩根椅背支柱 → 靠背板（左右各一張，靠背正對桌面）。
+    ...spots.flatMap(([x, z], index) => odaibaParkCafeChairs({
+      id: `terrace-${index}`,
+      x,
+      z,
+      deckY,
+      chairOffset: cafe.chairOffset,
+    })).flatMap(odaibaParkCafeChairParts),
   ];
 }
 

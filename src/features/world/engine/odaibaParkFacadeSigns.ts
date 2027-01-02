@@ -1,17 +1,10 @@
 /**
  * 御台場沙盒「建築立面匾額（招牌）防遮擋」的純幾何（純數學，禁 three／React）。
  *
- * 施工單要求每一面建築匾額都必須掛在**沒有任何木柱、雨庇、木格柵穿過**的位置：
- * ① 候船室：匾額上移到藍色雨庇正上方的山牆（妻壁），不再被雨庇橫切一半；
- * ② 管理事務所：匾額掛在 2F 陽台正中央外緣的兩根落地木柱之間（木柱不會貫穿文字）；
- * ③ 艇庫：匾額移到山牆上，敞開式店門口完全不被門牌擋住；
- * ④ Marine House：匾額掛在木百葉帶上方的白牆；
- * ⑤ AQUA CITY：門楣雨庇正上方只有「一塊」整合主招牌（不再上下疊牌）；
- * ⑥ DECKS：匾額整塊外推到外牆木格柵最前方（`Z` 嚴格大於所有木料外緣）。
- *
- * 這裡只算「匾額在哪、正面朝哪、體積多大、正前方要留多少淨空」，
- * 3D 貼圖由 `components/world/odaiba-park` 依同一份姿態組裝，
- * 幾何守門測試則用 `facadeSignOcclusions()` 對實際片段做包圍盒穿模檢查。
+ * 六面匾額各有一個「沒有任何木柱、雨庇、木格柵穿過」的安裝面（山牆／陽台外緣／
+ * 白牆／門楣雨庇上方／木格柵外推），文字一律日文＋英文兩行。
+ * 文字自動縮字的算式也在這裡（`facadeSignTextFit`），3D 貼圖與幾何守門測試共用同一份，
+ * 左右安全內邊距因此恆 ≥18%（全形日文字不會被牌框切掉右半邊）。
  */
 import {
   ODAIBA_PARK_AQUA_CITY as AQUA,
@@ -65,12 +58,36 @@ export type FacadeSignBox = {
 /** 匾額厚度、文字面外推與「正前方必須淨空」的視野深度（公尺）。 */
 export const FACADE_SIGN_THICKNESS = 0.05;
 export const FACADE_SIGN_CLEAR_DEPTH = 0.45;
-/** 匾額左右安全內邊距下限（施工單要求 ≥14%，文字絕不切邊）。 */
-export const FACADE_SIGN_TEXT_PADDING = 0.14;
+/** 匾額左右安全內邊距下限（施工單要求 ≥18%，文字絕不壓線切字）。 */
+export const FACADE_SIGN_TEXT_PADDING = 0.18;
+/**
+ * 文字實際可用寬度（相對看板內框寬度）：`1 − 2 × 內邊距`。
+ *
+ * 玩法：字級永遠縮到 `textWidthRatio ≤ 0.64`，左右各留 18% 安全內邊距，
+ * 中文／日文的全形字（1.0em）也不會被牌框吃掉右半邊。
+ */
+export const FACADE_SIGN_TEXT_SAFE_WIDTH = 1 - FACADE_SIGN_TEXT_PADDING * 2;
 /** 文字行的字級（相對匾額高度）：第一行日文、第二行英文。 */
 export const FACADE_SIGN_LINE_SIZES = { ja: 0.34, en: 0.17 } as const;
 /** 文字貼圖的長寬比（`drawBoard` 固定 768 × 256）。 */
 export const FACADE_SIGN_TEXTURE_ASPECT = 3;
+
+/**
+ * 字寬估算法（em）：日文／中文全形字與全形標點算 1.0em，歐文與數字 0.6em、空白 0.3em。
+ *
+ * 舊版一律用 0.62em 估算，遇到「海浜公園管理事務所」這種全是全形字的牌面，
+ * 實際渲染寬度比估算多出六成，字尾就被牌框裁掉（「場」字右半邊被黑框切斷）。
+ */
+export function facadeSignTextEmWidth(text: string): number {
+  let width = 0;
+  for (const character of text) {
+    const code = character.codePointAt(0) ?? 0;
+    if (character === ' ') width += 0.3;
+    else if (code < 0x1100) width += 0.6;
+    else width += 1;
+  }
+  return width;
+}
 
 const GROUND_Y = ODAIBA_PARK_SURFACE.ground;
 const FACE = Math.PI;
@@ -251,19 +268,27 @@ export function facadeSignOcclusions(
 
 /**
  * 匾額文字的自動縮字與左右安全內邊距（與 `OdaibaParkSigns.drawBoard` 同一組算式）。
- * `size` 是字級相對匾額高度的比例；回傳的 `paddingRatio` 必須 ≥0.14。
+ *
+ * `size` 是字級相對匾額高度的比例；字寬用 `facadeSignTextEmWidth()` 逐字估算
+ * （全形字 1.0em、歐文 0.6em），字級一律縮到 `textWidthRatio ≤ 0.64`，
+ * 回傳的 `paddingRatio` 因此恆 ≥0.18（施工單要求左右各 ≥18% 安全內邊距）。
  */
 export function facadeSignTextFit({
+  text,
   characters,
   size,
   textureAspect = FACADE_SIGN_TEXTURE_ASPECT,
 }: {
-  characters: number;
+  /** 牌面文字（有的話一律以逐字字寬估算為準）。 */
+  text?: string;
+  /** 只給字數時的退化估算（全形字 1.0em）。 */
+  characters?: number;
   size: number;
   textureAspect?: number;
 }) {
-  const fit = Math.min(1, (textureAspect * 0.72) / Math.max(1, characters * size * 0.62));
-  const textWidthRatio = (characters * size * fit * 0.62) / textureAspect;
+  const emWidth = Math.max(1, text === undefined ? (characters ?? 1) : facadeSignTextEmWidth(text));
+  const fit = Math.min(1, (textureAspect * FACADE_SIGN_TEXT_SAFE_WIDTH) / (emWidth * size));
+  const textWidthRatio = (emWidth * size * fit) / textureAspect;
   return { fit, textWidthRatio, paddingRatio: (1 - textWidthRatio) / 2 };
 }
 
@@ -289,7 +314,7 @@ export function odaibaParkFacadeSignAudit(): string[] {
     const label = ODAIBA_PARK_SIGNS[LABEL_KEY[sign.id]];
     for (const [key, size] of [['ja', FACADE_SIGN_LINE_SIZES.ja], ['en', FACADE_SIGN_LINE_SIZES.en]] as const) {
       const text = 'en' in label ? String(label[key]) : '';
-      const { paddingRatio } = facadeSignTextFit({ characters: [...text].length, size });
+      const { paddingRatio } = facadeSignTextFit({ text, size });
       if (paddingRatio < FACADE_SIGN_TEXT_PADDING - 1e-9) {
         problems.push(`${sign.id} 的 ${key} 文字左右內邊距只有 ${(paddingRatio * 100).toFixed(1)}%`);
       }

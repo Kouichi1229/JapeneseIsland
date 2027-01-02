@@ -34,24 +34,6 @@ export function odaibaParkFujiTvFrame() {
     collarBottom: topCorridorY,
     collarTop: topCorridorY + TV.sphere.collarHeight,
     sphereBottom: TV.sphere.centerY - TV.sphere.radius,
-    sign: {
-      x: TV.sign.x,
-      z: TV.sign.z,
-      baseY: TV.sign.baseY,
-      postHeight: TV.sign.postHeight,
-      boardCenterY: TV.sign.baseY + TV.sign.postHeight + TV.sign.boardHeight / 2,
-    },
-  } as const;
-}
-
-/** 富士電視台門牌的文字面姿態（貼在牌框正面，外推 ≥0.02）。 */
-export function odaibaParkFujiTvSignPose() {
-  const frame = odaibaParkFujiTvFrame();
-  return {
-    position: [frame.sign.x, frame.sign.boardCenterY, frame.sign.z - TV.sign.boardThickness / 2 - 0.03] as [number, number, number],
-    rotation: [0, Math.PI, 0] as [number, number, number],
-    width: TV.sign.boardWidth * 0.9,
-    height: TV.sign.boardHeight * 0.74,
   } as const;
 }
 
@@ -86,6 +68,7 @@ export function odaibaParkFujiTvAudit(): string[] {
   // 台階廣場正面三階：每一階都要往北（−Z）退，形成真正走得上去的階梯。
   if (TV.steps.count < 2) problems.push('台階廣場的正面階梯不足');
   if (TV.steps.height > 0.25) problems.push('台階廣場階高超過 0.25m');
-  if (TV.sign.baseY < TV.podium.height - 1e-9) problems.push('門牌立柱沒有站在台階廣場上');
+  // 台階廣場正面不再有門牌（拆除理由見 `odaibaParkFujiTvParts`），
+  // 遠景地標全靠雙塔與 Hachitama 球體辨識。
   return problems;
 }

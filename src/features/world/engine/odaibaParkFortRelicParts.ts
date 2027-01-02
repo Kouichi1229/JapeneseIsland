@@ -17,6 +17,7 @@ import {
 } from '../../../data/world/odaibaParkFortLayout';
 import { geo, type PartGroup, type PartVec3 } from './districtParts';
 import { doublePostSign, many, one, signFaceOffsets } from './odaibaParkKit';
+import { odaibaParkFortMagazineParts } from './odaibaParkFortMagazineParts';
 import { odaibaParkFortBattery } from './odaibaParkFortPlan';
 import { odaibaParkRelicSignSpecs, type RelicId } from './odaibaParkFortSigns';
 
@@ -61,35 +62,9 @@ function batteryParts(): PartGroup[] {
   ];
 }
 
-/**
- * 火薬庫跡：石砌半地下拱門建築。
- *
- * 拱頂改由「貼合弧度的自然覆土綠草圓丘」覆蓋（不再是屋頂那塊直角方形綠草塊），
- * 拱頂長度刻意比石砌本體短 6cm、覆土再長 6mm，兩個端面不共面 → 側面不再 Z-Fighting。
- */
+/** 火薬庫跡：伊豆石砌立面 ＋ 雙層拱圈門洞 ＋ 綠草覆土斜坡（見 `odaibaParkFortMagazineParts`）。 */
 function magazineParts(): PartGroup[] {
-  const relic = ODAIBA_PARK_RELICS.magazine;
-  const bodyHeight = 1.5;
-  const archLength = relic.width * 0.94;
-  const archRadius = relic.depth * 0.42;
-  const front = relic.z - relic.depth / 2;
-  const bodyTop = PLATEAU_Y + bodyHeight;
-  return [
-    one(geo.box(relic.width, bodyHeight, relic.depth), C.stone, [relic.x, PLATEAU_Y + bodyHeight / 2, relic.z], { roughness: 0.98, flatShading: true }, { rotation: [0, relic.yaw, 0] }, { castShadow: true, receiveShadow: true }),
-    // 半圓拱頂：橫放的圓柱，兩端封實（端面比石砌本體短，不會與側牆共面）。
-    one(geo.cylinder(archRadius, archRadius, archLength, 18), C.stoneLight, [relic.x, bodyTop, relic.z], { roughness: 0.96, flatShading: true }, { rotation: [0, relic.yaw, Math.PI / 2] }, { castShadow: true }),
-    // 拱門門洞、門額石與門框。
-    one(geo.box(0.9, 1.05, 0.12), C.stoneDark, [relic.x, PLATEAU_Y + 0.55, front - 0.02], { roughness: 0.98 }, { rotation: [0, relic.yaw, 0] }),
-    one(geo.cylinder(0.45, 0.45, 0.12, 14), C.stoneDark, [relic.x, PLATEAU_Y + 1.08, front - 0.02], { roughness: 0.98 }, { rotation: [Math.PI / 2, 0, 0] }),
-    // 自然覆土綠草圓丘：比拱頂半徑大 0.18m、長度再長 6mm，整座拱頂被草坡包住。
-    one(geo.cylinder(archRadius + 0.18, archRadius + 0.18, archLength + 0.12, 18), C.grassDark, [relic.x, bodyTop + 0.05, relic.z], { roughness: 0.99, flatShading: true }, { rotation: [0, relic.yaw, Math.PI / 2] }, { receiveShadow: true }),
-    // 覆土與石砌本體的收邊：沿拱頂兩側各一道淺灰壓頂石。
-    many(geo.box(relic.width * 0.96, 0.1, 0.18), C.stoneLight, [-1, 1].map((side) => [
-      relic.x,
-      bodyTop + 0.05,
-      relic.z + side * (relic.depth / 2 - 0.09),
-    ] as PartVec3), { roughness: 0.97 }, { rotation: [0, relic.yaw, 0] }),
-  ];
+  return odaibaParkFortMagazineParts();
 }
 
 /** 陣屋跡：石砌地基輪廓（中間留空）＋礎石。 */

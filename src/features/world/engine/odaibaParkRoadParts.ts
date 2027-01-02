@@ -8,6 +8,7 @@
  * 所有座標與尺寸都讀 `data/world/odaibaParkRoads` 與 `features/world/engine/odaibaParkRoads`。
  */
 import {
+  ODAIBA_PARK_BRIDGE,
   ODAIBA_PARK_COLORS as C,
   ODAIBA_PARK_FORT,
   ODAIBA_PARK_SURFACE,
@@ -24,6 +25,8 @@ import {
 } from '../../../data/world/odaibaParkRoads';
 import { geo, mat, part, singlePart, type PartGroup, type PartPose, type PartVec3 } from './districtParts';
 import { segmentBarPose } from './odaibaParkRailing';
+import { odaibaParkBridgeDeckAt } from './odaibaParkFortBridgePlan';
+import { fortParapetPoses } from './odaibaParkFortParapet';
 import {
   breakwaterParts,
   fortParapetBlocks,
@@ -133,23 +136,35 @@ function monorailParts(): PartGroup[] {
   ];
 }
 
-/** ④ 石砌防波堤陸橋：兩側砌石胸牆、壓頂石與堤腳拋石（橋面本身仍由木棧橋提供）。 */
+/** 堤身肩部：左右各一道沿橋面傾角連續延伸的砌石斜牆（頂面收在橋板底面以下）。 */
+function breakwaterShoulderPoses() {
+  const bridge = ODAIBA_PARK_BRIDGE;
+  const dx = bridge.to[0] - bridge.from[0];
+  const dz = bridge.to[1] - bridge.from[1];
+  const length = Math.hypot(dx, dz);
+  const sideX = dz / length;
+  const sideZ = -dx / length;
+  const offset = bridge.width / 2 + BREAKWATER.parapetThickness + 0.12;
+  const height = 0.95;
+  return [-1, 1].map((side) => segmentBarPose(
+    [bridge.from[0] + sideX * side * offset, odaibaParkBridgeDeckAt(0).bottomY - height / 2, bridge.from[1] + sideZ * side * offset] as PartVec3,
+    [bridge.to[0] + sideX * side * offset, odaibaParkBridgeDeckAt(1).bottomY - height / 2, bridge.to[1] + sideZ * side * offset] as PartVec3,
+    BREAKWATER.parapetThickness + 0.24,
+    height,
+  ));
+}
+
+/**
+ * ④ 石砌防波堤陸橋：兩側**連續斜向**砌石堤身與堤腳拋石（橋面與胸牆由
+ * `odaibaParkFortShellParts` 的陸橋片段提供）。
+ *
+ * 舊版兩側各排 12 塊一階一階往上疊的灰白方塊（胸牆）＋ 12 塊並排的堤身砌石，
+ * 站在橋頭看過去就是兩排樂高積木；現在堤身只剩左右各一道沿橋面傾角連續延伸的
+ * 石砌斜牆，胸牆則是陸橋片段那兩段連續石砌矮護欄（含連續壓頂石）。
+ */
 function breakwaterGeomParts(): PartGroup[] {
   const breakwater = breakwaterParts();
-  const midY = ODAIBA_PARK_SURFACE.ground + (ODAIBA_PARK_SURFACE.terrace - ODAIBA_PARK_SURFACE.ground) / 2;
   return [
-    part(geo.box(BREAKWATER.block.length - 0.04, BREAKWATER.parapetHeight, BREAKWATER.parapetThickness),
-      mat(BREAKWATER.colors.stone, { roughness: 0.98, flatShading: true }),
-      breakwater.parapets.map((block) => ({
-        position: [block.x, block.y + BREAKWATER.parapetHeight / 2, block.z] as PartVec3,
-        rotation: [0, block.yaw, 0] as PartVec3,
-      })), { castShadow: true, receiveShadow: true }),
-    part(geo.box(BREAKWATER.block.length + 0.04, 0.1, BREAKWATER.parapetThickness + 0.08),
-      mat(BREAKWATER.colors.stoneLight, { roughness: 0.97, flatShading: true }),
-      breakwater.parapets.map((block) => ({
-        position: [block.x, block.y + BREAKWATER.parapetHeight + 0.05, block.z] as PartVec3,
-        rotation: [0, block.yaw, 0] as PartVec3,
-      })), { castShadow: true }),
     part(geo.dodecahedron(BREAKWATER.riprap.radius, 0),
       mat(BREAKWATER.colors.riprap, { roughness: 0.99, flatShading: true }),
       breakwater.riprap.map((stone, index) => ({
@@ -157,13 +172,9 @@ function breakwaterGeomParts(): PartGroup[] {
         scale: [1, 0.72 + (index % 3) * 0.08, 0.88] as PartVec3,
         rotation: [0, index * 0.9, 0] as PartVec3,
       })), { castShadow: true }),
-    // 堤身肩部的砌石（貼在木橋兩側下方，看得出是石砌防波堤而不是空橋）。
+    // 堤身肩部的砌石：左右各一整道順坡的斜牆，頂面收在橋板底面以下。
     part(UNIT_BOX, mat(BREAKWATER.colors.stoneDark, { roughness: 0.99, flatShading: true }),
-      breakwater.parapets.map((block) => ({
-        position: [block.x, midY, block.z] as PartVec3,
-        rotation: [0, block.yaw, 0] as PartVec3,
-        scale: [0.9, midY * 1.6, 0.5] as PartVec3,
-      }))),
+      breakwaterShoulderPoses()),
   ];
 }
 
@@ -174,21 +185,23 @@ function breakwaterGeomParts(): PartGroup[] {
  * 舊版貼地那排深灰基座（看起來像第二排更低的灰方塊柱）整組刪除。
  */
 function fortParapetParts(): PartGroup[] {
-  const blocks = fortParapetBlocks();
+  const parapet = fortParapetPoses();
   const baseY = ODAIBA_PARK_SURFACE.terrace;
+  const lift = (poses: ReadonlyArray<{ position: readonly [number, number, number]; rotation: readonly [number, number, number]; scale: readonly [number, number, number] }>) =>
+    poses.map((pose) => ({
+      position: [pose.position[0], baseY + pose.position[1], pose.position[2]] as PartVec3,
+      rotation: pose.rotation as PartVec3,
+      scale: pose.scale as PartVec3,
+    }));
   return [
-    part(UNIT_BOX, mat(PARAPET.colors.stone, { roughness: 0.98, flatShading: true }),
-      blocks.map((block) => ({
-        position: [block.x, baseY + PARAPET.height / 2, block.z] as PartVec3,
-        rotation: [0, block.yaw, 0] as PartVec3,
-        scale: [block.length, PARAPET.height, PARAPET.thickness] as PartVec3,
-      })), { castShadow: true, receiveShadow: true }),
-    part(UNIT_BOX, mat(PARAPET.colors.cap, { roughness: 0.97, flatShading: true }),
-      blocks.map((block) => ({
-        position: [block.x, baseY + PARAPET.height + PARAPET.capHeight / 2, block.z] as PartVec3,
-        rotation: [0, block.yaw, 0] as PartVec3,
-        scale: [block.length + 0.02, PARAPET.capHeight, PARAPET.thickness + PARAPET.capBite * 2] as PartVec3,
-      })), { castShadow: true }),
+    part(UNIT_BOX, mat(PARAPET.colors.stone, { roughness: 0.98, flatShading: true }), lift(parapet.wall), { castShadow: true, receiveShadow: true }),
+    part(UNIT_BOX, mat(PARAPET.colors.cap, { roughness: 0.97, flatShading: true }), lift(parapet.cap), { castShadow: true }),
+    // 石階豁口兩端的收邊門柱石：胸牆不再是斷掉的兩截。
+    part(UNIT_BOX, mat(PARAPET.colors.cap, { roughness: 0.98, flatShading: true }), parapet.posts.map((post) => ({
+      position: [post.x, baseY + post.height / 2, post.z] as PartVec3,
+      rotation: [0, post.yaw, 0] as PartVec3,
+      scale: [post.width, post.height, post.thickness] as PartVec3,
+    })), { castShadow: true, receiveShadow: true }),
   ];
 }
 

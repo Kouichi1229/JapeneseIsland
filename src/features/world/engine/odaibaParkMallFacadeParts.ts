@@ -17,7 +17,12 @@ import {
 } from '../../../data/world/odaibaParkLayout';
 import { geo, type PartGroup, type PartVec3 } from './districtParts';
 import { many, one } from './odaibaParkKit';
-import { odaibaParkMallDoorFrame, odaibaParkMallFacadeBand, odaibaParkMallFacadeClear } from './odaibaParkMallDoor';
+import {
+  odaibaParkMallDoorFrame,
+  odaibaParkMallFacadeBand,
+  odaibaParkMallFacadeClear,
+  odaibaParkMallThresholdLips,
+} from './odaibaParkMallDoor';
 import { odaibaParkFacadeSignPose } from './odaibaParkFacadeSigns';
 
 const GROUND_Y = ODAIBA_PARK_SURFACE.ground;
@@ -36,11 +41,12 @@ function mallDoorParts(): PartGroup[] {
       frame.threshold.topY - 0.025,
       (frame.threshold.minZ + frame.threshold.maxZ) / 2,
     ], { roughness: 0.96, flatShading: true }, {}, { receiveShadow: true }),
-    one(geo.box(frame.threshold.maxX - frame.threshold.minX - 0.12, 0.012, 0.1), C.neon, [
-      frame.centerX,
+    // 導盲燈條只留在門心左右兩側：正對玻璃門的通行帶沒有任何橫桿。
+    ...odaibaParkMallThresholdLips().map((lip) => one(geo.box(lip.maxX - lip.minX, 0.012, 0.1), C.neon, [
+      (lip.minX + lip.maxX) / 2,
       frame.threshold.topY + 0.002,
       frame.threshold.minZ + 0.08,
-    ], { emissive: C.neon, emissiveIntensity: 0.8, toneMapped: false }),
+    ], { emissive: C.neon, emissiveIntensity: 0.8, toneMapped: false })),
     // 門套：左右門柱與橫楣（深色金屬框）。
     many(geo.box(DOOR.frame, topY - bottomY + DOOR.frame, DOOR.depth), C.stoneDark, [
       [minX + DOOR.frame / 2, midY + DOOR.frame / 2, jambZ],

@@ -4,7 +4,7 @@
  * 造型拆解（全部由 `ODAIBA_PARK_FUJI_TV` 的尺寸推導，元件不得自己寫死座標）：
  * 石砌台階廣場 → 左右兩棟對稱的銀白網格高樓（每層腰帶＋直立豎框＋玻璃帶）
  * → 三層橫向空中走廊把雙塔串起來 → 環形托座托住 Hachitama 球體展望室
- * → 球體赤道環形觀景窗帶 → 台階廣場正面「フジテレビ／FUJI TV」門牌。
+ * → 球體赤道環形觀景窗帶。
  * 由下往上每一層都與下一層實體重疊，沒有任何懸空結構。
  * 本檔禁止引入 three／React／瀏覽器 API。
  */
@@ -151,28 +151,13 @@ function sphereParts(): PartGroup[] {
   ];
 }
 
-/** 台階廣場正面的門牌：雙柱 ＋ 牌框 ＋ 和紙牌面（文字貼圖另由 Signs 疊上）。 */
-function signParts(): PartGroup[] {
-  const frame = odaibaParkFujiTvFrame();
-  const sign = TV.sign;
-  const posts = [-1, 1].map((side) => ({
-    position: [frame.sign.x + (side * sign.postSpan) / 2, frame.sign.baseY + frame.sign.postHeight / 2, frame.sign.z] as PartVec3,
-    scale: [sign.postSize, frame.sign.postHeight, sign.postSize] as PartVec3,
-  }));
-  return [
-    part(UNIT_CYLINDER, mat(TV.colors.frame, { roughness: 0.55, metalness: 0.35 }), posts, { castShadow: true }),
-    part(UNIT_BOX, mat(TV.colors.frame, { roughness: 0.5, metalness: 0.3 }), {
-      position: [frame.sign.x, frame.sign.boardCenterY, frame.sign.z] as PartVec3,
-      scale: [sign.boardWidth, sign.boardHeight, sign.boardThickness] as PartVec3,
-    }, { castShadow: true }),
-    part(UNIT_BOX, mat('#FAF5EB', { roughness: 0.86 }), {
-      position: [frame.sign.x, frame.sign.boardCenterY, frame.sign.z - sign.boardThickness / 2 - 0.006] as PartVec3,
-      scale: [sign.boardWidth * 0.92, sign.boardHeight * 0.8, 0.012] as PartVec3,
-    }),
-  ];
-}
-
-/** 富士電視台本社大樓的完整片段（台階廣場＋雙塔＋空中走廊＋球體＋門牌）。 */
+/**
+ * 富士電視台本社大樓的完整片段（台階廣場＋雙塔＋空中走廊＋球體）。
+ *
+ * 台階廣場正面的「フジテレビ／FUJI TV」門牌已整組移除：它站在 AQUA CITY 東側量體
+ * 的正後方，從二樓木甲板露台與 Sky Walk 看過去只剩被商場切掉一半的殘片，
+ * 露台左緣因此保持乾淨（地標本身靠雙塔與 Hachitama 球體辨識）。
+ */
 export function odaibaParkFujiTvParts(): PartGroup[] {
   const frame = odaibaParkFujiTvFrame();
   return mergeParts(
@@ -180,6 +165,5 @@ export function odaibaParkFujiTvParts(): PartGroup[] {
     ...frame.towers.map(towerParts),
     corridorParts(),
     sphereParts(),
-    signParts(),
   );
 }

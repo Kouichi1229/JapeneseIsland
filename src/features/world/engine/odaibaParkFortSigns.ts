@@ -9,6 +9,7 @@
 import { ODAIBA_PARK_FORT, ODAIBA_PARK_RELICS, ODAIBA_PARK_SIGNS } from '../../../data/world/odaibaParkLayout';
 import { ODAIBA_PARK_FORT_BOARD as BOARD } from '../../../data/world/odaibaParkFortLayout';
 import { signFaceOffsets } from './odaibaParkKit';
+import { odaibaParkMagazineSignSpot } from './odaibaParkMagazinePlan';
 import { odaibaParkHexRadius } from './odaibaParkTerrain';
 
 /** 解說牌站在碎石步道內緣的基準半徑（實際落點由淨距解算決定）。 */
@@ -32,6 +33,8 @@ export type RelicSignSpec = {
   angleOffset: number;
   /** 與自己那座史跡的包圍盒淨距（≥`BOARD.clearance`）。 */
   clearance: number;
+  /** 落點策略：沿碎石環形步道（`ring`）或站在建築正面入口旁（`entrance`）。 */
+  anchored: 'ring' | 'entrance';
 };
 
 type Rect = { minX: number; maxX: number; minZ: number; maxZ: number };
@@ -76,7 +79,24 @@ export function odaibaParkRelicSignSpecs(): RelicSignSpec[] {
   const rects = relicRects();
   const ids = Object.keys(ODAIBA_PARK_RELICS) as RelicId[];
   const placed: RelicSignSpec[] = [];
+  const magazineSpot = odaibaParkMagazineSignSpot();
   for (const id of ids) {
+    // 火薬庫跡的解說牌站在正面入口旁（不受環形步道的徑向限制），
+    // 牌面朝立面正前方、完全沒有牆體或覆土斜坡擋住文字。
+    if (id === 'magazine' && magazineSpot) {
+      placed.push({
+        id,
+        x: magazineSpot.x,
+        z: magazineSpot.z,
+        yaw: magazineSpot.yaw,
+        facing: magazineSpot.facing,
+        radius: magazineSpot.radius,
+        angleOffset: 0,
+        clearance: magazineSpot.clearance,
+        anchored: 'entrance',
+      });
+      continue;
+    }
     const relic = ODAIBA_PARK_RELICS[id];
     const baseAngle = Math.atan2(relic.z - cz, relic.x - cx);
     let best: RelicSignSpec | null = null;
@@ -103,6 +123,7 @@ export function odaibaParkRelicSignSpecs(): RelicSignSpec[] {
           radius,
           angleOffset,
           clearance: gapOwn,
+          anchored: 'ring',
         };
         break;
       }
@@ -124,6 +145,7 @@ export function odaibaParkRelicSignSpecs(): RelicSignSpec[] {
         radius: BOARD_RADIUS,
         angleOffset: 0,
         clearance: relicRectGap(odaibaParkRelicSignRect(x, z), rects[id]),
+        anchored: 'ring',
       });
     }
   }
@@ -143,11 +165,15 @@ export function odaibaParkRelicSignAudit(): string[] {
       if (id !== spec.id && relicRectGap(rect, other) < BOARD.clearance * 0.6) problems.push(`${spec.id} 解說牌貼到 ${id}`);
     }
     const radius = Math.hypot(spec.x - ODAIBA_PARK_FORT.center[0], spec.z - ODAIBA_PARK_FORT.center[1]);
-    if (radius > 5.8 || radius < 4.1) problems.push(`${spec.id} 解說牌偏離碎石步道內緣（半徑 ${radius.toFixed(2)}）`);
-    // 法線必須垂直於環形步道切線（＝徑向朝外），正反兩面才讀得到。
-    const radial = [(spec.x - ODAIBA_PARK_FORT.center[0]) / radius, (spec.z - ODAIBA_PARK_FORT.center[1]) / radius] as const;
-    const dot = spec.facing[0] * radial[0] + spec.facing[1] * radial[1];
-    if (dot < Math.cos((10 * Math.PI) / 180)) problems.push(`${spec.id} 解說牌沒有垂直對準環形步道`);
+    if (spec.anchored === 'ring') {
+      if (radius > 5.8 || radius < 4.1) problems.push(`${spec.id} 解說牌偏離碎石步道內緣（半徑 ${radius.toFixed(2)}）`);
+      // 法線必須垂直於環形步道切線（＝徑向朝外），正反兩面才讀得到。
+      const radial = [(spec.x - ODAIBA_PARK_FORT.center[0]) / radius, (spec.z - ODAIBA_PARK_FORT.center[1]) / radius] as const;
+      const dot = spec.facing[0] * radial[0] + spec.facing[1] * radial[1];
+      if (dot < Math.cos((10 * Math.PI) / 180)) problems.push(`${spec.id} 解說牌沒有垂直對準環形步道`);
+    } else if (spec.id !== 'magazine') {
+      problems.push(`${spec.id} 沒有登記落點策略`);
+    }
   }
   for (let a = 0; a < specs.length; a += 1) {
     for (let b = a + 1; b < specs.length; b += 1) {

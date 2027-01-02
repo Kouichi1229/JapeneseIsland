@@ -22,6 +22,11 @@ export const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 export const lines = (path: string) => read(path).replace(/\n$/, '').split('\n').length;
 export const near = (value: number, expected: number, tolerance = 1e-6) => Math.abs(value - expected) <= tolerance;
 export const size = (box: THREE.Box3) => box.getSize(new THREE.Vector3());
+/** 三個邊長排序後比對（旋轉過的方塊 AABB 會把長寬互換）。 */
+export const nearSorted = (dims: THREE.Vector3, expected: readonly [number, number, number], tolerance = 0.01) => {
+  const actual = [dims.x, dims.y, dims.z].sort((a, b) => a - b);
+  return expected.every((value, index) => near(actual[index], value, tolerance));
+};
 export const center = (box: THREE.Box3) => box.getCenter(new THREE.Vector3());
 
 export type Entry = { geometry: string; color: string; box: THREE.Box3 };

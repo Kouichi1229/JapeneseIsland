@@ -88,6 +88,35 @@ export function odaibaParkMallTerraceGap(): { minX: number; maxX: number } {
   };
 }
 
+/**
+ * 玻璃自動門正前方的乾淨通行帶（門心淨寬 × 連通踏板深度）。
+ *
+ * 玩家（含碰撞半徑）就是從這一條帶子走進商場，帶子裡不得有任何橫桿、燈條或欄杆。
+ */
+export function odaibaParkMallDoorWalkLane() {
+  const frame = odaibaParkMallDoorFrame();
+  return {
+    minX: frame.minX + DOOR.frame,
+    maxX: frame.maxX - DOOR.frame,
+    minZ: frame.threshold.minZ,
+    maxZ: frame.threshold.maxZ,
+    topY: frame.threshold.topY,
+  } as const;
+}
+
+/**
+ * 連通踏板外緣的青色導盲燈條：只在門心左右兩側各留一條，
+ * 正對玻璃門的通行帶完全沒有橫桿擋路。
+ */
+export function odaibaParkMallThresholdLips(): Array<{ minX: number; maxX: number }> {
+  const frame = odaibaParkMallDoorFrame();
+  const lane = odaibaParkMallDoorWalkLane();
+  const lips: Array<{ minX: number; maxX: number }> = [];
+  if (lane.minX - frame.threshold.minX > 0.1) lips.push({ minX: frame.threshold.minX, maxX: lane.minX });
+  if (frame.threshold.maxX - lane.maxX > 0.1) lips.push({ minX: lane.maxX, maxX: frame.threshold.maxX });
+  return lips;
+}
+
 /** 踏板走面高度：站在連通踏板上時比木甲板高 7mm（平滑、不會陷進門檻）。 */
 export function odaibaParkMallDoorHeightAt(x: number, z: number): number | null {
   const { threshold } = odaibaParkMallDoorFrame();
@@ -148,6 +177,14 @@ export function odaibaParkMallDoorAudit(): string[] {
   const clearMin = frame.minX + DOOR.frame + DOOR.leafOpen;
   const clearMax = frame.maxX - DOOR.frame - DOOR.leafOpen;
   if (clearMax - clearMin < 1.7) problems.push('兩片玻璃門滑開後仍然擋住門心');
+  // 白色連通踏板的走面高度必須註冊進 `getTerrainHeight`（玩家雙腳不會陷進台階）。
+  const lane = odaibaParkMallDoorWalkLane();
+  const laneHeight = odaibaParkMallDoorHeightAt((lane.minX + lane.maxX) / 2, (lane.minZ + lane.maxZ) / 2);
+  if (laneHeight === null || Math.abs(laneHeight - frame.threshold.topY) > 1e-9) problems.push('白色連通踏板沒有註冊行走高度（玩家會陷進台階）');
+  // 玻璃門正前方不得有任何橫桿：導盲燈條只留在門心左右兩側。
+  for (const lip of odaibaParkMallThresholdLips()) {
+    if (lip.maxX > lane.minX + 1e-9 && lip.minX < lane.maxX - 1e-9) problems.push('玻璃大門正前方被橫桿擋住');
+  }
   // 門框不能穿出商場正面（含外凸的門套）。
   if (frame.frontZ < terrace.maxZ - 0.02) problems.push('門框縮進商場內部，玩家看不到出入口');
   if (frame.topY > AQUA.height) problems.push('二樓門框高過商場量體');

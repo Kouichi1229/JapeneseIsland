@@ -53,6 +53,7 @@ import {
   fortRectGap,
 } from '@/features/world/engine/odaibaParkFortPlan';
 import { odaibaParkFortParts } from '@/features/world/engine/odaibaParkFortParts';
+import { odaibaParkMagazineAudit } from '@/features/world/engine/odaibaParkMagazineAudit';
 import { odaibaParkRelicSignSpecs } from '@/features/world/engine/odaibaParkFortSigns';
 import { getOdaibaParkTerrainHeight, odaibaParkHexRadius } from '@/features/world/engine/odaibaParkTerrain';
 
@@ -227,7 +228,12 @@ describe('御台場精修單 2／2：安全淨距、二樓連通口、遠景富�
     }
     // 幾何：覆土圓丘取代直角綠草方塊，斜插灰方塊與鋸齒石墩絕跡。
     const relicSource = read('src/features/world/engine/odaibaParkFortRelicParts.ts');
-    assert.match(relicSource, /archRadius \+ 0\.18/, '火藥庫屋頂沒有改成貼合拱頂的覆土圓丘');
+    const magazineSource = read('src/features/world/engine/odaibaParkFortMagazineParts.ts');
+    // 火藥庫：綠草覆土拱頂＋石砌立面＋雙層拱圈＋木門與鐵件門環。
+    assert.match(magazineSource, /geo\.sphere\(1, 16, 8\)/, '火藥庫屋頂沒有改成貼合拱頂的覆土圓丘');
+    assert.match(magazineSource, /torusArc/, '火藥庫沒有雙層拱圈石門洞');
+    assert.match(magazineSource, /odaibaParkMagazineFacadeBlocks/, '火藥庫沒有石塊砌縫立面');
+    assert.deepEqual(odaibaParkMagazineAudit(), [], '火藥庫石砌立面／拱圈／覆土斜坡稽核未通過');
     for (const source of [read('src/features/world/engine/odaibaParkFortShellParts.ts'), relicSource]) {
       assert.doesNotMatch(source, /bastions/, '還有六角星形角樓');
       assert.doesNotMatch(source, /fortGreeneryParts/, '還有舊版的灰色石板平台');

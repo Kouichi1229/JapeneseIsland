@@ -14,6 +14,8 @@ import { ODAIBA_PARK_SIGNS } from '@/data/world/odaibaParkLayout';
 import { SIGN_FACE_GAP, type DoubleSidedFacePose } from '@/features/world/engine/odaibaParkKit';
 import {
   FACADE_SIGN_LINE_SIZES,
+  FACADE_SIGN_TEXT_SAFE_WIDTH,
+  facadeSignTextEmWidth,
   odaibaParkFacadeSignPose,
   type FacadeSignPose,
 } from '@/features/world/engine/odaibaParkFacadeSigns';
@@ -21,7 +23,6 @@ import { odaibaParkBeachSignPose } from '@/features/world/engine/odaibaParkBeach
 import { odaibaParkPierSignPose } from '@/features/world/engine/odaibaParkHarbourParts';
 import { odaibaParkGantryPlaquePose } from '@/features/world/engine/odaibaParkPierStructures';
 import { odaibaParkFortSignPose } from '@/features/world/engine/odaibaParkFortParts';
-import { odaibaParkFujiTvSignPose } from '@/features/world/engine/odaibaParkFujiTv';
 import { odaibaParkRelicBoardPose } from '@/features/world/engine/odaibaParkFortRelicParts';
 import { odaibaParkRelicSignText, type RelicId } from '@/features/world/engine/odaibaParkFortSigns';
 import { odaibaParkSignPose } from '@/features/world/engine/odaibaParkWestParts';
@@ -33,6 +34,7 @@ const SANS_STACK = '"Helvetica Neue", "Hiragino Sans", "Noto Sans JP", "Noto San
 type BoardLine = { text: string; size: number; color: string; font?: string; weight?: number; y: number };
 type BoardSize = { ja: string; zh: string; en: string };
 
+/** 牌面文字的自動縮字與左右安全內邊距（與 engine 的 `facadeSignTextFit` 同一組算式）。 */
 function drawBoard({ width, height, background, border, lines }: {
   width: number;
   height: number;
@@ -54,12 +56,19 @@ function drawBoard({ width, height, background, border, lines }: {
   ctx.strokeRect(pad, pad, width - pad * 2, height - pad * 2);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
+  const safeWidth = width * FACADE_SIGN_TEXT_SAFE_WIDTH;
   for (const line of lines) {
     ctx.fillStyle = line.color;
-    // 依字數自動縮字，左右各留 14% 安全內邊距，文字不會貼邊或被牌框裁切。
-    const fit = Math.min(1, (width * 0.72) / Math.max(1, line.text.length * height * line.size * 0.62));
-    const size = Math.round(height * line.size * fit);
+    // 逐字估算字寬（全形字 1.0em、歐文 0.6em），字級縮到文字寬度 ≤ 可用寬度的 0.64。
+    const fit = Math.min(1, safeWidth / Math.max(1, facadeSignTextEmWidth(line.text) * height * line.size));
+    let size = Math.round(height * line.size * fit);
     ctx.font = `${line.weight ?? 700} ${size}px ${line.font ?? MINCHO_STACK}`;
+    // 實際字型量到的寬度若還是超出，再縮一級（任何字型都保證不壓框、不切字）。
+    const measured = ctx.measureText(line.text).width;
+    if (measured > safeWidth) {
+      size = Math.max(8, Math.floor((size * safeWidth) / measured));
+      ctx.font = `${line.weight ?? 700} ${size}px ${line.font ?? MINCHO_STACK}`;
+    }
     ctx.fillText(line.text, width / 2, height * line.y);
   }
   const texture = new THREE.CanvasTexture(canvas);
@@ -282,25 +291,6 @@ export function OdaibaParkMallSign({ id }: { id: 'aquaCity' | 'decks' }) {
  */
 export function OdaibaParkDigitalBoard() {
   return <OdaibaParkLedMarquee />;
-}
-
-/** 南側天際線：富士電視台本社大樓的門牌（台階廣場正面）。 */
-export function OdaibaParkFujiTvSign() {
-  const pose = useMemo(() => odaibaParkFujiTvSignPose(), []);
-  const label = ODAIBA_PARK_SIGNS.fujiTv;
-  const lines = useMemo<BoardLine[]>(() => [
-    { text: label.ja, size: 0.34, color: '#1F2A33', y: 0.34 },
-    { text: label.en, size: 0.2, color: '#3C4C58', font: SANS_STACK, weight: 700, y: 0.7 },
-  ], [label]);
-  return <ParkBoard
-    position={pose.position as [number, number, number]}
-    rotation={pose.rotation as [number, number, number]}
-    width={pose.width}
-    height={pose.height}
-    background="#FAF5EB"
-    border="#C6D0D5"
-    lines={lines}
-  />;
 }
 
 /**

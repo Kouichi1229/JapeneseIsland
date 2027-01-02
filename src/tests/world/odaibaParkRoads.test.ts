@@ -311,8 +311,9 @@ describe('御台場沙盒：全區路網與地形輪廓', () => {
     const boxes = worldBoxes(odaibaParkRoadParts());
     assert.ok(boxes.length > 800, '路網幾何數量異常');
     for (const entry of boxes) {
-      // 堤腳拋石刻意半沉在水裡（看起來才是真的拋石），其餘量體一律貼在地面之上。
-      const floor = entry.color === BREAKWATER.colors.riprap ? -0.5 : ODAIBA_PARK_SURFACE.water - 0.05;
+      // 堤腳拋石與堤身砌石刻意沉在水裡（防波堤本來就泡在海水裡），其餘量體一律貼在地面之上。
+      const submerged = entry.color === BREAKWATER.colors.riprap || entry.color === BREAKWATER.colors.stoneDark;
+      const floor = submerged ? -1.2 : ODAIBA_PARK_SURFACE.water - 0.05;
       assert.ok(entry.box.min.y >= floor, `${entry.geometry}／${entry.color} 沉到海面以下`);
     }
     // 石磚／路基／導盲磚三層高度必須拉開 ≥0.015（防 Z-Fighting）。

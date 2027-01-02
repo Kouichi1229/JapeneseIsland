@@ -238,8 +238,13 @@ export function odaibaParkFortAudit(): string[] {
   const signs = odaibaParkRelicSignSpecs();
   for (const sign of signs) {
     const radius = Math.hypot(sign.x - center[0], sign.z - center[1]);
-    if (radius > rings.innerRadius + 0.3) problems.push(`${sign.id} 解說牌沒有站在碎石步道內緣`);
-    if (radius < rings.innerRadius - 1.4) problems.push(`${sign.id} 解說牌縮進高台中央（看不到遺跡）`);
+    if (sign.anchored === 'ring') {
+      if (radius > rings.innerRadius + 0.3) problems.push(`${sign.id} 解說牌沒有站在碎石步道內緣`);
+      if (radius < rings.innerRadius - 1.4) problems.push(`${sign.id} 解說牌縮進高台中央（看不到遺跡）`);
+    } else if (sign.clearance < BOARD.clearance) {
+      // 入口型解說牌（火薬庫跡）：站在正面入口旁，離石砌立面仍要留足安全淨距。
+      problems.push(`${sign.id} 解說牌貼在建築立面上（淨距 ${sign.clearance.toFixed(2)}m）`);
+    }
     if (odaibaParkHexRadius(sign.x, sign.z) > ODAIBA_PARK_FORT.plateauRadius) problems.push(`${sign.id} 解說牌超出土壘高台`);
     if (signs.some((other) => other !== sign && Math.hypot(sign.x - other.x, sign.z - other.z) < 1.6)) problems.push(`${sign.id} 解說牌與其他牌擠在一起`);
   }

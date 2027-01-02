@@ -24,6 +24,7 @@ import {
   ODAIBA_PARK_TRUNK as TRUNK,
 } from '../../../data/world/odaibaParkRoads';
 import { odaibaParkFortStairAxis, odaibaParkOnLand, odaibaParkShoreZ } from './odaibaParkTerrain';
+import { fortParapetBlocks, odaibaParkFortParapetAudit } from './odaibaParkFortParapet';
 
 export type RoadRect = { minX: number; maxX: number; minZ: number; maxZ: number };
 
@@ -157,35 +158,10 @@ export function breakwaterParts() {
 }
 
 /**
- * 砲台半島的胸牆：沿六角石垣頂面內縮一圈，石階方向留豁口。
- *
- * 每一塊砌石的 `length` 直接取相鄰石塊的實際弧長再加 4cm 交疊，
- * 因此整圈是**連續**的平順石砌護欄，而不是一排各自獨立、一高一低的灰方塊柱。
+ * 砲台半島的弧形胸牆：砌石推算已搬到 `odaibaParkFortParapet`（含切線朝向與門柱石），
+ * 這裡只保留對外匯出，舊呼叫端不必改路徑。
  */
-export function fortParapetBlocks() {
-  const fort = ODAIBA_PARK_FORT;
-  const [axisX, axisZ] = odaibaParkFortStairAxis();
-  const gateAngle = Math.atan2(axisZ, axisX);
-  const radius = fort.wallRadius - PARAPET.inset;
-  const circumference = 2 * Math.PI * radius;
-  const count = Math.max(12, Math.round(circumference / (PARAPET.blockLength + 0.08)));
-  const spacing = circumference / count;
-  const blocks: Array<{ x: number; z: number; angle: number; yaw: number; length: number; radius: number }> = [];
-  for (let index = 0; index < count; index += 1) {
-    const angle = (index / count) * Math.PI * 2;
-    const delta = Math.atan2(Math.sin(angle - gateAngle), Math.cos(angle - gateAngle));
-    if (Math.abs(delta) <= PARAPET.gateHalfAngle) continue;
-    blocks.push({
-      x: fort.center[0] + Math.cos(angle) * radius,
-      z: fort.center[1] + Math.sin(angle) * radius,
-      angle,
-      yaw: -angle,
-      length: spacing + PARAPET.blockOverlap,
-      radius,
-    });
-  }
-  return blocks;
-}
+export { fortParapetBlocks, fortParapetColliders } from './odaibaParkFortParapet';
 
 /**
  * 胸牆與陸橋護欄的造形稽核（守門測試要求空陣列）。
@@ -195,46 +171,13 @@ export function fortParapetBlocks() {
  * ③ 豁口只有一道，且正對石階軸線。
  */
 export function odaibaParkParapetAudit(): string[] {
-  const problems: string[] = [];
-  const blocks = fortParapetBlocks();
+  // 砌石推算與切線朝向的稽核全部在 `odaibaParkFortParapet`（連續弧形胸牆的單一來源）。
+  const problems = odaibaParkFortParapetAudit();
   if (PARAPET.height > 0.5) problems.push(`砲台胸牆 ${PARAPET.height}m 太高（要求 ≤0.5m 的低矮護欄）`);
-  for (const block of blocks) {
-    const adjacent = (2 * Math.PI * block.radius) / Math.max(1, Math.round((2 * Math.PI * block.radius) / (PARAPET.blockLength + 0.08)));
-    if (block.length < adjacent) problems.push('砲台胸牆的砌石有縫，不是連續護欄');
-    if (PARAPET.capHeight > 0.12) problems.push('胸牆壓頂石太厚');
-  }
-  const gate = odaibaParkFortStairAxis();
-  const gateAngle = Math.atan2(gate[1], gate[0]);
-  const open = blocks.filter((block) => Math.abs(Math.atan2(Math.sin(block.angle - gateAngle), Math.cos(block.angle - gateAngle))) <= PARAPET.gateHalfAngle);
-  if (open.length > 0) problems.push('砲台胸牆的豁口被砌石擋住');
+  if (PARAPET.capHeight > 0.12) problems.push('胸牆壓頂石太厚');
   return problems;
 }
 
-/**
- * 胸牆的碰撞圓（玩家只能從豁口（陸橋／石階）走進砲台區）。
- *
- * 碰撞圓刻意比砌石塊更密（每 0.42m 一顆、半徑 0.26m，彼此重疊），
- * 因為砌石塊之間有 0.08m 的縫，只靠砌石塊當碰撞體時角色會被推擠著鑽過去。
- */
-export function fortParapetColliders() {
-  const fort = ODAIBA_PARK_FORT;
-  const [axisX, axisZ] = odaibaParkFortStairAxis();
-  const gateAngle = Math.atan2(axisZ, axisX);
-  const radius = fort.wallRadius - PARAPET.inset;
-  const count = Math.max(24, Math.round((2 * Math.PI * radius) / PARAPET.colliderSpacing));
-  const colliders: Array<{ x: number; z: number; radius: number }> = [];
-  for (let index = 0; index < count; index += 1) {
-    const angle = (index / count) * Math.PI * 2;
-    const delta = Math.atan2(Math.sin(angle - gateAngle), Math.cos(angle - gateAngle));
-    if (Math.abs(delta) <= PARAPET.gateHalfAngle) continue;
-    colliders.push({
-      x: fort.center[0] + Math.cos(angle) * radius,
-      z: fort.center[1] + Math.sin(angle) * radius,
-      radius: PARAPET.colliderRadius,
-    });
-  }
-  return colliders;
-}
 
 /** 彩虹大橋的橋塔、主纜與吊索位置（遠景橋體，全部落在海面上）。 */
 export function rainbowBridge() {

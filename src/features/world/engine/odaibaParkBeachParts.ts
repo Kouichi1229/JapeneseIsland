@@ -19,6 +19,7 @@ import { getOdaibaParkTerrainHeight, odaibaParkBeachSegments, odaibaParkShoreZ }
 import { odaibaParkBeachFurnitureParts } from './odaibaParkBeachFurniture';
 import { odaibaParkBoardShedParts } from './odaibaParkBoardShedParts';
 import { odaibaParkBeachSkirt, odaibaParkFoamRibbon } from './odaibaParkBeachSeam';
+import { odaibaParkCafeChairParts, odaibaParkCafeChairs } from './odaibaParkCafeChair';
 
 const BEACH = ODAIBA_PARK_BEACH;
 const BEACH_Y = ODAIBA_PARK_SURFACE.beach;
@@ -99,26 +100,16 @@ function beachParts(): PartGroup[] {
 
 /**
  * Marine House（マリンハウス）的咖啡座：比例正常的圓桌 ＋ 兩張帶靠背的咖啡廳座椅。
- * 桌面 0.9m、椅面 0.45m、椅背再高 0.44m，全部落在正常家具比例內。
+ * 座椅結構（四支椅腳 → 椅墊 → 兩根椅背支柱 → 靠背板）由 `odaibaParkCafeChair` 提供，
+ * 兩張椅子的靠背都正對圓桌中心、左右對稱，椅背不會再歪在椅墊側邊。
  */
 function marineCafeSet(x: number, z: number, deckY: number): PartGroup[] {
-  const chairOffsets = [-1, 1];
   return [
     one(geo.cylinder(0.45, 0.45, 0.05, 14), C.woodLight, [x, deckY + 0.72, z], { roughness: 0.88 }, {}, { castShadow: true }),
     one(geo.cylinder(0.05, 0.07, 0.68, 8), C.woodDark, [x, deckY + 0.36, z], { roughness: 0.92 }),
     one(geo.cylinder(0.26, 0.28, 0.03, 12), C.stoneDark, [x, deckY + 0.015, z], { roughness: 0.94 }),
-    ...chairOffsets.flatMap((side) => {
-      const chairX = x + side * 0.68;
-      return [
-        one(geo.box(0.4, 0.05, 0.4), C.woodLight, [chairX, deckY + 0.45, z], { roughness: 0.88 }, {}, { castShadow: true }),
-        one(geo.box(0.4, 0.44, 0.05), C.woodLight, [chairX + side * 0.175, deckY + 0.67, z], { roughness: 0.88 }, {}, { castShadow: true }),
-        many(geo.box(0.035, 0.45, 0.035), C.woodDark, [-1, 1].flatMap((legX) => [-1, 1].map((legZ) => [
-          chairX + legX * 0.16,
-          deckY + 0.225,
-          z + legZ * 0.16,
-        ] as PartVec3))),
-      ];
-    }),
+    ...odaibaParkCafeChairs({ id: `marine-${x}-${z}`, x, z, deckY, chairOffset: 0.66 })
+      .flatMap(odaibaParkCafeChairParts),
   ];
 }
 
