@@ -45,8 +45,10 @@ export const ODAIBA_PARK_AREA =
 export {
   ODAIBA_PARK_BEACH,
   ODAIBA_PARK_BEACH_BACK,
+  ODAIBA_PARK_BEACH_SEAM,
   ODAIBA_PARK_BEACH_SPOTS,
   ODAIBA_PARK_CITY_APRON,
+  ODAIBA_PARK_FOAM,
   ODAIBA_PARK_LAND,
   ODAIBA_PARK_LAND_TOP_Y,
   ODAIBA_PARK_LOUNGER,
@@ -143,31 +145,46 @@ export const ODAIBA_PARK_PIER = {
   railHeight: 0.62,
   pileRadius: 0.17,
   plankDepth: 0.34,
+  /**
+   * 東側靠船面的「登船口缺口」：護欄在這裡讓開一道 2.2m 寬的豁口，
+   * 玩家沿著防滑跳板走上停靠中的 HOTALUNA（不再三面圍死）。
+   */
+  boarding: { z: -27, width: 2.2 } as { z: number; width: number },
 } as const;
+
+
 
 /**
  * 分區②：停靠碼頭旁的東京灣水上巴士「HOTALUNA（ホタルナ）」。
  *
- * `hotaluna` 是流線型船體的相對比例：銀白橢球船殼、深黑吃水線、
- * 拱形天藍玻璃穹頂與白色水花，全部由 `odaibaParkWaterBusParts` 依這組數字生成。
+ * `x`／`z` 是泊位的中心：整艘船必須 100% 浮在深水區，不得再壓到金色沙灘
+ * （舊版船頭與水花直接擱淺在沙面上）。`z` −27 讓船首離岸線還有 4m 以上的深水。
+ * `hotaluna` 是流線型船體的相對比例：銀灰金屬船殼、深黑吃水線、嵌入式天藍玻璃
+ * 穹頂天窗與船尾頂層開放式甲板平台，全部由 `odaibaParkWaterBusParts` 依這組數字生成。
  */
 export const ODAIBA_PARK_SEA_BUS = {
-  x: -13.6,
-  z: -22,
+  x: -12.6,
+  z: -27,
   length: 11.5,
   width: 3.4,
   hullHeight: 1.15,
   cabinHeight: 1.35,
   hotaluna: {
-    /** 銀白船殼的半寬、半高（半長＝`length / 2`）。 */
+    /** 銀灰船殼的半寬、半高（半長＝`length / 2`）。 */
     hullBeam: 1.6,
     hullHalfHeight: 0.95,
     /** 深黑吃水線船底的半高（比船殼寬 3cm，只在水線附近露出黑色腰帶）。 */
     hullDraft: 0.72,
-    /** 拱形玻璃穹頂的半寬、半高與長度。 */
-    domeBeam: 1.18,
-    domeHalfHeight: 0.66,
-    domeLength: 6.4,
+    /** 甲板緣（一體成型船殼的折線）相對水線的高度與船艛半寬。 */
+    deckLift: 1.3,
+    deckBeam: 1.46,
+    /** 嵌入式玻璃穹頂天窗：半寬、半高、長度與往甲板下埋入的深度。 */
+    domeBeam: 0.98,
+    domeHalfHeight: 0.46,
+    domeLength: 5.2,
+    domeSink: 0.18,
+    /** 船尾頂層開放式甲板平台：長度、抬升高度、半寬與護欄高度。 */
+    sternDeck: { length: 2.7, beam: 1.34, lift: 0.16, railHeight: 0.42 },
   },
 } as const;
 
@@ -249,7 +266,14 @@ export const ODAIBA_PARK_BEACH_SIGN = {
 } as const;
 
 /** 分區②與分區④的水上巴士碼頭結構、二樓木甲板露台尺寸另放 `odaibaParkStructures`。 */
-export { ODAIBA_PARK_CANOPY, ODAIBA_PARK_GANTRY, ODAIBA_PARK_MALL_DOOR, ODAIBA_PARK_MALL_TERRACE } from './odaibaParkStructures';
+export {
+  ODAIBA_PARK_CANOPY,
+  ODAIBA_PARK_GANTRY,
+  ODAIBA_PARK_GANGWAY,
+  ODAIBA_PARK_MALL_DOOR,
+  ODAIBA_PARK_MALL_TERRACE,
+  ODAIBA_PARK_PIER_CANOPY,
+} from './odaibaParkStructures';
 // 分區⑤（台場公園）的尺寸表獨立成 `odaibaParkFortLayout`，這裡只做轉出，
 // 呼叫端仍可從 `odaibaParkLayout` 一次取得全場常數。
 export { ODAIBA_PARK_BRIDGE, ODAIBA_PARK_FORT, ODAIBA_PARK_FORT_SIGN, ODAIBA_PARK_RELICS } from './odaibaParkFortLayout';
@@ -329,6 +353,8 @@ export const ODAIBA_PARK_COLORS = {
   grassDark: '#5B7A4E',
   sand: '#E4D2A4',
   sandWet: '#C9B68A',
+  /** 沙灘內陸側壓邊沙台的顏色（比乾沙略深，看得出是鋪面下方的收邊）。 */
+  sandShelf: '#DCC79A',
   water: '#4FB2CF',
   glass: '#77909C',
   bronze: '#4A5D52',

@@ -143,7 +143,12 @@ export const ODAIBA_PARK_FORT_TREE_RING = {
 /** 高台石刻遺構的碰撞與淨距基準（遺跡包圍盒彼此至少留 1.25m）。 */
 export const ODAIBA_PARK_FORT_RELIC_GAP = 1.25;
 
-/** 每處史跡解說牌：牌面貼著遺跡正前方，文字面朝向碎石步道。 */
+/**
+ * 每處史跡解說牌：牌面站在遺跡外側、文字面朝向碎石環形步道（正反兩面都有文字）。
+ *
+ * `clearance` 是牌框／雙柱與任何建築牆體的最小安全淨距（0.8m）：舊版火薬庫跡的
+ * 木牌左半邊直接嵌進灰色石砌牆體裡，牌面被吃掉一半。
+ */
 export const ODAIBA_PARK_FORT_BOARD = {
   postSpan: 1.15,
   postHeight: 0.95,
@@ -151,6 +156,8 @@ export const ODAIBA_PARK_FORT_BOARD = {
   boardWidth: 1.35,
   boardHeight: 0.46,
   boardThickness: 0.05,
-  /** 牌面離遺跡外緣的距離。 */
-  offset: 0.8,
+  /** 牌面（含雙柱）離任何建築／史跡包圍盒的淨距。 */
+  clearance: 0.8,
+  /** 正反兩面文字貼圖各自往牌框外推的距離（≥0.015 防閃爍）。 */
+  faceGap: 0.02,
 } as const;

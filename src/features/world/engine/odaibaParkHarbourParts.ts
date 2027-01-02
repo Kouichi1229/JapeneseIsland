@@ -14,6 +14,8 @@ import {
 import { geo, type PartGroup, type PartVec3 } from './districtParts';
 import { doublePostSign, many, one, railRun, signFaceOffsets } from './odaibaParkKit';
 import { odaibaParkPierStructures } from './odaibaParkPierStructures';
+import { odaibaParkGangwayParts, odaibaParkPierCanopyParts } from './odaibaParkPierCanopyParts';
+import { odaibaParkPierRailRuns } from './odaibaParkGangway';
 import { odaibaParkWaterBusParts } from './odaibaParkWaterBusParts';
 import { odaibaParkWaitingRoomParts } from './odaibaParkWaitingRoomParts';
 import { odaibaParkOfficeParts } from './odaibaParkOfficeParts';
@@ -106,9 +108,15 @@ function pierParts(): PartGroup[] {
       ramp.centerY,
       ramp.centerZ,
     ], { roughness: 0.92, flatShading: true }, { rotation: [ramp.tilt, 0, 0] }, { receiveShadow: true }),
-    ...railRun({ from: [PIER.minX, PIER.minZ], to: [PIER.minX, PIER.maxZ], y: PIER_Y, height: PIER.railHeight, color: C.woodLight, postColor: C.woodDark }),
-    ...railRun({ from: [PIER.maxX, PIER.minZ], to: [PIER.maxX, PIER.maxZ], y: PIER_Y, height: PIER.railHeight, color: C.woodLight, postColor: C.woodDark }),
-    ...railRun({ from: [PIER.minX, PIER.minZ], to: [PIER.maxX, PIER.minZ], y: PIER_Y, height: PIER.railHeight, color: C.woodLight, postColor: C.woodDark }),
+    // 三面護欄：東側靠船面留出明確的登船口缺口（不再三面圍死）。
+    ...odaibaParkPierRailRuns().flatMap((rail) => railRun({
+      from: rail.from,
+      to: rail.to,
+      y: rail.y,
+      height: PIER.railHeight,
+      color: C.woodLight,
+      postColor: C.woodDark,
+    })),
   ];
 }
 
@@ -136,6 +144,9 @@ export function odaibaParkHarbourParts(): PartGroup[] {
     ...odaibaParkOfficeParts(),
     // 白色弧形頂棚候船長廊＋水藍色 A 字龍門登船橋架。
     ...odaibaParkPierStructures(),
+    // 碼頭上方一整條白色斜頂遮陽雨棚長廊與東側登船跳板。
+    ...odaibaParkPierCanopyParts(),
+    ...odaibaParkGangwayParts(),
     ...pierSign.parts,
   ];
 }

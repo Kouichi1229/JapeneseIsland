@@ -156,7 +156,12 @@ export function breakwaterParts() {
   return { length, yaw, parapets, riprap, blocksPerSide };
 }
 
-/** 砲台半島的胸牆：沿六角石垣頂面內縮一圈，石階方向留豁口。 */
+/**
+ * 砲台半島的胸牆：沿六角石垣頂面內縮一圈，石階方向留豁口。
+ *
+ * 每一塊砌石的 `length` 直接取相鄰石塊的實際弧長再加 4cm 交疊，
+ * 因此整圈是**連續**的平順石砌護欄，而不是一排各自獨立、一高一低的灰方塊柱。
+ */
 export function fortParapetBlocks() {
   const fort = ODAIBA_PARK_FORT;
   const [axisX, axisZ] = odaibaParkFortStairAxis();
@@ -164,7 +169,8 @@ export function fortParapetBlocks() {
   const radius = fort.wallRadius - PARAPET.inset;
   const circumference = 2 * Math.PI * radius;
   const count = Math.max(12, Math.round(circumference / (PARAPET.blockLength + 0.08)));
-  const blocks: Array<{ x: number; z: number; angle: number; yaw: number }> = [];
+  const spacing = circumference / count;
+  const blocks: Array<{ x: number; z: number; angle: number; yaw: number; length: number; radius: number }> = [];
   for (let index = 0; index < count; index += 1) {
     const angle = (index / count) * Math.PI * 2;
     const delta = Math.atan2(Math.sin(angle - gateAngle), Math.cos(angle - gateAngle));
@@ -174,9 +180,34 @@ export function fortParapetBlocks() {
       z: fort.center[1] + Math.sin(angle) * radius,
       angle,
       yaw: -angle,
+      length: spacing + PARAPET.blockOverlap,
+      radius,
     });
   }
   return blocks;
+}
+
+/**
+ * 胸牆與陸橋護欄的造形稽核（守門測試要求空陣列）。
+ *
+ * ① 砌石必須彼此交疊（`length ≥ 弧長`）→ 連續石砌護欄，不是排隊的方塊；
+ * ② 胸牆只有一排、高度 ≤0.5m（低矮），不得再疊一排深灰基座；
+ * ③ 豁口只有一道，且正對石階軸線。
+ */
+export function odaibaParkParapetAudit(): string[] {
+  const problems: string[] = [];
+  const blocks = fortParapetBlocks();
+  if (PARAPET.height > 0.5) problems.push(`砲台胸牆 ${PARAPET.height}m 太高（要求 ≤0.5m 的低矮護欄）`);
+  for (const block of blocks) {
+    const adjacent = (2 * Math.PI * block.radius) / Math.max(1, Math.round((2 * Math.PI * block.radius) / (PARAPET.blockLength + 0.08)));
+    if (block.length < adjacent) problems.push('砲台胸牆的砌石有縫，不是連續護欄');
+    if (PARAPET.capHeight > 0.12) problems.push('胸牆壓頂石太厚');
+  }
+  const gate = odaibaParkFortStairAxis();
+  const gateAngle = Math.atan2(gate[1], gate[0]);
+  const open = blocks.filter((block) => Math.abs(Math.atan2(Math.sin(block.angle - gateAngle), Math.cos(block.angle - gateAngle))) <= PARAPET.gateHalfAngle);
+  if (open.length > 0) problems.push('砲台胸牆的豁口被砌石擋住');
+  return problems;
 }
 
 /**

@@ -145,20 +145,40 @@ function relicBoardParts(): PartGroup[] {
     postColor: C.woodDark,
     boardColor: C.wood,
     paperColor: C.paper,
+    doubleSided: true,
   }).parts);
 }
 
-/** 解說牌文字面的姿態（`OdaibaParkSigns` 疊上日英雙語文字）。 */
+/**
+ * 解說牌正反兩面文字貼圖的姿態（`OdaibaParkSigns` 各疊一片日英雙語文字）。
+ *
+ * 兩面各往牌框外推 `BOARD.faceGap`（0.02 ≥0.015），不會與木板或背面和紙 Z-Fighting；
+ * 法線垂直於環形步道切線（徑向朝外），遊客不論從哪一側走近都清楚可讀。
+ */
 export function odaibaParkRelicBoardPose(id: RelicId) {
   const spec = odaibaParkRelicSignSpecs().find((entry) => entry.id === id)!;
   const face = signFaceOffsets(BOARD.boardThickness);
+  const gap = Math.max(face.textFace, BOARD.faceGap);
+  const centerY = PLATEAU_Y + BOARD.postHeight + BOARD.boardHeight / 2;
   return {
-    position: [
-      spec.x + Math.sin(spec.yaw) * face.textFace,
-      PLATEAU_Y + BOARD.postHeight + BOARD.boardHeight / 2,
-      spec.z + Math.cos(spec.yaw) * face.textFace,
-    ] as PartVec3,
-    rotation: [0, spec.yaw, 0] as PartVec3,
+    spec,
+    faceGap: gap,
+    front: {
+      position: [
+        spec.x + Math.sin(spec.yaw) * gap,
+        centerY,
+        spec.z + Math.cos(spec.yaw) * gap,
+      ] as PartVec3,
+      rotation: [0, spec.yaw, 0] as PartVec3,
+    },
+    back: {
+      position: [
+        spec.x - Math.sin(spec.yaw) * gap,
+        centerY,
+        spec.z - Math.cos(spec.yaw) * gap,
+      ] as PartVec3,
+      rotation: [0, spec.yaw + Math.PI, 0] as PartVec3,
+    },
     width: BOARD.boardWidth * 0.84,
     height: BOARD.boardHeight * 0.76,
   };

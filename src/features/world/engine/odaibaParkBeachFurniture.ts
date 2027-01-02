@@ -15,8 +15,15 @@
 import {
   ODAIBA_PARK_BEACH_SPOTS,
   ODAIBA_PARK_COLORS as C,
+  ODAIBA_PARK_DECK,
+  ODAIBA_PARK_EXIT,
+  ODAIBA_PARK_LAMPS,
   ODAIBA_PARK_LOUNGER as L,
+  ODAIBA_PARK_PIER,
+  ODAIBA_PARK_SURFACE,
 } from '../../../data/world/odaibaParkLayout';
+import { ODAIBA_PARK_TRUNK } from '../../../data/world/odaibaParkRoads';
+import { ODAIBA_PARK_WEST_GREEN as GREEN } from '../../../data/world/odaibaParkWestLayout';
 import { geo, mat, part, type PartGroup, type PartVec3 } from './districtParts';
 import { one } from './odaibaParkKit';
 import { getOdaibaParkTerrainHeight } from './odaibaParkTerrain';
@@ -100,6 +107,80 @@ export function odaibaParkLoungerPose(x: number, z: number): LoungerPose {
 /** 全場沙灘躺椅（守門測試與 3D 幾何共用同一份姿態）。 */
 export function odaibaParkLoungers(): LoungerPose[] {
   return ODAIBA_PARK_BEACH_SPOTS.map(([x, z]) => odaibaParkLoungerPose(x, z));
+}
+
+/** 躺椅與海灘傘的包圍盒（木框外緣＋傘面半徑），與障礙物淨距稽核共用。 */
+export type LoungerFootprint = { minX: number; maxX: number; minZ: number; maxZ: number };
+
+/** 一張躺椅（含海灘傘）的水平包圍盒。 */
+export function odaibaParkLoungerFootprint(lounger: LoungerPose): LoungerFootprint {
+  const halfX = Math.max(L.frameWidth / 2, L.parasolRadius);
+  return {
+    minX: lounger.x - halfX,
+    maxX: lounger.x + halfX,
+    minZ: Math.min(lounger.z - L.frameDepth / 2, lounger.parasol.z - L.parasolRadius),
+    maxZ: Math.max(lounger.z + L.frameDepth / 2, lounger.parasol.z + L.parasolRadius),
+  };
+}
+
+const rectGap = (a: LoungerFootprint, b: LoungerFootprint) => Math.hypot(
+  Math.max(0, Math.max(a.minX, b.minX) - Math.min(a.maxX, b.maxX)),
+  Math.max(0, Math.max(a.minZ, b.minZ) - Math.min(a.maxZ, b.maxZ)),
+);
+
+/**
+ * 沙灘家具的擺放稽核（守門測試要求空陣列）。
+ *
+ * 躺椅只准擺在寬闊的沙灘空曠處：不得壓到親水木棧道、碼頭與斜坡、海濱主幹道、
+ * 親水欄杆、復古路燈與返回主島的出口光圈（舊版西端那組黃傘藍椅就插在木板、
+ * 欄杆與路燈中間），而且四支椅腳都必須真的踩在沙面上。
+ */
+export function odaibaParkBeachFurnitureAudit(): string[] {
+  const problems: string[] = [];
+  const deck = ODAIBA_PARK_DECK;
+  const pier = ODAIBA_PARK_PIER;
+  const blockers: Array<{ id: string; rect: LoungerFootprint }> = [
+    { id: '親水木棧道', rect: deck },
+    { id: '碼頭棧橋', rect: pier },
+    { id: '碼頭斜坡', rect: pier.ramp },
+    { id: '海濱主幹道', rect: { minX: -120, maxX: 120, minZ: ODAIBA_PARK_TRUNK.z - ODAIBA_PARK_TRUNK.width / 2, maxZ: ODAIBA_PARK_TRUNK.z + ODAIBA_PARK_TRUNK.width / 2 } },
+    { id: '親水欄杆', rect: { minX: GREEN.waterfrontRail.fromX - 0.3, maxX: GREEN.waterfrontRail.toX + 0.3, minZ: GREEN.waterfrontRail.z - 0.35, maxZ: GREEN.waterfrontRail.z + 0.35 } },
+    { id: '出口光圈', rect: {
+      minX: ODAIBA_PARK_EXIT.x - 2.2,
+      maxX: ODAIBA_PARK_EXIT.x + 2.2,
+      minZ: ODAIBA_PARK_EXIT.z - 2.2,
+      maxZ: ODAIBA_PARK_EXIT.z + 2.2,
+    } },
+  ];
+  for (const lounger of odaibaParkLoungers()) {
+    const footprint = odaibaParkLoungerFootprint(lounger);
+    const label = `躺椅（${lounger.x.toFixed(1)}, ${lounger.z.toFixed(1)}）`;
+    for (const blocker of blockers) {
+      if (rectGap(footprint, blocker.rect) < 0.2) problems.push(`${label}壓到${blocker.id}`);
+    }
+    for (const lampX of GREEN.waterfrontLamps) {
+      if (Math.hypot(lounger.parasol.x - lampX, lounger.parasol.z - (GREEN.waterfrontRail.z + 0.55)) < 1.6) {
+        problems.push(`${label}的海灘傘撞到親水路燈`);
+      }
+    }
+    for (const [lampX, lampZ] of ODAIBA_PARK_LAMPS) {
+      if (Math.hypot(lounger.x - lampX, lounger.z - lampZ) < L.parasolRadius + 0.6) problems.push(`${label}撞到路燈`);
+    }
+    for (const leg of lounger.legs) {
+      if (leg.groundY > ODAIBA_PARK_SURFACE.ground + 1e-9 || leg.groundY < ODAIBA_PARK_SURFACE.beach - 1e-9) {
+        problems.push(`${label}的椅腳不在沙面上`);
+        break;
+      }
+    }
+  }
+  for (let a = 0; a < odaibaParkLoungers().length; a += 1) {
+    for (let b = a + 1; b < odaibaParkLoungers().length; b += 1) {
+      if (rectGap(odaibaParkLoungerFootprint(odaibaParkLoungers()[a]), odaibaParkLoungerFootprint(odaibaParkLoungers()[b])) < 0.6) {
+        problems.push('兩組躺椅擠在一起');
+      }
+    }
+  }
+  return problems;
 }
 
 /** 沙灘躺椅與海灘傘的全部幾何片段。 */

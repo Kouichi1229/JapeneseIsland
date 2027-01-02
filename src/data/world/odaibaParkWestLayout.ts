@@ -61,6 +61,21 @@ export const ODAIBA_PARK_SKYWALK = {
   stairs: { width: 3.4, steps: 11, tread: 0.75, centerZ: 0.6 },
   /** 無障礙緩坡：全長 8.5m、爬升 2.2m（坡度 0.259）。 */
   ramp: { width: 2.4, length: 8.5, centerZ: -2.2 },
+  /**
+   * 石階與緩坡底端離地面的淨空（`toY = ground + accessFootClearance`）。
+   *
+   * 舊版斜坡底端與草地都是 Y=0，兩個水平面完全共面，斜坡底部因此出現
+   * 一整條瘋狂閃爍的綠色條紋；拉開 3cm 之後（≥0.02）就完全不會打架，
+   * 走下來只多一階 3cm 的小落差。
+   */
+  accessFootClearance: 0.03,
+  /**
+   * 東段（Marine House マリンハウス旁）的下橋石階：從橋面北緣往海側（−Z）下降。
+   *
+   * 西端緩坡上橋 → 高架長廊漫步 → 東端石階下橋逛沙灘與砲台，形成完整環狀動線。
+   * 每階高度由 `(deckY − ground − accessFootClearance) / steps` 反推（0.197m ≤0.22m）。
+   */
+  eastStair: { centerX: 30.6, width: 1.9, steps: 11, tread: 0.3 },
   /** 南側護欄在 AQUA CITY 二樓木甲板露台（x 9～19）留一道出入口。 */
   terraceMouth: { minX: 9, maxX: 19 } as { minX: number; maxX: number },
   /** 橋面石磚接縫、橋側緣石與橋墩柱頭的細節尺寸。 */
