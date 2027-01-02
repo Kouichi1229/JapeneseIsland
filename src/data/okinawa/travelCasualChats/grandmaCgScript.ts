@@ -62,7 +62,6 @@ export function okinawaGrandmaCgAudioSrc(voice: OkinawaGrandmaCgVoiceId): string
 export const OKINAWA_GRANDMA_CG_SCRIPT: OkinawaGrandmaCgScript = {
   imageSrc: OKINAWA_GRANDMA_CG_IMAGE,
   intro: [
-    grandmaBeat('intro-greeting', 'pokago-grandma_line-01', 0),
     grandmaBeat('intro-phone', 'pokago-grandma_line-02', 1),
   ],
   question: {
@@ -82,8 +81,8 @@ export const OKINAWA_GRANDMA_CG_SCRIPT: OkinawaGrandmaCgScript = {
       voice: 'pokago-grandma_help-ending',
       line: OKINAWA_GRANDMA_ENCOUNTER.helpEnding,
     },
+    grandmaBeat('epilogue-caught', 'pokago-grandma_line-01', 0),
     grandmaBeat('epilogue-walk', 'pokago-grandma_line-03', 2),
-    grandmaBeat('epilogue-candy', 'pokago-grandma_line-04', 3),
     grandmaBeat('epilogue-taught', 'pokago-grandma_line-05', 4),
   ],
   decline: [
