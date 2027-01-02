@@ -35,7 +35,7 @@ import {
   furanoTerrainHeight,
 } from '@/features/world/engine/furanoLayout';
 import { furanoLandmarkParts, furanoPondParts } from '@/features/world/engine/furanoParts';
-import { furanoWindmillBladeParts, furanoWindmillBodyParts } from '@/features/world/engine/furanoWindmill';
+import { furanoWindmillBladeParts, furanoWindmillBodyParts, furanoWindmillFrame } from '@/features/world/engine/furanoWindmill';
 import { furanoSpotParts } from '@/features/world/engine/furanoClusterParts';
 import type { PartGroup } from '@/features/world/engine/districtParts';
 
@@ -332,8 +332,10 @@ describe('富良野島・走面、碰撞與可達性', () => {
     // 扇葉長度比帆面寬度長得多（長條扇葉，不是中央方板）。
     const scale = sails!.poses[0].scale as readonly number[];
     assert.ok(scale[1] / scale[0] >= 3, '扇葉不是長條形');
-    // 中央圓軸對齊塔頂正面，扇葉繞塔身正面軸線平穩旋轉。
-    assert.ok(windmill.hubZ > windmill.topRadius, '扇葉輪轂沒有對齊塔身正面');
+    // 中央圓軸對齊塔身正面，扇葉繞塔身正面軸線平穩旋轉。
+    const frame = furanoWindmillFrame();
+    assert.ok(frame.hubZ > frame.frontFaceZ, '扇葉輪轂沒有對齊塔身正面');
+    assert.ok(frame.axleLength > 0, '木軸筒沒有長度');
     const rotor = read('src/components/world/scenes/landmarks/furano.tsx');
     assert.match(rotor, /rotation\.z = clock\.elapsedTime \* FURANO_WINDMILL\.spinSpeed/, '扇葉沒有繞正面軸線旋轉');
   });

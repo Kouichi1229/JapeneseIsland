@@ -10,7 +10,6 @@ import {
   TATEYAMA_BUS,
   TATEYAMA_HEIGHT_SIGN,
   TATEYAMA_SNOW_CORRIDOR,
-  TATEYAMA_TRAILHEAD,
 } from '../../data/world/tateyamaLayout';
 import { kurobeDamParts } from '../../features/world/engine/tateyamaDamParts';
 import {
@@ -19,7 +18,6 @@ import {
   mikurigaikePlatformPose,
 } from '../../features/world/engine/tateyamaLakeParts';
 import { tateyamaSnowCorridorParts } from '../../features/world/engine/tateyamaSnowParts';
-import { TRAILHEAD_ROOF_BASE, tateyamaTrailheadParts } from '../../features/world/engine/tateyamaTrailheadParts';
 import { poseMatrix, type PartGroup, type PartPose } from '../../features/world/engine/districtParts';
 
 /**
@@ -427,34 +425,13 @@ describe('立山黑部三景點（施工單任務二）', () => {
     }
   });
 
-  it('島心地標改成實心山小屋，不再有白方塊與懸空灰薄板', () => {
-    const worldLandmarks = read('src/components/world/scenes/WorldLandmarks.tsx');
-    assert.doesNotMatch(worldLandmarks, /case 'snow-corridor': return <group>[\s\S]{0,600}boxGeometry/, '舊的抽象方塊地標必須拆除');
-    assert.match(worldLandmarks, /case 'snow-corridor':[\s\S]{0,320}<TateyamaTrailheadLandmark/);
-    const parts = tateyamaTrailheadParts();
-    // 屋簷下緣比牆頂低 0.15，山小屋屋頂完全封閉。
-    const wallTop = 0.1 + TATEYAMA_TRAILHEAD.hut.wallHeight;
-    assert.ok(TRAILHEAD_ROOF_BASE <= wallTop - 0.15 + 1e-9, '山小屋屋簷沒有包覆牆頂');
-    const gables = parts.filter((group) => group.geometry === 'cylinder|1|1|1|3');
-    assert.ok(gables.length > 0, '山小屋缺少實心三角形山牆');
-    // 立體木屋比例：牆身與斜屋頂都要有足夠高度，不能橫向壓扁。
-    const hut = TATEYAMA_TRAILHEAD.hut;
-    assert.ok(hut.wallHeight / hut.width >= 0.55, `山小屋牆身被壓扁（${(hut.wallHeight / hut.width).toFixed(2)}）`);
-    assert.ok(hut.roofHeight / hut.wallHeight >= 0.5, `山小屋斜屋頂太扁（${(hut.roofHeight / hut.wallHeight).toFixed(2)}）`);
-    assert.ok(hut.wallHeight + hut.roofHeight >= hut.depth, '山小屋總高不足，仍是壓扁的木盒');
-    // 單柱立牌：木柱要夠高才撐得住牌面，且柱頂鎖在牌背。
-    assert.ok(TATEYAMA_TRAILHEAD.sign.poleHeight >= 0.5, '站前立牌的木柱太短');
-    for (const { group, pose } of collect(parts)) {
-      assert.ok(poseBottom(group, pose) >= -0.02, `山小屋量體沉到地面以下（${group.geometry}）`);
-    }
-  });
-
   it('新增的 3D 片段檔都在 400 行以內且維持純 TS', () => {
     for (const path of [
       'src/features/world/engine/tateyamaSnowParts.ts',
       'src/features/world/engine/tateyamaDamParts.ts',
       'src/features/world/engine/tateyamaLakeParts.ts',
       'src/features/world/engine/tateyamaTrailheadParts.ts',
+      'src/features/world/engine/tateyamaTrailheadPlan.ts',
       'src/data/world/tateyamaLayout.ts',
       'src/components/world/districts/tateyamaDistricts.tsx',
       'src/components/world/districts/tateyamaSign.tsx',

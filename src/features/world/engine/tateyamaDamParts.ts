@@ -207,8 +207,9 @@ export function kurobeDamParts(): PartGroup[] {
       { position: [1.55, 0.05, 1.6] as PartVec3, scale: 0.7 },
     ]),
     part(UNIT_SPHERE, mat('#4F6B4A', { roughness: 0.94 }), [
-      { position: [-1.9, 0.16, 1.55] as PartVec3, scale: [0.24, 0.13, 0.24] as PartVec3 },
-      { position: [1.9, 0.14, -0.35] as PartVec3, scale: [0.2, 0.11, 0.2] as PartVec3 },
+      // 岸邊矮灌木：球心壓到半徑高度，底緣貼著地面不懸空。
+      { position: [-1.9, 0.13, 1.55] as PartVec3, scale: [0.24, 0.14, 0.24] as PartVec3 },
+      { position: [1.9, 0.12, -0.35] as PartVec3, scale: [0.2, 0.12, 0.2] as PartVec3 },
     ]),
   );
 }

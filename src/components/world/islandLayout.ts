@@ -20,6 +20,7 @@ import {
   furanoTerrainHeight,
 } from '../../features/world/engine/furanoLayout';
 import { engyojiObstacles } from '../../features/world/engine/engyojiTemple';
+import { FUJI_TV } from '../../data/world/odaibaLayout';
 import { isOkinawaIslandId } from '../../utils/okinawaIsland';
 import {
   KNOWLEDGE_NPC_POSITION,
@@ -532,20 +533,37 @@ export const ODAIBA_BOARDWALK = {
 /** 自由女神像基座中心（站在木棧道甲板上，面向入口廣場）。 */
 export const ODAIBA_LIBERTY = { x: -7.05, z: 0.3, rotation: 0.34 } as const;
 
-/** 彩虹大橋：引道斜坡、橋面、兩座 H 型主塔與錨碇端。 */
+/**
+ * 彩虹大橋：引道斜坡、橋面、兩座 H 型主塔與錨碇端。
+ *
+ * 整座橋向島內（左前方、更靠近島心與前側視角）平移：橋面中心線前移到 z=-1.35，
+ * 錨碇端收在 modelEndX=8.6，距離島緣（半徑 10.5）還有 ≥1.3 的安全距離，
+ * 橋墩與錨碇端都穩穩落在島面上，不會貼著後方海岸懸崖懸空。
+ */
 export const ODAIBA_BRIDGE = {
   /** 橋面中心線（Z 向）。 */
-  z: -1.9,
+  z: -1.35,
   halfWidth: 0.95,
   /** 引道斜坡起訖（X 向）：從中央廣場走上橋面。 */
   rampStartX: 2.2,
   rampEndX: 3.5,
-  /** 橋體幾何延伸到島緣的錨碇端。 */
-  modelEndX: 10.35,
+  /** 橋體幾何延伸到島內的錨碇端（不再頂到島緣）。 */
+  modelEndX: 8.6,
   deckY: ISLAND_SURFACE_Y + 0.94,
-  /** 主塔塔頂：低於富士電視台球體（球心 4.82、下緣 3.94）。 */
+  /** 主塔塔頂：低於富士電視台球體（球心 4.32、下緣 3.46）。 */
   towerTopY: 3.9,
-  towers: [4.4, 8.2] as const,
+  towers: [3.85, 7.05] as const,
+} as const;
+
+/**
+ * 彩虹大橋錨碇端旁的灣岸小海灣：沙環與水面都留在島台之內，
+ * 中心跟著錨碇端走，橋墩不會落在水裡。
+ */
+export const ODAIBA_COVE = {
+  x: 7.6,
+  z: -4.2,
+  sandRadius: 1.75,
+  waterRadius: 1.4,
 } as const;
 
 /** 台場站立高度：海濱木棧道、彩虹大橋引道與橋面皆與場景幾何完全同源。 */
@@ -604,7 +622,8 @@ function odaibaObstacles(): IslandObstacle[] {
   const front = deck.z + deck.halfDepth;
   const gap = deck.stairHalfWidth;
   const obstacles: IslandObstacle[] = [
-    { x: 0, z: -4.6, radius: 1.62 },
+    // 富士電視台台階廣場的外接圓：整座大樓（含三階）都不能被穿過。
+    { x: FUJI_TV.x, z: FUJI_TV.z, radius: Math.hypot(FUJI_TV.podium.halfWidth, FUJI_TV.podium.halfDepth) },
     { x: ODAIBA_LIBERTY.x, z: ODAIBA_LIBERTY.z, radius: 0.66 },
     // 露出於木棧道後方的灣岸水面，避免角色走進海裡。
     { x: ODAIBA_BAY.x - 0.2, z: ODAIBA_BAY.z - 1.8, radius: 1.3 },
@@ -1104,9 +1123,9 @@ const THEMED_SPOT_OFFSETS: Record<string, Record<string, [number, number]>> = {
   },
   // 台場：富士電視台、海濱公園自由女神與彩虹大橋展望台。
   'conjecture-island': {
-    'conjecture-spot-1': [0, -2.6],
+    'conjecture-spot-1': [0, -1.9],
     'conjecture-spot-2': [-6.1, 2.1],
-    'conjecture-spot-3': [9.2, ODAIBA_BRIDGE.z],
+    'conjecture-spot-3': [ODAIBA_BRIDGE.towers[1] - 0.35, ODAIBA_BRIDGE.z],
   },
   // 職人島：三座打卡點各自站在所屬工坊門前石階外的草地，與石基壇位置一致。
   'traditional-crafts': {

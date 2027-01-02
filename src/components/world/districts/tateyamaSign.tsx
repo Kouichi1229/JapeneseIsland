@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * 立山・雪の大谷的木質高度標尺指示牌。
+ * 立山・雪の大谷的木質高度標尺指示牌 ＋ 島心「立山室堂山莊」的正面看板。
  *
  * 牌面以 CanvasTexture 繪製標題、標高與 18m／15m／10m 高度刻度，
  * 雙柱頂端嚴格鎖在牌框下緣（`poleTopY <= boardBottomY`），木柱不會貫穿牌面擋字。
@@ -9,7 +9,8 @@
  */
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import { TATEYAMA_HEIGHT_SIGN as SIGN } from '../../../data/world/tateyamaLayout';
+import { TATEYAMA_HEIGHT_SIGN as SIGN, TATEYAMA_TRAILHEAD } from '../../../data/world/tateyamaLayout';
+import { tateyamaHutBoardPose, tateyamaHutSignFrame } from '@/features/world/engine/tateyamaTrailheadPlan';
 
 const MINCHO_STACK = '"Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", "Songti TC", serif';
 /** 牌面安全內邊距（施工單要求至少 12%）。 */
@@ -110,4 +111,61 @@ export function TateyamaHeightSign() {
       />
     </mesh>
   </group>;
+}
+
+/* ------------------------------------------------------------------ *
+ * 島心「立山室堂山莊」的正面看板牌面。
+ * 牌框與木柱在 `tateyamaTrailheadParts`（純幾何片段），這裡只疊上文字貼圖。
+ * 貼圖座標由 `tateyamaHutBoardPose` 推導，卸載時 dispose，不留在 GPU。
+ * ------------------------------------------------------------------ */
+
+function createHutBoardTexture(): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 288;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  const { width, height } = canvas;
+
+  ctx.fillStyle = '#FAF5EB';
+  ctx.fillRect(0, 0, width, height);
+  const pad = Math.round(width * 0.12);
+  ctx.strokeStyle = '#5A3E28';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(pad * 0.5, pad * 0.5, width - pad, height - pad);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#3B2820';
+  const titleChars = Array.from(TATEYAMA_TRAILHEAD.signText.title);
+  const titleSize = Math.min(height * 0.3, ((width - pad * 2) / Math.max(1, titleChars.length)) * 1.02);
+  ctx.font = `700 ${titleSize}px ${MINCHO_STACK}`;
+  ctx.fillText(TATEYAMA_TRAILHEAD.signText.title, width / 2, height * 0.4);
+
+  ctx.fillStyle = '#6B4A32';
+  ctx.font = `500 ${Math.round(height * 0.13)}px ${MINCHO_STACK}`;
+  ctx.fillText(TATEYAMA_TRAILHEAD.signText.subtitle, width / 2, height * 0.72);
+
+  // 朱紅小印：山莊的登山口印記。
+  ctx.fillStyle = '#A8442F';
+  ctx.fillRect(width - pad * 1.9, height - pad * 2.1, pad * 1.1, pad * 1.1);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/** 山莊正面看板的文字牌面（位置與朝向由純幾何片段推導）。 */
+export function TateyamaHutBoard() {
+  const texture = useMemo(() => createHutBoardTexture(), []);
+  useEffect(() => () => texture?.dispose(), [texture]);
+  const pose = tateyamaHutBoardPose();
+  const sign = tateyamaHutSignFrame();
+  return <mesh position={pose.position} rotation={pose.rotation as [number, number, number]}>
+    <planeGeometry args={[sign.boardWidth * 0.84, sign.boardHeight * 0.8]} />
+    <meshStandardMaterial map={texture ?? undefined} color={texture ? '#ffffff' : '#FAF5EB'} roughness={0.86} />
+  </mesh>;
 }
