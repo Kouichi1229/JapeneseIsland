@@ -17,7 +17,8 @@ import {
   ODAIBA_PARK_REEF,
   ODAIBA_PARK_SIGN,
 } from '../../../data/world/odaibaParkLayout';
-import { ODAIBA_PARK_EVERGREENS, ODAIBA_PARK_PINES, ODAIBA_PARK_SHRUBS } from '../../../data/world/odaibaParkForest';
+import { ODAIBA_PARK_SHRUBS } from '../../../data/world/odaibaParkForest';
+import { odaibaParkTreePlan } from './odaibaParkForest';
 
 /** 視野淨空的扇形半徑與半角（招牌正前方 2.5m、左右各 40°）。 */
 export const SIGN_VIEW = { radius: 2.5, halfAngle: (40 * Math.PI) / 180 } as const;
@@ -70,8 +71,7 @@ export type SignViewBlocker = { sign: string; kind: string; x: number; z: number
 /** 所有擋住招牌字面的樹木、灌木、路燈與礁岩。 */
 export function odaibaParkSignViewBlockers(): SignViewBlocker[] {
   const blockers: Array<{ kind: string; x: number; z: number }> = [
-    ...ODAIBA_PARK_EVERGREENS.map(([x, z]) => ({ kind: '針葉樹', x, z })),
-    ...ODAIBA_PARK_PINES.map(([x, z]) => ({ kind: '松樹', x, z })),
+    ...odaibaParkTreePlan().map((tree) => ({ kind: tree.kind === 'evergreen' ? '針葉樹' : '複合樹冠喬木', x: tree.x, z: tree.z })),
     ...ODAIBA_PARK_SHRUBS.map(([x, z]) => ({ kind: '灌木', x, z })),
     ...ODAIBA_PARK_LAMPS.map(([x, z]) => ({ kind: '路燈', x, z })),
     ...ODAIBA_PARK_REEF.map(([x, z]) => ({ kind: '礁岩', x, z })),

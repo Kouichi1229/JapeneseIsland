@@ -3,61 +3,49 @@
 /**
  * 御台場海濱公園沙盒的地面、海面與岸壁。
  *
- * 陸地鋪面一律讀 `ODAIBA_PARK_LAND`（西側海濱＋東側海堤步道），弧形沙灘後方的草地
- * 逐段補滿；海面只在陸地以外露出，玩家看到的是真實的海灣而不是一整片草地。
- * 陸地邊界比可行走範圍更寬，遠景不會看到「地皮斷崖」。
+ * 陸地一律讀 `ODAIBA_PARK_LAND`（左右兩塊實心鋪面）與 `ODAIBA_PARK_BEACH_BACK`
+ * （沙灘後方的單一無縫草地多邊形）：所有量體都是**不旋轉**的實心箱體、同高相接、
+ * 互不共面重疊，因此整片陸地既沒有縫隙也沒有 Z-Fighting。
+ * 舊版把沙灘後方草地切成 48 片跟著水際線旋轉的長條箱體，轉角處互相撐開
+ * V 形縫隙，往台場公園砲台方向才會出現條紋與三角形的水藍色破洞。
+ *
+ * 南側另外鋪一片城市柏油地基（`ODAIBA_PARK_CITY_APRON`），ゆりかもめ高架軌道、
+ * 橋墩與商場後方的街區全部坐在這片實心陸地上，不會再露出海面。
  */
 import { useMemo } from 'react';
 import {
-  ODAIBA_PARK_BEACH,
-  ODAIBA_PARK_BOUNDS,
+  ODAIBA_PARK_CITY_APRON,
   ODAIBA_PARK_COLORS as C,
   ODAIBA_PARK_LAND,
+  ODAIBA_PARK_LAND_TOP_Y,
   ODAIBA_PARK_SHORE_Z,
   ODAIBA_PARK_SURFACE,
 } from '@/data/world/odaibaParkLayout';
-import { odaibaParkShoreZ } from '@/features/world/engine/odaibaParkTerrain';
+import { ODAIBA_PARK_BEACH_BACK } from '@/data/world/odaibaParkCoastLayout';
 
 const GROUND_Y = ODAIBA_PARK_SURFACE.ground;
 const WATER_Y = ODAIBA_PARK_SURFACE.water;
 
-/** 一塊陸地：頂面剛好是走面高度 0.30，往下深嵌 0.8（沒有浮空的地皮）。 */
-function LandSlab({ x, z, width, depth, color }: {
+/** 一塊實心陸地：頂面剛好是走面高度，往下深嵌（沒有浮空的地皮）。 */
+function LandSlab({ x, z, width, depth, height, topY, color }: {
   x: number;
   z: number;
   width: number;
   depth: number;
+  height: number;
+  topY: number;
   color: string;
 }) {
-  return <mesh position={[x, GROUND_Y - 0.4, z]} receiveShadow>
-    <boxGeometry args={[width, 0.8, depth]} />
+  return <mesh position={[x, topY - height / 2, z]} receiveShadow>
+    <boxGeometry args={[width, height, depth]} />
     <meshStandardMaterial color={color} roughness={0.99} flatShading />
   </mesh>;
 }
 
 export default function OdaibaParkGround({ night }: { night: boolean }) {
   const landColor = night ? '#4A5C46' : C.grass;
-  /** 沙灘段後方的草地：逐段補滿到陸側邊界，弧形沙灘才不會露出海面。 */
-  const beachBack = useMemo(() => {
-    const beach = ODAIBA_PARK_BEACH;
-    const step = (beach.maxX - beach.minX) / beach.segments;
-    return Array.from({ length: beach.segments }, (_, index) => {
-      const x0 = beach.minX + index * step;
-      const x1 = x0 + step;
-      const midX = (x0 + x1) / 2;
-      // 箱體長軸是本地 +X：偏航角必須以 +X 為基準，否則整條草地會轉 90° 變成橫躺的窄帶。
-      const yaw = Math.atan2(-(odaibaParkShoreZ(x1) - odaibaParkShoreZ(x0)), x1 - x0);
-      const backEdge = beach.inlandZ;
-      const depth = Math.max(0.05, ODAIBA_PARK_BOUNDS.maxZ - backEdge);
-      return {
-        midX,
-        yaw,
-        depth,
-        z: backEdge + depth / 2,
-        length: Math.hypot(x1 - x0, odaibaParkShoreZ(x1) - odaibaParkShoreZ(x0)) + 0.08,
-      };
-    });
-  }, []);
+  const beachBack = ODAIBA_PARK_BEACH_BACK;
+  const apron = ODAIBA_PARK_CITY_APRON;
   const slabs = useMemo(() => ODAIBA_PARK_LAND.map(([minX, maxX, minZ, maxZ]) => ({
     x: (minX + maxX) / 2,
     z: (minZ + maxZ) / 2,
@@ -67,29 +55,41 @@ export default function OdaibaParkGround({ night }: { night: boolean }) {
 
   return <group>
     {/* 東京灣海面：一路鋪到地平線（含彩虹大橋遠景），任何角度看出去都是無盡的海。 */}
-    <mesh position={[(ODAIBA_PARK_BOUNDS.minX + ODAIBA_PARK_BOUNDS.maxX) / 2, WATER_Y, -30]} rotation={[-Math.PI / 2, 0, 0]}>
+    <mesh position={[6, WATER_Y, -30]} rotation={[-Math.PI / 2, 0, 0]}>
       <planeGeometry args={[360, 220]} />
       <meshStandardMaterial color={night ? '#1F4C63' : C.water} roughness={0.14} metalness={0.32} transparent opacity={0.94} />
     </mesh>
-    {/* 陸地鋪面（西側海濱＋東側海堤步道） */}
+    {/* 左右兩塊實心陸地鋪面（西側海濱＋東側海堤步道，南緣延伸到城市地基） */}
     {slabs.map((slab, index) => <LandSlab
       key={`land-${index}`}
       x={slab.x}
       z={slab.z}
       width={slab.width}
       depth={slab.depth}
+      height={0.8}
+      topY={GROUND_Y}
       color={landColor}
     />)}
-    {/* 弧形沙灘後方的草地 */}
-    {beachBack.map((slab, index) => <mesh
-      key={`beach-back-${index}`}
-      position={[slab.midX, GROUND_Y - 0.4, slab.z]}
-      rotation={[0, slab.yaw, 0]}
-      receiveShadow
-    >
-      <boxGeometry args={[slab.length, 0.8, slab.depth]} />
-      <meshStandardMaterial color={landColor} roughness={0.99} flatShading />
-    </mesh>)}
+    {/* 沙灘後方的單一無縫草地多邊形：一片實心量體，沒有任何分段或旋轉。 */}
+    <LandSlab
+      x={(beachBack.minX + beachBack.maxX) / 2}
+      z={(beachBack.minZ + beachBack.maxZ) / 2}
+      width={beachBack.maxX - beachBack.minX}
+      depth={beachBack.maxZ - beachBack.minZ}
+      height={beachBack.thickness}
+      topY={beachBack.topY}
+      color={landColor}
+    />
+    {/* 南側城市柏油地基：商場後方、外環道路與ゆりかもめ橋墩的實心基礎。 */}
+    <LandSlab
+      x={(apron.minX + apron.maxX) / 2}
+      z={(apron.minZ + apron.maxZ) / 2}
+      width={apron.maxX - apron.minX}
+      depth={apron.maxZ - apron.minZ}
+      height={apron.thickness}
+      topY={apron.topY}
+      color={night ? '#3E4246' : C.cityApron}
+    />
     {/* 岸壁壓頂石：把陸地與海面的交界收乾淨（沙灘段除外） */}
     {ODAIBA_PARK_LAND.map(([minX, maxX], index) => <mesh
       key={`seawall-${index}`}

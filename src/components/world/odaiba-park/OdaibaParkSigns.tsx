@@ -23,6 +23,7 @@ import {
 import { SIGN_FACE_GAP } from '@/features/world/engine/odaibaParkKit';
 import { odaibaParkBeachSignPose } from '@/features/world/engine/odaibaParkBeachParts';
 import { odaibaParkGuideSignPose, odaibaParkPierSignPose } from '@/features/world/engine/odaibaParkHarbourParts';
+import { odaibaParkGantryPlaquePose } from '@/features/world/engine/odaibaParkPierStructures';
 import { odaibaParkFortSignPose } from '@/features/world/engine/odaibaParkFortParts';
 import { odaibaParkFacadePose } from '@/features/world/engine/odaibaParkSouthParts';
 import { odaibaParkSignPose } from '@/features/world/engine/odaibaParkWestParts';
@@ -298,4 +299,40 @@ export function OdaibaParkFortSign() {
     { text: label.en, size: 0.13, color: SUB_INK, font: SANS_STACK, weight: 600, y: 0.68 },
   ], [label]);
   return <ParkBoard position={pose.position} rotation={pose.rotation} width={pose.width} height={pose.height} lines={lines} />;
+}
+
+/**
+ * 分區②：碼頭迎賓拱門的日英雙語匾額「水上バス乗り場 / WATER BUS PIER」。
+ *
+ * 匾額底板在 `odaibaParkPierStructures`（頂端緊貼橫樑下緣），這裡只貼正反兩面的
+ * 文字平面；兩面各外推 `SIGN_FACE_GAP`，任何角度看都不會與底板 Z-Fighting 閃爍。
+ */
+export function OdaibaParkGantrySign() {
+  const pose = useMemo(() => odaibaParkGantryPlaquePose(), []);
+  const label = ODAIBA_PARK_SIGNS.pier;
+  const lines = useMemo<BoardLine[]>(() => [
+    { text: label.ja, size: 0.34, color: '#0E3A4A', y: 0.36 },
+    { text: label.en, size: 0.16, color: '#1D5C74', font: SANS_STACK, weight: 700, y: 0.7 },
+  ], [label]);
+  const gap = pose.thickness / 2 + SIGN_FACE_GAP;
+  return <>
+    <ParkBoard
+      position={[pose.position[0], pose.position[1], pose.position[2] + gap]}
+      rotation={[0, 0, 0]}
+      width={pose.width * 0.92}
+      height={pose.height * 0.88}
+      background="#FAF5EB"
+      border="#3FA9CE"
+      lines={lines}
+    />
+    <ParkBoard
+      position={[pose.position[0], pose.position[1], pose.position[2] - gap]}
+      rotation={[0, Math.PI, 0]}
+      width={pose.width * 0.92}
+      height={pose.height * 0.88}
+      background="#FAF5EB"
+      border="#3FA9CE"
+      lines={lines}
+    />
+  </>;
 }

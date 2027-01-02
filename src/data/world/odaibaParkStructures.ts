@@ -25,9 +25,12 @@ export const ODAIBA_PARK_CANOPY = {
 } as const;
 
 /**
- * 分區②：碼頭入口標誌性的水藍色「A 字／門型龍門登船橋架」。
+ * 分區②：碼頭入口的「海藍色鋼構迎賓拱門」。
+ *
  * 兩根立柱站在斜坡兩側（跨距 6.6m，剛好落在 6m 寬的船著場斜坡外緣），
- * 橫樑高掛 4.2m，玩家從中穿過去登船。
+ * 橫樑高掛 4.2m，玩家從中穿過去登船。樑上是一道左右對稱的分段拱，
+ * 樑下懸掛「水上バス乗り場 / WATER BUS PIER」日英雙語匾額。
+ * 舊版的兩根灰細鐵棍（旗桿）與兩根斜插藍棍（交叉斜撐）已全部刪除。
  */
 export const ODAIBA_PARK_GANTRY = {
   x: -20,
@@ -36,7 +39,12 @@ export const ODAIBA_PARK_GANTRY = {
   height: 4.2,
   beamHeight: 0.42,
   legSize: 0.26,
-  braceThickness: 0.14,
+  /** 橫樑上方的對稱拱：分段數、起拱高度與桿件斷面。 */
+  archSegments: 6,
+  archRise: 0.55,
+  archBarSize: 0.15,
+  /** 懸掛式匾額：寬、高、厚度（緊貼橫樑下緣，不靠任何吊桿）。 */
+  plaque: { width: 3.1, height: 0.74, thickness: 0.1 },
 } as const;
 
 /**

@@ -222,9 +222,17 @@ export function skywalkRailingRuns(): SkywalkRailRun[] {
     runs.push({ from, to, fromY: y, toY: y, height, kind: 'edge' });
   const north = SKY.centerZ - SKYWALK_HALF_WIDTH;
   const south = SKY.centerZ + SKYWALK_HALF_WIDTH;
+  const stairs = skywalkAccessStairs();
+  const ramp = skywalkAccessRamp();
   // 露台三面：北側整段、西側只到長廊北緣（長廊往西延伸的開口保持暢通）。
   flat([TERR.minX, TERR.minZ], [TERR.maxX, TERR.minZ], SKY.deckY);
   flat([TERR.minX, TERR.minZ], [TERR.minX, north], SKY.deckY);
+  // 露台東側：石階頂端的左側橫向轉角（石階南緣 → 長廊北緣）是露台與 Sky Walk
+  // 之間天井的正上緣，舊版整段沒有護欄，玩家走到轉角只會看到一道鏤空的缺口。
+  // 這段扶手把露台東緣與長廊北側扶手接成一圈，露台邊緣從此完整閉合。
+  flat([TERR.maxX, stairs.maxZ - 0.08], [TERR.maxX, north], SKY.deckY);
+  // 露台東側靠海的小轉角（露台北緣 → 緩坡北緣），同樣補一段短扶手收邊。
+  flat([TERR.maxX, TERR.minZ], [TERR.maxX, ramp.minZ], SKY.deckY);
   // Sky Walk 兩側：北側在露台以外中斷，南側沿露台南緣一路延伸（攝影棚式長廊）。
   flat([SKY.fromX, north], [TERR.minX, north], SKY.deckY);
   flat([TERR.maxX, north], [SKY.toX, north], SKY.deckY);
@@ -238,8 +246,6 @@ export function skywalkRailingRuns(): SkywalkRailRun[] {
   }
   runs.push({ from: [terrace.minX, terrace.maxZ], to: [terrace.maxX, terrace.maxZ], fromY: MALL_TERRACE.deckY, toY: MALL_TERRACE.deckY, height, kind: 'terrace' });
   // 石階與緩坡兩側扶手（跟著坡度傾斜）。
-  const stairs = skywalkAccessStairs();
-  const ramp = skywalkAccessRamp();
   for (const side of [-1, 1]) {
     runs.push({
       from: [stairs.minX, stairs.minZ + (side < 0 ? 0.08 : stairs.maxZ - stairs.minZ - 0.08)],

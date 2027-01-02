@@ -38,21 +38,25 @@ export const ODAIBA_PARK_AREA =
   (ODAIBA_PARK_BOUNDS.maxX - ODAIBA_PARK_BOUNDS.minX)
   * (ODAIBA_PARK_BOUNDS.maxZ - ODAIBA_PARK_BOUNDS.minZ);
 
-/** 岸線基準 Z（沙灘段以外都是直線岸壁）。 */
-export const ODAIBA_PARK_SHORE_Z = -10;
+/**
+ * 海岸線、陸地鋪面與沙灘家具集中在 `odaibaParkCoastLayout`（純資料），
+ * 這裡只做 re-export，呼叫端的匯入路徑與既有形狀完全不變。
+ */
+export {
+  ODAIBA_PARK_BEACH,
+  ODAIBA_PARK_BEACH_BACK,
+  ODAIBA_PARK_BEACH_SPOTS,
+  ODAIBA_PARK_CITY_APRON,
+  ODAIBA_PARK_LAND,
+  ODAIBA_PARK_LAND_TOP_Y,
+  ODAIBA_PARK_LOUNGER,
+  ODAIBA_PARK_SHORE_Z,
+  ODAIBA_PARK_SOUTH_EDGE_Z,
+} from './odaibaParkCoastLayout';
 
 /** 玩家進入沙盒後的落點（西側親水木棧道）與返回台場主島的出口光圈。 */
 export const ODAIBA_PARK_SPAWN = [-46.6, -10.3] as const;
 export const ODAIBA_PARK_EXIT = { x: -50.6, z: -10.3, triggerRadius: 0.85, ringRadius: 0.66 } as const;
-
-/**
- * 陸地鋪面（[minX, maxX, minZ, maxZ]）：沙灘段後方的草地另由 `OdaibaParkGround` 逐段補滿。
- * 沙灘那一段（−50～44）刻意留空，整片金色沙面才不會被陸地薄板埋掉。
- */
-export const ODAIBA_PARK_LAND: readonly (readonly [number, number, number, number])[] = [
-  [-104, -50, -10, 22],
-  [44, 116, -10, 22],
-];
 
 /** 分區①：靠海側親水木棧道（寬 1.8m、微抬 4cm，東側短斜坡銜接海濱大道）。 */
 export const ODAIBA_PARK_DECK = {
@@ -141,7 +145,12 @@ export const ODAIBA_PARK_PIER = {
   plankDepth: 0.34,
 } as const;
 
-/** 分區②：停靠碼頭旁的東京灣海上巴士（水上バス）。 */
+/**
+ * 分區②：停靠碼頭旁的東京灣水上巴士「HOTALUNA（ホタルナ）」。
+ *
+ * `hotaluna` 是流線型船體的相對比例：銀白橢球船殼、深黑吃水線、
+ * 拱形天藍玻璃穹頂與白色水花，全部由 `odaibaParkWaterBusParts` 依這組數字生成。
+ */
 export const ODAIBA_PARK_SEA_BUS = {
   x: -13.6,
   z: -22,
@@ -149,6 +158,17 @@ export const ODAIBA_PARK_SEA_BUS = {
   width: 3.4,
   hullHeight: 1.15,
   cabinHeight: 1.35,
+  hotaluna: {
+    /** 銀白船殼的半寬、半高（半長＝`length / 2`）。 */
+    hullBeam: 1.6,
+    hullHalfHeight: 0.95,
+    /** 深黑吃水線船底的半高（比船殼寬 3cm，只在水線附近露出黑色腰帶）。 */
+    hullDraft: 0.72,
+    /** 拱形玻璃穹頂的半寬、半高與長度。 */
+    domeBeam: 1.18,
+    domeHalfHeight: 0.66,
+    domeLength: 6.4,
+  },
 } as const;
 
 /** 分區②：白牆藍頂候船室（海上バス待合所）。 */
@@ -202,22 +222,9 @@ export const ODAIBA_PARK_PIER_SIGN = {
 } as const;
 
 /**
- * 分區③：おだいばビーチ（金色弧形細沙灘）。
- *
- * 沙灘從自由女神像正前方（−50）一路沿著海灣岸線延伸到東北側防波堤（44）：
- * 水際線由 `bulge` 往海面外凸成一道大弧，內陸側固定貼齊海濱大道的下緣
- * `inlandZ`（−9.4），因此沙面永遠夾在「步道下緣 ↔ 水際線」之間，
- * 不會再壓到石磚主幹道。沙面由內陸 Y=0 平緩降到水際線 Y=-0.04。
+ * 分區③：おだいばビーチ的沙灘尺寸、沙灘後方的無縫草地多邊形與沙灘家具
+ * 全部集中在 `odaibaParkCoastLayout`（上面已 re-export）。
  */
-export const ODAIBA_PARK_BEACH = {
-  minX: -50,
-  maxX: 44,
-  /** 水際線往海面外凸的最大幅度（海灣中央最深）。 */
-  bulge: 7,
-  /** 沙面內陸側邊緣：貼齊海濱大道（z＝−7.6、寬 3.6）的下緣。 */
-  inlandZ: -9.4,
-  segments: 48,
-} as const;
 
 /** 分區③：艇庫（ボード保管庫）與沙灘上的「遊泳・釣り禁止」木牌。 */
 export const ODAIBA_PARK_BOARD_SHED = {
@@ -370,6 +377,17 @@ export const ODAIBA_PARK_COLORS = {
   teal: '#3E7C8C',
   /** 水上バス乗り場龍門架的水藍色（東京灣的招牌色）。 */
   skyBlue: '#3FA9CE',
+  /** 南側城市柏油地基（商場後方到ゆりかもめ廊道以南）。 */
+  cityApron: '#565B60',
+  /** HOTALUNA（ホタルナ）水上巴士：銀白船體、天藍玻璃穹頂與深黑吃水線。 */
+  hotaluna: {
+    hull: '#E8EDF1',
+    hullShadow: '#C3CCD4',
+    dome: '#8FD3EE',
+    waterline: '#1B2026',
+    foam: '#F4FBFF',
+    trim: '#2E6F8E',
+  },
   /** 白色弧形頂棚的暖白。 */
   canopy: '#F7F5EF',
   screen: '#1C2530',
