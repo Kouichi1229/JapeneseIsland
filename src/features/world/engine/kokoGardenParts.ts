@@ -129,6 +129,8 @@ function teaHouseParts({ night }: { night: boolean }): PartGroup[] {
   const deckTop = HOUSE.deckHeight;
   const wallTop = deckTop + HOUSE.wallHeight;
   const roofBase = deckTop + HOUSE.postHeight;
+  // 柱心間距：橫樑長度一律鎖在四根角柱的柱心上，兩端不會凸出建築轉角。
+  const beamSpan = HOUSE.width + HOUSE.engawa * 1.4;
   const posts = [-1, 1].flatMap((sideX) => [-1, 1].map((sideZ) => place(
     sideX * (halfW + HOUSE.engawa * 0.7),
     deckTop + HOUSE.postHeight / 2,
@@ -164,11 +166,11 @@ function teaHouseParts({ night }: { night: boolean }): PartGroup[] {
     // 木造軸組：四角柱、地覆與長押，正面另立一圈柱子撐住屋簷。
     part(geo.box(0.07, HOUSE.postHeight, 0.07), mat(HOUSE.woodDarkColor, { roughness: 0.92, flatShading: true }), posts, { castShadow: true }),
     part(geo.box(0.09, HOUSE.wallHeight, 0.09), mat(HOUSE.woodDarkColor, { roughness: 0.92, flatShading: true }), corners, { castShadow: true }),
-    part(geo.box(HOUSE.width + HOUSE.engawa * 2, 0.05, 0.06), mat(HOUSE.beamColor, { roughness: 0.9 }), [
+    part(geo.box(beamSpan, 0.05, 0.06), mat(HOUSE.beamColor, { roughness: 0.9 }), [
       place(0, deckTop + 0.03, halfD + HOUSE.engawa * 0.7),
       place(0, deckTop + 0.03, -halfD - HOUSE.engawa * 0.7),
     ]),
-    part(geo.box(HOUSE.width + HOUSE.engawa * 2, 0.05, 0.06), mat(HOUSE.beamColor, { roughness: 0.9 }), [
+    part(geo.box(beamSpan, 0.05, 0.06), mat(HOUSE.beamColor, { roughness: 0.9 }), [
       place(0, wallTop + 0.02, halfD + HOUSE.engawa * 0.7),
       place(0, wallTop + 0.02, -halfD - HOUSE.engawa * 0.7),
     ]),

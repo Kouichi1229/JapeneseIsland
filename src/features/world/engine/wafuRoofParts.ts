@@ -35,6 +35,19 @@ export function gableTrianglePose({
   };
 }
 
+/**
+ * 山牆三角形在高度 `y` 處的淨寬（與 `gableTrianglePose` 的三角形完全一致）。
+ *
+ * 山牆上的橫樑與飾邊一律用這個函式取寬度：只要寬度小於淨寬，
+ * 木樑與白灰泥就永遠躲在三角形輪廓內，不會從黑瓦斜板兩側穿出來。
+ */
+export function gableWidthAt(width: number, height: number, y: number): number {
+  const baseWidth = width - 0.02;
+  const gableHeight = height - 0.02;
+  const ratio = Math.min(1, Math.max(0, y / gableHeight));
+  return baseWidth * (1 - ratio);
+}
+
 /** 兩坡＋實心山牆的黑瓦屋頂（山牆在屋脊的兩端）。 */
 export function closedGableRoofParts({
   width,
@@ -81,11 +94,15 @@ export function closedGableRoofParts({
     thickness: gableThickness,
     position: [0, (height - 0.02) / 3, side * (depth / 2 - gableThickness / 2)] as PartVec3,
   })), { castShadow: true });
-  const beams = part(geo.box(width * 0.94, 0.05, 0.05), mat(gableColor, { roughness: 0.92 }), [-1, 1].map((side) => ({
-    position: [0, height * 0.2, side * (depth / 2 + 0.01)] as PartVec3,
+  // 山牆橫樑與白灰泥飾邊的長度一律由三角形淨寬推導（留 8% 內縮），
+  // 否則木樑／白條會比屋頂輪廓還寬，直接從黑瓦斜板兩側穿出來。
+  const beamY = height * 0.18;
+  const beams = part(geo.box(gableWidthAt(width, height, beamY) * 0.92, 0.05, 0.05), mat(gableColor, { roughness: 0.92 }), [-1, 1].map((side) => ({
+    position: [0, beamY, side * (depth / 2 + 0.01)] as PartVec3,
   })));
-  const trim = trimColor ? part(geo.box(width * 0.98, 0.03, 0.03), mat(trimColor, { roughness: 0.9 }), [-1, 1].map((side) => ({
-    position: [0, height * 0.62, side * (depth / 2 + 0.02)] as PartVec3,
+  const trimY = height * 0.46;
+  const trim = trimColor ? part(geo.box(gableWidthAt(width, height, trimY) * 0.92, 0.03, 0.03), mat(trimColor, { roughness: 0.9 }), [-1, 1].map((side) => ({
+    position: [0, trimY, side * (depth / 2 + 0.02)] as PartVec3,
   }))) : null;
   return mergeParts(
     tiles,

@@ -40,12 +40,16 @@ export const HIMEJI_KEEP = {
   /** 每一層漆喰牆的高度與層距（白牆要比黑瓦高，白鷺展翅的層次才出得來）。 */
   wallHeight: 0.36,
   tierPitch: 0.52,
+  /**
+   * 牆體與屋簷的物理交疊量（公尺）。
+   * 中間各層的牆體下緣再往下埋 `wallOverlap`，最頂層牆體上緣往上埋 `wallOverlap`，
+   * 因此瓦面與白牆永遠是交疊的實體，360 度側視都不會出現透光縫隙。
+   */
+  wallOverlap: 0.15,
   /** 飛簷的外展量與瓦面厚度。 */
   eaveOverhang: 0.17,
   eaveThickness: 0.04,
   trimThickness: 0.016,
-  /** 兩層屋瓦之間的過渡瓦面高度。 */
-  roofSlopeHeight: 0.1,
   /** 連子窓：每層幾扇、每扇幾根格柵。 */
   windowsPerTier: 2,
   windowSlats: 4,
@@ -71,6 +75,12 @@ export const HIMEJI_SMALL_KEEPS = {
   corridor: { length: 0.62, height: 0.3, depth: 0.46, x: 1.2, z: -0.42 },
   /** 小天守的兩層量體。 */
   tower: { width: 0.62, depth: 0.6, lowerHeight: 0.46, upperWidth: 0.48, upperDepth: 0.46, upperHeight: 0.3, x: 1.5, z: -0.42 },
+  /**
+   * 上層塔身牆體往屋瓦裡埋的深度（公尺）。
+   * 塔身比四坡錐窄，屋瓦只能略壓過牆頂，壓得更低牆角反而會穿出瓦面，
+   * 所以這裡取 0.03m：屋瓦下緣仍低於牆頂，層間同樣零縫隙。
+   */
+  roofOverlap: 0.03,
   roofColor: '#26292E',
   wallColor: '#F5F3EE',
   trimColor: '#FFFFFF',
@@ -81,7 +91,9 @@ export const HIMEJI_CASTLE_SAKURA: ReadonlyArray<{ x: number; z: number; scale: 
   { x: -5.6, z: 1.5, scale: 0.9 },
   { x: 5.6, z: 1.5, scale: 0.82 },
   { x: -5.2, z: -3.1, scale: 0.76 },
-  { x: 5.2, z: -3.1, scale: 0.86 },
+  // 原本站在 (5.2, -3.1) 的櫻花正好壓在特產店・白鷺土產所的攤位上（樹冠嵌進紅柱與櫃檯），
+  // 改種到護城河外圈東側草地，與攤位包圍盒保持 1.5m 以上淨距。
+  { x: 6.8, z: -0.2, scale: 0.86 },
 ];
 
 /** 粉白櫻花（姬路島的春天色）。 */
