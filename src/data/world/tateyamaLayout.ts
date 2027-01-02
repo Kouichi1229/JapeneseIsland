@@ -9,7 +9,7 @@
  * 本檔不得引入 React、Three.js 或瀏覽器 API。
  */
 
-/** 雪之大谷：階梯式層理雪壁、瀝青步道與紅白高原觀光巴士。 */
+/** 雪之大谷：階梯式層理雪壁、瀝青雙線道與木質高度標尺牌。 */
 export const TATEYAMA_SNOW_CORRIDOR = {
   /** 步道沿 Z 軸貫穿峽谷。 */
   halfLength: 2.15,
@@ -69,37 +69,6 @@ export const TATEYAMA_HEIGHT_SIGN = {
   ticks: ['18m', '15m', '10m'] as ReadonlyArray<string>,
   textureWidth: 512,
   textureHeight: 384,
-} as const;
-
-/** 立山黑部高原觀光巴士（紅白雙色）。 */
-export const TATEYAMA_BUS = {
-  x: 0.34,
-  z: 0.98,
-  yaw: -0.12,
-  length: 1.42,
-  width: 0.58,
-  bodyHeight: 0.42,
-  roofHeight: 0.2,
-  /**
-   * 前後兩軸共四顆黑色輪胎（軸距 ＝ `axleOffset`）：
-   * 輪胎內緣整半顆咬進車身側緣（`wheelEmbed` 0.08 ≥ 0.02），
-   * 外側只露出半顆輪胎厚度，四顆輪胎都緊貼車身、不會浮貼在車身外。
-   */
-  axleOffset: 0.4,
-  wheelRadius: 0.125,
-  wheelWidth: 0.16,
-  wheelEmbed: 0.08,
-  /** 輪胎外側露出的厚度比例（0.5＝只露出半顆輪胎）。 */
-  wheelVisible: 0.5,
-  /** 白色輪框中心點（貼在輪胎外側面）。 */
-  hubRadius: 0.05,
-  hubThickness: 0.02,
-  bodyRed: '#C0392B',
-  bodyWhite: '#F7F7F5',
-  windowColor: '#2E3A45',
-  trimColor: '#8C8F93',
-  wheelColor: '#2B2E31',
-  hubColor: '#F4F4F2',
 } as const;
 
 /** 黑部水壩：向內微彎的弧形重力式拱壩、壩頂步道與雙洩洪門放水。 */

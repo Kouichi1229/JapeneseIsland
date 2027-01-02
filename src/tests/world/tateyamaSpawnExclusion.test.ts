@@ -4,11 +4,11 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import * as THREE from 'three';
 import { islands } from '@/data/islands';
-import { TATEYAMA_BUS, TATEYAMA_SNOW_CORRIDOR, TATEYAMA_TRAILHEAD } from '@/data/world/tateyamaLayout';
+import { TATEYAMA_SNOW_CORRIDOR, TATEYAMA_TRAILHEAD } from '@/data/world/tateyamaLayout';
 import type { Island } from '../../types';
 import { poseMatrix, type PartGroup } from '@/features/world/engine/districtParts';
 import { tateyamaTrailheadParts } from '@/features/world/engine/tateyamaTrailheadParts';
-import { tateyamaBusFootprint, tateyamaSnowCorridorParts } from '@/features/world/engine/tateyamaSnowParts';
+import { tateyamaSnowCorridorParts } from '@/features/world/engine/tateyamaSnowParts';
 import {
   tateyamaHutAssemblyAudit,
   tateyamaHutFrame,
@@ -16,7 +16,6 @@ import {
   tateyamaRoofProfile,
 } from '@/features/world/engine/tateyamaTrailheadPlan';
 import {
-  TATEYAMA_BUS_EXCLUSION_PAD,
   tateyamaSnowCorridorExclusions,
   tateyamaSnowWallHeight,
 } from '@/features/world/engine/tateyamaSpawnExclusions';
@@ -30,6 +29,8 @@ import { islandGroundHeight, islandObstacles, islandSpawnPoint } from '@/compone
 const ROOT = join(__dirname, '../../..');
 const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 const EPS = 1e-6;
+/** 雪壁內側面再往外 0.01m：這一點已經不在狹縫排除區內。 */
+const SNOW_EDGE_X = TATEYAMA_SNOW_CORRIDOR.wallInnerX + 0.01;
 
 const geometries = new Map<string, THREE.BufferGeometry>();
 
@@ -141,56 +142,26 @@ describe('立山室堂山莊一體成型 ＋ 雪之大谷彩蛋 NPC 禁生成區
     );
   });
 
-  it('觀光巴士四顆輪胎分屬前後兩軸，車身沒有任何凸出車身外的擋泥板條', () => {
-    const bus = TATEYAMA_BUS;
-    const parts = tateyamaSnowCorridorParts();
-    const wheels = parts.find((group) => group.material.color === bus.wheelColor);
-    assert.ok(wheels && wheels.poses.length === 4, '觀光巴士沒有四顆輪胎');
-    const axles = new Set<string>();
-    for (const pose of wheels.poses) {
-      const matrix = poseMatrix(pose);
-      const lateral = (matrix[12] - bus.x) * Math.cos(bus.yaw) + (matrix[14] - bus.z) * Math.sin(bus.yaw);
-      const longitudinal = -(matrix[12] - bus.x) * Math.sin(bus.yaw) + (matrix[14] - bus.z) * Math.cos(bus.yaw);
-      assert.ok(Math.abs(Math.abs(longitudinal) - bus.axleOffset) < 1e-9, '輪胎不在前後兩軸上（只剩中間兩顆）');
-      axles.add(`${lateral > 0 ? 'R' : 'L'}${longitudinal > 0 ? 'F' : 'B'}`);
-      // 輪胎內側咬進車身、外側只露出半顆輪胎厚度。
-      const innerFace = Math.abs(lateral) - bus.wheelWidth / 2;
-      const outerFace = Math.abs(lateral) + bus.wheelWidth / 2;
-      assert.ok(bus.width / 2 - innerFace >= 0.02, '輪胎沒有嵌進車身側緣');
-      assert.ok(outerFace - bus.width / 2 <= bus.wheelWidth / 2 + 1e-9, '輪胎外側露出超過半顆');
-    }
-    assert.equal(axles.size, 4, '四顆輪胎必須前後兩軸左右各一顆');
-    assert.ok(
-      Math.abs(bus.wheelEmbed - bus.wheelWidth * (1 - bus.wheelVisible)) < 1e-9,
-      '輪胎咬進車身的深度與外露比例不一致',
-    );
-    assert.ok(bus.axleOffset > bus.wheelRadius, '前後軸距太短，輪胎會疊在一起');
-  });
-
-  it('雪壁狹縫與觀光巴士（含車頂上方）列為禁止生成區', () => {
+  it('雪壁狹縫（含步道正中央）列為禁止生成區', () => {
     const zones = tateyamaSnowCorridorExclusions(corridorSpot.offset[0], corridorSpot.offset[1]);
-    assert.deepEqual(zones.map((zone) => zone.label).sort(), ['sightseeing-bus', 'snow-corridor-gap']);
-    const roofTop = TATEYAMA_BUS.wheelRadius + TATEYAMA_BUS.bodyHeight;
+    assert.deepEqual(zones.map((zone) => zone.label), ['snow-corridor-gap']);
     for (const zone of zones) {
       assert.ok(zone.minY < 0, '排除區下緣沒有封到雪面以下');
-      assert.ok(zone.maxY > roofTop, '排除區上緣沒有封到巴士車頂上方');
       assert.ok(zone.maxY > tateyamaSnowWallHeight(), '排除區上緣沒有封到雪壁頂端');
     }
-    const busZone = zones.find((zone) => zone.label === 'sightseeing-bus')!;
-    const footprint = tateyamaBusFootprint();
-    assert.ok(busZone.minX <= corridorSpot.offset[0] + footprint.minX - TATEYAMA_BUS_EXCLUSION_PAD + EPS);
-    assert.ok(busZone.maxX >= corridorSpot.offset[0] + footprint.maxX + TATEYAMA_BUS_EXCLUSION_PAD - EPS);
-    // 巴士車頂正上方、峽谷中央一律禁止生成。
-    const roofHeight = TATEYAMA_BUS.wheelRadius + TATEYAMA_BUS.bodyHeight + 0.1;
-    assert.equal(insideSpawnExclusion(zones, TATEYAMA_BUS.x + corridorSpot.offset[0], TATEYAMA_BUS.z + corridorSpot.offset[1], roofHeight), true, '車頂上方仍可生成 NPC');
+    // 峽谷中央一律禁止生成；遠離峽谷的海岸草地則不受影響。
     assert.equal(insideSpawnExclusion(zones, corridorSpot.offset[0], corridorSpot.offset[1], 0), true, '峽谷中央仍可生成 NPC');
-    // 遠離峽谷的海岸草地則不受影響。
+    assert.equal(
+      insideSpawnExclusion(zones, corridorSpot.offset[0] + SNOW_EDGE_X, corridorSpot.offset[1], 0),
+      false,
+      '排除區超出雪壁內側面',
+    );
     assert.equal(insideSpawnExclusion(zones, corridorSpot.offset[0] + 6, corridorSpot.offset[1] + 6, 0), false, '排除區範圍過大');
     assert.deepEqual(islandSpawnExclusions(extentIsland), zones, '島嶼沒有把禁生成區接進彩蛋站位計畫');
     assert.deepEqual(islandSpawnExclusions(islands.find((island) => island.id === 'adjective-island') as Island), [], '其他島嶼不該有立山黑部的排除區');
   });
 
-  it('彩蛋 NPC 不會被生在雪壁狹縫或巴士車頂上', () => {
+  it('彩蛋 NPC 不會被生在雪壁狹縫裡', () => {
     const zones: SpawnExclusion[] = islandSpawnExclusions(extentIsland);
     const plan = islandEasterEggSpawnPlan(extentIsland, 1);
     assert.equal(plan.points.length, EASTER_EGG_MAX_NPCS, '立山黑部島生不出彩蛋站位');

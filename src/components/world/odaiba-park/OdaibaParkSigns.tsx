@@ -24,8 +24,9 @@ import { SIGN_FACE_GAP } from '@/features/world/engine/odaibaParkKit';
 import { odaibaParkBeachSignPose } from '@/features/world/engine/odaibaParkBeachParts';
 import { odaibaParkGuideSignPose, odaibaParkPierSignPose } from '@/features/world/engine/odaibaParkHarbourParts';
 import { odaibaParkFortSignPose } from '@/features/world/engine/odaibaParkFortParts';
-import { odaibaParkDigitalBoardPose, odaibaParkFacadePose } from '@/features/world/engine/odaibaParkSouthParts';
+import { odaibaParkFacadePose } from '@/features/world/engine/odaibaParkSouthParts';
 import { odaibaParkSignPose } from '@/features/world/engine/odaibaParkWestParts';
+import OdaibaParkLedMarquee from './OdaibaParkLedMarquee';
 
 const MINCHO_STACK = '"Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", "Songti TC", serif';
 const SANS_STACK = '"Helvetica Neue", "Hiragino Sans", "Noto Sans JP", "Noto Sans TC", sans-serif';
@@ -278,42 +279,14 @@ export function OdaibaParkMallSign({ english, id }: { english: boolean; id: 'aqu
 }
 
 /**
- * 分區④：公園主入口廣場的大型電子看板。
+ * 分區④：公園主入口廣場的大型電子看板「お台場デジタル掲示板」。
  *
- * 螢幕正面與背面各貼一張「お台場海浜公園｜ようこそお台場へ」歡迎畫面，
- * 兩面都外推 ≥0.02（`SIGN_FACE_GAP`）不會 Z-Fighting；亮色底＋深藍字，
- * 從廣場或海濱大道任何一側看過去都不會再是純黑死屏。
+ * 正面與背面各貼一片動態 LED 跑馬燈螢幕（`OdaibaParkLedMarquee`）：
+ * 文字以 `CanvasTexture` 的 UV 偏移平穩橫向滾動，LED 點陣暖黃／青藍發光，
+ * 上下留 20% 安全內距，不會切字，也不會與底板 Z-Fighting 閃爍。
  */
 export function OdaibaParkDigitalBoard({ english }: { english: boolean }) {
-  const front = useMemo(() => odaibaParkDigitalBoardPose(1), []);
-  const back = useMemo(() => odaibaParkDigitalBoardPose(-1), []);
-  const welcome = ODAIBA_PARK_SIGNS.digitalWelcome;
-  const label = ODAIBA_PARK_SIGNS.digitalBoard;
-  const lines = useMemo<BoardLine[]>(() => [
-    { text: welcome.ja, size: 0.3, color: '#0F3B52', y: 0.34 },
-    { text: english ? welcome.en : welcome.zh, size: 0.17, color: '#1E6A85', font: SANS_STACK, weight: 700, y: 0.62 },
-    { text: english ? label.en : label.zh, size: 0.12, color: '#2E7FA8', font: SANS_STACK, weight: 600, y: 0.84 },
-  ], [english, welcome, label]);
-  return <>
-    <ParkBoard
-      position={front.position}
-      rotation={front.rotation}
-      width={front.width}
-      height={front.height}
-      background="#EAF6FB"
-      border="#2E7FA8"
-      lines={lines}
-    />
-    <ParkBoard
-      position={back.position}
-      rotation={back.rotation}
-      width={back.width}
-      height={back.height}
-      background="#EAF6FB"
-      border="#2E7FA8"
-      lines={lines}
-    />
-  </>;
+  return <OdaibaParkLedMarquee english={english} />;
 }
 
 /** 分區⑤台場公園入口（跨海陸橋橋頭）的史跡導覽牌。 */

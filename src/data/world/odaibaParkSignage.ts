@@ -17,11 +17,17 @@ export const ODAIBA_PARK_SIGNS = {
   aquaCity: { ja: 'アクアシティお台場', zh: 'AQUA CITY ODAIBA', en: 'AQUA CITY ODAIBA' },
   decks: { ja: 'デックス東京ビーチ', zh: 'DECKS Tokyo Beach', en: 'DECKS Tokyo Beach' },
   digitalBoard: { ja: 'お台場デジタル掲示板', zh: '台場電子看板', en: 'Odaiba Digital Board' },
-  /** 電子看板的歡迎畫面（雙語歡迎詞，杜絕純黑死屏）。 */
+  /** 電子看板的標題（牌框上的固定字樣）。 */
   digitalWelcome: {
     ja: 'お台場海浜公園｜ようこそお台場へ',
     zh: '御台場海濱公園｜歡迎來到台場',
     en: 'Odaiba Marine Park | Welcome to Odaiba',
+  },
+  /** 入口電子看板的橫向滾動 LED 跑馬燈文字（日文設計字樣＋中文／英文）。 */
+  digitalMarquee: {
+    ja: '★ ようこそお台場海浜公園へ！潮風とレインボーブリッジの絶景をお楽しみください ★ 歡迎來到御台場海濱公園！',
+    zh: '★ 歡迎來到御台場海濱公園！海風與彩虹大橋的絕景就在眼前 ★ お台場海浜公園',
+    en: '★ Welcome to Odaiba Marine Park! Enjoy the sea breeze and the Rainbow Bridge view ★',
   },
   fort: { ja: '台場公園（第三台場跡）', zh: '台場公園（第三台場跡）', en: 'Daiba Park (Third Battery)' },
   cannon: { ja: '砲台跡', zh: '砲台跡', en: 'Cannon Battery Site' },

@@ -65,9 +65,9 @@ export default function OdaibaParkGround({ night }: { night: boolean }) {
   })), []);
 
   return <group>
-    {/* 東京灣海面：鋪滿整個沙盒外框，任何角度看出去都是海。 */}
-    <mesh position={[(ODAIBA_PARK_BOUNDS.minX + ODAIBA_PARK_BOUNDS.maxX) / 2, WATER_Y, -16]} rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[220, 130]} />
+    {/* 東京灣海面：一路鋪到地平線（含彩虹大橋遠景），任何角度看出去都是無盡的海。 */}
+    <mesh position={[(ODAIBA_PARK_BOUNDS.minX + ODAIBA_PARK_BOUNDS.maxX) / 2, WATER_Y, -30]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[360, 220]} />
       <meshStandardMaterial color={night ? '#1F4C63' : C.water} roughness={0.14} metalness={0.32} transparent opacity={0.94} />
     </mesh>
     {/* 陸地鋪面（西側海濱＋東側海堤步道） */}

@@ -41,6 +41,7 @@ import {
   type ParkRect,
 } from './odaibaParkTerrain';
 import { ODAIBA_PARK_SKYWALK, ODAIBA_PARK_WEST_GREEN as GREEN } from '../../../data/world/odaibaParkWestLayout';
+import { fortParapetColliders } from './odaibaParkRoads';
 
 /**
  * 一步允許的最大高低差。
@@ -171,6 +172,11 @@ function buildOdaibaParkObstacles(): ParkObstacle[] {
   const nz = (-bridgeDx / bridgeLen) * (bridge.width / 2);
   obstacles.push(...railCircles([bridge.from[0] + nx, bridge.from[1] + nz], [bridge.to[0] + nx, bridge.to[1] + nz], 0.14));
   obstacles.push(...railCircles([bridge.from[0] - nx, bridge.from[1] - nz], [bridge.to[0] - nx, bridge.to[1] - nz], 0.14));
+  // 台場公園砲台半島後緣與外海側的石砌胸牆：玩家最遠只能走到砲台區，
+  // 唯一的豁口正對石階軸線（陸橋 → 石階 → 砲台高台）。
+  for (const wall of fortParapetColliders()) {
+    obstacles.push({ kind: 'circle', x: wall.x, z: wall.z, radius: wall.radius });
+  }
   return obstacles;
 }
 

@@ -7,7 +7,6 @@ import { islands } from '../../data/islands';
 import {
   KUROBE_DAM,
   MIKURIGAIKE,
-  TATEYAMA_BUS,
   TATEYAMA_HEIGHT_SIGN,
   TATEYAMA_SNOW_CORRIDOR,
 } from '../../data/world/tateyamaLayout';
@@ -23,7 +22,7 @@ import { poseMatrix, type PartGroup, type PartPose } from '../../features/world/
 /**
  * 立山黑部（富山縣・極限與強調島）三景點的幾何守門測試。
  *
- * 對應施工單任務二驗收清單：雪之大谷（雪壁層理、觀光巴士、高度牌）、
+ * 對應施工單任務二驗收清單：雪之大谷（雪壁層理、瀝青步道、高度牌）、
  * 黑部水壩（弧形壩體、雙水柱放水、彩虹）、室堂平（御庫裏池、雪山連峰、木棧道），
  * 以及「無懸空幾何」與「一眼可辨」的結構性檢查。
  */
@@ -42,6 +41,7 @@ const translationOf = (pose: PartPose) => {
   const matrix = pose.matrix ?? poseMatrix(pose);
   return { x: matrix[12], y: matrix[13], z: matrix[14] };
 };
+/** 片段的近似底部高度。 */
 
 function poseScale(pose: PartPose): [number, number, number] {
   if (typeof pose.scale === 'number') return [pose.scale, pose.scale, pose.scale];
@@ -63,12 +63,8 @@ function poseBottom(group: PartGroup, pose: PartPose): number {
 
 const RAINBOW = new Set(KUROBE_DAM.rainbowColors.map((color) => color.toLowerCase()));
 
-function collect(parts: PartGroup[]): Array<{ group: PartGroup; pose: PartPose; matrix: readonly number[] }> {
-  return parts.flatMap((group) => group.poses.map((pose) => ({
-    group,
-    pose,
-    matrix: pose.matrix ?? poseMatrix(pose),
-  })));
+function collect(parts: PartGroup[]) {
+  return parts.flatMap((group) => group.poses.map((pose) => ({ group, pose, matrix: pose.matrix ?? poseMatrix(pose) })));
 }
 
 describe('立山黑部三景點（施工單任務二）', () => {
@@ -105,25 +101,22 @@ describe('立山黑部三景點（施工單任務二）', () => {
     assert.ok(new Set(TATEYAMA_SNOW_CORRIDOR.cornice.map((segment) => segment.y)).size >= 2, '雪簷高度要有起伏');
   });
 
-  it('① 雪之大谷：瀝青步道、白色車道邊線與紅白觀光巴士都貼地', () => {
+  it('① 雪之大谷：瀝青步道與白色車道邊線都貼地，步道中央沒有任何車輛', () => {
     const parts = tateyamaSnowCorridorParts();
     const road = parts.find((group) => group.material.color === TATEYAMA_SNOW_CORRIDOR.roadColor);
     assert.ok(road, '找不到深灰瀝青步道');
     assert.ok(poseBottom(road, road.poses[0]) >= -0.001, '瀝青步道沉到地面以下');
     const lanes = parts.filter((group) => group.material.color === TATEYAMA_SNOW_CORRIDOR.laneColor);
     assert.ok(lanes.reduce((sum, group) => sum + group.poses.length, 0) >= 2, '白色車道邊線不足');
-    // 巴士：紅白雙色車身、四顆貼地車輪。
-    const busParts = parts.filter((group) => ([TATEYAMA_BUS.bodyRed, TATEYAMA_BUS.bodyWhite] as readonly string[]).includes(group.material.color));
-    assert.ok(busParts.length >= 2, '觀光巴士缺少紅白雙色車身');
-    const wheels = parts.find((group) => group.material.color === TATEYAMA_BUS.wheelColor);
-    assert.ok(wheels, '觀光巴士缺少車輪');
-    assert.equal(wheels.poses.length, 4);
-    for (const pose of wheels.poses) {
-      // 車輪繞 Z 軸轉 90 度躺平，輪心高度就是輪半徑 → 輪底正好貼地。
-      assert.ok(Math.abs(poseMatrix(pose)[13] - TATEYAMA_BUS.wheelRadius) < 1e-9, '車輪必須貼地');
+    // 觀光巴士已整台移除：步道上不再有車身、車輪與輪框的幾何。
+    for (const color of ['#C0392B', '#2B2E31', '#F4F4F2']) {
+      assert.ok(!parts.some((group) => group.material.color === color), `雪壁步道上仍有觀光巴士的零件（${color}）`);
     }
-    // 車頭朝步道、車身完全落在峽谷內。
-    assert.ok(Math.abs(TATEYAMA_BUS.x) + TATEYAMA_BUS.width / 2 < TATEYAMA_SNOW_CORRIDOR.wallInnerX, '巴士超出步道寬度');
+    const roadWidth = TATEYAMA_SNOW_CORRIDOR.roadHalfWidth * 2;
+    const busSized = parts.filter((group) => group.geometry.startsWith('box')).flatMap((group) => group.poses
+      .map((pose) => ({ color: group.material.color, width: geometryArgs(group)[0] * Math.abs(poseScale(pose)[0]) })))
+      .filter((entry) => entry.width > roadWidth);
+    assert.deepEqual(busSized.map((entry) => entry.color), [], '步道上有車輛大小的量體（觀光巴士沒有拆乾淨）');
   });
 
   it('① 雪之大谷：木質高度標尺牌雙柱不貫穿牌面，18m／15m 刻度齊備', () => {
@@ -145,8 +138,7 @@ describe('立山黑部三景點（施工單任務二）', () => {
 
   it('① 雪之大谷：刻度牌平貼雪壁內側，背面沒有外凸的錯誤牌子', () => {
     const parts = tateyamaSnowCorridorParts();
-    const wallInner = TATEYAMA_SNOW_CORRIDOR.wallInnerX;
-    const halfLength = TATEYAMA_SNOW_CORRIDOR.halfLength;
+    const { wallInnerX: wallInner, halfLength } = TATEYAMA_SNOW_CORRIDOR;
     const plates = parts.filter((group) => group.material.color === TATEYAMA_SNOW_CORRIDOR.markerColor);
     assert.equal(plates.reduce((sum, group) => sum + group.poses.length, 0), TATEYAMA_SNOW_CORRIDOR.markers.length);
     for (const pose of plates.flatMap((group) => group.poses)) {
@@ -157,67 +149,7 @@ describe('立山黑部三景點（施工單任務二）', () => {
       assert.ok(Math.abs(z) < halfLength, '刻度牌跑到峽谷外');
     }
     // 舊的橫插木柱（穿出雪壁背面的細木棍）已拆除。
-    assert.equal(parts.some((group) => group.material.color === '#5A3E28' && group.geometry.startsWith('cylinder')), false,
-      '雪壁上仍有外凸的刻度牌木柱');
-  });
-
-  it('① 雪之大谷：觀光巴士的四顆輪胎收進輪拱、緊貼車身不分離', () => {
-    const parts = tateyamaSnowCorridorParts();
-    const bus = TATEYAMA_BUS;
-    assert.ok(bus.wheelWidth >= 0.12, '輪胎太窄，側面看不見');
-    assert.ok(bus.wheelRadius >= 0.1, '輪胎太小');
-    const wheels = parts.find((group) => group.material.color === bus.wheelColor);
-    assert.ok(wheels && wheels.poses.length === 4, '觀光巴士缺少四顆輪胎');
-    const hubs = parts.find((group) => group.material.color === bus.hubColor);
-    assert.ok(hubs && hubs.poses.length === 4, '輪胎缺少白色輪框中心點');
-    // 懸在車身外的獨立灰色擋泥板條已全部拆除：車身飾板的橫向寬度一律收在車身輪廓之內。
-    const trims = parts.filter((group) => group.material.color === bus.trimColor);
-    assert.ok(trims.length > 0, '車身缺少下緣飾板');
-    for (const group of trims) {
-      const [width] = geometryArgs(group);
-      for (const pose of group.poses) {
-        const lateralHalf = (width * Math.abs(poseScale(pose)[0])) / 2;
-        assert.ok(lateralHalf <= bus.width / 2 + 1e-9, '車身飾板凸出車身側面（懸浮擋泥板條仍在）');
-      }
-    }
-    for (const pose of wheels.poses) {
-      const { y } = translationOf(pose);
-      assert.ok(Math.abs(y - bus.wheelRadius) < 1e-9, '輪胎必須貼地');
-    }
-    // 四顆輪胎必須分屬「前後兩軸 × 左右兩側」，不能只剩中間兩顆。
-    const wheelAxisExpected = bus.width / 2 - bus.wheelEmbed + bus.wheelWidth / 2;
-    const sides = new Set<string>();
-    for (const pose of wheels.poses) {
-      const { x, z } = translationOf(pose);
-      const lateral = (x - bus.x) * Math.cos(bus.yaw) + (z - bus.z) * Math.sin(bus.yaw);
-      const longitudinal = -(x - bus.x) * Math.sin(bus.yaw) + (z - bus.z) * Math.cos(bus.yaw);
-      assert.ok(Math.abs(Math.abs(lateral) - wheelAxisExpected) < 1e-9, '輪心沒有貼齊車身側緣');
-      assert.ok(Math.abs(Math.abs(longitudinal) - bus.axleOffset) < 1e-9, '輪胎不在前後兩軸上');
-      sides.add(`${lateral > 0 ? 'R' : 'L'}${longitudinal > 0 ? 'F' : 'B'}`);
-    }
-    assert.equal(sides.size, 4, '四顆輪胎必須前後兩軸左右對稱各一顆');
-    assert.ok(bus.wheelRadius >= bus.bodyHeight * 0.28, '輪胎半徑小於車身高度的 0.28 倍（看起來沒有輪子）');
-    assert.ok(bus.wheelEmbed >= 0.02, '輪胎內側沒有咬進車身側緣');
-    // 輪胎內側咬進車身側緣 `wheelEmbed`（≥0.02），外側只露出半個輪胎厚度。
-    const wheelAxis = bus.width / 2 - bus.wheelEmbed + bus.wheelWidth / 2;
-    const bodyHalfWidth = bus.width / 2;
-    const innerFace = wheelAxis - bus.wheelWidth / 2;
-    const outerFace = wheelAxis + bus.wheelWidth / 2;
-    assert.ok(bodyHalfWidth - innerFace >= 0.02, `輪胎沒有嵌進車身（只咬進 ${(bodyHalfWidth - innerFace).toFixed(3)}m）`);
-    assert.ok(outerFace - bodyHalfWidth <= bus.wheelWidth / 2 + 1e-9, '輪胎外側露出超過半個輪胎厚度');
-    assert.ok(outerFace > bodyHalfWidth, '輪胎完全縮進車身，側面看不到輪子');
-    for (const pose of wheels.poses) {
-      const local = translationOf(pose);
-      // 把世界座標轉回車身本地座標：側向位移（輪距方向）必須正好是 wheelAxis。
-      const dx = local.x - bus.x;
-      const dz = local.z - bus.z;
-      const lateral = dx * Math.cos(bus.yaw) + dz * Math.sin(bus.yaw);
-      assert.ok(Math.abs(Math.abs(lateral) - wheelAxis) < 1e-9, `輪心沒有貼齊車身側緣（${lateral.toFixed(2)}）`);
-    }
-    // 輪胎與車身底盤在 Y 軸上必須實體重疊（不是懸空的黑色圓盤）。
-    const bodyBottom = bus.wheelRadius;
-    assert.ok(bodyBottom < bus.wheelRadius * 2, '輪胎頂端與車身底盤之間有縫隙');
-    assert.ok(Math.abs(bus.x) + outerFace < TATEYAMA_SNOW_CORRIDOR.wallInnerX, '輪胎撞到雪壁');
+    assert.equal(parts.some((group) => group.material.color === '#5A3E28' && group.geometry.startsWith('cylinder')), false, '雪壁上仍有外凸的刻度牌木柱');
   });
 
   it('② 黑部水壩：壩體沿圓弧內彎，壩頂步道與兩座白色展望台小屋都在壩體上', () => {
@@ -234,10 +166,7 @@ describe('立山黑部三景點（施工單任務二）', () => {
     // 壩頂步道貼在壩體頂面，沒有懸空縫隙。
     const crest = parts.find((group) => group.material.color === KUROBE_DAM.crestColor);
     assert.ok(crest, '找不到壩頂步道');
-    for (const pose of crest.poses) {
-      const y = poseMatrix(pose)[13];
-      assert.ok(Math.abs(y - (KUROBE_DAM.height + 0.03)) < 1e-9, '壩頂步道沒有壓在壩體上');
-    }
+    for (const pose of crest.poses) assert.ok(Math.abs(poseMatrix(pose)[13] - (KUROBE_DAM.height + 0.03)) < 1e-9, '壩頂步道沒有壓在壩體上');
     // 兩座白色展望台小屋 + 護欄。
     const huts = parts.find((group) => group.material.color === KUROBE_DAM.hutColor);
     assert.ok(huts && huts.poses.length === 2, '壩頂要有兩座白色展望台小屋');
@@ -259,10 +188,7 @@ describe('立山黑部三景點（施工單任務二）', () => {
     const jetYs = jets!.poses.map((pose) => translationOf(pose).y);
     const jetZs = jets!.poses.map((pose) => translationOf(pose).z);
     assert.ok(Math.abs(jetYs[0] - jetYs[1]) < 1e-9 && Math.abs(jetZs[0] - jetZs[1]) < 1e-9, '兩道水柱高度／落點不一致');
-    for (const pose of jets!.poses) {
-      const rotation = pose.rotation?.[0] ?? 0;
-      assert.ok(rotation < -Math.PI / 2, '水柱必須是斜射而下的白練，不是直立水柱');
-    }
+    for (const pose of jets!.poses) assert.ok((pose.rotation?.[0] ?? 0) < -Math.PI / 2, '水柱必須是斜射而下的白練，不是直立水柱');
     // 水柱底端剛好落在水潭水面上。
     const jetBottom = translationOf(jets!.poses[0]).y - (KUROBE_DAM.jetLength * Math.cos(KUROBE_DAM.jetTilt)) / 2;
     assert.ok(Math.abs(jetBottom - KUROBE_DAM.poolWaterY) < 0.03, `水柱沒有落進水潭（${jetBottom.toFixed(3)}）`);
@@ -309,11 +235,8 @@ describe('立山黑部三景點（施工單任務二）', () => {
 
   it('③ 室堂平：御庫裏池是三層漸層火口湖，Y 軸分層避免 Z-Fighting', () => {
     const parts = mikurigaikeParts();
-    const rings = [
-      MIKURIGAIKE.lakeShallowColor,
-      MIKURIGAIKE.lakeMidColor,
-      MIKURIGAIKE.lakeDeepColor,
-    ].map((color) => parts.find((group) => group.material.color === color));
+    const rings = [MIKURIGAIKE.lakeShallowColor, MIKURIGAIKE.lakeMidColor, MIKURIGAIKE.lakeDeepColor]
+      .map((color) => parts.find((group) => group.material.color === color));
     for (const [index, ring] of rings.entries()) assert.ok(ring, `火口湖缺少第 ${index} 層`);
     const ys = rings.map((ring) => poseMatrix(ring!.poses[0])[13]);
     assert.ok(ys[0] < ys[1] && ys[1] < ys[2], '三層水色必須拉開高度差，否則會閃爍');
@@ -340,7 +263,8 @@ describe('立山黑部三景點（施工單任務二）', () => {
       assert.ok(gap < peaks[index].radius + peaks[index - 1].radius, `第 ${index} 峰與前一峰分離（間隙 ${gap.toFixed(2)}）`);
     }
     const parts = mikurigaikeParts();
-    const rock = parts.filter((group) => ([MIKURIGAIKE.peakRockColor, MIKURIGAIKE.peakRockDarkColor] as readonly string[]).includes(group.material.color));
+    const peakColors = [MIKURIGAIKE.peakRockColor, MIKURIGAIKE.peakRockDarkColor] as readonly string[];
+    const rock = parts.filter((group) => peakColors.includes(group.material.color));
     assert.ok(rock.length >= 2, '山體必須有深灰岩壁分層');
     // 岩峰（奇偶兩色）＋ 鞍部連接段，整片山體由多個峰體組成。
     const rockPoses = rock.reduce((sum, group) => sum + group.poses.length, 0);
@@ -348,10 +272,7 @@ describe('立山黑部三景點（施工單任務二）', () => {
     // 山腳丘陵鋪成一整片連續山體。
     const feet = parts.find((group) => group.material.color === MIKURIGAIKE.peakFootColor);
     assert.ok(feet && feet.poses.length === peaks.length, '缺少把連峰串在一起的山腳丘陵');
-    for (const pose of feet!.poses) {
-      const width = (pose.scale as readonly number[])[0];
-      assert.ok(width > 0.9, '山腳丘陵太窄，連不成山脈');
-    }
+    for (const pose of feet!.poses) assert.ok((pose.scale as readonly number[])[0] > 0.9, '山腳丘陵太窄，連不成山脈');
   });
 
   it('③ 室堂平：雪頂貼合山坡，沒有浮在山體外的白色三角片', () => {
@@ -399,7 +320,8 @@ describe('立山黑部三景點（施工單任務二）', () => {
     assert.ok(platform, '缺少木製觀景平台');
     const ptarmigan = parts.filter((group) => group.material.color === MIKURIGAIKE.ptarmiganBodyColor);
     assert.ok(ptarmigan.reduce((sum, group) => sum + group.poses.length, 0) >= MIKURIGAIKE.ptarmigans.length * 2, '雷鳥數量不足');
-    const pines = parts.filter((group) => ([MIKURIGAIKE.creepingPineColor, MIKURIGAIKE.creepingPineLightColor] as readonly string[]).includes(group.material.color));
+    const pineColors = [MIKURIGAIKE.creepingPineColor, MIKURIGAIKE.creepingPineLightColor] as readonly string[];
+    const pines = parts.filter((group) => pineColors.includes(group.material.color));
     assert.ok(pines.reduce((sum, group) => sum + group.poses.length, 0) >= MIKURIGAIKE.creepingPines.length, '偃松不足');
   });
 
@@ -435,12 +357,11 @@ describe('立山黑部三景點（施工單任務二）', () => {
     assert.ok(platformInner > boulderOuter, '觀景平台內緣壓到湖畔岩石');
     assert.ok(platform.width < walk.plankWidth + 0.4, '觀景平台太寬，跨出木棧道');
     for (const angle of angles) {
-      const chord = Math.abs(Math.atan2(Math.sin(angle - MIKURIGAIKE.platform.angle), Math.cos(angle - MIKURIGAIKE.platform.angle))) * walk.radius;
-      const gap = chord - platform.depth / 2 - walk.plankDepth / 2;
-      assert.ok(gap > 0, `木板與觀景平台重疊（淨距 ${gap.toFixed(3)}）`);
+      const delta = angle - MIKURIGAIKE.platform.angle;
+      const chord = Math.abs(Math.atan2(Math.sin(delta), Math.cos(delta))) * walk.radius;
+      assert.ok(chord - platform.depth / 2 - walk.plankDepth / 2 > 0, '木板與觀景平台重疊');
     }
-    // 走道外緣仍在島台地面內，平台護欄不壓到岩塊。
-    assert.ok(plankOuter + platform.railHeight < 3.4);
+    assert.ok(plankOuter + platform.railHeight < 3.4, '走道或平台護欄超出島台地面');
   });
 
   it('三景點都沒有沉到地面以下或憑空懸空的量體', () => {

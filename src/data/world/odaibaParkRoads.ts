@@ -1,0 +1,146 @@
+/**
+ * 御台場海濱公園＆台場公園沙盒「全區路網與地形輪廓」的尺寸表
+ * （純資料，禁 React／three）。
+ *
+ * 依東京台場（お台場海浜公園〜台場公園）的真實相對方位鋪設：
+ * ① 雙色石磚海濱主幹道（含黃色導盲磚）沿南岸把西端廣場與東端海堤串起來；
+ * ② 東南緣的「ゆりかもめ高架軌道廊道／海濱大道路基」與 AQUA CITY／DECKS 兩座商場的
+ *    地基廣場；
+ * ③ 東北端沙灘盡頭的石砌防波堤陸橋（台場公園砲台半島唯一的陸路）；
+ * ④ 砲台半島後緣與外海側的石砌胸牆（實體碰撞邊界，玩家最遠只能走到砲台區）；
+ * ⑤ 西北側海面的彩虹大橋（レインボーブリッジ）遠景橋體。
+ *
+ * 座標一律是沙盒本地座標（＋X 向東、＋Z 向陸側、−Z 向海）；走面高度由
+ * `odaibaParkTerrain` 提供，本檔只放尺寸與色彩。
+ */
+
+/** 路網各層地坪高度（相對地面 0.30）：水平面一律拉開 ≥0.015，避免 Z-Fighting。 */
+export const ODAIBA_PARK_ROAD_LAYER = {
+  base: 0.02,
+  brick: 0.038,
+  tactile: 0.055,
+  roadbed: 0.03,
+} as const;
+
+/** 雙色石磚海濱主幹道：沿南岸 z＝−8.1 由西端一路鋪到東端（沙灘與船著場斜坡處留空）。 */
+export const ODAIBA_PARK_TRUNK = {
+  z: -8.1,
+  width: 3.4,
+  /** 石磚塊尺寸（交錯砌法）。 */
+  brick: { width: 0.62, depth: 0.42 },
+  /** 黃色導盲磚：貼在靠陸側的帶狀區（中央給推車與輪椅留出淨空）。 */
+  tactile: { offsetZ: 1.12, width: 0.32 },
+  /**
+   * 三段落：西端廣場 → 船著場斜坡西側、船著場斜坡東側 → 沙灘西緣、
+   * 沙灘東緣 → 台場公園海堤。中間兩段缺口分別是「船著場斜坡」與「おだいばビーチ」。
+   */
+  runs: [
+    { fromX: -50, toX: -24.6 },
+    { fromX: -15.4, toX: 8 },
+    { fromX: 44, toX: 60 },
+  ],
+  colors: { brickA: '#7A7D80', brickB: '#9A9D9F', bed: '#D8D4CC', tactile: '#E3B23C' },
+} as const;
+
+/** 南側外環道路（海濱大道）路基：鋪在商場後方，與北側主幹道平行。 */
+export const ODAIBA_PARK_RING_ROAD = {
+  z: 21.2,
+  fromX: -52,
+  toX: 64,
+  width: 1.6,
+  colors: { asphalt: '#4A4F55', edge: '#E3E4E2' },
+} as const;
+
+/** AQUA CITY ODAIBA 與 DECKS Tokyo Beach 的地基廣場（商場後方的石材前庭）。 */
+export const ODAIBA_PARK_MALL_YARDS = [
+  { id: 'aquaCity', x: 14, z: 19, width: 17, depth: 1.8 },
+  { id: 'decks', x: 34, z: 19, width: 15, depth: 1.8 },
+] as const;
+
+/** ゆりかもめ（百合海鷗號）高架軌道廊道：沿東南緣外環道路上方一路延伸。 */
+export const ODAIBA_PARK_MONORAIL = {
+  z: 21.2,
+  fromX: -52,
+  toX: 64,
+  /** 軌道床（高架橋面）高度、寬度與厚度。 */
+  deckY: 4.6,
+  deckWidth: 2.2,
+  deckThickness: 0.46,
+  /** 混凝土橋墩：間距、柱徑、柱頂橫樑寬度。 */
+  pierSpacing: 7,
+  pierRadius: 0.5,
+  pierCapWidth: 3.1,
+  pierCapHeight: 0.34,
+  /** 軌道床上的兩條鋼軌與兩側導牆。 */
+  railGauge: 1.07,
+  railHeight: 0.12,
+  parapetHeight: 0.52,
+  parapetThickness: 0.16,
+  colors: {
+    concrete: '#C9C6BC',
+    concreteDark: '#8E8B84',
+    bed: '#5E6164',
+    rail: '#6F7378',
+    parapet: '#B6B3AB',
+  },
+} as const;
+
+/** 石砌防波堤陸橋：包住既有木棧橋的砌石堤身、兩側胸牆與堤腳拋石。 */
+export const ODAIBA_PARK_BREAKWATER = {
+  /** 堤身比木橋再寬 1.1m（兩側各 0.55m 的砌石肩部）。 */
+  shoulder: 0.55,
+  parapetHeight: 0.64,
+  parapetThickness: 0.36,
+  /** 砌石塊（沿堤身兩側排列）。 */
+  block: { length: 0.92, gap: 0.06 },
+  /** 堤腳拋石：半沉在水裡的粗石，往外再推 0.9m。 */
+  riprap: { offset: 0.95, radius: 0.42, spacing: 1.5 },
+  colors: { stone: '#7A7D80', stoneDark: '#5E6164', stoneLight: '#9A9D9F', riprap: '#6E6B67' },
+} as const;
+
+/**
+ * 台場公園砲台半島的石砌胸牆：沿六角石垣頂面內縮一圈排開，
+ * 石階出入口留一道豁口（玩家只能從陸橋走進砲台區，走不到外海側的崖邊）。
+ */
+export const ODAIBA_PARK_FORT_PARAPET = {
+  /** 胸牆到石垣外緣的內縮距離。 */
+  inset: 0.42,
+  blockLength: 0.9,
+  height: 0.62,
+  thickness: 0.34,
+  /** 豁口半角（弧度）：對齊石階軸線，寬度足以讓玩家走進砲台區。 */
+  gateHalfAngle: 0.2,
+  /** 碰撞圓：沿胸牆每 0.42m 一顆、半徑 0.26m（彼此重疊，玩家絕對鑽不過去）。 */
+  colliderRadius: 0.26,
+  colliderSpacing: 0.42,
+  colors: { stone: '#7A7D80', stoneDark: '#5E6164', cap: '#9A9D9F' },
+} as const;
+
+/** 西北側海面的彩虹大橋（レインボーブリッジ）遠景橋體。 */
+export const ODAIBA_PARK_RAINBOW = {
+  from: [-78, -34] as const,
+  to: [-10, -44] as const,
+  /** 橋面（含引道）高度、寬度與厚度。 */
+  deckY: 7.4,
+  deckWidth: 3.6,
+  deckThickness: 0.7,
+  /** 兩座橋塔：高度、柱徑、在橋面上的位置比例與塔頂橫樑。 */
+  towerHeight: 15.5,
+  towerRadius: 0.45,
+  towerRatios: [0.28, 0.72] as const,
+  towerBeamWidth: 4.6,
+  towerBeamHeight: 0.5,
+  /** 主纜垂度（塔頂到跨中央最低點的高差）與吊索間距。 */
+  sag: 3.4,
+  hangerSpacing: 1.6,
+  /** 主纜分段數（拋物線近似）。 */
+  cableSegments: 22,
+  colors: {
+    deck: '#B9C2C9',
+    deckDark: '#8D979E',
+    tower: '#E3E8EC',
+    towerShadow: '#B4BCC2',
+    cable: '#D8DEE4',
+    pier: '#8E9AA2',
+  },
+} as const;

@@ -140,12 +140,18 @@ export function odaibaParkLibertyPlinth(): PartGroup[] {
     one(geo.box(plinth.lowerSize, plinth.lowerHeight, plinth.lowerSize), C.granite, [x, DECK_Y + plinth.lowerHeight / 2, z], { roughness: 0.97, flatShading: true }, {}, { castShadow: true, receiveShadow: true }),
     one(geo.box(plinth.upperSize, plinth.upperHeight, plinth.upperSize), C.graniteLight, [x, DECK_Y + plinth.lowerHeight + plinth.upperHeight / 2, z], { roughness: 0.95, flatShading: true }, {}, { castShadow: true }),
     one(geo.box(plinth.upperSize * 0.86, 0.08, plinth.upperSize * 0.86), C.granite, [x, DECK_Y + plinth.lowerHeight + plinth.upperHeight + 0.04, z], { roughness: 0.95 }),
-    // 基座四周的石欄杆：遠眺海灣的展望台不會只有一座孤零零的石座。
-    many(geo.box(0.12, 0.5, 0.12), C.granite, [-1, 1].flatMap((sx) => [-1, 1].map((sz) => [
-      x + sx * (plinth.lowerSize / 2 + 0.6),
+    // 面向海灣（−Z）那一側的石欄杆：遠眺海灣的展望台不會只有一座孤零零的石座，
+    // 後方（＋Z 側）留空給環繞木棧橋通過。
+    many(geo.box(0.12, 0.5, 0.12), C.granite, [-1, 1].map((sx) => [
+      x + sx * (plinth.lowerSize / 2 + 0.4),
       DECK_Y + 0.25,
-      z + sz * (plinth.lowerSize / 2 + 0.6),
-    ] as PartVec3)), { roughness: 0.96, flatShading: true }, {}, { castShadow: true }),
+      z - plinth.lowerSize / 2 - 0.4,
+    ] as PartVec3), { roughness: 0.96, flatShading: true }, {}, { castShadow: true }),
+    one(geo.box(plinth.lowerSize + 0.92, 0.08, 0.09), C.graniteLight, [
+      x,
+      DECK_Y + 0.46,
+      z - plinth.lowerSize / 2 - 0.4,
+    ], { roughness: 0.95 }, {}, { castShadow: true }),
   ];
 }
 
@@ -165,15 +171,6 @@ function reefParts(): PartGroup[] {
     );
   }
   return parts;
-}
-
-/** 海濱大道石材鋪面（貼在地面上 0.005，不與草地共面閃爍）。 */
-function promenadeParts(): PartGroup[] {
-  const z = -10 + 1.9;
-  return [
-    one(geo.box(62, 0.02, 3.4), C.stoneLight, [-23, GROUND_Y + 0.005, z], { roughness: 0.97 }, {}, { receiveShadow: true }),
-    one(geo.box(22, 0.02, 3.4), C.stoneLight, [55, GROUND_Y + 0.005, z], { roughness: 0.97 }, {}, { receiveShadow: true }),
-  ];
 }
 
 /** 分區①的全部靜態造景片段。 */
@@ -206,7 +203,6 @@ export function odaibaParkWestParts(): PartGroup[] {
     ...sign.parts,
     ...odaibaParkLibertyPlinth(),
     ...reefParts(),
-    ...promenadeParts(),
   ];
 }
 

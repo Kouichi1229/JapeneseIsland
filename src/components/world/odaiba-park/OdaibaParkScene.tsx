@@ -29,6 +29,7 @@ import { odaibaParkBeachParts } from '@/features/world/engine/odaibaParkBeachPar
 import { odaibaParkFortParts } from '@/features/world/engine/odaibaParkFortParts';
 import { odaibaParkHarbourParts } from '@/features/world/engine/odaibaParkHarbourParts';
 import { odaibaParkLibertyBaseY, odaibaParkWestParts } from '@/features/world/engine/odaibaParkWestParts';
+import { odaibaParkRoadParts } from '@/features/world/engine/odaibaParkRoadParts';
 import { odaibaParkSouthParts } from '@/features/world/engine/odaibaParkSouthParts';
 import {
   getOdaibaParkTerrainHeight,
@@ -159,6 +160,7 @@ export default function OdaibaParkScene({
   const beachParts = useMemo(odaibaParkBeachParts, []);
   const fortParts = useMemo(odaibaParkFortParts, []);
   const southParts = useMemo(odaibaParkSouthParts, []);
+  const roadParts = useMemo(odaibaParkRoadParts, []);
 
   const walkTo = useCallback((x: number, z: number) => {
     const [nextX, nextZ] = resolveOdaibaParkPosition(x, z);
@@ -334,6 +336,7 @@ export default function OdaibaParkScene({
     <DistrictInstancedBatch groups={harbourParts} />
     <DistrictInstancedBatch groups={beachParts} />
     <DistrictInstancedBatch groups={southParts} />
+    <DistrictInstancedBatch groups={roadParts} />
     <DistrictInstancedBatch groups={fortParts} />
     <group position={[ODAIBA_PARK_LIBERTY.x, odaibaParkLibertyBaseY(), ODAIBA_PARK_LIBERTY.z]}>
       <group scale={ODAIBA_PARK_LIBERTY.scale / 1.06}>
