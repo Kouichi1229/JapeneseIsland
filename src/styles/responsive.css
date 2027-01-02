@@ -3727,3 +3727,18 @@
   .geo-map-quiz-svg{height:31vh;min-height:31vh;max-height:33vh}
   .geo-map-quiz-zoom{top:8px;right:8px;bottom:auto}
 }
+
+/* 平板裝扮：比照手機橫式左右分欄，選項不用只在下方小區域滑動 */
+@media (min-width:768px) and (max-width:1180px){
+  .customizer-backdrop{padding:10px}
+  .customizer-modal.customizer-shell{position:relative;width:100%;max-width:none;height:94dvh;max-height:94dvh;padding:12px 14px;overflow:hidden}
+  .customizer-shell .customizer-landscape-grid{display:flex;flex-direction:row;flex:1;min-height:0;gap:14px;overflow:hidden}
+  .customizer-shell .customizer-stage-column{display:flex;flex:0 0 38%;flex-direction:column;min-width:0;min-height:0;gap:4px}
+  .customizer-shell .customizer-stage-wrap{display:flex;flex:1;min-height:0}
+  .customizer-shell .customizer-stage-column .character-stage{flex:1;height:auto;min-height:0;margin:0}
+  .customizer-shell .customizer-panel-column{display:flex;flex:1 1 62%;flex-direction:column;min-width:0;min-height:0;gap:4px}
+  .customizer-shell .customizer-panel-column .customizer-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+  .customizer-shell .customizer-meta,.customizer-shell .customizer-tabs,.customizer-shell .customizer-category-tabs{flex:none}
+  .customizer-shell .customizer-option-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:visible;padding-bottom:0}
+  .customizer-shell .customizer-option-row>.cosmetic-card{width:100%;min-width:0}
+}
