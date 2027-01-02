@@ -83,15 +83,6 @@ export const ODAIBA_PARK_LIBERTY = {
   plinth: { lowerSize: 3, lowerHeight: 0.32, upperSize: 2.2, upperHeight: 0.28 },
 } as const;
 
-/** 分區①：雙人木長椅（與石座、高架長廊、矮牆保持 ≥0.5m 淨距）與和風路燈。 */
-export const ODAIBA_PARK_BENCH = {
-  x: -35.4,
-  z: -5,
-  width: 1.9,
-  depth: 0.64,
-  yaw: Math.PI,
-} as const;
-
 /**
  * 和風路燈：只放在下層海濱大道（z＝−5 一整排）。
  * 親水木棧道上的照明統一由 `ODAIBA_PARK_WEST_GREEN.waterfrontLamps` 的復古黑路燈負責，
@@ -157,22 +148,26 @@ export const ODAIBA_PARK_PIER = {
 /**
  * 分區②：停靠碼頭旁的東京灣水上巴士「HOTALUNA（ホタルナ）」。
  *
- * `x`／`z` 是泊位的中心：整艘船必須 100% 浮在深水區，不得再壓到金色沙灘
- * （舊版船頭與水花直接擱淺在沙面上）。`z` −27 讓船首離岸線還有 4m 以上的深水。
- * `hotaluna` 是流線型船體的相對比例：銀灰金屬船殼、深黑吃水線、嵌入式天藍玻璃
- * 穹頂天窗與船尾頂層開放式甲板平台，全部由 `odaibaParkWaterBusParts` 依這組數字生成。
+ * `x`／`z` 是泊位的中心：整艘船必須 100% 浮在深水區，不得壓到金色沙灘。
+ * 尺寸放大 1.4 倍之後（東京灣大型觀光船比例），船身往東（深水側）與南（外海側）
+ * 各微調 0.7m／0.8m：船殼離碼頭東側護欄還有 1.8m，船尾離沙灘水際線也還有 2.8m。
+ * `hotaluna` 是流線型船體的相對比例：銀灰金屬船殼、深黑吃水線與嵌入式天藍玻璃
+ * 穹頂天窗，全部由 `odaibaParkWaterBusParts` 依這組數字（再乘 `scale`）生成。
  */
 export const ODAIBA_PARK_SEA_BUS = {
-  x: -12.6,
-  z: -27,
+  x: -11.9,
+  z: -27.8,
   length: 11.5,
   width: 3.4,
   hullHeight: 1.15,
   cabinHeight: 1.35,
   hotaluna: {
+    /** 長、寬、高等比例放大倍率（`odaibaParkWaterBusParts` 唯一讀取來源）。 */
+    scale: 1.4,
     /** 銀灰船殼的半寬、半高（半長＝`length / 2`）。 */
     hullBeam: 1.6,
-    hullHalfHeight: 0.95,
+    /** 船殼半高：壓低到甲板折線附近，玻璃穹頂客艙才會明顯拱出船頂。 */
+    hullHalfHeight: 0.78,
     /** 深黑吃水線船底的半高（比船殼寬 3cm，只在水線附近露出黑色腰帶）。 */
     hullDraft: 0.72,
     /** 甲板緣（一體成型船殼的折線）相對水線的高度與船艛半寬。 */
@@ -183,8 +178,6 @@ export const ODAIBA_PARK_SEA_BUS = {
     domeHalfHeight: 0.46,
     domeLength: 5.2,
     domeSink: 0.18,
-    /** 船尾頂層開放式甲板平台：長度、抬升高度、半寬與護欄高度。 */
-    sternDeck: { length: 2.7, beam: 1.34, lift: 0.16, railHeight: 0.42 },
   },
 } as const;
 
@@ -224,11 +217,17 @@ export const ODAIBA_PARK_OFFICE = {
   trim: { frame: 0.09, sill: 0.12, awningDepth: 0.7, eaveFascia: 0.14 },
 } as const;
 
-/** 分區②：船著場入口的雙柱導覽木牌（文字面正對海濱大道 −Z 方向）。 */
+/**
+ * 分區②：船著場入口的雙柱導覽木牌（文字面正對海濱大道 −Z 方向）。
+ *
+ * 舊版立在白色弧形候船長廊走道正中央（x＝−20），牌面橫在通行軸線上，
+ * 玩家一走進雨棚就被擋住視線。現在整座牌退到雨棚入口東側（x＝−17.2），
+ * 走道中央 2.5m 的動線淨空區完全暢通（`odaibaParkCorridor` 守門）。
+ */
 export const ODAIBA_PARK_PIER_SIGN = {
-  x: -20,
-  z: -6.2,
-  yaw: Math.PI,
+  x: -17.2,
+  z: -5.4,
+  yaw: Math.PI + 0.1,
   postSpan: 1.7,
   postHeight: 1.35,
   postSize: 0.1,

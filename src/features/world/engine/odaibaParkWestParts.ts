@@ -6,7 +6,6 @@
  * 女神像基座直接坐在露台上，`odaibaParkLibertyBaseY()` 與場景共用同一份高度。
  */
 import {
-  ODAIBA_PARK_BENCH,
   ODAIBA_PARK_COLORS as C,
   ODAIBA_PARK_DECK,
   ODAIBA_PARK_LAMPS,
@@ -17,7 +16,7 @@ import {
 } from '../../../data/world/odaibaParkLayout';
 import { ODAIBA_PARK_TERRACE as TERRACE } from '../../../data/world/odaibaParkWestLayout';
 import { geo, part, type PartGroup, type PartVec3 } from './districtParts';
-import { doublePostSign, one, railRun, signFaceOffsets } from './odaibaParkKit';
+import { doublePostSign, doublePostSignFaces, one, railRun } from './odaibaParkKit';
 import { odaibaParkSkywalkParts } from './odaibaParkSkywalkParts';
 import { odaibaParkWestGreenParts } from './odaibaParkWestGreenParts';
 import { getOdaibaParkTerrainHeight } from './odaibaParkTerrain';
@@ -82,25 +81,6 @@ function lampParts(): PartGroup[] {
   return parts;
 }
 
-/** 下層單人木長椅：座面、靠背、扶手與四隻腳，全部落在大道路面。 */
-function benchParts(): PartGroup[] {
-  const bench = ODAIBA_PARK_BENCH;
-  const y = GROUND_Y;
-  const half = bench.width / 2;
-  const backX = bench.x + Math.sin(bench.yaw) * (bench.depth / 2 - 0.06);
-  const backZ = bench.z + Math.cos(bench.yaw) * (bench.depth / 2 - 0.06);
-  return [
-    one(geo.box(bench.width, 0.08, bench.depth - 0.06), C.woodLight, [bench.x, y + 0.4, bench.z], { roughness: 0.92 }, { rotation: [0, bench.yaw, 0] }, { castShadow: true }),
-    one(geo.box(bench.width, 0.44, 0.07), C.woodLight, [backX, y + 0.62, backZ], { roughness: 0.92 }, { rotation: [0, bench.yaw, 0] }, { castShadow: true }),
-    part(geo.box(0.08, 0.4, 0.08), { color: C.woodDark, roughness: 0.95 }, [-1, 1].flatMap((sx) => [-1, 1].map((sz) => ({
-      position: [bench.x + sx * (half - 0.1), y + 0.2, bench.z + sz * 0.16] as PartVec3,
-    })))),
-    part(geo.box(0.06, 0.07, bench.depth - 0.1), { color: C.woodDark, roughness: 0.92 }, [-1, 1].map((sx) => ({
-      position: [bench.x + sx * (half - 0.06), y + 0.56, bench.z] as PartVec3,
-    }))),
-  ];
-}
-
 /** 自由女神像的雙層花崗岩基座（穩固坐在 Y=2.2 的觀景大露台上）。 */
 export function odaibaParkLibertyPlinth(): PartGroup[] {
   const { plinth } = ODAIBA_PARK_LIBERTY;
@@ -160,26 +140,19 @@ export function odaibaParkWestParts(): PartGroup[] {
     // 下層綠帶：花崗岩矮牆、橘棕色木長椅、親水欄杆與復古路燈。
     ...odaibaParkWestGreenParts(),
     ...lampParts(),
-    ...benchParts(),
     ...sign.parts,
     ...odaibaParkLibertyPlinth(),
     ...reefParts(),
   ];
 }
 
-/** 導覽木牌的牌面姿態（文字貼圖由元件疊上，已再外推 ≥0.02）。 */
+/**
+ * 導覽木牌正反兩面的牌面姿態（文字貼圖由元件疊上，各外推 ≥0.02）。
+ *
+ * 背面同樣貼一份日英雙語文字：玩家從斜坡綠地那一側走過來也讀得到，
+ * 不會只看到一片空白的咖啡色背板。
+ */
 export function odaibaParkSignPose() {
-  const { x, z, yaw, postHeight, boardHeight, boardThickness } = ODAIBA_PARK_SIGN;
-  const baseY = getOdaibaParkTerrainHeight(x, z);
-  const face = signFaceOffsets(boardThickness);
-  return {
-    position: [
-      x + Math.sin(yaw) * face.textFace,
-      baseY + postHeight + boardHeight / 2,
-      z + Math.cos(yaw) * face.textFace,
-    ] as PartVec3,
-    rotation: [0, yaw, 0] as PartVec3,
-    width: ODAIBA_PARK_SIGN.boardWidth * 0.84,
-    height: ODAIBA_PARK_SIGN.boardHeight * 0.76,
-  };
+  const sign = ODAIBA_PARK_SIGN;
+  return doublePostSignFaces(sign, getOdaibaParkTerrainHeight(sign.x, sign.z));
 }

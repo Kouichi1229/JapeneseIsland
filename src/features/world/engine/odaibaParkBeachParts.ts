@@ -14,7 +14,7 @@ import {
   ODAIBA_PARK_SURFACE,
 } from '../../../data/world/odaibaParkLayout';
 import { geo, part, type PartGroup, type PartVec3 } from './districtParts';
-import { doublePostSign, gableRoof, many, one, signFaceOffsets } from './odaibaParkKit';
+import { doublePostSign, doublePostSignFaces, gableRoof, many, one } from './odaibaParkKit';
 import { getOdaibaParkTerrainHeight, odaibaParkBeachSegments, odaibaParkShoreZ } from './odaibaParkTerrain';
 import { odaibaParkBeachFurnitureParts } from './odaibaParkBeachFurniture';
 import { odaibaParkBoardShedParts } from './odaibaParkBoardShedParts';
@@ -257,16 +257,5 @@ export function odaibaParkBeachParts(): PartGroup[] {
 /** 沙灘「遊泳・釣り禁止」木牌的牌面姿態。 */
 export function odaibaParkBeachSignPose() {
   const sign = ODAIBA_PARK_BEACH_SIGN;
-  const baseY = getOdaibaParkTerrainHeight(sign.x, sign.z);
-  const face = signFaceOffsets(sign.boardThickness);
-  return {
-    position: [
-      sign.x + Math.sin(sign.yaw) * face.textFace,
-      baseY + sign.postHeight + sign.boardHeight / 2,
-      sign.z + Math.cos(sign.yaw) * face.textFace,
-    ] as PartVec3,
-    rotation: [0, sign.yaw, 0] as PartVec3,
-    width: sign.boardWidth * 0.84,
-    height: sign.boardHeight * 0.76,
-  };
+  return doublePostSignFaces(sign, getOdaibaParkTerrainHeight(sign.x, sign.z));
 }

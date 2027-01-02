@@ -30,8 +30,6 @@ import {
   mallYards,
   monorailDeckSegments,
   monorailPiers,
-  rainbowBridge,
-  skylineBlocks,
   trunkBeds,
   trunkBricks,
   trunkTactileStrips,
@@ -194,99 +192,8 @@ function fortParapetParts(): PartGroup[] {
   ];
 }
 
-/** ⑥ 彩虹大橋遠景：橋面、橋塔、主纜、吊索與橋墩（整座橫跨西北側海面）。 */
-function rainbowParts(): PartGroup[] {
-  const bridge = rainbowBridge();
-  const segments = 18;
-  const decks: PartPose[] = [];
-  for (let index = 0; index < segments; index += 1) {
-    const t = (index + 0.5) / segments;
-    decks.push({
-      position: [bridge.from[0] + (bridge.to[0] - bridge.from[0]) * t, RAINBOW.deckY, bridge.from[1] + (bridge.to[1] - bridge.from[1]) * t] as PartVec3,
-      rotation: [0, bridge.yaw, 0] as PartVec3,
-      scale: [RAINBOW.deckWidth, RAINBOW.deckThickness, bridge.length / segments + 0.05] as PartVec3,
-    });
-  }
-  const towers = bridge.towers.flatMap((tower) => [-1, 1].map((side) => ({
-    position: [
-      tower.x - Math.sin(bridge.yaw) * side * (RAINBOW.towerBeamWidth / 2 - RAINBOW.towerRadius),
-      RAINBOW.deckY + RAINBOW.towerHeight / 2,
-      tower.z - Math.cos(bridge.yaw) * side * (RAINBOW.towerBeamWidth / 2 - RAINBOW.towerRadius),
-    ] as PartVec3,
-    scale: [RAINBOW.towerRadius, RAINBOW.towerHeight, RAINBOW.towerRadius] as PartVec3,
-  })));
-  const beams = bridge.towers.map((tower) => ({
-    position: [tower.x, tower.topY - 0.6, tower.z] as PartVec3,
-    rotation: [0, bridge.yaw, 0] as PartVec3,
-    scale: [RAINBOW.towerBeamWidth + 0.6, RAINBOW.towerBeamHeight, 0.7] as PartVec3,
-  }));
-  const cables = bridge.cables.slice(1).map((point, index) => {
-    const previous = bridge.cables[index];
-    return betweenBox(
-      { x: previous.x, y: previous.y, z: previous.z },
-      { x: point.x, y: point.y, z: point.z },
-      0.22,
-      0.22,
-    );
-  });
-  const hangers = bridge.hangers.map((hanger) => betweenBox(
-    { x: hanger.x, y: hanger.topY, z: hanger.z },
-    { x: hanger.x, y: hanger.bottomY, z: hanger.z },
-    0.08,
-    0.08,
-  ));
-  const piers = [
-    ...bridge.towers.map((tower) => ({
-      position: [tower.x, RAINBOW.deckY / 2, tower.z] as PartVec3,
-      scale: [RAINBOW.towerBeamWidth * 0.5, RAINBOW.deckY, RAINBOW.deckWidth * 0.8] as PartVec3,
-    })),
-    ...bridge.piers.map((pier) => ({
-      position: [pier.x, (pier.baseY + pier.topY) / 2, pier.z] as PartVec3,
-      scale: [RAINBOW.pierRadius, pier.topY - pier.baseY, RAINBOW.pierRadius] as PartVec3,
-    })),
-  ];
-  return [
-    part(UNIT_BOX, mat(RAINBOW.colors.deck, { roughness: 0.92, flatShading: true }), decks, { castShadow: true }),
-    part(UNIT_BOX, mat(RAINBOW.colors.deckDark, { roughness: 0.94 }), decks.map((pose) => ({
-      ...pose,
-      position: [(pose.position as PartVec3)[0], RAINBOW.deckY - RAINBOW.deckThickness, (pose.position as PartVec3)[2]] as PartVec3,
-      scale: [RAINBOW.deckWidth - 0.5, 0.16, (pose.scale as PartVec3)[2]] as PartVec3,
-    }))),
-    part(UNIT_CYLINDER, mat(RAINBOW.colors.tower, { roughness: 0.7, metalness: 0.25, flatShading: true }), towers, { castShadow: true }),
-    part(UNIT_BOX, mat(RAINBOW.colors.towerShadow, { roughness: 0.75 }), beams),
-    part(UNIT_BOX, mat(RAINBOW.colors.cable, { roughness: 0.5, metalness: 0.4 }), cables),
-    part(UNIT_BOX, mat(RAINBOW.colors.cable, { roughness: 0.5, metalness: 0.4 }), hangers),
-    part(UNIT_BOX, mat(RAINBOW.colors.pier, { roughness: 0.95, flatShading: true }), piers),
-    // 塔頂航空障礙燈：夜景一眼就認得出是彩虹大橋。
-    part(UNIT_BOX, mat('#E2554F', { emissive: '#E2554F', emissiveIntensity: 0.8, toneMapped: false }),
-      bridge.towers.map((tower) => ({
-        position: [tower.x, tower.topY + 0.2, tower.z] as PartVec3,
-        scale: [0.5, 0.28, 0.5] as PartVec3,
-      }))),
-  ];
-}
-
-/** 遠岸城市高樓剪影：低飽和量體與少量窗光，坐在海霧與彩虹大橋之間。 */
-function skylineParts(): PartGroup[] {
-  const blocks = skylineBlocks();
-  return [
-    part(UNIT_BOX, mat(SKYLINE.colors.far, { roughness: 0.98, flatShading: true }), blocks.map((block) => ({
-      position: [block.x, (block.baseY + block.topY) / 2, SKYLINE.z] as PartVec3,
-      scale: [block.width, block.height, block.depth] as PartVec3,
-    })), { receiveShadow: false }),
-    // 量體正面的一條窗光帶：每三棟亮一棟，夜景天際線有節奏。
-    part(UNIT_BOX, mat(SKYLINE.colors.near, { roughness: 0.9 }), blocks.map((block) => ({
-      position: [block.x, block.topY - block.height * 0.2, SKYLINE.z - block.depth / 2 - 0.02] as PartVec3,
-      scale: [block.width * 0.62, block.height * 0.36, 0.06] as PartVec3,
-    }))),
-    part(UNIT_BOX, mat(SKYLINE.colors.window, { emissive: SKYLINE.colors.window, emissiveIntensity: 0.45, toneMapped: false }), blocks.filter((block) => block.lit).map((block) => ({
-      position: [block.x, block.topY - block.height * 0.2, SKYLINE.z - block.depth / 2 - 0.06] as PartVec3,
-      scale: [block.width * 0.4, block.height * 0.12, 0.04] as PartVec3,
-    }))),
-  ];
-}
-
-/** 全區路網與地形輪廓的靜態造景片段（主幹道、外環道路、軌道廊道、防波堤、胸牆、彩虹大橋、城市剪影）。 */
+/** 全區路網與地形輪廓的靜態造景片段（主幹道、外環道路、軌道廊道、防波堤與胸牆）。
+ *  遠景的彩虹大橋、天際線立面與鳥島已搬到 `odaibaParkBayParts`（單檔 ≤400 行）。 */
 export function odaibaParkRoadParts(): PartGroup[] {
   return [
     ...trunkParts(),
@@ -294,8 +201,6 @@ export function odaibaParkRoadParts(): PartGroup[] {
     ...monorailParts(),
     ...breakwaterGeomParts(),
     ...fortParapetParts(),
-    ...rainbowParts(),
-    ...skylineParts(),
   ];
 }
 

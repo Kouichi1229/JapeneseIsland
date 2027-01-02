@@ -11,7 +11,7 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { ODAIBA_PARK_SIGNS } from '@/data/world/odaibaParkLayout';
-import { SIGN_FACE_GAP } from '@/features/world/engine/odaibaParkKit';
+import { SIGN_FACE_GAP, type DoubleSidedFacePose } from '@/features/world/engine/odaibaParkKit';
 import {
   FACADE_SIGN_LINE_SIZES,
   odaibaParkFacadeSignPose,
@@ -101,6 +101,45 @@ export function ParkBoard({
 const JA_INK = '#FFF3DC';
 const SUB_INK = '#FFE3B0';
 
+/**
+ * 雙柱木牌的正反兩面文字：同一個 `lines` 貼兩片（正面＋背面）。
+ *
+ * `pose` 來自 `features/world/engine/odaibaPark*` 的 `*SignPose()`，兩面都已
+ * 相對木板底板外推 ≥0.02m，玩家從步道任何一側走近都讀得到日英雙語文字。
+ */
+function DoubleSidedParkBoard({
+  pose,
+  lines,
+  background,
+  border,
+}: {
+  pose: DoubleSidedFacePose;
+  lines: BoardLine[];
+  background?: string;
+  border?: string;
+}) {
+  return <>
+    <ParkBoard
+      position={pose.position as unknown as [number, number, number]}
+      rotation={pose.rotation as unknown as [number, number, number]}
+      width={pose.width}
+      height={pose.height}
+      background={background}
+      border={border}
+      lines={lines}
+    />
+    <ParkBoard
+      position={pose.back.position as unknown as [number, number, number]}
+      rotation={pose.back.rotation as unknown as [number, number, number]}
+      width={pose.back.width}
+      height={pose.back.height}
+      background={background}
+      border={border}
+      lines={lines}
+    />
+  </>;
+}
+
 /** 分區①入口導覽木牌「お台場海浜公園」。 */
 export function OdaibaParkWestSign() {
   const pose = useMemo(() => odaibaParkSignPose(), []);
@@ -109,7 +148,7 @@ export function OdaibaParkWestSign() {
     { text: label.ja, size: 0.32, color: JA_INK, y: 0.35 },
     { text: label.en, size: 0.17, color: SUB_INK, font: SANS_STACK, weight: 600, y: 0.68 },
   ], [label]);
-  return <ParkBoard position={pose.position} rotation={pose.rotation} width={pose.width} height={pose.height} lines={lines} />;
+  return <DoubleSidedParkBoard pose={pose} lines={lines} />;
 }
 
 /** 分區②船著場入口的雙柱導覽木牌。 */
@@ -120,7 +159,7 @@ export function OdaibaParkPierSign() {
     { text: label.ja, size: 0.3, color: JA_INK, y: 0.35 },
     { text: label.en, size: 0.15, color: SUB_INK, font: SANS_STACK, weight: 600, y: 0.69 },
   ], [label]);
-  return <ParkBoard position={pose.position} rotation={pose.rotation} width={pose.width} height={pose.height} lines={lines} />;
+  return <DoubleSidedParkBoard pose={pose} lines={lines} />;
 }
 
 /** 分區③沙灘上的「遊泳・釣り禁止」木牌。 */
@@ -131,15 +170,7 @@ export function OdaibaParkBeachSign() {
     { text: label.ja, size: 0.3, color: JA_INK, y: 0.36 },
     { text: label.en, size: 0.14, color: SUB_INK, font: SANS_STACK, weight: 600, y: 0.7 },
   ], [label]);
-  return <ParkBoard
-    position={pose.position}
-    rotation={pose.rotation}
-    width={pose.width}
-    height={pose.height}
-    background="#7A3226"
-    border="#F3E7D2"
-    lines={lines}
-  />;
+  return <DoubleSidedParkBoard pose={pose} lines={lines} background="#7A3226" border="#F3E7D2" />;
 }
 
 /**
@@ -299,7 +330,7 @@ export function OdaibaParkFortSign() {
     { text: label.ja, size: 0.24, color: JA_INK, y: 0.34 },
     { text: label.en, size: 0.13, color: SUB_INK, font: SANS_STACK, weight: 600, y: 0.68 },
   ], [label]);
-  return <ParkBoard position={pose.position} rotation={pose.rotation} width={pose.width} height={pose.height} lines={lines} />;
+  return <DoubleSidedParkBoard pose={pose} lines={lines} />;
 }
 
 /**
