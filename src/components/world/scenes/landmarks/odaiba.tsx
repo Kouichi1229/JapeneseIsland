@@ -194,8 +194,8 @@ export function OdaibaSeasidePark({ night }: { night: boolean }) {
     {/* 自由女神像旁的海濱步道入口：雙柱拱門、指示牌與發光互動光圈 */}
     <OdaibaSeasideParkPortal baseY={deck.y} night={night} />
     {/* 台階下方的海濱步道鋪面：把拱門光圈接到入口廣場（貼地，不浮空） */}
-    <mesh position={[PARK.x, ISLAND_SURFACE_Y + 0.006, deck.stairStartZ + 0.55]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-      <planeGeometry args={[1.6, 1.0]} />
+    <mesh position={[PARK.x, ISLAND_SURFACE_Y + 0.006, deck.stairStartZ + 0.4]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <planeGeometry args={[1.6, 0.8]} />
       <meshStandardMaterial color="#d3a267" roughness={0.94} flatShading />
     </mesh>
   </group>;
