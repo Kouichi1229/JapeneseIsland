@@ -11,33 +11,27 @@
 import {
   ODAIBA_PARK_BEACH_SIGN,
   ODAIBA_PARK_FORT_SIGN,
-  ODAIBA_PARK_GUIDE_SIGN,
   ODAIBA_PARK_LAMPS,
   ODAIBA_PARK_PIER_SIGN,
   ODAIBA_PARK_REEF,
   ODAIBA_PARK_SIGN,
 } from '../../../data/world/odaibaParkLayout';
 import { ODAIBA_PARK_SHRUBS } from '../../../data/world/odaibaParkForest';
+import { odaibaParkFortTrees } from './odaibaParkFortPlan';
+import { odaibaParkRelicSignSpecs } from './odaibaParkFortSigns';
+import { insideSignView, signFacing, type ParkSignSpec } from './odaibaParkSignFacing';
 import { odaibaParkTreePlan } from './odaibaParkForest';
 
-/** 視野淨空的扇形半徑與半角（招牌正前方 2.5m、左右各 40°）。 */
-export const SIGN_VIEW = { radius: 2.5, halfAngle: (40 * Math.PI) / 180 } as const;
-
-export type ParkSignSpec = {
-  id: string;
-  x: number;
-  z: number;
-  yaw: number;
-};
+export { SIGN_VIEW, insideSignView, signFacing, type ParkSignSpec } from './odaibaParkSignFacing';
 
 /** 全場需要淨空視野的 3D 導覽木牌（電子看板是雙面螢幕，不列入）。 */
 export function odaibaParkSignSpecs(): ParkSignSpec[] {
   return [
     { id: 'park', x: ODAIBA_PARK_SIGN.x, z: ODAIBA_PARK_SIGN.z, yaw: ODAIBA_PARK_SIGN.yaw },
     { id: 'pier', x: ODAIBA_PARK_PIER_SIGN.x, z: ODAIBA_PARK_PIER_SIGN.z, yaw: ODAIBA_PARK_PIER_SIGN.yaw },
-    { id: 'guide', x: ODAIBA_PARK_GUIDE_SIGN.x, z: ODAIBA_PARK_GUIDE_SIGN.z, yaw: ODAIBA_PARK_GUIDE_SIGN.yaw },
     { id: 'beach', x: ODAIBA_PARK_BEACH_SIGN.x, z: ODAIBA_PARK_BEACH_SIGN.z, yaw: ODAIBA_PARK_BEACH_SIGN.yaw },
     { id: 'fort', x: ODAIBA_PARK_FORT_SIGN.x, z: ODAIBA_PARK_FORT_SIGN.z, yaw: ODAIBA_PARK_FORT_SIGN.yaw },
+    ...odaibaParkRelicSignSpecs().map((sign) => ({ id: `relic-${sign.id}`, x: sign.x, z: sign.z, yaw: sign.yaw })),
   ];
 }
 
@@ -45,26 +39,14 @@ export function odaibaParkSignSpecs(): ParkSignSpec[] {
 const EXPECTED_FACING: Record<string, readonly [number, number]> = {
   park: [0, -1],
   pier: [0, -1],
-  guide: [0, -1],
   beach: [0, 1],
   fort: [-1, 0],
 };
 
-/** 牌面法線：`(sin yaw, cos yaw)`。 */
-export function signFacing(yaw: number): readonly [number, number] {
-  return [Math.sin(yaw), Math.cos(yaw)] as const;
-}
-
-/** 這個座標是否落在招牌正前方的扇形視野內。 */
-export function insideSignView(spec: ParkSignSpec, x: number, z: number): boolean {
-  const dx = x - spec.x;
-  const dz = z - spec.z;
-  const distance = Math.hypot(dx, dz);
-  if (distance < 1e-6 || distance > SIGN_VIEW.radius) return false;
-  const facing = signFacing(spec.yaw);
-  const dot = (dx * facing[0] + dz * facing[1]) / distance;
-  return dot >= Math.cos(SIGN_VIEW.halfAngle);
-}
+/** 史跡解說牌的預期朝向：法線就是遺跡的徑向朝外（正對碎石環形步道）。 */
+const RELIC_FACING: Record<string, readonly [number, number]> = Object.fromEntries(
+  odaibaParkRelicSignSpecs().map((sign) => [`relic-${sign.id}`, sign.facing]),
+);
 
 export type SignViewBlocker = { sign: string; kind: string; x: number; z: number };
 
@@ -72,6 +54,7 @@ export type SignViewBlocker = { sign: string; kind: string; x: number; z: number
 export function odaibaParkSignViewBlockers(): SignViewBlocker[] {
   const blockers: Array<{ kind: string; x: number; z: number }> = [
     ...odaibaParkTreePlan().map((tree) => ({ kind: tree.kind === 'evergreen' ? '針葉樹' : '複合樹冠喬木', x: tree.x, z: tree.z })),
+    ...odaibaParkFortTrees().map((tree) => ({ kind: tree.kind === 'pine' ? '黑松' : '常綠樹', x: tree.x, z: tree.z })),
     ...ODAIBA_PARK_SHRUBS.map(([x, z]) => ({ kind: '灌木', x, z })),
     ...ODAIBA_PARK_LAMPS.map(([x, z]) => ({ kind: '路燈', x, z })),
     ...ODAIBA_PARK_REEF.map(([x, z]) => ({ kind: '礁岩', x, z })),
@@ -91,7 +74,7 @@ export function odaibaParkSignViewBlockers(): SignViewBlocker[] {
 export function odaibaParkSignFacingAudit(): string[] {
   const problems: string[] = [];
   for (const spec of odaibaParkSignSpecs()) {
-    const expected = EXPECTED_FACING[spec.id];
+    const expected = EXPECTED_FACING[spec.id] ?? RELIC_FACING[spec.id];
     if (!expected) {
       problems.push(`${spec.id} 沒有登記應該朝向的步道方向`);
       continue;

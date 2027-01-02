@@ -22,6 +22,7 @@ import {
   ODAIBA_PARK_SURFACE,
 } from '@/data/world/odaibaParkLayout';
 import { ODAIBA_PARK_BEACH_BACK } from '@/data/world/odaibaParkCoastLayout';
+import { ODAIBA_PARK_SKYLINE_GROUND } from '@/data/world/odaibaParkSkyline';
 
 const GROUND_Y = ODAIBA_PARK_SURFACE.ground;
 const WATER_Y = ODAIBA_PARK_SURFACE.water;
@@ -89,6 +90,16 @@ export default function OdaibaParkGround({ night }: { night: boolean }) {
       height={apron.thickness}
       topY={apron.topY}
       color={night ? '#3E4246' : C.cityApron}
+    />
+    {/* 南側城市天際線地基：富士電視台本社大樓站在這塊南向延伸的城市街區上。 */}
+    <LandSlab
+      x={(ODAIBA_PARK_SKYLINE_GROUND.minX + ODAIBA_PARK_SKYLINE_GROUND.maxX) / 2}
+      z={(ODAIBA_PARK_SKYLINE_GROUND.minZ + ODAIBA_PARK_SKYLINE_GROUND.maxZ) / 2}
+      width={ODAIBA_PARK_SKYLINE_GROUND.maxX - ODAIBA_PARK_SKYLINE_GROUND.minX}
+      depth={ODAIBA_PARK_SKYLINE_GROUND.maxZ - ODAIBA_PARK_SKYLINE_GROUND.minZ}
+      height={ODAIBA_PARK_SKYLINE_GROUND.thickness}
+      topY={ODAIBA_PARK_SKYLINE_GROUND.topY}
+      color={night ? '#3E4246' : '#6B7076'}
     />
     {/* 岸壁壓頂石：把陸地與海面的交界收乾淨（沙灘段除外） */}
     {ODAIBA_PARK_LAND.map(([minX, maxX], index) => <mesh

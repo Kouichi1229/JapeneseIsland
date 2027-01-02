@@ -21,6 +21,8 @@ import {
   ODAIBA_PARK_SURFACE,
 } from '../../../data/world/odaibaParkLayout';
 import { getOdaibaSkywalkAccessHeight, getOdaibaSkywalkDeckHeight } from './odaibaParkSkywalkPlan';
+import { odaibaParkOfficeBalconyHeightAt, odaibaParkOfficeStairHeightAt } from './odaibaParkOfficeStair';
+import { odaibaParkMallDoorHeightAt } from './odaibaParkMallDoor';
 
 /** 玩家碰撞半徑（與觀光場景的 `ACTOR_RADIUS` 相同）。 */
 export const ODAIBA_PARK_PLAYER_RADIUS = 0.28;
@@ -193,11 +195,20 @@ export const ODAIBA_PARK_UNDERPASS_CLEARANCE = 0.45;
  * 站在橋上時則回傳橋面高度，因此上層 Sky Walk 不會把整座公園切成兩半。
  */
 export function getOdaibaParkTerrainHeight(x: number, z: number, currentY?: number): number {
+  // 商場二樓自動門的連通踏板：只比木甲板高 7mm，先於露台走面判定。
+  const mallThreshold = odaibaParkMallDoorHeightAt(x, z);
+  if (mallThreshold !== null && (currentY === undefined || mallThreshold <= currentY + ODAIBA_PARK_UNDERPASS_CLEARANCE)) return mallThreshold;
   const upperDeck = getOdaibaSkywalkDeckHeight(x, z);
   if (upperDeck !== null && (currentY === undefined || currentY >= upperDeck - ODAIBA_PARK_UNDERPASS_CLEARANCE)) return upperDeck;
   const access = getOdaibaSkywalkAccessHeight(x, z);
   // 石階／緩坡只從「低處往上」或「高處往下」銜接；從側面鑽進階梯下方時不憑空站上斜坡。
   if (access !== null && (currentY === undefined || access <= currentY + ODAIBA_PARK_UNDERPASS_CLEARANCE)) return access;
+  // 管理事務所外梯與 2F 陽台：只有從梯面或陽台走過來才會被抬上去，
+  // 從地面走過陽台底下時照樣穿過去（不會憑空站上 2F）。
+  const balcony = odaibaParkOfficeBalconyHeightAt(x, z);
+  if (balcony !== null && (currentY === undefined || currentY >= balcony - ODAIBA_PARK_UNDERPASS_CLEARANCE)) return balcony;
+  const officeStair = odaibaParkOfficeStairHeightAt(x, z);
+  if (officeStair !== null && (currentY === undefined || officeStair <= currentY + ODAIBA_PARK_UNDERPASS_CLEARANCE)) return officeStair;
   const fort = odaibaParkFortHeight(x, z);
   if (fort !== null) return fort;
   const bridge = odaibaParkBridgeHeight(x, z);

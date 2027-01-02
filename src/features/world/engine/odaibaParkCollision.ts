@@ -18,7 +18,6 @@ import {
   ODAIBA_PARK_DIGITAL_BOARD,
   ODAIBA_PARK_FORT_SIGN,
   ODAIBA_PARK_GANTRY,
-  ODAIBA_PARK_GUIDE_SIGN,
   ODAIBA_PARK_LAMPS,
   ODAIBA_PARK_LIBERTY,
   ODAIBA_PARK_MALL_TERRACE,
@@ -45,6 +44,7 @@ import { ODAIBA_PARK_SKYWALK, ODAIBA_PARK_WEST_GREEN as GREEN } from '../../../d
 import { odaibaParkForestColliders } from './odaibaParkForest';
 import { odaibaParkWaterfrontRailRuns } from './odaibaParkLamps';
 import { fortParapetColliders } from './odaibaParkRoads';
+import { odaibaParkOfficeRailRuns } from './odaibaParkOfficeStair';
 
 /**
  * 一步允許的最大高低差。
@@ -127,7 +127,7 @@ function buildOdaibaParkObstacles(): ParkObstacle[] {
   ];
   for (const [x, z] of ODAIBA_PARK_LAMPS) obstacles.push({ kind: 'circle', x, z, radius: 0.16 });
   for (const [x, z, radius] of ODAIBA_PARK_REEF) obstacles.push({ kind: 'circle', x, z, radius: radius * 0.8 });
-  for (const post of [ODAIBA_PARK_SIGN, ODAIBA_PARK_GUIDE_SIGN, ODAIBA_PARK_BEACH_SIGN, ODAIBA_PARK_PIER_SIGN, ODAIBA_PARK_FORT_SIGN, ODAIBA_PARK_DIGITAL_BOARD]) {
+  for (const post of [ODAIBA_PARK_SIGN, ODAIBA_PARK_BEACH_SIGN, ODAIBA_PARK_PIER_SIGN, ODAIBA_PARK_FORT_SIGN, ODAIBA_PARK_DIGITAL_BOARD]) {
     for (const side of [-1, 1]) {
       obstacles.push({
         kind: 'circle',
@@ -184,6 +184,10 @@ function buildOdaibaParkObstacles(): ParkObstacle[] {
     for (const z of [terrace.minZ + 0.4, terrace.maxZ - 0.4]) {
       obstacles.push({ kind: 'circle', x, z, radius: terrace.pierRadius + 0.1 });
     }
+  }
+  // 分區②：管理事務所外梯與 2F 陽台的實體護欄（梯側、陽台正面與兩側）。
+  for (const run of odaibaParkOfficeRailRuns()) {
+    obstacles.push(...railCircles([run.from[0], run.from[1]], [run.to[0], run.to[1]], 0.13));
   }
   // 親水木棧道只封西端；靠海側由深棕金屬欄杆負責，陸側整段敞開銜接海濱大道。
   obstacles.push(...railCircles([deck.minX, deck.minZ], [deck.minX, deck.maxZ]));

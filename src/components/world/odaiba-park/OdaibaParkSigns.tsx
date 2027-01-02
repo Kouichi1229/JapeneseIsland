@@ -22,10 +22,14 @@ import {
 } from '@/data/world/odaibaParkLayout';
 import { SIGN_FACE_GAP } from '@/features/world/engine/odaibaParkKit';
 import { odaibaParkBeachSignPose } from '@/features/world/engine/odaibaParkBeachParts';
-import { odaibaParkGuideSignPose, odaibaParkPierSignPose } from '@/features/world/engine/odaibaParkHarbourParts';
+import { odaibaParkPierSignPose } from '@/features/world/engine/odaibaParkHarbourParts';
 import { odaibaParkGantryPlaquePose } from '@/features/world/engine/odaibaParkPierStructures';
 import { odaibaParkFortSignPose } from '@/features/world/engine/odaibaParkFortParts';
 import { odaibaParkFacadePose } from '@/features/world/engine/odaibaParkSouthParts';
+import { odaibaParkMallDoorFrame } from '@/features/world/engine/odaibaParkMallDoor';
+import { odaibaParkFujiTvSignPose } from '@/features/world/engine/odaibaParkFujiTv';
+import { odaibaParkRelicBoardPose } from '@/features/world/engine/odaibaParkFortRelicParts';
+import { odaibaParkRelicSignText, type RelicId } from '@/features/world/engine/odaibaParkFortSigns';
 import { odaibaParkSignPose } from '@/features/world/engine/odaibaParkWestParts';
 import OdaibaParkLedMarquee from './OdaibaParkLedMarquee';
 
@@ -121,17 +125,6 @@ export function OdaibaParkPierSign() {
   const lines = useMemo<BoardLine[]>(() => [
     { text: label.ja, size: 0.3, color: JA_INK, y: 0.35 },
     { text: label.en, size: 0.15, color: SUB_INK, font: SANS_STACK, weight: 600, y: 0.69 },
-  ], [label]);
-  return <ParkBoard position={pose.position} rotation={pose.rotation} width={pose.width} height={pose.height} lines={lines} />;
-}
-
-/** 分區②管理事務所門前的雙柱導覽木牌。 */
-export function OdaibaParkGuideSign() {
-  const pose = useMemo(() => odaibaParkGuideSignPose(), []);
-  const label = ODAIBA_PARK_SIGNS.office;
-  const lines = useMemo<BoardLine[]>(() => [
-    { text: label.ja, size: 0.34, color: JA_INK, y: 0.35 },
-    { text: label.en, size: 0.15, color: SUB_INK, font: SANS_STACK, weight: 600, y: 0.7 },
   ], [label]);
   return <ParkBoard position={pose.position} rotation={pose.rotation} width={pose.width} height={pose.height} lines={lines} />;
 }
@@ -288,6 +281,57 @@ export function OdaibaParkMallSign({ id }: { id: 'aquaCity' | 'decks' }) {
  */
 export function OdaibaParkDigitalBoard() {
   return <OdaibaParkLedMarquee />;
+}
+
+/**
+ * 分區④：AQUA CITY 二樓連通口的玻璃自動門燈箱（門楣上方，日英雙語）。
+ */
+export function OdaibaParkMallDoorSign() {
+  const pose = useMemo(() => odaibaParkMallDoorFrame().sign, []);
+  const label = ODAIBA_PARK_SIGNS.mallDoor;
+  const lines = useMemo<BoardLine[]>(() => [
+    { text: label.ja, size: 0.42, color: '#EAF8FF', y: 0.35 },
+    { text: label.en, size: 0.24, color: '#8FD8FF', font: SANS_STACK, weight: 700, y: 0.72 },
+  ], [label]);
+  return <ParkBoard
+    position={pose.position as [number, number, number]}
+    rotation={[0, pose.yaw, 0]}
+    width={pose.width}
+    height={pose.height}
+    background="#12303F"
+    border="#7FE3FF"
+    lines={lines}
+  />;
+}
+
+/** 南側天際線：富士電視台本社大樓的門牌（台階廣場正面）。 */
+export function OdaibaParkFujiTvSign() {
+  const pose = useMemo(() => odaibaParkFujiTvSignPose(), []);
+  const label = ODAIBA_PARK_SIGNS.fujiTv;
+  const lines = useMemo<BoardLine[]>(() => [
+    { text: label.ja, size: 0.34, color: '#1F2A33', y: 0.34 },
+    { text: label.en, size: 0.2, color: '#3C4C58', font: SANS_STACK, weight: 700, y: 0.7 },
+  ], [label]);
+  return <ParkBoard
+    position={pose.position as [number, number, number]}
+    rotation={pose.rotation as [number, number, number]}
+    width={pose.width}
+    height={pose.height}
+    background="#FAF5EB"
+    border="#C6D0D5"
+    lines={lines}
+  />;
+}
+
+/** 分區⑤：四大史跡（砲台跡・火薬庫跡・陣屋跡・かまど跡）的日英雙語木質解說牌。 */
+export function OdaibaParkRelicSign({ id }: { id: RelicId }) {
+  const pose = useMemo(() => odaibaParkRelicBoardPose(id), [id]);
+  const label = useMemo(() => odaibaParkRelicSignText()[id], [id]);
+  const lines = useMemo<BoardLine[]>(() => [
+    { text: label.ja, size: 0.34, color: JA_INK, y: 0.36 },
+    { text: label.en, size: 0.18, color: SUB_INK, font: SANS_STACK, weight: 600, y: 0.7 },
+  ], [label]);
+  return <ParkBoard position={pose.position} rotation={pose.rotation} width={pose.width} height={pose.height} lines={lines} />;
 }
 
 /** 分區⑤台場公園入口（跨海陸橋橋頭）的史跡導覽牌。 */

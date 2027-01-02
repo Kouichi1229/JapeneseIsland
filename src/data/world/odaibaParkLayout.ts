@@ -174,38 +174,37 @@ export const ODAIBA_PARK_SEA_BUS = {
 /** 分區②：白牆藍頂候船室（海上バス待合所）。 */
 export const ODAIBA_PARK_WAITING_ROOM = {
   x: -9,
-  z: 1.0,
+  z: -0.4,
   width: 4.8,
   depth: 3.6,
   wallHeight: 2.6,
   roofHeight: 1.2,
+  /** 立體窗框、雨庇與屋簷收邊的斷面尺寸。 */
+  trim: { frame: 0.09, sill: 0.12, awningDepth: 0.62, eaveFascia: 0.14 },
 } as const;
 
-/** 分區②：雙層管理事務所（2F 展望陽台＋外梯＋雙柱導覽木牌）。 */
+/**
+ * 分區②：雙層管理事務所（2F 展望陽台＋迴廊外梯）。
+ *
+ * 南側（−Z）退到 Sky Walk 橋面 2.6m 之外；2F 陽台往東延伸出一塊樓梯平台，
+ * 外梯由東側牆面爬升、每階 0.20m（≤0.22 的可行走上限），梯頂與陽台同高相接。
+ * `stair` 的尺寸由 `odaibaParkOfficeStair` 換算成走面高度與碰撞箱。
+ */
 export const ODAIBA_PARK_OFFICE = {
   x: 3.4,
-  z: 0.6,
+  z: -0.8,
   width: 5.2,
   depth: 4.4,
   floorHeight: 2.4,
   storeys: 2,
   roofHeight: 1.15,
-  balconyDepth: 0.9,
-  balconyRail: 0.55,
-  stairWidth: 1.1,
-} as const;
-
-/** 分區②：事務所前的雙柱導覽木牌。 */
-export const ODAIBA_PARK_GUIDE_SIGN = {
-  x: 3.4,
-  z: 3.2,
-  yaw: Math.PI,
-  postSpan: 1.5,
-  postHeight: 1.25,
-  postSize: 0.09,
-  boardWidth: 1.9,
-  boardHeight: 0.54,
-  boardThickness: 0.05,
+  balconyDepth: 1.0,
+  balconyRail: 0.75,
+  /** 陽台往東多伸出的平台寬度（樓梯頭的平台）。 */
+  balconyExtraEast: 0.9,
+  stairWidth: 1.3,
+  stair: { steps: 12, tread: 0.37 },
+  trim: { frame: 0.09, sill: 0.12, awningDepth: 0.7, eaveFascia: 0.14 },
 } as const;
 
 /** 分區②：船著場入口的雙柱導覽木牌（文字面正對海濱大道 −Z 方向）。 */
@@ -229,7 +228,7 @@ export const ODAIBA_PARK_PIER_SIGN = {
 /** 分區③：艇庫（ボード保管庫）與沙灘上的「遊泳・釣り禁止」木牌。 */
 export const ODAIBA_PARK_BOARD_SHED = {
   x: 16,
-  z: 10.8,
+  z: -0.4,
   width: 4.4,
   depth: 3.2,
   wallHeight: 2.4,
@@ -250,17 +249,20 @@ export const ODAIBA_PARK_BEACH_SIGN = {
 } as const;
 
 /** 分區②與分區④的水上巴士碼頭結構、二樓木甲板露台尺寸另放 `odaibaParkStructures`。 */
-export { ODAIBA_PARK_CANOPY, ODAIBA_PARK_GANTRY, ODAIBA_PARK_MALL_TERRACE } from './odaibaParkStructures';
+export { ODAIBA_PARK_CANOPY, ODAIBA_PARK_GANTRY, ODAIBA_PARK_MALL_DOOR, ODAIBA_PARK_MALL_TERRACE } from './odaibaParkStructures';
+// 分區⑤（台場公園）的尺寸表獨立成 `odaibaParkFortLayout`，這裡只做轉出，
+// 呼叫端仍可從 `odaibaParkLayout` 一次取得全場常數。
+export { ODAIBA_PARK_BRIDGE, ODAIBA_PARK_FORT, ODAIBA_PARK_FORT_SIGN, ODAIBA_PARK_RELICS } from './odaibaParkFortLayout';
 
-/** 分區③：Marine House（マリンハウス）與戶外木甲板。 */
+/** 分區③：Marine House（マリンハウス）與面海的戶外木甲板。 */
 export const ODAIBA_PARK_MARINE_HOUSE = {
   x: 37,
-  z: 10.5,
+  z: -0.5,
   width: 5.6,
-  depth: 4,
+  depth: 3.6,
   wallHeight: 2.9,
   roofHeight: 1.35,
-  deck: { minX: 33, maxX: 40.5, minZ: 6.6, maxZ: 8.4, y: 0.34 },
+  deck: { minX: 33.4, maxX: 39.4, minZ: -4.7, maxZ: -2.3, y: 0.34 },
 } as const;
 
 /** 分區④：南側商業海濱步道（寬闊海濱大道，預留第二章劇本舞台）。 */
@@ -305,49 +307,6 @@ export const ODAIBA_PARK_DIGITAL_BOARD = {
   boardThickness: 0.2,
 } as const;
 
-/** 分區⑤：台場公園（第三台場跡）大型六角星形石垣土壘半島。 */
-export const ODAIBA_PARK_FORT = {
-  center: [52, -30] as const,
-  /** 石垣外緣（六角形外接圓半徑）與石垣頂面半徑。 */
-  wallRadius: 10,
-  terraceRadius: 9.5,
-  /** 草坡土壘頂面半徑與高台高度。 */
-  plateauRadius: 7.8,
-  plateauY: 2.35,
-  rotation: Math.PI / 6,
-  /** 連續石階：從石垣頂面（terraceRadius）走到高台邊緣（plateauRadius）。 */
-  stair: { width: 2.4, steps: 8 },
-} as const;
-
-/** 分區⑤：連接東側海堤步道與石垣陸橋（走上土壘高台）。 */
-export const ODAIBA_PARK_BRIDGE = {
-  from: [52, -9] as const,
-  to: [52, -20.4] as const,
-  width: 2.6,
-  railHeight: 0.55,
-} as const;
-
-/** 分區⑤：台場公園入口的雙柱史跡導覽牌（陸橋橋頭、面向海濱大道）。 */
-export const ODAIBA_PARK_FORT_SIGN = {
-  x: 48.4,
-  z: -8.4,
-  yaw: -Math.PI / 2 + 0.12,
-  postSpan: 1.8,
-  postHeight: 1.4,
-  postSize: 0.1,
-  boardWidth: 2.2,
-  boardHeight: 0.6,
-  boardThickness: 0.06,
-} as const;
-
-/** 分區⑤：四大歷史遺跡造景（全部落在高台平面內）。 */
-export const ODAIBA_PARK_RELICS = {
-  cannon: { x: 51, z: -33.6, width: 2.6, depth: 1.9, yaw: 0.1 },
-  magazine: { x: 48.4, z: -27.6, width: 3.2, depth: 2.5, yaw: -0.06 },
-  jinya: { x: 55.6, z: -27.4, width: 3.4, depth: 2.6, yaw: 0.04 },
-  kamado: { x: 54.4, z: -33, width: 1.7, depth: 1.5, yaw: 0.2 },
-} as const;
-
 /** 和風低飽和色票（沿用 `specs/3D_MODELING_GUIDELINES.md` 第四節）。 */
 export const ODAIBA_PARK_COLORS = {
   wood: '#9C7448',
@@ -360,6 +319,8 @@ export const ODAIBA_PARK_COLORS = {
   stoneDark: '#5E6164',
   granite: '#B9B3A4',
   graniteLight: '#CFC9BA',
+  /** 台場公園高台上的碎石環形步道。 */
+  gravel: '#A9A294',
   paper: '#FAF5EB',
   plaster: '#F5F3EE',
   roofBlue: '#3C6E8F',

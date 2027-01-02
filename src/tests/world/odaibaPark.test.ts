@@ -62,7 +62,23 @@ const ENGINE_FILES = [
   'src/features/world/engine/odaibaParkForest.ts',
   'src/features/world/engine/odaibaParkForestParts.ts',
   'src/features/world/engine/odaibaParkMarquee.ts',
+  'src/features/world/engine/odaibaParkSetback.ts',
+  'src/features/world/engine/odaibaParkOfficeStair.ts',
+  'src/features/world/engine/odaibaParkOfficeParts.ts',
+  'src/features/world/engine/odaibaParkWaitingRoomParts.ts',
+  'src/features/world/engine/odaibaParkMallDoor.ts',
+  'src/features/world/engine/odaibaParkMallFacadeParts.ts',
+  'src/features/world/engine/odaibaParkFujiTv.ts',
+  'src/features/world/engine/odaibaParkFujiTvParts.ts',
+  'src/features/world/engine/odaibaParkTrim.ts',
+  'src/features/world/engine/odaibaParkSignFacing.ts',
+  'src/features/world/engine/odaibaParkFortPlan.ts',
+  'src/features/world/engine/odaibaParkFortShellParts.ts',
+  'src/features/world/engine/odaibaParkFortRelicParts.ts',
+  'src/features/world/engine/odaibaParkFortSigns.ts',
   'src/data/world/odaibaParkLayout.ts',
+  'src/data/world/odaibaParkFortLayout.ts',
+  'src/data/world/odaibaParkSkyline.ts',
 ];
 
 const SANDBOX_FILES = [
@@ -259,8 +275,13 @@ describe('東京都・台場：御台場海濱公園＆台場公園實境沙盒'
       assert.ok(building.wall + building.roof >= building.width * 0.7, `${building.id} 總高不足（會被壓成方塊）`);
     }
     assert.ok(ODAIBA_PARK_OFFICE.storeys === 2 && ODAIBA_PARK_OFFICE.floorHeight > 2, '管理事務所不是雙層量體');
-    const harbour = read('src/features/world/engine/odaibaParkHarbourParts.ts');
-    assert.match(harbour, /baseY: wallTop/, '屋頂沒有咬住牆頂');
+    for (const path of [
+      'src/features/world/engine/odaibaParkWaitingRoomParts.ts',
+      'src/features/world/engine/odaibaParkOfficeParts.ts',
+    ]) {
+      const parts = read(path);
+      assert.match(parts, /baseY: (wallTop|frame\.wallTopY)/, `屋頂沒有咬住牆頂（${path}）`);
+    }
     const kit = read('src/features/world/engine/odaibaParkKit.ts');
     assert.match(kit, /const bottom = baseY - 0\.06/, '屋頂與牆頂之間留有縫隙');
     assert.match(kit, /GABLE_PRISM/, '山牆屋頂沒有實心本體（會透空）');
