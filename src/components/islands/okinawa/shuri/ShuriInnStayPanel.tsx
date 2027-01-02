@@ -58,6 +58,13 @@ export default function ShuriInnStayPanel({
     return () => { audio.pause(); };
   }, [act.id]);
   const reply = inn.replyId ? act.replies?.find((entry) => entry.id === inn.replyId) ?? null : null;
+  useEffect(() => {
+    if (!inn.replyId) return;
+    const src = inn.replyId === 'tatami' ? '/audio/okinawa/inn-midori-welcome-reply1.mp3' : '/audio/okinawa/inn-midori-welcome-reply2.mp3';
+    const audio = new Audio(src);
+    audio.play().catch(() => {});
+    return () => { audio.pause(); };
+  }, [inn.replyId]);
 
   return <>
     <div className={`okinawa-inn-dock${collapsed ? ' is-collapsed' : ''}`}>
