@@ -16,17 +16,20 @@ import {
   magazinePoint,
   odaibaParkMagazineApron,
   odaibaParkMagazineArchRings,
-  odaibaParkMagazineCoping,
   odaibaParkMagazineDoorPlanks,
   odaibaParkMagazineDoorRings,
   odaibaParkMagazineFacadeBacking,
   odaibaParkMagazineFacadeBlocks,
   odaibaParkMagazineFrame,
   odaibaParkMagazineKeystone,
-  odaibaParkMagazineMound,
   odaibaParkMagazineVents,
   type MagazineBox,
 } from './odaibaParkMagazinePlan';
+import {
+  odaibaParkMagazineCoping,
+  odaibaParkMagazineMound,
+  odaibaParkMagazinePortalBlocks,
+} from './odaibaParkMagazineMound';
 
 const PLATEAU_Y = ODAIBA_PARK_SURFACE.plateau;
 const UNIT_BOX = geo.box(1, 1, 1);
@@ -54,13 +57,15 @@ function facadeParts(): PartGroup[] {
   ];
 }
 
-/** 屋簷壓頂石（含兩端收邊石）與本體。 */
+/**
+ * 一體成型的石砌拱門正面牆（左右門垛＋過樑的實心量體）與屋簷壓頂石。
+ *
+ * 灰色方盒本體已整組刪除：建築的量體就是這面石牆＋後方的實心綠草土丘。
+ */
 function bodyParts(): PartGroup[] {
-  const frame = odaibaParkMagazineFrame();
   return [
-    one(geo.box(frame.halfW * 2, MAG.bodyHeight, frame.halfD * 2), '#7E817F',
-      [frame.center[0], PLATEAU_Y + MAG.bodyHeight / 2, frame.center[1]],
-      { roughness: 0.98, flatShading: true }, { rotation: [0, frame.yaw, 0] }, { receiveShadow: true }),
+    part(UNIT_BOX, mat('#7E817F', { roughness: 0.98, flatShading: true }),
+      odaibaParkMagazinePortalBlocks().map(magazinePose), { castShadow: true, receiveShadow: true }),
     part(UNIT_BOX, mat('#B2B5B4', { roughness: 0.97, flatShading: true }),
       [magazinePose(odaibaParkMagazineCoping())], { castShadow: true }),
   ];
@@ -127,19 +132,37 @@ function ventParts(): PartGroup[] {
   ));
 }
 
-/** 綠草覆土拱頂與兩側／後方的覆土斜坡（建築自然嵌進土丘）。 */
+/**
+ * 實心覆土綠草土丘：一顆壓扁的半球體（橢球），草坡從地面一路圓潤地收上丘頂。
+ *
+ * 舊版是三片 0.26m 厚的綠色斜板硬包在灰方盒外面（左、右、後各一片），
+ * 從背面看破出巨大的三角形空洞、板邊還與牆體交錯；現在整個土丘就是一顆實心量體：
+ * ・球心略高於砲台高台、下半顆沉進土裡，草丘與地面自然收邊（沒有懸空、沒有薄板）；
+ * ・正面讓給石砌拱門牆，背面與兩側都是完整圓潤的草坡。
+ */
 function moundParts(): PartGroup[] {
-  const frame = odaibaParkMagazineFrame();
-  const slopes = odaibaParkMagazineMound();
-  const sides = slopes.filter((slope) => slope.id.startsWith('mound-side'));
-  const back = slopes.filter((slope) => !slope.id.startsWith('mound-side'));
+  const mound = odaibaParkMagazineMound();
   return [
-    // 屋頂覆土：一片低矮的綠草拱頂（壓頂石之上、兩側土坡之間）。
-    one(geo.sphere(1, 16, 8), C.grassDark, [frame.center[0], frame.bodyTop - 0.04, frame.center[1]],
+    one(
+      geo.sphere(1, 26, 16),
+      C.grass,
+      [mound.center[0], mound.centerY, mound.center[1]],
       { roughness: 0.99, flatShading: true },
-      { rotation: [0, frame.yaw, 0], scale: [frame.halfW, 0.42, frame.halfD] }, { receiveShadow: true }),
-    part(UNIT_BOX, mat(C.grass, { roughness: 0.99, flatShading: true }), sides.map(magazinePose), { receiveShadow: true }),
-    part(UNIT_BOX, mat(C.grassDark, { roughness: 0.99, flatShading: true }), back.map(magazinePose), { receiveShadow: true }),
+      { rotation: [0, mound.yaw, 0], scale: [...mound.radii] as PartVec3 },
+      { castShadow: true, receiveShadow: true },
+    ),
+    // 丘頂的深色草皮：略微壓扁貼在球頂上，草丘看起來有層次（不與球面共面）。
+    one(
+      geo.sphere(1, 20, 10),
+      C.grassDark,
+      [mound.center[0], mound.centerY + mound.radii[1] * 0.52, mound.center[1]],
+      { roughness: 0.99, flatShading: true },
+      {
+        rotation: [0, mound.yaw, 0],
+        scale: [mound.radii[0] * 0.62, mound.radii[1] * 0.42, mound.radii[2] * 0.62] as PartVec3,
+      },
+      { receiveShadow: true },
+    ),
   ];
 }
 

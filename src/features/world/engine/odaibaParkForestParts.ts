@@ -61,7 +61,8 @@ function evergreenParts(): PartGroup[] {
       return {
         position,
         scale: [height * layer.radius, height * layer.height, height * layer.radius] as PartVec3,
-        rotation: [0, index * 0.7, 0] as PartVec3,
+        // 每棵樹的樹冠朝向都不同（`rotY` 由座標推導，重新載入也不會跳）。
+        rotation: [0, index * 0.7 + trees[treeIndex].rotY, 0] as PartVec3,
       };
     }), { castShadow: true })),
   ];
@@ -108,15 +109,20 @@ function compoundParts(): PartGroup[] {
     ...COMPOUND_LOBES.map((lobe) => part(
       UNIT_SPHERE,
       mat(lobe.color, { roughness: 0.97, flatShading: true }),
-      trees.map((tree) => ({
-        position: [
-          tree.x + lobe.dx * tree.height,
-          tree.baseY + lobe.dy * tree.height,
-          tree.z + lobe.dz * tree.height,
-        ] as PartVec3,
-        scale: [tree.height * lobe.rx, tree.height * lobe.ry, tree.height * lobe.rx] as PartVec3,
-        rotation: [0, lobe.spin, 0] as PartVec3,
-      })),
+      trees.map((tree) => {
+        // 五團樹冠整組繞樹心轉 `rotY`：每棵黑松的枝葉朝向都自然不同。
+        const cos = Math.cos(tree.rotY);
+        const sin = Math.sin(tree.rotY);
+        return {
+          position: [
+            tree.x + (lobe.dx * cos + lobe.dz * sin) * tree.height,
+            tree.baseY + lobe.dy * tree.height,
+            tree.z + (-lobe.dx * sin + lobe.dz * cos) * tree.height,
+          ] as PartVec3,
+          scale: [tree.height * lobe.rx, tree.height * lobe.ry, tree.height * lobe.rx] as PartVec3,
+          rotation: [0, lobe.spin + tree.rotY, 0] as PartVec3,
+        };
+      }),
       { castShadow: true },
     )),
   ];

@@ -34,7 +34,8 @@ export const ODAIBA_PARK_BRIDGE = {
    */
   from: [52, ODAIBA_PARK_TRUNK.z - ODAIBA_PARK_TRUNK.width / 2 - 0.02] as const,
   to: [52, -20.4] as const,
-  width: 2.6,
+  /** 橋面淨寬（加寬後 3.4m：兩側木護欄各吃 0.15m，中央仍有 3.1m 的通行寬度）。 */
+  width: 3.4,
   railHeight: 0.55,
   /** 橋頭走面高度＝海濱大道石磚頂面（磚層中心 0.038 ＋ 磚厚 0.016／2）。 */
   deckTopY: ODAIBA_PARK_ROAD_LAYER.brick + 0.008,
@@ -164,7 +165,15 @@ export const ODAIBA_PARK_FORT_RELIC_GAP = 1.25;
 export const ODAIBA_PARK_FORT_MAGAZINE = {
   /** 石砌本體（立面）總高：五層砌石 0.38m ＝ 1.9m。 */
   bodyHeight: 1.9,
-  facade: { courseHeight: 0.38, blockLength: 0.66, joint: 0.035, thickness: 0.14, backThickness: 0.07 },
+  /**
+   * 立面砌石：`thickness`／`backThickness` 是貼在石砌拱門牆正面的砌石與砌縫底板，
+   * `portalDepth` 是「一體成型石砌拱門正面牆」的實心進深（把立面牆接上後方土丘，
+   * 不會再出現一片薄薄的石皮浮在草丘前面）。
+   */
+  facade: {
+    courseHeight: 0.38, blockLength: 0.66, joint: 0.035,
+    thickness: 0.14, backThickness: 0.07, portalDepth: 0.6,
+  },
   /** 屋簷壓頂石：厚度與外凸量（沿立面與兩側各外凸一點）。 */
   coping: { height: 0.16, bite: 0.1 },
   /** 雙層拱圈石門洞：外圈半徑／環厚、內圈半徑／環厚、起拱高度與內凹深度。 */
@@ -177,12 +186,14 @@ export const ODAIBA_PARK_FORT_MAGAZINE = {
   /** 石製通風口：寬、高、間距與離地高度。 */
   vents: { width: 0.26, height: 0.22, spacing: 0.9, y: 1.7, depth: 0.08, frame: 0.06 },
   /**
-   * 綠草覆土斜坡：坡度、水平外張上限、覆土厚度與脊線抬升。
+   * 覆土綠草土丘（實心圓潤的壓扁半橢球體，**不是**三片綠色斜板）。
    *
-   * 砲台高台上四大史跡彼此只隔 1.25m，覆土斜坡因此採江戶土壘的陡坡
-   * （62°、水平只外張 1.0m），土坡緊貼石砌牆體、看起來就是半地下的土丘。
+   * `halfU`／`halfW`／`height` 是橢球沿立面寬度、進深與垂直的三個半軸；
+   * `centerW` 是球心往建築後方（+w）偏移的距離——正面因此完全露出石砌拱門牆，
+   * 球心略高於砲台高台 `lift`，埋在土裡的另外半顆球讓草丘與地面自然收邊。
+   * 砲台高台上四大史跡彼此只隔 1.25m，土丘因此往後收、不溢出石垣頂面。
    */
-  mound: { slopeDeg: 62, maxRun: 1, thickness: 0.26, ridgeLift: 0.14 },
+  mound: { halfU: 2.55, halfW: 2.6, height: 3, centerW: 1.25, lift: 0.1 },
   /** 正面入口前的石砌前庭（踏面）。 */
   apron: { depth: 1.2, width: 0.95, lift: 0.02 },
   /** 解說牌：離門心的橫向偏移與離立面外緣的距離。 */

@@ -12,6 +12,7 @@ import {
   ODAIBA_PARK_AQUA_CITY as AQUA,
   ODAIBA_PARK_MALL_DOOR as DOOR,
   ODAIBA_PARK_MALL_TERRACE as TERRACE,
+  ODAIBA_PARK_SURFACE,
 } from '../../../data/world/odaibaParkLayout';
 
 
@@ -158,6 +159,28 @@ export function odaibaParkMallFacadeClear(x: number, y: number): boolean {
   return x <= gap.minX || x >= gap.maxX;
 }
 
+/**
+ * AQUA CITY 立面逐層陽台的橫向青藍色扶手線段。
+ *
+ * 二樓陽台的兩道半透明扶手原本是一整條 `AQUA.width × 0.94` 的長桿，橫著穿過
+ * 玻璃自動門正前方（像門口拉了兩條警戒線）。這裡改成**依門口開口左右分段**：
+ * 門心（含門框左右各外擴 0.2m）之內完全沒有橫線，玩家走進商場零阻擋。
+ */
+export function odaibaParkMallHandrails() {
+  const floorHeight = AQUA.height / AQUA.floors;
+  const minX = AQUA.x - AQUA.width * 0.47;
+  const maxX = AQUA.x + AQUA.width * 0.47;
+  const runs: Array<{ minX: number; maxX: number; y: number; z: number }> = [];
+  for (let floor = 1; floor < AQUA.floors; floor += 1) {
+    // 與 `odaibaParkMallFacadeParts` 的陽台欄杆同高（直欄杆中心 +0.32、扶手再 +0.58）。
+    const y = ODAIBA_PARK_SURFACE.ground + floor * floorHeight + 0.32 + 0.58;
+    for (const band of odaibaParkMallFacadeBand(minX, maxX, y - 0.58)) {
+      runs.push({ minX: band.minX, maxX: band.maxX, y, z: ODAIBA_PARK_MALL_FRONT_Z - 0.82 });
+    }
+  }
+  return runs;
+}
+
 /** 出入口稽核（守門測試要求空陣列）。 */
 export function odaibaParkMallDoorAudit(): string[] {
   const problems: string[] = [];
@@ -184,6 +207,20 @@ export function odaibaParkMallDoorAudit(): string[] {
   // 玻璃門正前方不得有任何橫桿：導盲燈條只留在門心左右兩側。
   for (const lip of odaibaParkMallThresholdLips()) {
     if (lip.maxX > lane.minX + 1e-9 && lip.minX < lane.maxX - 1e-9) problems.push('玻璃大門正前方被橫桿擋住');
+  }
+  // 二樓陽台的青藍色橫向扶手同樣必須在門心（含左右各 0.2m）之內徹底斷開。
+  const railGap = odaibaParkMallFacadeGap();
+  const rails = odaibaParkMallHandrails();
+  const doorLevelRails = rails.filter((rail) => rail.y >= railGap.minY && rail.y <= railGap.maxY);
+  if (doorLevelRails.length < 2) problems.push('二樓陽台扶手沒有左右分段（門口被一條長桿橫切）');
+  for (const rail of doorLevelRails) {
+    if (rail.maxX > railGap.minX + 1e-9 && rail.minX < railGap.maxX - 1e-9) {
+      problems.push(`二樓陽台扶手（${rail.minX.toFixed(2)}～${rail.maxX.toFixed(2)}）橫穿玻璃大門正前方`);
+    }
+  }
+  // 二樓那道扶手必須落在二樓走面上方約 0.9m（與陽台直欄杆同一組）。
+  if (!rails.some((rail) => Math.abs(rail.y - (frame.bottomY + 0.9)) <= 0.25)) {
+    problems.push('二樓陽台扶手沒有接在二樓護欄的直欄杆上');
   }
   // 門框不能穿出商場正面（含外凸的門套）。
   if (frame.frontZ < terrace.maxZ - 0.02) problems.push('門框縮進商場內部，玩家看不到出入口');

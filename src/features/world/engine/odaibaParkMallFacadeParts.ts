@@ -21,6 +21,7 @@ import {
   odaibaParkMallDoorFrame,
   odaibaParkMallFacadeBand,
   odaibaParkMallFacadeClear,
+  odaibaParkMallHandrails,
   odaibaParkMallThresholdLips,
 } from './odaibaParkMallDoor';
 import { odaibaParkFacadeSignPose } from './odaibaParkFacadeSigns';
@@ -113,11 +114,13 @@ function aquaFacadeParts(): PartGroup[] {
     many(geo.box(AQUA.width * 0.96, 0.09, 0.1), C.stoneLight, mullions, { roughness: 0.7, metalness: 0.2 }),
     // 陽台欄杆：細密直欄杆＋一道扶手（不是一條細藍線）。
     many(geo.box(0.035, 0.5, 0.035), C.stoneLight, balusters, { roughness: 0.6, metalness: 0.3 }),
-    many(geo.box(AQUA.width * 0.94, 0.06, 0.06), C.glassBlue, balusters.filter((_, index) => index % 27 === 0).map(([x, y, z]) => [
-      AQUA.x,
-      y + 0.58,
-      z,
-    ] as PartVec3), { roughness: 0.3, metalness: 0.3, transparent: true, opacity: 0.75 }),
+    // 陽台橫向扶手：只鋪在玻璃自動門左右兩側，門心正前方完全沒有橫線穿過。
+    ...odaibaParkMallHandrails().map((rail) => one(
+      geo.box(rail.maxX - rail.minX, 0.06, 0.06),
+      C.glassBlue,
+      [(rail.minX + rail.maxX) / 2, rail.y, rail.z],
+      { roughness: 0.3, metalness: 0.3, transparent: true, opacity: 0.75 },
+    )),
     // 逐層遮陽雨庇：斜板＋收邊；遇到二樓自動門同樣左右分段。
     ...awnings.flatMap(([x, y, z]) => odaibaParkMallFacadeBand(x - AQUA.width * 0.45, x + AQUA.width * 0.45, y - 0.3).flatMap((band) => [
       one(geo.box(band.maxX - band.minX, 0.08, 0.86), C.plaster, [(band.minX + band.maxX) / 2, y, z], { roughness: 0.88, flatShading: true }, { rotation: [0.18, 0, 0] }, { castShadow: true }),

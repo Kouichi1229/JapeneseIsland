@@ -52,10 +52,13 @@ import { odaibaParkMagazineAudit } from '@/features/world/engine/odaibaParkMagaz
 import {
   odaibaParkMagazineArchRings,
   odaibaParkMagazineFacadeBlocks,
-  odaibaParkMagazineMound,
-  odaibaParkMagazineSignSpot,
   odaibaParkMagazineVents,
 } from '@/features/world/engine/odaibaParkMagazinePlan';
+import {
+  odaibaParkMagazineMound,
+  odaibaParkMagazinePortalBlocks,
+  odaibaParkMagazineSignSpot,
+} from '@/features/world/engine/odaibaParkMagazineMound';
 import {
   odaibaParkMallDoorAudit,
   odaibaParkMallDoorHeightAt,
@@ -73,6 +76,7 @@ const FINAL_FILES = [
   'src/features/world/engine/odaibaParkFortShellParts.ts',
   'src/features/world/engine/odaibaParkFortMagazineParts.ts',
   'src/features/world/engine/odaibaParkMagazinePlan.ts',
+  'src/features/world/engine/odaibaParkMagazineMound.ts',
   'src/features/world/engine/odaibaParkMagazineAudit.ts',
   'src/features/world/engine/odaibaParkCafeChair.ts',
   'src/features/world/engine/odaibaParkFacadeSigns.ts',
@@ -141,9 +145,12 @@ describe('御台場第三輪收尾單 2/2：台場公園陸橋與外圍胸牆', 
 });
 
 describe('御台場第三輪收尾單 2/2：火藥庫跡石砌精緻化', () => {
-  it('覆土斜坡、砌縫立面、雙層拱圈、通風口與壓頂石齊備', () => {
+  it('實心覆土土丘、砌縫立面、雙層拱圈、通風口與壓頂石齊備', () => {
     assert.deepEqual(odaibaParkMagazineAudit(), [], '火藥庫稽核未通過');
-    assert.equal(odaibaParkMagazineMound().length, 3, '覆土斜坡不是兩側＋後方各一道');
+    const mound = odaibaParkMagazineMound();
+    assert.equal(mound.id, 'mound-dome', '覆土土丘不是一顆實心半球體');
+    assert.ok(Math.min(...mound.radii) >= 0.8, '覆土土丘太薄（又變成紙板屏風）');
+    assert.equal(odaibaParkMagazinePortalBlocks().length, 3, '石砌拱門正面牆不是「兩道門垛＋過樑」');
     assert.ok(odaibaParkMagazineFacadeBlocks().length >= 12, '石砌立面砌石不足');
     const [outer, inner] = odaibaParkMagazineArchRings();
     assert.ok(outer.w < inner.w, '雙層拱圈沒有內凹（內圈要退後）');

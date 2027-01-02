@@ -1,11 +1,13 @@
 /**
  * 御台場沙盒「東京灣遠景」的尺寸表（純資料，禁 React／three）。
  *
- * 三塊遠景地標集中在這裡：
+ * 兩塊遠景地標集中在這裡：
  * ① レインボーブリッジ（彩虹大橋）：雙層橋面、A 字主塔多層橫樑、兩端錨碇座、
  *    塔身照明與紅色航空障礙燈——遠景也要看得出是那座真實的橋；
- * ② 對岸都市天際線（芝浦／晴海）：玻璃帷幕窗格、日夜窗光與多樣化樓頂結構；
- * ③ 第六台場跡（鳥の島）：六角石垣基座＋濃密深綠樹林＋海鷗礁岩的無人島礁。
+ * ② 對岸都市天際線（芝浦／晴海）：玻璃帷幕窗格、日夜窗光與多樣化樓頂結構。
+ *
+ * 海面中央那座「鳥島（第六台場跡）」已整組刪除（連同尺寸與幾何），
+ * 海灣水面不再被一座梯形小樹島切斷視野。
  *
  * 尺寸由 `features/world/engine/odaibaParkBayPlan` 換算成幾何，元件不寫死座標。
  */
@@ -63,42 +65,4 @@ export const ODAIBA_PARK_SKYLINE_FACADE = {
     setback: { tiers: 2, shrink: 0.62, height: 3.4 },
   },
   colors: { roofDeck: '#8C949A', roofEdge: '#AAB2B8', antenna: '#C9D2D8' },
-} as const;
-
-/**
- * 第六台場跡（鳥の島）。
- *
- * 真實的第六台場就位在彩虹大橋與第三台場跡之間的海域，是一座只剩石垣與樹林的
- * 無人島礁（現在是海鷗與水鳥的繁殖地）。純遠景地標：不開放登島、沒有碰撞、
- * 整座島礁必須 100% 落在深水區，離沙灘水際線 ≥20m。
- */
-export const ODAIBA_PARK_BIRD_ISLAND = {
-  x: 22,
-  z: -52,
-  /** 六角形石垣外接圓半徑、分層數、每層高度與收分比例。 */
-  radius: 8.6,
-  rotation: Math.PI / 6,
-  courses: 4,
-  courseHeight: 1.15,
-  courseTaper: 0.9,
-  /** 石垣頂面的濃密深綠樹林：棵數、環半徑、樹高與樹冠半徑。 */
-  forest: { count: 12, ringRadius: 4.4, treeHeight: 3.8, crownRadius: 1.45 },
-  /** 海鷗棲息的礁岩（[角度, 半徑, 大小]）：散在石垣腳邊的浪蝕岩。 */
-  rocks: [
-    [0.3, 8.9, 1.15],
-    [1.5, 9.4, 0.9],
-    [2.7, 8.8, 1.3],
-    [3.9, 9.3, 0.8],
-    [5.1, 9, 1.05],
-  ] as ReadonlyArray<readonly [number, number, number]>,
-  colors: {
-    stone: '#7E8386',
-    stoneDark: '#5E6366',
-    stoneLight: '#9AA0A3',
-    top: '#6E8A5C',
-    leafDark: '#2F5A3A',
-    leafMid: '#3F6B45',
-    leafLight: '#4E7C50',
-    rock: '#5A5F62',
-  },
 } as const;

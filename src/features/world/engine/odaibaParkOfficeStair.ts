@@ -122,10 +122,11 @@ export function odaibaParkOfficeRailRuns(): RailRun[] {
       toY: balcony.topY,
       height,
     },
-    // 陽台東側（靠梯頂平台的一段留空，玩家從這裡走上陽台）。
+    // 陽台東側短邊：一路封到靠牆的轉角（外梯由北側梯頂平台接上陽台，
+    // 因此東側欄杆可以整段閉合，不會在轉角留下一段 0.7m 的缺口）。
     {
       from: [balcony.maxX - 0.08, balcony.minZ + 0.08],
-      to: [balcony.maxX - 0.08, balcony.maxZ - 0.7],
+      to: [balcony.maxX - 0.08, balcony.maxZ - 0.08],
       fromY: balcony.topY,
       toY: balcony.topY,
       height,
@@ -173,6 +174,69 @@ export function odaibaParkOfficeWallRailRun(): RailRun {
     toY: stair.topY,
     height: OFFICE.balconyRail,
   };
+}
+
+/**
+ * 外梯踏步的幾何骨架：每一階的 Z 向區間與頂面高度（3D 幾何與守門測試共用）。
+ *
+ * 相鄰踏步**精準相接、互不交疊**：兩塊踏板的側面雖然落在同一個平面上，
+ * 覆蓋的 Z 區間卻完全錯開，因此不會共面打架；立面（豎板）則是正反兩面背對背，
+ * 背面一律被剔除，也不會閃爍。舊版每階多鋪 2cm 互相咬合，側面重疊成鋸齒而閃黑。
+ */
+export function odaibaParkOfficeStairTreads() {
+  const frame = odaibaParkOfficeFrame();
+  const { stair } = frame;
+  const stepMinX = stair.minX - 0.02;
+  const stepWidth = stair.maxX - stepMinX;
+  return Array.from({ length: stair.steps }, (_, index) => {
+    const topY = odaibaParkOfficeStairTopY(index);
+    // 第 index 階（0＝最下面）的踏面區間：階梯由後方（+Z）往前走，逐階往 −Z 下降。
+    const frontZ = stair.maxZ - (index + 1) * stair.tread;
+    const backZ = stair.maxZ - index * stair.tread;
+    // 階緣止滑條整條壓在踏面上、頂面比踏面高 `nosingThickness`（≥0.02m）：
+    // 兩片水平面永遠不會落在同一個 Y，階面因此不會出現黑白閃爍。
+    const nosingBottomY = topY;
+    return {
+      index,
+      minX: stepMinX,
+      maxX: stair.maxX,
+      width: stepWidth,
+      minZ: frontZ,
+      maxZ: backZ,
+      topY,
+      nosingBottomY,
+      nosingTopY: nosingBottomY + OFFICE.stair.nosingThickness,
+    };
+  });
+}
+
+/**
+ * 外梯踏步與階緣止滑條的防閃爍稽核（守門測試要求空陣列）。
+ *
+ * ① 相鄰踏步的 Z 向重疊量必須 ≤0（重疊 → 側面共面 → 斜面出現黑色鋸齒）；
+ * ② 止滑條底面離踏面 ≥0.02m（兩片水平面不共面）；
+ * ③ 每一階都必須踩在自己的頂面上（頂面高度＝`odaibaParkOfficeStairTopY`）。
+ */
+export function odaibaParkOfficeStairFaceAudit(): string[] {
+  const problems: string[] = [];
+  const treads = odaibaParkOfficeStairTreads();
+  for (let index = 1; index < treads.length; index += 1) {
+    const under = treads[index];
+    const upper = treads[index - 1];
+    const overlap = upper.minZ < under.maxZ ? under.maxZ - upper.minZ : 0;
+    if (overlap > 1e-9) {
+      problems.push(`第 ${index} 與第 ${index - 1} 階在 Z 向交疊 ${overlap.toFixed(3)}m（斜面會出現黑色鋸齒閃爍）`);
+    }
+    // `index` 越大＝越靠近陽台、越高（第 0 階在海側最低）。
+    if (under.topY - upper.topY <= 0) problems.push('外梯踏步沒有逐階往上收');
+  }
+  for (const tread of treads) {
+    if (tread.nosingTopY - tread.topY < 0.02 - 1e-9) {
+      problems.push(`第 ${tread.index} 階的止滑條與踏面不到 0.02m 的 Y 向高度差（會共面閃爍）`);
+    }
+    if (tread.nosingTopY <= tread.nosingBottomY) problems.push('階緣止滑條厚度為零');
+  }
+  return problems;
 }
 
 /** 事務所外梯與陽台稽核（守門測試要求空陣列）。 */

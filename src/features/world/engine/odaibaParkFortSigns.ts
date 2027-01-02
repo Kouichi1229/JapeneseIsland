@@ -9,7 +9,7 @@
 import { ODAIBA_PARK_FORT, ODAIBA_PARK_RELICS, ODAIBA_PARK_SIGNS } from '../../../data/world/odaibaParkLayout';
 import { ODAIBA_PARK_FORT_BOARD as BOARD } from '../../../data/world/odaibaParkFortLayout';
 import { signFaceOffsets } from './odaibaParkKit';
-import { odaibaParkMagazineSignSpot } from './odaibaParkMagazinePlan';
+import { odaibaParkMagazineSignSpot } from './odaibaParkMagazineMound';
 import { odaibaParkHexRadius } from './odaibaParkTerrain';
 
 /** 解說牌站在碎石步道內緣的基準半徑（實際落點由淨距解算決定）。 */

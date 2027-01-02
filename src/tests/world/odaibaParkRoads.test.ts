@@ -40,8 +40,11 @@ import {
   fortParapetColliders,
   mallYards,
   monorailDeckSegments,
+  monorailEnvelope,
   monorailPiers,
+  odaibaParkMonorailClearance,
   odaibaParkRoadAudit,
+  ringRoadLane,
   rainbowBridge,
   trunkBeds,
   trunkBricks,
@@ -176,12 +179,45 @@ describe('御台場沙盒：全區路網與地形輪廓', () => {
       assert.ok(pier.z > ODAIBA_PARK_BOUNDS.maxZ, '橋墩落在可行走範圍內，會擋住玩家');
       assert.equal(isOdaibaParkWater(pier.x, pier.z), false, '橋墩插進海裡');
       assert.equal(getOdaibaParkTerrainHeight(pier.x, pier.z), ODAIBA_PARK_SURFACE.ground, '橋墩沒有落在平地上');
+      // 橋墩整根坐在綠化隔離帶上（柱腳不壓到外環車道、也不跑到草帶外面）。
+      assert.ok(pier.z - MONORAIL.pierRadius >= MONORAIL.verge.minZ - 1e-9, '橋墩柱腳超出綠化隔離帶（靠車道側）');
+      assert.ok(pier.z + MONORAIL.pierRadius <= MONORAIL.verge.maxZ + 1e-9, '橋墩柱腳超出綠化隔離帶（外側）');
     }
     const segments = monorailDeckSegments();
     assert.ok(segments.length >= 10, '軌道床分段太少');
     const covered = segments.reduce((sum, segment) => sum + segment.length, 0);
     assert.ok(covered >= MONORAIL.toX - MONORAIL.fromX - 1, '軌道床沒有鋪滿整條廊道');
     assert.ok(MONORAIL.railGauge > 0.9, '兩條鋼軌的軌距太窄');
+  });
+
+  it('高架軌道整條退到外環道路外緣綠帶：與兩棟商場外牆（含雨庇）≥2.0m 零穿模、橋柱不插車道', () => {
+    const corridor = monorailEnvelope();
+    // 廊道整個落在綠化隔離帶內。
+    assert.ok(corridor.minZ >= MONORAIL.verge.minZ - 1e-9, '軌道床靠車道側超出綠化隔離帶');
+    assert.ok(corridor.maxZ <= MONORAIL.verge.maxZ + 1e-9, '軌道床外側超出綠化隔離帶');
+    // 廊道與外環車道帶零交集（橋柱不會插在車道正中央）。
+    const lane = ringRoadLane();
+    assert.ok(corridor.minZ >= lane.maxZ || corridor.maxZ <= lane.minZ, '高架軌道壓在外環車道上');
+    // 與兩棟商場（含屋簷 0.24m 外凸）的安全淨距 ≥2.0m。
+    const clearances = odaibaParkMonorailClearance();
+    assert.equal(clearances.length, 2);
+    for (const entry of clearances) {
+      assert.ok(entry.gap >= MONORAIL.clearance, `${entry.id} 與高架軌道淨距只有 ${entry.gap.toFixed(2)}m`);
+    }
+    // 幾何層：軌道床的長軸沿 X（不再是橫向一片片薄板）。
+    const decks = odaibaParkRoadParts()
+      .filter((group) => group.material.color === MONORAIL.colors.bed)
+      .flatMap((group) => group.poses);
+    assert.ok(decks.length >= 10, '軌道床沒有進到幾何層');
+    for (const pose of decks) {
+      const scale = pose.scale as readonly number[];
+      assert.ok(scale[0] > scale[2] * 2, '軌道床的長軸不在廊道方向（會變成橫向薄板）');
+    }
+    // 幾何層：綠化隔離帶真的鋪了一條草帶。
+    const verge = odaibaParkRoadParts().filter((group) => group.material.color === MONORAIL.colors.verge);
+    assert.equal(verge.length, 1, '高架軌道底下沒有綠化隔離帶');
+    const vergeBox = verge[0].poses[0];
+    assert.ok((vergeBox.position as readonly number[])[1] < MONORAIL.verge.topY, '綠化隔離帶沒有貼在地面上');
   });
 
   it('石砌防波堤陸橋：胸牆在橋面兩側、拋石沉在水裡、不擋住玩家', () => {
