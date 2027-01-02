@@ -1604,3 +1604,9 @@ html[data-theme="night-sea"] .openjlpt-option,html[data-theme="night-sea"] .open
 html[data-theme="night-sea"] .openjlpt-hint,html[data-theme="night-sea"] .openjlpt-sub,html[data-theme="night-sea"] .openjlpt-credit,html[data-theme="night-sea"] .openjlpt-instruction{color:#a9bccd}
 @media (max-width:640px){.openjlpt-options{grid-template-columns:1fr}}
 
+
+/* 左撇子模式：操作區換到左邊，清除重寫不用跨過書寫區 */
+.kana-writing.is-left-handed .kana-writing-body{grid-template-columns:minmax(250px,0.85fr) minmax(0,1fr)}
+.kana-writing.is-left-handed .kana-writing-stage{order:2}
+.kana-writing.is-left-handed .kana-writing-side{order:1}
+.kana-writing.is-left-handed.is-kana-landscape .kana-writing-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
