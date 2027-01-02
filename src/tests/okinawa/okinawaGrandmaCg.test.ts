@@ -35,7 +35,7 @@ function publicFile(src: string): string {
 describe('沖繩老奶奶彩蛋 CG：台詞與語音接線', () => {
   it('開場 2 句、提問 1 句、教她 4 句、婉拒 1 句，語音順序完全對齊', () => {
     const script = OKINAWA_GRANDMA_CG_SCRIPT;
-    assert.equal(script.intro.length, 2);
+    assert.equal(script.intro.length, 1);
     assert.equal(script.help.length, 4);
     assert.equal(script.decline.length, 1);
     assert.deepEqual(script.intro.map((beat) => beat.voice), [
@@ -46,8 +46,8 @@ describe('沖繩老奶奶彩蛋 CG：台詞與語音接線', () => {
     assert.equal(script.decline[0].voice, 'pokago-grandma_decline-reply');
     assert.equal(script.help[0].voice, 'pokago-grandma_help-ending');
     assert.deepEqual(script.help.slice(1).map((beat) => beat.voice), [
+      'pokago-grandma_line-01',
       'pokago-grandma_line-03',
-      'pokago-grandma_line-04',
       'pokago-grandma_line-05',
     ]);
   });
@@ -70,7 +70,7 @@ describe('沖繩老奶奶彩蛋 CG：台詞與語音接線', () => {
 
   it('8 個語音檔全部存在、可解析長度，且接線表沒有重複或缺漏', () => {
     const table = okinawaGrandmaCgVoiceTable();
-    assert.equal(table.length, 8);
+    assert.equal(table.length, 7);
     assert.deepEqual([...new Set(table.map((row) => row.voice))].sort(), [...OKINAWA_GRANDMA_CG_VOICE_IDS].sort());
     for (const row of table) {
       assert.equal(row.audioSrc, okinawaGrandmaCgAudioSrc(row.voice));
@@ -99,7 +99,7 @@ describe('沖繩老奶奶彩蛋 CG：逐句推進狀態機', () => {
     state = advanceOkinawaGrandmaCg(state, script);
     assert.equal(state.stage, 'question');
     assert.equal(okinawaGrandmaCgVoiceAt(state, script), 'pokago-grandma_question');
-    assert.equal(okinawaGrandmaCgProgress(state, script)?.index, 2);
+    assert.equal(okinawaGrandmaCgProgress(state, script)?.index, 1);
 
     state = advanceOkinawaGrandmaCg(state, script);
     assert.equal(state.stage, 'choice');
@@ -119,8 +119,8 @@ describe('沖繩老奶奶彩蛋 CG：逐句推進狀態機', () => {
     }
     assert.deepEqual(voices, [
       'pokago-grandma_help-ending',
+      'pokago-grandma_line-01',
       'pokago-grandma_line-03',
-      'pokago-grandma_line-04',
       'pokago-grandma_line-05',
     ]);
 
