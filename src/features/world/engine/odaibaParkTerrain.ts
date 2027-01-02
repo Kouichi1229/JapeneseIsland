@@ -17,6 +17,7 @@ import {
   ODAIBA_PARK_SHORE_Z,
   ODAIBA_PARK_SURFACE,
 } from '../../../data/world/odaibaParkLayout';
+import { getOdaibaSkywalkHeight } from './odaibaParkSkywalkPlan';
 
 /** 玩家碰撞半徑（與觀光場景的 `ACTOR_RADIUS` 相同）。 */
 export const ODAIBA_PARK_PLAYER_RADIUS = 0.28;
@@ -125,6 +126,10 @@ export function odaibaParkBridgeHeight(x: number, z: number): number | null {
  * 由高而低依序判定，最高處優先，避免高台被下方的沙灘高度蓋掉。
  */
 export function getOdaibaParkTerrainHeight(x: number, z: number): number {
+  // 雙層木棧道的上層（弧形橋面、觀景平台、轉角平台、斜坡、木階梯）優先：
+  // 玩家走在高架木棧橋上時雙腳貼齊橋板，走回下層才回到甲板高度。
+  const skywalk = getOdaibaSkywalkHeight(x, z);
+  if (skywalk !== null) return skywalk;
   const fort = odaibaParkFortHeight(x, z);
   if (fort !== null) return fort;
   const bridge = odaibaParkBridgeHeight(x, z);

@@ -37,6 +37,42 @@ export interface SpawnBounds {
   maxZ: number;
 }
 
+/**
+ * 立體排除區：整塊「禁止生成」的長方體。
+ *
+ * 彩蛋 NPC 一律站在地面，因此只要把「雪壁狹縫」與「車輛包圍盒（含車頂上方）」
+ * 連同高度範圍一起列進來，就算某個高度函式回傳車頂或雪簷的高度，
+ * 也不會有任何角色被生在車頂、雪簷或狹縫裡。
+ */
+export interface SpawnExclusion {
+  /** 白話識別碼（測試訊息用）。 */
+  label: string;
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  /** 垂直範圍：`−Infinity`～`+Infinity` 代表整根柱子都禁止生成。 */
+  minY: number;
+  maxY: number;
+}
+
+/** 座標（含腳底高度）是否落在任何一塊排除區內。 */
+export function insideSpawnExclusion(
+  exclusions: readonly SpawnExclusion[] | undefined,
+  x: number,
+  z: number,
+  y: number,
+): boolean {
+  if (!exclusions || exclusions.length === 0) return false;
+  for (const zone of exclusions) {
+    if (x < zone.minX || x > zone.maxX) continue;
+    if (z < zone.minZ || z > zone.maxZ) continue;
+    if (y < zone.minY || y > zone.maxY) continue;
+    return true;
+  }
+  return false;
+}
+
 export interface SafeSpawnPoint {
   x: number;
   z: number;
@@ -72,6 +108,8 @@ export interface WalkableFieldOptions {
   landTest?: (x: number, z: number) => boolean;
   /** 可走區域的外框；缺省為 `±(landRadius - coastInset)` 的方形。 */
   bounds?: SpawnBounds;
+  /** 追加的立體禁止生成區（雪壁狹縫、車輛包圍盒含車頂上方等）。 */
+  exclusions?: readonly SpawnExclusion[];
   coastInset?: number;
   playerRadius?: number;
   stepLimit?: number;
@@ -105,6 +143,7 @@ export function buildWalkableField({
   entrance,
   landTest,
   bounds,
+  exclusions,
   coastInset = SAFE_SPAWN_COAST_INSET,
   playerRadius = SAFE_SPAWN_PLAYER_RADIUS,
   stepLimit = SAFE_SPAWN_STEP_LIMIT,
@@ -134,7 +173,9 @@ export function buildWalkableField({
       const z = cellZ(iz);
       const index = ix * rows + iz;
       heights[index] = heightAt(x, z);
-      blocked[index] = !isLand(x, z) || circleOverlaps(obstacles, x, z, playerRadius) ? 1 : 0;
+      const insideObstacle = circleOverlaps(obstacles, x, z, playerRadius);
+      const insideForbidden = insideSpawnExclusion(exclusions, x, z, heights[index]);
+      blocked[index] = !isLand(x, z) || insideObstacle || insideForbidden ? 1 : 0;
     }
   }
 
@@ -236,6 +277,7 @@ export function createSafeSpawnChecker(options: SafeSpawnOptions): SafeSpawnChec
   } = options;
   const walkable = buildWalkableField(options);
   const isSafe = (x: number, z: number) => {
+    if (insideSpawnExclusion(options.exclusions, x, z, options.heightAt(x, z))) return false;
     if (circleOverlaps(obstacles, x, z, npcRadius)) return false;
     if (circleOverlaps(reserved, x, z, reservedGap)) return false;
     return walkable.isWalkable(x, z);

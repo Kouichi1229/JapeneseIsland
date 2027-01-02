@@ -253,9 +253,16 @@ export default function OdaibaParkScene({
         actor.current.z + moveZ * speed * delta,
         previous,
       );
-      actor.current.set(nextX, getOdaibaParkTerrainHeight(nextX, nextZ), nextZ);
-      direction.current = Math.atan2(moveX, moveZ);
-      moving.current = true;
+      // 點擊走位若被高架木棧橋的護欄或落差擋住（一步之內走不過去），
+      // 立刻取消這個目標，玩家不會原地頂著欄杆空轉。
+      if (running && Math.hypot(nextX - previous[0], nextZ - previous[1]) < 0.005) {
+        walkTarget.current = null;
+        moving.current = false;
+      } else {
+        actor.current.set(nextX, getOdaibaParkTerrainHeight(nextX, nextZ), nextZ);
+        direction.current = Math.atan2(moveX, moveZ);
+        moving.current = true;
+      }
     } else {
       moving.current = false;
     }

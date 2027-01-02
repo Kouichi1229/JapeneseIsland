@@ -24,7 +24,9 @@ import {
   type SafeSpawnOptions,
   type SpawnCandidate,
   type SpawnCircle,
+  type SpawnExclusion,
 } from '../../features/world/engine/npcSafeSpawn';
+import { tateyamaSnowCorridorExclusions } from '../../features/world/engine/tateyamaSpawnExclusions';
 
 /** 每座島最多同時登場的彩蛋角色數（與 `pickIslandEasterEggs` 的上限一致）。 */
 export const EASTER_EGG_MAX_NPCS = 2;
@@ -76,6 +78,20 @@ export function buildEasterEggSpawnPlan(
 }
 
 /**
+ * 島上追加的「立體禁止生成區」。
+ *
+ * 立山黑部的雪之大谷是整座島最窄的峽谷：兩側雪壁之間只剩一條步道，
+ * 紅白觀光巴士又停在步道上。這裡把雪壁狹縫與巴士包圍盒（含車頂上方）
+ * 明確列為禁止生成區，彩蛋角色永遠不會被生在車頂或卡進雪壁縫裡。
+ */
+export function islandSpawnExclusions(island: Island): SpawnExclusion[] {
+  if (island.landmarkType !== 'snow-corridor') return [];
+  const spot = resolveIslandSpots(island).find((entry) => entry.id === 'extent-spot-1');
+  if (!spot) return [];
+  return tateyamaSnowCorridorExclusions(spot.offset[0], spot.offset[1]);
+}
+
+/**
  * 單島漫遊：用島嶼當下的走面高度與全部碰撞圓動態採樣。
  * 玩家出生點與固定導覽 NPC 列為保留點，彩蛋角色至少離它們 2.5 單位。
  */
@@ -93,6 +109,7 @@ export function islandEasterEggSpawnPlan(island: Island, scale = 1): EasterEggSp
     obstacles,
     heightAt: (x, z) => islandGroundHeight(island, x, z),
     entrance: { x: spawnX, z: spawnZ },
+    exclusions: islandSpawnExclusions(island),
     reserved,
     preferred: spotCandidates(resolveIslandSpots(island).map((spot) => spot.offset)),
     count: EASTER_EGG_MAX_NPCS,

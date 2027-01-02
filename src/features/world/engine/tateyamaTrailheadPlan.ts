@@ -1,17 +1,22 @@
 /**
  * 立山黑部島心「立山室堂山莊／高原車站」的尺寸推導（純計算，禁 three／React）。
  *
- * 山莊的屋瓦剖面、屋瓦殘雪、看板支柱與山莊比例全部從 `TATEYAMA_TRAILHEAD`
- * 這一組資料推導；3D 幾何與守門測試共用同一份結果，任何一邊都不得另外寫死角度
- * 或高度，否則殘雪又會斜插出屋頂、支柱又會穿過牌面。
+ * 山莊是一棟「由下往上組裝的單一整體」：石砌基座 → 牆身 → 山牆 → 雙斜屋頂 → 殘雪。
+ * 所有高度只有一個基準面 `baseY = 0`（＝廣場雪面 `SITE.groundY`），
+ * 每一層的 Y 座標一律由下層頂面推導，**不得再各自加一次雪面高度**，
+ * 否則牆身會被抬到基座上方、屋頂又留在原地，整棟山莊就散成浮空碎片。
+ *
+ * 3D 幾何與守門測試共用同一份結果，任何一邊都不得另外寫死角度或高度。
  */
 import { TATEYAMA_TRAILHEAD as SITE } from '../../../data/world/tateyamaLayout';
 import { nestedPose, type PartPose, type PartVec3 } from './districtParts';
 
 /** 文字貼圖層相對和紙面的最小外推量（≥0.02 才不會 Z-Fighting 閃爍）。 */
 const SIGN_FACE_GAP = 0.02;
-/** 石砌基座底部沉進雪面的深度：只吃 3cm，防止抬升後整棟山莊浮空。 */
-export const TATEYAMA_HUT_BASE_SINK = 0.03;
+/** 石砌基座底部沉進雪面的深度：基座 minY = -0.05。 */
+export const TATEYAMA_HUT_BASE_SINK = 0.05;
+/** 牆身底部與基座頂面的重疊量（零縫隙）。 */
+export const TATEYAMA_HUT_WALL_OVERLAP = 0.05;
 const SIGN_PAPER_THICKNESS = 0.012;
 
 /** 屋瓦比牆體外擴的尺寸：左右各 0.1、前後各 0.05，往外再吃 `eave`／`eaveZ`。 */
@@ -19,6 +24,40 @@ const ROOF_WIDTH_EXTRA = 0.2;
 const ROOF_DEPTH_EXTRA = 0.1;
 /** 屋簷下緣包覆牆頂的深度。 */
 const ROOF_OVERLAP = 0.15;
+
+/**
+ * 山莊的垂直組裝骨架：所有高度都相對「廣場雪面」量測（`baseY = 0`）。
+ *
+ * 基座 `-0.05 → 0.25`、牆身 `0.20 → 1.15`（與基座重疊 0.05、零縫隙）、
+ * 屋簷下緣 `1.00`（比牆頂低 0.15）、屋脊 `1.62`。三層共用同一組座標，
+ * 任何一層都不可能再被額外抬升而浮空。
+ */
+export function tateyamaHutFrame() {
+  const hut = SITE.hut;
+  const baseBottomY = -TATEYAMA_HUT_BASE_SINK;
+  const baseTopY = hut.baseHeight - TATEYAMA_HUT_BASE_SINK;
+  const wallBottomY = baseTopY - TATEYAMA_HUT_WALL_OVERLAP;
+  const wallTopY = wallBottomY + hut.wallHeight;
+  const roofBaseY = wallTopY - ROOF_OVERLAP;
+  const ridgeY = roofBaseY + hut.roofHeight;
+  return {
+    /** 廣場雪面（島內世界高度）。 */
+    groundY: SITE.groundY,
+    baseBottomY,
+    baseTopY,
+    wallBottomY,
+    wallTopY,
+    roofBaseY,
+    ridgeY,
+    /** 各層的島內世界高度（＝雪面 ＋ 本地高度）。 */
+    worldBaseBottomY: SITE.groundY + baseBottomY,
+    worldBaseTopY: SITE.groundY + baseTopY,
+    worldWallBottomY: SITE.groundY + wallBottomY,
+    worldWallTopY: SITE.groundY + wallTopY,
+    worldRoofBaseY: SITE.groundY + roofBaseY,
+    worldRidgeY: SITE.groundY + ridgeY,
+  };
+}
 
 /** `closedGableRoofParts` 的完整參數：零件與測試都讀這一份。 */
 export function tateyamaRoofInput() {
@@ -42,6 +81,7 @@ export function tateyamaRoofInput() {
  */
 export function tateyamaRoofProfile() {
   const hut = SITE.hut;
+  const frame = tateyamaHutFrame();
   const roof = tateyamaRoofInput();
   const halfWidth = roof.width / 2;
   const height = roof.height;
@@ -52,11 +92,8 @@ export function tateyamaRoofProfile() {
   const shiftX = (roof.eave / 2) * Math.cos(slope);
   /** 斜瓦板中心相對屋簷下緣的高度（＝`closedGableRoofParts` 的 `slabCenterY`）。 */
   const slabCenterY = height / 2 - (roof.eave / 2) * Math.sin(slope);
-  const wallBaseY = SITE.groundY + hut.baseHeight - TATEYAMA_HUT_BASE_SINK;
-  const wallTopY = wallBaseY + hut.wallHeight;
-  const roofBaseY = wallTopY - ROOF_OVERLAP;
   return {
-    groundY: SITE.groundY,
+    ...frame,
     halfWidth,
     height,
     slope,
@@ -65,10 +102,6 @@ export function tateyamaRoofProfile() {
     /** 斜瓦板中心（離塔身中心軸的水平距離）。 */
     slabCenterX: halfWidth / 2 + shiftX,
     slabCenterY,
-    wallBaseY,
-    wallTopY,
-    roofBaseY,
-    ridgeY: roofBaseY + height,
     eaveTipX: halfWidth + roof.eave * Math.cos(slope),
   };
 }
@@ -107,7 +140,10 @@ export function tateyamaRoofSnowPlacements(): RoofSnowPlacement[] {
   }));
 }
 
-/** 山莊（含屋頂）的本地 → 島內座標換算。 */
+/**
+ * 山莊（含屋頂）的本地 → 島內座標換算。
+ * `y` 是「離廣場雪面多高」：雪面高度只在這裡加一次。
+ */
 export function tateyamaHutPose(localX: number, y: number, localZ: number, extra: Omit<PartPose, 'position'> = {}): PartPose {
   const hut = SITE.hut;
   return {
@@ -125,7 +161,7 @@ export function tateyamaHutPose(localX: number, y: number, localZ: number, extra
 export function tateyamaRoofSnowPoses(): PartPose[] {
   const profile = tateyamaRoofProfile();
   return tateyamaRoofSnowPlacements().map((slab) => nestedPose(
-    { position: [SITE.hut.x, profile.roofBaseY, SITE.hut.z], rotation: [0, SITE.hut.yaw, 0] },
+    { position: [SITE.hut.x, profile.worldRoofBaseY, SITE.hut.z], rotation: [0, SITE.hut.yaw, 0] },
     {
       position: [slab.localX, slab.localY, 0],
       rotation: [0, 0, slab.rotationZ],
@@ -181,14 +217,33 @@ export function tateyamaHutBoardPose(): PartPose {
 export function tateyamaHutMetrics() {
   const hut = SITE.hut;
   const profile = tateyamaRoofProfile();
-  const totalHeight = profile.ridgeY - SITE.groundY;
   return {
-    totalHeight,
+    totalHeight: profile.ridgeY,
     width: hut.width,
-    aspect: totalHeight / hut.width,
+    aspect: profile.ridgeY / hut.width,
     wallRatio: hut.wallHeight / hut.width,
     roofRatio: hut.roofHeight / hut.wallHeight,
     /** 屋簷下緣必須低於牆頂 0.15，山莊不會從側面透空。 */
     roofOverlap: profile.wallTopY - profile.roofBaseY,
   };
+}
+
+/**
+ * 組裝稽核（幾何守門測試用）：三層必須層層相疊、零浮空、零縫隙。
+ * 回傳每個違規項目的白話說明，空陣列代表整棟山莊一體成型。
+ */
+export function tateyamaHutAssemblyAudit() {
+  const frame = tateyamaHutFrame();
+  const hut = SITE.hut;
+  const problems: string[] = [];
+  if (frame.baseBottomY > -0.05 + 1e-9) problems.push('石砌基座沒有深嵌地面（minY 應 ≤ -0.05）');
+  if (frame.baseTopY < 0.2 || frame.baseTopY > 0.3) problems.push('石砌基座頂面不在 0.25 附近');
+  if (frame.wallBottomY > frame.baseTopY - 0.05 + 1e-9) problems.push('牆身底部與基座頂面之間留有縫隙');
+  if (frame.wallBottomY < frame.baseTopY - 0.3) problems.push('牆身陷進基座太深');
+  if (frame.wallTopY - frame.wallBottomY < hut.wallHeight - 1e-9) problems.push('牆身高度不足');
+  if (frame.roofBaseY > frame.wallTopY - 0.15 + 1e-9) problems.push('屋簷下緣沒有包覆牆頂 0.15');
+  if (frame.ridgeY - frame.roofBaseY < hut.wallHeight * 0.45) problems.push('斜屋頂高度不到牆身 0.45 倍');
+  const aspect = frame.ridgeY / hut.width;
+  if (aspect < 0.55 || aspect > 1.15) problems.push(`山莊高寬比失真（${aspect.toFixed(2)}）`);
+  return problems;
 }

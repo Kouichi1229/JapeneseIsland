@@ -86,80 +86,100 @@ function heightMarkers(): PartGroup[] {
   ];
 }
 
-/** 紅白雙色的立山黑部高原觀光巴士（四顆加寬外推的輪胎與白色輪框）。 */
+/**
+ * 紅白雙色的立山黑部高原觀光巴士。
+ *
+ * 前後兩軸共四顆黑色輪胎（不可只剩中間兩顆）：輪心到車身中線的距離＝
+ * 車身半寬 − 「內緣咬進車身側緣的深度」＋ 半個輪胎厚度，因此輪胎內側整半顆
+ * 埋進車身輪拱、外側只露出半顆輪胎厚度，四顆輪胎都緊貼車身、不會浮貼在外側。
+ * 原本懸在車身外的獨立灰色擋泥板條已全部移除，改為收在車身底盤輪廓內的下緣飾板。
+ */
 function sightseeingBus(): PartGroup[] {
   const bus = TATEYAMA_BUS;
-  const wheelY = bus.wheelRadius;
-  const bodyBottom = wheelY;
+  const cos = Math.cos(bus.yaw);
+  const sin = Math.sin(bus.yaw);
+  const halfWidth = bus.width / 2;
+  /**
+   * 輪心到車身中線的距離：輪胎外側只露出 `wheelVisible` 比例的厚度，
+   * 其餘（`1 - wheelVisible` ＝ `wheelEmbed` 0.08）整段咬進車身輪拱。
+   */
+  const wheelAxis = halfWidth + bus.wheelWidth * (bus.wheelVisible - 0.5);
+  const bodyBottom = bus.wheelRadius;
   const lowerHeight = bus.bodyHeight * 0.58;
   const upperHeight = bus.bodyHeight * 0.42;
-  /**
-   * 輪心到車身中線的距離：輪胎內側咬進車身底盤側緣 `wheelEmbed`，
-   * 外側只露出半個輪胎厚度，輪胎與車身緊密相連、不會懸空外推。
-   */
-  const wheelAxis = bus.width / 2 - bus.wheelEmbed + bus.wheelWidth / 2;
-  const base = { position: [bus.x, 0, bus.z] as PartVec3, rotation: [0, bus.yaw, 0] as PartVec3 };
-  const at = (y: number): PartPose => ({ ...base, position: [bus.x, y, bus.z] as PartVec3 });
-  const place = (sideX: number, sideZ: number, radius: number): PartVec3 => [
-    bus.x + Math.cos(bus.yaw) * sideX * radius - Math.sin(bus.yaw) * sideZ * (bus.length * 0.3),
-    wheelY,
-    bus.z + Math.sin(bus.yaw) * sideX * radius + Math.cos(bus.yaw) * sideZ * (bus.length * 0.3),
+  /** 車身本地座標（dx 橫向、dz 縱向）→ 島內世界座標。 */
+  const at = (dx: number, y: number, dz: number): PartVec3 => [
+    bus.x + cos * dx - sin * dz,
+    y,
+    bus.z + sin * dx + cos * dz,
   ] as PartVec3;
+  const body = (y: number, extra: Omit<PartPose, 'position'> = {}): PartPose => ({
+    position: at(0, y, 0),
+    rotation: [0, bus.yaw, 0] as PartVec3,
+    ...extra,
+  });
   const wheels: PartPose[] = [-1, 1].flatMap((sideX) => [-1, 1].map((sideZ) => ({
-    position: place(sideX, sideZ, wheelAxis),
+    position: at(sideX * wheelAxis, bus.wheelRadius, sideZ * bus.axleOffset),
     rotation: [0, bus.yaw, Math.PI / 2] as PartVec3,
     scale: [bus.wheelRadius, bus.wheelWidth, bus.wheelRadius] as PartVec3,
   })));
   // 白色輪框中心點：貼在輪胎外側面，輪子一眼就看得到。
   const hubs: PartPose[] = [-1, 1].flatMap((sideX) => [-1, 1].map((sideZ) => ({
-    position: place(sideX, sideZ, wheelAxis + bus.wheelWidth / 2 + bus.hubThickness / 2),
+    position: at(
+      sideX * (wheelAxis + bus.wheelWidth / 2 + bus.hubThickness / 2),
+      bus.wheelRadius,
+      sideZ * bus.axleOffset,
+    ),
     rotation: [0, bus.yaw, Math.PI / 2] as PartVec3,
     scale: [bus.hubRadius, bus.hubThickness, bus.hubRadius] as PartVec3,
   })));
   return [
-    // 輪拱：車身側面下緣的深色飾板，輪胎收在拱口裡而不是浮在車身外。
-    part(UNIT_BOX, mat(bus.trimColor, { roughness: 0.88, metalness: 0.15 }), [-1, 1].flatMap((sideX) => [-1, 1].map((sideZ) => ({
-      position: [
-        bus.x + Math.cos(bus.yaw) * sideX * (bus.width / 2 - 0.01) - Math.sin(bus.yaw) * sideZ * (bus.length * 0.3),
-        wheelY + bus.wheelRadius * 0.55,
-        bus.z + Math.sin(bus.yaw) * sideX * (bus.width / 2 - 0.01) + Math.cos(bus.yaw) * sideZ * (bus.length * 0.3),
-      ] as PartVec3,
-      rotation: [0, bus.yaw, 0] as PartVec3,
-      scale: [0.04, bus.wheelRadius * 1.5, bus.wheelRadius * 2.6] as PartVec3,
-    }))), { castShadow: true }),
+    // 底盤下緣飾板：寬度收在車身輪廓之內，不會像舊版一樣凸出車身側面。
+    part(UNIT_BOX, mat(bus.trimColor, { roughness: 0.88, metalness: 0.15 }), {
+      ...body(bodyBottom + 0.02),
+      scale: [bus.width * 0.94, 0.05, bus.length * 0.92] as PartVec3,
+    }),
     part(UNIT_BOX, mat(bus.bodyRed, { roughness: 0.82, metalness: 0.1 }), {
-      ...at(bodyBottom + lowerHeight / 2),
+      ...body(bodyBottom + lowerHeight / 2),
       scale: [bus.width, lowerHeight, bus.length] as PartVec3,
     }, { castShadow: true, receiveShadow: true }),
     part(UNIT_BOX, mat(bus.bodyWhite, { roughness: 0.84 }), {
-      ...at(bodyBottom + lowerHeight + upperHeight / 2),
+      ...body(bodyBottom + lowerHeight + upperHeight / 2),
       scale: [bus.width, upperHeight, bus.length] as PartVec3,
     }, { castShadow: true }),
     // 車窗帶與白色腰線：比車身略寬 0.01，貼在車體外皮上不閃爍。
     part(UNIT_BOX, mat(bus.windowColor, { roughness: 0.42, metalness: 0.2 }), {
-      ...at(bodyBottom + lowerHeight + upperHeight * 0.52),
+      ...body(bodyBottom + lowerHeight + upperHeight * 0.52),
       scale: [bus.width + 0.012, upperHeight * 0.52, bus.length * 0.84] as PartVec3,
     }),
     part(UNIT_BOX, mat(bus.bodyWhite, { roughness: 0.8 }), {
-      ...at(bodyBottom + lowerHeight * 0.72),
+      ...body(bodyBottom + lowerHeight * 0.72),
       scale: [bus.width + 0.01, 0.06, bus.length * 0.98] as PartVec3,
     }),
     part(UNIT_BOX, mat(bus.trimColor, { roughness: 0.7, metalness: 0.3 }), {
-      ...at(bodyBottom + bus.bodyHeight + 0.02),
+      ...body(bodyBottom + bus.bodyHeight + 0.02),
       scale: [bus.width * 0.94, 0.04, bus.length * 0.96] as PartVec3,
     }),
     part(UNIT_CYLINDER, mat(bus.wheelColor, { roughness: 0.9 }), wheels),
     part(UNIT_CYLINDER, mat(bus.hubColor, { roughness: 0.55, metalness: 0.15 }), hubs),
     // 車頭大燈。
     part(UNIT_SPHERE, mat('#FFF3C4', { roughness: 0.4, emissive: '#FFD98A', emissiveIntensity: 0.5 }), [-1, 1].map((side) => ({
-      position: [
-        bus.x + Math.cos(bus.yaw) * side * 0.18 - Math.sin(bus.yaw) * (bus.length / 2),
-        bodyBottom + lowerHeight * 0.6,
-        bus.z + Math.sin(bus.yaw) * side * 0.18 + Math.cos(bus.yaw) * (bus.length / 2),
-      ] as PartVec3,
+      position: at(side * 0.18, bodyBottom + lowerHeight * 0.6, bus.length / 2),
       scale: 0.045,
     }))),
   ];
+}
+
+/** 觀光巴士的世界座標包圍盒（彩蛋 NPC 安全生成排除區共用）。 */
+export function tateyamaBusFootprint(): { minX: number; maxX: number; minZ: number; maxZ: number } {
+  const bus = TATEYAMA_BUS;
+  const halfLength = bus.length / 2;
+  const halfWidth = bus.width / 2;
+  const cos = Math.abs(Math.cos(bus.yaw));
+  const sin = Math.abs(Math.sin(bus.yaw));
+  const spanX = halfLength * sin + halfWidth * cos;
+  const spanZ = halfLength * cos + halfWidth * sin;
+  return { minX: bus.x - spanX, maxX: bus.x + spanX, minZ: bus.z - spanZ, maxZ: bus.z + spanZ };
 }
 
 export function tateyamaSnowCorridorParts(): PartGroup[] {

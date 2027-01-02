@@ -80,16 +80,19 @@ export const TATEYAMA_BUS = {
   width: 0.58,
   bodyHeight: 0.42,
   roofHeight: 0.2,
-  /** 四顆加寬外推的黑色輪胎：輪心推到車身外側，正面與側面都看得見。 */
-  wheelRadius: 0.11,
-  wheelWidth: 0.14,
   /**
-   * 輪胎內側收進車身底盤側緣的深度：等於半個輪胎厚度，
-   * 因此輪心正好落在車身側面上（內側咬進車身、外側只露出半顆輪胎）。
+   * 前後兩軸共四顆黑色輪胎（軸距 ＝ `axleOffset`）：
+   * 輪胎內緣整半顆咬進車身側緣（`wheelEmbed` 0.08 ≥ 0.02），
+   * 外側只露出半顆輪胎厚度，四顆輪胎都緊貼車身、不會浮貼在車身外。
    */
-  wheelEmbed: 0.07,
+  axleOffset: 0.4,
+  wheelRadius: 0.125,
+  wheelWidth: 0.16,
+  wheelEmbed: 0.08,
+  /** 輪胎外側露出的厚度比例（0.5＝只露出半顆輪胎）。 */
+  wheelVisible: 0.5,
   /** 白色輪框中心點（貼在輪胎外側面）。 */
-  hubRadius: 0.045,
+  hubRadius: 0.05,
   hubThickness: 0.02,
   bodyRed: '#C0392B',
   bodyWhite: '#F7F7F5',
@@ -273,8 +276,11 @@ export const TATEYAMA_TRAILHEAD = {
     roofHeight: 0.62,
     eave: 0.14,
     eaveZ: 0.12,
-    /** 石砌基座（深嵌地面）與正面門檻石的厚度。 */
-    baseHeight: 0.12,
+    /**
+     * 石砌基座厚 0.30：底部 −0.05 深嵌雪面、頂面 0.25（`tateyamaHutFrame` 依此推導）。
+     * 牆身底部 0.20 再與基座頂面重疊 0.05，整棟山莊一體成型、零縫隙。
+     */
+    baseHeight: 0.3,
     thresholdHeight: 0.06,
     /** 屋瓦斜板厚度：殘雪層據此平鋪在瓦面上。 */
     tileThickness: 0.05,

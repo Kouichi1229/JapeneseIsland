@@ -17,6 +17,7 @@
 - 2-13 彩蛋 NPC 單次進島抽籤鎖定、立山黑部與富良野細節精修
 - 2-14 台場主島微調＋御台場海濱公園＆台場公園純造景沙盒
 - 2-15 御台場沙盒 3.5 倍擴大（五分區）＋主島與立山黑部四項視覺修復
+- 2-16 立山室堂山莊一體成型＋雪之大谷彩蛋 NPC 禁生成區＋御台場西段雙層木棧橋
 
 ---
 
@@ -147,3 +148,9 @@
         • 主島修復：`islandLayout.ts` 的 `ODAIBA_BRIDGE.z` −1.35→1.6、`rampStartX` 2.2→3.0、橋塔 [4.65, 7.15]，`ODAIBA_COVE` 跟著移到（7.9, −1.9）：橋面北側護欄離入口灰色圓形廣場前緣 0.66m、南側護欄離富士電視台台階 3.19m（原 0.45m）。`odaiba.tsx` 的銜接步道延長到 `rampStartX`。
         • 立山黑部修復：`tateyamaLayout.ts` 新增 `TATEYAMA_TRAILHEAD.groundY`(0.56)，`tateyamaTrailheadPlan.ts` 的 `tateyamaHutPose`／屋頂剖面／看板框（`baseY`／`paperZ`／`faceZ`）全部加上雪面高度，`TATEYAMA_HUT_BASE_SINK`(0.03) 讓石砌基座微幅入地；巴士 `wheelOutset` 改為 `wheelEmbed`(0.07)＝半個輪胎厚度，輪心落在車身側面（內側咬進車身、外側只露出半顆），並補上四片深色輪拱飾板。
         • 守門測試：`src/tests/world/odaibaPark.test.ts`（五分區走面高度與動線、碰撞不落海、四大史跡零穿模、地坪層差、屋頂與木牌幾何、無 NPC、英日文零殘留、單檔 ≤400 行）、`src/tests/world/odaibaParkExpansion.test.ts`（3.5 倍面積、五分區座標、建築 AABB 淨距、六片牌面文字外推 ≥0.02）、`odaibaLandmark.test.ts`（彩虹大橋前移與水池同步、入口指示牌文字外推 ≥0.02）、`tateyamaHutAndFragments.test.ts`（山莊整體抬升、基座微幅入地、立柱踩在雪面、零漂浮碎塊）、`tateyamaLandmark.test.ts`（輪胎收進輪拱、內側咬進 ≥0.02、外側只露半顆）。
+2-16. 立山室堂山莊一體成型 ＋ 雪之大谷彩蛋 NPC 禁生成區 ＋ 御台場西段雙層木棧橋：
+        • 立山室堂山莊（任務一）：`tateyamaTrailheadPlan.ts` 新增 `tateyamaHutFrame()`，把「石砌基座 −0.05～0.25／牆身 0.20～1.15／屋簷 1.00／屋脊 1.62」收成一組相對廣場雪面的骨架，`tateyamaHutPose()` **只加一次** `SITE.groundY`。原本牆身與橫樑各自再加一次雪面高度，才會出現「灰基座貼地、白方塊＋四根木棍＋細紅框浮在半空」的散架現象；現在牆底與基座頂面重疊 0.05、屋簷下緣壓在牆頂下 0.15，`tateyamaHutAssemblyAudit()` 為空陣列即代表一體成型。基座加厚到 0.30（`TATEYAMA_TRAILHEAD.hut.baseHeight`），山莊高寬比 1.08。
+        • 觀光巴士與彩蛋禁生成區（任務一）：`TATEYAMA_BUS` 改為 `axleOffset`（前後兩軸）＋ `wheelEmbed` 0.08 ＋ `wheelVisible` 0.5，四顆輪胎分屬 LF／RF／LB／RB，內側整半顆咬進車身、外側只露半顆；懸在車身外的獨立灰色擋泥板條已刪除，改成收在車身輪廓內的下緣飾板。`features/world/engine/tateyamaSpawnExclusions.ts` 以 `tateyamaSnowCorridorExclusions()` 把「雪壁狹縫」與「觀光巴士包圍盒（含車頂上方）」列成兩塊立體排除區，`npcSafeSpawn` 新增 `SpawnExclusion`／`insideSpawnExclusion()` 與 `WalkableFieldOptions.exclusions`，`components/world/easterEggSpawnPlan.islandSpawnExclusions()` 只在 `landmarkType === 'snow-corridor'` 時掛上，彩蛋角色永遠不會被生在車頂或雪壁縫裡。
+        • 御台場西段雙層木棧橋（任務二）：尺寸在 `data/world/odaibaParkWestLayout.ts`（`ODAIBA_PARK_SKYWALK`／`ODAIBA_PARK_WEST_GREEN`），走面推導在 `features/world/engine/odaibaParkSkywalkPlan.ts`（弧形橋面 1.5m、觀景木平台、兩端轉角平台、東端平緩斜坡坡度 0.24、西端 7 階木階梯），幾何分別在 `odaibaParkSkywalkParts.ts`（橋板、木欄杆、圓柱橋墩、鋼管斜撐、平台、斜坡、階梯）與 `odaibaParkWestGreenParts.ts`（三層樹冠常綠樹、松樹、花崗岩塊矮牆、橘棕色木長椅一排、深灰石磚＋黃導盲磚、深棕金屬欄杆與復古黑色路燈、女神像前方木柵欄與花圃）。`getOdaibaParkTerrainHeight()` 先查 `getOdaibaSkywalkHeight()`，玩家站在橋面、平台、斜坡與階梯上雙腳都貼齊木板。`odaibaParkCollision` 新增 `ODAIBA_PARK_STEP_LIMIT` 0.45：一步高低差超過門檻就退回上一格，等於把橋面護欄與橋板側緣變成實體邊界（走不上半空中的橋面，也不會從橋邊掉下來），`OdaibaParkScene` 的點擊走位被擋住時會自動取消目標。
+        • 電子看板黑屏（任務二）：`odaibaParkSouthParts` 移除螢幕中央切半的灰色柱子、螢幕面板改亮色底；`odaibaParkDigitalBoardPose(side)` 提供正反兩面，`OdaibaParkSigns` 兩面都貼「お台場海浜公園｜ようこそお台場へ」歡迎畫面（外推 ≥0.02）。牌面文字與 HUD 文案另外搬到 `data/world/odaibaParkSignage.ts`，`odaibaParkLayout.ts` 只留尺寸表。
+        • 守門測試：`src/tests/world/odaibaParkSkywalk.test.ts`（走面註冊、斜坡坡度與階梯單階高度、實際走一趟上下橋、下層無法穿越欄杆上橋、橋墩支撐、欄杆線段、樹冠層次與淨距、矮牆／長椅／花圃淨距、電子看板雙面外推與移除灰柱、≤400 行與 engine 純 TS）、`src/tests/world/tateyamaSpawnExclusion.test.ts`（山莊骨架與幾何層層相疊零縫隙、巴士四輪兩軸、禁生成區高度涵蓋車頂、彩蛋站位不在禁生成區且貼地、全站島嶼仍生得出兩個站位）。不動 LocalStorage key、存檔結構與 `public/` 既有素材。

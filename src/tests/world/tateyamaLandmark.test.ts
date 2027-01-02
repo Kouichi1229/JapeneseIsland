@@ -170,12 +170,34 @@ describe('立山黑部三景點（施工單任務二）', () => {
     assert.ok(wheels && wheels.poses.length === 4, '觀光巴士缺少四顆輪胎');
     const hubs = parts.find((group) => group.material.color === bus.hubColor);
     assert.ok(hubs && hubs.poses.length === 4, '輪胎缺少白色輪框中心點');
-    const arches = parts.find((group) => group.material.color === bus.trimColor);
-    assert.ok(arches && arches.poses.length === 4, '車身缺少輪拱飾板');
+    // 懸在車身外的獨立灰色擋泥板條已全部拆除：車身飾板的橫向寬度一律收在車身輪廓之內。
+    const trims = parts.filter((group) => group.material.color === bus.trimColor);
+    assert.ok(trims.length > 0, '車身缺少下緣飾板');
+    for (const group of trims) {
+      const [width] = geometryArgs(group);
+      for (const pose of group.poses) {
+        const lateralHalf = (width * Math.abs(poseScale(pose)[0])) / 2;
+        assert.ok(lateralHalf <= bus.width / 2 + 1e-9, '車身飾板凸出車身側面（懸浮擋泥板條仍在）');
+      }
+    }
     for (const pose of wheels.poses) {
       const { y } = translationOf(pose);
       assert.ok(Math.abs(y - bus.wheelRadius) < 1e-9, '輪胎必須貼地');
     }
+    // 四顆輪胎必須分屬「前後兩軸 × 左右兩側」，不能只剩中間兩顆。
+    const wheelAxisExpected = bus.width / 2 - bus.wheelEmbed + bus.wheelWidth / 2;
+    const sides = new Set<string>();
+    for (const pose of wheels.poses) {
+      const { x, z } = translationOf(pose);
+      const lateral = (x - bus.x) * Math.cos(bus.yaw) + (z - bus.z) * Math.sin(bus.yaw);
+      const longitudinal = -(x - bus.x) * Math.sin(bus.yaw) + (z - bus.z) * Math.cos(bus.yaw);
+      assert.ok(Math.abs(Math.abs(lateral) - wheelAxisExpected) < 1e-9, '輪心沒有貼齊車身側緣');
+      assert.ok(Math.abs(Math.abs(longitudinal) - bus.axleOffset) < 1e-9, '輪胎不在前後兩軸上');
+      sides.add(`${lateral > 0 ? 'R' : 'L'}${longitudinal > 0 ? 'F' : 'B'}`);
+    }
+    assert.equal(sides.size, 4, '四顆輪胎必須前後兩軸左右對稱各一顆');
+    assert.ok(bus.wheelRadius >= bus.bodyHeight * 0.28, '輪胎半徑小於車身高度的 0.28 倍（看起來沒有輪子）');
+    assert.ok(bus.wheelEmbed >= 0.02, '輪胎內側沒有咬進車身側緣');
     // 輪胎內側咬進車身側緣 `wheelEmbed`（≥0.02），外側只露出半個輪胎厚度。
     const wheelAxis = bus.width / 2 - bus.wheelEmbed + bus.wheelWidth / 2;
     const bodyHalfWidth = bus.width / 2;
