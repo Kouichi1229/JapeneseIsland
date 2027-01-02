@@ -15,6 +15,7 @@
 - 2-11 好古園茶室柱網精修與立山黑部三景點重製
 - 2-12 北海道・富良野島減法重整＋彩蛋 NPC 動態安全生成
 - 2-13 彩蛋 NPC 單次進島抽籤鎖定、立山黑部與富良野細節精修
+- 2-14 台場主島微調＋御台場海濱公園＆台場公園純造景沙盒
 
 ---
 
@@ -128,3 +129,11 @@
         • 立山黑部精修（任務二）：`data/world/tateyamaLayout.ts` 新增 `poolWaterY`（水潭水面 0.03）、`rainbowArc`（`Math.PI`）、`rainbowCenterY`（＝水面 ＋ 管徑）、`rainbowCenterZ`、巴士 `wheelWidth`／`wheelOutset`／`hubRadius`／`hubColor`、雪壁 `markerZ`／`markerThickness`／`markerDepth`（背面木柱 `markerPostColor` 已刪除）、`MIKURIGAIKE.footScale`／`footHeight`／`saddlePad`／`saddleHeightRatio`／`snowlines`／`peakFootColor` 與 `platform.angle`。`districtParts.geo` 新增 `torusArc` 幾何鍵（`TorusGeometry` 的 arc 參數，`DistrictInstancedBatch` 同步支援）。彩虹改成**正面朝向遊客的上半圓拱**（`arc = π`、`rotation = [0,0,0]`、弧腳停在水面），雙洩洪門的水柱以 ±`gates` 對稱、柱底落在水上並各濺一圈浪花。雪壁 15m／18m 刻度牌只貼在內側面（厚度一半埋進雪裡），巴士四顆輪胎加寬外推（輪心 `width/2 + wheelOutset`）＋白色輪框中心點。島心山小屋牆身 0.95／斜屋頂 0.62（`wallHeight / width ≥ 0.55`），門窗高度改由牆身推導。御庫裏池木棧道半徑 1.62（內緣 1.48）、岩塊外緣 ≤ 1.25、觀景平台坐在 45° 方位的走道缺口上（`mikurigaikePlankAngles`／`mikurigaikePlatformPose` 是唯一來源），五座岩峰山腳半徑互相重疊＋山腳丘陵＋四段鞍部連成連續稜線，雪帽底緣半徑一律等於岩壁在雪線高度的半徑（貼合坡面，懸空白色方片已全部拆除）。
         • 富良野精修（任務三）：純幾何 `furanoWindmill.ts` 的 `furanoWindmillBladeParts` 改成**標準十字四葉扇葉**（深木色主樑＋單側米白帆面＋逐葉木格柵＋中央圓軸盤，繞塔身正面軸線 `rotation.z` 平穩旋轉），`furanoClusters` 新增 `bladeStock`／`bladeRungs`。木棧橋穿模的根因是「街區群組高度」與「走面高度」都把橋板抬升算了兩次：`furanoLayout` 新增 `furanoGroundHeight`（不含橋板）與 `FURANO_BOARDWALK_TOP_Y`（＝草地 ＋ `deckRise`），`furanoSpotGroundY` 與 `islandLayout.islandLandmarkBaseY` 一律取地表高度，`furanoTerrainHeight` 才是玩家雙腳的走面；兩端斜板中心再下沉半個板厚的法向量（`rampDrop`），板面與走面斜坡共線。
         • 守門測試：`src/tests/world/easterEggVisit.test.ts`（50% 出現機率、同趟造訪 40 次走近都不換角色與座標、未出現的造訪也不會突然冒出、換島與重登才重抽、巴士／水池／山體必避開且腳底貼地、元件不得再自行抽角色、三個場景都接上 hook、檔案 ≤ 400 行）、`src/tests/world/tateyamaLandmark.test.ts`（半圓彩虹弧腳貼水面與正面朝向、雙閘門對稱放水、刻度牌貼內側且無背面木柱、巴士輪胎加寬外推與白色輪框、山小屋不壓扁、連峰山脊相連與雪帽貼坡、木棧道／平台／岩石零重疊）、`src/tests/world/furanoFarmPondWindmill.test.ts`（橋面走面高度逐塊等於橋板頂面、斜坡板面與走面共線、風車四葉 90 度對稱與木格柵）。不動 LocalStorage key、存檔結構與 `public/` 既有素材。
+
+2-14. 台場主島微調 ＋ 御台場海濱公園＆台場公園純造景沙盒：
+        • 主島微調（任務一）：純計算 `features/world/engine/odaibaBoardwalkProps.ts`（`odaibaStatueBaseRect`／`odaibaBoardwalkRailRects`／`odaibaBenchRect`／`odaibaBenchClearance`／`odaibaBenchClearanceReport`，`ODAIBA_BENCH_SAFE_GAP = 0.4`），長椅座標在 `data/world/odaibaLayout.ts` 的 `ODAIBA_BOARDWALK_BENCHES`。長椅與自由女神像石座、木棧道四邊欄杆的 AABB 淨距一律 ≥0.4m，場景與測試共用同一份算式，禁止在 `odaiba.tsx` 另寫座標。入口拱門牌面改成純觀光導覽標示「お台場海浜公園｜御台場公園入口」（英文 `Odaiba Marine Park Entrance`），牌面不得再出現「1:1」「實境場景」等工程字眼。
+        • 沙盒尺寸表：`data/world/odaibaParkLayout.ts`（`ODAIBA_PARK_SURFACE` 地坪高度、四大分區建築／碼頭／沙灘／石垣／史跡座標、`ODAIBA_PARK_SIGNS` 牌面、`ODAIBA_PARK_UI` 文案）。地坪高度層差一律 ≥0.015（水面 0.02／沙灘 0.10／地面 0.30／木棧道 0.45／碼頭 0.78／石垣平台 1.05／土壘高台 2.05）。
+        • 走面與碰撞：`features/world/engine/odaibaParkTerrain.ts` 的 `getTerrainHeight`（＝`getOdaibaParkTerrainHeight`）註冊木棧道甲板與東側下坡道、碼頭棧橋與上橋斜坡、弧形沙灘與上岸斜坡、跨海陸橋、六角石垣平台、草坡土壘、六階石階；`isOdaibaParkWater` 用「岸線 + 沙灘內凹弧線 + 六角軸向半徑（`odaibaParkHexRadius`，與 `CylinderGeometry` 6 段完全吻合）」判定海面，`resolveOdaibaParkPosition` 推出建築／護欄／礁岩碰撞並在踩到海面時退回上一格。純 TS，禁 three／React。
+        • 幾何積木與分區：`odaibaParkKit.ts`（實心山牆稜柱屋頂 `gableRoof`、護欄 `railRun`、雙柱木牌 `doublePostSign`（柱頂止於牌框下緣）、石階 `stoneStairRun`）＋ `odaibaParkWestParts.ts`（分區①木棧道／自由女神像基座／磯浜礁岩）、`odaibaParkHarbourParts.ts`（分區②碼頭／海上巴士／候船室／雙層管理事務所＋外梯）、`odaibaParkBeachParts.ts`（分區③弧形沙灘／艇庫／Marine House／禁止游泳木牌）、`odaibaParkFortParts.ts`（分區④海堤陸橋／石垣土壘／石階／砲台跡・火薬庫跡・陣屋跡・かまど跡）。
+        • 3D 與進出流程：`components/world/OdaibaParkSandbox.tsx`（Canvas／HUD／虛擬搖桿／返回按鈕）、`components/world/odaiba-park/OdaibaParkScene.tsx`（光源、批次幾何、自由女神像、出口光圈、玩家控制器）、`OdaibaParkGround.tsx`（陸地與海面，沙灘段後方逐段補草地）、`OdaibaParkSigns.tsx`（CanvasTexture 牌面，依語系換字並在卸載時 dispose）。主島入口由 `IslandWalkScene` 的 `onEnterOdaibaPark` ＋ `odaibaSeasidePortalTrigger` 觸發，出口光圈與 HUD 按鈕都回到 `conjecture-island`。**沙盒內不得出現任何固定 NPC 或對話劇情腳本**（純造景、可行走動線、雙向進出）。
+        • 守門測試：`src/tests/world/odaibaPark.test.ts`（四大分區走面高度、整條動線不落海且落差 ≤0.25m、16 方位碰撞不進海、出生點與出口距離、四大史跡落在高台內且淨距 ≥0.4m、地坪層差 ≥0.015、屋頂高度 ≥牆身 0.45 倍且下緣咬住牆頂、雙柱木牌柱頂止於牌框下緣、沙盒無 NPC 與對話、英日文零中文殘留、單檔 ≤400 行與 engine 純 TS）。

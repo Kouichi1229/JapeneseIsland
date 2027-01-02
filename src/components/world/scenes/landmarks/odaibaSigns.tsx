@@ -4,7 +4,7 @@
  * 台場兩塊牌面的文字貼圖：
  * 1. `FujiTvBoard`：富士電視台底座正面的「FUJI TV／フジテレビ」門牌。
  * 2. `SeasideParkBoard`：御台場海濱公園入口拱門的指示牌
- *    「お台場海浜公園｜御台場海濱公園（1:1 實境場景入口）」。
+ *    「お台場海浜公園｜御台場公園入口」（純觀光導覽標示）。
  *
  * 牌框與木柱都在純幾何片段（`odaibaFujiTvParts`／`odaibaSeasidePortal`），
  * 這裡只疊文字。貼圖在語言切換或卸載時 dispose，不會留在 GPU 記憶體。

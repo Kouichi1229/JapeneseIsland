@@ -774,6 +774,7 @@ export const en: TranslationDictionary = {
   '返回學習頁': 'Back to the learning page',
   '返回敬語島': 'Back to Keigo Island',
   '正在金澤茶屋街散步中…': 'Strolling the Kanazawa tea street…',
+  '正在御台場海濱公園散步中…': 'Strolling the Odaiba marine park…',
   '進入茶屋街實境體驗': 'Enter the Chaya District',
   '京都石板老街載入中…': "Loading Kyoto's stone-paved streets…",
   '正在鋪設二年坂石階與町家木簷': 'Laying the Ninenzaka steps and machiya eaves',

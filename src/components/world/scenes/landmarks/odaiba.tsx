@@ -19,7 +19,8 @@ import {
   odaibaSeasidePortalParts,
   odaibaSeasidePortalRing,
 } from '@/features/world/engine/odaibaSeasidePortal';
-import { ODAIBA_SEASIDE_PARK as PARK } from '@/data/world/odaibaLayout';
+import { ODAIBA_BOARDWALK_BENCHES, ODAIBA_SEASIDE_PARK as PARK, type OdaibaBenchSpec } from '@/data/world/odaibaLayout';
+import { odaibaBenchSurfaceY } from '@/features/world/engine/odaibaBoardwalkProps';
 import { FujiTvBoard, SeasideParkBoard } from './odaibaSigns';
 import { playPortalWarp } from '@/utils/soundEffects';
 
@@ -43,9 +44,25 @@ export function RailRun({ from, to, y, height = 0.52, night = false }: { from: [
 }
 
 /* ------------------------------------------------------------------ *
+ * 木棧道觀景長椅：座標、朝向與尺寸全部讀 `ODAIBA_BOARDWALK_BENCHES`，
+ * 由 `odaibaBenchClearance` 保證與自由女神像石座、四邊欄杆至少 0.4m 淨距。
+ * ------------------------------------------------------------------ */
+
+export function OdaibaBoardwalkBench({ bench, surfaceY }: { bench: OdaibaBenchSpec; surfaceY: number }) {
+  return <group position={[bench.x, surfaceY + 0.2, bench.z]} rotation={[0, bench.yaw, 0]}>
+    <mesh castShadow><boxGeometry args={[bench.width, 0.07, bench.depth - 0.01]} /><meshStandardMaterial color="#a9764a" roughness={0.92} /></mesh>
+    <mesh position={[0, 0.24, -0.12]} rotation={[-0.18, 0, 0]}><boxGeometry args={[bench.width, 0.24, 0.05]} /><meshStandardMaterial color="#a9764a" roughness={0.92} /></mesh>
+    {[-bench.width * 0.36, bench.width * 0.36].map((bx) => <mesh key={bx} position={[bx, -0.1, 0]}>
+      <boxGeometry args={[0.06, 0.2, 0.24]} />
+      <meshStandardMaterial color="#7d5a3c" roughness={0.95} />
+    </mesh>)}
+  </group>;
+}
+
+/* ------------------------------------------------------------------ *
  * 御台場海濱公園入口：木質雙柱拱門 ＋ 指示牌 ＋ 地面發光互動光圈。
  * 座標、柱高與觸發半徑全部讀 `features/world/engine/odaibaSeasidePortal`，
- * 是下一階段「1:1 御台場海濱公園實境地圖」的標準入口觸發點。
+ * 是「御台場海濱公園＆台場公園」實境沙盒的標準入口觸發點。
  * ------------------------------------------------------------------ */
 
 export function OdaibaSeasideParkPortal({ baseY, night }: { baseY: number; night: boolean }) {
@@ -163,12 +180,7 @@ export function OdaibaSeasidePark({ night }: { night: boolean }) {
       <RailRun from={[-deck.halfWidth, -deck.halfDepth]} to={[deck.halfWidth, -deck.halfDepth]} y={0} night={night} />
       <RailRun from={[-deck.halfWidth, deck.halfDepth]} to={[-deck.stairHalfWidth, deck.halfDepth]} y={0} night={night} />
       <RailRun from={[deck.stairHalfWidth, deck.halfDepth]} to={[deck.halfWidth, deck.halfDepth]} y={0} night={night} />
-      {/* 觀景長椅與海濱燈柱 */}
-      {[[-1.55, -0.55], [0.6, -0.55]].map(([bx, bz]) => <group key={`bench-${bx}`} position={[bx, 0.2, bz]}>
-        <mesh castShadow><boxGeometry args={[0.9, 0.07, 0.3]} /><meshStandardMaterial color="#a9764a" roughness={0.92} /></mesh>
-        <mesh position={[0, 0.24, -0.12]} rotation={[-0.18, 0, 0]}><boxGeometry args={[0.9, 0.24, 0.05]} /><meshStandardMaterial color="#a9764a" roughness={0.92} /></mesh>
-        {[-0.32, 0.32].map((bx2) => <mesh key={bx2} position={[bx2, -0.1, 0]}><boxGeometry args={[0.06, 0.2, 0.24]} /><meshStandardMaterial color="#7d5a3c" /></mesh>)}
-      </group>)}
+      {/* 海濱燈柱（長椅改由 `OdaibaBoardwalkBench` 依淨距表獨立擺放） */}
       {[[-deck.halfWidth + 0.35, -deck.halfDepth + 0.35], [deck.halfWidth - 0.4, -deck.halfDepth + 0.35]].map(([lx, lz]) => <group key={`lamp-${lx}`} position={[lx, 0, lz]}>
         <mesh position={[0, 0.62, 0]}><cylinderGeometry args={[0.035, 0.045, 1.24, 6]} /><meshStandardMaterial color="#5f6a70" metalness={0.4} roughness={0.5} /></mesh>
         <mesh position={[0, 1.3, 0]}><sphereGeometry args={[0.12, 10, 8]} /><meshStandardMaterial color="#fff6dd" emissive={night ? NIGHT_AMBER : '#ffe2a1'} emissiveIntensity={night ? 2.2 : 0.55} toneMapped={false} /></mesh>
@@ -193,6 +205,12 @@ export function OdaibaSeasidePark({ night }: { night: boolean }) {
     </mesh>}
     {/* 自由女神像旁的海濱步道入口：雙柱拱門、指示牌與發光互動光圈 */}
     <OdaibaSeasideParkPortal baseY={deck.y} night={night} />
+    {/* 觀景長椅：甲板右側一張、階梯下方入口廣場一張（皆與石座保持 ≥0.4m 淨距） */}
+    {ODAIBA_BOARDWALK_BENCHES.map((bench) => <OdaibaBoardwalkBench
+      key={bench.id}
+      bench={bench}
+      surfaceY={odaibaBenchSurfaceY(bench, deck.y, ISLAND_SURFACE_Y)}
+    />)}
     {/* 台階下方的海濱步道鋪面：把拱門光圈接到入口廣場（貼地，不浮空） */}
     <mesh position={[PARK.x, ISLAND_SURFACE_Y + 0.006, deck.stairStartZ + 0.4]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
       <planeGeometry args={[1.6, 0.8]} />

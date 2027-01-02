@@ -791,6 +791,11 @@ html[data-theme="night-sea"] .site-footer-notice-body p{color:#CBD5E1}
  * 金澤・東茶屋街：學習頁茶屋入口與茶屋街實境體驗標示
  * ------------------------------------------------------------------ */
 .tea-street-shell{background:radial-gradient(circle at 50% 18%,#f6e7c8 0%,#d9c4a0 55%,#9e8a6d 100%)}
+/* 御台場海濱公園實境沙盒：東京灣的清晨／夜色漸層，HUD 壓在左上角不擋海景。 */
+.odaiba-park-shell{background:radial-gradient(circle at 50% 14%,#dff2fb 0%,#a9d6ea 48%,#4f86a3 100%)}
+.odaiba-park-shell.theme-night{background:radial-gradient(circle at 50% 14%,#22304f 0%,#141d33 55%,#080d18 100%)}
+.odaiba-park-hud{max-width:min(360px,calc(100vw - 28px))}
+.odaiba-park-hud h2{font-size:17px}
 .tea-street-sign{display:grid;place-items:center;width:62px;height:104px;padding:5px 3px;border:3px solid #3a2a1d;border-radius:4px;background:linear-gradient(#fbf0cf,#eed8a2);color:#3a2418;box-shadow:0 0 12px #ffcf7a99;line-height:1.05}
 .tea-street-sign strong{font-size:20px;font-weight:900;writing-mode:vertical-rl;letter-spacing:.12em}
 .tea-street-sign small{font-size:7px;font-weight:800;letter-spacing:.08em;color:#7a4a2c}

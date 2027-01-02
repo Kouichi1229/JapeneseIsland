@@ -3,9 +3,8 @@
  *
  * 自由女神像旁的海濱步道起點由三件東西組成：
  * 1. 木質雙柱拱門（柱腳貼在木棧道甲板上，橫樑咬住兩根柱子）。
- * 2. 拱門上的指示牌「お台場海浜公園｜御台場海濱公園（1:1 實境場景入口）」。
- * 3. 甲板面上的發光互動光圈：站在圈內即觸發入口提示，是下一階段
- *    1:1 御台場海濱公園實境地圖的標準入口觸發點。
+ * 2. 拱門上的指示牌「お台場海浜公園｜御台場公園入口」（純觀光導覽標示）。
+ * 3. 甲板面上的發光互動光圈：站在圈內即切換進入御台場海濱公園實境沙盒。
  * 本檔禁止引入 three／React／瀏覽器 API。
  */
 import { ODAIBA_SEASIDE_PARK as PARK } from '../../../data/world/odaibaLayout';
@@ -113,7 +112,7 @@ export function odaibaSeasidePortalBoardPose(baseY: number): PartPose {
 
 /**
  * 入口觸發判定：玩家是否站進發光光圈（純數學，不依賴場景）。
- * 下一階段的 1:1 御台場海濱公園實境地圖直接沿用這個判定。
+ * `IslandWalkScene` 走進圈內就切換到御台場海濱公園實境沙盒。
  */
 export function odaibaSeasidePortalTrigger(x: number, z: number): boolean {
   return Math.hypot(x - PARK.x, z - PARK.z) <= PARK.triggerRadius;

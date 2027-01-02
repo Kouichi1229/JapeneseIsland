@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import * as THREE from 'three';
 import { islands } from '@/data/islands';
-import { FUJI_TV, ODAIBA_SEASIDE_PARK } from '@/data/world/odaibaLayout';
+import { FUJI_TV, ODAIBA_BOARDWALK_BENCHES, ODAIBA_SEASIDE_PARK } from '@/data/world/odaibaLayout';
 import type { Island } from '@/types';
 import {
   ISLAND_SURFACE_Y,
@@ -17,6 +17,13 @@ import {
   odaibaBridgeCableY,
   resolveIslandSpots,
 } from '@/components/world/islandLayout';
+import {
+  ODAIBA_BENCH_SAFE_GAP,
+  odaibaBenchClearanceReport,
+  odaibaBenchSurfaceY,
+  odaibaStatueBaseRect,
+  rectGap,
+} from '@/features/world/engine/odaibaBoardwalkProps';
 import { poseMatrix, type PartGroup } from '@/features/world/engine/districtParts';
 import { fujiTvFrame, fujiTvParts } from '@/features/world/engine/odaibaFujiTvParts';
 import {
@@ -207,10 +214,43 @@ describe('東京都・台場（推測與傳聞島）：彩虹大橋內收、富�
     assert.deepEqual(floatingFragments(parts, baseY + 0.02).map((entry) => entry.color), [], '拱門有懸空構件');
   });
 
+  it('木棧道長椅與自由女神像石座、欄杆保持 ≥0.4m 淨距（零重疊穿模）', () => {
+    const deck = ODAIBA_BOARDWALK;
+    const statue = odaibaStatueBaseRect();
+    // 石座本身仍然完整落在甲板上，長椅才不會被擠到欄杆外。
+    assert.ok(statue.minX >= deck.x - deck.halfWidth, '石座超出甲板左緣');
+    assert.ok(statue.maxZ <= deck.z + deck.halfDepth, '石座超出甲板前緣');
+    const report = odaibaBenchClearanceReport(deck);
+    assert.equal(report.length, ODAIBA_BOARDWALK_BENCHES.length, '長椅數量與尺寸表不一致');
+    for (const entry of report) {
+      assert.ok(
+        entry.gap >= ODAIBA_BENCH_SAFE_GAP,
+        `長椅 ${entry.id} 淨距不足（${entry.gap.toFixed(3)}m < ${ODAIBA_BENCH_SAFE_GAP}m）`,
+      );
+    }
+    // 兩張長椅彼此不得重疊。
+    assert.equal(rectGap(report[0].rect, report[1].rect) > 0, true, '兩張長椅互相穿模');
+    // 長椅都必須站在甲板或入口廣場的地面上（不是浮在半空中）。
+    for (const bench of ODAIBA_BOARDWALK_BENCHES) {
+      const surfaceY = odaibaBenchSurfaceY(bench, deck.y, ISLAND_SURFACE_Y);
+      assert.ok(
+        surfaceY === deck.y || surfaceY === ISLAND_SURFACE_Y,
+        `長椅 ${bench.id} 站在未知的高度`,
+      );
+    }
+    // 場景真的讀同一份長椅尺寸表（不是另一組寫死的座標）。
+    const landmark = read('src/components/world/scenes/landmarks/odaiba.tsx');
+    assert.match(landmark, /ODAIBA_BOARDWALK_BENCHES\.map/, '場景沒有讀長椅尺寸表');
+  });
+
   it('入口以中英／日文牌面呈現，英文版零中文殘留', () => {
-    assert.match(ODAIBA_SEASIDE_PARK.label.ja, /お台場海浜公園/);
-    assert.match(ODAIBA_SEASIDE_PARK.label.zh, /御台場海濱公園/);
-    assert.match(ODAIBA_SEASIDE_PARK.label.en, /Odaiba Seaside Park/);
+    // 純觀光導覽標示「お台場海浜公園｜御台場公園入口」，不再出現工程字眼。
+    assert.equal(ODAIBA_SEASIDE_PARK.label.ja, 'お台場海浜公園');
+    assert.equal(ODAIBA_SEASIDE_PARK.label.zh, '御台場公園入口');
+    assert.equal(ODAIBA_SEASIDE_PARK.label.en, 'Odaiba Marine Park Entrance');
+    for (const text of [ODAIBA_SEASIDE_PARK.label.ja, ODAIBA_SEASIDE_PARK.label.zh, ODAIBA_SEASIDE_PARK.label.en]) {
+      assert.doesNotMatch(text, /1:1|實境場景|real-scene|Real Scene/i, '入口牌仍留有工程字眼');
+    }
     const sign = read('src/components/world/scenes/landmarks/odaibaSigns.tsx');
     assert.match(sign, /isEnglish \? PARK\.label\.en : PARK\.label\.zh/, '指示牌沒有跟著語系切換');
     // 註解可以寫中文，程式碼字串不行（英文版會殘留中文）。
