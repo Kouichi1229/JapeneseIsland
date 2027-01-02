@@ -4,7 +4,7 @@
  * 單島漫遊的「玩家 ↔ NPC」圓形碰撞登記表。
  *
  * 駐守 NPC（導覽人偶、致敬角色）的位置由 `islandNpcPosition` 與
- * `easterEggSlotsForIsland` 算出，路人的即時座標由 `TouristNpcs` 每幀寫進
+ * `easterEggSpawnPlan` 依當下地形動態算出，路人的即時座標由 `TouristNpcs` 每幀寫進
  * `registry`；玩家每一步都以「玩家半徑 + NPC 半徑」把所有 NPC 推開，
  * 因此走近任何一位 NPC 都會自然停在身旁對話，絕不互相重疊穿模。
  * 純推開的數學在 `features/world/engine/npcCollision`。

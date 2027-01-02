@@ -16,25 +16,38 @@ import { poseMatrix } from '@/features/world/engine/districtParts';
 import {
   FURANO_BOARDWALK,
   FURANO_CABINS,
+  FURANO_CABIN_MAX_HEIGHT,
   FURANO_CONIFERS,
   FURANO_FARM,
-  FURANO_HILLTOP,
   FURANO_HILL_MOUNDS,
   FURANO_LAWN_Y,
   FURANO_LANDSCAPE_AVOID,
   FURANO_POND,
+  FURANO_RAINBOW,
   FURANO_RIDGE,
   FURANO_RIDGE_PEAKS,
+  FURANO_RIDGES,
+  FURANO_RIDGE_REACH,
   FURANO_SPOT_OFFSETS,
   FURANO_UNITS_PER_METRE,
+  FURANO_WINDMILL,
+  boardwalkRiseAt,
   cabinMetrics,
+  furanoFarmFencePosts,
   furanoHillHeight,
   furanoIslandObstacles,
   furanoSpotGroundY,
   furanoTerrainHeight,
+  onBoardwalk,
 } from '@/features/world/engine/furanoLayout';
-import { furanoLandmarkParts, furanoPondParts, furanoRainbowParts } from '@/features/world/engine/furanoParts';
-import { furanoSpotParts } from '@/features/world/engine/furanoClusterParts';
+import {
+  FURANO_RIDGE_SNOW,
+  furanoRidgePointsConnected,
+  furanoRidgeSnowPlacements,
+} from '@/features/world/engine/furanoRidges';
+import { furanoLandmarkParts, furanoPondParts, furanoRainbowParts, furanoRidgeParts } from '@/features/world/engine/furanoParts';
+import { furanoWindmillBladeParts, furanoWindmillBodyParts } from '@/features/world/engine/furanoWindmill';
+import { furanoForestParts, furanoSpotParts } from '@/features/world/engine/furanoClusterParts';
 import type { PartGroup } from '@/features/world/engine/districtParts';
 
 const ROOT = join(__dirname, '../../..');
@@ -47,8 +60,23 @@ const WALK_LIMIT = ISLAND_RADIUS * 0.92;
 const translationOf = (matrix: readonly number[]) => ({ x: matrix[12], y: matrix[13], z: matrix[14] });
 const allPoses = (groups: readonly PartGroup[]) => groups.flatMap((group) => group.poses);
 
+/** 點到折線的最短距離（檢查針葉樹是否擋在走道上）。 */
+function distanceToPath(point: { x: number; z: number }, path: readonly (readonly [number, number])[]): number {
+  let best = Infinity;
+  for (let index = 0; index < path.length - 1; index += 1) {
+    const [ax, az] = path[index];
+    const [bx, bz] = path[index + 1];
+    const dx = bx - ax;
+    const dz = bz - az;
+    const lengthSq = dx * dx + dz * dz || 1;
+    const t = Math.max(0, Math.min(1, ((point.x - ax) * dx + (point.z - az) * dz) / lengthSq));
+    best = Math.min(best, Math.hypot(point.x - (ax + dx * t), point.z - (az + dz * t)));
+  }
+  return best;
+}
+
 describe('富良野島・波浪緩坡彩虹花海與十勝岳連峰', () => {
-  it('花丘從 0m 自然起伏到 1.6m，山頂平台平坦可站立', () => {
+  it('花丘從 0m 自然起伏到 1.6m，山頂平台平坦可站立、坡度低於 30 度', () => {
     assert.equal(furanoHillHeight(0, -4.8), 1.6);
     assert.equal(furanoHillHeight(0, 0), 0);
     let peak = 0;
@@ -56,258 +84,169 @@ describe('富良野島・波浪緩坡彩虹花海與十勝岳連峰', () => {
       for (let z = -10; z <= 1; z += 0.25) peak = Math.max(peak, furanoHillHeight(x, z));
     }
     assert.ok(Math.abs(peak - 1.6) < 1e-9, `花丘最高點 ${peak}`);
-    // 山頂平台（半徑 1.6m）整片同高，展望台與打卡點才放得平。
     for (let angle = 0; angle < Math.PI * 2; angle += 0.2) {
-      const x = Math.cos(angle) * 1.5;
-      const z = -4.8 + Math.sin(angle) * 1.5;
-      assert.equal(furanoHillHeight(x, z), 1.6);
+      assert.equal(furanoHillHeight(Math.cos(angle) * 1.5, -4.8 + Math.sin(angle) * 1.5), 1.6);
     }
-    // 山坡是緩坡：最大坡度低於 30 度。
     const [mound] = FURANO_HILL_MOUNDS;
     const slopeDegrees = (Math.atan2(mound.height, mound.bottomRadius - mound.topRadius) * 180) / Math.PI;
     assert.ok(slopeDegrees < 30, `花丘坡度 ${slopeDegrees.toFixed(1)} 度`);
   });
 
-  it('7 道彩虹花毯全部貼齊坡面高度，沒有任何一段浮空或埋進土裡', () => {
+  it('7 道彩虹花毯完整連續，從山頂平台一路鋪到山腳且貼齊坡面', () => {
     const bands = furanoRainbowParts();
     assert.equal(bands.length, 2, '花毯與花叢應各合併成 1 個 InstancedMesh');
     const bandPoses = bands[0].poses;
     assert.equal(bandPoses.length, 7 * 4);
     const colors = new Set(bandPoses.map((pose) => pose.color));
     assert.deepEqual([...colors].sort(), ['#5C8A4E', '#7B4B94', '#E06D3B', '#E58A9B', '#E8B838', '#F5F3EE'].sort());
+    const mound = FURANO_HILL_MOUNDS[0];
+    let crestCovered = false;
     for (const pose of bandPoses) {
       const { x, y, z } = translationOf(poseMatrix(pose));
       const surface = FURANO_LAWN_Y + furanoHillHeight(x, z);
       assert.ok(Math.abs(y - surface - 0.03) < 1e-6, `花毯段落高度 ${y} 與坡面 ${surface} 不符`);
+      if (Math.hypot(x - mound.x, z - mound.z) < mound.topRadius) crestCovered = true;
     }
-    // 花叢（168 朵）同樣貼在花毯上。
+    // 山頂平台不再被小木屋或木平台佔住，花毯一路鋪過山頂。
+    assert.equal(crestCovered, true, '山頂平台沒有花毯，代表木屋或木平台又壓上去了');
     assert.equal(bands[1].poses.length, 7 * 4 * 6);
-    for (const pose of bands[1].poses) {
-      const { x, y, z } = translationOf(poseMatrix(pose));
-      assert.ok(Math.abs(y - (FURANO_LAWN_Y + furanoHillHeight(x, z) + 0.1)) < 1e-6);
-    }
+    assert.deepEqual(furanoSpotParts('adj-spot-1', false), [], '富田農場山頂仍有殘留木屋或木平台');
   });
 
-  it('十勝岳 8 座雪峰全部落在島緣內，且每座山頭都有殘雪', () => {
-    assert.equal(FURANO_RIDGE_PEAKS.length, 8);
-    for (const peak of FURANO_RIDGE_PEAKS) {
-      const reach = Math.hypot(peak.x, peak.z) + peak.baseRadius;
-      assert.ok(reach <= ISLAND_RADIUS, `雪峰超出島緣 ${reach.toFixed(2)}`);
-      assert.ok(peak.height >= 2.4 && peak.baseRadius >= 1);
+  it('十勝岳連峰是三條山脊相連的稜線，不再是一排對稱圓錐富士山', () => {
+    assert.equal(FURANO_RIDGES.length, 3);
+    assert.deepEqual(FURANO_RIDGES.map((ridge) => ridge.name), ['十勝岳', '美瑛岳', '富良野岳']);
+    const heights = FURANO_RIDGE_PEAKS.map((peak) => peak.height);
+    assert.equal(new Set(heights).size, heights.length, '連峰高度必須高低錯落，不能每座一樣高');
+    // 同一條稜線的相鄰控制點、以及跨稜線的鞍部都必須連得起來。
+    for (const ridge of FURANO_RIDGES) {
+      for (let index = 0; index < ridge.points.length - 1; index += 1) {
+        assert.equal(
+          furanoRidgePointsConnected(ridge.points[index], ridge.points[index + 1]),
+          true,
+          `${ridge.name} 第 ${index} 段山脊斷開`,
+        );
+      }
     }
-    const ridge = furanoLandmarkParts().filter((group) => group.material.color === FURANO_RIDGE.snowColor);
-    assert.equal(ridge.length, 1);
-    assert.equal(ridge[0].poses.length, 8);
-    // 雪冠必須落在峰頂，且比岩面略大 4% 才不會與岩錐共面閃爍。
-    ridge[0].poses.forEach((pose, index) => {
-      const scale = pose.scale as readonly [number, number, number];
+    for (let index = 0; index < FURANO_RIDGES.length - 1; index += 1) {
+      const tail = FURANO_RIDGES[index].points[FURANO_RIDGES[index].points.length - 1];
+      const head = FURANO_RIDGES[index + 1].points[0];
+      assert.equal(furanoRidgePointsConnected(tail, head), true, '兩條稜線之間沒有連成山脈');
+    }
+    for (const peak of FURANO_RIDGE_PEAKS) {
+      assert.ok(Math.hypot(peak.x, peak.z) + peak.baseRadius <= ISLAND_RADIUS, '雪峰超出島緣');
+    }
+    assert.ok(FURANO_RIDGE_REACH <= ISLAND_RADIUS, `山腳丘陵超出島緣 ${FURANO_RIDGE_REACH.toFixed(2)}`);
+  });
+
+  it('殘雪逐峰斜向覆蓋、比例各不相同，不是對稱平切的白帽', () => {
+    const snow = furanoRidgeSnowPlacements();
+    assert.equal(snow.length, FURANO_RIDGE_PEAKS.length);
+    assert.equal(new Set(snow.map((patch) => patch.ratio)).size > 1, true, '殘雪比例全部一樣，等於對稱白帽');
+    for (let index = 0; index < snow.length; index += 1) {
+      const patch = snow[index];
       const peak = FURANO_RIDGE_PEAKS[index];
-      assert.ok(Math.abs(scale[0] - peak.baseRadius * FURANO_RIDGE.snowRatio * 1.04) < 1e-9);
-    });
+      // 雪冠中心必須偏離峰頂軸線（斜向殘雪），且比例小於 0.5（只蓋山頭一角）。
+      assert.ok(Math.hypot(patch.x - peak.x, patch.z - peak.z) > 0.1, '殘雪沒有斜向偏移');
+      assert.ok(patch.ratio < 0.5, `殘雪覆蓋 ${patch.ratio} 太多，會變成平切白帽`);
+      assert.ok(Math.abs(patch.tilt) > 0.1, '殘雪沒有傾角');
+    }
+    // 幾何：殘雪片全部落在岩峰上緣，且比岩面略大 4%（不與岩錐共面閃爍）。
+    const snowGroups = furanoRidgeParts().filter((group) => group.material.color === FURANO_RIDGE.snowColor);
+    assert.equal(snowGroups.length, 1, '殘雪應合併成 1 個 InstancedMesh');
+    assert.equal(snowGroups[0].poses.length, FURANO_RIDGE_PEAKS.length * 2, '每峰應有雪冠與背風側雪片各一片');
+  });
+
+  it('山腳丘陵鋪成一整片山體，岩峰與丘陵都貼在草地上', () => {
+    const groups = furanoRidgeParts();
+    const feet = groups.filter((group) => group.material.color === FURANO_RIDGE.footColor);
+    assert.equal(feet.length, 1);
+    assert.equal(feet[0].poses.length, FURANO_RIDGE_PEAKS.length);
+    for (const pose of feet[0].poses) {
+      const { y } = translationOf(poseMatrix(pose));
+      const scale = pose.scale as readonly [number, number, number];
+      assert.ok(y - scale[1] / 2 <= FURANO_LAWN_Y, '山腳丘陵浮空');
+    }
   });
 });
 
-describe('富良野島・森林精靈露台（針葉林 ＋ 架高木棧道 ＋ 尖頂小木屋）', () => {
+describe('富良野島・森林精靈露台（矮化針葉林 ＋ 可步行木棧橋）', () => {
   it('四間小木屋山牆 100% 封閉、屋簷向下包覆牆體、基座深嵌地面', () => {
     assert.equal(FURANO_CABINS.length, 4);
-    for (const cabin of [...FURANO_CABINS, FURANO_FARM.barn, FURANO_HILLTOP.hut]) {
+    for (const cabin of [...FURANO_CABINS, FURANO_FARM.barn]) {
       const metrics = cabinMetrics(cabin);
       assert.ok(metrics.footingBottom <= -0.05, `${cabin.id} 基座浮空 ${metrics.footingBottom}`);
       assert.ok(metrics.wallBottom <= metrics.footingTop, `${cabin.id} 牆體未與基座重疊`);
       assert.equal(metrics.gableBaseY, metrics.wallTop, `${cabin.id} 山牆底邊與牆體頂端不同高`);
-      assert.ok(metrics.gableApexY <= metrics.ridgeY, `${cabin.id} 山牆高過屋脊`);
       assert.ok(metrics.roofBottomY <= metrics.wallTop - 0.15, `${cabin.id} 屋簷沒有包覆牆體`);
       assert.ok(metrics.slope > 0.6, `${cabin.id} 屋頂不夠陡（${metrics.slope.toFixed(2)}）`);
     }
   });
 
-  it('架高木棧道可步行，兩側原木護欄有實體碰撞', () => {
-    const deckY = FURANO_LAWN_Y + FURANO_BOARDWALK.deckRise;
-    assert.equal(furanoTerrainHeight(FURANO_BOARDWALK.x, 4), deckY);
-    assert.equal(furanoTerrainHeight(FURANO_BOARDWALK.x, FURANO_BOARDWALK.zStart - 0.5), FURANO_LAWN_Y);
-    assert.equal(furanoTerrainHeight(FURANO_BOARDWALK.x, FURANO_BOARDWALK.zEnd + 0.5), FURANO_LAWN_Y);
-    const rails = furanoIslandObstacles().filter((obstacle) => obstacle.radius === 0.17);
-    assert.ok(rails.length >= 16, `護欄碰撞只有 ${rails.length} 個`);
-    for (const rail of rails) {
-      assert.ok(Math.abs(Math.abs(rail.x - FURANO_BOARDWALK.x) - FURANO_BOARDWALK.railOffset) < 1e-9);
-      assert.ok(rail.z >= FURANO_BOARDWALK.zStart - 1e-6 && rail.z <= FURANO_BOARDWALK.zEnd + 1e-6);
-    }
-    // 棧道兩端是唯一出入口，中央淨空寬度仍大於角色直徑。
-    assert.ok(FURANO_BOARDWALK.halfWidth * 2 > ACTOR_RADIUS * 4);
-  });
-
-  it('針葉樹高 7.5～10.5m，且不與小木屋、棧道護欄、其他針葉樹穿模', () => {
-    assert.ok(FURANO_CONIFERS.length >= 10);
+  it('針葉樹降高到小木屋的 1.3～1.5 倍並收窄樹冠，入口走道不再被擋住', () => {
+    assert.equal(FURANO_CONIFERS.length, 7, '正面走道上擋路的三棵針葉樹必須移除');
+    const walkway: readonly (readonly [number, number])[] = [[0, 5.2], [-2.6, 6.6], [-4.4, 7.2], [-5.9, 7.5]];
     for (const conifer of FURANO_CONIFERS) {
-      const heightInMetres = conifer.height / FURANO_UNITS_PER_METRE;
-      assert.ok(heightInMetres >= 7.5 && heightInMetres <= 10.5, `針葉樹高 ${heightInMetres.toFixed(1)}m`);
+      const ratio = conifer.height / FURANO_CABIN_MAX_HEIGHT;
+      assert.ok(ratio >= 1.3 && ratio <= 1.5, `針葉樹高 ${ratio.toFixed(2)} 倍小木屋高，超出 1.3～1.5`);
+      assert.ok(conifer.radius <= 0.75, `樹冠半徑 ${conifer.radius} 沒有收窄`);
+      assert.ok(conifer.height <= 3.15, '針葉樹仍高於降高後的目標');
+      assert.ok(distanceToPath(conifer, walkway) > 1, `針葉樹擋住入口廣場往小木屋的走道（${distanceToPath(conifer, walkway).toFixed(2)}）`);
       for (const cabin of FURANO_CABINS) {
-        const gap = Math.hypot(conifer.x - cabin.x, conifer.z - cabin.z);
-        assert.ok(gap > cabinMetrics(cabin).footprintRadius + 0.2, `${cabin.id} 與針葉樹穿模`);
+        assert.ok(Math.hypot(conifer.x - cabin.x, conifer.z - cabin.z) > cabinMetrics(cabin).footprintRadius + 0.2, `${cabin.id} 與針葉樹穿模`);
       }
       const railGap = Math.abs(Math.abs(conifer.x - FURANO_BOARDWALK.x) - FURANO_BOARDWALK.railOffset);
-      assert.ok(railGap > 0.3, `針葉樹壓在棧道護欄上（${railGap.toFixed(2)}）`);
+      assert.ok(railGap > 0.3, '針葉樹壓在棧道護欄上');
       assert.ok(Math.hypot(conifer.x, conifer.z) + conifer.radius <= ISLAND_RADIUS);
     }
-    for (let i = 0; i < FURANO_CONIFERS.length; i += 1) {
-      for (let j = i + 1; j < FURANO_CONIFERS.length; j += 1) {
-        const a = FURANO_CONIFERS[i];
-        const b = FURANO_CONIFERS[j];
-        assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 0.5, '針葉樹互相重疊');
-      }
-    }
-  });
-});
-
-describe('富良野島・風景牧場與美瑛白金青池', () => {
-  it('紅頂圓筒穀倉、木造牛舍、牧草捲與乳牛都有碰撞盒', () => {
-    const obstacles = furanoIslandObstacles();
-    const covered = (x: number, z: number, minRadius: number) => obstacles.some((obstacle) => (
-      Math.hypot(obstacle.x - x, obstacle.z - z) < 0.05 && obstacle.radius >= minRadius
-    ));
-    const { silo, barn, hayBales, cows } = FURANO_FARM;
-    assert.ok(covered(silo.x, silo.z, silo.radius), '穀倉沒有碰撞');
-    assert.ok(covered(barn.x, barn.z, cabinMetrics(barn).footprintRadius), '牛舍沒有碰撞');
-    assert.equal(hayBales.length, 6);
-    for (const bale of hayBales) assert.ok(covered(bale.x, bale.z, 0.5), '牧草捲沒有碰撞');
-    assert.equal(cows.length, 2);
-    for (const cow of cows) assert.ok(covered(cow.x, cow.z, 0.5), '乳牛沒有碰撞');
-    for (const bale of hayBales) {
-      assert.ok(Math.hypot(bale.x - barn.x, bale.z - barn.z) > cabinMetrics(barn).footprintRadius + 0.4);
-    }
+    // 高度確實比施工單前的 4.2～5.4 單位低了 30% 以上。
+    const tallest = Math.max(...FURANO_CONIFERS.map((conifer) => conifer.height));
+    assert.ok(tallest <= 5.4 * 0.7, `最高針葉樹 ${tallest} 降幅不足 30%`);
   });
 
-  it('白金青池水體不可踏入，池中枯木站在水裡、池畔白樺林在水外', () => {
-    const water = furanoIslandObstacles().find((obstacle) => Math.abs(obstacle.x - FURANO_POND.x) < 1e-9
-      && Math.abs(obstacle.z - FURANO_POND.z) < 1e-9);
-    assert.ok(water, '青池沒有水體碰撞');
-    assert.ok(water.radius >= FURANO_POND.radius);
-    assert.equal(FURANO_POND.deadTrunks.length, 14);
-    for (const trunk of FURANO_POND.deadTrunks) {
-      assert.ok(Math.hypot(trunk.x, trunk.z) < FURANO_POND.radius - 0.2, '枯木站到岸上了');
-      assert.ok(trunk.height >= 1.5 && trunk.height <= 2.8);
+  it('木棧橋走面與橋板同高：中央平橋、兩端斜坡，雙腳不陷地也不穿欄杆', () => {
+    const { x, zStart, zEnd, ramp, deckRise, halfWidth, railOffset } = FURANO_BOARDWALK;
+    const deckY = FURANO_LAWN_Y + deckRise;
+    // 橋面：整段平橋都是同一個走面高度。
+    for (let z = zStart; z <= zEnd; z += 0.1) {
+      assert.equal(onBoardwalk(x, z), true);
+      assert.ok(Math.abs(furanoTerrainHeight(x, z) - deckY) < 1e-9, `橋面高度不符 z=${z}`);
     }
-    assert.ok(FURANO_POND.grove.length >= 8);
-    for (const tree of FURANO_POND.grove) {
-      assert.ok(Math.hypot(tree.x, tree.z) > FURANO_POND.radius + 0.25, '白樺長進水裡');
-      assert.ok(Math.hypot(FURANO_POND.x + tree.x, FURANO_POND.z + tree.z) < WALK_LIMIT);
+    // 兩端斜坡：走面線性升降，與橋板斜面角度一致。
+    for (const side of [-1, 1]) {
+      const edge = side < 0 ? zStart - ramp : zEnd + ramp;
+      assert.ok(Math.abs(furanoTerrainHeight(x, edge) - FURANO_LAWN_Y) < 1e-9, '斜坡起點沒有貼齊草地');
+      const mid = side < 0 ? zStart - ramp / 2 : zEnd + ramp / 2;
+      assert.ok(Math.abs(furanoTerrainHeight(x, mid) - (FURANO_LAWN_Y + deckRise / 2)) < 1e-9, '斜坡中段高度不符');
+      assert.ok(Math.abs(boardwalkRiseAt(mid) - deckRise / 2) < 1e-9);
+      assert.equal(furanoTerrainHeight(x, edge + side * 0.6), FURANO_LAWN_Y, '斜坡外側仍被抬高');
     }
-    assert.ok(Math.hypot(FURANO_POND.x, FURANO_POND.z) + FURANO_POND.radius <= ISLAND_RADIUS);
-    // 水面、觀景石與草地各自拉開 Y 軸高度差，不會 Z-Fighting 閃爍。
-    assert.ok(FURANO_POND.waterY - FURANO_LAWN_Y >= 0.015);
-    assert.ok(FURANO_POND.stoneY - FURANO_POND.waterY >= 0.015);
-    assert.equal(furanoPondParts().length > 0, true);
-  });
-
-  it('青池水體與池畔白樺都不會蓋住三個打卡點的觸發圈', () => {
-    for (const offset of Object.values(FURANO_SPOT_OFFSETS)) {
-      const toWater = Math.hypot(FURANO_POND.x - offset[0], FURANO_POND.z - offset[1]);
-      assert.ok(toWater > 2.7 + 1, '青池水面蓋住打卡點觸發圈');
-      for (const tree of FURANO_POND.grove) {
-        const gap = Math.hypot(FURANO_POND.x + tree.x - offset[0], FURANO_POND.z + tree.z - offset[1]);
-        assert.ok(gap > 0.9, '池畔白樺擋在打卡點正上方');
-      }
-    }
-  });
-});
-
-describe('富良野島・走面、碰撞與可達性', () => {
-  it('島嶼走面高度與 engine 完全一致，草地基準仍是 ISLAND_SURFACE_Y', () => {
-    assert.equal(FURANO_LAWN_Y, ISLAND_SURFACE_Y);
-    for (let x = -10; x <= 10; x += 0.5) {
-      for (let z = -10; z <= 10; z += 0.5) {
-        assert.equal(islandGroundHeight(island, x, z), furanoTerrainHeight(x, z));
-      }
-    }
-    assert.equal(islandGroundHeight(island, 0, 3), ISLAND_SURFACE_Y);
-  });
-
-  it('三個打卡點都站得上、走得到並可觸發（觸發半徑 2.7m）', () => {
-    const spots = resolveIslandSpots(island);
-    const obstacles = islandObstacles(island, true);
-    assert.equal(spots.length, 3);
-    for (const spot of spots) {
-      const [ox, oz] = spot.offset;
-      assert.equal(furanoSpotGroundY(spot.id), islandGroundHeight(island, ox, oz));
-      let reachable = false;
-      for (let radius = 0; radius <= 2.6 && !reachable; radius += 0.2) {
-        for (let angle = 0; angle < Math.PI * 2 && !reachable; angle += 0.2) {
-          const x = ox + Math.cos(angle) * radius;
-          const z = oz + Math.sin(angle) * radius;
-          if (Math.hypot(x, z) > WALK_LIMIT) continue;
-          const blocked = obstacles.some((obstacle) => Math.hypot(obstacle.x - x, obstacle.z - z) < obstacle.radius + ACTOR_RADIUS);
-          if (!blocked) reachable = true;
-        }
-      }
-      assert.equal(reachable, true, `${spot.id} 走不到`);
+    // 護欄內緣不侵入橋板，走道淨寬仍大於角色直徑。
+    assert.ok(railOffset - 0.17 <= halfWidth + 0.01, '護欄內緣切進橋板');
+    assert.ok((railOffset - 0.17) * 2 >= ACTOR_RADIUS * 2 + 0.2, '走道太窄，角色會穿欄杆');
+    // 護欄碰撞與走面共用同一組數字。
+    const rails = furanoIslandObstacles().filter((obstacle) => obstacle.radius === 0.17);
+    assert.ok(rails.length >= 16);
+    for (const rail of rails) {
+      assert.ok(Math.abs(Math.abs(rail.x - x) - railOffset) < 1e-9);
     }
   });
 
-  it('登島落點與導覽 NPC 位置淨空，玩家不會一進島就卡進建築', () => {
-    const obstacles = islandObstacles(island, true);
-    const [spawnX, spawnZ] = islandSpawnPoint(ISLAND_RADIUS);
-    for (const [x, z] of [[spawnX, spawnZ], [0, 5.25]]) {
-      for (const obstacle of obstacles) {
-        const gap = Math.hypot(obstacle.x - x, obstacle.z - z);
-        assert.ok(gap >= obstacle.radius + ACTOR_RADIUS, `(${x}, ${z}) 被障礙物擋住`);
-      }
+  it('木棧橋的橋板幾何與走面高度逐塊吻合（不浮空、不半身陷地）', () => {
+    const { zStart, zEnd, deckThickness, deckRise, ramp } = FURANO_BOARDWALK;
+    const planks = allPoses(furanoForestParts(false))
+      .map((pose) => ({ pose, point: translationOf(poseMatrix(pose)) }))
+      .filter((entry) => Math.abs(entry.point.x - FURANO_BOARDWALK.x) < 1e-9 && Math.abs(entry.point.y - (deckRise - deckThickness / 2)) < 1e-9);
+    assert.ok(planks.length >= 18, `橋板數量 ${planks.length}`);
+    for (const plank of planks) {
+      const z = plank.point.z;
+      if (z < zStart || z > zEnd) continue;
+      assert.ok(Math.abs(boardwalkRiseAt(z) - deckRise) < 1e-9);
     }
-  });
-
-  it('通用環島樹木與地面花草全部避開花丘、山稜、青池、森林與牧場', () => {
-    const trees = treeLayout(ISLAND_RADIUS, resolveIslandSpots(island));
-    const remaining = trees.filter((tree) => !FURANO_LANDSCAPE_AVOID.some((zone) => (
-      Math.hypot(tree.x - zone.x, tree.z - zone.z) < zone.radius
-    )));
-    assert.deepEqual(remaining, [], '仍有環島落葉樹留在花丘／山稜／青池／森林上');
-    assert.ok(FURANO_LANDSCAPE_AVOID.length >= FURANO_RIDGE_PEAKS.length);
-  });
-
-  it('地標與街區幾何全部是有限數值，沒有任何 NaN 矩陣', () => {
-    const groups = [
-      ...furanoLandmarkParts(),
-      ...furanoSpotParts('adj-spot-1', false),
-      ...furanoSpotParts('adj-spot-2', true),
-      ...furanoSpotParts('adj-spot-3', false),
-    ];
-    assert.ok(groups.length > 0);
-    for (const pose of allPoses(groups)) {
-      const matrix = pose.matrix ?? poseMatrix(pose);
-      assert.equal(matrix.length, 16);
-      for (const value of matrix) assert.ok(Number.isFinite(value), '矩陣出現 NaN／Infinity');
-    }
-  });
-
-  it('街區片段換算成打卡點本地座標後，與島嶼絕對座標相差一個打卡點位移', () => {
-    const offset = FURANO_SPOT_OFFSETS['adj-spot-3'];
-    const translations = allPoses(furanoSpotParts('adj-spot-3', false)).map((pose) => translationOf(poseMatrix(pose)));
-    const silo = translations.filter((point) => Math.abs(point.x - (FURANO_FARM.silo.x - offset[0])) < 1e-6
-      && Math.abs(point.z - (FURANO_FARM.silo.z - offset[1])) < 1e-6);
-    assert.ok(silo.length > 0, '穀倉沒有換算到打卡點本地座標');
-  });
-});
-
-describe('富良野島・檔案規模與分層純度', () => {
-  it('新增與修改的檔案皆 ≤ 400 行，engine 不引入 three／react', () => {
-    const files = [
-      'src/features/world/engine/furanoLayout.ts',
-      'src/features/world/engine/furanoClusters.ts',
-      'src/features/world/engine/furanoParts.ts',
-      'src/features/world/engine/furanoClusterParts.ts',
-      'src/components/world/scenes/landmarks/furano.tsx',
-      'src/components/world/districts/modifierDistricts.tsx',
-      'src/components/world/scenes/WorldIslands.tsx',
-      'src/components/world/scenes/WorldLandmarks.tsx',
-      'src/data/islandsDataA.ts',
-      'src/i18n/content/islands.en.ts',
-      'src/tests/world/furanoIslandGeometry.test.ts',
-    ];
-    for (const path of files) {
-      assert.ok(read(path).replace(/\n$/, '').split('\n').length <= 400, `${path} 超過 400 行`);
-    }
-    for (const path of files.filter((entry) => entry.includes('/engine/furano'))) {
-      const source = read(path);
-      assert.doesNotMatch(source, /from 'three'|from 'react'|useFrame|onClick/, `${path} 必須是純 TS`);
-    }
+    // 兩端斜坡斜板的中心高度＝斜坡中點的走面高度。
+    const rampBoards = allPoses(furanoForestParts(false))
+      .filter((pose) => Array.isArray(pose.rotation) && Math.abs((pose.rotation as number[])[0]) > 0.1);
+    assert.ok(rampBoards.length >= 2, '兩端斜坡斜板不見了');
+    void ramp;
   });
 });

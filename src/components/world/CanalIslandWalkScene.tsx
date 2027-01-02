@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import { OrbitControls } from '@react-three/drei';
 import type { CharacterAppearance, Island, IslandSpot } from '../../types';
 import type { DailyTreasureSpot } from '../../utils/dailyTreasure';
@@ -14,7 +15,6 @@ import { ClickRipple, FireworkBurst, GroundClickCatcher, SpotHalo } from './cana
 import { AutumnGrove, SpringGrove, SummerGrove, WinterGrove } from './canal/canalGroves';
 import { ROAMERS, TouristNpc, Yatai } from './canal/canalNpcs';
 import {
-  CANAL_EGG_SLOTS,
   resolveCanalPosition,
   type CanalFirework,
   type CanalFireworkShape,
@@ -31,6 +31,7 @@ import {
 } from './canal/canalStreetProps';
 import { CanalBridges, CanalWater, Embankments, IslandBase } from './canal/canalTerrain';
 import { YATAI } from './canal/canalYatai';
+import { canalEasterEggSpawnPlan } from './canal/canalEggSpawn';
 import { useCanalAdventure } from './canal/useCanalAdventure';
 
 export type { CanalFirework, CanalFireworkShape, CanalPose };
@@ -129,6 +130,9 @@ export default function CanalIslandWalkScene({
     onBack,
   });
 
+  // 彩蛋 NPC 站位依當下河堤走面與攤位碰撞重算，不再使用寫死座標。
+  const eggSpawnPoints = useMemo(() => canalEasterEggSpawnPlan().points, []);
+
   return <>
     <SmoothCanalAtmosphere theme={theme} mobile={mobile} />
     {photoMode && <>
@@ -174,7 +178,7 @@ export default function CanalIslandWalkScene({
       showLabel={showLabels}
     />)}
     {ROAMERS.map((_, index) => <TouristNpc key={`roamer-${index}`} index={index} near={showLabels && nearNpc === `roam-${index}`} />)}
-    <EasterEggCast islandId={island.id} slots={CANAL_EGG_SLOTS} player={actor} groundHeight={getCanalTerrainHeight} onNpcMessage={onNpcMessage} bubbleDistance={photoMode ? 0 : 2.2} distanceFactor={12} />
+    <EasterEggCast islandId={island.id} spawnPoints={eggSpawnPoints} player={actor} onNpcMessage={onNpcMessage} bubbleDistance={photoMode ? 0 : 2.2} distanceFactor={12} />
     <TreasureField
       spots={visibleTreasureSpots}
       actor={actor}

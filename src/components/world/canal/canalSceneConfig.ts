@@ -31,14 +31,6 @@ export const CORNER_RADIUS = CANAL_CORNER_RADIUS;
 export const SPAWN = { x: 14.2, z: 44 };
 /** 上層大道的四季樹列中心線 */
 export const TREE_LINE_X = 15.2;
-/** 隨機彩蛋角色的候選站位：沿上層大道與下層親水步道 */
-export const CANAL_EGG_SLOTS = [
-  { x: 14.4, z: 44.2 },
-  { x: -8.1, z: 16.4 },
-  { x: 14.4, z: -9.4 },
-  { x: -8.1, z: -33.5 },
-];
-
 export type CanalPose = CharacterPose;
 
 export type CanalFireworkShape = 'chrysanthemum' | 'willow' | 'heart';

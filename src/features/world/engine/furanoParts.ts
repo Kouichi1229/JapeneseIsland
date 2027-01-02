@@ -1,9 +1,9 @@
 /**
- * 富良野島地標（彩虹花丘、十勝岳連峰、美瑛白金青池、環島石板路）的純幾何片段。
+ * 富良野島地標（彩虹花丘、十勝岳連峰、美瑛白金青池、環島石板路、荷蘭風車）的純幾何片段。
  *
  * 座標是島嶼本地座標（草地 Y = `FURANO_LAWN_Y`），尺寸全部讀 `furanoLayout`，
- * 由 `DistrictInstancedBatch` 依「同幾何＋同材質」壓成少量 InstancedMesh：
- * 7 道花毯、168 朵花叢、8 座雪峰與 14 根池中枯木都各只佔 1 個 draw call。
+ * 由 `DistrictInstancedBatch` 依「同幾何＋同材質」壓成少量 InstancedMesh。
+ * 十勝岳連峰是三條山腳互相重疊的稜線，殘雪逐峰斜向偏移，不是一排對稱圓錐。
  * 本檔禁止引入 three／React／瀏覽器 API。
  */
 
@@ -15,10 +15,13 @@ import {
   FURANO_RAINBOW,
   FURANO_RIDGE,
   FURANO_RIDGE_PEAKS,
+  FURANO_WINDMILL,
   furanoTerrainHeight,
   moundHeight,
   type FuranoMound,
 } from './furanoLayout';
+import { furanoRidgeSnowPlacements } from './furanoRidges';
+import { furanoWindmillBodyParts } from './furanoWindmill';
 import { geo, mat, mergeParts, nestedPose, part, type PartGroup, type PartPose, type PartVec3 } from './districtParts';
 
 /** 圓台丘陵：底部埋進草地 0.04m，頂面就是 `moundHeight` 回報的平台。 */
@@ -31,13 +34,13 @@ function moundParts(mound: FuranoMound): PartGroup[] {
   ];
 }
 
-/** 7 道沿坡面鋪設的彩虹花毯 ＋ 逐實例顏色的立體花叢。 */
+/** 7 道沿坡面鋪設的彩虹花毯 ＋ 逐實例顏色的立體花叢（山頂平台也鋪滿，不再被木屋擋住）。 */
 export function furanoRainbowParts(): PartGroup[] {
   const mound = FURANO_HILL_MOUNDS[0];
   const arc = (FURANO_RAINBOW.arcDegrees * Math.PI) / 180;
   const bandCount = FURANO_RAINBOW.colors.length;
   const bandArc = arc / bandCount;
-  const radiusStart = mound.topRadius + 0.1;
+  const radiusStart = FURANO_RAINBOW.crestInset;
   const radiusEnd = mound.bottomRadius - 0.14;
   const steps = FURANO_RAINBOW.steps;
   const slope = Math.atan2(mound.height, mound.bottomRadius - mound.topRadius);
@@ -51,7 +54,7 @@ export function furanoRainbowParts(): PartGroup[] {
       const x = mound.x + Math.sin(angle) * radius;
       const z = mound.z + Math.cos(angle) * radius;
       const y = FURANO_LAWN_Y + moundHeight(mound, x, z);
-      const width = radius * bandArc * 0.94;
+      const width = Math.max(0.2, radius * bandArc * 0.94);
       const depth = ((radiusEnd - radiusStart) / steps) * 1.14;
       bands.push(nestedPose({ position: [x, y + FURANO_RAINBOW.bandLift, z], rotation: [0, angle, 0] }, {
         rotation: [slope, 0, 0],
@@ -76,27 +79,48 @@ export function furanoRainbowParts(): PartGroup[] {
   );
 }
 
-/** 十勝岳連峰：山腳丘陵 ＋ 8 座岩峰 ＋ 山頭殘雪（雪冠略大 4% 以免與岩面共面閃爍）。 */
+/**
+ * 十勝岳連峰：三條稜線的山腳丘陵連成一整片山體，
+ * 稜線控制點的岩峰高低錯落，殘雪只覆蓋山頭一角並沿背風側斜向滑落。
+ */
 export function furanoRidgeParts(): PartGroup[] {
-  const baseY = FURANO_LAWN_Y - FURANO_RIDGE.baseLift;
-  const snowRatio = FURANO_RIDGE.snowRatio;
+  const baseY = FURANO_LAWN_Y - 0.1;
+  const snow = furanoRidgeSnowPlacements();
+  const yawOf = (index: number) => (index * 1.7) % (Math.PI * 2);
   return mergeParts(
-    part(geo.cone(1, 1, 5), mat('#6C7583', { roughness: 0.98, flatShading: true }), FURANO_RIDGE_PEAKS.map((peak) => ({
-      position: [peak.x, baseY + 0.3, peak.z] as PartVec3,
-      scale: [peak.baseRadius * 1.55, 0.6, peak.baseRadius * 1.55] as PartVec3,
+    part(geo.cone(1, 1, 6), mat(FURANO_RIDGE.footColor, { roughness: 0.98, flatShading: true }), FURANO_RIDGE_PEAKS.map((peak, index) => ({
+      position: [peak.x, baseY + FURANO_RIDGE.footHeight / 2, peak.z] as PartVec3,
+      rotation: [0, yawOf(index), 0] as PartVec3,
+      scale: [
+        peak.baseRadius * FURANO_RIDGE.footScale,
+        FURANO_RIDGE.footHeight,
+        peak.baseRadius * FURANO_RIDGE.footScale * 0.92,
+      ] as PartVec3,
     })), { castShadow: true }),
-    part(geo.cone(1, 1, 5), mat(FURANO_RIDGE.rockColor, { roughness: 0.96, flatShading: true }), FURANO_RIDGE_PEAKS.map((peak) => ({
+    part(geo.cone(1, 1, 5), mat(FURANO_RIDGE.rockColor, { roughness: 0.96, flatShading: true }), FURANO_RIDGE_PEAKS.map((peak, index) => ({
       position: [peak.x, baseY + peak.height / 2, peak.z] as PartVec3,
-      scale: [peak.baseRadius, peak.height, peak.baseRadius] as PartVec3,
+      rotation: [0, yawOf(index) + 0.4, 0] as PartVec3,
+      scale: [peak.baseRadius, peak.height, peak.baseRadius * 0.94] as PartVec3,
     })), { castShadow: true }),
-    part(geo.cone(1, 1, 5), mat(FURANO_RIDGE.snowColor, { roughness: 0.94, flatShading: true }), FURANO_RIDGE_PEAKS.map((peak) => ({
-      position: [peak.x, baseY + peak.height - (peak.height * snowRatio) / 2, peak.z] as PartVec3,
-      scale: [peak.baseRadius * snowRatio * 1.04, peak.height * snowRatio, peak.baseRadius * snowRatio * 1.04] as PartVec3,
+    part(geo.cone(1, 1, 5), mat(FURANO_RIDGE.snowColor, { roughness: 0.94, flatShading: true }), snow.map((patch) => ({
+      position: [patch.x, baseY + patch.y + patch.height / 2, patch.z] as PartVec3,
+      rotation: [patch.tilt, patch.yaw, patch.tilt * 0.6] as PartVec3,
+      scale: [patch.width, patch.height, patch.width * 0.86] as PartVec3,
+    }))),
+    // 背風側再補一小片殘雪，讓雪線沿斜坡斜向延伸而不是平切一圈白帽。
+    part(geo.cone(1, 1, 5), mat(FURANO_RIDGE.snowColor, { roughness: 0.94, flatShading: true }), snow.map((patch) => ({
+      position: [
+        patch.x + Math.cos(patch.yaw) * patch.width * 0.9,
+        baseY + patch.y - patch.height * 0.62,
+        patch.z + Math.sin(patch.yaw) * patch.width * 0.9,
+      ] as PartVec3,
+      rotation: [patch.tilt * 1.6, patch.yaw, patch.tilt * 1.2] as PartVec3,
+      scale: [patch.width * 0.55, patch.height * 0.5, patch.width * 0.5] as PartVec3,
     }))),
   );
 }
 
-/** 白樺樹：銀白樹幹 ＋ 淡綠樹冠，池畔與林緣共用。 */
+/** 白樺樹：銀白樹幹 ＋ 淡綠樹冠，池畔共用。 */
 function birchTreeParts(scale: number): PartGroup[] {
   const lift = FURANO_LAWN_Y;
   return mergeParts(
@@ -116,7 +140,10 @@ function birchTreeParts(scale: number): PartGroup[] {
   );
 }
 
-/** 美瑛・白金青池：乳白寶石藍水面、池畔石堤、池中銀白枯木、白樺林與觀景石步道。 */
+/**
+ * 美瑛・白金青池：乳白寶石藍水面、池畔石堤、岸邊 3 塊灰白岩石與 2 棵完整樹冠的白樺。
+ * 池中央不再有任何銀白枯木長桿。
+ */
 export function furanoPondParts(): PartGroup[] {
   const { x, z, radius, waterY, stoneY, waterColor, deepColor, rippleColor, bankColor, stoneColor } = FURANO_POND;
   return mergeParts(
@@ -140,16 +167,6 @@ export function furanoPondParts(): PartGroup[] {
       position: [x, waterY + 0.05, z] as PartVec3,
       rotation: [-Math.PI / 2, 0, 0] as PartVec3,
     }, { receiveShadow: true }),
-    // 池中枯木：筆直矗立的銀白樹幹，底部沉在池底。
-    part(geo.cylinder(0.062, 0.1, 1, 5), mat('#DED9CD', { roughness: 0.94, flatShading: true }), FURANO_POND.deadTrunks.map((trunk) => ({
-      position: [x + trunk.x, waterY - 0.35 + trunk.height / 2, z + trunk.z] as PartVec3,
-      rotation: [trunk.tilt, 0, trunk.tilt * 0.7] as PartVec3,
-      scale: [1, trunk.height + 0.7, 1] as PartVec3,
-    })), { castShadow: true }),
-    part(geo.cylinder(0.045, 0.065, 0.5, 4), mat('#CFC9BC', { roughness: 0.94 }), FURANO_POND.deadTrunks.slice(0, 6).map((trunk) => ({
-      position: [x + trunk.x, waterY + trunk.height - 0.05, z + trunk.z] as PartVec3,
-      rotation: [0, 0, 0.5] as PartVec3,
-    }))),
     FURANO_POND.grove.map((tree) => {
       const parts = birchTreeParts(tree.scale);
       return parts.map((group) => ({
@@ -157,14 +174,15 @@ export function furanoPondParts(): PartGroup[] {
         poses: group.poses.map((pose) => nestedPose({ position: [x + tree.x, 0, z + tree.z] }, pose)),
       }));
     }),
-    part(geo.circle(0.34, 7), mat(stoneColor, { roughness: 0.98, flatShading: true }), FURANO_POND.stones.map((stone) => ({
-      position: [x + stone.x, stoneY, z + stone.z] as PartVec3,
-      rotation: [-Math.PI / 2, 0, 0] as PartVec3,
-    })), { receiveShadow: true }),
+    part(geo.dodecahedron(0.3, 0), mat(stoneColor, { roughness: 0.98, flatShading: true }), FURANO_POND.stones.map((stone) => ({
+      position: [x + stone.x, stoneY + 0.05 * stone.scale, z + stone.z] as PartVec3,
+      rotation: [0, stone.x * 2.4, 0.2] as PartVec3,
+      scale: [stone.scale, stone.scale * 0.72, stone.scale * 0.9] as PartVec3,
+    })), { receiveShadow: true, castShadow: true }),
   );
 }
 
-/** 入口廣場通往四大景點的碎石路：兩色石板交替，貼著走面高度鋪設。 */
+/** 入口廣場通往三大景點的碎石路：兩色石板交替，貼著走面高度鋪設。 */
 export function furanoPathParts(): PartGroup[] {
   const slabs: PartPose[][] = [[], []];
   FURANO_PATHS.forEach((path, pathIndex) => {
@@ -192,7 +210,7 @@ export function furanoPathParts(): PartGroup[] {
   );
 }
 
-/** 地標全部景觀片段（花丘、山稜、青池、石板路）。 */
+/** 地標全部景觀片段（花丘、連峰、青池、石板路、荷蘭風車塔身）。 */
 export function furanoLandmarkParts(): PartGroup[] {
   return mergeParts(
     FURANO_HILL_MOUNDS.map(moundParts),
@@ -200,5 +218,9 @@ export function furanoLandmarkParts(): PartGroup[] {
     furanoRidgeParts(),
     furanoPondParts(),
     furanoPathParts(),
+    furanoWindmillBodyParts(),
   );
 }
+
+/** 風車基座的世界座標（地標元件與測試共用）。 */
+export const FURANO_WINDMILL_POSITION: PartVec3 = [FURANO_WINDMILL.x, FURANO_LAWN_Y, FURANO_WINDMILL.z];
