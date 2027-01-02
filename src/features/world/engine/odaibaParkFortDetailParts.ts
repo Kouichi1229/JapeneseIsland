@@ -43,25 +43,7 @@ function cannonEmbrasureParts(): PartGroup[] {
   });
 }
 
-/** ② 火藥庫前的石砌前庭與門檻石（半地下拱門前的踏面）。 */
-function magazineForecourtParts(): PartGroup[] {
-  const relic = ODAIBA_PARK_RELICS.magazine;
-  const front = relic.z - relic.depth / 2;
-  return [
-    one(geo.box(relic.width * 0.92, 0.05, 1.2), C.stoneLight, [relic.x, PLATEAU_Y + 0.025, front - 0.62], { roughness: 0.98, flatShading: true }, { rotation: [0, relic.yaw, 0] }, { receiveShadow: true }),
-    one(geo.box(relic.width * 0.42, 0.09, 0.26), C.stoneDark, [relic.x, PLATEAU_Y + 0.045, front - 0.13], { roughness: 0.98, flatShading: true }, { rotation: [0, relic.yaw, 0] }),
-    many(geo.box(0.18, 0.3, 0.18), C.stone, [-1, 1].map((side) => [
-      relic.x + side * (relic.width * 0.42),
-      PLATEAU_Y + 0.15,
-      front - 1.1,
-    ] as PartVec3), { roughness: 0.97, flatShading: true }, { rotation: [0, relic.yaw, 0] }, { castShadow: true }),
-  ];
-}
-
-/** 分區⑤的遺跡細節片段。 */
+/** 分區⑤的遺跡細節片段（火藥庫的前庭與門檻石已整合進 `odaibaParkFortMagazineParts`）。 */
 export function odaibaParkFortDetailParts(): PartGroup[] {
-  return [
-    ...cannonEmbrasureParts(),
-    ...magazineForecourtParts(),
-  ];
+  return [...cannonEmbrasureParts()];
 }

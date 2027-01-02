@@ -292,7 +292,8 @@ describe('東京都・台場：御台場海濱公園＆台場公園實境沙盒'
     assert.match(kit, /const boardBottomY = baseY \+ postHeight/, '牌框沒有架在柱頂上');
     assert.match(kit, /boardCenterY = boardBottomY \+ boardHeight \/ 2/, '牌框中心沒有依柱高推算');
     const signs = read('src/components/world/odaiba-park/OdaibaParkSigns.tsx');
-    assert.match(signs, /width \* 0\.72/, '牌面文字沒有依字數自動縮字，會溢出牌框');
+    assert.match(signs, /FACADE_SIGN_TEXT_SAFE_WIDTH/, '牌面文字沒有讀 engine 的安全內邊距常數（會溢出牌框）');
+    assert.match(signs, /facadeSignTextEmWidth/, '牌面文字沒有依逐字字寬自動縮字（全形日文會被切掉）');
   });
 
   it('沙盒內沒有任何固定 NPC 或對話劇情腳本（純造景）', () => {

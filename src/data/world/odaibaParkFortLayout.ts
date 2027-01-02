@@ -10,6 +10,7 @@
  * 台場公園主入口（跨海陸橋橋頭）改為平緩石垣夾道：兩側對稱的低矮御影石墩，
  * 沒有任何斜插在土坡上的巨大灰方塊，也沒有生硬的門框石條。
  */
+import { ODAIBA_PARK_ROAD_LAYER, ODAIBA_PARK_TRUNK } from './odaibaParkRoads';
 
 /** 分區⑤：台場公園（第三台場跡）大型六角星形石垣土壘半島。 */
 export const ODAIBA_PARK_FORT = {
@@ -27,10 +28,16 @@ export const ODAIBA_PARK_FORT = {
 
 /** 分區⑤：連接東側海堤步道與石垣陸橋（走上土壘高台）。 */
 export const ODAIBA_PARK_BRIDGE = {
-  from: [52, -9] as const,
+  /**
+   * 橋頭正好落在海濱大道石磚主幹道的**海側邊緣**（z＝−9.42），
+   * 橋面木板與石磚齊平銜接，不會有石塊橫著封住橋頭、也不會壓在石磚上共面閃爍。
+   */
+  from: [52, ODAIBA_PARK_TRUNK.z - ODAIBA_PARK_TRUNK.width / 2 - 0.02] as const,
   to: [52, -20.4] as const,
   width: 2.6,
   railHeight: 0.55,
+  /** 橋頭走面高度＝海濱大道石磚頂面（磚層中心 0.038 ＋ 磚厚 0.016／2）。 */
+  deckTopY: ODAIBA_PARK_ROAD_LAYER.brick + 0.008,
 } as const;
 
 /** 分區⑤：台場公園入口的雙柱史跡導覽牌（陸橋橋頭、面向海濱大道）。 */
@@ -142,6 +149,46 @@ export const ODAIBA_PARK_FORT_TREE_RING = {
 
 /** 高台石刻遺構的碰撞與淨距基準（遺跡包圍盒彼此至少留 1.25m）。 */
 export const ODAIBA_PARK_FORT_RELIC_GAP = 1.25;
+
+/**
+ * 火薬庫跡（弾薬庫跡）：江戸時代の石砌半地下火藥庫的立面與覆土尺寸。
+ *
+ * ① `facade`：正面立面的伊豆石砌石層（層高、單塊長、砌縫、外凸量與交錯砌法），
+ *    砌石後面先鋪一層深色砌縫底板，砌縫因此是真的凹進去的暗線；
+ * ② `arch`：深邃內凹的**雙層拱圈石**門洞（外圈、內圈、起拱高度與內凹深度）；
+ * ③ `door`：門洞裡的厚重深色木門板（逐片木板＋鐵件門環）；
+ * ④ `vents`：拱圈上方的石製通風口；
+ * ⑤ `mound`：兩側與後方的綠草覆土斜坡（只有正面露出石砌立面）；
+ * ⑥ `sign`：解說牌站在正面入口旁的橫向偏移與離立面的距離。
+ */
+export const ODAIBA_PARK_FORT_MAGAZINE = {
+  /** 石砌本體（立面）總高：五層砌石 0.38m ＝ 1.9m。 */
+  bodyHeight: 1.9,
+  facade: { courseHeight: 0.38, blockLength: 0.66, joint: 0.035, thickness: 0.14, backThickness: 0.07 },
+  /** 屋簷壓頂石：厚度與外凸量（沿立面與兩側各外凸一點）。 */
+  coping: { height: 0.16, bite: 0.1 },
+  /** 雙層拱圈石門洞：外圈半徑／環厚、內圈半徑／環厚、起拱高度與內凹深度。 */
+  arch: { outerRadius: 0.62, outerTube: 0.13, innerRadius: 0.46, innerTube: 0.1, spring: 1.05, recess: 0.16, innerRecess: 0.3 },
+  /** 厚重深色木門板（逐片木板＋鐵件門環）。 */
+  door: {
+    width: 0.84, height: 1.34, thickness: 0.08, planks: 6, gap: 0.016,
+    ringRadius: 0.085, ringTube: 0.018, ringOffset: 0.22,
+  },
+  /** 石製通風口：寬、高、間距與離地高度。 */
+  vents: { width: 0.26, height: 0.22, spacing: 0.9, y: 1.7, depth: 0.08, frame: 0.06 },
+  /**
+   * 綠草覆土斜坡：坡度、水平外張上限、覆土厚度與脊線抬升。
+   *
+   * 砲台高台上四大史跡彼此只隔 1.25m，覆土斜坡因此採江戶土壘的陡坡
+   * （62°、水平只外張 1.0m），土坡緊貼石砌牆體、看起來就是半地下的土丘。
+   */
+  mound: { slopeDeg: 62, maxRun: 1, thickness: 0.26, ridgeLift: 0.14 },
+  /** 正面入口前的石砌前庭（踏面）。 */
+  apron: { depth: 1.2, width: 0.95, lift: 0.02 },
+  /** 解說牌：離門心的橫向偏移與離立面外緣的距離。 */
+  sign: { lateral: 1.15, forward: 1.45 },
+} as const;
+
 
 /**
  * 每處史跡解說牌：牌面站在遺跡外側、文字面朝向碎石環形步道（正反兩面都有文字）。

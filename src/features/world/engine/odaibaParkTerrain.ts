@@ -25,6 +25,7 @@ import { odaibaParkOfficeBalconyHeightAt, odaibaParkOfficeStairHeightAt } from '
 import { odaibaParkMallDoorHeightAt } from './odaibaParkMallDoor';
 import { odaibaParkBoardShedFloorHeightAt } from './odaibaParkBoardShedPlan';
 import { odaibaParkGangwayHeightAt } from './odaibaParkGangway';
+import { odaibaParkBridgeDeckTopAt } from './odaibaParkFortBridgePlan';
 
 /** 玩家碰撞半徑（與觀光場景的 `ACTOR_RADIUS` 相同）。 */
 export const ODAIBA_PARK_PLAYER_RADIUS = 0.28;
@@ -168,7 +169,7 @@ export function odaibaParkFortHeight(x: number, z: number): number | null {
   return ODAIBA_PARK_SURFACE.terrace;
 }
 
-/** 分區⑤：跨海陸橋的走面（從海堤步道爬升到石垣平台）。 */
+/** 分區⑤：跨海陸橋的走面（從海堤步道爬升到石垣平台；橋頭與石磚大道齊平）。 */
 export function odaibaParkBridgeHeight(x: number, z: number): number | null {
   const bridge = ODAIBA_PARK_BRIDGE;
   const dx = bridge.to[0] - bridge.from[0];
@@ -181,9 +182,8 @@ export function odaibaParkBridgeHeight(x: number, z: number): number | null {
   const along = px * unitX + pz * unitZ;
   const across = Math.abs(px * unitZ - pz * unitX);
   if (across > bridge.width / 2 || along < 0 || along > length) return null;
-  const t = along / length;
-  return ODAIBA_PARK_SURFACE.ground
-    + (ODAIBA_PARK_SURFACE.terrace - ODAIBA_PARK_SURFACE.ground) * t;
+  // 走面與橋板幾何共用同一份算式：橋頭與海濱大道石磚同高（`bridge.deckTopY`）。
+  return odaibaParkBridgeDeckTopAt(along / length);
 }
 
 /** 玩家離上層橋面多近才算「站在橋上」；低於這個高度就從橋下穿過去。 */

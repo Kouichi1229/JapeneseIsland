@@ -16,12 +16,18 @@ import {
 } from '../../../data/world/odaibaParkLayout';
 import { ODAIBA_PARK_FORT_GATE as GATE, ODAIBA_PARK_FORT_WALL as WALL } from '../../../data/world/odaibaParkFortLayout';
 import { ODAIBA_PARK_BRIDGE_PARAPET as BRIDGE_PARAPET } from '../../../data/world/odaibaParkRoads';
-import { geo, mat, part, type PartGroup, type PartVec3 } from './districtParts';
+import { geo, mat, part, singlePart, type PartGroup, type PartVec3 } from './districtParts';
 import { many, one } from './odaibaParkKit';
 import { odaibaParkFortGate, odaibaParkFortPathRings, odaibaParkFortWallCourses } from './odaibaParkFortPlan';
 import { railBarPose } from './odaibaParkRailing';
-
-const UNIT_BOX = geo.box(1, 1, 1);
+import {
+  ODAIBA_PARK_BRIDGE_DECK,
+  ODAIBA_PARK_BRIDGE_PILE,
+  odaibaParkBridgeAbutment,
+  odaibaParkBridgeParapetPoses,
+  odaibaParkBridgePiles,
+  odaibaParkBridgePlanks,
+} from './odaibaParkFortBridgePlan';
 import { odaibaParkFortStairAxis } from './odaibaParkTerrain';
 
 const TERRACE_Y = ODAIBA_PARK_SURFACE.terrace;
@@ -31,72 +37,40 @@ const GROUND_Y = ODAIBA_PARK_SURFACE.ground;
 const FORT_WALK_RADIUS = ODAIBA_PARK_FORT.terraceRadius + 0.04;
 
 /**
- * 跨海陸橋：12 段水平橋面（每段自己貼齊走面高度）＋ 兩側低矮連續石砌護欄＋陸側橋台。
+ * 跨海陸橋：12 段水平橋面（第一段是石砌入口踏板）＋ 兩側連續斜向石砌矮護欄
+ * ＋ 沉在海水裡的木樁與岸邊橋台。
  *
- * 舊版兩側是一根根細木立柱加細木橫桿（遠遠看就是兩排斜插的細木棍），
- * 現在改成沿著橋面坡度連續延伸的石砌矮護欄（`railBarPose` 的長軸沿線段、
- * 俯仰角＝atan2(Δy, 水平長度)），頂面是一條順坡的斜線，沒有斷點也沒有細木棍。
+ * 舊版有三個問題：①橋頭橫著一根 3.2m 寬的實心灰長方塊（頂面比橋板高 35cm）把入口封死、
+ * 還與兩側砌石穿模；②橋下木樁的頂面算到橋板**頂面**，木板中央冒出兩顆深咖啡色圓木頭；
+ * ③兩側護欄是一階一階往上疊的灰白方塊。現在橋面、橋樁與護欄的每一段座標
+ * 全部由 `odaibaParkFortBridgePlan` 推算：樁頂鎖在木板底面以下、護欄是沿橋面傾角
+ * 連續延伸的一整條石砌矮牆（含連續壓頂石）。
  */
 function bridgeParts(): PartGroup[] {
-  const bridge = ODAIBA_PARK_BRIDGE;
-  const dx = bridge.to[0] - bridge.from[0];
-  const dz = bridge.to[1] - bridge.from[1];
-  const length = Math.hypot(dx, dz);
-  const yaw = Math.atan2(dx, dz);
-  const segments = 12;
-  const deck: PartVec3[] = [];
-  for (let index = 0; index < segments; index += 1) {
-    const t = (index + 0.5) / segments;
-    const x = bridge.from[0] + dx * t;
-    const z = bridge.from[1] + dz * t;
-    const y = GROUND_Y + (TERRACE_Y - GROUND_Y) * t;
-    deck.push([x, y - 0.06, z] as PartVec3);
-  }
-  // 兩側石砌矮護欄：每一段都順著橋面坡度傾斜，段與段首尾相接。
-  const parapets = [-1, 1].flatMap((side) => Array.from({ length: segments }, (_, index) => {
-    const t0 = index / segments;
-    const t1 = (index + 1) / segments;
-    const at = (t: number): { x: number; z: number; y: number } => ({
-      x: bridge.from[0] + dx * t + Math.cos(yaw) * (side * (bridge.width / 2 + BRIDGE_PARAPET.thickness / 2)),
-      z: bridge.from[1] + dz * t - Math.sin(yaw) * (side * (bridge.width / 2 + BRIDGE_PARAPET.thickness / 2)),
-      y: GROUND_Y + (TERRACE_Y - GROUND_Y) * t,
-    });
-    const a = at(t0);
-    const b = at(t1);
-    const bar = railBarPose({
-      from: [a.x, a.z],
-      to: [b.x, b.z],
-      fromY: a.y,
-      toY: b.y,
-      height: 0,
-    }, 0, BRIDGE_PARAPET.thickness, BRIDGE_PARAPET.height);
-    const barPosition = bar.position as PartVec3;
-    const barScale = (typeof bar.scale === 'number' ? [bar.scale, bar.scale, bar.scale] : bar.scale ?? [1, 1, 1]) as PartVec3;
-    return {
-      position: [barPosition[0], barPosition[1] + BRIDGE_PARAPET.height / 2, barPosition[2]] as PartVec3,
-      rotation: bar.rotation,
-      scale: [Math.hypot(barScale[0], b.y - a.y) + 0.02, BRIDGE_PARAPET.height, BRIDGE_PARAPET.thickness] as PartVec3,
-    };
-  }));
+  const planks = odaibaParkBridgePlanks();
+  const parapets = odaibaParkBridgeParapetPoses();
+  const abutment = odaibaParkBridgeAbutment();
+  const piles = odaibaParkBridgePiles();
+  const wood = planks.filter((plank) => !plank.stone);
+  const stone = planks.filter((plank) => plank.stone);
   return [
-    many(geo.box(bridge.width, 0.12, length / segments + 0.03), C.plankA, deck, { roughness: 0.93, flatShading: true }, { rotation: [0, yaw, 0] }, { receiveShadow: true }),
-    part(UNIT_BOX, mat(BRIDGE_PARAPET.colors.stone, { roughness: 0.97, flatShading: true }), parapets.map((pose) => ({
-      position: pose.position,
-      rotation: pose.rotation,
-      scale: [pose.scale[0], pose.scale[1], pose.scale[2]] as PartVec3,
-    })), { castShadow: true, receiveShadow: true }),
-    // 橋墩：橋面下方兩側的木樁，高度跟著橋面爬升，橋不是浮在水上的。
-    ...[0.25, 0.55, 0.85].map((t) => {
-      const deckY = GROUND_Y + (TERRACE_Y - GROUND_Y) * t;
-      const height = deckY + 0.5;
-      return one(geo.cylinder(0.16, 0.18, height, 6), C.woodDark, [
-        bridge.from[0] + dx * t,
-        (deckY - 0.5) / 2,
-        bridge.from[1] + dz * t,
-      ], { roughness: 0.95 });
-    }),
-    // 陸側橋台與石砌橋墩：把橋牢牢釘在岸上。
-    one(geo.box(bridge.width + 0.6, 0.5, 0.9), C.stone, [bridge.from[0], GROUND_Y + 0.1, bridge.from[1] - 0.2], { roughness: 0.98, flatShading: true }, {}, { castShadow: true, receiveShadow: true }),
+    many(geo.box(ODAIBA_PARK_BRIDGE.width, ODAIBA_PARK_BRIDGE_DECK.thickness, wood[0].length), C.plankA,
+      wood.map((plank) => [plank.x, plank.y, plank.z] as PartVec3),
+      { roughness: 0.93, flatShading: true }, { rotation: [0, wood[0].yaw, 0] }, { receiveShadow: true }),
+    // 石砌入口踏板：與海濱大道石磚齊平的一小段石板，走進陸橋沒有任何高低差。
+    many(geo.box(ODAIBA_PARK_BRIDGE.width, ODAIBA_PARK_BRIDGE_DECK.thickness, stone[0].length), C.stoneLight,
+      stone.map((plank) => [plank.x, plank.y, plank.z] as PartVec3),
+      { roughness: 0.97, flatShading: true }, { rotation: [0, stone[0].yaw, 0] }, { receiveShadow: true }),
+    // 兩側石砌矮護欄：只有左右兩段，沿橋面傾角連續延伸，上面再壓一道連續壓頂石。
+    part(parapets.geometry, mat(BRIDGE_PARAPET.colors.stone, { roughness: 0.97, flatShading: true }), parapets.wall, { castShadow: true, receiveShadow: true }),
+    part(parapets.geometry, mat(BRIDGE_PARAPET.colors.cap, { roughness: 0.96, flatShading: true }), parapets.cap, { castShadow: true }),
+    // 橋墩：頂面鎖在木板底面以下（不會從橋面冒出圓木樁頭），樁底沉進海水裡。
+    many(geo.cylinder(ODAIBA_PARK_BRIDGE_PILE.radiusTop, ODAIBA_PARK_BRIDGE_PILE.radiusBottom, piles[0].height, 6), C.woodDark,
+      piles.map((pile) => [pile.x, pile.centerY, pile.z] as PartVec3), { roughness: 0.95 }, {}, { castShadow: true }),
+    // 陸側橋台：一整塊坐進岸邊的石砌橋墩，頂面同樣收在木板底面以下。
+    singlePart(geo.box(abutment.width, abutment.topY - abutment.bottomY, abutment.depth), mat(C.stone, { roughness: 0.98, flatShading: true }),
+      [abutment.x, (abutment.topY + abutment.bottomY) / 2, abutment.z] as PartVec3,
+      { rotation: [0, abutment.yaw, 0] }, { castShadow: true, receiveShadow: true }),
   ];
 }
 

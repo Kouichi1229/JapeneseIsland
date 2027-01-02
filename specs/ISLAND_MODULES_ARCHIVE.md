@@ -19,6 +19,7 @@
 - 2-15 御台場沙盒 3.5 倍擴大（五分區）＋主島與立山黑部四項視覺修復
 - 2-16 立山室堂山莊一體成型＋雪之大谷彩蛋 NPC 禁生成區＋御台場西段雙層木棧橋
 - 2-17 御台場全區路網與地形輪廓＋加寬環繞木橋＋入口 LED 跑馬燈（施工單 A）
+- 2-21 御台場第三輪收尾（陸橋與弧形胸牆、火藥庫跡石砌、咖啡椅、招牌防切字、Aqua City 2F 門口）
 
 ---
 
@@ -210,3 +211,11 @@
         • 砲台半島（任務四）：`engine/odaibaParkFortSigns.ts` 的 `odaibaParkRelicSignSpecs()` 改成「淨距解算」——沿徑向候選角度／半徑逐一檢查與史跡包圍盒的淨距，只採第一個 ≥`BOARD.clearance`（0.8m）的落點（火薬庫跡實測 0.87m），`odaibaParkRelicSignAudit()` 守門；牌面法線垂直於環形步道切線，`odaibaParkRelicBoardPose()` 回傳正反兩面（各外推 `faceGap` 0.02），`doublePostSign({ doubleSided: true })` 在背面貼上同款和紙牌面，四座解說牌正反兩面都讀得到日英文字。
           – 連續石砌護欄（任務四之三）：`fortParapetBlocks()` 的砌石長度改取實際弧長＋4cm 交疊（整圈連續），`odaibaParkRoadParts` 刪掉貼地那排深灰基座，`odaibaParkFortShellParts` 的陸橋兩側細木立柱／細橫桿改成沿坡傾斜的連續石砌矮護欄，`odaibaParkParapetAudit()` 守門。
         • 守門測試：`src/tests/world/odaibaParkSecondRefine.test.ts`（沙台壓邊 ≥1.0m 且層差 ≥0.015、浪花切線與交疊、出口傘椅已移除、Sky Walk 全線護欄碰撞與不可穿越、柱頭不凸出橋面、東段下橋石階可上下且走面註冊、緩坡底端淨空、登船口缺口與跳板走面、雨棚立柱與簷口、HOTALUNA 深水與船尾甲板、解說牌淨距 0.8m 與正反雙面、胸牆連續無第二排基座、≤400 行與 engine 純 TS）。不動 LocalStorage key、存檔結構與 `public/` 既有素材。
+
+2-21. 御台場第三輪收尾單 2/2：台場公園陸橋與弧形胸牆 ＋ 火藥庫跡石砌 ＋ 咖啡椅結構 ＋ 招牌防切字 ＋ Aqua City 2F 門口：
+        • 陸橋與胸牆（任務一）：新模組 `engine/odaibaParkFortBridgePlan.ts`（`ODAIBA_PARK_BRIDGE_DECK`／`ODAIBA_PARK_BRIDGE_PILE`、`odaibaParkBridgeDeckAt(t)` 回傳 `topY`／`bottomY`、`odaibaParkBridgePlanks()`（第一段是與海濱大道石磚齊平的石砌入口踏板）、`odaibaParkBridgeParapetRuns()`（左右各一整段連續斜向石砌）、`odaibaParkBridgeParapetPoses()`（牆身＋連續壓頂石）、`odaibaParkBridgePiles()`（`topY = 木板底面 − 0.03`）、`odaibaParkBridgeAbutment()`、`odaibaParkBridgeAudit()`）＋ `engine/odaibaParkFortParapet.ts`（`fortParapetRadius()`／`fortParapetTangentYaw()` 讓砌石長軸落在外弧切線上、`fortParapetBlocks()` 取實際弧長＋8cm 交疊、`fortParapetGatePosts()` 豁口收邊門柱石、`fortParapetPoses()`、`odaibaParkFortParapetAudit()`）；`odaibaParkRoads` 的 `odaibaParkParapetAudit()` 改為直接轉呼叫新模組，`odaibaParkRoadParts`／`odaibaParkFortShellParts` 只吃同一份姿態。舊版封死橋頭的橫向灰長方塊、橋面冒出的兩顆圓樁頭、一階一階的灰白方塊與鋸齒石墩全部移除。
+        • 火藥庫跡（任務二）：新模組 `engine/odaibaParkMagazinePlan.ts`（立面砌石 `odaibaParkMagazineFacadeBlocks()`、雙層拱圈 `odaibaParkMagazineArchRings()`、木門板與鐵件門環、石製通風口、壓頂石、兩側＋後方三道綠草覆土斜坡 `odaibaParkMagazineMound()`、解說牌落點 `odaibaParkMagazineSignSpot()`）＋ `engine/odaibaParkFortMagazineParts.ts`（3D 片段）＋ `engine/odaibaParkMagazineAudit.ts`（稽核獨立成檔，`odaibaParkMagazinePlan` 才能守 400 行上限）。`odaibaParkFortRelicParts` 只做委派；火薬庫跡的解說牌改成「站在正面入口旁、法線朝立面正前方」（`odaibaParkRelicSignSpecs()` 新增 `anchored: 'entrance'`，`odaibaParkFortPlan` 的環形步道半徑檢查只套用在 `anchored: 'ring'` 的牌）。
+        • 咖啡廳座椅（任務三）：新模組 `engine/odaibaParkCafeChair.ts`（`CAFE_CHAIR` 尺寸表、`odaibaParkCafeChair()`／`odaibaParkCafeChairs()`（一桌兩張、靠背正對圓桌）、`cafeChairPoint()` 局部座標換算、`odaibaParkCafeChairParts()`（四支椅腳 → 椅墊 → 兩根椅背支柱 → 靠背板，全部共用同一組 yaw）、`odaibaParkCafeChairAudit()`）；Marine House 與 Aqua City 露台都改吃同一份座椅結構，椅背不再歪在椅墊側邊。
+        • 招牌防切字（任務四）：`odaibaParkFacadeSigns` 的 `facadeSignTextEmWidth()` 逐字估算字寬（全形 1.0em／歐文 0.6em）、`facadeSignTextFit()` 把字級縮到文字寬 ≤ 內框 0.64（左右各 ≥18% 安全內邊距，`FACADE_SIGN_TEXT_PADDING = 0.18`），`odaibaParkFacadeSignAudit()` 改吃實際日英標題，`components/world/odaiba-park/OdaibaParkSigns.tsx` 的 `drawBoard` 用同一組算式＋`measureText` 最後收邊。
+        • Aqua City 2F 門口（任務五）：`engine/odaibaParkMallDoor.ts` 新增 `odaibaParkMallDoorWalkLane()`（門前乾淨通行帶）與 `odaibaParkMallThresholdLips()`（導盲燈條只留門心左右兩側），`odaibaParkMallDoorAudit()` 加驗「白色連通踏板頂面已註冊進 `getTerrainHeight`」與「門心正前方沒有橫桿」；`odaibaParkMallFacadeParts` 依 lips 分段畫燈條；`odaibaParkSouthParts` 刪掉橫切露台走面（Y≈2.5）的白色雨遮；富士電視台台階廣場的「フジテレビ／FUJI TV」門牌整組移除（`odaibaParkFujiTv`／`odaibaParkFujiTvParts`／`OdaibaParkSigns`／`OdaibaParkScene`），露台左緣不再露出被商場切半的殘片。
+        • 守門測試：`src/tests/world/odaibaParkFinalPolish.test.ts`（橋頭石砌踏板與大道齊平、樁頂 ≤ 木板底面、橋面零凸起、胸牆砌石首尾相接且半徑一致、火藥庫覆土斜坡／砌縫／雙層拱圈／通風口、解說牌淨距 ≥0.8m、四張咖啡椅的椅腳→椅墊→支柱→靠背板串接與朝向、三棟招牌內邊距 ≥18% 且文字寬 ≤0.64、白色踏板走面註冊、門前無橫桿、露台左緣無富士電視台看板與橫切雨遮、≤400 行與 engine 純 TS）。不動 LocalStorage key、存檔結構與 `public/` 既有素材。
