@@ -23,8 +23,6 @@ import {
   ODAIBA_PARK_OFFICE,
   ODAIBA_PARK_PIER,
   ODAIBA_PARK_PIER_SIGN,
-  ODAIBA_PARK_PLANTERS,
-  ODAIBA_PARK_PLANTER_SIZE,
   ODAIBA_PARK_REEF,
   ODAIBA_PARK_RELICS,
   ODAIBA_PARK_SEA_BUS,
@@ -41,6 +39,7 @@ import {
   type ParkRect,
 } from './odaibaParkTerrain';
 import { ODAIBA_PARK_SKYWALK, ODAIBA_PARK_WEST_GREEN as GREEN } from '../../../data/world/odaibaParkWestLayout';
+import { odaibaParkForestColliders } from './odaibaParkForest';
 import { fortParapetColliders } from './odaibaParkRoads';
 
 /**
@@ -122,9 +121,6 @@ function buildOdaibaParkObstacles(): ParkObstacle[] {
     footprint(ODAIBA_PARK_RELICS.jinya),
     footprint(ODAIBA_PARK_RELICS.kamado),
   ];
-  for (const [x, z] of ODAIBA_PARK_PLANTERS) {
-    obstacles.push(footprint({ x, z, width: ODAIBA_PARK_PLANTER_SIZE.width, depth: ODAIBA_PARK_PLANTER_SIZE.depth }));
-  }
   for (const [x, z] of ODAIBA_PARK_LAMPS) obstacles.push({ kind: 'circle', x, z, radius: 0.16 });
   for (const [x, z, radius] of ODAIBA_PARK_REEF) obstacles.push({ kind: 'circle', x, z, radius: radius * 0.8 });
   for (const post of [ODAIBA_PARK_SIGN, ODAIBA_PARK_GUIDE_SIGN, ODAIBA_PARK_BEACH_SIGN, ODAIBA_PARK_PIER_SIGN, ODAIBA_PARK_FORT_SIGN, ODAIBA_PARK_DIGITAL_BOARD]) {
@@ -137,9 +133,8 @@ function buildOdaibaParkObstacles(): ParkObstacle[] {
       });
     }
   }
-  // 分區①：多層次綠樹、橘棕色木長椅、花崗岩矮牆、親水欄杆與復古路燈
-  for (const [x, z] of GREEN.evergreens) obstacles.push({ kind: 'circle', x, z, radius: 0.38 });
-  for (const [x, z] of GREEN.pines) obstacles.push({ kind: 'circle', x, z, radius: 0.34 });
+  // 分區①：多層次綠樹與灌木（整片林蔭的樹幹碰撞）、橘棕色木長椅、花崗岩矮牆、親水欄杆與復古路燈
+  obstacles.push(...odaibaParkForestColliders());
   for (const x of GREEN.benchRow.xs) {
     obstacles.push(footprint({ x, z: GREEN.benchRow.z, width: GREEN.benchRow.width, depth: GREEN.benchRow.depth }));
   }
@@ -158,9 +153,8 @@ function buildOdaibaParkObstacles(): ParkObstacle[] {
   for (const x of GREEN.waterfrontLamps) {
     obstacles.push({ kind: 'circle', x, z: GREEN.waterfrontRail.z + 0.55, radius: 0.16 });
   }
-  // 木棧道三面護欄（東側整段是下坡道，留空給玩家走進廣場）
+  // 親水木棧道只封西端；靠海側由深棕金屬欄杆負責，陸側整段敞開銜接海濱大道。
   obstacles.push(...railCircles([deck.minX, deck.minZ], [deck.minX, deck.maxZ]));
-  obstacles.push(...railCircles([deck.minX, deck.maxZ], [deck.rampMaxX, deck.maxZ]));
   // 碼頭棧橋與陸橋兩側護欄
   obstacles.push(...railCircles([pier.minX, pier.minZ], [pier.minX, pier.maxZ]));
   obstacles.push(...railCircles([pier.maxX, pier.minZ], [pier.maxX, pier.maxZ]));
@@ -225,7 +219,7 @@ export function resolveOdaibaParkPosition(
     // 高架木棧橋的欄杆／橋板側緣：一步高低差超過門檻就退回上一個安全位置
     // （走不上半空中的橋面，也不會從橋邊掉到下層甲板）。
     const fromY = footY ?? getOdaibaParkTerrainHeight(previous[0], previous[1]);
-    const toY = getOdaibaParkTerrainHeight(px, pz);
+    const toY = getOdaibaParkTerrainHeight(px, pz, fromY);
     if (Math.abs(toY - fromY) > ODAIBA_PARK_STEP_LIMIT) {
       if (Math.hypot(previous[0] - px, previous[1] - pz) > 1e-4) return previous;
     }

@@ -30,7 +30,7 @@ function pierParts(): PartGroup[] {
   const plankCount = Math.round(depth / 0.42);
   const piles: PartVec3[] = [];
   for (let z = PIER.minZ + 0.4; z <= PIER.maxZ; z += 1.6) {
-    for (const x of [PIER.minX + 0.25, PIER.maxX - 0.25]) piles.push([x, 0.36, z] as PartVec3);
+    for (const x of [PIER.minX + 0.25, PIER.maxX - 0.25]) piles.push([x, ODAIBA_PARK_SURFACE.water - 0.22, z] as PartVec3);
   }
   const planks: PartVec3[] = Array.from({ length: plankCount }, (_, index) => [
     centerX,
@@ -39,15 +39,15 @@ function pierParts(): PartGroup[] {
   ] as PartVec3);
   return [
     many(geo.cylinder(PIER.pileRadius, PIER.pileRadius * 1.1, 0.9, 7), C.woodDark, piles, { roughness: 0.96 }),
-    one(geo.box(width, 0.7, depth), C.wood, [centerX, 0.4, centerZ], { roughness: 0.95, flatShading: true }, {}, { castShadow: true, receiveShadow: true }),
+    one(geo.box(width, 0.56, depth), C.wood, [centerX, PIER_Y - 0.28, centerZ], { roughness: 0.95, flatShading: true }, {}, { castShadow: true, receiveShadow: true }),
     many(geo.box(width - 0.08, 0.03, depth / plankCount - 0.05), C.plankA, planks.filter((_, index) => index % 2 === 0), { roughness: 0.9, flatShading: true }, {}, { receiveShadow: true }),
     many(geo.box(width - 0.08, 0.03, depth / plankCount - 0.05), C.plankB, planks.filter((_, index) => index % 2 === 1), { roughness: 0.9, flatShading: true }, {}, { receiveShadow: true }),
     // 防撞木樁：碼頭四角與東側靠船面加粗，船身不會直接撞上橋面。
     many(geo.cylinder(0.2, 0.22, 1.5, 8), C.woodDark, [
-      [PIER.minX - 0.1, 0.7, PIER.minZ + 0.3],
-      [PIER.maxX + 0.1, 0.7, PIER.minZ + 0.3],
-      [PIER.maxX + 0.1, 0.7, centerZ],
-      [PIER.maxX + 0.1, 0.7, PIER.maxZ - 0.4],
+      [PIER.minX - 0.1, PIER_Y + 0.62, PIER.minZ + 0.3],
+      [PIER.maxX + 0.1, PIER_Y + 0.62, PIER.minZ + 0.3],
+      [PIER.maxX + 0.1, PIER_Y + 0.62, centerZ],
+      [PIER.maxX + 0.1, PIER_Y + 0.62, PIER.maxZ - 0.4],
     ] as PartVec3[], { roughness: 0.96 }, {}, { castShadow: true }),
     // 碼頭末端的繫船樁與迴船空間指示：海上巴士就在這裡靠泊。
     many(geo.cylinder(0.16, 0.18, 0.62, 8), C.woodDark, [
@@ -55,12 +55,12 @@ function pierParts(): PartGroup[] {
       [PIER.maxX - 0.45, PIER_Y + 0.31, PIER.minZ + 0.5],
       [PIER.maxX - 0.45, PIER_Y + 0.31, PIER.minZ + 2.6],
     ] as PartVec3[], { roughness: 0.94 }, {}, { castShadow: true }),
-    // 上橋斜坡：從海濱大道 0.30 爬升到橋面 0.78。
-    one(geo.box(PIER.ramp.maxX - PIER.ramp.minX, 0.1, 1.87), C.plankB, [
+    // 上橋斜坡：從海濱大道 Y=0 平順爬升到橋面 Y=0.16。
+    one(geo.box(PIER.ramp.maxX - PIER.ramp.minX, 0.08, 1.87), C.plankB, [
       (PIER.ramp.minX + PIER.ramp.maxX) / 2,
-      (PIER_Y + ODAIBA_PARK_SURFACE.ground) / 2 - 0.05,
+      (PIER_Y + ODAIBA_PARK_SURFACE.ground) / 2 - 0.04,
       (PIER.ramp.minZ + PIER.ramp.maxZ) / 2,
-    ], { roughness: 0.92, flatShading: true }, { rotation: [0.2657, 0, 0] }, { receiveShadow: true }),
+    ], { roughness: 0.92, flatShading: true }, { rotation: [0.055, 0, 0] }, { receiveShadow: true }),
     ...railRun({ from: [PIER.minX, PIER.minZ], to: [PIER.minX, PIER.maxZ], y: PIER_Y, height: PIER.railHeight, color: C.woodLight, postColor: C.woodDark }),
     ...railRun({ from: [PIER.maxX, PIER.minZ], to: [PIER.maxX, PIER.maxZ], y: PIER_Y, height: PIER.railHeight, color: C.woodLight, postColor: C.woodDark }),
     ...railRun({ from: [PIER.minX, PIER.minZ], to: [PIER.maxX, PIER.minZ], y: PIER_Y, height: PIER.railHeight, color: C.woodLight, postColor: C.woodDark }),

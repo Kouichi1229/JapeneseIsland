@@ -53,12 +53,16 @@ function bridgeParts(): PartGroup[] {
     many(geo.box(bridge.width, 0.12, length / segments + 0.03), C.plankA, deck, { roughness: 0.93, flatShading: true }, { rotation: [0, yaw, 0] }, { receiveShadow: true }),
     many(geo.box(0.07, 0.52, 0.07), C.woodDark, posts, { roughness: 0.92 }),
     many(geo.box(0.09, 0.07, length / segments + 0.05), C.woodLight, bars, { roughness: 0.9 }, { rotation: [0, yaw, 0] }, { castShadow: true }),
-    // 橋墩：橋面下方兩側的木樁，橋不是浮在水上的。
-    many(geo.cylinder(0.16, 0.18, 1.4, 6), C.woodDark, [
-      [bridge.from[0] + dx * 0.25, 0.4, bridge.from[1] + dz * 0.25],
-      [bridge.from[0] + dx * 0.55, 0.55, bridge.from[1] + dz * 0.55],
-      [bridge.from[0] + dx * 0.85, 0.75, bridge.from[1] + dz * 0.85],
-    ] as PartVec3[], { roughness: 0.95 }),
+    // 橋墩：橋面下方兩側的木樁，高度跟著橋面爬升，橋不是浮在水上的。
+    ...[0.25, 0.55, 0.85].map((t) => {
+      const deckY = GROUND_Y + (TERRACE_Y - GROUND_Y) * t;
+      const height = deckY + 0.5;
+      return one(geo.cylinder(0.16, 0.18, height, 6), C.woodDark, [
+        bridge.from[0] + dx * t,
+        (deckY - 0.5) / 2,
+        bridge.from[1] + dz * t,
+      ], { roughness: 0.95 });
+    }),
     // 陸側橋台與石砌橋墩：把橋牢牢釘在岸上。
     one(geo.box(bridge.width + 0.6, 0.5, 0.9), C.stone, [bridge.from[0], GROUND_Y + 0.1, bridge.from[1] - 0.2], { roughness: 0.98, flatShading: true }, {}, { castShadow: true, receiveShadow: true }),
   ];

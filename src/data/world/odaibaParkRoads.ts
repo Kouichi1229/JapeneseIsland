@@ -22,10 +22,10 @@ export const ODAIBA_PARK_ROAD_LAYER = {
   roadbed: 0.03,
 } as const;
 
-/** 雙色石磚海濱主幹道：沿南岸 z＝−8.1 由西端一路鋪到東端（沙灘與船著場斜坡處留空）。 */
+/** 雙色石磚海濱主幹道：沿南岸 z＝−7.6 由西端一路鋪到東端（沙灘與船著場斜坡處留空）。 */
 export const ODAIBA_PARK_TRUNK = {
-  z: -8.1,
-  width: 3.4,
+  z: -7.6,
+  width: 3.6,
   /** 石磚塊尺寸（交錯砌法）。 */
   brick: { width: 0.62, depth: 0.42 },
   /** 黃色導盲磚：貼在靠陸側的帶狀區（中央給推車與輪椅留出淨空）。 */
@@ -57,11 +57,11 @@ export const ODAIBA_PARK_MALL_YARDS = [
   { id: 'decks', x: 34, z: 19, width: 15, depth: 1.8 },
 ] as const;
 
-/** ゆりかもめ（百合海鷗號）高架軌道廊道：沿東南緣外環道路上方一路延伸。 */
+/** ゆりかもめ（百合海鷗號）高架軌道廊道：沿東南緣外環道路上方，向左右兩端延伸隱沒。 */
 export const ODAIBA_PARK_MONORAIL = {
   z: 21.2,
-  fromX: -52,
-  toX: 64,
+  fromX: -92,
+  toX: 96,
   /** 軌道床（高架橋面）高度、寬度與厚度。 */
   deckY: 4.6,
   deckWidth: 2.2,
@@ -116,25 +116,31 @@ export const ODAIBA_PARK_FORT_PARAPET = {
   colors: { stone: '#7A7D80', stoneDark: '#5E6164', cap: '#9A9D9F' },
 } as const;
 
-/** 西北側海面的彩虹大橋（レインボーブリッジ）遠景橋體。 */
+/**
+ * 遠景彩虹大橋（レインボーブリッジ）：退到東京灣天際線，
+ * 兩端引道大幅拉長到視野邊緣之外，絕不壓在自由女神像頭頂，也不會出現懸空斷橋。
+ */
 export const ODAIBA_PARK_RAINBOW = {
-  from: [-78, -34] as const,
-  to: [-10, -44] as const,
+  from: [-168, -74] as const,
+  to: [128, -82] as const,
   /** 橋面（含引道）高度、寬度與厚度。 */
-  deckY: 7.4,
-  deckWidth: 3.6,
-  deckThickness: 0.7,
+  deckY: 9.2,
+  deckWidth: 4.4,
+  deckThickness: 0.8,
   /** 兩座橋塔：高度、柱徑、在橋面上的位置比例與塔頂橫樑。 */
-  towerHeight: 15.5,
-  towerRadius: 0.45,
-  towerRatios: [0.28, 0.72] as const,
-  towerBeamWidth: 4.6,
-  towerBeamHeight: 0.5,
+  towerHeight: 18,
+  towerRadius: 0.5,
+  towerRatios: [0.38, 0.62] as const,
+  towerBeamWidth: 5.2,
+  towerBeamHeight: 0.55,
   /** 主纜垂度（塔頂到跨中央最低點的高差）與吊索間距。 */
-  sag: 3.4,
-  hangerSpacing: 1.6,
+  sag: 3.8,
+  hangerSpacing: 2,
   /** 主纜分段數（拋物線近似）。 */
-  cableSegments: 22,
+  cableSegments: 26,
+  /** 引道橋墩間距與柱徑：整條橋從海面一路撐起來，沒有懸空段。 */
+  pierSpacing: 18,
+  pierRadius: 0.42,
   colors: {
     deck: '#B9C2C9',
     deckDark: '#8D979E',
@@ -143,4 +149,28 @@ export const ODAIBA_PARK_RAINBOW = {
     cable: '#D8DEE4',
     pier: '#8E9AA2',
   },
+} as const;
+
+/**
+ * 遠岸城市高樓剪影：沿東京灣天際線排開的低飽和量體，
+ * 搭配海霧把彩虹大橋兩端與城市接到同一個遠景過渡裡。
+ */
+export const ODAIBA_PARK_SKYLINE = {
+  z: -96,
+  buildings: [
+    { x: -150, width: 16, depth: 14, height: 22 },
+    { x: -128, width: 11, depth: 12, height: 30 },
+    { x: -108, width: 14, depth: 10, height: 18 },
+    { x: -86, width: 9, depth: 9, height: 26 },
+    { x: -62, width: 18, depth: 12, height: 16 },
+    { x: -38, width: 10, depth: 10, height: 31 },
+    { x: -14, width: 15, depth: 13, height: 21 },
+    { x: 10, width: 11, depth: 9, height: 27 },
+    { x: 36, width: 19, depth: 14, height: 17 },
+    { x: 62, width: 10, depth: 10, height: 29 },
+    { x: 88, width: 16, depth: 12, height: 20 },
+    { x: 112, width: 12, depth: 10, height: 25 },
+    { x: 136, width: 17, depth: 13, height: 18 },
+  ] as ReadonlyArray<{ x: number; width: number; depth: number; height: number }>,
+  colors: { far: '#8FA1AD', near: '#A6B4BE', window: '#C7D4DC' },
 } as const;

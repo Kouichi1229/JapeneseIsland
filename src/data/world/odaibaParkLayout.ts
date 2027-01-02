@@ -13,14 +13,18 @@
  * 玩家一律用「沙盒本地座標」行走；地表高度由 `odaibaParkTerrain` 依本表算出。
  */
 
-/** 沙盒各層地坪高度（公尺）。水平面一律拉開 ≥0.015，避免 Z-Fighting。 */
+/**
+ * 沙盒各層地坪高度（公尺）。水平面一律拉開 ≥0.015，避免 Z-Fighting。
+ * 下層海濱大道是 Y=0；靠海側親水木棧道微抬 4cm；上層露台與 Sky Walk 是 Y=2.2。
+ * 沙灘從陸側 Y=0 平緩微降到水際線 Y=-0.04，沒有水泥斷層或懸空斜板。
+ */
 export const ODAIBA_PARK_SURFACE = {
-  ground: 0.3,
-  water: 0.02,
-  beach: 0.1,
-  deck: 0.45,
-  pier: 0.78,
-  terrace: 1.15,
+  water: -0.08,
+  beach: -0.04,
+  ground: 0,
+  deck: 0.04,
+  pier: 0.16,
+  terrace: 1,
   plateau: 2.35,
 } as const;
 
@@ -37,71 +41,61 @@ export const ODAIBA_PARK_AREA =
 /** 岸線基準 Z（沙灘段以外都是直線岸壁）。 */
 export const ODAIBA_PARK_SHORE_Z = -10;
 
-/** 玩家進入沙盒後的落點（西側木棧道展望區）與返回台場主島的出口光圈。 */
-export const ODAIBA_PARK_SPAWN = [-46.6, -1.4] as const;
-export const ODAIBA_PARK_EXIT = { x: -48.4, z: 0.4, triggerRadius: 0.85, ringRadius: 0.66 } as const;
+/** 玩家進入沙盒後的落點（西側親水木棧道）與返回台場主島的出口光圈。 */
+export const ODAIBA_PARK_SPAWN = [-46.6, -10.3] as const;
+export const ODAIBA_PARK_EXIT = { x: -50.6, z: -10.3, triggerRadius: 0.85, ringRadius: 0.66 } as const;
 
 /** 陸地鋪面（[minX, maxX, minZ, maxZ]）：沙灘段後方的草地另由 `OdaibaParkGround` 逐段補滿。 */
 export const ODAIBA_PARK_LAND: readonly (readonly [number, number, number, number])[] = [
-  [-62, 8, -10, 22],
-  [44, 68, -10, 22],
+  [-104, 8, -10, 22],
+  [44, 116, -10, 22],
 ];
 
-/** 分區①：西側海濱木棧道廣場（抬高 0.45 的展望甲板，東側短斜坡銜接海濱大道）。 */
+/** 分區①：靠海側親水木棧道（寬 1.8m、微抬 4cm，東側短斜坡銜接海濱大道）。 */
 export const ODAIBA_PARK_DECK = {
-  minX: -50,
-  maxX: -34,
-  minZ: -10,
-  maxZ: 2,
+  minX: -52,
+  maxX: -30,
+  minZ: -11.3,
+  maxZ: -9.5,
   /** 東側下坡道：從 `maxX` 走到 `rampMaxX` 回到地面。 */
-  rampMaxX: -32.4,
-  railHeight: 0.55,
+  rampMaxX: -29.4,
+  railHeight: 0.62,
   plankDepth: 0.32,
 } as const;
 
 export { ODAIBA_PARK_SKYWALK, ODAIBA_PARK_WEST_GREEN } from './odaibaParkWestLayout';
 
-/** 分區①：自由女神像與雙層花崗岩基座（面向海灣，遠處是彩虹大橋剪影）。 */
+/** 分區①：自由女神像與雙層花崗岩基座（穩固立於 Y=2.2 的觀景大露台前方，俯瞰東京灣）。 */
 export const ODAIBA_PARK_LIBERTY = {
-  x: -43.5,
-  z: -6.4,
+  x: -47.4,
+  z: -1.8,
   rotation: 0.18,
   scale: 1.5,
   plinth: { lowerSize: 3, lowerHeight: 0.32, upperSize: 2.2, upperHeight: 0.28 },
 } as const;
 
-/** 分區①：雙人木長椅（與石座、高架木棧橋、花台保持 ≥0.5m 淨距）與和風路燈。 */
+/** 分區①：雙人木長椅（與石座、高架長廊、矮牆保持 ≥0.5m 淨距）與和風路燈。 */
 export const ODAIBA_PARK_BENCH = {
-  x: -36.2,
-  z: -7.3,
+  x: -35.4,
+  z: -5,
   width: 1.9,
   depth: 0.64,
   yaw: Math.PI,
 } as const;
 
+/** 和風路燈：只放在下層海濱大道與親水木棧道，不擋住石階、緩坡與 Sky Walk。 */
 export const ODAIBA_PARK_LAMPS: readonly (readonly [number, number])[] = [
-  [-49.2, -9.2],
-  [-35.2, -9.2],
-  [-49.2, 1.2],
-  [-35.2, 1.2],
-  [-24, -6.4],
-  [-6, -6.4],
-  [10, 1.4],
-  [30, 1.4],
-  [46, -9],
-  [-30, 8.4],
-  [8, 12.6],
+  [-50, -10.8],
+  [-44, -10.8],
+  [-38, -10.8],
+  [-32, -10.8],
+  [-24, -5],
+  [-6, -5],
+  [10, -5],
+  [30, -5],
+  [46, -5],
+  [-30, -5],
 ];
-
-/** 分區①：甲板北側的花崗岩花台（[x, z]），尺寸見 `ODAIBA_PARK_PLANTER_SIZE`。 */
-export const ODAIBA_PARK_PLANTERS: readonly (readonly [number, number])[] = [
-  [-48, -8.9],
-  [-46.2, -8.9],
-  [-39.2, -8.9],
-  [-37.4, -8.9],
-];
-
-export const ODAIBA_PARK_PLANTER_SIZE = { width: 1.6, depth: 0.9 } as const;
 
 /** 分區①：磯浜礁岩（伸入海面的天然灰黑礁石，[x, z, 半徑, 高度]）。 */
 export const ODAIBA_PARK_REEF: readonly (readonly [number, number, number, number])[] = [
@@ -112,10 +106,10 @@ export const ODAIBA_PARK_REEF: readonly (readonly [number, number, number, numbe
   [-34.6, -10.9, 0.6, 0.42],
 ];
 
-/** 分區①：入口導覽木牌（雙柱式，柱頂止於牌框下緣）。 */
+/** 分區①：入口導覽木牌（雙柱式，柱頂止於牌框下緣，立在下層海濱大道旁）。 */
 export const ODAIBA_PARK_SIGN = {
-  x: -35.2,
-  z: 1,
+  x: -32.5,
+  z: -5.2,
   yaw: 0.2,
   postSpan: 1.6,
   postHeight: 1.3,
@@ -150,7 +144,7 @@ export const ODAIBA_PARK_SEA_BUS = {
 /** 分區②：白牆藍頂候船室（海上バス待合所）。 */
 export const ODAIBA_PARK_WAITING_ROOM = {
   x: -9,
-  z: 3.4,
+  z: 1.0,
   width: 4.8,
   depth: 3.6,
   wallHeight: 2.6,
@@ -160,7 +154,7 @@ export const ODAIBA_PARK_WAITING_ROOM = {
 /** 分區②：雙層管理事務所（2F 展望陽台＋外梯＋雙柱導覽木牌）。 */
 export const ODAIBA_PARK_OFFICE = {
   x: 3.4,
-  z: 4.6,
+  z: 0.6,
   width: 5.2,
   depth: 4.4,
   floorHeight: 2.4,
@@ -174,7 +168,7 @@ export const ODAIBA_PARK_OFFICE = {
 /** 分區②：事務所前的雙柱導覽木牌。 */
 export const ODAIBA_PARK_GUIDE_SIGN = {
   x: 3.4,
-  z: 0.4,
+  z: 3.2,
   yaw: Math.PI,
   postSpan: 1.5,
   postHeight: 1.25,
@@ -197,22 +191,25 @@ export const ODAIBA_PARK_PIER_SIGN = {
   boardThickness: 0.06,
 } as const;
 
-/** 分區③：おだいばビーチ（東半部內凹的長弧形金沙灘）。 */
+/**
+ * 分區③：おだいばビーチ（東半部內凹的長弧形金沙灘）。
+ * `width` 是從水際線到陸側的整片可行走沙面，沙面由陸側 Y=0 平緩降到
+ * 水際線 Y=-0.04；不再有水泥斷層與懸空黃斜板。
+ */
 export const ODAIBA_PARK_BEACH = {
   minX: 8,
   maxX: 44,
   /** 岸線往陸側內凹的最大深度（中央最深）。 */
   inset: 5,
-  /** 沙灘縱深與上岸斜坡寬度。 */
-  width: 7.5,
-  rampWidth: 2,
+  /** 沙灘縱深（整片可行走）。 */
+  width: 8,
   segments: 26,
 } as const;
 
 /** 分區③：艇庫（ボード保管庫）與沙灘上的「遊泳・釣り禁止」木牌。 */
 export const ODAIBA_PARK_BOARD_SHED = {
   x: 16,
-  z: 9,
+  z: 10.8,
   width: 4.4,
   depth: 3.2,
   wallHeight: 2.4,
@@ -276,12 +273,12 @@ export const ODAIBA_PARK_DIGITAL_BOARD = {
   x: -30,
   z: 11.6,
   yaw: 0.08,
-  postSpan: 5,
-  postHeight: 3.6,
-  postSize: 0.22,
-  boardWidth: 6.4,
-  boardHeight: 2.4,
-  boardThickness: 0.16,
+  postSpan: 8,
+  postHeight: 3.2,
+  postSize: 0.24,
+  boardWidth: 9,
+  boardHeight: 2.6,
+  boardThickness: 0.2,
 } as const;
 
 /** 分區⑤：台場公園（第三台場跡）大型六角星形石垣土壘半島。 */

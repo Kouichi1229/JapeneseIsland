@@ -1,91 +1,88 @@
 /**
  * 御台場海濱公園沙盒「分區①：西側海濱」的尺寸表（純資料，禁 React／three）。
  *
- * 內容：雙層木棧道的高架木棧空橋（弧形橋面、觀景平台、斜坡、連續木階梯、
- * 圓柱橋墩），以及西段的綠蔭、花崗岩矮牆、橘棕色木長椅、
- * 深灰石磚路面與黃色導盲磚。走面高度由 `features/world/engine/odaibaParkSkywalkPlan`
- * 依同一份尺寸推導，3D 幾何與守門測試共用，元件內不得硬寫座標。
+ * 這一波把原本平地木籠橋整組拆除，改成真實御台場海濱公園的上下雙層：
+ * ・上層 Y=2.2：南側綠樹土坡上的米白色現代 Sky Walk（淨寬 4.2m）＋
+ *   西側寬闊觀景大露台，雙層花崗岩基座上的自由女神像站在露台前方俯瞰海灣。
+ * ・下層 Y=0：深灰石磚海濱大道、黃色導盲磚、花崗岩塊矮牆與橘棕色木長椅，
+ *   靠海側是微抬 4cm 的親水木棧道與深棕金屬欄杆。
+ * 走面高度由 `features/world/engine/odaibaParkSkywalkPlan` 依同一份尺寸推導，
+ * 3D 幾何與守門測試共用，元件內不得硬寫座標。
  */
 
+/** 分區①：西側高架觀景大露台（與 Sky Walk 同高 Y=2.2）。 */
+export const ODAIBA_PARK_TERRACE = {
+  minX: -52,
+  maxX: -36,
+  minZ: -3.6,
+  maxZ: 8.5,
+  deckY: 2.2,
+  deckThickness: 0.24,
+  railHeight: 1.05,
+  /** 露台下方乾淨的圓柱橋墩網格與南側擋土石牆。 */
+  pierRadius: 0.26,
+  pierSpacing: 3.6,
+  retaining: { thickness: 0.5, height: 2.1 },
+  colors: {
+    deck: '#EFEAE0',
+    deckEdge: '#D9D2C4',
+    steel: '#8A9198',
+    rail: '#B9C2C9',
+    pier: '#D8D4CC',
+    stone: '#A9A294',
+  },
+} as const;
+
 /**
- * 分區①：雙層木棧道的「高架木棧空橋（Sky Walk）」。
+ * 分區①：米白色現代高架空中長廊（Sky Walk）。
  *
- * 上層是一條繞著自由女神像後方與左右兩側的寬闊弧形木棧橋（橋面淨寬 2.9m，
- * 雙人並行也綽綽有餘），底部只有乾淨對稱的圓柱橋墩，沒有任何斜撐木棍；
- * 橋面兩側是「橫向木扶手＋垂直立柱」的簡潔欄杆。
- * 東側接著與橋面平齊的觀景木平台（站在女神像旁遠眺海灣），
- * 兩端各有一座方形轉角平台，分別接「平緩斜坡」（東）與「連續木階梯」（西）
- * 回到下層甲板。上層橋面、觀景平台、轉角平台、斜坡與階梯的走面高度全部註冊在
- * `odaibaParkTerrain` 的 `getTerrainHeight`，玩家可以自由上下、雙腳貼齊木板。
+ * 橋面淨寬 4.2m，沿南側綠樹土坡一路往東延伸；西端接觀景大露台，
+ * 兩端都再往左右拉長，隱沒進茂密樹林與商場建築後方（攝影棚式無限延伸）。
+ * 橋下只有乾淨的圓柱橋墩、鋼梁與細金屬扶手，沒有任何亂竄的斜撐木棍。
  */
 export const ODAIBA_PARK_SKYWALK = {
-  /** 弧形棧橋的圓心（女神像東側不遠處，弧形繞過石座外緣 0.25m 以上）。 */
-  center: [-43, -6.4] as const,
-  /** 走道中心線半徑、走道淨寬（≥2.8m）與上層橋面高度（離下層甲板 0.9m）。 */
-  radius: 4.2,
-  width: 2.9,
-  deckY: 1.35,
-  /** 高架段的角度範圍（弧度；0＝＋X、π/2＝＋Z 女神像後方）。 */
-  arcStart: 0.2,
-  arcEnd: Math.PI - 0.2,
-  /** 弧形橋板的分段數（弦線近似，與圓弧垂距 < 10mm）。 */
-  segments: 26,
-  /** 橋板厚度、欄杆高度（扶手高度）與立柱間距。 */
-  deckThickness: 0.1,
-  railHeight: 0.95,
-  railSpacing: 0.95,
-  /** 圓柱橋墩（底部落在下層甲板上，只有乾淨的圓柱，沒有斜撐）。 */
-  pierRadius: 0.11,
-  pierSpacing: 2.6,
-  /** 兩端方形轉角平台（只比橋面低 2mm：兩塊木板不共面不會 Z-Fighting，走起來仍是平的）。 */
-  landingSize: 2.4,
-  landingDrop: 0.002,
-  /** 東端平緩斜坡：全長 3.3m、爬升 0.9m（坡度 0.273，可以直接走上去）。 */
-  ramp: { length: 3.3, width: 2.4 },
-  /** 西端連續木階梯：5 階、每階 0.18m、踏面 0.32m。 */
-  stairs: { steps: 5, tread: 0.32, width: 2.4 },
-  /**
-   * 觀景木平台：貼在女神像東側、與橋面平齊，東緣接東端轉角平台（留出通道門洞）。
-   * 站在平台上可以與女神像並肩遠眺前方的東京灣與彩虹大橋。
-   */
-  platform: { minX: -41.25, maxX: -39.35, minZ: -8.2, maxZ: -5.9 },
-  /** 橋面木板（深暖色交錯）、扶手與立柱的用色。 */
-  colors: { plankA: '#B5813F', plankB: '#9E6E35', rail: '#C4955C', post: '#6F5232' },
+  /** 走道中心線 Z（南側綠樹土坡）與橋面高度。 */
+  centerZ: 6.4,
+  width: 4.2,
+  deckY: 2.2,
+  /** 往左右兩端延伸的 X 範圍：都超出可行走邊界，看不到斷橋。 */
+  fromX: -62,
+  toX: 82,
+  /** 橋板分段、厚度、鋼梁深度與圓柱橋墩間距。 */
+  segments: 36,
+  deckThickness: 0.18,
+  beamDepth: 0.34,
+  pierRadius: 0.22,
+  pierSpacing: 8,
+  /** 細金屬扶手：一道橫桿＋兩道細橫桿＋垂直細立柱。 */
+  railHeight: 1.05,
+  railSpacing: 1.6,
+  /** 東端寬石階：11 階、每階 0.20m、踏面 0.75m（總長 8.25m）。 */
+  stairs: { width: 3.4, steps: 11, tread: 0.75, centerZ: 0.6 },
+  /** 無障礙緩坡：全長 8.5m、爬升 2.2m（坡度 0.259）。 */
+  ramp: { width: 2.4, length: 8.5, centerZ: -2.2 },
+  colors: {
+    deck: '#EFEAE0',
+    deckEdge: '#D9D2C4',
+    steel: '#8A9198',
+    rail: '#B9C2C9',
+    pier: '#D8D4CC',
+    concrete: '#C9C6BC',
+  },
 } as const;
 
 /**
- * 分區①：西段的綠蔭、花崗岩矮牆、木長椅與石磚路面。
+ * 分區①：下層海濱大道的花崗岩矮牆、橘棕色木長椅與親水木棧道。
  *
- * 嚴禁「光禿草皮＋棒棒糖樹」：常綠樹一律三層樹冠（下層最寬、上層收尖），
- * 樹高 2.4～3.6m 錯落；松樹用扁平的三層傘狀樹冠。石塊矮牆貼著山坡側，
- * 長椅一整排面海，全部與高架木棧橋、石座、路燈保持 ≥0.6m 淨距。
+ * 常綠樹與灌木叢集中在 `odaibaParkForest`（大幅加密、三層樹冠、松樹與花叢），
+ * 這裡只留下貼著山坡側的矮牆、面海長椅、導盲磚與親水欄杆。
  */
 export const ODAIBA_PARK_WEST_GREEN = {
-  /** 多層次常綠樹（[x, z, 樹高]）。 */
-  evergreens: [
-    [-50.6, 3.4, 3.3],
-    [-47.4, 3.1, 2.7],
-    [-43.2, 3.5, 3.0],
-    [-39.4, 3.2, 2.5],
-    [-35.6, 3.5, 3.2],
-    [-32.6, 1.2, 2.6],
-    [-37.2, -0.6, 2.4],
-  ] as ReadonlyArray<readonly [number, number, number]>,
-  /** 松樹（[x, z, 樹高]）。 */
-  pines: [
-    [-51.6, -2.6, 2.8],
-    [-51.9, -7.8, 2.3],
-    [-35.4, -9.6, 2.1],
-  ] as ReadonlyArray<readonly [number, number, number]>,
   /** 天然花崗岩塊矮牆（沿山坡側一排石塊，與長椅背板留 0.1m）。 */
-  graniteWall: { z: 1.66, fromX: -47.8, toX: -36.2, blockWidth: 1.35, height: 0.5, depth: 0.55, gap: 0.06 },
+  graniteWall: { z: -4.2, fromX: -50.5, toX: -37.5, blockWidth: 1.35, height: 0.5, depth: 0.55, gap: 0.06 },
   /** 橘棕色木長椅一排（面海；`z` 為座面中心，背板朝山坡側）。 */
-  benchRow: { z: 0.88, xs: [-44.6, -42.1, -39.6, -37.1] as ReadonlyArray<number>, width: 1.7, depth: 0.62 },
-  /** 下層甲板中央的深灰石磚路面與黃色導盲磚（層差 ≥0.015，不閃爍）。 */
-  paving: { minX: -47.8, maxX: -34.6, minZ: -2.7, maxZ: 1.25 },
-  tactile: { z: -1.55, width: 0.3 },
-  /** 親水側的深棕金屬欄杆與復古黑色路燈（沿甲板南緣）。 */
-  waterfrontRail: { z: -9.55, fromX: -49.9, toX: -34.3, height: 0.62 },
-  waterfrontLamps: [-46.8, -41.2, -36.2] as ReadonlyArray<number>,
+  benchRow: { z: -5.15, xs: [-49.6, -47.1, -44.6, -42.1, -39.6] as ReadonlyArray<number>, width: 1.7, depth: 0.62 },
+  /** 靠海的親水木棧道邊緣：深棕金屬欄杆（沿甲板南緣）。 */
+  waterfrontRail: { z: -11.2, fromX: -51.8, toX: -30.2, height: 0.62 },
+  waterfrontLamps: [-50, -46, -42, -38, -34] as ReadonlyArray<number>,
 } as const;
-

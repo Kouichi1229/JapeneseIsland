@@ -21,11 +21,15 @@ const BEACH = ODAIBA_PARK_BEACH;
 const BEACH_Y = ODAIBA_PARK_SURFACE.beach;
 const GROUND_Y = ODAIBA_PARK_SURFACE.ground;
 
-/** 弧形沙灘：沿內凹岸線切成 20 段，砂面、浪花線與上岸斜坡都貼著岸線走。 */
+/**
+ * 弧形沙灘：沿內凹岸線切成 26 段，整片砂面由陸側 Y=0 平緩降到水際線 Y=-0.04。
+ * 砂面直接咬進海濱大道，沒有水泥斷層、沒有懸空黃斜板，玩家可以一路走下去踩沙。
+ */
 function beachParts(): PartGroup[] {
   const step = (BEACH.maxX - BEACH.minX) / BEACH.segments;
-  const rampLength = Math.hypot(BEACH.rampWidth, GROUND_Y - BEACH_Y);
-  const rampTilt = Math.atan2(GROUND_Y - BEACH_Y, BEACH.rampWidth);
+  const rise = GROUND_Y - BEACH_Y;
+  const slopeLength = Math.hypot(BEACH.width, rise);
+  const slopeTilt = -Math.atan2(rise, BEACH.width);
   const parts: PartGroup[] = [];
   for (let index = 0; index < BEACH.segments; index += 1) {
     const x0 = BEACH.minX + index * step;
@@ -37,13 +41,22 @@ function beachParts(): PartGroup[] {
     const midX = (x0 + x1) / 2;
     const midZ = (z0 + z1) / 2;
     parts.push(
-      one(geo.box(length, 0.06, BEACH.width), C.sand, [midX, BEACH_Y - 0.03, midZ + BEACH.width / 2], { roughness: 0.99, flatShading: true }, { rotation: [0, yaw, 0] }, { receiveShadow: true }),
-      one(geo.box(length, 0.06, rampLength), C.sandWet, [
+      one(geo.box(length, 0.06, slopeLength), C.sand, [
         midX,
         (BEACH_Y + GROUND_Y) / 2 - 0.03,
-        midZ + BEACH.width + BEACH.rampWidth / 2,
-      ], { roughness: 0.99, flatShading: true }, { rotation: [rampTilt, yaw, 0] }, { receiveShadow: true }),
-      one(geo.box(length, 0.01, 0.5), '#F2FBFF', [midX, BEACH_Y + 0.016, midZ + 0.25], { roughness: 0.4, transparent: true, opacity: 0.55, depthWrite: false }, { rotation: [0, yaw, 0] }),
+        midZ + BEACH.width / 2,
+      ], { roughness: 0.99, flatShading: true }, { rotation: [slopeTilt, yaw, 0] }, { receiveShadow: true }),
+      // 水際線的淺色濕沙帶：貼著沙面而不是浮在水上。
+      one(geo.box(length, 0.012, 0.65), '#EFE0B8', [
+        midX,
+        BEACH_Y + 0.012,
+        midZ + 0.32,
+      ], { roughness: 0.97 }, { rotation: [0, yaw, 0] }),
+      one(geo.box(length, 0.008, 0.26), '#F2FBFF', [
+        midX,
+        BEACH_Y + 0.022,
+        midZ + 0.16,
+      ], { roughness: 0.4, transparent: true, opacity: 0.5, depthWrite: false }, { rotation: [0, yaw, 0] }),
     );
   }
   return parts;
@@ -157,7 +170,7 @@ function beachParasolParts(): PartGroup[] {
     [21, 0.6],
     [31, 1.2],
     [38, -1.2],
-  ].map(([x, z]) => [x, BEACH_Y, z] as PartVec3);
+  ].map(([x, z]) => [x, getOdaibaParkTerrainHeight(x, z), z] as PartVec3);
   return [
     many(geo.cylinder(0.05, 0.06, 2, 6), C.woodLight, spots.map(([x, y, z]) => [x, y + 1, z] as PartVec3), { roughness: 0.92 }, {}, { castShadow: true }),
     many(geo.cone(1.15, 0.42, 8), C.sail[1], spots.map(([x, y, z]) => [x, y + 2.12, z] as PartVec3), { roughness: 0.85, flatShading: true }, {}, { castShadow: true }),

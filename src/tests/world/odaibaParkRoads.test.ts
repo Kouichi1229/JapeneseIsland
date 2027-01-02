@@ -266,8 +266,35 @@ describe('御台場沙盒：全區路網與地形輪廓', () => {
       assert.ok(Math.abs(sandEdge - shore) < 0.35, `沙灘段（${middle.toFixed(1)}）沒有貼著岸線（差 ${Math.abs(sandEdge - shore).toFixed(2)}m）`);
       assert.equal(isOdaibaParkWater(middle, sandEdge + 0.4), false, '沙灘內側落在海面上');
       assert.equal(isOdaibaParkWater(middle, sandEdge - 0.4), true, '沙灘外側沒有接上海面（沙子浮在陸地上）');
-      assert.equal(getOdaibaParkTerrainHeight(middle, sandEdge + 1), ODAIBA_PARK_SURFACE.beach, '沙灘走面高度沒有註冊');
+      assert.ok(Math.abs(getOdaibaParkTerrainHeight(middle, shore) - ODAIBA_PARK_SURFACE.beach) < 1e-9, '沙灘水際線高度沒有註冊');
+      const inner = getOdaibaParkTerrainHeight(middle, sandEdge + 1);
+      assert.ok(inner > ODAIBA_PARK_SURFACE.beach && inner <= ODAIBA_PARK_SURFACE.ground, '沙灘沒有從水際線平緩爬回大道');
     }
+  });
+
+  it('玩家可以從海濱大道自由走下金色沙灘，只有水際線的隱形邊界擋住落水', () => {
+    const x = 34;
+    const shore = odaibaParkShoreZ(x);
+    const start = [x, shore + ODAIBA_PARK_BEACH.width - 1] as const;
+    const end = [x, shore + 0.4] as const;
+    let previous: readonly [number, number] = start;
+    let y = getOdaibaParkTerrainHeight(previous[0], previous[1]);
+    const steps = Math.ceil(Math.hypot(end[0] - start[0], end[1] - start[1]) / 0.05);
+    for (let index = 1; index <= steps; index += 1) {
+      const t = index / steps;
+      previous = resolveOdaibaParkPosition(
+        start[0] + (end[0] - start[0]) * t,
+        start[1] + (end[1] - start[1]) * t,
+        previous,
+        y,
+      );
+      y = getOdaibaParkTerrainHeight(previous[0], previous[1], y);
+    }
+    assert.ok(Math.abs(previous[1] - end[1]) < 0.06, `玩家被擋在沙灘中央（z=${previous[1].toFixed(2)}）`);
+    assert.ok(y <= ODAIBA_PARK_SURFACE.ground && y >= ODAIBA_PARK_SURFACE.beach, '沙灘走面高度沒有從大道平緩下降');
+    assert.equal(isOdaibaParkWater(previous[0], previous[1]), false, '沙灘盡頭被誤判成海面');
+    const blocked = resolveOdaibaParkPosition(x, shore + 0.1, previous, y);
+    assert.deepEqual(blocked, previous, '玩家可以越過水際線走進深海');
   });
 
   it('路網幾何全部貼地、沒有埋進地面的量體，也沒有共面閃爍的雙層路面', () => {

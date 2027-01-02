@@ -21,6 +21,7 @@ import {
   ODAIBA_PARK_MALL_YARDS as YARDS,
   ODAIBA_PARK_MONORAIL as MONORAIL,
   ODAIBA_PARK_RAINBOW as RAINBOW,
+  ODAIBA_PARK_SKYLINE as SKYLINE,
   ODAIBA_PARK_TRUNK as TRUNK,
 } from '../../../data/world/odaibaParkRoads';
 import { odaibaParkFortStairAxis, odaibaParkShoreZ } from './odaibaParkTerrain';
@@ -235,7 +236,25 @@ export function rainbowBridge() {
       bottomY: RAINBOW.deckY,
     });
   }
-  return { from: RAINBOW.from, to: RAINBOW.to, length, towers, cables, hangers, yaw: Math.atan2(dx, dz) };
+  // 引道橋墩：從海面一路撐起整條橋，兩端消失在視野邊緣外，沒有懸空斷橋。
+  const pierCount = Math.max(4, Math.round(length / RAINBOW.pierSpacing));
+  const piers = Array.from({ length: pierCount + 1 }, (_, index) => {
+    const point = at(index / pierCount);
+    return { x: point.x, z: point.z, baseY: ODAIBA_PARK_SURFACE.water, topY: RAINBOW.deckY - RAINBOW.deckThickness };
+  });
+  return { from: RAINBOW.from, to: RAINBOW.to, length, towers, cables, hangers, piers, yaw: Math.atan2(dx, dz) };
+}
+
+/** 遠岸城市高樓剪影：低飽和量體＋規律窗光，與彩虹大橋一起沉進海霧裡。 */
+export function skylineBlocks() {
+  return SKYLINE.buildings.map((building, index) => ({
+    ...building,
+    baseY: ODAIBA_PARK_SURFACE.water,
+    topY: ODAIBA_PARK_SURFACE.water + building.height,
+    colorIndex: (index % 2) as 0 | 1,
+    /** 每三棟有一棟亮著窗光，夜景的城市剪影更有層次。 */
+    lit: index % 3 === 0,
+  }));
 }
 
 const inRect = (rect: RoadRect, x: number, z: number) =>
@@ -337,8 +356,12 @@ export function odaibaParkRoadAudit() {
   ];
   for (const point of points) {
     if (point.z > ODAIBA_PARK_SHORE_Z - 20) problems.push('彩虹大橋太靠近岸邊（沒有遠景感）');
-    if (Math.abs(point.x) > 100) problems.push('彩虹大橋超出海面範圍');
   }
+  for (const end of [rainbow.from, rainbow.to]) {
+    if (Math.abs(end[0]) < 120) problems.push('彩虹大橋沒有向左右延伸到視野邊緣之外（會看到斷橋）');
+  }
+  if (!rainbow.piers.every((pier) => pier.topY > pier.baseY)) problems.push('彩虹大橋引道橋墩沒有撐起橋面');
+  if (rainbow.piers.length < 8) problems.push('彩虹大橋引道橋墩太少，會像懸空斷橋');
   for (const beachX of [8, 26, 44]) {
     if (Math.abs(rainbow.from[1] - odaibaParkShoreZ(beachX)) < 20) problems.push('彩虹大橋與沙灘距離不足');
   }
