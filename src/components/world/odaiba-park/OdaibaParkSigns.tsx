@@ -3,8 +3,8 @@
 /**
  * 御台場海濱公園沙盒的木牌與立面招牌文字貼圖。
  *
- * 所有牌面文字都來自 `data/world/odaibaParkLayout`（日文設計字樣固定顯示，
- * 中文／英文隨語系切換），`.tsx` 不寫死任何中文常值。文字平面一律位在底板外
+ * 所有牌面文字都來自 `data/world/odaibaParkLayout`：3D 牌面一律「日文 ＋ 英文」
+ * 兩行（**零中文**），`.tsx` 不寫死任何中文常值。文字平面一律位在底板外
  * ≥0.02（`SIGN_FACE_GAP`）處，任何角度轉動鏡頭都不會 Z-Fighting 閃爍；
  * 貼圖在卸載時 dispose，不會留在 GPU 記憶體裡。
  */
@@ -103,46 +103,46 @@ const JA_INK = '#FFF3DC';
 const SUB_INK = '#FFE3B0';
 
 /** 分區①入口導覽木牌「お台場海浜公園」。 */
-export function OdaibaParkWestSign({ english }: { english: boolean }) {
+export function OdaibaParkWestSign() {
   const pose = useMemo(() => odaibaParkSignPose(), []);
   const label = ODAIBA_PARK_SIGNS.park;
   const lines = useMemo<BoardLine[]>(() => [
     { text: label.ja, size: 0.32, color: JA_INK, y: 0.35 },
-    { text: english ? label.en : label.zh, size: 0.17, color: SUB_INK, font: SANS_STACK, weight: 600, y: 0.68 },
-  ], [english, label]);
+    { text: label.en, size: 0.17, color: SUB_INK, font: SANS_STACK, weight: 600, y: 0.68 },
+  ], [label]);
   return <ParkBoard position={pose.position} rotation={pose.rotation} width={pose.width} height={pose.height} lines={lines} />;
 }
 
 /** 分區②船著場入口的雙柱導覽木牌。 */
-export function OdaibaParkPierSign({ english }: { english: boolean }) {
+export function OdaibaParkPierSign() {
   const pose = useMemo(() => odaibaParkPierSignPose(), []);
   const label = ODAIBA_PARK_SIGNS.pier;
   const lines = useMemo<BoardLine[]>(() => [
     { text: label.ja, size: 0.3, color: JA_INK, y: 0.35 },
-    { text: english ? label.en : label.zh, size: 0.15, color: SUB_INK, font: SANS_STACK, weight: 600, y: 0.69 },
-  ], [english, label]);
+    { text: label.en, size: 0.15, color: SUB_INK, font: SANS_STACK, weight: 600, y: 0.69 },
+  ], [label]);
   return <ParkBoard position={pose.position} rotation={pose.rotation} width={pose.width} height={pose.height} lines={lines} />;
 }
 
 /** 分區②管理事務所門前的雙柱導覽木牌。 */
-export function OdaibaParkGuideSign({ english }: { english: boolean }) {
+export function OdaibaParkGuideSign() {
   const pose = useMemo(() => odaibaParkGuideSignPose(), []);
   const label = ODAIBA_PARK_SIGNS.office;
   const lines = useMemo<BoardLine[]>(() => [
     { text: label.ja, size: 0.34, color: JA_INK, y: 0.35 },
-    { text: english ? label.en : label.zh, size: 0.15, color: SUB_INK, font: SANS_STACK, weight: 600, y: 0.7 },
-  ], [english, label]);
+    { text: label.en, size: 0.15, color: SUB_INK, font: SANS_STACK, weight: 600, y: 0.7 },
+  ], [label]);
   return <ParkBoard position={pose.position} rotation={pose.rotation} width={pose.width} height={pose.height} lines={lines} />;
 }
 
 /** 分區③沙灘上的「遊泳・釣り禁止」木牌。 */
-export function OdaibaParkBeachSign({ english }: { english: boolean }) {
+export function OdaibaParkBeachSign() {
   const pose = useMemo(() => odaibaParkBeachSignPose(), []);
   const label = ODAIBA_PARK_SIGNS.beach;
   const lines = useMemo<BoardLine[]>(() => [
     { text: label.ja, size: 0.3, color: JA_INK, y: 0.36 },
-    { text: english ? label.en : label.zh, size: 0.14, color: SUB_INK, font: SANS_STACK, weight: 600, y: 0.7 },
-  ], [english, label]);
+    { text: label.en, size: 0.14, color: SUB_INK, font: SANS_STACK, weight: 600, y: 0.7 },
+  ], [label]);
   return <ParkBoard
     position={pose.position}
     rotation={pose.rotation}
@@ -191,17 +191,17 @@ function FacadeBoard({
 }
 
 /** 建築正面的門牌文字（候船室、事務所、艇庫、Marine House、商場共用）。 */
-function facadeLabel(label: BoardSize, english: boolean): BoardLine[] {
+function facadeLabel(label: BoardSize): BoardLine[] {
   return [
     { text: label.ja, size: 0.36, color: '#3B2820', y: 0.36 },
-    { text: english ? label.en : label.zh, size: 0.17, color: '#5A3D28', font: SANS_STACK, weight: 600, y: 0.7 },
+    { text: label.en, size: 0.17, color: '#5A3D28', font: SANS_STACK, weight: 600, y: 0.7 },
   ];
 }
 
 /** 候船室門牌：貼在正面玻璃上方。 */
-export function OdaibaParkWaitingRoomSign({ english }: { english: boolean }) {
+export function OdaibaParkWaitingRoomSign() {
   const room = ODAIBA_PARK_WAITING_ROOM;
-  const lines = useMemo(() => facadeLabel(ODAIBA_PARK_SIGNS.waitingRoom, english), [english]);
+  const lines = useMemo(() => facadeLabel(ODAIBA_PARK_SIGNS.waitingRoom), []);
   return <FacadeBoard
     position={[room.x, ODAIBA_PARK_SURFACE.ground + room.wallHeight - 0.45, room.z - room.depth / 2]}
     yaw={Math.PI}
@@ -214,9 +214,9 @@ export function OdaibaParkWaitingRoomSign({ english }: { english: boolean }) {
 }
 
 /** 事務所門牌：掛在 1F 入口旁。 */
-export function OdaibaParkOfficeSign({ english }: { english: boolean }) {
+export function OdaibaParkOfficeSign() {
   const office = ODAIBA_PARK_OFFICE;
-  const lines = useMemo(() => facadeLabel(ODAIBA_PARK_SIGNS.office, english), [english]);
+  const lines = useMemo(() => facadeLabel(ODAIBA_PARK_SIGNS.office), []);
   return <FacadeBoard
     position={[office.x + 0.85, ODAIBA_PARK_SURFACE.ground + 1.75, office.z - office.depth / 2]}
     yaw={Math.PI}
@@ -229,9 +229,9 @@ export function OdaibaParkOfficeSign({ english }: { english: boolean }) {
 }
 
 /** 艇庫門牌。 */
-export function OdaibaParkBoardShedSign({ english }: { english: boolean }) {
+export function OdaibaParkBoardShedSign() {
   const shed = ODAIBA_PARK_BOARD_SHED;
-  const lines = useMemo(() => facadeLabel(ODAIBA_PARK_SIGNS.boardShed, english), [english]);
+  const lines = useMemo(() => facadeLabel(ODAIBA_PARK_SIGNS.boardShed), []);
   return <FacadeBoard
     position={[shed.x, ODAIBA_PARK_SURFACE.ground + shed.wallHeight - 0.32, shed.z - shed.depth / 2]}
     yaw={Math.PI}
@@ -244,9 +244,9 @@ export function OdaibaParkBoardShedSign({ english }: { english: boolean }) {
 }
 
 /** Marine House 門牌。 */
-export function OdaibaParkMarineHouseSign({ english }: { english: boolean }) {
+export function OdaibaParkMarineHouseSign() {
   const house = ODAIBA_PARK_MARINE_HOUSE;
-  const lines = useMemo(() => facadeLabel(ODAIBA_PARK_SIGNS.marineHouse, english), [english]);
+  const lines = useMemo(() => facadeLabel(ODAIBA_PARK_SIGNS.marineHouse), []);
   return <FacadeBoard
     position={[house.x, ODAIBA_PARK_SURFACE.ground + house.wallHeight - 0.4, house.z - house.depth / 2]}
     yaw={Math.PI}
@@ -259,13 +259,13 @@ export function OdaibaParkMarineHouseSign({ english }: { english: boolean }) {
 }
 
 /** 分區④：AQUA CITY ODAIBA 與 DECKS Tokyo Beach 的立面門牌（英文商場名固定顯示）。 */
-export function OdaibaParkMallSign({ english, id }: { english: boolean; id: 'aquaCity' | 'decks' }) {
+export function OdaibaParkMallSign({ id }: { id: 'aquaCity' | 'decks' }) {
   const pose = useMemo(() => odaibaParkFacadePose(id), [id]);
   const label = id === 'aquaCity' ? ODAIBA_PARK_SIGNS.aquaCity : ODAIBA_PARK_SIGNS.decks;
   const lines = useMemo<BoardLine[]>(() => [
     { text: label.ja, size: 0.3, color: '#F4FBFF', y: 0.36 },
-    { text: english ? label.en : label.zh, size: 0.2, color: '#9FE4FF', font: SANS_STACK, weight: 700, y: 0.7 },
-  ], [english, label]);
+    { text: label.en, size: 0.2, color: '#9FE4FF', font: SANS_STACK, weight: 700, y: 0.7 },
+  ], [label]);
   const spec = id === 'aquaCity' ? ODAIBA_PARK_AQUA_CITY : ODAIBA_PARK_DECKS;
   return <FacadeBoard
     position={pose.position}
@@ -283,19 +283,19 @@ export function OdaibaParkMallSign({ english, id }: { english: boolean; id: 'aqu
  *
  * 正面與背面各貼一片動態 LED 跑馬燈螢幕（`OdaibaParkLedMarquee`）：
  * 文字以 `CanvasTexture` 的 UV 偏移平穩橫向滾動，LED 點陣暖黃／青藍發光，
- * 上下留 20% 安全內距，不會切字，也不會與底板 Z-Fighting 閃爍。
+ * 上下留 15% 安全內距、字級佔螢幕高度 65%～75%，不會切字，也不會與底板 Z-Fighting 閃爍。
  */
-export function OdaibaParkDigitalBoard({ english }: { english: boolean }) {
-  return <OdaibaParkLedMarquee english={english} />;
+export function OdaibaParkDigitalBoard() {
+  return <OdaibaParkLedMarquee />;
 }
 
 /** 分區⑤台場公園入口（跨海陸橋橋頭）的史跡導覽牌。 */
-export function OdaibaParkFortSign({ english }: { english: boolean }) {
+export function OdaibaParkFortSign() {
   const pose = useMemo(() => odaibaParkFortSignPose(), []);
   const label = ODAIBA_PARK_SIGNS.fort;
   const lines = useMemo<BoardLine[]>(() => [
     { text: label.ja, size: 0.24, color: JA_INK, y: 0.34 },
-    { text: english ? label.en : label.zh, size: 0.13, color: SUB_INK, font: SANS_STACK, weight: 600, y: 0.68 },
-  ], [english, label]);
+    { text: label.en, size: 0.13, color: SUB_INK, font: SANS_STACK, weight: 600, y: 0.68 },
+  ], [label]);
   return <ParkBoard position={pose.position} rotation={pose.rotation} width={pose.width} height={pose.height} lines={lines} />;
 }

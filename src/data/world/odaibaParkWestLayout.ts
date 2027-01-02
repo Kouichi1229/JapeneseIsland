@@ -61,6 +61,20 @@ export const ODAIBA_PARK_SKYWALK = {
   stairs: { width: 3.4, steps: 11, tread: 0.75, centerZ: 0.6 },
   /** 無障礙緩坡：全長 8.5m、爬升 2.2m（坡度 0.259）。 */
   ramp: { width: 2.4, length: 8.5, centerZ: -2.2 },
+  /** 南側護欄在 AQUA CITY 二樓木甲板露台（x 9～19）留一道出入口。 */
+  terraceMouth: { minX: 9, maxX: 19 } as { minX: number; maxX: number },
+  /** 橋面石磚接縫、橋側緣石與橋墩柱頭的細節尺寸。 */
+  detail: {
+    tilePitch: 1.15,
+    tileJointWidth: 0.05,
+    tileJointLift: 0.016,
+    curbWidth: 0.24,
+    curbHeight: 0.14,
+    capitalHeight: 0.24,
+    capitalWidth: 0.62,
+    baseHeight: 0.3,
+    baseWidth: 0.66,
+  },
   colors: {
     deck: '#EFEAE0',
     deckEdge: '#D9D2C4',
@@ -68,6 +82,10 @@ export const ODAIBA_PARK_SKYWALK = {
     rail: '#B9C2C9',
     pier: '#D8D4CC',
     concrete: '#C9C6BC',
+    tileJoint: '#CFC7B8',
+    curb: '#8E8B84',
+    capital: '#B9B5AC',
+    base: '#A9A294',
   },
 } as const;
 
@@ -84,5 +102,15 @@ export const ODAIBA_PARK_WEST_GREEN = {
   benchRow: { z: -5.15, xs: [-49.6, -47.1, -44.6, -42.1, -39.6] as ReadonlyArray<number>, width: 1.7, depth: 0.62 },
   /** 靠海的親水木棧道邊緣：深棕金屬欄杆（沿甲板南緣）。 */
   waterfrontRail: { z: -11.2, fromX: -51.8, toX: -30.2, height: 0.62 },
-  waterfrontLamps: [-50, -46, -42, -38, -34] as ReadonlyArray<number>,
+  /**
+   * 親水木棧道上的復古黑路燈：**全場唯一一組**，沿棧道等距排列。
+   * 相鄰燈距必須 ≥ `waterfrontLampSpacing`（6.0m），不得再與木柱路燈重疊。
+   */
+  waterfrontLampSpacing: 6,
+  waterfrontLamps: [-51, -45, -39, -33] as ReadonlyArray<number>,
+  /**
+   * 自由女神像正前方的「下沙灘缺口」：親水欄杆在這裡讓開一道 3.4m 寬的開口，
+   * 玩家從木棧道直接走下去踩沙（東側短斜坡仍然是另一條回大道的路）。
+   */
+  beachAccess: { x: -47.4, width: 3.4 },
 } as const;

@@ -10,7 +10,11 @@ import {
   ODAIBA_PARK_SKYWALK as SKY,
   ODAIBA_PARK_TERRACE as TERR,
 } from '../../../data/world/odaibaParkWestLayout';
-import { ODAIBA_PARK_LIBERTY, ODAIBA_PARK_SURFACE } from '../../../data/world/odaibaParkLayout';
+import {
+  ODAIBA_PARK_LIBERTY,
+  ODAIBA_PARK_MALL_TERRACE as MALL_TERRACE,
+  ODAIBA_PARK_SURFACE,
+} from '../../../data/world/odaibaParkLayout';
 import { ODAIBA_PARK_EVERGREENS, ODAIBA_PARK_PINES, ODAIBA_PARK_SHRUBS } from '../../../data/world/odaibaParkForest';
 
 /** 走道半寬（Sky Walk 淨寬 4.2m）。 */
@@ -139,9 +143,24 @@ export function skywalkTerracePiers() {
   return piers;
 }
 
+/** AQUA CITY 二樓戶外木甲板露台的走面矩形（與 Sky Walk 同高、北端接壤）。 */
+export function skywalkMallTerrace(): ParkRect {
+  return {
+    minX: MALL_TERRACE.minX,
+    maxX: MALL_TERRACE.maxX,
+    minZ: MALL_TERRACE.minZ,
+    maxZ: MALL_TERRACE.maxZ,
+  };
+}
+
 /** 觀景露台（Y=2.2）走面。 */
 export function skywalkTerraceHeightAt(x: number, z: number): number | null {
   return inRect(skywalkTerrace(), x, z) ? SKY.deckY : null;
+}
+
+/** AQUA CITY 二樓木甲板露台（Y=2.2）走面：與 Sky Walk 同高，可直接走過去。 */
+export function skywalkMallTerraceHeightAt(x: number, z: number): number | null {
+  return inRect(skywalkMallTerrace(), x, z) ? MALL_TERRACE.deckY : null;
 }
 
 /** Sky Walk 橋面（Y=2.2）走面：整條走廊只有露台以外才需要重複判定。 */
@@ -165,9 +184,9 @@ export function skywalkRampHeightAt(x: number, z: number): number | null {
   return ramp.fromY + (ramp.toY - ramp.fromY) * Math.min(1, Math.max(0, t));
 }
 
-/** 只有「平的高架層」：露台與 Sky Walk 橋面（不含石階／緩坡）。 */
+/** 只有「平的高架層」：露台、Sky Walk 橋面與 AQUA CITY 二樓木甲板露台（不含石階／緩坡）。 */
 export function getOdaibaSkywalkDeckHeight(x: number, z: number): number | null {
-  return skywalkTerraceHeightAt(x, z) ?? skywalkCorridorHeightAt(x, z);
+  return skywalkTerraceHeightAt(x, z) ?? skywalkCorridorHeightAt(x, z) ?? skywalkMallTerraceHeightAt(x, z);
 }
 
 /** 接駁層：東端石階與無障礙緩坡（會隨 X 漸層下降）。 */
@@ -186,17 +205,21 @@ export type SkywalkRailRun = {
   fromY: number;
   toY: number;
   height: number;
+  /** 護欄用途：`edge` 平台邊緣、`slope` 斜坡／階梯、`terrace` 商場木甲板。 */
+  kind?: 'edge' | 'slope' | 'terrace';
 };
 
 /**
  * 上層的細金屬扶手線段：露台北側與西側、Sky Walk 兩側（露台段不設欄杆，
  * 讓露台與長廊連成一整片），以及石階與緩坡兩側跟著坡度傾斜的扶手。
+ * 南側護欄在 AQUA CITY 二樓木甲板露台（`SKY.terraceMouth`）留一道出入口，
+ * 缺口兩側仍以「一段水平扶手＋一段垂直收頭」補齊，不是憑空斷掉。
  */
 export function skywalkRailingRuns(): SkywalkRailRun[] {
   const runs: SkywalkRailRun[] = [];
   const height = SKY.railHeight;
   const flat = (from: readonly [number, number], to: readonly [number, number], y: number) =>
-    runs.push({ from, to, fromY: y, toY: y, height });
+    runs.push({ from, to, fromY: y, toY: y, height, kind: 'edge' });
   const north = SKY.centerZ - SKYWALK_HALF_WIDTH;
   const south = SKY.centerZ + SKYWALK_HALF_WIDTH;
   // 露台三面：北側整段、西側只到長廊北緣（長廊往西延伸的開口保持暢通）。
@@ -205,7 +228,15 @@ export function skywalkRailingRuns(): SkywalkRailRun[] {
   // Sky Walk 兩側：北側在露台以外中斷，南側沿露台南緣一路延伸（攝影棚式長廊）。
   flat([SKY.fromX, north], [TERR.minX, north], SKY.deckY);
   flat([TERR.maxX, north], [SKY.toX, north], SKY.deckY);
-  flat([SKY.fromX, south], [SKY.toX, south], SKY.deckY);
+  const mouth = SKY.terraceMouth;
+  flat([SKY.fromX, south], [mouth.minX, south], SKY.deckY);
+  flat([mouth.maxX, south], [SKY.toX, south], SKY.deckY);
+  // AQUA CITY 二樓木甲板露台：東西兩側外緣各一道護欄，北端與 Sky Walk 接壤處留出入口。
+  const terrace = skywalkMallTerrace();
+  for (const x of [terrace.minX, terrace.maxX]) {
+    runs.push({ from: [x, terrace.minZ], to: [x, terrace.maxZ], fromY: MALL_TERRACE.deckY, toY: MALL_TERRACE.deckY, height, kind: 'terrace' });
+  }
+  runs.push({ from: [terrace.minX, terrace.maxZ], to: [terrace.maxX, terrace.maxZ], fromY: MALL_TERRACE.deckY, toY: MALL_TERRACE.deckY, height, kind: 'terrace' });
   // 石階與緩坡兩側扶手（跟著坡度傾斜）。
   const stairs = skywalkAccessStairs();
   const ramp = skywalkAccessRamp();
@@ -216,6 +247,7 @@ export function skywalkRailingRuns(): SkywalkRailRun[] {
       fromY: stairs.fromY,
       toY: stairs.toY,
       height,
+      kind: 'slope',
     });
     runs.push({
       from: [ramp.minX, ramp.minZ + (side < 0 ? 0.08 : ramp.maxZ - ramp.minZ - 0.08)],
@@ -223,6 +255,7 @@ export function skywalkRailingRuns(): SkywalkRailRun[] {
       fromY: ramp.fromY,
       toY: ramp.toY,
       height,
+      kind: 'slope',
     });
   }
   return runs.filter((run) => Math.hypot(run.to[0] - run.from[0], run.to[1] - run.from[1]) > 0.05);
@@ -269,6 +302,22 @@ export function odaibaParkSkywalkAudit() {
   }
   for (const [x, z] of ODAIBA_PARK_SHRUBS) {
     if (getOdaibaSkywalkHeight(x, z) !== null) problems.push(`灌木（${x}, ${z}）壓在上層走面上`);
+  }
+  // AQUA CITY 二樓木甲板露台：與 Sky Walk 同高、北端接壤，三面護欄閉合。
+  const mallTerrace = skywalkMallTerrace();
+  if (Math.abs(mallTerrace.minZ - (SKY.centerZ + SKYWALK_HALF_WIDTH)) > 1e-9) problems.push('二樓木甲板露台沒有接上 Sky Walk 橋面');
+  if (Math.abs(MALL_TERRACE.deckY - SKY.deckY) > 1e-9) problems.push('二樓木甲板露台與 Sky Walk 不同高');
+  const runs = skywalkRailingRuns();
+  const terraceRuns = runs.filter((run) => run.kind === 'terrace');
+  if (terraceRuns.length < 3) problems.push('二樓木甲板露台的外緣護欄沒有閉合');
+  const mouth = SKY.terraceMouth;
+  const southRuns = runs.filter((run) => Math.abs(run.from[1] - (SKY.centerZ + SKYWALK_HALF_WIDTH)) < 1e-9
+    && Math.abs(run.to[1] - (SKY.centerZ + SKYWALK_HALF_WIDTH)) < 1e-9);
+  const southCover = southRuns.reduce((sum, run) => sum + Math.abs(run.to[0] - run.from[0]), 0);
+  const expected = (SKY.toX - SKY.fromX) - (mouth.maxX - mouth.minX);
+  if (Math.abs(southCover - expected) > 1e-6) problems.push('南側護欄除了露台出入口以外沒有閉合');
+  if (Math.abs(mouth.minX - mallTerrace.minX) > 1e-9 || Math.abs(mouth.maxX - mallTerrace.maxX) > 1e-9) {
+    problems.push('南側護欄的缺口沒有對齊二樓木甲板露台');
   }
   return problems;
 }

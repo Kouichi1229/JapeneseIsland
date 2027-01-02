@@ -12,13 +12,16 @@ import {
   ODAIBA_PARK_BOARD_SHED,
   ODAIBA_PARK_BOUNDS,
   ODAIBA_PARK_BRIDGE,
+  ODAIBA_PARK_CANOPY,
   ODAIBA_PARK_DECKS,
   ODAIBA_PARK_DECK,
   ODAIBA_PARK_DIGITAL_BOARD,
   ODAIBA_PARK_FORT_SIGN,
+  ODAIBA_PARK_GANTRY,
   ODAIBA_PARK_GUIDE_SIGN,
   ODAIBA_PARK_LAMPS,
   ODAIBA_PARK_LIBERTY,
+  ODAIBA_PARK_MALL_TERRACE,
   ODAIBA_PARK_MARINE_HOUSE,
   ODAIBA_PARK_OFFICE,
   ODAIBA_PARK_PIER,
@@ -40,6 +43,7 @@ import {
 } from './odaibaParkTerrain';
 import { ODAIBA_PARK_SKYWALK, ODAIBA_PARK_WEST_GREEN as GREEN } from '../../../data/world/odaibaParkWestLayout';
 import { odaibaParkForestColliders } from './odaibaParkForest';
+import { odaibaParkWaterfrontRailRuns } from './odaibaParkLamps';
 import { fortParapetColliders } from './odaibaParkRoads';
 
 /**
@@ -145,13 +149,41 @@ function buildOdaibaParkObstacles(): ParkObstacle[] {
     minZ: GREEN.graniteWall.z - GREEN.graniteWall.depth / 2,
     maxZ: GREEN.graniteWall.z + GREEN.graniteWall.depth / 2,
   });
-  obstacles.push(...railCircles(
-    [GREEN.waterfrontRail.fromX, GREEN.waterfrontRail.z],
-    [GREEN.waterfrontRail.toX, GREEN.waterfrontRail.z],
-    0.1,
-  ));
+  // 親水欄杆在自由女神像正前方讓開一道缺口，玩家直接走下金色沙灘。
+  for (const segment of odaibaParkWaterfrontRailRuns()) {
+    obstacles.push(...railCircles([segment.fromX, GREEN.waterfrontRail.z], [segment.toX, GREEN.waterfrontRail.z], 0.1));
+  }
   for (const x of GREEN.waterfrontLamps) {
     obstacles.push({ kind: 'circle', x, z: GREEN.waterfrontRail.z + 0.55, radius: 0.16 });
+  }
+  // 分區②：白色弧形頂棚候船長廊的兩排立柱、水藍色龍門架的兩根立柱。
+  const canopyPosts = Math.max(2, Math.round(ODAIBA_PARK_CANOPY.length / ODAIBA_PARK_CANOPY.postSpacing) + 1);
+  for (let index = 0; index < canopyPosts; index += 1) {
+    const z = ODAIBA_PARK_CANOPY.z - ODAIBA_PARK_CANOPY.length / 2
+      + (ODAIBA_PARK_CANOPY.length * index) / (canopyPosts - 1);
+    for (const side of [-1, 1]) {
+      obstacles.push({
+        kind: 'circle',
+        x: ODAIBA_PARK_CANOPY.x + side * (ODAIBA_PARK_CANOPY.width / 2 - ODAIBA_PARK_CANOPY.postSize / 2),
+        z,
+        radius: ODAIBA_PARK_CANOPY.postSize,
+      });
+    }
+  }
+  for (const side of [-1, 1]) {
+    obstacles.push({
+      kind: 'circle',
+      x: ODAIBA_PARK_GANTRY.x + side * (ODAIBA_PARK_GANTRY.span / 2),
+      z: ODAIBA_PARK_GANTRY.z,
+      radius: ODAIBA_PARK_GANTRY.legSize,
+    });
+  }
+  // 分區④：AQUA CITY 二樓木甲板露台的圓柱橋墩（露台下方仍可穿越）。
+  const terrace = ODAIBA_PARK_MALL_TERRACE;
+  for (const x of [terrace.minX + 0.4, (terrace.minX + terrace.maxX) / 2, terrace.maxX - 0.4]) {
+    for (const z of [terrace.minZ + 0.4, terrace.maxZ - 0.4]) {
+      obstacles.push({ kind: 'circle', x, z, radius: terrace.pierRadius + 0.1 });
+    }
   }
   // 親水木棧道只封西端；靠海側由深棕金屬欄杆負責，陸側整段敞開銜接海濱大道。
   obstacles.push(...railCircles([deck.minX, deck.minZ], [deck.minX, deck.maxZ]));

@@ -22,40 +22,43 @@ const BEACH_Y = ODAIBA_PARK_SURFACE.beach;
 const GROUND_Y = ODAIBA_PARK_SURFACE.ground;
 
 /**
- * 弧形沙灘：沿內凹岸線切成 26 段，整片砂面由陸側 Y=0 平緩降到水際線 Y=-0.04。
- * 砂面直接咬進海濱大道，沒有水泥斷層、沒有懸空黃斜板，玩家可以一路走下去踩沙。
+ * 弧形沙灘：沿著外凸的弧形水際線切成 48 段，整片砂面由內陸 Y=0 平緩降到
+ * 水際線 Y=-0.04。砂面直接咬進海濱大道的下緣（z＝−9.4），沒有水泥斷層、
+ * 沒有懸空黃斜板，玩家從自由女神像正前方就能一路走下去踩沙。
  */
 function beachParts(): PartGroup[] {
   const step = (BEACH.maxX - BEACH.minX) / BEACH.segments;
   const rise = GROUND_Y - BEACH_Y;
-  const slopeLength = Math.hypot(BEACH.width, rise);
-  const slopeTilt = -Math.atan2(rise, BEACH.width);
   const parts: PartGroup[] = [];
   for (let index = 0; index < BEACH.segments; index += 1) {
     const x0 = BEACH.minX + index * step;
     const x1 = x0 + step;
     const z0 = odaibaParkShoreZ(x0);
     const z1 = odaibaParkShoreZ(x1);
-    const length = Math.hypot(x1 - x0, z1 - z0) + 0.06;
-    const yaw = Math.atan2(x1 - x0, z1 - z0);
     const midX = (x0 + x1) / 2;
-    const midZ = (z0 + z1) / 2;
+    const shore = odaibaParkShoreZ(midX);
+    const depth = BEACH.inlandZ - shore;
+    if (depth <= 0.02) continue;
+    const length = Math.hypot(x1 - x0, z1 - z0) + 0.06;
+    const yaw = Math.atan2(-(z1 - z0), x1 - x0);
+    const slopeLength = Math.hypot(depth, rise);
+    const slopeTilt = -Math.atan2(rise, depth);
     parts.push(
       one(geo.box(length, 0.06, slopeLength), C.sand, [
         midX,
         (BEACH_Y + GROUND_Y) / 2 - 0.03,
-        midZ + BEACH.width / 2,
+        shore + depth / 2,
       ], { roughness: 0.99, flatShading: true }, { rotation: [slopeTilt, yaw, 0] }, { receiveShadow: true }),
       // 水際線的淺色濕沙帶：貼著沙面而不是浮在水上。
       one(geo.box(length, 0.012, 0.65), '#EFE0B8', [
         midX,
         BEACH_Y + 0.012,
-        midZ + 0.32,
+        shore + 0.32,
       ], { roughness: 0.97 }, { rotation: [0, yaw, 0] }),
       one(geo.box(length, 0.008, 0.26), '#F2FBFF', [
         midX,
         BEACH_Y + 0.022,
-        midZ + 0.16,
+        shore + 0.16,
       ], { roughness: 0.4, transparent: true, opacity: 0.5, depthWrite: false }, { rotation: [0, yaw, 0] }),
     );
   }
@@ -166,10 +169,10 @@ function marineHouseParts(): PartGroup[] {
 /** 金沙灘上的海灘傘與躺椅：把加寬的沙灘填滿度假感，全部貼在沙面上。 */
 function beachParasolParts(): PartGroup[] {
   const spots: PartVec3[] = [
-    [14, -2.4],
-    [21, 0.6],
-    [31, 1.2],
-    [38, -1.2],
+    [14, -11.6],
+    [21, -12.6],
+    [31, -12.8],
+    [38, -11.9],
   ].map(([x, z]) => [x, getOdaibaParkTerrainHeight(x, z), z] as PartVec3);
   return [
     many(geo.cylinder(0.05, 0.06, 2, 6), C.woodLight, spots.map(([x, y, z]) => [x, y + 1, z] as PartVec3), { roughness: 0.92 }, {}, { castShadow: true }),

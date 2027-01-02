@@ -272,15 +272,17 @@ export function odaibaParkRoadAudit() {
   // ① 主幹道缺口必須正好對上船著場斜坡與沙灘。
   const runs = trunkRuns();
   const pierRamp = { minX: ODAIBA_PARK_PIER.ramp.minX, maxX: ODAIBA_PARK_PIER.ramp.maxX };
-  const beach = { minX: 8, maxX: 44 };
   const gaps = runs.slice(1).map((run, index) => ({ minX: runs[index].maxX, maxX: run.minX }));
   if (Math.abs(runs[0].minX - -50) > 1e-9) problems.push('主幹道沒有從西端（自由女神像廣場）開始');
   if (Math.abs(runs[runs.length - 1].maxX - 60) > 1e-9) problems.push('主幹道沒有鋪到東端（台場公園海堤）');
   for (const gap of gaps) {
     const coversPier = gap.minX <= pierRamp.minX + 0.01 && gap.maxX >= pierRamp.maxX - 0.01;
-    const coversBeach = Math.abs(gap.minX - beach.minX) < 0.01 && Math.abs(gap.maxX - beach.maxX) < 0.01;
-    if (!coversPier && !coversBeach) {
-      problems.push(`主幹道在（${gap.minX}, ${gap.maxX}）出現不明缺口`);
+    if (!coversPier) problems.push(`主幹道在（${gap.minX}, ${gap.maxX}）出現不明缺口`);
+  }
+  // 金色沙灘整片落在主幹道的海側：石磚路面不得壓在沙面上，沙面也不得爬回步道。
+  for (const bed of trunkBeds()) {
+    for (const x of [bed.minX, (bed.minX + bed.maxX) / 2, bed.maxX]) {
+      if (odaibaParkShoreZ(x) > bed.minZ + 1e-9) problems.push('主幹道壓在金色沙灘上（沙面與步道重疊）');
     }
   }
   // ② 導盲磚：每一段都要有，寬度 ≥0.3，而且落在路基之內。

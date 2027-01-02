@@ -41,7 +41,7 @@ import { odaibaParkFortSignPose } from '@/features/world/engine/odaibaParkFortPa
 import { odaibaParkGuideSignPose, odaibaParkPierSignPose } from '@/features/world/engine/odaibaParkHarbourParts';
 import { odaibaParkDigitalBoardPose } from '@/features/world/engine/odaibaParkSouthParts';
 import { odaibaParkSignPose } from '@/features/world/engine/odaibaParkWestParts';
-import { getOdaibaParkTerrainHeight, odaibaParkDistrictAt } from '@/features/world/engine/odaibaParkTerrain';
+import { getOdaibaParkTerrainHeight, odaibaParkDistrictAt, odaibaParkShoreZ } from '@/features/world/engine/odaibaParkTerrain';
 
 const ROOT = process.cwd();
 const read = (relative: string) => readFileSync(join(ROOT, relative), 'utf8');
@@ -92,7 +92,9 @@ describe('御台場實境沙盒：3.5 倍擴大、五大分區與招牌外推', 
     assert.equal(odaibaParkDistrictAt(spawn[0], spawn[1]), 'west', '出生點不在西側海濱分區');
     assert.equal(odaibaParkDistrictAt((ODAIBA_PARK_WAITING_ROOM.x + ODAIBA_PARK_OFFICE.x) / 2, 0), 'pier', '中央碼頭分區判定錯誤');
     const beachX = (ODAIBA_PARK_BEACH.minX + ODAIBA_PARK_BEACH.maxX) / 2;
-    assert.equal(odaibaParkDistrictAt(beachX, 0), 'beach', '弧形沙灘分區判定錯誤');
+    assert.equal(odaibaParkDistrictAt(beachX, odaibaParkShoreZ(beachX) + 1), 'beach', '弧形沙灘分區判定錯誤');
+    // 金色沙灘延伸到自由女神像正前方：站在女神像前就踩得到沙面。
+    assert.equal(odaibaParkDistrictAt(-46, odaibaParkShoreZ(-46) + 0.6), 'beach', '沙灘沒有延伸到女神像正前方');
     assert.equal(odaibaParkDistrictAt(ODAIBA_PARK_AQUA_CITY.x - 6, ODAIBA_PARK_PROMENADE.boulevardZ), 'south', '南側商業大道分區判定錯誤');
     assert.equal(odaibaParkDistrictAt(ODAIBA_PARK_PLAZA.x, ODAIBA_PARK_PLAZA.z), 'south', '主入口廣場不在南側分區');
     assert.equal(odaibaParkDistrictAt(ODAIBA_PARK_FORT.center[0], ODAIBA_PARK_FORT.center[1]), 'fort', '台場公園半島分區判定錯誤');

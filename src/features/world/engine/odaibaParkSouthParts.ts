@@ -18,6 +18,7 @@ import {
 } from '../../../data/world/odaibaParkLayout';
 import { geo, type PartGroup, type PartVec3 } from './districtParts';
 import { many, one, signFaceOffsets } from './odaibaParkKit';
+import { odaibaParkMallTerraceParts } from './odaibaParkMallTerraceParts';
 
 const GROUND_Y = ODAIBA_PARK_SURFACE.ground;
 
@@ -165,6 +166,25 @@ function digitalBoardParts(): PartGroup[] {
   ];
 }
 
+/**
+ * 兩座商場立面門牌的「招牌燈箱」：門牌後方一圈發光框，夜間一眼就看到
+ * `AQUA CITY ODAIBA`／`DECKS Tokyo Beach`。燈箱比牌面大一圈、往外再推 1cm。
+ */
+function mallSignLightBoxes(): PartGroup[] {
+  return (['aquaCity', 'decks'] as const).flatMap((id) => {
+    const pose = odaibaParkFacadePose(id);
+    const width = pose.width + 0.28;
+    const height = pose.height + 0.24;
+    const [x, y, z] = pose.position;
+    return [
+      one(geo.box(width, 0.06, 0.08), C.neon, [x, y + height / 2, z + 0.03], { emissive: C.neon, emissiveIntensity: 1.1, toneMapped: false }),
+      one(geo.box(width, 0.06, 0.08), C.neon, [x, y - height / 2, z + 0.03], { emissive: C.neon, emissiveIntensity: 1.1, toneMapped: false }),
+      one(geo.box(0.06, height, 0.08), C.neon, [x - width / 2, y, z + 0.03], { emissive: C.neon, emissiveIntensity: 1.1, toneMapped: false }),
+      one(geo.box(0.06, height, 0.08), C.neon, [x + width / 2, y, z + 0.03], { emissive: C.neon, emissiveIntensity: 1.1, toneMapped: false }),
+    ];
+  });
+}
+
 /** 分區④的全部靜態造景片段。 */
 export function odaibaParkSouthParts(): PartGroup[] {
   return [
@@ -172,6 +192,9 @@ export function odaibaParkSouthParts(): PartGroup[] {
     ...aquaCityParts(),
     ...decksParts(),
     ...digitalBoardParts(),
+    ...mallSignLightBoxes(),
+    // 二樓連接 Sky Walk 的戶外木甲板露台（遮陽傘、咖啡桌與三面木扶手）。
+    ...odaibaParkMallTerraceParts(),
   ];
 }
 

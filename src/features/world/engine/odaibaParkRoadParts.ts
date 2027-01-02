@@ -23,6 +23,7 @@ import {
   ODAIBA_PARK_TRUNK as TRUNK,
 } from '../../../data/world/odaibaParkRoads';
 import { geo, mat, part, singlePart, type PartGroup, type PartPose, type PartVec3 } from './districtParts';
+import { segmentBarPose } from './odaibaParkRailing';
 import {
   breakwaterParts,
   fortParapetBlocks,
@@ -42,17 +43,9 @@ const UNIT_CYLINDER = geo.cylinder(1, 1, 1, 10);
 
 type Point3 = { x: number; y: number; z: number };
 
-/** 兩點之間的箱體（長軸沿本地 +Z）：主纜、吊索與斜撐共用。 */
+/** 兩點之間的箱體：主纜與吊索共用（長軸精準沿線段，水平段不會變成平躺的直桿）。 */
 function betweenBox(a: Point3, b: Point3, width: number, height: number): PartPose {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const dz = b.z - a.z;
-  const horizontal = Math.hypot(dx, dz);
-  return {
-    position: [(a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2] as PartVec3,
-    rotation: [-Math.atan2(dy, horizontal), Math.atan2(dx, dz), 0] as PartVec3,
-    scale: [width, height, Math.hypot(horizontal, dy)] as PartVec3,
-  };
+  return segmentBarPose([a.x, a.y, a.z] as PartVec3, [b.x, b.y, b.z] as PartVec3, width, height);
 }
 
 /** ① 雙色石磚海濱主幹道：路基、交錯砌法的石磚與黃色導盲磚。 */

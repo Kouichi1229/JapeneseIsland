@@ -107,9 +107,11 @@ AGENTS.md — JapeneseIsland（太陽島ポカポカ）開發與架構規範
 
 六、🧭 御台場沙盒（お台場海浜公園＆台場公園）模組落點速查
 
-1. 尺寸一律放 `src/data/world/odaibaPark*.ts`（`odaibaParkLayout`／`odaibaParkWestLayout`／`odaibaParkRoads`／`odaibaParkSignage`），元件內不得硬寫座標。
-2. 純計算放 `src/features/world/engine/odaibaPark*.ts`（`odaibaParkTerrain`／`odaibaParkCollision`／`odaibaParkSkywalkPlan`／`odaibaParkRoads`／`odaibaParkMarquee`／`odaibaParkKit`），**不得 import three 或 react**。
-3. 幾何片段放同層的 `*Parts.ts`（`odaibaParkWestParts`／`odaibaParkWestGreenParts`／`odaibaParkSouthParts`／`odaibaParkFortParts`／`odaibaParkRoadParts`），全部回傳 `PartGroup[]` 給 `OdaibaParkScene` 的 `DistrictInstancedBatch`。
+1. 尺寸一律放 `src/data/world/odaibaPark*.ts`（`odaibaParkLayout`／`odaibaParkStructures`／`odaibaParkWestLayout`／`odaibaParkRoads`／`odaibaParkSignage`），元件內不得硬寫座標。
+2. 純計算放 `src/features/world/engine/odaibaPark*.ts`（`odaibaParkTerrain`／`odaibaParkCollision`／`odaibaParkSkywalkPlan`／`odaibaParkRoads`／`odaibaParkMarquee`／`odaibaParkKit`／`odaibaParkRailing`／`odaibaParkSignView`／`odaibaParkLamps`），**不得 import three 或 react**。
+3. 幾何片段放同層的 `*Parts.ts`（`odaibaParkWestParts`／`odaibaParkWestGreenParts`／`odaibaParkSouthParts`／`odaibaParkFortParts`／`odaibaParkRoadParts`／`odaibaParkSkywalkDetailParts`／`odaibaParkPierStructures`／`odaibaParkMallTerraceParts`／`odaibaParkFortDetailParts`），全部回傳 `PartGroup[]` 給 `OdaibaParkScene` 的 `DistrictInstancedBatch`。
 4. 新增路面一律先查 `odaibaParkRoads.trunkCoversX()`／`getOdaibaSkywalkHeight()`：既有海濱主幹道（z＝−8.1）、外環道路（z＝21.2）、商場地基廣場與高架木棧橋的走面都已佔位，重複鋪一層會共面閃爍。
 5. 台場公園砲台半島的外圍是實體邊界（`fortParapetColliders()`），玩家最遠只能走到砲台區；所有新設施不得在外海側開洞。
-6. 對外書寫文字（牌面、跑馬燈、HUD）一律走 `odaibaParkSignage` 的日／中／英三語，英文版必須零中文殘留。
+6. 對外書寫文字一律走 `odaibaParkSignage`：**3D 場景內的招牌與 LED 看板只准「日文＋英文」，嚴禁任何中文字**（`ODAIBA_PARK_SIGNS` 的 `ja`／`en` 兩行）；中文只留在 HUD 文案 `ODAIBA_PARK_UI`。
+7. 所有扶手、斜梁、吊索一律用 `odaibaParkRailing` 的 `railBarPose()`／`segmentBarPose()`（長軸沿本地 +X，`pitch = atan2(Δy, 水平長度)`）；舊版把長軸寫在本地 +Z，沿 X 鋪的扶手會變成水平硬插、長桿會橫躺穿過步道。
+8. 招牌文字面法線固定 `(sin yaw, cos yaw)`，正前方 2.5m／左右 40° 扇形內不得有樹木、灌木、路燈或礁岩（`odaibaParkSignView`）。
