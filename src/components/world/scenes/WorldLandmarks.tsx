@@ -88,7 +88,7 @@ export function Landmark({ item, theme, walkMode = false, modalOpen = false, onO
     case 'shirakawa-house': return <ShirakawaVillage night={night} snowy={item.season === 'winter'} />;
     case 'fuji-tv': return <group>
       {/* 正後方：富士電視台鋼骨與銀色球體展望室 */}
-      <FujiTvTower night={night} windowEmissive={windowEmissive} windowIntensity={windowIntensity} />
+      <FujiTvTower night={night} />
       {/* 左半區：御台場海濱公園木棧道、東京灣沙灘與海水 */}
       <OdaibaSeasidePark night={night} />
       <OdaibaLibertyStatue position={[ODAIBA_LIBERTY.x, ODAIBA_BOARDWALK.y, ODAIBA_LIBERTY.z]} rotation={ODAIBA_LIBERTY.rotation} />

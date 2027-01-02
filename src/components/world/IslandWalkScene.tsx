@@ -21,7 +21,7 @@ import TreasureField, { type TreasureBurstMark } from './TreasureField';
 import { buildDailyTreasureSpots, type DailyTreasureSpot } from '../../utils/dailyTreasure';
 import ShrineWalkFacilities from './ShrineWalkFacilities';
 import KawagoeShrineFacilities from './KawagoeShrineFacilities';
-import { Adventurer, Birds, Clouds, IslandView, NPC_LINES, Ocean, SkyDome, TourBalloons, WORLD_SHARED_MATERIALS, type WorldTheme } from './WorldScene';
+import { Adventurer, Clouds, IslandView, NPC_LINES, Ocean, SkyDome, TourBalloons, WORLD_SHARED_MATERIALS, type WorldTheme } from './WorldScene';
 import { getNpcLines } from './scenes/WorldActors';
 import { useI18n } from '../../i18n';
 import { NIGHT_FOG } from './nightLighting';
@@ -767,7 +767,6 @@ export default function IslandWalkScene({
     <Ocean theme={theme} mobile={mobile} y={-13} />
     <Clouds theme={theme} />
     <TourBalloons theme={theme} mobile={mobile} height={13.5} spread={0.38} scale={0.95} />
-    <Birds />
     <OrbitControls
       ref={controls}
       enableDamping

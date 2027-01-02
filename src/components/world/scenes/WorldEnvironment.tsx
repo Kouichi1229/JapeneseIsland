@@ -177,28 +177,6 @@ export function CelestialBody({ theme }: { theme: WorldTheme }) {
   </group>;
 }
 
-export function Birds() {
-  const flocks = useRef<(THREE.Group | null)[]>([]);
-  const wings = useRef<(THREE.Group | null)[]>([]);
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
-    flocks.current.forEach((flock, index) => {
-      if (flock) {
-        const angle = t * 0.11 + index * 2.1;
-        flock.position.set(Math.cos(angle) * (34 + index * 4), 20 + Math.sin(t * 0.45 + index) * 0.75, Math.sin(angle) * (25 + index * 3));
-        flock.rotation.y = -angle;
-      }
-    });
-    wings.current.forEach((wing, index) => { if (wing) wing.rotation.z = Math.sin(t * 8 + index) * 0.45; });
-  });
-  return <>{[0, 1, 2].map((i) => <group key={i} ref={(node) => { flocks.current[i] = node; }}>
-    {[0, 1, 2].map((j) => <group key={j} position={[(j - 1) * 0.55, (j % 2) * 0.12, 0]}>
-      <mesh rotation={[0, 0, -Math.PI / 2]}><coneGeometry args={[0.08, 0.34, 4]} /><meshStandardMaterial color="#586771" /></mesh>
-      <group ref={(node) => { wings.current[i * 3 + j] = node; }}><mesh position={[0, 0.05, 0]}><boxGeometry args={[0.62, 0.04, 0.12]} /><meshStandardMaterial color="#586771" /></mesh></group>
-    </group>)}
-  </group>)}</>;
-}
-
 export function Ocean({ theme, mobile = false, y = -3.2 }: { theme: WorldTheme; mobile?: boolean; y?: number }) {
   const ref = useRef<THREE.Mesh>(null);
   const frame = useRef(0);

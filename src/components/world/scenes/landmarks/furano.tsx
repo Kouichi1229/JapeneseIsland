@@ -15,18 +15,23 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type * as THREE from 'three';
 import { DistrictInstancedBatch } from '../../districts/DistrictInstancedBatch';
-import { FURANO_WINDMILL_POSITION, furanoLandmarkParts } from '@/features/world/engine/furanoParts';
-import { furanoWindmillBladeParts } from '@/features/world/engine/furanoWindmill';
+import { furanoLandmarkParts } from '@/features/world/engine/furanoParts';
+import { furanoWindmillBladeParts, furanoWindmillHubPosition } from '@/features/world/engine/furanoWindmill';
 import { FURANO_WINDMILL } from '@/features/world/engine/furanoClusters';
 
-/** 風車扇葉：繞輪轂緩慢旋轉（每秒 0.35 弧度，約 18 秒一圈）。 */
+/**
+ * 風車扇葉：繞塔身正面木軸筒的輪轂緩慢旋轉（每秒 0.35 弧度，約 18 秒一圈）。
+ * 軸心座標由 `furanoWindmillFrame` 推導，與塔身共用同一組塔身中心，
+ * 不會再出現轉輪飄到塔身左上角半空中的分離現象。
+ */
 function FuranoWindmillRotor() {
   const blades = useMemo(() => furanoWindmillBladeParts(), []);
+  const hub = useMemo(() => furanoWindmillHubPosition(), []);
   const rotor = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     if (rotor.current) rotor.current.rotation.z = clock.elapsedTime * FURANO_WINDMILL.spinSpeed;
   });
-  return <group position={[0, FURANO_WINDMILL.hubY, FURANO_WINDMILL.hubZ]}>
+  return <group name="furano-windmill-rotor" position={hub}>
     <group ref={rotor}>
       <DistrictInstancedBatch groups={blades} />
     </group>
@@ -37,8 +42,6 @@ export function FuranoLandmark() {
   const parts = useMemo(() => furanoLandmarkParts(), []);
   return <group name="furano-landmark">
     <DistrictInstancedBatch groups={parts} />
-    <group name="furano-windmill-rotor" position={FURANO_WINDMILL_POSITION}>
-      <FuranoWindmillRotor />
-    </group>
+    <FuranoWindmillRotor />
   </group>;
 }

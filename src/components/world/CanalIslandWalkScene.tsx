@@ -8,7 +8,7 @@ import type { YataiFoodId } from './CanalYataiArt';
 import EasterEggCast from './EasterEggNpc';
 import { useEasterEggVisit } from '../../features/world/hooks/useEasterEggVisit';
 import TreasureField from './TreasureField';
-import { Birds, Clouds, Ocean, type WorldTheme } from './WorldScene';
+import { Clouds, Ocean, type WorldTheme } from './WorldScene';
 import { getCanalTerrainHeight } from './islandLayout';
 import { CanalAdventurer } from './canal/canalAdventurer';
 import { NightStars, SeasonParticles, SmoothCanalAtmosphere } from './canal/canalAtmosphere';
@@ -144,7 +144,6 @@ export default function CanalIslandWalkScene({
     </>}
     <Ocean theme={theme} mobile={mobile} y={-28} />
     <Clouds theme={theme} />
-    <Birds />
     {theme === 'night' && <NightStars mobile={mobile} />}
     <OrbitControls
       ref={controls}

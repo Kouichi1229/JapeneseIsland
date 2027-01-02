@@ -247,31 +247,58 @@ export const MIKURIGAIKE = {
   creepingPineLightColor: '#466B45',
 } as const;
 
-/** 島心登山口：立山黑部阿爾卑斯路線的山小屋廣場。 */
+/**
+ * 島心登山口：立山黑部阿爾卑斯路線的「立山室堂山莊／高原車站」廣場。
+ *
+ * 建築＝石砌基座 ＋ 暖白外牆 ＋ 紅褐色切妻雙斜屋頂（封閉三角形山牆）
+ * ＋ 木框窗與正面看板。所有尺寸都寫在這裡，3D 幾何與守門測試共用同一份。
+ */
 export const TATEYAMA_TRAILHEAD = {
   hut: {
     x: -0.35,
-    z: -0.85,
-    yaw: 0.18,
-    /** 立體木屋比例：牆身是寬度的 0.68 倍，屋頂再疊 0.65 倍高的斜坡，不再被壓扁。 */
-    width: 1.4,
-    depth: 0.98,
+    z: -0.9,
+    yaw: 0.16,
+    /** 立體山莊比例：總高／面寬 1.13（落在 0.55～1.15 的正常區間）。 */
+    width: 1.5,
+    depth: 1,
     wallHeight: 0.95,
     roofHeight: 0.62,
     eave: 0.14,
     eaveZ: 0.12,
+    /** 石砌基座（深嵌地面）與正面門檻石的厚度。 */
+    baseHeight: 0.12,
+    thresholdHeight: 0.06,
+    /** 屋瓦斜板厚度：殘雪層據此平鋪在瓦面上。 */
+    tileThickness: 0.05,
   },
   wallColor: '#F1E9D9',
   woodColor: '#5A3E28',
   beamColor: '#3B2820',
-  roofColor: '#3A4048',
-  gableColor: '#3B2820',
+  /** 紅褐色切妻屋瓦。 */
+  roofColor: '#7C3B2B',
+  /** 封閉三角形山牆（妻壁）＝暖白灰泥，上面再加橫向木樑。 */
+  gableColor: '#EFE4D2',
   trimColor: '#F5F3EE',
   windowColor: '#FFE2A1',
   snowColor: '#F4F9FC',
   stoneColor: '#B3AA99',
-  /** 站前的木柱立牌（單柱，柱子在牌背）。 */
-  sign: { x: 1, z: 0.55, yaw: -0.4, width: 0.56, height: 0.34, poleHeight: 0.62 },
+  /** 屋瓦殘雪：厚度、兩端與前後內縮比例（積雪不超出屋簷）。 */
+  snow: { thickness: 0.055, lengthInset: 0.86, depthInset: 0.1 },
+  /** 正面門口旁的雙柱木框看板：支柱頂端嚴格鎖在牌框下緣。 */
+  sign: {
+    /** 看板中心（山莊本地座標：＋X 右、＋Z 正面）。 */
+    localX: 1,
+    localZ: 0.62,
+    boardWidth: 0.68,
+    boardHeight: 0.36,
+    boardThickness: 0.04,
+    /** 牌框下緣高度＝立柱頂端高度。 */
+    boardBottomY: 0.54,
+    postSpan: 0.48,
+    postSize: 0.05,
+  },
+  /** 看板牌面文字（日文設計字樣，比照雪壁高度標尺牌不做翻譯）。 */
+  signText: { title: '立山室堂山莊', subtitle: '標高 2,450m · 高原車站' },
   /** 廣場上的殘雪堆。 */
   snowPiles: [
     { x: -1.5, z: 0.6, scale: 1 },

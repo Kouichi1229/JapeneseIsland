@@ -10,7 +10,6 @@ import { Adventurer, NPC_LINES, getNpcLines, TeleportEffect } from './scenes/Wor
 import { useI18n } from '../../i18n';
 import { localizeIslands } from '../../i18n/localize';
 import {
-  Birds,
   Boat,
   CelestialBody,
   Clouds,
@@ -36,7 +35,7 @@ export { WORLD_SHARED_MATERIALS };
 export { Adventurer, NPC_LINES };
 export type { IslandViewProps };
 export { IslandView };
-export { Birds, Clouds, Fireflies, Ocean, SkyDome, TourBalloons };
+export { Clouds, Fireflies, Ocean, SkyDome, TourBalloons };
 export type { WorldTheme };
 
 export default function WorldScene({ pick, focus, selectedIslandId, theme, autoCruise, onManualControl, onCruiseChange, completionByIsland, dailyBottleVisible, onOpenBottle, onOpenPortal, onOpenShop, visitedSpotIds, onVisitSpot, onNpcMessage, appearance, modalOpen, followTraveler, mobile = false, virtualDirection = null, virtualMoveRef, actionSignal = 0, onContextActionChange, onEnterWalk, onEnterKyotoSlope, secretUnlocked = false }: {
@@ -103,7 +102,7 @@ export default function WorldScene({ pick, focus, selectedIslandId, theme, autoC
     <Ocean theme={theme} mobile={mobile} />
     {islandBridges.map(([from, to]) => <IslandBridge key={`${from}-${to}`} from={from} to={to} />)}
     <TransferGate modalOpen={modalOpen} onOpenPortal={onOpenPortal} />
-    <Clouds theme={theme} /><Birds />
+    <Clouds theme={theme} />
     <TourBalloons theme={theme} mobile={mobile} height={34} spread={1.15} scale={1.9} />
     {[0, 1, 2].map((index) => <Boat key={index} index={index} theme={theme} />)}
     {[0, 1, 2, 3, 4].map((index) => <Sailboat key={`sail-${index}`} index={index} theme={theme} />)}

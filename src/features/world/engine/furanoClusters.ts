@@ -153,9 +153,18 @@ export const FURANO_WINDMILL = {
   towerHeight: 2.2,
   roofHeight: 0.62,
   roofOverhang: 0.09,
-  /** 輪轂高度與扇葉半徑（扇葉最低點仍高於地面 0.9 以上）。 */
+  /**
+   * 輪轂高度與扇葉半徑（扇葉最低點仍高於地面 0.9 以上）。
+   * 輪轂的 Z 座標不寫死：一律由「該高度的塔身半徑 ＋ 正面牆面 ＋ `hubOutset`」推導，
+   * 木軸筒才會牢牢接在塔身正面（見 `furanoWindmillFrame`）。
+   */
   hubY: 2.02,
-  hubZ: 0.46,
+  /** 木軸筒伸出塔身正面牆面的長度（決定輪轂離塔身多遠）。 */
+  hubOutset: 0.12,
+  /** 木軸筒埋進牆體的長度：軸筒與塔身實體重疊，不會只剩一條縫。 */
+  axleInset: 0.08,
+  axleRadius: 0.085,
+  hubDiscRadius: 0.11,
   bladeRadius: 1.02,
   /** 單片帆面的寬度（四片呈 90 度十字分布）。 */
   bladeWidth: 0.2,

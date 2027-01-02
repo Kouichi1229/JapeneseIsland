@@ -1,15 +1,27 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import {
   ISLAND_SURFACE_Y,
   ODAIBA_BAY,
   ODAIBA_BOARDWALK,
   ODAIBA_BRIDGE,
+  ODAIBA_COVE,
   odaibaBridgeCableY,
 } from '../../islandLayout';
 import { NIGHT_AMBER } from '../../nightLighting';
+import { DistrictInstancedBatch } from '../../districts/DistrictInstancedBatch';
+import { fujiTvParts } from '@/features/world/engine/odaibaFujiTvParts';
+import {
+  odaibaSeasidePortalFrame,
+  odaibaSeasidePortalParts,
+  odaibaSeasidePortalRing,
+} from '@/features/world/engine/odaibaSeasidePortal';
+import { ODAIBA_SEASIDE_PARK as PARK } from '@/data/world/odaibaLayout';
+import { FujiTvBoard, SeasideParkBoard } from './odaibaSigns';
+import { playPortalWarp } from '@/utils/soundEffects';
 
 /** 水平護欄：等距立柱＋上下橫桿，座落於指定高度；夜間沿扶手亮起暖光。 */
 export function RailRun({ from, to, y, height = 0.52, night = false }: { from: [number, number]; to: [number, number]; y: number; height?: number; night?: boolean }) {
@@ -27,6 +39,80 @@ export function RailRun({ from, to, y, height = 0.52, night = false }: { from: [
       <boxGeometry args={[0.085, 0.03, length]} />
       <meshStandardMaterial color="#ffe9c4" emissive={NIGHT_AMBER} emissiveIntensity={1.7} toneMapped={false} />
     </mesh>}
+  </group>;
+}
+
+/* ------------------------------------------------------------------ *
+ * 御台場海濱公園入口：木質雙柱拱門 ＋ 指示牌 ＋ 地面發光互動光圈。
+ * 座標、柱高與觸發半徑全部讀 `features/world/engine/odaibaSeasidePortal`，
+ * 是下一階段「1:1 御台場海濱公園實境地圖」的標準入口觸發點。
+ * ------------------------------------------------------------------ */
+
+export function OdaibaSeasideParkPortal({ baseY, night }: { baseY: number; night: boolean }) {
+  const parts = useMemo(() => odaibaSeasidePortalParts({ baseY }), [baseY]);
+  const ring = useMemo(() => odaibaSeasidePortalRing(baseY), [baseY]);
+  const frame = useMemo(() => odaibaSeasidePortalFrame(baseY), [baseY]);
+  const ringRef = useRef<THREE.Mesh>(null);
+  const [armed, setArmed] = useState(false);
+  useFrame(({ clock }) => {
+    if (!ringRef.current) return;
+    const pulse = 0.72 + Math.sin(clock.elapsedTime * 2.1) * 0.18;
+    const material = ringRef.current.material as THREE.MeshStandardMaterial;
+    material.emissiveIntensity = (night ? 1.9 : 1.1) * pulse;
+    ringRef.current.scale.setScalar(1 + Math.sin(clock.elapsedTime * 2.1) * 0.035);
+  });
+  const enter = () => {
+    setArmed(true);
+    playPortalWarp();
+    window.setTimeout(() => setArmed(false), 1200);
+  };
+  return <group
+    name="odaiba-seaside-park-portal"
+    onClick={(event) => { event.stopPropagation(); enter(); }}
+    onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
+    onPointerOut={() => { document.body.style.cursor = 'auto'; }}
+    userData={{ portalTriggerRadius: PARK.triggerRadius, portalTarget: 'odaiba-seaside-park-1f1' }}
+  >
+    <DistrictInstancedBatch groups={parts} />
+    <SeasideParkBoard baseY={baseY} />
+    {/* 地面發光互動光圈 */}
+    <mesh ref={ringRef} position={ring.position} rotation={ring.rotation as [number, number, number]}>
+      <torusGeometry args={[PARK.ringRadius, PARK.ringTube, 8, 40]} />
+      <meshStandardMaterial
+        color={PARK.colors.glow}
+        emissive={PARK.colors.glow}
+        emissiveIntensity={1.4}
+        roughness={0.3}
+        toneMapped={false}
+      />
+    </mesh>
+    {/* 光圈內的柔光面：站在圈內的玩家一眼就知道這是入口 */}
+    <mesh position={[PARK.x, frame.ringY - 0.002, PARK.z]} rotation={[-Math.PI / 2, 0, 0]}>
+      <circleGeometry args={[PARK.ringRadius * 0.94, 32]} />
+      <meshBasicMaterial
+        color={armed ? PARK.colors.glowWarm : PARK.colors.glow}
+        transparent
+        opacity={armed ? 0.42 : 0.2}
+        depthWrite={false}
+        toneMapped={false}
+      />
+    </mesh>
+    {/* 導覽標示：光圈上方的三道浮動箭頭，指向拱門後方的海濱步道 */}
+    {[0, 1, 2].map((index) => <mesh
+      key={`arrow-${index}`}
+      position={[PARK.x, baseY + 0.62 + index * 0.26, PARK.z + 0.55]}
+      rotation={[0, PARK.yaw, Math.PI]}
+    >
+      <coneGeometry args={[0.09, 0.16, 3]} />
+      <meshStandardMaterial
+        color={PARK.colors.glowWarm}
+        emissive={PARK.colors.glowWarm}
+        emissiveIntensity={1.5}
+        toneMapped={false}
+        transparent
+        opacity={0.85 - index * 0.16}
+      />
+    </mesh>)}
   </group>;
 }
 
@@ -105,6 +191,13 @@ export function OdaibaSeasidePark({ night }: { night: boolean }) {
       <planeGeometry args={[4.7, 0.8]} />
       <meshStandardMaterial color="#cfc8b8" roughness={0.98} />
     </mesh>}
+    {/* 自由女神像旁的海濱步道入口：雙柱拱門、指示牌與發光互動光圈 */}
+    <OdaibaSeasideParkPortal baseY={deck.y} night={night} />
+    {/* 台階下方的海濱步道鋪面：把拱門光圈接到入口廣場（貼地，不浮空） */}
+    <mesh position={[PARK.x, ISLAND_SURFACE_Y + 0.006, deck.stairStartZ + 0.55]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <planeGeometry args={[1.6, 1.0]} />
+      <meshStandardMaterial color="#d3a267" roughness={0.94} flatShading />
+    </mesh>
   </group>;
 }
 
@@ -252,12 +345,12 @@ export function OdaibaRainbowBridge({ night }: { night: boolean }) {
       <boxGeometry args={[1.06, 0.14, bridge.halfWidth * 2 + 0.42]} />
       <meshStandardMaterial color="#f2f4ef" roughness={0.62} flatShading />
     </mesh>
-    <mesh position={[7.9, 0.566, -4.4]} rotation={[-Math.PI / 2, 0, 0]}>
-      <circleGeometry args={[2.15, 26]} />
+    <mesh position={[ODAIBA_COVE.x, 0.566, ODAIBA_COVE.z]} rotation={[-Math.PI / 2, 0, 0]}>
+      <circleGeometry args={[ODAIBA_COVE.waterRadius, 26]} />
       <meshStandardMaterial color="#4fb2cf" roughness={0.12} metalness={0.3} transparent opacity={0.94} />
     </mesh>
-    <mesh position={[7.9, 0.562, -4.4]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-      <circleGeometry args={[2.55, 26]} />
+    <mesh position={[ODAIBA_COVE.x, 0.562, ODAIBA_COVE.z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <circleGeometry args={[ODAIBA_COVE.sandRadius, 26]} />
       <meshStandardMaterial color="#eadfc2" roughness={0.98} flatShading />
     </mesh>
     {/* 中央廣場銜接橋面與富士電視台的步道 */}
@@ -268,27 +361,18 @@ export function OdaibaRainbowBridge({ night }: { night: boolean }) {
   </group>;
 }
 
-/** 富士電視台：銀灰鋼骨框架與懸掛其中的球體展望室（正後方地標）。 */
-export function FujiTvTower({ night, windowEmissive, windowIntensity }: { night: boolean; windowEmissive: string; windowIntensity: number }) {
-  return <group position={[0, 0, -4.6]}>
-    {[-1.25, 1.25].flatMap((x) => [-0.62, 0.62].map((z) => <mesh key={`frame-${x}-${z}`} position={[x, 2.28, z]}>
-      <boxGeometry args={[0.13, 3.55, 0.13]} /><meshStandardMaterial color="#aeb9bf" metalness={0.62} roughness={0.34} />
-    </mesh>))}
-    {[0.68, 1.55, 2.42, 3.29].map((y) => <group key={y}>
-      <mesh position={[0, y, -0.62]}><boxGeometry args={[2.7, 0.12, 0.12]} /><meshStandardMaterial color="#c0c8ca" metalness={0.58} roughness={0.36} /></mesh>
-      <mesh position={[0, y, 0.62]}><boxGeometry args={[2.7, 0.12, 0.12]} /><meshStandardMaterial color="#c0c8ca" metalness={0.58} roughness={0.36} /></mesh>
-      <mesh position={[-1.25, y, 0]}><boxGeometry args={[0.12, 0.12, 1.35]} /><meshStandardMaterial color="#aeb9bf" metalness={0.58} roughness={0.36} /></mesh>
-      <mesh position={[1.25, y, 0]}><boxGeometry args={[0.12, 0.12, 1.35]} /><meshStandardMaterial color="#aeb9bf" metalness={0.58} roughness={0.36} /></mesh>
-    </group>)}
-    {[-1, 1].flatMap((side) => [0, 1, 2].map((level) => <mesh key={`brace-${side}-${level}`} position={[side * 0.62, 1.11 + level * 0.87, 0.69]} rotation={[0, 0, side * (level % 2 ? -0.68 : 0.68)]}>
-      <boxGeometry args={[0.1, 1.02, 0.1]} /><meshStandardMaterial color="#96a5aa" metalness={0.62} roughness={0.34} />
-    </mesh>))}
-    <mesh position={[0, 4.2, 0]}><cylinderGeometry args={[0.76, 0.76, 0.18, 12]} /><meshStandardMaterial color="#9faeb4" metalness={0.65} roughness={0.32} /></mesh>
-    <mesh position={[0, 4.82, 0]}><icosahedronGeometry args={[0.88, 2]} /><meshStandardMaterial color="#d8e0e1" metalness={0.82} roughness={0.2} emissive={night ? '#3f7f9c' : '#506474'} emissiveIntensity={night ? 0.7 : 0.16} /></mesh>
-    {night && <><mesh position={[0, 3.3, 0.71]}><sphereGeometry args={[0.1, 6, 5]} /><meshStandardMaterial color="#ff5748" emissive="#ff2d22" emissiveIntensity={2.5} /></mesh><mesh position={[0, 2.42, 0.64]}><boxGeometry args={[2.4, 0.16, 0.02]} /><meshStandardMaterial color="#ffe9c4" emissive={windowEmissive} emissiveIntensity={windowIntensity} /></mesh></>}
-    <mesh position={[0, 4.82, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.9, 0.035, 5, 32]} /><meshStandardMaterial color="#f8fbf8" metalness={0.8} roughness={0.22} emissive="#b7e7f4" emissiveIntensity={0.45} /></mesh>
-    <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-      <circleGeometry args={[2.1, 18]} /><meshStandardMaterial color="#d8d2c4" roughness={0.98} />
-    </mesh>
+/**
+ * 富士電視台本社大樓：左右兩棟對稱的銀白網格高樓、三層橫向空中走廊、
+ * 正中央高空的 Hachitama 球體展望室（含赤道環形觀景窗帶）、
+ * 寬闊的台階廣場與「FUJI TV／フジテレビ」門牌。
+ *
+ * 幾何全部由 `features/world/engine/odaibaFujiTvParts` 的純片段產生，
+ * 由下往上（台階 → 塔身 → 空中走廊 → 球體托環 → 球體）實體相連，零懸空。
+ */
+export function FujiTvTower({ night }: { night: boolean }) {
+  const parts = useMemo(() => fujiTvParts({ night }), [night]);
+  return <group name="fuji-tv-tower">
+    <DistrictInstancedBatch groups={parts} />
+    <FujiTvBoard />
   </group>;
 }
