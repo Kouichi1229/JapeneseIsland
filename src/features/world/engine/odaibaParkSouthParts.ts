@@ -19,6 +19,9 @@ import {
 import { geo, type PartGroup, type PartVec3 } from './districtParts';
 import { many, one, signFaceOffsets } from './odaibaParkKit';
 import { odaibaParkMallTerraceParts } from './odaibaParkMallTerraceParts';
+import { odaibaParkMallFacadeParts } from './odaibaParkMallFacadeParts';
+import { odaibaParkFujiTvParts } from './odaibaParkFujiTvParts';
+import { odaibaParkMallFacadeBand } from './odaibaParkMallDoor';
 
 const GROUND_Y = ODAIBA_PARK_SURFACE.ground;
 
@@ -52,11 +55,17 @@ function aquaCityParts(): PartGroup[] {
     one(geo.box(AQUA.width, AQUA.height, AQUA.depth), C.concrete, [AQUA.x, GROUND_Y + AQUA.height / 2, AQUA.z], { roughness: 0.92, flatShading: true }, {}, { castShadow: true, receiveShadow: true }),
     // 面向海灣的玻璃帷幕：第一層是連續落地窗，其上是逐層帶窗。
     one(geo.box(AQUA.width * 0.92, floorHeight * 0.82, 0.06), C.glassBlue, [AQUA.x, GROUND_Y + floorHeight * 0.55, AQUA.z - AQUA.depth / 2 - 0.02], { roughness: 0.22, metalness: 0.3, emissive: C.lamp, emissiveIntensity: 0.16 }),
-    many(geo.box(AQUA.width * 0.9, floorHeight * 0.46, 0.05), C.glassBlue, windows, { roughness: 0.24, metalness: 0.28, emissive: C.lamp, emissiveIntensity: 0.12 }),
+    // 2F 以上的帶窗遇到二樓自動門同樣左右分段（門口不會被玻璃帶糊住）。
+    ...windows.flatMap(([x, y, z]) => odaibaParkMallFacadeBand(x - AQUA.width * 0.45, x + AQUA.width * 0.45, y - floorHeight * 0.23)
+      .map((band) => one(geo.box(band.maxX - band.minX, floorHeight * 0.46, 0.05), C.glassBlue, [(band.minX + band.maxX) / 2, y, z], { roughness: 0.24, metalness: 0.28, emissive: C.lamp, emissiveIntensity: 0.12 }))),
     // 逐層水平陽台與白色女兒牆：大型商場的量體不會被壓成一塊水泥方塊。
-    many(geo.box(AQUA.width * 0.96, 0.08, 0.9), C.plaster, balconies, { roughness: 0.9, flatShading: true }, {}, { castShadow: true }),
-    many(geo.box(AQUA.width * 0.96, 0.06, 0.08), C.teal, balconies.map(([x, y, z]) => [x, y + 0.42, z - 0.41] as PartVec3), { roughness: 0.7, metalness: 0.2 }),
-    many(geo.box(AQUA.width + 0.1, 0.06, AQUA.depth + 0.1), C.stoneLight, floors, { roughness: 0.92 }),
+    // 逐層陽台板遇到二樓自動門就左右分段（不會有一片樓板橫切過門口）。
+    ...balconies.flatMap(([x, y, z]) => odaibaParkMallFacadeBand(x - AQUA.width * 0.48, x + AQUA.width * 0.48, y - 0.1)
+      .map((band) => one(geo.box(band.maxX - band.minX, 0.08, 0.9), C.plaster, [(band.minX + band.maxX) / 2, y, z], { roughness: 0.9, flatShading: true }, {}, { castShadow: true }))),
+    ...balconies.flatMap(([x, y, z]) => odaibaParkMallFacadeBand(x - AQUA.width * 0.48, x + AQUA.width * 0.48, y - 0.1)
+      .map((band) => one(geo.box(band.maxX - band.minX, 0.06, 0.08), C.teal, [(band.minX + band.maxX) / 2, y + 0.42, z - 0.41], { roughness: 0.7, metalness: 0.2 }))),
+    ...floors.flatMap(([x, y, z]) => odaibaParkMallFacadeBand(x - (AQUA.width + 0.1) / 2, x + (AQUA.width + 0.1) / 2, y - 0.03)
+      .map((band) => one(geo.box(band.maxX - band.minX, 0.06, AQUA.depth + 0.1), C.stoneLight, [(band.minX + band.maxX) / 2, y, z], { roughness: 0.92 }))),
     // 屋頂觀景平台：後續第二章的視角對齊舞台（女兒牆＋壓頂）。
     one(geo.box(AQUA.width * 0.86, 0.06, AQUA.depth * 0.8), C.plaster, [AQUA.x, deckY + 0.03, AQUA.z + 0.3], { roughness: 0.94 }, {}, { receiveShadow: true }),
     many(geo.box(0.08, AQUA.deck.railHeight, 0.08), C.glassBlue, [
@@ -195,6 +204,10 @@ export function odaibaParkSouthParts(): PartGroup[] {
     ...mallSignLightBoxes(),
     // 二樓連接 Sky Walk 的戶外木甲板露台（遮陽傘、咖啡桌與三面木扶手）。
     ...odaibaParkMallTerraceParts(),
+    // 商場立面細節（玻璃帷幕、雨庇、露台欄杆）與二樓雙開玻璃自動門。
+    ...odaibaParkMallFacadeParts(),
+    // 商場與綠樹斜坡後方的遠景地標：富士電視台本社大樓（雙塔＋球體展望室）。
+    ...odaibaParkFujiTvParts(),
   ];
 }
 

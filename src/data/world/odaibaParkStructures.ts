@@ -14,9 +14,9 @@
  */
 export const ODAIBA_PARK_CANOPY = {
   x: -20,
-  z: -1.4,
+  z: -2.2,
   width: 3.4,
-  length: 8,
+  length: 7,
   postHeight: 2.6,
   arcRise: 0.85,
   postSpacing: 2.6,
@@ -61,5 +61,27 @@ export const ODAIBA_PARK_MALL_TERRACE = {
   plankWidth: 0.34,
   pierRadius: 0.2,
   parasols: [[11.6, 11.4], [16.4, 11.4]] as ReadonlyArray<readonly [number, number]>,
+} as const;
+
+/**
+ * 分區④：AQUA CITY 二樓（Y＝2.2）與 Sky Walk 銜接的雙開玻璃自動門。
+ *
+ * 門框嵌在商場正面（`z = AQUA.z − depth / 2`）的 2F 樓層高度，門前一片
+ * 0.9m 深的防滑連通踏板與木甲板露台同高、只有 7mm 的高低差（平滑走進門內）。
+ * 兩片玻璃門扇向左右滑開、門心淨空 1.96m，上方是一塊日英雙語燈箱門牌。
+ */
+export const ODAIBA_PARK_MALL_DOOR = {
+  x: 14,
+  y: 2.2,
+  width: 3.4,
+  height: 2.45,
+  frame: 0.16,
+  depth: 0.2,
+  /** 門扇寬度（兩片玻璃往兩側收進去）。 */
+  leafOpen: 0.56,
+  /** 連通踏板：深度、寬度與比甲板高出 7mm 的頂面。 */
+  threshold: { depth: 0.9, extraWidth: 0.2, lift: 0.007 },
+  /** 門框上方的雙語燈箱門牌：寬、高與外推量。 */
+  sign: { width: 3.4, height: 0.6, lift: 0.03 },
 } as const;
 

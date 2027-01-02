@@ -40,6 +40,10 @@ export const ODAIBA_PARK_SIGNS = {
   jinya: { ja: '陣屋跡', zh: '陣屋跡', en: 'GUARD HOUSE SITE' },
   kamado: { ja: 'かまど跡', zh: 'かまど跡', en: 'HEARTH SITE' },
   liberty: { ja: '自由の女神像', zh: '自由女神像', en: 'STATUE OF LIBERTY' },
+  /** 分區④：AQUA CITY 二樓連通 Sky Walk 的玻璃自動門燈箱。 */
+  mallDoor: { ja: 'アクアシティ 2F 連絡口', zh: 'AQUA CITY 二樓連通口', en: 'AQUA CITY 2F SKY WALK GATE' },
+  /** 南側天際線：富士電視台本社大樓的門牌。 */
+  fujiTv: { ja: 'フジテレビ本社ビル', zh: '富士電視台本社大樓', en: 'FUJI TV HEADQUARTERS' },
 } as const;
 
 /** 沙盒 HUD 文案（繁中與英文同步維護）。 */

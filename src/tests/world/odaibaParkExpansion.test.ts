@@ -23,7 +23,6 @@ import {
   ODAIBA_PARK_EXPANSION_TARGET,
   ODAIBA_PARK_FORT,
   ODAIBA_PARK_FORT_SIGN,
-  ODAIBA_PARK_GUIDE_SIGN,
   ODAIBA_PARK_LAND,
   ODAIBA_PARK_MARINE_HOUSE,
   ODAIBA_PARK_OFFICE,
@@ -38,7 +37,7 @@ import {
 import { SIGN_FACE_GAP, SIGN_PAPER_THICKNESS, signFaceOffsets } from '@/features/world/engine/odaibaParkKit';
 import { odaibaParkBeachSignPose } from '@/features/world/engine/odaibaParkBeachParts';
 import { odaibaParkFortSignPose } from '@/features/world/engine/odaibaParkFortParts';
-import { odaibaParkGuideSignPose, odaibaParkPierSignPose } from '@/features/world/engine/odaibaParkHarbourParts';
+import { odaibaParkPierSignPose } from '@/features/world/engine/odaibaParkHarbourParts';
 import { odaibaParkDigitalBoardPose } from '@/features/world/engine/odaibaParkSouthParts';
 import { odaibaParkSignPose } from '@/features/world/engine/odaibaParkWestParts';
 import { getOdaibaParkTerrainHeight, odaibaParkDistrictAt, odaibaParkShoreZ } from '@/features/world/engine/odaibaParkTerrain';
@@ -145,7 +144,6 @@ describe('御台場實境沙盒：3.5 倍擴大、五大分區與招牌外推', 
     const cases = [
       { id: 'west', pose: odaibaParkSignPose(), spec: ODAIBA_PARK_SIGN },
       { id: 'pier', pose: odaibaParkPierSignPose(), spec: ODAIBA_PARK_PIER_SIGN },
-      { id: 'guide', pose: odaibaParkGuideSignPose(), spec: ODAIBA_PARK_GUIDE_SIGN },
       { id: 'beach', pose: odaibaParkBeachSignPose(), spec: ODAIBA_PARK_BEACH_SIGN },
       { id: 'fort', pose: odaibaParkFortSignPose(), spec: ODAIBA_PARK_FORT_SIGN },
       { id: 'digitalBoard', pose: odaibaParkDigitalBoardPose(), spec: ODAIBA_PARK_DIGITAL_BOARD },
@@ -183,9 +181,10 @@ describe('御台場實境沙盒：3.5 倍擴大、五大分區與招牌外推', 
     const ground = read('src/components/world/odaiba-park/OdaibaParkGround.tsx');
     assert.match(ground, /ODAIBA_PARK_LAND/, '地面沒有讀陸地鋪面尺寸表');
     assert.match(ground, /beachBack/, '弧形沙灘後方沒有補草地');
-    const fort = read('src/features/world/engine/odaibaParkFortParts.ts');
-    assert.match(fort, /function fortStairParts/, '台場公園缺少連續石階');
-    assert.match(fort, /bastions/, '台場公園缺少六角星形角樓');
+    const fort = read('src/features/world/engine/odaibaParkFortShellParts.ts');
+    assert.match(fort, /function stairParts/, '台場公園缺少連續石階');
+    // 施工單要求拆掉六角星形角樓（`bastions`）：外圍只剩連續平順的斜坡梯形石垣。
+    assert.doesNotMatch(fort, /bastions/, '台場公園仍有六角星形角樓（施工單要求拆除）');
     assert.equal(getOdaibaParkTerrainHeight(ODAIBA_PARK_FORT.center[0], ODAIBA_PARK_FORT.center[1]), ODAIBA_PARK_FORT.plateauY, '土壘高台高度與尺寸表不一致');
   });
 });

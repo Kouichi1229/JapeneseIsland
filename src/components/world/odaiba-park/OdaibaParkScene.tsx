@@ -47,12 +47,14 @@ import {
   OdaibaParkBoardShedSign,
   OdaibaParkDigitalBoard,
   OdaibaParkFortSign,
+  OdaibaParkFujiTvSign,
   OdaibaParkGantrySign,
-  OdaibaParkGuideSign,
+  OdaibaParkMallDoorSign,
   OdaibaParkMallSign,
   OdaibaParkMarineHouseSign,
   OdaibaParkOfficeSign,
   OdaibaParkPierSign,
+  OdaibaParkRelicSign,
   OdaibaParkWaitingRoomSign,
   OdaibaParkWestSign,
 } from './OdaibaParkSigns';
@@ -350,13 +352,18 @@ export default function OdaibaParkScene({
     <OdaibaParkWestSign />
     <OdaibaParkPierSign />
     <OdaibaParkGantrySign />
-    <OdaibaParkGuideSign />
     <OdaibaParkBeachSign />
     <OdaibaParkWaitingRoomSign />
     <OdaibaParkOfficeSign />
     <OdaibaParkBoardShedSign />
     <OdaibaParkMarineHouseSign />
     <OdaibaParkFortSign />
+    <OdaibaParkRelicSign id="cannon" />
+    <OdaibaParkRelicSign id="magazine" />
+    <OdaibaParkRelicSign id="jinya" />
+    <OdaibaParkRelicSign id="kamado" />
+    <OdaibaParkMallDoorSign />
+    <OdaibaParkFujiTvSign />
     <OdaibaParkMallSign id="aquaCity" />
     <OdaibaParkMallSign id="decks" />
     <OdaibaParkDigitalBoard />
