@@ -34,6 +34,7 @@ import { ShizuokaFujiLandmark } from './landmarks/fuji';
 import { TempleJoyaLandmark } from './landmarks/templeJoya';
 import { FuranoLandmark } from './landmarks/furano';
 import { HimejiMoatedCastleLandmark } from './landmarks/himeji';
+import { TateyamaTrailheadLandmark } from './landmarks/tateyama';
 import { GlowOrb, Lantern, Roof, Steam, Torii, Tree } from './worldDecor';
 import { WORLD_PORTAL_POSITION, type WorldTheme } from './worldConfig';
 
@@ -94,14 +95,10 @@ export function Landmark({ item, theme, walkMode = false, modalOpen = false, onO
       {/* 右半區：跨海彩虹大橋（橋面可直接走上展望端） */}
       <OdaibaRainbowBridge night={night} />
     </group>;
-    case 'snow-corridor': return <group>
-      {[-1, 1].map((side) => <mesh key={side} position={[side * 1.75, 1.55, 0]} rotation={[0, 0, side * -0.035]}><boxGeometry args={[1.05, 2.25, 4.3]} /><meshStandardMaterial color="#f2f5f4" roughness={0.98} flatShading /></mesh>)}
-      <mesh position={[0, 0.62, 0]}><boxGeometry args={[1.9, 0.12, 4.1]} /><meshStandardMaterial color="#87939b" roughness={0.92} /></mesh>
-      <mesh position={[0, 1.05, -2]}><boxGeometry args={[0.15, 1.4, 0.15]} /><meshStandardMaterial color="#555c61" /></mesh>
-      <mesh position={[0, 1.84, -2]}><boxGeometry args={[0.85, 0.15, 0.15]} /><meshStandardMaterial color="#555c61" /></mesh>
-      {/* 立山黑部沒有神社，入口不再擺放紅色鳥居 */}
-      {item.hasShrine && <Torii position={[0, 0.62, 2.3]} scale={0.58} />}
-    </group>;
+    case 'snow-corridor':
+      // 立山黑部三景點（雪之大谷、黑部水壩、室堂平）由各打卡點街區自繪，
+      // 島心只保留登山口的實心山小屋廣場，不再出現白方塊與懸空灰薄板。
+      return <TateyamaTrailheadLandmark night={night} />;
     case 'arashiyama-bridge': return <BeppuJigokuLandmark night={night} />;
     case 'hakone-onsen': return <group>
       <mesh position={[0, 0.72, 0]} scale={[1.45, 0.19, 1.08]}><dodecahedronGeometry args={[1.25, 1]} /><meshStandardMaterial color="#73b8bd" roughness={0.28} metalness={0.12} /></mesh>

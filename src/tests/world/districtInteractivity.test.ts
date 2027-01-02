@@ -20,6 +20,8 @@ const DISTRICT_FILES = [
   'src/components/world/districts/tenseDistricts.tsx',
   'src/components/world/districts/expressionDistricts.tsx',
   'src/components/world/districts/masteryDistricts.tsx',
+  'src/components/world/districts/tateyamaDistricts.tsx',
+  'src/components/world/districts/tateyamaSign.tsx',
   'src/features/world/engine/districtParts.ts',
   'src/features/world/engine/districtKit.ts',
   'src/features/world/engine/districtStructureParts.ts',
@@ -51,7 +53,9 @@ describe('首頁世界群島・互動與動畫物件維持獨立 mesh', () => {
   it('逐幀動畫或帶點擊的裝飾物仍由原本的獨立元件繪製', () => {
     const expectations: Array<[string, string[]]> = [
       ['src/components/world/districts/foundationDistricts.tsx', ['<WoodenBoat', '<RiceScoopMonument']],
-      ['src/components/world/districts/tenseDistricts.tsx', ['<ChimeCorridor', '<SuspensionBridge', '<SnowWalls', '<DamWall', '<FujiTVBuilding', '<LibertyStatue', '<RainbowBridge', '<GasshoHouse']],
+      ['src/components/world/districts/tenseDistricts.tsx', ['<ChimeCorridor', '<SuspensionBridge', '<FujiTVBuilding', '<LibertyStatue', '<RainbowBridge', '<GasshoHouse']],
+      // 立山黑部三景點改成純 InstancedMesh 街區，只剩高度標尺牌是帶貼圖的獨立元件。
+      ['src/components/world/districts/tateyamaDistricts.tsx', ['<DistrictSpot', '<TateyamaHeightSign']],
       ['src/components/world/districts/expressionDistricts.tsx', ['<VolcanoRocks', '<OnsenPool', '<SteamPuffs', '<PirateShip', '<BambooGrove']],
       ['src/components/world/districts/masteryDistricts.tsx', ['<Waterfall']],
     ];
@@ -81,6 +85,13 @@ describe('首頁世界群島・互動與動畫物件維持獨立 mesh', () => {
       'src/features/world/engine/districtStructureParts.ts',
       'src/features/world/engine/districtNatureParts.ts',
       'src/features/world/engine/districtPathParts.ts',
+      'src/features/world/engine/tateyamaSnowParts.ts',
+      'src/features/world/engine/tateyamaDamParts.ts',
+      'src/features/world/engine/tateyamaLakeParts.ts',
+      'src/features/world/engine/tateyamaTrailheadParts.ts',
+      'src/features/world/engine/kokoTeaHouseGrid.ts',
+      'src/features/world/engine/kokoTeaHouseParts.ts',
+      'src/features/world/engine/kokoGardenDetailParts.ts',
     ]) {
       const source = read(file);
       assert.doesNotMatch(source, /onClick|useFrame|useThree/, `${file} 不該出現互動或逐幀動畫`);

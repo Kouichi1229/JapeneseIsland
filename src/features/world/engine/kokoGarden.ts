@@ -10,6 +10,7 @@
  * 本檔禁止引入 three／React／瀏覽器 API。
  */
 import {
+  KOKO_GARDEN_DETAILS,
   KOKO_GARDEN_FLORA,
   KOKO_GARDEN_ORIGIN,
   KOKO_GARDEN_POND,
@@ -74,12 +75,31 @@ export function kokoGardenWallObstacles(origin = KOKO_GARDEN_ORIGIN): GardenObst
   return obstacles;
 }
 
-/** 好古園的全部實體碰撞（水池深水區 ＋ 茶室牆體 ＋ 圍牆）。 */
+/**
+ * 庭園點景的實體碰撞：石水鉢、六角笠石燈籠、竹製添水與低矮杜鵑花叢。
+ * 這些都是貼地的實心量體，玩家撞上去就停住，不會走穿石盆或竹筒。
+ */
+export function kokoGardenDetailObstacles(origin = KOKO_GARDEN_ORIGIN): GardenObstacle[] {
+  const detail = KOKO_GARDEN_DETAILS;
+  return [
+    { x: origin[0] + detail.waterBasin.x, z: origin[1] + detail.waterBasin.z, radius: detail.waterBasin.radius + 0.06 },
+    { x: origin[0] + detail.hexLantern.x, z: origin[1] + detail.hexLantern.z, radius: 0.22 * detail.hexLantern.scale },
+    { x: origin[0] + detail.shishiOdoshi.x, z: origin[1] + detail.shishiOdoshi.z, radius: 0.3 },
+    ...detail.azaleas.map((azalea) => ({
+      x: origin[0] + azalea.x,
+      z: origin[1] + azalea.z,
+      radius: 0.24 * azalea.scale,
+    })),
+  ];
+}
+
+/** 好古園的全部實體碰撞（水池深水區 ＋ 茶室牆體 ＋ 圍牆 ＋ 庭園點景）。 */
 export function kokoGardenObstacles(origin = KOKO_GARDEN_ORIGIN): GardenObstacle[] {
   return [
     ...kokoGardenPondObstacles(origin),
     ...kokoGardenTeaHouseObstacles(origin),
     ...kokoGardenWallObstacles(origin),
+    ...kokoGardenDetailObstacles(origin),
   ];
 }
 
@@ -109,8 +129,14 @@ export function kokoGardenAudit(islandRadius: number, origin = KOKO_GARDEN_ORIGI
       z: section.z,
       radius: section.length / 2 + KOKO_GARDEN_WALL.thickness,
     })),
-    ...KOKO_GARDEN_FLORA.pines.map((pine, index) => ({ id: `pine-${index}`, ...pine, radius: 0.4 })),
-    ...KOKO_GARDEN_FLORA.maples.map((maple, index) => ({ id: `maple-${index}`, ...maple, radius: 0.36 })),
+    ...KOKO_GARDEN_FLORA.pines.map((pine, index) => ({ id: `pine-${index}`, ...pine, radius: 0.4 * pine.scale })),
+    ...KOKO_GARDEN_FLORA.maples.map((maple, index) => ({ id: `maple-${index}`, ...maple, radius: 0.36 * maple.scale })),
+    ...kokoGardenDetailObstacles(origin).map((obstacle, index) => ({
+      id: `detail-${index}`,
+      x: obstacle.x - origin[0],
+      z: obstacle.z - origin[1],
+      radius: obstacle.radius,
+    })),
   ];
   for (const point of points) {
     if (outward(point.x, point.z) + point.radius > islandRadius + 1e-6) {

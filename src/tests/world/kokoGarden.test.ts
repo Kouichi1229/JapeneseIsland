@@ -14,6 +14,7 @@ import {
   kokoGardenWallObstacles,
 } from '../../features/world/engine/kokoGarden';
 import { kokoGardenParts } from '../../features/world/engine/kokoGardenParts';
+import { kokoTeaHouseGrid } from '../../features/world/engine/kokoTeaHouseGrid';
 import { poseMatrix } from '../../features/world/engine/districtParts';
 import { islandObstacles, resolveIslandPosition } from '../../components/world/islandLayout';
 import { assertRoofBarsInsideGables } from './gableRoofGate';
@@ -139,8 +140,11 @@ describe('好古園（池泉迴遊庭園）重製', () => {
     const district = read('src/components/world/districts/foundationDistricts.tsx');
     assert.match(district, /case 'verb-spot-2':[\s\S]{0,220}kokoGardenParts\(\{ night \}\)/);
     assert.doesNotMatch(district, /case 'verb-spot-2':[\s\S]{0,600}pondParts\(\{ radius: 1\.2/, '舊的藍色圓餅水塘必須拆除');
-    const garden = read('src/features/world/engine/kokoGardenParts.ts');
-    for (const keyword of ['closedGableRoofParts', 'stoneLanternParts', 'pineTreeParts', 'sakuraTreeParts', 'steppingStones', 'koi']) {
+    const garden = read('src/features/world/engine/kokoGardenParts.ts')
+      + read('src/features/world/engine/kokoTeaHouseParts.ts')
+      + read('src/features/world/engine/kokoGardenDetailParts.ts');
+    for (const keyword of ['closedGableRoofParts', 'stoneLanternParts', 'pineTreeParts', 'sakuraTreeParts', 'steppingStones', 'koi',
+      'shishiOdoshiParts', 'waterBasinParts', 'hexLanternParts', 'azaleaBushParts', 'stoneArchBridgeParts']) {
       assert.ok(garden.includes(keyword), `庭園片段缺少 ${keyword}`);
     }
   });
@@ -196,17 +200,16 @@ describe('好古園（池泉迴遊庭園）重製', () => {
       label: '好古園茶室',
       minChecked: 2,
     });
-    // 地覆與長押的長度必須鎖在角柱柱心之間，屋前屋後都不會凸出木條。
-    const postSpan = KOKO_TEA_HOUSE.width + KOKO_TEA_HOUSE.engawa * 1.4;
-    const beams = parts.filter((group) => group.material.color === KOKO_TEA_HOUSE.beamColor
-      && group.geometry.startsWith('box|'));
-    assert.ok(beams.length > 0, '找不到茶室的橫向木樑');
-    for (const group of beams) {
-      const [, width, height, depth] = group.geometry.split('|').map(Number);
-      if (height > 0.06 || depth > 0.06) continue;
+    // 屋身桁條的長度必須鎖在柱心之間，屋前屋後都不會凸出木條。
+    const frame = kokoTeaHouseGrid();
+    const purlinGroups = parts.filter((group) => group.material.color === KOKO_TEA_HOUSE.beamColor
+      && (group.geometry === 'box|1|0.06|0.06' || group.geometry === 'box|0.06|0.06|1'));
+    const purlinCount = purlinGroups.reduce((sum, group) => sum + group.poses.length, 0);
+    assert.equal(purlinCount, frame.purlins.length, '屋身桁條數量必須與柱網一致');
+    for (const purlin of frame.purlins) {
       assert.ok(
-        width <= postSpan + 1e-9,
-        `木樑長度 ${width.toFixed(2)}m 超出角柱柱心間距 ${postSpan.toFixed(2)}m`,
+        purlin.length <= KOKO_TEA_HOUSE.roofWidth - 0.02,
+        `桁條長度 ${purlin.length.toFixed(2)}m 超出屋簷外徑`,
       );
     }
   });
