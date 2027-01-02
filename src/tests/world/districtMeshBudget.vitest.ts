@@ -42,7 +42,15 @@ describe('首頁世界群島・街區 draw call 預算', () => {
     const { renderTenseDistrict } = await import('@/components/world/districts/tenseDistricts');
     const { renderExpressionDistrict } = await import('@/components/world/districts/expressionDistricts');
     const { renderMasteryDistrict } = await import('@/components/world/districts/masteryDistricts');
-    const renderers = [renderFoundationDistrict, renderModifierDistrict, renderTenseDistrict, renderExpressionDistrict, renderMasteryDistrict];
+    const { renderTateyamaDistrict } = await import('@/components/world/districts/tateyamaDistricts');
+    const renderers = [
+      renderTateyamaDistrict,
+      renderFoundationDistrict,
+      renderModifierDistrict,
+      renderTenseDistrict,
+      renderExpressionDistrict,
+      renderMasteryDistrict,
+    ];
 
     const spotIds = new Set<string>();
     for (const island of islands) for (const spot of island.spots) spotIds.add(spot.id);

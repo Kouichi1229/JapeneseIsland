@@ -2,7 +2,7 @@
 
 import type { ReactElement } from 'react';
 import { C } from './palette';
-import { ChimeCorridor, DamWall, FujiTVBuilding, LibertyStatue, RainbowBridge, SnowWalls, SuspensionBridge } from './props';
+import { ChimeCorridor, FujiTVBuilding, LibertyStatue, RainbowBridge, SuspensionBridge } from './props';
 import { DistrictSpot } from './DistrictSpot';
 import { GasshoHouse } from './structures';
 import { mergeParts } from '../../../features/world/engine/districtParts';
@@ -111,39 +111,6 @@ export function renderTenseDistrict(id: string, night = false): ReactElement | n
       )}>
         <RainbowBridge span={4.2} />
       </DistrictSpot>;
-    case 'extent-spot-1':
-      return <DistrictSpot parts={mergeParts(
-        groundAt(2.6, '#e8eef1'),
-        one('box|1.5|0.2|0.03', '#3f6fa8', [0, 0.55, -2.2], { roughness: 0.85 }),
-        one('box|1.5|0.9|0.2', C.snow, [0, 1.2, -2.2], { roughness: 0.98, flatShading: true }),
-        lanternAt([1.9, 0, 1.6], 0.8, night),
-      )}>
-        <SnowWalls />
-      </DistrictSpot>;
-    case 'extent-spot-2':
-      return <DistrictSpot parts={mergeParts(
-        groundAt(2.7, '#d3d5d2'),
-        one('box|1.6|0.06|0.5', '#8d8b82', [0, 1.2, 1.9], { roughness: 0.9 }),
-        pineAt([-1.95, 0, 0.9], 0.9),
-        pineAt([1.95, 0, 0.9], 0.9),
-      )}>
-        <DamWall />
-      </DistrictSpot>;
-    case 'extent-spot-3':
-      return <DistrictSpot parts={mergeParts(
-        groundAt(2.5, '#e2e9ec'),
-        pondAt([0, 0, 0], 1.25, '#4cc9d8'),
-        ...RIM_ROCK_GROUPS.map(([size, parity]) => many(
-          `dodecahedron|${0.13 + size * 0.03}|0`,
-          parity > 0 ? '#7d786f' : '#9a958b',
-          RIM_ROCK_ANGLES.filter((angle, i) => i % 3 === size && i % 2 === (parity > 0 ? 1 : 0))
-            .map((angle) => [Math.cos(angle) * 1.35, 0.08, Math.sin(angle) * 1.35] as const),
-          { roughness: 0.98, flatShading: true },
-        )),
-        one('cone|0.7|1.6|6', '#e8f3f7', [-1.6, 0.6, -1.5], { roughness: 0.96, flatShading: true }),
-        one('cone|0.6|1.3|6', '#dce9ee', [1.6, 0.5, -1.4], { roughness: 0.96, flatShading: true }),
-        lanternAt([1.8, 0, 1.6], 0.8, night),
-      )} />;
     default:
       return null;
   }

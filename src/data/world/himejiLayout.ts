@@ -112,7 +112,7 @@ export const KOKO_GARDEN_POND = {
   lumps: [
     { x: -0.15, z: 0.55, radius: 0.8 },
     { x: 0.6, z: 0.2, radius: 0.58 },
-    { x: 0.1, z: -0.3, radius: 0.5 },
+    { x: 0.15, z: -0.15, radius: 0.48 },
     { x: -0.7, z: 0.05, radius: 0.4 },
   ] as ReadonlyArray<{ x: number; z: number; radius: number }>,
   waterY: 0.075,
@@ -131,25 +131,72 @@ export const KOKO_GARDEN_POND = {
     { x: 1.02, z: 0.42, yaw: -0.4 },
     { x: 0.68, z: 0.06, yaw: 0.35 },
     { x: 0.34, z: -0.32, yaw: -0.2 },
-    { x: -0.02, z: -0.72, yaw: 0.5 },
+    { x: 0.14, z: -0.42, yaw: 0.5 },
   ] as ReadonlyArray<{ x: number; z: number; yaw: number }>,
-  /** 石造太鼓橋：跨過西側水窪的平穩石橋（沒有細木柱與木欄杆）。 */
-  drumBridge: { x: -0.98, z: 0.25, halfLength: 0.72, halfWidth: 0.3, riseY: 0.24, yaw: 0 } as const,
+  /**
+   * 跨越曲水窄段的弧形切石橋：九段切石沿正弦弧線排成拱形，
+   * 兩端各壓一座貼地石橋墩（沒有細木柱、沒有木欄杆）。
+   */
+  stoneArchBridge: {
+    x: 0.15,
+    z: 0.32,
+    halfLength: 0.72,
+    halfWidth: 0.18,
+    riseY: 0.22,
+    yaw: 0,
+    /** 橋面切石段數：段數越多，弧線越平順。 */
+    segments: 9,
+    /** 橋面切石厚度。 */
+    deckThickness: 0.09,
+    deckColor: '#C9C1B2',
+    deckColorAlt: '#BDB4A4',
+    kerbColor: '#9E978A',
+    pierColor: '#A9A292',
+  } as const,
 } as const;
 
-/** 和風茶室數寄屋（御屋敷の庭意象）：全部貼地，屋頂前後兩端都是實心山牆。 */
+/**
+ * 和風茶室數寄屋（御屋敷の庭意象）：全部貼地，屋頂前後兩端都是實心山牆。
+ *
+ * 尺寸一律由「由下往上」五層公式推導（見 `specs/3D_MODELING_GUIDELINES.md`）：
+ * 地基 → 白漆喰牆體 → 緣側立柱與桁條 → 封閉山牆屋頂。
+ * 立柱、礎石與桁條的實際座標由 `features/world/engine/kokoTeaHouseGrid` 計算，
+ * 3D 幾何與守門測試共用同一份結果，元件內不得硬寫柱子位置。
+ */
 export const KOKO_TEA_HOUSE = {
-  x: -0.95,
-  z: -1.55,
-  yaw: 0.35,
-  width: 1.5,
-  depth: 1.2,
-  /** 緣側（engawa）外推的木板寬度。 */
-  engawa: 0.22,
+  x: -0.85,
+  z: -1.85,
+  yaw: 0.06,
+  width: 1.4,
+  depth: 1.1,
+  /** 緣側（正面外推的木板）寬度。 */
+  engawa: 0.5,
+  /** 柱心到白牆面的走道淨距（施工單要求 ≥ 0.4，柱面再退半根柱寬）。 */
+  walkway: 0.46,
   deckHeight: 0.1,
-  postHeight: 0.62,
-  wallHeight: 0.52,
+  wallHeight: 0.68,
+  /** 白漆喰牆體厚度。 */
+  wallThickness: 0.1,
   roofHeight: 0.46,
+  /** 屋瓦斜板的水平飛簷。 */
+  eave: 0.14,
+  eaveZ: 0.12,
+  /** 屋頂（含飛簷）的外徑與中心偏移：正面飛簷壓在緣側立柱上方。 */
+  roofWidth: 2.3,
+  roofDepth: 1.96,
+  roofOffsetZ: 0.275,
+  /** 緣側木地板的外徑與中心偏移：後緣貼齊白牆背面，正面外推 0.5。 */
+  deckWidth: 1.7,
+  deckDepth: 1.65,
+  deckOffsetZ: 0.275,
+  /** 緣側立柱：正面等距排列，兩側各一根收在屋簷下。 */
+  postSize: 0.07,
+  frontPostCount: 4,
+  /** 兩側立柱的 z 位置（屋身中段，撐住側面飛簷桁條）。 */
+  sidePostZ: 0.25,
+  /** 礎石（圓盤）：每根柱子腳下各一顆，貼在緣側木板上。 */
+  footingRadius: 0.09,
+  footingHeight: 0.05,
   /** 黑瓦屋頂與白色灰泥牆。 */
   roofColor: '#2B3036',
   roofRidgeColor: '#1B1E22',
@@ -163,37 +210,105 @@ export const KOKO_TEA_HOUSE = {
   woodDarkColor: '#5A3E28',
   tatamiColor: '#D8C89A',
   latticeColor: '#3B2820',
+  /** 障子拉門：米白色和紙與深木色格柵。 */
+  shojiPaperColor: '#FAF5EB',
+  shojiLatticeColor: '#5A3E28',
+  shojiPanelCount: 3,
+  /** 緣側坐榻：深木色坐板與紅殼色座布團。 */
+  benchColor: '#4A3222',
+  benchCushionColor: '#7A3226',
+  benchSeatHeight: 0.2,
+  benchDepth: 0.24,
   latticeCount: 4,
 } as const;
 
-/** 庭園圍牆（築地塀）：後方與左側各一道，牆頂壓黑瓦。 */
+/**
+ * 庭園圍牆（築地塀）：後方、左右各一道，牆頂壓黑瓦。
+ *
+ * 三段牆一律退到茶室屋簷之外（屋簷外徑 x −2.10、z −2.18），
+ * 茶室的木梁、桁條與緣側木板因此不可能穿出白牆。
+ */
 export const KOKO_GARDEN_WALL = {
   height: 0.56,
   thickness: 0.12,
   capColor: '#3F4A44',
   wallColor: '#E4DCCB',
   sections: [
-    { x: 0, z: -1.85, length: 2.8, yaw: 0 },
-    { x: -1.7, z: -0.7, length: 1.9, yaw: Math.PI / 2 },
-    { x: 1.7, z: -1.0, length: 1.5, yaw: Math.PI / 2 },
+    { x: 0, z: -2.85, length: 3.4, yaw: 0 },
+    { x: -2.35, z: -1.35, length: 2.8, yaw: Math.PI / 2 },
+    { x: 2.25, z: -1.45, length: 2.5, yaw: Math.PI / 2 },
   ] as ReadonlyArray<{ x: number; z: number; length: number; yaw: number }>,
+} as const;
+
+/**
+ * 江戶池泉回遊庭園的點景：竹製添水（鹿威し）、石水鉢、六角笠石燈籠與
+ * 修剪圓潤的低矮杜鵑花叢。全部貼地，並與茶室、圍牆、池水保持排他淨距。
+ */
+export const KOKO_GARDEN_DETAILS = {
+  /** 竹製添水：兩根竹支柱、一根蹺蹺板竹筒與一顆敲石。 */
+  shishiOdoshi: {
+    x: -1.75,
+    z: 0.9,
+    yaw: 0.5,
+    supportHeight: 0.44,
+    supportRadius: 0.03,
+    supportSpan: 0.22,
+    tubeLength: 0.62,
+    tubeRadius: 0.05,
+    tubeTilt: 0.3,
+    strikeRadius: 0.13,
+    strikeHeight: 0.13,
+    spoutHeight: 0.52,
+    color: '#8FA85E',
+    colorDark: '#6E8547',
+  },
+  /** 石水鉢（蹲踞）：圓石盆、水面、竹柄水杓與三顆踏石。 */
+  waterBasin: {
+    x: -1.45,
+    z: 1.5,
+    radius: 0.2,
+    height: 0.26,
+    color: '#9E978A',
+    colorDark: '#8D887E',
+    waterColor: '#7FB6C4',
+    ladleColor: '#C7A86B',
+  },
+  /** 六角笠石燈籠：六角火袋與六角笠，夜裡透出暖光。 */
+  hexLantern: {
+    x: -0.75,
+    z: 1.55,
+    scale: 0.95,
+    color: '#8D887E',
+    colorDark: '#7A756C',
+    lightColor: '#FFE2A1',
+  },
+  /** 修剪圓潤的低矮杜鵑花叢：不用尖刺多面體，改用扁球堆疊。 */
+  azaleas: [
+    { x: 0.1, z: 1.6, scale: 1 },
+    { x: -0.2, z: 2.1, scale: 0.82 },
+    { x: 1.75, z: -0.35, scale: 0.9 },
+    { x: 0.2, z: 2.35, scale: 0.75 },
+  ] as ReadonlyArray<{ x: number; z: number; scale: number }>,
+  azaleaLeafColor: '#4F7F4A',
+  azaleaLeafDarkColor: '#3E6A3D',
+  azaleaFlowerColor: '#E7738F',
 } as const;
 
 /** 四季植栽與石燈籠：松樹、紅楓、青竹叢各自成叢。 */
 export const KOKO_GARDEN_FLORA = {
   pines: [
     { x: 1.78, z: 1.02, scale: 0.92 },
-    { x: -1.86, z: 1.52, scale: 0.8 },
+    { x: -1.75, z: 2.1, scale: 0.7 },
+    { x: 0.85, z: -1.9, scale: 0.7 },
   ] as ReadonlyArray<{ x: number; z: number; scale: number }>,
   maples: [
-    { x: 1.78, z: -0.55, scale: 0.85 },
-    { x: -1.5, z: 1.86, scale: 0.62 },
+    { x: 1.45, z: -1.35, scale: 0.8 },
+    { x: -1.15, z: 2.0, scale: 0.62 },
   ] as ReadonlyArray<{ x: number; z: number; scale: number }>,
   mapleColor: '#D9663A',
-  bamboo: { x: -1.92, z: 0.35, stalks: 6, height: 1.5, color: '#6F9A4E' },
+  bamboo: { x: -1.98, z: 0.2, stalks: 6, height: 1.5, color: '#6F9A4E' },
   lanterns: [
     { x: 0.95, z: 1.62, scale: 0.85 },
-    { x: -1.55, z: -0.72, scale: 0.72 },
   ] as ReadonlyArray<{ x: number; z: number; scale: number }>,
 } as const;
 

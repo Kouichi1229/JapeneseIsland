@@ -9,11 +9,14 @@ import { renderTenseDistrict } from './districts/tenseDistricts';
 import { renderExpressionDistrict } from './districts/expressionDistricts';
 import { renderMasteryDistrict } from './districts/masteryDistricts';
 import { renderOkinawaDistrict } from './scenes/okinawa/landmarks';
+import { renderTateyamaDistrict } from './districts/tateyamaDistricts';
 
 export { WindingStreet, IslandPathwork } from './districts/paths';
 
 const DISTRICT_RENDERERS: Array<(id: string, night: boolean) => ReactElement | null> = [
   renderOkinawaDistrict,
+  // 立山黑部三景點（雪之大谷／黑部水壩／室堂平）整組重製，排在共用街區之前。
+  (id) => renderTateyamaDistrict(id),
   renderFoundationDistrict,
   renderModifierDistrict,
   renderTenseDistrict,
