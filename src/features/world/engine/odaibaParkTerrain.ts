@@ -8,9 +8,12 @@
  */
 import {
   ODAIBA_PARK_BEACH,
+  ODAIBA_PARK_BEACH_BACK,
   ODAIBA_PARK_BRIDGE,
+  ODAIBA_PARK_CITY_APRON,
   ODAIBA_PARK_DECK,
   ODAIBA_PARK_FORT,
+  ODAIBA_PARK_LAND,
   ODAIBA_PARK_PIER,
   ODAIBA_PARK_PLAZA,
   ODAIBA_PARK_PROMENADE,
@@ -32,7 +35,7 @@ export const parkInRect = (rect: ParkRect, x: number, z: number) =>
 /**
  * 弧形沙灘的水際線：海灣中央往海面外凸成一道大弧，兩端回到直線岸壁。
  *
- * `sin²` 的平滑曲線讓沙灘在自由女神像正前方（西端）就展開一小段沙面，
+ * `sin` 開根號的平滑曲線讓沙灘在自由女神像正前方（西端）就展開一小段沙面，
  * 到海灣中央最寬（`bulge`），再收回到東北側防波堤；沙面內陸側固定貼齊
  * `ODAIBA_PARK_BEACH.inlandZ`，因此沙灘永遠夾在步道下緣與水際線之間。
  */
@@ -67,6 +70,50 @@ export function odaibaParkFortStairAxis(): readonly [number, number] {
   const dz = ODAIBA_PARK_BRIDGE.to[1] - fort.center[1];
   const length = Math.hypot(dx, dz);
   return [dx / length, dz / length] as const;
+}
+
+/**
+ * 沙盒的全部實心陸地（左右兩塊陸地鋪面＋沙灘後方的無縫草地多邊形＋城市柏油地基）。
+ *
+ * ゆりかもめ的橋墩、外環道路與商場後方的街區都必須落在這幾塊實心量體上；
+ * 舊版只取 `ODAIBA_PARK_LAND` 的**外接矩形**（z 到 22），
+ * 因此中央那一段（x −50～44、z 20～22）明明沒有陸地也照樣過關，
+ * 畫面上才會出現「電車蓋在水裡」的水藍色穿幫。
+ */
+export function odaibaParkLandPieces(): ParkRect[] {
+  const pieces: ParkRect[] = ODAIBA_PARK_LAND.map(([minX, maxX, minZ, maxZ]) => ({ minX, maxX, minZ, maxZ }));
+  pieces.push({
+    minX: ODAIBA_PARK_BEACH_BACK.minX,
+    maxX: ODAIBA_PARK_BEACH_BACK.maxX,
+    minZ: ODAIBA_PARK_BEACH_BACK.minZ,
+    maxZ: ODAIBA_PARK_BEACH_BACK.maxZ,
+  });
+  pieces.push({
+    minX: ODAIBA_PARK_CITY_APRON.minX,
+    maxX: ODAIBA_PARK_CITY_APRON.maxX,
+    minZ: ODAIBA_PARK_CITY_APRON.minZ,
+    maxZ: ODAIBA_PARK_CITY_APRON.maxZ,
+  });
+  return pieces;
+}
+
+/** 這個座標是不是真的踩在實心陸地上（不含沙灘、棧橋與半島）。 */
+export function odaibaParkOnLand(x: number, z: number): boolean {
+  return odaibaParkLandPieces().some((piece) => parkInRect(piece, x, z));
+}
+
+/**
+ * 弧形沙灘的幾何分段（cos 取樣：兩端加密、海灣中央放寬）。
+ *
+ * 水際線在沙灘兩端（x＝−50／44）斜率趨近無限，等距分段在兩端只能描成一條大折線，
+ * 沙面外緣因此凸出水面或凹進岸裡。cos 取樣讓兩端的沙段短到只剩幾公分，
+ * 水際線照樣貼著弧線，中央則保留夠長的沙段（曲率極小，看不出折線）。
+ */
+export function odaibaParkBeachSegments(): Array<{ x0: number; x1: number }> {
+  const beach = ODAIBA_PARK_BEACH;
+  const span = beach.maxX - beach.minX;
+  const at = (index: number) => beach.minX + (span * (1 - Math.cos((Math.PI * index) / beach.segments))) / 2;
+  return Array.from({ length: beach.segments }, (_, index) => ({ x0: at(index), x1: at(index + 1) }));
 }
 
 /**

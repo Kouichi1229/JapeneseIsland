@@ -15,24 +15,34 @@ import {
 } from '../../../data/world/odaibaParkLayout';
 import { geo, type PartGroup, type PartVec3 } from './districtParts';
 import { doublePostSign, gableRoof, many, one, signFaceOffsets } from './odaibaParkKit';
-import { getOdaibaParkTerrainHeight, odaibaParkShoreZ } from './odaibaParkTerrain';
+import { getOdaibaParkTerrainHeight, odaibaParkBeachSegments, odaibaParkShoreZ } from './odaibaParkTerrain';
+import { odaibaParkBeachFurnitureParts } from './odaibaParkBeachFurniture';
 
 const BEACH = ODAIBA_PARK_BEACH;
 const BEACH_Y = ODAIBA_PARK_SURFACE.beach;
 const GROUND_Y = ODAIBA_PARK_SURFACE.ground;
+/**
+ * 沙面幾何整體下沉 2cm。
+ *
+ * 沙灘後方的無縫草地多邊形頂面是 Y=0，沙面內陸緣若是同高就會與草地共面閃爍，
+ * 而且斜切沙段的內陸角會冒出沙色細邊。整片沙面下沉 2cm 之後，沙面永遠收在
+ * 草地量體底下，接縫只剩一道自然的 2cm 小落差；玩家踩在沙上雙腳微陷入沙。
+ */
+const SAND_SINK = 0.02;
 
 /**
  * 弧形沙灘：沿著外凸的弧形水際線切成 48 段，整片砂面由內陸 Y=0 平緩降到
  * 水際線 Y=-0.04。砂面直接咬進海濱大道的下緣（z＝−9.4），沒有水泥斷層、
  * 沒有懸空黃斜板，玩家從自由女神像正前方就能一路走下去踩沙。
+ *
+ * 沙段只繞 Y 軸偏航（跟著水際線轉），**不做俯仰**：斜切箱體的角落會翹到草地
+ * 高度之上、接縫冒出沙色細邊，而且 4cm 的總落差分成 48 段之後每一段只差不到
+ * 1mm，有沒有俯仰根本看不出來。整段沙面取段內平均高度再下沉 2cm，
+ * 因此沙面永遠收在草地量體底下，接縫只剩一道自然的 2cm 小落差。
  */
 function beachParts(): PartGroup[] {
-  const step = (BEACH.maxX - BEACH.minX) / BEACH.segments;
-  const rise = GROUND_Y - BEACH_Y;
   const parts: PartGroup[] = [];
-  for (let index = 0; index < BEACH.segments; index += 1) {
-    const x0 = BEACH.minX + index * step;
-    const x1 = x0 + step;
+  for (const { x0, x1 } of odaibaParkBeachSegments()) {
     const z0 = odaibaParkShoreZ(x0);
     const z1 = odaibaParkShoreZ(x1);
     const midX = (x0 + x1) / 2;
@@ -41,27 +51,28 @@ function beachParts(): PartGroup[] {
     if (depth <= 0.02) continue;
     const length = Math.hypot(x1 - x0, z1 - z0) + 0.06;
     const yaw = Math.atan2(-(z1 - z0), x1 - x0);
-    const slopeLength = Math.hypot(depth, rise);
-    const slopeTilt = -Math.atan2(rise, depth);
+    const topY = (BEACH_Y + GROUND_Y) / 2 - SAND_SINK;
     parts.push(
-      one(geo.box(length, 0.06, slopeLength), C.sand, [
+      one(geo.box(length, 0.05, depth), C.sand, [
         midX,
-        (BEACH_Y + GROUND_Y) / 2 - 0.03,
+        topY - 0.025,
         shore + depth / 2,
-      ], { roughness: 0.99, flatShading: true }, { rotation: [slopeTilt, yaw, 0] }, { receiveShadow: true }),
+      ], { roughness: 0.99, flatShading: true }, { rotation: [0, yaw, 0] }, { receiveShadow: true }),
       // 水際線的淺色濕沙帶：貼著沙面而不是浮在水上。
       one(geo.box(length, 0.012, 0.65), '#EFE0B8', [
         midX,
-        BEACH_Y + 0.012,
+        topY + 0.006,
         shore + 0.32,
-      ], { roughness: 0.97 }, { rotation: [0, yaw, 0] }),
-      one(geo.box(length, 0.008, 0.26), '#F2FBFF', [
-        midX,
-        BEACH_Y + 0.022,
-        shore + 0.16,
-      ], { roughness: 0.4, transparent: true, opacity: 0.5, depthWrite: false }, { rotation: [0, yaw, 0] }),
+      ], { roughness: 0.98, flatShading: true }, { rotation: [0, yaw, 0] }, { receiveShadow: true }),
     );
   }
+  // 淺灘浪花線：貼著弧形水際線的白浪，沙灘與海面自然銜接。
+  const foam: PartVec3[] = [];
+  for (const { x0, x1 } of odaibaParkBeachSegments()) {
+    const midX = (x0 + x1) / 2;
+    foam.push([midX, BEACH_Y + 0.012, odaibaParkShoreZ(midX) - 0.3] as PartVec3);
+  }
+  parts.push(many(geo.box(1.5, 0.02, 0.46), '#F2FBFF', foam, { roughness: 0.4, transparent: true, opacity: 0.72 }));
   return parts;
 }
 
@@ -166,22 +177,6 @@ function marineHouseParts(): PartGroup[] {
   ];
 }
 
-/** 金沙灘上的海灘傘與躺椅：把加寬的沙灘填滿度假感，全部貼在沙面上。 */
-function beachParasolParts(): PartGroup[] {
-  const spots: PartVec3[] = [
-    [14, -11.6],
-    [21, -12.6],
-    [31, -12.8],
-    [38, -11.9],
-  ].map(([x, z]) => [x, getOdaibaParkTerrainHeight(x, z), z] as PartVec3);
-  return [
-    many(geo.cylinder(0.05, 0.06, 2, 6), C.woodLight, spots.map(([x, y, z]) => [x, y + 1, z] as PartVec3), { roughness: 0.92 }, {}, { castShadow: true }),
-    many(geo.cone(1.15, 0.42, 8), C.sail[1], spots.map(([x, y, z]) => [x, y + 2.12, z] as PartVec3), { roughness: 0.85, flatShading: true }, {}, { castShadow: true }),
-    many(geo.box(0.7, 0.08, 1.35), C.sail[4], spots.map(([x, y, z]) => [x + 1.3, y + 0.28, z] as PartVec3), { roughness: 0.9 }, {}, { castShadow: true }),
-    many(geo.box(0.6, 0.06, 0.5), C.sail[4], spots.map(([x, y, z]) => [x + 1.3, y + 0.62, z - 0.62] as PartVec3), { roughness: 0.9 }, { rotation: [-0.5, 0, 0] }),
-  ];
-}
-
 /** 分區③的全部靜態造景片段。 */
 export function odaibaParkBeachParts(): PartGroup[] {
   const sign = doublePostSign({
@@ -204,7 +199,7 @@ export function odaibaParkBeachParts(): PartGroup[] {
     ...boardShedParts(),
     ...waterSportsParts(),
     ...marineHouseParts(),
-    ...beachParasolParts(),
+    ...odaibaParkBeachFurnitureParts(),
     ...sign.parts,
   ];
 }

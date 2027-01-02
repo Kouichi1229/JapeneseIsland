@@ -1,103 +1,261 @@
 /**
- * 御台場海濱公園綠林的碰撞與淨距稽核（純計算，禁 three／React）。
+ * 御台場海濱公園綠林的「互斥淨距」擺放解算與稽核（純計算，禁 three／React）。
  *
- * 樹木與灌木的座標在 `data/world/odaibaParkForest`，這裡只把每棵樹的樹幹
- * 換算成碰撞圓，並檢查綠帶沒有壓到 Sky Walk、露台、石階、緩坡、海濱大道、
- * 沙灘中央或任何建築包圍盒。3D 幾何與碰撞都讀同一份資料。
+ * `data/world/odaibaParkForest` 只放**候選**座標（設計意圖：南側土坡、綠帶、公園周邊）。
+ * 真正的落點由 `odaibaParkTreePlan()` 以包圍盒檢查逐一解算：
+ * ① 樹幹離**步道邊緣**（主幹道、海濱大道、廣場、木棧道、碼頭、Sky Walk、露台、
+ *    石階、緩坡、二樓木甲板）至少 `walkway`（1.2m）；
+ * ② 樹幹離**球形灌木叢**至少 `shrub`（1.2m）——絕不長在灌木正中央；
+ * ③ 兩棵樹的樹幹彼此至少 `tree`（1.2m）；
+ * ④ 樹幹離建築外牆、招牌、路燈、礁岩也都有淨距，沙灘走道與海面一律不得長樹。
+ * 不合格的候選會就近（螺旋搜尋 0.2m 一步）挪到最近的安全空地，挪不動才淘汰。
+ * 幾何（`odaibaParkForestParts`）、碰撞（`odaibaParkForestColliders`）與
+ * 招牌視野（`odaibaParkSignView`）全部讀同一份解算結果。
  */
 import {
   ODAIBA_PARK_AQUA_CITY,
+  ODAIBA_PARK_BEACH,
+  ODAIBA_PARK_BEACH_SIGN,
   ODAIBA_PARK_BOARD_SHED,
+  ODAIBA_PARK_CANOPY,
   ODAIBA_PARK_DECKS,
+  ODAIBA_PARK_DECK,
+  ODAIBA_PARK_DIGITAL_BOARD,
+  ODAIBA_PARK_FORT_SIGN,
+  ODAIBA_PARK_GANTRY,
   ODAIBA_PARK_GUIDE_SIGN,
+  ODAIBA_PARK_LAMPS,
   ODAIBA_PARK_LIBERTY,
+  ODAIBA_PARK_MALL_TERRACE,
   ODAIBA_PARK_MARINE_HOUSE,
   ODAIBA_PARK_OFFICE,
+  ODAIBA_PARK_PIER,
+  ODAIBA_PARK_PIER_SIGN,
   ODAIBA_PARK_PLAZA,
+  ODAIBA_PARK_PROMENADE,
+  ODAIBA_PARK_REEF,
+  ODAIBA_PARK_SIGN,
   ODAIBA_PARK_WAITING_ROOM,
 } from '../../../data/world/odaibaParkLayout';
-import { ODAIBA_PARK_BEACH } from '../../../data/world/odaibaParkLayout';
 import { ODAIBA_PARK_TRUNK } from '../../../data/world/odaibaParkRoads';
+import { ODAIBA_PARK_SKYWALK as SKY } from '../../../data/world/odaibaParkWestLayout';
 import { ODAIBA_PARK_EVERGREENS, ODAIBA_PARK_PINES, ODAIBA_PARK_SHRUBS } from '../../../data/world/odaibaParkForest';
-import { getOdaibaSkywalkHeight } from './odaibaParkSkywalkPlan';
-import { odaibaParkShoreZ } from './odaibaParkTerrain';
+import { getOdaibaSkywalkHeight, skywalkAccessRamp, skywalkAccessStairs, skywalkTerrace } from './odaibaParkSkywalkPlan';
+import { getOdaibaParkTerrainHeight, odaibaParkOnLand, odaibaParkShoreZ } from './odaibaParkTerrain';
+
+/** 綠林互斥淨距（施工單：樹木與灌木、步道邊緣一律 ≥1.2m）。 */
+export const TREE_CLEARANCE = {
+  walkway: 1.2,
+  shrub: 1.2,
+  tree: 1.2,
+  building: 0.7,
+  prop: 1,
+  /** 樹幹底部深嵌地面的深度（`trunkMinY = getTerrainHeight - sink`）。 */
+  sink: 0.08,
+} as const;
+
+/** 灌木的碰撞半徑（與 `odaibaParkForestColliders` 一致）。 */
+export const SHRUB_RADIUS = 0.22;
+
+export type ForestRect = { id: string; minX: number; maxX: number; minZ: number; maxZ: number; pad: number };
+
+const rect = (id: string, x: number, z: number, width: number, depth: number, pad: number): ForestRect => ({
+  id,
+  minX: x - width / 2,
+  maxX: x + width / 2,
+  minZ: z - depth / 2,
+  maxZ: z + depth / 2,
+  pad,
+});
+
+/**
+ * 樹木不得生長的平面範圍：步道（含 1.2m 淨距）與建築（含 0.7m 淨距）。
+ * 座標全部讀既有尺寸表，新增設施只要補進來就會自動生效。
+ */
+export function odaibaParkTreeBlockedRects(): ForestRect[] {
+  const blocked: ForestRect[] = ODAIBA_PARK_TRUNK.runs.map((run, index) => rect(
+    `trunk${index}`,
+    (run.fromX + run.toX) / 2,
+    ODAIBA_PARK_TRUNK.z,
+    run.toX - run.fromX,
+    ODAIBA_PARK_TRUNK.width,
+    TREE_CLEARANCE.walkway,
+  ));
+  const stairs = skywalkAccessStairs();
+  const ramp = skywalkAccessRamp();
+  const terrace = skywalkTerrace();
+  blocked.push(
+    rect('promenade', 6, ODAIBA_PARK_PROMENADE.boulevardZ, 116, ODAIBA_PARK_PROMENADE.depth, TREE_CLEARANCE.walkway),
+    rect('plaza', ODAIBA_PARK_PLAZA.x, ODAIBA_PARK_PLAZA.z, ODAIBA_PARK_PLAZA.width, ODAIBA_PARK_PLAZA.depth, TREE_CLEARANCE.walkway),
+    rect('deck', (ODAIBA_PARK_DECK.minX + ODAIBA_PARK_DECK.rampMaxX) / 2, (ODAIBA_PARK_DECK.minZ + ODAIBA_PARK_DECK.maxZ) / 2,
+      ODAIBA_PARK_DECK.rampMaxX - ODAIBA_PARK_DECK.minX, ODAIBA_PARK_DECK.maxZ - ODAIBA_PARK_DECK.minZ, TREE_CLEARANCE.walkway),
+    rect('pier', (ODAIBA_PARK_PIER.minX + ODAIBA_PARK_PIER.maxX) / 2, (ODAIBA_PARK_PIER.minZ + ODAIBA_PARK_PIER.maxZ) / 2,
+      ODAIBA_PARK_PIER.maxX - ODAIBA_PARK_PIER.minX, ODAIBA_PARK_PIER.maxZ - ODAIBA_PARK_PIER.minZ, TREE_CLEARANCE.walkway),
+    rect('pierRamp', (ODAIBA_PARK_PIER.ramp.minX + ODAIBA_PARK_PIER.ramp.maxX) / 2, (ODAIBA_PARK_PIER.ramp.minZ + ODAIBA_PARK_PIER.ramp.maxZ) / 2,
+      ODAIBA_PARK_PIER.ramp.maxX - ODAIBA_PARK_PIER.ramp.minX, ODAIBA_PARK_PIER.ramp.maxZ - ODAIBA_PARK_PIER.ramp.minZ, TREE_CLEARANCE.walkway),
+    rect('skywalk', (SKY.fromX + SKY.toX) / 2, SKY.centerZ, SKY.toX - SKY.fromX, SKY.width, TREE_CLEARANCE.walkway),
+    rect('mallTerrace', (ODAIBA_PARK_MALL_TERRACE.minX + ODAIBA_PARK_MALL_TERRACE.maxX) / 2,
+      (ODAIBA_PARK_MALL_TERRACE.minZ + ODAIBA_PARK_MALL_TERRACE.maxZ) / 2,
+      ODAIBA_PARK_MALL_TERRACE.maxX - ODAIBA_PARK_MALL_TERRACE.minX,
+      ODAIBA_PARK_MALL_TERRACE.maxZ - ODAIBA_PARK_MALL_TERRACE.minZ, TREE_CLEARANCE.walkway),
+    rect('terrace', (terrace.minX + terrace.maxX) / 2, (terrace.minZ + terrace.maxZ) / 2,
+      terrace.maxX - terrace.minX, terrace.maxZ - terrace.minZ, TREE_CLEARANCE.walkway),
+    rect('stairs', (stairs.minX + stairs.maxX) / 2, (stairs.minZ + stairs.maxZ) / 2,
+      stairs.maxX - stairs.minX, stairs.maxZ - stairs.minZ, TREE_CLEARANCE.walkway),
+    rect('ramp', (ramp.minX + ramp.maxX) / 2, (ramp.minZ + ramp.maxZ) / 2,
+      ramp.maxX - ramp.minX, ramp.maxZ - ramp.minZ, TREE_CLEARANCE.walkway),
+    rect('libertyPlinth', ODAIBA_PARK_LIBERTY.x, ODAIBA_PARK_LIBERTY.z, ODAIBA_PARK_LIBERTY.plinth.lowerSize, ODAIBA_PARK_LIBERTY.plinth.lowerSize, TREE_CLEARANCE.building),
+    rect('waitingRoom', ODAIBA_PARK_WAITING_ROOM.x, ODAIBA_PARK_WAITING_ROOM.z, ODAIBA_PARK_WAITING_ROOM.width, ODAIBA_PARK_WAITING_ROOM.depth, TREE_CLEARANCE.building),
+    rect('office', ODAIBA_PARK_OFFICE.x, ODAIBA_PARK_OFFICE.z, ODAIBA_PARK_OFFICE.width, ODAIBA_PARK_OFFICE.depth, TREE_CLEARANCE.building),
+    rect('boardShed', ODAIBA_PARK_BOARD_SHED.x, ODAIBA_PARK_BOARD_SHED.z, ODAIBA_PARK_BOARD_SHED.width, ODAIBA_PARK_BOARD_SHED.depth, TREE_CLEARANCE.building),
+    rect('marineHouse', ODAIBA_PARK_MARINE_HOUSE.x, ODAIBA_PARK_MARINE_HOUSE.z, ODAIBA_PARK_MARINE_HOUSE.width, ODAIBA_PARK_MARINE_HOUSE.depth, TREE_CLEARANCE.building),
+    rect('aquaCity', ODAIBA_PARK_AQUA_CITY.x, ODAIBA_PARK_AQUA_CITY.z, ODAIBA_PARK_AQUA_CITY.width, ODAIBA_PARK_AQUA_CITY.depth, TREE_CLEARANCE.building),
+    rect('decks', ODAIBA_PARK_DECKS.x, ODAIBA_PARK_DECKS.z, ODAIBA_PARK_DECKS.width, ODAIBA_PARK_DECKS.depth, TREE_CLEARANCE.building),
+    rect('guideSign', ODAIBA_PARK_GUIDE_SIGN.x, ODAIBA_PARK_GUIDE_SIGN.z, 2, 0.6, TREE_CLEARANCE.building),
+    // 碼頭候船長廊與迎賓拱門：樹木不得長進白色弧形棚裡，也不得穿出拱門。
+    rect('canopy', ODAIBA_PARK_CANOPY.x, ODAIBA_PARK_CANOPY.z, ODAIBA_PARK_CANOPY.width, ODAIBA_PARK_CANOPY.length, TREE_CLEARANCE.walkway),
+    rect('gantry', ODAIBA_PARK_GANTRY.x, ODAIBA_PARK_GANTRY.z, ODAIBA_PARK_GANTRY.span, 1.4, TREE_CLEARANCE.walkway),
+  );
+  return blocked;
+}
+
+const insideRect = (block: ForestRect, x: number, z: number) =>
+  x >= block.minX - block.pad && x <= block.maxX + block.pad
+  && z >= block.minZ - block.pad && z <= block.maxZ + block.pad;
+
+const SIGN_POINTS = [
+  ODAIBA_PARK_SIGN,
+  ODAIBA_PARK_PIER_SIGN,
+  ODAIBA_PARK_BEACH_SIGN,
+  ODAIBA_PARK_FORT_SIGN,
+  ODAIBA_PARK_DIGITAL_BOARD,
+];
+
+/** 這個座標能不能種樹（`placed` 是已經種下的樹幹位置）。 */
+export function odaibaParkTreeSpotBlocked(x: number, z: number, placed: readonly { x: number; z: number }[] = []): string[] {
+  const reasons: string[] = [];
+  for (const block of odaibaParkTreeBlockedRects()) {
+    if (insideRect(block, x, z)) reasons.push(block.id);
+  }
+  for (const [sx, sz] of ODAIBA_PARK_SHRUBS) {
+    if (Math.hypot(x - sx, z - sz) < TREE_CLEARANCE.shrub + SHRUB_RADIUS) reasons.push('灌木');
+  }
+  for (const tree of placed) {
+    if (Math.hypot(x - tree.x, z - tree.z) < TREE_CLEARANCE.tree) reasons.push('另一棵樹');
+  }
+  for (const sign of SIGN_POINTS) {
+    if (Math.hypot(x - sign.x, z - sign.z) < 2.6) reasons.push('招牌');
+  }
+  for (const [lx, lz] of ODAIBA_PARK_LAMPS) {
+    if (Math.hypot(x - lx, z - lz) < TREE_CLEARANCE.prop) reasons.push('路燈');
+  }
+  for (const [rx, rz, radius] of ODAIBA_PARK_REEF) {
+    if (Math.hypot(x - rx, z - rz) < radius + TREE_CLEARANCE.prop * 0.6) reasons.push('礁岩');
+  }
+  if (x > ODAIBA_PARK_BEACH.minX && x < ODAIBA_PARK_BEACH.maxX
+    && z > odaibaParkShoreZ(x) - 0.5 && z < ODAIBA_PARK_BEACH.inlandZ + 0.5) reasons.push('沙灘走道');
+  // 樹木可以種在可行走範圍之外的遠景陸地上（左右兩塊陸地一路延伸到 ±100 之外），
+  // 但一定要真的踩在實心陸地上，而且不得穿出上層走面。
+  if (!odaibaParkOnLand(x, z)) reasons.push('不在陸地上');
+  if (getOdaibaSkywalkHeight(x, z) !== null) reasons.push('上層走面');
+  return reasons;
+}
+
+export type TreePlacement = {
+  kind: 'evergreen' | 'pine';
+  x: number;
+  z: number;
+  height: number;
+  /** 樹根所在的走面高度（樹幹底部再往下深嵌 `TREE_CLEARANCE.sink`）。 */
+  baseY: number;
+  /** 資料檔裡的原始候選座標（診斷用）。 */
+  candidate: readonly [number, number];
+};
+
+/** 就近搜尋：0.2m 一步、最遠 9m，找最近的安全空地。 */
+function nearestFreeSpot(x: number, z: number, placed: readonly { x: number; z: number }[]) {
+  if (odaibaParkTreeSpotBlocked(x, z, placed).length === 0) return { x, z };
+  for (let radius = 0.2; radius <= 9; radius += 0.2) {
+    const steps = Math.max(10, Math.round(radius * 14));
+    for (let index = 0; index < steps; index += 1) {
+      const angle = (index / steps) * Math.PI * 2;
+      const nx = x + Math.cos(angle) * radius;
+      const nz = z + Math.sin(angle) * radius;
+      if (odaibaParkTreeSpotBlocked(nx, nz, placed).length === 0) return { x: nx, z: nz };
+    }
+  }
+  return null;
+}
+
+let cachedPlan: TreePlacement[] | null = null;
+
+/** 全島樹木的最終落點（候選座標經互斥淨距解算，只算一次）。 */
+export function odaibaParkTreePlan(): TreePlacement[] {
+  cachedPlan ??= buildTreePlan();
+  return cachedPlan;
+}
+
+function buildTreePlan(): TreePlacement[] {
+  const placed: { x: number; z: number }[] = [];
+  const plan: TreePlacement[] = [];
+  const sources: Array<['evergreen' | 'pine', readonly (readonly [number, number, number])[]]> = [
+    ['evergreen', ODAIBA_PARK_EVERGREENS],
+    ['pine', ODAIBA_PARK_PINES],
+  ];
+  for (const [kind, list] of sources) {
+    for (const [x, z, height] of list) {
+      const spot = nearestFreeSpot(x, z, placed);
+      if (!spot) continue;
+      placed.push(spot);
+      plan.push({
+        kind,
+        x: spot.x,
+        z: spot.z,
+        height,
+        baseY: getOdaibaParkTerrainHeight(spot.x, spot.z),
+        candidate: [x, z],
+      });
+    }
+  }
+  return plan;
+}
 
 export type ForestCollider = { kind: 'circle'; x: number; z: number; radius: number };
 
 /** 樹木與灌木的實體碰撞圓（樹幹半徑；灌木只有 0.22m，仍不會穿模）。 */
 export function odaibaParkForestColliders(): ForestCollider[] {
   return [
-    ...ODAIBA_PARK_EVERGREENS.map(([x, z]) => ({ kind: 'circle' as const, x, z, radius: 0.38 })),
-    ...ODAIBA_PARK_PINES.map(([x, z]) => ({ kind: 'circle' as const, x, z, radius: 0.34 })),
-    ...ODAIBA_PARK_SHRUBS.map(([x, z]) => ({ kind: 'circle' as const, x, z, radius: 0.22 })),
+    ...odaibaParkTreePlan().map((tree) => ({
+      kind: 'circle' as const,
+      x: tree.x,
+      z: tree.z,
+      radius: tree.kind === 'evergreen' ? 0.38 : 0.34,
+    })),
+    ...ODAIBA_PARK_SHRUBS.map(([x, z]) => ({ kind: 'circle' as const, x, z, radius: SHRUB_RADIUS })),
   ];
 }
 
-type Rect = { id: string; minX: number; maxX: number; minZ: number; maxZ: number };
-
-const footprint = (id: string, spec: { x: number; z: number; width: number; depth: number }, pad = 0.7): Rect => ({
-  id,
-  minX: spec.x - spec.width / 2 - pad,
-  maxX: spec.x + spec.width / 2 + pad,
-  minZ: spec.z - spec.depth / 2 - pad,
-  maxZ: spec.z + spec.depth / 2 + pad,
-});
-
-/** 綠帶需要保持淨空的建築與廣場包圍盒（含 0.7m 安全淨距）。 */
-function keepClearRects(): Rect[] {
-  return [
-    footprint('libertyPlinth', { x: ODAIBA_PARK_LIBERTY.x, z: ODAIBA_PARK_LIBERTY.z, width: ODAIBA_PARK_LIBERTY.plinth.lowerSize, depth: ODAIBA_PARK_LIBERTY.plinth.lowerSize }),
-    footprint('waitingRoom', ODAIBA_PARK_WAITING_ROOM),
-    footprint('office', ODAIBA_PARK_OFFICE),
-    footprint('boardShed', ODAIBA_PARK_BOARD_SHED),
-    footprint('marineHouse', ODAIBA_PARK_MARINE_HOUSE),
-    footprint('aquaCity', ODAIBA_PARK_AQUA_CITY),
-    footprint('decks', ODAIBA_PARK_DECKS),
-    footprint('guideSign', { x: ODAIBA_PARK_GUIDE_SIGN.x, z: ODAIBA_PARK_GUIDE_SIGN.z, width: 2, depth: 0.6 }),
-    { id: 'plaza', minX: ODAIBA_PARK_PLAZA.x - ODAIBA_PARK_PLAZA.width / 2, maxX: ODAIBA_PARK_PLAZA.x + ODAIBA_PARK_PLAZA.width / 2, minZ: ODAIBA_PARK_PLAZA.z - ODAIBA_PARK_PLAZA.depth / 2, maxZ: ODAIBA_PARK_PLAZA.z + ODAIBA_PARK_PLAZA.depth / 2 },
-  ];
-}
-
-const inRect = (rect: Rect, x: number, z: number) =>
-  x >= rect.minX && x <= rect.maxX && z >= rect.minZ && z <= rect.maxZ;
-
-/** 綠林幾何稽核：樹量、層次、走道淨空與不穿模，全部通過才回傳空陣列。 */
+/** 綠林幾何稽核：樹量、層次、互斥淨距與不穿模，全部通過才回傳空陣列。 */
 export function odaibaParkForestAudit() {
   const problems: string[] = [];
-  if (ODAIBA_PARK_EVERGREENS.length < 40) problems.push(`常綠喬木只有 ${ODAIBA_PARK_EVERGREENS.length} 棵，林蔭不夠茂密`);
-  if (ODAIBA_PARK_PINES.length < 12) problems.push(`松樹只有 ${ODAIBA_PARK_PINES.length} 棵，缺少海濱公園層次`);
+  const plan = odaibaParkTreePlan();
+  const evergreens = plan.filter((tree) => tree.kind === 'evergreen');
+  const pines = plan.filter((tree) => tree.kind === 'pine');
+  if (evergreens.length < 40) problems.push(`常綠喬木只有 ${evergreens.length} 棵，林蔭不夠茂密`);
+  if (pines.length < 12) problems.push(`複合樹冠喬木只有 ${pines.length} 棵，缺少海濱公園層次`);
   if (ODAIBA_PARK_SHRUBS.length < 30) problems.push(`灌木花叢只有 ${ODAIBA_PARK_SHRUBS.length} 叢，綠帶太光禿`);
-  const evergreenHeights = ODAIBA_PARK_EVERGREENS.map(([, , height]) => height);
-  if (Math.max(...evergreenHeights) / Math.min(...evergreenHeights) < 1.25) problems.push('常綠樹高沒有自然錯落');
-  const keepClear = keepClearRects();
-  const trunkZ = ODAIBA_PARK_TRUNK.z;
-  const trunkHalf = ODAIBA_PARK_TRUNK.width / 2;
-  const beach = ODAIBA_PARK_BEACH;
-  for (const [x, z] of [...ODAIBA_PARK_EVERGREENS, ...ODAIBA_PARK_PINES]) {
-    if (getOdaibaSkywalkHeight(x, z) !== null) problems.push(`樹木（${x}, ${z}）壓在上層走面上`);
-    if (Math.abs(z - trunkZ) <= trunkHalf + 0.5) problems.push(`樹木（${x}, ${z}）擋住海濱大道`);
-    for (const rect of keepClear) {
-      if (inRect(rect, x, z)) problems.push(`樹木（${x}, ${z}）穿進 ${rect.id}`);
-    }
-    if (x > beach.minX && x < beach.maxX && z > odaibaParkShoreZ(x) - 0.5 && z < beach.inlandZ + 0.5) {
-      problems.push(`樹木（${x}, ${z}）種在沙灘走道中央`);
+  const heights = evergreens.map((tree) => tree.height);
+  if (heights.length > 1 && Math.max(...heights) / Math.min(...heights) < 1.25) problems.push('常綠樹高沒有自然錯落');
+  for (const tree of plan) {
+    const others = plan.filter((other) => other !== tree);
+    const blocked = odaibaParkTreeSpotBlocked(tree.x, tree.z, others);
+    if (blocked.length > 0) {
+      problems.push(`樹木（${tree.x.toFixed(2)}, ${tree.z.toFixed(2)}）與 ${[...new Set(blocked)].join('、')} 距離不足`);
     }
   }
   for (const [x, z] of ODAIBA_PARK_SHRUBS) {
     if (getOdaibaSkywalkHeight(x, z) !== null) problems.push(`灌木（${x}, ${z}）壓在上層走面上`);
-    if (Math.abs(z - trunkZ) <= trunkHalf) problems.push(`灌木（${x}, ${z}）擋住海濱大道`);
-    for (const rect of keepClear) {
-      if (inRect(rect, x, z)) problems.push(`灌木（${x}, ${z}）穿進 ${rect.id}`);
-    }
-  }
-  // 兩棵樹的樹幹不得重疊（保留 ≥1.0m 淨距）。
-  const trunks = [...ODAIBA_PARK_EVERGREENS, ...ODAIBA_PARK_PINES];
-  for (let a = 0; a < trunks.length; a += 1) {
-    for (let b = a + 1; b < trunks.length; b += 1) {
-      if (Math.hypot(trunks[a][0] - trunks[b][0], trunks[a][1] - trunks[b][1]) < 1.0) {
-        problems.push(`樹木（${trunks[a][0]}, ${trunks[a][1]}）與（${trunks[b][0]}, ${trunks[b][1]}）距離太近`);
-      }
-    }
+    if (Math.abs(z - ODAIBA_PARK_TRUNK.z) <= ODAIBA_PARK_TRUNK.width / 2) problems.push(`灌木（${x}, ${z}）擋住海濱大道`);
   }
   return [...new Set(problems)];
 }

@@ -47,6 +47,7 @@ import {
   OdaibaParkBoardShedSign,
   OdaibaParkDigitalBoard,
   OdaibaParkFortSign,
+  OdaibaParkGantrySign,
   OdaibaParkGuideSign,
   OdaibaParkMallSign,
   OdaibaParkMarineHouseSign,
@@ -348,6 +349,7 @@ export default function OdaibaParkScene({
     </group>
     <OdaibaParkWestSign />
     <OdaibaParkPierSign />
+    <OdaibaParkGantrySign />
     <OdaibaParkGuideSign />
     <OdaibaParkBeachSign />
     <OdaibaParkWaitingRoomSign />

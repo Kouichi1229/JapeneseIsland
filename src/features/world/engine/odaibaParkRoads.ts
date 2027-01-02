@@ -9,7 +9,6 @@
  */
 import {
   ODAIBA_PARK_FORT,
-  ODAIBA_PARK_LAND,
   ODAIBA_PARK_PIER,
   ODAIBA_PARK_SHORE_Z,
   ODAIBA_PARK_SURFACE,
@@ -24,7 +23,7 @@ import {
   ODAIBA_PARK_SKYLINE as SKYLINE,
   ODAIBA_PARK_TRUNK as TRUNK,
 } from '../../../data/world/odaibaParkRoads';
-import { odaibaParkFortStairAxis, odaibaParkShoreZ } from './odaibaParkTerrain';
+import { odaibaParkFortStairAxis, odaibaParkOnLand, odaibaParkShoreZ } from './odaibaParkTerrain';
 
 export type RoadRect = { minX: number; maxX: number; minZ: number; maxZ: number };
 
@@ -302,18 +301,10 @@ export function odaibaParkRoadAudit() {
     }
   }
   // ④ 百合海鷗號：橋墩落在陸地（不在海裡、不在商場裡）、且在外面不可行走的範圍。
-  // 陸地外框（西側海濱、沙灘後方草地與東側海堤都在這個框內）。
-  const onLand = (x: number, z: number) => {
-    const frame = ODAIBA_PARK_LAND.reduce((span, [minX, maxX, minZ, maxZ]) => ({
-      minX: Math.min(span.minX, minX),
-      maxX: Math.max(span.maxX, maxX),
-      minZ: Math.min(span.minZ, minZ),
-      maxZ: Math.max(span.maxZ, maxZ),
-    }), { minX: 0, maxX: 0, minZ: 0, maxZ: 0 });
-    return x >= frame.minX && x <= frame.maxX && z >= frame.minZ && z <= frame.maxZ;
-  };
+  // 陸地判定一律走 `odaibaParkOnLand`（左右陸地＋沙灘後方無縫草地＋城市柏油地基），
+  // 不得只取 `ODAIBA_PARK_LAND` 的外接矩形，否則中央那一段明明沒有陸地也會過關。
   for (const pier of monorailPiers()) {
-    if (!onLand(pier.x, pier.z)) problems.push(`百合海鷗號橋墩（${pier.x.toFixed(1)}）沒有落在陸地上`);
+    if (!odaibaParkOnLand(pier.x, pier.z)) problems.push(`百合海鷗號橋墩（${pier.x.toFixed(1)}）沒有落在實心陸地上`);
     if (pier.z <= 20) problems.push('百合海鷗號橋墩落在可行走範圍內，會擋住玩家');
     for (const yard of yards) {
       if (inRect(yard, pier.x, pier.z)) problems.push(`百合海鷗號橋墩插進 ${yard.id} 的地基廣場`);
