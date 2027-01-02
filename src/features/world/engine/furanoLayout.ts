@@ -43,6 +43,13 @@ export type Circle = { x: number; z: number; radius: number };
 
 /** 島台草地高度（＝`components/world/islandLayout` 的 `ISLAND_SURFACE_Y`）。 */
 export const FURANO_LAWN_Y = 0.56;
+
+/**
+ * 木棧橋橋面（木板頂面）的世界高度。
+ * 走面高度、橋板幾何與到島高度查詢全部讀這一個常數，
+ * 玩家踩上橋時雙腳剛好站在木板上，不會半身陷進橋面。
+ */
+export const FURANO_BOARDWALK_TOP_Y = FURANO_LAWN_Y + FURANO_BOARDWALK.deckRise;
 /** 場景單位／公尺換算：1 單位 ≈ 1.82m（與小木屋、角色身高同一尺度）。 */
 export const FURANO_UNITS_PER_METRE = 0.55;
 
@@ -151,17 +158,26 @@ export function onBoardwalk(x: number, z: number): boolean {
     && z <= zEnd + ramp;
 }
 
+/** 地表高度（不含架高木棧橋）：草地 ＋ 彩虹花丘緩坡。 */
+export function furanoGroundHeight(x: number, z: number): number {
+  return FURANO_LAWN_Y + furanoHillHeight(x, z);
+}
+
 /** 走面高度：草地 → 彩虹花丘緩坡 → 架高木棧道（含兩端斜坡，玩家與路人 NPC 共用）。 */
 export function furanoTerrainHeight(x: number, z: number): number {
-  const ground = FURANO_LAWN_Y + furanoHillHeight(x, z);
+  const ground = furanoGroundHeight(x, z);
   if (!onBoardwalk(x, z)) return ground;
   return Math.max(ground, FURANO_LAWN_Y + boardwalkRiseAt(z));
 }
 
-/** 打卡點所在走面高度（街區群組的 groundY）。 */
+/**
+ * 打卡點街區群組的 groundY。
+ * 一律取「地表高度」而不是走面高度：架高木棧橋是街區自己畫的量體，
+ * 若把它算進群組高度就會重複抬高一次（木屋浮空、玩家反而陷進橋板）。
+ */
 export function furanoSpotGroundY(spotId: string): number {
   const offset = FURANO_SPOT_OFFSETS[spotId];
-  return offset ? furanoTerrainHeight(offset[0], offset[1]) : FURANO_LAWN_Y;
+  return offset ? furanoGroundHeight(offset[0], offset[1]) : FURANO_LAWN_Y;
 }
 
 /* ----------------------------------------------------------------- 碰撞 */

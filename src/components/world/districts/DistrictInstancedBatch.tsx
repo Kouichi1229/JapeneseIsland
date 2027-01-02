@@ -50,6 +50,8 @@ function buildGeometry(key: string): THREE.BufferGeometry {
       return new THREE.PlaneGeometry(args[0], args[1]);
     case 'torus':
       return new THREE.TorusGeometry(args[0], args[1], args[2], args[3]);
+    case 'torusArc':
+      return new THREE.TorusGeometry(args[0], args[1], args[2], args[3], args[4]);
     default:
       return new THREE.BoxGeometry(1, 1, 1);
   }

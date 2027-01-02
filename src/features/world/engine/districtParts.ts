@@ -62,6 +62,9 @@ export const geo = {
   plane: (width: number, height: number) => geometryKey('plane', [width, height]),
   torus: (radius: number, tube: number, radialSegments: number, tubularSegments: number) =>
     geometryKey('torus', [radius, tube, radialSegments, tubularSegments]),
+  /** 圓弧（半圓彩虹等）：`arc` 是掃掠弧度，`Math.PI` 為上半圓拱。 */
+  torusArc: (radius: number, tube: number, radialSegments: number, tubularSegments: number, arc: number) =>
+    geometryKey('torusArc', [radius, tube, radialSegments, tubularSegments, arc]),
 };
 
 export const mat = (color: string, options: Omit<PartMaterial, 'color'> = {}): PartMaterial => ({ color, ...options });

@@ -67,38 +67,51 @@ function corridorRoad(): PartGroup[] {
   ];
 }
 
-/** 雪壁上的 15m／18m 高度刻度牌（紅牌 + 深木色小柱）。 */
+/**
+ * 雪壁內側面上的 15m／18m 高度刻度牌。
+ * 牌面平貼在面向步道的雪壁面上（厚度一半埋在雪裡），
+ * 背面不再有任何外凸的牌子或木柱，玩家走過峽谷兩側都看得到紅牌。
+ */
 function heightMarkers(): PartGroup[] {
   return [
     part(UNIT_BOX, mat(SNOW.markerColor, { roughness: 0.9 }), SNOW.markers.map((marker) => ({
-      position: [marker.side * (SNOW.wallInnerX - 0.01), marker.y, -1.55] as PartVec3,
-      scale: [0.03, marker.height, 0.26] as PartVec3,
+      position: [marker.side * SNOW.wallInnerX, marker.y, SNOW.markerZ] as PartVec3,
+      scale: [SNOW.markerThickness, marker.height, SNOW.markerDepth] as PartVec3,
     }))),
-    part(UNIT_CYLINDER, mat(SNOW.markerPostColor, { roughness: 0.92 }), SNOW.markers.map((marker) => ({
-      position: [marker.side * (SNOW.wallInnerX + 0.06), marker.y - 0.03, -1.55] as PartVec3,
-      rotation: [0, 0, Math.PI / 2] as PartVec3,
-      scale: [0.014, 0.24, 0.014] as PartVec3,
+    // 牌面白框：讓紅牌在雪壁上不會糊成一團。
+    part(UNIT_BOX, mat('#FBFDFF', { roughness: 0.93 }), SNOW.markers.map((marker) => ({
+      position: [marker.side * (SNOW.wallInnerX - 0.002), marker.y, SNOW.markerZ] as PartVec3,
+      scale: [SNOW.markerThickness * 0.6, marker.height * 1.22, SNOW.markerDepth * 1.16] as PartVec3,
     }))),
   ];
 }
 
-/** 紅白雙色的立山黑部高原觀光巴士。 */
+/** 紅白雙色的立山黑部高原觀光巴士（四顆加寬外推的輪胎與白色輪框）。 */
 function sightseeingBus(): PartGroup[] {
   const bus = TATEYAMA_BUS;
   const wheelY = bus.wheelRadius;
   const bodyBottom = wheelY;
   const lowerHeight = bus.bodyHeight * 0.58;
   const upperHeight = bus.bodyHeight * 0.42;
+  /** 輪心到車身中線的距離：輪胎因此凸出車身外側，正面與側面都看得見。 */
+  const wheelAxis = bus.width / 2 + bus.wheelOutset;
   const base = { position: [bus.x, 0, bus.z] as PartVec3, rotation: [0, bus.yaw, 0] as PartVec3 };
   const at = (y: number): PartPose => ({ ...base, position: [bus.x, y, bus.z] as PartVec3 });
-  const wheels = [-1, 1].flatMap((sideX) => [-1, 1].map((sideZ) => ({
-    position: [
-      bus.x + Math.cos(bus.yaw) * sideX * (bus.width / 2) - Math.sin(bus.yaw) * sideZ * (bus.length * 0.3),
-      wheelY,
-      bus.z + Math.sin(bus.yaw) * sideX * (bus.width / 2) + Math.cos(bus.yaw) * sideZ * (bus.length * 0.3),
-    ] as PartVec3,
+  const place = (sideX: number, sideZ: number, radius: number): PartVec3 => [
+    bus.x + Math.cos(bus.yaw) * sideX * radius - Math.sin(bus.yaw) * sideZ * (bus.length * 0.3),
+    wheelY,
+    bus.z + Math.sin(bus.yaw) * sideX * radius + Math.cos(bus.yaw) * sideZ * (bus.length * 0.3),
+  ] as PartVec3;
+  const wheels: PartPose[] = [-1, 1].flatMap((sideX) => [-1, 1].map((sideZ) => ({
+    position: place(sideX, sideZ, wheelAxis),
     rotation: [0, bus.yaw, Math.PI / 2] as PartVec3,
     scale: [bus.wheelRadius, bus.wheelWidth, bus.wheelRadius] as PartVec3,
+  })));
+  // 白色輪框中心點：貼在輪胎外側面，輪子一眼就看得到。
+  const hubs: PartPose[] = [-1, 1].flatMap((sideX) => [-1, 1].map((sideZ) => ({
+    position: place(sideX, sideZ, wheelAxis + bus.wheelWidth / 2 + bus.hubThickness / 2),
+    rotation: [0, bus.yaw, Math.PI / 2] as PartVec3,
+    scale: [bus.hubRadius, bus.hubThickness, bus.hubRadius] as PartVec3,
   })));
   return [
     part(UNIT_BOX, mat(bus.bodyRed, { roughness: 0.82, metalness: 0.1 }), {
@@ -123,6 +136,7 @@ function sightseeingBus(): PartGroup[] {
       scale: [bus.width * 0.94, 0.04, bus.length * 0.96] as PartVec3,
     }),
     part(UNIT_CYLINDER, mat(bus.wheelColor, { roughness: 0.9 }), wheels),
+    part(UNIT_CYLINDER, mat(bus.hubColor, { roughness: 0.55, metalness: 0.15 }), hubs),
     // 車頭大燈。
     part(UNIT_SPHERE, mat('#FFF3C4', { roughness: 0.4, emissive: '#FFD98A', emissiveIntensity: 0.5 }), [-1, 1].map((side) => ({
       position: [

@@ -16,6 +16,7 @@ import {
   FURANO_SHOP_POSITION,
   FURANO_SPOT_OFFSETS,
   furanoIslandObstacles,
+  furanoSpotGroundY,
   furanoTerrainHeight,
 } from '../../features/world/engine/furanoLayout';
 import { engyojiObstacles } from '../../features/world/engine/engyojiTemple';
@@ -1330,6 +1331,9 @@ export function islandGroundHeight(island: Island, x: number, z: number): number
  */
 export function islandLandmarkBaseY(island: Island, spot: IslandSpot): number {
   if (isOkinawaIslandId(island.id) && spot.id === 'okinawa-spot-8') return ISLAND_SURFACE_Y;
+  // 富良野島的街區自己畫架高木棧橋：群組高度只能取地表高度，
+  // 否則整組木棧橋會被抬高一層（木屋浮空、玩家踩上橋反而陷進木板）。
+  if (island.id === 'adjective-island') return furanoSpotGroundY(spot.id);
   return islandGroundHeight(island, spot.offset[0], spot.offset[1]);
 }
 

@@ -118,9 +118,17 @@ export const EASTER_EGG_CHARACTERS: EasterEggCharacter[] = [
   },
 ];
 
-/** 每次登島隨機抽 1～2 位：洗牌後取前 1～2 名，確保同一次登島不會重複 */
-export function pickIslandEasterEggs(islandId: string, random: () => number = Math.random): EasterEggCharacter[] {
-  const pool = [...EASTER_EGG_CHARACTERS];
+/**
+ * 每次登島隨機抽 1～2 位：洗牌後取前 1～2 名，確保同一次登島不會重複。
+ * `pool` 可換成限定陣容（活動或測試用）；實際抽籤時機由
+ * `features/world/engine/easterEggVisit` 的單次進島狀態機統一控制。
+ */
+export function pickIslandEasterEggs(
+  islandId: string,
+  random: () => number = Math.random,
+  characters: readonly EasterEggCharacter[] = EASTER_EGG_CHARACTERS,
+): EasterEggCharacter[] {
+  const pool = [...characters];
   // 以島嶼 ID 參與初始位移，讓同一座島的首次抽選也帶有辨識感
   const offset = islandId.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0) % pool.length;
   pool.push(...pool.splice(0, offset));

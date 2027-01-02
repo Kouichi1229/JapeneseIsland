@@ -14,6 +14,8 @@ import {
 } from '@/components/world/islandLayout';
 import { poseMatrix } from '@/features/world/engine/districtParts';
 import {
+  FURANO_BOARDWALK,
+  FURANO_BOARDWALK_TOP_Y,
   FURANO_CONIFERS,
   FURANO_FARM,
   FURANO_HILL_MOUNDS,
@@ -27,6 +29,7 @@ import {
   FURANO_WINDMILL,
   cabinMetrics,
   furanoFarmFencePosts,
+  furanoGroundHeight,
   furanoIslandObstacles,
   furanoSpotGroundY,
   furanoTerrainHeight,
@@ -206,7 +209,9 @@ describe('富良野島・走面、碰撞與可達性', () => {
     assert.equal(spots.length, 3);
     for (const spot of spots) {
       const [ox, oz] = spot.offset;
-      assert.equal(furanoSpotGroundY(spot.id), islandGroundHeight(island, ox, oz));
+      // 街區群組貼在地表上（架高木棧橋是街區自己畫的量體，不重複抬高群組）。
+      assert.equal(furanoSpotGroundY(spot.id), furanoGroundHeight(ox, oz), `${spot.id} 的群組高度沒有貼在地表`);
+      assert.equal(islandGroundHeight(island, ox, oz), furanoTerrainHeight(ox, oz));
       let reachable = false;
       for (let radius = 0; radius <= 2.6 && !reachable; radius += 0.2) {
         for (let angle = 0; angle < Math.PI * 2 && !reachable; angle += 0.2) {
@@ -262,6 +267,75 @@ describe('富良野島・走面、碰撞與可達性', () => {
     const silo = translations.filter((point) => Math.abs(point.x - (FURANO_FARM.silo.x - offset[0])) < 1e-6
       && Math.abs(point.z - (FURANO_FARM.silo.z - offset[1])) < 1e-6);
     assert.ok(silo.length > 0, '穀倉沒有換算到打卡點本地座標');
+  });
+
+  it('森林精靈露台的木棧橋寫進地表高度查詢：玩家雙腳貼齊木板頂面不陷地', () => {
+    const { x, zStart, zEnd, ramp, deckRise, deckThickness } = FURANO_BOARDWALK;
+    const group = furanoSpotGroundY('adj-spot-2');
+    // 走面高度（`islandGroundHeight`）＝ 群組高度 ＋ 木板頂面高度。
+    for (let z = zStart; z <= zEnd + 1e-9; z += 0.1) {
+      const walkY = islandGroundHeight(island, x, z);
+      assert.ok(Math.abs(walkY - (group + deckRise)) < 1e-9, `橋面走面高度不符 z=${z.toFixed(2)}`);
+      assert.ok(Math.abs(walkY - FURANO_BOARDWALK_TOP_Y) < 1e-9, '橋面高度沒有對齊木板頂面');
+    }
+    // 橋板幾何（打卡點本地座標 → 世界座標）的頂面與走面高度逐塊吻合。
+    const [offsetX, offsetZ] = FURANO_SPOT_OFFSETS['adj-spot-2'];
+    const planks = allPoses(furanoSpotParts('adj-spot-2', false))
+      .map((pose) => translationOf(poseMatrix(pose)))
+      .filter((point) => Math.abs(point.x + offsetX - x) < 1e-9
+        && Math.abs(point.y - (deckRise - deckThickness / 2)) < 1e-9);
+    assert.ok(planks.length >= 18, `橋板數量不足（${planks.length}）`);
+    for (const plank of planks) {
+      const worldTop = group + plank.y + deckThickness / 2;
+      const walkY = islandGroundHeight(island, x, plank.z + offsetZ);
+      assert.ok(Math.abs(worldTop - walkY) < 1e-9, `橋板頂面與走面高度不一致（${worldTop.toFixed(3)} vs ${walkY.toFixed(3)}）`);
+    }
+    // 兩端斜坡：斜板頂面中心剛好落在走面的斜坡中點。
+    const slopeAngle = Math.atan2(deckRise, ramp);
+    const ramps = allPoses(furanoSpotParts('adj-spot-2', false))
+      .filter((pose) => {
+        const tilt = Math.abs((pose.matrix ?? poseMatrix(pose))[6]);
+        return tilt > 0.1 && tilt < 0.9;
+      })
+      .filter((pose) => Math.abs(translationOf(poseMatrix(pose)).x + offsetX - x) < 1e-9);
+    assert.ok(ramps.length >= 2, '兩端斜坡斜板不見了');
+    for (const pose of ramps) {
+      const point = translationOf(poseMatrix(pose));
+      const topCenter = point.y + (deckThickness / 2) * Math.cos(slopeAngle);
+      const walkY = islandGroundHeight(island, x, point.z + offsetZ);
+      assert.ok(Math.abs(group + topCenter - walkY) < 0.02, `斜坡板面與走面高度不符（${(group + topCenter).toFixed(3)} vs ${walkY.toFixed(3)}）`);
+    }
+  });
+
+  it('風車是標準十字四葉扇葉：四片帶木格柵的長條帆面繞正面軸線旋轉', () => {
+    const windmill = FURANO_WINDMILL;
+    const blades = furanoWindmillBladeParts();
+    const sails = blades.find((group) => group.material.color === windmill.bladeColor);
+    assert.ok(sails && sails.poses.length === 4, '帆面不是四葉');
+    // 四片帆面以輪轂為中心呈 90 度對稱分布。
+    const centers = sails!.poses.map((pose) => translationOf(poseMatrix(pose)));
+    for (const center of centers) {
+      const angle = Math.atan2(center.y, center.x);
+      assert.ok(Math.abs(Math.hypot(center.x, center.y) - Math.hypot(centers[0].x, centers[0].y)) < 1e-9, '四片帆面長短不一');
+      assert.ok(center.z === 0);
+      void angle;
+    }
+    const angles = centers.map((center) => ((Math.atan2(center.y, center.x) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2))
+      .sort((a, b) => a - b);
+    for (let index = 1; index < angles.length; index += 1) {
+      assert.ok(Math.abs(angles[index] - angles[index - 1] - Math.PI / 2) < 1e-9, '四片帆面不是 90 度對稱');
+    }
+    // 每片帆面都有自己的木格柵（橫向格柵條）。
+    const lattice = blades.find((group) => group.material.color === windmill.bladeTrim);
+    assert.ok(lattice, '缺少木格柵');
+    assert.ok(lattice!.poses.length >= 4 * windmill.bladeRungs, '每片帆面的木格柵不足');
+    // 扇葉長度比帆面寬度長得多（長條扇葉，不是中央方板）。
+    const scale = sails!.poses[0].scale as readonly number[];
+    assert.ok(scale[1] / scale[0] >= 3, '扇葉不是長條形');
+    // 中央圓軸對齊塔頂正面，扇葉繞塔身正面軸線平穩旋轉。
+    assert.ok(windmill.hubZ > windmill.topRadius, '扇葉輪轂沒有對齊塔身正面');
+    const rotor = read('src/components/world/scenes/landmarks/furano.tsx');
+    assert.match(rotor, /rotation\.z = clock\.elapsedTime \* FURANO_WINDMILL\.spinSpeed/, '扇葉沒有繞正面軸線旋轉');
   });
 
   it('針葉樹高換算回公尺後仍在合理景觀尺度（約 5～5.8m）', () => {

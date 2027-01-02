@@ -66,12 +66,15 @@ export function tateyamaTrailheadParts({ night = false }: { night?: boolean } = 
       place(0, wallTop - 0.05, halfD + 0.01, { scale: [HUT.width * 0.94, 0.05, 0.05] as PartVec3 }),
       place(0, baseTop + 0.05, halfD + 0.01, { scale: [HUT.width * 0.94, 0.05, 0.05] as PartVec3 }),
     ]),
-    // 正面木門與兩扇暖黃格窗。
-    part(UNIT_BOX, mat(SITE.woodColor, { roughness: 0.92 }), place(0, baseTop + 0.24, halfD + 0.01, {
-      scale: [0.34, 0.48, 0.03] as PartVec3,
-    })),
-    part(UNIT_BOX, windowGlow, [-1, 1].map((side) => place(side * 0.48, baseTop + 0.3, halfD + 0.015, {
-      scale: [0.28, 0.22, 0.025] as PartVec3,
+    // 正面木門與兩扇暖黃格窗：高度一律由牆身推導，牆身拉高後門窗比例跟著還原。
+    part(UNIT_BOX, mat(SITE.woodColor, { roughness: 0.92 }), place(
+      0,
+      baseTop + HUT.wallHeight * 0.31,
+      halfD + 0.01,
+      { scale: [HUT.width * 0.24, HUT.wallHeight * 0.62, 0.03] as PartVec3 },
+    )),
+    part(UNIT_BOX, windowGlow, [-1, 1].map((side) => place(side * HUT.width * 0.32, baseTop + HUT.wallHeight * 0.62, halfD + 0.015, {
+      scale: [HUT.width * 0.19, HUT.wallHeight * 0.28, 0.025] as PartVec3,
     }))),
     // 第 3 層：封閉山牆屋頂 + 屋瓦殘雪。
     transformParts(closedGableRoofParts({
