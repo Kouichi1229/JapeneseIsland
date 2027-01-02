@@ -24,6 +24,7 @@ import {
   ODAIBA_PARK_MARINE_HOUSE,
   ODAIBA_PARK_OFFICE,
   ODAIBA_PARK_PIER,
+  ODAIBA_PARK_PIER_CANOPY,
   ODAIBA_PARK_PIER_SIGN,
   ODAIBA_PARK_REEF,
   ODAIBA_PARK_RELICS,
@@ -45,6 +46,9 @@ import { odaibaParkForestColliders } from './odaibaParkForest';
 import { odaibaParkWaterfrontRailRuns } from './odaibaParkLamps';
 import { fortParapetColliders } from './odaibaParkRoads';
 import { odaibaParkOfficeRailRuns } from './odaibaParkOfficeStair';
+import { skywalkRailingRuns } from './odaibaParkSkywalkPlan';
+import { odaibaParkPierRailRuns } from './odaibaParkGangway';
+import { odaibaParkPierCanopyPosts } from './odaibaParkPierCanopyParts';
 
 /**
  * 一步允許的最大高低差。
@@ -191,10 +195,18 @@ function buildOdaibaParkObstacles(): ParkObstacle[] {
   }
   // 親水木棧道只封西端；靠海側由深棕金屬欄杆負責，陸側整段敞開銜接海濱大道。
   obstacles.push(...railCircles([deck.minX, deck.minZ], [deck.minX, deck.maxZ]));
-  // 碼頭棧橋與陸橋兩側護欄
-  obstacles.push(...railCircles([pier.minX, pier.minZ], [pier.minX, pier.maxZ]));
-  obstacles.push(...railCircles([pier.maxX, pier.minZ], [pier.maxX, pier.maxZ]));
-  obstacles.push(...railCircles([pier.minX, pier.minZ], [pier.maxX, pier.minZ]));
+  // 碼頭棧橋的三面護欄（東側靠船面留出登船口缺口）與雨棚立柱
+  for (const rail of odaibaParkPierRailRuns()) {
+    obstacles.push(...railCircles([rail.from[0], rail.from[1]], [rail.to[0], rail.to[1]]));
+  }
+  for (const post of odaibaParkPierCanopyPosts()) {
+    obstacles.push({ kind: 'circle', x: post.x, z: post.z, radius: ODAIBA_PARK_PIER_CANOPY.postSize });
+  }
+  // Sky Walk 全線（露台、主橋段、西端石階／緩坡與東段下橋石階）兩側護欄：
+  // 每一段扶手都鋪上連續碰撞圓，玩家不可能穿過任何一段金屬欄杆。
+  for (const run of skywalkRailingRuns()) {
+    obstacles.push(...railCircles([run.from[0], run.from[1]], [run.to[0], run.to[1]], 0.12));
+  }
   const bridgeDx = bridge.to[0] - bridge.from[0];
   const bridgeDz = bridge.to[1] - bridge.from[1];
   const bridgeLen = Math.hypot(bridgeDx, bridgeDz);

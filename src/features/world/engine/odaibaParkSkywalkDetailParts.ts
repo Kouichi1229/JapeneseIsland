@@ -10,7 +10,7 @@
  * 走面高度讀 `odaibaParkSkywalkPlan`，元件內不得硬寫座標。
  */
 import { ODAIBA_PARK_SKYWALK as SKY } from '../../../data/world/odaibaParkWestLayout';
-import { geo, type PartGroup, type PartVec3 } from './districtParts';
+import { geo, mat, part, type PartGroup, type PartVec3 } from './districtParts';
 import { many } from './odaibaParkKit';
 import { SKYWALK_HALF_WIDTH, skywalkPiers } from './odaibaParkSkywalkPlan';
 
@@ -49,31 +49,83 @@ function curbParts(): PartGroup[] {
   ];
 }
 
-/** ③ 橋墩柱頭與基座：每一根圓柱橋墩都有方形收頭，不再是一根直筒。 */
+/** 橋面底板的實際下緣：所有柱頭都不得高過這一層（`pierTopY <= deckBottomY`）。 */
+export const ODAIBA_SKYWALK_DECK_BOTTOM_Y = SKY.deckY - SKY.deckThickness;
+
+export type SkywalkPierCap = {
+  x: number;
+  z: number;
+  width: number;
+  height: number;
+  /** 柱頭頂面高度：嚴格鎖在橋面底板下緣以下。 */
+  topY: number;
+  centerY: number;
+  layer: 'capital' | 'necking' | 'base' | 'baseCap';
+};
+
+/**
+ * 橋墩柱頭與基座的完整高度表（幾何與守門測試共用）。
+ *
+ * 舊版柱頭用的是「1×1×1 的單位方塊」而且沒有給 scale，方塊中心又只比橋板下緣
+ * 低 0.08m，於是每一根橋墩的柱頭都從橋面正中央凸出一塊 0.22m 高的灰白方塊，
+ * 把整條高架長廊戳成一排障礙物。現在柱頭寬度、高度都由 `SKY.detail` 決定，
+ * 頂面一律鎖在 `deckBottomY` 以下（等於或更低）。
+ */
+export function odaibaParkSkywalkPierCaps(): SkywalkPierCap[] {
+  const caps: SkywalkPierCap[] = [];
+  const deckBottom = ODAIBA_SKYWALK_DECK_BOTTOM_Y;
+  const neckHeight = DETAIL.capitalHeight * 0.66;
+  for (const pier of skywalkPiers()) {
+    const capTop = Math.min(pier.topY, deckBottom);
+    caps.push({
+      x: pier.x,
+      z: pier.z,
+      width: DETAIL.capitalWidth,
+      height: DETAIL.capitalHeight,
+      topY: capTop,
+      centerY: capTop - DETAIL.capitalHeight / 2,
+      layer: 'capital',
+    });
+    caps.push({
+      x: pier.x,
+      z: pier.z,
+      width: DETAIL.capitalWidth * 0.84,
+      height: neckHeight,
+      topY: capTop - DETAIL.capitalHeight,
+      centerY: capTop - DETAIL.capitalHeight - neckHeight / 2,
+      layer: 'necking',
+    });
+    caps.push({
+      x: pier.x,
+      z: pier.z,
+      width: DETAIL.baseWidth,
+      height: DETAIL.baseHeight,
+      topY: pier.baseY + DETAIL.baseHeight,
+      centerY: pier.baseY + DETAIL.baseHeight / 2,
+      layer: 'base',
+    });
+    caps.push({
+      x: pier.x,
+      z: pier.z,
+      width: DETAIL.baseWidth - 0.12,
+      height: 0.08,
+      topY: pier.baseY + DETAIL.baseHeight + 0.08,
+      centerY: pier.baseY + DETAIL.baseHeight + 0.04,
+      layer: 'baseCap',
+    });
+  }
+  return caps;
+}
+
+/** ③ 橋墩柱頭與基座：方形收頭全部鎖在橋板下緣以下，橋面 100% 平整。 */
 function pierCapParts(): PartGroup[] {
-  const piers = skywalkPiers();
+  const caps = odaibaParkSkywalkPierCaps();
   return [
-    many(UNIT_BOX, SKY.colors.capital, piers.map((pier) => [
-      pier.x,
-      pier.topY - DETAIL.capitalHeight / 2 + 0.02,
-      pier.z,
-    ] as PartVec3), { roughness: 0.92, flatShading: true }, {}, { castShadow: true }),
-    many(UNIT_BOX, SKY.colors.capital, piers.map((pier) => [
-      pier.x,
-      pier.topY - DETAIL.capitalHeight - 0.04,
-      pier.z,
-    ] as PartVec3), { roughness: 0.92, flatShading: true }),
-    many(geo.box(DETAIL.baseWidth, DETAIL.baseHeight, DETAIL.baseWidth), SKY.colors.base, piers.map((pier) => [
-      pier.x,
-      pier.baseY + DETAIL.baseHeight / 2,
-      pier.z,
-    ] as PartVec3), { roughness: 0.96, flatShading: true }, {}, { castShadow: true, receiveShadow: true }),
-    // 柱腳的方形壓頂石：基座與柱身之間多一道收邊。
-    many(geo.box(DETAIL.baseWidth - 0.12, 0.08, DETAIL.baseWidth - 0.12), SKY.colors.curb, piers.map((pier) => [
-      pier.x,
-      pier.baseY + DETAIL.baseHeight + 0.04,
-      pier.z,
-    ] as PartVec3), { roughness: 0.94 }),
+    // 逐層給 scale：`many` 只能共用同一組縮放，因此同一層的柱頭尺寸一致才合批。
+    part(geo.box(DETAIL.capitalWidth, DETAIL.capitalHeight, DETAIL.capitalWidth), mat(SKY.colors.capital, { roughness: 0.92, flatShading: true }), caps.filter((cap) => cap.layer === 'capital').map((cap) => ({ position: [cap.x, cap.centerY, cap.z] as PartVec3 })), { castShadow: true }),
+    part(geo.box(DETAIL.capitalWidth * 0.84, DETAIL.capitalHeight * 0.66, DETAIL.capitalWidth * 0.84), mat(SKY.colors.capital, { roughness: 0.92, flatShading: true }), caps.filter((cap) => cap.layer === 'necking').map((cap) => ({ position: [cap.x, cap.centerY, cap.z] as PartVec3 }))),
+    part(geo.box(DETAIL.baseWidth, DETAIL.baseHeight, DETAIL.baseWidth), mat(SKY.colors.base, { roughness: 0.96, flatShading: true }), caps.filter((cap) => cap.layer === 'base').map((cap) => ({ position: [cap.x, cap.centerY, cap.z] as PartVec3 })), { castShadow: true, receiveShadow: true }),
+    part(geo.box(DETAIL.baseWidth - 0.12, 0.08, DETAIL.baseWidth - 0.12), mat(SKY.colors.curb, { roughness: 0.94 }), caps.filter((cap) => cap.layer === 'baseCap').map((cap) => ({ position: [cap.x, cap.centerY, cap.z] as PartVec3 }))),
   ];
 }
 

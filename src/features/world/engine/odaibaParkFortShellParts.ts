@@ -15,10 +15,13 @@ import {
   ODAIBA_PARK_SURFACE,
 } from '../../../data/world/odaibaParkLayout';
 import { ODAIBA_PARK_FORT_GATE as GATE, ODAIBA_PARK_FORT_WALL as WALL } from '../../../data/world/odaibaParkFortLayout';
-import { geo, type PartGroup, type PartVec3 } from './districtParts';
+import { ODAIBA_PARK_BRIDGE_PARAPET as BRIDGE_PARAPET } from '../../../data/world/odaibaParkRoads';
+import { geo, mat, part, type PartGroup, type PartVec3 } from './districtParts';
 import { many, one } from './odaibaParkKit';
 import { odaibaParkFortGate, odaibaParkFortPathRings, odaibaParkFortWallCourses } from './odaibaParkFortPlan';
 import { railBarPose } from './odaibaParkRailing';
+
+const UNIT_BOX = geo.box(1, 1, 1);
 import { odaibaParkFortStairAxis } from './odaibaParkTerrain';
 
 const TERRACE_Y = ODAIBA_PARK_SURFACE.terrace;
@@ -27,7 +30,13 @@ const GROUND_Y = ODAIBA_PARK_SURFACE.ground;
 /** 石垣平台的走面半徑（壓頂石與草坡之間的環形步道）。 */
 const FORT_WALK_RADIUS = ODAIBA_PARK_FORT.terraceRadius + 0.04;
 
-/** 跨海陸橋：12 段水平橋面（每段自己貼齊走面高度）＋ 兩側短護欄＋陸側橋台。 */
+/**
+ * 跨海陸橋：12 段水平橋面（每段自己貼齊走面高度）＋ 兩側低矮連續石砌護欄＋陸側橋台。
+ *
+ * 舊版兩側是一根根細木立柱加細木橫桿（遠遠看就是兩排斜插的細木棍），
+ * 現在改成沿著橋面坡度連續延伸的石砌矮護欄（`railBarPose` 的長軸沿線段、
+ * 俯仰角＝atan2(Δy, 水平長度)），頂面是一條順坡的斜線，沒有斷點也沒有細木棍。
+ */
 function bridgeParts(): PartGroup[] {
   const bridge = ODAIBA_PARK_BRIDGE;
   const dx = bridge.to[0] - bridge.from[0];
@@ -36,25 +45,46 @@ function bridgeParts(): PartGroup[] {
   const yaw = Math.atan2(dx, dz);
   const segments = 12;
   const deck: PartVec3[] = [];
-  const posts: PartVec3[] = [];
-  const bars: PartVec3[] = [];
   for (let index = 0; index < segments; index += 1) {
     const t = (index + 0.5) / segments;
     const x = bridge.from[0] + dx * t;
     const z = bridge.from[1] + dz * t;
     const y = GROUND_Y + (TERRACE_Y - GROUND_Y) * t;
     deck.push([x, y - 0.06, z] as PartVec3);
-    for (const side of [-1, 1]) {
-      const ox = Math.cos(yaw) * (side * bridge.width) / 2;
-      const oz = -Math.sin(yaw) * (side * bridge.width) / 2;
-      posts.push([x + ox, y + 0.26, z + oz] as PartVec3);
-      bars.push([x + ox, y + 0.5, z + oz] as PartVec3);
-    }
   }
+  // 兩側石砌矮護欄：每一段都順著橋面坡度傾斜，段與段首尾相接。
+  const parapets = [-1, 1].flatMap((side) => Array.from({ length: segments }, (_, index) => {
+    const t0 = index / segments;
+    const t1 = (index + 1) / segments;
+    const at = (t: number): { x: number; z: number; y: number } => ({
+      x: bridge.from[0] + dx * t + Math.cos(yaw) * (side * (bridge.width / 2 + BRIDGE_PARAPET.thickness / 2)),
+      z: bridge.from[1] + dz * t - Math.sin(yaw) * (side * (bridge.width / 2 + BRIDGE_PARAPET.thickness / 2)),
+      y: GROUND_Y + (TERRACE_Y - GROUND_Y) * t,
+    });
+    const a = at(t0);
+    const b = at(t1);
+    const bar = railBarPose({
+      from: [a.x, a.z],
+      to: [b.x, b.z],
+      fromY: a.y,
+      toY: b.y,
+      height: 0,
+    }, 0, BRIDGE_PARAPET.thickness, BRIDGE_PARAPET.height);
+    const barPosition = bar.position as PartVec3;
+    const barScale = (typeof bar.scale === 'number' ? [bar.scale, bar.scale, bar.scale] : bar.scale ?? [1, 1, 1]) as PartVec3;
+    return {
+      position: [barPosition[0], barPosition[1] + BRIDGE_PARAPET.height / 2, barPosition[2]] as PartVec3,
+      rotation: bar.rotation,
+      scale: [Math.hypot(barScale[0], b.y - a.y) + 0.02, BRIDGE_PARAPET.height, BRIDGE_PARAPET.thickness] as PartVec3,
+    };
+  }));
   return [
     many(geo.box(bridge.width, 0.12, length / segments + 0.03), C.plankA, deck, { roughness: 0.93, flatShading: true }, { rotation: [0, yaw, 0] }, { receiveShadow: true }),
-    many(geo.box(0.07, 0.52, 0.07), C.woodDark, posts, { roughness: 0.92 }),
-    many(geo.box(0.09, 0.07, length / segments + 0.05), C.woodLight, bars, { roughness: 0.9 }, { rotation: [0, yaw, 0] }, { castShadow: true }),
+    part(UNIT_BOX, mat(BRIDGE_PARAPET.colors.stone, { roughness: 0.97, flatShading: true }), parapets.map((pose) => ({
+      position: pose.position,
+      rotation: pose.rotation,
+      scale: [pose.scale[0], pose.scale[1], pose.scale[2]] as PartVec3,
+    })), { castShadow: true, receiveShadow: true }),
     // 橋墩：橋面下方兩側的木樁，高度跟著橋面爬升，橋不是浮在水上的。
     ...[0.25, 0.55, 0.85].map((t) => {
       const deckY = GROUND_Y + (TERRACE_Y - GROUND_Y) * t;

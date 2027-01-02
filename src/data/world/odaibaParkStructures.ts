@@ -25,6 +25,46 @@ export const ODAIBA_PARK_CANOPY = {
 } as const;
 
 /**
+ * 分區②：登船跳板（Boarding Gangway）。
+ *
+ * 從碼頭東緣（`PIER.maxX`）跨到船殼西側，前端與碼頭橋面同高、後端抬到船舷
+ * （坡度 0.24，防滑橫條＋兩側矮扶手）；行走高度註冊進 `getTerrainHeight`。
+ */
+export const ODAIBA_PARK_GANGWAY = {
+  /** 往碼頭內側咬進的長度與往船側多伸的長度。 */
+  pierTuck: 0.25,
+  hullTuck: 0.35,
+  width: 1.3,
+  fromY: 0.16,
+  toY: 0.62,
+  railHeight: 0.42,
+  plankPitch: 0.24,
+} as const;
+
+/**
+ * 分區②：船著場「白色斜頂遮陽雨棚長廊（Canopy Walkway）」。
+ *
+ * 沿著木質棧橋的走道上方一整條白色弧形／斜頂金屬支柱雨棚：立柱只落在走道
+ * 兩側（離碼頭邊緣還有 2.3m），玩家照樣走得進去，登船口缺口也不會被擋住。
+ * 尺寸與 `odaibaParkPierCanopyParts` 共用，碰撞註冊在 `odaibaParkCollision`。
+ */
+export const ODAIBA_PARK_PIER_CANOPY = {
+  x: -20,
+  minZ: -28.6,
+  maxZ: -11.4,
+  width: 3.4,
+  postHeight: 2.85,
+  arcRise: 0.92,
+  postSpacing: 2.86,
+  postSize: 0.14,
+  segments: 7,
+  /** 簷口橫樑、縱向脊樑與頂棚鋼板的斷面。 */
+  fasciaSize: 0.16,
+  ridgeSize: 0.12,
+  plateThickness: 0.07,
+} as const;
+
+/**
  * 分區②：碼頭入口的「海藍色鋼構迎賓拱門」。
  *
  * 兩根立柱站在斜坡兩側（跨距 6.6m，剛好落在 6m 寬的船著場斜坡外緣），

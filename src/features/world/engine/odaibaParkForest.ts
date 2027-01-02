@@ -40,6 +40,7 @@ import { ODAIBA_PARK_TRUNK } from '../../../data/world/odaibaParkRoads';
 import { ODAIBA_PARK_SKYWALK as SKY } from '../../../data/world/odaibaParkWestLayout';
 import { ODAIBA_PARK_EVERGREENS, ODAIBA_PARK_PINES, ODAIBA_PARK_SHRUBS } from '../../../data/world/odaibaParkForest';
 import { getOdaibaSkywalkHeight, skywalkAccessRamp, skywalkAccessStairs, skywalkTerrace } from './odaibaParkSkywalkPlan';
+import { odaibaParkSkywalkEastStair } from './odaibaParkSkywalkEastStair';
 import { getOdaibaParkTerrainHeight, odaibaParkOnLand, odaibaParkShoreZ } from './odaibaParkTerrain';
 
 /** 綠林互斥淨距（施工單：樹木與灌木、步道邊緣一律 ≥1.2m）。 */
@@ -83,6 +84,7 @@ export function odaibaParkTreeBlockedRects(): ForestRect[] {
   const stairs = skywalkAccessStairs();
   const ramp = skywalkAccessRamp();
   const terrace = skywalkTerrace();
+  const east = odaibaParkSkywalkEastStair();
   blocked.push(
     rect('promenade', 6, ODAIBA_PARK_PROMENADE.boulevardZ, 116, ODAIBA_PARK_PROMENADE.depth, TREE_CLEARANCE.walkway),
     rect('plaza', ODAIBA_PARK_PLAZA.x, ODAIBA_PARK_PLAZA.z, ODAIBA_PARK_PLAZA.width, ODAIBA_PARK_PLAZA.depth, TREE_CLEARANCE.walkway),
@@ -103,6 +105,9 @@ export function odaibaParkTreeBlockedRects(): ForestRect[] {
       stairs.maxX - stairs.minX, stairs.maxZ - stairs.minZ, TREE_CLEARANCE.walkway),
     rect('ramp', (ramp.minX + ramp.maxX) / 2, (ramp.minZ + ramp.maxZ) / 2,
       ramp.maxX - ramp.minX, ramp.maxZ - ramp.minZ, TREE_CLEARANCE.walkway),
+    // 東段下橋石階（Marine House 旁）：同樣保留 1.2m 的淨空，樹木不會長在階梯上。
+    rect('eastStair', (east.minX + east.maxX) / 2, (east.minZ + east.maxZ) / 2,
+      east.maxX - east.minX, east.maxZ - east.minZ, TREE_CLEARANCE.walkway),
     rect('libertyPlinth', ODAIBA_PARK_LIBERTY.x, ODAIBA_PARK_LIBERTY.z, ODAIBA_PARK_LIBERTY.plinth.lowerSize, ODAIBA_PARK_LIBERTY.plinth.lowerSize, TREE_CLEARANCE.building),
     rect('waitingRoom', ODAIBA_PARK_WAITING_ROOM.x, ODAIBA_PARK_WAITING_ROOM.z, ODAIBA_PARK_WAITING_ROOM.width, ODAIBA_PARK_WAITING_ROOM.depth, TREE_CLEARANCE.building),
     rect('office', ODAIBA_PARK_OFFICE.x, ODAIBA_PARK_OFFICE.z, ODAIBA_PARK_OFFICE.width, ODAIBA_PARK_OFFICE.depth, TREE_CLEARANCE.building),

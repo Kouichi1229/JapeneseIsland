@@ -101,19 +101,43 @@ export const ODAIBA_PARK_BREAKWATER = {
 /**
  * 台場公園砲台半島的石砌胸牆：沿六角石垣頂面內縮一圈排開，
  * 石階出入口留一道豁口（玩家只能從陸橋走進砲台區，走不到外海側的崖邊）。
+ *
+ * 舊版是一排「一高一低的粗灰方塊柱」（0.62m 高的砌石塊＋貼地那排深灰基座）
+ * 加上陸橋的木頭細欄杆，站在橋頭看過去就是兩排生硬的灰方塊。現在改成
+ * **單一排平順低矮的連續石砌護欄**：砌石塊彼此交疊（沒有縫），高度降到 0.46m，
+ * 上面只壓一道連續淺灰壓頂石。
  */
 export const ODAIBA_PARK_FORT_PARAPET = {
   /** 胸牆到石垣外緣的內縮距離。 */
   inset: 0.42,
   blockLength: 0.9,
-  height: 0.62,
+  /** 砌石塊彼此交疊的長度（連續石砌護欄，不再是排隊的方塊柱）。 */
+  blockOverlap: 0.06,
+  height: 0.46,
   thickness: 0.34,
+  /** 壓頂石的高度與外凸量。 */
+  capHeight: 0.08,
+  capBite: 0.05,
   /** 豁口半角（弧度）：對齊石階軸線，寬度足以讓玩家走進砲台區。 */
   gateHalfAngle: 0.2,
   /** 碰撞圓：沿胸牆每 0.42m 一顆、半徑 0.26m（彼此重疊，玩家絕對鑽不過去）。 */
   colliderRadius: 0.26,
   colliderSpacing: 0.42,
   colors: { stone: '#7A7D80', stoneDark: '#5E6164', cap: '#9A9D9F' },
+} as const;
+
+/**
+ * 防波堤陸橋兩側的低矮連續石砌護欄（取代舊版的木頭細立柱與細橫桿）。
+ *
+ * 護欄沿著橋面坡度連續延伸（`railBarPose` 的長軸沿線段、俯仰角＝atan2(Δy,長度)），
+ * 頂面是一條順坡的斜線，沒有任何斜插的細木棍。
+ */
+export const ODAIBA_PARK_BRIDGE_PARAPET = {
+  height: 0.46,
+  thickness: 0.3,
+  capHeight: 0.08,
+  capBite: 0.05,
+  colors: { stone: '#7A7D80', cap: '#9A9D9F' },
 } as const;
 
 /**

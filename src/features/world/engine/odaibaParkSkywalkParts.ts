@@ -13,6 +13,7 @@ import {
 import { geo, mat, part, type PartGroup, type PartPose, type PartVec3 } from './districtParts';
 import { railBarGeometry, railBarPose, railPostPositions } from './odaibaParkRailing';
 import { odaibaParkSkywalkDetailParts } from './odaibaParkSkywalkDetailParts';
+import { odaibaParkSkywalkEastStair } from './odaibaParkSkywalkEastStair';
 import {
   SKYWALK_LOWER_Y,
   skywalkAccessRamp,
@@ -200,6 +201,37 @@ function rampParts(): PartGroup[] {
   ];
 }
 
+/**
+ * 東段下橋石階（Marine House 旁）：連續實心踏步＋兩側順坡矮石牆。
+ *
+ * 每階頂面與 `getTerrainHeight` 的走面完全一致（`odaibaParkSkywalkEastStair`），
+ * 玩家從長廊走下來雙腳都貼在石板上，不會陷進階梯。
+ */
+function eastStairParts(): PartGroup[] {
+  const stair = odaibaParkSkywalkEastStair();
+  const midX = (stair.minX + stair.maxX) / 2;
+  const steps: PartPose[] = Array.from({ length: stair.steps }, (_, index) => {
+    const top = stair.fromY - (index + 1) * stair.rise;
+    const maxZ = stair.maxZ - index * stair.tread;
+    return {
+      position: [midX, top / 2, maxZ - stair.tread / 2] as PartVec3,
+      scale: [stair.maxX - stair.minX, top, stair.tread + 0.02] as PartVec3,
+    };
+  });
+  return [
+    part(UNIT_BOX, mat(TERR.colors.deck, { roughness: 0.88, flatShading: true }), steps, { castShadow: true, receiveShadow: true }),
+    // 兩側矮石牆：沿著石階兩側連續收邊（高度取整段的平均，不會翹到地面上）。
+    part(UNIT_BOX, mat(TERR.colors.stone, { roughness: 0.95, flatShading: true }), [-1, 1].map((side) => ({
+      position: [
+        midX + side * ((stair.maxX - stair.minX) / 2 + 0.14),
+        (stair.fromY + stair.toY) / 4,
+        (stair.minZ + stair.maxZ) / 2,
+      ] as PartVec3,
+      scale: [0.28, (stair.fromY + stair.toY) / 2, stair.maxZ - stair.minZ] as PartVec3,
+    })), { castShadow: true }),
+  ];
+}
+
 /** 分區①上層的全部片段。 */
 export function odaibaParkSkywalkParts(): PartGroup[] {
   return [
@@ -209,6 +241,7 @@ export function odaibaParkSkywalkParts(): PartGroup[] {
     ...railParts(),
     ...stairParts(),
     ...rampParts(),
+    ...eastStairParts(),
     ...odaibaParkSkywalkDetailParts(),
   ];
 }

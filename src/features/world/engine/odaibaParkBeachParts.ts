@@ -10,13 +10,15 @@ import {
   ODAIBA_PARK_BEACH_SIGN,
   ODAIBA_PARK_BOARD_SHED,
   ODAIBA_PARK_COLORS as C,
+  ODAIBA_PARK_FOAM as FOAM,
   ODAIBA_PARK_MARINE_HOUSE,
   ODAIBA_PARK_SURFACE,
 } from '../../../data/world/odaibaParkLayout';
-import { geo, type PartGroup, type PartVec3 } from './districtParts';
+import { geo, part, type PartGroup, type PartVec3 } from './districtParts';
 import { doublePostSign, gableRoof, many, one, signFaceOffsets } from './odaibaParkKit';
 import { getOdaibaParkTerrainHeight, odaibaParkBeachSegments, odaibaParkShoreZ } from './odaibaParkTerrain';
 import { odaibaParkBeachFurnitureParts } from './odaibaParkBeachFurniture';
+import { odaibaParkBeachSkirt, odaibaParkFoamRibbon } from './odaibaParkBeachSeam';
 
 const BEACH = ODAIBA_PARK_BEACH;
 const BEACH_Y = ODAIBA_PARK_SURFACE.beach;
@@ -36,9 +38,9 @@ const SAND_SINK = 0.02;
  * 沒有懸空黃斜板，玩家從自由女神像正前方就能一路走下去踩沙。
  *
  * 沙段只繞 Y 軸偏航（跟著水際線轉），**不做俯仰**：斜切箱體的角落會翹到草地
- * 高度之上、接縫冒出沙色細邊，而且 4cm 的總落差分成 48 段之後每一段只差不到
- * 1mm，有沒有俯仰根本看不出來。整段沙面取段內平均高度再下沉 2cm，
- * 因此沙面永遠收在草地量體底下，接縫只剩一道自然的 2cm 小落差。
+ * 高度之上、接縫冒出沙色細邊。旋轉沙段的內陸角會往內縮，因此內陸側一律由
+ * `odaibaParkBeachSkirt()` 的三片平直沙台壓進石磚大道與木棧道底下，
+ * 接縫（三角形的海水縫）100% 封死；外海側的浪花則改成沿切線鋪的連續弧線。
  */
 function beachParts(): PartGroup[] {
   const parts: PartGroup[] = [];
@@ -66,13 +68,32 @@ function beachParts(): PartGroup[] {
       ], { roughness: 0.98, flatShading: true }, { rotation: [0, yaw, 0] }, { receiveShadow: true }),
     );
   }
-  // 淺灘浪花線：貼著弧形水際線的白浪，沙灘與海面自然銜接。
-  const foam: PartVec3[] = [];
-  for (const { x0, x1 } of odaibaParkBeachSegments()) {
-    const midX = (x0 + x1) / 2;
-    foam.push([midX, BEACH_Y + 0.012, odaibaParkShoreZ(midX) - 0.3] as PartVec3);
+  // 內陸側三階平直沙台：壓進石磚大道與木棧道底下 ≥1.0m，封死所有三角形接縫。
+  for (const step of odaibaParkBeachSkirt()) {
+    const height = step.topY - step.bottomY;
+    parts.push(one(
+      geo.box(step.maxX - step.minX, height, step.maxZ - step.minZ),
+      C.sandShelf,
+      [(step.minX + step.maxX) / 2, step.topY - height / 2, (step.minZ + step.maxZ) / 2],
+      { roughness: 0.99, flatShading: true },
+      {},
+      { receiveShadow: true },
+    ));
   }
-  parts.push(many(geo.box(1.5, 0.02, 0.46), '#F2FBFF', foam, { roughness: 0.4, transparent: true, opacity: 0.72 }));
+  // 淺灘浪花線：兩道沿著水際線切線鋪開的連續白浪（不再是鋸齒狀方塊）。
+  for (const band of [0, 1]) {
+    const foam = odaibaParkFoamRibbon().filter((segment) => Math.abs(segment.opacity - (0.74 - band * 0.16)) < 1e-9);
+    if (!foam.length) continue;
+    parts.push(part(
+      geo.box(1, 0.018, FOAM.bandDepth),
+      { color: '#F2FBFF', roughness: 0.42, transparent: true, opacity: 0.74 - band * 0.16 },
+      foam.map((segment) => ({
+        position: [segment.x, segment.y, segment.z] as PartVec3,
+        rotation: [0, segment.yaw, 0] as PartVec3,
+        scale: [segment.length, 1, segment.depth / FOAM.bandDepth] as PartVec3,
+      })),
+    ));
+  }
   return parts;
 }
 

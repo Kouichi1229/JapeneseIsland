@@ -169,29 +169,28 @@ function breakwaterGeomParts(): PartGroup[] {
   ];
 }
 
-/** ⑤ 台場公園砲台半島後緣的石砌胸牆（唯一的陸路豁口在石階方向）。 */
+/**
+ * ⑤ 台場公園砲台半島後緣的石砌胸牆（唯一的陸路豁口在石階方向）。
+ *
+ * 單一排平順低矮的連續石砌護欄：砌石彼此交疊、上面只壓一道連續淺灰壓頂石，
+ * 舊版貼地那排深灰基座（看起來像第二排更低的灰方塊柱）整組刪除。
+ */
 function fortParapetParts(): PartGroup[] {
   const blocks = fortParapetBlocks();
   const baseY = ODAIBA_PARK_SURFACE.terrace;
   return [
-    part(geo.box(PARAPET.blockLength - 0.03, PARAPET.height, PARAPET.thickness),
-      mat(PARAPET.colors.stone, { roughness: 0.98, flatShading: true }),
+    part(UNIT_BOX, mat(PARAPET.colors.stone, { roughness: 0.98, flatShading: true }),
       blocks.map((block) => ({
         position: [block.x, baseY + PARAPET.height / 2, block.z] as PartVec3,
         rotation: [0, block.yaw, 0] as PartVec3,
+        scale: [block.length, PARAPET.height, PARAPET.thickness] as PartVec3,
       })), { castShadow: true, receiveShadow: true }),
-    part(geo.box(PARAPET.blockLength + 0.03, 0.09, PARAPET.thickness + 0.08),
-      mat(PARAPET.colors.cap, { roughness: 0.97, flatShading: true }),
+    part(UNIT_BOX, mat(PARAPET.colors.cap, { roughness: 0.97, flatShading: true }),
       blocks.map((block) => ({
-        position: [block.x, baseY + PARAPET.height + 0.04, block.z] as PartVec3,
+        position: [block.x, baseY + PARAPET.height + PARAPET.capHeight / 2, block.z] as PartVec3,
         rotation: [0, block.yaw, 0] as PartVec3,
+        scale: [block.length + 0.02, PARAPET.capHeight, PARAPET.thickness + PARAPET.capBite * 2] as PartVec3,
       })), { castShadow: true }),
-    part(UNIT_BOX, mat(PARAPET.colors.stoneDark, { roughness: 0.99, flatShading: true }),
-      blocks.map((block) => ({
-        position: [block.x, baseY - 0.18, block.z] as PartVec3,
-        rotation: [0, block.yaw, 0] as PartVec3,
-        scale: [PARAPET.blockLength, 0.4, PARAPET.thickness + 0.1] as PartVec3,
-      }))),
   ];
 }
 

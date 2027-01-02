@@ -323,7 +323,12 @@ export function OdaibaParkFujiTvSign() {
   />;
 }
 
-/** 分區⑤：四大史跡（砲台跡・火薬庫跡・陣屋跡・かまど跡）的日英雙語木質解說牌。 */
+/**
+ * 分區⑤：四大史跡（砲台跡・火薬庫跡・陣屋跡・かまど跡）的日英雙語木質解說牌。
+ *
+ * 牌框**正反兩面**都貼上同一份日英雙語文字（各往牌框外推 `BOARD.faceGap`），
+ * 遊客繞著碎石環形步道從任何一側走近都讀得到，不再是一面空白咖啡背板。
+ */
 export function OdaibaParkRelicSign({ id }: { id: RelicId }) {
   const pose = useMemo(() => odaibaParkRelicBoardPose(id), [id]);
   const label = useMemo(() => odaibaParkRelicSignText()[id], [id]);
@@ -331,7 +336,10 @@ export function OdaibaParkRelicSign({ id }: { id: RelicId }) {
     { text: label.ja, size: 0.34, color: JA_INK, y: 0.36 },
     { text: label.en, size: 0.18, color: SUB_INK, font: SANS_STACK, weight: 600, y: 0.7 },
   ], [label]);
-  return <ParkBoard position={pose.position} rotation={pose.rotation} width={pose.width} height={pose.height} lines={lines} />;
+  return <>
+    <ParkBoard position={pose.front.position} rotation={pose.front.rotation} width={pose.width} height={pose.height} lines={lines} />
+    <ParkBoard position={pose.back.position} rotation={pose.back.rotation} width={pose.width} height={pose.height} lines={lines} />
+  </>;
 }
 
 /** 分區⑤台場公園入口（跨海陸橋橋頭）的史跡導覽牌。 */

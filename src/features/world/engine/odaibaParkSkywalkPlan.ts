@@ -16,6 +16,11 @@ import {
   ODAIBA_PARK_SURFACE,
 } from '../../../data/world/odaibaParkLayout';
 import { ODAIBA_PARK_EVERGREENS, ODAIBA_PARK_PINES, ODAIBA_PARK_SHRUBS } from '../../../data/world/odaibaParkForest';
+import {
+  odaibaParkSkywalkEastStair,
+  odaibaParkSkywalkEastStairHeightAt,
+  odaibaParkSkywalkEastStairRailRuns,
+} from './odaibaParkSkywalkEastStair';
 
 /** 走道半寬（Sky Walk 淨寬 4.2m）。 */
 export const SKYWALK_HALF_WIDTH = SKY.width / 2;
@@ -23,8 +28,15 @@ export const SKYWALK_HALF_WIDTH = SKY.width / 2;
 export const SKYWALK_DECK_Y = SKY.deckY;
 /** 下層海濱大道高度。 */
 export const SKYWALK_LOWER_Y = ODAIBA_PARK_SURFACE.ground;
-/** 石階／緩坡的總爬升量。 */
-export const SKYWALK_RISE = SKY.deckY - SKYWALK_LOWER_Y;
+/**
+ * 石階／緩坡底端離地面的淨空。
+ *
+ * 舊版斜坡底端與草地都是 Y=0，兩個水平面完全共面，斜坡底部因此出現一整條
+ * 綠色條紋瘋狂閃爍；拉開 0.03m（≥0.02）之後就完全不會打架。
+ */
+export const SKYWALK_ACCESS_FOOT_Y = SKYWALK_LOWER_Y + SKY.accessFootClearance;
+/** 石階／緩坡的總爬升量（扣掉底端淨空）。 */
+export const SKYWALK_RISE = SKY.deckY - SKYWALK_ACCESS_FOOT_Y;
 /** 無障礙緩坡坡度（爬升 ÷ 全長）。 */
 export const SKYWALK_RAMP_SLOPE = SKYWALK_RISE / SKY.ramp.length;
 /** 石階單階高度。 */
@@ -81,7 +93,7 @@ export function skywalkAccessStairs() {
     rise: SKYWALK_STAIR_RISE,
     tread: stairs.tread,
     fromY: SKY.deckY,
-    toY: SKYWALK_LOWER_Y,
+    toY: SKYWALK_ACCESS_FOOT_Y,
   };
 }
 
@@ -106,7 +118,7 @@ export function skywalkAccessRamp() {
     minZ: ramp.centerZ - ramp.width / 2,
     maxZ: ramp.centerZ + ramp.width / 2,
     fromY: SKY.deckY,
-    toY: SKYWALK_LOWER_Y,
+    toY: SKYWALK_ACCESS_FOOT_Y,
   };
 }
 
@@ -189,9 +201,9 @@ export function getOdaibaSkywalkDeckHeight(x: number, z: number): number | null 
   return skywalkTerraceHeightAt(x, z) ?? skywalkCorridorHeightAt(x, z) ?? skywalkMallTerraceHeightAt(x, z);
 }
 
-/** 接駁層：東端石階與無障礙緩坡（會隨 X 漸層下降）。 */
+/** 接駁層：西端石階／無障礙緩坡與東段下橋石階（會隨座標漸層下降）。 */
 export function getOdaibaSkywalkAccessHeight(x: number, z: number): number | null {
-  return skywalkStairsHeightAt(x, z) ?? skywalkRampHeightAt(x, z);
+  return skywalkStairsHeightAt(x, z) ?? skywalkRampHeightAt(x, z) ?? odaibaParkSkywalkEastStairHeightAt(x, z);
 }
 
 /** 上下兩層的全部走面高度；`null` 代表這個座標不在上層或接駁坡道上。 */
@@ -235,7 +247,10 @@ export function skywalkRailingRuns(): SkywalkRailRun[] {
   flat([TERR.maxX, TERR.minZ], [TERR.maxX, ramp.minZ], SKY.deckY);
   // Sky Walk 兩側：北側在露台以外中斷，南側沿露台南緣一路延伸（攝影棚式長廊）。
   flat([SKY.fromX, north], [TERR.minX, north], SKY.deckY);
-  flat([TERR.maxX, north], [SKY.toX, north], SKY.deckY);
+  // 東段下橋石階（Marine House 旁）在橋面北側留一道開口，兩側扶手照樣閉合。
+  const eastStair = odaibaParkSkywalkEastStair();
+  flat([TERR.maxX, north], [eastStair.minX - 0.1, north], SKY.deckY);
+  flat([eastStair.maxX + 0.1, north], [SKY.toX, north], SKY.deckY);
   const mouth = SKY.terraceMouth;
   flat([SKY.fromX, south], [mouth.minX, south], SKY.deckY);
   flat([mouth.maxX, south], [SKY.toX, south], SKY.deckY);
@@ -264,6 +279,8 @@ export function skywalkRailingRuns(): SkywalkRailRun[] {
       kind: 'slope',
     });
   }
+  // 東段下橋石階兩側、隨坡度傾斜的扶手。
+  runs.push(...odaibaParkSkywalkEastStairRailRuns());
   return runs.filter((run) => Math.hypot(run.to[0] - run.from[0], run.to[1] - run.from[1]) > 0.05);
 }
 
@@ -325,5 +342,20 @@ export function odaibaParkSkywalkAudit() {
   if (Math.abs(mouth.minX - mallTerrace.minX) > 1e-9 || Math.abs(mouth.maxX - mallTerrace.maxX) > 1e-9) {
     problems.push('南側護欄的缺口沒有對齊二樓木甲板露台');
   }
+  // 東段下橋石階：接在橋面北緣、單階 ≤0.22m、北側護欄只在石階處開口。
+  const east = odaibaParkSkywalkEastStair();
+  const north = SKY.centerZ - SKYWALK_HALF_WIDTH;
+  if (east.rise > 0.22) problems.push(`東段下橋石階每階 ${east.rise.toFixed(2)}m，超過 0.22m`);
+  if (Math.abs(east.maxZ - north) > 1e-9) problems.push('東段下橋石階沒有接在橋面北緣');
+  if (east.toY - SKYWALK_LOWER_Y < 0.02) problems.push('東段下橋石階底端與地面共面（會閃爍）');
+  const northRuns = runs.filter((run) => Math.abs(run.from[1] - north) < 1e-9 && Math.abs(run.to[1] - north) < 1e-9
+    && Math.min(run.from[0], run.to[0]) >= TERR.maxX - 1e-9);
+  const northCover = northRuns.reduce((sum, run) => sum + Math.abs(run.to[0] - run.from[0]), 0);
+  const northExpected = (SKY.toX - TERR.maxX) - (east.maxX - east.minX + 0.2);
+  if (Math.abs(northCover - northExpected) > 1e-6) problems.push('北側護欄除了下橋石階開口以外沒有閉合');
+  const stairRuns = runs.filter((run) => run.kind === 'slope');
+  if (stairRuns.length < 6) problems.push('石階與斜坡兩側缺少隨坡傾斜的扶手');
+  // 上橋坡度與下橋石階底端淨空都要留著（斜坡底端不得與草地共面）。
+  if (SKYWALK_ACCESS_FOOT_Y - SKYWALK_LOWER_Y < 0.02) problems.push('斜坡底端與草地共面（綠色條紋閃爍）');
   return problems;
 }

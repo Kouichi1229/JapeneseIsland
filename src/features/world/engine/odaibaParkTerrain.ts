@@ -23,6 +23,7 @@ import {
 import { getOdaibaSkywalkAccessHeight, getOdaibaSkywalkDeckHeight } from './odaibaParkSkywalkPlan';
 import { odaibaParkOfficeBalconyHeightAt, odaibaParkOfficeStairHeightAt } from './odaibaParkOfficeStair';
 import { odaibaParkMallDoorHeightAt } from './odaibaParkMallDoor';
+import { odaibaParkGangwayHeightAt } from './odaibaParkGangway';
 
 /** 玩家碰撞半徑（與觀光場景的 `ACTOR_RADIUS` 相同）。 */
 export const ODAIBA_PARK_PLAYER_RADIUS = 0.28;
@@ -214,6 +215,10 @@ export function getOdaibaParkTerrainHeight(x: number, z: number, currentY?: numb
   const bridge = odaibaParkBridgeHeight(x, z);
   if (bridge !== null) return bridge;
 
+  // 東側登船口缺口外的防滑跳板：從碼頭橋面一路抬到船舷。
+  const gangway = odaibaParkGangwayHeightAt(x, z);
+  if (gangway !== null && (currentY === undefined || gangway <= currentY + ODAIBA_PARK_UNDERPASS_CLEARANCE)) return gangway;
+
   const pier = ODAIBA_PARK_PIER;
   if (parkInRect(pier, x, z)) return ODAIBA_PARK_SURFACE.pier;
   if (parkInRect(pier.ramp, x, z)) {
@@ -245,6 +250,7 @@ export function isOdaibaParkWater(x: number, z: number): boolean {
   if (parkInRect(deck, x, z)) return false;
   const pier = ODAIBA_PARK_PIER;
   if (parkInRect(pier, x, z) || parkInRect(pier.ramp, x, z)) return false;
+  if (odaibaParkGangwayHeightAt(x, z) !== null) return false;
   if (odaibaParkBridgeHeight(x, z) !== null) return false;
   if (odaibaParkHexRadius(x, z) <= ODAIBA_PARK_FORT.wallRadius) return false;
   return true;

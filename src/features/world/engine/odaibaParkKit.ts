@@ -145,6 +145,7 @@ export function doublePostSign({
   postColor,
   boardColor,
   paperColor,
+  doubleSided = false,
 }: {
   x: number;
   z: number;
@@ -159,6 +160,8 @@ export function doublePostSign({
   postColor: string;
   boardColor: string;
   paperColor: string;
+  /** 正反兩面都貼和紙牌面（史跡解說牌要求正反面都讀得到文字）。 */
+  doubleSided?: boolean;
 }): { parts: PartGroup[]; boardCenterY: number; faceZ: number } {
   const boardBottomY = baseY + postHeight;
   const boardCenterY = boardBottomY + boardHeight / 2;
@@ -181,6 +184,12 @@ export function doublePostSign({
         boardCenterY,
         z + Math.cos(yaw) * face.paperCenter,
       ], { roughness: 0.88 }, { rotation: [0, yaw, 0] }),
+      // 背面和紙牌面：正反兩面都貼文字，遊客從任何一側走近都讀得到。
+      ...(doubleSided ? [one(geo.box(boardWidth * 0.9, boardHeight * 0.84, SIGN_PAPER_THICKNESS), paperColor, [
+        x - Math.sin(yaw) * face.paperCenter,
+        boardCenterY,
+        z - Math.cos(yaw) * face.paperCenter,
+      ], { roughness: 0.88 }, { rotation: [0, yaw, 0] })] : []),
     ],
   };
 }
