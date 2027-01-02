@@ -29,13 +29,19 @@ export type ParkRect = { minX: number; maxX: number; minZ: number; maxZ: number 
 export const parkInRect = (rect: ParkRect, x: number, z: number) =>
   x >= rect.minX && x <= rect.maxX && z >= rect.minZ && z <= rect.maxZ;
 
-/** 弧形沙灘的岸線：中央往陸側內凹，兩端回到直線岸壁。 */
+/**
+ * 弧形沙灘的水際線：海灣中央往海面外凸成一道大弧，兩端回到直線岸壁。
+ *
+ * `sin²` 的平滑曲線讓沙灘在自由女神像正前方（西端）就展開一小段沙面，
+ * 到海灣中央最寬（`bulge`），再收回到東北側防波堤；沙面內陸側固定貼齊
+ * `ODAIBA_PARK_BEACH.inlandZ`，因此沙灘永遠夾在步道下緣與水際線之間。
+ */
 export function odaibaParkShoreZ(x: number): number {
   const beach = ODAIBA_PARK_BEACH;
   if (x <= beach.minX || x >= beach.maxX) return ODAIBA_PARK_SHORE_Z;
   const t = (x - beach.minX) / (beach.maxX - beach.minX);
   const wave = Math.sin(Math.PI * t);
-  return ODAIBA_PARK_SHORE_Z + beach.inset * wave * wave;
+  return ODAIBA_PARK_SHORE_Z - beach.bulge * Math.sqrt(Math.max(0, wave));
 }
 
 /**
@@ -65,15 +71,24 @@ export function odaibaParkFortStairAxis(): readonly [number, number] {
 
 /**
  * 分區③：整片弧形金沙灘都是可行走面（回傳 null 代表不在沙灘範圍）。
- * 沙面由陸側 Y=0 平緩微降到水際線 Y=-0.04，沒有生硬的水泥斷層或懸空斜板。
+ * 沙面由內陸 Y=0 平緩微降到水際線 Y=-0.04，沒有生硬的水泥斷層或懸空斜板。
  */
 export function odaibaParkBeachHeight(x: number, z: number): number | null {
   const beach = ODAIBA_PARK_BEACH;
   if (x < beach.minX || x > beach.maxX) return null;
   const shore = odaibaParkShoreZ(x);
-  if (z < shore || z > shore + beach.width) return null;
-  const t = (z - shore) / beach.width;
+  if (z < shore || z > beach.inlandZ) return null;
+  const depth = beach.inlandZ - shore;
+  if (depth <= 1e-6) return null;
+  const t = (z - shore) / depth;
   return ODAIBA_PARK_SURFACE.beach + (ODAIBA_PARK_SURFACE.ground - ODAIBA_PARK_SURFACE.beach) * t;
+}
+
+/** 沙灘在指定 X 的縱深（水際線 → 步道下緣）；外海側沒有沙面時回傳 0。 */
+export function odaibaParkBeachDepth(x: number): number {
+  const beach = ODAIBA_PARK_BEACH;
+  if (x < beach.minX || x > beach.maxX) return 0;
+  return Math.max(0, beach.inlandZ - odaibaParkShoreZ(x));
 }
 
 /** 分區⑤：六角半島（石垣平台、草坡土壘、石階、高台）；不在半島上回傳 null。 */
@@ -180,6 +195,9 @@ export function isOdaibaParkWater(x: number, z: number): boolean {
 /** 五大分區識別碼（HUD 提示與守門測試共用）。 */
 export type OdaibaParkDistrict = 'west' | 'pier' | 'beach' | 'south' | 'fort';
 
+/** 中段碼頭區（分區②）的陸域東界：再往東就是おだいばビーチ。 */
+const PIER_LAND_END_X = 8;
+
 /** 目前所在分區（HUD 提示用）。 */
 export function odaibaParkDistrictAt(x: number, z: number): OdaibaParkDistrict {
   if (odaibaParkHexRadius(x, z) <= ODAIBA_PARK_FORT.wallRadius + 0.6) return 'fort';
@@ -189,7 +207,13 @@ export function odaibaParkDistrictAt(x: number, z: number): OdaibaParkDistrict {
   const inPlaza = x >= plaza.x - plaza.width / 2 && x <= plaza.x + plaza.width / 2
     && z >= plaza.z - plaza.depth / 2 && z <= plaza.z + plaza.depth / 2;
   if (z >= ODAIBA_PARK_PROMENADE.minZ || inPlaza) return 'south';
-  if (x <= ODAIBA_PARK_DECK.rampMaxX) return 'west';
-  if (x >= ODAIBA_PARK_BEACH.minX) return 'beach';
-  return 'pier';
+  // 親水木棧道（含東側短斜坡）永遠算西側海濱，即使金色沙灘已經鋪到它底下。
+  const deck = ODAIBA_PARK_DECK;
+  if (parkInRect(deck, x, z) || (x >= deck.maxX && x <= deck.rampMaxX && z >= deck.minZ && z <= deck.maxZ)) return 'west';
+  // 真的踩在沙面上才算沙灘分區（沙灘已從女神像正前方一路延伸到防波堤）。
+  if (odaibaParkBeachHeight(x, z) !== null) return 'beach';
+  if (x <= deck.rampMaxX) return 'west';
+  // 中段碼頭區的陸域（候船室、管理事務所、海上巴士）在沙灘東界以西。
+  if (x < PIER_LAND_END_X) return 'pier';
+  return 'beach';
 }

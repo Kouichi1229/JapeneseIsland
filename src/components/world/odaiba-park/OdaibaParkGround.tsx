@@ -45,8 +45,9 @@ export default function OdaibaParkGround({ night }: { night: boolean }) {
       const x0 = beach.minX + index * step;
       const x1 = x0 + step;
       const midX = (x0 + x1) / 2;
-      const yaw = Math.atan2(x1 - x0, odaibaParkShoreZ(x1) - odaibaParkShoreZ(x0));
-      const backEdge = (odaibaParkShoreZ(x0) + odaibaParkShoreZ(x1)) / 2 + beach.width;
+      // 箱體長軸是本地 +X：偏航角必須以 +X 為基準，否則整條草地會轉 90° 變成橫躺的窄帶。
+      const yaw = Math.atan2(-(odaibaParkShoreZ(x1) - odaibaParkShoreZ(x0)), x1 - x0);
+      const backEdge = beach.inlandZ;
       const depth = Math.max(0.05, ODAIBA_PARK_BOUNDS.maxZ - backEdge);
       return {
         midX,

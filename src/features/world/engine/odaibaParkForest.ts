@@ -79,7 +79,7 @@ export function odaibaParkForestAudit() {
     for (const rect of keepClear) {
       if (inRect(rect, x, z)) problems.push(`樹木（${x}, ${z}）穿進 ${rect.id}`);
     }
-    if (x > beach.minX && x < beach.maxX && z > odaibaParkShoreZ(x) - 0.5 && z < odaibaParkShoreZ(x) + beach.width + 0.5) {
+    if (x > beach.minX && x < beach.maxX && z > odaibaParkShoreZ(x) - 0.5 && z < beach.inlandZ + 0.5) {
       problems.push(`樹木（${x}, ${z}）種在沙灘走道中央`);
     }
   }

@@ -4,9 +4,9 @@
  * 御台場海濱公園入口電子看板的「LED 跑馬燈」螢幕。
  *
  * 文字畫成一整條動態加寬的 LED 點陣貼圖（暖黃 → 青藍漸層的發光圓點，
- * 字級佔螢幕高度 70%、上下各留 15% 安全內距，絕不切字），貼圖採 `RepeatWrapping`，
- * 螢幕只顯示其中一段（`repeat.x` < 1），每一幀把 `offset.x` 往左推就形成
- * 平穩的無限橫向滾動。滾動量與顯示區間全部由純數學模組
+ * 字級佔螢幕高度 65%～75%、上下各留 15% 安全內距，絕不切字），貼圖採
+ * `RepeatWrapping`，螢幕只顯示其中一段（`repeat.x` < 1），每一幀把 `offset.x`
+ * 往前推就形成「文字由右側進入、向左滾出」的平穩無限橫向滾動。滾動量與顯示區間全部由純數學模組
  * `features/world/engine/odaibaParkMarquee` 計算，這裡只負責畫布與材質。
  * 螢幕平面位在底板外 ≥0.02（由 `odaibaParkDigitalBoardPose` 提供），不 Z-Fighting。
  */
@@ -19,6 +19,7 @@ import {
   MARQUEE_DOT,
   MARQUEE_STRIP,
   advanceMarqueeOffset,
+  marqueeScreenOffset,
   planMarquee,
   type MarqueePlan,
 } from '@/features/world/engine/odaibaParkMarquee';
@@ -105,8 +106,8 @@ function MarqueeScreen({ side, text }: { side: 1 | -1; text: string }) {
   useFrame((_, delta) => {
     if (!texture) return;
     offset.current = advanceMarqueeOffset(offset.current, delta, plan.uvPerSecond);
-    // 正面往左捲、背面鏡像往右捲，兩面看過去都是自然的橫向跑馬燈。
-    texture.offset.x = side > 0 ? offset.current : 1 - offset.current;
+    // 正反兩面共用同一個 UV 偏移：文字一律由右側進入、向左滾出（不鏡像、不倒退）。
+    texture.offset.x = marqueeScreenOffset(side, offset.current);
   });
   return <mesh position={pose.position as [number, number, number]} rotation={pose.rotation as [number, number, number]}>
     <planeGeometry args={[pose.width, pose.height]} />
@@ -114,11 +115,13 @@ function MarqueeScreen({ side, text }: { side: 1 | -1; text: string }) {
   </mesh>;
 }
 
-/** 公園主入口廣場「お台場デジタル掲示板」的雙面動態 LED 跑馬燈。 */
-export default function OdaibaParkLedMarquee({ english }: { english: boolean }) {
-  const marquee = ODAIBA_PARK_SIGNS.digitalMarquee;
-  // 日文版字串本身已含中文歡迎詞；英文版單獨使用英文，避免貼圖超過 GPU 最大寬度。
-  const text = english ? marquee.en : marquee.ja;
+/**
+ * 公園主入口廣場「お台場デジタル掲示板」的雙面動態 LED 跑馬燈。
+ *
+ * 牌面固定「日文＋英文」雙語（零中文），不隨語系切換，因此不需要語系參數。
+ */
+export default function OdaibaParkLedMarquee() {
+  const text = ODAIBA_PARK_SIGNS.digitalMarquee.ja;
   return <>
     <MarqueeScreen side={1} text={text} />
     <MarqueeScreen side={-1} text={text} />

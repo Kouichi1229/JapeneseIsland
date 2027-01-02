@@ -16,6 +16,7 @@ import {
 } from '../../../data/world/odaibaParkLayout';
 import { geo, type PartGroup, type PartVec3 } from './districtParts';
 import { doublePostSign, gableRoof, many, one, railRun, signFaceOffsets } from './odaibaParkKit';
+import { odaibaParkPierStructures } from './odaibaParkPierStructures';
 import { getOdaibaParkTerrainHeight } from './odaibaParkTerrain';
 
 const PIER = ODAIBA_PARK_PIER;
@@ -235,6 +236,8 @@ export function odaibaParkHarbourParts(): PartGroup[] {
     ...seaBusParts(),
     ...waitingRoomParts(),
     ...officeParts(),
+    // 白色弧形頂棚候船長廊＋水藍色 A 字龍門登船橋架。
+    ...odaibaParkPierStructures(),
     ...guide.parts,
     ...pierSign.parts,
   ];

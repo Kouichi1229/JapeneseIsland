@@ -129,7 +129,6 @@ export type OdaibaParkSceneProps = {
 export default function OdaibaParkScene({
   theme,
   appearance,
-  english,
   mobile,
   modalOpen,
   onBack,
@@ -347,18 +346,18 @@ export default function OdaibaParkScene({
         <OdaibaLibertyStatue position={[0, 0, 0]} rotation={ODAIBA_PARK_LIBERTY.rotation} />
       </group>
     </group>
-    <OdaibaParkWestSign english={english} />
-    <OdaibaParkPierSign english={english} />
-    <OdaibaParkGuideSign english={english} />
-    <OdaibaParkBeachSign english={english} />
-    <OdaibaParkWaitingRoomSign english={english} />
-    <OdaibaParkOfficeSign english={english} />
-    <OdaibaParkBoardShedSign english={english} />
-    <OdaibaParkMarineHouseSign english={english} />
-    <OdaibaParkFortSign english={english} />
-    <OdaibaParkMallSign english={english} id="aquaCity" />
-    <OdaibaParkMallSign english={english} id="decks" />
-    <OdaibaParkDigitalBoard english={english} />
+    <OdaibaParkWestSign />
+    <OdaibaParkPierSign />
+    <OdaibaParkGuideSign />
+    <OdaibaParkBeachSign />
+    <OdaibaParkWaitingRoomSign />
+    <OdaibaParkOfficeSign />
+    <OdaibaParkBoardShedSign />
+    <OdaibaParkMarineHouseSign />
+    <OdaibaParkFortSign />
+    <OdaibaParkMallSign id="aquaCity" />
+    <OdaibaParkMallSign id="decks" />
+    <OdaibaParkDigitalBoard />
     <ExitPortal onBack={onBack} showLabel={nearExit} />
     <ParkAdventurer actor={actor} moving={moving} direction={direction} appearance={appearance} />
     <mesh

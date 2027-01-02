@@ -235,7 +235,11 @@ describe('東京都・台場：御台場海濱公園＆台場公園實境沙盒'
     assert.ok(ODAIBA_PARK_SURFACE.plateau - ODAIBA_PARK_SURFACE.terrace >= 0.9, '土壘高台太矮，俯瞰不了海灣');
     assert.ok(ODAIBA_PARK_FORT.wallRadius >= 9.5, '石垣半島不夠大，撐不起「大型台場公園」');
     assert.ok(ODAIBA_PARK_FORT.stair.steps >= 6 && ODAIBA_PARK_FORT.stair.width >= 2, '連續石階太窄或階數不足');
-    assert.ok(ODAIBA_PARK_BEACH.width > 6 && ODAIBA_PARK_BEACH.maxX - ODAIBA_PARK_BEACH.minX > 30, '沙灘沒有加寬加長');
+    // 金色沙灘必須從自由女神像正前方一路延伸到東北側防波堤，海灣中央最寬。
+    assert.ok(ODAIBA_PARK_BEACH.minX <= -46, '沙灘沒有向西延伸到自由女神像正前方');
+    assert.ok(ODAIBA_PARK_BEACH.maxX >= 44, '沙灘沒有連通到東北側防波堤');
+    const widest = ODAIBA_PARK_BEACH.inlandZ - odaibaParkShoreZ((ODAIBA_PARK_BEACH.minX + ODAIBA_PARK_BEACH.maxX) / 2);
+    assert.ok(widest > 6, `沙灘中央只有 ${widest.toFixed(2)}m 寬`);
     const surfaces = Object.values(ODAIBA_PARK_SURFACE)
       .filter((value) => value !== ODAIBA_PARK_SURFACE.water)
       .sort((a, b) => a - b);
@@ -285,10 +289,12 @@ describe('東京都・台場：御台場海濱公園＆台場公園實境沙盒'
     assert.match(page, /exitOdaibaPark/, '沙盒沒有返回主島的出口');
   });
 
-  it('繁中與英文語系同步維護，英文版零中文殘留', () => {
+  it('3D 牌面一律日英雙語、英文版零中文殘留，HUD 文案繁中與英文同步', () => {
     const cjk = /[\u3400-\u9fff\u3040-\u30ff]/;
     for (const [key, entry] of Object.entries(ODAIBA_PARK_SIGNS)) {
-      assert.equal(typeof entry.zh, 'string', `${key} 缺少中文牌面`);
+      assert.equal(typeof entry.ja, 'string', `${key} 缺少日文牌面`);
+      // 電子看板跑馬燈本身就是「日文＋英文」單一字串，不另外拆中文欄位。
+      if (!('en' in entry)) continue;
       assert.equal(typeof entry.en, 'string', `${key} 缺少英文牌面`);
       assert.doesNotMatch(entry.en, cjk, `${key} 的英文牌面殘留中日文`);
     }

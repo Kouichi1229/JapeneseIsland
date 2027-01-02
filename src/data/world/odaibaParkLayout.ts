@@ -45,9 +45,12 @@ export const ODAIBA_PARK_SHORE_Z = -10;
 export const ODAIBA_PARK_SPAWN = [-46.6, -10.3] as const;
 export const ODAIBA_PARK_EXIT = { x: -50.6, z: -10.3, triggerRadius: 0.85, ringRadius: 0.66 } as const;
 
-/** 陸地鋪面（[minX, maxX, minZ, maxZ]）：沙灘段後方的草地另由 `OdaibaParkGround` 逐段補滿。 */
+/**
+ * 陸地鋪面（[minX, maxX, minZ, maxZ]）：沙灘段後方的草地另由 `OdaibaParkGround` 逐段補滿。
+ * 沙灘那一段（−50～44）刻意留空，整片金色沙面才不會被陸地薄板埋掉。
+ */
 export const ODAIBA_PARK_LAND: readonly (readonly [number, number, number, number])[] = [
-  [-104, 8, -10, 22],
+  [-104, -50, -10, 22],
   [44, 116, -10, 22],
 ];
 
@@ -83,12 +86,12 @@ export const ODAIBA_PARK_BENCH = {
   yaw: Math.PI,
 } as const;
 
-/** 和風路燈：只放在下層海濱大道與親水木棧道，不擋住石階、緩坡與 Sky Walk。 */
+/**
+ * 和風路燈：只放在下層海濱大道（z＝−5 一整排）。
+ * 親水木棧道上的照明統一由 `ODAIBA_PARK_WEST_GREEN.waterfrontLamps` 的復古黑路燈負責，
+ * 這裡不得再放第二組木柱路燈，否則兩種燈會疊在同一根柱子旁邊。
+ */
 export const ODAIBA_PARK_LAMPS: readonly (readonly [number, number])[] = [
-  [-50, -10.8],
-  [-44, -10.8],
-  [-38, -10.8],
-  [-32, -10.8],
   [-24, -5],
   [-6, -5],
   [10, -5],
@@ -97,20 +100,27 @@ export const ODAIBA_PARK_LAMPS: readonly (readonly [number, number])[] = [
   [-30, -5],
 ];
 
-/** 分區①：磯浜礁岩（伸入海面的天然灰黑礁石，[x, z, 半徑, 高度]）。 */
+/**
+ * 分區①：磯浜礁岩（天然灰黑礁石，[x, z, 半徑, 高度]）。
+ * 金色沙灘西延之後，礁岩只點綴在沙灘西端與水際線的交界處，不再擋住整片沙面。
+ */
 export const ODAIBA_PARK_REEF: readonly (readonly [number, number, number, number])[] = [
-  [-47.2, -10.9, 1.3, 0.9],
-  [-43.5, -11.5, 1, 0.66],
-  [-40, -10.9, 1.1, 0.78],
-  [-36.4, -11.6, 0.85, 0.55],
-  [-34.6, -10.9, 0.6, 0.42],
+  [-48.6, -12.3, 1.1, 0.78],
+  [-46.2, -12.9, 0.85, 0.58],
+  [-43.6, -13.5, 1, 0.66],
+  [-41.2, -14.1, 0.7, 0.46],
 ];
 
-/** 分區①：入口導覽木牌（雙柱式，柱頂止於牌框下緣，立在下層海濱大道旁）。 */
+/**
+ * 分區①：入口導覽木牌（雙柱式，柱頂止於牌框下緣，立在下層海濱大道旁）。
+ *
+ * `yaw` 以 `Math.PI` 起算：牌面法線 = (sin yaw, cos yaw)，因此文字面正對
+ * −Z（海濱大道與人行步道），而不是背對步道去朝著斜坡綠地。
+ */
 export const ODAIBA_PARK_SIGN = {
   x: -32.5,
   z: -5.2,
-  yaw: 0.2,
+  yaw: Math.PI + 0.2,
   postSpan: 1.6,
   postHeight: 1.3,
   postSize: 0.1,
@@ -178,11 +188,11 @@ export const ODAIBA_PARK_GUIDE_SIGN = {
   boardThickness: 0.05,
 } as const;
 
-/** 分區②：船著場入口的雙柱導覽木牌（面對海濱大道）。 */
+/** 分區②：船著場入口的雙柱導覽木牌（文字面正對海濱大道 −Z 方向）。 */
 export const ODAIBA_PARK_PIER_SIGN = {
   x: -20,
   z: -6.2,
-  yaw: 0,
+  yaw: Math.PI,
   postSpan: 1.7,
   postHeight: 1.35,
   postSize: 0.1,
@@ -192,18 +202,21 @@ export const ODAIBA_PARK_PIER_SIGN = {
 } as const;
 
 /**
- * 分區③：おだいばビーチ（東半部內凹的長弧形金沙灘）。
- * `width` 是從水際線到陸側的整片可行走沙面，沙面由陸側 Y=0 平緩降到
- * 水際線 Y=-0.04；不再有水泥斷層與懸空黃斜板。
+ * 分區③：おだいばビーチ（金色弧形細沙灘）。
+ *
+ * 沙灘從自由女神像正前方（−50）一路沿著海灣岸線延伸到東北側防波堤（44）：
+ * 水際線由 `bulge` 往海面外凸成一道大弧，內陸側固定貼齊海濱大道的下緣
+ * `inlandZ`（−9.4），因此沙面永遠夾在「步道下緣 ↔ 水際線」之間，
+ * 不會再壓到石磚主幹道。沙面由內陸 Y=0 平緩降到水際線 Y=-0.04。
  */
 export const ODAIBA_PARK_BEACH = {
-  minX: 8,
+  minX: -50,
   maxX: 44,
-  /** 岸線往陸側內凹的最大深度（中央最深）。 */
-  inset: 5,
-  /** 沙灘縱深（整片可行走）。 */
-  width: 8,
-  segments: 26,
+  /** 水際線往海面外凸的最大幅度（海灣中央最深）。 */
+  bulge: 7,
+  /** 沙面內陸側邊緣：貼齊海濱大道（z＝−7.6、寬 3.6）的下緣。 */
+  inlandZ: -9.4,
+  segments: 48,
 } as const;
 
 /** 分區③：艇庫（ボード保管庫）與沙灘上的「遊泳・釣り禁止」木牌。 */
@@ -216,9 +229,10 @@ export const ODAIBA_PARK_BOARD_SHED = {
   roofHeight: 1.1,
 } as const;
 
+/** 分區③：沙灘上的「遊泳・釣り禁止」木牌（立在沙面內陸側，文字面正對步道）。 */
 export const ODAIBA_PARK_BEACH_SIGN = {
   x: 26,
-  z: -1.4,
+  z: -10.6,
   yaw: 0.12,
   postSpan: 1.2,
   postHeight: 1.15,
@@ -227,6 +241,9 @@ export const ODAIBA_PARK_BEACH_SIGN = {
   boardHeight: 0.66,
   boardThickness: 0.05,
 } as const;
+
+/** 分區②與分區④的水上巴士碼頭結構、二樓木甲板露台尺寸另放 `odaibaParkStructures`。 */
+export { ODAIBA_PARK_CANOPY, ODAIBA_PARK_GANTRY, ODAIBA_PARK_MALL_TERRACE } from './odaibaParkStructures';
 
 /** 分區③：Marine House（マリンハウス）與戶外木甲板。 */
 export const ODAIBA_PARK_MARINE_HOUSE = {
@@ -351,6 +368,10 @@ export const ODAIBA_PARK_COLORS = {
   concrete: '#D8D4CC',
   glassBlue: '#7FA8C4',
   teal: '#3E7C8C',
+  /** 水上バス乗り場龍門架的水藍色（東京灣的招牌色）。 */
+  skyBlue: '#3FA9CE',
+  /** 白色弧形頂棚的暖白。 */
+  canopy: '#F7F5EF',
   screen: '#1C2530',
   neon: '#7FE3FF',
   sail: ['#E2554F', '#F0A13E', '#F2D24E', '#6FBF74', '#5B9BD5'],

@@ -16,6 +16,7 @@ import {
 } from '../../../data/world/odaibaParkLayout';
 import { geo, type PartGroup, type PartVec3 } from './districtParts';
 import { doublePostSign, many, one, signFaceOffsets } from './odaibaParkKit';
+import { odaibaParkFortDetailParts } from './odaibaParkFortDetailParts';
 import { getOdaibaParkTerrainHeight, odaibaParkFortStairAxis, odaibaParkHexRadius } from './odaibaParkTerrain';
 
 const FORT = ODAIBA_PARK_FORT;
@@ -324,5 +325,7 @@ export function odaibaParkFortParts(): PartGroup[] {
     ...kamadoParts(),
     ...fortGreeneryParts(),
     ...fortSignParts(),
+    // 石垣腰帶、石階前的石門、火藥庫前庭與砲眼胸牆等江戶遺構細節。
+    ...odaibaParkFortDetailParts(),
   ];
 }

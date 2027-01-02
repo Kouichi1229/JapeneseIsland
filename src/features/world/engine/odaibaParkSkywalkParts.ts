@@ -11,6 +11,8 @@ import {
   ODAIBA_PARK_TERRACE as TERR,
 } from '../../../data/world/odaibaParkWestLayout';
 import { geo, mat, part, type PartGroup, type PartPose, type PartVec3 } from './districtParts';
+import { railBarGeometry, railBarPose, railPostPositions } from './odaibaParkRailing';
+import { odaibaParkSkywalkDetailParts } from './odaibaParkSkywalkDetailParts';
 import {
   SKYWALK_LOWER_Y,
   skywalkAccessRamp,
@@ -22,22 +24,8 @@ import {
   skywalkRailingRuns,
 } from './odaibaParkSkywalkPlan';
 
-type Point3 = { x: number; y: number; z: number };
 const UNIT_BOX = geo.box(1, 1, 1);
 const UNIT_CYLINDER = geo.cylinder(1, 1, 1, 12);
-
-/** 兩點之間的箱體（長軸沿本地 +Z）：扶手、斜梁與橫樑共用。 */
-function betweenBox(a: Point3, b: Point3, width: number, height: number): PartPose {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const dz = b.z - a.z;
-  const horizontal = Math.hypot(dx, dz);
-  return {
-    position: [(a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2] as PartVec3,
-    rotation: [-Math.atan2(dy, horizontal), Math.atan2(dx, dz), 0] as PartVec3,
-    scale: [width, height, Math.hypot(horizontal, dy)] as PartVec3,
-  };
-}
 
 /** Sky Walk 橋面：米白色橋板、深色收邊與兩道縱向鋼梁。 */
 function corridorDeckParts(): PartGroup[] {
@@ -131,43 +119,25 @@ function terraceParts(): PartGroup[] {
   ];
 }
 
-/** 細金屬扶手：一道主橫桿＋兩道細橫桿＋等距垂直立柱。 */
+/**
+ * 細金屬扶手：一道主橫桿＋兩道細橫桿＋等距垂直立柱。
+ *
+ * 橫桿姿態一律走 `odaibaParkRailing` 的 `railBarPose`：長軸沿線段、
+ * 俯仰角等於 `atan2(Δy, 水平長度)`，因此斜坡與木階梯兩側的扶手
+ * 完全平行於坡面，立柱也等距落在坡面上（不再水平硬插、坡頂懸空）。
+ */
 function railParts(): PartGroup[] {
   const tops: PartPose[] = [];
   const mids: PartPose[] = [];
   const posts: PartPose[] = [];
   for (const run of skywalkRailingRuns()) {
-    tops.push(betweenBox(
-      { x: run.from[0], z: run.from[1], y: run.fromY + run.height },
-      { x: run.to[0], z: run.to[1], y: run.toY + run.height },
-      0.05,
-      0.05,
-    ));
-    for (const ratio of [0.42, 0.68]) {
-      mids.push(betweenBox(
-        { x: run.from[0], z: run.from[1], y: run.fromY + run.height * ratio },
-        { x: run.to[0], z: run.to[1], y: run.toY + run.height * ratio },
-        0.025,
-        0.025,
-      ));
-    }
-    const length = Math.hypot(run.to[0] - run.from[0], run.to[1] - run.from[1]);
-    const count = Math.max(2, Math.round(length / SKY.railSpacing) + 1);
-    for (let index = 0; index < count; index += 1) {
-      const t = index / (count - 1);
-      posts.push({
-        position: [
-          run.from[0] + (run.to[0] - run.from[0]) * t,
-          run.fromY + (run.toY - run.fromY) * t + run.height / 2,
-          run.from[1] + (run.to[1] - run.from[1]) * t,
-        ] as PartVec3,
-        scale: [0.045, run.height, 0.045] as PartVec3,
-      });
-    }
+    tops.push(railBarPose(run, 1, 0.05, 0.05));
+    for (const ratio of [0.42, 0.68]) mids.push(railBarPose(run, ratio, 0.025, 0.025));
+    posts.push(...railPostPositions(run, SKY.railSpacing, 0.045));
   }
   return [
-    part(UNIT_BOX, mat(SKY.colors.rail, { roughness: 0.42, metalness: 0.55 }), tops, { castShadow: true }),
-    part(UNIT_BOX, mat(SKY.colors.rail, { roughness: 0.46, metalness: 0.5 }), mids),
+    part(railBarGeometry(), mat(SKY.colors.rail, { roughness: 0.42, metalness: 0.55 }), tops, { castShadow: true }),
+    part(railBarGeometry(), mat(SKY.colors.rail, { roughness: 0.46, metalness: 0.5 }), mids),
     part(UNIT_BOX, mat(SKY.colors.steel, { roughness: 0.5, metalness: 0.45 }), posts),
   ];
 }
@@ -239,6 +209,7 @@ export function odaibaParkSkywalkParts(): PartGroup[] {
     ...railParts(),
     ...stairParts(),
     ...rampParts(),
+    ...odaibaParkSkywalkDetailParts(),
   ];
 }
 

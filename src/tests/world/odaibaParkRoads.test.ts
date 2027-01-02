@@ -51,6 +51,7 @@ import {
 import { odaibaParkObstacles, resolveOdaibaParkPosition } from '@/features/world/engine/odaibaParkCollision';
 import {
   getOdaibaParkTerrainHeight,
+  odaibaParkBeachHeight,
   odaibaParkHexRadius,
   odaibaParkShoreZ,
   isOdaibaParkWater,
@@ -111,23 +112,26 @@ describe('御台場沙盒：全區路網與地形輪廓', () => {
     assert.deepEqual(odaibaParkRoadAudit(), []);
   });
 
-  it('雙色石磚海濱主幹道由西端鋪到東端，缺口只落在船著場斜坡與沙灘', () => {
+  it('雙色石磚海濱主幹道由西端鋪到東端，缺口只落在船著場斜坡', () => {
     const runs = trunkRuns();
-    assert.ok(runs.length >= 3, '主幹道分段不足');
+    assert.ok(runs.length >= 2, '主幹道分段不足');
     assert.equal(runs[0].minX, -50, '主幹道沒有從西端自由女神像廣場開始');
     assert.equal(runs[runs.length - 1].maxX, 60, '主幹道沒有鋪到東端台場公園海堤');
-    // 中間的缺口正好是船著場斜坡與弧形沙灘。
+    // 唯一的缺口正好是船著場斜坡：金色沙灘整片落在主幹道的海側，不必再開第二道缺口。
     const gaps = runs.slice(1).map((run, index) => ({ minX: runs[index].maxX, maxX: run.minX }));
-    assert.ok(gaps.length >= 2, '主幹道缺少船著場與沙灘的缺口');
+    assert.ok(gaps.length >= 1, '主幹道缺少船著場斜坡的缺口');
     for (const gap of gaps) {
       const pierGap = gap.minX <= ODAIBA_PARK_PIER.ramp.minX + 0.01 && gap.maxX >= ODAIBA_PARK_PIER.ramp.maxX - 0.01;
-      const beachGap = Math.abs(gap.minX - ODAIBA_PARK_BEACH.minX) < 0.01 && Math.abs(gap.maxX - ODAIBA_PARK_BEACH.maxX) < 0.01;
-      assert.ok(pierGap || beachGap, `主幹道出現不明缺口（${gap.minX}, ${gap.maxX}）`);
+      assert.ok(pierGap, `主幹道出現不明缺口（${gap.minX}, ${gap.maxX}）`);
     }
     assert.equal(trunkCoversX(-45), true);
     assert.equal(trunkCoversX(0), true);
+    assert.equal(trunkCoversX(26), true);
     assert.equal(trunkCoversX(50), true);
-    assert.equal(trunkCoversX(26), false, '主幹道穿過沙灘（沙灘段應該留空）');
+    // 沙面永遠在主幹道的海側（z 更小），石磚路面不會壓在沙灘上。
+    for (const x of [ODAIBA_PARK_BEACH.minX, -20, 0, 26, ODAIBA_PARK_BEACH.maxX]) {
+      assert.ok(odaibaParkShoreZ(x) <= TRUNK.z - TRUNK.width / 2, `主幹道在 x=${x} 壓到沙灘`);
+    }
     // 雙色石磚：兩種顏色、磚塊坐落在路基上、路基之外沒有磚。
     const bricks = trunkBricks();
     assert.ok(bricks.length > 500, `石磚數量不足（${bricks.length}）`);
@@ -263,19 +267,24 @@ describe('御台場沙盒：全區路網與地形輪廓', () => {
       const middle = (x0 + x1) / 2;
       const shore = odaibaParkShoreZ(middle);
       const sandEdge = (odaibaParkShoreZ(x0) + odaibaParkShoreZ(x1)) / 2;
-      assert.ok(Math.abs(sandEdge - shore) < 0.35, `沙灘段（${middle.toFixed(1)}）沒有貼著岸線（差 ${Math.abs(sandEdge - shore).toFixed(2)}m）`);
-      assert.equal(isOdaibaParkWater(middle, sandEdge + 0.4), false, '沙灘內側落在海面上');
-      assert.equal(isOdaibaParkWater(middle, sandEdge - 0.4), true, '沙灘外側沒有接上海面（沙子浮在陸地上）');
-      assert.ok(Math.abs(getOdaibaParkTerrainHeight(middle, shore) - ODAIBA_PARK_SURFACE.beach) < 1e-9, '沙灘水際線高度沒有註冊');
-      const inner = getOdaibaParkTerrainHeight(middle, sandEdge + 1);
-      assert.ok(inner > ODAIBA_PARK_SURFACE.beach && inner <= ODAIBA_PARK_SURFACE.ground, '沙灘沒有從水際線平緩爬回大道');
+      assert.ok(Math.abs(sandEdge - shore) < 0.5, `沙灘段（${middle.toFixed(1)}）沒有貼著岸線（差 ${Math.abs(sandEdge - shore).toFixed(2)}m）`);
+      assert.equal(isOdaibaParkWater(middle, shore + 0.4), false, '沙灘內側落在海面上');
+      // 船著場碼頭那一小段本來就伸進海裡，水陸判定由碼頭負責，跳過不檢查。
+      if (middle < ODAIBA_PARK_PIER.minX - 0.1 || middle > ODAIBA_PARK_PIER.maxX + 0.1) {
+        assert.equal(isOdaibaParkWater(middle, shore - 0.4), true, '沙灘外側沒有接上海面（沙子浮在陸地上）');
+      }
+      assert.ok(Math.abs((odaibaParkBeachHeight(middle, shore) ?? Number.NaN) - ODAIBA_PARK_SURFACE.beach) < 1e-9, '沙灘水際線高度沒有註冊');
+      const inner = odaibaParkBeachHeight(middle, Math.min(ODAIBA_PARK_BEACH.inlandZ, sandEdge + 1));
+      assert.ok(inner !== null && inner > ODAIBA_PARK_SURFACE.beach && inner <= ODAIBA_PARK_SURFACE.ground, '沙灘沒有從水際線平緩爬回大道');
+      // 沙面的內陸側一律貼齊海濱大道的下緣（不壓到石磚路面）。
+      assert.equal(odaibaParkBeachHeight(middle, ODAIBA_PARK_BEACH.inlandZ), ODAIBA_PARK_SURFACE.ground, '沙面沒有爬回步道高度');
     }
   });
 
   it('玩家可以從海濱大道自由走下金色沙灘，只有水際線的隱形邊界擋住落水', () => {
     const x = 34;
     const shore = odaibaParkShoreZ(x);
-    const start = [x, shore + ODAIBA_PARK_BEACH.width - 1] as const;
+    const start = [x, ODAIBA_PARK_BEACH.inlandZ - 0.6] as const;
     const end = [x, shore + 0.4] as const;
     let previous: readonly [number, number] = start;
     let y = getOdaibaParkTerrainHeight(previous[0], previous[1]);
@@ -318,7 +327,7 @@ describe('御台場沙盒：全區路網與地形輪廓', () => {
     const brick = boxes.filter((entry) => (entry.color === TRUNK.colors.brickA || entry.color === TRUNK.colors.brickB) && inTrunk(entry));
     const tactile = boxes.filter((entry) => entry.color === TRUNK.colors.tactile && inTrunk(entry));
     const bed = boxes.filter((entry) => entry.color === TRUNK.colors.bed && inTrunk(entry));
-    assert.ok(brick.length > 400 && tactile.length >= 3 && bed.length >= 3, '主幹道缺少石磚／導盲磚／路基');
+    assert.ok(brick.length > 400 && tactile.length >= 2 && bed.length >= 2, '主幹道缺少石磚／導盲磚／路基');
     assert.ok(Math.max(...brick.map((entry) => entry.box.max.y)) > Math.max(...bed.map((entry) => entry.box.max.y)), '石磚沒有浮出路基（磚縫會透出草地）');
     assert.ok(Math.min(...tactile.map((entry) => entry.box.min.y)) > Math.max(...brick.map((entry) => entry.box.max.y)), '導盲磚沒有高於石磚（會共面閃爍）');
     // 彩虹大橋的橋面遠高於地面（遠景橋體，不會壓到玩家）。

@@ -12,6 +12,9 @@ import {
 } from '../../../data/world/odaibaParkLayout';
 import { ODAIBA_PARK_WEST_GREEN as GREEN } from '../../../data/world/odaibaParkWestLayout';
 import { geo, mat, part, type PartGroup, type PartVec3 } from './districtParts';
+import { many } from './odaibaParkKit';
+import { odaibaParkWaterfrontRailRuns } from './odaibaParkLamps';
+import { railBarGeometry, railBarPose, railPostPositions } from './odaibaParkRailing';
 
 const UNIT_BOX = geo.box(1, 1, 1);
 const UNIT_CYLINDER = geo.cylinder(1, 1, 1, 7);
@@ -85,15 +88,23 @@ function benchRowParts(): PartGroup[] {
   ];
 }
 
-/** 親水側深棕金屬欄杆與復古黑色路燈（沿微抬 4cm 的木棧道外緣）。 */
+/**
+ * 親水側深棕金屬欄杆與復古黑色路燈（沿微抬 4cm 的木棧道外緣）。
+ *
+ * 兩道橫桿一律沿 X 方向鋪（`railBarPose` 的長軸就是線段方向）：舊寫法把
+ * 長軸寫在本地 +Z，結果兩根 21.6m 的深色細長桿直接穿過木棧道、越過路燈
+ * 一路懸空伸進海面中央——就是施工單要刪掉的那兩條黑線。
+ */
 function waterfrontParts(): PartGroup[] {
   const rail = GREEN.waterfrontRail;
-  const length = rail.toX - rail.fromX;
-  const posts: PartVec3[] = [];
-  const count = Math.max(2, Math.round(length / 0.9));
-  for (let index = 0; index <= count; index += 1) {
-    posts.push([rail.fromX + (length * index) / count, DECK_Y + rail.height / 2, rail.z] as PartVec3);
-  }
+  const runs = odaibaParkWaterfrontRailRuns().map((segment) => ({
+    from: [segment.fromX, rail.z] as const,
+    to: [segment.toX, rail.z] as const,
+    fromY: DECK_Y,
+    toY: DECK_Y,
+    height: rail.height,
+  }));
+  const posts = runs.flatMap((run) => railPostPositions(run, 0.9, 0.06));
   const lamps: PartVec3[] = [];
   const lanterns: PartVec3[] = [];
   const caps: PartVec3[] = [];
@@ -103,16 +114,15 @@ function waterfrontParts(): PartGroup[] {
     caps.push([x, DECK_Y + 2.16, rail.z + 0.55] as PartVec3);
   }
   return [
-    part(UNIT_BOX, mat(RAIL_METAL, { roughness: 0.5, metalness: 0.55 }), posts.map((position) => ({
-      position,
-      scale: [0.06, rail.height, 0.06] as PartVec3,
-    }))),
-    part(geo.box(0.07, 0.07, length), mat(RAIL_METAL, { roughness: 0.45, metalness: 0.6 }), {
-      position: [(rail.fromX + rail.toX) / 2, DECK_Y + rail.height, rail.z] as PartVec3,
-    }, { castShadow: true }),
-    part(geo.box(0.05, 0.05, length), mat(RAIL_METAL, { roughness: 0.5, metalness: 0.55 }), {
-      position: [(rail.fromX + rail.toX) / 2, DECK_Y + rail.height * 0.55, rail.z] as PartVec3,
-    }),
+    part(UNIT_BOX, mat(RAIL_METAL, { roughness: 0.5, metalness: 0.55 }), posts),
+    // 下沙灘缺口的木踏板：木棧道與沙面只差 5cm，踏板把落差收成一小階。
+    many(geo.box(GREEN.beachAccess.width - 0.3, 0.08, 0.5), C.plankA, [[
+      GREEN.beachAccess.x,
+      DECK_Y - 0.03,
+      rail.z - 0.34,
+    ] as PartVec3], { roughness: 0.92, flatShading: true }, {}, { receiveShadow: true }),
+    part(railBarGeometry(), mat(RAIL_METAL, { roughness: 0.45, metalness: 0.6 }), runs.map((run) => railBarPose(run, 1, 0.07, 0.07)), { castShadow: true }),
+    part(railBarGeometry(), mat(RAIL_METAL, { roughness: 0.5, metalness: 0.55 }), runs.map((run) => railBarPose(run, 0.55, 0.05, 0.05))),
     part(UNIT_CYLINDER, mat(LAMP_BLACK, { roughness: 0.6, metalness: 0.35 }), lamps.map((position) => ({
       position,
       scale: [0.06, 1.9, 0.06] as PartVec3,
