@@ -214,6 +214,38 @@ describe('立山黑部・島心「立山室堂山莊」與全場景零漂浮碎�
     }
   });
 
+  it('室堂山莊整體抬升到雪面：門框、窗戶與一樓牆身完整露出、基座仍微微入地', () => {
+    const site = TATEYAMA_TRAILHEAD;
+    const hut = site.hut;
+    const profile = tateyamaRoofProfile();
+    const parts = tateyamaTrailheadParts();
+    assert.ok(site.groundY > 0.5, '山莊沒有抬到島面高度');
+    assert.equal(profile.groundY, site.groundY, '屋頂剖面沒有跟著雪面抬升');
+    const boxes = worldBoxes(parts);
+    // 石砌基座：底部微微深入雪面（0～0.1），頂面在雪面之上 → 不是浮空也不會半身陷雪。
+    const base = boxes.find((entry) => entry.color === site.stoneColor && entry.box.max.x - entry.box.min.x > hut.width);
+    assert.ok(base, '缺少石砌基座');
+    assert.ok(base.box.min.y <= site.groundY - 0.004, '基座底部浮在雪面上');
+    assert.ok(base.box.min.y >= site.groundY - 0.1, '基座埋進雪裡太深');
+    // 牆身、窗戶與看板全部在雪面之上。
+    const walls = boxes.filter((entry) => entry.color === site.wallColor);
+    assert.ok(walls.length > 0, '缺少牆身');
+    for (const wall of walls) {
+      assert.ok(wall.box.min.y >= site.groundY - 0.01, `牆身沉進雪裡（${wall.box.min.y.toFixed(3)}）`);
+    }
+    for (const window of boxes.filter((entry) => entry.color === site.windowColor)) {
+      assert.ok(window.box.min.y >= site.groundY + 0.2, '窗戶被雪埋住');
+    }
+    const sign = tateyamaHutSignFrame();
+    // 看板的兩根立柱：柱腳正好踩在雪面上（不是插在半空、也不是沉進雪裡）。
+    const posts = boxes.filter((entry) => entry.color === site.woodColor
+      && Math.abs(entry.box.min.y - sign.baseY) < 0.02);
+    assert.ok(posts.length >= 2, `看板立柱沒有踩在雪面上（${posts.length} 根）`);
+    // 量測高度不含地面偏移（避免抬升後把牆身比例算壞）。
+    const metrics = tateyamaHutMetrics();
+    assert.ok(metrics.totalHeight <= hut.baseHeight + hut.wallHeight + hut.roofHeight + 0.2, '山莊高度被地面偏移污染');
+  });
+
   it('正面看板在門口旁，支柱頂端嚴格止於牌框下緣、不貫穿牌面', () => {
     const hut = TATEYAMA_TRAILHEAD.hut;
     const sign = tateyamaHutSignFrame();

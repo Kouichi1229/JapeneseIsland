@@ -1,0 +1,195 @@
+/**
+ * 御台場海濱公園＆台場公園沙盒的全部實體碰撞（純數學，禁 three／React）。
+ *
+ * 建築、石座、長椅、礁岩、船體、商場、電子看板與所有護欄的包圍盒都集中在這裡，
+ * 由 `resolveOdaibaParkPosition` 把玩家推出障礙物；撞到海面就退回上一個安全位置。
+ * 走面高度一律向 `odaibaParkTerrain` 查詢，碰撞與地形不會各寫一套。
+ */
+import {
+  ODAIBA_PARK_AQUA_CITY,
+  ODAIBA_PARK_BEACH_SIGN,
+  ODAIBA_PARK_BENCH,
+  ODAIBA_PARK_BOARD_SHED,
+  ODAIBA_PARK_BOUNDS,
+  ODAIBA_PARK_BRIDGE,
+  ODAIBA_PARK_DECKS,
+  ODAIBA_PARK_DECK,
+  ODAIBA_PARK_DIGITAL_BOARD,
+  ODAIBA_PARK_FORT_SIGN,
+  ODAIBA_PARK_GUIDE_SIGN,
+  ODAIBA_PARK_LAMPS,
+  ODAIBA_PARK_LIBERTY,
+  ODAIBA_PARK_MARINE_HOUSE,
+  ODAIBA_PARK_OFFICE,
+  ODAIBA_PARK_PIER,
+  ODAIBA_PARK_PIER_SIGN,
+  ODAIBA_PARK_PLANTERS,
+  ODAIBA_PARK_PLANTER_SIZE,
+  ODAIBA_PARK_REEF,
+  ODAIBA_PARK_RELICS,
+  ODAIBA_PARK_SEA_BUS,
+  ODAIBA_PARK_SIGN,
+  ODAIBA_PARK_SPAWN,
+  ODAIBA_PARK_WAITING_ROOM,
+} from '../../../data/world/odaibaParkLayout';
+import {
+  ODAIBA_PARK_PLAYER_RADIUS,
+  ODAIBA_PARK_WATER_MARGIN,
+  isOdaibaParkWater,
+  odaibaParkShoreZ,
+  type ParkRect,
+} from './odaibaParkTerrain';
+
+export type ParkObstacle =
+  | { kind: 'circle'; x: number; z: number; radius: number }
+  | ({ kind: 'rect' } & ParkRect);
+
+/** 沿線段鋪護欄碰撞圓（碼頭與陸橋的兩側，角色只能走中央）。 */
+function railCircles(from: readonly [number, number], to: readonly [number, number], radius = 0.16): ParkObstacle[] {
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const steps = Math.max(1, Math.ceil(length / 0.55));
+  return Array.from({ length: steps + 1 }, (_, index) => {
+    const t = index / steps;
+    return {
+      kind: 'circle' as const,
+      x: from[0] + (to[0] - from[0]) * t,
+      z: from[1] + (to[1] - from[1]) * t,
+      radius,
+    };
+  });
+}
+
+/** 建築與造景的軸向包圍盒（`pad` 為外牆厚度的保守值）。 */
+function footprint(spec: { x: number; z: number; width: number; depth: number }, pad = 0): ParkObstacle {
+  return {
+    kind: 'rect',
+    minX: spec.x - spec.width / 2 - pad,
+    maxX: spec.x + spec.width / 2 + pad,
+    minZ: spec.z - spec.depth / 2 - pad,
+    maxZ: spec.z + spec.depth / 2 + pad,
+  };
+}
+
+/** 沙盒全部實體碰撞：建築、石座、長椅、礁岩、船、商場、遺跡與所有護欄（靜態，只建一次）。 */
+let cachedObstacles: ParkObstacle[] | null = null;
+
+export function odaibaParkObstacles(): ParkObstacle[] {
+  cachedObstacles ??= buildOdaibaParkObstacles();
+  return cachedObstacles;
+}
+
+function buildOdaibaParkObstacles(): ParkObstacle[] {
+  const pier = ODAIBA_PARK_PIER;
+  const bridge = ODAIBA_PARK_BRIDGE;
+  const deck = ODAIBA_PARK_DECK;
+  const liberty = ODAIBA_PARK_LIBERTY;
+  const obstacles: ParkObstacle[] = [
+    // 分區①：自由女神像雙層石座與雙人長椅
+    {
+      kind: 'rect',
+      minX: liberty.x - liberty.plinth.lowerSize / 2,
+      maxX: liberty.x + liberty.plinth.lowerSize / 2,
+      minZ: liberty.z - liberty.plinth.lowerSize / 2,
+      maxZ: liberty.z + liberty.plinth.lowerSize / 2,
+    },
+    footprint({ x: ODAIBA_PARK_BENCH.x, z: ODAIBA_PARK_BENCH.z, width: ODAIBA_PARK_BENCH.width, depth: ODAIBA_PARK_BENCH.depth }),
+    // 分區②：候船室、管理事務所、船體與雙柱導覽牌
+    footprint(ODAIBA_PARK_WAITING_ROOM),
+    footprint(ODAIBA_PARK_OFFICE),
+    footprint({ x: ODAIBA_PARK_SEA_BUS.x, z: ODAIBA_PARK_SEA_BUS.z, width: ODAIBA_PARK_SEA_BUS.width, depth: ODAIBA_PARK_SEA_BUS.length }),
+    // 分區③：艇庫、Marine House 與戶外木甲板
+    footprint(ODAIBA_PARK_BOARD_SHED),
+    footprint(ODAIBA_PARK_MARINE_HOUSE),
+    // 分區④：兩座大型海濱商場與電子看板的雙柱
+    footprint(ODAIBA_PARK_AQUA_CITY),
+    footprint(ODAIBA_PARK_DECKS),
+    // 分區⑤：四大史跡的實體基座
+    footprint(ODAIBA_PARK_RELICS.cannon),
+    footprint(ODAIBA_PARK_RELICS.magazine),
+    footprint(ODAIBA_PARK_RELICS.jinya),
+    footprint(ODAIBA_PARK_RELICS.kamado),
+  ];
+  for (const [x, z] of ODAIBA_PARK_PLANTERS) {
+    obstacles.push(footprint({ x, z, width: ODAIBA_PARK_PLANTER_SIZE.width, depth: ODAIBA_PARK_PLANTER_SIZE.depth }));
+  }
+  for (const [x, z] of ODAIBA_PARK_LAMPS) obstacles.push({ kind: 'circle', x, z, radius: 0.16 });
+  for (const [x, z, radius] of ODAIBA_PARK_REEF) obstacles.push({ kind: 'circle', x, z, radius: radius * 0.8 });
+  for (const post of [ODAIBA_PARK_SIGN, ODAIBA_PARK_GUIDE_SIGN, ODAIBA_PARK_BEACH_SIGN, ODAIBA_PARK_PIER_SIGN, ODAIBA_PARK_FORT_SIGN, ODAIBA_PARK_DIGITAL_BOARD]) {
+    for (const side of [-1, 1]) {
+      obstacles.push({
+        kind: 'circle',
+        x: post.x + Math.cos(post.yaw) * (side * post.postSpan) / 2,
+        z: post.z - Math.sin(post.yaw) * (side * post.postSpan) / 2,
+        radius: post.postSize * 1.2,
+      });
+    }
+  }
+  // 木棧道三面護欄（東側整段是下坡道，留空給玩家走進廣場）
+  obstacles.push(...railCircles([deck.minX, deck.minZ], [deck.minX, deck.maxZ]));
+  obstacles.push(...railCircles([deck.minX, deck.maxZ], [deck.rampMaxX, deck.maxZ]));
+  obstacles.push(...railCircles([deck.minX, deck.minZ], [deck.rampMaxX, deck.minZ]));
+  // 碼頭棧橋與陸橋兩側護欄
+  obstacles.push(...railCircles([pier.minX, pier.minZ], [pier.minX, pier.maxZ]));
+  obstacles.push(...railCircles([pier.maxX, pier.minZ], [pier.maxX, pier.maxZ]));
+  obstacles.push(...railCircles([pier.minX, pier.minZ], [pier.maxX, pier.minZ]));
+  const bridgeDx = bridge.to[0] - bridge.from[0];
+  const bridgeDz = bridge.to[1] - bridge.from[1];
+  const bridgeLen = Math.hypot(bridgeDx, bridgeDz);
+  const nx = (bridgeDz / bridgeLen) * (bridge.width / 2);
+  const nz = (-bridgeDx / bridgeLen) * (bridge.width / 2);
+  obstacles.push(...railCircles([bridge.from[0] + nx, bridge.from[1] + nz], [bridge.to[0] + nx, bridge.to[1] + nz], 0.14));
+  obstacles.push(...railCircles([bridge.from[0] - nx, bridge.from[1] - nz], [bridge.to[0] - nx, bridge.to[1] - nz], 0.14));
+  return obstacles;
+}
+
+/** 把座標推出所有碰撞箱；撞到海面就退回上一個安全位置。 */
+export function resolveOdaibaParkPosition(
+  x: number,
+  z: number,
+  previous?: readonly [number, number],
+): readonly [number, number] {
+  const radius = ODAIBA_PARK_PLAYER_RADIUS;
+  let px = Math.min(ODAIBA_PARK_BOUNDS.maxX, Math.max(ODAIBA_PARK_BOUNDS.minX, x));
+  let pz = Math.min(ODAIBA_PARK_BOUNDS.maxZ, Math.max(ODAIBA_PARK_BOUNDS.minZ, z));
+  for (let pass = 0; pass < 2; pass += 1) {
+    for (const obstacle of odaibaParkObstacles()) {
+      if (obstacle.kind === 'circle') {
+        const dx = px - obstacle.x;
+        const dz = pz - obstacle.z;
+        const distance = Math.hypot(dx, dz);
+        const minimum = obstacle.radius + radius;
+        if (distance < minimum) {
+          if (distance < 1e-5) { px = obstacle.x + minimum; } else {
+            px = obstacle.x + (dx / distance) * minimum;
+            pz = obstacle.z + (dz / distance) * minimum;
+          }
+        }
+        continue;
+      }
+      const minX = obstacle.minX - radius;
+      const maxX = obstacle.maxX + radius;
+      const minZ = obstacle.minZ - radius;
+      const maxZ = obstacle.maxZ + radius;
+      if (px <= minX || px >= maxX || pz <= minZ || pz >= maxZ) continue;
+      const left = px - minX;
+      const right = maxX - px;
+      const back = pz - minZ;
+      const front = maxZ - pz;
+      const shortest = Math.min(left, right, back, front);
+      if (shortest === left) px = minX;
+      else if (shortest === right) px = maxX;
+      else if (shortest === back) pz = minZ;
+      else pz = maxZ;
+    }
+  }
+  if (isOdaibaParkWater(px, pz)) {
+    if (previous) return previous;
+    return [px, odaibaParkShoreZ(px) + ODAIBA_PARK_WATER_MARGIN + 0.05] as const;
+  }
+  return [px, pz] as const;
+}
+
+/** 玩家進入沙盒的落點（已套用碰撞，落在木棧道甲板上）。 */
+export function odaibaParkSpawnPoint(): readonly [number, number] {
+  return resolveOdaibaParkPosition(ODAIBA_PARK_SPAWN[0], ODAIBA_PARK_SPAWN[1]);
+}

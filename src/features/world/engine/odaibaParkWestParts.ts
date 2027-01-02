@@ -1,8 +1,8 @@
 /**
- * 分區①：西側海濱木棧道與自由女神像展望台（純幾何，禁 three／React）。
+ * 分區①：西側海濱木棧道廣場與自由女神像展望台（純幾何，禁 three／React）。
  *
- * 內容：抬高 0.45 的木棧道甲板與東側下坡道、三面木欄杆、和風路燈、
- * 雙人木長椅、お台場海浜公園導覽木牌、自由女神像的雙層花崗岩基座，
+ * 內容：抬高 0.45 的寬闊木棧道甲板與東側下坡道、三面木欄杆、和風路燈、
+ * 花崗岩花台、雙人木長椅、お台場海浜公園導覽木牌、自由女神像的雙層花崗岩基座，
  * 以及伸入海面的天然灰黑礁岩「磯浜」。行走高度全部來自 `odaibaParkTerrain`。
  */
 import {
@@ -11,16 +11,19 @@ import {
   ODAIBA_PARK_DECK,
   ODAIBA_PARK_LAMPS,
   ODAIBA_PARK_LIBERTY,
+  ODAIBA_PARK_PLANTER_SIZE,
+  ODAIBA_PARK_PLANTERS,
   ODAIBA_PARK_REEF,
   ODAIBA_PARK_SIGN,
   ODAIBA_PARK_SURFACE,
 } from '../../../data/world/odaibaParkLayout';
 import { geo, type PartGroup, type PartVec3 } from './districtParts';
-import { doublePostSign, many, one, railRun } from './odaibaParkKit';
+import { doublePostSign, many, one, railRun, signFaceOffsets } from './odaibaParkKit';
 import { getOdaibaParkTerrainHeight } from './odaibaParkTerrain';
 
 const DECK = ODAIBA_PARK_DECK;
 const DECK_Y = ODAIBA_PARK_SURFACE.deck;
+const GROUND_Y = ODAIBA_PARK_SURFACE.ground;
 
 /** 木棧道甲板本體：頂面 0.42，木板的走面 0.45（分層 ≥0.015，不閃爍）。 */
 function deckParts(): PartGroup[] {
@@ -40,12 +43,12 @@ function deckParts(): PartGroup[] {
     one(geo.box(width, 0.52, depth), C.woodDark, [centerX, 0.16, centerZ], { roughness: 0.96, flatShading: true }, {}, { receiveShadow: true }),
     many(geo.box(width - 0.06, 0.03, depth / plankCount - 0.04), C.plankA, even, { roughness: 0.9, flatShading: true }, {}, { receiveShadow: true }),
     many(geo.box(width - 0.06, 0.03, depth / plankCount - 0.04), C.plankB, odd, { roughness: 0.9, flatShading: true }, {}, { receiveShadow: true }),
-    // 東側下坡道：從甲板 0.45 平順接到海濱步道 0.30。
-    one(geo.box(1.03, 0.08, depth), C.plankB, [
+    // 東側下坡道：從甲板 0.45 平順接到海濱大道 0.30。
+    one(geo.box(1.66, 0.08, depth), C.plankB, [
       (DECK.maxX + DECK.rampMaxX) / 2,
-      (DECK_Y + ODAIBA_PARK_SURFACE.ground) / 2 - 0.04,
+      (DECK_Y + GROUND_Y) / 2 - 0.04,
       centerZ,
-    ], { roughness: 0.92, flatShading: true }, { rotation: [0, 0, -0.1489] }, { receiveShadow: true }),
+    ], { roughness: 0.92, flatShading: true }, { rotation: [0, 0, -0.0905] }, { receiveShadow: true }),
     // 甲板下方的木樁：把整座棧道釘在地面上（不是浮空的盒子）。
     many(geo.cylinder(0.09, 0.11, 0.5, 6), C.wood, [-1, 1].flatMap((sx) => [-1, 0, 1].map((sz) => [
       centerX + sx * (width / 2 - 0.35),
@@ -55,7 +58,7 @@ function deckParts(): PartGroup[] {
   ];
 }
 
-/** 三面木護欄（東側是下坡道，留空讓玩家走進海濱步道）。 */
+/** 三面木護欄（東側是下坡道，留空讓玩家走進海濱大道）。 */
 function deckRailParts(): PartGroup[] {
   const rail = { height: DECK.railHeight, color: C.woodLight, postColor: C.woodDark };
   return [
@@ -86,14 +89,32 @@ function lampParts(): PartGroup[] {
   return parts;
 }
 
+/** 花崗岩花台與低矮灌木：把寬闊的甲板廣場切成好逛的區塊。 */
+function planterParts(): PartGroup[] {
+  const size = ODAIBA_PARK_PLANTER_SIZE;
+  const spots: PartVec3[] = ODAIBA_PARK_PLANTERS.map(([x, z]) => [x, DECK_Y, z] as PartVec3);
+  return [
+    many(geo.box(size.width, 0.3, size.depth), C.granite, spots.map(([x, y, z]) => [x, y + 0.15, z] as PartVec3), { roughness: 0.97, flatShading: true }, {}, { castShadow: true, receiveShadow: true }),
+    many(geo.box(size.width - 0.14, 0.12, size.depth - 0.14), C.grassDark, spots.map(([x, y, z]) => [x, y + 0.34, z] as PartVec3), { roughness: 0.99 }),
+    many(geo.sphere(0.3, 8, 6), C.grass, spots.flatMap(([x, y, z]) => [
+      [x - 0.34, y + 0.6, z] as PartVec3,
+      [x + 0.34, y + 0.6, z] as PartVec3,
+      [x, y + 0.72, z] as PartVec3,
+    ]), { roughness: 0.98, flatShading: true }, { scale: [1, 0.82, 1] }, { castShadow: true }),
+  ];
+}
+
 /** 雙人木長椅：座面、靠背、扶手與四隻腳，全部落在甲板面上。 */
 function benchParts(): PartGroup[] {
   const bench = ODAIBA_PARK_BENCH;
   const y = DECK_Y;
   const half = bench.width / 2;
+  // 背板與扶手沿著長椅的本地 +Z（背向海面的那一側）擺放。
+  const backX = bench.x + Math.sin(bench.yaw) * (bench.depth / 2 - 0.06);
+  const backZ = bench.z + Math.cos(bench.yaw) * (bench.depth / 2 - 0.06);
   return [
     one(geo.box(bench.width, 0.08, bench.depth - 0.06), C.woodLight, [bench.x, y + 0.4, bench.z], { roughness: 0.92 }, { rotation: [0, bench.yaw, 0] }, { castShadow: true }),
-    one(geo.box(bench.width, 0.44, 0.07), C.woodLight, [bench.x, y + 0.62, bench.z - 0.24 * Math.cos(bench.yaw)], { roughness: 0.92 }, { rotation: [-0.16 * Math.cos(bench.yaw), bench.yaw, 0] }, { castShadow: true }),
+    one(geo.box(bench.width, 0.44, 0.07), C.woodLight, [backX, y + 0.62, backZ], { roughness: 0.92 }, { rotation: [0, bench.yaw, 0] }, { castShadow: true }),
     many(geo.box(0.08, 0.4, 0.08), C.woodDark, [-1, 1].flatMap((sx) => [-1, 1].map((sz) => [
       bench.x + sx * (half - 0.1),
       y + 0.2,
@@ -115,6 +136,12 @@ export function odaibaParkLibertyPlinth(): PartGroup[] {
     one(geo.box(plinth.lowerSize, plinth.lowerHeight, plinth.lowerSize), C.granite, [x, DECK_Y + plinth.lowerHeight / 2, z], { roughness: 0.97, flatShading: true }, {}, { castShadow: true, receiveShadow: true }),
     one(geo.box(plinth.upperSize, plinth.upperHeight, plinth.upperSize), C.graniteLight, [x, DECK_Y + plinth.lowerHeight + plinth.upperHeight / 2, z], { roughness: 0.95, flatShading: true }, {}, { castShadow: true }),
     one(geo.box(plinth.upperSize * 0.86, 0.08, plinth.upperSize * 0.86), C.granite, [x, DECK_Y + plinth.lowerHeight + plinth.upperHeight + 0.04, z], { roughness: 0.95 }),
+    // 基座四周的石欄杆：遠眺海灣的展望台不會只有一座孤零零的石座。
+    many(geo.box(0.12, 0.5, 0.12), C.granite, [-1, 1].flatMap((sx) => [-1, 1].map((sz) => [
+      x + sx * (plinth.lowerSize / 2 + 0.6),
+      DECK_Y + 0.25,
+      z + sz * (plinth.lowerSize / 2 + 0.6),
+    ] as PartVec3)), { roughness: 0.96, flatShading: true }, {}, { castShadow: true }),
   ];
 }
 
@@ -136,10 +163,12 @@ function reefParts(): PartGroup[] {
   return parts;
 }
 
-/** 海濱步道的石材鋪面（貼在地面上 0.015，不與草地共面閃爍）。 */
+/** 海濱大道石材鋪面（貼在地面上 0.005，不與草地共面閃爍）。 */
 function promenadeParts(): PartGroup[] {
+  const z = -10 + 1.9;
   return [
-    one(geo.box(16, 0.02, 2.6), C.stoneLight, [-5, ODAIBA_PARK_SURFACE.ground + 0.005, -3.7], { roughness: 0.97 }, {}, { receiveShadow: true }),
+    one(geo.box(62, 0.02, 3.4), C.stoneLight, [-23, GROUND_Y + 0.005, z], { roughness: 0.97 }, {}, { receiveShadow: true }),
+    one(geo.box(22, 0.02, 3.4), C.stoneLight, [55, GROUND_Y + 0.005, z], { roughness: 0.97 }, {}, { receiveShadow: true }),
   ];
 }
 
@@ -164,6 +193,7 @@ export function odaibaParkWestParts(): PartGroup[] {
     ...deckParts(),
     ...deckRailParts(),
     ...lampParts(),
+    ...planterParts(),
     ...benchParts(),
     ...sign.parts,
     ...odaibaParkLibertyPlinth(),
@@ -172,14 +202,15 @@ export function odaibaParkWestParts(): PartGroup[] {
   ];
 }
 
-/** 導覽木牌的牌面姿態（文字貼圖由元件疊上）。 */
+/** 導覽木牌的牌面姿態（文字貼圖由元件疊上，已再外推 ≥0.02）。 */
 export function odaibaParkSignPose() {
   const { x, z, yaw, postHeight, boardHeight, boardThickness } = ODAIBA_PARK_SIGN;
+  const face = signFaceOffsets(boardThickness);
   return {
     position: [
-      x + Math.sin(yaw) * (boardThickness / 2 + 0.01),
+      x + Math.sin(yaw) * face.textFace,
       DECK_Y + postHeight + boardHeight / 2,
-      z + Math.cos(yaw) * (boardThickness / 2 + 0.01),
+      z + Math.cos(yaw) * face.textFace,
     ] as PartVec3,
     rotation: [0, yaw, 0] as PartVec3,
     width: ODAIBA_PARK_SIGN.boardWidth * 0.84,

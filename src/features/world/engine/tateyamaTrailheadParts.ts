@@ -13,6 +13,7 @@ import { districtGroundParts } from './districtStructureParts';
 import { pineTreeParts } from './districtNatureParts';
 import { closedGableRoofParts } from './wafuRoofParts';
 import {
+  TATEYAMA_HUT_BASE_SINK,
   tateyamaHutPose,
   tateyamaHutSignFrame,
   tateyamaRoofInput,
@@ -38,9 +39,12 @@ export function tateyamaTrailheadParts({ night = false }: { night?: boolean } = 
   const frontZ = HALF_D + 0.012;
   const sign = tateyamaHutSignFrame();
   return mergeParts(
-    districtGroundParts({ radius: 2.3, tone: '#DDE6EA' }),
+    // 廣場雪地鋪面：整片抬到島面高度（0.56），與島上的草地同高，山莊不會半身陷進雪裡。
+    transformParts(districtGroundParts({ radius: 2.3, tone: '#DDE6EA' }), {
+      position: [0, SITE.groundY, 0] as PartVec3,
+    }),
     // 第 1 層：石砌基座（底緣貼地 0）與正面門檻石。
-    part(UNIT_BOX, mat(SITE.stoneColor, { roughness: 0.97, flatShading: true }), tateyamaHutPose(0, HUT.baseHeight / 2, 0, {
+    part(UNIT_BOX, mat(SITE.stoneColor, { roughness: 0.97, flatShading: true }), tateyamaHutPose(0, HUT.baseHeight / 2 - TATEYAMA_HUT_BASE_SINK, 0, {
       scale: [HUT.width + 0.16, HUT.baseHeight, HUT.depth + 0.16] as PartVec3,
     }), { receiveShadow: true }),
     part(UNIT_BOX, mat('#C4BBA9', { roughness: 0.98, flatShading: true }), tateyamaHutPose(0, HUT.thresholdHeight / 2, HALF_D + 0.28, {
@@ -103,34 +107,34 @@ export function tateyamaTrailheadParts({ night = false }: { night?: boolean } = 
     part(UNIT_CYLINDER, mat(SITE.woodColor, { roughness: 0.92 }), [-1, 1].map((side) => ({
       position: [
         sign.x + Math.cos(sign.yaw) * side * sign.postSpan / 2,
-        sign.postHeight / 2,
+        sign.baseY + sign.postHeight / 2,
         sign.z - Math.sin(sign.yaw) * side * sign.postSpan / 2,
       ] as PartVec3,
       rotation: [0, sign.yaw, 0] as PartVec3,
       scale: [sign.postSize, sign.postHeight, sign.postSize] as PartVec3,
     })), { castShadow: true }),
     part(UNIT_BOX, mat(SITE.beamColor, { roughness: 0.9 }), {
-      position: [sign.x, sign.boardCenterY, sign.z] as PartVec3,
+      position: [sign.x, sign.baseY + sign.boardCenterY, sign.z] as PartVec3,
       rotation: [0, sign.yaw, 0] as PartVec3,
       scale: [sign.boardWidth, sign.boardHeight, sign.boardThickness] as PartVec3,
     }, { castShadow: true }),
     // 和紙牌面（文字貼圖由 `TateyamaHutBoard` 疊在這一層上）。
     part(UNIT_BOX, mat('#FAF5EB', { roughness: 0.88 }), {
       position: [
-        sign.x + Math.sin(sign.yaw) * sign.faceZ,
-        sign.faceY,
-        sign.z + Math.cos(sign.yaw) * sign.faceZ,
+        sign.x + Math.sin(sign.yaw) * sign.paperZ,
+        sign.baseY + sign.boardCenterY,
+        sign.z + Math.cos(sign.yaw) * sign.paperZ,
       ] as PartVec3,
       rotation: [0, sign.yaw, 0] as PartVec3,
       scale: [sign.boardWidth * 0.88, sign.boardHeight * 0.84, 0.012] as PartVec3,
     }),
     // 廣場殘雪堆與高山松。
     part(UNIT_SPHERE, mat(SITE.snowColor, { roughness: 0.97 }), SITE.snowPiles.map((pile) => ({
-      position: [pile.x, 0.11 * pile.scale, pile.z] as PartVec3,
+      position: [pile.x, SITE.groundY + 0.09 * pile.scale, pile.z] as PartVec3,
       scale: [0.3 * pile.scale, 0.1 * pile.scale, 0.26 * pile.scale] as PartVec3,
     })), { receiveShadow: true }),
     ...[[-1.75, 0.9, 0.85], [1.7, 1.15, 0.8]].map(([x, z, scale]) => transformParts(pineTreeParts(), {
-      position: [x, 0, z] as PartVec3,
+      position: [x, SITE.groundY, z] as PartVec3,
       scale,
     })),
   );

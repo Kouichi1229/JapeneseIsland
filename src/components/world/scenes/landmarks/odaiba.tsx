@@ -371,9 +371,9 @@ export function OdaibaRainbowBridge({ night }: { night: boolean }) {
       <circleGeometry args={[ODAIBA_COVE.sandRadius, 26]} />
       <meshStandardMaterial color="#eadfc2" roughness={0.98} flatShading />
     </mesh>
-    {/* 中央廣場銜接橋面與富士電視台的步道 */}
-    <mesh position={[1.25, 0.566, bridge.z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-      <planeGeometry args={[2.4, 1.5]} />
+    {/* 入口廣場銜接橋面引道的步道：一路鋪到 rampStartX，玩家不會踩在草地上橋 */}
+    <mesh position={[bridge.rampStartX / 2 - 0.1, 0.566, bridge.z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <planeGeometry args={[bridge.rampStartX + 0.4, 1.6]} />
       <meshStandardMaterial color="#d8d2c4" roughness={0.98} />
     </mesh>
   </group>;

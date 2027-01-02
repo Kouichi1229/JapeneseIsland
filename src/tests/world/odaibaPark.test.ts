@@ -4,16 +4,16 @@
  * 只驗證 `features/world/engine/odaibaPark*` 與 `data/world/odaibaParkLayout`：
  * 走面高度註冊、碰撞不落海、史跡不穿模、屋頂與招牌不懸空，以及
  * 「純造景、無 NPC、雙語零殘留、單檔 ≤400 行、engine 不碰 three／React」等紅線。
+ * 面積擴大、五大分區與招牌外推的專屬檢查在 `odaibaParkExpansion.test.ts`。
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   ODAIBA_PARK_BEACH,
   ODAIBA_PARK_BOARD_SHED,
   ODAIBA_PARK_BRIDGE,
-  ODAIBA_PARK_DECK,
   ODAIBA_PARK_EXIT,
   ODAIBA_PARK_FORT,
   ODAIBA_PARK_MARINE_HOUSE,
@@ -34,11 +34,13 @@ import {
   odaibaParkDistrictAt,
   odaibaParkFortHeight,
   odaibaParkHexRadius,
-  odaibaParkObstacles,
   odaibaParkShoreZ,
+} from '@/features/world/engine/odaibaParkTerrain';
+import {
+  odaibaParkObstacles,
   odaibaParkSpawnPoint,
   resolveOdaibaParkPosition,
-} from '@/features/world/engine/odaibaParkTerrain';
+} from '@/features/world/engine/odaibaParkCollision';
 
 const ROOT = process.cwd();
 const read = (relative: string) => readFileSync(join(ROOT, relative), 'utf8');
@@ -46,10 +48,12 @@ const lines = (relative: string) => read(relative).split('\n').length;
 
 const ENGINE_FILES = [
   'src/features/world/engine/odaibaParkTerrain.ts',
+  'src/features/world/engine/odaibaParkCollision.ts',
   'src/features/world/engine/odaibaParkKit.ts',
   'src/features/world/engine/odaibaParkWestParts.ts',
   'src/features/world/engine/odaibaParkHarbourParts.ts',
   'src/features/world/engine/odaibaParkBeachParts.ts',
+  'src/features/world/engine/odaibaParkSouthParts.ts',
   'src/features/world/engine/odaibaParkFortParts.ts',
   'src/data/world/odaibaParkLayout.ts',
 ];
@@ -61,32 +65,35 @@ const SANDBOX_FILES = [
   'src/components/world/odaiba-park/OdaibaParkSigns.tsx',
 ];
 
-/** 走一遍玩家實際會走的動線：入口木棧道 → 碼頭 → 沙灘 → 海堤 → 陸橋 → 石階 → 高台。 */
+/** 走一遍玩家實際會走的動線：木棧道 → 碼頭 → 沙灘 → 南側商場大道 → 海堤 → 陸橋 → 石階 → 高台。 */
 const ROUTE: readonly (readonly [number, number])[] = [
   [ODAIBA_PARK_SPAWN[0], ODAIBA_PARK_SPAWN[1]],
-  [-16.5, 0.4],
-  [-13.4, 0.2],
-  [-11.5, -1.4],
-  [-7.4, -3.1],
-  [-5, -3.9],
-  [-5, -8],
-  [-5, -13.5],
-  [-5, -15.2],
-  [-5, -8],
-  [-5, -3.9],
-  [-2.4, -3.6],
-  [1.5, -3.2],
-  [6, -2.4],
-  [10, -1.3],
-  [14, -0.6],
-  [18, -1.6],
-  [20.6, -3.2],
+  [-33, -1],
+  [-28, -2],
+  [-20, -6],
+  [-20, -9],
+  [-20, -14],
+  [-20, -24],
+  [-20, -9],
+  [-14, -6],
+  [-9, 1],
+  [-9, 3.4],
+  [3.4, 0],
+  [8, -2],
+  [16, -1],
+  [26, 0],
+  [37, 7],
+  [14, 14],
+  [30, 15],
+  [44, 15],
+  [48.4, 8],
+  [52, 0],
+  [52, -8],
   [ODAIBA_PARK_BRIDGE.from[0], ODAIBA_PARK_BRIDGE.from[1]],
-  [24.2, -6.2],
   [ODAIBA_PARK_BRIDGE.to[0], ODAIBA_PARK_BRIDGE.to[1]],
-  [25.5, -8.1],
-  [25.5, -9.8],
-  [25.5, -13.2],
+  [52, -21.5],
+  [52, -22.5],
+  [52, -26],
 ];
 
 function sampleRoute(stepMeters = 0.12) {
@@ -107,27 +114,28 @@ function sampleRoute(stepMeters = 0.12) {
 }
 
 describe('東京都・台場：御台場海濱公園＆台場公園實境沙盒', () => {
-  it('四大分區的走面高度都註冊在 getTerrainHeight 裡', () => {
+  it('五大分區的走面高度都註冊在 getTerrainHeight 裡', () => {
     assert.equal(getTerrainHeight, getOdaibaParkTerrainHeight, 'getTerrainHeight 沒有指向沙盒地形查詢');
     const deck = ODAIBA_PARK_SURFACE.deck;
     const pier = ODAIBA_PARK_SURFACE.pier;
     const beach = ODAIBA_PARK_SURFACE.beach;
     const plateau = ODAIBA_PARK_SURFACE.plateau;
-    assert.equal(getTerrainHeight(-20, -1), deck, '木棧道走面高度錯誤');
-    assert.equal(getTerrainHeight((ODAIBA_PARK_PIER.minX + ODAIBA_PARK_PIER.maxX) / 2, -12), pier, '碼頭走面高度錯誤');
+    assert.equal(getTerrainHeight(-45.6, -2.2), deck, '木棧道走面高度錯誤');
+    assert.equal(getTerrainHeight((ODAIBA_PARK_PIER.minX + ODAIBA_PARK_PIER.maxX) / 2, -20), pier, '碼頭走面高度錯誤');
     const rampMid = getTerrainHeight((ODAIBA_PARK_PIER.minX + ODAIBA_PARK_PIER.maxX) / 2, (ODAIBA_PARK_PIER.ramp.minZ + ODAIBA_PARK_PIER.ramp.maxZ) / 2);
     assert.ok(rampMid > ODAIBA_PARK_SURFACE.ground && rampMid < pier, '碼頭斜坡沒有漸層');
     const beachX = (ODAIBA_PARK_BEACH.minX + ODAIBA_PARK_BEACH.maxX) / 2;
     assert.equal(getTerrainHeight(beachX, odaibaParkShoreZ(beachX) + 1), beach, '沙灘走面高度錯誤');
-    assert.equal(getTerrainHeight(ODAIBA_PARK_FORT.center[0] + 6.2, ODAIBA_PARK_FORT.center[1]), ODAIBA_PARK_SURFACE.terrace, '石垣平台高度錯誤');
+    assert.equal(getTerrainHeight(ODAIBA_PARK_FORT.center[0] + 8.4, ODAIBA_PARK_FORT.center[1]), ODAIBA_PARK_SURFACE.terrace, '石垣平台高度錯誤');
     assert.equal(getTerrainHeight(ODAIBA_PARK_FORT.center[0], ODAIBA_PARK_FORT.center[1]), plateau, '土壘高台高度錯誤');
     const bridgeMid = odaibaParkBridgeHeight(
       (ODAIBA_PARK_BRIDGE.from[0] + ODAIBA_PARK_BRIDGE.to[0]) / 2,
       (ODAIBA_PARK_BRIDGE.from[1] + ODAIBA_PARK_BRIDGE.to[1]) / 2,
     );
     assert.ok(bridgeMid !== null && bridgeMid > ODAIBA_PARK_SURFACE.ground && bridgeMid < ODAIBA_PARK_SURFACE.terrace, '陸橋沒有漸層爬升');
+    // 連續石階：每一階都接得上，沒有 0.22 以上的落差。
     const heights: number[] = [];
-    for (let along = 5.5; along <= 7; along += 0.08) heights.push(getTerrainHeight(ODAIBA_PARK_FORT.center[0], ODAIBA_PARK_FORT.center[1] + along));
+    for (let along = 7.85; along <= 9.5; along += 0.04) heights.push(getTerrainHeight(ODAIBA_PARK_FORT.center[0], ODAIBA_PARK_FORT.center[1] + along));
     for (let index = 1; index < heights.length; index += 1) {
       assert.ok(Math.abs(heights[index] - heights[index - 1]) <= 0.22, `石階第 ${index} 階高低差過大`);
     }
@@ -144,20 +152,19 @@ describe('東京都・台場：御台場海濱公園＆台場公園實境沙盒'
       assert.ok(drop <= 0.25, `動線在（${samples[index].x.toFixed(2)}, ${samples[index].z.toFixed(2)}）出現 ${drop.toFixed(2)}m 落差`);
     }
     const districts = new Set(samples.map((sample) => odaibaParkDistrictAt(sample.x, sample.z)));
-    assert.deepEqual([...districts].sort(), ['beach', 'fort', 'pier', 'west'], '動線沒有經過四大分區');
+    assert.deepEqual([...districts].sort(), ['beach', 'fort', 'pier', 'south', 'west'], '動線沒有經過五大分區');
   });
 
   it('碰撞解算不會把玩家留在海裡、障礙物或場外', () => {
     const obstacles = odaibaParkObstacles();
-    assert.ok(obstacles.length > 20, '障礙物數量異常（護欄與建築沒有註冊）');
-    let previous: readonly [number, number] = [ODAIBA_PARK_SPAWN[0], ODAIBA_PARK_SPAWN[1]];
+    assert.ok(obstacles.length > 40, '障礙物數量異常（護欄與建築沒有註冊）');
     const headings = Array.from({ length: 16 }, (_, index) => (index / 16) * Math.PI * 2);
     for (const heading of headings) {
-      previous = [ODAIBA_PARK_SPAWN[0], ODAIBA_PARK_SPAWN[1]];
-      for (let step = 0; step < 260; step += 1) {
+      let previous: readonly [number, number] = [ODAIBA_PARK_SPAWN[0], ODAIBA_PARK_SPAWN[1]];
+      for (let step = 0; step < 420; step += 1) {
         const next = resolveOdaibaParkPosition(
-          previous[0] + Math.cos(heading) * 0.4,
-          previous[1] + Math.sin(heading) * 0.4,
+          previous[0] + Math.cos(heading) * 0.45,
+          previous[1] + Math.sin(heading) * 0.45,
           previous,
         );
         assert.equal(isOdaibaParkWater(next[0], next[1]), false, `碰撞解算把玩家推進海裡（${next[0].toFixed(2)}, ${next[1].toFixed(2)}）`);
@@ -205,10 +212,9 @@ describe('東京都・台場：御台場海濱公園＆台場公園實境沙盒'
     assert.ok(ODAIBA_PARK_FORT.plateauRadius < ODAIBA_PARK_FORT.terraceRadius, '土壘半徑必須小於石垣頂面');
     assert.ok(ODAIBA_PARK_FORT.terraceRadius < ODAIBA_PARK_FORT.wallRadius, '石垣必須上窄下寬');
     assert.ok(ODAIBA_PARK_SURFACE.plateau - ODAIBA_PARK_SURFACE.terrace >= 0.9, '土壘高台太矮，俯瞰不了海灣');
-    assert.ok(ODAIBA_PARK_BEACH.width > 3, '沙灘縱深不足');
-    assert.ok(ODAIBA_PARK_DECK.maxX < ODAIBA_PARK_PIER.minX, '木棧道與碼頭重疊');
-    assert.ok(ODAIBA_PARK_PIER.maxX < ODAIBA_PARK_BEACH.minX, '碼頭與沙灘重疊');
-    assert.ok(ODAIBA_PARK_BEACH.maxX < ODAIBA_PARK_BRIDGE.from[0], '沙灘與海堤陸橋重疊');
+    assert.ok(ODAIBA_PARK_FORT.wallRadius >= 9.5, '石垣半島不夠大，撐不起「大型台場公園」');
+    assert.ok(ODAIBA_PARK_FORT.stair.steps >= 6 && ODAIBA_PARK_FORT.stair.width >= 2, '連續石階太窄或階數不足');
+    assert.ok(ODAIBA_PARK_BEACH.width > 6 && ODAIBA_PARK_BEACH.maxX - ODAIBA_PARK_BEACH.minX > 30, '沙灘沒有加寬加長');
     const surfaces = Object.values(ODAIBA_PARK_SURFACE)
       .filter((value) => value !== ODAIBA_PARK_SURFACE.water)
       .sort((a, b) => a - b);
@@ -273,6 +279,7 @@ describe('東京都・台場：御台場海濱公園＆台場公園實境沙盒'
     for (const district of Object.values(ODAIBA_PARK_UI.districts)) {
       assert.doesNotMatch(district.en, cjk, '分區提示的英文版殘留中文');
     }
+    assert.equal(Object.keys(ODAIBA_PARK_UI.districts).length, 5, 'HUD 分區提示沒有同步五個分區');
   });
 
   it('單檔 ≤400 行，engine／data 維持純 TS（不引入 three 或 react）', () => {

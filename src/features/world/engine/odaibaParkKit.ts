@@ -110,6 +110,23 @@ export function railRun({
   ];
 }
 
+/** 牌面文字層相對木板／牆面底板的最小外推量（≥0.02 才不會 Z-Fighting 閃爍）。 */
+export const SIGN_FACE_GAP = 0.02;
+/** 和紙牌面的厚度（貼圖文字再疊在這一層外面）。 */
+export const SIGN_PAPER_THICKNESS = 0.012;
+
+/**
+ * 牌面三層的相對位移（都量到「牌框中心」）：
+ * 1. `paperCenter`：和紙牌面中心，往牌框內咬 2mm，不會與木板共面。
+ * 2. `paperFace`：和紙牌面外表面。
+ * 3. `textFace`：文字貼圖平面，距和紙面、木板面都 ≥0.02。
+ */
+export function signFaceOffsets(boardThickness: number) {
+  const paperCenter = boardThickness / 2 + SIGN_PAPER_THICKNESS / 2 - 0.002;
+  const paperFace = paperCenter + SIGN_PAPER_THICKNESS / 2;
+  return { paperCenter, paperFace, textFace: paperFace + SIGN_FACE_GAP };
+}
+
 /**
  * 雙柱木牌：木柱頂端嚴格止於牌框下緣（`postTop <= boardBottom + 0.02`），
  * 牌面文字由 `OdaibaParkBoard` 的 CanvasTexture 疊在正面，不會被柱子擋住。
@@ -145,7 +162,8 @@ export function doublePostSign({
 }): { parts: PartGroup[]; boardCenterY: number; faceZ: number } {
   const boardBottomY = baseY + postHeight;
   const boardCenterY = boardBottomY + boardHeight / 2;
-  const faceZ = boardThickness / 2 + 0.004;
+  const face = signFaceOffsets(boardThickness);
+  const faceZ = face.textFace;
   const posts: PartVec3[] = [-1, 1].map((side) => [
     x + Math.cos(yaw) * (side * postSpan) / 2,
     baseY + postHeight / 2,
@@ -157,11 +175,11 @@ export function doublePostSign({
     parts: [
       many(geo.box(postSize, postHeight, postSize), postColor, posts, { roughness: 0.92, flatShading: true }, { rotation: [0, yaw, 0] }, { castShadow: true }),
       one(geo.box(boardWidth, boardHeight, boardThickness), boardColor, [x, boardCenterY, z], { roughness: 0.9, flatShading: true }, { rotation: [0, yaw, 0] }, { castShadow: true }),
-      // 和紙牌面：文字貼圖再疊在這一層上。
-      one(geo.box(boardWidth * 0.9, boardHeight * 0.84, 0.012), paperColor, [
-        x + Math.sin(yaw) * faceZ,
+      // 和紙牌面：文字貼圖再疊在這一層外面 ≥0.02。
+      one(geo.box(boardWidth * 0.9, boardHeight * 0.84, SIGN_PAPER_THICKNESS), paperColor, [
+        x + Math.sin(yaw) * face.paperCenter,
         boardCenterY,
-        z + Math.cos(yaw) * faceZ,
+        z + Math.cos(yaw) * face.paperCenter,
       ], { roughness: 0.88 }, { rotation: [0, yaw, 0] }),
     ],
   };

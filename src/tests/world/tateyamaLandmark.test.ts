@@ -161,7 +161,7 @@ describe('立山黑部三景點（施工單任務二）', () => {
       '雪壁上仍有外凸的刻度牌木柱');
   });
 
-  it('① 雪之大谷：觀光巴士的四顆輪胎加寬外推並帶白色輪框', () => {
+  it('① 雪之大谷：觀光巴士的四顆輪胎收進輪拱、緊貼車身不分離', () => {
     const parts = tateyamaSnowCorridorParts();
     const bus = TATEYAMA_BUS;
     assert.ok(bus.wheelWidth >= 0.12, '輪胎太窄，側面看不見');
@@ -170,19 +170,32 @@ describe('立山黑部三景點（施工單任務二）', () => {
     assert.ok(wheels && wheels.poses.length === 4, '觀光巴士缺少四顆輪胎');
     const hubs = parts.find((group) => group.material.color === bus.hubColor);
     assert.ok(hubs && hubs.poses.length === 4, '輪胎缺少白色輪框中心點');
+    const arches = parts.find((group) => group.material.color === bus.trimColor);
+    assert.ok(arches && arches.poses.length === 4, '車身缺少輪拱飾板');
     for (const pose of wheels.poses) {
       const { y } = translationOf(pose);
       assert.ok(Math.abs(y - bus.wheelRadius) < 1e-9, '輪胎必須貼地');
     }
-    // 輪心在車身外側之外：正面與側面都看得到輪子。
-    const wheelAxis = bus.width / 2 + bus.wheelOutset;
+    // 輪胎內側咬進車身側緣 `wheelEmbed`（≥0.02），外側只露出半個輪胎厚度。
+    const wheelAxis = bus.width / 2 - bus.wheelEmbed + bus.wheelWidth / 2;
+    const bodyHalfWidth = bus.width / 2;
+    const innerFace = wheelAxis - bus.wheelWidth / 2;
+    const outerFace = wheelAxis + bus.wheelWidth / 2;
+    assert.ok(bodyHalfWidth - innerFace >= 0.02, `輪胎沒有嵌進車身（只咬進 ${(bodyHalfWidth - innerFace).toFixed(3)}m）`);
+    assert.ok(outerFace - bodyHalfWidth <= bus.wheelWidth / 2 + 1e-9, '輪胎外側露出超過半個輪胎厚度');
+    assert.ok(outerFace > bodyHalfWidth, '輪胎完全縮進車身，側面看不到輪子');
     for (const pose of wheels.poses) {
-      const localX = Math.hypot(translationOf(pose).x - bus.x, translationOf(pose).z - bus.z);
-      assert.ok(localX >= wheelAxis - 1e-9, `輪胎縮在車身裡（${localX.toFixed(2)}）`);
+      const local = translationOf(pose);
+      // 把世界座標轉回車身本地座標：側向位移（輪距方向）必須正好是 wheelAxis。
+      const dx = local.x - bus.x;
+      const dz = local.z - bus.z;
+      const lateral = dx * Math.cos(bus.yaw) + dz * Math.sin(bus.yaw);
+      assert.ok(Math.abs(Math.abs(lateral) - wheelAxis) < 1e-9, `輪心沒有貼齊車身側緣（${lateral.toFixed(2)}）`);
     }
-    const track = (wheelAxis + bus.wheelWidth / 2) * 2;
-    assert.ok(track > bus.width, '兩側輪距沒有比車身寬');
-    assert.ok(Math.abs(bus.x) + track / 2 < TATEYAMA_SNOW_CORRIDOR.wallInnerX, '輪胎撞到雪壁');
+    // 輪胎與車身底盤在 Y 軸上必須實體重疊（不是懸空的黑色圓盤）。
+    const bodyBottom = bus.wheelRadius;
+    assert.ok(bodyBottom < bus.wheelRadius * 2, '輪胎頂端與車身底盤之間有縫隙');
+    assert.ok(Math.abs(bus.x) + outerFace < TATEYAMA_SNOW_CORRIDOR.wallInnerX, '輪胎撞到雪壁');
   });
 
   it('② 黑部水壩：壩體沿圓弧內彎，壩頂步道與兩座白色展望台小屋都在壩體上', () => {

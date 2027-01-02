@@ -93,8 +93,11 @@ function sightseeingBus(): PartGroup[] {
   const bodyBottom = wheelY;
   const lowerHeight = bus.bodyHeight * 0.58;
   const upperHeight = bus.bodyHeight * 0.42;
-  /** 輪心到車身中線的距離：輪胎因此凸出車身外側，正面與側面都看得見。 */
-  const wheelAxis = bus.width / 2 + bus.wheelOutset;
+  /**
+   * 輪心到車身中線的距離：輪胎內側咬進車身底盤側緣 `wheelEmbed`，
+   * 外側只露出半個輪胎厚度，輪胎與車身緊密相連、不會懸空外推。
+   */
+  const wheelAxis = bus.width / 2 - bus.wheelEmbed + bus.wheelWidth / 2;
   const base = { position: [bus.x, 0, bus.z] as PartVec3, rotation: [0, bus.yaw, 0] as PartVec3 };
   const at = (y: number): PartPose => ({ ...base, position: [bus.x, y, bus.z] as PartVec3 });
   const place = (sideX: number, sideZ: number, radius: number): PartVec3 => [
@@ -114,6 +117,16 @@ function sightseeingBus(): PartGroup[] {
     scale: [bus.hubRadius, bus.hubThickness, bus.hubRadius] as PartVec3,
   })));
   return [
+    // 輪拱：車身側面下緣的深色飾板，輪胎收在拱口裡而不是浮在車身外。
+    part(UNIT_BOX, mat(bus.trimColor, { roughness: 0.88, metalness: 0.15 }), [-1, 1].flatMap((sideX) => [-1, 1].map((sideZ) => ({
+      position: [
+        bus.x + Math.cos(bus.yaw) * sideX * (bus.width / 2 - 0.01) - Math.sin(bus.yaw) * sideZ * (bus.length * 0.3),
+        wheelY + bus.wheelRadius * 0.55,
+        bus.z + Math.sin(bus.yaw) * sideX * (bus.width / 2 - 0.01) + Math.cos(bus.yaw) * sideZ * (bus.length * 0.3),
+      ] as PartVec3,
+      rotation: [0, bus.yaw, 0] as PartVec3,
+      scale: [0.04, bus.wheelRadius * 1.5, bus.wheelRadius * 2.6] as PartVec3,
+    }))), { castShadow: true }),
     part(UNIT_BOX, mat(bus.bodyRed, { roughness: 0.82, metalness: 0.1 }), {
       ...at(bodyBottom + lowerHeight / 2),
       scale: [bus.width, lowerHeight, bus.length] as PartVec3,

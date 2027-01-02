@@ -29,21 +29,27 @@ import { odaibaParkBeachParts } from '@/features/world/engine/odaibaParkBeachPar
 import { odaibaParkFortParts } from '@/features/world/engine/odaibaParkFortParts';
 import { odaibaParkHarbourParts } from '@/features/world/engine/odaibaParkHarbourParts';
 import { odaibaParkLibertyBaseY, odaibaParkWestParts } from '@/features/world/engine/odaibaParkWestParts';
+import { odaibaParkSouthParts } from '@/features/world/engine/odaibaParkSouthParts';
 import {
   getOdaibaParkTerrainHeight,
   odaibaParkDistrictAt,
-  odaibaParkSpawnPoint,
-  resolveOdaibaParkPosition,
   type OdaibaParkDistrict,
 } from '@/features/world/engine/odaibaParkTerrain';
+import {
+  odaibaParkSpawnPoint,
+  resolveOdaibaParkPosition,
+} from '@/features/world/engine/odaibaParkCollision';
 import OdaibaParkGround from './OdaibaParkGround';
 import {
   OdaibaParkBeachSign,
   OdaibaParkBoardShedSign,
+  OdaibaParkDigitalBoard,
   OdaibaParkFortSign,
   OdaibaParkGuideSign,
+  OdaibaParkMallSign,
   OdaibaParkMarineHouseSign,
   OdaibaParkOfficeSign,
+  OdaibaParkPierSign,
   OdaibaParkWaitingRoomSign,
   OdaibaParkWestSign,
 } from './OdaibaParkSigns';
@@ -152,6 +158,7 @@ export default function OdaibaParkScene({
   const harbourParts = useMemo(odaibaParkHarbourParts, []);
   const beachParts = useMemo(odaibaParkBeachParts, []);
   const fortParts = useMemo(odaibaParkFortParts, []);
+  const southParts = useMemo(odaibaParkSouthParts, []);
 
   const walkTo = useCallback((x: number, z: number) => {
     const [nextX, nextZ] = resolveOdaibaParkPosition(x, z);
@@ -159,7 +166,7 @@ export default function OdaibaParkScene({
   }, []);
 
   useEffect(() => {
-    const preset = mobile && portrait ? { height: 8.2, distance: 13.5 } : { height: 5.4, distance: 9.6 };
+    const preset = mobile && portrait ? { height: 9.6, distance: 15.5 } : { height: 6.2, distance: 11 };
     camera.position.set(spawn.x + 1.6, spawn.y + preset.height, spawn.z + preset.distance);
     camera.lookAt(followTarget.current);
     if (controls.current) {
@@ -289,21 +296,21 @@ export default function OdaibaParkScene({
 
   return <>
     <SceneResourceCleanup />
-    <fog attach="fog" args={[night ? '#141a2c' : '#dff0f7', 62, 190]} />
+    <fog attach="fog" args={[night ? '#141a2c' : '#dff0f7', 110, 320]} />
     <SkyDome theme={theme} />
     <hemisphereLight args={[night ? '#8da4e0' : '#eaf7ff', night ? '#2d365c' : '#8f9a86', 1.5]} />
     <ambientLight intensity={night ? 0.34 : 0.68} />
     <directionalLight
       castShadow
-      position={[-18, 26, 18]}
+      position={[-26, 40, 26]}
       intensity={night ? 0.8 : 2.1}
       color={night ? '#cfe0ff' : '#ffe3bb'}
       shadow-mapSize-width={canvasShadowMapSize(mobile)}
       shadow-mapSize-height={canvasShadowMapSize(mobile)}
-      shadow-camera-left={-30}
-      shadow-camera-right={30}
-      shadow-camera-top={30}
-      shadow-camera-bottom={-30}
+      shadow-camera-left={-52}
+      shadow-camera-right={52}
+      shadow-camera-top={52}
+      shadow-camera-bottom={-52}
     />
     <OrbitControls
       ref={controls}
@@ -311,7 +318,7 @@ export default function OdaibaParkScene({
       dampingFactor={0.12}
       enablePan={false}
       minDistance={1.4}
-      maxDistance={34}
+      maxDistance={62}
       minPolarAngle={0.24}
       maxPolarAngle={Math.PI * 0.49}
     />
@@ -319,6 +326,7 @@ export default function OdaibaParkScene({
     <DistrictInstancedBatch groups={westParts} />
     <DistrictInstancedBatch groups={harbourParts} />
     <DistrictInstancedBatch groups={beachParts} />
+    <DistrictInstancedBatch groups={southParts} />
     <DistrictInstancedBatch groups={fortParts} />
     <group position={[ODAIBA_PARK_LIBERTY.x, odaibaParkLibertyBaseY(), ODAIBA_PARK_LIBERTY.z]}>
       <group scale={ODAIBA_PARK_LIBERTY.scale / 1.06}>
@@ -326,6 +334,7 @@ export default function OdaibaParkScene({
       </group>
     </group>
     <OdaibaParkWestSign english={english} />
+    <OdaibaParkPierSign english={english} />
     <OdaibaParkGuideSign english={english} />
     <OdaibaParkBeachSign english={english} />
     <OdaibaParkWaitingRoomSign english={english} />
@@ -333,14 +342,17 @@ export default function OdaibaParkScene({
     <OdaibaParkBoardShedSign english={english} />
     <OdaibaParkMarineHouseSign english={english} />
     <OdaibaParkFortSign english={english} />
+    <OdaibaParkMallSign english={english} id="aquaCity" />
+    <OdaibaParkMallSign english={english} id="decks" />
+    <OdaibaParkDigitalBoard english={english} />
     <ExitPortal onBack={onBack} showLabel={nearExit} />
     <ParkAdventurer actor={actor} moving={moving} direction={direction} appearance={appearance} />
     <mesh
-      position={[0, GROUND_Y + 0.02, -4]}
+      position={[6, GROUND_Y + 0.02, -10]}
       rotation={[-Math.PI / 2, 0, 0]}
       onClick={(event) => { event.stopPropagation(); walkTo(event.point.x, event.point.z); }}
     >
-      <planeGeometry args={[62, 34]} />
+      <planeGeometry args={[120, 60]} />
       <meshBasicMaterial transparent opacity={0} depthWrite={false} />
     </mesh>
   </>;

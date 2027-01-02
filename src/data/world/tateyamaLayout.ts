@@ -83,8 +83,11 @@ export const TATEYAMA_BUS = {
   /** 四顆加寬外推的黑色輪胎：輪心推到車身外側，正面與側面都看得見。 */
   wheelRadius: 0.11,
   wheelWidth: 0.14,
-  /** 輪心再往外推的距離（輪胎因此比車身寬出 `wheelWidth / 2 + wheelOutset`）。 */
-  wheelOutset: 0.05,
+  /**
+   * 輪胎內側收進車身底盤側緣的深度：等於半個輪胎厚度，
+   * 因此輪心正好落在車身側面上（內側咬進車身、外側只露出半顆輪胎）。
+   */
+  wheelEmbed: 0.07,
   /** 白色輪框中心點（貼在輪胎外側面）。 */
   hubRadius: 0.045,
   hubThickness: 0.02,
@@ -254,6 +257,11 @@ export const MIKURIGAIKE = {
  * ＋ 木框窗與正面看板。所有尺寸都寫在這裡，3D 幾何與守門測試共用同一份。
  */
 export const TATEYAMA_TRAILHEAD = {
+  /**
+   * 島心地標的雪地表面高度（＝島面 0.56）：山莊、看板、殘雪堆與高山松全部
+   * 以這個高度為基準往上排，門框與一樓牆身不會再半身陷進雪裡。
+   */
+  groundY: 0.56,
   hut: {
     x: -0.35,
     z: -0.9,

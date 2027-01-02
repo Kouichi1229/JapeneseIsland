@@ -16,6 +16,7 @@
 - 2-12 北海道・富良野島減法重整＋彩蛋 NPC 動態安全生成
 - 2-13 彩蛋 NPC 單次進島抽籤鎖定、立山黑部與富良野細節精修
 - 2-14 台場主島微調＋御台場海濱公園＆台場公園純造景沙盒
+- 2-15 御台場沙盒 3.5 倍擴大（五分區）＋主島與立山黑部四項視覺修復
 
 ---
 
@@ -137,3 +138,12 @@
         • 幾何積木與分區：`odaibaParkKit.ts`（實心山牆稜柱屋頂 `gableRoof`、護欄 `railRun`、雙柱木牌 `doublePostSign`（柱頂止於牌框下緣）、石階 `stoneStairRun`）＋ `odaibaParkWestParts.ts`（分區①木棧道／自由女神像基座／磯浜礁岩）、`odaibaParkHarbourParts.ts`（分區②碼頭／海上巴士／候船室／雙層管理事務所＋外梯）、`odaibaParkBeachParts.ts`（分區③弧形沙灘／艇庫／Marine House／禁止游泳木牌）、`odaibaParkFortParts.ts`（分區④海堤陸橋／石垣土壘／石階／砲台跡・火薬庫跡・陣屋跡・かまど跡）。
         • 3D 與進出流程：`components/world/OdaibaParkSandbox.tsx`（Canvas／HUD／虛擬搖桿／返回按鈕）、`components/world/odaiba-park/OdaibaParkScene.tsx`（光源、批次幾何、自由女神像、出口光圈、玩家控制器）、`OdaibaParkGround.tsx`（陸地與海面，沙灘段後方逐段補草地）、`OdaibaParkSigns.tsx`（CanvasTexture 牌面，依語系換字並在卸載時 dispose）。主島入口由 `IslandWalkScene` 的 `onEnterOdaibaPark` ＋ `odaibaSeasidePortalTrigger` 觸發，出口光圈與 HUD 按鈕都回到 `conjecture-island`。**沙盒內不得出現任何固定 NPC 或對話劇情腳本**（純造景、可行走動線、雙向進出）。
         • 守門測試：`src/tests/world/odaibaPark.test.ts`（四大分區走面高度、整條動線不落海且落差 ≤0.25m、16 方位碰撞不進海、出生點與出口距離、四大史跡落在高台內且淨距 ≥0.4m、地坪層差 ≥0.015、屋頂高度 ≥牆身 0.45 倍且下緣咬住牆頂、雙柱木牌柱頂止於牌框下緣、沙盒無 NPC 與對話、英日文零中文殘留、單檔 ≤400 行與 engine 純 TS）。
+
+2-15. 御台場實境沙盒 3.5 倍擴大（五大分區）＋台場主島＆富山立山黑部四項視覺修復：
+        • 沙盒尺度：`data/world/odaibaParkLayout.ts` 的外框擴大到 X −54～66、Z −10～20（`ODAIBA_PARK_AREA` 7200／`ODAIBA_PARK_BASE_AREA` 1922，`ODAIBA_PARK_EXPANSION_TARGET` 3.5，實測 3.75 倍）。新增第五分區「南側商業海濱步道」（`ODAIBA_PARK_PROMENADE` 海濱大道 z=15.6、`ODAIBA_PARK_PLAZA` 主入口廣場、`ODAIBA_PARK_AQUA_CITY`、`ODAIBA_PARK_DECKS`、`ODAIBA_PARK_DIGITAL_BOARD` 大型雙柱電子看板），分區判定 `odaibaParkDistrictAt` 改為 west／pier／beach／south／fort 五區。
+        • 零穿模間距：候船室（x −20）與 2F 管理事務所（x −10）之間留 7.4m 走道（門檻 ≥3.5m），`odaibaParkExpansion.test.ts` 逐一比對七座建築的 AABB 淨距 ≥1.5m。
+        • 招牌零 Z-Fighting：`odaibaParkKit.ts` 新增 `SIGN_FACE_GAP`(0.02)／`SIGN_PAPER_THICKNESS`／`signFaceOffsets()`（和紙牌面往牌框內咬 2mm，文字貼圖再外推 ≥0.02），所有 `*SignPose()`（西側／碼頭／導覽／沙灘／台場公園／電子看板）與主島 `odaibaSeasidePortalFrame().textZ` 都改吃同一組算式；`OdaibaParkSigns.tsx` 的 `FacadeBoard` 門牌也是「底板 → 文字層 0.02」兩層。
+        • 台場公園重製：`odaibaParkFortParts.ts` 追加六座角樓狀石垣突出、分層壓頂石、高台石板平台、八階連續石階（含兩側矮石欄）與陸橋橋台／橋墩；四大史跡（砲台跡・火薬庫跡・陣屋跡・かまど跡）集中在半徑 7.8 的土壘高台，兩兩淨距 ≥1.25m。
+        • 主島修復：`islandLayout.ts` 的 `ODAIBA_BRIDGE.z` −1.35→1.6、`rampStartX` 2.2→3.0、橋塔 [4.65, 7.15]，`ODAIBA_COVE` 跟著移到（7.9, −1.9）：橋面北側護欄離入口灰色圓形廣場前緣 0.66m、南側護欄離富士電視台台階 3.19m（原 0.45m）。`odaiba.tsx` 的銜接步道延長到 `rampStartX`。
+        • 立山黑部修復：`tateyamaLayout.ts` 新增 `TATEYAMA_TRAILHEAD.groundY`(0.56)，`tateyamaTrailheadPlan.ts` 的 `tateyamaHutPose`／屋頂剖面／看板框（`baseY`／`paperZ`／`faceZ`）全部加上雪面高度，`TATEYAMA_HUT_BASE_SINK`(0.03) 讓石砌基座微幅入地；巴士 `wheelOutset` 改為 `wheelEmbed`(0.07)＝半個輪胎厚度，輪心落在車身側面（內側咬進車身、外側只露出半顆），並補上四片深色輪拱飾板。
+        • 守門測試：`src/tests/world/odaibaPark.test.ts`（五分區走面高度與動線、碰撞不落海、四大史跡零穿模、地坪層差、屋頂與木牌幾何、無 NPC、英日文零殘留、單檔 ≤400 行）、`src/tests/world/odaibaParkExpansion.test.ts`（3.5 倍面積、五分區座標、建築 AABB 淨距、六片牌面文字外推 ≥0.02）、`odaibaLandmark.test.ts`（彩虹大橋前移與水池同步、入口指示牌文字外推 ≥0.02）、`tateyamaHutAndFragments.test.ts`（山莊整體抬升、基座微幅入地、立柱踩在雪面、零漂浮碎塊）、`tateyamaLandmark.test.ts`（輪胎收進輪拱、內側咬進 ≥0.02、外側只露半顆）。
