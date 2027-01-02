@@ -102,7 +102,7 @@ function ringAndYardParts(): PartGroup[] {
   ];
 }
 
-/** ③ ゆりかもめ高架軌道廊道：混凝土橋墩、柱頂橫樑、軌道床、鋼軌與導牆。 */
+/** ③ ゆりかもめ高架軌道廊道：綠化隔離帶、混凝土橋墩、柱頂橫樑、軌道床、鋼軌與導牆。 */
 function monorailParts(): PartGroup[] {
   const piers = monorailPiers();
   const segments = monorailDeckSegments();
@@ -110,18 +110,30 @@ function monorailParts(): PartGroup[] {
   const railZ = MONORAIL.railGauge / 2;
   const railLength = MONORAIL.toX - MONORAIL.fromX;
   const centerX = (MONORAIL.fromX + MONORAIL.toX) / 2;
+  const verge = MONORAIL.verge;
+  const vergeLength = MONORAIL.toX - MONORAIL.fromX + 8;
   return [
+    // 綠化隔離帶：整條軌道坐在草帶上（草坪＋兩側淺灰路緣石），橋墩長在草帶裡。
+    part(UNIT_BOX, mat(MONORAIL.colors.verge, { roughness: 0.99, flatShading: true }), [{
+      position: [centerX, verge.topY - verge.thickness / 2, (verge.minZ + verge.maxZ) / 2] as PartVec3,
+      scale: [vergeLength, verge.thickness, verge.maxZ - verge.minZ] as PartVec3,
+    }], { receiveShadow: true }),
+    part(UNIT_BOX, mat(MONORAIL.colors.vergeCurb, { roughness: 0.95, flatShading: true }), [verge.minZ, verge.maxZ].map((z) => ({
+      position: [centerX, verge.topY - 0.005, z] as PartVec3,
+      scale: [vergeLength, 0.05, 0.16] as PartVec3,
+    }))),
     part(UNIT_CYLINDER, mat(MONORAIL.colors.concrete, { roughness: 0.93, flatShading: true }), piers.map((pier) => ({
       position: [pier.x, (pier.baseY + pier.topY) / 2, pier.z] as PartVec3,
       scale: [MONORAIL.pierRadius, pier.topY - pier.baseY, MONORAIL.pierRadius] as PartVec3,
     })), { castShadow: true }),
     part(UNIT_BOX, mat(MONORAIL.colors.concreteDark, { roughness: 0.94, flatShading: true }), piers.map((pier) => ({
       position: [pier.x, pier.topY + MONORAIL.pierCapHeight / 2, pier.z] as PartVec3,
-      scale: [MONORAIL.pierCapWidth, MONORAIL.pierCapHeight, 0.8] as PartVec3,
+      scale: [MONORAIL.pierCapWidth, MONORAIL.pierCapHeight, MONORAIL.pierCapDepth] as PartVec3,
     })), { castShadow: true }),
     part(geo.box(1, 1, 1), mat(MONORAIL.colors.bed, { roughness: 0.95, flatShading: true }), segments.map((segment) => ({
       position: [segment.x, deckY - MONORAIL.deckThickness / 2, segment.z] as PartVec3,
-      scale: [MONORAIL.deckWidth, MONORAIL.deckThickness, segment.length] as PartVec3,
+      // 長軸沿 X（整條廊道方向）、寬度沿 Z；舊版把長寬寫反，軌道床變成一片片橫向薄板。
+      scale: [segment.length, MONORAIL.deckThickness, MONORAIL.deckWidth] as PartVec3,
     })), { castShadow: true, receiveShadow: true }),
     // 兩條鋼軌：貫穿整條高架軌道（不分段，減少繪製物件）。
     part(UNIT_BOX, mat(MONORAIL.colors.rail, { roughness: 0.4, metalness: 0.55 }), [-1, 1].map((side) => ({

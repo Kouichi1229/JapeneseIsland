@@ -175,13 +175,33 @@ export function odaibaParkTreeSpotBlocked(x: number, z: number, placed: readonly
   return reasons;
 }
 
+/**
+ * 全區樹木的自然錯落幅度：每棵樹的整體縮放（0.85–1.20）與繞 Y 軸旋轉角。
+ *
+ * 座標一旦解算完成，縮放與旋轉就由座標推導出固定的偽隨機值——
+ * 同一棵樹每次載入都長得一樣（不會每次重新載入就跳位置），
+ * 但整片林子不再是一排排「複製貼上」的等高等大複製品。
+ */
+export const TREE_JITTER = { minScale: 0.85, maxScale: 1.2 } as const;
+
+/** 由座標推導的穩定偽隨機值（0–1）。 */
+function treeNoise(x: number, z: number, salt: number): number {
+  const value = Math.sin(x * 12.9898 + z * 78.233 + salt * 37.719) * 43758.5453;
+  return value - Math.floor(value);
+}
+
 export type TreePlacement = {
   kind: 'evergreen' | 'pine';
   x: number;
   z: number;
+  /** 已經乘上 `scale` 的最終樹高（碰撞、樹冠半徑與 3D 幾何共用同一個值）。 */
   height: number;
   /** 樹根所在的走面高度（樹幹底部再往下深嵌 `TREE_CLEARANCE.sink`）。 */
   baseY: number;
+  /** 這一棵樹的整體縮放比例（0.85–1.20）。 */
+  scale: number;
+  /** 樹冠繞 Y 軸的旋轉角（0–2π），讓每棵樹的枝葉朝向都不同。 */
+  rotY: number;
   /** 資料檔裡的原始候選座標（診斷用）。 */
   candidate: readonly [number, number];
 };
@@ -221,12 +241,16 @@ function buildTreePlan(): TreePlacement[] {
       const spot = nearestFreeSpot(x, z, placed);
       if (!spot) continue;
       placed.push(spot);
+      const scale = TREE_JITTER.minScale
+        + treeNoise(spot.x, spot.z, 1) * (TREE_JITTER.maxScale - TREE_JITTER.minScale);
       plan.push({
         kind,
         x: spot.x,
         z: spot.z,
-        height,
+        height: height * scale,
         baseY: getOdaibaParkTerrainHeight(spot.x, spot.z),
+        scale,
+        rotY: treeNoise(spot.x, spot.z, 2) * Math.PI * 2,
         candidate: [x, z],
       });
     }
@@ -260,6 +284,17 @@ export function odaibaParkForestAudit() {
   if (ODAIBA_PARK_SHRUBS.length < 30) problems.push(`灌木花叢只有 ${ODAIBA_PARK_SHRUBS.length} 叢，綠帶太光禿`);
   const heights = evergreens.map((tree) => tree.height);
   if (heights.length > 1 && Math.max(...heights) / Math.min(...heights) < 1.25) problems.push('常綠樹高沒有自然錯落');
+  // 自然錯落：每棵樹的縮放都在 0.85–1.20 之間，而且整片林子不是同一個比例與角度。
+  for (const tree of plan) {
+    if (tree.scale < TREE_JITTER.minScale - 1e-9 || tree.scale > TREE_JITTER.maxScale + 1e-9) {
+      problems.push(`樹木（${tree.x.toFixed(2)}, ${tree.z.toFixed(2)}）的縮放 ${tree.scale.toFixed(2)} 超出 0.85–1.20`);
+    }
+    if (tree.rotY < 0 || tree.rotY > Math.PI * 2 + 1e-9) problems.push('樹木的旋轉角超出 0–2π');
+  }
+  const distinctScales = new Set(plan.map((tree) => tree.scale.toFixed(3))).size;
+  const distinctRotations = new Set(plan.map((tree) => tree.rotY.toFixed(2))).size;
+  if (distinctScales < plan.length * 0.8) problems.push('樹木的縮放比例太一致（還是複製貼上的排隊樹）');
+  if (distinctRotations < plan.length * 0.8) problems.push('樹木的旋轉角度太一致（還是複製貼上的排隊樹）');
   for (const tree of plan) {
     const others = plan.filter((other) => other !== tree);
     const blocked = odaibaParkTreeSpotBlocked(tree.x, tree.z, others);

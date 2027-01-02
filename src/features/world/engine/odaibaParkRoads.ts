@@ -23,8 +23,11 @@ import {
   ODAIBA_PARK_SKYLINE as SKYLINE,
   ODAIBA_PARK_TRUNK as TRUNK,
 } from '../../../data/world/odaibaParkRoads';
-import { odaibaParkFortStairAxis, odaibaParkOnLand, odaibaParkShoreZ } from './odaibaParkTerrain';
+import { odaibaParkFortStairAxis, odaibaParkShoreZ } from './odaibaParkTerrain';
 import { fortParapetBlocks, odaibaParkFortParapetAudit } from './odaibaParkFortParapet';
+import { odaibaParkMonorailAudit } from './odaibaParkMonorail';
+
+export { monorailEnvelope, odaibaParkMonorailClearance, ringRoadLane } from './odaibaParkMonorail';
 
 export type RoadRect = { minX: number; maxX: number; minZ: number; maxZ: number };
 
@@ -274,16 +277,15 @@ export function odaibaParkRoadAudit() {
       if (yard.minX < other.maxX && yard.maxX > other.minX) problems.push(`${yard.id} 與 ${other.id} 的地基廣場重疊`);
     }
   }
-  // ④ 百合海鷗號：橋墩落在陸地（不在海裡、不在商場裡）、且在外面不可行走的範圍。
-  // 陸地判定一律走 `odaibaParkOnLand`（左右陸地＋沙灘後方無縫草地＋城市柏油地基），
-  // 不得只取 `ODAIBA_PARK_LAND` 的外接矩形，否則中央那一段明明沒有陸地也會過關。
+  // ④ 百合海鷗號：橋墩落在陸地（不在海裡、不在商場裡）、整組坐在外環道路外緣的
+  // 綠化隔離帶上，而且與兩棟商場外牆（含屋簷）保有 ≥2.0m 零穿模淨距、不插車道正中央。
+  // 陸地判定與淨距算式集中在 `odaibaParkMonorail`，幾何與守門測試讀同一份。
   for (const pier of monorailPiers()) {
-    if (!odaibaParkOnLand(pier.x, pier.z)) problems.push(`百合海鷗號橋墩（${pier.x.toFixed(1)}）沒有落在實心陸地上`);
-    if (pier.z <= 20) problems.push('百合海鷗號橋墩落在可行走範圍內，會擋住玩家');
     for (const yard of yards) {
       if (inRect(yard, pier.x, pier.z)) problems.push(`百合海鷗號橋墩插進 ${yard.id} 的地基廣場`);
     }
   }
+  problems.push(...odaibaParkMonorailAudit());
   const segments = monorailDeckSegments();
   if (segments.length < 10) problems.push('軌道床分段太少，看不出是一條高架軌道廊道');
   // ⑤ 防波堤：砌石胸牆必須在木橋橋面之外，不能擋住玩家。

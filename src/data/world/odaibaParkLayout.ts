@@ -143,8 +143,6 @@ export const ODAIBA_PARK_PIER = {
   boarding: { z: -27, width: 2.2 } as { z: number; width: number },
 } as const;
 
-
-
 /**
  * 分區②：停靠碼頭旁的東京灣水上巴士「HOTALUNA（ホタルナ）」。
  *
@@ -213,7 +211,8 @@ export const ODAIBA_PARK_OFFICE = {
   /** 陽台往東多伸出的平台寬度（樓梯頭的平台）。 */
   balconyExtraEast: 0.9,
   stairWidth: 1.3,
-  stair: { steps: 12, tread: 0.37 },
+  /** 外梯：12 階 × 0.37m 踏面；階緣止滑條比踏面高 0.04m（相鄰踏步不得在 Z 向交疊）。 */
+  stair: { steps: 12, tread: 0.37, nosingThickness: 0.04 },
   trim: { frame: 0.09, sill: 0.12, awningDepth: 0.7, eaveFascia: 0.14 },
 } as const;
 

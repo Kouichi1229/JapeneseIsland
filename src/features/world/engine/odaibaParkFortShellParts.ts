@@ -15,7 +15,10 @@ import {
   ODAIBA_PARK_SURFACE,
 } from '../../../data/world/odaibaParkLayout';
 import { ODAIBA_PARK_FORT_GATE as GATE, ODAIBA_PARK_FORT_WALL as WALL } from '../../../data/world/odaibaParkFortLayout';
-import { ODAIBA_PARK_BRIDGE_PARAPET as BRIDGE_PARAPET } from '../../../data/world/odaibaParkRoads';
+import {
+  ODAIBA_PARK_BRIDGE_HANDRAIL as BRIDGE_HANDRAIL,
+  ODAIBA_PARK_BRIDGE_PARAPET as BRIDGE_PARAPET,
+} from '../../../data/world/odaibaParkRoads';
 import { geo, mat, part, singlePart, type PartGroup, type PartVec3 } from './districtParts';
 import { many, one } from './odaibaParkKit';
 import { odaibaParkFortGate, odaibaParkFortPathRings, odaibaParkFortWallCourses } from './odaibaParkFortPlan';
@@ -24,12 +27,14 @@ import {
   ODAIBA_PARK_BRIDGE_DECK,
   ODAIBA_PARK_BRIDGE_PILE,
   odaibaParkBridgeAbutment,
+  odaibaParkBridgeHandrails,
   odaibaParkBridgeParapetPoses,
   odaibaParkBridgePiles,
   odaibaParkBridgePlanks,
 } from './odaibaParkFortBridgePlan';
 import { odaibaParkFortStairAxis } from './odaibaParkTerrain';
 
+const UNIT_BOX = geo.box(1, 1, 1);
 const TERRACE_Y = ODAIBA_PARK_SURFACE.terrace;
 const PLATEAU_Y = ODAIBA_PARK_SURFACE.plateau;
 const GROUND_Y = ODAIBA_PARK_SURFACE.ground;
@@ -51,6 +56,7 @@ function bridgeParts(): PartGroup[] {
   const parapets = odaibaParkBridgeParapetPoses();
   const abutment = odaibaParkBridgeAbutment();
   const piles = odaibaParkBridgePiles();
+  const handrails = odaibaParkBridgeHandrails();
   const wood = planks.filter((plank) => !plank.stone);
   const stone = planks.filter((plank) => plank.stone);
   return [
@@ -64,6 +70,9 @@ function bridgeParts(): PartGroup[] {
     // 兩側石砌矮護欄：只有左右兩段，沿橋面傾角連續延伸，上面再壓一道連續壓頂石。
     part(parapets.geometry, mat(BRIDGE_PARAPET.colors.stone, { roughness: 0.97, flatShading: true }), parapets.wall, { castShadow: true, receiveShadow: true }),
     part(parapets.geometry, mat(BRIDGE_PARAPET.colors.cap, { roughness: 0.96, flatShading: true }), parapets.cap, { castShadow: true }),
+    // 兩側木製護欄：等距柚木立柱＋上下兩道貫穿全橋的橫桿（站在胸牆壓頂石上）。
+    part(UNIT_BOX, mat(BRIDGE_HANDRAIL.colors.wood, { roughness: 0.9, flatShading: true }), handrails.posts, { castShadow: true }),
+    part(UNIT_BOX, mat(BRIDGE_HANDRAIL.colors.cap, { roughness: 0.88, flatShading: true }), handrails.rails, { castShadow: true }),
     // 橋墩：頂面鎖在木板底面以下（不會從橋面冒出圓木樁頭），樁底沉進海水裡。
     many(geo.cylinder(ODAIBA_PARK_BRIDGE_PILE.radiusTop, ODAIBA_PARK_BRIDGE_PILE.radiusBottom, piles[0].height, 6), C.woodDark,
       piles.map((pile) => [pile.x, pile.centerY, pile.z] as PartVec3), { roughness: 0.95 }, {}, { castShadow: true }),

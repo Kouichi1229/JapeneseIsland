@@ -2,8 +2,8 @@
  * 御台場第三輪收尾單 1/2：任務三、任務四 的幾何守門測試。
  *
  * ③ HOTALUNA 拆掉船尾白色大露台、整艘船等比例放大 1.4 倍並穩穩泊在深水區；
- * ④ 遠景彩虹大橋的雙層橋面／A 字主塔／錨碇座與燈飾、對岸高樓的玻璃窗格與樓頂
- *    結構、以及海灣中段的「鳥島（第六台場遺跡）」人工島礁。
+ * ④ 遠景彩虹大橋的雙層橋面／A 字主塔／錨碇座與燈飾、對岸高樓的玻璃窗格與樓頂結構；
+ *    海面中央那座梯形小樹島（鳥島）已整組刪除，海灣水面保持開闊純淨。
  *
  * 全部都是純數學／純資料檢查（測試端用 three 還原包圍盒），不啟動任何瀏覽器。
  */
@@ -21,7 +21,7 @@ import {
   ODAIBA_PARK_SURFACE,
 } from '@/data/world/odaibaParkLayout';
 import { ODAIBA_PARK_SKYLINE } from '@/data/world/odaibaParkRoads';
-import { ODAIBA_PARK_BIRD_ISLAND, ODAIBA_PARK_SKYLINE_FACADE } from '@/data/world/odaibaParkBayLayout';
+import { ODAIBA_PARK_SKYLINE_FACADE } from '@/data/world/odaibaParkBayLayout';
 import {
   odaibaParkCorridorAudit,
 } from '@/features/world/engine/odaibaParkCorridor';
@@ -59,13 +59,6 @@ import {
   skylineRoofs,
   skylineWindows,
 } from '@/features/world/engine/odaibaParkSkylineFacade';
-import {
-  BIRD_ISLAND_TOP_Y,
-  birdIslandBase,
-  birdIslandForest,
-  birdIslandRocks,
-  odaibaParkBirdIslandAudit,
-} from '@/features/world/engine/odaibaParkBirdIsland';
 import { odaibaParkBayParts } from '@/features/world/engine/odaibaParkBayParts';
 import { resolveOdaibaParkPosition } from '@/features/world/engine/odaibaParkCollision';
 import {
@@ -150,30 +143,20 @@ describe('御台場收尾單 1/2：任務四 — 東京灣遠景精緻化', () =
     }
   });
 
-  it('海灣中段建起石垣與綠樹覆蓋的「鳥島（第六台場跡）」人工島礁', () => {
-    assert.deepEqual(odaibaParkBirdIslandAudit(), [], '鳥島稽核未通過');
-    const base = birdIslandBase();
-    const forest = birdIslandForest();
-    const rocks = birdIslandRocks();
-    assert.equal(base.courses.length, ODAIBA_PARK_BIRD_ISLAND.courses, '鳥島石垣分層數不對');
-    assert.equal(base.caps.length, ODAIBA_PARK_BIRD_ISLAND.courses, '鳥島石垣缺少壓頂石');
-    assert.ok(base.courses.every((pose) => pose.scale !== undefined), '鳥島石垣沒有實體量體');
-    const bottom = (base.courses[0].position![1] as number) - ((base.courses[0].scale as readonly number[])[1] as number) / 2;
-    assert.ok(bottom < ODAIBA_PARK_SURFACE.water, '鳥島石垣沒有坐進海床');
-    assert.ok(forest.crowns.length >= ODAIBA_PARK_BIRD_ISLAND.forest.count * 3, '鳥島樹林不夠濃密');
-    assert.ok(BIRD_ISLAND_TOP_Y > 0, '鳥島島頭沉在海面下');
-    assert.equal(rocks.length, ODAIBA_PARK_BIRD_ISLAND.rocks.length, '鳥島礁岩數量不對');
-    assert.equal(isOdaibaParkWater(ODAIBA_PARK_BIRD_ISLAND.x, ODAIBA_PARK_BIRD_ISLAND.z), true, '鳥島不在海面上');
-    assert.ok(ODAIBA_PARK_BIRD_ISLAND.z + ODAIBA_PARK_BIRD_ISLAND.radius < ODAIBA_PARK_BOUNDS.minZ, '鳥島跑進可行走範圍');
-    // 幾何層：六角石垣（CylinderGeometry 6 段）與深綠樹冠真的存在。
+  it('海面中央的梯形小樹島（鳥島）已整組移除，海灣水面視野保持開闊', () => {
+    // 幾何層：遠景只剩彩虹大橋與天際線立面，沒有任何島礁石垣（六角柱）或深綠樹冠。
     const boxes = worldBoxes(odaibaParkBayParts());
-    const hex = boxes.filter((entry) => entry.geometry === 'cylinder|1|1|1|6' && entry.box.max.x > 0);
-    assert.ok(hex.length >= ODAIBA_PARK_BIRD_ISLAND.courses * 2, '鳥島六角石垣沒有進到幾何層');
-    const leaves = boxes.filter((entry) => entry.color === ODAIBA_PARK_BIRD_ISLAND.colors.leafDark);
-    assert.ok(leaves.length >= ODAIBA_PARK_BIRD_ISLAND.forest.count * 3, '鳥島樹冠沒有進到幾何層');
-    const water = boxes.filter((entry) => entry.box.min.y < ODAIBA_PARK_SURFACE.water && entry.box.max.x > 0
-      && entry.geometry.startsWith('sphere'));
-    assert.ok(water.every((entry) => entry.box.max.y < 1), '鳥島附近有浮空的球體量體');
+    const hex = boxes.filter((entry) => entry.geometry === 'cylinder|1|1|1|6');
+    assert.equal(hex.length, 0, '海面中央還留著鳥島的石垣基座');
+    const islandLeaves = boxes.filter((entry) => entry.box.min.z > ODAIBA_PARK_BOUNDS.minZ - 40
+      && entry.box.max.z < ODAIBA_PARK_BOUNDS.minZ && entry.box.max.x > 0 && entry.box.max.x < 40
+      && entry.geometry.startsWith('cone'));
+    assert.equal(islandLeaves.length, 0, '海面中央還留著鳥島的樹冠');
+    // 資料層與模組都真的刪掉了（不是只把畫面藏起來）。
+    const layout = read('src/data/world/odaibaParkBayLayout.ts');
+    assert.doesNotMatch(layout, /ODAIBA_PARK_BIRD_ISLAND/, '鳥島的尺寸表還在');
+    const parts = read('src/features/world/engine/odaibaParkBayParts.ts');
+    assert.doesNotMatch(parts, /birdIsland/, '遠景片段還在呼叫鳥島幾何');
     const scene = read('src/components/world/odaiba-park/OdaibaParkScene.tsx');
     assert.match(scene, /odaibaParkBayParts/, '沙盒場景沒有掛上遠景片段');
   });
@@ -189,11 +172,9 @@ describe('御台場收尾單 1/2：七項自動化幾何守門（遠景與水上
       }
     }
     const boxes = worldBoxes(odaibaParkBayParts());
-    // 錨碇座、橋墩與島礁基座一律吃水（minY ≤ 海面），沒有浮在半空的地基。
-    const grounded = boxes.filter((entry) => entry.color === ODAIBA_PARK_BIRD_ISLAND.colors.stone
-      || entry.geometry === 'cylinder|1|1|1|6'
-      || entry.box.max.y < 1);
-    assert.ok(grounded.length > 0);
+    // 錨碇座與橋墩一律吃水（minY ≤ 海面），沒有浮在半空的地基。
+    const grounded = boxes.filter((entry) => entry.box.min.y <= ODAIBA_PARK_SURFACE.water + 1e-6);
+    assert.ok(grounded.length > 0, '遠景沒有任何吃水的基礎（橋墩／錨碇座都浮在海面上）');
     const anchorBottom = Math.min(...worldBoxes(odaibaParkBayParts())
       .filter((entry) => entry.color === '#9FA8AE')
       .map((entry) => entry.box.min.y));
@@ -236,7 +217,6 @@ describe('御台場收尾單 1/2：檔案規模與分層', () => {
       'src/features/world/engine/odaibaParkWaterBusParts.ts',
       'src/features/world/engine/odaibaParkRainbowDetail.ts',
       'src/features/world/engine/odaibaParkSkylineFacade.ts',
-      'src/features/world/engine/odaibaParkBirdIsland.ts',
       'src/features/world/engine/odaibaParkBayParts.ts',
       'src/features/world/engine/odaibaParkRoadParts.ts',
       'src/components/world/odaiba-park/OdaibaParkSigns.tsx',

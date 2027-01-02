@@ -15,6 +15,7 @@ import {
   ODAIBA_PARK_SURFACE,
 } from '../../../data/world/odaibaParkLayout';
 import {
+  ODAIBA_PARK_BRIDGE_HANDRAIL,
   ODAIBA_PARK_BRIDGE_PARAPET as PARAPET,
   ODAIBA_PARK_TRUNK as TRUNK,
   ODAIBA_PARK_ROAD_LAYER as LAYER,
@@ -139,6 +140,60 @@ export function odaibaParkBridgeParapetPoses() {
   return { wall, cap, geometry: yoke } as const;
 }
 
+/** 壓頂石頂面在橋面參數 `t` 處的高度（木護欄立柱就站在這條線上）。 */
+export function odaibaParkBridgeCapTopY(t: number): number {
+  return odaibaParkBridgeDeckAt(t).topY + PARAPET.height + PARAPET.capHeight;
+}
+
+/**
+ * 橋面兩側的木製護欄：等距柚木立柱 ＋ 上下兩道橫桿（各自貫穿整座橋）。
+ *
+ * 加寬橋面（3.4m）之後，兩側在石砌胸牆的壓頂石上再補一整排木護欄，
+ * 讓木棧橋從海濱大道平滑銜接砲台半島，走起來有連續的扶手可以扶。
+ */
+export function odaibaParkBridgeHandrails() {
+  const axis = odaibaParkBridgeAxis();
+  const bridge = ODAIBA_PARK_BRIDGE;
+  const handrail = ODAIBA_PARK_BRIDGE_HANDRAIL;
+  const offset = bridge.width / 2 + PARAPET.thickness / 2;
+  const postCount = Math.max(2, Math.round(axis.length / handrail.postSpacing) + 1);
+  const spans = [-1, 1].map((side) => ({
+    side,
+    x: bridge.from[0] + axis.sideX * side * offset,
+    z: bridge.from[1] + axis.sideZ * side * offset,
+    capTopFromY: odaibaParkBridgeCapTopY(0),
+    capTopToY: odaibaParkBridgeCapTopY(1),
+  }));
+  const posts: PartPose[] = spans.flatMap((span) => Array.from({ length: postCount }, (_, index) => {
+    const t = index / (postCount - 1);
+    return {
+      position: [
+        span.x + axis.dx * axis.length * t,
+        odaibaParkBridgeCapTopY(t) + handrail.postHeight / 2,
+        span.z + axis.dz * axis.length * t,
+      ] as PartVec3,
+      rotation: [0, axis.yaw, 0] as PartVec3,
+      scale: [handrail.postSize, handrail.postHeight, handrail.postSize] as PartVec3,
+    };
+  }));
+  const rails: PartPose[] = spans.flatMap((span) => handrail.railHeights.flatMap((lift: number) => {
+    const pose = railBarPose(
+      { from: [span.x, span.z], to: [span.x + axis.dx * axis.length, span.z + axis.dz * axis.length],
+        fromY: span.capTopFromY, toY: span.capTopToY, height: handrail.railHeight },
+      0,
+      handrail.railDepth,
+      handrail.railHeight,
+    );
+    const position = pose.position as PartVec3;
+    return [{
+      position: [position[0], position[1] + lift + handrail.railHeight / 2, position[2]] as PartVec3,
+      rotation: pose.rotation,
+      scale: pose.scale,
+    }];
+  }));
+  return { posts, rails, postCount, spans } as const;
+}
+
 /** 橋下支撐樁：頂面鎖在木板底面以下、樁底沉在海水裡。 */
 export function odaibaParkBridgePiles() {
   const axis = odaibaParkBridgeAxis();
@@ -217,6 +272,27 @@ export function odaibaParkBridgeAudit(): string[] {
       odaibaParkBridgeAxis().length,
     );
     if (Math.abs(pitch - deckPitch) > 1e-9) problems.push('護欄的俯仰角與橋面傾角不一致');
+  }
+  // ⑤ 兩側木製護欄：等距立柱＋兩道貫穿全橋的橫桿（不插在橋面、不擋住中央走道）。
+  const handrails = odaibaParkBridgeHandrails();
+  if (handrails.spans.length !== 2) problems.push('木製護欄不是左右兩側各一整排');
+  if (handrails.postCount < 6) problems.push(`木製護欄立柱太少（只有 ${handrails.postCount} 根）`);
+  if (handrails.posts.length !== handrails.postCount * 2) problems.push('木製護欄立柱沒有左右成對');
+  if (handrails.rails.length !== 4) problems.push('木製護欄不是左右各兩道橫桿');
+  for (const post of handrails.posts) {
+    const scale = post.scale as readonly number[];
+    if (scale[0] < 0.12 || scale[2] < 0.12) problems.push('木製護欄立柱太細（變成插在橋面的細木棍）');
+    if ((post.position as readonly number[])[1] - scale[1] / 2 < head.topY + PARAPET.height + PARAPET.capHeight - 1e-9) {
+      problems.push('木製護欄立柱浮在壓頂石上方');
+    }
+  }
+  const railSpan = Math.hypot(
+    odaibaParkBridgeAxis().length,
+    odaibaParkBridgeCapTopY(1) - odaibaParkBridgeCapTopY(0),
+  );
+  for (const rail of handrails.rails) {
+    const scale = rail.scale as readonly number[];
+    if (scale[0] < railSpan - 1e-6) problems.push('木製護欄橫桿沒有貫穿整座橋');
   }
   const abutment = odaibaParkBridgeAbutment();
   if (abutment.topY > head.bottomY) problems.push('陸側橋台凸出橋面木板（會變成擋路的橫石塊）');

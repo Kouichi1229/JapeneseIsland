@@ -57,31 +57,46 @@ export const ODAIBA_PARK_MALL_YARDS = [
   { id: 'decks', x: 34, z: 19, width: 15, depth: 1.8 },
 ] as const;
 
-/** ゆりかもめ（百合海鷗號）高架軌道廊道：沿東南緣外環道路上方，向左右兩端延伸隱沒。 */
+/**
+ * ゆりかもめ（百合海鷗號）高架軌道廊道。
+ *
+ * 整條軌道與橋墩一律坐在**外環馬路南側的綠化隔離帶**上（`verge`），
+ * 不再壓在外環道路的車道正中央，也不再貼著 AQUA CITY／DECKS 的後牆與雨庇：
+ * ・廊道最外緣（軌道床半寬 1.1m）離兩棟商場外牆（含屋簷）保有 ≥2.0m（`clearance`）；
+ * ・橋墩（含柱頂橫樑）整組落在 `verge` 之內，與外環道路的車道帶完全沒有交集。
+ */
 export const ODAIBA_PARK_MONORAIL = {
-  z: 21.2,
+  z: 23.9,
   fromX: -92,
   toX: 96,
   /** 軌道床（高架橋面）高度、寬度與厚度。 */
   deckY: 4.6,
   deckWidth: 2.2,
   deckThickness: 0.46,
-  /** 混凝土橋墩：間距、柱徑、柱頂橫樑寬度。 */
+  /** 混凝土橋墩：間距、柱徑、柱頂橫樑的寬／深／高。 */
   pierSpacing: 7,
   pierRadius: 0.5,
   pierCapWidth: 3.1,
+  pierCapDepth: 0.8,
   pierCapHeight: 0.34,
   /** 軌道床上的兩條鋼軌與兩側導牆。 */
   railGauge: 1.07,
   railHeight: 0.12,
   parapetHeight: 0.52,
   parapetThickness: 0.16,
+  /** 綠化隔離帶：鋪在外環道路外緣的城市柏油地基上，橋墩就長在這條草帶裡。 */
+  verge: { minZ: 22.3, maxZ: 25.5, topY: 0.05, thickness: 0.09 },
+  /** 軌道廊道與商場外牆（含屋簷、雨庇）之間的最小安全淨距。 */
+  clearance: 2,
   colors: {
     concrete: '#C9C6BC',
     concreteDark: '#8E8B84',
     bed: '#5E6164',
     rail: '#6F7378',
     parapet: '#B6B3AB',
+    verge: '#6F9860',
+    vergeDark: '#5B7A4E',
+    vergeCurb: '#9A9D9F',
   },
 } as const;
 
@@ -138,6 +153,23 @@ export const ODAIBA_PARK_BRIDGE_PARAPET = {
   capHeight: 0.08,
   capBite: 0.05,
   colors: { stone: '#7A7D80', cap: '#9A9D9F' },
+} as const;
+
+/**
+ * 跨海木棧橋兩側的木製護欄：立在石砌胸牆的壓頂石上，一連串等距立柱＋上下兩道橫桿。
+ *
+ * `postSize` 刻意 ≥0.14m（不是插在橋頭的細木棍），`postSpacing` 讓立柱等距、
+ * 橫桿貫穿整座橋；顏色走溫潤的柚木色，與下方的灰色石砌胸牆分層。
+ */
+export const ODAIBA_PARK_BRIDGE_HANDRAIL = {
+  postSize: 0.14,
+  postSpacing: 1.05,
+  postHeight: 0.62,
+  railDepth: 0.14,
+  railHeight: 0.1,
+  /** 兩道橫桿離壓頂石的高度（下橫桿／上橫桿的底面）。 */
+  railHeights: [0.16, 0.46] as const,
+  colors: { wood: '#A8703C', woodDark: '#7C5028', cap: '#C08B52' },
 } as const;
 
 /**

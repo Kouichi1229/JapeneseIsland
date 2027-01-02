@@ -17,6 +17,7 @@ import {
   odaibaParkOfficeFrame,
   odaibaParkOfficeRailRuns,
   odaibaParkOfficeStairTopY,
+  odaibaParkOfficeStairTreads,
   odaibaParkOfficeWallRailRun,
 } from './odaibaParkOfficeStair';
 import { railBarPose, railHorizontalLength, railPostPositions } from './odaibaParkRailing';
@@ -91,35 +92,33 @@ export function odaibaParkOfficeParts(): PartGroup[] {
 
   // 實心石階：每一階都從地面長到自己的頂面，梯下沒有中空、從正面看也不會透光。
   //
-  // 舊版用深淺兩色交替（看起來像黑白斑馬紋），而且階梯西側面與事務所東牆完全共面，
-  // 兩個面在深度緩衝裡打架、整座梯沿著牆面瘋狂閃爍。現在：
-  // ・整座梯只用同一種石材色，階緣另外壓一條比階面高 2cm 的淺色止滑條；
-  // ・梯身往牆內多咬 2cm（不再有共面的面），從任何角度看都不會閃爍。
-  const stepMinX = stair.minX - 0.02;
-  const stepWidth = stair.maxX - stepMinX;
-  const steps: PartGroup[] = Array.from({ length: stair.steps }, (_, index) => {
-    const top = odaibaParkOfficeStairTopY(index);
-    const frontZ = stair.maxZ - (index + 1) * stair.tread;
+  // 舊版用深淺兩色交替（看起來像黑白斑馬紋），而且相鄰踏步在 Z 向互相咬合 2cm，
+  // 兩塊踏板的側面完全共面，階梯斜面因此出現一整條黑色鋸齒 Z-Fighting 閃爍。
+  // 現在踏步骨架一律走 `odaibaParkOfficeStairTreads()`：相鄰踏步精準相接、互不交疊，
+  // 階緣止滑條的底面再比踏面高 `nosingLift`（0.02m），兩片水平面也絕不共面。
+  const treads = odaibaParkOfficeStairTreads();
+  const steps: PartGroup[] = treads.flatMap((tread) => {
+    const centerX = (tread.minX + tread.maxX) / 2;
     return [
       one(
-        geo.box(stepWidth, top, stair.tread + 0.02),
+        geo.box(tread.width, tread.topY, tread.maxZ - tread.minZ),
         C.stone,
-        [(stepMinX + stair.maxX) / 2, top / 2, stair.maxZ - (index + 0.5) * stair.tread],
+        [centerX, tread.topY / 2, (tread.minZ + tread.maxZ) / 2],
         { roughness: 0.96, flatShading: true },
         {},
         { castShadow: true, receiveShadow: true },
       ),
-      // 止滑條：比階面高 2cm、往後縮 4cm，不與階面共面。
+      // 止滑條：整條壓在踏面上、頂面比踏面高 4cm（≥0.02m），兩片水平面不共面。
       one(
-        geo.box(stepWidth - 0.04, 0.04, 0.1),
+        geo.box(tread.width - 0.04, tread.nosingTopY - tread.nosingBottomY, 0.1),
         C.stoneLight,
-        [(stepMinX + stair.maxX) / 2, top + 0.01, frontZ + 0.07],
+        [centerX, (tread.nosingBottomY + tread.nosingTopY) / 2, tread.minZ + 0.07],
         { roughness: 0.94 },
         {},
         { receiveShadow: true },
       ),
     ];
-  }).flat();
+  });
 
   // 外梯東側的封閉式梯側牆：長軸沿梯身、截面 0.5m 高 × 0.12m 厚，
   // 底部深嵌地面、頂端與陽台護欄齊平（玩家不會從側面穿進樓梯）。

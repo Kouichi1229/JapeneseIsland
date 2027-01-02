@@ -24,6 +24,7 @@ import {
   ODAIBA_PARK_LIBERTY,
   ODAIBA_PARK_SURFACE,
 } from '@/data/world/odaibaParkLayout';
+import { ODAIBA_PARK_ATMOSPHERE } from '@/data/world/odaibaParkFrontage';
 import { OdaibaLibertyStatue } from '../scenes/landmarks/odaiba';
 import { odaibaParkBeachParts } from '@/features/world/engine/odaibaParkBeachParts';
 import { odaibaParkFortParts } from '@/features/world/engine/odaibaParkFortParts';
@@ -310,7 +311,15 @@ export default function OdaibaParkScene({
 
   return <>
     <SceneResourceCleanup />
-    <fog attach="fog" args={[night ? '#141a2c' : '#dff0f7', 72, 290]} />
+    {/* 霧氣 far 拉到 520m：遠景彩虹大橋的吊橋鋼索輪廓才不會被霧吃掉。 */}
+    <fog
+      attach="fog"
+      args={[
+        night ? ODAIBA_PARK_ATMOSPHERE.nightColor : ODAIBA_PARK_ATMOSPHERE.dayColor,
+        ODAIBA_PARK_ATMOSPHERE.fogNear,
+        ODAIBA_PARK_ATMOSPHERE.fogFar,
+      ]}
+    />
     <SkyDome theme={theme} />
     <hemisphereLight args={[night ? '#8da4e0' : '#eaf7ff', night ? '#2d365c' : '#8f9a86', 1.5]} />
     <ambientLight intensity={night ? 0.34 : 0.68} />

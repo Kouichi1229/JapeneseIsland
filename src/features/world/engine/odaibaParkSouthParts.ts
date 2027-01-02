@@ -20,6 +20,7 @@ import { geo, type PartGroup, type PartVec3 } from './districtParts';
 import { many, one, signFaceOffsets } from './odaibaParkKit';
 import { odaibaParkMallTerraceParts } from './odaibaParkMallTerraceParts';
 import { odaibaParkMallFacadeParts } from './odaibaParkMallFacadeParts';
+import { odaibaParkFrontageParts } from './odaibaParkFrontageParts';
 import { odaibaParkFujiTvParts } from './odaibaParkFujiTvParts';
 import { odaibaParkMallFacadeBand } from './odaibaParkMallDoor';
 import { odaibaParkFacadeSignPose } from './odaibaParkFacadeSigns';
@@ -33,7 +34,6 @@ function promenadeParts(): PartGroup[] {
     one(geo.box(116, 0.015, 0.28), C.stone, [6, GROUND_Y + 0.024, PROMENADE.boulevardZ - PROMENADE.depth / 2], { roughness: 0.96 }),
     // 入口廣場鋪面（比大道再高一階，貼在地面上不共面）。
     one(geo.box(PLAZA.width, 0.02, PLAZA.depth), C.concrete, [PLAZA.x, GROUND_Y + 0.008, PLAZA.z], { roughness: 0.98 }, {}, { receiveShadow: true }),
-    one(geo.box(0.5, 0.06, PLAZA.depth * 0.9), C.stone, [-PLAZA.width / 2 + PLAZA.x + 1.4, GROUND_Y + 0.03, PLAZA.z], { roughness: 0.96 }),
   ];
 }
 
@@ -224,6 +224,8 @@ export function odaibaParkSouthParts(): PartGroup[] {
     ...odaibaParkMallTerraceParts(),
     // 商場立面細節（玻璃帷幕、雨庇、露台欄杆）與二樓雙開玻璃自動門。
     ...odaibaParkMallFacadeParts(),
+    // 最終收尾：一樓玻璃店面、招牌燈箱、屋頂女兒牆邊框、岸邊水紋與公園家具。
+    ...odaibaParkFrontageParts(),
     // 商場與綠樹斜坡後方的遠景地標：富士電視台本社大樓（雙塔＋球體展望室）。
     ...odaibaParkFujiTvParts(),
   ];

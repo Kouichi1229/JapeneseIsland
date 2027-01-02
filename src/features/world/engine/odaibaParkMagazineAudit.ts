@@ -10,18 +10,22 @@ import { ODAIBA_PARK_FORT_MAGAZINE as MAG } from '../../../data/world/odaibaPark
 import { odaibaParkHexRadius } from './odaibaParkTerrain';
 import {
   PLATEAU_Y,
-  magazineBoxBounds,
+  magazinePoint,
   odaibaParkMagazineArchRings,
-  odaibaParkMagazineBoxes,
-  odaibaParkMagazineCoping,
   odaibaParkMagazineDoorPlanks,
   odaibaParkMagazineDoorRings,
   odaibaParkMagazineFacadeBlocks,
   odaibaParkMagazineFrame,
-  odaibaParkMagazineMound,
-  odaibaParkMagazineSignSpot,
   odaibaParkMagazineVents,
 } from './odaibaParkMagazinePlan';
+import {
+  magazineBoxBounds,
+  magazineMoundBox,
+  odaibaParkMagazineCoping,
+  odaibaParkMagazineMound,
+  odaibaParkMagazinePortalBlocks,
+  odaibaParkMagazineSignSpot,
+} from './odaibaParkMagazineMound';
 
 /**
  * 火藥庫稽核（守門測試要求空陣列）：
@@ -60,27 +64,34 @@ export function odaibaParkMagazineAudit(): string[] {
   }
   const coping = odaibaParkMagazineCoping();
   if (coping.y - coping.size[1] / 2 < frame.bodyTop - 1e-9) problems.push('屋簷壓頂石沒有壓在立面頂端');
+  // ⑤ 覆土土丘：一顆實心圓潤的壓扁半橢球體（不是三片綠色紙板屏風）。
   const mound = odaibaParkMagazineMound();
-  if (mound.length !== 3) problems.push(`覆土斜坡不是兩側＋後方各一道（實際 ${mound.length} 道）`);
-  const bodyBounds = magazineBoxBounds(odaibaParkMagazineBoxes()[0]);
-  for (const slope of mound) {
-    const bounds = magazineBoxBounds(slope);
-    if (bounds.maxY < frame.bodyTop + 0.05) problems.push(`${slope.id} 沒有蓋住立面頂端（建築會露出上半截）`);
-    if (bounds.minY > PLATEAU_Y + 0.02) problems.push(`${slope.id} 沒有從地面起坡（下方會懸空）`);
-    // 斜坡必須把建築的側面／背面蓋住（包圍盒要跨過對應的外牆）。
-    if (slope.id === 'mound-back' && bounds.maxZ < bodyBounds.maxZ - 0.2) problems.push('後方覆土沒有蓋住後牆');
-    if (slope.id.startsWith('mound-side')) {
-      const covers = slope.u < 0 ? bounds.minX <= bodyBounds.minX - 0.2 : bounds.maxX >= bodyBounds.maxX + 0.2;
-      if (!covers) problems.push(`${slope.id} 沒有蓋住側牆`);
+  const moundBounds = magazineBoxBounds(magazineMoundBox());
+  if (Math.min(...mound.radii) < 0.8) problems.push(`覆土土丘太薄（最小半軸 ${Math.min(...mound.radii).toFixed(2)}m，會變成紙板屏風）`);
+  if (mound.topY < frame.bodyTop + 0.05) problems.push('覆土土丘沒有蓋住立面頂端（建築會露出上半截）');
+  if (mound.baseY > PLATEAU_Y - 0.5) problems.push('覆土土丘沒有往下沉進砲台高台（下方會懸空）');
+  if (mound.frontW - frame.frontW < -1e-9) problems.push('覆土土丘的球面突到石砌拱門牆前面（會蓋住拱門入口）');
+  if (mound.backW < frame.halfD + 1) problems.push('覆土土丘沒有往建築後方收成完整草坡');
+  if (mound.radii[0] < frame.halfW) problems.push('覆土土丘比石砌立面還窄（兩側露出牆體斷面）');
+  // 土丘是圓的：沿橢圓周取樣 24 個點驗證足跡（不能拿外接矩形的四角誤判）。
+  for (let step = 0; step < 24; step += 1) {
+    const angle = (step / 24) * Math.PI * 2;
+    const [x, z] = magazinePoint(
+      Math.cos(angle) * mound.radii[0],
+      MAG.mound.centerW + Math.sin(angle) * mound.radii[2],
+    );
+    if (odaibaParkHexRadius(x, z) > ODAIBA_PARK_FORT.terraceRadius - 0.25) {
+      problems.push('覆土土丘溢出石垣頂面');
+      break;
     }
   }
-  for (const slope of mound) {
-    const bounds = magazineBoxBounds(slope);
-    for (const corner of [[bounds.minX, bounds.minZ], [bounds.maxX, bounds.minZ], [bounds.minX, bounds.maxZ], [bounds.maxX, bounds.maxZ]]) {
-      if (odaibaParkHexRadius(corner[0], corner[1]) > ODAIBA_PARK_FORT.terraceRadius - 0.25) {
-        problems.push(`${slope.id} 的覆土斜坡溢出石垣頂面`);
-      }
-    }
+  if (moundBounds.maxY < mound.topY - 1e-9) problems.push('覆土土丘的包圍盒沒有蓋住丘頂');
+  // 石砌拱門正面牆必須是實心量體（左右門垛＋過樑），而且接得上後方土丘。
+  const portal = odaibaParkMagazinePortalBlocks();
+  if (portal.length !== 3) problems.push(`石砌拱門正面牆不是「兩道門垛＋過樑」（實際 ${portal.length} 塊）`);
+  for (const block of portal) {
+    if (block.size[2] < MAG.facade.portalDepth - 1e-9) problems.push(`${block.id} 的進深不足（又變成一片薄石皮）`);
+    if (block.w - block.size[2] / 2 > mound.frontW + 1e-9) problems.push(`${block.id} 與後方土丘之間留了一道縫`);
   }
   const spot = odaibaParkMagazineSignSpot();
   if (!spot) problems.push('火薬庫跡的解說牌找不到無遮擋的落點');
