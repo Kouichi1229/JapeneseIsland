@@ -14,16 +14,22 @@ import {
 import { geo, part, type PartGroup, type PartVec3 } from './districtParts';
 import { many, one } from './odaibaParkKit';
 import { railBarGeometry, railBarPose, railPostPositions, type RailRun } from './odaibaParkRailing';
+import { odaibaParkMallTerraceGap } from './odaibaParkMallDoor';
 
 const GROUND_Y = ODAIBA_PARK_SURFACE.ground;
 
-/** 露台三面外緣的護欄線段（北端是 Sky Walk 出入口，不設欄杆）。 */
+/**
+ * 露台外緣的護欄線段：北端是 Sky Walk 出入口（不設欄杆），
+ * 南端（商場正面）在二樓自動門正前方讓開一道缺口，玩家才走得進門。
+ */
 export function odaibaParkMallTerraceRuns(): RailRun[] {
   const base = { fromY: TERRACE.deckY, toY: TERRACE.deckY, height: TERRACE.railHeight };
+  const gap = odaibaParkMallTerraceGap();
   return [
     { ...base, from: [TERRACE.minX, TERRACE.minZ] as const, to: [TERRACE.minX, TERRACE.maxZ] as const },
     { ...base, from: [TERRACE.maxX, TERRACE.minZ] as const, to: [TERRACE.maxX, TERRACE.maxZ] as const },
-    { ...base, from: [TERRACE.minX, TERRACE.maxZ] as const, to: [TERRACE.maxX, TERRACE.maxZ] as const },
+    { ...base, from: [TERRACE.minX, TERRACE.maxZ] as const, to: [gap.minX, TERRACE.maxZ] as const },
+    { ...base, from: [gap.maxX, TERRACE.maxZ] as const, to: [TERRACE.maxX, TERRACE.maxZ] as const },
   ];
 }
 
@@ -53,18 +59,49 @@ function terraceShellParts(): PartGroup[] {
   ];
 }
 
-/** 露台上的遮陽傘與咖啡桌。 */
+/**
+ * 露台上的咖啡座：比例正常的圓桌、兩張帶靠背的休閒椅與小遮陽傘。
+ *
+ * 舊版是「大黃香菇傘桌」——1.2m 半徑的錐形大傘直接蓋住桌面、又擺在露台正中央
+ * 擋住自動門。這一版把兩組咖啡座縮到正常比例（桌面 0.9m、傘半徑 0.78m）並移到
+ * 露台左右兩側（`TERRACE.spots`），中央留出 4m 寬的進出動線。
+ */
 function terraceFurnitureParts(): PartGroup[] {
-  const spots = TERRACE.parasols;
+  const spots = TERRACE.spots;
+  const cafe = TERRACE.cafe;
+  const deckY = TERRACE.deckY;
   return [
-    many(geo.cylinder(0.05, 0.06, 2.1, 6), C.woodLight, spots.map(([x, z]) => [x, TERRACE.deckY + 1.05, z] as PartVec3), { roughness: 0.9 }, {}, { castShadow: true }),
-    many(geo.cone(1.2, 0.44, 8), C.sail[1], spots.map(([x, z]) => [x, TERRACE.deckY + 2.2, z] as PartVec3), { roughness: 0.84, flatShading: true }, {}, { castShadow: true }),
-    many(geo.cylinder(0.42, 0.42, 0.06, 12), C.woodLight, spots.map(([x, z]) => [x, TERRACE.deckY + 0.72, z] as PartVec3), { roughness: 0.9 }, {}, { castShadow: true }),
-    many(geo.cylinder(0.06, 0.08, 0.7, 6), C.woodDark, spots.map(([x, z]) => [x, TERRACE.deckY + 0.36, z] as PartVec3), { roughness: 0.92 }),
-    many(geo.box(0.34, 0.05, 0.34), C.woodLight, spots.flatMap(([x, z]) => [
-      [x - 0.62, TERRACE.deckY + 0.44, z] as PartVec3,
-      [x + 0.62, TERRACE.deckY + 0.44, z] as PartVec3,
-    ]), { roughness: 0.9 }),
+    // 小遮陽傘：細傘桿＋收邊傘面＋中央傘頭（不是一朵巨型香菇）。
+    many(geo.cylinder(cafe.poleRadius, cafe.poleRadius * 1.2, cafe.parasolTopY, 8), C.woodLight,
+      spots.map(([x, z]) => [x, deckY + cafe.parasolTopY / 2, z] as PartVec3), { roughness: 0.9 }, {}, { castShadow: true }),
+    many(geo.cone(cafe.parasolRadius, 0.28, 10), '#F2E6CE',
+      spots.map(([x, z]) => [x, deckY + cafe.parasolTopY + 0.1, z] as PartVec3), { roughness: 0.86, flatShading: true }, {}, { castShadow: true }),
+    many(geo.sphere(0.05, 8, 6), C.woodDark,
+      spots.map(([x, z]) => [x, deckY + cafe.parasolTopY + 0.28, z] as PartVec3), { roughness: 0.8 }),
+    // 咖啡圓桌：桌面、細桌柱與落地圓盤。
+    many(geo.cylinder(cafe.tableRadius, cafe.tableRadius, 0.05, 14), C.woodLight,
+      spots.map(([x, z]) => [x, deckY + cafe.tableTopY, z] as PartVec3), { roughness: 0.88 }, {}, { castShadow: true }),
+    many(geo.cylinder(0.05, 0.07, cafe.tableTopY - 0.03, 8), C.stoneDark,
+      spots.map(([x, z]) => [x, deckY + (cafe.tableTopY - 0.03) / 2, z] as PartVec3), { roughness: 0.7, metalness: 0.2 }),
+    many(geo.cylinder(0.24, 0.26, 0.03, 12), C.stoneDark,
+      spots.map(([x, z]) => [x, deckY + 0.015, z] as PartVec3), { roughness: 0.9 }),
+    // 帶靠背的休閒椅：椅面＋椅背＋四支椅腳（左右各一張，面對桌面）。
+    many(geo.box(0.42, 0.05, 0.42), C.woodLight,
+      spots.flatMap(([x, z]) => [
+        [x - cafe.chairOffset, deckY + cafe.seatY, z] as PartVec3,
+        [x + cafe.chairOffset, deckY + cafe.seatY, z] as PartVec3,
+      ]), { roughness: 0.88 }, {}, { castShadow: true }),
+    many(geo.box(0.42, 0.44, 0.05), C.woodLight,
+      spots.flatMap(([x, z]) => [
+        [x - cafe.chairOffset - 0.19, deckY + cafe.backY, z] as PartVec3,
+        [x + cafe.chairOffset + 0.19, deckY + cafe.backY, z] as PartVec3,
+      ]), { roughness: 0.88 }, {}, { castShadow: true }),
+    many(geo.box(0.035, cafe.seatY, 0.035), C.stoneDark,
+      spots.flatMap(([x, z]) => [-1, 1].flatMap((side) => [-1, 1].map((legZ) => [
+        x + side * cafe.chairOffset + side * 0.17,
+        deckY + cafe.seatY / 2,
+        z + legZ * 0.17,
+      ] as PartVec3))), { roughness: 0.85 }),
   ];
 }
 

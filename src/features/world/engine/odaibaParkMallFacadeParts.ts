@@ -18,6 +18,7 @@ import {
 import { geo, type PartGroup, type PartVec3 } from './districtParts';
 import { many, one } from './odaibaParkKit';
 import { odaibaParkMallDoorFrame, odaibaParkMallFacadeBand, odaibaParkMallFacadeClear } from './odaibaParkMallDoor';
+import { odaibaParkFacadeSignPose } from './odaibaParkFacadeSigns';
 
 const GROUND_Y = ODAIBA_PARK_SURFACE.ground;
 
@@ -61,6 +62,17 @@ function mallDoorParts(): PartGroup[] {
     // 自動門感應器與門檻燈：門框上緣中央一只深色感應盒。
     one(geo.box(0.5, 0.09, 0.12), C.screen, [frame.centerX, topY + 0.06, frontZ - 0.1], { roughness: 0.6, metalness: 0.3 }),
     one(geo.box(0.16, 0.04, 0.03), C.neon, [frame.centerX, topY + 0.02, frontZ - 0.17], { emissive: C.neon, emissiveIntensity: 1.4, toneMapped: false }),
+    // 門楣雨庇：白色平板往外挑出 1m，唯一的整合主招牌就掛在它正上方。
+    one(geo.box(frame.canopy.maxX - frame.canopy.minX, DOOR.canopy.thickness, frame.canopy.maxZ - frame.canopy.minZ), C.plaster, [
+      frame.centerX,
+      (frame.canopy.bottomY + frame.canopy.topY) / 2,
+      (frame.canopy.minZ + frame.canopy.maxZ) / 2,
+    ], { roughness: 0.88, flatShading: true }, {}, { castShadow: true }),
+    one(geo.box(frame.canopy.maxX - frame.canopy.minX, 0.05, 0.05), C.teal, [
+      frame.centerX,
+      frame.canopy.bottomY + 0.02,
+      frame.canopy.minZ + 0.03,
+    ], { roughness: 0.7, metalness: 0.2 }),
   ];
 }
 
@@ -108,15 +120,53 @@ function aquaFacadeParts(): PartGroup[] {
   ];
 }
 
-/** DECKS Tokyo Beach：木格柵立面、二樓木雨庇、露台護欄與玻璃帶。 */
+/**
+ * DECKS Tokyo Beach：木格柵立面、二樓木甲板露台、深藍櫥窗框料與外推招牌支架。
+ *
+ * 直立木格柵遇到主招牌就**上下分段讓開**（招牌區間內沒有任何垂直或斜向木棍），
+ * 招牌本身再整塊外推到 `odaibaParkDecksGrilleFrontZ()` 之前，並用兩根短支架固定。
+ */
 function decksFacadeParts(): PartGroup[] {
   const floorHeight = DECKS.height / DECKS.floors;
   const frontZ = DECKS.z - DECKS.depth / 2;
-  const fins: PartVec3[] = [];
+  const grille = DECKS.grille;
+  const sign = odaibaParkFacadeSignPose('decks');
+  const signBottom = sign.position[1] - sign.height / 2;
+  const signTop = sign.position[1] + sign.height / 2;
+  const signMinX = sign.position[0] - sign.width / 2;
+  const signMaxX = sign.position[0] + sign.width / 2;
+  // 支架從匾額背面（往牌內咬 1cm）接到外牆（往牆內咬 2cm）。
+  const bracketLength = frontZ + 0.02 - (sign.mountZ - 0.01);
+  const bracketZ = (sign.mountZ - 0.01 + frontZ + 0.02) / 2;
+  const finFaces: PartVec3[] = [];
+  const finSegments: PartGroup[] = [];
   for (let index = 0; index <= 12; index += 1) {
     const x = DECKS.x - DECKS.width * 0.46 + (DECKS.width * 0.92 * index) / 12;
-    fins.push([x, GROUND_Y + DECKS.height / 2, frontZ - 0.05]);
+    if (x < signMinX - 0.08 || x > signMaxX + 0.08) {
+      finFaces.push([x, GROUND_Y + DECKS.height / 2, frontZ - grille.fin.offset]);
+      continue;
+    }
+    // 招牌區間：木格柵只留招牌上下兩段，招牌正面完全沒有木棍穿過。
+    const lowerHeight = Math.max(0.1, signBottom - 0.08 - GROUND_Y);
+    const upperBottom = signTop + 0.08;
+    finSegments.push(
+      one(geo.box(0.14, lowerHeight, grille.fin.depth), C.woodDark, [x, GROUND_Y + lowerHeight / 2, frontZ - grille.fin.offset], { roughness: 0.93 }, {}, { castShadow: true }),
+      one(geo.box(0.14, DECKS.height - (upperBottom - GROUND_Y), grille.fin.depth), C.woodDark, [
+        x,
+        (upperBottom + GROUND_Y + DECKS.height) / 2,
+        frontZ - grille.fin.offset,
+      ], { roughness: 0.93 }, {}, { castShadow: true }),
+    );
   }
+  // 二樓木甲板露台的板條（讀 `DECKS.deckPlank` 的板寬，不再是一整片平木板）。
+  const deckZmin = frontZ - 1.55;
+  const deckZmax = frontZ - 0.1;
+  const plankCount = Math.max(2, Math.round((deckZmax - deckZmin) / DECKS.deckPlank));
+  const deckPlanks: PartVec3[] = Array.from({ length: plankCount }, (_, index) => [
+    DECKS.x,
+    GROUND_Y + floorHeight + 0.002,
+    deckZmin + (index + 0.5) * ((deckZmax - deckZmin) / plankCount),
+  ] as PartVec3);
   const balusters: PartVec3[] = [];
   for (let index = 0; index <= 20; index += 1) {
     const x = DECKS.x - DECKS.width * 0.44 + (DECKS.width * 0.88 * index) / 20;
@@ -126,12 +176,15 @@ function decksFacadeParts(): PartGroup[] {
   return [
     // 二樓木露台板：往外挑出 1.6m，下方一道木樑撐住（露台不是貼在牆上的貼紙）。
     one(geo.box(DECKS.width * 0.92, 0.12, 1.6), C.wood, [DECKS.x, GROUND_Y + floorHeight - 0.06, frontZ - 0.8], { roughness: 0.93, flatShading: true }, {}, { castShadow: true, receiveShadow: true }),
+    many(geo.box(DECKS.width * 0.9, 0.02, (deckZmax - deckZmin) / plankCount - 0.04), C.plankA, deckPlanks.filter((_, index) => index % 2 === 0).map(([x, y, z]) => [x, y, z] as PartVec3), { roughness: 0.92, flatShading: true }, {}, { receiveShadow: true }),
+    many(geo.box(DECKS.width * 0.9, 0.02, (deckZmax - deckZmin) / plankCount - 0.04), C.plankB, deckPlanks.filter((_, index) => index % 2 === 1).map(([x, y, z]) => [x, y, z] as PartVec3), { roughness: 0.92, flatShading: true }, {}, { receiveShadow: true }),
     many(geo.box(0.1, 0.12, 1.3), C.woodDark, [-1, 1].map((side) => [
       DECKS.x + side * DECKS.width * 0.4,
       GROUND_Y + floorHeight - 0.3,
       frontZ - 0.72,
     ] as PartVec3), { roughness: 0.92 }, { rotation: [0.62, 0, 0] }, { castShadow: true }),
-    many(geo.box(0.14, DECKS.height, 0.1), C.woodDark, fins, { roughness: 0.93 }, {}, { castShadow: true }),
+    many(geo.box(0.14, DECKS.height, grille.fin.depth), C.woodDark, finFaces, { roughness: 0.93 }, {}, { castShadow: true }),
+    ...finSegments,
     // 二樓露台的木雨庇：一片斜板＋等距的木斜撐。
     one(geo.box(DECKS.width * 0.92, 0.12, 1.5), C.woodDark, [DECKS.x, GROUND_Y + floorHeight + 0.95, frontZ - 1.0], { roughness: 0.93, flatShading: true }, { rotation: [0.2, 0, 0] }, { castShadow: true }),
     many(geo.box(0.08, 0.08, 0.72), C.wood, [-0.34, -0.11, 0.11, 0.34].map((ratio) => [
@@ -141,13 +194,23 @@ function decksFacadeParts(): PartGroup[] {
     ] as PartVec3), { roughness: 0.9 }, { rotation: [0.5, 0, 0] }),
     many(geo.box(0.045, 0.55, 0.045), C.woodLight, balusters, { roughness: 0.9 }),
     one(geo.box(DECKS.width * 0.9, 0.08, 0.08), C.woodDark, [DECKS.x, GROUND_Y + floorHeight + 0.56, frontZ - 1.55], { roughness: 0.9 }, {}, { castShadow: true }),
-    // 一樓的連續玻璃帶：嵌在自己的窗框裡，不是貼在牆上的色塊。
-    one(geo.box(DECKS.width * 0.86, 1.5, 0.05), C.glass, [DECKS.x, GROUND_Y + 1.1, frontZ - 0.02], { roughness: 0.26, metalness: 0.28, emissive: C.lamp, emissiveIntensity: 0.12 }),
-    many(geo.box(0.05, 1.5, 0.08), C.woodDark, [-0.36, -0.12, 0.12, 0.36].map((ratio) => [
+    // 一樓深藍櫥窗的白色框料：每個窗格都有上下框與窗台，不再只是一片玻璃貼紙。
+    many(geo.box(DECKS.width * 0.86, 0.06, 0.1), C.stoneLight, [0.62, 1.62].map((height) => [
+      DECKS.x,
+      GROUND_Y + height,
+      frontZ - 0.06,
+    ] as PartVec3), { roughness: 0.7, metalness: 0.2 }),
+    many(geo.box(0.05, 1.1, 0.09), C.woodDark, [-0.36, -0.12, 0.12, 0.36].map((ratio) => [
       DECKS.x + ratio * DECKS.width,
-      GROUND_Y + 1.1,
+      GROUND_Y + 1.12,
       frontZ - 0.06,
     ] as PartVec3), { roughness: 0.92 }),
+    // 招牌支架：兩根短木樑從匾額背面接到木格柵（整根都在牌面之後，不會擋字）。
+    many(geo.box(0.07, 0.07, bracketLength), C.woodDark, [-1, 1].map((side) => [
+      sign.position[0] + side * (sign.width / 2 - 0.5),
+      sign.position[1],
+      bracketZ,
+    ] as PartVec3), { roughness: 0.92 }, {}, { castShadow: true }),
   ];
 }
 

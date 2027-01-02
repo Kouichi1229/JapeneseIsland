@@ -2,13 +2,12 @@
  * 分區③：東側灣岸「御台場沙灘（おだいばビーチ）＆ Marine House」（純幾何，禁 three／React）。
  *
  * 內容：沿著內凹弧形岸線鋪設的金色細沙灘與浪花線、遊泳・釣り禁止木牌、
- * 沙灘中段後方的艇庫（ボード保管庫，旁邊架著彩色風帆板與獨木舟），
- * 以及沙灘東端的 Marine House 與戶外木甲板桌椅。
+ * 沙灘中段後方的敞開式艇庫（ボード保管庫，店內有板架、SUP 與租借櫃檯），
+ * 以及沙灘東端的 Marine House（玻璃落地窗、雙開玻璃門與木百葉）與咖啡座。
  */
 import {
   ODAIBA_PARK_BEACH,
   ODAIBA_PARK_BEACH_SIGN,
-  ODAIBA_PARK_BOARD_SHED,
   ODAIBA_PARK_COLORS as C,
   ODAIBA_PARK_FOAM as FOAM,
   ODAIBA_PARK_MARINE_HOUSE,
@@ -18,6 +17,7 @@ import { geo, part, type PartGroup, type PartVec3 } from './districtParts';
 import { doublePostSign, gableRoof, many, one, signFaceOffsets } from './odaibaParkKit';
 import { getOdaibaParkTerrainHeight, odaibaParkBeachSegments, odaibaParkShoreZ } from './odaibaParkTerrain';
 import { odaibaParkBeachFurnitureParts } from './odaibaParkBeachFurniture';
+import { odaibaParkBoardShedParts } from './odaibaParkBoardShedParts';
 import { odaibaParkBeachSkirt, odaibaParkFoamRibbon } from './odaibaParkBeachSeam';
 
 const BEACH = ODAIBA_PARK_BEACH;
@@ -97,79 +97,112 @@ function beachParts(): PartGroup[] {
   return parts;
 }
 
-/** 艇庫（ボード保管庫）：山牆屋頂木構倉庫，正面敞開收納風帆板。 */
-function boardShedParts(): PartGroup[] {
-  const shed = ODAIBA_PARK_BOARD_SHED;
-  const baseY = GROUND_Y;
-  const wallTop = baseY + shed.wallHeight;
+/**
+ * Marine House（マリンハウス）的咖啡座：比例正常的圓桌 ＋ 兩張帶靠背的咖啡廳座椅。
+ * 桌面 0.9m、椅面 0.45m、椅背再高 0.44m，全部落在正常家具比例內。
+ */
+function marineCafeSet(x: number, z: number, deckY: number): PartGroup[] {
+  const chairOffsets = [-1, 1];
   return [
-    one(geo.box(shed.width + 0.3, 0.22, shed.depth + 0.3), C.stone, [shed.x, baseY - 0.06, shed.z], { roughness: 0.97, flatShading: true }, {}, { receiveShadow: true }),
-    one(geo.box(shed.width, shed.wallHeight, shed.depth), C.wood, [shed.x, baseY + shed.wallHeight / 2, shed.z], { roughness: 0.94, flatShading: true }, {}, { castShadow: true, receiveShadow: true }),
-    // 正面敞開的收納口（深色內凹）與兩側木柱。
-    one(geo.box(shed.width * 0.72, shed.wallHeight * 0.72, 0.1), C.woodDark, [shed.x, baseY + shed.wallHeight * 0.4, shed.z - shed.depth / 2 - 0.03], { roughness: 0.96 }),
-    many(geo.box(0.14, shed.wallHeight, 0.14), C.woodDark, [-1, 1].map((side) => [
-      shed.x + side * (shed.width / 2 - 0.08),
-      baseY + shed.wallHeight / 2,
-      shed.z - shed.depth / 2 - 0.02,
-    ] as PartVec3), { roughness: 0.92 }, {}, { castShadow: true }),
-    ...gableRoof({
-      x: shed.x,
-      z: shed.z,
-      width: shed.width,
-      depth: shed.depth,
-      baseY: wallTop,
-      height: shed.roofHeight,
-      roofColor: C.roofTile,
-      eaveColor: C.woodDark,
-      ridgeColor: C.woodDark,
+    one(geo.cylinder(0.45, 0.45, 0.05, 14), C.woodLight, [x, deckY + 0.72, z], { roughness: 0.88 }, {}, { castShadow: true }),
+    one(geo.cylinder(0.05, 0.07, 0.68, 8), C.woodDark, [x, deckY + 0.36, z], { roughness: 0.92 }),
+    one(geo.cylinder(0.26, 0.28, 0.03, 12), C.stoneDark, [x, deckY + 0.015, z], { roughness: 0.94 }),
+    ...chairOffsets.flatMap((side) => {
+      const chairX = x + side * 0.68;
+      return [
+        one(geo.box(0.4, 0.05, 0.4), C.woodLight, [chairX, deckY + 0.45, z], { roughness: 0.88 }, {}, { castShadow: true }),
+        one(geo.box(0.4, 0.44, 0.05), C.woodLight, [chairX + side * 0.175, deckY + 0.67, z], { roughness: 0.88 }, {}, { castShadow: true }),
+        many(geo.box(0.035, 0.45, 0.035), C.woodDark, [-1, 1].flatMap((legX) => [-1, 1].map((legZ) => [
+          chairX + legX * 0.16,
+          deckY + 0.225,
+          z + legZ * 0.16,
+        ] as PartVec3))),
+      ];
     }),
   ];
 }
 
-/** 艇庫旁的彩色風帆衝浪板與獨木舟（斜靠在牆邊，不是插在地上的方塊）。 */
-function waterSportsParts(): PartGroup[] {
-  const shed = ODAIBA_PARK_BOARD_SHED;
-  const boards: PartVec3[] = [];
-  for (let index = 0; index < 5; index += 1) {
-    boards.push([shed.x - 1.5 + index * 0.34, GROUND_Y + 0.85, shed.z - shed.depth / 2 - 0.42] as PartVec3);
-  }
-  return [
-    many(geo.box(0.28, 1.8, 0.06), C.sail[0], boards, { roughness: 0.6 }, { rotation: [-0.22, 0, 0.06] }, { castShadow: true }),
-    ...boards.map((position, index) => one(geo.box(0.26, 1.7, 0.05), C.sail[(index + 2) % C.sail.length], [
-      position[0],
-      position[1] + 0.02,
-      position[2] - 0.05,
-    ], { roughness: 0.6 }, { rotation: [-0.24, 0, 0.06] })),
-    // 獨木舟：兩艘橫放在艇庫東側的沙地上。
-    many(geo.cylinder(0.26, 0.26, 2.6, 7), C.sail[3], [
-      [shed.x + 2.6, GROUND_Y + 0.26, shed.z - 0.4],
-      [shed.x + 2.6, GROUND_Y + 0.52, shed.z - 0.95],
-    ] as PartVec3[], { roughness: 0.7, flatShading: true }, { rotation: [0, 0, Math.PI / 2] }, { castShadow: true }),
-  ];
-}
-
-/** Marine House（マリンハウス）：海景木構建築 ＋ 戶外木甲板桌椅。 */
+/**
+ * Marine House（マリンハウス）：透明反光玻璃落地窗 ＋ 雙開玻璃門 ＋ 木質百葉裝飾，
+ * 門前戶外木甲板上是帶靠背椅的咖啡座（不再是整片純淺咖啡色大平面貼紙）。
+ */
 function marineHouseParts(): PartGroup[] {
   const house = ODAIBA_PARK_MARINE_HOUSE;
+  const facade = house.facade;
+  const deck = house.deck;
   const baseY = GROUND_Y;
   const wallTop = baseY + house.wallHeight;
-  const deck = house.deck;
+  const frontZ = house.z - house.depth / 2;
+  const glassZ = frontZ - facade.glassInset;
+  const glassWidth = house.width * 0.9;
+  const glassHeight = facade.glassTop - facade.glassBottom;
+  const glassCenterY = baseY + (facade.glassTop + facade.glassBottom) / 2;
+  const doorHalf = facade.doorWidth / 2;
+  const sidePanelWidth = glassWidth / 2 - doorHalf;
   const deckCenterX = (deck.minX + deck.maxX) / 2;
   const deckCenterZ = (deck.minZ + deck.maxZ) / 2;
-  const tables: PartVec3[] = [
-    [deck.minX + 1.3, deck.y, deckCenterZ],
-    [deck.maxX - 1.3, deck.y, deckCenterZ],
-  ];
+  const deckWidth = deck.maxX - deck.minX;
+  const deckDepth = deck.maxZ - deck.minZ;
+  const glassMaterial = { roughness: 0.12, metalness: 0.55, transparent: true, opacity: 0.62, emissive: C.lamp, emissiveIntensity: 0.18 };
+  const mullionX = Array.from({ length: facade.mullions }, (_, index) => house.x - glassWidth / 2 + (glassWidth * (index + 1)) / (facade.mullions + 1))
+    .filter((x) => Math.abs(x - house.x) > doorHalf + 0.1);
   return [
     one(geo.box(house.width + 0.3, 0.22, house.depth + 0.3), C.stone, [house.x, baseY - 0.06, house.z], { roughness: 0.97, flatShading: true }, {}, { receiveShadow: true }),
     one(geo.box(house.width, house.wallHeight, house.depth), C.plaster, [house.x, baseY + house.wallHeight / 2, house.z], { roughness: 0.9, flatShading: true }, {}, { castShadow: true, receiveShadow: true }),
-    // 面海的連續落地窗與木框。
-    one(geo.box(house.width * 0.82, 1.6, 0.07), C.glass, [house.x, baseY + 1.35, house.z - house.depth / 2 - 0.02], { roughness: 0.25, metalness: 0.3, emissive: C.lamp, emissiveIntensity: 0.22 }),
-    many(geo.box(0.1, house.wallHeight, 0.12), C.woodDark, [-1, 1].map((side) => [
-      house.x + side * (house.width / 2 - 0.1),
-      baseY + house.wallHeight / 2,
-      house.z - house.depth / 2 - 0.04,
+    // 落地玻璃：門心左右各一片，玻璃面比牆面內縮 3cm（不與牆面共面閃爍）。
+    many(geo.box(sidePanelWidth, glassHeight, 0.05), C.glassBlue, [-1, 1].map((side) => [
+      house.x + side * (doorHalf + sidePanelWidth / 2),
+      glassCenterY,
+      glassZ,
+    ] as PartVec3), glassMaterial, {}, { receiveShadow: true }),
+    // 門頂橫楣玻璃：門框到玻璃帶頂端之間補滿。
+    one(geo.box(facade.doorWidth, Math.max(0.04, facade.glassTop - (baseY + facade.doorHeight + 0.14)), 0.05), C.glassBlue, [
+      house.x,
+      (baseY + facade.doorHeight + 0.14 + baseY + facade.glassTop) / 2,
+      glassZ,
+    ], glassMaterial),
+    // 木豎框：把玻璃帶切成 5 個櫥窗格（門心左右各兩根）。
+    many(geo.box(0.07, glassHeight, 0.09), C.woodDark, mullionX.map((x) => [x, glassCenterY, glassZ - 0.02] as PartVec3), { roughness: 0.9 }, {}, { castShadow: true }),
+    // 玻璃帶上下兩道木壓條。
+    many(geo.box(glassWidth, 0.07, 0.1), C.woodDark, [facade.glassBottom, facade.glassTop].map((height) => [
+      house.x,
+      baseY + height,
+      glassZ - 0.02,
     ] as PartVec3), { roughness: 0.9 }, {}, { castShadow: true }),
+    // 雙開玻璃門：左右兩片玻璃門扇 ＋ 木門框 ＋ 直式把手。
+    many(geo.box(facade.doorWidth / 2 - 0.03, facade.doorHeight, 0.04), C.glassBlue, [-1, 1].map((side) => [
+      house.x + side * (facade.doorWidth / 4),
+      baseY + facade.glassBottom + facade.doorHeight / 2,
+      frontZ - 0.06,
+    ] as PartVec3), glassMaterial),
+    many(geo.box(0.08, facade.doorHeight + 0.06, 0.12), C.woodDark, [-1, 1].map((side) => [
+      house.x + side * (doorHalf - 0.02),
+      baseY + facade.glassBottom + facade.doorHeight / 2,
+      frontZ - 0.05,
+    ] as PartVec3), { roughness: 0.9 }, {}, { castShadow: true }),
+    one(geo.box(facade.doorWidth + 0.16, 0.12, 0.12), C.woodDark, [house.x, baseY + facade.glassBottom + facade.doorHeight + 0.06, frontZ - 0.05], { roughness: 0.9 }, {}, { castShadow: true }),
+    many(geo.box(0.04, 0.42, 0.04), C.stoneLight, [-1, 1].map((side) => [
+      house.x + side * 0.1,
+      baseY + 1.02,
+      frontZ - 0.11,
+    ] as PartVec3), { roughness: 0.5, metalness: 0.35 }),
+    // 木質百葉裝飾帶：玻璃上方三道斜百葉 ＋ 兩端木框。
+    many(geo.box(glassWidth - 0.2, 0.055, 0.1), C.woodLight, [0.055, 0.115, 0.175].map((offset) => [
+      house.x,
+      baseY + facade.glassTop + 0.02 + offset,
+      frontZ - 0.07,
+    ] as PartVec3), { roughness: 0.88 }, { rotation: [0.34, 0, 0] }, { castShadow: true }),
+    many(geo.box(0.1, facade.louverTop - facade.glassTop + 0.04, 0.12), C.woodDark, [-1, 1].map((side) => [
+      house.x + side * (glassWidth / 2 - 0.05),
+      baseY + (facade.glassTop + facade.louverTop) / 2,
+      frontZ - 0.05,
+    ] as PartVec3), { roughness: 0.9 }),
+    // 兩側木質壁柱：立面收邊，玻璃不會直接撞到牆角。
+    many(geo.box(0.16, house.wallHeight, 0.14), C.woodDark, [-1, 1].map((side) => [
+      house.x + side * (house.width / 2 - 0.08),
+      baseY + house.wallHeight / 2,
+      frontZ - 0.04,
+    ] as PartVec3), { roughness: 0.92 }, {}, { castShadow: true }),
     ...gableRoof({
       x: house.x,
       z: house.z,
@@ -181,20 +214,17 @@ function marineHouseParts(): PartGroup[] {
       eaveColor: C.woodDark,
       ridgeColor: C.woodDark,
     }),
-    // 戶外木甲板：抬高 0.34，下面有木樁撐著。
-    one(geo.box(deck.maxX - deck.minX, 0.08, deck.maxZ - deck.minZ), C.plankA, [deckCenterX, deck.y - 0.04, deckCenterZ], { roughness: 0.93, flatShading: true }, {}, { receiveShadow: true }),
+    // 戶外木甲板：抬高 0.34，下面有木樁撐著，海側再加一道收邊木板。
+    one(geo.box(deckWidth, 0.08, deckDepth), C.plankA, [deckCenterX, deck.y - 0.04, deckCenterZ], { roughness: 0.93, flatShading: true }, {}, { receiveShadow: true }),
+    one(geo.box(deckWidth, 0.1, 0.06), C.woodDark, [deckCenterX, deck.y - 0.02, deck.minZ + 0.03], { roughness: 0.92 }),
     many(geo.cylinder(0.08, 0.09, deck.y, 6), C.woodDark, [
       [deck.minX + 0.3, deck.y / 2 - 0.04, deck.minZ + 0.25],
       [deck.maxX - 0.3, deck.y / 2 - 0.04, deck.minZ + 0.25],
       [deck.minX + 0.3, deck.y / 2 - 0.04, deck.maxZ - 0.25],
       [deck.maxX - 0.3, deck.y / 2 - 0.04, deck.maxZ - 0.25],
     ] as PartVec3[], { roughness: 0.95 }),
-    ...tables.flatMap(([x, y, z]) => [
-      one(geo.cylinder(0.42, 0.42, 0.06, 12), C.woodLight, [x, y + 0.72, z], { roughness: 0.9 }, {}, { castShadow: true }),
-      one(geo.cylinder(0.06, 0.08, 0.7, 6), C.woodDark, [x, y + 0.36, z], { roughness: 0.92 }),
-      one(geo.box(0.34, 0.05, 0.34), C.woodLight, [x - 0.62, y + 0.44, z], { roughness: 0.9 }),
-      one(geo.box(0.34, 0.05, 0.34), C.woodLight, [x + 0.62, y + 0.44, z], { roughness: 0.9 }),
-    ]),
+    ...marineCafeSet(deck.minX + 1.5, deckCenterZ, deck.y),
+    ...marineCafeSet(deck.maxX - 1.5, deckCenterZ, deck.y),
   ];
 }
 
@@ -217,8 +247,7 @@ export function odaibaParkBeachParts(): PartGroup[] {
   });
   return [
     ...beachParts(),
-    ...boardShedParts(),
-    ...waterSportsParts(),
+    ...odaibaParkBoardShedParts(),
     ...marineHouseParts(),
     ...odaibaParkBeachFurnitureParts(),
     ...sign.parts,

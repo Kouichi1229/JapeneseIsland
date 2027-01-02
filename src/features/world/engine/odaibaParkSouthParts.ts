@@ -22,6 +22,7 @@ import { odaibaParkMallTerraceParts } from './odaibaParkMallTerraceParts';
 import { odaibaParkMallFacadeParts } from './odaibaParkMallFacadeParts';
 import { odaibaParkFujiTvParts } from './odaibaParkFujiTvParts';
 import { odaibaParkMallFacadeBand } from './odaibaParkMallDoor';
+import { odaibaParkFacadeSignPose } from './odaibaParkFacadeSigns';
 
 const GROUND_Y = ODAIBA_PARK_SURFACE.ground;
 
@@ -81,38 +82,51 @@ function aquaCityParts(): PartGroup[] {
   ];
 }
 
-/** DECKS Tokyo Beach：木甲板風格的商場立面（水平木板帶＋屋簷＋屋頂招牌框）。 */
+/** 深藍玻璃櫥窗（DECKS 一樓到三樓的連續展示窗，比舊版淺灰玻璃更有質感）。 */
+const DECK_GLASS = '#2B5876';
+
+/**
+ * DECKS Tokyo Beach：木甲板風格的商場立面（水平木板帶＋深藍玻璃櫥窗＋暖色壁燈）。
+ *
+ * 外牆木料的斷面一律讀 `DECKS.grille`：招牌必須掛在這些木料最外緣之前
+ * （`odaibaParkFacadeSigns.odaibaParkDecksGrilleFrontZ()`），木格柵也會在招牌區間讓開。
+ */
 function decksParts(): PartGroup[] {
   const floorHeight = DECKS.height / DECKS.floors;
+  const frontZ = DECKS.z - DECKS.depth / 2;
+  const grille = DECKS.grille;
   const planks: PartVec3[] = [];
   const windows: PartVec3[] = [];
   for (let index = 0; index < DECKS.floors; index += 1) {
     const y = GROUND_Y + index * floorHeight;
-    planks.push([DECKS.x, y + floorHeight - 0.18, DECKS.z - DECKS.depth / 2 - 0.06] as PartVec3);
-    windows.push([DECKS.x, y + floorHeight * 0.5, DECKS.z - DECKS.depth / 2 - 0.02] as PartVec3);
+    planks.push([DECKS.x, y + floorHeight - 0.18, frontZ - grille.plank.offset] as PartVec3);
+    windows.push([DECKS.x, y + floorHeight * 0.5, frontZ - 0.02] as PartVec3);
   }
   const wallTop = GROUND_Y + DECKS.height;
   return [
     one(geo.box(DECKS.width + 0.5, 0.28, DECKS.depth + 0.5), C.stone, [DECKS.x, GROUND_Y - 0.07, DECKS.z], { roughness: 0.98, flatShading: true }, {}, { receiveShadow: true }),
     one(geo.box(DECKS.width, DECKS.height, DECKS.depth), C.plankB, [DECKS.x, GROUND_Y + DECKS.height / 2, DECKS.z], { roughness: 0.94, flatShading: true }, {}, { castShadow: true, receiveShadow: true }),
-    // 正面連續落地窗與木框。
-    many(geo.box(DECKS.width * 0.88, floorHeight * 0.58, 0.06), C.glass, windows, { roughness: 0.26, metalness: 0.28, emissive: C.lamp, emissiveIntensity: 0.14 }),
-    many(geo.box(DECKS.width * 0.96, 0.2, 0.16), C.woodDark, planks, { roughness: 0.93 }, {}, { castShadow: true }),
-    many(geo.box(0.16, DECKS.height, 0.16), C.woodDark, [-1, 0, 1].map((side) => [
+    // 深藍玻璃櫥窗：微反光的深色展示窗，比原本的淺灰玻璃帶更像百貨櫥窗。
+    many(geo.box(DECKS.width * 0.86, floorHeight * 0.56, 0.06), DECK_GLASS, windows, { roughness: 0.14, metalness: 0.5, emissive: C.lamp, emissiveIntensity: 0.1 }, {}, { receiveShadow: true }),
+    // 水平木板帶：逐層壓在窗帶上方。
+    many(geo.box(DECKS.width * 0.96, 0.2, grille.plank.depth), C.woodDark, planks, { roughness: 0.93 }, {}, { castShadow: true }),
+    // 轉角與中段立柱（斷面讀 grille.column，不會凸出到招牌前面）。
+    many(geo.box(grille.column.depth, DECKS.height, grille.column.depth), C.woodDark, [-1, 0, 1].map((side) => [
       DECKS.x + side * (DECKS.width / 2 - 0.12),
       GROUND_Y + DECKS.height / 2,
-      DECKS.z - DECKS.depth / 2 - 0.08,
+      frontZ - grille.column.offset,
     ] as PartVec3), { roughness: 0.93 }, {}, { castShadow: true }),
     // 一樓木甲板外廊：商場前的戶外座位區。
-    one(geo.box(DECKS.width * 0.9, 0.12, 1.7), C.plankA, [DECKS.x, GROUND_Y + 0.02, DECKS.z - DECKS.depth / 2 - 0.95], { roughness: 0.94, flatShading: true }, {}, { receiveShadow: true }),
-    many(geo.cylinder(0.05, 0.06, 0.9, 6), C.woodDark, [-1, 1].map((side) => [
-      DECKS.x + side * DECKS.width * 0.3,
-      GROUND_Y + 0.12,
-      DECKS.z - DECKS.depth / 2 - 0.35,
-    ] as PartVec3), { roughness: 0.92 }),
-    // 平屋簷與屋頂招牌框。
+    one(geo.box(DECKS.width * 0.9, 0.12, 1.7), C.plankA, [DECKS.x, GROUND_Y + 0.02, frontZ - 0.95], { roughness: 0.94, flatShading: true }, {}, { receiveShadow: true }),
+    // 暖色壁燈：四盞藏在立柱與木板帶之間的暖光燈（夜間讓木立面不再是一片死板咖啡色）。
+    many(geo.box(0.16, 0.24, 0.12), C.lamp, [-0.42, 0.42].flatMap((ratio) => [floorHeight * 0.92, floorHeight * 1.92].map((height) => [
+      DECKS.x + ratio * DECKS.width,
+      GROUND_Y + height,
+      frontZ - 0.16,
+    ] as PartVec3)), { emissive: C.lamp, emissiveIntensity: 1.5, toneMapped: false }),
+    // 平屋簷與女兒牆壓頂。
     one(geo.box(DECKS.width + 0.5, 0.16, DECKS.depth + 0.4), C.woodDark, [DECKS.x, wallTop + 0.08, DECKS.z], { roughness: 0.93, flatShading: true }, {}, { castShadow: true }),
-    one(geo.box(DECKS.width * 0.7, 0.9, 0.1), C.wood, [DECKS.x, wallTop + 0.62, DECKS.z - DECKS.depth / 2 - 0.06], { roughness: 0.9, flatShading: true }, {}, { castShadow: true }),
+    one(geo.box(DECKS.width * 0.96, 0.14, 0.22), C.wood, [DECKS.x, wallTop + 0.22, frontZ - 0.2], { roughness: 0.92, flatShading: true }, {}, { castShadow: true }),
   ];
 }
 
@@ -176,20 +190,23 @@ function digitalBoardParts(): PartGroup[] {
 }
 
 /**
- * 兩座商場立面門牌的「招牌燈箱」：門牌後方一圈發光框，夜間一眼就看到
- * `AQUA CITY ODAIBA`／`DECKS Tokyo Beach`。燈箱比牌面大一圈、往外再推 1cm。
+ * 兩座商場主招牌的發光邊框：四道霓虹燈條沿著匾額外緣一圈。
+ *
+ * 燈條比牌面大一圈（各外擴 8cm），因此**不會**壓在文字面上，
+ * 匾額本身就是那唯一一塊會發光的招牌（AQUA CITY 不再上下疊牌）。
  */
 function mallSignLightBoxes(): PartGroup[] {
   return (['aquaCity', 'decks'] as const).flatMap((id) => {
-    const pose = odaibaParkFacadePose(id);
-    const width = pose.width + 0.28;
-    const height = pose.height + 0.24;
-    const [x, y, z] = pose.position;
+    const sign = odaibaParkFacadeSignPose(id);
+    const width = sign.width + 0.16;
+    const height = sign.height + 0.16;
+    const [x, y] = sign.position;
+    const z = sign.faceZ - 0.012;
     return [
-      one(geo.box(width, 0.06, 0.08), C.neon, [x, y + height / 2, z + 0.03], { emissive: C.neon, emissiveIntensity: 1.1, toneMapped: false }),
-      one(geo.box(width, 0.06, 0.08), C.neon, [x, y - height / 2, z + 0.03], { emissive: C.neon, emissiveIntensity: 1.1, toneMapped: false }),
-      one(geo.box(0.06, height, 0.08), C.neon, [x - width / 2, y, z + 0.03], { emissive: C.neon, emissiveIntensity: 1.1, toneMapped: false }),
-      one(geo.box(0.06, height, 0.08), C.neon, [x + width / 2, y, z + 0.03], { emissive: C.neon, emissiveIntensity: 1.1, toneMapped: false }),
+      one(geo.box(width, 0.06, 0.05), C.neon, [x, y + height / 2, z], { emissive: C.neon, emissiveIntensity: 1.1, toneMapped: false }),
+      one(geo.box(width, 0.06, 0.05), C.neon, [x, y - height / 2, z], { emissive: C.neon, emissiveIntensity: 1.1, toneMapped: false }),
+      one(geo.box(0.06, height, 0.05), C.neon, [x - width / 2, y, z], { emissive: C.neon, emissiveIntensity: 1.1, toneMapped: false }),
+      one(geo.box(0.06, height, 0.05), C.neon, [x + width / 2, y, z], { emissive: C.neon, emissiveIntensity: 1.1, toneMapped: false }),
     ];
   });
 }
@@ -230,15 +247,5 @@ export function odaibaParkDigitalBoardPose(side: 1 | -1 = 1) {
   };
 }
 
-/** AQUA CITY 與 DECKS 的立面門牌姿態（貼在正面玻璃上方，外推 ≥0.02）。 */
-export function odaibaParkFacadePose(id: 'aquaCity' | 'decks') {
-  const spec = id === 'aquaCity' ? AQUA : DECKS;
-  const width = id === 'aquaCity' ? 4.6 : 4.2;
-  const height = 1;
-  return {
-    position: [spec.x, GROUND_Y + (id === 'aquaCity' ? 3.2 : 2.6), spec.z - spec.depth / 2 - 0.06] as PartVec3,
-    rotation: [0, Math.PI, 0] as PartVec3,
-    width,
-    height,
-  };
-}
+/** 商場主招牌的姿態一律來自 `odaibaParkFacadeSigns`（AQUA CITY 掛門楣、DECKS 外推木格柵外）。 */
+export { odaibaParkFacadeSignPose } from './odaibaParkFacadeSigns';

@@ -90,6 +90,9 @@ export const ODAIBA_PARK_GANTRY = {
 /**
  * 分區④：二樓連接 Sky Walk 的戶外木甲板露台（AQUA CITY 立面）。
  * 露台與 Sky Walk 同高（Y＝2.2），東側與西側各有護欄，北端與 Sky Walk 橋面接壤。
+ *
+ * 咖啡座一律貼著露台左右兩側（`spots`）：中央 4m 寬的進出動線留給自動門，
+ * 遮陽傘半徑、桌面與椅背尺寸都落在 `cafe` 的正常比例內（不再是擋門的大香菇傘桌）。
  */
 export const ODAIBA_PARK_MALL_TERRACE = {
   minX: 9,
@@ -100,7 +103,18 @@ export const ODAIBA_PARK_MALL_TERRACE = {
   railHeight: 1.05,
   plankWidth: 0.34,
   pierRadius: 0.2,
-  parasols: [[11.6, 11.4], [16.4, 11.4]] as ReadonlyArray<readonly [number, number]>,
+  /** 兩組咖啡座的圓心（貼著露台東、西兩側，中間留出通往自動門的走道）。 */
+  spots: [[10.6, 11.2], [17.4, 11.2]] as ReadonlyArray<readonly [number, number]>,
+  cafe: {
+    tableRadius: 0.45,
+    tableTopY: 0.72,
+    parasolRadius: 0.78,
+    parasolTopY: 1.9,
+    poleRadius: 0.035,
+    chairOffset: 0.66,
+    seatY: 0.45,
+    backY: 0.66,
+  },
 } as const;
 
 /**
@@ -108,7 +122,8 @@ export const ODAIBA_PARK_MALL_TERRACE = {
  *
  * 門框嵌在商場正面（`z = AQUA.z − depth / 2`）的 2F 樓層高度，門前一片
  * 0.9m 深的防滑連通踏板與木甲板露台同高、只有 7mm 的高低差（平滑走進門內）。
- * 兩片玻璃門扇向左右滑開、門心淨空 1.96m，上方是一塊日英雙語燈箱門牌。
+ * 兩片玻璃門扇向左右滑開、門心淨空 1.96m；門楣上方是唯一的整合主招牌
+ * `AQUA CITY ODAIBA / アクアシティお台場`（`sign`，掛在門楣雨庇正上方）。
  */
 export const ODAIBA_PARK_MALL_DOOR = {
   x: 14,
@@ -121,7 +136,9 @@ export const ODAIBA_PARK_MALL_DOOR = {
   leafOpen: 0.56,
   /** 連通踏板：深度、寬度與比甲板高出 7mm 的頂面。 */
   threshold: { depth: 0.9, extraWidth: 0.2, lift: 0.007 },
-  /** 門框上方的雙語燈箱門牌：寬、高與外推量。 */
-  sign: { width: 3.4, height: 0.6, lift: 0.03 },
+  /** 門楣雨庇：寬度、深度、厚度與離門楣上緣的淨空。 */
+  canopy: { width: 4.1, depth: 1.0, thickness: 0.1, lift: 0.12 },
+  /** 雨庇正上方的整合主招牌匾額：寬、高、厚度與離雨庇頂面的間距。 */
+  sign: { width: 3.7, height: 0.66, thickness: 0.05, gap: 0.06 },
 } as const;
 

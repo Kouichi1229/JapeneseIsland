@@ -23,6 +23,7 @@ import {
 import { getOdaibaSkywalkAccessHeight, getOdaibaSkywalkDeckHeight } from './odaibaParkSkywalkPlan';
 import { odaibaParkOfficeBalconyHeightAt, odaibaParkOfficeStairHeightAt } from './odaibaParkOfficeStair';
 import { odaibaParkMallDoorHeightAt } from './odaibaParkMallDoor';
+import { odaibaParkBoardShedFloorHeightAt } from './odaibaParkBoardShedPlan';
 import { odaibaParkGangwayHeightAt } from './odaibaParkGangway';
 
 /** 玩家碰撞半徑（與觀光場景的 `ACTOR_RADIUS` 相同）。 */
@@ -234,6 +235,10 @@ export function getOdaibaParkTerrainHeight(x: number, z: number, currentY?: numb
     return ODAIBA_PARK_SURFACE.ground
       + (ODAIBA_PARK_SURFACE.deck - ODAIBA_PARK_SURFACE.ground) * Math.min(1, Math.max(0, t));
   }
+
+  // 敞開式艇庫的室內木地板（比地面高 2cm，走進店內雙腳不會陷進地板）。
+  const boardShedFloor = odaibaParkBoardShedFloorHeightAt(x, z);
+  if (boardShedFloor !== null) return boardShedFloor;
 
   const beach = odaibaParkBeachHeight(x, z);
   if (beach !== null) return beach;

@@ -158,21 +158,10 @@ describe('御台場沙盒：斜坡護欄、招牌淨空、路燈去重與黑線�
     const corridor = runs.filter((run) => Math.abs(run.toY - run.fromY) < 1e-6
       && run.from[0] <= skywalkTerrace().maxX && run.to[0] >= skywalkTerrace().minX);
     assert.ok(corridor.length >= 2, 'Sky Walk 上層平台只有一側有護欄（另一側會掉下去）');
+    // 二樓木甲板露台的三面護欄（南側在自動門前讓開缺口）細節見
+    // `odaibaParkFacadePolish.test.ts` 的露台動線測試。
     const mall = odaibaParkMallTerraceRuns();
-    assert.equal(mall.length, 3, '二樓木甲板露台不是三面護欄閉合');
-    const terraceRect = skywalkMallTerrace();
-    for (const run of mall) {
-      assert.equal(run.fromY, run.toY, '木甲板露台的護欄不該有坡度');
-      assert.equal(run.fromY, SKYWALK_DECK_Y, '木甲板露台護欄高度與橋面不一致');
-      for (const point of [run.from, run.to]) {
-        const onEdge = Math.abs(point[0] - terraceRect.minX) < 1e-9 || Math.abs(point[0] - terraceRect.maxX) < 1e-9
-          || Math.abs(point[1] - terraceRect.maxZ) < 1e-9;
-        assert.ok(onEdge, `露台護欄端點（${point[0]}, ${point[1]}）沒有落在露台外緣`);
-      }
-    }
-    // 露台北端（接橋面那側）必須留空當出入口。
-    assert.equal(mall.some((run) => Math.abs(run.from[1] - terraceRect.minZ) < 1e-9 && Math.abs(run.to[1] - terraceRect.minZ) < 1e-9), false,
-      '露台北端被封住，玩家走不上二樓');
+    assert.ok(mall.length >= 3, '二樓木甲板露台不是三面護欄閉合');
     for (const run of mall) assert.ok(run.height >= 0.9, '扶手高度太低');
     const bar = railBarPose({ from: [0, 0], to: [4, 0], fromY: 0, toY: 2, height: 1 }, 1, 0.05, 0.05);
     assert.ok(Math.abs((bar.scale as readonly number[])[0] - Math.hypot(4, 2)) < 1e-9, '扶手長度沒有依坡度伸長');
