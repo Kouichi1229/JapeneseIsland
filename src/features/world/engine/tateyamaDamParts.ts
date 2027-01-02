@@ -106,11 +106,18 @@ function crestHuts(): PartGroup[] {
   ];
 }
 
-/** 中央兩座洩洪閘門與斜射而下的白色泡沫水柱。 */
+/**
+ * 左右兩座洩洪閘門同時對稱放水：兩道白色泡沫水柱從閘門斜射而下，
+ * 落進壩下水潭時各濺起一圈白色浪花。兩座閘門以 ±`DAM.gates` 對稱擺放，
+ * 水柱長度與落點高度完全一致，不會只噴單邊。
+ */
 function spillway(): PartGroup[] {
   const gates: PartPose[] = [];
   const jets: PartPose[] = [];
   const foam: PartPose[] = [];
+  const startY = 0.36 + DAM.gateHeight;
+  const dropY = DAM.jetLength * Math.cos(DAM.jetTilt);
+  const runZ = DAM.jetLength * Math.sin(DAM.jetTilt);
   for (const gateAngle of DAM.gates) {
     const point = damPointAt(gateAngle);
     const faceZ = point.z + DAM.thickness * 0.62;
@@ -119,17 +126,14 @@ function spillway(): PartGroup[] {
       rotation: [0, point.yaw, 0] as PartVec3,
       scale: [DAM.gateWidth, DAM.gateHeight, 0.06] as PartVec3,
     });
-    // 水柱：從閘門口斜射而下（先往 +Z 再落進水潭）。
-    const startY = 0.36 + DAM.gateHeight;
-    const dropY = DAM.jetLength * Math.cos(DAM.jetTilt);
-    const runZ = DAM.jetLength * Math.sin(DAM.jetTilt);
+    // 水柱：從閘門口斜射而下（先往 +Z 再落進水潭），柱底剛好貼在水面上。
     jets.push({
       position: [point.x, startY - dropY / 2, faceZ + runZ / 2] as PartVec3,
-      rotation: [-Math.PI / 2 - DAM.jetTilt, point.yaw, 0] as PartVec3,
+      rotation: [-Math.PI / 2 - DAM.jetTilt, 0, 0] as PartVec3,
       scale: [DAM.jetRadius, DAM.jetLength, DAM.jetRadius] as PartVec3,
     });
     foam.push({
-      position: [point.x, 0.05, faceZ + runZ] as PartVec3,
+      position: [point.x, DAM.poolWaterY - 0.005, faceZ + runZ] as PartVec3,
       rotation: [-Math.PI / 2, 0, 0] as PartVec3,
       scale: 1,
     });
@@ -151,24 +155,29 @@ function spillway(): PartGroup[] {
 function reservoirPool(): PartGroup[] {
   return [
     part(geo.circle(DAM.poolRadius, 20), mat(DAM.poolDeepColor, { roughness: 0.3, metalness: 0.15 }), {
-      position: [0, 0.018, DAM.poolZ] as PartVec3,
+      position: [0, DAM.poolWaterY - 0.012, DAM.poolZ] as PartVec3,
       rotation: [-Math.PI / 2, 0, 0] as PartVec3,
     }),
     part(geo.circle(DAM.poolRadius * 0.82, 20), mat(DAM.poolColor, { roughness: 0.2, metalness: 0.2 }), {
-      position: [0, 0.03, DAM.poolZ] as PartVec3,
+      position: [0, DAM.poolWaterY, DAM.poolZ] as PartVec3,
       rotation: [-Math.PI / 2, 0, 0] as PartVec3,
     }, { receiveShadow: true }),
     part(geo.torus(DAM.poolRadius * 0.98, 0.035, 4, 24), mat(DAM.poolRimColor, { roughness: 0.5, transparent: true, opacity: 0.8 }), {
-      position: [0, 0.036, DAM.poolZ] as PartVec3,
+      position: [0, DAM.poolWaterY + 0.006, DAM.poolZ] as PartVec3,
       rotation: [-Math.PI / 2, 0, 0] as PartVec3,
     }),
   ];
 }
 
-/** 半透明七彩弧形彩虹光帶：七道同心圓弧疊成一道拱橋。 */
+/**
+ * 半透明七彩彩虹：上半圓拱（`arc = Math.PI`），不是 360 度的呼拉圈。
+ *
+ * 圓弧平面正對觀景遊客（+Z），七道同心圓弧疊成一道拱橋；弧心高度＝
+ * 水潭水面 ＋ 管徑，兩端弧腳精準停在水面上，不會穿進水底。
+ */
 function rainbowArc(): PartGroup[] {
   return DAM.rainbowColors.map((color, index) => part(
-    geo.torus(DAM.rainbowRadius - index * 0.032, DAM.rainbowTube, 4, 28),
+    geo.torusArc(DAM.rainbowRadius - index * 0.032, DAM.rainbowTube, 6, 26, DAM.rainbowArc),
     mat(color, {
       roughness: 0.4,
       transparent: true,
@@ -177,8 +186,8 @@ function rainbowArc(): PartGroup[] {
       toneMapped: false,
     }),
     {
-      position: [0, DAM.rainbowCenterY + index * 0.006, DAM.rainbowCenterZ] as PartVec3,
-      rotation: [DAM.rainbowTilt, 0, 0] as PartVec3,
+      position: [0, DAM.rainbowCenterY, DAM.rainbowCenterZ] as PartVec3,
+      rotation: [0, 0, 0] as PartVec3,
     },
   ));
 }

@@ -6,6 +6,7 @@ import type { CharacterAppearance, Island, IslandSpot } from '../../types';
 import type { DailyTreasureSpot } from '../../utils/dailyTreasure';
 import type { YataiFoodId } from './CanalYataiArt';
 import EasterEggCast from './EasterEggNpc';
+import { useEasterEggVisit } from '../../features/world/hooks/useEasterEggVisit';
 import TreasureField from './TreasureField';
 import { Birds, Clouds, Ocean, type WorldTheme } from './WorldScene';
 import { getCanalTerrainHeight } from './islandLayout';
@@ -132,6 +133,8 @@ export default function CanalIslandWalkScene({
 
   // 彩蛋 NPC 站位依當下河堤走面與攤位碰撞重算，不再使用寫死座標。
   const eggSpawnPoints = useMemo(() => canalEasterEggSpawnPlan().points, []);
+  // 進島抽一次籤就鎖定彩蛋角色與座標，靠近時只顯示對話泡泡。
+  const eggVisit = useEasterEggVisit({ key: island.id, spawnPoints: eggSpawnPoints });
 
   return <>
     <SmoothCanalAtmosphere theme={theme} mobile={mobile} />
@@ -178,7 +181,7 @@ export default function CanalIslandWalkScene({
       showLabel={showLabels}
     />)}
     {ROAMERS.map((_, index) => <TouristNpc key={`roamer-${index}`} index={index} near={showLabels && nearNpc === `roam-${index}`} />)}
-    <EasterEggCast islandId={island.id} spawnPoints={eggSpawnPoints} player={actor} onNpcMessage={onNpcMessage} bubbleDistance={photoMode ? 0 : 2.2} distanceFactor={12} />
+    <EasterEggCast visit={eggVisit} player={actor} onNpcMessage={onNpcMessage} bubbleDistance={photoMode ? 0 : 2.2} distanceFactor={12} />
     <TreasureField
       spots={visibleTreasureSpots}
       actor={actor}

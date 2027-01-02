@@ -11,6 +11,10 @@
 - 2-7 白川鄉合掌村
 - 2-8 神社與御朱印島／古剎・除夜鐘島
 - 2-9 首頁世界群島街區（`components/world/districts/`）批次規則
+- 2-10 雙島細節與兵庫姬路景觀重製
+- 2-11 好古園茶室柱網精修與立山黑部三景點重製
+- 2-12 北海道・富良野島減法重整＋彩蛋 NPC 動態安全生成
+- 2-13 彩蛋 NPC 單次進島抽籤鎖定、立山黑部與富良野細節精修
 
 ---
 
@@ -117,3 +121,10 @@
         • 森林精靈露台（任務二-3）：入口走道上的 3 棵針葉樹移除，其餘 7 棵降到 `FURANO_CABIN_MAX_HEIGHT` 的 1.3～1.5 倍（約 5～5.8m）並收窄樹冠。架高木棧橋新增 `FURANO_BOARDWALK.ramp` 兩端斜坡與 `boardwalkRiseAt(z)` 走面：中央平橋 0.2m、兩端線性升降，`furanoTerrainHeight` 與橋板幾何讀同一條曲線，護欄 `railOffset` 0.74 讓內緣切齊橋板、走道淨寬仍大於角色直徑，護欄柱也列入碰撞。
         • 風景牧場與白金青池（任務二-4）：牧草捲減為 2 個，乳牛／牧草捲／圓筒穀倉／圍欄彼此保持 ≥ 1.0 淨距（`FURANO_FARM`，牛舍與圓筒穀倉為同一組農舍僅要求不相交），圍欄正前方留一道入口。青池 `FURANO_POND` 向內陸微調（池緣離島緣 ≥ 1.6），**池中央銀白枯木長桿全部刪除**，只留 3 塊岸邊灰白岩石與 2 棵完整樹冠的白樺。
         • 守門測試：`src/tests/world/npcSafeSpawn.test.ts`（障礙物自動避開、高度隨地形變化、保留點間距、封閉高台不可達、Fallback 與零採樣保證）、`src/tests/world/easterEggSpawnPlan.test.ts`（全站 24 島都生得出兩個安全點、零碰撞、貼齊走面、離出生點 2.5、臨時加蓋新建築後自動換位、同島重複計算穩定）、`src/tests/world/furanoIslandGeometry.test.ts`（花丘坡度、花毯連續、連峰相連與殘雪不對稱、針葉樹降高與走道淨空、木棧橋走面與橋板吻合）、`src/tests/world/furanoFarmPondWindmill.test.ts`（牧場 1.0 淨距與碰撞、青池零白桿與內陸化、風車貼地與扇葉淨空、高空無殘留棕色方塊、走面／碰撞／可達性、檔案 ≤ 400 行與 engine 分層）。不動 LocalStorage key、存檔結構與 `public/` 既有素材。
+
+
+2-13. 全站彩蛋 NPC 單次進島抽籤鎖定 ＋ 富山立山黑部／北海道富良野細節精修：
+        • 彩蛋抽籤狀態機（任務一）：純計算 `features/world/engine/easterEggVisit.ts`（`EASTER_EGG_VISIT_CHANCE` 0.5、`EASTER_EGG_VISIT_MAX_NPCS` 2、`rollEasterEggVisit`、`createEasterEggVisitSession`）。**抽籤只在進入島嶼時發生一次**：先擲 `chance` 決定本趟造訪是否有彩蛋，有才抽 1～2 位角色，角色（外觀＋台詞）與站位一起鎖進同一份 `EasterEggVisitRoll`；同一趟造訪（同一個 `key`）重複呼叫 `enter()` 一律回傳同一個物件，**嚴禁在 `useFrame` 或距離判定裡重抽角色或換座標**，只有換島／重新登島（`leave()`）才重新抽籤。React 綁定在 `features/world/hooks/useEasterEggVisit.ts`（一個 `useRef` session），`components/world/EasterEggNpc.tsx` 的 `EasterEggCast` 只收 `visit`，靠近時僅切換對話泡泡。站位仍由 `npcSafeSpawn`（含 1.2 安全緩衝與走面高度）算出，`pickIslandEasterEggs` 新增第三個 `characters` 參數供限定陣容。三個場景（`IslandWalkScene`／`CanalIslandWalkScene`／`KaraokeLoungeScene`）都改吃 `useEasterEggVisit`，`npcCircles` 也改讀 `visit.slots`。
+        • 立山黑部精修（任務二）：`data/world/tateyamaLayout.ts` 新增 `poolWaterY`（水潭水面 0.03）、`rainbowArc`（`Math.PI`）、`rainbowCenterY`（＝水面 ＋ 管徑）、`rainbowCenterZ`、巴士 `wheelWidth`／`wheelOutset`／`hubRadius`／`hubColor`、雪壁 `markerZ`／`markerThickness`／`markerDepth`（背面木柱 `markerPostColor` 已刪除）、`MIKURIGAIKE.footScale`／`footHeight`／`saddlePad`／`saddleHeightRatio`／`snowlines`／`peakFootColor` 與 `platform.angle`。`districtParts.geo` 新增 `torusArc` 幾何鍵（`TorusGeometry` 的 arc 參數，`DistrictInstancedBatch` 同步支援）。彩虹改成**正面朝向遊客的上半圓拱**（`arc = π`、`rotation = [0,0,0]`、弧腳停在水面），雙洩洪門的水柱以 ±`gates` 對稱、柱底落在水上並各濺一圈浪花。雪壁 15m／18m 刻度牌只貼在內側面（厚度一半埋進雪裡），巴士四顆輪胎加寬外推（輪心 `width/2 + wheelOutset`）＋白色輪框中心點。島心山小屋牆身 0.95／斜屋頂 0.62（`wallHeight / width ≥ 0.55`），門窗高度改由牆身推導。御庫裏池木棧道半徑 1.62（內緣 1.48）、岩塊外緣 ≤ 1.25、觀景平台坐在 45° 方位的走道缺口上（`mikurigaikePlankAngles`／`mikurigaikePlatformPose` 是唯一來源），五座岩峰山腳半徑互相重疊＋山腳丘陵＋四段鞍部連成連續稜線，雪帽底緣半徑一律等於岩壁在雪線高度的半徑（貼合坡面，懸空白色方片已全部拆除）。
+        • 富良野精修（任務三）：純幾何 `furanoWindmill.ts` 的 `furanoWindmillBladeParts` 改成**標準十字四葉扇葉**（深木色主樑＋單側米白帆面＋逐葉木格柵＋中央圓軸盤，繞塔身正面軸線 `rotation.z` 平穩旋轉），`furanoClusters` 新增 `bladeStock`／`bladeRungs`。木棧橋穿模的根因是「街區群組高度」與「走面高度」都把橋板抬升算了兩次：`furanoLayout` 新增 `furanoGroundHeight`（不含橋板）與 `FURANO_BOARDWALK_TOP_Y`（＝草地 ＋ `deckRise`），`furanoSpotGroundY` 與 `islandLayout.islandLandmarkBaseY` 一律取地表高度，`furanoTerrainHeight` 才是玩家雙腳的走面；兩端斜板中心再下沉半個板厚的法向量（`rampDrop`），板面與走面斜坡共線。
+        • 守門測試：`src/tests/world/easterEggVisit.test.ts`（50% 出現機率、同趟造訪 40 次走近都不換角色與座標、未出現的造訪也不會突然冒出、換島與重登才重抽、巴士／水池／山體必避開且腳底貼地、元件不得再自行抽角色、三個場景都接上 hook、檔案 ≤ 400 行）、`src/tests/world/tateyamaLandmark.test.ts`（半圓彩虹弧腳貼水面與正面朝向、雙閘門對稱放水、刻度牌貼內側且無背面木柱、巴士輪胎加寬外推與白色輪框、山小屋不壓扁、連峰山脊相連與雪帽貼坡、木棧道／平台／岩石零重疊）、`src/tests/world/furanoFarmPondWindmill.test.ts`（橋面走面高度逐塊等於橋板頂面、斜坡板面與走面共線、風車四葉 90 度對稱與木格柵）。不動 LocalStorage key、存檔結構與 `public/` 既有素材。

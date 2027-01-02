@@ -15,38 +15,63 @@ const UNIT_CYLINDER = geo.cylinder(1, 1, 1, 8);
 const UNIT_CONE = geo.cone(1, 1, 6);
 const UNIT_SPHERE = geo.sphere(1, 8, 6);
 
-/** 立山連峰：深灰岩壁 + 白色殘雪稜線。 */
+/** 鞍部連接段：兩峰之間補一座較矮的圓錐，山脊因此連續不斷。 */
+function saddlePoses(): Array<{ x: number; z: number; radius: number; height: number }> {
+  return LAKE.peaks.slice(1).map((peak, index) => {
+    const previous = LAKE.peaks[index];
+    const gap = Math.hypot(peak.x - previous.x, peak.z - previous.z);
+    return {
+      x: (peak.x + previous.x) / 2,
+      z: (peak.z + previous.z) / 2,
+      radius: gap / 2 + LAKE.saddlePad,
+      height: Math.min(peak.height, previous.height) * LAKE.saddleHeightRatio,
+    };
+  });
+}
+
+/**
+ * 立山連峰：山腳丘陵 ＋ 五座高低錯落的岩峰 ＋ 四段鞍部連接，
+ * 整片山體彼此咬合成連續稜線（不是五根分離的細長三角錐）。
+ * 殘雪是逐峰不同的雪頂：底緣半徑剛好等於岩壁在該高度的半徑，完全貼合山坡。
+ */
 function tateyamaPeaks(): PartGroup[] {
   const rock: PartPose[] = [];
   const rockDark: PartPose[] = [];
+  const feet: PartPose[] = [];
   const snowCaps: PartPose[] = [];
-  const snowRidges: PartPose[] = [];
-  for (const [index, peak] of LAKE.peaks.entries()) {
+  LAKE.peaks.forEach((peak, index) => {
     const pose = {
       position: [peak.x, peak.height / 2, peak.z] as PartVec3,
+      rotation: [0, (index * 1.7) % (Math.PI * 2), 0] as PartVec3,
       scale: [peak.radius, peak.height, peak.radius] as PartVec3,
     };
     if (index % 2 === 0) rock.push(pose);
     else rockDark.push(pose);
-    // 山頂殘雪：小一號的雪錐套在岩峰頂端。
-    snowCaps.push({
-      position: [peak.x, peak.height * 0.79, peak.z] as PartVec3,
-      scale: [peak.radius * 0.56, peak.height * 0.44, peak.radius * 0.56] as PartVec3,
+    feet.push({
+      position: [peak.x, LAKE.footHeight / 2 - 0.015, peak.z] as PartVec3,
+      rotation: [0, (index * 2.399963) % (Math.PI * 2), 0] as PartVec3,
+      scale: [peak.radius * LAKE.footScale, LAKE.footHeight, peak.radius * LAKE.footScale * 0.94] as PartVec3,
     });
-    // 稜線殘雪：沿山腰斜插的細長雪溝，營造岩壁與殘雪交錯的紋理。
-    for (const [offset, tilt] of [[-0.34, 0.34], [0.3, -0.28]] as const) {
-      snowRidges.push({
-        position: [peak.x + peak.radius * offset, peak.height * 0.42, peak.z + peak.radius * 0.62] as PartVec3,
-        rotation: [0.16, 0, tilt] as PartVec3,
-        scale: [peak.radius * 0.16, peak.height * 0.42, 0.03] as PartVec3,
-      });
-    }
-  }
+    const snowBase = LAKE.snowlines[index % LAKE.snowlines.length];
+    const snowHeight = peak.height * (1 - snowBase);
+    snowCaps.push({
+      // 雪頂底緣 = 岩壁在該高度的半徑，整顆雪帽貼在坡面上，不會浮在山體外。
+      position: [peak.x, peak.height * snowBase + snowHeight / 2, peak.z] as PartVec3,
+      scale: [peak.radius * (1 - snowBase) * 1.01, snowHeight, peak.radius * (1 - snowBase) * 1.01] as PartVec3,
+    });
+  });
+  const saddles = saddlePoses();
   return [
+    part(UNIT_CONE, mat(LAKE.peakFootColor, { roughness: 0.99, flatShading: true }), feet, { castShadow: true }),
     part(UNIT_CONE, mat(LAKE.peakRockColor, { roughness: 0.98, flatShading: true }), rock, { castShadow: true }),
     part(UNIT_CONE, mat(LAKE.peakRockDarkColor, { roughness: 0.98, flatShading: true }), rockDark, { castShadow: true }),
+    // 鞍部：岩峰之間的連接段，山脊從頭到尾相連。
+    part(UNIT_CONE, mat(LAKE.peakRockDarkColor, { roughness: 0.98, flatShading: true }), saddles.map((saddle, index) => ({
+      position: [saddle.x, saddle.height / 2, saddle.z] as PartVec3,
+      rotation: [0, 0.6 + index * 1.1, 0] as PartVec3,
+      scale: [saddle.radius, saddle.height, saddle.radius * 0.96] as PartVec3,
+    })), { castShadow: true }),
     part(UNIT_CONE, mat(LAKE.snowColor, { roughness: 0.95, flatShading: true }), snowCaps),
-    part(UNIT_BOX, mat(LAKE.snowShadeColor, { roughness: 0.96 }), snowRidges),
   ];
 }
 
@@ -87,42 +112,105 @@ function lakesideBoulders(): PartGroup[] {
   ];
 }
 
-/** 環湖木棧道與木製觀景平台。 */
-function boardwalkRing(): PartGroup[] {
+/** 觀景平台坐在環湖木棧道上的方位（徑向對齊島心）。 */
+export function mikurigaikePlatformPose() {
+  const platform = LAKE.platform;
+  const radius = LAKE.boardwalk.radius;
+  return {
+    x: Math.cos(platform.angle) * radius,
+    z: Math.sin(platform.angle) * radius,
+    yaw: -platform.angle,
+    width: platform.width,
+    depth: platform.depth,
+    height: platform.height,
+    railHeight: platform.railHeight,
+  };
+}
+
+/**
+ * 木棧道木板的方位角：觀景平台那一段留空當平台基座，
+ * 木板與平台因此零重疊，走道也不會壓在平台護欄上。
+ */
+export function mikurigaikePlankAngles(): number[] {
   const walk = LAKE.boardwalk;
-  const planks: PartPose[] = [];
-  const posts: PartPose[] = [];
+  const platform = LAKE.platform;
+  /** 平台切向半寬 ＋ 木板切向半寬換算成角度，再多留 0.04 弧度淨距。 */
+  const halfWindow = (platform.depth / 2 + walk.plankDepth / 2) / walk.radius + 0.04;
+  const angles: number[] = [];
   for (let index = 0; index < walk.planks; index += 1) {
     const angle = (index / walk.planks) * Math.PI * 2;
+    const delta = Math.abs(Math.atan2(
+      Math.sin(angle - platform.angle),
+      Math.cos(angle - platform.angle),
+    ));
+    if (delta < halfWindow) continue;
+    angles.push(angle);
+  }
+  return angles;
+}
+
+/**
+ * 環湖木棧道與木製觀景平台。
+ * 走道只鋪在外圈（內緣 1.48），湖畔安山岩塊最外只到 1.25；
+ * 平台則坐在走道的缺口上，與木板、岩石都保持淨距，互不壓迫。
+ */
+function boardwalkRing(): PartGroup[] {
+  const walk = LAKE.boardwalk;
+  const angles = mikurigaikePlankAngles();
+  const planks: PartPose[] = [];
+  const posts: PartPose[] = [];
+  for (const angle of angles) {
+    const x = Math.cos(angle) * walk.radius;
+    const z = Math.sin(angle) * walk.radius;
     planks.push({
-      position: [Math.cos(angle) * walk.radius, walk.height * 0.5 + 0.06, Math.sin(angle) * walk.radius] as PartVec3,
+      position: [x, walk.height * 0.5 + 0.06, z] as PartVec3,
       rotation: [0, -angle, 0] as PartVec3,
       scale: [walk.plankWidth, 0.06, walk.plankDepth] as PartVec3,
     });
     // 每塊木板底下都有一根木樁，木棧道不懸空。
-    posts.push({
-      position: [Math.cos(angle) * walk.radius, 0.04, Math.sin(angle) * walk.radius] as PartVec3,
-      scale: [0.05, 0.08, 0.05] as PartVec3,
-    });
+    posts.push({ position: [x, 0.04, z] as PartVec3, scale: [0.05, 0.08, 0.05] as PartVec3 });
   }
-  const platform = LAKE.platform;
-  const deck: PartPose = {
-    position: [platform.x, platform.height / 2, platform.z] as PartVec3,
-    scale: [platform.width, platform.height, platform.depth] as PartVec3,
-  };
+  const platform = mikurigaikePlatformPose();
+  const radialX = Math.cos(LAKE.platform.angle);
+  const radialZ = Math.sin(LAKE.platform.angle);
+  const tangentX = -radialZ;
+  const tangentZ = radialX;
+  const at = (radial: number, tangent: number, y: number, length: number): PartPose => ({
+    position: [
+      platform.x + radialX * radial + tangentX * tangent,
+      y,
+      platform.z + radialZ * radial + tangentZ * tangent,
+    ] as PartVec3,
+    rotation: [0, platform.yaw, 0] as PartVec3,
+    scale: [length, 0.03, 0.03] as PartVec3,
+  });
+  const deckTop = platform.height;
+  const railY = deckTop + platform.railHeight;
   const rails: PartPose[] = [
-    { position: [platform.x, platform.height + platform.railHeight, platform.z + platform.depth / 2] as PartVec3, scale: [platform.width, 0.025, 0.025] as PartVec3 },
-    { position: [platform.x, platform.height + platform.railHeight, platform.z - platform.depth / 2] as PartVec3, scale: [platform.width, 0.025, 0.025] as PartVec3 },
-    { position: [platform.x + platform.width / 2, platform.height + platform.railHeight, platform.z] as PartVec3, scale: [0.025, 0.025, platform.depth] as PartVec3 },
-  ];
-  const railPosts: PartPose[] = [-1, 1].flatMap((sideX) => [-1, 1].map((sideZ) => ({
-    position: [platform.x + sideX * platform.width / 2, platform.height + platform.railHeight / 2, platform.z + sideZ * platform.depth / 2] as PartVec3,
-    scale: [0.035, platform.railHeight, 0.035] as PartVec3,
-  })));
+    // 外側（背湖）扶手與兩側扶手；靠木棧道的一側留空當出入口。
+    at(platform.width / 2, 0, railY, 0.03),
+    at(0, platform.depth / 2, railY, 0.03),
+    at(0, -platform.depth / 2, railY, 0.03),
+  ].map((pose, index) => ({
+    ...pose,
+    scale: index === 0
+      ? [0.03, 0.03, platform.depth] as PartVec3
+      : [platform.width, 0.03, 0.03] as PartVec3,
+  }));
+  const railPosts: PartPose[] = [
+    at(platform.width / 2, platform.depth / 2, deckTop + platform.railHeight / 2, 0.035),
+    at(platform.width / 2, -platform.depth / 2, deckTop + platform.railHeight / 2, 0.035),
+    at(0, platform.depth / 2, deckTop + platform.railHeight / 2, 0.035),
+    at(0, -platform.depth / 2, deckTop + platform.railHeight / 2, 0.035),
+  ].map((pose) => ({ ...pose, scale: [0.035, platform.railHeight, 0.035] as PartVec3 }));
   return [
     part(UNIT_BOX, mat(walk.color, { roughness: 0.94, flatShading: true }), planks, { receiveShadow: true }),
     part(UNIT_BOX, mat(walk.postColor, { roughness: 0.92 }), posts),
-    part(UNIT_BOX, mat(walk.colorLight, { roughness: 0.94, flatShading: true }), deck, { receiveShadow: true }),
+    part(UNIT_BOX, mat(walk.colorLight, { roughness: 0.94, flatShading: true }), {
+      position: [platform.x, platform.height / 2, platform.z] as PartVec3,
+      rotation: [0, platform.yaw, 0] as PartVec3,
+      scale: [platform.width, platform.height, platform.depth] as PartVec3,
+    }, { receiveShadow: true }),
     part(UNIT_BOX, mat(walk.color, { roughness: 0.92 }), rails),
     part(UNIT_BOX, mat(walk.postColor, { roughness: 0.92 }), railPosts),
   ];

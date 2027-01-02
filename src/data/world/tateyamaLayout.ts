@@ -35,13 +35,18 @@ export const TATEYAMA_SNOW_CORRIDOR = {
   laneColor: '#F2F4F5',
   laneInset: 0.58,
   laneWidth: 0.05,
-  /** 雪壁上的高度刻度牌（15m／18m）。 */
+  /** 雪壁內側面上的高度刻度牌（貼在面向步道的雪壁面，不再外凸到雪壁背面）。 */
   markers: [
-    { side: 1, y: 1.46, height: 0.1, label: '15' },
-    { side: 1, y: 1.92, height: 0.1, label: '18' },
+    { side: -1, y: 1.86, height: 0.11, label: '18' },
+    { side: -1, y: 1.4, height: 0.11, label: '15' },
+    { side: 1, y: 1.86, height: 0.11, label: '18' },
+    { side: 1, y: 1.4, height: 0.11, label: '15' },
   ] as ReadonlyArray<{ side: number; y: number; height: number; label: string }>,
+  /** 刻度牌沿 Z 軸的位置、牌面厚度與牌寬（牌面平貼雪壁內側）。 */
+  markerZ: -1.55,
+  markerThickness: 0.03,
+  markerDepth: 0.26,
   markerColor: '#D9482F',
-  markerPostColor: '#5A3E28',
 } as const;
 
 /** 立山・雪の大谷的木質高度標尺指示牌（雙柱，柱頂鎖在牌框下緣）。 */
@@ -75,13 +80,20 @@ export const TATEYAMA_BUS = {
   width: 0.58,
   bodyHeight: 0.42,
   roofHeight: 0.2,
-  wheelRadius: 0.09,
-  wheelWidth: 0.06,
+  /** 四顆加寬外推的黑色輪胎：輪心推到車身外側，正面與側面都看得見。 */
+  wheelRadius: 0.11,
+  wheelWidth: 0.14,
+  /** 輪心再往外推的距離（輪胎因此比車身寬出 `wheelWidth / 2 + wheelOutset`）。 */
+  wheelOutset: 0.05,
+  /** 白色輪框中心點（貼在輪胎外側面）。 */
+  hubRadius: 0.045,
+  hubThickness: 0.02,
   bodyRed: '#C0392B',
   bodyWhite: '#F7F7F5',
   windowColor: '#2E3A45',
   trimColor: '#8C8F93',
   wheelColor: '#2B2E31',
+  hubColor: '#F4F4F2',
 } as const;
 
 /** 黑部水壩：向內微彎的弧形重力式拱壩、壩頂步道與雙洩洪門放水。 */
@@ -115,22 +127,28 @@ export const KUROBE_DAM = {
   gateWidth: 0.2,
   /** 白色泡沫水柱：從閘門斜射而下，落進下方水潭。 */
   jetTilt: 0.42,
-  jetLength: 0.78,
+  /** 水柱長度：柱底剛好落在水潭水面上（不懸空、不插進水底）。 */
+  jetLength: 0.86,
   jetRadius: 0.075,
   jetColor: '#F2FAFF',
   foamColor: '#FFFFFF',
   /** 壩下深藍綠水潭。 */
   poolRadius: 1.05,
   poolZ: 0.78,
+  /** 水潭水面高度：彩虹弧腳與浪花圈都以這個高度對齊。 */
+  poolWaterY: 0.03,
   poolColor: '#1E5F6B',
   poolDeepColor: '#164C57',
   poolRimColor: '#7FB6B8',
-  /** 半透明七彩弧形彩虹光帶。 */
-  rainbowRadius: 1.02,
-  rainbowTube: 0.028,
-  rainbowCenterZ: 0.62,
-  rainbowCenterY: 0.66,
-  rainbowTilt: 0.95,
+  /**
+   * 半透明七彩彩虹：上半圓拱（`arc = π`），正面朝向觀景遊客橫跨在水霧前方。
+   * 弧心高度＝水面 ＋ 管徑，兩端弧腳剛好停在水潭水面上（不穿入水底）。
+   */
+  rainbowRadius: 0.78,
+  rainbowTube: 0.03,
+  rainbowArc: Math.PI,
+  rainbowCenterZ: 0.52,
+  rainbowCenterY: 0.03 + 0.03,
   rainbowColors: ['#E4534A', '#E9903C', '#E7C744', '#5BAF63', '#4A8FD0', '#5B5FA8', '#8E5FA8'] as ReadonlyArray<string>,
 } as const;
 
@@ -144,50 +162,79 @@ export const MIKURIGAIKE = {
   lakeShallowColor: '#4FB3D9',
   lakeMidColor: '#2E7FA8',
   lakeDeepColor: '#1B3B6F',
-  /** 湖畔安山岩塊（環湖一圈，半徑有大有小）。 */
+  /**
+   * 湖畔安山岩塊（環湖一圈，半徑有大有小）。
+   * 角度刻意避開觀景平台（45°）的方位，岩塊外緣最遠只到 1.24，
+   * 環湖木棧道內緣在 1.48 之外，兩者零重疊。
+   */
   boulders: [
-    { angle: 0.2, radius: 1.12, size: 0.1 },
-    { angle: 0.75, radius: 1.16, size: 0.09 },
-    { angle: 1.35, radius: 1.11, size: 0.11 },
-    { angle: 2.0, radius: 1.17, size: 0.09 },
-    { angle: 2.65, radius: 1.12, size: 0.1 },
-    { angle: 3.3, radius: 1.16, size: 0.11 },
-    { angle: 3.95, radius: 1.11, size: 0.09 },
-    { angle: 4.6, radius: 1.15, size: 0.1 },
-    { angle: 5.3, radius: 1.12, size: 0.09 },
-    { angle: 5.95, radius: 1.16, size: 0.1 },
+    { angle: 0.349, radius: 1.09, size: 0.1 },
+    { angle: 1.222, radius: 1.13, size: 0.08 },
+    { angle: 1.833, radius: 1.1, size: 0.11 },
+    { angle: 2.531, radius: 1.14, size: 0.09 },
+    { angle: 3.142, radius: 1.09, size: 0.1 },
+    { angle: 3.752, radius: 1.13, size: 0.09 },
+    { angle: 4.363, radius: 1.1, size: 0.11 },
+    { angle: 4.974, radius: 1.14, size: 0.09 },
+    { angle: 5.585, radius: 1.09, size: 0.1 },
+    { angle: 6.196, radius: 1.13, size: 0.08 },
   ] as ReadonlyArray<{ angle: number; radius: number; size: number }>,
   rockColor: '#5C5A57',
   rockColorAlt: '#6E6B67',
-  /** 立山連峰（雄山・大汝山）：島嶼後方環繞的層巒疊嶂。 */
+  /**
+   * 立山連峰（雄山・大汝山）：島嶼後方連綿的山脈。
+   * 山腳半徑大於峰距的一半，相鄰峰體在鞍部咬合；`footScale`／`footHeight`
+   * 再鋪一層重疊的山腳丘陵，整片山體從任何角度看都是連續稜線。
+   */
   peaks: [
-    { x: -1.75, z: -1.35, radius: 0.5, height: 1.55 },
-    { x: -0.95, z: -1.95, radius: 0.58, height: 2.05 },
-    { x: -0.05, z: -2.4, radius: 0.62, height: 2.55 },
-    { x: 0.85, z: -2.05, radius: 0.55, height: 2.0 },
-    { x: 1.65, z: -1.4, radius: 0.48, height: 1.5 },
+    { x: -1.9, z: -1.25, radius: 0.72, height: 1.35 },
+    { x: -1, z: -1.75, radius: 0.8, height: 1.75 },
+    { x: 0, z: -2.05, radius: 0.86, height: 2.05 },
+    { x: 1, z: -1.8, radius: 0.78, height: 1.7 },
+    { x: 1.9, z: -1.25, radius: 0.7, height: 1.3 },
   ] as ReadonlyArray<{ x: number; z: number; radius: number; height: number }>,
+  /** 山腳丘陵：比峰頂寬 1.5 倍、高 0.45，把五座峰連成一整片山體。 */
+  footScale: 1.5,
+  footHeight: 0.45,
+  /** 鞍部連接段的半徑加寬量與高度比例（填滿兩峰之間的凹口）。 */
+  saddlePad: 0.22,
+  saddleHeightRatio: 0.86,
+  /** 逐峰的雪線高度比例：雪頂底緣剛好貼在岩壁上（不懸空、不對稱）。 */
+  snowlines: [0.62, 0.56, 0.68, 0.58, 0.64] as readonly number[],
   peakRockColor: '#5F5C58',
   peakRockDarkColor: '#4B4845',
+  /** 山腳丘陵（比岩峰更深一階，襯出稜線的層次）。 */
+  peakFootColor: '#57544F',
   snowColor: '#F7FAFC',
   snowShadeColor: '#DCE9F0',
-  /** 環湖木棧道與觀景平台。 */
+  /**
+   * 環湖木棧道與觀景平台。
+   * 走道內緣 1.48（岩塊外緣 1.24 之外），外緣 1.76；觀景平台坐在 45° 方位的
+   * 平橋缺口上，平台內緣 1.32 仍比岩塊外緣更外側，三者零重疊。
+   */
   boardwalk: {
-    radius: 1.48,
-    planks: 20,
-    plankWidth: 0.26,
-    plankDepth: 0.34,
+    radius: 1.62,
+    planks: 26,
+    plankWidth: 0.28,
+    plankDepth: 0.4,
     height: 0.1,
     postHeight: 0.3,
     color: '#8A5F3C',
     colorLight: '#C79A6A',
     postColor: '#5A3E28',
   },
-  platform: { x: 1.25, z: 1.25, width: 0.72, depth: 0.6, height: 0.1, railHeight: 0.34 },
+  /** 觀景平台：方位角、徑向／切向尺寸（坐在木棧道的缺口上）。 */
+  platform: {
+    angle: Math.PI / 4,
+    width: 0.6,
+    depth: 0.62,
+    height: 0.1,
+    railHeight: 0.34,
+  },
   /** 雷鳥與高山偃松。 */
   ptarmigans: [
     { x: -0.72, z: 0.78, yaw: 0.4, scale: 1 },
-    { x: 0.45, z: -0.82, yaw: -1.1, scale: 0.82 },
+    { x: 0.55, z: -1.02, yaw: -1.1, scale: 0.82 },
   ] as ReadonlyArray<{ x: number; z: number; yaw: number; scale: number }>,
   ptarmiganBodyColor: '#FBFAF6',
   ptarmiganBeakColor: '#C9A227',
@@ -206,10 +253,11 @@ export const TATEYAMA_TRAILHEAD = {
     x: -0.35,
     z: -0.85,
     yaw: 0.18,
-    width: 1.5,
-    depth: 1.05,
-    wallHeight: 0.52,
-    roofHeight: 0.36,
+    /** 立體木屋比例：牆身是寬度的 0.68 倍，屋頂再疊 0.65 倍高的斜坡，不再被壓扁。 */
+    width: 1.4,
+    depth: 0.98,
+    wallHeight: 0.95,
+    roofHeight: 0.62,
     eave: 0.14,
     eaveZ: 0.12,
   },
@@ -223,7 +271,7 @@ export const TATEYAMA_TRAILHEAD = {
   snowColor: '#F4F9FC',
   stoneColor: '#B3AA99',
   /** 站前的木柱立牌（單柱，柱子在牌背）。 */
-  sign: { x: 0.95, z: 0.55, yaw: -0.4, width: 0.56, height: 0.34, poleHeight: 0.62 },
+  sign: { x: 1, z: 0.55, yaw: -0.4, width: 0.56, height: 0.34, poleHeight: 0.62 },
   /** 廣場上的殘雪堆。 */
   snowPiles: [
     { x: -1.5, z: 0.6, scale: 1 },

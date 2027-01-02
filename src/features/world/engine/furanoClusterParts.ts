@@ -146,12 +146,14 @@ function boardwalkParts(): PartGroup[] {
       rails.push({ position: [x + side * railOffset, deckRise + railHeight * 0.55, z + 0.36] as PartVec3 });
     }
   }
-  // 兩端斜坡：斜板角度與 `boardwalkRiseAt` 的線性走面完全一致。
+  // 兩端斜坡：斜板角度與 `boardwalkRiseAt` 的線性走面完全一致，
+  // 斜板中心再往下沉半個板厚的法向量，板面剛好貼齊走面（雙腳踩在木板上）。
   const slopeAngle = Math.atan2(deckRise, ramp);
   const rampLength = Math.hypot(ramp, deckRise);
+  const rampDrop = (deckThickness / 2) / Math.cos(slopeAngle);
   const rampPlanks: PartPose[] = [
-    { position: [x, deckRise / 2, zStart - ramp / 2] as PartVec3, rotation: [-slopeAngle, 0, 0] as PartVec3 },
-    { position: [x, deckRise / 2, zEnd + ramp / 2] as PartVec3, rotation: [slopeAngle, 0, 0] as PartVec3 },
+    { position: [x, deckRise / 2 - rampDrop, zStart - ramp / 2] as PartVec3, rotation: [-slopeAngle, 0, 0] as PartVec3 },
+    { position: [x, deckRise / 2 - rampDrop, zEnd + ramp / 2] as PartVec3, rotation: [slopeAngle, 0, 0] as PartVec3 },
   ];
   return mergeParts(
     part(geo.box(halfWidth * 2, deckThickness, plankStep * 0.9), mat(WOOD, { roughness: 0.94, flatShading: true }), plankPose(0), { receiveShadow: true }),

@@ -8,7 +8,7 @@
  */
 
 import { FURANO_WINDMILL } from './furanoClusters';
-import { geo, mat, mergeParts, part, type PartGroup, type PartVec3 } from './districtParts';
+import { geo, mat, mergeParts, part, type PartGroup, type PartPose, type PartVec3 } from './districtParts';
 
 const SIDES = 8;
 
@@ -55,30 +55,60 @@ export function furanoWindmillBodyParts(): PartGroup[] {
 }
 
 /**
- * 四葉扇葉（相對輪轂的座標）：四支木樑 ＋ 交叉格柵 ＋ 帆布面，
- * 由 `FuranoWindmill` 掛進會旋轉的群組，繞 Z 軸緩慢轉動。
+ * 標準十字四葉風車扇葉（相對輪轂的座標）。
+ *
+ * 每一片葉子都是「深木色主樑 ＋ 一側的米白帆面 ＋ 橫向木格柵」，
+ * 四片以 90 度對稱分布，中央再壓一個圓軸盤。
+ * 由 `FuranoWindmillRotor` 掛進會旋轉的群組，繞塔身正面（+Z）軸線平穩轉動。
  */
 export function furanoWindmillBladeParts(): PartGroup[] {
-  const { bladeRadius, bladeWidth, bladeThickness, bladeColor, bladeTrim } = FURANO_WINDMILL;
-  const arms: PartVec3[] = [];
-  const frames: PartVec3[] = [];
+  const { bladeRadius, bladeWidth, bladeStock, bladeThickness, bladeColor, bladeTrim, bladeRungs } = FURANO_WINDMILL;
+  const sails: PartPose[] = [];
+  const stocks: PartPose[] = [];
+  const rungs: PartPose[] = [];
   for (let index = 0; index < 4; index += 1) {
     const angle = (index * Math.PI) / 2;
-    const reach = bladeRadius * 0.5;
-    arms.push([Math.cos(angle) * reach, Math.sin(angle) * reach, 0] as PartVec3);
-    frames.push([Math.cos(angle) * reach, Math.sin(angle) * reach, 0] as PartVec3);
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    /** 以「沿葉片方向 ly、垂直葉片方向 lx」描述，再繞輪轂轉到該葉的方位。 */
+    const at = (lx: number, ly: number): PartVec3 => [lx * cos - ly * sin, lx * sin + ly * cos, 0] as PartVec3;
+    const facing = [0, 0, angle] as PartVec3;
+    // 主樑：從輪轂一路延伸到葉尖。
+    stocks.push({ position: at(0, bladeRadius * 0.5), rotation: facing, scale: [bladeStock, bladeRadius, bladeThickness] as PartVec3 });
+    // 帆面：貼在主樑的一側（真實風車的帆布面）。
+    sails.push({
+      position: at((bladeStock + bladeWidth) / 2, bladeRadius * 0.55),
+      rotation: facing,
+      scale: [bladeWidth, bladeRadius * 0.82, bladeThickness * 0.62] as PartVec3,
+    });
+    // 橫向木格柵：等距分布在帆面上。
+    for (let rung = 1; rung <= bladeRungs; rung += 1) {
+      const ly = bladeRadius * (0.16 + (0.72 * rung) / (bladeRungs + 1));
+      rungs.push({
+        position: at((bladeStock + bladeWidth) / 2, ly),
+        rotation: facing,
+        scale: [bladeStock + bladeWidth * 1.08, 0.028, bladeThickness * 1.1] as PartVec3,
+      });
+    }
+    // 帆面內外緣的木框。
+    rungs.push({
+      position: at((bladeStock + bladeWidth) / 2, bladeRadius * 0.12),
+      rotation: facing,
+      scale: [bladeStock + bladeWidth * 1.08, 0.034, bladeThickness * 1.2] as PartVec3,
+    });
+    rungs.push({
+      position: at((bladeStock + bladeWidth) / 2, bladeRadius * 0.97),
+      rotation: facing,
+      scale: [bladeStock + bladeWidth * 1.08, 0.034, bladeThickness * 1.2] as PartVec3,
+    });
   }
   return mergeParts(
-    part(geo.box(bladeWidth, bladeRadius, bladeThickness), mat(bladeColor, { roughness: 0.9, flatShading: true }), arms.map((position, index) => ({
-      position,
-      rotation: [0, 0, (index * Math.PI) / 2] as PartVec3,
-    })), { castShadow: true }),
-    part(geo.box(bladeWidth * 0.22, bladeRadius * 0.96, bladeThickness * 1.6), mat(bladeTrim, { roughness: 0.92 }), frames.map((position, index) => ({
-      position,
-      rotation: [0, 0, (index * Math.PI) / 2] as PartVec3,
-    }))),
-    part(geo.box(bladeWidth * 0.9, bladeWidth * 0.9, bladeThickness * 2), mat(bladeTrim, { roughness: 0.92 }), {
-      position: [0, 0, 0] as PartVec3,
+    part(geo.box(1, 1, 1), mat(bladeColor, { roughness: 0.92, flatShading: true }), sails, { castShadow: true }),
+    part(geo.box(1, 1, 1), mat(bladeTrim, { roughness: 0.92 }), [...stocks, ...rungs]),
+    // 中央圓軸盤：四片扇葉的交會點，對齊塔頂正面的輪轂。
+    part(geo.cylinder(bladeWidth * 0.52, bladeWidth * 0.52, bladeThickness * 2, 10), mat(bladeTrim, { roughness: 0.9 }), {
+      position: [0, 0, bladeThickness] as PartVec3,
+      rotation: [Math.PI / 2, 0, 0] as PartVec3,
     }),
   );
 }

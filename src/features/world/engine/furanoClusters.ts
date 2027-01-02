@@ -157,8 +157,13 @@ export const FURANO_WINDMILL = {
   hubY: 2.02,
   hubZ: 0.46,
   bladeRadius: 1.02,
-  bladeWidth: 0.17,
+  /** 單片帆面的寬度（四片呈 90 度十字分布）。 */
+  bladeWidth: 0.2,
+  /** 主樑寬度：帆面貼在主樑一側，中央圓軸對齊塔頂正面。 */
+  bladeStock: 0.07,
   bladeThickness: 0.05,
+  /** 每片帆面的橫向木格柵條數。 */
+  bladeRungs: 4,
   /** 緩慢旋轉：每秒 0.35 弧度（約 18 秒一圈）。 */
   spinSpeed: 0.35,
   wallColor: '#F5F3EE',

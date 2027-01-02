@@ -9,6 +9,7 @@ import type { OrbitControls as Controls } from 'three-stdlib';
 import type { CharacterAppearance, Island, IslandSpot } from '../../types';
 import CharacterModel from './CharacterModel';
 import EasterEggCast from './EasterEggNpc';
+import { useEasterEggVisit } from '../../features/world/hooks/useEasterEggVisit';
 import { karaokeEasterEggSpawnPlan } from './karaokeEggSpawn';
 import NpcSpeechBubble from './NpcSpeechBubble';
 import { createRandomAppearance } from '../../data/cosmetics';
@@ -410,6 +411,8 @@ export default function KaraokeLoungeScene({
 
   // 彩蛋角色站位依舞台、喇叭、沙發與駐唱 NPC 的碰撞即時採樣（不再寫死座標）。
   const eggSpawnPoints = useMemo(() => karaokeEasterEggSpawnPlan().points, []);
+  // 進島抽一次籤就鎖定彩蛋角色與座標，靠近時只顯示對話泡泡。
+  const eggVisit = useEasterEggVisit({ key: island.id, spawnPoints: eggSpawnPoints });
 
   const spotPoints = useMemo(() => SPOT_POINTS.flatMap((point) => {
     const spot = island.spots.find((entry) => entry.id === point.id);
@@ -579,7 +582,7 @@ export default function KaraokeLoungeScene({
     <Stage onOpenKaraoke={onOpenKaraoke} showLabel={showLabels} />
     <DjBooth />
     {NPC_STYLES.map((_, index) => <DancingNpc key={index} index={index} showBubble={nearNpc === index} />)}
-    <EasterEggCast islandId={island.id} spawnPoints={eggSpawnPoints} player={actor} onNpcMessage={onNpcMessage} bubbleDistance={2.2} distanceFactor={10} />
+    <EasterEggCast visit={eggVisit} player={actor} onNpcMessage={onNpcMessage} bubbleDistance={2.2} distanceFactor={10} />
     {showLabels && spotPoints.map((point) => <SpotHalo
       key={point.id}
       spot={point.spot}
