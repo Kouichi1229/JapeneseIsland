@@ -277,24 +277,43 @@ export function OdaibaParkMallSign({ english, id }: { english: boolean; id: 'aqu
   />;
 }
 
-/** 分區④：公園主入口廣場的大型電子看板文字（3D 載體，終章看板改寫沿用）。 */
+/**
+ * 分區④：公園主入口廣場的大型電子看板。
+ *
+ * 螢幕正面與背面各貼一張「お台場海浜公園｜ようこそお台場へ」歡迎畫面，
+ * 兩面都外推 ≥0.02（`SIGN_FACE_GAP`）不會 Z-Fighting；亮色底＋深藍字，
+ * 從廣場或海濱大道任何一側看過去都不會再是純黑死屏。
+ */
 export function OdaibaParkDigitalBoard({ english }: { english: boolean }) {
-  const pose = useMemo(() => odaibaParkDigitalBoardPose(), []);
+  const front = useMemo(() => odaibaParkDigitalBoardPose(1), []);
+  const back = useMemo(() => odaibaParkDigitalBoardPose(-1), []);
+  const welcome = ODAIBA_PARK_SIGNS.digitalWelcome;
   const label = ODAIBA_PARK_SIGNS.digitalBoard;
   const lines = useMemo<BoardLine[]>(() => [
-    { text: label.ja, size: 0.28, color: '#9FE4FF', y: 0.32 },
-    { text: english ? label.en : label.zh, size: 0.2, color: '#EAFBFF', font: SANS_STACK, weight: 700, y: 0.62 },
-    { text: ODAIBA_PARK_SIGNS.park.ja, size: 0.13, color: '#7FB8CE', y: 0.84 },
-  ], [english, label]);
-  return <ParkBoard
-    position={pose.position}
-    rotation={pose.rotation}
-    width={pose.width}
-    height={pose.height}
-    background="#101B24"
-    border="#7FE3FF"
-    lines={lines}
-  />;
+    { text: welcome.ja, size: 0.3, color: '#0F3B52', y: 0.34 },
+    { text: english ? welcome.en : welcome.zh, size: 0.17, color: '#1E6A85', font: SANS_STACK, weight: 700, y: 0.62 },
+    { text: english ? label.en : label.zh, size: 0.12, color: '#2E7FA8', font: SANS_STACK, weight: 600, y: 0.84 },
+  ], [english, welcome, label]);
+  return <>
+    <ParkBoard
+      position={front.position}
+      rotation={front.rotation}
+      width={front.width}
+      height={front.height}
+      background="#EAF6FB"
+      border="#2E7FA8"
+      lines={lines}
+    />
+    <ParkBoard
+      position={back.position}
+      rotation={back.rotation}
+      width={back.width}
+      height={back.height}
+      background="#EAF6FB"
+      border="#2E7FA8"
+      lines={lines}
+    />
+  </>;
 }
 
 /** 分區⑤台場公園入口（跨海陸橋橋頭）的史跡導覽牌。 */

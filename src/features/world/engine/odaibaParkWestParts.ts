@@ -19,6 +19,8 @@ import {
 } from '../../../data/world/odaibaParkLayout';
 import { geo, type PartGroup, type PartVec3 } from './districtParts';
 import { doublePostSign, many, one, railRun, signFaceOffsets } from './odaibaParkKit';
+import { odaibaParkSkywalkParts } from './odaibaParkSkywalkParts';
+import { odaibaParkWestGreenParts } from './odaibaParkWestGreenParts';
 import { getOdaibaParkTerrainHeight } from './odaibaParkTerrain';
 
 const DECK = ODAIBA_PARK_DECK;
@@ -58,13 +60,15 @@ function deckParts(): PartGroup[] {
   ];
 }
 
-/** 三面木護欄（東側是下坡道，留空讓玩家走進海濱大道）。 */
+/**
+ * 木護欄：西側與山坡側兩道；靠海那一側改由深棕金屬欄杆與復古路燈負責
+ * （見 `odaibaParkWestGreenParts` 的親水段），不會出現兩道重複的欄杆。
+ */
 function deckRailParts(): PartGroup[] {
   const rail = { height: DECK.railHeight, color: C.woodLight, postColor: C.woodDark };
   return [
     ...railRun({ from: [DECK.minX, DECK.minZ], to: [DECK.minX, DECK.maxZ], y: DECK_Y, ...rail }),
     ...railRun({ from: [DECK.minX, DECK.maxZ], to: [DECK.rampMaxX, DECK.maxZ], y: DECK_Y, ...rail }),
-    ...railRun({ from: [DECK.minX, DECK.minZ], to: [DECK.rampMaxX, DECK.minZ], y: DECK_Y, ...rail }),
   ];
 }
 
@@ -192,6 +196,10 @@ export function odaibaParkWestParts(): PartGroup[] {
   return [
     ...deckParts(),
     ...deckRailParts(),
+    // 雙層木棧道的上層高架木棧空橋（弧形橋面、觀景平台、斜坡、木階梯）。
+    ...odaibaParkSkywalkParts(),
+    // 多層次綠蔭、花崗岩矮牆、橘棕色木長椅、深灰石磚與導盲磚、親水欄杆與路燈。
+    ...odaibaParkWestGreenParts(),
     ...lampParts(),
     ...planterParts(),
     ...benchParts(),

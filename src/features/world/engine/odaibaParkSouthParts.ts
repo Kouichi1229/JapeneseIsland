@@ -124,7 +124,8 @@ function digitalBoardParts(): PartGroup[] {
     boardThickness: BOARD.boardThickness,
     postColor: C.stoneDark,
     boardColor: C.screen,
-    paperColor: C.screen,
+    // 螢幕面板一律採亮色底：就算貼圖暫時還沒上傳，也不會變成純黑死屏。
+    paperColor: '#EAF6FB',
   });
   const face = signFaceOffsets(BOARD.boardThickness);
   const centerY = GROUND_Y + BOARD.postHeight + BOARD.boardHeight / 2;
@@ -146,11 +147,6 @@ function digitalBoardParts(): PartGroup[] {
       GROUND_Y + 0.12,
       BOARD.z - Math.sin(BOARD.yaw) * (side * BOARD.postSpan) / 2,
     ] as PartVec3), { roughness: 0.97, flatShading: true }, {}, { castShadow: true }),
-    one(geo.box(0.5, BOARD.boardHeight + 0.6, 0.1), C.stoneDark, [
-      BOARD.x - Math.sin(BOARD.yaw) * (BOARD.boardThickness / 2 + 0.06),
-      centerY,
-      BOARD.z - Math.cos(BOARD.yaw) * (BOARD.boardThickness / 2 + 0.06),
-    ], { roughness: 0.9, flatShading: true }, { rotation: [0, BOARD.yaw, 0] }),
   ];
 }
 
@@ -164,16 +160,20 @@ export function odaibaParkSouthParts(): PartGroup[] {
   ];
 }
 
-/** 電子看板的文字牌面姿態（文字貼圖已外推 ≥0.02）。 */
-export function odaibaParkDigitalBoardPose() {
+/**
+ * 電子看板的文字牌面姿態（文字貼圖已外推 ≥0.02）。
+ * `side = -1` 是背面：背面同樣貼一張歡迎畫面，從廣場或海濱大道看過去都不會是黑屏。
+ */
+export function odaibaParkDigitalBoardPose(side: 1 | -1 = 1) {
   const face = signFaceOffsets(BOARD.boardThickness);
+  const yaw = side > 0 ? BOARD.yaw : BOARD.yaw + Math.PI;
   return {
     position: [
-      BOARD.x + Math.sin(BOARD.yaw) * face.textFace,
+      BOARD.x + Math.sin(yaw) * face.textFace,
       GROUND_Y + BOARD.postHeight + BOARD.boardHeight / 2,
-      BOARD.z + Math.cos(BOARD.yaw) * face.textFace,
+      BOARD.z + Math.cos(yaw) * face.textFace,
     ] as PartVec3,
-    rotation: [0, BOARD.yaw, 0] as PartVec3,
+    rotation: [0, yaw, 0] as PartVec3,
     width: BOARD.boardWidth * 0.86,
     height: BOARD.boardHeight * 0.72,
   };

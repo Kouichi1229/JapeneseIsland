@@ -35,10 +35,22 @@ import {
 import {
   ODAIBA_PARK_PLAYER_RADIUS,
   ODAIBA_PARK_WATER_MARGIN,
+  getOdaibaParkTerrainHeight,
   isOdaibaParkWater,
   odaibaParkShoreZ,
   type ParkRect,
 } from './odaibaParkTerrain';
+import { ODAIBA_PARK_SKYWALK, ODAIBA_PARK_WEST_GREEN as GREEN } from '../../../data/world/odaibaParkWestLayout';
+
+/**
+ * 一步允許的最大高低差。
+ *
+ * 高架木棧橋（1.5m）與下層甲板（0.45m）之間只隔一道欄杆與一層橋板：
+ * 玩家想直接跨上橋面、或從橋上跳回甲板，這一步都會超過 0.45m，
+ * 一律退回上一個安全位置。平緩斜坡（每步約 0.015m）與連續木階梯
+ * （每階 0.15m）全都在門檻之內，因此可以自由上下。
+ */
+export const ODAIBA_PARK_STEP_LIMIT = 0.45;
 
 export type ParkObstacle =
   | { kind: 'circle'; x: number; z: number; radius: number }
@@ -124,10 +136,30 @@ function buildOdaibaParkObstacles(): ParkObstacle[] {
       });
     }
   }
+  // 分區①：多層次綠樹、橘棕色木長椅、花崗岩矮牆、親水欄杆與復古路燈
+  for (const [x, z] of GREEN.evergreens) obstacles.push({ kind: 'circle', x, z, radius: 0.38 });
+  for (const [x, z] of GREEN.pines) obstacles.push({ kind: 'circle', x, z, radius: 0.34 });
+  for (const x of GREEN.benchRow.xs) {
+    obstacles.push(footprint({ x, z: GREEN.benchRow.z, width: GREEN.benchRow.width, depth: GREEN.benchRow.depth }));
+  }
+  obstacles.push({
+    kind: 'rect',
+    minX: GREEN.graniteWall.fromX,
+    maxX: GREEN.graniteWall.toX,
+    minZ: GREEN.graniteWall.z - GREEN.graniteWall.depth / 2,
+    maxZ: GREEN.graniteWall.z + GREEN.graniteWall.depth / 2,
+  });
+  obstacles.push(...railCircles(
+    [GREEN.waterfrontRail.fromX, GREEN.waterfrontRail.z],
+    [GREEN.waterfrontRail.toX, GREEN.waterfrontRail.z],
+    0.1,
+  ));
+  for (const x of GREEN.waterfrontLamps) {
+    obstacles.push({ kind: 'circle', x, z: GREEN.waterfrontRail.z + 0.55, radius: 0.16 });
+  }
   // 木棧道三面護欄（東側整段是下坡道，留空給玩家走進廣場）
   obstacles.push(...railCircles([deck.minX, deck.minZ], [deck.minX, deck.maxZ]));
   obstacles.push(...railCircles([deck.minX, deck.maxZ], [deck.rampMaxX, deck.maxZ]));
-  obstacles.push(...railCircles([deck.minX, deck.minZ], [deck.rampMaxX, deck.minZ]));
   // 碼頭棧橋與陸橋兩側護欄
   obstacles.push(...railCircles([pier.minX, pier.minZ], [pier.minX, pier.maxZ]));
   obstacles.push(...railCircles([pier.maxX, pier.minZ], [pier.maxX, pier.maxZ]));
@@ -147,6 +179,7 @@ export function resolveOdaibaParkPosition(
   x: number,
   z: number,
   previous?: readonly [number, number],
+  footY?: number,
 ): readonly [number, number] {
   const radius = ODAIBA_PARK_PLAYER_RADIUS;
   let px = Math.min(ODAIBA_PARK_BOUNDS.maxX, Math.max(ODAIBA_PARK_BOUNDS.minX, x));
@@ -182,11 +215,25 @@ export function resolveOdaibaParkPosition(
       else pz = maxZ;
     }
   }
+  if (previous) {
+    // 高架木棧橋的欄杆／橋板側緣：一步高低差超過門檻就退回上一個安全位置
+    // （走不上半空中的橋面，也不會從橋邊掉到下層甲板）。
+    const fromY = footY ?? getOdaibaParkTerrainHeight(previous[0], previous[1]);
+    const toY = getOdaibaParkTerrainHeight(px, pz);
+    if (Math.abs(toY - fromY) > ODAIBA_PARK_STEP_LIMIT) {
+      if (Math.hypot(previous[0] - px, previous[1] - pz) > 1e-4) return previous;
+    }
+  }
   if (isOdaibaParkWater(px, pz)) {
     if (previous) return previous;
     return [px, odaibaParkShoreZ(px) + ODAIBA_PARK_WATER_MARGIN + 0.05] as const;
   }
   return [px, pz] as const;
+}
+
+/** 高架木棧橋的護欄碰撞（僅供測試核對欄杆位置；實際走面由高度差門檻把關）。 */
+export function odaibaParkSkywalkRailY() {
+  return ODAIBA_PARK_SKYWALK.deckY;
 }
 
 /** 玩家進入沙盒的落點（已套用碰撞，落在木棧道甲板上）。 */
