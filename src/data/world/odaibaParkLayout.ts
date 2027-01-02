@@ -38,7 +38,7 @@ export const ODAIBA_PARK_AREA =
 export const ODAIBA_PARK_SHORE_Z = -10;
 
 /** 玩家進入沙盒後的落點（西側木棧道展望區）與返回台場主島的出口光圈。 */
-export const ODAIBA_PARK_SPAWN = [-45.6, -2.2] as const;
+export const ODAIBA_PARK_SPAWN = [-46.6, -1.4] as const;
 export const ODAIBA_PARK_EXIT = { x: -48.4, z: 0.4, triggerRadius: 0.85, ringRadius: 0.66 } as const;
 
 /** 陸地鋪面（[minX, maxX, minZ, maxZ]）：沙灘段後方的草地另由 `OdaibaParkGround` 逐段補滿。 */
@@ -70,10 +70,10 @@ export const ODAIBA_PARK_LIBERTY = {
   plinth: { lowerSize: 3, lowerHeight: 0.32, upperSize: 2.2, upperHeight: 0.28 },
 } as const;
 
-/** 分區①：雙人木長椅（與石座保持 ≥0.5m 淨距）與和風路燈。 */
+/** 分區①：雙人木長椅（與石座、高架木棧橋、花台保持 ≥0.5m 淨距）與和風路燈。 */
 export const ODAIBA_PARK_BENCH = {
-  x: -38.6,
-  z: -3.4,
+  x: -36.2,
+  z: -7.3,
   width: 1.9,
   depth: 0.64,
   yaw: Math.PI,

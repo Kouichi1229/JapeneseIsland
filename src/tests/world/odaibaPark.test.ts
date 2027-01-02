@@ -68,7 +68,9 @@ const SANDBOX_FILES = [
 /** 走一遍玩家實際會走的動線：木棧道 → 碼頭 → 沙灘 → 南側商場大道 → 海堤 → 陸橋 → 石階 → 高台。 */
 const ROUTE: readonly (readonly [number, number])[] = [
   [ODAIBA_PARK_SPAWN[0], ODAIBA_PARK_SPAWN[1]],
-  [-33, -1],
+  [-45, 0.9],
+  [-38, 0.4],
+  [-33.5, -2],
   [-28, -2],
   [-20, -6],
   [-20, -9],
@@ -120,7 +122,7 @@ describe('東京都・台場：御台場海濱公園＆台場公園實境沙盒'
     const pier = ODAIBA_PARK_SURFACE.pier;
     const beach = ODAIBA_PARK_SURFACE.beach;
     const plateau = ODAIBA_PARK_SURFACE.plateau;
-    assert.equal(getTerrainHeight(-45.6, -2.2), deck, '木棧道走面高度錯誤');
+    assert.equal(getTerrainHeight(ODAIBA_PARK_SPAWN[0], ODAIBA_PARK_SPAWN[1]), deck, '木棧道走面高度錯誤');
     assert.equal(getTerrainHeight((ODAIBA_PARK_PIER.minX + ODAIBA_PARK_PIER.maxX) / 2, -20), pier, '碼頭走面高度錯誤');
     const rampMid = getTerrainHeight((ODAIBA_PARK_PIER.minX + ODAIBA_PARK_PIER.maxX) / 2, (ODAIBA_PARK_PIER.ramp.minZ + ODAIBA_PARK_PIER.ramp.maxZ) / 2);
     assert.ok(rampMid > ODAIBA_PARK_SURFACE.ground && rampMid < pier, '碼頭斜坡沒有漸層');

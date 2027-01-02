@@ -80,9 +80,8 @@ export function buildEasterEggSpawnPlan(
 /**
  * 島上追加的「立體禁止生成區」。
  *
- * 立山黑部的雪之大谷是整座島最窄的峽谷：兩側雪壁之間只剩一條步道，
- * 紅白觀光巴士又停在步道上。這裡把雪壁狹縫與巴士包圍盒（含車頂上方）
- * 明確列為禁止生成區，彩蛋角色永遠不會被生在車頂或卡進雪壁縫裡。
+ * 立山黑部的雪之大谷是整座島最窄的峽谷：兩側雪壁之間只剩一條步道。
+ * 這裡把雪壁狹縫明確列為禁止生成區，彩蛋角色永遠不會被卡進雪壁縫裡。
  */
 export function islandSpawnExclusions(island: Island): SpawnExclusion[] {
   if (island.landmarkType !== 'snow-corridor') return [];

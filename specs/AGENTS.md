@@ -104,3 +104,12 @@ AGENTS.md — JapeneseIsland（太陽島ポカポカ）開發與架構規範
 7. 交付檢查：以手機橫屏（例如 844×390）與桌面各看過一次，PR 附兩端截圖。
 
 參考實作見 `ISLAND_MODULES_ARCHIVE.md`：白川鄉（說明卡收合、語序拼圖）、金澤茶街（一屏免滑動）、古剎（側欄捲動）。
+
+六、🧭 御台場沙盒（お台場海浜公園＆台場公園）模組落點速查
+
+1. 尺寸一律放 `src/data/world/odaibaPark*.ts`（`odaibaParkLayout`／`odaibaParkWestLayout`／`odaibaParkRoads`／`odaibaParkSignage`），元件內不得硬寫座標。
+2. 純計算放 `src/features/world/engine/odaibaPark*.ts`（`odaibaParkTerrain`／`odaibaParkCollision`／`odaibaParkSkywalkPlan`／`odaibaParkRoads`／`odaibaParkMarquee`／`odaibaParkKit`），**不得 import three 或 react**。
+3. 幾何片段放同層的 `*Parts.ts`（`odaibaParkWestParts`／`odaibaParkWestGreenParts`／`odaibaParkSouthParts`／`odaibaParkFortParts`／`odaibaParkRoadParts`），全部回傳 `PartGroup[]` 給 `OdaibaParkScene` 的 `DistrictInstancedBatch`。
+4. 新增路面一律先查 `odaibaParkRoads.trunkCoversX()`／`getOdaibaSkywalkHeight()`：既有海濱主幹道（z＝−8.1）、外環道路（z＝21.2）、商場地基廣場與高架木棧橋的走面都已佔位，重複鋪一層會共面閃爍。
+5. 台場公園砲台半島的外圍是實體邊界（`fortParapetColliders()`），玩家最遠只能走到砲台區；所有新設施不得在外海側開洞。
+6. 對外書寫文字（牌面、跑馬燈、HUD）一律走 `odaibaParkSignage` 的日／中／英三語，英文版必須零中文殘留。

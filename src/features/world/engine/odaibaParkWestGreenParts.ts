@@ -149,7 +149,11 @@ function benchRowParts(): PartGroup[] {
   ];
 }
 
-/** 深灰石磚路面與黃色導盲磚（甲板與海濱大道兩段，層差 ≥0.015）。 */
+/**
+ * 甲板的深灰石磚路面與黃色導盲磚（層差 ≥0.015）。
+ * 下層海濱主幹道的雙色石磚與導盲磚已改由 `odaibaParkRoadParts` 統一鋪設，
+ * 這裡不再重複鋪一層（避免兩層石磚共面閃爍）。
+ */
 function pavingParts(): PartGroup[] {
   const paving = GREEN.paving;
   const brickWidth = 0.62;
@@ -167,17 +171,6 @@ function pavingParts(): PartGroup[] {
       (iz % 2 === 0 ? bricksA : bricksB).push([x, DECK_Y + 0.0075, z] as PartVec3);
     }
   }
-  const lower = GREEN.lowerPaving;
-  const lowerBricksA: PartVec3[] = [];
-  const lowerBricksB: PartVec3[] = [];
-  const lowerCount = Math.max(1, Math.round((lower.toX - lower.fromX) / brickWidth));
-  for (let index = 0; index < lowerCount; index += 1) {
-    const x = lower.fromX + (index + 0.5) * (lower.toX - lower.fromX) / lowerCount;
-    for (const side of [-1, 1]) {
-      const z = lower.z + side * lower.width * 0.24;
-      (index % 2 === 0 ? lowerBricksA : lowerBricksB).push([x, GROUND_Y + 0.038, z] as PartVec3);
-    }
-  }
   return [
     part(geo.box(brickWidth - 0.03, 0.015, brickDepth - 0.03), mat(C.stoneDark, { roughness: 0.98, flatShading: true }), bricksA.map((position) => ({ position })), { receiveShadow: true }),
     part(geo.box(brickWidth - 0.03, 0.015, brickDepth - 0.03), mat(C.stone, { roughness: 0.98, flatShading: true }), bricksB.map((position) => ({ position })), { receiveShadow: true }),
@@ -189,12 +182,6 @@ function pavingParts(): PartGroup[] {
     part(UNIT_BOX, mat('#E3B23C', { roughness: 0.9 }), {
       position: [paving.maxX - 0.6, DECK_Y + 0.033, (GREEN.tactile.z + paving.maxZ) / 2] as PartVec3,
       scale: [GREEN.tactile.width, 0.016, paving.maxZ - GREEN.tactile.z] as PartVec3,
-    }, { receiveShadow: true }),
-    part(geo.box(brickWidth - 0.03, 0.016, lower.width * 0.46), mat(C.stoneDark, { roughness: 0.98, flatShading: true }), lowerBricksA.map((position) => ({ position })), { receiveShadow: true }),
-    part(geo.box(brickWidth - 0.03, 0.016, lower.width * 0.46), mat(C.stone, { roughness: 0.98, flatShading: true }), lowerBricksB.map((position) => ({ position })), { receiveShadow: true }),
-    part(UNIT_BOX, mat('#E3B23C', { roughness: 0.9 }), {
-      position: [(lower.fromX + lower.toX) / 2, GROUND_Y + 0.058, lower.z] as PartVec3,
-      scale: [lower.toX - lower.fromX, 0.016, GREEN.tactile.width] as PartVec3,
     }, { receiveShadow: true }),
   ];
 }
