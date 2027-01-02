@@ -55,6 +55,13 @@ const ENGINE_FILES = [
   'src/features/world/engine/odaibaParkBeachParts.ts',
   'src/features/world/engine/odaibaParkSouthParts.ts',
   'src/features/world/engine/odaibaParkFortParts.ts',
+  'src/features/world/engine/odaibaParkRoads.ts',
+  'src/features/world/engine/odaibaParkRoadParts.ts',
+  'src/features/world/engine/odaibaParkSkywalkPlan.ts',
+  'src/features/world/engine/odaibaParkSkywalkParts.ts',
+  'src/features/world/engine/odaibaParkForest.ts',
+  'src/features/world/engine/odaibaParkForestParts.ts',
+  'src/features/world/engine/odaibaParkMarquee.ts',
   'src/data/world/odaibaParkLayout.ts',
 ];
 
@@ -69,8 +76,15 @@ const SANDBOX_FILES = [
 const ROUTE: readonly (readonly [number, number])[] = [
   [ODAIBA_PARK_SPAWN[0], ODAIBA_PARK_SPAWN[1]],
   [-45, 0.9],
-  [-38, 0.4],
-  [-33.5, -2],
+  [-45, -9],
+  [-20, -9],
+  [-20, -6],
+  [-28, -2],
+  [-28, 0.6],
+  [-38, 0.6],
+  [-48, 0.6],
+  [-38, 0.6],
+  [-28, 0.6],
   [-28, -2],
   [-20, -6],
   [-20, -9],
@@ -100,6 +114,7 @@ const ROUTE: readonly (readonly [number, number])[] = [
 
 function sampleRoute(stepMeters = 0.12) {
   const samples: { x: number; z: number; y: number; water: boolean }[] = [];
+  let footY = getOdaibaParkTerrainHeight(ROUTE[0][0], ROUTE[0][1]);
   for (let index = 0; index < ROUTE.length - 1; index += 1) {
     const [x0, z0] = ROUTE[index];
     const [x1, z1] = ROUTE[index + 1];
@@ -109,7 +124,8 @@ function sampleRoute(stepMeters = 0.12) {
       const t = step / count;
       const x = x0 + (x1 - x0) * t;
       const z = z0 + (z1 - z0) * t;
-      samples.push({ x, z, y: getOdaibaParkTerrainHeight(x, z), water: isOdaibaParkWater(x, z) });
+      footY = getOdaibaParkTerrainHeight(x, z, footY);
+      samples.push({ x, z, y: footY, water: isOdaibaParkWater(x, z) });
     }
   }
   return samples;
@@ -127,7 +143,7 @@ describe('東京都・台場：御台場海濱公園＆台場公園實境沙盒'
     const rampMid = getTerrainHeight((ODAIBA_PARK_PIER.minX + ODAIBA_PARK_PIER.maxX) / 2, (ODAIBA_PARK_PIER.ramp.minZ + ODAIBA_PARK_PIER.ramp.maxZ) / 2);
     assert.ok(rampMid > ODAIBA_PARK_SURFACE.ground && rampMid < pier, '碼頭斜坡沒有漸層');
     const beachX = (ODAIBA_PARK_BEACH.minX + ODAIBA_PARK_BEACH.maxX) / 2;
-    assert.equal(getTerrainHeight(beachX, odaibaParkShoreZ(beachX) + 1), beach, '沙灘走面高度錯誤');
+    assert.equal(getTerrainHeight(beachX, odaibaParkShoreZ(beachX)), beach, '沙灘水際線高度錯誤');
     assert.equal(getTerrainHeight(ODAIBA_PARK_FORT.center[0] + 8.4, ODAIBA_PARK_FORT.center[1]), ODAIBA_PARK_SURFACE.terrace, '石垣平台高度錯誤');
     assert.equal(getTerrainHeight(ODAIBA_PARK_FORT.center[0], ODAIBA_PARK_FORT.center[1]), plateau, '土壘高台高度錯誤');
     const bridgeMid = odaibaParkBridgeHeight(
@@ -163,14 +179,17 @@ describe('東京都・台場：御台場海濱公園＆台場公園實境沙盒'
     const headings = Array.from({ length: 16 }, (_, index) => (index / 16) * Math.PI * 2);
     for (const heading of headings) {
       let previous: readonly [number, number] = [ODAIBA_PARK_SPAWN[0], ODAIBA_PARK_SPAWN[1]];
+      let footY = getTerrainHeight(previous[0], previous[1]);
       for (let step = 0; step < 420; step += 1) {
         const next = resolveOdaibaParkPosition(
           previous[0] + Math.cos(heading) * 0.45,
           previous[1] + Math.sin(heading) * 0.45,
           previous,
+          footY,
         );
         assert.equal(isOdaibaParkWater(next[0], next[1]), false, `碰撞解算把玩家推進海裡（${next[0].toFixed(2)}, ${next[1].toFixed(2)}）`);
         previous = next;
+        footY = getTerrainHeight(next[0], next[1], footY);
       }
     }
   });

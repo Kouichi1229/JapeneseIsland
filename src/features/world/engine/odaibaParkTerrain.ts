@@ -17,12 +17,12 @@ import {
   ODAIBA_PARK_SHORE_Z,
   ODAIBA_PARK_SURFACE,
 } from '../../../data/world/odaibaParkLayout';
-import { getOdaibaSkywalkHeight } from './odaibaParkSkywalkPlan';
+import { getOdaibaSkywalkAccessHeight, getOdaibaSkywalkDeckHeight } from './odaibaParkSkywalkPlan';
 
 /** 玩家碰撞半徑（與觀光場景的 `ACTOR_RADIUS` 相同）。 */
 export const ODAIBA_PARK_PLAYER_RADIUS = 0.28;
-/** 岸線往陸側的安全內縮：玩家不會一腳踩進海裡。 */
-export const ODAIBA_PARK_WATER_MARGIN = 0.3;
+/** 岸線往陸側的安全內縮：玩家可以踩到淺水邊緣，但不會一腳走進海裡。 */
+export const ODAIBA_PARK_WATER_MARGIN = 0.35;
 
 export type ParkRect = { minX: number; maxX: number; minZ: number; maxZ: number };
 
@@ -63,18 +63,17 @@ export function odaibaParkFortStairAxis(): readonly [number, number] {
   return [dx / length, dz / length] as const;
 }
 
-/** 分區③：弧形沙灘與上岸斜坡（回傳 null 代表不在沙灘範圍）。 */
+/**
+ * 分區③：整片弧形金沙灘都是可行走面（回傳 null 代表不在沙灘範圍）。
+ * 沙面由陸側 Y=0 平緩微降到水際線 Y=-0.04，沒有生硬的水泥斷層或懸空斜板。
+ */
 export function odaibaParkBeachHeight(x: number, z: number): number | null {
   const beach = ODAIBA_PARK_BEACH;
   if (x < beach.minX || x > beach.maxX) return null;
   const shore = odaibaParkShoreZ(x);
-  if (z < shore) return null;
-  if (z <= shore + beach.width) return ODAIBA_PARK_SURFACE.beach;
-  if (z <= shore + beach.width + beach.rampWidth) {
-    const t = (z - shore - beach.width) / beach.rampWidth;
-    return ODAIBA_PARK_SURFACE.beach + (ODAIBA_PARK_SURFACE.ground - ODAIBA_PARK_SURFACE.beach) * t;
-  }
-  return null;
+  if (z < shore || z > shore + beach.width) return null;
+  const t = (z - shore) / beach.width;
+  return ODAIBA_PARK_SURFACE.beach + (ODAIBA_PARK_SURFACE.ground - ODAIBA_PARK_SURFACE.beach) * t;
 }
 
 /** 分區⑤：六角半島（石垣平台、草坡土壘、石階、高台）；不在半島上回傳 null。 */
@@ -121,15 +120,22 @@ export function odaibaParkBridgeHeight(x: number, z: number): number | null {
     + (ODAIBA_PARK_SURFACE.terrace - ODAIBA_PARK_SURFACE.ground) * t;
 }
 
+/** 玩家離上層橋面多近才算「站在橋上」；低於這個高度就從橋下穿過去。 */
+export const ODAIBA_PARK_UNDERPASS_CLEARANCE = 0.45;
+
 /**
  * 沙盒地表高度：木棧道、碼頭棧橋、弧形沙灘、陸橋、台場公園高台全部註冊。
  * 由高而低依序判定，最高處優先，避免高台被下方的沙灘高度蓋掉。
+ *
+ * `currentY` 是玩家目前雙腳高度：低於上層橋面時會忽略橋面、從橋下穿過；
+ * 站在橋上時則回傳橋面高度，因此上層 Sky Walk 不會把整座公園切成兩半。
  */
-export function getOdaibaParkTerrainHeight(x: number, z: number): number {
-  // 雙層木棧道的上層（弧形橋面、觀景平台、轉角平台、斜坡、木階梯）優先：
-  // 玩家走在高架木棧橋上時雙腳貼齊橋板，走回下層才回到甲板高度。
-  const skywalk = getOdaibaSkywalkHeight(x, z);
-  if (skywalk !== null) return skywalk;
+export function getOdaibaParkTerrainHeight(x: number, z: number, currentY?: number): number {
+  const upperDeck = getOdaibaSkywalkDeckHeight(x, z);
+  if (upperDeck !== null && (currentY === undefined || currentY >= upperDeck - ODAIBA_PARK_UNDERPASS_CLEARANCE)) return upperDeck;
+  const access = getOdaibaSkywalkAccessHeight(x, z);
+  // 石階／緩坡只從「低處往上」或「高處往下」銜接；從側面鑽進階梯下方時不憑空站上斜坡。
+  if (access !== null && (currentY === undefined || access <= currentY + ODAIBA_PARK_UNDERPASS_CLEARANCE)) return access;
   const fort = odaibaParkFortHeight(x, z);
   if (fort !== null) return fort;
   const bridge = odaibaParkBridgeHeight(x, z);

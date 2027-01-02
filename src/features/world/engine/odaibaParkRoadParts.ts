@@ -18,6 +18,7 @@ import {
   ODAIBA_PARK_MONORAIL as MONORAIL,
   ODAIBA_PARK_RAINBOW as RAINBOW,
   ODAIBA_PARK_RING_ROAD as RING,
+  ODAIBA_PARK_SKYLINE as SKYLINE,
   ODAIBA_PARK_ROAD_LAYER as LAYER,
   ODAIBA_PARK_TRUNK as TRUNK,
 } from '../../../data/world/odaibaParkRoads';
@@ -29,6 +30,7 @@ import {
   monorailDeckSegments,
   monorailPiers,
   rainbowBridge,
+  skylineBlocks,
   trunkBeds,
   trunkBricks,
   trunkTactileStrips,
@@ -241,10 +243,16 @@ function rainbowParts(): PartGroup[] {
     0.08,
     0.08,
   ));
-  const piers = bridge.towers.map((tower) => ({
-    position: [tower.x, RAINBOW.deckY / 2, tower.z] as PartVec3,
-    scale: [RAINBOW.towerBeamWidth * 0.5, RAINBOW.deckY, RAINBOW.deckWidth * 0.8] as PartVec3,
-  }));
+  const piers = [
+    ...bridge.towers.map((tower) => ({
+      position: [tower.x, RAINBOW.deckY / 2, tower.z] as PartVec3,
+      scale: [RAINBOW.towerBeamWidth * 0.5, RAINBOW.deckY, RAINBOW.deckWidth * 0.8] as PartVec3,
+    })),
+    ...bridge.piers.map((pier) => ({
+      position: [pier.x, (pier.baseY + pier.topY) / 2, pier.z] as PartVec3,
+      scale: [RAINBOW.pierRadius, pier.topY - pier.baseY, RAINBOW.pierRadius] as PartVec3,
+    })),
+  ];
   return [
     part(UNIT_BOX, mat(RAINBOW.colors.deck, { roughness: 0.92, flatShading: true }), decks, { castShadow: true }),
     part(UNIT_BOX, mat(RAINBOW.colors.deckDark, { roughness: 0.94 }), decks.map((pose) => ({
@@ -266,7 +274,27 @@ function rainbowParts(): PartGroup[] {
   ];
 }
 
-/** 全區路網與地形輪廓的靜態造景片段（主幹道、外環道路、軌道廊道、防波堤、胸牆、彩虹大橋）。 */
+/** 遠岸城市高樓剪影：低飽和量體與少量窗光，坐在海霧與彩虹大橋之間。 */
+function skylineParts(): PartGroup[] {
+  const blocks = skylineBlocks();
+  return [
+    part(UNIT_BOX, mat(SKYLINE.colors.far, { roughness: 0.98, flatShading: true }), blocks.map((block) => ({
+      position: [block.x, (block.baseY + block.topY) / 2, SKYLINE.z] as PartVec3,
+      scale: [block.width, block.height, block.depth] as PartVec3,
+    })), { receiveShadow: false }),
+    // 量體正面的一條窗光帶：每三棟亮一棟，夜景天際線有節奏。
+    part(UNIT_BOX, mat(SKYLINE.colors.near, { roughness: 0.9 }), blocks.map((block) => ({
+      position: [block.x, block.topY - block.height * 0.2, SKYLINE.z - block.depth / 2 - 0.02] as PartVec3,
+      scale: [block.width * 0.62, block.height * 0.36, 0.06] as PartVec3,
+    }))),
+    part(UNIT_BOX, mat(SKYLINE.colors.window, { emissive: SKYLINE.colors.window, emissiveIntensity: 0.45, toneMapped: false }), blocks.filter((block) => block.lit).map((block) => ({
+      position: [block.x, block.topY - block.height * 0.2, SKYLINE.z - block.depth / 2 - 0.06] as PartVec3,
+      scale: [block.width * 0.4, block.height * 0.12, 0.04] as PartVec3,
+    }))),
+  ];
+}
+
+/** 全區路網與地形輪廓的靜態造景片段（主幹道、外環道路、軌道廊道、防波堤、胸牆、彩虹大橋、城市剪影）。 */
 export function odaibaParkRoadParts(): PartGroup[] {
   return [
     ...trunkParts(),
@@ -275,6 +303,7 @@ export function odaibaParkRoadParts(): PartGroup[] {
     ...breakwaterGeomParts(),
     ...fortParapetParts(),
     ...rainbowParts(),
+    ...skylineParts(),
   ];
 }
 

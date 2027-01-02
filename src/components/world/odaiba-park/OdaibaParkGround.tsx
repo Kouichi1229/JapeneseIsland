@@ -46,7 +46,7 @@ export default function OdaibaParkGround({ night }: { night: boolean }) {
       const x1 = x0 + step;
       const midX = (x0 + x1) / 2;
       const yaw = Math.atan2(x1 - x0, odaibaParkShoreZ(x1) - odaibaParkShoreZ(x0));
-      const backEdge = (odaibaParkShoreZ(x0) + odaibaParkShoreZ(x1)) / 2 + beach.width + beach.rampWidth;
+      const backEdge = (odaibaParkShoreZ(x0) + odaibaParkShoreZ(x1)) / 2 + beach.width;
       const depth = Math.max(0.05, ODAIBA_PARK_BOUNDS.maxZ - backEdge);
       return {
         midX,

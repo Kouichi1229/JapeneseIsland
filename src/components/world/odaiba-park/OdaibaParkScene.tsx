@@ -30,6 +30,7 @@ import { odaibaParkFortParts } from '@/features/world/engine/odaibaParkFortParts
 import { odaibaParkHarbourParts } from '@/features/world/engine/odaibaParkHarbourParts';
 import { odaibaParkLibertyBaseY, odaibaParkWestParts } from '@/features/world/engine/odaibaParkWestParts';
 import { odaibaParkRoadParts } from '@/features/world/engine/odaibaParkRoadParts';
+import { odaibaParkForestParts } from '@/features/world/engine/odaibaParkForestParts';
 import { odaibaParkSouthParts } from '@/features/world/engine/odaibaParkSouthParts';
 import {
   getOdaibaParkTerrainHeight,
@@ -161,10 +162,11 @@ export default function OdaibaParkScene({
   const fortParts = useMemo(odaibaParkFortParts, []);
   const southParts = useMemo(odaibaParkSouthParts, []);
   const roadParts = useMemo(odaibaParkRoadParts, []);
+  const forestParts = useMemo(odaibaParkForestParts, []);
 
   const walkTo = useCallback((x: number, z: number) => {
     const [nextX, nextZ] = resolveOdaibaParkPosition(x, z);
-    walkTarget.current = new THREE.Vector3(nextX, getOdaibaParkTerrainHeight(nextX, nextZ), nextZ);
+    walkTarget.current = new THREE.Vector3(nextX, getOdaibaParkTerrainHeight(nextX, nextZ, actor.current.y), nextZ);
   }, []);
 
   useEffect(() => {
@@ -254,6 +256,7 @@ export default function OdaibaParkScene({
         actor.current.x + moveX * speed * delta,
         actor.current.z + moveZ * speed * delta,
         previous,
+        actor.current.y,
       );
       // 點擊走位若被高架木棧橋的護欄或落差擋住（一步之內走不過去），
       // 立刻取消這個目標，玩家不會原地頂著欄杆空轉。
@@ -261,7 +264,7 @@ export default function OdaibaParkScene({
         walkTarget.current = null;
         moving.current = false;
       } else {
-        actor.current.set(nextX, getOdaibaParkTerrainHeight(nextX, nextZ), nextZ);
+        actor.current.set(nextX, getOdaibaParkTerrainHeight(nextX, nextZ, actor.current.y), nextZ);
         direction.current = Math.atan2(moveX, moveZ);
         moving.current = true;
       }
@@ -305,7 +308,7 @@ export default function OdaibaParkScene({
 
   return <>
     <SceneResourceCleanup />
-    <fog attach="fog" args={[night ? '#141a2c' : '#dff0f7', 110, 320]} />
+    <fog attach="fog" args={[night ? '#141a2c' : '#dff0f7', 72, 290]} />
     <SkyDome theme={theme} />
     <hemisphereLight args={[night ? '#8da4e0' : '#eaf7ff', night ? '#2d365c' : '#8f9a86', 1.5]} />
     <ambientLight intensity={night ? 0.34 : 0.68} />
@@ -337,6 +340,7 @@ export default function OdaibaParkScene({
     <DistrictInstancedBatch groups={beachParts} />
     <DistrictInstancedBatch groups={southParts} />
     <DistrictInstancedBatch groups={roadParts} />
+    <DistrictInstancedBatch groups={forestParts} />
     <DistrictInstancedBatch groups={fortParts} />
     <group position={[ODAIBA_PARK_LIBERTY.x, odaibaParkLibertyBaseY(), ODAIBA_PARK_LIBERTY.z]}>
       <group scale={ODAIBA_PARK_LIBERTY.scale / 1.06}>

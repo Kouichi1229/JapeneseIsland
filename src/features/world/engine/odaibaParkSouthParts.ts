@@ -17,18 +17,15 @@ import {
   ODAIBA_PARK_SURFACE,
 } from '../../../data/world/odaibaParkLayout';
 import { geo, type PartGroup, type PartVec3 } from './districtParts';
-import { doublePostSign, many, one, signFaceOffsets } from './odaibaParkKit';
+import { many, one, signFaceOffsets } from './odaibaParkKit';
 
 const GROUND_Y = ODAIBA_PARK_SURFACE.ground;
 
-/** 南側海濱大道：兩排石材鋪面與行道樹，把五個分區串成一條好逛的步行軸線。 */
+/** 南側海濱大道：石材鋪面與入口廣場，行道樹統一由多層次綠林負責。 */
 function promenadeParts(): PartGroup[] {
-  const trees: PartVec3[] = [-48, -36, -18, -6, 22, 44, 58].map((x) => [x, GROUND_Y, PROMENADE.boulevardZ] as PartVec3);
   return [
     one(geo.box(116, 0.02, PROMENADE.depth), C.stoneLight, [6, GROUND_Y + 0.004, PROMENADE.boulevardZ], { roughness: 0.97 }, {}, { receiveShadow: true }),
     one(geo.box(116, 0.015, 0.28), C.stone, [6, GROUND_Y + 0.024, PROMENADE.boulevardZ - PROMENADE.depth / 2], { roughness: 0.96 }),
-    many(geo.cylinder(0.16, 0.2, 2.3, 6), C.woodDark, trees.map(([x, y, z]) => [x, y + 1.15, z] as PartVec3), { roughness: 0.95 }, {}, { castShadow: true }),
-    many(geo.sphere(1.15, 10, 8), C.grass, trees.map(([x, y, z]) => [x, y + 2.85, z] as PartVec3), { roughness: 0.98, flatShading: true }, { scale: [1, 0.92, 1] }, { castShadow: true }),
     // 入口廣場鋪面（比大道再高一階，貼在地面上不共面）。
     one(geo.box(PLAZA.width, 0.02, PLAZA.depth), C.concrete, [PLAZA.x, GROUND_Y + 0.008, PLAZA.z], { roughness: 0.98 }, {}, { receiveShadow: true }),
     one(geo.box(0.5, 0.06, PLAZA.depth * 0.9), C.stone, [-PLAZA.width / 2 + PLAZA.x + 1.4, GROUND_Y + 0.03, PLAZA.z], { roughness: 0.96 }),
@@ -109,44 +106,62 @@ function decksParts(): PartGroup[] {
   ];
 }
 
-/** 大型雙柱「お台場デジタル掲示板」：黑色螢幕面板＋發光邊框＋雙柱基座。 */
+/**
+ * 大型雙柱「お台場デジタル掲示板」：深色螢幕框＋發光邊框＋雙柱基座。
+ * 看板前方沒有任何空白咖啡色木牌；整個牌面就是一片超大 LED 螢幕。
+ */
 function digitalBoardParts(): PartGroup[] {
-  const board = doublePostSign({
-    x: BOARD.x,
-    z: BOARD.z,
-    yaw: BOARD.yaw,
-    baseY: GROUND_Y,
-    postSpan: BOARD.postSpan,
-    postHeight: BOARD.postHeight,
-    postSize: BOARD.postSize,
-    boardWidth: BOARD.boardWidth,
-    boardHeight: BOARD.boardHeight,
-    boardThickness: BOARD.boardThickness,
-    postColor: C.stoneDark,
-    boardColor: C.screen,
-    // 螢幕面板一律採亮色底：就算貼圖暫時還沒上傳，也不會變成純黑死屏。
-    paperColor: '#EAF6FB',
-  });
   const face = signFaceOffsets(BOARD.boardThickness);
   const centerY = GROUND_Y + BOARD.postHeight + BOARD.boardHeight / 2;
+  const posts = [-1, 1].map((side) => ({
+    x: BOARD.x + Math.cos(BOARD.yaw) * (side * BOARD.postSpan) / 2,
+    z: BOARD.z - Math.sin(BOARD.yaw) * (side * BOARD.postSpan) / 2,
+  }));
+  const neonVertical: PartVec3[] = [];
+  const neonHorizontal: PartVec3[] = [];
+  for (const side of [1, -1]) {
+    const yaw = side > 0 ? BOARD.yaw : BOARD.yaw + Math.PI;
+    const normalX = Math.sin(yaw) * (face.textFace + 0.01);
+    const normalZ = Math.cos(yaw) * (face.textFace + 0.01);
+    const tangentX = Math.cos(yaw);
+    const tangentZ = -Math.sin(yaw);
+    for (const vertical of [-1, 1]) {
+      neonVertical.push([
+        BOARD.x + normalX + tangentX * vertical * BOARD.boardWidth * 0.44,
+        centerY,
+        BOARD.z + normalZ + tangentZ * vertical * BOARD.boardWidth * 0.44,
+      ] as PartVec3);
+    }
+    for (const horizontal of [-1, 1]) {
+      neonHorizontal.push([
+        BOARD.x + normalX,
+        centerY + horizontal * BOARD.boardHeight * 0.44,
+        BOARD.z + normalZ,
+      ] as PartVec3);
+    }
+  }
   return [
-    ...board.parts,
-    // 螢幕發光邊框：四條壓在螢幕外緣，夜間自發光。
-    many(geo.box(BOARD.boardWidth * 0.94, 0.08, 0.06), C.neon, [
-      [BOARD.x, centerY + BOARD.boardHeight * 0.44, BOARD.z + Math.cos(BOARD.yaw) * (face.textFace - 0.01)],
-      [BOARD.x, centerY - BOARD.boardHeight * 0.44, BOARD.z + Math.cos(BOARD.yaw) * (face.textFace - 0.01)],
-    ] as PartVec3[], { emissive: C.neon, emissiveIntensity: 1.5, toneMapped: false }, { rotation: [0, BOARD.yaw, 0] }),
-    many(geo.box(0.08, BOARD.boardHeight * 0.9, 0.06), C.neon, [-1, 1].map((side) => [
-      BOARD.x + Math.sin(BOARD.yaw) * (face.textFace - 0.01) + Math.cos(BOARD.yaw) * side * BOARD.boardWidth * 0.44,
-      centerY,
-      BOARD.z + Math.cos(BOARD.yaw) * (face.textFace - 0.01) - Math.sin(BOARD.yaw) * side * BOARD.boardWidth * 0.44,
-    ] as PartVec3), { emissive: C.neon, emissiveIntensity: 1.5, toneMapped: false }, { rotation: [0, BOARD.yaw, 0] }),
-    // 柱腳的混凝土基座與背面的檢修梯。
-    many(geo.box(BOARD.postSize * 3, 0.24, BOARD.postSize * 3), C.concrete, [-1, 1].map((side) => [
-      BOARD.x + Math.cos(BOARD.yaw) * (side * BOARD.postSpan) / 2,
-      GROUND_Y + 0.12,
-      BOARD.z - Math.sin(BOARD.yaw) * (side * BOARD.postSpan) / 2,
+    // 雙柱與混凝土基座：柱頂嚴格止於牌框下緣，不會貫穿螢幕。
+    many(geo.box(BOARD.postSize, BOARD.postHeight, BOARD.postSize), C.stoneDark, posts.map((post) => [
+      post.x,
+      GROUND_Y + BOARD.postHeight / 2,
+      post.z,
+    ] as PartVec3), { roughness: 0.88, metalness: 0.15 }, { rotation: [0, BOARD.yaw, 0] }, { castShadow: true }),
+    many(geo.box(BOARD.postSize * 2.6, 0.2, BOARD.postSize * 2.6), C.concrete, posts.map((post) => [
+      post.x,
+      GROUND_Y + 0.1,
+      post.z,
     ] as PartVec3), { roughness: 0.97, flatShading: true }, {}, { castShadow: true }),
+    // 牌框本體（深色）＋上下壓邊。
+    one(geo.box(BOARD.boardWidth, BOARD.boardHeight, BOARD.boardThickness), C.screen, [BOARD.x, centerY, BOARD.z], { roughness: 0.62, metalness: 0.2 }, { rotation: [0, BOARD.yaw, 0] }, { castShadow: true }),
+    many(geo.box(BOARD.boardWidth + 0.16, 0.1, BOARD.boardThickness + 0.1), C.stoneDark, [-1, 1].map((side) => [
+      BOARD.x,
+      centerY + side * (BOARD.boardHeight / 2 + 0.03),
+      BOARD.z,
+    ] as PartVec3), { roughness: 0.8 }, { rotation: [0, BOARD.yaw, 0] }, { castShadow: true }),
+    // 發光邊框：壓在螢幕外緣，夜間自發光。
+    many(geo.box(0.08, BOARD.boardHeight * 0.92, 0.06), C.neon, neonVertical, { emissive: C.neon, emissiveIntensity: 1.5, toneMapped: false }, { rotation: [0, BOARD.yaw, 0] }),
+    many(geo.box(BOARD.boardWidth * 0.92, 0.08, 0.06), C.neon, neonHorizontal, { emissive: C.neon, emissiveIntensity: 1.5, toneMapped: false }, { rotation: [0, BOARD.yaw, 0] }),
   ];
 }
 
@@ -174,7 +189,7 @@ export function odaibaParkDigitalBoardPose(side: 1 | -1 = 1) {
       BOARD.z + Math.cos(yaw) * face.textFace,
     ] as PartVec3,
     rotation: [0, yaw, 0] as PartVec3,
-    width: BOARD.boardWidth * 0.86,
+    width: BOARD.boardWidth * 0.94,
     height: BOARD.boardHeight * 0.72,
   };
 }
