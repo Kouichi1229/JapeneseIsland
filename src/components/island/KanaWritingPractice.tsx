@@ -54,6 +54,9 @@ export default function KanaWritingPractice({ kana, onSelectKana, landscape = fa
   const { t } = useI18nOrDefault();
   const [script, setScript] = useState<Script>('hiragana');
   const [showGuide, setShowGuide] = useState(true);
+  const [leftHanded, setLeftHanded] = useState(false);
+  useEffect(() => { setLeftHanded(window.localStorage.getItem('kana-left-handed') === '1'); }, []);
+  const toggleLeftHanded = () => setLeftHanded((value) => { window.localStorage.setItem('kana-left-handed', value ? '0' : '1'); return !value; });
   const [stamped, setStamped] = useState(false);
   const [doneKeys, setDoneKeys] = useState<string[]>([]);
   const [hint, setHint] = useState<string | null>(null);
@@ -287,7 +290,7 @@ export default function KanaWritingPractice({ kana, onSelectKana, landscape = fa
   };
 
   return (
-    <section className={`kana-writing ${landscape ? 'is-kana-landscape' : ''}`.trim()} aria-label="假名字帖描紅練習">
+    <section className={`kana-writing ${landscape ? 'is-kana-landscape' : ''} ${leftHanded ? 'is-left-handed' : ''}`.trim()} aria-label="假名字帖描紅練習">
       <header className="kana-writing-head">
         <div>
           <p className="eyebrow">KANA CALLIGRAPHY</p>
@@ -318,6 +321,7 @@ export default function KanaWritingPractice({ kana, onSelectKana, landscape = fa
         >
           {showGuide ? <><GameIcon name="pencil" size={13} /> 顯示描紅底字（初學）</> : <><GameIcon name="bulb" size={13} /> 隱藏底字（默寫挑戰）</>}
         </button>
+        <button type="button" className={`kana-writing-toggle ${leftHanded ? 'active' : ''}`} aria-pressed={leftHanded} onClick={toggleLeftHanded}>{t('左撇子模式')}</button>
         <span className="kana-writing-progress">{t('已練完 {done} / {total} 個假名', { done: doneCount, total: PRACTICE_KANA.length })}</span>
       </div>
 

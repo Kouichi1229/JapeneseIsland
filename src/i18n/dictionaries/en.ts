@@ -165,6 +165,7 @@ export const en: TranslationDictionary = {
   '有新的更新': 'New update available',
   '收合島嶼詳情，回到全地圖俯瞰': 'Collapse island details and return to the map',
   '收合': 'Hide',
+  '左撇子模式': 'Left-handed mode',
   '展開': 'Expand',
   '秘境航道尚未開啟（達成任一條件即可）': 'Secret route locked (meet any one condition)',
   '前往快速解鎖': 'Go to quick unlock',
