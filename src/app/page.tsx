@@ -157,6 +157,7 @@ export default function Home() {
   const [focus, setFocus] = useState<[number, number, number] | null>(null);
   const [theme, setTheme] = useState<WorldTheme>('day');
   const [cruise, setCruise] = useState(false);
+  const [walkHudCollapsed, setWalkHudCollapsed] = useState(false);
   const [daily, setDaily] = useState(emptyDaily);
   const [today, setToday] = useState('');
   const [dailyOpen, setDailyOpen] = useState(false);
@@ -1267,9 +1268,9 @@ export default function Home() {
         />
       </Canvas>
       <SceneLoadingOverlay key={walkIsland.id} label="島嶼風景載入中…" hint="正在生成地形、景點與冒險者" ready={walkSceneReady} />
-      <div className="walk-hud">
+      <div className={`walk-hud${walkHudCollapsed ? ' is-collapsed' : ''}`}>
         <p className="eyebrow inline-flex items-center gap-1"><GameIcon name="hiker" size={14} /> {locale === 'en' ? null : `${t('登島觀光漫遊')} · `}<GameIcon name={seasonIcon[walkIsland.season]} size={13} /> {walkIsland.landmarkName}</p>
-        <h2>{walkIsland.prefecture}｜{walkIsland.name}</h2>
+        <div className="walk-hud-title"><h2>{walkIsland.prefecture}｜{walkIsland.name}</h2><button type="button" className="walk-hud-toggle" aria-expanded={!walkHudCollapsed} aria-label={walkHudCollapsed ? t('展開') : t('收合')} onClick={() => setWalkHudCollapsed((v) => !v)}>{walkHudCollapsed ? '▾' : '▴'}</button></div>
         <p className="walk-progress"><GameIcon name="pin" size={14} /> {t('景點打卡')} <b>{walkVisitedCount}</b> / {walkIsland.spots.length} · {t('完成度')} {completionByIsland[walkIsland.id] ?? 0}%</p>
         <div className="walk-progress-bar"><i style={{ width: `${Math.round((walkVisitedCount / walkIsland.spots.length) * 100)}%` }} /></div>
         <div className="walk-spot-chips">{walkIsland.spots.map((spot) => <span key={spot.id} className={`walk-spot-chip ${visitedSpotIds.includes(spot.id) ? 'done' : ''}`}>{visitedSpotIds.includes(spot.id) ? <GameIcon name="check" size={14} /> : <GameIcon name="pin" size={14} />} {spot.name}</span>)}</div>

@@ -98,6 +98,11 @@ html[data-theme="night-sea"] .site-footer-notice-body p{color:#CBD5E1}
 .scene-loading-overlay.is-fading{opacity:0}
 .walk-hud{position:absolute;left:14px;top:14px;z-index:5;display:grid;gap:8px;max-width:min(340px,calc(100vw - 28px));padding:13px 15px;border:1px solid #f2d391;border-radius:17px;background:linear-gradient(135deg,rgba(255,250,230,.95),rgba(226,244,238,.92));color:#263844;box-shadow:0 12px 30px #06121d5c;backdrop-filter:blur(6px)}
 .walk-hud .eyebrow{margin:0;color:#1d7a8c}
+.walk-hud-title{display:flex;align-items:center;gap:8px}
+.walk-hud-title h2{flex:1}
+.walk-hud-toggle{flex:none;width:28px;height:28px;border:1px solid #bcd4cd;border-radius:999px;background:#ffffffcc;color:#31514f;font-size:13px;font-weight:900;line-height:1;cursor:pointer}
+.walk-hud.is-collapsed{gap:0;padding:9px 12px}
+.walk-hud.is-collapsed .eyebrow,.walk-hud.is-collapsed .walk-progress,.walk-hud.is-collapsed .walk-progress-bar,.walk-hud.is-collapsed .walk-spot-chips,.walk-hud.is-collapsed .walk-hud-actions,.walk-hud.is-collapsed .walk-npc-tip{display:none}
 .walk-hud h2{margin:0;font-size:16px;line-height:1.35;color:#1f3b45}
 .walk-progress{margin:0;font-size:12px;font-weight:800;color:#3d5a62}
 .walk-progress b{color:#0f766e;font-size:14px}
