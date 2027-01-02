@@ -1,10 +1,11 @@
 /**
  * 東京都・台場（推測與傳聞島）的場景尺寸表（純資料，禁 React／three）。
  *
- * 這裡放三件事：
+ * 這裡放四件事：
  * 1. `FUJI_TV`：富士電視台本社大樓（左右雙塔網格立面＋三層空中走廊＋球體展望室）。
- * 2. `ODAIBA_SEASIDE_PARK`：御台場海濱公園的 1:1 實境場景入口拱門與觸發光圈。
- * 3. 牌面文字。3D 幾何、碰撞與守門測試全部讀同一份數字。
+ * 2. `ODAIBA_SEASIDE_PARK`：御台場海濱公園的入口拱門與觸發光圈。
+ * 3. `ODAIBA_LIBERTY`／`ODAIBA_BOARDWALK_BENCHES`：自由女神像石座與木長椅的淨距基準。
+ * 4. 牌面文字。3D 幾何、碰撞與守門測試全部讀同一份數字。
  */
 
 /** 富士電視台本社大樓（島內本地座標：原點在島心，＋Z 朝向遊客）。 */
@@ -58,11 +59,46 @@ export const FUJI_TV = {
   signText: { title: 'FUJI TV', subtitle: 'フジテレビ' },
 } as const;
 
+/** 自由女神像基座（花崗岩階梯石座）：1.18 見方的石座依模型 scale 放大。 */
+export const ODAIBA_LIBERTY_PLINTH = { width: 1.18, depth: 1.18 } as const;
+
+/** 自由女神像（站在木棧道甲板上，面向入口廣場）。 */
+export const ODAIBA_LIBERTY = {
+  x: -7.05,
+  z: 0.3,
+  rotation: 0.34,
+  /** 模型整體縮放：石座包圍盒也跟著放大。 */
+  scale: 1.06,
+} as const;
+
+/** 木棧道觀景台的木長椅（世界座標；`surface` 決定站在甲板還是入口廣場）。 */
+export type OdaibaBenchSpec = {
+  id: string;
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+  surface: 'deck' | 'ground';
+  /** 椅面朝向（繞 Y 軸，0 = 面向 ＋Z 入口方向）。 */
+  yaw: number;
+};
+
+/**
+ * 兩張長椅：
+ * 1. `bay` 留在甲板右半邊、正對東京灣，離自由女神像石座仍有 0.6m 淨距。
+ * 2. `plaza` 原本被石座壓住，已平移到階梯下方的入口廣場空白處（地面層）。
+ * 兩者都由 `odaibaBenchClearance` 驗證與石座、欄杆至少 0.4m 淨距。
+ */
+export const ODAIBA_BOARDWALK_BENCHES: readonly OdaibaBenchSpec[] = [
+  { id: 'bay', x: -5.2, z: 0.3, width: 0.9, depth: 0.31, surface: 'deck', yaw: 0 },
+  { id: 'plaza', x: -7.6, z: 4.55, width: 0.9, depth: 0.31, surface: 'ground', yaw: Math.PI },
+] as const;
+
 /**
  * 御台場海濱公園入口：自由女神像旁的海濱步道連接點。
  *
- * 木質雙柱拱門 ＋ 橫向指示牌 ＋ 地面發光互動光圈，作為下一階段
- * 「1:1 御台場海濱公園實境地圖」的標準入口觸發點。
+ * 木質雙柱拱門 ＋ 橫向指示牌 ＋ 地面發光互動光圈，是「御台場海濱公園＆
+ * 台場公園」實境沙盒的標準入口觸發點。
  */
 export const ODAIBA_SEASIDE_PARK = {
   /**
@@ -91,10 +127,13 @@ export const ODAIBA_SEASIDE_PARK = {
     glow: '#7FE3FF',
     glowWarm: '#FFD79A',
   },
-  /** 指示牌牌面文字：日文設計字樣 ＋ 中英對照（英文版只顯示英文）。 */
+  /**
+   * 指示牌牌面文字：純觀光導覽標示「お台場海浜公園｜御台場公園入口」。
+   * 英文版同步為 `Odaiba Marine Park Entrance`，不再出現任何工程字眼。
+   */
   label: {
     ja: 'お台場海浜公園',
-    zh: '御台場海濱公園（1:1 實境場景入口）',
-    en: 'Odaiba Seaside Park (1:1 real-scene entrance)',
+    zh: '御台場公園入口',
+    en: 'Odaiba Marine Park Entrance',
   },
 } as const;

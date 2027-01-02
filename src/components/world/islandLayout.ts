@@ -20,7 +20,7 @@ import {
   furanoTerrainHeight,
 } from '../../features/world/engine/furanoLayout';
 import { engyojiObstacles } from '../../features/world/engine/engyojiTemple';
-import { FUJI_TV } from '../../data/world/odaibaLayout';
+import { FUJI_TV, ODAIBA_LIBERTY } from '../../data/world/odaibaLayout';
 import { isOkinawaIslandId } from '../../utils/okinawaIsland';
 import {
   KNOWLEDGE_NPC_POSITION,
@@ -530,8 +530,8 @@ export const ODAIBA_BOARDWALK = {
   stairEndZ: 2.7,
 } as const;
 
-/** 自由女神像基座中心（站在木棧道甲板上，面向入口廣場）。 */
-export const ODAIBA_LIBERTY = { x: -7.05, z: 0.3, rotation: 0.34 } as const;
+/** 自由女神像基座中心（站在木棧道甲板上，面向入口廣場）；尺寸表與石座包圍盒同源。 */
+export { ODAIBA_LIBERTY };
 
 /**
  * 彩虹大橋：引道斜坡、橋面、兩座 H 型主塔與錨碇端。

@@ -1,0 +1,232 @@
+/**
+ * 分區④：東北側六角星形半島「台場公園（第三台場跡）」（純幾何，禁 three／React）。
+ *
+ * 內容：連接沙灘東端的海堤步道與跨海陸橋、江戶石垣與草坡土壘、走上高台的
+ * 六階石階，以及高台上的四大史跡——砲台跡（青銅古砲＋石砌砲座）、
+ * 火薬庫跡（石砌半地下拱門建築）、陣屋跡（石砌地基輪廓＋木質解說牌）、かまど跡。
+ */
+import {
+  ODAIBA_PARK_BRIDGE,
+  ODAIBA_PARK_COLORS as C,
+  ODAIBA_PARK_FORT,
+  ODAIBA_PARK_RELICS,
+  ODAIBA_PARK_SURFACE,
+} from '../../../data/world/odaibaParkLayout';
+import { geo, type PartGroup, type PartVec3 } from './districtParts';
+import { doublePostSign, many, one } from './odaibaParkKit';
+import { odaibaParkFortStairAxis, odaibaParkHexRadius } from './odaibaParkTerrain';
+
+const FORT = ODAIBA_PARK_FORT;
+const TERRACE_Y = ODAIBA_PARK_SURFACE.terrace;
+const PLATEAU_Y = ODAIBA_PARK_SURFACE.plateau;
+const GROUND_Y = ODAIBA_PARK_SURFACE.ground;
+
+/** 跨海陸橋：10 段水平橋面（每段自己貼齊走面高度）＋ 兩側短護欄。 */
+function bridgeParts(): PartGroup[] {
+  const bridge = ODAIBA_PARK_BRIDGE;
+  const dx = bridge.to[0] - bridge.from[0];
+  const dz = bridge.to[1] - bridge.from[1];
+  const length = Math.hypot(dx, dz);
+  const yaw = Math.atan2(dx, dz);
+  const segments = 10;
+  const deck: PartVec3[] = [];
+  const posts: PartVec3[] = [];
+  const bars: PartVec3[] = [];
+  for (let index = 0; index < segments; index += 1) {
+    const t = (index + 0.5) / segments;
+    const x = bridge.from[0] + dx * t;
+    const z = bridge.from[1] + dz * t;
+    const y = GROUND_Y + (TERRACE_Y - GROUND_Y) * t;
+    deck.push([x, y - 0.06, z] as PartVec3);
+    for (const side of [-1, 1]) {
+      const ox = Math.cos(yaw) * (side * bridge.width) / 2;
+      const oz = -Math.sin(yaw) * (side * bridge.width) / 2;
+      posts.push([x + ox, y + 0.26, z + oz] as PartVec3);
+      bars.push([x + ox, y + 0.5, z + oz] as PartVec3);
+    }
+  }
+  return [
+    many(geo.box(bridge.width, 0.12, length / segments + 0.03), C.plankA, deck, { roughness: 0.93, flatShading: true }, { rotation: [0, yaw, 0] }, { receiveShadow: true }),
+    many(geo.box(0.07, 0.52, 0.07), C.woodDark, posts, { roughness: 0.92 }),
+    many(geo.box(0.09, 0.07, length / segments + 0.05), C.woodLight, bars, { roughness: 0.9 }, { rotation: [0, yaw, 0] }, { castShadow: true }),
+    // 橋墩：橋面下方兩側的木樁，橋不是浮在水上的。
+    many(geo.cylinder(0.13, 0.15, 0.9, 6), C.woodDark, [
+      [bridge.from[0] + dx * 0.3, 0.3, bridge.from[1] + dz * 0.3],
+      [bridge.from[0] + dx * 0.7, 0.55, bridge.from[1] + dz * 0.7],
+    ] as PartVec3[], { roughness: 0.95 }),
+  ];
+}
+
+/** 六角星形半島：江戶石垣 ＋ 草坡土壘 ＋ 六階石階 ＋ 土壘頂面的草地平台。 */
+function fortShellParts(): PartGroup[] {
+  const [axisX, axisZ] = odaibaParkFortStairAxis();
+  const run = (FORT.terraceRadius - FORT.plateauRadius) / FORT.stair.steps;
+  const stairs: PartGroup[] = [];
+  for (let index = 0; index < FORT.stair.steps; index += 1) {
+    const innerRadius = FORT.plateauRadius + (index + 1) * run;
+    const along = FORT.plateauRadius + (index + 0.5) * run;
+    const slope = TERRACE_Y + (PLATEAU_Y - TERRACE_Y)
+      * ((FORT.terraceRadius - innerRadius) / (FORT.terraceRadius - FORT.plateauRadius));
+    const top = slope + 0.02;
+    stairs.push(one(geo.box(FORT.stair.width, 0.17, run + 0.02), index % 2 ? C.stone : C.stoneLight, [
+      FORT.center[0] + axisX * along,
+      top - 0.085,
+      FORT.center[1] + axisZ * along,
+    ], { roughness: 0.97, flatShading: true }, {}, { castShadow: true, receiveShadow: true }));
+  }
+  return [
+    // 石垣：上窄下寬的六角稜柱，往下深嵌水面以下（零懸空）。
+    one(geo.cylinder(FORT.terraceRadius, FORT.wallRadius, TERRACE_Y + 0.4, 6), C.stone, [
+      FORT.center[0],
+      (TERRACE_Y - 0.4) / 2,
+      FORT.center[1],
+    ], { roughness: 0.98, flatShading: true }, { rotation: [0, FORT.rotation, 0] }, { castShadow: true, receiveShadow: true }),
+    // 石垣頂面的壓頂石圈。
+    one(geo.cylinder(FORT.terraceRadius + 0.05, FORT.terraceRadius + 0.05, 0.08, 6), C.stoneLight, [
+      FORT.center[0],
+      TERRACE_Y + 0.04,
+      FORT.center[1],
+    ], { roughness: 0.96, flatShading: true }, { rotation: [0, FORT.rotation, 0] }),
+    // 草坡土壘。
+    one(geo.cylinder(FORT.plateauRadius, FORT.terraceRadius, PLATEAU_Y - TERRACE_Y, 6), C.grass, [
+      FORT.center[0],
+      (TERRACE_Y + PLATEAU_Y) / 2,
+      FORT.center[1],
+    ], { roughness: 0.99, flatShading: true }, { rotation: [0, FORT.rotation, 0] }, { receiveShadow: true }),
+    ...stairs,
+  ];
+}
+
+/** 砲台跡：石砌砲座 ＋ 青銅古砲（砲身、砲架、木輪）與砲彈堆。 */
+function cannonParts(): PartGroup[] {
+  const relic = ODAIBA_PARK_RELICS.cannon;
+  const y = PLATEAU_Y;
+  return [
+    one(geo.box(relic.width, 0.42, relic.depth), C.stone, [relic.x, y + 0.21, relic.z], { roughness: 0.98, flatShading: true }, { rotation: [0, relic.yaw, 0] }, { castShadow: true, receiveShadow: true }),
+    one(geo.box(relic.width * 0.82, 0.16, relic.depth * 0.7), C.stoneLight, [relic.x, y + 0.5, relic.z], { roughness: 0.96 }, { rotation: [0, relic.yaw, 0] }),
+    // 砲架與木輪。
+    one(geo.box(0.7, 0.24, 0.44), C.woodDark, [relic.x, y + 0.68, relic.z], { roughness: 0.93 }, { rotation: [0, relic.yaw, 0] }, { castShadow: true }),
+    many(geo.cylinder(0.2, 0.2, 0.08, 10), C.wood, [
+      [relic.x - 0.3, y + 0.66, relic.z - 0.3],
+      [relic.x - 0.3, y + 0.66, relic.z + 0.3],
+    ] as PartVec3[], { roughness: 0.92 }, { rotation: [Math.PI / 2, 0, 0] }),
+    // 青銅砲身：砲尾粗、砲口細，仰角 12 度指向海面。
+    one(geo.cylinder(0.1, 0.16, 1.5, 10), C.bronze, [relic.x + 0.24, y + 0.86, relic.z], { roughness: 0.42, metalness: 0.55, flatShading: true }, { rotation: [0, relic.yaw, Math.PI / 2 - 0.21] }, { castShadow: true }),
+    one(geo.cylinder(0.13, 0.13, 0.1, 10), C.stoneDark, [relic.x + 0.96, y + 0.92, relic.z], { roughness: 0.5, metalness: 0.5 }, { rotation: [0, relic.yaw, Math.PI / 2 - 0.21] }),
+    // 砲彈堆。
+    many(geo.sphere(0.11, 8, 6), C.stoneDark, [
+      [relic.x - 0.7, y + 0.53, relic.z + 0.45],
+      [relic.x - 0.5, y + 0.53, relic.z + 0.6],
+      [relic.x - 0.62, y + 0.72, relic.z + 0.53],
+    ] as PartVec3[], { roughness: 0.6, metalness: 0.3 }),
+  ];
+}
+
+/** 火薬庫跡：石砌半地下拱門建築（拱頂、門洞與覆土）。 */
+function magazineParts(): PartGroup[] {
+  const relic = ODAIBA_PARK_RELICS.magazine;
+  const y = PLATEAU_Y;
+  const bodyHeight = 1.5;
+  return [
+    one(geo.box(relic.width, bodyHeight, relic.depth), C.stone, [relic.x, y + bodyHeight / 2, relic.z], { roughness: 0.98, flatShading: true }, { rotation: [0, relic.yaw, 0] }, { castShadow: true, receiveShadow: true }),
+    // 半圓拱頂：橫放的圓柱切一半，兩端封實。
+    one(geo.cylinder(relic.depth * 0.42, relic.depth * 0.42, relic.width, 12), C.stoneLight, [relic.x, y + bodyHeight, relic.z], { roughness: 0.96, flatShading: true }, { rotation: [0, relic.yaw, Math.PI / 2] }, { castShadow: true }),
+    // 拱門門洞與門額石。
+    one(geo.box(0.9, 1.05, 0.12), C.stoneDark, [relic.x, y + 0.55, relic.z - relic.depth / 2 - 0.02], { roughness: 0.98 }, { rotation: [0, relic.yaw, 0] }),
+    one(geo.cylinder(0.45, 0.45, 0.12, 12), C.stoneDark, [relic.x, y + 1.08, relic.z - relic.depth / 2 - 0.02], { roughness: 0.98 }, { rotation: [Math.PI / 2, 0, 0] }),
+    one(geo.box(relic.width * 1.1, 0.1, relic.depth * 1.1), C.stoneLight, [relic.x, y + bodyHeight + relic.depth * 0.42, relic.z], { roughness: 0.97 }, { rotation: [0, relic.yaw, 0] }),
+    // 覆土草坡：把半地下建築壓回土壘裡。
+    one(geo.box(relic.width * 1.14, 0.3, relic.depth * 1.14), C.grassDark, [relic.x, y + bodyHeight + relic.depth * 0.42 + 0.1, relic.z], { roughness: 0.99, flatShading: true }, { rotation: [0, relic.yaw, 0] }),
+  ];
+}
+
+/** 陣屋跡：石砌地基輪廓 ＋ 木質史跡解說牌（雙柱，柱頂止於牌框下緣）。 */
+function jinyaParts(): PartGroup[] {
+  const relic = ODAIBA_PARK_RELICS.jinya;
+  const y = PLATEAU_Y;
+  const halfW = relic.width / 2;
+  const halfD = relic.depth / 2;
+  const sign = doublePostSign({
+    x: relic.x,
+    z: relic.z - halfD - 0.5,
+    yaw: 0,
+    baseY: y,
+    postSpan: 1.15,
+    postHeight: 0.95,
+    postSize: 0.08,
+    boardWidth: 1.35,
+    boardHeight: 0.46,
+    boardThickness: 0.05,
+    postColor: C.woodDark,
+    boardColor: C.wood,
+    paperColor: C.paper,
+  });
+  return [
+    // 四邊地基石列：中間留空，看得出是建築輪廓而不是實心方塊。
+    many(geo.box(relic.width, 0.26, 0.3), C.stone, [
+      [relic.x, y + 0.13, relic.z - halfD],
+      [relic.x, y + 0.13, relic.z + halfD],
+    ] as PartVec3[], { roughness: 0.98, flatShading: true }, { rotation: [0, relic.yaw, 0] }, { receiveShadow: true }),
+    many(geo.box(0.3, 0.26, relic.depth), C.stone, [
+      [relic.x - halfW, y + 0.13, relic.z],
+      [relic.x + halfW, y + 0.13, relic.z],
+    ] as PartVec3[], { roughness: 0.98, flatShading: true }, { rotation: [0, relic.yaw, 0] }, { receiveShadow: true }),
+    // 礎石：四角與中央的柱礎。
+    many(geo.box(0.34, 0.12, 0.34), C.stoneLight, [
+      [relic.x - halfW + 0.4, y + 0.32, relic.z - halfD + 0.4],
+      [relic.x + halfW - 0.4, y + 0.32, relic.z - halfD + 0.4],
+      [relic.x - halfW + 0.4, y + 0.32, relic.z + halfD - 0.4],
+      [relic.x + halfW - 0.4, y + 0.32, relic.z + halfD - 0.4],
+    ] as PartVec3[], { roughness: 0.96 }),
+    ...sign.parts,
+  ];
+}
+
+/** かまど跡：石砌古灶（灶口、灶壁與炊煙孔）。 */
+function kamadoParts(): PartGroup[] {
+  const relic = ODAIBA_PARK_RELICS.kamado;
+  const y = PLATEAU_Y;
+  return [
+    one(geo.box(relic.width, 0.55, relic.depth), C.stone, [relic.x, y + 0.27, relic.z], { roughness: 0.98, flatShading: true }, { rotation: [0, relic.yaw, 0] }, { castShadow: true, receiveShadow: true }),
+    one(geo.box(relic.width * 0.55, 0.32, 0.14), C.stoneDark, [relic.x, y + 0.24, relic.z - relic.depth / 2 - 0.02], { roughness: 0.99 }, { rotation: [0, relic.yaw, 0] }),
+    one(geo.box(relic.width * 0.9, 0.1, relic.depth * 0.9), C.stoneLight, [relic.x, y + 0.58, relic.z], { roughness: 0.97 }, { rotation: [0, relic.yaw, 0] }),
+    // 灶上的鐵鍋與煙囪石。
+    one(geo.cylinder(0.22, 0.18, 0.16, 10), C.stoneDark, [relic.x, y + 0.68, relic.z], { roughness: 0.7, metalness: 0.3 }),
+    one(geo.box(0.22, 0.5, 0.22), C.stone, [relic.x + 0.42, y + 0.8, relic.z + 0.3], { roughness: 0.97 }, { rotation: [0, relic.yaw, 0] }, { castShadow: true }),
+  ];
+}
+
+/** 半島上的低矮松樹：數量少、高度低於石垣，不壓迫史跡。 */
+function fortGreeneryParts(): PartGroup[] {
+  const trees: PartVec3[] = [];
+  const relics = Object.values(ODAIBA_PARK_RELICS);
+  for (let index = 0; index < 7; index += 1) {
+    const angle = (index / 7) * Math.PI * 2 + 0.4;
+    const radius = FORT.plateauRadius - 0.95;
+    const x = FORT.center[0] + Math.cos(angle) * radius;
+    const z = FORT.center[1] + Math.sin(angle) * radius;
+    if (odaibaParkHexRadius(x, z) > FORT.plateauRadius - 0.7) continue;
+    // 松樹不得壓到史跡：離任何遺跡包圍盒都留 0.5m 以上。
+    const blocked = relics.some((relic) => Math.abs(x - relic.x) < relic.width / 2 + 0.5
+      && Math.abs(z - relic.z) < relic.depth / 2 + 0.5);
+    if (blocked) continue;
+    trees.push([x, PLATEAU_Y, z] as PartVec3);
+  }
+  return [
+    many(geo.cylinder(0.09, 0.12, 0.9, 6), C.woodDark, trees.map(([x, y, z]) => [x, y + 0.45, z] as PartVec3), { roughness: 0.95 }),
+    many(geo.cone(0.55, 1.35, 6), C.grassDark, trees.map(([x, y, z]) => [x, y + 1.5, z] as PartVec3), { roughness: 0.98, flatShading: true }, {}, { castShadow: true }),
+  ];
+}
+
+/** 分區④的全部靜態造景片段。 */
+export function odaibaParkFortParts(): PartGroup[] {
+  return [
+    ...bridgeParts(),
+    ...fortShellParts(),
+    ...cannonParts(),
+    ...magazineParts(),
+    ...jinyaParts(),
+    ...kamadoParts(),
+    ...fortGreeneryParts(),
+  ];
+}

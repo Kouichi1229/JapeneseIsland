@@ -49,6 +49,9 @@ import { WORLD_FLOAT_LABEL_CLASS } from './WorldFloatLabel';
 import TeaStreetPortal from './scenes/teaStreetPortal';
 import ShirakawaPortal from './scenes/shirakawaPortal';
 import { SHIRAKAWA_ISLAND_PORTAL } from '../../data/shirakawa/portal';
+import { ODAIBA_SEASIDE_PARK } from '../../data/world/odaibaLayout';
+import { ODAIBA_PARK_UI } from '../../data/world/odaibaParkLayout';
+import { odaibaSeasidePortalTrigger } from '../../features/world/engine/odaibaSeasidePortal';
 import { getShirakawaCopy } from '../../data/shirakawa/ui';
 
 /** 單島觀光箱庭：地形放大倍率 */
@@ -315,6 +318,7 @@ export default function IslandWalkScene({
   onEnterKyotoSlope,
   onEnterTeaStreet,
   onEnterShirakawa,
+  onEnterOdaibaPark,
   treasureDate = '',
   collectedTreasureIds = [],
   onCollectTreasure,
@@ -351,6 +355,8 @@ export default function IslandWalkScene({
   onEnterTeaStreet?: () => void;
   /** 假設與條件島：走進「合掌村へ」站牌光圈時進入冬夜合掌村 */
   onEnterShirakawa?: () => void;
+  /** 台場島：走進自由女神像旁的入口光圈時進入御台場海濱公園實境沙盒 */
+  onEnterOdaibaPark?: () => void;
   treasureDate?: string;
   collectedTreasureIds?: string[];
   onCollectTreasure?: (spot: DailyTreasureSpot) => void;
@@ -398,6 +404,8 @@ export default function IslandWalkScene({
   const isKyotoPortalIsland = island.id === 'kana-island';
   const isTeaStreetPortalIsland = island.id === 'keigo-island' && Boolean(onEnterTeaStreet);
   const isShirakawaPortalIsland = island.id === 'condition-island' && Boolean(onEnterShirakawa);
+  const isOdaibaPortalIsland = island.id === 'conjecture-island' && Boolean(onEnterOdaibaPark);
+  const odaibaPortalStatus = useRef(false);
   const isKnowledgeIsland = island.landmarkType === 'knowledge-island';
   const controls = useRef<Controls>(null);
 
@@ -505,6 +513,10 @@ export default function IslandWalkScene({
       const distance = Math.hypot(localX - SHIRAKAWA_ISLAND_PORTAL.x, localZ - SHIRAKAWA_ISLAND_PORTAL.z);
       if (distance < 2.6) candidates.push({ distance, label: locale === 'en' ? 'Enter the snowy Gassho Village' : getShirakawaCopy(locale).entryButton, run: onEnterShirakawa });
     }
+    if (isOdaibaPortalIsland && onEnterOdaibaPark) {
+      const distance = Math.hypot(localX - ODAIBA_SEASIDE_PARK.x, localZ - ODAIBA_SEASIDE_PARK.z);
+      if (distance < 2.6) candidates.push({ distance, label: locale === 'en' ? ODAIBA_PARK_UI.enter.en : ODAIBA_PARK_UI.enter.zh, run: onEnterOdaibaPark });
+    }
     if (shop) {
       const [shopX, shopZ] = islandShopPosition(radius, island);
       const distance = Math.hypot(localX - shopX, localZ - shopZ);
@@ -549,7 +561,7 @@ export default function IslandWalkScene({
     }
     candidates.sort((a, b) => a.distance - b.distance);
     return candidates[0] ?? null;
-  }, [collectTreasure, isKyotoPortalIsland, isTeaStreetPortalIsland, isShirakawaPortalIsland, isKnowledgeIsland, island, locale, onEnterKyotoSlope, onEnterTeaStreet, onEnterShirakawa, onNpcMessage, onOpenKnowledgeShop, onOpenShop, onVisitSpot, radius, shop, spots, visibleTreasureSpots, walkToSpot]);
+  }, [collectTreasure, isKyotoPortalIsland, isTeaStreetPortalIsland, isShirakawaPortalIsland, isOdaibaPortalIsland, isKnowledgeIsland, island, locale, onEnterKyotoSlope, onEnterTeaStreet, onEnterShirakawa, onEnterOdaibaPark, onNpcMessage, onOpenKnowledgeShop, onOpenShop, onVisitSpot, radius, shop, spots, visibleTreasureSpots, walkToSpot]);
 
   const contextLabel = useRef<string | null>(null);
   const reportContextLabel = useCallback((label: string | null) => {
@@ -697,6 +709,13 @@ export default function IslandWalkScene({
       const nearPortal = Math.hypot(localX - KANAZAWA_TEA_STREET_PORTAL[0], localZ - KANAZAWA_TEA_STREET_PORTAL[1]) < 1.0;
       if (nearPortal && !teaStreetPortalStatus.current && !modalOpen) onEnterTeaStreet();
       teaStreetPortalStatus.current = nearPortal;
+    }
+
+    if (isOdaibaPortalIsland && onEnterOdaibaPark) {
+      // 自由女神像旁的入口光圈：站進圈內即切換到御台場海濱公園實境沙盒。
+      const nearPortal = odaibaSeasidePortalTrigger(localX, localZ);
+      if (nearPortal && !odaibaPortalStatus.current && !modalOpen) onEnterOdaibaPark();
+      odaibaPortalStatus.current = nearPortal;
     }
 
     if (isShirakawaPortalIsland && onEnterShirakawa) {

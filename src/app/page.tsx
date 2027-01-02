@@ -48,6 +48,7 @@ import CanalIslandWalk from '../components/world/CanalIslandWalk';
 import KaraokeIslandWalk from '../components/world/KaraokeIslandWalk';
 import KyotoSlopeSandbox from '../components/world/KyotoSlopeSandbox';
 import KanazawaTeaStreetSandbox, { type TeaStreetReturnMode } from '../components/world/tea-street/KanazawaTeaStreetSandbox';
+import OdaibaParkSandbox from '../components/world/OdaibaParkSandbox';
 import { parseTeaStreetCameraView } from '../features/world/engine/teaStreetLayout';
 import { BgmControls, useBgm } from '../components/audio/BgmManager';
 import { GameIcon, type GameIconName } from '../components/ui/GameIcons';
@@ -202,6 +203,7 @@ export default function Home() {
   const [walkIslandId, setWalkIslandId] = useState<string | null>(null);
   const [kyotoSandboxOpen, setKyotoSandboxOpen] = useState(false);
   const [teaStreetOpen, setTeaStreetOpen] = useState(false);
+  const [odaibaParkOpen, setOdaibaParkOpen] = useState(false);
   const [teaStreetReturn, setTeaStreetReturn] = useState<TeaStreetReturnMode>('island');
   const [teaStreetPreview, setTeaStreetPreview] = useState<string | null>(null);
   const [teaStreetPreviewAct, setTeaStreetPreviewAct] = useState<number | null>(null);
@@ -310,12 +312,12 @@ export default function Home() {
     }))
     .filter((group) => group.items.length > 0), [isIslandLocked, islands]);
   const walkIsland = walkIslandId ? islands.find((island) => island.id === walkIslandId) ?? null : null;
-  const isWalking = Boolean(walkIsland || kyotoSandboxOpen || teaStreetOpen);
+  const isWalking = Boolean(walkIsland || kyotoSandboxOpen || teaStreetOpen || odaibaParkOpen);
   const walkVisitedCount = walkIsland ? walkIsland.spots.filter((spot) => visitedSpotIds.includes(spot.id)).length : 0;
   const question = dailyQuestions[dailyIndex(today || localDate())];
   const overlayOpen = dailyOpen || customizerOpen || portalOpen || stampOpen || changelogOpen || onboardingOpen || installHintOpen || devCodeOpen || Boolean(shopIslandId) || Boolean(walkShrineModal) || knowledgeShopOpen || karutaActive;
   const omikujiCanFreeDraw = progress.omikujiLastFreeDate !== localDate();
-  const worldFrameloop = overlayOpen || mobilePassportOpen || pageHidden || teaStreetOpen ? 'never' : 'always';
+  const worldFrameloop = overlayOpen || mobilePassportOpen || pageHidden || teaStreetOpen || odaibaParkOpen ? 'never' : 'always';
   const walkFrameloop = overlayOpen || mobilePassportOpen || pageHidden ? 'never' : 'always';
   const worldReady = mobileBoot === 'ready';
   const [worldFirstFrame, setWorldFirstFrame] = useState(false);
@@ -800,6 +802,24 @@ export default function Home() {
     setTeaStreetOpen(true);
   }, []);
 
+  /** 台場島自由女神像旁的入口光圈：進入御台場海濱公園＆台場公園實境沙盒（純造景）。 */
+  const enterOdaibaPark = useCallback(() => {
+    playPortalWarp();
+    setWalkContextLabel(null);
+    // 卸載主島漫遊場景，避免同時開兩個 WebGL context；返回時再掛回去。
+    setWalkIslandId(null);
+    setSelected('conjecture-island');
+    setOdaibaParkOpen(true);
+  }, []);
+
+  /** 沙盒出口光圈／返回按鈕：回到台場主島繼續漫遊。 */
+  const exitOdaibaPark = useCallback(() => {
+    playPortalWarp();
+    setOdaibaParkOpen(false);
+    setSelected('conjecture-island');
+    setWalkIslandId('conjecture-island');
+  }, []);
+
   /** 假設與條件島的「合掌村へ」站牌：直接進入冬夜合掌村實境體驗。 */
   const enterShirakawa = useCallback(() => {
     playPortalWarp();
@@ -1140,7 +1160,7 @@ export default function Home() {
 
     <div className="world-layout">
       <section className={`panel world-map theme-${theme}`}>
-        {walkIsland || kyotoSandboxOpen || teaStreetOpen ? <div className="world-map-sleep">{walkIsland ? t('正在 {name} 觀光漫遊中…', { name: walkIsland.name }) : teaStreetOpen ? t('正在金澤茶屋街散步中…') : t('正在二年坂・三年坂老街漫步中…')}</div> : !worldReady ? <div className="world-map-boot" aria-hidden="true">
+        {walkIsland || kyotoSandboxOpen || teaStreetOpen || odaibaParkOpen ? <div className="world-map-sleep">{walkIsland ? t('正在 {name} 觀光漫遊中…', { name: walkIsland.name }) : odaibaParkOpen ? t('正在御台場海濱公園散步中…') : teaStreetOpen ? t('正在金澤茶屋街散步中…') : t('正在二年坂・三年坂老街漫步中…')}</div> : !worldReady ? <div className="world-map-boot" aria-hidden="true">
           <span><GameIcon name="island" size={42} /></span>
           <p>{t('太陽島ポカポカ')}</p>
           <small>{mobileBoot === 'welcome' ? '點擊「登島開始旅行」載入 3D 群島' : '正在準備群島…'}</small>
@@ -1148,7 +1168,7 @@ export default function Home() {
           <WorldScene pick={select} focus={focus} selectedIslandId={selected} theme={theme} autoCruise={cruise} onManualControl={() => { setFocus(null); setFollowTraveler(false); }} onCruiseChange={setCruise} completionByIsland={completionByIsland} dailyBottleVisible={bottleAvailable} onOpenBottle={openDaily} onOpenPortal={() => setPortalOpen(true)} onOpenShop={setShopIslandId} visitedSpotIds={visitedSpotIds} onVisitSpot={handleVisitSpot} onNpcMessage={setNpcMessage} appearance={appearance} modalOpen={overlayOpen} followTraveler={followTraveler} mobile={mobile} virtualDirection={virtualDirection} virtualMoveRef={virtualMoveRef} actionSignal={worldActionSignal} onContextActionChange={setWorldContextLabel} onEnterWalk={enterWalk} onEnterKyotoSlope={enterKyotoSandbox} secretUnlocked={secretUnlocked} />
           <FirstFrameSignal onFirstFrame={() => setWorldFirstFrame(true)} />
         </Canvas>}
-        {!walkIsland && !kyotoSandboxOpen && !teaStreetOpen && worldReady && <SceneLoadingOverlay label="群島地圖載入中…" hint="正在喚醒群島與冒險者" ready={worldFirstFrame} minVisibleMs={500} waitForAssets={false} />}
+        {!walkIsland && !kyotoSandboxOpen && !teaStreetOpen && !odaibaParkOpen && worldReady && <SceneLoadingOverlay label="群島地圖載入中…" hint="正在喚醒群島與冒險者" ready={worldFirstFrame} minVisibleMs={500} waitForAssets={false} />}
         {mobile && worldReady && !walkIsland && !kyotoSandboxOpen && <div className={`mobile-hud-capsule ${mobilePassportOpen ? 'is-open' : ''}`}>
           <button type="button" className="mobile-hud-passport" aria-expanded={mobilePassportOpen} onClick={() => setMobilePassportOpen((open) => !open)}>
             <span className="mobile-hud-level-badge"><GameIcon name="medal" size={15} /></span>
@@ -1238,6 +1258,7 @@ export default function Home() {
           onOpenKnowledgeShop={() => setKnowledgeShopOpen(true)}
           onEnterKyotoSlope={enterKyotoSandbox}
           onEnterTeaStreet={enterTeaStreet}
+          onEnterOdaibaPark={enterOdaibaPark}
           onEnterShirakawa={enterShirakawa}
           treasureDate={treasureDate}
           collectedTreasureIds={collectedTreasureIds}
@@ -1340,6 +1361,15 @@ export default function Home() {
       previewAct={teaStreetPreviewAct}
       previewStamped={teaStreetPreviewStamped}
       onBack={exitTeaStreet}
+    />}
+
+    {odaibaParkOpen && <OdaibaParkSandbox
+      theme={theme}
+      appearance={appearance}
+      modalOpen={overlayOpen}
+      mobile={mobile}
+      english={locale === 'en'}
+      onBack={exitOdaibaPark}
     />}
 
     {kyotoSandboxOpen && <KyotoSlopeSandbox
