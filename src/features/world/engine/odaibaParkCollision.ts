@@ -9,7 +9,6 @@ import {
   ODAIBA_PARK_AQUA_CITY,
   ODAIBA_PARK_BEACH_SIGN,
   ODAIBA_PARK_BENCH,
-  ODAIBA_PARK_BOARD_SHED,
   ODAIBA_PARK_BOUNDS,
   ODAIBA_PARK_BRIDGE,
   ODAIBA_PARK_CANOPY,
@@ -43,6 +42,7 @@ import {
 } from './odaibaParkTerrain';
 import { ODAIBA_PARK_SKYWALK, ODAIBA_PARK_WEST_GREEN as GREEN } from '../../../data/world/odaibaParkWestLayout';
 import { odaibaParkForestColliders } from './odaibaParkForest';
+import { odaibaParkBoardShedFrame, odaibaParkBoardShedFurniture } from './odaibaParkBoardShedPlan';
 import { odaibaParkWaterfrontRailRuns } from './odaibaParkLamps';
 import { fortParapetColliders } from './odaibaParkRoads';
 import { odaibaParkOfficeRailRuns } from './odaibaParkOfficeStair';
@@ -99,6 +99,7 @@ export function odaibaParkObstacles(): ParkObstacle[] {
 }
 
 function buildOdaibaParkObstacles(): ParkObstacle[] {
+  const boardShed = odaibaParkBoardShedFrame();
   const pier = ODAIBA_PARK_PIER;
   const bridge = ODAIBA_PARK_BRIDGE;
   const deck = ODAIBA_PARK_DECK;
@@ -117,8 +118,10 @@ function buildOdaibaParkObstacles(): ParkObstacle[] {
     footprint(ODAIBA_PARK_WAITING_ROOM),
     footprint(ODAIBA_PARK_OFFICE),
     footprint({ x: ODAIBA_PARK_SEA_BUS.x, z: ODAIBA_PARK_SEA_BUS.z, width: ODAIBA_PARK_SEA_BUS.width, depth: ODAIBA_PARK_SEA_BUS.length }),
-    // 分區③：艇庫、Marine House 與戶外木甲板
-    footprint(ODAIBA_PARK_BOARD_SHED),
+    // 分區③：艇庫改成敞開式水上用具租借店——只擋三面實心牆、櫃檯、板架與掛架，
+    // 正面留出一整道大門，玩家可以走進店內看衝浪板與 SUP 陳列。
+    ...Object.values(boardShed.walls).map((wall) => ({ kind: 'rect' as const, ...wall })),
+    ...odaibaParkBoardShedFurniture().map((furniture) => ({ kind: 'rect' as const, ...furniture })),
     footprint(ODAIBA_PARK_MARINE_HOUSE),
     // 分區④：兩座大型海濱商場與電子看板的雙柱
     footprint(ODAIBA_PARK_AQUA_CITY),

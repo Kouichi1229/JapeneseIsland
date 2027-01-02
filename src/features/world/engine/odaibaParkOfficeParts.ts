@@ -17,8 +17,9 @@ import {
   odaibaParkOfficeFrame,
   odaibaParkOfficeRailRuns,
   odaibaParkOfficeStairTopY,
+  odaibaParkOfficeWallRailRun,
 } from './odaibaParkOfficeStair';
-import { railBarPose, railPostPositions } from './odaibaParkRailing';
+import { railBarPose, railHorizontalLength, railPostPositions } from './odaibaParkRailing';
 import { eaveFascia, windowFrame } from './odaibaParkTrim';
 
 const BASE_Y = ODAIBA_PARK_SURFACE.ground;
@@ -27,10 +28,6 @@ const TRIM = OFFICE.trim;
 /** 陽台護欄：一道橫扶手 ＋ 中橫桿 ＋ 等距立柱與細密欄杆。 */
 function balconyRail(run: { from: readonly [number, number]; to: readonly [number, number]; fromY: number; toY: number; height: number }): PartGroup[] {
   const length = Math.hypot(run.to[0] - run.from[0], run.to[1] - run.from[1]);
-  const yaw = Math.atan2(-(run.to[1] - run.from[1]), run.to[0] - run.from[0]);
-  const centerX = (run.from[0] + run.to[0]) / 2;
-  const centerZ = (run.from[1] + run.to[1]) / 2;
-  const midY = (run.fromY + run.toY) / 2;
   const balusters: PartVec3[] = [];
   const count = Math.max(2, Math.round(length / 0.24));
   for (let index = 0; index <= count; index += 1) {
@@ -42,15 +39,17 @@ function balconyRail(run: { from: readonly [number, number]; to: readonly [numbe
     ] as PartVec3);
   }
   const handrail = railBarPose({ ...run, height: run.height }, 1, 0.07, 0.07);
+  // 中橫桿同樣沿著線段傾斜，長度＝線段實長：絕不會變成一條水平硬插、兩端懸空的木棍。
+  const midRail = railBarPose({ ...run, height: run.height }, 0.55, 0.05, 0.05);
   return [
     // 上下橫桿都用同一份「長軸沿線段」的姿態，斜面扶手不會變成水平硬插。
     one(geo.box(1, 1, 1), C.woodLight, handrail.position as PartVec3, { roughness: 0.88 }, {
       rotation: handrail.rotation,
       scale: handrail.scale,
     }, { castShadow: true }),
-    one(geo.box(1, 1, 1), C.wood, [centerX, midY + run.height * 0.55, centerZ], { roughness: 0.9 }, {
-      rotation: [0, yaw, 0],
-      scale: [length, 0.05, 0.05],
+    one(geo.box(1, 1, 1), C.wood, midRail.position as PartVec3, { roughness: 0.9 }, {
+      rotation: midRail.rotation,
+      scale: midRail.scale,
     }),
     many(geo.box(0.035, run.height - 0.08, 0.035), C.woodDark, balusters, { roughness: 0.9 }),
     ...railPostPositions({ ...run, height: run.height }, 1.5, 0.09).map((pose) => one(
@@ -64,6 +63,25 @@ function balconyRail(run: { from: readonly [number, number]; to: readonly [numbe
   ];
 }
 
+/**
+ * 靠牆側的壁掛扶手：只有一道斜扶手桿與首尾兩根垂直立柱。
+ * 扶手的起點與終點精準落在立柱頂端，不會多伸出一截變成懸空尖刺。
+ */
+function wallHandrail(run: ReturnType<typeof odaibaParkOfficeWallRailRun>): PartGroup[] {
+  const bar = railBarPose(run, 1, 0.07, 0.07);
+  // 立柱間距設成線段長度 → 只會產生「首、尾」兩根立柱。
+  const posts = railPostPositions(run, railHorizontalLength(run) * 10, 0.08);
+  return [
+    one(geo.box(1, 1, 1), C.woodLight, bar.position as PartVec3, { roughness: 0.88 }, {
+      rotation: bar.rotation,
+      scale: bar.scale,
+    }, { castShadow: true }),
+    ...posts.map((pose) => one(geo.box(1, 1, 1), C.woodDark, pose.position as PartVec3, { roughness: 0.92 }, {
+      scale: pose.scale,
+    }, { castShadow: true })),
+  ];
+}
+
 /** 事務所的完整造景片段。 */
 export function odaibaParkOfficeParts(): PartGroup[] {
   const frame = odaibaParkOfficeFrame();
@@ -72,17 +90,36 @@ export function odaibaParkOfficeParts(): PartGroup[] {
   const balconyWidth = balcony.maxX - balcony.minX;
 
   // 實心石階：每一階都從地面長到自己的頂面，梯下沒有中空、從正面看也不會透光。
+  //
+  // 舊版用深淺兩色交替（看起來像黑白斑馬紋），而且階梯西側面與事務所東牆完全共面，
+  // 兩個面在深度緩衝裡打架、整座梯沿著牆面瘋狂閃爍。現在：
+  // ・整座梯只用同一種石材色，階緣另外壓一條比階面高 2cm 的淺色止滑條；
+  // ・梯身往牆內多咬 2cm（不再有共面的面），從任何角度看都不會閃爍。
+  const stepMinX = stair.minX - 0.02;
+  const stepWidth = stair.maxX - stepMinX;
   const steps: PartGroup[] = Array.from({ length: stair.steps }, (_, index) => {
     const top = odaibaParkOfficeStairTopY(index);
-    return one(
-      geo.box(stair.maxX - stair.minX, top, stair.tread + 0.02),
-      index % 2 ? C.stoneLight : C.stone,
-      [(stair.minX + stair.maxX) / 2, top / 2, stair.maxZ - (index + 0.5) * stair.tread],
-      { roughness: 0.96, flatShading: true },
-      {},
-      { castShadow: true, receiveShadow: true },
-    );
-  });
+    const frontZ = stair.maxZ - (index + 1) * stair.tread;
+    return [
+      one(
+        geo.box(stepWidth, top, stair.tread + 0.02),
+        C.stone,
+        [(stepMinX + stair.maxX) / 2, top / 2, stair.maxZ - (index + 0.5) * stair.tread],
+        { roughness: 0.96, flatShading: true },
+        {},
+        { castShadow: true, receiveShadow: true },
+      ),
+      // 止滑條：比階面高 2cm、往後縮 4cm，不與階面共面。
+      one(
+        geo.box(stepWidth - 0.04, 0.04, 0.1),
+        C.stoneLight,
+        [(stepMinX + stair.maxX) / 2, top + 0.01, frontZ + 0.07],
+        { roughness: 0.94 },
+        {},
+        { receiveShadow: true },
+      ),
+    ];
+  }).flat();
 
   // 外梯東側的封閉式梯側牆：長軸沿梯身、截面 0.5m 高 × 0.12m 厚，
   // 底部深嵌地面、頂端與陽台護欄齊平（玩家不會從側面穿進樓梯）。
@@ -146,12 +183,13 @@ export function odaibaParkOfficeParts(): PartGroup[] {
       (balcony.minZ + balcony.maxZ) / 2,
     ] as PartVec3), { roughness: 0.92 }),
     one(geo.box(balconyWidth, 0.16, 0.1), C.stoneLight, [(balcony.minX + balcony.maxX) / 2, balcony.topY - 0.2, balcony.minZ + 0.03], { roughness: 0.9 }),
-    // 陽台支柱：從地面撐到陽台底（陽台不是浮空的）。
-    many(geo.box(0.12, balcony.topY - 0.14, 0.12), C.woodDark, [
-      [balcony.minX + 0.18, (balcony.topY - 0.14) / 2, balcony.minZ + 0.18],
-      [balcony.maxX - 0.18, (balcony.topY - 0.14) / 2, balcony.minZ + 0.18],
-    ] as PartVec3[], { roughness: 0.92 }, {}, { castShadow: true }),
+    // 陽台支柱：從地面撐到陽台底（陽台不是浮空的）；兩根柱子的座標與門牌避柱共用。
+    many(geo.box(balcony.postSize, balcony.topY - 0.14, balcony.postSize), C.woodDark,
+      balcony.posts.map((post) => [post.x, (balcony.topY - 0.14) / 2, post.z] as PartVec3),
+      { roughness: 0.92 }, {}, { castShadow: true }),
     ...rails.flatMap(balconyRail),
+    // 外梯靠牆側的斜扶手（與梯身同坡度，起終點鎖在首尾立柱頂端）。
+    ...wallHandrail(odaibaParkOfficeWallRailRun()),
     // 外梯：12 階踏步、梯側封閉式牆、斜扶手與立柱；底部與背後都深嵌地面。
     ...steps,
     one(geo.box(1, 1, 1), C.stoneDark, stringer.position as PartVec3, { roughness: 0.96, flatShading: true }, {

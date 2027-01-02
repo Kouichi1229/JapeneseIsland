@@ -16,6 +16,7 @@ import {
   ODAIBA_PARK_SURFACE,
 } from '../../../data/world/odaibaParkLayout';
 import { ODAIBA_PARK_EVERGREENS, ODAIBA_PARK_PINES, ODAIBA_PARK_SHRUBS } from '../../../data/world/odaibaParkForest';
+import { odaibaParkMallTerraceGap } from './odaibaParkMallDoor';
 import {
   odaibaParkSkywalkEastStair,
   odaibaParkSkywalkEastStairHeightAt,
@@ -259,7 +260,10 @@ export function skywalkRailingRuns(): SkywalkRailRun[] {
   for (const x of [terrace.minX, terrace.maxX]) {
     runs.push({ from: [x, terrace.minZ], to: [x, terrace.maxZ], fromY: MALL_TERRACE.deckY, toY: MALL_TERRACE.deckY, height, kind: 'terrace' });
   }
-  runs.push({ from: [terrace.minX, terrace.maxZ], to: [terrace.maxX, terrace.maxZ], fromY: MALL_TERRACE.deckY, toY: MALL_TERRACE.deckY, height, kind: 'terrace' });
+  // 南端（商場正面）在二樓自動門前讓開一道缺口，玩家才走得進二樓連絡口。
+  const mallGap = odaibaParkMallTerraceGap();
+  runs.push({ from: [terrace.minX, terrace.maxZ], to: [mallGap.minX, terrace.maxZ], fromY: MALL_TERRACE.deckY, toY: MALL_TERRACE.deckY, height, kind: 'terrace' });
+  runs.push({ from: [mallGap.maxX, terrace.maxZ], to: [terrace.maxX, terrace.maxZ], fromY: MALL_TERRACE.deckY, toY: MALL_TERRACE.deckY, height, kind: 'terrace' });
   // 石階與緩坡兩側扶手（跟著坡度傾斜）。
   for (const side of [-1, 1]) {
     runs.push({
@@ -332,7 +336,7 @@ export function odaibaParkSkywalkAudit() {
   if (Math.abs(MALL_TERRACE.deckY - SKY.deckY) > 1e-9) problems.push('二樓木甲板露台與 Sky Walk 不同高');
   const runs = skywalkRailingRuns();
   const terraceRuns = runs.filter((run) => run.kind === 'terrace');
-  if (terraceRuns.length < 3) problems.push('二樓木甲板露台的外緣護欄沒有閉合');
+  if (terraceRuns.length < 4) problems.push('二樓木甲板露台的外緣護欄沒有閉合（南側自動門缺口之外仍要圍滿）');
   const mouth = SKY.terraceMouth;
   const southRuns = runs.filter((run) => Math.abs(run.from[1] - (SKY.centerZ + SKYWALK_HALF_WIDTH)) < 1e-9
     && Math.abs(run.to[1] - (SKY.centerZ + SKYWALK_HALF_WIDTH)) < 1e-9);

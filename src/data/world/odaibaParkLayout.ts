@@ -278,7 +278,10 @@ export {
 // 呼叫端仍可從 `odaibaParkLayout` 一次取得全場常數。
 export { ODAIBA_PARK_BRIDGE, ODAIBA_PARK_FORT, ODAIBA_PARK_FORT_SIGN, ODAIBA_PARK_RELICS } from './odaibaParkFortLayout';
 
-/** 分區③：Marine House（マリンハウス）與面海的戶外木甲板。 */
+/**
+ * 分區③：Marine House（マリンハウス）與面海的戶外木甲板。
+ * `facade` 是正面立面由下往上的分層（落地玻璃 → 木百葉帶 → 白色匾額）。
+ */
 export const ODAIBA_PARK_MARINE_HOUSE = {
   x: 37,
   z: -0.5,
@@ -286,6 +289,10 @@ export const ODAIBA_PARK_MARINE_HOUSE = {
   depth: 3.6,
   wallHeight: 2.9,
   roofHeight: 1.35,
+  facade: {
+    glassBottom: 0.14, glassTop: 2.05, louverTop: 2.24,
+    glassInset: 0.03, mullions: 4, doorWidth: 1.24, doorHeight: 1.92,
+  },
   deck: { minX: 33.4, maxX: 39.4, minZ: -4.7, maxZ: -2.3, y: 0.34 },
 } as const;
 
@@ -305,7 +312,11 @@ export const ODAIBA_PARK_AQUA_CITY = {
   deck: { railHeight: 1.05, y: 8.4 },
 } as const;
 
-/** 分區④：DECKS Tokyo Beach（デックス東京ビーチ）：木甲板風格商場立面。 */
+/**
+ * 分區④：DECKS Tokyo Beach（デックス東京ビーチ）：木甲板風格商場立面。
+ * `grille` 是外牆木格柵（直立木料／水平木板帶／轉角立柱）的斷面表；
+ * 商場招牌必須掛在這些木料最外緣之前，否則會被木籠切開。
+ */
 export const ODAIBA_PARK_DECKS = {
   x: 34,
   z: 17,
@@ -314,6 +325,7 @@ export const ODAIBA_PARK_DECKS = {
   height: 6.2,
   floors: 3,
   deckPlank: 0.34,
+  grille: { fin: { offset: 0.05, depth: 0.1 }, plank: { offset: 0.06, depth: 0.14 }, column: { offset: 0.08, depth: 0.16 } },
 } as const;
 
 /** 分區④：公園主入口廣場與大型雙柱「お台場デジタル掲示板」。 */

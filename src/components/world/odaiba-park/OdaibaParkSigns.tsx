@@ -10,23 +10,17 @@
  */
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import {
-  ODAIBA_PARK_AQUA_CITY,
-  ODAIBA_PARK_BOARD_SHED,
-  ODAIBA_PARK_DECKS,
-  ODAIBA_PARK_MARINE_HOUSE,
-  ODAIBA_PARK_OFFICE,
-  ODAIBA_PARK_SIGNS,
-  ODAIBA_PARK_SURFACE,
-  ODAIBA_PARK_WAITING_ROOM,
-} from '@/data/world/odaibaParkLayout';
+import { ODAIBA_PARK_SIGNS } from '@/data/world/odaibaParkLayout';
 import { SIGN_FACE_GAP } from '@/features/world/engine/odaibaParkKit';
+import {
+  FACADE_SIGN_LINE_SIZES,
+  odaibaParkFacadeSignPose,
+  type FacadeSignPose,
+} from '@/features/world/engine/odaibaParkFacadeSigns';
 import { odaibaParkBeachSignPose } from '@/features/world/engine/odaibaParkBeachParts';
 import { odaibaParkPierSignPose } from '@/features/world/engine/odaibaParkHarbourParts';
 import { odaibaParkGantryPlaquePose } from '@/features/world/engine/odaibaParkPierStructures';
 import { odaibaParkFortSignPose } from '@/features/world/engine/odaibaParkFortParts';
-import { odaibaParkFacadePose } from '@/features/world/engine/odaibaParkSouthParts';
-import { odaibaParkMallDoorFrame } from '@/features/world/engine/odaibaParkMallDoor';
 import { odaibaParkFujiTvSignPose } from '@/features/world/engine/odaibaParkFujiTv';
 import { odaibaParkRelicBoardPose } from '@/features/world/engine/odaibaParkFortRelicParts';
 import { odaibaParkRelicSignText, type RelicId } from '@/features/world/engine/odaibaParkFortSigns';
@@ -148,35 +142,41 @@ export function OdaibaParkBeachSign() {
   />;
 }
 
-/** 建築正面的門牌：底板（真的貼在牆面上）＋文字平面（底板外再 0.02）。 */
+/**
+ * 建築正面的匾額：底板（真的貼在安裝面上）＋文字平面（底板外再 ≥0.02）。
+ *
+ * 位置、牌面尺寸與厚度一律來自 `odaibaParkFacadeSigns`——候船室與艇庫掛在山牆、
+ * 事務所掛在 2F 陽台木柱正中央、AQUA CITY 掛在門楣雨庇正上方、DECKS 外推到木格柵之前，
+ * 每一面牌的正前方都保證沒有木柱、雨庇或木格柵穿過文字。
+ */
 function FacadeBoard({
-  position,
-  yaw,
-  width,
-  height,
+  pose,
   background,
   border,
   lines,
+  glow = false,
 }: {
-  position: readonly [number, number, number];
-  yaw: number;
-  width: number;
-  height: number;
+  pose: FacadeSignPose;
   background: string;
   border: string;
   lines: BoardLine[];
+  glow?: boolean;
 }) {
-  const depth = 0.03;
-  return <group position={position as [number, number, number]} rotation={[0, yaw, 0]}>
-    <mesh position={[0, 0, depth / 2 - 0.004]}>
-      <boxGeometry args={[width, height, depth]} />
-      <meshStandardMaterial color={background} roughness={0.9} />
+  return <group position={pose.position as [number, number, number]} rotation={[0, pose.yaw, 0]}>
+    <mesh position={[0, 0, pose.thickness / 2 - 0.004]}>
+      <boxGeometry args={[pose.width, pose.height, pose.thickness]} />
+      <meshStandardMaterial
+        color={background}
+        roughness={0.9}
+        emissive={glow ? background : '#000000'}
+        emissiveIntensity={glow ? 0.45 : 0}
+      />
     </mesh>
     <ParkBoard
-      position={[0, 0, depth - 0.004 + SIGN_FACE_GAP]}
+      position={[0, 0, pose.thickness - 0.004 + SIGN_FACE_GAP]}
       rotation={[0, 0, 0]}
-      width={width * 0.94}
-      height={height * 0.9}
+      width={pose.width * 0.9}
+      height={pose.height * 0.84}
       background={background}
       border={border}
       lines={lines}
@@ -187,88 +187,58 @@ function FacadeBoard({
 /** 建築正面的門牌文字（候船室、事務所、艇庫、Marine House、商場共用）。 */
 function facadeLabel(label: BoardSize): BoardLine[] {
   return [
-    { text: label.ja, size: 0.36, color: '#3B2820', y: 0.36 },
-    { text: label.en, size: 0.17, color: '#5A3D28', font: SANS_STACK, weight: 600, y: 0.7 },
+    { text: label.ja, size: FACADE_SIGN_LINE_SIZES.ja, color: '#3B2820', y: 0.36 },
+    { text: label.en, size: FACADE_SIGN_LINE_SIZES.en, color: '#5A3D28', font: SANS_STACK, weight: 600, y: 0.7 },
   ];
 }
 
-/** 候船室門牌：貼在正面玻璃上方。 */
+/** 候船室門牌：掛在藍色雨庇正上方的山牆（雨庇與斜撐都在它下面）。 */
 export function OdaibaParkWaitingRoomSign() {
-  const room = ODAIBA_PARK_WAITING_ROOM;
+  const pose = useMemo(() => odaibaParkFacadeSignPose('waitingRoom'), []);
   const lines = useMemo(() => facadeLabel(ODAIBA_PARK_SIGNS.waitingRoom), []);
-  return <FacadeBoard
-    position={[room.x, ODAIBA_PARK_SURFACE.ground + room.wallHeight - 0.45, room.z - room.depth / 2]}
-    yaw={Math.PI}
-    width={1.6}
-    height={0.54}
-    background="#FAF5EB"
-    border="#3C6E8F"
-    lines={lines}
-  />;
+  return <FacadeBoard pose={pose} background="#FAF5EB" border="#3C6E8F" lines={lines} />;
 }
 
-/** 事務所門牌：掛在 1F 入口旁。 */
+/** 事務所門牌：掛在 2F 陽台正中央外緣，剛好落在兩根落地木柱的正中間。 */
 export function OdaibaParkOfficeSign() {
-  const office = ODAIBA_PARK_OFFICE;
+  const pose = useMemo(() => odaibaParkFacadeSignPose('office'), []);
   const lines = useMemo(() => facadeLabel(ODAIBA_PARK_SIGNS.office), []);
-  return <FacadeBoard
-    position={[office.x + 0.85, ODAIBA_PARK_SURFACE.ground + 1.75, office.z - office.depth / 2]}
-    yaw={Math.PI}
-    width={1.6}
-    height={0.5}
-    background="#FAF5EB"
-    border="#7A7D80"
-    lines={lines}
-  />;
+  return <FacadeBoard pose={pose} background="#FAF5EB" border="#7A7D80" lines={lines} />;
 }
 
-/** 艇庫門牌。 */
+/** 艇庫門牌：掛在敞開式店門上方的山牆（不擋住店內陳列）。 */
 export function OdaibaParkBoardShedSign() {
-  const shed = ODAIBA_PARK_BOARD_SHED;
+  const pose = useMemo(() => odaibaParkFacadeSignPose('boardShed'), []);
   const lines = useMemo(() => facadeLabel(ODAIBA_PARK_SIGNS.boardShed), []);
-  return <FacadeBoard
-    position={[shed.x, ODAIBA_PARK_SURFACE.ground + shed.wallHeight - 0.32, shed.z - shed.depth / 2]}
-    yaw={Math.PI}
-    width={1.5}
-    height={0.48}
-    background="#F0E6D2"
-    border="#6F5232"
-    lines={lines}
-  />;
+  return <FacadeBoard pose={pose} background="#F0E6D2" border="#6F5232" lines={lines} />;
 }
 
-/** Marine House 門牌。 */
+/** Marine House 門牌：掛在木百葉裝飾帶上方的白牆。 */
 export function OdaibaParkMarineHouseSign() {
-  const house = ODAIBA_PARK_MARINE_HOUSE;
+  const pose = useMemo(() => odaibaParkFacadeSignPose('marineHouse'), []);
   const lines = useMemo(() => facadeLabel(ODAIBA_PARK_SIGNS.marineHouse), []);
-  return <FacadeBoard
-    position={[house.x, ODAIBA_PARK_SURFACE.ground + house.wallHeight - 0.4, house.z - house.depth / 2]}
-    yaw={Math.PI}
-    width={1.8}
-    height={0.52}
-    background="#FAF5EB"
-    border="#3C6E8F"
-    lines={lines}
-  />;
+  return <FacadeBoard pose={pose} background="#FAF5EB" border="#3C6E8F" lines={lines} />;
 }
 
-/** 分區④：AQUA CITY ODAIBA 與 DECKS Tokyo Beach 的立面門牌（英文商場名固定顯示）。 */
+/**
+ * 分區④：兩座商場的主招牌（發光匾額）。
+ *
+ * AQUA CITY 只有「一塊」：掛在二樓自動門門楣雨庇正上方；
+ * DECKS 整塊外推到外牆木格柵最前方，木格柵在招牌區間上下分段讓開。
+ */
 export function OdaibaParkMallSign({ id }: { id: 'aquaCity' | 'decks' }) {
-  const pose = useMemo(() => odaibaParkFacadePose(id), [id]);
+  const pose = useMemo(() => odaibaParkFacadeSignPose(id), [id]);
   const label = id === 'aquaCity' ? ODAIBA_PARK_SIGNS.aquaCity : ODAIBA_PARK_SIGNS.decks;
   const lines = useMemo<BoardLine[]>(() => [
-    { text: label.ja, size: 0.3, color: '#F4FBFF', y: 0.36 },
-    { text: label.en, size: 0.2, color: '#9FE4FF', font: SANS_STACK, weight: 700, y: 0.7 },
+    { text: label.ja, size: FACADE_SIGN_LINE_SIZES.ja, color: '#F4FBFF', y: 0.36 },
+    { text: label.en, size: FACADE_SIGN_LINE_SIZES.en, color: '#9FE4FF', font: SANS_STACK, weight: 700, y: 0.7 },
   ], [label]);
-  const spec = id === 'aquaCity' ? ODAIBA_PARK_AQUA_CITY : ODAIBA_PARK_DECKS;
   return <FacadeBoard
-    position={pose.position}
-    yaw={Math.PI}
-    width={pose.width}
-    height={pose.height}
+    pose={pose}
     background={id === 'aquaCity' ? '#1F3F55' : '#3A2A1C'}
     border="#7FE3FF"
     lines={lines}
+    glow
   />;
 }
 
@@ -281,27 +251,6 @@ export function OdaibaParkMallSign({ id }: { id: 'aquaCity' | 'decks' }) {
  */
 export function OdaibaParkDigitalBoard() {
   return <OdaibaParkLedMarquee />;
-}
-
-/**
- * 分區④：AQUA CITY 二樓連通口的玻璃自動門燈箱（門楣上方，日英雙語）。
- */
-export function OdaibaParkMallDoorSign() {
-  const pose = useMemo(() => odaibaParkMallDoorFrame().sign, []);
-  const label = ODAIBA_PARK_SIGNS.mallDoor;
-  const lines = useMemo<BoardLine[]>(() => [
-    { text: label.ja, size: 0.42, color: '#EAF8FF', y: 0.35 },
-    { text: label.en, size: 0.24, color: '#8FD8FF', font: SANS_STACK, weight: 700, y: 0.72 },
-  ], [label]);
-  return <ParkBoard
-    position={pose.position as [number, number, number]}
-    rotation={[0, pose.yaw, 0]}
-    width={pose.width}
-    height={pose.height}
-    background="#12303F"
-    border="#7FE3FF"
-    lines={lines}
-  />;
 }
 
 /** 南側天際線：富士電視台本社大樓的門牌（台階廣場正面）。 */

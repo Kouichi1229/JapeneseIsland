@@ -52,6 +52,15 @@ export function odaibaParkOfficeFrame() {
       minZ: frontZ - OFFICE.balconyDepth,
       maxZ: frontZ,
       topY: BASE_Y + OFFICE.floorHeight,
+      /**
+       * 陽台兩根落地支撐木柱（正面外緣左右各一根）：3D 幾何、招牌避柱與
+       * 守門測試都讀這一份，匾額掛在兩根柱子正中央就不會被木柱貫穿切斷。
+       */
+      postSize: 0.12,
+      posts: [
+        { x: OFFICE.x - OFFICE.width / 2 + 0.18, z: frontZ - OFFICE.balconyDepth + 0.18 },
+        { x: balconyMaxX - 0.18, z: frontZ - OFFICE.balconyDepth + 0.18 },
+      ],
     },
   } as const;
 }
@@ -122,6 +131,48 @@ export function odaibaParkOfficeRailRuns(): RailRun[] {
       height,
     },
   ];
+}
+
+/**
+ * 管理事務所「2F 陽台 ＋ 側面外梯」的外框矩形（樹木淨距與守門測試共用）。
+ *
+ * 陽台往正面（−Z）挑出 1m、外梯再往東伸出一個梯寬，針葉樹只要長在這個框
+ * `1.5m` 內就會插進陽台木板與欄杆，因此植栽解算一律以此框為禁區。
+ */
+export function odaibaParkOfficeEnvelope(): { x: number; z: number; width: number; depth: number; minX: number; maxX: number; minZ: number; maxZ: number } {
+  const frame = odaibaParkOfficeFrame();
+  const minX = OFFICE.x - OFFICE.width / 2;
+  const maxX = frame.stair.maxX;
+  const minZ = frame.balcony.minZ;
+  const maxZ = OFFICE.z + OFFICE.depth / 2;
+  return {
+    x: (minX + maxX) / 2,
+    z: (minZ + maxZ) / 2,
+    width: maxX - minX,
+    depth: maxZ - minZ,
+    minX,
+    maxX,
+    minZ,
+    maxZ,
+  };
+}
+
+/**
+ * 外梯靠牆側的壁掛扶手線段（貼著事務所東牆，玩家本來就碰不到，因此不配碰撞圓）。
+ *
+ * 兩側扶手都與梯身同一條坡度，起點與終點分別鎖在首尾兩根垂直立柱的頂端，
+ * 不會再往前後多伸出一截變成懸空尖刺。
+ */
+export function odaibaParkOfficeWallRailRun(): RailRun {
+  const frame = odaibaParkOfficeFrame();
+  const { stair } = frame;
+  return {
+    from: [stair.minX + 0.1, stair.maxZ],
+    to: [stair.minX + 0.1, stair.minZ],
+    fromY: frame.baseY + stair.rise,
+    toY: stair.topY,
+    height: OFFICE.balconyRail,
+  };
 }
 
 /** 事務所外梯與陽台稽核（守門測試要求空陣列）。 */

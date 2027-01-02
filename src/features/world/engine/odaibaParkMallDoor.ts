@@ -13,7 +13,7 @@ import {
   ODAIBA_PARK_MALL_DOOR as DOOR,
   ODAIBA_PARK_MALL_TERRACE as TERRACE,
 } from '../../../data/world/odaibaParkLayout';
-import { skywalkMallTerrace } from './odaibaParkSkywalkPlan';
+
 
 /** 商場正面的 Z 座標（面向海灣 −Z）。 */
 export const ODAIBA_PARK_MALL_FRONT_Z = AQUA.z - AQUA.depth / 2;
@@ -31,26 +31,61 @@ export function odaibaParkMallDoorFrame() {
     maxZ: frontZ + 0.06,
     topY: DOOR.y + DOOR.threshold.lift,
   };
+  const doorTopY = DOOR.y + DOOR.height;
+  const canopy = {
+    minX: DOOR.x - DOOR.canopy.width / 2,
+    maxX: DOOR.x + DOOR.canopy.width / 2,
+    minZ: frontZ - DOOR.canopy.depth,
+    maxZ: frontZ + 0.02,
+    topY: doorTopY + DOOR.canopy.lift + DOOR.canopy.thickness,
+    bottomY: doorTopY + DOOR.canopy.lift,
+  };
   return {
     frontZ,
     minX,
     maxX,
     centerX: DOOR.x,
     bottomY: DOOR.y,
-    topY: DOOR.y + DOOR.height,
+    topY: doorTopY,
     clearWidth,
     threshold,
     /** 兩片玻璃門扇滑開後的中心（左右各一片）。 */
     leaves: [minX + DOOR.frame + DOOR.leafOpen / 2, maxX - DOOR.frame - DOOR.leafOpen / 2] as [number, number],
-    /** 燈箱門牌的姿態（貼在門楣上方，往外推 ≥0.03）。 */
+    /** 門楣雨庇（招牌就掛在它的正上方）。 */
+    canopy,
+    /**
+     * 二樓連通口唯一的整合主招牌「AQUA CITY ODAIBA / アクアシティお台場」：
+     * 貼在門楣雨庇正上方、門心正中央，前後不再疊第二塊牌。
+     */
     sign: {
-      position: [DOOR.x, DOOR.y + DOOR.height + DOOR.sign.height / 2 + 0.08, frontZ - DOOR.sign.lift] as [number, number, number],
+      id: 'aquaCity' as const,
+      position: [DOOR.x, canopy.topY + DOOR.sign.gap + DOOR.sign.height / 2, frontZ - DOOR.sign.thickness / 2] as [number, number, number],
       yaw: Math.PI,
       width: DOOR.sign.width,
       height: DOOR.sign.height,
+      thickness: DOOR.sign.thickness,
     },
-    terrace: { ...skywalkMallTerrace(), deckY: TERRACE.deckY },
+    terrace: {
+      minX: TERRACE.minX,
+      maxX: TERRACE.maxX,
+      minZ: TERRACE.minZ,
+      maxZ: TERRACE.maxZ,
+      deckY: TERRACE.deckY,
+    },
   } as const;
+}
+
+/**
+ * 二樓木甲板露台南側護欄必須讓開的區間（自動門正前方）。
+ *
+ * 舊版南側護欄橫著跨過整片露台，扶手正好橫切在自動門前面、碰撞圓也把門擋住，
+ * 玩家根本走不進二樓連絡口。這裡把門口左右各再讓 0.2m，護欄只留在兩側。
+ */
+export function odaibaParkMallTerraceGap(): { minX: number; maxX: number } {
+  return {
+    minX: DOOR.x - DOOR.width / 2 - 0.2,
+    maxX: DOOR.x + DOOR.width / 2 + 0.2,
+  };
 }
 
 /** 踏板走面高度：站在連通踏板上時比木甲板高 7mm（平滑、不會陷進門檻）。 */
@@ -116,5 +151,13 @@ export function odaibaParkMallDoorAudit(): string[] {
   // 門框不能穿出商場正面（含外凸的門套）。
   if (frame.frontZ < terrace.maxZ - 0.02) problems.push('門框縮進商場內部，玩家看不到出入口');
   if (frame.topY > AQUA.height) problems.push('二樓門框高過商場量體');
+  // 門楣雨庇：比門框寬、比門框厚，招牌才有地方掛。
+  if (frame.canopy.maxX - frame.canopy.minX <= frame.maxX - frame.minX) problems.push('門楣雨庇沒有比門框寬');
+  if (frame.canopy.bottomY - frame.topY < 0.1) problems.push('門楣雨庇壓在門框上（沒有淨空）');
+  // 主招牌：只有一塊、比門心寬、貼在雨庇正上方，而且不壓到門口。
+  if (frame.sign.width <= frame.clearWidth) problems.push('主招牌比門心還窄');
+  if (frame.sign.width > AQUA.width * 0.5) problems.push('主招牌寬度超出商場立面');
+  if (frame.sign.position[1] - frame.sign.height / 2 < frame.canopy.topY) problems.push('主招牌壓在門楣雨庇上');
+  if (frame.sign.position[1] + frame.sign.height / 2 > AQUA.height - 1) problems.push('主招牌高過商場天際線');
   return problems;
 }

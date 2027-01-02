@@ -49,7 +49,6 @@ import {
   OdaibaParkFortSign,
   OdaibaParkFujiTvSign,
   OdaibaParkGantrySign,
-  OdaibaParkMallDoorSign,
   OdaibaParkMallSign,
   OdaibaParkMarineHouseSign,
   OdaibaParkOfficeSign,
@@ -362,7 +361,6 @@ export default function OdaibaParkScene({
     <OdaibaParkRelicSign id="magazine" />
     <OdaibaParkRelicSign id="jinya" />
     <OdaibaParkRelicSign id="kamado" />
-    <OdaibaParkMallDoorSign />
     <OdaibaParkFujiTvSign />
     <OdaibaParkMallSign id="aquaCity" />
     <OdaibaParkMallSign id="decks" />

@@ -41,6 +41,7 @@ import { ODAIBA_PARK_SKYWALK as SKY } from '../../../data/world/odaibaParkWestLa
 import { ODAIBA_PARK_EVERGREENS, ODAIBA_PARK_PINES, ODAIBA_PARK_SHRUBS } from '../../../data/world/odaibaParkForest';
 import { getOdaibaSkywalkHeight, skywalkAccessRamp, skywalkAccessStairs, skywalkTerrace } from './odaibaParkSkywalkPlan';
 import { odaibaParkSkywalkEastStair } from './odaibaParkSkywalkEastStair';
+import { odaibaParkOfficeEnvelope } from './odaibaParkOfficeStair';
 import { getOdaibaParkTerrainHeight, odaibaParkOnLand, odaibaParkShoreZ } from './odaibaParkTerrain';
 
 /** 綠林互斥淨距（施工單：樹木與灌木、步道邊緣一律 ≥1.2m）。 */
@@ -49,6 +50,8 @@ export const TREE_CLEARANCE = {
   shrub: 1.2,
   tree: 1.2,
   building: 0.7,
+  /** 2F 陽台、外梯等「高處走面」的樹木淨距（施工單要求 ≥1.5m，樹冠不會插進欄杆）。 */
+  balcony: 1.5,
   prop: 1,
   /** 樹幹底部深嵌地面的深度（`trunkMinY = getTerrainHeight - sink`）。 */
   sink: 0.08,
@@ -85,6 +88,7 @@ export function odaibaParkTreeBlockedRects(): ForestRect[] {
   const ramp = skywalkAccessRamp();
   const terrace = skywalkTerrace();
   const east = odaibaParkSkywalkEastStair();
+  const officeFootprint = odaibaParkOfficeEnvelope();
   blocked.push(
     rect('promenade', 6, ODAIBA_PARK_PROMENADE.boulevardZ, 116, ODAIBA_PARK_PROMENADE.depth, TREE_CLEARANCE.walkway),
     rect('plaza', ODAIBA_PARK_PLAZA.x, ODAIBA_PARK_PLAZA.z, ODAIBA_PARK_PLAZA.width, ODAIBA_PARK_PLAZA.depth, TREE_CLEARANCE.walkway),
@@ -111,6 +115,9 @@ export function odaibaParkTreeBlockedRects(): ForestRect[] {
     rect('libertyPlinth', ODAIBA_PARK_LIBERTY.x, ODAIBA_PARK_LIBERTY.z, ODAIBA_PARK_LIBERTY.plinth.lowerSize, ODAIBA_PARK_LIBERTY.plinth.lowerSize, TREE_CLEARANCE.building),
     rect('waitingRoom', ODAIBA_PARK_WAITING_ROOM.x, ODAIBA_PARK_WAITING_ROOM.z, ODAIBA_PARK_WAITING_ROOM.width, ODAIBA_PARK_WAITING_ROOM.depth, TREE_CLEARANCE.building),
     rect('office', ODAIBA_PARK_OFFICE.x, ODAIBA_PARK_OFFICE.z, ODAIBA_PARK_OFFICE.width, ODAIBA_PARK_OFFICE.depth, TREE_CLEARANCE.building),
+    // 管理事務所的 2F 陽台與側面外梯：樹幹一律退到 ≥1.5m 之外，
+    // 針葉樹不會再直接插進陽台木板、欄杆與梯身（`TREE_CLEARANCE.balcony`）。
+    rect('officeBalcony', officeFootprint.x, officeFootprint.z, officeFootprint.width, officeFootprint.depth, TREE_CLEARANCE.balcony),
     rect('boardShed', ODAIBA_PARK_BOARD_SHED.x, ODAIBA_PARK_BOARD_SHED.z, ODAIBA_PARK_BOARD_SHED.width, ODAIBA_PARK_BOARD_SHED.depth, TREE_CLEARANCE.building),
     rect('marineHouse', ODAIBA_PARK_MARINE_HOUSE.x, ODAIBA_PARK_MARINE_HOUSE.z, ODAIBA_PARK_MARINE_HOUSE.width, ODAIBA_PARK_MARINE_HOUSE.depth, TREE_CLEARANCE.building),
     rect('aquaCity', ODAIBA_PARK_AQUA_CITY.x, ODAIBA_PARK_AQUA_CITY.z, ODAIBA_PARK_AQUA_CITY.width, ODAIBA_PARK_AQUA_CITY.depth, TREE_CLEARANCE.building),
