@@ -5,7 +5,6 @@ import { describe, it } from 'node:test';
 import * as THREE from 'three';
 import {
   ODAIBA_PARK_AQUA_CITY,
-  ODAIBA_PARK_BENCH,
   ODAIBA_PARK_BOARD_SHED,
   ODAIBA_PARK_COLORS as C,
   ODAIBA_PARK_DECKS,
@@ -48,6 +47,7 @@ import {
   skywalkTerracePiers,
 } from '@/features/world/engine/odaibaParkSkywalkPlan';
 import { getOdaibaParkTerrainHeight } from '@/features/world/engine/odaibaParkTerrain';
+import { odaibaParkBenchAudit, odaibaParkBenchFacing } from '@/features/world/engine/odaibaParkCorridor';
 import { ODAIBA_PARK_STEP_LIMIT, resolveOdaibaParkPosition } from '@/features/world/engine/odaibaParkCollision';
 
 const ROOT = join(__dirname, '../../..');
@@ -275,7 +275,11 @@ describe('御台場海濱公園西段：真實雙層 Sky Walk 與觀景大露台
       }
     }
     assert.ok(GREEN.benchRow.xs.length >= 4 && GREEN.graniteWall.toX - GREEN.graniteWall.fromX >= 8, '下層綠帶設施不足');
-    assert.ok(Math.hypot(ODAIBA_PARK_BENCH.x - GREEN.benchRow.xs[GREEN.benchRow.xs.length - 1], ODAIBA_PARK_BENCH.z - GREEN.benchRow.z) > 1.5, '雙人長椅與長椅排重疊');
+    // 西側綠帶只剩面海的那一排長椅（舊版石階旁的反向長椅已整組拆除）。
+    assert.deepEqual(odaibaParkBenchAudit(), [], '西側長椅朝向稽核未通過');
+    const benches = odaibaParkBenchFacing();
+    assert.equal(benches.length, GREEN.benchRow.xs.length, '長椅數量與尺寸表不一致');
+    assert.ok(benches.every((bench) => bench.backInland), '有長椅椅背朝海、座面朝步道');
   });
 
   it('新增／修改的檔案都在 400 行以內，engine／data 維持純 TS', () => {

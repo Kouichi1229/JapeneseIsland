@@ -127,6 +127,69 @@ export function signFaceOffsets(boardThickness: number) {
   return { paperCenter, paperFace, textFace: paperFace + SIGN_FACE_GAP };
 }
 
+/** 一片牌面文字貼圖的姿態（正／反面共用同一個形狀）。 */
+export type SignFacePose = {
+  position: PartVec3;
+  rotation: PartVec3;
+  width: number;
+  height: number;
+};
+
+/** 正反兩面都有文字的牌面姿態（`back` 是背面，法線轉 180°）。 */
+export type DoubleSidedFacePose = SignFacePose & { back: SignFacePose };
+
+/** 雙柱木牌的尺寸（資料檔的 `*_SIGN` 全部符合這個形狀）。 */
+export type DoublePostSignGeom = {
+  x: number;
+  z: number;
+  yaw: number;
+  postHeight: number;
+  postSize: number;
+  boardWidth: number;
+  boardHeight: number;
+  boardThickness: number;
+}
+
+/**
+ * 雙柱木牌正反兩面的文字貼圖姿態。
+ *
+ * 正反兩面各相對於木板底板往外推 `signFaceOffsets().textFace`（≥0.02），
+ * 背面以牌框中心鏡射、法線轉 180°，因此玩家從步道哪一側看過去都讀得到字，
+ * 絕對不會看到一片空白的咖啡色背板。
+ */
+export function doublePostSignFaces(
+  sign: DoublePostSignGeom,
+  baseY: number,
+  ratios: { width?: number; height?: number } = {},
+): DoubleSidedFacePose {
+  const face = signFaceOffsets(sign.boardThickness);
+  const centerY = baseY + sign.postHeight + sign.boardHeight / 2;
+  const normalX = Math.sin(sign.yaw);
+  const normalZ = Math.cos(sign.yaw);
+  const shared = {
+    width: sign.boardWidth * (ratios.width ?? 0.84),
+    height: sign.boardHeight * (ratios.height ?? 0.76),
+  };
+  return {
+    ...shared,
+    position: [
+      sign.x + normalX * face.textFace,
+      centerY,
+      sign.z + normalZ * face.textFace,
+    ] as PartVec3,
+    rotation: [0, sign.yaw, 0] as PartVec3,
+    back: {
+      ...shared,
+      position: [
+        sign.x - normalX * face.textFace,
+        centerY,
+        sign.z - normalZ * face.textFace,
+      ] as PartVec3,
+      rotation: [0, sign.yaw + Math.PI, 0] as PartVec3,
+    },
+  };
+}
+
 /**
  * 雙柱木牌：木柱頂端嚴格止於牌框下緣（`postTop <= boardBottom + 0.02`），
  * 牌面文字由 `OdaibaParkBoard` 的 CanvasTexture 疊在正面，不會被柱子擋住。
@@ -145,7 +208,7 @@ export function doublePostSign({
   postColor,
   boardColor,
   paperColor,
-  doubleSided = false,
+  doubleSided = true,
 }: {
   x: number;
   z: number;
@@ -160,7 +223,10 @@ export function doublePostSign({
   postColor: string;
   boardColor: string;
   paperColor: string;
-  /** 正反兩面都貼和紙牌面（史跡解說牌要求正反面都讀得到文字）。 */
+  /**
+   * 正反兩面都貼和紙牌面。預設就是 `true`：全場每一座雙柱木牌的背面都不准留下
+   * 空白的咖啡色背板，玩家從步道另一側走近同樣讀得到日英雙語文字。
+   */
   doubleSided?: boolean;
 }): { parts: PartGroup[]; boardCenterY: number; faceZ: number } {
   const boardBottomY = baseY + postHeight;

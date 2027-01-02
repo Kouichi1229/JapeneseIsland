@@ -12,7 +12,7 @@ import {
   ODAIBA_PARK_SURFACE,
 } from '../../../data/world/odaibaParkLayout';
 import { geo, type PartGroup, type PartVec3 } from './districtParts';
-import { doublePostSign, many, one, railRun, signFaceOffsets } from './odaibaParkKit';
+import { doublePostSign, doublePostSignFaces, many, one, railRun } from './odaibaParkKit';
 import { odaibaParkPierStructures } from './odaibaParkPierStructures';
 import { odaibaParkGangwayParts, odaibaParkPierCanopyParts } from './odaibaParkPierCanopyParts';
 import { odaibaParkPierRailRuns } from './odaibaParkGangway';
@@ -151,22 +151,8 @@ export function odaibaParkHarbourParts(): PartGroup[] {
   ];
 }
 
-/** 雙柱木牌的共用姿態推算（文字貼圖一律外推 ≥0.02）。 */
-function signPose(sign: typeof ODAIBA_PARK_PIER_SIGN, baseY: number) {
-  const face = signFaceOffsets(sign.boardThickness);
-  return {
-    position: [
-      sign.x + Math.sin(sign.yaw) * face.textFace,
-      baseY + sign.postHeight + sign.boardHeight / 2,
-      sign.z + Math.cos(sign.yaw) * face.textFace,
-    ] as PartVec3,
-    rotation: [0, sign.yaw, 0] as PartVec3,
-    width: sign.boardWidth * 0.84,
-    height: sign.boardHeight * 0.76,
-  };
-}
-
-/** 船著場入口導覽牌的牌面姿態。 */
+/** 船著場入口導覽牌正反兩面的牌面姿態（各外推 ≥0.02）。 */
 export function odaibaParkPierSignPose() {
-  return signPose(ODAIBA_PARK_PIER_SIGN, getOdaibaParkTerrainHeight(ODAIBA_PARK_PIER_SIGN.x, ODAIBA_PARK_PIER_SIGN.z));
+  const sign = ODAIBA_PARK_PIER_SIGN;
+  return doublePostSignFaces(sign, getOdaibaParkTerrainHeight(sign.x, sign.z));
 }

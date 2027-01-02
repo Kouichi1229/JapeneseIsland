@@ -33,6 +33,7 @@ import {
 } from '@/data/world/odaibaParkRoads';
 import { poseMatrix, type PartGroup } from '@/features/world/engine/districtParts';
 import { odaibaParkRoadParts } from '@/features/world/engine/odaibaParkRoadParts';
+import { odaibaParkBayParts } from '@/features/world/engine/odaibaParkBayParts';
 import {
   breakwaterParts,
   fortParapetBlocks,
@@ -330,8 +331,8 @@ describe('御台場沙盒：全區路網與地形輪廓', () => {
     assert.ok(brick.length > 400 && tactile.length >= 2 && bed.length >= 2, '主幹道缺少石磚／導盲磚／路基');
     assert.ok(Math.max(...brick.map((entry) => entry.box.max.y)) > Math.max(...bed.map((entry) => entry.box.max.y)), '石磚沒有浮出路基（磚縫會透出草地）');
     assert.ok(Math.min(...tactile.map((entry) => entry.box.min.y)) > Math.max(...brick.map((entry) => entry.box.max.y)), '導盲磚沒有高於石磚（會共面閃爍）');
-    // 彩虹大橋的橋面遠高於地面（遠景橋體，不會壓到玩家）。
-    const deck = boxes.filter((entry) => entry.color === RAINBOW.colors.deck);
+    // 彩虹大橋的橋面遠高於地面（遠景橋體，不會壓到玩家；幾何已搬到 `odaibaParkBayParts`）。
+    const deck = worldBoxes(odaibaParkBayParts()).filter((entry) => entry.color === RAINBOW.colors.deck);
     assert.ok(deck.length > 0 && deck.every((entry) => entry.box.min.y > 6), '彩虹大橋橋面高度異常');
   });
 

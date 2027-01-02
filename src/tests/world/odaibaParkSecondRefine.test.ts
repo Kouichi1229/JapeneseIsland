@@ -69,6 +69,7 @@ import { odaibaParkPierCanopyArc, odaibaParkPierCanopyParts, odaibaParkPierCanop
 import { odaibaParkHarbourParts } from '@/features/world/engine/odaibaParkHarbourParts';
 import {
   ODAIBA_HOTALUNA_HEIGHT,
+  ODAIBA_HOTALUNA_SCALE,
   odaibaParkWaterBusAudit,
   odaibaParkWaterBusFootprint,
   odaibaParkWaterBusParts,
@@ -334,24 +335,24 @@ describe('精修單 1/2：碼頭登船口、雨棚長廊與 HOTALUNA', () => {
     for (const post of posts3d) assert.ok(post.box.min.y >= ODAIBA_PARK_SURFACE.pier - 1e-9, '雨棚立柱浮空或穿進碼頭');
   });
 
-  it('HOTALUNA 100% 浮在深水區、造型流線一體成型、船尾有開放甲板', () => {
+  it('HOTALUNA 100% 浮在深水區、造型流線一體成型、沒有船尾外掛平台', () => {
     assert.deepEqual(odaibaParkWaterBusAudit(), [], 'HOTALUNA 泊位稽核未通過');
     const footprint = odaibaParkWaterBusFootprint();
     for (const x of [footprint.minX, ODAIBA_PARK_SEA_BUS.x, footprint.maxX]) {
       assert.ok(footprint.maxZ < odaibaParkShoreZ(x) - 2.5, `船體在 x=${x.toFixed(1)} 壓到沙灘`);
     }
-    assert.ok(footprint.minZ > ODAIBA_PARK_PIER.minZ - 2, '船首超出碼頭太多');
+    // 放大 1.4 倍之後船首自然伸得比較遠，只要還靠在碼頭旁即可。
+    assert.ok(footprint.minZ > ODAIBA_PARK_PIER.minZ - 4, '船首超出碼頭太多');
     const height = ODAIBA_HOTALUNA_HEIGHT;
     assert.ok(height.domeCenter < height.deckY, '玻璃穹頂天窗沒有嵌進甲板');
-    assert.ok(height.sternDeckY > height.deckY, '船尾甲板平台沒有抬升');
-    assert.ok(height.sternDeckY - height.deckY <= 0.3, '船尾甲板平台太高');
+    assert.ok(ODAIBA_HOTALUNA_SCALE >= 1.38 && ODAIBA_HOTALUNA_SCALE <= 1.42, 'HOTALUNA 沒有等比例放大 1.4 倍');
     const parts = odaibaParkWaterBusParts();
-    // 船尾頂層平台真的存在（不是只有一條線）。
-    const deckPlate = worldBoxes(parts).filter((entry) => entry.color === C.hotaluna.hull
+    // 船尾白色大露台與兩張長椅已整組拆除：船頂上不得再有實心大平台。
+    const sternPlate = worldBoxes(parts).filter((entry) => entry.color === C.hotaluna.hull
       && entry.geometry.startsWith('box')
-      && Math.abs(entry.box.max.y - height.sternDeckY) < 0.02
-      && entry.box.max.x - entry.box.min.x > 2);
-    assert.ok(deckPlate.length >= 1, '船尾沒有頂層開放式甲板平台');
+      && entry.box.max.x - entry.box.min.x > 2
+      && entry.box.max.z - entry.box.min.z > 1.5);
+    assert.equal(sternPlate.length, 0, '船尾還有懸空的大型平台');
     // 沒有外露懸浮的魚骨肋骨與前後灰長方板。
     const source = read('src/features/world/engine/odaibaParkWaterBusParts.ts');
     assert.doesNotMatch(source, /ribs|防浪唇|hullShadow, \{[\s\S]{0,10}position: \[BUS\.x, height\.deckTrim/, '舊版魚骨肋骨／灰長方板沒有刪除');
@@ -370,7 +371,10 @@ describe('精修單 1/2：碼頭登船口、雨棚長廊與 HOTALUNA', () => {
     const harbour = odaibaParkHarbourParts();
     const boxes = worldBoxes(harbour);
     assert.ok(boxes.some((entry) => entry.color === C.canopy), '碼頭沒有白色雨棚');
-    assert.ok(boxes.some((entry) => entry.color === C.plankA && entry.box.min.x > -17 && entry.box.max.x < -13.5), '碼頭沒有登船跳板');
+    const gangway = odaibaParkGangway();
+    assert.ok(boxes.some((entry) => entry.color === C.plankA
+      && entry.box.min.x > gangway.minX - 0.2
+      && entry.box.max.x < gangway.maxX + 0.2), '碼頭沒有登船跳板');
   });
 });
 

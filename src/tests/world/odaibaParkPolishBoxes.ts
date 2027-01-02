@@ -13,6 +13,8 @@ import { odaibaParkBoardShedParts } from '@/features/world/engine/odaibaParkBoar
 import { odaibaParkHarbourParts } from '@/features/world/engine/odaibaParkHarbourParts';
 import { odaibaParkSouthParts } from '@/features/world/engine/odaibaParkSouthParts';
 import { odaibaParkMallFacadeParts } from '@/features/world/engine/odaibaParkMallFacadeParts';
+import { resolveOdaibaParkPosition } from '@/features/world/engine/odaibaParkCollision';
+import { getOdaibaParkTerrainHeight } from '@/features/world/engine/odaibaParkTerrain';
 
 const ROOT = join(__dirname, '../../..');
 
@@ -77,4 +79,34 @@ export function plainBoxes(entries: readonly Entry[]) {
     minY: entry.box.min.y, maxY: entry.box.max.y,
     minZ: entry.box.min.z, maxZ: entry.box.max.z,
   }));
+}
+
+/**
+ * 沿路徑一步一步走（步長 0.05m），回傳實際走到的終點與最大單步位移。
+ *
+ * 碰撞解算器每次只前進一小段，這裡模擬玩家真的沿著步道走過去，
+ * 用來證明「轉角走廊與雨棚走道真的走得通」，而不是只看見障礙物清單。
+ */
+export function walkPath(points: ReadonlyArray<readonly [number, number]>) {
+  let previous: readonly [number, number] = points[0];
+  let y = getOdaibaParkTerrainHeight(previous[0], previous[1]);
+  let maxStep = 0;
+  for (let index = 1; index < points.length; index += 1) {
+    const from = points[index - 1];
+    const to = points[index];
+    const steps = Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / 0.05);
+    for (let step = 1; step <= steps; step += 1) {
+      const t = step / steps;
+      const next = resolveOdaibaParkPosition(
+        from[0] + (to[0] - from[0]) * t,
+        from[1] + (to[1] - from[1]) * t,
+        previous,
+        y,
+      );
+      maxStep = Math.max(maxStep, Math.hypot(next[0] - previous[0], next[1] - previous[1]));
+      previous = next;
+      y = getOdaibaParkTerrainHeight(previous[0], previous[1], y);
+    }
+  }
+  return { end: previous, maxStep };
 }

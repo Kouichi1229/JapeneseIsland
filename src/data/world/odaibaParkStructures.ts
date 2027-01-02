@@ -36,7 +36,8 @@ export const ODAIBA_PARK_GANGWAY = {
   hullTuck: 0.35,
   width: 1.3,
   fromY: 0.16,
-  toY: 0.62,
+  /** 船舷端高度：跟著 HOTALUNA 的 1.4 倍放大同步抬高（坡度仍 ≤0.3）。 */
+  toY: 0.86,
   railHeight: 0.42,
   plankPitch: 0.24,
 } as const;

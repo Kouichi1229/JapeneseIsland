@@ -115,3 +115,5 @@ AGENTS.md — JapeneseIsland（太陽島ポカポカ）開發與架構規範
 6. 對外書寫文字一律走 `odaibaParkSignage`：**3D 場景內的招牌與 LED 看板只准「日文＋英文」，嚴禁任何中文字**（`ODAIBA_PARK_SIGNS` 的 `ja`／`en` 兩行）；中文只留在 HUD 文案 `ODAIBA_PARK_UI`。
 7. 所有扶手、斜梁、吊索一律用 `odaibaParkRailing` 的 `railBarPose()`／`segmentBarPose()`（長軸沿本地 +X，`pitch = atan2(Δy, 水平長度)`）；舊版把長軸寫在本地 +Z，沿 X 鋪的扶手會變成水平硬插、長桿會橫躺穿過步道。
 8. 招牌文字面法線固定 `(sin yaw, cos yaw)`，正前方 2.5m／左右 40° 扇形內不得有樹木、灌木、路燈或礁岩（`odaibaParkSignView`）。
+9. 雙柱導覽牌**一律雙面文字**：姿態走 `odaibaParkKit.doublePostSignFaces()`（正反兩面各外推 ≥0.02），`doublePostSign()` 的 `doubleSided` 預設就是 `true`，稽核見 `odaibaParkSignFaces.odaibaParkSignFaceAudit()`。
+10. 遠景（彩虹大橋細節／對岸天際線立面／鳥島＝第六台場跡）尺寸在 `data/world/odaibaParkBayLayout.ts`，推算在 `engine/odaibaParkRainbowDetail.ts`／`odaibaParkSkylineFacade.ts`／`odaibaParkBirdIsland.ts`，幾何片段在 `engine/odaibaParkBayParts.ts`；水上巴士放大倍率與泊位由 `ODAIBA_PARK_SEA_BUS.hotaluna.scale` 與 `odaibaParkWaterBusAudit()` 把關。

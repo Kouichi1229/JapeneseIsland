@@ -8,7 +8,6 @@
 import {
   ODAIBA_PARK_AQUA_CITY,
   ODAIBA_PARK_BEACH_SIGN,
-  ODAIBA_PARK_BENCH,
   ODAIBA_PARK_BOUNDS,
   ODAIBA_PARK_BRIDGE,
   ODAIBA_PARK_CANOPY,
@@ -105,7 +104,7 @@ function buildOdaibaParkObstacles(): ParkObstacle[] {
   const deck = ODAIBA_PARK_DECK;
   const liberty = ODAIBA_PARK_LIBERTY;
   const obstacles: ParkObstacle[] = [
-    // 分區①：自由女神像雙層石座與雙人長椅
+    // 分區①：自由女神像雙層石座（舊版那張反向的木長椅已整組拆除）
     {
       kind: 'rect',
       minX: liberty.x - liberty.plinth.lowerSize / 2,
@@ -113,7 +112,6 @@ function buildOdaibaParkObstacles(): ParkObstacle[] {
       minZ: liberty.z - liberty.plinth.lowerSize / 2,
       maxZ: liberty.z + liberty.plinth.lowerSize / 2,
     },
-    footprint({ x: ODAIBA_PARK_BENCH.x, z: ODAIBA_PARK_BENCH.z, width: ODAIBA_PARK_BENCH.width, depth: ODAIBA_PARK_BENCH.depth }),
     // 分區②：候船室、管理事務所、船體與雙柱導覽牌
     footprint(ODAIBA_PARK_WAITING_ROOM),
     footprint(ODAIBA_PARK_OFFICE),

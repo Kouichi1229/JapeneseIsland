@@ -42,6 +42,7 @@ import { ODAIBA_PARK_EVERGREENS, ODAIBA_PARK_PINES, ODAIBA_PARK_SHRUBS } from '.
 import { getOdaibaSkywalkHeight, skywalkAccessRamp, skywalkAccessStairs, skywalkTerrace } from './odaibaParkSkywalkPlan';
 import { odaibaParkSkywalkEastStair } from './odaibaParkSkywalkEastStair';
 import { odaibaParkOfficeEnvelope } from './odaibaParkOfficeStair';
+import { odaibaParkCorridorAudit, odaibaParkCorridorClearZones } from './odaibaParkCorridor';
 import { getOdaibaParkTerrainHeight, odaibaParkOnLand, odaibaParkShoreZ } from './odaibaParkTerrain';
 
 /** 綠林互斥淨距（施工單：樹木與灌木、步道邊緣一律 ≥1.2m）。 */
@@ -125,6 +126,9 @@ export function odaibaParkTreeBlockedRects(): ForestRect[] {
     // 碼頭候船長廊與迎賓拱門：樹木不得長進白色弧形棚裡，也不得穿出拱門。
     rect('canopy', ODAIBA_PARK_CANOPY.x, ODAIBA_PARK_CANOPY.z, ODAIBA_PARK_CANOPY.width, ODAIBA_PARK_CANOPY.length, TREE_CLEARANCE.walkway),
     rect('gantry', ODAIBA_PARK_GANTRY.x, ODAIBA_PARK_GANTRY.z, ODAIBA_PARK_GANTRY.span, 1.4, TREE_CLEARANCE.walkway),
+    // 船著場入口與下橋斜坡出入口周邊的 ≥2.5m 動線淨空區（`odaibaParkCorridor`）：
+    // 藍色拱門、石磚大道轉角與斜坡底端交會的走廊正中央不得再長樹。
+    ...odaibaParkCorridorClearZones().map((zone) => ({ ...zone, pad: 0 })),
   );
   return blocked;
 }
@@ -263,6 +267,7 @@ export function odaibaParkForestAudit() {
       problems.push(`樹木（${tree.x.toFixed(2)}, ${tree.z.toFixed(2)}）與 ${[...new Set(blocked)].join('、')} 距離不足`);
     }
   }
+  problems.push(...odaibaParkCorridorAudit(plan));
   for (const [x, z] of ODAIBA_PARK_SHRUBS) {
     if (getOdaibaSkywalkHeight(x, z) !== null) problems.push(`灌木（${x}, ${z}）壓在上層走面上`);
     if (Math.abs(z - ODAIBA_PARK_TRUNK.z) <= ODAIBA_PARK_TRUNK.width / 2) problems.push(`灌木（${x}, ${z}）擋住海濱大道`);

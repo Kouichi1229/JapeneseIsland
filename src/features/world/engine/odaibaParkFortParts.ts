@@ -10,7 +10,7 @@ import {
   ODAIBA_PARK_FORT_SIGN,
 } from '../../../data/world/odaibaParkLayout';
 import { geo, type PartGroup, type PartVec3 } from './districtParts';
-import { doublePostSign, one, signFaceOffsets } from './odaibaParkKit';
+import { doublePostSign, doublePostSignFaces, one } from './odaibaParkKit';
 import { odaibaParkFortDetailParts } from './odaibaParkFortDetailParts';
 import { odaibaParkFortTrees } from './odaibaParkFortPlan';
 import { odaibaParkFortRelicParts } from './odaibaParkFortRelicParts';
@@ -57,17 +57,7 @@ function fortSignParts(): PartGroup[] {
 /** 台場公園入口導覽牌的牌面姿態（文字貼圖已外推 ≥0.02）。 */
 export function odaibaParkFortSignPose() {
   const sign = ODAIBA_PARK_FORT_SIGN;
-  const face = signFaceOffsets(sign.boardThickness);
-  return {
-    position: [
-      sign.x + Math.sin(sign.yaw) * face.textFace,
-      getOdaibaParkTerrainHeight(sign.x, sign.z) + sign.postHeight + sign.boardHeight / 2,
-      sign.z + Math.cos(sign.yaw) * face.textFace,
-    ] as PartVec3,
-    rotation: [0, sign.yaw, 0] as PartVec3,
-    width: sign.boardWidth * 0.84,
-    height: sign.boardHeight * 0.76,
-  };
+  return doublePostSignFaces(sign, getOdaibaParkTerrainHeight(sign.x, sign.z));
 }
 
 /** 分區⑤的全部靜態造景片段。 */

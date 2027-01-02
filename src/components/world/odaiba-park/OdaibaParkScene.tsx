@@ -30,6 +30,7 @@ import { odaibaParkFortParts } from '@/features/world/engine/odaibaParkFortParts
 import { odaibaParkHarbourParts } from '@/features/world/engine/odaibaParkHarbourParts';
 import { odaibaParkLibertyBaseY, odaibaParkWestParts } from '@/features/world/engine/odaibaParkWestParts';
 import { odaibaParkRoadParts } from '@/features/world/engine/odaibaParkRoadParts';
+import { odaibaParkBayParts } from '@/features/world/engine/odaibaParkBayParts';
 import { odaibaParkForestParts } from '@/features/world/engine/odaibaParkForestParts';
 import { odaibaParkSouthParts } from '@/features/world/engine/odaibaParkSouthParts';
 import {
@@ -163,6 +164,7 @@ export default function OdaibaParkScene({
   const fortParts = useMemo(odaibaParkFortParts, []);
   const southParts = useMemo(odaibaParkSouthParts, []);
   const roadParts = useMemo(odaibaParkRoadParts, []);
+  const bayParts = useMemo(odaibaParkBayParts, []);
   const forestParts = useMemo(odaibaParkForestParts, []);
 
   const walkTo = useCallback((x: number, z: number) => {
@@ -341,6 +343,7 @@ export default function OdaibaParkScene({
     <DistrictInstancedBatch groups={beachParts} />
     <DistrictInstancedBatch groups={southParts} />
     <DistrictInstancedBatch groups={roadParts} />
+    <DistrictInstancedBatch groups={bayParts} />
     <DistrictInstancedBatch groups={forestParts} />
     <DistrictInstancedBatch groups={fortParts} />
     <group position={[ODAIBA_PARK_LIBERTY.x, odaibaParkLibertyBaseY(), ODAIBA_PARK_LIBERTY.z]}>
