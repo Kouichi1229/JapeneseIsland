@@ -56,8 +56,8 @@ export const islandEn: Record<string, IslandTranslation> = {
     landmarkName: 'Furano · Patchwork Road Rainbow Fields',
     prefecture: 'Hokkaido · Furano',
     spots: {
-      'adj-spot-1': { name: 'Tomita Farm (Rolling Rainbow Fields)', description: 'Seven ribbons of colour roll down the hillside, with the snow-capped Tokachi range right behind.' },
-      'adj-spot-2': { name: 'Forest Elf Terrace (Conifer Cabins)', description: 'A raised wooden boardwalk threads tall conifers and four steep-roofed fairy-tale cabins lit by warm lanterns.' },
+      'adj-spot-1': { name: 'Tomita Farm (Rolling Rainbow Fields)', description: 'Seven ribbons of colour roll down the hillside past a white-walled Dutch windmill, with the snow-capped Tokachi range right behind.' },
+      'adj-spot-2': { name: 'Forest Elf Terrace (Conifer Cabins)', description: 'A raised wooden boardwalk threads the conifers and four steep-roofed fairy-tale cabins lit by warm lanterns.' },
       'adj-spot-3': { name: 'Furano Scenic Farm (Red Silo)', description: 'A red cylindrical silo, a timber barn, golden hay bales across the pasture and black-and-white cows grazing.' },
     },
   },

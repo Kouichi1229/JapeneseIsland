@@ -14,7 +14,8 @@ import ClampedHtml from './ClampedHtml';
 import TouristNpcs from './tourists/TouristNpcs';
 import { ACTOR_RADIUS } from './islandLayout';
 import { useIslandNpcCircles } from './npcCircles';
-import EasterEggCast, { easterEggSlotsForIsland } from './EasterEggNpc';
+import EasterEggCast from './EasterEggNpc';
+import { islandEasterEggSpawnPlan } from './easterEggSpawnPlan';
 import TreasureField, { type TreasureBurstMark } from './TreasureField';
 import { buildDailyTreasureSpots, type DailyTreasureSpot } from '../../utils/dailyTreasure';
 import ShrineWalkFacilities from './ShrineWalkFacilities';
@@ -409,7 +410,8 @@ export default function IslandWalkScene({
   const shop = shopByIslandId[island.id];
   // 京都島的打卡點改用三大景點分區的實際座標，與碰撞箱、步道共用同一份資料。
   const spots = useMemo(() => resolveIslandSpots(island), [island]);
-  const eggSlots = useMemo(() => easterEggSlotsForIsland(island, SCALE), [island]);
+  // 彩蛋 NPC 的站位每次登島都依當下地形與碰撞重算（不再寫死座標，改裝潢也不會被活埋）。
+  const eggSlots = useMemo(() => islandEasterEggSpawnPlan(island, SCALE).points, [island]);
   // 駐守 NPC 與路人的即時座標：玩家每一步都會被推出「玩家半徑 + NPC 半徑」。
   const npcCollision = useIslandNpcCircles({ island, radius, eggSlots, locale, scale: SCALE, playerRadius: ACTOR_RADIUS });
 
@@ -836,10 +838,8 @@ export default function IslandWalkScene({
     <TouristNpcs island={island} player={actor} mobile={mobile} scale={SCALE} circlesRef={npcCollision.registry} />
     <EasterEggCast
       islandId={island.id}
-      slots={eggSlots}
+      spawnPoints={eggSlots}
       player={actor}
-      groundY={GROUND_Y}
-      groundHeight={undefined}
       onNpcMessage={onNpcMessage}
       distanceFactor={12}
     />

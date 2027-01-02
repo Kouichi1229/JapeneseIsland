@@ -1,10 +1,13 @@
 /**
- * 富良野島三個打卡點街區的純幾何片段（森林精靈露台、風景牧場、花丘展望台）。
+ * 富良野島兩個打卡點街區的純幾何片段（森林精靈露台、風景牧場）。
  *
  * 座標以島嶼本地座標書寫，`furanoSpotParts` 會減掉打卡點位移後交給街區元件，
  * 因此小木屋、穀倉、牧草捲的位置與 `furanoLayout` 的碰撞完全一致。
  * 尖頂屋瓦一律走 `closedGableRoofParts`：前後山牆是實心三角形稜柱，
  * 屋簷向下包覆牆體，符合 `3D_MODELING_GUIDELINES.md` 的零透空鐵則。
+ *
+ * 富田農場的彩虹花丘不再有小木屋與木平台（花帶完整連續），
+ * 經典荷蘭風車由地標（`furanoParts` ＋ `FuranoWindmill`）提供。
  * 本檔禁止引入 three／React／瀏覽器 API。
  */
 
@@ -16,11 +19,11 @@ import {
   FURANO_CONIFERS,
   FURANO_FARM,
   FURANO_FOREST_FLOOR,
-  FURANO_HILLTOP,
+  boardwalkRiseAt,
   cabinMetrics,
   type FuranoCabin,
 } from './furanoClusters';
-import { FURANO_SPOT_OFFSETS } from './furanoLayout';
+import { FURANO_SPOT_OFFSETS, furanoFarmFencePosts } from './furanoLayout';
 import { geo, mat, mergeParts, part, transformParts, type PartGroup, type PartPose, type PartVec3 } from './districtParts';
 
 const WOOD = '#8A6246';
@@ -87,7 +90,7 @@ export function furanoCabinParts(cabin: FuranoCabin, night: boolean): PartGroup[
   return transformParts(body, { position: [cabin.x, 0, cabin.z], rotation: [0, cabin.rotation, 0] });
 }
 
-/** 蝦夷松／落葉松：單株三層針葉，12 株只佔 4 個 draw call。 */
+/** 蝦夷松／落葉松：降高後的單株三層針葉，7 株只佔 4 個 draw call。 */
 function coniferParts(): PartGroup[] {
   const trunks: PartPose[] = [];
   const layers: PartPose[][] = [[], [], []];
@@ -117,9 +120,13 @@ function coniferParts(): PartGroup[] {
   );
 }
 
-/** 架高木棧道：木棧板、支撐樁與兩側原木護欄（護欄位置＝碰撞圓心）。 */
+/**
+ * 架高木棧道：木棧板、兩端斜坡、支撐樁與兩側原木護欄。
+ * 橋板高度＝`boardwalkRiseAt` 回報的走面高度，玩家雙腳永遠貼齊木板；
+ * 護欄內緣切齊橋板邊緣，走道淨寬足以讓角色通過而不穿欄杆。
+ */
 function boardwalkParts(): PartGroup[] {
-  const { x, zStart, zEnd, halfWidth, deckRise, deckThickness, railOffset, railHeight } = FURANO_BOARDWALK;
+  const { x, zStart, zEnd, halfWidth, deckRise, deckThickness, railOffset, railHeight, ramp } = FURANO_BOARDWALK;
   const length = zEnd - zStart;
   const plankCount = Math.round(length / 0.3);
   const plankStep = length / plankCount;
@@ -139,9 +146,17 @@ function boardwalkParts(): PartGroup[] {
       rails.push({ position: [x + side * railOffset, deckRise + railHeight * 0.55, z + 0.36] as PartVec3 });
     }
   }
+  // 兩端斜坡：斜板角度與 `boardwalkRiseAt` 的線性走面完全一致。
+  const slopeAngle = Math.atan2(deckRise, ramp);
+  const rampLength = Math.hypot(ramp, deckRise);
+  const rampPlanks: PartPose[] = [
+    { position: [x, deckRise / 2, zStart - ramp / 2] as PartVec3, rotation: [-slopeAngle, 0, 0] as PartVec3 },
+    { position: [x, deckRise / 2, zEnd + ramp / 2] as PartVec3, rotation: [slopeAngle, 0, 0] as PartVec3 },
+  ];
   return mergeParts(
     part(geo.box(halfWidth * 2, deckThickness, plankStep * 0.9), mat(WOOD, { roughness: 0.94, flatShading: true }), plankPose(0), { receiveShadow: true }),
     part(geo.box(halfWidth * 2, deckThickness, plankStep * 0.9), mat(WOOD_LIGHT, { roughness: 0.94, flatShading: true }), plankPose(1), { receiveShadow: true }),
+    part(geo.box(halfWidth * 2, deckThickness, rampLength), mat(WOOD_LIGHT, { roughness: 0.94, flatShading: true }), rampPlanks, { receiveShadow: true }),
     part(geo.box(0.09, 0.09, 1), mat(WOOD_DARK, { roughness: 0.92 }), [
       { position: [x - halfWidth * 0.7, deckRise - deckThickness, zStart + length / 2] as PartVec3, scale: [1, 1, length] as PartVec3 },
       { position: [x + halfWidth * 0.7, deckRise - deckThickness, zStart + length / 2] as PartVec3, scale: [1, 1, length] as PartVec3 },
@@ -152,7 +167,7 @@ function boardwalkParts(): PartGroup[] {
   );
 }
 
-/** 森林精靈露台：腐植土地面 ＋ 針葉林 ＋ 架高木棧道 ＋ 4 間尖頂小木屋。 */
+/** 森林精靈露台：腐植土地面 ＋ 降高針葉林 ＋ 架高木棧道 ＋ 4 間尖頂小木屋。 */
 export function furanoForestParts(night: boolean): PartGroup[] {
   const floor = FURANO_FOREST_FLOOR;
   return mergeParts(
@@ -174,53 +189,48 @@ export function furanoForestParts(night: boolean): PartGroup[] {
   );
 }
 
-/** 風景牧場：紅頂圓筒穀倉 ＋ 木造牛舍 ＋ 牧草捲 ＋ 黑白乳牛 ＋ 圍欄。 */
+/** 風景牧場：紅頂圓筒穀倉 ＋ 木造牛舍 ＋ 2 個牧草捲 ＋ 黑白乳牛 ＋ 圍欄（零穿模）。 */
 export function furanoFarmParts(night: boolean): PartGroup[] {
   const { silo, barn, hayBales, cows, fence } = FURANO_FARM;
-  const siloBase = 0.22;
-  const fencePosts: PartPose[] = [];
+  const siloBase = 0.18;
+  const fencePosts = furanoFarmFencePosts();
   const fenceRails: PartPose[] = [];
   const gateX = (fence.minX + fence.maxX) / 2;
-  const gateOpen = (x: number) => Math.abs(x - gateX) <= fence.gateHalfWidth;
   for (let x = fence.minX; x <= fence.maxX + 1e-6; x += fence.postSpacing) {
-    fencePosts.push({ position: [x, 0.26, fence.minZ] as PartVec3 });
-    if (!gateOpen(x)) fencePosts.push({ position: [x, 0.26, fence.maxZ] as PartVec3 });
-    for (const z of gateOpen(x) ? [fence.minZ] : [fence.minZ, fence.maxZ]) {
-      fenceRails.push({ position: [x, 0.34, z] as PartVec3, rotation: [0, Math.PI / 2, 0] as PartVec3 });
+    fenceRails.push({ position: [x, 0.34, fence.minZ] as PartVec3, rotation: [0, Math.PI / 2, 0] as PartVec3 });
+    if (Math.abs(x - gateX) > fence.gateHalfWidth) {
+      fenceRails.push({ position: [x, 0.34, fence.maxZ] as PartVec3, rotation: [0, Math.PI / 2, 0] as PartVec3 });
     }
   }
   for (let z = fence.minZ; z <= fence.maxZ + 1e-6; z += fence.postSpacing) {
-    for (const x of [fence.minX, fence.maxX]) {
-      fencePosts.push({ position: [x, 0.26, z] as PartVec3 });
-      fenceRails.push({ position: [x, 0.34, z] as PartVec3 });
-    }
+    for (const x of [fence.minX, fence.maxX]) fenceRails.push({ position: [x, 0.34, z] as PartVec3 });
   }
   return mergeParts(
-    part(geo.circle(3, 16), mat('#C6BF9A', { roughness: 1, flatShading: true }), {
-      position: [5.6, 0.016, 0] as PartVec3,
+    part(geo.circle(2.6, 16), mat('#C6BF9A', { roughness: 1, flatShading: true }), {
+      position: [gateX, 0.016, (fence.minZ + fence.maxZ) / 2] as PartVec3,
       rotation: [-Math.PI / 2, 0, 0] as PartVec3,
     }, { receiveShadow: true }),
     // 紅頂磚紅圓筒穀倉：混凝土基座 → 磚紅筒身 → 白色箍環 → 暗紅圓錐頂 → 通風帽。
-    part(geo.cylinder(silo.radius + 0.12, silo.radius + 0.16, siloBase + 0.14, 14), mat('#9E978A', { roughness: 0.98, flatShading: true }), {
+    part(geo.cylinder(silo.radius + 0.1, silo.radius + 0.14, siloBase + 0.14, 14), mat('#9E978A', { roughness: 0.98, flatShading: true }), {
       position: [silo.x, (siloBase - 0.14) / 2, silo.z] as PartVec3,
     }, { receiveShadow: true }),
     part(geo.cylinder(silo.radius, silo.radius, silo.height, 14), mat(silo.body, { roughness: 0.9, flatShading: true }), {
       position: [silo.x, siloBase + silo.height / 2, silo.z] as PartVec3,
     }, { castShadow: true }),
-    part(geo.cylinder(silo.radius + 0.035, silo.radius + 0.035, 0.07, 14), mat(silo.trim, { roughness: 0.9 }), [0.32, 0.66].map((t) => ({
+    part(geo.cylinder(silo.radius + 0.03, silo.radius + 0.03, 0.06, 14), mat(silo.trim, { roughness: 0.9 }), [0.32, 0.66].map((t) => ({
       position: [silo.x, siloBase + silo.height * t, silo.z] as PartVec3,
     }))),
-    part(geo.cylinder(silo.radius + 0.09, silo.radius + 0.09, 0.09, 14), mat(silo.trim, { roughness: 0.9 }), {
+    part(geo.cylinder(silo.radius + 0.07, silo.radius + 0.07, 0.08, 14), mat(silo.trim, { roughness: 0.9 }), {
       position: [silo.x, siloBase + silo.height, silo.z] as PartVec3,
     }),
-    part(geo.cone(silo.radius + 0.08, silo.capHeight, 14), mat(silo.cap, { roughness: 0.88, flatShading: true }), {
+    part(geo.cone(silo.radius + 0.07, silo.capHeight, 14), mat(silo.cap, { roughness: 0.88, flatShading: true }), {
       position: [silo.x, siloBase + silo.height + silo.capHeight / 2, silo.z] as PartVec3,
     }, { castShadow: true }),
-    part(geo.cylinder(0.1, 0.13, 0.22, 8), mat(silo.trim, { roughness: 0.9 }), {
-      position: [silo.x, siloBase + silo.height + silo.capHeight + 0.08, silo.z] as PartVec3,
+    part(geo.cylinder(0.08, 0.11, 0.2, 8), mat(silo.trim, { roughness: 0.9 }), {
+      position: [silo.x, siloBase + silo.height + silo.capHeight + 0.07, silo.z] as PartVec3,
     }),
-    part(geo.box(0.42, 0.5, 0.06), mat('#3E2C20', { roughness: 0.92 }), {
-      position: [silo.x, siloBase + 0.55, silo.z + silo.radius - 0.01] as PartVec3,
+    part(geo.box(0.34, 0.42, 0.05), mat('#3E2C20', { roughness: 0.92 }), {
+      position: [silo.x, siloBase + 0.45, silo.z + silo.radius - 0.01] as PartVec3,
     }),
     furanoCabinParts(barn, night),
     part(geo.cylinder(0.42, 0.42, 0.82, 12), mat('#D8B45C', { roughness: 0.96, flatShading: true }), hayBales.map((bale) => ({
@@ -232,7 +242,9 @@ export function furanoFarmParts(night: boolean): PartGroup[] {
       rotation: [0, bale.yaw + Math.PI / 2, 0] as PartVec3,
     }))),
     cows.map((cow) => cowParts(cow.x, cow.z, cow.yaw)),
-    part(geo.box(0.11, 0.5, 0.11), mat(WOOD_DARK, { roughness: 0.94 }), fencePosts, { castShadow: true }),
+    part(geo.box(0.11, 0.5, 0.11), mat(WOOD_DARK, { roughness: 0.94 }), fencePosts.map((post) => ({
+      position: [post.x, 0.26, post.z] as PartVec3,
+    })), { castShadow: true }),
     part(geo.box(0.05, 0.05, 0.92), mat(WOOD, { roughness: 0.94 }), fenceRails),
   );
 }
@@ -264,51 +276,17 @@ function cowParts(x: number, z: number, yaw: number): PartGroup[] {
   ), { position: [x, 0, z], rotation: [0, yaw, 0] });
 }
 
-/** 花丘山頂：木造展望台 ＋ 薰衣草小舖 ＋ 花箱（富田農場）。 */
-export function furanoHilltopParts(night: boolean): PartGroup[] {
-  const { deckHalf, deckLift, hut, crates } = FURANO_HILLTOP;
-  const plankCount = 7;
-  const plankWidth = (deckHalf * 2) / plankCount;
-  const railPosts: PartPose[] = [];
-  const railBars: PartPose[] = [];
-  for (let index = 0; index <= 4; index += 1) {
-    const t = -deckHalf + (deckHalf * 2 * index) / 4;
-    railPosts.push({ position: [t, deckLift + 0.26, -deckHalf] as PartVec3 });
-    railPosts.push({ position: [-deckHalf, deckLift + 0.26, t] as PartVec3 });
-    railPosts.push({ position: [deckHalf, deckLift + 0.26, t] as PartVec3 });
-  }
-  railBars.push({ position: [0, deckLift + 0.46, -deckHalf] as PartVec3, rotation: [0, Math.PI / 2, 0] as PartVec3 });
-  for (const side of [-1, 1]) {
-    railBars.push({ position: [side * deckHalf, deckLift + 0.46, 0] as PartVec3 });
-  }
-  return mergeParts(
-    part(geo.box(plankWidth * 0.92, 0.05, deckHalf * 2), mat(WOOD, { roughness: 0.94, flatShading: true }), Array.from({ length: plankCount }, (_, index) => ({
-      position: [-deckHalf + plankWidth * (index + 0.5), deckLift, 0] as PartVec3,
-    })), { receiveShadow: true }),
-    part(geo.box(0.1, 0.52, 0.1), mat(WOOD_DARK, { roughness: 0.92 }), railPosts),
-    part(geo.box(0.06, 0.06, deckHalf * 2), mat(WOOD_LIGHT, { roughness: 0.92 }), railBars),
-    furanoCabinParts(hut, night),
-    part(geo.box(0.42, 0.26, 0.34), mat(WOOD_LIGHT, { roughness: 0.94, flatShading: true }), crates.map((crate) => ({
-      position: [crate.x, deckLift + 0.18, crate.z] as PartVec3,
-      rotation: [0, crate.x * 2.1, 0] as PartVec3,
-    }))),
-    part(geo.dodecahedron(0.07, 0), mat('#7B4B94', { roughness: 0.9, flatShading: true }), crates.flatMap((crate) => [
-      { position: [crate.x - 0.08, deckLift + 0.36, crate.z] as PartVec3 },
-      { position: [crate.x + 0.09, deckLift + 0.36, crate.z + 0.05] as PartVec3 },
-    ])),
-  );
-}
-
-/** 依打卡點取得街區片段（已換算成打卡點本地座標）。 */
+/**
+ * 依打卡點取得街區片段（已換算成打卡點本地座標）。
+ * 富田農場（`adj-spot-1`）不再有小木屋與木平台，花海由地標統一繪製。
+ */
 export function furanoSpotParts(spotId: string, night = false): PartGroup[] {
   const offset = FURANO_SPOT_OFFSETS[spotId];
   if (!offset) return [];
-  const parts = spotId === 'adj-spot-1'
-    ? furanoHilltopParts(night)
-    : spotId === 'adj-spot-2'
-      ? furanoForestParts(night)
-      : spotId === 'adj-spot-3'
-        ? furanoFarmParts(night)
-        : [];
+  if (spotId === 'adj-spot-1') return [];
+  const parts = spotId === 'adj-spot-2' ? furanoForestParts(night) : furanoFarmParts(night);
   return transformParts(parts, { position: [-offset[0], 0, -offset[1]] });
 }
+
+/** 木棧道走面高度（給測試與其他模組查詢）。 */
+export { boardwalkRiseAt };

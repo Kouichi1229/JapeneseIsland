@@ -79,8 +79,8 @@ export const ISLANDS_A: Island[] = [
     "season": "summer",
     "prefecture": "北海道・富良野",
     "spots": [
-      { "id": "adj-spot-1", "name": "富田農場（波浪彩虹花海）", "description": "七彩花毯沿緩坡層層鋪開，正後方是覆雪的十勝岳連峰。", "offset": [0, -6.15], "kind": "garden" },
-      { "id": "adj-spot-2", "name": "森林精靈露台（針葉林小木屋）", "description": "高聳針葉林間的架高木棧道，串起四間尖頂童話小木屋與暖黃燈火。", "offset": [-6.0, 4.35], "kind": "market" },
+      { "id": "adj-spot-1", "name": "富田農場（波浪彩虹花海）", "description": "七彩花毯沿緩坡層層鋪開，山腳立著白牆紅頂的荷蘭風車，正後方是覆雪的十勝岳連峰。", "offset": [0, -6.15], "kind": "garden" },
+      { "id": "adj-spot-2", "name": "森林精靈露台（針葉林小木屋）", "description": "矮化針葉林間的架高木棧橋，串起四間尖頂童話小木屋與暖黃燈火。", "offset": [-6.0, 4.35], "kind": "market" },
       { "id": "adj-spot-3", "name": "富良野風景牧場（紅頂穀倉）", "description": "紅頂圓筒穀倉、木造牛舍與散落草原的牧草捲，黑白乳牛在旁吃草。", "offset": [6.0, 4.35], "kind": "tower" }
     ]
   },

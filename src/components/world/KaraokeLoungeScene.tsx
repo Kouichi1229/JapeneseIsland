@@ -9,6 +9,7 @@ import type { OrbitControls as Controls } from 'three-stdlib';
 import type { CharacterAppearance, Island, IslandSpot } from '../../types';
 import CharacterModel from './CharacterModel';
 import EasterEggCast from './EasterEggNpc';
+import { karaokeEasterEggSpawnPlan } from './karaokeEggSpawn';
 import NpcSpeechBubble from './NpcSpeechBubble';
 import { createRandomAppearance } from '../../data/cosmetics';
 import { NIGHT_AMBER } from './nightLighting';
@@ -27,13 +28,6 @@ const SPOT_POINTS: { id: string; x: number; z: number }[] = [
 ];
 
 const DANCE_COLORS = ['#ff6ec7', '#6a8dff', '#ffd35c', '#6ef2d0', '#c884ff', '#ff8a5c'];
-
-/** 隨機彩蛋角色站位：舞池外圈與舞台兩側 */
-const KARAOKE_EGG_SLOTS = [
-  { x: -8.4, z: -3.4 },
-  { x: 8.4, z: -3.4 },
-  { x: 0, z: 5.4 },
-];
 
 const NPC_STYLES = [
   { x: -4.4, z: 1.6, line: 'この曲、ノリノリだね！いっしょに歌おうよ！' },
@@ -414,6 +408,9 @@ export default function KaraokeLoungeScene({
   const nearNpcRef = useRef<number | null>(null);
   const nearStageRef = useRef(false);
 
+  // 彩蛋角色站位依舞台、喇叭、沙發與駐唱 NPC 的碰撞即時採樣（不再寫死座標）。
+  const eggSpawnPoints = useMemo(() => karaokeEasterEggSpawnPlan().points, []);
+
   const spotPoints = useMemo(() => SPOT_POINTS.flatMap((point) => {
     const spot = island.spots.find((entry) => entry.id === point.id);
     return spot ? [{ ...point, spot }] : [];
@@ -582,7 +579,7 @@ export default function KaraokeLoungeScene({
     <Stage onOpenKaraoke={onOpenKaraoke} showLabel={showLabels} />
     <DjBooth />
     {NPC_STYLES.map((_, index) => <DancingNpc key={index} index={index} showBubble={nearNpc === index} />)}
-    <EasterEggCast islandId={island.id} slots={KARAOKE_EGG_SLOTS} player={actor} groundY={0.06} onNpcMessage={onNpcMessage} bubbleDistance={2.2} distanceFactor={10} />
+    <EasterEggCast islandId={island.id} spawnPoints={eggSpawnPoints} player={actor} onNpcMessage={onNpcMessage} bubbleDistance={2.2} distanceFactor={10} />
     {showLabels && spotPoints.map((point) => <SpotHalo
       key={point.id}
       spot={point.spot}
