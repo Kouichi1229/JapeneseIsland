@@ -20,6 +20,7 @@ import {
   engyojiStageObstacles,
 } from '../../features/world/engine/engyojiTemple';
 import { islandObstacles, resolveIslandPosition } from '../../components/world/islandLayout';
+import { assertRoofBarsInsideGables, roofBars } from './gableRoofGate';
 
 const ROOT = join(__dirname, '../../..');
 const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
@@ -102,6 +103,25 @@ describe('書寫山圓教寺（仁王山門 ＋ 懸空摩尼殿）重製', () =>
     const audit = engyojiAudit(verbIsland.radius ?? 3.5);
     assert.deepEqual(audit.violations, []);
     assert.equal(audit.ok, true);
+  });
+
+  it('黑瓦屋頂表面零凸出：山牆橫樑與白灰泥飾邊全部收在山牆三角形輪廓內', () => {
+    const parts = engyojiTempleParts();
+    assertRoofBarsInsideGables(parts, {
+      gableColor: ENGYOJI_MANIDEN.gableColor,
+      barColors: [ENGYOJI_MANIDEN.gableColor, ENGYOJI_MANIDEN.trimColor],
+      label: '摩尼殿',
+      minChecked: 8,
+    });
+    // 重簷前後共四道白灰泥飾邊，每一道都必須比黑瓦屋頂窄（不得穿出瓦面）。
+    const trims = roofBars(parts, [ENGYOJI_MANIDEN.trimColor]);
+    assert.equal(trims.length, 4, `重簷前後應有四道白灰泥飾邊（目前 ${trims.length} 道）`);
+    for (const trim of trims) {
+      assert.ok(
+        trim.width < ENGYOJI_MANIDEN.roofWidth,
+        `白灰泥飾邊寬 ${trim.width.toFixed(2)}m 比黑瓦屋頂（${ENGYOJI_MANIDEN.roofWidth}m）還寬`,
+      );
+    }
   });
 
   it('山門、懸空舞台與杉木都有實體碰撞，玩家走不進去', () => {

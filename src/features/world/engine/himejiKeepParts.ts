@@ -23,12 +23,37 @@ import { GABLE_PRISM, gableTrianglePose, hipRoofParts } from './wafuRoofParts';
 
 const KEEP = HIMEJI_KEEP;
 
+/** 四角柱（4 段圓柱）旋轉 45° 後的半邊長換算：半徑 = 半邊長 × √2。 */
+const SQUARE_RADIUS = Math.SQRT2;
+
+/** 飛簷上緣到上一層牆體下緣之間的收分瓦裙高度（層距扣掉牆高與兩片飛簷）。 */
+const ROOF_SKIRT_HEIGHT = KEEP.tierPitch - KEEP.wallHeight - KEEP.trimThickness - KEEP.eaveThickness;
+
+/**
+ * 單層白漆喰牆體的垂直範圍。
+ *
+ * 中間各層的下緣再往下埋 `wallOverlap`（躲進下一層的飛簷與收分瓦裙裡），
+ * 最頂層則把上緣往上埋 `wallOverlap`（躲進大入母屋屋瓦裡）：
+ * 牆體與屋瓦永遠交疊，側視不會出現懸空縫隙。
+ */
+function tierWallSpan(index: number): { bottom: number; top: number } {
+  const base = HIMEJI_CASTLE_BASE.topY + index * KEEP.tierPitch;
+  const top = base + KEEP.wallHeight;
+  if (index === HIMEJI_KEEP_TIERS.length - 1) {
+    return { bottom: base, top: top + KEEP.wallOverlap };
+  }
+  return { bottom: base - KEEP.wallOverlap, top };
+}
+
 /** 五重白漆喰牆體：每層一個收分方盒，牆面完全貼齊下一層的飛簷。 */
 function keepWallParts(): PartGroup {
-  const walls = HIMEJI_KEEP_TIERS.map((tier, index) => ({
-    position: [0, HIMEJI_CASTLE_BASE.topY + index * KEEP.tierPitch + KEEP.wallHeight / 2, 0] as PartVec3,
-    scale: [tier.width, KEEP.wallHeight, tier.width] as PartVec3,
-  }));
+  const walls = HIMEJI_KEEP_TIERS.map((tier, index) => {
+    const span = tierWallSpan(index);
+    return {
+      position: [0, (span.bottom + span.top) / 2, 0] as PartVec3,
+      scale: [tier.width, span.top - span.bottom, tier.width] as PartVec3,
+    };
+  });
   return part(geo.box(1, 1, 1), mat(KEEP.wallColor, { roughness: 0.84, flatShading: true }), walls, { castShadow: true, receiveShadow: true });
 }
 
@@ -40,7 +65,7 @@ function keepPodiumParts(): PartGroup {
   }, { castShadow: true });
 }
 
-/** 每一層的黑瓦飛簷：亮白灰泥飾邊 ＋ 深煙燻黑瓦廣簷 ＋ 內縮的四坡瓦面。 */
+/** 每一層的黑瓦飛簷：亮白灰泥飾邊 ＋ 深煙燻黑瓦廣簷 ＋ 收到上一層牆腳的四角錐台瓦裙。 */
 function keepEaveParts(): PartGroup[] {
   const trim = HIMEJI_KEEP_TIERS.map((tier, index) => ({
     position: [0, HIMEJI_CASTLE_BASE.topY + index * KEEP.tierPitch + KEEP.wallHeight + KEEP.trimThickness / 2, 0] as PartVec3,
@@ -50,18 +75,30 @@ function keepEaveParts(): PartGroup[] {
     position: [0, HIMEJI_CASTLE_BASE.topY + index * KEEP.tierPitch + KEEP.wallHeight + KEEP.trimThickness + KEEP.eaveThickness / 2, 0] as PartVec3,
     scale: [tier.width + KEEP.eaveOverhang * 2, KEEP.eaveThickness, tier.width + KEEP.eaveOverhang * 2] as PartVec3,
   }));
+  // 收分瓦裙：底面貼齊飛簷外緣、頂面收到上一層牆腳，兩個接面都同寬，
+  // 因此飛簷與上層白牆之間是完全封閉的斜面瓦，沒有任何懸空透光的縫。
+  const skirt = HIMEJI_KEEP_TIERS.slice(0, -1).map((tier, index) => {
+    const next = HIMEJI_KEEP_TIERS[index + 1];
+    const bottomHalf = (tier.width + KEEP.eaveOverhang * 2) / 2;
+    const topHalf = next.width / 2;
+    return part(
+      geo.cylinder(topHalf * SQUARE_RADIUS, bottomHalf * SQUARE_RADIUS, ROOF_SKIRT_HEIGHT, 4),
+      mat(KEEP.roofColor, { roughness: 0.8, flatShading: true }),
+      {
+        position: [
+          0,
+          HIMEJI_CASTLE_BASE.topY + index * KEEP.tierPitch + KEEP.wallHeight + KEEP.trimThickness + KEEP.eaveThickness + ROOF_SKIRT_HEIGHT / 2,
+          0,
+        ] as PartVec3,
+        rotation: [0, Math.PI / 4, 0] as PartVec3,
+      },
+      { castShadow: true },
+    );
+  });
   return [
     part(geo.box(1, 1, 1), mat(KEEP.trimColor, { roughness: 0.9 }), trim),
     part(geo.box(1, 1, 1), mat(KEEP.roofColor, { roughness: 0.84, flatShading: true }), eave, { castShadow: true }),
-    // 飛簷之上的收分瓦面：把下一層牆體的下緣收進屋瓦裡，側面完全封閉不透空。
-    part(geo.cone(1, 1, 4), mat(KEEP.roofColor, { roughness: 0.8, flatShading: true }), HIMEJI_KEEP_TIERS.map((tier, index) => {
-      const side = (tier.width + KEEP.eaveOverhang * 1.5) * 0.7071;
-      return {
-        position: [0, HIMEJI_CASTLE_BASE.topY + index * KEEP.tierPitch + KEEP.wallHeight + KEEP.roofSlopeHeight / 2 + KEEP.trimThickness, 0] as PartVec3,
-        rotation: [0, Math.PI / 4, 0] as PartVec3,
-        scale: [side, KEEP.roofSlopeHeight, side] as PartVec3,
-      };
-    }), { castShadow: true }),
+    ...skirt,
   ];
 }
 
@@ -185,6 +222,10 @@ function smallKeepParts(): PartGroup[] {
   const sides = [-1, 1];
   const corridorX = small.corridor.x;
   const tower = small.tower;
+  // 上層塔身下緣再往下埋 wallOverlap（躲進下層牆頂與白灰泥飾邊裡），
+  // 屋瓦再壓低 roofOverlap 蓋住牆頂，兩段牆體與屋瓦全程交疊、層間零縫隙。
+  const upperBottom = baseY + tower.lowerHeight + 0.09 - KEEP.wallOverlap;
+  const upperTop = baseY + tower.lowerHeight + 0.09 + tower.upperHeight;
   return mergeParts(
     part(geo.box(small.corridor.length, small.corridor.height, small.corridor.depth), mat(small.wallColor, { roughness: 0.88, flatShading: true }), sides.map((side) => ({
       position: [side * corridorX, baseY + small.corridor.height / 2, small.corridor.z] as PartVec3,
@@ -198,15 +239,15 @@ function smallKeepParts(): PartGroup[] {
     part(geo.box(tower.width + 0.14, 0.035, tower.depth + 0.14), mat(small.trimColor, { roughness: 0.9 }), sides.map((side) => ({
       position: [side * tower.x, baseY + tower.lowerHeight + 0.018, tower.z] as PartVec3,
     }))),
-    part(geo.box(tower.upperWidth, tower.upperHeight, tower.upperDepth), mat(small.wallColor, { roughness: 0.88, flatShading: true }), sides.map((side) => ({
-      position: [side * tower.x, baseY + tower.lowerHeight + 0.09 + tower.upperHeight / 2, tower.z] as PartVec3,
+    part(geo.box(tower.upperWidth, upperTop - upperBottom, tower.upperDepth), mat(small.wallColor, { roughness: 0.88, flatShading: true }), sides.map((side) => ({
+      position: [side * tower.x, (upperBottom + upperTop) / 2, tower.z] as PartVec3,
     })), { castShadow: true }),
     ...sides.map((side) => transformParts(hipRoofParts({
       width: tower.upperWidth,
       height: 0.16,
       tileColor: small.roofColor,
       eave: 0.1,
-    }), { position: [side * tower.x, baseY + tower.lowerHeight + 0.09 + tower.upperHeight, tower.z] })),
+    }), { position: [side * tower.x, upperTop - small.roofOverlap, tower.z] })),
   );
 }
 

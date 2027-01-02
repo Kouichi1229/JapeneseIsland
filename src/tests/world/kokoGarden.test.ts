@@ -16,6 +16,7 @@ import {
 import { kokoGardenParts } from '../../features/world/engine/kokoGardenParts';
 import { poseMatrix } from '../../features/world/engine/districtParts';
 import { islandObstacles, resolveIslandPosition } from '../../components/world/islandLayout';
+import { assertRoofBarsInsideGables } from './gableRoofGate';
 
 const ROOT = join(__dirname, '../../..');
 function findVerbIsland(): Island {
@@ -184,6 +185,29 @@ describe('好古園（池泉迴遊庭園）重製', () => {
           assert.ok(matrix[13] < 0.14, `錦鯉不可浮在水面之上（y=${matrix[13].toFixed(2)}）`);
         }
       }
+    }
+  });
+
+  it('茶室屋頂橫樑不再凸出黑瓦，屋身木樑全部收束在四根角柱之間', () => {
+    const parts = kokoGardenParts();
+    assertRoofBarsInsideGables(parts, {
+      gableColor: KOKO_TEA_HOUSE.gableColor,
+      barColors: [KOKO_TEA_HOUSE.gableColor],
+      label: '好古園茶室',
+      minChecked: 2,
+    });
+    // 地覆與長押的長度必須鎖在角柱柱心之間，屋前屋後都不會凸出木條。
+    const postSpan = KOKO_TEA_HOUSE.width + KOKO_TEA_HOUSE.engawa * 1.4;
+    const beams = parts.filter((group) => group.material.color === KOKO_TEA_HOUSE.beamColor
+      && group.geometry.startsWith('box|'));
+    assert.ok(beams.length > 0, '找不到茶室的橫向木樑');
+    for (const group of beams) {
+      const [, width, height, depth] = group.geometry.split('|').map(Number);
+      if (height > 0.06 || depth > 0.06) continue;
+      assert.ok(
+        width <= postSpan + 1e-9,
+        `木樑長度 ${width.toFixed(2)}m 超出角柱柱心間距 ${postSpan.toFixed(2)}m`,
+      );
     }
   });
 

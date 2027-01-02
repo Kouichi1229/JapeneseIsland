@@ -51,8 +51,8 @@ export const HIMEJI_MOAT = {
 export const HIMEJI_CASTLE_BASE = {
   radiusTop: 2.8,
   radiusBottom: 3.1,
-  /** 埋進草地 0.1m，視覺上緊貼地面、不會懸空。 */
-  bottomY: 0.46,
+  /** 埋進草地 0.2m：石垣底緣深嵌地面，任何角度都不會看到基座與草地的接縫。 */
+  bottomY: HIMEJI_LAWN_Y - 0.2,
   topY: HIMEJI_LAWN_Y + HIMEJI_PLATFORM_RISE,
   capRadius: 2.92,
   capHeight: 0.05,
