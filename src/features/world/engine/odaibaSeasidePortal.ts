@@ -13,6 +13,10 @@ import { geo, mat, mergeParts, part, type PartGroup, type PartPose, type PartVec
 const UNIT_BOX = geo.box(1, 1, 1);
 const UNIT_CYLINDER = geo.cylinder(1, 1, 1, 10);
 
+/** 和紙牌面厚度，以及文字貼圖層相對和紙面的最小外推量（≥0.02 才不會 Z-Fighting）。 */
+const PAPER_THICKNESS = 0.012;
+const FACE_GAP = 0.02;
+
 /** 拱門框架：柱腳、橫樑與牌面的唯一座標來源。 */
 export function odaibaSeasidePortalFrame(baseY: number) {
   const postTop = baseY + PARK.postHeight;
@@ -25,8 +29,12 @@ export function odaibaSeasidePortalFrame(baseY: number) {
     lintelHeight,
     boardCenterY: postTop + lintelHeight + PARK.boardHeight / 2 - 0.02,
     boardBottomY: postTop + lintelHeight - 0.02,
-    /** 牌面文字貼圖中心（牌框正面再前 2mm）。 */
-    faceZ: PARK.boardThickness / 2 + 0.002,
+    /**
+     * 和紙牌面中心：往牌框內咬 2mm，兩者不會共面；
+     * 文字貼圖平面則再往外 0.02，任何角度都不會鋸齒閃爍。
+     */
+    faceZ: PARK.boardThickness / 2 + PAPER_THICKNESS / 2 - 0.002,
+    textZ: PARK.boardThickness / 2 + PAPER_THICKNESS / 2 - 0.002 + PAPER_THICKNESS / 2 + FACE_GAP,
     /** 地面光圈中心。 */
     ringY: baseY + 0.012,
     /** 兩根木柱的世界座標（供碰撞與測試使用）。 */
@@ -82,7 +90,7 @@ export function odaibaSeasidePortalParts({ baseY }: { baseY: number }): PartGrou
         PARK.z + Math.cos(yaw) * frame.faceZ,
       ] as PartVec3,
       rotation: [0, yaw, 0] as PartVec3,
-      scale: [PARK.boardWidth * 0.9, PARK.boardHeight * 0.84, 0.012] as PartVec3,
+      scale: [PARK.boardWidth * 0.9, PARK.boardHeight * 0.84, PAPER_THICKNESS] as PartVec3,
     }),
     // 柱腳的石砌底座：把拱門牢牢壓在甲板上（不是插進木板縫裡）。
     part(UNIT_BOX, mat('#CFC9BA', { roughness: 0.96, flatShading: true }), [-1, 1].map((side) => ({
@@ -102,9 +110,9 @@ export function odaibaSeasidePortalBoardPose(baseY: number): PartPose {
   const frame = odaibaSeasidePortalFrame(baseY);
   return {
     position: [
-      PARK.x + Math.sin(PARK.yaw) * (frame.faceZ + 0.006),
+      PARK.x + Math.sin(PARK.yaw) * frame.textZ,
       frame.boardCenterY,
-      PARK.z + Math.cos(PARK.yaw) * (frame.faceZ + 0.006),
+      PARK.z + Math.cos(PARK.yaw) * frame.textZ,
     ] as PartVec3,
     rotation: [0, PARK.yaw, 0] as PartVec3,
   };

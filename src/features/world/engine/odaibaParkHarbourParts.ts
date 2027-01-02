@@ -9,12 +9,13 @@ import {
   ODAIBA_PARK_GUIDE_SIGN,
   ODAIBA_PARK_OFFICE,
   ODAIBA_PARK_PIER,
+  ODAIBA_PARK_PIER_SIGN,
   ODAIBA_PARK_SEA_BUS,
   ODAIBA_PARK_SURFACE,
   ODAIBA_PARK_WAITING_ROOM,
 } from '../../../data/world/odaibaParkLayout';
 import { geo, type PartGroup, type PartVec3 } from './districtParts';
-import { doublePostSign, gableRoof, many, one, railRun } from './odaibaParkKit';
+import { doublePostSign, gableRoof, many, one, railRun, signFaceOffsets } from './odaibaParkKit';
 import { getOdaibaParkTerrainHeight } from './odaibaParkTerrain';
 
 const PIER = ODAIBA_PARK_PIER;
@@ -48,7 +49,13 @@ function pierParts(): PartGroup[] {
       [PIER.maxX + 0.1, 0.7, centerZ],
       [PIER.maxX + 0.1, 0.7, PIER.maxZ - 0.4],
     ] as PartVec3[], { roughness: 0.96 }, {}, { castShadow: true }),
-    // 上橋斜坡：從海濱步道 0.30 爬升到橋面 0.78。
+    // 碼頭末端的繫船樁與迴船空間指示：海上巴士就在這裡靠泊。
+    many(geo.cylinder(0.16, 0.18, 0.62, 8), C.woodDark, [
+      [PIER.minX + 0.45, PIER_Y + 0.31, PIER.minZ + 0.5],
+      [PIER.maxX - 0.45, PIER_Y + 0.31, PIER.minZ + 0.5],
+      [PIER.maxX - 0.45, PIER_Y + 0.31, PIER.minZ + 2.6],
+    ] as PartVec3[], { roughness: 0.94 }, {}, { castShadow: true }),
+    // 上橋斜坡：從海濱大道 0.30 爬升到橋面 0.78。
     one(geo.box(PIER.ramp.maxX - PIER.ramp.minX, 0.1, 1.87), C.plankB, [
       (PIER.ramp.minX + PIER.ramp.maxX) / 2,
       (PIER_Y + ODAIBA_PARK_SURFACE.ground) / 2 - 0.05,
@@ -100,6 +107,9 @@ function waitingRoomParts(): PartGroup[] {
     // 正面（面海）落地玻璃與木框門。
     one(geo.box(room.width * 0.72, 1.5, 0.06), C.roofBlue, [room.x, baseY + 1.35, room.z - room.depth / 2 - 0.02], { roughness: 0.3, metalness: 0.25, emissive: C.lamp, emissiveIntensity: 0.18 }),
     one(geo.box(0.9, 1.9, 0.08), C.woodDark, [room.x - room.width * 0.28, baseY + 0.95, room.z - room.depth / 2 - 0.04], { roughness: 0.9 }),
+    // 候船室前的售票窗口與候船長椅（都貼著牆面，不凸進走道）。
+    one(geo.box(1.2, 0.9, 0.08), C.glass, [room.x + room.width * 0.3, baseY + 1.35, room.z - room.depth / 2 - 0.03], { roughness: 0.3, metalness: 0.25, emissive: C.lamp, emissiveIntensity: 0.16 }),
+    one(geo.box(1.3, 0.1, 0.34), C.woodLight, [room.x + room.width * 0.3, baseY + 0.5, room.z - room.depth / 2 - 0.24], { roughness: 0.9 }, {}, { castShadow: true }),
     // 側面高窗。
     many(geo.box(0.06, 0.8, 1.1), C.roofBlue, [-1, 1].map((side) => [
       room.x + side * (room.width / 2 + 0.01),
@@ -205,27 +215,52 @@ export function odaibaParkHarbourParts(): PartGroup[] {
     boardColor: C.wood,
     paperColor: C.paper,
   });
+  const pierSign = doublePostSign({
+    x: ODAIBA_PARK_PIER_SIGN.x,
+    z: ODAIBA_PARK_PIER_SIGN.z,
+    yaw: ODAIBA_PARK_PIER_SIGN.yaw,
+    baseY: getOdaibaParkTerrainHeight(ODAIBA_PARK_PIER_SIGN.x, ODAIBA_PARK_PIER_SIGN.z),
+    postSpan: ODAIBA_PARK_PIER_SIGN.postSpan,
+    postHeight: ODAIBA_PARK_PIER_SIGN.postHeight,
+    postSize: ODAIBA_PARK_PIER_SIGN.postSize,
+    boardWidth: ODAIBA_PARK_PIER_SIGN.boardWidth,
+    boardHeight: ODAIBA_PARK_PIER_SIGN.boardHeight,
+    boardThickness: ODAIBA_PARK_PIER_SIGN.boardThickness,
+    postColor: C.woodDark,
+    boardColor: C.wood,
+    paperColor: C.paper,
+  });
   return [
     ...pierParts(),
     ...seaBusParts(),
     ...waitingRoomParts(),
     ...officeParts(),
     ...guide.parts,
+    ...pierSign.parts,
   ];
 }
 
-/** 事務所門前導覽牌的牌面姿態。 */
-export function odaibaParkGuideSignPose() {
-  const sign = ODAIBA_PARK_GUIDE_SIGN;
-  const baseY = getOdaibaParkTerrainHeight(sign.x, sign.z);
+/** 雙柱木牌的共用姿態推算（文字貼圖一律外推 ≥0.02）。 */
+function signPose(sign: typeof ODAIBA_PARK_GUIDE_SIGN | typeof ODAIBA_PARK_PIER_SIGN, baseY: number) {
+  const face = signFaceOffsets(sign.boardThickness);
   return {
     position: [
-      sign.x + Math.sin(sign.yaw) * (sign.boardThickness / 2 + 0.01),
+      sign.x + Math.sin(sign.yaw) * face.textFace,
       baseY + sign.postHeight + sign.boardHeight / 2,
-      sign.z + Math.cos(sign.yaw) * (sign.boardThickness / 2 + 0.01),
+      sign.z + Math.cos(sign.yaw) * face.textFace,
     ] as PartVec3,
     rotation: [0, sign.yaw, 0] as PartVec3,
     width: sign.boardWidth * 0.84,
     height: sign.boardHeight * 0.76,
   };
+}
+
+/** 事務所門前導覽牌的牌面姿態。 */
+export function odaibaParkGuideSignPose() {
+  return signPose(ODAIBA_PARK_GUIDE_SIGN, getOdaibaParkTerrainHeight(ODAIBA_PARK_GUIDE_SIGN.x, ODAIBA_PARK_GUIDE_SIGN.z));
+}
+
+/** 船著場入口導覽牌的牌面姿態。 */
+export function odaibaParkPierSignPose() {
+  return signPose(ODAIBA_PARK_PIER_SIGN, getOdaibaParkTerrainHeight(ODAIBA_PARK_PIER_SIGN.x, ODAIBA_PARK_PIER_SIGN.z));
 }

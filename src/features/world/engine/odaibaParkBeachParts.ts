@@ -14,7 +14,7 @@ import {
   ODAIBA_PARK_SURFACE,
 } from '../../../data/world/odaibaParkLayout';
 import { geo, type PartGroup, type PartVec3 } from './districtParts';
-import { doublePostSign, gableRoof, many, one } from './odaibaParkKit';
+import { doublePostSign, gableRoof, many, one, signFaceOffsets } from './odaibaParkKit';
 import { getOdaibaParkTerrainHeight, odaibaParkShoreZ } from './odaibaParkTerrain';
 
 const BEACH = ODAIBA_PARK_BEACH;
@@ -150,6 +150,22 @@ function marineHouseParts(): PartGroup[] {
   ];
 }
 
+/** 金沙灘上的海灘傘與躺椅：把加寬的沙灘填滿度假感，全部貼在沙面上。 */
+function beachParasolParts(): PartGroup[] {
+  const spots: PartVec3[] = [
+    [14, -2.4],
+    [21, 0.6],
+    [31, 1.2],
+    [38, -1.2],
+  ].map(([x, z]) => [x, BEACH_Y, z] as PartVec3);
+  return [
+    many(geo.cylinder(0.05, 0.06, 2, 6), C.woodLight, spots.map(([x, y, z]) => [x, y + 1, z] as PartVec3), { roughness: 0.92 }, {}, { castShadow: true }),
+    many(geo.cone(1.15, 0.42, 8), C.sail[1], spots.map(([x, y, z]) => [x, y + 2.12, z] as PartVec3), { roughness: 0.85, flatShading: true }, {}, { castShadow: true }),
+    many(geo.box(0.7, 0.08, 1.35), C.sail[4], spots.map(([x, y, z]) => [x + 1.3, y + 0.28, z] as PartVec3), { roughness: 0.9 }, {}, { castShadow: true }),
+    many(geo.box(0.6, 0.06, 0.5), C.sail[4], spots.map(([x, y, z]) => [x + 1.3, y + 0.62, z - 0.62] as PartVec3), { roughness: 0.9 }, { rotation: [-0.5, 0, 0] }),
+  ];
+}
+
 /** 分區③的全部靜態造景片段。 */
 export function odaibaParkBeachParts(): PartGroup[] {
   const sign = doublePostSign({
@@ -172,6 +188,7 @@ export function odaibaParkBeachParts(): PartGroup[] {
     ...boardShedParts(),
     ...waterSportsParts(),
     ...marineHouseParts(),
+    ...beachParasolParts(),
     ...sign.parts,
   ];
 }
@@ -180,11 +197,12 @@ export function odaibaParkBeachParts(): PartGroup[] {
 export function odaibaParkBeachSignPose() {
   const sign = ODAIBA_PARK_BEACH_SIGN;
   const baseY = getOdaibaParkTerrainHeight(sign.x, sign.z);
+  const face = signFaceOffsets(sign.boardThickness);
   return {
     position: [
-      sign.x + Math.sin(sign.yaw) * (sign.boardThickness / 2 + 0.01),
+      sign.x + Math.sin(sign.yaw) * face.textFace,
       baseY + sign.postHeight + sign.boardHeight / 2,
-      sign.z + Math.cos(sign.yaw) * (sign.boardThickness / 2 + 0.01),
+      sign.z + Math.cos(sign.yaw) * face.textFace,
     ] as PartVec3,
     rotation: [0, sign.yaw, 0] as PartVec3,
     width: sign.boardWidth * 0.84,

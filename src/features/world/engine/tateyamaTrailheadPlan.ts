@@ -8,6 +8,12 @@
 import { TATEYAMA_TRAILHEAD as SITE } from '../../../data/world/tateyamaLayout';
 import { nestedPose, type PartPose, type PartVec3 } from './districtParts';
 
+/** 文字貼圖層相對和紙面的最小外推量（≥0.02 才不會 Z-Fighting 閃爍）。 */
+const SIGN_FACE_GAP = 0.02;
+/** 石砌基座底部沉進雪面的深度：只吃 3cm，防止抬升後整棟山莊浮空。 */
+export const TATEYAMA_HUT_BASE_SINK = 0.03;
+const SIGN_PAPER_THICKNESS = 0.012;
+
 /** 屋瓦比牆體外擴的尺寸：左右各 0.1、前後各 0.05，往外再吃 `eave`／`eaveZ`。 */
 const ROOF_WIDTH_EXTRA = 0.2;
 const ROOF_DEPTH_EXTRA = 0.1;
@@ -46,10 +52,11 @@ export function tateyamaRoofProfile() {
   const shiftX = (roof.eave / 2) * Math.cos(slope);
   /** 斜瓦板中心相對屋簷下緣的高度（＝`closedGableRoofParts` 的 `slabCenterY`）。 */
   const slabCenterY = height / 2 - (roof.eave / 2) * Math.sin(slope);
-  const wallBaseY = hut.baseHeight;
+  const wallBaseY = SITE.groundY + hut.baseHeight - TATEYAMA_HUT_BASE_SINK;
   const wallTopY = wallBaseY + hut.wallHeight;
   const roofBaseY = wallTopY - ROOF_OVERLAP;
   return {
+    groundY: SITE.groundY,
     halfWidth,
     height,
     slope,
@@ -106,7 +113,7 @@ export function tateyamaHutPose(localX: number, y: number, localZ: number, extra
   return {
     position: [
       hut.x + Math.cos(hut.yaw) * localX - Math.sin(hut.yaw) * localZ,
-      y,
+      SITE.groundY + y,
       hut.z + Math.sin(hut.yaw) * localX + Math.cos(hut.yaw) * localZ,
     ] as PartVec3,
     rotation: [0, hut.yaw, 0] as PartVec3,
@@ -136,6 +143,8 @@ export function tateyamaHutSignFrame() {
   return {
     x,
     z,
+    /** 立柱腳踩的雪地表面高度（山莊廣場的基準）。 */
+    baseY: SITE.groundY,
     yaw: hut.yaw,
     boardWidth: sign.boardWidth,
     boardHeight: sign.boardHeight,
@@ -146,20 +155,23 @@ export function tateyamaHutSignFrame() {
     postSize: sign.postSize,
     /** 立柱高度＝牌框下緣（柱頂不穿出牌面）。 */
     postHeight: sign.boardBottomY,
-    /** 牌面文字貼圖的中心（牌框正面再前 2mm，不與牌框共面閃爍）。 */
-    faceY: sign.boardBottomY + sign.boardHeight / 2,
-    faceZ: sign.boardThickness / 2 + 0.002,
+    /** 牌面文字貼圖的中心（相對雪地表面；距和紙面 ≥0.02，不與牌框共面閃爍）。 */
+    faceY: SITE.groundY + sign.boardBottomY + sign.boardHeight / 2,
+    /** 和紙牌面中心：往牌框內咬 2mm，不與牌框共面。 */
+    paperZ: sign.boardThickness / 2 + SIGN_PAPER_THICKNESS / 2 - 0.002,
+    /** 文字貼圖平面：距和紙面 ≥0.02。 */
+    faceZ: sign.boardThickness / 2 + SIGN_PAPER_THICKNESS / 2 - 0.002 + SIGN_PAPER_THICKNESS / 2 + SIGN_FACE_GAP,
   };
 }
 
-/** 山莊正面看板的文字牌面姿態（牌框正面再前 8mm，不與牌框共面閃爍）。 */
+/** 山莊正面看板的文字牌面姿態（牌框外 ≥0.02，不與牌框共面閃爍）。 */
 export function tateyamaHutBoardPose(): PartPose {
   const sign = tateyamaHutSignFrame();
   return {
     position: [
-      sign.x + Math.sin(sign.yaw) * (sign.faceZ + 0.008),
+      sign.x + Math.sin(sign.yaw) * sign.faceZ,
       sign.faceY,
-      sign.z + Math.cos(sign.yaw) * (sign.faceZ + 0.008),
+      sign.z + Math.cos(sign.yaw) * sign.faceZ,
     ] as PartVec3,
     rotation: [0, sign.yaw, 0] as PartVec3,
   };
@@ -169,7 +181,7 @@ export function tateyamaHutBoardPose(): PartPose {
 export function tateyamaHutMetrics() {
   const hut = SITE.hut;
   const profile = tateyamaRoofProfile();
-  const totalHeight = profile.ridgeY;
+  const totalHeight = profile.ridgeY - SITE.groundY;
   return {
     totalHeight,
     width: hut.width,

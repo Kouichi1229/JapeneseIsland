@@ -92,6 +92,18 @@ describe('東京都・台場（推測與傳聞島）：彩虹大橋內收、富�
     const bridge = ODAIBA_BRIDGE;
     // 前移（Z 變大，更靠近前側視角）且錨碇端收進島內。
     assert.ok(bridge.z > -1.9, '彩虹大橋沒有往島內前移');
+    // 第二波施工單：整座橋前移到入口灰色圓形廣場（半徑 3.3、中心 z=6.51）前緣附近，
+    // 但護欄與廣場石圈仍留 ≥0.4m 淨距，玩家從廣場走上橋不會卡住。
+    const plazaFrontZ = 6.51 - 3.3;
+    const bridgeEdgeZ = bridge.z + bridge.halfWidth;
+    assert.ok(bridge.z >= 1.2, '彩虹大橋沒有前移到入口廣場前緣');
+    assert.ok(plazaFrontZ - bridgeEdgeZ >= 0.4 && plazaFrontZ - bridgeEdgeZ <= 2, '彩虹大橋離入口廣場太遠或已經壓到石圈上');
+    // 南側護欄與富士電視台台階廣場前緣至少留 3m 草地（重整前只有 0.45m）。
+    const fujiFrontZ = FUJI_TV.z + FUJI_TV.podium.halfDepth + FUJI_TV.steps.depth * FUJI_TV.steps.count;
+    assert.ok(bridge.z - bridge.halfWidth - fujiFrontZ >= 3, '彩虹大橋仍貼著富士電視台');
+    // 引道起點往右（＋X），橋下水池也跟著往前、往右平移。
+    assert.ok(bridge.rampStartX >= 2.8, '引道沒有往右讓開入口廣場');
+    assert.ok(ODAIBA_COVE.z > -3 && ODAIBA_COVE.x > 7.7, '橋下的灣岸水池沒有跟著橋一起前移');
     assert.ok(bridge.modelEndX < 10.35, '錨碇端仍頂在島緣');
     const anchorHalfDepth = bridge.halfWidth + 0.18;
     const anchorOuter = Math.hypot(bridge.modelEndX - 0.34 + 0.5, Math.abs(bridge.z) + anchorHalfDepth);
@@ -212,6 +224,22 @@ describe('東京都・台場（推測與傳聞島）：彩虹大橋內收、富�
     const boardPose = odaibaSeasidePortalBoardPose(baseY);
     assert.ok((boardPose.position as readonly number[])[1] > frame.baseY + 1);
     assert.deepEqual(floatingFragments(parts, baseY + 0.02).map((entry) => entry.color), [], '拱門有懸空構件');
+  });
+
+  it('入口指示牌的文字貼圖層外推 ≥0.02，不再出現鋸齒灰白閃爍破圖', () => {
+    const frame = odaibaSeasidePortalFrame(ODAIBA_BOARDWALK.y);
+    const boardFace = ODAIBA_SEASIDE_PARK.boardThickness / 2;
+    // 文字平面：距牌框正面、距和紙牌面都必須 ≥0.02。
+    assert.ok(frame.textZ - boardFace >= 0.02, `文字層只外推 ${(frame.textZ - boardFace).toFixed(3)}m`);
+    const paperFace = frame.faceZ + 0.012 / 2;
+    assert.ok(frame.textZ - paperFace >= 0.02, '文字平面與和紙牌面共面（會 Z-Fighting）');
+    // 和紙牌面往牌框內咬 2mm，兩者不會共面。
+    assert.ok(frame.faceZ - 0.012 / 2 < boardFace, '和紙牌面與牌框共面');
+    const pose = odaibaSeasidePortalBoardPose(ODAIBA_BOARDWALK.y);
+    const yaw = ODAIBA_SEASIDE_PARK.yaw;
+    const normal = (pose.position as readonly number[])[0] * Math.sin(yaw) + (pose.position as readonly number[])[2] * Math.cos(yaw);
+    const boardNormal = ODAIBA_SEASIDE_PARK.x * Math.sin(yaw) + ODAIBA_SEASIDE_PARK.z * Math.cos(yaw);
+    assert.ok(Math.abs(normal - boardNormal - frame.textZ) < 1e-6, '文字牌面沒有放在外推後的平面上');
   });
 
   it('木棧道長椅與自由女神像石座、欄杆保持 ≥0.4m 淨距（零重疊穿模）', () => {
