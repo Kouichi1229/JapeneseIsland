@@ -2,50 +2,22 @@
 
 import type { ReactElement } from 'react';
 import { C } from './palette';
-import { Windmill } from './props';
 import { DistrictSpot } from './DistrictSpot';
-import { mergeParts, type PartGroup } from '../../../features/world/engine/districtParts';
+import { mergeParts } from '../../../features/world/engine/districtParts';
 import {
-  at, boardwalkAt, deerAt, fenceRing, flowerFieldAt, groundAt, lanternAt, machiyaAt, one, pagodaAt, pineAt,
-  pondAt, rockGardenAt, sakuraAt, shrineAt, stallAt, teaHouseAt,
+  deerAt, groundAt, lanternAt, one, pagodaAt, pineAt, pondAt, rockGardenAt, sakuraAt, shrineAt, teaHouseAt,
 } from '../../../features/world/engine/districtKit';
+import { furanoSpotParts } from '../../../features/world/engine/furanoClusterParts';
 
 /** 形容詞・理由・對比三島的街區模型 */
 export function renderModifierDistrict(id: string, night = false): ReactElement | null {
   switch (id) {
+    // 北海道富良野島：三個打卡點各自是「花丘展望台／森林精靈露台／風景牧場」，
+    // 幾何全部走 `furanoClusterParts`，與島上的走面高度、碰撞共用同一份座標。
     case 'adj-spot-1':
-      return <DistrictSpot parts={mergeParts(
-        groundAt(2.6, '#cfd3ae'),
-        flowerFieldAt([0, 0, 0]),
-        machiyaAt([-1.85, 0, -1.5], 0.55, { width: 1.1, height: 1.0, body: '#e9d8b8', roof: '#6b4b45', noren: '#8a5a8f' }, night),
-        sakuraAt([1.9, 0, 0.4], 0.7, '#f7d36b'),
-        stallAt([0, 0, 2.1], 0, '#9b72b0', night),
-      )}>
-        <Windmill position={[1.7, 0, -1.55]} scale={0.9} />
-      </DistrictSpot>;
     case 'adj-spot-2':
-      return <DistrictSpot parts={mergeParts(
-        groundAt(2.5, '#c8c6b4'),
-        machiyaAt([-1.35, 0, -1.2], Math.PI / 2, { width: 0.9, height: 0.9, body: '#7a5237', roof: '#4a3a2f', noren: '#d9a04f' }, night),
-        machiyaAt([-1.35, 0, 0.1], Math.PI / 2, { width: 0.9, height: 1.0, body: '#8a6246', roof: '#4a3a2f', noren: '#7fa9c9' }, night),
-        machiyaAt([1.35, 0, -0.6], -Math.PI / 2, { width: 0.9, height: 0.95, body: '#7a5237', roof: '#4a3a2f', noren: '#c2452f' }, night),
-        machiyaAt([1.35, 0, 0.7], -Math.PI / 2, { width: 0.9, height: 1.05, body: '#8a6246', roof: '#4a3a2f', noren: '#f3c74f' }, night),
-        boardwalkAt([0, 0, 0], 4.0, 0.9),
-        pineAt([-1.9, 0, -1.9], 0.9, C.greenDark),
-        pineAt([1.9, 0, -1.9], 0.9, C.greenDark),
-      )} />;
     case 'adj-spot-3':
-      return <DistrictSpot parts={mergeParts(
-        groundAt(2.5, '#c8d3a8'),
-        machiyaAt([1.5, 0, -1.2], -0.6, { width: 1.0, height: 0.9, body: '#f4f1e6', roof: '#8a5a4a', noren: '#6b9a5e', lantern: false }, night),
-        fenceRing(2.05, 10, 0.18, C.woodLight),
-        ...[[1.0, 0.3], [1.6, 1.1], [0.4, 1.5]].map(([x, z]) => at(mergeParts(
-          one('dodecahedron|0.18|0', '#f7f4ec', [0, 0.2, 0], { roughness: 0.95, flatShading: true }),
-          one('sphere|0.09|8|6', '#3a3634', [0.18, 0.28, 0], { roughness: 0.9 }),
-        ), { position: [x, 0, z] })),
-      )}>
-        <Windmill position={[-0.7, 0, -0.6]} scale={1.1} />
-      </DistrictSpot>;
+      return <DistrictSpot parts={furanoSpotParts(id, night)} />;
     case 'reason-spot-1':
       return <DistrictSpot parts={mergeParts(
         groundAt(2.5, '#cfc9b4'),

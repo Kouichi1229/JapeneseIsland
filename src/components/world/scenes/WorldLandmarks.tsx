@@ -32,6 +32,7 @@ import VocabAdventureIslandLandmark from './landmarks/vocabAdventureIsland';
 import { OkinawaStreetLandmark } from '../../islands/okinawa/okinawaModels';
 import { ShizuokaFujiLandmark } from './landmarks/fuji';
 import { TempleJoyaLandmark } from './landmarks/templeJoya';
+import { FuranoLandmark } from './landmarks/furano';
 import { HimejiMoatedCastleLandmark } from './landmarks/himeji';
 import { GlowOrb, Lantern, Roof, Steam, Torii, Tree } from './worldDecor';
 import { WORLD_PORTAL_POSITION, type WorldTheme } from './worldConfig';
@@ -68,11 +69,7 @@ export function Landmark({ item, theme, walkMode = false, modalOpen = false, onO
       <mesh position={[2.45, 1.32, -0.68]}><boxGeometry args={[0.22, 0.28, 0.22]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#e8dcc4'} emissive={windowEmissive} emissiveIntensity={windowIntensity} flatShading /></mesh>
     </group>;
     case 'himeji-castle': return <HimejiMoatedCastleLandmark night={night} />;
-    case 'furano-flower': return <group>
-      {['#9b72b0', '#f3c74f', '#d95b5e', '#88b8d3', '#f3dfaa'].map((color, row) => <group key={color} position={[-1.8 + row * 0.83, 0.63, 0]}><mesh scale={[0.22, 0.07, 2.55]}><boxGeometry args={[1, 1, 1]} /><meshStandardMaterial color={color} roughness={1} flatShading /></mesh>{Array.from({ length: 8 }, (_, i) => <mesh key={i} position={[0, 0.14, -1.05 + i * 0.3]}><dodecahedronGeometry args={[0.13, 0]} /><meshStandardMaterial color={color} flatShading /></mesh>)}</group>)}
-      <group position={[1.3, 0.58, -1.45]}><mesh position={[0, 0.46, 0]}><boxGeometry args={[1.35, 0.92, 1.1]} /><meshStandardMaterial color="#d9a77b" roughness={0.94} /></mesh><mesh position={[0, 0.5, 0.57]}><boxGeometry args={[0.34, 0.3, 0.02]} /><meshStandardMaterial color={night ? '#ffe9c4' : '#5b4a3a'} emissive={windowEmissive} emissiveIntensity={windowIntensity} /></mesh><Roof position={[0, 1.12, 0]} width={1.08} color="#674b4b" /></group>
-      <Windmill />
-    </group>;
+    case 'furano-flower': return <FuranoLandmark />;
     case 'kinkakuji': return <FukuiDinosaurLandmark night={night} />;
     case 'nara-pagoda': return <group>
       {[0, 1, 2, 3, 4].map((i) => <group key={i} position={[0, 0.62 + i * 0.61, 0]}><mesh position={[0, 0.27, 0]}><boxGeometry args={[0.55 - i * 0.055, 0.56, 0.55 - i * 0.055]} /><meshStandardMaterial color="#8c493b" roughness={0.9} flatShading /></mesh><mesh position={[0, 0.56, 0]}><cylinderGeometry args={[1.18 - i * 0.17, 0.84 - i * 0.13, 0.13, 4]} /><meshStandardMaterial color="#3d3433" roughness={0.82} flatShading /></mesh></group>)}
@@ -262,18 +259,6 @@ export function TransferGate({ modalOpen, onOpenPortal }: { modalOpen: boolean; 
     <Html position={[0, 4.5, 0]} center distanceFactor={22} zIndexRange={[1, 10]} style={{ pointerEvents: modalOpen ? 'none' : 'auto' }}>
       <button type="button" className={`portal-label portal-trigger ${WORLD_FLOAT_LABEL_CLASS}`} onClick={(e) => { e.stopPropagation(); playPortalWarp(); onOpenPortal(); }}><GameIcon name="bolt" size={14} /> 港口 · 群島傳送陣</button>
     </Html>
-  </group>;
-}
-
-export function Windmill() {
-  const rotor = useRef<THREE.Group>(null);
-  useFrame((_, delta) => { if (rotor.current) rotor.current.rotation.z += delta * 0.65; });
-  return <group position={[-0.5, 0.5, -0.45]}>
-    <mesh position={[0, 0.42, 0]}><coneGeometry args={[0.2, 0.85, 5]} /><meshStandardMaterial color="#eee4d0" /></mesh>
-    <group ref={rotor} position={[0, 0.85, 0]}>{[0, Math.PI / 2, Math.PI, Math.PI * 1.5].map((angle) =>
-      <mesh key={angle} position={[Math.cos(angle) * 0.32, Math.sin(angle) * 0.32, 0]} rotation={[0, 0, angle]}>
-        <boxGeometry args={[0.56, 0.09, 0.06]} /><meshStandardMaterial color="#fff3dd" />
-      </mesh>)}</group>
   </group>;
 }
 

@@ -75,13 +75,13 @@ export const ISLANDS_A: Island[] = [
     "radius": 10.5,
     "position": WORLD_ISLAND_POSITIONS['adjective-island'],
     "landmarkType": "furano-flower",
-    "landmarkName": "富良野・彩虹花田",
-    "season": "spring",
+    "landmarkName": "富良野・拼布之路彩虹花海",
+    "season": "summer",
     "prefecture": "北海道・富良野",
     "spots": [
-      { "id": "adj-spot-1", "name": "富田農場（彩虹花田）", "description": "薰衣草與七彩花帶鋪滿丘陵的北海道夏日經典。", "offset": [0, -6.15], "kind": "garden" },
-      { "id": "adj-spot-2", "name": "森林精靈露台（小木屋）", "description": "林間木棧道串起溫暖燈火的手作工藝小木屋群。", "offset": [-6.0, 4.35], "kind": "market" },
-      { "id": "adj-spot-3", "name": "富良野風車牧場", "description": "迎著微風旋轉的白色風車與遼闊草原。", "offset": [6.0, 4.35], "kind": "tower" }
+      { "id": "adj-spot-1", "name": "富田農場（波浪彩虹花海）", "description": "七彩花毯沿緩坡層層鋪開，正後方是覆雪的十勝岳連峰。", "offset": [0, -6.15], "kind": "garden" },
+      { "id": "adj-spot-2", "name": "森林精靈露台（針葉林小木屋）", "description": "高聳針葉林間的架高木棧道，串起四間尖頂童話小木屋與暖黃燈火。", "offset": [-6.0, 4.35], "kind": "market" },
+      { "id": "adj-spot-3", "name": "富良野風景牧場（紅頂穀倉）", "description": "紅頂圓筒穀倉、木造牛舍與散落草原的牧草捲，黑白乳牛在旁吃草。", "offset": [6.0, 4.35], "kind": "tower" }
     ]
   },
   {

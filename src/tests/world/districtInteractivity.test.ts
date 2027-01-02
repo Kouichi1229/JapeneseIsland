@@ -51,7 +51,6 @@ describe('首頁世界群島・互動與動畫物件維持獨立 mesh', () => {
   it('逐幀動畫或帶點擊的裝飾物仍由原本的獨立元件繪製', () => {
     const expectations: Array<[string, string[]]> = [
       ['src/components/world/districts/foundationDistricts.tsx', ['<WoodenBoat', '<RiceScoopMonument']],
-      ['src/components/world/districts/modifierDistricts.tsx', ['<Windmill']],
       ['src/components/world/districts/tenseDistricts.tsx', ['<ChimeCorridor', '<SuspensionBridge', '<SnowWalls', '<DamWall', '<FujiTVBuilding', '<LibertyStatue', '<RainbowBridge', '<GasshoHouse']],
       ['src/components/world/districts/expressionDistricts.tsx', ['<VolcanoRocks', '<OnsenPool', '<SteamPuffs', '<PirateShip', '<BambooGrove']],
       ['src/components/world/districts/masteryDistricts.tsx', ['<Waterfall']],
@@ -60,6 +59,13 @@ describe('首頁世界群島・互動與動畫物件維持獨立 mesh', () => {
       const source = read(file);
       for (const tag of tags) assert.ok(source.includes(tag), `${file} 少了獨立元件 ${tag}`);
     }
+  });
+
+  it('富良野島三個打卡點依施工單改為純 InstancedMesh 街區（歐風大風車已移除）', () => {
+    const source = read('src/components/world/districts/modifierDistricts.tsx');
+    assert.match(source, /furanoSpotParts\(id, night\)/);
+    assert.equal(source.includes('<Windmill'), false);
+    assert.equal(source.includes('<mesh'), false);
   });
 
   it('蒸氣與風車轉子仍是 useFrame 動畫，沒有被併進 InstancedMesh', () => {

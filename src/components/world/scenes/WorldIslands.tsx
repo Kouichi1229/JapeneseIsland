@@ -19,6 +19,7 @@ import {
   resolveIslandSpots,
 } from '../islandLayout';
 import { LOVE_LANDMARK_PLAN, WORD_ADVENTURE_LANDMARK_PLAN } from '../../../features/world/engine/islandLandmarkPlan';
+import { FURANO_LANDSCAPE_AVOID } from '../../../features/world/engine/furanoLayout';
 import { NATURAL_SPOT_IDS, NIGHT_AMBER, NightModeContext, isNaturalIsland, isNaturalSpot } from '../nightLighting';
 import NpcSpeechBubble from '../NpcSpeechBubble';
 import { playIslandTap } from '../../../utils/soundEffects';
@@ -171,9 +172,9 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
       <mesh position={[0, 0.43, 0]} castShadow receiveShadow><cylinderGeometry args={[radius, radius, 0.24, 12]} /><meshStandardMaterial color={dimmed ? '#64716f' : groundTint} flatShading roughness={0.94} emissive={mastered ? '#b48c32' : natural && night ? '#3d5a86' : '#000000'} emissiveIntensity={mastered ? 0.16 : natural && night ? 0.24 : 0} /></mesh>
     </>}
     {item.hidden && item.landmarkType !== 'energy-dome' && <SecretCloudHalo radius={surfaceRadius} unlocked={!locked} />}
-    {item.landmarkType !== 'energy-dome' && !immersiveModel && <SeasonalLandscaping season={item.season} radius={radius} spots={spots} night={night} groundDetail={item.id === 'keigo-island' ? 4 : 14} avoid={item.id === 'voice-island' ? BEPPU_SEASONAL_AVOID : undefined} treeAvoid={item.landmarkType === 'fuji-shrine' ? FUJI_MIHO_MATSUBARA.treeAvoid : undefined} />}
+    {item.landmarkType !== 'energy-dome' && !immersiveModel && <SeasonalLandscaping season={item.season} radius={radius} spots={spots} night={night} groundDetail={item.id === 'keigo-island' ? 4 : 14} avoid={item.id === 'voice-island' ? BEPPU_SEASONAL_AVOID : item.id === 'adjective-island' ? FURANO_LANDSCAPE_AVOID : undefined} treeAvoid={item.landmarkType === 'fuji-shrine' ? FUJI_MIHO_MATSUBARA.treeAvoid : item.id === 'adjective-island' ? FURANO_LANDSCAPE_AVOID : undefined} />}
     {/* 別府島的步道、池畔與溪谷全部由地標自繪，不再疊加通用造景水池。 */}
-    {!immersiveModel && item.landmarkType !== 'shrine-goshuin' && item.landmarkType !== 'temple-joya' && item.landmarkType !== 'japan-map' && item.landmarkType !== 'fuji-shrine' && item.landmarkType !== 'knowledge-island' && !['kana-island', 'keigo-island', 'conjecture-island', 'voice-island'].includes(item.id) && <IslandPathwork radius={radius} spots={spots} naturalSpotIds={natural ? naturalSpotSet : NATURAL_SPOT_IDS} />}
+    {!immersiveModel && item.landmarkType !== 'shrine-goshuin' && item.landmarkType !== 'temple-joya' && item.landmarkType !== 'japan-map' && item.landmarkType !== 'fuji-shrine' && item.landmarkType !== 'knowledge-island' && !['kana-island', 'keigo-island', 'conjecture-island', 'voice-island', 'adjective-island'].includes(item.id) && <IslandPathwork radius={radius} spots={spots} naturalSpotIds={natural ? naturalSpotSet : NATURAL_SPOT_IDS} />}
     {showSpotPins && spots.map((spot) => {
       if (spot.id === 'particle-spot-2') {
         return <group key={spot.id}>
@@ -217,7 +218,7 @@ export function IslandView({ item, index = 0, onTravel, theme, completion = 0, d
       // 固定在島面，階梯高度只影響角色站立高度，群組本身不會被抬高。
       return <SpotLandmarkMesh key={spot.id} spot={spot} visited={visitedSpotIds.includes(spot.id)} onVisit={() => tapVisit(spot)} groundY={islandLandmarkBaseY(item, spot)} />;
     })}
-    {!natural && !immersiveModel && item.landmarkType !== 'energy-dome' && !['keigo-island', 'conjecture-island'].includes(item.id) && [[-radius * 0.78, 0.58, -radius * 0.04], [radius * 0.78, 0.58, -radius * 0.04]].map((position, i) => <Lantern key={`season-lantern-${i}`} position={position as [number, number, number]} night={night || mastered} />)}
+    {!natural && !immersiveModel && item.landmarkType !== 'energy-dome' && !['keigo-island', 'conjecture-island', 'adjective-island'].includes(item.id) && [[-radius * 0.78, 0.58, -radius * 0.04], [radius * 0.78, 0.58, -radius * 0.04]].map((position, i) => <Lantern key={`season-lantern-${i}`} position={position as [number, number, number]} night={night || mastered} />)}
     {natural && night && <Fireflies position={[0, 0.62, 0]} radius={radius * 0.7} count={mobile ? 12 : 22} />}
     {night && item.spots.filter((spot) => isNaturalSpot(spot.id)).map((spot) => <Fireflies key={`firefly-${spot.id}`} position={[spot.offset[0], 0.6, spot.offset[1]]} radius={2.1} count={10} />)}
     {night && nightGlow && <>
