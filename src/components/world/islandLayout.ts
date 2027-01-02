@@ -11,6 +11,13 @@ import {
   resolveHimejiMoat,
 } from '../../features/world/engine/himejiMoat';
 import { kokoGardenObstacles } from '../../features/world/engine/kokoGarden';
+import {
+  FURANO_GUIDE_POSITION,
+  FURANO_SHOP_POSITION,
+  FURANO_SPOT_OFFSETS,
+  furanoIslandObstacles,
+  furanoTerrainHeight,
+} from '../../features/world/engine/furanoLayout';
 import { engyojiObstacles } from '../../features/world/engine/engyojiTemple';
 import { isOkinawaIslandId } from '../../utils/okinawaIsland';
 import {
@@ -1108,6 +1115,8 @@ const THEMED_SPOT_OFFSETS: Record<string, Record<string, [number, number]>> = {
   },
   // 知識之島：樓門前、主殿前與太鼓橋橋面，與 3D 實景和碰撞箱共用座標。
   'knowledge-island': KNOWLEDGE_SPOT_OFFSETS,
+  // 富良野島：花丘山頂展望台、森林精靈露台與風景牧場，與花海／青池／山稜共用座標。
+  'adjective-island': FURANO_SPOT_OFFSETS,
 };
 
 /** 京都島與福井／大分兩島的打卡點改用島上實際景點座標；其餘島嶼直接回傳原始資料。 */
@@ -1310,6 +1319,8 @@ export function islandGroundHeight(island: Island, x: number, z: number): number
   if (island.landmarkType === 'temple-joya') return templeJoyaWalkHeightAt(x, z);
   // 姬路島：草地 → 朱紅木橋緩坡 → 石垣基座頂（護城河水面不列入走面）。
   if (island.landmarkType === 'himeji-castle') return himejiTerrainHeightAt(x, z);
+  // 富良野島：草地 → 拼布之路彩虹花丘緩坡 → 森林精靈露台的架高木棧道。
+  if (island.id === 'adjective-island') return furanoTerrainHeight(x, z);
   return ISLAND_SURFACE_Y;
 }
 
@@ -1343,6 +1354,8 @@ export function islandShopPosition(radius: number, island?: Island): [number, nu
   if (island?.id === 'keigo-island') return [KANAZAWA_SHOP_POSITION[0], KANAZAWA_SHOP_POSITION[1]];
   // 別府島右後方是九重夢吊橋的溪谷，特產店改站入口廣場右側。
   if (island?.id === 'voice-island') return [BEPPU_SHOP_POSITION[0], BEPPU_SHOP_POSITION[1]];
+  // 富良野島右後方是風景牧場、右前方是白金青池，特產店改站入口廣場右側的草地。
+  if (island?.id === 'adjective-island') return [FURANO_SHOP_POSITION[0], FURANO_SHOP_POSITION[1]];
   return [radius * 0.52, -radius * 0.5];
 }
 
@@ -1352,6 +1365,8 @@ export function islandNpcPosition(radius: number, island?: Island): [number, num
   // 金澤島的導覽巫女站到鼓門左側，不擋住中央迎賓通道。
   if (island?.id === 'keigo-island') return [KANAZAWA_GUIDE_POSITION[0], KANAZAWA_GUIDE_POSITION[1]];
   if (island?.landmarkType === 'knowledge-island') return [KNOWLEDGE_NPC_POSITION[0], KNOWLEDGE_NPC_POSITION[1]];
+  // 富良野島的導覽人偶站在入口廣場與花丘之間的碎石路上，正前方是彩虹花海。
+  if (island?.id === 'adjective-island') return [FURANO_GUIDE_POSITION[0], FURANO_GUIDE_POSITION[1]];
   // 姬路島的導覽人偶站到入口廣場右側：正前方是護城河朱紅木橋的橋頭，不能站人。
   if (island?.landmarkType === 'himeji-castle') return [3.4, 5.6];
   return [0, radius * 0.5];
@@ -1458,6 +1473,10 @@ export function islandObstacles(island: Island, includeSpots = false, walkMode =
     // 富士山、淺間大社本殿與明神大鳥居、湧玉池、白絲瀑布弧形岩壁與碧潭、三保松原松樹各自獨立；
     // 石燈籠參道、砂濱與潭畔觀景處保持可步行。
     for (const obstacle of fujiIslandObstacles()) obstacles.push(obstacle);
+  } else if (island.id === 'adjective-island') {
+    // 十勝岳山腳、白金青池水體、針葉樹幹、四間小木屋、棧道護欄、紅頂穀倉、
+    // 牛舍、牧草捲、乳牛、圍欄與山頂展望台各自獨立；花丘緩坡與石板路保持可步行。
+    for (const obstacle of furanoIslandObstacles()) obstacles.push(obstacle);
   } else if (island.landmarkType === 'temple-joya') {
     // 古剎島縮圖的量體全是矩形碰撞箱（雷門、仲見世、寶藏門、常香爐、大本堂、鐘樓、五重塔）
     // 與高台邊緣，圓形障礙表達不了；`resolveIslandPosition` 會直接轉呼叫

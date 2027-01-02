@@ -53,12 +53,12 @@ export const islandEn: Record<string, IslandTranslation> = {
     name: 'Adjective Garden Island',
     subtitle: 'Adjective conjugation and expression',
     description: 'Grow adjective forms and expressions, from the basics to advanced usage.',
-    landmarkName: 'Furano · Rainbow Flower Fields',
+    landmarkName: 'Furano · Patchwork Road Rainbow Fields',
     prefecture: 'Hokkaido · Furano',
     spots: {
-      'adj-spot-1': { name: 'Tomita Farm (Rainbow Fields)', description: 'Lavender and rainbow ribbons of flowers across the hills — a Hokkaido summer classic.' },
-      'adj-spot-2': { name: 'Forest Elf Terrace (Cabins)', description: 'A wooden boardwalk links warmly lit craft cabins in the woods.' },
-      'adj-spot-3': { name: 'Furano Windmill Farm', description: 'A white windmill turning in the breeze above open grassland.' },
+      'adj-spot-1': { name: 'Tomita Farm (Rolling Rainbow Fields)', description: 'Seven ribbons of colour roll down the hillside, with the snow-capped Tokachi range right behind.' },
+      'adj-spot-2': { name: 'Forest Elf Terrace (Conifer Cabins)', description: 'A raised wooden boardwalk threads tall conifers and four steep-roofed fairy-tale cabins lit by warm lanterns.' },
+      'adj-spot-3': { name: 'Furano Scenic Farm (Red Silo)', description: 'A red cylindrical silo, a timber barn, golden hay bales across the pasture and black-and-white cows grazing.' },
     },
   },
   'reason-island': {
